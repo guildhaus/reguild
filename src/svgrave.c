@@ -592,7 +592,7 @@ typedef struct GVPICK {
    (or ends the window when out is wanted and there is no cb); 150 ms after the start everything is redrawn every
    frame
    @deep s(this, no change kept, 256 ins): rounds without lever (= control): the item loop without continue
-   (if (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (ai_ExplodeShot's
+   (if (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (gv_ExplodeShot's
    lever), a GVENTRY *e = w.rows[w.sel].entry local in any subset of the four fills (15 rows, all folded).
    The rup-first form (if (dm_L.rup == 0) { if (d2_ClickedId != -1) .. } else sv_PopRequest = 1;) is the
    original's layout but 312 ins; c2trace on it: rec still prio 124 -> ebx. flip.py --want 'xor ebp,ebp /
