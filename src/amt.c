@@ -2591,7 +2591,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
    other order). Headers sample: insensitive. (tiebreak: insensitive) */
 int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
   float rf, f;
-  int ret, n, dmg, i, j, ci, id;
+  int ret, n, dmg, i, j, ci, id, found;
   char kind;
   AICHAR *t;
   AMTREC o;
@@ -2679,11 +2679,14 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != c->netId) {
+            found = 0;
             for (i = 0; i < n; i++) {
-              if (list[i].owner == ai_Chars[ci].netId)
+              if (list[i].owner == ai_Chars[ci].netId) {
+                found = 1;
                 break;
+              }
             }
-            if (i < n)
+            if (found)
               he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, ch_EmptyName);
             else
               he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, ch_EmptyName);
@@ -2701,11 +2704,14 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != c->netId) {
+            found = 0;
             for (i = 0; i < n; i++) {
-              if (list[i].owner == ai_Chars[ci].netId)
+              if (list[i].owner == ai_Chars[ci].netId) {
+                found = 1;
                 break;
+              }
             }
-            if (i < n)
+            if (found)
               he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, ch_EmptyName);
             else
               he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, ch_EmptyName);
