@@ -273,7 +273,13 @@ void d3sm_Replace(D3SM *h, int from, int to) {
   }
 }
 /* 0x45e620, (re)builds the map from the terrain and the objects of the default scene
-   @deep s87 176 -> 124 ins: pos and mn as D3VECTOR4 (the original slots pos -0x88..-0x78 and mn
+   @deep s88 124 -> 56 ins, frame now the original's (0x108). Lever: uv (float[3][2], its address goes to
+   d3s_ShadowTriangle) declared at function scope: an escaped function-scope array never shares a slot, so
+   uv stays alone; with mx a D3VECTOR4 and the bottom corner o and the corner-loop step d as D3VECTOR4
+   block locals, mx / o / d / nrm pack into the one 16-byte slot at -0x20 and mn stays alone, as the
+   original. Left: the if (t) block's scalars (the original keeps them at -8 / -4 / +0xc where ours uses
+   the h parameter slot +8: 0x45e70c ..), the h->origin / cell code (0x45e76d ..) and the fpu hunks around
+   0x45e9fe. prior: s87 176 -> 124 ins: pos and mn as D3VECTOR4 (the original slots pos -0x88..-0x78 and mn
    -0x6c..-0x5c are 16 bytes; frame now 0xfc vs 0x108). New reading of the original frame: the 16-byte slot
    at -0x20 holds FOUR vectors of disjoint life: the bottom corner (x0 kept on the FPU, y0 -> -0x1c, z0 ->
    -0x18), the corner-loop step (f * yAxisX / hscale / yAxisZ computed before the loop into -0x20 / -0x1c,
@@ -285,16 +291,12 @@ void d3sm_Replace(D3SM *h, int from, int to) {
    and uv (24 bytes) joins the newest compatible slot, which is mn unless mn conflicts with the sort loop;
    the original keeps mn and uv apart, mx with nrm. Open: what keeps uv out of mn (and nrm with mx) in the
    original. Left besides the frame: h->origin stores (the original fstp origin.y before the x / z movs),
-   `if (t)` tests edi before the top = 0 zero (ours xor edx first). prior: frame sweep s21: ours 0xf8 vs
-   the original's 0x108 (16 bytes short). D3VECTOR4 subsets of pos / rot / mn / mx (15 variants): code and
-   fpu hunks unchanged or worse, only the slot table moves (pos+mn: 124 ins, frame 0xfc; all four: 284,
-   0x100), none reaches the frame: the missing 16 bytes are not (only) padded vectors. Not kept. Lead:
-   which locals the original keeps in memory that ours keeps in registers (the shared ebp slots in dcp
-   frame). */
+   `if (t)` tests edi before the top = 0 zero (ours xor edx first). */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;
   D3VECTOR rot;
+  float uv[3][2];
   D3VECTOR4 box[2];
   float f, lo, hi;
   int top, bot;
@@ -334,8 +336,10 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   if (t) {
     D3VECTOR4 corner[8];
     D3VECTOR4 mn;
-    D3VECTOR mx;
-    float ax, ay, az, x0, y0, z0;
+    D3VECTOR4 mx;
+    D3VECTOR4 o;
+    D3VECTOR4 d;
+    float ax, ay, az;
 
     top = 0;
     bot = 0xff;
@@ -346,27 +350,30 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
         bot = min(bot, hm[0]);
       }
     }
-    x0 = bot * t->yAxisX + t->orgx;
-    y0 = bot * t->hscale + t->orgy;
-    z0 = bot * t->yAxisZ + t->orgz;
-    corner[0].x = x0;
-    corner[0].y = y0;
-    corner[0].z = z0;
+    o.x = bot * t->yAxisX + t->orgx;
+    o.y = bot * t->hscale + t->orgy;
+    o.z = bot * t->yAxisZ + t->orgz;
+    corner[0].x = o.x;
+    corner[0].y = o.y;
+    corner[0].z = o.z;
     f = (float)t->size;
-    corner[1].x = (ax = f * t->scale) + x0;
-    corner[1].y = (ay = f * t->xAxisY) + y0;
-    corner[1].z = (az = f * t->xAxisZ) + z0;
-    corner[2].x = f * t->zAxisX + x0;
-    corner[2].y = f * t->zAxisY + y0;
-    corner[2].z = f * t->negScale + z0;
+    corner[1].x = (ax = f * t->scale) + o.x;
+    corner[1].y = (ay = f * t->xAxisY) + o.y;
+    corner[1].z = (az = f * t->xAxisZ) + o.z;
+    corner[2].x = f * t->zAxisX + o.x;
+    corner[2].y = f * t->zAxisY + o.y;
+    corner[2].z = f * t->negScale + o.z;
     corner[3].x = corner[2].x + ax;
     corner[3].y = corner[2].y + ay;
     corner[3].z = corner[2].z + az;
     f = (float)(top - bot);
+    d.x = f * t->yAxisX;
+    d.y = f * t->hscale;
+    d.z = f * t->yAxisZ;
     for (i = 0; i < 4; i++) {
-      corner[i + 4].x = f * t->yAxisX + corner[i].x;
-      corner[i + 4].y = f * t->hscale + corner[i].y;
-      corner[i + 4].z = f * t->yAxisZ + corner[i].z;
+      corner[i + 4].x = d.x + corner[i].x;
+      corner[i + 4].y = d.y + corner[i].y;
+      corner[i + 4].z = d.z + corner[i].z;
     }
     mn.x = 1e10f;
     mn.y = 1e10f;
@@ -411,7 +418,6 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
   d3_RadixSort(d3_SortCount, 0);
   for (k = 0; k < (int)d3_SortCount; k++) {
-    float uv[3][2];
     unsigned char hs[3];
     D3VECTOR4 nrm;
     float dx, dz, lim;
