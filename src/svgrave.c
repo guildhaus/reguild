@@ -748,28 +748,7 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
    is cleared; sections 2 / 3 / 5 get "$C" and the scroll buttons; per item, one window height apart, the frame
    picture 0x6c7 with the dead person's icon (interactive), the name and second line centred in font 0x54 and the
    five traits with their value bars. Section 5: the player's character as the holder, the year "AD %i" (until +
-   1400) and the care in percent (txt 0x4101 .. 0x4103); the scroll position is kept
-   @deep deep s72: no change (31). c2trace (tree): pass 2 serves e#2 prio 76 before n#2 74 (e takes esi, n
-   ebx; the original n esi / e ebx); in the pass-1 terms e gains +16 in the id-test block (line of 'if
-   (e->grave[i].id != -1)', P 4 w 2) where n pays -8, and +28 in block 0 (e = .. / count =
-   gv_EntryCounts[e->size]) against n's +14. = control this session: the collect loop as while (count-- >
-   0) with i++ at the end; n = 0 after count; e->grave + i; -1 != id; grave = NULL; count read through
-   w->entry->size before / after e = w->entry (copy-propagated, 3 orders); an items = w->items pointer
-   local as the sibling ai_GraveDetail has it (collect loop only, or before e: = control; collect + fill
-   loops: 33). saved read after the first d2_SetForm: 49 (the original reads it before). Still open: a
-   reference that moves 3 priority points from e to n in the collect region (the flip hits of s39 are all
-   const-0 reference changes). prior: deep s39: nothing kept (31). What the original has: n in esi and e in
-   ebx (ours e esi / n ebx), no home store of n = 0 at entry and ONE store behind the collect loop's join
-   (cmp esi,8 / mov [esp+0x18],esi; the count <= 0 jle lands on the cmp). c2trace: pass 2 serves e#2 (prio
-   76) before n#2 (74) and the first served takes esi; --prio: block 0 (P 7) gives e +28 / n +14, the test
-   block (P 4, w 2) e +16 / n -8, the fill guard and preheader n +4 / +30, the pre-show block (P 13) n +26
-   / e -13: n needs +3. flip.py --want 'cmp esi, 8': 30 hits, the count-keeping ones all change a const-0
-   reference (items[i].grave = 1, sv_CreateScrollButtons(1, 0 ..), show loop i = 1, n++ doubled,
-   sv_CreateScrollButtons doubled): one more or one fewer zero reference flips the pair, as in
-   ai_GraveDetail. = control (no lever): for (i = n = 0 ..), for (i = n ..), n = 0 in the for-init, e
-   before n / count before n, dead inits (saved / item / x / y / k / i / count = 0), a second variable for
-   the count behind the collect loop (used = n, count = n, the fill loop on n itself); a GVGRAVE *g block
-   pointer in the collect loop: 62. climb round 1: nothing (184 mutants). */
+   1400) and the care in percent (txt 0x4101 .. 0x4103); the scroll position is kept */
 void ai_RentGraveDetail(GVDETAILWIN *w) {
   GVENTRY *e;
   GVITEM *item;
@@ -787,17 +766,18 @@ void ai_RentGraveDetail(GVDETAILWIN *w) {
   int y;
   int k;
 
-  n = 0;
   e = w->entry;
   count = gv_EntryCounts[e->size];
+  k = 0;
   for (i = 0; i < count; i++) {
     if (e->grave[i].id != -1) {
-      w->items[n].grave = &e->grave[i];
-      w->items[n].id = e->grave[i].id;
-      w->items[n].btn = -1;
-      n++;
+      w->items[k].grave = &e->grave[i];
+      w->items[k].id = e->grave[i].id;
+      w->items[k].btn = -1;
+      k++;
     }
   }
+  n = k;
   for (i = n; i < 8; i++) {
     w->items[i].grave = 0;
     w->items[i].id = -1;
