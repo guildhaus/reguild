@@ -592,22 +592,26 @@ void gv_UpdateEffects(void) {
    (the strength / 100, up to 100); starts the smoke, earth and explosion particles at the ball (bigger when a building was hit) and
    the sound "Explosion" at the nearest building; with damage set the owners of the hit buildings get message 0x4f with the strength
    (mode 1), or the building's level (field 0x5c) falls by it (mode 2)
-   @deep s(this): kept: mode as a flag (mode = 0 at the loop top, set 1 / 2 by the box tests, if (mode ==
-   0) continue; fv = w1 / w2 * energy under if (mode == 1)): frame 0x1b4 as the original, w1 / w2 both into
-   slots; the building test as an enclosing if (no continue: row 248) gives the original's registers and
-   pushes (bld edi, sel esi, mode = the zero in ebp, shot ebx pushed after the init loop); the sel search
-   as if (value < fv) { if (sel == -1) sel = k; else if (..) sel = k; } (the && form made an IV of sel*16
-   that took esi). 387 -> 267 ins, left: the frame layout (slots 396: c / best / hits / nearest / pos /
-   half / hi / lo / mn offsets, see dcp frame), the wind block (the original copies scale to a slot by an
-   int mov and keeps wind.pos.x / .z on the FPU; D3VECTOR w filled field by field gives x / z on the FPU,
-   scale in memory only with the z product first), the store blocks (the original stores dist by an int
-   copy through lea ecx,[esp+k*16+0x94], ours fld / fstp). No lever / worse: mode = 0 at the function top;
-   the free-slot goto as break / found flag (+2..+8); nesting the mode / fv continues (+0..+102); ternary
-   fv; a GVEFFREC r local (frame 0x1c0); store-order permutations; sel / k as short / char / unsigned.
-   prior: frame sweep s21: ours 0x1b0 vs 0x1b4. D3VECTOR4 subsets of c / half / mn / hi / dir (31
-   variants): two vectors give 278 ins (300) but frame 0x1b8 (overshoots), one vector does not reach 0x1b4
-   with a gain; the code / fpu hunks (141 / 17) stay. Not kept. Lead: the shared slots dcp frame names
-   (m/mode, fd/color; hit / w2; half+0x4 / hi / dir). */
+   @deep s(this), kept (300 -> 47 ins, frame 0x1b4, every register of the original): mode as a flag (mode =
+   0 at the loop top, if (mode == 0) continue; fv by if (mode == 1)); the building test as an enclosing if,
+   no continue (row 248: the original's bld edi / sel esi / mode = zero ebp / shot ebx, ebx pushed after
+   the init loop); the sel search as if (value < fv) { if (sel == -1) sel = k; else if (..) sel = k; } (the
+   && form made an IV of sel*16); c / half / mn as D3VECTOR4; hit a block local of the damage block (shares
+   w2's slot); the loop's margin apart from the later m (fd / m and margin / color share slots); the smoke
+   block's wind as a block-local EFFECTREC filled field by field (pos.x, pos.z, scale), pos scaled in
+   place: x / z on the FPU, scale in its slot by an int copy, shares hi's slot. Left (47 ins): the two
+   record store blocks: the original computes k << 4 twice (mov ecx,eax; shl ecx,4; shl eax,4), stores
+   value by [esp+ecx+0xa8], forms lea ecx,[esp+ecx+0x94] for bldId / dist ([ecx+8], [ecx+0xc]) and copies
+   dist with an int mov; ours keeps one CSE temp (c2trace temp#269 -> eax) for all four and copies dist
+   with fld / fstp, and cross-jumps the sel block into the free block; with h then 0x10 lower than the
+   original's (mn / h slot order swapped: ours h 0x80 / mn 0xbc, the original mn 0x84 / h 0x94). No lever
+   there: all 24 store orders (also as one comma statement), the mode store under if (mode), a GVEFFREC *r
+   for some or all stores (r gives the lea + int copy but on recs[k], 110 ins), dist = (fd), fd replaced by
+   dx, the found-flag / break forms of the free search (flip.py: deleting the goto or swapping the for / if
+   gives the int copy). prior: frame sweep s21: ours 0x1b0 vs 0x1b4. D3VECTOR4 subsets of c / half / mn /
+   hi / dir (31 variants): two vectors give 278 ins (300) but frame 0x1b8 (overshoots), one vector does not
+   reach 0x1b4 with a gain; the code / fpu hunks (141 / 17) stay. Not kept. Lead: the shared slots dcp
+   frame names (m/mode, fd/color; hit / w2; half+0x4 / hi / dir). */
 void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   GVEFFARG h;
   D3VECTOR hi;
