@@ -1646,7 +1646,7 @@ arm as two returns / p = Girl / return p in the arm, title fallback returning Ma
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;
-  unsigned char k;
+  int k;
   int i, v;
 
   p = 0;
