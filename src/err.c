@@ -104,26 +104,7 @@ void err_Write(char *text, unsigned int flags, int channel) {
     WriteConsole(err_Console, "\n", 1, &n, NULL);
   }
 }
-/* 0x4215c0, unhandled exception filter: writes <exe>.dbg-symbolized crash info to _crashdump.log
-   @deep s88 250 -> 2 ins (shape). Levers: the crlf line written in every case of the exception switch (no
-   goto nocode; VC6 cross-jumps the copies and WriteFile outranks len: 250 -> 81 with the addr local, 102
-   without); no addr local, the read loop reads w.addr (the original's loop shape); p = ctx->Esp early and
-   stack = p - 1 at the walk init (the early value in ebx as the original: 21); crlf and sep filled by
-   strcpy, statement order remaining, p, crlf, sp, sep (2). found = (err_CheckCall(..) > 0) & 1 gives the
-   original's seta / and al,1 (kept; no plainer spelling found yet). Left: at the walk init the original
-   loads ctx (eax) before map (edx); every order of the w init stores and the stack line = control or
-   worse. prior: s87 317 -> 250 ins, size now equal (1652): the original does not test w.addr == ctx->Eip
-   again after the read loop (je straight to err_WriteSymbol on the Eip path, err_CheckCall only behind the
-   loop): a found flag set in both arms (found = err_CheckCall(..) > 0 / else found = 1; if (found) ..), no
-   goto next; with the address read once into a block local (addr = w.addr, the loop reads addr - len) the
-   callee-saved registers of the first half are the original (esi CreateFileA, ebp mapfile, edi ReadFile,
-   ebx map). Left: regs / code in the second half (stack not in ebx from ctx->Esp; the walk loop keeps len
-   in esi / pointer in edi where the original has edi / ebx and reloads w.addr and proc per pass; ours
-   strength-reduces addr - len into ebx), the crlf init (original word copy first, then the NUL byte),
-   slots. The original materializes the check as test al,al / seta al / and al,1 / test al,al: `found =
-   (err_CheckCall(..) > 0) & 1` gives exactly that (249, not kept: odd spelling, same count). climb from
-   here (4 rounds) only found meaning-changing or renaming tricks (t = ctx->Eip reused for the test: 233;
-   an assignment in the else test). */
+/* 0x4215c0, unhandled exception filter: writes <exe>.dbg-symbolized crash info to _crashdump.log */
 
 LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   char handled = 0;
@@ -131,7 +112,6 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   char path[256];
   char text[256];
   MEMORY_BASIC_INFORMATION mbi;
-  ERRWALK w;
   HANDLE mapfile, log;
   ERRMAP *map;
   DWORD got;
@@ -233,37 +213,35 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
                 ERR_EXC(EXCEPTION_STACK_OVERFLOW, "STACK_OVERFLOW");
 #undef ERR_EXC
               }
-              w.map = map;
-              w.file = log;
-              w.addr = ctx->Eip;
-              w.prev = 0;
-              w.last = 0;
-              w.count = 0;
-              w.repeat = 0;
-              stack = p - 1;
-              do {
-                VirtualQuery((void *)w.addr, &mbi, sizeof(mbi));
-                if (err_IsCodeProtect((unsigned char)mbi.Protect) &&
-                    mbi.State == MEM_COMMIT) {
-                  char found;
+              {
+                ERRWALK w = {map, log, ctx->Eip, 0, 0, 0, 0};
 
-                  if (w.addr != ctx->Eip) {
-                    for (len = 7; len > 0; len--)
-                      if (ReadProcessMemory(proc, (void *)(w.addr - len),
-                                            text + 7 - len, len, NULL))
-                        break;
-                    found = (err_CheckCall(text + 7, len, w.addr,
-                                           (int *)&w.prev) > 0) & 1;
-                  } else
-                    found = 1;
-                  if (found) {
-                    if (err_WriteSymbol(&w))
-                      remaining--;
+                stack = p - 1;
+                do {
+                  VirtualQuery((void *)w.addr, &mbi, sizeof(mbi));
+                  if (err_IsCodeProtect((unsigned char)mbi.Protect) &&
+                      mbi.State == MEM_COMMIT) {
+                    char found;
+
+                    if (w.addr != ctx->Eip) {
+                      for (len = 7; len > 0; len--)
+                        if (ReadProcessMemory(proc, (void *)(w.addr - len),
+                                              text + 7 - len, len, NULL))
+                          break;
+                      /* @original: the compare result is masked (seta al / and al,1) */
+                      found = (err_CheckCall(text + 7, len, w.addr,
+                                             (int *)&w.prev) > 0) & 1;
+                    } else
+                      found = 1;
+                    if (found) {
+                      if (err_WriteSymbol(&w))
+                        remaining--;
+                    }
                   }
-                }
-                stack++;
-              } while (remaining > 0 &&
-                       ReadProcessMemory(proc, stack, &w.addr, 4, NULL));
+                  stack++;
+                } while (remaining > 0 &&
+                         ReadProcessMemory(proc, stack, &w.addr, 4, NULL));
+              }
               if (err_CrashCB) {
                 err_CrashCB(log);
                 handled = 1;

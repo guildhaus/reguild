@@ -201,6 +201,13 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Shared against separate failure blocks
 
+- **A switch of `WriteFile(name)` cases sharing one `WriteFile(crlf)` behind it (`default: goto nocode;`), the
+  whole second half's callee-saved registers off**: the crlf write in every case (VC6 cross-jumps them back into
+  one tail; the extra references lift the WriteFile pointer above the loop counter), then: no copy of a struct
+  field into a local for a loop (`w.addr - len` read each pass), an early value in its own variable
+  (`p = ctx->Esp; .. stack = p - 1;`), char arrays filled by `strcpy` in the statement order, and the walk record
+  as a block-local aggregate initialiser `ERRWALK w = {map, log, ctx->Eip, 0, 0, 0, 0};` (its load order)
+  (err_ExceptionFilter 250 -> byte).
 - **A `goto fail` cleanup (`mov_Release(m); mov_Free(m); return 0;`) shared by 13 COM checks, the register map
   off (the object pointer in ebx where the original has ebp, no zero register) though the layout is right**: the
   cleanup written out at each check AND one final `return id;` with `int id = 0;` (the success path falls into it,
