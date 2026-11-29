@@ -1,5 +1,7 @@
 /* f3gm -- the character income / statistics screen, the character names and heads, the richest character, homes,
-   character creation, the icon names and the character count (0x4f9e30 .. 0x4fe140); the name is the old whole
+   character creation, the icon names and the character count (0x4f9e30 .. 0x4fe140), and in front of them the
+   kind record copy and the grid statistics 0x4f8890 .. 0x4f9e30 (moved from ord: gm_FindHome is compiled
+   knowing ord_GetKindRecord, its kind records do not escape); the name is the old whole
    unit's, the allocation tags "f3_gm:" are f3gmt's. Its .data block is the head tables gm_BoyHead 0x6118a8 ..
    gm_BirthChance with its strings 0x61774c .. 0x617818 ("misc\statistics_taxes" ..), its .rdata literals end at
    0x5ee158, its .bss is 0x6f1b90 .. 0x6f1bb4; f3gmt (0x4fe140, the game clock and the tables) follows.
@@ -111,6 +113,756 @@ extern struct D2COLKEY
 /* clang-format off */
 #define d2_TransparentBytes ((unsigned char *)&d2_TransparentColour)  /* 0x6f0454, the key's bytes r, g, b (shp.h's D2COLKEY .r / .g / .b; shp.h is not included here): unk_LoadIconNames stores them one by one */
 /* clang-format on */
+#include "cm.h"
+#include "d3_sm.h"
+#define ORD_FLAG_BLOCKED                                                       \
+  0x400000 /* the privilege flag that blocks the misappropriation order (0x4f6b40) */
+/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time (0x770ae0 + 4), so it is not
+   an object of its own in the data area */
+/* the engine's generic unaligned block copy (D3_COPY in d3.h, which needs the DirectX headers): size and
+   destination through temps, the source named directly in the asm (0x4f9190 copies the record 0x91b480) */
+#define ORD_CAT(a, b) a##b
+#define ORD_LABEL(name, n) ORD_CAT(name, n)
+#define ORD_COPY(dst, src, size) {                                  \
+    int _cn = (size); void *_cd = (dst);                            \
+    __asm mov edi, _cd                                              \
+    __asm mov esi, src                                              \
+    __asm mov ebx, _cn                                              \
+    __asm lea ecx, [edi+edi*2]                                      \
+    __asm and ecx, 3                                                \
+    __asm sub ebx, ecx                                              \
+    __asm jle ORD_LABEL(ord_copy_tail, __LINE__)                    \
+    __asm rep movsb                                                 \
+    __asm mov ecx, ebx                                              \
+    __asm and ebx, 3                                                \
+    __asm shr ecx, 2                                                \
+    __asm rep movsd                                                 \
+    __asm ORD_LABEL(ord_copy_tail, __LINE__): add ecx, ebx          \
+    __asm rep movsb                                                 \
+}
+/* both operands through temps (0x4f9220 copies the local record into the message out) */
+#define ORD_COPY3(dst, src, size) {                                 \
+    int _cn = (size); void *_cs = (src); void *_cd = (dst);         \
+    __asm mov edi, _cd                                              \
+    __asm mov esi, _cs                                              \
+    __asm mov ebx, _cn                                              \
+    __asm lea ecx, [edi+edi*2]                                      \
+    __asm and ecx, 3                                                \
+    __asm sub ebx, ecx                                              \
+    __asm jle ORD_LABEL(ord_copy3_tail, __LINE__)                   \
+    __asm rep movsb                                                 \
+    __asm mov ecx, ebx                                              \
+    __asm and ebx, 3                                                \
+    __asm shr ecx, 2                                                \
+    __asm rep movsd                                                 \
+    __asm ORD_LABEL(ord_copy3_tail, __LINE__): add ecx, ebx         \
+    __asm rep movsb                                                 \
+}
+/* both operands named directly in the asm (0x4f9710 copies the message into the record 0x91b480) */
+#define ORD_COPY_AT(dvar, svar, size) {                             \
+    int _cn = (size);                                               \
+    __asm mov edi, dvar                                             \
+    __asm mov esi, svar                                             \
+    __asm mov ebx, _cn                                              \
+    __asm lea ecx, [edi+edi*2]                                      \
+    __asm and ecx, 3                                                \
+    __asm sub ebx, ecx                                              \
+    __asm jle ORD_LABEL(ord_copyat_tail, __LINE__)                  \
+    __asm rep movsb                                                 \
+    __asm mov ecx, ebx                                              \
+    __asm and ebx, 3                                                \
+    __asm shr ecx, 2                                                \
+    __asm rep movsd                                                 \
+    __asm ORD_LABEL(ord_copyat_tail, __LINE__): add ecx, ebx        \
+    __asm rep movsb                                                 \
+}
+/* the statistics record views of 0x4f9020 (unit-private: gv.h's AICHAR is the shared character view) */
+typedef struct ORDSAVE { /* the saved record of 0x4f9020 (15 words) */
+  float col[4];          /* 0x00, ORDSTATS */
+  int chars;             /* 0x10 */
+  float rating;          /* 0x14 */
+  float base;            /* 0x18 */
+  int sumC, sumA;        /* 0x1c, 0x20 */
+  float score;           /* 0x24 */
+  float rate;            /* 0x28, ord_RatingRate */
+  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClock) */
+} ORDSAVE;
+typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
+  unsigned char kind;        /* 0x00 (AICHAR + 0x02) */
+  char pad01[5];
+  unsigned char health; /* 0x06 (AICHAR + 0x08) */
+  char pad07[4];
+  unsigned char level; /* 0x0b (AICHAR + 0x0d) */
+  char pad0c[0x72];
+  unsigned char stats
+      [5]; /* 0x7e (AICHAR + 0x80), the five skill bytes 0x4f9020 averages */
+  char pad83[0x21c - 0x83];
+} ORDCHARKIND;
+#define ORD_CHARKINDS ((ORDCHARKIND *)((char *)ai_Chars + 2))
+extern ORDSTATROUND ord_StatisticsHistory [16];
+extern ORDMSGREC ord_MessageRecord;
+extern ORDSTATS ord_Statistics;
+extern GMHEAD gm_OwnNameHeads [8];
+extern AIGRID ai_Grid[8][8];
+extern GMCHARSTATS gm_CharacterStatistics;
+
+/* dcp unit split: the declarations of ord before the moved functions */
+#define ORD_CELLS                                                              \
+  ((AIGRID *)ai_Grid) /* the grid as flat cells (row y, column x = y * 8 + x) */
+
+/* dcp unit split: the definitions of ord the functions of f3gm use */
+int ord_GetGridCell(struct D3VECTOR *p, int *x, int *y);
+
+float
+    ord_RatingRate; /* 0x91aaf4, the change rate of the rating (ord_AdvanceRatingBase; ls.c saves it) */
+char ord_RatingBytes[16]; /* 0x91b460, 5 + 1 bytes */
+AITIME
+ord_StatisticsClock; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
+
+/* 0x4f8890, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
+int ord_GetKindRecord(int i, ORDKIND *out) {
+  if (i >= 0x58)
+    return 0;
+  out->pair[0] = ord_KindTable[i].pair[0];
+  out->pair[1] = ord_KindTable[i].pair[1];
+  return 1;
+}
+/* 0x4f88c0, shifts the 15 rounds of ord_StatisticsHistory down by one (the oldest drops out) and fills the last one from ord_Statistics (out[1] .. out[3] and the score out[9]) and ai_RatingBase truncated */
+
+void ord_AppendStatisticsRound(void) {
+  memmove(&ord_StatisticsHistory[0], &ord_StatisticsHistory[1], 0x12c);
+  ord_StatisticsHistory[15].noFirst = ord_Statistics.col[1];
+  ord_StatisticsHistory[15].combined = ord_Statistics.col[2];
+  ord_StatisticsHistory[15].noSecond = ord_Statistics.col[3];
+  ord_StatisticsHistory[15].score = ord_Statistics.score;
+  ord_StatisticsHistory[15].base = (int)ai_RatingBase;
+}
+/* 0x4f8920, rebuilds the three float sums of every cell of the 8 x 8 grid ai_Grid from the open crimes of ai_Crimes
+   (state set, id not -1): the building of the crime's place (gm_BuildQuery(1, 1, place)) must have a scene object
+   and a kind outside 0xb .. 0xd and not 0x10; its cell x, y (ord_GetGridCell), the law record of the crime
+   (gv_GetTableRecord): w = count / crimeCount * guilt (the share of the crime's weight still to run); the center
+   cell gets w * 0.5 in halfWeightSum, each cell of the 3 x 3 neighbourhood w in weightSum and w * 0.5 in
+   halfWeightSum */
+
+void ord_RebuildGridSums(void) {
+  CRIME *p;
+  CRIME r;
+  AIDEC dec;
+  int x;
+  int y;
+  float w;
+  AIBLD *b;
+  AIBTYPE *bt;
+  struct D3OBJECT *q;
+  int n;
+  int i;
+  int j;
+  int xhi;
+  int yhi;
+  int xlo;
+  int ylo;
+
+  for (i = 0; i < 8; i++) {
+    for (j = 0; j < 8; j++) {
+      ai_Grid[i][j].weightSum = 0;
+      ai_Grid[i][j].halfWeightSum = 0;
+      ai_Grid[i][j].buildingCount = 0;
+    }
+  }
+  for (n = 0; n < 0x200; n++) {
+    p = &ai_Crimes[n];
+    if (p->state == 0 || p->id == -1)
+      continue;
+    r = *p;
+    b = gm_BuildQuery(1, 1, r.place);
+    if (b == 0 || b->type == 0)
+      continue;
+    bt = &ai_BTypes[b->type];
+    q = b->object;
+    if (q == 0)
+      continue;
+    if ((bt->kind >= 0xb && bt->kind <= 0xd) || bt->kind == 0x10)
+      continue;
+    if (ord_GetGridCell(&q->pos, &x, &y) == 0)
+      continue;
+    gv_GetTableRecord(r.law, &dec);
+    w = (float)r.count / dec.crimeCount * dec.guilt;
+    ai_Grid[x][y].halfWeightSum += w * 0.5f;
+    xhi = x + 1 > 8 ? 8 : x + 1;
+    yhi = y + 1 > 8 ? 8 : y + 1;
+    xlo = x - 1 < 0 ? 0 : x - 1;
+    for (i = xlo; i <= xhi; i++) {
+      ylo = y - 1 < 0 ? 0 : y - 1;
+      for (j = ylo; j <= yhi; j++) {
+        ORD_CELLS[j + i * 8].weightSum += w;
+        ORD_CELLS[j + i * 8].halfWeightSum += w * 0.5f;
+      }
+    }
+  }
+}
+
+float gm_IncomeRating();        /* 0x4f9ec0 */
+
+/* 0x4f8ae0, the statistics of the characters and buildings into the 10-dword record out (floats but for the ints
+   out[4], out[7], out[8]): counts the characters of kind 0 / 1 and their two buildings (bld / bld2), adds 1.0 to
+   the grid cell of each building object (but kinds 0xb .. 0xd and 0x10); sums the kind table values of the 0x100
+   building records (kind below 0x44, with an owner) and the building kind bytes +0x247 / +0x248; then normalises
+   the grid cells and rates the result (ord_WeightedRecordSum, ord_StatisticsRating, gm_IncomeRating). out[0] the
+   income rating, out[1] / out[3] the shares without a bld / bld2, out[2] the combined rating, out[4] the number of
+characters, out[5] the rating, out[7] / out[8] the kind sums, out[9] the overall score */
+void ord_ComputeStatistics(ORDSTATS *out) {
+  int cnt, n1, n0, i, j, k;
+  int sumA, sumC, sumD, s58, s54, s50, s4c;
+  float cntf, f, m, sum, w, g;
+  float q3, q1, q2,
+      income; /* the inverted shares and the income rating of out->score */
+  AICHAR *c;
+  AIBLD *p;
+  unsigned char *b;
+  unsigned char *bt;
+  ORDKIND *t;
+  int rec[12];
+
+  cnt = 0;
+  n1 = 0;
+  n0 = 0;
+  sumA = 0;
+  sumD = 0;
+  sumC = 0;
+  m = 0;
+  sum = 0;
+  ord_RebuildGridSums();
+  for (i = 0; i < 0x300; i++) {
+    c = &ai_Chars[i];
+    if (c->id == 0xffff || c->kind != 0 && c->kind != 1)
+      continue;
+    cnt++;
+    if (c->bld != 0) {
+      int x, y;
+
+      bt = (unsigned char *)ai_BTypes + c->bld->type * 0x24d;
+      n0++;
+      if (c->bld->object != 0 && (*bt < 0xb || *bt > 0xd) && *bt != 0x10 &&
+          ord_GetGridCell(&c->bld->object->pos, &x, &y) != 0)
+        ai_Grid[x][y].buildingCount += 1.0f;
+    }
+    if (c->bld2 != 0) {
+      int x, y;
+
+      bt = (unsigned char *)ai_BTypes + c->bld2->type * 0x24d;
+      n1++;
+      if (c->bld2->object != 0 && (*bt < 0xb || *bt > 0xd) && *bt != 0x10 &&
+          ord_GetGridCell(&c->bld2->object->pos, &x, &y) != 0)
+        ai_Grid[x][y].buildingCount += 1.0f;
+    }
+  }
+  s50 = 0;
+  s58 = 0;
+  s4c = 0;
+  s54 = 0;
+  p = ai_Blds;
+  for (i = 0; i < 0x100; i++, p++) {
+    if (p->type == 0 || p->type >= 0x44 || p->owner == 0xffff)
+      continue;
+    t = &ord_KindTable[p->type];
+    b = (unsigned char *)ai_BTypes + p->type * 0x24d;
+    sumA += t->residents;
+    sumC += t->w4;
+    sumD += t->w2;
+    if (t->w2 > 0) {
+      s58 += b[0x247];
+      s54 += b[0x248];
+    }
+    if (t->w6 != 0) {
+      s50 += b[0x247];
+      s4c += b[0x248];
+    }
+  }
+  k = ord_KindTable[1].residents * 2;
+  if (sumA <= k)
+    sumA = k;
+  cntf = (float)cnt;
+  out->rating =
+      cntf / sumA * ((float)s50 / s4c * ((float)s58 / s54) + 0.5) * sumD;
+  out->sumC = sumC;
+  out->chars = cnt;
+  out->sumA = sumA;
+  out->col[0] = gm_IncomeRating();
+  /* @original the shares divide in double: two float divisions by cntf become one shared reciprocal (VC6), the
+     original divides twice */
+  out->col[3] = 1.0f - (float)(n1 / (double)cntf);
+  out->col[1] = 1.0f - (float)(n0 / (double)cntf);
+
+  for (i = 0; i < 8; i++) {
+    for (j = 0; j < 8; j++) {
+      m = max(m, ai_Grid[i][j].halfWeightSum);
+      w = ai_Grid[i][j].weightSum > 1.0f ? ai_Grid[i][j].weightSum : 1.0f;
+      ai_Grid[i][j].weightSum = w;
+      g = ai_Grid[i][j].buildingCount / (cntf + cntf);
+      ai_Grid[i][j].buildingCount = g;
+      sum += ai_Grid[i][j].halfWeightSum / w * g;
+    }
+  }
+  f = ord_WeightedRecordSum(rec);
+  f = (float)((1.0 - (f * 0.7f + ord_StatisticsRating(rec) * 0.3)) * sum);
+  out->col[2] = f;
+  q3 = 1.0f - out->col[3];
+  q1 = 1.0f - out->col[1];
+  income = out->col[0];
+  q2 = 1.0f - f;
+  out->score = ((q2 + income + q1 + q3) * 0.25f + q2 * income * q1 * q3 * 2) *
+               0.33333334f;
+}
+/* 0x4f8ed0, recomputes the statistics (ord_ComputeStatistics) into ord_Statistics, smooths the rating out[5] into
+   ai_Rating (the first time ai_RatingBase starts at 0.95 of it), sets the change rate ord_RatingRate from the gap
+   between the two, stamps ord_StatisticsClock and sends the record as message 0x41 (the ORDSAVE ord_LoadStatistics
+   restores). The copy into ord_Statistics stands in both arms (VC6 hoists it in front of the branch, in the
+   original's edi / esi / ecx order). */
+
+void ord_UpdateStatistics(void) {
+  ORDSTATS st;
+  ORDSAVE m;
+
+  ord_ComputeStatistics(&st);
+  if (ai_RatingBase == 0.0f) {
+    memcpy(&ord_Statistics, &st, sizeof ord_Statistics);
+    ai_Rating = st.rating;
+    ai_RatingBase = st.rating * 0.95;
+  } else {
+    memcpy(&ord_Statistics, &st, sizeof ord_Statistics);
+    ai_Rating = (st.rating - ai_Rating) * 0.5f + ai_Rating;
+  }
+  ord_Statistics.rating = ai_Rating;
+  ord_Statistics.base = ai_RatingBase;
+  ord_RatingRate = (ai_Rating - ai_RatingBase) * 0.0007336182331406322;
+  ord_StatisticsClock = ai_Time;
+  m.col[0] = ord_Statistics.col[0];
+  m.col[1] = ord_Statistics.col[1];
+  m.col[2] = ord_Statistics.col[2];
+  m.col[3] = ord_Statistics.col[3];
+  m.chars = ord_Statistics.chars;
+  m.rating = ai_Rating;
+  m.base = ai_RatingBase;
+  m.sumC = ord_Statistics.sumC;
+  m.sumA = ord_Statistics.sumA;
+  m.score = ord_Statistics.score;
+  m.rate = ord_RatingRate;
+  m.clock = ord_StatisticsClock;
+  cm_SendMessage41(&m);
+}
+/* 0x4f9020, restores the statistics record from a saved record of 15 words (the fields of ORDSAVE): the five
+   columns, ai_Rating / ai_RatingBase, the three values, the rate and the clock stamp; then rebuilds the rating
+   bytes 0x91b460[0..4] from the characters' skill bytes +0x80..+0x84 (kind below 10, health above 0) and [5] from
+   the weighted level +0xd, and runs ord_ReportStatistics. The inverse of ord_UpdateStatistics (0x4f8ed0).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
+
+void ord_LoadStatistics(void *p) {
+  ORDSAVE *s = p;
+  AITIME *clk;
+  float rating, base;
+  int sum[5];
+  int n, w, i, j;
+
+  n = 0;
+  w = 0;
+  ord_Statistics.col[0] = s->col[0];
+  ord_Statistics.col[1] = s->col[1];
+  ord_Statistics.col[2] = s->col[2];
+  ord_Statistics.col[3] = s->col[3];
+  ord_Statistics.chars = s->chars;
+  rating = s->rating;
+  ord_Statistics.rating = rating;
+  base = s->base;
+  ord_Statistics.base = base;
+  ord_Statistics.sumC = s->sumC;
+  ord_Statistics.sumA = s->sumA;
+  ord_Statistics.score = s->score;
+  ord_RatingRate = s->rate;
+  clk = &s->clock;
+  ord_StatisticsClock = *clk;
+  ai_RatingBase = base;
+  ai_Rating = rating;
+  for (i = 0; i < 5; i++)
+    sum[i] = 0;
+  for (j = 0; j < 768; j++) {
+    if (ai_Chars[j].id != 0xffff && ORD_CHARKINDS[j].kind < 10 &&
+        ORD_CHARKINDS[j].health > 0) {
+      n++;
+      i = 0;
+      w += ORD_CHARKINDS[j].level * 5;
+      for (; i < 5; i++)
+        sum[i] += ORD_CHARKINDS[j].stats[i];
+    }
+  }
+  for (i = 0; i < 5; i++)
+    ord_RatingBytes[i] = (char)(int)((double)sum[i] / (double)n);
+  ord_RatingBytes[5] = (char)(int)((double)w / (double)n);
+  ord_ReportStatistics();
+}
+
+/* 0x4f9170, copies the 9 ints of the record 0x91b480 (the clear-able table of 0x4f82a0) to out */
+void ord_GetMessageRecord(ORDMSGREC *out) {
+  memcpy(out, &ord_MessageRecord, 0x24);
+}
+/* 0x4f9190, sends the message 0x4c5e80 built from the record 0x91b480 with its fields replaced by
+   (a, 0, ai_Time, b, c, 0, d, 0, 0) and the tag 'init' at +0x24: the first frame of a game */
+
+void ord_InitMessageRecord(int a, float b, float c, float d) {
+  ORDINITMSG m;
+
+  ORD_COPY(&m, offset ord_MessageRecord, 0x24);
+  m.tag = 0x696e6974;
+  m.record.enabled = a;
+  m.record.count = 0;
+  m.record.time = ai_Time.year;
+  m.record.base = b;
+  m.record.scale = c;
+  m.record.value = 0.0f;
+  m.record.limit = d;
+  m.record.phase = 0;
+  m.record.stage = 0;
+  cm_SendMessage56(&m);
+}
+
+/* 0x4f9220, advances the message event record 0x91b480 (ORDMSGREC): disabled it does nothing; idle (phase 0) it
+   adds random * scale + base to the accumulator and, above the limit, counts the message, timestamps the record,
+   picks the next phase from a 16-entry table chosen by the stage (stage 0 goes straight to phase 3, stage 4 resets
+   the stage), sends the long message 0x59 / 0x4e / 0x50 to the player (character ai_PlayerChar, gm_AddTime later)
+   and finally the whole record (message 0x4c5e80, tag 'set '); running, it returns while he_FindEvent (1, 0, the
+   phase's event) exists, else clears the phase and the accumulator. */
+void ord_UpdateMessageEvent(void) {
+  ORDMSGREC r;
+  ORDINITMSG out;
+  AIMSG msg;
+
+  if (ord_MessageRecord.enabled != 1)
+    return;
+  r = ord_MessageRecord;
+  if (ord_MessageRecord.phase > 0) {
+    if (ord_MessageRecord.phase == 1) {
+      if (he_FindEvent(1, 0, 0x59) != 0)
+        return;
+    } else if (ord_MessageRecord.phase == 2) {
+      if (he_FindEvent(1, 0, 0x4e) != 0)
+        return;
+    } else if (ord_MessageRecord.phase == 3) {
+      if (he_FindEvent(1, 0, 0x50) != 0)
+        return;
+    }
+    r.phase = 0;
+    r.value = 0.0f;
+  } else if ((r.value = util_RandomF() * r.scale + r.base + r.value) >
+             r.limit) {
+    memset(&msg, 0, sizeof(msg));
+    r.count++;
+    r.time = ai_Time.year;
+    if (r.stage >= 4) {
+      r.stage = 0;
+      r.phase = 3;
+    } else if (r.stage == 0) {
+      r.phase = 3;
+    } else if (r.stage == 1) {
+      int t[16] = {0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2};
+
+      r.phase = t[util_Random(0x10)] + 1;
+    } else if (r.stage == 2) {
+      int t[16] = {0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2};
+
+      r.phase = t[util_Random(0x10)] + 1;
+    } else {
+      int t[16] = {0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2};
+
+      r.phase = t[util_Random(0x10)] + 1;
+    }
+    if (r.phase == 1) {
+      msg.type = 0x59;
+      msg.to = ai_PlayerChar->netId;
+      msg.fromId = -1;
+      msg.time = ai_Time;
+      msg.flags = 2;
+      msg.arg[0] = util_Random(3) * 3;
+      msg.time = ai_Time;
+      msg.time.min = 0;
+      if (ai_Time.hour < 0x17 && ai_Time.hour >= 7)
+        gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
+      else
+        gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
+      cm_SendLongMessage(&msg);
+    } else if (r.phase == 2) {
+      msg.type = 0x4e;
+      msg.to = ai_PlayerChar->netId;
+      msg.fromId = -1;
+      msg.arg[0] = -1;
+      msg.flags = 1;
+      msg.word9c = 1000;
+      msg.time = ai_Time;
+      msg.time.min = 0;
+      if (ai_Time.hour >= 0x17)
+        gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
+      else
+        gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
+      cm_SendLongMessage(&msg);
+    } else if (r.phase == 3) {
+      msg.type = 0x50;
+      msg.to = ai_PlayerChar->netId;
+      msg.fromId = -1;
+      msg.time = ai_Time;
+      msg.flags = 2;
+      msg.arg[0] = -1;
+      msg.word9c = 1000;
+      if (ai_Time.hour >= 0x17)
+        gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
+      else
+        gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
+      cm_SendLongMessage(&msg);
+    }
+    r.stage = r.phase;
+  }
+  ORD_COPY3(&out, &r, 0x24);
+  out.tag = 0x73657420;
+  cm_SendMessage56(&out);
+}
+/* 0x4f9710, the handler of the message 0x4c5e80 sends (0x4f9190): the tag at +0x24 'init' / 'set ' (stored
+   byte-swapped, as the message carries it) copies the 9 ints to the record 0x91b480 (1); 'dsbl' / 'enbl' clear /
+   set its first int (1); anything else 0 */
+
+int ord_HandleMessageRecord(ORDINITMSG *m) {
+  switch ((unsigned)m->tag) {
+  case 0x656e626c: /* 'enbl' */
+    ord_MessageRecord.enabled = 1;
+    break;
+  case 0x6473626c: /* 'dsbl' */
+    ord_MessageRecord.enabled = 0;
+    break;
+  case 0x696e6974: /* 'init' */
+  case 0x73657420: /* 'set ' */
+    ORD_COPY_AT(offset ord_MessageRecord, m, 0x24);
+    break;
+  default:
+    return 0;
+  }
+  return 1;
+}
+/* 0x4f97a0, byte i (below 5) of 0x91b460, 0x7e for others */
+
+unsigned char ord_GetRatingByte(int i) {
+  if (i >= 5)
+    return 0x7e;
+  return ord_RatingBytes[i];
+}
+/* 0x4f97c0, the ratio of the sums of the bytes +0x247 and +0x248 of the building records (ai_BTypes, 0x24d bytes per kind) of the 32 slots (0xa9 bytes each, the byte +0xa9 of the table 0x889f74 points to = the kind, 0 = free); the first sum over the second, 0 when the second is 0 */
+
+float ord_BuildingCapacityRatio(void) {
+  int a;
+  int b;
+  int i;
+  AIBLD *p;
+  AIBTYPE *r;
+
+  a = 0;
+  b = 0;
+  p = &ai_Blds[1];
+  for (i = 0; i < 0x20; i++) {
+    if (p->type != 0) {
+      r = &ai_BTypes[p->type];
+      a += r->level;
+      b += r->maxLevel;
+    }
+    p++;
+  }
+  if (b != 0)
+    return (float)a / b;
+  return 0.0f;
+}
+/* 0x4f9850, ord_ReportStatistics, in a game year >= 8 divisible by 4: averages the last four rounds of the
+   statistics history (ord_StatisticsHistory[12..15]) into a = the share without the second object, b = the share
+   without the first object, c = the combined score and d = the overall score; rates a / b / c against 0.15 (the
+   texts 0x1c11 .. 0x1c14 when the share is low, 0x1c15 .. 0x1c18 when it is high) and the income rating of
+   gm_IncomeRating (0x4f9ec0) against 0 (0x1c13 / 0x1c17). The lowest m of a / b / c and the rating above 0.2
+   picks the tier phrase, k being the last column greater than the minimum so far (the original's test, not the
+   column of the minimum): below 0.3 the base text id ids[k], below
+   0.5 ids[k + 2], else ids[k + 4], formatted as ids[x] and ids[x] + 1 with "%s%s"; the four base ids are 0x1bf5 /
+   0x1bfb / 0x1c01 / 0x1c07. d above 0.55 formats the sentence 0x1c0d (ending 0x1c0e), below 0.45 the sentence
+   0x1c0f (ending 0x1c10), and sends it (flag 1) and then the tier phrase to every player character (kind 6, its
+   netId) through he_ShowNews (0x53dda0, event 0x5f8); with a d in between the tier phrase goes out alone. */
+
+void ord_ReportStatistics(void) {
+  float a, b, c, d, v, m;
+  int txt0, txt1, txt2, txt3, k, i;
+  int ids
+      [4]; /* the base text id of the four columns; the higher tiers are the entries
+              2 / 4 further, as the original indexes them (the tie k on a 4-element
+              table is the original's own indexing, kept for the byte check) */
+  char sentence[0x200];
+  char tierText[0x200];
+  int any;
+
+  if (ai_Time.year < 8 || ai_Time.year % 4 != 0)
+    return;
+  a = (ord_StatisticsHistory[15].noSecond + ord_StatisticsHistory[14].noSecond +
+       ord_StatisticsHistory[13].noSecond +
+       ord_StatisticsHistory[12].noSecond) *
+      0.25f;
+  b = (ord_StatisticsHistory[15].noFirst + ord_StatisticsHistory[14].noFirst +
+       ord_StatisticsHistory[13].noFirst + ord_StatisticsHistory[12].noFirst) *
+      0.25f;
+  c = (ord_StatisticsHistory[15].combined + ord_StatisticsHistory[14].combined +
+       ord_StatisticsHistory[13].combined +
+       ord_StatisticsHistory[12].combined) *
+      0.25f;
+  d = (ord_StatisticsHistory[15].score + ord_StatisticsHistory[14].score +
+       ord_StatisticsHistory[13].score + ord_StatisticsHistory[12].score) *
+      0.25f;
+  v = gm_IncomeRating();
+  txt0 = a <= 0.15 ? 0x1c11 : 0x1c15;
+  txt1 = b <= 0.15 ? 0x1c12 : 0x1c16;
+  txt2 = v >= 0.0 ? 0x1c13 : 0x1c17;
+  txt3 = c <= 0.15 ? 0x1c14 : 0x1c18;
+  k = 0;
+  any = 0;
+  m = a;
+  if (b > m)
+    k = 1;
+  m = m < b ? m : b;
+  if (v > m)
+    k = 2;
+  m = m < v ? m : v;
+  if (c > m)
+    k = 3;
+  m = m < c ? m : c;
+  if (m > 0.2) {
+    ids[0] = 0x1bf5;
+    ids[1] = 0x1bfb;
+    ids[2] = 0x1c01;
+    ids[3] = 0x1c07;
+    if (m < 0.3) {
+      txt_Format(tierText, (intptr_t)"%s%s", ids[k], ids[k] + 1);
+      any = 1;
+    } else if (m < 0.5) {
+      txt_Format(tierText, (intptr_t)"%s%s", ids[k + 2], ids[k + 2] + 1);
+      any = 1;
+    } else {
+      txt_Format(tierText, (intptr_t)"%s%s", ids[k + 4], ids[k + 4] + 1);
+      any = 1;
+    }
+  }
+  if (d > 0.55) {
+    txt_Format(sentence, 0x1c0d, txt0, txt1, txt2, txt3, 0x1c0e);
+    for (i = 0; i < 768; i++)
+      if (ai_Chars[i].kind == 6) {
+        he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
+        if (any)
+          he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
+      }
+    return;
+  }
+  if (d < 0.45) {
+    txt_Format(sentence, 0x1c0f, txt0, txt1, txt2, txt3, 0x1c10);
+    for (i = 0; i < 768; i++)
+      if (ai_Chars[i].kind == 6) {
+        he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
+        if (any)
+          he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
+      }
+    return;
+  }
+  if (any) {
+    for (i = 0; i < 768; i++)
+      if (ai_Chars[i].kind == 6)
+        he_ShowNews(ai_Chars[i].netId, -1, tierText, 0, 0x5f8, 0);
+  }
+}
+/* 0x4f9c00, advances the float 0x6f1b9c by the time since the stamp 0x91b470 (14 bytes, the layout of the clock 0x770ae0): 0x4fe280 (stamp, clock) gives the elapsed steps k; no step: the stamp is set to the clock; otherwise, when the float 0x6f1ba0 is not 0 and the clock's hour (word at +4) is between 7 and 0x14, 0x6f1b9c += k * the float 0x91aaf4, clamped to 0x6f1ba0 * 0.25, and the stamp = the clock */
+
+void ord_AdvanceRatingBase(void) {
+  int k;
+  double lim;
+
+  k = gm_MinutesBetween(&ord_StatisticsClock, &ai_Time);
+  if (k == 0) {
+    ord_StatisticsClock = ai_Time;
+    return;
+  }
+  if (ai_Rating != 0 && ai_Time.hour > 6 && ai_Time.hour < 0x15) {
+    ai_RatingBase = k * ord_RatingRate + ai_RatingBase;
+    lim = ai_Rating * 0.25;
+    if (ai_RatingBase < lim)
+      ai_RatingBase = (float)lim;
+    ord_StatisticsClock = ai_Time;
+  }
+}
+/* 0x4f9ce0, a rating from the table records 0 and 1 of 0x4f2720 (their int +0x18): (4 - rec0[6]) * 0.25 * 0.75 + (1 - rec1[6]) * 0.25 */
+
+float ord_StatisticsRating(int *rec) {
+  AIDEC ra;
+  AIDEC rb;
+
+  gv_GetTableRecord(0, &ra);
+  gv_GetTableRecord(1, &rb);
+  return (float)(4 - ra.cur) * 0.25f * 0.75 + (1 - rb.cur) * 0.25;
+}
+/* 0x4f9d40, the weighted sum of the +0x18 ints (rec[6]) of the twelve table records 0x11 .. 0x1c of gv_GetTableRecord (0x4f2720) with the weights 0.06 0.05 0.08 0.04 0.13 0.1 0.13 0.12 0.14 0.15 and two zeros (the array is twelve long like the record range); the ints themselves are stored to out[0 .. 11]
+   @deep deep s77: c2trace --raw: i and the w pointer IV k#e4 queue at prio 64 sav 14 refs 5 each; the tie
+   field is i 25 against the IV 24 (a probe before the loop raises both by one, one after the loop neither,
+   one inside the loop adds 11 prio to both: the tie is no lever reachable by placing statements). --prio:
+   the same three blocks for both (block 0 def +6, the empty preheader -2, the loop body +60). flip.py
+   --want 'mov edi, 17': only meaning changes hit (the out store duplicated = one more IV reference, i as
+   short / char); probe3 sweeps without a hit: the s75 IL-volume round (if (0) calls, dead loads, extern
+   probe stores; 1-40 copies at five places: only 7+ probe stores IN the loop flip it, by pressure, and
+   they emit code), and 32 whole-function variants (rec / fv declared in the loop body, long i, i < 0x11 +
+   12, sum declared after w). sum += out[i - 0x11] * w[..] (reading the stored int back) loads rec.cur
+   again (18 ins). Untried idea: something that adds an IV reference without code (a second use of &w[i -
+   0x11] or of out[i - 0x11] that VC6 folds). prior: deep s33: rec is the AIDEC record gv_GetTableRecord
+   fills (rec.cur = +0x18; same code). Mechanism (c2trace --seq): i and the w pointer IV (k#e4) tie at prio
+   64 (both referenced in the same three blocks with equal costs: i push / cmp / inc, the IV fmul / out
+   store / add); the tie key gives i 25 and the IV 24 (always i's key minus one: probe statements at the
+   top / in the loop / after it move both), so i takes esi first. The original's IV in esi needs it above i
+   by priority: one more IV reference in the loop body or one fewer of i, without a code change. Tried: int
+   i = 0 / ++i (= control), i initialized at the declaration / as its own statement / while form (=
+   control), i = 0x11 first in the function (16 ins, same loop), w before sum (18). climb --rounds 2: best
+   = start. */
+
+float ord_WeightedRecordSum(int *out) {
+  float sum = 0;
+  float w[12] = {0.06f, 0.05f, 0.08f, 0.04f, 0.13f,
+                 0.1f,  0.13f, 0.12f, 0.14f, 0.15f};
+  AIDEC rec;
+  int i;
+  float fv;
+
+  for (i = 0x11; i < 0x1d; i++) {
+    gv_GetTableRecord(i, &rec);
+    fv = (float)rec.cur;
+    out[i - 0x11] = rec.cur;
+    sum += fv * w[i - 0x11];
+  }
+  return sum;
+}
+/* 0x4f9e00, copies the last statistics record (ord_Statistics, ten floats) to o, overwrites out[6] with the float
+   bits of ord_Statistics's base field's live value (ai_RatingBase) and returns out[9] (the score); 0 for no o */
+
+float ord_GetStatistics(ORDSTATS *o) {
+  if (o == 0)
+    return 0.0f;
+  memcpy(o, &ord_Statistics, sizeof(*o));
+  o->base = ai_RatingBase;
+  return o->score;
+}
+
 /* 0x4f9e30, the statistics screen: opens the form "misc\statistics_taxes", prints one line per round
    ("Runde %i:   %T$N": the game time - 0x10 + i and the round's value of the income history, 17 of them),
    then waits in the sv_RunFrame loop until a mouse event pops the request */
@@ -2023,17 +2775,17 @@ int gm_IsUnderAge(unsigned short id) {
    nearest to o when o and the building both have a scene object, else the least full one (people / capacity);
    none: a random one of the first 16 of the query (1, 5, 0x16) with the flag clear. The first parameter is
    not read
-   @deep deep s72 (spare, one round): with the k = kind.pair[0] scalar (88 ins) c2trace serves b (104) esi,
-   pick (54), n, cap (24), k (prio 8, only 2 refs counted: lines of the test and the first cap = k) and the
-   2nd / 3rd / 4th served callee-saved candidates take edi / ebp / ebx in that order; the original's k edi
-   / pick ebp / cap ebx means k is served right after b, above pick: k needs about +50 (or pick less). dcp
-   frame: the original's [esp+0x14] holds pickKind[0] (read once into cap) and the int-to-float temp,
-   [esp+0x18] w2 is pickKind[1] (the dead pick stores), so pickKind's first field is dead after the cap
-   load in the original's frame packing. prior: size queue s16: the escape lever (kind / v1 / v2 / d
-   declared in the blocks that use them, all 7 subsets) is the control's code; a k = kind[0] scalar gives
-   the original's candidate set (o loses its register and is reread from the argument as in the original)
-   but the rotation pick edi / cap ebp / k ebx against the original's ebp / ebx / edi (88 ins); unsigned
-   short k = control. */
+
+
+
+
+
+
+
+
+
+
+   */
 
 AIBLD *gm_FindHome(int unused, AIBLD *o) {
   float best, d;
@@ -2045,12 +2797,7 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
 
   pick = 0;
   best = 1e+08f;
-  {
-    ORDKIND first;
-
-    ord_GetKindRecord(1, &first);
-    pickKind.pair[0] = first.pair[0];
-  }
+  ord_GetKindRecord(1, &pickKind);
   b = gm_BuildQuery(1, 5, 1);
   if (b != 0) {
     do {
@@ -2065,13 +2812,13 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
           v1.z -= v2.z;
           d = (float)sqrt(v1.z * v1.z + v1.y * v1.y + v1.x * v1.x);
           if (d < best) {
-            pickKind = kind;
             pick = b;
+            pickKind = kind;
             best = d;
           }
         } else if (pick == 0) {
-          pickKind = kind;
           pick = b;
+          pickKind = kind;
         } else if ((float)b->residents / (unsigned short)kind.pair[0] <
                    (float)pick->residents / (unsigned short)pickKind.pair[0])
           pick = b;
