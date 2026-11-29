@@ -2515,7 +2515,7 @@ exe	0x004dab50	cm_AskElectVote	cmscene	byte	readable
 exe	0x004dada0	cm_SessionAskPlayer	cmscene	byte	readable		
 exe	0x004dae90	cm_SessionAskAI	cmscene	byte	readable		
 exe	0x004daf80	cm_CheckTrial	cmscene	byte	readable		
-exe	0x004db700	cm_RunTrial	cmscene	draft	readable	deep	
+exe	0x004db700	cm_RunTrial	cmscene	byte	readable		
 exe	0x004dd960	cm_TrialAskPlayer	cmscene	byte	readable		
 exe	0x004de340	cm_TrialAskAI	cmscene	byte	readable		
 exe	0x004de4b0	cm_SinkDownAction	cmscene	byte	readable		
@@ -2581,7 +2581,7 @@ exe	0x004e36a0	cm_ResetCutInfos	cmscene	byte	readable
 exe	0x004e3750	cm_PartyAnswered	cmscene	byte	readable		
 exe	0x004e37a0	cm_ShowPartyTexts	cmscene	byte	readable		
 exe	0x004e3800	cm_PrevPartyMember	cmscene	byte	readable		
-exe	0x004e3830	cm_RunSceneParty	cmscene	draft	readable	deep	
+exe	0x004e3830	cm_RunSceneParty	cmscene	byte	readable		
 exe	0x004e3fe0	cm_PauseSceneChars	cmscene	byte	readable		
 exe	0x004e4020	cm_ResumeSceneChars	cmscene	byte	readable		
 exe	0x004e4060	cm_ExecCutscene	cmscene	byte	readable		
@@ -2906,23 +2906,23 @@ exe	0x004f8460	ord_AddGridAmount	ord	byte	readable
 exe	0x004f8590	ord_SubGridAmount	ord	byte	readable		
 exe	0x004f86a0	ord_RandomCellPoint	ord	byte	readable		
 exe	0x004f8700	ord_RandomObjectId	ord	byte	readable		
-exe	0x004f8890	ord_GetKindRecord	ord	byte	readable		
-exe	0x004f88c0	ord_AppendStatisticsRound	ord	byte	readable		
-exe	0x004f8920	ord_RebuildGridSums	ord	byte	readable		
-exe	0x004f8ae0	ord_ComputeStatistics	ord	byte	readable		
-exe	0x004f8ed0	ord_UpdateStatistics	ord	byte	readable		
-exe	0x004f9020	ord_LoadStatistics	ord	byte	readable		
-exe	0x004f9170	ord_GetMessageRecord	ord	byte	readable		
-exe	0x004f9190	ord_InitMessageRecord	ord	byte	readable		
-exe	0x004f9220	ord_UpdateMessageEvent	ord	byte	readable		
-exe	0x004f9710	ord_HandleMessageRecord	ord	byte	readable		
-exe	0x004f97a0	ord_GetRatingByte	ord	byte	readable		
-exe	0x004f97c0	ord_BuildingCapacityRatio	ord	byte	readable		
-exe	0x004f9850	ord_ReportStatistics	ord	byte	readable		
-exe	0x004f9c00	ord_AdvanceRatingBase	ord	byte	readable		
-exe	0x004f9ce0	ord_StatisticsRating	ord	byte	readable		
-exe	0x004f9d40	ord_WeightedRecordSum	ord	shape	readable	deep	
-exe	0x004f9e00	ord_GetStatistics	ord	byte	readable		
+exe	0x004f8890	ord_GetKindRecord	f3gm	byte	readable		
+exe	0x004f88c0	ord_AppendStatisticsRound	f3gm	byte	readable		
+exe	0x004f8920	ord_RebuildGridSums	f3gm	byte	readable		
+exe	0x004f8ae0	ord_ComputeStatistics	f3gm	byte	readable		
+exe	0x004f8ed0	ord_UpdateStatistics	f3gm	byte	readable		
+exe	0x004f9020	ord_LoadStatistics	f3gm	byte	readable		
+exe	0x004f9170	ord_GetMessageRecord	f3gm	byte	readable		
+exe	0x004f9190	ord_InitMessageRecord	f3gm	byte	readable		
+exe	0x004f9220	ord_UpdateMessageEvent	f3gm	byte	readable		
+exe	0x004f9710	ord_HandleMessageRecord	f3gm	byte	readable		
+exe	0x004f97a0	ord_GetRatingByte	f3gm	byte	readable		
+exe	0x004f97c0	ord_BuildingCapacityRatio	f3gm	byte	readable		
+exe	0x004f9850	ord_ReportStatistics	f3gm	byte	readable		
+exe	0x004f9c00	ord_AdvanceRatingBase	f3gm	byte	readable		
+exe	0x004f9ce0	ord_StatisticsRating	f3gm	byte	readable		
+exe	0x004f9d40	ord_WeightedRecordSum	f3gm	shape	readable	deep	
+exe	0x004f9e00	ord_GetStatistics	f3gm	byte	readable		
 exe	0x004f9e30	gm_StatisticsScreen	f3gm	byte	readable		
 exe	0x004f9ec0	gm_IncomeRating	f3gm	byte	readable		
 exe	0x004f9f60	gm_IncomeKind1	f3gm	byte	readable		
@@ -2960,7 +2960,7 @@ exe	0x004fd090	gm_IsNoPlayerKin	f3gm	byte	readable
 exe	0x004fd120	gm_PopulationStep	f3gm	byte	readable		
 exe	0x004fd5c0	gm_CreateRandomChild	f3gm	byte	readable		
 exe	0x004fd7e0	gm_IsUnderAge	f3gm	byte	readable		
-exe	0x004fd820	gm_FindHome	f3gm	draft	readable	deep	
+exe	0x004fd820	gm_FindHome	f3gm	byte	readable		
 exe	0x004fda10	gm_MoveIntoHome	f3gm	byte	readable		
 exe	0x004fda70	gm_FindApplicant	f3gm	byte	readable		
 exe	0x004fdc10	gm_HomeObject	f3gm	byte	readable		
