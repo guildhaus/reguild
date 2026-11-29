@@ -107,7 +107,7 @@ exe	0x004eff50	gv_GrowGraveyard	1
 exe	0x004f4f20	ord_LevelOrder	1
 exe	0x004f8360	ord_CountGridObjects	1
 exe	0x004f9020	ord_LoadStatistics	1
-exe	0x004f9d40	ord_WeightedRecordSum	1
+exe	0x004f9d40	ord_WeightedRecordSum	2
 exe	0x004fb390	gm_CharNameRecord	1
 exe	0x004fd820	gm_FindHome	1
 exe	0x004fdfd0	gm_CountCharacters	1
