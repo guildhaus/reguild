@@ -273,30 +273,34 @@ void d3sm_Replace(D3SM *h, int from, int to) {
   }
 }
 /* 0x45e620, (re)builds the map from the terrain and the objects of the default scene
-   @deep s88 124 -> 56 ins, frame now the original's (0x108). Lever: uv (float[3][2], its address goes to
-   d3s_ShadowTriangle) declared at function scope: an escaped function-scope array never shares a slot, so
-   uv stays alone; with mx a D3VECTOR4 and the bottom corner o and the corner-loop step d as D3VECTOR4
-   block locals, mx / o / d / nrm pack into the one 16-byte slot at -0x20 and mn stays alone, as the
-   original. Left: the if (t) block's scalars (the original keeps them at -8 / -4 / +0xc where ours uses
-   the h parameter slot +8: 0x45e70c ..), the h->origin / cell code (0x45e76d ..) and the fpu hunks around
-   0x45e9fe. prior: s87 176 -> 124 ins: pos and mn as D3VECTOR4 (the original slots pos -0x88..-0x78 and mn
-   -0x6c..-0x5c are 16 bytes; frame now 0xfc vs 0x108). New reading of the original frame: the 16-byte slot
-   at -0x20 holds FOUR vectors of disjoint life: the bottom corner (x0 kept on the FPU, y0 -> -0x1c, z0 ->
-   -0x18), the corner-loop step (f * yAxisX / hscale / yAxisZ computed before the loop into -0x20 / -0x1c,
-   z on the FPU), mx (x / y stored, z on the FPU) and nrm; ax / ay / az are scalars at -0x4 / -0xc / -0x10;
-   mn alone, uv alone at -0x38, j alone at -0x3c. Round: x0 / y0 / z0 as one vector o and the step as a
-   vector d (`d.x = f * t->yAxisX; ..; corner[i + 4].x = d.x + corner[i].x`): with D3VECTOR4 o / d code 21
-   / fpu 9 (control 27 / 13) but 126 ins, frame 0xf8 (c2frame: mn opens the 16-byte slot first and o / d /
-   nrm join it, uv joins mx); D3VECTOR o / d 218. Packer replay: mn (13 refs) opens the first 16-byte slot
-   and uv (24 bytes) joins the newest compatible slot, which is mn unless mn conflicts with the sort loop;
-   the original keeps mn and uv apart, mx with nrm. Open: what keeps uv out of mn (and nrm with mx) in the
-   original. Left besides the frame: h->origin stores (the original fstp origin.y before the x / z movs),
-   `if (t)` tests edi before the top = 0 zero (ours xor edx first). */
+   @deep s88 124 -> 30 ins (shape). Levers: uv and hs declared at function scope (escaped arrays never
+   share a slot: uv alone, hs alone with the h parameter as the original), mx / o / d D3VECTOR4 block
+   locals (one 16-byte slot with nrm), the height loops count with i / k (j is not their counter: the
+   original reads j's home uninitialised before the sort loop), top -= bot right after the height loops
+   with d.x = top * t->yAxisX (the early sub, f and bot share the t slot, the if (t) test before the top
+   zero). Left: (1) the height scan's registers: the original walks hm in eax and loads the bytes into ecx,
+   ours the other way (c2trace: the byte CSE temp#36f prio 64 beats hm#1 63; loop forms, min / max
+   spellings, init orders: = control); (2) h->origin: the original stores origin.y (fstp) and loads h->size
+   (fild) before the x / z integer stores. prior: s87 176 -> 124 ins: pos and mn as D3VECTOR4 (the original
+   slots pos -0x88..-0x78 and mn -0x6c..-0x5c are 16 bytes; frame now 0xfc vs 0x108). New reading of the
+   original frame: the 16-byte slot at -0x20 holds FOUR vectors of disjoint life: the bottom corner (x0
+   kept on the FPU, y0 -> -0x1c, z0 -> -0x18), the corner-loop step (f * yAxisX / hscale / yAxisZ computed
+   before the loop into -0x20 / -0x1c, z on the FPU), mx (x / y stored, z on the FPU) and nrm; ax / ay / az
+   are scalars at -0x4 / -0xc / -0x10; mn alone, uv alone at -0x38, j alone at -0x3c. Round: x0 / y0 / z0
+   as one vector o and the step as a vector d (`d.x = f * t->yAxisX; ..; corner[i + 4].x = d.x +
+   corner[i].x`): with D3VECTOR4 o / d code 21 / fpu 9 (control 27 / 13) but 126 ins, frame 0xf8 (c2frame:
+   mn opens the 16-byte slot first and o / d / nrm join it, uv joins mx); D3VECTOR o / d 218. Packer
+   replay: mn (13 refs) opens the first 16-byte slot and uv (24 bytes) joins the newest compatible slot,
+   which is mn unless mn conflicts with the sort loop; the original keeps mn and uv apart, mx with nrm.
+   Open: what keeps uv out of mn (and nrm with mx) in the original. Left besides the frame: h->origin
+   stores (the original fstp origin.y before the x / z movs), `if (t)` tests edi before the top = 0 zero
+   (ours xor edx first). */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;
   D3VECTOR rot;
   float uv[3][2];
+  unsigned char hs[3];
   D3VECTOR4 box[2];
   float f, lo, hi;
   int top, bot;
@@ -345,11 +349,12 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     bot = 0xff;
     hm = &t->tiles[0][0].hmin;
     for (i = 8; i; i--) {
-      for (j = 8; j; j--, hm += sizeof(D3FLTILE)) {
+      for (k = 8; k; k--, hm += sizeof(D3FLTILE)) {
         top = max(top, hm[1]);
         bot = min(bot, hm[0]);
       }
     }
+    top -= bot;
     o.x = bot * t->yAxisX + t->orgx;
     o.y = bot * t->hscale + t->orgy;
     o.z = bot * t->yAxisZ + t->orgz;
@@ -366,10 +371,9 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     corner[3].x = corner[2].x + ax;
     corner[3].y = corner[2].y + ay;
     corner[3].z = corner[2].z + az;
-    f = (float)(top - bot);
-    d.x = f * t->yAxisX;
-    d.y = f * t->hscale;
-    d.z = f * t->yAxisZ;
+    d.x = top * t->yAxisX;
+    d.y = top * t->hscale;
+    d.z = top * t->yAxisZ;
     for (i = 0; i < 4; i++) {
       corner[i + 4].x = d.x + corner[i].x;
       corner[i + 4].y = d.y + corner[i].y;
@@ -418,7 +422,7 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
   d3_RadixSort(d3_SortCount, 0);
   for (k = 0; k < (int)d3_SortCount; k++) {
-    unsigned char hs[3];
+    /* */
     D3VECTOR4 nrm;
     float dx, dz, lim;
 
