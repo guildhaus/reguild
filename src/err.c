@@ -105,23 +105,31 @@ void err_Write(char *text, unsigned int flags, int channel) {
   }
 }
 /* 0x4215c0, unhandled exception filter: writes <exe>.dbg-symbolized crash info to _crashdump.log
-   @deep s87 317 -> 250 ins, size now equal (1652): the original does not test w.addr == ctx->Eip again
-   after the read loop (je straight to err_WriteSymbol on the Eip path, err_CheckCall only behind the
-   loop): a found flag set in both arms (found = err_CheckCall(..) > 0 / else found = 1; if (found) ..), no
-   goto next; with the address read once into a block local (addr = w.addr, the loop reads addr - len) the
-   callee-saved registers of the first half are the original (esi CreateFileA, ebp mapfile, edi ReadFile,
-   ebx map). Left: regs / code in the second half (stack not in ebx from ctx->Esp; the walk loop keeps len
-   in esi / pointer in edi where the original has edi / ebx and reloads w.addr and proc per pass; ours
-   strength-reduces addr - len into ebx), the crlf init (original word copy first, then the NUL byte),
-   slots. The original materializes the check as test al,al / seta al / and al,1 / test al,al: `found =
-   (err_CheckCall(..) > 0) & 1` gives exactly that (249, not kept: odd spelling, same count). climb from
-   here (4 rounds) only found meaning-changing or renaming tricks (t = ctx->Eip reused for the test: 233;
-   an assignment in the else test). prior: tie-break sensitive (dcp headers sample: 2 codegens in 32
-   samples, none better than built): 317 ins / 1084 bytes left, frame now equal (0x280, text as the code
-   window). Left: register rotation ebx/esi/ebp/edi across the whole function, handled at +0x12 vs +0x16
-   and the crlf/sp slots, the crlf init order (byte NUL first vs word first), the ERR_EXC crlf WriteFile
-   tail merged elsewhere (je at +0x184, jmp at +0x421 targets), err_CheckCall jbe vs seta/and/test. Park
-   for the unit's declaration pass. (tiebreak: sensitive) */
+   @deep s88 (no change kept, 250). Read against the original: its read loop has no addr local: it compares
+   w.addr with ctx->Eip from memory, jumps into the loop with that eax for the first pass and reloads
+   w.addr each pass (mov eax,[w.addr]; sub eax,edi), proc reloaded each pass; len in edi, the text pointer
+   in ebx; WriteFile stays in esi across the walk loop (the final crlf write is call esi, no reload); stack
+   = ctx->Esp lives in ebx from its load to stack-- (add ebx,-4, then its slot); map / mapfile are reloaded
+   into ebx / ebp after the loop; every switch case's &n is lea edx (no rotation); crlf is initialised word
+   first, NUL byte later. Dropping the addr local (w.addr - len in the loop) gives that loop shape exactly
+   but the first half's registers move (pushes ebx / edi in the prologue, CreateFileA ebx, mapfile edi):
+   415 ins, size -29; climb 3 rounds from there returns to the addr local (233 via t = ctx->Eip: renaming).
+   On that base: found as & 1 / ?: / if-else and stack = ctx->Esp - 1 at the load or at the walk init:
+   408-413, nothing nearer. c2trace (noaddr): len#3 prio 164 takes esi before WriteFile#1 (97) takes ebx;
+   the original needs WriteFile in esi and len in edi, so the lever is a reference / candidate difference
+   that raises WriteFile or lowers len, likely in the second half's text. prior: s87 317 -> 250 ins, size
+   now equal (1652): the original does not test w.addr == ctx->Eip again after the read loop (je straight
+   to err_WriteSymbol on the Eip path, err_CheckCall only behind the loop): a found flag set in both arms
+   (found = err_CheckCall(..) > 0 / else found = 1; if (found) ..), no goto next; with the address read
+   once into a block local (addr = w.addr, the loop reads addr - len) the callee-saved registers of the
+   first half are the original (esi CreateFileA, ebp mapfile, edi ReadFile, ebx map). Left: regs / code in
+   the second half (stack not in ebx from ctx->Esp; the walk loop keeps len in esi / pointer in edi where
+   the original has edi / ebx and reloads w.addr and proc per pass; ours strength-reduces addr - len into
+   ebx), the crlf init (original word copy first, then the NUL byte), slots. The original materializes the
+   check as test al,al / seta al / and al,1 / test al,al: `found = (err_CheckCall(..) > 0) & 1` gives
+   exactly that (249, not kept: odd spelling, same count). climb from here (4 rounds) only found
+   meaning-changing or renaming tricks (t = ctx->Eip reused for the test: 233; an assignment in the else
+   test). */
 
 LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   char handled = 0;
