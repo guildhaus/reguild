@@ -96,7 +96,7 @@ exe	0x004d2170	cm_BestCellNear	1
 exe	0x004d6970	cm_FightFrame	1
 exe	0x004d76a0	cm_RunCutOrders	1
 exe	0x004db700	cm_RunTrial	1
-exe	0x004e3830	cm_RunSceneParty	1
+exe	0x004e3830	cm_RunSceneParty	2
 exe	0x004e5e50	amt_Rating	1
 exe	0x004e6180	amt_ApplyForOffice	1
 exe	0x004e88a0	amt_ElectDeputies	1
