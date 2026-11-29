@@ -4323,32 +4323,7 @@ int cm_PrevPartyMember(G28REC *party, int n) {
    text is shown. In the net run (& 4) the records are sent as the long message with cm_RequestSendCutInfo: with the kind's
    flag cm_Kinds[].allAtOnce 1 the owner answers for the computer members, then each player for his own character, all at once;
    with 0 the members answer one after the other (a member once the one before him has answered, the owner the computer
-   ones), until cm_PartyAnswered. The counter cm_ScenePartyRuns grows by one per run; the random seed is kept
-   @deep match-deep s82 (no gain, 63): c2trace: the members IV piece of pass 3 (k#354#2, avail esi/edi) has
-   savings exactly 0 (+4 head use, -4 reload at the body end, +4 latch use, -4 latch store); one more
-   reference of the IV in region r1 gives it esi. flip.py --want 'lea esi,[ebp+52]' over 597 mutants hits
-   ONLY the duplicated c = gm_FindChar(party->members[i]) (15 ins): the original's IL has a second use of
-   members[i] in the head / tests that leaves no code. Rows this session (all + r = cm_CutInfos[i] before
-   cm_CutChar = c unless said): a ternary with identical arms in the call argument,
-   gm_FindChar(&party->members[i] != 0 ? M : M), is removed late and fixes the members IV (34, without
-   r-first; 38 with): left is the cut IV, which ours loads into eax for the valid test and copies (mov
-   esi,eax) for the rep movsd where the original reloads mov esi,[esp+0x10]; conditions c != 0 (37, c then
-   live across the loop: mov ebx,[slot] in front of it), ctx (36), party / party->used / i / M itself =
-   worse or folded early. That second hunk needs a BLOCK between the valid test and the copy: the probe if
-   (party->members[i] == 0) continue; there = 2 ins (its own cmp [esi],0 / je); if (COND) r =
-   cm_CutInfos[i]; else r = cm_CutInfos[i]; (identical arms, merged late) = 7 ins with COND
-   &party->members[i] != 0 (a test esi,esi stays) or party->members[i] / != -1 (a dead mov eax,[esi]
-   stays), c->netId == M 10; c != 0 / c->kind != 6 / a repeated valid test / i != 0 as COND = control or
-   worse (decided early). A repeated valid test after the chain moves the cut IV base to +8 (10 with the
-   ternary). Dead arms after a repeated test (if (valid != 0) party->members[i] = -1;) 39; if (c == 0) {..}
-   repeats, members pointer walk (int *m, 57) = no. Open: the ordinary statement after the valid test that
-   references party->members[i] and makes a block but no code (a decided test of members[i] needs a
-   dominating test with code, which the original does not have). prior: match-deep s81 (no gain, 63):
-   c->netId in the owner loop's cm_RequestSendCutInfo as party->members[i] (the same value: gm_FindChar
-   finds by netId) makes the members IV a full-loop candidate (ebx, 50 ins, but its own load [ebx] in the
-   body and the whole IV in a register: too much); r = cm_CutInfos[i] before cm_CutChar = c alone 67; the
-   test chain split / as a positive if = control. The lever stays one reference of the members IV in the
-   head / test region without code (see prior). */
+   ones), until cm_PartyAnswered. The counter cm_ScenePartyRuns grows by one per run; the random seed is kept */
 
 void cm_RunSceneParty(G28REC *party, void *ctx) {
   CMCUTTYPEMSG msg;
@@ -4403,11 +4378,16 @@ void cm_RunSceneParty(G28REC *party, void *ctx) {
           CMCUTINFO r;
 
           c = gm_FindChar(party->members[i]);
+          /* @original an empty slot (-1) is skipped on its own, although the test below skips it
+             too: VC6 threads this test away, but its load of members[i] keeps the members walk in
+             esi over the tests and takes one scratch register step */
+          if (c == 0 && party->members[i] == -1)
+            continue;
           if (c == 0 || c->kind == 6 || c->kind == 7 ||
               cm_CutInfos[i].valid != 0)
             continue;
-          cm_CutChar = c;
           r = cm_CutInfos[i];
+          cm_CutChar = c;
           cb = cm_Kinds[party->kind].askOther;
           if (cb != 0)
             cb(&r, ctx);
