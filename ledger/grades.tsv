@@ -3211,7 +3211,7 @@ exe	0x00511700	init_TownBuildingHook	f3init	byte	readable
 exe	0x00511790	init_PrepareTownScene	f3init	byte	readable		
 exe	0x00511810	init_FlagTreeObject	f3init	byte	readable		
 exe	0x00511840	init_RecreateQuadTree	f3init	byte	readable		
-exe	0x00511890	init_NameBuildings	f3init	draft	readable	deep	
+exe	0x00511890	init_NameBuildings	f3init	byte	readable		
 exe	0x00511ad0	init_LocalData	f3init	byte	readable		
 exe	0x00511bc0	init_FillMarkets	f3init	byte	readable		
 exe	0x00511c70	init_GiveFirstPlayerBuildings	f3init	byte	readable		
