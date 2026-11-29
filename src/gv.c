@@ -714,19 +714,19 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   next:;
   }
   {
-    D3VECTOR dir;
+    EFFECTREC dir;
     m = shot->energy * 0.1f;
-    scale = shot->wind.scale;
-    dir.x = shot->wind.pos.x;
-    dir.z = shot->wind.pos.z;
+    dir.pos.x = shot->wind.pos.x;
+    dir.pos.z = shot->wind.pos.z;
+    dir.scale = shot->wind.scale;
     color.b = color.g = color.r = 0xc0;
     color.a = 0x7f;
-    dir.x = scale * dir.x;
-    dir.z = scale * dir.z;
-    dir.y = 0.0f;
+    dir.pos.x = dir.scale * dir.pos.x;
+    dir.pos.z = dir.scale * dir.pos.z;
+    dir.pos.y = 0.0f;
     c.y = c.y + 10.0f;
     d3t_CreateSmoke(0, &c.v, 200, 25.0f, 70.0f, m * 0.25f, 900.0f, 100.0f, 70.0f,
-                    &dir, 1500, 7, color);
+                    &dir.pos, 1500, 7, color);
   }
   d3t_CreateEarth(0, &c.v, 100, 5.0f, 2.5f, 1.0f, 3.0f, -3.0f, 4.0f, 7.0f, 8.0f,
                   color);
