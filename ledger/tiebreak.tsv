@@ -902,7 +902,7 @@ exe	0x0044cd40	d3iot_DeleteStockObject	d3_io_t	22561682f6cfdb7a	no	byte	control=
 exe	0x0044ce40	d3iot_CalcBounds	d3_io_t	d35f891432626449	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	bf5052b3fb5d71f2
 exe	0x0044d1c0	d3iot_Finish	d3_io_t	3a86c26ee742fda7	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0044d1f0	d3iot_LoadTexSet	d3_io_t	63e163bbe0742793	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x0044d330	d3iot_LoadBGF	d3_io_t	f3573be280c18b58	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=2 compiled=127	5a1199bbb5dafb5c
+exe	0x0044d330	d3iot_LoadBGF	d3_io_t	84cde579416cf48c	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=2 compiled=127	2ed367f8787a9fcb
 exe	0x0044df20	d3iot_GetRadius	d3_io_t	fad99114fa1471f6	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0044df40	d3io_LoadObjectFile	d3_io_t	e311e1c59cef1652	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0044e080	d3io_LoadObject	d3_io_t	71b59d768540fe3c	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

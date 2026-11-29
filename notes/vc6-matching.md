@@ -3780,6 +3780,15 @@ Rotation, test position, countdown, induction variables and strength reduction, 
   run[1] - 1;` before `s->npix += run[1];` (col uses the first load of run[1]) and the twins' tail `s->size +=
   s->h * 4; .. s->mode = flag; s->nruns = cnt;` (shl / add, not lea) (d2_GrabShape24Runs 488 -> byte over
   three sessions).
+- **A long loader whose frame slots are permuted pass by pass (loop counters and their IVs in the other of two
+  slots) with a byte twin elsewhere (d3iot_LoadBGF against d3_AddFLChunk)**: write it after the twin first
+  (its macros D3_COPY_AT / D3FL_COPY3, its loop variables per pass), then the frame is a naming question:
+  the packer lists by count (tie: the one that reaches its count first in the walk), so which variable counts
+  which loop decides the slots. A scratch rename search per section (i / j / k / n permuted inside one loop
+  nest, dcp try) found most of it; the rest was one buffer for two phases (`used` for the texture
+  references, no `used2`), k as the unused count as in the twin, and the memcmp operand order. The last tie
+  (s1 / c1 of the rotation, equal counts) went by the walk: `t2 = c1 * z; t2 += s1 * y;` puts c1's third
+  reference first, where every operand order of `(s1 * y) + (c1 * z)` is one code (296 -> byte).
 - `or eax, reg` in an epilogue is VC6 copying a value it knows is -1.
 - **Compiler facts**: a two-level strength-reduced index loop reloads its pointer slot at the outer latch (`mov
   eax,[slot]`) and stores it back at the head, a hand-advanced pointer has none. A load above a `rep stosd` is the

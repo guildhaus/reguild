@@ -401,32 +401,7 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
   }
 }
 
-/* 0x44d330, loads a BGF mesh (or finds it among the loaded ones)
-   @deep deep s86: 296 -> 64 ins, shape, size right. Rewritten after the byte twin d3_AddFLChunk
-   (d3_io_fl.c): rotation with desc.pts[k * 6 + 1] / + 2 per use, block-local bv, -1.0f; material passes in
-   the twin's form (n / k / D3_COPY_AT(tmp) / D3FL_COPY3); uv and texture loops read desc.mats[x] at every
-   use (no mt); mi > -1, mat > i, kind > 0, m->ntex << 6. Loop-variable naming is a frame lever (the packer
-   lists by count; ties by first reach): the LoadBGF-only loops count with i, and a rename search per
-   section (tools: a scratch script renaming i / j / k / n per loop, dcp try) gave weld (i, n, poly j,
-   corner k) + RemoveDouble (n, j, poly i): 80 -> 64; every other single-section rename = 64. Left: slots
-   only in the material passes: RemoveDouble's i*0xe0 / j*0xe0 IVs swapped ([ebp-4] / [ebp-8]),
-   RemoveUnused's count at [ebp+8] where the original has [ebp-4] (and its n*0xe0 IV the other way), the
-   reorder's tmp at [ebp-8] (orig [ebp-4]) and its poly IV, used2 at [ebp+0x18] (orig [ebp+0xc], name's
-   slot); plus one fld order in the rotation (follows the s1 / c1 slots). c2frame --names shows the IV
-   temps tmp@508.2 / tmp@511 open slots 6 / 7 in the wrong order (counts 5 / 4). prior: tiebreak:
-   insensitive (headers sample, 32 samples one codegen). Kept: the RemoveDoubleMaterials loop 0-based with
-   j = i + 1 (398 -> 311 ins) and ntexsets <= 0 (-> 309, the original's cmp edi,ebx/jle with 0 in ebx).
-   Tried, no lever (= control): if/else swap and while form of the weld j-loop, &desc.pts[] spelling,
-   !flag01, *(used + i - 1), cm_Pi + rot order, bv.y/av.y for t1/t2. Worse: the poly-index if order (402),
-   memmove before npts-- (552), mi = i - 1 temp (417), 1-based i <= nmat (369 alone), bv.z after u negation
-   (385 but frame 0x2c0). Lead: the uv loop (0x44dab7..0x44db8a) matches the original almost exactly when
-   written with desc.mats[mi].f at every use instead of the mt pointer (code 177 -> 118 hunks) but the 9
-   extra desc references move desc above av/bv in the ebp frame (desc.mats [ebp-0x1a0] vs the original's
-   [ebp-0x1c0]) and turn rot + cm_Pi into fld cm_Pi; fadd rot: the original has more av/bv references or
-   fewer desc ones elsewhere (field refs whose stores VC6 drops do not count: bv.y for t2 = control). Left:
-   weld loop allocation (original i in ebx with [ebp+8], m in edi reloaded from [ebp-0xc]; ours m in ebx, i
-   in the [ebp+0xc] slot), vertex rotate loop (original materializes py/pz in edx/ecx, computes u before
-   bv.z), the texture loop's [ebp+0x18] -> [ebp+0xc] parameter-slot reuse. (tiebreak: insensitive, sampled) */
+/* 0x44d330, loads a BGF mesh (or finds it among the loaded ones) */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -498,7 +473,8 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
 
           v.x = desc.pts[k * 6];
           t1 = (c1 * desc.pts[k * 6 + 1]) - (s1 * desc.pts[k * 6 + 2]);
-          t2 = (s1 * desc.pts[k * 6 + 1]) + (c1 * desc.pts[k * 6 + 2]);
+          t2 = c1 * desc.pts[k * 6 + 2];
+          t2 += s1 * desc.pts[k * 6 + 1];
           bv.x = v.x * c2 + s2 * t2;
           bv.z = (t2 * c2) - (v.x * s2);
           bv.x = bv.x * -1.0f;
@@ -512,7 +488,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
             if (!used[j]) {
               used[j] = 1;
               for (k = j + 1; k < desc.nmat; k++) {
-                if (!memcmp(&desc.mats[k], &desc.mats[j], sizeof(D3BGFMAT))) {
+                if (!memcmp(&desc.mats[j], &desc.mats[k], sizeof(D3BGFMAT))) {
                   for (i = 0; i < desc.npoly; i++)
                     if (desc.polys[i].mat == k)
                       desc.polys[i].mat = j;
