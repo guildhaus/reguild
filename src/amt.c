@@ -2590,7 +2590,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
    instead of kind, kind via the secondOffice field, ret as a ternary; t != c before t->officeKind (worse,
    other order). Headers sample: insensitive. (tiebreak: insensitive) */
 int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
-  float rf, f;
+  float rf;
   int ret, n, dmg, i, j, ci, id, found;
   char kind;
   AICHAR *t;
@@ -2612,9 +2612,8 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         amt_SendOfficeMessage((char)o.idx, 0, 0, 4, 0xff);
       gm_SendMoneyDelta(c->netId, -8);
       cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
-      kind = t->kind;
       if (rf > 0.3f) {
-        if (kind == 7 || kind == 6) {
+        if (t->kind == 7 || t->kind == 6) {
           txt_Format(msg, 0x1684);
           he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
         }
@@ -2631,7 +2630,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         }
         return ret;
       } else {
-        if (kind == 7 || kind == 6) {
+        if (t->kind == 7 || t->kind == 6) {
           txt_Format(msg, 0x1685);
           he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
         }
@@ -2653,9 +2652,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
     if (m->kind == 4 && (unsigned int)m->a >= 1 && (unsigned int)m->a <= 6) {
       if (rf > 0.3f) {
         n = amt_GetColumnOffices(m->a, 6, list);
-        f = gm_GetSkill(c, 4);
-        f = (util_RandomF() + 1.0f) * f * 15.0f;
-        dmg = (int)((f + 5.0) * 2.55f);
+        dmg = (int)((gm_GetSkill(c, 4) * (util_RandomF() + 1.0f) * 15.0f + 5.0) * 2.55f);
         for (i = 0; i < n - 1; i++) {
           id = list[i].owner;
           if (id != c->netId && id != -1) {
@@ -2728,9 +2725,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
              (unsigned int)m->a <= 6) {
     if (rf > 0.3f) {
       n = amt_GetColumnOffices(m->a, 6, list);
-      f = gm_GetSkill(c, 4);
-      f = (util_RandomF() + 1.0f) * f * 15.0f;
-      dmg = (int)((f + 5.0) * 2.55f);
+      dmg = (int)((gm_GetSkill(c, 4) * (util_RandomF() + 1.0f) * 15.0f + 5.0) * 2.55f);
       for (i = 0; i < n; i++) {
         id = list[i].owner;
         if (id != c->netId && id != -1)
