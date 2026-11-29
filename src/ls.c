@@ -1751,11 +1751,19 @@ struct CHARACTER *ls_ReadCharacter(VFSFILE *f) {
    queue head ("invalid stockptr" without one), '3' actions get their scene universe, walks are reset; an action
    with a broken link ("invalid next or prev-action pointer") is unlinked and cleared. Returns 1, 0 when a read
    fails.
-   @deep earlier: read whole against 0x51e900..0x51f07b and rewritten on the typed records, statement by
-   statement (count 0x300 / 0x500 / 2000 by version). deep session 2: fixed the truncated stockptr string (the original's 0x6236d8 reads '(character
-   perhaps created by script!)', ours had '(character per...)': a meaning bug, M.census gone) and gave the
-   link pass its own register byte 'kind' (the original reads the type into the stack byte at [esp+0x1b]
-   but tests it from bl in the link pass: two variables; 1330 -> 1227 bytes differ). Tried without effect:
+   @deep deep session 3: the ch_List pass as 'ch = ch_List[i]; if (ch != 0) { .. }' (no continue at its
+   top) gave the original's memory IV with the head reload and fixed the whole scratch rotation of the
+   pass: 324 -> 86 ins (the inner 'if (ch->obj == 0) continue;' = control either way; a j for the read loop
+   and 'if (ch_List[i] == 0) continue' = control). Left: frame slot order (original: n 0x10, ch_List IV /
+   link-loop offset 0x14, type 0x1b, read-loop i / colour 0x1c, part 0x20, saved 0x24, bld 0x28); the
+   inline strcpy stores [edx+eax] (original) vs ours [eax+edx] (both copies); link pass: the original keeps
+   kind in bl, zero in ebp and the record offset in [esp+0x14] (edi = offset + ch_Queue each pass), ours
+   zero in ebx, offset in ebp, kind spilled. prior: earlier: read whole against 0x51e900..0x51f07b and
+   rewritten on the typed records, statement by statement (count 0x300 / 0x500 / 2000 by version). deep
+   session 2: fixed the truncated stockptr string (the original's 0x6236d8 reads '(character perhaps
+   created by script!)', ours had '(character per...)': a meaning bug, M.census gone) and gave the link
+   pass its own register byte 'kind' (the original reads the type into the stack byte at [esp+0x1b] but
+   tests it from bl in the link pass: two variables; 1330 -> 1227 bytes differ). Tried without effect:
    declaration order of kind/type/colour (no change), int kind (worse), a uni temporary for the '3'
    universe stores (the original's else stores xor eax,eax not the zero register: 319 ins but 1331 bytes),
    a CHARACTER **pp pointer loop for the ch_List pass (code 102). The 2 M8 lines (+0x1ad _strupr/sprintf,
@@ -1801,91 +1809,91 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   }
   for (i = 0; i < CH_MAX; i++) {
     ch = ch_List[i];
-    if (ch == 0)
-      continue;
-    part = 0;
-    bld = gm_BuildQuery(1, 1, ch->group);
-    if (bld != 0) {
-      part = gm_Query(bld->objList, 2, 6, 1, ch->scriptGroup);
-      if (part != 0 && part->id != 0xfd)
-        uni = init_ObjectSceneUniverse(part);
-      else
-        uni = init_BuildingSceneUniverse(bld);
-    } else {
-      uni = 0;
-    }
-    d3if_SelectScene(uni, 1);
-    sprintf(buf, "%s_%s", ch->fullname, ch->body);
-    if (strstr(buf, "hozfaeller") != 0)
-      sprintf(buf, "holzfaeller_%s", ch->body);
-    sprintf(file, "*%s.bgf", buf);
-    strupr(file);
-    if (vfs_GetPath(file, vfs_Root, vfs_Root, path) == 0) {
-      c = ch->owner;
-      c->ownName[0] = 0;
-      strcpy(ch->fullname, gm_CharNameRecord(c->id)->name);
-      u = strrchr(ch->fullname, '_');
-      if (u != 0) {
-        strcpy(ch->body, u + 1);
-        *u = 0;
-      }
-      sprintf(buf, "%s_%s", ch->fullname, ch->body);
-    }
-    ch_CreateMesh(ch, buf, &ch->pos);
-    if (bld != 0)
-      ch->group = bld->id;
-    if (part != 0)
-      ch->scriptGroup = part->objId;
-    if (ch->obj == 0)
-      continue;
-    if (ch->handObject[0] != 0)
-      ch_SetHandObject(ch, 2, ch->handObject);
-    if (ch->sitAnim[0] != 0) {
-      u = strrchr(ch->sitAnim, '_');
-      if (u != 0)
-        *u = 0;
-      ch_SetSitAnim(ch, ch->sitAnim);
-    }
-    own = ch->owner;
-    if (own != 0 && (char *)own >= (char *)&ai_Chars[0] &&
-        (char *)own < (char *)&ai_Chars[768]) {
-      c = own;
-      d3_SetObjectRot(ch->obj, &ch->rot);
-      sprintf(ch->obj->name, "sp_%i", c->netId);
-      ch->obj->owner = c;
-      ch->obj->pickId = c->id | 0x3000000;
-      c->scene = ch;
-      if (c->job != 0)
-        c->jobKind = c->job->kind;
-      cm_UpdateHandObject(c);
-    } else if (ch->owner != 0) {
-      o = own;
-      init_HookObject(ch->obj, own, 1);
-      sprintf(ch->obj->name, "sp_%i", o->objId);
-      o->sceneObj = ch;
-      if (o->id == 0x134)
-        cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_klein");
-      else if (o->id == 0x135)
-        cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_mittel");
-      else if (o->id == 0x136)
-        cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_GROSS");
-      else
-        cart = 0;
-      if (cart != 0) {
-        keeper = gm_ObjectOwnerChar(own);
-        if (keeper != 0 && keeper->ref54 != 0 &&
-            (keeper->kind == 5 || keeper->kind == 6 || keeper->kind == 7))
-          colour = (unsigned char)keeper->ref54 + 'g';
+    if (ch != 0) {
+      part = 0;
+      bld = gm_BuildQuery(1, 1, ch->group);
+      if (bld != 0) {
+        part = gm_Query(bld->objList, 2, 6, 1, ch->scriptGroup);
+        if (part != 0 && part->id != 0xfd)
+          uni = init_ObjectSceneUniverse(part);
         else
-          colour = 0;
-        d3if_SelectTextureSet(cart, cart->info, colour, 1);
-        ch_AttachTransport(ch, cart);
-        cart->mask = 1;
-        init_HookObject(cart, own, 1);
+          uni = init_BuildingSceneUniverse(bld);
+      } else {
+        uni = 0;
       }
+      d3if_SelectScene(uni, 1);
+      sprintf(buf, "%s_%s", ch->fullname, ch->body);
+      if (strstr(buf, "hozfaeller") != 0)
+        sprintf(buf, "holzfaeller_%s", ch->body);
+      sprintf(file, "*%s.bgf", buf);
+      strupr(file);
+      if (vfs_GetPath(file, vfs_Root, vfs_Root, path) == 0) {
+        c = ch->owner;
+        c->ownName[0] = 0;
+        strcpy(ch->fullname, gm_CharNameRecord(c->id)->name);
+        u = strrchr(ch->fullname, '_');
+        if (u != 0) {
+          strcpy(ch->body, u + 1);
+          *u = 0;
+        }
+        sprintf(buf, "%s_%s", ch->fullname, ch->body);
+      }
+      ch_CreateMesh(ch, buf, &ch->pos);
+      if (bld != 0)
+        ch->group = bld->id;
+      if (part != 0)
+        ch->scriptGroup = part->objId;
+      if (ch->obj == 0)
+        continue;
+      if (ch->handObject[0] != 0)
+        ch_SetHandObject(ch, 2, ch->handObject);
+      if (ch->sitAnim[0] != 0) {
+        u = strrchr(ch->sitAnim, '_');
+        if (u != 0)
+          *u = 0;
+        ch_SetSitAnim(ch, ch->sitAnim);
+      }
+      own = ch->owner;
+      if (own != 0 && (char *)own >= (char *)&ai_Chars[0] &&
+          (char *)own < (char *)&ai_Chars[768]) {
+        c = own;
+        d3_SetObjectRot(ch->obj, &ch->rot);
+        sprintf(ch->obj->name, "sp_%i", c->netId);
+        ch->obj->owner = c;
+        ch->obj->pickId = c->id | 0x3000000;
+        c->scene = ch;
+        if (c->job != 0)
+          c->jobKind = c->job->kind;
+        cm_UpdateHandObject(c);
+      } else if (ch->owner != 0) {
+        o = own;
+        init_HookObject(ch->obj, own, 1);
+        sprintf(ch->obj->name, "sp_%i", o->objId);
+        o->sceneObj = ch;
+        if (o->id == 0x134)
+          cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_klein");
+        else if (o->id == 0x135)
+          cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_mittel");
+        else if (o->id == 0x136)
+          cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_GROSS");
+        else
+          cart = 0;
+        if (cart != 0) {
+          keeper = gm_ObjectOwnerChar(own);
+          if (keeper != 0 && keeper->ref54 != 0 &&
+              (keeper->kind == 5 || keeper->kind == 6 || keeper->kind == 7))
+            colour = (unsigned char)keeper->ref54 + 'g';
+          else
+            colour = 0;
+          d3if_SelectTextureSet(cart, cart->info, colour, 1);
+          ch_AttachTransport(ch, cart);
+          cart->mask = 1;
+          init_HookObject(cart, own, 1);
+        }
+      }
+      if ((ch->flags.bytes.lo & 0x20) != 0)
+        ch_SetVisible(ch, 0);
     }
-    if ((ch->flags.bytes.lo & 0x20) != 0)
-      ch_SetVisible(ch, 0);
   }
   d3if_SelectScene(saved, 1);
   i = 0;
