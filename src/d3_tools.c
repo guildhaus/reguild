@@ -2246,24 +2246,24 @@ DDSURFACEDESC2 d3t_SnowMip32[9];  /* 0x1466f00 */
    NONMATCHING: ~140 asm lines. Control flow and frame match; left: the D3_ZERO slots, height stored
    via the ddpf pointer in the mip loops, mul/store order of the 16/32-bit pitch, and in the dither
    loop the slots of n/up/row/down and n being kept in a register (the original reloads it).
-   @deep size queue s19: the original computes n = size * size with imul (mov eax,esi; imul eax,esi; test;
-   mov [ebp-8],eax), so n = size << i (raw 1989, padded size, 142 ins) and n = 1 << (2 * i) (2000, 196 ins)
-   are not its form and were not kept. The alloc argument as (1 << i) * (1 << i) / size * (1 << i) breaks
-   the CSE with n (125 ins, raw 1983, still 2 short: n then lives in edx, not in [ebp-8]); size * size *
-   sizeof(char), dwWidth * dwHeight, lPitch * dwHeight, size * dwHeight, mem_Alloc(n) and n assigned after
-   the fill loop = control (the stores forward to size). Also read: the blur's up / down pointers are
-   walked by add 4 per x in the original (edx / edi, row in [ebp-0x28]), ours indexes [up + row - ..]; the
-   k loop counts down from 4 in [ebp-0x10] in both. prior: size queue: 1978 vs 1986 (8 short, padded needs
-   >= 1985). s2 read: all 8 bytes are in the dither loop (0x416f00..0x417110). The original keeps n = size
-   * size in MEMORY for the whole loop (its slot shared with snow_tex: [ebp-8]) and reloads it at every
-j-loop test (mov eax,[ebp-8]; cmp ecx,eax: +3 bytes twice), and mem_Alloc(size * size) for d3t_SnowDither[i] recomputes the product (mov eax,esi; imul eax,esi; push eax: +6) where ours CSEs n into the push (push edx) - so in the original the product is NOT available at the alloc: something between kills it, or the alloc's argument is not the same expression as n. Our n gets edx in pieces because of that extra reference. The blur loop's up/row/down pointers: the original walks edx/edi/eax with add 4 each (strength-reduced, row in [ebp-0x28], down in [ebp-0x2c], up in [ebp-0x18]); ours computes [up+row-?] differences (lea ebx,[edx+edi]; fadd... */
+   @deep s(this) blur loop: the original's three walkers (row eax, up edx, down edi, each add 4; row
+   reloaded from [ebp-0x28] per y) come from ONE index j = y * size + x and tmp[j], tmp[j - 1], tmp[j + 1],
+   tmp[j - size], tmp[j + size] (no up / row / down pointers): 129 -> 102 ins, the dither alloc's
+   recomputed size * size and n in [ebp-8] with its reloads came with it (row / up / down pointer forms,
+   hand walks of any subset, tmp[(y-1)*size+x] spellings: VC6 rewrites up / down as row walker +
+   difference; found on a toy copy of the dither block compiled with cl directly, 0.3 s per variant). x < 1
+   << i is still needed (x < size: 115). Left: (1) frame: the original packs n (a CSE temp, count 10) with
+   snow_tex at [ebp-8] and cnt alone at [ebp-0x14]; ours snow_tex joins cnt (c2frame P: i, n, cnt,
+   snow_tex: the newest compatible slot is cnt's), so snow_tex needs >= 10 counts or cnt < 6 or cnt /
+   snow_tex lifetimes overlapping; cnt block-scoped (x body, i body), a dead snow_tex = 0 after the last
+tex_Release: = control. (2) the three mip loops: the original stores dwWidth first ([ebx] with the IV on dwWidth) and dwHeight through the ddpf copy's destination ([edi-0x40], before rep movsd); all 120 orders of the mip8 loop's five stores, memcpy for the struct copy, chained / h = w forms: never [edi-0x40]; flip.py --want 'mov DWORD PTR [edi-64], eax': 0 of 630 mutants. (3) 16 / 32 loops: imul eax,ecx (size * pitch into eax) + push eax before the lPitch store, ours imul ecx,eax after it. (4) size 1981 vs 1986. prior: size queue s19: the original computes n = size * size with imul (mov eax,esi; imul eax,esi; test; mov [ebp-8],eax), so n = size << i (raw 1989, padded size, 142 ins) and n = 1 << (2 * i) (2000, 196 ins) are not its form and were not kept. The alloc argument as (1 << i) * (1 << i) / size * (1 << i) breaks the CSE with n (125 ins, raw 1983, still 2 short: n then lives in edx, not in [ebp-8]); size * size * sizeof(char), dwWidth * dwHeight, lPitch * dwHeight, size * dwHeight, mem_Alloc(n) and n assigned after the fill loop = control (the stores forward to size). Also read: the blur's up / down pointers are walked by add 4 per x in the original (edx / edi, row in [ebp-0x28]), ours indexes [up + row - ..]; the k loop counts down from 4 in [ebp-0x10] in both. */
 void d3t_CreateSnowMipmaps(void) {
   struct TSTEXTURE *snow_tex;
   DDSURFACEDESC2 snow_ddsd;
   LPDIRECTDRAWPALETTE lppal;
   PALETTEENTRY pal[1024];
   D3TEXFLAGS flags;
-  float *tmp, *row, *up, *down;
+  float *tmp;
   float s, lo, hi, ofs, scale, t;
   int i, j, k, x, y, size, n, cnt;
 
@@ -2431,29 +2431,27 @@ void d3t_CreateSnowMipmaps(void) {
       tmp[j] = (float)(rand() & 0xff);
     for (k = 0; k < 4; k++) {
       for (y = 0; y < size; y++) {
-        up = &tmp[(y - 1) * size];
-        row = &tmp[y * size];
-        down = &tmp[(y + 1) * size];
         for (x = 0; x < 1 << i; x++) {
-          s = row[x];
+          j = y * size + x;
+          s = tmp[j];
           cnt = 1;
           if (x > 0) {
-            s += row[x - 1];
+            s += tmp[j - 1];
             cnt++;
           }
           if (x < size - 1) {
-            s += row[x + 1];
+            s += tmp[j + 1];
             cnt++;
           }
           if (y > 0) {
-            s += up[x];
+            s += tmp[j - size];
             cnt++;
           }
           if (y < size - 1) {
-            s += down[x];
+            s += tmp[j + size];
             cnt++;
           }
-          row[x] = s / cnt;
+          tmp[j] = s / cnt;
         }
       }
     }
