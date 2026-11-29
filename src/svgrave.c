@@ -398,7 +398,12 @@ void ai_GraveDeadName(GVGRAVE *e, char *out);
    Section 7: a free grave shows its size's name (txt 0x4100), else the holder (the character's name, or the
    item of that id), the year "AD %i" (until + 1400) and the state in percent (txt 0x4101 .. 0x4103); with flag 1
    a slider (0xbf, txt 0x42f1) 0xb4 wide is added at the bottom. The scroll position is restored
-   @deep deep s78: the 0 / -1 constant webs are at the margin. c2trace --split: const#0#28 (pass 7, 13
+   @deep s(match-deep, while on ai_RentGraveDetail): the used graves counted in k and copied to n behind
+   the collect loop (n = k), as ai_RentGraveDetail's byte: n's home store moves to the loop's join and the
+   const 0 / -1 webs come out as the original's (20 -> 2 ins). Left: one SIB order in the trait loop, mov
+   cl,[eax+ebx+0x24] where the original has [ebx+eax+0x24] (item->grave->traits[k]: the commutative sort of
+   the grave pointer temp against k, vc6-quick rows 328 / 332: c2ids.py --line on the sv_ValueBar line).
+   prior: deep s78: the 0 / -1 constant webs are at the margin. c2trace --split: const#0#28 (pass 7, 13
    refs, lines 437-517, sav 0) keeps ebp from the entry to the else-branch loop; the original's ebp-0 piece
    ends at the fill loop (push 0 / test / mov [i],0 after it). Probe rounds (whole-function variants, a
    probe store before every statement, probe3 counts of push 0 / xor ebp / test esi / mov [i],0): one more
@@ -408,13 +413,7 @@ void ai_GraveDeadName(GVGRAVE *e, char *out);
    lighter (or -1 heavier by less than one store) than ours; flip.py --want 'mov [i],0': only meaning
    changes (grave = 1: 17 ins, all later hunks gone), fill store orders (30 / 41), chained saved = n = 0
    (22), fill through an item pointer (22), while fill (= control). Open: which reference of 0 after the
-   fill the original lacks. prior: s36: the trait loop as for (k = 0; k < 5; k++, y += 0xd) (the original
-   increments k before y: inc ebx / add esi,0xd): 22 -> 20 ins, kept. Left: the constant 0 web only
-   (c2trace: const#0#28 lines 717-795 takes ebp in pass 7 at savings 0; the original's 0 piece ends at the
-   fill loop, push 0 / test after it) and the n=0 slot store before the first loop. No lever (= control):
-   items local dropped for ((GVWIN *)w)->items (24), the fill through items[] (24, other code), loop 1
-   through w->items, NULL, !flag, c != 0, item = items + i, separate obj locals for the text objects /
-   trait labels, saved = 0 moved after the fill (22, other bytes). climb round 1: nothing. */
+   fill the original lacks. */
 void ai_GraveDetail(AIBLD *rec, GVWIN *w, int clicked, int flag) {
   int i;
   GVENTRY *e;
@@ -432,18 +431,19 @@ void ai_GraveDetail(AIBLD *rec, GVWIN *w, int clicked, int flag) {
   int k;
 
   saved = 0;
-  n = 0;
   e = w->rows[w->sel].entry;
   items = w->items;
   count = gv_EntryCounts[e->size];
+  k = 0;
   for (i = 0; i < count; i++) {
     if (e->grave[i].id != -1) {
-      items[n].grave = &e->grave[i];
-      items[n].id = e->grave[i].id;
-      items[n].btn = -1;
-      n++;
+      items[k].grave = &e->grave[i];
+      items[k].id = e->grave[i].id;
+      items[k].btn = -1;
+      k++;
     }
   }
+  n = k;
   for (i = n; i < 8; i++) {
     w->items[i].grave = 0;
     w->items[i].id = -1;
