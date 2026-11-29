@@ -1646,26 +1646,28 @@ eax,X before the je into the final epilogue) and the main piece in ebp. Ours (uc
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;
-  int k;
-  int i, v;
+  int i;
 
   p = 0;
   i = 0;
-  k = ai_Chars[id].jobId;
-  if (k != 0 || !((float)ai_Chars[id].age < ai_Chars[id].f020)) {
-    if (ai_Chars[id].ownName[0] != 0 && (v = ai_Chars[id].picture) != -1) {
+  if (ai_Chars[id].jobId != 0 || !((float)ai_Chars[id].age < ai_Chars[id].f020)) {
+    if (ai_Chars[id].ownName[0] != 0 && ai_Chars[id].picture != -1) {
+      GMHEAD *h;
+      int v = ai_Chars[id].picture;
+
       gm_OwnNameHeadLast = (gm_OwnNameHeadLast + 1) % 8;
-      strcpy(gm_OwnNameHeads[gm_OwnNameHeadLast].name, ai_Chars[id].ownName);
+      h = &gm_OwnNameHeads[gm_OwnNameHeadLast];
+      strcpy(h->name, ai_Chars[id].ownName);
       v -= 0x639;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[0] = v;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[1] = v;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[2] = v;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[3] = v;
-      return &gm_OwnNameHeads[gm_OwnNameHeadLast];
+      h->heads[0] = v;
+      h->heads[1] = v;
+      h->heads[2] = v;
+      h->heads[3] = v;
+      return h;
     }
     if (ai_Chars[id].kind == 0x11)
       return gm_SpyHeads + util_Random(3);
-    if (k != 0) {
+    if (ai_Chars[id].jobId != 0) {
       if (ai_Chars[id].sex == 0)
         p = gm_JobHeadsMale;
       else if (ai_Chars[id].sex == 1)
@@ -1673,15 +1675,14 @@ GMHEAD *gm_CharNameRecord(int id) {
       for (; i < 0x5f; i++) {
         if (p[i].key == 0)
           break;
-        if (p[i].key == k) {
+        if (p[i].key == ai_Chars[id].jobId) {
           gm_ResolveHeadIcons(&p[i]);
           return &p[i];
         }
       }
       return &p[i];
     }
-    k = ai_Chars[id].title;
-    if (k != 0) {
+    if (ai_Chars[id].title != 0) {
       if (ai_Chars[id].sex == 0)
         p = gm_TitleHeadsMale;
       else if (ai_Chars[id].sex == 1)
@@ -1689,7 +1690,7 @@ GMHEAD *gm_CharNameRecord(int id) {
       for (; i < 0x23; i++) {
         if (p[i].key == 0)
           break;
-        if (p[i].key == k) {
+        if (p[i].key == ai_Chars[id].title) {
           gm_ResolveHeadIcons(&p[i]);
           return &p[i];
         }
