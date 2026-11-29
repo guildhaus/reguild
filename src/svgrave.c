@@ -662,14 +662,13 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
   ai_GraveSizeButtons(rec, &w);
   ai_GraveList(rec, &w, -1);
   ai_GraveDetail(rec, &w, -1, flag);
-  next += 0x96;
   d2_ClickedId = -1;
   do {
     redraw = 0;
     handled = 0;
     prevSize = w.size;
     detailRow = w.sel;
-    if (d3_Time > next)
+    if (d3_Time > next + 0x96)
       redraw = 7;
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
@@ -699,8 +698,8 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
           if (out) {
             out->entry = w.rows[w.sel].entry;
             out->index = gv_EntryIndex(rec->yard, out->entry);
-            out->grave = w.items[j].grave;
             out->size = out->entry->size;
+            out->grave = w.items[j].grave;
             out->id = out->grave->id;
           }
           if (cb) {
