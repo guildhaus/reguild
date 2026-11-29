@@ -3279,7 +3279,7 @@ exe	0x0051d550	ls_ReadBuildings	ls	byte	readable
 exe	0x0051db00	ls_ReadPlayerRecords	ls	byte	readable		
 exe	0x0051de70	ls_ReadCharacters	ls	byte	readable		
 exe	0x0051e750	ls_ReadCharacter	ls	byte	readable		
-exe	0x0051e900	ls_ReadSceneRecords	ls	draft	readable	deep	
+exe	0x0051e900	ls_ReadSceneRecords	ls	byte	readable		
 exe	0x0051f080	ls_ReadPlayerSlots	ls	byte	readable		
 exe	0x0051f650	ls_ReadRelations	ls	byte	readable		
 exe	0x0051f720	ls_ReadStatistics	ls	byte	readable		
