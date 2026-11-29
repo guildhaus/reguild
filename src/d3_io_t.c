@@ -402,28 +402,26 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
 }
 
 /* 0x44d330, loads a BGF mesh (or finds it among the loaded ones)
-   @deep tiebreak: insensitive (headers sample, 32 samples one codegen). Kept: the RemoveDoubleMaterials
-   loop 0-based with j = i + 1 (398 -> 311 ins) and ntexsets <= 0 (-> 309, the original's cmp edi,ebx/jle
-   with 0 in ebx). Tried, no lever (= control): if/else swap and while form of the weld j-loop, &desc.pts[]
-   spelling, !flag01, *(used + i - 1), cm_Pi + rot order, bv.y/av.y for t1/t2. Worse: the poly-index if
-   order (402), memmove before npts-- (552), mi = i - 1 temp (417), 1-based i <= nmat (369 alone), bv.z
-   after u negation (385 but frame 0x2c0). Lead: the uv loop (0x44dab7..0x44db8a) matches the original
-   almost exactly when written with desc.mats[mi].f at every use instead of the mt pointer (code 177 -> 118
-   hunks) but the 9 extra desc references move desc above av/bv in the ebp frame (desc.mats [ebp-0x1a0] vs
-   the original's [ebp-0x1c0]) and turn rot + cm_Pi into fld cm_Pi; fadd rot: the original has more av/bv
-   references or fewer desc ones elsewhere (field refs whose stores VC6 drops do not count: bv.y for t2 =
-   control). Left: weld loop allocation (original i in ebx with [ebp+8], m in edi reloaded from [ebp-0xc];
-   ours m in ebx, i in the [ebp+0xc] slot), vertex rotate loop (original materializes py/pz in edx/ecx,
-   computes u before bv.z), the texture loop's [ebp+0x18] -> [ebp+0xc] parameter-slot reuse. (tiebreak:
-   insensitive, sampled) prior: read the whole function against the original: the
-   same call set (no dcp diffclass call difference) and no global store difference (no differs line), 940
-   vs 936 instructions, 3047 vs 3054 bytes, frames equal. Q2 settled: the parameter is ntexsets (d3_FindBGF
-   assigns it to m->nsets); the M10 is cleared by loading cm_Pi (the shared pi, cm.c 0x5eb7dc) in the two
-   sin/cos arguments instead of the literal. What is left is allocation: the vertex-weld loop keeps i in
-   ebx in the original and reloads j from a slot, while ours spills i to the [ebp+0xc] argument slot and
-   reloads it for the i == j compare and the poly index rewrite (the 272 code / 136 slots / 96 regs / 48
-   fpu hunks are this frame-slot and register permutation, the frame itself equal). Tried: the ntexsets
-   rename, cm_Pi, the loop-variable spelling; none moves the register assignment. */
+   @deep deep s86: 296 -> 254 ins, size equal (3054): the uv loop with desc.mats[mi].f at every use (the
+   original reloads desc.mats per use, no mt pointer) AND m->texnames = mem_Alloc(m->ntex << 6, ..) (the
+   original takes the shift from the eax it stored into m->ntex: one desc reference fewer keeps desc's
+   frame density 76/408 below av / bv's 3/16, so desc stays at ebp-0x1d0). Left: the weld loop (original: m
+   in memory [ebp-0xc] there and edi in the rotate loop, i in ebx with home [ebp+8], [ebp+0xc] = i*24; ours
+   m#12 ebx over lines 461-504, i in the [ebp+0xc] slot) and the rotate loop's FPU order, then slot
+   permutations in the material loops (bulk split in regions: 186 blocks). prior: tiebreak: insensitive
+   (headers sample, 32 samples one codegen). Kept: the RemoveDoubleMaterials loop 0-based with j = i + 1
+   (398 -> 311 ins) and ntexsets <= 0 (-> 309, the original's cmp edi,ebx/jle with 0 in ebx). Tried, no
+   lever (= control): if/else swap and while form of the weld j-loop, &desc.pts[] spelling, !flag01, *(used
+   + i - 1), cm_Pi + rot order, bv.y/av.y for t1/t2. Worse: the poly-index if order (402), memmove before
+   npts-- (552), mi = i - 1 temp (417), 1-based i <= nmat (369 alone), bv.z after u negation (385 but frame
+   0x2c0). Lead: the uv loop (0x44dab7..0x44db8a) matches the original almost exactly when written with
+   desc.mats[mi].f at every use instead of the mt pointer (code 177 -> 118 hunks) but the 9 extra desc
+   references move desc above av/bv in the ebp frame (desc.mats [ebp-0x1a0] vs the original's [ebp-0x1c0])
+   and turn rot + cm_Pi into fld cm_Pi; fadd rot: the original has more av/bv references or fewer desc ones
+   elsewhere (field refs whose stores VC6 drops do not count: bv.y for t2 = control). Left: weld loop
+   allocation (original i in ebx with [ebp+8], m in edi reloaded from [ebp-0xc]; ours m in ebx, i in the
+   [ebp+0xc] slot), vertex rotate loop (original materializes py/pz in edx/ecx, computes u before bv.z),
+   the texture loop's [ebp+0x18] -> [ebp+0xc] parameter-slot reuse. (tiebreak: insensitive, sampled) */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -566,23 +564,22 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         for (k = 0; k < m->npolys; k++) {
           mi = m->polys[k].mat;
           if (mi >= 0) {
-            D3BGFMAT *mt = &desc.mats[mi];
             for (n = 0; n < 3; n++) {
               float a, b;
-              a = (m->polys[k].uv[n][0] * mt->su + 0.5f) - mt->su * 0.5f;
-              b = (m->polys[k].uv[n][1] * mt->sv + 0.5f) - mt->sv * 0.5f;
+              a = (m->polys[k].uv[n][0] * desc.mats[mi].su + 0.5f) - desc.mats[mi].su * 0.5f;
+              b = (m->polys[k].uv[n][1] * desc.mats[mi].sv + 0.5f) - desc.mats[mi].sv * 0.5f;
               m->polys[k].uv[n][0] =
-                  (float)cos(mt->rot) * a - (float)sin(mt->rot) * b + mt->ou;
-              m->polys[k].uv[n][1] = (float)sin(mt->rot + 3.14159274f) * a +
-                                     (float)cos(mt->rot + 3.14159274f) * b +
-                                     mt->ov;
+                  (float)cos(desc.mats[mi].rot) * a - (float)sin(desc.mats[mi].rot) * b + desc.mats[mi].ou;
+              m->polys[k].uv[n][1] = (float)sin(desc.mats[mi].rot + 3.14159274f) * a +
+                                     (float)cos(desc.mats[mi].rot + 3.14159274f) * b +
+                                     desc.mats[mi].ov;
             }
           }
         }
         if (!texnames || ntexsets <= 0 || ntex != desc.nmat) {
           m->ntex = desc.nmat;
           m->nsets = 1;
-          m->texnames = mem_Alloc(desc.nmat << 6, "d3_io:LoadAGF(texset)");
+          m->texnames = mem_Alloc(m->ntex << 6, "d3_io:LoadAGF(texset)");
           for (k = 0; k < desc.nmat; k++) {
             D3BGFMAT *mt = &desc.mats[k];
             if (mt->name[2][0])
