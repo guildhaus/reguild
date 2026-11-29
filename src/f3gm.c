@@ -2039,16 +2039,19 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
   float best, d;
   AIBLD *b, *pick;
   ORDKIND pickKind, kind;
-  int cap;
   D3VECTOR4 v1, v2; /* the engine's 16-byte vectors */
   AIBLD *list[16];
   int n;
 
   pick = 0;
   best = 1e+08f;
-  ord_GetKindRecord(1, &pickKind);
+  {
+    ORDKIND first;
+
+    ord_GetKindRecord(1, &first);
+    pickKind.pair[0] = first.pair[0];
+  }
   b = gm_BuildQuery(1, 5, 1);
-  cap = pickKind.pair[0];
   if (b != 0) {
     do {
       ord_GetKindRecord(b->type, &kind);
@@ -2062,17 +2065,15 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
           v1.z -= v2.z;
           d = (float)sqrt(v1.z * v1.z + v1.y * v1.y + v1.x * v1.x);
           if (d < best) {
-            cap = kind.pair[0];
-            pickKind.pair[1] = kind.pair[1];
+            pickKind = kind;
             pick = b;
             best = d;
           }
         } else if (pick == 0) {
-          cap = kind.pair[0];
-          pickKind.pair[1] = kind.pair[1];
+          pickKind = kind;
           pick = b;
         } else if ((float)b->residents / (unsigned short)kind.pair[0] <
-                   (float)pick->residents / (unsigned short)cap)
+                   (float)pick->residents / (unsigned short)pickKind.pair[0])
           pick = b;
       }
       b = gm_BuildNext();
