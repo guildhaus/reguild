@@ -436,7 +436,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
   void *f;
   int i, j, k, n, mi;
   float s1, c1, s2, c2, t1, t2, a, b;
-  char *used, *used2;
+  char *used;
   char *tmp;
 
   strcpy(buf, path);
@@ -523,23 +523,23 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           }
           mem_Free(used);
           used = mem_Alloc(desc.nmat, "d3_io:RemoveUnusedMaterials");
-          i = desc.nmat;
+          k = desc.nmat;
           for (n = 0; n < desc.npoly; n++)
             if (desc.polys[n].mat >= 0)
               used[desc.polys[n].mat] = 1;
-          for (k = 0; k < i;) {
-            if (!used[k]) {
+          for (i = 0; i < k;) {
+            if (!used[i]) {
               for (n = 0; n < desc.npoly; n++)
-                if (desc.polys[n].mat > k)
+                if (desc.polys[n].mat > i)
                   desc.polys[n].mat--;
-              i--;
-              memmove(&desc.mats[k], &desc.mats[k + 1], (i - k) * 0xe0);
-              memmove(used + k, used + k + 1, i - k);
+              k--;
+              memmove(&desc.mats[i], &desc.mats[i + 1], (k - i) * 0xe0);
+              memmove(used + i, used + i + 1, k - i);
             } else {
-              k++;
+              i++;
             }
           }
-          desc.nmat = i;
+          desc.nmat = k;
           mem_Free(used);
         }
         m->npolys = desc.npoly;
@@ -597,7 +597,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           m->nsets = ntexsets;
           m->texnames = texnames;
         }
-        used2 = mem_Alloc(m->npolys, "d3_io:LoadAGF(texref)");
+        used = mem_Alloc(m->npolys, "d3_io:LoadAGF(texref)");
         for (i = 0; i < m->ntex; i++) {
           D3BGFFLAGS fl;
           struct TSTEXTURE *tex;
@@ -620,13 +620,13 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                            desc.mats[i].c8 << 4 | desc.mats[i].c9);
           mi = tex ? tex - d3_Textures : -1;
           for (j = 0; j < m->npolys; j++) {
-            if (!used2[j] && m->polys[j].mat == i) {
+            if (!used[j] && m->polys[j].mat == i) {
               m->polys[j].tex = mi;
-              used2[j] = 1;
+              used[j] = 1;
             }
           }
         }
-        mem_Free(used2);
+        mem_Free(used);
         for (i = 0; i < desc.nattach; i++) {
           strncpy(m->attach[i].name, desc.attach[i].name, 0x3f);
           m->attach[i].name[0x3f] = 0;
