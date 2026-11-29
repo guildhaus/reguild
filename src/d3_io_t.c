@@ -582,14 +582,13 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           m->ntex = desc.nmat;
           m->nsets = 1;
           m->texnames = mem_Alloc(m->ntex << 6, "d3_io:LoadAGF(texset)");
-          for (k = 0; k < desc.nmat; k++) {
-            D3BGFMAT *mt = &desc.mats[k];
-            if (mt->name[2][0])
-              strcpy(m->texnames + k * 0x40, mt->name[2]);
-            else if (mt->name[0][0])
-              strcpy(m->texnames + k * 0x40, mt->name[0]);
-            else if (mt->name[1][0])
-              strcpy(m->texnames + k * 0x40, mt->name[1]);
+          for (i = 0; i < desc.nmat; i++) {
+            if (desc.mats[i].name[2][0])
+              strcpy(m->texnames + i * 0x40, desc.mats[i].name[2]);
+            else if (desc.mats[i].name[0][0])
+              strcpy(m->texnames + i * 0x40, desc.mats[i].name[0]);
+            else if (desc.mats[i].name[1][0])
+              strcpy(m->texnames + i * 0x40, desc.mats[i].name[1]);
           }
         } else {
           m->ntex = ntex;
@@ -597,45 +596,44 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           m->texnames = texnames;
         }
         used2 = mem_Alloc(m->npolys, "d3_io:LoadAGF(texref)");
-        for (k = 0; k < m->ntex; k++) {
+        for (i = 0; i < m->ntex; i++) {
           D3BGFFLAGS fl;
-          D3BGFMAT *mt = &desc.mats[k];
           struct TSTEXTURE *tex;
           fl.all = 0;
           fl.s.b0 = 0xff;
-          if (mt->kind > 0) {
-            fl.s.b0 = mt->c1;
-            if (mt->kind == 2)
+          if (desc.mats[i].kind > 0) {
+            fl.s.b0 = desc.mats[i].c1;
+            if (desc.mats[i].kind == 2)
               fl.s.c0 |= 1;
           }
-          fl.s.b1 = mt->c7;
-          fl.s.c1 = mt->c2;
-          if (mt->name[2][0] == 0)
-            tex = tex_Load(m->texnames + k * 0x40, fl.f,
-                           ((mt->c3 << 4 | mt->c6) * 2 | mt->c5) * 2,
-                           mt->c8 << 4 | mt->c9);
+          fl.s.b1 = desc.mats[i].c7;
+          fl.s.c1 = desc.mats[i].c2;
+          if (desc.mats[i].name[2][0] == 0)
+            tex = tex_Load(m->texnames + i * 0x40, fl.f,
+                           ((desc.mats[i].c3 << 4 | desc.mats[i].c6) * 2 | desc.mats[i].c5) * 2,
+                           desc.mats[i].c8 << 4 | desc.mats[i].c9);
           else
-            tex = tex_Load(m->texnames + k * 0x40, fl.f,
-                           (((mt->c3 << 4 | mt->c6) * 2 | mt->c5) * 2) | 1,
-                           mt->c8 << 4 | mt->c9);
+            tex = tex_Load(m->texnames + i * 0x40, fl.f,
+                           (((desc.mats[i].c3 << 4 | desc.mats[i].c6) * 2 | desc.mats[i].c5) * 2) | 1,
+                           desc.mats[i].c8 << 4 | desc.mats[i].c9);
           mi = tex ? tex - d3_Textures : -1;
           for (j = 0; j < m->npolys; j++) {
-            if (!used2[j] && m->polys[j].mat == k) {
+            if (!used2[j] && m->polys[j].mat == i) {
               m->polys[j].tex = mi;
               used2[j] = 1;
             }
           }
         }
         mem_Free(used2);
-        for (k = 0; k < desc.nattach; k++) {
-          strncpy(m->attach[k].name, desc.attach[k].name, 0x3f);
-          m->attach[k].name[0x3f] = 0;
-          m->attach[k].f[0] = desc.attach[k].f[0];
-          m->attach[k].f[1] = desc.attach[k].f[1];
-          m->attach[k].f[2] = desc.attach[k].f[2];
-          m->attach[k].f[3] = desc.attach[k].f[3];
-          m->attach[k].f[4] = desc.attach[k].f[4];
-          m->attach[k].f[5] = desc.attach[k].f[5];
+        for (i = 0; i < desc.nattach; i++) {
+          strncpy(m->attach[i].name, desc.attach[i].name, 0x3f);
+          m->attach[i].name[0x3f] = 0;
+          m->attach[i].f[0] = desc.attach[i].f[0];
+          m->attach[i].f[1] = desc.attach[i].f[1];
+          m->attach[i].f[2] = desc.attach[i].f[2];
+          m->attach[i].f[3] = desc.attach[i].f[3];
+          m->attach[i].f[4] = desc.attach[i].f[4];
+          m->attach[i].f[5] = desc.attach[i].f[5];
         }
         d3iot_Finish(m, 1);
       }
