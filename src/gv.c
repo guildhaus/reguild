@@ -592,21 +592,22 @@ void gv_UpdateEffects(void) {
    (the strength / 100, up to 100); starts the smoke, earth and explosion particles at the ball (bigger when a building was hit) and
    the sound "Explosion" at the nearest building; with damage set the owners of the hit buildings get message 0x4f with the strength
    (mode 1), or the building's level (field 0x5c) falls by it (mode 2)
-   @deep frame sweep s21: ours 0x1b0 vs 0x1b4. D3VECTOR4 subsets of c / half / mn / hi / dir (31 variants):
-   two vectors give 278 ins (300) but frame 0x1b8 (overshoots), one vector does not reach 0x1b4 with a
-   gain; the code / fpu hunks (141 / 17) stay. Not kept. Lead: the shared slots dcp frame names (m/mode,
-   fd/color; hit / w2; half+0x4 / hi / dir). prior: kept: c copied field by field (shot in ebx pushed after
-   the init loop, as the original), fd through dx (dx = sqrt(...); fd = dx: the original's fstp st(3)), fv
-   = w * energy in each arm, pos / lo as D3VECTOR4 (the original's frame strides its vectors by 16): 383 ->
-   300 ins, frame 0x1a8 -> 0x1b0 of 0x1b4. Every other vector subset as D3VECTOR4 tried (63 rows): worse.
-   No change (= control): mode = 0 at the loop top or before the init loop, int / float declaration orders,
-   w1 / w2 order, fv = w1 kept apart, w1 computed into fv, the loop's i in a for-init. Left: the original
-   keeps zero and mode in ebp across d3_PointToWorld (cmp eax,ebp after the call; xor ebp,ebp at the back
-   edge) where ours zero-tests in edx / test eax,eax and spills mode to a slot; sel in esi (ours ebp); w1
-   computed before d3t_GetMeshBounds into a slot (fstp [esp+0x7c]) where VC6 forward-substitutes ours into
-   the inside arm (the missing 4 frame bytes); the selection loop by pointer (lea edx,[esp+0xa8]) against
-   our scaled index; the wind block with scale in a slot and wind x / z on the FPU stack. M10s on
-   ai_FloatOne / ai_FloatHundred are pooled literals. (tiebreak: insensitive) */
+   @deep s(this): kept: mode as a flag (mode = 0 at the loop top, set 1 / 2 by the box tests, if (mode ==
+   0) continue; fv = w1 / w2 * energy under if (mode == 1)): frame 0x1b4 as the original, w1 / w2 both into
+   slots; the building test as an enclosing if (no continue: row 248) gives the original's registers and
+   pushes (bld edi, sel esi, mode = the zero in ebp, shot ebx pushed after the init loop); the sel search
+   as if (value < fv) { if (sel == -1) sel = k; else if (..) sel = k; } (the && form made an IV of sel*16
+   that took esi). 387 -> 267 ins, left: the frame layout (slots 396: c / best / hits / nearest / pos /
+   half / hi / lo / mn offsets, see dcp frame), the wind block (the original copies scale to a slot by an
+   int mov and keeps wind.pos.x / .z on the FPU; D3VECTOR w filled field by field gives x / z on the FPU,
+   scale in memory only with the z product first), the store blocks (the original stores dist by an int
+   copy through lea ecx,[esp+k*16+0x94], ours fld / fstp). No lever / worse: mode = 0 at the function top;
+   the free-slot goto as break / found flag (+2..+8); nesting the mode / fv continues (+0..+102); ternary
+   fv; a GVEFFREC r local (frame 0x1c0); store-order permutations; sel / k as short / char / unsigned.
+   prior: frame sweep s21: ours 0x1b0 vs 0x1b4. D3VECTOR4 subsets of c / half / mn / hi / dir (31
+   variants): two vectors give 278 ins (300) but frame 0x1b8 (overshoots), one vector does not reach 0x1b4
+   with a gain; the code / fpu hunks (141 / 17) stay. Not kept. Lead: the shared slots dcp frame names
+   (m/mode, fd/color; hit / w2; half+0x4 / hi / dir). */
 void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   GVEFFARG h;
   D3VECTOR c;
@@ -636,11 +637,11 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   c.y = shot->pos.y;
   c.z = shot->pos.z;
   for (i = 0; i < 256; i++) {
+    mode = 0;
     sel = -1;
     m = shot->energy * 0.1f;
     bld = &ai_Blds[i];
-    if (bld->id == -1 || bld->type == 0 || bld->object == 0)
-      continue;
+    if (bld->id != -1 && bld->type != 0 && bld->object != 0) {
     d3_PointToWorld(bld->object, &bld->object->pos, &pos.v);
     dx = c.x - pos.x;
     dy = c.y - pos.y;
@@ -669,15 +670,18 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     if (c.x >= lo.x && c.x <= hi.x && c.y >= lo.y && c.y <= hi.y &&
         c.z >= lo.z && c.z <= hi.z) {
       mode = 1;
-      fv = w1 * shot->energy;
     } else {
       m = m + m;
-      if (!(m + c.x >= lo.x && c.x - m <= hi.x && m + c.y >= lo.y &&
-            c.y - m <= hi.y && m + c.z >= lo.z && c.z - m <= hi.z))
-        continue;
-      mode = 2;
-      fv = w2 * shot->energy;
+      if (m + c.x >= lo.x && c.x - m <= hi.x && m + c.y >= lo.y &&
+          c.y - m <= hi.y && m + c.z >= lo.z && c.z - m <= hi.z)
+        mode = 2;
     }
+    if (mode == 0)
+      continue;
+    if (mode == 1)
+      fv = w1 * shot->energy;
+    else
+      fv = w2 * shot->energy;
     if (fv <= 100.0f)
       continue;
     fv = fv * 0.01f;
@@ -694,15 +698,19 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
       }
     }
     for (k = 0; k < 3; k++) {
-      if (h.recs[k].value < fv &&
-          (sel == -1 || h.recs[k].value < h.recs[sel].value))
-        sel = k;
+      if (h.recs[k].value < fv) {
+        if (sel == -1)
+          sel = k;
+        else if (h.recs[k].value < h.recs[sel].value)
+          sel = k;
+      }
     }
     if (sel != -1) {
       h.recs[sel].value = fv;
       h.recs[sel].mode = mode;
       h.recs[sel].bldId = bld->id;
       h.recs[sel].dist = fd;
+    }
     }
   next:;
   }
