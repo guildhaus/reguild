@@ -1926,12 +1926,14 @@ int ls_ReadSceneRecords(VFSFILE *f) {
     LS_R(&a->nextIdx, 4)
     i++;
   } while (i < n);
-  for (i = 0; i < CH_QUEUE; i++) {
+  i = 0;
+  do {
     a = &ch_Queue[i];
     if (a->type != 0) {
       a->ch = ch_List[a->chIdx];
       if (a->ch == 0) {
         memset(a, 0, sizeof(CHACTION));
+        i++;
         continue;
       }
       a->prev = ls_ActionAt(a->prevIdx);
@@ -1983,7 +1985,8 @@ int ls_ReadSceneRecords(VFSFILE *f) {
       }
       memset(a, 0, sizeof(CHACTION));
     }
-  }
+    i++;
+  } while (i < CH_QUEUE);
   return 1;
 }
 /* 0x51f080, reads what ls_WritePlayerSlots writes: the record count of the stock blocks (from version 0x10048, else
