@@ -402,23 +402,23 @@ void d3_AddFLChunk(char *path, char weld) {
         }
       }
       D3FL_ZERO_AT(used, desc.nmat);
-      n = desc.nmat;
-      for (k = 0; k < desc.npoly; k++)
-        if (desc.polys[k].mat >= 0)
-          used[desc.polys[k].mat] = 1;
-      for (i = 0; i < n;) {
+      k = desc.nmat;
+      for (n = 0; n < desc.npoly; n++)
+        if (desc.polys[n].mat >= 0)
+          used[desc.polys[n].mat] = 1;
+      for (i = 0; i < k;) {
         if (!used[i]) {
-          for (k = 0; k < desc.npoly; k++)
-            if (desc.polys[k].mat > i)
-              desc.polys[k].mat--;
-          n--;
-          memmove(&desc.mats[i], &desc.mats[i + 1], (n - i) * 0xe0);
-          memmove(used + i, used + i + 1, n - i);
+          for (n = 0; n < desc.npoly; n++)
+            if (desc.polys[n].mat > i)
+              desc.polys[n].mat--;
+          k--;
+          memmove(&desc.mats[i], &desc.mats[i + 1], (k - i) * 0xe0);
+          memmove(used + i, used + i + 1, k - i);
         } else {
           i++;
         }
       }
-      desc.nmat = n;
+      desc.nmat = k;
       mem_Free(used);
     }
     m->npolys = desc.npoly;
@@ -444,15 +444,15 @@ void d3_AddFLChunk(char *path, char weld) {
     for (i = 0; i < m->npolys; i++) {
       mi = m->polys[i].mat;
       if (mi >= 0) {
-        for (n = 0; n < 3; n++) {
-          a = (m->polys[i].uv[n][0] * desc.mats[mi].su + 0.5f) -
+        for (j = 0; j < 3; j++) {
+          a = (m->polys[i].uv[j][0] * desc.mats[mi].su + 0.5f) -
               desc.mats[mi].su * 0.5f;
-          b = (m->polys[i].uv[n][1] * desc.mats[mi].sv + 0.5f) -
+          b = (m->polys[i].uv[j][1] * desc.mats[mi].sv + 0.5f) -
               desc.mats[mi].sv * 0.5f;
-          m->polys[i].uv[n][0] = (float)cos(desc.mats[mi].rot) * a -
+          m->polys[i].uv[j][0] = (float)cos(desc.mats[mi].rot) * a -
                                  (float)sin(desc.mats[mi].rot) * b +
                                  desc.mats[mi].ou;
-          m->polys[i].uv[n][1] =
+          m->polys[i].uv[j][1] =
               (float)sin(desc.mats[mi].rot + 3.14159274f) * a +
               (float)cos(desc.mats[mi].rot + 3.14159274f) * b +
               desc.mats[mi].ov;
@@ -487,14 +487,18 @@ void d3_AddFLChunk(char *path, char weld) {
       bio_wr_i(out, m->polys[i].v[0]);
       bio_wr_i(out, m->polys[i].v[1]);
       bio_wr_i(out, m->polys[i].v[2]);
-      v.x = m->polys[i].uv[0][0];
-      v.y = m->polys[i].uv[1][0];
-      v.z = m->polys[i].uv[2][0];
-      bio_wr_v3(out, &v);
-      v.x = m->polys[i].uv[0][1];
-      v.y = m->polys[i].uv[1][1];
-      v.z = m->polys[i].uv[2][1];
-      bio_wr_v3(out, &v);
+      {
+        D3VECTOR4 uv;
+
+        uv.x = m->polys[i].uv[0][0];
+        uv.y = m->polys[i].uv[1][0];
+        uv.z = m->polys[i].uv[2][0];
+        bio_wr_v3(out, &uv);
+        uv.x = m->polys[i].uv[0][1];
+        uv.y = m->polys[i].uv[1][1];
+        uv.z = m->polys[i].uv[2][1];
+        bio_wr_v3(out, &uv);
+      }
       bio_wr_v3(out, &m->polys[i].n);
       if (m->ntex > 0xfe) {
         bio_wr_i(out, m->polys[i].mat);
