@@ -2736,7 +2736,7 @@ exe	0x004ede70	gv_FreeEffectObjects	gv	byte	readable
 exe	0x004eded0	gv_FindEffect	gv	byte	readable		
 exe	0x004edf10	gv_ReleaseEffect	gv	byte	readable		
 exe	0x004edf80	gv_UpdateEffects	gv	byte	readable		
-exe	0x004ee360	gv_ExplodeShot	gv	draft	readable	deep	
+exe	0x004ee360	gv_ExplodeShot	gv	byte	readable		
 exe	0x004eea70	gv_RequestEffectLoad	gv	byte	readable		
 exe	0x004eeaa0	gv_ReserveEffect	gv	byte	readable		
 exe	0x004eeb00	gv_StopEffect	gv	byte	readable		
@@ -4049,7 +4049,7 @@ exe	0x00582b40	ai_GraveDetail	svgrave	shape	readable	deep
 exe	0x005830f0	ai_GraveDeadName	svgrave	byte	readable		
 exe	0x00583150	ai_GraveDeadDescription	svgrave	byte	readable		
 exe	0x00583240	ai_GraveWindow	svgrave	draft	readable	deep	
-exe	0x00583700	ai_RentGraveDetail	svgrave	draft	readable	deep	
+exe	0x00583700	ai_RentGraveDetail	svgrave	byte	readable		
 exe	0x00583b70	ai_GraveDetailOpen	svgrave	byte	readable		
 exe	0x00583c50	ai_GraveSizeButtonsAt	svgrave	byte	readable		
 exe	0x00583de0	ai_GraveFreeConfirm	svgrave	byte	readable		

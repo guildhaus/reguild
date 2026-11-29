@@ -159,7 +159,7 @@ exe	0x0057e270	ai_CannonScene	1
 exe	0x0057f0e0	ai_CannonCamera	1
 exe	0x00580160	ai_CannonExplosion	1
 exe	0x00582b40	ai_GraveDetail	1
-exe	0x00583240	ai_GraveWindow	1
+exe	0x00583240	ai_GraveWindow	2
 exe	0x00583700	ai_RentGraveDetail	1
 exe	0x00588310	ai_OpenItemTooltip	2
 exe	0x0058ff00	lc_GebaeudeAusrichten	1
