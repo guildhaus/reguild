@@ -2671,7 +2671,7 @@ exe	0x004e94e0	amt_CanUseMayorPower2	amt	byte	readable
 exe	0x004e95a0	amt_CanUseMayorPower3	amt	byte	readable		
 exe	0x004e9660	amt_ExecutePriceMessage	amt	byte	readable		
 exe	0x004e9a00	amt_ExecuteShareMessage	amt	byte	readable		
-exe	0x004e9ce0	amt_ExecuteMayorPowerMessage	amt	draft	readable	deep	
+exe	0x004e9ce0	amt_ExecuteMayorPowerMessage	amt	byte	readable		
 exe	0x004ea550	amt_ChangeDistrictOpinion	amt	byte	readable		
 exe	0x004ea5c0	amt_GetDistrictLiking	amt	byte	readable		
 exe	0x004ea690	amt_SaveAemter	amt	byte	readable		
@@ -4048,7 +4048,7 @@ exe	0x005828c0	ai_GraveList	svgrave	byte	readable
 exe	0x00582b40	ai_GraveDetail	svgrave	shape	readable	deep	
 exe	0x005830f0	ai_GraveDeadName	svgrave	byte	readable		
 exe	0x00583150	ai_GraveDeadDescription	svgrave	byte	readable		
-exe	0x00583240	ai_GraveWindow	svgrave	draft	readable	deep	
+exe	0x00583240	ai_GraveWindow	svgrave	byte	readable		
 exe	0x00583700	ai_RentGraveDetail	svgrave	byte	readable		
 exe	0x00583b70	ai_GraveDetailOpen	svgrave	byte	readable		
 exe	0x00583c50	ai_GraveSizeButtonsAt	svgrave	byte	readable		
