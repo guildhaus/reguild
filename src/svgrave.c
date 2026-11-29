@@ -698,17 +698,17 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
           handled = 1;
           if (out) {
             out->entry = w.rows[w.sel].entry;
-            out->size = out->entry->size;
             out->index = gv_EntryIndex(rec->yard, out->entry);
             out->grave = w.items[j].grave;
+            out->size = out->entry->size;
             out->id = out->grave->id;
           }
           if (cb) {
             pick.entry = w.rows[w.sel].entry;
-            pick.size = pick.entry->size;
-            pick.index = gv_EntryIndex(rec->yard, pick.entry);
             pick.grave = w.items[j].grave;
             pick.id = pick.grave->id;
+            pick.index = gv_EntryIndex(rec->yard, pick.entry);
+            pick.size = pick.entry->size;
             d2_SetViewEnabled(w.win, 0);
             cb(rec, &pick);
             d2_SetViewEnabled(w.win, 1);
