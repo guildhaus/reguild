@@ -1095,7 +1095,7 @@ exe	0x0045daa0	d3sky_Destroy	d3_sky	a32596e099a9f321	no	byte	control=byte p1=byt
 exe	0x0045dae0	d3sky_InitColors	d3_sky	54e5934f4379dd5b	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045db20	d3sky_Free	d3_sky	c499cbc7cb2972c4	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045db40	d3sm_GetGround	d3_sm	ac2998e99a171db4	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x0045dc00	d3sm_Sample	d3_sm	d2b41fcc77d47aa2	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x0045dc00	d3sm_Sample	d3_sm	31009733d656ba74	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	52871e590c258b63
 exe	0x0045e180	d3sm_BoundsCB	d3_sm	5e17679c48c759f2	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045e210	d3sm_ShadowCB	d3_sm	2195ddd8cefe0062	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f6a196c640e8fac1
 exe	0x0045e560	d3sm_Replace	d3_sm	93d5b4ba6bfd254d	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f6a196c640e8fac1

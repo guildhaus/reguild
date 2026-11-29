@@ -3759,6 +3759,12 @@ Rotation, test position, countdown, induction variables and strength reduction, 
   (hmt_Election).
 - **A fallback whose original pushes px/pz straight into the call**: `if (f(..)) g(x, z); else g(px, pz);`, not `if
   (!f(..)) { x = px; z = pz; } g(x, z);` (rd_PointsNear).
+- **An inner loop's stride (`lea eax,[ebx*8]; sub; shl 2` = step * 28) computed in the inner preheader per outer
+  pass where the original computes it first in the outer preheader, and an `x & n - 1` with the AND's operands
+  swapped**: the loop bound as a named local, `cells = n / step; for (z = 0; z < cells; z++) for (x = 0; x <
+  cells; x++)`, not `z < n / step` in both conditions; and the mask as a local set once before the loop (`mask
+  = n - 1;`, at the top it moves an earlier loop). The height-to-map products wanted a 263 node each:
+  `inv = (1.0f / h->cell.y);` and `((hgt * hscale + orgy) - origin.y) * inv` (d3sm_Sample 160 -> byte).
 - `or eax, reg` in an epilogue is VC6 copying a value it knows is -1.
 - **Compiler facts**: a two-level strength-reduced index loop reloads its pointer slot at the outer latch (`mov
   eax,[slot]`) and stores it back at the head, a hand-advanced pointer has none. A load above a `rep stosd` is the
