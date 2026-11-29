@@ -591,10 +591,21 @@ typedef struct GVPICK {
    selects it (list and detail redrawn), on a dead person (flag 0) or the slider (flag 1) fills out and calls cb
    (or ends the window when out is wanted and there is no cb); 150 ms after the start everything is redrawn every
    frame
-   @deep s(this, no change kept, 256 ins): rounds without lever (= control): the item loop without continue
-   (if (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (gv_ExplodeShot's
-   lever), a GVENTRY *e = w.rows[w.sel].entry local in any subset of the four fills (15 rows, all folded).
-   The rup-first form (if (dm_L.rup == 0) { if (d2_ClickedId != -1) .. } else sv_PopRequest = 1;) is the
+   @deep s(this, resumed, 256 -> 64 ins kept): the 150 ms test as d3_Time > next + 0x96 (no next += 0x96:
+   VC6 hoists the sum, the loop top gets the original's xor ebp,ebp zero, the rup test cmp [rup],ebp out of
+   line); store-order rounds: the item out fill entry / grave / index / size / id .. (outi best per round),
+   the pick fill entry, grave, id, index, size, the size loop's stores w.size, w.sel, detailRow, handled,
+   then redraw |= 7, the row loop's redraw |= 3 last. Left (64): the size loop is not strength-reduced in
+   ours (cmp ecx,[esp+eax*4+0x6c]; no IV candidate in c2trace at all) where the original walks lea
+   ebp,[esp+0x6c] / add ebp,4; with it ours keeps the zero in ebp over the loop's !handled tests (cmp
+   esi,ebp, the original test esi,esi) and 7 as a register constant (mov edx,7 at redraw = 7); the out
+   fill's size load comes after the gv_EntryIndex call in ours (the original loads out->entry->size before
+   rec). No lever: a pointer walk over sizeBtns (173), the compare written reversed / nested / doubled,
+   continue forms, every position of d2_ClickedId = -1 (112 rows), climb 2 rounds (518 mutants). prior:
+   s(this, no change kept, 256 ins): rounds without lever (= control): the item loop without continue (if
+   (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (gv_ExplodeShot's lever), a
+   GVENTRY *e = w.rows[w.sel].entry local in any subset of the four fills (15 rows, all folded). The
+   rup-first form (if (dm_L.rup == 0) { if (d2_ClickedId != -1) .. } else sv_PopRequest = 1;) is the
    original's layout but 312 ins; c2trace on it: rec still prio 124 -> ebx. flip.py --want 'xor ebp,ebp /
    cmp edi,ebp' (the original's zero in ebp, out in edi at entry): 12 hits, best rows: deleting out->entry
    = .. in the whole fill 208 ins, handled = 1 212, detailRow as char 214, deleting the pick / whole entry
@@ -605,17 +616,7 @@ typedef struct GVPICK {
    ebx,[esp+0x188]) and d2_PointerObj in ecx over the three loops (reloaded after gv_EntryIndex and the cb
    block); compares d2_ClickedId with an immediate -1 (ours holds -1 in ecx and stores detailRow = -1 from
    it); next sits in ebx during the setup (ours ebp); rec is loaded into esi for the setup calls and again
-   for the redraw calls (pieces), ebp holds cb for the whole fill's call ebp. prior: s86 (no change kept,
-   256 ins): meaning re-read against the original: the 18-byte size gap is allocation only (the walking
-   pointers of the three click loops, the zero in ebp, rec reloads). c2trace --prio: rec queues at 124 (+72
-   in the setup block, P 12; +160 in the pick fill block) and takes ebx, out at 94 (+280 from its 5 refs in
-   the out fill block, P 7, w 4); the original needs out above rec. flip.py --want (rec loaded from the
-   stack before test al,4) hits exactly that: a duplicated out->size / out->id line in the item out fill
-   (one more out reference there) gives 127 / 131 ins with the original zero in ebp and out in edi;
-   deleting the pick.index / whole.index gv_EntryIndex(rec->yard, ..) (one rec fewer) 225 / 199. So the
-   source has one more out reference in the item fill block, or one rec fewer in the pick / whole fills; no
-   plain spelling of either found yet (w.win without the win local: control). climb 5 x 4 x 80: 229 ins but
-   moves out out of edi and the frame start (+0x0): a local optimum, not kept. */
+   for the redraw calls (pieces), ebp holds cb for the whole fill's call ebp. */
 void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
                     void (*cb)(AIBLD *rec, GVPICK *pick)) {
   int redraw;
