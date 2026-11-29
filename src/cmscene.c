@@ -4324,35 +4324,31 @@ int cm_PrevPartyMember(G28REC *party, int n) {
    flag cm_Kinds[].allAtOnce 1 the owner answers for the computer members, then each player for his own character, all at once;
    with 0 the members answer one after the other (a member once the one before him has answered, the owner the computer
    ones), until cm_PartyAnswered. The counter cm_ScenePartyRuns grows by one per run; the random seed is kept
-   @deep match-deep s81 (no gain, 63): c->netId in the owner loop's cm_RequestSendCutInfo as
-   party->members[i] (the same value: gm_FindChar finds by netId) makes the members IV a full-loop
-   candidate (ebx, 50 ins, but its own load [ebx] in the body and the whole IV in a register: too much); r
-   = cm_CutInfos[i] before cm_CutChar = c alone 67; the test chain split / as a positive if = control. The
-   lever stays one reference of the members IV in the head / test region without code (see prior). prior:
-   deep s54: the copies r of the three askPlayer / askOther blocks as block locals (CMCUTINFO r; in each
-   block; next stays function-scope, block-local next 75..87): 69 -> 65; in the player's turn r =
-   cm_CutInfos[me] before cm_PartyTurn = me: 63. Left only the all-at-once owner loop: the original keeps
-   the members IV (&party->members[i]) in esi as a split piece over head / tests / latch (reload mov
-   esi,[esp+0x24] only at the body's end) and loads the cut IV for the valid test into ecx; ours keeps the
-   members IV in memory (c2trace pass 3 piece: head use +4, reload -4, latch use +4, latch store -4 =
-   savings 0). KEY: ONE more reference of party->members[i] in that loop's head or test chain (region r1,
-   w2) is the whole lever: '|| party->members[i] == 0' after the valid test plus r = cm_CutInfos[i] BEFORE
-   cm_CutChar = c = 2 ins, only the probe's own cmp [esi],0 / je left. Every compare form keeps its code
-   (== -1, > 0x7fffffff, (char) casts, &party->members[i] == 0, an id pointer test before the deref; after
-   the deref it folds with no reference). A reference in the body (r2 / r3) or after the loop does not
-   help. Late-removed constructs that do count: a repeated test (cm_CutInfos[i].valid != 0 again: no code,
-   one more cut IV reference; a dead && right side does not count), identical-arm ternaries in the call
-   argument ((i < 16 ? M : M) and other i-against-constant conditions: 14 ins, but the i compare is LFTR'd
-   onto the cut IV, which then takes edi; conditions on memory keep a load + test). Two latch copies (while
-   loop, i++ before continue and at the end) split the cut IV in two (162) or, with a ci pointer, keep two
-   uncross-jumped latches (136). Removed before allocation (= control): empty if, dead local store,
-   self-assignment, (void) / ?: (void)0 statements, flag-guarded tests, x - x / x ^ x, a members test as
-   the body's last statement. = control: tests as positive if / split / nested, assign in test, ((G28REC
-   *)m)->members, a ci pointer, memcpy, no cb local, c / h / cb block-local, while forms, do-while(0) /
-   for(;;) break probes, r scopes (64), a real CMCUTINFO array for the view macro, G20_ME for the host
-   tests, gm_FindChar parameter types; worse: the A counter as prev / me (77 / 67), a hand-rotated loop
-   (95). climb 3 rounds from the tree, 2 from r-first: nothing; climb from the probe: only r-first. Open:
-   which ordinary statement gives that one reference without code. */
+   @deep match-deep s82 (no gain, 63): c2trace: the members IV piece of pass 3 (k#354#2, avail esi/edi) has
+   savings exactly 0 (+4 head use, -4 reload at the body end, +4 latch use, -4 latch store); one more
+   reference of the IV in region r1 gives it esi. flip.py --want 'lea esi,[ebp+52]' over 597 mutants hits
+   ONLY the duplicated c = gm_FindChar(party->members[i]) (15 ins): the original's IL has a second use of
+   members[i] in the head / tests that leaves no code. Rows this session (all + r = cm_CutInfos[i] before
+   cm_CutChar = c unless said): a ternary with identical arms in the call argument,
+   gm_FindChar(&party->members[i] != 0 ? M : M), is removed late and fixes the members IV (34, without
+   r-first; 38 with): left is the cut IV, which ours loads into eax for the valid test and copies (mov
+   esi,eax) for the rep movsd where the original reloads mov esi,[esp+0x10]; conditions c != 0 (37, c then
+   live across the loop: mov ebx,[slot] in front of it), ctx (36), party / party->used / i / M itself =
+   worse or folded early. That second hunk needs a BLOCK between the valid test and the copy: the probe if
+   (party->members[i] == 0) continue; there = 2 ins (its own cmp [esi],0 / je); if (COND) r =
+   cm_CutInfos[i]; else r = cm_CutInfos[i]; (identical arms, merged late) = 7 ins with COND
+   &party->members[i] != 0 (a test esi,esi stays) or party->members[i] / != -1 (a dead mov eax,[esi]
+   stays), c->netId == M 10; c != 0 / c->kind != 6 / a repeated valid test / i != 0 as COND = control or
+   worse (decided early). A repeated valid test after the chain moves the cut IV base to +8 (10 with the
+   ternary). Dead arms after a repeated test (if (valid != 0) party->members[i] = -1;) 39; if (c == 0) {..}
+   repeats, members pointer walk (int *m, 57) = no. Open: the ordinary statement after the valid test that
+   references party->members[i] and makes a block but no code (a decided test of members[i] needs a
+   dominating test with code, which the original does not have). prior: match-deep s81 (no gain, 63):
+   c->netId in the owner loop's cm_RequestSendCutInfo as party->members[i] (the same value: gm_FindChar
+   finds by netId) makes the members IV a full-loop candidate (ebx, 50 ins, but its own load [ebx] in the
+   body and the whole IV in a register: too much); r = cm_CutInfos[i] before cm_CutChar = c alone 67; the
+   test chain split / as a positive if = control. The lever stays one reference of the members IV in the
+   head / test region without code (see prior). */
 
 void cm_RunSceneParty(G28REC *party, void *ctx) {
   CMCUTTYPEMSG msg;
