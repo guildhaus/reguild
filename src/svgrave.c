@@ -591,32 +591,9 @@ typedef struct GVPICK {
    selects it (list and detail redrawn), on a dead person (flag 0) or the slider (flag 1) fills out and calls cb
    (or ends the window when out is wanted and there is no cb); 150 ms after the start everything is redrawn every
    frame
-   @deep s(this, resumed, 256 -> 64 ins kept): the 150 ms test as d3_Time > next + 0x96 (no next += 0x96:
-   VC6 hoists the sum, the loop top gets the original's xor ebp,ebp zero, the rup test cmp [rup],ebp out of
-   line); store-order rounds: the item out fill entry / grave / index / size / id .. (outi best per round),
-   the pick fill entry, grave, id, index, size, the size loop's stores w.size, w.sel, detailRow, handled,
-   then redraw |= 7, the row loop's redraw |= 3 last. Left (64): the size loop is not strength-reduced in
-   ours (cmp ecx,[esp+eax*4+0x6c]; no IV candidate in c2trace at all) where the original walks lea
-   ebp,[esp+0x6c] / add ebp,4; with it ours keeps the zero in ebp over the loop's !handled tests (cmp
-   esi,ebp, the original test esi,esi) and 7 as a register constant (mov edx,7 at redraw = 7); the out
-   fill's size load comes after the gv_EntryIndex call in ours (the original loads out->entry->size before
-   rec). No lever: a pointer walk over sizeBtns (173), the compare written reversed / nested / doubled,
-   continue forms, every position of d2_ClickedId = -1 (112 rows), climb 2 rounds (518 mutants). prior:
-   s(this, no change kept, 256 ins): rounds without lever (= control): the item loop without continue (if
-   (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (gv_ExplodeShot's lever), a
-   GVENTRY *e = w.rows[w.sel].entry local in any subset of the four fills (15 rows, all folded). The
-   rup-first form (if (dm_L.rup == 0) { if (d2_ClickedId != -1) .. } else sv_PopRequest = 1;) is the
-   original's layout but 312 ins; c2trace on it: rec still prio 124 -> ebx. flip.py --want 'xor ebp,ebp /
-   cmp edi,ebp' (the original's zero in ebp, out in edi at entry): 12 hits, best rows: deleting out->entry
-   = .. in the whole fill 208 ins, handled = 1 212, detailRow as char 214, deleting the pick / whole entry
-   lines 214 / 216, a duplicated out->index line 221, a duplicated setup call (ai_GraveSizeButtons /
-   ai_GraveList / ai_GraveDetail (rec, ..)) 226 .. 235: what the original has more is rec references in the
-   setup block (P 12, w 1) or one out reference fewer in the whole fill. Facts read this session: the
-   original keeps w.sel in ebx through the click section (reloaded after each redraw call: mov
-   ebx,[esp+0x188]) and d2_PointerObj in ecx over the three loops (reloaded after gv_EntryIndex and the cb
-   block); compares d2_ClickedId with an immediate -1 (ours holds -1 in ecx and stores detailRow = -1 from
-   it); next sits in ebx during the setup (ours ebp); rec is loaded into esi for the setup calls and again
-   for the redraw calls (pieces), ebp holds cb for the whole fill's call ebp. */
+   @original the window record is reached through a pointer to the local w (pw): with it VC6 strength-reduces the
+   size loop's sizeBtns[i] into the walking pointer (lea ebp,[esp+0x6c] / add ebp,4) as the original; w.x directly
+   keeps the scaled index and the whole loop's allocation moves */
 void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
                     void (*cb)(AIBLD *rec, GVPICK *pick)) {
   int redraw;
@@ -626,126 +603,127 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
   int prevSize;
   GVPICK pick;
   GVPICK whole;
-  GVWIN w;
+  GVWIN w, *pw;
   int handled;
   int i;
   int win;
 
+  pw = &w;
   next = d3_Time;
   if (out) {
     out->entry = 0;
     out->grave = 0;
   }
   win = d2_OpenForm(0, 0, "Locations\\Friedhof\\Graves");
-  w.win = win;
+  pw->win = win;
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  w.title = d2_LastWindow;
+  pw->title = d2_LastWindow;
   io_PrintText((intptr_t)"$C$Z%s", title);
   d2_SetForm(win, 2);
-  w.list = d2_LastWindow;
+  pw->list = d2_LastWindow;
   d2_SetForm(win, 3);
-  w.detail = d2_LastWindow;
+  pw->detail = d2_LastWindow;
   d2_SetForm(win, 6);
-  w.sizes = d2_LastWindow;
+  pw->sizes = d2_LastWindow;
   d2_SetForm(win, 4);
-  w.listScroll = d2_LastWindow;
+  pw->listScroll = d2_LastWindow;
   d2_SetForm(win, 5);
-  w.detailScroll = d2_LastWindow;
+  pw->detailScroll = d2_LastWindow;
   d2_SetForm(win, 7);
-  w.info = d2_LastWindow;
-  w.size = 0;
-  w.sel = 0;
-  w.item = 0;
-  ai_GraveSizeButtons(rec, &w);
-  ai_GraveList(rec, &w, -1);
-  ai_GraveDetail(rec, &w, -1, flag);
+  pw->info = d2_LastWindow;
+  pw->size = 0;
+  pw->sel = 0;
+  pw->item = 0;
+  ai_GraveSizeButtons(rec, pw);
+  ai_GraveList(rec, pw, -1);
+  ai_GraveDetail(rec, pw, -1, flag);
   d2_ClickedId = -1;
   do {
     redraw = 0;
     handled = 0;
-    prevSize = w.size;
-    detailRow = w.sel;
+    prevSize = pw->size;
+    detailRow = pw->sel;
     if (d3_Time > next + 0x96)
       redraw = 7;
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
       for (i = 0; !handled && i < 4; i++) {
-        if (d2_PointerObj == w.sizeBtns[i] && i != w.size) {
-          w.size = i;
-          w.sel = 0;
+        if (d2_PointerObj == pw->sizeBtns[i] && i != pw->size) {
+          pw->size = i;
+          pw->sel = 0;
           detailRow = -1;
           handled = 1;
           redraw |= 7;
         }
       }
       for (i = 0; !handled && i < 0x10; i++) {
-        if (d2_PointerObj == w.rows[i].btn && i != w.sel) {
-          w.sel = i;
+        if (d2_PointerObj == pw->rows[i].btn && i != pw->sel) {
+          pw->sel = i;
           handled = 1;
           redraw |= 3;
         }
       }
       if (flag == 0) {
         for (j = 0; !handled && j < 8; j++) {
-          if (d2_PointerObj != w.items[j].btn)
+          if (d2_PointerObj != pw->items[j].btn)
             continue;
-          w.item = j;
+          pw->item = j;
           handled = 1;
           if (out) {
-            out->entry = w.rows[w.sel].entry;
-            out->index = gv_EntryIndex(rec->yard, out->entry);
+            out->entry = pw->rows[pw->sel].entry;
             out->size = out->entry->size;
-            out->grave = w.items[j].grave;
+            out->index = gv_EntryIndex(rec->yard, out->entry);
+            out->grave = pw->items[j].grave;
             out->id = out->grave->id;
           }
           if (cb) {
-            pick.entry = w.rows[w.sel].entry;
-            pick.grave = w.items[j].grave;
-            pick.id = pick.grave->id;
-            pick.index = gv_EntryIndex(rec->yard, pick.entry);
+            pick.entry = pw->rows[pw->sel].entry;
             pick.size = pick.entry->size;
-            d2_SetViewEnabled(w.win, 0);
+            pick.index = gv_EntryIndex(rec->yard, pick.entry);
+            pick.grave = pw->items[j].grave;
+            pick.id = pick.grave->id;
+            d2_SetViewEnabled(pw->win, 0);
             cb(rec, &pick);
-            d2_SetViewEnabled(w.win, 1);
+            d2_SetViewEnabled(pw->win, 1);
           } else if (out) {
             sv_PopRequest = 1;
           }
         }
-      } else if (flag == 1 && d2_PointerObj == w.slider) {
+      } else if (flag == 1 && d2_PointerObj == pw->slider) {
         if (out) {
-          out->entry = w.rows[w.sel].entry;
+          out->entry = pw->rows[pw->sel].entry;
           out->size = out->entry->size;
           out->index = gv_EntryIndex(rec->yard, out->entry);
           out->grave = 0;
           out->id = -1;
         }
         if (cb) {
-          whole.entry = w.rows[w.sel].entry;
+          whole.entry = pw->rows[pw->sel].entry;
           whole.size = whole.entry->size;
           whole.index = gv_EntryIndex(rec->yard, whole.entry);
           whole.grave = 0;
           whole.id = -1;
-          d2_SetViewEnabled(w.win, 0);
+          d2_SetViewEnabled(pw->win, 0);
           cb(rec, &whole);
-          d2_SetViewEnabled(w.win, 1);
+          d2_SetViewEnabled(pw->win, 1);
         } else if (out) {
           sv_PopRequest = 1;
         }
       }
     }
     if (redraw & 4)
-      ai_GraveSizeButtons(rec, &w);
+      ai_GraveSizeButtons(rec, pw);
     if (redraw & 2)
-      ai_GraveList(rec, &w, prevSize);
+      ai_GraveList(rec, pw, prevSize);
     if (redraw & 1)
-      ai_GraveDetail(rec, &w, detailRow, flag);
+      ai_GraveDetail(rec, pw, detailRow, flag);
   } while (sv_RunFrame(ai_GraveWindow, 0x677c7) != 0);
-  d2_CloseView(w.win);
+  d2_CloseView(pw->win);
 }
 /* 0x583700, the detail of the grave in the rent-a-grave window (ai_GraveDetailOpen): w = its window (GVDETAILWIN: the list
    and scroll sections, the grave's entry, size and index as in GVPICK, the items (GVITEM)). As ai_GraveDetail without the selection: the used graves of the entry become the items, the rest
