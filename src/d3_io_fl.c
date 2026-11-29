@@ -307,28 +307,29 @@ int d3_FLChunkSize(D3BGF *m, D3BGFDESC *d) {
 
 /* 0x451250, loads the BGF file path, cleans it up as d3iot_LoadBGF does and appends the converted mesh to
    the file as a fast-load chunk (0x2d ... 0x2f)
-   @deep s87 244 -> 134 ins. Lever: no py / pz pointer locals: the rotation reads desc.pts[k * 6 + 1] / [k
-   * 6 + 2] at each use (VC6 then keeps the two addresses as lea CSEs in edx / ecx as the original, and the
-   weld loops match: i in ebx, m in its slot; 244 -> 164); the Y rotation's temporary is a field (bv.x, not
-   a float u: 148), t1 / t2 / bv.z with parenthesised products (138) and verts[0] = c2 * bv.x + bv.z * s2
-   (134). Operand order inside the products and the textual order of t2's terms are no lever (VC6 sorts:
-   c2ids shows c1#18 > s1#17, so c1 * pz is evaluated first where the original has s1 * py first: the
-   original's c1 id is the lower one; c1 = cos before s1 = sin changes the fsin order, a declaration
-   initialiser = control). Left: t2 term order (0x4514ae); the [ebp-4] / [ebp-8] / [ebp+0xc] slot
-   membership from the dedupe loop on (the original packs the i * 0xe0 IV with k and c1 at -4 and the j *
-   0xe0 IV with s1 at -8: c2frame says k needs count 4 and s1 must precede c1 in the list); 0x451782 code;
-   the uv loop fpu; the write section's add esp merges (0x451a55 ..); the polygon uv row copies (original
-   integer moves off one &m->polys[i], ours fld / fstp); the empty-BGF vfs_fclose block (the original lays
-   it behind the ntex > 0xfe arm's jmp and the main end falls into the exit; two separate tests make the
-   main end fall into the exit but lay both fclose copies inline: 259). prior: tie-break sensitive: dcp
-   headers sample gives 2 codegens in 32 samples, none better than built (draft): the declaration set
-decides allocation, park for the unit's declaration pass. Done: the uv rotation now adds cm_Pi (the shared pi the original loads, as d3iot_LoadBGF does; M10 cleared; 254 -> 258 ins, same grade). Left as before: m in ebx vs the original's [ebp-0x10] slot through the weld loops, vertex rotation FPU order, uv row int copies, and the empty-BGF vfs_fclose return block that the original places after the ntex > 0xfe arm's jmp (0x451c0b) in the polygon write loop. (tiebreak: sensitive) */
+   @deep s87 proven byte (5 unused typedefs at the unit's start; the unit's declaration set is the open
+   part, G.tiebreak). Levers, in order: the rotation reads desc.pts[k * 6 + 1] / [k * 6 + 2] at each use,
+   no py / pz pointer locals (244 -> 164: the weld loops' i / m allocation follows); bv.x for the Y
+   temporary and parenthesised products (134); the polygon uv rows through a block-local D3VECTOR4 (98);
+   one variable n for every polygon loop counter and the material index, k as the unused-material count, j
+   for the uv corner loop (the frame packs as the original's: 10); the writer in a second if (f) block
+   after d3_CalcNormals (its join splits the add esp runs, the empty-BGF fclose block lands where the
+   original has it, the commutative ids line up: 18); D3_COPY for the polygon copy (10); parenthesised uv
+   member loads in the uv loop (2, proven). prior: tie-break sensitive: dcp headers
+   sample gives 2 codegens in 32 samples, none better than built (draft): the declaration set decides
+   allocation, park for the unit's declaration pass. Done: the uv rotation now adds cm_Pi (the shared pi
+   the original loads, as d3iot_LoadBGF does; M10 cleared; 254 -> 258 ins, same grade). Left as before: m
+   in ebx vs the original's [ebp-0x10] slot through the weld loops, vertex rotation FPU order, uv row int
+   copies, and the empty-BGF vfs_fclose return block that the original places after the ntex > 0xfe arm's
+   jmp (0x451c0b) in the polygon write loop. (tiebreak: sensitive)
+
+   The same rotation and loop-variable levers likely apply to d3iot_LoadBGF (its note names the same weld / rotation hunks). */
 void d3_AddFLChunk(char *path, char weld) {
   char buf[256];
   D3BGFDESC desc;
   void *f, *out;
   D3BGF *m;
-  int i, j, k, n, mi, size;
+  int i, j, k, n, size;
   float s1, c1, s2, c2, t1, t2, a, b;
   char *used, *tmp, *data;
 
@@ -393,9 +394,9 @@ void d3_AddFLChunk(char *path, char weld) {
           used[i] = 1;
           for (j = i + 1; j < desc.nmat; j++) {
             if (!memcmp(&desc.mats[i], &desc.mats[j], sizeof(D3BGFMAT))) {
-              for (k = 0; k < desc.npoly; k++)
-                if (desc.polys[k].mat == j)
-                  desc.polys[k].mat = i;
+              for (n = 0; n < desc.npoly; n++)
+                if (desc.polys[n].mat == j)
+                  desc.polys[n].mat = i;
               used[j] = 1;
             }
           }
@@ -423,39 +424,39 @@ void d3_AddFLChunk(char *path, char weld) {
     }
     m->npolys = desc.npoly;
     m->polys = mem_Alloc(desc.npoly * 0x38, "d3_io_fs:AddFLChunk(pol)");
-    D3FL_COPY(m->polys, desc.polys, m->npolys * 0x38);
+    D3_COPY(m->polys, desc.polys, m->npolys * 0x38);
     used = mem_Alloc(desc.nmat, "d3_io_fs:Materials(bool)");
     tmp = mem_Alloc(desc.nmat * 0xe0, "d3_io_fs:TempMat[ReOrder]");
     D3_COPY_AT(tmp, desc.mats, desc.nmat * 0xe0);
     k = 0;
     for (i = 0; i < m->npolys; i++) {
-      mi = desc.polys[i].mat;
-      if (mi > -1 && !used[mi]) {
-        used[mi] = 1;
+      n = desc.polys[i].mat;
+      if (n > -1 && !used[n]) {
+        used[n] = 1;
         for (j = 0; j < m->npolys; j++)
-          if (desc.polys[j].mat == mi)
+          if (desc.polys[j].mat == n)
             m->polys[j].mat = k;
-        D3FL_COPY3((char *)desc.mats + k * 0xe0, tmp + mi * 0xe0, 0xe0);
+        D3FL_COPY3((char *)desc.mats + k * 0xe0, tmp + n * 0xe0, 0xe0);
         k++;
       }
     }
     mem_Free(tmp);
     mem_Free(used);
     for (i = 0; i < m->npolys; i++) {
-      mi = m->polys[i].mat;
-      if (mi >= 0) {
+      n = m->polys[i].mat;
+      if (n >= 0) {
         for (j = 0; j < 3; j++) {
-          a = (m->polys[i].uv[j][0] * desc.mats[mi].su + 0.5f) -
-              desc.mats[mi].su * 0.5f;
-          b = (m->polys[i].uv[j][1] * desc.mats[mi].sv + 0.5f) -
-              desc.mats[mi].sv * 0.5f;
-          m->polys[i].uv[j][0] = (float)cos(desc.mats[mi].rot) * a -
-                                 (float)sin(desc.mats[mi].rot) * b +
-                                 desc.mats[mi].ou;
+          a = ((m->polys[i].uv[j][0]) * desc.mats[n].su + 0.5f) -
+              (desc.mats[n].su * 0.5f);
+          b = ((m->polys[i].uv[j][1]) * desc.mats[n].sv + 0.5f) -
+              (desc.mats[n].sv * 0.5f);
+          m->polys[i].uv[j][0] = (float)cos(desc.mats[n].rot) * a -
+                                 (float)sin(desc.mats[n].rot) * b +
+                                 desc.mats[n].ou;
           m->polys[i].uv[j][1] =
-              (float)sin(desc.mats[mi].rot + 3.14159274f) * a +
-              (float)cos(desc.mats[mi].rot + 3.14159274f) * b +
-              desc.mats[mi].ov;
+              (float)sin(desc.mats[n].rot + 3.14159274f) * a +
+              (float)cos(desc.mats[n].rot + 3.14159274f) * b +
+              desc.mats[n].ov;
         }
       }
     }
@@ -463,6 +464,8 @@ void d3_AddFLChunk(char *path, char weld) {
     m->nsets = 0;
     d3_CalcBounds(m);
     d3_CalcNormals(m);
+  }
+  if (f) {
     size = vfs_ftell(f);
     vfs_fseek(f, 0, 0);
     data = mem_Alloc(size, "d3_io_fl:NotMyChunkBufferStart");

@@ -4921,6 +4921,14 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Slot order swapped, frame size equal
 
+- **Slot membership of a long multi-loop function off from one loop on (an IV, a count and two floats each in
+  the other of two 4-byte slots)**: the loop variables were other symbols: one symbol per slot home, so which
+  loops share a counter decides the packer list. d3_AddFLChunk: one `n` for every polygon loop counter AND the
+  material index, `k` (the weld loop's polygon counter) as the unused-material count, `j` for the uv corners;
+  a 324-variant round over the counter names of five loops found it (dedupe / mark / shift / weld / uv).
+  Before that: pointer locals `py = &pts[k * 6 + 1]` (folded into addresses) where the original keeps the
+  addresses as lea CSEs = the element written at each use; a second, decided `if (f) {` around the writer half
+  (its join splits the add esp runs and moved the early-return block and the commutative ids).
 - **Equal-density ties after the K&R sort**: simulate it from c2frame's B rows (the 12-line sort in the note above:
   middle element to the left end, Lomuto on `dens > pivot`, recurse both halves) and search count changes x tie
   orders for the original's A order; the original's per-slot reference counts come from its listing (count each
