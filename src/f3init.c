@@ -3181,34 +3181,14 @@ void init_RecreateQuadTree(void) {
                     (void (*)(D3OBJECT *))init_FlagTreeObject);
   d3_QuadTree = d3q_Create(0, 0x40, 8, 7);
 }
-/* 0x511890, gives every building of the class 6 (not the type 0x1c) a name: the names of its kind (the 0xc names at 0x143b400 + 0x38 per kind) that no building uses yet, up to 0x20 characters ("Building name too long: %s" is the error text), one picked at random into the building's name field (+5). The original returns nothing (no eax at the end; init_LocalData ignores it)
-   @deep match-deep s(this): the b / i race is decided by block 6 (the second for's query and b != 0 test):
-   c2trace --prio: b#2 +16 there with P = 4; with P = 3 b ends at -371 below i (-370) and i takes ebx: the
-   probe 'gm_BuildQuery(0, 6)' in the first loop (the constant 1 then single-use) = 19 ins, everything but
-   the probe's push and the strcpy(one, src) delta's second table read (the original recomputes the index
-   from cl = b->type and ebx = i and subtracts txt_Ptrs[..] from &one: src and the index CSE spilled and
-   rematerialised; src#1 keeps eax in ours, prio 128). flip.py --want 'inc ebx / cmp ebx, 12' hits only the
-   query constants and b != 0 of the second for; flip on the probe base wanting 'sub edx, DWORD PTR' (the
-   remat) finds nothing. = control: typed / cast query arguments (1u, 6u, 1L, (char), a (int, int)
-   prototype cast), typed / cast 0x1c, dead inits at the top or before the second loop, a separate pointer
-   for the first loop, every outer / inner loop form (for, while, do, if-do, continue forms), an AIBTYPE
-   *bt local, a char *name local for b->name, an int index / type local, climb --rounds 3. With the probe:
-   no src local (txt_Ptrs[..] in the test and the strcpy) 29 (two-pointer copy form), an int index local 17
-   (an M8: the table read moved). Next: what makes block 6 one candidate poorer in an ordinary text, and
-   what spills src in the i loop. prior: match-deep s80 (short look, source unchanged, 53 ins; the 19 bytes
-   short are the b / i register choice: the original's rematerialised table reads of the memory-homed b).
-   Label sweep (plab:; before each of 28 statements, probe3 on inc ebx / cmp ebx, 12 = i in ebx): no hit.
-   Open as before: one reference more for i, or less for b, outside the j loop. */
+/* 0x511890, gives every building of the class 6 (not the type 0x1c) a name: the names of its kind (the 0xc names at 0x143b400 + 0x38 per kind) that no building uses yet, up to 0x20 characters ("Building name too long: %s" is the error text), one picked at random into the building's name field (+5). The original returns nothing (no eax at the end; init_LocalData ignores it) */
 
 void init_NameBuildings(void) {
   AIBLD *b;
   char names[0xc][0x40];
   int cnt, i, j;
   char *u, *src;
-  char one[0x100];
   char err[0x200]; /* the "Building name too long" text handed to err_Message */
-  char text
-      [0x200]; /* the same text of the first (dead) check: the original formats it and drops it */
   unsigned r;
   AIBLD *bl;
 
@@ -3225,7 +3205,10 @@ void init_NameBuildings(void) {
       for (i = 0; i < 0xc; i++) {
         src = txt_Ptrs[TXT_BUILDING_NAMES + (i + b->type * 0xe)];
         if (*src != 0) {
-          strcpy(one, src);
+          char one[0x100];
+          char text[0x200]; /* the first (dead) check's text: formatted and dropped */
+
+          strcpy(one, txt_Ptrs[TXT_BUILDING_NAMES + (i + b->type * 0xe)]);
           bl = ai_Blds;
           for (j = 0; j < 0x100; j++, bl++) {
             if (bl->type != 0 && strcmp(bl->name, one) == 0)
