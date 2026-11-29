@@ -466,23 +466,23 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         m->name[0x3f] = 0;
         if (desc.flag01 == 0) {
           for (i = 0; i < desc.npts; i++) {
-            for (n = 0; n < desc.npts;) {
-              if (i == n ||
+            for (j = 0; j < desc.npts;) {
+              if (i == j ||
                   !d3_VecEqual((D3VECTOR *)(desc.pts + i * 6),
-                               (D3VECTOR *)(desc.pts + n * 6), 0.001f)) {
-                n++;
+                               (D3VECTOR *)(desc.pts + j * 6), 0.001f)) {
+                j++;
               } else {
-                for (j = 0; j < desc.npoly; j++) {
-                  for (k = 0; k < 3; k++) {
-                    if (desc.polys[j].v[k] == n)
-                      desc.polys[j].v[k] = i;
-                    else if (desc.polys[j].v[k] > n)
-                      desc.polys[j].v[k]--;
+                for (k = 0; k < desc.npoly; k++) {
+                  for (n = 0; n < 3; n++) {
+                    if (desc.polys[k].v[n] == j)
+                      desc.polys[k].v[n] = i;
+                    else if (desc.polys[k].v[n] > j)
+                      desc.polys[k].v[n]--;
                   }
                 }
                 desc.npts--;
-                memmove(desc.pts + n * 6, desc.pts + (n + 1) * 6,
-                        (desc.npts - n) * 0x18);
+                memmove(desc.pts + j * 6, desc.pts + (j + 1) * 6,
+                        (desc.npts - j) * 0x18);
               }
             }
           }
@@ -508,38 +508,38 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         }
         if (desc.nmat > 0) {
           used = mem_Alloc(desc.nmat, "d3_io:RemoveDoubleMaterials");
-          for (n = 0; n < desc.nmat; n++) {
-            if (!used[n]) {
-              used[n] = 1;
-              for (j = n + 1; j < desc.nmat; j++) {
-                if (!memcmp(&desc.mats[n], &desc.mats[j], sizeof(D3BGFMAT))) {
+          for (j = 0; j < desc.nmat; j++) {
+            if (!used[j]) {
+              used[j] = 1;
+              for (k = j + 1; k < desc.nmat; k++) {
+                if (!memcmp(&desc.mats[k], &desc.mats[j], sizeof(D3BGFMAT))) {
                   for (i = 0; i < desc.npoly; i++)
-                    if (desc.polys[i].mat == j)
-                      desc.polys[i].mat = n;
-                  used[j] = 1;
+                    if (desc.polys[i].mat == k)
+                      desc.polys[i].mat = j;
+                  used[k] = 1;
                 }
               }
             }
           }
           mem_Free(used);
           used = mem_Alloc(desc.nmat, "d3_io:RemoveUnusedMaterials");
-          k = desc.nmat;
+          i = desc.nmat;
           for (n = 0; n < desc.npoly; n++)
             if (desc.polys[n].mat >= 0)
               used[desc.polys[n].mat] = 1;
-          for (i = 0; i < k;) {
-            if (!used[i]) {
+          for (k = 0; k < i;) {
+            if (!used[k]) {
               for (n = 0; n < desc.npoly; n++)
-                if (desc.polys[n].mat > i)
+                if (desc.polys[n].mat > k)
                   desc.polys[n].mat--;
-              k--;
-              memmove(&desc.mats[i], &desc.mats[i + 1], (k - i) * 0xe0);
-              memmove(used + i, used + i + 1, k - i);
+              i--;
+              memmove(&desc.mats[k], &desc.mats[k + 1], (i - k) * 0xe0);
+              memmove(used + k, used + k + 1, i - k);
             } else {
-              i++;
+              k++;
             }
           }
-          desc.nmat = k;
+          desc.nmat = i;
           mem_Free(used);
         }
         m->npolys = desc.npoly;
