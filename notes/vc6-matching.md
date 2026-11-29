@@ -201,6 +201,13 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Shared against separate failure blocks
 
+- **A `goto fail` cleanup (`mov_Release(m); mov_Free(m); return 0;`) shared by 13 COM checks, the register map
+  off (the object pointer in ebx where the original has ebp, no zero register) though the layout is right**: the
+  cleanup written out at each check AND one final `return id;` with `int id = 0;` (the success path falls into it,
+  no `return id;` inside): the copies' `jmp Lexit` then pair-merge into one block, the extra references put m in
+  ebp and id's first value 0 in esi (`cmp eax,esi`, `push esi`, `mov eax,esi` at the outer return). Either half
+  alone: 219 / 231 ins; both: 4. Then `WNDCLASSEX wc = {0}; wc.cbSize = ..;` (the cbSize store after the pushes)
+  and a frame 4 bytes short = `WCHAR wfile[MAX_PATH + 1]` (mov_Open byte).
 - **An allocation chain whose cleanup (free what was allocated, return 0) sits inline right after the last
   allocation test with the success init behind it (`jne init`), ours the cleanup at the end**: an ok flag,
   `ok = 0; a = alloc; if (a) { ..; b = alloc; if (b) ok = 1; } if (ok == 0) { cleanup; return 0; } init..`
