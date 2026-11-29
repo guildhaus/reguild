@@ -1750,43 +1750,7 @@ struct CHARACTER *ls_ReadCharacter(VFSFILE *f) {
    the character, prev / next and the function of the action type; an action without prev becomes its character's
    queue head ("invalid stockptr" without one), '3' actions get their scene universe, walks are reset; an action
    with a broken link ("invalid next or prev-action pointer") is unlinked and cleared. Returns 1, 0 when a read
-   fails.
-   @deep deep session 3 (base 16a2ca28): three levers, 324 -> 39 ins. (1) the ch_List pass as 'ch =
-   ch_List[i]; if (ch != 0) { .. }' (no continue at its top): the original's memory IV with the head reload
-   and the whole pass's scratch rotation (324 -> 86). (2) no kind local: a->type read at each use (the
-   original keeps it as a CSE in bl across the ls_ActionAt calls, a same-unit leaf; an unsigned char kind
-   local is no allocation candidate at all, a char one is but widens with movsx) (86 -> 44). (3) the '3'
-   block sets uni in each arm and stores 'a->u.scene.universe = a->args[0] = uni;' once, as the ch_List
-   pass does (the else's xor eax,eax) (44 -> 39). No effect: j for the read loop, ch_List[i] tested before
-   ch = .., nesting the inner 'ch->obj == 0' continue, kind int / in-expression / block-scoped, a =
-   ch_Queue + i, do { } while (++i < CH_QUEUE), goto to an end label for the ch==0 continue, nest-else, the
-   -1 test negated with continue. Left (39 ins): (a) frame: the original packs the link-loop offset IV with
-   the ch_List IV in [esp+0x14] (needs the link IV at count 4; ours 3, it joins i/colour), i/colour
-   [esp+0x1c]; (b) link-loop latch: original 'mov eax,[off]; add eax,0x194; mov edi,eax; mov [off],eax; cmp
-   edi,0xc5440' (the latch in another split region than the head, c2trace --split k#459: ours joins r1
-   through the ch==0 continue block, its first predecessor); variants without that continue (memset falling
-   into the -1 test, or the test written in both arms) give the original frame (slots 18) but other code; a
-   goto to the -1 block's memset puts the IV in memory at the head; (c) both inline strcpy stores [eax+edx]
-   vs the original [edx+eax]: c2ids --line 1832, temp#bd 12f40 vs the SR temp#40b 102c0: the original's SR
-   temp id & 0x3ff is above 0xbd (about 12 fewer ids before it, or one C1 block of 32 fewer). prior:
-   earlier: read whole against 0x51e900..0x51f07b and rewritten on the typed records, statement by
-   statement (count 0x300 / 0x500 / 2000 by version). deep session 2: fixed the truncated stockptr string
-   (the original's 0x6236d8 reads '(character perhaps created by script!)', ours had '(character per...)':
-   a meaning bug, M.census gone) and gave the link pass its own register byte 'kind' (the original reads
-   the type into the stack byte at [esp+0x1b] but tests it from bl in the link pass: two variables; 1330 ->
-   1227 bytes differ). Tried without effect: declaration order of kind/type/colour (no change), int kind
-   (worse), a uni temporary for the '3' universe stores (the original's else stores xor eax,eax not the
-   zero register: 319 ins but 1331 bytes), a CHARACTER **pp pointer loop for the ch_List pass (code 102).
-   The 2 M8 lines (+0x1ad _strupr/sprintf, +0x2de d3_SetObjectRot/sprintf) are alignment artifacts of
-   rotated hunks: both sides call the same sequence. Left (allocation): ch_List pass pointer in [esp+0x14]
-   reloaded into edx at 0x51e9ce (ours keeps it in eax, slot 0x18); eax/ecx/edx rotation 0x51e9e1..0x51ed71
-   incl. the sprintf/_strupr/vfs_GetPath push order at 0x51ea9f and the colour byte al vs dl at 0x51ecd3;
-   read loop at 0x51ed9e (xor eax,eax scheduled after lea esi) and the read byte at [esp+0x1b] vs ours
-   [esp+0x17]; link pass 0x51eeb4: the original keeps zero in ebp, kind in bl and the byte offset in
-   [esp+0x14] copied to edi at 0x51f050 (mov eax,[esp+0x14]; add eax,0x194; mov edi,eax; mov
-   [esp+0x14],eax; cmp edi,0xc5440) where ours has zero in ebx, the offset in ebp and kind spilled to
-   [esp+0x24]; 0x51efc4 the original's '3' else branch stores xor eax,eax, ours the zero register. 617 vs
-   621 ins, 1906 vs 1915 bytes. (tiebreak: not measured (dcp headers sample ls_ReadSceneRecords)) */
+   fails. */
 
 int ls_ReadSceneRecords(VFSFILE *f) {
   int n, i, j, saved, uni;
@@ -1794,7 +1758,6 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   AIBLD *bld;
   AIOBJ *part;
   char *u;
-  void *own;
   AICHAR *c;
   AIOBJ *o;
   AICHAR *keeper;
@@ -1862,10 +1825,8 @@ int ls_ReadSceneRecords(VFSFILE *f) {
           *u = 0;
         ch_SetSitAnim(ch, ch->sitAnim);
       }
-      own = ch->owner;
-      if (own != 0 && (char *)own >= (char *)&ai_Chars[0] &&
-          (char *)own < (char *)&ai_Chars[768]) {
-        c = own;
+      c = ch->owner;
+      if (c != 0 && c >= &ai_Chars[0] && c < &ai_Chars[768]) {
         d3_SetObjectRot(ch->obj, &ch->rot);
         sprintf(ch->obj->name, "sp_%i", c->netId);
         ch->obj->owner = c;
@@ -1875,8 +1836,8 @@ int ls_ReadSceneRecords(VFSFILE *f) {
           c->jobKind = c->job->kind;
         cm_UpdateHandObject(c);
       } else if (ch->owner != 0) {
-        o = own;
-        init_HookObject(ch->obj, own, 1);
+        o = (AIOBJ *)c;
+        init_HookObject(ch->obj, o, 1);
         sprintf(ch->obj->name, "sp_%i", o->objId);
         o->sceneObj = ch;
         if (o->id == 0x134)
@@ -1888,7 +1849,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         else
           cart = 0;
         if (cart != 0) {
-          keeper = gm_ObjectOwnerChar(own);
+          keeper = gm_ObjectOwnerChar(o);
           if (keeper != 0 && keeper->ref54 != 0 &&
               (keeper->kind == 5 || keeper->kind == 6 || keeper->kind == 7))
             colour = (unsigned char)keeper->ref54 + 'g';
@@ -1897,7 +1858,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
           d3if_SelectTextureSet(cart, cart->info, colour, 1);
           ch_AttachTransport(ch, cart);
           cart->mask = 1;
-          init_HookObject(cart, own, 1);
+          init_HookObject(cart, o, 1);
         }
       }
       if ((ch->flags.bytes.lo & 0x20) != 0)
