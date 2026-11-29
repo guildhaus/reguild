@@ -2566,20 +2566,29 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
    Every power takes 8 money of c (cm_SendMoneyDelta), sets the power bit 0x10000000 of +0x1c8 and tells the news (texts
    0x166e .. 0x1685, the channels 0x5fb / 0x5fd / 0x5fe) to the other characters and, when the kind of c is 6, to c itself.
    Returns -1 when the damage roll is <= 0.3 and 1 otherwise, 0 when the message does not fit the office kind.
-   @deep Re-read whole against the original: meaning equal (the denounce / pair-damage / one-sided arms,
-   texts and channels, dmg sign per arm, the found-in-list test, the 2.55f double constant). Kept:
-   util_RandomF() + ai_FloatOne (the pooled 1.0f; clears the M10, same counts). Left as before,
-   whole-function allocation per region: original c=esi / t=ebx / ret=ebp in the 0x1e arm, c=ebp / n=esi in
-   the 0x1f arm, c=esi / dmg=ebp / n=edi in the 0x20 arm, m reloaded into ebx for each txt_Format; ours
-   c=ebx and m in ebp, so the dmg loops reload c from [esp+0x8f0] and the 0x20 tail does not hoist the
-   common push m->a+0x1663 / lea msg above the rf test; rf at [esp+0x14] vs [esp+0x10] (f / rf slots
-   swapped). Tried, = control: float f, rf order, t declared first, t block-scoped in the 0x1e arm, the
-   0x1e test as nested ifs, c->secondOffice read in each compare instead of kind, kind via the secondOffice field,
-   ret as a ternary; t != c before t->officeKind (worse, other order). Headers sample: insensitive. (tiebreak:
-   insensitive) prior: read against the original in full and rewritten (ret as if/else in a
-   register, the tell loops inline, gm_SendMoneyDelta, GetColumnOffices in both rf branches, no n!=1
-   guard, duplicated branch tails with their own returns); message / loop / return layout equal; the 14
-   extra instructions are the reloads of c and m the other register assignment costs. */
+   @deep s(this, no change kept, 320 ins): the 0x1f / 0x21 tail: the original has c in ebp (mov ebp,[c]
+   before gm_SendMoneyDelta) and m in ebx (mov ebx,[m] behind cm_SendSetField, before the rf test), ours c
+   in ebx and m in ebp; ours m's web m#3/#5 spans the arm from its m->kind test (c2trace lines of the arm
+   head .. tail) and gets ebp in pass 3, the original loads m for the tests into eax and only the tail into
+   ebx; the arm's amt_GetColumnOffices(m->a, 6, list) pushes are hoisted above the rf test in the original
+   (both arms start with the call), not in ours (then arm lea edx, else arm lea eax). The 0x1e arm: the
+   original c esi / t ebx, ours t esi (pass 1, prio 11) / c ebx (pass 6). No lever: the f / dmg spellings
+   (one expression), the found search after the tell loops as cond / while / label / != forms (24 rows),
+   every rf if / else with its arms swapped (15 rows), blockscope (no candidate). Leads: climb 3 x beam 4
+   reached 222 (frame equal) only with a named int for c->netId before cm_SendSetField and one for
+   ai_Chars[ci].netId in the 0x1f tell loop, plus a commuted compare in the pair loop: the c / m pieces of
+   the 0x1f tail are where the count moves; round 1: an m->a local in the 0x1f tell part 236 (a float: no
+   meaning, but the register shift it gives is the original's). prior: Re-read whole against the original:
+   meaning equal (the denounce / pair-damage / one-sided arms, texts and channels, dmg sign per arm, the
+   found-in-list test, the 2.55f double constant). Kept: util_RandomF() + ai_FloatOne (the pooled 1.0f;
+   clears the M10, same counts). Left as before, whole-function allocation per region: original c=esi /
+   t=ebx / ret=ebp in the 0x1e arm, c=ebp / n=esi in the 0x1f arm, c=esi / dmg=ebp / n=edi in the 0x20 arm,
+   m reloaded into ebx for each txt_Format; ours c=ebx and m in ebp, so the dmg loops reload c from
+   [esp+0x8f0] and the 0x20 tail does not hoist the common push m->a+0x1663 / lea msg above the rf test; rf
+   at [esp+0x14] vs [esp+0x10] (f / rf slots swapped). Tried, = control: float f, rf order, t declared
+   first, t block-scoped in the 0x1e arm, the 0x1e test as nested ifs, c->secondOffice read in each compare
+   instead of kind, kind via the secondOffice field, ret as a ternary; t != c before t->officeKind (worse,
+   other order). Headers sample: insensitive. (tiebreak: insensitive) */
 int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
   float rf, f;
   int ret, n, dmg, i, j, ci, id;
