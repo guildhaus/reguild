@@ -591,27 +591,31 @@ typedef struct GVPICK {
    selects it (list and detail redrawn), on a dead person (flag 0) or the slider (flag 1) fills out and calls cb
    (or ends the window when out is wanted and there is no cb); 150 ms after the start everything is redrawn every
    frame
-   @deep s86 (no change kept, 256 ins): meaning re-read against the original: the 18-byte size gap is
-   allocation only (the walking pointers of the three click loops, the zero in ebp, rec reloads). c2trace
-   --prio: rec queues at 124 (+72 in the setup block, P 12; +160 in the pick fill block) and takes ebx, out
-   at 94 (+280 from its 5 refs in the out fill block, P 7, w 4); the original needs out above rec. flip.py
-   --want (rec loaded from the stack before test al,4) hits exactly that: a duplicated out->size / out->id
-   line in the item out fill (one more out reference there) gives 127 / 131 ins with the original zero in
-   ebp and out in edi; deleting the pick.index / whole.index gv_EntryIndex(rec->yard, ..) (one rec fewer)
-   225 / 199. So the source has one more out reference in the item fill block, or one rec fewer in the pick
-   / whole fills; no plain spelling of either found yet (w.win without the win local: control). climb 5 x 4
-   x 80: 229 ins but moves out out of edi and the frame start (+0x0): a local optimum, not kept. prior:
-   match-deep 2026-11-14 (256 ins kept; headers sample: insensitive, 32 samples one codegen). Read again:
-   the original puts the right-button sv_PopRequest store out of line (cmp [rup],ebp / jne, the store
-   cross-jumped with the flag-1 one): if (dm_L.rup == 0) { if (d2_ClickedId != -1) {..} } else
-   sv_PopRequest = 1; gives that layout (and the && form the same code) but 312 ins: the allocation is the
-   real difference. c2trace on that form: rec is queued at prio 124 and gets ebx, out at 94 is split (its
-   loop piece goes to the stack); in the original rec lives on the stack ([esp+0x1f4] at every use), out in
-   edi, w[0x4d] in ebx, ebp the cached zero that becomes the walking pointer of the three click loops (lea
-   ebp,[esp+0x6c] / +0x80 / +0x18c) and is re-zeroed at the loop latch (xor ebp,ebp behind the entry jmp).
-   Next: find the reference that the original's out had more (or rec fewer) in the loop - the out fill /
-   pick fill blocks and the three redraw calls are the candidates; the redraw-bit / handled flags are as
-   the original (for (..; !handled && i < N; ..) matches the bottom test). (tiebreak: insensitive) */
+   @deep s(this, no change kept, 256 ins): rounds without lever (= control): the item loop without continue
+   (if (d2_PointerObj == ..btn) { .. }), every access to w through a GVWIN *pw = &w (ai_ExplodeShot's
+   lever), a GVENTRY *e = w.rows[w.sel].entry local in any subset of the four fills (15 rows, all folded).
+   The rup-first form (if (dm_L.rup == 0) { if (d2_ClickedId != -1) .. } else sv_PopRequest = 1;) is the
+   original's layout but 312 ins; c2trace on it: rec still prio 124 -> ebx. flip.py --want 'xor ebp,ebp /
+   cmp edi,ebp' (the original's zero in ebp, out in edi at entry): 12 hits, best rows: deleting out->entry
+   = .. in the whole fill 208 ins, handled = 1 212, detailRow as char 214, deleting the pick / whole entry
+   lines 214 / 216, a duplicated out->index line 221, a duplicated setup call (ai_GraveSizeButtons /
+   ai_GraveList / ai_GraveDetail (rec, ..)) 226 .. 235: what the original has more is rec references in the
+   setup block (P 12, w 1) or one out reference fewer in the whole fill. Facts read this session: the
+   original keeps w.sel in ebx through the click section (reloaded after each redraw call: mov
+   ebx,[esp+0x188]) and d2_PointerObj in ecx over the three loops (reloaded after gv_EntryIndex and the cb
+   block); compares d2_ClickedId with an immediate -1 (ours holds -1 in ecx and stores detailRow = -1 from
+   it); next sits in ebx during the setup (ours ebp); rec is loaded into esi for the setup calls and again
+   for the redraw calls (pieces), ebp holds cb for the whole fill's call ebp. prior: s86 (no change kept,
+   256 ins): meaning re-read against the original: the 18-byte size gap is allocation only (the walking
+   pointers of the three click loops, the zero in ebp, rec reloads). c2trace --prio: rec queues at 124 (+72
+   in the setup block, P 12; +160 in the pick fill block) and takes ebx, out at 94 (+280 from its 5 refs in
+   the out fill block, P 7, w 4); the original needs out above rec. flip.py --want (rec loaded from the
+   stack before test al,4) hits exactly that: a duplicated out->size / out->id line in the item out fill
+   (one more out reference there) gives 127 / 131 ins with the original zero in ebp and out in edi;
+   deleting the pick.index / whole.index gv_EntryIndex(rec->yard, ..) (one rec fewer) 225 / 199. So the
+   source has one more out reference in the item fill block, or one rec fewer in the pick / whole fills; no
+   plain spelling of either found yet (w.win without the win local: control). climb 5 x 4 x 80: 229 ins but
+   moves out out of edi and the frame start (+0x0): a local optimum, not kept. */
 void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
                     void (*cb)(AIBLD *rec, GVPICK *pick)) {
   int redraw;
