@@ -3182,20 +3182,22 @@ void init_RecreateQuadTree(void) {
   d3_QuadTree = d3q_Create(0, 0x40, 8, 7);
 }
 /* 0x511890, gives every building of the class 6 (not the type 0x1c) a name: the names of its kind (the 0xc names at 0x143b400 + 0x38 per kind) that no building uses yet, up to 0x20 characters ("Building name too long: %s" is the error text), one picked at random into the building's name field (+5). The original returns nothing (no eax at the end; init_LocalData ignores it)
-   @deep match-deep s80 (short look, source unchanged, 53 ins; the 19 bytes short are the b / i register
-   choice: the original's rematerialised table reads of the memory-homed b). Label sweep (plab:; before
-   each of 28 statements, probe3 on inc ebx / cmp ebx, 12 = i in ebx): no hit. Open as before: one
-   reference more for i, or less for b, outside the j loop. prior: s15 (size queue, 542 vs 561): c2trace:
-   b#2 (prio -367) wins ebx over i#1 (-370) by 3; the blocks both live through cost them alike, b gains
-   outside the i loop (the for's def/next +16+16, the class test +20, the name clear +24) and i only its
-   own init (+24) and increment block (+32). The original's second table read (sub edx,[idx*4+T] with the
-   index recomputed from cl = *b and ebx = i) is a rematerialisation of the memory-homed b, not source:
-   every spelling of a second read (TXT_BUILDING_NAMES / txt_Ptrs[0x490 + ..], index orders, 50+32
-   variants) is CSE'd to one code (65 ins). strcpy(names[cnt], one); cnt++; (and names[(cnt += 1) - 1], u =
-   names[cnt++]) puts b in memory as the original but the strcpy offset temp takes ebx (k#1a3) and i stays
-   in memory (68 ins, the strength-reduced names pointer lost); if (j == 0x100) {..} for the continue: 56;
-   strlen >= 0x20 first: 71; strcpy into one first and test one[0]: 68; climb round 1: nothing. Open: one
-   reference more for i (or less for b) in a block outside the j loop. */
+   @deep match-deep s(this): the b / i race is decided by block 6 (the second for's query and b != 0 test):
+   c2trace --prio: b#2 +16 there with P = 4 ({b, 0, 1, 6}: the constants 1 and 6 are candidates because
+   both gm_BuildQuery(1, 6) calls use them); with P = 3 b ends at -371 below i (-370) and i takes ebx: the
+   probe 'gm_BuildQuery(0, 6)' in the first loop (1 then single-use) = 19 ins, everything but the probe's
+   push and the strcpy(one, src) delta's second table read (the original recomputes the index from cl =
+   b->type and subtracts txt_Ptrs[..] from &one: src rematerialised, src#1 keeps eax in ours). flip.py
+   --want 'inc ebx / cmp ebx, 12' hits only the query constants and b != 0 of the second for (each +-1
+   const ref in block 6). = control: typed / cast query arguments (1u, 6u, 1L, (char)), dead inits at the
+   top or before the second loop, every outer / inner loop form (for, while, do, if-do, continue forms), a
+   char *name local for b->name, cnt = 0 at other places (53-59), climb --rounds 3. With the probe, no src
+   local (txt_Ptrs[..] in the test and the strcpy) = 29 (byte-copy form). Next: what makes 1 or 6
+   single-use (or block 6 one value poorer) in an ordinary text, then the src rematerialisation. prior:
+   match-deep s80 (short look, source unchanged, 53 ins; the 19 bytes short are the b / i register choice:
+   the original's rematerialised table reads of the memory-homed b). Label sweep (plab:; before each of 28
+   statements, probe3 on inc ebx / cmp ebx, 12 = i in ebx): no hit. Open as before: one reference more for
+   i, or less for b, outside the j loop. */
 
 void init_NameBuildings(void) {
   AIBLD *b;
