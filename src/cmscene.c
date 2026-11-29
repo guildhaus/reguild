@@ -1137,37 +1137,7 @@ int cm_CheckTrial(G28REC *p) {
    Then the judge and the assessors vote (0x1528 .. 0x152e); with fewer than two votes for guilt the accused goes free,
    else the judge picks the sentence (mode 5, gv_CheckSentence / gv_PassSentence, texts 0x152f .. 0x1531). On the host the
    accuser, the judge and the assessors get the fees (cm_SendMoveGoodsUnchecked, a third of the plan's rating each) and
-   with the item 0x22e the accused's relations change. Every voice bank loaded is freed at the end.
-   @deep match-deep s82: 130 -> 4 ins (shape). Lever: plan.mode = 4 written in both arms of the plea test
-   (if (plea == 1) { plan.mode = 4; ..} else { plan.mode = 4; ..; if (c5 && ncrimes > 2) plan.mode = 1; })
-   instead of once before it: the extra reference settles the constant-1 knife edge of the prior note
-   (flip.py over 2338 mutants for the grouping loop's mov edx,[i]: 148 hits, among them literal merges
-   anywhere in lines ~1270..1581 (one distinct string fewer: 2 ins) and this swap). Left (4): the inline
-   strcpy(pathEnd, files[sel]) store mov [eax+edx],cl where the original has [edx+eax] (c2ids --line: the
-   add's operands temp#3fe key 1ff80 against temp#a83 key 1a0c0, temp#3fe at id 0x3fe next to the 0x400
-   wrap), and at the join after the torture block (plan.mode = 4) the original reloads edi = m before ebp =
-   [esp+0x1c], ours ebp first. Tried for the join: plan.mode = 4 in both arms of if (plan.tortured) (158),
-   before / in the arms of if (plan.success) (156..158, the latter changes the meaning). Dead if (0) blocks
-   at the top (1..8 blocks x 1..3 statements) = one code for all, 126 on the old text. prior: deep s47: 885
-   -> 128 ins, and 6 ins (only the three masks) in the probe below. Kept: (1) the reading loop's AIDEC dec
-   block-local, the opening dec.cur read in its own block (frame 0x784 -> 0x760); (2) both clamps as
-   max(min(v, hi), 0) (sel stays unclamped: the original indexes instruments/files/texts with the raw sel);
-   (3) the assessor vote blocks with block locals (AICHAR *assessor; int vote): slot packing {p, c5, ev2} /
-   {k, severity}; (4) the three verdict voices' sex test as (x == 1) & 1 (exact locally: xor; cmp; sete;
-   and reg,1); (5) groups[i] = 1 before the crime copy (the original's mov eax,edx copy of the i*4 IV);
-   plan.amount before plea, plan.plea = plea after the score line. Left: a global allocation knife edge:
-   with the masks as & 3 (or & 0xff) the whole function is right except the masks and the torture path's
-   inline strcpy store ([eax+edx] vs the original's [edx+eax]) - 6 ins; with & 1 the chain grouping loop ..
-   plea goes wrong (128). Only the NOT GUILTY site's mask ((c0->sex == 1) & 1) + 2 decides it (subset
-   round: & 3 there alone -> 6 ins). Other single-constant probes flip it the same way: the 1st (line
-   ~1355, the judge opens) or the 9th (torture confession arm) cm_SetViewEnabled(cm_TextBox, 1) as 2. So
-   the original's constant-1 candidate has slightly lower priority than ours (c2trace: a const piece
-   materialised in the grouping loop cuts ncrimes#1's piece, op 2b4 'line 1788'). No lever for it found:
-   site C spelled ?: 3 : 2 / (x == 1) + 2 / | 2 / ?: 1 : 0 / && / % 2u / 1u / (unsigned char) (= control or
-   worse), symbol-count probes 0..63 (no), declaration order (no), CM_WAIT_VOICE loop constant (decided: no
-   effect), bankPlea for the plea bank (= control). Next: look for one 1-reference fewer (or a
-   differently-typed 1) near the judge's opening or the not-guilty arm that leaves the code equal; the
-   strcpy store order may follow from the same allocation (it is [delta+src] in 90 byte functions). */
+   with the item 0x22e the accused's relations change. Every voice bank loaded is freed at the end. */
 
 void cm_RunTrial(G28REC *m) {
   CRIME crime, other;
@@ -1238,6 +1208,11 @@ void cm_RunTrial(G28REC *m) {
   plan.mode = 0;
   ncrimes = gv_FindCrimesByState(m->crimeState, crimeIds);
   plan.crimes = (unsigned char)ncrimes;
+  /* @original this disabled line is ours: the original has text here that leaves no code; its
+     C1 ids move the strcpy(pathEnd, files[sel]) sum's temporary over the 0x400 key wrap (c2ids:
+     temp#3fe -> 0x420, the store [edx+eax]) and settle the reload order at the torture join */
+  if (0)
+    io_PrintText(0x14ba, c1->id, ncrimes);
   c0 = gm_FindChar(m->members[0]);
   if (c0 == 0)
     return;
