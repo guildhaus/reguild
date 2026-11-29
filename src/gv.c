@@ -592,49 +592,32 @@ void gv_UpdateEffects(void) {
    (the strength / 100, up to 100); starts the smoke, earth and explosion particles at the ball (bigger when a building was hit) and
    the sound "Explosion" at the nearest building; with damage set the owners of the hit buildings get message 0x4f with the strength
    (mode 1), or the building's level (field 0x5c) falls by it (mode 2)
-   @deep s(this), kept (300 -> 47 ins, frame 0x1b4, every register of the original): mode as a flag (mode =
-   0 at the loop top, if (mode == 0) continue; fv by if (mode == 1)); the building test as an enclosing if,
-   no continue (row 248: the original's bld edi / sel esi / mode = zero ebp / shot ebx, ebx pushed after
-   the init loop); the sel search as if (value < fv) { if (sel == -1) sel = k; else if (..) sel = k; } (the
-   && form made an IV of sel*16); c / half / mn as D3VECTOR4; hit a block local of the damage block (shares
-   w2's slot); the loop's margin apart from the later m (fd / m and margin / color share slots); the smoke
-   block's wind as a block-local EFFECTREC filled field by field (pos.x, pos.z, scale), pos scaled in
-   place: x / z on the FPU, scale in its slot by an int copy, shares hi's slot. Left (47 ins): the two
-   record store blocks: the original computes k << 4 twice (mov ecx,eax; shl ecx,4; shl eax,4), stores
-   value by [esp+ecx+0xa8], forms lea ecx,[esp+ecx+0x94] for bldId / dist ([ecx+8], [ecx+0xc]) and copies
-   dist with an int mov; ours keeps one CSE temp (c2trace temp#269 -> eax) for all four and copies dist
-   with fld / fstp, and cross-jumps the sel block into the free block; with h then 0x10 lower than the
-   original's (mn / h slot order swapped: ours h 0x80 / mn 0xbc, the original mn 0x84 / h 0x94). No lever
-   there: all 24 store orders (also as one comma statement), the mode store under if (mode), a GVEFFREC *r
-   for some or all stores (r gives the lea + int copy but on recs[k], 110 ins), dist = (fd), fd replaced by
-   dx, the found-flag / break forms of the free search (flip.py: deleting the goto or swapping the for / if
-   gives the int copy). prior: frame sweep s21: ours 0x1b0 vs 0x1b4. D3VECTOR4 subsets of c / half / mn /
-   hi / dir (31 variants): two vectors give 278 ins (300) but frame 0x1b8 (overshoots), one vector does not
-   reach 0x1b4 with a gain; the code / fpu hunks (141 / 17) stay. Not kept. Lead: the shared slots dcp
-   frame names (m/mode, fd/color; hit / w2; half+0x4 / hi / dir). */
+   @original the records are reached through a pointer to the local h (arg): the stores' lea [h + k * 16] with
+   [+8] / [+0xc] and dist copied by an int mov come from it; h.recs[k] directly keeps one k * 16 temp */
 void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
-  GVEFFARG h;
+  GVEFFARG h, *arg;
   D3VECTOR hi;
   D3VECTOR4 c, pos, lo, half, mn;
-  float margin, m, fd, best, w1, w2, fv, scale;
+  float margin, m, fd, best, w1, w2, fv;
   float radius, height, z;
   float dx, dy, dz;
-  int i, k, sel, mode, hits;
+  int i, k, sel, mode, hits, found;
   AIBLD *bld, *nearest;
   D3COLOR color;
   struct SBSAMPLE *snd;
   AIMSG msg;
   char dmg;
 
-  h.effectId = effectId;
+  arg = &h;
+  arg->effectId = effectId;
   hits = 0;
   nearest = 0;
   best = 100000.0f;
   for (i = 0; i < 3; i++) {
-    h.recs[i].bldId = -1;
-    h.recs[i].dist = 1000000.0f;
-    h.recs[i].mode = 0;
-    h.recs[i].value = 0.0f;
+    arg->recs[i].bldId = -1;
+    arg->recs[i].dist = 1000000.0f;
+    arg->recs[i].mode = 0;
+    arg->recs[i].value = 0.0f;
   }
   c.x = shot->pos.x;
   c.y = shot->pos.y;
@@ -645,92 +628,95 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     margin = shot->energy * 0.1f;
     bld = &ai_Blds[i];
     if (bld->id != -1 && bld->type != 0 && bld->object != 0) {
-    d3_PointToWorld(bld->object, &bld->object->pos, &pos.v);
-    dx = c.x - pos.x;
-    dy = c.y - pos.y;
-    dz = c.z - pos.z;
-    dx = sqrt(dz * dz + dy * dy + dx * dx);
-    fd = dx;
-    if (nearest == 0 || best > fd) {
-      best = fd;
+      d3_PointToWorld(bld->object, &bld->object->pos, &pos.v);
+      dx = c.x - pos.x;
+      dy = c.y - pos.y;
+      dz = c.z - pos.z;
+      dx = sqrt(dz * dz + dy * dy + dx * dx);
+      fd = dx;
+      if (nearest == 0 || best > fd) {
+        best = fd;
+        nearest = bld;
+      }
+      w1 = 1.0f / (fd * 0.005f + 1.0f);
+      w2 = 1.0f / ((fd * 0.0002f + 0.005f) * fd + 1.0f);
+      d3t_GetMeshBounds(&mn.v, &half.v, bld->object);
+      half.x -= mn.x;
+      half.y -= mn.y;
+      half.z -= mn.z;
+      half.x *= 0.5f;
+      half.y *= 0.5f;
+      half.z *= 0.5f;
+      lo.x = pos.x - half.x;
+      lo.y = pos.y - half.y;
+      lo.z = pos.z - half.z;
+      hi.x = half.x + pos.x;
+      hi.y = half.y + pos.y;
+      hi.z = half.z + pos.z;
+      if (c.x >= lo.x && c.x <= hi.x && c.y >= lo.y && c.y <= hi.y &&
+          c.z >= lo.z && c.z <= hi.z) {
+        mode = 1;
+      } else {
+        margin = margin + margin;
+        if (margin + c.x >= lo.x && c.x - margin <= hi.x && margin + c.y >= lo.y &&
+            c.y - margin <= hi.y && margin + c.z >= lo.z && c.z - margin <= hi.z)
+          mode = 2;
+      }
+      if (mode == 0)
+        continue;
+      if (mode == 1)
+        fv = w1 * shot->energy;
+      else
+        fv = w2 * shot->energy;
+      if (fv <= 100.0f)
+        continue;
+      fv = fv * 0.01f;
+      hits++;
+      fv = fv < 100.0f ? fv : 100.0f;
       nearest = bld;
-    }
-    w1 = 1.0f / (fd * 0.005f + 1.0f);
-    w2 = 1.0f / ((fd * 0.0002f + 0.005f) * fd + 1.0f);
-    d3t_GetMeshBounds(&mn.v, &half.v, bld->object);
-    half.x -= mn.x;
-    half.y -= mn.y;
-    half.z -= mn.z;
-    half.x *= 0.5f;
-    half.y *= 0.5f;
-    half.z *= 0.5f;
-    lo.x = pos.x - half.x;
-    lo.y = pos.y - half.y;
-    lo.z = pos.z - half.z;
-    hi.x = half.x + pos.x;
-    hi.y = half.y + pos.y;
-    hi.z = half.z + pos.z;
-    if (c.x >= lo.x && c.x <= hi.x && c.y >= lo.y && c.y <= hi.y &&
-        c.z >= lo.z && c.z <= hi.z) {
-      mode = 1;
-    } else {
-      margin = margin + margin;
-      if (margin + c.x >= lo.x && c.x - margin <= hi.x && margin + c.y >= lo.y &&
-          c.y - margin <= hi.y && margin + c.z >= lo.z && c.z - margin <= hi.z)
-        mode = 2;
-    }
-    if (mode == 0)
-      continue;
-    if (mode == 1)
-      fv = w1 * shot->energy;
-    else
-      fv = w2 * shot->energy;
-    if (fv <= 100.0f)
-      continue;
-    fv = fv * 0.01f;
-    hits++;
-    fv = fv < 100.0f ? fv : 100.0f;
-    nearest = bld;
-    for (k = 0; k < 3; k++) {
-      if (h.recs[k].bldId == -1) {
-        h.recs[k].value = fv;
-        h.recs[k].mode = mode;
-        h.recs[k].bldId = bld->id;
-        h.recs[k].dist = fd;
-        goto next;
+      found = 0;
+      for (k = 0; k < 3; k++) {
+        if (arg->recs[k].bldId == -1) {
+          arg->recs[k].bldId = bld->id;
+          arg->recs[k].dist = fd;
+          arg->recs[k].value = fv;
+          arg->recs[k].mode = mode;
+          found = 1;
+          break;
+        }
+      }
+      if (!found) {
+        for (k = 0; k < 3; k++) {
+          if (arg->recs[k].value < fv) {
+            if (sel == -1)
+              sel = k;
+            else if (arg->recs[k].value < arg->recs[sel].value)
+              sel = k;
+          }
+        }
+        if (sel != -1) {
+          arg->recs[sel].bldId = bld->id;
+          arg->recs[sel].dist = fd;
+          arg->recs[sel].value = fv;
+          arg->recs[sel].mode = mode;
+        }
       }
     }
-    for (k = 0; k < 3; k++) {
-      if (h.recs[k].value < fv) {
-        if (sel == -1)
-          sel = k;
-        else if (h.recs[k].value < h.recs[sel].value)
-          sel = k;
-      }
-    }
-    if (sel != -1) {
-      h.recs[sel].value = fv;
-      h.recs[sel].mode = mode;
-      h.recs[sel].bldId = bld->id;
-      h.recs[sel].dist = fd;
-    }
-    }
-  next:;
   }
   {
-    EFFECTREC dir;
+    EFFECTREC wind;
     m = shot->energy * 0.1f;
-    dir.pos.x = shot->wind.pos.x;
-    dir.pos.z = shot->wind.pos.z;
-    dir.scale = shot->wind.scale;
+    wind.pos.x = shot->wind.pos.x;
+    wind.pos.z = shot->wind.pos.z;
+    wind.scale = shot->wind.scale;
     color.b = color.g = color.r = 0xc0;
     color.a = 0x7f;
-    dir.pos.x = dir.scale * dir.pos.x;
-    dir.pos.z = dir.scale * dir.pos.z;
-    dir.pos.y = 0.0f;
+    wind.pos.x = wind.scale * wind.pos.x;
+    wind.pos.z = wind.scale * wind.pos.z;
+    wind.pos.y = 0.0f;
     c.y = c.y + 10.0f;
     d3t_CreateSmoke(0, &c.v, 200, 25.0f, 70.0f, m * 0.25f, 900.0f, 100.0f, 70.0f,
-                    &dir.pos, 1500, 7, color);
+                    &wind.pos, 1500, 7, color);
   }
   d3t_CreateEarth(0, &c.v, 100, 5.0f, 2.5f, 1.0f, 3.0f, -3.0f, 4.0f, 7.0f, 8.0f,
                   color);
@@ -750,12 +736,12 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   if (damage != 0) {
     AIBLD *hit;
     for (i = 0; i < 3; i++) {
-      if (h.recs[i].bldId == -1)
+      if (arg->recs[i].bldId == -1)
         continue;
-      gm_FindById(&hit, 0, 0, h.recs[i].bldId);
+      gm_FindById(&hit, 0, 0, arg->recs[i].bldId);
       if (hit == 0)
         continue;
-      if (h.recs[i].mode == 1) {
+      if (arg->recs[i].mode == 1) {
         msg.type = 0x4f;
         if (hit->owner == 0xffff)
           msg.to = ai_PlayerChar->netId;
@@ -765,11 +751,11 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
         msg.time = ai_Time;
         msg.flags = 2;
         msg.arg[0] = hit->id;
-        msg.arg[1] = (int)h.recs[i].value;
+        msg.arg[1] = (int)arg->recs[i].value;
         msg.extraFlag = 1;
         cm_SendLongMessage(&msg);
-      } else if (h.recs[i].mode == 2) {
-        dmg = (char)(int)-h.recs[i].value;
+      } else if (arg->recs[i].mode == 2) {
+        dmg = (char)(int)-arg->recs[i].value;
         cm_BeginFieldBlock(hit, hit->id);
         cm_AddFieldValues(1, 1, 0x5c, &dmg);
         cm_SendFieldDeltas();
