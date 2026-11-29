@@ -1617,32 +1617,32 @@ GMHEAD *gm_NameRecord(int kind, int id) {
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
-   @deep Later: flip.py on the 47 text (want lea esi,[ai_Chars+500+ecx], the source pointer in esi) hits
-   only DUPLICATED tests (the spy test, either loop's key == 0 test, the child's sex test): 37 ins, the
-   own-name block then the original's but for the h addressing (v edi, the source esi, the delta via edx);
-   the same duplications on the index form (no h) = 109, no help. The delta: the original computes (n*0x44
-   - src) + base+4 (mov edx,eax; sub edx,esi; lea esi,[edx+0x91ac44]), the index form (n*0x44 + base+4) -
-   src (lea esi,[eax+X]; sub esi,edx): c2ids --line on the strcpy shows the sum temp#197 (optimizer, key
-   165c0) sorted before temp#82 (C1, key 12080); flipping it by id volume needs about 21 more C1 blocks
-   (dead if (0) text adds none here). prior: match-deep s82 (tree: int k, 76 ins, frame and block structure
-   the original's). The original: no frame (the int-to-float temporary of the child test in the dead
-   parameter slot [esp+0x14]); k an unsigned char in bl for its whole life (mov bl,[jobId]; test bl,bl at
-   both tests; mov ecx,ebx; and ecx,0xff in the loop compare; mov bl,[title] again), p ebp from xor ebp,ebp
-   at the top, i edx (caller-saved: the found paths form lea esi,[ebp+i*0x44] before gm_ResolveHeadIcons
-   and return esi), v edi, the walkers esi / edi. Mechanism (c2trace, unsigned char k): the tests are
-   forwarded to the load's value web k#4 (ebx) but the loop compares are not (no forwarding into the loop),
-   so k has one reference per loop (k#1 / k#2, prio -2) and lives in memory; with int k the copy is a zero
-   extension, not forwarded, k is one web but the loads are xor / mov al / mov esi. Best layouts: (a)
-   unsigned char k with v a block local of the own-name block (int v = picture;): 132, p ebp / v edi /
-   tests ebx as the original, the loop k pieces edx / edi and i esi left; (b) no k at all, every test and
-   loop compare on the field (ai_Chars[id].jobId / .title) with that block-local v: 108, no frame, the job
-   value one web in ebx with mov edx,ebx; and edx,0xff in the loop (the original's form, other register),
-   the title value in dl (the original bl), i esi instead of edx, the child's p = gm_BoyHead in ebp instead
-   of eax; found paths as p += i / p = &p[i] and the p / i init order = the same code. Also tried (unsigned
-   char k): test spellings, register, casts in k's definition, do-while loops, (unsigned) compares, fields
-   in the loops only, p = 0 / i = 0 later in the paths: control or worse. flip.py (block-local v, want mov
-   ecx,ebx; and ecx,255): only deleting the job loop's return &p[i] (145). Open: (b) with the title in bl
-   and i in edx; or what makes the loop compares join the tests' web. */
+   @deep match-deep s82 (tree 47 ins: no k local, the tests and loop compares on ai_Chars[id].jobId /
+   .title, the own-name record through a block-local pointer h with v a block local). Original: no frame
+   (the child test's int-to-float temporary in the dead parameter slot), the job / title value in bl (mov
+   bl,[..]; test bl,bl; mov ecx,ebx; and ecx,0xff in the loops), p ebp from xor ebp,ebp (its child piece p
+   = gm_BoyHead in eax, je straight to the final pops), i edx, v edi, in the own-name block the source
+   pointer esi (lea esi,[ecx+ownName] at the test, mov ecx,esi for the copy loop), the ring index n*0x44
+   kept in eax with the base folded into every store ([eax+0x91ac74]) and lea eax,[eax+0x91ac40] at the
+   return, the copy's delta (n*0x44 - src) + base+4 (mov edx,eax; sub edx,esi; lea esi,[edx+0x91ac44]), add
+   edi,-0x639. Ours (47): behind the own-name block all the original's but the child's p piece (ebp, not
+   eax); the own-name block forms h (lea eax,[edx*4+base]; stores [eax+0x34]), v ebx, the source edi.
+   Without h (the index form, 108) the addressing is the original's but the delta is (n*0x44 + base+4) -
+   src (c2ids --line on the strcpy: the optimizer temp temp#197, key 165c0, sorts before the C1 temp
+   temp#82, key 12080; a flip by id volume needs about 21 more C1 blocks, dead if (0) text adds none here),
+   so the source pointer is the copy loop's pointer itself (prefs edx) and i takes esi (c2trace --raw: i's
+   ASSIGN scores edx=1); every later register follows. flip.py on the 47 text (want the source in esi) hits
+   only DUPLICATED tests (the spy test, a loop's key == 0 test, the child's sex test): 37, the own-name
+   block then the original's but for the h addressing; the same duplications on the index form = 109.
+   Tried: unsigned char / int / no k (no k best), v forms ((v = picture) != -1 at function or block scope
+   brings the frame back: 92), v - 0x639 spellings and ring index spellings (one code), strcpy operand
+   spellings, h for the stores only / the copy only (124..129), h at function scope (= control), the stores
+   before the copy (46), the child arm as returns or with its own return p (52), dead if (0) blocks up to
+   28 (no effect), climb 2 rounds (46). Open: the index form with the original's delta order
+   (reassociation), or what else makes the source pointer prefer ecx. prior: match-deep s82 (tree: int k,
+   76 ins, frame and block structure the original's). The original: no frame (the int-to-float temporary of
+   the child test in the dead parameter slot [esp+0x14]); k an unsigned char in bl for its whole life (mov
+bl,[jobId]; test bl,bl at both tests; mov ecx,ebx; and ecx,0xff in the loop compare; mov bl,[title] again), p ebp from xor ebp,ebp at the top, i edx (caller-saved: the found paths form lea esi,[ebp+i*0x44] before gm_ResolveHeadIcons and return esi), v edi, the walkers esi / edi. Mechanism (c2trace, unsigned char k): the tests are forwarded to the load's value web k#4 (ebx) but the loop compares are not (no forwarding into the loop), so k has one reference per loop (k#1 / k#2, prio -2) and lives in memory; with int k the copy is a zero extension, not forwarded, k is one web but the loads are xor / mov al / mov esi. Best layouts: (a) unsigned char k with v a block local of the own-name block (int v = picture;): 132, p ebp / v edi / tests ebx as the original, the loop k pieces edx / edi and i esi left; (b) no k at all, every test and loop compare on the field (ai_Chars[id].jobId / .title) with that block-local v: 108, no frame, the job value one web in ebx with mov edx,ebx; and edx,0xff in the loop (the original's form, other register), the title value in dl (the original bl), i esi instead of edx, the child's p = gm_BoyHead in ebp instead of eax; found paths as p += i / p = &p[i] and the p / i init order = the same code. Also tried (unsigned char k): test spellings, register, casts in k's definition, do-while loops, (unsigned) compares, fields in the loops only, p = 0 / i = 0 later in the paths: control or worse. flip.py (block-local v, want mov ecx,ebx; and ecx,255): only deleting the job loop's return &p[i] (145). Open: (b) with the title in bl and i in edx; or what makes the loop compares join the tests' web. */
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;
