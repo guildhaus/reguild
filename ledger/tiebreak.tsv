@@ -2288,7 +2288,7 @@ exe	0x004c6e10	cm_ExTakeOverCharacter	cm	801b7c50c21b1cfe	no	byte	control=byte p
 exe	0x004c6ec0	cm_ExDeleteObject	cm	a537abc7b01ee25d	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004c6f60	cm_ExMoveGoods	cm	019bd8318da4e829	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004c7010	cm_ExMoveGoodsUnchecked	cm	60f9ba92e71a74dd	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x004c70b0	cm_ExSellObjekt	cm	a58101433eb6c485	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
+exe	0x004c70b0	cm_ExSellObjekt	cm	09b5840fb5dd552c	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	b0be03e16f7fa0b6
 exe	0x004c78c0	cm_ExMakeGoods	cm	f289fb6f53670bf4	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004c7c30	cm_ExMoveObject	cm	98954e0affda2831	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004c7d80	cm_ExRemoveGoods	cm	e3e0a79de59e02fb	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

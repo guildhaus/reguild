@@ -2775,44 +2775,7 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
 /* 0x4c70b0, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
    an object's or a character's list, gm_FindById) to the buyer; with a price, the buyer pays count * price in the
    money good of the player slot to the seller (gm_TakeObjekt / gm_AddObjekt) and both book it. A store (an object of
-   kind 0x2a / 0x116) of the own player character gives the status text of its building and a sound
-   @deep match-deep s(this): confirmed with c2scr: the probe 'cm_LastObjectId = o2->objId;' right after arm
-   C's 'if (o2 == 0) return 1;' (+ the shared store) = 2 ins, only its own two instructions: it is exactly
-   ONE extra scratch pick (t2f7, rover edx) between gm_CreateObject's count pick and the gd block; with it
-   the gd block (ai_Goods edx, the item copy ecx), the y2 reload, the shared store's edx, the gm_TakeObjekt
-   pushes and arm B's x2==0 jump into arm C's fail epilogue are all the original's. So the original has a
-   temp in arm C after the null test whose code a later pass deletes (or that is a pref-less copy), not a
-   reference count. Rows (dcp try): the store at the end of arm C + shared (16: gd block rotation, store
-   copy in eax unmerged); 'if (y2 == 0) store; else {gd..; store}' with shared or per arm (14: copies in
-   eax / edx / ecx do not cross-jump); per-arm stores A / B / C-end without shared (89: block order); arm B
-   forms x arm C store (b1 if (x2 == 0) return 1: 12 with the null-check probe, b2 nested else return 1 =
-   b0, ?: = b0, || 80+); 'if (o2 != 0)' around the shared store = control; '&& o2->objId != 0' in the y2
-   test 106; a separate local for the created object then o2 = it 152; a 'created' flag with the y2 block
-   after the chain 184. flip.py --want on the original gd block ('add edx, ecx / add eax, edx / mov edx,
-   [ebx+14]') hits only meaning changes (del '} else {' before arm C, swap of the buyer test, ==->!= /
-   ||->&& of the 2/6 test). Next: find the deleted temp: a statement in arm C whose code cross-jumping
-   removes (a copy of a tail that also ends arm A / B), or a register copy that becomes 'mov r,r';
-   c2pass.py --skip of the cross-jump pass on the probe variant shows whether the original's code has such
-   a copy. prior: match-deep s83: the whole cascade (cm_LastObjectId edx at 0x4c7663, the gm_TakeObjekt
-   push order, the gd block, the AllocRaum x2 push, txt_Format) depends on ONE thing in arm C (the
-   gm_CreateObject arm of the second buyer block): the original has one more reference to the value
-   o2->objId there, with no code of its own. Probes (dcp try): a real read of o2->objId right after the `if
-   (o2 == 0) return 1;` of arm C = 2-3 ins left, only the probe's own code (ai_NextObjectId = o2->objId; /
-   cm_LastObjectId = o2->objId; written there and after the chain: 2 ins; sprintf(buf, "%i", o2->objId) 9;
-   in the y2 block after o2->count++ 12; at the end of arm C 16). A reference to o2 without objId does
-   nothing (o2->reserve = 0: 104; cm_LastObjectId = 0: 104); a bare `o2->objId;`, `(void)o2->objId;`, a
-   dead block-local int id = o2->objId, decided tests `if (y2 != 0 && o2 != 0)` / `o2 != 0 &&` in the
-   reserve test / a second `if (o2 == 0) return 1;` all = control (dropped before allocation).
-   cm_LastObjectId in arm A / B / C subsets without the shared store: 75-105. flip.py --want on the
-   cm_LastObjectId edx store and on the AllocRaum `push eax / push ecx` hit the same: dup of the store (19)
-   and dup of gm_AllocRaum (21); c2trace: the extra objId reference raises o2#2 30 -> 38 and sends x2#5 to
-   memory. A float local for gd->type (t = gd->type; climb round 1) also clears everything but the gd block
-   (33 ins, the float code itself): gd as a candidate costs the P term. = control / worse: gd->type locals
-   of every int type, gd forms (after the inc, none, switch), the TakeableCount condition orders (24),
-   moving o2 = 0 (147 positions). Next: what statement of 2001 reads o2->objId in arm C and leaves no code
-   (a debug macro whose argument is evaluated, a call through a macro that VC6 folds, a test of objId
-   against a constant VC6 decides), or arm C written so that the shared store's objId read is created there
-   first. */
+   kind 0x2a / 0x116) of the own player character gives the status text of its building and a sound */
 
 int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   AICHAR *r1;
@@ -2975,25 +2938,33 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       o2->count += m->sell.count;
     } else if (ai_Goods[m->sell.item].type == 2 ||
                ai_Goods[m->sell.item].type == 6) {
-      if (x2 != 0)
+      if (x2 != 0) {
         o2 = gm_AllocRaum(x2, m->sell.item);
-      if (o2 == 0)
+        if (o2 == 0)
+          return 1;
+      } else
         return 1;
     } else {
+      AIGOOD *gd;
+
       o2 = gm_CreateObject(m->sell.buyer, m->sell.item, m->sell.count);
       if (o2 == 0)
         return 1;
-      if (y2 != 0) {
-        AIGOOD *gd = &ai_Goods[m->sell.item];
-
-        o2->count++;
-        if ((gd->type == 0x17 || gd->type == 0x25) &&
-            (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
-            (r2->kind == 6 || r2->kind == 7))
-          o2->reserve = 4;
+      if (y2 == 0) {
+        /* @original: the plain object is booked here and jumps past the shared booking below; VC6 merges this
+           copy into it after allocation, but its scratch pick sets the registers of everything behind it */
+        cm_LastObjectId = o2->objId;
+        goto price;
       }
+      gd = &ai_Goods[m->sell.item];
+      o2->count++;
+      if ((gd->type == 0x17 || gd->type == 0x25) &&
+          (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
+          (r2->kind == 6 || r2->kind == 7))
+        o2->reserve = 4;
     }
     cm_LastObjectId = o2->objId;
+  price:
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlots[m->sell.player].moneyGood,
                     m->sell.count * m->sell.price);
