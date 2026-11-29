@@ -675,18 +675,18 @@ void ai_GraveWindow(GVPICK *out, AIBLD *rec, char *title, int flag,
     } else if (d2_ClickedId != -1) {
       for (i = 0; !handled && i < 4; i++) {
         if (d2_PointerObj == w.sizeBtns[i] && i != w.size) {
-          redraw |= 7;
           w.size = i;
           w.sel = 0;
           detailRow = -1;
           handled = 1;
+          redraw |= 7;
         }
       }
       for (i = 0; !handled && i < 0x10; i++) {
         if (d2_PointerObj == w.rows[i].btn && i != w.sel) {
           w.sel = i;
-          redraw |= 3;
           handled = 1;
+          redraw |= 3;
         }
       }
       if (flag == 0) {
