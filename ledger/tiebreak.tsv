@@ -1099,7 +1099,7 @@ exe	0x0045dc00	d3sm_Sample	d3_sm	d2b41fcc77d47aa2	no	draft	sample n=32 seed=1 co
 exe	0x0045e180	d3sm_BoundsCB	d3_sm	5e17679c48c759f2	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045e210	d3sm_ShadowCB	d3_sm	2195ddd8cefe0062	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f6a196c640e8fac1
 exe	0x0045e560	d3sm_Replace	d3_sm	93d5b4ba6bfd254d	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f6a196c640e8fac1
-exe	0x0045e620	d3sm_Build	d3_sm	7206cd6f866ddaf0	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x0045e620	d3sm_Build	d3_sm	3baa9ed836203821	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	ef1b9751bf6f7cb0
 exe	0x0045eeb0	d3sm_Create	d3_sm	556292c55fe65bfe	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045ef60	d3sm_Destroy	d3_sm	91288838415e154c	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045efc0	d3sm_FindGround	d3_sm	e6da51747d9dde44	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

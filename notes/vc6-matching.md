@@ -4928,6 +4928,11 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Slot order swapped, frame size equal
 
+- **A frame 12 bytes short with escaped arrays (`uv` / `hs` passed to a call) sharing slots the original keeps
+  apart**: the escaped arrays at function scope (they then never share), the remaining vectors as D3VECTOR4 block
+  locals; a counter that reads its home uninitialised before a later loop (`mov ebx,[ebp+8]` = the h parameter slot)
+  was not the counter of an earlier loop. The last register swap (a hand `unsigned char *` walk in ecx, the
+  bytes in eax) was the plain index loop `t->tiles[i][k].hmax` (d3sm_Build 124 -> byte).
 - **Slot membership of a long multi-loop function off from one loop on (an IV, a count and two floats each in
   the other of two 4-byte slots)**: the loop variables were other symbols: one symbol per slot home, so which
   loops share a counter decides the packer list. d3_AddFLChunk: one `n` for every polygon loop counter AND the
