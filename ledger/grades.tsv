@@ -427,7 +427,7 @@ exe	0x00420db0	qnt_MakePalette	qnt	byte	readable
 exe	0x00420e70	qnt_Map	qnt	byte	readable		
 exe	0x00421410	qnt_Nearest	qnt	byte	readable		
 exe	0x004214a0	err_Write	err	byte	readable		
-exe	0x004215c0	err_ExceptionFilter	err	draft	readable	deep	
+exe	0x004215c0	err_ExceptionFilter	err	byte	readable		
 exe	0x00421d50	err_WriteSymbol	err	byte	readable		
 exe	0x00421ed0	err_GetString	err	byte	readable		
 exe	0x00421f00	err_IsCodeProtect	err	byte	readable		
@@ -1099,7 +1099,7 @@ exe	0x0045dc00	d3sm_Sample	d3_sm	draft	readable	deep
 exe	0x0045e180	d3sm_BoundsCB	d3_sm	byte	readable		
 exe	0x0045e210	d3sm_ShadowCB	d3_sm	byte	readable		
 exe	0x0045e560	d3sm_Replace	d3_sm	byte	readable		
-exe	0x0045e620	d3sm_Build	d3_sm	draft	readable	deep	
+exe	0x0045e620	d3sm_Build	d3_sm	byte	readable		
 exe	0x0045eeb0	d3sm_Create	d3_sm	byte	readable		
 exe	0x0045ef60	d3sm_Destroy	d3_sm	byte	readable		
 exe	0x0045efc0	d3sm_FindGround	d3_sm	byte	readable		
