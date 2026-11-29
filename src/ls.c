@@ -1791,7 +1791,6 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   D3OBJECT *cart;
   unsigned char colour;
   unsigned char type;
-  unsigned char kind;
   CHACTION *a;
   char buf[0x80], file[0x104], path[0x104];
 
@@ -1919,8 +1918,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   } while (i < n);
   for (i = 0; i < CH_QUEUE; i++) {
     a = &ch_Queue[i];
-    kind = a->type;
-    if (kind != 0) {
+    if (a->type != 0) {
       a->ch = ch_List[a->chIdx];
       if (a->ch == 0) {
         memset(a, 0, sizeof(CHACTION));
@@ -1928,7 +1926,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
       }
       a->prev = ls_ActionAt(a->prevIdx);
       a->next = ls_ActionAt(a->nextIdx);
-      a->func = ch_ActDefs[kind].func;
+      a->func = ch_ActDefs[a->type].func;
       a->count = 0;
       if (a->prev == 0) {
         if (a->ch != 0) {
@@ -1939,7 +1937,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
           sprintf(path,
                   "ls_LoadCharacter(): invalid stockptr for action-type:%i "
                   "(character perhaps created by script!)",
-                  kind);
+                  a->type);
           a->type = 0;
         }
       }
@@ -1948,12 +1946,13 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         if (bld != 0) {
           part = gm_Query(bld->objList, 2, 6, 1, a->args[2]);
           if (part != 0 && part->id != 0xfd)
-            a->u.scene.universe = a->args[0] = init_ObjectSceneUniverse(part);
+            uni = init_ObjectSceneUniverse(part);
           else
-            a->u.scene.universe = a->args[0] = init_BuildingSceneUniverse(bld);
+            uni = init_BuildingSceneUniverse(bld);
         } else {
-          a->u.scene.universe = a->args[0] = 0;
+          uni = 0;
         }
+        a->u.scene.universe = a->args[0] = uni;
       } else if (a->type == '-') {
         a->u.walk.retryAt = -1;
         a->u.walk.path = 0;
