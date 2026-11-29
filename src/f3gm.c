@@ -1617,32 +1617,32 @@ GMHEAD *gm_NameRecord(int kind, int id) {
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
-   @deep match-deep s82 (tree: int k, 76 ins, frame and block structure the original's). The original: no
-   frame (the int-to-float temporary of the child test in the dead parameter slot [esp+0x14]); k an
-   unsigned char in bl for its whole life (mov bl,[jobId]; test bl,bl at both tests; mov ecx,ebx; and
-   ecx,0xff in the loop compare; mov bl,[title] again), p ebp from xor ebp,ebp at the top, i edx
-   (caller-saved: the found paths form lea esi,[ebp+i*0x44] before gm_ResolveHeadIcons and return esi), v
-   edi, the walkers esi / edi. Mechanism (c2trace, unsigned char k): the tests are forwarded to the load's
-   value web k#4 (ebx) but the loop compares are not (no forwarding into the loop), so k has one reference
-   per loop (k#1 / k#2, prio -2) and lives in memory; with int k the copy is a zero extension, not
-   forwarded, k is one web but the loads are xor / mov al / mov esi. Best layouts: (a) unsigned char k with
-   v a block local of the own-name block (int v = picture;): 132, p ebp / v edi / tests ebx as the
-   original, the loop k pieces edx / edi and i esi left; (b) no k at all, every test and loop compare on
-   the field (ai_Chars[id].jobId / .title) with that block-local v: 108, no frame, the job value one web in
-   ebx with mov edx,ebx; and edx,0xff in the loop (the original's form, other register), the title value in
-   dl (the original bl), i esi instead of edx, the child's p = gm_BoyHead in ebp instead of eax; found
-   paths as p += i / p = &p[i] and the p / i init order = the same code. Also tried (unsigned char k): test
-   spellings, register, casts in k's definition, do-while loops, (unsigned) compares, fields in the loops
-   only, p = 0 / i = 0 later in the paths: control or worse. flip.py (block-local v, want mov ecx,ebx; and
-   ecx,255): only deleting the job loop's return &p[i] (145). Open: (b) with the title in bl and i in edx;
-   or what makes the loop compares join the tests' web. prior: deep s71: meaning re-read against the
-   original block by block (child test jp = age >= f020 goes to the adult path, own-name ring copy, spy
-   util_Random & 0xffff, job do-loop with &p[i] fallthrough, title loop with the i < 0x23 test, the title
-   fallback keeping p when sex is neither 0 nor 1): equal; the 58-byte gap is the frame (sub esp 8 / add
-   esp 8 at every exit), the spilled p / k and the merged found-path copies. What the original has: k ONE
-   byte candidate in ebx (test bl,bl at both tests, mov ecx,ebx / and 0xff at each compare, the title key
-   then in esi with the walker in edi), p split: the child piece in eax (p = gm_BoyHead scheduled as mov
-eax,X before the je into the final epilogue) and the main piece in ebp. Ours (uchar k): k's tests use a separate CSE web k#4 (ebx / eax), k itself only the two loop compares (k#1 / k#2, prio -2), p prio -7 loses to v and ends in memory. Rounds: int k = 76 ins / size -11 (p in ebp, structure right, but k via xor/mov al/mov esi and p = Boy in ebp, not split); char 98; unsigned int = control-like; no k local (field at each use) 92-99; k assigned in the condition, two locals for job / title k, (int) / (unsigned) / swapped compare, inverted child test (!k && ..), child arm as two returns / p = Girl / return p in the arm, title fallback returning Male directly, do-while loops (gm_NameRecord's form): = control or worse. climb 2 rounds (beam 3): 125 via an assignment-in-expression only. Next: what makes the uchar k one web (the tests not CSE'd apart from k): c2trace --raw on the k#4 temp's creation; then p's split (needs pressure: p must lose the first assignment). */
+   @deep match-deep s82 (tree 47 ins: no k local, the tests and loop compares on ai_Chars[id].jobId /
+   .title, the own-name record through a block-local pointer h with v a block local). Original: no frame
+   (the child test's int-to-float temporary in the dead parameter slot), the job / title value in bl (mov
+   bl,[..]; test bl,bl; mov ecx,ebx; and ecx,0xff in the loops), p ebp from xor ebp,ebp, i edx, v edi, in
+   the own-name block the source pointer esi (lea esi,[ecx+ownName] at the test, mov ecx,esi for the copy
+   loop), the ring index n*0x44 kept in eax with the base folded into every store ([eax+0x91ac74]) and lea
+   eax,[eax+0x91ac40] at the return, the copy's delta as mov edx,eax; sub edx,esi; lea esi,[edx+0x91ac44],
+   add edi,-0x639. Ours (47): everything behind the own-name block is the original's but for the child arm
+   (p = gm_BoyHead in ebp where the original has its p piece in eax) and the final mov eax,ebp; the
+   own-name block forms h (lea eax,[edx*4+base]; stores [eax+0x34]) and keeps v in ebx. Without h (index
+   form, 108) the addressing is the original's but i takes esi: c2trace --raw shows i's ASSIGN scores edx=1
+   because the source pointer temp has prefs[edx] (with h it has prefs[ecx], i then takes edx); every later
+   register follows. Tried this round: unsigned char / int / no k (no k best), v forms (function scope with
+   (v = picture) != -1 brings the frame back: 92), v - 0x639 spellings (one code), ring index spellings
+   (++, %=, 1 +: one code), strcpy operand spellings, h for the stores only / the copy only (124..129), h
+   at function scope (= control), stores before the copy (46), child arm as returns (52..53), dead if (0)
+   blocks up to 28 (no effect), climb 2 rounds from 47 (46). Open: the index form with the source pointer
+   preferring ecx (the copy loop's pointer a copy of src). prior: match-deep s82 (tree: int k, 76 ins,
+   frame and block structure the original's). The original: no frame (the int-to-float temporary of the
+   child test in the dead parameter slot [esp+0x14]); k an unsigned char in bl for its whole life (mov
+   bl,[jobId]; test bl,bl at both tests; mov ecx,ebx; and ecx,0xff in the loop compare; mov bl,[title]
+   again), p ebp from xor ebp,ebp at the top, i edx (caller-saved: the found paths form lea
+   esi,[ebp+i*0x44] before gm_ResolveHeadIcons and return esi), v edi, the walkers esi / edi. Mechanism
+   (c2trace, unsigned char k): the tests are forwarded to the load's value web k#4 (ebx) but the loop
+   compares are not (no forwarding into the loop), so k has one reference per loop (k#1 / k#2, prio -2) and
+lives in memory; with int k the copy is a zero extension, not forwarded, k is one web but the loads are xor / mov al / mov esi. Best layouts: (a) unsigned char k with v a block local of the own-name block (int v = picture;): 132, p ebp / v edi / tests ebx as the original, the loop k pieces edx / edi and i esi left; (b) no k at all, every test and loop compare on the field (ai_Chars[id].jobId / .title) with that block-local v: 108, no frame, the job value one web in ebx with mov edx,ebx; and edx,0xff in the loop (the original's form, other register), the title value in dl (the original bl), i esi instead of edx, the child's p = gm_BoyHead in ebp instead of eax; found paths as p += i / p = &p[i] and the p / i init order = the same code. Also tried (unsigned char k): test spellings, register, casts in k's definition, do-while loops, (unsigned) compares, fields in the loops only, p = 0 / i = 0 later in the paths: control or worse. flip.py (block-local v, want mov ecx,ebx; and ecx,255): only deleting the job loop's return &p[i] (145). Open: (b) with the title in bl and i in edx; or what makes the loop compares join the tests' web. */
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;
