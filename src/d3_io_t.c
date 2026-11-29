@@ -402,26 +402,29 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
 }
 
 /* 0x44d330, loads a BGF mesh (or finds it among the loaded ones)
-   @deep deep s86: 296 -> 254 ins, size equal (3054): the uv loop with desc.mats[mi].f at every use (the
-   original reloads desc.mats per use, no mt pointer) AND m->texnames = mem_Alloc(m->ntex << 6, ..) (the
-   original takes the shift from the eax it stored into m->ntex: one desc reference fewer keeps desc's
-   frame density 76/408 below av / bv's 3/16, so desc stays at ebp-0x1d0). Left: the weld loop (original: m
-   in memory [ebp-0xc] there and edi in the rotate loop, i in ebx with home [ebp+8], [ebp+0xc] = i*24; ours
-   m#12 ebx over lines 461-504, i in the [ebp+0xc] slot) and the rotate loop's FPU order, then slot
-   permutations in the material loops (bulk split in regions: 186 blocks). prior: tiebreak: insensitive
-   (headers sample, 32 samples one codegen). Kept: the RemoveDoubleMaterials loop 0-based with j = i + 1
-   (398 -> 311 ins) and ntexsets <= 0 (-> 309, the original's cmp edi,ebx/jle with 0 in ebx). Tried, no
-   lever (= control): if/else swap and while form of the weld j-loop, &desc.pts[] spelling, !flag01, *(used
-   + i - 1), cm_Pi + rot order, bv.y/av.y for t1/t2. Worse: the poly-index if order (402), memmove before
-   npts-- (552), mi = i - 1 temp (417), 1-based i <= nmat (369 alone), bv.z after u negation (385 but frame
-   0x2c0). Lead: the uv loop (0x44dab7..0x44db8a) matches the original almost exactly when written with
-   desc.mats[mi].f at every use instead of the mt pointer (code 177 -> 118 hunks) but the 9 extra desc
-   references move desc above av/bv in the ebp frame (desc.mats [ebp-0x1a0] vs the original's [ebp-0x1c0])
-   and turn rot + cm_Pi into fld cm_Pi; fadd rot: the original has more av/bv references or fewer desc ones
-   elsewhere (field refs whose stores VC6 drops do not count: bv.y for t2 = control). Left: weld loop
-   allocation (original i in ebx with [ebp+8], m in edi reloaded from [ebp-0xc]; ours m in ebx, i in the
-   [ebp+0xc] slot), vertex rotate loop (original materializes py/pz in edx/ecx, computes u before bv.z),
-   the texture loop's [ebp+0x18] -> [ebp+0xc] parameter-slot reuse. (tiebreak: insensitive, sampled) */
+   @deep deep s86: 296 -> 150 ins, shape (slots / regs left), rewritten after the byte twin d3_AddFLChunk
+   (d3_io_fl.c, same loader): the rotation with desc.pts[k * 6 + 1] / + 2 at each use (no py / pz), v.x / a
+   block-local D3VECTOR4 bv with the parenthesised products and -1.0f, the material passes with n as every
+   polygon counter and the material index and k as the unused count, D3_COPY_AT(tmp, ..) (tmp named in the
+   asm: the original has one slot for it) and D3FL_COPY3 for the reorder copy, the uv loop with
+   parenthesised member loads, plus mi > -1 / mat > i / kind > 0 compares and m->ntex << 6 (one desc
+   reference fewer keeps desc's frame density below av / bv). Left: the frame slots of the weld loop and
+   the material passes: the original has weld i at [ebp+8] with c2, i*24 at [ebp+0xc] with s2 / used, weld
+   k at [ebp-4] with s1, j*24 at [ebp-8] with c1; ours k in path's slot, i in name's (c2frame --names P
+   rows: k (count 19) opens the first slot). prior: tiebreak: insensitive (headers sample, 32 samples one
+   codegen). Kept: the RemoveDoubleMaterials loop 0-based with j = i + 1 (398 -> 311 ins) and ntexsets <= 0
+   (-> 309, the original's cmp edi,ebx/jle with 0 in ebx). Tried, no lever (= control): if/else swap and
+   while form of the weld j-loop, &desc.pts[] spelling, !flag01, *(used + i - 1), cm_Pi + rot order,
+   bv.y/av.y for t1/t2. Worse: the poly-index if order (402), memmove before npts-- (552), mi = i - 1 temp
+   (417), 1-based i <= nmat (369 alone), bv.z after u negation (385 but frame 0x2c0). Lead: the uv loop
+   (0x44dab7..0x44db8a) matches the original almost exactly when written with desc.mats[mi].f at every use
+   instead of the mt pointer (code 177 -> 118 hunks) but the 9 extra desc references move desc above av/bv
+   in the ebp frame (desc.mats [ebp-0x1a0] vs the original's [ebp-0x1c0]) and turn rot + cm_Pi into fld
+   cm_Pi; fadd rot: the original has more av/bv references or fewer desc ones elsewhere (field refs whose
+   stores VC6 drops do not count: bv.y for t2 = control). Left: weld loop allocation (original i in ebx
+   with [ebp+8], m in edi reloaded from [ebp-0xc]; ours m in ebx, i in the [ebp+0xc] slot), vertex rotate
+   loop (original materializes py/pz in edx/ecx, computes u before bv.z), the texture loop's [ebp+0x18] ->
+   [ebp+0xc] parameter-slot reuse. (tiebreak: insensitive, sampled) */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -430,9 +433,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
   D3BGFDESC desc;
   void *f;
   int i, j, k, n, mi;
-  float s1, c1, s2, c2, t2, u, t1;
-  float *py, *pz;
-  D3VECTOR4 av, bv;
+  float s1, c1, s2, c2, t1, t2, a, b;
   char *used, *used2;
   char *tmp;
 
@@ -453,6 +454,8 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
     D3_ZERO(&desc, sizeof desc);
     f = vfs_Tfopen(buf, "rb", vfs_Root);
     if (f) {
+      D3VECTOR4 v;
+
       d3_ReadBGF(f, &desc);
       vfs_fclose(f);
       if (desc.npoly > 0 && desc.npts > 0) {
@@ -489,29 +492,28 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         s2 = (float)sin(3.1415927410125732);
         c2 = (float)cos(3.1415927410125732);
         for (k = 0; k < m->nverts; k++) {
-          av.x = desc.pts[k * 6];
-          py = &desc.pts[k * 6 + 1];
-          pz = &desc.pts[k * 6 + 2];
-          t1 = c1 * *py - s1 * *pz;
-          t2 = c1 * *pz + s1 * *py;
-          u = av.x * c2 + s2 * t2;
-          bv.z = t2 * c2 - av.x * s2;
-          u = u * -1.0f;
-          m->verts[k * 6] = bv.z * s2 + c2 * u;
+          D3VECTOR4 bv;
+
+          v.x = desc.pts[k * 6];
+          t1 = (c1 * desc.pts[k * 6 + 1]) - (s1 * desc.pts[k * 6 + 2]);
+          t2 = (s1 * desc.pts[k * 6 + 1]) + (c1 * desc.pts[k * 6 + 2]);
+          bv.x = v.x * c2 + s2 * t2;
+          bv.z = (t2 * c2) - (v.x * s2);
+          bv.x = bv.x * -1.0f;
+          m->verts[k * 6] = c2 * bv.x + bv.z * s2;
           m->verts[k * 6 + 1] = t1;
-          m->verts[k * 6 + 2] = bv.z * c2 - u * s2;
+          m->verts[k * 6 + 2] = bv.z * c2 - bv.x * s2;
         }
         if (desc.nmat > 0) {
           used = mem_Alloc(desc.nmat, "d3_io:RemoveDoubleMaterials");
-          n = desc.nmat;
           for (i = 0; i < desc.nmat; i++) {
             if (!used[i]) {
               used[i] = 1;
               for (j = i + 1; j < desc.nmat; j++) {
-                if (!memcmp(&desc.mats[i], &desc.mats[j], 0xe0)) {
-                  for (k = 0; k < desc.npoly; k++)
-                    if (desc.polys[k].mat == j)
-                      desc.polys[k].mat = i;
+                if (!memcmp(&desc.mats[i], &desc.mats[j], sizeof(D3BGFMAT))) {
+                  for (n = 0; n < desc.npoly; n++)
+                    if (desc.polys[n].mat == j)
+                      desc.polys[n].mat = i;
                   used[j] = 1;
                 }
               }
@@ -519,23 +521,23 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           }
           mem_Free(used);
           used = mem_Alloc(desc.nmat, "d3_io:RemoveUnusedMaterials");
-          n = desc.nmat;
-          for (k = 0; k < desc.npoly; k++)
-            if (desc.polys[k].mat >= 0)
-              used[desc.polys[k].mat] = 1;
-          for (i = 0; i < n;) {
+          k = desc.nmat;
+          for (n = 0; n < desc.npoly; n++)
+            if (desc.polys[n].mat >= 0)
+              used[desc.polys[n].mat] = 1;
+          for (i = 0; i < k;) {
             if (!used[i]) {
-              for (k = 0; k < desc.npoly; k++)
-                if (i < desc.polys[k].mat)
-                  desc.polys[k].mat--;
-              n--;
-              memmove(&desc.mats[i], &desc.mats[i + 1], (n - i) * 0xe0);
-              memmove(used + i, used + i + 1, n - i);
+              for (n = 0; n < desc.npoly; n++)
+                if (desc.polys[n].mat > i)
+                  desc.polys[n].mat--;
+              k--;
+              memmove(&desc.mats[i], &desc.mats[i + 1], (k - i) * 0xe0);
+              memmove(used + i, used + i + 1, k - i);
             } else {
               i++;
             }
           }
-          desc.nmat = n;
+          desc.nmat = k;
           mem_Free(used);
         }
         m->npolys = desc.npoly;
@@ -543,36 +545,36 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         D3_COPY(m->polys, desc.polys, m->npolys * 0x38);
         used = mem_Alloc(desc.nmat, "d3_io:Materials(bool)");
         tmp = mem_Alloc(desc.nmat * 0xe0, "d3_io:TempMat[ReOrder]");
-        D3_COPY(tmp, desc.mats, desc.nmat * 0xe0);
-        i = 0;
-        for (k = 0; k < m->npolys; k++) {
-          mi = desc.polys[k].mat;
-          if (mi >= 0 && !used[mi]) {
-            used[mi] = 1;
+        D3_COPY_AT(tmp, desc.mats, desc.nmat * 0xe0);
+        k = 0;
+        for (i = 0; i < m->npolys; i++) {
+          n = desc.polys[i].mat;
+          if (n > -1 && !used[n]) {
+            used[n] = 1;
             for (j = 0; j < m->npolys; j++)
-              if (desc.polys[j].mat == mi)
-                m->polys[j].mat = i;
-            {
-              char *src = tmp + mi * 0xe0;
-              D3_COPY((char *)desc.mats + i * 0xe0, src, 0xe0);
-            }
-            i++;
+              if (desc.polys[j].mat == n)
+                m->polys[j].mat = k;
+            D3FL_COPY3((char *)desc.mats + k * 0xe0, tmp + n * 0xe0, 0xe0);
+            k++;
           }
         }
         mem_Free(tmp);
         mem_Free(used);
-        for (k = 0; k < m->npolys; k++) {
-          mi = m->polys[k].mat;
-          if (mi >= 0) {
-            for (n = 0; n < 3; n++) {
-              float a, b;
-              a = (m->polys[k].uv[n][0] * desc.mats[mi].su + 0.5f) - desc.mats[mi].su * 0.5f;
-              b = (m->polys[k].uv[n][1] * desc.mats[mi].sv + 0.5f) - desc.mats[mi].sv * 0.5f;
-              m->polys[k].uv[n][0] =
-                  (float)cos(desc.mats[mi].rot) * a - (float)sin(desc.mats[mi].rot) * b + desc.mats[mi].ou;
-              m->polys[k].uv[n][1] = (float)sin(desc.mats[mi].rot + 3.14159274f) * a +
-                                     (float)cos(desc.mats[mi].rot + 3.14159274f) * b +
-                                     desc.mats[mi].ov;
+        for (i = 0; i < m->npolys; i++) {
+          n = m->polys[i].mat;
+          if (n >= 0) {
+            for (j = 0; j < 3; j++) {
+              a = ((m->polys[i].uv[j][0]) * desc.mats[n].su + 0.5f) -
+                  (desc.mats[n].su * 0.5f);
+              b = ((m->polys[i].uv[j][1]) * desc.mats[n].sv + 0.5f) -
+                  (desc.mats[n].sv * 0.5f);
+              m->polys[i].uv[j][0] = (float)cos(desc.mats[n].rot) * a -
+                                     (float)sin(desc.mats[n].rot) * b +
+                                     desc.mats[n].ou;
+              m->polys[i].uv[j][1] =
+                  (float)sin(desc.mats[n].rot + 3.14159274f) * a +
+                  (float)cos(desc.mats[n].rot + 3.14159274f) * b +
+                  desc.mats[n].ov;
             }
           }
         }
@@ -601,7 +603,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           struct TSTEXTURE *tex;
           fl.all = 0;
           fl.s.b0 = 0xff;
-          if (mt->kind) {
+          if (mt->kind > 0) {
             fl.s.b0 = mt->c1;
             if (mt->kind == 2)
               fl.s.c0 |= 1;
