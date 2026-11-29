@@ -610,14 +610,13 @@ void gv_UpdateEffects(void) {
    (m/mode, fd/color; hit / w2; half+0x4 / hi / dir). */
 void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   GVEFFARG h;
-  D3VECTOR c;
-  D3VECTOR half, mn, hi, dir;
-  D3VECTOR4 pos, lo;
-  float m, fd, best, w1, w2, fv, scale;
+  D3VECTOR hi;
+  D3VECTOR4 c, pos, lo, half, mn;
+  float margin, m, fd, best, w1, w2, fv, scale;
   float radius, height, z;
   float dx, dy, dz;
   int i, k, sel, mode, hits;
-  AIBLD *bld, *nearest, *hit;
+  AIBLD *bld, *nearest;
   D3COLOR color;
   struct SBSAMPLE *snd;
   AIMSG msg;
@@ -639,7 +638,7 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
   for (i = 0; i < 256; i++) {
     mode = 0;
     sel = -1;
-    m = shot->energy * 0.1f;
+    margin = shot->energy * 0.1f;
     bld = &ai_Blds[i];
     if (bld->id != -1 && bld->type != 0 && bld->object != 0) {
     d3_PointToWorld(bld->object, &bld->object->pos, &pos.v);
@@ -654,7 +653,7 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     }
     w1 = 1.0f / (fd * 0.005f + 1.0f);
     w2 = 1.0f / ((fd * 0.0002f + 0.005f) * fd + 1.0f);
-    d3t_GetMeshBounds(&mn, &half, bld->object);
+    d3t_GetMeshBounds(&mn.v, &half.v, bld->object);
     half.x -= mn.x;
     half.y -= mn.y;
     half.z -= mn.z;
@@ -671,9 +670,9 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
         c.z >= lo.z && c.z <= hi.z) {
       mode = 1;
     } else {
-      m = m + m;
-      if (m + c.x >= lo.x && c.x - m <= hi.x && m + c.y >= lo.y &&
-          c.y - m <= hi.y && m + c.z >= lo.z && c.z - m <= hi.z)
+      margin = margin + margin;
+      if (margin + c.x >= lo.x && c.x - margin <= hi.x && margin + c.y >= lo.y &&
+          c.y - margin <= hi.y && margin + c.z >= lo.z && c.z - margin <= hi.z)
         mode = 2;
     }
     if (mode == 0)
@@ -714,17 +713,22 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     }
   next:;
   }
-  m = shot->energy * 0.1f;
-  scale = shot->wind.scale;
-  color.b = color.g = color.r = 0xc0;
-  color.a = 0x7f;
-  dir.x = scale * shot->wind.pos.x;
-  dir.z = scale * shot->wind.pos.z;
-  dir.y = 0.0f;
-  c.y = c.y + 10.0f;
-  d3t_CreateSmoke(0, &c, 200, 25.0f, 70.0f, m * 0.25f, 900.0f, 100.0f, 70.0f,
-                  &dir, 1500, 7, color);
-  d3t_CreateEarth(0, &c, 100, 5.0f, 2.5f, 1.0f, 3.0f, -3.0f, 4.0f, 7.0f, 8.0f,
+  {
+    D3VECTOR dir;
+    m = shot->energy * 0.1f;
+    scale = shot->wind.scale;
+    dir.x = shot->wind.pos.x;
+    dir.z = shot->wind.pos.z;
+    color.b = color.g = color.r = 0xc0;
+    color.a = 0x7f;
+    dir.x = scale * dir.x;
+    dir.z = scale * dir.z;
+    dir.y = 0.0f;
+    c.y = c.y + 10.0f;
+    d3t_CreateSmoke(0, &c.v, 200, 25.0f, 70.0f, m * 0.25f, 900.0f, 100.0f, 70.0f,
+                    &dir, 1500, 7, color);
+  }
+  d3t_CreateEarth(0, &c.v, 100, 5.0f, 2.5f, 1.0f, 3.0f, -3.0f, 4.0f, 7.0f, 8.0f,
                   color);
   if (hits != 0) {
     z = m * 0.03f;
@@ -735,11 +739,12 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     height = m * 0.3f;
     radius = m * 0.1f;
   }
-  d3t_CreateExplosion(0, &c, 150, radius, height, z, 80.0f, 200);
+  d3t_CreateExplosion(0, &c.v, 150, radius, height, z, 80.0f, 200);
   snd = sb_GetSample(0, "Explosion");
   if (snd != 0)
     d3snd_PlayAt(snd, nearest->object, 0x6b, 12200.0f);
   if (damage != 0) {
+    AIBLD *hit;
     for (i = 0; i < 3; i++) {
       if (h.recs[i].bldId == -1)
         continue;
