@@ -3765,6 +3765,14 @@ Rotation, test position, countdown, induction variables and strength reduction, 
   cells; x++)`, not `z < n / step` in both conditions; and the mask as a local set once before the loop (`mask
   = n - 1;`, at the top it moves an earlier loop). The height-to-map products wanted a 263 node each:
   `inv = (1.0f / h->cell.y);` and `((hgt * hscale + orgy) - origin.y) * inv` (d3sm_Sample 160 -> byte).
+- **A row base recomputed in a skip loop's preheader (`mov edi,[j]; imul edi,ecx; add edi,x; add edi,src`) with
+  `pitch & 0xffff` in its own slot, where ours reuses a row pointer**: no row pointer and no `t` local, the row
+  written `(i + y) * pitch` at every pixel access in differing associations (`src[x + (i + y) * pitch + col]`,
+  `src[(i + y) * pitch + col + x]`): the do-while's invariant part is reassociated after CSE and hoisted anew;
+  VC6 strength-reduces `i + y` into the j IV itself. A marker loop's `p = src + ..; p[j]` likewise as
+  `src[(i + y) * pitch + x + j]` at each use. Then the frame tie maxx / miny (equal counts: the one that reaches
+  its count first in the walk stays ahead) by the bound stores' order `bx0, by0, bx1, by1` (d2_GrabShape8Runs
+  161 -> byte over two sessions).
 - `or eax, reg` in an epilogue is VC6 copying a value it knows is -1.
 - **Compiler facts**: a two-level strength-reduced index loop reloads its pointer slot at the outer latch (`mov
   eax,[slot]`) and stores it back at the head, a hand-advanced pointer has none. A load above a `rep stosd` is the
