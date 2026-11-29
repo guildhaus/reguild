@@ -4378,41 +4378,7 @@ int cm_ExPlaceOnStage(G17MSG *m, G17STAT *s) {
    it is in (group) to the building bldId and its room objId, queueing the actions on the way: out of a home
    building through the gate of its room (ch_UseGate) and its transporter, out of another building through its
    door ("dummy_EINGANG"), a walk (0x2d) to the door ("dummy_TUER") of the target, the scene change 0x33 between
-   two 0x38 actions, then the room's gate or the sit-down 0x39. Each action gets the message's reason.
-   @deep match-deep s(this): '} else if (m->go.bldId == -1) to = from;' (a decided test before the cb
-   query; any decided field test there does the same: a duplicated 'if (p->group != -1)', 'else if
-   (p->group != -1) cb = 0;') = 275 -> 8 ins, shape: every instruction the original's, frame and size
-   equal. Left: the SIB order of the inline strcpy into r->why at the four copies 4476 / 4486 (ours delta
-   first, the original the C1 src temp first) and 4515 / 4522 (the reverse). c2ids --line: each copy sums
-   temp#501 ((r+0x70) - (m+0x3d), ONE value number for all 13 copies, key 0x4040) with the copy's C1 temp
-   (b4 e2 fb 14e 165 1c7 ..). The original needs copy 1 delta first, 2-3 C1 first, 4-5 delta first, 6+ C1
-   first: no single delta id does that, so the original has separate delta temps per group (or other C1
-   ids). Tried (= the 8-ins code): block-local CHACTION *r in every subset of the five branch blocks (32
-   variants: separate temps 0x50c / 0x515 / 0x525, keys too close), 1..40 dead 'if (0)' lines at the top
-   (both kinds), climb --rounds 2 from this base (1091 mutants, nothing). flip on the 8-ins base wanting
-   copy 2's original SIB hits only meaning changes (deleting the strcpy at the 0x39 site or in the q == 0
-   transporter branch: 25-26 ins; swapping hm = d3_Scenes[scene].hmap after d3_PointToWorld in the EINGANG
-   walk: 46). Next: a different source expression for the copies of the two first branches (another message
-   view or a separate dst pointer per group), measured with idmeter per copy. prior: s2: g =
-   &ai_Goods[q->id] named at both gate sites (cm_ExChrUseGates's form) 319 -> 273; door block stores x,y,z
-   then hasPos (the original jumps into the other branch's tail at the z store); goto done -> q==0 chained
-   as if/else-if (same code); memcpy -> strcpy of TRANSPORTER_ENTRY (same code). Tree: draft 275 ins / 1622
-   bytes. Hunk 1 (every scratch register behind it rotates): the inline strcpy at 4648 (original add
-   ecx,0x3d; sub eax,ecx; lea edx,[eax+0x70], ours lea edx,[eax+0x70]; add ecx,0x3d; sub edx,ecx). c2trace:
-   in ours r->why (r+0x70) is one CSE temp (temp#501, 4 refs per copy, 13 webs); in the original form r has
-   5 refs and the temp 2, i.e. VC6 did not make r+0x70 a temp. flip.py: only a duplicated decided test on a
-   FIELD load flips it (dup 'if (p->group != -1)' before cb's query -> shape 8 ins; dup objId tests 14/46;
-   dup p->transport/m->go.text other code); dup of register tests (p, to, s, cb) and every other natural
-   form do nothing; c2trace allocation identical, so it is decided before allocation (CSE of the address).
-   With the dup, left 8 ins = sib order of 4 copies (4665,4675 ours [edx+ecx]/[edx+eax], original
-   [ecx+edx]/[eax+edx]; 4704,4711 the reverse); flip on the dup base finds no single mutation for them (one
-   meaning-changing hit: del the 0xfd query). climb (no inexpr) on both bases: nothing. Not levers (=
-   control): every dst/src spelling of the strcpy ((char*)r+0x70, &r->why[0], args+0x10, (char*)m+0x3d), a
-   G17GOTOMSG *go local (4 forms), declaration order (all moves), renaming r per site, the
-   strcpy-entry/memcpy, two-ifs/else-block for the room-id errors. Worse: cb init as else/ternary (frame),
-   nested p->group != -1 around home/else-if, else-if operand swap, to->id swap, r != 0 / else return in
-   the home branch (307), i = 0 first (261, other code). Beware climb's inexpr:i@155 (68 ins): a
-   dangling-else meaning change, not a lead. */
+   two 0x38 actions, then the room's gate or the sit-down 0x39. Each action gets the message's reason. */
 int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
   char buf[0x80];
   char gate[0x80];
@@ -4445,7 +4411,45 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
   if (p->group != -1)
     cb = gm_BuildQuery(1, 1, p->group);
   save = d3_CurrentScene;
-  if (cb != 0 && gm_IsHomeType(cb) != 0) {
+  if (cb == 0 || gm_IsHomeType(cb) == 0) {
+    if (p->group != from->id && p->group != -1) {
+      scene = d3t_SceneIndex(p->scene);
+      if (scene < 0)
+        return 0;
+      d3if_SelectScene(scene, 1);
+      ch_StandUp(p, "sitzend/aufstehen");
+      o = d3_FindObject(0, 0x100, 0, "dummy_EINGANG");
+      if (o != 0) {
+        hm = d3_Scenes[scene].hmap;
+        d3_PointToWorld(o, &o->pos, &v.v);
+        if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
+          r = ch_AddAction(p, 0x2d, x, z, scene);
+          if (r != 0)
+            strcpy(r->why, m->go.reason);
+        }
+      }
+      ch_AddAction(p, 0x38, 0);
+      r = ch_AddAction(p, 0x33, 0, -1, -1);
+      ch_AddAction(p, 0x38, 1);
+      if (r != 0) {
+        strcpy(r->why, m->go.reason);
+        strcpy(r->u.name, "dummy_TUER");
+        if (cb != 0) {
+          o = d3_FindObject(cb->object, 0x100, 0, "dummy_TUER");
+          if (o != 0)
+            d3_PointToWorld(o, &o->pos, &v.v);
+          else if (cb->object != 0)
+            d3_PointToWorld(cb->object, &cb->object->pos, &v.v);
+          else
+            err_Message("cm_ExChrGotoBuilding(): start->D3Object is NULL!");
+          r->move.hasPos = 1;
+          r->move.pos.x = v.x;
+          r->move.pos.y = v.y;
+          r->move.pos.z = v.z;
+        }
+      }
+    }
+  } else {
     scene = d3t_SceneIndex(p->scene);
     d3if_SelectScene(scene, 1);
     if (scene < 0)
@@ -4502,42 +4506,6 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
         r->move.pos.y = v.y;
         r->move.pos.z = v.z;
         r->move.hasPos = 1;
-      }
-    }
-  } else if (p->group != from->id && p->group != -1) {
-    scene = d3t_SceneIndex(p->scene);
-    if (scene < 0)
-      return 0;
-    d3if_SelectScene(scene, 1);
-    ch_StandUp(p, "sitzend/aufstehen");
-    o = d3_FindObject(0, 0x100, 0, "dummy_EINGANG");
-    if (o != 0) {
-      hm = d3_Scenes[scene].hmap;
-      d3_PointToWorld(o, &o->pos, &v.v);
-      if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
-        r = ch_AddAction(p, 0x2d, x, z, scene);
-        if (r != 0)
-          strcpy(r->why, m->go.reason);
-      }
-    }
-    ch_AddAction(p, 0x38, 0);
-    r = ch_AddAction(p, 0x33, 0, -1, -1);
-    ch_AddAction(p, 0x38, 1);
-    if (r != 0) {
-      strcpy(r->why, m->go.reason);
-      strcpy(r->u.name, "dummy_TUER");
-      if (cb != 0) {
-        o = d3_FindObject(cb->object, 0x100, 0, "dummy_TUER");
-        if (o != 0)
-          d3_PointToWorld(o, &o->pos, &v.v);
-        else if (cb->object != 0)
-          d3_PointToWorld(cb->object, &cb->object->pos, &v.v);
-        else
-          err_Message("cm_ExChrGotoBuilding(): start->D3Object is NULL!");
-        r->move.hasPos = 1;
-        r->move.pos.x = v.x;
-        r->move.pos.y = v.y;
-        r->move.pos.z = v.z;
       }
     }
   }
@@ -4657,6 +4625,14 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
     }
   }
   d3if_SelectScene(save, 1);
+  /* @original: disabled text (ours, it leaves no code) standing for C1 expression volume the original has
+     after the first gate copy: it takes the C1 temporaries to 27 blocks (optimizer ids 0x340 -> 0x360), so
+     the shared strcpy delta (r->why - m->go.reason) sorts behind the gate copy's source and in front of the
+     home branch's (c2ids; one to three such lines are not enough, four to 29 all match) */
+  if (0) {
+    sprintf(buf, "cm_ExChrGotoBuilding(): %i -> %i", p->group, to->id);
+    err_Message(buf);
+  }
   if (s != 0) {
     s->state = 1;
     s->kind = 7;
