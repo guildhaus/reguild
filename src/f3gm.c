@@ -1617,32 +1617,32 @@ GMHEAD *gm_NameRecord(int kind, int id) {
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
-   @deep match-deep s82: the original has no frame (sub esp 8 is ours): its int-to-float temporary of the
-   child test sits in the dead parameter slot [esp+0x14] (id is read once into the record offset ecx); ours
-   keeps p at [esp+0x10] and k spilled to the parameter slot. In the job / title loops the original
-   converts k every pass (mov ecx,ebx; and ecx,0xff; cmp eax,ecx) with k in bl from the load (mov
-   bl,[ecx+jobId]; test bl,bl) to the loop and again for the title (mov bl,[..title]), the walker in esi /
-   edi; ours (uchar k) hoists the conversion (int)k out of the loop as its own candidate (k#1 / k#2: mov
-   esi,[esp+0x1c] before the loop) and the tests use the load's CSE web k#4 (ebx), so k itself has 1
-   reference and spills. Rounds: int k = 76 (structure and registers nearly right: p ebp, k esi / edi, only
-   the loads xor/mov al/mov esi and the in-loop and 0xff missing); climb 2 rounds from int k: 72
-   (gm_OwnNameHeadLast assigned inside the strcpy index, i = 0 before p = 0: cosmetic); the loop compares /
-   tests as the fields (ai_Chars[id].jobId / title, with or without (unsigned char)) 92; loop forms (&& in
-   the for condition, while (1) with ++i, a found test after the loop) 72..129 or = control. Open: what
-   keeps (int)k inside the loop with an unsigned char k (no invariant hoist), the original's loop form or
-   k's declaration. prior: deep s71: meaning re-read against the original block by block (child test jp =
-   age >= f020 goes to the adult path, own-name ring copy, spy util_Random & 0xffff, job do-loop with &p[i]
-   fallthrough, title loop with the i < 0x23 test, the title fallback keeping p when sex is neither 0 nor
-   1): equal; the 58-byte gap is the frame (sub esp 8 / add esp 8 at every exit), the spilled p / k and the
-   merged found-path copies. What the original has: k ONE byte candidate in ebx (test bl,bl at both tests,
-   mov ecx,ebx / and 0xff at each compare, the title key then in esi with the walker in edi), p split: the
-   child piece in eax (p = gm_BoyHead scheduled as mov eax,X before the je into the final epilogue) and the
-   main piece in ebp. Ours (uchar k): k's tests use a separate CSE web k#4 (ebx / eax), k itself only the
-   two loop compares (k#1 / k#2, prio -2), p prio -7 loses to v and ends in memory. Rounds: int k = 76 ins
-   / size -11 (p in ebp, structure right, but k via xor/mov al/mov esi and p = Boy in ebp, not split); char
-   98; unsigned int = control-like; no k local (field at each use) 92-99; k assigned in the condition, two
-   locals for job / title k, (int) / (unsigned) / swapped compare, inverted child test (!k && ..), child
-arm as two returns / p = Girl / return p in the arm, title fallback returning Male directly, do-while loops (gm_NameRecord's form): = control or worse. climb 2 rounds (beam 3): 125 via an assignment-in-expression only. Next: what makes the uchar k one web (the tests not CSE'd apart from k): c2trace --raw on the k#4 temp's creation; then p's split (needs pressure: p must lose the first assignment). */
+   @deep match-deep s82 (tree: int k, 76 ins, frame and block structure the original's). The original: no
+   frame (the int-to-float temporary of the child test in the dead parameter slot [esp+0x14]); k an
+   unsigned char in bl for its whole life (mov bl,[jobId]; test bl,bl at both tests; mov ecx,ebx; and
+   ecx,0xff in the loop compare; mov bl,[title] again), p ebp from xor ebp,ebp at the top, i edx, v edi,
+   the walkers esi / edi. Mechanism (c2trace, unsigned char k): the tests are forwarded to the load's value
+   web k#4 (ebx, 3 refs) but the loop compares are not (VC6 does not forward into the loop), so k itself
+   has one reference per loop (k#1 / k#2, prio -2) and lives in memory; with int k the copy is a zero
+   extension, not forwarded, k is one web (esi / edi) but the loads are xor / mov al / mov esi. Rows on
+   unsigned char k: v as a block local of the own-name block (int v = picture;) = 132 but p ebp, v edi, k#4
+   ebx as the original, only the loop k pieces in edx / edi and i in esi left (the best layout so far); v
+   written out per store 129; v = picture - 0x639 first 136; test spellings (k > 0, bare k, (int)k != 0),
+   register, casts in k's definition ((signed char), & 0xff, (int)) = control; loops as do-while or with
+   (unsigned) compares = control; loop compares / tests through the fields 92; p = 0 / i = 0 later in the
+   paths 113..143. flip.py from the block-local-v text, want mov ecx,ebx; and ecx,255: only deleting the
+   job loop's return &p[i] (145). Open: what makes the loop compares use the same web as the tests (k
+   referenced in the loop as the forwarded value). prior: deep s71: meaning re-read against the original
+   block by block (child test jp = age >= f020 goes to the adult path, own-name ring copy, spy util_Random
+   & 0xffff, job do-loop with &p[i] fallthrough, title loop with the i < 0x23 test, the title fallback
+   keeping p when sex is neither 0 nor 1): equal; the 58-byte gap is the frame (sub esp 8 / add esp 8 at
+   every exit), the spilled p / k and the merged found-path copies. What the original has: k ONE byte
+   candidate in ebx (test bl,bl at both tests, mov ecx,ebx / and 0xff at each compare, the title key then
+   in esi with the walker in edi), p split: the child piece in eax (p = gm_BoyHead scheduled as mov eax,X
+   before the je into the final epilogue) and the main piece in ebp. Ours (uchar k): k's tests use a
+   separate CSE web k#4 (ebx / eax), k itself only the two loop compares (k#1 / k#2, prio -2), p prio -7
+   loses to v and ends in memory. Rounds: int k = 76 ins / size -11 (p in ebp, structure right, but k via
+xor/mov al/mov esi and p = Boy in ebp, not split); char 98; unsigned int = control-like; no k local (field at each use) 92-99; k assigned in the condition, two locals for job / title k, (int) / (unsigned) / swapped compare, inverted child test (!k && ..), child arm as two returns / p = Girl / return p in the arm, title fallback returning Male directly, do-while loops (gm_NameRecord's form): = control or worse. climb 2 rounds (beam 3): 125 via an assignment-in-expression only. Next: what makes the uchar k one web (the tests not CSE'd apart from k): c2trace --raw on the k#4 temp's creation; then p's split (needs pressure: p must lose the first assignment). */
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;
