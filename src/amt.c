@@ -2654,12 +2654,11 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         n = amt_GetColumnOffices(m->a, 6, list);
         dmg = (int)((gm_GetSkill(c, 4) * (util_RandomF() + 1.0f) * 15.0f + 5.0) * 2.55f);
         for (i = 0; i < n - 1; i++) {
-          id = list[i].owner;
-          if (id != c->netId && id != -1) {
+          if (list[i].owner != c->netId && list[i].owner != -1) {
             for (j = i + 1; j < n; j++) {
               if (list[j].owner != c->netId && list[j].owner != -1) {
-                cm_SendRelations(list[j].owner, id, -dmg, 1);
-                cm_SendRelations(id, list[j].owner, -dmg, 1);
+                cm_SendRelations(list[j].owner, list[i].owner, -dmg, 1);
+                cm_SendRelations(list[i].owner, list[j].owner, -dmg, 1);
               }
             }
           }
