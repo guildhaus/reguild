@@ -105,31 +105,25 @@ void err_Write(char *text, unsigned int flags, int channel) {
   }
 }
 /* 0x4215c0, unhandled exception filter: writes <exe>.dbg-symbolized crash info to _crashdump.log
-   @deep s88 (no change kept, 250). Read against the original: its read loop has no addr local: it compares
-   w.addr with ctx->Eip from memory, jumps into the loop with that eax for the first pass and reloads
-   w.addr each pass (mov eax,[w.addr]; sub eax,edi), proc reloaded each pass; len in edi, the text pointer
-   in ebx; WriteFile stays in esi across the walk loop (the final crlf write is call esi, no reload); stack
-   = ctx->Esp lives in ebx from its load to stack-- (add ebx,-4, then its slot); map / mapfile are reloaded
-   into ebx / ebp after the loop; every switch case's &n is lea edx (no rotation); crlf is initialised word
-   first, NUL byte later. Dropping the addr local (w.addr - len in the loop) gives that loop shape exactly
-   but the first half's registers move (pushes ebx / edi in the prologue, CreateFileA ebx, mapfile edi):
-   415 ins, size -29; climb 3 rounds from there returns to the addr local (233 via t = ctx->Eip: renaming).
-   On that base: found as & 1 / ?: / if-else and stack = ctx->Esp - 1 at the load or at the walk init:
-   408-413, nothing nearer. c2trace (noaddr): len#3 prio 164 takes esi before WriteFile#1 (97) takes ebx;
-   the original needs WriteFile in esi and len in edi, so the lever is a reference / candidate difference
-   that raises WriteFile or lowers len, likely in the second half's text. prior: s87 317 -> 250 ins, size
-   now equal (1652): the original does not test w.addr == ctx->Eip again after the read loop (je straight
-   to err_WriteSymbol on the Eip path, err_CheckCall only behind the loop): a found flag set in both arms
-   (found = err_CheckCall(..) > 0 / else found = 1; if (found) ..), no goto next; with the address read
-   once into a block local (addr = w.addr, the loop reads addr - len) the callee-saved registers of the
-   first half are the original (esi CreateFileA, ebp mapfile, edi ReadFile, ebx map). Left: regs / code in
-   the second half (stack not in ebx from ctx->Esp; the walk loop keeps len in esi / pointer in edi where
-   the original has edi / ebx and reloads w.addr and proc per pass; ours strength-reduces addr - len into
-   ebx), the crlf init (original word copy first, then the NUL byte), slots. The original materializes the
-   check as test al,al / seta al / and al,1 / test al,al: `found = (err_CheckCall(..) > 0) & 1` gives
-   exactly that (249, not kept: odd spelling, same count). climb from here (4 rounds) only found
-   meaning-changing or renaming tricks (t = ctx->Eip reused for the test: 233; an assignment in the else
-   test). */
+   @deep s88 250 -> 2 ins (shape). Levers: the crlf line written in every case of the exception switch (no
+   goto nocode; VC6 cross-jumps the copies and WriteFile outranks len: 250 -> 81 with the addr local, 102
+   without); no addr local, the read loop reads w.addr (the original's loop shape); p = ctx->Esp early and
+   stack = p - 1 at the walk init (the early value in ebx as the original: 21); crlf and sep filled by
+   strcpy, statement order remaining, p, crlf, sp, sep (2). found = (err_CheckCall(..) > 0) & 1 gives the
+   original's seta / and al,1 (kept; no plainer spelling found yet). Left: at the walk init the original
+   loads ctx (eax) before map (edx); every order of the w init stores and the stack line = control or
+   worse. prior: s87 317 -> 250 ins, size now equal (1652): the original does not test w.addr == ctx->Eip
+   again after the read loop (je straight to err_WriteSymbol on the Eip path, err_CheckCall only behind the
+   loop): a found flag set in both arms (found = err_CheckCall(..) > 0 / else found = 1; if (found) ..), no
+   goto next; with the address read once into a block local (addr = w.addr, the loop reads addr - len) the
+   callee-saved registers of the first half are the original (esi CreateFileA, ebp mapfile, edi ReadFile,
+   ebx map). Left: regs / code in the second half (stack not in ebx from ctx->Esp; the walk loop keeps len
+   in esi / pointer in edi where the original has edi / ebx and reloads w.addr and proc per pass; ours
+   strength-reduces addr - len into ebx), the crlf init (original word copy first, then the NUL byte),
+   slots. The original materializes the check as test al,al / seta al / and al,1 / test al,al: `found =
+   (err_CheckCall(..) > 0) & 1` gives exactly that (249, not kept: odd spelling, same count). climb from
+   here (4 rounds) only found meaning-changing or renaming tricks (t = ctx->Eip reused for the test: 233;
+   an assignment in the else test). */
 
 LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   char handled = 0;
@@ -178,12 +172,15 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
             }
             if (log != INVALID_HANDLE_VALUE) {
               HANDLE proc = GetCurrentProcess();
-              char crlf[] = "\r\n";
-              char sp = ' ';
-              char sep[] = "------------------------\r\n";
+              char crlf[3];
+              char sp;
+              char sep[27];
 
               remaining = 0x800;
-              stack = (unsigned int *)ctx->Esp;
+              p = (unsigned int *)ctx->Esp;
+              strcpy(crlf, "\r\n");
+              sp = ' ';
+              strcpy(sep, "------------------------\r\n");
               SetFilePointer(log, -1, NULL, FILE_END);
               WriteFile(log, sep, 0x1a, &n, NULL);
               len = GetDateFormat(0x400, 2, NULL, NULL, text, 0x100);
@@ -200,6 +197,7 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
 #define ERR_EXC(code, name)                                                    \
   case code:                                                                   \
     WriteFile(log, name, sizeof(name) - 1, &n, NULL);                          \
+    WriteFile(log, crlf, 2, &n, NULL);                                         \
     break
                 ERR_EXC(EXCEPTION_BREAKPOINT, "BREAKPOINT");
                 ERR_EXC(EXCEPTION_SINGLE_STEP, "SINGLE_STEP");
@@ -212,6 +210,7 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
                 sprintf(text, "0x%08X",
                         ep->ExceptionRecord->ExceptionInformation[1]);
                 WriteFile(log, text, strlen(text), &n, NULL);
+                WriteFile(log, crlf, 2, &n, NULL);
                 break;
                 ERR_EXC(EXCEPTION_IN_PAGE_ERROR, "IN_PAGE_ERROR");
                 ERR_EXC(EXCEPTION_ILLEGAL_INSTRUCTION, "ILLEGAL_INSTRUCTION");
@@ -233,11 +232,7 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
                 ERR_EXC(EXCEPTION_PRIV_INSTRUCTION, "PRIV_INSTRUCTION");
                 ERR_EXC(EXCEPTION_STACK_OVERFLOW, "STACK_OVERFLOW");
 #undef ERR_EXC
-              default:
-                goto nocode;
               }
-              WriteFile(log, crlf, 2, &n, NULL);
-            nocode:
               w.map = map;
               w.file = log;
               w.addr = ctx->Eip;
@@ -245,22 +240,20 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
               w.last = 0;
               w.count = 0;
               w.repeat = 0;
-              stack--;
+              stack = p - 1;
               do {
                 VirtualQuery((void *)w.addr, &mbi, sizeof(mbi));
                 if (err_IsCodeProtect((unsigned char)mbi.Protect) &&
                     mbi.State == MEM_COMMIT) {
                   char found;
-                  unsigned int addr;
 
-                  addr = w.addr;
-                  if (addr != ctx->Eip) {
+                  if (w.addr != ctx->Eip) {
                     for (len = 7; len > 0; len--)
-                      if (ReadProcessMemory(proc, (void *)(addr - len),
+                      if (ReadProcessMemory(proc, (void *)(w.addr - len),
                                             text + 7 - len, len, NULL))
                         break;
-                    found = err_CheckCall(text + 7, len, w.addr,
-                                          (int *)&w.prev) > 0;
+                    found = (err_CheckCall(text + 7, len, w.addr,
+                                           (int *)&w.prev) > 0) & 1;
                   } else
                     found = 1;
                   if (found) {
