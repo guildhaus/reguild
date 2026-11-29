@@ -2288,7 +2288,7 @@ exe	0x004c6e10	cm_ExTakeOverCharacter	cm	byte	readable
 exe	0x004c6ec0	cm_ExDeleteObject	cm	byte	readable		
 exe	0x004c6f60	cm_ExMoveGoods	cm	byte	readable		
 exe	0x004c7010	cm_ExMoveGoodsUnchecked	cm	byte	readable		
-exe	0x004c70b0	cm_ExSellObjekt	cm	draft	readable	deep	
+exe	0x004c70b0	cm_ExSellObjekt	cm	byte	readable		
 exe	0x004c78c0	cm_ExMakeGoods	cm	byte	readable		
 exe	0x004c7c30	cm_ExMoveObject	cm	byte	readable		
 exe	0x004c7d80	cm_ExRemoveGoods	cm	byte	readable		
@@ -2324,7 +2324,7 @@ exe	0x004c9c10	cm_ExChrStop	cm	byte	readable
 exe	0x004c9c80	cm_ExChrSetPos	cm	byte	readable		
 exe	0x004c9d00	cm_ExCartState	cm	byte	readable		
 exe	0x004c9d80	cm_ExPlaceOnStage	cm	byte	readable		
-exe	0x004c9dc0	cm_ExChrGotoBuilding	cm	draft	readable	deep	
+exe	0x004c9dc0	cm_ExChrGotoBuilding	cm	byte	readable		
 exe	0x004ca8a0	cm_ExChrUseGates	cm	byte	readable		
 exe	0x004caa20	cm_ExChrAnim	cm	byte	readable		
 exe	0x004caaa0	cm_ExOwnership	cm	byte	readable		
