@@ -1407,7 +1407,7 @@ exe	0x00479d00	d2_MakeLightTable	shp	02f190d8124b124d	no	shape	sweep control=sha
 exe	0x00479df0	d2_SetColourFormat	shp	ffc94c9a23dfe2bf	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00479ee0	d2_FreeLightTable	shp	0fd0f11f4726a1eb	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00479f10	d2_SetLineTable	shp	af7f91e23ab4804e	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x00479f40	d2_GrabShape24Runs	shp	2dd66c38cdef02ac	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
+exe	0x00479f40	d2_GrabShape24Runs	shp	d4353db0bb6b4503	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	3879d78f7686de17
 exe	0x0047a460	d2_GrabShape24NoRuns	shp	1ae9969c9646d5ef	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x0047a7d0	d2_GrabShape16Runs	shp	7e86923a1c5f1346	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x0047ab30	d2_GrabShape16NoRuns	shp	3a837b554ffa2740	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	

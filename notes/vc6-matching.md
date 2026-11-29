@@ -3773,6 +3773,13 @@ Rotation, test position, countdown, induction variables and strength reduction, 
   `src[(i + y) * pitch + x + j]` at each use. Then the frame tie maxx / miny (equal counts: the one that reaches
   its count first in the walk stays ahead) by the bound stores' order `bx0, by0, bx1, by1` (d2_GrabShape8Runs
   161 -> byte over two sessions).
+- **A run loop's col in edx where the original has eax (a sum's CSE temp `run[1] + t + col + x` interfering,
+  the original's `(col + t) + x + run[1]`), every operand order one code, only meaning-changing flips (`i <= h`
+  in a scan loop) fix it**: the row loop has its own counter (`row`, not the scan loops' `i`): the value
+  numbers of `i + y` are no longer shared with the scans, and the sum's association follows. Then `col +=
+  run[1] - 1;` before `s->npix += run[1];` (col uses the first load of run[1]) and the twins' tail `s->size +=
+  s->h * 4; .. s->mode = flag; s->nruns = cnt;` (shl / add, not lea) (d2_GrabShape24Runs 488 -> byte over
+  three sessions).
 - `or eax, reg` in an epilogue is VC6 copying a value it knows is -1.
 - **Compiler facts**: a two-level strength-reduced index loop reloads its pointer slot at the outer latch (`mov
   eax,[slot]`) and stores it back at the head, a hand-advanced pointer has none. A load above a `rep stosd` is the
