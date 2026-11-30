@@ -4033,6 +4033,16 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   piece and grows into successors where the value is live while one register stays free over the whole piece
   (registers of assigned candidates referenced there, a call: callee-saved only); where none is left it is cut
   (FUN_1074527d, `CUT` in --split).
+  Details (read from the decompile, d3fl_MakeLight): a block SEEDED as a new piece starts with an EMPTY running
+  set, so its piece (and the reload) begins right before the candidate's first reference in that block; only a
+  piece GROWN into the block from a predecessor with a non-empty set covers the block top. The set loses registers
+  at hard-register references / definitions (lowered temps are hard registers here, inline `__asm` too),
+  definitions of assigned candidates and register-set clobbers; memory stores of any kind do not matter. A call
+  restricts the set to {ebp esi edi} only for a candidate that does NOT live across a call. c2trace's `CUT before
+  op X` prints the instruction the mark is inserted AFTER. Lever: a reference of the value late in the
+  predecessor block (after the last hard-register definitions) keeps the set non-empty at its end, so the piece
+  grows on and the reload moves up (a probe `pq = size;` after the `ctx.light = 0` stores moved d3fl_MakeLight's
+  size reload in front of `lp = map->light`).
 - **Bulk split (FUN_10743bda)**: the assignment (FUN_10709bb6) hands it the neighbours it left without a register.
   It splits in regions only when they are 3+ AND the function has 100+ basic blocks: 0x107ad5b8 counts the basic
   blocks (FUN_10731d1d walks the block list once at the allocator's start; it does not count candidates). Else
