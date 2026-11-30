@@ -243,6 +243,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         }
       }
     }
+    gm_KindObjCount = (unsigned short)n;
   } else if (t->kind == 9) {
     store = gm_Query(b->objList, 2, 0, 0x116, 6);
     n = 0;
@@ -261,6 +262,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         }
       }
     }
+    gm_KindObjCount = (unsigned short)n;
   } else {
     gm_BuildKindObjects(b);
     store = gm_Query(b->objList, 2, 0, 0xff, 6);
@@ -281,8 +283,8 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         n++;
       }
     }
+    gm_KindObjCount = (unsigned short)n;
   }
-  gm_KindObjCount = (unsigned short)n;
   gm_KindObjs[n] = 0;
   o = d2_WinOpenPic(n % 4 * 0x40 + 7, n / 4 * 0x40 + 7, 0x527, d2_LastWindow);
   objs[n] = o;
