@@ -4621,7 +4621,7 @@ int d2_OpenForm(short x, short y, char *name) {
     if (ver == 0) {
       r = &d2_Forms0[i].h;
       if (d2_Forms0[i].parent != 0) {
-        pw = d2_Views[view].wins[d2_Forms0[i].parent - 1];
+        pw = d2_Views[view].wins[((D2FORM0 *)r)->parent - 1];
         pww = &d2_Wins[pw];
       }
     } else if (ver == 2) {
@@ -4643,7 +4643,7 @@ int d2_OpenForm(short x, short y, char *name) {
         d2_Wins[d2_LastWindow].alpha = f2->alpha;
     }
     if (ver == 0) {
-      if (((D2FORM0 *)r)->parent != 0)
+      if (d2_Forms0[i].parent != 0)
         win = d2_CreateChildWindow(r->x - pww->x, r->y - pww->y, r->w, r->h,
                                    r->flags, pw);
       else
