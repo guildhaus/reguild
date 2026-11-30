@@ -103,7 +103,7 @@ exe	0x00406c60	ch_SetHandObject	ch	3442a0ff3d89f5a0	no	byte	control=byte p1=byte
 exe	0x00406e40	ch_ActAnimOnce	ch	1de1955a658551c8	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00406e60	ch_ActTurn	ch	b2df1e272998d658	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=253	4af52efb84b5e3c6
 exe	0x00407200	ch_FindNear300	ch	e9af7926725126e1	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x004072a0	ch_FindFreeCell	ch	35baec6c46b3652b	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=190	5ab402fa54347f4b
+exe	0x004072a0	ch_FindFreeCell	ch	d99933a88231a913	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	b97244d7c64bb9dd
 exe	0x00407690	ch_MapAlloc	ch	60f90278b754107b	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x004076b0	ch_MapFree	ch	46d5ce1fa835a471	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004076c0	ch_CopyVec	ch	ee54c896b801bb76	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

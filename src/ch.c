@@ -2486,11 +2486,15 @@ char ch_FindFreeCell(D3SM *h, D3VECTOR *from, D3VECTOR *to, int x, int z,
       p[1].x = to->x;
       p[1].y = to->y;
       p[1].z = to->z;
-    } else
+      p[0].x = from->x;
+      p[0].y = from->y;
+      p[0].z = from->z;
+    } else {
       d3sm_GetVertex(h, x, z, &p[1].v);
-    p[0].x = from->x;
-    p[0].y = from->y;
-    p[0].z = from->z;
+      p[0].x = from->x;
+      p[0].y = from->y;
+      p[0].z = from->z;
+    }
     *px = -1;
     *pz = -1;
     if (!(flags & 1) && !(flags & 0x10)) {
