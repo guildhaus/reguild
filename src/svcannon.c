@@ -646,6 +646,10 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     pos.z = 0;
     pos.x = 0;
     d3_SetObjectRot(sc->obj98, &pos.v);
+  }
+  {
+    CANNONROT pos;
+
     pos.x = sc->rot.x;
     pos.z = 0;
     pos.y = 0;
@@ -692,7 +696,7 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     ratio = (v.x - ai_CameraPitchMin) / (ai_CameraPitchMax - ai_CameraPitchMin);
     ratio2 = (v.x - ai_CannonPitchMin) / (ai_CannonPitchMax - ai_CannonPitchMin);
     speed = (float)d2_GetObjValue(sc->speedSlider) * 0.01f;
-    pos.y = ((0.5f - 0.25f * speed) * ratio2 * sc->zoom + ratio) * 30.0f + pos.y;
+    pos.y = (((0.5f - 0.25f * speed) * ratio2) * sc->zoom + ratio) * 30.0f + pos.y;
     v.x = (speed * sc->zoom * 0.5f +
            ((1.0f - sc->zoom) * 0.7f + (float)sqrt(1.0f - sc->zoom) * 0.3f)) *
               (ai_CameraPitchZero - ai_CameraPitchMin) * ratio2 +
@@ -709,7 +713,6 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     pos.y += d.y;
     pos.z += d.z;
     d3_SetObjectPos(d3_Camera, &pos.v);
-  }
   d3_SetObjectRot(d3_Camera, &v.v);
   if (sc->fired == 0)
     ai_CannonAxes(sc);
@@ -741,8 +744,6 @@ void ai_CannonCamera(CANNONSCENE *sc) {
       v.z = sc->pos.z - v.z;
       d3_SetObjectPos(sc->obj98, &v.v);
       {
-        CANNONROT pos;
-
         pos.x = d3_ZAxis.x;
         pos.y = d3_ZAxis.y;
         pos.z = d3_ZAxis.z;
@@ -758,6 +759,7 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     }
   }
   d3_SetObjectPos(sc->obj98, &sc->pos);
+  }
 }
 
 /* 0x57f5d0, the cannon's three axes in world space: d3_DirToWorld of the first barrel (sc->obj8c[0]) turns
