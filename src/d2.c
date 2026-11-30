@@ -2089,11 +2089,13 @@ void d2_DrawObjects(void) {
           if (o->rightAligned)
             mode |= 0x10;
           d2_GetObjPicSize(o->id, &tw, &th);
-          if (o->captionX != -1)
+          if (o->captionX != -1) {
             tx = o->x + o->captionX;
-          else
+            w = o->w;
+          } else {
             tx = o->x + tw + 6;
-          w = o->w;
+            w = o->w;
+          }
           if (o->captionY != -1)
             ty = o->y + o->captionY;
           else
