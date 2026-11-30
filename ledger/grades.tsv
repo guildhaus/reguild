@@ -1319,7 +1319,7 @@ exe	0x00473980	d2_CreateWinCaption	d2	byte	readable
 exe	0x00473b30	d2_ReplaceInputText	d2	byte	readable	
 exe	0x00473c10	d2_Open	d2	byte	readable	
 exe	0x004741a0	d2_RaiseViewWindows	d2	byte	readable	
-exe	0x004741f0	d2_OpenForm	d2	draft	readable	
+exe	0x004741f0	d2_OpenForm	d2	shape	readable	
 exe	0x00474b30	d2_LoadView	d2	byte	readable	
 exe	0x00474ca0	d2_SetViewTextures	d2	byte	readable	
 exe	0x00474d10	d2_ClearViewTextures	d2	byte	readable	
@@ -1390,7 +1390,7 @@ exe	0x00478fc0	d2_FreeSurface	gfx	byte	readable
 exe	0x00479020	d2_LockSurface	gfx	byte	readable	
 exe	0x004790e0	d2_UnlockSurface	gfx	byte	readable	
 exe	0x00479120	d2_GetSurfaceDesc	gfx	byte	readable	
-exe	0x00479150	d2_BlitPartMode	gfx	shape	readable	
+exe	0x00479150	d2_BlitPartMode	gfx	byte	readable	
 exe	0x00479480	d2_BlitPart	gfx	byte	readable	
 exe	0x004794c0	d2_BlitPartToDD	gfx	byte	readable	
 exe	0x00479610	d2_BlitPartFromDD	gfx	byte	readable	
