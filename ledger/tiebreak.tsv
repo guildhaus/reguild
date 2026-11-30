@@ -826,7 +826,7 @@ exe	0x00440360	d3fl_PrepareWater	d3_fl	60e7c1a903fd3aeb	no	draft	control=draft p
 exe	0x00441270	d3fl_SameType	d3_fl	932795e65e81b9fe	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00441300	d3fl_MakeDivide	d3_fl	9f7c66a3ec2de3ce	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x00441660	d3fl_LightCB	d3_fl	a2fcf996c6ef4c11	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x00441860	d3fl_MakeLight	d3_fl	17647f28191a37b2	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
+exe	0x00441860	d3fl_MakeLight	d3_fl	2e5b77b073d78ba8	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	04ccc7ccc708579b
 exe	0x00441c50	d3fl_InitTile	d3_fl	bad8a56f063cdc6f	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00441db0	d3fl_FreeTiles	d3_fl	5efc77ca2c713f88	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00441ea0	d3fl_Inflate	d3_fl	6a984e7ff0f97670	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
