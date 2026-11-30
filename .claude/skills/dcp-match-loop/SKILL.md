@@ -39,6 +39,9 @@ Arguments: `$ARGUMENTS`
   reproduce.
 - Every variant is tried with `dcp try` (scratch copies, nothing written). The tree changes only for the variant
   you keep (`dcp try NAME FILE --apply LABEL` or an editor), then `dcp build`.
+- **An item ends at byte or with its meaning bug fixed, never otherwise** (3.5). There is no "attempt" exit: running
+  out of rounds, ideas, time or context is never a reason to close an item or take the next one. A full context is
+  summarized automatically; the journal holds the state, so keep it current and go on.
 
 ## 1. Start
 1. `git status --porcelain` is empty (commit or ask about anything there), `dcp build` exits 0, `dcp check` says
@@ -100,6 +103,24 @@ is rarely in the hunk's own statement. Run the rounds of `notes/vc6-quick.md` se
 section 7 when ideas run out; `tools/search/climb.py NAME --rounds 40 --resume` searches combinations unattended,
 `tools/c2dag/*.py` trace the allocator's choices (which value gets which register or slot, and why).
 
+### 3.3a When the rounds run out: find the compiler's rule
+When sections 6 and 7 are run and the item is still not byte, the work moves from guessing variants to explaining
+the compiler. For each hunk class left:
+1. Name the decision that produces it (which value gets the register or slot, which block goes where, which
+   operand comes first, which expression becomes a strength-reduced base) and trace it with `tools/c2dag`
+   (`c2trace --prio/--raw`, `c2base`, `c2frame`, `c2ids`, `c2sched`, `c2scr`, `c2tail`), plus small stand-alone test
+   files compiled in under a second through `tools/c2dag/vlist.py` to isolate the rule.
+2. Where the tools do not explain the choice, read the compiler itself: C2.DLL decompiled with Ghidra (headless, on a
+   scratch copy) or with the reverse-engineer-anything skill. `notes/vc6-quick.md` section 3 and
+   `notes/vc6-matching.md` record what is already known from c2.dll (e.g. how the base of a strength-reduced
+   pointer is picked); start from there.
+3. From the rule, derive what the original's source must contain (one reference more or fewer in a block, a
+   statement in both arms, a value in a local, a different base expression), and search the original for byte
+   functions with the same shape (twins, siblings in the unit, `grep_orig.py`) to see how their source is written.
+4. Journal each rule found with its evidence; a rule that holds beyond this function goes into
+   `notes/vc6-matching.md` (and `notes/vc6-quick.md` section 3 when it changes the method).
+Then go back to rounds with the levers the rule allows. Repeat until byte.
+
 ### 3.4 The journal: after every round that taught something
 `dcp journal add NAME "..."` with what the original does at the hunks left, the mechanism that decides them, the
 round with its best row (`index loop: shape, 9 ins; for-init: = control`), the best variant kept and the exact
@@ -112,12 +133,12 @@ describes. Single-quote texts in bash (backticks run).
   and commit `ledger/grades.tsv` (`grades: promote`). Take the next item.
 - **A meaning bug fixed** (section 4): commit it on its own; it counts as the item when it was the item's whole
   difference, else go on with the item.
-- **An attempt, not finished**: only after every round of `notes/vc6-quick.md` sections 6 and 7 was run on this
-  item in this run and none moved it further, never for time or round counts alone. Keep the best variant that
-  builds without a fall (or none), write the closing entry with `--attempt`:
-  `dcp journal add NAME 'attempt: best <variant> <grade> <ins>; left: <hunks>; ran: <rounds>; next: <idea>' --attempt`,
-  commit `<unit>: <name> attempt (<grade>, <ins> ins)`, take the next item. The count steers later runs to the
-  functions tried least.
+- **Nothing else ends an item.** There is no attempt close: when the rounds stop gaining, go to 3.3a and keep
+  going. Along the way, commit every step that brings it closer without a fall (`<unit>: <name> <old> -> <new> ins`,
+  with its journal entries), so the tree is always clean between steps and nothing learned is lost.
+- Only when the user stops the run inside an item: keep the best variant that builds without a fall, write
+  `dcp journal add NAME 'open: best <variant> <grade> <ins>; left: <hunks>; ran: <rounds>; rules: <found>; next: <idea>' --attempt`,
+  commit `<unit>: <name> open (<grade>, <ins> ins)`, and stop. The item is still open for the next run.
 
 ### 3.6 Layout: a unit boundary
 When a hunk matches only with a callee VC6 does not know, first probe what the callee's body tells VC6
@@ -133,9 +154,10 @@ reading finds a wrong index, field, constant, call or condition: fix the meaning
 Commit it on its own (`<unit>: <name> fix: <what was wrong>`) with the evidence in the message.
 
 ## 5. Stop and report
-Stop after `items=N` items (byte, fixed or attempt), when nothing is left, or when the user says so. Never stop
-inside an item between commits: the tree is clean and `dcp check` says `gate=ok` when you stop. Report: each item
-with its outcome (byte / fixed / attempt, and how), the levers that moved code and the ones that never did, dcp or
+Stop after `items=N` items (each byte or fixed), when nothing is left, or when the user says so. Never stop inside
+an item on your own; when the user stops you there, close it as 3.5 says. The tree is clean and `dcp check` says
+`gate=ok` when you stop. Report: each item with its outcome (byte / fixed, and how; the rules from 3.3a that
+decided it), the levers that moved code and the ones that never did, dcp or
 tool problems met, `dcp progress` before -> after, and the next item as section 2 picks it.
 
 ## 6. Orchestrator mode (workers=N)
@@ -143,8 +165,10 @@ You do no matching yourself; you keep your context small and never read a worker
 1. Section 1 yourself (clean tree, build, gate), then `dcp progress`.
 2. Per item: start a fresh worker (Agent tool, general-purpose, `model` when given), prompt: "Run the
    dcp-match-loop skill in gildegold with items=1 [order=... shard=...]. Report the item, its outcome, the commits
-   and any tooling problem." Wait for it (one worker at a time: they share the checkout). After it, check
-   `git status --porcelain` is empty and `dcp check` says `gate=ok`; if not, stop and tell the user.
+   and any tooling problem." Wait for it (one worker at a time: they share the checkout). If it hands back with an
+   item neither byte nor fixed, send it back (SendMessage) to keep working that item per 3.3a; never start the next
+   worker past an open item. After it, check `git status --porcelain` is empty and `dcp check` says `gate=ok`; if
+   not, stop and tell the user.
 3. After N items, or when a worker reports nothing left: `dcp progress`, and report each item's outcome in one
    line, the progress before -> after, and the tooling problems the workers named. Stop unless the user asked for
    more rounds.
