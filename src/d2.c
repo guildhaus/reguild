@@ -4619,8 +4619,9 @@ int d2_OpenForm(short x, short y, char *name) {
     r = &f2->h;
     if (ver == 0) {
       r = &d2_Forms0[i].h;
-      if (d2_Forms0[i].parent != 0) {
-        pw = d2_Views[view].wins[((D2FORM0 *)r)->parent - 1];
+      idx = d2_Forms0[i].parent;
+      if (idx != 0) {
+        pw = d2_Views[view].wins[idx - 1];
         pww = &d2_Wins[pw];
       }
     } else if (ver == 2) {
@@ -4673,8 +4674,8 @@ int d2_OpenForm(short x, short y, char *name) {
       }
     }
     d2_Objs[d2_Wins[d2_Views[view].wins[i]].parent].buf = &d2_Views[view];
-    d2_Views[view].nwins++;
     win = d2_Views[view].wins[i];
+    d2_Views[view].nwins++;
     for (k = 0; k < r->n; k++) {
       if (r->type[k] < 0x40 && (pic = d2_FindPic(r->name[k])) != -1) {
         o = d2_WinOpenPic(r->ix[k], r->iy[k], pic, win);
