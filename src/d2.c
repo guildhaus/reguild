@@ -4578,6 +4578,7 @@ int d2_OpenForm(short x, short y, char *name) {
   char hdr[5];
   unsigned char fl;
   void *f;
+  int t;
   int n, ver, view, i, k, win, pw, o, pic, idx;
   D2WIN *ww, *pww;
   D2FORMH *r;
@@ -4674,8 +4675,8 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     k = 0;
     d2_Objs[d2_Wins[d2_Views[view].wins[i]].parent].buf = &d2_Views[view];
-    win = d2_Views[view].wins[i];
     d2_Views[view].nwins++;
+    win = d2_Views[view].wins[i];
     for (k = 0; k < r->n; k++) {
       if (r->type[k] < 0x40 && (pic = d2_FindPic(r->name[k])) != -1) {
         o = d2_WinOpenPic(r->ix[k], r->iy[k], pic, win);
@@ -4689,7 +4690,8 @@ int d2_OpenForm(short x, short y, char *name) {
         }
         d2_Objs[o].buf = &d2_Views[view];
       }
-      if (r->type[k] == 0x43 && strcmp(r->name[k], ch_EmptyName) != 0) {
+      t = r->type[k];
+      if (t == 0x43 && strcmp(r->name[k], ch_EmptyName) != 0) {
         idx = txt_FindKey(r->name[k]);
         if (idx != -1) {
           o = d2_CreateWinText(r->ix[k], r->iy[k], txt_Ptrs[idx], win);
@@ -4698,11 +4700,11 @@ int d2_OpenForm(short x, short y, char *name) {
         }
         continue;
       }
-      if (r->type[k] == 0x41) {
+      if (t == 0x41) {
         fl = (unsigned char)r->kind[k];
         o = d2_WinOpenInput(r->ix[k], r->iy[k], r->input[k].w, r->input[k].h,
                             fl, win);
-      } else if (r->type[k] == 0x45) {
+      } else if (t == 0x45) {
         fl = (unsigned char)r->kind[k];
         o = d2_WinOpenSlider(r->ix[k], r->iy[k], ((D2FORM2 *)r)->slen[k], 0,
                              100, d2_FindPic(r->name[k]), fl, win);
