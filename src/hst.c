@@ -538,15 +538,6 @@ int ai_TokenRandomOfficePerson(int mode, G12ROW *row, int k, char *fmt,
    richest character (0x50a640) who passes 0x4adff0 / 0x4adfb0; fmt "...-n" selects 0 = anybody, 1 = men
    (sex == 0 .. sic: sex == (n != 1)), 2 = the other sex
    The -10000000 start value is HST_NO_WORTH.
-
-
-
-
-
-
-
-
-
    */
 int ai_TokenRichestInhabitant(int mode, G12ROW *row, int k, char *fmt,
                               char *out) {
@@ -786,20 +777,6 @@ int ai_TokenRandomChurchProfession(int mode, G12ROW *row, int k, char *fmt,
 }
 /* 0x4af6c0, text token for one of the five richest characters (0x50a640) passing a predicate: fmt "...-n"
    0 = 0x4adff0, 2 = 0x4ae0d0, else 0x4ae080
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 int ai_TokenRandomRich(int mode, G12ROW *row, int k, char *fmt, char *out) {

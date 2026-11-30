@@ -1725,25 +1725,6 @@ int ord_GetGridCell(struct D3VECTOR *p, int *x, int *y) {
    counts the objects of kind 6 (0x501190 / 0x501030 iteration; +0x61 a pointer, its +0x4c the position through
    0x4f8300 -> x, y) per cell with the value 0x509b10 (o, o[0x5c]) stored in a local float table (stored, not summed:
    the last object of a cell wins, as the original), then cell +8 = value / count (0 for empty cells). No result.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 void ord_CountGridObjects(void) {
   float f[64];

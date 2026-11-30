@@ -1812,45 +1812,7 @@ __inline char dd_CpuHasMMX(void) {
 /* the 888 pixel format's red mask (dd_RMask = ...; the original stores 0xff0000 to dd_RMask here) */
 #define DD_RMASK888 0xff0000u
 
-/* 0x41d2e0, sets up the display: mode DD_GDI..DD_FULLMEM, xres x yres at bpp bits
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   */
+/* 0x41d2e0, sets up the display: mode DD_GDI..DD_FULLMEM, xres x yres at bpp bits */
 char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
                 char triple) {
   DDSURFACEDESC2 ddsd;

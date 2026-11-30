@@ -307,22 +307,7 @@ int d3_FLChunkSize(D3BGF *m, D3BGFDESC *d) {
 
 /* 0x451250, loads the BGF file path, cleans it up as d3iot_LoadBGF does and appends the converted mesh to
    the file as a fast-load chunk (0x2d ... 0x2f)
-
    The same rotation and loop-variable levers likely apply to d3iot_LoadBGF (its note names the same weld / rotation hunks).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 void d3_AddFLChunk(char *path, char weld) {
   char buf[256];

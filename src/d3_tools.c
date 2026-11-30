@@ -980,45 +980,7 @@ int d3t_MoveCameraPath(int time, int n, ...) {
   d3t_CamMoving = 1;
   return 1;
 }
-/* 0x413960, moves obj along the n objects in path (null entries are skipped) within time
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   */
+/* 0x413960, moves obj along the n objects in path (null entries are skipped) within time */
 
 D3PATH *d3t_MoveObjectPath(D3OBJECT *obj, int time, int n, D3OBJECT **path) {
   D3ANIMKEY keys[64];
@@ -2246,16 +2208,6 @@ DDSURFACEDESC2 d3t_SnowMip32[9];  /* 0x1466f00 */
    NONMATCHING: ~140 asm lines. Control flow and frame match; left: the D3_ZERO slots, height stored
    via the ddpf pointer in the mip loops, mul/store order of the 16/32-bit pitch, and in the dither
    loop the slots of n/up/row/down and n being kept in a register (the original reloads it).
-
-
-
-
-
-
-
-
-
-
    */
 void d3t_CreateSnowMipmaps(void) {
   struct TSTEXTURE *snow_tex;

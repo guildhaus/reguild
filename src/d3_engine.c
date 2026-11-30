@@ -256,24 +256,6 @@ void d3_ProjectMesh(D3OBJECT *obj) {
 }
 /* 0x4391d0, sets up the view frustum planes (d3_Planes), the corner directions (d3_Frustum) and the
    plane lists of the 64 clip codes (d3_ClipInfo).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 void d3_SetupFrustum(void) {
@@ -823,32 +805,6 @@ void d3_SetFogRange(float start, float end) {
 }
 /* 0x43a6f0, turns the fog on (start < end: sets the range through d3_SetFogRange) or off (start >= end:
    restores the viewport when the fog was on), then stores the fog range, the on flag and the colour
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 void d3_SetFog(float start, float end, D3COLOR color) {
@@ -874,24 +830,6 @@ void d3_SetFog(float start, float end, D3COLOR color) {
 }
 /* 0x43a7d0, Direct3D rendering: draws the sorted triangles in texture order through the vertex buffer,
    clipping the ones that cross a frustum plane into fans.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 void d3_DrawSortedD3D(void) {
@@ -2309,28 +2247,6 @@ char d3_DeflateScene(unsigned int flags) {
 }
 /* 0x43dbc0, d3_ForEachObject2 callback: builds the drawable points and triangles of all surfaces
    from the loaded mesh data.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 void d3_InflateObject(D3OBJECT *obj) {

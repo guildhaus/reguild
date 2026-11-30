@@ -454,20 +454,6 @@ void ord_UpdateStatistics(void) {
    columns, ai_Rating / ai_RatingBase, the three values, the rate and the clock stamp; then rebuilds the rating
    bytes 0x91b460[0..4] from the characters' skill bytes +0x80..+0x84 (kind below 10, health above 0) and [5] from
    the weighted level +0xd, and runs ord_ReportStatistics. The inverse of ord_UpdateStatistics (0x4f8ed0).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 void ord_LoadStatistics(void *p) {
@@ -815,26 +801,7 @@ float ord_StatisticsRating(int *rec) {
   gv_GetTableRecord(1, &rb);
   return (float)(4 - ra.cur) * 0.25f * 0.75 + (1 - rb.cur) * 0.25;
 }
-/* 0x4f9d40, the weighted sum of the +0x18 ints (rec[6]) of the twelve table records 0x11 .. 0x1c of gv_GetTableRecord (0x4f2720) with the weights 0.06 0.05 0.08 0.04 0.13 0.1 0.13 0.12 0.14 0.15 and two zeros (the array is twelve long like the record range); the ints themselves are stored to out[0 .. 11]
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   */
+/* 0x4f9d40, the weighted sum of the +0x18 ints (rec[6]) of the twelve table records 0x11 .. 0x1c of gv_GetTableRecord (0x4f2720) with the weights 0.06 0.05 0.08 0.04 0.13 0.1 0.13 0.12 0.14 0.15 and two zeros (the array is twelve long like the record range); the ints themselves are stored to out[0 .. 11] */
 
 float ord_WeightedRecordSum(int *out) {
   float sum = 0;
@@ -1617,31 +1584,6 @@ GMHEAD *gm_NameRecord(int kind, int id) {
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 GMHEAD *gm_CharNameRecord(int id) {
@@ -2776,16 +2718,6 @@ int gm_IsUnderAge(unsigned short id) {
    nearest to o when o and the building both have a scene object, else the least full one (people / capacity);
    none: a random one of the first 16 of the query (1, 5, 0x16) with the flag clear. The first parameter is
    not read
-
-
-
-
-
-
-
-
-
-
    */
 
 AIBLD *gm_FindHome(int unused, AIBLD *o) {

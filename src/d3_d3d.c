@@ -633,42 +633,6 @@ void d3d_BuildMipmaps(LPDIRECTDRAWSURFACE4 tex, DDSURFACEDESC2 *ddsd)
    (each asm block counts as a reference to every escaped local in scope) while msg, in its own block
    inside, keeps a slot apart from namebuf; num is 10 bytes (its slot rank). The #line 847 in the body keeps
    the D3_ZERO labels (__LINE__) apart whatever this comment's length.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
                      LPDIRECT3DTEXTURE2 *surftext, unsigned char mips, DWORD w,

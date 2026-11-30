@@ -968,31 +968,7 @@ unsigned int d2_GetBmpSize(char *name) {
   }
   return 0xffffffff;
 }
-/* 0x478a00, reads the pixels of a 24 bit bmp (bottom-up files flipped, bgr turned to rgb) to dst
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   */
+/* 0x478a00, reads the pixels of a 24 bit bmp (bottom-up files flipped, bgr turned to rgb) to dst */
 
 int d2_ReadBmpPixels(char *name, unsigned char *dst) {
   FILE *f;

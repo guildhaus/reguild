@@ -1010,19 +1010,6 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
    four vertices nearest to the screen corners (d3_CornerCB), picks three of them by their (normalized) uv and
    intersects the view ray through (sx, sy) with the plane of the triangle, once for each of the two triangles
    of the quad; returns 1 and the uv when the ray hits one
-
-
-
-
-
-
-
-
-
-
-
-
-
    */
 
 char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
