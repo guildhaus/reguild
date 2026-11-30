@@ -4596,8 +4596,8 @@ int d2_OpenForm(short x, short y, char *name) {
     return -1;
   }
   vfs_fread(hdr, 1, 4, f);
-  ver = hdr[3] - '0';
   hdr[4] = 0;
+  ver = hdr[3] - '0';
   if (ver == 2) {
     vfs_fread(&n, 4, 1, f);
     vfs_fread(d2_Forms2, 0x101c, n, f);
