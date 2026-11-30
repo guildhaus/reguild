@@ -308,7 +308,7 @@ void d3_SetupFrustum(void) {
   d3_Planes[2].z = s;
   d3_Planes[3].y = -c;
   d3_Planes[3].z = s;
-  rot.x = nb = -tb;
+  rot.x = (nb = -tb);
   rot.y = na = -ta;
   d3_MatFromAngles(&rot, &m);
   d3_Frustum[0].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
