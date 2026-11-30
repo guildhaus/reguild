@@ -1354,12 +1354,14 @@ void d3fl_MakeLight(D3FLMAP *map) {
             e = map->light[k + (map->size + 1) * s] >> 7;
             if ((!a && b && c && e) || (a && !b && !c && !e))
               *p |= 0x80;
-            else if ((a && !b && c && e) || (!a && !b && c && !e) ||
-                     (a && !b && !c && e) || (a && b && !c && e) ||
-                     (!a && b && !c && !e))
+            else if ((a && !b && c && e) || (!a && b && !c && !e))
               *p &= 0x7f;
-            else if ((!a && !b && !c && e) || (a && b && c && !e))
+            else if ((a && b && !c && e) || (!a && !b && c && !e))
+              *p &= 0x7f;
+            else if ((a && b && c && !e) || (!a && !b && !c && e))
               *p |= 0x80;
+            else if ((a && !b && !c && e))
+              *p &= 0x7f;
             else if ((!a && b && c && !e))
               *p |= 0x80;
           }
