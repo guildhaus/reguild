@@ -4024,7 +4024,7 @@ exe	0x0057e0e0	ai_AlchemistRescheduleWindow	sv_t	byte	readable
 exe	0x0057e230	ai_ShotTableStore	svcannon	byte	readable	
 exe	0x0057e270	ai_CannonScene	svcannon	byte	readable	
 exe	0x0057ec40	ai_CannonAim	svcannon	byte	readable	
-exe	0x0057f0e0	ai_CannonCamera	svcannon	draft	readable	
+exe	0x0057f0e0	ai_CannonCamera	svcannon	byte	readable	
 exe	0x0057f5d0	ai_CannonAxes	svcannon	byte	readable	
 exe	0x0057f620	ai_CannonFireCheck	svcannon	byte	readable	
 exe	0x0057f690	ai_CannonShotResults	svcannon	byte	readable	
