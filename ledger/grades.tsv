@@ -103,7 +103,7 @@ exe	0x00406c60	ch_SetHandObject	ch	byte	readable
 exe	0x00406e40	ch_ActAnimOnce	ch	byte	readable	
 exe	0x00406e60	ch_ActTurn	ch	byte	readable	
 exe	0x00407200	ch_FindNear300	ch	byte	readable	
-exe	0x004072a0	ch_FindFreeCell	ch	shape	readable	
+exe	0x004072a0	ch_FindFreeCell	ch	byte	readable	
 exe	0x00407690	ch_MapAlloc	ch	byte	readable	
 exe	0x004076b0	ch_MapFree	ch	byte	readable	
 exe	0x004076c0	ch_CopyVec	ch	byte	readable	
