@@ -3190,7 +3190,7 @@ exe	0x0050dc30	init_LoadBuildingScene	f3init	13951b19e91e95ce	no	shape	sample n=
 exe	0x0050e0d0	init_StartNewGame	f3init	79a4d06ba2a7e143	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x0050e330	init_CreateOpponents	f3init	7ff57b28d6eab405	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	1cf4a722b7dec981
 exe	0x0050e5a0	init_PlaceOffices	f3init	effa81de02667e01	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f2134c829ca481d3
-exe	0x0050e690	init_CreateStartCharacters	f3init	fe9dd50b50d8d6d0	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x0050e690	init_CreateStartCharacters	f3init	bf4eab693b82f4a0	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	795a93edb7f4505c
 exe	0x0050f0b0	init_CreateOpeningObjects	f3init	91c7cb5cfc37c4c6	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0050f340	init_StockMarketStalls	f3init	4300f931b43b6466	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	3371284ff47bad88
 exe	0x0050f570	init_Betrieb	f3init	6b95d92bc2bee820	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	fbf915c4e4397631

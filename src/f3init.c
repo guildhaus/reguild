@@ -1027,11 +1027,9 @@ int init_CreateStartCharacters(int unused) {
   AMTREC rec, ob1, ob2, ob3;
   AMTKIND kind;
   int i, n, k, j, h, w;
-  unsigned msg0, msg1, msg4;
   int msg3;
   char msg5;
   char c;
-  float fl;
 
   gm_Shuffle(4, t);
   gm_Shuffle(4, t + 4);
@@ -1121,9 +1119,12 @@ int init_CreateStartCharacters(int unused) {
     if (ch->kind == 3) {
       cm_AddFieldDelta(1, 1, 0x84, &msg5);
       if (util_Random(2) != 0) {
+        unsigned cash;
+        float fl;
+
         fl = util_RandomF() + 1.0f;
-        msg4 = (unsigned)(((util_Random(8) + 1) * fl) * (msg3 * 0.01f));
-        cm_AddFieldDelta(4, 1, 0x1ac, &msg4);
+        cash = (unsigned)(((util_Random(8) + 1) * fl) * (msg3 * 0.01f));
+        cm_AddFieldDelta(4, 1, 0x1ac, &cash);
       }
     }
     cm_SendFieldDeltas();
@@ -1175,9 +1176,11 @@ int init_CreateStartCharacters(int unused) {
       cm_AddFieldDelta(4, 1, 0x5c, &u->netId);
       cm_SendFieldDeltas();
       if (n > 5) {
+        unsigned lvl;
+
         w = gm_TitleNumber(
             gm_TitleGroup(util_Random(2) != 0 ? u->jobId : v->jobId), 1);
-        msg4 = 2;
+        lvl = 2;
         j = cm_SendCreateCharacter(8, u->netId, v->netId, n, -1, w, 0, 2);
         while (j != -1 && cm_GetSlotState(j) == 0)
           sv_PumpNet();
@@ -1185,7 +1188,7 @@ int init_CreateStartCharacters(int unused) {
         cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                          (util_Random(0x400) + 0x200) * 0x20);
         cm_BeginFieldBlock(ch, ch->netId);
-        cm_AddFieldDelta(1, 1, 0xd, &msg4);
+        cm_AddFieldDelta(1, 1, 0xd, &lvl);
         cm_SendFieldDeltas();
       }
       cm_SendRelations(u->netId, v->netId, util_Random(0x20) + 0x60, 0);
