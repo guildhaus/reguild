@@ -2977,7 +2977,7 @@ exe	0x004fe2c0	gm_ClockToDate	f3gmt	byte	readable
 exe	0x004fe310	gm_AddTime2	f3gmt	byte	readable	
 exe	0x004fe330	gm_Season	f3gmt	byte	readable	
 exe	0x004fe350	gm_ClockSeason	f3gmt	byte	readable	
-exe	0x004fe370	gm_InitBuildingTables	f3gmt	draft	readable	
+exe	0x004fe370	gm_InitBuildingTables	f3gmt	byte	readable	
 exe	0x004fe570	gm_LoadTables	f3gmt	byte	readable	
 exe	0x004fe7f0	gm_ClearBuildings	f3gmt	byte	readable	
 exe	0x004fe830	gm_ClearObjects	f3gmt	byte	readable	
