@@ -12952,7 +12952,7 @@ void ai_TrainingRoomListener(AIBLD *bld, AIOBJ *room) {
 int ai_PickNothing(AICHAR *c, int n) { return 0; }
 
 /* dcp unit split: the functions of lcdom the rest of lc uses */
-int ai_BribeAmountCB(AICHAR *ch, int n);
+int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b);
 /* dcp unit split: the declarations that moved to lcdom (copies: drop what lc does not use) */
 #pragma pack(push, 1)
 typedef struct

@@ -313,7 +313,6 @@ typedef struct
 #pragma pack(pop)
 void ai_ShowWindowRow(AIWINDOWROW *row);
 void ai_RightAlignedText(char *text, int x, int y, int w, int font);
-int ai_BribeAmountCB(AICHAR *ch, int n);
 typedef struct
     LCTRAINROW { /* 0xc bytes, a row of the training window (ai_TrainingWindow keeps three) */
   int pic;    /* 0x00, the training's picture (0x762 + the row), interactive */

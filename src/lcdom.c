@@ -4544,7 +4544,7 @@ void ai_EvidenceBookWindow(AIBLD *bld) {
   d2_CloseView(win);
   sv_CameraFollow();
 }
-int ai_BribeAmountCB(AICHAR *ch, int n);
+int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b);
 
 /* 0x5b4820, the bribe window "misc\perga_rolle" (ai_OpenRobberBribe's amount menu callback, with the picked
    character ch): the text 0x174d (ch, the player's currency) with a money slider (up to 0.078 % of the two
@@ -4553,9 +4553,12 @@ int ai_BribeAmountCB(AICHAR *ch, int n);
    has the amount: it goes on the player's record (AIFIN.spyPaid) and to ch (cm_SendMoveGoods), the relation of ch
    to the player rises by amount * (6 with the flag 0x800 of the player's flags1cc, else 4) * 500 / the two worths
    (cm_SendRelations, the slot waited for), a player character ch (kind 6 / 7) gets the news 0x1751, and the
-   bribe is a crime (gv_Accuse law 0x10). Returns 1 once the bribe was given, else 0 */
+   bribe is a crime (gv_Accuse law 0x10). Returns 1 once the bribe was given, else 0.
+   @original: a and b are never passed (the menu calls pick(ch, 0)); the original declares them: parameters get
+   their symbol ids in reverse order, so ch is id 4, and the hash of ch->id then sorts each
+   gm_GetWorth(ai_PlayerId) + gm_GetWorth(ch->id) with the player's call first */
 
-int ai_BribeAmountCB(AICHAR *ch, int n) {
+int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b) {
   int given;
   int win;
   int text;
@@ -4569,7 +4572,6 @@ int ai_BribeAmountCB(AICHAR *ch, int n) {
   int amount;
   int slot;
   int relation;
-  int worth;
   AIFIN *rec;
   AIWINDOWROW row;
   char news[0x400];
@@ -4584,8 +4586,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n) {
   text = io_PrintText(0x174d, ch->id, ai_OwnPlayer);
   slider = d2_GetWinObj(win, 1, text);
   ok = d2_GetWinObj(win, 1, text + 1);
-  worth = gm_GetWorth(ai_PlayerId);
-  max = (int)(abs(worth + gm_GetWorth(ch->id)) * 0.00078431371f);
+  max = (int)(abs(gm_GetWorth(ai_PlayerId) + gm_GetWorth(ch->id)) * 0.00078431371f);
   goods = gm_GetGoodsValue(&ai_Chars[ai_PlayerId]);
   ai_AmountLimit(max, goods, 0x20, &limit);
   d2_SetObjValue(slider, gm_ConvertMoney(max, ai_OwnPlayer),
@@ -4653,7 +4654,7 @@ void ai_OpenRobberBribe(AIBLD *bld) {
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.classMask[0] = 0;
   txt_Format(text, 0x174f);
-  ai_AmountMenu(&cfg, text, 0, ai_BribeAmountCB);
+  ai_AmountMenu(&cfg, text, 0, (int (*)(AICHAR *, int))ai_BribeAmountCB);
   sv_CameraFollow();
 }
 /* 0x5b4c60, the threatening letter window "misc\perga_rolle" (ai_DrohbriefWindow's amount menu callback, with the
