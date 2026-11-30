@@ -4830,38 +4830,34 @@ void ai_SendFreeThieves(AICHAR *ch) {
    0x211 exists, each spare character (no job, its model in this building) loses the free mark, gets the used
    mark (flags1c8 bit 4) and one message 0x8f goes to the owner with the spy class in arg[1] (1: sk81 < sk82,
    else 2, 4 when sk82 >= sk84) and its netId in arg[0].
-   @deep s79 (control 25 kept). The original's arm-2 head [arg1=2, cmp sk82/sk84, netId, lea, arg0, push
-   &msg, jb call; arg1=4 after the push] is the shape VC6 gives an if / else whose two arms start with the
-   SAME push (rd_DoorPos, sv_IsAtDoor, he_TransportStadtStadt: if (door) f(door, &door->pos, pos); else
-   f(obj, &obj->pos, pos): push pos hoisted above the jcc, the differing argument after it, one call). So
-   in the original both inner arms began with push &msg and the arg1=4 store came after that push in the 2b
-   arm's IR, which no C order of a one-argument call gives (args are pushed after their side effects; a
-   callee expression (c ? f : (msg.arg[1] = 4, f))(&msg) or (c && (..), f)(&msg) is folded before the
-   args = arm2one, 38). c2dag of the control: the arm pushes are
-   already their own blocks (lea / push / jmp) when the scheduler runs. Rounds this session (all no hit on
-   'push e.x / jb'): a 0-store probe, a load probe and a label before every statement (probe3); 60 arm-2
-   layouts (arg0 outer / inner, arg1 = 2 outer-first / outer-last / in 2a / in both, 2b orders, < against
-   >=, n-- per arm / after); one send after the class chain (onesend 42: the push sinks into the join); a
-   whole-image grep (grep_orig --multi 'push e?x / jcc / mov'): no byte function stores to a frame slot
-   between a hoisted push and its call. Open: which C makes the 2b arm's first IR the push (a second
-   argument of the call? the class as an argument of another function?). prior: s50 (control 25 ins kept).
-   The hunk left is the class-2 / class-4 send: the original computes netId (ecx), lea edx,&msg, the arg[0]
-   store and push edx in the compare block BEFORE the jb that skips arg[1] = 4 (stored after the push,
-   +0x70), one call for all three sends; arm 1 keeps its own lea eax / push eax. Read: with cross-jumping
-   off (c2pass --skip 0x1070a91d) ours schedules each arm as netId / lea / push / stores, and xjump then
-   merges arm 1's lea / push into arm 2b's (c2tail: merge 1 = 5 instructions). The original looks like a
-   head-merge of two sibling arms that both start with the same push: rd_DoorPos (byte) has such a hoisted
-   push (mov edx,[pos] / test / push edx / je) and it survives every c2pass --skip (block order, add-esp
-   merge, pair / move / xjump, 0x1070a928), so that hoist is IR-level, before allocation: it needs both
-   arms' FIRST IR to be the same push, which arm 2b's arg[1] = 4 store prevents in every C spelling tried.
-   Rounds (dcp try, ins): arm 2 as if (sk82 >= sk84) arg[1] = 4 + one send: 38 (arm 1 exact; ebx / ebp
-   swapped since n has fewer references); class as ?: / if-else: 23 (sbb); netId / arg[0] inside each inner
-   arm: 19 (o0-i0-leaf-inner: arm 2a is exactly the original's compare block, arm 2b separate; climb 3
-   rounds from it: nothing); arms swapped (class 2 / 4 first in the text): 32-33, VC6 hoists arg[0] = netId
-   above the outer compare; n-- per outer arm / once: 39-53; a msg pointer local and (arg[1] = 4, f)(&msg):
-   = control; static escape probe: 27; flip.py --want 'push e?x / jb' from the tree and from two variants:
-   no mutant; climb 3 rounds from the tree: nothing. Same open mechanism as ai_BlackmailContact /
-   he_PatrolStep (stores after the push). */
+   @deep s88: no change (25 ins, control kept). New this session: (1) a 30-form vlist sweep of arm 2
+   (tools/c2dag/vlist.py src/ai.c ai_SendFreeSpies VARIANTS LABEL compiles the unit in under a second, grep
+   the listing for push followed by jb / jae): the 2b store as = 4 / *= 2 / <<= 1 / += 2 / = arg[1] * 2,
+   arg[0] / arg[1] = 2 in either order, the inner test < with 2b in the else or >= with 2b first, and one
+   send after an if (>=) store: none puts the push before the jcc. (2) The whole class chain with arm 2
+   first in the text (sw1, 33: VC6 hoists arg[0] = netId above the outer compare and the 2b store jumps to
+   a shared lea / push) and only 2b first in arm 2 (sw2, 30: arm 2 laid out of line behind the ret, the 2b
+   store still before the lea / push). (3) Toy files (stand-alone, the scratch harness compiles with cl /O2
+   /Gy /FAs): the same arm shapes with a function-scope message, with a pointer pm, a goto to one send, a
+   switch, a class variable k, a comma argument send((msg.arg[1] = 4, &msg)), a conditional select
+   msg.arg[1] = c ? msg.arg[1] : 4: never push / jcc. (4) The ai_BlackmailContact lever (a block-local
+   AIMSG whose scope starts after the last call, so its stores sink behind the push) does not apply as
+   such: the original fills the header (type, to, fromId, time, flags, arg[2]) once before the loop. Open
+   as before: which C gives arm 2b the IR order [push &msg][arg[1] = 4][call]. prior: s79 (control 25
+   kept). The original's arm-2 head [arg1=2, cmp sk82/sk84, netId, lea, arg0, push &msg, jb call; arg1=4
+   after the push] is the shape VC6 gives an if / else whose two arms start with the SAME push (rd_DoorPos,
+   sv_IsAtDoor, he_TransportStadtStadt: if (door) f(door, &door->pos, pos); else f(obj, &obj->pos, pos):
+   push pos hoisted above the jcc, the differing argument after it, one call). So in the original both
+   inner arms began with push &msg and the arg1=4 store came after that push in the 2b arm's IR, which no C
+   order of a one-argument call gives (args are pushed after their side effects; a callee expression (c ? f
+   : (msg.arg[1] = 4, f))(&msg) or (c && (..), f)(&msg) is folded before the args = arm2one, 38). c2dag of
+   the control: the arm pushes are already their own blocks (lea / push / jmp) when the scheduler runs.
+   Rounds this session (all no hit on 'push e.x / jb'): a 0-store probe, a load probe and a label before
+   every statement (probe3); 60 arm-2 layouts (arg0 outer / inner, arg1 = 2 outer-first / outer-last / in
+   2a / in both, 2b orders, < against >=, n-- per arm / after); one send after the class chain (onesend 42:
+   the push sinks into the join); a whole-image grep (grep_orig --multi 'push e?x / jcc / mov'): no byte
+   function stores to a frame slot between a hoisted push and its call. Open: which C makes the 2b arm's
+   first IR the push (a second argument of the call? the class as an argument of another function?). */
 
 void ai_SendFreeSpies(AICHAR *ch) {
   AIOBJ *o;
