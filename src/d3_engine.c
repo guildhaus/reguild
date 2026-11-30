@@ -345,7 +345,7 @@ void d3_SetupFrustum(void) {
   d3_Planes[5].x = 0.0f;
   d3_Planes[5].y = 0.0f;
   d3_Planes[5].z = -1.0f;
-  d3_Planes[5].w = -d3_ZFar;
+  d3_Planes[5].w = (-d3_ZFar);
   for (i = 0; i < 64; i++) {
     info = &d3_ClipInfo[i];
     n = 0;
