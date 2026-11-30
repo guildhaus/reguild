@@ -1460,8 +1460,8 @@ void ai_CalcMeisterWache(AICHAR *ch) {
             "chte in der Stadt patroullieren",
             ch->name);
     best = &ai_Grid[0][0];
-    gy = 8;
     gx = 8;
+    gy = 8;
     for (j = 0; j < 8; j++) {
       for (i = 0; i < 8; i++) {
         if (!best->used ||
