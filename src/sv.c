@@ -4846,7 +4846,7 @@ void sv_HandleSelectionMouse(void) {
   D3SM *map;
   AIBLD *b;
   AICHAR *c;
-  int cx, cy, i, j, ix, iy, size, t;
+  int cx, cy, i, j, ix, iy, t;
   EVTSCRIPT *sc;
 
   cx = -1;
@@ -4880,25 +4880,24 @@ void sv_HandleSelectionMouse(void) {
           int cell = 0;
 
           if (d3sm_Pick(map, dm_L.x, dm_L.y, &cx, &cy) != 0) {
-            size = map->size;
             do {
               ix = (int)(off[i][0] * (50.0 / map->cell.x) + cx);
               iy = (int)(off[i][1] * (50.0 / map->cell.z) + cy);
-              if (ix < size && iy < size)
-                cell = map->entries[size * iy + ix].type;
+              if (ix < map->size && iy < map->size)
+                cell = map->entries[map->size * iy + ix].type;
               if (++i >= 8) {
                 ix = cx;
                 iy = cy;
                 break;
               }
-            } while (ix < 0 || ix >= size || iy < 0 || iy >= size ||
+            } while (ix < 0 || ix >= map->size || iy < 0 || iy >= map->size ||
                      cell == 0 || cell == 0xd);
-            if (ai_Chars[j].bld != 0)
-              sv_MoveToGroup(ai_Chars[j].bld, 0, ai_Chars[j].id, 0);
-            if (ai_Chars[j].scene->scriptId != -1 &&
-                (sc = evt_FindById(ai_Chars[j].scene->scriptId)) != 0)
+            if (c->bld != 0)
+              sv_MoveToGroup(c->bld, 0, c->id, 0);
+            if (c->scene->scriptId != -1 &&
+                (sc = evt_FindById(c->scene->scriptId)) != 0)
               evt_Stop(sc);
-            cm_SendChrWalkTo(ai_Chars[j].netId, ix, iy, d3_CurrentScene);
+            cm_SendChrWalkTo(c->netId, ix, iy, d3_CurrentScene);
           }
         }
       }
@@ -4918,27 +4917,16 @@ void sv_HandleSelectionMouse(void) {
           cm_SendChrStop(c->netId);
           if (c->bld != 0)
             sv_MoveToGroup(c->bld, 0, c->id, 0);
-          if (sv_ClickedContact->id != 0xfd) {
+          if (sv_ClickedContact->id != 0xfd)
             t = init_ObjectSceneUniverse(sv_ClickedContact);
-            if (ai_FallbackBuilding != 0)
-              b = ai_FallbackBuilding;
-            else if (ai_PlayerBuilding != 0)
-              b = ai_PlayerBuilding;
-          } else {
-            if (ai_FallbackBuilding != 0) {
-              t = init_BuildingSceneUniverse(ai_FallbackBuilding);
-              if (ai_FallbackBuilding != 0)
-                b = ai_FallbackBuilding;
-              else if (ai_PlayerBuilding != 0)
-                b = ai_PlayerBuilding;
-            } else if (ai_PlayerBuilding != 0) {
-              t = 0;
-              if (ai_FallbackBuilding != 0)
-                b = ai_FallbackBuilding;
-              else if (ai_PlayerBuilding != 0)
-                b = ai_PlayerBuilding;
-            }
-          }
+          else if (ai_FallbackBuilding != 0)
+            t = init_BuildingSceneUniverse(ai_FallbackBuilding);
+          else if (ai_PlayerBuilding != 0)
+            t = 0;
+          if (ai_FallbackBuilding != 0)
+            b = ai_FallbackBuilding;
+          else if (ai_PlayerBuilding != 0)
+            b = ai_PlayerBuilding;
           if (t >= 0)
             cm_SendChrUseGates(c->netId, b->id, sv_ClickedContact->objId);
         }
