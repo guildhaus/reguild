@@ -2472,7 +2472,7 @@ char ch_FindFreeCell(D3SM *h, D3VECTOR *from, D3VECTOR *to, int x, int z,
   float best = 1e11f;
   D3VECTOR4
   p[3]; /* from, to (or the vertex of x/z), the candidate cell's vertex */
-  int t, d, zi, xi, zmax, xmax;
+  int t, d, zi, xi, zmax, xmax, z1, x1;
   float dist, dx, dy, dz;
 
   if (h && h->entries && px && pz) {
@@ -2519,11 +2519,11 @@ char ch_FindFreeCell(D3SM *h, D3VECTOR *from, D3VECTOR *to, int x, int z,
       for (; r < h->size; r++) {
         if (r >= max)
           break;
-        zmax = min(h->size - 1, r + z);
-        for (zi = max(1, z - r); zi <= zmax; zi++) {
+        z1 = min(h->size - 1, r + z);
+        for (zi = max(1, z - r); zi <= z1; zi++) {
           d = r - abs(z - zi);
-          xmax = min(h->size - 1, d + x);
-          for (xi = max(0, x - d); xi <= xmax; xi++) {
+          x1 = min(h->size - 1, d + x);
+          for (xi = max(0, x - d); xi <= x1; xi++) {
             if (zi >= 0 && zi < h->size && xi >= 0 && xi < h->size &&
                 (t = h->entries[h->size * zi + xi].type) && t != 0xd &&
                 d3sm_GetVertex(h, xi, zi, &p[2].v)) {
