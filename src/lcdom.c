@@ -4962,12 +4962,10 @@ void ai_NoticeBoardWindow(void) {
   unsigned long refresh;
   AIJOB *ev;
   AICHAR *ch;
-  int ctl[4];   /* the rows' tear-down buttons */
-  int evIds[4]; /* the rows' pamphlet events */
+  int ctl[4] = {-1, -1, -1, -1};   /* the rows' tear-down buttons */
+  int evIds[4] = {-1, -1, -1, -1}; /* the rows' pamphlet events */
 
   refresh = d3_Time;
-  memset(ctl, 0xff, sizeof(ctl));
-  memset(evIds, 0xff, sizeof(evIds));
   win = d2_OpenForm(0, 0, "misc\\pamphlet_brett");
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
@@ -4976,9 +4974,11 @@ void ai_NoticeBoardWindow(void) {
   d2_ClickedId = -1;
   do {
     if (refresh <= d3_Time) {
-      memset(ctl, 0xff, sizeof(ctl));
-      memset(evIds, 0xff, sizeof(evIds));
       refresh = d3_Time + 500;
+      for (i = 0; i < 4; i++) {
+        ctl[i] = -1;
+        evIds[i] = -1;
+      }
       n = 1;
       i = 0;
       for (ev = he_FindEvent(1, 0, 0x35); ev != 0 && n < 5;
