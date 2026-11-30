@@ -4642,7 +4642,7 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
-        win = d2_CreateChildWindow(r->x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
+        win = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
                                    d2_Forms0[i].h.flags, pw);
       else
         win = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
