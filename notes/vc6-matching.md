@@ -4973,6 +4973,15 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
     then-arm: one code, one count), declaration initialisers (`DDCOLORKEY ddk = {0, 0}`, `loadt = 0`), a
     conditional definition or use behind the null check (folded before the count, or a real test), an
     unreachable statement behind `return`, a compare with an empty body.
+  - *The two merges read from c2.dll* (branch optimizer FUN_1070a5fe, run up to 16 times before the peephole
+    FUN_1070aa47 and again after it; both are in the second run only): FUN_10711883 hoists - for a jcc whose
+    target label has this one jump and no fall-through into it, EVERY pair of identical instructions of the two
+    successor blocks (FUN_10712300; not only their heads) that nothing earlier in its block conflicts with is
+    moved in front of the jcc, or in front of the compare when the compare does not conflict; FUN_10711bc8 sinks
+    - for two jumps to one label (or a jump and the fall-through) every pair of identical instructions of the two
+    predecessor blocks that nothing later in its block conflicts with is moved behind the label. A call stops
+    both. So a merged reference always leaves a load in front of a jcc / compare or sits behind a label with two
+    predecessors, and a load behind a call in its block is never merged.
 - **Two shared 4-byte slots with their members crossed (loop countdowns packed with the wrong group) and no count
   change in reach that keeps the code**: two of our locals of disjoint phases were ONE variable in the original.
   The merged local's summed count lists it early, it opens its slot before the counter that conflicts with it,
