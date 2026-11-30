@@ -6303,6 +6303,12 @@ the stack at every instruction.
 - **An atan2 result kept on the FPU while stored** (`fld st(0); fst a; fstp global; fld st(0); fsin; ...`, later
   `fchs`): a `double` local, `ta = atan2(..); g = a = (float)ta; sin(ta) ..; na = -ta;`; a float local reloads
   (d3_SetupFrustum 108 -> 98, stuck on a float `s` kept in memory). math.h sin / cos / atan2 compile inline.
+- **`fld st(0); fsin; fld st(1); fcos; fld st(0); fstp g1; fxch; fst [slot]; fstp g2; mov eax,[slot]`** (the sin
+  computed first, stored after the cos, its float copy in a 4-byte slot shared with another local): `s` and `c`
+  are `double` locals, `s = sin(t); g1 = (c = cos(t)); g2 = s; .. g3 = s;`: the slot is the CSE temporary of
+  `(float)s` (no FPU fit across the next atan2), not a float local; the parentheses on `(c = cos(t))` give the
+  `fld st(0); fstp` copy (without them `fst`). A float `s` stores at its definition, a float `c` loses the FPU
+  to the temp (d3_SetupFrustum 22 -> 2).
 - **`fld 1; fsub st,st(1); fstp f; fstp st(0)`**: `f = t / k; f = 1.0f - f;` (one expression gives fsubr); a scale
   kept with `fst [slot]` is its own local (ai_CannonSwitchAnim byte).
 - **Kept on the FPU, small forms**: `t = c ? x : 1.0f - x` (not `t = x; if (!c) t = 1 - t;`); `float t = *time;`
