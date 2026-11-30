@@ -4060,6 +4060,16 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   allocation), a real one leaves its store. With the local in place the float products in front of the loop were
   plain again (`map->negScale * map->hscale * 2.0f`; the `(map->negScale)` parentheses of the draft had only
   compensated). Look for it when a spilled loop bound is reloaded early: the mask / half / count local of the loop.
+- **A priority race between a long-lived local and a loop's strength-reduced pointer (gm_InitBuildingTables
+  byte)**: the original kept the slot walk in ebx and the run length `len` in memory; ours gave len ebx (len -69,
+  the IV k#1d6 -84; a tie goes to the later-created candidate). Levers that move only the race, no code: a NAMED
+  pointer walk (`for (slot = bt->objs; k < n; k++, slot++)`, -76 instead of the IV's -84); a count loop on the
+  counted variable (`for (len = 0; i + len < N && T[i + len].kind == kind; len++) ;` instead of a j loop with
+  `len++`: -8 for len, one value fewer in the arm block); a decided guard in front of a loop that repeats the
+  loop's own first test (`if (bt->nslots > 0)` before `for (k = 0; k < bt->nslots; ..)`: no code, one more w2
+  block where len lives unreferenced, -6). A for-init behind such a guard is stored behind it: write `k = 0;` in
+  front of the guard. Meaning-changing flips (a bound 0x58 -> 7, a doubled `run++`) that give the original code
+  except their own instructions prove the race is the whole difference before any spelling round.
 - **Bulk split (FUN_10743bda)**: the assignment (FUN_10709bb6) hands it the neighbours it left without a register.
   It splits in regions only when they are 3+ AND the function has 100+ basic blocks: 0x107ad5b8 counts the basic
   blocks (FUN_10731d1d walks the block list once at the allocator's start; it does not count candidates). Else
