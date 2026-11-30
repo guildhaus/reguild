@@ -4728,8 +4728,9 @@ int d2_OpenForm(short x, short y, char *name) {
       ww->mb = r0->m[3];
       fnt = (short)r0->font;
       if (fnt == 0)
-        fnt = d2_FindPic("_FONT");
-      ww->font = fnt;
+        ww->font = d2_FindPic("_FONT");
+      else
+        ww->font = fnt;
       if (r0->bgpic > 0)
         ww->bgpic = r0->bgpic;
     }
