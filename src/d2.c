@@ -4578,7 +4578,6 @@ int d2_OpenForm(short x, short y, char *name) {
   char hdr[5];
   unsigned char fl;
   void *f;
-  int t;
   int n, ver, view, i, k, win, pw, o, pic, idx;
   D2WIN *ww, *pww;
   D2FORMH *r;
@@ -4644,10 +4643,10 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
-        win = d2_CreateChildWindow(r->x - pww->x, r->y - pww->y, r->w, r->h,
-                                   r->flags, pw);
+        win = d2_CreateChildWindow(r->x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
+                                   d2_Forms0[i].h.flags, pw);
       else
-        win = d2_CreateWindow(r->x, r->y, r->w, r->h, r->flags);
+        win = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
       d2_Views[view].wins[i] = win;
     }
     ww = &d2_Wins[d2_Views[view].wins[i]];
@@ -4689,8 +4688,7 @@ int d2_OpenForm(short x, short y, char *name) {
         }
         d2_Objs[o].buf = &d2_Views[view];
       }
-      t = r->type[k];
-      if (t == 0x43 && strcmp(r->name[k], ch_EmptyName) != 0) {
+      if (r->type[k] == 0x43 && strcmp(r->name[k], ch_EmptyName) != 0) {
         idx = txt_FindKey(r->name[k]);
         if (idx != -1) {
           o = d2_CreateWinText(r->ix[k], r->iy[k], txt_Ptrs[idx], win);
@@ -4699,17 +4697,17 @@ int d2_OpenForm(short x, short y, char *name) {
         }
         continue;
       }
-      if (t == 0x41) {
+      if (r->type[k] == 0x41) {
         fl = (unsigned char)r->kind[k];
-        o = d2_WinOpenInput(r->ix[k], r->iy[k], r->input[k].w, r->input[k].h,
+        o = d2_WinOpenInput(r->ix[k], r->iy[k], (r->kind[k] >> 8) & 0xff, (r->kind[k] >> 16) & 0xff,
                             fl, win);
-      } else if (t == 0x45) {
+        d2_Objs[o].buf = &d2_Views[view];
+      } else if (r->type[k] == 0x45) {
         fl = (unsigned char)r->kind[k];
         o = d2_WinOpenSlider(r->ix[k], r->iy[k], ((D2FORM2 *)r)->slen[k], 0,
                              100, d2_FindPic(r->name[k]), fl, win);
-      } else
-        continue;
-      d2_Objs[o].buf = &d2_Views[view];
+        d2_Objs[o].buf = &d2_Views[view];
+      }
     }
     if (r->key[0] != 0) {
       idx = txt_FindKey(r->key);
