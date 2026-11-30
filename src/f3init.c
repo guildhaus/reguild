@@ -988,33 +988,7 @@ void init_PlaceOffices(int n, int *out, int *ids) {
    1 3 3 4 4 5 6 7 7 7 and 1000 10000 10000 20000 20000 40000 50000 60000 80000 100000, the money through
    gm_PlayerFactor), the office flags (field 0x1cc) and the first office of the kinds 0x23 .. 0x25, then the
    spouses of the unmarried (cm_SendRelations both ways, a child of kind 8 when the age gap is above 5), and
-   eight extra pairs of the kind 3 characters. Sends the field blocks / characters over the network; returns 1.
-   @deep s88: 189 -> 24 ins. Kept: (1) the office level as a block local of the k loop (unsigned lvl; lvl =
-   2; .. lvl = util_Random(2); lvl += lv[kind.level];): the split statement reloads kind.level after the
-   call (one expression keeps the msg5 read in esi); (2) the final loop's 2 / random(9)+1 as block locals
-   of its body (lvl, num); (3) the office money as a block local of the util_Random(2) block (unsigned
-   cash; with float fl) and the child's 2 as a block local of the n > 5 block: they share slot 0x1c, and
-   the child's store is issued after the argument pushes; (4) the money product parenthesised
-   ((r+1)*fl)*(msg3*0.01f); (5) int cnt = 0 declared before t[] (xor ebp among the t stores). Left, both
-   allocation: (a) the t add loop is not strength-reduced: c2trace shows its SR temp (temp at line t[i] +=
-   .., prio 60) dropped when u's assignment (prio 78, spouse loop) triggers the bulk split restart (106
-   blocks); the original serves it (esi). flip.py --want t[esp+esi+..]: no single mutation of any statement
-   gives it; loop variable / type / form rounds (fresh x, unsigned, short, char, t as unsigned / long, tmp,
-   t[i] = r + t[i]) = control. (b) after util_Random(2) the original copies the result (mov dx,ax), loads
-   the level dword once into eax, copies it to ecx and masks both (and ecx,0xff / and eax,0xff), indexes
-   lv[ecx*4] / money[eax*4] (lv into esi = w's register, add edx,esi); ours CSEs level*4 (shl ecx,2; temp
-   prio 456 in ecx) and sums into eax (lvl#1 prefs eax). No cast / type (64 + 15 products), level local
-   (int / unsigned: SIB scale but one register; unsigned char: forwarded), w for the lv value, money first,
-   one expression, gm_PlayerFactor spellings moves it; climb --rounds 3 best is an int level local (23,
-   same hunks). Next: find what the original has in the office block that makes the level a byte value used
-   twice (two widenings) - it may be the same cause as (a). prior: s87 no change (189). The t[] add loop:
-   the original strength-reduces the index to a byte offset (mov edx,[esp+esi+0x2c] / add esi,4 / cmp
-   esi,0x78), ours keeps i * 4; every loop variable (j, k, h, w, n), do / while, t[i] = t[i] + .., *(t +
-   i), a temp for util_Random (c: 235, h: = control), i <= 29 (231), i != 30 / sizeof bound (191) leave it
-   at i * 4. Byte functions with the byte-offset form (grep_orig `[esp+esi+0x..]`, e.g.
-   ai_DecideChangeProfession own[k] = gm_TitlesLeft(..) for k = 1 .. 15) have a call result stored into the
-   element, not an add. Open: what makes VC6 drop the i * 4 here (another use of t in the loop? the element
-   read before the call?). */
+   eight extra pairs of the kind 3 characters. Sends the field blocks / characters over the network; returns 1. */
 
 int init_CreateStartCharacters(int unused) {
   int cnt = 0;
@@ -1027,7 +1001,7 @@ int init_CreateStartCharacters(int unused) {
   int ids[30];
   int out[30];
   AICHAR *f0[30];
-  AICHAR *p, *ch, *q, *u, *v;
+  AICHAR *ch, *q, *u, *v;
   AMTREC rec, ob1, ob2, ob3;
   AMTKIND kind;
   int i, n, k, j, h, w;
@@ -1042,21 +1016,24 @@ int init_CreateStartCharacters(int unused) {
   gm_Shuffle(6, t + 18);
   gm_Shuffle(6, t + 24);
   memset(f0, 0, sizeof(f0));
-  for (i = 0; i < 30; i++)
-    t[i] += util_Random(3);
+  /* @original the age loop walks t by byte offset (add esi,4 / cmp esi,0x78): VC6 keeps the plain index
+     loop over t[i] at i * 4 */
+  for (i = 0; i < 30 * 4; i += 4) {
+    int *age = (int *)((char *)t + i);
+
+    *age += util_Random(3);
+  }
   n = 0;
-  p = &ai_Chars[0];
-  do {
+  for (i = 0; i < 0x300; i++) {
     if (n >= 30)
       break;
     if (n >= 12)
       break;
-    if (ai_WorksForMaster(p) != 0 && p->kind != 5) {
-      f0[n] = p;
+    if (ai_WorksForMaster(&ai_Chars[i]) != 0 && ai_Chars[i].kind != 5) {
+      f0[n] = &ai_Chars[i];
       n++;
     }
-    p++;
-  } while ((intptr_t)p < (intptr_t)&ai_Chars[0x300]);
+  }
   for (i = 0; i < 30; i++)
     ids[i] = i;
   gm_Shuffle(4, ids);
@@ -1112,9 +1089,10 @@ int init_CreateStartCharacters(int unused) {
     amt_GetKind(rec.kind, &kind);
     age = (unsigned short)t[k];
     msg5 = (char)(util_Random(0x2a) + ((int)(kind.level) / 3 + 1) * 21.0f);
-    lvl = util_Random(2);
-    lvl += lv[kind.level];
-    w = money[kind.level];
+    lvl = util_Random(2) + lv[kind.level];
+    /* @original the money index is converted apart from the lv index (the level loaded once, masked twice:
+       and ecx,0xff / and eax,0xff); the plain money[kind.level] shares lv's level * 4 */
+    w = money[(unsigned)(char)kind.level & 0xff];
     msg3 = gm_PlayerFactor(w - (int)(util_RandomF() * w * -0.5f), ai_OwnPlayer);
     ch = f0[k];
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer, msg3);
