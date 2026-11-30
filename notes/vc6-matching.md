@@ -2642,10 +2642,18 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     end(e); }`); VC6 still emits three different shapes (lazy load, coalesced b, early load). Our a / b locals in
     two of them left the scratch rotation one step off at a later call (probe reads at five positions fixed it,
     no spelling of the call did).
-  - **A byte-flagged waiting candidate decides a constant's choice tie** (rt_ChooseGoodsDialog, open): two
+  - **A byte-flagged waiting candidate decides a constant's choice tie** (rt_ChooseGoodsDialog): two
     constants (0x525 prio 30, 1 prio 23) both free for ebx / ebp; the first served takes ebx on a tie. A probe
-    byte store / byte compare of 0, 1, 3 or 4 anywhere (or `char ret`) turns 0x525 to ebp. The original has no
-    visible byte op; the per-branch reloads of 1 (split in pass 1) still need another cause (function note).
+    byte store / byte compare of 0, 1, 3 or 4 anywhere (or `char ret`) turns 0x525 to ebp. That was a probe
+    effect, not the original's cause.
+  - **A constant loaded once before an if / else-if chain where the original loads it at the end of each
+    branch's first block (`mov ebx,1` just before the branch's store test), a shared tail using it**
+    (rt_ChooseGoodsDialog 56 -> byte): the constant is split alone in pass 1 in the original. The lever was the
+    join position of the tail: `gm_KindObjCount = (unsigned short)n;` written at the end of each branch instead of
+    once after the chain (one more reference of n per branch shifts the pass-1 priorities). Run the join-position
+    round (the tail's first 1, 2, .. statements per branch) before any priority theory; a C2HACK priority search
+    (scratch c2trace.c with a `prio += delta` hook at the queue insert) confirmed that pass-1 priorities alone can
+    give the split.
 
 - **Deep s59 (3 byte: hmt_Load, hmt_RecordTextId, ord_ApplyForOffice; ord_LevelOrder left at a pure esi / edi
   swap)**:
