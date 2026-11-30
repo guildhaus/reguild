@@ -1808,11 +1808,7 @@ void d2_ShowPicture(int pic) {
 }
 /* 0x46d040, draws a picture (or a frame of one) at x, y on a surface */
 
-void d2_DrawPic(x, y, pic, surf) int x;
-int y;
-int pic;
-D2SURF *surf;
-{
+void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
   int sel, type, t;
   void *data = 0;
 
@@ -1847,7 +1843,12 @@ D2SURF *surf;
   switch (type) {
   case 1:
   case 4:
-    d2_DrawShape((short)x, (short)y, surf, data, 0);
+    /* @original: a test of x with identical arms (VC6 merges them and drops the compare; its
+       reference of x alone makes y the candidate created first, so x takes esi) */
+    if (x < 0)
+      d2_DrawShape((short)x, (short)y, surf, data, 0);
+    else
+      d2_DrawShape((short)x, (short)y, surf, data, 0);
     break;
   case 0x11:
     d2_DrawNothing(x, y, surf, data);
