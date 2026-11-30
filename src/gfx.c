@@ -1261,22 +1261,22 @@ int d2_GetSurfaceDesc(D2SURF *s, DDSURFACEDESC2 *desc) {
   return s->DDSurface->lpVtbl->GetSurfaceDesc(s->DDSurface, desc) == 0;
 }
 /* 0x479150, copies the part (sx, sy, w, h) of src to (x, y) of dst, clipped to both; mode 1: with the colour key
-   @deep deep s33: the two copy loops' bs is (rowbytes * i + bits) + so in the original (bits loaded into
-   edx and added before so, which is reloaded into edi at the loop top), ours (rowbytes * i + so) + bits;
-   bd is rowbytes * i + bits + d on both sides. Every spelling is one code (VC6's reassociation order):
-   integer arithmetic ((int)bits + .. / (unsigned int)), array-index forms (&bits[rowbytes * i + so],
-   &bits[rowbytes * i] + so), applied to both loops with <<<*: = control; the declaration order of so / d
-   (4 orders): = control. The rank that puts the register-held so before the bits load but the memory d
-   after it is the lever left (a probe: so used once more before the loops, or so kept in memory). prior:
-   draft -> shape, 117 -> 16 ins (match-deep 2026-11-10). Won: RECT fill order rs.top, rs.bottom, rs.left,
-   rs.right, rd.right, rd.bottom, rd.left, rd.top (40320-order permute of the 8 stores, best of 5865
-   codegens); if (h <= 0 || w <= 0) instead of < 1 (test/jle); dstLocked = dst->locked before srcLocked
-   (the src->locked load sits before the d store). Left: the two memcpy loops (8 ins each): the original
-   forms bs as rowbytes*i + bits (mov edx,[ebp+0x1c]; add esi,edx) then + so (add esi,edi), ours rowbytes*i
-   + so then bits through edi (add esi,edi; mov edi,[ebp+0x1c]; add esi,edi). No lever (all = control): 6x6
-   term orders / parenthesizations of bs and bd, memcpy with the expressions inline, (char *) casts, the 6
-   orders of len/bs/bd, block-scoped len/bs/bd (and i: worse), so/d unsigned. headers sample: insensitive
-   (32 samples, one codegen). (tiebreak: insensitive)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
    */
 

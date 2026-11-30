@@ -397,23 +397,7 @@ void ai_GraveDeadName(GVGRAVE *e, char *out);
    ai_GraveDeadDescription) centred in font 0x54, and the five traits as "%s:" labels (txt 0x16b7 ..) with a value bar each.
    Section 7: a free grave shows its size's name (txt 0x4100), else the holder (the character's name, or the
    item of that id), the year "AD %i" (until + 1400) and the state in percent (txt 0x4101 .. 0x4103); with flag 1
-   a slider (0xbf, txt 0x42f1) 0xb4 wide is added at the bottom. The scroll position is restored
-   @deep s(match-deep, while on ai_RentGraveDetail): the used graves counted in k and copied to n behind
-   the collect loop (n = k), as ai_RentGraveDetail's byte: n's home store moves to the loop's join and the
-   const 0 / -1 webs come out as the original's (20 -> 2 ins). Left: one SIB order in the trait loop, mov
-   cl,[eax+ebx+0x24] where the original has [ebx+eax+0x24] (item->grave->traits[k]: the commutative sort of
-   the grave pointer temp against k, vc6-quick rows 328 / 332: c2ids.py --line on the sv_ValueBar line).
-   prior: deep s78: the 0 / -1 constant webs are at the margin. c2trace --split: const#0#28 (pass 7, 13
-   refs, lines 437-517, sav 0) keeps ebp from the entry to the else-branch loop; the original's ebp-0 piece
-   ends at the fill loop (push 0 / test / mov [i],0 after it). Probe rounds (whole-function variants, a
-   probe store before every statement, probe3 counts of push 0 / xor ebp / test esi / mov [i],0): one more
-   0 store anywhere = control except inside the loop-1 found arm (the 0 web then gives way, but -1 takes
-   ebp: 46 ins); one more -1 store almost anywhere makes ebp the -1 constant (or ebp,-1, every later 0 an
-   immediate: the original's later code, the fill's -1 stores then wrong). So the original has the 0 web
-   lighter (or -1 heavier by less than one store) than ours; flip.py --want 'mov [i],0': only meaning
-   changes (grave = 1: 17 ins, all later hunks gone), fill store orders (30 / 41), chained saved = n = 0
-   (22), fill through an item pointer (22), while fill (= control). Open: which reference of 0 after the
-   fill the original lacks. */
+   a slider (0xbf, txt 0x42f1) 0xb4 wide is added at the bottom. The scroll position is restored */
 void ai_GraveDetail(AIBLD *rec, GVWIN *w, int clicked, int flag) {
   int i;
   GVENTRY *e;

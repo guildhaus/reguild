@@ -262,23 +262,7 @@ int txt_LoadIncludes(char *file) {
   return 1;
 }
 /* 0x42cbc0, compiles the text files named in a definition file into <outputpath>\<name>.res files
-   and optionally writes a C header with one #define per group.
-   @deep match-deep 2026-11-10: i is memory-homed in the original because the .res count is written
-   through &i (now so: 1085 -> 424 ins). Then: declaration moves of i, lineno, comment, needsemi, ndefs
-   over the whole decl block: = control; tie-break sample insensitive; txt_Buffer + txt_Count * 0x1000
-   operand order / indexing at all 5 sites: = control. The empty if (txt_Count == 0x71b): 30+ bodies tried
-   (self-assignments of i, k, n, col, end, p, q, lineno, ngroups, txt_Count, __asm {}): all dropped by VC6
-   (= control); any body that survives (txt_GroupFirst[ngroups] = txt_Count again, needsemi = 0, txt_Count
-   = 0x71b) keeps the compare and gives 342 ins, but adds a store the original has not (not kept). Left
-   (424 ins): regs 260 (ebx/ebp swapped over most of the line loop: ours caches ndefs in ebx and lineno in
-   ebp, the original lineno in ebx), slots 166 (comment 0x24 vs 0x20, ndefs/needsemi 0x44/0x48 swapped,
-   f/name 0x20/0x28 vs 0x28/0x24), tail 22 (two String too long sites cross-jump into the first; the Memory
-   could not be allocated tail into the HeaderFile one: the original has an epilogue per site with a
-   different zero register), code 206 mostly follow-ons of those. (tiebreak: insensitive) prior: match-base
-   2026-10-31: the 106 calls, every block and the switch tables are in the original order. Open besides
-   allocation: the dead memset(txt_Random, 0) before the 0xff fill (VC6 drops it unless the two use
-   different symbols: one object one name, rejected) and the empty if (txt_Count == 0x71b) the original
-   keeps as cmp/jne +0. */
+   and optionally writes a C header with one #define per group. */
 
 int txt_OpenText(char *file, int header) {
   int i;

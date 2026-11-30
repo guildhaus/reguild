@@ -7,5 +7,6 @@
 # append-only logs: keep both sides' additions
 names.log merge=union
 claims.log merge=union
+ledger/journal.tsv merge=union
 # the grade baseline is promoted on main only
 ledger/grades.tsv merge=ours

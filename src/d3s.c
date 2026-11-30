@@ -246,29 +246,7 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
     }
   }
 }
-/* 0x45a2e0, a shadow triangle: edges from the three points p (x, y pairs), colours c, radius pixels / rows around
-   @deep match-deep s83: kept `y += n;` inside the EdgeY[b] != EdgeY[e] test before if (left) and `y` as
-   the last DrawSpans argument (the original's add ebp,edi before the left test and push ebp): 120 ins, the
-   order and branch hunks gone, only regs / code (the register web) left. The n ternary with +0xffff in
-   each arm (the original's lea edi,[eax+0xffff] / add edi,0xffff arms) is the original's shape too but
-   costs 128 now (try it again once the registers are right). Mechanism (c2trace --prio): the original has
-   e esi, b ebx, minY ebp, y in minY's ebp, d spilled, l ecx; ours y#1 (prio 138) is served before e#1
-   (121), minY#1 (102) and b#1 (96) and takes esi, so e gets ebx and b finds no register. y earns 104 of
-   its 138 in ONE block (lines 337-343: RightEdge call, the y def counted d/u/d, Dst / SpanRow /
-   ShadowRadius / left, P = 13 distinct values). So the lever is that block: y must lose ~45 (fewer values
-   or refs there, the block cut elsewhere) or b / e gain. Tried this session (= control or worse):
-   DrawSpans written in both left / right arms (inline count or i, with y += n or y + n: 277-297, frame
-   grows), n = .. >> 16 with DrawSpans(n - y, ..) and n / y = n for the second call (132), y += n right
-   after the first DrawSpans (120 = same, t1: 128); climb --rounds 2: 112 ins via left = .. moved above
-   d3s_ShadowRadius = radius plus != operands swapped (scheduling only, not kept). prior: s47: the two edge
-   loops as plain for (i = 0; i < 3; i++) loops (no i = 0 at the top, minY and t still initialised first):
-   the first 101 instructions now equal, size 905 = 905, 133 -> 120 ins; kept (t = -1 before minY = the
-   same code; i = 0 at the top in any order 133-139; i = 0 before each do 126). Left: the edge-choice webs
-   as before. c2trace now: y#1 prio 130 takes esi first, e#1 123 ebx, minY#1 102 ebp, then b#1 98 finds no
-   register (split; b#3 gets ebp only after minY dies), d#1 52 esi, l#1 52 ecx. The original has b in ebx,
-   e in esi, d in the slot, l in ecx, and y computed in minY's ebp in place (add ebp,0xffff; sar ebp,16):
-   so y does not outrank minY there. Open: what makes y share minY's register (y as minY was = control in
-   s46). */
+/* 0x45a2e0, a shadow triangle: edges from the three points p (x, y pairs), colours c, radius pixels / rows around */
 
 void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
                         int pitch, unsigned char flags, D3SMENTRY *base,
@@ -415,27 +393,7 @@ void d3s_FillRows(int n) {
   }
 }
 /* 0x45a880, draws one polygon of the shadow mesh into the shadow texture (bpp bits per pixel, its low byte; defined old
-   style with int bpp, called through the unsigned char prototype below)
-   @deep draft -> shape this session: the running min y is a local (ymin) and the bound is the shifted
-   size parameter (size <<= 16; ymin = size): VC6 then hoists size - 1 out of the bounds loop as the
-   original does (dec edx before it) and keeps ymin in ebp after the loops; poly->v[i] written at each use
-   (no v0/v1/v2 locals; v2 loaded before v1 as the original). headers sample: insensitive. Left: (1) slots:
-   the original keeps the min in the parameter's slot [esp+0x20] and the bound in the local [esp+0x10]
-   (ours the other way), and reloads the min from memory each reversed-loop iteration (mov ebp,[esp+0x20];
-   ours keeps ebp); the roles min=parameter / bound=local in every init spelling (lim = size << 16; size =
-   lim / size <<= 16; lim = size / chained) gave draft 135-149 ins with lim in ebx; (2) top/min in ebx/ebp
-   swapped vs ours from the first loop on; (3) the size << 16 computed in eax first (mov eax,[esp+0x10];
-   shl) before the pushes; (4) second-pass tails: the original computes the FillRows count into esi and
-   pops the edge call's args (add esp,8) before the sub, then add esp,4; ours merges add esp,0xc. Dead
-   levers (= control): product operand orders (8), compare side swap (worse), count via n/a/i/y local per
-   arm, dd_Pitch * y operand order (tiebreak: not measured (dcp headers sample d3s_ShadowPoly)) prior: Read
-   whole against the original; fixed bpp<=8 (setbe), the ternary with +0xffff in both arms, bpp as int
-   param (whole slot is the first top index; d3s_Project calls it through the unsigned char prototype). Prover:
-   every store/call/branch equal, only eax at the void return differs. Left: allocation - original keeps
-   lim in [esp+0x10] and the min y in ebp with lim-1 hoisted to edx before the bounds loop (ours lim in
-   ebp, lea edx,[ebp-1] in the loop, reload of [esp+0x20] at +0x13e); shl of size scheduled first; imul
-   eax,[dd_Pitch] memory-operand forms at +0x1dc/+0x1fe; the two FillRows tails pop add esp,8 then add
-   esp,4 where ours merges add esp,0xc. */
+   style with int bpp, called through the unsigned char prototype below) */
 
 void d3s_ShadowPoly(poly, bpp, size) D3TRI *poly;
 int bpp;
@@ -648,24 +606,7 @@ void d3_ExitShadows(void) {
     d3sm_Shadow = 0;
   }
 }
-/* 0x45af50, the shadow mesh over the part rect of a terrain with 8x8 blocks, each block sampled at its own lod
-   @deep match-deep 45: ai_FloatOne fixed (M10). headers sample: insensitive. Read: the original's edi
-   holds bz in the loops, is reused inside the block first for the lod value (and eax,0xff; mov edi,eax;
-   div edi; step stored to [0x14] = ul's slot) and then for the vertex walker vp (add edi,0x50); buf lives
-   in ebx (reloaded after the vertex loop, rowptr takes ebx there). Ours: bz in edi, step in edi for the
-   whole block, vp in memory, lod with its own byte slot (the extra 4 bytes of frame 0xa4 vs 0xa0). Tried
-   (dcp try): step=lod in the if test vs field read twice (cse-noLod: lod slot gone, step in the bz
-   register as the original, but bz/buf swap to ebx/edi and vp stays in memory, 420 ins vs 376, frame still
-   0xa4); lod as unsigned int (424); lod as temp for rowskip/fstep/mip (uchar: frame 0xa0 but fild dword
-   and the regs swap, 472; uint: = cse); step=lod position (5 spots: = cse); nz/bz increment order, bz/bx
-   test order, poly/vert init order, nverts/npolys counter order (all 420-428); no br local (= control);
-   vert as walker (444); countdown r (370, 1073 B). Left: bz/buf ebx-edi swap and vp's register; everything
-   else reads as the same statements. (tiebreak: not measured (dcp headers sample d3s_TerrainShadowMesh))
-   prior: B code hunks 738 with the frame 0xa4 here vs 0xa0: the prologue and loops read out as the same
-   loads / FP maths on other stack slots (every local of the original's 0xa0 slot map in another home, the
-   hoisted fstep*uv / fstep*cx / fstep*cz products and fx0 / oy+1.0 in other slots); no missing statement
-   or call found in the hunks read; the original's slot map (rect in ebp, buf in ebx, uv reloaded from
-   memory, the hoisted products in float slots) is what a deep round needs */
+/* 0x45af50, the shadow mesh over the part rect of a terrain with 8x8 blocks, each block sampled at its own lod */
 
 char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
                            struct TSTEXTURE *tex, unsigned long color) {
@@ -841,33 +782,7 @@ char d3s_Byte;              /* 0xfb9268 */
 int d3s_ShadowRadius; /* 0xfb926c, rows / pixels the marked span widens around the shadow */
 D3SMENTRY *d3s_SpanRow; /* 0xfb9270, current row of the span buffer */
 
-/* 0x45b510, a shadow mesh over the map cells in rect
-   @deep s86 167 -> 18 ins (no meaning bug: the 30-byte size gap was the source form): D3VECTOR4 o for xs /
-   ys / z (the original 16-byte hole is o; o.z stays on the FPU), map indexed map[z0 * stride + i], the row
-   loop for (z0 = rect[2]; ..) with the head using rect[2] directly (nz = rect[3] - rect[2], o.z = rect[2]
-   * ..: that is the original store after the guard compare; k = z0 / k = rect[2] give k a register, worse;
-   x0 stays a local: rect[0] direct is worse), v = row = &buf->keys[..] chained, v++ in the body after pos
-   += 6, the second loop for (k = 0; k < nz; k++) with m = nx + 1 and n = k * m, row[n + i], row[n + i +
-   1], row[n + i + m], row[n + i + m + 1] (every other index spelling of the next row is one code; m gives
-   the outer IVs A = &row[1].srcPos and B = A + m * 80). Left (18 ins, the head only): the original loads
-   d3s_Verts into ebx right after the ntris load, computes row (stored v [0x50] then row [0x14]), then
-   NumVerts / NumUVs, pos from ebx, UVs into ebx, t. Rounds: 4! orders of p / row / pos / t x v = row / row
-   = v / separate (best p-pos-r-t with row = v: 1 M8 left, 18 ins, more bytes), every position of each of
-   them among the rect lines and add, 120 pointer spellings (&a[i * 6], a + 6 * i, ..: all one code);
-   flip.py --want ebx = d3s_Verts hits only t before pos (20 ins) and float -> double. climb (5 x 4 x 80):
-   1 ins from moving the chain after add. prior: 328 -> 167 ins this session, plus a meaning fix (first
-   polygon's a read row[i + nx + 1], the original row[i]; committed on its own): p = &buf->tris[buf->ntris]
-   first (the original computes it into esi at the top), 1.0f of the add ternary is ai_FloatOne (M10), the
-   uv pointer advanced per polygon (p++; t += 6 after each; second polygon writes t[0..5]) instead of t + 6
-   / t += 12, and the second polygon's a read between v[1] and v[2] (permute.py over its 7 lines, 5040
-   orders). headers sample: insensitive. Left: (1) frame 0x18 vs 0x24: the original's own frame holds k/z0
-   [0x10], row [0x14], nz [0x18], nx [0x1c], x0 [0x20], xs [0x24], ys [0x28] and two dwords [0x2c] [0x30]
-   no instruction references; ours keeps row in buf's slot and has no k slot (the first loop's k = z0
-   shares [0x10] in the original, the map row pointer lives in origin's dead slot [0x44], the second loop's
-   count in color's slot [0x58]); (2) the second loop's IV pointers point at .pos of row[i + 1] / row[i +
-   nx + 2] (lea [eax-0x98]) where ours point at row[i + 1] (lea [eax-0x50]); (3) the head loads d3s_Verts
-   before NumVerts and d3s_UVs after NumUVs (M8 crossed). Head-line orders (x0/nx/z0/nz/p/row, 120) gave
-   nothing better than the kept order (tiebreak: not measured (dcp headers sample d3s_MeshFromMap)) */
+/* 0x45b510, a shadow mesh over the map cells in rect */
 char d3s_MeshFromMap(int *rect, int stride, unsigned char *map, float *origin,
                      float *cell, float *uv, D3SURF *buf, struct TSTEXTURE *tex,
                      unsigned long color) {
@@ -1127,31 +1042,7 @@ float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light) {
   }
   return y;
 }
-/* 0x45be10, projects the mesh along the light onto the ground and renders the shadow texture
-   @deep 282 -> 127 ins this session: slot->dir copied per field (x, y, z: the original's interleaved
-   loads/stores and the right frame, 0x1c) and the final slot stores in field order x0, x1, z0, z1, y
-   (permute.py, 120 orders). headers sample: insensitive. M10s are not source: VC6 itself turns (v->y - y)
-   * (1.0f / inv) and x / inv into a reciprocal of its pooled 1.0f, and the + 1.0 of the cell rounding is
-   the pooled double - in the original these pooled literals sit at the addresses the project names
-   ai_FloatOne (0x5eb780) and cm_DoubleOne (0x5eb8a8); writing ai_FloatOne / inv makes VC6 emit both the
-   literal reciprocal and an extra fmul (worse), inv = ai_FloatOne / -ldir->y spills inv (396 ins). Left:
-   (1) homes of the terrain-cell temps: the original keeps slot->iz1 in t's slot [esp+0x3c], iz0 in light's
-   [0x48], mh in slot's [0x4c] via xor ebp,ebp, cx0 [0x34], cx1 [0x40], cz0 [0x30]; ours iz1 in an own slot
-   [0x18] (so the u64 fild temp moves and tex/pos shift 4: tex [0x14] vs [0x18], pos [0x20] vs [0x1c]); (2)
-   light->objectFlags & 0x10: the original loads light into ecx and the byte into dl then test al,dl, ours
-   test byte [edx+0x211],al (!= 0 and operand order = control); (3) mh - 1 as dec/mov (original) vs lea
-   twice. Tried: clamp-line orders (120; p12304 73 ins but frame back to 0x18 vs 0x1c), d3s_Count++ after
-   the dir copy (280 before the field copy), tex assigned late (= control), obj->state after v (worse)
-   (tiebreak: not measured (dcp headers sample d3s_Project)) prior: Read whole against the original and
-   rebuilt: branch order (simple first, directional light first, terrain before d3sm_Shadow), 1/-ldir->y
-   hoisted via inv = -ldir->y, one D3VECTOR for the position and the light vector (stored like the
-   original), clamped cells into locals before the divisions by the new D3FLMAP.n, iz0 from z1 and iz1
-   from z0 as the original does, sx/sz scale hoisted, mesh->mesh->Transform, typed d3sm_Shadow (D3SM) and
-   D3VERTEX shadowU/shadowV. ours=609 original=609 instructions. Left: allocation - the original keeps obj in ebp,
-   mesh in ebx, ldir in edi and 0 in ebp for the compares (cmp edi, ebp at +0x27c), y at [esp+0x10] in its
-   own frame (frame 0x1c vs ours 0x18, ours puts it in a param slot), so the five slot->x0..y stores at
-   +0x6d3 load in another order; mh in ebp at +0x3f6 where ours keeps [esp+0x4c]; the head schedule
-   (d3s_Count++ before the dir copy). */
+/* 0x45be10, projects the mesh along the light onto the ground and renders the shadow texture */
 
 void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
                  D3VECTOR *ldir, D3VECTOR *lpos, D3OBJECT *light,

@@ -7135,7 +7135,7 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
 - **Whole-function `dcp try` variants**: keep the `/* 0xADDR */` comment verbatim (cut at `*/`); without it the
   build loses the grade (`no graded function`) and `--apply` drops it from the ledger (`dcp fn: no function`):
   restore the comment from git.
-- **Backticks in a `dcp note` text in bash**: the shell runs them; single-quote the reason or pass a file.
+- **Backticks in a `dcp journal add` text in bash**: the shell runs them; single-quote the reason or pass a file.
 - **A tail `code` hunk, nops on our side, instructions on the original's**: sections pad to 16 and `dcp build`
   compares `len(mine)` bytes, so 225 .. 239 bytes compare against the next function; make it one instruction
   shorter. (ahm_ResearchProgress 0x4eafd0: 49 -> 9 bytes / `order` at 224)

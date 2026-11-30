@@ -256,20 +256,20 @@ void d3_ProjectMesh(D3OBJECT *obj) {
 }
 /* 0x4391d0, sets up the view frustum planes (d3_Planes), the corner directions (d3_Frustum) and the
    plane lists of the 64 clip codes (d3_ClipInfo).
-   @deep deep s73: the clip-code bit count loop is 'for (bits = i; bits > 0; bits >>= 1)' (the original's
-   cmp edi,esi; jbe on the unsigned bits): 24 -> 22 ins, kept. Rounds on the sin / cos order (the original:
-   fld st(0); fsin; fld st(1); fcos; then c stored first): s = sin(..) as its own statement before the cos
-   (s1: 28, s stored early), s / c both as statements (52), comma forms: none emits fsin first. A float or
-   double temp sa = sin(ta) before the cos statement, P0.z = (s = sa) after (d1-sa-f: 16 ins / 28 bytes, P4
-   / P5 constant stores in the original's places, but the cos still first: VC6 schedules the sin after the
-   cos whatever the statement order, so the original's sin chain was taller): not kept, an unexplained
-   temp. Left: fsin after fcos in both pairs, the frame (s / nb share [esp+0x18] in the original: the
-   second s and nb one slot), the P4 / P5 stores. prior: s36: the M8 lines of dcp grade on d3_Frustum are
-   alignment artifacts of the 2-instruction gap (both store [0..3].x/y/z in the same order), no meaning
-   bug. Tried the note's two ideas: s reused for nb (P3.z = s; rot.x = s = -tb; second group rot.x = s):
-   frame 0x5c as the original (no frame hunk) but 84 ins (regs 40, code 43); rot.x = nb = -b: 37 ins (fpu
-   56). Left as before: fsin after fcos in both pairs, the s / nb slot sharing (frame 0x60 vs 0x5c), the P4
-   / P5 constant stores.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -822,22 +822,22 @@ void d3_SetFogRange(float start, float end) {
 }
 /* 0x43a6f0, turns the fog on (start < end: sets the range through d3_SetFogRange) or off (start >= end:
    restores the viewport when the fog was on), then stores the fog range, the on flag and the colour
-   @deep deep s73: meaning checked: the d3_SetViewport pushes and the tail stores name the original's
-   globals in its order (the M8s are crossed: a register rotation). The then-arm tail copy (on still in bl,
-   so made after constant propagation and before allocation) depends on the tail's size: a scratch compile
-   with only the tail varied (the definition renamed) duplicates it into the start < end arm with 1 or 2
-   distinct stores (on + start, on + color, start + end, three equal color stores), never with 3 or 4 (s +
-   e + c, on + s + e, the full tail); int views of the float / colour stores (*(long *)&..., .col =
-   *(unsigned long *)&color), a D3COLORU or unsigned long colour parameter: no copy either. So the
-   original's 4-store tail was cheaper to VC6 than ours, or was reached otherwise. = control or worse (dcp
-   try): the 24 store orders x .c / .col colour (best 18 ins: FogOn, FogEnd2, color, FogStart1 order, not
-   kept: no copy), the tail written in both arms (on folds to immediates, 31), a return after the then-arm
-   stores (31), on set after the calls / before the if / at the top, an else-if with on = 0, a do { } while
-   (0) join, the test inverted (36). flip.py --want two 'd3_FogOn, bl' stores: 0 of 34. Open: what makes
-   the 4-store tail small enough for the pre-allocation duplicator. prior: deep s35: no new lever found;
-   read again: the M8 lines of the d3_SetViewport call and the tail stores are the register rotation behind
-   the missing tail duplicate (the original's pushes and stores name the same globals in the same order).
-   Rounds of the s13 note not repeated.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -871,25 +871,25 @@ void d3_SetFog(float start, float end, D3COLOR color) {
 }
 /* 0x43a7d0, Direct3D rendering: draws the sorted triangles in texture order through the vertex buffer,
    clipping the ones that cross a frustum plane into fans.
-   @deep match-deep (dcp try, nothing kept; tiebreak sample: insensitive, 32 samples one codegen). Read:
-   the original keeps the constant 0 in edi inside the texture-switch block (n = 0, the cur tests, push edi
-   for SetTexture's stage, the fild high dword: cmp eax,edi where ours test eax,eax / push 0) and edi = cur
-   at the loop top (mov edi,[ebp-0x18]; cmp edi,ecx), t in esi with esi pushed only around the loop (push
-   esi after the d3_SortCount > 0 test, pop before the last d3d_DrawTriangles: VC6 shrink-wraps esi because
-   nothing outside the loop uses it), p in ebx with home [ebp-0x14]; ours puts the zero in esi before the
-   loop (so esi is pushed in the prologue), t in ebx, p in ecx / [ebp-0x10]. The texture size estimate in
-   the original loads cur->bytes and cur->w before the flags & 8 test and multiplies in each arm. Not
-   moved: cur != t->tex operand order, the init order of wrap / oldtext / cur, n before p, the five other
-   orders of the flag OR (all = control); unsigned SortCount compare 505, the bytes estimate as a ternary
-   507 or with the negated test 509. Left: allocation throughout (code 484, slots 82, regs 22, fpu 15),
-   ours 678 vs 673 instructions, the 4-byte body shift from the late push esi. (tiebreak: insensitive)
-   prior: read the whole function against the original 0x43a7d0..0x43b073 and fixed the meaning: the
-   texture size estimate (TSTEXTURE.size unsigned: shr and the fild qword of an unsigned product; the factor
-   0.16666667f, not 1.3333334f), d3_SetBlendState called with its unsigned char prototype (the original's
-   setb al / shr dl,1 byte forms; the int view macro is gone), D3TRI 0x18/0x1c/0x20 typed as the float
-   zofs/uofs/vofs (no *(float *) casts), TSTEXTURE.flags.b[2] (blend), renamed d3_NoTexturesByte / d3_TextureBytes. Every
-   statement lines up (the texture switch, the scroll offsets, the 3 unclipped TLV paths, the clip list,
-   the projection loop, the fan with its winding test, the flush); ours 678 vs 673. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 
 void d3_DrawSortedD3D(void) {
   char wrap;
@@ -2306,23 +2306,23 @@ char d3_DeflateScene(unsigned int flags) {
 }
 /* 0x43dbc0, d3_ForEachObject2 callback: builds the drawable points and triangles of all surfaces
    from the loaded mesh data.
-   @deep match-deep s82 (spare, nothing kept): the colour block (mov dl,0xff; mov cl,[tex+0x6c]; cmp cl,dl;
-   test byte [tex+0x6e],3; mov bl,[tex+0x6e]; test bl,1) is the plain text of the byte twin
-   d3io_AttachStock (d3_io_t.c, 0x44c610: if (tex->flags.b[0] < 0xff || (tex->flags.b[2] & 3)) .. with no
-   locals), so it is register context, not spelling. climb (2 rounds) reaches 47 by int locals for
-   flags.b[2] / b[0]; a cleaner round of those locals: unsigned fl = b[2], alpha = b[0] read before the
-   test and used for a / b / g (not r) 43, all four uses 67, unsigned char locals 61 (= the original colour
-   block, the zero / mat registers still off), alpha alone or fl read inside the if = control. Not kept:
-   forcing locals, while the twin needs none. Struct colour stores (v->c = col.c; v->s = col.c as the twin)
-   = control. The open hunk is still the zero constant (ours ebx for the whole triangle loop, the original
-   a loop-head xor ecx,ecx). prior: s47: the triangle loop as a plain index loop (t = &(s->tris)[k] per
-   pass, j = 0 in the for-init / before the loop / at the surface top, and p = &src->polys[k] named first):
-   all worse, 131-177 ins and frame 0x24 against 0x20 (the hand t++ walk is the original's: VC6 does not
-   strength-reduce t back). What the original's zero is: k, j and the poly offset are stored 0 from ecx
-   before the loop, the loop head re-zeroes ecx (the entry jmp skips that xor) and only vofs / uofs / zofs
-   take it; flags = 0 is an immediate after the inner loop. c2trace: const#0 is cut into 45 pieces in pass
-   1 (s#1 takes esi), const#0#16 (lines of the surface head, 14 refs) and #18 (the triangle loop, 13 refs)
-   survive to ebx. Open as before: the reference that keeps #18 alive past the inner vertex loop.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

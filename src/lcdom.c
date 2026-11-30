@@ -2461,49 +2461,7 @@ typedef struct
    destination on the map (ai_MapPick 0x11) and orders every selected cart there (ai_TransportOrderDue,
    ai_SendTransportOrder; their escort fees summed in the text 0xe3), the repair button refills the selected
    carts (gm_ItemPrice of the cart * 0.008 per missing percent, the message 0x10), the others buy or sell
-   carts; 0x527 empties the goods back. sv_PendingMoney follows the goods total (ai_TransportGoodsTotal).
-   @deep match-deep s36: 1303 -> 1086 ins. Kept (each a dcp try row): the list-click block's cart loop with
-   its body inside (`if (cart && pic == ptr) { ..; break; }`, the not-found exit `jl; jmp join` as the
-   original) and its second test spelled `rows[i].cart != 0` (the original keeps that test: `test ecx,ecx;
-   je` after the selected store; `c != 0` is folded) 1303 -> 1291; rowH = d2_Pics[0x5e2].h + 0x16 as a
-   local for the new row's y and its slider (the original keeps h + 0x16 in edi across the four calls) plus
-   `rows[i].job = 0` first in the cleanup's pic block 1291 -> 1124 (the job store moves the row walk's base
-   to the row start and gives ebp = -1 as in the original; BUT the original stores job after the
-   d2_RemoveObj call: the job-first order is a stepping stone, the lever behind it is a reference count,
-   find the plain form); rows[freeRow].cart = cart before rowH, and the repair message 0x10 with to before
-   fromId 1124 -> 1086 (climb). No lever (= control): the list-click block written first (`if (clicked !=
-   -1 && changed == 0 && listShown != 0) { C } else if ..`), its canTrade test inverted, a found flag as in
-   the cart-drop block, i / k swapped in the add-row loops, the mode8 initializer moved (noise +-10). Left:
-   the scalar frame (ours: cart / i / total share [esp+0x14], k alone at 0x34, j at 0x30; the original:
-   cart + j's uses at 0x14, freeRow + the row loop's k at 0x20, c / cost at 0x24, the row loop's i + the
-   add-row counter at 0x28, owner 0x2c before win 0x34, canTrade before priced, marketObj / changed / own
-   in that order, src 4 refs); the two 0xee status texts (text4 / text5) are cross-jumped in the original
-   because the list-click block's text4 path is laid directly in front of the join (the TransportFromLager
-   else-part out of line after the store-drop block's first part): ours still lays the else-part inline
-   (sv_SetStatusText 8 vs 7); the 0x93 initializer constant is loaded first in ours (eax, its two stores
-   hoisted), mode & 8 first in the original (edx = 0x93). A per-slot operand count of the original (push
-   depth followed over the flow graph) is the quickest way to see which locals the original packs. climb (5
-   rounds, beam 3) from 1086 reached only 1036 through a label local, two swaps and an amount local: not
-   kept (no plain form behind them). prior: Reconstructed whole from the stub against the original (3426
-   instructions read end to end): the mode 8 info panel, the store queries per mode, the 16 cart rows
-   (LCCARTROW), the row cleanup / add / goods-control sync, the transport events, the inventory child
-   window (ai_InvSlots, ai_InvChar), the button enabling, the right-button reset, the click / drop branches
-   (ai_TransportFromLager, cm_SendExSellObject, gm_FreeCapacity / gm_TakeableCount), the 0x527 clear, send
-   (ai_MapPick 0x11, ai_SendTransportOrder), repair (message 0x10), buy / sell carts, the goods total and
-   the close. 3417 vs 3426 instructions, frame equal (0x1848). Fixed on the way: the own branches inverted
-   (je to own=1), btns[8], two drop prices, the row y in an int (32-bit as the original), the goods slider
-   x / y / stock as statements. Left: block layout and allocation: VC6 keeps ebp = -1 and the cart cursor
-   in a slot in the original (ours ebx), the row walk pointer based at the row start in the original vs a
-   field inside the row in ours ([esi] vs [esi-0xc], [ebx] vs [ebx-8]), selected tested as 'mov
-   eax,[ebx+8]; test' vs 'cmp [ebx],0', the escort / message field stores scheduled in another order
-   (0x5b0161, 0x5b0197, 0x5b1d55), the click branch's C block placed after A in the original (0x5b0b1c) vs
-   after the drop branches in ours, and the merged sv_SetStatusText tail of the two 0xee status texts
-   (references: M8 at +0xad8: ours refers to d2_RemoveObj (0x46e710), the original's field to 0x46c9e0
-   (d2_DeleteObject) (and 1 more), explained: the two ref lines (d2_RemoveObj | d2_DeleteObject at +0xad8,
-   ai_Time+8 | +0xc at +0x2be3) are alignment artifacts: the cleanup calls d2_RemoveObj / d2_DeleteObject
-   in the original's order (goods icon, goods slider, row slider, escort picture, label) and the message
-   copies all of ai_Time; the call count sv_SetStatusText 8 vs 7 is the original's cross-jumped tail of the
-   two 'txt_Format(buffer, 0xee, b); sv_SetStatusText(buffer)' paths) */
+   carts; 0x527 empties the goods back. sv_PendingMoney follows the goods total (ai_TransportGoodsTotal). */
 
 int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   AIRECIPE goods = {0};
@@ -4595,35 +4553,7 @@ int ai_BribeAmountCB(AICHAR *ch, int n);
    has the amount: it goes on the player's record (AIFIN.spyPaid) and to ch (cm_SendMoveGoods), the relation of ch
    to the player rises by amount * (6 with the flag 0x800 of the player's flags1cc, else 4) * 500 / the two worths
    (cm_SendRelations, the slot waited for), a player character ch (kind 6 / 7) gets the news 0x1751, and the
-   bribe is a crime (gv_Accuse law 0x10). Returns 1 once the bribe was given, else 0
-   @deep match-deep s80 (source unchanged, 50 ins). New lever for the second sum's call order, from the
-   other side: a user local for ch's id ranks last, so the player's call goes first with the CSE'd cx:
-   unsigned short cid = ch->id; .. gm_GetWorth(ai_PlayerId) + gm_GetWorth(cid) gives the original's order
-   and cx push (49 ins), but cid is then loaded before the ternary into bp and kept in ebp across the first
-   call (mov bp,[esi] .. push ebp; the sum then goes through [esp+0x18]), where the original loads mov
-   ax,[esi] right before the second push. Same code: cid in a block around the statement, short cid; cid =
-   ch->id inside the call (49, other code); int cid / the n parameter / value reused 77; cid set at the top
-   36 ins but frame 0x434; cid for both sums 96. Next: a ch-side argument that ranks below the global at
-   call ordering but is read after the first call (a local whose load VC6 sinks, or a field of a record
-   copy). prior: s52 (ended inside the item, 50 ins unchanged): the player's call is second at BOTH sums
-   when written plainly; the first sum (max, +0x81) is byte only through the worth temp. Rule measured (toy
-   file with the same cl, and tools/c2dag/vlist.py on variants): of g(A) + g(B) VC6 calls the operand with
-   the more complex argument first, whatever the source order or the callee's declaration (prototype / K&R
-   / stdcall / two callees / inline wrappers all the same): [reg] field > global > local, byte (movzx) >
-   word, record[idx].id > ch->id; volatile, dllimport and TLS globals rank above ch->id; two calls as
-   ARGUMENTS of a call go right to left. Second sum, what comes close: gm_GetWorth(((AICHAR
-   *)ai_Chars)[ai_PlayerId].id) 13 ins (order right, the id read from the record); the argument as a
-   decided int ternary (ch != 0 ? ai_PlayerId : 0) 15 ins (order right, but index and argument share the
-   zero-extended eax, the original has mov cx,[ai_PlayerId]; xor eax,eax; mov ax,cx; .. push ecx); the same
-   decided expression cast to unsigned short at index and argument 7 ins (xor ecx / mov cx / mov eax,ecx /
-   and eax,0xffff); gm_GetWorth(me = ai_PlayerId) gives the original's three head instructions but ch's
-   call first (me spilled). So the original's argument is an anonymous 16-bit value of ai_PlayerId computed
-   before the flags1cc index and its call comes first; a user local for it always ranks last. = control /
-   ch first: every view, qualifier, identity and cast of ai_PlayerId or ch->id, the address taken,
-   AICHAR.id signed, 64 declaration counts, cl /Oa /Ow /Ox /O1, flip.py (0 hits). Statement forms sink the
-   product behind the calls (32, frame 0x434). Not tried: ai_PlayerId's real width / owner struct in this
-   unit's headers (a tree edit, not an in-function cast: *(int *)&ai_PlayerId disturbs the whole function),
-   an __inline helper taking both worths. */
+   bribe is a crime (gv_Accuse law 0x10). Returns 1 once the bribe was given, else 0 */
 
 int ai_BribeAmountCB(AICHAR *ch, int n) {
   int given;
@@ -5021,24 +4951,7 @@ void ai_PamphletWindow(AIBLD *bld) {
    0x1916 + AIJOB.pamphletVariant and the character, and the tear-down button 0x1914), and hides the forms of the
    empty rows. A clicked button tears that pamphlet down for 2 money: the event's end is set to now
    (cm_SendExSetHE, waiting for its slot) and on success the 2 go off (gm_SendMoneyDelta); a right click closes
-   the window. The camera follows
-   @deep size queue s17 (102 -> 59 ins, raw 889 -> 912 vs 900: padded size, frame 0x2c as the original):
-   the row loop keeps n (the form 2n-1 / 2n, the loop bound n < 5) and its own row index i for ctl[i] /
-   evIds[i] (VC6 strength-reduces i to the byte offset ebx and keeps n in memory as the original); i with
-   the bound i < 4 = control (merged into n), i < 4 && ev first 109. Left: the original caches -1 in ebx
-   (or ebx,-1; the memsets' eight stores, d2_ClickedId = ebx, the compares, push ebx to cm_SendExSetHE,
-   re-made after the fill loop) where ours materializes it per use: c2trace const#0#1 (10 refs, lines
-   5879-5928) prio -236, cut where ev#1 takes ebp. memset(.., -1, ..) at either site = control; climb round
-   1: refresh = d3_Time + 500 between the two memsets 55 ins (not kept, order only). prior: Reconstructed
-   whole against the original 0x5b5690..0x5b5a0f (the window misc\pamphlet_brett, text 0x1912, the
-   half-second refresh d3_Time+500, the pamphlet events 0x35 with stage > -1 and gm_FindChar(idbc), the
-   forms 2n-1 / 2n with 0x1913 (0x1916 + AIJOB.pamphletVariant at 0xc1) and the button 0x1914,
-   d2_EnableObject of d2_Wins[d2_Views[win].wins[2n-1]].parent, the fill of the empty rows up to n < 5, the
-   click search over ctl[4], he_FindEvent(1,1,evId), sv_CheckMoney 2, end = ai_Time, cm_SendExSetHE(-1, ev)
-   with the slot wait, gm_SendMoneyDelta -2, the sv_CameraFollow tail call); every call, constant and
-   reference equals the original. Left is allocation: the original caches -1 in ebx through the function
-   (or ebx,-1; the eight memset stores of ctl/evIds, d2_ClickedId = ebx, cmp [d2_ClickedId], ebx, push ebx
-   to cm_SendExSetHE, cmp edi, ebx) where ours materializes -1 at each use (or ecx/ed... */
+   the window. The camera follows */
 
 void ai_NoticeBoardWindow(void) {
   int win;
@@ -7308,35 +7221,7 @@ int ai_BuildingHasItem(AIBLD *bld, int id) {
    the minutes since its own stamp; when its time runs out it turns inactive, the character of kind 6 gets the
    news 0x1bc9 (_NACHRICHTEN_HS_37, the good's name text), the good 0x178 clears the flag 0x20 of its building's
    word 0x5a, and a character that can act (ai_CanAct) and is not of kind 7 sells it (one, cm_SendExSellObject);
-   a good without a duration is set inactive. Stamps lc_Settings.reserveTime and moves the cursor on
-   @deep match-deep s82 (no gain, the s48 text kept as the best): c2trace: the cursor K (k#25, prio -2,
-   refs only in the latch block) is served after the two entry-block temps of the i * 0x21c IV init
-   (temp#164 / temp#169, prio 24, eax), so K takes ecx and every scratch register behind it is one step
-   off; the original computes the entry compare and the IV init from K (cmp eax,ecx; lea ecx,[eax+eax*2]),
-   ours from i (edi). Loop forms that all compile to the control: if (i < G + 0x20) do { if (i >= 0x300)
-   break; .. } while (++i < G + 0x20); a guard if before the for; the 0x300 test as a break in the body. i
-   < 0x300 first in the condition: 84 ins but the entry test becomes cmp edi,0x300 (wrong layout); the id
-   test folded into the gm_Query condition 89; both conditions in the do-while 110. Probe sweeps before
-   each statement (unused label, a 0 store to an extern, a store of the cursor to an extern): none gives
-   mov eax,[cursor] / cmp eax,ecx. Open as before: which spelling makes VC6 forward i = K into the entry
-   block. prior: s48: KEPT the inner loop as 'o = gm_Query(..); if (o != 0) do { .. } while ((o =
-   gm_QueryNext()) != 0);' (continue goes to the QueryNext test as in the for): the original's block
-   layout, frame and size (554 = 554), no branch hunk left; 90 ins / 241 bytes (was 89 / 341, the je to the
-   latch's cursor reload). Mechanism: the extra block behind the inner loop lets the cursor global's web
-   (k#25: init, entry test, latch test) get a register (sav 2), so the id-skip path keeps it and the reload
-   sits only after the inner loop (do { } while (0) around the for = the same code; an if-for = control).
-   Left: one scratch rotation through the whole body: the cursor K takes ecx (the original eax) and every
-   temp after it is one step behind (K+0x20 eax / orig ecx, inventory ecx / edx, o->id edx / eax, the
-   AITIME copies, the tail). c2trace --seq: K is served last (prio -2) and eax is taken in block 2 by
-   temp#164 / temp#169 (block-2 CSE temps of the gm_MinutesBetween line, prio 24); the original also
-   computes the ebp IV init and the entry compare from K (lea ecx,[eax+eax*2]; cmp eax,ecx), ours from i
-   (edi): with K referenced in that block K would outrank those temps. flip.py --want on that IV init form
-   hits only 'int i' as short / char. Tried, = control: separate globals lc_ReserveTime / lc_ReserveCursor
-   for the LCSETTINGS fields, prototypes (K&R / char * / AITIME *) of gm_MinutesBetween and ai_CanAct, a
-   named start local, (int) casts, nested guard, return at the end; two increments (while / for(;;) with
-   'i++; continue;'): the original's latch too but a second IV &ai_Chars[i] (frame 0x408). Open: what
-   references K in the IV-init block (the cursor read once more there, or i's init as a copy VC6
-   propagates). */
+   a good without a duration is set inactive. Stamps lc_Settings.reserveTime and moves the cursor on */
 
 void lc_UpdateGoodsReserves(void) {
   char text[0x400];

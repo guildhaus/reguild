@@ -1,7 +1,7 @@
 """Twins: for a below-byte function, the byte functions whose source is nearly the same, with the lines that differ.
 
     python tools/sweep/twin.py NAME [NAME ..]     # the twins of these functions
-    python tools/sweep/twin.py --tagged           # every function with a @deep note that has a byte twin
+    python tools/sweep/twin.py --tagged           # every function below byte with a journal entry that has a byte twin
     python tools/sweep/twin.py NAME --min 0.4     # a lower similarity bound (default 0.5)
     python tools/sweep/twin.py NAME --all         # twins of any grade, not only byte ones
 
@@ -30,6 +30,15 @@ def grades():
         for row in csv.DictReader(f, delimiter="\t"):
             g[int(row["address"], 16)] = (row["name"], row["unit"], row["code"])
     return g
+
+
+def journaled():
+    """the addresses with an entry in ledger/journal.tsv (dcp journal)"""
+    path = os.path.join(ROOT, "ledger", "journal.tsv")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return {int(row["address"], 16) for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)}
 
 
 def functions():
@@ -115,7 +124,7 @@ def normal(body):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*")
-    ap.add_argument("--tagged", "--stuck", dest="stuck", action="store_true", help="every function with a @deep note")
+    ap.add_argument("--tagged", "--stuck", dest="stuck", action="store_true", help="every function below byte with a journal entry (ledger/journal.tsv)")
     ap.add_argument("--min", type=float, default=0.5)
     ap.add_argument("--all", action="store_true", help="twins of any grade")
     ap.add_argument("--brief", action="store_true", help="no diff, one line per twin")
@@ -127,8 +136,8 @@ def main():
     sets = {ad: set(n for n, _ in v) for ad, v in norm.items()}
     targets = list(a.names)
     if a.stuck:
-        targets += [g[ad][0] for ad, f in sorted(fns.items()) if ad in g and g[ad][2] != "byte"
-                    and re.search(r"@(stuck|deep)\b", f[3])]
+        noted = journaled()
+        targets += [g[ad][0] for ad, f in sorted(fns.items()) if ad in g and g[ad][2] != "byte" and ad in noted]
     for name in targets:
         if name not in by_name:
             print("%s: not found in src/" % name)

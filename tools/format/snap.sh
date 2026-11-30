@@ -7,14 +7,13 @@ dcp check > "$out/check.txt" 2>&1
 dcp lint > "$out/lint.txt" 2>&1
 dcp findings > "$out/findings.txt" 2>&1
 dcp exceptions > "$out/exceptions.txt" 2>&1
-dcp status > "$out/status.txt" 2>&1
+dcp progress --units > "$out/progress.txt" 2>&1
 dcp grade > "$out/grade.txt" 2>&1
 dcp phi > "$out/phi.txt" 2>&1
 dcp phi --many > "$out/phimany.txt" 2>&1
 dcp data map > "$out/datamap.txt" 2>&1
-dcp next --deep --peek -n 1000 > "$out/deep.txt" 2>&1
-dcp next --peek -n 1000 > "$out/base.txt" 2>&1
-dcp next --names --peek -n 1000 > "$out/names.txt" 2>&1
+dcp functions --below byte --sort dist > "$out/open.txt" 2>&1
+dcp functions --unreadable > "$out/unreadable.txt" 2>&1
 : > "$out/units.txt"
 for u in $(grep -o 'unit=[A-Za-z0-9_]*' "$out/grade.txt" | cut -d= -f2 | sort -u); do
   echo "## $u" >> "$out/units.txt"

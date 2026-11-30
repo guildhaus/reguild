@@ -981,44 +981,44 @@ int d3t_MoveCameraPath(int time, int n, ...) {
   return 1;
 }
 /* 0x413960, moves obj along the n objects in path (null entries are skipped) within time
-   @deep targeted check of the new C2 findings (id-sorted commutative operands, forwarding into a sum's
-   target, scheduler priority), source unchanged, 49 ins. Result: none of them decides this swap. The only
-   wrong decision is one register choice in allocation pass 2 (c2trace --raw): the queue serves i#2 (prio
-   43) before n#2 (41), step#2 (32) and k#2 (29); i#2 has avail {ecx edx ebx}, all scores 0, and takes the
-   first, ecx; k#2 is left edx. The original has k in ecx and i in edx; every hunk follows from that choice
-   (ecx and edx renamed, the k#3 copy mov edx,ecx that the original does not need, the i reload hoisted
-   behind the call); it was not patched in a proxy (no allocator hack tool). The priority holds no symbol
-   id: it is the sum of refcost x P x w per block (PRI lines, pass 2: i#2 = +16 entry (P 8) -1 preheader
-   +12 head (P 3, w 2) +16 latch (P 2, w 2) = 43; k#2 = +16 -1 -6 head -4 latch +24 exit (three uses of the
-   k x 88 lea pair, P 4, w 1) = 29; the body piece k#3 = load / inc / store, 36, savings -4, memory). The
-   id only enters the tie field (i 4f, k 2e) that orders EQUAL priorities, and dcp's declaration-set sweep
-   covers that; 43 against 29 is no tie. IL volume therefore cannot move it, and does not: 23 probe counts
-   (16..1072 dead 'if (0) d3_PointToWorld(..);' lines at the top) = control, one code. Forwarding does not
-   apply: no sum with a block-dead local is in the race. The scheduler is right once the registers are (the
-   i reload is hoisted behind the call as in the original when edx is free). What would give the original:
-   k#2 at 43 or above (+14: e.g. three more distinct candidates referenced in the exit block, P 7 gives
-   +18; or the exit block at loop weight 2, +24; or the loop blocks at weight 1: i 29, k 34), or a waiting
-   candidate that interferes with i#2 and prefers ecx (score ecx 1; preferences come only from copies with
-   a physical register: shift count, rep count, or with an assigned candidate), or i#2 without its entry
-   block (a separate piece for i = 0: head + latch = 28 below k's 29). Loop forms tried for the weight, all
-   = control (one code): the loop as if / goto again at the bottom, as a top-tested goto loop, the exit
-   code inside for (;;) with if (i >= n) { .. return } or break. i = 0 in front of step = time / n: 61 ins
-   (i then lives over the idiv). Ruled out by the frame: i and step share [ebp-4] / [ebp-8] with the
-   D3_ZERO macro locals and k shares time's slot [ebp+0xc], so i = 0 and k = 1 stand behind both clears and
-   k = 1 behind the division. Kept facts of s52..s81 (full text: git show c6b1aaf2:src/d3_tools.c): best
-   odd form 4 ins (for-init i = 0, k = 1, last = 1; exit keys[last].time = 0; body call; subs; k++; keys[k
-   - 2].time = step; last = k; } else step = time / n;), no ordinary form below 49; no lever (= control or
-   worse): k / i types, block locals, continue forms, path[i++], k++ positions, every order of time store /
-   k++, callee prototypes, key layouts, labels, climb.py 4 rounds. Open: an ordinary construct with one of
-   the four effects above. prior: match-deep s81 (source unchanged, 49 ins). Key facts of the s52..s80
-   analysis (full text: git show c6b1aaf2:src/d3_tools.c; dcp note dropped it): c2trace pass 2: i#2 43
-   (entry +16 at P 8, head +16 at P 4 w 2, latch +16 at P 2 w 2) takes ecx before k#2 29 (entry +16, head
-   -8, latch -4, exit +24 = three uses from the k*11 lea expansion at P 4), which gets edx; the body piece
-   k#3 (k++) stays in memory. k needs about +15. Dead or duplicate k forms fold before allocation; only a
-   COPY whose sides share a register or slot, or a statement duplicated in two arms and cross-jumped after
-   allocation, leaves no instruction. Best known forms (for-init i = 0, k = 1, last = 1; exit
-   keys[last].time = 0): body call; subs; k++; keys[k - 2].time = step; last = k; } else step = time / n; =
-4 ins: every register right, only the time store stands after add esi at the body end ([esi-0xc4]) where the original has it behind the call ([esi-0x6c], between inc ecx and the k store). The time store anywhere in front of k++ (all 7 positions one code) = 9 ins. c2trace of the 9 form: last#1 takes ecx in pass 1 (prio 59); the body piece k#2 (load, inc, store, copy; prio 88) ties with step#3 (88), is served first and takes eax, the first free register (in the IL its load follows the step store, so the two do not overlap; the copy gives last a hint, not k#2). In the 4 form step#3 holds eax over k#2's range, k#2 takes ecx and the copy is deleted. A step = time / n line anywhere behind the time store gives the same 9. s81 rounds, no lever (= control unless named): static __inline key-fill helper (4 forms); k unsigned / long / register (short 84, uchar 95, i short 72); o / a key pointer as block locals; no step local (49); post-increment folded; k from 0 (47); k = 1 / i = 0 at each of 14 entry positions (49-149); unused label; probes on the 0 constant; path[i++] (74); early n <= 0 return (69-80, not cross-jumped); exit copies and k*88 spellings (= control); last in the for-increment (43-61); product k-init x step form x k base x increment (72, best 43); on the last base: every order of time store, k++, last = k (504); keys[last - 1] (78-110); a prev / key pointer taken before the call (9-59); the store through a local t (9); keys[k++ - 1].time (9); nk = k + 1 in front of the store, k = nk at the end (9, copy-propagated); k++ in front of the call or in its argument (91-105); last = ++k (9); k = ++last or last++; k = last (77); k = last + 1; last = k (81); last = k or k = last at the loop top or in the else arm (9 / 4 / 37-85: folded or worse); callee cast to K&R int / void, pointer result, varargs (= control; d3_PointToWorld is in another unit, VC6 knows only the prototype); climb.py from the tree (45: store in front of the call), the 9 form, the 43 form, the 4 form (move,swap,local,inexpr 4 rounds; all ops --unsafe 5 rounds): no step; flip.py --want i in edx: only that swap. Ruled out by the original's instructions: i counting down (inc edx / cmp edx,ebx), a pointer walk over path ([eax+edx*4] with path reloaded), other key layouts (time 0, pos 4, rot 0x14, size 0x58). Still open: in the 9 form, eax busy over k#2's range or k#2 hinted to ecx, by an ordinary construct; or k#2 above i#2 in the plain form. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 
 D3PATH *d3t_MoveObjectPath(D3OBJECT *obj, int time, int n, D3OBJECT **path) {
   D3ANIMKEY keys[64];
@@ -1561,7 +1561,7 @@ void d3t_SetSnow(D3TSNOW *snow, int n, ...) {
   va_end(ap);
 }
 /* 0x414ea0, moves the snow flakes with the camera, the wind and the fall, and projects them, as d3t_UpdateRain
-does (the vel vector per flake). fall's initializer (0, -1, 0) puts it below wind on the stack. @deep deep s78 (single item): the scheduler traced live in a private copy of the c2 proxy (hooks: selection 0x10715bc4, candidates 0x10715b43, the splitter's count byte 0x10714d9a, node priorities after 0x10714f6a, edge latencies at 0x10714f8a, the Pentium weight table c2+0xb6998). Model (s77, confirmed by the trace): prio = (height << 13) + (memory use << 16) + (x87 store << 16) + (out-degree >> 5); a cycle model, ready list by prio, ties to the earlier node; two issues per cycle when the pair is allowed (a no-code node, op >= 0x246, never pairs and takes slot 0 alone; an x87 op pairs only with fxch); ready time = issue + latency. Rain differs in region 1 only by its third push, which puts its fmul into region 2. What the original is: plain `move.z *= K` differs from it in ONE decision. Region 2 (after the 81-tuple cut behind move.z's fmul), cycle 0: mov edx; cycle 1 slot 0: ours takes the fstp (161*8192+65536+1) before the cam04c.x store (169*8192); the original took the store (the reload pairs with it, the fstp fills the reload's AGI cycle, then mov ecx). Proved by patching the compiler's data during a compile, each giving the WHOLE original listing: fstp priority -2 or store +2 (a tie does not: the earlier node wins); one latency unit: -1 on fstp -> fld windx, fld windx -> fld windz, fld windz -> fld st(1), fld st(1) -> fmul [eax+0x18c] or mov edx -> store x, +1 on store x -> reload, mov ecx -> store y, store y -> reload, reload -> mov eax or mov eax -> store z; region ends after 80 and 85 tuples (fmul, fstp, copy x and the reload alone); the x87 store weight 15 for 16 (which breaks 25 byte functions elsewhere, so the table is right). Why no text reaches it: (1) the graph follows from the instructions: latencies from the op table (mov 1, fld 1, fmul 3, AGI +1), a mov store -> load edge is 0 unless it is the same symbol (604 of 604 here), out-degree 56 against 29 (64 needed); the scratch registers agree, so no folded copy is hidden; (2) a region ends only at a branch, label, switch or 81 tuples, and decided tests, equal arms, do / while (0), one-pass loops, inline bodies and gotos are gone before the scheduler (0x1076e13d merge, 0x1076e151 schedule; in 79 functions no branch it saw is missing from the listing); (3) nothing is stale (recycled nodes zeroed, unit counters reset per region, only the fmul counter 0x107c9800 crosses); (4) flags: /G3 /G4 /G5 are one model, /G6 and the model forced to 3 / 4 / 6 change everything, 35 more switches nothing or everything. The one lever that moves it: `wz = (snow->windz);` (or wx): the load's value goes to a 263 node and fld windz -> fld st(1) loses its latency, the hunk IS the original's; but the 263 (height 152) needs slot 0 of a cycle, cycles 0..9 are full, it takes cycle 10 (the AGI cycle before the first wind fmul) and the two viewport loads sink behind fmul [eax+0x1ac]: 8 ins (wx: 10). A no-code node is free only at height >= 164 or <= 41. Rounds: nested parens on the z scale (26), a late move.z store through a temporary (draft), wind inputs as vector fields / members / parenthesised members per row (25), int-typed copies (26), scale / copy interleavings x region cuts (2 of 20 orders, both only with the 80 / 85 cut), climb from the wz form (410 mutants). A user label is a no-code node without edges (op 2bd): it counts for the 81 and takes an idle cycle. Kept: the paren form (2 ins). The cause is outside this function's text and outside the flags tried. prior: deep s76: c2dag of region 2 (the head block after the 81-node cut; it ends at the size ?: branch, a real block end): every fstp (op 63) gets prio h*8192+65537, the cam04c.x store h*8192; fstp move.z h161 = fmul [eax+0x18c] (h153) + 8 over fld windx / fld windz / fld st(1), the store h169 = the same fmul + 16 over reload / copy / reload / copy / reload. So with plain *= the fstp beats the store by exactly 1 whatever sits after it; the original's order (store, reload, fstp in the reload's 2-cycle stall, mov ecx) needs the fstp at h <= 160 with no 263 in front of it, i.e. a gap of 9 between the two chains, or the fmul in region 2 with prio above mov edx (171 + load). Rounds (probe listings, no daemon): plain *= with a paren (whole RHS, one term, all terms) on each wind / fall row, singles and pairs (406): all one order (fstp before the store); the 6 x 6 x 6 forms of the three scale rows (*=, (m * k), (float)(..), ((..)), (float)((m) * k), double cast: 216): 6 orders, none the original's (the fmul in region 2 is scheduled after the reload, its prio is low); up to three whole-RHS parens on the head statements with the three z forms (2501): no hit at move.z (the copy wraps turn copies into fld / fstp); flip.py --want on the three-line target: only deleting the cam04c.z copy. Next: something that lengthens the copy chain by one or shortens the FP chain from the fstp to wind.x's first fmul by one with the same instructions (an operand flag or latency, not a node count). */
+does (the vel vector per flake). fall's initializer (0, -1, 0) puts it below wind on the stack. */
 
 void d3t_UpdateSnow(D3TSNOW *snow, float dt) {
   D3VECTOR4 d, o, move, wind, fall = {0.0f, -1.0f, 0.0f}, vel;
@@ -2246,17 +2246,17 @@ DDSURFACEDESC2 d3t_SnowMip32[9];  /* 0x1466f00 */
    NONMATCHING: ~140 asm lines. Control flow and frame match; left: the D3_ZERO slots, height stored
    via the ddpf pointer in the mip loops, mul/store order of the 16/32-bit pitch, and in the dither
    loop the slots of n/up/row/down and n being kept in a register (the original reloads it).
-   @deep s(this) blur loop: the original's three walkers (row eax, up edx, down edi, each add 4; row
-   reloaded from [ebp-0x28] per y) come from ONE index j = y * size + x and tmp[j], tmp[j - 1], tmp[j + 1],
-   tmp[j - size], tmp[j + size] (no up / row / down pointers): 129 -> 102 ins, the dither alloc's
-   recomputed size * size and n in [ebp-8] with its reloads came with it (pointer forms, hand walks of any
-   subset, tmp[(y-1)*size+x] spellings: VC6 rewrites up / down as row walker + difference). Method: a toy
-   copy of the dither block / the mip8 loop compiled with cl.exe directly (0.3 s per variant; scratch
-   toy/run.py). x < 1 << i is still needed (x < size: 115). Left: (1) frame, the only dither hunk: the
-   original packs n (CSE temp, packer count 10) with snow_tex (count 6) at [ebp-8] and cnt (9) alone at
-   [ebp-0x14]; ours snow_tex joins cnt (c2frame P: i, n, cnt, snow_tex: cnt's slot is the newest
-   compatible). The original's table needs n <= 8 (listed after cnt, snow_tex then joins n) or snow_tex >=
-10 or cnt / snow_tex conflicting; every n spelling (j < size * size in any subset of the 4 loops, no n) = control; snow_tex counts only its memory stores / reloads (the three snow_tex = 0 arms count, a dead one after the last release does not); a flat form of the setup (if (snow_tex) .. if (snow_tex && pal8) ..) = control code and counts; cnt block-scoped = control. (2) the three mip loops: the original stores dwWidth first ([ebx], IV on dwWidth) and dwHeight through the ddpf copy's destination ([edi-0x40], before rep movsd): all 120 store orders, memcpy for the struct copy, chained / h = w / 1 << i / field-read forms, a d = &arr[i] pointer (toy, all orders): never [edi-0x40]; flip.py --want 'mov DWORD PTR [edi-64], eax': 0 of 630. (3) 16 / 32 loops: imul eax,ecx (size * pitch into eax) + push eax before the lPitch store, ours imul ecx,eax after it. (4) size 1981 vs 1986. prior: size queue s19: the original computes n = size * size with imul (mov eax,esi; imul eax,esi; test; mov [ebp-8],eax), so n = size << i (raw 1989, padded size, 142 ins) and n = 1 << (2 * i) (2000, 196 ins) are not its form and were not kept. The alloc argument as (1 << i) * (1 << i) / size * (1 << i) breaks the CSE with n (125 ins, raw 1983, still 2 short: n then lives in edx, not in [ebp-8]); size * size * sizeof(char), dwWidth * dwHeight, lPitch * dwHeight, size * dwHeight, mem_Alloc(n) and n assigned after the fill loop = control (the stores forward to size). Also read: the blur's up / down pointers are walked by add 4 per x in the original (edx / edi, row in [ebp-0x28]), ours indexes [up + row - ..]; the k loop counts down from 4 in [ebp-0x10] in both. */
+
+
+
+
+
+
+
+
+
+
+   */
 void d3t_CreateSnowMipmaps(void) {
   struct TSTEXTURE *snow_tex;
   DDSURFACEDESC2 snow_ddsd;

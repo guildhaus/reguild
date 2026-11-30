@@ -1629,29 +1629,7 @@ D3OBJECT *he_CreateConstruction(D3VECTOR *rot, D3VECTOR *pos,
    (SpecialEvents\\Hausbau.esc), 6 deletes them once placed, 7 counts the work minutes into stages (the workers'
    script SpecialEvents\\Hausbau_2.esc from stage 2 on) and at the last one shows the building, builds its road,
    sends the news and moves the owner in; -1 / -2 tear the construction down; every stage but the waiting ones goes
-   on through the cm slot cm_SendExSetHE gives
-   @deep s79 (control 32 kept): c2frame --names: scene counts 9 memory references (lines 1683 def, 1805,
-   1828, 1840, 1855, 1903, 1927, 2008, 2030; the stage-4 exits 1758 / 1782 do not count), dist 6 + nearest
-   3 = 9; the qsort tie needs scene 8 or dist + nearest 10. c2tail: only the stage 0..4 exits are
-   tail-merged (merge 6: 1782 into 1758), none of the counted scene reads sits in a merged copy, so a
-   merged-away copy is not where the original lost a scene reference. Stage 5 nested into one failure exit
-   (if (bld != 0 && site) { search; if (nearest != 0) {..; return;} } send(-1); scene; return;): 266; only
-   the nearest failure folded into the end (or5): 96. prior: s47: 70 -> 32 ins, frame 0x38c = the
-   original's. Read from the original's leas (pending pushes subtracted): 0x10 bld, 0x14 best/i/radius,
-   0x18 dist/nearest, 0x1c scene, 0x20 v/center (16 bytes), 0x30 at/now, 0x40 minutes, 0x44 site, 0x98
-   list, 0x11c u, 0x19c text. Kept: v a block local of each search (case 5 block, the stage-7 search block
-   with at), now in its type block, the completion as if (c->constructStage > c->constructStages) {
-   D3VECTOR4 center; float radius; ..} break; (center is 16 bytes: the slot 0x20..0x30; it must conflict
-   with now, so its block encloses now's), door = 0 before the sprintf (order), nearest = &ai_Blds[i]
-   before best = dist in stage 5 (regs). Left: only the slot order of scene (ours 0x18) and dist/nearest
-   (ours 0x1c): equal densities 2250, VC6's unstable qsort. c2frame counts: scene 9, dist 6 + nearest 3. A
-   model of VC6's qsort (cutoff 8, ascending, table reversed) fitted to 4 compiles says the original has
-   scene 8 OR dist+nearest 10 (one counted reference: counts are taken after allocation and before tail
-   merging / the store-load peephole, so the final code can be identical). Probes that flip it (all change
-   meaning): deleting one SelectScene(scene) (2917 / 2952 / 2967 / -1 case), the -1 case's memset (its rep
-   stosd forces the scene reload into edi), moving if (scene != 0). = control: nearest / best init order,
-   if (!nearest), nested dist test, (float)sqrt, best in the for init, door / best order in stage 7,
-   stage-5 failure via one shared exit (worse). */
+   on through the cm slot cm_SendExSetHE gives */
 void he_RunConstruction(AIJOB *e) {
   AIJOB *c = e;
   AIBLD *bld;

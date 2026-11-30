@@ -307,23 +307,23 @@ int d3_FLChunkSize(D3BGF *m, D3BGFDESC *d) {
 
 /* 0x451250, loads the BGF file path, cleans it up as d3iot_LoadBGF does and appends the converted mesh to
    the file as a fast-load chunk (0x2d ... 0x2f)
-   @deep s87 proven byte (5 unused typedefs at the unit's start; the unit's declaration set is the open
-   part, G.tiebreak). Levers, in order: the rotation reads desc.pts[k * 6 + 1] / [k * 6 + 2] at each use,
-   no py / pz pointer locals (244 -> 164: the weld loops' i / m allocation follows); bv.x for the Y
-   temporary and parenthesised products (134); the polygon uv rows through a block-local D3VECTOR4 (98);
-   one variable n for every polygon loop counter and the material index, k as the unused-material count, j
-   for the uv corner loop (the frame packs as the original's: 10); the writer in a second if (f) block
-   after d3_CalcNormals (its join splits the add esp runs, the empty-BGF fclose block lands where the
-   original has it, the commutative ids line up: 18); D3_COPY for the polygon copy (10); parenthesised uv
-   member loads in the uv loop (2, proven). prior: tie-break sensitive: dcp headers
-   sample gives 2 codegens in 32 samples, none better than built (draft): the declaration set decides
-   allocation, park for the unit's declaration pass. Done: the uv rotation now adds cm_Pi (the shared pi
-   the original loads, as d3iot_LoadBGF does; M10 cleared; 254 -> 258 ins, same grade). Left as before: m
-   in ebx vs the original's [ebp-0x10] slot through the weld loops, vertex rotation FPU order, uv row int
-   copies, and the empty-BGF vfs_fclose return block that the original places after the ntex > 0xfe arm's
-   jmp (0x451c0b) in the polygon write loop. (tiebreak: sensitive)
 
-   The same rotation and loop-variable levers likely apply to d3iot_LoadBGF (its note names the same weld / rotation hunks). */
+   The same rotation and loop-variable levers likely apply to d3iot_LoadBGF (its note names the same weld / rotation hunks).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 void d3_AddFLChunk(char *path, char weld) {
   char buf[256];
   D3BGFDESC desc;

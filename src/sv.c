@@ -1537,22 +1537,7 @@ char *strstr(); /* 0x5de6b0, strstr (LIBC; as ls.c) */
    stopped. He leaves the old job (sv_RemoveGroupMember) and the job is finished by its kind (the member count,
    the time an emptied job was left, he_FreeEvent, the pause script, cm_SendExSetHE for an empty job); without
    an old job a running "Pause" / "pause" script of the model is stopped. Then he joins g (sv_AddGroupMember)
-   and the new job kind (field 0x180) is sent and the job set when it changed
-   @deep match-deep s81 (read, no variant kept): c2trace --seq: ch is no named candidate but the CSE temp
-   of &ai_Chars[c] (temp#142, 14 refs, prio 56), served first of the callee-saved candidates with avail
-   {ebx ebp esi edi} and no waiting preferences, so it takes esi by the tie order (esi, edi, ebx, ebp);
-   then w (47) edi, old (29) gets ebx, it ebp, ev#2 ebx. For the original (ch ebx, old / ev esi) old must
-   be served before ch while edi is already taken (w), i.e. ch below 29, or a waiting candidate must weigh
-   esi and edi for ch. = control: ch = ai_Chars + c, ch = ai_Chars; ch += c; old read through
-   ai_Chars[c].job before ch (109 / 121). prior: match-deep s53: 88 -> 74 ins (draft -> shape):
-   sv_RemoveGroupMember's id re-read from the record (ai_Chars[c]->id, one of 19 ch uses; a 190-variant
-   subset run, singles and pairs). Left: ch and old in swapped registers through the whole function (ours
-   ch esi / old ebx, the original ch ebx / old esi: push ebx before push esi, mov ecx vs mov eax for o =
-   ch->bld). Tried, no gain: a second pass over the 18 remaining ch uses (singles and pairs, 171 variants:
-   none closer), old's uses re-read as ch->group (singles and pairs, 120 variants: none closer), ch / old
-   declaration moved to every position (= control), old read before ch, the final ch->group test as old,
-   ch->group = g in both arms of the last if, newkind's else dropped, ev split / block-scoped / reusing old
-   (= control). (tiebreak: insensitive) */
+   and the new job kind (field 0x180) is sent and the job set when it changed */
 void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
   AICHAR *ch;
   AIJOB *old;
@@ -2738,36 +2723,7 @@ static const float sv_ZoomPixelsPerUnit =
    per wheel notch) and turns (the angle factor with it, rotation.y by 0.0035 per pixel of x); the right button
    alone drags the map by the mouse delta scaled by the scroll speed option, rotated into the view and clamped to
    the height map 20 cells in. The wheel alone zooms by 0.1 a notch. Each change goes into the player's camera
-   record. Returns the activity: sv_MouseCamActive - wheel down + wheel up + sv_ZoomTurnOn
-   @deep s50: fixed the drag scale constant (1.0 / 16.5: the original's double 0x3faf07c1f07c1f08, ours had
-   the truncated literal ..1f07, the M10). zpos as a D3VECTOR4 with field copies of cam->pos and zrot
-   (D3VECTOR) copied field by field: frame 0x90 as the original (the 4-byte hole behind zpos before the
-   matrix), 188 -> 170 ins, size 2364 vs 2379. Rounds (18 variants): zrot D3VECTOR4 too gives 164 ins but
-   frame 0x94 (rejected); sv_CameraHeightFactor / AngleFactor as assignments inside the zpos.y / zrot.x
-   products (chain) worse (174-186), parenthesised products = plain. Left: (1) registers: the original my
-   in bp, 32000 in ebx, -32000 in edi, ours my in di, 32000 in ebp, -32000 in ebx (the free-mouse start
-   then loads x, y, MinX first in the original); (2) the both-button block keeps sv_CameraHeightFactor /
-   AngleFactor on the FPU after the store (fld StartHeight; fadd st,st(1); fst [HF]; .. fmul st,st(1); fstp
-   st(0)) where ours stores with fstp and multiplies from memory; (3) the wheel compare fcom vs fld st(0);
-   fcomp; (4) the d3_ZAxis terms in another order (fwd[0] = right[0] * ax[0] .. read as ax[2] first in the
-   original). prior: deep pass: 458 -> 182 ins. Earlier: read whole and reconstructed (free-mouse start,
-   zoom/turn start and y range, release, both-button zoom/turn, wheel, drag with dead dst stores and the
-   clamp, the return); left were allocation, frame 0x7c vs 0x90 and the -666.6667 constant. This pass (the
-   sv_ScrollCamera lessons): -666.6667 is a static const float of the unit (sv_ZoomPixelsPerUnit, 0x5eeb78,
-   loaded from memory: fmul dword after fchs; a literal or / -0.0015f folds); dst / v / fwd 4-float vectors
-   (frame 0x8c now); dst[0] = v[0] after the branches; sin / cos at the uses; fwd[1] = 0 between fwd[2] and
-   the sqrt; the zoom start stores in the original's order (StartHeight, StartX, StartY, StartAngle,
-   BaseY); the wheel clamp as two selects z = z > 1.0 ? 1.0 : z; z = z < 0.0 ? 0.0 : z (two compares as the
-   original; the original still has 'fld st(0) / fcomp' where ours has 'fcom'). Left: (1) registers: the
-   original keeps my in bp and the camera in esi ('mov bp,[dm_P.y] / mov esi,[d3_Camera]'), ours my in si
-   and the camera in ebp, which reorders nearly every hunk (the free-mouse start loads x, y, MinX before
-   the stores: '+ movsx ecx,word [dm_L.y] / mov edx,[di_MinX]'; ours loads di_MaxY first); (2) the
-   both-button block: the original takes &cam->pos into eax early ('lea eax,[esi+0x4c]', 'push 0x3dcccccd'
-   before the f2 math) and copies zpos / zrot field by field through esi, ours through edx = &cam->pos; (3)
-   frame 0x8c vs 0x90 (4 bytes: one more slot in the original, not located); (4) the wheel compare 'fcom'
-   vs 'fld st(0); fcomp'. Tried (no effect / worse): cam / my init order, if-statement clamp (worse),
-   double temp k for the clamp, min/max macros on z, a nested ternary. (tiebreak: not measured (dcp headers
-   sample sv_MouseCamera)) */
+   record. Returns the activity: sv_MouseCamActive - wheel down + wheel up + sv_ZoomTurnOn */
 int sv_MouseCamera(void) {
   short my;
   D3OBJECT *cam;
@@ -4885,33 +4841,7 @@ void sv_SendSelectedToBuilding(void) {
    contact the selected scene characters to it (cm_SendChrStop, cm_SendChrUseGates of the current building and the
    contact's room); with a clicked building through sv_SendSelectedToBuilding. Then it rebuilds the selection
    state: the grey look of the characters whose flag changed, sv_SelectedChar, ai_SelectedCount and the pointer
-   items of those in their own building; a right release drops the selection
-   @deep deep s65 (no change kept, 159): the -1 / 1 swap is decided in c2trace pass 2: the -1 piece (lines
-   4969-5027, prio -2) is assigned from {ebp edi} after the first loop's IV took esi, and map#2 (avail {esi
-   edi}, sav 16) is then an only-edi neighbour, so -1 takes ebp; 1 ends in edi (pass 5) and its
-   rebuild-loop piece (SetGrey / AddPointerItem) goes to memory (push 1). In the original -1 is edi, 1 ebp
-   through the rebuild loop and map memory. Probes: t = -1 moved to the top (or to the else-if head) gives
-   exactly the original's constants (or edi,-1 / mov ebp,1, rematerialised after each send and the contact
-   loop) and with sendc (send fields through c: the record base, M8 gone) 98 ins, but t then gets a slot
-   (frame 0x98 vs 0x94; climb 2 rounds from there: every mutant keeps the slot, best 101). = control: !=0 /
-   ==0 spellings everywhere (incl. the & 0x800 test), cx/ix/iy/size/sc/t block scopes, ai_SelectedCount +=
-   1, ++i split, t init in the for / after sprintf (sendc base). Worse: the 0xfd arms with one shared
-   building chain after the if (198 / 218, again), SetGrey(.., c->selected != 0 ? 1 : 0) 182, c->selected
-   == 1 164. Meaning-breaking probes: every single -1 -> -2 or 1 -> 2 site, cx = cy = 1, all HitWindow ==
-   1, an extra 1 store in the rebuild loop: the swap stays (1 -> edi, -1 -> ebp) unless t's -1 lives before
-   the contact block. climb 2 rounds from sendc: 154 (a local for c->selected, cy moved: not kept). Next: a
-   form where t's value -1 is known before the contact block without t living in memory (the original
-   copies mov ebp,edi at the block head), or the first loop's IV served after the -1 piece (c2trace --seq
-   around pass 2). prior: s49 (no change kept, 159): the send's fields through c (c->bld / c->id /
-   c->model->scriptId / c->netId, the test as is) give the original's strength-reduced base (the record
-   itself, end 0x7d5f80: both M8 gone) but 177 ins: map then lives in a register (mov edi,[eax+0xb0]) where
-   the original keeps it in [esp+0x14] and the -1 / 1 constants stay swapped; all fields through c (with
-   c->selected in the test) 201. climb 2 rounds: only a local for c->selected in the rebuild loop (char sel
-   = c->selected: 135, int 137) which leaves the -1 (ebp vs edi) / 1 swap and the base untouched, so not
-   kept. Original detail read: in the 0xfd arm the original threads into one shared building chain (else-if
-   Player jumps to the test eax,eax of ai_PlayerBuilding in the non-0xfd copy); the -1 / 0 / 1 constants
-   are rematerialised after each send (or edi,-1; xor ebx,ebx; mov ebp,1). Next: sendc plus a lever that
-   keeps map in memory (the c2trace priorities of map vs the -1 constant). */
+   items of those in their own building; a right release drops the selection */
 void sv_HandleSelectionMouse(void) {
   D3SM *map;
   AIBLD *b;
@@ -6217,38 +6147,7 @@ void sv_EndBand(void) { sv_BandActive = 0; }
    selects the characters of ai_SceneChars the band holds: a live character the player may select
    (gm_PermissionBits 0x800) whose body stands in d3_DefaultScene and has mesh data; its screen position is the
    centre of the body's first 8 transformed vertices (the bounding box corners, camera space) projected with
-   d3_ScaleX / d3_ScaleY around d3_CenterX / d3_CenterY (the 1 / z truncated to an int, as the original does).
-   @deep Fable pass (notes/vc6-matching.md 'Register-to-register copies VC6 keeps'): the eviction reading
-   is OUT. The loop optimizer appends its own counter temp = 8 at the end of the preheader in every form,
-   so the tuple order is copy, load, counter and the original's 'mov ecx,8' between 'mov eax,ecx' and 'mov
-   eax,[eax]' is the scheduler filling the address-generation gap (inferred from the fixed tuple order, no
-   compiled case yet). The IL to find: a KEPT copy v = info, then v = [v], info in ecx. Measured: (1) C1
-   writes v = (T *)info; v = *(T **)v as two tuples; value numbering (FUN_1073e1a3) forwards it, also
-   across a kill of the source (the load is moved up) and across stores; (2) c2fuzz, all 15353 call sites,
-   on a probe of the hunk with v = info->keys and with the written copy: no skipped C2 decision gives info
-   in ecx plus a copy, so the cause is the IL; (3) info takes ecx as soon as the pointer the chain was read
-   through (eax) is still needed behind info's load (probe: a store through c->scene there): in the
-   original the walker's candidate holds eax from the chain on, i.e. walker and chain pointer are ONE
-   candidate. = control (40 probe forms): typed / void * chain variable, v as chain variable, n = 8 first,
-   do-while, up-count, n read behind the loop, volatile key views, handle and counter in one int (6 loop
-   forms, with default-0 and no-default joins), side stores between copy and load. Next: a join that makes
-   v and the chain pointer one candidate (a use of v reached by both definitions), then why value numbering
-   leaves v = info there. Probe: python tools/c2dag/pv.py tools/c2dag/probes/band.c VARIANTS --from
-   _defscene --skip 2 --until 'fxch|fadd' (the 40 forms: probes/band.variants.txt); confirm a COPY row with
-   dcp try. prior: c2.dll lowering read (notes/vc6-matching.md 'How the scratch registers are picked',
-   'Register-to-register copies VC6 keeps'; tool tools/c2dag/c2scr.py): the original's 'mov eax,ecx; mov
-   ecx,8; mov eax,[eax]' has the shape of a lowering EVICTION (FUN_107701e7; the same as
-   ai_DecideBuildResidence's byte 'mov eax,esi; mov esi,1' from if (o1->ref - t != 1)): behind the je a
-   scratch temp holds info's value in ecx (a copy temp t = info taken by preference, no rover step), the
-   counter's mov ecx,8 evicts it into eax, v is loaded through it. info itself is an ALLOCATED value in ecx
-   across the je (a scratch temp cannot cross a label; ours: eax). Needed: info in ecx, plus an expression
-   temp that starts as a copy of info and is alive when n = 8 is lowered (n = 8 in tuple order before the
-   ->keys load), i.e. a two-address computation on info whose operation leaves no code. Check each idea
-   with c2scr.py --variants F --label L --uses: goal a 'P .. pref ecx -> ecx (pref)' line for a temp from
-   info behind the je, then an 'E' line at n = 8. Ruled out on a minimal probe (50 forms, no mov r,r):
-   one-pass loops over info, joins with a decided second def, one variable for info and v / info and n, a
-   kill of info between copy and load (with / without an aliasing store), post-increment, __inline helpers
-   with a reassigned parameter, end-pointer loops, index / three-sum loops, int handles. */
+   d3_ScaleX / d3_ScaleY around d3_CenterX / d3_CenterY (the 1 / z truncated to an int, as the original does). */
 
 void sv_UpdateBand(void) {
   int left, right, top, bottom, i, n, iz, sx, sy;
@@ -6295,40 +6194,7 @@ void sv_UpdateBand(void) {
   }
 }
 /* 0x52f0d0, sv_UpdateBand for the 0x8000 mode of sv_RunFrame: the same band and projection, but a character is
-   selectable when ai_LedSelectBits gives 0x800 (led by the player's character) instead of gm_PermissionBits.
-   @deep The same hunk as sv_UpdateBand; whatever fixes one fixes both. Fable pass (notes/vc6-matching.md
-   'Register-to-register copies VC6 keeps'): the eviction reading is OUT. The loop optimizer appends its
-   own counter temp = 8 at the end of the preheader in every form, so the tuple order is copy, load,
-   counter and the original's 'mov ecx,8' between 'mov eax,ecx' and 'mov eax,[eax]' is the scheduler
-   filling the address-generation gap (inferred from the fixed tuple order, no compiled case yet). The IL
-   to find: a KEPT copy v = info, then v = [v], info in ecx. Measured: (1) C1 writes v = (T *)info; v = *(T
-   **)v as two tuples; value numbering (FUN_1073e1a3) forwards it, also across a kill of the source (the
-   load is moved up) and across stores; (2) c2fuzz, all 15353 call sites, on a probe of the hunk with v =
-   info->keys and with the written copy: no skipped C2 decision gives info in ecx plus a copy, so the cause
-   is the IL; (3) info takes ecx as soon as the pointer the chain was read through (eax) is still needed
-   behind info's load (probe: a store through c->scene there): in the original the walker's candidate holds
-   eax from the chain on, i.e. walker and chain pointer are ONE candidate. = control (40 probe forms):
-   typed / void * chain variable, v as chain variable, n = 8 first, do-while, up-count, n read behind the
-   loop, volatile key views, handle and counter in one int (6 loop forms, with default-0 and no-default
-   joins), side stores between copy and load. Next: a join that makes v and the chain pointer one candidate
-   (a use of v reached by both definitions), then why value numbering leaves v = info there. Probe: python
-   tools/c2dag/pv.py tools/c2dag/probes/band.c VARIANTS --from _defscene --skip 2 --until 'fxch|fadd' (the
-   40 forms: probes/band.variants.txt); confirm a COPY row with dcp try. prior: deep s75 (with
-   sv_UpdateBand's eviction note): in our lowering the load v = [info] always comes BEFORE the counter's
-   init temp = 8, which the loop optimizer appends at the end of the preheader whatever the source order
-   (c2scr: the counter t47 is defined after the load in every form). So a copy temp of info would have to
-   live from before the counter init to a load after it, and the load would have to sit behind the counter
-   init in tuple order. = control, no E line (c2scr --uses): pk = &info->keys as a local with v = *pk after
-   n = 8 (before the p inits, between, in the for-init, n = 8 first or last: 5 forms); do { } while (--n) /
-   (--n != 0); while (n--); for (n = 8, v = ..; n; ..); a named k8 = 8 for the counter's init; the deref
-   base with an embedded (n = 8) (5 forms); the index loop info->keys[n] (its hoisted load is placed before
-   the counter init too). Worse: k8 reused as the divisor (13 ins, the float code changes). Scan of the
-   tree's E lines (c2scr '*' over src, build/c2dag/escan): the op-1 evictions of a temp picked by
-   preference are two-address sums kept while a reload redefines the register (d2_DrawSlider 'mx < spr6->w
-   + w->x': mov edx,ecx; mov ecx,[mx]; cmp ecx,edx) or eax / edx needs; none is a pure copy of a
-   dereferenced pointer. Open: a source whose load of keys the optimizer places after the counter's init
-   (an init the loop optimizer itself inserts behind the counter, e.g. of a second induction variable), or
-   a value other than the counter that defines ecx there. */
+   selectable when ai_LedSelectBits gives 0x800 (led by the player's character) instead of gm_PermissionBits. */
 
 void sv_UpdateBandLed(void) {
   int left, right, top, bottom, i, n, iz, sx, sy;

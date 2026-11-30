@@ -453,33 +453,7 @@ void gm_FormatAmount(int v, unsigned char k, char *out); /* 0x508a80 */
 int ls_GetLanguage(); /* 0x5190a0, the language number */
 
 /* 0x515960, the text engine: prints the text fmt (a literal or an id of txt_Ptrs below 0x4800) with the arguments of its tokens ("%" "$" "{" + an optional digit + a letter) appended to the text of the current window d2_LastWindow and redraws the window (or its view; "%X" redraws all). Returns the window's object count (nobjs: the index the object of this text's "%ia" gets, the redraw has created it before the caller's d2_GetWinObj), -1 when the texts are not loaded, the window is not active, or the text is missing / too long.
-   The tokens: "%s" / "%S" a text id (or a string above 0x4800) whose grammar field dig (or 1) is taken when the text has a gender in txt_Random; after "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6: the article tables txt_Ptrs[0x3b / 0x38 / 0x3e + gender], the even ones capitalised in German) the article goes in front, with a number found before the token ("3 %us") moved between them; the scan restarts at the substitution, so a substituted text's own tokens are expanded too ("%ia[Weiter]"). "$S" is ten blanks, "%G" a good's name (and ">variant<"), "%N" a character name (io_CharacterName, dig the case, the digit after N the kind), "%T" an amount (gm_FormatAmount), "%D" a clock as "<season> <year>", "%i" a number with a '.' between the thousands ("%Ni" zero padded to N; a count other than 1 makes the next "%s" plural), "%I" a number without dots, "%f" a double ("%Nf<p>"), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" one of the next n texts of the random group, "%v" / "%vv" skips an argument, "%%" the char 0x16. "%ii" / "%ic" / "%ib" / "%ia" / "%in" / "%it", "%l" / "%t" and "%m" / "%mt" / "%mb" keep their argument (or -1) in the window's argument table args for the redraw (the icons and buttons of the text); "$C" clears the window's text and that table and removes its objects; "%W" flushes the text so far and switches the form (d2_SetForm(dig, n)). Every other '$' / '%' command ("$A", "$Z", "$R", "$L", "$Y", "$[", "$]" ...) stays in the text for the window's text drawing.
-   @deep match-deep 2026-11-10: meaning re-checked (call sequence equal but for the 3 cross-jumped calls
-   named below; the r-case branch-target flag is the k reload: ours reloads k each loop pass, the original
-   once before the loop, same values). Levers: r-case search loop as an && condition (for or while): =
-   control; i == txt_Count instead of >=: 612 ins but changes meaning when fmt > txt_Count (rejected); the
-   found/err arms swapped: 739. Window offset woff = d2_LastWindow * sizeof(D2WIN) with ((D2WIN *)((char
-   *)d2_Wins + woff))->: 751 ins now (prologue matches, but case tails cross-jump into the loop head: 11
-   branch-target hunks); d2_Wins[win].: 1412. Left as before: (1)-(3) of prior. (tiebreak: insensitive) prior:
-   read the whole function against the original (0x515960..0x51760a, all 25 case bodies via the jump table
-   0x51760c / index table 0x517674) and reconstructed every statement: the 's'/'S' article blocks
-   (txt_Ptrs[0x3b/0x38/0x3e + gender], the digits before the token via io_TrailingDigits, toupper in German),
-   '$S' ten blanks, the F fallthrough, the '%i' dot grouping both ways, '%I', '%f' with _itoa formats, '%W'
-   flush + d2_SetForm(dig, n), u/U/b/B/e/E removals, '%N' (case dig, kind digit), '%a' '%i%c' 0x14, '{r}'
-   random group search + atoi + util_Random, '%D' season txt_Ptrs[0x4c + gm_Season], '%G' good name + '>%s<'
-   variant, '%%' 0x16, the end redraw (ctrl->loaded / id). ours 2238 vs 2244 instructions, switch tables in
-   the same case order. Left: (1) window addressing: the original keeps the window's byte offset
-   d2_LastWindow*0x3c4 in [esp+0x20] and addresses [esi + d2_Wins+field] (asmdiff head: '- mov
-   ecx,[eax*4+d2_Wins+0x280] / - lea eax,[eax*4+d2_Wins] / - mov [esp+0x24],eax' vs '+ shl eax,2 / + mov
-   [esp+0x20],eax / + cmp [eax+0xf8f3a0],ebx'); ours a D2WIN *w ([esi+0x2c]). An index d2_Wins[win] factors
-   args[n] into (win*0xf1+n)*4 (2074 differing); an offset variable with #define WIN (*(D2WIN *)((char
-   *)d2_Wins + woff)) reproduces the addressing and prologue exactly but switches VC6 cross-jumping back on
-   (2115 vs 2244: f, b/B, G tails merged) - the on/off switch also flipped with unrelated edits (r-case
-   if/else, e/E toklen), a compiler-state threshold, not meaning. (2) cross-jump/scheduling: e/E jump into the
-   u memmove tail in the original (ours own calls, memmove 24 vs 22), the r error block shared (err_Message 3
-   vs 2), the 'I' va_arg increment hoisted above the first sprintf, the 'i' table branch reloads buf[pos+1]
-   after the args store; (3) slots: dig/st share [esp+0xc], art/k/len [esp+0x14], p/good/grp [esp+0x18] in the
-   original (58 slots hunks). */
+   The tokens: "%s" / "%S" a text id (or a string above 0x4800) whose grammar field dig (or 1) is taken when the text has a gender in txt_Random; after "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6: the article tables txt_Ptrs[0x3b / 0x38 / 0x3e + gender], the even ones capitalised in German) the article goes in front, with a number found before the token ("3 %us") moved between them; the scan restarts at the substitution, so a substituted text's own tokens are expanded too ("%ia[Weiter]"). "$S" is ten blanks, "%G" a good's name (and ">variant<"), "%N" a character name (io_CharacterName, dig the case, the digit after N the kind), "%T" an amount (gm_FormatAmount), "%D" a clock as "<season> <year>", "%i" a number with a '.' between the thousands ("%Ni" zero padded to N; a count other than 1 makes the next "%s" plural), "%I" a number without dots, "%f" a double ("%Nf<p>"), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" one of the next n texts of the random group, "%v" / "%vv" skips an argument, "%%" the char 0x16. "%ii" / "%ic" / "%ib" / "%ia" / "%in" / "%it", "%l" / "%t" and "%m" / "%mt" / "%mb" keep their argument (or -1) in the window's argument table args for the redraw (the icons and buttons of the text); "$C" clears the window's text and that table and removes its objects; "%W" flushes the text so far and switches the form (d2_SetForm(dig, n)). Every other '$' / '%' command ("$A", "$Z", "$R", "$L", "$Y", "$[", "$]" ...) stays in the text for the window's text drawing. */
 int io_PrintText(intptr_t fmt, ...) {
   char buf[0x17d0]; /* the text being expanded */
   char tmp[0x17d0]; /* the substitution */
@@ -1065,25 +1039,7 @@ int io_PrintText(intptr_t fmt, ...) {
     d2_DrawAll();
   return ret;
 }
-/* 0x5176d0, the text engine of io_PrintText into the buffer out instead of a window: expands the text id0 (an id of txt_Ptrs below 0x4800, else a literal) with the arguments of its tokens and copies the result to out (nothing when the texts are not loaded or the text is missing / too long). Its own token set: "%s" / "%S" a text id (or string) in its grammar field dig, with the article of "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6) and a number before the token moved between them, "%G" a good's name (and ">variant<"), "%N" a character name, "%T" an amount, "%D" a clock as "<season> <year>", "%I" a number with a '.' between the thousands ("%NI" zero padded; negative numbers keep their sign), "%i" a number without dots ("%Ni" zero padded), "%f" a double ("%Nf<p>", p decimals, default none), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" a random text of the group, "%v" / "%vv" skips an argument, "%%" the char 0x16, "$C" clears out. A count other than 1 ("%i" / "%I") makes the next "%s" plural. The window tokens "%ii" / "%ic" / "%ib" / "%ia" / "%in" are skipped without their argument; every other command stays in the text.
-   @deep match-deep 2026-11-10: the digit parse as two nested ifs (dig >= 0 { dig <= 9 ? pos++ : dig = -1 }
-   else dig = -1) keeps dig in esi as the original: 703 -> 391 ins (the && form splits dig into memory; dig <
-   10, a char compare, = control or worse; (unsigned)dig <= 9 394; a reset-then-test 399). Then: G's id as
-   v/n/len/i/k, S's id as v/n/len: = control; toklen, gcase, s declared apart in all 6 orders, before or after
-   the rest: = control (the slots rotate: ours s/toklen/gcase at 0x14/0x1c/0x20, the original toklen/gcase/s).
-   Left (391): slots 244 (that rotation), order 38, code 321 mostly the tails of (2) of prior (S gcase==0
-   schedules or/xor before add esp and keeps its own tail, the original's S tail jumps into G's), regs 16. The
-   nested-if lever is no lever in io_PrintText (= control). (tiebreak: insensitive) prior: rebuilt from the
-   original 0x5176d0..0x518f5a (all 21 case bodies via jump table 0x518f5c / index table 0x518fb4, read
-   against the disassembly): its own case set (no l/t/m/W/X; window tokens %ii/%ic/%ib/%ia/%in skipped without
-   an argument), 'i' = plain number with the original's literal "%0%ii" for %Ni, 'I' = dot grouping with the
-   sign kept, plural = 1, 'f' default 0 decimals, b without and B with the '%' check, e/E like u, G with
-   toklen 2/3 and its own article blocks (digits4..6), S/G tails with strlen(buf)+2-pos, 'C' clears out, frame
-   sizes from the slots (goodname 0x80, num 0x20). ours 1913 vs 1906 instructions, same case order. Left: (1)
-   allocation: the original keeps toklen/gcase/s in slots [esp+0x14]/[0x1c]/[0x20]; (2) cross-jumping: the
-   original's S gcase==0 tail jumps into G's tail (0x51790f jmp 0x518a26), 'a' else into T's memmove (0x518843
-   jmp 0x51815f), ours the other way round (T jumps into a's) and own tails; the I non-dig sprintf pushes
-   merge differently; (3) slots: the loop counters k/i of the dot grouping swap [esp+0x10]/[esp+0x14]. */
+/* 0x5176d0, the text engine of io_PrintText into the buffer out instead of a window: expands the text id0 (an id of txt_Ptrs below 0x4800, else a literal) with the arguments of its tokens and copies the result to out (nothing when the texts are not loaded or the text is missing / too long). Its own token set: "%s" / "%S" a text id (or string) in its grammar field dig, with the article of "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6) and a number before the token moved between them, "%G" a good's name (and ">variant<"), "%N" a character name, "%T" an amount, "%D" a clock as "<season> <year>", "%I" a number with a '.' between the thousands ("%NI" zero padded; negative numbers keep their sign), "%i" a number without dots ("%Ni" zero padded), "%f" a double ("%Nf<p>", p decimals, default none), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" a random text of the group, "%v" / "%vv" skips an argument, "%%" the char 0x16, "$C" clears out. A count other than 1 ("%i" / "%I") makes the next "%s" plural. The window tokens "%ii" / "%ic" / "%ib" / "%ia" / "%in" are skipped without their argument; every other command stays in the text. */
 void txt_Format(char *out, intptr_t id0, ...) {
   char buf[0x17d0]; /* the text being expanded */
   char tmp[0x17d0]; /* the substitution */

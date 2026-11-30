@@ -1806,35 +1806,7 @@ void d2_ShowPicture(int pic) {
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
-/* 0x46d040, draws a picture (or a frame of one) at x, y on a surface
-   @deep deep s78: new-angle round on the s58 tie (y created later = pops first): if (0) d2_AddDirty(..)
-   with y alone / x alone / both at the top or before the switch, 16 dead loads (the IL-volume lever of
-   ai_MercenaryBook), an unprototyped call of d2_DrawNothing through a cast (the original calls the folded
-   d3io_NoopCallback), a named short sy for AddDirty: all = control (dead code and copies make no
-   candidate). The 5-8 if / else arms swapped: 24 ins, registers unchanged. Reading: candidate creation
-   follows the first block (in the allocator's walk) that references only one of x / y; a head temp t =
-   (short)y is the only form that puts y first, and it takes y's refs away. Open: a real code-free
-   reference to y in an early block. prior: deep s58: still only the x / y pair (original x esi, y edi,
-   surf ebp). c2trace: x#1 / y#1 both prio 51 with refs in the same five blocks, tie keys x 5b / y 5c
-   (larger pops first), y pops first and takes esi by the choice-order tie (scores all 0); x must pop
-   first, and y before surf (49). Probe matrix (meaning probes, 81 variants: x or y dropped at case 1 /
-   0x11 / 5-8 then / 5-8 else): the key goes by the FIRST call site in the order 5-8 then-arm, case 1, case
-   0x11 where only one of the two is passed (that one gets 5b and pops later); the 5-8 else-arm never
-   counts; with both present everywhere x gets 5b whatever the argument order inside the calls (all 31 swap
-   subsets), the names (21 renames), K&R / ANSI, declaration order, register / const / unsigned / long,
-   header prototype names. So any text with x and y at the same call sites gives y esi. All = control: x =
-   x / x += 0 / (void)x / x; / if (x) {} at every statement, named int / short copies (folded), short / int
-   p[2] copies, 100 no-code spellings of (short)x per site, d2_DrawNothing through cast pointers (short /
-   char / int params), case splits, default: break, labels, do { } while (0) wrappers, nested lock / guard
-   forms, 162 initializer combinations, a dead trailing parameter, type as ternary. A head temp t =
-   (short)y; used by both 5-8 arms gives x esi and the head's movsx edx (the original's) but y drops to
-   prio 28 below surf (ebp: 32 ins); flip.py from that base wanting y in edi: only a duplicated
-   d2_AddDirty. Worse: ternary 5th argument forms (25-141), case orders, fall-through / goto sharing of the
-   0-frame call (the original has its own case-1 block), short params (39), d2_DrawNothing above the
-   function (VC6 drops the call). flip.py on the control (ANSI tree copy): 0 of 142; climb 4 rounds:
-   nothing. Open: which plain text puts y alone at the 5-8 then-arm (or x 1 prio above y) with this code.
-   Tooling: flip.py / c2trace function_span miss this K&R definition (clang-format joined 'int x;' to the
-   definition line); for flip.py put an ANSI copy in the tree (blank lines keep the line count). */
+/* 0x46d040, draws a picture (or a frame of one) at x, y on a surface */
 
 void d2_DrawPic(x, y, pic, surf) int x;
 int y;
@@ -1931,32 +1903,7 @@ void d2_DrawObjCaption(D2OBJ *o) {
   d2_DrawTextBox(x - 0x30, y, o->picW + 0x60, o->h, d2_ScreenSurf, o->caption,
                  flags);
 }
-/* 0x46d3d0, draws all objects in drawing order, each clipped to its windows
-   @deep match-deep s81: 65 -> 54 ins (978 -> 142 bytes, size now equal). Found: the original loads o->w
-   (movsx edx,[esi+0x14]) right after d2_GetObjPicSize, before the captionX test, and pushes that register:
-   a local w = o->w ahead of the tx / ty tests (a fresh int w; the same as reusing font / yy). At the
-   original place (after GetObjPicSize, w4) the load matches but c2trace gives the captionX temp 44 (eax),
-   the captionY temp 36 (edx), mode 28 (edi), w 20 (ebp); the original needs w between 36 and 44 so it
-   takes edx, the captionY temp then edi and mode ebp (x then spilled, mov ebp,[x] after DrawTextBox): 64
-   ins. Kept: w = o->w between the tx and the ty test (w5): mode in ebp and x reloaded as the original, w
-   in edi; left: the o->w load placed after tx (2 lines), and the scratch rotation of the caption test
-   (d2_Objs loaded early into edx, the original into ecx after the index math), the case-5 AddDirty (the
-   crossed d2_ShpW / d2_ShpH M8) and the case-0x40 SetSurfaceClip / DrawWindow pushes (ecx / edx). The mode
-   block after the tx test (w4-m4) gives everything after the text arm equal (no M8) but moves mode code
-   (68). No lever: the w spellings (o->w + 0, short w: 65), cx / cy locals (folded), tx / ty arms swapped
-   (68-76), the caption test as o == &d2_Objs[..] / d2_Objs + d2_PointerObj (= w5). flip.py on w4 (want or
-   ebp, 16): 5 of 1200 flips, all meaning changes. Open: a plain form that gives w at its original place 17
-   more priority (or the captionY temp 17 less). prior: dcp headers sample: insensitive. The hunks are one
-   register race in the case 5/8 text arm (lines 2080-2114): the original gives mode ebp and spills x for
-   the arm (mov ebp,[x slot] after d2_DrawTextBox), ours keeps x's web (c2trace prio 50, ebp) and gives
-   mode (prio 26) edi; the AddDirty / 0x40 hunks after it are the same permutation. Tried: mode / tx / ty
-   as block locals (= control), mode as else-0 chain / ternary (86 ins), nested (65, other code),
-   greyed-then-highlighted (70), mode computed after GetObjPicSize or just before the call (83 / 71), the
-   pooled ai_FloatZero / ai_FloatOne / cm_DoubleOne objects at the three M10 sites (7 combinations: same
-   instructions). flip.py (want the original's lea edi,[esi+0x7c]): 20 of 849 mutants flip it, all in the
-   window clip walk (x0/x1/y0/y1 clamps deleted / swapped / duplicated) or deleting a mode = 0, none closer
-   than 74 ins. Lead: the clip walk's four clamps as the original wrote them (the flips cluster there) - a
-   form that keeps their own code and changes x's weight. (tiebreak: insensitive) */
+/* 0x46d3d0, draws all objects in drawing order, each clipped to its windows */
 
 void d2_DrawObjects(void) {
   D2OBJ *o, *p;
@@ -2728,29 +2675,7 @@ void d2_SetTextColour(unsigned char a, unsigned char b, unsigned char c) {
 }
 /* 0x46f1a0, draws text word-wrapped into the box x, y, w, h (flags 8: centered, 0x10: right aligned, 4 / 2 / 1:
    shadow and extra passes, 0x40: colored, 0x20 / 0x80: background sprite, 0x80 keeps the box on the screen,
-   0x100: box is given); with surf 0 it only measures. Leaves left edge, top and size in d2_TextDrawnW..74
-   @deep draft 518 -> 441 ins. Kept: the hyphenation search as the plain loop + test the original's layout
-   shows (the exhausted loop threaded past a k >= 0 re-test at 0x46f55d): lw -= wd; for (k = wl; k >= 0;
-   k--) { .. if (TextWidth(word) + lw <= w) break; } if (k >= 0) {..} else if (ln >= 2) {..} else lw += wd;
-   (the original's add ebp,[wd] on the no-fit path puts the word back), each fit path ending lw -=
-   d2_SpaceWidth, no goto fits (-68); i < strlen(word) unsigned (the original's jb, -7); vis = 1 before the
-   flags & 0x100 test (the original shares the 1 for test dl,ah, -2); strcpy(word, text + pos), the index
-   line loop and draw as if / else are the same code as the hand forms (kept as plain code). Left: the
-   frame is 8 bytes short (0x630 vs 0x638; the original has an unpaired dword at [esp+0x38] and lines[] at
-   [esp+0x48]), x in esi / y in ebx / the zero in ebp at entry (ours x elsewhere, push 0 vs push ebp for
-   the measuring call), w held in edi through the box block, and the wrap loop's x kept in its parameter
-   slot [esp+0x64c]; c2frame / dcp frame not worked yet. Next: find the two missing dwords (a split
-   variable or a block-local in the box / glyph code) with dcp frame and tools/c2dag/c2frame.py. (tiebreak:
-   not measured (dcp headers sample d2_DrawTextBox)) prior: far layout draft: 528 vs 522 instructions, 584
-   differing asm lines. Same statements, another allocation: original frame 0x638, lines[] at [esp+0x48],
-   x/y home slots [esp+0x64c]/[esp+0x650], ebx=y esi=x ebp=0; ours 0x630, lines[] at [esp+0x40], x kept in
-   a register, ebx=x ebp=y esi=0, plus extra spills (mov [esp+0x10],[esp+0x24],[esp+0x28]) and the whole
-   wrap loop scheduled in another order. Read against the original disassembly: prologue (0x46f1a0-46f23d),
-   measure/clip block (0x46f240-46f3c0), sprite blit, word split with the goto fits case, glyph loop and
-   tail - every statement corresponds, no wrong type/signedness/offset/width found. spell.py: rep-stos
-   already satisfied (both sides rep stos 0x180 after lea of lines[]), dup-tail at 46f82b is the shared
-   epilogue (add esp/pops, no source form), cmp-test lead tried: if (ln > 1) -> if (ln >= 2) gives the
-   original cmp reg,2; jl (kept, 586 ->... */
+   0x100: box is given); with surf 0 it only measures. Leaves left edge, top and size in d2_TextDrawnW..74 */
 
 void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                     unsigned int flags) {
@@ -3031,29 +2956,7 @@ void d2_LayoutButtons(int win) {
    collected in d2_TextSegs, d2_DrawTextLine draws each line. Commands start with '%' or '$' and an optional
    digit n: A (new line, n lines high), N / Y (paragraph, half line), < > (right / left margin n "M"s),
    T (tab), B Z R L (spread, centered, right, left), F (font n, FF: color n), C (clear), M, [ ], i (picture
-   or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args
-   @deep 538 -> 534 ins: the 'i' arm's t = cm_PickCellX copy dropped (xx = cm_PickCellX; nothing changes
-   cm_PickCellX in between). The instructions are nearly all equal; what is left is the ebp frame's slot
-   order (c2frame.py, the density sort). The original's order from ebp-4: pos, left, argi, id, right,
-   nlines/o, align, t + _zn (-0x20), wl + _zp (-0x24), extra (-0x28), width (-0x2c), col, top, w, len,
-   pctflag .. maxw, hasinputs, bottom, c0..c3; ours: pos, id (24 refs), argi (23), left (23), .., width +
-   _zp (11), wl + _zn (10), extra (8), t (8). So two questions: (1) left must outrank argi and id (one or
-   two more counted references of left, or fewer of id); the hyphen index as k instead of id is the same
-   code (register), as i 532 ins with other hunks; (2) the D3_ZERO temps must pack with t and wl, i.e. t
-   must be lifetime-compatible with the two D3_ZERO blocks (buf512 caption arm, buf128 input arm) in the
-   original; in ours the packer keeps t and extra apart from them, so _zp joins width. wl at function scope
-   instead of block scope: same code. Not tried yet: where t is live across the switch in ours (a path that
-   reads t before setting it), and the c0..c3 clip saves order. (tiebreak: not measured (dcp headers sample
-   d2_DrawWindowText)) prior: Read the whole 0x46fba0..0x4713a4 against the C (the word loop, every command
-   arm of the 21-entry switch: tables equal, the wrap / hyphen split, the object avoidance loop, the
-   fit-the-text resize, the scroll marker). Fixed: the FF colour arm (pos++ on both arms shared after the
-   if, the colour table built in the else block), the hyphen split's pos += t + wl - 1 and cm_PickCellX
-   before cm_PickCellZ, the margin sum order; size now equal (6004). Left is allocation in the ebp frame:
-   434 slots lines (the locals permuted: e.g. ours [ebp-0x10]/[ebp-0x28]/[ebp-0x60] for the original's
-   [ebp-8]/[ebp-0x20]/[ebp-0x40]), 102 regs, and code hunks that are those permutations plus argument-load
-   scheduling (+0x3a9 'i' arm picture placement, +0x46d.. WinOpenInput args, +0x7d2.. the 'C'/'m' arms,
-   +0x163d the fit-the-text MoveObj). One type-level lead: the original reads d2_ScreenH as a word (mov ax,
-   word pt... */
+   or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args */
 
 void d2_DrawWindowText(D2SURF *surf, int win) {
   char tmp1[256];
@@ -4668,42 +4571,7 @@ void d2_RaiseViewWindows(int v) {
 
 /* 0x4741f0, loads the form file x (forms\x.form) as a view: one window per record, the items (pictures, texts,
    inputs, sliders) become objects; the view is moved to (x, y) unless one of them is 0 and kept inside the screen;
-   returns the number of the view, or -1
-   @deep s67: kept (618 -> 391 ins, frame 0x248 = the original's): strcmp(r->name[k], ch_EmptyName) (the
-   original's general inline strcmp against the pooled ""; a literal gives repe cmpsb); the view scan on i
-   (byte: one -1 exit, view stored once); the text test as one && condition (type from memory, as the
-   original); ww->x + ww->w > d2_ScreenW; D2FORM2 *f2 = &d2_Forms2[i] for the version-2 parent / bg / alpha
-   (the original's F2 IV base on .parent; d2_Forms2[i].f spellings let the forwarded creation reads pull it
-   to +6/+8); version 0 split: the parent lookup in the ver chain, the creation in a second if (ver == 0)
-   after it, its parent test spelled differently (r cast; the same spelling = VC6 threads it): the
-   original's layout; the font lookup as FindPic in both arms; margins ml, mr, mt, mb. Left: (1) F0 IV
-   base: ours +8, the original +0 (fields via r: +6/+8; via d2_Forms0[i].h or an f0 pointer: parent; f0++
-   loops, union, casts, volatile r, r position: never 0; flip: no single change). (2) k loop: the
-   original's IV on kind (+0xd90), key block laid between the latch and the 0x41/0x45 tests, r split (slot
-   [esp+0x18], reloaded into edi; ix esi, name ebx, kind ebp); ours: type IV, tests before the latch, r in
-   ebx all through, name IV in [esp+0x10]. Everything that moves it is a meaning change or a probe: a type
-   local used for 0x43/0x41/0x45 (kind + layout, climb best 332, but 0x43 from a register), no slider fl =
-   kind (kind + layout), one more name reference in the text block (r spilled, registers permuted), switch
-   / per-arm stores (kind, other layout); flip for 'lea ebp,[edi+0xd90]': no single change. Neutral: t
-   before 0x40 / 0x41 only, a name pointer local, block-scoped r / f2 / pww, the 4-statement order before
-   the k loop, do/while, nested 0x43 test. prior: s66 fix: the original reads every record field after the
-   window creation through r (r's slot [esp+0x18] reloaded into edi/ebx): the version-2 font / pic / m /
-   frame (ebx = r), the slider length slen[k] ([k + r + 0xf1c], so a version-0 form reads it from the
-   Forms0 record, we read d2_Forms2[i]: meaning fix), the version-0 margins / font / bgpic ([edi+0xe9c..]
-   with edi = r), and d2_Objs[d2_Wins[wins[i]].parent] re-read through wins[i] (not ww). Kept: those
-   through r (D2FORM2 *r2 / D2FORM0 *r0 block copies, the slen cast) and the version-0 parent tests both as
-   d2_Forms0[i].parent (no parent local): the original does NOT thread its second parent test (jmp from the
-   pw/pww block to a re-test, pw/pww spilled to [esp+0x4c]/[esp+0x40] and reloaded on the parent==0 path);
-   with the local, VC6 threads it. Rows (dcp try): control 635; slen alone 622 (M8s gone); all-r 661; all-r
-   + parent-cse-cse 618 (code 669 -> 538, frame 0x244 -> 0x24c, now 4 bytes LARGER than the original's
-   0x248); parent spellings via r ((D2FORM0 *)r)->parent 630-667. Left: (1) frame 0x24c vs 0x248; (2) the
-   IV bases: the original steps d2_Forms0 at +0 ([esp+0x34]) and d2_Forms2 at +0xed0 (&.parent, [esp+0x28],
-   r = lea [esi-0xed0]) and &d2_Views[view].wins[i] ([esp+0x10]); ours bases both form arrays at +6 (h.h) -
-   find what picks the displacement; (3) ours lays the version-0 child call inline, the original jumps to
-   the re-test block placed after the version-2 block; (4) the constant 1 in a register (push 1 immediates
-   in the original), ebp = 0 from the prologue in the original; (5) the view scan: the original keeps view
-   in eax (no slot store in the loop, one -1 exit block). climb --rounds 1 (s66): nothing (best a float
-   temp for r->type[k], frame-wrong). */
+   returns the number of the view, or -1 */
 int d2_OpenForm(short x, short y, char *name) {
   char buf[0x100] = "";
   char msg[0x100];

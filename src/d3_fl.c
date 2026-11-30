@@ -330,26 +330,7 @@ void d3fl_FreeCache(void) {
   d3fl_Blend = d3fl_BlendC;
 }
 /* 0x43f300, 256 texture triangles: 4 fixed ones covering the inner square (f..1-f), then 63 x 4 randomly
-   placed, scaled (0.9..1.23) and rotated copies of the same four triangles
-   @deep earlier: read whole against 0x43f300..0x43f895; loop turns corners c01/c10/c11 by m into r,
-   writes r * s + o (x87 order: both summed, then scaled; m * 0.0 terms kept), rot.z before rot.x/rot.y;
-   tried for the head g + f / f + g. This pass: rot.z = (rand() * D3FL_2PI) / (float)RAND_MAX gives the
-   original's fmul 2pi + fmul 1/RAND_MAX (was one folded constant, a real M10); r as D3VECTOR4 (frame 0x78
-   -> 0x7c, differing 415 -> 251). Tried without gain: head corners as D3FLUV structs (frame right, 0x84,
-   but every t[] becomes a mov copy: 497 ins), t[11] = t[4] / t[7] struct copies, four float copies A..D of
-   g (propagated away), rot.x/rot.y as the g copies, r replaced by rot (the original's loop spills its
-   m-product temp to [esp+0x2c], which is rot.x's slot; worse: 458), D3VECTOR4 corners, static corners.
-   Reading: the original's head stores g = 1 - f - f to [esp+0x14], [esp+0x80], [esp+0x30], then mov
-   [esp+0x2c] = [esp+0x14]; [esp+0x2c]/[esp+0x30] are rot.x/rot.y (rot at +0x2c, m at +0x3c: lea
-   eax,[esp+0x2c] pushed last for d3_MatFromAngles) - so the head likely wrote g into escaped locals (rot /
-   another 4-float vector at +0x80) and read them back per corner: t0.v = [80]+f, t2.u = [14]+f, t4 =
-   ([2c]+f, [30]+f), t11 = t4's values copied by mov from spill slots [14]/[28]. Left (frame 0x7c vs 0x84):
-   head code hunks +0x21 (lea esi,[eax+0x60] vs [eax+0x80]: the original biases the loop pointer by 16
-   entries, [esi-0x20]), +0x39/+0x5f/+0x7f (the g copies above vs ours keeping g + f on x87); loop: +0x135
-   / +0x39c (t[1] / t[6] = (ox, oy) by mov: ours [esi+8] where the original [esi-0x18], register order
-   ecx/edx), +0x4b9 (last block: ours mov [esp+0x38] from [esp+0x68], the original [esp+0x48] from
-   [esp+0x60], fadd st(1) vs st(2)), plus slots/fpu hunks from the same frame difference. Size 1352 vs 1429
-   bytes (348 vs 359 ins): the head's spills. (tiebreak: not measured (dcp headers sample d3fl_MakeJitter)) */
+   placed, scaled (0.9..1.23) and rotated copies of the same four triangles */
 
 void d3fl_MakeJitter(float *out) {
   D3FLUV *t = (D3FLUV *)out;
@@ -803,41 +784,7 @@ void d3fl_Ramp(unsigned char *p, int a, int b, unsigned char v0,
   }
 }
 /* 0x440360, finds the water tile type ("WASSER"), builds the water height map, its regions and the water
-   strips, points and polygons of the tiles
-   @deep Session 2026-11-23b (401 -> 300 ins), kept: (1) the first regions loop indexes cmask / map->water
-   inline, no c / w / w2 locals (401 -> 324; that loop is now equal but for cmask's slot); (2) the water
-   merge loop counts with k, not i (the original's [k + water] sib order; j = control); (3) the strips test
-   map->water[k] at both places, no v there (the original stores instrip = 0 as an immediate); (4) the
-   second polygon stores region first like the first one. Frame: the only slot hunk left is y / cmask / h1:
-   the original packs h1 with y and keeps cmask alone; under the packer (size, count desc, newest
-   compatible slot) y needs count 11 (ours 12): the one extra is our second y reload in the mask loop. The
-   original reloads y once, at write 7 (mov edi,[y]; lea edx,[edi+1]: y+1 spilled to [ebp-0xc], y stays in
-   edi to both latches); ours reloads at write 7 into eax (inc eax, y+1 kept in a register) and again
-   before the latch. flip --want '_y$ = -28' and 'lea edx,[edi+1]' only hit meaning changes (write 8 with y
-   instead of y+1: 247 ins, frame right). The original also recomputes x+1 at write 6 from x (mov edi,[x]
-   .. inc edi); flip for that hits only a swap of writes 2 / 3. No lever (all = control): the 255 sum
-   orders of the 8 index expressions, (a & mask) against (mask & a) in the writes and the diagonal, all 511
-   subsets of (j+1)*map->n -> map->n*(j+1) over the strips / polys / y1 / x1 sites, j*n / i*n polys inits,
-   v == 0. climb 2 rounds at 306: best u = map->mask local before write 8 (223; not the original: it
-   reloads [esi+0xc] at writes 8 and 9). Left: mask loop (-11 bytes), diagonal ((j+1)&m into eax: the
-   original anded into j+1 / i+1, ours into m), the strips' (j+1)*n tests (the original y in ebx, n from
-   [ebp-0x20]), the polys head (-6 bytes: the original lea ecx,[edx+1] = i+1 first, x = n*[i], x reloaded
-   into eax), and from the sprintf on one scratch rotation step. prior: Session 2026-11-23 (889 -> 401
-   ins): meaning fixed: the regions' tex_AddRef test reads first, not the counter (commit c9a67954). Then,
-   each read from the original's slots: the strips loop has its own flag instrip (the original keeps it at
-   [ebp+0xb], byte 3 of the dead map argument, apart from the ramps' in at [ebp-0x15]); no n local in the
-   strips (the original's [ebp-0x20] is the CSE of map->n, reloaded after the strip stores: ours with n =
-   map->n kept (j+1)*n as a loop-carried CSE); the regions' init loop counts with j (the original's counter
-   is in j's slot); the wpoints init reads t->wpoints once (pt = t->wpoints; pt[k].field: the original's
-   add eax,0x4c walk); the removed-row compaction counts rows (left = n*n/2, pos = 0, memmove size (left -
-   pos - 1) * sizeof: the original's two byte IVs ebx / [ebp+8] are initialised after the r->y != -1 guard,
-   i.e. strength-reduced). The frame's slot set now equals the original's; left: h1 packs with cmask where
-   the original packs it with y (cmask allocated earlier = worse, 484..824), y1 / y / cmask order. Code
-   hunks left: the mask loop's 8 neighbour writes (the original evaluates ((x-1)&mask) + mask before
-   size*y; operand order of the index = no lever; a local for map->mask = count mover, the original reloads
-   [esi+0xc] each write), the diagonal switch (0x4407d2), the cmask loops (0x440910), the polys loop's
-   bound tests (0x440f3e: the original computes (i+1) once into ecx: lea ecx,[edx+1]) and the register
-   rotation from there to the end. climb round 1 at 430: best 0 < x (commute, 8 ins), nothing structural. */
+   strips, points and polygons of the tiles */
 
 void d3fl_PrepareWater(D3FLMAP *map) {
   char msg[256];
@@ -1215,32 +1162,7 @@ char d3fl_SameType(D3FLMAP *map, int x, int y, int n) {
   return 1;
 }
 /* 0x441300, the divide maps: per map quad, which diagonal splits it (bit 7) and whether all its
-   corners have the same tile type (bit 6); then the height range of each tile
-   @deep s51 (the tile loop, ours 30 bytes shorter there: the size gap 812 vs 852 is 30 in the tile loop,
-   10 in the level loops): the original hoists n*i / n*j to the i-loop top before the y test ([esp+0x3c] /
-   [esp+0x40], y loop entered by a jmp past their reloads, x as the IV n*i + x in edi with the n+1
-   countdown in [esp+0x48]) and initialises mn through that byte slot (mov byte [esp+0x48],0xff; mov
-   bl,[esp+0x48]: mn's home is the countdown's slot, its piece in bl); ours computes both products per y
-   and sets bl directly. Round: x0 / y0 named block locals of the i loop (287 / x0 only 271 / y0 only 290),
-   the k operands as i * map->n / x + map->n * i (= control), mn before mx (246, other code, same count).
-   Open: the form that makes VC6 hoist the products (and spill mn's init). prior: S1 kept: (1) the divide
-   byte as ((abs <= abs) << 1 | SameType) << 6 in both loops (setle / add al,al / or / shl 6; * 2
-   distributes the shift), 331 -> 323; (2) a block-local int size = map->size; in the level inner loop (not
-   the function-scope size reassigned): size#2 takes ecx first, s esi, h ebp, map ebp everywhere as in the
-   original, 323 -> 246 (frame equal). Left (vdiff per region: L0 60 / LV 117 / tile 71 lines): L0 and LV
-   keep x1 in memory in the original ([esp+0x34] / [esp+0x40], in L0 a later piece of x1 reloaded into edi)
-   and give edi to y1*size (reloaded y1 then imul edi,size); ours gives x1 (named, 5 refs: prio 440 in L0,
-   1200 in LV) edi and spills y1*size (prio 272). LV: the original enters the y loop by a jmp past the y1
-   reload, y1 named at the y head ([esp+0x3c]). Tile: the original hoists n*i / n*j to the i-loop top
-   ([esp+0x3c]/[esp+0x40], y loop entered by jmp), mn's 0xff through the byte slot [esp+0x48]; ours
-   computes both products at each y (the body reuses the y test's map->n load). No lever (S1): block-local
-   x1 / y1 / mn,mx / k / v (= control), block-local h (worse), x1 inline (L0/LV worse, map loses ebp), y1
-   inline in LV (227 ins but y1 computed in the x loop: not the original), h as map->height, LV body
-   statement orders, size per y (frame +8), third index spellings (y*s*size, size*s*y, (y*size)*s ..: all
-   one code), declaration orders, tile index spellings / init orders / loop forms (< n + 1, n >= y), n =
-   map->n, named x0/y0 (hoist right but the x loop loses its strength reduction), D3FLTILE *t (at the top:
-   worse; before the stores: = control). climb (rounds 1-3) leads change the meaning (commute) or add 2
-   idivs (inline n). */
+   corners have the same tile type (bit 6); then the height range of each tile */
 
 void d3fl_MakeDivide(D3FLMAP *map) {
   unsigned char step[3] = {1, 2, 4};
@@ -1355,31 +1277,7 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
   return 1;
 }
 /* 0x441860, the light map: bit 7 = lit by a point light (d3fl_LightCB), bits 0..6 = sun shade by the
-   terrain normal; then bit 7 of the divide maps follows the light edges
-   @deep this session 255 -> 60 ins, frame and slots right. Found: up/down/row were no locals (h[((y + 1) &
-   (size - 1)) * size + x], h[y * size + ..], lp[y * size + x]: VC6 builds the row bases itself); dir in
-   the if (ctx.light) block (shares with step); D3VECTOR4 n; min(0x7f, (unsigned int)iv); d3fl_FtoI2(f,
-   &iv); (map->negScale) in kx/ky; the step loop counter is iv itself (escaped: [ebp-0xc], no strength
-   reduction of map->divide[l]; a plain l counter: 167); iv must not be in scope at D3_ZERO (its asm block
-   counts 2 refs per escaped local in scope, then iv outranks p in the slot list): block { int iv; ... }
-   after D3_ZERO, as d3d_LoadTexture; p = drow + y * size per row (puts iv in edi); for (..; p++, x++).
-   Edge decision read from the original's blocks: set sites ba5 {0111,1000} / bdf {0001,1110} / c48 {0110,
-   placed after the epilogue}, one clear site b91: so 4 statements g1 set, g2 clear, g3a (0001||1110) set,
-   g3b (0110) set; the term order inside the groups moves the threading: g2 as
-   (a&&!b&&c&&e)||(!a&&!b&&c&&!e)||(a&&!b&&!c&&e)||(a&&b&&!c&&e)||(!a&&b&&!c&&!e) is best (60; 479 orders
-   tried; a literal-order hill climb gives 58 only with odd literal orders, not kept). No lever: k inline
-   (290), splitting g2/g3 further (fixes nothing), independent ifs instead of else-if (147+), y + 1 < size
-   / x + 1 < size, lp/h inline or moved, kx/ky swaps, lp/h statement orders. Left: (1) light head: the
-   original loads size into eax before map->light (ecx) and stores lp after the cmp, ours lp through eax
-   first (a scratch rotation one step off); (2) divide x in eax, the original edi (c2trace: x piece prio
-   344 is served before p's 320; the original serves p first: p eax, x edi); (3) the edge test layout (2 of
-   3 set sites, c40 block out of line in the original), likely follows (2). prior: B: code 357 / fpu 26 /
-   slots 20 - the function was read (same size,frame 0x60 vs 0x68, the light part only differs in slot
-   offsets / FPU operand order (the original loads map->negScale * hscale in the other order), the inlined
-   d3fl_FtoI scheduling, and the divide-edge decision, where 288 + 144 group/order permutations were tried
-   and none was closer than the kept five-group form (set {0111,1000}, clear {1101,1011,0100,0010,1001},
-   set {0001,1110,0110}, merged tails); no missing statement, wrong constant or field - needs vargen /
-   listing */
+   terrain normal; then bit 7 of the divide maps follows the light edges */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
@@ -1874,40 +1772,7 @@ void d3fl_UpdateWater(unsigned long time, unsigned int n, D3FLREGION *r) {
     }
   }
 }
-/* 0x4430c0, transforms, lights and projects the water points of a tile and queues its water polygons
-   @deep session 2026-11: 330 -> 242 ins (frame 0x64 equal). Kept: (1) reg->wave[ym][x & 3][k] at each use,
-   no wv pointer (330 -> 287: reg in ebp, the original's lea [x&3 + ym*4] << 4); (2) tex = reg->tex2 local
-   in the sort queue as d3fl_Draw's land loop (no reload after the SortPtr store: -> 266, the sort loop now
-   equal but for the clip slot); (3) a named fy = (float)r->y (kept on the FPU and popped after p.x as the
-   original; moves the strip IV base to &r->x0 = the original's +8 bias: -> 260); (4) one float f for
-   (float)r->x0, the water height and the light (the height is popped after the three AxisY products, not
-   consumed: -> 252); (5) mask = map->mask before water = ..., v->specular = v->color before v->c.a (->
-   242). LEFT (one mechanism): the original keeps t in esi and npoints in ebx (npoints spilled to
-   [esp+0x50] over the strips, clip shares that slot); in the strip loop head the IV is a short piece in
-   ebp (lea ebp,[eax+8] / jmp into the rotated loop / mov ebp,[esp+0x18] reload block), row is computed
-   into ebx and kept into the x loop (the x loop's jmp skips the ym/row reload), map is read from its arg
-   slot (mov ecx,[esp+0x78]) and t / map reloaded only after the loop. Ours (c2trace --raw '->' lines): the
-   IV k#48f gets esi (prio 241), the t piece (prio 109) gets ebx and grows through the strip head (reloaded
-   in the latch, mov ebx,[esp+0x7c]), map piece ebp there too, row UNPROFITABLE (sav 0), water's x-loop
-   piece (prio 79) after t. A wrong-meaning probe (water[idx] at each of the three products: water piece
-   prio 255 takes ebx first) puts t in esi, so the lever is a candidate in the strip / point loop that must
-   rank above t's piece (row or water with savings), not t itself. Hence also the slot order (original 0x18
-   IV, 0x24 npolys) and the counters' store order at the end. No lever (= control or worse): commuted AxisZ
-   * y products (63), r-body statement order (120 perms, then a move-one round of 75 incl. x = r->x0 at
-   each position), counter order x 4 min spellings, a block-scoped normalize / separate wave vector, the
-   loop forms of both loops (for / break / do-while / while(1), v++ in the body: 15), idx inline or
-   light[(x & mask) + row] (298), blockscope.py; flip.py finds no single mutation giving 'mov esi, _t' or
-   'lea ebp,[eax+8]'; 45 extra global candidates never trigger the bulk split (no REGION lines). climb
-   round 3 lead 'n = v->x' (fog loop) is not the original (fld [edi] direct). prior: read the whole
-   function against the original 0x4430c0..0x4437e1 (setup, the region/point loop with wave, clamp and
-   lighting, d3_ClipMesh, both projection loops, the counters, the sort queue) and fixed: sun = AxisY * f,
-   then sun += wave as two statement groups (the original stores the products and adds the wave after), the
-   clamp min(255.0f, max(0.0f, h + w)) (the original loads the constant first: fld 0 / fcomp st(1), fld 255
-   / fcompp), the lit colours L * f + SunCol + Ambient (VC6 swaps the last two addends: the original adds
-   Ambient then SunCol), the poly test flags & 0x80 (test / jns). ours 494 vs 500 instructions, the
-   lighting block now equal but for the iv / temp slots. Left: allocation and loop shape: the original
-   walks the strip records through ebp = r + 8 ([ebp-4] y, [ebp] x0, [ebp+8] flag) with a jmp into the
-   rotated loop ('+ lea ebp,[eax+8] / + jmp 0x443195'), ours r in esi; the... */
+/* 0x4430c0, transforms, lights and projects the water points of a tile and queues its water polygons */
 
 void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
   D3VECTOR4 sun;
@@ -2145,51 +2010,7 @@ char d3fl_UpdateTiles(D3FLMAP *map) {
 /* 0x4439e0, draws the floor: transforms the map into camera space; if the map is dirty, rebuilds the tile meshes
    (vertices, lit from the light map, and triangles; extra vertices on edges next to finer tiles), projects them and
    culls the triangles; then animates the water (water != 0) and queues the visible triangles of all tiles,
-   rendering their cache textures on first use
-   @deep s(this): 2503 -> 2308 ins by structure read from the original, region by region (regions cut at
-   UpdateTiles / GetTexture / the four edge loop heads 'cmp [reg],0' / ClipMesh / _ftol / UpdateWater;
-   count the register-normalised diff per region, the global ins count is dominated by the allocation
-   cascade). Settled: the clip and queue loops index map->tiles[y][x] (T) so VC6 strength-reduces to the
-   original's bases &T.npoints (+0xf0) and &T.zmin (+0x130); every sign test is & 0x80 (jns, not jge);
-   d3_MinZ/MaxZ = (T.zmin) parenthesised (fld/fstp copy); the queue loop reads npolys/npts once and loops
-   to a separate bound j = min(npolys, ..) (the original's min result is a fresh temp, jae); x > 0 / y > 0
-   edge guards (test; jbe); cull test written '<' with the 0x7f arm first (and 0x4100; jne); (k * v->x) *
-   d3_ScaleX parenthesised in both projection loops; pp = poly + 1 in the right edge (block head) and top
-   edge (flip arm): the original's edge IV is &poly[1].uv ([iv-0x12] = flip). After these the clip / fog /
-   cull / queue regions differ only in registers and slots (8 / 4 / 8 normalised lines). No lever (=
-   control): operand order of a float product or sum (a.y = fx * AxisX.y, v->x = p.x + a.x, the cull
-   factors) - VC6 canonicalises; types/height load order th-swap moves only registers. Left: (1) frame
-   0x14c vs 0x150 (one 4-byte local more in the original); (2) the x87 form at every vector-times-scalar
-   triple: the original's .y line is 'fld st(1); fmul [Axis.y]', ours 'fld [Axis.y]; fmul st,st(2)', and in
-   the edge preludes the original's .z line consumes the conversion ('fxch; fmul [Axis.z]') - removing the
-   fx local gives the .y form but the .z form then dies early (nofx: 2308 at the time, a.z wrong), so the
-   original's conversion is a candidate that lives past .z: run c2fpu.py on lines 2210-2224; (3) the right
-   edge pp: the original computes pp once at the block head into a slot (add -0x10; mov [ebp-0x34]) and
-   uses it as the copy source in both arms, ours rematerialises lea [iv-0x10] per arm; a separate stepped
-   pp IV (ppiv2) gives the wrong IV; (4) the edge preludes: the original interleaves the
-   T.points/T.polys/T.bp loads into the D3FL_POS float code; move-one-statement rounds over each prelude
-   (genmove: 64/49/49/64 variants) move the count by 10-50 ins with the size off by +-30, none verified as
-   the original's order; climb.py round 1 is too slow for this function (killed after several minutes
-   without output). prior: read the function against the original: the same call set (no dcp diffclass call
-   difference) and the same global store set (no differs line); 2791 vs 2816 instructions (the 25 fewer are
-   merged tails: VC6 shares the repeated tile-corner blocks' copies in ours), 10122 vs 10143 bytes. Q4
-   settled: the UV copy is a memcpy(uv, poly->uv, sizeof(D3FLTRIUV)) instead of the raw struct cast, the
-   1.0f numerators are ai_FloatOne (the datum the original loads) and the MinZ/MaxZ clamps are the negated
-   comparisons (2509 -> 2503 differing, code 1769 -> 1746). What is left is allocation: the frame 0x14c
-   against 0x150 (the local slot permutation, e.g. ebp-0x14 vs ebp-8, ebp-0x64 vs ebp-0x20), 1276 slots,
-   272 regs, 153 fpu and 212 frame hunks, plus one branch-target pairing; the six ref lines are crossed
-   pairs (ours' d3fl_Origin+0x4 load against the original's d3fl_AxisX+0x8 multiply - d3fl_Origin's
-   declared extent covers d3fl_AxisX, so 0xfc0d58 resolves as Origin+0x5028 - and ours' d3_SortPtr store
-   against the original's d3_FrameCount load in the mipmap block, both sequences storing the same values).
-   Tried: the Q4 field typing then the header-free memcpy, ai_FloatOne, the negated clamps, the tile-corner
-   copy spellings; none moves the frame or the slot assignment. (references: M8 at +0x11f8: ours refers to
-   d3fl_Origin+0x4 (0xfbbd34), the original's field to 0xfc0d58 (d3fl_Origin+0x5028) (and 5 more),
-   explained: the six ref lines are crossed pairings of the same accesses: our three d3fl_Origin.x/y/z adds
-   are emitted as three fadd [d3fl_Origin+n] where the original keeps the x in an FPU register (fld
-   d3fl_Origin / fadd st,st(1)) and multiplies d3fl_AxisX.z at the paired line; the dcp symbol d3fl_Origin
-   has an extent that covers the d3fl_AxisX datum at 0xfc0d58, so the original's d3fl_AxisX+0x8 operand is
-   named Origin+0x5028. The mipmap pair is ours' *d3_SortPtr = (esi - d3_Textures) / 128 + 1 then obj+0x54
-   = d3_FrameCount against the original's same two statements in the other instruction order.) */
+   rendering their cache textures on first use */
 void d3fl_Draw(D3FLMAP *map, char water) {
   D3OBJECT *cam;
   D3FLTILE *t;

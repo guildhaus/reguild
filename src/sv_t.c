@@ -3786,25 +3786,7 @@ int ai_TutorialWindow(void) {
    .. 0x4175), the texts 0x403f (attr[4]), 0x4040 (its ahm_StepValue) and 0x4041 (the object name of grid id),
    100 pixels apart; the buttons 0x4042 (hire: enabled while a candidate is selected) and 0x4043 (back). Hire
    hands the selected candidate to ai_AlchemistHire and closes the window when that succeeds; back or the right
-   mouse button close it. The camera follows again at the end
-   @deep match-deep 2026-11-14: 260 -> 221 ins with the row position computed from i at the loop top (y =
-   i * 0x64 + 0x31; the running y += 0x64 and y in the for increment = control, every use written as i *
-   0x64 + k = 263). Statement orders of the five entry stores (120) and an else around the rest: no lever.
-   Frame lead: the original stores form / win2 / win3 / group to slots spaced like elements of one int
-   array (form 0x34, win2 0x3c, win3 0x44, group 0x50 by the push depths, win2 written with mov
-   [esp+0x78],edi and reloaded from it in the loop); int w[8] with form w[0], win2 w[2], win3 w[4], group
-   w[7] (or w[3] / w[6]) gives the original's frame 0x55c and 215 ins, but win2 stays in a register in ours
-   and the slot order of n / rec / steps differs. Left beside that: the loop keeps i in memory and its *4
-   offset in ebp ([esp+ebp+0x64]), ours i in a register (scaled index), and &d2_Wins[win2].w hoisted into
-   ebp in ours. (tiebreak: not measured (dcp headers sample ai_AlchemistCandidates)) prior: read whole
-   against the original and reconstructed (483 vs 489 instructions; asmdiff --symbols: every call,
-   argument, constant and text id in the original's order, no ! line but the reordered x / y name loads).
-   Left: allocation. The original keeps form in esi, the radio group in ebp then ebx = group*0x23, ok in
-   edi; ours form in ebp and -1 in esi (cmp [d2_Radios+8], esi vs cmp ..., -1). In the candidate loop the
-   original keeps i and a byte offset i*4 in slots (mov ebp,[esp+0x18] at the loop top, [esp+ebp+0x64] /
-   [esp+ebp+0x50], add edx,4 at the end) and computes &d2_Wins[win2].w after the name text, ours keeps i in
-   ebx (scaled [esp+ebx*4+..]) and hoists &d2_Wins[win2].w out of the loop; the original saves edi only
-   after the no-candidate return (push edi at 0x57bfaf); frame 0x55c vs 0x548 */
+   mouse button close it. The camera follows again at the end */
 void ai_AlchemistCandidates(AIBLD *obj) {
   int t;
   int i;
@@ -3965,20 +3947,7 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
    The first is enabled while a place is selected and no research runs; it hands the selected place to
    ai_AlchemistSendRecipeResearch when ahm_RandomRecipe gives the owner a recipe, else the message 0x41b0. The second is enabled
    while no research runs and calls ai_AlchemistSendResearchStart. The right mouse button closes the window; the camera follows
-   again at the end
-   @deep deep s85: the first slot loop formats into msg (the original: lea ecx,[esp+0x84] there against
-   [esp+0x184] in the rebuild loop, msg at 0x6c / line at 0x16c: the first loop shares the state text
-   buffer, the rebuild loop uses line); kept, 199 ins (its own code, the first loop now addresses the
-   original buffer). Left, the main hunk: in the original BOTH slot loops push the d2_RadioAdd arguments
-   (pid in eax, group) right after *pic = pid, before the two d2_Objs stores; ours does so in the rebuild
-   loop only, the first loop spills pid to a slot and pushes after the stores. climb.py (5 rounds): only a
-   local for slot->id read once at the first loop top moves the count (155 ins, = any name, both loops 222)
-   but the original reloads slot->id from the slot pointer at each use (mov edx,[slot]; mov edx,[edx]), so
-   not kept; its later rounds are frame-size moves (0x25c reached only at 300+ ins). prior: frame sweep
-   s21: frame 0x264 vs 0x25c. dcp frame pairs msg with line in one of the original's slots, but one buffer
-   for both gives frame 0x164 (235 ins): the two are separate 0x100 arrays; line per slot loop / msg in the
-   state block = control (199). The 8 bytes are among the scalars (the original packs pid / t / slot /
-   group / pic / slider into three slots). Lead: c2frame --names on the scalars. */
+   again at the end */
 void ai_AlchemistResearchWindow(AIBLD *obj) {
   char msg[0x100];
   char line[0x100];

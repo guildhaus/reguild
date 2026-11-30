@@ -816,25 +816,25 @@ float ord_StatisticsRating(int *rec) {
   return (float)(4 - ra.cur) * 0.25f * 0.75 + (1 - rb.cur) * 0.25;
 }
 /* 0x4f9d40, the weighted sum of the +0x18 ints (rec[6]) of the twelve table records 0x11 .. 0x1c of gv_GetTableRecord (0x4f2720) with the weights 0.06 0.05 0.08 0.04 0.13 0.1 0.13 0.12 0.14 0.15 and two zeros (the array is twelve long like the record range); the ints themselves are stored to out[0 .. 11]
-   @deep deep s77: c2trace --raw: i and the w pointer IV k#e4 queue at prio 64 sav 14 refs 5 each; the tie
-   field is i 25 against the IV 24 (a probe before the loop raises both by one, one after the loop neither,
-   one inside the loop adds 11 prio to both: the tie is no lever reachable by placing statements). --prio:
-   the same three blocks for both (block 0 def +6, the empty preheader -2, the loop body +60). flip.py
-   --want 'mov edi, 17': only meaning changes hit (the out store duplicated = one more IV reference, i as
-   short / char); probe3 sweeps without a hit: the s75 IL-volume round (if (0) calls, dead loads, extern
-   probe stores; 1-40 copies at five places: only 7+ probe stores IN the loop flip it, by pressure, and
-   they emit code), and 32 whole-function variants (rec / fv declared in the loop body, long i, i < 0x11 +
-   12, sum declared after w). sum += out[i - 0x11] * w[..] (reading the stored int back) loads rec.cur
-   again (18 ins). Untried idea: something that adds an IV reference without code (a second use of &w[i -
-   0x11] or of out[i - 0x11] that VC6 folds). prior: deep s33: rec is the AIDEC record gv_GetTableRecord
-   fills (rec.cur = +0x18; same code). Mechanism (c2trace --seq): i and the w pointer IV (k#e4) tie at prio
-   64 (both referenced in the same three blocks with equal costs: i push / cmp / inc, the IV fmul / out
-   store / add); the tie key gives i 25 and the IV 24 (always i's key minus one: probe statements at the
-   top / in the loop / after it move both), so i takes esi first. The original's IV in esi needs it above i
-   by priority: one more IV reference in the loop body or one fewer of i, without a code change. Tried: int
-   i = 0 / ++i (= control), i initialized at the declaration / as its own statement / while form (=
-   control), i = 0x11 first in the function (16 ins, same loop), w before sum (18). climb --rounds 2: best
-   = start. */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 
 float ord_WeightedRecordSum(int *out) {
   float sum = 0;
@@ -1617,32 +1617,32 @@ GMHEAD *gm_NameRecord(int kind, int id) {
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
-   @deep match-deep s82 (tree 47 ins: no k local, the tests and loop compares on ai_Chars[id].jobId /
-   .title, the own-name record through a block-local pointer h with v a block local). Original: no frame
-   (the child test's int-to-float temporary in the dead parameter slot), the job / title value in bl (mov
-   bl,[..]; test bl,bl; mov ecx,ebx; and ecx,0xff in the loops), p ebp from xor ebp,ebp (its child piece p
-   = gm_BoyHead in eax, je straight to the final pops), i edx, v edi, in the own-name block the source
-   pointer esi (lea esi,[ecx+ownName] at the test, mov ecx,esi for the copy loop), the ring index n*0x44
-   kept in eax with the base folded into every store ([eax+0x91ac74]) and lea eax,[eax+0x91ac40] at the
-   return, the copy's delta (n*0x44 - src) + base+4 (mov edx,eax; sub edx,esi; lea esi,[edx+0x91ac44]), add
-   edi,-0x639. Ours (47): behind the own-name block all the original's but the child's p piece (ebp, not
-   eax); the own-name block forms h (lea eax,[edx*4+base]; stores [eax+0x34]), v ebx, the source edi.
-   Without h (the index form, 108) the addressing is the original's but the delta is (n*0x44 + base+4) -
-   src (c2ids --line on the strcpy: the optimizer temp temp#197, key 165c0, sorts before the C1 temp
-   temp#82, key 12080; a flip by id volume needs about 21 more C1 blocks, dead if (0) text adds none here),
-   so the source pointer is the copy loop's pointer itself (prefs edx) and i takes esi (c2trace --raw: i's
-   ASSIGN scores edx=1); every later register follows. flip.py on the 47 text (want the source in esi) hits
-   only DUPLICATED tests (the spy test, a loop's key == 0 test, the child's sex test): 37, the own-name
-   block then the original's but for the h addressing; the same duplications on the index form = 109.
-   Tried: unsigned char / int / no k (no k best), v forms ((v = picture) != -1 at function or block scope
-   brings the frame back: 92), v - 0x639 spellings and ring index spellings (one code), strcpy operand
-   spellings, h for the stores only / the copy only (124..129), h at function scope (= control), the stores
-   before the copy (46), the child arm as returns or with its own return p (52), dead if (0) blocks up to
-   28 (no effect), climb 2 rounds (46). Open: the index form with the original's delta order
-   (reassociation), or what else makes the source pointer prefer ecx. prior: match-deep s82 (tree: int k,
-   76 ins, frame and block structure the original's). The original: no frame (the int-to-float temporary of
-   the child test in the dead parameter slot [esp+0x14]); k an unsigned char in bl for its whole life (mov
-bl,[jobId]; test bl,bl at both tests; mov ecx,ebx; and ecx,0xff in the loop compare; mov bl,[title] again), p ebp from xor ebp,ebp at the top, i edx (caller-saved: the found paths form lea esi,[ebp+i*0x44] before gm_ResolveHeadIcons and return esi), v edi, the walkers esi / edi. Mechanism (c2trace, unsigned char k): the tests are forwarded to the load's value web k#4 (ebx) but the loop compares are not (no forwarding into the loop), so k has one reference per loop (k#1 / k#2, prio -2) and lives in memory; with int k the copy is a zero extension, not forwarded, k is one web but the loads are xor / mov al / mov esi. Best layouts: (a) unsigned char k with v a block local of the own-name block (int v = picture;): 132, p ebp / v edi / tests ebx as the original, the loop k pieces edx / edi and i esi left; (b) no k at all, every test and loop compare on the field (ai_Chars[id].jobId / .title) with that block-local v: 108, no frame, the job value one web in ebx with mov edx,ebx; and edx,0xff in the loop (the original's form, other register), the title value in dl (the original bl), i esi instead of edx, the child's p = gm_BoyHead in ebp instead of eax; found paths as p += i / p = &p[i] and the p / i init order = the same code. Also tried (unsigned char k): test spellings, register, casts in k's definition, do-while loops, (unsigned) compares, fields in the loops only, p = 0 / i = 0 later in the paths: control or worse. flip.py (block-local v, want mov ecx,ebx; and ecx,255): only deleting the job loop's return &p[i] (145). Open: (b) with the title in bl and i in edx; or what makes the loop compares join the tests' web. c2ids --line --keys on the strcpy of the index form: the operand pair is the copy's source address (C1 temp #82, the ownName pointer) against the optimizer temp #197; their keys cannot cross without about 21 more C1 blocks, so the order is not an id-volume question; climb 3 rounds from the index form without the local operator: nothing. prior: deep s71: meaning re-read against the original block by block (child test jp = age >= f020 goes to the adult path, own-name ring copy, spy util_Random & 0xffff, job do-loop with &p[i] fallthrough, title loop with the i < 0x23 test, the title fallback keeping p when sex is neither 0 nor 1): equal; the 58-byte gap is the frame (sub esp 8 / add esp 8 at every exit), the spilled p / k and the merged found-path copies. What the original has: k ONE byte candidate in ebx (test bl,bl at both tests, mov ecx,ebx / and 0xff at each compare, the title key then in esi with the walker in edi), p split: the child piece in eax (p = gm_BoyHead scheduled as mov eax,X before the je into the final epilogue) and the main piece in ebp. Ours (uchar k): k's tests use a separate CSE web k#4 (ebx / eax), k itself only the two loop compares (k#1 / k#2, prio -2), p prio -7 loses to v and ends in memory. Rounds: int k = 76 ins / size -11 (p in ebp, structure right, but k via xor/mov al/mov esi and p = Boy in ebp, not split); char 98; unsigned int = control-like; no k local (field at each use) 92-99; k assigned in the condition, two locals for job / title k, (int) / (unsigned) / swapped compare, inverted child test (!k && ..), child arm as two returns / p = Girl / return p in the arm, title fallback returning Male directly, do-while loops (gm_NameRecord's form): = control or worse. climb 2 rounds (beam 3): 125 via an assignment-in-expression only. Next: what makes the uchar k one web (the tests not CSE'd apart from k): c2trace --raw on the k#4 temp's creation; then p's split (needs pressure: p must lose the first assignment). */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 
 GMHEAD *gm_CharNameRecord(int id) {
   GMHEAD *p;

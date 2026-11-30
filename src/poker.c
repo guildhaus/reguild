@@ -654,78 +654,7 @@ int ai_PokerRateHand(int owner, int *g1, int *g2, int *r1, int *r2) {
   return 0;
 }
 /* 0x4a8190, the showdown: the winning seat (seat 0 against 1, the better of them against 2), its hand into winHand;
-   two empty hands against an empty seat 2 compare the high card of the winner with seat 1's (as the original does)
-   @deep targeted check of the new C2 findings (source unchanged, 158 ins): none applies to the swap. (1)
-   Id sort: the seat access is already the original's operand order, IV first, table second (c2ids:
-   temp#21a key 18680 over ai_PokerTable#20 key 10400; ours [edi+ebx+0x2c], the original [ebx+edi+0x2c]
-   with the registers swapped), so no id window is involved. (2) Forwarding: no sum with a block-dead local
-   in the race. (3) The allocation queue (c2trace --raw): w 345 takes esi, the IV k#21a 76 (tie 2b) takes
-   edi, the table 12 (tie 11) ebx, kind[2] ebp; 76 against 12 is no tie, so neither the tie field nor the
-   declaration set reaches it. Measured: 23 probe counts (16..1072 dead 'if (0) ai_PokerHighCard(..);'
-   lines in front of the inits) = control, one code. Two ways give the original (table edi, IV ebx), the
-   second new: (A) the table above the IV (about +65: s74 proved it with four table reads in the init
-   block, 118 ins left); (B) the IV still served first but with a score on edi: the choice takes the lowest
-   score, ties esi, edi, ebx, ebp, and a waiting candidate that interferes and PREFERS edi adds one, so the
-   IV would take ebx and the table edi. The table has prefs[ ] here; a preference comes only from a copy
-   with a physical register or an assigned candidate (edi: the destination of an inline rep stos / movs, or
-   a copy with a candidate already in edi), and the original function has no string instruction, so (B)
-   needs a copy that leaves no code: not found. What the original's init block shows and ours lacks (under
-   either way): xor ebp (kind[2]); xor ebx (the IV, in front of the stores); xor eax (kind[0]); mov ecx,ebp
-   (kind[1] copied from kind[2]'s register, not a fresh xor); xor edx for out[2] and out[1]; out[0] stored
-   from the IV's ebx; the table load last. Ours: one eax for kind[0] and all three out stores, xor ecx for
-   kind[1], the IV's xor behind the stores. So the zero constant's pieces are spread by preferences the
-   original's text gives (kind[1] from kind[2], out[0] from the IV) and ours does not. Kept facts of
-   s72..s76: the first switch is the original's instruction for instruction with cases 1 / 2 as 'if (g1[0]
-   > g1[1]) w = 0; else if (g1[1] > g1[0]) w = 1;' and the case order 1, 2, 3/7, 6, 8, 5, 4; = control or
-   worse: seat pointer, hand store chained, arms swapped, loop over k or a block local i (154, frame 0x4c),
-   while, w = 0 positions, out[0] = w, zero-init chains / loop / memset / = {0}, a local t = ai_PokerTable
-   (155-158), 720 init orders and 5040 case orders under the probes (118), shared-compare forms (192-207),
-   climb 4 rounds. Next: a text for the init block whose zero stores carry the original's copies (kind[1]
-   <- kind[2], out[0] <- the seat offset), then the table / IV order again on that base. prior: s73 (158
-   ins, source unchanged): the register swap is an order-of-service question. c2trace: w#1 (345) takes esi,
-   the seat-offset IV k#21a (76: +18 def in the init block P9, +12 foldedAt, +28 the hand store in the
-   post-call block P7, +32 latch) takes edi, the table ai_PokerTable#1 (12) takes ebx, kind[2] ebp; the
-   choice order is esi, edi, ebx, ebp (probe: five '{ static G10GAME *pm; pm = ai_PokerTable; }' in the
-   first loop lift the table to 61, it is served before the IV and takes edi). The table is at +40 after
-   the first loop and loses about 58 over the ~27 unreferenced blocks of the first switch (-1..-3 each);
-   the original pays the same (one table load before the loop, one reload after RateHand, none after the
-   HighCard calls: same-unit callee known not to write it). So in the original the IV ranks below the
-   table, or the table has references the text here lacks. = control / worse this session: a seat pointer
-   st (top / folded arm / hand store: folds into the IV), the hand store chained either way or via k (=
-   control / 170), the arms swapped (164), the folded arm as 'else if (foldedAt >= 0)' (= control), two ifs
-   (192), out[w] as the flag (270), the loop over k (154 but frame 0x4c, same swap), 'w <= 2' / 'w != 3'
-   (160), while (= control), w = 0 at every position among the inits with 'for (; w < 3; w++)' and 'out[0]
-   = w' (= control), a label / do { } while (0) around the inits (= control). flip --want 'mov edi, DWORD
-   PTR _ai_PokerTable': only meaning changes (a second RateHand call, a winHand store moved above 'if
-   (out[2] != 0)' or 'if (k == 0)'); flip --want 'add ebx, 52': no hit. climb 4 rounds (move, swap, arms,
-   ifelse, init): no move. Next: what lowers the IV by ~65 (its def / hand-store / latch blocks) or what
-   plain text gives the table more weight in the first loop. s74: the service order is now PROVEN: four '{
-   static G10GAME *pm; pm = ai_PokerTable; }' in the init block lift the table to 89 against the IV's 79,
-   and the table takes edi, the IV ebx, as the original (158 -> 118, the probes' own code left; probes are
-   no final form). Each table reference in the init block is worth about +19 (P9), one in the loop +12 /
-   +28; the original needs about +65 for the table or as much less for the IV (def +18 in the init block,
-   foldedAt +12, hand store +28 in the post-call block P7, latch +32). The table's foldedAt read in the
-   loop head is not credited to ai_PokerTable#1 (it pays -8 there). = control / no swap this session:
-   'out[w] = foldedAt >= 0' in the else arm, foldedAt into k first (= control); case 6 / 8 grouped (195,
-   table 13); hand stored first (170: IV 99). Next: an ordinary statement before the first loop (or in it)
-   that reads the table, or a loop form whose IV has no def in the init block. s75: the swap is not the
-   only difference: with the init-block probes (table edi, IV ebx) 118 ins remain (besides the probes' four
-   stores): the zero sources of the inits (original: kind[1] = mov ecx,ebp, out[0] from the IV's xor ebx,
-   out[2] / out[1] from a fresh edx; ours all from eax), the both-zero HighCard path's setle cl (ours dl),
-   and the first switch's 'w = g1[0] <= g1[1]' / 'r1' cases loading and jumping into ONE shared 'xor edx;
-   cmp eax,ecx; setle dl; mov esi,edx' tail. Under the probes: all 720 init orders 118 (none better), all
-   5040 orders of the seven first-switch case groups 118. Natural table forms tried: a local 't =
-   ai_PokerTable' through the whole function / the first loop / after the loop (155-158: no reload after
-   RateHand, the original reloads), the loop counter as a block local i (154, frame 0x4c, same swap), while
-   (= control), the bound as sizeof(seat) / sizeof(seat[0]) (160). G10GAME has no seat count. s76: the
-   shared-compare form (the g1 / r1 cases set 'x = g1[0]; y = g1[1]; cmp = 1;', one 'if (cmp != 0) w = x <=
-   y;' after the switch or inside its else, cmp = 0 at the top or before the switch): 192-207, the table
-   drops to prio 0 (ebp), the IV stays 76 (edi): no lever, and so the init / case-order rounds were not
-   rerun on it. The original's one shared 'cmp; setle; mov esi' tail is VC6's cross-jumping of the separate
-   'w = g1[0] <= g1[1]' / 'w = r1[0] <= r1[1]' cases, which needs equal scratch registers in every copy: it
-   follows from the allocation, not from the text. Next: the table / IV order remains the key (with it the
-   init zeros and the HighCard setle register are next); look for a plain statement in the init block or
-   first loop that reads the table (worth +19 / +12..28 each, about +65 needed). */
+   two empty hands against an empty seat 2 compare the high card of the winner with seat 1's (as the original does) */
 
 int ai_PokerShowdown(void) {
   int g1[3], r1[3], kind[3], out[3], g2[3];

@@ -1010,20 +1010,20 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
    four vertices nearest to the screen corners (d3_CornerCB), picks three of them by their (normalized) uv and
    intersects the view ray through (sx, sy) with the plane of the triangle, once for each of the two triangles
    of the quad; returns 1 and the uv when the ray hits one
-   @deep deep pass: fixed the M10 (1e-07f: the original compares fabs(den) with the double of the float
-   1e-7) and rebuilt the locals as the original's frame shows them: the edge, ray, hit, corner and t*d
-   vectors are D3VECTOR4 (a, b at +0x1c/+0x2c, h +0x3c, d +0x60, p +0x70, td +0x80, 16 bytes each: the
-   frame is now 0x108 like the original's), best[3] as an array (+0x10), the second triangle written with
-   the same formulas as the first and the roles of ib/ic swapped (b = p - v[ib], a = p - v[ic]), den =
-   d.z*nz + d.y*ny + d.x*nx, t's sum and r's sum in the original's operand order; dist 428 -> 407 ins, size
-   1728 -> 1871 vs 1923. Left: 1) the original's slot packing differs: mn[] at +0x4c and best[] at +0x10
-   where ours packs both at +0x38, the ia/ib/ic spill homes at +0x54..+0x5c (ebp, edx, esi), p.y spilled
-   (+0x74) while p.x/p.z stay on the FPU stack; 2) compare forms: the min loop '+ fld uv; fcomp mn0; and
-   eax,0x4100; je / fld uv; fstp mn0' vs '- test ah,0x41; jp / mov edx,[uv]; mov [mn0],edx' and the best
-   loop '+ fld best; fld st(1); fcompp; and eax,0x4100; jne' vs '- fld best; fcomp; test ah,5; jp' (tried f
-   > best / best > f / mn >= uv per compare: +-8 ins at most); 3) the FPU scheduling of the normal and
-   plane intersection (fpu 384 lines). Tried: no corner index array (no effect), D3VECTOR (12-byte) locals
-   (frame 0xe8). */
+
+
+
+
+
+
+
+
+
+
+
+
+
+   */
 
 char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
                    float *outv) {

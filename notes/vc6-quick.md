@@ -38,7 +38,7 @@ distance with an unusual construct, and the byte match was plainer code. The rem
    vc6-matching.md: escape per pointer parameter, the globals it writes, taken from the text, dead code included;
    `tools/c2dag/unitprobe.py`). A pointer passed as an `int` parameter escapes the caller's local and keeps the
    callee's bytes (cm_SendCutEntry -> cm_FightFrame byte); only when callers on both sides of an
-   address need different knowledge is it a unit boundary: split the unit yourself (dcp-layout skill), prove no
+   address need different knowledge is it a unit boundary: split the unit yourself (`dcp unit split`), prove no
    grade falls, commit `layout: ...` as an item.
 3. Read the hunks: `dcp asmdiff NAME --changed --lines`, `dcp diffclass NAME`, `dcp frame NAME` when slots or
    the frame differ. Write down per hunk what the ORIGINAL does (which value sits where, loaded when), not what
@@ -50,10 +50,10 @@ distance with an unusual construct, and the byte match was plainer code. The rem
    declared before the function (period 64), so headers can move a function's code. dcp sweeps that by itself
    (in `dcp try` on a close row, in `dcp grade`, in `dcp build` for a function that fell) and prints one of two
    lines: "this text is byte under a declaration set: done (proven)" - the item is finished - or "no declaration
-   set makes this text byte: the difference is in the text, go on". There is no third case and nothing to
+   set makes this text byte: the difference is in the text". There is no third case and nothing to
    interpret. A function another function's or header's change moved, with its own text unchanged, is no fall.
-6. Read the function's `@deep` note (`dcp fn NAME`): what earlier sessions found and which rounds they ran.
-   Do not repeat those rounds. `attempts=N` in `dcp next --deep` says how many sessions did not finish it.
+6. Read the function's journal (`dcp journal list NAME`): what earlier sessions found and which rounds they ran.
+   Do not repeat those rounds. `attempts=N` in `dcp functions` says how many earlier attempts did not finish it.
 7. `python tools/search/climb.py NAME --rounds 1`: every single ordinary mutation of the function (a statement
    moved, a named local for a value read twice, a local written out, an assignment moved into its expression, a
    statement in both arms, operand order ..), each measured. About a minute; it found msx_Update's byte and took
@@ -372,7 +372,7 @@ Section names are those of `notes/vc6-matching.md`.
   variant has fewer instructions at a lower grade. `= control` means that source change is no lever for VC6.
   An empty replacement (`===` directly followed by `>>>`) swallows the next block: put a comment in.
   `--move-line N --to A..B` generates declaration moves. A whole-function variant starts with the function's
-  comment (at least the `/* 0xADDR, ... */` line): without it `--apply` drops the comment and the `@deep` note
+  comment (at least the `/* 0xADDR, ... */` line): without it `--apply` drops the comment
   and the function leaves the grades ("neither a unit nor a graded function").
 - `uv run --with capstone python tools/c2dag/vdiff.py SRC FUNC VARIANTS LABEL`: the instruction diff of ONE
   variant against the original without touching the tree. Use it on every variant that changes the layout,
@@ -471,10 +471,11 @@ Section names are those of `notes/vc6-matching.md`.
   it targets another cross-jump copy; compare the jump targets (`dcp disasm NAME` / `--ours NAME`).
 - Sweeps over one function or the whole queue: `tools/sweep/blockscope.py` (function-scope records into their
   blocks), `tools/sweep/fillloop.py` (constant memsets as element loops, `--zero` for zero fills),
-  `tools/sweep/twin.py --tagged` (every function with a `@deep` note that has a byte twin).
-- `dcp note NAME "text"`: the function's `@deep` note, rewritten (the note of before this session stays as
-  `prior:`). Write it after every round that taught something: what the original does at the hunks left, the
-  mechanism, the round with its best row. A session can end at any moment; the note is what the next one has.
+  `tools/sweep/twin.py --tagged` (every function below byte with a journal entry that has a byte twin).
+- `dcp journal add NAME "text"`: an entry in the function's journal (ledger/journal.tsv; `--attempt` on the
+  entry that closes an attempt). Write one after every round that taught something: what the original does at the
+  hunks left, the mechanism, the round with its best row. A session can end at any moment; the journal is what
+  the next one has.
 - A probe that is never kept answers "does this decide it": `extern T probe;` inside the function for "is this
   one object or three", a changed constant at one site for "is this block shared", `{ static int *pm; pm = &x; }`
   for "does x live in memory in the original".
@@ -520,5 +521,5 @@ that had been called "allocation only, no source lever", which was never true.
     variants.
 12. Probes that change the meaning on purpose (flip.py, a constant changed at one site, a statement deleted):
     which part of the function does the hunk depend on? Then look for the ordinary form with that effect.
-After each of these, `dcp note NAME ".."` with what it showed. Then start the list again with what you know now:
+After each of these, `dcp journal add NAME ".."` with what it showed. Then start the list again with what you know now:
 a lever found for one hunk changes what the others mean.

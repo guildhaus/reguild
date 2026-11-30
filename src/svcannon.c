@@ -626,26 +626,7 @@ typedef struct
    the distance (up to 1450). The recoil (sc->recoilStart + 0x54 > sc->now): the fade from the elapsed clock (0.25 per
    ms during the first 4, then (1 - (elapsed - 4) * 0.0125)^2) times 50 pushes the cannon object back along the
    level aim direction and the wimpel out from ai_WimpelPos; after it the wimpel is set back and the cannon object placed at
-   the scene position
-   @deep match-deep 2026-11-17 (s8): 1450 is a LITERAL (kept): its only reader is this function (grep_orig
-   0x5eecac), it sits behind ai_CannonAim's literals 0x5eec9c..0x5eeca8 (literals in function order, each
-   function's in reverse first use) and before svgrave's tables 0x5eecb0; a named const there would have to
-   come first in its object. The 2 ins the literal cost: VC6 moves a literal factor of a product to the end
-   (a*1450*r compiled as a*r*1450); the original multiplies by 1450 first. Lever: the zoom distance as its
-   own statement (fade = (speed*ratio2*0.5+1)*1450; fade = (fade*ratio2 + 50)*zoom): 52 -> 50, = the
-   named-const code. Same code: ratio2*((..)*1450), ((..)*1450)*ratio2 (parens: a trick, not kept);
-   1450*(..)*ratio2 / ratio2*(..)*1450 / (..)*1450*ratio2 as one fade = control; 1450.0 double 54; a k
-   local 57. Left as in prior: frame 0x74 vs 0x78 (v as padded 16-byte slot before pos), the dirZ copy
-   placement. prior: match-deep 2026-11-14: draft 142 -> 50 ins. Levers that moved: pos.w stored as an int
-   0 (CANNONROT, 99 -> the zero web in ebx from the zero block on, as the original); d as a 16-byte
-   D3VECTOR4 (its slot packs with ratio and the qword temps at the original's 0x14); the d copies after the
-   v.x statement (xy9: fpu 55 -> 23). No lever: ai_FloatOne / ai_FloatZero objects (= same distance),
-   recoil x,z,y order, wimpel add order. Left: (1) frame 0x74 vs 0x78: the original has v at 0x24 as a
-   16-byte slot (hole at 0x30) before pos at 0x34; v as D3VECTOR4 gives 0x78 but pos (count 36) then opens
-   its slot before v (27), every shift 162+ ins; splitting pos into rot / w locals (function or block
-   scope) does not share slots. (2) the dirZ copy: the original copies sc->dirZ to its slot (0x1c) after
-   the d2_GetObjValue call and forwards dirX / dirY; ours forwards all three in the 50-ins form, the copy
-   only ... */
+   the scene position */
 void ai_CannonCamera(CANNONSCENE *sc) {
   CANNONROT pos; /* the rotations, then the camera position */
   D3VECTOR v;    /* the aim direction, then the camera rotation */
@@ -1049,30 +1030,7 @@ struct SBBANK;
    building's spreads (gv_CannonScatter, ai_ScatterShot along side / up), the salvo fired (gv_FireShots with
    gv_SalvoCharge) and its slot awaited (pump 0x20007). Then one LOCATIONS\DOMIZIL\KANONE1.esc script per ball
    runs at the barrel's object (sc->obj8c[sel]) with its offset (x, y, z) and the "Explosion" sound plays (the
-   variation 3 for one ball, 2 for two, 1 for three)
-   @deep s87 460 -> 370 ins: the ai_FireCannon form - per-case block vectors (case 0 {v1}, case 1 {w, v2},
-   case 2 {v1, t}; v3 / v4 at function scope; v2 = w + pos then v3 = w + pos, the sums as CSEs) and the
-   ball read through g = gv_CannonItemFactor(rec); bl = &ai_CannonBalls[a] (the original forms the a * 12
-   index after the call). Left: slots 464 (all offsets), fpu 54, code 28. The frame is the whole rest: the
-   original packs S1 = fwd + case-1 v2 + case-2 t at 0x1c, S2 = case-0 v1 + w + case-2 v1 at 0x30, up alone
-   at 0x94; ours puts up, v2 and the case-0 v1 in one slot. c2frame: up (9 refs: 3 copies, 6 reads) is
-   listed before v2 (8) and case-0 v1 (6), opens its slot, and both join it (newest compatible: up is dead
-   in cases 0 / 1). Probe: up.x/y/z * -3 read from sc->up (up 6 refs) gives exactly the original frame and
-   94 ins (fpu 48, regs 46 from the sc reads), so the frame is a count / liveness question on up vs v2 /
-   case-0 v1. Tried: vectors shared across cases in a block around the chain (v1 c0+c2 and v2 c1v2+c2t:
-   frame order right but t becomes address-taken, fpu 108-125), fn-scope merges (FFFFF, frame right, fwd.x
-   then in memory), D3VECTOR types for fwd / side / up (8), struct copies `X.v = sc->Y` (8, counts
-   unchanged), climb round 1 from the block form (best moves v1.x = fwd.x * 50 below y / z: other code).
-   Next: an ordinary form in which v2 has >= 9 and the case-0 v1 >= 9 counted refs (ties go to the earlier
-   one) or up is live in cases 0 / 1, with the case-2 t not address-taken. prior: 476 -> 460 ins: the six
-   vectors fwd / side / up / p1 / p2 / p3 as D3VECTOR4 (the original's frame 0x1cc with a 4-byte hole
-   behind each; the frame now equal), copy order fwd x,z,y / up z,x,y (2591 copy orders: best 460). Left
-   (code 276, fpu 166): the x87 stack allocation of the t / p chains (the original keeps a base component
-   with fld st(0) / fst and int-copies one per case), and the ball index a * 12 the original computes after
-   gv_CannonItemFactor (ours before the call into edi). Tried: ball pointer local (500 / 488), size first,
-   8 spellings of the charge expression (one code), any D3VECTOR4 subset (64; all six best for the frame)
-   (tiebreak: not measured (dcp headers sample ai_CannonExplosion)) prior: x87 stack allocation and the a *
-   12 ball index (the original computes it after gv_CannonItemFactor) are left */
+   variation 3 for one ball, 2 for two, 1 for three) */
 void ai_CannonExplosion(CANNONSCENE *sc, AIBLD *rec) {
   SHOTREC shotA;
   SHOTREC shotB;

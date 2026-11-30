@@ -207,37 +207,7 @@ int gm_Season(GMDATE *d) { return d->year % 4; }
 /* 0x4fe350, the season of the clock c (day % 4) */
 
 int gm_ClockSeason(AITIME *c) { return c->year % 4; }
-/* 0x4fe370, builds the building lookup tables: gm_ClassBuilding (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBuilding (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class
-   @deep match-deep s81: the race is len (prio -69) against the objs pointer IV k#1d6 (-84) for ebx in pass
-   1: the original keeps len in memory (mov ebx,[len]; inc ebx; mov [len],ebx in the count loop, idiv
-   [len]), gives ebx to the objs pointer, edx to the zero (run / len / k stores) and ebp to i. c2trace
-   --prio: len gains +32 from its arm def in the block of run = 0; cur = kind; len = 0; j = i (P 8: run
-   kind cur len i j const0 const0x58) and +40 each from the count loop body (P 5) and the division block (P
-   5); k#1d6 gets +8 / +24 / +32 from the nslots guard, the 0xffff test (P 3) and the latch (P 4). Any form
-   that drops len below k#1d6 gives the original allocation: run = 0; cur = kind after the count loop (44
-   ins, with the top order memset, len, fill, run = 0, class entries, cur = 0x58: 42; but the original
-   stores them before the loop), u = bt->objs[k] & 0x7fff before the 0xffff test (12 ins: only the and /
-   mov esi above the cmp, the top len / run store order and two scheduling pairs left; the original
-   computes u after the je), the count loop as while (j < 0x58 && ai_BTypes[j++].kind == kind) (44: other
-   loop code), unsigned char len (22: byte ops). The top order memset, len, fill, run, class entries, cur =
-   0x58 (cur from the fill eax as the original) is right in all of them. No lever (= the RCLJ base, top
-   order applied, 66): the count loop as break / do / pre-increment / len += 1 / == cur / j separate, the
-   0xffff test as (short) -1 / (unsigned short)-1 / !(==) / doubled, u through a copy (74 / 83), u / k / i
-   / run / cnt / base / kind / cur types, the division split into cnt steps, kind2 before cnt = 0 (83), the
-   arm store orders (only stores after the loop move it). flip.py (want idiv DWORD PTR, base RCLJ): 20 of
-   206 mutants flip, all meaning changes except the u swap. climb 4 rounds from RCLJ: nothing. Open: a
-   plain form that adds two candidates to the 0xffff test block or the k latch (k#1d6 +12 net each), or
-   removes two from the arm block, without moving code. prior: 119 -> 66 ins, frame now equal: the
-   decompiled pointer walks (p += 0x24d, q walks, the slots pointer) as plain index loops over ai_BTypes[i]
-   with an AIBTYPE pointer bt and kind / kind2 locals (VC6 makes the bt IV and the objs pointer itself: 119
-   -> 76), the init order memset, len, cur, fill, class entries, run (360 orders: 76 -> 74), the class run
-   as base += cnt * run / len (the original adds into base's register: 74 -> 66). headers sample:
-   insensitive. Read: the original keeps the zero in edx (run / len / k stores, re-zeroed after the slot
-   loop), i in ebp and bt in edi with slot copies, the objs pointer in ebx, and run / len / cur / k / kind2
-   in slots; ours gives len ebx (c2trace: len prio -61 takes the last free register) and keeps i and the
-   objs pointer in memory. Tried: q pointers in either inner loop (84-109), an id local for the slot value
-   (74 / = control), a slots pointer local (104), bt after kind (= control), the expression written twice
-   (= base +=). Left: the zero / len / i / objs-pointer allocation (tiebreak: insensitive) */
+/* 0x4fe370, builds the building lookup tables: gm_ClassBuilding (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBuilding (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
 
 void gm_InitBuildingTables(void) {
   int run, len, i, j, k, u, base, cnt;
@@ -791,21 +761,7 @@ void gm_RandomMarketShake(int unused) {
     }
   }
 }
-/* 0x4ff550, the daily price update of the player p at the clock t: the date's year and month are interpolated in the player slot's two yearly tables (GMPOINT, at +0x64 and +0xb4) into the block's two indices, each scaled by its factor / 1000; then for the 0x55 goods records the demand moves halfway to gm_GoodsDemand (not for the kinds 0x17 / 0x25), the stock is gm_GoodsStock for the own player and the base stock for the others, the price is gm_StockPrice, a record with the byte +0x40 set takes its stock as demand, and the four counters +0x10 .. +0x1c are cleared; without a network game the market syncs (gm_SyncMarket) and shakes (gm_RandomMarketShake)
-   @deep match-deep s80 (short look, 37 ins, size 887 vs 866: the proof says same behaviour, the size is
-   the per-arm p*17 and copies). Read: the original hoists p*17 (mov eax,ebp; shl eax,4; add eax,ebp) above
-   cmp ebx,edi because every arm STARTS with it in the IL (head hoisting of identical leading code, as the
-   s79 push hoist); ours starts arm 2 (k > 0) with its A[k-1] CSE loads, so nothing is hoisted. Rounds =
-   control: an int *di = &gm_StockBlocks[p].demandIndex taken at the head of each arm (all 7 masks); named
-   lo / ly locals for A[k-1] (arm 2: control; arm 1: 126). climb round 1: only 61 mutants (the macro text),
-   nothing. Next: what puts the store address before the CSE definitions of arm 2 (c2dag on the arm, the
-   CSE def position), e.g. A[k-1] already referenced in a dominating block. prior: s42: the hoisted p*17
-   (&gm_StockBlocks[p]'s index) above cmp ebx,edi is common code of the three inner table-A arms (all store
-   to gm_StockBlocks[p].demandIndex): VC6 hoisted it in the original, ours computes it per arm. The inner
-   arms as one ternary (year == A[k].year ? .. : k > 0 ? .. : A[0].value) or only the last two as a
-   ternary: 244 / 266 ins, frame 0xc (the whole function's allocation moves). Earlier rounds (see prior)
-   stand. Next: c2dag / flip on what makes the destination address anticipated in the k > 0 test block (the
-   else-if test block computes nothing of it in ours). */
+/* 0x4ff550, the daily price update of the player p at the clock t: the date's year and month are interpolated in the player slot's two yearly tables (GMPOINT, at +0x64 and +0xb4) into the block's two indices, each scaled by its factor / 1000; then for the 0x55 goods records the demand moves halfway to gm_GoodsDemand (not for the kinds 0x17 / 0x25), the stock is gm_GoodsStock for the own player and the base stock for the others, the price is gm_StockPrice, a record with the byte +0x40 set takes its stock as demand, and the four counters +0x10 .. +0x1c are cleared; without a network game the market syncs (gm_SyncMarket) and shakes (gm_RandomMarketShake) */
 void gm_UpdatePrices(unsigned p, void *t) {
   GMDATE d;
   int year, n, k, a;
@@ -1025,28 +981,7 @@ extern AIOBJ *gm_QueryCursor;
 extern int gm_QueryDepth;
 extern AIOBJ *gm_QueryChildStack[20488];
 
-/* 0x4ffcc0, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on gm_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none
-   @deep 155 -> 153 ins: the criteria as four plain tests with an ok flag (if (ok && ..), if (!ok) m = 0)
-   instead of the goto no chain - same code as the goto-only sequence, and it ends the cross-jumped
-   stack-push tail (tail 66 -> 0). Left: the register rotation, all from m: c2trace gives m prio 12 (avail
-   edx ebx), below the cursor->list temps temp#e5 (prio 16 / 28 / 40, the first push and the two list
-   steps, where m is live for the loop-top test) which take ecx first, so m gets dl and the constant 0
-   shares edx (cmp cl,dl / mov [gm_QueryFirst],dl); the original has m in cl, the list temps in edx / esi,
-   res ebx, gm_QueryOwnerNo bp, depth edi. With that, the mismatch block (xor cl,cl; jmp) still sits inline
-   before the scan-all test where the original puts it after the scan-all arm (branch 1). Tried (= code): m
-   unsigned / declaration order / init order / init after the test / the cursor returned / m set before the
-   loop; while condition with && !m; m != 0; the first push in two statements; GM_GOOD for the kind; nested
-   if-else form (125 ins but code 105, other shape). Insensitive (four probes). (tiebreak: not measured
-   (dcp headers sample gm_QueryNext)) prior: read the whole function against 0x4ffcc0..0x4ffe83 and
-   reconciled every statement: the first-step push of the cursor's child list, the scanned < count loop
-   with the cursor / match break, the empty-record skip, the four criteria in the original's order
-   (prototype, objId at +2, the owner number as an unsigned short against 0xffff: the imm16 'cmp bp,
-   0xffff' now matches, the prototype kind byte with sete), the scan-all step and the list step with the
-   child stack (gm_QueryDepth is the global the original caches in edi and reloads after the call). Tried:
-   the criteria as a goto chain, as an if/else with the no: label, as nested ifs with three else m = 0
-   (worse, 473 bytes), the no: block placed after a continue (identical object: VC6 normalizes it), the
-   null check before the res / m init (worse). What remains: (1) the original's mismatch block 'xor cl,cl;
-   jmp 0x4ffddb' sits out of line at 0x4ff... */
+/* 0x4ffcc0, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on gm_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none */
 
 struct AIOBJ *gm_QueryNext(void) {
   AIOBJ *res;
@@ -1312,32 +1247,7 @@ int gm_FreeList(AIOBJ **list) {
   }
   return 0;
 }
-/* 0x500190, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure
-   @deep match-deep s83: confirmed the lever and narrowed what is left. `AIOBJ *volatile last;` (a probe,
-   not kept) gives the original's frame 0x434 and 107 ins: the whole top part (zero inits, holder lookup,
-   the tail walk with last stored per step and reloaded, the record fill, sprintf, the switch head) is then
-   the original's except the order of the first two zero stores (o / b), so the original's last is a memory
-   variable and everything up to the cart case follows from that. What is left behind it, all in the cart
-   case: the dummy ternary (the original: je; push 0; jmp; mov ecx,[ebp+0x61]; push ecx: the ternary pushed
-   per arm, ours computes it into eax first), the pos copy from home->object (the original reloads
-   home->object per field into rotating registers), the lea / push order of d3_PointToWorld's &pos /
-   &dummy->pos, and the util_Random model chain (block order; the M9 lines are its alignment), plus one xor
-   edi,edi placed after the load object's call. Why last is memory in the original is open: it is not
-   address-taken in the original's code (the cart case's gm_FindById gets &b / &o / &c, the same slots as
-   at the top); the walk forms tried (last = *list; while (last->next) last = last->next; / a for over last
-   / while (it) / *list tested first) are = control or 152, and the static &last probe costs 171 by its own
-   effects. Next: a plain reason for last to be memory-homed (a use of last far below that keeps its web
-   alive across the cart case, an address taken in a form the original folds), then the cart-case hunks on
-   top of the volatile probe. prior: size queue s19 (raw 1995, padded 2000 vs 2016): the frame's extra slot
-   is last in memory. The original zeroes b / o / c / last at [esp+0x10..0x1c] from ebx (last = 0 is the
-   fourth store), stores last per walk step and reloads it for last->next = r; ours gives last edi
-   (c2trace: last#1 prio 16, 2 refs, edi free in the walk in both). A probe making last memory-homed ({
-   static AIOBJ **pp; pp = &last; }) gives the original's frame 0x434 (171 ins: slots 216 from the probe's
-   own effects, regs 76 -> 12, code 97 -> 61), so finding why the original's last has no register is the
-   lever. No lever (= control): last = 0 first or dropped, the walk as while / for, the load object written
-   into last or it (separate webs). The walk as 'while (it) {last = it; ..} if (last != 0) {..} else {..}'
-   (same meaning, last = 0 reaches the test) gives raw 2003 (padded 2016) but 189 ins and not the
-   original's *list test first: not kept. */
+/* 0x500190, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure */
 AIOBJ *gm_CreateObject(int id, int proto, int n) {
   AIBLD *b;
   AIOBJ *o;
@@ -1997,31 +1907,7 @@ void gm_SetCapacities(AIBLD *b) {
     o->cap[0] = k->roomCapOnly;
 }
 
-/* 0x501580, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance
-   @deep match-deep s82 (no gain): read of the frame order against c2frame: the original orders the 4-byte
-   slots n (-4), zp, j, the k temp, the names IV, bt, any (-0x1c) and the arrays cand, names, dbg, err, so
-   in the original any has only 2 memory references (the top store and the load into edi before the objs
-   loop: its loop piece is a register) and n at least 5; ours any 4 (all memory), n 4, and dbg counts 3 (a
-   sprintf argument at function scope; err, a block local of the same sprintf, counts 1). c2trace: any#1 is
-   split alone (only esi free, b takes it); its loop piece any#2 holds only the lines of any = 1 (first
-   test) and any == 0 (prio 6 sav 0), the any = 1 before gm_AllocRaum is cut off by the call; 98 basic
-   blocks, so no bulk split (100+). Rounds: an unused label before every statement (109) and a second label
-   with the first before the objs loop (108): no position gives the any load (mov edi,[any]); the label
-   inside if (n != 0) that gives cmp dx,bx changes the meaning (82). Three repeated b->type == 0x26 tests
-   (to reach 100 blocks) fold away: = control. Open: what gives any a loop register piece across the
-   gm_AllocRaum call (a 100+ block count with regions, or one more loop reference), and why dbg ranks below
-   names. prior: 145 -> 103 ins (bytes 1147 -> 552): bt = base + k computed BEFORE b->type = k (the
-   move-line round: base now in edi, k in edx, the whole prologue and early returns equal), g =
-   (&ai_Goods[id]) read at both type tests (the materialized address), u = bt->objs[i] index loop. Left:
-   (1) the objs loop: the original keeps any in edi (loaded from its top slot before the loop) and the
-   objs[i] IV in the slot [ebp-4] shared with n, with the zero constant in ebx (cmp dx,bx, re-zeroed at the
-   latch); ours gives the IV edi and leaves any in memory (c2trace: the IV piece temp#1a2 prio 168, any's
-   loop piece prio 6 sav 0 UNPROFITABLE; any's whole range crosses the AI_ZERO asm block and has only esi,
-   which b takes). Moving any = 0 to just before the loop gives 38 ins with the loop right but drops the
-   original's top store (frame 0x718), so it is not the original's text; every other position of the init,
-   continue / for-condition / nested-else forms: same code. (2) frame order dbg / names swapped (c2frame:
-   dbg count 3 dens 11, names 2 dens 2; err / cand at function scope: no lever). Insensitive to the
-   declaration set. (tiebreak: not measured (dcp headers sample gm_CreateBuilding)) */
+/* 0x501580, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
 AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   AIBLD *b;
   AIBTYPE *base;
@@ -2725,24 +2611,7 @@ void gm_ShowBuildingObjects(AIBLD *b) {
       gm_ShowSlotObjects(b, l[i], b->owner);
   }
 }
-/* 0x502eb0, lists the characters working in the building b (their building, bld, is b) into out and returns their number (also out[0]): out[1 ..] (0xc) those with the title of the kind's first job rank (+0x22f), out[0xd ..] (0xc) of the second (+0x230), out[0x19 ..] (0xc) the others, out[0x25] the one whose job is one of the kind's two jobs (+0x223 / +0x224, both set); the lists are filled with 0xffff
-   @deep size queue s20: 74 -> 54 ins (raw 291 -> 292, padded 304 both; the original 283): the init order
-   fill 1, p1 = out + 1, n = 0, fill 2, p3, out[0x25], p2 (2520 orders of the seven init statements,
-   climb.py round 2 found the n / p1 move) puts n into out's dead argument slot (mov [esp+0x24],0 / inc
-   dword ptr [esp+0x24]) as the original: n is memory-homed because its = 0 stands before the second fill
-   (live through it). Left: k still takes ebp (c2trace: k#1 prio 27, p3#1 -9 with one loop reference), the
-   original keeps k in [esp+0x18] (reloaded into ecx per iteration) and p3 in ebp (the second fill's dest:
-   mov edi,ebp); the fills written through p1[j] / p3[j] (630 orders) are worse (81+); k inline as the
-   ai_BTypes expression is not hoisted (85). prior: 98 -> 74 ins: the 0xffff fills as plain out[1 + j] /
-   out[0x19 + j] loops with the list pointers set after them and the kind pointer first (out then takes edx
-   as in the original). headers sample: insensitive. Read: the original keeps the title IV in esi, i in
-   edi, p3 in ebp (sharing the second fill's lea), byte temps in ebx, out in edx, and k / p1 / p2 in slots
-   with n in out's argument slot (inc dword ptr); ours still gives k ebp (c2trace: k prio 27 above p3's -9,
-   k lives through every arm unreferenced but still outranks the pointers). Tried: index counters out[1 +
-   n1++] (same 74), pointer fills p1[j] / p3[j] with k first (840 orders of the init statements: best 95),
-   the arm stores split into *p = id; p++ / p[0] = id; p += 1 (one code), p / n init orders and k after
-   them (48 variants, best = 74). Left: k must lose its register to p3 (a priority question), the slot
-   pairing that follows from it (tiebreak: insensitive) */
+/* 0x502eb0, lists the characters working in the building b (their building, bld, is b) into out and returns their number (also out[0]): out[1 ..] (0xc) those with the title of the kind's first job rank (+0x22f), out[0xd ..] (0xc) of the second (+0x230), out[0x19 ..] (0xc) the others, out[0x25] the one whose job is one of the kind's two jobs (+0x223 / +0x224, both set); the lists are filled with 0xffff */
 int gm_ListWorkers(AIBLD *b, int *out) {
   int i, n, j;
   unsigned char *k;
@@ -2921,33 +2790,7 @@ void gm_FreeObject(AIOBJ *obj) {
     gm_RemoveOwned(&bld->objList, obj->objId);
 }
 
-/* 0x503530, the permission bits of the character p in the building b (or, without a building, for the object obj or the character c): what he may do there, by the class byte of the building's type record (a case per class: the master (+0x25) and the owner (+0x27) compared with p, the six job bytes at +0x223 of the type record searched for the job of p in the type (gm_TitleJob); class 0x1d is ai_PermissionBits1d). Bits seen: 0x1 enter, 0x800 led by p (c's building is owned by p), 0x4000 / 0x5000 / 0x2200 granted per object and job; the exact meaning of each bit is open. With gm_AllowAll everything is allowed (-1, -2 for the classes 3 / 0x21); a building without owner (0xffff) allows nothing
-   @deep match-deep s80: 38 -> 34 ins (climb round 1): the no-building fallback as if / else (else if (ot
-   == 0xfd) v = 0x4001; else v = 0xffffffff;) instead of the ternary: fixes the or ebp,0x2200 tail (now
-   kept in case 0x13 as in the original). The obj = o alias dropped (the parameter is obj; same code).
-   Left: one placement only, the reload of b + the obj test block J (mov ebx,[esp+0x1c] .. or ebp,0x4000;
-   jmp) laid after case 0x17 (ours) where the original lays it after case 10 (0x1c falls into 10, 10 falls
-   into J). Mechanism read: in every IL stage (c2tail --il pre / merge / post) J is the LAST block (behind
-   the no-building arms, a jmp in front of its reload, so nothing falls into it); with xjump skipped
-   (c2pass --skip 0x1070a91d) J stays last, skipping 0x1070a928 / move / pair changes nothing. xjump merges
-   the reload copies (mov ebx,[b] at the ends of 0x17, 1/3/f, 0x1c/10, in that order: merges 1, 3, 4) into
-   the copy in front of J, and J then lands behind the FIRST of them (0x17); the original has it behind the
-   last (case 10). Rounds, all = control: the empty case 0x1b/0x1d group and a default: label at every
-   switch position (42); flags for every ||/&& test (k = A || B; if (k)) at the 7 sites, all 127 subsets
-   (the s80 gm_ForfeitEstate lever does not reach a switch case); v = 0 / btype = 0 order; switch
-   (btype[0]). Moving whole case groups first / last: the layout follows the source case order and every
-   other order is far worse, so the order is right. climb round 1 on the 34 text: nothing. Next: why xjump
-   takes 0x17's reload first (its jump list order; a toy switch with three reload exits under c2tail
-   --tries), or what makes 0x17 / 1/3/f end without their own reload copy. prior: match-deep 2026-11-14:
-   draft 42 -> shape 38 ins. Fixed: no goto fin (the obj == 0 exits of the cases 0xb.., 1/3/f, 7 and the
-   no-building branch written as obj != 0 conditions; VC6 threads the known obj test, shape, all four
-   needed), the job scans as plain for loops (= the do-while code). Left: the same two placements as
-   before: the split reload of b (mov ebx,[esp+0x1c] + the object test) laid out after case 0x17 (the
-   original: after case 10), and the cross-jumped or ebp,0x2200 tail kept in case 7 (the original: case
-   0x13). Tried: for loops with the zero test in the condition = control, case 0x1c as its own v = 1 body
-   (no fall-through) = control; flip.py (want case 10 falling into the b reload): 0 of 804 mutants. headers
-   sample not run (the tie-break line says four probes insensitive). (tiebreak: not measured (dcp headers
-   sample gm_PermissionBits)) */
+/* 0x503530, the permission bits of the character p in the building b (or, without a building, for the object obj or the character c): what he may do there, by the class byte of the building's type record (a case per class: the master (+0x25) and the owner (+0x27) compared with p, the six job bytes at +0x223 of the type record searched for the job of p in the type (gm_TitleJob); class 0x1d is ai_PermissionBits1d). Bits seen: 0x1 enter, 0x800 led by p (c's building is owned by p), 0x4000 / 0x5000 / 0x2200 granted per object and job; the exact meaning of each bit is open. With gm_AllowAll everything is allowed (-1, -2 for the classes 3 / 0x21); a building without owner (0xffff) allows nothing */
 unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
   unsigned char *btype;
   int i;
@@ -5334,36 +5177,7 @@ extern JOBTALENTS gm_TitleTalents[0x24]; /* 0x61a8c8 */
    also its player record and, for 5 / 7, the first free v054 0x59a .. 0x5a1) or a character number and a random
    family name. Then a random first name by sex, the life values (f014 by chance or from the parents, f01c 1000 aged
    down to its age), the head (gm_ChooseHeadIcon), the job reset (ai_ResetJob) and, for the kinds 2 / 3 / 4 / 0x13,
-   0x2a more of a random one of the skills 2 .. 4
-   @deep Session 2: kept (all meaning-equal): the life step as '{ float d = life / l; l = l - life + d; }'
-   (the original divides first, fxch, fsub on l: fpu hunks of both life loops gone; every one-expression
-   spelling = control or no fxch); the avatar arm's life loop with its own block local 'float life';
-   '(float)(1.0 - f)' in the mood and the skill mix (fld 1.0; fsub st,st(1); fmul mem / fimul: fpu hunks
-   gone; operand orders, 1.0f, (1 - f), double casts = control or worse). 256 -> 224 ins. FRAME (dcp frame
-   pairing, c2frame walk names): orig 0x10 = {f, mx2-arm and mx1-arm fild temps, avatar r, rr fild temp,
-   p1-p2 esi spill of the best-skill loop}; 0x14 = {p2}; 0x18 = {a (both arms), mood-loop down counter,
-   c-p1 temp of the skill loop}; 0x1c = {p1, final life, avatar f010 / w00a fild temps} (= ours); 0x20 =
-   {-0x80-p1 temp, f010 fild temps} (= ours); 0x24 = {p2-p1 diff temp, avatar life}; 0x28 idx; 0x2c mx2;
-   0x30 mx1; 0x34 fimul temps. A hand simulation of the packer (list order, each local joins the newest
-   lifetime-compatible slot) reproduces OURS exactly and reproduces the ORIGINAL with the list order p2,
-   idx, diff, life_av, counter, c-p1, a, mx2, mx1, f, p1, life_fin, (count-2 temps as now): i.e. in the
-   original life_av / counter / c-p1 / a are listed before mx1 / mx2 and f after them, which the counts as
-   they are now (mx 4, a 4, life_av / counter / c-p1 / f 3) cannot give: some of these counts differ in the
-   original (find which statement adds or drops a reference). Float locals are packed by symbol: the
-   partition {a both arms}, {life avatar}, {life final}, {f} is the original's (27 partitions tried, cc16,
-   only trade slots for regs); int renamings (r / mx1 / mx2 to other ints) = control unless the target has
-   its own memory piece. No lever: || merge of the child-place ifs (drops a store copy the original has),
-   block-local r / l / n, ai_CharCount++ at every position (the load stays after the memset when moved
-   below it; memset(c) / int loop fill = memset), ++ / += forms, c = &ai_Chars[idx] at every position,
-   picture = partyId = -1 chains and unsigned spellings, a named int local for p->relatives[k] (= control),
-   mx1 = mx2 = 0 at every position before the best-skill loop (before the mood13 lines moves the stores
-   above the call: wrong). flip.py: 0 hits for 'mov ebx, DWORD PTR _ai_CharCount', '_a$ = -1056', '_f$ =
-   -1064'. climb.py: its best rows all change the frame size (0x424, 'stack offsets aligned') or the
-   meaning (short / unsigned locals, relatives[1] into the else arm): none usable. Left besides the frame:
-   init block (orig: ai_CharCount web in ebx loaded before the memset, stored after id = 0xffff; c2trace:
-   ours UNPROFITABLE sav -4 refs 4; the -1 constant no candidate in the original: v210 immediate,
-   picture/partyId via 'or eax,-1'; ours -1 in edi across sprintf), p2 reload placement in the p2 child
-   loop, mx1 compared from memory in the skill loop. */
+   0x2a more of a random one of the skills 2 .. 4 */
 unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
                                   struct AIBLD *a5, unsigned a6, int a7,
                                   int a8) {
