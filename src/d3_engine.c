@@ -279,8 +279,8 @@ void d3_ProjectMesh(D3OBJECT *obj) {
 void d3_SetupFrustum(void) {
   D3MATRIX m;
   D3VECTOR rot;
-  float a, b, na, nb, s, c;
-  double ta, tb;
+  float a, b, na, nb;
+  double ta, tb, s, c;
   unsigned int i, bits;
   int n, k;
   D3CLIPINFO *info;
@@ -295,20 +295,21 @@ void d3_SetupFrustum(void) {
   d3_Planes[3].x = 0.0f;
   d3_Planes[3].w = -2e-6f;
   rot.z = 0.0f;
-  ta = atan2(d3_HalfW, d3_ScaleX);
-  d3_FovX = a = (float)ta;
+  d3_FovX = a = (float)(ta = atan2(d3_HalfW, d3_ScaleX));
+  s = sin(ta);
   d3_Planes[0].x = (c = cos(ta));
-  d3_Planes[0].z = (s = sin(ta));
+  d3_Planes[0].z = s;
   d3_Planes[1].x = -c;
   tb = atan2(d3_HalfH, -d3_ScaleY);
   d3_Planes[1].z = s;
   d3_FovY = b = (float)tb;
+  s = sin(tb);
   d3_Planes[2].y = (c = cos(tb));
-  d3_Planes[2].z = (s = sin(tb));
+  d3_Planes[2].z = s;
   d3_Planes[3].y = -c;
+  d3_Planes[3].z = s;
   rot.x = nb = -tb;
   rot.y = na = -ta;
-  d3_Planes[3].z = s;
   d3_MatFromAngles(&rot, &m);
   d3_Frustum[0].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
   d3_Frustum[0].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
