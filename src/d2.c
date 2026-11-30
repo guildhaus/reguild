@@ -4628,11 +4628,10 @@ int d2_OpenForm(short x, short y, char *name) {
         pww = &d2_Wins[pw];
       }
       if (d2_Forms2[i].parent != 0)
-        win = d2_CreateChildWindow(r->x - pww->x, d2_Forms2[i].h.y - pww->y, d2_Forms2[i].h.w, d2_Forms2[i].h.h,
+        d2_Views[view].wins[i] = d2_CreateChildWindow(r->x - pww->x, d2_Forms2[i].h.y - pww->y, d2_Forms2[i].h.w, d2_Forms2[i].h.h,
                                    d2_Forms2[i].h.flags, pw);
       else
-        win = d2_CreateWindow(r->x, d2_Forms2[i].h.y, d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags);
-      d2_Views[view].wins[i] = win;
+        d2_Views[view].wins[i] = d2_CreateWindow(r->x, d2_Forms2[i].h.y, d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags);
       if (d2_Forms2[i].bg[0] != 0)
         d2_SetBackgroundTexture(d2_Forms2[i].bg, d2_LastWindow);
       if ((d2_Wins[d2_LastWindow].flags & 1) && d2_Forms2[i].alpha == 0.0f)
@@ -4642,11 +4641,10 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
-        win = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
+        d2_Views[view].wins[i] = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
                                    d2_Forms0[i].h.flags, pw);
       else
-        win = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
-      d2_Views[view].wins[i] = win;
+        d2_Views[view].wins[i] = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
     }
     ww = &d2_Wins[d2_Views[view].wins[i]];
     if (ver == 2) {
