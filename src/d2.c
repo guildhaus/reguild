@@ -4697,9 +4697,12 @@ int d2_OpenForm(short x, short y, char *name) {
         continue;
       }
       if (r->type[k] == 0x41) {
+        int w, h;
+
         fl = (unsigned char)r->kind[k];
-        o = d2_WinOpenInput(r->ix[k], r->iy[k], (r->kind[k] >> 8) & 0xff, (r->kind[k] >> 16) & 0xff,
-                            fl, win);
+        w = (r->kind[k] >> 8) & 0xff;
+        h = (r->kind[k] >> 16) & 0xff;
+        o = d2_WinOpenInput(r->ix[k], r->iy[k], w, h, fl, win);
         d2_Objs[o].buf = &d2_Views[view];
       } else if (r->type[k] == 0x45) {
         fl = (unsigned char)r->kind[k];
