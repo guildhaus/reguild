@@ -3191,7 +3191,7 @@ exe	0x0050dc30	init_LoadBuildingScene	f3init	byte	readable
 exe	0x0050e0d0	init_StartNewGame	f3init	byte	readable		
 exe	0x0050e330	init_CreateOpponents	f3init	byte	readable		
 exe	0x0050e5a0	init_PlaceOffices	f3init	byte	readable		
-exe	0x0050e690	init_CreateStartCharacters	f3init	draft	readable	deep	
+exe	0x0050e690	init_CreateStartCharacters	f3init	byte	readable		
 exe	0x0050f0b0	init_CreateOpeningObjects	f3init	byte	readable		
 exe	0x0050f340	init_StockMarketStalls	f3init	byte	readable		
 exe	0x0050f570	init_Betrieb	f3init	byte	readable		
@@ -3217,7 +3217,7 @@ exe	0x00511bc0	init_FillMarkets	f3init	byte	readable
 exe	0x00511c70	init_GiveFirstPlayerBuildings	f3init	byte	readable		
 exe	0x00511dc0	init_ObjectSceneUniverse	f3init	byte	readable		
 exe	0x00511e60	init_BuildingSceneUniverse	f3init	byte	readable		
-exe	0x00511f20	init_SyncSceneObjects	f3init	draft	readable	deep	
+exe	0x00511f20	init_SyncSceneObjects	f3init	byte	readable		
 exe	0x005124d0	init_LoadTypeBScene	f3init	byte	readable		
 exe	0x005124f0	init_LoadShopScript	f3init	byte	readable		
 exe	0x005126a0	init_SoundObjectHook	f3init	byte	readable		

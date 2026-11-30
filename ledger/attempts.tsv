@@ -68,7 +68,7 @@ exe	0x0047edb0	ai_EvaluateProduction	1
 exe	0x00480e70	ai_CalcMeisterWache	1
 exe	0x004817a0	ai_CalcAngriff	1
 exe	0x00484a60	ai_EvaluateProductionGypsies	1
-exe	0x00489870	ai_SendFreeSpies	1
+exe	0x00489870	ai_SendFreeSpies	2
 exe	0x0048a4d0	ai_MeisterTrade	1
 exe	0x0048bc80	ai_MeisterTradeAllgemein	1
 exe	0x0048f600	ai_DecideUseAlchemyItems	1
