@@ -3356,6 +3356,57 @@ copied back into short predecessors only after all of this.
 ## Loops and induction variables
 Rotation, test position, countdown, induction variables and strength reduction, pointer walk against index loop, bounds, search loops.
 
+### How c2.dll picks the base of a strength-reduced pointer (read from the compiler)
+
+The rule behind "the base sits on the wrong field" (globlopt.c; C2 13.00.9044, image base 0x10700000; found on
+d2_OpenForm, 325 -> 2 ins):
+- **Candidates.** The loop driver FUN_1074e90b runs FUN_10752255 in rounds. Each round collects every tuple `iv op
+  invariant` of the loop (FUN_1074ee63 case 1, RVA 0x4ee8c: a forward walk that pushes on a LIFO list, so the
+  temporaries are made walking the loop BACKWARD) and gives each distinct expression its own induction temporary
+  (FUN_10755154), created at the expression's LAST occurrence. One tuple level per round: `i * size`, then
+  `ARR[i].f` (index + address constant, "direct"), then anything written through a pointer variable that holds such
+  an address (`r->f` = temp + k), one round later. `r->first` (offset 0) is no add tuple: it is a use of the row
+  temporary, no candidate of its own.
+- **The merge** (FUN_107518f3, RVA 0x518f3; the compare is at 0x51aa4). The list is the preheader's inits in reverse:
+  the pointer-derived temporaries first, then the direct ones, each group in the forward order of the expression's
+  last occurrence. Leader L = the first; for each later C of the same family (same step, constant difference):
+  `uses(C) < uses(L)`: C is rewritten as L + diff, L gains uses(C) - 1; otherwise L is rewritten onto C and C goes on
+  as the leader with both counts. uses = the temporary's use list (sym+0x50), the increment counts as one. So the
+  base is the survivor of this walk; a TIE goes to the later expression. "Most referenced field", "second
+  address expression" and "last field in source order" in the entries below are each a special case of it.
+- **Consequences.** (1) To move a base, count: which expression is met first, and whether the one that must win has
+  at least the leader's uses when its turn comes. A named local for a field value read twice takes uses away from
+  that field (`idx = ARR[i].parent; if (idx != 0) .. ARR[..idx - 1]`: parent 4 -> 3 uses, the row address then
+  survives). (2) The LAST call / statement of the loop body that reads the row's first field by index puts the row
+  address last in the list, where it can no longer win: the first field through the row pointer (`r->x`) and the
+  others by index is the form with base +0. (3) A rewritten expression is re-expressed at every use (base + k):
+  two tests of that field are CSEd afterwards but NOT threaded. A kept `test reg,reg` re-test of a value loaded
+  blocks earlier means its field is not the base; with the field as base VC6 threads the second test and the frame
+  loses the slots of what the test guards. (4) Byte fields of an int member read by shifts (`(r->kind[k] >> 8) &
+  0xff`) are uses of the int's address (VC6 narrows them to `mov cl,[p+1]` / `and ecx,0xff` later); a union with
+  byte members makes each its own candidate and moves the base (d2_OpenForm's item loop: kind 6 uses against type
+  4 + 1 + 1 = 6 only with the shifts). (5) The init order in the preheader is the creation order of the survivors: a
+  family whose survivor comes from a later round (read through a pointer) is initialised after one made by index.
+- **Follow-ups seen on the same function.** A row pointer that loses its references in a call block (the fields
+  read by index) drops in allocation priority and is split instead of holding a callee-saved register; a value
+  stored in each arm (`ARR[i] = f(..)` written in both arms instead of `win = ..; ARR[i] = win` behind the if) gives
+  the pointer it is stored through one reference per arm and decides which of two pieces is served first (equal
+  priority: the later piece first); a CSE temporary below the priority of the candidate whose assignment starts
+  the bulk split is served after the split and then follows its own preference (a value loaded through a pointer
+  takes the dying pointer's register: `mov edi,[edi+0xe98]`); arguments computed into locals before a call are
+  allocator candidates, inline arguments are scratch temporaries in right-to-left order (one rover step apart).
+- **What is left when all of it is right** is the operand order of leaf sums (`[esi+eax]` against `[eax+esi]`): the
+  larger id hash first (c2ids.py). Every round of the strength reducer re-hashes the loop and makes about one
+  temporary per expression of the body (100+ in a large loop), and C1's own temporaries come in blocks of 32 ids,
+  so the ids of everything behind a loop move with the number of rounds (what is read through a pointer costs a
+  round) and with the size of the text. d2_OpenForm ends one byte off on this: the parent temporary of the
+  version-2 sum must keep (id & 0x3ff) above the view temporary's while the tail strcpy's difference temporary
+  needs (id & 0x3ff) above its C1 walker's; no code-neutral spelling tried puts both in their windows (open).
+- Tooling: `python tools/c2dag/c2base.py SRC FUNC [--variants FILE --label L] [--temps]` prints the walk (LEADER /
+  CAND with their use counts and file lines per loop; proxy c2base.c, hooks at RVA 0x5199c / 0x51a9f / 0x5191c,
+  and 0x22ab1 for every new optimizer temporary with its creating call chain). Read it before any spelling round
+  on a base hunk: it names the expression that wins and the count the wanted one is short of.
+
 ### Decompiled pointer walks that were index loops
 
 - **A byte-offset do-while over a global record pointer (`off += 0x43; while (off < 0x14f218)`) with `[off+base]`

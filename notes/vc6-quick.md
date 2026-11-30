@@ -401,6 +401,11 @@ Section names are those of `notes/vc6-matching.md`.
   the pick that differs. `python tools/c2dag/c2watch.py FILE.c [FUNC] [--lo RVA --hi RVA] [--seq]` (proxy
   c2watch.c): which code of c2.dll reads / writes a data range while a probe compiles (a PAGE_NOACCESS watch;
   default the eax / ecx / edx register table entries): how the lowering pass was found, for the next unknown table.
+- `python tools/c2dag/c2base.py SRC FUNC [--variants FILE --label L] [--temps]` (proxy c2base.c): how VC6 picks the
+  base of a strength-reduced pointer: per loop the walk over the address expressions (LEADER / CAND, use counts,
+  file lines); the last LEADER of a family is the base. The rule (the survivor of a walk in last-occurrence order,
+  a tie to the later expression, pointer-derived forms first) is in vc6-matching "How c2.dll picks the base of a
+  strength-reduced pointer": use it on any "IV base on the wrong field" hunk before a spelling round.
 - `python tools/c2dag/c2ids.py SRC FUNC --line N [--variants FILE --label L] [--acct]`: the commutative tuples of
   file line N before and after each simplification, each operand with its symbol id and sort key (the larger key is
   the first operand = the SIB base, the destination of `add a,b`); `--acct`: the function's id blocks and optimizer

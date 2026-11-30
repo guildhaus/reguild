@@ -4643,7 +4643,8 @@ int d2_OpenForm(short x, short y, char *name) {
       if (d2_Forms0[i].parent != 0)
         d2_Views[view].wins[i] = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
                                    d2_Forms0[i].h.flags, pw);
-      else
+      else /* @original x through r, the rest by index: the original's record pointer of this loop starts at d2_Forms0
+              itself (0x4743d7), which VC6 only picks when this last call does not end on d2_Forms0[i].h.x */
         d2_Views[view].wins[i] = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
     }
     ww = &d2_Wins[d2_Views[view].wins[i]];
