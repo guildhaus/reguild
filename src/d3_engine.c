@@ -858,15 +858,17 @@ void d3_SetFog(float start, float end, D3COLOR color) {
     if (start < end) {
       on = 1;
       d3_SetFogRange(start, end);
+      d3_FogStart1 = start;
+      d3_FogEnd2 = end;
     } else {
       on = 0;
       if (d3_FogOn)
         d3_SetViewport(d3_ViewW, d3_ViewH, d3_ViewX, d3_ViewY, d3_ZNear,
                        d3_SavedZFar, d3_ScaleX, d3_ScreenW, d3_ScreenH);
+      d3_FogStart1 = start;
+      d3_FogEnd2 = end;
     }
     d3_FogOn = on;
-    d3_FogStart1 = start;
-    d3_FogEnd2 = end;
     d3_fog_color.c = color;
   }
 }

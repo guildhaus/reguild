@@ -2403,7 +2403,10 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     X,[X]`); value-flow, loop, counter-type, __inline and the s72 flat-code rounds all = control. Open.
   - **A tail duplicated into an if-arm before allocation depends on the tail's size**: a scratch compile of
     d3_SetFog with only the tail varied copies it into the then-arm for 1-2 distinct stores, never for 3-4;
-    the original copies its 4-store tail, so something else made it cheap. Open.
+    the original copies its 4-store tail, so something else made it cheap. Solved: the two range stores were
+    written in each arm and only `d3_FogOn = on; d3_fog_color.c = color;` was shared: VC6 duplicates that
+    2-store tail (on stays in bl), the per-arm stores interleave with it (d3_SetFog byte; a join-position
+    round x tail orders, 60 variants).
   - Tool: a scratch harness that inserts a helper (an `__inline` function, a renamed definition with another
     parameter type) before the function and greps the listing (flip.listing) answers "does any text emit
     this instruction pattern" without the daemon; grep build/orig-asm for an odd pattern across the whole
