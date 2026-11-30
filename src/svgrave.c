@@ -475,7 +475,7 @@ void ai_GraveDetail(AIBLD *rec, GVWIN *w, int clicked, int flag) {
       x = d2_CreateWinText(0x28, y, buf, w->detail);
       d2_Objs[x].w = 300;
       d2_SetObjFont(x, 0x54);
-      sv_ValueBar(0xa0, y, item->grave->traits[k], 0x4df);
+      sv_ValueBar(0xa0, y, items[i].grave->traits[k], 0x4df);
     }
   }
   d2_Wins[w->detail].scrollY = saved;
