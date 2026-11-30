@@ -798,8 +798,9 @@ char d3s_MeshFromMap(int *rect, int stride, unsigned char *map, float *origin,
   nx = rect[1] - x0;
   nz = rect[3] - rect[2];
   p = &buf->tris[buf->ntris];
-  v = row = &buf->keys[buf->nkeys];
+  v = &buf->keys[buf->nkeys];
   pos = &d3s_Verts[d3s_NumVerts * 6];
+  row = v;
   t = &d3s_UVs[d3s_NumUVs * 6];
   add = d3d_ZEnabled ? 2.0f : 1.0f;
   o.x = x0 * cell[0] + origin[0];
