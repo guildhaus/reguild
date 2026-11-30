@@ -2093,7 +2093,7 @@ exe	0x004bdae0	rt_BuildMarkGroup	rt	byte	readable
 exe	0x004bdb30	rt_PutRouteMark	rt	byte	readable	
 exe	0x004bdc90	rt_MarkValue	rt	byte	readable	
 exe	0x004bdca0	rt_ReadMarkValues	rt	byte	readable	
-exe	0x004bdcd0	rt_ChooseGoodsDialog	rt	shape	readable	
+exe	0x004bdcd0	rt_ChooseGoodsDialog	rt	byte	readable	
 exe	0x004be180	rt_ChooseRouteGood	rt	byte	readable	
 exe	0x004be3b0	rt_ChooseTabGood	rt	byte	readable	
 exe	0x004be790	rt_OpenSlotControls	rt	byte	readable	
