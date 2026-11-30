@@ -989,29 +989,31 @@ void init_PlaceOffices(int n, int *out, int *ids) {
    gm_PlayerFactor), the office flags (field 0x1cc) and the first office of the kinds 0x23 .. 0x25, then the
    spouses of the unmarried (cm_SendRelations both ways, a child of kind 8 when the age gap is above 5), and
    eight extra pairs of the kind 3 characters. Sends the field blocks / characters over the network; returns 1.
-   @deep s87 no change (189). The t[] add loop: the original strength-reduces the index to a byte offset
-   (mov edx,[esp+esi+0x2c] / add esi,4 / cmp esi,0x78), ours keeps i * 4; every loop variable (j, k, h, w,
-   n), do / while, t[i] = t[i] + .., *(t + i), a temp for util_Random (c: 235, h: = control), i <= 29
-   (231), i != 30 / sizeof bound (191) leave it at i * 4. Byte functions with the byte-offset form
-   (grep_orig `[esp+esi+0x..]`, e.g. ai_DecideChangeProfession own[k] = gm_TitlesLeft(..) for k = 1 .. 15)
-   have a call result stored into the element, not an add. Open: what makes VC6 drop the i * 4 here
-   (another use of t in the loop? the element read before the call?). prior: match-deep 48: kept:
-   ai_FloatOne for the 1.0f of fl (resolves the open M10: the original refers to the pooled datum) and the
-   age table t[30] split from lv[10] / money[10] (the frame now puts ids at the original's 0x138; 219 ->
-   191 ins). headers sample insensitive. Tried with no change (= control): msg0 with (unsigned short) / &
-   0xffff on util_Random(2), (float) cast in the msg4 product, (unsigned char) level index; frameorder.py
-   probes: local names never move the frame (ties of references per byte are not broken by name), one ids
-   reference fewer moves ids above all office structs. t stores grouped by value: 213 vs 219 (before the
-   split). Left: frame order of kind / ob1 / ob3 / ob2 / rec (original 0xf0 kind, 0x108 ob1, 0x120 ob3,
-   0x1b0 ob2, 0x1c8 rec; ours ob1 0xf0, ob2 0x108, ob3 0x120, rec 0x1b0, kind 0x1c8: the original's
-   reference density differs), the t[] init constant registers (original eax=0x12 first, ebp=0 late), the t
-   add loop i*4 vs the original's byte offset (add esi,4 / cmp 0x78), msg0 = 2 in ebx across the office
-   loop (push ebx for util_Random(2)) where ours stores the immediate, the level reloaded from kind+8 after
-   util_Random(2) (ours keeps it in esi from the msg5 expression), the money product order
-   ((r+1)*fl)*(msg3*0.01) vs ours (r+1)*(msg3*0.01)*fl, the spouse loop's u/v/k registers (ebx/edx/ecx vs
-   ebx/ecx/edx) (tiebreak: not measured (dcp headers sample init_CreateStartCharacters)) */
+   @deep s88: 189 -> 36 ins. Kept: (1) the office level msg0 as a block local of the k loop (unsigned lvl;
+   lvl = 2; .. lvl = util_Random(2); lvl += lv[kind.level];): the split statement reloads kind.level after
+   the call as the original does (one expression keeps the msg5 read in esi), the block scope puts it in
+   v's slot as the original; (2) the final loop's 2 / random(9)+1 as block locals of its body (lvl, num),
+   so they share v's / w's slots; (3) the money product parenthesised ((r+1)*fl)*(msg3*0.01f); (4) int cnt
+   = 0 declared before t[] (xor ebp among the t stores). msg4 stays ONE function variable for the office
+   loop money (0x1c with the spouse child's 2): msg3 reuse (frame +4) and a spouse block local (joins fl's
+   slot) are wrong. Left: (a) the t add loop not strength-reduced (orig [esp+esi+0x2c], add esi,4, cmp
+   0x78); (b) after util_Random(2) the original copies the result (mov dx,ax), loads the level dword once
+   into eax, copies it to ecx and masks both separately (and ecx,0xff / and eax,0xff) and indexes lv[ecx*4]
+   / money[eax*4] separately (no shl ecx,2 CSE), lv into esi then add edx,esi; ours: one masked level, shl
+   ecx,2 shared. Casts on either index (64 products), a level local, money first, one expression: no change
+   or worse; flip.py --want money[e?x*4]: no single mutation gives it. (c) slots msg3 0x24 / fl 0x20
+   swapped against the original (equal density tie, fl opens first in the B list); (d) the spouse msg4 = 2
+   store issued after the argument pushes in the original (ours before the u->netId load). prior: s87 no
+   change (189). The t[] add loop: the original strength-reduces the index to a byte offset (mov
+   edx,[esp+esi+0x2c] / add esi,4 / cmp esi,0x78), ours keeps i * 4; every loop variable (j, k, h, w, n),
+   do / while, t[i] = t[i] + .., *(t + i), a temp for util_Random (c: 235, h: = control), i <= 29 (231), i
+   != 30 / sizeof bound (191) leave it at i * 4. Byte functions with the byte-offset form (grep_orig
+   `[esp+esi+0x..]`, e.g. ai_DecideChangeProfession own[k] = gm_TitlesLeft(..) for k = 1 .. 15) have a call
+   result stored into the element, not an add. Open: what makes VC6 drop the i * 4 here (another use of t
+   in the loop? the element read before the call?). */
 
 int init_CreateStartCharacters(int unused) {
+  int cnt = 0;
   int t[30] = {
       0x10, 0x12, 0x14, 0x18, 0x10, 0x12, 0x14, 0x18, 0x10, 0x12, 0x14,
       0x18, 0x16, 0x18, 0x19, 0x1b, 0x1d, 0x1d, 0x16, 0x18, 0x19, 0x1b,
@@ -1024,14 +1026,13 @@ int init_CreateStartCharacters(int unused) {
   AICHAR *p, *ch, *q, *u, *v;
   AMTREC rec, ob1, ob2, ob3;
   AMTKIND kind;
-  int cnt, i, n, k, j, h, w;
+  int i, n, k, j, h, w;
   unsigned msg0, msg1, msg4;
   int msg3;
   char msg5;
   char c;
   float fl;
 
-  cnt = 0;
   gm_Shuffle(4, t);
   gm_Shuffle(4, t + 4);
   gm_Shuffle(4, t + 8);
@@ -1102,24 +1103,26 @@ int init_CreateStartCharacters(int unused) {
   money[9] = 100000;
   for (k = 0; k < 30; k++) {
     unsigned short age;
+    unsigned lvl;
 
-    msg0 = 2;
+    lvl = 2;
     amt_GetOffice((unsigned char)ids[k], &rec);
     amt_GetKind(rec.kind, &kind);
     age = (unsigned short)t[k];
     msg5 = (char)(util_Random(0x2a) + ((int)(kind.level) / 3 + 1) * 21.0f);
-    msg0 = util_Random(2) + lv[kind.level];
+    lvl = util_Random(2);
+    lvl += lv[kind.level];
     w = money[kind.level];
     msg3 = gm_PlayerFactor(w - (int)(util_RandomF() * w * -0.5f), ai_OwnPlayer);
     ch = f0[k];
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer, msg3);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &msg0);
+    cm_AddFieldDelta(1, 1, 0xd, &lvl);
     if (ch->kind == 3) {
       cm_AddFieldDelta(1, 1, 0x84, &msg5);
       if (util_Random(2) != 0) {
         fl = util_RandomF() + 1.0f;
-        msg4 = (unsigned)((util_Random(8) + 1) * fl * (msg3 * 0.01f));
+        msg4 = (unsigned)(((util_Random(8) + 1) * fl) * (msg3 * 0.01f));
         cm_AddFieldDelta(4, 1, 0x1ac, &msg4);
       }
     }
@@ -1192,8 +1195,10 @@ int init_CreateStartCharacters(int unused) {
     }
   } while (u != 0 && v != 0);
   for (i = 8; i != 0; i--) {
-    msg0 = 2;
-    msg1 = util_Random(9) + 1;
+    unsigned lvl, num;
+
+    lvl = 2;
+    num = util_Random(9) + 1;
     h = cm_SendCreateCharacter(
         3, -1, -1, util_Random(4) + 0xf, -1,
         gm_TitleNumber(util_Random(0xc) + 1, util_Random(2) + 1), 0, 0);
@@ -1203,8 +1208,8 @@ int init_CreateStartCharacters(int unused) {
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                      (util_Random(0x400) + 0x200) * 0x20);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &msg0);
-    cm_AddFieldDelta(1, 1, 0x167, &msg1);
+    cm_AddFieldDelta(1, 1, 0xd, &lvl);
+    cm_AddFieldDelta(1, 1, 0x167, &num);
     cm_SendFieldDeltas();
     h = cm_SendCreateCharacter(
         3, -1, -1, util_Random(4) + 0xe, -1,
@@ -1215,8 +1220,8 @@ int init_CreateStartCharacters(int unused) {
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer,
                      (util_Random(0x400) + 0x200) * 0x20);
     cm_BeginFieldBlock(ch, ch->netId);
-    cm_AddFieldDelta(1, 1, 0xd, &msg0);
-    cm_AddFieldDelta(1, 1, 0x167, &msg1);
+    cm_AddFieldDelta(1, 1, 0xd, &lvl);
+    cm_AddFieldDelta(1, 1, 0x167, &num);
     cm_SendFieldDeltas();
   }
   hmt_Begin();
