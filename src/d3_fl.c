@@ -1336,16 +1336,16 @@ void d3fl_MakeLight(D3FLMAP *map) {
         map->ambient[1] = 255.0f;
         map->ambient[2] = 255.0f;
       }
+      iv = 0;
       step[0] = 1;
       step[1] = 2;
       step[2] = 4;
-      for (iv = 0; iv < sizeof(step) / sizeof(step[0]); iv++) {
+      for (; iv < sizeof(step) / sizeof(step[0]); iv++) {
         s = step[iv];
         size = map->size / s;
         drow = map->divide[iv];
         for (y = 0; y < size - 1; y++) {
-          p = drow + y * size;
-          for (x = 0; x < size - 1; p++, x++) {
+          for (x = 0, p = drow + y * size; x < size - 1; x++, p++) {
             int k = (map->size * y + x) * s;
 
             a = map->light[k] >> 7;
