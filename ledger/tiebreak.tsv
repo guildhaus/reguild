@@ -1491,7 +1491,7 @@ exe	0x004889f0	ai_SendJobOrders	ai	c669315bb33713d1	no	draft	sweep control=draft
 exe	0x00489300	ai_CheckFreeThieves	ai	d0d98b1bc6a71ba0	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00489480	ai_CheckFreeStaff	ai	d164b372eb14594a	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00489660	ai_SendFreeThieves	ai	4cf80947cc5cd5f1	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x00489870	ai_SendFreeSpies	ai	bf40a6dd8f8e7b87	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	c3cd2b58638aa6f2
+exe	0x00489870	ai_SendFreeSpies	ai	0f624fe32dde8931	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	cb01f9eaddcd3a1b
 exe	0x00489a70	ai_MeisterBewaffnen	ai	caf790f3f3068034	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00489cb0	ai_MeisterCollectTrans	ai	fc48929ff2945ba5	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x0048a380	ai_UnloadCarts	ai	b8325a36a27fe1d1	no	shape	control=shape p1=shape p2=shape p3=shape p4=shape	
