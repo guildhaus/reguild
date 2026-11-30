@@ -642,13 +642,13 @@ void ai_CannonCamera(CANNONSCENE *sc) {
   {
     CANNONROT pos;
 
-    pos.x = 0;
     pos.y = sc->rot.y;
     pos.z = 0;
+    pos.x = 0;
     d3_SetObjectRot(sc->obj98, &pos.v);
     pos.x = sc->rot.x;
-    pos.y = 0;
     pos.z = 0;
+    pos.y = 0;
     for (i = 0; i < 3; i++)
       d3_SetObjectRot(sc->obj8c[i], &pos.v);
   }
@@ -663,8 +663,8 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     d3_MatTranspose(&sc->obj98->matrix, &t);
     pos.y =
         (float)(d3_VecAngle2(&d3_ZAxis.v, &def->pos) - 1.5707964f) - sc->rot.y;
-    pos.x = 0;
     pos.z = 0;
+    pos.x = 0;
     d3_SetObjectRot(sc->obj9c, &pos.v);
   }
   if (sc->fired == 0)
@@ -726,8 +726,8 @@ void ai_CannonCamera(CANNONSCENE *sc) {
         fade = fade * fade;
       }
       v.x = sc->dirX;
-      v.y = 0;
       v.z = sc->dirZ;
+      v.y = 0;
       d3_Normalize(&v.v);
       k = 1.0f;
       if (sc->rot.x > 0.0f)
