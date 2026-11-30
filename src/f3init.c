@@ -989,28 +989,32 @@ void init_PlaceOffices(int n, int *out, int *ids) {
    gm_PlayerFactor), the office flags (field 0x1cc) and the first office of the kinds 0x23 .. 0x25, then the
    spouses of the unmarried (cm_SendRelations both ways, a child of kind 8 when the age gap is above 5), and
    eight extra pairs of the kind 3 characters. Sends the field blocks / characters over the network; returns 1.
-   @deep s88: 189 -> 36 ins. Kept: (1) the office level msg0 as a block local of the k loop (unsigned lvl;
-   lvl = 2; .. lvl = util_Random(2); lvl += lv[kind.level];): the split statement reloads kind.level after
-   the call as the original does (one expression keeps the msg5 read in esi), the block scope puts it in
-   v's slot as the original; (2) the final loop's 2 / random(9)+1 as block locals of its body (lvl, num),
-   so they share v's / w's slots; (3) the money product parenthesised ((r+1)*fl)*(msg3*0.01f); (4) int cnt
-   = 0 declared before t[] (xor ebp among the t stores). msg4 stays ONE function variable for the office
-   loop money (0x1c with the spouse child's 2): msg3 reuse (frame +4) and a spouse block local (joins fl's
-   slot) are wrong. Left: (a) the t add loop not strength-reduced (orig [esp+esi+0x2c], add esi,4, cmp
-   0x78); (b) after util_Random(2) the original copies the result (mov dx,ax), loads the level dword once
-   into eax, copies it to ecx and masks both separately (and ecx,0xff / and eax,0xff) and indexes lv[ecx*4]
-   / money[eax*4] separately (no shl ecx,2 CSE), lv into esi then add edx,esi; ours: one masked level, shl
-   ecx,2 shared. Casts on either index (64 products), a level local, money first, one expression: no change
-   or worse; flip.py --want money[e?x*4]: no single mutation gives it. (c) slots msg3 0x24 / fl 0x20
-   swapped against the original (equal density tie, fl opens first in the B list); (d) the spouse msg4 = 2
-   store issued after the argument pushes in the original (ours before the u->netId load). prior: s87 no
-   change (189). The t[] add loop: the original strength-reduces the index to a byte offset (mov
-   edx,[esp+esi+0x2c] / add esi,4 / cmp esi,0x78), ours keeps i * 4; every loop variable (j, k, h, w, n),
-   do / while, t[i] = t[i] + .., *(t + i), a temp for util_Random (c: 235, h: = control), i <= 29 (231), i
-   != 30 / sizeof bound (191) leave it at i * 4. Byte functions with the byte-offset form (grep_orig
-   `[esp+esi+0x..]`, e.g. ai_DecideChangeProfession own[k] = gm_TitlesLeft(..) for k = 1 .. 15) have a call
-   result stored into the element, not an add. Open: what makes VC6 drop the i * 4 here (another use of t
-   in the loop? the element read before the call?). */
+   @deep s88: 189 -> 24 ins. Kept: (1) the office level as a block local of the k loop (unsigned lvl; lvl =
+   2; .. lvl = util_Random(2); lvl += lv[kind.level];): the split statement reloads kind.level after the
+   call (one expression keeps the msg5 read in esi); (2) the final loop's 2 / random(9)+1 as block locals
+   of its body (lvl, num); (3) the office money as a block local of the util_Random(2) block (unsigned
+   cash; with float fl) and the child's 2 as a block local of the n > 5 block: they share slot 0x1c, and
+   the child's store is issued after the argument pushes; (4) the money product parenthesised
+   ((r+1)*fl)*(msg3*0.01f); (5) int cnt = 0 declared before t[] (xor ebp among the t stores). Left, both
+   allocation: (a) the t add loop is not strength-reduced: c2trace shows its SR temp (temp at line t[i] +=
+   .., prio 60) dropped when u's assignment (prio 78, spouse loop) triggers the bulk split restart (106
+   blocks); the original serves it (esi). flip.py --want t[esp+esi+..]: no single mutation of any statement
+   gives it; loop variable / type / form rounds (fresh x, unsigned, short, char, t as unsigned / long, tmp,
+   t[i] = r + t[i]) = control. (b) after util_Random(2) the original copies the result (mov dx,ax), loads
+   the level dword once into eax, copies it to ecx and masks both (and ecx,0xff / and eax,0xff), indexes
+   lv[ecx*4] / money[eax*4] (lv into esi = w's register, add edx,esi); ours CSEs level*4 (shl ecx,2; temp
+   prio 456 in ecx) and sums into eax (lvl#1 prefs eax). No cast / type (64 + 15 products), level local
+   (int / unsigned: SIB scale but one register; unsigned char: forwarded), w for the lv value, money first,
+   one expression, gm_PlayerFactor spellings moves it; climb --rounds 3 best is an int level local (23,
+   same hunks). Next: find what the original has in the office block that makes the level a byte value used
+   twice (two widenings) - it may be the same cause as (a). prior: s87 no change (189). The t[] add loop:
+   the original strength-reduces the index to a byte offset (mov edx,[esp+esi+0x2c] / add esi,4 / cmp
+   esi,0x78), ours keeps i * 4; every loop variable (j, k, h, w, n), do / while, t[i] = t[i] + .., *(t +
+   i), a temp for util_Random (c: 235, h: = control), i <= 29 (231), i != 30 / sizeof bound (191) leave it
+   at i * 4. Byte functions with the byte-offset form (grep_orig `[esp+esi+0x..]`, e.g.
+   ai_DecideChangeProfession own[k] = gm_TitlesLeft(..) for k = 1 .. 15) have a call result stored into the
+   element, not an add. Open: what makes VC6 drop the i * 4 here (another use of t in the loop? the element
+   read before the call?). */
 
 int init_CreateStartCharacters(int unused) {
   int cnt = 0;
