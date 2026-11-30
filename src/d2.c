@@ -4710,14 +4710,13 @@ int d2_OpenForm(short x, short y, char *name) {
         continue;
       d2_Objs[o].buf = &d2_Views[view];
     }
-    if (r->key[0] == 0)
-      ww->keyidx = -1;
-    else {
+    if (r->key[0] != 0) {
       idx = txt_FindKey(r->key);
       if (idx != -1)
         strcpy(ww->text, txt_Ptrs[idx]);
       ww->keyidx = idx;
-    }
+    } else
+      ww->keyidx = -1;
     if (ver == 0) {
       D2FORM0 *r0 = (D2FORM0 *)r;
       short fnt;
