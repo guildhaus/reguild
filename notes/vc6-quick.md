@@ -92,6 +92,11 @@ temporaries are no candidates: they get what is left.
 - Priority per block: `+ refcost * P * w` where referenced, `- P * w` where it lives through unreferenced, P = the
   distinct values referenced in that block: a reference in a crowded block weighs more, a value live over many
   blocks pays each one (`c2trace --prio REGEX`).
+- The reload of a split piece stands at its first use in the block, wherever the split mark is, and the next
+  expression temporary then skips that register. A spilled local reloaded in front of statements that do not use it
+  (and the temp behind it "one rotation off") = a named local computed from it stood there: `mask = size - 1;` in
+  front of the pointer loads. Such a local has no slot and its statement leaves no code (each piece recomputes it),
+  only the reload's place (d3fl_MakeLight; vc6-matching "Where the reload of a piece stands").
 - A value spilled to its slot but held in a callee-saved register over a few blocks is a split piece: in functions
   of 100+ basic blocks, when one assignment leaves 3+ candidates without a register, the blocks form regions (each joins its FIRST predecessor's region if a register stays free for both)
   and a piece lives from its first to its last reference in its region. The predecessor order follows the source:

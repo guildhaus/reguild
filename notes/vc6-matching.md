@@ -4039,10 +4039,27 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   at hard-register references / definitions (lowered temps are hard registers here, inline `__asm` too),
   definitions of assigned candidates and register-set clobbers; memory stores of any kind do not matter. A call
   restricts the set to {ebp esi edi} only for a candidate that does NOT live across a call. c2trace's `CUT before
-  op X` prints the instruction the mark is inserted AFTER. Lever: a reference of the value late in the
-  predecessor block (after the last hard-register definitions) keeps the set non-empty at its end, so the piece
-  grows on and the reload moves up (a probe `pq = size;` after the `ctx.light = 0` stores moved d3fl_MakeLight's
-  size reload in front of `lp = map->light`).
+  op X` prints the instruction the mark is inserted AFTER.
+- **Where the reload of a piece stands (FUN_10744286 -> FUN_10744e94, FUN_10706474; d3fl_MakeLight byte)**: the
+  marks only end pieces. After a split the webs are rebuilt (liveness with the marks as kills) and the renaming
+  walk creates a piece at its FIRST USE in the block and puts the reload tuple (op 0x264, `mov reg,[home]`) right
+  in front of that use; only a piece live into a block from a predecessor is reloaded on the edge. So inside one
+  block the mark's place does not matter (moving the mark behind the call in a proxy changed nothing), no priority
+  moves the reload (800 priority hacks did not), and a reload that stands in front of statements that do not use
+  the value means: a statement there referenced it. The lowering pass then sees the register busy from the reload
+  on, so the next expression temp skips it (the "rover one step off" look: `lp = map->light` in ecx, not eax).
+- **A reload in front of statements that do not use the value = a named local computed from it stood there**:
+  `mask = size - 1;` right behind the call, in front of `lp = map->light; h = ..; kx = ..` (d3fl_MakeLight, the
+  last 8 ins -> byte). A local that is a cheap expression of another local (`lea`) gets no slot: when it is split,
+  each piece recomputes it from its operand (`lea ecx,[eax-1]` in the row loop, `dec eax` in the column loop), and
+  the piece that holds only the statement's own definition is dead and deleted after allocation (c2trace
+  `C2TRACE_DEL=1`: `DEL 12@.. U: _size D: _mask`). The reference of `size` it made has already placed size's
+  reload, which stays. So the statement leaves no instruction, no slot and no reference count, only the reload's
+  place; written inline (`& (size - 1)`, VC6 hoists the same temp into the loop preheader) the reload stands at
+  the loop guard. Dead references do not do this (`y = size;`, `(void)size`, `if (size > 0) {}` fold before
+  allocation), a real one leaves its store. With the local in place the float products in front of the loop were
+  plain again (`map->negScale * map->hscale * 2.0f`; the `(map->negScale)` parentheses of the draft had only
+  compensated). Look for it when a spilled loop bound is reloaded early: the mask / half / count local of the loop.
 - **Bulk split (FUN_10743bda)**: the assignment (FUN_10709bb6) hands it the neighbours it left without a register.
   It splits in regions only when they are 3+ AND the function has 100+ basic blocks: 0x107ad5b8 counts the basic
   blocks (FUN_10731d1d walks the block list once at the allocator's start; it does not count candidates). Else
@@ -5042,7 +5059,8 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   pointer**: the counter IS the escaped local (`for (iv = 0; iv < sizeof(step) / sizeof(step[0]); iv++)`, the
   unsigned compare `jb` from sizeof); a plain `l` gets the array pointer strength-reduced. Declared in a block that
   opens after D3_ZERO so its asm does not add 2 refs (d3fl_MakeLight). Also there: row bases `up`/`down`/`row`
-  were no locals (`h[((y + 1) & (size - 1)) * size + x]`, `lp[y * size + x]`; VC6 hoists / strength-reduces them).
+  were no locals (`h[((y + 1) & mask) * size + x]`, `lp[y * size + x]`; VC6 hoists / strength-reduces them), but
+  the mask was one (`mask = size - 1;` in front of the pointer loads: "Where the reload of a piece stands").
 
 ### Slot order swapped, frame size equal
 
