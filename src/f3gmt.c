@@ -210,15 +210,16 @@ int gm_ClockSeason(AITIME *c) { return c->year % 4; }
 /* 0x4fe370, builds the building lookup tables: gm_ClassBuilding (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBuilding (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
 
 void gm_InitBuildingTables(void) {
-  int run, len, i, j, k, u, base, cnt;
+  int run, len, i, k, u, base, cnt;
   int cur, kind, kind2;
   AIBTYPE *bt;
+  unsigned short *slot;
 
   memset(gm_ClassBuilding, 0, 0x64);
-  len = 0;
   for (i = 0; i < 0x2dc; i++)
     gm_GoodBuilding[i] = 0x58;
   run = 0;
+  len = 0;
   gm_ClassBuilding[8] = 0x2f;
   gm_ClassBuilding[7] = 0x32;
   gm_ClassBuilding[6] = 0x29;
@@ -236,22 +237,24 @@ void gm_InitBuildingTables(void) {
     if (kind != cur) {
       run = 0;
       cur = kind;
-      len = 0;
-      for (j = i; j < 0x58 && ai_BTypes[j].kind == kind; j++)
-        len++;
+      for (len = 0; i + len < 0x58 && ai_BTypes[i + len].kind == kind; len++)
+        ;
     } else {
       run++;
     }
-    for (k = 0; k < bt->nslots; k++) {
-      if (bt->objs[k] != 0xffff) {
-        u = bt->objs[k] & 0x7fff;
-        base = gm_ClassBuilding[ai_Goods[u].cls];
-        kind2 = ai_BTypes[base].kind;
-        for (cnt = 0; base + cnt < 0x58 && ai_BTypes[base + cnt].kind == kind2; cnt++)
-          ;
-        base += cnt * run / len;
-        if (base < gm_GoodBuilding[u])
-          gm_GoodBuilding[u] = base;
+    k = 0;
+    if (bt->nslots > 0) {
+      for (slot = bt->objs; k < bt->nslots; k++, slot++) {
+        if (*slot != 0xffff) {
+          u = *slot & 0x7fff;
+          base = gm_ClassBuilding[ai_Goods[u].cls];
+          kind2 = ai_BTypes[base].kind;
+          for (cnt = 0; base + cnt < 0x58 && ai_BTypes[base + cnt].kind == kind2; cnt++)
+            ;
+          base += cnt * run / len;
+          if (base < gm_GoodBuilding[u])
+            gm_GoodBuilding[u] = base;
+        }
       }
     }
   }
