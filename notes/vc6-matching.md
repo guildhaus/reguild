@@ -5961,6 +5961,15 @@ How arguments are pushed, a call written in both arms, parameter and return type
 
 ### Evaluation order, nested calls, stack cleanup
 
+- **Which call of `f(a) + f(b)` runs first**: C2's commutative sort (c2ids.py --keys on the line): key = height <<
+  24 | nodes << 16 | hash, larger first. Two calls of one callee with leaf-like arguments tie on height and nodes,
+  so the 16-bit hash decides (FUN_1071f7f0): call = func + 2 * arg + 0x3f, arg conversion = 0x15 + operand, a load
+  `[base]` = (base << 8) + 7, a symbol = id << 5 (a global's id 0x20 + its rank). A field through a pointer
+  parameter adds id(param) << 14, so only id(param) mod 4 counts; parameters get ids in REVERSE declaration order,
+  unused ones included ((a, b, d, c): c 1 .. a 4). ai_BribeAmountCB byte: `(AICHAR *ch, int n)` gave ch id 2 and
+  ch's call first; the original's callback declares two more parameters (ch id 4, @original) and calls the
+  player's gm_GetWorth first in both sums. Measure the keys before any spelling round on a call-order hunk.
+
 - **`lea eax,[ecx+edx]` for a sum then clamped (ours `mov eax,ecx; add eax,edx` into a named n)**: the clamp as one
   ternary with the sum written twice, `r->target = a + b >= 100 ? 100 : a + b;` (a CSE temporary, not a
   variable) (he_AllocCartRepair byte).
