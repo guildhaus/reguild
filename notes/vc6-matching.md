@@ -4933,6 +4933,46 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   (before an overwrite, at the end, before a return) is removed before counting, one before a call is kept as
   code. No lever: dead stores, re-tests, `(void)x`, `x = x`, the asm macros' temp declaration order or names
   (d3d_LoadTexture: texture / loadt 34 / 34, open).
+- **A frame tie that no count change in reach resolves (d3d_LoadTexture s85, still open): what was measured**:
+  - *The tie rule exactly*: FUN_10713312 moves a symbol only past strictly smaller counts, so of two equal
+    symbols the one that is never overtaken stays ahead. Replay the R rows (scratch lsim.py pattern: append a new
+    symbol at the end of its size group, on each +1 move it before every predecessor with a smaller count) and
+    print where the pair's order changes: here loadt leads the whole walk and texture passes it once, at its last
+    loop reference (34 against 33), because loadt's last reference (the final Release) comes later. The original
+    needs texture counted once more, or a texture reference behind loadt's last one in the walk. Nothing else.
+  - *The quicksort reacts to any B position*: moving any one slot of this 17-slot table (num, ddscaps2, ddk, a
+    temp slot, a 124-byte record) to another position flips the tie, but the list order (size, then count) pins
+    every one of them. The three asm-temp slots always open as weights 10 / 16 / 10: the first-listed temp of a
+    block joins the slot opened last, so reversing the operand order of the asm mirrors the members (the temps'
+    addresses in the code change), it never reorders the slots with the members kept.
+  - *Reference order of an inline-asm tuple*: use set = every escaped local in scope (name-hash order), then the
+    locals NAMED in the asm in the reverse order of their use (`mov edi,_cd / mov esi,_cs / mov ebx,_cn` lists
+    cn, cs, cd), then the def set = the escaped locals again. A named local gets +1 per block; a local both
+    escaped and named gets +3 (d3_AddFLChunk desc: 13 with 5 blocks). Declaration order and names of the temps
+    do not enter.
+  - *`__inline` functions with an `__asm` body are inlined at /O2*, and their asm sets hold the caller's escaped
+    locals exactly as a macro's do. Their parameters become temps, but equal arguments (the same constant size,
+    the same `&record`) share ONE temp: 8 uses left 9 temps in 2 slots, frame 4 bytes smaller. A function whose
+    every use stores its own temps again is the macro with block-local temps.
+  - *Which references are counted and gone from the listing* (all 114 units compiled with the frame proxy, T rows
+    against the listing's `_x$[..]` operands, escaped 4-byte locals): only (1) the same instructions at the end
+    of two blocks with one successor, cross-jumped (also from two different source lines when no __LINE__ is in
+    them: ch_GetNewPath's two `if (wp[j].x == tx ..)`, he_RunInnSim's macro in three arms); (2) a load at the
+    head of both successors of a jcc, hoisted, also when one of them is an edge block holding only the reload
+    (cm_CheckFieldDeltas c: the hoisted load lands in front of the cmp); (3) a reload in the fall-through block
+    behind a test of the same local (`if (x2 != 0) { q = &x2->objList;` cm_ExSellObjekt: 2 at layout, the
+    listing uses the test's register) - it always shows as a register used behind a jcc; (4) `return x`: the
+    load of x is copied into each predecessor before the count and merged after (mov_GetEvent), and a return
+    block is duplicated per `jmp` to it AFTER the count (sb_UnloadSampleBank: the listing has more references
+    than the count). An escaped local used only as `p->lpVtbl->M(p, ..)` has one load per call and no hidden
+    one: the optimizer forwards `x = t; f(x)` across labels, branches, else arms and conditional definitions.
+  - *Blocks that leave a loop* (`return` inside it) stand behind the loop's last block and in front of the code
+    after the loop in the walk (cm_CheckFieldDeltas blocks 31..33), so their references count before those of
+    the code behind the loop.
+  - No lever on the count: the check macro's shape (block, `?:`, `||`, `&&`, do/while(0), two statements, empty
+    then-arm: one code, one count), declaration initialisers (`DDCOLORKEY ddk = {0, 0}`, `loadt = 0`), a
+    conditional definition or use behind the null check (folded before the count, or a real test), an
+    unreachable statement behind `return`, a compare with an empty body.
 - **Two shared 4-byte slots with their members crossed (loop countdowns packed with the wrong group) and no count
   change in reach that keeps the code**: two of our locals of disjoint phases were ONE variable in the original.
   The merged local's summed count lists it early, it opens its slot before the counter that conflicts with it,
