@@ -192,11 +192,11 @@ int ord_LevelOrder(AICHAR *c, ORDMSG *m) {
   char buf[0x100];
   int r, ok;
 
+  r = 2;
   if (m->kind != 3 && m->kind != 1)
     return 1;
   ok = 0;
   if (c->level < 3) {
-    r = 2;
     if (m->kind == 3 && c->kind == 6) {
       txt_Format(buf, 0x1d34, (c->sex != 0 ? 0x11e : 0x114) + c->level);
       ord_PrivilegeDialog(buf, 0, 0x657c7);
