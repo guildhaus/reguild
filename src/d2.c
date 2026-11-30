@@ -4719,11 +4719,11 @@ int d2_OpenForm(short x, short y, char *name) {
       D2FORM0 *r0 = (D2FORM0 *)r;
       short fnt;
 
-      ww->mr = r0->m[1];
       ww->ml = r0->m[0];
+      ww->mr = r0->m[1];
       ww->mt = r0->m[2];
-      fnt = (short)r0->font;
       ww->mb = r0->m[3];
+      fnt = (short)r0->font;
       if (fnt == 0)
         fnt = d2_FindPic("_FONT");
       ww->font = fnt;
