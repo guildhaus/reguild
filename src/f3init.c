@@ -3392,26 +3392,7 @@ extern unsigned char init_TextureSet; /* 0x6f1c24 */
    may use it (gm_PermissionBits 0x4000); an object without an instance is hidden (classes 0x1d / 0x21 excepted).
    An instance flagged 0xa0 (+0x13) gets the effect "Effekte/upgrade2.esc" at its bounding sphere once (the flags are
    cleared). The objects named "no_*" are hidden when the prototype after the prefix has an instance, "pfl_*" /
-   "vg_*" select the texture set init_TextureSet.
-   @deep deep s85: 205 -> 148 ins (climb.py found both steps). (1) the part loop without the n / v locals:
-   for (i = 0; i < bt->nslots; i++) with (bt->objs[i] & 0x7fff) at each use (186): the loop is now the
-   original 16-bit form (mov bx,[eax]; and cx,0x7fff; cmp bx,cx; a reloaded into ebx from its slot on the
-   back edge). Each change alone was control / worse in s50. (2) rec->type read once into an unsigned local
-   type in the parent branch (before o->mask = 0, used by gm_IsBuildingKind and as b) and in the no-parent
-   branch (before gm_IsBuildingKind, used in the e->type > type compare) (148; int = same code but 150,
-   unsigned short 196; one name or two = one code). Either one alone is 180-184. Left: rec keeps no
-   register copy after the gm_Query store (the original: mov esi,eax; base in edi in the parent branch,
-   ours base esi); push ebx before cmp eax,1 in the original (ebx kept to the end); the part loop compares
-   b from a register in ours (the original reloads rec->type from rec each pass: b = rec->type with the
-   local only for the call is 174); the no_ gm_Query (the original pushes i, 0, 1 before the ternary, base
-   arm out of line after the ret). prior: s50: the part loop of the original compares 16-bit (a in ebx
-   loaded with mov bx,[eax] and kept in [esp+0x18], reloaded into ebx on the loop's back edge only; v from
-   mov cx,[edi]; and cx,0x7fff; cmp bx,cx; b compared from [esp+0x1c]; ia in esi); ours keeps a / b in
-   memory slots and v in eax (and eax,0x7fff; test ax,ax). Round (s50): the 64 type products of a / b / v
-   over unsigned short / short / int / unsigned: int / int / int 193 (frame equal, but ints lose the
-   original's 16-bit compares: not kept), the others 191-195 with frame 0x20 (the slot of a / b gone:
-   rejected) or = control. Next: a register for a in the part loop (a candidate rank question: a's
-   references against rec / s / ia; c2trace). */
+   "vg_*" select the texture set init_TextureSet. */
 void init_SyncSceneObjects(D3OBJECT *o) {
   AIOBJ *base; /* the object list of the scene */
   char *
@@ -3420,12 +3401,9 @@ void init_SyncSceneObjects(D3OBJECT *o) {
   D3OBJECT *parent;
   AIBTYPE *bt;
   EVTSCRIPT *sc;
-  D3VECTOR center;
-  float radius;
   unsigned id;
   unsigned short a, b;
   int kind, fx, i, ia, ib;
-  unsigned type;
 
   rec = 0;
   id = o->pickId & INIT_PROTO_MASK;
@@ -3447,14 +3425,13 @@ void init_SyncSceneObjects(D3OBJECT *o) {
 
             d3if_ShowTree(o, 1);
             o->owner = rec;
-            type = rec->type;
             o->mask = 0;
             rec->obj = o;
-            if (gm_IsBuildingKind(type) != 0) {
+            if (gm_IsBuildingKind(rec->type) != 0) {
               for (e = gm_Query(base, 1, 4, (unsigned char)g[0]); e != 0;
                    e = gm_QueryNext()) {
                 a = e->type;
-                b = type;
+                b = rec->type;
                 if (a != b) {
                   ia = -1;
                   ib = -1;
@@ -3504,11 +3481,10 @@ void init_SyncSceneObjects(D3OBJECT *o) {
         if (g[0] != 0x1d)
           o->mask = 0;
         rec->obj = o;
-        type = rec->type;
-        if (gm_IsBuildingKind(type) != 0) {
+        if (gm_IsBuildingKind(rec->type) != 0) {
           for (e = gm_Query(base, 1, 4, (unsigned char)g[0]); e != 0;
                e = gm_QueryNext()) {
-            if (e->type > type)
+            if (e->type > rec->type)
               d3if_ShowTree(o, 0);
           }
         }
@@ -3517,9 +3493,13 @@ void init_SyncSceneObjects(D3OBJECT *o) {
                (rec = gm_Query(ai_SceneBuilding->objList, 2, 6, 0, id)) != 0) {
       d3if_ShowTree(o, 1);
       o->owner = rec;
-      if ((g[0] == 6 || g[0] == 2) && ai_FallbackBuilding != 0) {
-        if (gm_PermissionBits(ai_PlayerId, ai_SceneBuilding, rec, 0) & 0x4000)
-          o->mask = 1;
+      if (g[0] == 6 || g[0] == 2) {
+        if (ai_FallbackBuilding != 0) {
+          if (gm_PermissionBits(ai_PlayerId, ai_SceneBuilding, rec, 0) & 0x4000)
+            o->mask = 1;
+        } else {
+          o->mask = 0;
+        }
       } else {
         o->mask = 0;
       }
@@ -3530,14 +3510,17 @@ void init_SyncSceneObjects(D3OBJECT *o) {
         d3if_ShowTree(o, 0);
     }
     if (rec != 0 && (rec->flags13 & 0xa0) != 0) {
+      D3VECTOR4 center;
+      float radius;
+
       if (o->info == 0)
         d3_InflateObject(o);
       if (o->material != 0 &&
-          d3t_GetBoundingSphere(o, d3_Camera, &center, &radius) != 0) {
+          d3t_GetBoundingSphere(o, d3_Camera, &center.v, &radius) != 0) {
         fx = (int)(radius * 1.5);
         sc = evt_Load("Effekte/upgrade2.esc");
         if (sc != 0)
-          evt_RunScriptArgs(sc, 6, (int)center.x, (int)center.y, (int)center.z,
+          evt_RunScriptArgs(sc, 6, (int)center.v.x, (int)center.v.y, (int)center.v.z,
                             (int)radius, fx, o);
       }
       rec->flags13 &= 0x5f;
@@ -3546,12 +3529,19 @@ void init_SyncSceneObjects(D3OBJECT *o) {
   if (strncmp(o->name, "no_", 3) == 0) {
     i = gm_FindObjectProto(o->name + 6);
     if (i != -1) {
-      s = gm_Query(ai_Goods[i].type == 2 ? ai_SceneBuilding->objList : base, 1,
-                   0, i);
-      if (s != 0)
-        d3if_ShowTree(o, 0);
-      else
-        d3if_ShowTree(o, 1);
+      if (ai_Goods[i].type == 2) {
+        s = gm_Query(ai_SceneBuilding->objList, 1, 0, i);
+        if (s != 0)
+          d3if_ShowTree(o, 0);
+        else
+          d3if_ShowTree(o, 1);
+      } else {
+        s = gm_Query(base, 1, 0, i);
+        if (s != 0)
+          d3if_ShowTree(o, 0);
+        else
+          d3if_ShowTree(o, 1);
+      }
     }
     return;
   }
