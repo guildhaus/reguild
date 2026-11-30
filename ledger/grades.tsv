@@ -4408,7 +4408,7 @@ exe	0x005b4fb0	ai_DrohbriefWindow	lcdom	byte	readable
 exe	0x005b5010	ai_DenounceWindow	lcdom	byte	readable	
 exe	0x005b5310	ai_PamphletAmountCB	lcdom	byte	readable	
 exe	0x005b5610	ai_PamphletWindow	lcdom	byte	readable	
-exe	0x005b5690	ai_NoticeBoardWindow	lcdom	draft	readable	
+exe	0x005b5690	ai_NoticeBoardWindow	lcdom	byte	readable	
 exe	0x005b5a20	ai_BardWindow	lcdom	byte	readable	
 exe	0x005b5e80	ai_FeastWindow	lcdom	byte	readable	
 exe	0x005b6950	ai_SellBuildingWindow	lcdom	byte	readable	
