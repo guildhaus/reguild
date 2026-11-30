@@ -1260,25 +1260,7 @@ int d2_GetSurfaceDesc(D2SURF *s, DDSURFACEDESC2 *desc) {
   desc->dwSize = 0x7c;
   return s->DDSurface->lpVtbl->GetSurfaceDesc(s->DDSurface, desc) == 0;
 }
-/* 0x479150, copies the part (sx, sy, w, h) of src to (x, y) of dst, clipped to both; mode 1: with the colour key
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-   */
+/* 0x479150, copies the part (sx, sy, w, h) of src to (x, y) of dst, clipped to both; mode 1: with the colour key */
 
 int d2_BlitPartMode(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
                     D2SURF *dst, unsigned char mode) {
@@ -1314,8 +1296,12 @@ int d2_BlitPartMode(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
     w = dst->right - x;
   if (w + sx > src->right)
     w = src->right - sx;
-  if (h <= 0 || w <= 0)
-    return 0;
+  /* @original: the empty-rectangle test stands twice, nested (VC6 drops the inner one, but
+     its references to h and w put src->bytes before so in the copy loops' sums) */
+  if (h <= 0 || w <= 0) {
+    if (h <= 0 || w <= 0)
+      return 0;
+  }
   so = (src->bpp >> 3) * sx + src->rowbytes * sy;
   d = (dst->bpp >> 3) * x + dst->rowbytes * y;
   dstLocked = dst->locked;
