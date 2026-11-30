@@ -4830,22 +4830,26 @@ void ai_SendFreeThieves(AICHAR *ch) {
    0x211 exists, each spare character (no job, its model in this building) loses the free mark, gets the used
    mark (flags1c8 bit 4) and one message 0x8f goes to the owner with the spy class in arg[1] (1: sk81 < sk82,
    else 2, 4 when sk82 >= sk84) and its netId in arg[0].
-   @deep s88: no change (25 ins, control kept). New this session: (1) a 30-form vlist sweep of arm 2
-   (tools/c2dag/vlist.py src/ai.c ai_SendFreeSpies VARIANTS LABEL compiles the unit in under a second, grep
-   the listing for push followed by jb / jae): the 2b store as = 4 / *= 2 / <<= 1 / += 2 / = arg[1] * 2,
-   arg[0] / arg[1] = 2 in either order, the inner test < with 2b in the else or >= with 2b first, and one
-   send after an if (>=) store: none puts the push before the jcc. (2) The whole class chain with arm 2
-   first in the text (sw1, 33: VC6 hoists arg[0] = netId above the outer compare and the 2b store jumps to
-   a shared lea / push) and only 2b first in arm 2 (sw2, 30: arm 2 laid out of line behind the ret, the 2b
-   store still before the lea / push). (3) Toy files (stand-alone, the scratch harness compiles with cl /O2
-   /Gy /FAs): the same arm shapes with a function-scope message, with a pointer pm, a goto to one send, a
-   switch, a class variable k, a comma argument send((msg.arg[1] = 4, &msg)), a conditional select
-   msg.arg[1] = c ? msg.arg[1] : 4: never push / jcc. (4) The ai_BlackmailContact lever (a block-local
-   AIMSG whose scope starts after the last call, so its stores sink behind the push) does not apply as
-   such: the original fills the header (type, to, fromId, time, flags, arg[2]) once before the loop. Open
-   as before: which C gives arm 2b the IR order [push &msg][arg[1] = 4][call]. prior: s79 (control 25
-   kept). The original's arm-2 head [arg1=2, cmp sk82/sk84, netId, lea, arg0, push &msg, jb call; arg1=4
-   after the push] is the shape VC6 gives an if / else whose two arms start with the SAME push (rd_DoorPos,
+   @deep s88: 25 -> 8 ins. Kept: the flag clear (flags1b4 &= ~0x10) written in both outer arms (VC6 hoists
+   it back; the outer compare then loads sk82 / sk81 into cl / dl and stores the flags after the cmp as the
+   original), and arm 2 as one send: arg[1] = 2; if (sk82 >= sk84) arg[1] = 4; arg[0] = netId; send; n--.
+   Left (8 ins): the original issues netId load, lea &msg, the arg[0] store and push &msg in the compare
+   block BEFORE the jb that skips arg[1] = 4 (push edx; jb call; mov [esp+0x70],edi; call); ours tests
+   first (jb over the store) and does netId / lea / arg[0] / push in the join; also the sk84 load register
+   (original dl, ours al). Mechanism found this session (toy files compiled with cl /O2 /Gy /FAs, see vc6
+   notes): VC6 hoists a push that is the same LEAF operand in both arms of an if above the jcc and over
+   independent IR before it (a register variable: push esi in ai_DecideBlutrache; an immediate: push OFFSET
+   G over a store to G[1]); a lea of a stack local (&msg) in each arm is never hoisted over a store to that
+   local (every toy: function / block scope, fresh or escaped, array msg[1], pointer pm = &msg (always
+   forwarded to the lea), inline helper, comma / ternary argument, designator (c ? f : (store, f))(&msg) =
+   folded before the args). Only the original's leading identical lea + push (ai_UpgradeBuilding's name
+   buffer: both arms' first IR) hoists. Sweeps: 96 arm layouts x (function / block-scoped msg) with vlist
+   (push followed by jcc: no hit), the class chain with one send for all three classes / sends per arm
+   (o1-o4), climb 3 rounds from 13 (nothing). c2sched hack: raising 2b's push priority puts it before the
+   stores but no pass merges it with 2a's (the merge is IR-level). Open: which source makes the arm-2 push
+   an identical leading IR / leaf (a pointer to msg VC6 cannot forward?). prior: s79 (control 25 kept). The
+   original's arm-2 head [arg1=2, cmp sk82/sk84, netId, lea, arg0, push &msg, jb call; arg1=4 after the
+   push] is the shape VC6 gives an if / else whose two arms start with the SAME push (rd_DoorPos,
    sv_IsAtDoor, he_TransportStadtStadt: if (door) f(door, &door->pos, pos); else f(obj, &obj->pos, pos):
    push pos hoisted above the jcc, the differing argument after it, one call). So in the original both
    inner arms began with push &msg and the arg1=4 store came after that push in the 2b arm's IR, which no C
