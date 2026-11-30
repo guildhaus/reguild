@@ -3036,7 +3036,7 @@ exe	0x005029f0	gm_CollectSlotObject	f3gmt	byte	readable
 exe	0x00502a60	gm_ShowSlotObjects	f3gmt	byte	readable	
 exe	0x00502b60	gm_AssignBuilding	f3gmt	byte	readable	
 exe	0x00502e30	gm_ShowBuildingObjects	f3gmt	byte	readable	
-exe	0x00502eb0	gm_ListWorkers	f3gmt	draft	readable	
+exe	0x00502eb0	gm_ListWorkers	f3gmt	byte	readable	
 exe	0x00502fd0	gm_SellBuilding	f3gmt	byte	readable	
 exe	0x005031b0	gm_AllocRaum	f3gmt	byte	readable	
 exe	0x00503480	gm_RemoveObjectFromBuilding	f3gmt	byte	readable	
