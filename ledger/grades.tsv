@@ -1278,7 +1278,7 @@ exe	0x0046cda0	d2_MoveObj	d2	byte	readable
 exe	0x0046cfd0	d2_ShowPicture	d2	byte	readable	
 exe	0x0046d040	d2_DrawPic	d2	byte	readable	
 exe	0x0046d220	d2_DrawObjCaption	d2	byte	readable	
-exe	0x0046d3d0	d2_DrawObjects	d2	draft	readable	
+exe	0x0046d3d0	d2_DrawObjects	d2	byte	readable	
 exe	0x0046e150	d2_DrawAll	d2	byte	readable	
 exe	0x0046e190	d2_FindWindowAt	d2	byte	readable	
 exe	0x0046e260	d2_HitTestViews	d2	byte	readable	
