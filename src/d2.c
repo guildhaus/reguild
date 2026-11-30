@@ -4581,7 +4581,6 @@ int d2_OpenForm(short x, short y, char *name) {
   int n, ver, view, i, k, win, pw, o, pic, idx;
   D2WIN *ww, *pww;
   D2FORMH *r;
-  D2FORM2 *f2;
 
   strcpy(buf, name);
   if (d2_FullFormPath == 0) {
@@ -4615,8 +4614,7 @@ int d2_OpenForm(short x, short y, char *name) {
   view = i;
   d2_Views[view].firstObj = d2_HighestObj - 1;
   for (i = 0; i < n; i++) {
-    f2 = &d2_Forms2[i];
-    r = &f2->h;
+    r = &d2_Forms2[i].h;
     if (ver == 0) {
       r = &d2_Forms0[i].h;
       idx = d2_Forms0[i].parent;
@@ -4625,22 +4623,22 @@ int d2_OpenForm(short x, short y, char *name) {
         pww = &d2_Wins[pw];
       }
     } else if (ver == 2) {
-      if (f2->parent != 0) {
-        pw = d2_Views[view].wins[f2->parent - 1];
+      if (d2_Forms2[i].parent != 0) {
+        pw = d2_Views[view].wins[d2_Forms2[i].parent - 1];
         pww = &d2_Wins[pw];
       }
-      if (f2->parent != 0)
-        win = d2_CreateChildWindow(r->x - pww->x, r->y - pww->y, r->w, r->h,
-                                   r->flags, pw);
+      if (d2_Forms2[i].parent != 0)
+        win = d2_CreateChildWindow(r->x - pww->x, d2_Forms2[i].h.y - pww->y, d2_Forms2[i].h.w, d2_Forms2[i].h.h,
+                                   d2_Forms2[i].h.flags, pw);
       else
-        win = d2_CreateWindow(r->x, r->y, r->w, r->h, r->flags);
+        win = d2_CreateWindow(r->x, d2_Forms2[i].h.y, d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags);
       d2_Views[view].wins[i] = win;
-      if (f2->bg[0] != 0)
-        d2_SetBackgroundTexture(f2->bg, d2_LastWindow);
-      if ((d2_Wins[d2_LastWindow].flags & 1) && f2->alpha == 0.0f)
+      if (d2_Forms2[i].bg[0] != 0)
+        d2_SetBackgroundTexture(d2_Forms2[i].bg, d2_LastWindow);
+      if ((d2_Wins[d2_LastWindow].flags & 1) && d2_Forms2[i].alpha == 0.0f)
         d2_Wins[d2_LastWindow].alpha = 0.65f;
       else
-        d2_Wins[d2_LastWindow].alpha = f2->alpha;
+        d2_Wins[d2_LastWindow].alpha = d2_Forms2[i].alpha;
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
