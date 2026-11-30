@@ -697,9 +697,9 @@ void ai_CannonCamera(CANNONSCENE *sc) {
            ((1.0f - sc->zoom) * 0.7f + (float)sqrt(1.0f - sc->zoom) * 0.3f)) *
               (ai_CameraPitchZero - ai_CameraPitchMin) * ratio2 +
           ai_CameraPitchMin;
-    d.z = sc->dirZ;
     d.x = sc->dirX;
     d.y = sc->dirY;
+    d.z = sc->dirZ;
     fade = (speed * ratio2 * 0.5f + 1.0f) * 1450.0f;
     fade = (fade * ratio2 + 50.0f) * sc->zoom;
     d.x = fade * d.x;
