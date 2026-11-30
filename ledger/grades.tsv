@@ -4045,7 +4045,7 @@ exe	0x00582560	ai_CannonContact	svcannon	byte	readable
 exe	0x00582600	ai_CabinetContact	svcannon	byte	readable	
 exe	0x00582730	ai_GraveSizeButtons	svgrave	byte	readable	
 exe	0x005828c0	ai_GraveList	svgrave	byte	readable	
-exe	0x00582b40	ai_GraveDetail	svgrave	shape	readable	
+exe	0x00582b40	ai_GraveDetail	svgrave	byte	readable	
 exe	0x005830f0	ai_GraveDeadName	svgrave	byte	readable	
 exe	0x00583150	ai_GraveDeadDescription	svgrave	byte	readable	
 exe	0x00583240	ai_GraveWindow	svgrave	byte	readable	
