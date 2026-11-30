@@ -247,9 +247,8 @@ void gm_InitBuildingTables(void) {
         u = bt->objs[k] & 0x7fff;
         base = gm_ClassBuilding[ai_Goods[u].cls];
         kind2 = ai_BTypes[base].kind;
-        cnt = 0;
-        for (j = base; j < 0x58 && ai_BTypes[j].kind == kind2; j++)
-          cnt++;
+        for (cnt = 0; base + cnt < 0x58 && ai_BTypes[base + cnt].kind == kind2; cnt++)
+          ;
         base += cnt * run / len;
         if (base < gm_GoodBuilding[u])
           gm_GoodBuilding[u] = base;
