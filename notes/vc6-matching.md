@@ -5052,6 +5052,13 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Dead parameter slots
 
+- **Which local lands in which dead parameter slot (read from the packer FUN_1074764f)**: each parameter owns its
+  slot; every other local, in list order (size, count desc), first tries the PARAMETER slots in the parameters' own
+  list order (count desc: a parameter read in both arms of an if counts twice) and joins the first one it is
+  lifetime-compatible with; only then the ordinary slots. So two dead parameter slots swapped = the wrong local
+  reaches the parameter list first, or the parameters are in another order. ch_FindFreeCell byte: one `zmax` / `xmax`
+  pair for two ring loops (count 8) took `from` ahead of the z-zi IV; separate bounds per loop (`z1`, `x1` in the
+  second, as the d3sm_FindGround twin) let the IV (count 4) rank first. c2frame's P rows mark these joins `?`.
 - **A pointer local's 0 initializer stored right after the prologue's parameter load into its own slot (`push ecx`
   frame), ours in the dead parameter's slot after the first call**: the declaration with the initializer stands
   before the one that calls (`short *grp = 0; AICHAR *per = gm_FindChar(..);`); the guards as one if with the free
