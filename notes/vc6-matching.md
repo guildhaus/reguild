@@ -3390,6 +3390,22 @@ d2_OpenForm, 325 -> 2 ins):
   byte members makes each its own candidate and moves the base (d2_OpenForm's item loop: kind 6 uses against type
   4 + 1 + 1 = 6 only with the shifts). (5) The init order in the preheader is the creation order of the survivors: a
   family whose survivor comes from a later round (read through a pointer) is initialised after one made by index.
+- **The preheader order decides which registers the values in front of the loop may take** (gm_ListWorkers byte, 54
+  ins -> 0; read with `C2TRACE_IL=1 c2trace --raw` and c2base). Every reduced temporary's init stands in the
+  preheader in creation order (ascending temp id), a round's walk temporaries before the temporaries made from
+  conditionally stepped counters: `out[1 + n1++] = x` in an arm is reduced to a pointer too (init `out + 4`, CSEd
+  with the destination of a `rep stosd` fill of that list above the loop). So with the table fields read by index
+  (`ai_Chars[i].bld`, no `c = &ai_Chars[i]`) the walk init comes first and the list pointer inits (copies of the
+  fill destinations) behind it: the fill temporaries live across the walk's definition, interfere with its
+  register and take ebx / ebp (`lea ebx,[edx+4]` .. `mov [slot],ebx` after the fills), a record pointer below them
+  finds no register and is split into a per-pass scratch piece (`mov ecx,[slot]` behind the loop's first test),
+  and the list pointer coalesces into the fill temporary's register. With `c = &ai_Chars[i]` the walk survivor is
+  made a round later and lands between the counters' temporaries; with pointer locals (`p1 = out + 1; *p1++ = x`)
+  the copies stand where the statements stand, in front of the walk init (always last then), and both fill
+  temporaries share the walk's register. Symptom: the original keeps the values set up in front of a list-building
+  loop in ebx / ebp and its `mov esi,OFFSET table+k` sits at the top of the function (the scheduler hoists it once
+  esi is free there), ours computes them into esi. The lever is the list as `out[K + n++]` with an int counter and
+  the fields by index; the walk init is NOT always the last instruction of the preheader.
 - **Follow-ups seen on the same function.** A row pointer that loses its references in a call block (the fields
   read by index) drops in allocation priority and is split instead of holding a callee-saved register; a value
   stored in each arm (`ARR[i] = f(..)` written in both arms instead of `win = ..; ARR[i] = win` behind the if) gives

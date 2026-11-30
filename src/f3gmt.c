@@ -2614,33 +2614,31 @@ void gm_ShowBuildingObjects(AIBLD *b) {
 /* 0x502eb0, lists the characters working in the building b (their building, bld, is b) into out and returns their number (also out[0]): out[1 ..] (0xc) those with the title of the kind's first job rank (+0x22f), out[0xd ..] (0xc) of the second (+0x230), out[0x19 ..] (0xc) the others, out[0x25] the one whose job is one of the kind's two jobs (+0x223 / +0x224, both set); the lists are filled with 0xffff */
 int gm_ListWorkers(AIBLD *b, int *out) {
   int i, n, j;
+  int n1, n2, n3;
   unsigned char *k;
-  AICHAR *c;
-  int *p1, *p2, *p3;
 
   k = (unsigned char *)ai_BTypes + b->type * 0x24d;
   out[0] = 0;
   for (j = 0; j < 0x18; j++)
     out[1 + j] = 0xffff;
-  p1 = out + 1;
-  n = 0;
   for (j = 0; j < 0xc; j++)
     out[0x19 + j] = 0xffff;
-  p3 = out + 0x19;
   out[0x25] = 0xffff;
-  p2 = out + 0xd;
+  n = 0;
+  n1 = 0;
+  n2 = 0;
+  n3 = 0;
   for (i = 0; i < 0x300; i++) {
-    c = &ai_Chars[i];
-    if (c->bld == b) {
-      if (k[0x22f] == (unsigned char)c->title)
-        *p1++ = c->id;
-      else if (k[0x230] == (unsigned char)c->title)
-        *p2++ = c->id;
+    if (ai_Chars[i].bld == b) {
+      if (k[0x22f] == (unsigned char)ai_Chars[i].title)
+        out[1 + n1++] = ai_Chars[i].id;
+      else if (k[0x230] == (unsigned char)ai_Chars[i].title)
+        out[0xd + n2++] = ai_Chars[i].id;
       else if (k[0x223] != 0 && k[0x224] != 0 &&
-               (k[0x223] == c->jobId || k[0x224] == c->jobId))
+               (k[0x223] == ai_Chars[i].jobId || k[0x224] == ai_Chars[i].jobId))
         out[0x25] = i;
       else
-        *p3++ = c->id;
+        out[0x19 + n3++] = ai_Chars[i].id;
       n++;
     }
   }
