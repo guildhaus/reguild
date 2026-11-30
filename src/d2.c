@@ -4673,7 +4673,6 @@ int d2_OpenForm(short x, short y, char *name) {
           ww->frame = d2_WinBorderPic;
       }
     }
-    k = 0;
     d2_Objs[d2_Wins[d2_Views[view].wins[i]].parent].buf = &d2_Views[view];
     d2_Views[view].nwins++;
     win = d2_Views[view].wins[i];
