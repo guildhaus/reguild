@@ -329,7 +329,7 @@ exe	0x00414590	d3t_DrawRain	d3_tools	byte	readable
 exe	0x004148f0	d3t_CreateSnow	d3_tools	byte	readable	
 exe	0x00414b50	d3t_FreeSnow	d3_tools	byte	readable	
 exe	0x00414c60	d3t_SetSnow	d3_tools	byte	readable	
-exe	0x00414ea0	d3t_UpdateSnow	d3_tools	shape	readable	
+exe	0x00414ea0	d3t_UpdateSnow	d3_tools	byte	readable	
 exe	0x00415380	d3t_DrawSnow	d3_tools	byte	readable	
 exe	0x004156a0	d3t_EmitterCB	d3_tools	byte	readable	
 exe	0x00415ad0	d3t_CreateEmitter	d3_tools	byte	readable	
