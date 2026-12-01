@@ -3321,7 +3321,7 @@ exe	0x00524100	sv_AddGroupMember	sv	byte	readable
 exe	0x00524160	sv_RemoveGroupMember	sv	byte	readable	
 exe	0x005241b0	sv_UsedGroupSlots	sv	byte	readable	
 exe	0x005241d0	sv_CountGroupMembers	sv	byte	readable	
-exe	0x00524260	sv_MoveToGroup	sv	shape	readable	
+exe	0x00524260	sv_MoveToGroup	sv	byte	readable	
 exe	0x00524770	sv_IsAtDoor	sv	byte	readable	
 exe	0x00524810	sv_IsCartAtDoor	sv	byte	readable	
 exe	0x00524900	sv_CharStateIcons	sv	byte	readable	
