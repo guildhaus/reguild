@@ -2779,6 +2779,18 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   triangle loop instead of re-made at the loop head). The twin's two statements `p = base + i; t->x = base + i;`
   CSE into one temp and p is defined by `lea edi,[ecx+edx]`: no copy, no preference. Probe: C2AVAIL taking the
   displaced candidate's registers away shows the chain; look for a copy-made preference on the waiting candidate.
+- **A value computed in place in a register that dies there (`add ebp,0xffff; sar ebp,16`: the rounded minY
+  becomes y in minY's ebp), ours in another callee-saved register** (d3s_ShadowTriangle byte, 120 -> 0): the new
+  value must be served AFTER the old one, so it takes the old one's register by preference. A named y with four
+  references in a P13 block outranked minY by 36 (no P change can fix 8 per P against 2 per P). The lever: write
+  the expression out again at some uses (`d3s_DrawSpans(n, .., minY + 0xffff >> 16)`, one arm `- (minY + 0xffff
+  >> 16)`): the rounding becomes a CSE temp with those uses, y a copy of it; both rank below minY and coalesce into
+  ebp. A NAMED second local for it (`top = ..; y = top;`) is no lever (named locals rank above CSE temps; 117 ins).
+  Probe order: C2HACK=_y:-40 first (y below minY), then the remaining pair (b vs minY) by small deltas.
+- **A statement written at the head of both arms of an if raises the arm blocks' P** (VC6 hoists the identical
+  first instruction back above the test, the code is unchanged): `y += n;` in both arms took the arm blocks
+  from P4 to P6 and gave b (referenced twice in each arm) +18, enough to be served before minY (d3s_ShadowTriangle).
+  Also moves y and n up by the same, so recheck the y / n / temp order afterwards.
 - **An else-if arm cross-jumped whole into a sibling's copy, the original keeps it inline**: the store order of
   the OTHER arms (default arm charId before stateArg; 0x176 arm stateArg, charId, x, z) decides it, found by
   climb.py swap + move in round 2 (cm_OrderAttack byte; permuting only the inlined arm's stores did not). The pair
