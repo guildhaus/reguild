@@ -1461,13 +1461,18 @@ void ai_CalcMeisterWache(AICHAR *ch) {
             ch->name);
     best = &ai_Grid[0][0];
     gx = 8;
+    /* @original the column walk through cell, as in the check below: copied between the two stores (the
+       original stores gy after the walk's start copy; an IV of the j-loop form is copied after both) and
+       compared as ints (jl, the original's j < 8 test; a pointer compare gives jb) */
+    cell = ai_Grid[0];
     gy = 8;
-    for (j = 0; j < 8; j++) {
+    for (; (int)cell < (int)ai_Grid[1]; cell++) {
       for (i = 0; i < 8; i++) {
-        if (!best->used ||
-            (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
-                                       (best->a >> 3) + best->b))
-          best = &ai_Grid[i][j];
+        if (!best->used)
+          best = &cell[i * 8];
+        else if (cell[i * 8].used && (cell[i * 8].a >> 3) + cell[i * 8].b >
+                                       (best->a >> 3) + best->b)
+          best = &cell[i * 8];
       }
     }
     sel = 0;
@@ -1519,13 +1524,15 @@ void ai_CalcMeisterWache(AICHAR *ch) {
             name);
     best = &ai_Grid[0][0];
     gx = 8;
+    cell = ai_Grid[0];
     gy = 8;
-    for (j = 0; j < 8; j++) {
+    for (; (int)cell < (int)ai_Grid[1]; cell++) {
       for (i = 0; i < 8; i++) {
-        if (!best->used ||
-            (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
-                                       (best->a >> 3) + best->b))
-          best = &ai_Grid[i][j];
+        if (!best->used)
+          best = &cell[i * 8];
+        else if (cell[i * 8].used && (cell[i * 8].a >> 3) + cell[i * 8].b >
+                                       (best->a >> 3) + best->b)
+          best = &cell[i * 8];
       }
     }
     sel = 0;
@@ -1611,7 +1618,57 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     msg.ids[k] = -1;
   if (msg.ids[0] != -1 && cnt >= 2)
     cm_SendLongMessage(&msg);
+  if (0) {
+    /* @original disabled code, its text ours: the town and check searches in a plain ai_Grid[i][j] form. The
+       original had more IL than the cell walks above; this volume (4+ blocks of C1 temporaries) lifts the
+       optimizer temporary of the inline strcpy's source / destination delta from 0x75d past 0x800, so its store
+       is [eax+ecx] as in the original (C2 sorts the sum by id hash: notes "SIB base / index"). The block local g
+       and the forward declaration below the function together keep ai_CalcMeisterRaeuber's tie-break */
+    AIGRID *g;
+
+    best = &ai_Grid[0][0];
+    for (j = 0; j < 8; j++) {
+      for (i = 0; i < 8; i++) {
+        g = &ai_Grid[i][j];
+        if (!best->used || (g->used && (g->a >> 3) + g->b > (best->a >> 3) + best->b))
+          best = g;
+      }
+    }
+    sel = 0;
+    for (bl = gm_BuildQuery(1, 6); bl; bl = gm_BuildNext()) {
+      if (bl->object && ord_GetGridCell(&bl->object->pos, &gx, &gy) &&
+          best == &ai_Grid[gx][gy]) {
+        if (!sel)
+          sel = bl;
+        else if (bl->owner != 0xffff &&
+                 gm_Opinion(ch->id, bl->owner) > gm_Opinion(ch->id, sel->owner))
+          sel = bl;
+      }
+    }
+    best = &ai_Grid[0][0];
+    for (j = 0; j < 8; j++)
+      for (i = 0; i < 8; i++)
+        if (!best->used ||
+            (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
+                                       (best->a >> 3) + best->b))
+          best = &ai_Grid[i][j];
+    sel = 0;
+    for (bl = gm_BuildQuery(1, 6); bl; bl = gm_BuildNext()) {
+      if (bl->object && ord_GetGridCell(&bl->object->pos, &gx, &gy) &&
+          best == &ai_Grid[gx][gy]) {
+        if (!sel)
+          sel = bl;
+        else if (bl->owner != 0xffff && !(bl->flags5a & 1) &&
+                 gm_Opinion(ch->id, bl->owner) < gm_Opinion(ch->id, sel->owner))
+          sel = bl;
+      }
+    }
+  }
 }
+
+/* @original a forward declaration of the attack above its definition (ai.h has it too): its parameter names are
+   declarations, and ai_CalcMeisterRaeuber's tie-break (frame slots / lea operands) needs them here */
+int ai_CalcAngriff(AICHAR *ch, int n);
 
 /* the master's free people (no job, at home) into msg.ids, -1 for the rest */
 #define AI_FILL_IDS(n)                                                         \
