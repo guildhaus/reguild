@@ -1464,10 +1464,9 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     gy = 8;
     for (j = 0; j < 8; j++) {
       for (i = 0; i < 8; i++) {
-        if (!best->used)
-          best = &ai_Grid[i][j];
-        else if (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
-                                       (best->a >> 3) + best->b)
+        if (!best->used ||
+            (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
+                                       (best->a >> 3) + best->b))
           best = &ai_Grid[i][j];
       }
     }
@@ -1523,10 +1522,9 @@ void ai_CalcMeisterWache(AICHAR *ch) {
     gy = 8;
     for (j = 0; j < 8; j++) {
       for (i = 0; i < 8; i++) {
-        if (!best->used)
-          best = &ai_Grid[i][j];
-        else if (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
-                                       (best->a >> 3) + best->b)
+        if (!best->used ||
+            (ai_Grid[i][j].used && (ai_Grid[i][j].a >> 3) + ai_Grid[i][j].b >
+                                       (best->a >> 3) + best->b))
           best = &ai_Grid[i][j];
       }
     }
