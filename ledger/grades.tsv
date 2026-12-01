@@ -3804,7 +3804,7 @@ exe	0x00567c00	he_RunTip	he	byte	readable
 exe	0x00567d20	he_AllocTutorialBuildingTour	he	byte	readable	
 exe	0x00567d60	he_RunTutorialBuildingTour	he	byte	readable	
 exe	0x00567f00	he_AllocPatrolEvent	he	byte	readable	
-exe	0x00567f50	he_PatrolStep	he	shape	readable	
+exe	0x00567f50	he_PatrolStep	he	byte	readable	
 exe	0x00568220	he_RunPatrolEvent	he	byte	readable	
 exe	0x00568310	he_RegisterEventTypes02	he	byte	readable	
 exe	0x00568aa0	he_EndKind23Events	he_b	byte	readable	
