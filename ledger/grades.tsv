@@ -2921,7 +2921,7 @@ exe	0x004f97c0	ord_BuildingCapacityRatio	f3gm	byte	readable
 exe	0x004f9850	ord_ReportStatistics	f3gm	byte	readable	
 exe	0x004f9c00	ord_AdvanceRatingBase	f3gm	byte	readable	
 exe	0x004f9ce0	ord_StatisticsRating	f3gm	byte	readable	
-exe	0x004f9d40	ord_WeightedRecordSum	f3gm	shape	readable	
+exe	0x004f9d40	ord_WeightedRecordSum	f3gm	byte	readable	
 exe	0x004f9e00	ord_GetStatistics	f3gm	byte	readable	
 exe	0x004f9e30	gm_StatisticsScreen	f3gm	byte	readable	
 exe	0x004f9ec0	gm_IncomeRating	f3gm	byte	readable	
