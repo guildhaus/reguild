@@ -2773,6 +2773,12 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   ebx}) do not push it off. For a swap of two scratch candidates the lever is therefore their priority order,
   never a preference, unless one of them is in a copy with a fixed register.
 
+- **A chained `t->x = p = base + i;` costs a preference** (d3_InflateObject byte): p becomes a COPY of the add
+  temp (`add ecx,edx; mov edi,ecx`), so p prefers ecx and, while it waits, pushes interfering loop counters off
+  ecx (here two later m loops onto edx, then a whole-loop reshuffle: the zero constant held in ebx over the
+  triangle loop instead of re-made at the loop head). The twin's two statements `p = base + i; t->x = base + i;`
+  CSE into one temp and p is defined by `lea edi,[ecx+edx]`: no copy, no preference. Probe: C2AVAIL taking the
+  displaced candidate's registers away shows the chain; look for a copy-made preference on the waiting candidate.
 - **An else-if arm cross-jumped whole into a sibling's copy, the original keeps it inline**: the store order of
   the OTHER arms (default arm charId before stateArg; 0x176 arm stateArg, charId, x, z) decides it, found by
   climb.py swap + move in round 2 (cm_OrderAttack byte; permuting only the inlined arm's stores did not). The pair

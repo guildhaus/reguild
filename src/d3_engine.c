@@ -2311,7 +2311,8 @@ void d3_InflateObject(D3OBJECT *obj) {
             if (m < 0)
               mat[t->src->tex] = m =
                   ((TSTEXTURE **)s->texHandles)[j++] - d3_Textures;
-            t->tex = tex = &d3_Textures[m];
+            tex = d3_Textures + m;
+            t->tex = d3_Textures + m;
             if (tex->flags.b[0] < 0xff || (tex->flags.b[2] & 3)) {
               col.c.a = tex->flags.b[0];
               if (tex->flags.b[2] & 1) {
