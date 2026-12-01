@@ -1582,8 +1582,14 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     sv_RemoveGroupMember(ai_Chars[c].id, old);
     switch (old->kind) {
     case 3:
+      sv_CountGroupMembers(old);
+      break;
     case 4:
+      sv_CountGroupMembers(old);
+      break;
     case 8:
+      sv_CountGroupMembers(old);
+      break;
     case 9:
       sv_CountGroupMembers(old);
       break;
@@ -1596,7 +1602,19 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
       }
       break;
     case 0x14:
+      sv_CountGroupMembers(old);
+      if (sv_UsedGroupSlots(old) <= 0) {
+        old->end = ai_Time;
+        cm_SendExSetHE(-1, old);
+      }
+      break;
     case 0x15:
+      sv_CountGroupMembers(old);
+      if (sv_UsedGroupSlots(old) <= 0) {
+        old->end = ai_Time;
+        cm_SendExSetHE(-1, old);
+      }
+      break;
     case 0x8c:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
@@ -1605,16 +1623,33 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
       }
       break;
     case 0x48:
+      if (sv_UsedGroupSlots(old) <= 0)
+        cm_SendExSetHE(-1, old);
+      break;
     case 0x49:
+      if (sv_UsedGroupSlots(old) <= 0)
+        cm_SendExSetHE(-1, old);
+      break;
     case 0x75:
+      if (sv_UsedGroupSlots(old) <= 0)
+        cm_SendExSetHE(-1, old);
+      break;
     case 0xa1:
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
     case 0x16:
+      he_FreeEvent(old);
+      break;
     case 0x88:
+      he_FreeEvent(old);
+      break;
     case 0x89:
+      he_FreeEvent(old);
+      break;
     case 0x8d:
+      he_FreeEvent(old);
+      break;
     case 0x8f:
       he_FreeEvent(old);
     }
