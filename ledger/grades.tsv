@@ -782,7 +782,7 @@ exe	0x0043d840	d3_TransformMeshes	d3_engine	byte	readable
 exe	0x0043d860	d3_GetBounds	d3_engine	byte	readable	
 exe	0x0043da00	d3_DeflateObject	d3_engine	byte	readable	
 exe	0x0043db30	d3_DeflateScene	d3_engine	byte	readable	
-exe	0x0043dbc0	d3_InflateObject	d3_engine	draft	readable	
+exe	0x0043dbc0	d3_InflateObject	d3_engine	byte	readable	
 exe	0x0043deb0	d3_InflateScene	d3_engine	byte	readable	
 exe	0x0043df60	d3_ReloadMeshCB	d3_engine	byte	readable	
 exe	0x0043e090	d3_ReloadMeshes	d3_engine	byte	readable	
