@@ -7215,6 +7215,23 @@ Effects from outside the function's text: headers, a struct or extern that moves
   `int (*hook)(int *); hook = ai_Tutorial->run->stepHook; if (hook) hook(p);`; `int (*hook)(int *args)` did NOT
   (the prototype-scope name counts). After adding / removing declarations or labels in sv_t above 0x578e40,
   re-grade Chapter2 / 3 and compensate with an ordinary local in the changed function, not probes.
+- **Where the compensating declaration goes matters, not only how many** (ai_CalcMeisterWache / Raeuber): one
+  more function-level local in Wache made Raeuber byte but dropped Wache itself (a sensitive function counts its
+  own locals); locals inside Raeuber never counted; a block local of a dead `if (0)` alone, or a forward
+  declaration with named parameters right after Wache alone, did not; both together did (so did forward
+  declarations for Angriff + Diebe). The sweep's "N typedefs at the unit's start / before F" columns disagree
+  with each other: measure each placement with `dcp build`, do not compute it from counts.
+- **A constant store before a loop scheduled before the loop's IV start copy where the original has the copy
+  first** (`mov [gx],eax; mov [gy],eax; mov edx,ebx` against `mov [gx],eax; mov edx,ebx; mov [gy],eax`):
+  equal priority, tie by node creation; the IV init is appended to the preheader after every store, and VC6
+  normalises every j-loop spelling (store in the loop body, `j = 0` between, while / do, `gy = gx`) to that.
+  Only a source copy creates it in between: a user pointer walk `cell = ai_Grid[0]; gy = 8; for (; (int)cell
+  < (int)ai_Grid[1]; cell++)` (the casts keep the original's jl of an LFTR'd `j < 8`; two parallel IVs j / cell
+  keep j as a countdown). The walk has less IL, so id-sorted operands elsewhere move (ai_CalcMeisterWache).
+- **Dead `if (0)` volume, measured** (c2ids / idmeter, ai_CalcMeisterWache): after the last id-sorted
+  statement it is code-neutral, before it it moves both the C1 and the optimizer ids (and other sums); blocks
+  do not add up per line (debug-sprintf dumps saturated at +4 blocks of 32 for six loops), while repeated
+  statement-level search loops / inline strcpys grow steadily (+1.5 blocks per grid search + selection loop).
 - **A header change for one function needs the whole build's byte count**: sensitive functions can veto it.
   main_SettleRound (not kept): `ev[0] = m->flags1b4 | 1; ev[1] = ..` vs `test byte ptr [edi+0x1b4],1` + three
   fresh loads is a struct copy (`ws = m->work; ws.flags |= 1;`, AIWORKSET; a cast view gives the same code); the
