@@ -4728,9 +4728,22 @@ copies are:
   path_Expand `abs(dx) + abs(dy)`), a byte temp, a shift count. All evictions stay inside one block. This is
   the only mechanism that emits `mov A,B; mov B,<constant or new value>` with B's old value used through A.
 - **An allocator split** (color.c): two pieces of one value in two registers, the copy at the cut.
+- **A copy whose source variable is killed by a SURVIVING def** (sv_UpdateBand / Led byte): `v = (T *)n; n = 8;
+  v = *(T **)v;` with n then the loop's counter keeps the IL copy only while the loop optimizer keeps the user
+  counter (it makes its own count-down and deletes `n = 8` otherwise). It keeps n when the loop tests n in a way
+  it cannot rewrite: an IV-against-IV test (`n > (int)v`) in equal arms (merged after allocation, no code) or a
+  truncating cast in the exit test (`(char)--n`: leaves `test cl,cl`). n against an invariant (`n > (int)c`) is
+  rewritten and drops n.
+- **Every extra block costs the candidates that live through it** (prio -= P*w per block, loop blocks w 4): equal
+  arms in a loop took c from 38 to 16-20 (sx 32 then won esi). Arms that REFERENCE the starved candidate pay for
+  themselves: a cmp-type equal-arm / equal-valued `?:` test on it adds refcost*P*w per use. cmp-type equal tests
+  vanish with their jcc after allocation; a test against 0 (`test r,r`) stays.
+- **A scratch pick moved off eax by keeping eax's value live**: an equal-valued `?:` on a CSE'd pointer (`(int)
+  c->scene->obj > (int)c ? 0.0f : 0.0f`) keeps that temp live past the next load; with priority >= the loaded
+  value's (two such uses: 48 vs 48, tie won; one: 40, lost) the loaded value takes ecx.
 
 sv_UpdateBand / sv_UpdateBandLed (`mov ecx,[eax+0x1cc]; test ecx,ecx; je; .. mov eax,ecx; mov ecx,8; mov
-eax,[eax]`, open; ours `mov eax,[eax+0x1cc]; .. mov eax,[eax]; mov ecx,8`). What is measured:
+eax,[eax]`, SOLVED (byte, the three items above; journal sv_UpdateBand); the history: ours `mov eax,[eax+0x1cc]; .. mov eax,[eax]; mov ecx,8`). What is measured:
 - **The tuple order is copy, load, counter**: the loop optimizer makes its own count-down temporary for every loop
   form and appends its init at the end of the preheader (also with `n` used after the loop, an up-count, a char
   counter, one variable for the handle and the counter, `n` joined across the outer loop: n then lives in edi with

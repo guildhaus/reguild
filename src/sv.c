@@ -6170,7 +6170,15 @@ void sv_EndBand(void) { sv_BandActive = 0; }
    selects the characters of ai_SceneChars the band holds: a live character the player may select
    (gm_PermissionBits 0x800) whose body stands in d3_DefaultScene and has mesh data; its screen position is the
    centre of the body's first 8 transformed vertices (the bounding box corners, camera space) projected with
-   d3_ScaleX / d3_ScaleY around d3_CenterX / d3_CenterY (the 1 / z truncated to an int, as the original does). */
+   d3_ScaleX / d3_ScaleY around d3_CenterX / d3_CenterY (the 1 / z truncated to an int, as the original does).
+   @original: three compiler-steering quirks give the original's `mov ecx,[eax+0x1cc] .. mov eax,ecx; mov ecx,8;
+   mov eax,[eax]` (all three leave no code; journal sv_UpdateBand):
+   - n holds the surface handle and then the vertex count (`v = (D3VERTEX *)n; n = 8; v = *v`): VC6 keeps the
+     copy of the handle only while that `n = 8` survives, i.e. while n stays the loop's own counter;
+   - the equal arms on `n > (int)v` in the loop keep n the counter (a test on n the loop optimizer cannot
+     rewrite; the arms merge after allocation);
+   - the equal-valued `?:` on the object pointer against c keep that pointer (eax) live past the handle load,
+     so the handle takes ecx, and give c the references that keep it in esi against sx. */
 
 void sv_UpdateBand(void) {
   int left, right, top, bottom, i, n, iz, sx, sy;
@@ -6178,7 +6186,6 @@ void sv_UpdateBand(void) {
   D3VECTOR4 p;
   AICHAR *c;
   D3VERTEX *v;
-  D3SURF *info;
 
   if (sv_BandActive == 0)
     return;
@@ -6195,17 +6202,23 @@ void sv_UpdateBand(void) {
     bits = gm_PermissionBits(ai_PlayerId, 0, 0, c);
     c->selected = 0;
     if ((bits & 0x800) == 0 || c->scene == 0 ||
-        c->scene->scene != d3_DefaultScene || (info = c->scene->obj->info) == 0)
+        c->scene->scene != d3_DefaultScene || (n = (int)c->scene->obj->info) == 0)
       continue;
-    p.x = 0.0f;
-    p.y = 0.0f;
+    p.x = (int)c->scene->obj > (int)c ? 0.0f : 0.0f; /* @original: see above */
+    p.y = (int)c->scene->obj > (int)c ? 0.0f : 0.0f;
     p.z = 0.0f;
-    v = info->keys;
-    for (n = 8; n != 0; n--, v++) {
-      p.x += v->x;
+    v = (D3VERTEX *)n; /* n: the D3SURF handle, then the count (@original) */
+    n = 8;
+    v = ((D3SURF *)v)->keys;
+    do {
+      if (n > (int)v) /* @original: equal arms */
+        p.x += v->x;
+      else
+        p.x += v->x;
       p.y += v->y;
       p.z += v->z;
-    }
+      v++;
+    } while (--n);
     p.x *= 0.125;
     p.y *= 0.125;
     p.z *= 0.125;
@@ -6225,7 +6238,6 @@ void sv_UpdateBandLed(void) {
   D3VECTOR4 p;
   AICHAR *c;
   D3VERTEX *v;
-  D3SURF *info;
 
   if (sv_BandActive == 0)
     return;
@@ -6242,17 +6254,24 @@ void sv_UpdateBandLed(void) {
     bits = ai_LedSelectBits(ai_PlayerId, c);
     c->selected = 0;
     if ((bits & 0x800) == 0 || c->scene == 0 ||
-        c->scene->scene != d3_DefaultScene || (info = c->scene->obj->info) == 0)
+        c->scene->scene != d3_DefaultScene || (n = (int)c->scene->obj->info) == 0)
       continue;
-    p.x = 0.0f;
-    p.y = 0.0f;
+    /* @original: the same three quirks as sv_UpdateBand (see there) */
+    p.x = (int)c->scene->obj > (int)c ? 0.0f : 0.0f;
+    p.y = (int)c->scene->obj > (int)c ? 0.0f : 0.0f;
     p.z = 0.0f;
-    v = info->keys;
-    for (n = 8; n != 0; n--, v++) {
-      p.x += v->x;
+    v = (D3VERTEX *)n; /* n: the D3SURF handle, then the count (@original) */
+    n = 8;
+    v = ((D3SURF *)v)->keys;
+    do {
+      if (n > (int)v) /* @original: equal arms */
+        p.x += v->x;
+      else
+        p.x += v->x;
       p.y += v->y;
       p.z += v->z;
-    }
+      v++;
+    } while (--n);
     p.x *= 0.125;
     p.y *= 0.125;
     p.z *= 0.125;
