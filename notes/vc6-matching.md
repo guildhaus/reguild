@@ -4910,6 +4910,13 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   bytes are sorted by weight * 1000 / size, descending, with an unstable quicksort; the densest slot is nearest
   esp. Declaration order, type, scope and names never enter (main_ChooseCity: 5 such variants = one code;
   init_CreateStartCharacters; deep-tools frameorder.py).
+- **A scalar reused in several loops opens its slot too early (ai_MeisterTrade byte)**: one function-scope `lim`
+  assigned in four disjoint loops is ONE symbol with the summed count (8), listed ahead of the 4-count IV temps,
+  so its slot is the oldest compatible one and absorbs them. The original declared it in each loop's block
+  (`int lim = gm_ListStock(..);`): four count-2 symbols listed last, joining the slot a later local opened. Find
+  it with a replay that toggles conflict edges (scratch sim over c2frame --names X sets): when the only fix is
+  "X must conflict with temps of a region X never reaches", split X into block locals instead. A float written
+  out in one arm (`f = a() / b();` for `g = a(); f = g / b();`) is code-neutral and halves its count the same way.
 - **Block locals share slots, function-scope arrays never do**: block locals with disjoint scopes merge into one
   slot even when their addresses go to calls. The merged slot keeps its weight but enters the table at the
   position of one symbol's count (main_ChooseCity: two block `char key[0x100]`, 3 references each, entered behind

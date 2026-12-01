@@ -5110,7 +5110,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
   unsigned short it;
   unsigned char kind;
   float f, g;
-  int i, j, k, m, n, v, lim, found, nsell, nbuy, sold;
+  int i, j, k, m, n, v, found, nsell, nbuy, sold;
 
   if (b->type == 0x116)
     return ai_MeisterTradeAllgemein(ch, b);
@@ -5142,8 +5142,8 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                         ai_Goods[ai_Entries[i].item].name);
             }
           } else {
-            g = gm_ItemPrice(ai_Entries[i].item, 100);
-            f = g / gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
+            f = gm_ItemPrice(ai_Entries[i].item, 100) /
+                gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
             if (f < 1.0f && util_RandomF() * 1.25f + 0.25 >= f) {
               ai_Entries[i].sellAmount = ai_Entries[i].amount;
               if (ch == ai_LoggedMaster)
@@ -5383,7 +5383,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
               found = 1;
           }
           if (!found) {
-            lim = gm_ListStock(market, it);
+            int lim = gm_ListStock(market, it);
             for (j = 0; stA.amount[i] && j < rec.n; j++) {
               if (!rec.item[j] || rec.item[j] == stA.item[i]) {
                 v = min(lim, stA.amount[i]);
@@ -5419,7 +5419,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
               found = 1;
           }
           if (!found) {
-            lim = gm_ListStock(market, it);
+            int lim = gm_ListStock(market, it);
             for (j = 0; stB.amount[i] && j < rec.n; j++) {
               if (!rec.item[j] || rec.item[j] == stB.item[i]) {
                 v = min(lim, stB.amount[i]);
@@ -5442,6 +5442,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
           }
         }
         for (i = 0; nsell < 3 && i < ai_NEntries; i++) {
+          int lim;
           if (!ai_Entries[i].sellAmount)
             continue;
           lim = gm_ListStock(market, ai_Entries[i].item);
@@ -5479,7 +5480,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
                 (int)gm_GoodsPrice(ai_Slots[i].item, ai_OwnPlayer));
             ai_Slots[i].sellAmount = 0;
           } else {
-            lim = gm_ListStock(market, ai_Slots[i].item);
+            int lim = gm_ListStock(market, ai_Slots[i].item);
             for (j = 0; ai_Slots[i].sellAmount && j < rec.n; j++) {
               if (!rec.item[j] || rec.item[j] == ai_Slots[i].item) {
                 v = min(lim, ai_Slots[i].sellAmount);
