@@ -692,7 +692,7 @@ exe	0x00433b10	d3anim_FreePath	d3_anim	6c5eab432df9ec77	no	byte	control=byte p1=
 exe	0x00433b50	d3path_Init	d3_anim	22bf468b16360139	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	83fa6b8b16b867c4
 exe	0x00433d70	d3anim_CreatePath	d3_anim	81366c0ec5696baa	yes	byte	sweep control=shape best=byte by 19 unused typedefs at the unit's start; codegens=2 compiled=190	a96488d5bb500e2b
 exe	0x00433f40	d3_FindAnim	d3_anim	56fda47470114d16	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x00433f80	d3anim_CreateMorphAnim	d3_anim	d7404451e1c5429c	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=4 compiled=127	566bfb0068d3cdab
+exe	0x00433f80	d3anim_CreateMorphAnim	d3_anim	4282fa1ff11bcc6e	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=4 compiled=127	28a318748f47e65d
 exe	0x00434a80	d3anim_GetSize	d3_anim	96cc3ad290254d6c	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00434af0	d3anim_Purge	d3_anim	79078f9dff9dd60d	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00434b70	d3anim_Release	d3_anim	b291415acbc17257	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

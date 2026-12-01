@@ -1127,6 +1127,28 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
     }
     a->frames[1].time = n;
     a->frames[1].count = count;
+    /* @original: this disabled block is ours, not the original's text (user-approved). It leaves no code;
+       its 15 lines only raise the function's C1 expression temporaries from 28 to 31 blocks of 32 ids
+       (31..34 work), so that the optimizer's ids cross the 0x400 wrap of the operand-sort hash and the six
+       stores of the attach loop below come out [frames + index] (base first) as in the original. No real
+       construct with that effect was found. */
+    if (0) {
+      a->frames[1].bone[0].pos.x = frame->bone[0].pos.x;
+      a->frames[1].bone[0].pos.y = frame->bone[0].pos.y;
+      a->frames[1].bone[0].pos.z = frame->bone[0].pos.z;
+      a->frames[1].bone[0].rot.x = frame->bone[0].rot.x;
+      a->frames[1].bone[0].rot.y = frame->bone[0].rot.y;
+      a->frames[1].bone[0].rot.z = frame->bone[0].rot.z;
+      a->frames[1].bone[1].pos.x = frame->bone[1].pos.x;
+      a->frames[1].bone[1].pos.y = frame->bone[1].pos.y;
+      a->frames[1].bone[1].pos.z = frame->bone[1].pos.z;
+      a->frames[1].bone[1].rot.x = frame->bone[1].rot.x;
+      a->frames[1].bone[1].rot.y = frame->bone[1].rot.y;
+      a->frames[1].bone[1].rot.z = frame->bone[1].rot.z;
+      a->frames[1].bone[2].pos.x = frame->bone[2].pos.x;
+      a->frames[1].bone[2].pos.y = frame->bone[2].pos.y;
+      a->frames[1].bone[2].pos.z = frame->bone[2].pos.z;
+    }
     a->nbones = src->nbones;
     for (i = 0; i < a->nbones; i++) {
       strcpy(D3ANIM_BONENAME(a, i), D3ANIM_BONENAME(src, i));
