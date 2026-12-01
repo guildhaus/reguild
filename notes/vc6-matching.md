@@ -9285,6 +9285,25 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 - **d3t_PlaceObject**: flag-byte RMWs through cl (original al / dl); `dir.x/dir.y -= cam` forwarded by `fst` in
   the original. 144 init orders, 720 key copy orders, bitfields, macros, temps: no lever.
 - **d3t_CreateSnowMipmaps**: 120 mip loop orders, memcpy, pitch/alloc spellings: no `[edi-0x40]` height store.
+- **Inline strcpy delta regrouping needs a late empty block** (gm_CharNameRecord 47 -> 14, C2 hooked with a copy
+  of c2ids.c: extra call-site dumps in FUN_1073e1a3, a per-block dump at FUN_10724be6, the FUN_107257be visits):
+  IV elimination of the strcpy loop puts the delta `dst - src` (26f) into the loop's own preheader block; the dst
+  `n*0x44 + base+4` (a VN temp) stays in the block before. FUN_10724be6 (2nd call, rva 0x3e7dd) forwards a
+  single-use temp's defining tuple into its use only inside one basic block (FUN_10726bfc needs the id in the
+  block's use set), so the delta keeps the temp and FUN_1071d3dd cannot regroup `(x + c) - y` into the
+  original's `(x - y) + c`. When DAT_107ad850 is set after strength reduction, FUN_1074b5fb straightens the CFG
+  before 0x3e7dd and the preheader joins the block before it: forwarded, regrouped. Setters: FUN_10720da7 (an
+  empty basic block, e.g. a `i = 0` alone in a block that dies after LFTR), FUN_1075096c (LICM empties a loop
+  block), FUN_10750070/127 (a loop guard removed). A conversion or call as the array index (`hh[(short)i]`,
+  `hh[f()]`) makes the dst add an expression (`d`) from the start and regroups anywhere; a plain int index never
+  does. Code-neutral lever: a redundant test C2 removes late (`jobId != 0 &&` inside `if (jobId != 0)`,
+  `if (title == 0) break;`, `continue` forms: one code).
+- **A lea temp that must land in its operand's register** (`add edi,-0x639` where ours `lea ecx,[edi-0x639]`):
+  only the allocator's choice puts the temp on the dying operand's register (op 12 lowered, dst == base ->
+  `add r,imm`); an in-place variable update (`v -= c`, `v += -c`, every cast) is op 26f and emits `sub`. The
+  choice is score / order: hk c2trace with C2AVAIL removing ecx, edx, esi from the temp reproduced the original
+  exactly, i.e. the original's temp interferes with three more candidates in that block (gm_CharNameRecord,
+  open).
 
 ### Branch layout and shared epilogues
 
