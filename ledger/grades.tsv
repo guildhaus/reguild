@@ -719,7 +719,7 @@ exe	0x00437060	d3d_SetWBuffer	d3_d3d	byte	readable
 exe	0x004370d0	d3d_Restore	d3_d3d	byte	readable	
 exe	0x004370e0	d3d_Exit	d3_d3d	byte	readable	
 exe	0x004371d0	d3d_BuildMipmaps	d3_d3d	byte	readable	
-exe	0x00437390	d3d_LoadTexture	d3_d3d	shape	readable	
+exe	0x00437390	d3d_LoadTexture	d3_d3d	byte	readable	
 exe	0x00438180	d3d_SetSurfacePalette	d3_d3d	byte	readable	
 exe	0x004383d0	d3d_CreateTexture	d3_d3d	byte	readable	
 exe	0x004385a0	d3_BeginScene	d3_d3d	byte	readable	
