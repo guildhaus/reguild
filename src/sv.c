@@ -1579,7 +1579,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     }
   }
   if (old != 0) {
-    sv_RemoveGroupMember(ai_Chars[c].id, old);
+    sv_RemoveGroupMember(ch->id, old);
     switch (old->kind) {
     case 3:
       sv_CountGroupMembers(old);

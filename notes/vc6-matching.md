@@ -4596,6 +4596,13 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
   (`cmp [mem],K`). A busy register is skipped without a step of its own (the pick lands one further and the rover
   follows it). `c2scr.py SRC FUNC [--variants F --label L] [--uses] [--lines A-B]` prints every pick with `busy{}`,
   the rover before it and why (`rover` / `pref`; `list` = the rover wrapped onto the same position).
+- **One rover step missing before the first pick of a function, nothing visible in front of it**
+  (sv_MoveToGroup byte): a multiply lowered to a lea chain (`c * 0x21c`: `lea eax,[eax+eax*2]; lea eax,[eax+eax*4];
+  lea eax,[eax+eax*8]`) takes ONE rover pick when its partial products are lowering temps, and none when they are
+  CSE candidates. They become CSE candidates when the same address (`&ai_Chars[c]`) occurs twice in the IL:
+  `f(ai_Chars[c].id)` beside `ch = &ai_Chars[c]` made them candidates; `f(ch->id)` restored the original's step.
+  Locate the missing step with a probe (`G1 = G2;` at each statement end: where it costs only its own two
+  instructions, the step is missing in front of that point).
 - **Layout order at lowering is not the final order**: blocks are lowered in the flow graph's list order; a
   `return 0` block lies where the source has it and is moved / merged later (cross-jumping and tail merging run
   after lowering). A tail copy that is merged away later HAS taken its rover steps (the gm_JobSlots rule below).
