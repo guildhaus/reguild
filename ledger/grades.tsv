@@ -1057,7 +1057,7 @@ exe	0x00459d80	d3s_RightEdge	d3s	byte	readable
 exe	0x00459e50	d3s_LeftEdgeColor	d3s	byte	readable	
 exe	0x00459f90	d3s_MarkSpan	d3s	byte	readable	
 exe	0x00459fb0	d3s_DrawSpans	d3s	byte	readable	
-exe	0x0045a2e0	d3s_ShadowTriangle	d3s	draft	readable	
+exe	0x0045a2e0	d3s_ShadowTriangle	d3s	byte	readable	
 exe	0x0045a670	d3s_LeftEdge	d3s	byte	readable	
 exe	0x0045a740	d3s_FillRows	d3s	byte	readable	
 exe	0x0045a880	d3s_ShadowPoly	d3s	shape	readable	
