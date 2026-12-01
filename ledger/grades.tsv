@@ -1491,7 +1491,7 @@ exe	0x004889f0	ai_SendJobOrders	ai	byte	readable
 exe	0x00489300	ai_CheckFreeThieves	ai	byte	readable	
 exe	0x00489480	ai_CheckFreeStaff	ai	byte	readable	
 exe	0x00489660	ai_SendFreeThieves	ai	byte	readable	
-exe	0x00489870	ai_SendFreeSpies	ai	draft	readable	
+exe	0x00489870	ai_SendFreeSpies	ai	byte	readable	
 exe	0x00489a70	ai_MeisterBewaffnen	ai	byte	readable	
 exe	0x00489cb0	ai_MeisterCollectTrans	ai	byte	readable	
 exe	0x0048a380	ai_UnloadCarts	ai	byte	readable	
