@@ -3402,8 +3402,8 @@ exe	0x0052eaa0	sv_ValueBar	sv	byte	readable
 exe	0x0052eb50	sv_DrawBalanceBar	sv	byte	readable	
 exe	0x0052ee50	sv_StartBand	sv	byte	readable	
 exe	0x0052eed0	sv_EndBand	sv	byte	readable	
-exe	0x0052eee0	sv_UpdateBand	sv	draft	readable	
-exe	0x0052f0d0	sv_UpdateBandLed	sv	draft	readable	
+exe	0x0052eee0	sv_UpdateBand	sv	byte	readable	
+exe	0x0052f0d0	sv_UpdateBandLed	sv	byte	readable	
 exe	0x0052f2c0	sv_DrawRubberBand	sv	byte	readable	
 exe	0x0052f340	sv_BookKeys	sv	byte	readable	
 exe	0x0052f360	sv_OpenBook	sv	byte	readable	
