@@ -1573,7 +1573,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
           msg.arg[0] = guard;
         }
       }
-      if (guard != -1)
+      if (msg.arg[0] != -1)
         cm_SendLongMessage(&msg);
     } else
       r = 2;
