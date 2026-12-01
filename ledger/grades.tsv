@@ -4492,7 +4492,7 @@ exe	0x005c1df0	ai_OpenAgendaMenu	lcamt	byte	readable
 exe	0x005c1e10	ai_AgendaOfficeList	lcamt	byte	readable	
 exe	0x005c2160	ai_OpenLawBook	lcamt	byte	readable	
 exe	0x005c2410	ai_LawBookInfoWindow	lcamt	byte	readable	
-exe	0x005c2490	ai_ShowWorkSettingsPage	lcamt	shape	readable	
+exe	0x005c2490	ai_ShowWorkSettingsPage	lcamt	byte	readable	
 exe	0x005c26a0	ai_MasterLetterNoticeWindow	lcamt	byte	readable	
 exe	0x005c2730	ai_MasterLetterKindWindow	lcamt	byte	readable	
 exe	0x005c27b0	ai_MasterHireWindow	lcamt	byte	readable	
