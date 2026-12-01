@@ -5442,6 +5442,21 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   of: another list order (the expression tree: parentheses, operand order, a temporary), another edge (a later
   statement in the block that reads / overwrites what this one touches), or another block extent (a label that
   was not there).
+- **The no-code node (op 263) and where it comes from** (c2sched trace; 5-function order category, s79): an
+  `op=263 r32 -> r32` node is an x87 value copy that emits nothing, but the cycle scheduler gives it slot 0 of a
+  cycle ALONE (an op >= 0x246 never pairs, d3t_UpdateSnow s78 trace). Its successor waits a cycle, and a
+  lower integer node (an IV `add`, a store, a reload) pairs into the gap ahead of the x87 op. Sources: a
+  parenthesised float product or member load (`(a * b)`, `(p->f)`), an assignment used as a value (`x = (c =
+  cos(t))`), and a NAMED float local holding a converted int (`fv = (float)rec.cur; sum += fv * w[j];`: the
+  fild -> fmul edge gets the 263). Writing the conversion inline (`sum += rec.cur * w[j];`) removes it.
+  ord_WeightedRecordSum: with fv the loop came out `add esi,4; fmul [esi-4]`, without it `fmul [esi]; add
+  esi,4` (byte). The reverse also holds: when the original issues an integer instruction one cycle early
+  between two x87 ops, look for the 263 the original had (a paren, a named copy). Read a block's nodes with
+  `c2sched.py trace` and count the 263s before any spelling round.
+- **Two counters instead of one for an index offset** (`for (j = 0, i = 0x11; i < 0x1d; i++, j++) { f(i); out[j]
+  = ..; .. w[j] }` against `w[i - 0x11]`): the same instructions, but the strength-reduced pointer then belongs
+  to j and outranks i (esi for the pointer, edi for i); only when j is set FIRST in the init (i first, or one
+  counter, = the other assignment). ord_WeightedRecordSum byte.
 - **Scheduling regions and memory conflicts**: a region ends at a jump, a label or after 81 instructions
   (FUN_10714d7c), so a long straight block is scheduled in pieces. Memory operands conflict only when they are
   the same symbol with overlapping [offset, offset+size) (FUN_1070437c): `Snd[0].snd` and `Snd[1].snd` never do.
