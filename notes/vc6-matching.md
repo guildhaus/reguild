@@ -5462,6 +5462,19 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   esi,4` (byte). The reverse also holds: when the original issues an integer instruction one cycle early
   between two x87 ops, look for the 263 the original had (a paren, a named copy). Read a block's nodes with
   `c2sched.py trace` and count the 263s before any spelling round.
+- **A dead 263 against a live one: the paren has to carry the store's own type** (read from c2.dll, s80;
+  d3_SetupFrustum byte): the scheduler's ready list is sorted by priority, a tie by the node's creation number
+  (node + 0x36, the instruction order before scheduling; FUN_10715a4d). Before the priorities, FUN_107151e8 /
+  FUN_10767b3d walk every 263: an x87 successor whose first two use operands are not the 263's result is
+  unhooked from it (the 263's predecessors get the edge), and a 263 left without a successor is tied to the next
+  barrier (the call: edge flag 0x80000), so its height is the call's + 1, the same as every integer store that
+  only has to precede the call. The compare is `representative of the 263's result == the successor's operand`
+  as raw pointers: a store whose operand is a coalesced conversion temporary of the result (double value into
+  a float lvalue: `P.y = (c = cos(t));`, c double) is NOT recognised, the 263 goes dead and ties with the
+  stores. With the conversion inside the paren the store reads the 263's own result and the 263 stays in the
+  x87 chain (height of the fstp + 1): `c = cos(t); P.y = ((float)c);`, `nb = ((float)-tb);`. Symptom: one
+  integer store one or two x87 instructions late (or early), `c2sched.py trace` shows a 263 with `-> N/0:80000`
+  only. The x87 code is the same in both forms (fld st(0) / fstp for a value that lives on).
 - **Two counters instead of one for an index offset** (`for (j = 0, i = 0x11; i < 0x1d; i++, j++) { f(i); out[j]
   = ..; .. w[j] }` against `w[i - 0x11]`): the same instructions, but the strength-reduced pointer then belongs
   to j and outranks i (esi for the pointer, edi for i); only when j is set FIRST in the init (i first, or one

@@ -278,19 +278,24 @@ void d3_SetupFrustum(void) {
   d3_Planes[3].w = -2e-6f;
   rot.z = 0.0f;
   d3_FovX = a = (float)(ta = atan2(d3_HalfW, d3_ScaleX));
+  /* @original: the casts stand in parentheses, ((float)c): each keeps its own x87 copy (fld st(0) / fstp
+     for the cosines) and schedules the integer store of [3].z ahead of the fchs behind it */
   s = sin(ta);
-  d3_Planes[0].x = (c = cos(ta));
+  c = cos(ta);
+  d3_Planes[0].x = ((float)c);
   d3_Planes[0].z = s;
   d3_Planes[1].x = -c;
   tb = atan2(d3_HalfH, -d3_ScaleY);
   d3_Planes[1].z = s;
   d3_FovY = b = (float)tb;
   s = sin(tb);
-  d3_Planes[2].y = (c = cos(tb));
+  c = cos(tb);
+  d3_Planes[2].y = ((float)c);
   d3_Planes[2].z = s;
   d3_Planes[3].y = -c;
   d3_Planes[3].z = s;
-  rot.x = (nb = -tb);
+  nb = ((float)-tb);
+  rot.x = nb;
   rot.y = na = -ta;
   d3_MatFromAngles(&rot, &m);
   d3_Frustum[0].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
@@ -327,7 +332,7 @@ void d3_SetupFrustum(void) {
   d3_Planes[5].x = 0.0f;
   d3_Planes[5].y = 0.0f;
   d3_Planes[5].z = -1.0f;
-  d3_Planes[5].w = (-d3_ZFar);
+  d3_Planes[5].w = ((float)-d3_ZFar);
   for (i = 0; i < 64; i++) {
     info = &d3_ClipInfo[i];
     n = 0;
