@@ -5465,6 +5465,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   the scheduler orders every pointer load after the earlier stores to that local; declared in the block that
   fills and passes it, the loads move free (main_ChooseCity, main_EndRound, the block-scope sweep below). A store
   through a pointer local is assumed to alias other stores (par_EmitterCB0).
+- **Which pointers alias a block local: those produced inside its scope** (he_PatrolStep byte, s79): a store to a
+  block-local record gets the alias edge (c2sched `J/0:20`) to a later load through a pointer only when that pointer
+  was assigned INSIDE the record's scope (a call result, a global read there); pointers fetched before the block
+  opened and parameters stay free. So where the block opens is a lever of its own: in he_PatrolStep the 0xf message
+  needs `bld->id` behind the fill's stores (edges) but `at->id` loaded ahead of the `m.n` store (no edge), and n / ch
+  after the push; `{ AIBLD *bld; AIMSG m; bld = gm_ObjectBuilding(c); if (bld == 0) return; memset(&m, ..); ..}`
+  (the block opened right before the fetch of the one pointer that must alias) gave byte in the plain fill order,
+  where function scope (every pointer aliases) was 18 ins and a block around the fill alone (none aliases) 8.
+  Read which load has which 0x20 edges in `c2sched.py trace`, then open the block just before the first
+  pointer that has to alias.
 - **Where `add esp,N` ends up, the back end's three passes** (C2 13.00.9044, read in Ghidra and checked by
   skipping each pass with tools/c2dag/c2pass.py):
   1. Code generation puts the cleanup directly after its call, before the next statement's code (skip

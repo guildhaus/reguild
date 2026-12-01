@@ -127,6 +127,8 @@ when something later in the SAME block depends on it.
 - A pointer load is ordered after every earlier store to an address-taken local whose address already went to
   a call. A fresh block local has not escaped: declare message / vector / buffer locals in the block that fills
   and sends them before any other lever on a store-order hunk (AIMSG msg, pos / rot, key).
+  Only pointers assigned INSIDE the block's scope alias the local: when some loads must follow the fill and
+  others must not, open the block right before the fetch of the first pointer that has to alias (he_PatrolStep).
 - Otherwise an order hunk means: another list order (the expression tree: parentheses, a temporary, an
   assignment inside the expression: `(depth = 2600.0f - f) * t`, `SND_SET(h, n, v = expr, 0, 0)`), another
   dependency (a later statement of the block reading or overwriting it), or another block extent (a label).
