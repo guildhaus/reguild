@@ -18272,17 +18272,16 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
   AICHAR *owner;
   RTPOINT *p;
   AIBLD *at;
-  AIBLD *bld;
   int n; /* the goods to refill, then the next route point */
   int count;
   int waits[5];
   float price;
-  AIMSG m;
 
   if (c->job24 != 0)
     return;
   owner = gm_ObjectBuildingOwner(c);
   if (c->fill < util_Random(0x20) + 0x28) {
+    AIMSG m;
     memset(&m, 0, sizeof(m));
     m.fromId = m.to = owner->netId;
     m.type = 0x10;
@@ -18323,20 +18322,27 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     ev->exSlot = cm_SendFieldValues();
     return;
   }
-  bld = gm_ObjectBuilding(c);
-  if (bld == 0)
-    return;
-  memset(&m, 0, sizeof(m));
-  m.type = 0xf;
-  m.fromId = -1;
-  m.to = owner->netId;
-  m.flags = 2;
-  m.time = ai_Time;
-  m.car = c->objId;
-  m.n = bld->id;
-  m.ch = at->id;
-  m.flag9e = 1;
-  cm_SendLongMessage(&m);
+  {
+    /* @original: m's scope opens before bld is fetched: bld (from a call inside the scope) may alias m, at and owner
+       (fetched before it) may not, so bld->id follows the fill's stores and at->id is loaded ahead of m.n */
+    AIBLD *bld;
+    AIMSG m;
+
+    bld = gm_ObjectBuilding(c);
+    if (bld == 0)
+      return;
+    memset(&m, 0, sizeof(m));
+    m.type = 0xf;
+    m.fromId = -1;
+    m.to = owner->netId;
+    m.flags = 2;
+    m.time = ai_Time;
+    m.car = c->objId;
+    m.n = bld->id;
+    m.ch = at->id;
+    m.flag9e = 1;
+    cm_SendLongMessage(&m);
+  }
 }
 /* 0x568220, the run handler of the guard patrol event 0xa6 (only while the game state byte ai_GameState is set; waits for
    the sound handle exSlot): state 0 looks up the patrol building (kind 0x44) and calls he_PatrolStep for every guard group
