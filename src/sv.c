@@ -4884,10 +4884,10 @@ void sv_HandleSelectionMouse(void) {
   int cx, cy, i, j, ix, iy, t;
   EVTSCRIPT *sc;
 
+  b = 0;
   cx = -1;
   cy = -1;
   map = d3_DefaultScene->hmap;
-  b = 0;
   /* @original: equal-arm trees (the tests merge with their jcc after allocation, no code) whose leaves repeat
      the load: each surviving leaf block counts the load's references in the priority. This one lifts b (esi) above
      cell, so b is assigned before the bulk split that cell's ebx starts (journal sv_HandleSelectionMouse s71) */
