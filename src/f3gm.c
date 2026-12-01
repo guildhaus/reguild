@@ -1599,10 +1599,8 @@ GMHEAD *gm_CharNameRecord(int id) {
 
       gm_OwnNameHeadLast = (gm_OwnNameHeadLast + 1) % 8;
       strcpy(gm_OwnNameHeads[gm_OwnNameHeadLast].name, ai_Chars[id].ownName);
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[0] = v - 0x639;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[1] = v - 0x639;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[2] = v - 0x639;
-      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[3] = v - 0x639;
+      for (i = 0; i < 4; i++)
+        gm_OwnNameHeads[gm_OwnNameHeadLast].heads[i] = v - 0x639;
       return &gm_OwnNameHeads[gm_OwnNameHeadLast];
     }
     if (ai_Chars[id].kind == 0x11)

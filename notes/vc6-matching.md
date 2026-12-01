@@ -524,6 +524,11 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     stores = control (ai_CourtshipWindow 142 -> 15 ins, padded size). Before that, a frame 12 bytes
     short was a block-scoped `int prices[3]` declared twice (the click read an uninitialized copy):
     a meaning bug.
+  - Four stores of one value `v - 0x639` as `add edi,-0x639` + four `mov [eax+X],edi` (v dies there), ours
+    `lea ecx,[edi-0x639]`: written out, the four uses make one CSE temp, an allocator candidate that takes ecx
+    by order (prio hacks do nothing; only removing ecx / edx / esi from its avail gives edi). The loop
+    `for (i = 0; i < 4; i++) heads[i] = v - 0x639;` (i reused, dead after) is unrolled by VC6 and gives the
+    original's in-place add (gm_CharNameRecord 10 ins -> byte).
   - A `return 1` whose test jumps into another failure's epilogue copy (`je` to the create
     failure) where ours keeps an inline copy: the failure as the last arm (`else if (x1 != 0)
     remove(..); else return 1;`) or as the result test (`if (x2 != 0) o2 = alloc(..); if (o2 == 0)
