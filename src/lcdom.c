@@ -7230,12 +7230,13 @@ void lc_UpdateGoodsReserves(void) {
   G9DOMIZIL *use;
   AIBLD *bld;
   int i;
+  int cursor;
 
   if (ai_PlayerId >= 0x300)
     return;
   gm_MinutesBetween(&lc_Settings.reserveTime, &ai_Time);
-  for (i = lc_Settings.reserveCursor;
-       i < lc_Settings.reserveCursor + 0x20 && i < 0x300; i++) {
+  cursor = lc_Settings.reserveCursor;
+  for (i = cursor; i < cursor + 0x20 && i < 0x300; i++) {
     if (ai_Chars[i].id == 0xffff)
       continue;
     o = gm_Query(ai_Chars[i].inventory, 1, 5);
@@ -7270,6 +7271,7 @@ void lc_UpdateGoodsReserves(void) {
         }
       } while ((o = gm_QueryNext()) != 0);
     }
+    cursor = lc_Settings.reserveCursor;
   }
   lc_Settings.reserveTime = ai_Time;
   lc_Settings.reserveCursor = (i + 1) % 0x300;

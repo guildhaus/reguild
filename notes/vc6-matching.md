@@ -4734,6 +4734,14 @@ copies are:
   it cannot rewrite: an IV-against-IV test (`n > (int)v`) in equal arms (merged after allocation, no code) or a
   truncating cast in the exit test (`(char)--n`: leaves `test cl,cl`). n against an invariant (`n > (int)c`) is
   rewritten and drops n.
+- **A loop start copied from a local that interferes with the counter** (lc_UpdateGoodsReserves byte, plain C):
+  `mov eax,[G]; mov edi,eax; lea ecx,[eax+0x20]; cmp eax,ecx; lea ecx,[eax+eax*2]..` (the entry test and the
+  strength-reduction init on the start value, not on i) is `n = G; for (i = n; i < n + 0x20 ..; i++) { if (skip)
+  continue; ..calls..; n = G; }`: n is ONE web (entry def, loop head, the skip path into the test, the reload at
+  the end of the body) redefined while i lives, so i = n stays a copy and value numbering forwards it into the
+  entry test and the SR init. With `i = G` (G's own global candidate) or the reload in the for increment (`i++, n
+  = G`: two webs, n coalesces with i) the test and the init read i. The reload placement must match the
+  original's `mov eax,[G]` (after the body, not on the skip path).
 - **Every extra block costs the candidates that live through it** (prio -= P*w per block, loop blocks w 4): equal
   arms in a loop took c from 38 to 16-20 (sx 32 then won esi). Arms that REFERENCE the starved candidate pay for
   themselves: a cmp-type equal-arm / equal-valued `?:` test on it adds refcost*P*w per use. cmp-type equal tests
