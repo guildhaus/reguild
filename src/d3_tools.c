@@ -1555,14 +1555,16 @@ void d3t_UpdateSnow(D3TSNOW *snow, float dt) {
            ez * d3_Camera->matrix._33;
   move.x *= 0.0025f;
   move.y *= 0.0025f;
-  move.z = (move.z * 0.0025f);
+  move.z *= 0.0025f;
   snow->cam04c.x = d3_Camera->pos.x;
   snow->cam04c.y = d3_Camera->pos.y;
   snow->cam04c.z = d3_Camera->pos.z;
 
   wx = snow->windx;
   wz = snow->windz;
-  wind.x = wx * d3_Camera->matrix._11 + 0.0f * d3_Camera->matrix._21 +
+  /* @original: ((double)wx): the parenthesised cast leaves a no-code copy behind wx's fld st(1) that takes the
+     latency off fld -> fmul; without it the fstp of move.z is issued one slot early, ahead of the cam04c.x store */
+  wind.x = ((double)wx) * d3_Camera->matrix._11 + 0.0f * d3_Camera->matrix._21 +
            wz * d3_Camera->matrix._31;
   wind.y = wx * d3_Camera->matrix._12 + 0.0f * d3_Camera->matrix._22 +
            wz * d3_Camera->matrix._32;

@@ -5475,6 +5475,19 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   x87 chain (height of the fstp + 1): `c = cos(t); P.y = ((float)c);`, `nb = ((float)-tb);`. Symptom: one
   integer store one or two x87 instructions late (or early), `c2sched.py trace` shows a 263 with `-> N/0:80000`
   only. The x87 code is the same in both forms (fld st(0) / fstp for a value that lives on).
+- **Which 263 is dead** (s80, d3t_UpdateSnow byte): the reader must be a store (`fst` / `fstp`) or a copy
+  (`fld st(i)`) of the paren's own result for the 263 to stay live. A paren whose value goes straight into
+  arithmetic is dead (the two-address `fmul` / `fadd` works on a new object), so is one read through a
+  conversion. A dead 263 costs the x87 chain nothing (height: the next barrier's + 1, the region end's when
+  no call follows: it is issued in an idle cycle near the end) and, as a live one, takes the latency off the
+  edge from its predecessor to the next x87 instruction (the bypass edge is made with latency 0). That is the
+  one-unit lever on a chain: `wz = (snow->windz);` (live: the `fld st(1)` copies read it, height 152, it needs
+  a cycle of its own and two loads sink, 8 ins) against `wind.x = ((double)wx) * m._11 + ..` (dead, behind
+  wx's `fld st(1)`: `fld st(1) -> fmul` loses its latency, the fstp in front of the chain drops one height and
+  the integer store one priority unit below it goes first: byte). `(wx)` and `((float)wx)` on a float leave no
+  node (C1 drops the paren around a leaf and the no-op cast); `(double)wx` without the paren changes the x87
+  code. Only the first use carries it there (all three rows: other code). When c2sched's hack names `-1` on a
+  latency of an x87 chain, put a paren + widening cast on the operand that edge loads.
 - **Two counters instead of one for an index offset** (`for (j = 0, i = 0x11; i < 0x1d; i++, j++) { f(i); out[j]
   = ..; .. w[j] }` against `w[i - 0x11]`): the same instructions, but the strength-reduced pointer then belongs
   to j and outranks i (esi for the pointer, edi for i); only when j is set FIRST in the init (i first, or one
