@@ -5442,6 +5442,15 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   of: another list order (the expression tree: parentheses, operand order, a temporary), another edge (a later
   statement in the block that reads / overwrites what this one touches), or another block extent (a label that
   was not there).
+- **Two reloads of callee-saved values with equal priority come out in candidate-id order, ascending at the
+  end of an ordinary block, descending in an edge block of their own** (d3anim_CreateMorphAnim, s79; c2trace
+  `T ASSIGN name#k id N`): the reloads of mesh (edi) and dmesh (ebx) behind an inline-asm copy + call are the
+  block's last two nodes and the lower id comes first; the two on the bone loop's exit edge (the loop guard
+  jumps past them) come out higher id first. Base: mesh id 0x14 < dmesh 0x32, sites 1/2 mesh first, site 3 dmesh
+  first; with the packed block's locals block-scoped: mesh 0x1a > dmesh 0x15, all three flip. So one id order
+  can never give the same register first at both kinds of site: when the original has that, its pieces at the
+  two sites differ (another split), and no id shift (dead loads, block scope, IL volume) reaches it. Parameter
+  names do not enter (99 renames, one code).
 - **The no-code node (op 263) and where it comes from** (c2sched trace; 5-function order category, s79): an
   `op=263 r32 -> r32` node is an x87 value copy that emits nothing, but the cycle scheduler gives it slot 0 of a
   cycle ALONE (an op >= 0x246 never pairs, d3t_UpdateSnow s78 trace). Its successor waits a cycle, and a
