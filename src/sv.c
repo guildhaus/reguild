@@ -4888,8 +4888,72 @@ void sv_HandleSelectionMouse(void) {
   cy = -1;
   map = d3_DefaultScene->hmap;
   b = 0;
-  if (ai_PlayerBuilding != 0)
-    b = ai_PlayerBuilding;
+  /* @original: equal-arm trees (the tests merge with their jcc after allocation, no code) whose leaves repeat
+     the load: each surviving leaf block counts the load's references in the priority. This one lifts b (esi) above
+     cell, so b is assigned before the bulk split that cell's ebx starts (journal sv_HandleSelectionMouse s71) */
+  if (ai_PlayerBuilding != 0) {
+    if ((int)ai_PlayerBuilding > (int)&ai_Chars[1]) {
+      if ((int)ai_PlayerBuilding > (int)sv_SelectionFlags) {
+        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        } else {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        }
+      } else {
+        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        } else {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        }
+      }
+    } else {
+      if ((int)ai_PlayerBuilding > (int)sv_SelectionFlags) {
+        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        } else {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        }
+      } else {
+        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        } else {
+          if ((int)ai_PlayerBuilding > (int)ai_SceneChars) {
+            b = ai_PlayerBuilding;
+          } else {
+            b = ai_PlayerBuilding;
+          }
+        }
+      }
+    }
+  }
   else if (ai_FallbackBuilding != 0)
     b = ai_FallbackBuilding;
   if (dm_L.lhold == 0 && sv_BandActive != 0) {
@@ -4946,7 +5010,29 @@ void sv_HandleSelectionMouse(void) {
       if (d3_FindObject(ai_ClickedObject, 0x100, 0, name) == 0)
         strcpy(name, ai_ClickedObject->name);
       for (j = 0; j < 0x20; j++) {
-        c = ai_SceneChars[j];
+        /* @original: equal arms as above: they lift the strength-reduced &ai_SceneChars[j] (edi) above cell and
+           b, so it is assigned before the bulk split; b then takes ebx and t ebp */
+        if ((int)&ai_SceneChars[j] > (int)ai_SceneChars) {
+          if ((int)&ai_SceneChars[j] > (int)ai_Chars) {
+            if ((int)&ai_SceneChars[j] > (int)sv_SelectionFlags) {
+              c = ai_SceneChars[j];
+            } else {
+              c = ai_SceneChars[j];
+            }
+          } else {
+            if ((int)&ai_SceneChars[j] > (int)sv_SelectionFlags) {
+              c = ai_SceneChars[j];
+            } else {
+              c = ai_SceneChars[j];
+            }
+          }
+        } else {
+          if ((int)&ai_SceneChars[j] > (int)ai_Chars) {
+            c = ai_SceneChars[j];
+          } else {
+            c = ai_SceneChars[j];
+          }
+        }
         b = 0;
         if (c != 0 && c->selected != 0) {
           cm_SendChrStop(c->netId);
