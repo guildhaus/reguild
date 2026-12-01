@@ -319,7 +319,7 @@ exe	0x00413550	d3t_SetColor	d3_tools	byte	readable
 exe	0x00413620	d3t_SetColorCB	d3_tools	byte	readable	
 exe	0x00413640	d3t_SetTreeColor	d3_tools	byte	readable	
 exe	0x004136d0	d3t_MoveCameraPath	d3_tools	byte	readable	
-exe	0x00413960	d3t_MoveObjectPath	d3_tools	draft	readable	
+exe	0x00413960	d3t_MoveObjectPath	d3_tools	byte	readable	
 exe	0x00413b00	d3t_InflateObjectTree	d3_tools	byte	readable	
 exe	0x00413b30	d3t_CreateRain	d3_tools	byte	readable	
 exe	0x00413d00	d3t_DeleteRain	d3_tools	byte	readable	
