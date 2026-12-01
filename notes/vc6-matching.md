@@ -4760,6 +4760,10 @@ copies are:
   entry test and the SR init. With `i = G` (G's own global candidate) or the reload in the for increment (`i++, n
   = G`: two webs, n coalesces with i) the test and the init read i. The reload placement must match the
   original's `mov eax,[G]` (after the body, not on the skip path).
+- **P in the priority terms is the block's candidate-reference count** (sv_HandleSelectionMouse s70): `cell =
+  map->entries[map->size * iy + ix].type` P6 (6 refs), a call block `t = f(g)` P2, a strength-reduced loop latch
+  P3 (u/d/u of the IV). A block gains P only through more references (a coalescing copy `u = t` at the end of a
+  loop body lifts the IV by refcost 4 * w per reference: k#41a -33 -> -9), never through op count.
 - **Every extra block costs the candidates that live through it** (prio -= P*w per block, loop blocks w 4): equal
   arms in a loop took c from 38 to 16-20 (sx 32 then won esi). Arms that REFERENCE the starved candidate pay for
   themselves: a cmp-type equal-arm / equal-valued `?:` test on it adds refcost*P*w per use. cmp-type equal tests
