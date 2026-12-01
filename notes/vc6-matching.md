@@ -5442,15 +5442,29 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   of: another list order (the expression tree: parentheses, operand order, a temporary), another edge (a later
   statement in the block that reads / overwrites what this one touches), or another block extent (a label that
   was not there).
-- **Two reloads of callee-saved values with equal priority come out in candidate-id order, ascending at the
-  end of an ordinary block, descending in an edge block of their own** (d3anim_CreateMorphAnim, s79; c2trace
-  `T ASSIGN name#k id N`): the reloads of mesh (edi) and dmesh (ebx) behind an inline-asm copy + call are the
-  block's last two nodes and the lower id comes first; the two on the bone loop's exit edge (the loop guard
-  jumps past them) come out higher id first. Base: mesh id 0x14 < dmesh 0x32, sites 1/2 mesh first, site 3 dmesh
-  first; with the packed block's locals block-scoped: mesh 0x1a > dmesh 0x15, all three flip. So one id order
-  can never give the same register first at both kinds of site: when the original has that, its pieces at the
-  two sites differ (another split), and no id shift (dead loads, block scope, IL volume) reaches it. Parameter
-  names do not enter (99 renames, one code).
+- **Two reloads of callee-saved values: the order is the candidates' record ids of the pass that made the
+  list, and the records come from a LIFO free stack** (d3anim_CreateMorphAnim, s79 / s80; read from c2.dll and
+  traced: FUN_1070637f takes a candidate record from the free list DAT_107c4658 or a fresh id, the free is at
+  0x1070693f, FUN_10744e94 re-creates the pieces after a split). A split mark becomes one LOAD pseudo-instruction
+  (op 0x264) per candidate of its set, in ascending record id; the list stays where it is through the later
+  passes and the LOADs of pieces that end without that register are deleted, so the surviving `mov reg,[home]`
+  pairs keep the order of the pass that cut there. What sets the ids:
+  (1) the function's constants get the first records, one per distinct value in order of first use; the
+  single-use ones are freed at once, in the hash order of their symbols, and the first webs (the parameters
+  from the last to the first, then the locals) pop them: a spelling that changes that hash order (`NULL` for
+  `0`, a cast, block scope of other locals, a dead block: all of them move symbol ids) permutes the webs' ids;
+  (2) pass 1 splits every candidate that has no register at all (live across a call and an inline-asm block
+  that uses ebx / esi / edi) in ascending id, creates all their pieces, then frees the old records in
+  ascending order: a descending run on top of the stack;
+  (3) the first pressure split re-creates its set in ascending old id and pops that run, which reverses every
+  order. So a reload list made in pass 1 (behind an inline-asm block + call) and the list of the first
+  pressure split (a loop that needs every register: its exit edge) are ALWAYS in opposite order, whatever the
+  ids: every id-shifting change flips both kinds of site together (64 scope subsets, 31 NULL-comparison sets,
+  10 return shapes: three codes). When the original has the same register first at both, its allocator took
+  records from the stack between the two (d3anim_CreateMorphAnim: a patch that drops exactly 3, or 8, records
+  between the pass-1 frees and the bone-loop split gives the original's listing; no priority patch and no
+  text found does): the original's IL at allocation held a split or candidates ours does not have. Open.
+  Tools: a private c2trace copy with those hooks (the journal of d3anim_CreateMorphAnim lists them).
 - **The no-code node (op 263) and where it comes from** (c2sched trace; 5-function order category, s79): an
   `op=263 r32 -> r32` node is an x87 value copy that emits nothing, but the cycle scheduler gives it slot 0 of a
   cycle ALONE (an op >= 0x246 never pairs, d3t_UpdateSnow s78 trace). Its successor waits a cycle, and a
