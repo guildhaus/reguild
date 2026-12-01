@@ -417,6 +417,16 @@ Section names are those of `notes/vc6-matching.md`.
   with its predecessors in list order. REGEX takes `map`, `^_map$`, `t|npoints|map`, `map#2` (whole names first,
   then a search; no match: an error listing the names). `--seq`: the events in order; `--raw`: the proxy's lines.
   Line numbers are file lines of the traced text.
+- The register probe (the fastest register tool): `python tools/c2dag/hkdiff.py SRC FUNC [--variants FILE --label
+  L] [-q] [--names 'b|t']` compiles through the c2trace proxy and scores the register skeleton against the original
+  (`diff N`, the hunks, the summary rows of the names). The proxy's switches change the allocator for one run:
+  `C2HACK=_b:-40,k#41a:28` (priority deltas; proxy names from `c2trace --raw` QUEUE lines: locals `_name`),
+  `C2HACKQ=N:d`, `C2AVAIL=#id:reg` (1 eax 2 ecx 3 edx 4 ebx 7 esi 8 edi; never all or 6), `C2AVAILN`, `C2CUTMOVE`,
+  `C2POP` / `C2POPAT` (record ids), `C2TRACE_IDS`... (list in hkdiff.py). Find the deltas that give the original,
+  then map them to source. `tools/c2dag/hksweep.py SRC FUNC --ids 1-70 | --names a,b [--pairs | --climb]
+  [--deltas=-40,40]` sweeps them.
+- `python tools/c2dag/ghidra/c2gh.py show|callers|callees|grep|d|p|gen`: C2.DLL's Ghidra decompile
+  (build/c2dag/ghidra/c2_all.c, rebuilt by `gen`) and its machine code, to read the deciding code.
 - `python tools/c2dag/c2scr.py SRC FUNC [--variants FILE --label L] [--uses] [--lines A-B]` (proxy c2scr.c): the
   scratch-register picks of the lowering pass in the order VC6 makes them: `P line L op X tID [pref R] busy{..}
   rover R -> R (rover | pref | list)`, `L` at each label (table reset); `--uses` adds every tuple with its

@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 /* c2.dll proxy for VC6 SP5+PP (C2 13.00.9044): loads the real back end (c2real.dll, same directory), hooks its
    scheduling-priority pass (dag.c, RVA 0x14f6a) and writes every basic block's scheduling graph to the file named
    by the environment variable C2DAG_OUT: the instructions in their order before scheduling, each with its
@@ -245,11 +247,73 @@ static void pc(void *c)
     }
     fprintf(out, " ]");
 }
+
+static void dumpops(void *t);
+static void scanSite(void *c)
+{
+    void *b, *p; int g = 0, k; const char *ln = getenv("C2TRACE_SITE");
+    long want = ln ? atol(ln) : 43;
+    if (!ln || !c || IsBadReadPtr(c, 0x48)) return;
+    b = PTR(c, 0x28); if (!b || IsBadReadPtr(b, 0x24)) return;
+    p = PTR(b, 0x1c); if (!p || IsBadReadPtr(p, 0x24)) return;
+    while (PTR(p, 0xc) && !IsBadReadPtr(PTR(p, 0xc), 0x24) && g < 30000) { p = PTR(p, 0xc); g++; }
+    for (g = 0; p && !IsBadReadPtr(p, 0x24) && g < 30000; p = PTR(p, 0), g++)
+        if (U32(p, 4) == (getenv("C2TRACE_SITEOP") ? strtoul(getenv("C2TRACE_SITEOP"), 0, 16) : 0xf) && (long)*(short *)((char *)p + 0x10) == want) {
+            void *q = PTR(p, 0);
+            fprintf(out, "T SITE after f@%ld:", want);
+            for (k = 0; k < 14 && q && !IsBadReadPtr(q, 0x24); k++, q = PTR(q, 0)) { fprintf(out, " | "); dumpops(q); }
+            fprintf(out, "\n");
+        }
+    fflush(out);
+}
+
+static void scanLoads(void *c)
+{
+    void *b, *p; int g = 0, run = 0; static int nth = 0;
+    if (!getenv("C2TRACE_LOADS") || !c || IsBadReadPtr(c, 0x48)) return;
+    b = PTR(c, 0x28); if (!b || IsBadReadPtr(b, 0x24)) return;
+    p = PTR(b, 0x1c); if (!p || IsBadReadPtr(p, 0x24)) return;
+    while (PTR(p, 0xc) && !IsBadReadPtr(PTR(p, 0xc), 0x24) && g < 30000) { p = PTR(p, 0xc); g++; }
+    fprintf(out, "T LOADS %d", nth++);
+    for (g = 0; p && !IsBadReadPtr(p, 0x24) && g < 30000; p = PTR(p, 0), g++) {
+        if (U32(p, 4) == 0x264 || U32(p, 4) == 0x2b4) {
+            void *o = PTR(p, 0x20), *sy;
+            if (!run) fprintf(out, " || @%d:", (int)*(short *)((char *)p + 0x10));
+            run = 1;
+            if (U32(p, 4) == 0x2b4) { fprintf(out, " MARK"); continue; }
+            sy = (o && !IsBadReadPtr(o, 0x1c)) ? PTR(o, 0x18) : 0;
+            if (sy && !IsBadReadPtr(sy, 0x20) && U8(sy, 4) == 2) { char cb[160], *at; cname(sy, cb); at = strchr(cb, '@'); if (at) *at = 0; fprintf(out, " %s#%lx", cb, U32(sy, 0x1c));
+              { void *u = PTR(p, 0x1c); if (u && !IsBadReadPtr(u, 0x24) && U8(u, 8) == 7) fprintf(out, "=(%lx,%lx,%lx,%lx)", U32(u, 0xc), U32(u, 0x14), U32(u, 0x18), U32(u, 0x1c)); } }
+            else fprintf(out, " ?");
+        } else run = 0;
+    }
+    fprintf(out, "\n"); fflush(out);
+}
+
+static void popHack(void *c)
+{
+    /* C2POP=name:k[:nth]  at the nth (default 1st) ASSIGN of candidate `name`, drop k records from the candidate free stack */
+    const char *h = getenv("C2POP"); char buf[128], nb[160], *a, *b2; int k, nth = 1, i; static int cnt = 0; static void *lf = 0;
+    void *cf = *(void **)((char *)real + 0xad730); void **head = (void **)((char *)real + 0xc4658);
+    if (!h || !c) return;
+    if (cf != lf) { lf = cf; cnt = 0; }
+    strncpy(buf, h, 127); buf[127] = 0; a = strchr(buf, ':'); if (!a) return; *a++ = 0; k = atoi(a);
+    b2 = strchr(a, ':'); if (b2) nth = atoi(b2 + 1);
+    cname(c, nb);
+    if (strncmp(nb, buf, strlen(buf)) || (nb[strlen(buf)] != '@' && nb[strlen(buf)] != 0)) return;
+    if (++cnt != nth) return;
+    fprintf(out, "T POPHACK");
+    for (i = 0; i < k && *head && !IsBadReadPtr(*head, 0x48); i++) { fprintf(out, " %lx", U32(*head, 0x1c)); *head = PTR(*head, 0x2c); }
+    fprintf(out, "\n"); fflush(out);
+}
 static void __cdecl hAssign(unsigned long *r)
 {
     void *c = (void *)r[7], *nset = *(void **)(r[4] + 4), *ch; int g = 0, b;
     if (!trOn()) return;
     fprintf(out, "T ASSIGN"); pc(c); fprintf(out, "\n");
+    popHack(c);
+    scanSite(c);
+    scanLoads(c);
     if (nset && !IsBadReadPtr(nset, 4))
         for (ch = PTR(nset, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
             for (b = 0; b < 32; b++)
@@ -274,10 +338,89 @@ static void __cdecl hMark(unsigned long *r)
     fprintf(out, "T   SPLITMARK before instr op %lx line %d", IsBadReadPtr(t, 0x24) ? 0 : U32(t, 4), IsBadReadPtr(t, 0x24) ? 0 : (int)*(short *)((char *)t + 0x10));
     pset("live", (void *)r[6], 0); pset("processed", *(void **)(r[4] + 4), 0); pset("extra", *(void **)(r[4] + 8), 0); fprintf(out, "\n"); fflush(out);
 }
-static void __cdecl hIns(unsigned long *r) { if (!trOn()) return; fprintf(out, "T QUEUE"); pc((void *)r[7]); fprintf(out, "\n"); fflush(out); }
+static void __cdecl hIns(unsigned long *r) {
+    if (!trOn()) return;
+    {   /* C2HACKQ=N:delta[,N:delta]  the Nth queue insert of the function (1-based) gets delta */
+        static int qn = 0; static void *qlf = 0; void *qcf = *(void **)((char *)real + 0xad730);
+        const char *hq = getenv("C2HACKQ"); void *qc = (void *)r[7];
+        if (qcf != qlf) { qn = 0; qlf = qcf; }
+        qn++;
+        if (hq && qc && !IsBadReadPtr(qc, 0x48)) {
+            char qb[256], *qt; strncpy(qb, hq, 255); qb[255] = 0;
+            for (qt = strtok(qb, ","); qt; qt = strtok(0, ",")) { char *cl = strchr(qt, ':'); if (cl && atoi(qt) == qn) *(long *)((char *)qc + 0xc) += atol(cl + 1); }
+        }
+    }
+    {
+        const char *h = getenv("C2HACK"); void *cc = (void *)r[7];
+        if (h && cc && !IsBadReadPtr(cc, 0x48)) {
+            char nb[160], buf[512], *tok; cname(cc, nb); strncpy(buf, h, 511); buf[511] = 0;
+            for (tok = strtok(buf, ","); tok; tok = strtok(0, ",")) {
+                char *col = strchr(tok, ':'); size_t n;
+                if (!col) continue; *col = 0; n = strlen(tok);
+                if (tok[0] == '#') {
+                    static unsigned long hid[64]; static int nh = 0; static void *lastf2 = 0; int q, seen2 = 0;
+                    void *curf2 = *(void **)((char *)real + 0xad730);
+                    unsigned long want = strtoul(tok + 1, 0, 16);
+                    if (curf2 != lastf2) { nh = 0; lastf2 = curf2; }
+                    if (U32(cc, 0x1c) != want) continue;
+                    for (q = 0; q < nh; q++) if (hid[q] == want) seen2 = 1;
+                    if (!seen2 && nh < 64) { hid[nh++] = want; *(long *)((char *)cc + 0xc) += atol(col + 1); }
+                    continue;
+                }
+                if (!strncmp(nb, tok, n) && (nb[n] == '@' || nb[n] == 0)) {
+                    static char done[64][64]; static unsigned long did[64]; static int nd = 0; static void *lastfn = 0; int q, seen = -1;
+                    void *curfn = *(void **)((char *)real + 0xad730);
+                    unsigned long myid = U32(cc, 0x1c);
+                    if (curfn != lastfn) { nd = 0; lastfn = curfn; }
+                    for (q = 0; q < nd; q++) if (!strcmp(done[q], tok)) seen = q;
+                    if (seen < 0 && nd < 64) { strncpy(done[nd], tok, 63); done[nd][63] = 0; did[nd] = myid; seen = nd++; }
+                    if (did[seen] == myid || getenv("C2HACK_ALL"))
+                        *(long *)((char *)cc + 0xc) += atol(col + 1);
+                }
+            }
+        }
+    }
+    fprintf(out, "T QUEUE"); pc((void *)r[7]); fprintf(out, "\n"); fflush(out); }
 static void __cdecl hFwd(unsigned long *r) { if (!trOn()) return; fprintf(out, "T   EMPTIED->TRYFWD"); pc((void *)r[7]); fprintf(out, "\n"); fflush(out); }
 static void __cdecl hFe32(unsigned long *r) { if (!trOn()) return; fprintf(out, "T FE32"); pc((void *)r[7]); fprintf(out, "\n"); fflush(out); }
-static void __cdecl hAf7(unsigned long *r) { if (!trOn()) return; fprintf(out, "T AF7 nregs %ld", *(long *)(r[4] + 20)); pc((void *)r[6]); fprintf(out, "\n"); fflush(out); }
+static void __cdecl hAf7(unsigned long *r) {
+    const char *h = getenv("C2AVAIL"); void *cc = (void *)r[6];
+    {   /* C2AVAILN=n:reg  the nth AF7 call of the function drops reg */
+        static int an = 0; static void *alf = 0; void *acf = *(void **)((char *)real + 0xad730);
+        const char *hn = getenv("C2AVAILN"); void *ac = (void *)r[6];
+        if (acf != alf) { an = 0; alf = acf; }
+        if (trOn()) an++;
+        if (hn && trOn() && ac && !IsBadReadPtr(ac, 0x48)) {
+            char ab[256], *at; strncpy(ab, hn, 255); ab[255] = 0;
+            for (at = strtok(ab, ","); at; at = strtok(0, ",")) { char *cl = strchr(at, ':'); int reg; void *set, *ch; int g = 0;
+                if (!cl || atoi(at) != an) continue; reg = atoi(cl + 1); set = PTR(ac, 0x20);
+                if (set && !IsBadReadPtr(set, 4))
+                    for (ch = PTR(set, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
+                        if ((unsigned long)reg >= U32(ch, 0) && (unsigned long)reg < U32(ch, 0) + 32)
+                            *(unsigned long *)((char *)ch + 8) &= ~(1ul << (reg - U32(ch, 0))); }
+        }
+    }
+    if (h && trOn() && cc && !IsBadReadPtr(cc, 0x48)) {
+        char buf[512], *tok; static unsigned long done[64]; static int nd = 0; static void *lf = 0; int q, seen = 0;
+        void *cf = *(void **)((char *)real + 0xad730);
+        if (cf != lf) { nd = 0; lf = cf; }
+        strncpy(buf, h, 511); buf[511] = 0;
+        for (tok = strtok(buf, ","); tok; tok = strtok(0, ",")) {
+            char *col = strchr(tok, ':'); unsigned long want; int reg;
+            if (!col || tok[0] != '#') continue; *col = 0;
+            want = strtoul(tok + 1, 0, 16); reg = atoi(col + 1);
+            if (U32(cc, 0x1c) != want) continue;
+            seen = 0; for (q = 0; q < nd; q++) if (done[q] == want * 16 + reg) seen = 1;
+            if (seen) continue;
+            if (nd < 64) done[nd++] = want * 16 + reg;
+            { void *set = PTR(cc, 0x20), *ch; int g = 0;
+              if (set && !IsBadReadPtr(set, 4))
+                for (ch = PTR(set, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
+                    if ((unsigned long)reg >= U32(ch, 0) && (unsigned long)reg < U32(ch, 0) + 32)
+                        *(unsigned long *)((char *)ch + 8) &= ~(1ul << (reg - U32(ch, 0))); }
+        }
+    }
+    if (!trOn()) return; fprintf(out, "T AF7 nregs %ld", *(long *)(r[4] + 20)); pc((void *)r[6]); fprintf(out, "\n"); fflush(out); }
 /* the source lines of a basic block (instructions +0x1c .. +0x20, line at +0x10) */
 static void blines(void *b, long *lo, long *hi)
 {
@@ -341,7 +484,7 @@ static void __cdecl hDel(unsigned long *r)
             fprintf(out, k ? " D:" : " U:");
             for (h = 0, o = PTR(t, k ? 0x20 : 0x1c); o && !IsBadReadPtr(o, 0x1c) && h < 12; o = PTR(o, 0), h++) {
                 void *sy = PTR(o, 0x18);
-                if (U8(o, 8) != 1 || !sy || IsBadReadPtr(sy, 0x20)) { fprintf(out, " k%x", U8(o, 8)); continue; }
+                if (U8(o, 8) != 1 || !sy || IsBadReadPtr(sy, 0x20)) { void *s2 = PTR(o, 0x14); if (U8(o, 8) == 2 && s2 && !IsBadReadPtr(s2, 0x20)) { fprintf(out, " m:#%lx", U32(s2, 0x1c)); } else fprintf(out, " k%x", U8(o, 8)); continue; }
                 if (U8(sy, 4) == 2) { char cb[160]; cname(sy, cb); fprintf(out, " %s", cb); if (PTR(sy, 0x10) && !IsBadReadPtr(PTR(sy, 0x10), 0x20)) fprintf(out, "=%s", rn(U32(PTR(sy, 0x10), 0x1c))); }
                 else if (U8(sy, 4) == 1 && PTR(sy, 8) && !IsBadReadPtr(PTR(sy, 8), 0x20)) fprintf(out, " %%%s", rn(U32(PTR(sy, 8), 0x1c)));
                 else fprintf(out, " s%x", U8(sy, 4));
@@ -354,6 +497,20 @@ static void __cdecl hCut(unsigned long *r)
     void *t = (void *)r[7]; void *c = candById(r[6]); char nb[160];
     if (!trOn()) return;
     if (c) cname(c, nb); else sprintf(nb, "id%lx", r[6]);
+    {   /* C2CUTMOVE=name:op:backop  a CUT of `name` after an instr with opcode `op` moves back to after the nearest earlier instr with opcode `backop` */
+        const char *h = getenv("C2CUTMOVE");
+        if (h && !IsBadReadPtr(t, 0x24)) {
+            char buf[128], *a, *b2; unsigned long op, bop; size_t n;
+            strncpy(buf, h, 127); buf[127] = 0;
+            a = strchr(buf, ':');
+            if (a) { *a++ = 0; b2 = strchr(a, ':'); if (b2) { *b2++ = 0; op = strtoul(a, 0, 16); bop = strtoul(b2, 0, 16); n = strlen(buf);
+                if (!strncmp(nb, buf, n) && (nb[n] == '@' || nb[n] == 0) && U32(t, 4) == op) {
+                    void *q = t; int g = 0;
+                    while (q && !IsBadReadPtr(q, 0x24) && U32(q, 4) != bop && g < 100) { q = PTR(q, 0xc); g++; }
+                    if (q && !IsBadReadPtr(q, 0x24) && U32(q, 4) == bop) { r[7] = (unsigned long)q; t = q; fprintf(out, "T   CUTMOVE\n"); }
+                } } }
+        }
+    }
     fprintf(out, "T   CUT %s before op %lx line %d\n", nb, IsBadReadPtr(t, 0x24) ? 0 : U32(t, 4),
             IsBadReadPtr(t, 0x24) ? 0 : (int)*(short *)((char *)t + 0x10));
     fflush(out);
@@ -470,6 +627,136 @@ static void __cdecl hReg(unsigned long *r)
         nm = *(char **)(cur + 0x18);
     fprintf(out, "allocreg %s\n", nm && !IsBadStringPtrA(nm, 128) ? nm : "?");
     cands();
+}
+
+static void __cdecl hInsA(unsigned long *r)
+{
+    void *a = (void *)r[7], *t = (void *)r[6], *o; int k, h;
+    unsigned long ret = IsBadReadPtr((void *)r[4], 4) ? 0 : *(unsigned long *)r[4];
+    unsigned long ret2 = IsBadReadPtr((void *)(r[4] + 4), 4) ? 0 : *(unsigned long *)(r[4] + 4);
+    if (!trOn() || !t || IsBadReadPtr(t, 0x24) || !a || IsBadReadPtr(a, 0x24)) return;
+    if (!getenv("C2TRACE_INSALL") && U32(t, 4) != 1 && U32(t, 4) != 0x2b4) return;
+    fprintf(out, "T INS %lx@%d after %lx@%d from %lx (%lx)", U32(t, 4), (int)*(short *)((char *)t + 0x10), U32(a, 4), (int)*(short *)((char *)a + 0x10), ret - (unsigned long)real, ret2 - (unsigned long)real);
+    if (U8(t, 9) & 1)
+        for (k = 0; k < 2; k++) {
+            fprintf(out, k ? " D:" : " U:");
+            for (h = 0, o = PTR(t, k ? 0x20 : 0x1c); o && !IsBadReadPtr(o, 0x1c) && h < 12; o = PTR(o, 0), h++) {
+                void *sy = PTR(o, 0x18);
+                if (U8(o, 8) != 1 || !sy || IsBadReadPtr(sy, 0x20)) { void *s2 = PTR(o, 0x14); if (U8(o, 8) == 2 && s2 && !IsBadReadPtr(s2, 0x20)) { char cb[160]; cname(s2, cb); fprintf(out, " m:%s#%lx", cb, U32(s2, 0x1c)); } else fprintf(out, " k%x", U8(o, 8)); continue; }
+                if (U8(sy, 4) == 2) { char cb[160]; cname(sy, cb); fprintf(out, " %s#%lx", cb, U32(sy, 0x1c)); if (PTR(sy, 0x10) && !IsBadReadPtr(PTR(sy, 0x10), 0x20)) fprintf(out, "=%s", rn(U32(PTR(sy, 0x10), 0x1c))); }
+                else if (U8(sy, 4) == 1 && PTR(sy, 8) && !IsBadReadPtr(PTR(sy, 8), 0x20)) fprintf(out, " %%%s", rn(U32(PTR(sy, 8), 0x1c)));
+                else fprintf(out, " s%x", U8(sy, 4));
+            }
+        }
+    else if (U32(t, 4) == 0x2b4) {
+        void *set = PTR(t, 0x14), *ch; int g = 0;
+        fprintf(out, " set{");
+        if (set && !IsBadReadPtr(set, 4))
+            for (ch = PTR(set, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
+                fprintf(out, " %lx:%08lx", U32(ch, 0), U32(ch, 8));
+        fprintf(out, " }");
+    }
+    fprintf(out, "\n"); fflush(out);
+}
+
+static void dumpops(void *t)
+{
+    int k, h; void *o;
+    fprintf(out, "%lx@%d", U32(t, 4), (int)*(short *)((char *)t + 0x10));
+    if (U8(t, 9) & 1)
+        for (k = 0; k < 2; k++) {
+            fprintf(out, k ? " D:" : " U:");
+            for (h = 0, o = PTR(t, k ? 0x20 : 0x1c); o && !IsBadReadPtr(o, 0x1c) && h < 12; o = PTR(o, 0), h++) {
+                void *sy = PTR(o, 0x18);
+                if (U8(o, 8) != 1 || !sy || IsBadReadPtr(sy, 0x20)) { void *s2 = PTR(o, 0x14); if (U8(o, 8) == 2 && s2 && !IsBadReadPtr(s2, 0x20)) { fprintf(out, " m:#%lx", U32(s2, 0x1c)); } else fprintf(out, " k%x", U8(o, 8)); continue; }
+                if (U8(sy, 4) == 2) { char cb[160]; cname(sy, cb); fprintf(out, " %s#%lx", cb, U32(sy, 0x1c)); if (PTR(sy, 0x10) && !IsBadReadPtr(PTR(sy, 0x10), 0x20)) fprintf(out, "=%s", rn(U32(PTR(sy, 0x10), 0x1c))); }
+                else if (U8(sy, 4) == 1 && PTR(sy, 8) && !IsBadReadPtr(PTR(sy, 8), 0x20)) fprintf(out, " %%%s", rn(U32(PTR(sy, 8), 0x1c)));
+                else fprintf(out, " s%x", U8(sy, 4));
+            }
+        }
+    else if (U32(t, 4) == 0x2b4) {
+        void *set = PTR(t, 0x14), *ch; int g = 0;
+        fprintf(out, " set{");
+        if (set && !IsBadReadPtr(set, 4))
+            for (ch = PTR(set, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
+                fprintf(out, " %lx:%08lx", U32(ch, 0), U32(ch, 8));
+        fprintf(out, " }");
+    } else fprintf(out, " (k%02x)", U8(t, 8));
+}
+static void dumpall(void *t, const char *tag)
+{
+    void *p = t; int g = 0;
+    while (PTR(p, 0xc) && !IsBadReadPtr(PTR(p, 0xc), 0x24) && g < 20000) { p = PTR(p, 0xc); g++; }
+    fprintf(out, "T DUMP %s\n", tag);
+    for (g = 0; p && !IsBadReadPtr(p, 0x24) && g < 20000; p = PTR(p, 0), g++) { fprintf(out, "T  I "); dumpops(p); fprintf(out, "\n"); }
+    fflush(out);
+}
+static void __cdecl hHead(unsigned long *r)
+{
+    static void *lastf; void *cf = *(void **)((char *)real + 0xad730);
+    if (!trOn()) return;
+    if (cf != lastf) { lastf = cf; dumpall((void *)r[7], "before-headmerge"); }
+    fprintf(out, "T HEADMERGE branch "); dumpops((void *)r[7]); fprintf(out, "\n"); fflush(out);
+}
+
+static void __cdecl hMk(unsigned long *r)
+{
+    unsigned long *sp = (unsigned long *)r[4]; void *o; int i;
+    if (!trOn() || IsBadReadPtr(sp, 64)) return;
+    o = (void *)sp[1];
+    fprintf(out, "T MK op %lx from %lx", r[7], sp[0] - (unsigned long)real);
+    if (o && !IsBadReadPtr(o, 0x1c)) {
+        void *s2 = PTR(o, 0x14), *sy = PTR(o, 0x18);
+        fprintf(out, " k%x", U8(o, 8));
+        if (U8(o, 8) == 2 && s2 && !IsBadReadPtr(s2, 0x20)) fprintf(out, " m:#%lx", U32(s2, 0x1c));
+        if (U8(o, 8) == 1 && sy && !IsBadReadPtr(sy, 0x20)) fprintf(out, " r:#%lx", U32(sy, 0x1c));
+    }
+    fprintf(out, " stack");
+    for (i = 2; i < 40; i++) { unsigned long v = sp[i] - (unsigned long)real; if (v > 0x1000 && v < 0xab000) fprintf(out, " %lx", v); }
+    fprintf(out, "\n"); fflush(out);
+}
+
+static void __cdecl hClone(unsigned long *r)
+{
+    unsigned long *sp = (unsigned long *)r[4]; void *o = (void *)r[7]; int i;
+    if (!trOn() || IsBadReadPtr(sp, 200) || !o || IsBadReadPtr(o, 0x24)) return;
+    if (U8(o, 8) == 2) {
+        void *s2 = PTR(o, 0x14); unsigned long id;
+        if (!s2 || IsBadReadPtr(s2, 0x20)) return;
+        id = U32(s2, 0x1c);
+        if (id != 3 && id != 8) return;
+        fprintf(out, "T CLONE opnd m:#%lx from %lx stack", id, sp[0] - (unsigned long)real);
+    } else if ((U8(o, 9) & 1) && U32(o, 4) == 1) {
+        void *u = PTR(o, 0x1c), *s2; unsigned long id;
+        if (!u || IsBadReadPtr(u, 0x1c) || U8(u, 8) != 2) return;
+        s2 = PTR(u, 0x14); if (!s2 || IsBadReadPtr(s2, 0x20)) return;
+        id = U32(s2, 0x1c);
+        if (id != 3 && id != 8) return;
+        fprintf(out, "T CLONE instr m:#%lx from %lx stack", id, sp[0] - (unsigned long)real);
+    } else return;
+    for (i = 1; i < 48; i++) { unsigned long v = sp[i] - (unsigned long)real; if (v > 0x1000 && v < 0xab000) fprintf(out, " %lx", v); }
+    fprintf(out, "\n"); fflush(out);
+}
+
+static void __cdecl hCFree(unsigned long *r)
+{
+    if (!trOn() || !getenv("C2TRACE_IDS")) return;
+    { void *c = (void *)r[2]; /* esi: the record (already zeroed) */ fprintf(out, "T CFREE %lx" "\n", r[6]); fflush(out); }
+}
+static void __cdecl hCNew(unsigned long *r)
+{
+    void *c = (void *)r[2]; char nb[160];
+    if (trOn()) { const char *h = getenv("C2POPAT"); static int cnt = 0; static void *lf = 0; void *cf = *(void **)((char *)real + 0xad730);
+        if (cf != lf) { lf = cf; cnt = 0; }
+        cnt++;
+        if (h) { int n = atoi(h), k = 0, i; const char *q = strchr(h, ':'); void **head = (void **)((char *)real + 0xc4658);
+            if (q) k = atoi(q + 1);
+            if (cnt == n) for (i = 0; i < k && *head && !IsBadReadPtr(*head, 0x48); i++) *head = PTR(*head, 0x2c); } }
+    if (!trOn() || !getenv("C2TRACE_IDS") || !c || IsBadReadPtr(c, 0x48)) return;
+    cname(c, nb);
+    { void *sy = PTR(c, 0); int j; fprintf(out, "T CNEW %lx %s from %lx", U32(c, 0x1c), nb, IsBadReadPtr((void *)r[4], 12) ? 0 : ((unsigned long *)r[4])[2] - (unsigned long)real);
+      if (sy && !IsBadReadPtr(sy, 0x40) && getenv("C2TRACE_IDSV")) { void *v = PTR(sy, 0x28); if (U8(sy, 4) == 0xd && v && !IsBadReadPtr(v, 0x30)) { fprintf(out, " val"); for (j = 0; j < 0x28; j += 4) fprintf(out, " %lx", U32(v, j)); } }
+      fprintf(out, "\n"); fflush(out); }
 }
 static void midhook(unsigned long rva, int len, void (__cdecl *h)(unsigned long *), const unsigned char *expect)
 {
@@ -778,6 +1065,12 @@ static void install(void)
                     if (!getenv("C2TRACE_LITE")) midhook(0x739f7, 5, hNoReg, t3);
                     if (!getenv("C2TRACE_LITE")) midhook(0x43332, 8, hUnprof, t4);
                     midhook(0x453f8, 5, hSplit, t5);
+                    if (getenv("C2TRACE_INS")) { static const unsigned char ti[] = { 0x8b, 0x01, 0x89, 0x02, 0x89, 0x11 }; midhook(0x3d9d, 6, hInsA, ti); }
+                    if (getenv("C2TRACE_HEAD")) { static const unsigned char th[] = { 0x81, 0xec, 0x94, 0x00, 0x00, 0x00 }; midhook(0x11883, 6, hHead, th); }
+                    if (getenv("C2TRACE_MK")) { static const unsigned char tm[] = { 0x83, 0xec, 0x0c, 0x53, 0x55, 0x56 }; midhook(0x24d5, 6, hMk, tm); }
+                    if (getenv("C2TRACE_CLONE")) { static const unsigned char tc[] = { 0x83, 0xec, 0x08, 0x8a, 0x51, 0x08 }; midhook(0x282d, 6, hClone, tc); }
+                    { static const unsigned char tf[] = { 0x8b, 0x0d, 0x58, 0x46, 0x7c, 0x10 }; midhook(0x693f, 6, hCFree, tf); }
+                    { static const unsigned char tn[] = { 0x5f, 0x8b, 0xc6, 0x5e, 0xc3 }; midhook(0x6400, 5, hCNew, tn); }
                     if (getenv("C2TRACE_DEL")) { static const unsigned char td[] = { 0x8b, 0x41, 0x0c, 0x8b, 0x11 }; midhook(0x2ae5, 5, hDel, td); }
                     if (!getenv("C2TRACE_LITE")) midhook(0x44000, 6, hMark, t6);
                     midhook(0x8a6e, 6, hIns, t7);
