@@ -4932,8 +4932,29 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   escaped local in scope; a load hoisted out of both arms of an if/else counts twice; a truly dead store
   (before an overwrite, at the end, before a return) is removed before counting, one before a call is kept as
   code. No lever: dead stores, re-tests, `(void)x`, `x = x`, the asm macros' temp declaration order or names
-  (d3d_LoadTexture: texture / loadt 34 / 34, open).
-- **A frame tie that no count change in reach resolves (d3d_LoadTexture s85, still open): what was measured**:
+  (d3d_LoadTexture: texture / loadt 34 / 34; resolved by the next entry).
+- **A frame tie of two escaped locals whose last references are code (equal counts, slots swapped, no code-free
+  C reference to be had)**: the only references VC6 counts that cost no code are those of an inline-asm tuple
+  (op 0x295: one per escaped local in scope in its use set and again in its def set, in name-hash order). So the
+  tie is decided by what the walk sees LAST: if the last counted reference of the pair is a code reference of
+  X, the other local Y went ahead when it overtook X one step earlier and stays there; if an asm tuple comes
+  behind X's last code reference, X is counted first in both of its sets (when its name sorts first), reaches
+  the final count first and stays ahead. An `__asm` block holding only a label (or `even` at an even offset)
+  makes such a tuple with no bytes; `__asm { }`, `__asm ;`, an empty or comment-only multi-line block make
+  none, and code behind `return` is dropped before the count. The tuple is a scheduling barrier and counts for
+  every escaped local in scope: behind `dd_Ref = loadt->lpVtbl->Release(loadt);` at the function's end it
+  flips the tie but keeps the store in front of the epilogue's pops (2 ins); between the call and the store
+  (`ref = loadt->..Release(loadt); __asm { label: } dd_Ref = ref;`) the store still moves between the pops, and
+  outside the block of the scoped arrays it leaves their counts alone (d3d_LoadTexture 68 ins -> byte: texture
+  / loadt 36 / 36, loadt first in the list, the quicksort puts texture at [ebp-4]). Between the load of the
+  pointer and the call it costs the `push eax; mov edx,[eax]` order (2 ins). A label-only block is code-neutral
+  at most statement boundaries (27 of 167 here), so it is also a probe: sweep it over every statement end with
+  `dcp try` to see where one more asm tuple changes the frame. A `goto` or `__asm jmp` to an asm label turns
+  the function's optimisation off (1169 ins), a C label makes no tuple. The helper macros compile exactly as
+  `__inline` functions that copy their parameters into locals (`int n = size; void *p = dst; __asm ..`): no
+  lever, the same code and counts.
+- **A frame tie that no count change in reach resolves (d3d_LoadTexture s85; resolved by the entry above): what
+  was measured**:
   - *The tie rule exactly*: FUN_10713312 moves a symbol only past strictly smaller counts, so of two equal
     symbols the one that is never overtaken stays ahead. Replay the R rows (scratch lsim.py pattern: append a new
     symbol at the end of its size group, on each +1 move it before every predecessor with a smaller count) and

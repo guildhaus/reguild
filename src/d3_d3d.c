@@ -632,7 +632,9 @@ void d3d_BuildMipmaps(LPDIRECTDRAWSURFACE4 tex, DDSURFACEDESC2 *ddsd)
    ddscaps2: the original's frame needs them out of the scope of the seven copy/zero asm blocks above
    (each asm block counts as a reference to every escaped local in scope) while msg, in its own block
    inside, keeps a slot apart from namebuf; num is 10 bytes (its slot rank). The #line 847 in the body keeps
-   the D3_ZERO labels (__LINE__) apart whatever this comment's length.
+   the D3_ZERO labels (__LINE__) apart whatever this comment's length. The final release of loadt stands
+   behind that block, around an __asm block without code that decides the frame tie of loadt and texture
+   (see there).
    */
 void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
                      LPDIRECT3DTEXTURE2 *surftext, unsigned char mips, DWORD w,
@@ -924,7 +926,22 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
         }
       }
     }
-    dd_Ref = loadt->lpVtbl->Release(loadt);
+  }
+  {
+    /* @original: the released count crosses an __asm block that emits no code (a label nothing jumps
+       to) before it is stored. loadt and texture have equal reference counts, and of two such
+       locals VC6's frame list keeps the one ahead that reached the count first. Every __asm block
+       counts as a reference to each escaped local in scope, loadt before texture; this one stands
+       behind loadt's last load, so loadt reaches the final count first and stays ahead, and the
+       density sort then puts texture at [ebp-4] and loadt at [ebp-8]. With the plain
+       `dd_Ref = loadt->lpVtbl->Release(loadt);` loadt's load is the last reference, texture is
+       ahead and the two slots come out swapped. The block must stand before the store (behind it
+       the store no longer moves between the epilogue's pops) and outside the block of namebuf /
+       num / ddscaps2 (it would count for them too). */
+    ULONG ref = loadt->lpVtbl->Release(loadt);
+
+    __asm { d3d_loadt_released: }
+    dd_Ref = ref;
   }
 }
 /* 0x438180, gives a palettized surface and its mip levels the palette and the color key. */
