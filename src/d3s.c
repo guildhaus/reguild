@@ -321,18 +321,15 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
           d3s_SpanRow = base + y * pitch;
           d3s_ShadowRadius = radius;
           left = d3s_EdgeY[b] < d3s_EdgeY[e];
-          if (left)
-            n = d3s_EdgeY[b] + 0xffff >> 16;
-          else
-            n = d3s_EdgeY[e] + 0xffff >> 16;
-          n -= y;
+          n = ((left ? d3s_EdgeY[b] : d3s_EdgeY[e]) + 0xffff >> 16) - y;
           d3s_DrawSpans(n, pitch, flags, 1, (minY + 0xffff >> 16));
           if (d3s_EdgeY[b] != d3s_EdgeY[e]) {
-            y += n;
             if (left) {
+              y += n;
               d3s_LeftEdgeColor(b, e);
               i = (d3s_EdgeY[e] + 0xffff >> 16) - (d3s_EdgeY[b] + 0xffff >> 16);
             } else {
+              y += n;
               d3s_RightEdge(e, b);
               i = (d3s_EdgeY[b] + 0xffff >> 16) - (d3s_EdgeY[e] + 0xffff >> 16);
             }
