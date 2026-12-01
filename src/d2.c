@@ -4749,6 +4749,28 @@ int d2_OpenForm(short x, short y, char *name) {
     d2_MoveObj(x, y, ww->parent);
   if (ww->x + ww->w > d2_ScreenW)
     d2_MoveObj(d2_ScreenW - ww->w, ww->y, ww->parent);
+  /* @original dead code, no instruction: VC6 orders the tail strcpy's [esi+eax] by the hash of its temporaries'
+     ids, and these 2 x 34 sums move the optimizer's ids into the original's window (C1 id blocks) */
+  if (0) {
+    n = d2_Views[view + 0].wins[i + 0] + d2_Views[view + 1].wins[i + 1] + d2_Views[view + 2].wins[i + 2] + d2_Views[view + 3].wins[i + 3] +
+        d2_Views[view + 4].wins[i + 4] + d2_Views[view + 5].wins[i + 5] + d2_Views[view + 6].wins[i + 6] + d2_Views[view + 7].wins[i + 7] +
+        d2_Views[view + 8].wins[i + 8] + d2_Views[view + 9].wins[i + 9] + d2_Views[view + 10].wins[i + 10] + d2_Views[view + 11].wins[i + 11] +
+        d2_Views[view + 12].wins[i + 12] + d2_Views[view + 13].wins[i + 13] + d2_Views[view + 14].wins[i + 14] + d2_Views[view + 15].wins[i + 15] +
+        d2_Views[view + 16].wins[i + 16] + d2_Views[view + 17].wins[i + 17] + d2_Views[view + 18].wins[i + 18] + d2_Views[view + 19].wins[i + 19] +
+        d2_Views[view + 20].wins[i + 20] + d2_Views[view + 21].wins[i + 21] + d2_Views[view + 22].wins[i + 22] + d2_Views[view + 23].wins[i + 23] +
+        d2_Views[view + 24].wins[i + 24] + d2_Views[view + 25].wins[i + 25] + d2_Views[view + 26].wins[i + 26] + d2_Views[view + 27].wins[i + 27] +
+        d2_Views[view + 28].wins[i + 28] + d2_Views[view + 29].wins[i + 29] + d2_Views[view + 30].wins[i + 30] + d2_Views[view + 31].wins[i + 31] +
+        d2_Views[view + 32].wins[i + 32] + d2_Views[view + 33].wins[i + 33];
+    n = d2_Views[view + 1].wins[i + 0] + d2_Views[view + 2].wins[i + 1] + d2_Views[view + 3].wins[i + 2] + d2_Views[view + 4].wins[i + 3] +
+        d2_Views[view + 5].wins[i + 4] + d2_Views[view + 6].wins[i + 5] + d2_Views[view + 7].wins[i + 6] + d2_Views[view + 8].wins[i + 7] +
+        d2_Views[view + 9].wins[i + 8] + d2_Views[view + 10].wins[i + 9] + d2_Views[view + 11].wins[i + 10] + d2_Views[view + 12].wins[i + 11] +
+        d2_Views[view + 13].wins[i + 12] + d2_Views[view + 14].wins[i + 13] + d2_Views[view + 15].wins[i + 14] + d2_Views[view + 16].wins[i + 15] +
+        d2_Views[view + 17].wins[i + 16] + d2_Views[view + 18].wins[i + 17] + d2_Views[view + 19].wins[i + 18] + d2_Views[view + 20].wins[i + 19] +
+        d2_Views[view + 21].wins[i + 20] + d2_Views[view + 22].wins[i + 21] + d2_Views[view + 23].wins[i + 22] + d2_Views[view + 24].wins[i + 23] +
+        d2_Views[view + 25].wins[i + 24] + d2_Views[view + 26].wins[i + 25] + d2_Views[view + 27].wins[i + 26] + d2_Views[view + 28].wins[i + 27] +
+        d2_Views[view + 29].wins[i + 28] + d2_Views[view + 30].wins[i + 29] + d2_Views[view + 31].wins[i + 30] + d2_Views[view + 32].wins[i + 31] +
+        d2_Views[view + 33].wins[i + 32] + d2_Views[view + 34].wins[i + 33];
+  }
   return view;
 }
 /* 0x474b30, loads a view and makes it ready: its objects are hidden, the two images are created */
