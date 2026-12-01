@@ -1005,6 +1005,8 @@ D3PATH *d3t_MoveObjectPath(D3OBJECT *obj, int time, int n, D3OBJECT **path) {
     if (o = path[i]) {
       d3_PointToWorld(o, &o->pos, &keys[k].pos.v);
       keys[k - 1].time = step;
+      /* @original an equal redefinition: emits nothing, makes step's loop piece eax so the scratch rover lines up as in the original */
+      step = time / n;
       keys[k].rot.x -= obj->rotation.x;
       keys[k].rot.y -= obj->rotation.y;
       keys[k].rot.z -= obj->rotation.z;
@@ -1014,8 +1016,14 @@ D3PATH *d3t_MoveObjectPath(D3OBJECT *obj, int time, int n, D3OBJECT **path) {
       k++;
     }
   }
-  keys[k].time = 0;
-  return d3anim_CreatePath(obj, af, n + 1, keys);
+  /* @original the exit in both arms of a test VC6 drops after allocation: the test's and the arms' references of k let k#2 outrank i in the register race (k ecx, i edx); the arms are merged once their scratch picks agree */
+  if (k > 1) {
+    keys[k].time = 0;
+    return d3anim_CreatePath(obj, af, n + 1, keys);
+  } else {
+    keys[k].time = 0;
+    return d3anim_CreatePath(obj, af, n + 1, keys);
+  }
 }
 
 /* 0x413b00, inflates obj's geometry (d3_InflateObject) and then every object of its child chain
