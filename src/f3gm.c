@@ -1595,18 +1595,15 @@ GMHEAD *gm_CharNameRecord(int id) {
   i = 0;
   if (ai_Chars[id].jobId != 0 || !((float)ai_Chars[id].age < ai_Chars[id].f020)) {
     if (ai_Chars[id].ownName[0] != 0 && ai_Chars[id].picture != -1) {
-      GMHEAD *h;
       int v = ai_Chars[id].picture;
 
       gm_OwnNameHeadLast = (gm_OwnNameHeadLast + 1) % 8;
-      h = &gm_OwnNameHeads[gm_OwnNameHeadLast];
-      strcpy(h->name, ai_Chars[id].ownName);
-      v -= 0x639;
-      h->heads[0] = v;
-      h->heads[1] = v;
-      h->heads[2] = v;
-      h->heads[3] = v;
-      return h;
+      strcpy(gm_OwnNameHeads[gm_OwnNameHeadLast].name, ai_Chars[id].ownName);
+      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[0] = v - 0x639;
+      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[1] = v - 0x639;
+      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[2] = v - 0x639;
+      gm_OwnNameHeads[gm_OwnNameHeadLast].heads[3] = v - 0x639;
+      return &gm_OwnNameHeads[gm_OwnNameHeadLast];
     }
     if (ai_Chars[id].kind == 0x11)
       return gm_SpyHeads + util_Random(3);
@@ -1618,7 +1615,11 @@ GMHEAD *gm_CharNameRecord(int id) {
       for (; i < 0x5f; i++) {
         if (p[i].key == 0)
           break;
-        if (p[i].key == ai_Chars[id].jobId) {
+        /* @original: the jobId != 0 guard is redundant (the enclosing test) and leaves no code; C2 drops its
+           block only after strength reduction, and that late empty block makes it straighten the CFG, which
+           puts the strcpy delta next to its destination so it is forwarded and regrouped as
+           (n * 0x44 - src) + base+4 (the original's mov edx,eax; sub edx,esi; lea esi,[edx+..]) */
+        if (ai_Chars[id].jobId != 0 && p[i].key == ai_Chars[id].jobId) {
           gm_ResolveHeadIcons(&p[i]);
           return &p[i];
         }
