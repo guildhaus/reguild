@@ -4140,6 +4140,13 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   allocation. Margin probe: a script running `c2trace --prio '^n$|^max$'` per variant shows the race without
   compiling the code twice; an extra `if (n >= 4) break;` after the store flipped it too (code 2), which named
   the block (ai_FillLoversTab 20 -> byte).
+- **A parameter's field web against a pointer parameter, the race decided by the P of one if-arm
+  (ai_ShowWorkSettingsPage, 32 -> byte)**: c2trace --prio gave checks = 8*P0 + 6*P1 (198) and the flags web
+  2*P0 + 12*P1 (186), P0 the entry block, P1 the option arm; the value with more references in the arm gains 6 per
+  extra candidate there, so P1 13 -> 15 ties and the later-created web wins. The candidates came from the call
+  results passed on to calls as named locals (`text = io_PrintText(..); ctrl = d2_GetWinObj(win, 2, text);`), no
+  code (the ai_ChooseMission rule). Write the race as `a*P0 + b*P1` per candidate from `--prio` first: the
+  coefficients say which block needs candidates and how many; then add exactly that many call-result locals there.
 - **Callee-saved registers swapped (ebx <-> edi / esi) and no respelling reaches it**: count P (c2prio) and add
   references where they are short. A join statement written in both arms (`s->layers = l;` after the if and in
   the else, tail-merged into the same code) adds references in P=2 blocks (d3sky_CreateLayer: s 10 -> 14, ties
