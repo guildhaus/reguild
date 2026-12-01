@@ -1464,7 +1464,7 @@ exe	0x0047ed60	ai_SendRemoveEmptyGoods	ai	b0f9db8d0c25e692	no	byte	control=byte 
 exe	0x0047edb0	ai_EvaluateProduction	ai	e510a684de1bb65f	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	7c63244ae660b550
 exe	0x0047f700	ai_EvaluateProductionFlags	ai	582c15af18f4d9ec	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x004801f0	ai_EvaluateProductionCategory2	ai	557836d9dae12699	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
-exe	0x00480e70	ai_CalcMeisterWache	ai	bb973cd22e3a19af	yes	draft	sweep control=draft best=draft by the build's declarations; codegens=4 compiled=127	4a5a5331f45f4110
+exe	0x00480e70	ai_CalcMeisterWache	ai	f1281272d0ef313d	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=4 compiled=127	928fde5492402290
 exe	0x004817a0	ai_CalcAngriff	ai	9fc938ae6fdda478	yes	draft	control=draft p1=draft* p2=draft* p3=draft* p4=draft*	
 exe	0x00481ef0	ai_CalcMeisterDiebe	ai	5ea079a1e5ef582a	yes	byte	sweep control=shape best=byte by 16 unused typedefs at the unit's start; codegens=4 compiled=36 (stopped at the goal)	8e527e2adbba2de5
 exe	0x00482f00	ai_CalcMeisterRaeuber	ai	156bdad1daf92994	yes	byte	sweep control=shape best=byte by 1 unused typedef at the unit's start; codegens=2 compiled=190	5dcd66a4083c3997
