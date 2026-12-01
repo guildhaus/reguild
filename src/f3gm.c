@@ -809,13 +809,14 @@ float ord_WeightedRecordSum(int *out) {
                  0.1f,  0.13f, 0.12f, 0.14f, 0.15f};
   AIDEC rec;
   int i;
-  float fv;
+  int j;
 
-  for (i = 0x11; i < 0x1d; i++) {
+  /* @original: j is set before i (the w pointer then ranks above i: esi), and no float local for the int (a
+     named float puts a copy node between the fild and the fmul that lets the add esi,4 go first) */
+  for (j = 0, i = 0x11; i < 0x1d; i++, j++) {
     gv_GetTableRecord(i, &rec);
-    fv = (float)rec.cur;
-    out[i - 0x11] = rec.cur;
-    sum += fv * w[i - 0x11];
+    out[j] = rec.cur;
+    sum += rec.cur * w[j];
   }
   return sum;
 }
