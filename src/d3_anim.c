@@ -1089,9 +1089,6 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
                                    char *name, int n) {
   D3ANIMDATA *a = 0;
   int i, k, count;
-  D3VECTOR4 *tmp;
-  D3VECTOR4 mn, mx, d, v;
-  float z;
 
   if (frame && mesh && (dmesh || (dst && dframe)) && n > 1) {
     a = mem_Alloc(sizeof(D3ANIMDATA), "d3_anim:CreateMorphAnim");
@@ -1168,6 +1165,10 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
         }
       }
       if (frame->packed) {
+        D3VECTOR4 *tmp;
+        D3VECTOR4 mn, mx, d, v;
+        float z;
+
         tmp = mem_Alloc(a->nverts * sizeof(D3VECTOR4),
                         "d3_anim:CreateMorph(TempWPoints)");
         mx.z = -1e10f;
