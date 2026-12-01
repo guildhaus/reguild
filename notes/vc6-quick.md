@@ -421,7 +421,7 @@ Section names are those of `notes/vc6-matching.md`.
   L] [-q] [--names 'b|t']` compiles through the c2trace proxy and scores the register skeleton against the original
   (`diff N`, the hunks, the summary rows of the names). The proxy's switches change the allocator for one run:
   `C2HACK=_b:-40,k#41a:28` (priority deltas; proxy names from `c2trace --raw` QUEUE lines: locals `_name`),
-  `C2HACKQ=N:d`, `C2AVAIL=#id:reg` (1 eax 2 ecx 3 edx 4 ebx 7 esi 8 edi; never all or 6), `C2AVAILN`, `C2CUTMOVE`,
+  `C2HACKQ=N:d`, `C2AVAIL=#id:reg` (1 eax 2 ecx 3 edx 4 ebx 7 esi 8 edi; never all or 6), `C2AVAILN` / `C2AVAILQ=N:reg` (nth assignment / queue insert), `C2CUTMOVE`,
   `C2POP` / `C2POPAT` (record ids), `C2TRACE_IDS`... (list in hkdiff.py). Find the deltas that give the original,
   then map them to source. `tools/c2dag/hksweep.py SRC FUNC --ids 1-70 | --names a,b [--pairs | --climb]
   [--deltas=-40,40]` sweeps them.

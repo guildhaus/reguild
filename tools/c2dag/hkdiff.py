@@ -17,9 +17,10 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           reused across passes, so prefer names).
   C2HACKQ=N:delta,...     the Nth queue insert of the function (1-based).
   C2AVAIL=#ID:reg,...     removes a register from candidate ID's available set (1 eax, 2 ecx, 3 edx, 4 ebx, 7 esi,
-                          8 edi; removing all, or 6 (ebp), crashes C2 with C1001). Hits same-id candidates in
-                          other functions of the unit.
+                          8 edi; removing all, or 6 (ebp), crashes C2 with C1001). Only inside the traced
+                          function.
   C2AVAILN=N:reg,...      the same at the Nth assignment call of the function.
+  C2AVAILQ=N:reg,...      the same at the Nth queue insert of the function (the C2HACKQ count).
   C2CUTMOVE=name:op:back  a CUT of `name` after an instruction with opcode op moves back to after the nearest
                           earlier instruction with opcode back (hex).
   C2POP=name:k[:nth], C2POPAT=...  drop k records from the candidate free stack at the nth ASSIGN of name (reload

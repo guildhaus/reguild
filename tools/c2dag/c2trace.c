@@ -349,6 +349,17 @@ static void __cdecl hIns(unsigned long *r) {
             char qb[256], *qt; strncpy(qb, hq, 255); qb[255] = 0;
             for (qt = strtok(qb, ","); qt; qt = strtok(0, ",")) { char *cl = strchr(qt, ':'); if (cl && atoi(qt) == qn) *(long *)((char *)qc + 0xc) += atol(cl + 1); }
         }
+        {   const char *ha = getenv("C2AVAILQ");
+            if (ha && qc && !IsBadReadPtr(qc, 0x48)) {
+                char ab[256], *at; strncpy(ab, ha, 255); ab[255] = 0;
+                for (at = strtok(ab, ","); at; at = strtok(0, ",")) { char *cl = strchr(at, ':'); int reg; void *set, *ch; int g = 0;
+                    if (!cl || atoi(at) != qn) continue; reg = atoi(cl + 1); set = PTR(qc, 0x20);
+                    if (set && !IsBadReadPtr(set, 4))
+                        for (ch = PTR(set, 0); ch && !IsBadReadPtr(ch, 12) && g < 200; ch = PTR(ch, 4), g++)
+                            if ((unsigned long)reg >= U32(ch, 0) && (unsigned long)reg < U32(ch, 0) + 32)
+                                *(unsigned long *)((char *)ch + 8) &= ~(1ul << (reg - U32(ch, 0))); }
+            }
+        }
     }
     {
         const char *h = getenv("C2HACK"); void *cc = (void *)r[7];
