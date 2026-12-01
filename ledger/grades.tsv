@@ -4432,7 +4432,7 @@ exe	0x005ba620	ai_FindUsableGood	lcdom	byte	readable
 exe	0x005ba660	ai_FindUsableGoodIndex	lcdom	byte	readable	
 exe	0x005ba6b0	ai_InventoryHas	lcdom	byte	readable	
 exe	0x005ba700	ai_BuildingHasItem	lcdom	byte	readable	
-exe	0x005ba750	lc_UpdateGoodsReserves	lcdom	draft	readable	
+exe	0x005ba750	lc_UpdateGoodsReserves	lcdom	byte	readable	
 exe	0x005ba980	ai_UseGoodWindow	lcdom	byte	readable	
 exe	0x005bac10	ai_InventoryPanel	lcdom	byte	readable	
 exe	0x005bae10	ai_EquipRowsInit	lcdom	byte	readable	
