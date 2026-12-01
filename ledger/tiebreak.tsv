@@ -1057,7 +1057,7 @@ exe	0x00459d80	d3s_RightEdge	d3s	8d0eca466d845dc6	no	byte	control=byte p1=byte p
 exe	0x00459e50	d3s_LeftEdgeColor	d3s	c0b8ce1ef3adb1f4	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00459f90	d3s_MarkSpan	d3s	d6dbdcc4b2d46806	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00459fb0	d3s_DrawSpans	d3s	38c08aaf9cf6fec1	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
-exe	0x0045a2e0	d3s_ShadowTriangle	d3s	11fcf259f9974d2c	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x0045a2e0	d3s_ShadowTriangle	d3s	265db89dc14a43bc	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	eb3976c935131c68
 exe	0x0045a670	d3s_LeftEdge	d3s	fc92824afe0573f7	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045a740	d3s_FillRows	d3s	94d4e65177c4e1a6	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0045a880	d3s_ShadowPoly	d3s	26b2a2f7f41d74b4	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	47440b145866622f

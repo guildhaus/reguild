@@ -290,15 +290,15 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
     if (flags != 0) {
       e = d3_TriEdge[t][0];
       if (d3s_EdgeY[e] == minY) {
+        l = t;
         b = d3_TriEdge[t][1];
         d = e;
         e = d3_TriEdge[e][0];
-        l = t;
       } else {
         l = d3_TriEdge[t][1];
         if (d3s_EdgeY[l] == minY) {
-          b = d3_TriEdge[l][1];
           d = t;
+          b = d3_TriEdge[l][1];
         } else {
           b = l;
           d = t;
