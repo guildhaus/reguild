@@ -2940,7 +2940,7 @@ exe	0x004fad60	gm_FindRichest	f3gm	byte	readable
 exe	0x004fae50	gm_HandOutMoney	f3gm	byte	readable	
 exe	0x004fb0e0	gm_ShiftLoyalty	f3gm	byte	readable	
 exe	0x004fb330	gm_NameRecord	f3gm	byte	readable	
-exe	0x004fb390	gm_CharNameRecord	f3gm	shape	readable	
+exe	0x004fb390	gm_CharNameRecord	f3gm	byte	readable	
 exe	0x004fb5a0	gm_SelectModelVariant	f3gm	byte	readable	
 exe	0x004fb620	gm_ResolveHeadIcons	f3gm	byte	readable	
 exe	0x004fb770	gm_HeadIconNumber	f3gm	byte	readable	
