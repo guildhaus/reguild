@@ -1647,9 +1647,7 @@ GMHEAD *gm_CharNameRecord(int id) {
     else if (ai_Chars[id].sex == 1)
       p = gm_TitleHeadsFemale;
   } else {
-    p = gm_BoyHead;
-    if (ai_Chars[id].sex != 0)
-      return gm_GirlHead;
+    return ai_Chars[id].sex == 0 ? gm_BoyHead : gm_GirlHead;
   }
   return p;
 }

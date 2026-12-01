@@ -2939,7 +2939,7 @@ exe	0x004fad60	gm_FindRichest	f3gm	f5b79e401dfed0a5	no	shape	sweep control=shape
 exe	0x004fae50	gm_HandOutMoney	f3gm	9cba8b9b907c5e9c	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004fb0e0	gm_ShiftLoyalty	f3gm	69448b459ca509d3	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004fb330	gm_NameRecord	f3gm	7bfd58bf88cbefda	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x004fb390	gm_CharNameRecord	f3gm	090d13df9448a79f	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	d87ee30426be5c6f
+exe	0x004fb390	gm_CharNameRecord	f3gm	fccd384bb1f8ac3f	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	e4ede14c3324dc3e
 exe	0x004fb5a0	gm_SelectModelVariant	f3gm	9cfae41c459357f8	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	fe1cfd2b759d6fa3
 exe	0x004fb620	gm_ResolveHeadIcons	f3gm	5e96d1ca61e45ea2	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f3a0954592a8c40b
 exe	0x004fb770	gm_HeadIconNumber	f3gm	0b5ffe2169f0e73f	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
