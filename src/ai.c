@@ -4795,12 +4795,17 @@ void ai_SendFreeSpies(AICHAR *ch) {
               cm_SendLongMessage(&msg);
               n--;
             } else {
-              ai_Chars[i].flags1b4 &= ~0x10;
               msg.arg[1] = 2;
-              if (ai_Chars[i].sk82 >= ai_Chars[i].sk84)
+              if (ai_Chars[i].sk82 < ai_Chars[i].sk84) {
+                msg.arg[0] = ai_Chars[i].netId;
+                ai_Chars[i].flags1b4 &= ~0x10;
+                cm_SendLongMessage(&msg);
+              } else {
+                msg.arg[0] = ai_Chars[i].netId;
+                ai_Chars[i].flags1b4 &= ~0x10;
                 msg.arg[1] = 4;
-              msg.arg[0] = ai_Chars[i].netId;
-              cm_SendLongMessage(&msg);
+                cm_SendLongMessage(&msg);
+              }
               n--;
             }
             ai_Chars[i].flags1c8 |= 4;
