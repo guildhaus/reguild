@@ -4568,6 +4568,8 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
 
 ### How the scratch registers are picked (c2.dll lowering, FUN_1070a291)
 
+- **Equal arms are hoisted / merged on lowered code** (ai_SendFreeSpies byte): VC6 hoists the equal leading instructions of two arms above the jcc (a `lea; push` over an independent store too) and cross-jumps equal tails only when the arms got the same scratch registers. The rover runs in layout order, so the second arm usually starts one register on; a value still live in eax at both arms' first pick (a both-arms statement placed after the first load) makes the rover skip eax and the picks agree. When equal source arms do not merge, compare their picks with c2scr first.
+
 Read from c2.dll 13.00.9044 and traced with `tools/c2dag/c2scr.py` (proxy c2scr.c); found by a memory watch on
 the register table (`tools/c2dag/c2watch.py`). The pass runs after the global allocator (color.c) and BEFORE the
 scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
