@@ -334,11 +334,11 @@ void d3fl_FreeCache(void) {
 
 void d3fl_MakeJitter(float *out) {
   D3FLUV *t = (D3FLUV *)out;
-  float f, g, ox, oy, s;
+  float f, ox, oy, s;
   D3VECTOR4 rot;
   D3MATRIX m;
-  D3VECTOR4 r; /* a corner turned by m */
-  D3VECTOR4 a, b, c;
+  D3VECTOR4 r; /* a corner turned by m (a full point transform: r.z / r.w are dead) */
+  D3VECTOR4 a, b, c; /* the fixed corners (0, g), (g, 0), (g, g) with g = 1 - 2f */
   D3VECTOR c01 = {0.0f, 1.0f, 0.0f}, c10 = {1.0f, 0.0f, 0.0f},
            c11 = {1.0f, 1.0f, 0.0f};
   int i;
@@ -350,6 +350,8 @@ void d3fl_MakeJitter(float *out) {
   b.x = 1.0f - f - f;
   a.y = 1.0f - f - f;
   c.y = 1.0f - f - f;
+  /* @original: c.x is an integer copy of b.x (mov through ecx, not forwarded): `c.x = b.x` is copy-propagated
+     and merges the corners' sums, every other spelling stays on the FPU; memcpy (or an int view) gives the mov */
   memcpy(&c.x, &b.x, sizeof(float));
   t[1].u = f;
   t[1].v = f;
@@ -357,18 +359,20 @@ void d3fl_MakeJitter(float *out) {
   t[0].v = a.y + f;
   t[2].u = b.x + f;
   t[2].v = b.y + f;
-  t[3].u = b.x + f;
-  t[3].v = b.y + f;
-  t[4].u = c.x + f;
-  t[4].v = c.y + f;
-  t[5].u = a.x + f;
-  t[5].v = a.y + f;
-  t[6].u = f;
-  t[6].v = f;
-  t[7].u = c.x + f;
-  t[7].v = c.y + f;
-  t[8].u = a.x + f;
-  t[8].v = a.y + f;
+  p = t + 3;
+  p[0].u = b.x + f;
+  p[0].v = b.y + f;
+  p[1].u = c.x + f;
+  p[1].v = c.y + f;
+  p[2].u = a.x + f;
+  p[2].v = a.y + f;
+  p = t + 6;
+  p[0].u = f;
+  p[0].v = f;
+  p[1].u = c.x + f;
+  p[1].v = c.y + f;
+  p[2].u = a.x + f;
+  p[2].v = a.y + f;
   t[9].u = f;
   t[9].v = f;
   t[10].u = b.x + f;
@@ -385,16 +389,16 @@ void d3fl_MakeJitter(float *out) {
     d3_MatFromAngles(&rot.v, &m);
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33;
-    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34;
+    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33 + m._43;
+    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34 + m._44;
     t[12].u = r.x * s + ox;
     t[12].v = r.y * s + oy;
     t[13].u = ox;
     t[13].v = oy;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33;
-    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34;
+    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33 + m._43;
+    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34 + m._44;
     t[14].u = r.x * s + ox;
     t[14].v = r.y * s + oy;
 
@@ -408,20 +412,20 @@ void d3fl_MakeJitter(float *out) {
     p = t + 15;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33;
-    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34;
+    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33 + m._43;
+    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34 + m._44;
     p[0].u = r.x * s + ox;
     p[0].v = r.y * s + oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33;
-    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34;
+    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33 + m._43;
+    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34 + m._44;
     p[1].u = r.x * s + ox;
     p[1].v = r.y * s + oy;
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33;
-    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34;
+    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33 + m._43;
+    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34 + m._44;
     p[2].u = r.x * s + ox;
     p[2].v = r.y * s + oy;
 
@@ -437,14 +441,14 @@ void d3fl_MakeJitter(float *out) {
     p[0].v = oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33;
-    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34;
+    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33 + m._43;
+    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34 + m._44;
     p[1].u = r.x * s + ox;
     p[1].v = r.y * s + oy;
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33;
-    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34;
+    r.z = c01.x * m._13 + c01.y * m._23 + c01.z * m._33 + m._43;
+    r.w = c01.x * m._14 + c01.y * m._24 + c01.z * m._34 + m._44;
     p[2].u = r.x * s + ox;
     p[2].v = r.y * s + oy;
 
@@ -460,14 +464,14 @@ void d3fl_MakeJitter(float *out) {
     p[0].v = oy;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33;
-    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34;
+    r.z = c10.x * m._13 + c10.y * m._23 + c10.z * m._33 + m._43;
+    r.w = c10.x * m._14 + c10.y * m._24 + c10.z * m._34 + m._44;
     p[1].u = r.x * s + ox;
     p[1].v = r.y * s + oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33;
-    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34;
+    r.z = c11.x * m._13 + c11.y * m._23 + c11.z * m._33 + m._43;
+    r.w = c11.x * m._14 + c11.y * m._24 + c11.z * m._34 + m._44;
     p[2].u = r.x * s + ox;
     p[2].v = r.y * s + oy;
   }
