@@ -1767,7 +1767,7 @@ exe	0x004a7ac0	ai_PokerPickStrategies	poker	8c1a4255369129ca	no	draft	sweep cont
 exe	0x004a7c20	ai_PokerNpcFold	poker	14d3030baa6bac7a	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	33d26a8d2ca70d4f
 exe	0x004a7e70	ai_PokerOpenCounts	poker	ad471dbd77ddbecb	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
 exe	0x004a7f50	ai_PokerRateHand	poker	5a18a7001fb28c59	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	33d26a8d2ca70d4f
-exe	0x004a8190	ai_PokerShowdown	poker	ed9441da84999298	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x004a8190	ai_PokerShowdown	poker	b171e7ec55e98ad1	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	4b6961e5056a2e48
 exe	0x004a8520	ai_PokerDealThree	poker	6778bb843d1c5978	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004a8590	ai_PokerDealFourth	poker	0a7fc6087ec5474d	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004a85e0	ai_PokerDealFifth	poker	4c9acb5dd58bc32c	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
