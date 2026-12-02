@@ -351,10 +351,10 @@ void d3fl_MakeJitter(float *out) {
   a.y = 1.0f - f - f;
   c.y = 1.0f - f - f;
   memcpy(&c.x, &b.x, sizeof(float));
-  t[0].u = a.x + f;
-  t[0].v = a.y + f;
   t[1].u = f;
   t[1].v = f;
+  t[0].u = a.x + f;
+  t[0].v = a.y + f;
   t[2].u = b.x + f;
   t[2].v = b.y + f;
   t[3].u = b.x + f;
