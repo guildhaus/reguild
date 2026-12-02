@@ -5319,8 +5319,9 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   if (type != 6 && type != 7 && type < 10)
     c->b1b0 = (unsigned char)util_Random(8);
   if (a8 == 2)
-    a8 = util_Random(2);
-  c->sex = (unsigned char)a8;
+    c->sex = (unsigned char)util_Random(2);
+  else
+    c->sex = (unsigned char)a8;
   if (type < 4 || type == 0xb) {
     w = 2;
     if (a7 != 0)
@@ -5387,11 +5388,8 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     }
     c->relatives[1] = a2;
     c->relatives[2] = a3;
-    c->relatives[3] = -1;
-    c->relatives[4] = -1;
-    c->relatives[5] = -1;
-    c->relatives[6] = -1;
-    c->relatives[7] = -1;
+    for (k = 3; k < 8; k++)
+      c->relatives[k] = -1;
     /* entered as a child of both parents: the first free child place or one of a dead child (kind 0xf) */
     for (k = 3; k < 8; k++) {
       if (p1->relatives[k] == -1) {
