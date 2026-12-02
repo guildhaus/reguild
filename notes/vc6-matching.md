@@ -4731,6 +4731,13 @@ load's displacement and base, so the keys need not be worked out by hand.
   ranks, `flip.py --want` on the wanted load order to see that every hit is a count change in the stretch, then
   look in the stretch for the spelling whose count differs by the needed amount: mixed float / double constants
   in one block (`t < 1.0`, `t -= 1.0`, `194.0 * t` beside `2.0f`) are the first place to look.
+- **`test edx,ecx` for the original's `test ecx,edx` (field load vs mask temp), every spelling of the test one
+  code** (d3s_Project byte): two optimizer temps, key `(id << 6) & 0xffff`; the later one (the mask, 0x40d) had
+  wrapped past 0x400 behind the field load (0x3dd). One C1 temp block fewer (`c2ids --acct`: 24 -> 23, all ids
+  -0x20) put both below the wrap. The code-neutral spelling that drops C1 temps: min / max ternaries as
+  `if (!(z0 < v->z)) z0 = v->z;` (exactly the macro's meaning; `if (v->z < z0)` / `>=` forms change the x87
+  compare). Combinations of the eight bound updates gave two codes only; check the whole set with a 2^n sweep
+  after any later change that moves ids (a ternary added elsewhere moved them back).
 d2_DrawSlider (8 ins -> byte): the max-label pair `w->x + w->w + 4` at the function's end, decided by `* 2.0f` in
 the colour ramp 100 lines above. Three sessions on the sums' spelling, dead-code volume and the clip test were
 no lever because none of them changes the count.
@@ -5567,6 +5574,14 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   between the pass-1 frees and the bone-loop split gives the original's listing; no priority patch and no
   text found does): the original's IL at allocation held a split or candidates ours does not have. Open.
   Tools: a private c2trace copy with those hooks (the journal of d3anim_CreateMorphAnim lists them).
+- **Loop-exit reloads swapped, solved through the free stack** (d3s_Project byte): `C2TRACE_IDS=1 c2trace --raw`
+  prints CNEW / CFREE; the pass-2 re-creation (from 44a54, ascending old id) pops the records the end of pass 1
+  freed (the x87-stack floats' records, ascending) on top of what the pass-0 splits left (the pieces of float
+  locals live across calls, the single-use constants freed in hash order). `C2POPAT=N:k` (N = the CNEW count)
+  locates the needed shift: dropping 1 record before the first piece of a spilled x87 temp, or 2 before the
+  re-creation of the reloaded temp, gave the original. No priority delta, declaration order, block scope, loop
+  variable or compound-assignment spelling moved it; a random sweep of constant spellings did:
+  `x0 = z0 = 1e10f; x1 = z1 = -1e10f;` (chained inits, same stores) for four separate init statements.
 - **The no-code node (op 263) and where it comes from** (c2sched trace; 5-function order category, s79): an
   `op=263 r32 -> r32` node is an x87 value copy that emits nothing, but the cycle scheduler gives it slot 0 of a
   cycle ALONE (an op >= 0x246 never pairs, d3t_UpdateSnow s78 trace). Its successor waits a cycle, and a
@@ -5806,6 +5821,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 - `p->keys[n]` and `(*keys)[n]` schedule the pointer load differently.
 
 ### Reloads the original keeps (and CSEs it does not)
+
+- **`lea eax,[ebp-1]; not eax; lea edx,[ebp-1]` (mh - 1 twice) where ours CSEs it (`dec ecx; mov eax,ecx; not
+  eax`)**: the mask test was unsigned, `slot->ix1 & mh - 1u` beside `m = ~(mh - 1)`: VC6 keeps `mh + -1` (int)
+  and `mh - 1u` (unsigned sub) as two expressions. With the CSE gone the whole block's allocation changed
+  (127 -> 13 ins, d3s_Project). A store after `if (x & mask) x = ..;` that the original reaches by the je
+  (`je L; ..; L: mov [esi+0x60],ecx`) is the ternary `x = x & mask ? x + n & m : x;` (unconditional store).
+- **`mov ecx,[light]; mov dl,[ecx+0x211]; test al,dl` where ours folds `test byte ptr [edx+0x211],al`**: the
+  lowering gives the base load the rover's register; it folds the byte load when that register is busy
+  across the test. `v = mesh->keys;` before the `if` kept ecx busy; written inside each arm (the loops' own
+  init) ecx is free there and the load comes out separate (tex_CreateAlias has the same shape).
 
 - **A field reloaded (`mov ecx,[esi+0x14]`) where ours forwards the entry local (`push edi`), no call on the
   path**: something joins into that path before the use, at CSE time, and vanishes later. `ch_RemoveAction(a); a
