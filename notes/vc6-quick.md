@@ -119,6 +119,9 @@ frames above 0x80 bytes are sorted by count * 1000 / size with an unstable sort,
   local is the callee's full record. 4 bytes per vector too many in the original = `D3VECTOR4` locals. A frame
   one slot smaller in ours = a local sits in a dead parameter slot that was not dead yet in the original (its
   first assignment stood earlier). `python tools/c2dag/c2frame.py SRC FUNC --refs` prints counts and the table.
+- A slot that needs 1..3 more weight and no code-free reference to its members exists: add a code-free member,
+  `{ int y; if (0) f(&y); __asm { label: } }` where the slot's members are dead but the newer slots' are live
+  (escaped by the dead arm, 2 per asm block; @original trick, he_RunConstruction; vc6-matching.md "phantom member").
 
 **Instruction order.** Per basic block (a region ends at a jump, a label, or after 81 instructions) VC6 emits the
 ready instruction with the highest priority: height (longest path to the block end), plus a bonus for a memory

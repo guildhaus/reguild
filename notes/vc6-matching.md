@@ -5024,6 +5024,19 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   the function's optimisation off (1169 ins), a C label makes no tuple. The helper macros compile exactly as
   `__inline` functions that copy their parameters into locals (`int n = size; void *p = dst; __asm ..`): no
   lever, the same code and counts.
+- **Phantom member: a slot of NON-escaped locals that needs 1..3 more weight (he_RunConstruction 32 -> byte)**:
+  scene (9) and dist + nearest (9) tied at density 2250, the quicksort put scene nearer esp; the replay said
+  only dist + nearest at 10..12 (or scene 8) gives the original order, and no C reference to dist / nearest that
+  costs no code counts (dead stores, re-tests folded before the count, loop / continue / break-free forms, the
+  test after the memset, block locals for dist / best, a merged nearest / door / home, a 1548-mutant flip run,
+  C2HACKQ priorities at all 151 queue inserts: nothing with the control's code). The asm-tuple rule only counts
+  ESCAPED locals, so give the slot a new member: `{ int y; if (0) evt_Load((char *)&y); __asm { lbl: } }`. The
+  address in the dead arm escapes y (C1 marks it, C2 drops the call), the label-only block counts it 2 and emits
+  nothing; y lives only at the tuple, so placed where the newer slots' members are live (minutes, best: between
+  stage 7's `best = 1e35f;` and its loop) and the target slot's are dead, it joins that slot (P row `y joins 2;
+  passed 3 (best)`), weight 11. The block also adds 2 to every other escaped local in scope: replay the table.
+  Inside a loop body it shifted code; behind the loop it joined another slot. Check with `c2frame --names` that
+  the escaped locals' +2 keeps the order.
 - **A frame tie that no count change in reach resolves (d3d_LoadTexture s85; resolved by the entry above): what
   was measured**:
   - *The tie rule exactly*: FUN_10713312 moves a symbol only past strictly smaller counts, so of two equal
