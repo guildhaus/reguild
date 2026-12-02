@@ -3019,7 +3019,7 @@ exe	0x005012b0	gm_FindFreeBuilding	f3gmt	byte	readable
 exe	0x005012e0	gm_FreeBuilding	f3gmt	byte	readable	
 exe	0x00501400	gm_StockBuildingObjects	f3gmt	byte	readable	
 exe	0x005014b0	gm_SetCapacities	f3gmt	byte	readable	
-exe	0x00501580	gm_CreateBuilding	f3gmt	draft	readable	
+exe	0x00501580	gm_CreateBuilding	f3gmt	byte	readable	
 exe	0x00501b50	gm_BuildingMainObject	f3gmt	byte	readable	
 exe	0x00501ce0	gm_GetGebaeudeHauptraum	f3gmt	byte	readable	
 exe	0x00501d80	gm_BuildingClass	f3gmt	byte	readable	
