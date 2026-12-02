@@ -338,37 +338,44 @@ void d3fl_MakeJitter(float *out) {
   D3VECTOR4 rot;
   D3MATRIX m;
   D3VECTOR4 r; /* a corner turned by m */
+  D3VECTOR4 a, b, c;
   D3VECTOR c01 = {0.0f, 1.0f, 0.0f}, c10 = {1.0f, 0.0f, 0.0f},
            c11 = {1.0f, 1.0f, 0.0f};
   int i;
+  D3FLUV *p;
 
   f = 1.0f / d3fl_DetailScale;
-  g = 1.0f - f - f;
-  t[0].u = f;
-  t[0].v = g + f;
+  a.x = 0.0f;
+  b.y = 0.0f;
+  b.x = 1.0f - f - f;
+  a.y = 1.0f - f - f;
+  c.y = 1.0f - f - f;
+  memcpy(&c.x, &b.x, sizeof(float));
+  t[0].u = a.x + f;
+  t[0].v = a.y + f;
   t[1].u = f;
   t[1].v = f;
-  t[2].u = g + f;
-  t[2].v = f;
-  t[3].u = g + f;
-  t[3].v = f;
-  t[4].u = g + f;
-  t[4].v = g + f;
-  t[5].u = f;
-  t[5].v = g + f;
+  t[2].u = b.x + f;
+  t[2].v = b.y + f;
+  t[3].u = b.x + f;
+  t[3].v = b.y + f;
+  t[4].u = c.x + f;
+  t[4].v = c.y + f;
+  t[5].u = a.x + f;
+  t[5].v = a.y + f;
   t[6].u = f;
   t[6].v = f;
-  t[7].u = g + f;
-  t[7].v = g + f;
-  t[8].u = f;
-  t[8].v = g + f;
+  t[7].u = c.x + f;
+  t[7].v = c.y + f;
+  t[8].u = a.x + f;
+  t[8].v = a.y + f;
   t[9].u = f;
   t[9].v = f;
-  t[10].u = g + f;
-  t[10].v = f;
-  t[11].u = g + f;
-  t[11].v = g + f;
-  for (i = 1, t += 12; i < 64; i++, t += 12) {
+  t[10].u = b.x + f;
+  t[10].v = b.y + f;
+  t[11].u = c.x + f;
+  t[11].v = c.y + f;
+  for (i = 1; i < 64; i++, t += 12) {
     ox = (float)rand() / RAND_MAX;
     oy = (float)rand() / RAND_MAX;
     s = (float)rand() / RAND_MAX / 3.0f + 0.9f;
@@ -378,14 +385,14 @@ void d3fl_MakeJitter(float *out) {
     d3_MatFromAngles(&rot.v, &m);
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    t[0].u = r.x * s + ox;
-    t[0].v = r.y * s + oy;
-    t[1].u = ox;
-    t[1].v = oy;
+    t[12].u = r.x * s + ox;
+    t[12].v = r.y * s + oy;
+    t[13].u = ox;
+    t[13].v = oy;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    t[2].u = r.x * s + ox;
-    t[2].v = r.y * s + oy;
+    t[14].u = r.x * s + ox;
+    t[14].v = r.y * s + oy;
 
     ox = (float)rand() / RAND_MAX;
     oy = (float)rand() / RAND_MAX;
@@ -394,18 +401,19 @@ void d3fl_MakeJitter(float *out) {
     rot.x = 0.0f;
     rot.y = 0.0f;
     d3_MatFromAngles(&rot.v, &m);
+    p = t + 15;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    t[3].u = r.x * s + ox;
-    t[3].v = r.y * s + oy;
+    p[0].u = r.x * s + ox;
+    p[0].v = r.y * s + oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    t[4].u = r.x * s + ox;
-    t[4].v = r.y * s + oy;
+    p[1].u = r.x * s + ox;
+    p[1].v = r.y * s + oy;
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    t[5].u = r.x * s + ox;
-    t[5].v = r.y * s + oy;
+    p[2].u = r.x * s + ox;
+    p[2].v = r.y * s + oy;
 
     ox = (float)rand() / RAND_MAX;
     oy = (float)rand() / RAND_MAX;
@@ -414,16 +422,17 @@ void d3fl_MakeJitter(float *out) {
     rot.x = 0.0f;
     rot.y = 0.0f;
     d3_MatFromAngles(&rot.v, &m);
-    t[6].u = ox;
-    t[6].v = oy;
+    p = t + 18;
+    p[0].u = ox;
+    p[0].v = oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    t[7].u = r.x * s + ox;
-    t[7].v = r.y * s + oy;
+    p[1].u = r.x * s + ox;
+    p[1].v = r.y * s + oy;
     r.x = c01.x * m._11 + c01.y * m._21 + c01.z * m._31;
     r.y = c01.x * m._12 + c01.y * m._22 + c01.z * m._32;
-    t[8].u = r.x * s + ox;
-    t[8].v = r.y * s + oy;
+    p[2].u = r.x * s + ox;
+    p[2].v = r.y * s + oy;
 
     ox = (float)rand() / RAND_MAX;
     oy = (float)rand() / RAND_MAX;
@@ -432,16 +441,17 @@ void d3fl_MakeJitter(float *out) {
     rot.x = 0.0f;
     rot.y = 0.0f;
     d3_MatFromAngles(&rot.v, &m);
-    t[9].u = ox;
-    t[9].v = oy;
+    p = t + 21;
+    p[0].u = ox;
+    p[0].v = oy;
     r.x = c10.x * m._11 + c10.y * m._21 + c10.z * m._31;
     r.y = c10.x * m._12 + c10.y * m._22 + c10.z * m._32;
-    t[10].u = r.x * s + ox;
-    t[10].v = r.y * s + oy;
+    p[1].u = r.x * s + ox;
+    p[1].v = r.y * s + oy;
     r.x = c11.x * m._11 + c11.y * m._21 + c11.z * m._31;
     r.y = c11.x * m._12 + c11.y * m._22 + c11.z * m._32;
-    t[11].u = r.x * s + ox;
-    t[11].v = r.y * s + oy;
+    p[2].u = r.x * s + ox;
+    p[2].v = r.y * s + oy;
   }
 }
 /* 0x43f8a0, sets the terrain detail level n (4 .. 0x100): clamps n to 0x40, the detail scale is the power of two
