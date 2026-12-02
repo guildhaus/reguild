@@ -806,7 +806,7 @@ exe	0x0043eef0	d3fl_Render	d3_fl	byte	readable
 exe	0x0043f080	d3fl_MakeWeights	d3_fl	byte	readable	
 exe	0x0043f180	d3fl_InitCache	d3_fl	byte	readable	
 exe	0x0043f270	d3fl_FreeCache	d3_fl	byte	readable	
-exe	0x0043f300	d3fl_MakeJitter	d3_fl	draft	readable	
+exe	0x0043f300	d3fl_MakeJitter	d3_fl	byte	readable	
 exe	0x0043f8a0	d3fl_SetDetail	d3_fl	byte	readable	
 exe	0x0043f910	d3fl_ReloadMap	d3_fl	byte	readable	
 exe	0x0043f930	d3fl_SetMips	d3_fl	byte	readable	
