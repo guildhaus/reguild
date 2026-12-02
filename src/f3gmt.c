@@ -5218,19 +5218,19 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     ai_CharCount--;
   if (idx == 0x300)
     return 0xffff;
-  c = &ai_Chars[idx];
   ai_CharCount++;
+  c = &ai_Chars[idx];
   memset(&ai_Chars[idx], 0, sizeof(AICHAR));
   ai_Chars[idx].netId = -1;
   ai_Chars[idx].id = 0xffff;
   for (i = 0; i < 8; i++)
     ai_Chars[idx].relatives[i] = -1;
+  c->partner = -1;
   c->id = (unsigned short)idx;
   c->kind = (unsigned char)type;
   c->bld2 = 0;
   c->bld = 0;
   c->v1f0 = 0;
-  c->partner = -1;
   c->b215 = 0;
   c->b216 = 0;
   c->b217 = 0;
@@ -5238,12 +5238,12 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   sprintf(buf, "----->SpID= %i playermode= %i", ai_NextObjectId, type);
   c->netId = ai_NextObjectId;
   ai_NextObjectId++;
+  c->age = (unsigned short)a4;
   c->jobId = (unsigned char)a6;
   c->picture = -1;
   c->partyId = -1;
   c->mood3Rate = 1.0f;
   c->health = 100;
-  c->age = (unsigned short)a4;
   c->officeKind = 0;
   c->title = (char)a7;
   c->ownName[0] = 0;
