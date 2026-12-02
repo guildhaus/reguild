@@ -1071,7 +1071,7 @@ exe	0x0045af50	d3s_TerrainShadowMesh	d3s	draft	readable
 exe	0x0045b510	d3s_MeshFromMap	d3s	byte	readable	
 exe	0x0045b8d0	d3s_AddShadow	d3s	byte	readable	
 exe	0x0045bcd0	d3s_GetGround	d3s	byte	readable	
-exe	0x0045be10	d3s_Project	d3s	draft	readable	
+exe	0x0045be10	d3s_Project	d3s	byte	readable	
 exe	0x0045c620	d3s_Update	d3s	byte	readable	
 exe	0x0045c9c0	d3s_LightCB	d3s	byte	readable	
 exe	0x0045c9f0	d3s_CollectLights	d3s	byte	readable	
