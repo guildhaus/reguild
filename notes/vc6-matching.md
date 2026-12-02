@@ -5249,6 +5249,22 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Frame bigger or smaller: buffers, records, temps
 
+- **A run of consecutive slots of window ids (form, a window, the button ids, a radio group, a picture array)
+  with a low-density local AFTER the array, a window id memory-homed (stored once, ebx pieces reloaded from it)
+  where ours keeps it in a register all through, and a push of a call result hoisted above stores in one copy of
+  a loop only**: the ids were one record, `struct { int form; int win2; int other; int start; int group; int
+  pics[6]; } w;` as in the sibling ai_AlchemistWindow. Its fields stay register candidates (form in esi, win2 in
+  ebx), but their priorities and homes change, and the record (one slot-table entry, density of the sum) moves
+  the scalars behind it. ai_AlchemistResearchWindow 199 -> 136 (code hunks 121 -> 16) at once; no single
+  C2HACK priority delta (hksweep 63 ids) and no win2 / slot / pid delta combination got near it. Then the
+  frame: the out-array `int row[2]` block-local around the button row (from `d2_SetForm(form, 3)` to the
+  `io_PrintText` of the next form) so a later scalar (sel) shares its slot - a block ending right after the
+  `start = row[0]` copies made VC6 drop start / other and read row's slot instead (wrong); and one text local
+  per loop copy (`u` in the first, `t` in the rebuild). The slot dump also showed the two button ids read
+  swapped: a meaning fix (row[0] is the button the code calls `other`). Last 20: statement order at the rebuild
+  head (`sel = ..; lastClock = ..; lastState = ..;`) and `slot = ..; pic = ..;` in front of the loop (byte).
+  Look at the slot addresses of `dcp frame` for runs of ids before anything else when a sibling has a record.
+
 - **Frame 8 bigger in ours with a filled pointer array and no hole**: the array is smaller (`AIBLDX *list[8]`,
   not [10]) (ai_DecideBuyIndulgence).
 - **Frame 4 bigger in the original with an untouched hole above a filled `int arg[4]`**: the callee copies
