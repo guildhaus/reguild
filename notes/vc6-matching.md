@@ -3467,6 +3467,13 @@ d2_OpenForm, 325 -> 2 ins):
   as the leader with both counts. uses = the temporary's use list (sym+0x50), the increment counts as one. So the
   base is the survivor of this walk; a TIE goes to the later expression. "Most referenced field", "second
   address expression" and "last field in source order" in the entries below are each a special case of it.
+- **When the merge is skipped** (read in FUN_107518f3, d3s_TerrainShadowMesh): two pointer IVs of one step stay
+  separate when both are user variables (kind 1/2) live at the loop exit (DAT_107c4638, the union of the exit
+  successors' live sets), when their increments sit in different 0x19 nodes, when the difference is not invariant
+  (FUN_10752f00: a kind-2 variable defined in the loop, DAT_107c462c), when the temporary is used between the two
+  increments (FUN_10755cb0), or when the init difference cannot be formed. Two row pointers `trow += w; brow += w;`
+  always merge (brow = trow + diff); the original's two separate row IVs both stepped by `(ncx+1)*80` came from the
+  index form `tr = &vert[r * w + k + 1]; bl = &vert[r * w + w + k];` (each its own family through r).
 - **Consequences.** (1) To move a base, count: which expression is met first, and whether the one that must win has
   at least the leader's uses when its turn comes. A named local for a field value read twice takes uses away from
   that field (`idx = ARR[i].parent; if (idx != 0) .. ARR[..idx - 1]`: parent 4 -> 3 uses, the row address then
