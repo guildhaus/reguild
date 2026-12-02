@@ -341,7 +341,7 @@ exe	0x00416240	d3t_SmokeCB	d3_tools	byte	readable
 exe	0x00416340	d3t_CreateSmoke	d3_tools	byte	readable	
 exe	0x00416550	d3t_EarthCB	d3_tools	byte	readable	
 exe	0x004168e0	d3t_CreateEarth	d3_tools	byte	readable	
-exe	0x00416980	d3t_CreateSnowMipmaps	d3_tools	draft	readable	
+exe	0x00416980	d3t_CreateSnowMipmaps	d3_tools	byte	readable	
 exe	0x00417150	d3t_FadeOutSunRays	d3_tools	byte	readable	
 exe	0x00417170	d3t_FadeInSunRays	d3_tools	byte	readable	
 exe	0x00417190	d3t_CreateSunRays	d3_tools	byte	readable	
