@@ -2683,6 +2683,12 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     open): c2trace --seq names the serve order (higher prio first takes esi, then edi, then ebx); probes show
     what would flip it (a def of r before the guard; a volatile reread of m->kind in the block of `mov edi,2`):
     the original has a reference of m in that block, or r live above it, that leaves no code. Not found yet.
+    **Solved later (byte)**: an equal-arm compare of the pointer around its last use, `if ((void *)m != (void *)c)
+    txt_Format(m->text, ..); else txt_Format(m->text, ..);` (@original). The cmp / jcc and one call vanish after
+    allocation (xjump merge), but the compare block and both arms reference m: m -5 -> above r 3, m esi / r edi.
+    Integer equal-valued forms fold BEFORE allocation and do nothing (`x ? 2 : 2`, `?:` inside an argument, the
+    test around a flag store `ok = 1`): the arms must be equal statements with calls. Found by a pointer local
+    with a null test (`t = m->text` in the else arm) that gave the registers but kept code.
 - **Deep s58 (4 items, all byte: d3fl_TileBox, ai_FavourComment, cm_FindNearCell, ai_SolveCannonAim)**:
   - **A long straight float block whose 81-node scheduling regions are cut one statement off** (corner 3's tail
     not interleaved with the next statement's address math, the epilogue pops not hoisted into the last
