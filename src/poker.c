@@ -657,16 +657,10 @@ int ai_PokerRateHand(int owner, int *g1, int *g2, int *r1, int *r2) {
    two empty hands against an empty seat 2 compare the high card of the winner with seat 1's (as the original does) */
 
 int ai_PokerShowdown(void) {
-  int g1[3], r1[3], kind[3], out[3], g2[3];
+  int g1[3], r1[3], kind[3] = {0}, out[3] = {0}, g2[3];
   int r2[3];
   int w, k; /* w: the seat, first the loop over the seats, then the winner */
 
-  kind[0] = 0;
-  kind[2] = 0;
-  kind[1] = 0;
-  out[0] = 0;
-  out[2] = 0;
-  out[1] = 0;
   for (w = 0; w < 3; w++) {
     if (ai_PokerTable->seat[w].foldedAt < 0) {
       kind[w] = ai_PokerRateHand(w, &g1[w], &g2[w], &r1[w], &r2[w]);
