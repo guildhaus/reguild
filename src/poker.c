@@ -787,11 +787,11 @@ int ai_PokerShowdown(void) {
       ai_PokerTable->winHand = k;
       return w;
     }
-    if (g2[2] == g2[w]) {
-      if (r1[w] <= r1[2]) {
-        ai_PokerTable->winHand = kind[2];
-        return 2;
-      }
+    if (g2[2] > g2[w]) {
+      ai_PokerTable->winHand = kind[2];
+      return 2;
+    }
+    if (r1[w] > r1[2]) {
       ai_PokerTable->winHand = k;
       return w;
     }
