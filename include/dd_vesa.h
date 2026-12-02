@@ -48,7 +48,7 @@ extern int dd_Height;         /* 0x1463594 */
 extern int dd_Width;          /* 0x1463598 */
 extern unsigned int dd_BMask; /* 0x146359c */
 extern void *dd_MemBottom;    /* 0x14635a0, last row of a bottom-up DIB */
-extern int
+extern unsigned int
     dd_PixelFormat; /* 0x14635a4, colour format code 888 - RLoss*100 - GLoss*10 - BLoss (888 / 565 / 555) */
 extern unsigned int dd_ColorBitMask;      /* 0x14635a8 */
 extern int dd_Mode;                       /* 0x14635ac, DD_GDI.. */

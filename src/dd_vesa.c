@@ -1213,7 +1213,7 @@ int dd_Height;         /* 0x1463594 */
 int dd_Width;          /* 0x1463598 */
 unsigned int dd_BMask; /* 0x146359c */
 void *dd_MemBottom;    /* 0x14635a0 */
-int dd_PixelFormat;    /* 0x14635a4 */
+unsigned int dd_PixelFormat; /* 0x14635a4, unsigned: an int store merges the products to (RLoss*10+GLoss)*10 */
 unsigned int
     dd_ColorBitMask; /* 0x14635a8, the pixel format's colour bits below each channel's top bit at their shifts, high half set */
 int dd_Mode;         /* 0x14635ac */
