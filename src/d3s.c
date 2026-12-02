@@ -1092,8 +1092,8 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         v->x = f * ldir->x + v->x;
         v->y = f * ldir->y + v->y;
         v->z = f * ldir->z + v->z;
-        z0 = min(z0, v->z);
-        z1 = max(z1, v->z);
+        if (!(z0 < v->z)) z0 = v->z;
+        if (!(z1 > v->z)) z1 = v->z;
         x0 = min(x0, v->x);
         x1 = max(x1, v->x);
       }
