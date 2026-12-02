@@ -4031,7 +4031,7 @@ exe	0x0057f690	ai_CannonShotResults	svcannon	byte	readable
 exe	0x0057f890	ai_CannonPanel	svcannon	byte	readable	
 exe	0x0057fdb0	ai_CannonPitchRatio	svcannon	byte	readable	
 exe	0x0057fdd0	ai_CannonSwitchAnim	svcannon	byte	readable	
-exe	0x00580160	ai_CannonExplosion	svcannon	draft	readable	
+exe	0x00580160	ai_CannonExplosion	svcannon	byte	readable	
 exe	0x00580a50	ai_ShotTableReset	svcannon	byte	readable	
 exe	0x00580a90	ai_CannonBuildPanel	svcannon	byte	readable	
 exe	0x00580fe0	ai_CanSpyOn	svcannon	byte	readable	
