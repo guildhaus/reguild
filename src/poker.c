@@ -749,9 +749,8 @@ int ai_PokerShowdown(void) {
   }
   if (kind[2] != 0 && kind[2] >= k) {
     if (kind[2] > k) {
-      w = 2;
-      ai_PokerTable->winHand = kind[w];
-      return w;
+      ai_PokerTable->winHand = kind[2];
+      return 2;
     }
     switch (k) {
     case 1:
@@ -762,8 +761,8 @@ int ai_PokerShowdown(void) {
         }
         if (r1[w] <= r1[2]) {
           w = 2;
-          ai_PokerTable->winHand = kind[w];
-          return w;
+          k = kind[2];
+          break;
         }
       }
       break;
@@ -780,18 +779,10 @@ int ai_PokerShowdown(void) {
           }
           if (r1[w] <= r1[2]) {
             w = 2;
-            ai_PokerTable->winHand = kind[w];
-            return w;
+            k = kind[2];
+            break;
           }
         }
-      }
-      break;
-    case 3:
-    case 5:
-    case 7:
-      if (g1[w] <= g1[2]) {
-        ai_PokerTable->winHand = kind[2];
-        return 2;
       }
       break;
     case 4:
@@ -800,12 +791,21 @@ int ai_PokerShowdown(void) {
         w = 2;
       ai_PokerTable->winHand = kind[w];
       return w;
+    case 3:
+    case 5:
+    case 7:
+      if (g1[w] <= g1[2]) {
+        w = 2;
+        k = kind[2];
+        break;
+      }
+      break;
     case 6:
     case 8:
       if (r1[w] <= r1[2]) {
         w = 2;
-        ai_PokerTable->winHand = kind[w];
-        return w;
+        k = kind[2];
+        break;
       }
       break;
     default:
