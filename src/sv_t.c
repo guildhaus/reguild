@@ -30,8 +30,9 @@
    Open: head: cm.h's declaration set still moves the chapter builders by the declaration set alone (a register
    tie-break, recorded in ledger/tiebreak.tsv: ai_TutorialInitChapter2 / ai_TutorialInitChapter3 shape); cm.h's
    declaration set is not the original's yet.
-   Open: the alchemist windows ai_AlchemistWindow / ai_AlchemistResearchWindow are @deep (allocation); their buttons call
-   ai_AlchemistFundWindow / ai_AlchemistRescheduleWindow with (obj, record), the record parameter unread.
+   The alchemist windows ai_AlchemistWindow / ai_AlchemistResearchWindow keep their window ids in one record (w);
+   their buttons call ai_AlchemistFundWindow / ai_AlchemistRescheduleWindow with (obj, record), the record
+   parameter unread.
    Open: data: ai_TurnTable (0x6f5f60, 0x4000 bytes) is cleared once at engine open and no other code refers to
    it: what it holds, and so its true name and element type, is unknown (the name is ai_ClearTurnTable's).
    unit of rea 8cef7d5b (src/game/unk_575860.c); boundaries in decl/text.dcl */
@@ -4059,16 +4060,16 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
         w.start, d2_Radios[w.group].sel != -1 && n != 0 && state == 0 ? 1 : 0);
     d2_SetObjEnabled(w.other, state == 0);
     if (state != lastState || d3_Time > lastClock + 0x32) {
+      sel = d2_Radios[w.group].sel;
       lastClock = d3_Time;
       lastState = state;
-      sel = d2_Radios[w.group].sel;
       d2_RadioClear(w.group);
       d2_SetForm(w.form, 2);
       io_PrintText((intptr_t)"$C");
       w.group = d2_CreateRadioGroup(0);
       n = 0;
-      pic = w.pics;
       slot = rec->slots;
+      pic = w.pics;
       for (k = 0; k < 6; k++, slot++) {
         if (slot->id == 0)
           continue;
