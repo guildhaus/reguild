@@ -2840,7 +2840,7 @@ exe	0x004f4970	gv_CheckRankUp	gs	byte	readable
 exe	0x004f4d10	gv_CheckRankUps	gs	byte	readable	
 exe	0x004f4d30	gv_EvidencePrice	gs	byte	readable	
 exe	0x004f4e20	ord_ApplyForOffice	ord	byte	readable	
-exe	0x004f4f20	ord_LevelOrder	ord	shape	readable	
+exe	0x004f4f20	ord_LevelOrder	ord	byte	readable	
 exe	0x004f4ff0	ord_ChangeProfessionOrder	ord	byte	readable	
 exe	0x004f5070	ord_MedicusOrder	ord	byte	readable	
 exe	0x004f50f0	ord_AccusationOrder	ord	byte	readable	
