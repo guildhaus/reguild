@@ -2821,30 +2821,39 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
         if (d2_TextLeft >= cx)
           d2_TextLeft = cx;
         for (n = 0; n < ln; n++) {
-          p = lines[n];
-          for (i = 0; i < strlen(lines[n]); i++, p++) {
-            c = *p;
-            if (c != '~') {
-              g = d2_GetFrame(d2_FontPic, c);
-              if (i != 0)
-                cx -= g->kern;
-              if (c != ' ') {
-                if (surf != 0) {
-                  if (flags & 4)
-                    d2_DrawShapeMode2(cx + 6, yy + 6, surf, d2_FontPic, c);
-                  draw(cx, yy, surf, d2_FontPic, c);
-                  if (flags & 2)
-                    d2_DrawShapeMode3(cx, yy, surf, d2_FontPic, c);
-                  else if (flags & 1)
-                    d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
+          i = 0;
+          if (i < strlen(lines[n])) {
+            p = lines[n];
+            /* @original: a test VC6 folds only after its loop optimizer; it keeps p from
+               being an induction variable merged into i, so p's store lands behind the
+               strlen guard as in the original (no code is left) */
+            if (p == lines[n])
+              do {
+                c = *p;
+                if (c != '~') {
+                  g = d2_GetFrame(d2_FontPic, c);
+                  if (i != 0)
+                    cx -= g->kern;
+                  if (c != ' ') {
+                    if (surf != 0) {
+                      if (flags & 4)
+                        d2_DrawShapeMode2(cx + 6, yy + 6, surf, d2_FontPic, c);
+                      draw(cx, yy, surf, d2_FontPic, c);
+                      if (flags & 2)
+                        d2_DrawShapeMode3(cx, yy, surf, d2_FontPic, c);
+                      else if (flags & 1)
+                        d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
+                    }
+                    cx += g->adv + d2_LetterGap;
+                  }
                 }
-                cx += g->adv + d2_LetterGap;
-              }
-            }
-            if (cx > x0 + w + d2_LetterGap) {
-              yy += d2_FontHeight;
-              cx = x0;
-            }
+                if (cx > x0 + w + d2_LetterGap) {
+                  yy += d2_FontHeight;
+                  cx = x0;
+                }
+                i++;
+                p++;
+              } while (i < strlen(lines[n]));
           }
           if (cx - x0 > d2_TextDrawnW)
             d2_TextDrawnW = cx - x0;
