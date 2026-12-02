@@ -771,8 +771,7 @@ int ai_PokerShowdown(void) {
         ai_PokerTable->winHand = k;
         return w;
       }
-      ai_PokerTable->winHand = kind[2];
-      return 2;
+      break;
     case 2:
       if (g1[2] < g1[w]) {
         ai_PokerTable->winHand = k;
@@ -786,11 +785,13 @@ int ai_PokerShowdown(void) {
         ai_PokerTable->winHand = k;
         return w;
       }
-      if (g2[2] > g2[w])
-        break;
-      if (r1[w] > r1[2]) {
-        ai_PokerTable->winHand = k;
-        return w;
+      if (g2[2] == g2[w]) {
+        if (r1[w] > r1[2]) {
+          ai_PokerTable->winHand = k;
+          return w;
+        }
+        ai_PokerTable->winHand = kind[2];
+        return 2;
       }
       ai_PokerTable->winHand = kind[2];
       return 2;
