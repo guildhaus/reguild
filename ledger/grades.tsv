@@ -385,7 +385,7 @@ exe	0x0041cfb0	dd_Init	dd_vesa	byte	readable
 exe	0x0041d190	dd_SetClipRect	dd_vesa	byte	readable	
 exe	0x0041d1c0	dd_EnumVideoModesCallback	dd_vesa	byte	readable	
 exe	0x0041d230	dd_CheckModes	dd_vesa	byte	readable	
-exe	0x0041d2e0	dd_SetMode	dd_vesa	draft	readable	
+exe	0x0041d2e0	dd_SetMode	dd_vesa	byte	readable	
 exe	0x0041ddb0	dd_LockSurface	dd_vesa	byte	readable	
 exe	0x0041de30	dd_LockSurfaceFlags	dd_vesa	byte	readable	
 exe	0x0041dec0	dd_Lock	dd_vesa	byte	readable	
