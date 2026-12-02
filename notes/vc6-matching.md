@@ -3474,6 +3474,17 @@ d2_OpenForm, 325 -> 2 ins):
   increments (FUN_10755cb0), or when the init difference cannot be formed. Two row pointers `trow += w; brow += w;`
   always merge (brow = trow + diff); the original's two separate row IVs both stepped by `(ncx+1)*80` came from the
   index form `tr = &vert[r * w + k + 1]; bl = &vert[r * w + w + k];` (each its own family through r).
+- **A pointer local's init in the inner preheader (`je; mov ebp,[surf]; mov [p],ebx; top: mov ecx,[p]`) next to a
+  counter that stays (`i != 0` test, `cmp i,strlen`), ours storing p before the guard** (d2_DrawTextBox 4 ->
+  byte): a `for` puts the init in front of its guard (p is no IV then, frame and registers right); the guarded
+  do-while (`i = 0; if (i < strlen(..)) { p = row; do .. while }`) puts it in the preheader, where p becomes an IV
+  and is merged into i (uses 2 < 3). Making p survive (a third `*p` use, `if (0) p = 0;` to make i the leader)
+  works in c2base but moves yy / surf registers (150 ins); p live at the exit also works (probe only, it needs a
+  real read). The fix: a second test between the init and the `do` that C2 folds only AFTER the loop optimizer,
+  `p = lines[n]; if (p == lines[n]) do {..} while (..);` - p is no IV, no code is left (`if (i == 0)` and `if (i
+  <= 0)` fold before it and merge, `if (i < strlen(..))` stays as code). Marked `@original`. Dead reads after the
+  loop (`sp = p;`, `(void)p`) are removed before the walk and do not keep p live; `register`, block scope and
+  `volatile` change nothing useful. Priority sweeps (hksweep --ids) do not move such an init: it is IL placement.
 - **Consequences.** (1) To move a base, count: which expression is met first, and whether the one that must win has
   at least the leader's uses when its turn comes. A named local for a field value read twice takes uses away from
   that field (`idx = ARR[i].parent; if (idx != 0) .. ARR[..idx - 1]`: parent 4 -> 3 uses, the row address then
