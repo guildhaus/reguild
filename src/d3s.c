@@ -711,9 +711,9 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
               uvp[3] = vtop;
               ur = ul + d[1];
               poly[1].v[1] = br;
+              uvp[10] = ul;
               poly[1].v[0] = tr;
               poly[1].v[2] = bl;
-              uvp[10] = ul;
               uvp[6] = ur;
               uvp[9] = vbot;
             } else {
@@ -730,8 +730,8 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
             }
             poly[1].drawFlags &= 0xfd;
             poly->drawFlags &= 0xfd;
-            poly[1].uv = uvp + 6;
             poly->v[0] = tr - 1;
+            poly[1].uv = uvp + 6;
             poly[1].zofs = -1.0f;
             poly->zofs = -1.0f;
             poly->uv = uvp;
