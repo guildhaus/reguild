@@ -624,7 +624,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   float cx, cy, cz;
   unsigned char *heights, *mip;
   unsigned int stride, step, rowskip;
-  int x, z, zend, xend, xi, zi, k, r, nrows, ncx, w;
+  int x, z, zend, xend, xi, zi, k = 0, r, nrows, ncx, w;
   int bz, bz1, bx, bx0, bx1;
   float vcur, ucur, fstep, cxs, czs, fxc, vtop, vbot, ul, ur, fh;
   float *pos, *uvp;
