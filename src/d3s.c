@@ -1070,10 +1070,12 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
   slot->dir.y = ldir->y;
   slot->dir.z = ldir->z;
   y = d3s_GetGround(obj, info, light);
-  z0 = 1e10f;
-  x0 = 1e10f;
-  z1 = -1e10f;
-  x1 = -1e10f;
+  /* the bounds as chained stores and `if (!(a < b))` updates (min / max without the
+     ternary), the mask test as `mh - 1u`: same code as the plain forms, but VC6's
+     expression ids and candidate records then give the original's operand and reload
+     orders (min / max macros: test edx,ecx; separate stores: the loop-exit reloads swap) */
+  x0 = z0 = 1e10f;
+  x1 = z1 = -1e10f;
   if (slot->simple) {
     d3_PointToWorld(obj, &obj->pos, &pos.v);
     y += 3.0f;
@@ -1094,8 +1096,8 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         v->z = f * ldir->z + v->z;
         if (!(z0 < v->z)) z0 = v->z;
         if (!(z1 > v->z)) z1 = v->z;
-        x0 = min(x0, v->x);
-        x1 = max(x1, v->x);
+        if (!(x0 < v->x)) x0 = v->x;
+        if (!(x1 > v->x)) x1 = v->x;
       }
     } else {
       v = mesh->keys;
@@ -1107,10 +1109,10 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         v->x = pos.x * f + lpos->x;
         v->y = pos.y * f + lpos->y;
         v->z = f * pos.z + lpos->z;
-        z0 = min(z0, v->z);
-        z1 = max(z1, v->z);
-        x0 = min(x0, v->x);
-        x1 = max(x1, v->x);
+        if (!(z0 < v->z)) z0 = v->z;
+        if (!(z1 > v->z)) z1 = v->z;
+        if (!(x0 < v->x)) x0 = v->x;
+        if (!(x1 > v->x)) x1 = v->x;
       }
     }
   }
@@ -1146,11 +1148,9 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         if (mh > 1) {
           m = ~(mh - 1);
           slot->ix0 &= m;
-          if (slot->ix1 & mh - 1u)
-            slot->ix1 = slot->ix1 + mh & m;
+          slot->ix1 = slot->ix1 & mh - 1u ? slot->ix1 + mh & m : slot->ix1;
           slot->iz0 &= m;
-          if (slot->iz1 & mh - 1u)
-            slot->iz1 = slot->iz1 + mh & m;
+          slot->iz1 = slot->iz1 & mh - 1u ? slot->iz1 + mh & m : slot->iz1;
         }
         slot->map = t->height;
         slot->size = t->size;
