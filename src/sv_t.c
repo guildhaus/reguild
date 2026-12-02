@@ -3970,6 +3970,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   int k;
   int pid;
   int t;
+  int u; /* the first place loop's texts (the rebuild loop uses t) */
 
   int state;
   int lastState;
@@ -4028,9 +4029,9 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     d2_Objs[pid].user = &ai_Goods[slot->id];
     d2_RadioAdd(w.group, pid);
     txt_Format(msg, (intptr_t)"%s", slot->id * 2 + 0x9a8);
-    t = d2_CreateWinText(x + 0x3c, y + 5, msg, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w / 2 - 10;
-    d2_SetObjFont(t, 0x54);
+    u = d2_CreateWinText(x + 0x3c, y + 5, msg, w.win2);
+    d2_Objs[u].w = d2_Wins[w.win2].w / 2 - 10;
+    d2_SetObjFont(u, 0x54);
     sv_ValueBar(x + 0x3c, y + 0x19, (int)(slot->v * 252.0f), 0x4df);
     n++;
     pic++;
