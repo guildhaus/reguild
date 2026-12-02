@@ -1145,10 +1145,10 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         if (mh > 1) {
           m = ~(mh - 1);
           slot->ix0 &= m;
-          if (slot->ix1 & mh - 1)
+          if (slot->ix1 & mh - 1u)
             slot->ix1 = slot->ix1 + mh & m;
           slot->iz0 &= m;
-          if (slot->iz1 & mh - 1)
+          if (slot->iz1 & mh - 1u)
             slot->iz1 = slot->iz1 + mh & m;
         }
         slot->map = t->height;
