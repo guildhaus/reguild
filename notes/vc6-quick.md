@@ -435,6 +435,9 @@ Section names are those of `notes/vc6-matching.md`.
   `C2POP` / `C2POPAT` (record ids), `C2TRACE_IDS`... (list in hkdiff.py). Find the deltas that give the original,
   then map them to source. `tools/c2dag/hksweep.py SRC FUNC --ids 1-70 | --names a,b [--pairs | --climb]
   [--deltas=-40,40]` sweeps them.
+- `python tools/c2dag/c2tree.py FILE.c [FUNC] [--flags ..]` (proxy c2tree.c): the expression trees at the
+  factor pass and the statement optimizer, each constant with both dwords and its type (dd_SetMode: why a sum of
+  products is merged or kept apart).
 - `python tools/c2dag/ghidra/c2gh.py show|callers|callees|grep|d|p|gen`: C2.DLL's Ghidra decompile
   (build/c2dag/ghidra/c2_all.c, rebuilt by `gen`) and its machine code, to read the deciding code.
 - `python tools/c2dag/c2scr.py SRC FUNC [--variants FILE --label L] [--uses] [--lines A-B]` (proxy c2scr.c): the
