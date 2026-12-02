@@ -628,7 +628,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   int bz, bz1, bx, bx0, bx1;
   float vcur, ucur, fstep, cxs, czs, fxc, vtop, vbot, ul, ur, fh;
   float *pos, *uvp;
-  D3VERTEX *vert, *vp, *tr, *bl, *br;
+  D3VERTEX *vert, *vp, *tl, *tr, *bl, *br;
   D3TRI *poly;
   char drew;
 
@@ -702,8 +702,9 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
           ul = ucur;
           for (k = 0; k < ncx; k++) {
             vbot = d[3] + vtop;
-            tr = &vert[r * w + k + 1];
             bl = &vert[r * w + w + k];
+            tl = &vert[r * w + k];
+            tr = tl + 1;
             br = bl + 1;
             if (mip[k] & 0x80) {
               poly->v[2] = bl;
@@ -720,7 +721,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
               poly->v[2] = bl;
               poly->v[1] = br;
               uvp[3] = vbot;
-              poly[1].v[0] = tr - 1;
+              poly[1].v[0] = tl;
               poly[1].v[1] = tr;
               poly[1].v[2] = br;
               uvp[9] = vtop;
@@ -730,7 +731,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
             }
             poly[1].drawFlags &= 0xfd;
             poly->drawFlags &= 0xfd;
-            poly->v[0] = tr - 1;
+            poly->v[0] = tl;
             poly[1].uv = uvp + 6;
             poly[1].zofs = -1.0f;
             poly->zofs = -1.0f;
