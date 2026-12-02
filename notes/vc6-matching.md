@@ -2507,6 +2507,14 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     non-linear op on ONE product (`& 0xffff`, `& 0x7fffffff`, `% 0x10000u`) stops it, and then the rest is
     the original's sequence (`G*-10` as mov/neg/shl 2/sub/add, constant added last) plus the extra `and`.
     A sum the original evaluates term by term had a product the canonicalizer could not see as linear.
+    **Solved s69: the destination was unsigned** (dd_SetMode byte, `unsigned int dd_PixelFormat`). The merge is
+    C2 factor.c (FUN_1071f283 add -> FUN_10724735 -> FUN_10724ca3): terms keyed by their constant multiplier
+    (one neg stripped) sorted by |value| descending, a pair merges when key_i % key_j == 0 in 64 bits
+    (FUN_107631e8). An unsigned (2004) tree stores its constants zero-extended (-100 = 0xFFFFFF9C, -10 =
+    0xFFFFFFF6), so no key divides another and the terms stay apart, with no code change. An int destination
+    retypes the whole tree to int: `u` suffixes, casts inside the sum and `(unsigned)(sum)` all still merge;
+    only the lvalue type counts (`*(unsigned *)&x = ..` proves it in `dcp try`). Rule: a linear int sum the
+    original keeps unfactored (constant added last, `G*-10` as neg/shl/sub/add) -> try an unsigned destination.
   - **A then-block of a 3-compare `||` test laid behind the chain in ours, inline in the original, also where
     no threading touches the test** (ai_OpenItemTooltip's 0x1c1 arm): the layout cause is not the threading
     depth alone; the multi-store arms (n = 2 / 3) move, the n = 1 arms stay.
