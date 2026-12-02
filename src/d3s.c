@@ -1058,7 +1058,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
                  D3VECTOR *ldir, D3VECTOR *lpos, D3OBJECT *light,
                  D3MESHSUB *slot) {
   struct TSTEXTURE *tex = slot->tex;
-  D3VECTOR pos; /* the object's position, then the light-to-vertex vector */
+  D3VECTOR4 pos; /* the object's position, then the light-to-vertex vector */
   D3VERTEX *v;
   D3TRI *p;
   float y, f, inv, x0, x1, z0, z1, sx, sz;
@@ -1075,7 +1075,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
   z1 = -1e10f;
   x1 = -1e10f;
   if (slot->simple) {
-    d3_PointToWorld(obj, &obj->pos, &pos);
+    d3_PointToWorld(obj, &obj->pos, &pos.v);
     y += 3.0f;
     x0 = pos.x - 16.0f;
     x1 = pos.x + 16.0f;
