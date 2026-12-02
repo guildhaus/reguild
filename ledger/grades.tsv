@@ -3827,7 +3827,7 @@ exe	0x0056b750	he_CollectChild	he_b	byte	readable
 exe	0x0056b780	he_ShowConstruction	he_b	byte	readable	
 exe	0x0056bac0	he_ConstructionStage	he_b	byte	readable	
 exe	0x0056bc50	he_CreateConstruction	he_b	byte	readable	
-exe	0x0056be30	he_RunConstruction	he_b	shape	readable	
+exe	0x0056be30	he_RunConstruction	he_b	byte	readable	
 exe	0x0056cdd0	he_AllocMissionCheck	he_b	byte	readable	
 exe	0x0056ce40	he_RunMissionCheck	he_b	byte	readable	
 exe	0x0056d050	he_RegisterEventTypes03	he_b	byte	readable	
