@@ -2685,7 +2685,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   char lines[16][0x60];
   int (*draw)(int, int, void *, void *, unsigned char);
   D2SHP *g;
-  char *sp, *word, *p;
+  char *sp, *p;
   int right, lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
       n, j, i, cx;
   unsigned char c;
@@ -2777,15 +2777,14 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
       ln++;
       if (x >= right || pos >= len || sp[-1] == '~') {
         if (lw > w) {
-          word = lines[ln - 1];
-          wl = strlen(word);
+          wl = strlen(lines[ln - 1]);
           lw -= wd;
           for (k = wl; k >= 0; k--) {
-            if (word[k] == '~' || word[k] == '-') {
-              if (word[k] == '~')
-                word[k] = '-';
+            if (lines[ln - 1][k] == '~' || lines[ln - 1][k] == '-') {
+              if (lines[ln - 1][k] == '~')
+                lines[ln - 1][k] = '-';
               lines[ln - 1][k + 1] = 0;
-              if (d2_TextWidth(word, d2_CurrentFont) + lw <= w)
+              if (d2_TextWidth(lines[ln - 1], d2_CurrentFont) + lw <= w)
                 break;
             }
           }
