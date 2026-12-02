@@ -605,8 +605,11 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - A variable memory-homed in the original while ours has it in a register (gm_CreateObject's
     `last`, he_RunAmbush's `n`: `cmp [slot],1; push 1` where ours propagates n into `push edi` inside
     the n == 1 arm): a probe `{ static T *pp; pp = &v; }` shows whether that is the whole hunk
-    (gm_CreateObject: frame equal, regs 76 -> 12); its ordinary cause is still open (not the walk's
-    loop form, not one local for two roles).
+    (gm_CreateObject: frame equal, regs 76 -> 12). gm_CreateObject's cause (s84): its dead init
+    `last = 0;` is STORED in the original (`mov [slot],0` among the address-taken zeroes) = a path
+    from it to a use exists in the IL: the walk was a `for (it = *list; it != 0; ..) last = it;`
+    inside `if (*list != 0)`, whose guard VC6 folds only after liveness, so last lives from the
+    top and spills. Read a dead-looking init that the original keeps as "the init reaches a use".
   - Read the size gap's place first (ai_OpenItemTooltip: all 24 bytes in one compare chain whose
     arms the original does not cross-jump; ai_CalcAngriff: the text tails' `lea buf` scheduled before
     the format push keeps them apart; d3t_CreateSnowMipmaps: the alloc's size * size is recomputed in
@@ -2149,8 +2152,22 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     o2->objId;` written once more in one arm leaves only the probe's own two instructions; a reference to o2
     alone does nothing, and bare / void / dead-local reads and decided tests are dropped before allocation.
     flip.py's DUPLICATED-statement hits (the store, the call) point at the same block.
-  - **A local the original keeps in memory with no address taken** (gm_CreateObject, open): `volatile` as
-    a probe gives the original's frame and the whole top part; the plain reason is still unknown.
+  - **A local the original keeps in memory with no address taken** (gm_CreateObject, solved s84): `volatile` as
+    a probe gives the original's frame and the whole top part; the plain reason: a loop guard that VC6
+    folds late keeps the dead init live (see "A variable memory-homed in the original").
+- **Deep s84 (gm_CreateObject 145 -> byte, no quirk)**:
+  - A local memory-homed with its dead init `last = 0;` stored: `if (*list != 0) { for (it = *list; it != 0;
+    it = it->next) last = it; ..}` (the for's own guard repeats the outer test; `last = it` in a do-while or
+    a while with the same guard keeps it in a register). Same code as the `volatile` probe.
+  - A call whose ternary argument is pushed per arm AFTER the shared pushes (`push str; push 0; push 0x100;
+    je A; push 0; jmp C; A: mov ecx,[p+0x61]; push ecx; C: call`), ours computes the ternary into a register
+    first: an if / else with the whole call in each arm; VC6 merges the equal argument pushes in front of the
+    test (105 -> 17).
+  - `add al,0x67; test al,al; mov [set],al; je` (the test kept, no flag reuse, the value in eax): the byte
+    local set in BOTH arms, `if (..) set = v; else set = 0; if (set != 0) call;` (the value becomes an
+    allocated candidate; the else store threads away). Its one rover step less behind was given back by
+    a store written in each arm (`model->group = -1;` / `= home->id;` per arm of an else-if chain instead of
+    a `group` local stored once after it).
 
 - **Deep s82 (1 byte: sv_SendSelectedToBuilding; rd_BuildRoad 70 -> 8; lc_UpdateGoodsReserves,
   gm_CreateBuilding, d3_InflateObject notes only; sv_LoadGroundplan restored by declaration order)**:
