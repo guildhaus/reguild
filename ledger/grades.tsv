@@ -2991,7 +2991,7 @@ exe	0x004feb60	gm_InitPlayerRecord	f3gmt	byte	readable
 exe	0x004fec10	gm_SyncMarket	f3gmt	byte	readable	
 exe	0x004ff190	gm_RefreshGoodsLists	f3gmt	byte	readable	
 exe	0x004ff450	gm_RandomMarketShake	f3gmt	byte	readable	
-exe	0x004ff550	gm_UpdatePrices	f3gmt	shape	readable	
+exe	0x004ff550	gm_UpdatePrices	f3gmt	byte	readable	
 exe	0x004ff8c0	gm_GoodsDemand	f3gmt	byte	readable	
 exe	0x004ff950	gm_GoodsStock	f3gmt	byte	readable	
 exe	0x004ffa10	gm_StockPrice	f3gmt	byte	readable	
