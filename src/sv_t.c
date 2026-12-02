@@ -3796,14 +3796,18 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   AHMSTEP *step;
   AHMSTEP *steps[3];
   int values[3];
+  /* the window ids as one record (the original's frame has it in one piece, with three words this function
+     never stores to: spare1 .. spare3). @original: valueY, the y of the value text 0x4040, is a field of it too:
+     a field is not copied into its one use, so the original has its own temporary for it, picked before the
+     text buffer's address (lea eax,[esi-0xe] / lea ecx,line; a plain `y - 0xe` swaps the two registers) */
   struct {
     int form;
-    int a;
+    int spare1;
     int win2;
-    int b;
+    int spare2;
     int win3;
-    int c;
-    int d;
+    int valueY;
+    int spare3;
     int group;
     int portraits[3];
   } w;
@@ -3888,7 +3892,8 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     t = d2_CreateWinText(0xfa, y - 0x1b, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
     txt_Format(line, 0x4040, ahm_StepValue(step));
-    t = d2_CreateWinText(0xfa, y - 0xe, line, w.win2);
+    w.valueY = y - 0xe;
+    t = d2_CreateWinText(0xfa, w.valueY, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
     txt_Format(line, 0x4041, step->grid.plr.id * 2 + 0x9a8);
     t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
