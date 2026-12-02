@@ -625,7 +625,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   unsigned char *heights, *mip, *mp;
   unsigned int stride, step, rowskip;
   int x, z, zend, xend, xi, zi, k, r, nrows, ncx;
-  int bz, bz1, bx, bx0, bx1, nz;
+  int bz, bz1, bx, bx0, bx1;
   float vcur, ucur, fstep, cxs, czs, fxc, vtop, vbot, ul, ur;
   float *pos, *uvp;
   D3VERTEX *vert, *vp, *tr, *bl, *br, *trow, *brow;
@@ -638,8 +638,8 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   o.z = g->orgz;
   cx = g->scale;
   cy = g->hscale;
-  heights = g->height;
   cz = g->negScale;
+  heights = g->height;
   stride = g->size;
   bz1 = rect[3] / g->n;
   drew = 0;
@@ -647,14 +647,14 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   bx0 = rect[0] / g->n;
   vcur = uv[2];
   z = rect[2];
-  for (bz = z / g->n, nz = bz + 1; bz <= bz1; bz++, nz++) {
+  for (bz = z / g->n; bz <= bz1; bz++) {
     if (bz == bz1)
       zend = rect[3];
     else
-      zend = nz * g->n;
+      zend = (bz + 1) * g->n;
     x = rect[0];
     ucur = uv[0];
-    for (bx = bx0; bx <= bx1;) {
+    for (bx = bx0; bx <= bx1; bx++) {
       if (bz >= 0 && bz < 8 && bx >= 0 && bx < 8 &&
           (lod = g->tiles[bz][bx].lodLevel) > 0) {
         step = lod;
@@ -757,11 +757,10 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
           trow += ncx + 1;
         }
       }
-      bx++;
-      ucur = (float)(bx * g->n - x) * uv[1] + ucur;
+      ucur = (float)((bx + 1) * g->n - x) * uv[1] + ucur;
       x = (x + g->n) / g->n * g->n;
     }
-    vcur = (float)(nz * g->n - z) * uv[3] + vcur;
+    vcur = (float)((bz + 1) * g->n - z) * uv[3] + vcur;
     z = (z + g->n) / g->n * g->n;
   }
   return drew;
