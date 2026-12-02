@@ -12,6 +12,9 @@ uses(LEADER): the candidate is rewritten onto the leader (which gains uses - 1);
 onto the candidate, which comes back as the next LEADER. The last LEADER of a family is the base. Lines are file
 lines of the traced text; op 25e = a load through it, 25d = a store / assignment, 26e = its increment; in
 `init=&ARR[x,OFF]` the second number is the hex offset of the expression in the array's record.
+`    REWRITE KIND tA .. onto tB ..` follows each decision: which temporary the rewriter re-expressed onto which
+(LEADER-ONTO-CAND, CAND-ONTO-LEADER, THIRD(a/b) = both onto a new counter); a CAND line ending in
+`LEADER-STICKY[a,b]` marks a leader that wins regardless of counts.
 The proxy is c2base.c, built on first use into build/c2dag/base.
 """
 import os, re, shutil, subprocess, sys

@@ -3455,7 +3455,23 @@ d2_OpenForm, 325 -> 2 ins):
 - Tooling: `python tools/c2dag/c2base.py SRC FUNC [--variants FILE --label L] [--temps]` prints the walk (LEADER /
   CAND with their use counts and file lines per loop; proxy c2base.c, hooks at RVA 0x5199c / 0x51a9f / 0x5191c,
   and 0x22ab1 for every new optimizer temporary with its creating call chain). Read it before any spelling round
-  on a base hunk: it names the expression that wins and the count the wanted one is short of.
+  on a base hunk: it names the expression that wins and the count the wanted one is short of. `REWRITE` lines
+  (hooks 0x51b41 / 0x51c2d / 0x51c57 / 0x51d25, the four calls of the rewriter FUN_10755ce6) say which
+  temporary was re-expressed onto which (LEADER-ONTO-CAND, CAND-ONTO-LEADER, THIRD(a/b) = both onto a new
+  counter, seen only in two-array copy loops); `LEADER-STICKY[a,b]` would mark a leader that wins regardless of
+  counts (never seen in d2 / d3_d3d / am / d3_tools).
+- **A field stored through a sibling's address (`mov [edi-0x40],eax` before a `rep movsd` into `lea edi,[ebx+0x3c]`)
+  and a field read back are the same lever (d3t_CreateSnowMipmaps 18 -> byte)**: `[edi-0x40]` means the height
+  temporary was rewritten onto the struct copy's destination (ddpf) while ddpf led, and ddpf then onto the width
+  base: walk H, ddpf, W with W at 3 uses. A field READ that the original makes after storing the field from an
+  expression (`r.dwWidth = 1 << i; r.lPitch = r.dwWidth * 2; r.lpSurface = mem_Alloc(r.lPitch * r.dwHeight, ..)`)
+  is such a use: it is still a load of the address temporary when the walk runs (copy propagation folds it into
+  the stored value later, no code is left), while a read of a field stored from a register local (`= size`) is
+  forwarded before the walk and counts nothing. So when a base / sibling-address hunk needs one more use of a
+  field and every store order and pointer form is control, write the dependent fields as reads of the stored
+  ones; it also moves a product apart from a CSE (the dither allocation stopped sharing `size * size` with the
+  loop bound n, n's frame count fell by 2 and the slot table became the original's) and the 16/32-bit
+  `imul` operand order followed. A duplicated store gives the same walk but stays in the code.
 
 ### Decompiled pointer walks that were index loops
 

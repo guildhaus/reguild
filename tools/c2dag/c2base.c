@@ -108,8 +108,15 @@ static void __cdecl hCmp(int id)
     unsigned long *sp = (unsigned long *)&id;
     if (!on()) return;
     if (id == 0) { fprintf(out, "LEADER "); desc((void *)sp[2]); fprintf(out, "\n"); }
-    else if (id == 1) { fprintf(out, "  CAND "); desc((void *)sp[3]); fprintf(out, "   (leader count now %lu)\n", U32(sp[5], 0x44)); }
+    else if (id == 1) { fprintf(out, "  CAND "); desc((void *)sp[3]); fprintf(out, "   (leader count now %lu)", U32(sp[5], 0x44));
+        if (U32(sp[5], 0x24) || U32(sp[5], 0x28)) fprintf(out, " LEADER-STICKY[%lu,%lu]", U32(sp[5], 0x24), U32(sp[5], 0x28));
+        fprintf(out, "\n"); }
     else if (id == 2) { fprintf(out, "PASS start\n"); }
+    else if (id >= 3 && id <= 6) { /* FUN_10755ce6(ecx, edx = the rewritten temp's init, [esp] = the base's) */
+        static const char *k[] = { "LEADER-ONTO-CAND", "THIRD(a)", "THIRD(b)", "CAND-ONTO-LEADER" };
+        fprintf(out, "    REWRITE %s ", k[id - 3]); desc((void *)sp[7]); fprintf(out, "  onto ");
+        if (!IsBadReadPtr((void *)sp[5], 4)) { void *t = *(void **)sp[5]; if (t && !IsBadReadPtr(t, 0x24) && PTR(t, 0x20)) desc(t); else fprintf(out, "?"); }
+        fprintf(out, "\n"); }
     fflush(out);
 }
 static void __cdecl hTemp(int id)
@@ -151,6 +158,12 @@ static void install(void)
     if (o && *o) out = fopen(o, "a");
     b = (unsigned char *)real;
     if (b[0x5199c] != 0xe8 || b[0x51a9f] != 0xe8 || b[0x5191c] != 0xe8) return;
+    if (b[0x51b41] == 0xe8 && b[0x51c2d] == 0xe8 && b[0x51c57] == 0xe8 && b[0x51d25] == 0xe8) {
+        stubhook(b + 0x51b41, 5, hCmp, 3, 1);
+        stubhook(b + 0x51c2d, 5, hCmp, 4, 1);
+        stubhook(b + 0x51c57, 5, hCmp, 5, 1);
+        stubhook(b + 0x51d25, 5, hCmp, 6, 1);
+    }
     stubhook(b + 0x5199c, 5, hCmp, 0, 1);
     stubhook(b + 0x51a9f, 5, hCmp, 1, 1);
     stubhook(b + 0x5191c, 5, hCmp, 2, 1);
