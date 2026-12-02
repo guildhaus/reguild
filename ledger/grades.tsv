@@ -1289,7 +1289,7 @@ exe	0x0046ea10	d2_TextWidth	d2	byte	readable
 exe	0x0046ead0	d2_DrawTextLine	d2	byte	readable	
 exe	0x0046f000	d2_DrawText	d2	byte	readable	
 exe	0x0046f180	d2_SetTextColour	d2	byte	readable	
-exe	0x0046f1a0	d2_DrawTextBox	d2	draft	readable	
+exe	0x0046f1a0	d2_DrawTextBox	d2	byte	readable	
 exe	0x0046f840	d2_ScrollWindow	d2	byte	readable	
 exe	0x0046fad0	d2_LayoutButtons	d2	byte	readable	
 exe	0x0046fba0	d2_DrawWindowText	d2	draft	readable	
