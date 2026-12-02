@@ -934,8 +934,8 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         }
       }
       if (P->time >= 0 &&
-          !(!(P->flags.b[1] & 2) && P->time >= P->keys[P->key].time) &&
-          !((P->flags.b[1] & 2) && P->time >= P->keys[P->next].time))
+          !(P->time >= P->keys[P->key].time && !(P->flags.b[1] & 2)) &&
+          !(P->time >= P->keys[P->next].time && (P->flags.b[1] & 2)))
         break;
     }
   }
