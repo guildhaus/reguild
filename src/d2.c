@@ -2686,7 +2686,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   int (*draw)(int, int, void *, void *, unsigned char);
   D2SHP *g;
   char *sp, *word, *p;
-  int right, lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, top, yy, k, wl,
+  int right, lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
       n, j, i, cx;
   unsigned char c;
 
@@ -2730,14 +2730,13 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
         d2_TextTop = yy;
       }
     }
-    top = d2_ClipTop;
-    if (yy + bh < top)
+    if (yy + bh < d2_ClipTop)
       vis = 0;
     if (yy > d2_ClipBottom)
       vis = 0;
-    if (yy < top) {
-      bh = top - yy;
-      yy = top;
+    if (yy < d2_ClipTop) {
+      bh = d2_ClipTop - yy;
+      yy = d2_ClipTop;
     }
     if (yy + bh > d2_ClipBottom)
       bh = d2_ClipBottom - yy;
