@@ -702,8 +702,8 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
           ul = ucur;
           for (k = 0; k < ncx; k++) {
             vbot = d[3] + vtop;
-            tr = &vert[r * w + k + 1];
             bl = &vert[r * w + w + k];
+            tr = &vert[r * w + k + 1];
             br = bl + 1;
             if (mp[r * rowskip + k] & 0x80) {
               poly->v[2] = bl;
