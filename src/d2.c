@@ -2686,7 +2686,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   int (*draw)(int, int, void *, void *, unsigned char);
   D2SHP *g;
   char *sp, *p;
-  int right, lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
+  int lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
       n, j, i, cx;
   unsigned char c;
 
@@ -2758,7 +2758,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
     draw = d2_DrawShape;
   len = strlen(text);
   if (len > 0) {
-    right = x + w;
+
     do {
       strcpy(lines[ln], text + pos);
       sp = strchr(lines[ln], ' ');
@@ -2775,7 +2775,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
         x += d2_SpaceWidth;
       }
       ln++;
-      if (x >= right || pos >= len || sp[-1] == '~') {
+      if (x >= x0 + w || pos >= len || sp[-1] == '~') {
         if (lw > w) {
           wl = strlen(lines[ln - 1]);
           lw -= wd;
@@ -2841,7 +2841,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                 cx += g->adv + d2_LetterGap;
               }
             }
-            if (cx > right + d2_LetterGap) {
+            if (cx > x0 + w + d2_LetterGap) {
               yy += d2_FontHeight;
               cx = x0;
             }
