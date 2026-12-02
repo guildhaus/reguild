@@ -2437,7 +2437,7 @@ void d3t_CreateSnowMipmaps(void) {
     d3t_SnowDither[i].ddpfPixelFormat.dwFlags = DDPF_PALETTEINDEXED8;
     d3t_SnowDither[i].ddpfPixelFormat.dwRGBBitCount = 8;
     d3t_SnowDither[i].lPitch = size;
-    d3t_SnowDither[i].lpSurface = mem_Alloc(size * size, "d3t:SnowDither");
+    d3t_SnowDither[i].lpSurface = mem_Alloc((1 << i) * size, "d3t:SnowDither");
     if (!d3t_SnowDither[i].lpSurface)
       return;
     for (j = 0; j < n; j++)
