@@ -3970,7 +3970,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   int k;
   int pid;
   int t;
-  int row[2];
+
   int state;
   int lastState;
   unsigned lastClock;
@@ -4004,12 +4004,15 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     d2_CloseView(w.form);
     return;
   }
-  d2_SetForm(w.form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[0x4053], txt_Ptrs[0x4054]);
-  w.start = row[0];
-  w.other = row[1];
-  d2_SetForm(w.form, 2);
-  io_PrintText((intptr_t)"$C");
+  {
+    int row[2];
+    d2_SetForm(w.form, 3);
+    sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[0x4053], txt_Ptrs[0x4054]);
+    w.start = row[0];
+    w.other = row[1];
+    d2_SetForm(w.form, 2);
+    io_PrintText((intptr_t)"$C");
+  }
   w.group = d2_CreateRadioGroup(0);
   n = 0;
   slot = rec->slots;
