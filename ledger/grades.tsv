@@ -4014,7 +4014,7 @@ exe	0x0057bc30	ai_SetupTutorialPlayer	sv_t	byte	readable
 exe	0x0057bce0	ai_TutorialWindow	sv_t	byte	readable	
 exe	0x0057bf00	ai_AlchemistCandidates	sv_t	draft	readable	
 exe	0x0057c560	ai_AlchemistHire	sv_t	byte	readable	
-exe	0x0057c690	ai_AlchemistResearchWindow	sv_t	draft	readable	
+exe	0x0057c690	ai_AlchemistResearchWindow	sv_t	byte	readable	
 exe	0x0057cde0	ai_AlchemistSendRecipeResearch	sv_t	byte	readable	
 exe	0x0057ced0	ai_AlchemistSendResearchStart	sv_t	byte	readable	
 exe	0x0057cf90	ai_AlchemistWindow	sv_t	byte	readable	
