@@ -2215,10 +2215,10 @@ DDSURFACEDESC2 d3t_SnowMip32[9];  /* 0x1466f00 */
   0xff0000u /* red channel of the X8R8G8B8 snow surfaces below */
 /* 0x416980. Level 8 of each chain is converted from the texture "snow_256_ns" (or from an empty
    256x256 image if it can't be locked), the smaller levels are scaled down from it.
-   NONMATCHING: ~140 asm lines. Control flow and frame match; left: the D3_ZERO slots, height stored
-   via the ddpf pointer in the mip loops, mul/store order of the 16/32-bit pitch, and in the dither
-   loop the slots of n/up/row/down and n being kept in a register (the original reloads it).
-   */
+   Each level's lPitch is read back from dwWidth and its allocation from lPitch * dwHeight: those field
+   reads give the width / pitch / height addresses the counts that pick the original's loop pointers
+   (dwWidth as base, dwHeight through the ddpf copy's destination) and keep the dither allocation's
+   product apart from n (recomputed, n's frame count 8). */
 void d3t_CreateSnowMipmaps(void) {
   struct TSTEXTURE *snow_tex;
   DDSURFACEDESC2 snow_ddsd;
@@ -2306,13 +2306,13 @@ void d3t_CreateSnowMipmaps(void) {
     return;
   surf_Blit(&d3t_SnowMip8[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    size = 1 << i;
     d3t_SnowMip8[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip8[i].dwHeight = size;
-    d3t_SnowMip8[i].dwWidth = size;
+    d3t_SnowMip8[i].dwWidth = 1 << i;
+    d3t_SnowMip8[i].dwHeight = 1 << i;
     d3t_SnowMip8[i].ddpfPixelFormat = d3t_SnowMip8[8].ddpfPixelFormat;
-    d3t_SnowMip8[i].lPitch = size;
-    d3t_SnowMip8[i].lpSurface = mem_Alloc(size * size, "d3t:SnowMipMap8");
+    d3t_SnowMip8[i].lPitch = d3t_SnowMip8[i].dwWidth;
+    d3t_SnowMip8[i].lpSurface =
+        mem_Alloc(d3t_SnowMip8[i].lPitch * d3t_SnowMip8[i].dwHeight, "d3t:SnowMipMap8");
     if (!d3t_SnowMip8[i].lpSurface)
       return;
     surf_ScaleBlit(&d3t_SnowMip8[i], &d3t_SnowMip8[8]);
@@ -2328,14 +2328,13 @@ void d3t_CreateSnowMipmaps(void) {
     return;
   surf_Blit(&d3t_SnowMip16[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    size = 1 << i;
     d3t_SnowMip16[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip16[i].dwHeight = size;
-    d3t_SnowMip16[i].dwWidth = size;
+    d3t_SnowMip16[i].dwWidth = 1 << i;
+    d3t_SnowMip16[i].dwHeight = 1 << i;
     d3t_SnowMip16[i].ddpfPixelFormat = d3t_SnowMip16[8].ddpfPixelFormat;
-    d3t_SnowMip16[i].lPitch = size * 2;
+    d3t_SnowMip16[i].lPitch = d3t_SnowMip16[i].dwWidth * 2;
     d3t_SnowMip16[i].lpSurface =
-        mem_Alloc(size * d3t_SnowMip16[i].lPitch, "d3t:SnowMipMap16");
+        mem_Alloc(d3t_SnowMip16[i].lPitch * d3t_SnowMip16[i].dwHeight, "d3t:SnowMipMap16");
     if (!d3t_SnowMip16[i].lpSurface)
       return;
     surf_ScaleBlit(&d3t_SnowMip16[i], &d3t_SnowMip16[8]);
@@ -2358,14 +2357,13 @@ void d3t_CreateSnowMipmaps(void) {
     return;
   surf_Blit(&d3t_SnowMip32[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    size = 1 << i;
     d3t_SnowMip32[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip32[i].dwHeight = size;
-    d3t_SnowMip32[i].dwWidth = size;
+    d3t_SnowMip32[i].dwWidth = 1 << i;
+    d3t_SnowMip32[i].dwHeight = 1 << i;
     d3t_SnowMip32[i].ddpfPixelFormat = d3t_SnowMip32[8].ddpfPixelFormat;
-    d3t_SnowMip32[i].lPitch = size * 4;
+    d3t_SnowMip32[i].lPitch = d3t_SnowMip32[i].dwWidth * 4;
     d3t_SnowMip32[i].lpSurface =
-        mem_Alloc(size * d3t_SnowMip32[i].lPitch, "d3t:SnowMipMap32");
+        mem_Alloc(d3t_SnowMip32[i].lPitch * d3t_SnowMip32[i].dwHeight, "d3t:SnowMipMap32");
     if (!d3t_SnowMip32[i].lpSurface)
       return;
     surf_ScaleBlit(&d3t_SnowMip32[i], &d3t_SnowMip32[8]);
@@ -2432,12 +2430,13 @@ void d3t_CreateSnowMipmaps(void) {
       tmp[j] = min(max(0.0f, t), 255.0f);
     }
     d3t_SnowDither[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowDither[i].dwHeight = size;
-    d3t_SnowDither[i].dwWidth = size;
+    d3t_SnowDither[i].dwWidth = 1 << i;
+    d3t_SnowDither[i].dwHeight = 1 << i;
     d3t_SnowDither[i].ddpfPixelFormat.dwFlags = DDPF_PALETTEINDEXED8;
     d3t_SnowDither[i].ddpfPixelFormat.dwRGBBitCount = 8;
-    d3t_SnowDither[i].lPitch = size;
-    d3t_SnowDither[i].lpSurface = mem_Alloc((1 << i) * size, "d3t:SnowDither");
+    d3t_SnowDither[i].lPitch = d3t_SnowDither[i].dwWidth;
+    d3t_SnowDither[i].lpSurface =
+        mem_Alloc(d3t_SnowDither[i].lPitch * d3t_SnowDither[i].dwHeight, "d3t:SnowDither");
     if (!d3t_SnowDither[i].lpSurface)
       return;
     for (j = 0; j < n; j++)
