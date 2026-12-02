@@ -2814,11 +2814,10 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
           lw -= d2_SpaceWidth;
         if ((flags & 8) && lw <= w)
           cx = (w - lw) / 2 + x0;
-        else {
+        else if (flags & 0x10)
+          cx = x0 - lw + w;
+        else
           cx = x0;
-          if (flags & 0x10)
-            cx = x0 - lw + w;
-        }
         yy = y;
         if (d2_TextLeft >= cx)
           d2_TextLeft = cx;
