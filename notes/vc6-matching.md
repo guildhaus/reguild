@@ -3354,6 +3354,12 @@ copied back into short predecessors only after all of this.
 - **Case body order = source order**: jump-table targets give the case order (`default` first if so); it also
   moves allocation and which shared-tail copy survives. A permuted table passes the byte check but `dcp link`
   reports "local reloc .. expected" (0x50f0b0 byte, 0x4cc7b0, dd_Exit, dd_SetMode).
+- **The after-switch reload (`mov ebx,[bld]`) + first test laid out behind one case's last store, the original's
+  behind another case** (moved instructions only): FUN_10713812 moves the reload chain behind the first forward
+  jmp to it. End the cases whose jmps come first with `goto out;` and put `out: __asm { pbx: }` (label-only, a
+  barrier; plain `out:` gives the control's code) behind the case that falls into the chain. A case that only
+  breaks keeps `break`: a label there numbers its table entry in case order, the break target's entry is last
+  (gm_PermissionBits 34 -> byte).
 - **`sub eax,0x1e; je; dec eax; je; dec eax; jne`**: a `switch`, not an if/else-if chain (0x50f0b0: 210 -> 75).
   `dec eax; je case1; dec eax; jne common`: a two-case switch, kind==2 arm first (0x50d380: 111 -> 8).
 - **`sub eax,0; je; dec eax; jne`, bodies merged**: `case 0: A; break; case 1: A; break;` (`case 0: case 1:` is a

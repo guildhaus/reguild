@@ -2902,7 +2902,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
           (*btype == 0x19 && ai_Chars[p].secondOffice == 0x20) ||
           (*btype == 0x1a && ai_Chars[p].secondOffice == 0x21))
         v = 0x52f1;
-      break;
+      goto out; /* @original: 0x17's, 1/3/f's ends jump to the label behind case 10 (see `out`) */
     case 0xb:
     case 0xc:
     case 0xd:
@@ -2948,9 +2948,11 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
           v |= 0x30;
       } else if (prof == 0xf)
         v |= 0x30;
-      if (obj != 0 && obj->type == 0x114 && prof == 0)
+      if (obj == 0) /* @original: the obj == 0 exit is a plain break, the rest goes to `out` */
+        break;
+      if (obj->type == 0x114 && prof == 0)
         v &= 0xffffbffe;
-      break;
+      goto out;
     case 0x13:
       if (bld->masterId == p)
         v = 0x50bd;
@@ -2983,6 +2985,12 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
         break;
     case 10:
       v = 1;
+    out:
+      /* @original: a label-only asm block (a scheduling barrier) behind case 10 with the gotos of 0x17 and
+         1/3/f: their after-switch reload + obj test is laid out here, behind `mov ebp, 1`, not behind
+         0x17's `v = 0x52f1` (FUN_10713812 moves the reload chain behind the first jmp to it). 0x1b/0x1d
+         stay a plain break: the jump table numbers the break target's entry last. */
+      __asm { pbx: }
       break;
     case 0x1b:
     case 0x1d:
