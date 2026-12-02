@@ -3951,7 +3951,15 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
 void ai_AlchemistResearchWindow(AIBLD *obj) {
   char msg[0x100];
   char line[0x100];
-  int pics[6];
+  struct
+  { /* the window's ids, one record in the original's frame (as ai_AlchemistWindow's w) */
+    int form;
+    int win2;    /* section 2's window */
+    int start;   /* the button with the text 0x4053 */
+    int other;   /* the button with the text 0x4054 */
+    int group;   /* the radio group of the place pictures */
+    int pics[6]; /* the place pictures */
+  } w;
   AHMREC *rec;
   AICHAR *owner;
   int *pic;
@@ -3963,18 +3971,12 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   int pid;
   int t;
   int row[2];
-  int start;
-  int other;
   int state;
   int lastState;
   unsigned lastClock;
   int sel;
   int a;
   float f;
-  int form;
-  int win2;
-  int win3;
-  int group;
   int slider;
   int j;
 
@@ -3983,48 +3985,48 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   lastState = ahm_ResearchState(obj, &a, &f, 0);
   lastClock = d3_Time;
   d2_ClickedId = -1;
-  form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry2");
+  w.form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry2");
   d2_SetPointerSprite(0, 0);
-  d2_CentreViewWindows(form);
-  d2_SetForm(form, 0);
+  d2_CentreViewWindows(w.form);
+  d2_SetForm(w.form, 0);
   sv_FitForm(d2_LastWindow);
-  d2_SetForm(form, 2);
-  win2 = d2_LastWindow;
-  d2_SetForm(form, 1);
+  d2_SetForm(w.form, 2);
+  w.win2 = d2_LastWindow;
+  d2_SetForm(w.form, 1);
   io_PrintText(0x404f);
   if (owner == 0) {
-    d2_SetForm(form, 2);
+    d2_SetForm(w.form, 2);
     io_PrintText(0x4051, 0x182);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
     } while (sv_RunFrame(ai_AlchemistResearchWindow, 0x677c7));
-    d2_CloseView(form);
+    d2_CloseView(w.form);
     return;
   }
-  d2_SetForm(form, 3);
+  d2_SetForm(w.form, 3);
   sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[0x4053], txt_Ptrs[0x4054]);
-  start = row[0];
-  other = row[1];
-  d2_SetForm(form, 2);
+  w.start = row[0];
+  w.other = row[1];
+  d2_SetForm(w.form, 2);
   io_PrintText((intptr_t)"$C");
-  group = d2_CreateRadioGroup(0);
+  w.group = d2_CreateRadioGroup(0);
   n = 0;
-  pic = pics;
   slot = rec->slots;
+  pic = w.pics;
   for (k = 0; k < 6; k++, slot++) {
     if (slot->id == 0)
       continue;
     x = (n & 1) * 240 + 10;
     y = n / 2 * 80 + 10;
-    pid = d2_WinOpenPic(x, y, slot->id + 0xdf, win2);
+    pid = d2_WinOpenPic(x, y, slot->id + 0xdf, w.win2);
     *pic = pid;
     d2_Objs[pid].interactive = 1;
     d2_Objs[pid].user = &ai_Goods[slot->id];
-    d2_RadioAdd(group, pid);
+    d2_RadioAdd(w.group, pid);
     txt_Format(msg, (intptr_t)"%s", slot->id * 2 + 0x9a8);
-    t = d2_CreateWinText(x + 0x3c, y + 5, msg, win2);
-    d2_Objs[t].w = d2_Wins[win2].w / 2 - 10;
+    t = d2_CreateWinText(x + 0x3c, y + 5, msg, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w / 2 - 10;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(x + 0x3c, y + 0x19, (int)(slot->v * 252.0f), 0x4df);
     n++;
@@ -4032,7 +4034,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   }
   do {
     state = ahm_ResearchState(obj, &a, &f, 0);
-    d2_SetForm(form, 4);
+    d2_SetForm(w.form, 4);
     io_PrintText((intptr_t)"$C");
     if (state != 0) {
       slider = d2_WinOpenSlider((d2_LastWindowPtr->w - 300) / 2, 0x12, 300, 0,
@@ -4050,59 +4052,59 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
       d2_SetObjValue(slider, 0, 100, (int)(f * 100.0f));
     }
     d2_SetObjEnabled(
-        start, d2_Radios[group].sel != -1 && n != 0 && state == 0 ? 1 : 0);
-    d2_SetObjEnabled(other, state == 0);
+        w.start, d2_Radios[w.group].sel != -1 && n != 0 && state == 0 ? 1 : 0);
+    d2_SetObjEnabled(w.other, state == 0);
     if (state != lastState || d3_Time > lastClock + 0x32) {
       lastClock = d3_Time;
       lastState = state;
-      sel = d2_Radios[group].sel;
-      d2_RadioClear(group);
-      d2_SetForm(form, 2);
+      sel = d2_Radios[w.group].sel;
+      d2_RadioClear(w.group);
+      d2_SetForm(w.form, 2);
       io_PrintText((intptr_t)"$C");
-      group = d2_CreateRadioGroup(0);
+      w.group = d2_CreateRadioGroup(0);
       n = 0;
-      pic = pics;
+      pic = w.pics;
       slot = rec->slots;
       for (k = 0; k < 6; k++, slot++) {
         if (slot->id == 0)
           continue;
         x = (n & 1) * 240 + 10;
         y = n / 2 * 80 + 10;
-        pid = d2_WinOpenPic(x, y, slot->id + 0xdf, win2);
+        pid = d2_WinOpenPic(x, y, slot->id + 0xdf, w.win2);
         *pic = pid;
         d2_Objs[pid].interactive = 1;
         d2_Objs[pid].user = &ai_Goods[slot->id];
-        d2_RadioAdd(group, pid);
+        d2_RadioAdd(w.group, pid);
         txt_Format(line, (intptr_t)"%s", slot->id * 2 + 0x9a8);
-        t = d2_CreateWinText(x + 0x3c, y + 5, line, win2);
-        d2_Objs[t].w = d2_Wins[win2].w / 2 - 10;
+        t = d2_CreateWinText(x + 0x3c, y + 5, line, w.win2);
+        d2_Objs[t].w = d2_Wins[w.win2].w / 2 - 10;
         d2_SetObjFont(t, 0x54);
         sv_ValueBar(x + 0x3c, y + 0x19, (int)(slot->v * 252.0f), 0x4df);
         n++;
         pic++;
       }
-      d2_Radios[group].sel = sel;
-      d2_MenuNavigate(group);
+      d2_Radios[w.group].sel = sel;
+      d2_MenuNavigate(w.group);
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
-      if (d2_PointerObj == start) {
+      if (d2_PointerObj == w.start) {
         for (j = 0; j < 6; j++) {
-          if (d2_Radios[group].sel == j) {
+          if (d2_Radios[w.group].sel == j) {
             if (ahm_RandomRecipe(owner))
               ai_AlchemistSendRecipeResearch(obj, rec, j);
             else
               sv_MessageBox((intptr_t)txt_Ptrs[0x41b0], 0);
           }
         }
-      } else if (d2_PointerObj == other) {
+      } else if (d2_PointerObj == w.other) {
         ai_AlchemistSendResearchStart(obj, rec);
       }
     }
   } while (sv_RunFrame(ai_AlchemistResearchWindow, 0x677c7));
-  d2_RadioClear(group);
-  d2_CloseView(form);
+  d2_RadioClear(w.group);
+  d2_CloseView(w.form);
   sv_CameraFollow();
 }
 /* 0x57cde0, starts the research of the place slot of the alchemist object obj (record rec) with the message 0x96
