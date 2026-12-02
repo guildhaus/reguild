@@ -5218,10 +5218,10 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     ai_CharCount--;
   if (idx == 0x300)
     return 0xffff;
-  ai_CharCount++;
   c = &ai_Chars[idx];
   memset(&ai_Chars[idx], 0, sizeof(AICHAR));
   ai_Chars[idx].netId = -1;
+  ai_CharCount++;
   ai_Chars[idx].id = 0xffff;
   for (i = 0; i < 8; i++)
     ai_Chars[idx].relatives[i] = -1;
