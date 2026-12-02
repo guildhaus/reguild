@@ -1275,8 +1275,8 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   int group;
   int pick;
 
-  b = 0;
   o = 0;
+  b = 0;
   c = 0;
   last = 0;
   r = 0;
@@ -1298,12 +1298,9 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   else
     return 0;
   if (list != 0) {
-    it = *list;
-    if (it != 0) {
-      do {
+    if (*list != 0) {
+      for (it = *list; it != 0; it = it->next)
         last = it;
-        it = it->next;
-      } while (it != 0);
       r = gm_FindFreeObject();
       if (r == 0)
         return 0;
