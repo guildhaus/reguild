@@ -192,11 +192,11 @@ int ord_LevelOrder(AICHAR *c, ORDMSG *m) {
   char buf[0x100];
   int r, ok;
 
-  r = 2;
   if (m->kind != 3 && m->kind != 1)
     return 1;
   ok = 0;
   if (c->level < 3) {
+    r = 2;
     if (m->kind == 3 && c->kind == 6) {
       txt_Format(buf, 0x1d34, (c->sex != 0 ? 0x11e : 0x114) + c->level);
       ord_PrivilegeDialog(buf, 0, 0x657c7);
@@ -204,8 +204,15 @@ int ord_LevelOrder(AICHAR *c, ORDMSG *m) {
       ok = 1;
   } else
     r = 4;
-  if (ok && m->kind == 1 && c->kind == 6)
-    txt_Format(m->text, (intptr_t)"%s", 0x1d33);
+  if (ok && m->kind == 1 && c->kind == 6) {
+    /* @original an equal-arm compare of m with c: VC6 merges the two calls and drops the cmp / jcc after
+       allocation, so it leaves no code, but its references of m in the crowded blocks lift m above r
+       (c2trace --prio: m -5 against r 3 without it), so m takes esi and r edi as in the image */
+    if ((void *)m != (void *)c)
+      txt_Format(m->text, (intptr_t)"%s", 0x1d33);
+    else
+      txt_Format(m->text, (intptr_t)"%s", 0x1d33);
+  }
   return r;
 }
 /* 0x4f4ff0, an order handler for a player (+2 = 6) or a kind 5 character; kind 3 of a player goes to ai_ChangeProfessionWindow (| 2), kind 1 of a player writes text 0x1d35 into m + 0x14; 1 when not handled, else 2 */
