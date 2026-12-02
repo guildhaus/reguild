@@ -5686,6 +5686,19 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   re-creation of the reloaded temp, gave the original. No priority delta, declaration order, block scope, loop
   variable or compound-assignment spelling moved it; a random sweep of constant spellings did:
   `x0 = z0 = 1e10f; x1 = z1 = -1e10f;` (chained inits, same stores) for four separate init statements.
+- **Loop-exit reloads swapped, solved by a dead first assignment** (d3s_TerrainShadowMesh, 6 -> 4): pass 2
+  creates the webs as the parameters last to first, then the locals in order of their FIRST ASSIGNMENT in the
+  text, popping the free stack; the pass-3 split re-creation pops it again in that order, so the ids of the
+  reloaded pieces follow it. Moving one unrelated local's first assignment to the top (`int ..., k = 0, ...;`
+  or `k = 0;` before the first statement, dead: the loop re-inits it) shifted g one record later (g, bz, bx ->
+  bz, g, bx). Self-assignments (`bz = bz;`) of the reloaded locals themselves only permute those among each
+  other. Sweep: one dead `v = v;` / `v = 0;` per local at the function start, read the reload hunk.
+- **Inner-loop IVs and their row IVs always in opposite orders: name the shared base** (d3s_TerrainShadowMesh,
+  4 -> byte): `tr = &vert[r*w + k + 1]; bl = &vert[r*w + w + k];` gives k-latch increments in reverse IV
+  creation and the r-level row IVs (the k-loop inits) in the opposite order, in every statement order and
+  spelling (one fixes the latch, the other the slot pairing of the row IVs in the frame packer). A named
+  pointer to the element the others derive from (`tl = &vert[r*w + k]; tr = tl + 1;`, `tl` for every
+  `tr - 1`) creates other IVs and gave the original's pair of orders.
 - **The no-code node (op 263) and where it comes from** (c2sched trace; 5-function order category, s79): an
   `op=263 r32 -> r32` node is an x87 value copy that emits nothing, but the cycle scheduler gives it slot 0 of a
   cycle ALONE (an op >= 0x246 never pairs, d3t_UpdateSnow s78 trace). Its successor waits a cycle, and a
