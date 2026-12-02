@@ -2715,7 +2715,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
       bx = x;
       yy = y;
     }
-    if ((signed char)flags < 0) {
+    if (flags & 0x80) {
       sw = d2_ScreenW;
       if (bx + bw > sw) {
         bx = sw - bw;
@@ -2757,8 +2757,8 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   else
     draw = d2_DrawShape;
   len = strlen(text);
-  right = x + w;
   if (len > 0) {
+    right = x + w;
     do {
       strcpy(lines[ln], text + pos);
       sp = strchr(lines[ln], ' ');
@@ -2851,9 +2851,9 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
             d2_TextDrawnW = cx - x0;
           cx += d2_SpaceWidth;
         }
+        x = x0;
         y += d2_FontHeight;
         lw = 0;
-        x = x0;
         ln = 0;
       }
     } while (pos < len);
