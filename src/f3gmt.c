@@ -5203,7 +5203,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   AICHAR *p2;
   GVAVATAR *av;
   AIFIN *rec;
-  float f, a, l, life, rr, x;
+  float f, a, l, life, rr;
   unsigned char *t;
   char buf[0x400];
 
@@ -5378,13 +5378,13 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     for (i = 0; i < 5; i++) {
       f = util_RandomF();
       if (i == mx2)
-        x = p2->skills[i];
-      else if (i == mx1) {
+        c->skills[i] = (unsigned char)(p2->skills[i] * 0.5f);
+      else if (i == mx1)
         c->skills[i] = (unsigned char)(p1->skills[i] * 0.5f);
-        continue;
-      } else
-        x = (float)(1.0 - f) * p2->skills[i] + p1->skills[i] * f;
-      c->skills[i] = (unsigned char)(x * 0.5f);
+      else
+        c->skills[i] = (unsigned char)(((float)(1.0 - f) * p2->skills[i] +
+                                        p1->skills[i] * f) *
+                                       0.5f);
     }
     c->relatives[1] = a2;
     c->relatives[2] = a3;
