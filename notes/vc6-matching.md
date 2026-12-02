@@ -9439,6 +9439,14 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
+- **The store address computed before a statement's CSE loads: `x = base; x += expr;`** (gm_UpdatePrices 37 ->
+  byte): VC6 puts the defs of a statement's repeated loads (A[k-1].value / .year, each used twice) at the HEAD of
+  the statement, in front of the store address, so their scratch picks take eax before the address chain; then
+  the equal `mov eax,ebp; shl eax,4; add eax,ebp` of three arms conflicts in one arm and FUN_10711883 cannot
+  hoist it above the arms' test. The original wrote the added term as its own statement, `D = A[k-1].value; D +=
+  (..) * (..) / (..);`: the address is computed by the first statement, the dead first store is dropped. One
+  statement in any spelling (`D = num + v`, `a = ..; D = a;`, comma, operand orders) is one code; `D = num; D += v`
+  too (the CSE loads are then in the first statement again).
 - **gm_CountCharacters (5 ins)**: `lea edx,[edx*4+X]` kept across a same-unit call; no spelling moves it.
 - **Four absolute-global loads hoisted above the first store** (0xfb9060 .. 0xfb906c from 0x6248a4 .. 0x6248b0):
   every order keeps load-store-load-store. (0x5d7080)

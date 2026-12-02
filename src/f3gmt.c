@@ -782,19 +782,19 @@ void gm_UpdatePrices(unsigned p, void *t) {
       break;
   if (k >= n - 1)
     gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[n - 1].value;
-  else if (year == GM_TABLE_A(p)[k].year)
-    gm_StockBlocks[p].demandIndex =
+  else if (year == GM_TABLE_A(p)[k].year) {
+    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[k].value;
+    gm_StockBlocks[p].demandIndex +=
         (d.month + (year - GM_TABLE_A(p)[k].year) * 12) *
-            (GM_TABLE_A(p)[k + 1].value - GM_TABLE_A(p)[k].value) /
-            ((GM_TABLE_A(p)[k + 1].year - GM_TABLE_A(p)[k].year) * 12) +
-        GM_TABLE_A(p)[k].value;
-  else if (k > 0)
-    gm_StockBlocks[p].demandIndex =
+        (GM_TABLE_A(p)[k + 1].value - GM_TABLE_A(p)[k].value) /
+        ((GM_TABLE_A(p)[k + 1].year - GM_TABLE_A(p)[k].year) * 12);
+  } else if (k > 0) {
+    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[k - 1].value;
+    gm_StockBlocks[p].demandIndex +=
         (d.month + (year - GM_TABLE_A(p)[k - 1].year) * 12) *
-            (GM_TABLE_A(p)[k].value - GM_TABLE_A(p)[k - 1].value) /
-            ((GM_TABLE_A(p)[k].year - GM_TABLE_A(p)[k - 1].year) * 12) +
-        GM_TABLE_A(p)[k - 1].value;
-  else
+        (GM_TABLE_A(p)[k].value - GM_TABLE_A(p)[k - 1].value) /
+        ((GM_TABLE_A(p)[k].year - GM_TABLE_A(p)[k - 1].year) * 12);
+  } else
     gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[0].value;
   gm_StockBlocks[p].demandIndex =
       gm_StockBlocks[p].demandFactor * gm_StockBlocks[p].demandIndex / 1000;
