@@ -525,6 +525,15 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     ebx,0x10`, `[esp+ebx+0x54]`) with the count n in memory: n bounds the loop (`n < 5`) and its own
     index i fills the arrays (`ctl[i] = ..; evIds[i] = ..; n++; i++;`); `i < 4` as the bound merges
     i into n (ai_NoticeBoardWindow 102 -> 59 ins, padded size).
+  - One memory-homed byte-offset IV for two parallel arrays (`xor ebp,ebp` once, `add edx,4` at the loop
+    end with i and n reloaded) where ours scales i for one array and keeps i in a register: two pointer
+    walks in the for header (`for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++)`, `*pp` /
+    `*sp` in the body). VC6 merges the two step-4 pointers into the one offset; a single hand-written
+    offset, `steps[i]` spellings and priority hacks do not (ai_AlchemistCandidates 64 -> 43).
+  - A loop's button ids kept in a register (`mov edi,[buttons]` per pass, -1 as immediates) where ours
+    holds -1 in edi: the out-array block-local around its fill with the ids copied into locals (`{ int
+    buttons[2]; sv_ButtonRow(.., buttons, ..); hire = buttons[0]; back = buttons[1]; }`), the loop on
+    hire / back: VC6 drops the copies and reads the slot (ai_AlchemistCandidates 43 -> 6).
   - A top-tested loop with `jmp` back and an up-counting index (`xor ecx; cmp ecx,edx; jge .. inc
     ecx; jmp`) where ours counts down: `k = 0; while (1) { if (k >= n) break; ..; k++; }`; `for (;;)`
     with the break, `for` with the bound and `continue` forms all count down. A found pre-test
@@ -4736,6 +4745,13 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
   (`i = 0;`) had bought the store order at the price of the rover step (v is then an allocated local): a trick
   that fixes one of two facts is the sign that a third thing (here the scope) is wrong. "Block local" includes a
   block that runs to the function's end; try it before any order round on a record that is filled and sent.
+- **Two call-argument leas with swapped scratch registers (`lea ecx,line; lea eax,[esi-0xe]` where ours has
+  eax / ecx), the rover state the same after them**: the argument was a record FIELD set in the statement
+  before the call (`w.valueY = y - 0xe; t = d2_CreateWinText(0xfa, w.valueY, line, w.win2);`). A field store
+  is not copied into its one use (a plain local, `t`, `py` or any spelling of the expression is, and changes
+  nothing): the allocator gives the field eax for its short life, so the buffer's lea finds eax taken and
+  steps to ecx. Before a call the field crosses it (other code). A hole in a window-id record that no memory
+  access shows is the candidate field (ai_AlchemistCandidates byte, @original).
 
 ### The hash in a commutative operand's sort key (c2.dll FUN_1071f7f0)
 
