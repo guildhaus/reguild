@@ -3944,8 +3944,8 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
    selectable pictures (ai_ResearchSlots; rebuilt, keeping the selection, when the research state changed or
    0x32 ms passed), a progress slider and a text for the running research (ahm_ResearchState 1: text 0x404b,
    2: 0x404c with the recipe's name, 3: 0x404d with the share's name), and two buttons (texts 0x4053, 0x4054).
-   The first is enabled while a place is selected and no research runs; it hands the selected place to
-   ai_AlchemistSendRecipeResearch when ahm_RandomRecipe gives the owner a recipe, else the message 0x41b0. The second is enabled
+   The second (0x4054) is enabled while a place is selected and no research runs; it hands the selected place to
+   ai_AlchemistSendRecipeResearch when ahm_RandomRecipe gives the owner a recipe, else the message 0x41b0. The first (0x4053) is enabled
    while no research runs and calls ai_AlchemistSendResearchStart. The right mouse button closes the window; the camera follows
    again at the end */
 void ai_AlchemistResearchWindow(AIBLD *obj) {
@@ -3955,8 +3955,8 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   { /* the window's ids, one record in the original's frame (as ai_AlchemistWindow's w) */
     int form;
     int win2;    /* section 2's window */
-    int start;   /* the button with the text 0x4053 */
-    int other;   /* the button with the text 0x4054 */
+    int other;   /* the button with the text 0x4053 (row[0]) */
+    int start;   /* the button with the text 0x4054 (row[1]) */
     int group;   /* the radio group of the place pictures */
     int pics[6]; /* the place pictures */
   } w;
@@ -4009,8 +4009,8 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     int row[2];
     d2_SetForm(w.form, 3);
     sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[0x4053], txt_Ptrs[0x4054]);
-    w.start = row[0];
-    w.other = row[1];
+    w.other = row[0];
+    w.start = row[1];
     d2_SetForm(w.form, 2);
     io_PrintText((intptr_t)"$C");
   }
