@@ -4623,6 +4623,14 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
   temporary of one block. Everything the allocator saw (named locals, CSE / strength-reduction temporaries,
   constants, split pieces) already carries its register and is never picked here; it only makes its register
   busy (content table) from its def to its last use.
+- **The register of `x++` / `x += k` on memory is not the rover's** (FUN_1070d607, gm_CreateCharacter): with
+  Pentium scheduling on (`DAT_107c45a0`), FUN_1070cdb9 splits read-modify-write ops on memory (table
+  `0x107b5ad0` flag 0x400: push, inc, dec, the arithmetic ops and cmp) into load / op / store. It walks each block
+  backward with a live-register set (live-out FUN_107036dc, defs removed, uses added) and takes a free register
+  from FUN_1070fbbb: the list eax ecx edx esi edi ebx ebp with its own rover `0x107c97f8`, reset per block to the
+  list end. Pass 1 accepts only registers the function already uses (`0x107b1420`), pass 2 any free one. So
+  `ai_CharCount++` got ebx in the original and edi in ours while a -1 constant piece held edi there: fix the
+  piece, not the increment.
 - **Freeing**: a register is freed at the last use of what it holds (operand flag +0x11 & 0x10), and uses are
   resolved before defs: a value dying in a tuple frees its register for that tuple's own result (`mov eax,[eax]`).
   At every label tuple (kind 0x19, FUN_1070d51a; every block starts with one, the fall-through of a jcc too) the
@@ -5671,6 +5679,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   (`mov ecx,[d3_Camera]` by one, each copy by two). A local that got a
   register is no temp (a candidate in eax does not advance it); a direct global read is. So one early statement
   fixes register hunks 60 instructions later (main_JoinNetworkGame, d3sndw_Update).
+- **Read a record fill's source order from its plain stores, not from the early ones** (gm_CreateCharacter 28 ->
+  byte): in a block of field stores that ends in a compare, a store whose scratch register is reused by a later
+  value gets height from that anti-dependence (`mov [ebp+0x164],al` -> `or eax,-1` -> the -1 stores -> `mov
+  al,[ebp+2]` -> `cmp al,3`) and is scheduled early wherever its statement stands. The other stores (height 2)
+  come out in tuple order = source order. So the original's order was `mood3Rate, health, age, jobId, officeKind,
+  title, ownName[0], picture = -1, partyId = -1`, although the listing shows jobId and the -1 stores first. Then
+  check the scratch picks against it: the rover was at edx after the sprintf temps, so age (dx), jobId (al),
+  title (cl) in that source order. The -1 refs after `ownName[0]` also kept the -1 constant out of edi (the
+  `&c->ownName` CSE temp holds edi from its first reference on), so `partner = -1` before the call stayed an
+  immediate.
 
 ### Store or push placement around calls and `add esp`
 
