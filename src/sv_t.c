@@ -3812,6 +3812,8 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   int y;
   int py;
   int j;
+  int hire;
+  int back;
   int *pp;
   AHMSTEP **sp;
 
@@ -3893,26 +3895,28 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
   }
   {
-  int buttons[2];
-  d2_SetForm(w.form, 3);
-  sv_ButtonRow(w.win3, 0, buttons, 2, txt_Ptrs[0x4042], txt_Ptrs[0x4043]);
+    int buttons[2];
+    d2_SetForm(w.form, 3);
+    sv_ButtonRow(w.win3, 0, buttons, 2, txt_Ptrs[0x4042], txt_Ptrs[0x4043]);
+    hire = buttons[0];
+    back = buttons[1];
+  }
   d2_ClickedId = -1;
   do {
-    d2_SetObjEnabled(buttons[0], d2_Radios[w.group].sel != -1 && i != 0 ? 1 : 0);
+    d2_SetObjEnabled(hire, d2_Radios[w.group].sel != -1 && i != 0 ? 1 : 0);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
-      if (d2_PointerObj == buttons[0]) {
+      if (d2_PointerObj == hire) {
         for (j = 0; j < 3; j++)
           if (d2_Radios[w.group].sel == j &&
               ai_AlchemistHire(obj, steps[j], values[j]))
             sv_PopRequest = 1;
-      } else if (d2_PointerObj == buttons[1]) {
+      } else if (d2_PointerObj == back) {
         sv_PopRequest = 1;
       }
     }
   } while (sv_RunFrame(ai_AlchemistCandidates, 0x677c7));
-  }
   d2_RadioClear(w.group);
   d2_CloseView(w.form);
   sv_CameraFollow();
