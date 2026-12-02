@@ -5053,6 +5053,22 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   passed 3 (best)`), weight 11. The block also adds 2 to every other escaped local in scope: replay the table.
   Inside a loop body it shifted code; behind the loop it joined another slot. Check with `c2frame --names` that
   the escaped locals' +2 keeps the order.
+- **Buffers that no set of separate arrays orders: records of two (gm_CreateBuilding 103 -> byte, s83)**: the
+  original's arrays from ebp were cand, names (0x300), dbg, err with dbg (sprintf at the top, function scope,
+  +2 from the AI_ZERO asm: dens 11) above names (dens 2). The replay wants dbg -2 and names +2, and the rules
+  rule it out: a block-local dbg loses the asm counts but then err (512 <= 2 * 256, no conflict) joins dbg's
+  slot, and a function-scope err takes the asm +2 and outranks dbg. Grouping by address runs does it with no
+  code change: `struct { char err[0x200]; char dbg[0x100]; } m;` and `struct { char names[12][0x40]; char
+  cand[0x100]; } t;` (dens 5 / 8). Which member leads matters for code: a loop preheader whose lea has an
+  offset into the record (`t.names` at +0x100) is no longer copied into both arms of the if / else in front of
+  the loop (tail hunk, then-arm jumps into the else arm's tail); names at offset 0 keeps the copy.
+- **A whole register skeleton that only the bulk split in regions gives (gm_CreateBuilding)**: patching C2's
+  block threshold (`cmp [0x107ad5b8],0x64` at 0x10743c35, the immediate at file offset 0x44c3b of
+  build/c2dag/trace/bin/c2real.dll; back it up, set 90, run hkdiff, restore) proved it in one probe (diff ->
+  tables only). Then measure every same-code variant's block count (the c2trace header): a switch case with
+  its own copy of the next case's stores and `break` instead of the fall-through (+1), `if (t == 2) x = 1;
+  else if (t == 6) x = 1;` for `if (t == 2 || t == 6) x = 1;` (+1, cross-jumped later); no lever: continue /
+  else / for-condition / while forms, a ternary (code), `default: break;`.
 - **A frame tie that no count change in reach resolves (d3d_LoadTexture s85; resolved by the entry above): what
   was measured**:
   - *The tie rule exactly*: FUN_10713312 moves a symbol only past strictly smaller counts, so of two equal
