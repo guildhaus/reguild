@@ -1850,6 +1850,22 @@ void he_RunConstruction(AIJOB *e) {
       o = d3_FindObject(0, 0x1c0, 0, u.name);
       d3_PointToWorld(o, &o->pos, &at);
       best = 1e35f;
+      {
+        /* @original: a 4-byte local the code never touches, in dist / nearest's stack slot. scene and
+           the dist / nearest slot have equal weights (9 / 9, density 2250) and VC6's unstable frame
+           sort puts scene nearer esp; the original has dist / nearest at [esp+0x18], scene at
+           [esp+0x1c], so that slot weighs 10..12 there. No code-free C reference to dist or nearest
+           counts (dead stores, re-tests, loop forms, every queue priority and register removal of the
+           c2trace proxy: none). y is escaped (the address in the dead arm, which C1 keeps as an
+           escape and C2 drops as code) and counted by the label-only __asm block (2 references, use
+           and def set); it lives only here, where minutes and best are live but dist and nearest are
+           not, so it joins dist / nearest's slot (weight 11). The block also counts 2 for each other
+           escaped local in scope (bld, v, at, site, u, list, text): no slot order changes. */
+        int y;
+        if (0)
+          evt_Load((char *)&y);
+        __asm { he_construction_slot: }
+      }
       for (i = 0; i < 0x100; i++) {
         if (&ai_Blds[i] != bld && ai_Blds[i].type != 0 &&
             ai_Blds[i].object != 0) {
