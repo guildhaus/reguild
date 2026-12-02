@@ -730,7 +730,10 @@ int ai_PokerShowdown(void) {
       w = g1[0] <= g1[1];
       break;
     case 8:
-      w = r1[0] <= r1[1];
+      if (r1[0] <= r1[1])
+        w = 1;
+      else
+        w = 0;
       break;
     }
   }
