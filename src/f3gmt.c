@@ -5225,12 +5225,12 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   ai_Chars[idx].id = 0xffff;
   for (i = 0; i < 8; i++)
     ai_Chars[idx].relatives[i] = -1;
-  c->partner = -1;
   c->id = (unsigned short)idx;
   c->kind = (unsigned char)type;
   c->bld2 = 0;
   c->bld = 0;
   c->v1f0 = 0;
+  c->partner = -1;
   c->b215 = 0;
   c->b216 = 0;
   c->b217 = 0;
@@ -5240,13 +5240,13 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   ai_NextObjectId++;
   c->age = (unsigned short)a4;
   c->jobId = (unsigned char)a6;
+  c->ownName[0] = 0;
   c->picture = -1;
   c->partyId = -1;
   c->mood3Rate = 1.0f;
   c->health = 100;
   c->officeKind = 0;
   c->title = (char)a7;
-  c->ownName[0] = 0;
   c->v190 = 4;
   c->money = 0;
   c->level = 1;
