@@ -4091,7 +4091,7 @@ exe	0x00587c90	ai_GraveyardChatter	svgrave	byte	readable
 exe	0x00587de0	ai_ClearTurnTable	svgrave	byte	readable	
 exe	0x00587e00	ai_HandleItemDrag	svtip	byte	readable	
 exe	0x00588160	ai_OpenBuildingTooltip	svtip	byte	readable	
-exe	0x00588310	ai_OpenItemTooltip	svtip	draft	readable	
+exe	0x00588310	ai_OpenItemTooltip	svtip	byte	readable	
 exe	0x00588950	ai_OpenUpgradeTooltip	svtip	byte	readable	
 exe	0x00588bb0	ai_OpenHelpTooltip	svtip	byte	readable	
 exe	0x00588c60	ai_OpenCharTooltip	svtip	byte	readable	
