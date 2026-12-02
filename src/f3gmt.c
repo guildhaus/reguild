@@ -1378,8 +1378,10 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       scene = init_BuildingSceneUniverse(home);
     saved = d3_CurrentScene;
     d3if_SelectScene(scene, 1);
-    dummy = d3_FindObject(gm_IsHomeType(home) != 0 ? 0 : home->object, 0x100, 0,
-                          "dummy_TRANSPORTER");
+    if (gm_IsHomeType(home) != 0)
+      dummy = d3_FindObject(0, 0x100, 0, "dummy_TRANSPORTER");
+    else
+      dummy = d3_FindObject(home->object, 0x100, 0, "dummy_TRANSPORTER");
     if (dummy != 0)
       d3_PointToWorld(dummy, &dummy->pos, &pos.v);
     else if (home->object != 0) {
