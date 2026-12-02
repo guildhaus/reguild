@@ -1371,9 +1371,9 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       r->bldId = -1;
     load = gm_CreateObject(r->objId, 0x1dd, 1);
     load->count = r->type - 0x133;
+    scene = 0;
     load->lvl1c = (unsigned char)r->type - 0x33;
     home = gm_BuildQuery(1, 1, id);
-    scene = 0;
     if (home != 0 && gm_IsHomeType(home) != 0)
       scene = init_BuildingSceneUniverse(home);
     saved = d3_CurrentScene;
