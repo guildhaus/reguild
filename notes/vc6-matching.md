@@ -6590,6 +6590,17 @@ the stack at every instruction.
   +8 = control, +9 / +10 byte, +11 the y sum flips too (`idmeter.py --stmt`). Byte with one disabled block of 9
   local ids (the two balls as a loop) under an `@original` comment; no ordinary text had been found in 2 sessions
   of operand-order rounds (one code each).
+- **Two sums of one function need ids on DIFFERENT sides of the 0x400 wrap, and every whole-block shift (dead
+  `if (0)` code, dead full-vector lines) fixes one and breaks the other** (d3fl_MakeJitter: `0*m31` VN temp
+  against the `m11` copy temp in block 4, the `0*m32 + m22` CSE temp against the local `m._12` in block 3): C1's
+  blocks move every optimizer id by 0x20, so the fine step must come from the optimizer's own counts (value
+  numbers + later temps). Those follow the code, with one exception found: the SPELLING of a store's address. A
+  head store `t[k].u = ..` (struct array) costs one tuple more than `out[2k] = ..` (float array), and a run
+  written through `p = t + 3; p[0].u = ..` has its own counts (`c2ids.py --acct` per variant). Generate the product
+  {which stores / triangles go through `p` or the float view} x {C1 padding: dead `r.z` / `r.w` lines of a full
+  point transform, `+ m._43` / `+ m._44`} in one `dcp try` (954 rows, 7 byte). Dead lines of an ordinary form (the
+  unused components of a transform) are the natural C1 padding; check `--acct` that they move only the C1 count.
+  The same `p = t + 6` run also fixed a head scheduling hunk (two `mov` copies into t[11] scheduled late).
 - **A reused scratch vector (`w = fwd * 40; .. w = side * 5; v2 = w + v2; w = side * -5; v3 = w + v3`) where the
   original adds `fld w.y; fadd v2.y` (ours v2 first) AND packs the frame differently (16-byte slots joined by other
   locals)**: one local per scaled offset (`D3VECTOR4 b40, d5, dm5;`, the ai_FireCannon form). A field's id comes
@@ -6840,6 +6851,14 @@ the stack at every instruction.
 
 ### Float copies: fld / fstp vs integer moves
 
+- **Several fields hold the same value `g` and each is summed separately (`fld [b.x]; fadd f` per field, one
+  `mov` copy of one field into another), where named copies merge everything into one `g + f`**
+  (d3fl_MakeJitter's corners): assign every field from the EXPRESSION (`b.x = 1.0f - f - f; a.y = 1.0f - f - f;`,
+  CSE'd into one stack value stored to each field) instead of from `g` or another field: a field assigned from a
+  scalar or field (`c.x = b.x`, `a.y = g`) is copy-propagated and its uses merge. A zero field (`a.x = 0.0f;
+  .. a.x + f`) gives the original's extra `fld st(0)` copy of f. The integer copy of one field into another stays
+  only as `memcpy(&c.x, &b.x, sizeof(float))` or an int view `((int *)&c)[0] = ((int *)&b)[0]` (same code;
+  @original); `c.x = (b.x = E)` is fld / fstp.
 - **`fld [m]; fstp [local]`** (last store often past the next call's pushes) where ours uses `mov`: parenthesize
   the source, `v[0] = (bk->x0);` / `v.x = (cam->rotation.x);`. No lever: plain copies, casts, `+ 0.0f` at non-zero
   offset, comma macros, D3VECTOR / D3VECTOR4. (rd_AllBauplatzToSupermap, ai_CampaignKey1 byte;
