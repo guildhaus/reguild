@@ -3793,18 +3793,24 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   int i;
   int n;
   GMHEAD *rec;
-  int buttons[2];
   AHMSTEP *step;
   AHMSTEP *steps[3];
-  int form;
-  int win2;
-  int win3;
-  int group;
-  int portraits[3];
   int values[3];
+  struct {
+    int form;
+    int a;
+    int win2;
+    int b;
+    int win3;
+    int c;
+    int d;
+    int group;
+    int portraits[3];
+  } w;
   char line[0x100];
   char msg[0x400];
   int y;
+  int py;
   int j;
 
   n = 0;
@@ -3826,74 +3832,77 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     sv_CameraFollow();
     return;
   }
-  form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry1");
+  w.form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry1");
   d2_SetPointerSprite(0, 0);
-  d2_CentreViewWindows(form);
-  d2_SetForm(form, 0);
+  d2_CentreViewWindows(w.form);
+  d2_SetForm(w.form, 0);
   sv_FitForm(d2_LastWindow);
-  d2_SetForm(form, 1);
-  d2_SetForm(form, 2);
-  win2 = d2_LastWindow;
-  d2_SetForm(form, 3);
-  win3 = d2_LastWindow;
-  d2_SetForm(form, 1);
+  d2_SetForm(w.form, 1);
+  d2_SetForm(w.form, 2);
+  w.win2 = d2_LastWindow;
+  d2_SetForm(w.form, 3);
+  w.win3 = d2_LastWindow;
+  d2_SetForm(w.form, 1);
   io_PrintText(0x4039);
-  d2_SetForm(form, 2);
-  group = d2_CreateRadioGroup(0);
+  d2_SetForm(w.form, 2);
+  w.group = d2_CreateRadioGroup(0);
   for (i = 0; i < n; i++) {
     y = i * 0x64 + 0x31;
-    portraits[i] = d2_WinOpenPic(5, y - 0x19, 0x6c7, win2);
-    portraits[i] = d2_WinOpenPic(7, y - 0x17, rec->heads[i % 2] + 0x639, win2);
-    d2_Objs[portraits[i]].interactive = 1;
-    d2_RadioAdd(group, portraits[i]);
+    py = y - 0x19;
+    w.portraits[i] = d2_WinOpenPic(5, py, 0x6c7, w.win2);
+    w.portraits[i] = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
+    d2_Objs[w.portraits[i]].interactive = 1;
+    d2_RadioAdd(w.group, w.portraits[i]);
     step = steps[i];
     txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[0x417a + step->x],
                txt_Ptrs[0x4193 + step->y]);
-    t = d2_CreateWinText(0, y - 0x30, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w;
+    t = d2_CreateWinText(0, y - 0x30, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w;
     d2_Objs[t].centred = 1;
     d2_SetObjFont(t, 0x54);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
-    t = d2_CreateWinText(0x50, y - 0x1a, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0x50;
+    t = d2_CreateWinText(0x50, y - 0x1a, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0x1a, step->grid.plr.attr[0], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4173]);
-    t = d2_CreateWinText(0x50, y - 0xd, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0x50;
+    t = d2_CreateWinText(0x50, y - 0xd, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0xd, step->grid.plr.attr[1], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4174]);
-    t = d2_CreateWinText(0x50, y, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0x50;
+    t = d2_CreateWinText(0x50, y, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y, step->grid.plr.attr[2], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4175]);
-    t = d2_CreateWinText(0x50, y + 0xd, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0x50;
+    t = d2_CreateWinText(0x50, y + 0xd, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y + 0xd, step->grid.plr.attr[3], 0x4df);
     txt_Format(line, 0x403f, step->grid.plr.attr[4]);
-    t = d2_CreateWinText(0xfa, y - 0x1b, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0xfa;
+    t = d2_CreateWinText(0xfa, y - 0x1b, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
     txt_Format(line, 0x4040, ahm_StepValue(step));
-    t = d2_CreateWinText(0xfa, y - 0xe, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0xfa;
+    t = d2_CreateWinText(0xfa, y - 0xe, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
     txt_Format(line, 0x4041, step->grid.plr.id * 2 + 0x9a8);
-    t = d2_CreateWinText(0xfa, y - 1, line, win2);
-    d2_Objs[t].w = d2_Wins[win2].w - 0xfa;
+    t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
+    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
   }
-  d2_SetForm(form, 3);
-  sv_ButtonRow(win3, 0, buttons, 2, txt_Ptrs[0x4042], txt_Ptrs[0x4043]);
+  {
+  int buttons[2];
+  d2_SetForm(w.form, 3);
+  sv_ButtonRow(w.win3, 0, buttons, 2, txt_Ptrs[0x4042], txt_Ptrs[0x4043]);
   d2_ClickedId = -1;
   do {
-    d2_SetObjEnabled(buttons[0], d2_Radios[group].sel != -1 && i != 0 ? 1 : 0);
+    d2_SetObjEnabled(buttons[0], d2_Radios[w.group].sel != -1 && i != 0 ? 1 : 0);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
       if (d2_PointerObj == buttons[0]) {
         for (j = 0; j < 3; j++)
-          if (d2_Radios[group].sel == j &&
+          if (d2_Radios[w.group].sel == j &&
               ai_AlchemistHire(obj, steps[j], values[j]))
             sv_PopRequest = 1;
       } else if (d2_PointerObj == buttons[1]) {
@@ -3901,8 +3910,9 @@ void ai_AlchemistCandidates(AIBLD *obj) {
       }
     }
   } while (sv_RunFrame(ai_AlchemistCandidates, 0x677c7));
-  d2_RadioClear(group);
-  d2_CloseView(form);
+  }
+  d2_RadioClear(w.group);
+  d2_CloseView(w.form);
   sv_CameraFollow();
 }
 
