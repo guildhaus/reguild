@@ -345,6 +345,19 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Which copy of a cross-jumped tail survives, the join position
 
+- **A switch of compare cascades whose shared `cmp; jle <ret copy>; <join>` block is the wrong copy, the inline
+  tie test kept, ret copies merged or left over (ai_PokerShowdown 158 -> byte)**: write the plainest form, every
+  case its own `if (a < b) {retw} if (a > b) {ret2} .. if (r1[w] > r1[2]) {retw} ret2` with explicit returns, the
+  guards in front as flat early returns (`if (kind[2] == 0) retw; if (kind[2] < k) retw; if (kind[2] > k) ret2;`,
+  not one nested `if (kind[2] != 0 && kind[2] >= k) {..}` with a join after it), and `default: return w;` with
+  `return w;` after the switch (the original's `ja` lands behind the join's store). A test written before the tie
+  (`if (g2[2] > g2[w]) ret2;` then the tie) makes the tie a block behind a jmp, so the pair merger deletes it in
+  favour of the last case's copy; `==` / `<=` wrappers around the tie keep it inline (fall-through copies win).
+  break-into-shared-ret forms and nested ifs moved the merges every other way.
+- **Zero stores of two local arrays from five different zero registers (`xor ebp; xor ebx; xor eax; mov ecx,ebp;
+  xor edx`)**: `int kind[3] = {0}, out[3] = {0};` instead of element stores (ai_PokerShowdown 27 -> 10; the
+  loop reload order came with it). Same lever as ai_PokerOpenCounts.
+
 - **Size queue s11 (all byte or padded size by these, one round each)**:
   - Arms that each end `release; free; return;` where the original duplicates ONE such block into both: the arms as
     `if (id == 0) {..} else if (id == 1) {..}` with the release / free / return once after them (he_RunMasterExam).
