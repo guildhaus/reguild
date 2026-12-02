@@ -1084,9 +1084,9 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
   } else {
     mesh->mesh->Transform(obj, mesh, &obj->material->worldMatrix);
     obj->state |= 0x10;
-    v = mesh->keys;
     if (light->objectFlags & 0x10) {
       inv = -ldir->y;
+      v = mesh->keys;
       for (i = 0; i < mesh->nkeys; i++, v++) {
         f = (v->y - y) * (1.0f / inv);
         v->x = f * ldir->x + v->x;
@@ -1098,6 +1098,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
         x1 = max(x1, v->x);
       }
     } else {
+      v = mesh->keys;
       for (i = 0; i < mesh->nkeys; i++, v++) {
         pos.x = lpos->x - v->x;
         pos.y = lpos->y - v->y;
