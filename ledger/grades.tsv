@@ -4012,7 +4012,7 @@ exe	0x0057b810	ai_TutorialBezier	sv_t	byte	readable
 exe	0x0057b8a0	ai_TutorialMarkerUpdate	sv_t	byte	readable	
 exe	0x0057bc30	ai_SetupTutorialPlayer	sv_t	byte	readable	
 exe	0x0057bce0	ai_TutorialWindow	sv_t	byte	readable	
-exe	0x0057bf00	ai_AlchemistCandidates	sv_t	draft	readable	
+exe	0x0057bf00	ai_AlchemistCandidates	sv_t	byte	readable	
 exe	0x0057c560	ai_AlchemistHire	sv_t	byte	readable	
 exe	0x0057c690	ai_AlchemistResearchWindow	sv_t	byte	readable	
 exe	0x0057cde0	ai_AlchemistSendRecipeResearch	sv_t	byte	readable	
