@@ -1916,8 +1916,19 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   AIBTYPE *bt;
   char *name;
   AHMREC *info;
-  char dbg[0x100];
-  char names[12][0x40];
+  /* @original: the four buffers as two records (err + dbg, names + cand). The frame
+     holds them in that order (cand, names, dbg, err from ebp), which no set of four
+     separate arrays gives: the density sort puts names below dbg, and a block-local
+     dbg shares err's slot. names must start its record (an offset lea of the loop
+     preheader stops VC6 copying it into both arms of the name if / else). */
+  struct {
+    char err[0x200];
+    char dbg[0x100];
+  } m;
+  struct {
+    char names[12][0x40];
+    char cand[0x100];
+  } t;
   int i, j, n, any, id;
   AIGOOD *g;
   unsigned short u;
@@ -1933,7 +1944,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
     return 0;
   bt = base + k;
   b->type = k;
-  sprintf(dbg, "----->GebID= %i GebProt= %i", ai_NextObjectId, k);
+  sprintf(m.dbg, "----->GebID= %i GebProt= %i", ai_NextObjectId, k);
   b->id = ai_NextObjectId;
   ai_NextObjectId++;
   b->masterId = own;
@@ -1966,24 +1977,21 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   for (i = 0; i < 0xc; i++) {
     name = txt_Ptrs[TXT_BUILDING_NAMES + (k * 0xe + i)];
     if (*name != 0) {
-      char cand[0x100];
-      char err[0x200];
-
-      strcpy(cand, txt_Ptrs[TXT_BUILDING_NAMES + (k * 0xe + i)]);
+      strcpy(t.cand, txt_Ptrs[TXT_BUILDING_NAMES + (k * 0xe + i)]);
       for (j = 0; j < 0x100; j++) {
-        if (ai_Blds[j].type != 0 && strcmp(ai_Blds[j].name, cand) == 0)
+        if (ai_Blds[j].type != 0 && strcmp(ai_Blds[j].name, t.cand) == 0)
           break;
       }
       if (j < 0x100)
         continue;
-      if (strlen(cand) < 0x20)
-        strcpy(names[n++], cand);
+      if (strlen(t.cand) < 0x20)
+        strcpy(t.names[n++], t.cand);
       else
-        sprintf(err, "Building name too long: %s", cand);
+        sprintf(m.err, "Building name too long: %s", t.cand);
     }
   }
   if (n != 0)
-    strcpy(b->name, names[util_Random(n)]);
+    strcpy(b->name, t.names[util_Random(n)]);
   for (i = 0; i < 0x40; i++) {
     u = bt->objs[i];
     if (u == 0)
@@ -1991,7 +1999,12 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
     if (u != 0xffff) {
       id = u & 0x7fff;
       g = (&ai_Goods[id]);
-      if (g->type == 2 || g->type == 6)
+      /* @original: two arms (cross-jumped later): with the 0x1e case's own stores
+         below they give 100 basic blocks, so VC6 runs the bulk split in regions
+         (any in edi, the zero in ebx and the objs pointer in n's slot) */
+      if (g->type == 2)
+        any = 1;
+      else if (g->type == 6)
         any = 1;
       if (u & 0x8000) {
         if (g->type == 2 || g->type == 6) {
@@ -2046,6 +2059,9 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
       b->plants[i].state = -1;
       b->plants[i].obj = 0;
     }
+    b->travel30 = 100;
+    b->priceFactor = 0.8f;
+    break;
   case 0x1f:
   case 0x20:
     b->travel30 = 100;
