@@ -551,8 +551,16 @@ int ai_OpenItemTooltip(int idx) {
       slot++;
     }
   }
-  d2_SetForm(0, 3);
-  io_PrintText(0x26);
+  /* @original: the same statements in both arms of a compare on slot; VC6 merges the arms and drops the
+     compare after register allocation (no code), but the extra blocks lower idx's priority below the
+     in[] loop's pointer, which then gets ebp as in the original (idx esi up to here, ebp from the reload) */
+  if (slot != 1) {
+    d2_SetForm(0, 3);
+    io_PrintText(0x26);
+  } else {
+    d2_SetForm(0, 3);
+    io_PrintText(0x26);
+  }
   slot = 0;
   for (i = 0; i < 37; i++) {
     for (k = 0; k < 10; k++) {
@@ -568,9 +576,11 @@ int ai_OpenItemTooltip(int idx) {
   }
   n = 0;
   if (item->type == 0x17 || item->type == 0x25) {
-    if (idx == 0x225 || idx == 0x226 || idx == 0x227 || idx == 0x293 ||
-        idx == 0x294 || idx == 0x295) {
-      if (idx == 0x225 || idx == 0x226 || idx == 0x227) {
+    /* @original: the two group tests are flag values ((..) != 0), not plain || tests: only the
+       flag form lays their then-blocks inline behind the compare chain as the original does */
+    if ((idx == 0x225 || idx == 0x226 || idx == 0x227 || idx == 0x293 ||
+         idx == 0x294 || idx == 0x295) != 0) {
+      if ((idx == 0x225 || idx == 0x226 || idx == 0x227) != 0) {
         list[0] = 0x48;
         list[1] = 0x49;
         list[2] = 0x4a;
@@ -581,7 +591,7 @@ int ai_OpenItemTooltip(int idx) {
         list[2] = 0x50;
         n = 3;
       }
-    } else if (idx == 0x1c1 || idx == 0x1c2 || idx == 0x1c3) {
+    } else if ((idx == 0x1c1 || idx == 0x1c2 || idx == 0x1c3) != 0) {
       list[0] = 0x18;
       list[1] = 0x19;
       n = 2;

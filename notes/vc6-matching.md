@@ -4819,6 +4819,13 @@ copies are:
   arms in a loop took c from 38 to 16-20 (sx 32 then won esi). Arms that REFERENCE the starved candidate pay for
   themselves: a cmp-type equal-arm / equal-valued `?:` test on it adds refcost*P*w per use. cmp-type equal tests
   vanish with their jcc after allocation; a test against 0 (`test r,r`) stays.
+- **The same trick LOWERS a too-strong candidate that is not referenced in the arms** (ai_OpenItemTooltip byte,
+  s70): a parameter idx (48) beat a loop pointer (44) to ebp; `if (slot != 1) { d2_SetForm(0, 3);
+  io_PrintText(0x26); } else { the same }` placed where idx lives and the pointer is already dead adds blocks
+  idx pays P*w for, and the pointer wins (@original). Use calls with constant / plain-variable arguments only:
+  arms that compute temps (a field load, `key * 0xe + ..`) get other registers per arm and do not merge.
+  Find the place first: `hksweep --ids` names the two racing candidates; `c2trace --prio` shows where only the
+  stronger one lives.
 - **A scratch pick moved off eax by keeping eax's value live**: an equal-valued `?:` on a CSE'd pointer (`(int)
   c->scene->obj > (int)c ? 0.0f : 0.0f`) keeps that temp live past the next load; with priority >= the loaded
   value's (two such uses: 48 vs 48, tie won; one: 40, lost) the loaded value takes ecx.
