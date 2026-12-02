@@ -1272,7 +1272,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   char *name;
   unsigned char set;
   int found;
-  int group;
+
   int pick;
 
   o = 0;
@@ -1423,29 +1423,29 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       if (owner == 0 && b != 0 && b->owner != 0xffff)
         owner = &ai_Chars[b->owner];
       if (owner != 0 && owner->ref54 != 0 &&
-          (owner->kind == 5 || owner->kind == 6 || owner->kind == 7)) {
+          (owner->kind == 5 || owner->kind == 6 || owner->kind == 7))
         set = (unsigned char)owner->ref54 + 0x67;
-        if (set != 0)
-          d3if_SelectTextureSet(cart, cart->info, set, 1);
-      }
+      else
+        set = 0;
+      if (set != 0)
+        d3if_SelectTextureSet(cart, cart->info, set, 1);
       cart->mask = 1;
       init_HookObject(cart, r, 1);
     }
     if (home == 0) {
       model->scriptGroup = -1;
-      group = -1;
+      model->group = -1;
     } else if (gm_IsHomeType(home) == 0) {
       ch_SetVisible(model, 0);
       model->scriptGroup = -1;
-      group = -1;
+      model->group = -1;
     } else if (gm_IsHomeType(home) != 0) {
-      group = home->id;
+      model->group = home->id;
       model->scriptGroup = -1;
     } else {
       model->scriptGroup = -1;
-      group = -1;
+      model->group = -1;
     }
-    model->group = group;
     r->job24 = 0;
     d3if_SelectScene(saved, 1);
     break;
