@@ -2685,11 +2685,10 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   char lines[16][0x60];
   int (*draw)(int, int, void *, void *, unsigned char);
   D2SHP *g;
-  char *sp, *word;
+  char *sp, *word, *p;
   int right, lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, top, yy, k, wl,
       n, j, i, cx;
   unsigned char c;
-  char ch;
 
   lw = 0;
   x0 = x;
@@ -2719,14 +2718,14 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
       sw = d2_ScreenW;
       if (bx + bw > sw) {
         bx = sw - bw;
-        d2_TextLeft = sw - d2_TextDrawnW;
-        x = d2_TextLeft;
+        x = sw - d2_TextDrawnW;
         x0 = x;
+        d2_TextLeft = x;
       }
-      if (d2_ScreenH < y + bh) {
+      if (y + bh > d2_ScreenH) {
         y = d2_ScreenH - bh;
-        d2_TextTop = y;
         y0 = y;
+        d2_TextTop = y;
       }
     }
     top = d2_ClipTop;
@@ -2748,8 +2747,8 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                       (float)bh / (float)d2_CaptionTex->size, 0.7f);
       d2_LockSurface(surf);
     }
-    d2_TextDrawnH = bh;
     d2_TextDrawnW = bw;
+    d2_TextDrawnH = bh;
   }
   pos = 0;
   ln = 0;
@@ -2761,15 +2760,14 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   right = x + w;
   if (len > 0) {
     do {
-      word = lines[ln];
-      strcpy(word, text + pos);
-      sp = strchr(word, ' ');
+      strcpy(lines[ln], text + pos);
+      sp = strchr(lines[ln], ' ');
       if (sp)
         *sp = 0;
       else
-        sp = strchr(word, 0);
-      pos = pos + (sp - word) + 1;
-      wd = d2_TextWidth(word, d2_CurrentFont);
+        sp = strchr(lines[ln], 0);
+      pos = pos + (sp - lines[ln]) + 1;
+      wd = d2_TextWidth(lines[ln], d2_CurrentFont);
       x += wd;
       lw += wd;
       if (pos <= len) {
@@ -2783,30 +2781,35 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
           wl = strlen(word);
           lw -= wd;
           for (k = wl; k >= 0; k--) {
-            ch = word[k];
-            if (ch == '~' || ch == '-') {
-              if (ch == '~')
+            if (word[k] == '~' || word[k] == '-') {
+              if (word[k] == '~')
                 word[k] = '-';
-              word[k + 1] = 0;
+              lines[ln - 1][k + 1] = 0;
               if (d2_TextWidth(word, d2_CurrentFont) + lw <= w)
                 break;
             }
           }
-          if (k >= 0) {
+          if (k < 0) {
+            if (ln >= 2) {
+              lw = 0;
+              pos += -1 - wl;
+              ln--;
+              for (j = 0; j < ln; j++) {
+                lw += d2_TextWidth(lines[j], d2_CurrentFont);
+                lw += d2_SpaceWidth;
+              }
+              lw -= d2_SpaceWidth;
+            } else
+              lw += wd;
+          } else {
             pos += k - wl;
             lw = 0;
-            for (j = 0; j < ln; j++)
-              lw += d2_TextWidth(lines[j], d2_CurrentFont) + d2_SpaceWidth;
+            for (j = 0; j < ln; j++) {
+              lw += d2_TextWidth(lines[j], d2_CurrentFont);
+              lw += d2_SpaceWidth;
+            }
             lw -= d2_SpaceWidth;
-          } else if (ln >= 2) {
-            lw = 0;
-            pos += -1 - wl;
-            ln--;
-            for (j = 0; j < ln; j++)
-              lw += d2_TextWidth(lines[j], d2_CurrentFont) + d2_SpaceWidth;
-            lw -= d2_SpaceWidth;
-          } else
-            lw += wd;
+          }
         } else
           lw -= d2_SpaceWidth;
         if ((flags & 8) && lw <= w)
@@ -2820,9 +2823,9 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
         if (d2_TextLeft >= cx)
           d2_TextLeft = cx;
         for (n = 0; n < ln; n++) {
-          word = lines[n];
-          for (i = 0; i < strlen(word); i++) {
-            c = word[i];
+          p = lines[n];
+          for (i = 0; i < strlen(lines[n]); i++, p++) {
+            c = *p;
             if (c != '~') {
               g = d2_GetFrame(d2_FontPic, c);
               if (i != 0)
@@ -2845,7 +2848,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
               cx = x0;
             }
           }
-          if (d2_TextDrawnW < cx - x0)
+          if (cx - x0 > d2_TextDrawnW)
             d2_TextDrawnW = cx - x0;
           cx += d2_SpaceWidth;
         }
