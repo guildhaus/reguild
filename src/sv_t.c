@@ -3812,6 +3812,8 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   int y;
   int py;
   int j;
+  int *pp;
+  AHMSTEP **sp;
 
   n = 0;
   steps[0] = 0;
@@ -3846,14 +3848,14 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   io_PrintText(0x4039);
   d2_SetForm(w.form, 2);
   w.group = d2_CreateRadioGroup(0);
-  for (i = 0; i < n; i++) {
+  for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++) {
     y = i * 0x64 + 0x31;
     py = y - 0x19;
-    w.portraits[i] = d2_WinOpenPic(5, py, 0x6c7, w.win2);
-    w.portraits[i] = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
-    d2_Objs[w.portraits[i]].interactive = 1;
-    d2_RadioAdd(w.group, w.portraits[i]);
-    step = steps[i];
+    *pp = d2_WinOpenPic(5, py, 0x6c7, w.win2);
+    *pp = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
+    d2_Objs[*pp].interactive = 1;
+    d2_RadioAdd(w.group, *pp);
+    step = *sp;
     txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[0x417a + step->x],
                txt_Ptrs[0x4193 + step->y]);
     t = d2_CreateWinText(0, y - 0x30, line, w.win2);
