@@ -486,7 +486,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
   D3ANIMFRAME *shown = 0;
   D3PATH *P;
   D3PATHKEY *keys, *k0, *k1;
-  int i, j, n, last, limit, nframes, nk, half;
+  int i, j, n, last, limit, nframes, nk, half, endFrame;
   char done, over = 0, over2 = 0, released;
   float acc, t, u;
   unsigned char f1;
@@ -529,7 +529,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               done = 1;
           } else
             s->weight = (float)(now - s->fadeStart) /
-                            (s->fadeEnd - s->fadeStart) *
+                            (unsigned int)(s->fadeEnd - s->fadeStart) *
                             (s->fadeTo - s->fadeFrom) +
                         s->fadeFrom;
         }
@@ -586,6 +586,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               s->subFrame -= n;
             } else if (s->flags.b[1] & 0x10) {
               done = 1;
+              endFrame = limit;
               s->subFrame = n - 1;
             } else if (s->flags.b[1] & 1) {
               s->flags.b[1] |= 2;
@@ -649,8 +650,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               }
             } else {
               D3OBJECT *att = s->attached;
-              D3VECTOR4 v, w, out;
-
+              D3VECTOR4 v, w, b, p;
               if (!(s->flags.b[8] & 0x40)) {
                 s->flags.b[8] |= 0x40;
                 s->attachPos.x = att->pos.x;
@@ -661,23 +661,23 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               d3_Lerp3(&data->frames[s->frame].bone[s->attachBone].pos,
                        &data->frames[s->nextFrame].bone[s->attachBone].pos, t,
                        &v.v);
-              w.x =
-                  data->frames[s->attachFirst].bone[s->attachBone].pos.x - v.x;
-              w.y =
-                  data->frames[s->attachFirst].bone[s->attachBone].pos.y - v.y;
-              w.z =
-                  data->frames[s->attachFirst].bone[s->attachBone].pos.z - v.z;
-              d3_DirToWorld(obj, &w.v, &v.v);
-              out.x = v.z * att->matrix._31 + v.y * att->matrix._21 +
-                      v.x * att->matrix._11;
-              out.y = v.z * att->matrix._32 + v.y * att->matrix._22 +
-                      v.x * att->matrix._12;
-              out.z = v.z * att->matrix._33 + v.y * att->matrix._23 +
-                      v.x * att->matrix._13;
-              out.x += s->attachPos.x;
-              out.y += s->attachPos.y;
-              out.z += s->attachPos.z;
-              d3_SetObjectPos(att, &out.v);
+              p.x = data->frames[s->attachFirst].bone[s->attachBone].pos.x;
+              p.y = data->frames[s->attachFirst].bone[s->attachBone].pos.y;
+              p.z = data->frames[s->attachFirst].bone[s->attachBone].pos.z;
+              w.x = p.x - v.x;
+              w.y = p.y - v.y;
+              w.z = p.z - v.z;
+              d3_DirToWorld(obj, &w.v, &b.v);
+              w.x = b.x * att->matrix._11 + b.y * att->matrix._21 +
+                      b.z * att->matrix._31;
+              w.y = b.x * att->matrix._12 + b.y * att->matrix._22 +
+                      b.z * att->matrix._32;
+              w.z = b.x * att->matrix._13 + b.y * att->matrix._23 +
+                      b.z * att->matrix._33;
+              w.x += s->attachPos.x;
+              w.y += s->attachPos.y;
+              w.z += s->attachPos.z;
+              d3_SetObjectPos(att, &w.v);
             }
           }
         }
@@ -687,7 +687,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
           if (!(s->flags.b[1] & 8)) {
             released = 1;
             if (!data->relative)
-              d3anim_ApplyRootMotion(obj, s, s->lastFrame, limit, s->turn);
+              d3anim_ApplyRootMotion(obj, s, s->lastFrame, endFrame, s->turn);
             d3_ReleaseTexture(&obj->material->surf[i], (char *)data);
           } else
             s->flags.b[1] |= 0x20;
@@ -700,10 +700,10 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
   d3anim_PoseBones(obj);
   P = obj->path;
   if (P && (P->flags.b[8] & 2)) {
-    D3VECTOR4 v, w, tin, tout;
+    D3VECTOR4 v;
     nframes = P->nkeys;
     P->flags.b[1] &= ~0x20;
-    if (P->flags.b[1] & 2) {
+    if (P->flags.rev) {
       u = (float)P->time / P->keys[P->next].time;
       t = 1.0f - u;
     } else {
@@ -711,23 +711,25 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
       u = 1.0f - t;
     }
     if (P->flags.b[1] & 4) {
-      if (P->flags.b[1] & 2) {
+      if (P->flags.rev) {
+        D3VECTOR4 tin, tout;
+
         tin.x = -P->keys[P->next].posin.x;
         tin.y = -P->keys[P->next].posin.y;
         tin.z = -P->keys[P->next].posin.z;
         tout.x = -P->keys[P->next].posout.x;
         tout.y = -P->keys[P->next].posout.y;
         tout.z = -P->keys[P->next].posout.z;
-        v.x = d3_Hermite(P->keys[P->key].pos.x, P->keys[P->next].pos.x, tout.x,
-                         tin.x, t);
-        v.y = d3_Hermite(P->keys[P->key].pos.y, P->keys[P->next].pos.y, tout.y,
-                         tin.y, t);
-        v.z = d3_Hermite(P->keys[P->key].pos.z, P->keys[P->next].pos.z, tout.z,
-                         tin.z, t);
-        v.x += P->pos.x;
-        v.y += P->pos.y;
-        v.z += P->pos.z;
-        d3_SetObjectPos(obj, &v.v);
+        tout.x = d3_Hermite(P->keys[P->key].pos.x, P->keys[P->next].pos.x,
+                            tout.x, tin.x, t);
+        tout.y = d3_Hermite(P->keys[P->key].pos.y, P->keys[P->next].pos.y,
+                            tout.y, tin.y, t);
+        tout.z = d3_Hermite(P->keys[P->key].pos.z, P->keys[P->next].pos.z,
+                            tout.z, tin.z, t);
+        tout.x += P->pos.x;
+        tout.y += P->pos.y;
+        tout.z += P->pos.z;
+        d3_SetObjectPos(obj, &tout.v);
         if (obj->type < 5) {
           tin.x = -P->keys[P->next].rotin.x;
           tin.y = -P->keys[P->next].rotin.y;
@@ -735,16 +737,16 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
           tout.x = -P->keys[P->next].rotout.x;
           tout.y = -P->keys[P->next].rotout.y;
           tout.z = -P->keys[P->next].rotout.z;
-          w.x = d3_Hermite(P->keys[P->key].rot.x, P->keys[P->next].rot.x,
-                           tout.x, tin.x, t);
-          w.y = d3_Hermite(P->keys[P->key].rot.y, P->keys[P->next].rot.y,
-                           tout.y, tin.y, t);
-          w.z = d3_Hermite(P->keys[P->key].rot.z, P->keys[P->next].rot.z,
-                           tout.z, tin.z, t);
-          w.x += P->rot.x;
-          w.y += P->rot.y;
-          w.z += P->rot.z;
-          d3_SetObjectRot(obj, &w.v);
+          tout.x = d3_Hermite(P->keys[P->key].rot.x, P->keys[P->next].rot.x,
+                              tout.x, tin.x, t);
+          tout.y = d3_Hermite(P->keys[P->key].rot.y, P->keys[P->next].rot.y,
+                              tout.y, tin.y, t);
+          tout.z = d3_Hermite(P->keys[P->key].rot.z, P->keys[P->next].rot.z,
+                              tout.z, tin.z, t);
+          tout.x += P->rot.x;
+          tout.y += P->rot.y;
+          tout.z += P->rot.z;
+          d3_SetObjectRot(obj, &tout.v);
         }
       } else {
         v.x = d3_Hermite(P->keys[P->key].pos.x, P->keys[P->next].pos.x,
@@ -758,28 +760,33 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         v.z += P->pos.z;
         d3_SetObjectPos(obj, &v.v);
         if (obj->type < 5) {
-          w.x =
+          v.x =
               d3_Hermite(P->keys[P->key].rot.x, P->keys[P->next].rot.x,
                          P->keys[P->key].rotin.x, P->keys[P->key].rotout.x, t);
-          w.y =
+          v.y =
               d3_Hermite(P->keys[P->key].rot.y, P->keys[P->next].rot.y,
                          P->keys[P->key].rotin.y, P->keys[P->key].rotout.y, t);
-          w.z =
+          v.z =
               d3_Hermite(P->keys[P->key].rot.z, P->keys[P->next].rot.z,
                          P->keys[P->key].rotin.z, P->keys[P->key].rotout.z, t);
-          w.x += P->rot.x;
-          w.y += P->rot.y;
-          w.z += P->rot.z;
-          d3_SetObjectRot(obj, &w.v);
+          v.x += P->rot.x;
+          v.y += P->rot.y;
+          v.z += P->rot.z;
+          d3_SetObjectRot(obj, &v.v);
         }
       }
     } else {
+      D3VECTOR4 w;
+
       v.x = u * P->keys[P->key].pos.x;
       v.y = u * P->keys[P->key].pos.y;
       v.z = u * P->keys[P->key].pos.z;
-      v.x += t * P->keys[P->next].pos.x;
-      v.y += t * P->keys[P->next].pos.y;
-      v.z += t * P->keys[P->next].pos.z;
+      w.x = t * P->keys[P->next].pos.x;
+      w.y = t * P->keys[P->next].pos.y;
+      w.z = t * P->keys[P->next].pos.z;
+      v.x += w.x;
+      v.y += w.y;
+      v.z += w.z;
       if (!d3_VecEqual(&v.v, &d3_Origin.v, 0.0f)) {
         v.x += P->pos.x;
         v.y += P->pos.y;
@@ -787,16 +794,19 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         d3_SetObjectPos(obj, &v.v);
       }
       if (obj->type < 5) {
-        w.x = u * P->keys[P->key].rot.x;
-        w.y = u * P->keys[P->key].rot.y;
-        w.z = u * P->keys[P->key].rot.z;
-        w.x += t * P->keys[P->next].rot.x;
-        w.y += t * P->keys[P->next].rot.y;
-        w.z += t * P->keys[P->next].rot.z;
-        w.x += P->rot.x;
-        w.y += P->rot.y;
-        w.z += P->rot.z;
-        d3_SetObjectRot(obj, &w.v);
+        v.x = u * P->keys[P->key].rot.x;
+        v.y = u * P->keys[P->key].rot.y;
+        v.z = u * P->keys[P->key].rot.z;
+        w.x = t * P->keys[P->next].rot.x;
+        w.y = t * P->keys[P->next].rot.y;
+        w.z = t * P->keys[P->next].rot.z;
+        v.x += w.x;
+        v.y += w.y;
+        v.z += w.z;
+        v.x += P->rot.x;
+        v.y += P->rot.y;
+        v.z += P->rot.z;
+        d3_SetObjectRot(obj, &v.v);
       }
     }
     f1 = P->flags.b[1];
@@ -904,10 +914,10 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
           v.y = P->keys[P->next].pos.y + P->pos.y;
           v.z = P->keys[P->next].pos.z + P->pos.z;
           d3_SetObjectPos(obj, &v.v);
-          w.x = P->keys[P->next].rot.x + P->rot.x;
-          w.y = P->keys[P->next].rot.y + P->rot.y;
-          w.z = P->keys[P->next].rot.z + P->rot.z;
-          d3_SetObjectRot(obj, &w.v);
+          v.x = P->keys[P->next].rot.x + P->rot.x;
+          v.y = P->keys[P->next].rot.y + P->rot.y;
+          v.z = P->keys[P->next].rot.z + P->rot.z;
+          d3_SetObjectRot(obj, &v.v);
           if (!(P->flags.b[1] & 8))
             d3anim_FreePath(obj);
           else {
