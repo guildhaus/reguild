@@ -3005,7 +3005,7 @@ exe	0x004ffff0	gm_RemoveObject	f3gmt	byte	readable
 exe	0x00500080	gm_FreeObjectExtra	f3gmt	byte	readable	
 exe	0x005000c0	gm_RemoveOwned	f3gmt	byte	readable	
 exe	0x00500140	gm_FreeList	f3gmt	byte	readable	
-exe	0x00500190	gm_CreateObject	f3gmt	draft	readable	
+exe	0x00500190	gm_CreateObject	f3gmt	byte	readable	
 exe	0x00500970	gm_AddObjekt	f3gmt	byte	readable	
 exe	0x00500a40	gm_TakeObjekt	f3gmt	byte	readable	
 exe	0x00500ae0	gm_AddNegative	f3gmt	byte	readable	
