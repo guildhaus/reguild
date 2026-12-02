@@ -6501,6 +6501,14 @@ the stack at every instruction.
   +8 = control, +9 / +10 byte, +11 the y sum flips too (`idmeter.py --stmt`). Byte with one disabled block of 9
   local ids (the two balls as a loop) under an `@original` comment; no ordinary text had been found in 2 sessions
   of operand-order rounds (one code each).
+- **A reused scratch vector (`w = fwd * 40; .. w = side * 5; v2 = w + v2; w = side * -5; v3 = w + v3`) where the
+  original adds `fld w.y; fadd v2.y` (ours v2 first) AND packs the frame differently (16-byte slots joined by other
+  locals)**: one local per scaled offset (`D3VECTOR4 b40, d5, dm5;`, the ai_FireCannon form). A field's id comes
+  from its first reference, so a vector first written after the sums it feeds sorts first in them; and the small
+  per-role counts (4..6 instead of one 10..19) list the pieces behind the result vectors in the packer, so they
+  join other slots. 370 -> byte in one sweep: all set partitions of the roles (5 x 203 variants) in one `dcp try`
+  (ai_CannonExplosion). A dead `if (0) f(&up)` that escapes a fn-scope local fixed the frame alone on the way (it
+  then conflicts with every local): a probe for "this local must not share", not the answer.
 - **`add edx,eax` against `add eax,edx` for `n % 2 + n / 2` (one idiv), no spelling of that statement moves it**:
   the constant-first compare `if (0 != o1->kind) return 0;` 50 lines above did (ai_DecideBuildBusiness, found by
   climb.py's `commute` op; `if (o1->kind)`, `!(.. == 0)`, the sum's operand order, parentheses: = control).
