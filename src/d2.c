@@ -2705,14 +2705,15 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
     vis = 1;
     if (!(flags & 0x100)) {
       d2_DrawTextBox(x, y, w, h, 0, text, flags);
+      bw = d2_TextDrawnW - d2_TextLeft + x;
       bx = d2_TextLeft;
       bh = d2_TextDrawnH;
-      y = d2_TextTop;
-      bw = d2_TextDrawnW - d2_TextLeft + x;
+      yy = d2_TextTop;
     } else {
-      bx = x;
-      bh = h;
       bw = w;
+      bh = h;
+      bx = x;
+      yy = y;
     }
     if ((signed char)flags < 0) {
       sw = d2_ScreenW;
@@ -2722,20 +2723,20 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
         x0 = x;
         d2_TextLeft = x;
       }
-      if (y + bh > d2_ScreenH) {
-        y = d2_ScreenH - bh;
-        y0 = y;
-        d2_TextTop = y;
+      if (yy + bh > d2_ScreenH) {
+        yy = d2_ScreenH - bh;
+        y = yy;
+        y0 = yy;
+        d2_TextTop = yy;
       }
     }
     top = d2_ClipTop;
-    yy = y;
-    if (y + bh < top)
+    if (yy + bh < top)
       vis = 0;
-    if (y > d2_ClipBottom)
+    if (yy > d2_ClipBottom)
       vis = 0;
-    if (y < top) {
-      bh = top - y;
+    if (yy < top) {
+      bh = top - yy;
       yy = top;
     }
     if (yy + bh > d2_ClipBottom)
