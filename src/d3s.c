@@ -626,7 +626,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   unsigned int stride, step, rowskip;
   int x, z, zend, xend, xi, zi, k, r, nrows, ncx, w;
   int bz, bz1, bx, bx0, bx1;
-  float vcur, ucur, fstep, cxs, czs, fxc, vtop, vbot, ul, ur;
+  float vcur, ucur, fstep, cxs, czs, fxc, vtop, vbot, ul, ur, fh;
   float *pos, *uvp;
   D3VERTEX *vert, *vp, *tr, *bl, *br;
   D3TRI *poly;
@@ -679,8 +679,9 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
         p.z = (float)z * cz + o.z;
         for (zi = z; zi <= zend; zi += step) {
           for (xi = x, fxc = p.x; xi <= xend; xi += step) {
+            fh = (float)heights[zi * stride + xi];
             pos[0] = fxc;
-            pos[1] = (float)heights[zi * stride + xi] * cy + p.y;
+            pos[1] = fh * cy + p.y;
             pos[2] = p.z;
             vp->specular = color;
             vp->srcPos = pos;
@@ -751,7 +752,6 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
             ul = ur;
           }
           vtop += d[3];
-
         }
       }
       ucur = (float)((bx + 1) * g->n - x) * uv[1] + ucur;
