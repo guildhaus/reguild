@@ -6918,6 +6918,36 @@ the stack at every instruction.
   (c2fpu: `no fit (does not nest with tb)`); `P1.z = s` moved after `tb = atan2(..)`, `P3.z = s` after the rot angles
   (d3_SetupFrustum 98 -> 24 ins, padded size fixed; the frame is then 4 bytes bigger, open).
 
+### sv_MouseCamera (168 -> byte): C1 paren nodes, forwarded float copies, a CSE piece decided by statement order
+
+- **A global float copy `G2 = G1;` is forwarded**: a later `.. * G2` reads `[G1]`. The original read the copy
+  (`fmul [G2]`): a dword view of both (`#define G2W (*(int *)&G2)`, `G2W = G1W;`) is no float assignment and
+  is not forwarded. A same-type cast (`*(float *)&x`, also with volatile) folds back to `x` and changes nothing.
+- **Parentheses are C1 nodes, not only grouping**: `a - (int)(-b * c)` folds to `a + (int)(b * c)` (no fchs,
+  `add eax,[a]`); `a - (int)((-b) * c)` keeps `fld b; fchs; fmul c; .. sub`. A whole float sum in parentheses
+  (`x = ((p - q) * r + s);`) moved its fstp and the following `fstp st(0)` above a call's pushes.
+- **`fld st(0); fcomp` against `fcom`**: a 0 .. 1 clamp as two statements (`z = z > 1.0 ? 1.0 : z; z = z < 0.0
+  ? 0.0 : z;`) compares with `fcom`; nested into the call argument (`f((z = (z = G = e) > 1.0 ? 1.0 : z) < 0.0
+  ? 0.0 : z)`) both compares are `fld st(0); fcomp`.
+- **A local holding a global's short read (`my = dm_P.y`) against the read at each use**: without the local
+  VC6 hoists the CSE of the load to the top itself, and its priority falls below two constants' (the original's
+  bp for it, ebx / edi for 32000 / -32000). The same for `cam = d3_Camera` at the top: `d3_Camera->` in the
+  block, the CSE takes esi.
+- **A pointer to a global vector (`const float *ax = &d3_ZAxis; .. ax[2]`) against its fields
+  (`d3_ZAxis.z`)**: the same loads, but the field symbols get ids in another id block (c2ids `--keys`: ids
+  0x1e3.. against 0x2x), and the commutative sort of `m._33 * z` flips per row (the original: row 1 vector
+  first, row 2 matrix first).
+- **A CSE piece of a global load (`dm_L.ldown`) in a scratch register where the original reloads it at every
+  test, every probe of the CSE's sites, priorities and the flow's spelling = control**: c2trace showed the piece
+  in pass 3 with savings +2; a new proxy switch `C2SAVQ=N:-2` (the piece unprofitable) gave the original's top
+  but the release block still wrong, so the release block was the lever: its statement order. With
+  `ZSH = (dm_P.y - ZSY) * 0.004 + ZSH;` written right after `ZoomTurnOn = 0` (before `DragLastY = dm_P.y`), the
+  whole region was byte (the scratch picks then keep DragLastY in eax and subtract in ecx: `mov ecx,eax; sub
+  ecx,edx`). A 720-permutation `dcp try` of the block's statements found it; one restore-block order
+  (`di_MaxX, di_MaxY, di_MinX, di_MinY`) of 720 then fixed the last three loads' registers.
+- The sibling's (sv_ScrollCamera, byte) arm spelling `dst.x = v.x;` in each arm (not once after the if) gave
+  the arms' scratch picks.
+
 ### Float copies: fld / fstp vs integer moves
 
 - **Several fields hold the same value `g` and each is summed separately (`fld [b.x]; fadd f` per field, one
