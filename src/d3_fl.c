@@ -2234,10 +2234,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 6;
                   } else {
                     poly[0].flip = fl | 1;
-                    poly[0].v[1] = poly[1].v[2] = v1 + 1;
+                    poly[0].v[1] = v1 + 1;
                     poly[1].v[1] = v0 + 1;
-                    poly[0].v[0] = poly[1].v[0] = v0;
+                    poly[1].v[2] = v1 + 1;
+                    poly[0].v[0] = v0;
                     poly[0].v[2] = v1;
+                    poly[1].v[0] = v0;
                     poly[0].uv = (float *)((char *)d3fl_Jitter + jit) + 12;
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 18;
                   }
@@ -2303,7 +2305,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv[4] = f;
                     uv[5] = w;
                     D3FL_COPY_CV(np, pp, 0x28)
-                    pp->v[2] = v;
+                    poly[1].v[2] = v;
                     pp->uv = uv;
                     T.nbpUsed++;
                     uv += 6;
@@ -2318,7 +2320,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv[0] = f;
                     uv[1] = w;
                     D3FL_COPY_CV(np, pp, 0x28)
-                    pp->v[0] = v;
+                    poly[1].v[0] = v;
                     pp->uv = uv;
                     T.nbpUsed++;
                     uv += 6;
