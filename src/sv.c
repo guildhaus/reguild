@@ -2788,7 +2788,7 @@ int sv_MouseCamera(void) {
   D3VECTOR4 fwd;
   D3VECTOR4 v;
   D3SM *hm; /* the scene's height map */
-  const float *ax = (const float *)&d3_ZAxis;
+
 
   if (d3t_CamMoving != 0)
     return 0;
@@ -2906,8 +2906,8 @@ int sv_MouseCamera(void) {
         k = ai_OptionScrollSpeed * (1.0 / 16.5);
         v.x = (dm_P.x - sv_DragLastX) * k;
         v.y = -(float)(dm_P.y - sv_DragLastY) * k;
-        fwd.x = right._11 * ax[0] + right._21 * ax[1] + right._31 * ax[2];
-        fwd.z = right._13 * ax[0] + right._23 * ax[1] + right._33 * ax[2];
+        fwd.x = right._11 * d3_ZAxis.x + right._21 * d3_ZAxis.y + right._31 * d3_ZAxis.z;
+        fwd.z = right._13 * d3_ZAxis.x + right._23 * d3_ZAxis.y + right._33 * d3_ZAxis.z;
         fwd.y = 0.0f;
         if ((float)sqrt(fwd.x * fwd.x + fwd.z * fwd.z) <
             0.1f) { /* the view looks straight down: the matrix rows (0x527386) */
