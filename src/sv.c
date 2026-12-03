@@ -4294,7 +4294,8 @@ void sv_HoverPick(void) {
         if (ai_PickedChar->title == 0x1c &&
             (ai_PickedChar->flags1b4 & 1) != 0 &&
             (sv_PanelPerms & 0x800) != 0 && d3_CurrentScene != 0) {
-          txt_Format(d2_CaptionCopy, 0x414c, ai_PickedChar->id);
+          txt_Format(d2_CaptionCopy, TXT_NEV_GEHILFE_PRUEGEL,
+                     ai_PickedChar->id);
           d2_PointerLook = 0x2e;
         }
       }
@@ -5249,84 +5250,134 @@ void sv_SpeakPicked(void) {
         switch (c->jobKind) {
         case 0x49:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
-            txt_Format(text, util_Random(3) + 0x124a, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ANGRIFF_GEBAEUDE,
+                       r->owner, r);
           break;
         case 0x44:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
-            txt_Format(text, util_Random(3) + 0x1259, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_RAZZIA,
+                       r->owner, r);
           break;
         case 0x28:
-          txt_Format(text, util_Random(3) + 0x124d);
+          txt_Format(text, util_Random(3) +
+                               TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_BAUM_FAELLEN);
           break;
         case 0x3c:
           if ((c = gm_FindChar(job->u.id)) != 0)
-            txt_Format(text, util_Random(3) + 0x1253, c->id);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ENTFUEHRUNG,
+                       c->id);
           break;
         case 0x14:
           if (c->bld != 0) {
             if (ai_BTypes[c->bld->type].kind == ' ')
-              txt_Format(text, util_Random(3) + 0x1286);
+              txt_Format(
+                  text,
+                  util_Random(3) +
+                      TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SUCHEN_SCHNEIDER);
             else
-              txt_Format(text, util_Random(3) + 0x1256);
+              txt_Format(text,
+                         util_Random(3) +
+                             TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_KRAEUTERSUCHE);
           }
           break;
         case 0x19:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
-            txt_Format(text, util_Random(3) + 0x125c, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SABOTAGE,
+                       r->owner, r);
           break;
         case 0x62:
-          txt_Format(text, util_Random(3) + 0x125f);
+          txt_Format(text, util_Random(3) +
+                               TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SCHUTZGELD);
           break;
         case 0x18:
           if ((c = gm_FindChar(job->id4)) != 0)
-            txt_Format(text, util_Random(3) + 0x1262, c->id);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE,
+                       c->id);
           break;
         case 0x40:
           if ((r = gm_FindBuildingById(job->u.id)) != 0 && r->owner != 0xffff)
-            txt_Format(text, util_Random(3) + 0x1265, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE_GEBAEUDE,
+                       r->owner, r);
           break;
         case 0x43:
-          txt_Format(text, util_Random(3) + 0x1268);
+          txt_Format(text, util_Random(3) +
+                               TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_STREIFENGANG);
           break;
         case 0x61:
-          txt_Format(text, util_Random(3) + 0x126b);
+          txt_Format(text,
+                     util_Random(3) +
+                         TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_TASCHENDIEBSTAHL);
           break;
         case 0x48:
-          txt_Format(text, util_Random(3) + 0x126e);
+          txt_Format(
+              text, util_Random(3) +
+                        TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UEBERFALL_TRANSPORT);
           break;
         case 100:
           if ((r = gm_FindBuildingById(job->id2)) != 0)
-            txt_Format(text, util_Random(3) + 0x1271, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UEBERPRUEFUNG,
+                       r->owner, r);
           break;
         case 0x65:
-          txt_Format(text, util_Random(3) + 0x1274);
+          txt_Format(text,
+                     util_Random(3) +
+                         TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UMLANDSPATROUILLE);
           break;
         case 0x1a:
           if ((c = gm_FindChar(job->id3)) != 0)
-            txt_Format(text, util_Random(3) + 0x1277, c->id);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_VERPRUEGELN,
+                       c->id);
           break;
         case 0x3f:
         case 0x75:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
-            txt_Format(text, util_Random(3) + 0x1250, r->owner, r);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_EINBRUCH,
+                       r->owner, r);
           break;
         case 0x89:
           if ((c = gm_FindChar(job->id2)) != 0)
-            txt_Format(text, util_Random(3) + 0x127a, c->id);
+            txt_Format(text,
+                       util_Random(3) +
+                           TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ALTERN_LASSEN,
+                       c->id);
           break;
         case 0x8e:
-          txt_Format(text, util_Random(3) + 0x127d);
+          txt_Format(text, util_Random(3) +
+                               TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_VERSICHERUNG);
           break;
         case 0xa1:
-          txt_Format(text, util_Random(3) + 0x1280);
+          txt_Format(text, util_Random(3) +
+                               TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_BETTELN);
           break;
         case 0x8c:
           if (c->bld != 0) {
             cls = &ai_BTypes[c->bld->type];
             if (cls->kind == 0x1d)
-              txt_Format(text, util_Random(3) + 0x1283);
+              txt_Format(text,
+                         util_Random(3) +
+                             TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SUCHEN_KNOCHEN);
             else if (cls->kind == 0x1f)
-              txt_Format(text, util_Random(3) + 0x1289);
+              txt_Format(
+                  text, util_Random(3) +
+                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SUCHEN_ZIGEUNER);
           }
           break;
         default:
@@ -6773,7 +6824,8 @@ void sv_ChatConsole(void) {
       0, 0, 0xc5, txt_Ptrs[TXT_OPTIONEN_NETZWERK_CHAT_BUTTON], d2_LastWindow);
   d2_SetObjFont(w, 0x54);
   d2_SetForm(f, 2);
-  ed = d2_GetWinObj(f, 2, io_PrintText(0x1cc3, ch_EmptyName));
+  ed = d2_GetWinObj(
+      f, 2, io_PrintText(TXT_OPTIONEN_NETZWERK_CHAT_NACHRICHT, ch_EmptyName));
   d2_SetObjMax(ed, 0x60);
   while (sv_RunFrame(sv_ChatConsole, 0x657c7) != 0) {
     d2_SetForm(f, 1);
@@ -6981,7 +7033,7 @@ void sv_AdvanceGame(void) {
     cm_SpeedFactor = 4.9375f;
     f = d2_OpenForm(0, 0, "misc\\advancegame");
     d2_CentreViewWindows(f);
-    io_PrintText(0x82);
+    io_PrintText(TXT_RUNDEN_ENDE + 1);
     while (sv_RunFrame(sv_AdvanceGame, mask) != 0) {
       if (kb_Last != 0 || dm_L.lup != 0 || dm_L.rup != 0)
         sv_PopRequest = 1;

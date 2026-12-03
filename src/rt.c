@@ -733,10 +733,10 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
   w = d2_OpenForm(0, 0, "misc\\routing_settings");
   d2_CentreViewWindows(w);
   d2_SetForm(w, 1);
-  io_PrintText(0x42e2);
+  io_PrintText(TXT_ROUTING_SETTINGS);
   sl = d2_GetWinObj(w, 2, 0);
   d2_SetForm(w, 4);
-  io_PrintText(c->patrolOn + 0x42ec);
+  io_PrintText(c->patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
   d2_SetForm(w, 3);
   sv_ButtonRow(d2_LastWindow, 0, btns, 3,
                txt_Ptrs[TXT_ROUTING_BUTTONS_CONTINUE],
@@ -758,7 +758,7 @@ void rt_CartSettingsDialog(AIOBJ *c, LCMAPWIN *win) {
     if (dm_L.rup != 0 || d2_ClickedId != -1 && d2_PointerObj == ok)
       sv_PopRequest = 1;
     d2_SetForm(w, 4);
-    io_PrintText(c->patrolOn + 0x42ec);
+    io_PrintText(c->patrolOn + (TXT_ROUTING_SETTINGS_ACTIVE + 2));
     d2_SetCaption(toggle,
                   txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE_BUTTONS + c->patrolOn]);
     if (d2_ClickedId != -1) {
@@ -1127,7 +1127,7 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
         if (n > 0) {
           if (gm_CharCurrency(o, pl) < n * price) {
             io_TownDisplayName(ai_PlayerSlots[pl].name, name);
-            txt_Format(buf, 0x42f0, name, 0xc14, name, pl);
+            txt_Format(buf, TXT_ROUTE_CITY_NO_MONEY, name, 0xc14, name, pl);
             he_ShowNews(o->netId, -1, buf, 0, 0x5ef, ch_EmptyName);
           }
           cm_SendExSellObject(ci.stall->objId, st->objId, s[0], n, pl, price);

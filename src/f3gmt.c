@@ -2675,7 +2675,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
   k = (unsigned char *)ai_BTypes + bl->type * 0x24d;
   cm_BeginGroup("buy_building");
   if (bl->masterId != 0xffff) {
-    txt_Format(buf, 0x17e6, bl, ch->id, price);
+    txt_Format(buf, TXT_MN_GEBAEUDE_EVENT_VERKAUFT, bl, ch->id, price);
     he_MessageBoxQuickjump(ai_Chars[bl->masterId].netId, -1, buf, 0, 0x5ff,
                            bl->id, -1, 0, "_NACHRICHTEN_HS_30");
     cm_SendMoveGoodsUnchecked(ai_Chars[bl->masterId].netId, buyer, ai_OwnPlayer,
@@ -4914,7 +4914,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       for (i = 0; i < 0x300; i++) {
         c = &ai_Chars[i];
         if ((c->kind == 6 || c->kind == 7) && c->netId != dead->netId) {
-          txt_Format(t1, 0x1c4d, dead->id);
+          txt_Format(t1, TXT_NEV_DYNASTIE_TOD, dead->id);
           he_ShowNews(c->netId, -1, t1, 0, 0x5fe, "_NACHRICHTEN_HS_70");
         }
       }
@@ -4924,7 +4924,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       for (j = 0; j < 8; j++) {
         if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
             ai_Chars[i].relatives[j] == dead->netId) {
-          txt_Format(t1, 0x1c4e, dead->id);
+          txt_Format(t1, TXT_NEV_DYNASTIE_MITGLIED_TOD, dead->id);
           he_ShowNews(ai_Chars[i].netId, -1, t1, 0, 0x5f4,
                       "_NACHRICHTEN_HS_63");
           i = 0x300;
@@ -4933,14 +4933,14 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
     }
     return;
   }
-  txt_Format(t2, 0x1c4a, dead->id);
+  txt_Format(t2, TXT_NEV_ERBE, dead->id);
   if (n != 0) {
-    txt_Format(t1, 0x1c4b);
+    txt_Format(t1, TXT_NEV_ERBE + 1);
     strcat(t2, t1);
     for (i = 0; i < n; i++) {
       if (i >= 6) {
         if (i < n) {
-          txt_Format(t1, 0xb6, n - i);
+          txt_Format(t1, TXT_M_VERSCHIEDENE_WEITERE_GEBAEUDE, n - i);
           strcat(t2, t1);
         }
         break;
@@ -4950,7 +4950,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       strcat(t2, t1);
     }
   }
-  txt_Format(t1, 0x1c4c, gm_CharSumAmounts(dead));
+  txt_Format(t1, TXT_NEV_ERBE + 2, gm_CharSumAmounts(dead));
   strcat(t2, t1);
   he_ShowNews(heir->netId, -1, t2, 1, 0x5ff, "_NACHRICHTEN_HS_63");
 }
@@ -5093,7 +5093,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
     }
     cm_SendFieldValues();
   }
-  txt_Format(out, 0x1c4f, c->id, gm_PlayerFactor(0x5dc, ai_OwnPlayer));
+  txt_Format(out, TXT_NEV_TOD_NET, c->id, gm_PlayerFactor(0x5dc, ai_OwnPlayer));
   if (best != 0) {
     char buf[0x800];
 
@@ -5110,7 +5110,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
   if (n != 0) {
     char buf[0x800];
 
-    txt_Format(buf, 0x1c50);
+    txt_Format(buf, TXT_NEV_TOD_NET + 1);
     strcat(out, buf);
     for (i = 0; i < n; i++) {
       if (i >= 6)
@@ -5119,7 +5119,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
       strcat(out, buf);
     }
     if (i < n) {
-      txt_Format(buf, 0xb6, n - i);
+      txt_Format(buf, TXT_M_VERSCHIEDENE_WEITERE_GEBAEUDE, n - i);
       strcat(out, buf);
     }
   }
@@ -6669,7 +6669,7 @@ int gm_IsBankrupt(AICHAR *p, int n) {
   share = (int)(0.07f * rest);
   if (!(abs((int)money) / rest > 0.07))
     return 0;
-  txt_Format(msg, 0x42c3);
+  txt_Format(msg, TXT_UEBERSCHULDET);
   got = ai_LiquidateAssets(c->netId, c, share, msg);
   he_ShowNews(c->netId, c->netId, msg, 1, 0x5ff, "_NACHRICHTEN_HS_69");
   return got <= share / 2;
@@ -7409,7 +7409,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
         d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
-          io_PrintText(gm_TreeNodes[i].id * 2 + 0x9a8);
+          io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else if (state == 2) {
         gm_TreeNodes[i].l[0] =
             d2_CreateChildWindow(gm_TreeNodes[i].x - 4, gm_TreeNodes[i].y - 4,
@@ -7430,7 +7430,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
         d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
-          io_PrintText(gm_TreeNodes[i].id * 2 + 0x9a8);
+          io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else {
         gm_TreeNodes[i].l[0] =
             d2_CreateChildWindow(gm_TreeNodes[i].x - 4, gm_TreeNodes[i].y - 4,
@@ -7451,7 +7451,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
         d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
-          io_PrintText(gm_TreeNodes[i].id * 2 + 0x9a8);
+          io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         d2_Objs[gm_TreeNodes[i].l[2]].hitTestable = 1;
       }
       d2_LastWindow = saved;
@@ -7742,10 +7742,10 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
       c = &ai_Chars[i];
       if (c->kind == 6 || c->kind == 7) {
         if (c->id != bld->owner) {
-          txt_Format(other, 0x1c52, bld->owner, bld);
+          txt_Format(other, TXT_NEV_GEBAEUDE_ZERSTOERT, bld->owner, bld);
           he_ShowNews(c->netId, -1, other, 0, 0x5fe, "_NACHRICHTEN_HS_67");
         } else {
-          txt_Format(own, 0x1c53, bld);
+          txt_Format(own, TXT_NEV_GEBAEUDE_ZERSTOERT + 1, bld);
           he_ShowNews(c->netId, -1, own, 0, 0x5fe, "_NACHRICHTEN_HS_66");
         }
       }

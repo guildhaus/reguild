@@ -827,9 +827,9 @@ void ai_CannonShotResults(CANNONSCENE *sc) {
             io_PrintText((intptr_t)"$C");
           w = bld->owner;
           if (w == 0xffff || (void *)&ai_Chars[w] == (void *)ai_PlayerChar)
-            io_PrintText(0x406c, bld, v);
+            io_PrintText(TXT_MN_KANONE_FEEDBACK, bld, v);
           else
-            io_PrintText(0x406d, (int)w, bld, v);
+            io_PrintText(TXT_MN_KANONE_FEEDBACK + 1, (int)w, bld, v);
           n++;
         }
         if (n != 0) {
@@ -842,7 +842,7 @@ void ai_CannonShotResults(CANNONSCENE *sc) {
           ai_ShotDirty = 0;
           ai_ShotTable[rec].id = -1;
           io_PrintText((intptr_t)"$C");
-          io_PrintText(0x406e);
+          io_PrintText(TXT_MN_KANONE_FEEDBACK + 2);
           d2_SetViewEnabled(sc->win74, 1);
           return;
         }
@@ -1410,7 +1410,7 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
              txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE + 2],
              txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
-  i = io_PrintText(0x4024);
+  i = io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_CMD);
   btnPay = d2_GetWinObj(win, 3, i);
   btnLeave = d2_GetWinObj(win, 3, i + 1);
   d2_ClickedId = -1;
@@ -1420,9 +1420,9 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x401e, 0x401c);
+    io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION, 0x401c);
     amount = v[i];
-    io_PrintText(0x401f, amount);
+    io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION + 1, amount);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
@@ -1533,7 +1533,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
              txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE + 2],
              txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
-  k = io_PrintText(0x4014);
+  k = io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_CMD);
   btnPay = d2_GetWinObj(win, 3, k);
   btnLeave = d2_GetWinObj(win, 3, k + 1);
   d2_ClickedId = -1;
@@ -1543,8 +1543,8 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x400e, 0x400c, p->id);
-    io_PrintText(0x400f, amt[i], cost[i]);
+    io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION, 0x400c, p->id);
+    io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION + 1, amt[i], cost[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
@@ -1656,7 +1656,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
              txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE + 2],
              txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
-  k = io_PrintText(0x4003);
+  k = io_PrintText(TXT_MN_VERGIFTEN_CMD);
   btnPay = d2_GetWinObj(win, 3, k);
   btnLeave = d2_GetWinObj(win, 3, k + 1);
   d2_ClickedId = -1;
@@ -1666,8 +1666,8 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x3ffd, 0x3ffb, p->id, n);
-    io_PrintText(0x3ffe, amt[i]);
+    io_PrintText(TXT_MN_VERGIFTEN_ACTION, 0x3ffb, p->id, n);
+    io_PrintText(TXT_MN_VERGIFTEN_ACTION + 1, amt[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
@@ -1748,7 +1748,7 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
   p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_SCHLEICHENDE_LAEHMUNG_2D_AUSWAHL], 0,
                     0);
   if (!he_NoEvent9bFor(p)) {
-    txt_Format(text, 0x4030, p->id);
+    txt_Format(text, TXT_MN_SCHLEICHENDE_LAEHMUNG_BEREITS_GELAEHMT, p->id);
     sv_MessageBox((intptr_t)text, 0);
     return;
   }
@@ -1762,9 +1762,9 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x402e, 0x402b, price, p->id);
+  io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_ACTION, 0x402b, price, p->id);
   d2_SetForm(win, 2);
-  k = io_PrintText(0x402f);
+  k = io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_CMD);
   btnPay = d2_GetWinObj(win, 2, k);
   btnLeave = d2_GetWinObj(win, 2, k + 1);
   d2_ClickedId = -1;
@@ -1920,9 +1920,10 @@ void ai_UnlockRoomWindow(AIBLD *rec, AIOBJ *room) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x407d, 0x4171, price);
+  io_PrintText(TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE_ACTION, 0x4171,
+               price);
   d2_SetForm(win, 2);
-  k = io_PrintText(0x407e);
+  k = io_PrintText(TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE_CMD);
   btnPay = d2_GetWinObj(win, 2, k);
   btnLeave = d2_GetWinObj(win, 2, k + 1);
   do {

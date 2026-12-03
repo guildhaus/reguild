@@ -222,13 +222,13 @@ void cm_TallyStack(int a, int b, int c) {
 
   if (b != 0) {
     d2_RemoveWindowObjects(d2_LastWindow, 1);
-    txt_Format(buf, 0x12d3);
+    txt_Format(buf, TXT_ABSETZUNG_ABSTIMMEN_STATUS);
     o = d2_CreateWinText(0, 0x20, buf, d2_LastWindow);
     d2_SetObjFont(o, 0x54);
-    txt_Format(buf, 0x12d4);
+    txt_Format(buf, TXT_ABSETZUNG_ABSTIMMEN_STATUS + 1);
     o = d2_CreateWinText(0, 0x3e, buf, d2_LastWindow);
     d2_SetObjFont(o, 0x54);
-    txt_Format(buf, 0x12d5);
+    txt_Format(buf, TXT_ABSETZUNG_ABSTIMMEN_STATUS + 2);
     o = d2_CreateWinText(0, 0x2f, buf, d2_LastWindow);
     d2_SetObjFont(o, 0x54);
     cm_TallyYes = 0;
@@ -409,9 +409,9 @@ void cm_RunCouncilSession(G28REC *a) {
       d2_SetViewEnabled(view, 1);
       d2_SetForm(view, 0);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(0x12c4);
-      io_PrintText(0x12c5, kind + 0x12a9, kind + 0x12bb, challenger->id,
-                   holder->id);
+      io_PrintText(TXT_ABSETZUNG_UEBERSCHRIFT);
+      io_PrintText(TXT_ABSETZUNG_INTRO, kind + 0x12a9, kind + 0x12bb,
+                   challenger->id, holder->id);
       cm_RunSceneTicks(0x9c4);
       d2_SetForm(viewBottom, 0);
       d2_RemoveWindowObjects(d2_LastWindow, 1);
@@ -451,31 +451,40 @@ void cm_RunCouncilSession(G28REC *a) {
         d2_SetForm(view, 0);
         d2_Objs[holderRows[i].ctl[0]].highlighted = 1;
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x12c7, c->id);
+        io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC, c->id);
         cm_RunSceneTicks(0x3e8);
         d2_SetForm(view, 0);
         if (s->session.answer == 0) {
           cm_QueueVoice(c->id, bankDepose, "_ABSETZEN_JA", cm_Random(4), 100);
-          io_PrintText(0x12c8);
+          io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_JA);
           if (s->session.click == 1)
-            io_PrintText(0x12cb + cm_Random(2), challenger->id);
+            io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_KOMMENTARE_GUNST_PRO +
+                             cm_Random(2),
+                         challenger->id);
           else if (s->session.click == 2)
-            io_PrintText(0x12cf + cm_Random(2), challenger->id);
+            io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_KOMMENTARE_RHETORIK_PRO +
+                             cm_Random(2),
+                         challenger->id);
           d2_SetForm(viewTop, 2);
           cm_TallyStack(d2_LastWindow, 0, 0);
         } else if (s->session.answer == 1) {
           cm_QueueVoice(c->id, bankDepose, "_ABSETZEN_NEIN", cm_Random(4), 100);
-          io_PrintText(0x12ca);
+          io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_NEIN);
           if (s->session.click == 1)
-            io_PrintText(0x12cd + cm_Random(2), holder->id, challenger->id);
+            io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_KOMMENTARE_GUNST_CONTRA +
+                             cm_Random(2),
+                         holder->id, challenger->id);
           else if (s->session.click == 2)
-            io_PrintText(0x12d1 + cm_Random(2), holder->id);
+            io_PrintText(
+                TXT_ABSETZUNG_ABSTIMMEN_NPC_KOMMENTARE_RHETORIK_CONTRA +
+                    cm_Random(2),
+                holder->id);
           d2_SetForm(viewTop, 2);
           cm_TallyStack(d2_LastWindow, 0, 1);
         } else {
           cm_QueueVoice(c->id, bankDepose, "_ABSETZEN_ENTHALTUNG", cm_Random(4),
                         100);
-          io_PrintText(0x12c9);
+          io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC_ENTHALTUNG);
           d2_SetForm(viewTop, 2);
           cm_TallyStack(d2_LastWindow, 0, 2);
         }
@@ -488,7 +497,8 @@ void cm_RunCouncilSession(G28REC *a) {
                       cm_Random(3), 100);
         d2_SetForm(view, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x12d6, tally[0], tally[1], holder->id);
+        io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_ERGEBNIS_ABGESETZT, tally[0],
+                     tally[1], holder->id);
         cm_RunSceneTicks(0xfa0);
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           for (i = 0; i < nh; i++) {
@@ -512,7 +522,8 @@ void cm_RunCouncilSession(G28REC *a) {
                       cm_Random(3), 100);
         d2_SetForm(view, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x12d7, tally[0], tally[1], holder->id, holder->id);
+        io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_ERGEBNIS_NEIN, tally[0], tally[1],
+                     holder->id, holder->id);
         cm_RunSceneTicks(0xfa0);
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           for (i = 0; i < nh; i++) {
@@ -618,11 +629,12 @@ void cm_RunCouncilSession(G28REC *a) {
       d2_SetViewEnabled(view, 1);
       d2_SetForm(view, 0);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(0x12d8);
-      io_PrintText(0x12d9, kind + 0x12a9, kind + 0x12bb,
+      io_PrintText(TXT_AMTSWAHL_UEBERSCHRIFT);
+      io_PrintText(TXT_AMTSWAHL_INTRO, kind + 0x12a9, kind + 0x12bb,
                    offices[j].kind + 0x253);
       for (i = 0; i < napp; i++)
-        io_PrintText(0x12db, applicants[i]->id, applicants[i]->id);
+        io_PrintText(TXT_AMTSWAHL_LISTE_NPCENTSCHEID, applicants[i]->id,
+                     applicants[i]->id);
       cm_RunSceneTicks(0x9c4);
       d2_SetForm(viewBottom, 0);
       d2_RemoveWindowObjects(d2_LastWindow, 1);
@@ -650,7 +662,8 @@ void cm_RunCouncilSession(G28REC *a) {
         d2_Objs[applicantRows[0].ctl[0]].highlighted = 1;
         d2_SetForm(view, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x12e0, applicants[0]->id, offices[j].kind + 0x253);
+        io_PrintText(TXT_AMTSWAHL_ERGEBNIS_NUR_EIN_BEWERBER, applicants[0]->id,
+                     offices[j].kind + 0x253);
         cm_RunSceneTicks(0xfa0);
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           slot =
@@ -664,10 +677,11 @@ void cm_RunCouncilSession(G28REC *a) {
         cm_QueueVoice(-8, bankElect, "_ERGEBNIS", 1, 100);
         d2_SetForm(view, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x12e1);
+        io_PrintText(TXT_AMTSWAHL_ERGEBNIS_KEINE_ERNENNER_VORHANDEN);
         cm_RunSceneTicks(0x3e8);
         d2_Objs[applicantRows[r].ctl[0]].highlighted = 1;
-        io_PrintText(0x12e2, applicants[r]->id);
+        io_PrintText(TXT_AMTSWAHL_ERGEBNIS_KEINE_ERNENNER_VORHANDEN + 1,
+                     applicants[r]->id);
         cm_RunSceneTicks(0xfa0);
         if (a->host == ai_Chars[ai_PlayerId].netId) {
           slot =
@@ -689,14 +703,14 @@ void cm_RunCouncilSession(G28REC *a) {
                 d2_Objs[holderRows[i].ctl[0]].highlighted = 1;
                 d2_SetForm(view, 0);
                 io_PrintText((intptr_t)"$C");
-                io_PrintText(0x12de, holders[i]->id);
+                io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_NPC, holders[i]->id);
                 votes[e]++;
                 cm_RunSceneTicks(0x3e8);
                 d2_Objs[applicantRows[e].ctl[0]].highlighted = 1;
                 d2_SetForm(viewLeft, e + 1);
                 cm_StackPicture(e + 1, &applicantRows[e]);
                 d2_SetForm(view, 0);
-                io_PrintText(0x12df, applicants[e]->id);
+                io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_NPC + 1, applicants[e]->id);
                 cm_RunSceneTicks(0xfa0);
                 d2_Objs[holderRows[i].ctl[0]].highlighted = 0;
                 d2_Objs[applicantRows[e].ctl[0]].highlighted = 0;
@@ -723,7 +737,8 @@ void cm_RunCouncilSession(G28REC *a) {
             cm_QueueVoice(-8, bankElect, "_ERGEBNIS", 3, 100);
             d2_SetForm(view, 0);
             io_PrintText((intptr_t)"$C");
-            io_PrintText(0x12e5, offices[j].kind + 0x253, applicants[win]->id);
+            io_PrintText(TXT_AMTSWAHL_ERGEBNIS_MEHRHEIT,
+                         offices[j].kind + 0x253, applicants[win]->id);
             cm_RunSceneTicks(0xfa0);
             if (a->host == ai_Chars[ai_PlayerId].netId) {
               slot = amt_SendOfficeMessage(offices[j].idx, applicants[win], 0,
@@ -743,10 +758,10 @@ void cm_RunCouncilSession(G28REC *a) {
           cm_QueueVoice(-8, bankElect, "_ERGEBNIS", 2, 100);
           d2_SetForm(view, 0);
           io_PrintText((intptr_t)"$C");
-          io_PrintText(0x12e3);
+          io_PrintText(TXT_AMTSWAHL_ERGEBNIS_PATT);
           cm_RunSceneTicks(0x3e8);
           d2_Objs[applicantRows[win].ctl[0]].highlighted = 1;
-          io_PrintText(0x12e4, applicants[win]->id);
+          io_PrintText(TXT_AMTSWAHL_ERGEBNIS_PATT + 1, applicants[win]->id);
           cm_RunSceneTicks(0xfa0);
           if (a->host == ai_Chars[ai_PlayerId].netId) {
             slot = amt_SendOfficeMessage(offices[j].idx, applicants[win], 0, 1,
@@ -793,7 +808,7 @@ int cm_AskDeposeVote(AICHAR *a, AICHAR *b, AICHAR *c, int *out) {
   v = d2_OpenForm(0, 0, "cutscenes\\sitzungen");
   d2_PlaceMainWindow(v, 1);
   d2_SetForm(v, 0);
-  r = io_PrintText(0x12c6, b->id, a->id);
+  r = io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_SPIELER, b->id, a->id);
   b1 = d2_GetWinObj(v, 0, r);
   d2_GetWinObj(v, 0, r + 1);
   b3 = d2_GetWinObj(v, 0, r + 2);
@@ -848,9 +863,11 @@ int cm_AskElectVote(unsigned char office, AICHAR *b, int *ids, int *click) {
   d2_PlaceMainWindow(view, 1);
   d2_SetForm(view, 0);
   if (k < 2)
-    io_PrintText(0x12dc, b->id, b->id, rec.kind + 0x253);
+    io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_SPIELER_EINZIGER_ERNENNER, b->id, b->id,
+                 rec.kind + 0x253);
   else
-    io_PrintText(0x12dd, b->id, b->id, rec.kind + 0x253);
+    io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_SPIELER_MEHRERE_ERNENNER, b->id, b->id,
+                 rec.kind + 0x253);
   for (i = 0; i < n; i++)
     btn[i] = d2_GetWinObj(view, 0,
                           io_PrintText((intptr_t)"%ia[%1N3]$A", cand[i]->id));
@@ -1050,28 +1067,28 @@ int cm_CheckTrial(G28REC *p) {
   if (code == 0) {
     txt_Format(intro, (intptr_t)"%s", 0x11d7);
     if (c0->kind == 6 || c0->kind == 7) {
-      txt_Format(msg, 0x11d0, c1->id);
+      txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_ANKLAEGER, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c0, p, msg, ch_EmptyName);
     }
     if (c1->kind == 6 || c1->kind == 7) {
-      txt_Format(msg, 0x11d1, c0->id);
+      txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_ANGEKLAGTER, c0->id);
       strcat(msg, intro);
       cm_SendPartyNote(c1, p, msg, ch_EmptyName);
     }
     if (c2->kind == 6 || c2->kind == 7) {
-      txt_Format(msg, 0x11d2, c0->id, c1->id);
+      txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_RICHTER, c0->id, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c2, p, msg, ch_EmptyName);
     }
-    txt_Format(msg, 0x11d3, c0->id, c1->id);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_BEISITZER, c0->id, c1->id);
     strcat(msg, intro);
     if (c3->kind == 6 || c3->kind == 7)
       cm_SendPartyNote(c3, p, msg, ch_EmptyName);
     if (c4->kind == 6 || c4->kind == 7)
       cm_SendPartyNote(c4, p, msg, ch_EmptyName);
     if (c5 != 0 && (c5->kind == 6 || c5->kind == 7)) {
-      txt_Format(msg, 0x11d5, c0->id, c1->id);
+      txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_OK_FOLTERKNECHT, c0->id, c1->id);
       strcat(msg, intro);
       cm_SendPartyNote(c5, p, msg, ch_EmptyName);
     }
@@ -1079,25 +1096,25 @@ int cm_CheckTrial(G28REC *p) {
   }
   switch (code) {
   case 1:
-    txt_Format(msg, 0x11d8);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCEL_ANKLAEGER);
     break;
   case 2:
-    txt_Format(msg, 0x11d9);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCEL_ANGEKLAGTER);
     break;
   case 3:
-    txt_Format(msg, 0x11da);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCEL_RICHTER);
     break;
   case 4:
-    txt_Format(msg, 0x11db);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCEL_BEISITZER);
     break;
   case 5:
-    txt_Format(msg, 0x11dc);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCEL_FOLTERKNECHT);
     break;
   case 6:
-    txt_Format(msg, 0x11df, held->id);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCELCAPTURED, held->id);
     break;
   case 7:
-    txt_Format(msg, 0x11de, held->id);
+    txt_Format(msg, TXT_CUTSCENES_MB_PROZESS_CANCELJAIL, held->id);
     break;
   }
   if (c0 != 0 && c0 != held && (c0->kind == 6 || c0->kind == 7))
@@ -1212,7 +1229,7 @@ void cm_RunTrial(G28REC *m) {
      C1 ids move the strcpy(pathEnd, files[sel]) sum's temporary over the 0x400 key wrap (c2ids:
      temp#3fe -> 0x420, the store [edx+eax]) and settle the reload order at the torture join */
   if (0)
-    io_PrintText(0x14ba, c1->id, ncrimes);
+    io_PrintText(TXT_PROZESS_3, c1->id, ncrimes);
   c0 = gm_FindChar(m->members[0]);
   if (c0 == 0)
     return;
@@ -1262,19 +1279,19 @@ void cm_RunTrial(G28REC *m) {
                    ch_EmptyName);
   cm_SetViewEnabled(cm_TextBox, 1);
   d2_SetForm(cm_TextBox, 0);
-  io_PrintText(0x1491);
+  io_PrintText(TXT_PROZESS_1 + 3);
   h = cm_PlayVoice(c2->id, bankTrial, "_PROZESS_NEU", 5);
   CM_WAIT_VOICE(h);
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1492, c0->id, c1->id, c0->id);
+  io_PrintText(TXT_PROZESS_1 + 4, c0->id, c1->id, c0->id);
   cm_WaitTicks(4);
 
   /* the accuser states the charge */
   ev = cm_StartEventArg("cutscenes\\prozess\\prozess-klaeger.esc", "1");
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1499, c1->id);
+  io_PrintText(TXT_PROZESS_2, c1->id);
   h = cm_PlayVoice(c0->id, bankTrial, "_PROZESS_NEU", c1->sex == 1);
   CM_WAIT_VOICE(h);
   cm_WaitEvent(ev);
@@ -1328,7 +1345,7 @@ void cm_RunTrial(G28REC *m) {
   /* the plea of the accused */
   cm_StartEventArg("cutscenes\\prozess\\prozess-richter-reden.esc",
                    ch_EmptyName);
-  io_PrintText(0x14ba, c1->id, ncrimes);
+  io_PrintText(TXT_PROZESS_3, c1->id, ncrimes);
   h = cm_PlayVoice(c2->id, bankTrial, "_PROZESS_NEU", (c1->sex != 0) + 2);
   CM_WAIT_VOICE(h);
   d2_SetForm(cm_TextBox, 0);
@@ -1352,13 +1369,13 @@ void cm_RunTrial(G28REC *m) {
     plan.plea = plea;
     bankPlea = cm_LoadVoiceBank("PROZESS_3_SCHULDIG.sbf", 0);
     cm_QueueVoice(c1->id, bankPlea, "_PROZESS_3_SCHULDIG", 0, 0);
-    io_PrintText(0x14bd, c1->id, 0x14be);
+    io_PrintText(TXT_PROZESS_3 + 3, c1->id, 0x14be);
   } else {
     plan.mode = 4;
     plan.plea = 0;
     bankPlea = cm_LoadVoiceBank("PROZESS_3_NICHT_SCHULDIG.sbf", 0);
     cm_QueueVoice(c1->id, bankPlea, "_PROZESS_3_NICHT_SCHULDIG", 0, 0);
-    io_PrintText(0x14bd, c1->id, 0x14c4);
+    io_PrintText(TXT_PROZESS_3 + 3, c1->id, 0x14c4);
     if (c5 != 0 && ncrimes > 2)
       plan.mode = 1;
   }
@@ -1373,7 +1390,7 @@ void cm_RunTrial(G28REC *m) {
     plan.rating30 = ai_WealthRatingHalf(c0, c1);
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x14ca, c0->id, c1->id, plan.rating30);
+    io_PrintText(TXT_PROZESS_4, c0->id, c1->id, plan.rating30);
     cm_WaitTicks(4);
     ev = cm_StartEventArg("cutscenes\\prozess\\prozess-folter-1.esc",
                           ch_EmptyName);
@@ -1395,7 +1412,7 @@ void cm_RunTrial(G28REC *m) {
       bankF2 = cm_LoadVoiceBank("PROZESS_4_FOLTER_2.sbf", 0);
       cm_QueueVoice(c0->id, bankF1, "_PROZESS_4_FOLTER_1", j, 0x32);
       cm_QueueVoice(c0->id, bankF2, "_PROZESS_4_FOLTER_2", k, 0x12c);
-      io_PrintText(0x14d9);
+      io_PrintText(TXT_PROZESS_4_YES);
       cm_WaitTicks(1);
       io_PrintText((intptr_t)"$C");
       ev = cm_StartEventArg("cutscenes\\prozess\\prozess-folter-3.esc",
@@ -1404,7 +1421,7 @@ void cm_RunTrial(G28REC *m) {
     } else {
       ev = cm_StartEventArg("cutscenes\\prozess\\prozess-folter-2.esc",
                             ch_EmptyName);
-      io_PrintText(0x14d8);
+      io_PrintText(TXT_PROZESS_4_NO);
       plan.tortured = 0;
     }
     cm_WaitTicks(4);
@@ -1456,7 +1473,7 @@ void cm_RunTrial(G28REC *m) {
       cm_SetViewEnabled(cm_TextBox, 1);
       d2_SetForm(cm_TextBox, 0);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(0x14dd, c0->id, 0xb20 + sel * 2);
+      io_PrintText(TXT_PROZESS_5 + 3, c0->id, 0xb20 + sel * 2);
       cm_WaitTicks(4);
       d2_SetForm(cm_TextBox, 0);
       io_PrintText((intptr_t)"$C");
@@ -1481,7 +1498,7 @@ void cm_RunTrial(G28REC *m) {
       cm_SetViewEnabled(cm_TextBox, 1);
       d2_SetForm(cm_TextBox, 0);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(0x14e4);
+      io_PrintText(TXT_PROZESS_5_FOLTER1);
       h = cm_PlayVoice(c2->id, bankTrial, "_PROZESS_NEU", 4);
       CM_WAIT_VOICE(h);
       strcpy(pathEnd, files[sel]);
@@ -1495,7 +1512,7 @@ void cm_RunTrial(G28REC *m) {
       k = cm_Random(5);
       cm_QueueVoice(c0->id, bankT2, buf, k, 0x320);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(0x14ec, texts[sel] + k);
+      io_PrintText(TXT_PROZESS_5_FOLTER2_KOMMANDOS, texts[sel] + k);
       cm_WaitTicks(5);
       cm_SetViewEnabled(cm_TextBox, 0);
       ai_PlanRollTries(&plan);
@@ -1508,7 +1525,7 @@ void cm_RunTrial(G28REC *m) {
         cm_SetViewEnabled(cm_TextBox, 1);
         d2_SetForm(cm_TextBox, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x14e6 + k);
+        io_PrintText(TXT_PROZESS_5_FOLTER2_UNSCHULDSBETEUERUNG + k);
         cm_QueueVoice(c1->id, bankT4, "_PROZESS_5_FOLTER2_UNSCHULDSBETEUERUNG",
                       k, 0x1f4);
         cm_WaitTicks(5);
@@ -1519,9 +1536,9 @@ void cm_RunTrial(G28REC *m) {
         cm_SetViewEnabled(cm_TextBox, 1);
         d2_SetForm(cm_TextBox, 0);
         io_PrintText((intptr_t)"$C");
-        io_PrintText(0x1514 + k);
+        io_PrintText(TXT_PROZESS_5_FOLTER2_WEITER_OPFER_SPRUCH + k);
         io_PrintText((intptr_t)"$N");
-        io_PrintText(0x1510);
+        io_PrintText(TXT_PROZESS_5_FOLTER2_WEITER);
         cm_WaitTicks(4);
         confessed = 1;
       }
@@ -1533,10 +1550,10 @@ void cm_RunTrial(G28REC *m) {
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
     if (plan.success == 0) {
-      io_PrintText(0x151f, c1->id, c0->id);
+      io_PrintText(TXT_PROZESS_5_FOLTER3 + 1, c1->id, c0->id);
       plan.score *= 0.8f;
     } else {
-      io_PrintText(0x151e, c1->id, c0->id);
+      io_PrintText(TXT_PROZESS_5_FOLTER3, c1->id, c0->id);
       plan.score *= 1.1f;
     }
     cm_WaitTicks(4);
@@ -1558,10 +1575,10 @@ void cm_RunTrial(G28REC *m) {
                      ch_EmptyName);
     if (confessed != 0) {
       cm_QueueVoice(c2->id, bankV, "_PROZESS_6_FOLTERERGEBNIS", 0, 100);
-      io_PrintText(0x1520, c1->id, 0x1521);
+      io_PrintText(TXT_PROZESS_6_FOLTERERGEBNIS, c1->id, 0x1521);
     } else {
       cm_QueueVoice(c2->id, bankV, "_PROZESS_6_FOLTERERGEBNIS", 1, 100);
-      io_PrintText(0x1520, c1->id, 0x1522);
+      io_PrintText(TXT_PROZESS_6_FOLTERERGEBNIS, c1->id, 0x1522);
     }
     cm_WaitTicks(4);
   }
@@ -1573,7 +1590,7 @@ void cm_RunTrial(G28REC *m) {
                    ch_EmptyName);
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1523);
+  io_PrintText(TXT_PROZESS_6_ANKUENDIGUNG);
   cm_WaitTicks(4);
   cm_StartEventArg("cutscenes\\prozess\\prozess-richter.esc", "1");
   cm_StartEventArg("cutscenes\\prozess\\prozess-beisitzer1.esc", "1");
@@ -1588,12 +1605,12 @@ void cm_RunTrial(G28REC *m) {
   cm_SetViewEnabled(cm_TextBox, 1);
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1528, c2->id);
+  io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_NICHTSPIELER, c2->id);
   cm_WaitTicks(2);
   votes = cm_CutInfos[i].session.answer;
   cm_QueueVoice(c2->id, bankE, "_PROZESS_6_ABSTIMMUNG_ERGEBNISSE",
                 cm_Random(3) + cm_CutInfos[i].session.answer * 3, 100);
-  io_PrintText(0x152c + votes);
+  io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_ERGEBNISSE + votes);
   cm_WaitTicks(2);
   cm_StartEventArg("cutscenes\\prozess\\prozess-richter.esc", "1");
   cm_StartEventArg("cutscenes\\prozess\\prozess-beisitzer1.esc", "1");
@@ -1608,9 +1625,9 @@ void cm_RunTrial(G28REC *m) {
     d2_SetForm(cm_TextBox, 0);
     assessor = gm_FindChar(plan.ids[3]);
     io_PrintText((intptr_t)"$N");
-    io_PrintText(0x1528, assessor->id);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_NICHTSPIELER, assessor->id);
     cm_WaitTicks(2);
-    io_PrintText(0x152c + vote);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_ERGEBNISSE + vote);
     cm_QueueVoice(c3->id, bankE, "_PROZESS_6_ABSTIMMUNG_ERGEBNISSE",
                   cm_Random(3) + cm_CutInfos[i + 1].session.answer * 3, 100);
     cm_WaitTicks(2);
@@ -1627,9 +1644,9 @@ void cm_RunTrial(G28REC *m) {
     d2_SetForm(cm_TextBox, 0);
     assessor = gm_FindChar(plan.ids[4]);
     io_PrintText((intptr_t)"$N");
-    io_PrintText(0x1528, assessor->id);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_NICHTSPIELER, assessor->id);
     cm_WaitTicks(2);
-    io_PrintText(0x152c + vote);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_ERGEBNISSE + vote);
     cm_QueueVoice(c4->id, bankE, "_PROZESS_6_ABSTIMMUNG_ERGEBNISSE",
                   cm_Random(3) + cm_CutInfos[i + 2].session.answer * 3, 100);
     cm_WaitTicks(2);
@@ -1659,8 +1676,8 @@ void cm_RunTrial(G28REC *m) {
     cm_SetViewEnabled(cm_TextBox, 1);
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x152f, c1->id);
-    io_PrintText(0x1530);
+    io_PrintText(TXT_PROZESS_7_SCHULDIG, c1->id);
+    io_PrintText(TXT_PROZESS_7_SCHULDIG + 1);
     /* @original the three verdict voices pass the sex test masked with & 1 (xor; cmp; sete; and reg,1), the other sex tests of this function do not */
     cm_QueueVoice(c2->id, bankVerdict, "_PROZESS_7_SCHULDIG",
                   (c1->sex == 1) & 1, 100);
@@ -1682,7 +1699,7 @@ void cm_RunTrial(G28REC *m) {
     cm_QueueVoice(c2->id, bank8, "_PROZESS_8", (c1->sex == 1) & 1, 200);
     if (m->host == ai_Chars[ai_PlayerId].netId)
       gv_PassSentence(c1, sentence, c2, c3, c4);
-    io_PrintText(0x1531);
+    io_PrintText(TXT_PROZESS_7_SCHULDIG + 2);
     if (m->host == ai_Chars[ai_PlayerId].netId) {
       fee = plan.rating2c / 3;
       cm_SendMoveGoodsUnchecked(c2->netId, c1->netId, ai_OwnPlayer, fee);
@@ -1691,7 +1708,7 @@ void cm_RunTrial(G28REC *m) {
     }
     cm_WaitTicks(6);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x1557, plan.rating2c, c1->id);
+    io_PrintText(TXT_PROZESS_8, plan.rating2c, c1->id);
     cm_WaitTicks(4);
   } else {
     bankVerdict = cm_LoadVoiceBank("PROZESS_7_NICHT_SCHULDIG.sbf", 0);
@@ -1703,10 +1720,10 @@ void cm_RunTrial(G28REC *m) {
     cm_SetViewEnabled(cm_TextBox, 1);
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x152e, c1->id);
+    io_PrintText(TXT_PROZESS_7_NICHT_SCHULDIG, c1->id);
     cm_WaitTicks(4);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x1557, plan.rating2c, c0->id);
+    io_PrintText(TXT_PROZESS_8, plan.rating2c, c0->id);
     cm_WaitTicks(4);
     if (m->host == ai_Chars[ai_PlayerId].netId) {
       fee = plan.rating2c / 3;
@@ -1808,7 +1825,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\prozess");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x14bc, c->id);
+    io_PrintText(TXT_PROZESS_3 + 2, c->id);
     d2_ClickedId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
@@ -1822,7 +1839,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\prozess");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x14cb, c->id, accused->id);
+    io_PrintText(TXT_PROZESS_4 + 1, c->id, accused->id);
     d2_ClickedId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
@@ -1838,10 +1855,11 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\folterwahl");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x14db, c->id);
+    io_PrintText(TXT_PROZESS_5 + 1, c->id);
     for (i = 0; i < 3; i++) {
       k = order[i];
-      t = io_PrintText(0x14dc, k * 2 + 0xb20, (unsigned char)prices[k] * sum);
+      t = io_PrintText(TXT_PROZESS_5 + 2, k * 2 + 0xb20,
+                       (unsigned char)prices[k] * sum);
       btn[i] = d2_GetWinObj(view, 0, t);
     }
     d2_ClickedId = -1;
@@ -1868,7 +1886,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\folterwahl");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x14e3, c->id, accused->id, accused->id);
+    io_PrintText(TXT_PROZESS_5_FOLTER0 + 2, c->id, accused->id, accused->id);
     d2_ClickedId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
@@ -1894,7 +1912,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\prozess");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x1512, c->id);
+    io_PrintText(TXT_PROZESS_5_FOLTER2_WEITER + 2, c->id);
     d2_ClickedId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
@@ -1909,9 +1927,9 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\prozess");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x1529, c->id);
-    io_PrintText(0x152a);
-    io_PrintText(0x152b);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER, c->id);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER + 1);
+    io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER + 2);
     d2_ClickedId = -1;
     r->session.answer = 1;
     dlg = CUT_BOX();
@@ -1929,10 +1947,11 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     view = d2_OpenForm(0, 0, "cutscenes\\prozess");
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
-    io_PrintText(0x1532, c->id);
+    io_PrintText(TXT_PROZESS_7_SCHULDIG + 3, c->id);
     for (i = 0; i < 3; i++) {
-      obj = d2_GetWinObj(view, 0,
-                         io_PrintText(0x1533, rank * 3 + 0x1534 + i * 3));
+      obj = d2_GetWinObj(
+          view, 0,
+          io_PrintText(TXT_PROZESS_7_SCHULDIG + 4, rank * 3 + 0x1534 + i * 3));
       sel[i] = obj;
       if (gv_CheckSentence(accused, i + rank) != 0)
         d2_SetObjEnabled(obj, 0);
@@ -2118,7 +2137,7 @@ void cm_DuelShotAction(CHACTION *a) {
         ch_QueueAnim(tg->scene, "kampf/taumeln", 1);
       d2_SetForm(cm_TextBox, 0);
       n = cm_DuelVariant(6);
-      io_PrintText(n + 0x1102, tg->id);
+      io_PrintText(n + TXT_DUELL_INTRO_C3_AUSWAHL_SCHIESSEN_TREFFER, tg->id);
       snd_PlayVoice(tg->id, 0, "_DUELL_INTRO_C2_AUSWAHL_SCHIESSEN_TREFFER", n);
       b = (float)(tg->f01c * 0.01 * dmg);
       tg->v024 = (int)(tg->v024 - b);
@@ -2127,7 +2146,7 @@ void cm_DuelShotAction(CHACTION *a) {
       if (tg->scene->actions == 0)
         ch_QueueAnim(tg->scene, "kampf/stich_ausweichen", 1);
       n = cm_DuelVariant(9);
-      io_PrintText(n + 0x1109, tg->id);
+      io_PrintText(n + TXT_DUELL_INTRO_C3_AUSWAHL_SCHIESSEN_DANEBEN, tg->id);
       snd_PlayVoice(tg->id, 0, "_DUELL_INTRO_C2_AUSWAHL_SCHIESSEN_DANEBEN", n);
     }
   } else
@@ -2154,7 +2173,7 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
   case 4:
     d2_SetForm(cm_TextBox, 0);
     n = cm_DuelVariant(7);
-    io_PrintText(n + 0x10fa, a->id);
+    io_PrintText(n + TXT_DUELL_INTRO_C3_AUSWAHL_SCHIESSEN, a->id);
     snd_PlayVoice(a->id, 0, "_DUELL_INTRO_C2_AUSWAHL_SCHIESSEN", n);
     cm_WaitTicks(2);
     io_PrintText((intptr_t)"$N");
@@ -2168,26 +2187,27 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
     fa = gm_GetSkill(a, 2);
     if ((float)cm_RandomFloat() < fa) {
       if (a->kind == 6 || a->kind == 7)
-        io_PrintText(0x10f6, a->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_ERFOLG, a->id);
       else
-        io_PrintText(0x10f7, a->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_ERFOLG + 1, a->id);
       if (a == cm_DuelLeft)
         cm_DuelLeftRollWon = 1;
       else
         cm_DuelRightRollWon = 1;
     } else {
       if (a->kind == 6 || a->kind == 7)
-        io_PrintText(0x10f8, a->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_MISSERFOLG, a->id);
       else
-        io_PrintText(0x10f9, a->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_AUSWEICHEN_MISSERFOLG + 1,
+                     a->id);
     }
     io_PrintText((intptr_t)"$N");
     break;
   case 2:
     d2_SetForm(cm_TextBox, 0);
-    io_PrintText(0x10e8, a->id);
+    io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN + 1, a->id);
     n = cm_DuelVariant(8);
-    io_PrintText(n + 0x10e9);
+    io_PrintText(n + (TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN + 2));
     snd_PlayVoice(a->id, 0, "_DUELL_INTRO_C2_AUSWAHL_LAESTERN", n);
     io_PrintText((intptr_t)"$N");
     ch_QueueAnim(a->scene, "gestik/abfaellig", 1);
@@ -2198,9 +2218,9 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
     if ((float)(cm_RandomFloat() + fb) < fa) {
       d2_SetForm(cm_TextBox, 0);
       if (b->kind == 6 || b->kind == 7)
-        io_PrintText(0x10f2, b->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_ERFOLG, b->id);
       else
-        io_PrintText(0x10f3, b->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_ERFOLG + 1, b->id);
       if (a == cm_DuelLeft)
         cm_DuelLeftInsultWon = 1;
       else
@@ -2208,9 +2228,9 @@ void cm_DuelRound(AICHAR *a, AICHAR *b, char *side) {
     } else {
       d2_SetForm(cm_TextBox, 0);
       if (b->kind == 6 || b->kind == 7)
-        io_PrintText(0x10f4, b->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_MISSERFOLG, b->id);
       else
-        io_PrintText(0x10f5, b->id);
+        io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL_LAESTERN_MISSERFOLG + 1, b->id);
     }
     io_PrintText((intptr_t)"$N");
     break;
@@ -2252,7 +2272,7 @@ void cm_DuelOutcome(G28REC *m) {
         txt = 0x10c9;
       else
         txt = 0x10c8;
-      txt_Format(buf, 0x10c7, w->id, txt);
+      txt_Format(buf, TXT_DUELL_AMT_VERLOREN, w->id, txt);
       he_ShowNews(c->netId, -1, buf, 0, 0x5fe, ch_EmptyName);
     }
   }
@@ -2349,7 +2369,8 @@ void cm_RunDuel(G28REC *m) {
 
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(v * 3 + 0x10cb + i);
+    io_PrintText(v * 3 + TXT_DUELL_INTRO_UEBERFLUG_ATHMOTEXTE_FAMILIENGRUFT +
+                 i);
     sprintf(buf, "_DUELL_INTRO_NEU_0%d", i);
     voice = cm_PlayVoice(-7, 0, buf, -1);
     while (voice != 0 && sb_IsPlaying(voice) != 0)
@@ -2363,7 +2384,7 @@ void cm_RunDuel(G28REC *m) {
                d3_FindObject(0, 0x100, 0, "dummy_DUELL_SCHUSS_B"));
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x10dd);
+  io_PrintText(TXT_DUELL_INTRO_BEGRUESSUNG_RUECKEN);
   cm_WaitTicks(4);
   io_PrintText((intptr_t)"$C");
   snd_PlayVoice(-7, 0, "_DUELL_INTRO_BEGRUESSUNG_RUECKEN", -1);
@@ -2380,7 +2401,7 @@ void cm_RunDuel(G28REC *m) {
   if (rec->duel.round == 1) {
     n = cm_DuelVariant(6);
     d2_SetForm(cm_TextBox, 0);
-    io_PrintText(n + 0x10df);
+    io_PrintText(n + TXT_DUELL_INTRO_C2_SEKUNDANTEN_KOMMENTARE);
     io_PrintText((intptr_t)"$A");
     snd_PlayVoice(r, snd2, "_DUELL_INTRO_C2_SEKUNDANTEN", n);
     act = ch_AddActionCB(ca.scene, cm_DuelShotAction, 6, 0x2e, 1);
@@ -2399,7 +2420,7 @@ void cm_RunDuel(G28REC *m) {
   if (rec->duel.round == 1) {
     n = cm_DuelVariant(6);
     d2_SetForm(cm_TextBox, 0);
-    io_PrintText(n + 0x10df);
+    io_PrintText(n + TXT_DUELL_INTRO_C2_SEKUNDANTEN_KOMMENTARE);
     snd_PlayVoice(r, snd2, "_DUELL_INTRO_C2_SEKUNDANTEN", n);
     act = ch_AddActionCB(cb.scene, cm_DuelShotAction, 6, 0x2e, 1);
     act->shot.target = &ca;
@@ -2429,7 +2450,7 @@ void cm_RunDuel(G28REC *m) {
         (cm_DuelRightInsultWon != 0 || cm_DuelRightRollWon != 0)) {
       n = cm_Random(9);
       d2_SetForm(cm_TextBox, 0);
-      io_PrintText(n + 0x1113);
+      io_PrintText(n + TXT_DUELL_INTRO_C3_DOKTOR);
       snd_PlayVoice(-5, 0, "_DUELL_INTRO_C2_DOKTOR", n);
       cm_WaitTicks(5);
     }
@@ -2446,40 +2467,40 @@ void cm_RunDuel(G28REC *m) {
       w = &ca;
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x111d, w->id, w->id);
+    io_PrintText(TXT_DUELL_INTRO_C5B, w->id, w->id);
     cm_WaitTicks(5);
   } else {
     d2_SetForm(cm_TextBox, 0);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(0x111c);
+    io_PrintText(TXT_DUELL_INTRO_C5A);
   }
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
   if (hita == 0) {
     if (cm_DuelScore[0] != 0) {
-      io_PrintText(0x111e, ca.id);
+      io_PrintText(TXT_DUELL_INTRO_D1_HEILEN_JA, ca.id);
       gm_AddHealth(ca.id, (int)(cm_DuelScore[0] * 5.0));
       ca.v024 = (int)(ca.v024 + cm_DuelScore[0] * 5.0);
     } else
-      io_PrintText(0x111f, ca.id, ca.id);
+      io_PrintText(TXT_DUELL_INTRO_D1_HEILEN_NICHTS, ca.id, ca.id);
   } else if (cm_DuelScore[0] != 0)
-    io_PrintText(0x1120, ca.id);
+    io_PrintText(TXT_DUELL_INTRO_D1_BETROGEN_VERWUNDET, ca.id);
   else
-    io_PrintText(0x1121, ca.id);
+    io_PrintText(TXT_DUELL_INTRO_D1_BETROGEN_NICHTS, ca.id);
   cm_WaitTicks(4);
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
   if (hitb == 0) {
     if (cm_DuelScore[1] != 0) {
-      io_PrintText(0x111e, cb.id);
+      io_PrintText(TXT_DUELL_INTRO_D1_HEILEN_JA, cb.id);
       gm_AddHealth(cb.id, (int)(cm_DuelScore[1] * 5.0));
       cb.v024 = (int)(cb.v024 + cm_DuelScore[1] * 5.0);
     } else
-      io_PrintText(0x111f, cb.id, cb.id);
+      io_PrintText(TXT_DUELL_INTRO_D1_HEILEN_NICHTS, cb.id, cb.id);
   } else if (cm_DuelScore[1] != 0)
-    io_PrintText(0x1120, cb.id);
+    io_PrintText(TXT_DUELL_INTRO_D1_BETROGEN_VERWUNDET, cb.id);
   else
-    io_PrintText(0x1121, cb.id);
+    io_PrintText(TXT_DUELL_INTRO_D1_BETROGEN_NICHTS, cb.id);
   cm_WaitTicks(4);
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
@@ -2487,7 +2508,7 @@ void cm_RunDuel(G28REC *m) {
   /* the loser's office */
   if (w != 0) {
     if (w->officeKind != 0) {
-      io_PrintText(w->sex + 0x1123, w->id);
+      io_PrintText(w->sex + (TXT_DUELL_INTRO_D2 + 1), w->id);
       snd_PlayVoice(-8, 0, "_DUELL_INTRO_D2", w->sex + 1);
       if (amt_FindOffice(w, &kind, &office) != 0 &&
           m->host == ai_Chars[ai_PlayerId].netId) {
@@ -2502,14 +2523,14 @@ void cm_RunDuel(G28REC *m) {
               txt = 0x10c9;
             else
               txt = 0x10c8;
-            txt_Format(text, 0x10c7, w->id, txt);
+            txt_Format(text, TXT_DUELL_AMT_VERLOREN, w->id, txt);
             he_ShowNews(c->netId, -1, text, 0, 0x5fe, ch_EmptyName);
           }
         }
       }
     }
   } else {
-    io_PrintText(0x1122, ca.id, cb.id);
+    io_PrintText(TXT_DUELL_INTRO_D2, ca.id, cb.id);
     snd_PlayVoice(-8, 0, "_DUELL_INTRO_D2", 0);
   }
   cm_WaitTicks(5);
@@ -2563,13 +2584,13 @@ int cm_DuelAftermath(G28REC *m) {
       return 0;
     }
     if (a->kind == 6 || a->kind == 7) {
-      txt_Format(buf, 0x11ca, b->id);
+      txt_Format(buf, TXT_CUTSCENES_MB_DUELL_BETEILIGTE, b->id);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_DUELL_DORTHIN]);
       cm_SendPartyNote(a, m, buf, ch_EmptyName);
       flag = 1;
     }
     if (b->kind == 6 || b->kind == 7) {
-      txt_Format(buf, 0x11ca, a->id);
+      txt_Format(buf, TXT_CUTSCENES_MB_DUELL_BETEILIGTE, a->id);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_DUELL_DORTHIN]);
       cm_SendPartyNote(b, m, buf, ch_EmptyName);
       flag = 1;
@@ -2602,7 +2623,7 @@ void cm_DuelRoundDialog(CMCUTINFO *r, G28REC *m) {
   view = d2_OpenForm(0, 0, "cutscenes\\duell");
   d2_PlaceMainWindow(view, 3);
   d2_SetForm(view, 0);
-  io_PrintText(0x10de, cm_CutChar->id);
+  io_PrintText(TXT_DUELL_INTRO_C2_BETRUEGEN, cm_CutChar->id);
   r->duel.round = 0;
   r->text[0] = ch_EmptyName[0];
   dlg = CUT_BOX();
@@ -2634,7 +2655,8 @@ void cm_DuelChooseRound(CMCUTINFO *r, G28REC *m) {
   view = d2_OpenForm(0, 0, "cutscenes\\duell");
   d2_PlaceMainWindow(view, 3);
   d2_SetForm(view, 0);
-  first = io_PrintText(0x10e6, cm_ScenePartyRuns, cm_CutChar->id, other->id);
+  first = io_PrintText(TXT_DUELL_INTRO_C3_AUSWAHL, cm_ScenePartyRuns,
+                       cm_CutChar->id, other->id);
   insult = d2_GetWinObj(view, 0, first);
   roll = d2_GetWinObj(view, 0, first + 1);
   shot = d2_GetWinObj(view, 0, first + 2);
@@ -2715,11 +2737,11 @@ int cm_ExecutionAftermath(G28REC *m) {
     if (c == 0)
       return 0;
     if (c->kind == 6 || c->kind == 7) {
-      txt_Format(buf, 0x11c5);
+      txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_OPFER);
       strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_HINRICHTUNG_DORTHIN]);
       cm_SendPartyNote(c, m, buf, ch_EmptyName);
     }
-    txt_Format(buf, 0x11c8, c->id);
+    txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_HISTORIE, c->id);
     for (i = 1; i < m->used; i++) {
       o = gm_FindChar(m->members[i]);
       if (o != 0 && (o->kind == 6 || o->kind == 7))
@@ -2729,7 +2751,7 @@ int cm_ExecutionAftermath(G28REC *m) {
     c = gm_FindChar(m->members[0]);
     if (c == 0)
       return 0;
-    txt_Format(buf, 0x11c8, c->id);
+    txt_Format(buf, TXT_CUTSCENES_MB_HINRICHTUNG_HISTORIE, c->id);
     for (i = 1; i < m->used; i++) {
       o = gm_FindChar(m->members[i]);
       if (o != 0 && (o->kind == 6 || o->kind == 7))
@@ -2839,11 +2861,11 @@ int cm_CheckWedding(G28REC *m) {
   if (a != 0) {
     if (b != 0 && a->sex != b->sex) {
       if (a->kind == 6 || a->kind == 7) {
-        txt_Format(buf, 0x11c3, b->id);
+        txt_Format(buf, TXT_CUTSCENES_MB_HOCHZEIT_BETEILIGTE, b->id);
         cm_SendPartyNote(a, m, buf, "_PA_WERBUNG_EVENT_ZUSAGE_M1_00");
       }
       if (a->kind == 6 || a->kind == 7 || a->kind == 5) {
-        txt_Format(buf, 0x11c4, a->id, b->id);
+        txt_Format(buf, TXT_CUTSCENES_MB_HOCHZEIT_OTHER, a->id, b->id);
         for (i = 0; i < 768; i++) {
           if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
               ai_Chars[i].netId != a->netId && ai_Chars[i].netId != b->netId)
@@ -2963,7 +2985,7 @@ int cm_RunWedding(G28REC *m) {
   WED_STEP(0x5dc);
   d2_SetViewEnabled(st.view, 1);
   d2_SetForm(st.view, 0);
-  io_PrintText(0x1aa9, a->id, b->id);
+  io_PrintText(TXT_CUT_HEIRAT, a->id, b->id);
   WED_VOICE("_HOCHZEIT_NEU_MAIN_00");
   WED_STEP(0x3e8);
   d2_SetForm(st.view, 0);
@@ -2976,7 +2998,7 @@ int cm_RunWedding(G28REC *m) {
                               ch_EmptyName);
   d2_SetForm(st.view, 0);
   d2_SetViewEnabled(st.view, 1);
-  io_PrintText(0x1aac, a->id, b->id);
+  io_PrintText(TXT_CUT_HEIRAT + 3, a->id, b->id);
   WED_VOICE("_HOCHZEIT_NEU_MAIN_03");
   WED_STEP(0x3e8);
   d2_SetForm(st.view, 0);
@@ -2985,7 +3007,7 @@ int cm_RunWedding(G28REC *m) {
   WED_STEP(0x1f4);
   d2_SetViewEnabled(st.view, 1);
   d2_SetForm(st.view, 0);
-  io_PrintText(0x1aab);
+  io_PrintText(TXT_CUT_HEIRAT + 2);
   WED_VOICE("_HOCHZEIT_NEU_M");
   WED_STEP(0x3e8);
   WED_WAIT();
@@ -2998,7 +3020,7 @@ int cm_RunWedding(G28REC *m) {
   WED_STEP(0x5dc);
   d2_SetViewEnabled(st.view, 1);
   d2_SetForm(st.view, 0);
-  io_PrintText(0x1aaa, b->id, a->id);
+  io_PrintText(TXT_CUT_HEIRAT + 1, b->id, a->id);
   WED_VOICE("_HOCHZEIT_NEU_MAIN_01");
   WED_STEP(0x1f4);
   d2_SetViewEnabled(st.view, 0);
@@ -3007,7 +3029,7 @@ int cm_RunWedding(G28REC *m) {
   WED_STEP(0x1f4);
   d2_SetViewEnabled(st.view, 1);
   d2_SetForm(st.view, 0);
-  io_PrintText(0x1aab);
+  io_PrintText(TXT_CUT_HEIRAT + 2);
   WED_VOICE("_HOCHZEIT_NEU_W");
   WED_STEP(0x1f4);
   WED_WAIT();
@@ -3015,7 +3037,7 @@ int cm_RunWedding(G28REC *m) {
   st.scene = cm_StartEventArg("cutscenes\\hochzeit\\hochzeit-reden4.esc",
                               ch_EmptyName);
   d2_SetForm(st.view, 0);
-  io_PrintText(0x1aad);
+  io_PrintText(TXT_CUT_HEIRAT + 4);
   WED_VOICE("_HOCHZEIT_NEU_MAIN_04");
   WED_STEP(0x1f4);
   d2_SetViewEnabled(st.view, 0);
@@ -3040,7 +3062,7 @@ int cm_CheckBirth(G28REC *m) {
     p = gm_FindChar(a->relatives[0]);
     if (p != 0 && p->kind != 0xf) {
       if (a->kind == 6 || a->kind == 7) {
-        txt_Format(buf, 0x11c1);
+        txt_Format(buf, TXT_CUTSCENES_MB_GEBURT);
         strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_GEBURT_DORTHIN]);
         cm_SendPartyNote(a, m, buf, ch_EmptyName);
       }
@@ -3105,9 +3127,9 @@ void cm_RunBirth(G28REC *m) {
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
   if (b->sex == 0)
-    io_PrintText(0x1aae);
+    io_PrintText(TXT_CUT_GEBURT);
   else
-    io_PrintText(0x1aaf);
+    io_PrintText(TXT_CUT_GEBURT + 1);
   d2_SetForm(view, 2);
   box = d2_GetWinObj(view, 2, io_PrintText((intptr_t)"$L%t", b->first));
   d2_SetObjMax(box, 0xf);
@@ -3207,7 +3229,7 @@ void cm_RunDeath(G28REC *m) {
   if (gm_HasAdultRelative(a, &kin) != 0) {
     revive = 0;
     if ((a->flags1cc & 1) != 0 && (a->flags1cc & 2) == 0) {
-      txt_Format(buf, 0x40fb, 0x40f5, a->id);
+      txt_Format(buf, TXT_MN_VERSICHERUNG_TOT, 0x40f5, a->id);
       revive = cm_MessageBox((intptr_t)buf, 0x10);
     }
     if (revive == 0)
@@ -3231,7 +3253,7 @@ void cm_RunDeath(G28REC *m) {
 
     zero = 0;
     life = 100.0f;
-    txt_Format(buf, 0x40fc, 0x40f5, a->id);
+    txt_Format(buf, TXT_MN_VERSICHERUNG_TOT_AUTOMATISCH, 0x40f5, a->id);
     cm_MessageBox((intptr_t)buf, 0x10);
     cm_BeginFieldBlock(a, a->netId);
     cm_AddFieldDelta(4, 1, 0x1c, &life);
@@ -3242,9 +3264,9 @@ void cm_RunDeath(G28REC *m) {
     a->health = 0;
     ai_GameOver = 1;
     if (kin != 0)
-      txt_Format(buf, 0x1ab4);
+      txt_Format(buf, TXT_CUT_TOD + 2);
     else
-      txt_Format(buf, 0x1ab3, a->id);
+      txt_Format(buf, TXT_CUT_TOD + 1, a->id);
     cm_MessageBox((intptr_t)buf, 0);
     sv_PopTo(main_GameLoop);
   } else {
@@ -3310,9 +3332,9 @@ void cm_RunBankruptcy(G28REC *m) {
   }
   d2_CutsceneActive = 0;
   if ((ai_GameFlags & 4) != 0)
-    txt_Format(buf, 0x3fda, a->id);
+    txt_Format(buf, TXT_CUT_PLEITE_NET, a->id);
   else
-    txt_Format(buf, 0x1ab1, a->id);
+    txt_Format(buf, TXT_CUT_PLEITE, a->id);
   cm_MessageBox((intptr_t)buf, 0);
   cm_FadeToBlack();
   cm_StopScript(sc);
@@ -3346,7 +3368,7 @@ int cm_CheckAuction(G28REC *m) {
   o = gm_FindBuildingById(m->auction.building);
   if (o == 0)
     return 0;
-  txt_Format(buf, 0x3fd9, o, m->auction.price);
+  txt_Format(buf, TXT_CUTSCENES_NEU_MB_PACHT, o, m->auction.price);
   if ((ai_GameFlags & 4) != 0)
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_PACHT_JA]);
   else
@@ -3498,7 +3520,7 @@ void cm_RunAuction(G28REC *m) {
     d2_SetViewEnabled(form, 0);
   d2_PlaceMainWindow(form, 3);
   d2_SetForm(form, 0);
-  io_PrintText(0x1aa2, b, req.price);
+  io_PrintText(TXT_CUT_PACHT, b, req.price);
   cm_WaitEvent(enter);
   /* the rounds */
   round = 0;
@@ -3538,7 +3560,7 @@ void cm_RunAuction(G28REC *m) {
                       0xfa);
       req.price += 0x20;
       d2_SetForm(form, 0);
-      io_PrintText(0x1aa3, b, round + 2, 5, nbid, req.bids[best]);
+      io_PrintText(TXT_CUT_PACHT + 1, b, round + 2, 5, nbid, req.bids[best]);
     }
     cm_WaitTicks(5);
   }
@@ -3550,7 +3572,7 @@ void cm_RunAuction(G28REC *m) {
     cm_QueueVoice(speaker, bankBids, "_VERSTEIGERUNG_GEBOTE", 6, 200);
     d2_SetForm(form, 0);
     w = chars[best];
-    io_PrintText(0x1aa4, w->id, req.price);
+    io_PrintText(TXT_CUT_PACHT + 2, w->id, req.price);
     if (m->host == G20_ME) {
       holder = 0;
       for (i = 0; i < 768; i++) {
@@ -3580,7 +3602,7 @@ void cm_RunAuction(G28REC *m) {
   } else {
     cm_QueueVoice(speaker, bankBids, "_VERSTEIGERUNG_GEBOTE", 7, 200);
     d2_SetForm(form, 0);
-    io_PrintText(0x1aa5, b);
+    io_PrintText(TXT_CUT_PACHT + 3, b);
     if (m->host == G20_ME)
       cm_SendOwnership(b->id, ai_PlayerChar->netId, ai_PlayerChar->netId);
   }
@@ -3635,8 +3657,8 @@ void cm_AuctionAskPlayer(CMCUTINFO *r, CMAUCTION *m) {
   d2_PlaceMainWindow(view, 3);
   d2_ClickedId = -1;
   d2_SetForm(view, 0);
-  t = io_PrintText(0x1aa6, ai_OwnPlayer);
-  io_PrintText(0x1aa7);
+  t = io_PrintText(TXT_CUT_PACHT_MENU, ai_OwnPlayer);
+  io_PrintText(TXT_CUT_PACHT_MENU + 1);
   box = d2_GetWinObj(view, 0, t);
   d2_SetObjValue(box, lo, hi, lo);
   dlg = CUT_BOX();

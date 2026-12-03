@@ -22,6 +22,7 @@
 #include "f3gm.h"
 #include "f3snd.h"
 #include "io_text.h"
+#include "txt_views.h"
 #include "ls.h"
 #include "main.h"
 #include "sblib.h"
@@ -283,7 +284,7 @@ int ai_ChooseMissionType(int kind) {
   view = d2_OpenForm(0, 0, "special\\CHOOSE_MISSION");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1ace);
+  io_PrintText(TXT_M0_AUFTRAEGE_NEW1);
   d2_SetForm(view, 2);
   win = d2_LastWindow;
   d2_SetForm(view, 0);
@@ -325,7 +326,8 @@ int ai_ChooseMission(void) {
   view = d2_OpenForm(0, 0, "Menu\\CHOOSEHISTORY");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 0);
-  first = io_PrintText(0x1ac5, 0x1ac7, 0x1ac8, 0x1ac9, 0x1aca, 0x1acb, 0x1acc);
+  first = io_PrintText(TXT_M0_AUFTRAEGE, 0x1ac7, 0x1ac8, 0x1ac9, 0x1aca, 0x1acb,
+                       0x1acc);
   o0 = d2_GetWinObj(view, 0, first);
   o1 = d2_GetWinObj(view, 0, first + 1);
   o2 = d2_GetWinObj(view, 0, first + 2);
@@ -384,7 +386,7 @@ int ai_ChooseMissionFrom(int n) {
   view = d2_OpenForm(0, 0, "Menu\\CHOOSEHISTORY");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 0);
-  first = io_PrintText(0x1b9f);
+  first = io_PrintText(TXT_MISSION_END_AUFTRAEGE);
   o0 = d2_GetWinObj(view, 0, first);
   o1 = d2_GetWinObj(view, 0, first + 1);
   o2 = d2_GetWinObj(view, 0, first + 2);
@@ -1026,7 +1028,7 @@ void ai_MissionSuccessDialog(G13TYPE *t, int id) {
   view = d2_OpenForm(0, 0, "special\\mission");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b9b);
+  io_PrintText(TXT_MISSION_END_ALLGEMEIN);
   d2_SetForm(view, 2);
   io_PrintText((intptr_t)"$C");
   ok = d2_GetWinObj(view, 2, io_PrintText(0x7d));
@@ -1036,14 +1038,14 @@ void ai_MissionSuccessDialog(G13TYPE *t, int id) {
   } else
     G13_WAIT(ok, id);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b9c);
+  io_PrintText(TXT_MISSION_END_ALLGEMEIN + 1);
   if (sb_IsInit()) {
     snd = snd_PlayVoice(-8, 0, "AUFTRAEGE_ALLGEMEIN", 1);
     G13_PLAY(snd, ok, id);
   } else
     G13_WAIT(ok, id);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b9d);
+  io_PrintText(TXT_MISSION_END_ALLGEMEIN + 2);
   if (sb_IsInit()) {
     snd = snd_PlayVoice(-8, 0, "AUFTRAEGE_ALLGEMEIN", 2);
     G13_PLAY(snd, ok, id);
@@ -1051,7 +1053,7 @@ void ai_MissionSuccessDialog(G13TYPE *t, int id) {
     G13_WAIT(ok, id);
   d2_SetForm(view, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText((intptr_t)0x1b9e);
+  io_PrintText((intptr_t)TXT_MISSION_END_ALLGEMEIN + 3);
   io_PrintText(t->text + 2);
   if (sb_IsInit()) {
     sprintf(name, "_AUFTRAEGE_ERFOLG_HS_%.2d", t->speech);
@@ -1071,7 +1073,7 @@ void ai_MissionEndDialog(int id) {
   view = d2_OpenForm(0, 0, "special\\mission");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b99);
+  io_PrintText(TXT_M5_SPIEL_ENDE + 1);
   io_PrintText((intptr_t)"$N");
   d2_SetForm(view, 2);
   io_PrintText(0x7d);
@@ -1117,10 +1119,10 @@ void ai_MissionCompleteDialog(int id) {
   view = d2_OpenForm(0, 0, "special\\mission");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b95, c->id);
-  o1 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b98));
-  o2 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b99));
-  o3 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b9a));
+  io_PrintText(TXT_M5_MASTER + 1, c->id);
+  o1 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b98));
+  o2 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b99));
+  o3 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b9a));
   d2_ClickedId = -1;
   do {
     if (d2_ClickedId != -1) {
@@ -1195,11 +1197,11 @@ void ai_MissionNextDialog(int id) {
   view = d2_OpenForm(0, 0, "special\\mission");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b94, c->id);
+  io_PrintText(TXT_M5_MASTER, c->id);
   if (next > -1 && next < 4)
-    o1 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b98));
-  o2 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b99));
-  o3 = d2_GetWinObj(view, 1, io_PrintText(0x1b96, 0x1b9a));
+    o1 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b98));
+  o2 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b99));
+  o3 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b9a));
   d2_ClickedId = -1;
   flags = id | 0x80;
   do {
@@ -1266,7 +1268,7 @@ void ai_MissionResultDialog(int id) {
   id = (id & ~9) | 0x100;
   ai_MissionSuccessDialog(t, id);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b95, c->id);
+  io_PrintText(TXT_M5_MASTER + 1, c->id);
   d2_ClickedId = -1;
   do {
     if (ai_MissionPartner == -1) {
@@ -1297,7 +1299,7 @@ void ai_MissionPartnerDialog(int id) {
   view = d2_OpenForm(0, 0, "special\\mission");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
-  io_PrintText(0x1b97, c->id, c->id);
+  io_PrintText(TXT_M5_SLAVE, c->id, c->id);
   d2_ClickedId = -1;
   do {
     if (ai_MissionPartner == -1) {

@@ -2515,7 +2515,7 @@ exe	0x004dab50	cm_AskElectVote	cm	f29e2dfe3058610e	no	byte	control=byte p1=byte 
 exe	0x004dada0	cm_SessionAskPlayer	cm	79bdc1af10e655a5	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	becf1bbdf99775c9
 exe	0x004dae90	cm_SessionAskAI	cm	f04f1b0eeed25f0b	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	becf1bbdf99775c9
 exe	0x004daf80	cm_CheckTrial	cm	e0f2725840e6616e	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x004db700	cm_RunTrial	cmscene	6a194ed9d5563ea4	yes	shape	sweep control=shape best=shape by the build's declarations; codegens=2 compiled=127	a2f22754769322ea
+exe	0x004db700	cm_RunTrial	cmscene	9bd73e765f389d9e	yes	byte	sweep control=shape best=byte by 1 unused typedef at the unit's start; codegens=2 compiled=12 (stopped at the goal)	d1c1412c63fd1325
 exe	0x004dd960	cm_TrialAskPlayer	cmscene	1bbff2a18765bf41	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	b3036a29644bdf9e
 exe	0x004de340	cm_TrialAskAI	cm	e5ae2e956bb372ce	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x004de4b0	cm_SinkDownAction	cm	76d25605dbe5f924	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=253	653ac214333ac5bd
@@ -3475,7 +3475,7 @@ exe	0x00537f40	main_EndGame	main	68671b89ac5fb237	no	byte	control=byte p1=byte p
 exe	0x00538140	main_RundenBeginn	main	503e9d8c2106fe24	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x005384e0	main_EndRound	main	466d32884e828536	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=379	62e27ee2a94e9159
 exe	0x00539620	main_ReplaceFigure	main	c35457202d9f562a	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	af22ce15de209ae0
-exe	0x00539870	main_RoundReport	main	1bf6d916615328d1	yes	byte	sweep control=shape best=byte by 4 unused typedefs at the unit's start; codegens=2 compiled=12 (stopped at the goal)	6c7c198e8a72e6d1
+exe	0x00539870	main_RoundReport	main	aced2fe8e7820dae	yes	byte	sweep control=shape best=byte by 3 unused typedefs at the unit's start; codegens=2 compiled=12 (stopped at the goal)	5a1389527229687f
 exe	0x0053a250	main_UpdateFigure	main	ac7764d6864b4bd6	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	4a8bed7379a4ae73
 exe	0x0053a450	main_UpdateFigures	main	0adcc8f2a3d2c65f	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0053a520	main_SettleRound	main	3a13bbd7e2c68953	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
@@ -4504,7 +4504,7 @@ exe	0x005c39a0	ai_PassesMapPickFilter	lc	65eb0135671435a2	no	draft	control=draft
 exe	0x005c3bb0	ai_PickBuildingChar	lc	6686bd2b4375d6dd	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x005c4100	ai_LawSelectionEntry	lcamt	e415d6ea4fd0d502	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=568	2eb3e29bb00f55b1
 exe	0x005c4150	ai_FamilyTreeWindow	lcamt	cee74287ae01b962	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	ab4876c323798328
-exe	0x005c5310	ai_CharInfoPanel	lcamt	0d2c6bf5d7f94c7b	yes	byte	sweep control=shape best=byte by 11 unused typedefs at the unit's start; codegens=6 compiled=24 (stopped at the goal)	17bcb4f4205c65e6
+exe	0x005c5310	ai_CharInfoPanel	lcamt	8293a60e0cb09f4d	yes	byte	sweep control=shape best=byte by 2 unused typedefs at the unit's start; codegens=5 compiled=12 (stopped at the goal)	30a9b8a25482eee6
 exe	0x005c6050	ai_GiftWindow	lc	994c37b0cffb8ec2	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	cdb8650ca52967df
 exe	0x005c64c0	ai_FindCandidateIds	lcamt	8183ba27ce227d37	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=568	2eb3e29bb00f55b1
 exe	0x005c6530	ai_MarriageTest	lc	cdd796f72d1336ff	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	

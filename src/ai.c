@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "txt_views.h"
 typedef unsigned int SOCKET;
 #include "net.h"
 #include "ai.h"
@@ -4333,15 +4334,15 @@ void ai_BuySlots(AIOBJ *b, AICHAR *ch, int n) {
       switch (ls_GetLanguage()) {
       case 0:
         if (cnt == 1)
-          txt_Format(buf, 0x1bbc, c->id, c->bld);
+          txt_Format(buf, TXT_NEV_LAGER_MEISTER, c->id, c->bld);
         else
-          txt_Format(buf, 0x1bbd, c->id, c->bld, cnt);
+          txt_Format(buf, TXT_NEV_LAGER_MEISTER + 1, c->id, c->bld, cnt);
         break;
       case 1:
         if (cnt == 1)
-          txt_Format(buf, 0x1bbc, c->id, c->bld);
+          txt_Format(buf, TXT_NEV_LAGER_MEISTER, c->id, c->bld);
         else
-          txt_Format(buf, 0x1bbd, c->id, c->bld, cnt);
+          txt_Format(buf, TXT_NEV_LAGER_MEISTER + 1, c->id, c->bld, cnt);
         break;
       }
       he_MessageBoxQuickjump(ai_Chars[c->bld->owner].netId,

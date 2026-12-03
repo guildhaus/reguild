@@ -443,7 +443,7 @@ int ai_ShowLoanRows(AICHAR *ch, int max, CREDITLISTROW *rows, int win,
     d2_Wins[rows[i].child].ml = 0x10;
     bank = (int)gm_FindBuildingById(rows[i].loan->bldId);
     if (bank != 0)
-      io_PrintText(0x1f41, bank, rows[i].loan->loanAmount,
+      io_PrintText(TXT_GELDINFO_KREDITE, bank, rows[i].loan->loanAmount,
                    rows[i].loan->loanInterest, &rows[i].loan->loanDue);
   }
   return n;
@@ -1002,7 +1002,7 @@ struct AICHAR *ai_SpecialAmountListWindow(int kind, AMOUNTCFG *filter,
       d2_SetForm(win, 2);
       io_PrintText((intptr_t)"$C");
       if (viewing != 0)
-        io_PrintText(0xa0, viewer->id);
+        io_PrintText(TXT_M_VERSCHIEDENE_GUNST, viewer->id);
       else
         io_PrintText((intptr_t)"$Z$[%s$]", kind + 0x12b2);
       d2_SetForm(win, 3);
@@ -1951,7 +1951,7 @@ int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  txt_Format(caption, 0x16a7, rows[0].x34 + 0x253);
+  txt_Format(caption, TXT_PLAYERSET_AMT1_HEAD, rows[0].x34 + 0x253);
   ai_CentredText(caption, half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
@@ -2275,9 +2275,9 @@ struct AICHAR *ai_AmountMenu(AMOUNTCFG *cfg, char *caption, char *prompt,
   if (caption != 0)
     io_PrintText((intptr_t)caption);
   else
-    io_PrintText(0xa1);
+    io_PrintText(TXT_M_VERSCHIEDENE_SPIELERAUSWAHL);
   d2_SetForm(win, 3);
-  ctrl = d2_GetWinObj(win, 3, io_PrintText(0x1687));
+  ctrl = d2_GetWinObj(win, 3, io_PrintText(TXT_PLAYERSET_CMD));
   d2_SetForm(win, 1);
   btn[0] = d2_WinOpenPic(0x45, 0x3c, 0x589, d2_LastWindow);
   btn[1] = d2_WinOpenPic(0x10f, 0x25, 0x599, d2_LastWindow);
@@ -2370,7 +2370,7 @@ void ai_AmountListWindow(int kind) {
       d2_SetForm(win, 2);
       io_PrintText((intptr_t)"$C");
       if (viewing != 0)
-        io_PrintText(0xa0, viewer->id);
+        io_PrintText(TXT_M_VERSCHIEDENE_GUNST, viewer->id);
       else
         io_PrintText((intptr_t)"$Z$[%s$]", kind + 0x12b2);
       d2_SetForm(win, 3);
@@ -2519,8 +2519,8 @@ void ai_AmountInfoWindow(int kind, AICHAR *ch) {
   d2_SetForm(win, 2);
   io_PrintText((intptr_t)"$Z$[ %s $]$A$Z", kind + 0x253);
   d2_SetForm(win, 1);
-  io_PrintText(kind * 2 + 0x134b);
-  io_PrintText(kind * 2 + 0x134c);
+  io_PrintText(kind * 2 + (TXT_DYNASTY_WAR_TEXT + 1));
+  io_PrintText(kind * 2 + (TXT_DYNASTY_WAR_TEXT + 2));
   d2_ClickedId = -1;
   do {
     if (dm_L.rup != 0)
@@ -2564,7 +2564,7 @@ void ai_AmountKindMenu(void (*pick)(int kind), char *caption, int withKind8) {
   if (caption != 0)
     io_PrintText((intptr_t)caption);
   else
-    io_PrintText(0xa2);
+    io_PrintText(TXT_M_VERSCHIEDENE_KAMMERAUSWAHL);
   d2_SetForm(win, 1);
   btn[0] = d2_WinOpenPic(0x10f, 0x25, 0x599, d2_LastWindow);
   btn[1] = d2_WinOpenPic(0x10f, 0x93, 0x58d, d2_LastWindow);
@@ -2655,9 +2655,9 @@ void ai_AgendaOfficeList(int kind) {
   d2_SetForm(win, 5);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, view, 0x767);
   d2_SetForm(win, 1);
-  io_PrintText(kind + 0x13a3);
+  io_PrintText(kind + (TXT_TAGESORDNUNG_ADDON + 1));
   d2_SetForm(win, 2);
-  io_PrintText(0x139e);
+  io_PrintText(TXT_TAGESORDNUNG_ABSETZEN);
   listed = 0;
   for (i = 0; i < n; i++) {
     if (seats[i].state != 2)
@@ -2666,23 +2666,23 @@ void ai_AgendaOfficeList(int kind) {
     other = gm_FindChar(seats[i].x14);
     if (holder != 0 && other != 0) {
       listed |= 1;
-      io_PrintText(0x139f, other->id, holder->id,
+      io_PrintText(TXT_TAGESORDNUNG_ABSETZEN + 1, other->id, holder->id,
                    holder->sex == 0 ? seats[i].kind + 0x253
                                     : seats[i].kind + 0x27b);
     }
   }
   if (listed == 0)
-    io_PrintText(0x139d);
+    io_PrintText(TXT_TAGESORDNUNG_NOTHING);
   d2_SetForm(win, 3);
   if (kind < 8) {
-    io_PrintText(0x13a0);
+    io_PrintText(TXT_TAGESORDNUNG_ERNENNEN);
     shown = 0;
     for (i = 0; i < n; i++) {
       if (seats[i].state != 3)
         continue;
       found = 0;
       shown |= 1;
-      io_PrintText(0x13a1, seats[i].kind + 0x253);
+      io_PrintText(TXT_TAGESORDNUNG_ERNENNEN + 1, seats[i].kind + 0x253);
       count = 0;
       for (c = ai_Chars; (intptr_t)c < (intptr_t)&ai_Chars[0x300];
            c++) { /* a signed compare (jl) in the original */
@@ -2695,7 +2695,7 @@ void ai_AgendaOfficeList(int kind) {
         }
       }
       if (found == 0)
-        io_PrintText(0x139d);
+        io_PrintText(TXT_TAGESORDNUNG_NOTHING);
     }
   } else {
     type = hmt_GetElectionObjType();
@@ -2718,9 +2718,9 @@ void ai_AgendaOfficeList(int kind) {
         group[m++] = c;
     }
     shown = m;
-    io_PrintText(0x13a2);
+    io_PrintText(TXT_TAGESORDNUNG_ADDON);
     if (type != 0) {
-      io_PrintText(0x13a3, type + 0x253);
+      io_PrintText(TXT_TAGESORDNUNG_ADDON + 1, type + 0x253);
       for (i = 0; i < m; i++) {
         if (i == 0)
           io_PrintText((intptr_t)"$2A$Z%1N2", group[0]->id);
@@ -2730,7 +2730,7 @@ void ai_AgendaOfficeList(int kind) {
     }
   }
   if (shown == 0)
-    io_PrintText(0x139d);
+    io_PrintText(TXT_TAGESORDNUNG_NOTHING);
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -2808,9 +2808,9 @@ void ai_OpenLawBook(int book) {
         d2_GetWinObj(page, 2, io_PrintText((intptr_t)"%it$1>%s$N$0>", text));
   }
   d2_SetForm(bk->views[0], 3);
-  io_PrintText(0x1a38, 1);
+  io_PrintText(TXT_MN_PERSONALBUCH_SEITE + 1, 1);
   d2_SetForm(bk->views[1], 3);
-  io_PrintText(0x1a38, 2);
+  io_PrintText(TXT_MN_PERSONALBUCH_SEITE + 1, 2);
   d2_ClickedId = -1;
   do {
     if (d2_ClickedId != -1) {
@@ -2880,11 +2880,11 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
 
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1949);
+  io_PrintText(TXT_MN_MEISTERBRIEF_MENU);
   d2_SetForm(win, 2);
   io_PrintText((intptr_t)"$C$A");
   on = set.flags & 1;
-  text = io_PrintText(0x194f, 0, charId, on + 0x1951);
+  text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_AKTIV, 0, charId, on + 0x1951);
   ctrl = d2_GetWinObj(win, 2, text);
   checks[0] = ctrl;
   d2_SetObjValue(ctrl, on);
@@ -2894,26 +2894,31 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
   type = &ai_BTypes[bld->type];
   if (type->kind != 5) {
     on = (set.flags >> 1) & 1;
-    text = io_PrintText(0x1954, 0, charId, on + 0x1955);
+    text =
+        io_PrintText(TXT_MN_MEISTERBRIEF_MENU_PERSONAL, 0, charId, on + 0x1955);
     ctrl = d2_GetWinObj(win, 2, text);
     checks[1] = ctrl;
     d2_SetObjValue(ctrl, on);
     on = (set.flags >> 2) & 1;
-    text = io_PrintText(0x1957, 0, charId, on + 0x1958);
+    text =
+        io_PrintText(TXT_MN_MEISTERBRIEF_MENU_KARREN, 0, charId, on + 0x1958);
     ctrl = d2_GetWinObj(win, 2, text);
     checks[2] = ctrl;
     d2_SetObjValue(ctrl, on);
     on = (set.flags >> 3) & 1;
-    text = io_PrintText(0x195a, 0, charId, on + 0x195b);
+    text =
+        io_PrintText(TXT_MN_MEISTERBRIEF_MENU_UPGRADES, 0, charId, on + 0x195b);
     ctrl = d2_GetWinObj(win, 2, text);
     checks[3] = ctrl;
     d2_SetObjValue(ctrl, on);
   }
-  ctrl = d2_GetWinObj(win, 2, io_PrintText(0x1953, charId, ai_OwnPlayer));
+  ctrl = d2_GetWinObj(
+      win, 2,
+      io_PrintText(TXT_MN_MEISTERBRIEF_MENU_BUDGET, charId, ai_OwnPlayer));
   *budgetCtrl = ctrl;
   d2_SetObjValue(ctrl, 1000, 9000, *budget);
   if (type->kind != 5 && setting != 0) {
-    io_PrintText(0x42c2);
+    io_PrintText(TXT_MEISTERBRIEF_SELLNIVEAU);
     ctrl = d2_WinOpenSlider(100, 300, 200, 0x32, 0x96, 0x7b, 0x1002,
                             d2_LastWindow);
     *factorCtrl = ctrl;
@@ -2935,8 +2940,8 @@ void ai_MasterLetterNoticeWindow(AIBLD *bld) {
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  io_PrintText(0x1949);
-  io_PrintText(0x194e);
+  io_PrintText(TXT_MN_MEISTERBRIEF_MENU);
+  io_PrintText(TXT_MN_MEISTERBRIEF_MENU_WIRD_GESUCHT);
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -2956,7 +2961,7 @@ void ai_MasterLetterKindWindow(AIBLD *bld) {
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  io_PrintText(0x195e);
+  io_PrintText(TXT_MN_MEISTERBRIEF_MENU_FORBIDDEN);
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -2988,12 +2993,13 @@ void ai_MasterHireWindow(AIBLD *bld, int mode) {
   d2_SetForm(win, 1);
   switch (mode) {
   case 0x10:
-    io_PrintText(0x1949);
-    io_PrintText(0x194b);
-    hireButton = d2_GetWinObj(win, 1, io_PrintText(0x194d));
+    io_PrintText(TXT_MN_MEISTERBRIEF_MENU);
+    io_PrintText(TXT_MN_MEISTERBRIEF_MENU + 2);
+    hireButton = d2_GetWinObj(
+        win, 1, io_PrintText(TXT_MN_MEISTERBRIEF_MENU_UNDTSCHUESS + 1));
     break;
   case 0x20:
-    t = io_PrintText(0x1938);
+    t = io_PrintText(TXT_MN_MEISTERBRIEF_INFORMATION);
     hireButton = d2_GetWinObj(win, 1, t);
     closeButton = d2_GetWinObj(win, 1, t + 1);
     break;
@@ -3024,7 +3030,8 @@ void ai_MasterHireWindow(AIBLD *bld, int mode) {
             msg.hireMasterRoom = sv_PanelShown->objId;
           msg.hireTitle = 0;
           cm_SendLongMessage(&msg);
-          txt_Format(text, 0x1939, ai_BTypes[bld->type].jobs[0] + 0x130);
+          txt_Format(text, TXT_MN_MEISTERBRIEF_INFORMATION_INSERAT_RUECKMELDUNG,
+                     ai_BTypes[bld->type].jobs[0] + 0x130);
           d2_ClearInput();
           sv_MessageBox((intptr_t)text, 0);
         }
@@ -3048,7 +3055,7 @@ void ai_ShowSettingGoods(int win, G8SLOT *slots, int *sliders, int *locks) {
 
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(0x1949);
+  io_PrintText(TXT_MN_MEISTERBRIEF_MENU);
   d2_SetForm(win, 2);
   io_PrintText((intptr_t)"$C");
   for (i = 0; i < 7; i++) {
@@ -3862,7 +3869,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
   if (caption != 0)
     io_PrintText(caption);
   else
-    io_PrintText(0x9f);
+    io_PrintText(TXT_M_VERSCHIEDENE_STAMMBAUM);
   d2_SetForm(win, 1);
   draw = 1;
   d2_ClickedId = -1;
@@ -4253,7 +4260,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1f53, chr->id);
+  io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_UEBERSCHRIFT, chr->id);
 
   /* page 2: the dates, the profession, the offices, the worth, the partner, the faith and the children */
   d2_SetForm(win, 2);
@@ -4308,17 +4315,18 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>",
                  txt_Ptrs[TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_1 + 5], text);
   } else if (rel != 0 && rel->health > 0) {
-    txt_Format(text, 0x1f5f, rel->id);
+    txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_2 + 4, rel->id);
     io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", 0x1f59, text);
   } else {
     ev = he_FindEvent(1, 0, 0x41);
     while (ev != 0 && ev->partner1 != chr->netId)
       ev = he_NextEvent();
     if (ev != 0 && (betrothed = gm_FindChar(ev->partner2)) != 0) {
-      txt_Format(text, 0x1f5e, betrothed->id);
+      txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_2 + 3,
+                 betrothed->id);
       io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", 0x1f59, text);
     } else if (rel != 0) {
-      txt_Format(text, 0x1f60, rel->id);
+      txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_2 + 5, rel->id);
       io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", 0x1f59, text);
     } else {
       io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", 0x1f59, 0x1f5d);
@@ -4342,7 +4350,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   row = 0;
   d2_SetForm(win, 3);
   width = d2_Wins[d2_LastWindow].w;
-  txt_Format(text, 0x1f61);
+  txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_RECHTS_OBEN);
   obj = d2_CreateWinText(0, 1, text, d2_LastWindow);
   y = 2;
   d2_Objs[obj].centred = 1;
@@ -4350,75 +4358,75 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   for (i = 0; i < 5; i++) {
     row++;
     y += 0x18;
-    txt_Format(text, 0x16b7 + i);
+    txt_Format(text, TXT_TALENTE + i);
     d2_CreateWinText(10, row * 0x18 + 1, text, d2_LastWindow);
     sv_DrawBalanceBar(0xaf, y, chr, i, 0x4e5);
   }
   row++;
-  txt_Format(text, 0x1f63);
+  txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_RECHTS_OBEN + 2);
   obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
   d2_Objs[obj].centred = 1;
   row++;
   d2_Objs[obj].w = width;
   if (chr->ailments != 0) {
     if (chr->ailments & 0xf) {
-      txt_Format(text, 0x161e);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_PEST);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0xf0) {
-      txt_Format(text, 0x161f);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_RUHR);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0xf00) {
-      txt_Format(text, 0x1620);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_LUNGENENTZUENDUNG);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0x3000) {
-      txt_Format(text, 0x1621);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_HUSTEN);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0x1c000) {
-      txt_Format(text, 0x1622);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_HAARAUSFALL);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0xe0000) {
-      txt_Format(text, 0x1623);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_ANGST_IM_DUNKELN);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 7 << 20) {
-      txt_Format(text, 0x1624);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_VERGESSLICHKEIT);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0x1800000) {
-      txt_Format(text, 0x1625);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_LACHANFAELLE);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
       d2_Objs[obj].w = width;
     }
     if (chr->ailments & 0x1e000000) {
-      txt_Format(text, 0x1626);
+      txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
       d2_Objs[obj].centred = 1;
       row++;
@@ -4429,7 +4437,9 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   /* page 4: the buttons */
   if (other != 0) {
     d2_SetForm(win, 4);
-    takeOverBtn = d2_GetWinObj(win, 4, io_PrintText(0x1f50, chr->id));
+    takeOverBtn = d2_GetWinObj(
+        win, 4,
+        io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_SPIELER_WECHSELN, chr->id));
   } else {
     if (ai_Chars[ai_PlayerId].sex == 0 &&
             chr->relatives[1] == ai_Chars[ai_PlayerId].netId ||
@@ -4439,8 +4449,8 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
         if (he_FindEvent(2, 2, chr->id, 0, 0x5e) == 0 &&
             chr->f020 <= chr->age + 4) {
           if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20) == 0) {
-            txt_Format(text1, 0x1f4b, chr->id);
-            txt_Format(text2, 0x1a96);
+            txt_Format(text1, TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK, chr->id);
+            txt_Format(text2, TXT_CHILDREN_MENU);
             d2_SetForm(win, 4);
             {
               int btns[2];
@@ -4450,15 +4460,15 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
             }
           }
         } else if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20) == 0) {
-          txt_Format(text1, 0x1f4b, chr->id);
+          txt_Format(text1, TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK, chr->id);
           d2_SetForm(win, 4);
           giftBtn =
               d2_GetWinObj(win, 4, io_PrintText((intptr_t)"%ia[%s]", text1));
         }
       } else if ((chr->flags1c8 & 0x10000) == 0) {
         if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20) == 0) {
-          txt_Format(text2, 0x1f4b, chr->id);
-          txt_Format(text1, 0x1a97);
+          txt_Format(text2, TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK, chr->id);
+          txt_Format(text1, TXT_CHILDREN_MENU + 1);
           d2_SetForm(win, 4);
           {
             int btns[2];
@@ -4468,7 +4478,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
           }
         }
       } else if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20) == 0) {
-        txt_Format(text1, 0x1f4b, chr->id);
+        txt_Format(text1, TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK, chr->id);
         d2_SetForm(win, 4);
         giftBtn =
             d2_GetWinObj(win, 4, io_PrintText((intptr_t)"%ia[%s]", text1));
@@ -4476,7 +4486,8 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     } else if (ai_Chars[ai_PlayerId].netId == chr->netId &&
                ai_HasMission(chr->netId)) {
       d2_SetForm(win, 4);
-      missionBtn = d2_GetWinObj(win, 4, io_PrintText(0x1f49));
+      missionBtn = d2_GetWinObj(
+          win, 4, io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_MISSIONSZIEL));
     }
   }
 
@@ -4494,7 +4505,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     if (d2_ClickedId != -1) {
       d2_SetViewEnabled(win, 0);
       if (d2_PointerObj == takeOverBtn) {
-        txt_Format(text2, 0x1f51, chr->id, chr->id);
+        txt_Format(text2, TXT_SPIELERINFO_OPTIONSZEILE_MENU, chr->id, chr->id);
         if (sv_MessageBox((intptr_t)text2, 1) != 0) {
           cm_SendTakeOverCharacter(ai_Chars[ai_PlayerId].netId, chr->netId);
           sv_PopRequest = 2;
@@ -4550,12 +4561,15 @@ int ai_GiftWindow(AICHAR *giver, AICHAR *chr) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1f4c);
+  io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK_MENU);
   if (used) {
-    io_PrintText(0x1f4f);
+    io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK_MENU + 3);
   } else {
-    slider = d2_GetWinObj(win, 1, io_PrintText(0x1f4d, chr->id, ai_OwnPlayer));
-    text = io_PrintText(0x1f4e);
+    slider = d2_GetWinObj(
+        win, 1,
+        io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK_MENU + 1, chr->id,
+                     ai_OwnPlayer));
+    text = io_PrintText(TXT_SPIELERINFO_OPTIONSZEILE_GESCHENCK_MENU + 2);
     giveBtn = d2_GetWinObj(win, 1, text);
     closeBtn = d2_GetWinObj(win, 1, text + 1);
     d2_SetObjValue(slider, gm_ConvertMoney(least, ai_OwnPlayer),
@@ -4715,7 +4729,7 @@ int ai_CourtshipConfirm(AICHAR *ch) {
   win = d2_OpenForm(0, 0, "privillegien\\werbung2");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1ce5, ch->id, v);
+  io_PrintText(TXT_PA_WERBUNG_SICHERHEITSABFRAGE, ch->id, v);
   d2_ClickedId = -1;
   v = 0;
   for (;;) {
@@ -4770,7 +4784,7 @@ int ai_CourtshipListWindow(AICHAR *ch, ORDMSG *m) {
   win = d2_OpenForm(0, 0, "privillegien\\werbung1");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1ce3);
+  io_PrintText(TXT_PA_WERBUNG_NAME);
   d2_SetForm(win, 2);
   gap = (d2_LastWindowPtr->w - d2_Pics[0x5da].w * 3) / 4;
   margin = (d2_LastWindowPtr->w - d2_Pics[0x5da].w * 3) % 4 / 2;
@@ -4783,7 +4797,7 @@ int ai_CourtshipListWindow(AICHAR *ch, ORDMSG *m) {
     ai_AmountRowStatus(&rows[i]);
     rows[i].x2c =
         ai_CourtshipRounds(ai_Chars[ai_PlayerId].netId, rows[i].rec->netId);
-    txt_Format(text, 0x1ce4, rows[i].x2c);
+    txt_Format(text, TXT_PA_WERBUNG_DAUER, rows[i].x2c);
     ai_AmountRow(rows[i].x, rows[i].y, d2_LastWindow, 0x56, &rows[i], 1);
     ai_CentredText(text, rows[i].x + d2_Pics[0x5da].w / 2,
                    rows[i].y + d2_Pics[0x5da].h + 0x2b, 0xca, 0x56);
@@ -4881,15 +4895,15 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  io_PrintText(0x1cf3);
+  io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG);
   if (state == 2) {
     p = gm_FindChar(partner);
-    io_PrintText(0x1ce7, ch->id, p->id, max(0, ev->pairRounds - ev->pairRound),
-                 0x5d);
+    io_PrintText(TXT_PA_WERBUNG_EVENT_STATUS, ch->id, p->id,
+                 max(0, ev->pairRounds - ev->pairRound), 0x5d);
   } else if (state == 3) {
     p = gm_FindChar(partner);
-    io_PrintText(0x1ce3);
-    io_PrintText(0x1d31, p->id);
+    io_PrintText(TXT_PA_WERBUNG_NAME);
+    io_PrintText(TXT_PA_WERBUNG_EVENT_ZUSAGE, p->id);
   } else if (state == 4) {
     p = gm_FindChar(partner);
     level = p->level;
@@ -4897,14 +4911,19 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
       prices[i] = ev->pairPrice[i];
       picks[i] = ev->pairPick[i];
     }
-    io_PrintText(0x1cf4, p->id, 0x5d, ev->pairRounds - ev->pairRound, 0x5d);
+    io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 1, p->id, 0x5d,
+                 ev->pairRounds - ev->pairRound, 0x5d);
     btns[0] = d2_GetWinObj(win, 1,
-                           io_PrintText(0x1cf5, picks[0] + 0x1d11, prices[0]));
+                           io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 2,
+                                        picks[0] + 0x1d11, prices[0]));
     btns[1] = d2_GetWinObj(win, 1,
-                           io_PrintText(0x1cf6, picks[1] + 0x1d11, prices[1]));
+                           io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 3,
+                                        picks[1] + 0x1d11, prices[1]));
     btns[2] = d2_GetWinObj(win, 1,
-                           io_PrintText(0x1cf7, picks[2] + 0x1d11, prices[2]));
-    btns[3] = d2_GetWinObj(win, 1, io_PrintText(0x1cf8));
+                           io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 4,
+                                        picks[2] + 0x1d11, prices[2]));
+    btns[3] =
+        d2_GetWinObj(win, 1, io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 5));
   }
   d2_ClickedId = -1;
   do {
@@ -4932,7 +4951,8 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
             r = util_Random(4) + 9;
           else
             r = util_Random(3) + 0xc;
-          txt_Format(answer, 0x1cf9, p->id, r + 0x1d02);
+          txt_Format(answer, TXT_PA_WERBUNG_EVENT_WERBUNG + 6, p->id,
+                     r + 0x1d02);
           ev->pairRound += rounds;
           if (ev->pairRound >= ev->pairRounds) {
             ev->end = ai_Time;
@@ -4945,7 +4965,8 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
           sv_PopRequest = 1;
         }
       } else if (i == 3) {
-        txt_Format(closing, 0x1cfa, gm_FindChar(partner)->id);
+        txt_Format(closing, TXT_PA_WERBUNG_EVENT_WERBUNG + 7,
+                   gm_FindChar(partner)->id);
         ev->pairDrawn = 0;
         ev->exSlot = cm_SendExSetHE(0, ev);
         sv_MessageBox((intptr_t)closing, 0);
@@ -5296,14 +5317,19 @@ void ai_CityStatsPanel(void) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1f0e, ai_PlayerSlots[ai_OwnPlayer].townName, &ai_Time);
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_UEBERSCHRIFT,
+               ai_PlayerSlots[ai_OwnPlayer].townName, &ai_Time);
   ord_GetStatistics(&stats);
   d2_SetForm(win, 2);
-  io_PrintText(0x1f14, (int)ai_RatingBase);
-  io_PrintText(0x1f15, min(4, (int)((stats.score + 1.0) * 2.5)) + 0x1f16);
-  io_PrintText(0x1f1b, min(4, (int)(stats.col[2] * 5.0f)) + 0x1f1c);
-  io_PrintText(0x1f21, (int)max(stats.col[1] * 100.0f, 0.0));
-  io_PrintText(0x1f22, (int)(max(stats.col[3], 0.0) * 100.0));
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_EINWOHNER, (int)ai_RatingBase);
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_ZUFRIEDENHEIT,
+               min(4, (int)((stats.score + 1.0) * 2.5)) + 0x1f16);
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_VERBRECHEN,
+               min(4, (int)(stats.col[2] * 5.0f)) + 0x1f1c);
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_ARBEITSLOSENQUOTE,
+               (int)max(stats.col[1] * 100.0f, 0.0));
+  io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_OBDACHLOSE,
+               (int)(max(stats.col[3], 0.0) * 100.0));
   d2_SetForm(win, 3);
   ai_DrawStatisticsCharts(ai_StatsChartFlags, stats, d2_LastWindow);
   d2_SetForm(win, 4);
@@ -5311,7 +5337,7 @@ void ai_CityStatsPanel(void) {
     checked = (ai_StatsChartFlags & (1 << i)) != 0;
     obj = d2_WinOpenPic(5, i * 30 + 5, 0, d2_LastWindow);
     ids[i] = obj;
-    txt_Format(buf, i + 0x1f25);
+    txt_Format(buf, i + TXT_STADTINFOS_REICHTUM_INFOS_CONTROLS);
     d2_CreateWinText(0x19, i * 30 + 4, buf, d2_LastWindow);
     d2_Objs[obj].interactive = 1;
     d2_Objs[obj].checkable = 1;
@@ -5379,7 +5405,7 @@ void ai_PlayerComparePanel(void) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1f35);
+  io_PrintText(TXT_STATISTIK_DYNASTIEN);
   d2_SetForm(win, 2);
   for (i = 0; i < count; i++) {
     rank = &ranks[i];
@@ -5491,20 +5517,22 @@ void ai_PrivilegesPanel(void) {
         d2_Wins[d2_LastWindow].scrollY = 0;
         if (page == 2) {
           d2_SetForm(win, 1);
-          io_PrintText(0x1cdd);
+          io_PrintText(TXT_PRIVILEGIEN_UEBERSCHRIFT);
           if (partner != 0) {
             d2_SetForm(win, 3);
-            button = d2_GetWinObj(win, 3, io_PrintText(0x1cdc, partner->id));
+            button = d2_GetWinObj(
+                win, 3, io_PrintText(TXT_PRIVILEGIEN_BUTTON + 1, partner->id));
           }
         } else if (page == 10) {
           if (partner != 0) {
             d2_SetForm(win, 1);
-            io_PrintText(0x1cde);
+            io_PrintText(TXT_PRIVILEGIEN_UEBERSCHRIFT + 1);
             d2_SetForm(win, 3);
-            button = d2_GetWinObj(win, 3, io_PrintText(0x1cdb, partner->id));
+            button = d2_GetWinObj(
+                win, 3, io_PrintText(TXT_PRIVILEGIEN_BUTTON, partner->id));
           } else {
             d2_SetForm(win, 1);
-            io_PrintText(0x1cdd);
+            io_PrintText(TXT_PRIVILEGIEN_UEBERSCHRIFT);
             page = 2;
           }
         }
@@ -5611,7 +5639,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  slot = io_PrintText(0x1d3b, 2, price);
+  slot = io_PrintText(TXT_PA_MEDICUS_MENU, 2, price);
   yes = d2_GetWinObj(win, 1, slot);
   no = d2_GetWinObj(win, 1, slot + 1);
   d2_ClickedId = -1;
@@ -5621,7 +5649,7 @@ int ai_MedicusHandler(AICHAR *ch, ORDMSG *m) {
         if (sv_CheckMoney(ch, 2) != 0 &&
             sv_CheckGoodAmount(ch, price, ai_OwnPlayer) != 0) {
           cm_SendMoneyDelta(ch->netId, -2);
-          txt_Format(text, 0x1d3c);
+          txt_Format(text, TXT_PA_MEDICUS_MENU_JA);
           if ((short)util_Random(2) != 0) {
             txt_Format(note, (intptr_t)"%s", 0x1d3d);
             strcat(text, note);
@@ -5698,8 +5726,8 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
   text = (ch->sex != 0 ? 10 : 0) + 0x114;
-  slot = io_PrintText(0x1d8f, text + ch->level, 8, price - (int)(worth * -0.04),
-                      spouse->id, spouse->id);
+  slot = io_PrintText(TXT_PA_SCHEIDUNG_MENU, text + ch->level, 8,
+                      price - (int)(worth * -0.04), spouse->id, spouse->id);
   d2_GetWinObj(win, 1, slot);
   d2_GetWinObj(win, 1, slot + 1);
   d2_ClickedId = -1;
@@ -5725,7 +5753,7 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
           while (cm_GetSlotState(slot) == 0)
             sv_PumpNet();
           io_PrintText((intptr_t)"$C");
-          io_PrintText(0x1d90);
+          io_PrintText(TXT_PA_SCHEIDUNG_JA);
           sv_PopRequest = 1;
           done = 0x81;
         }
@@ -5770,8 +5798,9 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1d57, victim->id, victim->id, victim->id, victim->id, 2);
-  io_PrintText(0x1d58);
+  io_PrintText(TXT_PA_ERPRESSUNG_MENU, victim->id, victim->id, victim->id,
+               victim->id, 2);
+  io_PrintText(TXT_PA_ERPRESSUNG_MENU + 1);
   d2_ClickedId = -1;
   ret = 0;
   do {
@@ -5795,7 +5824,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
           while ((me->flags1c8 & 0x100) == 0 && job->stage != -1)
             sv_PumpNet();
           if ((me->flags1c8 & 0x100) != 0) {
-            txt_Format(text, 0x1d5a, victim->id, &due);
+            txt_Format(text, TXT_PA_ERPRESSUNG_MENU_GELUNGEN, victim->id, &due);
             sv_MessageBox((intptr_t)text, 0);
           }
           ret = 1;
@@ -5803,7 +5832,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
         } else {
           cm_SendRelations(me->netId, victim->netId, -26, 1);
           cm_SendMoneyDelta(me->netId, -2);
-          txt_Format(text, 0x1d59, victim->id);
+          txt_Format(text, TXT_PA_ERPRESSUNG_MENU_MISSLUNGEN, victim->id);
           sv_MessageBox((intptr_t)text, 0);
           ret = 0;
           sv_PopRequest = 1;
@@ -5876,7 +5905,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
   win = d2_OpenForm(0, 0, "privillegien\\erpressung");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1d55);
+  io_PrintText(TXT_PA_ERPRESSUNG_INFOZEILE);
   d2_SetForm(win, 2);
   list = d2_LastWindow;
   d2_SetForm(win, 3);
@@ -5905,7 +5934,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
-    io_PrintText(0x1d50);
+    io_PrintText(TXT_PA_ERPRESSUNG_EVENT_VERSUCH_UNMOEGLICH);
   }
   ret = 0x20;
   d2_ClickedId = -1;
@@ -5915,7 +5944,8 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
         if (d2_PointerObj == rows[i].ctl[0]) {
           if (sv_CheckMoney(me, 2) != 0) {
             if ((rows[i].rec->flags1c8 & 0x200) != 0) {
-              txt_Format(warn, 0x1d52, rows[i].rec->id);
+              txt_Format(warn, TXT_PA_ERPRESSUNG_EVENT_VERSUCH_UNMOEGLICH + 2,
+                         rows[i].rec->id);
               sv_MessageBox((intptr_t)warn, 0);
             } else if ((unsigned int)rows[i].x34 < 3) {
               sv_MessageBox(
@@ -5959,7 +5989,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
 
   ret = 0;
   if ((ch->flags1c8 & 0x400) != 0) {
-    txt_Format(text, 0x1d7f, ch->id);
+    txt_Format(text, TXT_PA_BELEIDIGUNG_TAETER_HAT_DUELL, ch->id);
     sv_MessageBox((intptr_t)text, 0);
     return 0;
   }
@@ -5968,7 +5998,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1d67, ch->id, 2, ch->id, word, ch->id);
+  io_PrintText(TXT_PA_BELEIDIGUNG_MENU, ch->id, 2, ch->id, word, ch->id);
   memset(&row, 0xff, sizeof(row));
   row.win = win;
   row.pageA = 2;
@@ -5998,7 +6028,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
           while (cm_GetSlotState(h) == 0)
             sv_PumpNet();
           cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -2);
-          txt_Format(text, 0x1d6a, text1, ch->id, text2);
+          txt_Format(text, TXT_PA_BELEIDIGUNG_JA, text1, ch->id, text2);
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 3;
           ret = 1;
@@ -6059,7 +6089,7 @@ int ai_BlackmailContact(AICHAR *me, ORDMSG *m) {
     cfg.kind = 6;
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-    txt_Format(text, 0x1d66);
+    txt_Format(text, TXT_PA_BELEIDIGUNG_INFOZEILE);
     pick = ai_AmountMenu(&cfg, text, 0, ai_BlackmailContactWindow);
     if (pick != 0 && (pick->flags1c8 & 0x400) != 0)
       ret = 0x81;
@@ -6084,7 +6114,7 @@ int ai_IntimidateWindow(AICHAR *ch, int n) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1d62, ch->id, ch->id, 2, ch->id);
+  io_PrintText(TXT_PA_FURCHT_EINFLOESSEN_MENU, ch->id, ch->id, 2, ch->id);
   d2_ClickedId = -1;
   do {
     if (d2_ClickedId != -1) {
@@ -6102,7 +6132,7 @@ int ai_IntimidateWindow(AICHAR *ch, int n) {
           cm_SendLongMessage(&msg);
           due = ai_Time;
           gm_AddTime(&due, 0x18, 0, 0);
-          txt_Format(text, 0x1d63, &due, ch->id);
+          txt_Format(text, TXT_PA_FURCHT_EINFLOESSEN_MENU_JA, &due, ch->id);
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 4;
           ret = 1;
@@ -6155,7 +6185,7 @@ int ai_IntimidateContact(AICHAR *me, ORDMSG *m) {
     cfg.kind = 6;
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-    txt_Format(text, 0x1d61);
+    txt_Format(text, TXT_PA_FURCHT_EINFLOESSEN_INFOZEILE);
     if (ai_AmountMenu(&cfg, text, 0, ai_IntimidateWindow) != 0)
       ret = 1;
   }
@@ -6224,28 +6254,30 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
     d2_SetPointerSprite(0, 0);
     d2_CentreViewWindows(win);
     d2_SetForm(win, 1);
-    io_PrintText(0x1ba9);
+    io_PrintText(TXT_NEV_GESETZESAENDERUNG);
     switch (rec.valueText) {
     case 0:
-      t = io_PrintText(0x13d0, word, 0x13d3);
+      t = io_PrintText(TXT_ANTRAEGE_METHODEN_PROZENT, word, 0x13d3);
       ctrl = d2_GetWinObj(win, 1, t);
       ctrl2 = d2_GetWinObj(win, 1, t + 1);
       d2_SetObjValue(ctrl, rec.min, rec.max, rec.cur);
       base = 0;
       break;
     case 1:
-      t = io_PrintText(0x13da, word, 0x13dd, rec.cur + 0x13dd);
+      t = io_PrintText(TXT_ANTRAEGE_METHODEN_NIVEAU, word, 0x13dd,
+                       rec.cur + 0x13dd);
       ctrl = d2_GetWinObj(win, 1, t);
       ctrl2 = d2_GetWinObj(win, 1, t + 1);
       base = 0x13dd;
       break;
     case 2:
       ctrl = d2_GetWinObj(win, 1,
-                          io_PrintText(0x13e3, word, word, 0x13e7 - rec.cur));
+                          io_PrintText(TXT_ANTRAEGE_METHODEN_JANEIN, word, word,
+                                       0x13e7 - rec.cur));
       apply = 0;
       break;
     case 3:
-      t = io_PrintText(0x13e9, 0x13ec, rec.cur + 0x13ec);
+      t = io_PrintText(TXT_ANTRAEGE_METHODEN_GLAUBEN, 0x13ec, rec.cur + 0x13ec);
       ctrl = d2_GetWinObj(win, 1, t);
       ctrl2 = d2_GetWinObj(win, 1, t + 1);
       base = 0x13ec;
@@ -6359,8 +6391,8 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
     cfg.mode = 0x400;
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-    txt_Format(caption, 0x1d98);
-    txt_Format(caption2, 0x1d99);
+    txt_Format(caption, TXT_PA_ABSETZUNG_BEANTRAGEN_LISTE);
+    txt_Format(caption2, TXT_PA_ABSETZUNG_BEANTRAGEN_INFOZEILE);
     ch = ai_SpecialAmountListWindow(ownerKind.col, &cfg, caption, caption2, 0);
     if (ch != 0) {
       if (amt_FindOffice(ch, &kind, &office) == 0)
@@ -6376,13 +6408,14 @@ int ai_DismissOfficeAsk(AICHAR *me, ORDMSG *m) {
         sv_PumpNet();
       if (cm_GetSlotState(slot) == 2) {
       refused:
-        txt_Format(text, 0x1d9a, ch->id);
+        txt_Format(text, TXT_PA_ABSETZUNG_BEANTRAGEN_FEEDBACK_GEHT_NICHT,
+                   ch->id);
         sv_MessageBox((intptr_t)text, 0);
         return 0x20;
       }
       while (cm_GetSlotState(flagSlot) == 0)
         sv_PumpNet();
-      txt_Format(text, 0x1d9b, ch->id, ch->id);
+      txt_Format(text, TXT_PA_ABSETZUNG_BEANTRAGEN_FEEDBACK_JA, ch->id, ch->id);
       sv_MessageBox((intptr_t)text, 0);
       return 0x90;
     }
@@ -6428,7 +6461,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
     d2_SetPointerSprite(0, 0);
     d2_CentreViewWindows(win);
     d2_SetForm(win, 1);
-    io_PrintText(0x1dc2, me->id);
+    io_PrintText(TXT_PA_UNIQUE_UNTERSCHLAGUNG_MENU, me->id);
     d2_ClickedId = -1;
     do {
       if (d2_ClickedId != -1) {
@@ -6439,7 +6472,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
             h = cm_SendSetField(owner->netId, 0x1c8, 4, LC_POWER_EMBEZZLED, 0);
             while (cm_GetSlotState(h) == 0)
               sv_PumpNet();
-            txt_Format(text, 0x1dc3, sum);
+            txt_Format(text, TXT_PA_UNIQUE_UNTERSCHLAGUNG_FEEDBACK, sum);
             sv_MessageBox((intptr_t)text, 0);
             ret = 0x90;
             sv_PopRequest = 1;
@@ -6473,9 +6506,11 @@ int ai_BewitchWindow(AICHAR *ch, int n) {
   done = 0;
   if (ai_Chars[ai_PlayerId].sex == ch->sex) {
     if (ai_Chars[ai_PlayerId].sex == 0)
-      txt_Format(text, 0x1db1, 0x1db2);
+      txt_Format(text, TXT_PA_UNIQUE_BECIRCEN_OPFER_HAT_FALSCHES_GESCHLECHT,
+                 0x1db2);
     else
-      txt_Format(text, 0x1db1, 0x1db3);
+      txt_Format(text, TXT_PA_UNIQUE_BECIRCEN_OPFER_HAT_FALSCHES_GESCHLECHT,
+                 0x1db3);
     sv_MessageBox((intptr_t)text, 0);
     return 0;
   }
@@ -6483,7 +6518,8 @@ int ai_BewitchWindow(AICHAR *ch, int n) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  slider = d2_GetWinObj(win, 1, io_PrintText(0x1db4, ch->id, ch->id));
+  slider = d2_GetWinObj(
+      win, 1, io_PrintText(TXT_PA_UNIQUE_BECIRCEN_MENU, ch->id, ch->id));
   d2_SetObjValue(slider, 1, 5, 1);
   d2_ClickedId = -1;
   do {
@@ -6494,7 +6530,7 @@ int ai_BewitchWindow(AICHAR *ch, int n) {
           gain = ai_RelationGain(&ai_Chars[ai_PlayerId], ch, amount);
           cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -amount);
           cm_SendRelations(ai_Chars[ai_PlayerId].netId, ch->netId, gain, 1);
-          txt_Format(text, 0x1db5, ch->id, ch->id);
+          txt_Format(text, TXT_PA_UNIQUE_BECIRCEN_MENU_JA, ch->id, ch->id);
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 4;
           done = 1;
@@ -6531,9 +6567,9 @@ int ai_BewitchOrder(AICHAR *me, ORDMSG *m) {
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
     if (me->sex == 0)
-      txt_Format(text, 0x1dae, 0x1daf);
+      txt_Format(text, TXT_PA_UNIQUE_BECIRCEN_INFOZEILE, 0x1daf);
     else
-      txt_Format(text, 0x1dae, 0x1db0);
+      txt_Format(text, TXT_PA_UNIQUE_BECIRCEN_INFOZEILE, 0x1db0);
     if (ai_AmountMenu(&cfg, text, 0, ai_BewitchWindow) != 0)
       ret = 1;
     return ret;
@@ -6596,7 +6632,7 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1db7, 4);
+  t = io_PrintText(TXT_PA_UNIQUE_GEGENSPIONAGE_MENU, 4);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -6605,7 +6641,7 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
       if (d2_PointerObj == ok) {
         if (sv_CheckMoney(me, 4) != 0) {
           caught = 0;
-          txt_Format(text, 0x1db8);
+          txt_Format(text, TXT_PA_UNIQUE_GEGENSPIONAGE_MENU_JA_ERFOLG);
           p = text + strlen(text);
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x18;
@@ -6621,12 +6657,13 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
               cm_SendExSetHE(0, ev);
               msg.espionage.target = ai_Chars[ev->chr].netId;
               cm_SendLongMessage(&msg);
-              txt_Format(p, 0x1db9, ev->chr);
+              txt_Format(p, TXT_PA_UNIQUE_GEGENSPIONAGE_MENU_JA_ERFOLG + 1,
+                         ev->chr);
               p = text + strlen(text);
             }
           }
           if (!caught)
-            txt_Format(text, 0x1dba);
+            txt_Format(text, TXT_PA_UNIQUE_GEGENSPIONAGE_MENU_JA_KEIN_ERFOLG);
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 1;
         }
@@ -6727,7 +6764,8 @@ int ai_SeatSwapWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1dc9, 6, second->id, first->id);
+  t = io_PrintText(TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE, 6, second->id,
+                   first->id);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -6736,7 +6774,7 @@ int ai_SeatSwapWindow(AICHAR *me, ORDMSG *m) {
       if (d2_PointerObj == ok) {
         if (sv_CheckMoney(me, 6) != 0) {
           if (ai_SwapSeats(me, second, first) != 0)
-            txt_Format(text, 0x1dca);
+            txt_Format(text, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_JA);
           else
             txt_Format(text, (intptr_t)"$Z%s", 0x1dcb);
           sv_MessageBox((intptr_t)text, 0);
@@ -6802,11 +6840,13 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoveGoods(-1, me->netId, ai_OwnPlayer, price);
     cm_SendMoneyDelta(me->netId, -4);
     if (a->kind == 6 || a->kind == 7) {
-      txt_Format(text, 0x1dd3, b->id, b->id);
+      txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, b->id,
+                 b->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
     }
     if (b->kind == 6 || b->kind == 7) {
-      txt_Format(text, 0x1dd3, a->id, a->id);
+      txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER, a->id,
+                 a->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5fb, "_NACHRICHTEN_HS_20");
     }
     return 0x10;
@@ -6817,11 +6857,11 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  txt_Format(text, 0x1dcf);
+  txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_INFOZEILE_1);
   a = ai_AmountMenu(&cfg, text, 0, 0);
   if (a == 0)
     return 0;
-  txt_Format(text, 0x1dd0, a->id);
+  txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_INFOZEILE_2, a->id);
   b = ai_AmountMenu(&cfg, text, 0, 0);
   if (b == 0)
     return 0;
@@ -6830,7 +6870,7 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1dd1, 4, price, a->id, b->id);
+  t = io_PrintText(TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE, 4, price, a->id, b->id);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -6849,15 +6889,17 @@ int ai_HatredWindow(AICHAR *me, ORDMSG *m) {
           cm_SendRelations(b->netId, a->netId, r2 - o2 - 0x7f, 1);
           cm_SendMoveGoods(-1, me->netId, ai_OwnPlayer, price);
           cm_SendMoneyDelta(me->netId, -4);
-          txt_Format(text, 0x1dd2, a->id, b->id);
+          txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_JA, a->id, b->id);
           sv_MessageBox((intptr_t)text, 0);
           if (a->kind == 6 || a->kind == 7) {
-            txt_Format(text, 0x1dd3, b->id, b->id);
+            txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
+                       b->id, b->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5fb,
                         "_NACHRICHTEN_HS_20");
           }
           if (b->kind == 6 || b->kind == 7) {
-            txt_Format(text, 0x1dd3, a->id, a->id);
+            txt_Format(text, TXT_PA_UNIQUE_HASS_ERZEUGEN_MENUE_EVENT_OPFER,
+                       a->id, a->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5fb,
                         "_NACHRICHTEN_HS_20");
           }
@@ -6907,7 +6949,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(target->netId, -3);
     cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
     if (target->kind == 6 || target->kind == 7) {
-      txt_Format(text, 0x1dda, me->id, 3);
+      txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id, 3);
       he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
                   "_NACHRICHTEN_HS_20");
     }
@@ -6916,7 +6958,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
   if (me->flags1c8 & LC_POWER_HEARING) {
-    txt_Format(text, 0x1ce0);
+    txt_Format(text, TXT_BEREITS_GEBRAUCHT);
     sv_MessageBox((intptr_t)text, 0);
     return 0x81;
   }
@@ -6924,7 +6966,7 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  txt_Format(text, 0x1dd7);
+  txt_Format(text, TXT_PA_UNIQUE_VERHOER_INFOZEILE);
   target = ai_AmountMenu(&cfg, text, 0, 0);
   if (target == 0)
     return 2;
@@ -6932,7 +6974,8 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1dd8, 2, target->id, target->id, 3, 2);
+  t = io_PrintText(TXT_PA_UNIQUE_VERHOER_MENUE, 2, target->id, target->id, 3,
+                   2);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -6945,10 +6988,12 @@ int ai_HearingWindow(AICHAR *me, ORDMSG *m) {
           h = cm_SendSetField(me->netId, 0x1c8, 4, LC_POWER_HEARING, 0);
           while (cm_GetSlotState(h) == 0)
             sv_PumpNet();
-          txt_Format(text, 0x1dd9, target->id, target->id, 3, target->id, 3);
+          txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_JA, target->id,
+                     target->id, 3, target->id, 3);
           sv_MessageBox((intptr_t)text, 0);
           if (target->kind == 6 || target->kind == 7) {
-            txt_Format(text, 0x1dda, me->id, 3);
+            txt_Format(text, TXT_PA_UNIQUE_VERHOER_MENUE_EVENT_OPFER, me->id,
+                       3);
             he_ShowNews(target->netId, target->netId, text, 0, 0x5fb,
                         "_NACHRICHTEN_HS_20");
           }
@@ -7020,7 +7065,8 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
     cm_SendMoneyDelta(me->netId, -5);
     cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
     if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
-      txt_Format(news, 0x1ddf, me->id, bld, target->id);
+      txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
+                 me->id, bld, target->id);
       he_ShowNews(bld->owner, bld->owner, news, 0, 0x5fb, "_NACHRICHTEN_HS_20");
     }
     gm_InheritEstate(target, ai_PlayerChar);
@@ -7036,7 +7082,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
     return 0x60;
   }
   if (holder->flags1c8 & LC_POWER_EXPEL) {
-    txt_Format(text, 0x1ce0);
+    txt_Format(text, TXT_BEREITS_GEBRAUCHT);
     sv_MessageBox((intptr_t)text, 0);
     return 0x81;
   }
@@ -7046,7 +7092,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.flags = 0;
-  txt_Format(text, 0x1ddc);
+  txt_Format(text, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_INFOZEILE);
   bld = ai_MapPick(1, &cfg, text, 0, 0);
   if (bld == 0)
     return 0;
@@ -7057,7 +7103,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1ddd, 5, owner->id, bld);
+  t = io_PrintText(TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE, 5, owner->id, bld);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -7069,7 +7115,7 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
           h = cm_SendSetField(holder->netId, 0x1c8, 4, LC_POWER_EXPEL, 0);
           while (cm_GetSlotState(h) == 0)
             sv_PumpNet();
-          txt_Format(news, 0x1dde);
+          txt_Format(news, TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_JA);
           sv_MessageBox((intptr_t)news, 0);
           worker = 0;
           i = util_Random(0x300);
@@ -7082,7 +7128,9 @@ int ai_ExpelWorkerWindow(AICHAR *me, ORDMSG *m) {
           }
           if (worker != 0) {
             if (owner->kind == 6 || owner->kind == 7) {
-              txt_Format(news, 0x1ddf, me->id, bld, worker->id);
+              txt_Format(news,
+                         TXT_PA_UNIQUE_ARBEITER_AUSWEISEN_MENUE_EVENT_OPFER,
+                         me->id, bld, worker->id);
               he_ShowNews(owner->netId, owner->netId, news, 0, 0x5fb,
                           "_NACHRICHTEN_HS_20");
             }
@@ -7138,11 +7186,13 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
     cm_SendRelations(b->netId, a->netId, r2, 1);
     cm_SendMoneyDelta(me->netId, -3);
     if (a->kind == 6 || a->kind == 7) {
-      txt_Format(text, 0x1de8, b->id, me->id);
+      txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, b->id,
+                 me->id);
       he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, ch_EmptyName);
     }
     if (b->kind == 6 || b->kind == 7) {
-      txt_Format(text, 0x1de8, a->id, me->id);
+      txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, a->id,
+                 me->id);
       he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, ch_EmptyName);
     }
     return 0x10;
@@ -7153,11 +7203,11 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  txt_Format(text, 0x1de4);
+  txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_INFOZEILE_1);
   a = ai_AmountMenu(&cfg, text, 0, 0);
   if (a == 0)
     return 0;
-  txt_Format(text, 0x1de5, a->id);
+  txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_INFOZEILE_2, a->id);
   b = ai_AmountMenu(&cfg, text, 0, 0);
   if (b == 0)
     return 0;
@@ -7165,7 +7215,7 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1de6, 3, a->id, b->id);
+  t = io_PrintText(TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE, 3, a->id, b->id);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -7178,14 +7228,17 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
           cm_SendRelations(a->netId, b->netId, r1, 1);
           cm_SendRelations(b->netId, a->netId, r2, 1);
           cm_SendMoneyDelta(me->netId, -3);
-          txt_Format(text, 0x1de7, a->id, b->id);
+          txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_JA, a->id,
+                     b->id);
           sv_MessageBox((intptr_t)text, 0);
           if (a->kind == 6 || a->kind == 7) {
-            txt_Format(text, 0x1de8, b->id, me->id);
+            txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
+                       b->id, me->id);
             he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, 0);
           }
           if (b->kind == 6 || b->kind == 7) {
-            txt_Format(text, 0x1de8, a->id, me->id);
+            txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER,
+                       a->id, me->id);
             he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, 0);
           }
           sv_PopRequest = 1;
@@ -7253,7 +7306,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1de1, 6, price);
+  t = io_PrintText(TXT_PA_UNIQUE_BEKEHREN_MENUE, 6, price);
   ok = d2_GetWinObj(win, 1, t);
   cancel = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -7284,7 +7337,7 @@ int ai_ConvertWindow(AICHAR *me, ORDMSG *m) {
               cm_SendFieldDeltas();
             }
           }
-          txt_Format(text, 0x1de2, n);
+          txt_Format(text, TXT_PA_UNIQUE_BEKEHREN_MENUE_JA, n);
           sv_MessageBox((intptr_t)text, 0);
           done = 1;
           sv_PopRequest = 1;
@@ -7328,7 +7381,7 @@ int ai_PenanceWindow(AICHAR *me, ORDMSG *m) {
     d2_SetPointerSprite(0, 0);
     d2_CentreViewWindows(win);
     d2_SetForm(win, 1);
-    t = io_PrintText(0x1dea);
+    t = io_PrintText(TXT_PA_UNIQUE_ABBITTE_LEISTEN_MENUE);
     ok = d2_GetWinObj(win, 1, t + 1);
     cancel = d2_GetWinObj(win, 1, t + 2);
     slider = d2_GetWinObj(win, 1, t);
@@ -7340,7 +7393,8 @@ int ai_PenanceWindow(AICHAR *me, ORDMSG *m) {
           n = d2_GetObjValue(slider);
           if (sv_CheckMoney(me, n) != 0) {
             cm_SendMoneyDelta(me->netId, -n);
-            txt_Format(text, 0x1deb, gv_RetireCrimesOf(me->netId, n));
+            txt_Format(text, TXT_PA_UNIQUE_ABBITTE_LEISTEN_MENUE_JA,
+                       gv_RetireCrimesOf(me->netId, n));
             sv_MessageBox((intptr_t)text, 0);
             done = 1;
             sv_PopRequest = 1;
@@ -7389,7 +7443,7 @@ void ai_Miracle(AICHAR *me, int which) {
 
   if (which < 0 || which > 5)
     return;
-  txt_Format(title, 0x1df7, me->id);
+  txt_Format(title, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_UEBERSCHRIFT, me->id);
   if (which == 0) {
     int worth;
     LARGE_INTEGER kinds;
@@ -7403,16 +7457,16 @@ void ai_Miracle(AICHAR *me, int which) {
     worth = gm_GetWorth(c->id);
     price = (int)((util_Random(3) + 2) * (worth * 0.01));
     cm_SendMoveGoodsUnchecked(c->netId, -1, ai_OwnPlayer, price);
-    txt_Format(text, 0x1df8, c->id, bld, c->id, price,
-               ai_PlayerSlots[ai_OwnPlayer].townName);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_MADONNA, c->id, bld,
+               c->id, price, ai_PlayerSlots[ai_OwnPlayer].townName);
     strcat(title, text);
   } else if (which == 1) {
     int v;
 
-    txt_Format(text, 0x1df9);
-    txt_Format(line, 0x1dfa);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_GESUNDHEIT);
+    txt_Format(line, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_GESUNDHEIT + 1);
     sprintf(healed, "%s%s%s", title, text, line);
-    txt_Format(line, 0x1dfb);
+    txt_Format(line, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_GESUNDHEIT + 2);
     sprintf(unhealed, "%s%s", title, text,
             line); /* sic: the original's format drops the line */
     strcat(title, text);
@@ -7452,7 +7506,8 @@ void ai_Miracle(AICHAR *me, int which) {
     cm_BeginFieldBlock(bld, bld->id);
     cm_AddFieldDelta(1, 1, 0x5c, &level);
     cm_SendFieldDeltas();
-    txt_Format(text, 0x1dfc, c->id, bld);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_BLITZSCHLAG, c->id,
+               bld);
     strcat(title, text);
   } else if (which == 3) {
     int flags;
@@ -7468,7 +7523,8 @@ void ai_Miracle(AICHAR *me, int which) {
     if (amt_FindOffice(c, &kind, &office) == 0)
       return;
     amt_SendOfficeMessage(office.idx, 0, 0, 4, 0xff);
-    txt_Format(text, 0x1dfd, c->id, c->id, c->id);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_UMNACHTUNG, c->id,
+               c->id, c->id);
     strcat(title, text);
   } else if (which == 4) {
     int flags;
@@ -7499,7 +7555,8 @@ void ai_Miracle(AICHAR *me, int which) {
     cm_BeginFieldBlock(c, c->netId);
     cm_AddFieldValues(1, 1, skill + 0x80, &gain);
     cm_SendFieldDeltas();
-    txt_Format(text, 0x1dfe, c->id, c->id, skill + 0x16b7);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_TALENTPLUS, c->id,
+               c->id, skill + 0x16b7);
     strcat(title, text);
   } else if (which == 5) {
     AICHAR *chars[8];
@@ -7534,7 +7591,8 @@ void ai_Miracle(AICHAR *me, int which) {
     price = (int)((float)(util_Random(5) + 3) * worth * 0.01f);
     gm_FindById(&bld, 0, 0, out);
     cm_SendMoveGoodsUnchecked(c->netId, -1, ai_OwnPlayer, price);
-    txt_Format(text, 0x1dff, c->id, bld, c->id, price);
+    txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_GOLDREGEN, c->id, bld,
+               c->id, price);
     strcat(title, text);
   } else {
     return;
@@ -7573,7 +7631,7 @@ int ai_MiracleWindow(void *chp, ORDMSG *m) {
     d2_SetPointerSprite(0, 0);
     d2_CentreViewWindows(win);
     d2_SetForm(win, 1);
-    io_PrintText(0x1df6, 4);
+    io_PrintText(TXT_PA_UNIQUE_WUNDER_WIRKEN_MENUE, 4);
     d2_ClickedId = -1;
     do {
       if (d2_ClickedId != -1) {
@@ -7631,7 +7689,7 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
     w = (d2_Wins[d2_LastWindow].w - 0x40) / 5;
     h = (d2_Wins[d2_LastWindow].h - 0x84) / 3;
     dx = (w - d2_Pics[0x5a2].w) / 2;
-    io_PrintText(0x1d36);
+    io_PrintText(TXT_PA_BERUF_WECHSELN_MENU);
     base = me->sex ? 0x18f : 0x130;
     name = &txt_Ptrs[TXT_BERUFE_KLASSENNAME + 1];
     for (group = 1; group <= 15; group++) {
@@ -7673,7 +7731,7 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
             titles = 0x18f;
           else
             titles = 0x130;
-          txt_Format(caption, 0x15bd, ai_PlayerId,
+          txt_Format(caption, TXT_BERUF_TRAINING_IM_TRAINING, ai_PlayerId,
                      titles + ai_Chars[ai_PlayerId].jobId - 1);
           sv_MessageBox((intptr_t)caption, 4);
         } else {
@@ -7691,7 +7749,8 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
                   job = gm_TitleJob(me->id, group);
                   if (job == 0)
                     job = gm_TitleNumber(group, 1);
-                  txt_Format(text, 0x1d37, -cost, job + base);
+                  txt_Format(text, TXT_PA_BERUF_WECHSELN_MENU + 1, -cost,
+                             job + base);
                   if (sv_MessageBox((intptr_t)text, 1) != 0) {
                     cm_SendSetJob(me->netId, job);
                     cm_SendMoneyDelta(me->netId, cost);
@@ -7837,7 +7896,7 @@ int ai_AccuseWindow(AICHAR *me, AICHAR *culprit) {
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, list, 0x767);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  io_PrintText(0x1742, culprit->id);
+  io_PrintText(TXT_MN_BEWEISE_SICHTEN_DETAILS_TITEL, culprit->id);
   d2_SetForm(win, 2);
   for (i = 0; i < n; i++) {
     ai_LeftAlignedText(txt_Ptrs[crimes[i].law * 5 +
@@ -7851,9 +7910,10 @@ int ai_AccuseWindow(AICHAR *me, AICHAR *culprit) {
   arg.kind = 1;
   d2_SetForm(win, 3);
   if (ord_DispatchOrder(0x16, culprit, &arg) & 2) {
-    io_PrintText(0x174a);
+    io_PrintText(TXT_MN_BEWEISE_SICHTEN_IMMUN);
   } else {
-    accuse = d2_GetWinObj(win, 3, io_PrintText(0x1745));
+    accuse = d2_GetWinObj(win, 3,
+                          io_PrintText(TXT_MN_BEWEISE_SICHTEN_DETAILS_AUSWAHL));
     if (open == 0)
       d2_SetObjEnabled(accuse, 0);
   }
@@ -7907,7 +7967,7 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
   win = d2_OpenForm(0, 0, "privillegien\\Beweise_Sichten");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x173f);
+  io_PrintText(TXT_MN_BEWEISE_SICHTEN_TITEL);
   d2_SetForm(win, 2);
   list = d2_LastWindow;
   d2_SetForm(win, 3);
@@ -7936,7 +7996,7 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
-    io_PrintText(0x1741, ai_PlayerId);
+    io_PrintText(TXT_MN_BEWEISE_SICHTEN_NICHT_VORHANDEN, ai_PlayerId);
   }
   d2_SetPointerSprite(0, 0);
   d2_ClickedId = -1;
@@ -7997,7 +8057,7 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
   win = d2_OpenForm(0, 0, "privillegien\\Beweise_Sichten");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x173f);
+  io_PrintText(TXT_MN_BEWEISE_SICHTEN_TITEL);
   d2_SetForm(win, 2);
   list = d2_LastWindow;
   d2_SetForm(win, 3);
@@ -8026,7 +8086,7 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
-    io_PrintText(0x1741, ai_PlayerId);
+    io_PrintText(TXT_MN_BEWEISE_SICHTEN_NICHT_VORHANDEN, ai_PlayerId);
   }
   d2_SetPointerSprite(0, 0);
   d2_ClickedId = -1;
@@ -8071,7 +8131,7 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
     if (ch->netId == offices[i].owner) {
       cm_SendRelations(me->netId, offices[i].owner, 100, 1);
       if (ch->kind == 6 || ch->kind == 7) {
-        txt_Format(text, 0x1e0a, me->id);
+        txt_Format(text, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_1, me->id);
         he_ShowNews(ch->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_NEU_05");
       }
     } else {
@@ -8080,7 +8140,8 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
         continue;
       cm_SendRelations(me->netId, offices[i].owner, -20, 1);
       if (holder->kind == 6 || holder->kind == 7) {
-        txt_Format(news, 0x1e0b, me->id, ch->id, me->id);
+        txt_Format(news, TXT_PA_EINFLUSS_ERZEUGEN_EVENT_OPFER_2, me->id, ch->id,
+                   me->id);
         he_ShowNews(holder->netId, -1, news, 0, 0x5fb, "_NACHRICHTEN_NEU_06");
       }
     }
@@ -8133,7 +8194,7 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  text = io_PrintText(0x1e09, ch->id);
+  text = io_PrintText(TXT_PA_EINFLUSS_ERZEUGEN_MENUE, ch->id);
   yes = d2_GetWinObj(win, 1, text);
   no = d2_GetWinObj(win, 1, text + 1);
   d2_ClickedId = -1;
@@ -8181,8 +8242,9 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1e24, (ch->sex != 0 ? 0x27b : 0x253) + ch->officeKind);
-  text = io_PrintText(0x1e25);
+  io_PrintText(TXT_PA_AMT_NIEDERLEGEN_MENUE,
+               (ch->sex != 0 ? 0x27b : 0x253) + ch->officeKind);
+  text = io_PrintText(TXT_PA_AMT_NIEDERLEGEN_MENUE + 1);
   click1 = d2_GetWinObj(win, 1, text);
   click2 = d2_GetWinObj(win, 1, text + 1);
   d2_ClickedId = -1;
@@ -8245,7 +8307,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
     gm_SendMoneyDelta(me->netId, -8);
     cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
     if (ch->kind == 6 || ch->kind == 7) {
-      txt_Format(text, 0x1e10, me->id,
+      txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                  ch->sex == 0 ? 0x253 : ch->officeKind + 0x27b);
       he_ShowNews(ch->netId, -1, text, 0, 0x5fb, "_NACHRICHTEN_NEU_07");
     }
@@ -8270,7 +8332,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1e0f, ch->id);
+  t = io_PrintText(TXT_PA_AMTSRAUSWURF_MENUE, ch->id);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -8286,7 +8348,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
         sv_PopRequest = 1;
         ret = 0x91;
         if (ch->kind == 6 || ch->kind == 7) {
-          txt_Format(text, 0x1e10, me->id,
+          txt_Format(text, TXT_PA_AMTSRAUSWURF_EVENT_OPFER, me->id,
                      ch->sex == 0 ? 0x253 : ch->officeKind + 0x27b);
           he_ShowNews(ch->netId, -1, text, 0, 0x5fb, 0);
         }
@@ -8370,7 +8432,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1e17, ch->id, 4);
+  t = io_PrintText(TXT_PA_STADTRAT_EINFLUSS_MENUE, ch->id, 4);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -8437,7 +8499,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  t = io_PrintText(0x1e1e, ch->id, 4);
+  t = io_PrintText(TXT_PA_KIRCHE_EINFLUSS_MENUE, ch->id, 4);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
   d2_ClickedId = -1;
@@ -8486,7 +8548,8 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
   colW = (d2_Wins[d2_LastWindow].w - 0x40) / 5;
   rowH = (d2_Wins[d2_LastWindow].h - 0x84) / 3;
   dx = (colW - d2_Pics[0x5a2].w) / 2;
-  io_PrintText(0x1a9a, (child->sex != 0) + 0x1aa0, child->id, fee);
+  io_PrintText(TXT_CHILDREN_TRAINING_START, (child->sex != 0) + 0x1aa0,
+               child->id, fee);
   for (i = 1; i <= 15; i++) {
     pic =
         d2_WinOpenPic((i - 1) % 5 * colW + dx + 0x20,
@@ -8543,7 +8606,8 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
   win = d2_OpenForm(0, 0, "special\\uni");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
-  io_PrintText(0x1a9d, (child->sex != 0) + 0x1aa0, child->id, 5);
+  io_PrintText(TXT_CHILDREN_STUDY_START, (child->sex != 0) + 0x1aa0, child->id,
+               5);
   d2_SetForm(win, 2);
   for (i = 0; i < 3; i++) {
     ctrl[i] = d2_WinOpenPic(0x14, i * 0x5a + 10, 0x4c6, d2_LastWindow);
@@ -8559,7 +8623,7 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
     d2_CreateWinText(0xbe, i * 0x5a + 0x46, text, d2_LastWindow);
   }
   d2_SetForm(win, 3);
-  ctrl[3] = d2_GetWinObj(win, 3, io_PrintText(0x1ba8));
+  ctrl[3] = d2_GetWinObj(win, 3, io_PrintText(TXT_NEV_HEXEREI));
   d2_SetPointerSprite(0, 0);
   d2_ClickedId = -1;
   ret = 0;
@@ -8697,7 +8761,7 @@ int ai_UseGood(AICHAR *ch, G8USE *use) {
 
       found = ai_FindUsableGoodIndex(use->obj->id, &index);
       if (use->effect == 1)
-        txt_Format(text, 0xfe8, found->rank + 1);
+        txt_Format(text, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1);
       ai_UseObjPanel(text);
     }
   }
@@ -8722,7 +8786,7 @@ int ai_UseGoodHeal(AICHAR *ch, G8USE *use) {
     cm_SendFloatDelta(ch->netId, 0x1c, ch->f01c * 0.1f);
   } else if (use->effect == 0 && ch->kind == 6) {
     use->handled = 1;
-    txt_Format(text, 0xff0);
+    txt_Format(text, TXT_OBJ_SUB_MB_LEBENSELEXIR_ERFOLGLOS);
     ai_UseObjPanel(text);
   }
   return 1;
@@ -8745,7 +8809,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
 
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9a);
+    txt_Format(text, TXT_M_VERSCHIEDENE_WOHNSITZ);
     cfg.flags = 1;
     cfg.mode = -1;
     cfg.kind = 6;
@@ -8772,7 +8836,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
         char news[0x800];
 
-        txt_Format(news, 0xff1);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_KROETENSCHLEIM);
         he_ShowNews(ai_Chars[bld->owner].netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -8802,7 +8866,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
         char news[0x800];
 
-        txt_Format(news, 0xff1);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_KROETENSCHLEIM);
         he_ShowNews(ai_Chars[bld->owner].netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -8833,7 +8897,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
 
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9b);
+    txt_Format(text, TXT_M_VERSCHIEDENE_BETRIEB);
     cfg.flags = 1;
     cfg.mode = -1;
     cfg.kind = 6;
@@ -8879,7 +8943,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
           (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7)) {
         char news[0x800];
 
-        txt_Format(news, 0xff2, bld);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_UNKENDUNK, bld);
         he_ShowNews(ai_Chars[bld->owner].netId, -1, news, 0, 0x5fb, 0);
       }
     } else {
@@ -8927,7 +8991,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
         (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7)) {
       char news[0x800];
 
-      txt_Format(news, 0xff2, bld);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_UNKENDUNK, bld);
       he_ShowNews(ai_Chars[bld->owner].netId, -1, news, 0, 0x5fb, 0);
     }
   }
@@ -8950,7 +9014,7 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -8970,7 +9034,7 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
       msg.skillBonus.hours = 24;
       cm_SendLongMessage(&msg);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xff8);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_STARKBIER_ERFOLG);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -8990,7 +9054,7 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
       msg.skillBonus.hours = 24;
       cm_SendLongMessage(&msg);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xff8);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_STARKBIER_ERFOLG);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -9013,7 +9077,7 @@ int ai_UseGoodWeakenSkills2(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9033,7 +9097,7 @@ int ai_UseGoodWeakenSkills2(AICHAR *ch, G8USE *use) {
       msg.skillBonus.hours = 24;
       cm_SendLongMessage(&msg);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xff6);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_SCHAEDELBRAND_ERFOLG);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -9042,7 +9106,7 @@ int ai_UseGoodWeakenSkills2(AICHAR *ch, G8USE *use) {
     target = gm_FindChar(use->target);
     if (target != 0) {
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xff6);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_SCHAEDELBRAND_ERFOLG);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -9102,7 +9166,7 @@ int ai_UseGoodHalveWorkerValue(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9b);
+    txt_Format(text, TXT_M_VERSCHIEDENE_BETRIEB);
     cfg.flags = 1;
     cfg.mode = -1;
     cfg.kind = 4;
@@ -9164,7 +9228,7 @@ int ai_TrialStep1(AICHAR *ch, G8USE *use) {
   AICHAR *target;
 
   if (ch->kind == 6) {
-    txt_Format(text, 0x9d);
+    txt_Format(text, TXT_M_VERSCHIEDENE_KIND);
     target = ai_SpecialAmountList(ch, text);
     if (target != 0) {
       ai_ApplyTrialStep(target, 1);
@@ -9188,7 +9252,7 @@ int ai_TrialStep3(AICHAR *ch, G8USE *use) {
   AICHAR *target;
 
   if (ch->kind == 6) {
-    txt_Format(text, 0x9d);
+    txt_Format(text, TXT_M_VERSCHIEDENE_KIND);
     target = ai_SpecialAmountList(ch, text);
     if (target != 0) {
       ai_ApplyTrialStep(target, 3);
@@ -9212,7 +9276,7 @@ int ai_TrialStep4(AICHAR *ch, G8USE *use) {
   AICHAR *target;
 
   if (ch->kind == 6) {
-    txt_Format(text, 0x9d);
+    txt_Format(text, TXT_M_VERSCHIEDENE_KIND);
     target = ai_SpecialAmountList(ch, text);
     if (target != 0) {
       ai_ApplyTrialStep(target, 4);
@@ -9245,7 +9309,7 @@ int ai_UseGoodRaiseRelation(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = 0x400 | (ai_Chars[ai_PlayerId].sex != 0 ? 1 : 2);
     cfg.kind = 6;
@@ -9264,7 +9328,7 @@ int ai_UseGoodRaiseRelation(AICHAR *ch, G8USE *use) {
     factor = ai_InventoryHas(ch, 0x2c5) != 0 ? 2 : 1;
     cm_SendRelations(ch->netId, target->netId, factor * 25, 1);
     if (target->kind == 6 || target->kind == 7) {
-      txt_Format(news, 0xfe9, ch->id);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_GEDICHT_ERFOLG, ch->id);
       he_ShowNews(target->netId, -1, news, 0, 0x5ec, 0);
     }
   }
@@ -9294,7 +9358,7 @@ int ai_QuarrelCallback(AICHAR *ch, G8USE *req) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9305,7 +9369,7 @@ int ai_QuarrelCallback(AICHAR *ch, G8USE *req) {
       goto done;
     cfg.option14 = 3;
     cfg.ids[0] = a->id;
-    txt_Format(text, 0x9e);
+    txt_Format(text, TXT_M_VERSCHIEDENE_VERFEINDEN);
     b = ai_AmountMenu(&cfg, text, 0, 0);
     if (b == 0)
       goto done;
@@ -9322,11 +9386,11 @@ int ai_QuarrelCallback(AICHAR *ch, G8USE *req) {
   cm_SendRelations(a->netId, b->netId, amount, 1);
   cm_SendRelations(b->netId, a->netId, amount, 1);
   if (a->kind == 6 || a->kind == 7) {
-    txt_Format(text2, 0xfea, b->id);
+    txt_Format(text2, TXT_OBJ_SUB_MB_OPFER_1_HASSTIRADE_ERFOLG, b->id);
     he_ShowNews(a->netId, -1, text2, 1, 0x5fb, 0);
   }
   if (b->kind == 6 || b->kind == 7) {
-    txt_Format(text2, 0xfeb, a->id, a->id);
+    txt_Format(text2, TXT_OBJ_SUB_MB_OPFER_2_HASSTIRADE_ERFOLG, a->id, a->id);
     he_ShowNews(b->netId, -1, text2, 1, 0x5fb, 0);
   }
   ret = 1;
@@ -9357,7 +9421,8 @@ int ai_UseGoodTrialStep(AICHAR *ch, G8USE *use) {
   }
   if (ch->kind == 6) {
     cm_SendSkillsChanged(ch->netId);
-    txt_Format(text, 0xfe8, use->obj->id * 2 + 0xd71, found + 0x16b7);
+    txt_Format(text, TXT_OBJ_SUB_FB_ERFOLG, use->obj->id * 2 + 0xd71,
+               found + 0x16b7);
     ai_UseObjPanel(text);
   }
   return 1;
@@ -9391,7 +9456,7 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9434,18 +9499,20 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
     cm_SendRelations(target->netId, pick[1]->netId, amount, 1);
     cm_SendRelations(target->netId, pick[2]->netId, amount, 1);
     if (target->kind == 6 || target->kind == 7) {
-      txt_Format(news, 0xfec, pick[0]->id, pick[1]->id, pick[2]->id);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BRIEF_AUS_ROM_ERFOLG, pick[0]->id,
+                 pick[1]->id, pick[2]->id);
       he_ShowNews(target->netId, -1, news, 1, 0x5fb, 0);
     }
-    txt_Format(news, 0xfed, target->id);
+    txt_Format(news, TXT_OBJ_SUB_MB_AMTSPERSON_BRIEF_AUS_ROM_ERFOLG,
+               target->id);
     for (i = 0; i < 3; i++) {
       if (pick[i]->kind == 6 || pick[i]->kind == 7)
         he_ShowNews(pick[i]->netId, -1, news, 0, 0x5fb, 0);
     }
     if (ch->kind == 6) {
       found = ai_FindUsableGoodIndex(use->obj->id, &index);
-      txt_Format(news, 0xfe8, found->rank + 1, pick[0]->id, pick[1]->id,
-                 pick[2]->id);
+      txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, pick[0]->id,
+                 pick[1]->id, pick[2]->id);
       ai_UseObjPanel(news);
       ret = 1;
     } else {
@@ -9487,8 +9554,8 @@ int ai_UseGoodTwoTrialSteps(AICHAR *ch, G8USE *use) {
   }
   if (ch->kind == 6) {
     cm_SendSkillsChanged(ch->netId);
-    txt_Format(text, 0xfe8, use->obj->id * 2 + 0xd71, second + 0x16b7,
-               first + 0x16b7);
+    txt_Format(text, TXT_OBJ_SUB_FB_ERFOLG, use->obj->id * 2 + 0xd71,
+               second + 0x16b7, first + 0x16b7);
     ai_UseObjPanel(text);
   }
   return 1;
@@ -9538,15 +9605,15 @@ int ai_UseGoodCharmOtherSex(AICHAR *ch, G8USE *use) {
   cm_SendRelations(ch->netId, pick[0]->netId, 20, 1);
   cm_SendRelations(ch->netId, pick[1]->netId, 20, 1);
   cm_SendRelations(ch->netId, pick[2]->netId, 20, 1);
-  txt_Format(news, 0xfef, ch->id);
+  txt_Format(news, TXT_OBJ_SUB_MB_OPFER_MOSCHUSDUFT_ERFOLG, ch->id);
   for (i = 0; i < 3; i++) {
     if (pick[i]->kind == 6 || pick[i]->kind == 7)
       he_ShowNews(pick[i]->netId, -1, news, 0, 0x5ec, 0);
   }
   if (ch->kind == 6) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
-    txt_Format(news, 0xfe8, found->rank + 1, pick[0]->id, pick[1]->id,
-               pick[2]->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, pick[0]->id,
+               pick[1]->id, pick[2]->id);
     ai_UseObjPanel(news);
   }
   return 1;
@@ -9570,7 +9637,7 @@ int ai_UseGoodSowDiscord(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9581,7 +9648,7 @@ int ai_UseGoodSowDiscord(AICHAR *ch, G8USE *use) {
       goto done;
     cfg.option14 = 3;
     cfg.ids[0] = a->id;
-    txt_Format(text, 0x9e);
+    txt_Format(text, TXT_M_VERSCHIEDENE_VERFEINDEN);
     b = ai_AmountMenu(&cfg, text, 0, 0);
   } else {
     a = gm_FindChar(use->target);
@@ -9594,11 +9661,11 @@ int ai_UseGoodSowDiscord(AICHAR *ch, G8USE *use) {
     cm_SendRelations(a->netId, b->netId, -25, 1);
     cm_SendRelations(b->netId, a->netId, -25, 1);
     if (a->kind == 6 || a->kind == 7) {
-      txt_Format(news, 0xfee, b->id);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BLUME_DER_ZWIETRACHT_ERFOLG, b->id);
       he_ShowNews(a->netId, -1, news, 0, 0x5fb, 0);
     }
     if (b->kind == 6 || b->kind == 7) {
-      txt_Format(news, 0xfee, a->id);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BLUME_DER_ZWIETRACHT_ERFOLG, a->id);
       he_ShowNews(b->netId, -1, news, 0, 0x5fb, 0);
     }
   }
@@ -9638,7 +9705,7 @@ int ai_UseGoodDrainActionPoints(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9672,7 +9739,7 @@ int ai_UseGoodDrainSkill(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9689,12 +9756,15 @@ int ai_UseGoodDrainSkill(AICHAR *ch, G8USE *use) {
     if (ch->skills[pick[i]] > 0x15) {
       cm_SendAddSkill(target->netId, pick[i], -0x15);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0x100a, pick[i] + 0x16b7);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BRODEM_DER_VERGESSLICHKEIT_ERFOLG,
+                   pick[i] + 0x16b7);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       if (ch->kind == 6) {
-        txt_Format(text, 0x1099, target->id, pick[i] + 0x16b7);
-        txt_Format(news, 0xfe8, text);
+        txt_Format(text,
+                   TXT_OBJ_ANWENDUNG_BRODEM_DER_VERGESSLICHKEIT_SPIELER_ERFOLG,
+                   target->id, pick[i] + 0x16b7);
+        txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
         ai_UseObjPanel(news);
       }
       break;
@@ -9757,12 +9827,14 @@ int ai_UseGoodHarmBuilding(AICHAR *ch, G8USE *use) {
       gm_AddHealth(i, -((util_RandomF() * 0.2f + 0.1f) * ai_Chars[i].f01c));
   }
   if (target->kind == 6 || target->kind == 7) {
-    txt_Format(news, 0x100b, bld->owner, bld->owner, bld);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BRODEM_DER_BERSERKERWUT_ERFOLG,
+               bld->owner, bld->owner, bld);
     he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
   }
   if (ch->kind == 6) {
-    txt_Format(text, 0x109b, target->id, bld->owner, bld);
-    txt_Format(news, 0xfe8, text);
+    txt_Format(text, TXT_OBJ_ANWENDUNG_BRODEM_DER_BERSERKERWUT_SPIELER_ERFOLG,
+               target->id, bld->owner, bld);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
     ai_UseObjPanel(news);
   }
   use->handled = 1;
@@ -9816,12 +9888,13 @@ int ai_UseGoodSpoilStock(AICHAR *ch, G8USE *use) {
     }
   }
   if (owner->kind == 6 || owner->kind == 7) {
-    txt_Format(news, 0x100c, bld);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_BRODEM_DER_FAEULNIS_ERFOLG, bld);
     he_ShowNews(owner->netId, -1, news, 0, 0x5fb, 0);
   }
   if (ch->kind == 6) {
-    txt_Format(text, 0x109d, bld->owner, bld);
-    txt_Format(news, 0xfe8, text);
+    txt_Format(text, TXT_OBJ_ANWENDUNG_BRODEM_DER_FAEULNIS_SPIELER_ERFOLG,
+               bld->owner, bld);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
     ai_UseObjPanel(news);
   }
   use->handled = 1;
@@ -9876,26 +9949,31 @@ int ai_UseGoodCharmOfficials(AICHAR *ch, G8USE *use) {
     cm_SendRelations(target->netId, pick[i]->netId, util_Random(0x20) + 20, 1);
   gm_AddHealth(target->id, -50 - util_Random(0x40));
   if (target->kind == 6 || target->kind == 7) {
-    txt_Format(news, 0x100d, pick[0]->id, pick[0]->id, pick[1]->id,
-               pick[2]->id);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_1_DUFT_DER_BLINDEN_EIFERSUCHT_ERFOLG,
+               pick[0]->id, pick[0]->id, pick[1]->id, pick[2]->id);
     he_ShowNews(target->netId, -1, news, 1, 0x5fb, 0);
   }
   if (pick[0]->kind == 6 || pick[0]->kind == 7) {
-    txt_Format(news, 0x100e, target->id, pick[1]->id, pick[2]->id);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_2_DUFT_DER_BLINDEN_EIFERSUCHT_ERFOLG,
+               target->id, pick[1]->id, pick[2]->id);
     he_ShowNews(pick[0]->netId, -1, news, 1, 0x5fb, 0);
   }
   if (pick[1]->kind == 6 || pick[1]->kind == 7) {
-    txt_Format(news, 0x100f, target->id, pick[0]->id, pick[2]->id);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_34_DUFT_DER_BLINDEN_EIFERSUCHT_ERFOLG,
+               target->id, pick[0]->id, pick[2]->id);
     he_ShowNews(pick[1]->netId, -1, news, 1, 0x5fb, 0);
   }
   if (pick[2]->kind == 6 || pick[2]->kind == 7) {
-    txt_Format(news, 0x100f, target->id, pick[0]->id, pick[1]->id);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_34_DUFT_DER_BLINDEN_EIFERSUCHT_ERFOLG,
+               target->id, pick[0]->id, pick[1]->id);
     he_ShowNews(pick[2]->netId, -1, news, 1, 0x5fb, 0);
   }
   use->handled = 1;
   if (ch->kind == 6) {
-    txt_Format(text, 0x10a1, target->id, pick[0]->id, pick[1]->id, pick[2]->id);
-    txt_Format(news, 0xfe8, text);
+    txt_Format(text,
+               TXT_OBJ_ANWENDUNG_DUFT_DER_BLINDEN_EIFERSUCHT_SPIELER_ERFOLG,
+               target->id, pick[0]->id, pick[1]->id, pick[2]->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
     ai_UseObjPanel(news);
   }
   return 1;
@@ -9930,7 +10008,7 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9945,8 +10023,9 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
   cm_SendSetField(target->netId, 0x1cc, 4, 0x200000, 0);
   use->handled = 1;
   if (ch->kind == 6) {
-    txt_Format(text, 0x10a7, target->id);
-    txt_Format(news, 0xfe8, text);
+    txt_Format(text, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT_SPIELER_ERFOLG,
+               target->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
     ai_UseObjPanel(news);
   }
   return 1;
@@ -9966,7 +10045,7 @@ int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -9982,8 +10061,8 @@ int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
     cm_SendMessage5b(target->netId, 1, 0);
   use->handled = 1;
   if (ch->kind == 6) {
-    txt_Format(text, 0x10a9, target->id);
-    txt_Format(news, 0xfe8, text);
+    txt_Format(text, TXT_OBJ_ANWENDUNG_ANGSTGIFT_SPIELER_ERFOLG, target->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, text);
     ai_UseObjPanel(news);
   }
   return 1;
@@ -10008,7 +10087,7 @@ int ai_UseGoodCharmPartner(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = ((ai_Chars[ai_PlayerId].sex != 0) + 1) | 0x400;
     cfg.kind = 6;
@@ -10025,13 +10104,13 @@ int ai_UseGoodCharmPartner(AICHAR *ch, G8USE *use) {
   if (target != 0) {
     cm_SendRelations(ch->netId, target->netId, 25, 1);
     if (target->kind == 6 || target->kind == 7) {
-      txt_Format(news, 0xffa, ch->id);
+      txt_Format(news, TXT_OBJ_SUB_MB_OPFER_KNOCHENARMREIF, ch->id);
       he_ShowNews(target->netId, -1, news, 0, 0x5ec, 0);
     }
     if (ch->kind == 6) {
       found = ai_FindUsableGoodIndex(use->obj->id, &index);
       use->handled = 1;
-      txt_Format(news, 0xfe8, found->rank + 1, target->id);
+      txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, target->id);
       ai_UseObjPanel(news);
     }
   }
@@ -10056,7 +10135,7 @@ int ai_UseGoodWeakenSkills3(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 0;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -10075,12 +10154,12 @@ int ai_UseGoodWeakenSkills3(AICHAR *ch, G8USE *use) {
       msg.skillBonus.hours = 48;
       cm_SendLongMessage(&msg);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xffb);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_DUNKLER_VERFALL);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       found = ai_FindUsableGoodIndex(use->obj->id, &index);
       use->handled = 1;
-      txt_Format(news, 0xfe8, found->rank + 1, target->id);
+      txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, target->id);
       ai_UseObjPanel(news);
       return 1;
     }
@@ -10098,7 +10177,7 @@ int ai_UseGoodWeakenSkills3(AICHAR *ch, G8USE *use) {
       msg.skillBonus.hours = 48;
       cm_SendLongMessage(&msg);
       if (target->kind == 6 || target->kind == 7) {
-        txt_Format(news, 0xffb);
+        txt_Format(news, TXT_OBJ_SUB_MB_OPFER_DUNKLER_VERFALL);
         he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
       }
       return 1;
@@ -10132,7 +10211,7 @@ int ai_UseGoodFrameChar(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -10156,7 +10235,7 @@ int ai_UseGoodFrameChar(AICHAR *ch, G8USE *use) {
       laws[n++] = gv_Decisions[i].id;
   }
   if (n == 0) {
-    txt_Format(news, 0xffe);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_HEXERDOKUMENT_I);
     he_ShowNews(target->netId, -1, news, 0, 0x5fa, 0);
     return 0;
   }
@@ -10169,13 +10248,13 @@ int ai_UseGoodFrameChar(AICHAR *ch, G8USE *use) {
               ch->bld2 != 0 ? ch->bld2->id : -1);
   }
   if (target->kind == 6 || target->kind == 7) {
-    txt_Format(news, 0xffe);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_HEXERDOKUMENT_I);
     he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
   }
   if (ch->kind == 6) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
     use->handled = 1;
-    txt_Format(news, 0xfe8, found->rank + 1, target->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, target->id);
     ai_UseObjPanel(news);
   }
 done:
@@ -10206,7 +10285,7 @@ int ai_UseGoodFrameChar2(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -10229,7 +10308,7 @@ int ai_UseGoodFrameChar2(AICHAR *ch, G8USE *use) {
       laws[n++] = gv_Decisions[i].id;
   }
   if (n == 0) {
-    txt_Format(news, 0xfff);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_HEXERDOKUMENT_II);
     he_ShowNews(target->netId, -1, news, 0, 0x5fa, 0);
     return 0;
   }
@@ -10248,13 +10327,13 @@ int ai_UseGoodFrameChar2(AICHAR *ch, G8USE *use) {
               ch->bld2 != 0 ? ch->bld2->id : -1);
   }
   if (target->kind == 6 || target->kind == 7) {
-    txt_Format(news, 0xfff);
+    txt_Format(news, TXT_OBJ_SUB_MB_OPFER_HEXERDOKUMENT_II);
     he_ShowNews(target->netId, -1, news, 0, 0x5fb, 0);
   }
   if (ch->kind == 6) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
     use->handled = 1;
-    txt_Format(news, 0xfe8, found->rank + 1, target->id);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, found->rank + 1, target->id);
     ai_UseObjPanel(news);
   }
 done:
@@ -10351,7 +10430,7 @@ int ai_UseGoodPettyLoss(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -10376,7 +10455,7 @@ int ai_UseGoodPettyLoss(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
     txt_Format(line, found->rank + 1, target->id);
-    txt_Format(news, 0xfe8, line);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, line);
     ai_UseObjPanel(news);
   }
   use->handled = 1;
@@ -10444,7 +10523,7 @@ int ai_UseGoodDistrust(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     memset(&cfg, 0, sizeof(cfg));
     memset(cfg.ids, 0xff, sizeof(cfg.ids));
-    txt_Format(text, 0x9c);
+    txt_Format(text, TXT_M_VERSCHIEDENE_OPFER);
     cfg.flags = 1;
     cfg.mode = 0x400;
     cfg.kind = 6;
@@ -10460,7 +10539,7 @@ int ai_UseGoodDistrust(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     found = ai_FindUsableGoodIndex(use->obj->id, &index);
     txt_Format(line, found->rank + 1, target->id);
-    txt_Format(news, 0xfe8, line);
+    txt_Format(news, TXT_OBJ_SUB_FB_ERFOLG, line);
     ai_UseObjPanel(news);
   }
   use->handled = 1;

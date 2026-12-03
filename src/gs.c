@@ -437,18 +437,21 @@ int gv_CrimeTextLaw2to8(char *out, CRIME r, int mode) {
   switch (r.law) {
   case 2:
     if (r.time.year < 0x75)
-      txt_Format(out, text + 0x140a, &r.time, r.v1d + 0x13f9);
+      txt_Format(out, text + TXT_STADTGESETZE_STADTGLAUBEN_VORWURF, &r.time,
+                 r.v1d + 0x13f9);
     else
-      txt_Format(out, text + 0x140a, &r.time, r.v1d + 0x13fb);
+      txt_Format(out, text + TXT_STADTGESETZE_STADTGLAUBEN_VORWURF, &r.time,
+                 r.v1d + 0x13fb);
     break;
   case 3:
-    txt_Format(out, text + 0x140f, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_BUECHER_UND_PAMPHLETE_VORWURF,
+               &r.time);
     break;
   case 4:
-    txt_Format(out, text + 0x1414, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_BELEIDIGUNG_VORWURF, &r.time, id);
     break;
   case 8:
-    txt_Format(out, text + 0x1428, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_KANONENTURM_VORWURF, &r.time);
     break;
   default:
     strcpy(out, "Hm, das ist doch nicht verboten");
@@ -474,10 +477,11 @@ int gv_CrimeTextLaw9to16(char *out, CRIME r, int mode) {
     id = 0xfffe;
   switch (r.law) {
   case 0xe:
-    txt_Format(out, text + 0x1446, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_WUCHERZINSSATZ_VORWURF, &r.time,
+               id);
     break;
   case 0x10:
-    txt_Format(out, text + 0x1450, id, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_BESTECHUNG_VORWURF, id, &r.time);
     break;
   default:
     strcpy(out, "Hm, das ist doch nicht verboten");
@@ -507,48 +511,50 @@ int gv_CrimeTextLaw17to28(char *out, CRIME r, int mode) {
     id = 0xfffe;
   switch (r.law) {
   case 0x11:
-    txt_Format(out, text + 0x1455, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_PARFUMS_VORWURF, &r.time);
     break;
   case 0x12:
-    txt_Format(out, text + 0x145a, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_TRAENKE_VORWURF, &r.time);
     break;
   case 0x13:
-    txt_Format(out, text + 0x145f, id, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_DROHUNG_VORWURF, id, &r.time);
     break;
   case 0x14:
-    txt_Format(out, text + 0x1464, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_DUELL_VORWURF, &r.time, id);
     break;
   case 0x15:
-    txt_Format(out, text + 0x1469, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_VERPRUEGELN_VORWURF, &r.time, id);
     break;
   case 0x16:
-    txt_Format(out, text + 0x146e, id, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_ERPRESSUNG_VORWURF, id, &r.time);
     break;
   case 0x17:
-    txt_Format(out, text + 0x1473, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_DIEBSTAHL_VORWURF, &r.time, id);
     break;
   case 0x18:
     switch (ls_GetLanguage()) {
     case 0:
     case 1:
-      txt_Format(out, text + 0x1478, &r.time, id, name);
+      txt_Format(out, text + TXT_STADTGESETZE_SABOTAGE_VORWURF, &r.time, id,
+                 name);
       break;
     case 2:
-      txt_Format(out, text + 0x1478, &r.time, name, id);
+      txt_Format(out, text + TXT_STADTGESETZE_SABOTAGE_VORWURF, &r.time, name,
+                 id);
       break;
     }
     break;
   case 0x19:
-    txt_Format(out, text + 0x147d, id, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_RAEUBERTUM_VORWURF, id, &r.time);
     break;
   case 0x1a:
-    txt_Format(out, text + 0x1482, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_ENTFUEHRUNG_VORWURF, &r.time, id);
     break;
   case 0x1b:
-    txt_Format(out, text + 0x1487, &r.time);
+    txt_Format(out, text + TXT_STADTGESETZE_NEKROMANTIE_VORWURF, &r.time);
     break;
   case 0x1c:
-    txt_Format(out, text + 0x148c, &r.time, id);
+    txt_Format(out, text + TXT_STADTGESETZE_HEXEREI_VORWURF, &r.time, id);
     break;
   }
   return 0;
@@ -1310,13 +1316,13 @@ void gv_SentenceText(AICHAR *c, int a, char *out) {
   v = (int)(gm_GetWorth(c->id) * 0.03f);
   switch (a) {
   case 1:
-    txt_Format(out, 0x1538, v);
+    txt_Format(out, TXT_PROZESS_7_STRAFEN + 4, v);
     return;
   case 3:
-    txt_Format(out, 0x153e, 4, v);
+    txt_Format(out, TXT_PROZESS_7_STRAFEN + 10, 4, v);
     return;
   default:
-    txt_Format(out, a * 3 + 0x1535);
+    txt_Format(out, a * 3 + (TXT_PROZESS_7_STRAFEN + 1));
     return;
   }
 }
@@ -1353,7 +1359,7 @@ void gv_CheckRankUp(unsigned i) {
       return;
     cm_SendSetField(c->netId, 0x1c8, 4, 0x4000, 0);
     if (c->kind == 6 || c->kind == 7) {
-      txt_Format(text, 0x161d, c->id);
+      txt_Format(text, TXT_VERLEIHUNG_TITEL_BUERGERRECHT_KAUFEN, c->id);
       he_MessageBoxQuickjump(c->netId, -1, text, 0, 0x5fd, bld->id, item->objId,
                              0, "_NACHRICHTEN_HS_25");
     }

@@ -1266,7 +1266,8 @@ void ai_ShowIndulgenceNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
       text = 0x20b7;
     else
       text = (0x75 <= ai_Time.year) + 0x20b8;
-    txt_Format(ai_NewsText, 0x20b6, buyer->id, bld, amount, share, text);
+    txt_Format(ai_NewsText, TXT_MESSAGES_ABLASS, buyer->id, bld, amount, share,
+               text);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, ch_EmptyName);
   }
 }
@@ -1280,7 +1281,7 @@ void ai_ShowPaymentNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld) {
 
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
-    txt_Format(ai_NewsText, 0x20ba, buyer->id, bld);
+    txt_Format(ai_NewsText, TXT_MESSAGES_BEICHTE, buyer->id, bld);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ec, ch_EmptyName);
   }
 }
@@ -1294,7 +1295,7 @@ void ai_ShowPurchaseNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
 
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
-    txt_Format(ai_NewsText, 0x20bc, buyer->id, bld, value);
+    txt_Format(ai_NewsText, TXT_MESSAGES_DUNKLE_ECKE, buyer->id, bld, value);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, ch_EmptyName);
   }
 }
@@ -1308,7 +1309,7 @@ void ai_ShowOfficeNews(AICHAR *holder, AICHAR *ownerRec) {
 
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
-    txt_Format(ai_NewsText, 0x20bb, holder->id);
+    txt_Format(ai_NewsText, TXT_MESSAGES_ABSETZUNG, holder->id);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
   }
 }
@@ -1322,7 +1323,7 @@ void ai_ShowTributeDelayedNews(AICHAR *rec) {
 
   c = rec;
   if (c->kind == 6 || c->kind == 7) {
-    txt_Format(ai_NewsText, 0x20bd);
+    txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_KEIN_PLATZ);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, ch_EmptyName);
   }
 }
@@ -1336,7 +1337,7 @@ void ai_ShowTributeCollectNews(AICHAR *rec) {
 
   c = rec;
   if (c->kind == 6 || c->kind == 7) {
-    txt_Format(ai_NewsText, 0x20be);
+    txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_OPFER);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
   }
 }
@@ -1352,11 +1353,11 @@ void ai_ShowTributeClaimNews(AICHAR *collectorRec, AICHAR *payerRec) {
   collector = collectorRec;
   payer = payerRec;
   if (collector->kind == 6 || collector->kind != 7) {
-    txt_Format(ai_NewsText, 0x20bf);
+    txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_SCHUTZKREUZ);
     he_ShowNews(collector->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
   }
   if (payer->kind == 6 || payer->kind != 7) {
-    txt_Format(ai_NewsText, 0x20c0, collector->id);
+    txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_ABGERISSEN, collector->id);
     he_ShowNews(payer->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
   }
 }
@@ -1375,11 +1376,11 @@ void ai_ShowTavernHelperNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
   owner = ownerRec;
   helper = helperRec;
   if (helper->kind == 6 || helper->kind == 7) {
-    txt_Format(ai_NewsText, 0x20c1, owner->id, bld);
+    txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_OPFER, owner->id, bld);
     he_ShowNews(helper->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
   }
-  txt_Format(ai_NewsText, 0x20c2, bld, owner->id, (owner->sex != 0) + 0x20c3,
-             helper->id);
+  txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_ALLE, bld, owner->id,
+             (owner->sex != 0) + 0x20c3, helper->id);
   p = (char *)&ai_Chars[0].kind;
   do {
     c = (AICHAR *)(p - 2);
@@ -1401,7 +1402,7 @@ void ai_ShowPartingNews(AICHAR *cRec, AICHAR *pRec) {
   c = cRec;
   p = pRec;
   if (p->kind == 6 || p->kind == 7) {
-    txt_Format(ai_NewsText, 0x132f, c->id,
+    txt_Format(ai_NewsText, TXT_DYNASTY_PEACE, c->id,
                util_Random(3) + (p->sex != 0 ? 0x1333 : 0x1330), p->id,
                util_Random(3) + 0x1336, ai_PlayerSlots[ai_OwnPlayer].name);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
@@ -1422,8 +1423,8 @@ void ai_ShowFeudNews(AICHAR *cRec, AICHAR *pRec) {
   c = cRec;
   p = pRec;
   if (p->kind == 6 || p->kind == 7) {
-    txt_Format(local, util_Random(3) + 0x1340, c->id);
-    txt_Format(ai_NewsText, 0x1339, c->id,
+    txt_Format(local, util_Random(3) + TXT_DYNASTY_WARNING_TEXT, c->id);
+    txt_Format(ai_NewsText, TXT_DYNASTY_WARNING, c->id,
                util_Random(3) + (p->sex != 0 ? 0x133d : 0x133a), p->id, local);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
@@ -1440,8 +1441,8 @@ void ai_ShowPartnerNews(AICHAR *cRec, AICHAR *pRec) {
   c = cRec;
   p = pRec;
   if (p->kind == 6 || p->kind == 7) {
-    txt_Format(local, util_Random(3) + 0x134a, c->id);
-    txt_Format(ai_NewsText, 0x1343, c->id,
+    txt_Format(local, util_Random(3) + TXT_DYNASTY_WAR_TEXT, c->id);
+    txt_Format(ai_NewsText, TXT_DYNASTY_WAR, c->id,
                util_Random(3) + (p->sex != 0 ? 0x1347 : 0x1344), p->id, local);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
@@ -1455,7 +1456,7 @@ void ai_ShowCharacterNews(AICHAR *cRec, char *text) {
 
   c = cRec;
   if (c->id != ai_PlayerId) {
-    txt_Format(ai_NewsText, 0x20c5, c->id, text);
+    txt_Format(ai_NewsText, TXT_MESSAGES_GESETZ, c->id, text);
     he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, ai_NewsText, 0, 0x605,
                 ch_EmptyName);
   }
@@ -1471,7 +1472,7 @@ void ai_NotifyPlayerOfChar(AICHAR *cRec, AICHAR *pRec) {
   c = cRec;
   p = pRec;
   if (p->kind == 6 || p->kind == 7) {
-    txt_Format(ai_NewsText, 0x20c6, c->id);
+    txt_Format(ai_NewsText, TXT_MESSAGES_SPIONAGE, c->id);
     he_ShowNews(p->netId, -1, ai_NewsText, 0, 0x5fa, "_NACHRICHTEN_HS_46");
   }
 }
@@ -1487,7 +1488,7 @@ void ai_PlagueNews(void) {
 
   v = util_Random(3);
   sprintf(local, "_KATASTROPHE_PEST_HS_0%i", v);
-  txt_Format(ai_NewsText, v + 0x20c7);
+  txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_INTRO);
   c = ai_Chars;
   do {
     if (c->kind == 6 || c->kind == 7)
@@ -1506,7 +1507,7 @@ void ai_PlagueMessage(AICHAR *c, void *bld) {
   v = util_Random(2);
   if (c->kind == 6 || c->kind == 7) {
     sprintf(local, "_KATASTROPHE_PEST_HS_0%i", v + 3);
-    txt_Format(ai_NewsText, v + 0x20ca);
+    txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_EVT);
     he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x600, local);
   }
 }
@@ -1521,7 +1522,7 @@ void ai_PlagueMessageAll(void) {
 
   v = util_Random(2);
   sprintf(local, "_KATASTROPHE_PEST_HS_%i", v + 0x12);
-  txt_Format(ai_NewsText, v + 0x20cd);
+  txt_Format(ai_NewsText, v + TXT_MESSAGES_PEST_OUTRO);
   for (i = 0; i < 0x300; i++) {
     if (ai_Chars[i].kind == 6)
       he_ShowNews(ai_Chars[i].netId, -1, ai_NewsText, 0, 0x600, local);
@@ -1542,17 +1543,20 @@ void ai_SendSwapText(AICHAR *cRec, AICHAR *o1Rec, AICHAR *o2Rec) {
   o1 = o1Rec;
   o2 = o2Rec;
   if (o1->kind == 6) {
-    txt_Format(ai_NewsText, 0x1dcc, c->id, o2->id);
+    txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
+               c->id, o2->id);
     he_ShowNews(o1->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
     return;
   }
   if (o2->kind == 6) {
-    txt_Format(ai_NewsText, 0x1dcc, c->id, o1->id);
+    txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
+               c->id, o1->id);
     he_ShowNews(o2->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
     return;
   }
   if (c->kind != 6) {
-    txt_Format(ai_NewsText, 0x1dcd, c->id, o1->id, o2->id);
+    txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_ANDERE,
+               c->id, o1->id, o2->id);
     he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, ai_NewsText, 0, 0x5fe,
                 ch_EmptyName);
   }
@@ -1566,7 +1570,7 @@ void ai_ShowEvidenceVoidNews(AICHAR *toldRec, AICHAR *culpritRec) {
 
   told = toldRec;
   culprit = culpritRec;
-  txt_Format(ai_NewsText, 0x1747, culprit->id);
+  txt_Format(ai_NewsText, TXT_MN_BEWEISE_SICHTEN_TIMEOUT, culprit->id);
   he_ShowNews(told->netId, -1, ai_NewsText, 0, 0x5fa, ch_EmptyName);
 }
 /* 0x5a9470, the gypsys' delivery news (536 B): for one to three target characters to[0 .. n - 1], the news 0x41bf
@@ -1583,7 +1587,7 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
 
   if (n < 1 || n >= 4)
     return;
-  txt_Format(ai_NewsText, 0x41bf, from->id);
+  txt_Format(ai_NewsText, TXT_MN_BLUTRACHE_EVENT_TAETER, from->id);
   for (i = 0; i < n; i++) {
     if (to[i]->kind == 6 || to[i]->kind == 7)
       he_ShowNews(to[i]->netId, -1, ai_NewsText, 1, 0x5fb,
@@ -1595,14 +1599,14 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
     for (i = 0; i < 4; i++) {
       if (i >= last)
         break;
-      txt_Format(line, 0x41bb, to[i]->id);
+      txt_Format(line, TXT_MN_BLUTRACHE_EVENT_OPFER + 1, to[i]->id);
       strcat(ai_NewsText, line);
     }
     done = 0;
     for (; i < 4; i++) {
       if (done)
         break;
-      txt_Format(line, 0x41bc, to[i]->id);
+      txt_Format(line, TXT_MN_BLUTRACHE_EVENT_OPFER + 2, to[i]->id);
       strcat(ai_NewsText, line);
       done = 1;
     }
@@ -1611,7 +1615,7 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
     for (i = 0; i < 4; i++) {
       if (i >= 1)
         break;
-      txt_Format(line, 0x41bb, to[i]->id);
+      txt_Format(line, TXT_MN_BLUTRACHE_EVENT_OPFER + 1, to[i]->id);
       strcat(ai_NewsText, line);
     }
     strcat(ai_NewsText, txt_Ptrs[TXT_MN_BLUTRACHE_EVENT_OPFER + 3]);
@@ -1628,7 +1632,7 @@ void ai_TellGraveNeglect(AICHAR *plRec, int bld) {
 
   pl = plRec;
   if (pl->kind == 6 || pl->kind == 7) {
-    txt_Format(ai_NewsText, 0x4154, bld);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_ZUSTAND, bld);
     he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
   }
 }
@@ -1643,12 +1647,12 @@ void ai_NotifySale(AICHAR *owner, AICHAR *buyer, int bld, int size, int price,
   switch (ls_GetLanguage()) {
   case 0:
   case 2:
-    txt_Format(ai_NewsText, 0x414e, buyer->id, bld, ai_GraveNames[size], price,
-               share);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_ANGEMIETET, buyer->id, bld,
+               ai_GraveNames[size], price, share);
     break;
   case 1:
-    txt_Format(ai_NewsText, 0x414e, buyer->id, ai_GraveNames[size], bld, price,
-               share);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_ANGEMIETET, buyer->id,
+               ai_GraveNames[size], bld, price, share);
     break;
   }
   he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc,
@@ -1664,7 +1668,8 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
 
   pl = plRec;
   if (pl->kind == 6 || pl->kind == 7) {
-    txt_Format(ai_NewsText, 0x4151, bld, paid, (paid != 1) + 0x4152, sum);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER_COMMON, bld, paid,
+               (paid != 1) + 0x4152, sum);
     he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
   }
 }
@@ -1679,12 +1684,12 @@ void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
   switch (ls_GetLanguage()) {
   case 0:
   case 2:
-    txt_Format(ai_NewsText, 0x414f, lessee->id, bld, ai_GraveNames[size], price,
-               share);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER, lessee->id, bld,
+               ai_GraveNames[size], price, share);
     break;
   case 1:
-    txt_Format(ai_NewsText, 0x414f, lessee->id, ai_GraveNames[size], bld, price,
-               share);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER, lessee->id,
+               ai_GraveNames[size], bld, price, share);
     break;
   }
   he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
@@ -1700,10 +1705,12 @@ void ai_ShowGraveOrderCancelled(AICHAR *owner, AICHAR *lessee, int bld,
   switch (ls_GetLanguage()) {
   case 0:
   case 2:
-    txt_Format(ai_NewsText, 0x4150, lessee->id, bld, ai_GraveNames[size]);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_NO, lessee->id, bld,
+               ai_GraveNames[size]);
     break;
   case 1:
-    txt_Format(ai_NewsText, 0x4150, lessee->id, ai_GraveNames[size], bld);
+    txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_NO, lessee->id,
+               ai_GraveNames[size], bld);
     break;
   }
   he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
@@ -1717,12 +1724,12 @@ void ai_HauntingText(AICHAR *chr, AICHAR *victim, AITIME *end) {
   switch (ls_GetLanguage()) {
   case 0:
   case 2:
-    txt_Format(ai_NewsText, 0x409b, util_Random(3) + 0x409c, chr->id, end,
-               chr->id);
+    txt_Format(ai_NewsText, TXT_MN_HEIMSUCHUNG_EVENT_OPFER,
+               util_Random(3) + 0x409c, chr->id, end, chr->id);
     break;
   case 1:
-    txt_Format(ai_NewsText, 0x409b, util_Random(3) + 0x409c, chr->id, chr->id,
-               end);
+    txt_Format(ai_NewsText, TXT_MN_HEIMSUCHUNG_EVENT_OPFER,
+               util_Random(3) + 0x409c, chr->id, chr->id, end);
     break;
   }
   he_ShowNews(victim->netId, -1, ai_NewsText, 1, 0x5fb,
@@ -1738,7 +1745,8 @@ void ai_TellGraveWorkSuccess(AICHAR *chRec) {
 
   c = chRec;
   v = util_Random(3);
-  txt_Format(ai_NewsText, 0x40a8, (v & 0xffff) + 0x40a9);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_OPFER,
+             (v & 0xffff) + 0x40a9);
   he_ShowNews(c->netId, -1, ai_NewsText, 1, 0x5fb, "_NACHRICHTEN_FRIEDHOF_12");
 }
 /* 0x5a99e0, tells a character that the graveyard work failed (69 B): the text 0x40ac with one of the three
@@ -1751,7 +1759,8 @@ void ai_TellGraveWorkFailure(AICHAR *chRec) {
 
   c = chRec;
   v = util_Random(3);
-  txt_Format(ai_NewsText, 0x40ac, (v & 0xffff) + 0x40a9);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_OPFER_ABWEHR,
+             (v & 0xffff) + 0x40a9);
   he_ShowNews(c->netId, -1, ai_NewsText, 1, 0x5fb, "_NACHRICHTEN_FRIEDHOF_13");
 }
 /* 0x5a9a30, the graveyard news of the two characters worker / other to `to` (188 B): the text 0x40ad (0x40a3,
@@ -1761,9 +1770,10 @@ void ai_TellGraveWorkFailure(AICHAR *chRec) {
 
 void ai_GraveyardMessage(AICHAR *to, AICHAR *worker, AICHAR *other,
                          int detail) {
-  txt_Format(ai_NewsText, 0x40ad, 0x40a3, worker->id, worker->bld, other->id);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG, 0x40a3, worker->id,
+             worker->bld, other->id);
   if (detail != 0) {
-    txt_Format(ai_NewsSecond, 0x40ae,
+    txt_Format(ai_NewsSecond, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG_SELBST,
                (worker->sex ? 0x230 : 0x20d) + worker->title);
     strcat(ai_NewsText, ai_NewsSecond);
   }
@@ -1783,7 +1793,8 @@ void ai_GraveyardMessagePlain(AICHAR *toRec, AICHAR *workerRec,
   to = toRec;
   worker = workerRec;
   other = otherRec;
-  txt_Format(ai_NewsText, 0x40af, 0x40a3, worker->id, worker->bld, other->id);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_MISSERFOLG, 0x40a3,
+             worker->id, worker->bld, other->id);
   he_ShowNews(to->netId, -1, ai_NewsText, 0, 0x5fa, "_NACHRICHTEN_FRIEDHOF_00");
 }
 
@@ -1801,7 +1812,8 @@ void ai_DomizilMessageResearch(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   if (to->kind != 6 && to->kind != 7)
     return;
   c = cRec;
-  txt_Format(ai_NewsText, 0x4074, c->name, c->family, kind + 0x4172);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ATTR_VERBESSERT, c->name,
+             c->family, kind + 0x4172);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_03");
 }
@@ -1818,7 +1830,8 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
   if (to->kind != 6 && to->kind != 7)
     return;
   c = cRec;
-  txt_Format(ai_NewsText, 0x4075, c->name, c->family, kind * 2 + 0x9a8);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_REZ_VERBESSERT, c->name,
+             c->family, kind * 2 + 0x9a8);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_03");
 }
@@ -1830,7 +1843,8 @@ void ai_DomizilMessageResearchKind(AICHAR *toRec, AICHAR *cRec, AIOBJ *obj,
 void ai_DomizilMessage(AICHAR *to, AICHAR *c, AIOBJ *obj, int level) {
   if (to->kind != 6 && to->kind != 7)
     return;
-  txt_Format(ai_NewsText, 0x4077, c->name, c->family, level * 2 + 0x9a8);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_ERFUNDEN, c->name,
+             c->family, level * 2 + 0x9a8);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 0, 0x5ec, c->bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_01");
 }
@@ -1842,7 +1856,8 @@ void ai_DomizilMessage(AICHAR *to, AICHAR *c, AIOBJ *obj, int level) {
 void ai_DomizilMessage04(AICHAR *to, AICHAR *c, AIBLD *bld) {
   if (to->kind != 6 && to->kind != 7)
     return;
-  txt_Format(ai_NewsText, 0x407a, c->first, c->family, bld);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_GEB_SCHADEN, c->first,
+             c->family, bld);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_04");
 }
@@ -1861,7 +1876,8 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
     return;
   c = cRec;
   bld = bldRec;
-  txt_Format(ai_NewsText, 0x407b, c->name, c->family);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_VERLETZUNG, c->name,
+             c->family);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_04");
 }
@@ -1874,7 +1890,8 @@ void ai_DomizilMessageAge(AICHAR *toRec, AICHAR *cRec, AIBLD *bldRec) {
 void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
   if (to->kind != 6 && to->kind != 7)
     return;
-  txt_Format(ai_NewsText, 0x407c, c->name, c->family, bld, obj->id * 2 + 0x9a8);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE, c->name,
+             c->family, bld, obj->id * 2 + 0x9a8);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id,
                          obj->objId, 0, "_NACHRICHTEN_DOMIZIL_04");
 }
@@ -1886,7 +1903,8 @@ void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
 void ai_DomizilMessagePlace(AICHAR *to, AICHAR *c, AIBLD *bld, int placeId) {
   if (to->kind != 6 && to->kind != 7)
     return;
-  txt_Format(ai_NewsText, 0x407f, c->name, c->family, placeId * 2 + 0x9a8);
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->name,
+             c->family, placeId * 2 + 0x9a8);
   he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_04");
 }
@@ -1901,7 +1919,7 @@ void ai_DomizilMessage12(AICHAR *chRec, AIBLD *bldRec, int level) {
 
   ch = chRec;
   bld = bldRec;
-  txt_Format(ai_NewsText, 0x4070, bld, level + 0x4071);
+  txt_Format(ai_NewsText, TXT_MN_KANONE_FEEDBACK_OPFER, bld, level + 0x4071);
   he_MessageBoxQuickjump(ch->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
                          "_NACHRICHTEN_DOMIZIL_12");
 }

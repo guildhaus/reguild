@@ -747,7 +747,8 @@ void ord_ReportStatistics(void) {
     }
   }
   if (d > 0.55) {
-    txt_Format(sentence, 0x1c0d, txt0, txt1, txt2, txt3, 0x1c0e);
+    txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_POSITIV, txt0, txt1,
+               txt2, txt3, 0x1c0e);
     for (i = 0; i < 768; i++)
       if (ai_Chars[i].kind == 6) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
@@ -757,7 +758,8 @@ void ord_ReportStatistics(void) {
     return;
   }
   if (d < 0.45) {
-    txt_Format(sentence, 0x1c0f, txt0, txt1, txt2, txt3, 0x1c10);
+    txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_NEGATIV, txt0, txt1,
+               txt2, txt3, 0x1c10);
     for (i = 0; i < 768; i++)
       if (ai_Chars[i].kind == 6) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
@@ -2016,7 +2018,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
           (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
-        txt_Format(buf, 0x414a, c->id, mst);
+        txt_Format(buf, TXT_NEV_GEHILFE_TOT, c->id, mst);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     ch_EmptyName);
       }
@@ -2107,7 +2109,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       mst = c->bld;
       if (mst != 0 && mst->owner != 0xffff &&
           (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
-        txt_Format(buf, 0x1c51, mst, c->id);
+        txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     ch_EmptyName);
         gm_NetMsgCount++;
@@ -2161,11 +2163,12 @@ float gm_DailyCharacterStep(AICHAR *id) {
     if (mst != 0 && mst->owner != 0xffff &&
         (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
       if (c->flags1cc & 4) {
-        txt_Format(buf, 0x4080, c->first, c->family, c->age);
+        txt_Format(buf, TXT_NEV_DOMIZIL_ALCHIMIST_TOT, c->first, c->family,
+                   c->age);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     "_NACHRICHTEN_DOMIZIL_05");
       } else {
-        txt_Format(buf, 0x1c51, mst, c->id);
+        txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
                     ch_EmptyName);
       }

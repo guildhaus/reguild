@@ -112,7 +112,7 @@ int lobby_Screen(void) {
   if (lobby_State == 0) {
     win = d2_OpenForm(0, 0, "misc\\Messagebox_NONE_PERGA");
     d2_CentreViewWindows(win);
-    io_PrintText(0x87);
+    io_PrintText(TXT_NET_ERROR);
     d2_ClickedId = -1;
     while (dm_L.rup == 0 && kb_Last != 1) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
@@ -160,7 +160,7 @@ int lobby_Screen(void) {
   while (cm_GetSlotState(slot) == 0)
     sv_PumpNet();
   if (cm_GetSlotState(slot) == 2) {
-    txt_Format(buf, 0x88);
+    txt_Format(buf, TXT_NET_SERVER_NO_ACCEPT);
     sv_MessageBox((intptr_t)buf, 0x100);
     return -1;
   }
@@ -174,7 +174,7 @@ int lobby_Screen(void) {
   if (lobby_Me == 0) {
     win = d2_OpenForm(0, 0, "misc\\Messagebox_NONE_PERGA");
     d2_CentreViewWindows(win);
-    io_PrintText(0x87);
+    io_PrintText(TXT_NET_ERROR);
     d2_ClickedId = -1;
     while (dm_L.rup == 0 && kb_Last != 1) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
@@ -549,26 +549,28 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
   d2_CentreViewWindows(win);
   io_TownDisplayName(cm_NetGame.info.game.name, town);
   d2_SetForm(win, 1);
-  io_PrintText(0x1acf, town);
-  firstIn = d2_GetWinObj(win, 1, io_PrintText(0x1ad0, 0x1ad2));
+  io_PrintText(TXT_M0_PERSOENLICH_VORNAME, town);
+  firstIn = d2_GetWinObj(win, 1,
+                         io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1, 0x1ad2));
   d2_SetForm(win, 2);
-  familyIn = d2_GetWinObj(win, 2, io_PrintText(0x1ad1, 0x1ad3));
+  familyIn = d2_GetWinObj(win, 2,
+                          io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2, 0x1ad3));
   d2_SetForm(win, 3);
-  io_PrintText(0x1ad4);
+  io_PrintText(TXT_M0_PERSOENLICH_GESCHLECHT);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
                txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 1],
                txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 2]);
   male = row[0];
   female = row[1];
   d2_SetForm(win, 4);
-  io_PrintText(0x1ad7);
+  io_PrintText(TXT_M0_PERSOENLICH_GLAUBE);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
                txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 1],
                txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 2]);
   faith0 = row[0];
   faith1 = row[1];
   d2_SetForm(win, 5);
-  io_PrintText(0x1adb);
+  io_PrintText(TXT_M0_PERSOENLICH_WAPPEN);
   perRow = (d2_Wins[d2_LastWindow].w - 0x20) / 0x30;
   coatGroup = d2_CreateRadioGroup(0);
   for (i = 0; i < 8; i++) {
@@ -775,7 +777,7 @@ int lobby_ChooseProfession(int param) {
   win = d2_OpenForm(0, 0, "Menu\\CHOOSEPROFESSION");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 0);
-  io_PrintText(0x1afa);
+  io_PrintText(TXT_M0_PERSOENLICH_BERUF);
   obj = d2_CreateRadioGroup(0);
   for (i = 0; i < 0xb; i++) {
     id = d2_WinOpenPic((i % 3) * 0x60 + 100, ((i / 3) * 5 + 5) * 0x10,

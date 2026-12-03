@@ -715,7 +715,7 @@ int main_PlayerCountDialog(void) {
   d2_SetObjValue(slider, 2, 8, ai_NumPlayersW & 0xff);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(form, 1);
-  io_PrintText(0x1ab5);
+  io_PrintText(TXT_M0_SPIELERANZAHL);
   d2_SetForm(form, 2);
   io_PrintText((intptr_t)"%s$A%s", 0x7d, 0x7e);
   run = sv_RunFrame(main_PlayerCountDialog, 0x24087);
@@ -834,12 +834,12 @@ int main_EnterHostAddress(void) {
   f = d2_OpenForm(0, 0, "Menu\\CHOOSENETWORK_IP");
   d2_CentreViewWindows(f);
   d2_SetForm(f, 2);
-  io_PrintText(0x1cae);
+  io_PrintText(TXT_OPTIONEN_NETZWERK_JOINEN);
   d2_SetForm(f, 0);
   ed = d2_GetWinObj(f, 0, 0);
   d2_SetObjValue(ed, buf);
   d2_SetForm(f, 1);
-  ok = d2_GetWinObj(f, 1, io_PrintText(0x1cb0));
+  ok = d2_GetWinObj(f, 1, io_PrintText(TXT_OPTIONEN_NETZWERK_JOINEN + 2));
   run = sv_RunFrame(main_EnterHostAddress, 0x24087);
   while (run != 0) {
     if (dm_L.rup != 0 || kb_Last == 1)
@@ -908,7 +908,7 @@ int main_SearchNetworkGame(int saved) {
   d2_SetForm(f, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(f, 1);
-  io_PrintText(0x1ca5);
+  io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE);
   d2_SetForm(f, 3);
   sv_ButtonRow(d2_LastWindow, 0, btn, 3,
                txt_Ptrs[TXT_OPTIONEN_NETZWERK_BUTTON_CONNECT],
@@ -976,8 +976,8 @@ int main_SearchNetworkGame(int saved) {
           ent[i][1] = d2_CreateChildWindow(0x88, y + 0xc, 0x190, 0x78, 0x10,
                                            d2_LastWindow);
           d2_SetObjFont(d2_Wins[d2_LastWindow].parent, 0x53);
-          io_PrintText(0x1cbc, recs[i].ip, recs[i].info.game.name,
-                       recs[i].info.game.players);
+          io_PrintText(TXT_OPTIONEN_NETZWERK_GAME_INFO, recs[i].ip,
+                       recs[i].info.game.name, recs[i].info.game.players);
         }
         redraw = 0;
         ts = d3_Time;
@@ -1051,9 +1051,9 @@ int main_ChooseNetworkGame(void) {
   f = d2_OpenForm(0, 0, "Menu\\CHOOSENETWORK");
   d2_CentreViewWindows(f);
   d2_SetForm(f, 0);
-  io_PrintText(0x1ca5);
-  b1 = d2_GetWinObj(f, 0, io_PrintText(0x1ca9));
-  b2 = d2_GetWinObj(f, 0, io_PrintText(0x1caa));
+  io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE);
+  b1 = d2_GetWinObj(f, 0, io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE + 4));
+  b2 = d2_GetWinObj(f, 0, io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE + 5));
   g = d2_CreateRadioGroup(2, b1, b2);
   if (sv_RunFrame(main_ChooseNetworkGame, 0x24087) != 0) {
     do {
@@ -1098,10 +1098,10 @@ int main_NetworkMenu(void) {
   f = d2_OpenForm(0, 0, "Menu\\CHOOSENETWORK");
   d2_CentreViewWindows(f);
   d2_SetForm(f, 0);
-  io_PrintText(0x1ca5);
-  b1 = d2_GetWinObj(f, 0, io_PrintText(0x1ca6));
-  b2 = d2_GetWinObj(f, 0, io_PrintText(0x1ca7));
-  b3 = d2_GetWinObj(f, 0, io_PrintText(0x1ca8));
+  io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE);
+  b1 = d2_GetWinObj(f, 0, io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE + 1));
+  b2 = d2_GetWinObj(f, 0, io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE + 2));
+  b3 = d2_GetWinObj(f, 0, io_PrintText(TXT_OPTIONEN_NETZWERK_MENUE + 3));
   g = d2_CreateRadioGroup(3, b1, b2, b3);
   ai_MissionMode = -2;
   if (sv_RunFrame(main_NetworkMenu, 0x24087) != 0) {
@@ -1574,7 +1574,7 @@ int main_ChooseTalents(void) {
   d2_SetForm(f, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(f, 2);
-  io_PrintText(0x1ae2);
+  io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_TALENTE);
   if (sv_RunFrame(main_ChooseTalents, 0x12d6) != 0) {
     do {
       if (dm_L.rup != 0)
@@ -1598,9 +1598,10 @@ int main_ChooseTalents(void) {
           w += 0x25;
           i++;
         } while (w < 0xd5);
-        io_PrintText(0x1ae3);
+        io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_TALENTE + 1);
         sv_ValueBar(0xd2, 0xec, pts, 0x4d9);
-        sel = d2_GetWinObj(f, 1, io_PrintText(0x1ae4));
+        sel = d2_GetWinObj(
+            f, 1, io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_TALENTE + 2));
         for (i = 0; i < 5; i++) {
           v = fam.talent[i];
           if (v > main_Family.talent[i]) {
@@ -1903,7 +1904,7 @@ int main_ChooseFamily(int unused) {
             if (k < 6) {
               d2_SetForm(f, 0);
               io_PrintText((intptr_t)"$C");
-              io_PrintText(0x1ae6, k + 0x1aea);
+              io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_INFOZEILE, k + 0x1aea);
               if (k % 2 != 0) {
                 camPos.x = d3_Camera->views[4].pos.x;
                 camPos.y = d3_Camera->views[4].pos.y;
@@ -2065,26 +2066,26 @@ int main_ChoosePlayer(int mask, int flag) {
   d2_CentreViewWindows(f);
   io_TownDisplayName(ai_CityName, txt);
   d2_SetForm(f, 1);
-  io_PrintText(0x1acf, txt);
-  e1 = d2_GetWinObj(f, 1, io_PrintText(0x1ad0, 0x1ad2));
+  io_PrintText(TXT_M0_PERSOENLICH_VORNAME, txt);
+  e1 = d2_GetWinObj(f, 1, io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1, 0x1ad2));
   d2_SetForm(f, 2);
-  e2 = d2_GetWinObj(f, 2, io_PrintText(0x1ad1, 0x1ad3));
+  e2 = d2_GetWinObj(f, 2, io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2, 0x1ad3));
   d2_SetForm(f, 3);
-  io_PrintText(0x1ad4);
+  io_PrintText(TXT_M0_PERSOENLICH_GESCHLECHT);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
                txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 1],
                txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 2]);
   male = row[0];
   female = row[1];
   d2_SetForm(f, 4);
-  io_PrintText(0x1ad7);
+  io_PrintText(TXT_M0_PERSOENLICH_GLAUBE);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
                txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 1],
                txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 2]);
   faith0 = row[0];
   faith1 = row[1];
   d2_SetForm(f, 5);
-  io_PrintText(0x1adb);
+  io_PrintText(TXT_M0_PERSOENLICH_WAPPEN);
   cols = (d2_Wins[d2_LastWindow].w - 0x20) / 0x30;
   list = d2_CreateRadioGroup(0);
   for (i = 0; i < 8; i++) {
@@ -2252,12 +2253,13 @@ int main_ChooseHistory(void) {
   d2_CentreViewWindows(f);
   d2_SetForm(f, 0);
   if (ls_GetLanguage() != 0) {
-    h = io_PrintText(0x1ac0, 0x1ac2, 0x1ac4, 0x1ac2, 0x1ac4, 1);
+    h = io_PrintText(TXT_M0_HISTORIE, 0x1ac2, 0x1ac4, 0x1ac2, 0x1ac4, 1);
     b0 = d2_GetWinObj(f, 0, h);
     b2 = d2_GetWinObj(f, 0, h + 1);
     grp = d2_CreateRadioGroup(3, b0, b2, d2_GetWinObj(f, 0, h + 2));
   } else {
-    h = io_PrintText(0x1ac0, 0x1ac2, 0x1ac3, 0x1ac4, 0x1ac2, 0x1ac3, 0x1ac4, 1);
+    h = io_PrintText(TXT_M0_HISTORIE, 0x1ac2, 0x1ac3, 0x1ac4, 0x1ac2, 0x1ac3,
+                     0x1ac4, 1);
     b0 = d2_GetWinObj(f, 0, h);
     b1 = d2_GetWinObj(f, 0, h + 1);
     b2 = d2_GetWinObj(f, 0, h + 2);
@@ -2364,10 +2366,10 @@ int main_CharacterIntro(int unused) {
   r = 0;
   f = d2_OpenForm(0, 0, "menu\\choosecharacter_intro");
   d2_CentreViewWindows(f);
-  io_PrintText(0x1adf);
+  io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER);
   if (ai_MissionMode != -1)
-    io_PrintText(0x1ae0);
-  t = io_PrintText(0x1ae1);
+    io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER + 1);
+  t = io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER + 2);
   b1 = d2_GetWinObj(f, 0, t);
   b2 = d2_GetWinObj(f, 0, t + 1);
   g = d2_CreateRadioGroup(2, b1, b2);
@@ -2399,7 +2401,7 @@ int main_ChooseDifficulty(void) {
   f = d2_OpenForm(0, 0, "menu\\choosecharacter_intro");
   d2_CentreViewWindows(f);
   ai_Difficulty = ai_GamePanel.byte[2];
-  t = io_PrintText(0x1abf);
+  t = io_PrintText(TXT_M0_DIFFICULTY);
   b0 = d2_GetWinObj(f, 0, t);
   b1 = d2_GetWinObj(f, 0, t + 1);
   b2 = d2_GetWinObj(f, 0, t + 2);
@@ -2449,7 +2451,7 @@ void main_ChooseOpponents(int n) {
   d2_SetForm(f, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(f, 1);
-  io_PrintText(0x42c5);
+  io_PrintText(TXT_OPPONENTS_TITLE);
   d2_SetForm(f, 3);
   h = (int)(10.0f / n * 24.0f);
   top = (d2_LastWindowPtr->h - h * n) / 2 + 0xe;
@@ -2562,7 +2564,7 @@ int main_ChooseCity(int unused, int host) {
   d2_PlaceMainWindow(f1, 3);
   d2_PlaceViewWindows(f1, 1);
   d2_SetForm(f1, 0);
-  io_PrintText(0x1abb);
+  io_PrintText(TXT_M0_STADT);
   ht = d2_ScreenH;
   w = d2_ScreenW;
   d3_SetViewport((float)w, (float)ht, 0.0f, 0.0f, d3_ZNear, d3_ZFar, d3_ScaleX,
@@ -2973,7 +2975,7 @@ void main_RundenBeginn(void) {
         do {
           t = gm_TitleJob(ch->id, k);
           if (gm_TitlesLeft(t) == 6) {
-            txt_Format(b4, 0x15c5, rec->jobByGroup[k] + 0x130);
+            txt_Format(b4, TXT_BERUF_BONUS_AP, rec->jobByGroup[k] + 0x130);
             e = (char *)he_AddApEvent(ch->id, b4, 1, 0);
             if (e != 0)
               *e = *e - 1;
@@ -2983,14 +2985,14 @@ void main_RundenBeginn(void) {
       }
       m = ai_InventoryHas(ch, 0x2c1);
       if (m != 0) {
-        txt_Format(b1, 0x2052, 0xf2a);
+        txt_Format(b1, TXT_RB_AP_GEHSTOCK, 0xf2a);
         e = (char *)he_AddApEvent(ch->id, b1, 6, 0);
         if (e != 0)
           *e = *e - 1;
       }
       m = ai_InventoryHas(ch, 0x15b);
       if (m != 0) {
-        txt_Format(b2, 0x2052, 0xc5e);
+        txt_Format(b2, TXT_RB_AP_GEHSTOCK, 0xc5e);
         e = (char *)he_AddApEvent(ch->id, b2, 1, 0);
         if (e != 0)
           *e = *e - 1;
@@ -2998,7 +3000,7 @@ void main_RundenBeginn(void) {
       m = ai_InventoryHas(ch, 0x2c4) != 0;
       if ((ch->flags1cc & 0x100000) != 0) {
         if (m == 0) {
-          txt_Format(b3, 0x2054, 0xf18);
+          txt_Format(b3, TXT_RB_AP_ANSCHLAG, 0xf18);
           e = (char *)he_AddApEvent(ch->id, b3, -3, 0);
           if (e != 0)
             *e = *e - 1;
@@ -3007,7 +3009,7 @@ void main_RundenBeginn(void) {
       }
       if ((ch->flags1cc & 0x200000) != 0) {
         if (m == 0) {
-          txt_Format(b0, 0x2054, 0xf2c);
+          txt_Format(b0, TXT_RB_AP_ANSCHLAG, 0xf2c);
           e = (char *)he_AddApEvent(ch->id, b0, -8, 0);
           if (e != 0)
             *e = *e - 1;
@@ -3016,7 +3018,7 @@ void main_RundenBeginn(void) {
       }
       gm_CollectCarried(ch->id, &carry);
       if (ch->bld2 != 0 && (k = gm_BuildingSkill(ch->bld2, 3, 1)) != 0) {
-        txt_Format(b5, 0x2053, ch->bld2);
+        txt_Format(b5, TXT_RB_AP_WOHNSITZ, ch->bld2);
         e = (char *)he_AddApEvent(ch->id, b5, k, 0);
         if (e != 0)
           *e = *e - 1;
@@ -3025,7 +3027,7 @@ void main_RundenBeginn(void) {
       while (r != 0) {
         k = gm_BuildingSkill(r, 3, 1);
         if (k != 0) {
-          txt_Format(b6, 0x3fd7, r);
+          txt_Format(b6, TXT_ABBRECHNUNG_AP_GEBAEUDE, r);
           e = (char *)he_AddApEvent(ch->id, b6, k, 0);
           if (e != 0)
             *e = *e - 1;
@@ -3174,10 +3176,10 @@ void main_EndRound(void) {
     d2_CreateScrollButtons(-1, -1, d2_LastWindow, d2_GetViewWin(win, 1), 0x767);
     d2_Wins[d2_GetViewWin(win, 1)].visible = 0x18;
     d2_SetForm(win, 1);
-    io_PrintText(0x2051, &clk, (int)gm_DayStartHours[season],
+    io_PrintText(TXT_RB_ARBEITSZEIT, &clk, (int)gm_DayStartHours[season],
                  (int)gm_DayEndHours[season] % 0xc);
-    io_PrintText(0x1ef9);
-    io_PrintText(0x1eff, ai_Chars[ai_PlayerId].v190);
+    io_PrintText(TXT_PANEL_AP);
+    io_PrintText(TXT_PANEL_AP_RUNDEN, ai_Chars[ai_PlayerId].v190);
     k = 0;
     do {
       if ((he_ApEvents[k].income != 0 || he_ApEvents[k].cost != 0 ||
@@ -3185,24 +3187,29 @@ void main_EndRound(void) {
           he_ApEvents[k].key == ai_PlayerId) {
         if (he_ApEvents[k].income != 0) {
           if (he_ApEvents[k].income >= 0)
-            io_PrintText(0x1efc, he_ApEvents[k].name, he_ApEvents[k].income);
+            io_PrintText(TXT_PANEL_AP + 3, he_ApEvents[k].name,
+                         he_ApEvents[k].income);
           else
-            io_PrintText(0x1efb, he_ApEvents[k].name, he_ApEvents[k].income);
+            io_PrintText(TXT_PANEL_AP + 2, he_ApEvents[k].name,
+                         he_ApEvents[k].income);
         } else if (he_ApEvents[k].cost > 0)
-          io_PrintText(0x1efe, he_ApEvents[k].name, he_ApEvents[k].cost);
+          io_PrintText(TXT_PANEL_AP + 5, he_ApEvents[k].name,
+                       he_ApEvents[k].cost);
         else if (he_ApEvents[k].cost < 0)
-          io_PrintText(0x1efd, he_ApEvents[k].name, he_ApEvents[k].cost);
+          io_PrintText(TXT_PANEL_AP + 4, he_ApEvents[k].name,
+                       he_ApEvents[k].cost);
         else
-          io_PrintText(0x1efb, he_ApEvents[k].name);
+          io_PrintText(TXT_PANEL_AP + 2, he_ApEvents[k].name);
       }
       k++;
     } while (k < 0x100);
     k = 0;
     while (carry.goods[k].good != 0 && k < 9) {
-      io_PrintText(0x1efd, carry.goods[k].good + 0x253, carry.goods[k].amount);
+      io_PrintText(TXT_PANEL_AP + 4, carry.goods[k].good + 0x253,
+                   carry.goods[k].amount);
       k++;
     }
-    io_PrintText(0x1efa, ai_Chars[ai_PlayerId].money);
+    io_PrintText(TXT_PANEL_AP + 1, ai_Chars[ai_PlayerId].money);
     r = sv_RunFrame(main_EndRound, 0x24087);
     while (r != 0) {
       if (d2_ClickedId == 0 || kb_Last == 0x1c)
@@ -3504,77 +3511,77 @@ void main_RoundReport(void) {
     io_PrintText(0x7d);
     gm_ClockToDate(&ai_Time, &date);
     d2_SetForm(win, 1);
-    io_PrintText(0x2007);
+    io_PrintText(TXT_AR_2_UEBERSCHRIFT);
     /* the character's own money: wage in, goods bought out */
     cash = ai_Chars[ai_PlayerId].wage - ai_Chars[ai_PlayerId].spent198;
     income = ai_Chars[ai_PlayerId].wage - ai_Chars[ai_PlayerId].spent198;
     if (ai_Chars[ai_PlayerId].wage != 0)
-      io_PrintText(0x2008, ai_Chars[ai_PlayerId].wage);
+      io_PrintText(TXT_AR_2_PUNKTE_VERKAUF, ai_Chars[ai_PlayerId].wage);
     if (ai_Chars[ai_PlayerId].spent198 != 0)
-      io_PrintText(0x2009, ai_Chars[ai_PlayerId].spent198);
+      io_PrintText(TXT_AR_2_PUNKTE_EINKAUF, ai_Chars[ai_PlayerId].spent198);
     /* the round's record: the costs, then the incomes */
     if (fin->upgradeSpent != 0) {
-      io_PrintText(0x2014, fin->upgradeSpent);
+      io_PrintText(TXT_AR_2_PUNKTE_GEB_ERWEITERUNG, fin->upgradeSpent);
       cash -= fin->upgradeSpent;
       costs = fin->upgradeSpent;
     }
     if (fin->renovationSpent != 0) {
-      io_PrintText(0x2016, fin->renovationSpent);
+      io_PrintText(TXT_AR_2_PUNKTE_REPERATUR, fin->renovationSpent);
       cash -= fin->renovationSpent;
       costs += fin->renovationSpent;
     }
     if (fin->loansRepaid != 0) {
-      io_PrintText(0x201b, fin->loansRepaid);
+      io_PrintText(TXT_AR_2_PUNKTE_TILGUNG, fin->loansRepaid);
       cash -= fin->loansRepaid;
       costs += fin->loansRepaid;
     }
     if (fin->customerPaid != 0) {
-      io_PrintText(0x201a, fin->customerPaid);
+      io_PrintText(TXT_AR_2_PUNKTE_HANDGELD, fin->customerPaid);
       cash -= fin->customerPaid;
       costs += fin->customerPaid;
     }
     if (fin->buildPaid != 0) {
-      io_PrintText(0x2015, fin->buildPaid);
+      io_PrintText(TXT_AR_2_PUNKTE_GEB_BAU, fin->buildPaid);
       cash -= fin->buildPaid;
       costs += fin->buildPaid;
     }
     if (fin->spyPaid != 0) {
-      io_PrintText(0x201c, fin->spyPaid);
+      io_PrintText(TXT_AR_2_PUNKTE_FINSTERE_MASSNAHMEN, fin->spyPaid);
       cash -= fin->spyPaid;
       costs += fin->spyPaid;
     }
     if (fin->burglaryTakings != 0) {
-      io_PrintText(0x200d, fin->burglaryTakings);
+      io_PrintText(TXT_AR_2_PUNKTE_EINBRUCH, fin->burglaryTakings);
       cash += fin->burglaryTakings;
       income += fin->burglaryTakings;
     }
     if (fin->gangTakings != 0) {
-      io_PrintText(0x200c, fin->gangTakings);
+      io_PrintText(TXT_AR_2_PUNKTE_TASCHENDIEBSTAHL, fin->gangTakings);
       cash += fin->gangTakings;
       income += fin->gangTakings;
     }
     if (fin->lootTakings != 0) {
-      io_PrintText(0x200b, fin->lootTakings);
+      io_PrintText(TXT_AR_2_PUNKTE_PLUENDERUNG, fin->lootTakings);
       cash += fin->lootTakings;
       income += fin->lootTakings;
     }
     if (fin->ransomTakings != 0) {
-      io_PrintText(0x2010, fin->ransomTakings);
+      io_PrintText(TXT_AR_2_PUNKTE_LOESEGELD, fin->ransomTakings);
       cash += fin->ransomTakings;
       income += fin->ransomTakings;
     }
     if (fin->cartSpent != 0) {
-      io_PrintText(0x201d, fin->cartSpent);
+      io_PrintText(TXT_AR_2_PUNKTE_SONSTIGE, fin->cartSpent);
       cash -= fin->cartSpent;
       costs += fin->cartSpent;
     }
     if (cash == 0)
-      io_PrintText(0x201e);
+      io_PrintText(TXT_AR_2_PUNKTE_KEINE_UMSAETZE);
     else
-      io_PrintText(0x204c, cash);
+      io_PrintText(TXT_ARM_GESAMT_3, cash);
     d2_SetForm(win, 3);
     d2_LastWindowPtr->font = 0x55;
-    io_PrintText(0x2005);
+    io_PrintText(TXT_AR_UEBERSCHRIFT);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$N");
     /* the buildings the player owns or masters */
@@ -3605,7 +3612,7 @@ void main_RoundReport(void) {
         j++;
       } while (j < nrow);
       if (v != 0)
-        io_PrintText(0x2048, v);
+        io_PrintText(TXT_ARM_ZINS_EINNAHMEN, v);
     }
     /* the wages of the offices */
     if (ai_Chars[ai_PlayerId].officeKind != 0 ||
@@ -3613,10 +3620,10 @@ void main_RoundReport(void) {
       gm_CharacterWages(ai_PlayerId, 0, &wages);
       t = ai_Chars[ai_PlayerId].sex != 0 ? 0x27b : 0x253;
       if (ai_Chars[ai_PlayerId].officeKind != 0)
-        io_PrintText(0x2049, ai_Chars[ai_PlayerId].officeKind + t,
+        io_PrintText(TXT_ARM_EINKOMMEN, ai_Chars[ai_PlayerId].officeKind + t,
                      wages.amount);
       if (ai_Chars[ai_PlayerId].secondOffice != 0)
-        io_PrintText(0x2049, ai_Chars[ai_PlayerId].secondOffice + t,
+        io_PrintText(TXT_ARM_EINKOMMEN, ai_Chars[ai_PlayerId].secondOffice + t,
                      wages.amount2);
       t = wages.amount + wages.amount2;
       net += t;
@@ -3638,7 +3645,7 @@ void main_RoundReport(void) {
       } while (i < 6);
     }
     if (wageCost != 0)
-      io_PrintText(0x204a, wageCost);
+      io_PrintText(TXT_ARM_PERSONAL_GESAMT, wageCost);
     /* the interest of the player's own loans */
     j = gm_CreditEvents(ai_PlayerId, 0, loans);
     iv = 0;
@@ -3653,15 +3660,15 @@ void main_RoundReport(void) {
       } while (k < j);
     }
     if (costs != 0 && iv != 0)
-      io_PrintText(0x204b, iv);
-    io_PrintText(0x204c, net);
+      io_PrintText(TXT_ARM_ZINS_AUSGABEN, iv);
+    io_PrintText(TXT_ARM_GESAMT_3, net);
     income -= costs;
     if (income > 0)
-      io_PrintText(0x204d, income);
+      io_PrintText(TXT_ARM_RUNDEN_GEWINN, income);
     else if (income < 0)
-      io_PrintText(0x204e, income);
+      io_PrintText(TXT_ARM_RUNDEN_VERLUST, income);
     t = gm_GetGoodsValue(&ai_Chars[ai_PlayerId]);
-    io_PrintText(0x2029, ((t - incomeSum) - wageCost) - iv);
+    io_PrintText(TXT_AR_4, ((t - incomeSum) - wageCost) - iv);
     he_ShowEventBar(0xffff);
     d2_ClearSurface(d2_ScreenSurf);
     d2_ShowPicture(0x79d);
@@ -4303,7 +4310,7 @@ void main_BeginPlayerRound(void) {
       d2_SetForm(w, 2);
       io_PrintText(0x7d);
       d2_SetForm(w, 1);
-      io_PrintText(0x1ba0, ai_PlayerId, ai_PlayerId);
+      io_PrintText(TXT_MISSION_END_ZEITLIMIT, ai_PlayerId, ai_PlayerId);
       snd_QueueVoice(-7, 0, "FanfarePositivHeldenhaftLang", -1, 0);
       i = sv_RunFrame(main_BeginPlayerRound, 0x66087);
       while (i != 0) {
@@ -4470,7 +4477,7 @@ void main_GameLoop(int ctl) {
       }
       w = d2_OpenForm(0, 0, "misc\\Messagebox_NONE_PERGA");
       d2_CentreViewWindows(w);
-      io_PrintText(0x3ff6);
+      io_PrintText(TXT_NETWORK_START);
       sv_RunFrame(0, 0x24087);
       init = GetProcAddress((HMODULE)ls_SavePath.netLib, "Init");
       if (init == 0) {

@@ -19,6 +19,7 @@
 #include "gv.h"
 #include "he.h"
 #include "io_text.h"
+#include "txt_views.h"
 #include "ls.h"
 #include "sv.h"
 #include "tr.h"
@@ -1786,7 +1787,8 @@ void amt_SendOfficeNews(AICHAR *p, int v) {
 
   k = p->kind;
   if (k == 6 || k == 7 || k == 5) {
-    txt_Format(buf, 0x1c19, p->id, 0x1c1b, (p->sex != 0 ? 0x27b : 0x253) + v);
+    txt_Format(buf, TXT_NEV_BEFOERDERUNG_AMT, p->id, 0x1c1b,
+               (p->sex != 0 ? 0x27b : 0x253) + v);
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
@@ -1806,7 +1808,8 @@ void amt_SendOfficeLost(AICHAR *p, int v) {
   char k;
 
   if (p != 0 && ((k = p->kind) == 6 || k == 7 || k == 5)) {
-    txt_Format(buf, 0x1c21, p->id, (p->sex != 0 ? 0x27b : 0x253) + v);
+    txt_Format(buf, TXT_NEV_RAUSWURF_AMT, p->id,
+               (p->sex != 0 ? 0x27b : 0x253) + v);
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
@@ -2468,11 +2471,15 @@ int amt_ExecutePriceMessage(AICHAR *c, G8REQ *m) {
                 gm_SendMoneyDelta(c->netId, -3);
                 r = util_Random(3);
                 if (m->b == 1) {
-                  txt_Format(buf, r + 0x1656, m->a + 0x1648);
-                  txt_Format(msg, 0x1655, buf, id * 2 + 0x9a8, id2 * 2 + 0x9a8);
+                  txt_Format(buf, r + TXT_ZM_PREIS_MB_ERHOEHUNG_GERUECHT,
+                             m->a + 0x1648);
+                  txt_Format(msg, TXT_ZM_PREIS_MB_ERHOEHUNG, buf,
+                             id * 2 + 0x9a8, id2 * 2 + 0x9a8);
                 } else {
-                  txt_Format(buf, r + 0x165a, m->a + 0x1648);
-                  txt_Format(msg, 0x1659, buf, id * 2 + 0x9a8, id2 * 2 + 0x9a8);
+                  txt_Format(buf, r + TXT_ZM_PREIS_MB_PREISVERFALL_GERUECHT,
+                             m->a + 0x1648);
+                  txt_Format(msg, TXT_ZM_PREIS_MB_PREISVERFALL, buf,
+                             id * 2 + 0x9a8, id2 * 2 + 0x9a8);
                 }
                 for (i = 0; i < 768; i++) {
                   if ((ai_Chars[i].kind == 7 || ai_Chars[i].kind == 6) &&
@@ -2535,11 +2542,11 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
         gm_SendMoneyDelta(c->netId, -5);
         cm_SendSetField(c->netId, 0x1c8, 4, 0x8000000, 0);
         if (ai_Chars[o->owner].kind == 7 || ai_Chars[o->owner].kind == 6) {
-          txt_Format(msg, 0x1663, o);
+          txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_OPFER, o);
           he_MessageBoxQuickjump(ai_Chars[o->owner].netId, -1, msg, 0, 0x5fb,
                                  o->id, -1, 0, ch_EmptyName);
         }
-        txt_Format(msg, 0x1662, o->owner, o);
+        txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_NEUTRAL, o->owner, o);
         i = 0;
         do {
           if (ai_Chars[i].kind == 7 || ai_Chars[i].kind == 6) {
@@ -2549,7 +2556,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
           }
         } while (++i < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x1661, o->owner, o);
+          txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_TAETER, o->owner, o);
           sv_MessageBox((intptr_t)msg, 0);
         }
         return 1;
@@ -2591,10 +2598,11 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
       if (rf > 0.3f) {
         if (t->kind == 7 || t->kind == 6) {
-          txt_Format(msg, 0x1684);
+          txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_OPFER_FUNKTIONIERT);
           he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
         }
-        txt_Format(msg, 0x1682, t->id, t->id);
+        txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_NEUTRAL_FUNKTIONIERT, t->id,
+                   t->id);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2602,16 +2610,18 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
             he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x1680, t->id, t->id);
+          txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_TAETER_FUNKTIONIERT,
+                     t->id, t->id);
           sv_MessageBox((intptr_t)msg, 0);
         }
         return ret;
       } else {
         if (t->kind == 7 || t->kind == 6) {
-          txt_Format(msg, 0x1685);
+          txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_OPFER_FEHLSCHLAG);
           he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
         }
-        txt_Format(msg, 0x1683, t->id, t->id);
+        txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_NEUTRAL_FEHLSCHLAG, t->id,
+                   t->id);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2619,7 +2629,8 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
             he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x1681, t->id, t->id);
+          txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_TAETER_FEHLSCHLAG, t->id,
+                     t->id);
           sv_MessageBox((intptr_t)msg, 0);
         }
       }
@@ -2639,7 +2650,8 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       gm_SendMoneyDelta(c->netId, -8);
       cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
       if (rf > 0.3f) {
-        txt_Format(msg, 0x167a, m->a + 0x1663);
+        txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_NEUTRAL_FUNKTIONIERT,
+                   m->a + 0x1663);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2647,11 +2659,13 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
             he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fd, ch_EmptyName);
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x1678, m->a + 0x1663);
+          txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FUNKTIONIERT,
+                     m->a + 0x1663);
           sv_MessageBox((intptr_t)msg, 0);
         }
       } else {
-        txt_Format(msg, 0x167b, m->a + 0x1663);
+        txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_NEUTRAL_FEHLSCHLAG,
+                   m->a + 0x1663);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2659,7 +2673,8 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
             he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x1679, m->a + 0x1663);
+          txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FEHLSCHLAG,
+                     m->a + 0x1663);
           sv_MessageBox((intptr_t)msg, 0);
         }
       }
@@ -2686,8 +2701,12 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       gm_SendMoneyDelta(c->netId, -8);
       cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
       if (rf > 0.3f) {
-        txt_Format(msg, 0x1672, m->a + 0x1663);
-        txt_Format(msg2, 0x1670, m->a + 0x1663);
+        txt_Format(msg,
+                   TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_OPFER_FUNKTIONIERT,
+                   m->a + 0x1663);
+        txt_Format(msg2,
+                   TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_NEUTRAL_FUNKTIONIERT,
+                   m->a + 0x1663);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2706,13 +2725,18 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
           }
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x166e, m->a + 0x1663);
+          txt_Format(msg,
+                     TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_TAETER_FUNKTIONIERT,
+                     m->a + 0x1663);
           sv_MessageBox((intptr_t)msg, 0);
         }
         return ret;
       } else {
-        txt_Format(msg, 0x1673, m->a + 0x1663);
-        txt_Format(msg2, 0x1671, m->a + 0x1663);
+        txt_Format(msg, TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_OPFER_FEHLSCHLAG,
+                   m->a + 0x1663);
+        txt_Format(msg2,
+                   TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_NEUTRAL_FEHLSCHLAG,
+                   m->a + 0x1663);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2731,7 +2755,9 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
           }
         } while (++ci < 768);
         if (c->kind == 6) {
-          txt_Format(msg, 0x166f, m->a + 0x1663);
+          txt_Format(msg,
+                     TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_TAETER_FEHLSCHLAG,
+                     m->a + 0x1663);
           sv_MessageBox((intptr_t)msg, 0);
         }
       }
@@ -2860,7 +2886,7 @@ void amt_TellOpenOffices(AICHAR *c) {
 
   if (ch->level >= 2 && (n = amt_GetOfficeCandidates(c, 6, cand)) != 0) {
     memset(buf, 0, sizeof(buf));
-    txt_Format(buf, 0x13ac);
+    txt_Format(buf, TXT_AMTLISTMSG);
     for (i = 0; i < n; i++)
       txt_Format(buf + strlen(buf), (intptr_t)"%s$A", cand[i].kind + 0x253);
     he_ShowNews(ch->netId, -1, buf, 1, 0x5ec, 0);

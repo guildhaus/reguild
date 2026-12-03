@@ -2022,7 +2022,7 @@ int ai_ExecuteBribe(AICHAR *p, AIARG *s1, AIARG *s2) {
   cm_SendRelations(p->netId, c->netId, (int)((s2->arg2 + 1) * k), 1);
   cm_SendSetField(p->netId, 0x1e8, 4, 0x400, 0);
   if (c->kind == 6 || c->kind == 7) {
-    txt_Format(buf, 0x1751, p->id, s2->arg);
+    txt_Format(buf, TXT_MN_BESTECHEN_MB_OPFER, p->id, s2->arg);
     he_ShowNews(c->netId, -1, buf, 0, 0x5fb, "_NACHRICHTEN_HS_22");
   }
   return 9;

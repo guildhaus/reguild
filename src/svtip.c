@@ -452,10 +452,10 @@ int ai_OpenBuildingTooltip(int idx) {
   if (bt->kind != 0xa)
     io_PrintText(0x27, idx * 0xe + 0x48e, roman[bt->cap247]);
   else
-    io_PrintText(idx * 0xe + 0x48e);
+    io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   d2_SetForm(0, 2);
   d2_WinOpenPic(0, 0, idx + 0x427, d2_LastWindow);
-  io_PrintText(idx * 0xe + 0x48f);
+  io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_HILFE);
   if (bt->kind != 0xa) {
     d2_SetForm(0, 3);
     io_PrintText(0x2a, roman[bt->cap247]);
@@ -504,9 +504,9 @@ int ai_OpenItemTooltip(int idx) {
     d2_MoveObj(d2_ScreenW - win->w - 0x10, win->y, win->parent);
   d2_SetForm(0, 2);
   d2_WinOpenPic(0, 0, idx + 0xdf, d2_LastWindow);
-  io_PrintText(idx * 2 + 0x9a9);
+  io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_HILFE);
   d2_SetForm(0, 1);
-  io_PrintText(idx * 2 + 0x9a8);
+  io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetForm(0, 3);
   if (item->noSale != 0)
     io_PrintText(0x21, item->noSale);
@@ -661,9 +661,9 @@ int ai_OpenUpgradeTooltip(int idx) {
     d2_MoveObj(d2_ScreenW - win->w - 0x10, win->y, win->parent);
   d2_SetForm(0, 2);
   d2_WinOpenPic(0, 0, idx + 0xdf, d2_LastWindow);
-  io_PrintText(idx * 2 + 0x9a9);
+  io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_HILFE);
   d2_SetForm(0, 1);
-  io_PrintText(idx * 2 + 0x9a8);
+  io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   item = ai_Goods + idx;
   d2_SetForm(0, 3);
   if (item->noSale != 0)
@@ -1078,7 +1078,7 @@ void ai_BookmarkWindow(void) {
   sv_FitForm(d2_LastWindow);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(view, 2);
-  io_PrintText(0x205b);
+  io_PrintText(TXT_HTK_UEBERSCHRIFT);
   d2_SetForm(view, 0);
   sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(view, 1),
                          0x38, &down, &up, &bar);

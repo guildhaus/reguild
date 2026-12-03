@@ -1442,9 +1442,9 @@ int ai_TutorialShowRunText(void) {
   if ((ai_Tutorial->run->mode == 1 || ai_Tutorial->run->mode == 2) &&
       (ai_Tutorial->next == 0xa || ai_Tutorial->next == 0xb)) {
     d2_SetForm(ai_Tutorial->host->slot->win, 1);
-    io_PrintText(0x3fd3);
+    io_PrintText(TXT_TUTORIAL_IDLE);
     d2_SetForm(ai_Tutorial->host->slot->win, 2);
-    io_PrintText(0x3fd4);
+    io_PrintText(TXT_TUTORIAL_IDLE + 1);
     return 0;
   }
   d2_SetForm(ai_Tutorial->host->slot->win, 1);
@@ -3835,7 +3835,8 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     }
   }
   if (n == 0) {
-    txt_Format(msg, 0x404a, ai_PlayerSlots[ai_OwnPlayer].name);
+    txt_Format(msg, TXT_MN_ALCHIMISTENVERTRAG_NOT_POSSIBLE,
+               ai_PlayerSlots[ai_OwnPlayer].name);
     sv_MessageBoxGreen(
         (intptr_t)txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT],
         (intptr_t)msg, 0);
@@ -3853,7 +3854,7 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   d2_SetForm(w.form, 3);
   w.win3 = d2_LastWindow;
   d2_SetForm(w.form, 1);
-  io_PrintText(0x4039);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
   d2_SetForm(w.form, 2);
   w.group = d2_CreateRadioGroup(0);
   for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++) {
@@ -3890,14 +3891,15 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y + 0xd, step->grid.plr.attr[3], 0x4df);
-    txt_Format(line, 0x403f, step->grid.plr.attr[4]);
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, step->grid.plr.attr[4]);
     t = d2_CreateWinText(0xfa, y - 0x1b, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
-    txt_Format(line, 0x4040, ahm_StepValue(step));
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_StepValue(step));
     w.valueY = y - 0xe;
     t = d2_CreateWinText(0xfa, w.valueY, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
-    txt_Format(line, 0x4041, step->grid.plr.id * 2 + 0x9a8);
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 2,
+               step->grid.plr.id * 2 + 0x9a8);
     t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
   }
@@ -3947,7 +3949,8 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
     if (owner) {
       sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_MISC], 0x100);
     } else {
-      txt_Format(text, 0x4044, txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
+      txt_Format(text, TXT_MN_ALCHIMISTENVERTRAG_EINSTELLEN,
+                 txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
                  txt_Ptrs[TXT_AHM_NN_BEGIN + step->y]);
       if (sv_MessageBox((intptr_t)text, 1)) {
         slot = ahm_SendCreateAlchemist(obj, step);
@@ -4020,10 +4023,10 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   d2_SetForm(w.form, 2);
   w.win2 = d2_LastWindow;
   d2_SetForm(w.form, 1);
-  io_PrintText(0x404f);
+  io_PrintText(TXT_MN_REZEPTBUCH_UEBERSCHRIFT);
   if (owner == 0) {
     d2_SetForm(w.form, 2);
-    io_PrintText(0x4051, 0x182);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -4071,11 +4074,11 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
       slider = d2_WinOpenSlider((d2_LastWindowPtr->w - 300) / 2, 0x12, 300, 0,
                                 100, 0x75, 0x42, d2_LastWindow);
       if (state == 1)
-        txt_Format(msg, 0x404b);
+        txt_Format(msg, TXT_AHM_STATUS);
       else if (state == 2)
-        txt_Format(msg, 0x404c, a * 2 + 0x9a8);
+        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + 0x9a8);
       else if (state == 3)
-        txt_Format(msg, 0x404d, a + 0x4172);
+        txt_Format(msg, TXT_AHM_STATUS + 2, a + 0x4172);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
       d2_Objs[t].w = d2_LastWindowPtr->w;
       d2_Objs[t].centred = 1;
@@ -4250,10 +4253,10 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_SetForm(w.form, 2);
   w.win2 = d2_LastWindow;
   d2_SetForm(w.form, 1);
-  io_PrintText(0x4039);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
   if (owner == 0) {
     d2_SetForm(w.form, 2);
-    io_PrintText(0x4051, 0x182);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -4272,12 +4275,12 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_Objs[u].w = d2_Wins[w.win2].w;
   d2_Objs[u].centred = 1;
   d2_SetObjFont(u, 0x53);
-  txt_Format(line, 0x403f, owner->age);
+  txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
   u = d2_CreateWinText(0x12c, 0x64, line, w.win2);
   d2_SetObjFont(u, 0x53);
   d2_Objs[u].centred = 1;
   d2_Objs[u].w = 0xc8;
-  txt_Format(line, 0x4040, ahm_ObjectValue(obj));
+  txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_ObjectValue(obj));
   u = d2_CreateWinText(0x12c, 0x82, line, w.win2);
   d2_SetObjFont(u, 0x53);
   d2_Objs[u].centred = 1;
@@ -4308,7 +4311,8 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_SetObjFont(w.bars[3], 0x54);
   sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
   d2_SetForm(w.form, 3);
-  w.back = d2_GetWinObj(w.form, 3, io_PrintText(0x4049));
+  w.back =
+      d2_GetWinObj(w.form, 3, io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_CMD_FIRE));
   do {
     state = ahm_ResearchState(obj, &a, &f, 0);
     d2_SetForm(w.form, 4);
@@ -4319,11 +4323,11 @@ void ai_AlchemistWindow(AIBLD *obj) {
       prog = d2_WinOpenSlider((d2_LastWindowPtr->w - 300) / 2, 0x12, 300, 0,
                               100, 0x75, 0x42, d2_LastWindow);
       if (state == 1)
-        txt_Format(msg, 0x404b);
+        txt_Format(msg, TXT_AHM_STATUS);
       else if (state == 2)
-        txt_Format(msg, 0x404c, a * 2 + 0x9a8);
+        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + 0x9a8);
       else if (state == 3)
-        txt_Format(msg, 0x404d, a + 0x4172);
+        txt_Format(msg, TXT_AHM_STATUS + 2, a + 0x4172);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
       d2_Objs[t].w = d2_LastWindowPtr->w;
       d2_Objs[t].centred = 1;
@@ -4351,12 +4355,13 @@ void ai_AlchemistWindow(AIBLD *obj) {
       d2_Objs[t].w = d2_Wins[w.win2].w;
       d2_Objs[t].centred = 1;
       d2_SetObjFont(t, 0x53);
-      txt_Format(line, 0x403f, owner->age);
+      txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
       t = d2_CreateWinText(0x12c, 0x64, line, w.win2);
       d2_SetObjFont(t, 0x53);
       d2_Objs[t].centred = 1;
       d2_Objs[t].w = 0xc8;
-      txt_Format(line, 0x4040, ahm_ObjectValue(obj));
+      txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1,
+                 ahm_ObjectValue(obj));
       t = d2_CreateWinText(0x12c, 0x82, line, w.win2);
       d2_SetObjFont(t, 0x53);
       d2_Objs[t].centred = 1;
@@ -4439,12 +4444,12 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(0x4045, idx + 0x4172);
-  io_PrintText(idx + 0x4176);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL, idx + 0x4172);
+  io_PrintText(idx + TXT_AHM_ATTRIBTEXT);
   if (ok)
-    io_PrintText(0x4046, 0x182);
+    io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 1, 0x182);
   d2_SetForm(win, 2);
-  a = io_PrintText(0x4047);
+  a = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 2);
   t1 = d2_GetWinObj(win, 2, a);
   t2 = d2_GetWinObj(win, 2, a + 1);
   d2_SetObjEnabled(t1, ok);
@@ -4510,13 +4515,13 @@ int ai_AlchemistFundWindow(AIBLD *obj, AHMREC *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  v = io_PrintText(0x403a, 0x182, ai_OwnPlayer);
+  v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_PRAEMIE, 0x182, ai_OwnPlayer);
   field = d2_GetWinObj(win, 1, v);
   d2_SetObjValue(field, gm_ConvertMoney(tenth, ai_OwnPlayer),
                  gm_ConvertMoney(points, ai_OwnPlayer),
                  gm_ConvertMoney(tenth, ai_OwnPlayer));
   d2_SetForm(win, 2);
-  v = io_PrintText(0x403b);
+  v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_PRAEMIE + 1);
   ok = d2_GetWinObj(win, 2, v);
   cancel = d2_GetWinObj(win, 2, v + 1);
   d2_ClickedId = -1;
@@ -4571,9 +4576,9 @@ int ai_AlchemistRescheduleWindow(AIBLD *obj, AHMREC *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(0x403d, 0x182);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN, 0x182);
   d2_SetForm(win, 2);
-  v = io_PrintText(0x403e);
+  v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN + 1);
   ok = d2_GetWinObj(win, 2, v);
   cancel = d2_GetWinObj(win, 2, v + 1);
   d2_ClickedId = -1;

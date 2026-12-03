@@ -15,6 +15,7 @@
 #include <windows.h>
 #include "hst.h"
 #include "txt.h"
+#include "txt_views.h"
 typedef unsigned int SOCKET; /* <winsock.h>, for net.h (as ai.c) */
 #include "net.h"
 #include "d2_types.h" /* D2WIN, d2_LastWindowPtr's record */
@@ -2779,7 +2780,7 @@ void hst_LastYearDialog(void) {
   d2_SetForm(view, 1);
   win = d2_LastWindow;
   d2_SetForm(view, 2);
-  io_PrintText(0x10b0);
+  io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
   vis = &d2_Wins[win].visible;
   *vis = 0x18;
@@ -2797,7 +2798,7 @@ void hst_LastYearDialog(void) {
         sv_PopRequest = 1;
       } else {
         d2_SetForm(view, 2);
-        io_PrintText(0x10b0);
+        io_PrintText(TXT_H_CMD_WEITER);
         d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
         *vis = 0x18;
         d2_SetForm(view, 1);
@@ -2861,7 +2862,7 @@ void hst_LastYearCmdDialog(int cmd) {
   d2_SetForm(view, 1);
   win = d2_LastWindow;
   d2_SetForm(view, 2);
-  io_PrintText(0x10b0);
+  io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
   vis = &d2_Wins[win].visible;
   *vis = 0x18;
@@ -2879,7 +2880,7 @@ void hst_LastYearCmdDialog(int cmd) {
         sv_PopRequest = 1;
       } else {
         d2_SetForm(view, 2);
-        io_PrintText(0x10b0);
+        io_PrintText(TXT_H_CMD_WEITER);
         d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
         *vis = 0x18;
         d2_SetForm(view, 1);

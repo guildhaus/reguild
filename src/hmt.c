@@ -22,6 +22,7 @@
 #include "he.h"
 #include "hst.h"
 #include "io_text.h"
+#include "txt_views.h"
 #include "ls.h"
 #include "mem.h"
 #include "sv.h"
@@ -379,7 +380,7 @@ void hmt_Update(void) {
         amt_SendOfficeMessage(ev.idx, 0, 0, 1, 0xff);
         cm_SendKillCharacter(ev.owner, 1);
         if (ce != 0) {
-          txt_Format(text, 0x42b2, ce->id);
+          txt_Format(text, TXT_NEW_KAISER_TOD, ce->id);
           for (i = 0; i < 768; i++) {
             if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7)
               he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x602,
@@ -394,7 +395,7 @@ void hmt_Update(void) {
         amt_SendOfficeMessage(ps.idx, 0, 0, 1, 0xff);
         cm_SendKillCharacter(ps.owner, 1);
         if (cp != 0) {
-          txt_Format(text, 0x42b4, cp->id);
+          txt_Format(text, TXT_NEW_PAPST_TOD, cp->id);
           for (i = 0; i < 768; i++) {
             if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7)
               he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x602,
@@ -518,7 +519,8 @@ void hmt_Election(void) {
             return;
           cm_SendSetField(c->netId, 0x1cc, 4, office, 0);
           if (c->kind == 6 || c->kind == 7) {
-            txt_Format(text, 0x42b1, (c->sex ? 0x27b : 0x253) + type);
+            txt_Format(text, TXT_NEW_AMT_ANNOUNCE,
+                       (c->sex ? 0x27b : 0x253) + type);
             he_ShowNews(c->netId, -1, text, 0, 0x5fd, "_NACHRICHTEN_NEU_14");
           }
         }
@@ -822,7 +824,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   strcpy(c->family, r->nname);
   if (type == 0x15) {
     if (ai_Time.year > 0 && pl != 0xffff) {
-      txt_Format(text, 0x42b3, c->id);
+      txt_Format(text, TXT_NEW_KAISER_NEU, c->id);
       he_ShowNews(ai_Chars[pl].netId, -1, text, 0, 0x602,
                   "_NACHRICHTEN_NEU_01");
     }
@@ -830,7 +832,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
     hmt_NextEvent();
   } else {
     if (ai_Time.year > 0 && pl != 0xffff) {
-      txt_Format(text, 0x42b5, c->id);
+      txt_Format(text, TXT_NEW_PAPST_NEU, c->id);
       he_ShowNews(ai_Chars[pl].netId, -1, text, 0, 0x602,
                   "_NACHRICHTEN_NEU_03");
     }
