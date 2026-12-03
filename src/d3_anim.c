@@ -555,8 +555,8 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               s->flags.b[8] &= ~0x10;
               if (s->flags.b[1] & 1) {
                 s->subFrame = -n;
-                s->frame = last;
                 s->flags.b[1] &= ~2;
+                s->frame = last;
                 s->nextFrame =
                     d3anim_NextFrame(s->flags, last, last, limit, nframes);
                 if (s->flags.b[0] > 0) {
@@ -871,9 +871,9 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
             P->key = 0;
             P->time = 0;
           } else {
-            P->flags.b[8] &= ~0x10;
             P->time = P->keys[P->next].time + P->time;
             P->key = P->key - 1;
+            P->flags.b[8] &= ~0x10;
           }
           P->next = d3anim_NextFrame(P->flags, P->key, 0, nframes - 1, nframes);
           goto stepped;
