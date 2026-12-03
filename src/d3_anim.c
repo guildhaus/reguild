@@ -662,10 +662,9 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
                   s->attachPos.y = att->pos.y;
                   s->attachPos.z = att->pos.z;
                 }
-                t = (float)s->subFrame / data->frames[s->frame].count;
                 d3_Lerp3(&data->frames[s->frame].bone[s->attachBone].pos,
-                         &data->frames[s->nextFrame].bone[s->attachBone].pos, t,
-                         &v.v);
+                         &data->frames[s->nextFrame].bone[s->attachBone].pos,
+                         (float)s->subFrame / data->frames[s->frame].count, &v.v);
                 p.x = data->frames[s->attachFirst].bone[s->attachBone].pos.x;
                 p.y = data->frames[s->attachFirst].bone[s->attachBone].pos.y;
                 p.z = data->frames[s->attachFirst].bone[s->attachBone].pos.z;
