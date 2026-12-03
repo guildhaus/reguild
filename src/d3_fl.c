@@ -2060,8 +2060,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   D3VECTOR4 a, q, r, p, dx, dz;
   float *uv;
   float dx0, dy0, dz0, fx, fy, fs, h, f, u, w, k;
-  unsigned int n, size, mask, x, y, i, j, s, half, nx, ny, mx, my, lx, ly, idx,
-      npts; /* my doubles as the polygon count in the drawing pass */
+  unsigned int n, size, mask, x, y, i, j, s, half, nx, ny, mx, my, lx, ly, idx;
+  int npts; /* my also counts the polygons in the drawing pass */
   unsigned char *light, *types, *height, *div;
   int iv, jit;
   char changed;
