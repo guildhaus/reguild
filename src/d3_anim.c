@@ -508,197 +508,197 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
       for (j = 0; j < 3; j++) {
         s = &obj->material->surf[i].slots[j];
         data = s->data;
-        if (!data || !(s->flags.b[8] & 2))
-          continue;
-        if (now - obj->lightTime > (unsigned int)s->timeout)
-          over = 1;
-        last = data->first;
-        if (s->flags.b[1] & 0x10) {
-          limit = data->nframes - 1;
-          if (!data->relative)
-            s->lastFrame = 0;
-        } else
-          limit = data->last;
-        nframes = data->nframes;
-        s->flags.b[1] &= ~0x20;
-        data->lastuse = d3_FrameCount;
-        d3_UpdateObject(obj, 1);
-        done = 0;
-        if (s->fadeStart != s->fadeEnd) {
-          if ((unsigned int)s->fadeEnd <= now) {
-            s->fadeEnd = 0;
-            s->fadeStart = 0;
-            s->weight = s->fadeTo;
-            if (s->weight == 0.0)
-              done = 1;
+        if (data && (s->flags.b[8] & 2)) {
+          if (now - obj->lightTime > (unsigned int)s->timeout)
+            over = 1;
+          last = data->first;
+          if (s->flags.b[1] & 0x10) {
+            limit = data->nframes - 1;
+            if (!data->relative)
+              s->lastFrame = 0;
           } else
-            s->weight = (float)(now - s->fadeStart) /
-                            (unsigned int)(s->fadeEnd - s->fadeStart) *
-                            (s->fadeTo - s->fadeFrom) +
-                        s->fadeFrom;
-        }
-        acc = ((s->flags.b[8] >> 1) & 1) * s->speed * dt + s->frameTime;
-        s->frameTime = acc;
-        if (s->flags.b[1] & 2) {
-          n = (int)acc;
-          s->subFrame -= n;
-        } else {
-          n = (int)acc;
-          s->subFrame += n;
-        }
-        s->frameTime = acc - n;
-      normalize:
-        if (s->flags.b[1] & 2) {
-          n = s->subFrame;
-          if (n < 0) {
-            if (s->nextFrame <= last) {
-              s->flags.b[8] &= ~0x10;
-              if (s->flags.b[1] & 1) {
-                s->subFrame = -n;
-                s->flags.b[1] &= ~2;
-                s->frame = last;
+            limit = data->last;
+          nframes = data->nframes;
+          s->flags.b[1] &= ~0x20;
+          data->lastuse = d3_FrameCount;
+          d3_UpdateObject(obj, 1);
+          done = 0;
+          if (s->fadeStart != s->fadeEnd) {
+            if ((unsigned int)s->fadeEnd <= now) {
+              s->fadeEnd = 0;
+              s->fadeStart = 0;
+              s->weight = s->fadeTo;
+              if (s->weight == 0.0)
+                done = 1;
+            } else
+              s->weight = (float)(now - s->fadeStart) /
+                              (unsigned int)(s->fadeEnd - s->fadeStart) *
+                              (s->fadeTo - s->fadeFrom) +
+                          s->fadeFrom;
+          }
+          acc = ((s->flags.b[8] >> 1) & 1) * s->speed * dt + s->frameTime;
+          s->frameTime = acc;
+          if (s->flags.b[1] & 2) {
+            n = (int)acc;
+            s->subFrame -= n;
+          } else {
+            n = (int)acc;
+            s->subFrame += n;
+          }
+          s->frameTime = acc - n;
+        normalize:
+          if (s->flags.b[1] & 2) {
+            n = s->subFrame;
+            if (n < 0) {
+              if (s->nextFrame <= last) {
+                s->flags.b[8] &= ~0x10;
+                if (s->flags.b[1] & 1) {
+                  s->subFrame = -n;
+                  s->flags.b[1] &= ~2;
+                  s->frame = last;
+                  s->nextFrame =
+                      d3anim_NextFrame(s->flags, last, last, limit, nframes);
+                  if (s->flags.b[0] > 0) {
+                    s->flags.b[0]--;
+                    if (s->flags.b[0] == 1)
+                      s->flags.b[1] |= 0x10;
+                  }
+                } else {
+                  if (s->flags.b[0] > 0) {
+                    s->flags.b[0]--;
+                    if (s->flags.b[0] == 1)
+                      s->flags.b[1] |= 0x10;
+                  }
+                  s->frame = limit;
+                  s->subFrame = data->frames[limit].count + n;
+                  s->nextFrame =
+                      d3anim_NextFrame(s->flags, limit, last, limit, nframes);
+                }
+              } else {
+                s->frame--;
                 s->nextFrame =
-                    d3anim_NextFrame(s->flags, last, last, limit, nframes);
+                    d3anim_NextFrame(s->flags, s->frame, last, limit, nframes);
+                s->subFrame = data->frames[s->nextFrame].count + n;
+              }
+            }
+          } else {
+            if (s->subFrame >= data->frames[s->frame].count) {
+              if (s->frame + 1 >= limit) {
+              if (s->flags.b[1] & 0x10) {
+                done = 1;
+                endFrame = limit;
+                s->subFrame = data->frames[s->frame].count - 1;
+              } else if (s->flags.b[1] & 1) {
+                s->flags.b[1] |= 2;
+                s->subFrame = data->frames[s->frame].count - ((s->flags.b[8] >> 1) & 1) - 1;
+                s->frame = s->nextFrame;
                 if (s->flags.b[0] > 0) {
                   s->flags.b[0]--;
                   if (s->flags.b[0] == 1)
                     s->flags.b[1] |= 0x10;
                 }
               } else {
+                s->flags.b[8] &= ~0x10;
                 if (s->flags.b[0] > 0) {
                   s->flags.b[0]--;
                   if (s->flags.b[0] == 1)
                     s->flags.b[1] |= 0x10;
                 }
-                s->frame = limit;
-                s->subFrame = data->frames[limit].count + n;
-                s->nextFrame =
-                    d3anim_NextFrame(s->flags, limit, last, limit, nframes);
+                s->subFrame -= data->frames[s->frame].count;
+                s->frame = last;
+                if (!data->relative)
+                  d3anim_ApplyRootMotion(obj, s, s->lastFrame, limit, s->turn);
               }
-            } else {
-              s->frame--;
+              } else {
+                s->subFrame -= data->frames[s->frame].count;
+                s->frame++;
+              }
               s->nextFrame =
                   d3anim_NextFrame(s->flags, s->frame, last, limit, nframes);
-              s->subFrame = data->frames[s->nextFrame].count + n;
             }
           }
-        } else {
-          if (s->subFrame >= data->frames[s->frame].count) {
-            if (s->frame + 1 >= limit) {
-            if (s->flags.b[1] & 0x10) {
+          if (s->flags.b[8] & 4) {
+            D3VECTOR4 out;
+            n = data->frames[s->frame].count;
+            half = n / 2;
+            if (s->subFrame >= 0 && s->subFrame < n)
+              half = s->subFrame;
+            d3anim_RootPosAt(obj, s, s->frame, half, &out.v);
+            if (fabs(out.x - s->stopPos.x) < s->stopRadius &&
+                fabs(out.z - s->stopPos.z) < s->stopRadius) {
+              s->subFrame = half;
+              s->flags.b[8] |= 8;
               done = 1;
-              endFrame = limit;
-              s->subFrame = data->frames[s->frame].count - 1;
-            } else if (s->flags.b[1] & 1) {
-              s->flags.b[1] |= 2;
-              s->subFrame = data->frames[s->frame].count - ((s->flags.b[8] >> 1) & 1) - 1;
-              s->frame = s->nextFrame;
-              if (s->flags.b[0] > 0) {
-                s->flags.b[0]--;
-                if (s->flags.b[0] == 1)
-                  s->flags.b[1] |= 0x10;
+            }
+          }
+          if (!done) {
+            if (s->subFrame < 0)
+              goto normalize;
+            if (s->subFrame >= data->frames[s->frame].count &&
+                !(s->flags.b[1] & 2))
+              goto normalize;
+            if (s->subFrame >= data->frames[s->nextFrame].count &&
+                (s->flags.b[1] & 2))
+              goto normalize;
+          }
+          if (data->relative)
+            d3anim_ApplyMotionTo(obj, s, s->subFrame, s->frame, s->turn);
+          if (s->attachFirst != -1 && s->attachLast != -1 &&
+              s->attachBone != -1 && s->attached) {
+            if (s->frame >= s->attachFirst) {
+              if (s->frame >= s->attachLast) {
+                if (s->flags.b[8] & 0x40) {
+                  s->flags.b[8] &= ~0x40;
+                  s->attached = 0;
+                  s->attachFirst = s->attachLast = s->attachBone = -1;
+                }
+              } else {
+                D3OBJECT *att = s->attached;
+                D3VECTOR4 v, w, b, p;
+                if (!(s->flags.b[8] & 0x40)) {
+                  s->flags.b[8] |= 0x40;
+                  s->attachPos.x = att->pos.x;
+                  s->attachPos.y = att->pos.y;
+                  s->attachPos.z = att->pos.z;
+                }
+                t = (float)s->subFrame / data->frames[s->frame].count;
+                d3_Lerp3(&data->frames[s->frame].bone[s->attachBone].pos,
+                         &data->frames[s->nextFrame].bone[s->attachBone].pos, t,
+                         &v.v);
+                p.x = data->frames[s->attachFirst].bone[s->attachBone].pos.x;
+                p.y = data->frames[s->attachFirst].bone[s->attachBone].pos.y;
+                p.z = data->frames[s->attachFirst].bone[s->attachBone].pos.z;
+                w.x = p.x - v.x;
+                w.y = p.y - v.y;
+                w.z = p.z - v.z;
+                d3_DirToWorld(obj, &w.v, &b.v);
+                w.x = b.x * att->matrix._11 + b.y * att->matrix._21 +
+                        b.z * att->matrix._31;
+                w.y = b.x * att->matrix._12 + b.y * att->matrix._22 +
+                        b.z * att->matrix._32;
+                w.z = b.x * att->matrix._13 + b.y * att->matrix._23 +
+                        b.z * att->matrix._33;
+                w.x += s->attachPos.x;
+                w.y += s->attachPos.y;
+                w.z += s->attachPos.z;
+                d3_SetObjectPos(att, &w.v);
               }
-            } else {
-              s->flags.b[8] &= ~0x10;
-              if (s->flags.b[0] > 0) {
-                s->flags.b[0]--;
-                if (s->flags.b[0] == 1)
-                  s->flags.b[1] |= 0x10;
-              }
-              s->subFrame -= data->frames[s->frame].count;
-              s->frame = last;
+            }
+          }
+          released = 0;
+          if (done) {
+            s->flags.b[8] &= ~2;
+            if (!(s->flags.b[1] & 8)) {
+              released = 1;
               if (!data->relative)
-                d3anim_ApplyRootMotion(obj, s, s->lastFrame, limit, s->turn);
-            }
-            } else {
-              s->subFrame -= data->frames[s->frame].count;
-              s->frame++;
-            }
-            s->nextFrame =
-                d3anim_NextFrame(s->flags, s->frame, last, limit, nframes);
+                d3anim_ApplyRootMotion(obj, s, s->lastFrame, endFrame, s->turn);
+              d3_ReleaseTexture(&obj->material->surf[i], (char *)data);
+            } else
+              s->flags.b[1] |= 0x20;
           }
+          if (over && !released)
+            shown = &s->data->frames[s->frame];
         }
-        if (s->flags.b[8] & 4) {
-          D3VECTOR4 out;
-          n = data->frames[s->frame].count;
-          half = n / 2;
-          if (s->subFrame >= 0 && s->subFrame < n)
-            half = s->subFrame;
-          d3anim_RootPosAt(obj, s, s->frame, half, &out.v);
-          if (fabs(out.x - s->stopPos.x) < s->stopRadius &&
-              fabs(out.z - s->stopPos.z) < s->stopRadius) {
-            s->subFrame = half;
-            s->flags.b[8] |= 8;
-            done = 1;
-          }
-        }
-        if (!done) {
-          if (s->subFrame < 0)
-            goto normalize;
-          if (s->subFrame >= data->frames[s->frame].count &&
-              !(s->flags.b[1] & 2))
-            goto normalize;
-          if (s->subFrame >= data->frames[s->nextFrame].count &&
-              (s->flags.b[1] & 2))
-            goto normalize;
-        }
-        if (data->relative)
-          d3anim_ApplyMotionTo(obj, s, s->subFrame, s->frame, s->turn);
-        if (s->attachFirst != -1 && s->attachLast != -1 &&
-            s->attachBone != -1 && s->attached) {
-          if (s->frame >= s->attachFirst) {
-            if (s->frame >= s->attachLast) {
-              if (s->flags.b[8] & 0x40) {
-                s->flags.b[8] &= ~0x40;
-                s->attached = 0;
-                s->attachFirst = s->attachLast = s->attachBone = -1;
-              }
-            } else {
-              D3OBJECT *att = s->attached;
-              D3VECTOR4 v, w, b, p;
-              if (!(s->flags.b[8] & 0x40)) {
-                s->flags.b[8] |= 0x40;
-                s->attachPos.x = att->pos.x;
-                s->attachPos.y = att->pos.y;
-                s->attachPos.z = att->pos.z;
-              }
-              t = (float)s->subFrame / data->frames[s->frame].count;
-              d3_Lerp3(&data->frames[s->frame].bone[s->attachBone].pos,
-                       &data->frames[s->nextFrame].bone[s->attachBone].pos, t,
-                       &v.v);
-              p.x = data->frames[s->attachFirst].bone[s->attachBone].pos.x;
-              p.y = data->frames[s->attachFirst].bone[s->attachBone].pos.y;
-              p.z = data->frames[s->attachFirst].bone[s->attachBone].pos.z;
-              w.x = p.x - v.x;
-              w.y = p.y - v.y;
-              w.z = p.z - v.z;
-              d3_DirToWorld(obj, &w.v, &b.v);
-              w.x = b.x * att->matrix._11 + b.y * att->matrix._21 +
-                      b.z * att->matrix._31;
-              w.y = b.x * att->matrix._12 + b.y * att->matrix._22 +
-                      b.z * att->matrix._32;
-              w.z = b.x * att->matrix._13 + b.y * att->matrix._23 +
-                      b.z * att->matrix._33;
-              w.x += s->attachPos.x;
-              w.y += s->attachPos.y;
-              w.z += s->attachPos.z;
-              d3_SetObjectPos(att, &w.v);
-            }
-          }
-        }
-        released = 0;
-        if (done) {
-          s->flags.b[8] &= ~2;
-          if (!(s->flags.b[1] & 8)) {
-            released = 1;
-            if (!data->relative)
-              d3anim_ApplyRootMotion(obj, s, s->lastFrame, endFrame, s->turn);
-            d3_ReleaseTexture(&obj->material->surf[i], (char *)data);
-          } else
-            s->flags.b[1] |= 0x20;
-        }
-        if (over && !released)
-          shown = &s->data->frames[s->frame];
       }
     }
   }
