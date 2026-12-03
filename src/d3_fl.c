@@ -2274,7 +2274,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               np = T.polys + T.npolys;
               uv = T.bp->uv;
               poly = T.polys + (nx - 2) * 2;
-              D3FL_POS(p, lx, ly)
+              D3FL_POS(a, lx, ly)
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
@@ -2284,12 +2284,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 if (poly->v[0]) {
                   pp = poly + 1;
                   h = height[idx];
-                  a.x = d3fl_AxisY.x * h;
-                  a.y = d3fl_AxisY.y * h;
-                  a.z = d3fl_AxisY.z * h;
-                  v->x = a.x + p.x;
-                  v->y = a.y + p.y;
-                  v->z = a.z + p.z;
+                  q.x = d3fl_AxisY.x * h;
+                  q.y = d3fl_AxisY.y * h;
+                  q.z = d3fl_AxisY.z * h;
+                  v->x = q.x + a.x;
+                  v->y = q.y + a.y;
+                  v->z = q.z + a.z;
                   sp->p = v;
                   sp->x = lx;
                   sp->y = ly;
@@ -2336,9 +2336,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.nsplit++;
                   T.npoints++;
                 }
-                p.x += dz.x;
-                p.y += dz.y;
-                p.z += dz.z;
+                a.x += dz.x;
+                a.y += dz.y;
+                a.z += dz.z;
                 idx += s * size;
                 ly += s;
                 poly += (nx - 1) * 2;
@@ -2352,7 +2352,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
               poly = T.polys;
-              D3FL_POS(p, mx, ly)
+              D3FL_POS(a, mx, ly)
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
@@ -2361,12 +2361,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   h = height[idx];
-                  a.x = d3fl_AxisY.x * h;
-                  a.y = d3fl_AxisY.y * h;
-                  a.z = d3fl_AxisY.z * h;
-                  v->x = a.x + p.x;
-                  v->y = a.y + p.y;
-                  v->z = a.z + p.z;
+                  q.x = d3fl_AxisY.x * h;
+                  q.y = d3fl_AxisY.y * h;
+                  q.z = d3fl_AxisY.z * h;
+                  v->x = q.x + a.x;
+                  v->y = q.y + a.y;
+                  v->z = q.z + a.z;
                   sp->x = mx;
                   sp->p = v;
                   sp->y = ly;
@@ -2413,9 +2413,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.npoints++;
                   T.nsplit++;
                 }
-                p.x += dz.x;
-                p.y += dz.y;
-                p.z += dz.z;
+                a.x += dz.x;
+                a.y += dz.y;
+                a.z += dz.z;
                 idx += s * size;
                 ly += s;
                 poly += (nx - 1) * 2;
@@ -2429,7 +2429,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
               poly = T.polys;
-              D3FL_POS(p, lx, my)
+              D3FL_POS(a, lx, my)
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
@@ -2438,12 +2438,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
                   h = height[idx];
-                  a.x = d3fl_AxisY.x * h;
-                  a.y = d3fl_AxisY.y * h;
-                  a.z = d3fl_AxisY.z * h;
-                  v->x = a.x + p.x;
-                  v->y = a.y + p.y;
-                  v->z = a.z + p.z;
+                  q.x = d3fl_AxisY.x * h;
+                  q.y = d3fl_AxisY.y * h;
+                  q.z = d3fl_AxisY.z * h;
+                  v->x = q.x + a.x;
+                  v->y = q.y + a.y;
+                  v->z = q.z + a.z;
                   sp->x = lx;
                   sp->p = v;
                   sp->y = my;
@@ -2492,9 +2492,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.npoints++;
                   T.nsplit++;
                 }
-                p.x += dx.x;
-                p.y += dx.y;
-                p.z += dx.z;
+                a.x += dx.x;
+                a.y += dx.y;
+                a.z += dx.z;
                 idx += s;
                 lx += s;
                 poly += 2;
@@ -2507,7 +2507,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               ly = n + my;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
-              D3FL_POS(p, lx, ly)
+              D3FL_POS(a, lx, ly)
               uv = T.bp[T.nbpUsed].uv;
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
@@ -2518,12 +2518,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
                   h = height[idx];
-                  a.x = d3fl_AxisY.x * h;
-                  a.y = d3fl_AxisY.y * h;
-                  a.z = d3fl_AxisY.z * h;
-                  v->x = a.x + p.x;
-                  v->y = a.y + p.y;
-                  v->z = a.z + p.z;
+                  q.x = d3fl_AxisY.x * h;
+                  q.y = d3fl_AxisY.y * h;
+                  q.z = d3fl_AxisY.z * h;
+                  v->x = q.x + a.x;
+                  v->y = q.y + a.y;
+                  v->z = q.z + a.z;
                   sp->x = lx;
                   sp->p = v;
                   sp->y = ly;
@@ -2556,9 +2556,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.nsplit++;
                   np++;
                 }
-                p.x += dx.x;
-                p.y += dx.y;
-                p.z += dx.z;
+                a.x += dx.x;
+                a.y += dx.y;
+                a.z += dx.z;
                 poly += 2;
                 idx += s;
                 lx += s;
@@ -2570,13 +2570,13 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             for (i = 0, sp = T.split; i < T.nsplit; i++, sp++) {
               h = height[sp->y * size + sp->x];
               fx = (float)sp->x;
-              p.x = d3fl_AxisX.x * fx + d3fl_Origin.x;
-              p.y = d3fl_AxisX.y * fx + d3fl_Origin.y;
-              p.z = d3fl_AxisX.z * fx + d3fl_Origin.z;
+              a.x = d3fl_AxisX.x * fx + d3fl_Origin.x;
+              a.y = d3fl_AxisX.y * fx + d3fl_Origin.y;
+              a.z = d3fl_AxisX.z * fx + d3fl_Origin.z;
               fy = (float)sp->y;
-              q.x = d3fl_AxisZ.x * fy + p.x;
-              q.y = d3fl_AxisZ.y * fy + p.y;
-              q.z = d3fl_AxisZ.z * fy + p.z;
+              q.x = d3fl_AxisZ.x * fy + a.x;
+              q.y = d3fl_AxisZ.y * fy + a.y;
+              q.z = d3fl_AxisZ.z * fy + a.z;
               sp->p->x = d3fl_AxisY.x * h + q.x;
               sp->p->y = d3fl_AxisY.y * h + q.y;
               sp->p->z = d3fl_AxisY.z * h + q.z;

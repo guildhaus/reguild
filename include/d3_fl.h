@@ -80,7 +80,7 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   D3FLPOLY *wpolys;   /* 0x2c */
   void *split;        /* 0x30 */
   D3FLWREG *wregions; /* 0x34 */
-  int nsplit; /* 0x38, D3FLSPLIT records in split (the extra edge vertices, d3fl_Draw) */
+  unsigned int nsplit; /* 0x38, D3FLSPLIT records in split (the extra edge vertices, d3fl_Draw) */
   struct D3FLTRIUV *bp; /* 0x3c, the uv triples of the split triangles */
   int nbpUsed; /* 0x40, uv triples of bp in use (the split triangles, d3fl_Draw) */
   int nbp;     /* 0x44 */
@@ -383,7 +383,7 @@ tex_Prepare(struct TSTEXTURE *tex); /* 0x4614c0, ts_texture.c */
 typedef struct
     D3FLSPLIT { /* 12 bytes, D3FLTILE.split: a vertex added on a tile edge next to a finer tile */
   D3VERTEX *p;
-  int x, y; /* map position */
+  unsigned int x, y; /* map position */
 } D3FLSPLIT;
 typedef struct
     D3FLTRIUV { /* the texture coordinates of one triangle (D3FLPOLY.uv, D3FLTILE.bp) */
