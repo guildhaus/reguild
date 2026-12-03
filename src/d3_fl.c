@@ -2308,7 +2308,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->z = q.z + a.z;
                   sp->p = v;
                   sp->x = lx;
-                  sp->y = ly;
+                  sp->y = ly + j * s;
                   D3FL_LIGHT(v, light[idx])
                   D3FL_COPY_CN(uv, pp->uv, 0x18)
                   if (poly->flip & 1) {
@@ -2356,7 +2356,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.y += dz.y;
                 a.z += dz.z;
                 idx += s * size;
-                ly += s;
                 poly += (nx - 1) * 2;
               }
             }
@@ -2398,7 +2397,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->z = q.z + a.z;
                   sp->x = mx;
                   sp->p = v;
-                  sp->y = ly;
+                  sp->y = ly + j * s;
                   D3FL_LIGHT(v, light[idx])
                   memcpy(uv, poly->uv, sizeof(D3FLTRIUV));
                   if (poly->flip & 1) {
@@ -2446,7 +2445,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.y += dz.y;
                 a.z += dz.z;
                 idx += s * size;
-                ly += s;
                 poly += (nx - 1) * 2;
               }
             }
@@ -2486,7 +2484,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
-                  sp->x = ly;
+                  sp->x = ly + i * s;
                   sp->p = v;
                   sp->y = my;
                   D3FL_LIGHT(v, light[idx])
@@ -2539,7 +2537,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.y += dx.y;
                 a.z += dx.z;
                 idx += s;
-                ly += s;
                 poly += 2;
               }
             }
@@ -2580,7 +2577,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
-                  sp->x = ly;
+                  sp->x = ly + i * s;
                   sp->p = v;
                   sp->y = lx;
                   D3FL_LIGHT(v, light[idx])
@@ -2617,7 +2614,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.z += dx.z;
                 poly += 2;
                 idx += s;
-                ly += s;
               }
             }
           } else if (T.lodLevel > 0 && T.nsplit > 0 && !changed)
