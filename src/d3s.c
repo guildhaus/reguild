@@ -465,17 +465,17 @@ int size;
     if (d3s_EdgeY[a] - d3s_EdgeY[top] > 0) {
       d3s_RightEdge(top, a);
       d3s_Byte = (unsigned char)bpp <= 8;
-      y = ymin + 0xffff >> 16;
+
       if (d3s_Byte) {
-        d3s_Dst = (unsigned char *)dd_Surface + y * dd_Pitch;
+        d3s_Dst = (unsigned char *)dd_Surface + (ymin + 0xffff >> 16) * dd_Pitch;
         d3s_Fill = 1;
       } else {
         d3s_Fill = 0xffff;
-        d3s_Dst16 = (unsigned short *)dd_Surface + y * dd_PitchPixels;
+        d3s_Dst16 = (unsigned short *)dd_Surface + (ymin + 0xffff >> 16) * dd_PitchPixels;
       }
       left = d3s_EdgeY[b] < d3s_EdgeY[a];
       n = (left ? d3s_EdgeY[b] + 0xffff : d3s_EdgeY[a] + 0xffff) >> 16;
-      d3s_FillRows(n - y);
+      d3s_FillRows(n - (ymin + 0xffff >> 16));
       if (d3s_EdgeY[b] != d3s_EdgeY[a]) {
         if (left) {
           d3s_LeftEdge(b, a);
