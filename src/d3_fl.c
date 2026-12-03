@@ -2392,7 +2392,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     w = (uv[5] + uv[1]) * 0.5f;
                     uv[0] = u;
                     uv[1] = w;
-                    D3FL_COPY_CN(np, poly, 0x28)
+                    D3FL_COPY_CV(np, poly, 0x28)
                     poly->v[0] = v;
                     poly->uv = uv;
                     T.nbpUsed++;
@@ -2407,7 +2407,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     w = (uv[3] + uv[1]) * 0.5f;
                     uv[0] = u;
                     uv[1] = w;
-                    D3FL_COPY_CN(np, poly, 0x28)
+                    D3FL_COPY_CV(np, poly, 0x28)
                     poly->v[0] = v;
                     poly->uv = uv;
                     T.nbpUsed++;
@@ -2577,7 +2577,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   w = (uv[3] + uv[5]) * 0.5f;
                   uv[4] = u;
                   uv[5] = w;
-                  D3FL_COPY_CN(np, pp, 0x28)
+                  D3FL_COPY_CV(np, pp, 0x28)
                   pp->uv = uv;
                   pp->v[2] = v;
                   T.nbpUsed++;

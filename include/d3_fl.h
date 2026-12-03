@@ -284,6 +284,25 @@ void tex_AddRef(struct TSTEXTURE *tex, char all); /* 0x4601b0, ts_texture.c */
     __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                     \
     __asm rep movsb                                                 \
 }
+/* The same with a plain variable as the source, read by the asm itself (no copy local: the variable stays in
+   its own slot; d3fl_Draw's left and bottom edges). */
+#define D3FL_COPY_CV(var, src, size) {                          \
+    cn = (size);                                                \
+    __asm mov edi, var                                          \
+    __asm mov esi, src                                          \
+    __asm mov ebx, cn                                           \
+    __asm lea ecx, [edi+edi*2]                                  \
+    __asm and ecx, 3                                            \
+    __asm sub ebx, ecx                                          \
+    __asm jle D3_COPY_LABEL(__LINE__)                           \
+    __asm rep movsb                                             \
+    __asm mov ecx, ebx                                          \
+    __asm and ebx, 3                                            \
+    __asm shr ecx, 2                                            \
+    __asm rep movsd                                             \
+    __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                 \
+    __asm rep movsb                                             \
+}
 /* clang-format on */
 extern unsigned int d3fl_Count; /* 0x633744 */
 extern D3FLCACHE *d3fl_Cache;   /* 0x63374c */
