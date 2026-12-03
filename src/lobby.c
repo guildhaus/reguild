@@ -587,7 +587,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
     d2_RadioAdd(coatGroup, id);
   }
   d2_SetForm(win, 6);
-  exitBtn = d2_GetWinObj(win, 6, io_PrintText(0x7e));
+  exitBtn = d2_GetWinObj(win, 6, io_PrintText(TXT_BUTTON_ZURUECK));
   d2_SetObjValue(firstIn, init_PlayerProfile.firstName);
   d2_SetObjValue(familyIn, init_PlayerProfile.familyName);
   for (i = 0; i < 8; i++)

@@ -2104,7 +2104,7 @@ int main_ChoosePlayer(int mask, int flag) {
     d2_RadioAdd(list, e);
   }
   d2_SetForm(f, 6);
-  ok = d2_GetWinObj(f, 6, io_PrintText(0x7e));
+  ok = d2_GetWinObj(f, 6, io_PrintText(TXT_BUTTON_ZURUECK));
   d2_SetObjValue(e1, init_PlayerProfile.firstName);
   d2_SetObjValue(e2, init_PlayerProfile.familyName);
   for (i = 0; i < 8; i++) {
@@ -2476,7 +2476,7 @@ void main_ChooseOpponents(int n) {
         txt_Ptrs[TXT_OPPONENTS_SLIDER + 4], txt_Ptrs[TXT_OPPONENTS_SLIDER + 5]);
   }
   d2_SetForm(f, 2);
-  ok = d2_GetWinObj(f, 2, io_PrintText(0x7d));
+  ok = d2_GetWinObj(f, 2, io_PrintText(TXT_BUTTON_WEITER));
   while (sv_RunFrame(main_ChooseOpponents, 0xc6) != 0) {
     if (dm_L.rup != 0 || kb_Last == 1 ||
         (d2_ClickedId == 0 && d2_PointerObj == ok))
@@ -3181,7 +3181,7 @@ void main_EndRound(void) {
   if (main_GfxOn != 0) {
     win = sv_CreateScrollForm();
     d2_SetForm(win, 2);
-    io_PrintText(0x7d);
+    io_PrintText(TXT_BUTTON_WEITER);
     d2_CreateScrollButtons(-1, -1, d2_LastWindow, d2_GetViewWin(win, 1), 0x767);
     d2_Wins[d2_GetViewWin(win, 1)].visible = 0x18;
     d2_SetForm(win, 1);
@@ -3517,7 +3517,7 @@ void main_RoundReport(void) {
     }
     d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x1e, 10);
     d2_SetForm(win, 2);
-    io_PrintText(0x7d);
+    io_PrintText(TXT_BUTTON_WEITER);
     gm_ClockToDate(&ai_Time, &date);
     d2_SetForm(win, 1);
     io_PrintText(TXT_AR_2_UEBERSCHRIFT);
@@ -3691,7 +3691,7 @@ void main_RoundReport(void) {
     d2_SetForm(win, 1);
     t = d2_LastWindow;
     d2_SetForm(win, 2);
-    io_PrintText(0x7d);
+    io_PrintText(TXT_BUTTON_WEITER);
     d2_CreateScrollButtons(-1, -1, d2_LastWindow, t, 0x767);
     d2_Wins[t].visible = 0x18;
     sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
@@ -4209,7 +4209,7 @@ void main_BeginPlayerRound(void) {
     do {
       d2_CutsceneActive = 0;
       sv_FrameMask = 0x24087;
-      txt_Format(buf, 0x79);
+      txt_Format(buf, TXT_FEEDBACK_KEINE_CD);
       if (sv_MessageBox((intptr_t)buf, 1) == 0) {
         ai_GameOver = 1;
         sv_PopTo(main_GameLoop);
@@ -4237,7 +4237,7 @@ void main_BeginPlayerRound(void) {
     w = d2_OpenForm(0, 0, "Runden\\Spielerrunde_Beginn_NEU");
     d2_PlaceMainWindow(w, 3);
     d2_SetForm(w, 1);
-    io_PrintText(0x7d);
+    io_PrintText(TXT_BUTTON_WEITER);
     gm_ClockToDate(&ai_Time, &date);
     d2_SetForm(w, 0);
     d2_CloseView(w);
@@ -4319,7 +4319,7 @@ void main_BeginPlayerRound(void) {
     if (main_GameEnded != 0 && (ai_GameFlags & 4) == 0) {
       w = sv_CreateScrollForm();
       d2_SetForm(w, 2);
-      io_PrintText(0x7d);
+      io_PrintText(TXT_BUTTON_WEITER);
       d2_SetForm(w, 1);
       io_PrintText(TXT_MISSION_END_ZEITLIMIT, ai_PlayerId, ai_PlayerId);
       snd_QueueVoice(-7, 0, "FanfarePositivHeldenhaftLang", -1, 0);
@@ -4466,7 +4466,7 @@ void main_GameLoop(int ctl) {
       if (iv != 1) {
         while (1) {
           sv_FrameMask = 0x24087;
-          txt_Format(m.text, 0x79);
+          txt_Format(m.text, TXT_FEEDBACK_KEINE_CD);
           iv = sv_MessageBox((intptr_t)m.text, 1);
           if (iv == 0)
             break;
@@ -4527,7 +4527,7 @@ void main_GameLoop(int ctl) {
       while (1) {
         d2_CutsceneActive = 0;
         sv_FrameMask = 0x24087;
-        txt_Format(m.text, 0x79);
+        txt_Format(m.text, TXT_FEEDBACK_KEINE_CD);
         iv = sv_MessageBox((intptr_t)m.text, 1);
         if (iv == 0)
           break;

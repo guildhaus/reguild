@@ -2971,13 +2971,14 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
                 if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost,
                                        ai_OwnPlayer) != 0)
                   ok = 1;
-                txt_Format(text, 0x1a, cost, bld, i * 2 + 0x9a8);
+                txt_Format(text, TXT_TECHTREE_MB, cost, bld, i * 2 + 0x9a8);
               } else {
                 treasury = gm_ClassTreasury(b);
                 if (sv_CheckStock((short *)treasury, treasury->list, cost,
                                   ai_OwnPlayer) != 0)
                   ok = 1;
-                txt_Format(text, 0x1c, cost, bld, i * 2 + 0x9a8);
+                txt_Format(text, TXT_TECHTREE_MB_STADT, cost, bld,
+                           i * 2 + 0x9a8);
               }
               if (ok == 0 || sv_MessageBox((intptr_t)text, 1) == 0)
                 goto redraw;
@@ -2999,11 +3000,11 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               cm_EndGroup("upgrade");
             } else {
               /* paid in money */
-              txt_Format(text, 0x1b, cost, bld, i * 2 + 0x9a8);
+              txt_Format(text, TXT_TECHTREE_MB + 1, cost, bld, i * 2 + 0x9a8);
               if (sv_MessageBox((intptr_t)text, 1) == 0)
                 goto redraw;
               if (cost > me->money) {
-                txt_Format(text, 0x74, cost);
+                txt_Format(text, TXT_FEEDBACK_KEINE_AP, cost);
                 sv_MessageBox((intptr_t)text, 0);
                 goto redraw;
               }
@@ -5658,7 +5659,7 @@ void ai_MasterExamWindow(AIBLD *bld) {
     if (d2_ClickedId != -1 && served >= 1.0) {
       if (d2_ClickedId == 0) {
         if (ch->money < 4) {
-          txt_Format(text, 0x74, 4);
+          txt_Format(text, TXT_FEEDBACK_KEINE_AP, 4);
           sv_MessageBox((intptr_t)text, 4);
         } else {
           AIMSG msg;
@@ -7463,10 +7464,11 @@ void ai_NewCreditWindow(AIBLD *bank) {
   io_PrintText(TXT_MN_KREDITE_NEHMER_NEHMEN + 1, bank->masterId, bank);
   for (i = 0; i < 3; i++) {
     if (rows[i].offer.amount > 0)
-      rows[i].obj = d2_GetWinObj(
-          win, 2,
-          io_PrintText(TXT_MN_KREDITE_NEHMER_NEHMEN + 2, rows[i].offer.amount,
-                       rows[i].offer.interest, rows[i].offer.term, 0x5d));
+      rows[i].obj = d2_GetWinObj(win, 2,
+                                 io_PrintText(TXT_MN_KREDITE_NEHMER_NEHMEN + 2,
+                                              rows[i].offer.amount,
+                                              rows[i].offer.interest,
+                                              rows[i].offer.term, TXT_QUARTAL));
   }
   io_PrintText(TXT_MN_KREDITE_NEHMER_NEHMEN + 3);
   d2_SetPointerSprite(0, 0);

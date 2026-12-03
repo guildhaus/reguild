@@ -173,7 +173,7 @@ int sv_CheckMoney(AICHAR *o, int n) {
   char buf[0x80];
 
   if (o->money < n && n != 0) {
-    txt_Format(buf, 0x74, n);
+    txt_Format(buf, TXT_FEEDBACK_KEINE_AP, n);
     sv_MessageBox((intptr_t)buf, 0);
     return 0;
   }
@@ -188,7 +188,7 @@ int sv_CheckCharacterFlag(AIBLD *id) {
 
   p = gm_FindCharacterByMaster(id);
   if (p != 0 && (p->flags1b4 & 1) != 0) {
-    txt_Format(buf, 0x78, p->id);
+    txt_Format(buf, TXT_FEEDBACK_MEISTER_SACHE, p->id);
     sv_MessageBox((intptr_t)buf, 0x100);
     return 1;
   }
@@ -201,7 +201,7 @@ int sv_CheckGoodAmount(AICHAR *o, int n, unsigned char t) {
   char buf[0x40];
 
   if (gm_SumSlotAmounts(o->inventory, t) < n && n != 0) {
-    txt_Format(buf, 0x75, t);
+    txt_Format(buf, TXT_FEEDBACK_KEIN_GELD, t);
     sv_MessageBox((intptr_t)buf, 0);
     return 0;
   }
@@ -218,15 +218,15 @@ int sv_CheckStock(short *p, AIOBJ *stock, int n, unsigned char t) {
     return 1;
   if (p != 0) {
     if (*p == 0x142) {
-      txt_Format(buf, 0x76, t);
+      txt_Format(buf, TXT_FEEDBACK_KEIN_GELD + 1, t);
       goto show;
     }
     if (*p == 0x115) {
-      txt_Format(buf, 0x77, t);
+      txt_Format(buf, TXT_FEEDBACK_KEIN_GELD + 2, t);
       goto show;
     }
   }
-  txt_Format(buf, 0x75, t);
+  txt_Format(buf, TXT_FEEDBACK_KEIN_GELD, t);
 show:
   sv_MessageBox((intptr_t)buf, 4);
   return 0;

@@ -223,7 +223,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
   w = d2_OpenForm(0, 0, "misc\\routing_choose_good_enhanced");
   d2_CentreViewWindows(w);
   d2_SetForm(w, 4);
-  d2_GetWinObj(w, 4, io_PrintText(0x7d));
+  d2_GetWinObj(w, 4, io_PrintText(TXT_BUTTON_WEITER));
   d2_SetForm(w, 2);
   if (t->kind == 0x1c) {
     store = gm_Query(b->objList, 2, 0, 0x1dc, 6);
@@ -336,7 +336,7 @@ int rt_ChooseRouteGood(int x, RTPOINT *p) {
   w = d2_OpenForm(0, 0, "misc\\routing_choose_good_enhanced");
   d2_CentreViewWindows(w);
   d2_SetForm(w, 4);
-  ok = d2_GetWinObj(w, 4, io_PrintText(0x7d));
+  ok = d2_GetWinObj(w, 4, io_PrintText(TXT_BUTTON_WEITER));
   d2_SetForm(w, 2);
   for (i = 0; i < n; i++) {
     o = d2_WinOpenPic(i % 4 << 6, i / 4 << 6, goods[i] + 0xdf, d2_LastWindow);
@@ -406,7 +406,7 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
   d2_SetForm(w, 1);
   io_PrintText((intptr_t)"$Z%2N3$A%1G", b->owner, b);
   d2_SetForm(w, 4);
-  ok = d2_GetWinObj(w, 4, io_PrintText(0x7d));
+  ok = d2_GetWinObj(w, 4, io_PrintText(TXT_BUTTON_WEITER));
   d2_SetForm(w, 3);
   g = d2_CreateRadioGroup(0);
   for (i = 0, y = 4; y < 0xd6; i++, y += 0x1e) {

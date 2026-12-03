@@ -244,9 +244,9 @@ int ai_MissionOfferDialog(int type, int id) {
   d2_SetForm(view, 1);
   io_PrintText(t->text + 1);
   io_PrintText((intptr_t)"$N");
-  io_PrintText(0x7d);
+  io_PrintText(TXT_BUTTON_WEITER);
   io_PrintText((intptr_t)"$N");
-  io_PrintText(0x7e);
+  io_PrintText(TXT_BUTTON_ZURUECK);
   sprintf(name, "_AUFTRAEGE_VERGABE_HS_%.2d", t->offerSpeech);
   snd = snd_PlayVoice(-7, 0, name, -1);
   while (sv_RunFrame(ai_MissionOfferDialog, id)) {
@@ -341,7 +341,7 @@ int ai_ChooseMission(void) {
     o6 = d2_GetWinObj(view, 0, io_PrintText((intptr_t)"%it[%s]", 0, 0x1acd));
   g = d2_CreateRadioGroup(6, o0, o1, o2, o3, o4, o5);
   d2_RadioSelect(g, 0);
-  text = io_PrintText(0x7e);
+  text = io_PrintText(TXT_BUTTON_ZURUECK);
   d2_RadioAdd(g, d2_GetWinObj(view, 0, text));
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
@@ -981,7 +981,7 @@ void ai_MissionInfoDialog(int type, int id) {
   d2_SetForm(view, 1);
   io_PrintText(t->text + 1);
   io_PrintText((intptr_t)"$N");
-  io_PrintText(0x7d);
+  io_PrintText(TXT_BUTTON_WEITER);
   sprintf(name, "_AUFTRAEGE_VERGABE_HS_%.2d", t->offerSpeech);
   snd = snd_PlayVoice(-7, 0, name, -1);
   while (sv_RunFrame(ai_MissionInfoDialog, id)) {
@@ -1034,7 +1034,7 @@ void ai_MissionSuccessDialog(G13TYPE *t, int id) {
   io_PrintText(TXT_MISSION_END_ALLGEMEIN);
   d2_SetForm(view, 2);
   io_PrintText((intptr_t)"$C");
-  ok = d2_GetWinObj(view, 2, io_PrintText(0x7d));
+  ok = d2_GetWinObj(view, 2, io_PrintText(TXT_BUTTON_WEITER));
   if (sb_IsInit()) {
     snd = snd_PlayVoice(-8, 0, "AUFTRAEGE_ALLGEMEIN", 0);
     G13_PLAY(snd, ok, id);
@@ -1079,7 +1079,7 @@ void ai_MissionEndDialog(int id) {
   io_PrintText(TXT_M5_SPIEL_ENDE + 1);
   io_PrintText((intptr_t)"$N");
   d2_SetForm(view, 2);
-  io_PrintText(0x7d);
+  io_PrintText(TXT_BUTTON_WEITER);
   id |= 0x80;
   while (sv_RunFrame(ai_MissionEndDialog, id)) {
     if (dm_L.rup != 0)

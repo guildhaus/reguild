@@ -450,8 +450,8 @@ int ai_OpenBuildingTooltip(int idx) {
   d2_CentreViewWindows(view);
   d2_SetForm(0, 1);
   if (bt->kind != 0xa)
-    io_PrintText(0x27, idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
-                 roman[bt->cap247]);
+    io_PrintText(TXT_TOOLTIP_GEBAEUDE_UEBERSCHRIFT,
+                 idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME, roman[bt->cap247]);
   else
     io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   d2_SetForm(0, 2);
@@ -459,9 +459,10 @@ int ai_OpenBuildingTooltip(int idx) {
   io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_HILFE);
   if (bt->kind != 0xa) {
     d2_SetForm(0, 3);
-    io_PrintText(0x2a, roman[bt->cap247]);
-    io_PrintText(0x28, gm_BuildingKindCost(&ai_Chars[ai_PlayerId], idx));
-    io_PrintText(0x29, bt->v243);
+    io_PrintText(TXT_TOOLTIP_GEBAEUDE_LEVEL, roman[bt->cap247]);
+    io_PrintText(TXT_TOOLTIP_GEBAEUDE_KOSTENUNDBAUZEIT,
+                 gm_BuildingKindCost(&ai_Chars[ai_PlayerId], idx));
+    io_PrintText(TXT_TOOLTIP_GEBAEUDE_KOSTENUNDBAUZEIT + 1, bt->v243);
   }
   return view;
 }
@@ -510,9 +511,10 @@ int ai_OpenItemTooltip(int idx) {
   io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetForm(0, 3);
   if (item->noSale != 0)
-    io_PrintText(0x21, item->noSale);
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 2, item->noSale);
   else
-    io_PrintText(0x1f, (int)gm_GoodsPrice(idx, ai_OwnPlayer),
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT,
+                 (int)gm_GoodsPrice(idx, ai_OwnPlayer),
                  (int)gm_ItemPrice(idx, 0x64));
   bld = ai_PlayerBuilding;
   if (bld == 0) {
@@ -522,7 +524,7 @@ int ai_OpenItemTooltip(int idx) {
   }
   d2_SetForm(view, 4);
   if (bld == 0) {
-    io_PrintText(0x20, item->workTime);
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 1, item->workTime);
   } else {
     n = 0;
     gm_BuildingSkill(bld, 1, 1);
@@ -536,12 +538,12 @@ int ai_OpenItemTooltip(int idx) {
     if (c == 0)
       c = &ai_Chars[bld->owner];
     io_PrintText(
-        0x22,
+        TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 3,
         (int)(item->workTime / ((float)(c->sk81 * (1.0 / 1008)) + factor)),
         item->workTime);
   }
   d2_SetForm(0, 4);
-  io_PrintText(0x25);
+  io_PrintText(TXT_TOOLTIP_OBJEKTE_ROHSTOFFE);
   slot = 0;
   for (k = 0; k < 4; k++) {
     id = item->in[k];
@@ -558,10 +560,10 @@ int ai_OpenItemTooltip(int idx) {
      in[] loop's pointer, which then gets ebp as in the original (idx esi up to here, ebp from the reload) */
   if (slot != 1) {
     d2_SetForm(0, 3);
-    io_PrintText(0x26);
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
   } else {
     d2_SetForm(0, 3);
-    io_PrintText(0x26);
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
   }
   slot = 0;
   for (i = 0; i < 37; i++) {
@@ -669,12 +671,13 @@ int ai_OpenUpgradeTooltip(int idx) {
   item = ai_Goods + idx;
   d2_SetForm(0, 3);
   if (item->noSale != 0)
-    io_PrintText(0x21, item->noSale);
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 2, item->noSale);
   else {
     f = ai_Difficulty * 0.25 + 0.5;
-    io_PrintText(0x23, (int)(gm_ItemPrice(idx, 0x64) * f));
+    io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 4,
+                 (int)(gm_ItemPrice(idx, 0x64) * f));
   }
-  io_PrintText(0x20, item->workTime);
+  io_PrintText(TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT + 1, item->workTime);
   bld = ai_PlayerBuilding;
   if (bld == 0) {
     bld = ai_FallbackBuilding;
@@ -689,7 +692,7 @@ int ai_OpenUpgradeTooltip(int idx) {
           cls = bt->objClass[i];
           value = bt->objValue[i];
           if (cls != 0 && cls != -1 && cls != 0xff) {
-            io_PrintText(0x24);
+            io_PrintText(TXT_TOOLTIP_OBJEKTE_AUSWIRKUNGEN);
             if (cls == 3)
               io_PrintText((intptr_t)"+%a %s$N", value,
                            TXT_OBJ_AUSWIRKUNGEN_AP_PLUS_NAME);
@@ -763,7 +766,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
     ai_DrawAmountRow(0xa6, 5, d2_LastWindow, &row);
   d2_SetForm(0, 2);
   if (c->kind != 0x14)
-    io_PrintText(0x2b, (int)gm_CharAge(c->id));
+    io_PrintText(TXT_TOOLTIP_PERSONEN_ALTER, (int)gm_CharAge(c->id));
   if (c->officeKind == 0 && c->secondOffice == 0 &&
       (c->flags1cc & 0xe00) == 0) {
     if ((c->flags1cc & 0x3000) != 0) {
@@ -777,13 +780,13 @@ int ai_OpenCharTooltip(AICHAR *ch) {
         rank = 0x24;
       else
         rank = (c->flags1cc & 0x200) ? 0x23 : 0;
-      io_PrintText(0x2d);
+      io_PrintText(TXT_TOOLTIP_PERSONEN_AMT);
       io_PrintText((intptr_t)"$3>%s$A",
                    (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
                        rank);
       io_PrintText((intptr_t)"$A");
     } else {
-      io_PrintText(0x2c,
+      io_PrintText(TXT_TOOLTIP_PERSONEN_BERUF,
                    (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
                        c->jobId,
                    gm_TitlesLeft(c->jobId));
@@ -799,10 +802,11 @@ int ai_OpenCharTooltip(AICHAR *ch) {
       rank = 0x24;
     else
       rank = (c->flags1cc & 0x200) ? 0x23 : 0;
-    io_PrintText(
-        0x2c, (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + c->jobId,
-        gm_TitlesLeft(c->jobId));
-    io_PrintText(0x2d);
+    io_PrintText(TXT_TOOLTIP_PERSONEN_BERUF,
+                 (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
+                     c->jobId,
+                 gm_TitlesLeft(c->jobId));
+    io_PrintText(TXT_TOOLTIP_PERSONEN_AMT);
     if (c->flags1cc & 0xe00)
       io_PrintText((intptr_t)"$3>%s$A",
                    (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
@@ -817,29 +821,30 @@ int ai_OpenCharTooltip(AICHAR *ch) {
                        c->secondOffice);
   }
   if ((c->flags1cc & 0x3000) == 0)
-    io_PrintText(0x37, (c->sex ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
-                           c->level);
-  io_PrintText(0x2e, gm_GetWorth(c->id));
+    io_PrintText(TXT_TOOLTIP_PERSONEN_TITEL,
+                 (c->sex ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                     c->level);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_VERMOEGEN, gm_GetWorth(c->id));
   if ((c->flags1cc & 0x3000) == 0) {
-    io_PrintText(0x2f);
+    io_PrintText(TXT_TOOLTIP_PERSONEN_STAND);
     p = gm_FindChar(c->relatives[0]);
     if (p != 0 && p->health > 0) {
-      io_PrintText(0x30, p->id);
+      io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 1, p->id);
     } else {
       for (ev = he_FindEvent(1, 0, 0x41); ev != 0; ev = he_NextEvent()) {
         if (ev->partner1 == c->netId)
           break;
       }
       if (ev != 0 && (p = gm_FindChar(ev->partner2)) != 0)
-        io_PrintText(0x31, p->id);
+        io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 2, p->id);
       else
-        io_PrintText(0x32);
+        io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 3);
     }
   }
-  io_PrintText(0x33, c->faith + TXT_RELIGION);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_RELIGION, c->faith + TXT_RELIGION);
   if ((c->flags1cc & 0x3000) == 0) {
     any = 0;
-    io_PrintText(0x34);
+    io_PrintText(TXT_TOOLTIP_PERSONEN_KINDER);
     for (i = 0; i < 5; i++) {
       p = gm_FindChar(c->relatives[3 + i]);
       if (p != 0) {
@@ -848,7 +853,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
       }
     }
     if (any == 0)
-      io_PrintText((intptr_t)"$3>%s$A", 0x35);
+      io_PrintText((intptr_t)"$3>%s$A", TXT_TOOLTIP_PERSONEN_KINDER + 1);
   }
   d2_SetForm(0, 3);
   for (i = 0; i < 5; i++) {
@@ -889,11 +894,11 @@ void ai_CharInfoWindow(AICHAR *ch) {
     ai_DrawAmountRow(0xa6, 5, d2_LastWindow, &row);
   d2_SetForm(0, 2);
   if (c->kind != 0x14)
-    io_PrintText(0x2b, (int)gm_CharAge(c->id));
-  io_PrintText(0x2c,
+    io_PrintText(TXT_TOOLTIP_PERSONEN_ALTER, (int)gm_CharAge(c->id));
+  io_PrintText(TXT_TOOLTIP_PERSONEN_BERUF,
                (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + c->jobId,
                gm_TitlesLeft(c->jobId));
-  io_PrintText(0x2d);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_AMT);
   if (c->officeKind == 0 && c->secondOffice == 0) {
     io_PrintText((intptr_t)"$3>%s$A", TXT_AEMTER_MAENNLICH);
   } else {
@@ -906,26 +911,26 @@ void ai_CharInfoWindow(AICHAR *ch) {
                    (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
                        c->secondOffice);
   }
-  io_PrintText(0x37,
+  io_PrintText(TXT_TOOLTIP_PERSONEN_TITEL,
                (c->sex ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) + c->level);
-  io_PrintText(0x2e, gm_GetWorth(c->id));
-  io_PrintText(0x2f);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_VERMOEGEN, gm_GetWorth(c->id));
+  io_PrintText(TXT_TOOLTIP_PERSONEN_STAND);
   p = gm_FindChar(c->relatives[0]);
   if (p != 0 && p->health > 0) {
-    io_PrintText(0x30, p->id);
+    io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 1, p->id);
   } else {
     for (ev = he_FindEvent(1, 0, 0x41); ev != 0; ev = he_NextEvent()) {
       if (ev->partner1 == c->netId)
         break;
     }
     if (ev != 0 && (p = gm_FindChar(ev->partner2)) != 0)
-      io_PrintText(0x31, p->id);
+      io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 2, p->id);
     else
-      io_PrintText(0x32);
+      io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 3);
   }
-  io_PrintText(0x33, c->faith + TXT_RELIGION);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_RELIGION, c->faith + TXT_RELIGION);
   any = 0;
-  io_PrintText(0x34);
+  io_PrintText(TXT_TOOLTIP_PERSONEN_KINDER);
   for (i = 0; i < 5; i++) {
     p = gm_FindChar(c->relatives[3 + i]);
     if (p != 0) {
@@ -934,7 +939,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
     }
   }
   if (any == 0)
-    io_PrintText((intptr_t)"$3>%s$A", 0x35);
+    io_PrintText((intptr_t)"$3>%s$A", TXT_TOOLTIP_PERSONEN_KINDER + 1);
   d2_SetForm(0, 3);
   for (i = 0; i < 5; i++) {
     txt_Format(line, (intptr_t)"%s:", i + TXT_TALENTE);

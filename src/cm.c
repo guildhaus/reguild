@@ -2980,7 +2980,8 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       m->sell.price != 0 && r1->id == ai_PlayerId) {
     x1 = gm_FindBuildingById(ys->ownerId);
     if (x1 != 0) {
-      txt_Format(buf, 0x7c, x1->type * 14 + 0x48e, m->sell.price);
+      txt_Format(buf, TXT_FEEDBACK_VERKAUF_IN_BETRIEB, x1->type * 14 + 0x48e,
+                 m->sell.price);
       sv_SetStatusText(buf);
       sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
     }

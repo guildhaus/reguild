@@ -3762,7 +3762,7 @@ void he_RunCourtship(AIJOB *e) {
 
         txt_Format(line, TXT_PA_WERBUNG_EVENT_WERBUNG);
         txt_Format(line + strlen(line), TXT_PA_WERBUNG_EVENT_WERBUNG + 1, b->id,
-                   0x5d, e->pairRounds - e->pairRound, 0x5d);
+                   TXT_QUARTAL, e->pairRounds - e->pairRound, TXT_QUARTAL);
         he_ShowNews(a->netId, a->netId, line, 0, 0x5f4, 0);
       } else if (a->kind == 5) {
         e->pairRound += (char)util_Random(2) + 1;
@@ -11578,7 +11578,7 @@ void he_RunMessageBox(AIJOB *e) {
       he_OpenEventSlot(e, 0, 0, "misc\\EventMessagebox", m->msgBoxPic);
       if (e->slot != 0) {
         d2_SetForm(e->slot->win, 1);
-        io_PrintText(0x7d);
+        io_PrintText(TXT_BUTTON_WEITER);
       }
     }
     if (e->slot == 0) {

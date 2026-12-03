@@ -3669,7 +3669,7 @@ void cm_FightEndDialog(G28REC *a) {
   win = d2_OpenForm(0, 0, "cutscenes\\combat_end");
   d2_PlaceMainWindow(win, 3);
   d2_SetForm(win, 2);
-  io_PrintText(0x7d);
+  io_PrintText(TXT_BUTTON_WEITER);
   d2_SetForm(win, 1);
   if (ai_Chars[ai_PlayerId].netId == side->netId) {
     if (side == cm_FightDefender) {

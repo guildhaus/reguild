@@ -21,18 +21,48 @@
 
 extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 
+#define TXT_TECHTREE_UEBERSCHRIFT 0x19 /* "Erweitert %E %4s!" */
+#define TXT_TECHTREE_MB                                                        \
+  0x1a /* "$A$BWollt Ihr für %T %E %4G um %u %4s erweiteren?$N$B%ia[..." */
+#define TXT_TECHTREE_MB_STADT                                                  \
+  0x1c /* "$A$BWollt Ihr für %T %b %4G um %u %4s erweiteren?$N$B%ia[..." */
 #define TXT_TECHTREE_FEEDBACK                                                  \
   0x1e /* "In dieser Ausbaustufe ist kein Upgrade möglich!" */
-#define TXT_BESTIMMTER_ARTIKEL 0x38                /* "der" */
-#define TXT_UNBESTIMMTER_ARTIKEL 0x3b              /* "ein" */
+#define TXT_TOOLTIP_OBJEKTE_KOSTENUNDBAUZEIT                                   \
+  0x1f                                         /* "Preis: %T (normal %T)$N" */
+#define TXT_TOOLTIP_OBJEKTE_AUSWIRKUNGEN 0x24  /* "Auswirkung: " */
+#define TXT_TOOLTIP_OBJEKTE_ROHSTOFFE 0x25     /* "Nötige Rohstoffe:$N$2>" */
+#define TXT_TOOLTIP_OBJEKTE_HERSTELLER 0x26    /* "Hersteller:$N$2>" */
+#define TXT_TOOLTIP_GEBAEUDE_UEBERSCHRIFT 0x27 /* "%s (Stufe %s)" */
+#define TXT_TOOLTIP_GEBAEUDE_KOSTENUNDBAUZEIT 0x28 /* "$0>Preis: $3>%T$A" */
+#define TXT_TOOLTIP_GEBAEUDE_LEVEL 0x2a     /* "$0>Ausbaustufe: $3>%s$A" */
+#define TXT_TOOLTIP_PERSONEN_ALTER 0x2b     /* "$0>Alter:$3>%i$A" */
+#define TXT_TOOLTIP_PERSONEN_BERUF 0x2c     /* "$0>Beruf:$3>%s (%i. Grad)$A" */
+#define TXT_TOOLTIP_PERSONEN_AMT 0x2d       /* "$0>Ämter:" */
+#define TXT_TOOLTIP_PERSONEN_VERMOEGEN 0x2e /* "$0>Vermögen:$3>%T$A" */
+#define TXT_TOOLTIP_PERSONEN_STAND 0x2f     /* "$0>Stand:$3>" */
+#define TXT_TOOLTIP_PERSONEN_RELIGION 0x33  /* "$0>Religion:$3>%s$A" */
+#define TXT_TOOLTIP_PERSONEN_KINDER 0x34    /* "$0>Kinder:" */
+#define TXT_TOOLTIP_PERSONEN_TITEL 0x37     /* "$0>Titel:$3>%s$A" */
+#define TXT_BESTIMMTER_ARTIKEL 0x38         /* "der" */
+#define TXT_UNBESTIMMTER_ARTIKEL 0x3b       /* "ein" */
 #define TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL 0x3e /* "euer" */
 #define TXT_JAHRESZEITEN 0x4c                      /* "Frühling" */
+#define TXT_QUARTAL 0x5d                           /* "Jahr" */
 #define TXT_LADETEXT 0x6b                          /* "Bitte warten!" */
+#define TXT_FEEDBACK_KEINE_AP 0x74 /* "$2A$ZDazu fehlen Euch die nötigen %a!" */
+#define TXT_FEEDBACK_KEIN_GELD 0x75 /* "$2AIhr besitzt nicht genügend %w!" */
+#define TXT_FEEDBACK_MEISTER_SACHE 0x78 /* "$2ADarum kümmert sich %1N3!" */
+#define TXT_FEEDBACK_KEINE_CD                                                  \
+  0x79 /* "$2ABitte legen Sie die >Gilde<-CD ein!$N$2T%ia[Weiter]$A$..." */
 #define TXT_FEEDBACK_NETWORK_WAIT                                              \
-  0x7a                          /* "$2A$ZWarte auf andere Mitspieler..." */
+  0x7a /* "$2A$ZWarte auf andere Mitspieler..." */
+#define TXT_FEEDBACK_VERKAUF_IN_BETRIEB                                        \
+  0x7c                          /* "In %E %3s wurden für %T Waren erstanden." */
 #define TXT_BUTTON_WEITER 0x7d  /* "%ia[Weiter]" */
 #define TXT_BUTTON_ZURUECK 0x7e /* "%in[Zurück]" */
-#define TXT_RUNDEN_ENDE 0x81    /* "$2AEs ist Zeit nach Hause zu gehen..." */
+#define TXT_BUTTON_UEBERNEHMEN 0x7f /* "%ia[Übernehmen]" */
+#define TXT_RUNDEN_ENDE 0x81 /* "$2AEs ist Zeit nach Hause zu gehen..." */
 #define TXT_CURSORTEXT                                                         \
   0x83 /* "betreten"; what sv_DrawGateName appends to a gate's item name (a guess from the use); +1: what sv_DrawGateName appends to a room / building kind name (a guess from the use) */
 #define TXT_NET_WAPPEN 0x85 /* "$Z$[Wählt ein neues Wappen$]" */

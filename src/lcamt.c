@@ -4930,7 +4930,7 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
   if (state == 2) {
     p = gm_FindChar(partner);
     io_PrintText(TXT_PA_WERBUNG_EVENT_STATUS, ch->id, p->id,
-                 max(0, ev->pairRounds - ev->pairRound), 0x5d);
+                 max(0, ev->pairRounds - ev->pairRound), TXT_QUARTAL);
   } else if (state == 3) {
     p = gm_FindChar(partner);
     io_PrintText(TXT_PA_WERBUNG_NAME);
@@ -4942,8 +4942,8 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
       prices[i] = ev->pairPrice[i];
       picks[i] = ev->pairPick[i];
     }
-    io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 1, p->id, 0x5d,
-                 ev->pairRounds - ev->pairRound, 0x5d);
+    io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 1, p->id, TXT_QUARTAL,
+                 ev->pairRounds - ev->pairRound, TXT_QUARTAL);
     btns[0] = d2_GetWinObj(
         win, 1,
         io_PrintText(TXT_PA_WERBUNG_EVENT_WERBUNG + 2,

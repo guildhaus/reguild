@@ -8225,7 +8225,7 @@ void ai_ChooseCoatOfArms(void) {
     }
   }
   d2_SetForm(win, 3);
-  ok = d2_GetWinObj(win, 3, io_PrintText(0x7f));
+  ok = d2_GetWinObj(win, 3, io_PrintText(TXT_BUTTON_UEBERNEHMEN));
   d2_Radios[group].sel = -1;
   sv_ResetScreenClip();
   do {
