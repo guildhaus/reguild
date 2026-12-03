@@ -2072,8 +2072,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
     n = map->n;
     size = map->size;
     light = map->light;
-    types = map->types;
     height = map->height;
+    types = map->types;
     mask = map->idxMask;
     if (map->nolight) {
       d3fl_Ambient.x = 0.0f;
@@ -2147,8 +2147,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
           } else {
             fx = (float)mx;
             a.x = d3fl_AxisX.x * fx;
-            a.y = d3fl_AxisX.y * fx;
             a.z = d3fl_AxisX.z * fx;
+            a.y = d3fl_AxisX.y * fx;
             half = s >> 1;
             fs = (float)my;
             q.x = d3fl_AxisZ.x * fs;
@@ -2264,8 +2264,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               nx = ny;
             if (y == 7)
               ny -= 4 / s;
-            mx = x * n;
             my = y * n;
+            mx = x * n;
             T.nbpUsed = 0;
             T.nsplit = 0;
             sp = T.split;
@@ -2337,8 +2337,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.nbpUsed++;
                   T.npolys++;
                   v++;
-                  T.nsplit++;
                   T.npoints++;
+                  T.nsplit++;
                 }
                 a.x += dz.x;
                 a.y += dz.y;
@@ -2424,8 +2424,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   sp++;
                   np->zOfs = 16.0f;
                   np++;
-                  T.nbpUsed++;
                   T.npolys++;
+                  T.nbpUsed++;
                   v++;
                   T.npoints++;
                   T.nsplit++;
@@ -2596,8 +2596,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v++;
                   sp++;
                   T.npoints++;
-                  T.nsplit++;
                   np++;
+                  T.nsplit++;
                 }
                 a.x += dx.x;
                 a.y += dx.y;
