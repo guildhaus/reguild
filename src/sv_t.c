@@ -1394,8 +1394,9 @@ int ai_TutorialOpenIntro(void) {
   d2_SetForm(ai_Tutorial->host->slot->win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(ai_Tutorial->host->slot->win, 3);
-  ai_Tutorial->continueObj = d2_GetWinObj(ai_Tutorial->host->slot->win, 3,
-                                          io_PrintText((intptr_t)"$Z%s", 0x7d));
+  ai_Tutorial->continueObj =
+      d2_GetWinObj(ai_Tutorial->host->slot->win, 3,
+                   io_PrintText((intptr_t)"$Z%s", TXT_BUTTON_WEITER));
   return 0;
 }
 /* 0x577820, closes the tutorial's main event: -4 without a host / with no open event slot, else releases the slot
@@ -1666,8 +1667,9 @@ int ai_TutorialStepForm(void) {
   d2_SetForm(ai_Tutorial->stepForm, 1);
   io_PrintText(ai_Tutorial->run->steps[ai_Tutorial->step].text);
   d2_SetForm(ai_Tutorial->stepForm, 2);
-  ai_Tutorial->stepControl = d2_GetWinObj(ai_Tutorial->stepForm, 2,
-                                          io_PrintText((intptr_t)"$Z%s", 0x7d));
+  ai_Tutorial->stepControl =
+      d2_GetWinObj(ai_Tutorial->stepForm, 2,
+                   io_PrintText((intptr_t)"$Z%s", TXT_BUTTON_WEITER));
   if (ai_Tutorial->run->steps[ai_Tutorial->step].voice) {
     if (ai_Tutorial->voice) {
       if (sb_IsPlaying(ai_Tutorial->voice))
@@ -1855,7 +1857,7 @@ TUTRUN *ai_TutorialInitMainIntro(void) {
   rec->id = 0;
   rec->tag = 'INTR';
   rec->mode = 4;
-  rec->mainText = 0x3f24;
+  rec->mainText = TXT_TUTORIAL_MAIN_INTRO;
   rec->mainVoice = "TUTORIAL_MAIN_INTRO";
   rec->text1 = 0;
   rec->text1Voice = 0;
@@ -1892,7 +1894,7 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'ntr1';
   r->mode = 0;
-  r->mainText = 0x3f2a;
+  r->mainText = TXT_CHAPTER_1_INTRO;
   r->mainVoice = "CHAPTER_1_INTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -1918,13 +1920,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sA';
   r->mode = 1;
-  r->mainText = 0x3f2c;
+  r->mainText = TXT_CHAPTER_1_A_MAIN;
   r->mainVoice = "CHAPTER_1_A_MAIN";
-  r->text1 = 0x3f2e;
+  r->text1 = TXT_CHAPTER_1_A_REMIND;
   r->text1Voice = "CHAPTER_1_A_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f2f;
+  r->statusText = TXT_CHAPTER_1_A_DONE;
   r->voice = "CHAPTER_1_A_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x163;
@@ -1945,13 +1947,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sC';
   r->mode = 2;
-  r->mainText = 0x3f30;
+  r->mainText = TXT_CHAPTER_1_C_MAIN;
   r->mainVoice = "CHAPTER_1_C_MAIN";
-  r->text1 = 0x3f33;
+  r->text1 = TXT_CHAPTER_1_C_REMIND;
   r->text1Voice = "CHAPTER_1_C_REMIND";
-  r->text2 = 0x3f32;
+  r->text2 = TXT_CHAPTER_1_C_AUX;
   r->text2Voice = "Chapter_1_C_Aux";
-  r->statusText = 0x3f34;
+  r->statusText = TXT_CHAPTER_1_C_DONE;
   r->voice = "CHAPTER_1_C_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -1975,13 +1977,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sD';
   r->mode = 2;
-  r->mainText = 0x3f35;
+  r->mainText = TXT_CHAPTER_1_D_MAIN;
   r->mainVoice = "CHAPTER_1_D_MAIN";
-  r->text1 = 0x3f38;
+  r->text1 = TXT_CHAPTER_1_D_REMIND;
   r->text1Voice = "CHAPTER_1_D_REMIND";
-  r->text2 = 0x3f37;
+  r->text2 = TXT_CHAPTER_1_D_AUX;
   r->text2Voice = "Chapter_1_D_Aux";
-  r->statusText = 0x3f39;
+  r->statusText = TXT_CHAPTER_1_D_DONE;
   r->voice = "CHAPTER_1_D_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2005,13 +2007,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sE';
   r->mode = 2;
-  r->mainText = 0x3f3a;
+  r->mainText = TXT_CHAPTER_1_E_MAIN;
   r->mainVoice = "CHAPTER_1_E_MAIN";
-  r->text1 = 0x3f3d;
+  r->text1 = TXT_CHAPTER_1_E_REMIND;
   r->text1Voice = "CHAPTER_1_E_REMIND";
-  r->text2 = 0x3f3c;
+  r->text2 = TXT_CHAPTER_1_E_AUX;
   r->text2Voice = "Chapter_1_E_Aux";
-  r->statusText = 0x3f3e;
+  r->statusText = TXT_CHAPTER_1_E_DONE;
   r->voice = "CHAPTER_1_E_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2032,7 +2034,7 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sF';
   r->mode = 1;
-  r->mainText = 0x3f3f;
+  r->mainText = TXT_CHAPTER_1_F_MAIN;
   r->mainVoice = "CHAPTER_1_F_MAIN";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2057,13 +2059,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sG';
   r->mode = 1;
-  r->mainText = 0x3f41;
+  r->mainText = TXT_CHAPTER_1_G_MAIN;
   r->mainVoice = "CHAPTER_1_G_MAIN";
-  r->text1 = 0x3f43;
+  r->text1 = TXT_CHAPTER_1_G_REMIND;
   r->text1Voice = "CHAPTER_1_G_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f44;
+  r->statusText = TXT_CHAPTER_1_G_DONE;
   r->voice = "CHAPTER_1_G_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2084,13 +2086,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sH';
   r->mode = 1;
-  r->mainText = 0x3f45;
+  r->mainText = TXT_CHAPTER_1_H_MAIN;
   r->mainVoice = "CHAPTER_1_H_MAIN";
-  r->text1 = 0x3f47;
+  r->text1 = TXT_CHAPTER_1_H_REMIND;
   r->text1Voice = "CHAPTER_1_H_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f48;
+  r->statusText = TXT_CHAPTER_1_H_DONE;
   r->voice = "CHAPTER_1_H_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2111,13 +2113,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sI';
   r->mode = 1;
-  r->mainText = 0x3f49;
+  r->mainText = TXT_CHAPTER_1_I_MAIN;
   r->mainVoice = "CHAPTER_1_I_MAIN";
-  r->text1 = 0x3f4b;
+  r->text1 = TXT_CHAPTER_1_I_REMIND;
   r->text1Voice = "CHAPTER_1_I_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f4c;
+  r->statusText = TXT_CHAPTER_1_I_DONE;
   r->voice = "CHAPTER_1_I_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2138,13 +2140,13 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'c1sJ';
   r->mode = 1;
-  r->mainText = 0x3f4d;
+  r->mainText = TXT_CHAPTER_1_J_MAIN;
   r->mainVoice = "CHAPTER_1_J_MAIN";
-  r->text1 = 0x3f4f;
+  r->text1 = TXT_CHAPTER_1_J_REMIND;
   r->text1Voice = "CHAPTER_1_J_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f50;
+  r->statusText = TXT_CHAPTER_1_J_DONE;
   r->voice = "CHAPTER_1_J_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x163;
@@ -2165,7 +2167,7 @@ TUTRUN *ai_TutorialInitChapter1(void) {
   r->id = 1;
   r->tag = 'utr1';
   r->mode = 3;
-  r->mainText = 0x3f51;
+  r->mainText = TXT_CHAPTER_1_OUTRO;
   r->mainVoice = "CHAPTER_1_OUTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2206,7 +2208,7 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'ntr2';
   r->mode = 0;
-  r->mainText = 0x3f53;
+  r->mainText = TXT_CHAPTER_2_INTRO;
   r->mainVoice = "CHAPTER_2_INTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2232,13 +2234,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sA';
   r->mode = 1;
-  r->mainText = 0x3f55;
+  r->mainText = TXT_CHAPTER_2_A_MAIN;
   r->mainVoice = "CHAPTER_2_A_MAIN";
-  r->text1 = 0x3f57;
+  r->text1 = TXT_CHAPTER_2_A_REMIND;
   r->text1Voice = "CHAPTER_2_A_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f58;
+  r->statusText = TXT_CHAPTER_2_A_DONE;
   r->voice = "CHAPTER_2_A_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2259,13 +2261,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sB';
   r->mode = 1;
-  r->mainText = 0x3f59;
+  r->mainText = TXT_CHAPTER_2_B_MAIN;
   r->mainVoice = "CHAPTER_2_B_MAIN";
-  r->text1 = 0x3f5b;
+  r->text1 = TXT_CHAPTER_2_B_REMIND;
   r->text1Voice = "CHAPTER_2_B_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f5c;
+  r->statusText = TXT_CHAPTER_2_B_DONE;
   r->voice = "CHAPTER_2_B_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -2286,13 +2288,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sC';
   r->mode = 1;
-  r->mainText = 0x3f5d;
+  r->mainText = TXT_CHAPTER_2_C_MAIN;
   r->mainVoice = "CHAPTER_2_C_MAIN";
-  r->text1 = 0x3f5f;
+  r->text1 = TXT_CHAPTER_2_C_REMIND;
   r->text1Voice = "CHAPTER_2_C_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f60;
+  r->statusText = TXT_CHAPTER_2_C_DONE;
   r->voice = "CHAPTER_2_C_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2313,13 +2315,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sD';
   r->mode = 1;
-  r->mainText = 0x3f61;
+  r->mainText = TXT_CHAPTER_2_C1_MAIN;
   r->mainVoice = "CHAPTER_2_C1_MAIN";
-  r->text1 = 0x3f63;
+  r->text1 = TXT_CHAPTER_2_C1_REMIND;
   r->text1Voice = "CHAPTER_2_C1_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f64;
+  r->statusText = TXT_CHAPTER_2_C1_DONE;
   r->voice = "CHAPTER_2_C1_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2340,13 +2342,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sE';
   r->mode = 1;
-  r->mainText = 0x3f65;
+  r->mainText = TXT_CHAPTER_2_D_MAIN;
   r->mainVoice = "CHAPTER_2_D_MAIN";
-  r->text1 = 0x3f67;
+  r->text1 = TXT_CHAPTER_2_D_REMIND;
   r->text1Voice = "CHAPTER_2_D_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f68;
+  r->statusText = TXT_CHAPTER_2_D_DONE;
   r->voice = "CHAPTER_2_D_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2367,13 +2369,13 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sF';
   r->mode = 1;
-  r->mainText = 0x3f69;
+  r->mainText = TXT_CHAPTER_2_E_MAIN;
   r->mainVoice = "CHAPTER_2_E_MAIN";
-  r->text1 = 0x3f6b;
+  r->text1 = TXT_CHAPTER_2_E_REMIND;
   r->text1Voice = "CHAPTER_2_E_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3f6c;
+  r->statusText = TXT_CHAPTER_2_E_DONE;
   r->voice = "CHAPTER_2_E_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2394,9 +2396,9 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'c2sG';
   r->mode = 1;
-  r->mainText = 0x3f6d;
+  r->mainText = TXT_CHAPTER_2_F_MAIN;
   r->mainVoice = "CHAPTER_2_F_MAIN";
-  r->text1 = 0x3f6f;
+  r->text1 = TXT_CHAPTER_2_F_REMIND;
   r->text1Voice = "CHAPTER_2_F_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
@@ -2419,7 +2421,7 @@ TUTRUN *ai_TutorialInitChapter2(void) {
   r->id = 2;
   r->tag = 'utr2';
   r->mode = 3;
-  r->mainText = 0x3f70;
+  r->mainText = TXT_CHAPTER_2_OUTRO;
   r->mainVoice = "CHAPTER_2_OUTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2463,7 +2465,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'ntr3';
   r->mode = 0;
-  r->mainText = 0x3f72;
+  r->mainText = TXT_CHAPTER_3_INTRO;
   r->mainVoice = "CHAPTER_3_INTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2488,11 +2490,11 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s1';
   r->mode = 2;
-  r->mainText = 0x3f74;
+  r->mainText = TXT_CHAPTER_3_A_MAIN;
   r->mainVoice = "CHAPTER_3_A_MAIN";
-  r->text1 = 0x3f7a;
+  r->text1 = TXT_CHAPTER_3_A_REMIND;
   r->text1Voice = "CHAPTER_3_A_REMIND";
-  r->statusText = 0x3f79;
+  r->statusText = TXT_CHAPTER_3_A_DONE;
   r->voice = "CHAPTER_3_A_DONE";
   r->text2 = 0;
   r->text2Voice = 0;
@@ -2515,15 +2517,15 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     goto fail;
   r->steps[0].delay = 0x2c6;
   r->steps[0].kind = 1;
-  r->steps[0].text = 0x3f76;
+  r->steps[0].text = TXT_CHAPTER_3_A_STEP_RIGHT;
   r->steps[0].voice = "CHAPTER_3_A_STEP_RIGHT";
   r->steps[1].delay = 0x2c6;
   r->steps[1].kind = 0;
-  r->steps[1].text = 0x3f77;
+  r->steps[1].text = TXT_CHAPTER_3_A_STEP_LEFT;
   r->steps[1].voice = "CHAPTER_3_A_STEP_LEFT";
   r->steps[2].delay = 0x2c6;
   r->steps[2].kind = 2;
-  r->steps[2].text = 0x3f78;
+  r->steps[2].text = TXT_CHAPTER_3_A_STEP_TOP;
   r->steps[2].voice = "CHAPTER_3_A_STEP_TOP";
   r->next = 0;
   r->next = (TUTRUN *)mem_Alloc(sizeof(TUTRUN), "FTInitChapter3Step2");
@@ -2534,13 +2536,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s2';
   r->mode = 2;
-  r->mainText = 0x3f7b;
+  r->mainText = TXT_CHAPTER_3_B_MAIN;
   r->mainVoice = "CHAPTER_3_B_MAIN";
-  r->text1 = 0x3f80;
+  r->text1 = TXT_CHAPTER_3_B_REMIND;
   r->text1Voice = "CHAPTER_3_B_REMIND";
-  r->text2 = 0x3f7f;
+  r->text2 = TXT_CHAPTER_3_B_STEP_AUX;
   r->text2Voice = "Chapter_3_B_Step_Aux";
-  r->statusText = 0x3f81;
+  r->statusText = TXT_CHAPTER_3_B_DONE;
   r->voice = "CHAPTER_3_B_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -2561,11 +2563,11 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     goto fail;
   r->steps[0].delay = 0x2c6;
   r->steps[0].kind = 1;
-  r->steps[0].text = 0x3f7d;
+  r->steps[0].text = TXT_CHAPTER_3_B_STEP_RIGHT;
   r->steps[0].voice = "CHAPTER_3_B_STEP_RIGHT";
   r->steps[1].delay = 0x2c6;
   r->steps[1].kind = 0;
-  r->steps[1].text = 0x3f7e;
+  r->steps[1].text = TXT_CHAPTER_3_B_STEP_LEFT;
   r->steps[1].voice = "CHAPTER_3_B_STEP_LEFT";
   r->markCount = 1;
   r->marks =
@@ -2612,13 +2614,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s4';
   r->mode = 2;
-  r->mainText = 0x3f82;
+  r->mainText = TXT_CHAPTER_3_D_MAIN;
   r->mainVoice = "CHAPTER_3_D_MAIN";
-  r->text1 = 0x3f88;
+  r->text1 = TXT_CHAPTER_3_D_REMIND;
   r->text1Voice = "CHAPTER_3_D_REMIND";
-  r->text2 = 0x3f87;
+  r->text2 = TXT_CHAPTER_3_D_AUX;
   r->text2Voice = "Chapter_3_D_Aux";
-  r->statusText = 0x3f89;
+  r->statusText = TXT_CHAPTER_3_D_DONE;
   r->voice = "CHAPTER_3_D_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -2639,15 +2641,15 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     goto fail;
   r->steps[0].delay = 0x2c6;
   r->steps[0].kind = 1;
-  r->steps[0].text = 0x3f84;
+  r->steps[0].text = TXT_CHAPTER_3_D_STEP_RIGHT;
   r->steps[0].voice = "CHAPTER_3_D_STEP_RIGHT";
   r->steps[1].delay = 0x2c6;
   r->steps[1].kind = 0;
-  r->steps[1].text = 0x3f85;
+  r->steps[1].text = TXT_CHAPTER_3_D_STEP_LEFT;
   r->steps[1].voice = "CHAPTER_3_D_STEP_LEFT";
   r->steps[2].delay = 0x2c6;
   r->steps[2].kind = 0;
-  r->steps[2].text = 0x3f86;
+  r->steps[2].text = TXT_CHAPTER_3_D_STEP_NEXT_LEFT;
   r->steps[2].voice = "CHAPTER_3_D_STEP_NEXT_LEFT";
   r->next = 0;
   r->next = (TUTRUN *)mem_Alloc(sizeof(TUTRUN), "FTInitChapter3Step6");
@@ -2658,13 +2660,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s6';
   r->mode = 2;
-  r->mainText = 0x3f8a;
+  r->mainText = TXT_CHAPTER_3_E_MAIN;
   r->mainVoice = "CHAPTER_3_E_MAIN";
-  r->text1 = 0x3f90;
+  r->text1 = TXT_CHAPTER_3_E_REMIND;
   r->text1Voice = "CHAPTER_3_E_REMIND";
-  r->text2 = 0x3f8f;
+  r->text2 = TXT_CHAPTER_3_E_STEP_AUX;
   r->text2Voice = "Chapter_3_E_Step_Aux";
-  r->statusText = 0x3f91;
+  r->statusText = TXT_CHAPTER_3_E_DONE;
   r->voice = "CHAPTER_3_E_DONE";
   r->text1Time = 0x58c;
   r->tail2Time = 0xd5;
@@ -2685,15 +2687,15 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     goto fail;
   r->steps[0].delay = 0x2c6;
   r->steps[0].kind = 1;
-  r->steps[0].text = 0x3f8c;
+  r->steps[0].text = TXT_CHAPTER_3_E_STEP_RIGHT;
   r->steps[0].voice = "CHAPTER_3_E_STEP_RIGHT";
   r->steps[1].delay = 0x2c6;
   r->steps[1].kind = 0;
-  r->steps[1].text = 0x3f8d;
+  r->steps[1].text = TXT_CHAPTER_3_E_STEP_LEFT;
   r->steps[1].voice = "CHAPTER_3_E_STEP_LEFT";
   r->steps[2].delay = 0x2c6;
   r->steps[2].kind = 0;
-  r->steps[2].text = 0x3f8e;
+  r->steps[2].text = TXT_CHAPTER_3_E_STEP_TOP;
   r->steps[2].voice = "CHAPTER_3_E_STEP_TOP";
   r->markCount = 2;
   r->markPick = ai_MarkerChapter3Step6;
@@ -2772,7 +2774,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s7';
   r->mode = 1;
-  r->mainText = 0x3f92;
+  r->mainText = TXT_CHAPTER_3_F_MAIN;
   r->mainVoice = "CHAPTER_3_F_MAIN";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -2797,13 +2799,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s8';
   r->mode = 2;
-  r->mainText = 0x3f94;
+  r->mainText = TXT_CHAPTER_3_G_MAIN;
   r->mainVoice = "CHAPTER_3_G_MAIN";
-  r->text1 = 0x3f97;
+  r->text1 = TXT_CHAPTER_3_G_REMIND;
   r->text1Voice = "CHAPTER_3_G_REMIND";
-  r->text2 = 0x3f96;
+  r->text2 = TXT_CHAPTER_3_G_STEP_AUX;
   r->text2Voice = "Chapter_3_G_Step_Aux";
-  r->statusText = 0x3f98;
+  r->statusText = TXT_CHAPTER_3_G_DONE;
   r->voice = "CHAPTER_3_G_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -2988,7 +2990,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3s9';
   r->mode = 1;
-  r->mainText = 0x3f99;
+  r->mainText = TXT_CHAPTER_3_H_MAIN;
   r->mainVoice = "CHAPTER_3_H_MAIN";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3013,13 +3015,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'c3sA';
   r->mode = 2;
-  r->mainText = 0x3f9b;
+  r->mainText = TXT_CHAPTER_3_I_MAIN;
   r->mainVoice = "CHAPTER_3_I_MAIN";
   r->text1 = 0;
   r->text1Voice = 0;
-  r->text2 = 0x3f9d;
+  r->text2 = TXT_CHAPTER_3_I_STEP_AUX;
   r->text2Voice = "Chapter_3_I_Step_Aux";
-  r->statusText = 0x3f9f;
+  r->statusText = TXT_CHAPTER_3_I_DONE;
   r->voice = "CHAPTER_3_I_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -3079,7 +3081,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->id = 3;
   r->tag = 'utr3';
   r->mode = 3;
-  r->mainText = 0x3fa0;
+  r->mainText = TXT_CHAPTER_3_OUTRO;
   r->mainVoice = "CHAPTER_3_OUTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3121,7 +3123,7 @@ TUTRUN *ai_TutorialInitChapter4(void) {
   r->id = 3;
   r->tag = 'ntr4';
   r->mode = 0;
-  r->mainText = 0x3fa2;
+  r->mainText = TXT_CHAPTER_4_INTRO;
   r->mainVoice = "CHAPTER_4_INTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3146,13 +3148,13 @@ TUTRUN *ai_TutorialInitChapter4(void) {
   r->id = 1;
   r->tag = 'c4s4';
   r->mode = 2;
-  r->mainText = 0x3fa4;
+  r->mainText = TXT_CHAPTER_4_D_MAIN;
   r->mainVoice = "CHAPTER_4_D_MAIN";
-  r->text1 = 0x3fa7;
+  r->text1 = TXT_CHAPTER_4_D_REMIND;
   r->text1Voice = "CHAPTER_4_D_REMIND";
-  r->text2 = 0x3fa6;
+  r->text2 = TXT_CHAPTER_4_D_AUX;
   r->text2Voice = "Chapter_4_D_Aux";
-  r->statusText = 0x3fa8;
+  r->statusText = TXT_CHAPTER_4_D_DONE;
   r->voice = "CHAPTER_4_D_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -3173,13 +3175,13 @@ TUTRUN *ai_TutorialInitChapter4(void) {
   r->id = 1;
   r->tag = 'c4s2';
   r->mode = 2;
-  r->mainText = 0x3fa9;
+  r->mainText = TXT_CHAPTER_4_B_MAIN;
   r->mainVoice = "CHAPTER_4_B_MAIN";
-  r->text1 = 0x3fac;
+  r->text1 = TXT_CHAPTER_4_B_REMIND;
   r->text1Voice = "CHAPTER_4_B_REMIND";
-  r->text2 = 0x3fab;
+  r->text2 = TXT_CHAPTER_4_B_AUX;
   r->text2Voice = "Chapter_4_B_Aux";
-  r->statusText = 0x3fad;
+  r->statusText = TXT_CHAPTER_4_B_DONE;
   r->voice = "CHAPTER_4_B_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -3200,13 +3202,13 @@ TUTRUN *ai_TutorialInitChapter4(void) {
   r->id = 1;
   r->tag = 'c4s5';
   r->mode = 2;
-  r->mainText = 0x3fae;
+  r->mainText = TXT_CHAPTER_4_E_MAIN;
   r->mainVoice = "CHAPTER_4_E_MAIN";
-  r->text1 = 0x3fb1;
+  r->text1 = TXT_CHAPTER_4_E_REMIND;
   r->text1Voice = "CHAPTER_4_E_REMIND";
-  r->text2 = 0x3fb0;
+  r->text2 = TXT_CHAPTER_4_E_AUX;
   r->text2Voice = "Chapter_4_E_Aux";
-  r->statusText = 0x3fb2;
+  r->statusText = TXT_CHAPTER_4_E_DONE;
   r->voice = "CHAPTER_4_E_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -3227,7 +3229,7 @@ TUTRUN *ai_TutorialInitChapter4(void) {
   r->id = 4;
   r->tag = 'utr4';
   r->mode = 3;
-  r->mainText = 0x3fb3;
+  r->mainText = TXT_CHAPTER_4_OUTRO;
   r->mainVoice = "CHAPTER_4_OUTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3270,7 +3272,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'ntr5';
   r->mode = 0;
-  r->mainText = 0x3fb5;
+  r->mainText = TXT_CHAPTER_5_INTRO;
   r->mainVoice = "CHAPTER_5_INTRO";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3295,13 +3297,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s1';
   r->mode = 1;
-  r->mainText = 0x3fb7;
+  r->mainText = TXT_CHAPTER_5_B_MAIN;
   r->mainVoice = "CHAPTER_5_B_MAIN";
-  r->text1 = 0x3fb9;
+  r->text1 = TXT_CHAPTER_5_B_REMIND;
   r->text1Voice = "CHAPTER_5_B_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3fba;
+  r->statusText = TXT_CHAPTER_5_B_DONE;
   r->voice = "CHAPTER_5_B_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x163;
@@ -3321,13 +3323,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s3';
   r->mode = 1;
-  r->mainText = 0x3fc5;
+  r->mainText = TXT_CHAPTER_5_D_MAIN;
   r->mainVoice = "CHAPTER_5_D_MAIN";
-  r->text1 = 0x3fc7;
+  r->text1 = TXT_CHAPTER_5_D_REMIND;
   r->text1Voice = "CHAPTER_5_D_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3fc8;
+  r->statusText = TXT_CHAPTER_5_D_DONE;
   r->voice = "CHAPTER_5_D_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x8e;
@@ -3347,13 +3349,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s2';
   r->mode = 2;
-  r->mainText = 0x3fbb;
+  r->mainText = TXT_CHAPTER_5_C_MAIN;
   r->mainVoice = "CHAPTER_5_C_MAIN";
-  r->text1 = 0x3fbe;
+  r->text1 = TXT_CHAPTER_5_C_REMIND;
   r->text1Voice = "CHAPTER_5_C_REMIND";
-  r->text2 = 0x3fbd;
+  r->text2 = TXT_CHAPTER_5_C_STEP_AUX;
   r->text2Voice = "Chapter_5_C_Step_Aux";
-  r->statusText = 0x3fbf;
+  r->statusText = TXT_CHAPTER_5_C_DONE;
   r->voice = "CHAPTER_5_C_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -3444,13 +3446,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s2';
   r->mode = 2;
-  r->mainText = 0x3fc0;
+  r->mainText = TXT_CHAPTER_5_C1_MAIN;
   r->mainVoice = "CHAPTER_5_C1_MAIN";
-  r->text1 = 0x3fc3;
+  r->text1 = TXT_CHAPTER_5_C1_REMIND;
   r->text1Voice = "CHAPTER_5_C1_REMIND";
-  r->text2 = 0x3fc2;
+  r->text2 = TXT_CHAPTER_5_C1_STEP_AUX;
   r->text2Voice = "Chapter_5_C1_Step_Aux";
-  r->statusText = 0x3fc4;
+  r->statusText = TXT_CHAPTER_5_C1_DONE;
   r->voice = "CHAPTER_5_C1_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -3471,13 +3473,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s4';
   r->mode = 1;
-  r->mainText = 0x3fc9;
+  r->mainText = TXT_CHAPTER_5_E_MAIN;
   r->mainVoice = "CHAPTER_5_E_MAIN";
-  r->text1 = 0x3fcb;
+  r->text1 = TXT_CHAPTER_5_E_REMIND;
   r->text1Voice = "CHAPTER_5_E_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3fcc;
+  r->statusText = TXT_CHAPTER_5_E_DONE;
   r->voice = "CHAPTER_5_E_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0x163;
@@ -3497,13 +3499,13 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 5;
   r->tag = 'c5s5';
   r->mode = 1;
-  r->mainText = 0x3fcd;
+  r->mainText = TXT_CHAPTER_5_F_MAIN;
   r->mainVoice = "CHAPTER_5_F_MAIN";
-  r->text1 = 0x3fcf;
+  r->text1 = TXT_CHAPTER_5_F_REMIND;
   r->text1Voice = "CHAPTER_5_F_REMIND";
   r->text2 = 0;
   r->text2Voice = 0;
-  r->statusText = 0x3fd0;
+  r->statusText = TXT_CHAPTER_5_F_DONE;
   r->voice = "CHAPTER_5_F_DONE";
   r->text1Time = 0x429;
   r->tail2Time = 0xd5;
@@ -3523,7 +3525,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->id = 6;
   r->tag = 'c5s6';
   r->mode = 1;
-  r->mainText = 0x3fd1;
+  r->mainText = TXT_CHAPTER_5_G_MAIN;
   r->mainVoice = "CHAPTER_5_G_MAIN";
   r->text1 = 0;
   r->text1Voice = 0;
@@ -3562,7 +3564,7 @@ TUTRUN *ai_TutorialInitMainOutro(void) {
   rec->id = 7;
   rec->tag = 'OUTR';
   rec->mode = 5;
-  rec->mainText = 0x3f27;
+  rec->mainText = TXT_TUTORIAL_MAIN_OUTRO;
   rec->mainVoice = "TUTORIAL_MAIN_OUTRO";
   rec->text1 = 0;
   rec->text1Voice = 0;
@@ -3732,17 +3734,19 @@ int ai_TutorialWindow(void) {
   id = d2_OpenForm(0, 0, "tutorial\\CHOOSE_tutorial");
   d2_CentreViewWindows(id);
   d2_SetForm(id, 1);
-  io_PrintText((intptr_t)"$Z%s", 0x3f1a);
+  io_PrintText((intptr_t)"$Z%s", TXT_TUTORIAL_MAIN_MENU + 1);
   d2_SetForm(id, 2);
   for (i = 0; i < 5; i++) {
-    ids[i] =
-        d2_GetWinObj(id, 2, io_PrintText((intptr_t)"%ia[%s]$N", 0x3f1b + i));
+    ids[i] = d2_GetWinObj(
+        id, 2, io_PrintText((intptr_t)"%ia[%s]$N", TXT_TUTORIAL_MENU + i));
     d2_Objs[ids[i]].checkable = 1;
     d2_Objs[ids[i]].checked = ai_TutorialChapterOn[i];
     d2_Objs[ids[i]].style &= ~2;
   }
-  start = d2_GetWinObj(id, 2, io_PrintText((intptr_t)"%ia[%s]$N", 0x3f20));
-  back = d2_GetWinObj(id, 2, io_PrintText((intptr_t)"%ia[%s]$N", 0x3f21));
+  start = d2_GetWinObj(
+      id, 2, io_PrintText((intptr_t)"%ia[%s]$N", TXT_TUTORIAL_MENU + 5));
+  back = d2_GetWinObj(
+      id, 2, io_PrintText((intptr_t)"%ia[%s]$N", TXT_TUTORIAL_MENU + 6));
   d2_SetForm(id, 2);
   while (sv_RunFrame(ai_TutorialWindow, 0x86) != 0) {
     for (i = 0, n = 0; i < 5; i++) {
@@ -3899,7 +3903,7 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     t = d2_CreateWinText(0xfa, w.valueY, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
     txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 2,
-               step->grid.plr.id * 2 + 0x9a8);
+               step->grid.plr.id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
   }
@@ -4058,7 +4062,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     d2_Objs[pid].interactive = 1;
     d2_Objs[pid].user = &ai_Goods[slot->id];
     d2_RadioAdd(w.group, pid);
-    txt_Format(msg, (intptr_t)"%s", slot->id * 2 + 0x9a8);
+    txt_Format(msg, (intptr_t)"%s", slot->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     u = d2_CreateWinText(x + 0x3c, y + 5, msg, w.win2);
     d2_Objs[u].w = d2_Wins[w.win2].w / 2 - 10;
     d2_SetObjFont(u, 0x54);
@@ -4076,9 +4080,9 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
       if (state == 1)
         txt_Format(msg, TXT_AHM_STATUS);
       else if (state == 2)
-        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + 0x9a8);
+        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (state == 3)
-        txt_Format(msg, TXT_AHM_STATUS + 2, a + 0x4172);
+        txt_Format(msg, TXT_AHM_STATUS + 2, a + TXT_AHM_ATTRIBNAME);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
       d2_Objs[t].w = d2_LastWindowPtr->w;
       d2_Objs[t].centred = 1;
@@ -4109,7 +4113,8 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
         d2_Objs[pid].interactive = 1;
         d2_Objs[pid].user = &ai_Goods[slot->id];
         d2_RadioAdd(w.group, pid);
-        txt_Format(line, (intptr_t)"%s", slot->id * 2 + 0x9a8);
+        txt_Format(line, (intptr_t)"%s",
+                   slot->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         t = d2_CreateWinText(x + 0x3c, y + 5, line, w.win2);
         d2_Objs[t].w = d2_Wins[w.win2].w / 2 - 10;
         d2_SetObjFont(t, 0x54);
@@ -4325,9 +4330,9 @@ void ai_AlchemistWindow(AIBLD *obj) {
       if (state == 1)
         txt_Format(msg, TXT_AHM_STATUS);
       else if (state == 2)
-        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + 0x9a8);
+        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (state == 3)
-        txt_Format(msg, TXT_AHM_STATUS + 2, a + 0x4172);
+        txt_Format(msg, TXT_AHM_STATUS + 2, a + TXT_AHM_ATTRIBNAME);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
       d2_Objs[t].w = d2_LastWindowPtr->w;
       d2_Objs[t].centred = 1;
@@ -4444,7 +4449,7 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL, idx + 0x4172);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL, idx + TXT_AHM_ATTRIBNAME);
   io_PrintText(idx + TXT_AHM_ATTRIBTEXT);
   if (ok)
     io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 1, 0x182);

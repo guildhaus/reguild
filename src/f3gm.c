@@ -714,7 +714,8 @@ void ord_ReportStatistics(void) {
        ord_StatisticsHistory[13].score + ord_StatisticsHistory[12].score) *
       0.25f;
   v = gm_IncomeRating();
-  txt0 = a <= 0.15 ? 0x1c11 : 0x1c15;
+  txt0 = a <= 0.15 ? TXT_NEV_STADTENTWICKLUNG_WACHSTUM_SUBSTITUTION_POSITIV
+                   : TXT_NEV_STADTENTWICKLUNG_WACHSTUM_SUBSTITUTION_NEGATIV;
   txt1 = b <= 0.15 ? 0x1c12 : 0x1c16;
   txt2 = v >= 0.0 ? 0x1c13 : 0x1c17;
   txt3 = c <= 0.15 ? 0x1c14 : 0x1c18;
@@ -731,10 +732,10 @@ void ord_ReportStatistics(void) {
     k = 3;
   m = m < c ? m : c;
   if (m > 0.2) {
-    ids[0] = 0x1bf5;
-    ids[1] = 0x1bfb;
-    ids[2] = 0x1c01;
-    ids[3] = 0x1c07;
+    ids[0] = TXT_NEV_STADTENTWICKLUNG_ARBEITERUNTERKUENFTE_KLEINES_PROBLEM;
+    ids[1] = TXT_NEV_STADTENTWICKLUNG_ARBEITSLOSIGKEIT_KLEINES_PROBLEM;
+    ids[2] = TXT_NEV_STADTENTWICKLUNG_STEUERN_KLEINES_PROBLEM;
+    ids[3] = TXT_NEV_STADTENTWICKLUNG_KRIMINATITAET_KLEINES_PROBLEM;
     if (m < 0.3) {
       txt_Format(tierText, (intptr_t)"%s%s", ids[k], ids[k] + 1);
       any = 1;

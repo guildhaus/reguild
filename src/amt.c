@@ -1787,8 +1787,9 @@ void amt_SendOfficeNews(AICHAR *p, int v) {
 
   k = p->kind;
   if (k == 6 || k == 7 || k == 5) {
-    txt_Format(buf, TXT_NEV_BEFOERDERUNG_AMT, p->id, 0x1c1b,
-               (p->sex != 0 ? 0x27b : 0x253) + v);
+    txt_Format(buf, TXT_NEV_BEFOERDERUNG_AMT, p->id,
+               TXT_NEV_BEFOERDERUNG_AMT_BISHER + 1,
+               (p->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) + v);
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
@@ -1809,7 +1810,7 @@ void amt_SendOfficeLost(AICHAR *p, int v) {
 
   if (p != 0 && ((k = p->kind) == 6 || k == 7 || k == 5)) {
     txt_Format(buf, TXT_NEV_RAUSWURF_AMT, p->id,
-               (p->sex != 0 ? 0x27b : 0x253) + v);
+               (p->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) + v);
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
@@ -2651,7 +2652,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       cm_SendSetField(c->netId, 0x1c8, 4, 0x10000000, 0);
       if (rf > 0.3f) {
         txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_NEUTRAL_FUNKTIONIERT,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2660,12 +2661,12 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FUNKTIONIERT,
-                     m->a + 0x1663);
+                     m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
           sv_MessageBox((intptr_t)msg, 0);
         }
       } else {
         txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_NEUTRAL_FEHLSCHLAG,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2674,7 +2675,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FEHLSCHLAG,
-                     m->a + 0x1663);
+                     m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
           sv_MessageBox((intptr_t)msg, 0);
         }
       }
@@ -2703,10 +2704,10 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       if (rf > 0.3f) {
         txt_Format(msg,
                    TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_OPFER_FUNKTIONIERT,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         txt_Format(msg2,
                    TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_NEUTRAL_FUNKTIONIERT,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2727,16 +2728,16 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         if (c->kind == 6) {
           txt_Format(msg,
                      TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_TAETER_FUNKTIONIERT,
-                     m->a + 0x1663);
+                     m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
           sv_MessageBox((intptr_t)msg, 0);
         }
         return ret;
       } else {
         txt_Format(msg, TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_OPFER_FEHLSCHLAG,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         txt_Format(msg2,
                    TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_NEUTRAL_FEHLSCHLAG,
-                   m->a + 0x1663);
+                   m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
         ci = 0;
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
@@ -2757,7 +2758,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         if (c->kind == 6) {
           txt_Format(msg,
                      TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MB_TAETER_FEHLSCHLAG,
-                     m->a + 0x1663);
+                     m->a + TXT_ZM_AUFWIEGELN_MB_OPFER);
           sv_MessageBox((intptr_t)msg, 0);
         }
       }
@@ -2888,7 +2889,8 @@ void amt_TellOpenOffices(AICHAR *c) {
     memset(buf, 0, sizeof(buf));
     txt_Format(buf, TXT_AMTLISTMSG);
     for (i = 0; i < n; i++)
-      txt_Format(buf + strlen(buf), (intptr_t)"%s$A", cand[i].kind + 0x253);
+      txt_Format(buf + strlen(buf), (intptr_t)"%s$A",
+                 cand[i].kind + TXT_AEMTER_MAENNLICH);
     he_ShowNews(ch->netId, -1, buf, 1, 0x5ec, 0);
   }
 }

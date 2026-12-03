@@ -80,9 +80,9 @@ unsigned short hmt_RecordTextId(unsigned short k, unsigned short n) {
      ax,word [n]) */
   if (e != 0) {
     if (e->textSet == 0)
-      ret = n + 0x1e2b;
+      ret = n + TXT_GEDICHT_TYPEN_BARDE;
     else
-      ret = n + 0x1e35;
+      ret = n + TXT_GEDICHT_TYPEN_BARDEN;
   }
   return ret;
 }

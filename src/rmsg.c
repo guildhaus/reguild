@@ -1416,7 +1416,7 @@ int ai_MsgFreeBuildingObjectType2e(G14MSG *m) {
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.time = ai_Time;
     /* the text id at 0x64 is the message's 16-bit news text field (freeBuilding.textId) */
-    msg.freeBuilding.textId = m->type + 0x12e7;
+    msg.freeBuilding.textId = m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS;
     msg.car = c->netId;
     msg.ch = e->objId;
     cm_SendLongMessage(&msg);

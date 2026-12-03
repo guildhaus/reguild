@@ -370,7 +370,7 @@ void he_RunIncomeEvent(AIJOB *ev) {
         gm_FindById(0, &to, 0, ev->incomeTo);
         if (stock == 0) {
           txt_Format(text, TXT_NEV_VORKOMMEN_ERSCHOEPFT,
-                     ev->incomeGood * 2 + 0x9a8, bld);
+                     ev->incomeGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, bld);
           he_MessageBoxQuickjump(ai_Chars[ev->chr].netId, -1, text, 0, 0x5f1,
                                  bld->id, -1, 0, "_NACHRICHTEN_HS_07");
           for (i = 0; i < 768; i++) {
@@ -830,8 +830,8 @@ void he_RunSearchEvent(AIJOB *ev) {
              (ev->words14[0] + ev->words14[1]);
     cm_SendExSellObject(s->searchStore, -1, s->searchGood, amount, ai_OwnPlayer,
                         0);
-    txt_Format(text, TXT_NEV_VORKOMMEN_GEFUNDEN, s->searchGood * 2 + 0x9a8, bld,
-               amount);
+    txt_Format(text, TXT_NEV_VORKOMMEN_GEFUNDEN,
+               s->searchGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, bld, amount);
     he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5f1,
                            bld->id, -1, 0, "_NACHRICHTEN_HS_08");
     for (rec = ai_Chars; (intptr_t)rec < (intptr_t)&ai_Chars[768]; rec++) {
@@ -927,8 +927,8 @@ void he_RunSearch9(AIJOB *ev) {
                (ev->words14[0] + ev->words14[1]);
       cm_SendExSellObject(s->search9Store, -1, found->id, amount, ai_OwnPlayer,
                           0);
-      txt_Format(text, TXT_NEV_VORKOMMEN_GEFUNDEN, found->id * 2 + 0x9a8, bld,
-                 amount);
+      txt_Format(text, TXT_NEV_VORKOMMEN_GEFUNDEN,
+                 found->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, bld, amount);
       he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5f1,
                              bld->id, -1, 0, "_NACHRICHTEN_HS_08");
     }
@@ -2808,7 +2808,8 @@ void he_RunSecretRoom(AIJOB *e) {
           he_ShowNews(per->netId, -1, text, 1, 0x5fa,
                       "_NACHRICHTEN_DOMIZIL_06");
           txt_Format(text, TXT_MN_VERGIFTEN_EVENT_OPFER_GELUNGEN,
-                     s->secretRoomStrength + 0x4007);
+                     s->secretRoomStrength +
+                         (TXT_MN_VERGIFTEN_EVENT_OPFER_GELUNGEN + 1));
           he_ShowNews(victim->netId, -1, text, 1, 0x5fb,
                       "_NACHRICHTEN_DOMIZIL_09");
         } else {
@@ -2822,12 +2823,14 @@ void he_RunSecretRoom(AIJOB *e) {
         break;
       case 2:
         if (he_SecretRoomAccuse(per, victim, s->secretRoomStrength) != 0) {
-          txt_Format(text, TXT_MN_BEWEISE_FAELSCHEN_EVENT, 0x400c, victim->id,
+          txt_Format(text, TXT_MN_BEWEISE_FAELSCHEN_EVENT,
+                     TXT_MN_BEWEISE_FAELSCHEN_UEBERSCHRIFT, victim->id,
                      victim->id);
           he_ShowNews(per->netId, -1, text, 1, 0x5fa, 0);
         } else {
-          txt_Format(text, TXT_MN_BEWEISE_FAELSCHEN_EVENT_MISSLUNGEN, 0x400c,
-                     victim->id, victim->id);
+          txt_Format(text, TXT_MN_BEWEISE_FAELSCHEN_EVENT_MISSLUNGEN,
+                     TXT_MN_BEWEISE_FAELSCHEN_UEBERSCHRIFT, victim->id,
+                     victim->id);
           he_ShowNews(per->netId, -1, text, 1, 0x5fa, 0);
         }
         break;
@@ -4036,25 +4039,25 @@ void he_RunMasterWork(AIJOB *e) {
       cm_SendExSellObject(store->objId, -1, p->masterworkGood, n, ai_OwnPlayer,
                           0);
       if (bt->kind == 0x1f) {
-        txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN, 0x421e,
-                   0x22c, bld);
+        txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN,
+                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, 0x22c, bld);
         strcpy(voice, "_NACHRICHTEN_ZIGEUNER_03");
         if (n == 1)
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN + 1,
-                     p->masterworkGood * 2 + 0x9a8);
+                     p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         else
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN + 2, n,
-                     p->masterworkGood * 2 + 0x9a8);
+                     p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else {
-        txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN, 0x4128, 0x228,
-                   bld);
+        txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN,
+                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, 0x228, bld);
         strcpy(voice, "_NACHRICHTEN_FRIEDHOF_01");
         if (n == 1)
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN + 1,
-                     p->masterworkGood * 2 + 0x9a8);
+                     p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         else
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN + 2, n,
-                     p->masterworkGood * 2 + 0x9a8);
+                     p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       }
       strcat(text, what);
       if (ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) {
@@ -4066,11 +4069,11 @@ void he_RunMasterWork(AIJOB *e) {
       if (bt->kind == 0x1f) {
         txt_Format(text,
                    TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN_KEIN_PLATZ,
-                   0x421e, 0x22c, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, 0x22c, bld);
         strcpy(voice, "_NACHRICHTEN_ZIGEUNER_03");
       } else {
         txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN_KEIN_PLATZ,
-                   0x4128, 0x228, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, 0x228, bld);
         strcpy(voice, "_NACHRICHTEN_FRIEDHOF_01");
       }
       if (ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) {
@@ -4179,7 +4182,8 @@ void he_RunGraveCare(AIJOB *e) {
     gv_OrderAdjustEntry(bld, g->graveCareSize, g->graveCareEntry, n);
     if (w != 0) {
       master = gm_FindCharacterByMaster(bld);
-      txt_Format(text, TXT_MN_GRABPFLEGE_EVENT_ENDE, 0x411e, w->id, bld);
+      txt_Format(text, TXT_MN_GRABPFLEGE_EVENT_ENDE,
+                 TXT_MN_GRABPFLEGE_UEBERSCHRIFT, w->id, bld);
       if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
           (master == 0 || !(master->flags1b4 & 1)))
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
@@ -4535,7 +4539,8 @@ void he_SpreadMeetingDisease(AIBLD *b, int radiusKind, int kind, int group) {
         if (mode == 3)
           he_CharIllness(0, ch, owner, rec, v, f);
         else if (mode == 1 && (ch->kind == 6 || ch->kind == 7)) {
-          txt_Format(text, TXT_NEV_SPIELER_KRANK, v + 0x1632);
+          txt_Format(text, TXT_NEV_SPIELER_KRANK,
+                     v + TXT_NEV_ARBEITER_KRANK_TOD);
           he_ShowNews(ch->netId, -1, text, 0, 0x5f7, ch_EmptyName);
         }
       }
@@ -5196,13 +5201,14 @@ void he_GypsyDisease(AICHAR *pl, AICHAR *per) {
   if (gm_CatchDisease(per, &kind, &health) == 0)
     return;
   if (per == pl) {
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_02");
   } else {
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
-  txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH, kind + 0x1632);
+  txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH,
+             kind + TXT_NEV_ARBEITER_KRANK_TOD);
   txt_Format(text, fmt, what);
   he_ShowNews(per->netId, -1, text, 1, 0x5fb, voice);
 }
@@ -5235,9 +5241,9 @@ void he_GypsyRumour(AICHAR *pl, AICHAR *per) {
     }
   }
   if (per == pl)
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
   else
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
   txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 1);
   txt_Format(text, fmt, what);
   he_ShowNews(per->netId, -1, text, 1, 0x5fb, 0);
@@ -5274,10 +5280,10 @@ void he_GypsyWorkerQuits(AICHAR *pl, AICHAR *per) {
   msg.arg[0] = ch->netId;
   cm_SendLongMessage(&msg);
   if (per == pl) {
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_02");
   } else {
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
   txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 2, ch->id, ch->bld);
@@ -5314,14 +5320,14 @@ void he_GypsySwapSkills(AICHAR *pl, AICHAR *per) {
   cm_SendAddSkill(per->netId, loIdx, hi - lo);
   cm_SendAddSkill(per->netId, hiIdx, lo - hi);
   if (per == pl) {
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_02");
   } else {
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
-  txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 3, loIdx + 0x16b7,
-             hiIdx + 0x16b7);
+  txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 3,
+             loIdx + TXT_TALENTE, hiIdx + 0x16b7);
   txt_Format(text, fmt, what);
   he_ShowNews(per->netId, -1, text, 1, 0x5fb, voice);
 }
@@ -5347,10 +5353,10 @@ void he_GypsyCurse(AICHAR *pl, AICHAR *per) {
   msg.arg[1] = per->netId;
   cm_SendLongMessage(&msg);
   if (per == pl) {
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_02");
   } else {
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
   txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 4);
@@ -5377,10 +5383,10 @@ void he_GypsySlowdown(AICHAR *pl, AICHAR *per) {
   msg.flags = 1;
   cm_SendLongMessage(&msg);
   if (per == pl) {
-    fmt = 0x41dd;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER + 1;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_02");
   } else {
-    fmt = 0x41dc;
+    fmt = TXT_MN_FLUCH_WIRKEN_EVENT_OPFER;
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
   txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 5);

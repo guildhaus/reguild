@@ -3238,7 +3238,7 @@ void he_RunFeast(AIJOB *e) {
         (g.leader->kind == 6 || g.leader->kind == 7)) {
       txt_Format(text, TXT_MN_FEST_EVENT_AUSGANG, g.cost);
       for (k = 0; k < g.n; k++) {
-        verdict = util_Random(3) + 0x178f +
+        verdict = util_Random(3) + TXT_MN_FEST_NEUTRAL +
                   g.mem[k].d * 3; /* the guest's verdict text */
         txt_Format(line, TXT_MN_FEST_EVENT_AUSGANG + 1, g.mem[k].ch->id,
                    verdict);
@@ -4336,7 +4336,8 @@ void he_RunRaid(AIJOB *e) {
         return;
       }
     } else {
-      role = cm_FightRole(gm_BuildQuery(1, 1, e->raidStart)) + 0x1125;
+      role = cm_FightRole(gm_BuildQuery(1, 1, e->raidStart)) +
+             TXT_K_ALLGEMEIN_ORGAS;
       txt_Format(text, TXT_K_B2B_EVENT_ANGREIFER_TARNUNG_NICHT_DURCHSCHAUT,
                  role, b->owner, b, role);
       he_ShowNews(ai_Chars[e->chr].netId, -1, text, 0, 0x5f0, (char *)0);
@@ -4574,9 +4575,9 @@ void he_DuelDeclined(AIJOB *ev, AICHAR *p, AICHAR *q) {
 
   if (p->kind == 6 || p->kind == 7) {
     if (q->sex != 0)
-      txt = 0x1d69;
+      txt = TXT_PA_BELEIDIGUNG_MENU_SEINENIHREN + 1;
     else
-      txt = 0x1d68;
+      txt = TXT_PA_BELEIDIGUNG_MENU_SEINENIHREN;
     txt_Format(text, TXT_PA_BELEIDIGUNG_EVENT_TAETER_NEIN, q->id, q->id, txt);
     he_ShowNews(p->netId, p->netId, text, 0, 0x5fb, (char *)0);
     cm_SendSetField(p->netId, 0x1c8, 4, 0, 0x400);
@@ -4751,9 +4752,9 @@ void he_AllocInsult(AIJOB *e) {
     int txt;
 
     if (b->sex != 0)
-      txt = 0x1d69;
+      txt = TXT_PA_BELEIDIGUNG_MENU_SEINENIHREN + 1;
     else
-      txt = 0x1d68;
+      txt = TXT_PA_BELEIDIGUNG_MENU_SEINENIHREN;
     txt_Format(text, TXT_PA_BELEIDIGUNG_EVENT_TAETER_NEIN, b->id, b->id, txt);
     he_ShowNews(a->netId, a->netId, text, 0, 0x5fa, (char *)0);
   }
@@ -5586,7 +5587,8 @@ void he_RunTrialEvent(AIJOB *e) {
       return;
     }
     txt_Format(text, TXT_CHILDREN_TRAINING_STATUS + 1, c->id,
-               (c->sex != 0 ? 0x18f : 0x130) + t->trialJob);
+               (c->sex != 0 ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
+                   t->trialJob);
     he_ShowNews(teacher->netId, teacher->netId, text, 0, 0x5f4, (char *)0);
     e->end = ai_Time;
     cm_SendExSetHE(-1, e);
@@ -5751,7 +5753,8 @@ void he_RunTraining(AIJOB *e) {
         cm_SendLongMessage(&msg);
       } else {
         sprintf(sound, "tal_0%i", skill);
-        txt_Format(text, (intptr_t)"%s%s", 0x16f2, t->trainSkill + 0x16f3);
+        txt_Format(text, (intptr_t)"%s%s", TXT_SKILLMSG_SMALL_HEAD,
+                   t->trainSkill + TXT_SKILLMSG_SMALL_TEXT);
         he_ShowNews(ai_Chars[e->chr].netId, ai_Chars[e->chr].netId, text, 0,
                     0x5fd, sound);
       }
@@ -7081,9 +7084,9 @@ void he_RunTitleCeremony(AIJOB *e) {
             (c->sex == 0 ? t->titleTitle + 0x114 : t->titleTitle + 0x11e));
       else {
         if (c->sex != 0)
-          text = 0x120;
+          text = TXT_TITEL_WEIBLICH + 2;
         else
-          text = 0x116;
+          text = TXT_TITEL_MAENNLICH + 2;
         io_PrintText(TXT_VERLEIHUNG_TITEL_ERHALTEN + 1,
                      ai_PlayerSlots[ai_OwnPlayer].townName, &e->end, c->id,
                      text);
@@ -7118,27 +7121,27 @@ void he_RunTitleCeremony(AIJOB *e) {
     } else {
       if (t->titleTitle == 9) {
         if (c->sex != 0)
-          text = 0x127;
+          text = TXT_TITEL_WEIBLICH + 9;
         else
-          text = 0x11d;
+          text = TXT_TITEL_MAENNLICH + 9;
         io_PrintText(TXT_NEW_TITEL_REICHSFUERST_FB, c->id, text, c->id);
       } else if (t->titleTitle == 8) {
         if (c->sex != 0)
-          text = 0x126;
+          text = TXT_TITEL_WEIBLICH + 8;
         else
-          text = 0x11c;
+          text = TXT_TITEL_MAENNLICH + 8;
         io_PrintText(TXT_NEW_TITEL_FUERST_FB, c->id, text, c->id);
       } else if (t->titleTitle == 7) {
         if (c->sex != 0)
-          text = 0x125;
+          text = TXT_TITEL_WEIBLICH + 7;
         else
-          text = 0x11b;
+          text = TXT_TITEL_MAENNLICH + 7;
         io_PrintText(TXT_NEW_TITEL_HERZOG_FB, c->id, text, c->id);
       } else if (t->titleTitle != 2)
-        io_PrintText(
-            TXT_VERLEIHUNG_TITEL_FB, c->id, c->id,
-            (c->sex == 0 ? t->titleTitle + 0x114 : t->titleTitle + 0x11e),
-            c->id);
+        io_PrintText(TXT_VERLEIHUNG_TITEL_FB, c->id, c->id,
+                     (c->sex == 0 ? t->titleTitle + TXT_TITEL_MAENNLICH
+                                  : t->titleTitle + TXT_TITEL_WEIBLICH),
+                     c->id);
       else
         io_PrintText(TXT_VERLEIHUNG_TITEL_FB + 1, c->id);
       if (t->titleTitle == 2)
@@ -7937,7 +7940,8 @@ void he_RunDiseaseSim(AIJOB *e) {
           he_CharIllness(e, c, &ai_Chars[b->owner], b, kind, health);
         else if (gm_CharacterHealth(c) > health &&
                  (ai_Chars[cur].kind == 6 || ai_Chars[cur].kind == 7)) {
-          txt_Format(text, TXT_NEV_SPIELER_KRANK, kind + 0x1632);
+          txt_Format(text, TXT_NEV_SPIELER_KRANK,
+                     kind + TXT_NEV_ARBEITER_KRANK_TOD);
           he_ShowNews(ai_Chars[cur].netId, -1, text, 0, 0x5f7, ch_EmptyName);
         }
       }
@@ -8866,7 +8870,7 @@ void he_RunRanking(AIJOB *e) {
     head.kind = 3;
     head.size = 0xcf;
     for (i = 0; i < 5; i++) {
-      txt_Format(tmp, (intptr_t)"%s", 0x16b7 + i);
+      txt_Format(tmp, (intptr_t)"%s", TXT_TALENTE + i);
       strncpy(head.titles[i], tmp, 0x18);
       head.titles[i][0x17] = 0;
     }
@@ -8891,18 +8895,24 @@ void he_RunRanking(AIJOB *e) {
       memcpy(line.skills, c->skills, 5);
       strncpy(line.name, c->name, 0x18);
       line.name[0x17] = 0;
-      txt_Format(tmp, (intptr_t)"%s", (c->sex != 0 ? 0x18f : 0x130) + c->jobId);
+      txt_Format(tmp, (intptr_t)"%s",
+                 (c->sex != 0 ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
+                     c->jobId);
       strncpy(line.job, tmp, 0x20);
       line.job[0x1f] = 0;
-      txt_Format(tmp, (intptr_t)"%s", (c->sex != 0 ? 0x11e : 0x114) + c->level);
+      txt_Format(tmp, (intptr_t)"%s",
+                 (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                     c->level);
       strncpy(line.rank, tmp, 0x20);
       line.job[0x1f] = 0; /* sic: the original ends job again, not rank */
       txt_Format(tmp, (intptr_t)"%s",
-                 (c->sex != 0 ? 0x27b : 0x253) + c->officeKind);
+                 (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                     c->officeKind);
       strncpy(line.office, tmp, 0x24);
       line.office[0x23] = 0;
       txt_Format(tmp, (intptr_t)"%s",
-                 (c->sex != 0 ? 0x27b : 0x253) + c->secondOffice);
+                 (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                     c->secondOffice);
       strncpy(line.office2, tmp, 0x24);
       line.office2[0x23] = 0;
       udp_Send((char *)&line, line.size);
@@ -9813,19 +9823,19 @@ void he_RunOfficeAward(AIJOB *e) {
       snd_QueueVoice(-7, 0, "FanfarePositivHeldenhaftLang", 0, 100);
       snd_QueueVoice(-7, 0, voice, 0, 100);
       if (a->awardOffice == 0x25) {
-        officeNews = 0x42ab;
+        officeNews = TXT_NEW_AMT_REICHSKANZLER;
         if (c->sex == 1)
           strcpy(voice, "_VERLEIHUNG_REICHSAMT_WEIBLICH_HS_00");
         else
           strcpy(voice, "_VERLEIHUNG_REICHSAMT_MAENNLICH_HS_00");
       } else if (a->awardOffice == 0x24) {
-        officeNews = 0x42af;
+        officeNews = TXT_NEW_AMT_GRAUE_EMINENZ;
         if (c->sex == 1)
           strcpy(voice, "_VERLEIHUNG_REICHSAMT_WEIBLICH_HS_02");
         else
           strcpy(voice, "_VERLEIHUNG_REICHSAMT_MAENNLICH_HS_02");
       } else if (a->awardOffice == 0x23) {
-        officeNews = 0x42ad;
+        officeNews = TXT_NEW_AMT_REICHSMARSCHALL;
         if (c->sex == 1)
           strcpy(voice, "_VERLEIHUNG_REICHSAMT_WEIBLICH_HS_01");
         else
@@ -9838,11 +9848,11 @@ void he_RunOfficeAward(AIJOB *e) {
     } else {
       officeNews = 0;
       if (a->awardOffice == 0x25)
-        officeNews = 0x42ac;
+        officeNews = TXT_NEW_AMT_REICHSKANZLER + 1;
       else if (a->awardOffice == 0x24)
-        officeNews = 0x42b0;
+        officeNews = TXT_NEW_AMT_GRAUE_EMINENZ + 1;
       else if (a->awardOffice == 0x23)
-        officeNews = 0x42ae;
+        officeNews = TXT_NEW_AMT_REICHSMARSCHALL + 1;
       io_PrintText(officeNews, c->id,
                    c->sex == 0 ? 0x253 : a->awardOffice + 0x27b);
     }
@@ -10850,8 +10860,8 @@ void he_TransportFromHome(AIJOB *e) {
         txt_Format(text, TXT_NEV_TRANSPORT_STADTLOCATION);
       else {
         if (bt->kind != 0x1d && bt->kind != 0x1f)
-          txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_ZU_HAUSE, 1, 0x1c39, from,
-                     to->owner, to);
+          txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_ZU_HAUSE, 1,
+                     TXT_NEV_TRANSPORT_ISTSIND, from, to->owner, to);
         else if (gm_IsType10(to) != 0)
           txt_Format(text, TXT_NEV_TRANSPORT_STADTLOCATION);
         else
@@ -10918,7 +10928,8 @@ void he_TransportToHome(AIJOB *e) {
   } else if (sv_IsCartAtDoor(tr, to) != 0) {
     t->transportRoute = cm_SendCartRoute(to->id, guards->id, tr->objId);
     if (to->type == 0x47) {
-      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1, 0x1c39,
+      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
+                 TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlots[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
@@ -10926,7 +10937,8 @@ void he_TransportToHome(AIJOB *e) {
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
     } else if (from->type == 0x47) {
-      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1, 0x1c39,
+      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
+                 TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlots[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
@@ -10945,8 +10957,8 @@ void he_TransportToHome(AIJOB *e) {
       else
         quick[0] = 0;
       if (bt->kind != 0x1d && bt->kind != 0x1f)
-        txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1, 0x1c39,
-                   to->owner, to);
+        txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1,
+                   TXT_NEV_TRANSPORT_ISTSIND, to->owner, to);
       else {
         icon = 0x608;
         if (gm_IsType10(to) != 0)
@@ -11152,7 +11164,8 @@ void he_TransportHomeHome(AIJOB *e) {
       cm_SendChrWalkTo(tr->objId, px, pz, u);
     cm_SendSetField(tr->objId, 0x13, 1, 0, 0x40);
     if (to->type == 0x47) {
-      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1, 0x1c39,
+      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
+                 TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlots[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
@@ -11160,7 +11173,8 @@ void he_TransportHomeHome(AIJOB *e) {
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
     } else if (from->type == 0x47) {
-      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1, 0x1c39,
+      txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
+                 TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlots[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
@@ -11178,8 +11192,8 @@ void he_TransportHomeHome(AIJOB *e) {
       else
         quick[0] = 0;
       if (bt->kind != 0x1d && bt->kind != 0x1f)
-        txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1, 0x1c39,
-                   to->owner, to);
+        txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1,
+                   TXT_NEV_TRANSPORT_ISTSIND, to->owner, to);
       else if (gm_IsType10(to) != 0)
         txt_Format(text, TXT_NEV_TRANSPORT_STADTLOCATION);
       else
@@ -12028,9 +12042,10 @@ void he_RunHerbGathering(AIJOB *e) {
         m = gm_FindCharacterByMaster(b);
         if (got != 0) {
           cm_SendExSellObject(o->objId, -1, h->herbsGood, got, ai_OwnPlayer, 0);
-          txt_Format(text, TXT_MN_KRAEUTER_EVENT_GEFUNDEN, 0x17fd, b);
+          txt_Format(text, TXT_MN_KRAEUTER_EVENT_GEFUNDEN,
+                     TXT_MN_KRAEUTER_INFOZEILE, b);
           txt_Format(line, TXT_MN_KRAEUTER_EVENT_GEFUNDEN + 1, got,
-                     h->herbsGood * 2 + 0x9a8);
+                     h->herbsGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           strcat(text, line);
           if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
               (m == 0 || (m->flags1b4 & 1) == 0))
@@ -12038,7 +12053,8 @@ void he_RunHerbGathering(AIJOB *e) {
                                    b->id, h->herbsRoom, 0, 0);
           break;
         }
-        txt_Format(text, TXT_MN_KRAEUTER_EVENT_GEFUNDEN_KEIN_PLATZ, 0x17fd, b);
+        txt_Format(text, TXT_MN_KRAEUTER_EVENT_GEFUNDEN_KEIN_PLATZ,
+                   TXT_MN_KRAEUTER_INFOZEILE, b);
         if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
             (m == 0 || (m->flags1b4 & 1) == 0))
           he_MessageBoxQuickjump(ai_Chars[e->chr].netId, -1, text, 0, 0x5ec,
@@ -12136,9 +12152,10 @@ void he_RunAnimalHunt(AIJOB *e) {
       rate = gm_BuildingSkill(b, 0xb, 1) * 0.01 + 1.0;
       amount = (int)((util_Random(5) + 5) * rate);
       cm_SendExSellObject(o->objId, -1, h->huntGood, amount, ai_OwnPlayer, 0);
-      txt_Format(text, TXT_MN_GETIER_EVENT_GEFUNDEN, 0x1805, b);
+      txt_Format(text, TXT_MN_GETIER_EVENT_GEFUNDEN, TXT_MN_GETIER_INFOZEILE,
+                 b);
       txt_Format(line, TXT_MN_GETIER_EVENT_GEFUNDEN + 1, amount,
-                 h->huntGood * 2 + 0x9a8);
+                 h->huntGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       strcat(text, line);
       if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
           (m == 0 || (m->flags1b4 & 1) == 0)) {
@@ -13953,7 +13970,9 @@ void he_RunMasterExamNotice(AIJOB *ev) {
                          group - 13, 0);
         }
       }
-      io_PrintText(TXT_BERUF_ANNOUNCE, c->id, left + 0x1556, group + text, 4);
+      io_PrintText(TXT_BERUF_ANNOUNCE, c->id,
+                   left + (TXT_PROZESS_7_STRAFEN_HINRICHTUNGSART + 4),
+                   group + text, 4);
     }
     ev->stage++;
     return;
@@ -14034,7 +14053,7 @@ void he_RunMasterExamPassed(AIJOB *e) {
     d2_SetForm(e->slot->win, 0);
     d2_CentreViewWindows(e->slot->win);
     c = gm_FindChar(e->ownerCh);
-    sexText = (c->sex != 0 ? 0x5f : 0) + 0x130;
+    sexText = (c->sex != 0 ? 0x5f : 0) + TXT_BERUFE_MAENNLICH;
     group = gm_TitleGroup(x->examPassJob);
     left = gm_TitlesLeft(x->examPassJob) + 1;
     d2_SetForm(e->slot->win, 1);
@@ -16767,7 +16786,7 @@ void he_RunAttack(AIJOB *ev) {
     }
     home = gm_BuildQuery(1, 1, ev->raidStart);
     b = gm_BuildQuery(1, 1, ev->raidTarget);
-    role = cm_FightRole(home) + 0x1125;
+    role = cm_FightRole(home) + TXT_K_ALLGEMEIN_ORGAS;
     txt_Format(text, TXT_K_B2B_EVENT_ANGREIFER_TARNUNG_NICHT_DURCHSCHAUT, role,
                b->owner, b, role);
     he_MessageBoxQuickjump(ai_Chars[ev->chr].netId, -1, text, 0, 0x5f0, b->id,

@@ -689,7 +689,7 @@ void ai_UpdateResourceColumns(int win, int part, int ncols, int unused) {
     } else {
       d2_LastWindow = ai_ProdColumns[c].amountWin;
       io_PrintText(TXT_M_HANDEL_ROHSTOFF_SUCHEN_TEXT + 1, amount, 0x51e,
-                   ai_ProdColumns[c].good * 2 + 0x9a8);
+                   ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     }
     d2_SetForm(win, part);
   }
@@ -866,14 +866,17 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
     if (ai_ProdColumns[c].selected < 0) {
       d2_LastWindow = ai_ProdColumns[c].amountWin;
       if (mode == 0)
-        io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", amount, 0x51e, 0xb8,
-                     ai_ProdColumns[c].good * 2 + 0x9a8);
+        io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", amount, 0x51e,
+                     TXT_M_HANDEL_PRODUKTION_ARBEITER_PRODUZIEREN,
+                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (mode == 1)
-        io_PrintText((intptr_t)"$C %i %ii %1s$A %1S ab", amount, 0x51e, 0xba,
-                     ai_ProdColumns[c].good * 2 + 0x9a8);
+        io_PrintText((intptr_t)"$C %i %ii %1s$A %1S ab", amount, 0x51e,
+                     TXT_M_HANDEL_PRODUKTION_ARBEITER_ABBAUEN,
+                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else
-        io_PrintText((intptr_t)"$C %i %ii %s zu$A %1S", amount, 0x51e, 0xbb,
-                     ai_ProdColumns[c].good * 2 + 0x9a8);
+        io_PrintText((intptr_t)"$C %i %ii %s zu$A %1S", amount, 0x51e,
+                     TXT_M_HANDEL_PRODUKTION_ARBEITER_VEREDELN,
+                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     } else if (missing != 0) {
       d2_Objs[ai_ProdColumns[c].inPics[ai_ProdColumns[c].selected]]
           .highlighted = 1;
@@ -883,7 +886,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
                        ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + 0x9a8);
+                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
@@ -896,7 +899,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
                        ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + 0x9a8);
+                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
@@ -908,12 +911,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
       if (ai_ProdColumns[c].need[ai_ProdColumns[c].selected] == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 3, 1,
                      ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
-                         0x9a8);
+                         TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 4,
                      ai_ProdColumns[c].need[ai_ProdColumns[c].selected],
                      ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
-                         0x9a8);
+                         TXT_OBJ_KEIN_OBJEKT_NAME);
       if (missing == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 5);
       else
@@ -927,7 +930,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
                        ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + 0x9a8);
+                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
@@ -940,7 +943,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
                        ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + 0x9a8);
+                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
@@ -952,12 +955,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
       if (ai_ProdColumns[c].need[ai_ProdColumns[c].selected] == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 3, 1,
                      ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
-                         0x9a8);
+                         TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 4,
                      ai_ProdColumns[c].need[ai_ProdColumns[c].selected],
                      ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
-                         0x9a8);
+                         TXT_OBJ_KEIN_OBJEKT_NAME);
     }
     d2_SetForm(win, part);
   }
@@ -4799,12 +4802,13 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
       d2_SetObjEnabled(buttons[i], 1);
       if (searches[i] == 1)
         txt_Format(text, TXT_MN_KRAEUTER_SUCHEN, searches[i],
-                   goods[i] * 2 + 0x9a8);
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (searches[i] > 1)
         txt_Format(text, TXT_MN_KRAEUTER_SUCHEN + 1, searches[i],
-                   goods[i] * 2 + 0x9a8);
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else
-        txt_Format(text, (intptr_t)"%s", goods[i] * 2 + 0x9a8);
+        txt_Format(text, (intptr_t)"%s",
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       d2_SetCaption(buttons[i], text);
     }
     if (d2_ClickedId != -1) {
@@ -4929,12 +4933,13 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
       d2_SetObjEnabled(buttons[i], 1);
       if (searches[i] == 1)
         txt_Format(text, TXT_MN_GETIER_FANGEN, searches[i],
-                   goods[i] * 2 + 0x9a8);
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (searches[i] > 1)
         txt_Format(text, TXT_MN_GETIER_FANGEN + 1, searches[i],
-                   goods[i] * 2 + 0x9a8);
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else
-        txt_Format(text, (intptr_t)"%s", goods[i] * 2 + 0x9a8);
+        txt_Format(text, (intptr_t)"%s",
+                   goods[i] * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       d2_SetCaption(buttons[i], text);
     }
     if (d2_ClickedId != -1) {
@@ -5500,7 +5505,7 @@ void ai_MistressWindow(AIBLD *bld) {
     }
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText((intptr_t)"$Z$[%s$]$N", 0x1a4e);
+    io_PrintText((intptr_t)"$Z$[%s$]$N", TXT_MN_GELIEBTE_INFOZEILE);
     io_PrintText(TXT_MN_GELIEBTE_MENU);
     for (i = 0; i < 4; i++) {
       AICHAR *ch = gm_FindChar(charIds[i]);
@@ -5611,9 +5616,10 @@ void ai_MasterExamWindow(AIBLD *bld) {
   served = gm_TitlePeriodServed(ai_PlayerId, &left);
   exam = he_FindEvent(2, 2, ai_PlayerId, 0, 0x26);
   if (exam == 0 && served >= 1.0 && next <= 6) {
-    title = ch->sex != 0
-                ? 0x18f
-                : 0x130; /* the job titles' texts: 0x130.., female 0x18f.. */
+    title =
+        ch->sex != 0
+            ? TXT_BERUFE_WEIBLICH
+            : TXT_BERUFE_MAENNLICH; /* the job titles' texts: 0x130.., female 0x18f.. */
 
     gm_TitleGroup(ch->jobId);
     d2_SetForm(win, 1);
@@ -5629,9 +5635,9 @@ void ai_MasterExamWindow(AIBLD *bld) {
     io_PrintText(TXT_BERUF_TRAINING_UEBERSCHRIFT);
     d2_SetForm(win, 2);
     if (ch->sex != 0)
-      title = 0x18f;
+      title = TXT_BERUFE_WEIBLICH;
     else
-      title = 0x130;
+      title = TXT_BERUFE_MAENNLICH;
     io_PrintText(TXT_BERUF_TRAINING_IM_TRAINING, ch->id, ch->jobId - 1 + title);
   } else if (next >= 7) {
     d2_SetForm(win, 1);
@@ -6687,7 +6693,8 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
         if (cur[i] == -1)
           txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO + 1);
         else
-          txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO, law[i] * 5 + 0x13fd,
+          txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO,
+                     law[i] * 5 + TXT_STADTGESETZE_RECHTSPRECHUNG_HAERTE_NAME,
                      vals[i]);
         ai_LeftAlignedText(text, half, y, 0xf0, 0x54);
       }
@@ -6795,7 +6802,8 @@ void ai_DarkCornerBuy(AIBLD *bld, AIOBJ *corner) {
         if (cur[i] == -1)
           txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO + 1);
         else
-          txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO, law[i] * 5 + 0x13fd,
+          txt_Format(text, TXT_MN_DUNKLE_ECKE_INFO,
+                     law[i] * 5 + TXT_STADTGESETZE_RECHTSPRECHUNG_HAERTE_NAME,
                      vals[i]);
         ai_LeftAlignedText(text, half, y, 0xf0, 0x54);
       }
@@ -7784,7 +7792,8 @@ void ai_CreditReleaseWindow(AIBLD *bank) {
   stock = gm_SumSlotAmounts(bank->objList, ai_OwnPlayer);
   d2_SetForm(win, 2);
   text = io_PrintText(TXT_MN_KREDITE_GEBER_FREIGABE + 1,
-                      ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+                      ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                          TXT_OBJ_KEIN_OBJEKT_NAME);
   interestCtl = d2_GetWinObj(win, 2, text);
   moneyCtl = d2_GetWinObj(win, 2, text + 1);
   d2_SetObjValue(interestCtl, 5, 0x28, bank->interest);
@@ -7900,7 +7909,8 @@ void ai_CreditGiverWindow(AIBLD *bank) {
       }
       d2_SetForm(win, 2);
       io_PrintText(TXT_MN_KREDITE_GEBER_ANZEIGE_PERSONEN,
-                   ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+                   ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                       TXT_OBJ_KEIN_OBJEKT_NAME);
       if (count == 0)
         io_PrintText(TXT_NIEMAND);
       gm_SortCharsByName(count, borrowers, 0);
@@ -8221,7 +8231,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
   io_PrintText(TXT_MN_GELDWECHSEL_NEHMER_UEBERSCHRIFT);
   d2_SetForm(win, 2);
   io_PrintText(TXT_MN_GELDWECHSEL_NEHMER_EINLEITUNG, bank->messengerFee,
-               ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8,
+               ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                   TXT_OBJ_KEIN_OBJEKT_NAME,
                bank->exchangeFee);
   d2_CopyCaption(txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_START]);
   d2_SetPointerSprite(0, 0);
@@ -8246,7 +8257,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
     if (picked != -1) {
       if (d2_CaptionCopy[0] == 0 || side == 0) {
         txt_Format(text, TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ACTION + 2,
-                   bankRows[picked].value, bankRows[picked].good * 2 + 0x9a8);
+                   bankRows[picked].value,
+                   bankRows[picked].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         d2_CopyCaption(text);
       }
       side = 1;
@@ -8255,7 +8267,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
                                              ownRows, win, 4, 1)) != -1) {
       if (d2_CaptionCopy[0] == 0 || side == 0) {
         txt_Format(text, TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ACTION,
-                   ownRows[picked].value, ownRows[picked].good * 2 + 0x9a8);
+                   ownRows[picked].value,
+                   ownRows[picked].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         d2_CopyCaption(text);
       }
       side = 2;
@@ -8335,7 +8348,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
           }
           if (gm_CurrencyFactor(ownRows[idx].available, sold) < value) {
             txt_Format(text, TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS + 1,
-                       sold * 2 + 0x9a8);
+                       sold * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             d2_CopyCaption(text);
           } else {
             paid = value;
@@ -8391,7 +8404,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
           if (gm_CurrencyFactor(ownRows[sel].available, sold) < value) {
             /* the original names the good of the own row at the clicked bank row's index */
             txt_Format(text, TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS + 1,
-                       ownRows[idx].good * 2 + 0x9a8);
+                       ownRows[idx].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             sv_SetStatusText(text);
           } else {
             gm_CurrencyFactor(amount, sold);
@@ -8487,7 +8500,8 @@ int ai_MoneyMessengerWindow(AIBLD *bank, int good, int amount,
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_GELDWECHSEL_GEBER_OPTIONEN_GELDBOTE, amount,
-               good * 2 + 0x9a8, ai_PlayerSlots[player].name, player);
+               good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, ai_PlayerSlots[player].name,
+               player);
   while (sv_RunFrame(ai_MoneyMessengerWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickedId == 1)
       sv_PopRequest = 1;
@@ -9884,7 +9898,8 @@ int ai_OfficeApplicantsWindow(AICHAR *me, unsigned int office) {
           d2_CentreViewWindows(win);
           d2_SetPointerSprite(0, 0);
           d2_SetForm(win, 1);
-          io_PrintText(TXT_MN_RATHAUS_BEWERBEN_NEW1, office + 0x253);
+          io_PrintText(TXT_MN_RATHAUS_BEWERBEN_NEW1,
+                       office + TXT_AEMTER_MAENNLICH);
           d2_SetForm(win, 3);
           sv_ButtonRow(d2_LastWindow, 0, outs, 3,
                        txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_CMD0],
@@ -10000,9 +10015,10 @@ void ai_OfficeApplicationWindow(void) {
       d2_RemoveWindowObjects(d2_LastWindow, 1);
       io_PrintText(TXT_MN_RATHAUS_BEWERBEN_MENUE);
       for (i = 0; i < count; i++)
-        ctls[i] = d2_GetWinObj(win, 1,
-                               io_PrintText(TXT_MN_RATHAUS_BEWERBEN_MENUE + 3,
-                                            list[i].kind + 0x253));
+        ctls[i] =
+            d2_GetWinObj(win, 1,
+                         io_PrintText(TXT_MN_RATHAUS_BEWERBEN_MENUE + 3,
+                                      list[i].kind + TXT_AEMTER_MAENNLICH));
       for (i = count; i < 6; i++)
         ctls[i] = -1;
       changed = 0;
@@ -10129,7 +10145,8 @@ void ai_GuildCashPayWindow(AIBLD *bld) {
     int limit;
 
     text = io_PrintText(TXT_MN_ZUNFTHAUS_GILDENKASSE_MENUE + 1,
-                        ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+                        ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                            TXT_OBJ_KEIN_OBJEKT_NAME);
     ai_AmountLimit(0x640, worth, 0x20, &limit);
     d2_SetObjValue(d2_GetWinObj(win, 1, text),
                    gm_ConvertMoney(0x640, ai_OwnPlayer),
@@ -10190,9 +10207,9 @@ int ai_GuildGiftCallback(AIBLD *place, AIBLD *bld) {
   io_PrintText(TXT_ZM_AUFWIEGELN_UEBERSCHRIFT);
   d2_SetForm(win, 2);
   if (ai_Chars[ai_PlayerId].sex == 0)
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   text = io_PrintText(TXT_ZM_AUFWIEGELN_MENUE, id, 5, fee, bld->owner, bld);
   giveBtn = d2_GetWinObj(win, 2, text);
   cancelBtn = d2_GetWinObj(win, 2, text + 1);
@@ -10290,9 +10307,9 @@ void ai_GuildLevel1Window(AIBLD *building) {
   d2_Objs[icons[0]].highlighted = 1;
   d2_SetForm(win, 3);
   if (ai_Chars[ai_PlayerId].sex == 0)
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, 0x1649);
   d2_SetForm(win, 4);
   sv_ButtonRow(d2_LastWindow, 0, buttons, 3, txt_Ptrs[TXT_ZM_PREIS_MENUE + 1],
@@ -10326,9 +10343,9 @@ void ai_GuildLevel1Window(AIBLD *building) {
             d2_SetForm(win, 3);
             io_PrintText((intptr_t)"$C");
             if (ai_Chars[ai_PlayerId].sex == 0)
-              id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+              id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
             else
-              id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+              id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
             io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, i + 0x1649);
             break;
           }
@@ -10362,9 +10379,9 @@ int ai_GuildLevel3RequestCB(AICHAR *pick, int n) {
   io_PrintText(TXT_ZM_POLITIK_PARFUMEUR_INFOZEILE);
   d2_SetForm(win, 2);
   if (ai_Chars[ai_PlayerId].sex == 0)
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   io_PrintText(TXT_ZM_POLITIK_PARFUMEUR_MENUE, id, 8, pick->id);
   for (;;) {
     if (dm_L.rup != 0)
@@ -10404,9 +10421,9 @@ void ai_GuildLevel2RequestCB(int column) {
   io_PrintText(TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_INFOZEILE);
   d2_SetForm(win, 2);
   if (ai_Chars[ai_PlayerId].sex == 0)
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   io_PrintText(TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MENUE, id, 8,
                column + 0x1663);
   for (;;) {
@@ -10447,9 +10464,9 @@ void ai_GuildLevel3PowerCB(int column) {
   io_PrintText(TXT_ZM_POLITIK_STEINMETZ_INFOZEILE);
   d2_SetForm(win, 2);
   if (ai_Chars[ai_PlayerId].sex == 0)
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x253;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
-    id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
+    id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   io_PrintText(TXT_ZM_POLITIK_STEINMETZ_MENUE, id, 8, column + 0x1663);
   for (;;) {
     if (dm_L.rup != 0)
@@ -10537,11 +10554,11 @@ void ai_GuildLevel3Listener(AIBLD *building, AIOBJ *room) {
 
   c = ai_Chars[ai_PlayerId].secondOffice;
   if (c == 0x1e)
-    id = 0x167c;
+    id = TXT_ZM_POLITIK_PARFUMEUR_INFOZEILE;
   else if (c == 0x1f || c == 0x21)
-    id = 0x166a;
+    id = TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_INFOZEILE;
   else if (c == 0x20)
-    id = 0x1674;
+    id = TXT_ZM_POLITIK_STEINMETZ_INFOZEILE;
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_GuildLevel2Listener, 0x67fff) != 0) {
     kasse = sv_RegisterNamePlate(
@@ -10627,12 +10644,15 @@ void ai_DonationWindow(AIBLD *bld) {
   io_PrintText(TXT_MN_SPENDENKAESTCHEN_MENU);
   if (!ok) {
     io_PrintText(TXT_MN_SPENDENKAESTCHEN_MENU + 1, ai_PlayerId,
-                 ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+                 ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                     TXT_OBJ_KEIN_OBJEKT_NAME);
   } else {
     int amount;
 
     v = io_PrintText(TXT_MN_SPENDENKAESTCHEN_MENU + 2, ai_PlayerId, bld->owner,
-                     0x48c, ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+                     TXT_RELIGION_KATHOLIKEN,
+                     ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                         TXT_OBJ_KEIN_OBJEKT_NAME);
     ai_AmountLimit(least, money, 0x20, &amount);
     slider = d2_GetWinObj(win, 1, v);
     d2_SetObjValue(slider, gm_ConvertMoney(least, ai_OwnPlayer),
@@ -10666,7 +10686,8 @@ void ai_DonationWindow(AIBLD *bld) {
               cm_SendRelations(ai_Chars[ai_PlayerId].netId, ai_Chars[i].netId,
                                (int)rel, 1);
           }
-          txt_Format(text, (intptr_t)"%s%s", 0x1986, 0x198a);
+          txt_Format(text, (intptr_t)"%s%s", TXT_MN_SPENDENKAESTCHEN_MENU,
+                     TXT_MN_SPENDENKAESTCHEN_MENU + 4);
           sv_MessageBox((intptr_t)text, 0);
           sv_PopRequest = 1;
         }
@@ -10841,7 +10862,9 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
                 he_ShowNews(c->netId, -1, buf, 0, 0x5fe, 0);
             }
             txt_Format(buf, TXT_MN_BESITZERTAUFE_FB_ICH,
-                       (ai_Time.year >= 0x75 ? 0x197c : 0x197a) + faith);
+                       (ai_Time.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517
+                                             : TXT_MN23_TAUFE_SUB) +
+                           faith);
             sv_MessageBox((intptr_t)buf, 0);
             sv_PopRequest = 1;
           }
@@ -10868,8 +10891,10 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(TXT_MN_TAUFE_MENU, me->id, price,
-               (ai_Time.year >= 0x75 ? 0x197c : 0x197a) + owner->faith);
+  io_PrintText(
+      TXT_MN_TAUFE_MENU, me->id, price,
+      (ai_Time.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517 : TXT_MN23_TAUFE_SUB) +
+          owner->faith);
   d2_SetForm(win, 2);
   textId = io_PrintText(TXT_MN_TAUFE_MENU + 1);
   convertBtn = d2_GetWinObj(win, 2, textId);
@@ -10892,7 +10917,9 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
             he_ShowNews(owner->netId, -1, buf, 0, 0x5ff, 0);
           }
           txt_Format(buf, TXT_MN_TAUFE_FB,
-                     (ai_Time.year >= 0x75 ? 0x197c : 0x197a) + owner->faith);
+                     (ai_Time.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517
+                                           : TXT_MN23_TAUFE_SUB) +
+                         owner->faith);
           sv_MessageBox((intptr_t)buf, 0);
           sv_PopRequest = 1;
         }
@@ -11203,7 +11230,7 @@ void ai_SermonWindow(AIBLD *bld) {
         d2_RemoveWindowObjects(d2_LastWindow, 1);
         io_PrintText((intptr_t)"$C");
         io_PrintText(TXT_MN_GOTTESDIENST_INIT_KANZEL_THEMA_BESTIMMT, &ev->end,
-                     sermon->sermon.text1 + 0x1990,
+                     sermon->sermon.text1 + TXT_MN_GOTTESDIENST_INIT_A,
                      sermon->sermon.text2 + 0x1998, priest->id);
         row.x = d2_LastWindowPtr->w / 2 - d2_Pics[0x5da].w / 2;
         row.y = 0xc3;

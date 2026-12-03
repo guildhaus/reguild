@@ -551,10 +551,12 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
   d2_SetForm(win, 1);
   io_PrintText(TXT_M0_PERSOENLICH_VORNAME, town);
   firstIn = d2_GetWinObj(win, 1,
-                         io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1, 0x1ad2));
+                         io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1,
+                                      TXT_M0_PERSOENLICH_VORNAME_SUB0));
   d2_SetForm(win, 2);
   familyIn = d2_GetWinObj(win, 2,
-                          io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2, 0x1ad3));
+                          io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2,
+                                       TXT_M0_PERSOENLICH_VORNAME_SUB1));
   d2_SetForm(win, 3);
   io_PrintText(TXT_M0_PERSOENLICH_GESCHLECHT);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,

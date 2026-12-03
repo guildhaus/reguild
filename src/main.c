@@ -717,7 +717,7 @@ int main_PlayerCountDialog(void) {
   d2_SetForm(form, 1);
   io_PrintText(TXT_M0_SPIELERANZAHL);
   d2_SetForm(form, 2);
-  io_PrintText((intptr_t)"%s$A%s", 0x7d, 0x7e);
+  io_PrintText((intptr_t)"%s$A%s", TXT_BUTTON_WEITER, TXT_BUTTON_ZURUECK);
   run = sv_RunFrame(main_PlayerCountDialog, 0x24087);
   while (run != 0) {
     if (dm_L.rup != 0)
@@ -1585,7 +1585,7 @@ int main_ChooseTalents(void) {
         i = 0;
         w = 0x1c;
         do {
-          io_PrintText((intptr_t)"%s:$N", i + 0x16b7);
+          io_PrintText((intptr_t)"%s:$N", i + TXT_TALENTE);
           sv_ValueBar(0xd2, w, fam.talent[i], 0x4d9);
           btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c,
                                      i * 0x25 + 0x1c, 0x519, d2_LastWindow);
@@ -2067,9 +2067,13 @@ int main_ChoosePlayer(int mask, int flag) {
   io_TownDisplayName(ai_CityName, txt);
   d2_SetForm(f, 1);
   io_PrintText(TXT_M0_PERSOENLICH_VORNAME, txt);
-  e1 = d2_GetWinObj(f, 1, io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1, 0x1ad2));
+  e1 = d2_GetWinObj(f, 1,
+                    io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 1,
+                                 TXT_M0_PERSOENLICH_VORNAME_SUB0));
   d2_SetForm(f, 2);
-  e2 = d2_GetWinObj(f, 2, io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2, 0x1ad3));
+  e2 = d2_GetWinObj(f, 2,
+                    io_PrintText(TXT_M0_PERSOENLICH_VORNAME + 2,
+                                 TXT_M0_PERSOENLICH_VORNAME_SUB1));
   d2_SetForm(f, 3);
   io_PrintText(TXT_M0_PERSOENLICH_GESCHLECHT);
   sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
@@ -2253,13 +2257,17 @@ int main_ChooseHistory(void) {
   d2_CentreViewWindows(f);
   d2_SetForm(f, 0);
   if (ls_GetLanguage() != 0) {
-    h = io_PrintText(TXT_M0_HISTORIE, 0x1ac2, 0x1ac4, 0x1ac2, 0x1ac4, 1);
+    h = io_PrintText(TXT_M0_HISTORIE, TXT_M0_HISTORIE_MODUS,
+                     TXT_M0_HISTORIE_MODUS + 2, TXT_M0_HISTORIE_MODUS,
+                     TXT_M0_HISTORIE_MODUS + 2, 1);
     b0 = d2_GetWinObj(f, 0, h);
     b2 = d2_GetWinObj(f, 0, h + 1);
     grp = d2_CreateRadioGroup(3, b0, b2, d2_GetWinObj(f, 0, h + 2));
   } else {
-    h = io_PrintText(TXT_M0_HISTORIE, 0x1ac2, 0x1ac3, 0x1ac4, 0x1ac2, 0x1ac3,
-                     0x1ac4, 1);
+    h = io_PrintText(TXT_M0_HISTORIE, TXT_M0_HISTORIE_MODUS,
+                     TXT_M0_HISTORIE_MODUS + 1, TXT_M0_HISTORIE_MODUS + 2,
+                     TXT_M0_HISTORIE_MODUS, TXT_M0_HISTORIE_MODUS + 1,
+                     TXT_M0_HISTORIE_MODUS + 2, 1);
     b0 = d2_GetWinObj(f, 0, h);
     b1 = d2_GetWinObj(f, 0, h + 1);
     b2 = d2_GetWinObj(f, 0, h + 2);
@@ -2975,7 +2983,8 @@ void main_RundenBeginn(void) {
         do {
           t = gm_TitleJob(ch->id, k);
           if (gm_TitlesLeft(t) == 6) {
-            txt_Format(b4, TXT_BERUF_BONUS_AP, rec->jobByGroup[k] + 0x130);
+            txt_Format(b4, TXT_BERUF_BONUS_AP,
+                       rec->jobByGroup[k] + TXT_BERUFE_MAENNLICH);
             e = (char *)he_AddApEvent(ch->id, b4, 1, 0);
             if (e != 0)
               *e = *e - 1;
@@ -3000,7 +3009,7 @@ void main_RundenBeginn(void) {
       m = ai_InventoryHas(ch, 0x2c4) != 0;
       if ((ch->flags1cc & 0x100000) != 0) {
         if (m == 0) {
-          txt_Format(b3, TXT_RB_AP_ANSCHLAG, 0xf18);
+          txt_Format(b3, TXT_RB_AP_ANSCHLAG, TXT_OBJ_TRAUMGIFT_NAME);
           e = (char *)he_AddApEvent(ch->id, b3, -3, 0);
           if (e != 0)
             *e = *e - 1;
@@ -3009,7 +3018,7 @@ void main_RundenBeginn(void) {
       }
       if ((ch->flags1cc & 0x200000) != 0) {
         if (m == 0) {
-          txt_Format(b0, TXT_RB_AP_ANSCHLAG, 0xf2c);
+          txt_Format(b0, TXT_RB_AP_ANSCHLAG, TXT_OBJ_LAEHMUNGSGIFT_NAME);
           e = (char *)he_AddApEvent(ch->id, b0, -8, 0);
           if (e != 0)
             *e = *e - 1;
@@ -3205,7 +3214,7 @@ void main_EndRound(void) {
     } while (k < 0x100);
     k = 0;
     while (carry.goods[k].good != 0 && k < 9) {
-      io_PrintText(TXT_PANEL_AP + 4, carry.goods[k].good + 0x253,
+      io_PrintText(TXT_PANEL_AP + 4, carry.goods[k].good + TXT_AEMTER_MAENNLICH,
                    carry.goods[k].amount);
       k++;
     }
@@ -3618,7 +3627,8 @@ void main_RoundReport(void) {
     if (ai_Chars[ai_PlayerId].officeKind != 0 ||
         ai_Chars[ai_PlayerId].secondOffice != 0) {
       gm_CharacterWages(ai_PlayerId, 0, &wages);
-      t = ai_Chars[ai_PlayerId].sex != 0 ? 0x27b : 0x253;
+      t = ai_Chars[ai_PlayerId].sex != 0 ? TXT_AEMTER_WEIBLICH
+                                         : TXT_AEMTER_MAENNLICH;
       if (ai_Chars[ai_PlayerId].officeKind != 0)
         io_PrintText(TXT_ARM_EINKOMMEN, ai_Chars[ai_PlayerId].officeKind + t,
                      wages.amount);
@@ -3635,7 +3645,8 @@ void main_RoundReport(void) {
       do {
         if (inc.kind[i] == 0)
           break;
-        io_PrintText((intptr_t)"$L%s %i%%:$R-%T$A", inc.kind[i] + 0x1f64,
+        io_PrintText((intptr_t)"$L%s %i%%:$R-%T$A",
+                     inc.kind[i] + TXT_STATISTIK_RUNDEN_ENDE_STEUERN,
                      inc.rate[i], inc.amount[i]);
         t = inc.amount[i];
         net -= t;

@@ -123,54 +123,55 @@ G13TYPE *ai_FindMissionType(int kind, G13TYPE *after) {
 
 const int ai_MissionTypeCount =
     48; /* 0x5edbb0, the number of mission types (ai_MissionTypes[48]); no reader in the surviving code (the loops use the immediate 48). Owner and name a guess: the first named .rdata after hmt.c's literals 0x5edba8 / 0x5edbac, before rmsg.c's literals 0x5edbb8; hst.c and mission.c have no .rdata of their own, and 48 is this unit's count */
-G13TYPE ai_MissionTypes[48] = {{0, -1, -1, -1, -1, -1, -1},
-                               {1, 0, 6913, 3, 3, 10000, -1},
-                               {2, 0, 6916, 4, 4, 4, -1},
-                               {3, 0, 6919, 17, 2, 3, 2880},
-                               {4, 0, 6922, 1, 1, 3, 4},
-                               {5, 1, 6925, 0, 14, 40000, -1},
-                               {6, 1, 6928, 3, 18, 30000, -1},
-                               {7, 1, 6931, 19, 19, 6, -1},
-                               {8, 1, 6934, 9, 9, 5, 7200},
-                               {9, 1, 6937, 16, 16, 2, 6},
-                               {10, 1, 6940, 2, 17, 4, 2880},
-                               {11, 1, 6943, 12, 12, 3, -1},
-                               {12, 1, 6946, 10, 10, 3, -1},
-                               {13, 2, 6949, 14, 14, 75000, -1},
-                               {14, 2, 6952, 18, 18, 60000, -1},
-                               {15, 2, 6955, 5, 5, 13, 5760},
-                               {16, 2, 6958, 6, 6, 14, 5760},
-                               {17, 2, 6961, 7, 7, 19, 5760},
-                               {18, 2, 6964, 8, 8, 20, 5760},
-                               {19, 2, 6967, 23, 23, 3, 4},
-                               {20, 2, 6970, 11, 21, 40000, -1},
-                               {21, 3, 6973, 14, 14, 150000, -1},
-                               {22, 3, 6976, 18, 18, 125000, -1},
-                               {24, 3, 6982, 17, 17, 5, 14400},
-                               {25, 3, 6985, 21, 33, 90000, -1},
-                               {26, 3, 6988, 22, 34, 70000, -1},
-                               {27, 3, 6991, 35, 35, 80000, -1},
-                               {28, 3, 6994, 25, 37, 4, -1},
-                               {29, 3, 6997, 29, 29, 4, 6},
-                               {30, 4, 7000, 27, 27, 250000, -1},
-                               {31, 4, 7003, 28, 28, 200000, -1},
-                               {32, 4, 7006, 18, 18, 175000, -1},
-                               {33, 4, 7009, 30, 30, 6, 6},
-                               {34, 4, 7012, 31, 31, 25, 4320},
-                               {35, 4, 7015, 32, 32, 26, 4320},
-                               {36, 4, 7018, 33, 33, 150000, -1},
-                               {37, 4, 7021, 34, 34, 125000, -1},
-                               {38, 4, 7024, 36, 36, -1, -1},
-                               {39, 4, 7027, 37, 25, 0, -1},
-                               {40, 4, 7030, 38, 38, 5, -1},
-                               {41, 4, 7033, 39, 39, 90, -1},
-                               {43, 5, 7039, 41, 41, 18, -1},
-                               {44, 5, 7042, 42, 42, 3, 8640},
-                               {45, 5, 7045, 43, 43, 0, -1},
-                               {46, 5, 7048, 44, 44, 500, 1440},
-                               {47, 5, 7051, 45, 45, 60, 0},
-                               {48, 5, 7054, 47, 46, 0, -1},
-                               {49, 5, 7057, 46, 47, 0, -1}}; /* 0x601f88 */
+G13TYPE ai_MissionTypes[48] = {
+    {0, -1, -1, -1, -1, -1, -1},
+    {1, 0, TXT_M3_LV1_MAGNAT, 3, 3, 10000, -1},
+    {2, 0, TXT_M3_LV1_BERUF, 4, 4, 4, -1},
+    {3, 0, TXT_M3_LV1_TITEL, 17, 2, 3, 2880},
+    {4, 0, TXT_M3_LV1_TALENTE, 1, 1, 3, 4},
+    {5, 1, TXT_M3_LV2_VERMOEGEN, 0, 14, 40000, -1},
+    {6, 1, TXT_M3_LV2_MAGNAT, 3, 18, 30000, -1},
+    {7, 1, TXT_M3_LV2_BERUF, 19, 19, 6, -1},
+    {8, 1, TXT_M3_LV2_BAUHERR, 9, 9, 5, 7200},
+    {9, 1, TXT_M3_LV2_TALENTE, 16, 16, 2, 6},
+    {10, 1, TXT_M3_LV2_TITEL, 2, 17, 4, 2880},
+    {11, 1, TXT_M3_LV2_ERPRESSUNG, 12, 12, 3, -1},
+    {12, 1, TXT_M3_LV2_EXPANSION, 10, 10, 3, -1},
+    {13, 2, TXT_M3_LV3_VERMOEGEN, 14, 14, 75000, -1},
+    {14, 2, TXT_M3_LV3_MAGNAT, 18, 18, 60000, -1},
+    {15, 2, TXT_M3_LV3_AMT_RICHTER, 5, 5, 13, 5760},
+    {16, 2, TXT_M3_LV3_AMT_KAEMMERER, 6, 6, 14, 5760},
+    {17, 2, TXT_M3_LV3_AMT_PRAEFEKT, 7, 7, 19, 5760},
+    {18, 2, TXT_M3_LV3_AMT_INQUISITOR, 8, 8, 20, 5760},
+    {19, 2, TXT_M3_LV3_VERURTEILUNG, 23, 23, 3, 4},
+    {20, 2, TXT_M3_LV3_DUESTER, 11, 21, 40000, -1},
+    {21, 3, TXT_M3_LV4_VERMOEGEN, 14, 14, 150000, -1},
+    {22, 3, TXT_M3_LV4_MAGNAT, 18, 18, 125000, -1},
+    {24, 3, TXT_M3_LV4_TITEL, 17, 17, 5, 14400},
+    {25, 3, TXT_M3_LV4_DUESTER, 21, 33, 90000, -1},
+    {26, 3, TXT_M3_LV4_RAEUBER, 22, 34, 70000, -1},
+    {27, 3, TXT_M3_LV4_HAENDLER, 35, 35, 80000, -1},
+    {28, 3, TXT_M3_LV4_MILITAER, 25, 37, 4, -1},
+    {29, 3, TXT_M3_LV4_TALENTE, 29, 29, 4, 6},
+    {30, 4, TXT_M3_LV5_GELD, 27, 27, 250000, -1},
+    {31, 4, TXT_M3_LV5_GELD_2, 28, 28, 200000, -1},
+    {32, 4, TXT_M3_LV5_MAGNAT, 18, 18, 175000, -1},
+    {33, 4, TXT_M3_LV5_TITEL_WOHNSITZ, 30, 30, 6, 6},
+    {34, 4, TXT_M3_LV5_AMT_HOFRAT, 31, 31, 25, 4320},
+    {35, 4, TXT_M3_LV5_AMT_ERZBISCHOF, 32, 32, 26, 4320},
+    {36, 4, TXT_M3_LV5_DUESTER, 33, 33, 150000, -1},
+    {37, 4, TXT_M3_LV5_RAEUBER, 34, 34, 125000, -1},
+    {38, 4, TXT_M3_LV5_MONOPOL, 36, 36, -1, -1},
+    {39, 4, TXT_M3_LV5_MILITAER, 37, 25, 0, -1},
+    {40, 4, TXT_M3_LV5_HEIRAT, 38, 38, 5, -1},
+    {41, 4, TXT_M3_LV5_GLAUBE, 39, 39, 90, -1},
+    {43, 5, TXT_M4_MONOPOL_HANDWERK, 41, 41, 18, -1},
+    {44, 5, TXT_M4_MONOPOL_UMLAND, 42, 42, 3, 8640},
+    {45, 5, TXT_M4_ANARCHIE, 43, 43, 0, -1},
+    {46, 5, TXT_M4_EXITUS, 44, 44, 500, 1440},
+    {47, 5, TXT_M4_GROSSGRUNDBESITZER, 45, 45, 60, 0},
+    {48, 5, TXT_M4_STRAFGESETZE, 47, 46, 0, -1},
+    {49, 5, TXT_M4_GEGNER_GEBAEUDE, 46, 47, 0, -1}}; /* 0x601f88 */
 
 /* 0x4b3bd0, sets mission 0 (ai_Missions[0]): its owner and type, the time cleared */
 void ai_SetFirstMission(int owner, int type) {
@@ -326,8 +327,10 @@ int ai_ChooseMission(void) {
   view = d2_OpenForm(0, 0, "Menu\\CHOOSEHISTORY");
   d2_CentreViewWindows(view);
   d2_SetForm(view, 0);
-  first = io_PrintText(TXT_M0_AUFTRAEGE, 0x1ac7, 0x1ac8, 0x1ac9, 0x1aca, 0x1acb,
-                       0x1acc);
+  first = io_PrintText(TXT_M0_AUFTRAEGE, TXT_M0_AUFTRAEGE_MODUS,
+                       TXT_M0_AUFTRAEGE_MODUS + 1, TXT_M0_AUFTRAEGE_MODUS + 2,
+                       TXT_M0_AUFTRAEGE_MODUS + 3, TXT_M0_AUFTRAEGE_MODUS + 4,
+                       TXT_M0_AUFTRAEGE_MODUS + 5);
   o0 = d2_GetWinObj(view, 0, first);
   o1 = d2_GetWinObj(view, 0, first + 1);
   o2 = d2_GetWinObj(view, 0, first + 2);
@@ -1120,9 +1123,12 @@ void ai_MissionCompleteDialog(int id) {
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
   io_PrintText(TXT_M5_MASTER + 1, c->id);
-  o1 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b98));
-  o2 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b99));
-  o3 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b9a));
+  o1 =
+      d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE));
+  o2 = d2_GetWinObj(view, 1,
+                    io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 1));
+  o3 = d2_GetWinObj(view, 1,
+                    io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 2));
   d2_ClickedId = -1;
   do {
     if (d2_ClickedId != -1) {
@@ -1199,9 +1205,12 @@ void ai_MissionNextDialog(int id) {
   d2_SetForm(view, 1);
   io_PrintText(TXT_M5_MASTER, c->id);
   if (next > -1 && next < 4)
-    o1 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b98));
-  o2 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b99));
-  o3 = d2_GetWinObj(view, 1, io_PrintText(TXT_M5_MASTER + 2, 0x1b9a));
+    o1 = d2_GetWinObj(view, 1,
+                      io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE));
+  o2 = d2_GetWinObj(view, 1,
+                    io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 1));
+  o3 = d2_GetWinObj(view, 1,
+                    io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 2));
   d2_ClickedId = -1;
   flags = id | 0x80;
   do {

@@ -3487,7 +3487,7 @@ void sv_OpenBuildingPanel(AIBLD *b) {
     else
       io_PrintText((intptr_t)"$Z%s$A%s", name, b->type * 0xe + 0x48e);
   } else {
-    io_PrintText((intptr_t)"$Z%s$A%s", 0x870,
+    io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
                  ai_PlayerSlots[b->playerSlot].name);
   }
   d2_SetForm(sv_PanelForm, 0);
@@ -3553,13 +3553,15 @@ void sv_OpenItemPanel(AIOBJ *p) {
       b = ai_FallbackBuilding;
     if (b != 0) {
       if (b->name[0] != 0)
-        io_PrintText((intptr_t)"$Z%s$A>%s<$A%s", b->type * 0xe + 0x48e, b->name,
+        io_PrintText((intptr_t)"$Z%s$A>%s<$A%s",
+                     b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME, b->name,
                      p->type * 2 + 0x9a8);
       else
-        io_PrintText((intptr_t)"$Z%s$A%s", b->type * 0xe + 0x48e,
+        io_PrintText((intptr_t)"$Z%s$A%s",
+                     b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
                      p->type * 2 + 0x9a8);
     } else
-      io_PrintText((intptr_t)"$Z%s", p->type * 2 + 0x9a8);
+      io_PrintText((intptr_t)"$Z%s", p->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     d2_SetForm(sv_PanelForm, 0);
     d2_Objs[d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1, 0x48,
                           p->type + 0xdf, d2_LastWindow)]
@@ -3597,7 +3599,8 @@ void sv_OpenCartPanel(AIOBJ *c) {
   sv_PanelForm =
       d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_transporter");
   d2_SetForm(sv_PanelForm, 1);
-  io_PrintText((intptr_t)"$Z%2N1$A%s", owner->id, c->id * 2 + 0x9a8);
+  io_PrintText((intptr_t)"$Z%2N1$A%s", owner->id,
+               c->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetForm(sv_PanelForm, 0);
   x = ((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1;
   d2_Objs[d2_WinOpenPic(x, 0x30, c->id + 0xdf, d2_LastWindow)].interactive = 1;
@@ -3775,7 +3778,7 @@ void sv_RefreshPanel(void) {
         io_PrintText((intptr_t)"$Z%s$A%s", text,
                      sv_SelectedObject->type * 0xe + 0x48e);
     } else {
-      io_PrintText((intptr_t)"$Z%s$A%s", 0x870,
+      io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
                    ai_PlayerSlots[sv_SelectedObject->playerSlot].name);
     }
     d2_SetObjValue(sv_PanelHealthBar, 0, 100, level);
@@ -3960,7 +3963,8 @@ void sv_RefreshPanel(void) {
   d2_RemoveWindowObjects(d2_LastWindow, 1);
   if (sv_SelectedItem->job24 != 0 &&
       (bld = gm_BuildQuery(1, 1, sv_SelectedItem->job24->cartBld)) != 0)
-    io_PrintText((intptr_t)"$Y$Z%s", bld->type * 0xe + 0x48e);
+    io_PrintText((intptr_t)"$Y$Z%s",
+                 bld->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   load = gm_Query(sv_SelectedItem->list, 1, 0, 0x1dd);
   if (load == 0)
     return;

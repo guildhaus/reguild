@@ -450,7 +450,8 @@ int ai_OpenBuildingTooltip(int idx) {
   d2_CentreViewWindows(view);
   d2_SetForm(0, 1);
   if (bt->kind != 0xa)
-    io_PrintText(0x27, idx * 0xe + 0x48e, roman[bt->cap247]);
+    io_PrintText(0x27, idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
+                 roman[bt->cap247]);
   else
     io_PrintText(idx * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   d2_SetForm(0, 2);
@@ -547,7 +548,8 @@ int ai_OpenItemTooltip(int idx) {
     amount = item->need[k];
     if (id != 0) {
       d2_WinOpenPicStyled(0, slot * 0x16 + 0x28, id + 0xdf, d2_LastWindow, -2);
-      io_PrintText((intptr_t)"%i %s$N", amount, id * 2 + 0x9a8);
+      io_PrintText((intptr_t)"%i %s$N", amount,
+                   id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       slot++;
     }
   }
@@ -568,8 +570,8 @@ int ai_OpenItemTooltip(int idx) {
         d2_WinOpenPicStyled(6, slot * 0x16 + 0x28,
                             gm_BuildingItemGroups[i].key + 0x427, d2_LastWindow,
                             -2);
-        io_PrintText((intptr_t)"%s$N",
-                     gm_BuildingItemGroups[i].key * 0xe + 0x48e);
+        io_PrintText((intptr_t)"%s$N", gm_BuildingItemGroups[i].key * 0xe +
+                                           TXT_GEB_KEIN_GEBAEUDE_NAME);
         slot++;
       }
     }
@@ -616,7 +618,7 @@ int ai_OpenItemTooltip(int idx) {
   for (k = 0; k < n; k++) {
     id = list[k];
     d2_WinOpenPicStyled(6, slot * 0x16 + 0x28, id + 0x427, d2_LastWindow, -2);
-    io_PrintText((intptr_t)"%s$N", id * 0xe + 0x48e);
+    io_PrintText((intptr_t)"%s$N", id * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
     slot++;
   }
   if (!(idx == 0x1c1 || idx == 0x1c2 || idx == 0x1c3 ||
@@ -625,7 +627,7 @@ int ai_OpenItemTooltip(int idx) {
       idx == 0x1c7) {
     if (item->type == 0x17 || item->type == 0x25) {
       d2_WinOpenPicStyled(6, slot * 0x16 + 0x28, 0x444, d2_LastWindow, -2);
-      io_PrintText((intptr_t)"%s$N", 0x624);
+      io_PrintText((intptr_t)"%s$N", TXT_GEB_MARKTPLATZ_NAME);
       slot++;
     }
   }
@@ -689,11 +691,14 @@ int ai_OpenUpgradeTooltip(int idx) {
           if (cls != 0 && cls != -1 && cls != 0xff) {
             io_PrintText(0x24);
             if (cls == 3)
-              io_PrintText((intptr_t)"+%a %s$N", value, 0xf9e);
+              io_PrintText((intptr_t)"+%a %s$N", value,
+                           TXT_OBJ_AUSWIRKUNGEN_AP_PLUS_NAME);
             else if (cls == 0x24)
-              io_PrintText((intptr_t)"+%i %s$N", value, 0xfe0);
+              io_PrintText((intptr_t)"+%i %s$N", value,
+                           TXT_OBJ_AUSWIRKUNGEN_PLAUSCH_EFFEKT_NAME);
             else
-              io_PrintText((intptr_t)"%i%% %s$N", value, cls * 2 + 0xf98);
+              io_PrintText((intptr_t)"%i%% %s$N", value,
+                           cls * 2 + TXT_OBJ_AUSWIRKUNGEN_NULL_NAME);
           }
           break;
         }
@@ -773,10 +778,14 @@ int ai_OpenCharTooltip(AICHAR *ch) {
       else
         rank = (c->flags1cc & 0x200) ? 0x23 : 0;
       io_PrintText(0x2d);
-      io_PrintText((intptr_t)"$3>%s$A", (c->sex ? 0x27b : 0x253) + rank);
+      io_PrintText((intptr_t)"$3>%s$A",
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       rank);
       io_PrintText((intptr_t)"$A");
     } else {
-      io_PrintText(0x2c, (c->sex ? 0x18f : 0x130) + c->jobId,
+      io_PrintText(0x2c,
+                   (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
+                       c->jobId,
                    gm_TitlesLeft(c->jobId));
     }
   } else {
@@ -790,20 +799,26 @@ int ai_OpenCharTooltip(AICHAR *ch) {
       rank = 0x24;
     else
       rank = (c->flags1cc & 0x200) ? 0x23 : 0;
-    io_PrintText(0x2c, (c->sex ? 0x18f : 0x130) + c->jobId,
-                 gm_TitlesLeft(c->jobId));
+    io_PrintText(
+        0x2c, (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + c->jobId,
+        gm_TitlesLeft(c->jobId));
     io_PrintText(0x2d);
     if (c->flags1cc & 0xe00)
-      io_PrintText((intptr_t)"$3>%s$A", (c->sex ? 0x27b : 0x253) + rank);
+      io_PrintText((intptr_t)"$3>%s$A",
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       rank);
     if (c->officeKind != 0)
       io_PrintText((intptr_t)"$3>%s$A",
-                   (c->sex ? 0x27b : 0x253) + c->officeKind);
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       c->officeKind);
     if (c->secondOffice != 0)
       io_PrintText((intptr_t)"$3>%s$A",
-                   (c->sex ? 0x27b : 0x253) + c->secondOffice);
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       c->secondOffice);
   }
   if ((c->flags1cc & 0x3000) == 0)
-    io_PrintText(0x37, (c->sex ? 0x11e : 0x114) + c->level);
+    io_PrintText(0x37, (c->sex ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                           c->level);
   io_PrintText(0x2e, gm_GetWorth(c->id));
   if ((c->flags1cc & 0x3000) == 0) {
     io_PrintText(0x2f);
@@ -821,7 +836,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
         io_PrintText(0x32);
     }
   }
-  io_PrintText(0x33, c->faith + 0x486);
+  io_PrintText(0x33, c->faith + TXT_RELIGION);
   if ((c->flags1cc & 0x3000) == 0) {
     any = 0;
     io_PrintText(0x34);
@@ -837,7 +852,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
   }
   d2_SetForm(0, 3);
   for (i = 0; i < 5; i++) {
-    txt_Format(line, (intptr_t)"%s:", i + 0x16b7);
+    txt_Format(line, (intptr_t)"%s:", i + TXT_TALENTE);
     d2_CreateWinText(0, i * 15, line, d2_LastWindow);
     sv_DrawBalanceBar(0x64, i * 15 + 2, ch, i, 0x4df);
   }
@@ -875,20 +890,24 @@ void ai_CharInfoWindow(AICHAR *ch) {
   d2_SetForm(0, 2);
   if (c->kind != 0x14)
     io_PrintText(0x2b, (int)gm_CharAge(c->id));
-  io_PrintText(0x2c, (c->sex ? 0x18f : 0x130) + c->jobId,
+  io_PrintText(0x2c,
+               (c->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + c->jobId,
                gm_TitlesLeft(c->jobId));
   io_PrintText(0x2d);
   if (c->officeKind == 0 && c->secondOffice == 0) {
-    io_PrintText((intptr_t)"$3>%s$A", 0x253);
+    io_PrintText((intptr_t)"$3>%s$A", TXT_AEMTER_MAENNLICH);
   } else {
     if (c->officeKind != 0)
       io_PrintText((intptr_t)"$3>%s$A",
-                   (c->sex ? 0x27b : 0x253) + c->officeKind);
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       c->officeKind);
     if (c->secondOffice != 0)
       io_PrintText((intptr_t)"$3>%s$A",
-                   (c->sex ? 0x27b : 0x253) + c->secondOffice);
+                   (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       c->secondOffice);
   }
-  io_PrintText(0x37, (c->sex ? 0x11e : 0x114) + c->level);
+  io_PrintText(0x37,
+               (c->sex ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) + c->level);
   io_PrintText(0x2e, gm_GetWorth(c->id));
   io_PrintText(0x2f);
   p = gm_FindChar(c->relatives[0]);
@@ -904,7 +923,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
     else
       io_PrintText(0x32);
   }
-  io_PrintText(0x33, c->faith + 0x486);
+  io_PrintText(0x33, c->faith + TXT_RELIGION);
   any = 0;
   io_PrintText(0x34);
   for (i = 0; i < 5; i++) {
@@ -918,7 +937,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
     io_PrintText((intptr_t)"$3>%s$A", 0x35);
   d2_SetForm(0, 3);
   for (i = 0; i < 5; i++) {
-    txt_Format(line, (intptr_t)"%s:", i + 0x16b7);
+    txt_Format(line, (intptr_t)"%s:", i + TXT_TALENTE);
     d2_CreateWinText(0, i * 15, line, d2_LastWindow);
     sv_DrawBalanceBar(0x64, i * 15 + 2, ch, i, 0x4df);
   }
@@ -1039,10 +1058,10 @@ void ai_SetBookmark(int idx) {
     ai_Bookmarks[idx].object = -1;
   }
   if (o != 0 && o->id != 0xfd)
-    txt_Format(buf, (intptr_t)"%s = %G, %s", idx + 0x205e, a,
+    txt_Format(buf, (intptr_t)"%s = %G, %s", idx + TXT_HTK_TASTEN, a,
                o->id * 2 + 0x9a8);
   else
-    txt_Format(buf, (intptr_t)"%s = %G", idx + 0x205e, a);
+    txt_Format(buf, (intptr_t)"%s = %G", idx + TXT_HTK_TASTEN, a);
   sv_SetStatusText(buf);
 }
 
@@ -1118,7 +1137,8 @@ void ai_BookmarkWindow(void) {
         }
         if (o != 0 && o->id != 0xfd) {
           d2_WinOpenPic(0x128, i * 0x38, o->id + 0xdf, d2_LastWindow);
-          txt_Format(line, (intptr_t)"%1s", o->id * 2 + 0x9a8);
+          txt_Format(line, (intptr_t)"%1s",
+                     o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           t = d2_CreateWinText(0x164, i * 0x38 + 0x12, line, d2_LastWindow);
           d2_Objs[t].w = 0x80;
           d2_Objs[t].font = 0x54;

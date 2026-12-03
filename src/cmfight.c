@@ -114,16 +114,16 @@ typedef struct
 
 /* clang-format off */
 AIWEAPON ai_WeaponRecords[10] = {  /* 0x60c7c0, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */
-    { 0x154, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", 0x1163, 0 },
-    { 0x156, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", 0x1164, 0 },
-    { 0x158, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", 0x1165, 0 },
-    { 0x172, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", 0x1166, 0 },
-    { 0x16e, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", 0x1167, 0 },
-    { 0x174, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", 0x1168, 2 },
-    { 0x176, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", 0x1169, 2 },
-    { 0x15e, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", 0x116a, 1 },
-    { 0x160, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", 0x116b, 1 },
-    { 0x0, 150, 2, 8, 0, 1, 5, 1, 0, 80.0f, 2, "kampf/schlagen1", 0x1163, 0 }
+    { 0x154, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
+    { 0x156, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
+    { 0x158, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },
+    { 0x172, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 3, 0 },
+    { 0x16e, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 4, 0 },
+    { 0x174, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 5, 2 },
+    { 0x176, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 6, 2 },
+    { 0x15e, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", TXT_K_EINHEITEN + 7, 1 },
+    { 0x160, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", TXT_K_EINHEITEN + 8, 1 },
+    { 0x0, 150, 2, 8, 0, 1, 5, 1, 0, 80.0f, 2, "kampf/schlagen1", TXT_K_EINHEITEN, 0 }
 };
 /* clang-format on */
 float cm_DefenseFactor = 1.0f;     /* 0x60cb58 */
@@ -3402,7 +3402,7 @@ int cm_FightStartDialog(G28REC *a) {
   d2_SetForm(win, 1);
   if (cm_FightAttacker->kind == 6) {
     if (a->fight.flags & 2) {
-      io_PrintText(TXT_K_B1_EVENT_LOCATION, role + 0x1125, home,
+      io_PrintText(TXT_K_B1_EVENT_LOCATION, role + TXT_K_ALLGEMEIN_ORGAS, home,
                    cm_FightDefender->id, place);
       d2_SetForm(win, 2);
       line = io_PrintText(TXT_K_B1_EVENT_LOCATION + 2, cm_FightDefender->id,
@@ -3415,7 +3415,7 @@ int cm_FightStartDialog(G28REC *a) {
       fv = gm_GetSkill(cm_FightAttacker, 3);
       io_PrintText(TXT_K_B1_EVENT_TRANSPORT, home, cm_FightDefender->id);
       d2_SetForm(win, 2);
-      io_PrintText(TXT_K_B1_EVENT_TRANSPORT + 1, st, 0xc10);
+      io_PrintText(TXT_K_B1_EVENT_TRANSPORT + 1, st, TXT_OBJ_KARREN_NAME);
       if (fv >= 0.5) {
         if (a->fight.escort != 0)
           io_PrintText(TXT_K_B1_EVENT_TRANSPORT_ESKORTE);
@@ -3428,12 +3428,15 @@ int cm_FightStartDialog(G28REC *a) {
         if (r > 4)
           r = 4;
         r = r < 0 ? 0 : r;
-        io_PrintText(TXT_K_B1_EVENT_TRANSPORT + 3, r + 0x1128);
+        io_PrintText(TXT_K_B1_EVENT_TRANSPORT + 3,
+                     r + TXT_K_ALLGEMEIN_AUSBILDUNG);
       }
       if (cm_FightDefender->sex == 0)
-        line = io_PrintText(TXT_K_B1_EVENT_TRANSPORT_FRAGE, 0x1136);
+        line = io_PrintText(TXT_K_B1_EVENT_TRANSPORT_FRAGE,
+                            TXT_K_B1_EVENT_TRANSPORT_FREUND);
       else
-        line = io_PrintText(TXT_K_B1_EVENT_TRANSPORT_FRAGE, 0x1137);
+        line = io_PrintText(TXT_K_B1_EVENT_TRANSPORT_FRAGE,
+                            TXT_K_B1_EVENT_TRANSPORT_FREUND + 1);
     } else if (a->fight.flags & 4) {
       io_PrintText(TXT_K_B1_EVENT_PATROL, home, cm_FightDefender->id);
       d2_SetForm(win, 2);
@@ -3490,7 +3493,8 @@ int cm_FightStartDialog(G28REC *a) {
     if (r > 4)
       r = 4;
     if (a->fight.escort != 0)
-      io_PrintText(TXT_K_B2A_ESKORTE, (r < 0 ? 0 : r) + 0x1128);
+      io_PrintText(TXT_K_B2A_ESKORTE,
+                   (r < 0 ? 0 : r) + TXT_K_ALLGEMEIN_AUSBILDUNG);
     else
       io_PrintText(TXT_K_B2A_ESKORTE + 1);
     cm_LootList(0x10, 0x96, 0);
@@ -3710,7 +3714,8 @@ void cm_FightEndDialog(G28REC *a) {
     role = 1;
   else if (bt->kind == 4)
     role = 2;
-  io_PrintText(TXT_K_D2 + 2, cm_FightAttacker->id, role + 0x1125);
+  io_PrintText(TXT_K_D2 + 2, cm_FightAttacker->id,
+               role + TXT_K_ALLGEMEIN_ORGAS);
   cm_FightPortraits(a->fight.attackers, 0, 100);
   ca = gm_BuildQuery(1, 1, a->thing);
   if (ca != 0) {
@@ -3724,7 +3729,8 @@ void cm_FightEndDialog(G28REC *a) {
   } else
     role = 0;
   io_PrintText((intptr_t)"$7A");
-  io_PrintText(TXT_K_D2 + 2, cm_FightDefender->id, role + 0x1125);
+  io_PrintText(TXT_K_D2 + 2, cm_FightDefender->id,
+               role + TXT_K_ALLGEMEIN_ORGAS);
   cm_FightPortraits(a->fight.defenders, 0, 0x12c);
   while (sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
     if (dm_L.rup != 0 || d2_ClickedId == 0)
@@ -4026,12 +4032,12 @@ int cm_CheckFight(G28REC *a) {
     cm_SendPartyNote(cb, a, buf, ch_EmptyName);
   } else if (a->fight.flags & 2) {
     role = cm_FightRole(gm_FindBuildingById(a->fight.attackerBld));
-    txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_TAETER, role + 0x1125,
-               cb->id, place);
+    txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_TAETER,
+               role + TXT_K_ALLGEMEIN_ORGAS, cb->id, place);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
     cm_SendPartyNote(ca, a, buf, ch_EmptyName);
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_OPFER, ca->id,
-               role + 0x1125, place);
+               role + TXT_K_ALLGEMEIN_ORGAS, place);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
     cm_SendPartyNote(cb, a, buf, ch_EmptyName);
   } else if (a->fight.flags & 4) {

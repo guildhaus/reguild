@@ -1403,8 +1403,10 @@ void ai_ShowPartingNews(AICHAR *cRec, AICHAR *pRec) {
   p = pRec;
   if (p->kind == 6 || p->kind == 7) {
     txt_Format(ai_NewsText, TXT_DYNASTY_PEACE, c->id,
-               util_Random(3) + (p->sex != 0 ? 0x1333 : 0x1330), p->id,
-               util_Random(3) + 0x1336, ai_PlayerSlots[ai_OwnPlayer].name);
+               util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_PEACE_FEMALE
+                                             : TXT_DYNASTY_PEACE_MALE),
+               p->id, util_Random(3) + 0x1336,
+               ai_PlayerSlots[ai_OwnPlayer].name);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
 }
@@ -1425,7 +1427,9 @@ void ai_ShowFeudNews(AICHAR *cRec, AICHAR *pRec) {
   if (p->kind == 6 || p->kind == 7) {
     txt_Format(local, util_Random(3) + TXT_DYNASTY_WARNING_TEXT, c->id);
     txt_Format(ai_NewsText, TXT_DYNASTY_WARNING, c->id,
-               util_Random(3) + (p->sex != 0 ? 0x133d : 0x133a), p->id, local);
+               util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_WARNING_FEMALE
+                                             : TXT_DYNASTY_WARNING_MALE),
+               p->id, local);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
 }
@@ -1443,7 +1447,9 @@ void ai_ShowPartnerNews(AICHAR *cRec, AICHAR *pRec) {
   if (p->kind == 6 || p->kind == 7) {
     txt_Format(local, util_Random(3) + TXT_DYNASTY_WAR_TEXT, c->id);
     txt_Format(ai_NewsText, TXT_DYNASTY_WAR, c->id,
-               util_Random(3) + (p->sex != 0 ? 0x1347 : 0x1344), p->id, local);
+               util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_WAR_FEMALE
+                                             : TXT_DYNASTY_WAR_MALE),
+               p->id, local);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
 }
@@ -1725,11 +1731,13 @@ void ai_HauntingText(AICHAR *chr, AICHAR *victim, AITIME *end) {
   case 0:
   case 2:
     txt_Format(ai_NewsText, TXT_MN_HEIMSUCHUNG_EVENT_OPFER,
-               util_Random(3) + 0x409c, chr->id, end, chr->id);
+               util_Random(3) + TXT_MN_HEIMSUCHUNG_EVENT_OPFER_UMSTAND, chr->id,
+               end, chr->id);
     break;
   case 1:
     txt_Format(ai_NewsText, TXT_MN_HEIMSUCHUNG_EVENT_OPFER,
-               util_Random(3) + 0x409c, chr->id, chr->id, end);
+               util_Random(3) + TXT_MN_HEIMSUCHUNG_EVENT_OPFER_UMSTAND, chr->id,
+               chr->id, end);
     break;
   }
   he_ShowNews(victim->netId, -1, ai_NewsText, 1, 0x5fb,
@@ -1746,7 +1754,7 @@ void ai_TellGraveWorkSuccess(AICHAR *chRec) {
   c = chRec;
   v = util_Random(3);
   txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_OPFER,
-             (v & 0xffff) + 0x40a9);
+             (v & 0xffff) + TXT_MN_ALTERN_LASSEN_EVENT_OPFER_ALTER);
   he_ShowNews(c->netId, -1, ai_NewsText, 1, 0x5fb, "_NACHRICHTEN_FRIEDHOF_12");
 }
 /* 0x5a99e0, tells a character that the graveyard work failed (69 B): the text 0x40ac with one of the three
@@ -1770,8 +1778,9 @@ void ai_TellGraveWorkFailure(AICHAR *chRec) {
 
 void ai_GraveyardMessage(AICHAR *to, AICHAR *worker, AICHAR *other,
                          int detail) {
-  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG, 0x40a3, worker->id,
-             worker->bld, other->id);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG,
+             TXT_MN_ALTERN_LASSEN_UEBERSCHRIFT, worker->id, worker->bld,
+             other->id);
   if (detail != 0) {
     txt_Format(ai_NewsSecond, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG_SELBST,
                (worker->sex ? 0x230 : 0x20d) + worker->title);
@@ -1793,8 +1802,9 @@ void ai_GraveyardMessagePlain(AICHAR *toRec, AICHAR *workerRec,
   to = toRec;
   worker = workerRec;
   other = otherRec;
-  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_MISSERFOLG, 0x40a3,
-             worker->id, worker->bld, other->id);
+  txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_MISSERFOLG,
+             TXT_MN_ALTERN_LASSEN_UEBERSCHRIFT, worker->id, worker->bld,
+             other->id);
   he_ShowNews(to->netId, -1, ai_NewsText, 0, 0x5fa, "_NACHRICHTEN_FRIEDHOF_00");
 }
 

@@ -397,7 +397,7 @@ int gv_TableRecordText(char *out, int i) {
   r = 1;
   if (gv_GetTableRecord(i, &rec) == 0)
     return 0;
-  t = rec.id * 5 + 0x13fd;
+  t = rec.id * 5 + TXT_STADTGESETZE_RECHTSPRECHUNG_HAERTE_NAME;
   switch (rec.valueText) {
   case 0:
     txt_Format(out, t + 1, t, rec.cur);

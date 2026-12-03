@@ -818,9 +818,10 @@ void ai_CannonShotResults(CANNONSCENE *sc) {
           gm_FindById(&bld, 0, 0, ai_ShotTable[rec].e[i].obj);
           if (bld == 0)
             break;
-          v = 0x4071;
+          v = TXT_MN_KANONE_DAMAGE;
           if (ai_ShotTable[rec].e[i].a == 1)
-            v = ai_ShotTable[rec].e[i].bf > 25.0f ? 0x4073 : 0x4072;
+            v = ai_ShotTable[rec].e[i].bf > 25.0f ? TXT_MN_KANONE_DAMAGE + 2
+                                                  : TXT_MN_KANONE_DAMAGE + 1;
           if (i != 0)
             io_PrintText((intptr_t)"$A");
           else
@@ -1420,7 +1421,8 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION, 0x401c);
+    io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION,
+                 TXT_MN_SPIONE_AUSSCHALTEN_UEBERSCHRIFT);
     amount = v[i];
     io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION + 1, amount);
     if (dm_L.rup != 0) {
@@ -1543,7 +1545,8 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION, 0x400c, p->id);
+    io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION,
+                 TXT_MN_BEWEISE_FAELSCHEN_UEBERSCHRIFT, p->id);
     io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION + 1, amt[i], cost[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
@@ -1666,7 +1669,8 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
     i = d2_GetObjValue(slider);
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
-    io_PrintText(TXT_MN_VERGIFTEN_ACTION, 0x3ffb, p->id, n);
+    io_PrintText(TXT_MN_VERGIFTEN_ACTION, TXT_MN_VERGIFTEN_UEBERSCHRIFT, p->id,
+                 n);
     io_PrintText(TXT_MN_VERGIFTEN_ACTION + 1, amt[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
@@ -1762,7 +1766,8 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_ACTION, 0x402b, price, p->id);
+  io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_ACTION,
+               TXT_MN_SCHLEICHENDE_LAEHMUNG_UEBERSCHRIFT, price, p->id);
   d2_SetForm(win, 2);
   k = io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_CMD);
   btnPay = d2_GetWinObj(win, 2, k);

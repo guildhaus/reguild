@@ -170,7 +170,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
     break;
   case 4:
     if (rec[0x164]) {
-      v = (rec[9] ? 0x18f : 0x130) + rec[0x164];
+      v = (rec[9] ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) + rec[0x164];
       sprintf(out, "%s %s", txt_Field(txt_Ptrs[v], 1, 4), CH_NAME(rec));
     } else if (rec[0x165])
       sprintf(out, "%s %s",
@@ -1029,7 +1029,7 @@ int io_PrintText(intptr_t fmt, ...) {
            variant name */
         pos++;
         good = va_arg(ap, unsigned char *);
-        id = good[0] * 0xe + 0x48e;
+        id = good[0] * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME;
         if (id > 0x4800) {
           s = (char *)id;
         } else {
@@ -1498,7 +1498,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
            variant name */
         pos++;
         good = va_arg(ap, unsigned char *);
-        id = good[0] * 0xe + 0x48e;
+        id = good[0] * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME;
         if (id > 0x4800) {
           s = (char *)id;
         } else {

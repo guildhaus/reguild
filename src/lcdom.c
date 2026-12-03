@@ -440,17 +440,17 @@ void ai_FillPersonnelRow(AICHAR *ch, G9DOMIZILROW *row, int bars) {
   v = ch->jobDays;
   if (v != 0 && ch->jobId == 0) {
     if (row->ch->title == bt->title2)
-      txt_Format(text, (intptr_t)"%i %s", v, 0x1a39);
+      txt_Format(text, (intptr_t)"%i %s", v, TXT_MN_PERSONALBUCH_QUARTALE);
     else if (row->ch->title == bt->title)
-      txt_Format(text, (intptr_t)"%i %s", v, 0x1a3a);
+      txt_Format(text, (intptr_t)"%i %s", v, TXT_MN_PERSONALBUCH_QUARTALE + 1);
     d2_SetObjText(row->name, text);
     d2_Objs[row->name].centred = 1;
     d2_Objs[row->name].w = 0xa0;
   } else if (ch->jobId == 0) {
     if (row->ch->title == bt->title2)
-      txt_Format(text, (intptr_t)"%s", 0x1a3b);
+      txt_Format(text, (intptr_t)"%s", TXT_MN_PERSONALBUCH_QUARTALE + 2);
     else if (row->ch->title == bt->title)
-      txt_Format(text, (intptr_t)"%s", 0x1a3c);
+      txt_Format(text, (intptr_t)"%s", TXT_MN_PERSONALBUCH_QUARTALE + 3);
     d2_SetObjText(row->name, text);
     d2_Objs[row->name].centred = 1;
     d2_Objs[row->name].w = 0xa0;
@@ -767,7 +767,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
       d2_SetForm(book->views[0], 5);
     else
       d2_SetForm(book->views[i], 4);
-    io_PrintText((intptr_t)"%s %i", 0x1a37, i + 1);
+    io_PrintText((intptr_t)"%s %i", TXT_MN_PERSONALBUCH_SEITE, i + 1);
   }
   if (bt->kind == 4 || bt->kind == 0x13 || bt->kind == 0x10) {
     a = d2_GetWinObj(book->views[0], 3, 3);
@@ -935,7 +935,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
                   txt_Format(
                       text1,
                       TXT_MN_MEISTERBRIEF_INFORMATION_INSERAT_RUECKMELDUNG,
-                      ai_BTypes[bld->type].jobs[0] + 0x130);
+                      ai_BTypes[bld->type].jobs[0] + TXT_BERUFE_MAENNLICH);
                   sv_MessageBox((intptr_t)text1, 0);
                 }
                 for (k = 0; k < 3; k++) {
@@ -1122,11 +1122,11 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
         if (c->sex == 0)
           txt_Format(text2,
                      TXT_MN_PERSONALBUCH_OPTIONEN_BEFOERDERN_FEEDBACK_MAENNLICH,
-                     c->id, bt->title + 0x20d, a, b);
+                     c->id, bt->title + TXT_PERSONAL_MAENNLICH, a, b);
         else
           txt_Format(text2,
                      TXT_MN_PERSONALBUCH_OPTIONEN_BEFOERDERN_FEEDBACK_WEIBLICH,
-                     c->id, bt->title + 0x230, a, b);
+                     c->id, bt->title + TXT_PERSONAL_WEIBLICH, a, b);
         if (sv_MessageBox((intptr_t)text2, 0) != 0) {
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x32;
@@ -1251,7 +1251,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       d2_SetForm(book->views[0], 5);
     else
       d2_SetForm(book->views[i], 4);
-    io_PrintText((intptr_t)"%s %i", 0x1a37, i + 1);
+    io_PrintText((intptr_t)"%s %i", TXT_MN_PERSONALBUCH_SEITE, i + 1);
   }
   d2_SetForm(book->views[2], 3);
   {
@@ -1693,7 +1693,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
       d2_SetForm(book->views[0], 5);
     else
       d2_SetForm(book->views[i], 4);
-    io_PrintText((intptr_t)"%s %i", 0x4143, i + 1);
+    io_PrintText((intptr_t)"%s %i", TXT_MN_GEHILFENBUCH_SEITE, i + 1);
   }
   d2_SetForm(book->views[2], 3);
   {
@@ -1852,7 +1852,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
             cm_SendLongMessage(&msg);
             txt_Format(text1,
                        TXT_MN_MEISTERBRIEF_INFORMATION_INSERAT_RUECKMELDUNG,
-                       ai_BTypes[bld->type].jobs[0] + 0x130);
+                       ai_BTypes[bld->type].jobs[0] + TXT_BERUFE_MAENNLICH);
             sv_MessageBox((intptr_t)text1, 0);
           }
         }
@@ -2099,7 +2099,7 @@ void ai_BuyCartWindow(AIBLD *bld) {
     if (d2_Radios[list].sel != -1) {
       price = (int)gm_ItemPrice(kind + 0x134, 100);
       txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_BESTELLEN + 2,
-                 kind * 2 + 0xc10, price);
+                 kind * 2 + TXT_OBJ_KARREN_NAME, price);
       d2_SetCaption(buyButton, text);
       d2_CenterObj(buyButton);
     }
@@ -2722,7 +2722,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   ai_InitProductionTables();
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 0);
-  ai_OpenInventoryWindow(d2_LastWindow, 0x172, 0x64, ai_PlayerId, 0x1f3c);
+  ai_OpenInventoryWindow(d2_LastWindow, 0x172, 0x64, ai_PlayerId,
+                         TXT_GELDSACK_INVENTAR + 1);
   d2_SetForm(win, 0);
   routeBox = d2_WinOpenPic(0x261, 0xd2, 0x528, d2_LastWindow);
   d2_Objs[routeBox].style = 3;
@@ -2888,7 +2889,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         }
       }
       if (c->flags13 & 0x20)
-        io_PrintText((intptr_t)"$Z%s", 0xde);
+        io_PrintText((intptr_t)"$Z%s",
+                     TXT_M_HANDEL_TRANSPORT_MB_KARREN_REPARIEREN + 1);
       if (rows[i].slider != -1)
         d2_SetObjValue(rows[i].slider, 0, 100, c->fill);
       if (rows[i].escortPic != -1) {
@@ -3268,7 +3270,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             if (ok == 0) {
               if (v > 0) {
                 txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_FALSCHER_STAND,
-                           item * 2 + 0x9a8);
+                           item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
                 sv_MessageBox((intptr_t)text2, 0x100);
               }
             } else if (v > 0) {
@@ -3879,7 +3881,9 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
         io_PrintText(TXT_M_HANDEL_LAGEROPTIONEN_RECHTER_BEREICH_ALLGEMEIN + 3);
     }
     io_PrintText(TXT_M_HANDEL_LAGEROPTIONEN_RECHTER_BEREICH + 5,
-                 store->count + 0x107, 0x3200);
+                 store->count +
+                     (TXT_M_HANDEL_LAGEROPTIONEN_RECHTER_BEREICH_ALLGEMEIN + 3),
+                 0x3200);
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == btn0) {
         level = store->lvl1c;
@@ -4100,7 +4104,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
   d2_CentreViewWindows(form);
   d2_SetForm(form, 1);
   d2_SetPointerSprite(0, 0);
-  text = talent + 0x16b7;
+  text = talent + TXT_TALENTE;
   io_PrintText(TXT_MN_TALENT_UEBERSCHRIFT, text);
   io_PrintText(talent + TXT_TALENTE_HILFT_BEI);
   d2_SetForm(form, 2);
@@ -4113,7 +4117,8 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
   sv_ValueBar(w / 2 - 0x23, 0x3c, ai_Chars[ai_PlayerId].skills[talent], 0x4df);
   d2_SetForm(form, 3);
   if (ev != 0) {
-    io_PrintText(TXT_MN_TALENT_VERBESSERN + 2, ev->trainSkill + 0x16b7, text);
+    io_PrintText(TXT_MN_TALENT_VERBESSERN + 2, ev->trainSkill + TXT_TALENTE,
+                 text);
   } else if (ai_Chars[ai_PlayerId].skills[talent] >= 0xfc) {
     io_PrintText(TXT_MN_TALENT_VERBESSERN + 1);
   } else {
@@ -4131,13 +4136,15 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
         switch (ls_GetLanguage()) {
         case 0:
           io_PrintText(TXT_MN_TALENT_VERBESSERNBILLIG,
-                       (ai_Chars[ai_PlayerId].sex ? 0x27b : 0x253) +
+                       (ai_Chars[ai_PlayerId].sex ? TXT_AEMTER_WEIBLICH
+                                                  : TXT_AEMTER_MAENNLICH) +
                            ai_Chars[ai_PlayerId].secondOffice,
                        price, text);
           break;
         case 1:
           io_PrintText(TXT_MN_TALENT_VERBESSERNBILLIG,
-                       (ai_Chars[ai_PlayerId].sex ? 0x27b : 0x253) +
+                       (ai_Chars[ai_PlayerId].sex ? TXT_AEMTER_WEIBLICH
+                                                  : TXT_AEMTER_MAENNLICH) +
                            ai_Chars[ai_PlayerId].secondOffice,
                        text, price);
           break;
@@ -4268,9 +4275,11 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
   d2_SetForm(win, 1);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  ok = d2_GetWinObj(win, 1,
-                    io_PrintText(TXT_MN_SABOTAGE_MENUE, 0x1711, price,
-                                 target->owner, target->type * 14 + 0x48e));
+  ok = d2_GetWinObj(
+      win, 1,
+      io_PrintText(TXT_MN_SABOTAGE_MENUE, TXT_MN_FINSTERE_PREISE + 1, price,
+                   target->owner,
+                   target->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME));
   memset(&row, 0xff, sizeof(row));
   row.win = win;
   row.pageA = 2;
@@ -4467,8 +4476,9 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
   d2_SetPointerSprite(0, 0);
   if (ch != 0) {
     d2_SetForm(win, 1);
-    ok = d2_GetWinObj(
-        win, 1, io_PrintText(TXT_MN_VERPRUEGELN_MENUE, 0x1711, price, ch->id));
+    ok = d2_GetWinObj(win, 1,
+                      io_PrintText(TXT_MN_VERPRUEGELN_MENUE,
+                                   TXT_MN_FINSTERE_PREISE + 1, price, ch->id));
   }
   memset(&row, 0xff, sizeof(row));
   row.win = win;
@@ -4607,7 +4617,7 @@ void ai_EvidenceBookWindow(AIBLD *bld) {
   if (n != 0) {
     for (i = 0; i < n; i++) {
       txt_Format(text, (intptr_t)"%i (%i) %s", rows[i].x2c, rows[i].x34,
-                 (rows[i].x2c != 1) + 0x1748);
+                 (rows[i].x2c != 1) + TXT_MN_BEWEISE_SICHTEN_BEWEIS);
       rows[i].x = 0x32;
       rows[i].y = i * 0x69 + 10;
       ai_AmountRow(0x32, i * 0x69 + 10, d2_LastWindow, 0x56, &rows[i], 1);
@@ -4803,8 +4813,8 @@ int ai_DrohbriefAmountCB(AICHAR *ch, int unused) {
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  text = io_PrintText(TXT_MN_DROHBRIEF_INTRO, n, (n != 1) + 0x1752, ch->id,
-                      ch->id);
+  text = io_PrintText(TXT_MN_DROHBRIEF_INTRO, n,
+                      (n != 1) + TXT_M2_REPLACE_FALL_1, ch->id, ch->id);
   ok = d2_GetWinObj(win, 1, text);
   cancel = d2_GetWinObj(win, 1, text + 1);
   memset(&row, 0xff, sizeof(row));
@@ -4913,8 +4923,8 @@ void ai_DenounceWindow(AIBLD *bld) {
   d2_CentreViewWindows(win);
   d2_SetPointerSprite(0, 0);
   d2_SetForm(win, 1);
-  text = io_PrintText(TXT_MN_ANSCHWAERZEN_INTRO, n, (n != 1) + 0x1752,
-                      judge->id, culprit->id);
+  text = io_PrintText(TXT_MN_ANSCHWAERZEN_INTRO, n,
+                      (n != 1) + TXT_M2_REPLACE_FALL_1, judge->id, culprit->id);
   ok = d2_GetWinObj(win, 1, text);
   cancel = d2_GetWinObj(win, 1, text + 1);
   d2_ClickedId = -1;
@@ -5085,7 +5095,9 @@ void ai_NoticeBoardWindow(void) {
             d2_SetForm(win, n * 2 - 1);
             io_PrintText((intptr_t)"$C");
             io_PrintText(TXT_MN_PAMPHLET_SCHWARZES_BRETT_WINDOWINHALT,
-                         0x1916 + ev->pamphletVariant, ch->id);
+                         TXT_MN_PAMPHLET_SCHWARZES_BRETT_VERUNGLIMPFUNG +
+                             ev->pamphletVariant,
+                         ch->id);
             d2_SetForm(win, n * 2);
             io_PrintText((intptr_t)"$C");
             ctl[i] = d2_GetWinObj(
@@ -5246,9 +5258,9 @@ void ai_BardWindow(void) {
   io_PrintText((intptr_t)"$C");
   d2_Wins[d2_LastWindow].scrollY = 0;
   if (rec->kind == 0)
-    io_PrintText(TXT_GEDICHT_ENDE_TALENTPLUS, rec->id + 0x16b7);
+    io_PrintText(TXT_GEDICHT_ENDE_TALENTPLUS, rec->id + TXT_TALENTE);
   else if (rec->kind == 1)
-    io_PrintText(TXT_GEDICHT_ENDE_GUNSTPLUS, rec->id + 0x1ee);
+    io_PrintText(TXT_GEDICHT_ENDE_GUNSTPLUS, rec->id + TXT_BERUFE_KLASSENNAME);
   else
     io_PrintText(TXT_GEDICHT_ENDE_FASELGEDICHT);
   do {
@@ -5329,9 +5341,10 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
       io_PrintText(TXT_MN_FEST_TITEL_ESSEN);
       for (i = 0; i < 5; i++)
         ctl[i] = d2_GetWinObj(
-            win, 1, io_PrintText((intptr_t)"$L%ia[%s]$A", 0x1773 + i));
-      ctl[i] =
-          d2_GetWinObj(win, 1, io_PrintText((intptr_t)"$L%in[%s]", 0x1773 + i));
+            win, 1,
+            io_PrintText((intptr_t)"$L%ia[%s]$A", TXT_MN_FEST_ESSEN + i));
+      ctl[i] = d2_GetWinObj(
+          win, 1, io_PrintText((intptr_t)"$L%in[%s]", TXT_MN_FEST_ESSEN + i));
       d2_ClickedId = -1;
       do {
         if (dm_L.rup != 0) {
@@ -5360,9 +5373,11 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
         io_PrintText(TXT_MN_FEST_TITEL_MUSIK);
         for (i = 0; i < 5; i++)
           ctl[i] = d2_GetWinObj(
-              win, 1, io_PrintText((intptr_t)"$L%ia[%s]$A", 0x177a + i));
-        ctl[i] = d2_GetWinObj(win, 1,
-                              io_PrintText((intptr_t)"$L%in[%s]", 0x177a + i));
+              win, 1,
+              io_PrintText((intptr_t)"$L%ia[%s]$A", TXT_MN_FEST_MUSIKER + i));
+        ctl[i] = d2_GetWinObj(
+            win, 1,
+            io_PrintText((intptr_t)"$L%in[%s]", TXT_MN_FEST_MUSIKER + i));
         d2_ClickedId = -1;
         do {
           if (dm_L.rup != 0) {
@@ -5546,9 +5561,9 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
       io_PrintText(TXT_MN_FEST_FEEDBACK + 1, guests[k]->id);
     }
   }
-  io_PrintText(TXT_MN_FEST_FEEDBACK + 2, essen + 0x1773);
+  io_PrintText(TXT_MN_FEST_FEEDBACK + 2, essen + TXT_MN_FEST_ESSEN);
   if (hasStage != 0)
-    io_PrintText(TXT_MN_FEST_FEEDBACK + 3, musik + 0x177a);
+    io_PrintText(TXT_MN_FEST_FEEDBACK + 3, musik + TXT_MN_FEST_MUSIKER);
   ai_EvalFest(&g, 0);
   io_PrintText(TXT_MN_FEST_FEEDBACK + 4, g.cost);
   d2_ClickedId = -1;
@@ -6210,7 +6225,8 @@ void ai_TechEffectsWindow(AIBLD *bld) {
       for (i = 0; order[i] != 0; i++) {
         skill = order[i];
         if (pics[i] != -1 && d2_PointerObj == pics[i]) {
-          txt_Format(text, (intptr_t)"$Z$[%s$]$N%s", skill * 2 + 0xf98,
+          txt_Format(text, (intptr_t)"$Z$[%s$]$N%s",
+                     skill * 2 + TXT_OBJ_AUSWIRKUNGEN_NULL_NAME,
                      skill * 2 + 0xf99);
           d2_EnableViewObjects(win, 0);
           sv_MessageBox((intptr_t)text, 0x10);
@@ -6439,10 +6455,10 @@ void ai_BuildingWindow(AIBLD *bld) {
         cond = (int)(9.0f - level * 0.1f + 0.5);
         if (type->kind == 0x21)
           io_PrintText(TXT_MN_STATUEN_MENUE + 2, bld->masterId, bld,
-                       cond + 0x17b1, cond + 0x17bb, value);
+                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
         else
           io_PrintText(TXT_MN_GEBAEUDE_MENUE + 2, bld->masterId, bld,
-                       cond + 0x17b1, cond + 0x17bb, value);
+                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
         if (type->kind == 1)
           io_PrintText(TXT_MN_GEBAEUDE_MENUE_ARBEITERUNTERKUNFT,
                        bld->residents);
@@ -6704,7 +6720,7 @@ void ai_ManagedBuildingWindow(AIBLD *bld) {
       cond = (int)(9 - gm_BuildingLevel(bld) / 10 + 0.5);
       if (bld->owner != ai_PlayerId && bld->masterId != ai_PlayerId) {
         io_PrintText(TXT_MN_GEBAEUDE_MENUE + 2, bld->masterId, bld,
-                     cond + 0x17b1, cond + 0x17bb, value);
+                     cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
         if (type->kind == 1)
           io_PrintText(TXT_MN_GEBAEUDE_MENUE_ARBEITERUNTERKUNFT,
                        bld->residents);
@@ -7396,7 +7412,8 @@ void lc_UpdateGoodsReserves(void) {
           /* the effect ran out */
           o->active = 0;
           if (ai_Chars[i].kind == 6) {
-            txt_Format(text, TXT_NEW_WIRKUNG_VERLOREN, o->id * 2 + 0x9a8);
+            txt_Format(text, TXT_NEW_WIRKUNG_VERLOREN,
+                       o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x5ec,
                         "_NACHRICHTEN_HS_37");
           }
@@ -7442,10 +7459,11 @@ int ai_UseGoodWindow(AIOBJ *o) {
     d2_SetForm(win, 1);
     if ((rec->mask & ai_Chars[ai_PlayerId].goodsMask) == 0 &&
         ai_FindUsableGood(o->id) != 0)
-      io_PrintText(TXT_OBJ_SUB_BENUTZEN, o->id * 2 + 0x9a8, rec->rank,
-                   o->id * 2 + 0x9a8);
+      io_PrintText(TXT_OBJ_SUB_BENUTZEN, o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
+                   rec->rank, o->id * 2 + 0x9a8);
     else
-      io_PrintText(TXT_OBJ_SUB_BENUTZEN_NEIN, o->id * 2 + 0x9a8);
+      io_PrintText(TXT_OBJ_SUB_BENUTZEN_NEIN,
+                   o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     d2_SetPointerSprite(0, 0);
     sv_ResetScreenClip();
     d2_ClickedId = -1;
@@ -7460,8 +7478,8 @@ int ai_UseGoodWindow(AIOBJ *o) {
           sv_PopRequest = 1;
         } else if (d2_ClickedId == 1 && !(ai_GameFlags & 0x80)) {
           /* sell the amounts picked in the inventory rows */
-          txt_Format(text, TXT_OBJ_SUB_WIRKLICH_WEGWERFEN, o->id * 2 + 0x9a8,
-                     o->id * 2 + 0x9a8);
+          txt_Format(text, TXT_OBJ_SUB_WIRKLICH_WEGWERFEN,
+                     o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, o->id * 2 + 0x9a8);
           d2_SetViewEnabled(win, 0);
           if (sv_MessageBox((intptr_t)text, 1) != 0) {
             for (i = 0; i < 6; i++) {
@@ -7516,7 +7534,8 @@ void ai_InventoryPanel(void) {
   d2_Wins[d2_LastWindow].padb = 0x18;
   d2_SetForm(win, 0);
   d2_SetPointerSprite(0, 0);
-  ai_OpenInventoryWindow(d2_LastWindow, 0, 0, ai_PlayerId, 0x1f3b);
+  ai_OpenInventoryWindow(d2_LastWindow, 0, 0, ai_PlayerId,
+                         TXT_GELDSACK_INVENTAR);
   while (sv_RunFrame(ai_InventoryPanel, 0x657c7) != 0) {
     ai_UpdateInventoryWindow();
     if (d2_ClickedId != -1 || d2_CountPointerItems() != 0) {
@@ -8052,11 +8071,14 @@ void ai_TrainingWindow(AIBLD *bld) {
          ev = he_NextEvent())
       n6c++;
     d2_LastWindow = rows[0].window;
-    io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", n2, 0x51e, 0x1a47, 0x16b9);
+    io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", n2, 0x51e,
+                 TXT_MN_TRAINIEREN_TRAINIEREN, TXT_TALENTE + 2);
     d2_LastWindow = rows[1].window;
-    io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", n3, 0x51e, 0x1a47, 0x16ba);
+    io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", n3, 0x51e,
+                 TXT_MN_TRAINIEREN_TRAINIEREN, TXT_TALENTE + 3);
     d2_LastWindow = rows[2].window;
-    io_PrintText((intptr_t)"$C %i %ii %1s", n6c, 0x51e, 0x1a48);
+    io_PrintText((intptr_t)"$C %i %ii %1s", n6c, 0x51e,
+                 TXT_MN_TRAINIEREN_HEILEN);
     if (d2_ClickedId != -1 && d2_CountPointerItems() != 0) {
       /* a row clicked with characters selected: send them */
       for (row = 0; row < 3; row++) {
@@ -8383,8 +8405,8 @@ void ai_BuildingDetailWindow(AIBLD *bld) {
   if (balance[2] != 0)
     io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 2, balance[2]);
   if (balance[6] != 0)
-    io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 3, type->jobs[0] + 0x130,
-                 balance[6]);
+    io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 3,
+                 type->jobs[0] + TXT_BERUFE_MAENNLICH, balance[6]);
   if (balance[4] + balance[5] != 0)
     io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 4, balance[4] + balance[5]);
   if (balance[8] != 0)
@@ -8462,7 +8484,8 @@ int ai_OpenMasterListPage(void) {
         d2_SetForm(win, 2);
         ai_MasterRows[count].pic =
             d2_WinOpenPic(0, count * 0x3e, bld->type + 0x427, d2_LastWindow);
-        txt_Format(text, (intptr_t)"%s~ %s", bld->type * 14 + 0x48e, bld->name);
+        txt_Format(text, (intptr_t)"%s~ %s",
+                   bld->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME, bld->name);
         ai_MasterRows[count].nameText =
             d2_CreateWinText(0x40, count * 0x3e + 8, text, d2_LastWindow);
         d2_Objs[ai_MasterRows[count].nameText].w = 0xa0;
@@ -8668,71 +8691,71 @@ int ai_ChildWindowId =
     -1; /* 0x62c418, the child window ai_OpenInventoryWindow creates (d2_CreateChildWindow over its character list), -1: none; ai_CloseChildWindow removes it, the transport window and ai_InventoryPanel compare it with the clicked id */
 /* clang-format off */
 G9DOMIZIL ai_DomizilTable[0x42] = {  /* 0x62c420, the 0x42 entries of 0x1c: id +0, minutes +4, law +8, weight +0xc, mask +0x10, use +0x14, rank +0x18; ai_FindUsableGood / ai_FindUsableGoodIndex walk it to the id 0, lc_UpdateGoodsReserves counts the minutes down and ai_UseGood calls the use callback and prints the rank text */
-    { 0x155, 4320, -1, 2.0f, 0x00000000, 0, 0x101a, { 1, 0 } },
-    { 0x157, 4320, -1, 3.0f, 0x00000000, 0, 0x101e, { 2, 0 } },
-    { 0x159, 4320, -1, 4.0f, 0x00000000, 0, 0x1022, { 3, 0 } },
-    { 0x15a, 4320, -1, 4.0f, 0x00000000, 0, 0x1024, { 3, 0 } },
-    { 0x15b, 5760, -1, 3.0f, 0x00000000, 0, 0x1026, { 1, 0 } },
-    { 0x15c, 4320, -1, 2.5f, 0x00000000, ai_UseGoodTributeClaim, 0x1028, { 1, 0 } },
-    { 0x15d, 7200, -1, 2.5f, 0x00000000, 0, 0x102a, { 2, 0 } },
-    { 0x15f, 5760, -1, 2.5f, 0x00000000, 0, 0x102e, { 3, 0 } },
-    { 0x161, 0, -1, 2.0f, 0x00000001, ai_UseGoodHalveWorkerValue, 0x1032, { 1, 0 } },
-    { 0x162, 0, -1, 1.0f, 0x00000002, ai_TrialStep1, 0x1034, { 1, 0 } },
-    { 0x163, 0, -1, 1.0f, 0x00000004, ai_TrialStep3, 0x1036, { 2, 0 } },
-    { 0x164, 0, -1, 1.0f, 0x00000008, ai_TrialStep4, 0x1038, { 2, 0 } },
-    { 0x165, 4320, -1, 5.0f, 0x00000000, 0, 0x103a, { 3, 0 } },
-    { 0x166, 1440, -1, 1.0f, 0x00000000, 0, 0x103c, { 3, 0 } },
-    { 0x167, 0, -1, 2.0f, 0x00000010, ai_UseGoodRaiseRelation, 0x103e, { 1, 0 } },
-    { 0x169, 0, 3, 6.0f, 0x00000020, ai_QuarrelCallback, 0x1042, { 2, 0 } },
-    { 0x168, 0, -1, 2.5f, 0x00000040, ai_UseGoodTrialStep, 0x1040, { 1, 0 } },
-    { 0x16a, 0, 3, 3.5f, 0x00000080, ai_UseGoodLowerOfficialRelations, 0x1044, { 2, 0 } },
-    { 0x16b, 4320, -1, 3.0f, 0x00000000, 0, 0x1046, { 3, 0 } },
-    { 0x16c, 0, -1, 3.8f, 0x00000100, ai_UseGoodTwoTrialSteps, 0x1048, { 3, 0 } },
-    { 0x16f, 1440, 17, 1.5f, 0x00000000, 0, 0x104e, { 2, 0 } },
-    { 0x16d, 0, 17, 2.0f, 0x00040000, ai_UseGoodSowDiscord, 0x104a, { 1, 0 } },
-    { 0x170, 0, 17, 1.5f, 0x00000200, ai_UseGoodCharmOtherSex, 0x1050, { 2, 0 } },
-    { 0x171, 1440, 17, 1.5f, 0x00000000, 0, 0x1052, { 3, 0 } },
-    { 0x173, 0, 18, 1.0f, 0x00000400, ai_UseGoodAddMoney, 0x1056, { 1, 0 } },
-    { 0x175, 0, 18, 4.0f, 0x00000800, ai_UseGoodHeal, 0x105a, { 2, 0 } },
-    { 0x177, 180, 24, 1.2f, 0x00001000, ai_UseGoodInfectOwner, 0x105e, { 3, 0 } },
-    { 0x178, 180, 24, 1.9f, 0x00002000, ai_UseGoodSendHome, 0x1060, { 3, 0 } },
-    { 0x17b, 1440, 18, 1.5f, 0x00004000, ai_UseGoodWeakenSkills, 0x1066, { 2, 0 } },
-    { 0x17c, 1400, 18, 1.5f, 0x00000000, ai_UseGoodNoEffect, 0x1068, { 2, 0 } },
-    { 0x17d, 1440, 18, 1.5f, 0x00010000, ai_UseGoodWeakenSkills2, 0x106a, { 3, 0 } },
-    { 0x17e, 0, 18, 1.5f, 0x00020000, ai_UseGoodCureAilment, 0x106c, { 3, 0 } },
-    { 0x229, 0, -1, 1.5f, 0x00080000, ai_UseGoodCharmPartner, 0x106e, { 1, 0 } },
-    { 0x22a, 2880, -1, 1.5f, 0x00000000, 0, 0x1070, { 1, 0 } },
-    { 0x22c, 2880, -1, 1.5f, 0x00000000, ai_UseGoodWeakenSkills3, 0x1074, { 2, 0 } },
-    { 0x22e, 1440, -1, 1.5f, 0x00000000, 0, 0x1078, { 3, 0 } },
-    { 0x22b, 0, -1, 1.5f, 0x00100000, ai_UseGoodFrameChar, 0x1072, { 2, 0 } },
-    { 0x22d, 0, -1, 1.5f, 0x00200000, ai_UseGoodFrameChar2, 0x1076, { 3, 0 } },
-    { 0x297, 1440, -1, 1.5f, 0x00000000, ai_UseGoodSkillBonus, 0x107a, { 1, 0 } },
-    { 0x298, 0, -1, 1.5f, 0x00400000, ai_UseGoodStaffBonus, 0x107c, { 1, 0 } },
-    { 0x299, 90, -1, 1.5f, 0x00000000, 0, 0x107e, { 2, 0 } },
-    { 0x29a, 1440, -1, 1.5f, 0x00000000, ai_UseGoodDistrust, 0x1080, { 2, 0 } },
-    { 0x29b, 4320, -1, 1.5f, 0x00000000, 0, 0x1082, { 3, 0 } },
-    { 0x29c, 1440, 28, 1.5f, 0x00000000, ai_UseGoodPettyLoss, 0x1084, { 3, 0 } },
-    { 0x2b2, 0, -1, 1.5f, 0x01000000, ai_UseGoodHeatBuilding, 0x1086, { 1, 0 } },
-    { 0x2b3, 2880, -1, 1.5f, 0x00000000, 0, 0x1088, { 1, 0 } },
-    { 0x2b4, 7200, -1, 1.5f, 0x00000000, 0, 0x108a, { 2, 0 } },
-    { 0x2b5, 8640, -1, 1.5f, 0x00000000, 0, 0x108c, { 2, 0 } },
-    { 0x2b6, 4320, -1, 1.5f, 0x00000000, 0, 0x108e, { 3, 0 } },
-    { 0x2b7, 4320, -1, 1.5f, 0x00000000, ai_UseEventGood, 0x1090, { 3, 0 } },
-    { 0x2b8, 0, -1, 1.5f, 0x00800000, ai_UseGoodDrainActionPoints, 0x1092, { 4, 0 } },
-    { 0x2b9, 1440, -1, 1.5f, 0x00000000, 0, 0x1094, { 4, 0 } },
-    { 0x2ba, 1440, 18, 1.5f, 0x00000000, 0, 0x1096, { 4, 0 } },
-    { 0x2bb, 0, -1, 1.5f, 0x04000000, ai_UseGoodDrainSkill, 0x1098, { 4, 0 } },
-    { 0x2bc, 0, -1, 1.5f, 0x08000000, ai_UseGoodHarmBuilding, 0x109a, { 4, 0 } },
-    { 0x2bd, 0, -1, 1.5f, 0x10000000, ai_UseGoodSpoilStock, 0x109c, { 5, 0 } },
-    { 0x2be, 1440, 17, 1.5f, 0x00000000, 0, 0x109e, { 5, 0 } },
-    { 0x2bf, 0, 17, 1.5f, 0x20000000, ai_UseGoodCharmOfficials, 0x10a0, { 5, 0 } },
-    { 0x2c0, 2880, 17, 1.5f, 0x00000000, 0, 0x10a2, { 5, 0 } },
-    { 0x2c1, 1440, 18, 1.5f, 0x00000000, ai_UsePayGood, 0x10a4, { 5, 0 } },
-    { 0x2c2, 0, -1, 1.5f, 0x40000000, ai_UseGoodDrainActionPoints8, 0x10a6, { 6, 0 } },
-    { 0x2c3, 0, -1, 1.5f, 0x80000000, ai_UseGoodHoldRound, 0x10a8, { 6, 0 } },
-    { 0x2c4, 2880, -1, 1.5f, 0x00000000, 0, 0x10aa, { 6, 0 } },
-    { 0x2c5, 2880, -1, 1.5f, 0x00000000, 0, 0x10ac, { 6, 0 } },
-    { 0x2c6, 1440, 18, 1.5f, 0x00000000, 0, 0x10ae, { 6, 0 } },
+    { 0x155, 4320, -1, 2.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERRING_ERKLAERUNG, { 1, 0 } },
+    { 0x157, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERKETTE_ERKLAERUNG, { 2, 0 } },
+    { 0x159, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDKETTE_ERKLAERUNG, { 3, 0 } },
+    { 0x15a, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GUERTEL_DER_METAPHYSIK_ERKLAERUNG, { 3, 0 } },
+    { 0x15b, 5760, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GEHSTOCK_ERKLAERUNG, { 1, 0 } },
+    { 0x15c, 4320, -1, 2.5f, 0x00000000, ai_UseGoodTributeClaim, TXT_OBJ_ANWENDUNG_SCHUTZKREUZ_ERKLAERUNG, { 1, 0 } },
+    { 0x15d, 7200, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KAMM_ERKLAERUNG, { 2, 0 } },
+    { 0x15f, 5760, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_STAB_DES_EDELMANNS_ERKLAERUNG, { 3, 0 } },
+    { 0x161, 0, -1, 2.0f, 0x00000001, ai_UseGoodHalveWorkerValue, TXT_OBJ_ANWENDUNG_SCHLEIFSTEIN_ERKLAERUNG, { 1, 0 } },
+    { 0x162, 0, -1, 1.0f, 0x00000002, ai_TrialStep1, TXT_OBJ_ANWENDUNG_STEINKREISEL_ERKLAERUNG, { 1, 0 } },
+    { 0x163, 0, -1, 1.0f, 0x00000004, ai_TrialStep3, TXT_OBJ_ANWENDUNG_STEINSOLDAT_ERKLAERUNG, { 2, 0 } },
+    { 0x164, 0, -1, 1.0f, 0x00000008, ai_TrialStep4, TXT_OBJ_ANWENDUNG_SCHIEFERTAFEL_ERKLAERUNG, { 2, 0 } },
+    { 0x165, 4320, -1, 5.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DIAMANT_ERKLAERUNG, { 3, 0 } },
+    { 0x166, 1440, -1, 1.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GLUECKSSTEIN_ERKLAERUNG, { 3, 0 } },
+    { 0x167, 0, -1, 2.0f, 0x00000010, ai_UseGoodRaiseRelation, TXT_OBJ_ANWENDUNG_GEDICHT_ERKLAERUNG, { 1, 0 } },
+    { 0x169, 0, 3, 6.0f, 0x00000020, ai_QuarrelCallback, TXT_OBJ_ANWENDUNG_HASSTIRADE_ERKLAERUNG, { 2, 0 } },
+    { 0x168, 0, -1, 2.5f, 0x00000040, ai_UseGoodTrialStep, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_I_ERKLAERUNG, { 1, 0 } },
+    { 0x16a, 0, 3, 3.5f, 0x00000080, ai_UseGoodLowerOfficialRelations, TXT_OBJ_ANWENDUNG_BRIEF_AUS_ROM_ERKLAERUNG, { 2, 0 } },
+    { 0x16b, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LAGERPLAN_ERKLAERUNG, { 3, 0 } },
+    { 0x16c, 0, -1, 3.8f, 0x00000100, ai_UseGoodTwoTrialSteps, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_II_ERKLAERUNG, { 3, 0 } },
+    { 0x16f, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DARTAGNANS_DUFT_ERKLAERUNG, { 2, 0 } },
+    { 0x16d, 0, 17, 2.0f, 0x00040000, ai_UseGoodSowDiscord, TXT_OBJ_ANWENDUNG_BLUME_DER_ZWIETRACHT_ERKLAERUNG, { 1, 0 } },
+    { 0x170, 0, 17, 1.5f, 0x00000200, ai_UseGoodCharmOtherSex, TXT_OBJ_ANWENDUNG_MOSCHUSDUFT_ERKLAERUNG, { 2, 0 } },
+    { 0x171, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HEILIGENDUFT_ERKLAERUNG, { 3, 0 } },
+    { 0x173, 0, 18, 1.0f, 0x00000400, ai_UseGoodAddMoney, TXT_OBJ_ANWENDUNG_AUSDAUERTRANK_ERKLAERUNG, { 1, 0 } },
+    { 0x175, 0, 18, 4.0f, 0x00000800, ai_UseGoodHeal, TXT_OBJ_ANWENDUNG_LEBENSELEXIR_ERKLAERUNG, { 2, 0 } },
+    { 0x177, 180, 24, 1.2f, 0x00001000, ai_UseGoodInfectOwner, TXT_OBJ_ANWENDUNG_KROETENSCHLEIM_ERKLAERUNG, { 3, 0 } },
+    { 0x178, 180, 24, 1.9f, 0x00002000, ai_UseGoodSendHome, TXT_OBJ_ANWENDUNG_UNKENDUNK_ERKLAERUNG, { 3, 0 } },
+    { 0x17b, 1440, 18, 1.5f, 0x00004000, ai_UseGoodWeakenSkills, TXT_OBJ_ANWENDUNG_STARKBIER_ERKLAERUNG, { 2, 0 } },
+    { 0x17c, 1400, 18, 1.5f, 0x00000000, ai_UseGoodNoEffect, TXT_OBJ_ANWENDUNG_FAHNENBRAEU_PILSENER_ERKLAERUNG, { 2, 0 } },
+    { 0x17d, 1440, 18, 1.5f, 0x00010000, ai_UseGoodWeakenSkills2, TXT_OBJ_ANWENDUNG_SCHAEDELBRAND_ERKLAERUNG, { 3, 0 } },
+    { 0x17e, 0, 18, 1.5f, 0x00020000, ai_UseGoodCureAilment, TXT_OBJ_ANWENDUNG_KRAEUTERSCHNAPS_ERKLAERUNG, { 3, 0 } },
+    { 0x229, 0, -1, 1.5f, 0x00080000, ai_UseGoodCharmPartner, TXT_OBJ_ANWENDUNG_KNOCHENARMREIF_ERKLAERUNG, { 1, 0 } },
+    { 0x22a, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SCHAEDELKERZE_ERKLAERUNG, { 1, 0 } },
+    { 0x22c, 2880, -1, 1.5f, 0x00000000, ai_UseGoodWeakenSkills3, TXT_OBJ_ANWENDUNG_DUNKLER_VERFALL_ERKLAERUNG, { 2, 0 } },
+    { 0x22e, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_NEKROMANTENROBE_ERKLAERUNG, { 3, 0 } },
+    { 0x22b, 0, -1, 1.5f, 0x00100000, ai_UseGoodFrameChar, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_I_ERKLAERUNG, { 2, 0 } },
+    { 0x22d, 0, -1, 1.5f, 0x00200000, ai_UseGoodFrameChar2, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_II_ERKLAERUNG, { 3, 0 } },
+    { 0x297, 1440, -1, 1.5f, 0x00000000, ai_UseGoodSkillBonus, TXT_OBJ_ANWENDUNG_FLOETE_ERKLAERUNG, { 1, 0 } },
+    { 0x298, 0, -1, 1.5f, 0x00400000, ai_UseGoodStaffBonus, TXT_OBJ_ANWENDUNG_WEIDENRUTE, { 1, 0 } },
+    { 0x299, 90, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HYPNOSEPENDEL, { 2, 0 } },
+    { 0x29a, 1440, -1, 1.5f, 0x00000000, ai_UseGoodDistrust, TXT_OBJ_ANWENDUNG_DORNROESCHENSPINDEL, { 2, 0 } },
+    { 0x29b, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KRISTALLKUGEL_OBJEKT, { 3, 0 } },
+    { 0x29c, 1440, 28, 1.5f, 0x00000000, ai_UseGoodPettyLoss, TXT_OBJ_ANWENDUNG_VOODOOPUPPE, { 3, 0 } },
+    { 0x2b2, 0, -1, 1.5f, 0x01000000, ai_UseGoodHeatBuilding, TXT_OBJ_ANWENDUNG_WARME_SOCKEN, { 1, 0 } },
+    { 0x2b3, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WOLLUMHANG, { 1, 0 } },
+    { 0x2b4, 7200, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LEDERWAMS, { 2, 0 } },
+    { 0x2b5, 8640, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENROCK, { 2, 0 } },
+    { 0x2b6, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDGEWIRKTE_SCHAERPE, { 3, 0 } },
+    { 0x2b7, 4320, -1, 1.5f, 0x00000000, ai_UseEventGood, TXT_OBJ_ANWENDUNG_ZAUBERHUT, { 3, 0 } },
+    { 0x2b8, 0, -1, 1.5f, 0x00800000, ai_UseGoodDrainActionPoints, TXT_OBJ_ANWENDUNG_TRAUMGIFT, { 4, 0 } },
+    { 0x2b9, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENGIFT, { 4, 0 } },
+    { 0x2ba, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DER_ARBEITSFREUDE, { 4, 0 } },
+    { 0x2bb, 0, -1, 1.5f, 0x04000000, ai_UseGoodDrainSkill, TXT_OBJ_ANWENDUNG_BRODEM_DER_VERGESSLICHKEIT, { 4, 0 } },
+    { 0x2bc, 0, -1, 1.5f, 0x08000000, ai_UseGoodHarmBuilding, TXT_OBJ_ANWENDUNG_BRODEM_DER_BERSERKERWUT, { 4, 0 } },
+    { 0x2bd, 0, -1, 1.5f, 0x10000000, ai_UseGoodSpoilStock, TXT_OBJ_ANWENDUNG_BRODEM_DER_FAEULNIS, { 5, 0 } },
+    { 0x2be, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_WILLFAEHRIGKEIT, { 5, 0 } },
+    { 0x2bf, 0, 17, 1.5f, 0x20000000, ai_UseGoodCharmOfficials, TXT_OBJ_ANWENDUNG_DUFT_DER_BLINDEN_EIFERSUCHT, { 5, 0 } },
+    { 0x2c0, 2880, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_MANIPULATION, { 5, 0 } },
+    { 0x2c1, 1440, 18, 1.5f, 0x00000000, ai_UsePayGood, TXT_OBJ_ANWENDUNG_SCHLAFTRUNK, { 5, 0 } },
+    { 0x2c2, 0, -1, 1.5f, 0x40000000, ai_UseGoodDrainActionPoints8, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT, { 6, 0 } },
+    { 0x2c3, 0, -1, 1.5f, 0x80000000, ai_UseGoodHoldRound, TXT_OBJ_ANWENDUNG_ANGSTGIFT, { 6, 0 } },
+    { 0x2c4, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_ANTIDOT, { 6, 0 } },
+    { 0x2c5, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_MAGISCHE_TINTE, { 6, 0 } },
+    { 0x2c6, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DES_7_SINNS, { 6, 0 } },
     { 0x0, 0, -1, 0.0f, 0x00000000, 0, 0x0, { 0, 0 } },
 };
 /* clang-format on */

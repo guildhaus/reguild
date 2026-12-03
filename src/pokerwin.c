@@ -548,7 +548,9 @@ int ai_PokerGame(void) {
         d2_SetForm(ai_PokerUi.window, 4);
         if (ai_PokerState.winner == 0)
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_GEWONNEN + 1,
-                     ai_PokerState.winHand + 0x4266, ai_PokerState.pot);
+                     ai_PokerState.winHand +
+                         TXT_MN_KARTENSPIEL_PARTIE_GEWONNEN_MIT,
+                     ai_PokerState.pot);
         else
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_GEWONNEN,
                      ai_PokerState.seat[(unsigned short)ai_PokerState.winner]
@@ -573,7 +575,8 @@ int ai_PokerGame(void) {
     if (form == 0)
       return 0;
     d2_CentreViewWindows(ai_PokerUi.window);
-    txt_Format(text, TXT_MN_KARTENSPIEL_INTRO_NO_OPPONENT, 0x4238);
+    txt_Format(text, TXT_MN_KARTENSPIEL_INTRO_NO_OPPONENT,
+               TXT_MN_KARTENSPIEL_INTRO);
     io_PrintText((intptr_t)text);
     while (sv_RunFrame(ai_PokerGame, 0x777c7) != 0) {
       if (dm_L.rup != 0 || kb_Down[1] != 0)
