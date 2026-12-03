@@ -3911,7 +3911,14 @@ d2_OpenForm, 325 -> 2 ins):
   per polygon, not `p->uv = t + 6; t[6..11]; ... t += 12;` (d3s_MeshFromMap 247 -> 181).
 - **Running min in a local, bound in the parameter**: `size <<= 16; ymin = size;` (min loop on the local, check
   `> size - 1` on the parameter) hoists `size - 1` and keeps the min in a register (d3s_ShadowPoly draft ->
-  shape); the reverse keeps the bound in a register.
+  shape); the reverse keeps the bound in a register. Final form (d3s_ShadowPoly byte): `lim = size << 16; ymin =
+  lim;` (ymin packed into size's dead parameter slot), the bound as a named local before the loop (`ymax = lim -
+  1;`: VC6 never hoists the `lim - 1` CSE out of a later test block of the bounds loop).
+- **`x = T[x][0]` where `x = a` (a == T[x][0] already) keeps the next `T[x][..]` on x**: the CSE turns it into the
+  copy after copy propagation ran, so the following index stays x's register; a source `x = a;` is propagated and
+  indexes with a. A redundant re-assignment `a = T[x][0];` (a holds it) in ONE arm of an if adds references
+  without code and lifts a's priority; at the join (end of the else branch) it does not (d3s_ShadowPoly byte: a
+  above the second-pass count, which then takes a's register by its copy preference).
 - **A local copy loop of 4 / 8 / 0x14-byte records**: the store before the pointer add (`*f = ..; j--; f += 3;` vs
   `f += 3; j--`) moves the `fstp`; `do { *d++ = *s++; } while (--n)` is `for (i = n; i != 0; i--) *d++ = *s++;`.
 - **Top-N insertion**: `for (k = 4; k > j + 1; k--) best[k - 1] = best[k - 2];` (struct copy, guard `cmp j+1, 4;
@@ -8122,6 +8129,14 @@ the bytes no portable form gives.
   argument spelling; an unsigned char definition reads the slot with movzx, 141 -> 205 ins; `top = *(int *)&bpp`
   under an unsigned char definition compiles the control's code but reads past a char), so the unsigned char
   prototype sits under `#ifdef _MSC_VER` and the int one in the `#else`.
+  **Superseded (d3s_ShadowPoly byte)**: the whole-dword load was never a read of bpp. `top` had NO initial value;
+  VC6 reloads an uninitialised local's home at the head of its first piece, and the frame packer puts that
+  never-written home into ANY compatible slot, here bpp's (an unsigned char parameter only read as a byte later).
+  The plain `void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size)` definition with `int top;` left
+  unset gives the original; the K&R definition and both prototypes went. Rule: a `mov reg,[param slot]` of a
+  parameter that is otherwise read narrower (or not at all) there = an uninitialised local whose home shares the
+  slot (check with c2frame); the uninitialised local also lives from its first assignment only, which moves the
+  priority races (top here fell below the loop's strided bases).
 - **A pointer register pushed into a float parameter's slot (he_AllocBrawl: `push edi`, home == 0, as
   ai_PickActionBuilding's `lo`)**: the unit declared that parameter `int`. he.c declares `int
   ai_PickActionBuilding(struct AIPER *p, int a, __int64 mask, int lo, float hi, int *out)` (`@original`) and
