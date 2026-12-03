@@ -3253,7 +3253,11 @@ copied back into short predecessors only after all of this.
 - **A `goto` past a duplicated `player++`**: one plain increment after a plain if (91 -> 69); two loops over a
   clock at different slots were two locals (`AITIME night`) (main_GameLoop).
 - **A `goto no` chain into `else { no: m = 0; }`**: an `ok` flag (`if (ok && ..)`, `if (!ok) m = 0;`) gives the
-  same code and the cross-jumped tail (gm_QueryNext).
+  same code and the cross-jumped tail (gm_QueryNext). **Solved later (byte)**: each mismatch written out as its
+  own `else { m = 0; goto next; }` (next: the statement after the criteria), flat ifs: VC6 cross-jumps the copies
+  into the one out-of-line `xor cl,cl; jmp` block after allocation, but every `m = 0` counts as a reference (m
+  prio 11 -> 71, above the three CSE temps of `cursor->list`, so m takes cl). One shared `m = 0` (goto no / ok
+  flag / twin's `else { no: m = 0; }`) gives the same layout with too few references.
 - **`goto fin` exits past the object tests**: each `if (obj == 0) goto fin;` as an `obj != 0 &&` condition; all
   four sites (single sites worse). No lever: do-while scans as for loops (gm_PermissionBits, stuck, 42 -> 38).
 - **A goto-merged tail (`goto lA / lB`) hiding a one-path store**: the arms in full (`else { x = 0; ...; }`)
