@@ -7828,6 +7828,12 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   edi`), ai_CurseWindow; closer: ai_SendJobOrders 130 -> 87, ai_UseGoodSendHome, d3sm_Build, ai_CannonExplosion,
   gv_GraveyardTurn, he_RunHarvest, he_RunGraveyardWorkers, ai_StorageWindow, ai_CourtshipWindow,
   ai_CabinetIntrigueWindow; no gain on lc.c's big fills. Rerun it and `fillloop.py` after base work (minutes).
+- **climb.py on a draft whose frame size is off**: mutants that change the frame size (an inlined local, a new
+  `int k;`) rank before every other mutant, so the beam fills with them and the distance goes UP (d3anim_StepObject:
+  493 -> 625 in three rounds). Run a scratch copy whose `key()` drops the frame term (`return (0, b["score"][0],
+  ..)`). From the right base, plain statement swaps it finds are worth more than any probe: one move of a flag
+  clear behind two stores (`P->flags.b[8] &= ~0x10;` after `time = ..; key = ..;`) took 601 -> 529 by keeping a
+  call apart from an equal call it had been cross-jumped into.
 
 ### Functions given up on that were not allocation problems
 
