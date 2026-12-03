@@ -2168,7 +2168,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               nx = ny;
             if (y == 7)
               ny -= 4 / s;
-            if (t->lodLevel != (unsigned char)t->lod || changed)
+            if ((unsigned char)t->lod != t->lodLevel || changed)
               t->npoints = ny * nx;
             fs = (float)s;
             dx.x = d3fl_AxisX.x * fs;
