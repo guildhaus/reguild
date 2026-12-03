@@ -850,20 +850,27 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
               P->time = 0;
               done = 1;
             } else {
+              /* @original: the loop counter written in both arms; the original lays the
+                 counter behind the bounce arm and the other arm jumps into it (cross-jumped) */
               if (f1 & 1) {
                 P->time = -P->time;
-                P->flags.b[1] &= ~2;
                 P->key = 0;
                 P->flags.b[8] &= ~0x10;
+                P->flags.b[1] = f1 &= ~2;
+                if (P->flags.b[0] > 0) {
+                  P->flags.b[0]--;
+                  if (P->flags.b[0] == 1)
+                    P->flags.b[1] = f1 | 0x10;
+                }
               } else {
                 P->key = nframes - 1;
                 P->time = P->keys[P->key].time + P->time;
                 P->flags.b[8] &= ~0x10;
-              }
-              if (P->flags.b[0] > 0) {
-                P->flags.b[0]--;
-                if (P->flags.b[0] == 1)
-                  P->flags.b[1] |= 0x10;
+                if (P->flags.b[0] > 0) {
+                  P->flags.b[0]--;
+                  if (P->flags.b[0] == 1)
+                    P->flags.b[1] = f1 | 0x10;
+                }
               }
             }
           } else if (P->key - 1 == 0 && (f1 & 0x10)) {
