@@ -1906,7 +1906,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
           v->sx = d3_ScaleX * v->x * k + d3_CenterX;
           v->sy = d3_ScaleY * v->y * k + d3_CenterY;
           v->rhw = k;
-          d3_Dist2 = v->x * v->x + v->y * v->y + v->z * v->z;
+          d3_Dist2 = (double)v->x * v->x + (double)v->y * v->y + (double)v->z * v->z;
           v->fog = (unsigned char)(d3_Dist2 > d3_FogStart2
                                        ? 255.0 - min(255.0, (sqrt(d3_Dist2) -
                                                              d3_FogStart) *
