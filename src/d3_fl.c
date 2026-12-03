@@ -2474,8 +2474,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               np = T.polys + T.npolys;
               dx.z = d3fl_AxisX.z * f;
               idx = (my * size + half + mx) & mask;
-              uv = T.bp[T.nbpUsed].uv;
               v = T.points + T.npoints;
+              uv = T.bp[T.nbpUsed].uv;
               poly = T.polys;
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
