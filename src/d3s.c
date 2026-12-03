@@ -479,13 +479,12 @@ int size;
       if (d3s_EdgeY[b] != d3s_EdgeY[a]) {
         if (left) {
           d3s_LeftEdge(b, a);
-          d3s_FillRows((d3s_EdgeY[a] + 0xffff >> 16) -
-                       (d3s_EdgeY[b] + 0xffff >> 16));
+          n = (d3s_EdgeY[a] + 0xffff >> 16) - (d3s_EdgeY[b] + 0xffff >> 16);
         } else {
           d3s_RightEdge(a, b);
-          d3s_FillRows((d3s_EdgeY[b] + 0xffff >> 16) -
-                       (d3s_EdgeY[a] + 0xffff >> 16));
+          n = (d3s_EdgeY[b] + 0xffff >> 16) - (d3s_EdgeY[a] + 0xffff >> 16);
         }
+        d3s_FillRows(n);
       }
     }
   }
