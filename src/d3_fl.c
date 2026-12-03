@@ -1889,8 +1889,8 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
             d3fl_FtoI(&iv, d3fl_LightCol.z * f + d3fl_Ambient.z);
           }
           v->c.b = min(0xff, iv);
-          v->specular = v->color;
           v->c.a = a;
+          v->specular = v->color;
         }
         p.x = d3fl_AxisX.x + p.x;
         p.y = d3fl_AxisX.y + p.y;
