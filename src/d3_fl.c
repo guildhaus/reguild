@@ -2061,7 +2061,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   float *uv;
   float dx0, dy0, dz0, fx, fy, fs, h, f, u, w, k;
   unsigned int n, size, mask, x, y, i, j, s, half, nx, ny, mx, my, lx, ly, idx,
-      npts, npolys;
+      npts; /* my doubles as the polygon count in the drawing pass */
   unsigned char *light, *types, *height, *div;
   int iv, jit;
   char changed;
@@ -2629,8 +2629,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
         for (x = 0; x < 8; x++)
           if (T.lodLevel) {
             npts = T.npoints;
-            npolys = T.npolys;
-            d3_ClipMesh(T.clipCode, T.points, npts, (D3TRI *)T.polys, npolys);
+            my = T.npolys;
+            d3_ClipMesh(T.clipCode, T.points, npts, (D3TRI *)T.polys, my);
             if (d3_FogOn) {
               for (i = 0, v = T.points; i < npts; i++, v++)
                 if (v->flags & 0x80) {
@@ -2655,7 +2655,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->rhw = k;
                 }
             }
-            for (i = 0, poly = T.polys; i < npolys; i++, poly++)
+            for (i = 0, poly = T.polys; i < my; i++, poly++)
               if ((fl = poly->flags) & 0x80) {
                 v2 = poly->v[2];
                 v1 = poly->v[1];
@@ -2683,12 +2683,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
           if (!(T.zmax < d3_MaxZ))
             d3_MaxZ = (T.zmax);
           clip = &d3_ClipInfo[T.clip & 0x3f];
-          npolys = T.npolys;
+          my = T.npolys;
           npts = T.npoints;
-          d3_TriCount += npolys;
+          d3_TriCount += my;
           d3_VertCount += npts;
           d3_DrawnVerts += npts;
-          j = min(npolys, d3_Cfg.maxpolys - d3_SortCount);
+          j = min(my, d3_Cfg.maxpolys - d3_SortCount);
           for (i = 0, poly = T.polys; i < j; i++, poly++)
             if (poly->flags & 0x80) {
               if ((tex = poly->tex) && tex->name[0] == '*' &&
