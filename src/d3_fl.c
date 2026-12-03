@@ -2352,7 +2352,20 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 map->tiles[y][x - 1].lodLevel < s) {
               /* left edge */
               ly = half + my;
-              D3FL_POS(a, mx, ly)
+              fx = (float)mx;
+              a.x = d3fl_AxisX.x * fx;
+              a.y = d3fl_AxisX.y * fx;
+              a.z = d3fl_AxisX.z * fx;
+              a.x = d3fl_Origin.x + a.x;
+              a.y = d3fl_Origin.y + a.y;
+              a.z = d3fl_Origin.z + a.z;
+              fy = (float)ly;
+              q.x = d3fl_AxisZ.x * fy;
+              q.y = d3fl_AxisZ.y * fy;
+              q.z = d3fl_AxisZ.z * fy;
+              a.x = q.x + a.x;
+              a.y = q.y + a.y;
+              a.z = q.z + a.z;
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
@@ -2429,7 +2442,20 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 map->tiles[y - 1][x].lodLevel < s) {
               /* top edge */
               lx = half + mx;
-              D3FL_POS(a, lx, my)
+              f = (float)lx;
+              a.x = d3fl_AxisX.x * f;
+              a.y = d3fl_AxisX.y * f;
+              a.z = d3fl_AxisX.z * f;
+              a.x = d3fl_Origin.x + a.x;
+              a.y = d3fl_Origin.y + a.y;
+              a.z = d3fl_Origin.z + a.z;
+              f = (float)my;
+              q.x = d3fl_AxisZ.x * f;
+              q.y = d3fl_AxisZ.y * f;
+              q.z = d3fl_AxisZ.z * f;
+              a.x = q.x + a.x;
+              a.y = q.y + a.y;
+              a.z = q.z + a.z;
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
@@ -2509,7 +2535,20 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               /* bottom edge */
               lx = half + mx;
               ly = n + my;
-              D3FL_POS(a, lx, ly)
+              f = (float)lx;
+              a.x = d3fl_AxisX.x * f;
+              a.y = d3fl_AxisX.y * f;
+              a.z = d3fl_AxisX.z * f;
+              a.x = d3fl_Origin.x + a.x;
+              a.y = d3fl_Origin.y + a.y;
+              a.z = d3fl_Origin.z + a.z;
+              f = (float)ly;
+              q.x = d3fl_AxisZ.x * f;
+              q.y = d3fl_AxisZ.y * f;
+              q.z = d3fl_AxisZ.z * f;
+              a.x = q.x + a.x;
+              a.y = q.y + a.y;
+              a.z = q.z + a.z;
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
