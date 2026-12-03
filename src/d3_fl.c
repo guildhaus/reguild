@@ -2139,18 +2139,18 @@ void d3fl_Draw(D3FLMAP *map, char water) {
       /* vertices and triangles */
       for (y = 0; y < 8; y++)
         for (x = 0; x < 8; x++) {
+          t = &map->tiles[y][x];
           mx = x * n;
           my = y * n;
-          t = &map->tiles[y][x];
           if (!(s = t->lodLevel)) {
             t->npolys = 0;
             t->npoints = 0;
           } else {
             fx = (float)mx;
             a.x = d3fl_AxisX.x * fx;
-            a.z = d3fl_AxisX.z * fx;
             a.y = d3fl_AxisX.y * fx;
             half = s >> 1;
+            a.z = d3fl_AxisX.z * fx;
             fs = (float)my;
             q.x = d3fl_AxisZ.x * fs;
             q.y = d3fl_AxisZ.y * fs;
@@ -2274,14 +2274,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               ly = my + half;
               D3FL_POS(a, lx, ly)
               np = T.polys + T.npolys;
+              fs = (float)s;
               v = T.points + T.npoints;
+              idx = (ly * size + lx) & mask;
               poly = T.polys + (nx - 2) * 2;
               uv = T.bp->uv;
-              fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
-              idx = (ly * size + lx) & mask;
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   pp = poly + 1;
@@ -2457,12 +2457,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
+              uv = T.bp[T.nbpUsed].uv;
+              poly = T.polys;
               dx.z = d3fl_AxisX.z * fs;
               idx = (my * size + half + mx) & mask;
               v = T.points + T.npoints;
-              poly = T.polys;
               np = T.polys + T.npolys;
-              uv = T.bp[T.nbpUsed].uv;
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
                   h = height[idx];
