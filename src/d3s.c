@@ -401,41 +401,37 @@ void d3s_FillRows(int n) {
     }
   }
 }
-/* 0x45a880, draws one polygon of the shadow mesh into the shadow texture (bpp bits per pixel, its low byte; defined old
-   style with int bpp, called through the unsigned char prototype below) */
+/* 0x45a880, draws one polygon of the shadow mesh into the shadow texture (bpp bits per pixel). top has no initial
+   value: the bounds test returns unless some vertex passed the min test. VC6 still reloads its home at the head of
+   each arm, and the frame packer shares that never-written home with bpp's slot (mov ebx,[esp+0x1c]) */
 
-void d3s_ShadowPoly(poly, bpp, size) D3TRI *poly;
-int bpp;
-int size;
-{
-  int i, top, lim;
+void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
+  int i, top, lim, ymin;
   int a, b, c, n;
   int left, ymax;
 
-  size <<= 16;
-  lim = size;
+  lim = size << 16;
+  ymin = lim;
   if ((poly->v[0]->shadowU - poly->v[1]->shadowU) *
           (poly->v[0]->shadowV - poly->v[2]->shadowV) <
       (poly->v[0]->shadowU - poly->v[2]->shadowU) *
           (poly->v[0]->shadowV - poly->v[1]->shadowV)) {
     if (!(poly->drawFlags & 4))
       return;
-    top = bpp;
     for (i = 0; i < 3; i++) {
       d3s_EdgeX[i] = (int)(poly->v[2 - i]->shadowU * 65536.0f);
       d3s_EdgeY[i] = (int)(poly->v[2 - i]->shadowV * 65536.0f);
-      if (d3s_EdgeY[i] <= size) {
-        size = d3s_EdgeY[i];
+      if (d3s_EdgeY[i] <= ymin) {
+        ymin = d3s_EdgeY[i];
         top = i;
       }
     }
   } else {
-    top = bpp;
     for (i = 0; i < 3; i++) {
       d3s_EdgeX[i] = (int)(poly->v[i]->shadowU * 65536.0f);
       d3s_EdgeY[i] = (int)(poly->v[i]->shadowV * 65536.0f);
-      if (d3s_EdgeY[i] <= size) {
-        size = d3s_EdgeY[i];
+      if (d3s_EdgeY[i] <= ymin) {
+        ymin = d3s_EdgeY[i];
         top = i;
       }
     }
@@ -447,14 +443,14 @@ int size;
       return;
   }
   a = d3_TriEdge[top][0];
-  if (d3s_EdgeY[a] == size) {
+  if (d3s_EdgeY[a] == ymin) {
     b = d3_TriEdge[top][1];
     c = top;
-    top = a;
+    top = d3_TriEdge[top][0];
     a = d3_TriEdge[top][0];
   } else {
     c = d3_TriEdge[top][1];
-    if (d3s_EdgeY[c] == size) {
+    if (d3s_EdgeY[c] == ymin) {
       b = d3_TriEdge[c][1];
     } else {
       b = c;
@@ -465,18 +461,17 @@ int size;
     d3s_LeftEdge(c, b);
     if (d3s_EdgeY[a] - d3s_EdgeY[top] > 0) {
       d3s_RightEdge(top, a);
-      d3s_Byte = (unsigned char)bpp <= 8;
-
+      d3s_Byte = bpp <= 8;
       if (d3s_Byte) {
-        d3s_Dst = (unsigned char *)dd_Surface + (size + 0xffff >> 16) * dd_Pitch;
+        d3s_Dst = (unsigned char *)dd_Surface + (ymin + 0xffff >> 16) * dd_Pitch;
         d3s_Fill = 1;
       } else {
         d3s_Fill = 0xffff;
-        d3s_Dst16 = (unsigned short *)dd_Surface + (size + 0xffff >> 16) * dd_PitchPixels;
+        d3s_Dst16 = (unsigned short *)dd_Surface + (ymin + 0xffff >> 16) * dd_PitchPixels;
       }
       left = d3s_EdgeY[b] < d3s_EdgeY[a];
       n = (left ? d3s_EdgeY[b] + 0xffff : d3s_EdgeY[a] + 0xffff) >> 16;
-      d3s_FillRows(n - (size + 0xffff >> 16));
+      d3s_FillRows(n - (ymin + 0xffff >> 16));
       if (d3s_EdgeY[b] != d3s_EdgeY[a]) {
         if (left) {
           d3s_LeftEdge(b, a);
@@ -764,14 +759,6 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
   }
   return drew;
 }
-
-#ifdef _MSC_VER
-/* clang-format off */
-void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size);  /* 0x45a880, @original: defined above old style with int bpp (it reads the whole slot as its first top index, the low byte for d3s_Byte); d3s_Project calls it through this prototype, pushing the byte unwidened (mov al,[tex+0x7c]; push eax). VC6 takes both without a warning; not standard C (a prototype must match the definition's promoted types), and no conforming spelling keeps the bytes: an int prototype makes d3s_Project widen the byte (127 -> 146 ins; an argument cast or mask changes nothing), an unsigned char definition reads the slot with movzx (d3s_ShadowPoly shape -> draft, 141 -> 205 ins) */
-/* clang-format on */
-#else
-void d3s_ShadowPoly(D3TRI *poly, int bpp, int size);
-#endif
 
 struct TSTEXTURE;
 void ts_CacheFetch(struct TSTEXTURE *tex, int npal,
