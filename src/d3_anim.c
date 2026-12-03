@@ -552,10 +552,12 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
             n = s->subFrame;
             if (n < 0) {
               if (s->nextFrame <= last) {
-                s->flags.b[8] &= ~0x10;
+                /* @original: the b[8] clear written in both arms (VC6 hoists it above the test) and the
+                   b[1] store first: that order makes the b[1] temp overlap n, so n takes edi, not edx */
                 if (s->flags.b[1] & 1) {
-                  s->subFrame = -n;
                   s->flags.b[1] &= ~2;
+                  s->flags.b[8] &= ~0x10;
+                  s->subFrame = -n;
                   s->frame = last;
                   s->nextFrame =
                       d3anim_NextFrame(s->flags, last, last, limit, nframes);
@@ -565,6 +567,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
                       s->flags.b[1] |= 0x10;
                   }
                 } else {
+                  s->flags.b[8] &= ~0x10;
                   if (s->flags.b[0] > 0) {
                     s->flags.b[0]--;
                     if (s->flags.b[0] == 1)
@@ -579,8 +582,7 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
                 s->frame--;
                 s->nextFrame =
                     d3anim_NextFrame(s->flags, s->frame, last, limit, nframes);
-                /* @original: s->data read again here, not the data local */
-                s->subFrame = s->data->frames[s->nextFrame].count + n;
+                s->subFrame = data->frames[s->nextFrame].count + n;
               }
             }
           } else {
