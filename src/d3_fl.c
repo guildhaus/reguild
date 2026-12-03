@@ -2419,9 +2419,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     np->v[1] = v;
                   }
                   uv += 6;
-                  sp++;
                   np->zOfs = 16.0f;
                   np++;
+                  sp++;
                   T.npolys++;
                   T.nbpUsed++;
                   v++;
@@ -2457,11 +2457,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               fs = (float)s;
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
-              uv = T.bp[T.nbpUsed].uv;
+              np = T.polys + T.npolys;
               dx.z = d3fl_AxisX.z * fs;
               idx = (my * size + half + mx) & mask;
+              uv = T.bp[T.nbpUsed].uv;
               v = T.points + T.npoints;
-              np = T.polys + T.npolys;
               poly = T.polys;
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
