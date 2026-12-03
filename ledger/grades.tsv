@@ -3339,7 +3339,7 @@ exe	0x00525dd0	sv_PlaceCamera	sv	byte	readable
 exe	0x00525ee0	sv_EaseCameraHeight	sv	byte	readable	
 exe	0x00525ff0	sv_BorderCameraView	sv	byte	readable	
 exe	0x005263a0	sv_ScrollCamera	sv	byte	readable	
-exe	0x00526cf0	sv_MouseCamera	sv	draft	readable	
+exe	0x00526cf0	sv_MouseCamera	sv	byte	readable	
 exe	0x00527640	sv_UpdateCamera	sv	byte	readable	
 exe	0x00527840	sv_FlyCameraToObject	sv	byte	readable	
 exe	0x00527bb0	sv_CameraToObject	sv	byte	readable	
