@@ -1924,8 +1924,8 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
         }
     }
     d3_TriCount += npolys;
-    d3_DrawnVerts += npoints;
     d3_VertCount += npoints;
+    d3_DrawnVerts += npoints;
     npolys = min(npolys, (int)(d3_Cfg.maxpolys - d3_SortCount));
     for (i = npolys, poly = t->wpolys; i > 0; i--, poly++)
       if (poly->flags & 0x80) {
