@@ -2812,21 +2812,21 @@ int sv_MouseCamera(void) {
       di_MinY = -32000;
     }
     if (dm_L.ldown != 0 && sv_ZoomTurnOn == 0) {
-        sv_ZoomTurnOn = 1; /* the zoom / turn starts: its start values */
-        sv_ZoomStartHeightW = sv_CameraHeightFactorW;
+        sv_ZoomTurnOn = 1;
         sv_ZoomStartX = dm_P.x;
         sv_ZoomStartY = dm_P.y;
-        sv_ZoomStartAngleW = sv_CameraAngleFactorW;
+        sv_ZoomStartHeightW = sv_CameraHeightFactorW;
         sv_ZoomBaseY =
             d3_Camera->pos.y -
             ((sv_CameraHeightFar - sv_CameraHeightNear) * sv_ZoomStartHeight +
              sv_CameraAngleNear);
+        sv_ZoomStartAngleW = sv_CameraAngleFactorW;
         di_MaxY =
             sv_ZoomStartY -
             (int)((1.0 - sv_ZoomStartAngle) *
                   sv_ZoomPixelsPerUnit); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel */
         di_MinY =
-            sv_ZoomStartY - (int)(-sv_ZoomStartAngle * sv_ZoomPixelsPerUnit);
+            sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * sv_ZoomPixelsPerUnit);
         sv_ZoomStartTurn = d3_Camera->rotation.y;
     }
   }
