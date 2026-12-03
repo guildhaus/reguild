@@ -2225,7 +2225,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   fl = poly[0].flip;
                   if (d & 0x80) {
                     poly[0].flip = fl & ~1;
-                    poly[0].v[2] = poly[1].v[0] = v0 + 1;
+                    poly[1].v[0] = poly[0].v[2] = v0 + 1;
                     poly[0].v[0] = v1;
                     poly[0].v[1] = v0;
                     poly[1].v[1] = v1 + 1;
