@@ -1841,6 +1841,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     k = 0.5f - (float)fabs(d3_ZAxis.x * sun.x + d3_ZAxis.y * sun.y +
                            d3_ZAxis.z * sun.z);
     for (r = t->wregions; r->y >= 0; r++) {
+      i = r->x0;
       row = (r->y & mask) * size;
       reg = &map->regions[(unsigned char)r->flag];
       ym = r->y & 3;
@@ -1848,12 +1849,12 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       p.x = d3fl_AxisZ.x * fy + d3fl_Origin.x;
       p.y = d3fl_AxisZ.y * fy + d3fl_Origin.y;
       p.z = d3fl_AxisZ.z * fy + d3fl_Origin.z;
-      f = (float)r->x0;
+      f = (float)i;
       p.x = d3fl_AxisX.x * f + p.x;
       p.y = d3fl_AxisX.y * f + p.y;
       p.z = d3fl_AxisX.z * f + p.z;
       h = k * reg->f14 + reg->flags.b[0];
-      for (x = r->x0; x <= r->x1; x++, v++) {
+      for (x = i; x <= r->x1; x++, v++) {
         idx = (x & mask) + row;
         f = water[idx];
         sun.x = d3fl_AxisY.x * f;
