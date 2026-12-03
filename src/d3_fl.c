@@ -2273,15 +2273,15 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               lx = mx + n;
               ly = my + half;
               D3FL_POS(a, lx, ly)
-              np = T.polys + T.npolys;
-              fs = (float)s;
               v = T.points + T.npoints;
               idx = (ly * size + lx) & mask;
               poly = T.polys + (nx - 2) * 2;
-              uv = T.bp->uv;
+              np = T.polys + T.npolys;
+              fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
+              uv = T.bp->uv;
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   pp = poly + 1;
@@ -2448,9 +2448,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.y = d3fl_Origin.y + a.y;
               a.z = d3fl_Origin.z + a.z;
               f = (float)my;
+              q.z = d3fl_AxisZ.z * f;
               q.x = d3fl_AxisZ.x * f;
               q.y = d3fl_AxisZ.y * f;
-              q.z = d3fl_AxisZ.z * f;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
@@ -2458,9 +2458,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
               uv = T.bp[T.nbpUsed].uv;
-              poly = T.polys;
               dx.z = d3fl_AxisX.z * fs;
               idx = (my * size + half + mx) & mask;
+              poly = T.polys;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
               for (i = 0; i < nx - 1; i++) {
