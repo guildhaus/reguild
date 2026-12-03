@@ -2211,9 +2211,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               div = map->divide[half];
               idx = (my / s * map->size / s + mx / s) & map->idxMask;
               for (j = 0; j < ny - 1; j++) {
-                v0 = v;
-                v1 = v + nx;
                 for (i = 0; i < nx - 1; i++) {
+                  v0 = &v[j * nx + i];
+                  v1 = &v[j * nx + nx + i];
                   d = div[idx + i];
                   if (d & 0x40)
                     jit = d3_Noise[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
@@ -2242,11 +2242,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 18;
                   }
                   poly += 2;
-                  v0++;
-                  v1++;
                   t->npolys += 2;
                 }
-                v += nx;
                 idx += map->size / s;
               }
             }
@@ -2373,9 +2370,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dz.z = d3fl_AxisZ.z * fs;
               idx = (ly * size + mx) & mask;
               v = T.points + T.npoints;
-              poly = T.polys;
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
+              poly = T.polys;
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   h = height[idx];
