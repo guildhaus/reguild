@@ -2874,8 +2874,8 @@ int sv_MouseCamera(void) {
       zrot.x = cam->rotation.x;
       zrot.y = cam->rotation.y;
       zrot.z = cam->rotation.z;
-      zrot.x = (sv_CameraAngleFar - sv_CameraAngleNear) * ang +
-               sv_CameraAngleNear;
+      zrot.x = ((sv_CameraAngleFar - sv_CameraAngleNear) * ang +
+               sv_CameraAngleNear);
       zrot.y = sv_ZoomStartTurn - (dm_P.x - sv_ZoomStartX) * 0.0035f;
       if (d3_VecEqual(&cam->pos, &zpos.v, 0.1f) == 0 ||
           d3_VecEqual(&d3_Camera->rotation, &zrot, 0.001f) == 0) {
@@ -2911,18 +2911,19 @@ int sv_MouseCamera(void) {
         fwd.y = 0.0f;
         if ((float)sqrt(fwd.x * fwd.x + fwd.z * fwd.z) <
             0.1f) { /* the view looks straight down: the matrix rows (0x527386) */
+          dst.x = v.x;
           dst.y = v.y;
           dst.z = 0.0f;
           fwd.x = 0.0f * right._31 + v.x * right._11 + v.y * right._21;
           fwd.z = 0.0f * right._33 + v.x * right._13 + v.y * right._23;
         } else { /* else rotated by the view's heading */
           ang = -d3_VecAngle2(&d3_ZAxis.v, &fwd.v);
+          dst.x = v.x;
           dst.y = 0.0f;
           dst.z = v.y;
           fwd.x = v.x * cos(ang) + v.y * sin(ang);
           fwd.z = v.y * cos(ang) - v.x * sin(ang);
         }
-        dst.x = v.x;
         fwd.y = 0.0f;
         dst.x = fwd.x + d3_Camera->pos.x;
         dst.y = d3_Camera->pos.y;
