@@ -2275,15 +2275,15 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               lx = mx + n;
               ly = my + half;
               D3FL_POS(a, lx, ly)
+              np = T.polys + T.npolys;
+              v = T.points + T.npoints;
+              poly = T.polys + (nx - 2) * 2;
+              uv = T.bp->uv;
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
               idx = (ly * size + mx + n) & mask;
-              np = T.polys + T.npolys;
-              poly = T.polys + (nx - 2) * 2;
-              uv = T.bp->uv;
-              v = T.points + T.npoints;
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   pp = poly + 1;
