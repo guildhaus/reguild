@@ -2150,10 +2150,10 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             a.y = d3fl_AxisX.y * fx;
             a.z = d3fl_AxisX.z * fx;
             half = s >> 1;
-            fy = (float)my;
-            q.x = d3fl_AxisZ.x * fy;
-            q.y = d3fl_AxisZ.y * fy;
-            q.z = d3fl_AxisZ.z * fy;
+            fs = (float)my;
+            q.x = d3fl_AxisZ.x * fs;
+            q.y = d3fl_AxisZ.y * fs;
+            q.z = d3fl_AxisZ.z * fs;
             a.x = q.x + a.x;
             a.y = q.y + a.y;
             a.z = q.z + a.z;
