@@ -2208,8 +2208,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               v = t->points;
               poly = t->polys;
               t->npolys = 0;
-              idx = (my / s * map->size / s + mx / s) & map->idxMask;
               div = map->divide[half];
+              idx = (my / s * map->size / s + mx / s) & map->idxMask;
               for (j = 0; j < ny - 1; j++) {
                 v0 = v;
                 v1 = v + nx;
