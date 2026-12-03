@@ -2332,13 +2332,13 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     np->v[1] = v;
                   }
                   uv += 6;
-                  sp++;
                   np->zOfs = 16.0f;
                   np++;
                   T.nbpUsed++;
                   T.npolys++;
                   v++;
                   T.npoints++;
+                  sp++;
                   T.nsplit++;
                 }
                 a.x += dz.x;
@@ -2514,13 +2514,13 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     np->v[1] = v;
                   }
                   uv += 6;
-                  sp++;
                   np->zOfs = 16.0f;
                   np++;
                   T.nbpUsed++;
                   T.npolys++;
                   v++;
                   T.npoints++;
+                  sp++;
                   T.nsplit++;
                 }
                 a.x += dx.x;
@@ -2535,9 +2535,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 map->tiles[y + 1][x].lodLevel < s) {
               /* bottom edge */
               lx = half + mx;
-              ly = n + my;
               f = (float)lx;
               a.x = d3fl_AxisX.x * f;
+              ly = n + my;
               a.y = d3fl_AxisX.y * f;
               a.z = d3fl_AxisX.z * f;
               a.x = d3fl_Origin.x + a.x;
@@ -2590,11 +2590,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   uv[2] = u;
                   uv[3] = w;
                   np->v[1] = v;
+                  v++;
                   uv += 6;
                   np->zOfs = 16.0f;
                   T.nbpUsed++;
                   T.npolys++;
-                  v++;
                   np++;
                   sp++;
                   T.npoints++;
