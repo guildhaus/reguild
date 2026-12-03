@@ -2605,8 +2605,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 lx += s;
               }
             }
-          }
-          if (T.lodLevel > 0 && T.nsplit > 0 && !changed)
+          } else if (T.lodLevel > 0 && T.nsplit > 0 && !changed)
             /* same levels: move the edge vertices */
             for (i = 0, sp = T.split; i < T.nsplit; i++, sp++) {
               h = height[sp->y * size + sp->x];
