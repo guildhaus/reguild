@@ -5643,6 +5643,12 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### How the back end orders instructions
 
+- **An argument push the original hoists into a long block's x87 code (`lea edx,&w; push edx; faddp ..`), ours
+  behind it**: the scheduler works on regions of at most 81 tuples; ours cut the block just before the push, so
+  the push sat in the next region. One tuple fewer before it (the Lerp weight `t = a / b;` written into the call
+  argument) moved the cut behind the push (d3anim_StepObject 112 -> 82). Prove it with `c2sched.py hack ..
+  "90,90,..,90"` (every region longer): the push hoists. A fresh block local also hoists it (no escape edge),
+  but costs a slot.
 - **A `volatile` view of a global moves the whole block's schedule**: menu.h declares `gypsyFilter` `const
   volatile unsigned __int64`; its two loads behind an AMOUNTCFG memset keep the memset chain one height step
   above the zero register's `xor` and an unrelated struct-copy store, which then sink behind `mov ecx,0x14 /
@@ -5960,6 +5966,11 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### Reloads the original keeps (and CSEs it does not)
 
+- **A field the original keeps in a register across a byte store through the same pointer, ours reloads it**:
+  any store through `P->` (a union byte, a bitfield alike) kills VC6's CSE of `P->next`; the original read it
+  into a named local before the test (`nk = P->next; if (nk <= 0) .. else { P->flags.b[8] &= ~0x10; P->time =
+  P->keys[nk].time + P->time; ..}`), which also lets the store stand first as in the listing
+  (d3anim_StepObject 82 -> 74).
 - **`lea eax,[ebp-1]; not eax; lea edx,[ebp-1]` (mh - 1 twice) where ours CSEs it (`dec ecx; mov eax,ecx; not
   eax`)**: the mask test was unsigned, `slot->ix1 & mh - 1u` beside `m = ~(mh - 1)`: VC6 keeps `mh + -1` (int)
   and `mh - 1u` (unsigned sub) as two expressions. With the CSE gone the whole block's allocation changed
