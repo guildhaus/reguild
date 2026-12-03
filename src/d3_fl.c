@@ -2246,8 +2246,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v1++;
                   t->npolys += 2;
                 }
-                idx += map->size / s;
                 v += nx;
+                idx += map->size / s;
               }
             }
           }
@@ -2589,8 +2589,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   np->uv = uv;
                   uv[2] = u;
                   uv[3] = w;
-                  uv += 6;
                   np->v[1] = v;
+                  uv += 6;
                   np->zOfs = 16.0f;
                   T.nbpUsed++;
                   T.npolys++;
