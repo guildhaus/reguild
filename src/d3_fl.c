@@ -2160,9 +2160,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             r.x = d3fl_Origin.x + a.x;
             r.y = d3fl_Origin.y + a.y;
             r.z = d3fl_Origin.z + a.z;
-            nx = ny = n / s + 1;
+            ny = n / s + 1;
             if (x == 7)
-              nx -= 4 / s;
+              nx = ny - 4 / s;
+            else
+              nx = ny;
             if (y == 7)
               ny -= 4 / s;
             if (t->lodLevel != (unsigned char)t->lod || changed)
@@ -2207,17 +2209,18 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               t->npolys = 0;
               idx = (my / s * map->size / s + mx / s) & map->idxMask;
               div = map->divide[half];
-              for (j = 0, ly = my; j < ny - 1; j++, ly += s) {
+              for (j = 0; j < ny - 1; j++) {
                 v0 = v;
                 v1 = v + nx;
-                for (i = 0, lx = mx; i < nx - 1; i++, lx += s) {
+                for (i = 0; i < nx - 1; i++) {
                   d = div[idx + i];
                   if (d & 0x40)
                     jit = d3_Noise[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
                   else
                     jit = 0;
                   poly[0].tex = poly[1].tex =
-                      d3fl_GetTexture(types, size, lx, ly, s, map->src);
+                      d3fl_GetTexture(types, size, mx + i * s, my + j * s, s, map->src);
+                  uv = &d3fl_Jitter[jit * 24];
                   if (d & 0x80) {
                     poly[0].flip &= ~1;
                     poly[0].v[2] = poly[1].v[0] = v0 + 1;
@@ -2225,16 +2228,16 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[0].v[1] = v0;
                     poly[1].v[1] = v1 + 1;
                     poly[1].v[2] = v1;
-                    poly[0].uv = &d3fl_Jitter[jit * 24];
-                    poly[1].uv = &d3fl_Jitter[jit * 24 + 6];
+                    poly[0].uv = uv;
+                    poly[1].uv = uv + 6;
                   } else {
                     poly[0].flip |= 1;
                     poly[0].v[1] = poly[1].v[2] = v1 + 1;
                     poly[1].v[1] = v0 + 1;
                     poly[0].v[0] = poly[1].v[0] = v0;
                     poly[0].v[2] = v1;
-                    poly[0].uv = &d3fl_Jitter[jit * 24 + 12];
-                    poly[1].uv = &d3fl_Jitter[jit * 24 + 18];
+                    poly[0].uv = uv + 12;
+                    poly[1].uv = uv + 18;
                   }
                   poly += 2;
                   v0++;
