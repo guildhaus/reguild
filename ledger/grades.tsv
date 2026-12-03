@@ -687,7 +687,7 @@ exe	0x00431ae0	d3anim_PoseBones	d3_anim	byte	readable
 exe	0x00432190	d3anim_RootPosAt	d3_anim	byte	readable	
 exe	0x004324e0	d3anim_NextFrame	d3_anim	byte	readable	
 exe	0x00432530	d3path_Tangents	d3_anim	byte	readable	
-exe	0x00432750	d3anim_StepObject	d3_anim	draft	readable	
+exe	0x00432750	d3anim_StepObject	d3_anim	byte	readable	
 exe	0x00433b10	d3anim_FreePath	d3_anim	byte	readable	
 exe	0x00433b50	d3path_Init	d3_anim	byte	readable	
 exe	0x00433d70	d3anim_CreatePath	d3_anim	shape	readable	
