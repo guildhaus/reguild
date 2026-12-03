@@ -410,7 +410,7 @@ int size;
 {
   int i, top, lim;
   int a, b, c, n;
-  int left;
+  int left, ymax;
 
   size <<= 16;
   lim = size;
@@ -440,9 +440,10 @@ int size;
       }
     }
   }
+  ymax = lim - 1;
   for (i = 0; i < 3; i++) {
-    if (d3s_EdgeX[i] < 0 || d3s_EdgeX[i] > lim - 1 || d3s_EdgeY[i] < 0 ||
-        d3s_EdgeY[i] > lim - 1)
+    if (d3s_EdgeX[i] < 0 || d3s_EdgeX[i] > ymax || d3s_EdgeY[i] < 0 ||
+        d3s_EdgeY[i] > ymax)
       return;
   }
   a = d3_TriEdge[top][0];
