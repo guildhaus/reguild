@@ -2059,7 +2059,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   D3CLIPINFO *clip;
   D3VECTOR4 a, q, r, p, dx, dz;
   float *uv;
-  float dx0, dy0, dz0, fx, fy, fs, h, f, u, w, k;
+  float dx0, dy0, dz0, fx, fy, fs, h, f, w, k;
   unsigned int n, size, mask, x, y, i, j, s, half, nx, ny, mx, my, lx, ly, idx;
   int npts; /* my also counts the polygons in the drawing pass */
   unsigned char *light, *types, *height, *div;
@@ -2283,8 +2283,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dz.z = d3fl_AxisZ.z * fs;
               uv = T.bp->uv;
               for (j = 0; j < ny - 1; j++) {
+                pp = poly + 1;
                 if (poly->v[0]) {
-                  pp = poly + 1;
                   h = height[idx];
                   q.x = d3fl_AxisY.x * h;
                   q.y = d3fl_AxisY.y * h;
@@ -2298,33 +2298,33 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   D3FL_LIGHT(v, light[idx])
                   D3FL_COPY_CN(uv, pp->uv, 0x18)
                   if (poly->flip & 1) {
-                    u = (uv[2] + uv[4]) * 0.5f;
+                    f = (uv[2] + uv[4]) * 0.5f;
                     w = (uv[3] + uv[5]) * 0.5f;
-                    uv[4] = u;
+                    uv[4] = f;
                     uv[5] = w;
-                    D3FL_COPY_CN(np, pp, 0x28)
+                    D3FL_COPY_CV(np, pp, 0x28)
                     pp->v[2] = v;
                     pp->uv = uv;
                     T.nbpUsed++;
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[2] = u;
+                    uv[2] = f;
                     uv[3] = w;
                     np->v[1] = v;
                   } else {
-                    u = (uv[2] + uv[0]) * 0.5f;
+                    f = (uv[2] + uv[0]) * 0.5f;
                     w = (uv[3] + uv[1]) * 0.5f;
-                    uv[0] = u;
+                    uv[0] = f;
                     uv[1] = w;
-                    D3FL_COPY_CN(np, pp, 0x28)
+                    D3FL_COPY_CV(np, pp, 0x28)
                     pp->v[0] = v;
                     pp->uv = uv;
                     T.nbpUsed++;
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[2] = u;
+                    uv[2] = f;
                     uv[3] = w;
                     np->v[1] = v;
                   }
@@ -2388,9 +2388,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   D3FL_LIGHT(v, light[idx])
                   memcpy(uv, poly->uv, sizeof(D3FLTRIUV));
                   if (poly->flip & 1) {
-                    u = (uv[4] + uv[0]) * 0.5f;
+                    f = (uv[4] + uv[0]) * 0.5f;
                     w = (uv[5] + uv[1]) * 0.5f;
-                    uv[0] = u;
+                    uv[0] = f;
                     uv[1] = w;
                     D3FL_COPY_CV(np, poly, 0x28)
                     poly->v[0] = v;
@@ -2399,13 +2399,13 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[4] = u;
+                    uv[4] = f;
                     uv[5] = w;
                     np->v[2] = v;
                   } else {
-                    u = (uv[2] + uv[0]) * 0.5f;
+                    f = (uv[2] + uv[0]) * 0.5f;
                     w = (uv[3] + uv[1]) * 0.5f;
-                    uv[0] = u;
+                    uv[0] = f;
                     uv[1] = w;
                     D3FL_COPY_CV(np, poly, 0x28)
                     poly->v[0] = v;
@@ -2414,7 +2414,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[2] = u;
+                    uv[2] = f;
                     uv[3] = w;
                     np->v[1] = v;
                   }
@@ -2439,8 +2439,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             if (y > 0 && map->tiles[y - 1][x].lodLevel > 0 &&
                 map->tiles[y - 1][x].lodLevel < s) {
               /* top edge */
-              lx = half + mx;
-              f = (float)lx;
+              ly = half + mx;
+              f = (float)ly;
               a.x = d3fl_AxisX.x * f;
               a.y = d3fl_AxisX.y * f;
               a.z = d3fl_AxisX.z * f;
@@ -2472,16 +2472,16 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
-                  sp->x = lx;
+                  sp->x = ly;
                   sp->p = v;
                   sp->y = my;
                   D3FL_LIGHT(v, light[idx])
                   if (poly->flip & 1) {
                     pp = poly + 1;
                     D3FL_COPY_CN(uv, pp->uv, 0x18)
-                    u = (uv[2] + uv[0]) * 0.5f;
+                    f = (uv[2] + uv[0]) * 0.5f;
                     w = (uv[3] + uv[1]) * 0.5f;
-                    uv[0] = u;
+                    uv[0] = f;
                     uv[1] = w;
                     D3FL_COPY_CN(np, pp, 0x28)
                     pp->uv = uv;
@@ -2490,14 +2490,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[2] = u;
+                    uv[2] = f;
                     uv[3] = w;
                     np->v[1] = v;
                   } else {
                     D3FL_COPY_CN(uv, poly->uv, 0x18)
-                    u = (uv[2] + uv[4]) * 0.5f;
+                    f = (uv[2] + uv[4]) * 0.5f;
                     w = (uv[3] + uv[5]) * 0.5f;
-                    uv[4] = u;
+                    uv[4] = f;
                     uv[5] = w;
                     D3FL_COPY_CN(np, poly, 0x28)
                     poly->uv = uv;
@@ -2506,7 +2506,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
                     np->uv = uv;
-                    uv[2] = u;
+                    uv[2] = f;
                     uv[3] = w;
                     np->v[1] = v;
                   }
@@ -2524,23 +2524,23 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.y += dx.y;
                 a.z += dx.z;
                 idx += s;
-                lx += s;
+                ly += s;
                 poly += 2;
               }
             }
             if (y < 7 && map->tiles[y + 1][x].lodLevel > 0 &&
                 map->tiles[y + 1][x].lodLevel < s) {
               /* bottom edge */
-              lx = half + mx;
-              f = (float)lx;
+              ly = half + mx;
+              f = (float)ly;
               a.x = d3fl_AxisX.x * f;
-              ly = n + my;
+              lx = n + my;
               a.y = d3fl_AxisX.y * f;
               a.z = d3fl_AxisX.z * f;
               a.x = d3fl_Origin.x + a.x;
               a.y = d3fl_Origin.y + a.y;
               a.z = d3fl_Origin.z + a.z;
-              f = (float)ly;
+              f = (float)lx;
               q.x = d3fl_AxisZ.x * f;
               q.y = d3fl_AxisZ.y * f;
               q.z = d3fl_AxisZ.z * f;
@@ -2551,7 +2551,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dx.x = d3fl_AxisX.x * fs;
               dx.y = d3fl_AxisX.y * fs;
               dx.z = d3fl_AxisX.z * fs;
-              idx = (ly * size + half + mx) & mask;
+              idx = (lx * size + half + mx) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
@@ -2565,17 +2565,17 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
-                  sp->x = lx;
+                  sp->x = ly;
                   sp->p = v;
-                  sp->y = ly;
+                  sp->y = lx;
                   D3FL_LIGHT(v, light[idx])
                   pp = poly;
                   if (!(poly->flip & 1))
                     pp = poly + 1;
                   D3FL_COPY_CN(uv, pp->uv, 0x18)
-                  u = (uv[2] + uv[4]) * 0.5f;
+                  f = (uv[2] + uv[4]) * 0.5f;
                   w = (uv[3] + uv[5]) * 0.5f;
-                  uv[4] = u;
+                  uv[4] = f;
                   uv[5] = w;
                   D3FL_COPY_CV(np, pp, 0x28)
                   pp->uv = uv;
@@ -2584,7 +2584,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   uv += 6;
                   D3FL_COPY_CN(uv, np->uv, 0x18)
                   np->uv = uv;
-                  uv[2] = u;
+                  uv[2] = f;
                   uv[3] = w;
                   np->v[1] = v;
                   v++;
@@ -2602,7 +2602,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 a.z += dx.z;
                 poly += 2;
                 idx += s;
-                lx += s;
+                ly += s;
               }
             }
           } else if (T.lodLevel > 0 && T.nsplit > 0 && !changed)
