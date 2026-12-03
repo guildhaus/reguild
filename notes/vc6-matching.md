@@ -4226,6 +4226,15 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   extra 4-byte temp was a CSE temp that did not nest.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
+- **Two values swapped between edx and edi (ours: the local in edx, the original's edx another value) where the
+  C2HACK sweep says "lower the local below a byte temp" by far more than any block count moves: look at the
+  INTERFERENCE, not the priority** (d3anim_StepObject 68 -> 4). The original wrote `s->flags.b[1] &= ~2;` BEFORE
+  `s->subFrame = -n;` in the arm: the b[1] copy is then born while n is still live, the two interfere, the byte
+  temp's only register left is edx (eax / ecx die at the arm's call, ebx holds another byte temp), and the choice
+  rule charges n 100 x that neighbour's savings on edx: n takes edi. The order changes no instruction order (the
+  scheduler puts the neg first anyway). The same arm needed `s->flags.b[8] &= ~0x10;` written in BOTH arms of the
+  `if` (VC6 hoists the common head store above the test: same code, but the store's values count in the arms'
+  blocks). Read `T     scores` under the ASSIGN in `c2trace --raw`: an all-zero row means a tie, broken eax..edi.
 - **A result kept in esi through a loop nest (split piece, reloaded after a block that borrows esi) where ours
   keeps it in memory and gives a counter the register**: the two bounds-checked indices were named locals
   (`k = ..; if (k < size) { j = ..; if (j < size) ret = k << 16 | j; }`); written inline in the tests and in
