@@ -579,7 +579,8 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
                 s->frame--;
                 s->nextFrame =
                     d3anim_NextFrame(s->flags, s->frame, last, limit, nframes);
-                s->subFrame = data->frames[s->nextFrame].count + n;
+                /* @original: s->data read again here, not the data local */
+                s->subFrame = s->data->frames[s->nextFrame].count + n;
               }
             }
           } else {
