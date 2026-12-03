@@ -2283,7 +2283,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
-              idx = (ly * size + mx + n) & mask;
+              idx = (ly * size + lx) & mask;
               for (j = 0; j < ny - 1; j++) {
                 if (poly->v[0]) {
                   pp = poly + 1;
