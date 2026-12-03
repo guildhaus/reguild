@@ -2907,7 +2907,7 @@ int sv_MouseCamera(void) {
         d3_MatTranspose(&d3_Camera->matrix, &right);
         k = ai_OptionScrollSpeed * (1.0 / 16.5);
         v.x = (dm_P.x - sv_DragLastX) * k;
-        v.y = -(dm_P.y - sv_DragLastY) * k;
+        v.y = -(float)(dm_P.y - sv_DragLastY) * k;
         fwd.x = right._11 * ax[0] + right._21 * ax[1] + right._31 * ax[2];
         fwd.z = right._13 * ax[0] + right._23 * ax[1] + right._33 * ax[2];
         fwd.y = 0.0f;
