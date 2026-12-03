@@ -349,6 +349,14 @@ static void __cdecl hIns(unsigned long *r) {
             char qb[256], *qt; strncpy(qb, hq, 255); qb[255] = 0;
             for (qt = strtok(qb, ","); qt; qt = strtok(0, ",")) { char *cl = strchr(qt, ':'); if (cl && atoi(qt) == qn) *(long *)((char *)qc + 0xc) += atol(cl + 1); }
         }
+        {   /* C2SAVQ=N:delta[,N:delta]  the Nth queue insert of the function gets delta on its savings (+0x40):
+               savings < 1 = no register (the candidate is unprofitable and re-split) */
+            const char *hs = getenv("C2SAVQ");
+            if (hs && qc && !IsBadReadPtr(qc, 0x48)) {
+                char sb[256], *st; strncpy(sb, hs, 255); sb[255] = 0;
+                for (st = strtok(sb, ","); st; st = strtok(0, ",")) { char *cl = strchr(st, ':'); if (cl && atoi(st) == qn) *(long *)((char *)qc + 0x40) += atol(cl + 1); }
+            }
+        }
         {   const char *ha = getenv("C2AVAILQ");
             if (ha && qc && !IsBadReadPtr(qc, 0x48)) {
                 char ab[256], *at; strncpy(ab, ha, 255); ab[255] = 0;

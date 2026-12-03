@@ -21,6 +21,9 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           function.
   C2AVAILN=N:reg,...      the same at the Nth assignment call of the function.
   C2AVAILQ=N:reg,...      the same at the Nth queue insert of the function (the C2HACKQ count).
+  C2SAVQ=N:delta,...      adds delta to the savings of the Nth queue insert (the C2HACKQ count): savings < 1 =
+                          no register (the piece is re-split in the next pass), so `N:-2` shows what the code
+                          would be if a CSE piece the original reloads were unprofitable.
   C2CUTMOVE=name:op:back  a CUT of `name` after an instruction with opcode op moves back to after the nearest
                           earlier instruction with opcode back (hex).
   C2POP=name:k[:nth], C2POPAT=...  drop k records from the candidate free stack at the nth ASSIGN of name (reload

@@ -2776,7 +2776,6 @@ static const float sv_ZoomPixelsPerUnit =
    the height map 20 cells in. The wheel alone zooms by 0.1 a notch. Each change goes into the player's camera
    record. Returns the activity: sv_MouseCamActive - wheel down + wheel up + sv_ZoomTurnOn */
 int sv_MouseCamera(void) {
-
   D3OBJECT *cam;
   AIFIN *rec;
   float z, f2, ang, lo, hi;
@@ -2789,10 +2788,8 @@ int sv_MouseCamera(void) {
   D3VECTOR4 v;
   D3SM *hm; /* the scene's height map */
 
-
   if (d3t_CamMoving != 0)
     return 0;
-
   if (dm_L.rhold != 0) {
     if (sv_MouseDragOn ==
         0) { /* the first frame of the right button: free the mouse */
@@ -2812,40 +2809,42 @@ int sv_MouseCamera(void) {
       di_MinY = -32000;
     }
     if (dm_L.ldown != 0 && sv_ZoomTurnOn == 0) {
-        sv_ZoomTurnOn = 1;
-        sv_ZoomStartX = dm_P.x;
-        sv_ZoomStartY = dm_P.y;
-        sv_ZoomStartHeightW = sv_CameraHeightFactorW;
-        sv_ZoomBaseY =
-            d3_Camera->pos.y -
-            ((sv_CameraHeightFar - sv_CameraHeightNear) * sv_ZoomStartHeight +
-             sv_CameraAngleNear);
-        sv_ZoomStartAngleW = sv_CameraAngleFactorW;
-        di_MaxY =
-            sv_ZoomStartY -
-            (int)((1.0 - sv_ZoomStartAngle) *
-                  sv_ZoomPixelsPerUnit); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel */
-        di_MinY =
-            sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * sv_ZoomPixelsPerUnit);
-        sv_ZoomStartTurn = d3_Camera->rotation.y;
+      sv_ZoomTurnOn = 1; /* the zoom / turn starts: its start values */
+      sv_ZoomStartX = dm_P.x;
+      sv_ZoomStartY = dm_P.y;
+      sv_ZoomStartHeightW = sv_CameraHeightFactorW;
+      sv_ZoomBaseY =
+          d3_Camera->pos.y -
+          ((sv_CameraHeightFar - sv_CameraHeightNear) * sv_ZoomStartHeight +
+           sv_CameraAngleNear);
+      sv_ZoomStartAngleW = sv_CameraAngleFactorW;
+      di_MaxY =
+          sv_ZoomStartY -
+          (int)((1.0 - sv_ZoomStartAngle) *
+                sv_ZoomPixelsPerUnit); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel */
+      /* @original: fld; fchs; fmul (0x526e41): the negation in parentheses; without them C1 folds
+         ZSY - (int)(-a * b) into ZSY + (int)(a * b) */
+      di_MinY =
+          sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * sv_ZoomPixelsPerUnit);
+      sv_ZoomStartTurn = d3_Camera->rotation.y;
     }
   }
   if (dm_L.ldown == 0 || dm_L.rhold == 0) {
     if (sv_ZoomTurnOn != 0) {
       sv_ZoomTurnOn = 0;
+      sv_ZoomStartHeight =
+          (dm_P.y - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
       sv_DragLastY = (int)dm_P.y;
       di_MaxX = 32000;
       di_MaxY = 32000;
       sv_DragLastX = (int)dm_P.x;
       di_MinX = -32000;
       di_MinY = -32000;
-      sv_ZoomStartHeight =
-          (sv_DragLastY - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
     }
     if (dm_L.rhold == 0 && sv_MouseDragOn != 0) {
+      di_MaxX = sv_SavedMaxX;
       di_MaxY = sv_SavedMaxY;
       di_MinX = sv_SavedMinX;
-      di_MaxX = sv_SavedMaxX;
       di_MinY = sv_SavedMinY;
       di_Absolute = 1;
       sv_MouseDragOn = 0;
@@ -2874,8 +2873,10 @@ int sv_MouseCamera(void) {
       zrot.x = cam->rotation.x;
       zrot.y = cam->rotation.y;
       zrot.z = cam->rotation.z;
+      /* @original: the whole sum in parentheses: its fstp and the fstp st(0) of ang come before the
+         d3_VecEqual pushes (0x527068) */
       zrot.x = ((sv_CameraAngleFar - sv_CameraAngleNear) * ang +
-               sv_CameraAngleNear);
+                sv_CameraAngleNear);
       zrot.y = sv_ZoomStartTurn - (dm_P.x - sv_ZoomStartX) * 0.0035f;
       if (d3_VecEqual(&cam->pos, &zpos.v, 0.1f) == 0 ||
           d3_VecEqual(&d3_Camera->rotation, &zrot, 0.001f) == 0) {
@@ -2892,7 +2893,15 @@ int sv_MouseCamera(void) {
     if (cam != 0) {
       if (sv_ZoomTurnOn == 0 &&
           dm_L.wup - dm_L.wdown != 0) { /* the wheel: the zoom by 0.1 a notch */
-        sv_PlaceCamera((z = (z = sv_CameraHeightFactor = (dm_L.wup - dm_L.wdown) * 0.1f + sv_CameraHeightFactor) > 1.0 ? 1.0 : z) < 0.0 ? 0.0 : z);
+        /* @original: the clamp to 0 .. 1 nested into the argument: both compares are fld st(0); fcomp
+           (0x5271bb / 0x5271d4), two statements give fcom */
+        sv_PlaceCamera(
+            (z = (z = sv_CameraHeightFactor =
+                      (dm_L.wup - dm_L.wdown) * 0.1f + sv_CameraHeightFactor) > 1.0
+                     ? 1.0
+                     : z) < 0.0
+                ? 0.0
+                : z);
         rec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
         if (rec != 0) {
           rec->camAngle = sv_CameraAngleFactor;
@@ -2906,9 +2915,13 @@ int sv_MouseCamera(void) {
         k = ai_OptionScrollSpeed * (1.0 / 16.5);
         v.x = (dm_P.x - sv_DragLastX) * k;
         v.y = -(float)(dm_P.y - sv_DragLastY) * k;
-        fwd.x = right._11 * d3_ZAxis.x + right._21 * d3_ZAxis.y + right._31 * d3_ZAxis.z;
-        fwd.z = right._13 * d3_ZAxis.x + right._23 * d3_ZAxis.y + right._33 * d3_ZAxis.z;
+        fwd.x = right._11 * d3_ZAxis.x + right._21 * d3_ZAxis.y +
+                right._31 * d3_ZAxis.z;
+        fwd.z = right._13 * d3_ZAxis.x + right._23 * d3_ZAxis.y +
+                right._33 * d3_ZAxis.z;
         fwd.y = 0.0f;
+        /* @original: each arm first sets dst to the move in view space (dead: dst is the target below), dst.x in
+           each arm as sv_ScrollCamera */
         if ((float)sqrt(fwd.x * fwd.x + fwd.z * fwd.z) <
             0.1f) { /* the view looks straight down: the matrix rows (0x527386) */
           dst.x = v.x;
