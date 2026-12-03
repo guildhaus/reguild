@@ -2861,18 +2861,20 @@ int sv_MouseCamera(void) {
     if (dm_L.rhold != 0 && dm_L.ldown != 0 &&
         sv_ZoomTurnOn != 0) { /* both buttons: zoom and turn by the drag */
       f2 = ((dm_L.wup - dm_L.wdown) * 5.0f + dm_P.y - sv_ZoomStartY) * 0.0015f;
-      sv_CameraHeightFactor = sv_ZoomStartHeight + f2;
+      z = sv_ZoomStartHeight + f2;
+      sv_CameraHeightFactor = z;
       zpos.x = cam->pos.x;
       zpos.y = cam->pos.y;
       zpos.z = cam->pos.z;
       zpos.y =
-          (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
+          (sv_CameraHeightFar - sv_CameraHeightNear) * z +
           sv_ZoomBaseY;
-      sv_CameraAngleFactor = f2 + sv_ZoomStartAngle;
+      ang = f2 + sv_ZoomStartAngle;
+      sv_CameraAngleFactor = ang;
       zrot.x = cam->rotation.x;
       zrot.y = cam->rotation.y;
       zrot.z = cam->rotation.z;
-      zrot.x = (sv_CameraAngleFar - sv_CameraAngleNear) * sv_CameraAngleFactor +
+      zrot.x = (sv_CameraAngleFar - sv_CameraAngleNear) * ang +
                sv_CameraAngleNear;
       zrot.y = sv_ZoomStartTurn - (dm_P.x - sv_ZoomStartX) * 0.0035f;
       if (d3_VecEqual(&cam->pos, &zpos.v, 0.1f) == 0 ||
@@ -2890,11 +2892,7 @@ int sv_MouseCamera(void) {
     if (cam != 0) {
       if (sv_ZoomTurnOn == 0 &&
           dm_L.wup - dm_L.wdown != 0) { /* the wheel: the zoom by 0.1 a notch */
-        z = sv_CameraHeightFactor =
-            (dm_L.wup - dm_L.wdown) * 0.1f + sv_CameraHeightFactor;
-        z = z > 1.0 ? 1.0 : z;
-        z = z < 0.0 ? 0.0 : z;
-        sv_PlaceCamera(z);
+        sv_PlaceCamera((z = (z = sv_CameraHeightFactor = (dm_L.wup - dm_L.wdown) * 0.1f + sv_CameraHeightFactor) > 1.0 ? 1.0 : z) < 0.0 ? 0.0 : z);
         rec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
         if (rec != 0) {
           rec->camAngle = sv_CameraAngleFactor;
