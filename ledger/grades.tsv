@@ -2998,7 +2998,7 @@ exe	0x004ffa10	gm_StockPrice	f3gmt	byte	readable
 exe	0x004ffbf0	gm_GoodsValue	f3gmt	byte	readable	
 exe	0x004ffc40	gm_FindGoods	f3gmt	byte	readable	
 exe	0x004ffc90	gm_MapDistance	f3gmt	byte	readable	
-exe	0x004ffcc0	gm_QueryNext	f3gmt	draft	readable	
+exe	0x004ffcc0	gm_QueryNext	f3gmt	byte	readable	
 exe	0x004ffe90	gm_Query	f3gmt	byte	readable	
 exe	0x004fffc0	gm_FindFreeObject	f3gmt	byte	readable	
 exe	0x004ffff0	gm_RemoveObject	f3gmt	byte	readable	
