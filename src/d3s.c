@@ -442,6 +442,10 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
         d3s_EdgeY[i] > ymax)
       return;
   }
+  /* @original: `top = d3_TriEdge[top][0]` (not `top = a`, which VC6 copy-propagates into the next index) keeps the
+     [ebx*8] index and ranks top above the second loop's strided bases; the redundant `a = d3_TriEdge[top][0]` in
+     the last arm (a already holds it) adds the references that serve a before the second-pass count n, so n takes
+     a's esi */
   a = d3_TriEdge[top][0];
   if (d3s_EdgeY[a] == ymin) {
     b = d3_TriEdge[top][1];
@@ -455,6 +459,7 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
     } else {
       b = c;
       c = top;
+      a = d3_TriEdge[top][0];
     }
   }
   if (d3s_EdgeY[b] - d3s_EdgeY[c] > 0) {
