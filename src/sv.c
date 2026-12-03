@@ -2747,6 +2747,13 @@ extern int sv_MouseDragOn, sv_ZoomTurnOn, sv_MouseCamActive, sv_DragStartX,
     sv_ZoomStartY; /* 0x6f23b8, 0x6f23a0, 0x6f23a4, 0x6f2398, 0x6f239c, 0x6f1c88, 0x6f1c48, 0x6f1c50, 0x6f1c40, 0x6f1c84, 0x6f2298, 0x6f2290, 0x6f1c8c */
 extern float sv_ZoomStartHeight, sv_ZoomStartAngle, sv_ZoomStartTurn,
     sv_ZoomBaseY;                /* 0x6f23a8, 0x6f23ac, 0x6f23b0, 0x6f23b4 */
+/* the zoom start copies of the height / angle factor as dwords: @original sv_MouseCamera copies them with mov and
+   reads the copies back from memory (fmul [0x6f23a8], fld [0x6f23ac] at 0x526e00 / 0x526e2a); a float copy is
+   forwarded and reads the factors instead */
+#define sv_ZoomStartHeightW (*(int *)&sv_ZoomStartHeight)     /* 0x6f23a8 */
+#define sv_CameraHeightFactorW (*(int *)&sv_CameraHeightFactor) /* 0x6f22d4 */
+#define sv_ZoomStartAngleW (*(int *)&sv_ZoomStartAngle)       /* 0x6f23ac */
+#define sv_CameraAngleFactorW (*(int *)&sv_CameraAngleFactor)   /* 0x6f22d8 */
 
 /* the player's camera record gets the camera's position and rotation */
 #define SV_CAMREC(r)                                                           \
@@ -2769,7 +2776,7 @@ static const float sv_ZoomPixelsPerUnit =
    the height map 20 cells in. The wheel alone zooms by 0.1 a notch. Each change goes into the player's camera
    record. Returns the activity: sv_MouseCamActive - wheel down + wheel up + sv_ZoomTurnOn */
 int sv_MouseCamera(void) {
-  short my;
+
   D3OBJECT *cam;
   AIFIN *rec;
   float z, f2, ang, lo, hi;
@@ -2785,17 +2792,14 @@ int sv_MouseCamera(void) {
 
   if (d3t_CamMoving != 0)
     return 0;
-  my = dm_P.y;
-  cam = d3_Camera;
-  if (dm_L.rhold == 0) {
-  chk:
-    if (dm_L.ldown != 0 && dm_L.rhold != 0)
-      goto go;
-  } else {
+
+  if (dm_L.rhold != 0) {
     if (sv_MouseDragOn ==
         0) { /* the first frame of the right button: free the mouse */
-      sv_DragLastX = sv_DragStartX = dm_L.x;
-      sv_DragLastY = sv_DragStartY = dm_L.y;
+      sv_DragStartX = dm_L.x;
+      sv_DragStartY = dm_L.y;
+      sv_DragLastX = dm_L.x;
+      sv_DragLastY = dm_L.y;
       sv_SavedMaxX = di_MaxX;
       sv_MouseDragOn = 1;
       di_Absolute = 0;
@@ -2807,15 +2811,14 @@ int sv_MouseCamera(void) {
       di_MinX = -32000;
       di_MinY = -32000;
     }
-    if (dm_L.ldown != 0) {
-      if (sv_ZoomTurnOn == 0) {
+    if (dm_L.ldown != 0 && sv_ZoomTurnOn == 0) {
         sv_ZoomTurnOn = 1; /* the zoom / turn starts: its start values */
-        sv_ZoomStartHeight = sv_CameraHeightFactor;
+        sv_ZoomStartHeightW = sv_CameraHeightFactorW;
         sv_ZoomStartX = dm_P.x;
-        sv_ZoomStartY = my;
-        sv_ZoomStartAngle = sv_CameraAngleFactor;
+        sv_ZoomStartY = dm_P.y;
+        sv_ZoomStartAngleW = sv_CameraAngleFactorW;
         sv_ZoomBaseY =
-            cam->pos.y -
+            d3_Camera->pos.y -
             ((sv_CameraHeightFar - sv_CameraHeightNear) * sv_ZoomStartHeight +
              sv_CameraAngleNear);
         di_MaxY =
@@ -2824,41 +2827,40 @@ int sv_MouseCamera(void) {
                   sv_ZoomPixelsPerUnit); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel */
         di_MinY =
             sv_ZoomStartY - (int)(-sv_ZoomStartAngle * sv_ZoomPixelsPerUnit);
-        sv_ZoomStartTurn = cam->rotation.y;
-      }
-      goto chk;
+        sv_ZoomStartTurn = d3_Camera->rotation.y;
     }
   }
-  if (sv_ZoomTurnOn != 0) {
-    sv_ZoomTurnOn = 0;
-    sv_DragLastY = (int)my;
-    di_MaxX = 32000;
-    di_MaxY = 32000;
-    sv_DragLastX = (int)dm_P.x;
-    di_MinX = -32000;
-    di_MinY = -32000;
-    sv_ZoomStartHeight =
-        (sv_DragLastY - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
+  if (dm_L.ldown == 0 || dm_L.rhold == 0) {
+    if (sv_ZoomTurnOn != 0) {
+      sv_ZoomTurnOn = 0;
+      sv_DragLastY = (int)dm_P.y;
+      di_MaxX = 32000;
+      di_MaxY = 32000;
+      sv_DragLastX = (int)dm_P.x;
+      di_MinX = -32000;
+      di_MinY = -32000;
+      sv_ZoomStartHeight =
+          (sv_DragLastY - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
+    }
+    if (dm_L.rhold == 0 && sv_MouseDragOn != 0) {
+      di_MaxY = sv_SavedMaxY;
+      di_MinX = sv_SavedMinX;
+      di_MaxX = sv_SavedMaxX;
+      di_MinY = sv_SavedMinY;
+      di_Absolute = 1;
+      sv_MouseDragOn = 0;
+      di_SetMousePos(sv_DragStartX, sv_DragStartY);
+      sv_DragStartX = 0;
+      sv_DragStartY = 0;
+      sv_ZoomTurnOn = 0;
+      return 0;
+    }
   }
-  if (dm_L.rhold == 0 && sv_MouseDragOn != 0) {
-    di_MaxY = sv_SavedMaxY;
-    di_MinX = sv_SavedMinX;
-    di_MaxX = sv_SavedMaxX;
-    di_MinY = sv_SavedMinY;
-    di_Absolute = 1;
-    sv_MouseDragOn = 0;
-    di_SetMousePos(sv_DragStartX, sv_DragStartY);
-    sv_DragStartX = 0;
-    sv_DragStartY = 0;
-    sv_ZoomTurnOn = 0;
-    return 0;
-  }
-go:
   cam = d3_Camera;
   if (cam != 0) {
     if (dm_L.rhold != 0 && dm_L.ldown != 0 &&
         sv_ZoomTurnOn != 0) { /* both buttons: zoom and turn by the drag */
-      f2 = ((dm_L.wup - dm_L.wdown) * 5.0f + my - sv_ZoomStartY) * 0.0015f;
+      f2 = ((dm_L.wup - dm_L.wdown) * 5.0f + dm_P.y - sv_ZoomStartY) * 0.0015f;
       sv_CameraHeightFactor = sv_ZoomStartHeight + f2;
       zpos.x = cam->pos.x;
       zpos.y = cam->pos.y;
