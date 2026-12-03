@@ -2595,9 +2595,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   T.nbpUsed++;
                   T.npolys++;
                   v++;
+                  np++;
                   sp++;
                   T.npoints++;
-                  np++;
                   T.nsplit++;
                 }
                 a.x += dx.x;
