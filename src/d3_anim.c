@@ -508,7 +508,8 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
       for (j = 0; j < 3; j++) {
         s = &obj->material->surf[i].slots[j];
         data = s->data;
-        if (data && (s->flags.b[8] & 2)) {
+        /* @original: the play bit tested as an unsigned "> 0" (jbe, not je) */
+        if (data && (s->flags.b[8] & 2u) > 0) {
           if (now - obj->lightTime > (unsigned int)s->timeout)
             over = 1;
           last = data->first;
