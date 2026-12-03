@@ -18,6 +18,7 @@
 #include "di_input.h"
 #include "tb.h"
 #include "txt.h"
+#include "txt_views.h"
 #include "dd_vesa.h"
 #include "gfx.h"
 #include "shp_bank.h"
@@ -143,7 +144,7 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
             if (amt != -1) {
               sprintf(buf, "%i", amt);
             } else {
-              s = txt_Ptrs[0xd7];
+              s = txt_Ptrs[TXT_M_HANDEL_TRANSPORT_OPTIONEN + 6];
               d = buf;
               while ((*d++ = *s++) != 0)
                 ;

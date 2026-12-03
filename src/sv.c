@@ -1083,7 +1083,7 @@ void sv_UpdateGroundplan(unsigned flags) {
                   0x4000)
                 ai_SwitchRoom(-1, obj->id);
             } else if (obj != 0)
-              d2_CopyCaption(txt_Ptrs[TXT_OBJECT_NAMES + 2 * obj->id]);
+              d2_CopyCaption(txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * obj->id]);
           }
           b = ai_FallbackBuilding;
           if (b != 0) {
@@ -1114,7 +1114,7 @@ void sv_UpdateGroundplan(unsigned flags) {
                 sv_SelectPanelObject(ai_FallbackBuilding, obj->objId,
                                      ch_EmptyName);
             } else if (obj != 0)
-              d2_CopyCaption(txt_Ptrs[TXT_OBJECT_NAMES + 2 * obj->id]);
+              d2_CopyCaption(txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * obj->id]);
           }
         }
       }
@@ -1254,17 +1254,23 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     /* the texts of the six plates come from the text lists 0x1441ec8 .. 0x1441ee0 (or are cleared) */
     if (ai_OptionPanelHelp.byte[0] != 0) {
       if (sv_ButtonFamilyTree != -1)
-        strcpy(d2_Objs[sv_ButtonFamilyTree].caption, txt_Ptrs[0x1f45]);
+        strcpy(d2_Objs[sv_ButtonFamilyTree].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_STAMMBAUM]);
       if (sv_ButtonCompare != -1)
-        strcpy(d2_Objs[sv_ButtonCompare].caption, txt_Ptrs[0x1f48]);
+        strcpy(d2_Objs[sv_ButtonCompare].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_PUNKTE]);
       if (sv_ButtonPrivileges != -1)
-        strcpy(d2_Objs[sv_ButtonPrivileges].caption, txt_Ptrs[0x1f44]);
+        strcpy(d2_Objs[sv_ButtonPrivileges].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_PRIVILEGIEN]);
       if (sv_ButtonPlayerStats != -1)
-        strcpy(d2_Objs[sv_ButtonPlayerStats].caption, txt_Ptrs[0x1f43]);
+        strcpy(d2_Objs[sv_ButtonPlayerStats].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_FINANZEN]);
       if (sv_ButtonInventory != -1)
-        strcpy(d2_Objs[sv_ButtonInventory].caption, txt_Ptrs[0x1f42]);
+        strcpy(d2_Objs[sv_ButtonInventory].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_INVENTAR]);
       if (sv_PanelCompass != -1)
-        strcpy(d2_Objs[sv_PanelCompass].caption, txt_Ptrs[0x1f46]);
+        strcpy(d2_Objs[sv_PanelCompass].caption,
+               txt_Ptrs[TXT_PANEL_ROLLOVER_KARTE]);
     } else {
       if (sv_ButtonFamilyTree != -1)
         d2_Objs[sv_ButtonFamilyTree].caption[0] = ch_EmptyName[0];
@@ -1283,10 +1289,12 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     d2_SetFont(0x55);
     gm_ClockToDate(&ai_Time, &t);
     if (ls_GetLanguage() == 2) {
-      sprintf(buf, "%s A.D.%i", txt_Ptrs[0x4c + gm_Season(&t)], t.year);
+      sprintf(buf, "%s A.D.%i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&t)],
+              t.year);
       d2_DrawText(d2_Wins[sv_BarWindow].x + 0x181, 0x17, d2_ScreenSurf, buf, 0);
     } else {
-      sprintf(buf, "%s A.D.%i", txt_Ptrs[0x4c + gm_Season(&t)], t.year);
+      sprintf(buf, "%s A.D.%i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&t)],
+              t.year);
       d2_DrawText(d2_Wins[sv_BarWindow].x + 0x195, 0x17, d2_ScreenSurf, buf, 0);
     }
     h = (int)((ai_Time.min % 0x3c) * 0.8);
@@ -1346,7 +1354,8 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       }
       if (ai_OptionPanelHelp.byte[0] != 0) {
         if (sv_ButtonCityStats != -1)
-          strcpy(d2_Objs[sv_ButtonCityStats].caption, txt_Ptrs[0x1f47]);
+          strcpy(d2_Objs[sv_ButtonCityStats].caption,
+                 txt_Ptrs[TXT_PANEL_ROLLOVER_STADTWAPPEN]);
       } else if (sv_ButtonCityStats != -1)
         d2_Objs[sv_ButtonCityStats].caption[0] = ch_EmptyName[0];
       d2_SetFont(0x56);
@@ -1379,7 +1388,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
                   the same owner index, for the %w city name */
         d2_SetObjText(sv_PanelMoneyText, buf);
       } else
-        d2_SetObjText(sv_PanelMoneyText, txt_Ptrs[0x1f00]);
+        d2_SetObjText(sv_PanelMoneyText, txt_Ptrs[TXT_PANEL_GELD]);
     }
   }
   if (sv_ButtonFamilyTree != -1 &&
@@ -3455,8 +3464,8 @@ int sv_AddPanelButton(int x, int y, char *text) {
    name text 0x48e + 14 * kind and, when b has a name of its own, "$A>name<"), the building picture 0x427 + kind centred in
    the window (sv_PanelBldPic, interactive; its user record is the owner's character unless that is the player), the
    health bar (sv_PanelHealthBar, the level 0 .. 100; not for the kinds 0x47 / 0x1d / 0x57) and, unless flag 1 of
-   b->flags5a is set or for those kinds, the action button 0x8c (sv_PanelActionBtn: TXT_PANEL_BTN_OWN for the player's own
-   or permitted building, else TXT_PANEL_BTN_FOREIGN) and for the goods carrying classes the "Transport" button
+   b->flags5a is set or for those kinds, the action button 0x8c (sv_PanelActionBtn: TXT_INFOPANEL_OPTIONEN for the player's own
+   or permitted building, else TXT_INFOPANEL_OPTIONEN + 2) and for the goods carrying classes the "Transport" button
    (sv_PanelTransportBtn, not with a fallback building); the unused widget ids are set to -1 */
 void sv_OpenBuildingPanel(AIBLD *b) {
   int level, cls;
@@ -3502,10 +3511,10 @@ void sv_OpenBuildingPanel(AIBLD *b) {
     if (b->owner != ai_PlayerId && b->masterId != ai_PlayerId &&
         (perm & 0x10) == 0)
       sv_PanelActionBtn =
-          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_PANEL_BTN_FOREIGN]);
+          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 2]);
     else
       sv_PanelActionBtn =
-          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_PANEL_BTN_OWN]);
+          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_OPTIONEN]);
     if ((cls == 1 || cls == 2 || cls == 4 || cls == 7 || cls == 8 ||
          bt->kind == 0x10 || bt->kind == 0x1e || bt->kind == 0x1f ||
          bt->kind == 0x1d) &&
@@ -3524,8 +3533,8 @@ void sv_OpenBuildingPanel(AIBLD *b) {
    is one of the goods 0x92 .. 0x97 / 0x2db: the title is the item's name text 0x9a8 + 2 * id, after the kind name and the
    own name of the selected building (ai_PlayerBuilding, else ai_FallbackBuilding) when there is one; the item picture
    0xdf + id (interactive) one pixel left of the window's centre; for a goods type 2 / 6 item in a building the buttons:
-   0x8c (sv_PanelActionBtn, TXT_PANEL_BTN_ITEM_OWN) when the player owns the item's building or has permission bit 0x10 and
-   the building lists objects after it (gm_ListObjectsAfter), and always 0xa6 (sv_PanelItemBtn, TXT_PANEL_BTN_ITEM) */
+   0x8c (sv_PanelActionBtn, TXT_INFOPANEL_OPTIONEN + 3) when the player owns the item's building or has permission bit 0x10 and
+   the building lists objects after it (gm_ListObjectsAfter), and always 0xa6 (sv_PanelItemBtn, TXT_INFOPANEL_OPTIONEN + 4) */
 void sv_OpenItemPanel(AIOBJ *p) {
   AIBLD *b;
   AICHAR *owner;
@@ -3562,18 +3571,18 @@ void sv_OpenItemPanel(AIOBJ *p) {
       if (owner->id == ai_PlayerId || (perm & 0x10) != 0) {
         if (gm_ListObjectsAfter(b, p, 0) != 0)
           sv_PanelActionBtn =
-              sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_PANEL_BTN_ITEM_OWN]);
+              sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 3]);
         sv_PanelItemBtn =
-            sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_PANEL_BTN_ITEM]);
+            sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 4]);
       } else
         sv_PanelItemBtn =
-            sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_PANEL_BTN_ITEM]);
+            sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 4]);
     }
   }
 }
 /* 0x528d90, opens the info panel (sv_PanelForm, "panel\infopanel_transporter") for the cart c unless one is open or its
    building has no owner: the title ("$Z%2N1$A%s": the owner character's id and the goods name text 0x9a8 + 2 * id), the
-   cart picture 0xdf + id (interactive), for the player's own cart the button 0xac (sv_PanelCartBtn, TXT_PANEL_BTN_CART),
+   cart picture 0xdf + id (interactive), for the player's own cart the button 0xac (sv_PanelCartBtn, TXT_ROUTING_TITLE),
    the load bar (sv_PanelHealthBar, the fill percent); then notes the panel's window (sv_PanelCartWin) and the scene
    character that shows the cart (sv_PanelCartChar) */
 void sv_OpenCartPanel(AIOBJ *c) {
@@ -3593,7 +3602,7 @@ void sv_OpenCartPanel(AIOBJ *c) {
   x = ((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1;
   d2_Objs[d2_WinOpenPic(x, 0x30, c->id + 0xdf, d2_LastWindow)].interactive = 1;
   if (owner->id == ai_PlayerId)
-    sv_PanelCartBtn = sv_AddPanelButton(x, 0xac, txt_Ptrs[TXT_PANEL_BTN_CART]);
+    sv_PanelCartBtn = sv_AddPanelButton(x, 0xac, txt_Ptrs[TXT_ROUTING_TITLE]);
   sv_PanelHealthBar =
       d2_WinOpenSlider(0x18, 0x66, 0x30, 0, 100, 0x75, 0x442, d2_LastWindow);
   d2_SetObjValue(sv_PanelHealthBar, 0, 100, c->fill);
@@ -3626,9 +3635,9 @@ void sv_OpenDefaultPanel(void) {
           d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_standard");
       d2_SetForm(sv_PanelForm, 0);
       sv_PanelBuildBtn =
-          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_PANEL_BTN_BUILD]);
+          sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_BAUEN]);
       sv_PanelItemBtn =
-          sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_PANEL_BTN_ITEM]);
+          sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 4]);
       return;
     }
   } else if (ai_FallbackBuilding->owner == (unsigned short)ai_PlayerId) {
@@ -3647,17 +3656,19 @@ void sv_OpenDefaultPanel(void) {
     sv_PanelHealthBar =
         d2_WinOpenSlider(0x15, 0x7a, 0x30, 0, 100, 0x75, 0x442, d2_LastWindow);
     d2_SetObjValue(sv_PanelHealthBar, 0, 100, level);
-    sv_PanelActionBtn = sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_PANEL_BTN_OWN]);
+    sv_PanelActionBtn =
+        sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_OPTIONEN]);
     if (ai_FallbackBuilding->type == 0x1e) {
       sv_PanelPlantBtn =
-          sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_PANEL_BTN_KIND_1E]);
+          sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 1]);
       return;
     }
-    sv_PanelItemBtn = sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_PANEL_BTN_ITEM]);
+    sv_PanelItemBtn =
+        sv_AddPanelButton(0, 0xa6, txt_Ptrs[TXT_INFOPANEL_OPTIONEN + 4]);
   }
 }
 /* 0x5290f0, opens the person info panel ("panel\\infopanel_personen") unless a panel is open: for no character or
-   several selected the text "%i %s" (ai_SelectedCount, TXT_PANEL_PERSONS); for the character c its name markup and
+   several selected the text "%i %s" (ai_SelectedCount, TXT_SEL_ARBEITER); for the character c its name markup and
    health in percent ("%s %i%%"), the opinion bar (sv_PanelHealthBar: gm_Opinion of the player for c, -127 .. 127),
    the standing picture c->ref54 for the kinds 5 / 6 / 7, for the title job groups 10 .. 12 the pictures 0x5df / 0x5e0
    with the value bars of the skills sk82 / sk83; then the portrait (sv_PanelPortrait: c->picture, interactive, its
@@ -3673,7 +3684,7 @@ void sv_OpenPersonPanel(AICHAR *c) {
       d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_personen");
   d2_SetForm(sv_PanelForm, 1);
   if (c == 0 || ai_SelectedCount >= 2) {
-    sprintf(text, "%i %s", ai_SelectedCount, txt_Ptrs[TXT_PANEL_PERSONS]);
+    sprintf(text, "%i %s", ai_SelectedCount, txt_Ptrs[TXT_SEL_ARBEITER]);
     io_PrintText((intptr_t)text);
   } else {
     opinion = gm_Opinion(ai_PlayerId, c->id);
@@ -4249,11 +4260,13 @@ void sv_HoverPick(void) {
         n = sv_HoverItem->id;
         g = &ai_Goods[n];
         if ((g->type == 6 || g->type == 2) && (sv_PanelPerms & 0x4000) != 0) {
-          sprintf(d2_CaptionCopy, "%s %s", txt_Ptrs[0x9a8 + n * 2],
-                  txt_Ptrs[0x83]);
+          sprintf(d2_CaptionCopy, "%s %s",
+                  txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + n * 2],
+                  txt_Ptrs[TXT_CURSORTEXT]);
           d2_PointerLook = 0xb;
         } else {
-          sprintf(d2_CaptionCopy, "%s", txt_Ptrs[0x9a8 + n * 2]);
+          sprintf(d2_CaptionCopy, "%s",
+                  txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + n * 2]);
           d2_PointerLook = 0x16;
         }
       }
@@ -4265,10 +4278,11 @@ void sv_HoverPick(void) {
       b = sv_HoverBuilding;
       if (b != 0 && (b->flags5a & 1) == 0) {
         if (b->name[0] != 0)
-          sprintf(d2_CaptionCopy, "%s >%s<", txt_Ptrs[0x48e + b->type * 14],
-                  b->name);
+          sprintf(d2_CaptionCopy, "%s >%s<",
+                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name);
         else
-          strcpy(d2_CaptionCopy, txt_Ptrs[0x48e + b->type * 14]);
+          strcpy(d2_CaptionCopy,
+                 txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14]);
       }
       sv_HoverBldPerms = sv_PanelPerms;
       break;
@@ -4315,15 +4329,19 @@ void sv_HoverPick(void) {
           d2_PointerLook = 0xb;
           if (sv_HoverContact->id == 0xfd) {
             if (sv_PanelShown != 0)
-              sprintf(d2_CaptionCopy, "%s %s",
-                      txt_Ptrs[0x9a8 + sv_PanelShown->type * 2],
-                      txt_Ptrs[0x84]);
+              sprintf(
+                  d2_CaptionCopy, "%s %s",
+                  txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + sv_PanelShown->type * 2],
+                  txt_Ptrs[TXT_CURSORTEXT + 1]);
             else
-              sprintf(d2_CaptionCopy, "%s %s", txt_Ptrs[0x48e + b->type * 14],
-                      txt_Ptrs[0x84]);
+              sprintf(d2_CaptionCopy, "%s %s",
+                      txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14],
+                      txt_Ptrs[TXT_CURSORTEXT + 1]);
           } else
-            sprintf(d2_CaptionCopy, "%s %s",
-                    txt_Ptrs[0x9a8 + sv_HoverContact->id * 2], txt_Ptrs[0x83]);
+            sprintf(
+                d2_CaptionCopy, "%s %s",
+                txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + sv_HoverContact->id * 2],
+                txt_Ptrs[TXT_CURSORTEXT]);
         } else
           sv_HoverContact = 0;
       }
@@ -4333,16 +4351,19 @@ void sv_HoverPick(void) {
       if ((sv_PanelPerms & 1) != 0) {
         d2_PointerLook = 0xb;
         if (b->name[0] != 0)
-          sprintf(d2_CaptionCopy, "%s >%s< %s", txt_Ptrs[0x48e + b->type * 14],
-                  b->name, txt_Ptrs[0x83]);
+          sprintf(d2_CaptionCopy, "%s >%s< %s",
+                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name,
+                  txt_Ptrs[TXT_CURSORTEXT]);
         else
-          sprintf(d2_CaptionCopy, "%s %s", txt_Ptrs[0x48e + b->type * 14],
-                  txt_Ptrs[0x83]);
+          sprintf(d2_CaptionCopy, "%s %s",
+                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14],
+                  txt_Ptrs[TXT_CURSORTEXT]);
       } else if (b->name[0] != 0)
-        sprintf(d2_CaptionCopy, "%s >%s<", txt_Ptrs[0x48e + b->type * 14],
-                b->name);
+        sprintf(d2_CaptionCopy, "%s >%s<",
+                txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name);
       else
-        strcpy(d2_CaptionCopy, txt_Ptrs[0x48e + b->type * 14]);
+        strcpy(d2_CaptionCopy,
+               txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14]);
     } else {
       for (n = 0; n < 0x20; n++)
         if (sv_NamePlates[n].obj == o) {
@@ -5405,7 +5426,7 @@ void sv_DrawBubbles(void) {
    building (ai_FallbackBuilding, else ai_PlayerBuilding) finds the item named by the part's name from +0x10
    ("contact_gate_<item>") among the building's objects (kind 6 in a fallback building, else 2), else the room
    object 0xfd of a fallback building, and draws its name above the part's screen box: the item's name with
-   TXT_GATE_ITEM_SUFFIX, for the room object the shown room's or the building kind's name with TXT_GATE_PLACE_SUFFIX */
+   TXT_CURSORTEXT, for the room object the shown room's or the building kind's name with (TXT_CURSORTEXT + 1) */
 
 void sv_DrawGateName(D3OBJECT *part) {
   AIBLD *b;
@@ -5445,14 +5466,15 @@ found:
   if (obj->type == 0xfd) {
     if (sv_PanelShown != 0)
       sprintf(buf, "%s %s",
-              txt_Ptrs[TXT_OBJECT_NAMES + 2 * sv_PanelShown->type],
-              txt_Ptrs[TXT_GATE_PLACE_SUFFIX]);
+              txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * sv_PanelShown->type],
+              txt_Ptrs[TXT_CURSORTEXT + 1]);
     else
-      sprintf(buf, "%s %s", txt_Ptrs[TXT_BUILDING_NAMES + (b->type * 0xe - 2)],
-              txt_Ptrs[TXT_GATE_PLACE_SUFFIX]);
+      sprintf(buf, "%s %s",
+              txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (b->type * 0xe - 2)],
+              txt_Ptrs[TXT_CURSORTEXT + 1]);
   } else {
-    sprintf(buf, "%s %s", txt_Ptrs[TXT_OBJECT_NAMES + 2 * obj->type],
-            txt_Ptrs[TXT_GATE_ITEM_SUFFIX]);
+    sprintf(buf, "%s %s", txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * obj->type],
+            txt_Ptrs[TXT_CURSORTEXT]);
   }
   if (d3if_ScreenBox(part, &box) != 0) {
     y = box.top;
@@ -5514,7 +5536,7 @@ void sv_DrawItemNames(void) {
       y = box.top;
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
-                     txt_Ptrs[TXT_OBJECT_NAMES + 2 * q->id], 0x28);
+                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
     }
   }
@@ -5529,7 +5551,7 @@ void sv_DrawItemNames(void) {
       y = box.top;
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
-                     txt_Ptrs[TXT_OBJECT_NAMES + 2 * q->id], 0x28);
+                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
     }
   }
@@ -6664,7 +6686,7 @@ void sv_NetworkSyncWait(unsigned fl) {
   m = cm_SendExSysMessage(0xe, msg);
   sv_FrameMask = fl;
   fl |= 0x300000;
-  dlg = sv_OpenMessageBox((intptr_t)txt_Ptrs[TXT_NETWORK_SYNC_WAIT], 0);
+  dlg = sv_OpenMessageBox((intptr_t)txt_Ptrs[TXT_FEEDBACK_NETWORK_WAIT], 0);
   d2_SetViewEnabled(dlg, 0);
   while (cm_GetSlotState(m) == 0) {
     if (timeGetTime() > t0 + 0x5dc)
@@ -6747,8 +6769,8 @@ void sv_ChatConsole(void) {
       i++;
     }
   }
-  w = d2_WinCreateSlider(0, 0, 0xc5, txt_Ptrs[TXT_CHAT_CONSOLE_SLIDER],
-                         d2_LastWindow);
+  w = d2_WinCreateSlider(
+      0, 0, 0xc5, txt_Ptrs[TXT_OPTIONEN_NETZWERK_CHAT_BUTTON], d2_LastWindow);
   d2_SetObjFont(w, 0x54);
   d2_SetForm(f, 2);
   ed = d2_GetWinObj(f, 2, io_PrintText(0x1cc3, ch_EmptyName));
@@ -7020,7 +7042,7 @@ int sv_RunFrame(void (*cb)(), unsigned mask) {
           (party = cm_PartyById(ai_Chars[ai_PlayerId].partyId)) != 0 &&
           party->kind == 8 && (mask & 0x10000) == 0) {
         sv_PopRequest = sv_FrameDepth - sv_FrameBase;
-        sv_SetStatusText(txt_Ptrs[0x89]);
+        sv_SetStatusText(txt_Ptrs[TXT_ABOUT_TO_DIE]);
       }
     }
   }
@@ -7259,7 +7281,7 @@ l2:
                                  d2_PointerObj == sv_ButtonPlayerStats ||
                                  d2_PointerObj == sv_ButtonCityStats ||
                                  d2_PointerObj == sv_ButtonFamilyTree))
-        sv_SetStatusText(txt_Ptrs[0x89]);
+        sv_SetStatusText(txt_Ptrs[TXT_ABOUT_TO_DIE]);
     } else if (d2_ClickedId != -1) {
       if (d2_PointerObj == sv_ButtonPrivileges)
         ai_PrivilegesPanel();
@@ -7286,7 +7308,7 @@ l2:
         main_DayEnding = 1;
         tb_SetFunctionOff(sv_UpdateClock, 1);
         sv_FrameMask |= 0x100000;
-        sv_MessageBoxYesNo((intptr_t)txt_Ptrs[0x81], 0xc4);
+        sv_MessageBoxYesNo((intptr_t)txt_Ptrs[TXT_RUNDEN_ENDE], 0xc4);
         sv_PopTo(main_GameLoop);
       }
       goto l444;
@@ -7324,7 +7346,7 @@ l473:
   }
   if ((unsigned)cm_NoticeCount > 0 && (sv_FrameMask & 0x200000) == 0) {
     cm_NoticeCount--;
-    sv_BroadcastText(mask, txt_Ptrs[0x1cb2]);
+    sv_BroadcastText(mask, txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SYNC]);
   }
   if (0 < ai_FrameWait)
     ai_FrameWait--;

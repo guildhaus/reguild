@@ -115,11 +115,11 @@ void ai_DumpPersonHead(AICHAR *c, char *buf) {
     name = ai_CharKindNames[p->kind];
   sprintf(buf, "%i\t%i\t%i\t%s\t%s\t%i\t%s\t%i\t%s\t%s\t%s\t%s\t", ai_Time.year,
           p->netId, p->id, name, p->name, p->health,
-          txt_Ptrs[TXT_SEX_NAMES + p->sex], p->age,
-          txt_Ptrs[TXT_FAITH_NAMES + p->faith],
-          txt_Ptrs[TXT_HONOUR_TITLES + p->level],
-          txt_Ptrs[TXT_JOB_NAMES + p->jobId],
-          txt_Ptrs[TXT_TITLE_NAMES + (unsigned char)p->title]);
+          txt_Ptrs[TXT_GESCHLECHT + p->sex], p->age,
+          txt_Ptrs[TXT_RELIGION + p->faith],
+          txt_Ptrs[TXT_TITEL_MAENNLICH + p->level],
+          txt_Ptrs[TXT_BERUFE_MAENNLICH + p->jobId],
+          txt_Ptrs[TXT_PERSONAL_MAENNLICH + (unsigned char)p->title]);
 }
 /* 0x4e5980, the debug dump of the floats +0x10 .. +0x20 (the 6th "%5.2f" gets the int +0x24 as the original does), the word +0x28 and the bit fields of +0x2c */
 
@@ -151,10 +151,11 @@ void ai_DumpPersonOffices(AICHAR *c, char *buf) {
   AICHAR *p;
 
   p = c;
-  sprintf(buf, "%s\t%s\t%s\t%s\t", txt_Ptrs[TXT_OFFICE_NAMES + p->officeKind],
-          txt_Ptrs[TXT_OFFICE_NAMES + p->prevOffice],
-          txt_Ptrs[TXT_OFFICE_NAMES + p->appliedOffice],
-          txt_Ptrs[TXT_OFFICE_NAMES + p->secondOffice]);
+  sprintf(buf, "%s\t%s\t%s\t%s\t",
+          txt_Ptrs[TXT_AEMTER_MAENNLICH + p->officeKind],
+          txt_Ptrs[TXT_AEMTER_MAENNLICH + p->prevOffice],
+          txt_Ptrs[TXT_AEMTER_MAENNLICH + p->appliedOffice],
+          txt_Ptrs[TXT_AEMTER_MAENNLICH + p->secondOffice]);
 }
 /* 0x4e5af0, the debug dump of a person's money fields (v190, money, spent198, wage, v1a0, v1a4), then its goods value (0x509e60) and its worth (0x50a640) */
 
@@ -166,7 +167,7 @@ void ai_DumpPersonMoney(AICHAR *c, char *buf) {
           p->spent198, p->wage, p->v1a0, p->v1a4, gm_GetGoodsValue(c),
           gm_GetWorth(p->id));
 }
-/* 0x4e5b50, the debug dump of the 8 relatives of a person (the ids at +0x5c): "%i\t%s" of each one's netId and name, -1 and 0x143b3f4 (TXT_NO_RELATIVE) when it does not exist */
+/* 0x4e5b50, the debug dump of the 8 relatives of a person (the ids at +0x5c): "%i\t%s" of each one's netId and name, -1 and 0x143b3f4 (TXT_NIEMAND) when it does not exist */
 
 void ai_DumpPersonRelatives(AICHAR *c, char *buf) {
   char tmp[0x100];
@@ -180,7 +181,7 @@ void ai_DumpPersonRelatives(AICHAR *c, char *buf) {
     if (o != 0)
       sprintf(tmp, "%i\t%s", o->netId, o->name);
     else
-      sprintf(tmp, "%i\t%s", -1, txt_Ptrs[TXT_NO_RELATIVE]);
+      sprintf(tmp, "%i\t%s", -1, txt_Ptrs[TXT_NIEMAND]);
     strcat(buf, tmp);
     p++;
   }

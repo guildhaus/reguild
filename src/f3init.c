@@ -452,7 +452,7 @@ void init_AllocSceneBuilding(D3OBJECT *o) {
           b = gm_CreateBuilding(id, 0xffff);
         if (b != 0) {
           sprintf(buf, "f3_init:Geb\xe4ude des Typs %s allokiert",
-                  txt_Ptrs[TXT_BUILDING_NAMES + (id * 0xe - 2)]);
+                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (id * 0xe - 2)]);
           b->object = o;
           obj->owner = b;
         }
@@ -2825,7 +2825,8 @@ int init_StartNetworkGame(char *name) {
   AICHAR *ch;
   short s;
 
-  sprintf(c, txt_Ptrs[TXT_STATUS_FORMAT], ai_NumPlayers);
+  sprintf(c, txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_WAIT_CLIENTS],
+          ai_NumPlayers);
   init_ShowStatus((intptr_t)c);
   cm_NetFlags = 0;
   do {
@@ -2835,12 +2836,12 @@ int init_StartNetworkGame(char *name) {
   if ((cm_NetFlags & 1) != 0) {
     if (*name == 0)
       sprintf(name, "%s/AUGSBURG.NET", main_CitiesDir);
-    init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_SEND_GAME]);
+    init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SEND]);
     if (ls_SendGame(name) == 0)
       return 1;
   }
   flags = cm_NetFlags & 1;
-  init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_RECEIVE_GAME]);
+  init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_RECIEVE]);
   if (ls_ReceiveGame() == 0)
     return 2;
   GetModuleFileNameA(main_Instance, ini, 0x104);
@@ -2915,11 +2916,11 @@ int init_StartNetworkGame(char *name) {
     sv_PumpNet();
   }
   if (flags != 0) {
-    init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_SETUP_GAME]);
+    init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_INIT]);
     init_SetupNewGame(ai_OwnPlayer);
   }
   sv_NetworkSyncWait(0x24087);
-  init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_LOCAL_DATA]);
+  init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_INIT_LOCAL]);
   init_LocalData();
   sv_NetworkSyncWait(0x24087);
   if (flags != 0) {
@@ -2950,7 +2951,8 @@ int init_JoinNetworkGame(int saveName) {
   char a[0x104], b[0x104], c[0x200];
 
   sprintf(a, "gamedata/network/%s.SAV", (char *)saveName);
-  sprintf(c, txt_Ptrs[TXT_STATUS_FORMAT], ai_NumPlayers);
+  sprintf(c, txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_WAIT_CLIENTS],
+          ai_NumPlayers);
   init_ShowStatus((intptr_t)c);
   cm_NetFlags = 0;
   do {
@@ -2959,7 +2961,7 @@ int init_JoinNetworkGame(int saveName) {
   } while (cm_NetFlags == 0);
   if ((cm_NetFlags & 1) != 0) {
     sprintf(b, "gamedata/network/%s.SRV", (char *)saveName);
-    init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_SEND_GAME]);
+    init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SEND]);
     r = ls_SendGame(b);
     if (r == 0)
       return 1;
@@ -2976,7 +2978,7 @@ int init_JoinNetworkGame(int saveName) {
   }
   ls_LoadGame(a, 5);
   sv_NetworkSyncWait(0x24087);
-  init_ShowStatus((intptr_t)txt_Ptrs[TXT_STATUS_LOCAL_DATA]);
+  init_ShowStatus((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_INIT_LOCAL]);
   init_LocalData();
   d2_CutsceneActive = 0;
   return 0;
@@ -3193,12 +3195,13 @@ void init_NameBuildings(void) {
       cnt = 0;
       b->name[0] = ch_EmptyName[0];
       for (i = 0; i < 0xc; i++) {
-        src = txt_Ptrs[TXT_BUILDING_NAMES + (i + b->type * 0xe)];
+        src = txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (i + b->type * 0xe)];
         if (*src != 0) {
           char one[0x100];
           char text[0x200]; /* the first (dead) check's text: formatted and dropped */
 
-          strcpy(one, txt_Ptrs[TXT_BUILDING_NAMES + (i + b->type * 0xe)]);
+          strcpy(one,
+                 txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (i + b->type * 0xe)]);
           bl = ai_Blds;
           for (j = 0; j < 0x100; j++, bl++) {
             if (bl->type != 0 && strcmp(bl->name, one) == 0)

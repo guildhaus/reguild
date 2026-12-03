@@ -909,7 +909,7 @@ void ai_CannonPanel(AIBLD *rec, CANNONSCENE *sc, GVEFFECT *run) {
                  (int)(run->charge[sc->selected] * 100.0f), 1);
   d2_SetForm(sc->win_c0, 2);
   io_PrintText((intptr_t)"$C");
-  m = d2_CreateWinText(0, 0xf, txt_Ptrs[0x4068], d2_LastWindow);
+  m = d2_CreateWinText(0, 0xf, txt_Ptrs[TXT_MN_KANONE_COSTS], d2_LastWindow);
   d2_Objs[m].centred = 1;
   d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
@@ -918,8 +918,8 @@ void ai_CannonPanel(AIBLD *rec, CANNONSCENE *sc, GVEFFECT *run) {
   d2_Objs[m].centred = 1;
   d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
-  m = d2_CreateWinText(d2_Wins[d2_LastWindow].w / 2, 0xf, txt_Ptrs[0x4069],
-                       d2_LastWindow);
+  m = d2_CreateWinText(d2_Wins[d2_LastWindow].w / 2, 0xf,
+                       txt_Ptrs[TXT_MN_KANONE_COSTS + 1], d2_LastWindow);
   d2_Objs[m].centred = 1;
   d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
@@ -1307,13 +1307,15 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
   sc->kindSlider =
       d2_WinOpenSlider(0x140, 0x14, 100, 0, 100, 0x7b, 0x82, d2_LastWindow);
   d2_SetObjValue(sc->kindSlider, 0, 4, gv_Cannon.sliderA, 1);
-  d2_SetLabel(sc->kindSlider, txt_Ptrs[0x4061]);
-  d2_SetList(sc->kindSlider, 5, txt_Ptrs[0x4063], txt_Ptrs[0x4064],
-             txt_Ptrs[0x4065], txt_Ptrs[0x4066], txt_Ptrs[0x4067]);
+  d2_SetLabel(sc->kindSlider, txt_Ptrs[TXT_MN_KANONE_TYPES]);
+  d2_SetList(
+      sc->kindSlider, 5, txt_Ptrs[TXT_MN_KANONE_CALIBER],
+      txt_Ptrs[TXT_MN_KANONE_CALIBER + 1], txt_Ptrs[TXT_MN_KANONE_CALIBER + 2],
+      txt_Ptrs[TXT_MN_KANONE_CALIBER + 3], txt_Ptrs[TXT_MN_KANONE_CALIBER + 4]);
   sc->speedSlider =
       d2_WinOpenSlider(0x140, 0x32, 100, 0, 100, 0x7b, 0x82, d2_LastWindow);
   d2_SetObjValue(sc->speedSlider, 0, 100, gv_Cannon.sliderB, 1);
-  d2_SetLabel(sc->speedSlider, txt_Ptrs[0x4062]);
+  d2_SetLabel(sc->speedSlider, txt_Ptrs[TXT_MN_KANONE_TYPES + 1]);
   id = d2_WinOpenPic(0x14, 0x17, 0x7d3, d2_LastWindow);
   sc->selBtn[0] = id;
   d2_Objs[id].interactive = 1;
@@ -1336,17 +1338,17 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
       d2_WinOpenSlider(0x96, 0xb, 200, 0, 100, 0x75, 0x4c2, d2_LastWindow);
   d2_SetObjValue(sc->scaleBar, 0, 100,
                  (int)(ai_GetDefaultEffectScale() * 100.0f), 1);
-  d2_SetLabel(sc->scaleBar, txt_Ptrs[0x405e]);
+  d2_SetLabel(sc->scaleBar, txt_Ptrs[TXT_MN_KANONE_BALKEN]);
   sc->pitchBar =
       d2_WinOpenSlider(0x96, 0x1f, 200, 0, 100, 0x75, 0x4c2, d2_LastWindow);
   d2_SetObjValue(sc->pitchBar, 0, 100,
                  (int)(ai_GetDefaultEffectScale() * 100.0f), 1);
-  d2_SetLabel(sc->pitchBar, txt_Ptrs[0x405f]);
+  d2_SetLabel(sc->pitchBar, txt_Ptrs[TXT_MN_KANONE_BALKEN + 1]);
   sc->chargeBar =
       d2_WinOpenSlider(0x96, 0x33, 200, 0, 100, 0x75, 0x4c2, d2_LastWindow);
   d2_SetObjValue(sc->chargeBar, 0, 100,
                  (int)(run->charge[sc->selected] * 100.0f), 1);
-  d2_SetLabel(sc->chargeBar, txt_Ptrs[0x4060]);
+  d2_SetLabel(sc->chargeBar, txt_Ptrs[TXT_MN_KANONE_BALKEN + 2]);
   sc->win74 = d2_OpenForm(0, 0, "Locations\\domizil\\cannon_res");
   d2_PlaceMainWindow(sc->win74, 3);
   d2_SetViewEnabled(sc->win74, 0);
@@ -1360,7 +1362,7 @@ int ai_CanSpyOn(AIBLD *rec) {
 
   r = he_EventOnBuilding(rec->id);
   if (r)
-    sv_MessageBox((intptr_t)txt_Ptrs[0x3ff7], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_ATTENTAETER_FEEDBACK_NEG], 0);
   return r == 0;
 }
 
@@ -1397,13 +1399,16 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 2);
-  id = d2_CreateWinText(0, 3, txt_Ptrs[0x4020], d2_LastWindow);
+  id = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE],
+                        d2_LastWindow);
   d2_Objs[id].centred = 1;
   d2_Objs[id].w = d2_Wins[d2_LastWindow].w;
   d2_SetObjFont(id, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);
-  d2_SetList(slider, 3, txt_Ptrs[0x4021], txt_Ptrs[0x4022], txt_Ptrs[0x4023]);
+  d2_SetList(slider, 3, txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE + 1],
+             txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE + 2],
+             txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
   i = io_PrintText(0x4024);
   btnPay = d2_GetWinObj(win, 3, i);
@@ -1500,7 +1505,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
   q.flags = 1;
   q.mode = 0x400;
   q.kind = 6;
-  p = ai_AmountMenu(&q, txt_Ptrs[0x400d], 0, 0);
+  p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_2D_AUSWAHL], 0, 0);
   if (!p)
     return;
   worth += gm_GetWorth(p->id);
@@ -1517,13 +1522,16 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 2);
-  k = d2_CreateWinText(0, 3, txt_Ptrs[0x4010], d2_LastWindow);
+  k = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE],
+                       d2_LastWindow);
   d2_Objs[k].centred = 1;
   d2_Objs[k].w = d2_Wins[d2_LastWindow].w;
   d2_SetObjFont(k, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);
-  d2_SetList(slider, 3, txt_Ptrs[0x4011], txt_Ptrs[0x4012], txt_Ptrs[0x4013]);
+  d2_SetList(slider, 3, txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE + 1],
+             txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE + 2],
+             txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
   k = io_PrintText(0x4014);
   btnPay = d2_GetWinObj(win, 3, k);
@@ -1622,7 +1630,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
   q.flags = 1;
   q.mode = 0x400;
   q.kind = 6;
-  p = ai_AmountMenu(&q, txt_Ptrs[0x3ffc], 0, 0);
+  p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_VERGIFTEN_2D_AUSWAHL], 0, 0);
   if (!p) {
     sv_CameraFollow();
     return;
@@ -1637,13 +1645,16 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 2);
-  k = d2_CreateWinText(0, 3, txt_Ptrs[0x3fff], d2_LastWindow);
+  k = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE],
+                       d2_LastWindow);
   d2_Objs[k].centred = 1;
   d2_Objs[k].w = d2_Wins[d2_LastWindow].w;
   d2_SetObjFont(k, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);
-  d2_SetList(slider, 3, txt_Ptrs[0x4000], txt_Ptrs[0x4001], txt_Ptrs[0x4002]);
+  d2_SetList(slider, 3, txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE + 1],
+             txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE + 2],
+             txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE + 3]);
   d2_SetForm(win, 3);
   k = io_PrintText(0x4003);
   btnPay = d2_GetWinObj(win, 3, k);
@@ -1734,7 +1745,8 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
   q.flags = 1;
   q.mode = 0x400;
   q.kind = 6;
-  p = ai_AmountMenu(&q, txt_Ptrs[0x402c], 0, 0);
+  p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_SCHLEICHENDE_LAEHMUNG_2D_AUSWAHL], 0,
+                    0);
   if (!he_NoEvent9bFor(p)) {
     txt_Format(text, 0x4030, p->id);
     sv_MessageBox((intptr_t)text, 0);
@@ -1845,20 +1857,23 @@ void ai_AlchemistLabContact(AIBLD *rec, AIOBJ *room) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (ai_BuildingPerms & 0x200) {
-      recipeBook =
-          sv_RegisterNamePlate("contact_REZEPTBUCH", txt_Ptrs[0x404e], 0x16);
-      production = sv_RegisterNamePlate("contact_PRODUKTION_ALCHIMIST",
-                                        txt_Ptrs[0x1f76], 0x13);
+      recipeBook = sv_RegisterNamePlate(
+          "contact_REZEPTBUCH", txt_Ptrs[TXT_MN_REZEPTBUCH_INFOZEILE], 0x16);
+      production =
+          sv_RegisterNamePlate("contact_PRODUKTION_ALCHIMIST",
+                               txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION], 0x13);
     }
     if (ai_BuildingPerms & 0x400) {
-      contract =
-          sv_RegisterNamePlate("contact_CONTRACT", txt_Ptrs[0x4038], 0xe);
+      contract = sv_RegisterNamePlate(
+          "contact_CONTRACT", txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_INFOZEILE + 1],
+          0xe);
       storage = sv_RegisterNamePlate("contact_LAGER",
-                                     txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
-      alchemistContract = sv_RegisterNamePlate("contact_ALCHIMISTENVERTRAG",
-                                               txt_Ptrs[0x4037], 0x16);
+                                     txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
+      alchemistContract = sv_RegisterNamePlate(
+          "contact_ALCHIMISTENVERTRAG",
+          txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_INFOZEILE], 0x16);
     }
     if (ai_ClickedObject == 0)
       continue;
@@ -1871,7 +1886,7 @@ void ai_AlchemistLabContact(AIBLD *rec, AIOBJ *room) {
     else if (ai_ClickedObject == production) {
       r = ahm_ResearchState(rec, &a, &b, 0);
       if (r != 0)
-        sv_MessageBox((intptr_t)(txt_Ptrs[0x41ac + r]), 0x100);
+        sv_MessageBox((intptr_t)(txt_Ptrs[TXT_AHM_ACTION_NULL + r]), 0x100);
       else
         ai_ProductionWindow(rec);
     } else if (ai_ClickedObject == recipeBook)
@@ -1945,7 +1960,8 @@ void ai_CannonContact(AIBLD *rec, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_CannonContact, 0x67fff) != 0) {
     if (ai_BuildingPerms & 0x400)
-      cannon = sv_RegisterNamePlate("contact_KANONE", txt_Ptrs[0x405d], 0x16);
+      cannon = sv_RegisterNamePlate("contact_KANONE",
+                                    txt_Ptrs[TXT_MN_KANONE_INFO], 0x16);
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (ai_ClickedObject == 0)
@@ -1976,14 +1992,17 @@ void ai_CabinetContact(AIBLD *rec, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_CabinetContact, 0x67fff) != 0) {
     if (ai_BuildingPerms & 0x400) {
-      poison =
-          sv_RegisterNamePlate("contact_VERGIFTEN", txt_Ptrs[0x3ffa], 0x16);
-      removeSpies = sv_RegisterNamePlate("contact_SPIONE_AUSSCHALTEN",
-                                         txt_Ptrs[0x401b], 0x16);
-      paralysis = sv_RegisterNamePlate("contact_SCHLEICHENDE_LAEHMUNG",
-                                       txt_Ptrs[0x402a], 0x16);
-      forgeEvidence = sv_RegisterNamePlate("contact_BEWEISE_FAELSCHEN",
-                                           txt_Ptrs[0x400b], 0x16);
+      poison = sv_RegisterNamePlate("contact_VERGIFTEN",
+                                    txt_Ptrs[TXT_MN_VERGIFTEN_INFOZEILE], 0x16);
+      removeSpies = sv_RegisterNamePlate(
+          "contact_SPIONE_AUSSCHALTEN",
+          txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_INFOZEILE], 0x16);
+      paralysis = sv_RegisterNamePlate(
+          "contact_SCHLEICHENDE_LAEHMUNG",
+          txt_Ptrs[TXT_MN_SCHLEICHENDE_LAEHMUNG_INFOZEILE], 0x16);
+      forgeEvidence = sv_RegisterNamePlate(
+          "contact_BEWEISE_FAELSCHEN",
+          txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_INFOZEILE], 0x16);
     }
     if (dm_L.rup != 0)
       sv_PopRequest = 1;

@@ -440,9 +440,12 @@ int ai_ProductionWindow(AIBLD *bld) {
         g = &ai_Goods[ai_ProdColumns[c].good];
         if (gm_FreeCapacity(store, ai_ProdColumns[c].good, g->batch) == 0) {
           if (g->type == 0x25 || g->type == 0x17)
-            sv_MessageBox((intptr_t)txt_Ptrs[0xbe], 0);
+            sv_MessageBox(
+                (intptr_t)txt_Ptrs[TXT_M_HANDEL_PRODUKTION_KEIN_SLOT_FREI], 0);
           else
-            sv_MessageBox((intptr_t)txt_Ptrs[0xbf], 0);
+            sv_MessageBox(
+                (intptr_t)txt_Ptrs[TXT_M_HANDEL_PRODUKTION_KEIN_SLOT_FREI + 1],
+                0);
           continue;
         }
         for (k = 0; k < 4; k++) {
@@ -455,7 +458,8 @@ int ai_ProductionWindow(AIBLD *bld) {
           }
         }
         if (!ok) {
-          sv_MessageBox((intptr_t)txt_Ptrs[0xc0], ok);
+          sv_MessageBox(
+              (intptr_t)txt_Ptrs[TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT], ok);
           continue;
         }
         for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
@@ -1425,8 +1429,8 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
     d2_Objs[slot->check].captionX = 4;
     d2_Objs[slot->check].captionY = 0;
     sprintf(d2_Objs[slot->check].caption, "%s~ %li %s",
-            txt_Ptrs[TXT_OBJECT_NAMES + 2 * slot->good], slot->amount,
-            txt_Ptrs[0x3fe8]);
+            txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * slot->good], slot->amount,
+            txt_Ptrs[TXT_MISC_STUFF_PIECES]);
     if (slot->check >= 0)
       d2_MoveObj(win->x + slot->x + 0xf, win->y + slot->y + 6, slot->check);
     if (slot->label >= 0)
@@ -1634,20 +1638,24 @@ void ai_MarketContact(AIBLD *b) {
   plate = 0;
   if (ai_PlayerId != b->owner) {
     if (d3_FindObject(0, 0x60, 0, "contact_EINKAUF"))
-      plate =
-          sv_RegisterNamePlate("contact_EINKAUF", txt_Ptrs[TXT_EINKAUF], 0x10);
+      plate = sv_RegisterNamePlate("contact_EINKAUF",
+                                   txt_Ptrs[TXT_HILFE_CONTACT_EINKAUF], 0x10);
     else if (d3_FindObject(0, 0x60, 0, "contact_EINKAUF_METALL"))
       plate = sv_RegisterNamePlate("contact_EINKAUF_METALL",
-                                   txt_Ptrs[TXT_EINKAUF_METALL], 0x10);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_EINKAUF_METALL],
+                                   0x10);
     else if (d3_FindObject(0, 0x60, 0, "contact_EINKAUF_SKRIPTE"))
       plate = sv_RegisterNamePlate("contact_EINKAUF_SKRIPTE",
-                                   txt_Ptrs[TXT_EINKAUF_SKRIPTE], 0x10);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_EINKAUF_SKRIPTE],
+                                   0x10);
     else if (d3_FindObject(0, 0x60, 0, "contact_EINKAUF_HOLZ"))
-      plate = sv_RegisterNamePlate("contact_EINKAUF_HOLZ",
-                                   txt_Ptrs[TXT_EINKAUF_HOLZ], 0x10);
+      plate =
+          sv_RegisterNamePlate("contact_EINKAUF_HOLZ",
+                               txt_Ptrs[TXT_HILFE_CONTACT_EINKAUF_HOLZ], 0x10);
     else if (d3_FindObject(0, 0x60, 0, "contact_EINKAUF_STEIN"))
-      plate = sv_RegisterNamePlate("contact_EINKAUF_STEIN",
-                                   txt_Ptrs[TXT_EINKAUF_STEIN], 0x10);
+      plate =
+          sv_RegisterNamePlate("contact_EINKAUF_STEIN",
+                               txt_Ptrs[TXT_HILFE_CONTACT_EINKAUF_STEIN], 0x10);
   }
   if (ai_PlayerId != b->owner && ai_ClickedObject != 0 &&
       ai_ClickedObject == plate)
@@ -2185,7 +2193,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
             color = 1;
           }
         } else {
-          sv_SetStatusText(txt_Ptrs[0x17f1]);
+          sv_SetStatusText(txt_Ptrs[TXT_MN_GEBAEUDE_BAUEN_FEEDBACK + 1]);
           if (color != 2) {
             d3t_SetTreeColor(model, 0xc0, 0x40, 0x40);
             color = 2;
@@ -2208,7 +2216,8 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
           (dm_L.lclick != 0 && (d2_PointerObj == sv_PanelBuildingIcon ||
                                 d2_PointerObj == sv_PanelCompass))) {
         /* the map window picks the place */
-        picked = ai_MapPick(8, 0, txt_Ptrs[0x17ec], 0, 0);
+        picked = ai_MapPick(
+            8, 0, txt_Ptrs[TXT_MN_GEBAEUDE_BAUEN_UEBERSCHRIFT + 1], 0, 0);
         if (picked != 0) {
           sv_FlyCameraToModel(picked);
           d3_PointToWorld(picked, &picked->pos, &pos.v);
@@ -2236,7 +2245,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       } else {
         cur = 0;
         ok = 0;
-        sv_SetStatusText(txt_Ptrs[0x17f1]);
+        sv_SetStatusText(txt_Ptrs[TXT_MN_GEBAEUDE_BAUEN_FEEDBACK + 1]);
         if (color != 2) {
           d3t_SetTreeColor(model, 0xc0, 0x40, 0x40);
           color = 2;
@@ -2314,7 +2323,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       d3if_Delete(model);
     return result;
   }
-  sv_MessageBox((intptr_t)txt_Ptrs[0x17f0], 0);
+  sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_GEBAEUDE_BAUEN_FEEDBACK], 0);
   return 0;
 }
 
@@ -2386,7 +2395,7 @@ void ai_ConstructionWindow(void) {
     groups[i] = ctl;
     if (off == 0) {
       d2_Objs[ctl].interactive = 1;
-      strcpy(d2_Objs[ctl].caption, txt_Ptrs[0x95e + i]);
+      strcpy(d2_Objs[ctl].caption, txt_Ptrs[TXT_GEB_KLASSEN + i]);
       d2_Objs[ctl].style = 3;
       d2_Objs[ctl].capfont = 0x54;
       d2_Objs[ctl].captionY = -1;
@@ -2428,7 +2437,8 @@ void ai_ConstructionWindow(void) {
           ctl = d2_WinOpenPic((n % 3) * 70 + 0x30, (n / 3) * 0x5a + 0xf,
                               kind + 0x427, d2_LastWindow);
           d2_Objs[ctl].checkable = 1;
-          strcpy(d2_Objs[ctl].caption, txt_Ptrs[0x48e + kind * 14]);
+          strcpy(d2_Objs[ctl].caption,
+                 txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + kind * 14]);
           d2_Objs[ctl].style = 3;
           d2_Objs[ctl].capfont = 0x54;
           gm_FormatAmount(gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind),
@@ -2839,7 +2849,7 @@ extern RTNODE gm_TreeNodes[64]; /* 0x76fde0, f3gmt.c */
 /* 0x591bf0, the tech tree window of the building bld (1593 B): for the player's building it is run by
    ai_RunAllows (0x200) between the campaign steps 0x11 (bld, 0 / 1, room); the research object of the room
    (gm_Query (objList, 1, 0, room), else (1, 4, 2)) opens "techtree\TechTree" (gm_TechTreeWindow; a failure shows
-   the text txt_Ptrs[0x1e]) with its effects button (text 0x17e2: ai_TechEffectsWindow). A click on a tree node
+   the text txt_Ptrs[TXT_TECHTREE_FEEDBACK]) with its effects button (text 0x17e2: ai_TechEffectsWindow). A click on a tree node
    (ids 0xdf .. 0x3bb, a node of gm_TreeNodes) researches the goods id - 0xdf when the script query 0x2b allows it:
    not yet held (the room's list, or the building's rooms (2, 6, 0)) it costs either AIGOOD.noSale of the character's
    money (text 0x1b / 0x74, cm_SendMoneyDelta) or the price gm_ItemPrice * (difficulty / 4 + 0.5) from the master's
@@ -2883,7 +2893,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
   }
   win = gm_TechTreeWindow("techtree\\TechTree", bld, rec);
   if (win < 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1e], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_TECHTREE_FEEDBACK], 0);
     return;
   }
   d2_CentreViewWindows(win);
@@ -3022,8 +3032,8 @@ void ai_UpgradeContact(AIBLD *building) {
   }
 }
 /* 0x592290, the book contact of the building bld (143 B): releases the name plates, then per frame of the pump
-   sv_RunFrame registers the two book objects (ob_MEISTERBRIEF with TXT_CONTACT_MASTER_LETTER, ob_PERSONALBUCH
-   with TXT_CONTACT_PERSONNEL_BOOK) and opens ai_MasterLetterWindow / ai_PersonnelBook when one is the clicked
+   sv_RunFrame registers the two book objects (ob_MEISTERBRIEF with TXT_OBJ_MEISTERBRIEF_NAME, ob_PERSONALBUCH
+   with TXT_OBJ_PERSONALBUCH_NAME) and opens ai_MasterLetterWindow / ai_PersonnelBook when one is the clicked
    object (ai_ClickedObject) */
 
 void ai_BookContact(AIBLD *bld) {
@@ -3035,9 +3045,9 @@ void ai_BookContact(AIBLD *bld) {
   r = sv_RunFrame(ai_BookContact, 0x67fff);
   while (r != 0) {
     a = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                             txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
+                             txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
     b = sv_RegisterNamePlate("ob_PERSONALBUCH",
-                             txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                             txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == a)
         ai_MasterLetterWindow(bld);
@@ -3049,7 +3059,7 @@ void ai_BookContact(AIBLD *bld) {
 }
 /* 0x592320, the mercenary-book contact of the building bld (160 B): releases the name plates, then per frame of
    the pump sv_RunFrame, while ai_BuildingPerms has 0x200, registers the two plates ob_SOELDNERBUCH (the hover
-   text TXT_CONTACT_MERCENARY_BOOK) and ub_STAENDER_WAFFEN (TXT_CONTACT_EQUIP) and opens ai_MercenaryBook /
+   text TXT_SOELDNER) and ub_STAENDER_WAFFEN (TXT_HILFE_CONTACT_AUSRUESTEN) and opens ai_MercenaryBook /
    ai_EquipWindow when one is the clicked object (ai_ClickedObject) */
 
 void ai_MercenaryBookContact(AIBLD *bld) {
@@ -3063,10 +3073,9 @@ void ai_MercenaryBookContact(AIBLD *bld) {
   r = sv_RunFrame(ai_MercenaryBookContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      a = sv_RegisterNamePlate("ob_SOELDNERBUCH",
-                               txt_Ptrs[TXT_CONTACT_MERCENARY_BOOK], 0xc);
+      a = sv_RegisterNamePlate("ob_SOELDNERBUCH", txt_Ptrs[TXT_SOELDNER], 0xc);
       b = sv_RegisterNamePlate("ub_STAENDER_WAFFEN",
-                               txt_Ptrs[TXT_CONTACT_EQUIP], 0xd);
+                               txt_Ptrs[TXT_HILFE_CONTACT_AUSRUESTEN], 0xd);
     }
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == a)
@@ -3659,7 +3668,7 @@ int ai_ExtractResourceWindow(AIBLD *bld);
 
 /* 0x5938c0, the mining contact of the building bld (152 B): releases the name plates, then per frame of the
    pump sv_RunFrame, while ai_BuildingPerms has 0x200, registers the two plates contact_SUCHEN_ERZ (the hover
-   text TXT_CONTACT_SEARCH_ORE) and contact_ABBAUEN (TXT_CONTACT_EXTRACT) and opens ai_SearchResourceWindow /
+   text TXT_HILFE_CONTACT_SUCHEN_ERZ) and contact_ABBAUEN (TXT_HILFE_CONTACT_ABBAUEN) and opens ai_SearchResourceWindow /
    ai_ExtractResourceWindow when one is the clicked object (ai_ClickedObject) */
 void ai_MiningContact(AIBLD *bld) {
   int r;
@@ -3673,9 +3682,9 @@ void ai_MiningContact(AIBLD *bld) {
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
       a = sv_RegisterNamePlate("contact_SUCHEN_ERZ",
-                               txt_Ptrs[TXT_CONTACT_SEARCH_ORE], 0x16);
-      b = sv_RegisterNamePlate("contact_ABBAUEN", txt_Ptrs[TXT_CONTACT_EXTRACT],
-                               10);
+                               txt_Ptrs[TXT_HILFE_CONTACT_SUCHEN_ERZ], 0x16);
+      b = sv_RegisterNamePlate("contact_ABBAUEN",
+                               txt_Ptrs[TXT_HILFE_CONTACT_ABBAUEN], 10);
     }
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == a)
@@ -3714,20 +3723,22 @@ void ai_KontorContact(AIBLD *bld) {
   r = sv_RunFrame(ai_KontorContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      metall = sv_RegisterNamePlate("contact_PRODUKTION_METALL",
-                                    txt_Ptrs[TXT_CONTACT_PRODUCTION], 0x13);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+      metall =
+          sv_RegisterNamePlate("contact_PRODUKTION_METALL",
+                               txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION], 0x13);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       gelage = sv_RegisterNamePlate("contact_GELAGE",
-                                    txt_Ptrs[TXT_CONTACT_GELAGE], 0x16);
+                                    txt_Ptrs[TXT_HILFE_CONTACT_GELAGE], 0x16);
       if (gm_Query(bld->objList, 2, 6, 0, 0x35) != 0)
-        stroh = sv_RegisterNamePlate("ob_STROHPUPPE",
-                                     txt_Ptrs[TXT_CONTACT_TRAINING], 0x17);
+        stroh = sv_RegisterNamePlate(
+            "ob_STROHPUPPE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0x17);
       if (gm_Query(bld->objList, 2, 6, 0, 0x34) != 0)
         ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                    txt_Ptrs[TXT_CONTACT_TARGET], 0x17);
+                                    txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF],
+                                    0x17);
     }
     ai_TradeContactChecks();
     if (ai_ClickedObject != 0) {
@@ -3777,17 +3788,18 @@ void ai_WoodKontorContact(AIBLD *bld) {
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       holz = sv_RegisterNamePlate("contact_PRODUKTION_HOLZ",
-                                  txt_Ptrs[TXT_CONTACT_PRODUCTION_WOOD], 0x13);
+                                  txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_HOLZ],
+                                  0x13);
       gelage = sv_RegisterNamePlate("contact_GELAGE",
-                                    txt_Ptrs[TXT_CONTACT_GELAGE], 0x16);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
-      ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                  txt_Ptrs[TXT_CONTACT_TARGET], 0xc);
-      stroh = sv_RegisterNamePlate("ob_STROHPUPPE",
-                                   txt_Ptrs[TXT_CONTACT_TRAINING], 0xc);
+                                    txt_Ptrs[TXT_HILFE_CONTACT_GELAGE], 0x16);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
+      ziel = sv_RegisterNamePlate(
+          "ob_ZIELSCHEIBE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF], 0xc);
+      stroh = sv_RegisterNamePlate(
+          "ob_STROHPUPPE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0xc);
     }
     ai_TradeContactChecks();
     ai_HandlePickedPlant(bld, plants);
@@ -3842,23 +3854,25 @@ void ai_StoneKontorContact(AIBLD *bld) {
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       abbau = sv_RegisterNamePlate("contact_ABBAU",
-                                   txt_Ptrs[TXT_CONTACT_EXTRACT], 10);
-      stein = sv_RegisterNamePlate("contact_SUCHEN_STEIN",
-                                   txt_Ptrs[TXT_CONTACT_SEARCH_STONE], 0x16);
-      produktion = sv_RegisterNamePlate("contact_PRODUKTION",
-                                        txt_Ptrs[TXT_CONTACT_PRODUCTION], 0x13);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_ABBAUEN], 10);
+      stein =
+          sv_RegisterNamePlate("contact_SUCHEN_STEIN",
+                               txt_Ptrs[TXT_HILFE_CONTACT_SUCHEN_STEIN], 0x16);
+      produktion = sv_RegisterNamePlate(
+          "contact_PRODUKTION", txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION], 0x13);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       gelage = sv_RegisterNamePlate("contact_GELAGE",
-                                    txt_Ptrs[TXT_CONTACT_GELAGE], 0x16);
+                                    txt_Ptrs[TXT_HILFE_CONTACT_GELAGE], 0x16);
       if (gm_Query(bld->objList, 2, 6, 0, 0x35) != 0)
-        stroh = sv_RegisterNamePlate("ob_STROHPUPPE",
-                                     txt_Ptrs[TXT_CONTACT_TRAINING], 0x17);
+        stroh = sv_RegisterNamePlate(
+            "ob_STROHPUPPE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0x17);
       if (gm_Query(bld->objList, 2, 6, 0, 0x34) != 0)
         ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                    txt_Ptrs[TXT_CONTACT_TARGET], 0x17);
+                                    txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF],
+                                    0x17);
     }
     ai_TradeContactChecks();
     if (ai_ClickedObject != 0) {
@@ -3894,12 +3908,13 @@ void ai_InformationContact(AIBLD *building) {
   sv_ReleaseNamePlates();
   r = sv_RunFrame(ai_InformationContact, 0x67fff);
   while (r != 0) {
-    inf = sv_RegisterNamePlate("contact_INFORMATION",
-                               txt_Ptrs[TXT_CONTACT_INFORMATION], 0xc);
+    inf =
+        sv_RegisterNamePlate("contact_INFORMATION",
+                             txt_Ptrs[TXT_OBJ_INFORMATIONSPERGAMENT_NAME], 0xc);
     meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                   txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
+                                   txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
     personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
-                                    txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                    txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == meister)
         ai_MasterLetterWindow(building);
@@ -3986,7 +4001,9 @@ int ai_BreakInCallback(char *place) {
 void ai_BreakInWindow(AIBLD *building) {
   if (sv_CheckCharacterFlag(building) == 0) {
     sv_OpenPlayerBar(building, 0);
-    ai_MapPick(4, 0, txt_Ptrs[TXT_BREAK_IN_PICK], ai_BreakInCallback, 0);
+    ai_MapPick(4, 0,
+               txt_Ptrs[TXT_MN_RAEUBER_TRANSPORTER_UEBERFALL_STADTUEBERSICHT],
+               ai_BreakInCallback, 0);
     sv_ClosePlayerBar();
     sv_ClearSelection();
   }
@@ -4049,7 +4066,8 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
           if (*ch != 0 && (*ch)->selected != 0)
             msg.ids[n++] = (*ch)->netId;
         if (n == 0) {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1a49], 0);
+          sv_MessageBox(
+              (intptr_t)txt_Ptrs[TXT_MN_TRAINIEREN_NIEMAND_SELEKTIERT], 0);
           continue;
         }
         result = 1;
@@ -4093,7 +4111,8 @@ void ai_OpenPickpocket(AIBLD *building) {
   cfg.kind = 7;
   cfg.classMask[0] = 0x93810;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(1, &cfg, txt_Ptrs[TXT_MAP_PICK_PROMPT], ai_PickpocketWindow, 0);
+  ai_MapPick(1, &cfg, txt_Ptrs[TXT_MN_DIEBESGILDE_ANGRIFF_STADTUEBERSICHT],
+             ai_PickpocketWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -4128,7 +4147,7 @@ int ai_BribeCallback(AIBLD *place, AIBLD *target) {
     if (ai_Chars[i].selected != 0)
       break;
   if (i >= 0x300) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1a79], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RAEUBER_NIEMAND_SELEKTIERT], 0);
     return 0;
   }
   if (he_NoProtectionEvent(target) == 0) {
@@ -4192,7 +4211,8 @@ void ai_OpenBribe(AIBLD *building) {
     cfg.classMask[0] = 0xa07c43a0;
     cfg.classMask[1] = 1;
     sv_OpenPlayerBar(building, 0);
-    ai_MapPick(1, &cfg, txt_Ptrs[TXT_BRIBE_PICK], ai_BribeCallback, 0);
+    ai_MapPick(1, &cfg, txt_Ptrs[TXT_MN_RAEUBER_SCHUTZGELD_STADTUEBERSICHT],
+               ai_BribeCallback, 0);
     sv_ClosePlayerBar();
     sv_ClearSelection();
   }
@@ -4285,7 +4305,9 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
         snd_PlayFavourComment();
         sv_ClearSelection();
       } else
-        sv_MessageBox((intptr_t)txt_Ptrs[0x19e3], 0);
+        sv_MessageBox(
+            (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
+            0);
       sv_PopRequest = 1;
     } else if (d2_PointerObj == cancel)
       sv_PopRequest = 1;
@@ -4371,7 +4393,7 @@ void ai_RaidWindow(AIBLD *place, AIBLD *target) {
         gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -1);
         snd_PlayFavourComment();
       } else
-        sv_MessageBox((intptr_t)txt_Ptrs[0x1a79], 0);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RAEUBER_NIEMAND_SELEKTIERT], 0);
       sv_PopRequest = 1;
     } else if (d2_PointerObj == cancel)
       sv_PopRequest = 1;
@@ -4445,34 +4467,40 @@ void ai_CriminalContact(AIBLD *bld) {
   r = sv_RunFrame(ai_CriminalContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      ausruesten = sv_RegisterNamePlate("contact_AUSRUESTEN",
-                                        txt_Ptrs[TXT_CONTACT_EQUIP], 0xd);
+      ausruesten = sv_RegisterNamePlate(
+          "contact_AUSRUESTEN", txt_Ptrs[TXT_HILFE_CONTACT_AUSRUESTEN], 0xd);
       lauer = sv_RegisterNamePlate("contact_AUF_LAUER_LEGEN",
-                                   txt_Ptrs[TXT_CONTACT_AMBUSH], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_AUF_LAUER_LEGEN],
+                                   0x15);
       angriff = sv_RegisterNamePlate("contact_ANGRIFF",
-                                     txt_Ptrs[TXT_CONTACT_ATTACK], 0x17);
+                                     txt_Ptrs[TXT_HILFE_CONTACT_ANGRIFF], 0x17);
       if (gm_Query(bld->objList, 2, 6, 0, 0x35) != 0)
-        stroh = sv_RegisterNamePlate("ob_STROHPUPPE",
-                                     txt_Ptrs[TXT_CONTACT_TRAINING], 0x17);
+        stroh = sv_RegisterNamePlate(
+            "ob_STROHPUPPE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0x17);
       if (gm_Query(bld->objList, 2, 6, 0, 0x34) != 0)
         ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                    txt_Ptrs[TXT_CONTACT_TARGET], 0x17);
-      schutzgeld = sv_RegisterNamePlate("contact_SCHUTZGELD_ERPRESSEN",
-                                        txt_Ptrs[TXT_CONTACT_EXTORT], 0x17);
-      spionieren = sv_RegisterNamePlate("contact_GEBAEUDE_AUSSPIONIEREN",
-                                        txt_Ptrs[TXT_CONTACT_SPY], 0x17);
+                                    txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF],
+                                    0x17);
+      schutzgeld = sv_RegisterNamePlate(
+          "contact_SCHUTZGELD_ERPRESSEN",
+          txt_Ptrs[TXT_HILFE_CONTACT_SCHUTZGELD_ERPRESSEN], 0x17);
+      spionieren = sv_RegisterNamePlate(
+          "contact_GEBAEUDE_AUSSPIONIEREN",
+          txt_Ptrs[TXT_HILFE_CONTACT_GEBAEUDE_AUSSPIONIEREN], 0x17);
       raub = sv_RegisterNamePlate("contact_RAUBUEBERFALL",
-                                  txt_Ptrs[TXT_CONTACT_RAID], 0x17);
-      regen = sv_RegisterNamePlate("contact_REGENERATION",
-                                   txt_Ptrs[TXT_CONTACT_REGENERATION], 0x17);
+                                  txt_Ptrs[TXT_MN_RAEUBER_RAUBZUG_INFOZEILE],
+                                  0x17);
+      regen =
+          sv_RegisterNamePlate("contact_REGENERATION",
+                               txt_Ptrs[TXT_HILFE_CONTACT_REGENERATION], 0x17);
     }
     if (ai_BuildingPerms & 0x400) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       gelage = sv_RegisterNamePlate("contact_GELAGE",
-                                    txt_Ptrs[TXT_CONTACT_GELAGE], 0xe);
-      transport = sv_RegisterNamePlate("TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                    txt_Ptrs[TXT_HILFE_CONTACT_GELAGE], 0xe);
+      transport = sv_RegisterNamePlate(
+          "TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
     }
     ai_TradeContactChecks();
     if (ai_ClickedObject != 0) {
@@ -4503,7 +4531,7 @@ void ai_CriminalContact(AIBLD *bld) {
 }
 /* 0x5950e0, the contact listener of the long-distance trade building (kind 0x47): it releases the name plates and
    pumps the frame (sv_RunFrame, this, mask 0x67fff) while its screen stays on top; every frame it registers the
-   FERNEINKAUF plate (text TXT_CONTACT_FAR_BUY) and the VERKAUF plate (TXT_CONTACT_SELL), runs the trade checks
+   FERNEINKAUF plate (text TXT_HILFE_FERNEINKAUF) and the VERKAUF plate (TXT_HILFE_VERKAUF), runs the trade checks
    and opens the transport window of the building in buy (mode 4) / sell (mode 2) mode when that plate was clicked */
 
 void ai_FarTradeContact(AIBLD *building) {
@@ -4514,9 +4542,9 @@ void ai_FarTradeContact(AIBLD *building) {
   sv_ReleaseNamePlates();
   r = sv_RunFrame(ai_FarTradeContact, 0x67fff);
   while (r != 0) {
-    buy = sv_RegisterNamePlate("FERNEINKAUF", txt_Ptrs[TXT_CONTACT_FAR_BUY],
+    buy = sv_RegisterNamePlate("FERNEINKAUF", txt_Ptrs[TXT_HILFE_FERNEINKAUF],
                                0x10);
-    sell = sv_RegisterNamePlate("VERKAUF", txt_Ptrs[TXT_CONTACT_SELL], 0x10);
+    sell = sv_RegisterNamePlate("VERKAUF", txt_Ptrs[TXT_HILFE_VERKAUF], 0x10);
     ai_TradeContactChecks();
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == buy)
@@ -4530,7 +4558,7 @@ void ai_FarTradeContact(AIBLD *building) {
 
 /* 0x595170, the smithy contact listener: it releases the name plates, pumps the frame (sv_RunFrame, this, mask
    0x67fff) while the screen stays on top and, every frame, registers the contact plates ai_BuildingPerms allows:
-   with 0x200 the production plate PRODUKTION_SCHMIEDEN (text TXT_CONTACT_PRODUCTION_SMITHY, when
+   with 0x200 the production plate PRODUKTION_SCHMIEDEN (text TXT_HILFE_CONTACT_PRODUKTION_SCHMIEDEN, when
    ai_RunAllowsContact(0x20)) and ob_MEISTERBRIEF (0x80); with 0x400 LAGER (0x10), TRANSPORT (0x100) and
    PERSONALBUCH (0x40). A clicked plate opens its window (the store window ai_StorageWindow on the building's object
    list, ai_ProductionWindow, ai_OpenTransport, ai_PersonnelBook, ai_MasterLetterWindow) and ai_MarketContact runs
@@ -4553,31 +4581,31 @@ void ai_SmithyContact(AIBLD *bld, AIOBJ *room) {
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
       if (ai_RunAllowsContact(0x20) == 1)
-        schmieden =
-            sv_RegisterNamePlate("contact_PRODUKTION_SCHMIEDEN",
-                                 txt_Ptrs[TXT_CONTACT_PRODUCTION_SMITHY], 0x13);
+        schmieden = sv_RegisterNamePlate(
+            "contact_PRODUKTION_SCHMIEDEN",
+            txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_SCHMIEDEN], 0x13);
       else
         schmieden = 0;
       if (ai_RunAllowsContact(0x80) == 1)
         meister = sv_RegisterNamePlate(
-            "ob_MEISTERBRIEF", txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
+            "ob_MEISTERBRIEF", txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
       else
         meister = 0;
     }
     if (ai_BuildingPerms & 0x400) {
       if (ai_RunAllowsContact(0x10) == 1)
         lager = sv_RegisterNamePlate("contact_LAGER",
-                                     txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                     txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       else
         lager = 0;
       if (ai_RunAllowsContact(0x100) == 1)
-        transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                         txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+        transport = sv_RegisterNamePlate(
+            "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       else
         transport = 0;
       if (ai_RunAllowsContact(0x40) == 1)
         personal = sv_RegisterNamePlate(
-            "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+            "ob_PERSONALBUCH", txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       else
         personal = 0;
     }
@@ -4600,7 +4628,7 @@ void ai_SmithyContact(AIBLD *bld, AIOBJ *room) {
 }
 /* 0x595330, the carpenter contact listener: it releases the name plates, pumps the frame (sv_RunFrame, this, mask
    0x67fff) while the screen stays on top and, every frame, registers the contact plates ai_BuildingPerms allows:
-   with 0x200 the production plate PRODUKTION_TISCHLER (text TXT_CONTACT_PRODUCTION_CARPENTER); with 0x400 LAGER,
+   with 0x200 the production plate PRODUKTION_TISCHLER (text TXT_HILFE_CONTACT_PRODUKTION_TISCHLER); with 0x400 LAGER,
    TRANSPORT, ob_MEISTERBRIEF and ob_PERSONALBUCH. ai_MarketContact runs every frame; a clicked plate opens its
    window (ai_ProductionWindow, ai_OpenTransport, ai_PersonnelBook, the store window ai_StorageWindow on the
    building's object list, ai_MasterLetterWindow) */
@@ -4624,16 +4652,16 @@ void ai_CarpenterContact(AIBLD *bld, AIOBJ *room) {
     if (ai_BuildingPerms & 0x200)
       tischler = sv_RegisterNamePlate(
           "contact_PRODUKTION_TISCHLER",
-          txt_Ptrs[TXT_CONTACT_PRODUCTION_CARPENTER], 0x13);
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_TISCHLER], 0x13);
     if (ai_BuildingPerms & 0x400) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
     }
     ai_MarketContact(bld);
     if (ai_ClickedObject != 0) {
@@ -4732,7 +4760,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
     d2_Objs[id].captionX = 100;
     d2_Objs[id].captionY = 0x10;
     d2_Objs[id].font = 0x54;
-    d2_SetCaption(id, txt_Ptrs[TXT_OBJECT_NAMES + 2 * good]);
+    d2_SetCaption(id, txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * good]);
     buttons[i] = id;
     d2_SetObjEnabled(id, 1);
   }
@@ -4793,7 +4821,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
             sv_RunFrame(0, 0x20007);
           cm_GetSlotValue(slot);
         } else
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1801], 4);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_KRAEUTER_KEIN_ARBEITER], 4);
       }
     } else if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -4860,7 +4888,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
     d2_Objs[id].captionX = 100;
     d2_Objs[id].captionY = 0x10;
     d2_Objs[id].font = 0x54;
-    d2_SetCaption(id, txt_Ptrs[TXT_OBJECT_NAMES + 2 * good]);
+    d2_SetCaption(id, txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * good]);
     buttons[i] = id;
     d2_SetObjEnabled(id, 1);
   }
@@ -4922,7 +4950,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
             sv_RunFrame(0, 0x20007);
           cm_GetSlotValue(slot);
         } else
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1801], 4);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_KRAEUTER_KEIN_ARBEITER], 4);
       }
     } else if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -4957,21 +4985,21 @@ void ai_PerfumeryContact(AIBLD *building, AIOBJ *room) {
   r = sv_RunFrame(ai_PerfumeryContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      sammeln = sv_RegisterNamePlate(
-          "contact_SAMMELN", txt_Ptrs[TXT_CONTACT_RAW_MATERIAL_SEARCH], 0x16);
-      parfum = sv_RegisterNamePlate("contact_PRODUKTION_PARFUMERIE",
-                                    txt_Ptrs[TXT_CONTACT_PRODUCTION_PERFUMERY],
-                                    0x13);
+      sammeln = sv_RegisterNamePlate("contact_SAMMELN",
+                                     txt_Ptrs[TXT_MN_KRAEUTER_INFOZEILE], 0x16);
+      parfum = sv_RegisterNamePlate(
+          "contact_PRODUKTION_PARFUMERIE",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_PARFUMERIE], 0x13);
     }
     if (ai_BuildingPerms & 0x400) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
     }
     ai_MarketContact(building);
     if (ai_ClickedObject != 0) {
@@ -5013,12 +5041,12 @@ void ai_AquariumContact(AIBLD *building, AIOBJ *room) {
   r = sv_RunFrame(ai_AquariumContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      sv_RegisterNamePlate("ob_FLIEGENGLAS", txt_Ptrs[TXT_CONTACT_FLY_GLASS],
+      sv_RegisterNamePlate("ob_FLIEGENGLAS", txt_Ptrs[TXT_OBJ_FLIEGENGLAS_NAME],
                            0x16);
-      sv_RegisterNamePlate("ob_TERRARIUM", txt_Ptrs[TXT_CONTACT_TERRARIUM],
+      sv_RegisterNamePlate("ob_TERRARIUM", txt_Ptrs[TXT_OBJ_TERRARIUM_NAME],
                            0x16);
       teich =
-          sv_RegisterNamePlate("ob_TEICH", txt_Ptrs[TXT_CONTACT_POND], 0x16);
+          sv_RegisterNamePlate("ob_TEICH", txt_Ptrs[TXT_OBJ_TEICH_NAME], 0x16);
       if (ai_ClickedObject == teich)
         ai_AquariumSearchWindow(building, room);
     }
@@ -5028,7 +5056,7 @@ void ai_AquariumContact(AIBLD *building, AIOBJ *room) {
 /* 0x596120, the contact listener of the mixing workshop (room kind 0xcf, the profession itself unidentified): it
    releases the name plates, pumps the frame (sv_RunFrame, this, mask 0x67fff) while the screen stays on top and,
    every frame, registers the contact plates ai_BuildingPerms allows: with 0x200 SAMMELN (which opens the trade
-   search window for the room) and PRODUKTION_MISCHEN (text TXT_CONTACT_PRODUCTION_MIXING); with 0x400
+   search window for the room) and PRODUKTION_MISCHEN (text TXT_HILFE_CONTACT_PRODUKTION_MISCHEN); with 0x400
    ob_MEISTERBRIEF, ob_PERSONALBUCH, LAGER and TRANSPORT. ai_MarketContact runs every frame; a clicked plate opens
    its window (ai_ProductionWindow, ai_OpenTransport, ai_PersonnelBook, the store window ai_StorageWindow on the
    building's object list, ai_TradeSearchWindow, ai_MasterLetterWindow) */
@@ -5052,21 +5080,21 @@ void ai_MixingContact(AIBLD *bld, AIOBJ *room) {
   r = sv_RunFrame(ai_MixingContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      sammeln = sv_RegisterNamePlate(
-          "contact_SAMMELN", txt_Ptrs[TXT_CONTACT_RAW_MATERIAL_SEARCH], 0x16);
-      mischen =
-          sv_RegisterNamePlate("contact_PRODUKTION_MISCHEN",
-                               txt_Ptrs[TXT_CONTACT_PRODUCTION_MIXING], 0x13);
+      sammeln = sv_RegisterNamePlate("contact_SAMMELN",
+                                     txt_Ptrs[TXT_MN_KRAEUTER_INFOZEILE], 0x16);
+      mischen = sv_RegisterNamePlate(
+          "contact_PRODUKTION_MISCHEN",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_MISCHEN], 0x13);
     }
     if (ai_BuildingPerms & 0x400) {
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
     }
     ai_MarketContact(bld);
     if (ai_ClickedObject != 0) {
@@ -5092,7 +5120,7 @@ void ai_PamphletWindow(struct AIBLD *bld);
 
 /* 0x5962b0, the stonecutter contact listener: it releases the name plates, pumps the frame (sv_RunFrame, this,
    mask 0x67fff) while the screen stays on top and, every frame, registers the contact plates ai_BuildingPerms
-   allows: with 0x200 the production plate PRODUKTION_STEINMETZ (text TXT_CONTACT_PRODUCTION_STONECUTTER); with
+   allows: with 0x200 the production plate PRODUKTION_STEINMETZ (text TXT_HILFE_CONTACT_PRODUKTION_STEINMETZ); with
    0x400 ob_MEISTERBRIEF, LAGER, TRANSPORT and ob_PERSONALBUCH. ai_MarketContact runs every frame; a clicked plate
    opens its window (ai_ProductionWindow, ai_OpenTransport, ai_PersonnelBook, the store window ai_StorageWindow on
    the building's object list, ai_MasterLetterWindow) */
@@ -5116,16 +5144,16 @@ void ai_StonecutterContact(AIBLD *bld, AIOBJ *room) {
     if (ai_BuildingPerms & 0x200)
       steinmetz = sv_RegisterNamePlate(
           "contact_PRODUKTION_STEINMETZ",
-          txt_Ptrs[TXT_CONTACT_PRODUCTION_STONECUTTER], 0x13);
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_STEINMETZ], 0x13);
     if (ai_BuildingPerms & 0x400) {
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
     }
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == steinmetz)
@@ -5169,12 +5197,15 @@ void ai_RobberContact(AIBLD *bld, AIOBJ *room) {
 
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_RobberContact, 0x67fff) != 0) {
-    sabotage = sv_RegisterNamePlate("contact_SABOTAGE", txt_Ptrs[0x16fe], 0x17);
-    beating =
-        sv_RegisterNamePlate("contact_VERPRUEGELN", txt_Ptrs[0x1706], 0xd);
-    nightFog = sv_RegisterNamePlate("contact_BEI_NACHT_UND_NEBEL",
-                                    txt_Ptrs[0x1fe8], 0xc);
-    bribe = sv_RegisterNamePlate("contact_BESTECHUNG", txt_Ptrs[0x174b], 0x10);
+    sabotage = sv_RegisterNamePlate("contact_SABOTAGE",
+                                    txt_Ptrs[TXT_MN_SABOTAGE_INFOZEILE], 0x17);
+    beating = sv_RegisterNamePlate("contact_VERPRUEGELN",
+                                   txt_Ptrs[TXT_MN_VERPRUEGELN_INFOZEILE], 0xd);
+    nightFog = sv_RegisterNamePlate(
+        "contact_BEI_NACHT_UND_NEBEL",
+        txt_Ptrs[TXT_HILFE_CONTACT_BEI_NACHT_UND_NEBEL], 0xc);
+    bribe = sv_RegisterNamePlate("contact_BESTECHUNG",
+                                 txt_Ptrs[TXT_MN_BESTECHEN_INFOZEILE], 0x10);
     if (ai_ClickedObject == 0)
       continue;
     if (ai_ClickedObject == sabotage) {
@@ -5218,10 +5249,12 @@ void ai_RhetoricContact(AIBLD *bld, AIOBJ *room) {
   sv_ReleaseNamePlates();
   r = sv_RunFrame(ai_RhetoricContact, 0x67fff);
   while (r != 0) {
-    drohbrief =
-        sv_RegisterNamePlate("contact_DROHBRIEF", txt_Ptrs[0x1757], 0xc);
-    pamphlet = sv_RegisterNamePlate("contact_PAMPHLET", txt_Ptrs[0x190c], 0xc);
-    rhetorik = sv_RegisterNamePlate("contact_RHETORIK", txt_Ptrs[0x16ae], 0xc);
+    drohbrief = sv_RegisterNamePlate("contact_DROHBRIEF",
+                                     txt_Ptrs[TXT_MN_DROHBRIEF_INFOZEILE], 0xc);
+    pamphlet = sv_RegisterNamePlate("contact_PAMPHLET",
+                                    txt_Ptrs[TXT_MN_PAMPHLET_INFOZEILE], 0xc);
+    rhetorik = sv_RegisterNamePlate("contact_RHETORIK",
+                                    txt_Ptrs[TXT_MN_TALENT_INFOZEILE], 0xc);
     if (gm_AllowAll != 0) {
       if (kb_Last == 0x19)
         ai_PamphletWindow(bld);
@@ -5248,7 +5281,7 @@ void ai_DenounceWindow(AIBLD *bld);
 /* 0x5966f0, the contact listener of the residence's social room (room kind 0x17 in ai_EnterBuilding; the feast window
    it opens is "locations\wohnsitz\fest"): it releases the name plates and pumps the frame (sv_RunFrame, this, mask
    0x67fff) while the screen stays on top; every frame it registers the three plates contact_FESTGEBEN (text
-   txt_Ptrs[0x1766], throw a feast), contact_KAMPF (text 0x16ae, the brawl) and contact_ANSCHWAERZEN (text 0x175e,
+   txt_Ptrs[TXT_MN_FEST_INFOZEILE], throw a feast), contact_KAMPF (text 0x16ae, the brawl) and contact_ANSCHWAERZEN (text 0x175e,
    denounce). A clicked plate opens its window: the feast window ai_FeastWindow, the talent window
    ai_TalentWindow for the talent 3, or the denounce window ai_DenounceWindow (then the camera follows) */
 void ai_FeastContact(AIBLD *bld, AIOBJ *room) {
@@ -5260,9 +5293,12 @@ void ai_FeastContact(AIBLD *bld, AIOBJ *room) {
   sv_ReleaseNamePlates();
   r = sv_RunFrame(ai_FeastContact, 0x67fff);
   while (r != 0) {
-    fest = sv_RegisterNamePlate("contact_FESTGEBEN", txt_Ptrs[0x1766], 0x16);
-    kampf = sv_RegisterNamePlate("contact_KAMPF", txt_Ptrs[0x16ae], 0xc);
-    ansch = sv_RegisterNamePlate("contact_ANSCHWAERZEN", txt_Ptrs[0x175e], 0xc);
+    fest = sv_RegisterNamePlate("contact_FESTGEBEN",
+                                txt_Ptrs[TXT_MN_FEST_INFOZEILE], 0x16);
+    kampf = sv_RegisterNamePlate("contact_KAMPF",
+                                 txt_Ptrs[TXT_MN_TALENT_INFOZEILE], 0xc);
+    ansch = sv_RegisterNamePlate("contact_ANSCHWAERZEN",
+                                 txt_Ptrs[TXT_MN_ANSCHWAERZEN_INFOZEILE], 0xc);
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == fest) {
         ai_FeastWindow(bld, room);
@@ -5278,7 +5314,7 @@ void ai_FeastContact(AIBLD *bld, AIOBJ *room) {
 }
 /* 0x5967c0, the window of one of the player's mistresses "locations\wohnsitz\geliebte2" (from ai_MistressWindow,
    with her character record and her pair event 0x6f): her name and her amount row, two buttons (the texts
-   txt_Ptrs[0x1a5c] / [0x1a5d]). The window closes (sv_PopRequest) once she or her event is gone or on a right click.
+   txt_Ptrs[TXT_MN_GELIEBTE_BTN_CANCEL] / [0x1a5d]). The window closes (sv_PopRequest) once she or her event is gone or on a right click.
    The first button asks (0x1a57, or 0x1a58 for a female player) and then sets the event's end time to now, sends it
    (cm_SendExSetHE 1) and waits for its slot. The second, enabled once a year (the event's idbc against the year of
    ai_Time), picks a character in the amount menu (mode 0x20400, the gypsy filter, kind 6; title 0x1a5a), asks
@@ -5310,7 +5346,8 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C$Z$[%1N3$]", ch->id);
   d2_SetForm(win, 3);
-  sv_ButtonRow(d2_LastWindow, 0, btn, 2, txt_Ptrs[0x1a5c], txt_Ptrs[0x1a5d]);
+  sv_ButtonRow(d2_LastWindow, 0, btn, 2, txt_Ptrs[TXT_MN_GELIEBTE_BTN_CANCEL],
+               txt_Ptrs[TXT_MN_GELIEBTE_BTN_ACTION]);
   visit = btn[0];
   affair = btn[1];
   d2_SetForm(win, 2);
@@ -5364,7 +5401,8 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
           cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
           txt_Format(title, 0x1a53);
           txt_Format(prompt, 0x1a54);
-          pick = ai_AmountMenu(&cfg, txt_Ptrs[0x1a5a], 0, 0);
+          pick =
+              ai_AmountMenu(&cfg, txt_Ptrs[TXT_MN_GELIEBTE_VERFEINDEN], 0, 0);
           if (pick != 0) {
             txt_Format(ask, 0x1a5b, 2, ch->id, pick->id);
             if (sv_MessageBox((intptr_t)ask, 1) != 0 &&
@@ -5514,7 +5552,7 @@ void ai_MistressContact(AIBLD *building, AIOBJ *room) {
   r = sv_RunFrame(ai_MistressContact, 0x67fff);
   while (r != 0) {
     geliebte = sv_RegisterNamePlate("contact_GELIEBTE",
-                                    txt_Ptrs[TXT_CONTACT_MISTRESS], 0x16);
+                                    txt_Ptrs[TXT_MN_GELIEBTE_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == geliebte)
       ai_MistressWindow(building);
     r = sv_RunFrame(ai_MistressContact, 0x67fff);
@@ -5645,7 +5683,7 @@ void ai_EvidenceBookWindow(struct AIBLD *bld);
 /* 0x5973f0, the suicide window of the residence (the SELBSTMORD plate; the form "locations\wohnsitz\weinkeller",
    texts 0x42cf / 0x42d1): button 0 asks gm_HasAdultRelative of the player's record; with an adult relative (an
    heir) the player's character loses 2000 health (gm_AddHealth -0x7d0) and the window stays, else the text
-   txt_Ptrs[0x42d2] (no relative) or [0x42d3] (none adult) and it closes; button 1, a right click or the escape
+   txt_Ptrs[TXT_SELBSTMORD_FEEDBACK] (no relative) or [0x42d3] (none adult) and it closes; button 1, a right click or the escape
    key close it */
 void ai_SuicideWindow(AIBLD *bld) {
   int win;
@@ -5667,8 +5705,10 @@ void ai_SuicideWindow(AIBLD *bld) {
       if (gm_HasAdultRelative(ch, &relatives) != 0)
         gm_AddHealth(ch->id, -0x7d0);
       else {
-        sv_MessageBox((intptr_t)(txt_Ptrs[relatives != 0 ? 0x42d3 : 0x42d2]),
-                      0);
+        sv_MessageBox(
+            (intptr_t)(txt_Ptrs[relatives != 0 ? TXT_SELBSTMORD_FEEDBACK + 1
+                                               : TXT_SELBSTMORD_FEEDBACK]),
+            0);
         sv_PopRequest = 1;
       }
     } else if (d2_ClickedId == 1)
@@ -5678,7 +5718,7 @@ void ai_SuicideWindow(AIBLD *bld) {
 }
 /* 0x597500, the contact listener of the residence's study (room kind 0x13 in ai_EnterBuilding): it releases the
    name plates and pumps the frame (sv_RunFrame, this, 0x67fff); every frame the plates contact_VERHANDELN
-   (txt_Ptrs[0x1ffe]) and contact_HANDWERKSKUNST ([0x1ff0]) when ai_RunAllowsContact(8), and contact_BEWEISBUCH
+   (txt_Ptrs[TXT_HILFE_CONTACT_VERHANDELN]) and contact_HANDWERKSKUNST ([0x1ff0]) when ai_RunAllowsContact(8), and contact_BEWEISBUCH
    ([0x173e]), contact_SPIONAGE ([0x16f8]), contact_MEISTERPRUEFUNG ([0x1ff4]) and contact_SELBSTMORD ([0x42d4])
    past the tutorial. A clicked plate opens the five-text window (mode 0 / 1), the evidence book, the master exam, the
    espionage amount menu or the suicide window; with no plate clicked, ai_DebugHotkeys and the '-' key open the
@@ -5697,23 +5737,26 @@ void ai_StudyContact(AIBLD *bld, AIOBJ *room) {
   r = sv_RunFrame(ai_StudyContact, 0x67fff);
   while (r != 0) {
     if (ai_RunAllowsContact(8) == 1) {
-      verhandeln =
-          sv_RegisterNamePlate("contact_VERHANDELN", txt_Ptrs[0x1ffe], 0xc);
+      verhandeln = sv_RegisterNamePlate(
+          "contact_VERHANDELN", txt_Ptrs[TXT_HILFE_CONTACT_VERHANDELN], 0xc);
       handwerk =
-          sv_RegisterNamePlate("contact_HANDWERKSKUNST", txt_Ptrs[0x1ff0], 0xc);
+          sv_RegisterNamePlate("contact_HANDWERKSKUNST",
+                               txt_Ptrs[TXT_HILFE_CONTACT_HANDWERKSKUNST], 0xc);
     } else {
       verhandeln = 0;
       handwerk = 0;
     }
     if (ai_TutorialOff() == 1) {
       beweis =
-          sv_RegisterNamePlate("contact_BEWEISBUCH", txt_Ptrs[0x173e], 0xc);
-      spionage =
-          sv_RegisterNamePlate("contact_SPIONAGE", txt_Ptrs[0x16f8], 0x17);
-      meister = sv_RegisterNamePlate("contact_MEISTERPRUEFUNG",
-                                     txt_Ptrs[0x1ff4], 0xc);
-      selbstmord =
-          sv_RegisterNamePlate("contact_SELBSTMORD", txt_Ptrs[0x42d4], 0x24);
+          sv_RegisterNamePlate("contact_BEWEISBUCH",
+                               txt_Ptrs[TXT_MN_BEWEISE_SICHTEN_INFOZEILE], 0xc);
+      spionage = sv_RegisterNamePlate(
+          "contact_SPIONAGE", txt_Ptrs[TXT_MN_SPIONAGE_INFOZEILE], 0x17);
+      meister = sv_RegisterNamePlate(
+          "contact_MEISTERPRUEFUNG",
+          txt_Ptrs[TXT_HILFE_CONTACT_MEISTERPRUEFUNG], 0xc);
+      selbstmord = sv_RegisterNamePlate(
+          "contact_SELBSTMORD", txt_Ptrs[TXT_HILFE_CONTACT_SELBSTMORD], 0x24);
     } else {
       beweis = 0;
       spionage = 0;
@@ -6815,11 +6858,11 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
   while (sv_RunFrame(ai_TavernContact, 0x67fff) != 0) {
     ai_MarketContact(bld);
     dice = sv_RegisterNamePlate("contact_WUERFELSPIEL",
-                                txt_Ptrs[TXT_CONTACT_DICE_GAME], 0x16);
+                                txt_Ptrs[TXT_WS_INFOZEILE], 0x16);
     table = sv_RegisterNamePlate("contact_STAMMTISCH",
-                                 txt_Ptrs[TXT_CONTACT_STAMMTISCH], 0x16);
+                                 txt_Ptrs[TXT_MN_STAMMTISCH_INFOZEILE], 0x16);
     corner = sv_RegisterNamePlate("ob_DUNKLE_ECKE",
-                                  txt_Ptrs[TXT_CONTACT_DARK_CORNER], 0x16);
+                                  txt_Ptrs[TXT_MN_DUNKLEECKE_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == dice)
         ai_TavernDiceWindow(bld);
@@ -6847,7 +6890,7 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
 }
 /* 0x599cb0, the contact listener of the brewery: it releases the name plates and pumps the frame (sv_RunFrame,
    this, mask 0x67fff) while the screen stays on top and, every frame, registers the contact plates ai_BuildingPerms
-   allows: with 0x200 the production plate PRODUKTION_BRAUEN (text TXT_CONTACT_PRODUCTION_BREWING, look 0x2d); with
+   allows: with 0x200 the production plate PRODUKTION_BRAUEN (text TXT_HILFE_CONTACT_PRODUKTION_BRAUEN, look 0x2d); with
    0x400 ob_MEISTERBRIEF, ob_PERSONALBUCH, contact_TRANSPORT and contact_LAGER. ai_MarketContact runs every frame; a
    clicked plate opens its window (ai_PersonnelBook, the store window ai_StorageWindow on the building's object list,
    ai_MasterLetterWindow, ai_ProductionWindow, ai_OpenTransport) */
@@ -6867,18 +6910,18 @@ void ai_BreweryContact(AIBLD *bld, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_BreweryContact, 0x67fff) != 0) {
     if ((ai_BuildingPerms & 0x200) != 0)
-      brauen =
-          sv_RegisterNamePlate("contact_PRODUKTION_BRAUEN",
-                               txt_Ptrs[TXT_CONTACT_PRODUCTION_BREWING], 0x2d);
+      brauen = sv_RegisterNamePlate(
+          "contact_PRODUKTION_BRAUEN",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_BRAUEN], 0x2d);
     if ((ai_BuildingPerms & 0x400) != 0) {
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
     }
     ai_MarketContact(bld);
     if (ai_ClickedObject != 0) {
@@ -7130,14 +7173,15 @@ void ai_MapTableContact(AIBLD *bld, AIOBJ *room) {
   while (sv_RunFrame(ai_MapTableContact, 0x67fff) != 0) {
     ai_MarketContact(bld);
     if ((ai_BuildingPerms & 0x200) != 0) {
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
-      kartentisch = sv_RegisterNamePlate("ob_KARTENTISCH",
-                                         txt_Ptrs[TXT_CONTACT_MAP_TABLE], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
+      kartentisch = sv_RegisterNamePlate(
+          "ob_KARTENTISCH", txt_Ptrs[TXT_MN_LAGERHAUS_STADTINFOS_INFOZEILE],
+          0x16);
     }
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == transport)
@@ -7183,12 +7227,12 @@ void ai_MarketStandWindow(AIBLD *bld, int kind) {
   if (sv_PanelForm != -1)
     d2_SetViewEnabled(sv_PanelForm, 1);
 }
-#define MARKET_FLECK_NAME                                                       \
-  (0x57 * 0xe -                                                                 \
-   2) /* the name of building kind 0x57 (TXT_BUILDING_NAMES + kind * 0xe - 2 as \
+#define MARKET_FLECK_NAME                                                               \
+  (0x57 * 0xe -                                                                         \
+   2) /* the name of building kind 0x57 (TXT_GEB_KEIN_GEBAEUDE_POOL + kind * 0xe - 2 as \
          f3init.c reads a kind's name); the kind is computed from the slot 0x4c0, a guess */
 /* 0x59a800, the market stand listener (736 B): registers the name plates of the market's stands (the object kind
-   names 0x92 .. 0x97 and 0x2db of TXT_OBJECT_NAMES), the notice board (kind 0x98) and the stand ob_TRIBUENE and, in
+   names 0x92 .. 0x97 and 0x2db of TXT_OBJ_KEIN_OBJEKT_NAME), the notice board (kind 0x98) and the stand ob_TRIBUENE and, in
    Nuernberg (the own player slot's city name), the three "contact_MARKTFLECKEN_0x" plates; a clicked stand opens
    ai_MarketStandWindow(market, its kind), the notice board 0x5b5690, the stand 0x5b5a20, a market fleck plate the
    window of stand 0x95 for the building its object's parent stands for */
@@ -7201,32 +7245,32 @@ void ai_MarketStandListener(AIBLD *market) {
   AIBLD *bld;
 
   sv_RegisterNamePlate("ob_MARKTSTAND_TISCHLER_SCHMIEDE",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x92], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x92], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_STEINMETZ_WIRT",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x93], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x93], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_PARFUM_KRAEUTER",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x94], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x94], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_ROHSTOFFE",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x95], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x95], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_IMPORTEUR",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x96], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x96], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_KIRCHE",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x97], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x97], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_OKKULT",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x2db], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x2db], 0x10);
   sv_RegisterNamePlate("ob_SCHWARZES_BRETT",
-                       txt_Ptrs[TXT_OBJECT_NAMES + 2 * 0x98], 0x10);
-  sv_RegisterNamePlate("ob_TRIBUENE", txt_Ptrs[TXT_TRIBUNE], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x98], 0x10);
+  sv_RegisterNamePlate("ob_TRIBUENE", txt_Ptrs[TXT_BARDE_CONTACT], 0x10);
   if (strcmp(ai_PlayerSlots[ai_OwnPlayer].name, "Nuernberg") == 0) {
     fleck1 = sv_RegisterNamePlate(
         "contact_MARKTFLECKEN_01",
-        txt_Ptrs[TXT_BUILDING_NAMES + MARKET_FLECK_NAME], 0x10);
+        txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + MARKET_FLECK_NAME], 0x10);
     fleck2 = sv_RegisterNamePlate(
         "contact_MARKTFLECKEN_02",
-        txt_Ptrs[TXT_BUILDING_NAMES + MARKET_FLECK_NAME], 0x10);
+        txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + MARKET_FLECK_NAME], 0x10);
     fleck3 = sv_RegisterNamePlate(
         "contact_MARKTFLECKEN_03",
-        txt_Ptrs[TXT_BUILDING_NAMES + MARKET_FLECK_NAME], 0x10);
+        txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + MARKET_FLECK_NAME], 0x10);
   }
   c = ai_ClickedObject;
   if (c == 0)
@@ -7332,7 +7376,7 @@ void ai_WineCellarContact(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_WineCellarContact, 0x67fff) != 0) {
     c = sv_RegisterNamePlate("contact_WEINSCHRANK",
-                             txt_Ptrs[TXT_CONTACT_WINE_CELLAR], 0x16);
+                             txt_Ptrs[TXT_MN_WEINKELLER_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == c)
       ai_WineCellarWindow();
   }
@@ -7410,7 +7454,8 @@ void ai_NewCreditWindow(AIBLD *bank) {
           while (cm_GetSlotState(handle) == 0)
             sv_RunFrame(0, 0x677c7);
           d2_EnableViewObjects(win, 0);
-          sv_MessageBox((intptr_t)txt_Ptrs[0x18d4], 4);
+          sv_MessageBox(
+              (intptr_t)txt_Ptrs[TXT_MN_KREDITE_NEHMER_NEHMEN_RUECKMELDUNG], 4);
           d2_EnableViewObjects(win, 1);
           bank->credits[rows[i].index].amount = -1;
           sv_PopRequest = 1;
@@ -7542,12 +7587,14 @@ void ai_CreditListWindow(AIBLD *bank) {
       d2_SetForm(win, 3);
       io_PrintText((intptr_t)"$C");
       if (!full) {
-        sv_ButtonRow(d2_LastWindow, full, out, 2, txt_Ptrs[0x18ce],
-                     txt_Ptrs[0x18cf]);
+        sv_ButtonRow(d2_LastWindow, full, out, 2,
+                     txt_Ptrs[TXT_MN_KREDITE_NEHMER_OPTIONEN],
+                     txt_Ptrs[TXT_MN_KREDITE_NEHMER_OPTIONEN + 1]);
         newCtl = out[0];
         repayCtl = out[1];
       } else {
-        sv_ButtonRow(d2_LastWindow, 0, out, 1, txt_Ptrs[0x18cf]);
+        sv_ButtonRow(d2_LastWindow, 0, out, 1,
+                     txt_Ptrs[TXT_MN_KREDITE_NEHMER_OPTIONEN + 1]);
         newCtl = -1;
         repayCtl = out[0];
       }
@@ -7734,7 +7781,7 @@ void ai_CreditReleaseWindow(AIBLD *bank) {
 
 /* 0x59bad0, the money lender's credit giver window "locations\geldleihe\geldleihe_KreditGeber" of the bank bank
    (951 B), for its owner: the scroll list (0x206 / 0x167) with the paddings 0xe / 0x18 / 0xe / 0xe, the text
-   0x18d9 and the release button (txt_Ptrs[0x18dd]); on a rebuild it frees the 16 rows, collects the bank's
+   0x18d9 and the release button (txt_Ptrs[TXT_MN_KREDITE_GEBER_OPTIONEN + 2]); on a rebuild it frees the 16 rows, collects the bank's
    loans (gm_BuildingEvents) and their borrowers (by netId, gm_FindChar) into up to 16 ids, prints 0x18de (the
    own player slot's money good) or 0x48d (no borrower), sorts the borrowers by name and lists each as a text
    0x18df (the borrower, his loans, their summed amount); the release button opens ai_CreditReleaseWindow, a
@@ -7778,7 +7825,8 @@ void ai_CreditGiverWindow(AIBLD *bank) {
   d2_SetForm(win, 1);
   io_PrintText(0x18d9);
   d2_SetForm(win, 3);
-  sv_ButtonRow(d2_LastWindow, 0, buttons, 1, txt_Ptrs[0x18dd]);
+  sv_ButtonRow(d2_LastWindow, 0, buttons, 1,
+               txt_Ptrs[TXT_MN_KREDITE_GEBER_OPTIONEN + 2]);
   release = buttons[0];
   while (sv_RunFrame(ai_CreditGiverWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0)
@@ -7874,13 +7922,13 @@ void ai_SortExchangeRows(LCEXCHROW *rows) {
       else if (rows[i].good == 0)
         strcpy(nameA, "ZZZZZZZZZ");
       else
-        strcpy(nameA, txt_Ptrs[TXT_OBJECT_NAMES + 2 * rows[i].good]);
+        strcpy(nameA, txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good]);
       if (rows[j].good == own)
         strcpy(nameB, "AAAAAAAAA");
       else if (rows[j].good == 0)
         strcpy(nameB, "ZZZZZZZZZ");
       else
-        strcpy(nameB, txt_Ptrs[TXT_OBJECT_NAMES + 2 * rows[j].good]);
+        strcpy(nameB, txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[j].good]);
       if (strcmp(nameA, nameB) == 1) {
         tmp = rows[i];
         rows[i] = rows[j];
@@ -7965,7 +8013,7 @@ int ai_FillExchangeRows(AIOBJ *list, LCEXCHROW *rows, int view, int form,
       amount = gm_CurrencyDivide(obj->count, rows[i].good);
       d2_SetObjValue(rows[i].icon, 0, amount, value);
       txt_Format(text, (intptr_t)"%I %s", amount,
-                 txt_Ptrs[TXT_OBJECT_NAMES + 2 * rows[i].good]);
+                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good]);
       d2_SetObjText(rows[i].text, text);
       d2_Objs[rows[i].text].w = 0xbe;
       rows[i].available = amount;
@@ -8020,7 +8068,7 @@ void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
         d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, i * 0x4c + 0x30,
                          ch_EmptyName, d2_LastWindow);
     txt_Format(text, (intptr_t)"%S",
-               txt_Ptrs[TXT_OBJECT_NAMES + 2 * rows[i].good]);
+               txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good]);
     d2_SetObjText(rows[i].text, text);
     d2_SetObjFont(rows[i].icon, 0x54);
     d2_SetObjFont(rows[i].text, 0x54);
@@ -8135,7 +8183,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
   io_PrintText(0x18f6, bank->messengerFee,
                ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8,
                bank->exchangeFee);
-  d2_CopyCaption(txt_Ptrs[0x18f7]);
+  d2_CopyCaption(txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_START]);
   d2_SetPointerSprite(0, 0);
   do {
     if (dm_L.rup != 0) {
@@ -8174,7 +8222,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
       sel = picked;
     } else {
       side = 0;
-      d2_CopyCaption(txt_Ptrs[0x18f7]);
+      d2_CopyCaption(txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_START]);
       sel = -1;
       d2_SetObjPic(arrow, 0x4f7);
     }
@@ -8231,7 +8279,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
       idx = ai_ClickedExchangeRecord(ownRows);
       if (idx != -1) {
         if (ownRows[idx].good == bankRows[sel].good) {
-          d2_CopyCaption(txt_Ptrs[0x18fc]);
+          d2_CopyCaption(
+              txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS]);
         } else {
           sold = ownRows[idx].good;
           bought = bankRows[sel].good;
@@ -8264,7 +8313,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
             ai_FillExchangeRows(ai_Chars[ai_PlayerId].inventory, ownRows, win,
                                 4, 1);
             ai_FillExchangeRows(bank->objList, bankRows, win, 5, 1);
-            sv_SetStatusText(txt_Ptrs[0x18fe]);
+            sv_SetStatusText(
+                txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS + 2]);
             d2_EndInputEdit();
             for (i = 0; i < 16; i++) {
               if (bankRows[i].icon != -1)
@@ -8284,7 +8334,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
       idx = ai_ClickedExchangeRecord(bankRows);
       if (idx != -1) {
         if (ownRows[sel].good == bankRows[idx].good) {
-          sv_SetStatusText(txt_Ptrs[0x18fc]);
+          sv_SetStatusText(
+              txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS]);
         } else {
           bought = bankRows[idx].good;
           sold = ownRows[sel].good;
@@ -8317,7 +8368,8 @@ void ai_ExchangeWindow(AIBLD *bank) {
             ai_FillExchangeRows(ai_Chars[ai_PlayerId].inventory, ownRows, win,
                                 4, 1);
             ai_FillExchangeRows(bank->objList, bankRows, win, 5, 1);
-            sv_SetStatusText(txt_Ptrs[0x18fe]);
+            sv_SetStatusText(
+                txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_ERGEBNIS + 2]);
             d2_EndInputEdit();
             for (i = 0; i < 16; i++) {
               if (bankRows[i].icon != -1)
@@ -8496,8 +8548,9 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
   d2_SetForm(win, 1);
   io_PrintText(0x1900);
   d2_SetForm(win, 3);
-  sv_ButtonRow(d2_LastWindow, 0, buttons, 2, txt_Ptrs[0x1906],
-               txt_Ptrs[0x3fd6]);
+  sv_ButtonRow(d2_LastWindow, 0, buttons, 2,
+               txt_Ptrs[TXT_MN_GELDWECHSEL_GEBER_OPTIONEN],
+               txt_Ptrs[TXT_GELDLEIHE_GELDWECHSEL_BESITZER]);
   feesButton = buttons[0];
   exchangeButton = buttons[1];
   if (gm_SumListMoney(bank->objList) <= 0) {
@@ -8725,7 +8778,7 @@ void ai_FortuneOverview(AIBLD *bld) {
 }
 /* 0x59df80, the money lender contact listener (288 B): the pump 0x5309a0 (0x59df80, 0x67fff) and the lookups
    "contact_GELDWECHSEL" (text 0x18f4) / "contact_KREDITE" (text 0x18c8), with the building permission 0x200
-   "contact_MEISTERBRIEF" (TXT_CONTACT_MASTER_LETTER) and "contact_VERMOEGENSUEBERSICHT" (text 0x1fa4); the
+   "contact_MEISTERBRIEF" (TXT_OBJ_MEISTERBRIEF_NAME) and "contact_VERMOEGENSUEBERSICHT" (text 0x1fa4); the
    master letter opens 0x5c3200, the overview 0x59df10; the player's own building (bld->owner == ai_PlayerId)
    opens 0x59d5e0 (money exchange) / 0x59bad0 (credits), another player's 0x59c700 / 0x59b160 */
 
@@ -8737,14 +8790,16 @@ void ai_MoneyLenderContact(AIBLD *bld, AIOBJ *room) {
 
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_MoneyLenderContact, 0x67fff) != 0) {
-    wechsel =
-        sv_RegisterNamePlate("contact_GELDWECHSEL", txt_Ptrs[0x18f4], 0x10);
-    kredite = sv_RegisterNamePlate("contact_KREDITE", txt_Ptrs[0x18c8], 0x10);
+    wechsel = sv_RegisterNamePlate(
+        "contact_GELDWECHSEL", txt_Ptrs[TXT_MN_GELDWECHSEL_INFOZEILE], 0x10);
+    kredite = sv_RegisterNamePlate("contact_KREDITE",
+                                   txt_Ptrs[TXT_MN_KREDITE_INFOZEILE], 0x10);
     if ((ai_BuildingPerms & 0x200) != 0) {
       meister = sv_RegisterNamePlate("contact_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
-      overview = sv_RegisterNamePlate("contact_VERMOEGENSUEBERSICHT",
-                                      txt_Ptrs[0x1fa4], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
+      overview = sv_RegisterNamePlate(
+          "contact_VERMOEGENSUEBERSICHT",
+          txt_Ptrs[TXT_HILFE_CONTACT_VERMOEGENSUEBERSICHT], 0x16);
     }
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == meister)
@@ -8820,7 +8875,7 @@ int ai_IsBuildingOpen(AIBLD *b, unsigned int *open, unsigned int *close) {
 /* 0x59e210, whether the player may enter the building b: never while its flag 0x5b bit 2 is set; always in the
    flag 0x80 game mode, for a held player at a building of class 4 / 6, with the permission bit 0x200 or at the
    player's own building; otherwise the permission bit 1 and the opening hours (ai_IsBuildingOpen) must allow it.
-   A closed building shows the message TXT_BUILDING_CLOSED: not yet open (0x2056, 0x2059 for the building
+   A closed building shows the message TXT_OZ_UEBERSCHRIFT: not yet open (0x2056, 0x2059 for the building
    classes 3 / 5) or already closed (0x2057 / 0x205a), and its hours (0x2058) */
 
 int ai_MayEnterBuilding(AIBLD *b) {
@@ -8847,7 +8902,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
     return 0;
   if (ai_IsBuildingOpen(b, &open, &close) != 0)
     return 1;
-  strcpy(title, txt_Ptrs[TXT_BUILDING_CLOSED]);
+  strcpy(title, txt_Ptrs[TXT_OZ_UEBERSCHRIFT]);
   if ((int)ai_Time.hour < (int)open) {
     if (cls == 3 || cls == 5)
       txt_Format(msg, 0x2059, b);
@@ -9584,7 +9639,8 @@ void ai_TownCashContact(AIBLD *bld, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_TownCashContact, 0x67fff) != 0) {
     if (ai_Chars[ai_PlayerId].officeKind != 0)
-      c = sv_RegisterNamePlate("ob_STADTKASSE", txt_Ptrs[0x1a0e], 0x16);
+      c = sv_RegisterNamePlate(
+          "ob_STADTKASSE", txt_Ptrs[TXT_MN_RATHAUS_STADTKASSE_INFOZEILE], 0x16);
     else
       c = 0;
     if (ai_ClickedObject != 0 && ai_ClickedObject == c)
@@ -9607,17 +9663,19 @@ void ai_TownHallContact(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_TownHallContact, 0x67fff) != 0) {
     if (ai_RunAllowsContact(0x200) == 1)
-      kaufen =
-          sv_RegisterNamePlate("contact_GEB_KAUFEN", txt_Ptrs[0x1fcc], 0x10);
+      kaufen = sv_RegisterNamePlate(
+          "contact_GEB_KAUFEN", txt_Ptrs[TXT_HILFE_CONTACT_GEB_KAUFEN], 0x10);
     else
       kaufen = 0;
     if (ai_RunAllowsContact(0x400) == 1)
       agenda =
-          sv_RegisterNamePlate("contact_TAGESORDNUNG", txt_Ptrs[0x1fd0], 0x16);
+          sv_RegisterNamePlate("contact_TAGESORDNUNG",
+                               txt_Ptrs[TXT_HILFE_CONTACT_TAGESORDNUNG], 0x16);
     else
       agenda = 0;
     if (ai_RunAllowsContact(0x800) == 1)
-      amt = sv_RegisterNamePlate("contact_AMT_INFO", txt_Ptrs[0x8c], 0x16);
+      amt = sv_RegisterNamePlate("contact_AMT_INFO", txt_Ptrs[TXT_AMTS_CONTACT],
+                                 0x16);
     else
       amt = 0;
     if (gm_AllowAll != 0 && kb_Last == 0x14)
@@ -9782,8 +9840,10 @@ int ai_OfficeApplicantsWindow(AICHAR *me, unsigned int office) {
           d2_SetForm(win, 1);
           io_PrintText(0x1a07, office + 0x253);
           d2_SetForm(win, 3);
-          sv_ButtonRow(d2_LastWindow, 0, outs, 3, txt_Ptrs[TXT_OFFICE_APPLY],
-                       txt_Ptrs[TXT_OFFICE_COLUMN], txt_Ptrs[TXT_OFFICE_INFO]);
+          sv_ButtonRow(d2_LastWindow, 0, outs, 3,
+                       txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_CMD0],
+                       txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_CMD1],
+                       txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_CMD2]);
           apply = outs[0];
           column = outs[1];
           info = outs[2];
@@ -9841,11 +9901,11 @@ int ai_OfficeApplicantsWindow(AICHAR *me, unsigned int office) {
 }
 /* 0x5a0590, the office application list "locations
 athausmtsbewerbung" of the town hall: a player whose
-   AICHAR.level is below 2 gets TXT_OFFICE_NO_RANK; one who has applied already (appliedOffice) goes straight to
+   AICHAR.level is below 2 gets TXT_MN_RATHAUS_BEWERBEN_MENUE + 2; one who has applied already (appliedOffice) goes straight to
    that office's applicants (ai_OfficeApplicantsWindow). Otherwise amt_GetOfficeCandidatesFull lists the offices
-   open to the player (TXT_OFFICE_ALL_FULL when they are all full, TXT_OFFICE_NONE_OPEN when there is none);
+   open to the player (TXT_MN_RATHAUS_BEWERBEN_MENUE + 5 when they are all full, TXT_MN_RATHAUS_BEWERBEN_MENUE + 1 when there is none);
    the window shows one button per office (text 0x1a04 with the office's name, 0x253 + kind), rebuilt whenever
-   the candidate count changes, and a click on one opens its applicants, TXT_OFFICE_APPLIED and the window
+   the candidate count changes, and a click on one opens its applicants, TXT_MN_RATHAUS_BEWERBEN_FEEDBACK and the window
    closes once the application went in; a right click closes it */
 
 void ai_OfficeApplicationWindow(void) {
@@ -9864,7 +9924,7 @@ void ai_OfficeApplicationWindow(void) {
   changed = 1;
   me = &ai_Chars[ai_PlayerId];
   if (me->level < 2) {
-    sv_MessageBox((intptr_t)txt_Ptrs[TXT_OFFICE_NO_RANK], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_MENUE + 2], 0);
     return;
   }
   if (me->appliedOffice != 0) {
@@ -9874,10 +9934,10 @@ void ai_OfficeApplicationWindow(void) {
   }
   if (amt_GetOfficeCandidatesFull(me, 6, list, &full) == 0) {
     if (full == 0) {
-      sv_MessageBox((intptr_t)txt_Ptrs[TXT_OFFICE_NONE_OPEN], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_MENUE + 1], 0);
       return;
     }
-    sv_MessageBox((intptr_t)txt_Ptrs[TXT_OFFICE_ALL_FULL], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_MENUE + 5], 0);
     return;
   }
   win = d2_OpenForm(0, 0, "locations\\rathaus\\amtsbewerbung");
@@ -9907,7 +9967,8 @@ void ai_OfficeApplicationWindow(void) {
         if (ctls[i] == d2_PointerObj) {
           if (i > -1 && i < count &&
               ai_OfficeApplicantsWindow(me, list[i].kind) == 1) {
-            sv_MessageBox((intptr_t)txt_Ptrs[TXT_OFFICE_APPLIED], 0);
+            sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_RATHAUS_BEWERBEN_FEEDBACK],
+                          0);
             sv_PopRequest = 1;
           }
           break;
@@ -9936,19 +9997,22 @@ void ai_LawBookContact(AIBLD *bld, AIOBJ *room) {
   while (sv_RunFrame(ai_LawBookContact, 0x67fff) != 0) {
     if (ai_RunAllowsContact(0x1000) == 1) {
       steuern =
-          sv_RegisterNamePlate("ob_GESETZBUCH_STEUERN", txt_Ptrs[0x13f4], 0xc);
-      strafrecht = sv_RegisterNamePlate("ob_GESETZBUCH_STRAFRECHT",
-                                        txt_Ptrs[0x13f5], 0xc);
-      verfassung = sv_RegisterNamePlate("ob_GESETZBUCH_VERFASSUNG",
-                                        txt_Ptrs[0x13f3], 0xc);
+          sv_RegisterNamePlate("ob_GESETZBUCH_STEUERN",
+                               txt_Ptrs[TXT_STADTGESETZE_INFOZEILE + 1], 0xc);
+      strafrecht =
+          sv_RegisterNamePlate("ob_GESETZBUCH_STRAFRECHT",
+                               txt_Ptrs[TXT_STADTGESETZE_INFOZEILE + 2], 0xc);
+      verfassung =
+          sv_RegisterNamePlate("ob_GESETZBUCH_VERFASSUNG",
+                               txt_Ptrs[TXT_STADTGESETZE_INFOZEILE], 0xc);
     } else {
       verfassung = 0;
       strafrecht = 0;
       steuern = 0;
     }
     if (ai_RunAllowsContact(0x8000) == 1)
-      bewerben =
-          sv_RegisterNamePlate("contact_BEWERBEN", txt_Ptrs[0x1fc8], 0x16);
+      bewerben = sv_RegisterNamePlate(
+          "contact_BEWERBEN", txt_Ptrs[TXT_HILFE_CONTACT_BEWERBEN], 0x16);
     else
       bewerben = 0;
     if ((ai_Chars[ai_PlayerId].flags1c8 & 0x4000) == 0 ||
@@ -9956,7 +10020,8 @@ void ai_LawBookContact(AIBLD *bld, AIOBJ *room) {
       recht = 0;
     else
       recht =
-          sv_RegisterNamePlate("contact_BUERGERRECHT", txt_Ptrs[0x1fca], 0x16);
+          sv_RegisterNamePlate("contact_BUERGERRECHT",
+                               txt_Ptrs[TXT_HILFE_CONTACT_BUERGERRECHT], 0x16);
     c = ai_ClickedObject;
     if (c != 0) {
       if (c == steuern)
@@ -10106,7 +10171,7 @@ int ai_GuildGiftCallback(AIBLD *place, AIBLD *bld) {
 }
 /* 0x5a0f10, the guild master's gift power (guild hall level 2): when amt_CanUseMayorPower2 allows the player its second step,
    the map pick (flags 1, mode -1, the building class filter 0x1007d4190, kind 6, option 0x727, the prompt
-   TXT_GUILD_POWER_PICK) with ai_GuildGiftCallback; TXT_GUILD_POWER_USED when the power is used already, else
+   TXT_ZM_AUFWIEGELN_UEBERSCHRIFT) with ai_GuildGiftCallback; TXT_ZM_ALREADY_USED when the power is used already, else
    sv_CheckMoney's message for the 5 the player lacks */
 
 void ai_GuildGiftEntry(AIBLD *building) {
@@ -10116,7 +10181,7 @@ void ai_GuildGiftEntry(AIBLD *building) {
   r = amt_CanUseMayorPower2(&ai_Chars[ai_PlayerId]);
   if (r != 1) {
     if (r == -1)
-      sv_MessageBox((intptr_t)txt_Ptrs[TXT_GUILD_POWER_USED], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_ZM_ALREADY_USED], 0);
     else
       sv_CheckMoney(&ai_Chars[ai_PlayerId], 5);
     return;
@@ -10129,11 +10194,12 @@ void ai_GuildGiftEntry(AIBLD *building) {
       (unsigned int)0x1007d4190; /* the classes 0x1007d4190 as two words */
   pick.classMask[1] = 0x1;
   pick.option4c = 0x727;
-  ai_MapPick(1, &pick, txt_Ptrs[TXT_GUILD_POWER_PICK], ai_GuildGiftCallback, 0);
+  ai_MapPick(1, &pick, txt_Ptrs[TXT_ZM_AUFWIEGELN_UEBERSCHRIFT],
+             ai_GuildGiftCallback, 0);
 }
 
 /* 0x5a1000, the guild master's price power (guild hall level 1, "LOCATIONS\ZUNFTHAUS\LEVEL1"): when
-   amt_MayorBonusStep allows it (else TXT_GUILD_POWER_USED, or sv_CheckMoney's message for the 3 the player lacks),
+   amt_MayorBonusStep allows it (else TXT_ZM_ALREADY_USED, or sv_CheckMoney's message for the 3 the player lacks),
    the window shows the seven job icons (pictures 0x5a2 + i at fixed places, the picked one highlighted), the text
    0x1644 (the player's office name by sex, 3, the job's text 0x1649 + job) and the buttons raise / lower / close:
    raise and lower execute the guild-house price message {3, job + 1, 1 / -1} (amt_ExecutePriceMessage) and close
@@ -10155,7 +10221,7 @@ void ai_GuildLevel1Window(AIBLD *building) {
   r = amt_MayorBonusStep(&ai_Chars[ai_PlayerId]);
   if (r != 1) {
     if (r == -1)
-      sv_MessageBox((intptr_t)txt_Ptrs[TXT_GUILD_POWER_USED], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_ZM_ALREADY_USED], 0);
     else
       sv_CheckMoney(&ai_Chars[ai_PlayerId], 3);
     return;
@@ -10182,9 +10248,9 @@ void ai_GuildLevel1Window(AIBLD *building) {
     id = ai_Chars[ai_PlayerId].secondOffice + 0x27b;
   io_PrintText(0x1644, id, 3, 0x1649);
   d2_SetForm(win, 4);
-  sv_ButtonRow(d2_LastWindow, 0, buttons, 3, txt_Ptrs[TXT_GUILD_PRICE_RAISE],
-               txt_Ptrs[TXT_GUILD_PRICE_LOWER],
-               txt_Ptrs[TXT_GUILD_PRICE_CLOSE]);
+  sv_ButtonRow(d2_LastWindow, 0, buttons, 3, txt_Ptrs[TXT_ZM_PREIS_MENUE + 1],
+               txt_Ptrs[TXT_ZM_PREIS_MENUE + 2],
+               txt_Ptrs[TXT_ZM_PREIS_MENUE + 3]);
   d2_ClickedId = -1;
   do {
     if (dm_L.rup != 0)
@@ -10355,8 +10421,8 @@ void ai_GuildLevel3PowerCB(int column) {
   }
 }
 /* 0x5a17b0, the guild master's third power (guild hall level 3): when amt_CanUseMayorPower3 allows it (else
-   TXT_GUILD_POWER_USED, or sv_CheckMoney's message for the 8 the player lacks), by the player's second office:
-   0x1e picks a character (ai_AmountMenu, mode 0xc00, kind 6, the prompt TXT_GUILD_LEVEL_3_PICK) for
+   TXT_ZM_ALREADY_USED, or sv_CheckMoney's message for the 8 the player lacks), by the player's second office:
+   0x1e picks a character (ai_AmountMenu, mode 0xc00, kind 6, the prompt TXT_ZM_POLITIK_PARFUMEUR_UEBERSCHRIFT) for
    ai_GuildLevel3RequestCB; 0x1f / 0x21 pick a column (ai_AmountKindMenu) for ai_GuildLevel2RequestCB, 0x20 one for
    ai_GuildLevel3PowerCB; the camera follows the player again after the menu */
 
@@ -10368,7 +10434,7 @@ void ai_GuildLevel3Entry(void) {
   r = amt_CanUseMayorPower3(&ai_Chars[ai_PlayerId]);
   if (r != 1) {
     if (r == -1)
-      sv_MessageBox((intptr_t)txt_Ptrs[TXT_GUILD_POWER_USED], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_ZM_ALREADY_USED], 0);
     else
       sv_CheckMoney(&ai_Chars[ai_PlayerId], 8);
     return;
@@ -10379,20 +10445,21 @@ void ai_GuildLevel3Entry(void) {
     cfg.mode = 0xc00;
     cfg.kind = 6;
     cfg.lockSecond = 1;
-    ai_AmountMenu(&cfg, txt_Ptrs[TXT_GUILD_LEVEL_3_PICK], 0,
+    ai_AmountMenu(&cfg, txt_Ptrs[TXT_ZM_POLITIK_PARFUMEUR_UEBERSCHRIFT], 0,
                   ai_GuildLevel3RequestCB);
   } else if (office == 0x1f || office == 0x21) {
-    ai_AmountKindMenu(ai_GuildLevel2RequestCB, txt_Ptrs[TXT_GUILD_LEVEL_2_PICK],
-                      0);
+    ai_AmountKindMenu(
+        ai_GuildLevel2RequestCB,
+        txt_Ptrs[TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_UEBERSCHRIFT], 0);
   } else if (office == 0x20) {
     ai_AmountKindMenu(ai_GuildLevel3PowerCB,
-                      txt_Ptrs[TXT_GUILD_LEVEL_3_POWER_PICK], 0);
+                      txt_Ptrs[TXT_ZM_POLITIK_STEINMETZ_UEBERSCHRIFT], 0);
   }
   sv_CameraFollow();
 }
 /* 0x5a18d0, the guild level 2 listener, the room 0x137 handler of the enter-building driver (144 B): with the
    guild office power (0x4e94e0, the player) set, the pump 0x5309a0 (0x5a18d0, 0x67fff) looks up the
-   "contact_ZUNFTLEVEL2" plate (txt_Ptrs[0x165d], class 0x16) and a click on it opens the office application
+   "contact_ZUNFTLEVEL2" plate (txt_Ptrs[TXT_ZM_AUFWIEGELN_INFOZEILE], class 0x16) and a click on it opens the office application
    entry (0x5a0f10) */
 
 void ai_GuildLevel2Listener(AIBLD *building, AIOBJ *room) {
@@ -10401,14 +10468,15 @@ void ai_GuildLevel2Listener(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_GuildLevel2Listener, 0x67fff) != 0) {
     if (amt_CanUseMayorPower2(&ai_Chars[ai_PlayerId]) != 0)
-      c = sv_RegisterNamePlate("contact_ZUNFTLEVEL2", txt_Ptrs[0x165d], 0x16);
+      c = sv_RegisterNamePlate("contact_ZUNFTLEVEL2",
+                               txt_Ptrs[TXT_ZM_AUFWIEGELN_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == c)
       ai_GuildGiftEntry(building);
   }
 }
 /* 0x5a1960, the guild level 3 listener, the room 0x139 handler of the enter-building driver (256 B): the text
    id of the level 3 plate by the player's second office (0x1e 0x167c, 0x1f / 0x21 0x166a, 0x20 0x1674); the
-   pump 0x5309a0 (0x5a18d0, 0x67fff) looks up the "ob_ZUNFTKASSE" plate (txt_Ptrs[0x1a19], class 0x16) and,
+   pump 0x5309a0 (0x5a18d0, 0x67fff) looks up the "ob_ZUNFTKASSE" plate (txt_Ptrs[TXT_MN_ZUNFTHAUS_GILDENKASSE_INFOZEILE], class 0x16) and,
    with the guild office power (0x4e95a0, the player) and the id, the "contact_ZUNFTLEVEL3" plate (the text
    txt_Ptrs[id]); a click opens the guild cash payment window (0x5a0950) or the level 3 entry (0x5a17b0) */
 
@@ -10428,7 +10496,9 @@ void ai_GuildLevel3Listener(AIBLD *building, AIOBJ *room) {
     id = 0x1674;
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_GuildLevel2Listener, 0x67fff) != 0) {
-    kasse = sv_RegisterNamePlate("ob_ZUNFTKASSE", txt_Ptrs[0x1a19], 0x16);
+    kasse = sv_RegisterNamePlate(
+        "ob_ZUNFTKASSE", txt_Ptrs[TXT_MN_ZUNFTHAUS_GILDENKASSE_INFOZEILE],
+        0x16);
     r = amt_CanUseMayorPower3(&ai_Chars[ai_PlayerId]);
     if (r != 0 && id != 0)
       level3 = sv_RegisterNamePlate("contact_ZUNFTLEVEL3", txt_Ptrs[id], 0x16);
@@ -10442,7 +10512,7 @@ void ai_GuildLevel3Listener(AIBLD *building, AIOBJ *room) {
 }
 /* 0x5a1a60, the guild level 1 listener, the room 0x138 handler of the enter-building driver (144 B): with the
    guild office level power (0x4e94a0, the player) set, the pump 0x5309a0 (0x5a1a60, 0x67fff) looks up the
-   "contact_ZUNFTLEVEL1" plate (txt_Ptrs[0x1641], class 0x16) and a click on it opens the guild level 1 window
+   "contact_ZUNFTLEVEL1" plate (txt_Ptrs[TXT_ZM_PREIS_INFOZEILE], class 0x16) and a click on it opens the guild level 1 window
    (0x5a1000) */
 
 void ai_GuildLevel1Listener(AIBLD *building, AIOBJ *room) {
@@ -10451,7 +10521,8 @@ void ai_GuildLevel1Listener(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_GuildLevel1Listener, 0x67fff) != 0) {
     if (amt_MayorBonusStep(&ai_Chars[ai_PlayerId]) != 0)
-      c = sv_RegisterNamePlate("contact_ZUNFTLEVEL1", txt_Ptrs[0x1641], 0x16);
+      c = sv_RegisterNamePlate("contact_ZUNFTLEVEL1",
+                               txt_Ptrs[TXT_ZM_PREIS_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == c)
       ai_GuildLevel1Window(building);
   }
@@ -10790,7 +10861,7 @@ void gm_DonationTop5(unsigned *ids, int *sc);
 /* 0x5a28f0, the church's top five donors window "Locations\Kirche\Top5" (opened by ai_IndulgenceWindow after a
    purchase): each frame the five donors and their donations (gm_DonationTop5) are compared with the drawn ones;
    on a change the frame 1 is redrawn with the header 0x196b and per donor a special-amount row (ai_AmountRowStatus /
-   ai_DrawAmountRow, the row picture 0x5da), the text 0x196d (the id; TXT_NO_RELATIVE without a record) and the
+   ai_DrawAmountRow, the row picture 0x5da), the text 0x196d (the id; TXT_NIEMAND without a record) and the
    donation 0x196e (ai_LeftAlignedText); a right click leaves */
 void ai_Top5Window(void) {
   int i;
@@ -10841,7 +10912,7 @@ void ai_Top5Window(void) {
         if (rows[i].rec != 0)
           txt_Format(buf, 0x196d, id[i]);
         else
-          strcpy(buf, txt_Ptrs[TXT_NO_RELATIVE]);
+          strcpy(buf, txt_Ptrs[TXT_NIEMAND]);
         ai_LeftAlignedText(buf, x, 0x34 + i * 0x4c,
                            d2_LastWindowPtr->w - x + 0x14, 0x53);
         txt_Format(buf, 0x196e, sum[i]);
@@ -10908,7 +10979,7 @@ void ai_ConfessionWindow(AIBLD *bld) {
                                bld);
           }
           gv_RetireCrimesOf(me->netId, amount / 2);
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1984], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_BEICHTE_MENU + 5], 0);
           sv_PopRequest = 1;
         }
       } else if (d2_PointerObj == cancelBtn) {
@@ -10921,7 +10992,7 @@ void ai_ConfessionWindow(AIBLD *bld) {
 }
 
 /* 0x5a2de0, the confession listener, the room 0xf2 handler of the enter-building driver (128 B): the pump
-   0x5309a0 (0x5a2de0, 0x67fff) looks up the "contact_BEICHTE" plate (txt_Ptrs[0x197e], class 0x16) while the
+   0x5309a0 (0x5a2de0, 0x67fff) looks up the "contact_BEICHTE" plate (txt_Ptrs[TXT_MN_BEICHTE_INFOZEILE], class 0x16) while the
    building permission 0x200 (0x6f231c) is clear and a click on it opens the confession window (0x5a2b60) */
 
 void ai_ConfessionListener(AIBLD *building, AIOBJ *room) {
@@ -10930,7 +11001,8 @@ void ai_ConfessionListener(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_ConfessionListener, 0x67fff) != 0) {
     if ((ai_BuildingPerms & 0x200) == 0)
-      c = sv_RegisterNamePlate("contact_BEICHTE", txt_Ptrs[0x197e], 0x16);
+      c = sv_RegisterNamePlate("contact_BEICHTE",
+                               txt_Ptrs[TXT_MN_BEICHTE_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && (ai_BuildingPerms & 0x200) == 0 &&
         ai_ClickedObject == c)
       ai_ConfessionWindow(building);
@@ -11174,7 +11246,7 @@ void ai_SermonWindow(AIBLD *bld) {
 
 /* 0x5a36c0, the production contact of the room 0xf7, the writing desk (330 B): the pump 0x5309a0 (0x5a36c0,
    0x67fff) runs the market contact (0x58f510, the building) each frame and, while the building permission 0x200
-   (0x6f231c) is set, looks up the plates "contact_PRODUKTION_SCHREIBEN" (txt_Ptrs[0x1fae], class 0x13),
+   (0x6f231c) is set, looks up the plates "contact_PRODUKTION_SCHREIBEN" (txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_SCHREIBEN], class 0x13),
    "contact_LAGER" (class 0xe), "contact_TRANSPORT" (class 0x15), "ob_PERSONALBUCH" (class 0xc) and
    "ob_MEISTERBRIEF" (class 0xc); a click opens the personnel book (0x5aab80), the store window (0x5b26b0, the
    building's object list), the production window (0x58bd60), the transport window (0x5af1a0) or the master
@@ -11191,16 +11263,17 @@ void ai_ProductionWriteContact(AIBLD *building, AIOBJ *room) {
   while (sv_RunFrame(ai_ProductionWriteContact, 0x67fff) != 0) {
     ai_MarketContact(building);
     if ((ai_BuildingPerms & 0x200) != 0) {
-      schreiben = sv_RegisterNamePlate("contact_PRODUKTION_SCHREIBEN",
-                                       txt_Ptrs[0x1fae], 0x13);
+      schreiben = sv_RegisterNamePlate(
+          "contact_PRODUKTION_SCHREIBEN",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_SCHREIBEN], 0x13);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       personalbuch = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+          "ob_PERSONALBUCH", txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meisterbrief = sv_RegisterNamePlate(
-          "ob_MEISTERBRIEF", txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
+          "ob_MEISTERBRIEF", txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
     }
     if (ai_ClickedObject != 0 && (ai_BuildingPerms & 0x200) != 0) {
       if (ai_ClickedObject == personalbuch)
@@ -11218,10 +11291,10 @@ void ai_ProductionWriteContact(AIBLD *building, AIOBJ *room) {
 }
 /* 0x5a3810, the church listener, the rooms 0xe5 / 0xe6 handler of the enter-building driver (412 B): the
    pump 0x5309a0 (0x5a3810, 0x67fff); with the building permission 0x200 (0x6f231c) the plates
-   "contact_PREDIGT" (txt_Ptrs[0x198d]) and "ob_WEIHWASSERBECKEN" (txt_Ptrs[0x1975], both class 0x16); for a
+   "contact_PREDIGT" (txt_Ptrs[TXT_MN_GOTTESDIENST_INIT_INFOZEILE]) and "ob_WEIHWASSERBECKEN" (txt_Ptrs[TXT_MN_BESITZERTAUFE_INFOZEILE], both class 0x16); for a
    building of another owner (the owner slot neither the player nor 0xffff) the confession room (0x4ffe90 on
-   the building's object list, 2, 6, 0, 0xf2) and the plates "ob_KIRCHE_BEICHTSTUHLRAUM" (txt_Ptrs[0x197e]),
-   "ob_SPENDENKAESTCHEN" (txt_Ptrs[0x1985]) and "ob_WEIHWASSERBECKEN"; with no click, the key '0' (0x1468410)
+   the building's object list, 2, 6, 0, 0xf2) and the plates "ob_KIRCHE_BEICHTSTUHLRAUM" (txt_Ptrs[TXT_MN_BEICHTE_INFOZEILE]),
+   "ob_SPENDENKAESTCHEN" (txt_Ptrs[TXT_MN_SPENDENKAESTCHEN_INFOZEILE]) and "ob_WEIHWASSERBECKEN"; with no click, the key '0' (0x1468410)
    and gm_AllowAll (0x6f2448) set the confession window opens itself; the clicks open the sermon window
    (0x5a2e60), the baptism window (0x5a23a0, the room) or the confession / donation windows (0x5a2b60 / 0x5a1af0) */
 
@@ -11235,21 +11308,27 @@ void ai_ChurchListener(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_ChurchListener, 0x67fff) != 0) {
     if ((ai_BuildingPerms & 0x200) != 0) {
-      predigt = sv_RegisterNamePlate("contact_PREDIGT", txt_Ptrs[0x198d], 0x16);
+      predigt = sv_RegisterNamePlate(
+          "contact_PREDIGT", txt_Ptrs[TXT_MN_GOTTESDIENST_INIT_INFOZEILE],
+          0x16);
       becken =
-          sv_RegisterNamePlate("ob_WEIHWASSERBECKEN", txt_Ptrs[0x1975], 0x16);
+          sv_RegisterNamePlate("ob_WEIHWASSERBECKEN",
+                               txt_Ptrs[TXT_MN_BESITZERTAUFE_INFOZEILE], 0x16);
     }
     if (building->owner != ai_PlayerId && building->owner != 0xffff) {
       confessionRoom = gm_Query(building->objList, 2, 6, 0, 0xf2);
       if (confessionRoom != 0)
-        beichtstuhl = sv_RegisterNamePlate("ob_KIRCHE_BEICHTSTUHLRAUM",
-                                           txt_Ptrs[0x197e], 0x16);
+        beichtstuhl =
+            sv_RegisterNamePlate("ob_KIRCHE_BEICHTSTUHLRAUM",
+                                 txt_Ptrs[TXT_MN_BEICHTE_INFOZEILE], 0x16);
       else
         beichtstuhl = 0;
-      spendenkasten =
-          sv_RegisterNamePlate("ob_SPENDENKAESTCHEN", txt_Ptrs[0x1985], 0x16);
+      spendenkasten = sv_RegisterNamePlate(
+          "ob_SPENDENKAESTCHEN", txt_Ptrs[TXT_MN_SPENDENKAESTCHEN_INFOZEILE],
+          0x16);
       becken =
-          sv_RegisterNamePlate("ob_WEIHWASSERBECKEN", txt_Ptrs[0x1975], 0x16);
+          sv_RegisterNamePlate("ob_WEIHWASSERBECKEN",
+                               txt_Ptrs[TXT_MN_BESITZERTAUFE_INFOZEILE], 0x16);
     }
     if (ai_ClickedObject != 0) {
       if ((ai_BuildingPerms & 0x200) != 0) {
@@ -11282,10 +11361,10 @@ void ai_ChurchContact(AIBLD *building, AIOBJ *arg) {
 
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_ChurchContact, 0x67fff) != 0) {
-    top5 =
-        sv_RegisterNamePlate("contact_TOP5", txt_Ptrs[TXT_CONTACT_TOP_5], 0x16);
+    top5 = sv_RegisterNamePlate("contact_TOP5", txt_Ptrs[TXT_MN_TOP5_INFOZEILE],
+                                0x16);
     ablass = sv_RegisterNamePlate("contact_ABLASS",
-                                  txt_Ptrs[TXT_CONTACT_INDULGENCE], 0x16);
+                                  txt_Ptrs[TXT_MN_ABLASSKAUF_INFOZEILE], 0x16);
     click = ai_ClickedObject;
     if (click != 0) {
       if (click == top5)
@@ -11338,7 +11417,7 @@ void ai_DungeonContact(AIBLD *building, AIOBJ *room) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_DungeonContact, 0x67fff) != 0) {
     plan = sv_RegisterNamePlate("ob_KERKERPLAN",
-                                txt_Ptrs[TXT_CONTACT_DUNGEON_PLAN], 0x16);
+                                txt_Ptrs[TXT_MN_KERKERPLAN_INFOZEILE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == plan)
       ai_DungeonPlanWindow(building);
   }
@@ -11365,7 +11444,7 @@ void ai_DungeonBribeWindow(AIBLD *bld) {
     return;
   jailer = gm_FindChar(office.owner);
   if (jailer == 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x19b5], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_KERKER_BESTECHEN_KEIN_MEISTER], 0);
     sv_CameraFollow();
     return;
   }
@@ -11409,7 +11488,7 @@ void ai_DungeonBribeWindow(AIBLD *bld) {
   sv_CameraFollow();
 }
 /* 0x5a3df0, the dungeon's bribe listener (245 B): the pump 0x5309a0 (this, the mask 0x677ff while the player's
-   character is held (AICHAR.heldRounds), else 0x67fff) looks up "contact_BESTECHEN" (TXT_CONTACT_BRIBE, class
+   character is held (AICHAR.heldRounds), else 0x67fff) looks up "contact_BESTECHEN" (TXT_MN_KERKER_BESTECHEN_INFOZEILE, class
    0x10) only while it is held and opens the bribe window 0x5a3b90 for a known owner */
 
 void ai_DungeonBribeListener(AIBLD *bld, AIOBJ *room) {
@@ -11421,7 +11500,8 @@ void ai_DungeonBribeListener(AIBLD *bld, AIOBJ *room) {
   while (sv_RunFrame(ai_DungeonBribeListener, mask) != 0) {
     if (ai_Chars[ai_PlayerId].heldRounds > 0)
       bribe = sv_RegisterNamePlate("contact_BESTECHEN",
-                                   txt_Ptrs[TXT_CONTACT_BRIBE], 0x10);
+                                   txt_Ptrs[TXT_MN_KERKER_BESTECHEN_INFOZEILE],
+                                   0x10);
     if (ai_Chars[ai_PlayerId].heldRounds > 0 && ai_ClickedObject != 0 &&
         bld->owner != 0xffff && ai_ClickedObject == bribe)
       ai_DungeonBribeWindow(bld);
@@ -11465,7 +11545,8 @@ int ai_BurglaryWindow(AIBLD *place, AIBLD *bld) {
     return 0;
   }
   if (gm_BuildingRankGate(ai_PlayerBuilding, bld) == 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x19e5], 0);
+    sv_MessageBox(
+        (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NICHT_MOEGLICH], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "locations\\diebesgilde\\diebesgilde_einbruch");
@@ -11496,7 +11577,10 @@ int ai_BurglaryWindow(AIBLD *place, AIBLD *bld) {
           cm_SendLongMessage(&msg);
           snd_PlayFavourComment();
         } else {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x19e3], 0);
+          sv_MessageBox(
+              (intptr_t)
+                  txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
+              0);
         }
         sv_ClearSelection();
         sv_PopRequest = 1;
@@ -11629,7 +11713,8 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
         done = 1;
         snd_PlayFavourComment();
       } else
-        sv_MessageBox((intptr_t)txt_Ptrs[0x1a5e], 0);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_NIEMAND_SELEKTIERT],
+                      0);
       sv_PopRequest = 1;
     } else if (d2_PointerObj == cancel)
       sv_PopRequest = 1;
@@ -11827,7 +11912,8 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
             msg.ids[n++] = ch->netId;
         }
         if (n == 0)
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1a49], 0);
+          sv_MessageBox(
+              (intptr_t)txt_Ptrs[TXT_MN_TRAINIEREN_NIEMAND_SELEKTIERT], 0);
         else {
           done = 1;
           cm_SendLongMessage(&msg);
@@ -11852,7 +11938,7 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
 }
 /* 0x5a4b30, the attack start of the thieves' guild hall, the click of its contact_ANGRIFF plate (95 B): the
    20-int map pick record is zeroed, its +4 = 0x400, +8 = 0x90010 and +0x10 = 7; the player bar opens (0x525220,
-   the building), the map pick runs (0x5b2180: 1, the record, the prompt text TXT_MAP_PICK_PROMPT, the attack window
+   the building), the map pick runs (0x5b2180: 1, the record, the prompt text TXT_MN_DIEBESGILDE_ANGRIFF_STADTUEBERSICHT, the attack window
    ai_AttackWindow as callback, 0), then the player bar closes (0x525440) and the selection is cleared (0x52ae40) */
 
 void ai_AttackStart(AIBLD *building) {
@@ -11864,7 +11950,8 @@ void ai_AttackStart(AIBLD *building) {
   req.kind = 7;
   req.classMask[0] = 0x90010;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(1, &req, txt_Ptrs[TXT_MAP_PICK_PROMPT], ai_AttackWindow, 0);
+  ai_MapPick(1, &req, txt_Ptrs[TXT_MN_DIEBESGILDE_ANGRIFF_STADTUEBERSICHT],
+             ai_AttackWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -11923,7 +12010,9 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
         sv_ClearSelection();
         sv_PopRequest = 1;
       } else
-        sv_MessageBox((intptr_t)txt_Ptrs[0x19e3], 0);
+        sv_MessageBox(
+            (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
+            0);
     } else if (d2_ClickedId == 1)
       sv_PopRequest = 1;
   } while (sv_RunFrame(ai_PickpocketGangWindow, 0x677c7) != 0);
@@ -11968,24 +12057,27 @@ void ai_ThievesGuildListener(AIBLD *building, AIOBJ *room) {
     return;
   do {
     if (ai_BuildingPerms & 0x200) {
-      burglary = sv_RegisterNamePlate("contact_EINBRUCH",
-                                      txt_Ptrs[TXT_CONTACT_BURGLARY], 0x17);
-      espionage =
-          sv_RegisterNamePlate("contact_GEBAEUDE_AUSSPIONIEREN",
-                               txt_Ptrs[TXT_CONTACT_SPY_BUILDING], 0x17);
+      burglary = sv_RegisterNamePlate(
+          "contact_EINBRUCH", txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_INFOZEILE],
+          0x17);
+      espionage = sv_RegisterNamePlate(
+          "contact_GEBAEUDE_AUSSPIONIEREN",
+          txt_Ptrs[TXT_MN_DIEBESGILDE_SPIONAGE_INFOZEILE], 0x17);
       if (type->level >= 2)
-        angriff = sv_RegisterNamePlate("contact_ANGRIFF",
-                                       txt_Ptrs[TXT_CONTACT_ATTACK], 0x17);
-      taschen = sv_RegisterNamePlate("contact_TASCHENDIEBSTAHL",
-                                     txt_Ptrs[TXT_CONTACT_PICKPOCKET], 0x17);
-      pergament = sv_RegisterNamePlate("ob_INFORMATIONSPERGAMENT",
-                                       txt_Ptrs[TXT_CONTACT_INFORMATION], 0x16);
+        angriff = sv_RegisterNamePlate(
+            "contact_ANGRIFF", txt_Ptrs[TXT_HILFE_CONTACT_ANGRIFF], 0x17);
+      taschen = sv_RegisterNamePlate(
+          "contact_TASCHENDIEBSTAHL",
+          txt_Ptrs[TXT_HILFE_CONTACT_TASCHENDIEBSTAHL], 0x17);
+      pergament = sv_RegisterNamePlate(
+          "ob_INFORMATIONSPERGAMENT",
+          txt_Ptrs[TXT_OBJ_INFORMATIONSPERGAMENT_NAME], 0x16);
     }
     if (ai_BuildingPerms & 0x400) {
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
     }
     click = ai_ClickedObject;
     if (click != 0) {
@@ -12032,16 +12124,17 @@ void ai_StorageContact(AIBLD *building, AIOBJ *room) {
     return;
   do {
     if (ai_BuildingPerms & 0x200) {
-      ausruesten = sv_RegisterNamePlate("contact_AUSRUESTEN",
-                                        txt_Ptrs[TXT_CONTACT_EQUIP], 0xd);
-      regeneration = sv_RegisterNamePlate(
-          "contact_REGENERATION", txt_Ptrs[TXT_CONTACT_REGENERATION], 0x17);
+      ausruesten = sv_RegisterNamePlate(
+          "contact_AUSRUESTEN", txt_Ptrs[TXT_HILFE_CONTACT_AUSRUESTEN], 0xd);
+      regeneration =
+          sv_RegisterNamePlate("contact_REGENERATION",
+                               txt_Ptrs[TXT_HILFE_CONTACT_REGENERATION], 0x17);
     }
     if (ai_BuildingPerms & 0x400) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
     }
     click = ai_ClickedObject;
     if (click != 0) {
@@ -12069,10 +12162,10 @@ void ai_TrainingContact(AIBLD *building, AIOBJ *room) {
     return;
   do {
     if (ai_BuildingPerms & 0x200) {
-      ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                  txt_Ptrs[TXT_CONTACT_TARGET], 0xc);
-      nacht = sv_RegisterNamePlate("contact_NACHT",
-                                   txt_Ptrs[TXT_CONTACT_TRAINING], 0xc);
+      ziel = sv_RegisterNamePlate(
+          "ob_ZIELSCHEIBE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF], 0xc);
+      nacht = sv_RegisterNamePlate(
+          "contact_NACHT", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0xc);
     }
     if ((ai_BuildingPerms & 0x200) && ai_ClickedObject != 0 &&
         (ai_ClickedObject == ziel || ai_ClickedObject == nacht))
@@ -12156,7 +12249,10 @@ int ai_KidnapWindow(AICHAR *victim, int unused) {
             if (ai_Chars[i].selected != 0)
               msg.ids[n++] = ai_Chars[i].netId;
           if (n == 0) {
-            sv_MessageBox((intptr_t)txt_Ptrs[0x19e3], 0);
+            sv_MessageBox(
+                (intptr_t)
+                    txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
+                0);
             d2_ClickedId = -1;
           } else {
             cm_SendLongMessage(&msg);
@@ -12178,7 +12274,7 @@ int ai_KidnapWindow(AICHAR *victim, int unused) {
 }
 
 /* 0x5a53e0, starts the kidnapping by the building bld (0x90 frame): 0x520fe0 (bld); the first kidnap event 0x3c
-   (0x53e400 (1, 0, 0x3c) / 0x53e300) of the guild bld->id shows the message TXT_KIDNAP_MESSAGE and returns;
+   (0x53e400 (1, 0, 0x3c) / 0x53e300) of the guild bld->id shows the message TXT_MN_DIEBESGILDE_ENTFUEHRUNG_GEHT_NICHT + 1 and returns;
    else the ransom events 0x3d: one of bld (its guild) with a live character (0x505df0, its victim) whose
    AICHAR.heldRounds is set shows the message and returns, otherwise the event's cm slot is set (0x4c4c60
    (-1, rec)); with no event the request (0, 0x400, the two words of gypsyFilter, 6, the eight -1 at +0x1c) and
@@ -12195,7 +12291,8 @@ void ai_KidnapStart(AIBLD *bld) {
     return;
   for (rec = he_FindEvent(1, 0, 0x3c); rec != 0; rec = he_NextEvent()) {
     if (rec->kidnapGuild == bld->id) {
-      sv_MessageBox((intptr_t)txt_Ptrs[TXT_KIDNAP_MESSAGE], 0);
+      sv_MessageBox(
+          (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_ENTFUEHRUNG_GEHT_NICHT + 1], 0);
       return;
     }
   }
@@ -12203,7 +12300,9 @@ void ai_KidnapStart(AIBLD *bld) {
     if (rec->ransomGuild == bld->id) {
       ch = gm_FindChar(rec->ransomVictim);
       if (ch != 0 && ch->heldRounds > 0) {
-        sv_MessageBox((intptr_t)txt_Ptrs[TXT_KIDNAP_MESSAGE], 0);
+        sv_MessageBox(
+            (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_ENTFUEHRUNG_GEHT_NICHT + 1],
+            0);
         return;
       }
       rec->exSlot = cm_SendExSetHE(-1, rec);
@@ -12256,7 +12355,7 @@ void ai_RansomWindow(AIBLD *bld) {
     return;
   victim = gm_FindChar(bld->victimId);
   if (victim == 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x19c8], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_LOESEGELD_FEEDBACK], 0);
     return;
   }
   for (demand = he_FindEvent(1, 0, 0x3e); demand != 0; demand = he_NextEvent())
@@ -12269,7 +12368,8 @@ void ai_RansomWindow(AIBLD *bld) {
     if (ev->ransomVictim == victim->netId)
       break;
   if (ev == 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x19ca], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_LOESEGELD_FEEDBACK + 2],
+                  0);
     return;
   }
   if (victim->heldRounds >= 4)
@@ -12425,15 +12525,17 @@ void ai_KidnapContact(AIBLD *building, AIOBJ *room) {
   r = sv_RunFrame(ai_KidnapContact, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      entfuehren = sv_RegisterNamePlate("contact_ENTFUEHREN",
-                                        txt_Ptrs[TXT_CONTACT_KIDNAP], 0x16);
-      loesegeld = sv_RegisterNamePlate("contact_LOESEGELD",
-                                       txt_Ptrs[TXT_CONTACT_RANSOM], 0x16);
+      entfuehren = sv_RegisterNamePlate(
+          "contact_ENTFUEHREN",
+          txt_Ptrs[TXT_MN_DIEBESGILDE_ENTFUEHRUNG_INFOZEILE], 0x16);
+      loesegeld = sv_RegisterNamePlate(
+          "contact_LOESEGELD", txt_Ptrs[TXT_MN_DIEBESGILDE_LOESEGELD_INFOZEILE],
+          0x16);
     }
     if (ch != 0 && ai_Chars[ai_PlayerId].netId == ch->netId &&
         ch->heldRounds > 0)
       ausbrechen = sv_RegisterNamePlate("contact_AUSBRECHEN",
-                                        txt_Ptrs[TXT_CONTACT_BREAK_OUT], 0x16);
+                                        txt_Ptrs[TXT_NEW_FLUCHT_CONTACT], 0x16);
     if (ai_ClickedObject != 0) {
       if (ai_ClickedObject == entfuehren)
         ai_KidnapStart(building);
@@ -12470,7 +12572,7 @@ int ai_CityWatchWindow(AIBLD *place, AIBLD *target) {
     if (ai_Chars[i].selected != 0)
       break;
   if (i >= 0x300) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1a5e], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_NIEMAND_SELEKTIERT], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "LOCATIONS\\STADTWACHE\\STANDARD");
@@ -12517,7 +12619,7 @@ int ai_CityWatchWindow(AIBLD *place, AIBLD *target) {
 /* 0x5a5f60, the city watch patrol start, the click of the contact_PATROL plate (112 B): 0x520fe0 (the
    building); the 20-int map pick record zeroed with its +4 = 0x400, +8 = 0 (the check's result) and +0x10 = 2;
    the player bar opens (0x525220, the building), the map pick runs (0x5b2180: 1, the record, the prompt text
-   TXT_PATROL_PICK_PROMPT, the city watch window ai_CityWatchWindow as callback, 0), then the player bar closes
+   TXT_MN_STADTWACHE_STREIFE_STADTUEBERSICHT, the city watch window ai_CityWatchWindow as callback, 0), then the player bar closes
    (0x525440) and the selection is cleared (0x52ae40) */
 
 void ai_PatrolStart(AIBLD *building) {
@@ -12535,7 +12637,8 @@ void ai_PatrolStart(AIBLD *building) {
   if (building == 0)
     return;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(1, &req, txt_Ptrs[TXT_PATROL_PICK_PROMPT], ai_CityWatchWindow, 0);
+  ai_MapPick(1, &req, txt_Ptrs[TXT_MN_STADTWACHE_STREIFE_STADTUEBERSICHT],
+             ai_CityWatchWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -12564,7 +12667,7 @@ int ai_CityWatchCrewWindow(AIBLD *place, AIBLD *target) {
     if (ai_Chars[i].selected != 0)
       break;
   if (i >= 0x300) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1a5e], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_NIEMAND_SELEKTIERT], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "LOCATIONS\\STADTWACHE\\STANDARD");
@@ -12614,7 +12717,7 @@ int ai_CityWatchCrewWindow(AIBLD *place, AIBLD *target) {
 /* 0x5a61f0, the city watch raid start, the click of the contact_RAZZIA plate (124 B): 0x520fe0 (the building);
    the 20-int map pick record zeroed with its +4 = 0x400, +8 = 0x90010, +0x10 = 7 and +0x4c = 0x727; the player
    bar opens (0x525220, the building), the map pick runs (0x5b2180: 1, the record, the prompt text
-   TXT_RAID_PICK_PROMPT, the city watch crew window ai_CityWatchCrewWindow as callback, 0), then the player bar
+   TXT_MN_STADTWACHE_RAZZIA_STADTUEBERSICHT, the city watch crew window ai_CityWatchCrewWindow as callback, 0), then the player bar
    closes (0x525440) and the selection is cleared (0x52ae40) */
 
 void ai_RaidStart(AIBLD *building) {
@@ -12631,8 +12734,8 @@ void ai_RaidStart(AIBLD *building) {
     return;
   req.option4c = 0x727;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(1, &req, txt_Ptrs[TXT_RAID_PICK_PROMPT], ai_CityWatchCrewWindow,
-             0);
+  ai_MapPick(1, &req, txt_Ptrs[TXT_MN_STADTWACHE_RAZZIA_STADTUEBERSICHT],
+             ai_CityWatchCrewWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -12660,7 +12763,7 @@ int ai_WatchPlanWindow(char *spot, char *place) {
     if (ai_Chars[i].selected != 0)
       break;
   if (i >= 0x300) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1a5e], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_NIEMAND_SELEKTIERT], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "LOCATIONS\\STADTWACHE\\STANDARD");
@@ -12708,14 +12811,15 @@ int ai_WatchPlanWindow(char *spot, char *place) {
 }
 /* 0x5a6480, the city watch plan start, the click of the ob_WACHPLAN plate (67 B): 0x520fe0 (the building);
    the player bar opens (0x525220, the building), the map pick runs (0x5b2180: 4, 0, the prompt text
-   TXT_WATCH_PLAN_PICK_PROMPT, the city watch search window ai_WatchPlanWindow as callback, 0), then the player bar
+   TXT_MN_STADTWACHE_UMLAND_STADTUEBERSICHT, the city watch search window ai_WatchPlanWindow as callback, 0), then the player bar
    closes (0x525440) and the selection is cleared (0x52ae40) */
 
 void ai_WatchPlanStart(AIBLD *building) {
   if (sv_CheckCharacterFlag(building) != 0 || building == 0)
     return;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(4, 0, txt_Ptrs[TXT_WATCH_PLAN_PICK_PROMPT], ai_WatchPlanWindow, 0);
+  ai_MapPick(4, 0, txt_Ptrs[TXT_MN_STADTWACHE_UMLAND_STADTUEBERSICHT],
+             ai_WatchPlanWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -12743,11 +12847,11 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
       break;
   }
   if (i >= 0x300) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1a5e], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_NIEMAND_SELEKTIERT], 0);
     return 0;
   }
   if (bld->flags5aw & 0x800) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x3fdc], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_BETRIEBS_PRUEFUNG_NICHT_MOEGELICH], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "LOCATIONS\\STADTWACHE\\STANDARD");
@@ -12787,7 +12891,9 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
             n++;
         }
         if (n > 1)
-          sv_MessageBox((intptr_t)txt_Ptrs[0x1a74], 4);
+          sv_MessageBox(
+              (intptr_t)txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_NUR_EINER],
+              4);
         sv_PopRequest = 2;
       } else if (d2_PointerObj == cancelBtn) {
         sv_PopRequest = 1;
@@ -12801,7 +12907,7 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
 /* 0x5a6720, the city watch arrest map pick, the click of the customs box ob_ZOLLKASSE (the zoll branch of
    ai_CityWatchListener's contact dispatch, 127 B): the building's character gate (sv_CheckCharacterFlag, 0 with a free
    character) and the building; the 20-int request 1, -1, 0xa0744300, 1, 6 with 0x727 at +0x4c; the player bar
-   opens, ai_MapPick runs (1, the request, the prompt text TXT_ARREST_PICK_PROMPT, the city watch arrest window
+   opens, ai_MapPick runs (1, the request, the prompt text TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_STADTUEBERSICHT, the city watch arrest window
    ai_ArrestWindow as callback, 0), then the player bar closes and the selection is cleared */
 
 void ai_ArrestStart(AIBLD *building) {
@@ -12816,7 +12922,9 @@ void ai_ArrestStart(AIBLD *building) {
   req.classMask[1] = 1;
   req.option4c = 0x727;
   sv_OpenPlayerBar(building, 0);
-  ai_MapPick(1, &req, txt_Ptrs[TXT_ARREST_PICK_PROMPT], ai_ArrestWindow, 0);
+  ai_MapPick(1, &req,
+             txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_STADTUEBERSICHT],
+             ai_ArrestWindow, 0);
   sv_ClosePlayerBar();
   sv_ClearSelection();
 }
@@ -12839,20 +12947,23 @@ void ai_CityWatchListener(AIBLD *bld, AIOBJ *room) {
   r = sv_RunFrame(ai_CityWatchListener, 0x67fff);
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
-      patrol = sv_RegisterNamePlate("contact_PATROL",
-                                    txt_Ptrs[TXT_CONTACT_PATROL], 0x16);
-      wachplan = sv_RegisterNamePlate("ob_WACHPLAN",
-                                      txt_Ptrs[TXT_CONTACT_WATCH_PLAN], 0x16);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+      patrol = sv_RegisterNamePlate(
+          "contact_PATROL", txt_Ptrs[TXT_MN_STADTWACHE_STREIFE_INFOZEILE],
+          0x16);
+      wachplan = sv_RegisterNamePlate(
+          "ob_WACHPLAN", txt_Ptrs[TXT_MN_STADTWACHE_UMLAND_INFOZEILE], 0x16);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
       if (gm_Query(bld->objList, 2, 6, 0, 0x147) != 0)
-        zoll = sv_RegisterNamePlate("ob_ZOLLKASSE",
-                                    txt_Ptrs[TXT_CONTACT_CUSTOMS_BOX], 0x16);
+        zoll = sv_RegisterNamePlate(
+            "ob_ZOLLKASSE",
+            txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_INFOZEILE], 0x16);
       else if (gm_Query(bld->objList, 2, 6, 0, 0x148) != 0)
-        zoll = sv_RegisterNamePlate("ob_ZOLLKASSE_MIT_GEHEIMFACH",
-                                    txt_Ptrs[TXT_CONTACT_CUSTOMS_BOX], 0x16);
+        zoll = sv_RegisterNamePlate(
+            "ob_ZOLLKASSE_MIT_GEHEIMFACH",
+            txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_INFOZEILE], 0x16);
     }
     if ((ai_BuildingPerms & 0x200) && ai_ClickedObject != 0) {
       if (ai_ClickedObject == personal)
@@ -12890,17 +13001,18 @@ void ai_GuildHallListener(AIBLD *bld, AIOBJ *room) {
   while (r != 0) {
     if (ai_BuildingPerms & 0x200) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      ausruesten = sv_RegisterNamePlate("contact_AUSRUESTEN",
-                                        txt_Ptrs[TXT_CONTACT_EQUIP], 0xd);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      ausruesten = sv_RegisterNamePlate(
+          "contact_AUSRUESTEN", txt_Ptrs[TXT_HILFE_CONTACT_AUSRUESTEN], 0xd);
       razzia = sv_RegisterNamePlate("contact_RAZZIA",
-                                    txt_Ptrs[TXT_CONTACT_RAZZIA], 0x16);
-      ausspionieren = sv_RegisterNamePlate("contact_GEBAEUDE_AUSSPIONIEREN",
-                                           txt_Ptrs[TXT_CONTACT_SPY], 0x17);
+                                    txt_Ptrs[TXT_HILFE_CONTACT_RAZZIA], 0x16);
+      ausspionieren = sv_RegisterNamePlate(
+          "contact_GEBAEUDE_AUSSPIONIEREN",
+          txt_Ptrs[TXT_HILFE_CONTACT_GEBAEUDE_AUSSPIONIEREN], 0x17);
       pergament = sv_RegisterNamePlate("ub_INFORMATIONSPERGAMENT",
-                                       txt_Ptrs[TXT_CONTACT_PARCHMENT], 0xc);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                       txt_Ptrs[TXT_GEB_SPIONAGE_CONTACT], 0xc);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
     }
     if (ai_ClickedObject != 0 && (ai_BuildingPerms & 0x200) != 0) {
       if (ai_ClickedObject == lager)
@@ -12920,8 +13032,8 @@ void ai_GuildHallListener(AIBLD *bld, AIOBJ *room) {
   }
 }
 /* 0x5a6a90, the training room's contact listener (172 B): 0x52e190, the pump 0x5309a0 (this, 0x67fff); with
-   the mask 0x200 the plates ob_ZIELSCHEIBE (TXT_CONTACT_TARGET, 0xc), contact_NACHT (TXT_CONTACT_TRAINING,
-   0xc) and contact_REGENERATION (TXT_CONTACT_REGENERATION, 0x17), and when the mask is still set and the
+   the mask 0x200 the plates ob_ZIELSCHEIBE (TXT_MN_TRAINIEREN_INFOZEILE_KAMPF, 0xc), contact_NACHT (TXT_MN_TRAINIEREN_INFOZEILE_NACHT,
+   0xc) and contact_REGENERATION (TXT_HILFE_CONTACT_REGENERATION, 0x17), and when the mask is still set and the
    pending click (ai_ClickedObject) is one of them, ai_TrainingWindow (the building) */
 
 void ai_TrainingRoomListener(AIBLD *bld, AIOBJ *room) {
@@ -12934,12 +13046,13 @@ void ai_TrainingRoomListener(AIBLD *bld, AIOBJ *room) {
     return;
   do {
     if (ai_BuildingPerms & 0x200) {
-      ziel = sv_RegisterNamePlate("ob_ZIELSCHEIBE",
-                                  txt_Ptrs[TXT_CONTACT_TARGET], 0xc);
-      nacht = sv_RegisterNamePlate("contact_NACHT",
-                                   txt_Ptrs[TXT_CONTACT_TRAINING], 0xc);
-      regeneration = sv_RegisterNamePlate(
-          "contact_REGENERATION", txt_Ptrs[TXT_CONTACT_REGENERATION], 0x17);
+      ziel = sv_RegisterNamePlate(
+          "ob_ZIELSCHEIBE", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_KAMPF], 0xc);
+      nacht = sv_RegisterNamePlate(
+          "contact_NACHT", txt_Ptrs[TXT_MN_TRAINIEREN_INFOZEILE_NACHT], 0xc);
+      regeneration =
+          sv_RegisterNamePlate("contact_REGENERATION",
+                               txt_Ptrs[TXT_HILFE_CONTACT_REGENERATION], 0x17);
     }
     if ((ai_BuildingPerms & 0x200) && ai_ClickedObject != 0 &&
         (ai_ClickedObject == ziel || ai_ClickedObject == nacht ||

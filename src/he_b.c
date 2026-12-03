@@ -2724,7 +2724,8 @@ void he_RunSecretRoom(AIJOB *e) {
       if (gm_FindChar(s->secretRoomAgent) != 0)
         cm_SendKillCharacter(s->secretRoomAgent, 1);
       if (e->stage == -1)
-        he_ShowNews(ai_Chars[e->chr].netId, -1, txt_Ptrs[0x3ff9], 1, 0x5fa,
+        he_ShowNews(ai_Chars[e->chr].netId, -1,
+                    txt_Ptrs[TXT_ATTENTAETER_FEEDBACK_BACK], 1, 0x5fa,
                     "_NACHRICHTEN_DOMIZIL_08");
     }
     he_FreeEvent(e);

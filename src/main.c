@@ -910,15 +910,18 @@ int main_SearchNetworkGame(int saved) {
   d2_SetForm(f, 1);
   io_PrintText(0x1ca5);
   d2_SetForm(f, 3);
-  sv_ButtonRow(d2_LastWindow, 0, btn, 3, txt_Ptrs[0x1cbd], txt_Ptrs[0x1cbe],
-               txt_Ptrs[0x1cbf]);
+  sv_ButtonRow(d2_LastWindow, 0, btn, 3,
+               txt_Ptrs[TXT_OPTIONEN_NETZWERK_BUTTON_CONNECT],
+               txt_Ptrs[TXT_OPTIONEN_NETZWERK_BUTTON_REFRESH],
+               txt_Ptrs[TXT_OPTIONEN_NETZWERK_BUTTON_DIRECT]);
   d2_SetObjEnabled(btn[0], 0);
   if (sv_RunFrame(main_SearchNetworkGame, 0x24087) != 0) {
     do {
       if ((unsigned)d3_Time > ts + 0x5dc || redraw) {
         ok = 1;
         d2_CutsceneActive = 1;
-        h = sv_OpenMessageBox((intptr_t)txt_Ptrs[0x1cb1], 0);
+        h = sv_OpenMessageBox(
+            (intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_SUCHE_SERVER], 0);
         n = udp_FindServers(0x3039, 0xbb8, recs, 8);
         d2_CloseView(h);
         d2_CutsceneActive = 0;
@@ -1230,16 +1233,16 @@ void main_Menue(void) {
   d2_PlaceMainWindow(f, 3);
   d2_SetForm(f, 0);
   win = d2_LastWindow;
-  bnew = main_MenuButton(0, txt_Ptrs[0x1c63], win);
-  bload = main_MenuButton(1, txt_Ptrs[TXT_LOAD_GAME], win);
-  btut = main_MenuButton(2, txt_Ptrs[0x3f19], win);
-  bnet = main_MenuButton(3, txt_Ptrs[0x1c64], win);
-  bopt3 = main_MenuButton(4, txt_Ptrs[TXT_GAME_OPTIONS], win);
-  bcred = main_MenuButton(7, txt_Ptrs[0x1c65], win);
-  bquit = main_MenuButton(8, txt_Ptrs[0x1c66], win);
+  bnew = main_MenuButton(0, txt_Ptrs[TXT_OPTIONEN_MENUE_NEW], win);
+  bload = main_MenuButton(1, txt_Ptrs[TXT_OPTIONEN_MENUE_LOAD], win);
+  btut = main_MenuButton(2, txt_Ptrs[TXT_TUTORIAL_MAIN_MENU], win);
+  bnet = main_MenuButton(3, txt_Ptrs[TXT_OPTIONEN_MENUE_NETWORK], win);
+  bopt3 = main_MenuButton(4, txt_Ptrs[TXT_OPTIONEN_MENUE_GAME], win);
+  bcred = main_MenuButton(7, txt_Ptrs[TXT_OPTIONEN_MENUE_CREDITS], win);
+  bquit = main_MenuButton(8, txt_Ptrs[TXT_OPTIONEN_MENUE_PROG_EXIT], win);
   if (main_DevMenu == 0) {
-    bopt1 = main_MenuButton(5, txt_Ptrs[TXT_GFX_OPTIONS], win);
-    bopt2 = main_MenuButton(6, txt_Ptrs[TXT_SFX_OPTIONS], win);
+    bopt1 = main_MenuButton(5, txt_Ptrs[TXT_OPTIONEN_MENUE_GFX], win);
+    bopt2 = main_MenuButton(6, txt_Ptrs[TXT_OPTIONEN_MENUE_SFX], win);
     grp = d2_CreateRadioGroup(9, bnew, bload, btut, bnet, bopt3, bopt1, bopt2,
                               bcred, bquit);
   } else {
@@ -1500,7 +1503,7 @@ void main_GiveStartBuildings(int p) {
   }
 }
 
-/* 0x5344f0, puts a person (the template model name n of the list TXT_FAMILY_MODEL_NAMES, index k) at the dummy "a" of the scene: the dummy position (0x458a20), a character object (0x403390 (b, pos)) that
+/* 0x5344f0, puts a person (the template model name n of the list TXT_M0_PERSOENLICH_CHARAKTER_LISTE_BERUFSGRUPPEN, index k) at the dummy "a" of the scene: the dummy position (0x458a20), a character object (0x403390 (b, pos)) that
    looks along the dummy's heading (0x458810 / 0x4539f0, 0x43b860), walks ("bewegung/gehen", walkSpeed 0.7), is registered as a status text plate (0x52e1c0); returns the new object or 0 */
 
 CHARACTER *main_PlaceFamilyModel(char *dummy, char *model, int k) {
@@ -1530,8 +1533,9 @@ CHARACTER *main_PlaceFamilyModel(char *dummy, char *model, int k) {
     ch->familySlot = -1;
     ch->group = 1;
     ch->pathType = 4;
-    sv_RegisterNamePlate((char *)ch->obj, txt_Ptrs[TXT_FAMILY_MODEL_NAMES + k],
-                         0);
+    sv_RegisterNamePlate(
+        (char *)ch->obj,
+        txt_Ptrs[TXT_M0_PERSOENLICH_CHARAKTER_LISTE_BERUFSGRUPPEN + k], 0);
   }
   return ch;
 }
@@ -2067,12 +2071,16 @@ int main_ChoosePlayer(int mask, int flag) {
   e2 = d2_GetWinObj(f, 2, io_PrintText(0x1ad1, 0x1ad3));
   d2_SetForm(f, 3);
   io_PrintText(0x1ad4);
-  sv_ButtonRow(d2_LastWindow, 0x1c, row, 2, txt_Ptrs[0x1ad5], txt_Ptrs[0x1ad6]);
+  sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
+               txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 1],
+               txt_Ptrs[TXT_M0_PERSOENLICH_GESCHLECHT + 2]);
   male = row[0];
   female = row[1];
   d2_SetForm(f, 4);
   io_PrintText(0x1ad7);
-  sv_ButtonRow(d2_LastWindow, 0x1c, row, 2, txt_Ptrs[0x1ad8], txt_Ptrs[0x1ad9]);
+  sv_ButtonRow(d2_LastWindow, 0x1c, row, 2,
+               txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 1],
+               txt_Ptrs[TXT_M0_PERSOENLICH_GLAUBE + 2]);
   faith0 = row[0];
   faith1 = row[1];
   d2_SetForm(f, 5);
@@ -2307,7 +2315,8 @@ int main_ChooseHistory(void) {
           r = main_CharacterIntro(0);
           if (r == 1) {
             d2_CutsceneActive = 1;
-            main_MessageBox = sv_OpenMessageBox((intptr_t)txt_Ptrs[0x1af9], 0);
+            main_MessageBox = sv_OpenMessageBox(
+                (intptr_t)txt_Ptrs[TXT_M0_PERSOENLICH_CHARAKTER_WARTEN], 0);
             if (main_ChooseFamily(0) == 0) {
               d3if_SelectScene(0, 0);
               goto lback2;
@@ -2427,7 +2436,7 @@ int main_ChooseDifficulty(void) {
   d2_CloseView(f);
   return r;
 }
-/* 0x537040, the opponent selection ("menu\choose_opponents"): n rows (d2_WinOpenSlider list boxes "<name> <letter>", txt_Ptrs[0x42c6 ..]) with the entries of ai_Opponents, the ok button (text 0x7d); the chosen entries are stored back
+/* 0x537040, the opponent selection ("menu\choose_opponents"): n rows (d2_WinOpenSlider list boxes "<name> <letter>", txt_Ptrs[TXT_OPPONENTS_SLIDER ..]) with the entries of ai_Opponents, the ok button (text 0x7d); the chosen entries are stored back
    in 0x75e160; the row height is 10.0f / n * 24.0f, the rows centred in the window (row i at top + i * h). Q7: d2.h declares d2_SetObjValue() without parameters */
 
 void main_ChooseOpponents(int n) {
@@ -2445,14 +2454,16 @@ void main_ChooseOpponents(int n) {
   h = (int)(10.0f / n * 24.0f);
   top = (d2_LastWindowPtr->h - h * n) / 2 + 0xe;
   for (i = 0; i < n; i++) {
-    sprintf(buf, "%s %c", txt_Ptrs[0x42c6], i + 'A');
+    sprintf(buf, "%s %c", txt_Ptrs[TXT_OPPONENTS_SLIDER], i + 'A');
     ids[i] = d2_WinOpenSlider(0x80, top + i * h, 200, 0, 100, 0x7b, 0x802,
                               d2_LastWindow);
     d2_SetObjValue(ids[i], 0, 4, ai_Opponents[i]);
     d2_SetSliderFlags(ids[i], 0x82);
     d2_SetLabel(ids[i], buf);
-    d2_SetList(ids[i], 5, txt_Ptrs[0x42c7], txt_Ptrs[0x42c8], txt_Ptrs[0x42c9],
-               txt_Ptrs[0x42ca], txt_Ptrs[0x42cb]);
+    d2_SetList(
+        ids[i], 5, txt_Ptrs[TXT_OPPONENTS_SLIDER + 1],
+        txt_Ptrs[TXT_OPPONENTS_SLIDER + 2], txt_Ptrs[TXT_OPPONENTS_SLIDER + 3],
+        txt_Ptrs[TXT_OPPONENTS_SLIDER + 4], txt_Ptrs[TXT_OPPONENTS_SLIDER + 5]);
   }
   d2_SetForm(f, 2);
   ok = d2_GetWinObj(f, 2, io_PrintText(0x7d));
@@ -2560,7 +2571,8 @@ int main_ChooseCity(int unused, int host) {
   d2_PlaceMainWindow(f2, 3);
   d2_PlaceViewWindows(f2, 1);
   d2_SetForm(f2, 2);
-  sv_ButtonRow(d2_LastWindow, 0, out, 2, txt_Ptrs[0x42cc], txt_Ptrs[0x42cd]);
+  sv_ButtonRow(d2_LastWindow, 0, out, 2, txt_Ptrs[TXT_OPPONENTS_BUTTONS],
+               txt_Ptrs[TXT_OPPONENTS_BUTTONS + 1]);
   ok = out[0];
   opp = out[1];
   if (sv_RunFrame(main_ChooseCity, 0x10d6) != 0) {
@@ -3370,8 +3382,8 @@ void main_EndRound(void) {
 /* 0x539620, replaces a dead / imprisoned player (character slot p, kind 6 and health 0) by a new figure: with no
    slot of kind 6 and health left it sets ai_GameOver; the character's events (he_Events as AIJOB records) whose
    kind is in la are closed (he_FreeEvent), and a second walk (terminated by lb, comparing la) sets their stage
-   to -1; the kind becomes 5, the name is taken from TXT_MALE_FIRST_NAMES (flag9 clear, random 0xbf) or
-   TXT_FEMALE_FIRST_NAMES (random 0x70), seq takes the old ai_NextCharNumber (then raised) and the eight ids are
+   to -1; the kind becomes 5, the name is taken from TXT_MAENNERNAMEN_DEUTSCH (flag9 clear, random 0xbf) or
+   TXT_FRAUENNAMEN_DEUTSCH (random 0x70), seq takes the old ai_NextCharNumber (then raised) and the eight ids are
    reset; finally every party record (cm_Parties, G28REC) the character is a member of, with a kind 3 .. 9, is
    cleared (cm_ClearParty). */
 
@@ -3417,9 +3429,9 @@ void main_ReplaceFigure(unsigned p) {
     } while ((int)e < (int)(he_Events + 0x400));
     ch->kind = 5;
     if (ch->sex == 0) {
-      strcpy(ch->name, txt_Ptrs[TXT_MALE_FIRST_NAMES + util_Random(0xbf)]);
+      strcpy(ch->name, txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)]);
     } else {
-      strcpy(ch->name, txt_Ptrs[TXT_FEMALE_FIRST_NAMES + util_Random(0x70)]);
+      strcpy(ch->name, txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)]);
     }
     ch->w050 = (unsigned short)ai_NextCharNumber;
     memset(ch->relatives, 0xff, sizeof(ch->relatives));
@@ -4318,7 +4330,7 @@ void main_BeginPlayerRound(void) {
 /* 0x53b830, the CD check: returns 1 (the retry loops of main_BeginPlayerRound and main_GameLoop wait for 1; this build always passes) */
 
 int main_CheckCD(void) { return 1; }
-/* 0x53b840, creates the player character from the profile (cm_SendMessage0c) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FEMALE_FIRST_NAMES / TXT_MALE_FIRST_NAMES), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
+/* 0x53b840, creates the player character from the profile (cm_SendMessage0c) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FRAUENNAMEN_DEUTSCH / TXT_MAENNERNAMEN_DEUTSCH), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
 
 void main_CreateStartCouple(void) {
   AICHAR *a, *mother, *father;
@@ -4352,7 +4364,7 @@ void main_CreateStartCouple(void) {
     mother->w050 = a->w050;
     mother->ref54 = a->ref54;
     mother->child = a->netId;
-    t = txt_Ptrs[TXT_FEMALE_FIRST_NAMES + util_Random(0x70)];
+    t = txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)];
     d = mother->first;
     do {
       c = *t++;
@@ -4362,7 +4374,7 @@ void main_CreateStartCouple(void) {
     father->w050 = a->w050;
     father->ref54 = a->ref54;
     father->child = a->netId;
-    t = txt_Ptrs[TXT_MALE_FIRST_NAMES + util_Random(0xbf)];
+    t = txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)];
     d = father->first;
     do {
       c = *t++;
@@ -4450,7 +4462,8 @@ void main_GameLoop(int ctl) {
       ls_SavePath.netLib = (int)LoadLibraryA(ai_NetLibName);
       if (ls_SavePath.netLib == 0) {
         sv_FrameMask = 0x66087;
-        sv_MessageBox((intptr_t)txt_Ptrs[0x1cab], 0x100);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
+                      0x100);
         ai_GameOver = 1;
         ai_LeaveGame = 0;
         return;
@@ -4465,7 +4478,8 @@ void main_GameLoop(int ctl) {
         ls_SavePath.netLib = 0;
         sv_FrameMask = 0x66087;
         d2_CloseView(w);
-        sv_MessageBox((intptr_t)txt_Ptrs[0x1cab], 0x100);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
+                      0x100);
         ai_GameOver = 1;
         ai_LeaveGame = 0;
         return;
@@ -4476,7 +4490,8 @@ void main_GameLoop(int ctl) {
         ls_SavePath.netLib = 0;
         sv_FrameMask = 0x66087;
         d2_CloseView(w);
-        sv_MessageBox((intptr_t)txt_Ptrs[0x1cab], 0x100);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
+                      0x100);
         ai_GameOver = 1;
         ai_LeaveGame = 0;
         return;
@@ -4526,11 +4541,11 @@ void main_GameLoop(int ctl) {
   main_LoadingScreen();
   d2_SetForm(init_StatusForm, 1);
   if ((ai_GameFlags & 4) != 0)
-    main_SetLoadProgress((int)txt_Ptrs[0x1cad], 5);
+    main_SetLoadProgress((int)txt_Ptrs[TXT_OPTIONEN_NETZWERK_WARTEN], 5);
   else
-    main_SetLoadProgress((int)txt_Ptrs[0x6d], 5);
+    main_SetLoadProgress((int)txt_Ptrs[TXT_LADETEXT + 2], 5);
   sv_PumpMessages();
-  main_SetLoadProgress((int)txt_Ptrs[0x6c], 5);
+  main_SetLoadProgress((int)txt_Ptrs[TXT_LADETEXT + 1], 5);
   main_StartGame();
   if ((ai_GameFlags & 1) != 0 && main_StartCoupleOn != 0)
     main_CreateStartCouple();
@@ -4559,7 +4574,8 @@ void main_GameLoop(int ctl) {
         ai_Difficulty = 2;
       }
     } else {
-      sv_MessageBox((intptr_t)txt_Ptrs[0x1cac], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER + 1],
+                    0);
       main_EndGame();
       main_CloseLoadingScreen();
       return;
@@ -4569,7 +4585,8 @@ void main_GameLoop(int ctl) {
     if (net_Conn.s != -1)
       init_JoinNetworkGame((int)main_NetSaveName);
     else {
-      sv_MessageBox((intptr_t)txt_Ptrs[0x1cac], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER + 1],
+                    0);
       main_EndGame();
       main_CloseLoadingScreen();
       return;
@@ -4578,7 +4595,8 @@ void main_GameLoop(int ctl) {
     ai_Difficulty = ai_GamePanel.byte[2];
     if (ls_LoadGame(main_NetSaveName, 1) == 0) {
       sv_FrameMask = 0x46086;
-      sv_MessageBox((intptr_t)txt_Ptrs[0x1cc4], 0);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_FALSCHE_VERSION],
+                    0);
       ai_GameOver = 1;
       main_EndGame();
       main_CloseLoadingScreen();
@@ -5081,7 +5099,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
       k = 0x38;
       if (main_JobName[0] != 0) {
         for (i = 0; i < 0x5f; i++) {
-          if (strcmpi(main_JobName, txt_Ptrs[TXT_JOB_NAMES + i]) == 0) {
+          if (strcmpi(main_JobName, txt_Ptrs[TXT_BERUFE_MAENNLICH + i]) == 0) {
             k = i;
             break;
           }
@@ -5277,7 +5295,7 @@ int ai_WriteActionTable = 0; /* 0x6f2464, set: write the action table */
 int main_HmtMode = 0;        /* 0x6f2468 */
 int main_HmtBuild = 0;       /* 0x6f246c */
 char main_JobName[0x104] = {
-    0}; /* 0x6f2470, the job name of the BERUF=" command line option (WinMain: the starting job, matched against TXT_JOB_NAMES, else 0x38) */
+    0}; /* 0x6f2470, the job name of the BERUF=" command line option (WinMain: the starting job, matched against TXT_BERUFE_MAENNLICH, else 0x38) */
 int main_MoviesOpen =
     0; /* 0x6f2574, nonzero while the movie player is set up (mov_Init); the outro opens and closes it itself otherwise */
 int snd_MusicEnabled =

@@ -78,7 +78,7 @@ extern struct AIJOB *he_QuickList
 extern struct AIJOB *
     he_Cursor; /* 0x7585e0, the record he_NextEvent stands on, 0: the search ended */
 extern int he_TipOrder
-    [0x20]; /* 0x6fa1e0, the tip order: 27 indices into TXT_TIP_TEXTS (gm_Shuffled fills it) */
+    [0x20]; /* 0x6fa1e0, the tip order: 27 indices into TXT_HINTS_D (gm_Shuffled fills it) */
 extern HEEVSLOT *
     he_ActiveSlot; /* 0x6f262c, the slot of the active event window (0x53dcb0, 0x53daf0), 0 = none */
 extern unsigned char

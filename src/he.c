@@ -55,7 +55,7 @@
    AIJOB.graveTraining* (0x8f) and AIJOB.meeting* (0x90), AIJOB.meetScene* / EVTSCRIPT.tag (the meeting scene object 0x91), AIJOB.graveLease* (the grave
     lease answer 0x92), AIJOB.gypsy* (the gypsy approach 0x9d), AIJOB.curse* (the curse 0x9e), AIJOB.trialCase* (the trial 0xa0) and AIJOB.circus* (the circus show 0xa1), and over AIOBJ
    the tavern's object 0x1b5 (AIOBJ.sermon: text1 / text2 / priest / enabled hold its hired helper); the hint table he_Hints (0x6fa260, HEHINT), the tip
-   order he_TipOrder (0x6fa1e0) and the tip texts TXT_TIP_TEXTS (0x1442430) are typed (the scene, voice and activity
+   order he_TipOrder (0x6fa1e0) and the tip texts TXT_HINTS_D (0x1442430) are typed (the scene, voice and activity
    names are string literals of he / he_b, not objects). AIJOB's fields between
    0x14 and 0xac are named only as the message's words; a member added to AIJOB / AIMSG / G28REC can flip other
    units' matches by declaration set (ai_CalcMeisterFernhaendler, ord_CountGridObjects are debt for it; ai_TutorialInitChapter3
@@ -5371,7 +5371,7 @@ void he_AllocPunishment(AIJOB *e) {
 }
 /* 0x549080, the run handler of the pillory-punishment event 0x5c (the trial's sentences 0 and 2, gv_PassSentence):
    a stage of -2 or below ends it, a negative one frees it, and at stage 0 it registers an AP event of the event's
-   character (e->chr) named TXT_PILLORY_PUNISHMENT, the negated amount +0xac as its income, counts one payment down
+   character (e->chr) named TXT_MESSAGES_PRANGER, the negated amount +0xac as its income, counts one payment down
    and, with payments left, posts the event again 0x18 hours on, else frees it */
 
 void he_RunPilloryPunishment(AIJOB *e) {
@@ -5381,7 +5381,7 @@ void he_RunPilloryPunishment(AIJOB *e) {
     if (st >= 0) {
       if (st != 0)
         return;
-      he_AddApEvent(e->chr, txt_Ptrs[TXT_PILLORY_PUNISHMENT], -e->punishAmount,
+      he_AddApEvent(e->chr, txt_Ptrs[TXT_MESSAGES_PRANGER], -e->punishAmount,
                     0);
       e->punishDays = e->punishDays - 1;
       if (e->punishDays != 0) {
@@ -11046,7 +11046,7 @@ void he_TransportStadtStadt(AIJOB *ev) {
             ev->exSlot = cm_SendExSetHE(3, ev);
             if (ch->actions == 0 && t->transportRounds > 6 && d3_VecEqual(&ch->obj->pos, &t->transportLastPos, 100.0f) == 0)
                 sprintf(err, "he_TransportStadtStadt(): character-action not attached but target should be reached : %s",
-                        txt_Ptrs[0x48e + to->type * 14]);
+                        txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + to->type * 14]);
         }
     } else {
         __asm int 3                                     /* the original traps here and repeats the query */
@@ -15134,7 +15134,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       char text[0x100];
 
       sprintf(text, "he_RunMarktSupervisor(): Could not find markt-lager:%s",
-              txt_Ptrs[TXT_OBJECT_NAMES + 2 * s.item]);
+              txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * s.item]);
       continue;
     }
     q = gm_Query(o->list, 2, 6, 0, s.item);
@@ -15615,7 +15615,7 @@ void he_RunRansom(AIJOB *ev) {
     payer = gm_FindCharacterByMaster(b);
     if (!(ev->opts & 2))
       return;
-    he_AddApEvent(owner->id, txt_Ptrs[0x3fd8], -2, 0);
+    he_AddApEvent(owner->id, txt_Ptrs[TXT_ENTFUEHRUNG_AP], -2, 0);
     txt_Format(text, 0x19c2, &x->ransomSince);
     he_ShowNews(victim->netId, victim->netId, text, 0, 0x5f0, 0);
     if (payer == 0 || !(payer->flags1b4 & 1))
@@ -16050,7 +16050,7 @@ void he_RunBurglary(AIJOB *ev) {
               if (amt < 1)
                 amt = 1;
               sprintf(line, "%i %s$A", amt,
-                      txt_Ptrs[TXT_OBJECT_NAMES + 2 * it->id]);
+                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * it->id]);
               strcat(loot, line);
               cm_SendExSellObject(store->objId, stall->objId, it->id, amt,
                                   ai_OwnPlayer, 0);
@@ -16058,7 +16058,7 @@ void he_RunBurglary(AIJOB *ev) {
             }
           }
         } else
-          strcpy(loot, txt_Ptrs[0x19ec]);
+          strcpy(loot, txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NEW1]);
       }
       fin = gm_PlayerRecord(master);
       if (fin != 0)
@@ -17921,7 +17921,7 @@ void he_RunRobbery(AIJOB *ev) {
               if (amt < 1)
                 amt = 1;
               sprintf(line, "%i %s$A", amt,
-                      txt_Ptrs[TXT_OBJECT_NAMES + 2 * it->id]);
+                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * it->id]);
               strcat(loot, line);
               cm_SendExSellObject(store->objId, stall->objId, it->id, amt,
                                   ai_OwnPlayer, 0);
@@ -18152,7 +18152,7 @@ void he_AllocTip(AIJOB *ev) {
   ev->end.min = 0;
   gm_Shuffled(0x1a, he_TipOrder);
 }
-/* 0x567c00, the run handler of the tips event 0x84: state 0 shows the next of the 27 tip texts (TXT_TIP_TEXTS[he_TipOrder[entry]]) to the local player while the tips option ai_GamePanel.byte[3] is on, steps the entry and sets the next run to random(4) + 8 units; with the tips off it runs again in 1 unit; stages -1 / -2 free the record */
+/* 0x567c00, the run handler of the tips event 0x84: state 0 shows the next of the 27 tip texts (TXT_HINTS_D[he_TipOrder[entry]]) to the local player while the tips option ai_GamePanel.byte[3] is on, steps the entry and sets the next run to random(4) + 8 units; with the tips off it runs again in 1 unit; stages -1 / -2 free the record */
 
 void he_RunTip(AIJOB *ev) {
   AIJOB *t = ev;
@@ -18166,7 +18166,7 @@ void he_RunTip(AIJOB *ev) {
       return;
     if (ai_GamePanel.byte[3] != 0) {
       he_ShowNews(ai_Chars[ai_PlayerId].netId, -1,
-                  txt_Ptrs[TXT_TIP_TEXTS + he_TipOrder[t->tipEntry]], 0, 0x5f9,
+                  txt_Ptrs[TXT_HINTS_D + he_TipOrder[t->tipEntry]], 0, 0x5f9,
                   0);
       t->tipEntry++;
       if (t->tipEntry > 0x1a)

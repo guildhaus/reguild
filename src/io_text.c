@@ -71,12 +71,12 @@ int io_TrailingDigits(char *s, int n, char *out) {
 #define CH_NAME(r) ((r) + 0x30)   /* the first name */
 #define CH_FAMILY(r) ((r) + 0x40) /* the family name */
 /* 0x5143d0, writes the name of the character id (0xfffe: the empty record with the default first name
-   TXT_PSEUDO_CHAR_NAME) into out in the form kind: 1 the first name, 2 the level title + first + family name,
+   TXT_TITEL_MAENNLICH + 2) into out in the form kind: 1 the first name, 2 the level title + first + family name,
    3 the profession title + names, 4 the job / rank title + first name, 5 the profession title, 6 the family
    (else the first) name, 7 first + family name, 8 / 9 the profession (9: the privilege's office from flags1cc)
    or level title + first name; c 2 makes it a genitive ("'" after s / z / ss / x, else "s"), c is also the
    case txt_Field picks for 8 / 9. The player's own character is the player slot's name. Returns 0 for no
-   character (the text TXT_NO_CHARACTER) */
+   character (the text TXT_MN_PERSONALBUCH_NIEMAND) */
 int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   char A[0x100], B[0x100], C[0x100];
   char tmp[0x21c];
@@ -90,7 +90,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   B[0] = ch_EmptyName[0];
   memset(B + 1, 0, 0xff);
   if (id < 0 || id == 0xffff) {
-    strcpy(out, txt_Ptrs[TXT_NO_CHARACTER]);
+    strcpy(out, txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND]);
     return 0;
   }
   if (id != 0xfffe) {
@@ -98,7 +98,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   } else {
     memset(tmp, 0, 0x21c);
     rec = (unsigned char *)tmp;
-    strcpy(CH_NAME(rec), txt_Ptrs[TXT_PSEUDO_CHAR_NAME]);
+    strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }
   if ((char *)rec == (char *)ai_PlayerChar) {
     strcpy(out, ai_PlayerSlots[ai_OwnPlayer].name);
@@ -119,13 +119,21 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   case 2:
     if (rec[0xd]) {
       if (*CH_FAMILY(rec) == 0)
-        sprintf(out, "%s %s",
-                txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], 1, 4),
-                CH_NAME(rec));
+        sprintf(
+            out, "%s %s",
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                         rec[0xd]],
+                1, 4),
+            CH_NAME(rec));
       else
-        sprintf(out, "%s %s %s",
-                txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], 1, 4),
-                CH_NAME(rec), CH_FAMILY(rec));
+        sprintf(
+            out, "%s %s %s",
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                         rec[0xd]],
+                1, 4),
+            CH_NAME(rec), CH_FAMILY(rec));
     } else {
       sprintf(out, "%s", CH_NAME(rec));
     }
@@ -135,12 +143,18 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
       if (*CH_FAMILY(rec))
         sprintf(
             out, "%s %s %s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4),
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4),
             CH_NAME(rec), CH_FAMILY(rec));
       else
         sprintf(
             out, "%s %s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4),
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4),
             CH_NAME(rec));
     } else if (*CH_FAMILY(rec)) {
       sprintf(out, "%s %s", CH_NAME(rec), CH_FAMILY(rec));
@@ -160,7 +174,10 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
       sprintf(out, "%s %s", txt_Field(txt_Ptrs[v], 1, 4), CH_NAME(rec));
     } else if (rec[0x165])
       sprintf(out, "%s %s",
-              txt_Field(txt_Ptrs[(rec[9] ? 0x230 : 0x20d) + rec[0x165]], 1, 4),
+              txt_Field(txt_Ptrs[(rec[9] ? TXT_PERSONAL_WEIBLICH
+                                         : TXT_PERSONAL_MAENNLICH) +
+                                 rec[0x165]],
+                        1, 4),
               CH_NAME(rec));
     else
       sprintf(out, "%s", CH_NAME(rec));
@@ -173,7 +190,10 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
     break;
   case 5:
     sprintf(out, "%s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4));
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4));
     break;
   case 6:
     if (*CH_FAMILY(rec))
@@ -202,10 +222,18 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
     break;
   case 8:
     if (rec[0xd])
-      strcpy(C, txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], c, 4));
+      strcpy(C,
+             txt_Field(
+                 txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                          rec[0xd]],
+                 c, 4));
     if (rec[0x166])
-      strcpy(B,
-             txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], c, 4));
+      strcpy(
+          B,
+          txt_Field(
+              txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       rec[0x166]],
+              c, 4));
     if (c == 2) {
       if (G30_ENDS_S(CH_NAME(rec)))
         sprintf(A, "%s'", CH_NAME(rec));
@@ -235,9 +263,18 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
       v = rec[0x166];
     }
     if (rec[0xd])
-      strcpy(C, txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], c, 4));
+      strcpy(C,
+             txt_Field(
+                 txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                          rec[0xd]],
+                 c, 4));
     if (v)
-      strcpy(B, txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + v], c, 4));
+      strcpy(
+          B,
+          txt_Field(
+              txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       v],
+              c, 4));
     if (c == 2) {
       if (G30_ENDS_S(CH_NAME(rec)))
         sprintf(A, "%s'", CH_NAME(rec));
@@ -256,7 +293,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
 }
 
 /* 0x514e90, io_CharacterName with the text markup "$A" between the title and the name ("%s$A%s", "%s$A%ss",
-   "%s$A%s'") in the kinds 2, 4, 7 and 8, for the ids 0 .. 0x2ff (anything else: the text TXT_NO_RELATIVE,
+   "%s$A%s'") in the kinds 2, 4, 7 and 8, for the ids 0 .. 0x2ff (anything else: the text TXT_NIEMAND,
    returns 0); kind 8 always takes the titles in case 1 and has the name only in the genitive (else the
    empty text), kinds 3 and 9 keep the plain space; the player's own
    name gets a plain "s" genitive. A kind 4 name without a title gets its genitive twice (as the original
@@ -275,7 +312,7 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
   B[0] = ch_EmptyName[0];
   memset(B + 1, 0, 0xff);
   if (id < 0 || id >= 0x300) {
-    strcpy(out, txt_Ptrs[TXT_NO_RELATIVE]);
+    strcpy(out, txt_Ptrs[TXT_NIEMAND]);
     return 0;
   }
   if (id != 0xfffe) {
@@ -283,7 +320,7 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
   } else {
     memset(tmp, 0, 0x21c);
     rec = (unsigned char *)tmp;
-    strcpy(CH_NAME(rec), txt_Ptrs[TXT_PSEUDO_CHAR_NAME]);
+    strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }
   if ((char *)rec == (char *)ai_PlayerChar) {
     strcpy(out, ai_PlayerSlots[ai_OwnPlayer].name);
@@ -304,7 +341,10 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
   case 2:
     if (rec[0xd])
       sprintf(out, "%s$A%s",
-              txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], 1, 4),
+              txt_Field(
+                  txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                           rec[0xd]],
+                  1, 4),
               CH_NAME(rec));
     else
       sprintf(out, "%s", CH_NAME(rec));
@@ -314,12 +354,18 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
       if (*CH_FAMILY(rec))
         sprintf(
             out, "%s %s %s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4),
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4),
             CH_NAME(rec), CH_FAMILY(rec));
       else
         sprintf(
             out, "%s %s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4),
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4),
             CH_NAME(rec));
     } else if (*CH_FAMILY(rec)) {
       sprintf(out, "%s %s", CH_NAME(rec), CH_FAMILY(rec));
@@ -335,12 +381,19 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
     break;
   case 4:
     if (rec[0x164]) {
-      sprintf(out, "%s$A%s",
-              txt_Field(txt_Ptrs[(rec[9] ? 0x18f : 0x130) + rec[0x164]], 1, 4),
-              CH_NAME(rec));
+      sprintf(
+          out, "%s$A%s",
+          txt_Field(
+              txt_Ptrs[(rec[9] ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
+                       rec[0x164]],
+              1, 4),
+          CH_NAME(rec));
     } else if (rec[0x165]) {
       sprintf(out, "%s$A%s",
-              txt_Field(txt_Ptrs[(rec[9] ? 0x230 : 0x20d) + rec[0x165]], 1, 4),
+              txt_Field(txt_Ptrs[(rec[9] ? TXT_PERSONAL_WEIBLICH
+                                         : TXT_PERSONAL_MAENNLICH) +
+                                 rec[0x165]],
+                        1, 4),
               CH_NAME(rec));
     } else if (c == 2) {
       if (G30_ENDS_S(CH_NAME(rec)))
@@ -359,7 +412,10 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
     break;
   case 5:
     sprintf(out, "%s",
-            txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4));
+            txt_Field(
+                txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                         rec[0x166]],
+                1, 4));
     break;
   case 6:
     if (*CH_FAMILY(rec))
@@ -388,10 +444,18 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
     break;
   case 8:
     if (rec[0xd])
-      strcpy(C, txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], 1, 4));
+      strcpy(C,
+             txt_Field(
+                 txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                          rec[0xd]],
+                 1, 4));
     if (rec[0x166])
-      strcpy(B,
-             txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + rec[0x166]], 1, 4));
+      strcpy(
+          B,
+          txt_Field(
+              txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       rec[0x166]],
+              1, 4));
     if (c == 2) {
       if (G30_ENDS_S(CH_NAME(rec)))
         sprintf(A, "%s'", CH_NAME(rec));
@@ -419,9 +483,18 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
       v = rec[0x166];
     }
     if (rec[0xd])
-      strcpy(C, txt_Field(txt_Ptrs[(rec[9] ? 0x11e : 0x114) + rec[0xd]], c, 4));
+      strcpy(C,
+             txt_Field(
+                 txt_Ptrs[(rec[9] ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                          rec[0xd]],
+                 c, 4));
     if (v)
-      strcpy(B, txt_Field(txt_Ptrs[(rec[9] ? 0x27b : 0x253) + v], c, 4));
+      strcpy(
+          B,
+          txt_Field(
+              txt_Ptrs[(rec[9] ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
+                       v],
+              c, 4));
     if (c == 2) {
       if (G30_ENDS_S(CH_NAME(rec)))
         sprintf(A, "%s'", CH_NAME(rec));
@@ -453,7 +526,7 @@ void gm_FormatAmount(int v, unsigned char k, char *out); /* 0x508a80 */
 int ls_GetLanguage(); /* 0x5190a0, the language number */
 
 /* 0x515960, the text engine: prints the text fmt (a literal or an id of txt_Ptrs below 0x4800) with the arguments of its tokens ("%" "$" "{" + an optional digit + a letter) appended to the text of the current window d2_LastWindow and redraws the window (or its view; "%X" redraws all). Returns the window's object count (nobjs: the index the object of this text's "%ia" gets, the redraw has created it before the caller's d2_GetWinObj), -1 when the texts are not loaded, the window is not active, or the text is missing / too long.
-   The tokens: "%s" / "%S" a text id (or a string above 0x4800) whose grammar field dig (or 1) is taken when the text has a gender in txt_Random; after "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6: the article tables txt_Ptrs[0x3b / 0x38 / 0x3e + gender], the even ones capitalised in German) the article goes in front, with a number found before the token ("3 %us") moved between them; the scan restarts at the substitution, so a substituted text's own tokens are expanded too ("%ia[Weiter]"). "$S" is ten blanks, "%G" a good's name (and ">variant<"), "%N" a character name (io_CharacterName, dig the case, the digit after N the kind), "%T" an amount (gm_FormatAmount), "%D" a clock as "<season> <year>", "%i" a number with a '.' between the thousands ("%Ni" zero padded to N; a count other than 1 makes the next "%s" plural), "%I" a number without dots, "%f" a double ("%Nf<p>"), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" one of the next n texts of the random group, "%v" / "%vv" skips an argument, "%%" the char 0x16. "%ii" / "%ic" / "%ib" / "%ia" / "%in" / "%it", "%l" / "%t" and "%m" / "%mt" / "%mb" keep their argument (or -1) in the window's argument table args for the redraw (the icons and buttons of the text); "$C" clears the window's text and that table and removes its objects; "%W" flushes the text so far and switches the form (d2_SetForm(dig, n)). Every other '$' / '%' command ("$A", "$Z", "$R", "$L", "$Y", "$[", "$]" ...) stays in the text for the window's text drawing. */
+   The tokens: "%s" / "%S" a text id (or a string above 0x4800) whose grammar field dig (or 1) is taken when the text has a gender in txt_Random; after "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6: the article tables txt_Ptrs[TXT_UNBESTIMMTER_ARTIKEL / TXT_BESTIMMTER_ARTIKEL / TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL + gender], the even ones capitalised in German) the article goes in front, with a number found before the token ("3 %us") moved between them; the scan restarts at the substitution, so a substituted text's own tokens are expanded too ("%ia[Weiter]"). "$S" is ten blanks, "%G" a good's name (and ">variant<"), "%N" a character name (io_CharacterName, dig the case, the digit after N the kind), "%T" an amount (gm_FormatAmount), "%D" a clock as "<season> <year>", "%i" a number with a '.' between the thousands ("%Ni" zero padded to N; a count other than 1 makes the next "%s" plural), "%I" a number without dots, "%f" a double ("%Nf<p>"), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" one of the next n texts of the random group, "%v" / "%vv" skips an argument, "%%" the char 0x16. "%ii" / "%ic" / "%ib" / "%ia" / "%in" / "%it", "%l" / "%t" and "%m" / "%mt" / "%mb" keep their argument (or -1) in the window's argument table args for the redraw (the icons and buttons of the text); "$C" clears the window's text and that table and removes its objects; "%W" flushes the text so far and switches the form (d2_SetForm(dig, n)). Every other '$' / '%' command ("$A", "$Z", "$R", "$L", "$Y", "$[", "$]" ...) stays in the text for the window's text drawing. */
 int io_PrintText(intptr_t fmt, ...) {
   char buf[0x17d0]; /* the text being expanded */
   char tmp[0x17d0]; /* the substitution */
@@ -560,9 +633,11 @@ int io_PrintText(intptr_t fmt, ...) {
             }
             if (gcase == 1 || gcase == 2) {
               if (buf[pos - 1] == 's' && plural == 0)
-                art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 4);
+                art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL],
+                                dig, 4);
               else
-                art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 8);
+                art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL],
+                                dig, 8);
               if (i <= -1) {
                 sprintf(tmp, "%s %s", art, s);
               } else {
@@ -575,9 +650,11 @@ int io_PrintText(intptr_t fmt, ...) {
             }
             if (gcase == 3 || gcase == 4) {
               if (buf[pos - 1] == 's' && plural == 0)
-                art = txt_Field(txt_Ptrs[gender + 0x38], dig, 4);
+                art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig,
+                                4);
               else
-                art = txt_Field(txt_Ptrs[gender + 0x38], dig, 8);
+                art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig,
+                                8);
               if (i <= -1) {
                 sprintf(tmp, "%s %s", art, s);
               } else {
@@ -590,9 +667,13 @@ int io_PrintText(intptr_t fmt, ...) {
             }
             if (gcase == 5 || gcase == 6) {
               if (buf[pos - 1] == 's' && plural == 0)
-                art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 4);
+                art = txt_Field(
+                    txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL],
+                    dig, 4);
               else
-                art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 8);
+                art = txt_Field(
+                    txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL],
+                    dig, 8);
               if (i <= -1) {
                 sprintf(tmp, "%s %s", art, s);
               } else {
@@ -638,12 +719,11 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'w':
         /* the argument is a player index: the city id (word +0x54) of its player slot picks the city
-           name (the text pairs from txt_Ptrs[0x9a8]) */
-        strcpy(
-            tmp,
-            txt_Field(
-                txt_Ptrs[0x9a8 + ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
-                1, 8));
+           name (the text pairs from txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME]) */
+        strcpy(tmp, txt_Field(
+                        txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME +
+                                 ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
+                        1, 8));
         memmove(&buf[pos - 1 + strlen(tmp)], &buf[pos + 1],
                 strlen(buf) + 1 - pos);
         memcpy(&buf[pos - 1], tmp, strlen(tmp));
@@ -939,7 +1019,8 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'D':
         gm_ClockToDate(va_arg(ap, struct AITIME *), &date);
-        sprintf(tmp, "%s %i", txt_Ptrs[0x4c + gm_Season(&date)], date.year);
+        sprintf(tmp, "%s %i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&date)],
+                date.year);
         memmove(&buf[pos + strlen(tmp) - 2], &buf[pos], strlen(buf) + 2 - pos);
         memcpy(&buf[pos - 1], tmp, strlen(tmp));
         break;
@@ -979,19 +1060,20 @@ int io_PrintText(intptr_t fmt, ...) {
           break;
         }
         if (gcase == 1 || gcase == 2) {
-          art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 4);
+          art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
           sprintf(tmp, "%s %s", art, goodname);
           if (ls_GetLanguage() == 0 && gcase == 2)
             tmp[0] = toupper(tmp[0]);
         }
         if (gcase == 3 || gcase == 4) {
-          art = txt_Field(txt_Ptrs[gender + 0x38], dig, 4);
+          art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
           sprintf(tmp, "%s %s", art, goodname);
           if (ls_GetLanguage() == 0 && gcase == 4)
             tmp[0] = toupper(tmp[0]);
         }
         if (gcase == 5 || gcase == 6) {
-          art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 4);
+          art = txt_Field(
+              txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig, 4);
           sprintf(tmp, "%s %s", art, goodname);
           if (ls_GetLanguage() == 0 && gcase == 6)
             tmp[0] = toupper(tmp[0]);
@@ -1137,9 +1219,11 @@ void txt_Format(char *out, intptr_t id0, ...) {
         }
         if (gcase == 1 || gcase == 2) {
           if (buf[pos - 1] == 's' && plural == 0)
-            art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 4);
+            art =
+                txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
           else
-            art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 8);
+            art =
+                txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 8);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, s);
           } else {
@@ -1152,9 +1236,9 @@ void txt_Format(char *out, intptr_t id0, ...) {
         }
         if (gcase == 3 || gcase == 4) {
           if (buf[pos - 1] == 's' && plural == 0)
-            art = txt_Field(txt_Ptrs[gender + 0x38], dig, 4);
+            art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
           else
-            art = txt_Field(txt_Ptrs[gender + 0x38], dig, 8);
+            art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 8);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, s);
           } else {
@@ -1167,9 +1251,13 @@ void txt_Format(char *out, intptr_t id0, ...) {
         }
         if (gcase == 5 || gcase == 6) {
           if (buf[pos - 1] == 's' && plural == 0)
-            art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 4);
+            art = txt_Field(
+                txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
+                4);
           else
-            art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 8);
+            art = txt_Field(
+                txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
+                8);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, s);
           } else {
@@ -1282,12 +1370,11 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'w':
         /* the argument is a player index: the city id (word +0x54) of its player slot picks the city
-           name (the text pairs from txt_Ptrs[0x9a8]) */
-        strcpy(
-            tmp,
-            txt_Field(
-                txt_Ptrs[0x9a8 + ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
-                1, 8));
+           name (the text pairs from txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME]) */
+        strcpy(tmp, txt_Field(
+                        txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME +
+                                 ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
+                        1, 8));
         memmove(&buf[pos - 1 + strlen(tmp)], &buf[pos + 1],
                 strlen(buf) + 1 - pos);
         memcpy(&buf[pos - 1], tmp, strlen(tmp));
@@ -1401,7 +1488,8 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'D':
         gm_ClockToDate(va_arg(ap, struct AITIME *), &date);
-        sprintf(tmp, "%s %i", txt_Ptrs[0x4c + gm_Season(&date)], date.year);
+        sprintf(tmp, "%s %i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&date)],
+                date.year);
         memmove(&buf[pos + strlen(tmp) - 2], &buf[pos], strlen(buf) + 2 - pos);
         memcpy(&buf[pos - 1], tmp, strlen(tmp));
         break;
@@ -1449,7 +1537,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
           }
         }
         if (gcase == 1 || gcase == 2) {
-          art = txt_Field(txt_Ptrs[gender + 0x3b], dig, 4);
+          art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, goodname);
           } else {
@@ -1461,7 +1549,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
             tmp[0] = toupper(tmp[0]);
         }
         if (gcase == 3 || gcase == 4) {
-          art = txt_Field(txt_Ptrs[gender + 0x38], dig, 4);
+          art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, goodname);
           } else {
@@ -1473,7 +1561,8 @@ void txt_Format(char *out, intptr_t id0, ...) {
             tmp[0] = toupper(tmp[0]);
         }
         if (gcase == 5 || gcase == 6) {
-          art = txt_Field(txt_Ptrs[gender + 0x3e], dig, 4);
+          art = txt_Field(
+              txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig, 4);
           if (i <= -1) {
             sprintf(tmp, "%s %s", art, goodname);
           } else {

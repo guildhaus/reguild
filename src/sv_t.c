@@ -3705,8 +3705,8 @@ void ai_SetupTutorialPlayer(void) {
   init_PlayerProfile.sex = 0;
   init_PlayerProfile.faith = 0;
   init_PlayerProfile.modelId = gm_HeadIconNumber("patrizier_MANN2") + 0x639;
-  strcpy(init_PlayerProfile.firstName, txt_Ptrs[0x3f22]);
-  strcpy(init_PlayerProfile.familyName, txt_Ptrs[0x3f23]);
+  strcpy(init_PlayerProfile.firstName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME]);
+  strcpy(init_PlayerProfile.familyName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME + 1]);
   t = gm_GetJobTalents(init_PlayerProfile.job);
   memcpy(init_PlayerProfile.talents, t.skills, 5);
 }
@@ -3836,7 +3836,9 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   }
   if (n == 0) {
     txt_Format(msg, 0x404a, ai_PlayerSlots[ai_OwnPlayer].name);
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x4039], (intptr_t)msg, 0);
+    sv_MessageBoxGreen(
+        (intptr_t)txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT],
+        (intptr_t)msg, 0);
     sv_CameraFollow();
     return;
   }
@@ -3862,28 +3864,28 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     d2_Objs[*pp].interactive = 1;
     d2_RadioAdd(w.group, *pp);
     step = *sp;
-    txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[0x417a + step->x],
-               txt_Ptrs[0x4193 + step->y]);
+    txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
+               txt_Ptrs[TXT_AHM_NN_BEGIN + step->y]);
     t = d2_CreateWinText(0, y - 0x30, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w;
     d2_Objs[t].centred = 1;
     d2_SetObjFont(t, 0x54);
-    txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
     t = d2_CreateWinText(0x50, y - 0x1a, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0x1a, step->grid.plr.attr[0], 0x4df);
-    txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4173]);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
     t = d2_CreateWinText(0x50, y - 0xd, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0xd, step->grid.plr.attr[1], 0x4df);
-    txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4174]);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
     t = d2_CreateWinText(0x50, y, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y, step->grid.plr.attr[2], 0x4df);
-    txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4175]);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
     t = d2_CreateWinText(0x50, y + 0xd, line, w.win2);
     d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
@@ -3902,7 +3904,9 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   {
     int buttons[2];
     d2_SetForm(w.form, 3);
-    sv_ButtonRow(w.win3, 0, buttons, 2, txt_Ptrs[0x4042], txt_Ptrs[0x4043]);
+    sv_ButtonRow(w.win3, 0, buttons, 2,
+                 txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_EMPLOY],
+                 txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_EMPLOY + 1]);
     hire = buttons[0];
     back = buttons[1];
   }
@@ -3941,10 +3945,10 @@ int ai_AlchemistHire(AIBLD *obj, AHMSTEP *step, int value) {
   owner = ahm_OwnerChar(obj);
   if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], value, ai_OwnPlayer)) {
     if (owner) {
-      sv_MessageBox((intptr_t)txt_Ptrs[0x4048], 0x100);
+      sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_MISC], 0x100);
     } else {
-      txt_Format(text, 0x4044, txt_Ptrs[0x417a + step->x],
-                 txt_Ptrs[0x4193 + step->y]);
+      txt_Format(text, 0x4044, txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
+                 txt_Ptrs[TXT_AHM_NN_BEGIN + step->y]);
       if (sv_MessageBox((intptr_t)text, 1)) {
         slot = ahm_SendCreateAlchemist(obj, step);
         while (slot != -1 && !cm_GetSlotState(slot))
@@ -4030,7 +4034,8 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   {
     int row[2];
     d2_SetForm(w.form, 3);
-    sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[0x4053], txt_Ptrs[0x4054]);
+    sv_ButtonRow(d2_LastWindow, 0, row, 2, txt_Ptrs[TXT_MN_REZEPTBUCH_CMD],
+                 txt_Ptrs[TXT_MN_REZEPTBUCH_CMD + 1]);
     w.other = row[0];
     w.start = row[1];
     d2_SetForm(w.form, 2);
@@ -4121,7 +4126,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
             if (ahm_RandomRecipe(owner))
               ai_AlchemistSendRecipeResearch(obj, rec, j);
             else
-              sv_MessageBox((intptr_t)txt_Ptrs[0x41b0], 0);
+              sv_MessageBox((intptr_t)txt_Ptrs[TXT_AHM_REZEPTE_VOLL], 0);
           }
         }
       } else if (d2_PointerObj == w.other) {
@@ -4232,7 +4237,8 @@ void ai_AlchemistWindow(AIBLD *obj) {
     io_PrintText((intptr_t)"clock %u", lastClock);
     io_PrintText((intptr_t)"form %d", w.form);
     io_PrintText((intptr_t)"pointer %d", d2_PointerObj);
-    io_PrintText((intptr_t)"%s", txt_Ptrs[0x4039]);
+    io_PrintText((intptr_t)"%s",
+                 txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT]);
   }
   d2_ClickedId = -1;
   memset(&w, 0xff, sizeof(w));
@@ -4276,26 +4282,27 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_SetObjFont(u, 0x53);
   d2_Objs[u].centred = 1;
   d2_Objs[u].w = 0xc8;
-  txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
-  w.extra = d2_WinCreateSlider(0x14a, 0xbe, 0xc5, txt_Ptrs[0x42f9], w.win2);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+  w.extra = d2_WinCreateSlider(0x14a, 0xbe, 0xc5,
+                               txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], w.win2);
   d2_SetObjWidth(w.extra, d2_Wins[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.extra, 0x54);
-  txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
   w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, w.win2);
   d2_SetObjWidth(w.bars[0], d2_Wins[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[0], 0x54);
   sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
-  txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4173]);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
   w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, w.win2);
   d2_SetObjWidth(w.bars[1], d2_Wins[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[1], 0x54);
   sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
-  txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4174]);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
   w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, w.win2);
   d2_SetObjWidth(w.bars[2], d2_Wins[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[2], 0x54);
   sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
-  txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4175]);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
   w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, w.win2);
   d2_SetObjWidth(w.bars[3], d2_Wins[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[3], 0x54);
@@ -4354,26 +4361,27 @@ void ai_AlchemistWindow(AIBLD *obj) {
       d2_SetObjFont(t, 0x53);
       d2_Objs[t].centred = 1;
       d2_Objs[t].w = 0xc8;
-      txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
-      w.extra = d2_WinCreateSlider(0x14a, 0xbe, 0xc5, txt_Ptrs[0x42f9], w.win2);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+      w.extra = d2_WinCreateSlider(
+          0x14a, 0xbe, 0xc5, txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], w.win2);
       d2_SetObjWidth(w.extra, d2_Wins[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.extra, 0x54);
-      txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4172]);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
       w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, w.win2);
       d2_SetObjWidth(w.bars[0], d2_Wins[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[0], 0x54);
       sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
-      txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4173]);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
       w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, w.win2);
       d2_SetObjWidth(w.bars[1], d2_Wins[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[1], 0x54);
       sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
-      txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4174]);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
       w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, w.win2);
       d2_SetObjWidth(w.bars[2], d2_Wins[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[2], 0x54);
       sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
-      txt_Format(line, (intptr_t)"%s", txt_Ptrs[0x4175]);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
       w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, w.win2);
       d2_SetObjWidth(w.bars[3], d2_Wins[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[3], 0x54);

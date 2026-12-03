@@ -1375,7 +1375,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
   } else if (w->id == 0x15e || w->id == 0x160) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
-      sv_SetStatusText(txt_Ptrs[TXT_WEAPON_EMPTY_15E]);
+      sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_MUNITION]);
       return -1;
     }
     order.charId = ch->netId;
@@ -1386,7 +1386,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
   } else if (w->id == 0x174) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
-      sv_SetStatusText(txt_Ptrs[TXT_WEAPON_EMPTY_174]);
+      sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_BOMBEN]);
       return -1;
     }
     order.charId = ch->netId;
@@ -1397,7 +1397,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
   } else if (w->id == 0x176) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
-      sv_SetStatusText(txt_Ptrs[TXT_WEAPON_EMPTY_176]);
+      sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_GRANATEN]);
       return -1;
     }
     order.stateArg = 0;
@@ -1534,7 +1534,7 @@ void cm_OrderWait(CMCUTINFO *rec, AICHAR *c) {
 /* 0x4d0570, the order of a mouse click (dm_L.lup) for the character c of the cutscene record rec (CMCUTINFO): on a
    character's body (D3OBJECT.kind 2) an attack (cm_OrderAttack) when it is not in c's building or shift is down; on
    "sp_ESCAPE" cm_OrderEscape, on "sp_CONQUER.." cm_OrderConquer, on "WARE.." cm_OrderWare; with nothing picked the ground
-   cell under the pointer (d3sm_Pick) is sent in state 1 (stateArg / x), else TXT_CLICK_NO_GROUND is shown. Returns 1 when
+   cell under the pointer (d3sm_Pick) is sent in state 1 (stateArg / x), else TXT_K_WEITERE_MELDUNGEN_NOT_VALID is shown. Returns 1 when
    an order was given */
 char cm_OrderClick(CMCUTINFO *rec, AICHAR *c) {
   char ret = 0;
@@ -1577,7 +1577,7 @@ char cm_OrderClick(CMCUTINFO *rec, AICHAR *c) {
         cm_SendCutEntry(rec->playerId, &order);
         ret = 1;
       } else
-        sv_SetStatusText(txt_Ptrs[TXT_CLICK_NO_GROUND]);
+        sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_NOT_VALID]);
     }
   }
   return ret;
@@ -3308,7 +3308,7 @@ int cm_LootList(int x, int y, int mode) {
       d2_Objs[t].w = 0x50;
       d2_Objs[t].centred = 1;
       sprintf(buf, "%i ", q->count);
-      strcat(buf, txt_Ptrs[TXT_AMOUNT_UNIT]);
+      strcat(buf, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
       d2_SetObjText(t, buf);
       t2 = d2_CreateWinText(px - 0x10, py + 0x34, ch_EmptyName, d2_LastWindow);
       d2_Objs[t2].font = 0x56;
@@ -3808,7 +3808,8 @@ void cm_FightEndDialog(G28REC *a) {
           cnt = (int)(((double)(cm_Random(0x14) + 0x50) * 0.01) * q->count);
           if (cnt < 1)
             cnt = 1;
-          sprintf(tmp, "%i %s$A", cnt, txt_Ptrs[TXT_OBJECT_NAMES + 2 * q->id]);
+          sprintf(tmp, "%i %s$A", cnt,
+                  txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id]);
           strcat(tc, tmp);
           if (ai_Chars[ai_PlayerId].netId == cm_FightOwner)
             cm_SendExSellObject(obj->objId, ob->objId, q->id, cnt, ai_OwnPlayer,
@@ -3921,7 +3922,8 @@ void cm_FightEndDialog(G28REC *a) {
           n = (int)(((double)(cm_Random(0x14) + 0x50) * 0.01) * q->count);
           if (n < 1)
             n = 1;
-          sprintf(tmp, "%i %s$A", n, txt_Ptrs[TXT_OBJECT_NAMES + 2 * q->id]);
+          sprintf(tmp, "%i %s$A", n,
+                  txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id]);
           strcat(tc, tmp);
           if (ai_Chars[ai_PlayerId].netId == cm_FightOwner)
             cm_SendExSellObject(obj->objId, p->objId, q->id, n, ai_OwnPlayer,
@@ -4004,25 +4006,25 @@ int cm_CheckFight(G28REC *a) {
     return 0;
   if (a->fight.flags & 1) {
     txt_Format(buf, 0x11e0, cb->id);
-    strcat(buf, txt_Ptrs[0x11e2]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_TRANSPORT_DORTHIN]);
     cm_SendPartyNote(ca, a, buf, ch_EmptyName);
     txt_Format(buf, 0x11e1, ca->id);
-    strcat(buf, txt_Ptrs[0x11e2]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_TRANSPORT_DORTHIN]);
     cm_SendPartyNote(cb, a, buf, ch_EmptyName);
   } else if (a->fight.flags & 2) {
     role = cm_FightRole(gm_FindBuildingById(a->fight.attackerBld));
     txt_Format(buf, 0x11e3, role + 0x1125, cb->id, place);
-    strcat(buf, txt_Ptrs[0x11e5]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
     cm_SendPartyNote(ca, a, buf, ch_EmptyName);
     txt_Format(buf, 0x11e4, ca->id, role + 0x1125, place);
-    strcat(buf, txt_Ptrs[0x11e5]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
     cm_SendPartyNote(cb, a, buf, ch_EmptyName);
   } else if (a->fight.flags & 4) {
     txt_Format(buf, 0x11e6, cb->id);
-    strcat(buf, txt_Ptrs[0x11e8]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_PATROL_DORTHIN]);
     cm_SendPartyNote(ca, a, buf, ch_EmptyName);
     txt_Format(buf, 0x11e7, ca->id);
-    strcat(buf, txt_Ptrs[0x11e8]);
+    strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_PATROL_DORTHIN]);
     cm_SendPartyNote(cb, a, buf, ch_EmptyName);
   }
   return 1;
@@ -4218,7 +4220,7 @@ void cm_FightFrame(CMCUTINFO *r) {
     sv_PopRequest = 1;
 }
 /* 0x4d6a50, builds the fight UI: the form "cutscenes\combat" (cm_FightForm), the button cm_FightButton (text
-   TXT_FIGHT_BUTTON) and the bar cm_FightTimeBar at the bottom, then the portrait boxes (0x4cfe70 / 0x4cfc10) */
+   TXT_K_WEITERE_MELDUNGEN_AUFGEBEN) and the bar cm_FightTimeBar at the bottom, then the portrait boxes (0x4cfe70 / 0x4cfc10) */
 
 void cm_BuildFightUI(CMCUTINFO *a) {
   int v, t;
@@ -4227,7 +4229,8 @@ void cm_BuildFightUI(CMCUTINFO *a) {
   cm_FightForm = v;
   d2_PlaceMainWindow(v, 3);
   d2_SetForm(v, 0);
-  t = d2_WinCreateSlider(0x10, 0xc, 0xbf, txt_Ptrs[TXT_FIGHT_BUTTON],
+  t = d2_WinCreateSlider(0x10, 0xc, 0xbf,
+                         txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_AUFGEBEN],
                          d2_LastWindow);
   cm_FightButton = t;
   d2_Objs[t].centred = 1;

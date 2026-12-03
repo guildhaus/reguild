@@ -1589,7 +1589,7 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
       he_ShowNews(to[i]->netId, -1, ai_NewsText, 1, 0x5fb,
                   "_NACHRICHTEN_ZIGEUNER_06");
   }
-  strcpy(ai_NewsText, txt_Ptrs[0x41ba]);
+  strcpy(ai_NewsText, txt_Ptrs[TXT_MN_BLUTRACHE_EVENT_OPFER]);
   if (n > 1) {
     last = n - 1;
     for (i = 0; i < 4; i++) {
@@ -1606,7 +1606,7 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
       strcat(ai_NewsText, line);
       done = 1;
     }
-    strcat(ai_NewsText, txt_Ptrs[0x41be]);
+    strcat(ai_NewsText, txt_Ptrs[TXT_MN_BLUTRACHE_EVENT_OPFER + 4]);
   } else {
     for (i = 0; i < 4; i++) {
       if (i >= 1)
@@ -1614,7 +1614,7 @@ void ai_GypsyDeliveryText(AICHAR *from, int n, AICHAR **to) {
       txt_Format(line, 0x41bb, to[i]->id);
       strcat(ai_NewsText, line);
     }
-    strcat(ai_NewsText, txt_Ptrs[0x41bd]);
+    strcat(ai_NewsText, txt_Ptrs[TXT_MN_BLUTRACHE_EVENT_OPFER + 3]);
   }
   he_ShowNews(from->netId, -1, ai_NewsText, 1, 0x5fb,
               "_NACHRICHTEN_ZIGEUNER_05");

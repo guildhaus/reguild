@@ -374,8 +374,8 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       e->grave->nameId = util_Random(0x5e) + 1;
       e->grave->year = ai_Time.year - util_Random(4) - 1;
       e->grave->sex = util_Random(2);
-      strncpy(e->grave->family, txt_Ptrs[TXT_FAMILY_NAMES + util_Random(0x95)],
-              0xf);
+      strncpy(e->grave->family,
+              txt_Ptrs[TXT_NACHNAMEN_DEUTSCH + util_Random(0x95)], 0xf);
       rec = gm_NameRecord(e->grave->sex, e->grave->nameId);
       e->grave->icon = 0xff;
       r = util_Random(4);
@@ -390,10 +390,10 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       } while (k != 0);
       if (e->grave->sex == 0)
         strncpy(e->grave->first,
-                txt_Ptrs[TXT_MALE_FIRST_NAMES + util_Random(0xbf)], 0xf);
+                txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)], 0xf);
       else
         strncpy(e->grave->first,
-                txt_Ptrs[TXT_FEMALE_FIRST_NAMES + util_Random(0x70)], 0xf);
+                txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)], 0xf);
     }
     return i;
   }

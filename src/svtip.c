@@ -1083,8 +1083,8 @@ void ai_BookmarkWindow(void) {
   sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(view, 1),
                          0x38, &down, &up, &bar);
   d2_SetForm(view, 3);
-  sv_ButtonRow(d2_LastWindow, 0, buttons, 2, txt_Ptrs[0x206b],
-               txt_Ptrs[0x206a]);
+  sv_ButtonRow(d2_LastWindow, 0, buttons, 2, txt_Ptrs[TXT_HTK_BELEGEN],
+               txt_Ptrs[TXT_HTK_LOESCHEN]);
   d2_ClearInput();
   do {
     if (rebuild) {
@@ -1112,8 +1112,8 @@ void ai_BookmarkWindow(void) {
           d2_Objs[t].w = 0x80;
           d2_Objs[t].font = 0x54;
         } else {
-          t = d2_CreateWinText(0x60, i * 0x38 + 9, txt_Ptrs[0x205d],
-                               d2_LastWindow);
+          t = d2_CreateWinText(0x60, i * 0x38 + 9,
+                               txt_Ptrs[TXT_HTK_NICHT_BELEGT], d2_LastWindow);
           d2_Objs[t].font = 0x53;
         }
         if (o != 0 && o->id != 0xfd) {
@@ -1215,7 +1215,7 @@ void ai_SaveScreenshot(void) {
   dd_Unlock();
   bmp_Save24(name, d2_ScreenW, d2_ScreenH, img);
   mem_Free(img);
-  sv_SetStatusText(txt_Ptrs[0x42fd]);
+  sv_SetStatusText(txt_Ptrs[TXT_SCREENSHOT]);
 }
 /* 0x589c90, the bookmark keys each frame: nothing on no key or while the panel flag is 1; F12 (0x58) opens the bookmark
    window, a bare function key selects its bookmark (ai_SelectBookmark), shift + a function key stores the current
@@ -1244,7 +1244,7 @@ void ai_ApplyOptions();
    0.5f); kb_Last 0 = none and the panel flag sv_QuickJump.panelFlag == 1 return at once; the key 0x1f takes a screenshot
    (0x589bc0), the key 0x10 runs ai_Quicksave while d2_FocusedInput is 0 and sv_FrameMask has no 0x10000; then the
    ai_GameFlags byte: bit 2 (the network game) - with bit 0x10 (the host) the keys 0x4e / 0x4a only raise / lower
-   cm_SpeedLevel (cm_RaiseSpeedLevel / cm_LowerSpeedLevel), without it they show the status text TXT_SPEED_HOST_ONLY;
+   cm_SpeedLevel (cm_RaiseSpeedLevel / cm_LowerSpeedLevel), without it they show the status text TXT_NET_GAME_SPEED;
    without bit 2 they raise / lower and step the speed between 0 and 4 * 40 by 40, then ai_ApplyOptions applies it
    (kb_Last is read once more after each call) */
 void ai_SpeedKeys(void) {
@@ -1296,7 +1296,7 @@ void ai_SpeedKeys(void) {
     }
   } else {
     if (key == 0x4e || key == 0x4a)
-      sv_SetStatusText(txt_Ptrs[TXT_SPEED_HOST_ONLY]);
+      sv_SetStatusText(txt_Ptrs[TXT_NET_GAME_SPEED]);
   }
 }
 

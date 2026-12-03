@@ -812,8 +812,8 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   for (i = 0; i < 5; i++)
     c->skills[i] = (unsigned char)(util_Random(0x40) + 0x54);
   c->sex = 0;
-  strcpy(c->first, txt_Ptrs[TXT_ALCHEMIST_FIRST_NAMES + m->x]);
-  strcpy(c->family, txt_Ptrs[TXT_ALCHEMIST_FAMILY_NAMES + m->y]);
+  strcpy(c->first, txt_Ptrs[TXT_AHM_VN_BEGIN + m->x]);
+  strcpy(c->family, txt_Ptrs[TXT_AHM_NN_BEGIN + m->y]);
   c->f01c = 1000.0f;
   v = util_RandomSq();
   c->f020 = 12.0f;

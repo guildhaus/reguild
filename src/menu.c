@@ -131,7 +131,7 @@ void d2_SetObjFont(int obj, int font); /* 0x4760b0 */
 /* 0x5d34b0, the file selector window "menu\fileselector": lists the files of dir with the extension ext
    (ai_ListFiles, up to 32) under the caption, with their count. With bit 0 of flags a click on a file writes
    "<dir>\<name><ext>" into out and returns 1; without it the click puts the name into the name input
-   (preset TXT_DEFAULT_FILE_NAME) and the button 0x1ccc writes the input's name into out and returns 1. A right
+   (preset TXT_OPTIONEN_FILESELECTOR_NEW1) and the button 0x1ccc writes the input's name into out and returns 1. A right
    click leaves (0). mask is the frame pump's mask (sv_RunFrame) */
 int ai_FilePickWindow(unsigned mask, int flags, char *caption, char *dir,
                       char *ext, char *out) {
@@ -169,7 +169,7 @@ int ai_FilePickWindow(unsigned mask, int flags, char *caption, char *dir,
     okBtn = d2_GetWinObj(win, 3, io_PrintText(0x1ccc));
     d2_SetForm(win, 0);
     input = d2_GetWinObj(win, 0, 0);
-    d2_SetObjValue(input, txt_Ptrs[TXT_DEFAULT_FILE_NAME]);
+    d2_SetObjValue(input, txt_Ptrs[TXT_OPTIONEN_FILESELECTOR_NEW1]);
   }
   d2_SetForm(win, 1);
   for (i = 0; i < n; i++) {
@@ -507,14 +507,14 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
     io_PrintText(0x1cc6, (hdr.char09 ? 0x11e : 0x114) + hdr.char0d,
                  hdr.charText1, (hdr.char09 ? 0x18f : 0x130) + hdr.char164,
                  (hdr.char09 ? 0x27b : 0x253) + hdr.char166, timebuf,
-                 txt_Ptrs[TXT_DIFFICULTY_TEXTS + hdr.difficulty]);
+                 txt_Ptrs[TXT_OPTIONEN_STUFEN_SCHWIERIGKEIT + hdr.difficulty]);
   }
   memset(ai_ScreenImage, 0, 0x9600);
   for (i = 0; i < 0x10; i++) {
     if (slots[i].win != -1)
       continue;
     memset(&req, 0, 0x210);
-    sprintf(req.name, txt_Ptrs[TXT_EMPTY_SLOT_NAME_FORMAT], i);
+    sprintf(req.name, txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_SLOT_INFO_LEER + 1], i);
     slot = ai_RegisterSaveSlot(0x10, slots, i, &req);
     if (slot == -1)
       continue;
@@ -583,8 +583,10 @@ int ai_LoadGameWindow(void) {
              (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
                                         &d2_Wins[slots[i].win]))) {
           if (ai_GameState == 0 ||
-              ai_MessageBox((intptr_t)txt_Ptrs[TXT_LOAD_GAME_CONFIRM], 0x101) !=
-                  0) {
+              ai_MessageBox(
+                  (intptr_t)
+                      txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_SICHERHEITS_ABFRAGE],
+                  0x101) != 0) {
             sprintf(path, "Gamedata\\Saves\\%s.SAV", slots[i].req.name);
             strcpy(main_NetSaveName, path);
             ai_GameFlags = 10;
@@ -642,8 +644,10 @@ int ai_JoinGameWindow(void) {
              (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
                                         &d2_Wins[slots[i].win]))) {
           if (ai_GameState == 0 ||
-              ai_MessageBox((intptr_t)txt_Ptrs[TXT_LOAD_GAME_CONFIRM], 0x101) !=
-                  0) {
+              ai_MessageBox(
+                  (intptr_t)
+                      txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_SICHERHEITS_ABFRAGE],
+                  0x101) != 0) {
             strcpy(main_NetSaveName, slots[i].req.name);
             sv_PopRequest = 1;
             ret = 1;
@@ -1262,8 +1266,8 @@ int ai_HasQuicksavePlayer(void) {
    0x657c7)), takes the screenshot (ai_Screenshot 0x5d7160), sets the save slot (ls_SaveSlot = 1),
    writes the save (ls_SaveGame 0x5190b0: "Gamedata\Saves\Quicksave.SAV" 0x62db54, "Quicksave"
    0x62db74, 1) and clears the status text (ch_EmptyName 0x631090). In a network game (bit 2): without
-   bit 4 it shows TXT_QUICK_SAVE_DISABLED; when ai_HasQuicksavePlayer finds no saveable player it
-   shows TXT_QUICK_SAVE_NO_PLAYER; otherwise it sends the 0xf request (CMQUICKSAVE: slot 1, name
+   bit 4 it shows TXT_OPTIONEN_NETZWERK_STATUS_SERVER_ONLY; when ai_HasQuicksavePlayer finds no saveable player it
+   shows TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE; otherwise it sends the 0xf request (CMQUICKSAVE: slot 1, name
    "QUICKSAVE" 0x624528) through cm_SendExSysMessage, then waits for the message slot to change
    (cm_GetSlotState) while pumping the net (sv_PumpNet 0x52fe00). Void; the callers ignore the result. */
 
@@ -1276,11 +1280,11 @@ void ai_Quicksave(void) {
   flags = ai_GameFlags;
   if ((flags & 4) != 0) {
     if ((flags & 0x10) == 0) {
-      sv_SetStatusText(txt_Ptrs[TXT_QUICK_SAVE_DISABLED]);
+      sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SERVER_ONLY]);
       return;
     }
     if (ai_HasQuicksavePlayer() == 0) {
-      sv_SetStatusText(txt_Ptrs[TXT_QUICK_SAVE_NO_PLAYER]);
+      sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE]);
       return;
     }
     memset(&rec, 0, sizeof(rec));
@@ -1309,7 +1313,7 @@ void ai_Quicksave(void) {
 /* 0x5d7530, saves a network game (0x237 B): saveName is the file name under Gamedata/network, name the
    save name recorded in the header. sv_FrameMask gets 0x20000 and the 8 acknowledgement slots cm_SaveAcks
    are cleared; only in a network game (ai_GameFlags bit 2): the other players are told the status text
-   TXT_SAVE_WAIT (sv_BroadcastText), the player count (kind 6 / 7 records with an id) goes into
+   TXT_OPTIONEN_NETZWERK_STATUS_SAVE (sv_BroadcastText), the player count (kind 6 / 7 records with an id) goes into
    ai_NumPlayers, name into ls_SavePath, ls_SaveSlot takes the requested slot cm_RequestedSaveSlot, the
    standard city screen is shown, then a .SAV file is created with the save header (flag 5) and read back
    to hash the header's 0x78 bytes (util_Hash). The hash and the local player's netId (ai_Chars) go into
@@ -1332,7 +1336,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
     cm_SaveAcks[i][0] = -1;
   if ((ai_GameFlags & 4) == 0)
     return;
-  sv_BroadcastText(sv_FrameMask, txt_Ptrs[TXT_SAVE_WAIT]);
+  sv_BroadcastText(sv_FrameMask, txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SAVE]);
   ai_NumPlayers = 0;
   for (i = 0; i < 768; i++) {
     c = &ai_Chars[i];
@@ -1367,7 +1371,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
       sv_PumpNet();
     } while (n < ai_NumPlayers);
   }
-  sv_BroadcastText(sv_FrameMask, txt_Ptrs[TXT_SAVE_WAIT]);
+  sv_BroadcastText(sv_FrameMask, txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_SAVE]);
   sprintf(path, "Gamedata\\network\\%s.SRV", saveName);
   ls_SaveGame(path, name, 6);
   sprintf(path, "Gamedata\\network\\%s.SAV", saveName);
@@ -1420,8 +1424,8 @@ void ai_OptionsMenu(void) {
   sv_FitForm(d2_LastWindow);
   sv_ResetScreenClip();
   d2_SetForm(0, 0);
-  id0 = ai_MenuButton(0, txt_Ptrs[TXT_LOAD_GAME], d2_LastWindow);
-  id1 = ai_MenuButton(1, txt_Ptrs[TXT_SAVE_GAME], d2_LastWindow);
+  id0 = ai_MenuButton(0, txt_Ptrs[TXT_OPTIONEN_MENUE_LOAD], d2_LastWindow);
+  id1 = ai_MenuButton(1, txt_Ptrs[TXT_OPTIONEN_MENUE_SAVE], d2_LastWindow);
   if ((ai_GameFlags & 4) != 0) {
     d2_SetObjEnabled(id0, 0);
     if ((ai_GameFlags & 0x10) == 0)
@@ -1433,13 +1437,13 @@ void ai_OptionsMenu(void) {
     d2_SetObjEnabled(id1, 0);
   }
   sv_MenuOpen = 1;
-  id2 = ai_MenuButton(2, txt_Ptrs[TXT_GAME_OPTIONS], d2_LastWindow);
-  id3 = ai_MenuButton(3, txt_Ptrs[TXT_GFX_OPTIONS], d2_LastWindow);
-  id4 = ai_MenuButton(4, txt_Ptrs[TXT_SFX_OPTIONS], d2_LastWindow);
-  id5 = ai_MenuButton(5, txt_Ptrs[TXT_LEAVE_GAME], d2_LastWindow);
+  id2 = ai_MenuButton(2, txt_Ptrs[TXT_OPTIONEN_MENUE_GAME], d2_LastWindow);
+  id3 = ai_MenuButton(3, txt_Ptrs[TXT_OPTIONEN_MENUE_GFX], d2_LastWindow);
+  id4 = ai_MenuButton(4, txt_Ptrs[TXT_OPTIONEN_MENUE_SFX], d2_LastWindow);
+  id5 = ai_MenuButton(5, txt_Ptrs[TXT_OPTIONEN_MENUE_EXIT], d2_LastWindow);
   if ((ai_GameFlags & 4) == 0)
     tb_Paused = 1;
-  id7 = ai_MenuButton(7, txt_Ptrs[TXT_BACK], d2_LastWindow);
+  id7 = ai_MenuButton(7, txt_Ptrs[TXT_OPTIONEN_MENUE_ZURUECK], d2_LastWindow);
   group = d2_CreateRadioGroup(7, id0, id1, id2, id3, id4, id5, id7);
   msx_SetAmbVolume(0);
   saved = snd_AmbientOn;
@@ -1584,12 +1588,14 @@ int ai_SaveOptionWindow(int *image) {
             break;
           }
           if (exists == 0 ||
-              ai_MessageBox((intptr_t)txt_Ptrs[TXT_SAVE_OVERWRITE], 0x101) !=
-                  0) {
+              ai_MessageBox(
+                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
+                  0x101) != 0) {
             sprintf(name, "Gamedata/saves/GILDE_SAVEGAME_%i.SAV", i);
             memcpy(ai_ScreenImage, image, 0x9600);
             ls_SaveSlot = i;
-            view = sv_OpenMessageBox((intptr_t)txt_Ptrs[TXT_SAVE_PROGRESS], 0);
+            view = sv_OpenMessageBox(
+                (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_WARTEN], 0);
             ls_SaveGame(name, slots[i].req.title, 1);
             d2_CloseView(view);
             sv_PopRequest = 1;
@@ -1660,10 +1666,11 @@ int ai_SaveNameWindow(int *image) {
             break;
           }
           if (exists == 0 ||
-              ai_MessageBox((intptr_t)txt_Ptrs[TXT_SAVE_OVERWRITE], 0x101) !=
-                  0) {
+              ai_MessageBox(
+                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
+                  0x101) != 0) {
             if (ai_HasQuicksavePlayer() == 0) {
-              sv_SetStatusText(txt_Ptrs[TXT_QUICK_SAVE_NO_PLAYER]);
+              sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE]);
             } else {
               memset(&rec, 0, sizeof rec);
               rec.slot = i;
@@ -1731,43 +1738,58 @@ void ai_OptionsGfxScreen(void) {
     mode = 2;
   d2_SetObjValue(res, 0, mode, ai_GfxResolution.word & 0xff);
   d2_SetSliderFlags(res, 0x82);
-  d2_SetLabel(res, txt_Ptrs[0x1c67]);
-  d2_SetList(res, 3, txt_Ptrs[0x1c73], txt_Ptrs[0x1c74], txt_Ptrs[0x1c75]);
+  d2_SetLabel(res, txt_Ptrs[TXT_OPTIONEN_GFX]);
+  d2_SetList(res, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN_RES],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 2]);
   d2_SetObjValue(obj1, 0, 2, ai_GfxDetail);
   d2_SetSliderFlags(obj1, 0x82);
-  d2_SetLabel(obj1, txt_Ptrs[0x1c68]);
-  d2_SetList(obj1, 3, txt_Ptrs[0x1c70], txt_Ptrs[0x1c71], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj1, txt_Ptrs[TXT_OPTIONEN_GFX + 1]);
+  d2_SetList(obj1, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   d2_SetObjValue(obj2, 0, 2, ai_GfxTextureScale);
   d2_SetSliderFlags(obj2, 0x82);
-  d2_SetLabel(obj2, txt_Ptrs[0x1c69]);
-  d2_SetList(obj2, 3, txt_Ptrs[0x1c70], txt_Ptrs[0x1c71], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj2, txt_Ptrs[TXT_OPTIONEN_GFX + 2]);
+  d2_SetList(obj2, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   d2_SetObjValue(obj3, 0, 2, ai_GfxFloorLod);
   d2_SetSliderFlags(obj3, 0x82);
-  d2_SetLabel(obj3, txt_Ptrs[0x1c6a]);
-  d2_SetList(obj3, 3, txt_Ptrs[0x1c70], txt_Ptrs[0x1c71], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj3, txt_Ptrs[TXT_OPTIONEN_GFX + 3]);
+  d2_SetList(obj3, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   d2_SetObjValue(obj4, 0, 1, ai_GfxFloor);
   d2_SetSliderFlags(obj4, 0x82);
-  d2_SetLabel(obj4, txt_Ptrs[0x1c6b]);
-  d2_SetList(obj4, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(obj4, txt_Ptrs[TXT_OPTIONEN_GFX + 4]);
+  d2_SetList(obj4, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_SetObjValue(obj5, 0, 1, ai_GfxLodHandling);
   d2_SetSliderFlags(obj5, 0x82);
-  d2_SetLabel(obj5, txt_Ptrs[0x1c6c]);
-  d2_SetList(obj5, 2, txt_Ptrs[0x1c70], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj5, txt_Ptrs[TXT_OPTIONEN_GFX + 5]);
+  d2_SetList(obj5, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   d2_SetObjValue(obj6, 0, 2, ai_GfxShadowDetail);
   d2_SetSliderFlags(obj6, 0x82);
-  d2_SetLabel(obj6, txt_Ptrs[0x1c6d]);
-  d2_SetList(obj6, 3, txt_Ptrs[0x1c70], txt_Ptrs[0x1c71], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj6, txt_Ptrs[TXT_OPTIONEN_GFX + 6]);
+  d2_SetList(obj6, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   d2_SetObjValue(obj7, 0x32, 100, 100 - (ai_GfxFog.word & 0xff));
   d2_SetSliderFlags(obj7, 0x882);
-  d2_SetLabel(obj7, txt_Ptrs[0x1c6e]);
+  d2_SetLabel(obj7, txt_Ptrs[TXT_OPTIONEN_GFX + 7]);
   d2_SetObjValue(obj8, 0, 2, ai_GfxCameraLimits);
   d2_SetSliderFlags(obj8, 0x82);
-  d2_SetLabel(obj8, txt_Ptrs[0x1c6f]);
-  d2_SetList(obj8, 3, txt_Ptrs[0x1c70], txt_Ptrs[0x1c71], txt_Ptrs[0x1c72]);
+  d2_SetLabel(obj8, txt_Ptrs[TXT_OPTIONEN_GFX + 8]);
+  d2_SetList(obj8, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
   if (ai_GameState != 0)
     d2_EnableObject(res, 0);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x1ca2], txt_Ptrs[0x1ca3]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
@@ -1841,23 +1863,27 @@ void ai_OptionsSfxScreen(void) {
   freq = d2_GetWinObj(form, 1, 4);
   d2_SetObjValue(master, 0, 0x7f, ai_SoundOptions.masterVolume);
   d2_SetSliderFlags(master, 0x882);
-  d2_SetLabel(master, txt_Ptrs[0x1c91]);
+  d2_SetLabel(master, txt_Ptrs[TXT_OPTIONEN_SFX]);
   d2_SetObjValue(sfx, 0, 0x7f, ai_SoundOptions.sfxVolume);
   d2_SetSliderFlags(sfx, 0x882);
-  d2_SetLabel(sfx, txt_Ptrs[0x1c92]);
+  d2_SetLabel(sfx, txt_Ptrs[TXT_OPTIONEN_SFX + 1]);
   d2_SetObjValue(msx, 0, 0x7f, ai_SoundOptions.msxVolume);
   d2_SetSliderFlags(msx, 0x882);
-  d2_SetLabel(msx, txt_Ptrs[0x1c93]);
+  d2_SetLabel(msx, txt_Ptrs[TXT_OPTIONEN_SFX + 2]);
   d2_SetObjValue(speech, 0, 0x7f, ai_SoundOptions.voiceVolume);
   d2_SetSliderFlags(speech, 0x882);
-  d2_SetLabel(speech, txt_Ptrs[0x1c94]);
+  d2_SetLabel(speech, txt_Ptrs[TXT_OPTIONEN_SFX + 3]);
   d2_SetObjValue(freq, 0, 4, ai_SoundOptions.msxFreq & 0xff);
   d2_SetSliderFlags(freq, 0x82);
-  d2_SetLabel(freq, txt_Ptrs[0x1c95]);
-  d2_SetList(freq, 5, txt_Ptrs[0x1c87], txt_Ptrs[0x1c88], txt_Ptrs[0x1c89],
-             txt_Ptrs[0x1c8a], txt_Ptrs[0x1c8b]);
+  d2_SetLabel(freq, txt_Ptrs[TXT_OPTIONEN_SFX + 4]);
+  d2_SetList(freq, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 2],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 3],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 4]);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x1ca2], txt_Ptrs[0x1ca3]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
@@ -1937,49 +1963,59 @@ void ai_OptionsGameScreen(void) {
   help = d2_GetWinObj(form, 1, 12);
   d2_SetObjValue(speed, 0, 0xa0, ai_OptionSpeed);
   d2_SetSliderFlags(speed, 0x882);
-  d2_SetLabel(speed, txt_Ptrs[0x1c96]);
+  d2_SetLabel(speed, txt_Ptrs[TXT_OPTIONEN_GAME]);
   d2_SetObjValue(mouse, 0, 0x1f4, ai_OptionMouseSpeed);
   d2_SetSliderFlags(mouse, 0x882);
-  d2_SetLabel(mouse, txt_Ptrs[0x1c97]);
+  d2_SetLabel(mouse, txt_Ptrs[TXT_OPTIONEN_GAME + 1]);
   d2_SetObjValue(scroll, 0, 100, ai_OptionScrollSpeed);
   d2_SetSliderFlags(scroll, 0x882);
-  d2_SetLabel(scroll, txt_Ptrs[0x1c98]);
+  d2_SetLabel(scroll, txt_Ptrs[TXT_OPTIONEN_GAME + 2]);
   d2_SetObjValue(camera, 0, 100, ai_OptionCameraSpeed);
   d2_SetSliderFlags(camera, 0x882);
-  d2_SetLabel(camera, txt_Ptrs[0x1c99]);
+  d2_SetLabel(camera, txt_Ptrs[TXT_OPTIONEN_GAME + 3]);
   d2_SetObjValue(sw0, 0, 1, ai_GameSwitches.word & 0xff);
   d2_SetSliderFlags(sw0, 0x82);
-  d2_SetLabel(sw0, txt_Ptrs[0x1c9a]);
-  d2_SetList(sw0, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(sw0, txt_Ptrs[TXT_OPTIONEN_GAME + 4]);
+  d2_SetList(sw0, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_EnableObject(sw0, 0);
   d2_SetObjValue(sw2, 0, 1, ai_GameSwitches.byte[2]);
   d2_SetSliderFlags(sw2, 0x82);
-  d2_SetLabel(sw2, txt_Ptrs[0x1c9b]);
-  d2_SetList(sw2, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(sw2, txt_Ptrs[TXT_OPTIONEN_GAME + 5]);
+  d2_SetList(sw2, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_SetObjValue(sw3, 0, 1, ai_GameSwitches.byte[3]);
   d2_SetSliderFlags(sw3, 0x82);
-  d2_SetLabel(sw3, txt_Ptrs[0x1c9c]);
-  d2_SetList(sw3, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(sw3, txt_Ptrs[TXT_OPTIONEN_GAME + 6]);
+  d2_SetList(sw3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_SetObjValue(panel, 0, 4, ai_GamePanel.word & 0xff);
   d2_SetSliderFlags(panel, 0x82);
-  d2_SetLabel(panel, txt_Ptrs[0x1c9d]);
-  d2_SetList(panel, 5, txt_Ptrs[0x1c76], txt_Ptrs[0x1c77], txt_Ptrs[0x1c78],
-             txt_Ptrs[0x1c79], txt_Ptrs[0x1c7a]);
+  d2_SetLabel(panel, txt_Ptrs[TXT_OPTIONEN_GAME + 7]);
+  d2_SetList(panel, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 2],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 3],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 4]);
   d2_SetObjValue(panel1, 0, 1, ai_GamePanel.byte[1]);
   d2_SetSliderFlags(panel1, 0x82);
-  d2_SetLabel(panel1, txt_Ptrs[0x1c9e]);
-  d2_SetList(panel1, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(panel1, txt_Ptrs[TXT_OPTIONEN_GAME + 8]);
+  d2_SetList(panel1, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_EnableObject(panel1, 0);
   d2_SetObjValue(help, 0, 1, ai_OptionPanelHelp.word & 0xff);
   d2_SetSliderFlags(help, 0x82);
-  d2_SetLabel(help, txt_Ptrs[0x1ca1]);
-  d2_SetList(help, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(help, txt_Ptrs[TXT_OPTIONEN_GAME + 11]);
+  d2_SetList(help, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_SetObjValue(panel3, 0, 1, ai_GamePanel.byte[3]);
   d2_SetSliderFlags(panel3, 0x82);
-  d2_SetLabel(panel3, txt_Ptrs[0x1ca0]);
-  d2_SetList(panel3, 2, txt_Ptrs[0x1c7b], txt_Ptrs[0x1c7c]);
+  d2_SetLabel(panel3, txt_Ptrs[TXT_OPTIONEN_GAME + 10]);
+  d2_SetList(panel3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x1ca2], txt_Ptrs[0x1ca3]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
@@ -2121,7 +2157,7 @@ void d2_SetCaption(
 /* 0x5d7f10, the message filter window "menu\messagefilter" 0x62dbc8 (390 B), opened from the message
    box's menu: the nine message kinds 0x605 .. 0x60d become a column of checkbox rows (d2_WinOpenPic
    0x4731d0 at x 8, y i * 0x1c + 10, the picture i + 0x605, on the window 0x6ed938): each row is a
-   checkbox (checkable and interactive), gets the font 0x55 and the caption TXT_MESSAGE_FILTER_TEXTS + i,
+   checkbox (checkable and interactive), gets the font 0x55 and the caption TXT_OPTIONEN_MESSAGE_FILTER_BEZEICHNUNG + i,
    a 0x78 x 0x1e text box (picW, captionX 0x1e, captionY 3) and is checked while the kind is not
    filtered (he_IsMessageKindFiltered 0x575640). The screen is pumped (sv_RunFrame 0x5309a0 (this,
    0x677c7)) until the pump returns 0; a mouse event / the key 1 closes it (sv_PopRequest 0x6f22a0)
@@ -2142,7 +2178,7 @@ void ai_MessageFilterScreen(void) {
     d2_Objs[id].checkable = 1;
     d2_Objs[id].interactive = 1;
     d2_SetObjFont(id, 0x55);
-    d2_SetCaption(id, txt_Ptrs[TXT_MESSAGE_FILTER_TEXTS + i]);
+    d2_SetCaption(id, txt_Ptrs[TXT_OPTIONEN_MESSAGE_FILTER_BEZEICHNUNG + i]);
     d2_Objs[id].picW = 0x78;
     d2_Objs[id].captionX = 0x1e;
     d2_Objs[id].captionY = 3;
@@ -2236,17 +2272,18 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
 
 /* 0x5d8360, the tailor contact prompt (198 B), reached from the production-building contact
    listener 0x5d8420 (its contact_PLAUSCH branch): when the character's flags1cc (+0x1cc of
-   ai_Chars[ai_PlayerId]) has bit 0x20000, the message box 0x521150 shows TXT_TAILOR_BLOCKED
+   ai_Chars[ai_PlayerId]) has bit 0x20000, the message box 0x521150 shows TXT_MN_PLAUSCH_HALTEN_BEREITS_ANGEWENDET
    (flags 4) and the function returns. Otherwise sv_CheckMoney (the character, 1) asks whether its
    money covers the chat; when it does, a D3_ZEROed request record (0x50 bytes: +0 = 1, +4 = 0x400,
-   +0x10 = 6) goes through the amount menu ai_AmountMenu (the caption TXT_TAILOR_AMOUNT,
+   +0x10 = 6) goes through the amount menu ai_AmountMenu (the caption TXT_MN_PLAUSCH_HALTEN_2D_AUSWAHL,
    ch_EmptyName as the second text, the callback ai_TailorChatWindow). Ends with the camera follow
    sv_CameraFollow. Void; the two arguments the contact dispatch passes are not read. */
 void ai_TailorContact(AIBLD *building, AIOBJ *arg) {
   AMOUNTCFG req;
 
   if ((ai_Chars[ai_PlayerId].flags1cc & 0x20000) != 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[TXT_TAILOR_BLOCKED], 4);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_BEREITS_ANGEWENDET],
+                  4);
     return;
   }
   if (sv_CheckMoney(&ai_Chars[ai_PlayerId], 1) != 0) {
@@ -2255,7 +2292,7 @@ void ai_TailorContact(AIBLD *building, AIOBJ *arg) {
     req.mode = 0x400;
     req.kind = 6;
     /* clang-format off */
-    ai_AmountMenu(&req, txt_Ptrs[TXT_TAILOR_AMOUNT], ch_EmptyName, (int (*)(AICHAR *, int))ai_TailorChatWindow);  /* @original: a
+    ai_AmountMenu(&req, txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_2D_AUSWAHL], ch_EmptyName, (int (*)(AICHAR *, int))ai_TailorChatWindow);  /* @original: a
                                        void window as the int pick callback; the menu tests whatever eax holds */
     /* clang-format on */
   }
@@ -2287,24 +2324,23 @@ void ai_ProductionContact(AIBLD *building, AIOBJ *arg) {
   pump = sv_RunFrame(ai_ProductionContact, 0x67fff);
   while (pump != 0) {
     if ((ai_BuildingPerms & 0x200) != 0) {
-      schn =
-          sv_RegisterNamePlate("contact_PRODUKTION_SCHNEIDER",
-                               txt_Ptrs[TXT_CONTACT_PRODUCTION_TAILOR], 0x13);
-      roh =
-          sv_RegisterNamePlate("contact_ROHSTOFFE_SUCHEN_SCHNEIDER",
-                               txt_Ptrs[TXT_CONTACT_RAW_MATERIAL_SEARCH], 0x16);
-      plausch = sv_RegisterNamePlate("contact_PLAUSCH",
-                                     txt_Ptrs[TXT_CONTACT_CHAT], 0xc);
+      schn = sv_RegisterNamePlate(
+          "contact_PRODUKTION_SCHNEIDER",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_SCHNEIDER], 0x13);
+      roh = sv_RegisterNamePlate("contact_ROHSTOFFE_SUCHEN_SCHNEIDER",
+                                 txt_Ptrs[TXT_MN_KRAEUTER_INFOZEILE], 0x16);
+      plausch = sv_RegisterNamePlate(
+          "contact_PLAUSCH", txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_INFOZEILE], 0xc);
     }
     if ((ai_BuildingPerms & 0x400) != 0) {
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       trans = sv_RegisterNamePlate("contact_TRANSPORT",
-                                   txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
-      personal = sv_RegisterNamePlate(
-          "ob_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
+      personal = sv_RegisterNamePlate("ob_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0x16);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
     }
     if ((click = ai_ClickedObject) != 0) {
       if (click == lager) {
@@ -2336,8 +2372,8 @@ void ai_ProductionContact(AIBLD *building, AIOBJ *arg) {
    bodies. Move the listeners back into address order once those have their bodies. ---- */
 
 /* 0x5d9a80, the gypsy contact listener (97 B): building the gypsy building. contact_BLUTRACHE
-   0x62dce0 (TXT_CONTACT_BLOOD_REVENGE 0x144a884, 0x16) opens the blood revenge window 0x5d85e0
-   (ai_BloodRevengeWindow), contact_EHRERBIETUNG 0x62dcc8 (TXT_CONTACT_HOMAGE 0x144a9d8, 0x16) the
+   0x62dce0 (TXT_MN_BLUTRACHE_INFOZEILE 0x144a884, 0x16) opens the blood revenge window 0x5d85e0
+   (ai_BloodRevengeWindow), contact_EHRERBIETUNG 0x62dcc8 (TXT_MN_EHRERBIETUNG_INFOZEILE 0x144a9d8, 0x16) the
    homage window 0x5d95a0 (ai_HomageWindow), between sv_ReleaseNamePlates calls and the pump 0x5309a0
    (this function, 0x67fff). The clicked object (ai_ClickedObject) selects one of the plates. */
 void ai_GypsyContact(AIBLD *building) {
@@ -2349,9 +2385,10 @@ void ai_GypsyContact(AIBLD *building) {
   while (sv_RunFrame(ai_GypsyContact, 0x67fff) != 0) {
     if ((ai_BuildingPerms & 0x200) != 0) {
       blutrache = sv_RegisterNamePlate(
-          "contact_BLUTRACHE", txt_Ptrs[TXT_CONTACT_BLOOD_REVENGE], 0x16);
-      ehrerbietung = sv_RegisterNamePlate("contact_EHRERBIETUNG",
-                                          txt_Ptrs[TXT_CONTACT_HOMAGE], 0x16);
+          "contact_BLUTRACHE", txt_Ptrs[TXT_MN_BLUTRACHE_INFOZEILE], 0x16);
+      ehrerbietung =
+          sv_RegisterNamePlate("contact_EHRERBIETUNG",
+                               txt_Ptrs[TXT_MN_EHRERBIETUNG_INFOZEILE], 0x16);
     }
     clicked = ai_ClickedObject;
     if (clicked != 0) {
@@ -2363,7 +2400,7 @@ void ai_GypsyContact(AIBLD *building) {
   }
 }
 /* 0x5d9b20, the "Fluch wirken" (cast curse) contact listener (76 B): buildingArg the building.
-   contact_FLUCH_WIRKEN 0x62dcf4 (TXT_CONTACT_CURSE 0x144a8c0, 0x16) opens the curse window 0x5d8c90
+   contact_FLUCH_WIRKEN 0x62dcf4 (TXT_MN_FLUCH_WIRKEN_INFOZEILE 0x144a8c0, 0x16) opens the curse window 0x5d8c90
    (ai_CurseWindow) when its plate is the clicked object (ai_ClickedObject), between
    sv_ReleaseNamePlates calls and the pump 0x5309a0 (this function, 0x67fff). */
 
@@ -2377,15 +2414,15 @@ void ai_CurseContact(AIBLD *buildingArg) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_CurseContact, 0x67fff) != 0) {
     fluch = sv_RegisterNamePlate("contact_FLUCH_WIRKEN",
-                                 txt_Ptrs[TXT_CONTACT_CURSE], 0x16);
+                                 txt_Ptrs[TXT_MN_FLUCH_WIRKEN_INFOZEILE], 0x16);
     clicked = ai_ClickedObject;
     if (clicked != 0 && clicked == fluch)
       ai_CurseWindow(building);
   }
 }
 /* 0x5d9b90, the theatre / card game contact listener (127 B): building the building.
-   contact_THEATERSTUECK 0x62dd20 (TXT_CONTACT_THEATRE 0x144a98c, 0x16) opens the curse target picker
-   0x5d90e0 (ai_CurseTargetWindow), contact_KARTENSPIEL 0x62dd0c (TXT_CONTACT_CARD_GAME 0x144aa9c,
+   contact_THEATERSTUECK 0x62dd20 (TXT_MN_THEATERSTUECK_INFOZEILE 0x144a98c, 0x16) opens the curse target picker
+   0x5d90e0 (ai_CurseTargetWindow), contact_KARTENSPIEL 0x62dd0c (TXT_MN_KARTENSPIEL_INFOZEILE 0x144aa9c,
    0x16) the poker game 0x5da030 (ai_PokerGame), between sv_ReleaseNamePlates calls and the pump
    0x5309a0 (this function, 0x67fff). */
 
@@ -2397,10 +2434,11 @@ void ai_TheatreContact(AIBLD *building) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_TheatreContact, 0x67fff) != 0) {
     if ((ai_BuildingPerms & 0x200) != 0)
-      theater = sv_RegisterNamePlate("contact_THEATERSTUECK",
-                                     txt_Ptrs[TXT_CONTACT_THEATRE], 0x16);
+      theater =
+          sv_RegisterNamePlate("contact_THEATERSTUECK",
+                               txt_Ptrs[TXT_MN_THEATERSTUECK_INFOZEILE], 0x16);
     karten = sv_RegisterNamePlate("contact_KARTENSPIEL",
-                                  txt_Ptrs[TXT_CONTACT_CARD_GAME], 0x16);
+                                  txt_Ptrs[TXT_MN_KARTENSPIEL_INFOZEILE], 0x16);
     clicked = ai_ClickedObject;
     if (clicked != 0) {
       if (clicked == theater)
@@ -2445,7 +2483,8 @@ void ai_BloodRevengeWindow(AIBLD *building) {
   total = 0;
   tick = 0;
   if (ai_Chars[ai_PlayerId].flags1cc & 8) {
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x41b2], (intptr_t)txt_Ptrs[0x41b3],
+    sv_MessageBoxGreen((intptr_t)txt_Ptrs[TXT_MN_BLUTRACHE_UEBERSCHRIFT],
+                       (intptr_t)txt_Ptrs[TXT_MN_BLUTRACHE_BEREITS_ANGEWENDET],
                        0);
     return;
   }
@@ -2466,7 +2505,8 @@ void ai_BloodRevengeWindow(AIBLD *building) {
   rows[4].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) * 2 / 3 + 100;
   rows[4].y = 0xdc;
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x41b7], txt_Ptrs[0x41b8]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_BLUTRACHE_CMD],
+               txt_Ptrs[TXT_MN_BLUTRACHE_CMD + 1]);
   do {
     if (refresh != 0) {
       n = gm_BathObjectCount(building) + 1;
@@ -2549,8 +2589,9 @@ void ai_BloodRevengeWindow(AIBLD *building) {
             cfg.flags = 1;
             cfg.mode = 0x400;
             cfg.kind = 6;
-            rows[i].rec =
-                ai_AmountMenu(&cfg, txt_Ptrs[0x41b4 + (i != 0)], 0, 0);
+            rows[i].rec = ai_AmountMenu(
+                &cfg, txt_Ptrs[TXT_MN_BLUTRACHE_2D_AUSWAHL_OPFER + (i != 0)], 0,
+                0);
             sel[i] = rows[i].rec != 0 ? rows[i].rec->netId : -1;
             refresh = 1;
             break;
@@ -2597,8 +2638,9 @@ void ai_CurseWindow(AIBLD *building) {
 
   if (ai_Chars[ai_PlayerId].flags1cc & 0x10) {
     snd_PlayVoice(-7, 0, "RAUSWURF", -1);
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x41c1], (intptr_t)txt_Ptrs[0x41c2],
-                       0);
+    sv_MessageBoxGreen(
+        (intptr_t)txt_Ptrs[TXT_MN_FLUCH_WIRKEN_UEBERSCHRIFT],
+        (intptr_t)txt_Ptrs[TXT_MN_FLUCH_WIRKEN_BEREITS_ANGEWENDET], 0);
     return;
   }
   memset(&cfg, 0, sizeof(cfg));
@@ -2608,7 +2650,7 @@ void ai_CurseWindow(AIBLD *building) {
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  target = ai_AmountMenu(&cfg, txt_Ptrs[0x41c3], 0, 0);
+  target = ai_AmountMenu(&cfg, txt_Ptrs[TXT_MN_FLUCH_WIRKEN_2D_AUSWAHL], 0, 0);
   if (target == 0) {
     sv_CameraFollow();
     return;
@@ -2621,10 +2663,16 @@ void ai_CurseWindow(AIBLD *building) {
   d2_SetForm(form, 2);
   slider = d2_WinOpenSlider(0x57, 7, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 5, 0, 1);
-  d2_SetList(slider, 6, txt_Ptrs[0x41ca], txt_Ptrs[0x41cb], txt_Ptrs[0x41cc],
-             txt_Ptrs[0x41cd], txt_Ptrs[0x41ce], txt_Ptrs[0x41cf]);
+  d2_SetList(slider, 6, txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER],
+             txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER + 1],
+             txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER + 2],
+             txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER + 3],
+             txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER + 4],
+             txt_Ptrs[TXT_MN_FLUCH_WIRKEN_FLUECHE_SLIDER + 5]);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x41d8], txt_Ptrs[0x41d9]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2,
+               txt_Ptrs[TXT_MN_FLUCH_WIRKEN_CMD_FLUCH],
+               txt_Ptrs[TXT_MN_FLUCH_WIRKEN_CMD_FLUCH + 1]);
   do {
     char text[0x200];
 
@@ -2718,7 +2766,8 @@ void ai_CurseTargetWindow(AIBLD *building) {
   gm_CurseTargetCount(building);
   d2_SetObjValue(victim, 0, gm_CurseTargetCount(building) - 1, 0, 1);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x41f6], txt_Ptrs[0x41f7]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_THEATERSTUECK_CMD],
+               txt_Ptrs[TXT_MN_THEATERSTUECK_CMD + 1]);
   do {
     if (d3_Time > tick + 0x8c || d2_GetObjValue(victim) != value) {
       tick = d3_Time;
@@ -2806,8 +2855,9 @@ void ai_HomageWindow(AIBLD *building) {
     return;
   }
   if (ai_Chars[ai_PlayerId].flags1cc & 0x20) {
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x4207], (intptr_t)txt_Ptrs[0x4208],
-                       0);
+    sv_MessageBoxGreen(
+        (intptr_t)txt_Ptrs[TXT_MN_EHRERBIETUNG_UEBERSCHRIFT],
+        (intptr_t)txt_Ptrs[TXT_MN_EHRERBIETUNG_BEREITS_ANGEWENDET], 0);
     return;
   }
   memset(&cfg, 0, sizeof(cfg));
@@ -2817,7 +2867,7 @@ void ai_HomageWindow(AIBLD *building) {
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  target = ai_AmountMenu(&cfg, txt_Ptrs[0x4209], 0, 0);
+  target = ai_AmountMenu(&cfg, txt_Ptrs[TXT_MN_EHRERBIETUNG_2D_AUSWAHL], 0, 0);
   if (target == 0) {
     sv_CameraFollow();
     return;
@@ -2831,7 +2881,8 @@ void ai_HomageWindow(AIBLD *building) {
   slider = d2_WinOpenSlider(0x57, 7, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 2, 8, 2, 1);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x420c], txt_Ptrs[0x420d]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_EHRERBIETUNG_CMD],
+               txt_Ptrs[TXT_MN_EHRERBIETUNG_CMD + 1]);
   do {
     value = d2_GetObjValue(slider);
     d2_SetForm(form, 1);
@@ -2863,8 +2914,8 @@ void ai_HomageWindow(AIBLD *building) {
 }
 /* 0x5d9890, the gypsy group window "Locations\zigeuner\blutrache" form (661 B): the building is the gypsy house.
    Opens the form (the player bar sv_OpenPlayerBar first), shows the texts 0x41e7 / 0x41e6 / 0xed6 and a row of two buttons
-   (txt_Ptrs[0x41e8] / [0x41e9]). The right mouse button and the second button leave; the first button collects up to four
-   characters of the group selection (flag +0x188, ai_Selected): none shows the message box txt_Ptrs[0x41ea], otherwise the long message
+   (txt_Ptrs[TXT_MN_BETTELN_CMD] / [0x41e9]). The right mouse button and the second button leave; the first button collects up to four
+   characters of the group selection (flag +0x188, ai_Selected): none shows the message box txt_Ptrs[TXT_MN_BETTELN_NIEMAND_SELEKTIERT], otherwise the long message
    0xa1 (flags 1) is sent (cm_SendLongMessage) with the sender (the player's net id), the building id, the game clock and the net
    ids of the collected characters; the window then ends. The pump ends with d2_CloseView, the player bar close and the camera
    follow. Reasoned: the name and the purpose follow from the message contents (the building id, the clock, the chosen players),
@@ -2887,7 +2938,8 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
   io_PrintText((intptr_t)"$C");
   io_PrintText(0x41e7, 0x41e6, 0xed6);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[0x41e8], txt_Ptrs[0x41e9]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_BETTELN_CMD],
+               txt_Ptrs[TXT_MN_BETTELN_CMD + 1]);
   do {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
@@ -2912,7 +2964,8 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
           cm_SendLongMessage(&msg);
           sv_PopRequest = 1;
         } else {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x41ea], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_BETTELN_NIEMAND_SELEKTIERT],
+                        0);
         }
       } else if (d2_PointerObj == ids[1]) {
         sv_PopRequest = 1;
@@ -2952,21 +3005,24 @@ void ai_GypsyProductionContact(AIBLD *building) {
   pump = sv_RunFrame(ai_GypsyProductionContact, 0x67fff);
   while (pump != 0) {
     if ((ai_BuildingPerms & 0x200) != 0) {
-      zutaten = sv_RegisterNamePlate("contact_ZUTATEN_SUCHEN_ZIGEUNER",
-                                     txt_Ptrs[0x421d], 0x16);
-      transport = sv_RegisterNamePlate("contact_TRANSPORT",
-                                       txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
-      produktion = sv_RegisterNamePlate("contact_PRODUKTION_ZIGEUNER",
-                                        txt_Ptrs[0x1f76], 0x13);
+      zutaten = sv_RegisterNamePlate(
+          "contact_ZUTATEN_SUCHEN_ZIGEUNER",
+          txt_Ptrs[TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_INFOZEILE], 0x16);
+      transport = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
+      produktion =
+          sv_RegisterNamePlate("contact_PRODUKTION_ZIGEUNER",
+                               txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION], 0x13);
       lager = sv_RegisterNamePlate("contact_LAGER",
-                                   txt_Ptrs[TXT_CONTACT_STORAGE], 0xe);
-      betteln = sv_RegisterNamePlate("contact_BETTELN", txt_Ptrs[0x41e5], 0x2c);
+                                   txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
+      betteln = sv_RegisterNamePlate("contact_BETTELN",
+                                     txt_Ptrs[TXT_MN_BETTELN_INFOZEILE], 0x2c);
     }
     if ((ai_BuildingPerms & 0x400) != 0) {
-      personal = sv_RegisterNamePlate(
-          "contact_PERSONALBUCH", txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
+      personal = sv_RegisterNamePlate("contact_PERSONALBUCH",
+                                      txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meister = sv_RegisterNamePlate("contact_MEISTERBRIEF",
-                                     txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
+                                     txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
     }
     if (ai_ClickedObject != 0) {
       if ((ai_BuildingPerms & 0x200) != 0) {

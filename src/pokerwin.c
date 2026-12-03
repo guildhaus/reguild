@@ -205,9 +205,12 @@ int ai_OpenPokerWindow(void) {
   memset(ai_PokerUi.panel[0].slot, 0xff, sizeof(ai_PokerUi.panel[0].slot));
   ai_PokerUi.panel[0].shown = 1;
   d2_SetForm(ai_PokerUi.window, 6);
-  sv_ButtonRow(d2_LastWindow, 0, ai_PokerUi.buttons, 5, txt_Ptrs[0x424a],
-               txt_Ptrs[0x424b], txt_Ptrs[0x424c], txt_Ptrs[0x424d],
-               txt_Ptrs[0x424e]);
+  sv_ButtonRow(d2_LastWindow, 0, ai_PokerUi.buttons, 5,
+               txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BUTTONS],
+               txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BUTTONS + 1],
+               txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BUTTONS + 2],
+               txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BUTTONS + 3],
+               txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BUTTONS + 4]);
   d2_SetObjEnabled(ai_PokerUi.buttons[2], 0);
   return 1;
 }
@@ -317,7 +320,7 @@ int ai_PokerGame(void) {
         }
         d2_SetForm(ai_PokerUi.window, 4);
         if (ai_PokerState.turn == 0) {
-          d = text - (s = txt_Ptrs[0x4250]);
+          d = text - (s = txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BEGINN_GEBER + 1]);
           do {
             c = *s;
             s[d] = c;
@@ -330,7 +333,7 @@ int ai_PokerGame(void) {
             mask = ai_PokerStep();
           }
         } else {
-          sprintf(text, txt_Ptrs[0x424f],
+          sprintf(text, txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_BEGINN_GEBER],
                   ai_PokerState.seat[ai_PokerState.turn].who->first,
                   ai_PokerState.seat[ai_PokerState.turn].who->family);
           io_PrintText((intptr_t)text);
@@ -350,7 +353,8 @@ int ai_PokerGame(void) {
           txt_Format(text, 0x425a, ai_PokerState.stake2);
           io_PrintText((intptr_t)text);
         } else {
-          io_PrintText((intptr_t)txt_Ptrs[0x4259]);
+          io_PrintText(
+              (intptr_t)txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_EINSATZ_GEBER]);
         }
         ai_PokerSeatPanel(1, 3, ai_PokerState.seat[1].card);
         ai_PokerSeatPanel(2, 3, ai_PokerState.seat[2].card);
@@ -382,7 +386,8 @@ int ai_PokerGame(void) {
           txt_Format(text, 0x425a, ai_PokerState.stake2);
           io_PrintText((intptr_t)text);
         } else {
-          io_PrintText((intptr_t)txt_Ptrs[0x4259]);
+          io_PrintText(
+              (intptr_t)txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_EINSATZ_GEBER]);
         }
         if (lastPhase != 4) {
           lastPhase = 4;
@@ -411,7 +416,7 @@ int ai_PokerGame(void) {
         d2_SetForm(ai_PokerUi.window, 4);
         txt_Format(text, 0x4252, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
-        io_PrintText((intptr_t)txt_Ptrs[0x425b]);
+        io_PrintText((intptr_t)txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_TAUSCHEN]);
         d2_Objs[ai_PokerUi.panel[0].slot[0]].greyed = 0;
         d2_Objs[ai_PokerUi.panel[0].slot[1]].greyed = 0;
         d2_Objs[ai_PokerUi.panel[0].slot[2]].greyed = 1;
@@ -471,20 +476,24 @@ int ai_PokerGame(void) {
         txt_Format(text, 0x4252, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
         if (ai_PokerState.seat[1].swapped != -1) {
-          sprintf(text, txt_Ptrs[0x425c], ai_PokerState.seat[1].who->first,
+          sprintf(text, txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_LETZTE_RUNDE],
+                  ai_PokerState.seat[1].who->first,
                   ai_PokerState.seat[1].who->family);
           io_PrintText((intptr_t)text);
         } else {
-          sprintf(text, txt_Ptrs[0x425d], ai_PokerState.seat[1].who->first,
+          sprintf(text, txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_LETZTE_RUNDE + 1],
+                  ai_PokerState.seat[1].who->first,
                   ai_PokerState.seat[1].who->family);
           io_PrintText((intptr_t)text);
         }
         if (ai_PokerState.seat[2].swapped != -1) {
-          sprintf(text, txt_Ptrs[0x425c], ai_PokerState.seat[2].who->first,
+          sprintf(text, txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_LETZTE_RUNDE],
+                  ai_PokerState.seat[2].who->first,
                   ai_PokerState.seat[2].who->family);
           io_PrintText((intptr_t)text);
         } else {
-          sprintf(text, txt_Ptrs[0x425d], ai_PokerState.seat[2].who->first,
+          sprintf(text, txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_LETZTE_RUNDE + 1],
+                  ai_PokerState.seat[2].who->first,
                   ai_PokerState.seat[2].who->family);
           io_PrintText((intptr_t)text);
         }
@@ -501,7 +510,8 @@ int ai_PokerGame(void) {
           txt_Format(text, 0x425a, ai_PokerState.stake2);
           io_PrintText((intptr_t)text);
         } else {
-          io_PrintText((intptr_t)txt_Ptrs[0x4259]);
+          io_PrintText(
+              (intptr_t)txt_Ptrs[TXT_MN_KARTENSPIEL_PARTIE_EINSATZ_GEBER]);
         }
         ai_PokerSeatPanel(1, 5, ai_PokerState.seat[1].card);
         ai_PokerSeatPanel(2, 5, ai_PokerState.seat[2].card);
@@ -569,7 +579,7 @@ int ai_PokerGame(void) {
 /* 0x5dadf0, builds the panel of one poker seat (445 B): seat 0 is the player, 1 and 2 the opponents; n the number of
    cards to show, cards the seat's card array (ai_PokerState.seat[seat].card, indices into the deck). The panel's window
    (ai_PokerUi.panel[seat].win) becomes the current one and its text is cleared; the seat's title and names are printed
-   with "%s %s %s" (the title text txt_Ptrs[0x114 + 10 * female + title], the first and the family name) into a centred
+   with "%s %s %s" (the title text txt_Ptrs[TXT_TITEL_MAENNLICH + 10 * female + title], the first and the family name) into a centred
    label (font 0x54) at the window's top; the character's picture (the player's own, or the seat's model) is placed left
    of the cards. Then each of the n cards becomes a picture object 0x20 apart, stored in the panel's slot i: the card
    back (picture 0x775 + ai_CardBack) when the seat has folded (foldedAt >= 0), or while an opponent's first two
@@ -589,8 +599,9 @@ void ai_PokerSeatPanel(int seat, int n, int *cards) {
   x = (w - 0xc4) / 2;
   who = ai_PokerState.seat[seat].who;
   sprintf(text, "%s %s %s",
-          txt_Ptrs[(who->sex != 0 ? 0x11e : 0x114) + who->level], who->first,
-          who->family);
+          txt_Ptrs[(who->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
+                   who->level],
+          who->first, who->family);
   o = d2_CreateWinText(0, 5, text, ai_PokerUi.panel[seat].win);
   d2_Objs[o].w = w;
   d2_Objs[o].centred = 1;
@@ -648,7 +659,8 @@ void ai_PokerWindow2(void) {
   d2_SetForm(form, 1);
   io_PrintText(0x423e);
   d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 1, txt_Ptrs[0x4249]);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 1,
+               txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_BUTTON]);
   d2_SetForm(form, 2);
   win = d2_LastWindow;
   w = d2_Wins[d2_LastWindow].w - 0xd2;
@@ -667,7 +679,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].greyed = 1;
   o = d2_WinOpenPic(0x85, 0xa0, 0x78a, d2_LastWindow);
   d2_Objs[o].greyed = 1;
-  o = d2_CreateWinText(0xcb, 0xc9, txt_Ptrs[0x423f], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0xc9,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x10d, 0x779, d2_LastWindow);
@@ -680,7 +694,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x10d, 0x78a, d2_LastWindow);
   d2_Objs[o].greyed = 1;
-  o = d2_CreateWinText(0xcb, 0x136, txt_Ptrs[0x4240], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x136,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 1],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x17a, 0x781, d2_LastWindow);
@@ -693,7 +709,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].greyed = 1;
   o = d2_WinOpenPic(0x85, 0x17a, 0x77b, d2_LastWindow);
   d2_Objs[o].greyed = 1;
-  o = d2_CreateWinText(0xcb, 0x1a3, txt_Ptrs[0x4241], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x1a3,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 2],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x1e7, 0x775, d2_LastWindow);
@@ -706,7 +724,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x1e7, 0x786, d2_LastWindow);
   d2_Objs[o].highlighted = 1;
-  o = d2_CreateWinText(0xcb, 0x210, txt_Ptrs[0x4242], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x210,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 3],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x254, 0x781, d2_LastWindow);
@@ -719,7 +739,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x254, 0x78a, d2_LastWindow);
   d2_Objs[o].highlighted = 1;
-  o = d2_CreateWinText(0xcb, 0x27d, txt_Ptrs[0x4243], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x27d,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 4],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x2c1, 0x777, d2_LastWindow);
@@ -732,7 +754,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x2c1, 0x78b, d2_LastWindow);
   d2_Objs[o].highlighted = 1;
-  o = d2_CreateWinText(0xcb, 0x2ea, txt_Ptrs[0x4244], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x2ea,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 5],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x32e, 0x789, d2_LastWindow);
@@ -745,7 +769,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x32e, 0x77b, d2_LastWindow);
   d2_Objs[o].greyed = 1;
-  o = d2_CreateWinText(0xcb, 0x357, txt_Ptrs[0x4245], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x357,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 6],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   o = d2_WinOpenPic(0x5, 0x39b, 0x778, d2_LastWindow);
@@ -758,7 +784,9 @@ void ai_PokerWindow2(void) {
   d2_Objs[o].highlighted = 1;
   o = d2_WinOpenPic(0x85, 0x39b, 0x788, d2_LastWindow);
   d2_Objs[o].highlighted = 1;
-  o = d2_CreateWinText(0xcb, 0x3c4, txt_Ptrs[0x4246], d2_LastWindow);
+  o = d2_CreateWinText(0xcb, 0x3c4,
+                       txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_ENTRIES + 7],
+                       d2_LastWindow);
   d2_Objs[o].w = w;
   d2_SetObjFont(o, 0x54);
   d2_ClickedId = 1;

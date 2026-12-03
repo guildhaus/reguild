@@ -1748,8 +1748,8 @@ void ai_EnableAmountRows(int count, LCAMOUNTROW *rows) {
   }
 }
 /* 0x5bffb0, the rows of the special-amount window's family tab (tab 0, 249 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x1690] at the top and draws each
-   row (ai_AmountRow at 0x4b, 0x28 + 0x70 per row, titled) with its relation text txt_Ptrs[0x1691 + x2c] right
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_FAMILY_HEAD] at the top and draws each
+   row (ai_AmountRow at 0x4b, 0x28 + 0x70 per row, titled) with its relation text txt_Ptrs[TXT_PLAYERSET_FAMILY_MISC + x2c] right
    aligned beside it; enables the rows' sliders, restores the page's scroll offset and sets its scroll step 0x70;
    returns 1 (0 without rows) */
 
@@ -1764,14 +1764,14 @@ int ai_ShowFamilyTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x1690], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_FAMILY_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
     rows[i].x = 0x4b;
     rows[i].y = y;
     ai_AmountRow(0x4b, y, d2_LastWindow, 0x56, &rows[i], 1);
-    ai_RightAlignedText(txt_Ptrs[0x1691 + rows[i].x2c], 0x14a, y + 0x1e, 0xc8,
-                        0x55);
+    ai_RightAlignedText(txt_Ptrs[TXT_PLAYERSET_FAMILY_MISC + rows[i].x2c],
+                        0x14a, y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
   d2_Wins[d2_LastWindow].scrollY = saved;
@@ -1779,7 +1779,7 @@ int ai_ShowFamilyTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c00b0, the rows of the special-amount window's friends tab (tab 1, 259 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x169b] at the top and draws each
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_FRIENDS_HEAD] at the top and draws each
    row centred (ai_AmountRow, the frame picture 0x5da's width, 0x28 + 0x70 per row, titled); enables the rows'
    sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1 (0 without rows) */
 
@@ -1794,7 +1794,7 @@ int ai_ShowFriendsTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x169b], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_FRIENDS_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
     rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
@@ -1807,7 +1807,7 @@ int ai_ShowFriendsTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c01c0, the rows of the special-amount window's enemies tab (tab 2, 259 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x169c] at the top and draws each
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_OPONNENTS_HEAD] at the top and draws each
    row centred (ai_AmountRow, the frame picture 0x5da's width, 0x28 + 0x70 per row, titled); enables the rows'
    sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1 (0 without rows) */
 
@@ -1822,7 +1822,8 @@ int ai_ShowEnemiesTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x169c], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_OPONNENTS_HEAD], half, 8, half * 2,
+                 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
     rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
@@ -1835,7 +1836,7 @@ int ai_ShowEnemiesTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c02d0, the rows of the special-amount window's lovers tab (tab 3, 259 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x169d] at the top and draws each
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_GELIEBTE_HEAD] at the top and draws each
    row centred (ai_AmountRow, the frame picture 0x5da's width, 0x28 + 0x70 per row, titled); enables the rows'
    sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1 (0 without rows) */
 
@@ -1850,7 +1851,8 @@ int ai_ShowLoversTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x169d], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_GELIEBTE_HEAD], half, 8, half * 2,
+                 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
     rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
@@ -1864,8 +1866,8 @@ int ai_ShowLoversTab(int view, int page, int scrollPage, unsigned int n,
 }
 /* 0x5c03e0, the rows of the special-amount window's wedding tab (tab 4, 367 B): with n rows, switches to the page
    (ai_AmountPageSwitch view, page, scrollPage) and centres the heading at the top: the suitor's name (rows[0],
-   "%1N3"), the text txt_Ptrs[0x169e] and the partner's name (rows[1]); then draws each row (ai_AmountRow
-   at 0x4b, 0x52 + 0x70 per row, titled) with its role text txt_Ptrs[0x169f + x2c] right aligned beside it;
+   "%1N3"), the text txt_Ptrs[TXT_PLAYERSET_COURT_HEAD] and the partner's name (rows[1]); then draws each row (ai_AmountRow
+   at 0x4b, 0x52 + 0x70 per row, titled) with its role text txt_Ptrs[TXT_PLAYERSET_COURT_MISCMALE + x2c] right aligned beside it;
    enables the rows' sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1 (0 without
    rows) */
 
@@ -1883,7 +1885,8 @@ int ai_ShowWeddingTab(int view, int page, int scrollPage, unsigned int n,
   half = d2_Wins[d2_LastWindow].w / 2;
   txt_Format(name, (intptr_t)"%1N3", rows[0].rec->id);
   ai_CentredText(name, half, 8, half * 2, 0x55);
-  ai_CentredText(txt_Ptrs[0x169e], half, 0x20, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_COURT_HEAD], half, 0x20, half * 2,
+                 0x55);
   txt_Format(name, (intptr_t)"%1N3", rows[1].rec->id);
   ai_CentredText(name, half, 0x38, half * 2, 0x55);
   for (i = 0; i < n; i++) {
@@ -1891,8 +1894,8 @@ int ai_ShowWeddingTab(int view, int page, int scrollPage, unsigned int n,
     rows[i].x = 0x4b;
     rows[i].y = y;
     ai_AmountRow(0x4b, y, d2_LastWindow, 0x56, &rows[i], 1);
-    ai_RightAlignedText(txt_Ptrs[0x169f + rows[i].x2c], 0x14a, y + 0x1e, 0xc8,
-                        0x55);
+    ai_RightAlignedText(txt_Ptrs[TXT_PLAYERSET_COURT_MISCMALE + rows[i].x2c],
+                        0x14a, y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
   d2_Wins[d2_LastWindow].scrollY = saved;
@@ -1900,8 +1903,8 @@ int ai_ShowWeddingTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c0550, the rows of the special-amount window's quarrel tab (tab 5, 249 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x16a4] at the top and draws each
-   row (ai_AmountRow at 0x4b, 0x28 + 0x70 per row, titled) with its role text txt_Ptrs[0x16a5 + x2c] right
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_DUELL_HEAD] at the top and draws each
+   row (ai_AmountRow at 0x4b, 0x28 + 0x70 per row, titled) with its role text txt_Ptrs[TXT_PLAYERSET_DUELL_MISC + x2c] right
    aligned beside it; enables the rows' sliders, restores the page's scroll offset and sets its scroll step 0x70;
    returns 1 (0 without rows) */
 
@@ -1916,14 +1919,14 @@ int ai_ShowQuarrelTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x16a4], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_DUELL_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
     rows[i].x = 0x4b;
     rows[i].y = y;
     ai_AmountRow(0x4b, y, d2_LastWindow, 0x56, &rows[i], 1);
-    ai_RightAlignedText(txt_Ptrs[0x16a5 + rows[i].x2c], 0x14a, y + 0x1e, 0xc8,
-                        0x55);
+    ai_RightAlignedText(txt_Ptrs[TXT_PLAYERSET_DUELL_MISC + rows[i].x2c], 0x14a,
+                        y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
   d2_Wins[d2_LastWindow].scrollY = saved;
@@ -1931,9 +1934,9 @@ int ai_ShowQuarrelTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c0650, the rows of the special-amount window's candidacy tab (tab 6, 312 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x16a7] (formatted with the office's
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_AMT1_HEAD] (formatted with the office's
    text id 0x253 + rows[0].x34) at the top and draws each row (ai_AmountRow at 0x4b, 0x28 + 0x70 per row, titled)
-   with its role text txt_Ptrs[0x16a8 + x2c] (applicant or rival) right aligned beside it; enables the rows'
+   with its role text txt_Ptrs[TXT_PLAYERSET_AMT1_MISC + x2c] (applicant or rival) right aligned beside it; enables the rows'
    sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1 (0 without rows) */
 
 int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
@@ -1955,8 +1958,8 @@ int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
     rows[i].x = 0x4b;
     rows[i].y = y;
     ai_AmountRow(0x4b, y, d2_LastWindow, 0x56, &rows[i], 1);
-    ai_RightAlignedText(txt_Ptrs[0x16a8 + rows[i].x2c], 0x14a, y + 0x1e, 0xc8,
-                        0x55);
+    ai_RightAlignedText(txt_Ptrs[TXT_PLAYERSET_AMT1_MISC + rows[i].x2c], 0x14a,
+                        y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
   d2_Wins[d2_LastWindow].scrollY = saved;
@@ -1964,9 +1967,9 @@ int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
   return 1;
 }
 /* 0x5c0790, the rows of the special-amount window's office tab (tab 7, 277 B): with n rows, switches to the page
-   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[0x16aa] at the top and draws the rows
+   (ai_AmountPageSwitch view, page, scrollPage), centres the caption txt_Ptrs[TXT_PLAYERSET_AMT2_HEAD] at the top and draws the rows
    from y 0x28 down, 0x70 apart (ai_AmountRow at 0x4b, titled); before the first row of each office (x34, filled
-   office by office by ai_FillOfficeTab) it centres the office's name txt_Ptrs[0x253 + office] as a heading 0x19
+   office by office by ai_FillOfficeTab) it centres the office's name txt_Ptrs[TXT_AEMTER_MAENNLICH + office] as a heading 0x19
    high; enables the rows' sliders, restores the page's scroll offset and sets its scroll step 0x70; returns 1
    (0 without rows) */
 
@@ -1982,14 +1985,15 @@ int ai_ShowOfficeTab(int view, int page, int scrollPage, unsigned int n,
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
   half = d2_Wins[d2_LastWindow].w / 2;
-  ai_CentredText(txt_Ptrs[0x16aa], half, 8, half * 2, 0x55);
+  ai_CentredText(txt_Ptrs[TXT_PLAYERSET_AMT2_HEAD], half, 8, half * 2, 0x55);
   y = 0x28;
   office =
       0x28; /* the original starts the last office at the first row's y (ebp = esi = 0x28) */
   for (i = 0; i < n; i++) {
     if (rows[i].x34 != office) {
       office = rows[i].x34;
-      ai_CentredText(txt_Ptrs[0x253 + office], half, y, half * 2, 0x55);
+      ai_CentredText(txt_Ptrs[TXT_AEMTER_MAENNLICH + office], half, y, half * 2,
+                     0x55);
       y += 0x19;
     }
     rows[i].x = 0x4b;
@@ -2054,7 +2058,7 @@ void ai_AmountLikingRows(AICHAR *me, unsigned count, int *rows) {
 /* 0x5c0970, the tabbed special-amount window "special\amt3" (1972 B): counts the rows of the eight tabs
    (ai_AmountTabs fill with max 0) and opens tab (0 .. 7; else the last one, ai_AmountTab), or the first tab with
    rows when it has none; prints caption, makes one tab button per tab down the side (d2_WinCreateSlider, the tab
-   name txt_Ptrs[0x1688 + id], the window's height shared out evenly) and shows the open tab's rows (up to 16).
+   name txt_Ptrs[TXT_PLAYERSET_CLASS + id], the window's height shared out evenly) and shows the open tab's rows (up to 16).
    Each frame: a right release closes it; holding the right button on a row's slider shows the tab's likings
    (ai_AmountLikingRows) as that character, letting go returns to the player's; a click on a tab button opens
    that tab when it has rows (else disables its button), a click on a row's frame chooses its character (without
@@ -2112,7 +2116,7 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
   for (i = 0; i < 8; i++, y += step + (--rest >= 0) + 0x21) {
     ai_AmountTabs[i].control = d2_WinCreateSlider(
         (d2_Wins[d2_LastWindow].w - 0xb9) / 2, y, 0xbf,
-        txt_Ptrs[0x1688 + ai_AmountTabs[i].id], d2_LastWindow);
+        txt_Ptrs[TXT_PLAYERSET_CLASS + ai_AmountTabs[i].id], d2_LastWindow);
     d2_SetObjWidth(ai_AmountTabs[i].control, 0xb9);
   }
   if (ai_AmountTab < 8) {
@@ -2238,7 +2242,7 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
 }
 /* 0x5c1130, the special-amount menu "special\amt1" (975 B): the caption (caption, else the text 0xa1), the
    tabbed window's button (the text 0x1687, its object in form 3) and nine picture buttons, each named by its
-   kind's text txt_Ptrs[0x12b2 + kind] in the order 0, 8, 6, 4, 5, 1, 2, 3, 7; the second (kind 8) takes no
+   kind's text txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + kind] in the order 0, 8, 6, 4, 5, 1, 2, 3, 7; the second (kind 8) takes no
    clicks when cfg->lockSecond is set, the last (kind 7) only while someone holds a column 7 office
    (amt_HasColumn7Holder). A click on a picture opens the kind's list (ai_SpecialAmountListWindow), on the
    button the tabbed window (ai_SpecialAmountWindow, the last tab), the menu disabled meanwhile; a character
@@ -2290,7 +2294,7 @@ struct AICHAR *ai_AmountMenu(AMOUNTCFG *cfg, char *caption, char *prompt,
       d2_Objs[btn[i]].style = 3;
     }
     d2_Objs[btn[i]].font = 0x55;
-    ai_CentredText(txt_Ptrs[0x12b2 + order[i]],
+    ai_CentredText(txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + order[i]],
                    d2_Objs[btn[i]].x - d2_LastWindowPtr->x + 0x20,
                    d2_Objs[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
   }
@@ -2527,16 +2531,16 @@ void ai_AmountInfoWindow(int kind, AICHAR *ch) {
 
 /* 0x5c1b20, the office info entry of the Rathaus name plate: opens the seven-button amount kind menu
    (ai_AmountKindMenu) with the amount list window (ai_AmountListWindow) as its callback and the
-   contact_AMT_INFO name plate text (txt_Ptrs[0x8c]) as its caption, then gives the camera back to the
+   contact_AMT_INFO name plate text (txt_Ptrs[TXT_AMTS_CONTACT]) as its caption, then gives the camera back to the
    player */
 
 void ai_OpenAmountKindMenu(void) {
-  ai_AmountKindMenu(ai_AmountListWindow, txt_Ptrs[0x8c], 1);
+  ai_AmountKindMenu(ai_AmountListWindow, txt_Ptrs[TXT_AMTS_CONTACT], 1);
   sv_CameraFollow();
 }
 /* 0x5c1b40, the seven-button amount kind menu "special\amt1" (686 B): the caption (caption, else the text 0xa2)
    and the picture buttons of the kinds 8, 6, 4, 5, 1, 2, 3 (the pictures 0x599 / 0x58d / 0x590 / 0x58c / 0x58a /
-   0x58f / 0x58b), each named by its kind's text txt_Ptrs[0x12b2 + kind]; the first (kind 8) takes clicks only
+   0x58f / 0x58b), each named by its kind's text txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + kind]; the first (kind 8) takes clicks only
    with withKind8. A click on a button calls pick with its kind (the menu disabled meanwhile); a right release
    closes the menu */
 
@@ -2575,7 +2579,7 @@ void ai_AmountKindMenu(void (*pick)(int kind), char *caption, int withKind8) {
       d2_Objs[btn[i]].style = 3;
     }
     d2_Objs[btn[i]].font = 0x55;
-    ai_CentredText(txt_Ptrs[0x12b2 + order[i]],
+    ai_CentredText(txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + order[i]],
                    d2_Objs[btn[i]].x - d2_LastWindowPtr->x + 0x20,
                    d2_Objs[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
   }
@@ -2603,10 +2607,10 @@ void ai_AmountKindMenu(void (*pick)(int kind), char *caption, int withKind8) {
 }
 /* 0x5c1df0, the agenda entry of the Rathaus name plate: opens the seven-button amount kind menu
    (ai_AmountKindMenu) with the office list (ai_AgendaOfficeList) as its callback and the Tagesordnung
-   caption text (txt_Ptrs[0x139c]) as its caption, then gives the camera back to the player */
+   caption text (txt_Ptrs[TXT_TAGESORDNUNG_TITEL]) as its caption, then gives the camera back to the player */
 
 void ai_OpenAgendaMenu(void) {
-  ai_AmountKindMenu(ai_AgendaOfficeList, txt_Ptrs[0x139c], 1);
+  ai_AmountKindMenu(ai_AgendaOfficeList, txt_Ptrs[TXT_TAGESORDNUNG_TITEL], 1);
   sv_CameraFollow();
 }
 /* 0x5c1e10, the agenda of one office column "special\tagesordnung" (846 B), the callback of the Rathaus agenda
@@ -3119,7 +3123,8 @@ void ai_MasterLetterSettings(AIBLD *bld, AICHAR *ch) {
     int tabs[2];
 
     d2_SetForm(win, 3);
-    sv_ButtonRow(d2_LastWindow, 0, tabs, 2, txt_Ptrs[0xf60], txt_Ptrs[0x4155]);
+    sv_ButtonRow(d2_LastWindow, 0, tabs, 2, txt_Ptrs[TXT_OBJ_TYPEN],
+                 txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_FRIEDHOFSKAPELLE]);
     workTab = tabs[0];
     goodsTab = tabs[1];
   }
@@ -4300,7 +4305,8 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   rel = gm_FindChar(chr->relatives[0]);
   if (dead) {
     strcpy(text, "-");
-    io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", txt_Ptrs[0x1f59], text);
+    io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>",
+                 txt_Ptrs[TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_1 + 5], text);
   } else if (rel != 0 && rel->health > 0) {
     txt_Format(text, 0x1f5f, rel->id);
     io_PrintText((intptr_t)"$5<$R%s$0<$3>$L%s$A$0>", 0x1f59, text);
@@ -5430,7 +5436,7 @@ void ai_PrivilegesPanel(void) {
   page = 2;
   partner = 0;
   if (ai_Chars[ai_PlayerId].heldRounds != 0) {
-    ord_PrivilegeDialog(txt_Ptrs[0x1cdf], 0, 0x657c7);
+    ord_PrivilegeDialog(txt_Ptrs[TXT_PRV_IM_KERKER], 0, 0x657c7);
     return;
   }
   if (!ai_RunAllows(2))
@@ -5912,7 +5918,10 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
               txt_Format(warn, 0x1d52, rows[i].rec->id);
               sv_MessageBox((intptr_t)warn, 0);
             } else if ((unsigned int)rows[i].x34 < 3) {
-              sv_MessageBox((intptr_t)txt_Ptrs[0x1d51], 0);
+              sv_MessageBox(
+                  (intptr_t)
+                      txt_Ptrs[TXT_PA_ERPRESSUNG_EVENT_VERSUCH_UNMOEGLICH + 1],
+                  0);
             } else {
               if (ai_BlackmailWindow(me, gm_FindChar(ids[i])) != 0)
                 sv_PopRequest = 1;
@@ -7591,7 +7600,7 @@ int ai_MiracleWindow(void *chp, ORDMSG *m) {
 }
 /* 0x5cd400, the profession change (ord.c's handler 0x4f4ff0, a player's ask) "privillegien\CHOOSEPROFESSION2": a
    grid of 15 professions, 5 to a row, the caption 0x1d36; a profession me holds a title in is labelled with it and
-   the titles left (the format txt_Ptrs[0x1d39]), me's own one is disabled. While a running event 0x26 of the player
+   the titles left (the format txt_Ptrs[TXT_PA_BERUF_WECHSELN_MENU_MEISTERGRAD]), me's own one is disabled. While a running event 0x26 of the player
    blocks it (he_FindEvent) a click only tells 0x15bd; else a click on another profession asks 0x1d37 for its price
    (4 for one me holds a title in, else 8; sv_CheckMoney) and on yes sets me's job to its title (or the group's first,
    gm_TitleNumber) and pays (cm_SendSetJob, cm_SendMoneyDelta). The campaign step 9 brackets the window. Returns 0x10
@@ -7624,7 +7633,7 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
     dx = (w - d2_Pics[0x5a2].w) / 2;
     io_PrintText(0x1d36);
     base = me->sex ? 0x18f : 0x130;
-    name = &txt_Ptrs[0x1ef];
+    name = &txt_Ptrs[TXT_BERUFE_KLASSENNAME + 1];
     for (group = 1; group <= 15; group++) {
       i = group - 1;
       job = gm_TitleJob(me->id, group);
@@ -7637,8 +7646,8 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
       d2_Objs[obj].captionX = -50;
       d2_Objs[obj].captionY = 0x44;
       if (job != 0)
-        sprintf(caption, txt_Ptrs[0x1d39], gm_TitlesLeft(job),
-                txt_Ptrs[job + base]);
+        sprintf(caption, txt_Ptrs[TXT_PA_BERUF_WECHSELN_MENU_MEISTERGRAD],
+                gm_TitlesLeft(job), txt_Ptrs[job + base]);
       else
         caption[0] = 0;
       d2_SetCaption(obj, caption);
@@ -7831,8 +7840,9 @@ int ai_AccuseWindow(AICHAR *me, AICHAR *culprit) {
   io_PrintText(0x1742, culprit->id);
   d2_SetForm(win, 2);
   for (i = 0; i < n; i++) {
-    ai_LeftAlignedText(txt_Ptrs[crimes[i].law * 5 + 0x13fd], 10, i * 0x28 + 10,
-                       0x13b, 0x55);
+    ai_LeftAlignedText(txt_Ptrs[crimes[i].law * 5 +
+                                TXT_STADTGESETZE_RECHTSPRECHUNG_HAERTE_NAME],
+                       10, i * 0x28 + 10, 0x13b, 0x55);
     if (gv_GetTableRecord(crimes[i].law, &pos) != 0 && pos.guilt != 0)
       for (k = 0; k < pos.guilt; k++)
         d2_WinOpenPic(k * 0x10 + 0x154, i * 0x28 + 10, 0x526, d2_LastWindow);
@@ -8080,8 +8090,8 @@ void ai_Interrogate(AICHAR *me, AICHAR *ch) {
 
 /* 0x5ce610, the interrogation order's ask (ord.c, the callers push (c, m)): the AI (not kind 6) interrogates the
    character m->target unless me already did (AICHAR.flags1cc 0x80000: 0x20), he is unknown or holds no office
-   (0x60): ai_Interrogate, 0x10. A player who already did gets the message box txt_Ptrs[0x1ce0] (0x81); else he picks
-   the character from the amount menu (mode 0xc00, the gypsyFilter classes, kind 6, the title txt_Ptrs[0x1e08]; none:
+   (0x60): ai_Interrogate, 0x10. A player who already did gets the message box txt_Ptrs[TXT_BEREITS_GEBRAUCHT] (0x81); else he picks
+   the character from the amount menu (mode 0xc00, the gypsyFilter classes, kind 6, the title txt_Ptrs[TXT_PA_EINFLUSS_ERZEUGEN_INFOZEILE_1]; none:
    2) and confirms in the window "privillegien\verhoer" (the text 0x1e09 with the character's id, its two buttons):
    the first runs ai_Interrogate (0x91), the second or a right click closes it (2) */
 
@@ -8108,14 +8118,15 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
   if ((me->flags1cc & 0x80000) != 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1ce0], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
   cfg.mode = 0xc00;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.kind = 6;
-  ch = ai_AmountMenu(&cfg, txt_Ptrs[0x1e08], 0, 0);
+  ch =
+      ai_AmountMenu(&cfg, txt_Ptrs[TXT_PA_EINFLUSS_ERZEUGEN_INFOZEILE_1], 0, 0);
   if (ch == 0)
     return 2;
   win = d2_OpenForm(0, 0, "privillegien\\verhoer");
@@ -8200,8 +8211,8 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
    0xff else 3, 0xff)); a player holder gets the news 0x1e10 (me's id, 0x253 for a man, else 0x27b + the office).
    The AI (not kind 6) dismisses m->target: 0x20 when already done or me has less than 8, 0x60 when he is unknown
    or holds no office, 0x40 when the office has no record, else 0x10 ("_NACHRICHTEN_NEU_07"). A player who already
-   did gets the message box txt_Ptrs[0x1ce0] (0x81); else he picks the holder from the amount menu (mode 0xc00,
-   the gypsyFilter classes, kind 6, the title txt_Ptrs[0x1e0e]; none: 2, no office record: 0x40) and confirms in
+   did gets the message box txt_Ptrs[TXT_BEREITS_GEBRAUCHT] (0x81); else he picks the holder from the amount menu (mode 0xc00,
+   the gypsyFilter classes, kind 6, the title txt_Ptrs[TXT_PA_AMTSRAUSWURF_INFOZEILE]; none: 2, no office record: 0x40) and confirms in
    the window "privillegien\verhoer" (the text 0x1e0f with the holder's id): the first button, when me can pay 8
    (sv_CheckMoney), dismisses him and waits for the flag's slot (0x91); the second or a right click closes it (2) */
 
@@ -8243,14 +8254,14 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
   if ((me->flags1cc & 0x40000) != 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1ce0], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
   cfg.mode = 0xc00;
   cfg.kind = 6;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-  ch = ai_AmountMenu(&cfg, txt_Ptrs[0x1e0e], 0, 0);
+  ch = ai_AmountMenu(&cfg, txt_Ptrs[TXT_PA_AMTSRAUSWURF_INFOZEILE], 0, 0);
   if (ch == 0)
     return 2;
   if (amt_GetFirstOffice(ch->officeKind, &office) == 0)
@@ -8312,8 +8323,8 @@ int ai_SendInterrogationRefusal(AICHAR *ch, AICHAR *target, int variant) {
    office holder questioned for 4, once (AICHAR.flags1c8 0x100): the message 0x45 of variant 1
    (ai_SendInterrogationRefusal). The AI (not kind 6) questions m->target: 0x20 when already done or me has less
    than 4, 0x60 when he is unknown or holds no office, else 0x10. A player who already did gets the message box
-   txt_Ptrs[0x1ce0] (0x81); else he picks the holder from the office list ai_SpecialAmountListWindow (kind 4, mode
-   0xc00, the gypsyFilter classes, kind 6, the caption txt_Ptrs[0x1e16]; none: 2) and confirms in the window
+   txt_Ptrs[TXT_BEREITS_GEBRAUCHT] (0x81); else he picks the holder from the office list ai_SpecialAmountListWindow (kind 4, mode
+   0xc00, the gypsyFilter classes, kind 6, the caption txt_Ptrs[TXT_PA_STADTRAT_EINFLUSS_INFOZEILE]; none: 2) and confirms in the window
    "privillegien\verhoer" (the text 0x1e17 with the holder's id and the price 4): the first button, when me can
    pay 4 (sv_CheckMoney), sends the message and waits for its slot (0x91); the second or a right click closes it
    (2) */
@@ -8344,14 +8355,15 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
   if ((me->flags1c8 & 0x100) != 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1ce0], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
   cfg.mode = 0xc00;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.kind = 6;
-  ch = ai_SpecialAmountListWindow(4, &cfg, txt_Ptrs[0x1e16], ch_EmptyName, 0);
+  ch = ai_SpecialAmountListWindow(
+      4, &cfg, txt_Ptrs[TXT_PA_STADTRAT_EINFLUSS_INFOZEILE], ch_EmptyName, 0);
   if (ch == 0)
     return 2;
   win = d2_OpenForm(0, 0, "privillegien\\verhoer");
@@ -8382,7 +8394,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
 }
 /* 0x5cf020, the interrogation order's ask, variant 2 (ord_InterrogationOrder3, the callers push (c, m)): the twin
    of ai_InterrogationWindow1 with the message 0x45 of variant 2, the office list of kind 5, the caption
-   txt_Ptrs[0x1e1d] and the text 0x1e1e (the holder's id, the price 4) */
+   txt_Ptrs[TXT_PA_KIRCHE_EINFLUSS_INFOZEILE] and the text 0x1e1e (the holder's id, the price 4) */
 
 int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   AICHAR *ch;
@@ -8410,14 +8422,15 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   ret = 2;
   memset(&cfg, 0, sizeof(cfg));
   if ((me->flags1c8 & 0x100) != 0) {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x1ce0], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_BEREITS_GEBRAUCHT], 0);
     return 0x81;
   }
   cfg.mode = 0xc00;
   cfg.classMask[0] = (unsigned int)gypsyFilter;
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.kind = 6;
-  ch = ai_SpecialAmountListWindow(5, &cfg, txt_Ptrs[0x1e1d], ch_EmptyName, 0);
+  ch = ai_SpecialAmountListWindow(
+      5, &cfg, txt_Ptrs[TXT_PA_KIRCHE_EINFLUSS_INFOZEILE], ch_EmptyName, 0);
   if (ch == 0)
     return 2;
   win = d2_OpenForm(0, 0, "privillegien\\verhoer");
@@ -8450,7 +8463,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
    The fee is 1.5 % of the parent's worth (gm_GetWorth); the caption 0x1a9a names the child (0x1aa0 / 0x1aa1 by
    sex, the id) and the fee. The fifteen profession pictures 0x5a2 .. 0x5b0 stand in a 5 x 3 grid over the form
    (columns of (width - 0x40) / 5, rows of (height - 0x84) / 3, centred by the picture 0x5a2's width), each
-   interactive with the style 3 and the caption txt_Ptrs[0x1ef + i] in the font 0x56. A left click on a picture
+   interactive with the style 3 and the caption txt_Ptrs[TXT_BERUFE_KLASSENNAME + 1 + i] in the font 0x56. A left click on a picture
    sends the apprenticeship message 0x5e to the child (flags 0x12; the parent, the building class gm_TitleNumber
    (profession, 1), the fee) and closes the window; a right click closes it. Returns 1 once the left button was
    clicked, else 0 */
@@ -8480,7 +8493,7 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
                       (i - 1) / 5 * rowH + dx + 0x64, i + 0x5a1, d2_LastWindow);
     d2_Objs[pic].interactive = 1;
     d2_Objs[pic].style = 3;
-    strcpy(d2_Objs[pic].caption, txt_Ptrs[0x1ee + i]);
+    strcpy(d2_Objs[pic].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + i]);
     d2_Objs[pic].capfont = 0x56;
   }
   ret = 0;
@@ -9691,9 +9704,9 @@ int ai_UseGoodDrainSkill(AICHAR *ch, G8USE *use) {
   return 1;
 }
 /* 0x5d1b30, the use callback of the Domizil good 0x2bc (the +0x14 pointer of the table entry 0x62ca08): picks a
-   building and a character, for a player (kind 6) on the town map (ai_MapPick with the prompt txt_Ptrs[0x9b],
+   building and a character, for a player (kind 6) on the town map (ai_MapPick with the prompt txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB],
    the class filter 0x1a0744300, kind 6) and then with the special-amount menu (the gypsy filter, mode 0x400,
-   leaving out the building's owner: option14 3, ids[0]; the prompt txt_Ptrs[0x9c]), else the character
+   leaving out the building's owner: option14 3, ids[0]; the prompt txt_Ptrs[TXT_M_VERSCHIEDENE_OPFER]), else the character
    use->target (gm_FindChar) and the building use->arg (gm_FindById); a missing one -> 0. The character's
    relation to the building's owner falls by 20 + a random 0 .. 31 (cm_SendRelations, handed the character's
    id), and every kind 0 character in the building loses 10 .. 30% of its life (gm_AddHealth). A player
@@ -9717,7 +9730,7 @@ int ai_UseGoodHarmBuilding(AICHAR *ch, G8USE *use) {
     cfg.kind = 6;
     cfg.classMask[0] = 0xa0744300;
     cfg.classMask[1] = 0x1;
-    bld = ai_MapPick(1, &cfg, txt_Ptrs[0x9b], 0, 0);
+    bld = ai_MapPick(1, &cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], 0, 0);
     if (bld == 0)
       return 0;
     cfg.option14 = 3;
@@ -9726,7 +9739,7 @@ int ai_UseGoodHarmBuilding(AICHAR *ch, G8USE *use) {
     cfg.kind = 6;
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-    target = ai_AmountMenu(&cfg, txt_Ptrs[0x9c], 0, 0);
+    target = ai_AmountMenu(&cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_OPFER], 0, 0);
     if (target == 0)
       return 0;
   } else {
@@ -9756,7 +9769,7 @@ int ai_UseGoodHarmBuilding(AICHAR *ch, G8USE *use) {
   return 1;
 }
 /* 0x5d1da0, the use callback of the Domizil good 0x2bd (the +0x14 pointer of the table entry 0x62ca24): picks a
-   building, for a player (kind 6) on the town map (ai_MapPick with the prompt txt_Ptrs[0x9b], the class filter
+   building, for a player (kind 6) on the town map (ai_MapPick with the prompt txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], the class filter
    0x1a0744300, kind 6), else the building use->target (gm_FindById); none -> 0. In the building's store (the
    object kind 6 / 0x2a of its objList, gm_Query) every good held more than once loses 10 .. 30% of its
    count, at least 1 (cm_SendExSellObject from the store). A player owner (kind 6 / 7) gets the news 0x100c
@@ -9781,7 +9794,7 @@ int ai_UseGoodSpoilStock(AICHAR *ch, G8USE *use) {
     cfg.kind = 6;
     cfg.classMask[0] = 0xa0744300;
     cfg.classMask[1] = 0x1;
-    bld = ai_MapPick(1, &cfg, txt_Ptrs[0x9b], 0, 0);
+    bld = ai_MapPick(1, &cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], 0, 0);
     if (bld == 0)
       return 0;
   } else {
@@ -9816,7 +9829,7 @@ int ai_UseGoodSpoilStock(AICHAR *ch, G8USE *use) {
 }
 /* 0x5d1fb0, the use callback of the Domizil record 57 (0x62ca5c, the text id 0x2bf): picks the target
    character, for a player (kind 6) with the special-amount menu (the gypsy filter, mode 0x400, option14 3,
-   the prompt txt_Ptrs[0x9c]), else the character use->target (gm_FindChar); none -> 0. Three office holders
+   the prompt txt_Ptrs[TXT_M_VERSCHIEDENE_OPFER]), else the character use->target (gm_FindChar); none -> 0. Three office holders
    (ai_Chars from a random start with a random ai_CharWalkSteps step: a used record holding an office, not the
    user nor the target) each get the target's relation to them raised by 20 .. 51 (cm_SendRelations), and the
    target loses 50 .. 113 life (gm_AddHealth). The target, if a player (kind 6 / 7), gets the news 0x100d,
@@ -9842,7 +9855,7 @@ int ai_UseGoodCharmOfficials(AICHAR *ch, G8USE *use) {
     cfg.kind = 6;
     cfg.classMask[0] = (unsigned int)gypsyFilter;
     cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
-    target = ai_AmountMenu(&cfg, txt_Ptrs[0x9c], 0, 0);
+    target = ai_AmountMenu(&cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_OPFER], 0, 0);
     if (target == 0)
       return 0;
   } else {
@@ -10248,7 +10261,7 @@ done:
   return ret;
 }
 /* 0x5d2e80, the use callback of the Domizil good 0x2b2 (the heating, the +0x14 pointer of the table entry
-   0x62c8f0): a kind 6 character picks the building on the map (0x5b2180 (1, cfg, txt_Ptrs[0x9b], 0, 0),
+   0x62c8f0): a kind 6 character picks the building on the map (0x5b2180 (1, cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], 0, 0),
    cfg = 0x410 flags, the 0xa0400300 filter, mode 1, kind 4), every other kind takes the use's target
    (0x502020). Then the building's flags5aw bit 0x2000 (the heating, cleared at the round settlement) is set
    with 0x4c4a60 (id, 0x5a, 2, 0x2000, 0). Returns 1 (0 without a building). */
@@ -10265,7 +10278,7 @@ int ai_UseGoodHeatBuilding(AICHAR *ch, G8USE *use) {
     cfg.classMask[0] = 0xa0400300;
     cfg.classMask[1] = 1;
     cfg.flags = 0;
-    bld = ai_MapPick(1, &cfg, txt_Ptrs[0x9b], 0, 0);
+    bld = ai_MapPick(1, &cfg, txt_Ptrs[TXT_M_VERSCHIEDENE_BETRIEB], 0, 0);
   } else {
     bld = gm_FindBuildingById(use->target);
   }

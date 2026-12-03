@@ -508,9 +508,10 @@ void ai_GraveDetail(AIBLD *rec, GVWIN *w, int clicked, int flag) {
     txt_Format(buf, (intptr_t)"%i %%", (int)(100.0f * (e->b0c / 255.0f)));
     io_PrintText((intptr_t)"$7<$R%s$0<$4>$L%s$A$0>", 0x4103, buf);
     if (flag == 1) {
-      w->slider = d2_WinCreateSlider((d2_Wins[d2_LastWindow].w - 0xb4) / 2,
-                                     d2_Wins[d2_LastWindow].h - 0x21, 0xbf,
-                                     txt_Ptrs[0x42f1], d2_LastWindow);
+      w->slider =
+          d2_WinCreateSlider((d2_Wins[d2_LastWindow].w - 0xb4) / 2,
+                             d2_Wins[d2_LastWindow].h - 0x21, 0xbf,
+                             txt_Ptrs[TXT_X_CHOOSE_GRAVE], d2_LastWindow);
       d2_SetObjWidth(w->slider, 0xb4);
     }
   }
@@ -1074,7 +1075,8 @@ void ai_GraveDetailButtons(AIBLD *rec, GVDETAILWIN *w) {
   int first;
   int move;
 
-  sv_ButtonRow(w->buttons, 0, btns, 2, txt_Ptrs[0x4118], txt_Ptrs[0x4119]);
+  sv_ButtonRow(w->buttons, 0, btns, 2, txt_Ptrs[TXT_MN_LIEGEPLAN_BUTTONBAR + 1],
+               txt_Ptrs[TXT_MN_LIEGEPLAN_BUTTONBAR + 2]);
   first = btns[0];
   move = btns[1];
   if (w->entry->size == 3)
@@ -1237,8 +1239,8 @@ int ai_GraveCare(AIBLD *rec, GVPICK *pick) {
 
   r = 0;
   if (he_HasGraveWork(rec, pick->size, pick->index) != 0) {
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x411e], (intptr_t)txt_Ptrs[0x411f],
-                       0);
+    sv_MessageBoxGreen((intptr_t)txt_Ptrs[TXT_MN_GRABPFLEGE_UEBERSCHRIFT],
+                       (intptr_t)txt_Ptrs[TXT_MN_GRABPFLEGE_IN_PROGRESS], 0);
     return 0;
   }
   sv_OpenPlayerBar(rec, 0);
@@ -1267,7 +1269,7 @@ int ai_GraveCare(AIBLD *rec, GVPICK *pick) {
           }
         }
         if (c == 0) {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else {
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x8d;
@@ -1456,7 +1458,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
     d2_Objs[id].captionX = 100;
     d2_Objs[id].captionY = 0x10;
     d2_Objs[id].font = 0x54;
-    d2_SetCaption(id, txt_Ptrs[TXT_OBJECT_NAMES + 2 * kinds[i]]);
+    d2_SetCaption(id, txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * kinds[i]]);
     btns[i] = id;
     d2_SetObjEnabled(id, 1);
   }
@@ -1532,7 +1534,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
           sv_FrameMask = 0x677c7;
           sv_ClearSelection();
         } else {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 4);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 4);
           sv_ClearSelection();
         }
       }
@@ -1581,7 +1583,8 @@ void ai_GraveFogWindow(AIBLD *rec) {
   cfg.classMask[0] = 0xa07c43b4;
   cfg.classMask[1] = 0x1;
   cfg.option4c = 0x727;
-  target = ai_MapPick(1, &cfg, txt_Ptrs[0x40b6], 0, 0);
+  target = ai_MapPick(1, &cfg, txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_UEBERSCHRIFT],
+                      0, 0);
   if (target == 0) {
     sv_CameraFollow();
     return;
@@ -1596,13 +1599,18 @@ void ai_GraveFogWindow(AIBLD *rec) {
   factor1 = d2_WinOpenSlider(100, 0xa0, 0xc8, 0, 2, 0x7b, 0x82, d2_LastWindow);
   d2_SetObjValue(factor1, 0, 2, 0);
   d2_SetSliderFlags(factor1, 0x82);
-  d2_SetLabel(factor1, txt_Ptrs[0x40bf]);
-  d2_SetList(factor1, 3, txt_Ptrs[0x40c0], txt_Ptrs[0x40c1], txt_Ptrs[0x40c2]);
+  d2_SetLabel(factor1, txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_RADIUSLABEL]);
+  d2_SetList(factor1, 3, txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_RADIUS],
+             txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_RADIUS + 1],
+             txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_RADIUS + 2]);
   factor2 = d2_WinOpenSlider(100, 0xbe, 0xc8, 0, 2, 0x7b, 0x82, d2_LastWindow);
   d2_SetObjValue(factor2, 0, 2, 0);
   d2_SetSliderFlags(factor2, 0x82);
-  d2_SetLabel(factor2, txt_Ptrs[0x40c3]);
-  d2_SetList(factor2, 3, txt_Ptrs[0x40c4], txt_Ptrs[0x40c5], txt_Ptrs[0x40c6]);
+  d2_SetLabel(factor2,
+              txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_INTENSITAETLABEL]);
+  d2_SetList(factor2, 3, txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_INTENSITAET],
+             txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_INTENSITAET + 1],
+             txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_CHOICE_INTENSITAET + 2]);
   d2_SetForm(win, 2);
   k = io_PrintText(0x40be);
   btnOrder = d2_GetWinObj(win, 2, k);
@@ -1677,8 +1685,8 @@ int ai_SeanceWindow(AIBLD *unused, GVDETAILWIN *w, GVSEANCE *out) {
   out->graveId = w->items[w->selected].grave->id;
   out->grave = *w->items[w->selected].grave;
   if (ai_Chars[ai_PlayerId].flags1cc & 8) {
-    sv_MessageBoxGreen((intptr_t)txt_Ptrs[0x40cc], (intptr_t)txt_Ptrs[0x40cd],
-                       0);
+    sv_MessageBoxGreen((intptr_t)txt_Ptrs[TXT_MN_SEANCE_UEBERSCHRIFT],
+                       (intptr_t)txt_Ptrs[TXT_MN_SEANCE_BEREITS_ANGEWENDET], 0);
     return 0;
   }
   win = d2_OpenForm(0, 0, "Locations\\Friedhof\\Seance");
@@ -2090,7 +2098,7 @@ void ai_GraveSeance(AIBLD *rec) {
     w.size = e->size;
     w.index = gv_EntryIndex(rec->yard, e);
     txt_Format(line, 0x4107, ai_GraveNames[e->size]);
-    if (ai_GraveDetailOpen(&w, txt_Ptrs[0x40cc]) == 0) {
+    if (ai_GraveDetailOpen(&w, txt_Ptrs[TXT_MN_SEANCE_UEBERSCHRIFT]) == 0) {
       sv_CameraFollow();
       return;
     }
@@ -2114,7 +2122,7 @@ void ai_GraveSeance(AIBLD *rec) {
     }
     sv_CameraFollow();
   } else {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x40d5], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_SEANCE_FEEDBACK + 1], 0);
   }
 }
 
@@ -2161,24 +2169,29 @@ void ai_GraveyardContact(AIBLD *rec) {
     ai_GraveyardChatter(rec);
     if (ai_BuildingPerms & 0x200) {
       c_altern =
-          sv_RegisterNamePlate("contact_ALTERN_LASSEN", txt_Ptrs[0x40a0], 0x2f);
-      c_heim =
-          sv_RegisterNamePlate("contact_HEIMSUCHUNG", txt_Ptrs[0x4094], 0x29);
-      c_zut = sv_RegisterNamePlate("contact_ZUTATEN_SUCHEN", txt_Ptrs[0x4127],
-                                   0x13);
-      c_graeber = sv_RegisterNamePlate("contact_GRAEBER_PFLEGEN",
-                                       txt_Ptrs[0x411d], 0x2a);
-      c_gehilfen = sv_RegisterNamePlate("contact_GEHILFEN_ERSCHAFFEN",
-                                        txt_Ptrs[0x4130], 0x28);
+          sv_RegisterNamePlate("contact_ALTERN_LASSEN",
+                               txt_Ptrs[TXT_MN_ALTERN_LASSEN_INFOZEILE], 0x2f);
+      c_heim = sv_RegisterNamePlate(
+          "contact_HEIMSUCHUNG", txt_Ptrs[TXT_MN_HEIMSUCHUNG_INFOZEILE], 0x29);
+      c_zut =
+          sv_RegisterNamePlate("contact_ZUTATEN_SUCHEN",
+                               txt_Ptrs[TXT_MN_ZUTATEN_SUCHEN_INFOZEILE], 0x13);
+      c_graeber =
+          sv_RegisterNamePlate("contact_GRAEBER_PFLEGEN",
+                               txt_Ptrs[TXT_MN_GRABPFLEGE_INFOZEILE], 0x2a);
+      c_gehilfen = sv_RegisterNamePlate(
+          "contact_GEHILFEN_ERSCHAFFEN",
+          txt_Ptrs[TXT_MN_GEHILFEN_ERSCHAFFEN_INFOZEILE], 0x28);
       c_vers =
-          sv_RegisterNamePlate("contact_VERSICHERUNG", txt_Ptrs[0x40f4], 0x2b);
-      c_liege =
-          sv_RegisterNamePlate("contact_LIEGEPLAN", txt_Ptrs[0x4104], 0x13);
-      c_trans = sv_RegisterNamePlate("contact_TRANSPORT",
-                                     txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+          sv_RegisterNamePlate("contact_VERSICHERUNG",
+                               txt_Ptrs[TXT_MN_VERSICHERUNG_INFOZEILE], 0x2b);
+      c_liege = sv_RegisterNamePlate(
+          "contact_LIEGEPLAN", txt_Ptrs[TXT_MN_LIEGEPLAN_INFOZEILE], 0x13);
+      c_trans = sv_RegisterNamePlate(
+          "contact_TRANSPORT", txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
     }
-    c_mieten =
-        sv_RegisterNamePlate("contact_GRAB_MIETEN", txt_Ptrs[0x4105], 0x16);
+    c_mieten = sv_RegisterNamePlate(
+        "contact_GRAB_MIETEN", txt_Ptrs[TXT_MN_LIEGEPLAN_INFOZEILE + 1], 0x16);
     if (ai_ClickedObject != 0) {
       if (ai_BuildingPerms & 0x200) {
         ai_GraveyardSchlag(rec);
@@ -2252,7 +2265,7 @@ void ai_GraveHauntContact(AIBLD *rec) {
   q.flags = 1;
   q.mode = 0x400;
   q.kind = 6;
-  p = ai_AmountMenu(&q, txt_Ptrs[0x4095], 0, 0);
+  p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_HEIMSUCHUNG_2D_AUSWAHL], 0, 0);
   if (p == 0) {
     sv_CameraFollow();
     return;
@@ -2288,7 +2301,7 @@ void ai_GraveHauntContact(AIBLD *rec) {
           }
         }
         if (f == 0) {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else if (poor == 0) {
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x88;
@@ -2319,7 +2332,7 @@ void ai_GraveHauntContact(AIBLD *rec) {
             sv_RunFrame(0, 0x20007);
           sv_FrameMask = 0x677c7;
           sv_PopRequest = 1;
-          sv_MessageBox((intptr_t)txt_Ptrs[0x409a], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_HEIMSUCHUNG_FEEDBACK], 0);
         }
       } else if (d2_PointerObj == btnLeave) {
         sv_PopRequest = 1;
@@ -2359,7 +2372,7 @@ void ai_GraveAgeContact(AIBLD *rec) {
   q.flags = 1;
   q.mode = 0x400;
   q.kind = 6;
-  p = ai_AmountMenu(&q, txt_Ptrs[0x40a1], 0, 0);
+  p = ai_AmountMenu(&q, txt_Ptrs[TXT_MN_ALTERN_LASSEN_2D_AUSWAHL], 0, 0);
   if (p == 0) {
     sv_CameraFollow();
     return;
@@ -2396,7 +2409,8 @@ void ai_GraveAgeContact(AIBLD *rec) {
         }
         if (poor == 0) {
           if (f == 0) {
-            sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 0);
+            sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT],
+                          0);
           } else {
             memset(&msg, 0, sizeof(msg));
             msg.type = 0x89;
@@ -2445,7 +2459,7 @@ void ai_GraveAgeContact(AIBLD *rec) {
    the title text 0x4104, flag 0, no callback), then follows the camera again (sv_CameraFollow) */
 
 void ai_GravePlanContact(AIBLD *rec) {
-  ai_GraveWindow(0, rec, txt_Ptrs[0x4104], 0, 0);
+  ai_GraveWindow(0, rec, txt_Ptrs[TXT_MN_LIEGEPLAN_INFOZEILE], 0, 0);
   sv_CameraFollow();
 }
 
@@ -2478,7 +2492,7 @@ void ai_GraveRentContact(AIBLD *rec) {
     ai_RentGraveSelect(rec);
     sv_CameraFollow();
   } else {
-    sv_MessageBox((intptr_t)txt_Ptrs[0x42f8], 0);
+    sv_MessageBox((intptr_t)txt_Ptrs[TXT_GRAVEYARD_ALREADY_OWN_GRAVE], 0);
   }
 }
 /* 0x587300, the graveyard "GRAEBER_PFLEGEN" contact (50 B): when no character of the graveyard's staff shows the
@@ -2489,7 +2503,7 @@ void ai_GraveRentContact(AIBLD *rec) {
 void ai_GraveCareContact(AIBLD *rec) {
   if (sv_CheckCharacterFlag(rec) != 0)
     return;
-  ai_GraveWindow(0, rec, txt_Ptrs[0x411e], 1,
+  ai_GraveWindow(0, rec, txt_Ptrs[TXT_MN_GRABPFLEGE_UEBERSCHRIFT], 1,
                  (void (*)(AIBLD *, GVPICK *))ai_GraveCare);
   sv_CameraFollow();
 }
@@ -2500,7 +2514,7 @@ void ai_GraveCareContact(AIBLD *rec) {
 
 void ai_GraveHelperContact(AIBLD *rec) {
   if (sv_CheckCharacterFlag(rec) == 0)
-    ai_GraveWindow(0, rec, txt_Ptrs[0x4131], 0,
+    ai_GraveWindow(0, rec, txt_Ptrs[TXT_MN_GEHILFEN_ERSCHAFFEN_UEBERSCHRIFT], 0,
                    (void (*)(AIBLD *, GVPICK *))ai_GraveRaiseHelper);
   sv_CameraFollow();
 }
@@ -2544,7 +2558,7 @@ void ai_GraveInsuranceContact(AIBLD *rec) {
           }
         }
         if (f == 0) {
-          sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 0);
+          sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else {
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x8a;
@@ -2572,9 +2586,9 @@ void ai_GraveInsuranceContact(AIBLD *rec) {
    (sv_ReleaseNamePlates); each frame (sv_RunFrame, pump 0x67fff) the graveyard chatter (ai_GraveyardChatter); with
    the building permission 0x200 the five contact plates are registered (sv_RegisterNamePlate): the graveyard
    chapel's production ("contact_PRODUKTION_FRIEDHOFSKAPELLE", text 0x4155, look 0x13), the transport
-   ("contact_TRANSPORT", TXT_CONTACT_TRANSPORT, 0x15), the master letter ("ob_MEISTERBRIEF",
-   TXT_CONTACT_MASTER_LETTER, 0xc), the personnel book ("ob_GEHILFENBUCH", TXT_CONTACT_PERSONNEL_BOOK, 0xc) and
-   the storage ("contact_LAGER", TXT_CONTACT_STORAGE, 0xe); then the "Schlag" action (ai_GraveyardSchlag). A
+   ("contact_TRANSPORT", TXT_HILFE_CONTACT_TRANSPORT, 0x15), the master letter ("ob_MEISTERBRIEF",
+   TXT_OBJ_MEISTERBRIEF_NAME, 0xc), the personnel book ("ob_GEHILFENBUCH", TXT_OBJ_PERSONALBUCH_NAME, 0xc) and
+   the storage ("contact_LAGER", TXT_HILFE_CONTACT_LAGER, 0xe); then the "Schlag" action (ai_GraveyardSchlag). A
    clicked plate (ai_ClickedObject) opens its window: ai_ProductionWindow, ai_OpenTransport, ai_MasterLetterWindow,
    ai_HelperBook (with the plate's name) or ai_StorageWindow (with the building's object list) */
 void ai_GraveyardTradeContact(AIBLD *rec) {
@@ -2589,16 +2603,17 @@ void ai_GraveyardTradeContact(AIBLD *rec) {
   while (sv_RunFrame(ai_GraveyardTradeContact, 0x67fff) != 0) {
     ai_GraveyardChatter(rec);
     if (ai_BuildingPerms & 0x200) {
-      c0 = sv_RegisterNamePlate("contact_PRODUKTION_FRIEDHOFSKAPELLE",
-                                txt_Ptrs[0x4155], 0x13);
+      c0 = sv_RegisterNamePlate(
+          "contact_PRODUKTION_FRIEDHOFSKAPELLE",
+          txt_Ptrs[TXT_HILFE_CONTACT_PRODUKTION_FRIEDHOFSKAPELLE], 0x13);
       c1 = sv_RegisterNamePlate("contact_TRANSPORT",
-                                txt_Ptrs[TXT_CONTACT_TRANSPORT], 0x15);
+                                txt_Ptrs[TXT_HILFE_CONTACT_TRANSPORT], 0x15);
       c2 = sv_RegisterNamePlate("ob_MEISTERBRIEF",
-                                txt_Ptrs[TXT_CONTACT_MASTER_LETTER], 0xc);
+                                txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0xc);
       c3 = sv_RegisterNamePlate("ob_GEHILFENBUCH",
-                                txt_Ptrs[TXT_CONTACT_PERSONNEL_BOOK], 0xc);
-      c4 = sv_RegisterNamePlate("contact_LAGER", txt_Ptrs[TXT_CONTACT_STORAGE],
-                                0xe);
+                                txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
+      c4 = sv_RegisterNamePlate("contact_LAGER",
+                                txt_Ptrs[TXT_HILFE_CONTACT_LAGER], 0xe);
       ai_GraveyardSchlag(rec);
     }
     if (ai_ClickedObject != 0) {
@@ -2623,7 +2638,8 @@ void ai_GraveyardSeanceContact(AIBLD *rec) {
   D3OBJECT *c;
 
   while (sv_RunFrame(ai_GraveyardSeanceContact, 0x67fff) != 0) {
-    c = sv_RegisterNamePlate("contact_SEANCE", txt_Ptrs[0x4169], 0x16);
+    c = sv_RegisterNamePlate("contact_SEANCE",
+                             txt_Ptrs[TXT_HILFE_CONTACT_SEANCE], 0x16);
     if (ai_ClickedObject != 0 && ai_ClickedObject == c)
       ai_GraveSeance(rec);
   }
@@ -2740,7 +2756,7 @@ void ai_UpgradeWorkerWindow(AIBLD *rec) {
       else
         continue;
       if (f == 0)
-        sv_MessageBox((intptr_t)txt_Ptrs[0x4093], 0);
+        sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
       else if (ai_UpgradeWorkerSend(rec, f, sel) != 0)
         sv_PopRequest = 1;
     }
@@ -2764,9 +2780,11 @@ void ai_GraveyardFogContact(AIBLD *rec) {
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_GraveyardFogContact, 0x67fff) != 0) {
     if (ai_BuildingPerms & 0x200) {
-      c0 = sv_RegisterNamePlate("contact_GEHILFEN_VERBESSERN", txt_Ptrs[0x4137],
+      c0 = sv_RegisterNamePlate("contact_GEHILFEN_VERBESSERN",
+                                txt_Ptrs[TXT_MN_GEHILFEN_VERBESSERN_INFOZEILE],
                                 0x28);
-      c1 = sv_RegisterNamePlate("contact_NEBEL_DES_GRAUENS", txt_Ptrs[0x40b4],
+      c1 = sv_RegisterNamePlate("contact_NEBEL_DES_GRAUENS",
+                                txt_Ptrs[TXT_MN_NEBEL_DES_GRAUENS_INFOZEILE],
                                 0x13);
     }
     if (ai_ClickedObject != 0) {
