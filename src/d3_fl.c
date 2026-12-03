@@ -2612,14 +2612,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             /* same levels: move the edge vertices */
             for (i = 0, sp = T.split; i < T.nsplit; i++, sp++) {
               h = height[sp->y * size + sp->x];
-              fx = (float)sp->x;
-              a.x = d3fl_AxisX.x * fx + d3fl_Origin.x;
-              a.y = d3fl_AxisX.y * fx + d3fl_Origin.y;
-              a.z = d3fl_AxisX.z * fx + d3fl_Origin.z;
-              fy = (float)sp->y;
-              q.x = d3fl_AxisZ.x * fy + a.x;
-              q.y = d3fl_AxisZ.y * fy + a.y;
-              q.z = d3fl_AxisZ.z * fy + a.z;
+              f = (float)sp->x;
+              a.x = d3fl_AxisX.x * f + d3fl_Origin.x;
+              a.y = d3fl_AxisX.y * f + d3fl_Origin.y;
+              a.z = d3fl_AxisX.z * f + d3fl_Origin.z;
+              k = (float)sp->y;
+              q.x = d3fl_AxisZ.x * k + a.x;
+              q.y = d3fl_AxisZ.y * k + a.y;
+              q.z = d3fl_AxisZ.z * k + a.z;
               sp->p->x = d3fl_AxisY.x * h + q.x;
               sp->p->y = d3fl_AxisY.y * h + q.y;
               sp->p->z = d3fl_AxisY.z * h + q.z;
