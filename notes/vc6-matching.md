@@ -6606,6 +6606,13 @@ the stack at every instruction.
 
 ### Operand order of commutative ops (ranks)
 
+- **A `p->f->arr[p->k]` sum ordered wrong by one value number** (d3anim_StepObject, `shown =
+  &s->data->frames[s->frame]`: ours `mov eax,[esi]` first, the original `mov esi,[esi]` reusing s): the load of
+  `s->data` hashes `(hash(base) * 0x100) & 0xffff` with base = the VN temp of `s + 0x68`, so only that temp's id &
+  3 matters (c2ids `--keys`: 0x42e6 against the index product's 0x61b0). One more distinct expression before its
+  first use (`data = s->data`) flips it: `if (!A && !A) continue;` (one test emitted) was byte, found by flip.py
+  (m116, a nested `if (!A) if (!A)`); 60+ plain spellings (casts, `== 0`, `<= 0`, pointer locals, dead
+  initialisers to move s's own id) compiled to the same code. Kept under an `@original` comment.
 - **The rule, read from c2.dll (optimize.c) and proven on init_OpenTown**: the operands of a commutative tuple
   (add 26e, mul 270, and / or / xor 273..275) are merge-sorted, stable, by DESCENDING key (FUN_1071f5e8 ->
   FUN_10725527, comparator FUN_10724175), in each simplification pass (FUN_1071d3dd: after C1, and again after
@@ -8006,6 +8013,10 @@ the bytes no portable form gives.
   `char *itoa(int value, char *buf, int radix)`), or give an unprototyped `f();` its true prototype when the
   calls push the same (he.c's amt_ChangeDistrictOpinion(char *c, int d, int v)). `dcp grade NAME` names a
   shift that works; probe with typedefs only to learn the range, never commit them.
+  Probe the whole period, both directions: d3anim_CreateMorphAnim (2 ins, its if (0) block tuned for one
+  count) fell to 4 after a rewrite of d3anim_StepObject above it; typedefs before it gave 2 at +6..8, +23..33,
+  +36..40 and +56..60 (= -8..-4), so deleting StepObject's four dead locals (`D3SURF *c`, `keys, k0, k1`;
+  StepObject's code unchanged) restored it with no typedef.
 - **Call sites of one function push 2, 4 or 5 arguments (d2_SetObjValue)**: a varargs function. `void
   d2_SetObjValue(int obj, ...)` with `va_start(ap, obj)` and the `va_arg` reads in each branch where the
   parameters were read compiles byte (VC6 folds `ap` into `[esp+x]`); one prototype for every unit replaced 33
