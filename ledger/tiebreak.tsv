@@ -687,7 +687,7 @@ exe	0x00431ae0	d3anim_PoseBones	d3_anim	57dc6df2d1cf6b6d	no	shape	sample n=32 se
 exe	0x00432190	d3anim_RootPosAt	d3_anim	7d5f7a80c8fbbec7	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x004324e0	d3anim_NextFrame	d3_anim	39b5594b8a2292a6	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00432530	d3path_Tangents	d3_anim	ca9915da1c38a901	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x00432750	d3anim_StepObject	d3_anim	683d0b9d11e3c59f	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x00432750	d3anim_StepObject	d3_anim	77408c13e6800d7f	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	0c4596f32d9f8211
 exe	0x00433b10	d3anim_FreePath	d3_anim	6c5eab432df9ec77	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00433b50	d3path_Init	d3_anim	22bf468b16360139	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	83fa6b8b16b867c4
 exe	0x00433d70	d3anim_CreatePath	d3_anim	81366c0ec5696baa	yes	byte	sweep control=shape best=byte by 19 unused typedefs at the unit's start; codegens=2 compiled=190	a96488d5bb500e2b

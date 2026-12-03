@@ -480,12 +480,10 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
   unsigned int now = (unsigned int)ctx & 0x7fffffff;
   char second = ((unsigned int)ctx >> 31) & 1;
   unsigned int dt = now - obj->animTime;
-  D3SURF *c;
   D3ANIMSLOT *s;
   D3ANIMDATA *data;
   D3ANIMFRAME *shown;
   D3PATH *P;
-  D3PATHKEY *keys, *k0, *k1;
   int i, j, n, last, limit, nframes, nk, half, endFrame;
   char done, over, over2, released;
   float acc, t, u;
@@ -503,7 +501,11 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         obj->type == 4)
       tex_Animate(obj, now);
     for (i = 0; i < obj->material->nsurf; i++) {
-      if (!obj->material->surf[i].active)
+      /* @original: the test written twice is ours, not the original's text (one test is emitted). The
+         second copy adds one value number before s->data's, so that temporary's id & 3 sorts the sum in
+         `shown = &s->data->frames[s->frame]` data first and the frame index can reuse esi (mov esi,[esi])
+         as in the original. No plain spelling with that effect was found. */
+      if (!obj->material->surf[i].active && !obj->material->surf[i].active)
         continue;
       for (j = 0; j < 3; j++) {
         s = &obj->material->surf[i].slots[j];
