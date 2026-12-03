@@ -264,6 +264,26 @@ void tex_AddRef(struct TSTEXTURE *tex, char all); /* 0x4601b0, ts_texture.c */
     __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                     \
     __asm rep movsb                                                 \
 }
+/* The same with the count in the caller's local cn, one variable for all copies of the function (d3fl_Draw: the
+   equal count stores of an if's two arms are hoisted above its test, all counts share one slot). */
+#define D3FL_COPY_CN(var, src, size) {                              \
+    void *_cs;                                                      \
+    cn = (size); _cs = (src);                                       \
+    __asm mov edi, var                                              \
+    __asm mov esi, _cs                                              \
+    __asm mov ebx, cn                                               \
+    __asm lea ecx, [edi+edi*2]                                      \
+    __asm and ecx, 3                                                \
+    __asm sub ebx, ecx                                              \
+    __asm jle D3_COPY_LABEL(__LINE__)                               \
+    __asm rep movsb                                                 \
+    __asm mov ecx, ebx                                              \
+    __asm and ebx, 3                                                \
+    __asm shr ecx, 2                                                \
+    __asm rep movsd                                                 \
+    __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                     \
+    __asm rep movsb                                                 \
+}
 /* clang-format on */
 extern unsigned int d3fl_Count; /* 0x633744 */
 extern D3FLCACHE *d3fl_Cache;   /* 0x63374c */
