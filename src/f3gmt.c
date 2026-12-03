@@ -988,7 +988,6 @@ extern AIOBJ *gm_QueryChildStack[20488];
 struct AIOBJ *gm_QueryNext(void) {
   AIOBJ *res;
   char m;
-  char ok;
 
   res = 0;
   m = 0;
@@ -1006,29 +1005,33 @@ struct AIOBJ *gm_QueryNext(void) {
       gm_QueryCursor++;
     if (gm_QueryStopFirst != 0)
       m = 1;
-    ok = 1;
     if (gm_QueryType != 0x7fff) {
-      if (gm_QueryCursor->type != gm_QueryType)
-        ok = 0;
-      else
+      if (gm_QueryCursor->type == gm_QueryType)
         m = 1;
+      else {
+        m = 0;
+        goto next;
+      }
     }
-    if (ok && gm_QueryOwner != -1) {
-      if (gm_QueryCursor->objId != gm_QueryOwner)
-        ok = 0;
-      else
+    if (gm_QueryOwner != -1) {
+      if (gm_QueryCursor->objId == gm_QueryOwner)
         m = 1;
+      else {
+        m = 0;
+        goto next;
+      }
     }
-    if (ok && gm_QueryOwnerNo != 0xffff) {
-      if (gm_ObjectOwnerNo(gm_QueryCursor) != gm_QueryOwnerNo)
-        ok = 0;
-      else
+    if (gm_QueryOwnerNo != 0xffff) {
+      if (gm_ObjectOwnerNo(gm_QueryCursor) == gm_QueryOwnerNo)
         m = 1;
+      else {
+        m = 0;
+        goto next;
+      }
     }
-    if (ok && gm_QueryKind != 0xff)
+    if (gm_QueryKind != 0xff)
       m = ai_Goods[gm_QueryCursor->type].type == (signed char)gm_QueryKind;
-    if (!ok)
-      m = 0;
+  next:
     if (gm_QueryScanAll != 0) {
       if (m)
         res = gm_QueryCursor;
