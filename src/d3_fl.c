@@ -1296,15 +1296,17 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   n = size;
   for (y = 0; y < n; y++) {
     for (x = 0; x < n; x++) {
+      unsigned int x1;
+
       k = ((y + 1) & mask) * n;
       h = map->height;
-      y1 = (x + 1) & mask;
+      x1 = (x + 1) & mask;
       /* @original h and map->height mixed (one load, VN merges them): the first abs's right load and the
          second abs's left load re-read the field. With the copy h at the other two, the two `row + H` sums
          stay apart (no CSE of y * n + map->height), so both are computed in place like the original's. */
       map->divide[0][y * n + x] =
-          ((abs(h[y * n + x] - map->height[k + y1]) <=
-            abs(map->height[y * n + y1] - h[k + x]))
+          ((abs(h[y * n + x] - map->height[k + x1]) <=
+            abs(map->height[y * n + x1] - h[k + x]))
                << 1 |
            d3fl_SameType(map, x, y, 1))
           << 6;
