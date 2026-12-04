@@ -1843,14 +1843,15 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     for (r = t->wregions; r->y >= 0; r++) {
       row = (r->y & mask) * size;
       fy = (float)r->y;
-      p.x = d3fl_AxisZ.x * fy + d3fl_Origin.x;
-      p.y = d3fl_AxisZ.y * fy + d3fl_Origin.y;
-      p.z = d3fl_AxisZ.z * fy + d3fl_Origin.z;
+      /* the parenthesised products (no-code x87 nodes) give the original's schedule of this block */
+      p.x = (d3fl_AxisZ.x * fy) + d3fl_Origin.x;
+      p.y = (d3fl_AxisZ.y * fy) + d3fl_Origin.y;
+      p.z = (d3fl_AxisZ.z * fy) + d3fl_Origin.z;
       f = (float)r->x0;
       reg = &map->regions[(unsigned char)r->flag];
-      p.x = d3fl_AxisX.x * f + p.x;
-      p.y = d3fl_AxisX.y * f + p.y;
-      p.z = d3fl_AxisX.z * f + p.z;
+      p.x = (d3fl_AxisX.x * f) + p.x;
+      p.y = (d3fl_AxisX.y * f) + p.y;
+      p.z = (d3fl_AxisX.z * f) + p.z;
       h = k * reg->f14 + reg->flags.b[0];
       ym = r->y & 3;
       for (x = r->x0; x <= r->x1; x++, v++) {
@@ -1872,6 +1873,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
           l = light[idx];
           f = (float)(l & 0x7f);
           f += f;
+          /* c.b in each arm (VC6 merges the tails): the extra blocks put reg below the r->x0 CSE (esi) */
           if (l & 0x80) {
             d3fl_FtoI(&iv,
                       d3fl_LightCol.x * f + d3fl_SunCol.x + d3fl_Ambient.x);
