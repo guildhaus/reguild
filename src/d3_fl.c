@@ -836,11 +836,11 @@ void d3fl_PrepareWater(D3FLMAP *map) {
   oldn = map->nregions;
   map->nregions = 0;
   if (map->watertype == 0xff)
-    for (i = 0; i < 8; i++) {
-      strcpy(buf, map->typenames[i]);
+    for (tx = 0; tx < 8; tx++) {
+      strcpy(buf, map->typenames[tx]);
       strupr(buf);
       if (strstr(buf, "WASSER")) {
-        map->watertype = i;
+        map->watertype = tx;
         break;
       }
     }
@@ -1122,10 +1122,10 @@ void d3fl_PrepareWater(D3FLMAP *map) {
                   p++;
                 }
               }
-            r = t->wregions;
             /* left: the rows the buffer holds, pos: r's index in it */
             left = map->n * map->n / 2;
             pos = 0;
+            r = t->wregions;
             while (r->y != -1)
               if (r->flag == -1) {
                 sprintf(msg,
