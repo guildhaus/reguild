@@ -1139,7 +1139,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
   va_list ap;
   int pos, dig, st, toklen, i, k, n, len, v;
   intptr_t id; /* a text id, or the address of a string (above 0x4800) */
-  int gcase, gender, plural;
+  int gcase, gender, plural, prec;
   char code, c;
   char *s, *art, *p;
   unsigned char *good;
@@ -1381,16 +1381,16 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'f':
         /* "%f<p>" / "%<w>f<p>": p decimals (1 .. 8, else 0), w the zero padded width */
-        k = buf[pos + 1] - '0';
-        if (k > 0 && k < 9)
+        prec = buf[pos + 1] - '0';
+        if (prec > 0 && prec < 9)
           pos++;
         else
-          k = 0;
+          prec = 0;
         if (dig != -1) {
           itoa(dig, num, 10);
           strcpy(fmtbuf, "%0");
           strcat(fmtbuf, num);
-          itoa(k, num, 10);
+          itoa(prec, num, 10);
           strcat(fmtbuf, ".");
           strcat(fmtbuf, num);
           strcat(fmtbuf, "f");
@@ -1402,7 +1402,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
                   strlen(buf) + 1 - pos);
           memcpy(&buf[pos - 4], tmp, strlen(tmp));
         } else {
-          itoa(k, num, 10);
+          itoa(prec, num, 10);
           strcpy(fmtbuf, "%.");
           strcat(fmtbuf, num);
           strcat(fmtbuf, "f");
@@ -1425,41 +1425,40 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'u':
         gcase = 1;
-        st = pos - ((dig != -1) + 1);
+        st = pos - (dig != -1 ? 2 : 1);
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'U':
         gcase = 2;
-        st = pos - ((dig != -1) + 1);
+        st = pos - (dig != -1 ? 2 : 1);
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'b':
         gcase = 3;
-        st = pos - ((dig != -1) + 1);
+        st = pos - (dig != -1 ? 2 : 1);
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'B':
-        st = pos - ((dig != -1) + 1);
-        if (buf[st] != '%') {
+        st = pos - (dig != -1 ? 2 : 1);
+        if (buf[st] == '%') {
+          gcase = 4;
+          memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
+          pos = st - 1;
+        } else
           pos++;
-          break;
-        }
-        gcase = 4;
-        memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
-        pos = st - 1;
         break;
       case 'e':
         gcase = 5;
-        st = pos - ((dig != -1) + 1);
+        st = pos - (dig != -1 ? 2 : 1);
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'E':
         gcase = 6;
-        st = pos - ((dig != -1) + 1);
+        st = pos - (dig != -1 ? 2 : 1);
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
