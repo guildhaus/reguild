@@ -1394,7 +1394,9 @@ void txt_Format(char *out, intptr_t id0, ...) {
           strcat(fmtbuf, ".");
           strcat(fmtbuf, num);
           strcat(fmtbuf, "f");
-          sprintf(tmp, fmtbuf, va_arg(ap, double));
+          /* @original: the parenthesised va_arg adds one scheduling node, so the block's 81-node cut
+             falls before sprintf's add esp, which then sinks behind the next strlen's setup */
+          sprintf(tmp, fmtbuf, (va_arg(ap, double)));
           if (strlen(tmp) + pos > 0x17cb)
             return;
           pos++;
