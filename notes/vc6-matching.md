@@ -6707,7 +6707,9 @@ the stack at every instruction.
   orders. C1 blocks grow with nodes whose BOTH operands are complex (`a * K + b * K`, min / max macros of
   loads: ~0.5 block per such line); plain loads, `x = y`, constants and loop shells cost almost nothing (`--acct`
   per variant before any `dcp try`). An exact local count matters: one local more moves a live local (n, size)
-  into the new block instead of y1.
+  into the new block instead of y1. (Same function, 164 -> 162: the original's `xor esi,esi` (x = 0) in front of
+  a row holder's product means `k = ((y + 1) & mask) * size;` is the first statement INSIDE the x loop: LICM
+  puts it into the x preheader behind x = 0.)
 - **A reused scratch vector (`w = fwd * 40; .. w = side * 5; v2 = w + v2; w = side * -5; v3 = w + v3`) where the
   original adds `fld w.y; fadd v2.y` (ours v2 first) AND packs the frame differently (16-byte slots joined by other
   locals)**: one local per scaled offset (`D3VECTOR4 b40, d5, dm5;`, the ai_FireCannon form). A field's id comes
