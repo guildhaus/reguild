@@ -345,6 +345,15 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Which copy of a cross-jumped tail survives, the join position
 
+- **In a switch inside a loop, `continue;` instead of `break;` at a case end changes which copy survives**
+  (txt_Format 219 -> 193; also the 'i' case 97 -> 57). A `break` jmp is retargeted by threading (switch end ->
+  loop test) and moves to the front of the label's reference list, so the retargeted breaks come in source
+  order. A `continue` jmp needs no retargeting and stays behind them, in reverse source order. The first jmp
+  of the list is the anchor that `pair` keeps, and after one long merge the anchor's counter is 20, so short
+  tails of later jmps merge into it too. Two short tails that first merged into the same third copy are
+  compared again at the new label, and the one that joined that label LAST is kept. txt_Format's S / G
+  `gcase == 0` tails (S0 should jump into G0 at `xor eax,eax`): every break / continue choice over the 24 case
+  ends keeps S0 (c2tail with a scan script). Still open.
 - **A switch of compare cascades whose shared `cmp; jle <ret copy>; <join>` block is the wrong copy, the inline
   tie test kept, ret copies merged or left over (ai_PokerShowdown 158 -> byte)**: write the plainest form, every
   case its own `if (a < b) {retw} if (a > b) {ret2} .. if (r1[w] > r1[2]) {retw} ret2` with explicit returns, the
@@ -2340,6 +2349,12 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     and the fmul sunk past the call pushes were the region, not the address spelling. With it the frame lever
     (pos a `D3VECTOR4`: the original's 4-byte hole behind pos, ours an o spill there). climb found the first
     paren (13 ins); the group product (plain / `+= (..)` / `= p + (..)` per statement run) the rest.
+  - **A double argument read with va_arg counts too**: `sprintf(tmp, fmt, (va_arg(ap, double)))` (the macro in
+    parentheses) gives one more no-code node than `va_arg(ap, double)`. In txt_Format, sprintf's `add esp,0x10`
+    was the 81st node of the block. The extra node moves the cut in front of it, and the add sinks behind the
+    next statement's `lea edi / or ecx,-1 / xor eax,eax` as in the original (57 -> 53). `c2sched.py trace`
+    shows the cut: the block's first region has 83 nodes, entry and exit included. Casts such as `(double)`
+    and `* 1.0` add no node.
   - **A tail cross-jumped into a sibling arm's equal tail (the k == 2 block's p = 0 written last): an unused
     label at the arm's end** (ai_FindPartner 2 -> byte, @original): `p = 0; done:;`: a user label survives as a
     block boundary and stops the merger; empty do-while, `while (0);`, `for (;;) break;`, `switch (0) {}`, an
@@ -4269,6 +4284,14 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   scheduler puts the neg first anyway). The same arm needed `s->flags.b[8] &= ~0x10;` written in BOTH arms of the
   `if` (VC6 hoists the common head store above the test: same code, but the store's values count in the arms'
   blocks). Read `T     scores` under the ASSIGN in `c2trace --raw`: an all-zero row means a tie, broken eax..edi.
+- **A loop bound that loses a priority tie to the loop counter: write its store after the loop in both arms of
+  the following if / else** (txt_Format 53 -> 38). `len = ..; for (i = strlen(f); i >= 0; i--) {..}`: len#2 had
+  prio 112 and i#3 had 112. On a tie the later-created candidate wins (i, tie key 356 against 32e), so i took
+  the register for the whole loop. In the original, i is spilled around the idiv and len stays in esi.
+  `if (v >= 0) { tmp[len] = 0; ..; } else { tmp[len] = 0; ..; }` in place of one `tmp[len] = 0;` before the if
+  adds len references in the two arm blocks (`c2trace --prio`: refcost * P * w each), and len wins. The two
+  stores cross-jump back into one copy. Renaming i or len, or a different spelling of len's expression, gave
+  the same code or a different frame.
 - **A result kept in esi through a loop nest (split piece, reloaded after a block that borrows esi) where ours
   keeps it in memory and gives a counter the register**: the two bounds-checked indices were named locals
   (`k = ..; if (k < size) { j = ..; if (j < size) ret = k << 16 | j; }`); written inline in the tests and in
