@@ -483,6 +483,9 @@ static void __cdecl hGrow(unsigned long *r)
                     if (U8(sy, 4) == 2) { char cb[160]; cname(sy, cb); fprintf(out, " %s", cb); }
                     else if (U8(sy, 4) == 1 && PTR(sy, 8) && !IsBadReadPtr(PTR(sy, 8), 0x20)) fprintf(out, " %%%s", rn(U32(PTR(sy, 8), 0x1c)));
                     else fprintf(out, " s%x", U8(sy, 4));
+                    /* C2TRACE_OPV=1: the operand's own symbol (+0x14), its tie index (+0x10 & 0xf) and flag bytes:
+                       FUN_107083dc charges a tied def 0 only when def and first use name the SAME symbol */
+                    if (getenv("C2TRACE_OPV")) fprintf(out, "[y%lx t%x f%02x.%02x]", U32(o, 0x14) & 0xfffff, U8(o, 0x10) & 0xf, U8(o, 0x10), U8(o, 0x11));
                 }
             }
             fprintf(out, "\n");

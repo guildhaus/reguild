@@ -1212,17 +1212,27 @@ void d3fl_MakeDivide(D3FLMAP *map) {
      loop's `y1 + x * s` (the original's in-place `add edi,ecx`) needs y1 to be a local of the SECOND locals'
      block (32 local ids in front of it) and the x * s induction temporary's id far enough from it, and the
      tile loop's `map->height[idx]` (`[ecx+esi]`) needs the index temporary's id past the 0x400 wrap.
-     Measured with dead probes: i, j plus exactly twelve more local ids in front of the level loop (this
-     block's twelve), and 71 blocks of 32 C1 expression temporaries (the live code has 13; the 48 product
-     lines below give exactly 71, 70 or 72 lose the level-0 pass): the optimizer's temporaries then start
-     at 0x900, which puts the level-0 pass's map->height value (0x90c) and row induction temp (0x9e0) where
-     C2's hashes evaluate its loads in the original's order (first abs before the second, its left load
-     first; the second abs's right load first), and y1 (0x560) ahead of the x * s temp. */
+     Measured with dead probes (c2ids.py --acct / --raw): the level-0 pass is written inline (its `(x + 1) &
+     mask` a pure CSE temporary, which is what lets the mask reload lead the block ahead of the map->height
+     load), and it needs 104 blocks of 32 C1 expression temporaries (the live code has 13; the 82 + 1
+     product lines give exactly that, 103 or 105 lose the pass): the optimizer's temporaries then start at
+     0xd20. The first locals' block must hold y, x, n, h and i in this order of first reference (the `= 0`
+     lines; i ahead of j orders the tile loop's two reloads) and end with the level loop's s and size, so
+     that y1 and x1 open the second block: this block's fourteen locals (e1, e2 are only counted). That
+     second block lies behind the C1 blocks in front of the level loop, one per product line: 83 lines
+     would put it at id 0x800, where the hash wraps to 0 and y1 loses to the x * s temp, so one line stands
+     in a second disabled block behind the level loop (y1 = 0x7e0; 1..40 lines there all give the
+     original's code). */
   if (0) {
-    int h00, h01, h10, h11, w00, w01, w10, w11, d0, d1, lo, hi;
+    int h00, h01, h10, h11, w00, w01, w10, w11, d0, d1, lo, hi, e1, e2;
 
+    y = x = n = 0;
+    h = 0;
+    i = 0;
     for (j = 0; j < size; j++)
       for (i = 0; i < size; i++) {
+        e1 = j;
+        e2 = j;
         h00 = map->height[(j & mask) * size + (i & mask)];
         h01 = map->height[(j & mask) * size + ((i + 1) & mask)];
         h10 = map->height[((j + 1) & mask) * size + (i & mask)];
@@ -1281,6 +1291,40 @@ void d3fl_MakeDivide(D3FLMAP *map) {
         i = map->height[i + 46] * map->height[j + 46] + map->height[i - 46] * map->height[j - 46];
         i = map->height[i + 47] * map->height[j + 47] + map->height[i - 47] * map->height[j - 47];
         i = map->height[i + 48] * map->height[j + 48] + map->height[i - 48] * map->height[j - 48];
+        i = map->height[i + 49] * map->height[j + 49] + map->height[i - 49] * map->height[j - 49];
+        i = map->height[i + 50] * map->height[j + 50] + map->height[i - 50] * map->height[j - 50];
+        i = map->height[i + 51] * map->height[j + 51] + map->height[i - 51] * map->height[j - 51];
+        i = map->height[i + 52] * map->height[j + 52] + map->height[i - 52] * map->height[j - 52];
+        i = map->height[i + 53] * map->height[j + 53] + map->height[i - 53] * map->height[j - 53];
+        i = map->height[i + 54] * map->height[j + 54] + map->height[i - 54] * map->height[j - 54];
+        i = map->height[i + 55] * map->height[j + 55] + map->height[i - 55] * map->height[j - 55];
+        i = map->height[i + 56] * map->height[j + 56] + map->height[i - 56] * map->height[j - 56];
+        i = map->height[i + 57] * map->height[j + 57] + map->height[i - 57] * map->height[j - 57];
+        i = map->height[i + 58] * map->height[j + 58] + map->height[i - 58] * map->height[j - 58];
+        i = map->height[i + 59] * map->height[j + 59] + map->height[i - 59] * map->height[j - 59];
+        i = map->height[i + 60] * map->height[j + 60] + map->height[i - 60] * map->height[j - 60];
+        i = map->height[i + 61] * map->height[j + 61] + map->height[i - 61] * map->height[j - 61];
+        i = map->height[i + 62] * map->height[j + 62] + map->height[i - 62] * map->height[j - 62];
+        i = map->height[i + 63] * map->height[j + 63] + map->height[i - 63] * map->height[j - 63];
+        i = map->height[i + 64] * map->height[j + 64] + map->height[i - 64] * map->height[j - 64];
+        i = map->height[i + 65] * map->height[j + 65] + map->height[i - 65] * map->height[j - 65];
+        i = map->height[i + 66] * map->height[j + 66] + map->height[i - 66] * map->height[j - 66];
+        i = map->height[i + 67] * map->height[j + 67] + map->height[i - 67] * map->height[j - 67];
+        i = map->height[i + 68] * map->height[j + 68] + map->height[i - 68] * map->height[j - 68];
+        i = map->height[i + 69] * map->height[j + 69] + map->height[i - 69] * map->height[j - 69];
+        i = map->height[i + 70] * map->height[j + 70] + map->height[i - 70] * map->height[j - 70];
+        i = map->height[i + 71] * map->height[j + 71] + map->height[i - 71] * map->height[j - 71];
+        i = map->height[i + 72] * map->height[j + 72] + map->height[i - 72] * map->height[j - 72];
+        i = map->height[i + 73] * map->height[j + 73] + map->height[i - 73] * map->height[j - 73];
+        i = map->height[i + 74] * map->height[j + 74] + map->height[i - 74] * map->height[j - 74];
+        i = map->height[i + 75] * map->height[j + 75] + map->height[i - 75] * map->height[j - 75];
+        i = map->height[i + 76] * map->height[j + 76] + map->height[i - 76] * map->height[j - 76];
+        i = map->height[i + 77] * map->height[j + 77] + map->height[i - 77] * map->height[j - 77];
+        i = map->height[i + 78] * map->height[j + 78] + map->height[i - 78] * map->height[j - 78];
+        i = map->height[i + 79] * map->height[j + 79] + map->height[i - 79] * map->height[j - 79];
+        i = map->height[i + 80] * map->height[j + 80] + map->height[i - 80] * map->height[j - 80];
+        i = map->height[i + 81] * map->height[j + 81] + map->height[i - 81] * map->height[j - 81];
+        i = map->height[i + 82] * map->height[j + 82] + map->height[i - 82] * map->height[j - 82];
         lo = min(min(h00 + w00, h01 + w01), min(h10 + w10, h11 + w11));
         hi = max(max(h00 + w00, h01 + w01), max(h10 + w10, h11 + w11));
         map->tiles[j * 8 / size][i * 8 / size].hmin =
@@ -1296,17 +1340,9 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   n = size;
   for (y = 0; y < n; y++) {
     for (x = 0; x < n; x++) {
-      unsigned int x1;
-
-      k = ((y + 1) & mask) * n;
-      h = map->height;
-      x1 = (x + 1) & mask;
-      /* @original h and map->height mixed (one load, VN merges them): the first abs's right load and the
-         second abs's left load re-read the field. With the copy h at the other two, the two `row + H` sums
-         stay apart (no CSE of y * n + map->height), so both are computed in place like the original's. */
       map->divide[0][y * n + x] =
-          ((abs(h[y * n + x] - map->height[k + x1]) <=
-            abs(map->height[y * n + x1] - h[k + x]))
+          ((abs(map->height[y * n + x] - map->height[((y + 1) & mask) * n + ((x + 1) & mask)]) <=
+            abs(map->height[y * n + ((x + 1) & mask)] - map->height[((y + 1) & mask) * n + x]))
                << 1 |
            d3fl_SameType(map, x, y, 1))
           << 6;
@@ -1330,6 +1366,11 @@ void d3fl_MakeDivide(D3FLMAP *map) {
             << 6;
       }
     }
+  }
+  /* @original the rest of the disabled block above: its C1 temporaries count for the optimizer's ids but, behind
+     the level loop, not for the id of the second locals' block (y1, x1) */
+  if (0) {
+    i = map->height[i + 1] * map->height[j + 1] + map->height[i - 1] * map->height[j - 1];
   }
   d3fl_PrepareWater(map);
   for (y = 0; y < 8; y++)

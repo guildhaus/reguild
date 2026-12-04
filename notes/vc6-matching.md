@@ -4044,6 +4044,18 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   folded reads never become the temp's definition). A later block that defines the candidate again (equal arms)
   raises its key. `C2TRACE_KEY=1 c2trace.py SRC FUNC --raw`: `T KEY` (candidate, key, defining tuple) and `T
   KWALK` (every tuple of the walk, its counter, its defs with `?` = unresolved) (d3fl_MakeDivide, open).
+- **A named `v = a & b` costs its tied def, the same expression written inline twice does not** (d3fl_MakeDivide
+  2 -> byte: the original loads mask before map->height at the level-0 head, ours the other way): a named
+  local is lowered as `R = t; v = R & b`: the tied def and its first use name DIFFERENT symbols, so FUN_107083dc
+  charges the def 2 (refs d:2 u:2 d:2 u:2 u:2). The inline expression's CSE temporary has the same symbol on
+  both sides: the tied def costs 0 (d:2 u:2 d:0 u:2 u:2), one ref cost less, so it no longer ties with a rival
+  of the block (440 against 440 became 352 against 440) and no statement order has to split them. Every named
+  spelling keeps the 2 (two statements, `++`, operands swapped, self-and, any scope, volatile); a pure
+  temporary is also sunk to its first use, so it leads the block only when no statement stands in front (`h =
+  map->height` in front puts that load first: read the field directly instead). `c2trace.py --prio REGEX`
+  prints the ref costs; `C2TRACE_OPV=1` (with C2TRACE_IL=1, --raw) adds each operand's own symbol and tie
+  index `[y.. t.. f..]`. A two-instruction order hunk at a block head with named index locals: try the body
+  fully inline first, then retune the ids (c2ids --acct) - the inline form changes the C1 block count.
 - **Choice rule (color.c; FUN_1073122d driver, FUN_10708a6e queue, FUN_10708af7 interference / pressure,
   FUN_10709937 choice, FUN_10709bb6 removal)**: candidates are popped in descending priority (equal: the
   later-created first). A candidate live across a call can only have ebx / ebp / esi / edi; one referenced by a
@@ -6728,6 +6740,16 @@ the stack at every instruction.
   into the new block instead of y1. (Same function, 164 -> 162: the original's `xor esi,esi` (x = 0) in front of
   a row holder's product means `k = ((y + 1) & mask) * size;` is the first statement INSIDE the x loop: LICM
   puts it into the x preheader behind x = 0.)
+- **Where the second locals' block lies, and how to move it apart from the optimizer base** (d3fl_MakeDivide
+  byte): its id is 0x20 * (1 + the C1 blocks used by the text in FRONT of the 33rd local's first reference);
+  the optimizer's first id counts the C1 blocks of the WHOLE function. So dead `if (0)` lines behind that
+  first reference move only the optimizer base relative to the block, and where a dead line stands in front
+  of it (inside the dead block, in a second one) changes nothing. A block at id 0x800 hashes to ~0
+  (`((id & 0x7ff) << 5) ^ (id >> 11)`): its locals lose every sum (y1 = 0x800 gave `lea` again, 0x7e0 the
+  in-place add; 1..40 dead lines behind the loop all the same code). Which local is the 33rd follows first
+  references only: `a = b = c = 0;` in the dead block orders them (a live local whose id must stay low, here
+  n and the pointer h, is named there; two reloads at a loop head came in id order of their locals i, j).
+  Read the layout with `c2ids.py --acct` (C1 blocks, base) and `--line N --raw` (`_name id=`) before sweeping.
 - **The evaluation order of a compare's operand loads follows which load re-reads the field instead of the
   local copy** (`h = map->height; ... abs(h[a] - h[b]) <= abs(h[c] - map->height[d])`): VN merges the re-read
   with h (one load, one register), but the tree is heavier, so C2 evaluates that load first, before its sibling.
