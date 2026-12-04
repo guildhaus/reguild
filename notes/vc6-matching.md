@@ -6643,6 +6643,13 @@ the stack at every instruction.
 
 ### Operand order of commutative ops (ranks)
 
+- **A zero index gives a load its own value number** (d3fl_MakeDivide 4 -> 2, tile `[ecx+esi]` vs
+  `[esi+ecx]`): a load's VN is keyed on its address VN only, so casts, struct spellings and `((int *)p)[4]`
+  all fold into the existing load. `(&map->height)[l - l][idx]` survives VN numbering (the zero folds
+  later, same code): the field load becomes a new VN created after `idx`, so its hash sorts the other way.
+  Any `v - v` / `v ^ v` works; `v * 0` and `v & 0` fold too early. Check that the other loads of the same
+  field do not move with it.
+
 - **A `p->f->arr[p->k]` sum ordered wrong by one value number** (d3anim_StepObject, `shown =
   &s->data->frames[s->frame]`: ours `mov eax,[esi]` first, the original `mov esi,[esi]` reusing s): the load of
   `s->data` hashes `(hash(base) * 0x100) & 0xffff` with base = the VN temp of `s + 0x68`, so only that temp's id &
