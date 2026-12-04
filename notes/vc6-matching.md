@@ -6722,6 +6722,17 @@ the stack at every instruction.
   every respelling tried to one IL: copy-then-scale (`td.x = t; td.x *= d.x;`), compound ops, statement
   orders, chained assignments, `-td.y + p.y`, `if (t) goto L; L:;`, dead `&t`. A value kept on the FPU in ours
   but in memory in the original also moves the frame packer (it is no list entry): fix the x87 side first.
+  The `/line` of a spec is the IL line: the source line minus the function's first line (`td+4/77`), never the
+  file line. Run one probe at a time: a background sweep's loop survives TaskStop and overwrites the shared
+  output.
+- **An unused user label moves which values the allocator keeps, but it does not split them** (d3_ScreenToUV 257
+  -> 214, @original): `L:;` before `h.x = p.x - td.x;` and before `s = ..` kept p.x / p.z on the FPU and p.y in
+  memory as the original does. `goto L; L:` and `if (x) goto L; L:` give the same code. Several labels in a row
+  act as one. These change nothing: labels before t or between td.x / td.y / td.z, decided ifs, empty loops,
+  `switch (0) {}`, `switch (i) { default: }`, scope braces, and do / for / while wrappers. The label gives no
+  edge penalty and no reload / writeback pieces there. So when the original splits a value at a point with no
+  code (`fstp [a]; fxch; fstp [b]; fld [a]`), a user label is not the cause. An if / else with the same arms at
+  that point does create allocator blocks, but it costs far more code.
 
 ### Operand order of commutative ops (ranks)
 
