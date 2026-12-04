@@ -1719,11 +1719,9 @@ int ai_CalcAngriff(AICHAR *ch, int n) {
   if (ch->target == -1) {
     /* the grid cell value most guarded, to scale the others by */
     max = 0.0f;
-    i = 8;
-    j = 8;
-    for (c = 0; c < 8; c++) {
-      for (k = 0; k < 8; k++) {
-        v = ai_Grid[k][c].a * 0.125f + ai_Grid[k][c].b;
+    for (j = 0; j < 8; j++) {
+      for (i = 0; i < 8; i++) {
+        v = ai_Grid[i][j].a * 0.125f + ai_Grid[i][j].b;
         if (!(max > v))
           max = v;
       }
@@ -1773,92 +1771,102 @@ spy:
   for (job = he_FindEvent(2, 0, 0x40, 3, ch->bld->id); job;
        job = he_NextEvent())
     if (job->targetBld == best->id)
-      goto spying;
-  for (job = he_FindEvent(2, 0, 0x3f, 3, ch->bld->id); job;
-       job = he_NextEvent())
-    if (job->targetBld == best->id)
-      goto spying;
-  for (job = he_FindEvent(2, 0, 0x49, 3, ch->bld->id); job;
-       job = he_NextEvent())
-    if (job->targetBld == best->id)
-      goto spying;
-  sprintf(buf, "ai_CalcAngriff(): Meister %s spioniert bei '%s'", name,
-          best->name);
-  memset(&msg, 0, sizeof(msg));
-  msg.type = 0x40;
-  msg.to = ai_Chars[ch->bld->owner].netId;
-  msg.fromId = ch->bld->id;
-  msg.time = ai_Time;
-  msg.flags = 1;
-  msg.arg[0] = best->id;
-  msg.arg[1] = ch->bld->id;
-  t = min(n, 8);
-  for (k = 0, c = 0; k < t && c < 768; c++) {
-    if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
-        ai_Chars[c].title && !ai_Chars[c].job && ai_Chars[c].scene &&
-        ai_Chars[c].scene->group == ai_Chars[c].bld->id)
-      msg.ids[k++] = ai_Chars[c].netId;
+      break;
+  if (!job) {
+    for (job = he_FindEvent(2, 0, 0x3f, 3, ch->bld->id); job;
+         job = he_NextEvent())
+      if (job->targetBld == best->id)
+        break;
+    if (!job) {
+      for (job = he_FindEvent(2, 0, 0x49, 3, ch->bld->id); job;
+           job = he_NextEvent())
+        if (job->targetBld == best->id)
+          break;
+      if (!job) {
+        sprintf(buf, "ai_CalcAngriff(): Meister %s spioniert bei '%s'", name,
+                best->name);
+        memset(&msg, 0, sizeof(msg));
+        msg.type = 0x40;
+        msg.to = ai_Chars[ch->bld->owner].netId;
+        msg.fromId = ch->bld->id;
+        msg.time = ai_Time;
+        msg.flags = 1;
+        msg.arg[0] = best->id;
+        msg.arg[1] = ch->bld->id;
+        t = min(n, 8);
+        for (k = 0, c = 0; k < t && c < 768; c++) {
+          if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
+              ai_Chars[c].title && !ai_Chars[c].job && ai_Chars[c].scene &&
+              ai_Chars[c].scene->group == ai_Chars[c].bld->id)
+            msg.ids[k++] = ai_Chars[c].netId;
+        }
+        for (; k < 8; k++)
+          msg.ids[k] = -1;
+        cm_SendLongMessage(&msg);
+        return 1;
+      }
+    }
   }
-  for (; k < 8; k++)
-    msg.ids[k] = -1;
-  cm_SendLongMessage(&msg);
+  sprintf(
+      buf,
+      "ai_CalcAngriff(): Meister %s hat schon eine Spionage bei '%s' laufen",
+      name, best->name);
   return 1;
 
 report:
   /* his report on the building: it must know it well enough (reportKnow 50 + a random 0..49), else spy again */
   if (o->reportKnow < util_Random(0x32) + 0x32)
     goto spy;
-  if (n < 3)
-    return 0;
+  if (n >= 3) {
   for (job = he_FindEvent(2, 0, 0x40, 3, ch->bld->id); job;
        job = he_NextEvent())
     if (job->targetBld == best->id)
-      goto unfinished;
-  for (job = he_FindEvent(2, 0, 0x3f, 3, ch->bld->id); job;
-       job = he_NextEvent())
-    if (job->targetBld == best->id)
-      goto unfinished;
-  for (job = he_FindEvent(2, 0, 0x49, 3, ch->bld->id); job;
-       job = he_NextEvent())
-    if (job->targetBld == best->id)
-      goto unfinished;
-  sprintf(buf, "ai_CalcAngriff(): Meister %s greift an '%s' ", name,
-          best->name);
-  memset(&msg, 0, sizeof(msg));
-  msg.type = 0x49;
-  msg.to = ai_Chars[ch->bld->owner].netId;
-  msg.fromId = ch->bld->id;
-  msg.time = ai_Time;
-  msg.flags = 1;
-  msg.arg[0] = best->id;
-  msg.arg[1] = ch->bld->id;
-  t = min(n, 8);
-  for (k = 0, c = 0; k < t && c < 768; c++) {
-    if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
-        ai_Chars[c].title && !ai_Chars[c].job && ai_Chars[c].scene &&
-        ai_Chars[c].scene->group == ai_Chars[c].bld->id)
-      msg.ids[k++] = ai_Chars[c].netId;
+      break;
+  if (!job) {
+    for (job = he_FindEvent(2, 0, 0x3f, 3, ch->bld->id); job;
+         job = he_NextEvent())
+      if (job->targetBld == best->id)
+        break;
+    if (!job) {
+      for (job = he_FindEvent(2, 0, 0x49, 3, ch->bld->id); job;
+           job = he_NextEvent())
+        if (job->targetBld == best->id)
+          break;
+      if (!job) {
+        sprintf(buf, "ai_CalcAngriff(): Meister %s greift an '%s' ", name,
+                best->name);
+        memset(&msg, 0, sizeof(msg));
+        msg.type = 0x49;
+        msg.to = ai_Chars[ch->bld->owner].netId;
+        msg.fromId = ch->bld->id;
+        msg.time = ai_Time;
+        msg.flags = 1;
+        msg.arg[0] = best->id;
+        msg.arg[1] = ch->bld->id;
+        t = min(n, 8);
+        for (k = 0, c = 0; k < t && c < 768; c++) {
+          if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
+              ai_Chars[c].title && !ai_Chars[c].job && ai_Chars[c].scene &&
+              ai_Chars[c].scene->group == ai_Chars[c].bld->id)
+            msg.ids[k++] = ai_Chars[c].netId;
+        }
+        for (; k < 8; k++)
+          msg.ids[k] = -1;
+        if (msg.ids[0] != -1) {
+          cm_SendLongMessage(&msg);
+          ch->target = -1;
+        }
+        return 1;
+      }
+    }
   }
-  for (; k < 8; k++)
-    msg.ids[k] = -1;
-  if (msg.ids[0] != -1) {
-    cm_SendLongMessage(&msg);
-    ch->target = -1;
-  }
-  return 1;
-
-unfinished:
   sprintf(buf,
           "ai_CalcAngriff(): Meister %s hat aber noch eine Spionage bei '%s' "
           "nicht beendet",
           name, best->name);
   return 1;
-spying:
-  sprintf(
-      buf,
-      "ai_CalcAngriff(): Meister %s hat schon eine Spionage bei '%s' laufen",
-      name, best->name);
-  return 1;
+  }
+  return 0;
 }
 /* 0x481ef0, the thieves' master: equips and trades for his guild (the first goods-type-2 object of the building),
    hires and buys, frees idle thieves; then once per third hour (after 6:00, flag 0x20 of flags1b4) with at least half

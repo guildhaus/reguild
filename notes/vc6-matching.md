@@ -4782,6 +4782,20 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
 - **Layout order at lowering is not the final order**: blocks are lowered in the flow graph's list order; a
   `return 0` block lies where the source has it and is moved / merged later (cross-jumping and tail merging run
   after lowering). A tail copy that is merged away later HAS taken its rover steps (the gm_JobSlots rule below).
+- **Whole regions one rotation step off, a message block moved to the end, text tails not cross-jumped: the
+  search loops' found exits were `break` + a nested `if (!job) {` (ai_CalcAngriff 252 -> byte)**. List the
+  original's pick registers per block and find the block order that explains them (each block's start register
+  = the rover left by the block lowered before it); `c2scr.py` prints ours (its line order IS the list order).
+  Ours `for (..) if (job->t == id) goto found;` x3 then the message: the goto test's fall-through is the found
+  path, so the walk (jump edge first) finishes the message first and lists found BEFORE it. The original
+  `for (..) if (job->t == id) break; if (!job) { next search .. if (!job) { message; return 1; } } found-text;
+  return 1;`: the `if (!job)` jump edge is the found path, walked first, listed last. With the list order right
+  the rotation, the message block's place and the two text tails' cross-jump (`lea buf` behind `push fmt` in the
+  original = the pair merge cut the block before scheduling) all came out. Same function: `if (n < 3) return 0;`
+  kept its own epilogue copy (entered by fall-through); `if (n >= 3) { .. } return 0;` makes it a jump target
+  behind a ret that the pair merger folds into the earlier `return 0`. And two dead-looking `i = 8; j = 8;`
+  stores of address-taken locals (one after the loop pointer load) were the exit values of a grid scan that used
+  them as counters: `for (j = 0; j < 8; j++) for (i = 0; i < 8; i++) .. g[i][j]` (slots and store order byte).
 - **A load one step off (edx, the original eax) with nothing in front of it that could step**: the original's
   load was no temp. gm_Query byte: `gm_QueryCursor = ai_Objects; return gm_QueryNext();` in the scan arm made
   the load a rover temp (edx); the original set the parameter (`list = ai_Objects;`) and fell into ONE shared
