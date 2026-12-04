@@ -1203,6 +1203,7 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   int x, y, l, s, n, i, j;
   unsigned int x1, y1;
   unsigned char *h;
+  unsigned char *h2;
   unsigned char mn, mx, v;
   int k;
 
@@ -1214,9 +1215,9 @@ void d3fl_MakeDivide(D3FLMAP *map) {
      tile loop's `map->height[idx]` (`[ecx+esi]`) needs the index temporary's id past the 0x400 wrap.
      Measured with dead probes: 28..30 blocks of 32 expression temporaries where the live code has 13, and
      i, j plus exactly twelve more local ids in front of the level loop. This block has 28 blocks, i, j and
-     its twelve locals. */
+     eleven locals; the level-0 pass's h2 is the twelfth. */
   if (0) {
-    int h00, h01, h10, h11, w00, w01, w10, w11, d0, d1, lo, hi;
+    int h00, h01, h10, h11, w00, w01, w10, w11, d0, d1, lo;
 
     for (j = 0; j < size; j++)
       for (i = 0; i < size; i++) {
@@ -1231,28 +1232,29 @@ void d3fl_MakeDivide(D3FLMAP *map) {
         d0 = abs(h00 + w00 - h11 - w11) * 2 + abs(w00 - w11) + abs(h00 - h11);
         d1 = abs(h01 + w01 - h10 - w10) * 2 + abs(w01 - w10) + abs(h01 - h10);
         lo = min(min(h00 + w00, h01 + w01), min(h10 + w10, h11 + w11));
-        hi = max(max(h00 + w00, h01 + w01), max(h10 + w10, h11 + w11));
+        d0 = max(max(h00 + w00, h01 + w01), max(h10 + w10, h11 + w11));
         map->tiles[j * 8 / size][i * 8 / size].hmin =
             min(map->tiles[j * 8 / size][i * 8 / size].hmin, lo);
         map->tiles[j * 8 / size][i * 8 / size].hmax =
-            max(map->tiles[j * 8 / size][i * 8 / size].hmax, hi);
+            max(map->tiles[j * 8 / size][i * 8 / size].hmax, d0);
         map->tiles[j * 8 / size][i * 8 / size].lod =
-            max(map->tiles[j * 8 / size][i * 8 / size].lod, hi - lo);
+            max(map->tiles[j * 8 / size][i * 8 / size].lod, d0 - lo);
         map->divide[0][j * size + i] =
             ((d0 <= d1) << 1 | d3fl_SameType(map, i, j, 1)) << 6;
       }
   }
   for (y = 0; y < size; y++) {
     for (x = 0; x < size; x++) {
+      h2 = map->height;
       k = ((y + 1) & mask) * size;
       h = map->height;
       x1 = (x + 1) & mask;
-      /* @original the last load reads map->height again, not h: C2 merges both into one value, but the
-         heavier tree puts h[k + x] first in the second abs (the original's `lea eax,[ecx+edi]` before
-         the h[y * size + x1] load). */
+      /* @original the second abs reads through its own copy h2 of map->height, taken first: C2 merges
+         both loads into one value, but h2's lower symbol id orders the second abs's sums apart from the
+         first's (`h2 + k` against `x1 + h + k`), and abs1 stays in ebx (no spill). */
       map->divide[0][y * size + x] =
           ((abs(h[y * size + x] - h[k + x1]) <=
-            abs(h[y * size + x1] - map->height[k + x]))
+            abs(h2[y * size + x1] - h2[k + x]))
                << 1 |
            d3fl_SameType(map, x, y, 1))
           << 6;
