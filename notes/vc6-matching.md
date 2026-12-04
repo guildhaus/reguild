@@ -4913,6 +4913,32 @@ copies are:
 - **A scratch pick moved off eax by keeping eax's value live**: an equal-valued `?:` on a CSE'd pointer (`(int)
   c->scene->obj > (int)c ? 0.0f : 0.0f`) keeps that temp live past the next load; with priority >= the loaded
   value's (two such uses: 48 vs 48, tie won; one: 40, lost) the loaded value takes ecx.
+- **A statement with blocks of its own written in both arms LOWERS the candidates that live through the loop
+  unreferenced** (d3fl_DrawWater byte, s2026-12): the r->x0 CSE (104) had to take esi in pass 1 ahead of reg
+  (140); `v->c.b = min(0xff, iv);` written at the end of each arm of the lighting if instead of after it (the
+  tails merge after allocation, same code) adds the min's blocks twice in the x loop, where reg and x live
+  unreferenced (-P*4 each): reg 140 -> 104 = the CSE (tie: the later-created CSE first). Probe first with
+  `C2HACK=_reg:-37,_x:-37` against `C2HACKQ=N:+36` on the CSE: equal skeletons = lowering the rival is as good.
+  The arms here are plain stores and a ternary min, no calls: they merged.
+- **Refs of a CSE of a load against a named holder** (d3fl_DrawWater): `f = (float)r->x0; for (x = r->x0; ..)`
+  gives the CSE 2 references (the load, `x = cse`); the int -> float conversion is an op 0x265 store and no
+  reference; the rotated loop entry test reads x (copy propagation ran before the CSE pass). A reused local `i =
+  r->x0; f = (float)i; for (x = i; ..)` stays its own candidate (a local the function reuses is not
+  forward-substituted; one use only and it is merged away) and copy propagation puts i into the entry test: 3
+  references (156), `cmp esi,[ecx+8]` folded, where the original compares the copy (`mov eax,esi; mov
+  esi,[ecx+4]; cmp eax,esi`: x a memory variable, both operands loaded; with all scratch busy the x1 temp takes
+  the dead CSE's esi). The holder also changes the strength-reduced base (one r->x0 load occurrence: &r->y, two:
+  &r->x0 = `lea ebp,[eax+8]`) and the conversion temp's slot (f's slot vs x's).
+- **A clamped count that feeds a loop: assign the loop counter, not the count** (d3fl_DrawWater): `npolys =
+  min(npolys, lim); for (i = npolys, ..)` keeps npolys alive into the sort loop (pass-6 race npolys 38 > map 36
+  for ebp); `i = min(npolys, lim); for (poly = .., ; i > 0; ..)` ends npolys before it (same code) and map wins.
+- **Pass-2 avail of a value cut to {esi} by byte pressure** (d3fl_DrawWater, earlier sessions): byte loads in the
+  piece's range (`(unsigned char)r->flag`, `flags.b[0]`) RESTRICT its avail (AF7) to the non-byte registers;
+  with ebx / ebp taken the choice is {esi} alone, so whoever is served first there takes esi. C2SAVQ (savings
+  < 1: the piece is re-split next pass) and C2AVAILQ (no register now) split a piece differently: probe both.
+- **Forward-substituted statements are order-insensitive**: moving a single-use local's assignment (or a dead
+  read) anywhere in its block changes nothing; only statements that leave a candidate or a CSE move the
+  allocation (d3fl_DrawWater move-one rounds).
 
 sv_UpdateBand / sv_UpdateBandLed (`mov ecx,[eax+0x1cc]; test ecx,ecx; je; .. mov eax,ecx; mov ecx,8; mov
 eax,[eax]`, SOLVED (byte, the three items above; journal sv_UpdateBand); the history: ours `mov eax,[eax+0x1cc]; .. mov eax,[eax]; mov ecx,8`). What is measured:
