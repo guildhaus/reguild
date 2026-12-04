@@ -1848,11 +1848,11 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       p.z = d3fl_AxisZ.z * fy + d3fl_Origin.z;
       f = (float)r->x0;
       reg = &map->regions[(unsigned char)r->flag];
-      ym = r->y & 3;
       p.x = d3fl_AxisX.x * f + p.x;
       p.y = d3fl_AxisX.y * f + p.y;
       p.z = d3fl_AxisX.z * f + p.z;
       h = k * reg->f14 + reg->flags.b[0];
+      ym = r->y & 3;
       for (x = r->x0; x <= r->x1; x++, v++) {
         idx = (x & mask) + row;
         f = water[idx];
