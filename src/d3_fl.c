@@ -1207,13 +1207,13 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   int k;
 
   for (y = 0; y < size; y++) {
-    y1 = (y + 1) & mask;
+    k = ((y + 1) & mask) * size;
     for (x = 0; x < size; x++) {
       h = map->height;
       x1 = (x + 1) & mask;
       map->divide[0][y * size + x] =
-          ((abs(h[y * size + x] - h[y1 * size + x1]) <=
-            abs(h[y * size + x1] - h[y1 * size + x]))
+          ((abs(h[y * size + x] - h[k + x1]) <=
+            abs(h[y * size + x1] - h[k + x]))
                << 1 |
            d3fl_SameType(map, x, y, 1))
           << 6;
@@ -1243,15 +1243,20 @@ void d3fl_MakeDivide(D3FLMAP *map) {
     for (i = 0; i < 8; i++) {
       mx = 0;
       mn = 0xff;
+      l = map->n * i;
+      y1 = map->n * j;
       for (y = 0; y <= map->n; y++)
-        for (x = 0; x <= map->n; x++) {
-          k = ((map->n * i + x) & mask) + ((map->n * j + y) & mask) * map->size;
-          v = map->height[k];
-          mx = max(mx, v);
-          mn = min(mn, v);
-          if (map->water && (v = map->water[k]) > 0) {
-            mx = max(mx, v);
-            mn = min(mn, v);
+        for (x = 0, x1 = l; x++ <= map->n; x1++) {
+          v = map->height[(x1 & mask) + ((y1 + y) & mask) * map->size];
+          if (mx <= v)
+            mx = v;
+          if (mn >= v)
+            mn = v;
+          if (map->water && (v = map->water[(x1 & mask) + ((y1 + y) & mask) * map->size]) > 0) {
+            if (mx <= v)
+              mx = v;
+            if (mn >= v)
+              mn = v;
           }
         }
       map->tiles[j][i].hmax = mx;
