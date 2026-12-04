@@ -822,7 +822,7 @@ exe	0x00440140	d3fl_Invalidate	d3_fl	byte	readable
 exe	0x00440170	d3fl_Fill	d3_fl	byte	readable	
 exe	0x00440280	d3fl_WaterPoint	d3_fl	byte	readable	
 exe	0x004402f0	d3fl_Ramp	d3_fl	byte	readable	
-exe	0x00440360	d3fl_PrepareWater	d3_fl	draft	readable	
+exe	0x00440360	d3fl_PrepareWater	d3_fl	byte	readable	
 exe	0x00441270	d3fl_SameType	d3_fl	byte	readable	
 exe	0x00441300	d3fl_MakeDivide	d3_fl	byte	readable	
 exe	0x00441660	d3fl_LightCB	d3_fl	byte	readable	
