@@ -844,9 +844,9 @@ void d3fl_PrepareWater(D3FLMAP *map) {
         break;
       }
     }
-  for (j = 0; j < 8; j++)
-    for (i = 0; i < 8; i++)
-      map->tiles[j][i].water = 0;
+  for (y = 0; y < 8; y++)
+    for (x = 0; x < 8; x++)
+      map->tiles[y][x].water = 0;
   if (map->watertype < 0xff) {
     found = 0;
     mask = mem_Alloc(map->size * map->size, "d3_fl:Water(water_mask)");
