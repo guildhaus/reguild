@@ -6748,6 +6748,15 @@ the stack at every instruction.
   `C2FPU_NOFIT=name[/line],..` fails the first fit of each matching candidate (the call at 10766a7f), so it is
   split as after a conflict. A whole value failed this way comes back unchanged when nothing placed conflicts
   with it.
+- **Reading `fstp [a]; fxch; fstp [b]; fld [a]` behind a run of products: a split, not the scheduler and not a
+  memory candidate** (d3_ScreenToUV, open): a value that is a memory candidate at its use is consumed as a
+  memory operand (`fsub [a]`, probe `C2FPU_SAV=a:-2` shows it). `fld [a]` before a later popping op on st(2) means
+  the use piece of `a` is on the FPU, the definition piece in memory, and `b` is written back at the end of
+  the definition's block. So the original has a real allocator block edge there. These add no block (each
+  compiles to the expanded statements' IL): `__inline` helpers by pointer, including one with the `if (den)`
+  test and `return 0 / 1` inside; comma expressions (`td.x = .., td.y = .., td.z = ..;`); declaration order of
+  the locals; reusing one float local for two phases (`r` as `t`: separate webs). An `__inline` that returns a
+  struct by value removes the named vector (its fields become the callee's temps).
 
 ### Operand order of commutative ops (ranks)
 
