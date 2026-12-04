@@ -1017,7 +1017,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
   D3CORNERCTX c;
   float mn[2];
   float lo, hi, diag; /* the smallest |u| + |v| (ic), the largest |u| + |v| (ib), the largest |v| - |u| (ia) */
-  D3VECTOR4 a, b, d, h, p, td;
+  D3VECTOR4 a, b, d, h, o, p, td;
   float nx, ny, nz, den, t, s, m, r;
   double f;
   int i, j, ia, ib, ic, id;
@@ -1082,18 +1082,26 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
         nx = b.z * a.y - b.y * a.z;
         ny = b.x * a.z - b.z * a.x;
         nz = b.y * a.x - b.x * a.y;
+        o.x = 0.0f; /* the eye: the view ray starts at the origin */
+        o.y = 0.0f;
+        o.z = 0.0f;
         d.x = sx - d3_CenterX;
         d.y = -(sy - d3_CenterY);
         d.z = d3_ScaleX;
         den = d.z * nz + d.y * ny + d.x * nx;
         if (1e-07f < fabs(den)) {
-          t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * 0.0f + ny * 0.0f + nx * 0.0f)) / den;
+          t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * o.z + ny * o.y + nx * o.x)) / den;
           td.x = t * d.x;
           td.y = t * d.y;
           td.z = t * d.z;
+        /* @original: two unused labels (nothing jumps to them) end C2's scheduling regions before h and before s:
+           they keep p.x / p.z on the FPU and p.y in memory as the original does (257 -> 214 ins); the cause in
+           the original source is not found yet (td.x / td.z are still split differently, see the journal) */
+        hit1:
           h.x = p.x - td.x;
           h.y = p.y - td.y;
           h.z = p.z - td.z;
+        side1:
           s = (h.x * a.y - h.y * a.x) / (b.x * a.y - b.y * a.x);
           m = -s;
           h.x = b.x * m + h.x;
@@ -1116,14 +1124,17 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
             nz = b.y * a.x - b.x * a.y;
             den = d.z * nz + d.y * ny + d.x * nx;
             if (1e-07f < fabs(den)) {
-              t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * 0.0f + ny * 0.0f + nx * 0.0f)) /
+              t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * o.z + ny * o.y + nx * o.x)) /
                   den;
               td.x = t * d.x;
               td.y = t * d.y;
               td.z = t * d.z;
+            /* @original: the same two unused labels as in the first triangle */
+            hit2:
               h.x = p.x - td.x;
               h.y = p.y - td.y;
               h.z = p.z - td.z;
+            side2:
               s = (h.x * a.y - h.y * a.x) / (b.x * a.y - b.y * a.x);
               m = -s;
               h.x = b.x * m + h.x;
