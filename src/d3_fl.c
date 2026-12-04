@@ -1207,8 +1207,8 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   int k;
 
   for (y = 0; y < size; y++) {
-    k = ((y + 1) & mask) * size;
     for (x = 0; x < size; x++) {
+      k = ((y + 1) & mask) * size;
       h = map->height;
       x1 = (x + 1) & mask;
       map->divide[0][y * size + x] =
