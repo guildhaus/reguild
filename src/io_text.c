@@ -1348,10 +1348,11 @@ void txt_Format(char *out, intptr_t id0, ...) {
               tmp[n--] = '.';
             k++;
           }
-          tmp[len] = 0;
           if (v >= 0) {
+            tmp[len] = 0;
             strcpy(sign, tmp);
           } else {
+            tmp[len] = 0;
             strcpy(sign + 1, tmp);
             sign[0] = '-';
           }
