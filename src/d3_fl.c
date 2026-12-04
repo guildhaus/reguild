@@ -1841,20 +1841,19 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     k = 0.5f - (float)fabs(d3_ZAxis.x * sun.x + d3_ZAxis.y * sun.y +
                            d3_ZAxis.z * sun.z);
     for (r = t->wregions; r->y >= 0; r++) {
-      i = r->x0;
       row = (r->y & mask) * size;
-      reg = &map->regions[(unsigned char)r->flag];
-      ym = r->y & 3;
       fy = (float)r->y;
       p.x = d3fl_AxisZ.x * fy + d3fl_Origin.x;
       p.y = d3fl_AxisZ.y * fy + d3fl_Origin.y;
       p.z = d3fl_AxisZ.z * fy + d3fl_Origin.z;
-      f = (float)i;
+      f = (float)r->x0;
+      reg = &map->regions[(unsigned char)r->flag];
+      ym = r->y & 3;
       p.x = d3fl_AxisX.x * f + p.x;
       p.y = d3fl_AxisX.y * f + p.y;
       p.z = d3fl_AxisX.z * f + p.z;
       h = k * reg->f14 + reg->flags.b[0];
-      for (x = i; x <= r->x1; x++, v++) {
+      for (x = r->x0; x <= r->x1; x++, v++) {
         idx = (x & mask) + row;
         f = water[idx];
         sun.x = d3fl_AxisY.x * f;
@@ -1882,14 +1881,15 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
             v->c.g = min(0xff, iv);
             d3fl_FtoI(&iv,
                       d3fl_LightCol.z * f + d3fl_SunCol.z + d3fl_Ambient.z);
+            v->c.b = min(0xff, iv);
           } else {
             d3fl_FtoI(&iv, d3fl_LightCol.x * f + d3fl_Ambient.x);
             v->c.r = min(0xff, iv);
             d3fl_FtoI(&iv, d3fl_LightCol.y * f + d3fl_Ambient.y);
             v->c.g = min(0xff, iv);
             d3fl_FtoI(&iv, d3fl_LightCol.z * f + d3fl_Ambient.z);
+            v->c.b = min(0xff, iv);
           }
-          v->c.b = min(0xff, iv);
           v->c.a = a;
           v->specular = v->color;
         }
@@ -1926,8 +1926,8 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     d3_TriCount += npolys;
     d3_VertCount += npoints;
     d3_DrawnVerts += npoints;
-    npolys = min(npolys, (int)(d3_Cfg.maxpolys - d3_SortCount));
-    for (i = npolys, poly = t->wpolys; i > 0; i--, poly++)
+    i = min(npolys, (int)(d3_Cfg.maxpolys - d3_SortCount));
+    for (poly = t->wpolys; i > 0; i--, poly++)
       if (poly->flags & 0x80) {
         reg = &map->regions[poly->region];
         tex = reg->tex2;
