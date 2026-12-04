@@ -6710,6 +6710,16 @@ the stack at every instruction.
   into the new block instead of y1. (Same function, 164 -> 162: the original's `xor esi,esi` (x = 0) in front of
   a row holder's product means `k = ((y + 1) & mask) * size;` is the first statement INSIDE the x loop: LICM
   puts it into the x preheader behind x = 0.)
+- **The evaluation order of a compare's operand loads follows which load re-reads the field instead of the
+  local copy** (`h = map->height; ... abs(h[a] - h[b]) <= abs(h[c] - map->height[d])`): VN merges the re-read
+  with h (one load, one register), but the tree is heavier, so C2 evaluates that load first, before its sibling.
+  Keys of a sum: (c2ids --keys) a leaf local sorts by its id (`0x10000 | id << 5`), a field load as an expression
+  ABOVE every leaf, so a `map->height[...]` in place of `h[...]` also regroups that one sum (`(row + mh) + x1`
+  where `h[y * size + x1]` gives `(row + x1) + h` when x1's id is above h's). Try each single position, pairs, and
+  the compare written `>=` the other way round: in d3fl_MakeDivide the last position gave 145 -> 143 (the
+  original's `lea eax,[ecx+edi]` h[k + x] before h[y * size + x1]); forms where the shared `row + H` becomes a CSE
+  (all four through map->height, a row pointer `p = h + y * size`, split h / x1 locals) drop the row IV's refs
+  (6 -> 5), move it out of ebx and land on one ~217-ins code whatever the priorities.
 - **A reused scratch vector (`w = fwd * 40; .. w = side * 5; v2 = w + v2; w = side * -5; v3 = w + v3`) where the
   original adds `fld w.y; fadd v2.y` (ours v2 first) AND packs the frame differently (16-byte slots joined by other
   locals)**: one local per scaled offset (`D3VECTOR4 b40, d5, dm5;`, the ai_FireCannon form). A field's id comes
