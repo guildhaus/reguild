@@ -1019,18 +1019,19 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
   float best
       [3]; /* the smallest |u| + |v| (ic), the largest |u| + |v| (ib), the largest |v| - |u| (ia) */
   D3VECTOR4 a, b, d, h, p, td;
-  float nx, ny, nz, den, t, s, m, r, f;
+  float nx, ny, nz, den, t, s, m, r;
+  double f;
   int i, j, ia, ib, ic, id;
 
   if (tex) {
     c.tex = tex;
     c.pt[3].x = 0;
-    c.pt[3].y = 0;
     c.pt[2].x = dd_Width - 1;
-    c.pt[2].y = 0;
     c.pt[1].x = 0;
-    c.pt[1].y = dd_Height - 1;
     c.pt[0].x = dd_Width - 1;
+    c.pt[3].y = 0;
+    c.pt[2].y = 0;
+    c.pt[1].y = dd_Height - 1;
     c.pt[0].y = dd_Height - 1;
     c.found = 0;
     d3_ForEachObject(d3_DefaultScene, obj, 0x40, (D3OBJECTCB)d3_CornerCB, &c);
@@ -1038,28 +1039,26 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
       mn[0] = 1e10f;
       mn[1] = 1e10f;
       for (i = 0; i < 4; i++) {
-        if (c.uv[i][0] <= mn[0])
-          mn[0] = c.uv[i][0];
-        if (c.uv[i][1] <= mn[1])
-          mn[1] = c.uv[i][1];
+        mn[0] = min(mn[0], c.uv[i][0]);
+        mn[1] = min(mn[1], c.uv[i][1]);
       }
       for (i = 0; i < 4; i++) {
         for (j = 0; j < 2; j++)
           c.uv[i][j] = c.uv[i][j] - mn[j];
         c.uv[i][1] = 1.0f - c.uv[i][1];
       }
-      ic = ib = ia = -1;
+      ia = ib = ic = -1;
       best[0] = 1e10f;
       best[1] = -1e10f;
       best[2] = -1e10f;
       for (i = 0; i < 4; i++) {
-        f = (float)fabs(c.uv[i][1]) - (float)fabs(c.uv[i][0]);
-        if (best[2] < f) {
+        f = fabs(c.uv[i][1]) - fabs(c.uv[i][0]);
+        if (f > best[2]) {
           ia = i;
           best[2] = f;
         }
-        f = (float)fabs(c.uv[i][0]) + (float)fabs(c.uv[i][1]);
-        if (best[1] < f) {
+        f = fabs(c.uv[i][0]) + fabs(c.uv[i][1]);
+        if (f > best[1]) {
           ib = i;
           best[1] = f;
         }
@@ -1089,7 +1088,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
         d.z = d3_ScaleX;
         den = d.z * nz + d.y * ny + d.x * nx;
         if (1e-07f < fabs(den)) {
-          t = (nz * p.z + ny * p.y + nx * p.x + (nz + ny + nx) * 0.0f) / den;
+          t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * 0.0f + ny * 0.0f + nx * 0.0f)) / den;
           td.x = t * d.x;
           td.y = t * d.y;
           td.z = t * d.z;
@@ -1118,7 +1117,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
             nz = b.y * a.x - b.x * a.y;
             den = d.z * nz + d.y * ny + d.x * nx;
             if (1e-07f < fabs(den)) {
-              t = (nz * p.z + ny * p.y + nx * p.x + (nz + ny + nx) * 0.0f) /
+              t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * 0.0f + ny * 0.0f + nx * 0.0f)) /
                   den;
               td.x = t * d.x;
               td.y = t * d.y;
