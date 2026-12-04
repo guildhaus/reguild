@@ -950,19 +950,19 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       /* regions: connected quads with water at all four corners */
       cmask = mem_Alloc(map->size * map->size, "d3_fl:Water(CalcRegions)");
       D3FL_FILL(cmask, 0xff, map->size * map->size);
-      for (y = 0; y < map->size - 1; y++)
-        for (x = 0; x < map->size - 1; x++) {
-          if (cmask[map->size * y + x] == 0xff &&
-              map->water[map->size * y + x] > 0 &&
-              map->water[(y + 1) * map->size + x] > 0 &&
-              map->water[map->size * y + x + 1] > 0 &&
-              map->water[(y + 1) * map->size + x + 1] > 0)
-            cmask[map->size * y + x] = 0xfe;
+      for (i = 0; i < map->size - 1; i++)
+        for (j = 0; j < map->size - 1; j++) {
+          if (cmask[map->size * i + j] == 0xff &&
+              map->water[map->size * i + j] > 0 &&
+              map->water[(i + 1) * map->size + j] > 0 &&
+              map->water[map->size * i + j + 1] > 0 &&
+              map->water[(i + 1) * map->size + j + 1] > 0)
+            cmask[map->size * i + j] = 0xfe;
         }
-      for (y = 0; y < map->size - 1; y++)
-        for (x = 0; x < map->size - 1; x++)
-          if (cmask[map->size * y + x] == 0xfe)
-            d3fl_Fill(cmask, map->size, x, y, 0xfe, map->nregions++);
+      for (i = 0; i < map->size - 1; i++)
+        for (j = 0; j < map->size - 1; j++)
+          if (cmask[map->size * i + j] == 0xfe)
+            d3fl_Fill(cmask, map->size, j, i, 0xfe, map->nregions++);
       if (map->nregions != oldn) {
         regs = mem_Alloc(map->nregions * sizeof(D3FLREGION),
                          "d3_fl:Water(Regions)");
@@ -1173,6 +1173,42 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       mem_Free(map->water);
       map->water = 0;
     }
+  }
+  /* @original a disabled smoothing pass and strip check. Its text is ours, not recovered: the original
+     function holds statements that leave no code, and C1 counts their expression temporaries. 51 or 52
+     blocks of 32 C1 temporaries (ours without this block: 45) put the optimizer's first id at 0x700 / 0x720:
+     that orders the mask loop's `(x + 1) & map->mask`, `(y - 1) & map->mask` and `(y + 1) & map->mask`
+     against the map->mask load as the original does (index first at writes 3, 5 and 8: the load's hash
+     keeps only the id & 3 of the map + 0xc temporary, the index temporaries' ids must lie past 0x300 mod
+     0x400; c2ids.py --keys), together with the x - 1 temporary staying below it. Lines removed or added here
+     that change the block count move those writes again. */
+  if (0) {
+    /* smooth the water heights inside the water */
+    for (y = 1; y < map->size - 1; y++)
+      for (x = 1; x < map->size - 1; x++) {
+        k = map->size * y + x;
+        if (map->water[k] > 0 && map->water[k] < 0xff)
+          map->water[k] = (map->water[k - 1] + map->water[k + 1] +
+                           map->water[k - map->size] + map->water[k + map->size]) / 4;
+      }
+    for (y = 1; y < map->size - 1; y++)
+      for (x = 1; x < map->size - 1; x++) {
+        k = map->size * y + x;
+        if (map->water[k] > 0 && map->water[k] < 0xff)
+          map->water[k] = (map->water[k - map->size - 1] + map->water[k - map->size + 1] +
+                           map->water[k + map->size - 1] + map->water[k + map->size + 1]) / 4;
+      }
+    /* the strips against the point counts */
+    for (j = 0; j < 8; j++)
+      for (i = 0; i < 8; i++)
+        if (map->tiles[j][i].water) {
+          t = &map->tiles[j][i];
+          np = 0;
+          for (r = t->wregions; r->y >= 0; r++)
+            np += r->x1 - r->x0 + 1;
+          if (np != t->nwpoints)
+            sprintf(msg, "PrepareFloorWater: tile %i:%i has %i points (%i)", i, j, np, t->nwpoints);
+        }
   }
   map->dirty = 1;
 }
