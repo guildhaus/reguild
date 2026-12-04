@@ -492,6 +492,34 @@ static void __cdecl hGrow(unsigned long *r)
 }
 /* every instruction the back end unlinks (FUN_10702ae5(instr = ecx)), with the caller: C2TRACE_DEL=1. Shows which
    instructions exist at allocation and leave no code (self copies, reloads behind a store, dead tests ..) */
+/* C2TRACE_KEY=1: FUN_10730625 sets a candidate's tie key (+0x44) at each DEF operand while it walks every
+   block from its last tuple back (0x1073066b); prints the candidate, the counter and the defining tuple */
+static void __cdecl hKey(unsigned long *r)
+{
+    void *c = (void *)r[1], *t = (void *)r[5]; char nb[160];
+    unsigned long k = IsBadReadPtr((void *)(r[4] + 0x1c), 4) ? 0 : *(unsigned long *)(r[4] + 0x1c);
+    if (!trOn() || !c || IsBadReadPtr(c, 0x48) || !t || IsBadReadPtr(t, 0x24)) return;
+    cname(c, nb);
+    fprintf(out, "T KEY %s key %lx at %lx@%d\n", nb, k, U32(t, 4), (int)*(short *)((char *)t + 0x10));
+}
+/* C2TRACE_KEY=1 also: every tuple of that walk (0x10730789), its flag +9 (bit 0: counted) and the counter before it */
+static void __cdecl hKeyWalk(unsigned long *r)
+{
+    void *t = (void *)r[5], *o; int g;
+    unsigned long k = IsBadReadPtr((void *)(r[4] + 0x1c), 4) ? 0 : *(unsigned long *)(r[4] + 0x1c);
+    if (!trOn() || !t || IsBadReadPtr(t, 0x24)) return;
+    fprintf(out, "T KWALK %lx@%d flag %x cnt %lx D:", U32(t, 4), (int)*(short *)((char *)t + 0x10),
+            (unsigned)U8(t, 9), k);
+    /* each def operand: kind, '?' while unresolved (+0x18 the placeholder 0x107c4660), its symbol (+0x14) name */
+    for (o = PTR(t, 0x20), g = 0; o && !IsBadReadPtr(o, 0x1c) && g < 16; o = PTR(o, 0), g++) {
+        void *s = PTR(o, 0x14); char *nm = 0;
+        if (s && !IsBadReadPtr(s, 0x20)) nm = PTR(s, 0x18);
+        fprintf(out, " k%x%s:%s", U8(o, 8), U32(o, 0x18) == 0x107c4660 ? "?" : "",
+                nm && !IsBadStringPtrA(nm, 96) && nm[0] > 32 && nm[0] < 127 ? nm : "-");
+    }
+    fprintf(out, "\n");
+}
+
 static void __cdecl hDel(unsigned long *r)
 {
     void *t = (void *)r[7], *o; int k, h;
@@ -1090,6 +1118,8 @@ static void install(void)
                     if (getenv("C2TRACE_CLONE")) { static const unsigned char tc[] = { 0x83, 0xec, 0x08, 0x8a, 0x51, 0x08 }; midhook(0x282d, 6, hClone, tc); }
                     { static const unsigned char tf[] = { 0x8b, 0x0d, 0x58, 0x46, 0x7c, 0x10 }; midhook(0x693f, 6, hCFree, tf); }
                     { static const unsigned char tn[] = { 0x5f, 0x8b, 0xc6, 0x5e, 0xc3 }; midhook(0x6400, 5, hCNew, tn); }
+                    if (getenv("C2TRACE_KEY")) { static const unsigned char tk[] = { 0x8b, 0x4c, 0x24, 0x1c, 0x89, 0x7d, 0x18 }; midhook(0x30664, 7, hKey, tk);
+                        { static const unsigned char tw[] = { 0xf6, 0x43, 0x09, 0x01, 0x8b, 0x53, 0x0c }; midhook(0x30789, 7, hKeyWalk, tw); } }
                     if (getenv("C2TRACE_DEL")) { static const unsigned char td[] = { 0x8b, 0x41, 0x0c, 0x8b, 0x11 }; midhook(0x2ae5, 5, hDel, td); }
                     if (!getenv("C2TRACE_LITE")) midhook(0x44000, 6, hMark, t6);
                     midhook(0x8a6e, 6, hIns, t7);

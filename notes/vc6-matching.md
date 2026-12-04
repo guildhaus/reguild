@@ -4033,6 +4033,17 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   compute what one more or one fewer candidate in a block does before writing variants (sfx_OpenDigOutput:
   i 68 vs 66, matched at 66 vs 66). `c2dag.py SRC FUNC --alloc` shows two candidates' priorities and per block
   P and the references.
+- **What "created later" is: the tie key +0x44 (FUN_10730625)**: one counter over the whole function, the blocks
+  in list order, each block walked from its LAST tuple back, +1 per real tuple; at every still-unresolved DEF
+  operand the candidate's key is set to the counter. So a candidate's key comes from the last block (list order)
+  that defines it, and in that block from its EARLIEST unresolved def: earlier def = larger key = served first.
+  For `v = a op b` the optimizer rebuilds the value at v's LAST defining statement as `t; v = t; v op= b; v = v`
+  and only the final self-copy is unresolved (the others are pre-resolved), so v's key sits at the end of that
+  statement; a VN temp's key sits at its first surviving read. Two candidates of one block tie by statement
+  order, and no spelling inside one statement splits them (C1 evaluates assignments inside an expression first;
+  folded reads never become the temp's definition). A later block that defines the candidate again (equal arms)
+  raises its key. `C2TRACE_KEY=1 c2trace.py SRC FUNC --raw`: `T KEY` (candidate, key, defining tuple) and `T
+  KWALK` (every tuple of the walk, its counter, its defs with `?` = unresolved) (d3fl_MakeDivide, open).
 - **Choice rule (color.c; FUN_1073122d driver, FUN_10708a6e queue, FUN_10708af7 interference / pressure,
   FUN_10709937 choice, FUN_10709bb6 removal)**: candidates are popped in descending priority (equal: the
   later-created first). A candidate live across a call can only have ebx / ebp / esi / edi; one referenced by a
