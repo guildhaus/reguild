@@ -6680,6 +6680,21 @@ the stack at every instruction.
 
 ### Operand order of commutative ops (ranks)
 
+- **The counters of a loop that leaves no counter in the code decide where `x + 1` is first value-numbered**
+  (d3fl_PrepareWater 300 -> 88 -> byte): a clear loop `for (j..) for (i..) map->tiles[j][i].water = 0;` is
+  strength-reduced to two `dec` counters, so its names are free; written `for (y..) for (x..)` it creates the
+  `x + 1` / `y + 1` entries there, and the later mask loop's x + 1 CSE temporary gets a LOW id (below the map->mask
+  load temporary), which fixed in one step: `and edx(mask), edi(x+1)` (the operand that dies is the copy, so the
+  x + 1 piece kept a register and C2 recomputed it from x: `inc edi; mov [slot],edi`, a second def of the CSE
+  slot), the y guard's `test ebx,ebx`, a frame slot, `[k + water]` and two `(j+1)*n` products. Likewise a search
+  loop counting with its own variable (tx / n, not i) moved `i + 1` to the ramps loop (diagonal and polygon
+  products), and the cmask loops counting with i / j instead of y / x added the one value number that moved a
+  later `map + 0x19e0` address temporary to id & 3 = 3. Find them: `c2ids.py --vn` (where the entry is created),
+  `--keys` at the hunk's `and` / `imul` (hash `(id << 6) & 0xffff` vs a load's `7 + ((base id & 3) << 14)`), then
+  sweep the counter names of every loop singly and in products (`dcp try` compiles 50 variants in seconds). A
+  counter first referenced earlier also takes a lower LOCAL id: `k` in the search loop flipped `mask[k]` to
+  `[ecx+eax]`. The remaining index-vs-load orders were C1 volume (+6 blocks, a disabled block at the END of the
+  function, where it moves no local's first reference).
 - **A zero index gives a load its own value number** (d3fl_MakeDivide 4 -> 2, tile `[ecx+esi]` vs
   `[esi+ecx]`): a load's VN is keyed on its address VN only, so casts, struct spellings and `((int *)p)[4]`
   all fold into the existing load. `(&map->height)[l - l][idx]` survives VN numbering (the zero folds
