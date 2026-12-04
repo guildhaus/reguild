@@ -1335,12 +1335,18 @@ void txt_Format(char *out, intptr_t id0, ...) {
           v = va_arg(ap, int);
           if (v > 1 || v == 0)
             plural = 1;
-          if (v < 0)
+          /* @original: k / len written in both arms (VC6 cross-jumps them back into one copy): the strlen
+             code makes each arm use every register, so the arms stay out of v's bulk-split region and
+             reload v from its slot */
+          if (v < 0) {
             sprintf(fmtbuf, "%i", -v);
-          else
+            k = -1;
+            len = (strlen(fmtbuf) - 1) / 3 + strlen(fmtbuf);
+          } else {
             sprintf(fmtbuf, "%i", v);
-          k = -1;
-          len = (strlen(fmtbuf) - 1) / 3 + strlen(fmtbuf);
+            k = -1;
+            len = (strlen(fmtbuf) - 1) / 3 + strlen(fmtbuf);
+          }
           n = len;
           for (i = strlen(fmtbuf); i >= 0; i--) {
             tmp[n--] = fmtbuf[i];

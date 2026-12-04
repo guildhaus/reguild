@@ -353,7 +353,13 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   tails of later jmps merge into it too. Two short tails that first merged into the same third copy are
   compared again at the new label, and the one that joined that label LAST is kept. txt_Format's S / G
   `gcase == 0` tails (S0 should jump into G0 at `xor eax,eax`): every break / continue choice over the 24 case
-  ends keeps S0 (c2tail with a scan script). Still open.
+  ends keeps S0 (c2tail with a scan script). Solved by the if / else form below.
+- **An if / else join jmp is a third kind of reference with its own place in the list**: `if (c) {A; break;}
+  B; break;` written as `if (c) {A} else {B} break;` makes A's exit the if/else join jmp, threaded twice; such
+  jmps come behind the retargeted breaks, in source order, before the `continue`s. txt_Format 38 -> 18: S and G
+  as `if (gcase == 0) {..; pos = st;} else {..; pos = st;} break;` - S0 and G0 both merge into the I-else
+  anchor, G0 (later in source) joins last and is kept, S0 jumps into it as in the original. When break /
+  continue cannot put two short tails in the wanted order, try the else form at the exit you want earlier.
 - **A switch of compare cascades whose shared `cmp; jle <ret copy>; <join>` block is the wrong copy, the inline
   tie test kept, ret copies merged or left over (ai_PokerShowdown 158 -> byte)**: write the plainest form, every
   case its own `if (a < b) {retw} if (a > b) {ret2} .. if (r1[w] > r1[2]) {retw} ret2` with explicit returns, the
@@ -4246,6 +4252,14 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   first to its last reference inside the region, so it spans the region's calls (and needs a callee-saved
   register) only when it is referenced on both sides of them. `--split REGEX` prints each block's predecessors in
   list order and the region it joined.
+- **Keep a block OUT of a bulk-split region: make it use every register** (txt_Format 18 -> byte): the
+  original reloaded v from its slot in both `sprintf` arms of `if (v < 0) sprintf(.., -v); else sprintf(.., v);`
+  while ours kept v in eax there: the arm blocks (used eax ecx edx ebx) joined the tests' region because esi /
+  edi were free in both. Writing the following statements `k = -1; len = (strlen(fmtbuf) - 1) / 3 +
+  strlen(fmtbuf);` in BOTH arms makes each arm use all six registers (strlen / mul / the len register), the arms
+  open no region with v, v is reloaded there, and VC6 cross-jumps the duplicate statements back into one copy.
+  Lever when a value stays in a scratch register across short arms that the original reloads: pull the next
+  register-heavy statement into each arm.
 - **The predecessor order is a source lever**: a test right behind a loop with `break` has the predecessors
   [break, guard skip, latch]; an extra empty exit block in front of the test (a label, the end of a
   `do { .. } while (0)`, a `goto` target) re-links them as [guard skip, break, latch]. The guard skip comes from the
