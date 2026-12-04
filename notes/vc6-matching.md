@@ -6714,6 +6714,14 @@ the stack at every instruction.
   turns a copy whose original dies at that use into `fxch st(k)` (its later pop goes away; t_cm: `fld st(2); fsub
   st,st(1)` -> `fxch st(2); fsub st,st(2)`). Not FUN_10765f00 / FUN_10766172 / FUN_107663a8 (each patched out:
   the fxch stays). An `fxch` hunk is a slot-order (nesting / priority) question first.
+- **Probe the queue before hunting spellings** (`C2FPU_PRIO=name[/line]:delta,..`, optional `C2FPU_PRIO1=1` for
+  the first sort only; c2fpu.c adds delta to +0xc of every candidate of that name in hSortRec): it tells whether
+  a stack hunk is an ORDER question (some delta set reaches 0) or an IL question (a floor no set beats).
+  d3_ScreenToUV: `t+0:-2,td+0:-2` takes fpu 85 -> 10, 700+ random sets never go below 10 (the original stores
+  td.z and reloads it at once, td.x's store sinks behind it), so the original's IL differs there. C1 folds
+  every respelling tried to one IL: copy-then-scale (`td.x = t; td.x *= d.x;`), compound ops, statement
+  orders, chained assignments, `-td.y + p.y`, `if (t) goto L; L:;`, dead `&t`. A value kept on the FPU in ours
+  but in memory in the original also moves the frame packer (it is no list entry): fix the x87 side first.
 
 ### Operand order of commutative ops (ranks)
 

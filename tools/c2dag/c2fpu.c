@@ -201,16 +201,63 @@ static void cand(const char *tag, void *c)
     points("deaths", PTR(c, 0x3c));
     fprintf(out, "\n");
 }
+static int queues;   /* queue dumps of the wanted function so far (C2FPU_PRIO1: probe the first sort only) */
 static void __cdecl hQueue(unsigned long *r)
 {
     void *c = (void *)r[6];
     int g = 0;
     if (!out || !wanted())
         return;
+    queues++;
     fprintf(out, "FPQ %s\n", curName());
     for (; c && g < 2000 && !IsBadReadPtr(c, 0x48); c = PTR(c, 0x14), g++)
         cand("Q", c);
     fflush(out);
+}
+/* C2FPU_PRIO=name[/line]:delta,..: add delta to the priority (+0xc) of every candidate named `name` (as printed,
+   without the @address; `/line` = the IL line of its first definition) as the queue sort FUN_10767323 takes it
+   (hook at 10767366, eax = the record): a probe for "which serving order gives this stack layout" */
+static void __cdecl hSortRec(unsigned long *r)
+{
+    const char *spec = getenv("C2FPU_PRIO"), *s;
+    char nm[128], *at, item[160];
+    void *c = (void *)r[8], *d;
+    int line = -1, n;
+    if (!spec || !*spec || !wanted() || !c || IsBadReadPtr(c, 0x48))
+        return;
+    if (getenv("C2FPU_PRIO1") && queues > 0)
+        return;
+    strncpy(nm, candName(c), sizeof nm - 1);
+    nm[sizeof nm - 1] = 0;
+    if ((at = strrchr(nm, '@')) != 0)
+        *at = 0;
+    d = PTR(c, 0x38);
+    if (d && !IsBadReadPtr(d, 8) && PTR(d, 4) && !IsBadReadPtr(PTR(d, 4), 0x14))
+        line = (int)*(short *)((char *)PTR(d, 4) + 0x10);
+    for (s = spec; *s; ) {
+        char *colon, *slash;
+        n = (int)strcspn(s, ",");
+        if (n >= (int)sizeof item)
+            n = sizeof item - 1;
+        memcpy(item, s, n);
+        item[n] = 0;
+        s += n;
+        if (*s == ',')
+            s++;
+        if ((colon = strrchr(item, ':')) == 0)
+            continue;
+        *colon = 0;
+        if ((slash = strchr(item, '/')) != 0) {
+            *slash = 0;
+            if (atoi(slash + 1) != line)
+                continue;
+        }
+        if (strcmp(item, nm) && strcmp(item, nm[0] == '_' ? nm + 1 : nm))
+            continue;
+        U32(c, 0xc) = (unsigned long)((long)U32(c, 0xc) + atol(colon + 1));
+        if (out)
+            fprintf(out, "PRIO %s/%d -> %ld\n", nm, line, (long)U32(c, 0xc));
+    }
 }
 static void __cdecl hFitOk(unsigned long *r) { if (out && wanted()) cand("OK", (void *)r[3]); }
 static void __cdecl hFitNo(unsigned long *r) { if (out && wanted()) cand("NO", (void *)r[3]); }
@@ -298,6 +345,9 @@ static void install(void)
     {
         static const unsigned char ok[] = { 0x8b, 0x55, 0x1c, 0x8b, 0xcb };               /* 10766a88 */
         static const unsigned char no[] = { 0x85, 0xf6, 0x8b, 0x44, 0x24, 0x18 };         /* 10766ad2 */
+        static const unsigned char srt[] = { 0x8b, 0xf0, 0x8a, 0x4e, 0x05 };             /* 10767366 */
+        if (getenv("C2FPU_PRIO"))
+            midhookN(0x67366, 5, hSortRec, srt);
         midhook(0x669dd, hQueue);
         midhook(0x66a31, hQueue);
         midhookN(0x66a88, 5, hFitOk, ok);
