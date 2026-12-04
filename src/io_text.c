@@ -1206,76 +1206,76 @@ void txt_Format(char *out, intptr_t id0, ...) {
           memmove(&buf[st + strlen(s)], &buf[pos], strlen(buf) + 2 - pos);
           memcpy(&buf[st], s, strlen(s));
           pos = st;
-          break;
-        }
-        /* a number right before the token (only blanks between) goes between the article and the word */
-        for (i = pos - toklen - 1; i >= 0; i--) {
-          if (isdigit(buf[i]))
-            break;
-          if (buf[i] != ' ') {
-            i = -1;
-            break;
+        } else {
+          /* a number right before the token (only blanks between) goes between the article and the word */
+          for (i = pos - toklen - 1; i >= 0; i--) {
+            if (isdigit(buf[i]))
+              break;
+            if (buf[i] != ' ') {
+              i = -1;
+              break;
+            }
           }
-        }
-        if (gcase == 1 || gcase == 2) {
-          if (buf[pos - 1] == 's' && plural == 0)
-            art =
-                txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
-          else
-            art =
-                txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 8);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, s);
-          } else {
-            n = io_TrailingDigits(buf, i, digits1);
-            sprintf(tmp, "%s %s %s", art, digits1, s);
-            toklen = pos - n;
+          if (gcase == 1 || gcase == 2) {
+            if (buf[pos - 1] == 's' && plural == 0)
+              art =
+                  txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
+            else
+              art =
+                  txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 8);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, s);
+            } else {
+              n = io_TrailingDigits(buf, i, digits1);
+              sprintf(tmp, "%s %s %s", art, digits1, s);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 2)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 2)
-            tmp[0] = toupper(tmp[0]);
-        }
-        if (gcase == 3 || gcase == 4) {
-          if (buf[pos - 1] == 's' && plural == 0)
-            art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
-          else
-            art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 8);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, s);
-          } else {
-            n = io_TrailingDigits(buf, i, digits2);
-            sprintf(tmp, "%s %s %s", art, digits2, s);
-            toklen = pos - n;
+          if (gcase == 3 || gcase == 4) {
+            if (buf[pos - 1] == 's' && plural == 0)
+              art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
+            else
+              art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 8);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, s);
+            } else {
+              n = io_TrailingDigits(buf, i, digits2);
+              sprintf(tmp, "%s %s %s", art, digits2, s);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 4)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 4)
-            tmp[0] = toupper(tmp[0]);
-        }
-        if (gcase == 5 || gcase == 6) {
-          if (buf[pos - 1] == 's' && plural == 0)
-            art = txt_Field(
-                txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
-                4);
-          else
-            art = txt_Field(
-                txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
-                8);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, s);
-          } else {
-            n = io_TrailingDigits(buf, i, digits3);
-            sprintf(tmp, "%s %s %s", art, digits3, s);
-            toklen = pos - n;
+          if (gcase == 5 || gcase == 6) {
+            if (buf[pos - 1] == 's' && plural == 0)
+              art = txt_Field(
+                  txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
+                  4);
+            else
+              art = txt_Field(
+                  txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig,
+                  8);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, s);
+            } else {
+              n = io_TrailingDigits(buf, i, digits3);
+              sprintf(tmp, "%s %s %s", art, digits3, s);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 6)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 6)
-            tmp[0] = toupper(tmp[0]);
+          if (strlen(tmp) + pos > 0x17cb)
+            return;
+          st = pos - toklen;
+          memmove(&buf[st + strlen(tmp)], &buf[pos], strlen(buf) + 2 - pos);
+          memcpy(&buf[st], tmp, strlen(tmp));
+          gcase = 0;
+          plural = 0;
+          pos = st;
         }
-        if (strlen(tmp) + pos > 0x17cb)
-          return;
-        st = pos - toklen;
-        memmove(&buf[st + strlen(tmp)], &buf[pos], strlen(buf) + 2 - pos);
-        memcpy(&buf[st], tmp, strlen(tmp));
-        gcase = 0;
-        plural = 0;
-        pos = st;
         break;
       case 'i':
         c = buf[pos + 1];
@@ -1552,60 +1552,60 @@ void txt_Format(char *out, intptr_t id0, ...) {
                   strlen(buf) + 2 - pos);
           memcpy(&buf[st], goodname, strlen(goodname));
           pos = st;
-          break;
-        }
-        for (i = pos - toklen - 1; i >= 0; i--) {
-          if (isdigit(buf[i]))
-            break;
-          if (buf[i] != ' ') {
-            i = -1;
-            break;
+        } else {
+          for (i = pos - toklen - 1; i >= 0; i--) {
+            if (isdigit(buf[i]))
+              break;
+            if (buf[i] != ' ') {
+              i = -1;
+              break;
+            }
           }
-        }
-        if (gcase == 1 || gcase == 2) {
-          art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, goodname);
-          } else {
-            n = io_TrailingDigits(buf, i, digits4);
-            sprintf(tmp, "%s %s %s", art, digits4, goodname);
-            toklen = pos - n;
+          if (gcase == 1 || gcase == 2) {
+            art = txt_Field(txt_Ptrs[gender + TXT_UNBESTIMMTER_ARTIKEL], dig, 4);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, goodname);
+            } else {
+              n = io_TrailingDigits(buf, i, digits4);
+              sprintf(tmp, "%s %s %s", art, digits4, goodname);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 2)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 2)
-            tmp[0] = toupper(tmp[0]);
-        }
-        if (gcase == 3 || gcase == 4) {
-          art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, goodname);
-          } else {
-            n = io_TrailingDigits(buf, i, digits5);
-            sprintf(tmp, "%s %s %s", art, digits5, goodname);
-            toklen = pos - n;
+          if (gcase == 3 || gcase == 4) {
+            art = txt_Field(txt_Ptrs[gender + TXT_BESTIMMTER_ARTIKEL], dig, 4);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, goodname);
+            } else {
+              n = io_TrailingDigits(buf, i, digits5);
+              sprintf(tmp, "%s %s %s", art, digits5, goodname);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 4)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 4)
-            tmp[0] = toupper(tmp[0]);
-        }
-        if (gcase == 5 || gcase == 6) {
-          art = txt_Field(
-              txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig, 4);
-          if (i <= -1) {
-            sprintf(tmp, "%s %s", art, goodname);
-          } else {
-            n = io_TrailingDigits(buf, i, digits6);
-            sprintf(tmp, "%s %s %s", art, digits6, goodname);
-            toklen = pos - n;
+          if (gcase == 5 || gcase == 6) {
+            art = txt_Field(
+                txt_Ptrs[gender + TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL], dig, 4);
+            if (i <= -1) {
+              sprintf(tmp, "%s %s", art, goodname);
+            } else {
+              n = io_TrailingDigits(buf, i, digits6);
+              sprintf(tmp, "%s %s %s", art, digits6, goodname);
+              toklen = pos - n;
+            }
+            if (ls_GetLanguage() == 0 && gcase == 6)
+              tmp[0] = toupper(tmp[0]);
           }
-          if (ls_GetLanguage() == 0 && gcase == 6)
-            tmp[0] = toupper(tmp[0]);
+          if (strlen(tmp) + pos > 0x17cb)
+            return;
+          st = pos - toklen;
+          memmove(&buf[st + strlen(tmp)], &buf[pos], strlen(buf) + 2 - pos);
+          memcpy(&buf[st], tmp, strlen(tmp));
+          gcase = 0;
+          pos = st;
         }
-        if (strlen(tmp) + pos > 0x17cb)
-          return;
-        st = pos - toklen;
-        memmove(&buf[st + strlen(tmp)], &buf[pos], strlen(buf) + 2 - pos);
-        memcpy(&buf[st], tmp, strlen(tmp));
-        gcase = 0;
-        pos = st;
         break;
       case 'r':
         /* "{r<group><n>}": a random one of the n texts of txt_Random group 9 + group from this text on */
