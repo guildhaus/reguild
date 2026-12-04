@@ -1329,29 +1329,29 @@ void d3fl_MakeDivide(D3FLMAP *map) {
     }
   }
   d3fl_PrepareWater(map);
-  for (j = 0; j < 8; j++)
-    for (i = 0; i < 8; i++) {
+  for (y = 0; y < 8; y++)
+    for (x = 0; x < 8; x++) {
       mx = 0;
       mn = 0xff;
-      l = map->n * i;
-      y1 = map->n * j;
-      for (y = 0; y <= map->n; y++)
-        for (x = 0, x1 = l; x++ <= map->n; x1++) {
-          v = map->height[(x1 & mask) + ((y1 + y) & mask) * map->size];
+      i = map->n * x;
+      j = map->n * y;
+      for (l = 0; l <= map->n; l++)
+        for (k = 0, x1 = i; k++ <= map->n; x1++) {
+          v = map->height[(x1 & mask) + ((j + l) & mask) * map->size];
           if (mx <= v)
             mx = v;
           if (mn >= v)
             mn = v;
-          if (map->water && (v = map->water[(x1 & mask) + ((y1 + y) & mask) * map->size]) > 0) {
+          if (map->water && (v = map->water[(x1 & mask) + ((j + l) & mask) * map->size]) > 0) {
             if (mx <= v)
               mx = v;
             if (mn >= v)
               mn = v;
           }
         }
-      map->tiles[j][i].hmax = mx;
-      map->tiles[j][i].hmin = mn;
-      map->tiles[j][i].lod = -1;
+      map->tiles[y][x].hmax = mx;
+      map->tiles[y][x].hmin = mn;
+      map->tiles[y][x].lod = -1;
     }
   map->dirty = 1;
 }
