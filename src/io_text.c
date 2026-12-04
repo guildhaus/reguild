@@ -1304,7 +1304,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
                   strlen(buf) + 1 - pos);
           memcpy(&buf[pos - 1], tmp, strlen(tmp));
         }
-        break;
+        continue;
       case 'I':
         if (dig != -1) {
           /* zero padded to dig places, then the dots: tmp -> fmtbuf backwards */
@@ -1501,8 +1501,8 @@ void txt_Format(char *out, intptr_t id0, ...) {
         if (id > 0x4800) {
           s = (char *)id;
         } else {
-          gender = txt_Random[id];
           s = txt_Ptrs[id];
+          gender = txt_Random[id];
         }
         if (dig == -1) {
           toklen = 2;
