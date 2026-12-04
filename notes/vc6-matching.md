@@ -6733,6 +6733,21 @@ the stack at every instruction.
   edge penalty and no reload / writeback pieces there. So when the original splits a value at a point with no
   code (`fstp [a]; fxch; fstp [b]; fld [a]`), a user label is not the cause. An if / else with the same arms at
   that point does create allocator blocks, but it costs far more code.
+- **Allocator blocks are 2b1 nodes only; no zero-code C construct leaves one** (d3_ScreenToUV, read from
+  FUN_10730625 / FUN_10766d7b / FUN_10768130 and the c2fpu `--il` dump): a user label is a 2bd node, not a block.
+  The tie key +0x44 walks the 2b1 blocks in text order, each from its last tuple back, so a real block start
+  between two definitions would serve the later one first; the edge penalty (-w per value live across) applies
+  at 2b1 edges only. Every no-code construct is folded away before allocation (same code as without it):
+  `__assume(..)`, `if (a == a);`, a test C2 proves from an earlier one (`if (ia == ib) return 0;` after `ia !=
+  ib`, `if (id == ia)` after the `id` search loop), empty if / else arms, `goto L; L:`, `for (;;) break;`, `do ;
+  while (0);`. `__asm` (a label or `nop`) wrecks the whole function's allocation. Splits: FUN_1076697d splits a
+  candidate whose fit failed AND, after each successful fit, the set FUN_10768130 returns (a per-block stack
+  simulation from the block's entry stack, block+8 -> +0x60); FUN_10744286 splits both next round.
+- **c2fpu probes for splits** (c2fpu.c): `C2FPU_SAV=name[/line]:delta,..` adds to the savings +0x40 (FUN_10767401
+  drops a candidate or piece with savings <= 0 before any fit, which no priority changes);
+  `C2FPU_NOFIT=name[/line],..` fails the first fit of each matching candidate (the call at 10766a7f), so it is
+  split as after a conflict. A whole value failed this way comes back unchanged when nothing placed conflicts
+  with it.
 
 ### Operand order of commutative ops (ranks)
 

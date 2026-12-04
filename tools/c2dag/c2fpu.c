@@ -216,16 +216,27 @@ static void __cdecl hQueue(unsigned long *r)
 }
 /* C2FPU_PRIO=name[/line]:delta,..: add delta to the priority (+0xc) of every candidate named `name` (as printed,
    without the @address; `/line` = the IL line of its first definition) as the queue sort FUN_10767323 takes it
-   (hook at 10767366, eax = the record): a probe for "which serving order gives this stack layout" */
+   (hook at 10767366, eax = the record): a probe for "which serving order gives this stack layout".
+   C2FPU_SAV (same syntax) adds to the savings (+0x40) instead: FUN_10767401 drops a candidate (or a split piece)
+   whose savings are <= 0 before any fit, which no priority changes */
+static void sortSpec(void *c, const char *spec, int off, const char *tag);
 static void __cdecl hSortRec(unsigned long *r)
 {
-    const char *spec = getenv("C2FPU_PRIO"), *s;
-    char nm[128], *at, item[160];
-    void *c = (void *)r[8], *d;
-    int line = -1, n;
-    if (!spec || !*spec || !wanted() || !c || IsBadReadPtr(c, 0x48))
+    void *c = (void *)r[8];
+    if (!wanted() || !c || IsBadReadPtr(c, 0x48))
         return;
     if (getenv("C2FPU_PRIO1") && queues > 0)
+        return;
+    sortSpec(c, getenv("C2FPU_PRIO"), 0xc, "PRIO");
+    sortSpec(c, getenv("C2FPU_SAV"), 0x40, "SAV");
+}
+static void sortSpec(void *c, const char *spec, int off, const char *tag)
+{
+    const char *s;
+    char nm[128], *at, item[160];
+    void *d;
+    int line = -1, n;
+    if (!spec || !*spec)
         return;
     strncpy(nm, candName(c), sizeof nm - 1);
     nm[sizeof nm - 1] = 0;
@@ -254,9 +265,9 @@ static void __cdecl hSortRec(unsigned long *r)
         }
         if (strcmp(item, nm) && strcmp(item, nm[0] == '_' ? nm + 1 : nm))
             continue;
-        U32(c, 0xc) = (unsigned long)((long)U32(c, 0xc) + atol(colon + 1));
+        U32(c, off) = (unsigned long)((long)U32(c, off) + atol(colon + 1));
         if (out)
-            fprintf(out, "PRIO %s/%d -> %ld\n", nm, line, (long)U32(c, 0xc));
+            fprintf(out, "%s %s/%d -> %ld\n", tag, nm, line, (long)U32(c, off));
     }
 }
 static void __cdecl hFitOk(unsigned long *r) { if (out && wanted()) cand("OK", (void *)r[3]); }
@@ -310,6 +321,73 @@ static void midhookN(unsigned long rva, int len, void (__cdecl *h)(unsigned long
     FlushInstructionCache(GetCurrentProcess(), fn, len);
 }
 
+/* C2FPU_NOFIT=name[/line],..: the stack fit FUN_10767ca5 (called at 10766a7f) of every matching candidate
+   fails without being tried, so it is split as after a conflict: a probe for "this value did not fit whole" */
+typedef int (__fastcall *FITFN)(int, void *, void *);
+static FITFN realFit;
+static int candLine(void *c)
+{
+    void *d = PTR(c, 0x38);
+    if (d && !IsBadReadPtr(d, 8) && PTR(d, 4) && !IsBadReadPtr(PTR(d, 4), 0x14))
+        return (int)*(short *)((char *)PTR(d, 4) + 0x10);
+    return -1;
+}
+static int nofitUsed[64];
+static int specHit(const char *spec, void *c)
+{
+    char nm[128], item[160], *at, *slash;
+    const char *s;
+    int n, k = -1, line = candLine(c);
+    strncpy(nm, candName(c), sizeof nm - 1);
+    nm[sizeof nm - 1] = 0;
+    if ((at = strrchr(nm, '@')) != 0)
+        *at = 0;
+    for (s = spec; *s; ) {
+        n = (int)strcspn(s, ",");
+        if (n >= (int)sizeof item)
+            n = sizeof item - 1;
+        memcpy(item, s, n);
+        item[n] = 0;
+        s += n;
+        if (*s == ',')
+            s++;
+        k++;
+        if ((slash = strchr(item, '/')) != 0) {
+            *slash = 0;
+            if (atoi(slash + 1) != line)
+                continue;
+        }
+        /* each item fails its first match only (the whole value; its pieces are tried normally) */
+        if ((!strcmp(item, nm) || (nm[0] == '_' && !strcmp(item, nm + 1))) && k < 64 && !nofitUsed[k]) {
+            nofitUsed[k] = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+static int __fastcall fitWrap(int a, void *cand, void *p3)
+{
+    const char *spec = getenv("C2FPU_NOFIT");
+    if (spec && wanted() && cand && !IsBadReadPtr(cand, 0x48) && specHit(spec, cand)) {
+        if (out)
+            fprintf(out, "NOFIT %s/%d\n", candName(cand), candLine(cand));
+        return 0;
+    }
+    return realFit(a, cand, p3);
+}
+static void hookFit(void)
+{
+    unsigned char *fn = (unsigned char *)real + 0x66a7f;
+    DWORD old;
+    if (fn[0] != 0xe8)
+        return;
+    realFit = (FITFN)(fn + 5 + *(long *)(fn + 1));
+    VirtualProtect(fn, 5, PAGE_EXECUTE_READWRITE, &old);
+    *(long *)(fn + 1) = (long)fitWrap - (long)(fn + 5);
+    VirtualProtect(fn, 5, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), fn, 5);
+}
+
 /* the driver's call sites (esi = the function at each): the stage is named after the pass it precedes */
 static const struct { unsigned long rva; const char *name; } sites[] = {
     { 0x6e0e2, "before 1071cd72" }, { 0x6e0f1, "before 1073e0ee" }, { 0x6e0f8, "before 10728f2e" },
@@ -346,7 +424,9 @@ static void install(void)
         static const unsigned char ok[] = { 0x8b, 0x55, 0x1c, 0x8b, 0xcb };               /* 10766a88 */
         static const unsigned char no[] = { 0x85, 0xf6, 0x8b, 0x44, 0x24, 0x18 };         /* 10766ad2 */
         static const unsigned char srt[] = { 0x8b, 0xf0, 0x8a, 0x4e, 0x05 };             /* 10767366 */
-        if (getenv("C2FPU_PRIO"))
+        if (getenv("C2FPU_NOFIT"))
+            hookFit();
+        if (getenv("C2FPU_PRIO") || getenv("C2FPU_SAV"))
             midhookN(0x67366, 5, hSortRec, srt);
         midhook(0x669dd, hQueue);
         midhook(0x66a31, hQueue);
