@@ -6696,6 +6696,18 @@ the stack at every instruction.
   point transform, `+ m._43` / `+ m._44`} in one `dcp try` (954 rows, 7 byte). Dead lines of an ordinary form (the
   unused components of a transform) are the natural C1 padding; check `--acct` that they move only the C1 count.
   The same `p = t + 6` run also fixed a head scheduling hunk (two `mov` copies into t[11] scheduled late).
+- **A named local that must sort AHEAD of a strength-reduced IV (`y1 + x * s` as the original's in-place `add
+  edi,ecx`, ours `lea edx,[ecx+edi]`)**: a leaf local's hash is `id << 5`, the IV temp's `(id << 6) & 0xffff`, so a
+  local of the first locals' block (ids < 0x20) never beats an IV whose id is not just past a 0x400 boundary. The
+  local sorts first when it lives in the SECOND locals' block: that block is allocated behind every C1 block
+  counted so far, so its ids are large. Probe: replace the IV operand by a plain local stepped by hand (`for (x =
+  0, i = 0; x < n; x++, i += s) .. h[y1 + i]`): if that gives the add, count local ids. Byte form of d3fl_MakeDivide
+  (162 -> 145): dead block locals so that exactly 32 local ids stand before y1's first reference (12 block locals +
+  i, j referenced early), plus C1 volume (28..30 blocks) that also moved the tile loop's `[idx+h]` and `map->n * i`
+  orders. C1 blocks grow with nodes whose BOTH operands are complex (`a * K + b * K`, min / max macros of
+  loads: ~0.5 block per such line); plain loads, `x = y`, constants and loop shells cost almost nothing (`--acct`
+  per variant before any `dcp try`). An exact local count matters: one local more moves a live local (n, size)
+  into the new block instead of y1.
 - **A reused scratch vector (`w = fwd * 40; .. w = side * 5; v2 = w + v2; w = side * -5; v3 = w + v3`) where the
   original adds `fld w.y; fadd v2.y` (ours v2 first) AND packs the frame differently (16-byte slots joined by other
   locals)**: one local per scaled offset (`D3VECTOR4 b40, d5, dm5;`, the ai_FireCannon form). A field's id comes
