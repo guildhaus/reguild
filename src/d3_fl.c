@@ -1223,15 +1223,15 @@ void d3fl_MakeDivide(D3FLMAP *map) {
     s = step[l];
     n = map->size / s;
     for (y = 0; y < n; y++) {
-      y1 = (y * s + s) & mask;
       for (x = 0; x < n; x++) {
         int size = map->size;
 
+        y1 = ((y * s + s) & mask) * size;
         x1 = (x * s + s) & mask;
         h = map->height;
         map->divide[l][y * n + x] =
-            ((abs(h[(y * size + x) * s] - h[y1 * size + x1]) <=
-              abs(h[y * s * size + x1] - h[y1 * size + x * s]))
+            ((abs(h[(y * size + x) * s] - h[y1 + x1]) <=
+              abs(h[y * s * size + x1] - h[y1 + x * s]))
                  << 1 |
              d3fl_SameType(map, x * s, y * s, s))
             << 6;
