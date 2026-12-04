@@ -1016,8 +1016,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
                    float *outv) {
   D3CORNERCTX c;
   float mn[2];
-  float best
-      [3]; /* the smallest |u| + |v| (ic), the largest |u| + |v| (ib), the largest |v| - |u| (ia) */
+  float lo, hi, diag; /* the smallest |u| + |v| (ic), the largest |u| + |v| (ib), the largest |v| - |u| (ia) */
   D3VECTOR4 a, b, d, h, p, td;
   float nx, ny, nz, den, t, s, m, r;
   double f;
@@ -1048,23 +1047,23 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
         c.uv[i][1] = 1.0f - c.uv[i][1];
       }
       ia = ib = ic = -1;
-      best[0] = 1e10f;
-      best[1] = -1e10f;
-      best[2] = -1e10f;
+      lo = 1e10f;
+      hi = -1e10f;
+      diag = -1e10f;
       for (i = 0; i < 4; i++) {
         f = fabs(c.uv[i][1]) - fabs(c.uv[i][0]);
-        if (f > best[2]) {
+        if (f > diag) {
           ia = i;
-          best[2] = f;
+          diag = f;
         }
         f = fabs(c.uv[i][0]) + fabs(c.uv[i][1]);
-        if (f > best[1]) {
+        if (f > hi) {
           ib = i;
-          best[1] = f;
+          hi = f;
         }
-        if (f < best[0]) {
+        if (f < lo) {
           ic = i;
-          best[0] = f;
+          lo = f;
         }
       }
       if (ia != -1 && ib != -1 && ic != -1 && ia != ib && ia != ic &&
