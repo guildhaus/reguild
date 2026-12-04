@@ -1425,24 +1425,40 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'u':
         gcase = 1;
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'U':
         gcase = 2;
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'b':
         gcase = 3;
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'B':
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         if (buf[st] == '%') {
           gcase = 4;
           memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
@@ -1452,13 +1468,21 @@ void txt_Format(char *out, intptr_t id0, ...) {
         break;
       case 'e':
         gcase = 5;
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
       case 'E':
         gcase = 6;
-        st = pos - (dig != -1 ? 2 : 1);
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        st = pos - toklen;
         memmove(&buf[st], &buf[pos + 1], strlen(buf) - pos);
         pos = st - 1;
         break;
