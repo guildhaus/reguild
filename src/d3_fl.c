@@ -1247,9 +1247,12 @@ void d3fl_MakeDivide(D3FLMAP *map) {
       k = ((y + 1) & mask) * size;
       h = map->height;
       x1 = (x + 1) & mask;
+      /* @original the last load reads map->height again, not h: C2 merges both into one value, but the
+         heavier tree puts h[k + x] first in the second abs (the original's `lea eax,[ecx+edi]` before
+         the h[y * size + x1] load). */
       map->divide[0][y * size + x] =
           ((abs(h[y * size + x] - h[k + x1]) <=
-            abs(h[y * size + x1] - h[k + x]))
+            abs(h[y * size + x1] - map->height[k + x]))
                << 1 |
            d3fl_SameType(map, x, y, 1))
           << 6;
