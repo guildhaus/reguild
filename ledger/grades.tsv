@@ -3243,7 +3243,7 @@ exe	0x00514360	io_TrailingDigits	io_text	byte	readable
 exe	0x005143d0	io_CharacterName	io_text	byte	readable	
 exe	0x00514e90	io_CharacterNameMarkup	io_text	byte	readable	
 exe	0x00515960	io_PrintText	io_text	draft	readable	
-exe	0x005176d0	txt_Format	io_text	draft	readable	
+exe	0x005176d0	txt_Format	io_text	byte	readable	
 exe	0x00519010	ls_LanguageOf	ls	byte	readable	
 exe	0x005190a0	ls_GetLanguage	ls	byte	readable	
 exe	0x005190b0	ls_SaveGame	ls	byte	readable	
