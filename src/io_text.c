@@ -1583,8 +1583,8 @@ void txt_Format(char *out, intptr_t id0, ...) {
       case 'r':
         /* "{r<group><n>}": a random one of the n texts of txt_Random group 9 + group from this text on */
         if (code == 'r') {
-          memset(rnum, 0, sizeof(rnum));
           k = 0;
+          memset(rnum, 0, sizeof(rnum));
           v = buf[pos + 1] - '1';
           if (v >= 0 && v <= 9)
             k = v + 9;
@@ -1598,16 +1598,15 @@ void txt_Format(char *out, intptr_t id0, ...) {
             if (txt_Random[i] == k)
               break;
           }
-          if (i >= txt_Count) {
+          if (i < txt_Count) {
+            p = txt_Ptrs[i + util_Random(n)];
+            if (p != 0) {
+              memmove(&buf[pos - len + strlen(p) - 5], &buf[pos],
+                      strlen(buf) + len - pos + 5);
+              memcpy(&buf[pos - 1], p, strlen(p));
+            }
+          } else
             err_Message("io_Text(): Missing Random-Text (e.g. {r1})...");
-            break;
-          }
-          p = txt_Ptrs[i + util_Random(n)];
-          if (p == 0)
-            break;
-          memmove(&buf[pos - len + strlen(p) - 5], &buf[pos],
-                  strlen(buf) + len - pos + 5);
-          memcpy(&buf[pos - 1], p, strlen(p));
         }
         break;
       case '%':
