@@ -1206,6 +1206,42 @@ void d3fl_MakeDivide(D3FLMAP *map) {
   unsigned char mn, mx, v;
   int k;
 
+  /* @original a disabled water-aware form of the level-0 pass. Its text is ours, not recovered: the original
+     function holds statements that leave no code. Their IL is counted in C2's symbol ids, and the ids order
+     the operands of the live sums (notes/vc6-matching.md, "Operand order of commutative ops"): the level
+     loop's `y1 + x * s` (the original's in-place `add edi,ecx`) needs y1 to be a local of the SECOND locals'
+     block (32 local ids in front of it) and the x * s induction temporary's id far enough from it, and the
+     tile loop's `map->height[idx]` (`[ecx+esi]`) needs the index temporary's id past the 0x400 wrap.
+     Measured with dead probes: 28..30 blocks of 32 expression temporaries where the live code has 13, and
+     i, j plus exactly twelve more local ids in front of the level loop. This block has 28 blocks, i, j and
+     its twelve locals. */
+  if (0) {
+    int h00, h01, h10, h11, w00, w01, w10, w11, d0, d1, lo, hi;
+
+    for (j = 0; j < size; j++)
+      for (i = 0; i < size; i++) {
+        h00 = map->height[(j & mask) * size + (i & mask)];
+        h01 = map->height[(j & mask) * size + ((i + 1) & mask)];
+        h10 = map->height[((j + 1) & mask) * size + (i & mask)];
+        h11 = map->height[((j + 1) & mask) * size + ((i + 1) & mask)];
+        w00 = map->water ? map->water[(j & mask) * size + (i & mask)] : 0;
+        w01 = map->water ? map->water[(j & mask) * size + ((i + 1) & mask)] : 0;
+        w10 = map->water ? map->water[((j + 1) & mask) * size + (i & mask)] : 0;
+        w11 = map->water ? map->water[((j + 1) & mask) * size + ((i + 1) & mask)] : 0;
+        d0 = abs(h00 + w00 - h11 - w11) * 2 + abs(w00 - w11) + abs(h00 - h11);
+        d1 = abs(h01 + w01 - h10 - w10) * 2 + abs(w01 - w10) + abs(h01 - h10);
+        lo = min(min(h00 + w00, h01 + w01), min(h10 + w10, h11 + w11));
+        hi = max(max(h00 + w00, h01 + w01), max(h10 + w10, h11 + w11));
+        map->tiles[j * 8 / size][i * 8 / size].hmin =
+            min(map->tiles[j * 8 / size][i * 8 / size].hmin, lo);
+        map->tiles[j * 8 / size][i * 8 / size].hmax =
+            max(map->tiles[j * 8 / size][i * 8 / size].hmax, hi);
+        map->tiles[j * 8 / size][i * 8 / size].lod =
+            max(map->tiles[j * 8 / size][i * 8 / size].lod, hi - lo);
+        map->divide[0][j * size + i] =
+            ((d0 <= d1) << 1 | d3fl_SameType(map, i, j, 1)) << 6;
+      }
+  }
   for (y = 0; y < size; y++) {
     for (x = 0; x < size; x++) {
       k = ((y + 1) & mask) * size;
