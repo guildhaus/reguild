@@ -1340,7 +1340,10 @@ void d3fl_MakeDivide(D3FLMAP *map) {
       j = map->n * y;
       for (l = 0; l <= map->n; l++)
         for (k = 0, x1 = i; k++ <= map->n; x1++) {
-          v = map->height[(x1 & mask) + ((j + l) & mask) * map->size];
+          /* @original: the zero index l - l keeps this height load a value
+             of its own (made after the index), so its hash wins and the
+             index sum is [esi+ecx]; it folds to map->height later */
+          v = (&map->height)[l - l][(x1 & mask) + ((j + l) & mask) * map->size];
           if (mx <= v)
             mx = v;
           if (mn >= v)
