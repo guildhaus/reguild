@@ -5776,6 +5776,19 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   references (b in the store-drop arms) points at a register difference there. The frame sort replays exactly with
   a K&R quicksort over c2frame's B rows (kr.py; packer + sort replay against a target slot map: pk.py with
   `--count` / `--conf` overrides), so a count or conflict hypothesis can be checked without compiling.
+  Continued (592 -> 212): a named local of ours that joins NO slot group of the original (`cost`) while a
+  loop counter's slot carries its roles: the original summed into the counter (`j = 0; .. j += empty * unit;`,
+  432 -> 224, an `@original` comment says so); a value computed once and used twice is a named local
+  (`v = c->escort + 0x5e8; if (pic != v) SetPic(.., v);`, -70); the position of an initialised declaration
+  (`AIRECIPE goods = {0};` after the plain ones) moved the prologue's stores (-12).
+- **A first-use id flips an `imul`'s operands and with them a whole block's registers**: renaming a variable to
+  one whose first use in the body comes later (c2ids `--line`: local ids are given by first use, in 32-id blocks)
+  gave ai_TransportWindow's store-drop block the original's n / ok / price / limit registers, but the net count
+  rose (212 -> 268): b in the two ScriptQuery / CampaignStep arms stayed in memory (the original holds it in
+  ebx), and the 4 extra scratch loads shift the scratch rover for the rest of the function. A probe that
+  changes the meaning (`continue` inside a `do { } while (0)` in one arm) gave that arm ebx and -25, so the arms'
+  edge to the loop latch decides it. When a register fix makes the total worse, check whether the extra
+  instructions are only rover shifts behind one memory-held value before you drop the fix.
 
 - **One arm loads another local's slot into the register a later test reads (`mov esi, [a]` in the else of an
   `if`, then `test esi, esi`), and every spelling `o = a` there gives `a` a register piece that moves the whole
