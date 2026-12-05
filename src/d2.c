@@ -3441,8 +3441,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               i = 0;
             for (; i < w->nobjs; i++) {
               o = &d2_Objs[w->objs[i]];
-              while (!o->hidden && width + cm_PickCellX > o->x) {
-                id = o->x + o->w;
+              while (!o->hidden && width + cm_PickCellX > (id = o->x)) {
+                id += o->w;
                 if (cm_PickCellX >= id ||
                     d2_FontHeight + cm_PickCellZ <= o->y ||
                     cm_PickCellZ >= o->h + o->y)
