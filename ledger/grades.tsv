@@ -4390,7 +4390,7 @@ exe	0x005af010	ai_TransportGoodsTotal	lcdom	byte	readable
 exe	0x005af1a0	ai_OpenTransport	lcdom	byte	readable	
 exe	0x005af1b0	ai_OpenTransportSell	lcdom	byte	readable	
 exe	0x005af1c0	ai_OpenTransportBuy	lcdom	byte	readable	
-exe	0x005af1d0	ai_TransportWindow	lcdom	draft	readable	
+exe	0x005af1d0	ai_TransportWindow	lcdom	byte	readable	
 exe	0x005b2090	ai_LoadTownMap	lcdom	byte	readable	
 exe	0x005b2180	ai_MapPick	lcdom	byte	readable	
 exe	0x005b2530	ai_NewStorageSlotWindow	lcdom	byte	readable	
