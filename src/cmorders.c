@@ -247,7 +247,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         } else if (c->scene->actions == 0 && p->b0c != 0) {
           d3sm_GetVertex(h, p->x, p->z, &q.v);
           b = d3_VecEqual(&q.v, &c->scene->obj->pos, 120.0f) != 0;
-        }
+        } else
+          b = 0;
       }
       if (b != p->turn || c->scene->actions == 0) {
         p->turn = b;
@@ -261,10 +262,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
               st = (int)((k->accuracy * 0.01) * c->sk83 * cm_DefenseFactor);
             else
               st = (int)((k->accuracy * 0.01) * c->sk83);
-            if (r > 0xff - st)
-              hit = 1;
-            else
+            if (r <= 0xff - st)
               hit = 0;
+            else
+              hit = 1;
           }
           if (hit == 0)
             p->damage = 0;
