@@ -10020,6 +10020,13 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Hoisting, scheduling and strength reduction
 
+- **The latch's IV update order is the for-increment order** (d3fl_Draw edge loops, 1565 -> 1547 ins): the body's
+  own steps come first, then the for header's increments left to right, each followed by the IVs strength-reduced
+  from it (`j++` then its `j * s` / `idx` families). A pointer step the original makes after `j++` and its IVs goes
+  into the header, `for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2)`, not to the end of the body. Likewise a
+  value the original stores once at a join comes from an if/else that sets it in both arms, not from a def and a
+  conditional redef.
+
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
 - **The store address computed before a statement's CSE loads: `x = base; x += expr;`** (gm_UpdatePrices 37 ->
