@@ -4278,6 +4278,33 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   piece of refs 4 spans them. Lever when a value sits in a scratch register at a test after a loop and the
   original holds it in a callee-saved register up to a later test: the statement after the loop as a
   do-while(0) / labelled statement, or the loop's `break` as a `goto` to a label behind it.
+- **Landing blocks head a join's predecessor list (cm_RunCutOrders, open at 43)**: conditional edges into a join
+  that has other predecessors (the false edges of `if (..) b = 0;` tests that end an if / else-if arm) are
+  gathered into a landing block created after the IL is built; the newest landing is the join's FIRST
+  predecessor, so the join takes the landing's region. There the then-arm's landing (itself in the region of
+  the pass-4 reload block behind an arm that used edi for another pointer) pulled the test after an if / else
+  into a new region: x split into two pieces, reloaded inside the next block instead of once at the join.
+  `--split` shows it (the landing's line is the arm's closing `} else {`). Deleting a store that sits on the
+  other arm's false path (`if (f()) {..} p->b0c = 1;`) makes that test's edge into the join critical, its landing
+  is newer and the join joins that arm's region (29 ins, the original's reload); every meaning-keeping spelling
+  of that store and arm (else copy, volatile / char alias store, goto, label, do-while(0), switch, while-break,
+  nested ifs, arm order) compiles to the same code, the pot / then IL is normalised before allocation.
+- **A redundant default in the last else is a block**: `} else b = 0;` behind an else-if chain whose top
+  already set `b = 0` emits nothing, but its block takes the false edges of the chain's tests (no landing into
+  the join): it moved a whole test block in the layout and the `xor ebx,ebx` of the top to its place in front
+  of the first test (cm_RunCutOrders 47 -> 45). Redundant `else b = 1;` on arms where b is known 1 does emit
+  `mov ebx,1`.
+- **Initialisers are statements in declaration order**: `AICHAR *tgt = 0;` above `D3SM *h = G->hmap;` stores
+  tgt first in the prologue (`mov [tgt],edx` before `mov [h],ecx`); the original's prologue store order is the
+  order of the initialised declarations (cm_RunCutOrders).
+- **cm_RunCutOrders spellings (436 -> 43)**: every case exit as `p->orderSlot = f(..); break;` (no result local
+  and `goto done`); `(int)((k->accuracy * 0.01) * c->sk83)` in parentheses (else VC6 sinks the constant behind
+  the second factor); a field read into a named local before an unknown call (`int side = c->side;` before
+  `util_Random`, `int act = c->scene->actions;` before the step chain) when the original loads it into a
+  callee-saved register up front; two calls that differ only in a string argument (`d3_FindObject(.., "OFF..")`
+  / `(.., "DEF..")`) cross-jump into one call with a `push imm` in each arm; a miss-first hit roll
+  `if (r <= 0xff - st) hit = 0; else hit = 1;` for the original's `jle` (with the region problem above solved
+  the hit=1 copies stay apart).
 - **AF7 avail drop (0x107097cd)**: while a byte-flagged value is live, at a call the candidate lives across, or at
   an instruction where only one byte-capable register is left, `avail &= { ebp esi edi }` (the register set at
   0x107c9624). `RESTRICT` in --split shows the instruction and its source line (ai_FillNearRing: the constants
