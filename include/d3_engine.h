@@ -385,7 +385,7 @@ void d3d_DrawTriangles(int vbh, struct _D3DTLVERTEX *buf,
 /* Inline asm: one transformed vertex from a D3VERTEX and a texture coordinate pair (u, v at uv). */
 /* clang-format off */
 #define D3E_TLV(dst, src, uv) {                                     \
-    void *_td = (dst); void *_ts = (src); void *_tu = (uv);         \
+    void *_tu = (uv); void *_ts = (src); void *_td = (dst);         \
     __asm mov edi, _td                                              \
     __asm mov esi, _ts                                              \
     __asm mov edx, _tu                                              \
