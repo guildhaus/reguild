@@ -4577,6 +4577,15 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
 
 ### Named local or expression: a candidate too many or too few
 
+- **The original recomputes a product from memory (`imul edi,[k]`) while the same product of the same operands is
+  live in a register (`ebp = rowH * n` for the other arguments), ours reuses it (one CSE); the row index in a
+  callee-saved register over the search, stored to its slot at the loop start**: the slider's row was a second
+  variable with the same value, set in the search loop's break block: `for (k = n = 0; n < 16; n++) if
+  (rows[n].cart == 0) { k = n; break; }`, the slider `rowH * k + 0x59`, everything else `n`. A copy after the loop
+  (`k = n;`), `n = k` inside the found branch, casts or operand order are all forward-substituted (= control);
+  with two reaching definitions (the 0 and the copy) k stays a variable, rowH stays live and the pic CSE spills as
+  the original's does (ai_TransportWindow 803 -> 626). Left over: the original stores k once after the join.
+
 - **A parameter and a switch's rank variable in each other's callee-saved registers, the early `return 0` cases
   of the switch going straight to the epilogue**: those cases set the result too (`case 0: .. case 3: r = 0;
   break;`) and the closing test guards on it (`if (r > 0 && ai_InventoryHas(c, 0x22e)) r--;`): VC6 threads the
@@ -5754,6 +5763,19 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   reloads after stores.
 
 ### Shared slots
+
+- **A big window pump (100s of blocks, 40+ slots) whose slots hold other variable mixes than ours**: read the
+  original's slot groups before any respelling. Follow the push depth over the flow graph (each `[esp+N]` minus
+  the pending pushes; scratchpad script slotflow.py of ai_TransportWindow) and list per slot the instructions
+  that use it: the stores and loads name the roles (a loop's `mov [s],0` / `inc` / `cmp 0x10`, a call result's
+  store). Roles in one slot are one variable or joined by the packer; roles of one name in different slots are
+  different variables. ai_TransportWindow (1078 -> 592): the add-row loop counted with `i` (its dup search `j`),
+  the goods-drop target `found` was `cart`, the 0x527 clear loop and the repair count used `k` (the free row's
+  slot), `freeRow` was `n`; each rename moved 30..60 instructions. Compare the per-slot reference counts of the
+  original's listing with ours per variable too: equal counts confirm a role, a variable with 2 more listing
+  references (b in the store-drop arms) points at a register difference there. The frame sort replays exactly with
+  a K&R quicksort over c2frame's B rows (kr.py; packer + sort replay against a target slot map: pk.py with
+  `--count` / `--conf` overrides), so a count or conflict hypothesis can be checked without compiling.
 
 - **One arm loads another local's slot into the register a later test reads (`mov esi, [a]` in the else of an
   `if`, then `test esi, esi`), and every spelling `o = a` there gives `a` a register piece that moves the whole
