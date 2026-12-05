@@ -818,8 +818,9 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'I':
         if (dig != -1) {
+          v = va_arg(ap, int);
           sprintf(fmtbuf, "%0%ii", dig);
-          sprintf(tmp, fmtbuf, va_arg(ap, int));
+          sprintf(tmp, fmtbuf, v);
           memmove(&buf[pos + strlen(tmp) - 3], &buf[pos],
                   strlen(buf) + 1 - pos);
           memcpy(&buf[pos - 2], tmp, strlen(tmp));
