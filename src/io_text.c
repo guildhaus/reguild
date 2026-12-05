@@ -1052,8 +1052,8 @@ int io_PrintText(intptr_t fmt, ...) {
         if (id > 0x4800) {
           s = (char *)id;
         } else {
-          gender = txt_Random[id];
           s = txt_Ptrs[id];
+          gender = txt_Random[id];
         }
         if (dig != -1) {
           s = txt_Field(s, dig, 4);
