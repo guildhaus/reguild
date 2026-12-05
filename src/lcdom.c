@@ -3494,7 +3494,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       d2_SetViewEnabled(win, 1);
     } else if (d2_PointerObj == btn1 && (ai_GameFlags & 0x80) == 0) {
       /* repair: refill the selected carts, 0.008 of the cart's price per missing percent, 4 minutes each */
-      n = 0;
+      k = 0;
       cost = 0;
       maxEmpty = 0;
       for (i = 0; i <= 15; i++) {
@@ -3506,13 +3506,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         if (empty > maxEmpty)
           maxEmpty = empty;
         cost += empty * unit;
-        n++;
+        k++;
       }
-      if (n != 0) {
+      if (k != 0) {
         due = ai_Time;
         gm_AddTime(&due, 0, maxEmpty * 4, 0);
         gm_ClockToDate(&due, &date);
-        txt_Format(text3, TXT_M_HANDEL_TRANSPORT_MB_KARREN_REPARIEREN, cost, n,
+        txt_Format(text3, TXT_M_HANDEL_TRANSPORT_MB_KARREN_REPARIEREN, cost, k,
                    date.day, date.month, date.year);
         if (sv_MessageBox((intptr_t)text3, 0x101) != 0 &&
             sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost, ai_OwnPlayer) !=
