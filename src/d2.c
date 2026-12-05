@@ -3349,6 +3349,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             pos++;
             break;
           case '$':
+            pctflag = 1;
+            break;
           case '%':
             pctflag = 1;
             break;
