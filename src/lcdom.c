@@ -2567,7 +2567,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   int i, j, k, n, v, ok;
   int changed;
   int x, y, stock, rowH;
-  int match, notFull, item, ctl, max, price, fee, cost, empty,
+  int match, notFull, item, ctl, max, price, fee, empty,
       maxEmpty, limit;
   float applied, total, sellPrice, loadPrice, unit;
   char esc;
@@ -3494,7 +3494,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       /* repair: refill the selected carts, 0.008 of the cart's price per missing percent, 4 minutes each */
       k = 0;
       maxEmpty = 0;
-      cost = 0;
+      j = 0; /* the cost; the original sums it in the counter j (its frame slot is j's) */
       for (i = 0; i <= 15; i++) {
         if (rows[i].cart == 0 || rows[i].selected == 0)
           continue;
@@ -3503,19 +3503,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         empty = 100 - c->fill;
         if (empty > maxEmpty)
           maxEmpty = empty;
-        cost += empty * unit;
+        j += empty * unit;
         k++;
       }
       if (k != 0) {
         due = ai_Time;
         gm_AddTime(&due, 0, maxEmpty * 4, 0);
         gm_ClockToDate(&due, &date);
-        txt_Format(text3, TXT_M_HANDEL_TRANSPORT_MB_KARREN_REPARIEREN, cost, k,
+        txt_Format(text3, TXT_M_HANDEL_TRANSPORT_MB_KARREN_REPARIEREN, j, k,
                    date.day, date.month, date.year);
         if (sv_MessageBox((intptr_t)text3, 0x101) != 0 &&
-            sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost, ai_OwnPlayer) !=
+            sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], j, ai_OwnPlayer) !=
                 0) {
-          cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId, owner, cost);
+          cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId, owner, j);
           for (i = 0; i <= 15; i++) {
             if (rows[i].cart == 0 || rows[i].selected == 0)
               continue;
