@@ -3388,17 +3388,17 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                   d2_ResizeWindow(d2_ScreenW - w->x, w->h, win);
                   d2_DrawTextLine(cm_PickCellX, cm_PickCellZ, surf, win, 0,
                                   align, left, right);
-                  cm_PickCellZ += d2_FontHeight;
                   cm_PickCellX = left;
+                  cm_PickCellZ += d2_FontHeight;
                   w->lines[w->firstline + nlines] = pos;
                   nlines++;
                 }
               } else {
                 t = 0;
-                id = strlen(word);
+                xx = strlen(word);
                 strcpy(tmp1, word);
                 strcpy(tmp2, word);
-                for (; id >= 0; id--) {
+                for (id = xx; id >= 0; id--) {
                   if (word[id] == '~' || word[id] == '-') {
                     strcpy(tmp1, &word[id]);
                     t = 0;
@@ -3434,11 +3434,11 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             }
             w->nlines = w->firstline + nlines;
             if ((signed char)w->flags & 8)
-              t = 1;
+              i = 1;
             else
-              t = 0;
-            for (; t < w->nobjs; t++) {
-              o = &d2_Objs[w->objs[t]];
+              i = 0;
+            for (; i < w->nobjs; i++) {
+              o = &d2_Objs[w->objs[i]];
               while (!o->hidden && width + cm_PickCellX > o->x) {
                 id = o->x + o->w;
                 if (cm_PickCellX >= id ||
@@ -3456,9 +3456,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 }
               }
             }
-            xx = d2_SpaceWidth - w->x + width + cm_PickCellX;
-            if (xx > maxw)
-              maxw = xx;
+            if (d2_SpaceWidth - w->x + width + cm_PickCellX > maxw)
+              maxw = d2_SpaceWidth - w->x + width + cm_PickCellX;
             if (wl)
               cm_PickCellX += d2_SpaceWidth + width;
             memcpy(d2_TextSegs[d2_TextSegCount].text, word, wl + 1);
