@@ -2501,7 +2501,7 @@ exe	0x004d70a0	cm_FightSlotPutDown	cmfight	byte	readable
 exe	0x004d7150	cm_FightSlotWinner	cmfight	byte	readable	
 exe	0x004d7190	cm_PlantEscapeFlag	cmfight	byte	readable	
 exe	0x004d7360	cm_Attack	cmfight	byte	readable	
-exe	0x004d76a0	cm_RunCutOrders	cmorders	draft	readable	
+exe	0x004d76a0	cm_RunCutOrders	cmorders	byte	readable	
 exe	0x004d88c0	cm_FightLoop	cmorders	byte	readable	
 exe	0x004d8b10	cm_FightMember	cmorders	byte	readable	
 exe	0x004d8b30	cm_ClearSceneChars	cmorders	byte	readable	
