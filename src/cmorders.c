@@ -266,14 +266,15 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
             else
               hit = 0;
           }
-          if (hit != 0) {
+          if (hit == 0)
+            p->damage = 0;
+          else {
             n = cm_Random(k->dmgMax - k->dmgMin) + k->dmgMin;
             if (x != 0)
               p->damage = (int)((unsigned int)n * x->f01c * 0.01);
             else
               p->damage = (int)((double)(unsigned int)n * 9.0);
-          } else
-            p->damage = 0;
+          }
           p->kill = hit;
           if (hit != 0 && c->side != 0 && ai_InventoryHas(c->side, 0x2b9) != 0)
             p->damage = (int)(p->damage * 1.25f);
@@ -516,6 +517,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
     cm_OrderTicks += 0x1f;
   }
 }
+
 
 /* 0x4d88c0, the fight loop: starts one of two fight tracks, then runs until the fight ends (cm_FightWinner / cm_FightSettled): the pause
    toggle (key 0x39 = space) with the character animations and the "pause" text, the frame of the UI, and every 0x15e timer calls
