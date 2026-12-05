@@ -552,6 +552,8 @@ int io_PrintText(intptr_t fmt, ...) {
   unsigned char *good;
   D2VIEW *ctrl; /* the drawing buffer of the window's object (a view) */
   int saved, ret;
+  int cnt, grp;
+  char *wtext, *rtext;
 
   redraw = 0;
   drawall = 0;
@@ -810,14 +812,14 @@ int io_PrintText(intptr_t fmt, ...) {
           if (v > 1 || v == 0)
             plural = 2;
           sprintf(tmp, fmtbuf, v);
-          k = -1;
+          cnt = -1;
           len = strlen(tmp) / 3 + strlen(tmp);
-          n = len;
-          for (i = strlen(tmp); i >= 0; i--) {
-            fmtbuf[n--] = tmp[i];
-            if (i != 0 && k > 0 && (k + 1) % 3 == 0)
-              fmtbuf[n--] = '.';
-            k++;
+          i = len;
+          for (n = strlen(tmp); n >= 0; n--) {
+            fmtbuf[i--] = tmp[n];
+            if (n != 0 && cnt > 0 && (cnt + 1) % 3 == 0)
+              fmtbuf[i--] = '.';
+            cnt++;
           }
           fmtbuf[len] = 0;
           memmove(&buf[pos + strlen(fmtbuf) - 3], &buf[pos],
@@ -829,14 +831,14 @@ int io_PrintText(intptr_t fmt, ...) {
           if (v > 1 || v == 0)
             plural = 2;
           sprintf(fmtbuf, "%i", v);
-          k = -1;
+          cnt = -1;
           len = (strlen(fmtbuf) - 1) / 3 + strlen(fmtbuf);
-          n = len;
-          for (i = strlen(fmtbuf); i >= 0; i--) {
-            tmp[n--] = fmtbuf[i];
-            if (i != 0 && k > 0 && (k + 1) % 3 == 0)
-              tmp[n--] = '.';
-            k++;
+          i = len;
+          for (n = strlen(fmtbuf); n >= 0; n--) {
+            tmp[i--] = fmtbuf[n];
+            if (n != 0 && cnt > 0 && (cnt + 1) % 3 == 0)
+              tmp[i--] = '.';
+            cnt++;
           }
           tmp[len] = 0;
           memmove(&buf[pos - 1 + strlen(tmp)], &buf[pos + 1],
@@ -945,9 +947,9 @@ int io_PrintText(intptr_t fmt, ...) {
         k = buf[pos + 1] - '0';
         if (k <= 0 || k >= 9)
           k = -1;
-        p = d2_Wins[d2_LastWindow].text;
-        if (strlen(p) + strlen(buf) < 0x17cf) {
-          strncat(p, buf, pos);
+        wtext = d2_Wins[d2_LastWindow].text;
+        if (strlen(wtext) + strlen(buf) < 0x17cf) {
+          strncat(wtext, buf, pos);
           strcat(d2_Wins[d2_LastWindow].text, " ");
           d2_Wins[d2_LastWindow].drawFrames = 2;
         }
@@ -1053,11 +1055,11 @@ int io_PrintText(intptr_t fmt, ...) {
       case 'r':
         /* "{r<group><n>}": a random one of the n texts of txt_Random group 9 + group from this text on */
         if (code == 'r') {
-          k = 0;
+          grp = 0;
           memset(rnum, 0, sizeof(rnum));
           v = buf[pos + 1] - '1';
           if (v >= 0 && v <= 9)
-            k = v + 9;
+            grp = v + 9;
           len = pos + 3;
           while (isdigit(buf[len++]))
             ;
@@ -1065,15 +1067,15 @@ int io_PrintText(intptr_t fmt, ...) {
           strncpy(rnum, &buf[pos + 3], len);
           n = atoi(rnum);
           for (i = (int)fmt; i < txt_Count; i++) {
-            if (txt_Random[i] == k)
+            if (txt_Random[i] == grp)
               break;
           }
           if (i < txt_Count) {
-            p = txt_Ptrs[i + util_Random(n)];
-            if (p != 0) {
-              memmove(&buf[pos - len + strlen(p) - 5], &buf[pos],
+            rtext = txt_Ptrs[i + util_Random(n)];
+            if (rtext != 0) {
+              memmove(&buf[pos - len + strlen(rtext) - 5], &buf[pos],
                       strlen(buf) + len - pos + 5);
-              memcpy(&buf[pos - 1], p, strlen(p));
+              memcpy(&buf[pos - 1], rtext, strlen(rtext));
             }
             break;
           }
