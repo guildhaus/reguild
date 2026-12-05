@@ -6757,6 +6757,27 @@ the stack at every instruction.
   test and `return 0 / 1` inside; comma expressions (`td.x = .., td.y = .., td.z = ..;`); declaration order of
   the locals; reusing one float local for two phases (`r` as `t`: separate webs). An `__inline` that returns a
   struct by value removes the named vector (its fields become the callee's temps).
+  SUPERSEDED: the "split at a block edge" reading was wrong, see the next rule.
+- **A float held on the FPU and stored later, or stored and reloaded at once, is a COPY STATEMENT, never a split
+  piece** (d3_ScreenToUV 214 -> byte): FUN_10766d7b gives a 4-byte float: definition +2, writeback (tuple 265) -2,
+  reload (tuple 264) -1, a dying `fld` +1, any other use 0. So a definition piece with a writeback has savings
+  0 and a reload piece <= 0: FUN_10767401 drops both, a split float piece NEVER gets the stack (outside loop
+  weights). `fld t; fmul d.x; fld t; fmul d.y; fld t; fmul d.z; fstp [td.z]; fxch; fstp [td.x]; fld [td.z]` is
+  therefore two definition webs per field with a float copy between them: `td.x = t * d.x; td.y = ..; td.z = ..;`
+  then `td.x = td.x + o.x; td.y = td.y + o.y; td.z = td.z + o.z;` with `o` a local vector set to 0.0f (C2 folds
+  `x + 0.0` to the copy `td.x = td.x`; `x * 0.0` it keeps: `(nz + ny + nx) * 0.0` stays in t). Per field the
+  copy costs nothing when both webs are on the stack (td.y), a `fstp` when only the first is (td.x), a `fld`
+  when only the second is (td.z). The six webs also change the queue: t ends in memory (`fstp [t]`, reloaded
+  per use), p.x / p.z stay on the stack, and the frame gets td.z's home. Signs of a folded identity statement:
+  a constant-zero (or one) vector elsewhere in the function (the `* 0.0` term), a store sunk behind later
+  products, a store / reload pair with no reader in between, a field of a local vector that is never written
+  (td.y) between two that are. Try `v = v + zero`, `v = v * one`, `v = v - zero` as separate statements after
+  the definitions before any probe search. Written in ONE statement (`td.x = o.x + t * d.x`) it folds away.
+  The probes misled here: `C2FPU_PRIO / SAV / NOFIT` reached a floor of 10 and no lower because no queue order
+  makes a copy. Fit rule read on the way (FUN_10767ca5): a candidate conflicts with a placed one that dies
+  inside its range at another tuple than its own death (cut at that death), or that is born inside and still
+  lives at its death (cut at that definition; with a single use its death is moved later instead, FUN_107994d5 /
+  the tuple move in FUN_10768130: `fstp st(0)` of a value after the next statement).
 
 ### Operand order of commutative ops (ranks)
 

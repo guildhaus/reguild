@@ -1094,6 +1094,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
           td.x = t * d.x;
           td.y = t * d.y;
           td.z = t * d.z;
+          /* the hit point o + t * d (o is zero: VC6 folds each sum to a float copy, which shapes the x87 code) */
           td.x = td.x + o.x;
           td.y = td.y + o.y;
           td.z = td.z + o.z;
@@ -1151,13 +1152,8 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
             }
           } else {
             if (r >= 0.0f && r <= 1.0f && s >= 0.0f && s <= 1.0f) {
-              *outu =
-                  ((float)fabs(c.uv[ib][0]) - (float)fabs(c.uv[ia][0])) * r +
-                  (float)fabs(c.uv[ia][0]);
-              *outv =
-                  1.0 -
-                  (((float)fabs(c.uv[ic][1]) - (float)fabs(c.uv[ia][1])) * s +
-                   (float)fabs(c.uv[ia][1]));
+              *outu = (float)((fabs(c.uv[ib][0]) - fabs(c.uv[ia][0])) * r + fabs(c.uv[ia][0]));
+              *outv = 1.0 - ((fabs(c.uv[ic][1]) - fabs(c.uv[ia][1])) * s + fabs(c.uv[ia][1]));
               return 1;
             }
           }
