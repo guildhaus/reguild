@@ -2896,8 +2896,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       if (rows[i].slider != -1)
         d2_SetObjValue(rows[i].slider, 0, 100, c->fill);
       if (rows[i].escortPic != -1) {
-        if (d2_Objs[rows[i].escortPic].pic != c->escort + 0x5e8)
-          d2_SetObjPic(rows[i].escortPic, c->escort + 0x5e8);
+        v = c->escort + 0x5e8;
+        if (d2_Objs[rows[i].escortPic].pic != v)
+          d2_SetObjPic(rows[i].escortPic, v);
         txt_Format(d2_Objs[rows[i].escortPic].caption,
                    c->escort + (TXT_M_HANDEL_TRANSPORT_ESKORTE + 5),
                    gm_LevelPayout(goods.value, c->escort));
