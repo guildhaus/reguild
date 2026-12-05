@@ -1292,7 +1292,7 @@ exe	0x0046f180	d2_SetTextColour	d2	byte	readable
 exe	0x0046f1a0	d2_DrawTextBox	d2	byte	readable	
 exe	0x0046f840	d2_ScrollWindow	d2	byte	readable	
 exe	0x0046fad0	d2_LayoutButtons	d2	byte	readable	
-exe	0x0046fba0	d2_DrawWindowText	d2	draft	readable	
+exe	0x0046fba0	d2_DrawWindowText	d2	byte	readable	
 exe	0x004713c0	d2_DrawWindowBackground	d2	byte	readable	
 exe	0x00471a90	d2_DrawWindow	d2	byte	readable	
 exe	0x004721e0	d2_SetBackgroundTexture	d2	byte	readable	
