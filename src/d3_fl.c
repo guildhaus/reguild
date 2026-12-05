@@ -2650,11 +2650,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
-              idx = (my * size + half + mx) & mask;
               f = (float)s;
               dx.x = d3fl_AxisX.x * f;
               dx.y = d3fl_AxisX.y * f;
               dx.z = d3fl_AxisX.z * f;
+              idx = (my * size + half + mx) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
