@@ -2438,13 +2438,15 @@ void d3fl_Draw(D3FLMAP *map, char water) {
           if (T.lodLevel && changed) {
             s = T.lodLevel;
             half = s >> 1;
-            ny = n / s + 1;
+            i = n / s + 1;
             if (x == 7)
-              nx = ny - 4 / s;
+              nx = i - 4 / s;
             else
-              nx = ny;
+              nx = i;
             if (y == 7)
-              ny -= 4 / s;
+              ny = i - 4 / s;
+            else
+              ny = i;
             T.nsplit = T.nbpUsed = 0;
             mx = x * n;
             sp = T.split;
@@ -2763,8 +2765,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   sp->p = v;
                   sp->y = lx;
                   D3FL_LIGHT(v, light[idx])
-                  pp = poly;
-                  if (!(poly->flip & 1))
+                  if (poly->flip & 1)
+                    pp = poly;
+                  else
                     pp = poly + 1;
                   D3FL_COPY_CN(uv, pp->uv, 0x18)
                   f = (uv[2] + uv[4]) * 0.5f;
