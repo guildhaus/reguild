@@ -2910,10 +2910,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           }
         }
       }
-      if (rows[i].label != -1)
-        d2_SetCaption(rows[i].label,
-                      c->patrolOn ? txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE + 1]
-                                  : txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE]);
+      if (rows[i].label != -1) {
+        if (c->patrolOn)
+          d2_SetCaption(rows[i].label,
+                        txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE + 1]);
+        else
+          d2_SetCaption(rows[i].label, txt_Ptrs[TXT_ROUTING_SETTINGS_ACTIVE]);
+      }
       if (d2_ClickedId != -1 && d2_PointerObj == rows[i].label &&
           (c->flags20 & 1) == 0) {
         d2_SetViewEnabled(win, 0);
@@ -2950,26 +2953,26 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         }
       }
       for (k = 0; k < goods.count; k++) {
-        item = goods.item[k];
-        if (item == 0)
+        if (goods.item[k] == 0)
           continue;
         for (j = 0; j < goods.n; j++) {
           if (rows[i].goodsCtl[j] != -1 &&
-              d2_Objs[rows[i].goodsCtl[j]].pic == item + 0xdf) {
+              d2_Objs[rows[i].goodsCtl[j]].pic == goods.item[k] + 0xdf) {
             ctl = rows[i].goodsCtl[j];
             v = d2_GetObjValue(ctl);
             if (v > 0)
               changed = 1;
             max = goods.max[k];
             d2_SetObjValue(ctl, 0, goods.amount[k], v);
-            d2_SetObjValue(rows[i].goodsPic[j], 0, max, goods.amount[k] - v);
+            n = goods.amount[k] - v;
+            d2_SetObjValue(rows[i].goodsPic[j], 0, max, n);
             d2_Objs[ctl].style = 0x22;
             d2_Objs[ctl].captionX = -1;
             d2_Objs[ctl].captionY = 0;
             d2_Objs[ctl].centred = 1;
             sprintf(d2_Objs[ctl].caption, "%s~ %li %s",
                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * goods.item[k]],
-                    goods.amount[k] - v, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
+                    n, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
             break;
           }
         }
@@ -3264,38 +3267,38 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             if (marketObj != 0 && gm_Query(marketObj->list, 1, 0, item) == 0)
               ok = 0;
             v = d2_GetObjValue(ctl);
-            if (ok == 0) {
+            if (ok != 0) {
               if (v > 0) {
-                txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_FALSCHER_STAND,
-                           item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-                sv_MessageBox((intptr_t)text2, 0x100);
+                n = gm_FreeCapacity(stall, item, v);
+                total = n * price;
+                limit = gm_PlayerFactor(1, ai_OwnPlayer);
+                if ((int)(total * applied - total) < limit)
+                  applied = 1.0f;
+                if (mode8) {
+                  if (ai_ScriptQuery(0x28, b, 0, item) == 0)
+                    continue;
+                  ai_CampaignStep(0x28, b, 0, item);
+                } else if (mode1) {
+                  if (ai_ScriptQuery(0x26, b, 0, item) == 0)
+                    continue;
+                  ai_CampaignStep(0x26, b, 0, item);
+                }
+                if (n > 0)
+                  cm_SendExSellObject(stall->objId, sobj->objId, item, n, owner,
+                                      (int)(price * applied));
+                if (applied != 1.0 && n > 0) {
+                  txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_BONUS + 1,
+                             (int)(total * applied - total));
+                  sv_SetStatusText(text2);
+                  sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
+                }
+                if (n > 0)
+                  d2_SetObjValue(ctl, 0, 100, 0);
               }
             } else if (v > 0) {
-              n = gm_FreeCapacity(stall, item, v);
-              total = n * price;
-              limit = gm_PlayerFactor(1, ai_OwnPlayer);
-              if ((int)(total * applied - total) < limit)
-                applied = 1.0f;
-              if (mode8) {
-                if (ai_ScriptQuery(0x28, b, 0, item) == 0)
-                  continue;
-                ai_CampaignStep(0x28, b, 0, item);
-              } else if (mode1) {
-                if (ai_ScriptQuery(0x26, b, 0, item) == 0)
-                  continue;
-                ai_CampaignStep(0x26, b, 0, item);
-              }
-              if (n > 0)
-                cm_SendExSellObject(stall->objId, sobj->objId, item, n, owner,
-                                    (int)(price * applied));
-              if (applied != 1.0 && n > 0) {
-                txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_BONUS + 1,
-                           (int)(total * applied - total));
-                sv_SetStatusText(text2);
-                sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
-              }
-              if (n > 0)
-                d2_SetObjValue(ctl, 0, 100, 0);
+              txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_FALSCHER_STAND,
+                         item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+              sv_MessageBox((intptr_t)text2, 0x100);
             }
           }
         }
