@@ -2568,7 +2568,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   int i, j, k, n, v, ok;
   int changed;
   int x, y, stock, rowH;
-  int match, freeRow, notFull, item, ctl, max, price, fee, cost, empty,
+  int match, notFull, item, ctl, max, price, fee, cost, empty,
       maxEmpty, limit;
   float applied, total, sellPrice, loadPrice, unit;
   char esc;
@@ -2821,35 +2821,35 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           if (rows[i].cart != 0 && rows[i].cart->objId == cart->objId)
             break;
         if (i >= 16) {
-          for (freeRow = 0; freeRow < 16; freeRow++)
-            if (rows[freeRow].cart == 0)
+          for (n = 0; n < 16; n++)
+            if (rows[n].cart == 0)
               break;
           ev = he_FindEvent(3, 0, 0xf, 2, ai_PlayerId, 3, cart->objId);
-          if (freeRow < 16 && ev == 0) {
-            rows[freeRow].cart = cart;
+          if (n < 16 && ev == 0) {
+            rows[n].cart = cart;
             rowH = d2_Pics[0x5e2].h + 0x16;
-            y = rowH * freeRow;
-            rows[freeRow].pic =
+            y = rowH * n;
+            rows[n].pic =
                 d2_WinOpenPic(0x10, y + 0x16, cart->id + 0x4ae, d2_LastWindow);
-            rows[freeRow].escortPic =
+            rows[n].escortPic =
                 d2_WinOpenPic(0x18, y + 0x54, 0x5e8, d2_LastWindow);
-            rows[freeRow].label =
+            rows[n].label =
                 d2_WinOpenPic(0xac, y + 0x54, 0x5eb, d2_LastWindow);
-            d2_Objs[rows[freeRow].escortPic].interactive = 1;
-            d2_Objs[rows[freeRow].escortPic].style = 0x43;
-            d2_Objs[rows[freeRow].escortPic].caption[0] = ch_EmptyName[0];
-            d2_Objs[rows[freeRow].label].interactive = 1;
-            d2_Objs[rows[freeRow].label].style = 0x43;
-            strcpy(d2_Objs[rows[freeRow].label].caption,
+            d2_Objs[rows[n].escortPic].interactive = 1;
+            d2_Objs[rows[n].escortPic].style = 0x43;
+            d2_Objs[rows[n].escortPic].caption[0] = ch_EmptyName[0];
+            d2_Objs[rows[n].label].interactive = 1;
+            d2_Objs[rows[n].label].style = 0x43;
+            strcpy(d2_Objs[rows[n].label].caption,
                    txt_Ptrs[TXT_ROUTING_TITLE]);
-            d2_SetObjFont(rows[freeRow].label, 0x54);
-            rows[freeRow].slider =
-                d2_WinOpenSlider(0x4b, rowH * freeRow + 0x59, 0x50, 0, 0x64,
+            d2_SetObjFont(rows[n].label, 0x54);
+            rows[n].slider =
+                d2_WinOpenSlider(0x4b, rowH * n + 0x59, 0x50, 0, 0x64,
                                  0x65, 0x2a, d2_LastWindow);
-            rows[freeRow].win = d2_CreateChildWindow(0x10, y + 0x26, 0xc8, 0x40,
+            rows[n].win = d2_CreateChildWindow(0x10, y + 0x26, 0xc8, 0x40,
                                                      0x10, d2_LastWindow);
-            d2_SetObjFont(d2_Wins[rows[freeRow].win].parent, 0x53);
-            d2_Objs[rows[freeRow].pic].interactive = 1;
+            d2_SetObjFont(d2_Wins[rows[n].win].parent, 0x53);
+            d2_Objs[rows[n].pic].interactive = 1;
             for (ev = he_FindEvent(2, 3, cart->objId, 0, 0x11); ev != 0;
                  ev = he_NextEvent()) {
               ev->end = ai_Time;
