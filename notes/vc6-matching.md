@@ -7446,6 +7446,14 @@ the stack at every instruction.
   `(int)((float)a / b + 0.5f)`.
 - **Unsigned to float `mov [esp+4],0; mov [esp],eax; fild QWORD`**: `unsigned int` (also `(float)(unsigned)x`, an
   int add then unsigned conversion); a zero in ebp all function is a local set to 0 at the top.
+- **Several unsigned conversions in one block (`f = (float)lx; .. f = (float)ly; .. fs = (float)s;`)**: the
+  integer halves (`mov [t],r` / `mov [t+4],0`) are scheduled to the block's top, but each `fild QWORD` stays at
+  its statement, so the fild order and each product group's `fmul` order (x, y, z) give the statement order
+  directly. Read them off the original before any search: a greedy over hunk scores moved the conversions and
+  swapped `q.y` / `q.x` and fit noise; restoring the original's fild order took d3fl_Draw's code hunks 588 ->
+  451. The conversion can sit one statement before the last add of the previous group (`fs = (float)s; a.z =
+  q.z + a.z;`), so try that position too. Then sweep the integer statements around the fixed x87 skeleton
+  (d3fl_Draw; also an `idx = (ly * size + mx + n)` the original computes again instead of reusing lx).
 - **`fiadd` / `fisub`**: `(float)a + b`, `(float)g - intfield`. `fiadd [f]; call __ftol` per iteration is `f +=
   ai_Unk50c550(...)` with int f; `(int)` first drops fiadd (0x4c2d20, 287 -> 178).
 - **`(int)(double)i` folds**; `(int)(double)(float)i` keeps `fild` + `__ftol` (0x4d4340).
