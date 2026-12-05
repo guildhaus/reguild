@@ -135,7 +135,6 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
   CMCUTENTRY *e;
   D3OBJECT *o;
   D3VECTOR4 q;
-  char *nm;
   char name2[0x30];
   char name3[0x30];
   char name1[0x30];
@@ -199,8 +198,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       x = cm_FindFighter(p->stateArg);
       if (x != 0 && (x->health == 0 || x->scene->obj->type == 1 || c == 0 ||
                      c->health == 0)) {
-        m.state = 0;
         m.charId = c->netId;
+        m.state = 0;
         cm_SendFightCommand(c, 6, &m);
         p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
         break;
@@ -218,10 +217,11 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       if (k->id != 0x174) {
         if (k->id == 0x176) {
           if (x != 0) {
-            if (cm_CharObjDistXZ(c, x->scene->obj) > k->range)
+            D3OBJECT *xo = x->scene->obj;
+            if (cm_CharObjDistXZ(c, xo) > k->range)
               b = 0;
             if (p->b0c == 0 &&
-                cm_CharObjDistXZ(c, x->scene->obj) < k->range * 0.1)
+                cm_CharObjDistXZ(c, xo) < k->range * 0.1)
               b = 0;
           } else {
             if (cm_CharCellDistXZ(c, p->x, p->z) > k->range)
@@ -388,8 +388,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         m.state = 0;
         p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       }
+      {
+      int act = c->scene->actions;
       if (p->storeStep == 0) {
-        if (c->scene->actions == 0) {
+        if (act == 0) {
           p->b0c = 1;
           cm_SendFightCommand(c, 6, &m);
           if (cm_FindNearCell(p->storeX, p->storeZ, &ix, &iz) == 0)
@@ -405,13 +407,12 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         p->orderSlot = cm_SendCutEntryUpdate(rec->playerId, &m);
         break;
       } else if (p->storeStep == 1) {
-        if (c->scene->actions != 0)
+        if (act != 0)
           break;
         if (c->side == cm_FightAttacker)
-          nm = "dummy_sp_OFF_WARENSAVE";
+          o = d3_FindObject(0, 0x100, 0, "dummy_sp_OFF_WARENSAVE");
         else
-          nm = "dummy_sp_DEF_WARENSAVE";
-        o = d3_FindObject(0, 0x100, 0, nm);
+          o = d3_FindObject(0, 0x100, 0, "dummy_sp_DEF_WARENSAVE");
         d3_PointToWorld(o, &o->pos, &q.v);
         if (!d3_GetHeightAt(h, &q.v, &ix, &iz, &py))
           break;
@@ -432,6 +433,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         m.state = 0;
         p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
         break;
+      }
       }
       break;
     case 4:
