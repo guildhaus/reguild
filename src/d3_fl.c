@@ -2449,16 +2449,15 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               ny = i - 4 / s;
             else
               ny = i;
-            T.nsplit = T.nbpUsed = 0;
             mx = x * n;
-            sp = T.split;
             my = y * n;
+            T.nsplit = T.nbpUsed = 0;
+            sp = T.split;
             if (x < 7 && map->tiles[y][x + 1].lodLevel > 0 &&
                 map->tiles[y][x + 1].lodLevel < s) {
               /* right edge */
               lx = mx + n;
               ly = my + half;
-              idx = (ly * size + mx + n) & mask;
               f = (float)lx;
               a.x = d3fl_AxisX.x * f;
               a.y = d3fl_AxisX.y * f;
@@ -2466,8 +2465,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = d3fl_Origin.x + a.x;
               a.y = d3fl_Origin.y + a.y;
               a.z = d3fl_Origin.z + a.z;
-              np = T.polys + T.npolys;
-              uv = T.bp->uv;
+              idx = (ly * size + mx + n) & mask;
+              v = T.points + T.npoints;
               f = (float)ly;
               q.x = d3fl_AxisZ.x * f;
               q.y = d3fl_AxisZ.y * f;
@@ -2475,12 +2474,13 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
+              np = T.polys + T.npolys;
+              uv = T.bp->uv;
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
               poly = T.polys + (nx - 2) * 2;
-              v = T.points + T.npoints;
               for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2) {
                 if (poly->v[0]) {
                   pp = poly + 1;
@@ -2530,11 +2530,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   uv += 6;
                   np->zOfs = 16.0f;
                   np++;
-                  T.nbpUsed++;
-                  T.npolys++;
-                  v++;
-                  T.npoints++;
                   sp++;
+                  T.npolys++;
+                  T.nbpUsed++;
+                  T.npoints++;
+                  v++;
                   T.nsplit++;
                 }
                 a.x += dz.x;
