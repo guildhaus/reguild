@@ -2731,14 +2731,11 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   d2_Objs[clearBtn].style = 3;
   sv_ResetScreenClip();
   do {
-    if ((ai_BuildingPerms & 0x200) == 0 && ai_IsBuildingOpen(b, 0, 0) == 0) {
-      if (ai_PlayerId != b->owner) {
-        priced = 0;
-        canTrade = 0;
-        own = 0;
-      } else {
-        own = 1;
-      }
+    if ((ai_BuildingPerms & 0x200) == 0 && ai_IsBuildingOpen(b, 0, 0) == 0 &&
+        ai_PlayerId != b->owner) {
+      priced = 0;
+      canTrade = 0;
+      own = 0;
     } else if (b->owner != ai_PlayerId) {
       if (bt->kind == 0xa) {
         market = 1;
