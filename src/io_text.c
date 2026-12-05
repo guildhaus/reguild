@@ -543,6 +543,7 @@ int io_PrintText(intptr_t fmt, ...) {
   char digits1[0x40], digits2[0x40], digits3[0x40];
   va_list ap;
   int woff; /* the byte offset of the window d2_LastWindow on entry (D2WOP) */
+  int *argp;
   int pos, dig, st, toklen, i, k, n, len, v;
   intptr_t id; /* a text id, or the address of a string (above 0x4800) */
   int gcase, gender, plural, redraw, drawall;
@@ -711,7 +712,10 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'l':
       case 't':
-        D2WOP(woff)->args[D2WOP(woff)->nargs] = va_arg(ap, intptr_t);
+        {
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = va_arg(ap, intptr_t);
+        }
         redraw = 1;
         D2WOP(woff)->nargs++;
         pos++;
@@ -745,27 +749,51 @@ int io_PrintText(intptr_t fmt, ...) {
             pos += 2;
             break;
           }
-          D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+          {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = -1;
+          }
           if (buf[pos + 1] == 'a') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
                 d2_Wins[d2_LastWindow].font == 0x55)
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = -1;
+              }
             else
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = -1;
+              }
           } else if (buf[pos + 1] == 'n') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
                 d2_Wins[d2_LastWindow].font == 0x55)
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = -1;
+              }
             else
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = -1;
+              }
           } else if (buf[pos + 1] == 't') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
                 d2_Wins[d2_LastWindow].font == 0x55)
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = 0;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = 0;
+              }
             else
-              D2WOP(woff)->args[D2WOP(woff)->nargs] = 5;
+              {
+                argp = D2WOP(woff)->args;
+                argp[D2WOP(woff)->nargs] = 5;
+              }
           } else {
-            D2WOP(woff)->args[D2WOP(woff)->nargs] = va_arg(ap, int);
+            {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = va_arg(ap, int);
+            }
           }
           redraw = 1;
           D2WOP(woff)->nargs++;
@@ -876,17 +904,29 @@ int io_PrintText(intptr_t fmt, ...) {
         pos++;
         redraw = 1;
         if (buf[pos] == 't') {
-          D2WOP(woff)->args[D2WOP(woff)->nargs] = va_arg(ap, int);
+          {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = va_arg(ap, int);
+          }
           D2WOP(woff)->nargs++;
-          D2WOP(woff)->args[D2WOP(woff)->nargs] = va_arg(ap, int);
+          {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = va_arg(ap, int);
+          }
           D2WOP(woff)->nargs++;
           pos++;
         } else if (buf[pos] == 'b') {
-          D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+          {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = -1;
+          }
           D2WOP(woff)->nargs++;
           pos++;
         } else {
-          D2WOP(woff)->args[D2WOP(woff)->nargs] = -1;
+          {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = -1;
+          }
           D2WOP(woff)->nargs++;
         }
         break;
@@ -1033,8 +1073,9 @@ int io_PrintText(intptr_t fmt, ...) {
                       strlen(buf) + len - pos + 5);
               memcpy(&buf[pos - 1], p, strlen(p));
             }
-          } else
-            err_Message("io_Text(): Missing Random-Text (e.g. {r1})...");
+            break;
+          }
+          err_Message("io_Text(): Missing Random-Text (e.g. {r1})...");
         }
         break;
       case 'D':
