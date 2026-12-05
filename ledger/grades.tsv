@@ -740,7 +740,7 @@ exe	0x0043a000	d3_SelectSurf	d3_engine	byte	readable
 exe	0x0043a160	d3_DrawObjectCB	d3_engine	byte	readable	
 exe	0x0043a610	d3_SetFogRange	d3_engine	byte	readable	
 exe	0x0043a6f0	d3_SetFog	d3_engine	byte	readable	
-exe	0x0043a7d0	d3_DrawSortedD3D	d3_engine	draft	readable	
+exe	0x0043a7d0	d3_DrawSortedD3D	d3_engine	byte	readable	
 exe	0x0043b080	d3_DrawSortedSW	d3_engine	byte	readable	
 exe	0x0043b300	d3_RadixSort	d3_engine	byte	readable	
 exe	0x0043b600	d3_DrawSorted	d3_engine	byte	readable	
