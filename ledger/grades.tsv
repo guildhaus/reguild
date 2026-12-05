@@ -871,7 +871,7 @@ exe	0x00448910	d3if_CreateCameras	d3_interface	byte	readable
 exe	0x00448a50	d3if_ClearView	d3_interface	byte	readable	
 exe	0x00448ac0	d3_YawTo	d3_interface	byte	readable	
 exe	0x00448c20	d3_CornerCB	d3_interface	byte	readable	
-exe	0x00448e60	d3_ScreenToUV	d3_interface	draft	readable	
+exe	0x00448e60	d3_ScreenToUV	d3_interface	byte	readable	
 exe	0x004495f0	d3_FindObjectCB	d3_interface	byte	readable	
 exe	0x00449690	d3_FindObject	d3_interface	byte	readable	
 exe	0x00449710	d3_FindObjectNoCaseCB	d3_interface	byte	readable	
