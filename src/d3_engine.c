@@ -930,19 +930,25 @@ void d3_DrawSortedD3D(void) {
       d3_ClipList[0][1] = t->v[1];
       d3_ClipList[0][2] = t->v[2];
       if (wrap) {
-        t->v[0]->u = d3_UOfs + t->v[0]->tu;
-        t->v[0]->v = d3_VOfs + t->v[0]->tv;
-        t->v[1]->u = d3_UOfs + t->v[1]->tu;
-        t->v[1]->v = d3_VOfs + t->v[1]->tv;
-        t->v[2]->u = d3_UOfs + t->v[2]->tu;
-        t->v[2]->v = d3_VOfs + t->v[2]->tv;
+        q = t->v[0];
+        q->u = d3_UOfs + q->tu;
+        q->v = d3_VOfs + q->tv;
+        q = t->v[1];
+        q->u = d3_UOfs + q->tu;
+        q->v = d3_VOfs + q->tv;
+        q = t->v[2];
+        q->u = d3_UOfs + q->tu;
+        q->v = d3_VOfs + q->tv;
       } else {
-        t->v[0]->u = d3_UOfs + uv[0];
-        t->v[0]->v = d3_VOfs + uv[1];
-        t->v[1]->u = d3_UOfs + uv[2];
-        t->v[1]->v = d3_VOfs + uv[3];
-        t->v[2]->u = d3_UOfs + uv[4];
-        t->v[2]->v = d3_VOfs + uv[5];
+        q = t->v[0];
+        q->u = d3_UOfs + uv[0];
+        q->v = d3_VOfs + uv[1];
+        q = t->v[1];
+        q->u = d3_UOfs + uv[2];
+        q->v = d3_VOfs + uv[3];
+        q = t->v[2];
+        q->u = d3_UOfs + uv[4];
+        q->v = d3_VOfs + uv[5];
       }
       d3_ClipIn = 3;
       vl = d3_ClipPoly(clip);
