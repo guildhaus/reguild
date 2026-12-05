@@ -414,7 +414,7 @@ void d3d_DrawTriangles(int vbh, struct _D3DTLVERTEX *buf,
 /* Same for a clipped vertex: rhw = 1 / z, u and v through pointers. */
 /* clang-format off */
 #define D3E_TLV2(dst, src, pu, pv) {                                \
-    void *_td = (dst); void *_ts = (src); void *_tu = (pu); void *_tv = (pv); \
+    void *_ts = (src); void *_tv = (pv); void *_tu = (pu); void *_td = (dst); \
     __asm mov edi, _td                                              \
     __asm mov esi, _ts                                              \
     __asm mov ecx, _tu                                              \
