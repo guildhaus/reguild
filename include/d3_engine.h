@@ -411,12 +411,13 @@ void d3d_DrawTriangles(int vbh, struct _D3DTLVERTEX *buf,
     __asm fstp dword ptr [edi+0x1c]                                 \
 }
 /* clang-format on */
-/* Same for a clipped vertex: rhw = 1 / z, u and v through pointers. */
+/* Same for a clipped vertex: rhw = 1 / z, u and v through pointers. src is a plain local named in
+   the asm itself (the original reads the vertex pointer's own slot, no temp). */
 /* clang-format off */
 #define D3E_TLV2(dst, src, pu, pv) {                                \
-    void *_ts = (src); void *_tv = (pv); void *_tu = (pu); void *_td = (dst); \
+    void *_tv = (pv); void *_tu = (pu); void *_td = (dst);          \
     __asm mov edi, _td                                              \
-    __asm mov esi, _ts                                              \
+    __asm mov esi, src                                              \
     __asm mov ecx, _tu                                              \
     __asm mov edx, _tv                                              \
     __asm fld1                                                      \
