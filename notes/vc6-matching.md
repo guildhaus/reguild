@@ -4289,6 +4289,16 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   is newer and the join joins that arm's region (29 ins, the original's reload); every meaning-keeping spelling
   of that store and arm (else copy, volatile / char alias store, goto, label, do-while(0), switch, while-break,
   nested ifs, arm order) compiles to the same code, the pot / then IL is normalised before allocation.
+- **Solved (cm_RunCutOrders 43 -> 26)**: the redundant `else b = 0;` was wrong (its false edges jumped to the
+  cross-jumped `xor ebx,ebx` at 0x4d7a3d where the original's jump behind the reload, 0x4d7a43: compare branch
+  targets). The pot's else-if ends `if (d3_VecEqual(..) != 0) b = 1; else b = 0;` (if-converted to neg/sbb/neg):
+  its conditional edge into the join gets the newest landing, the join takes the pot region, x is reloaded once.
+  Then `if (r > X) hit = 1; else hit = 0;` + `if (hit != 0) {work} else dmg = 0;` (found by a 40-variant product
+  of roll / damage spellings) gave the original's block layout (26 -> 4).
+- **Two field loads of a subtraction `p->a - p->b` in swapped order (b first) with equal registers**: a scheduler
+  tie by node creation order; a load whose field ADDRESS is used again later (same statement after a call) is
+  created after the others. Left reused only -> left loads last; both reused -> right first (cm_RunCutOrders,
+  open: the original's second use of `k->dmgMax` not found).
 - **A redundant default in the last else is a block**: `} else b = 0;` behind an else-if chain whose top
   already set `b = 0` emits nothing, but its block takes the false edges of the chain's tests (no landing into
   the join): it moved a whole test block in the layout and the `xor ebx,ebx` of the top to its place in front
