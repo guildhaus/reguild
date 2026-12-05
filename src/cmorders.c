@@ -165,8 +165,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
       p->orderSlot = -1;
-      m.state = 0;
       m.charId = c->netId;
+      m.state = 0;
       cm_SendFightCommand(c, 7, &m);
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
@@ -374,8 +374,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 50.0f))
         break;
       cm_SendFightCommand(c, 1, &m);
-      m.state = 0;
       m.charId = c->netId;
+      m.state = 0;
       p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       break;
     case 6:
@@ -464,8 +464,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 49.5f))
             break;
           cm_SendFightCommand(c, 3, &m);
-          m.state = 0;
           m.charId = c->netId;
+          m.state = 0;
           p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
           break;
         }
@@ -516,6 +516,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
     cm_OrderTicks += 0x1f;
   }
 }
+
 /* 0x4d88c0, the fight loop: starts one of two fight tracks, then runs until the fight ends (cm_FightWinner / cm_FightSettled): the pause
    toggle (key 0x39 = space) with the character animations and the "pause" text, the frame of the UI, and every 0x15e timer calls
    the characters' fight-AI (0x4d2f80) and the fighters' commands (0x4d76a0). Ends with the end-of-fight code 0x4d6b70. */
