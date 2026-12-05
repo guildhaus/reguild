@@ -3495,8 +3495,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     } else if (d2_PointerObj == btn1 && (ai_GameFlags & 0x80) == 0) {
       /* repair: refill the selected carts, 0.008 of the cart's price per missing percent, 4 minutes each */
       k = 0;
-      cost = 0;
       maxEmpty = 0;
+      cost = 0;
       for (i = 0; i <= 15; i++) {
         if (rows[i].cart == 0 || rows[i].selected == 0)
           continue;
