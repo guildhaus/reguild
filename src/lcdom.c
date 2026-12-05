@@ -2645,15 +2645,16 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     btn3 = btns[3];
     owner = ai_OwnPlayer;
     btn1 = btns[1];
+    btn0 = btns[0];
   } else {
     sv_ButtonRow(d2_LastWindow, 0, btns, 1,
                  txt_Ptrs[TXT_M_HANDEL_TRANSPORT_OPTIONEN + 2]);
+    btn0 = btns[0];
     btn1 = -1;
     btn2 = -1;
     btn3 = -1;
     owner = b->playerSlot;
   }
-  btn0 = btns[0];
   d2_SetForm(win, 0);
   if (mode == 2) {
     priced = 1;
