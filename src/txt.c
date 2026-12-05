@@ -326,10 +326,10 @@ int txt_OpenText(char *file, int header) {
   memset(txt_Ptrs, 0, sizeof(txt_Ptrs));
   memset(txt_Files, 0, sizeof(txt_Files));
   memset(txt_Random, 0, sizeof(txt_Random));
-  for (i = 0; i < 0x4800; i++)
-    txt_Random[i] = 0xff;
   txt_Count = 0;
   txt_Size = 0;
+  for (i = 0; i < 0x4800; i++)
+    txt_Random[i] = 0xff;
   p = strrchr(file, '\\');
   if (p) {
     memset(txt_BinPath, 0, sizeof(txt_BinPath));
@@ -503,7 +503,7 @@ int txt_OpenText(char *file, int header) {
               return 0;
             }
             txt_GroupFirst[ngroups] = txt_Count;
-            end = i;
+            end = i; /* the original keeps cmp / jne +0 with this mov between them: a body that is a copy */
             if (txt_Count == 0x71b)
               end = i;
             for (; end < strlen(line); end++)
@@ -584,28 +584,31 @@ int txt_OpenText(char *file, int header) {
                              MB_ICONEXCLAMATION);
                   break;
                 }
-                memmove(p, q + 2, strlen(q + 2) + 1);
+                q += 2;
+                memmove(p, q, strlen(q) + 1);
                 p = strstr(msg, "/*");
               } while (p);
               n = strlen(msg);
-              if (strlen(txt_Buffer + txt_Count * 0x1000) + n > 0xfff) {
+              p = txt_Buffer + txt_Count * 0x1000;
+              if (strlen(p) + n > 0xfff) {
                 sprintf(msg, "String too long in file %s in line %i", inc[fi],
                         lineno);
                 mem_Free(txt_Buffer);
                 txt_Buffer = NULL;
                 return 0;
               }
-              strncat(txt_Buffer + txt_Count * 0x1000, msg, n);
+              strncat(p, msg, n);
             } else {
               n = len;
-              if (strlen(txt_Buffer + txt_Count * 0x1000) + n > 0xfff) {
+              p = txt_Buffer + txt_Count * 0x1000;
+              if (strlen(p) + n > 0xfff) {
                 sprintf(msg, "String too long in file %s in line %i", inc[fi],
                         lineno);
                 mem_Free(txt_Buffer);
                 txt_Buffer = NULL;
                 return 0;
               }
-              strncat(txt_Buffer + txt_Count * 0x1000, &line[i], n);
+              strncat(p, &line[i], n);
               i += len + 1;
               col += len + 1;
             }
@@ -728,6 +731,12 @@ int txt_OpenText(char *file, int header) {
     first = txt_Count;
     txt_Size = 0;
     sprintf(msg, "txt_OpenText(): %s compiled!", name);
+    /* @original: this disabled box is our text, not read from the bytes. The original's C1 IL is a few
+       expression temporaries larger than ours (one more block of 32 ids, c2ids --acct 36 -> 37); without it
+       the inline strcpy loops of the #outputpath / #headerfile lines get [edx+eax] for [eax+edx] (their
+       p - dst temporary's id 0x7f1 hashes below 0x800 instead of 0x811). Any small dead statement does it. */
+    if (0)
+      MessageBox(NULL, msg, "txt_OpenText", MB_OK);
   }
 
   if (header) {
