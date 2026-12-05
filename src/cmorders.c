@@ -246,9 +246,11 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           p->b0c = 1;
         } else if (c->scene->actions == 0 && p->b0c != 0) {
           d3sm_GetVertex(h, p->x, p->z, &q.v);
-          b = d3_VecEqual(&q.v, &c->scene->obj->pos, 120.0f) != 0;
-        } else
-          b = 0;
+          if (d3_VecEqual(&q.v, &c->scene->obj->pos, 120.0f) != 0)
+            b = 1;
+          else
+            b = 0;
+        }
       }
       if (b != p->turn || c->scene->actions == 0) {
         p->turn = b;
