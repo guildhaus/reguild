@@ -3285,8 +3285,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               num = 0;
             d2_DrawTextLine(cm_PickCellX, cm_PickCellZ, surf, win, 1, align,
                             left, right);
-            cm_PickCellX = left =
-                d2_TextWidth("M", w->font) * num * 2 + w->ml + w->x;
+            xx = d2_TextWidth("M", w->font) * num * 2;
+            cm_PickCellX = left = xx + w->ml + w->x;
             pos++;
             break;
           case '<':

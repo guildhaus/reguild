@@ -1292,7 +1292,7 @@ exe	0x0046f180	d2_SetTextColour	d2	6bb61006be5302e0	no	byte	control=byte p1=byte
 exe	0x0046f1a0	d2_DrawTextBox	d2	790174fd21444b1b	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	8325789ebe8afc23
 exe	0x0046f840	d2_ScrollWindow	d2	40ef67ed31b523e7	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x0046fad0	d2_LayoutButtons	d2	9f3d572094c28835	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
-exe	0x0046fba0	d2_DrawWindowText	d2	fdb969fb93947021	no	draft	sample n=32 seed=1 compiled=32 codegens=1 best=draft	
+exe	0x0046fba0	d2_DrawWindowText	d2	04070ba5a816d0cd	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	79492e8943e41936
 exe	0x004713c0	d2_DrawWindowBackground	d2	f768938f7a2f5dc9	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x00471a90	d2_DrawWindow	d2	a5341304f2cc7a3b	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	067cdbdfe780d1a9
 exe	0x004721e0	d2_SetBackgroundTexture	d2	804cc91f22321fbf	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
