@@ -140,7 +140,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
   char name3[0x30];
   char name1[0x30];
   char name7[0x30];
-  int slot, i, n, res, b, hit, ix, iz, st, cx, cz, r;
+  int slot, i, n, b, hit, ix, iz, st, cx, cz, r;
   float py;
 
   for (slot = 0; slot < 16; slot++) {
@@ -169,8 +169,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       m.state = 0;
       m.charId = c->netId;
       cm_SendFightCommand(c, 7, &m);
-      res = cm_SendCutEntry(rec->playerId, &m);
-      goto done;
+      p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+      break;
     case 1:
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
@@ -181,8 +181,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         sprintf(name1, "cmb_%i", c->netId);
         p->b0c = 1;
         cm_SendFightCommand(c, 6, &m);
-        res = cm_SendObjCell(name1, ix, iz, 0);
-        goto done;
+        p->orderSlot = cm_SendObjCell(name1, ix, iz, 0);
+        break;
       }
       d3sm_GetVertex(h, p->stateArg, p->x, &q.v);
       if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 30.0f))
@@ -190,8 +190,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       m.charId = c->netId;
       m.state = 0;
       cm_SendFightCommand(c, 6, &m);
-      res = cm_SendCutEntry(rec->playerId, &m);
-      goto done;
+      p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+      break;
     case 2:
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
@@ -202,16 +202,16 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         m.state = 0;
         m.charId = c->netId;
         cm_SendFightCommand(c, 6, &m);
-        res = cm_SendCutEntry(rec->playerId, &m);
-        goto done;
+        p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+        break;
       }
       if (k->kind == 1 || k->kind == 2) {
         item = cm_CharWeaponItem(c);
         if (item != 0 && item->usesLeft <= 0) {
           m.charId = c->netId;
           m.state = 0;
-          res = cm_SendCutEntry(rec->playerId, &m);
-          goto done;
+          p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+          break;
         }
       }
       b = 1;
@@ -255,17 +255,21 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           if (k->kind == 2)
             hit = 1;
           else {
+            int side = c->side;
             r = util_Random(0xff);
-            if (c->side == cm_FightDefender)
-              st = (int)(k->accuracy * 0.01 * c->sk83 * cm_DefenseFactor);
+            if (side == cm_FightDefender)
+              st = (int)((k->accuracy * 0.01) * c->sk83 * cm_DefenseFactor);
             else
-              st = (int)(k->accuracy * 0.01 * c->sk83);
-            hit = r > 0xff - st;
+              st = (int)((k->accuracy * 0.01) * c->sk83);
+            if (r > 0xff - st)
+              hit = 1;
+            else
+              hit = 0;
           }
           if (hit != 0) {
             n = cm_Random(k->dmgMax - k->dmgMin) + k->dmgMin;
             if (x != 0)
-              p->damage = (int)((double)(unsigned int)n * x->f01c * 0.01);
+              p->damage = (int)((unsigned int)n * x->f01c * 0.01);
             else
               p->damage = (int)((double)(unsigned int)n * 9.0);
           } else
@@ -351,8 +355,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
         m.charId = c->netId;
         m.state = 0;
-        res = cm_SendCutEntry(rec->playerId, &m);
-        goto done;
+        p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+        break;
       }
       break;
     case 3:
@@ -372,8 +376,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       cm_SendFightCommand(c, 1, &m);
       m.state = 0;
       m.charId = c->netId;
-      res = cm_SendCutEntry(rec->playerId, &m);
-      goto done;
+      p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+      break;
     case 6:
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
@@ -390,16 +394,16 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           cm_SendFightCommand(c, 6, &m);
           if (cm_FindNearCell(p->storeX, p->storeZ, &ix, &iz) == 0)
             break;
-          res = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
-          goto done;
+          p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
+          break;
         }
         d3sm_GetVertex(h, p->storeX, p->storeZ, &q.v);
         if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 50.0f))
           break;
         cm_SendFightCommand(c, 4, &m);
         m.storeStep = 1;
-        res = cm_SendCutEntryUpdate(rec->playerId, &m);
-        goto done;
+        p->orderSlot = cm_SendCutEntryUpdate(rec->playerId, &m);
+        break;
       } else if (p->storeStep == 1) {
         if (c->scene->actions != 0)
           break;
@@ -417,8 +421,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         m.storeZ = iz;
         m.storeStep = 2;
         cm_SendCutEntryUpdate(rec->playerId, &m);
-        res = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
-        goto done;
+        p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
+        break;
       } else if (p->storeStep == 2) {
         d3sm_GetVertex(h, p->storeX, p->storeZ, &q.v);
         if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 50.0f))
@@ -426,8 +430,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         cm_SendFightCommand(c, 5, &m);
         m.charId = c->netId;
         m.state = 0;
-        res = cm_SendCutEntry(rec->playerId, &m);
-        goto done;
+        p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+        break;
       }
       break;
     case 4:
@@ -447,8 +451,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
             p->cellX = ix;
             p->cellZ = iz;
             cm_SendFightCommand(c, 6, &m);
-            res = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
-            goto done;
+            p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
+            break;
           }
           if (p->b0c == 1 && c->scene->actions == 0 &&
               !d3_VecEqual(&q.v, &c->scene->obj->pos, 49.5f)) {
@@ -460,22 +464,22 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           cm_SendFightCommand(c, 3, &m);
           m.state = 0;
           m.charId = c->netId;
-          res = cm_SendCutEntry(rec->playerId, &m);
-          goto done;
+          p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+          break;
         }
       }
       d3_PointToWorld(o, &o->pos, &q.v);
       if (cm_OtherBuilding(c, o->owner) != 0 && tgt->health > 0 &&
           d3_VecEqual(&q.v, &tgt->scene->obj->pos, 49.5f)) {
-        res = cm_Attack(rec, c, o->owner);
-        goto done;
+        p->orderSlot = cm_Attack(rec, c, o->owner);
+        break;
       }
       if (tgt->health > 0)
         break;
       m.charId = c->netId;
       m.state = 0;
-      res = cm_SendCutEntry(rec->playerId, &m);
-      goto done;
+      p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+      break;
     case 7:
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
@@ -486,8 +490,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         sprintf(name7, "cmb_%i", c->netId);
         p->b0c = 1;
         cm_SendFightCommand(c, 6, &m);
-        res = cm_SendObjCell(name7, ix, iz, 0);
-        goto done;
+        p->orderSlot = cm_SendObjCell(name7, ix, iz, 0);
+        break;
       }
       d3sm_GetVertex(h, p->stateArg, p->x, &q.v);
       if (!d3_VecEqual(&q.v, &c->scene->obj->pos, 30.0f))
@@ -495,8 +499,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       m.charId = c->netId;
       m.state = 0;
       cm_SendFightCommand(c, 6, &m);
-      res = cm_SendCutEntry(rec->playerId, &m);
-      goto done;
+      p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
+      break;
     case 8:
       if (p->orderSlot != 1 && cm_GetSlotState(p->orderSlot) == 0)
         break;
@@ -504,13 +508,9 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       if (p->b0c != 0)
         break;
       p->b0c = 1;
-      res = cm_SendFightCommand(c, 6, &m);
-      goto done;
+      p->orderSlot = cm_SendFightCommand(c, 6, &m);
+      break;
     }
-    cm_OrderTicks += 0x1f;
-    continue;
-  done:
-    p->orderSlot = res;
     cm_OrderTicks += 0x1f;
   }
 }
