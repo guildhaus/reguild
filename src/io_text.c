@@ -543,17 +543,22 @@ int io_PrintText(intptr_t fmt, ...) {
   char digits1[0x40], digits2[0x40], digits3[0x40];
   va_list ap;
   int woff; /* the byte offset of the window d2_LastWindow on entry (D2WOP) */
+  /* @original why: every args store goes through this pointer (argp = ..->args; argp[nargs] = v), assigned anew
+     at each store: a store through a pointer variable may alias anything (buf[pos + 1] and d2_LastWindow are
+     reloaded after it, as in the original), the same store spelled on d2_Wins itself aliases nothing. */
   int *argp;
   int pos, dig, st, toklen, i, k, n, len, v;
+  int cnt; /* "%i": the digits written since the last dot */
+  int grp; /* "{r}": the random group */
   intptr_t id; /* a text id, or the address of a string (above 0x4800) */
   int gcase, gender, plural, redraw, drawall;
   char code, c;
   char *s, *art, *p;
+  char *wtext; /* "%W": the window's text */
+  char *rtext; /* "{r}": the text picked */
   unsigned char *good;
   D2VIEW *ctrl; /* the drawing buffer of the window's object (a view) */
   int saved, ret;
-  int cnt, grp;
-  char *wtext, *rtext;
 
   redraw = 0;
   drawall = 0;
@@ -713,11 +718,17 @@ int io_PrintText(intptr_t fmt, ...) {
         pos++;
         break;
       case 'l':
+        /* 'l' and 't' (as "%u" / "%U", "%b" / "%B", "%e" / "%E") are written out twice: VC6 merges the
+           copies into one code, but each counts in the register priorities and the frame slot weights */
+        argp = D2WOP(woff)->args;
+        argp[D2WOP(woff)->nargs] = va_arg(ap, intptr_t);
+        redraw = 1;
+        D2WOP(woff)->nargs++;
+        pos++;
+        break;
       case 't':
-        {
-          argp = D2WOP(woff)->args;
-          argp[D2WOP(woff)->nargs] = va_arg(ap, intptr_t);
-        }
+        argp = D2WOP(woff)->args;
+        argp[D2WOP(woff)->nargs] = va_arg(ap, intptr_t);
         redraw = 1;
         D2WOP(woff)->nargs++;
         pos++;
@@ -751,51 +762,38 @@ int io_PrintText(intptr_t fmt, ...) {
             pos += 2;
             break;
           }
-          {
-            argp = D2WOP(woff)->args;
-            argp[D2WOP(woff)->nargs] = -1;
-          }
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = -1;
           if (buf[pos + 1] == 'a') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55)
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = -1;
-              }
-            else
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = -1;
-              }
+                d2_Wins[d2_LastWindow].font == 0x55) {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = -1;
+            } else {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = -1;
+            }
           } else if (buf[pos + 1] == 'n') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55)
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = -1;
-              }
-            else
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = -1;
-              }
+                d2_Wins[d2_LastWindow].font == 0x55) {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = -1;
+            } else {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = -1;
+            }
           } else if (buf[pos + 1] == 't') {
             if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55)
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = 0;
-              }
-            else
-              {
-                argp = D2WOP(woff)->args;
-                argp[D2WOP(woff)->nargs] = 5;
-              }
-          } else {
-            {
+                d2_Wins[d2_LastWindow].font == 0x55) {
               argp = D2WOP(woff)->args;
-              argp[D2WOP(woff)->nargs] = va_arg(ap, int);
+              argp[D2WOP(woff)->nargs] = 0;
+            } else {
+              argp = D2WOP(woff)->args;
+              argp[D2WOP(woff)->nargs] = 5;
             }
+          } else {
+            argp = D2WOP(woff)->args;
+            argp[D2WOP(woff)->nargs] = va_arg(ap, int);
           }
           redraw = 1;
           D2WOP(woff)->nargs++;
@@ -803,7 +801,8 @@ int io_PrintText(intptr_t fmt, ...) {
           break;
         }
         if (dig != -1) {
-          /* zero padded to dig places, then the dots: tmp -> fmtbuf backwards */
+          /* zero padded to dig places, then the dots: tmp -> fmtbuf backwards (n reads, i writes: n is
+             the same variable as the digit run of "%s", which decides its frame slot) */
           itoa(dig, num, 10);
           strcpy(fmtbuf, "%0");
           strcat(fmtbuf, num);
@@ -876,7 +875,7 @@ int io_PrintText(intptr_t fmt, ...) {
           strcat(fmtbuf, ".");
           strcat(fmtbuf, num);
           strcat(fmtbuf, "f");
-          sprintf(tmp, fmtbuf, (va_arg(ap, double)));
+          sprintf(tmp, fmtbuf, va_arg(ap, double));
           if (strlen(tmp) + pos > 0x17cb)
             return -1;
           pos++;
@@ -904,33 +903,23 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'm':
         pos++;
+        redraw = 1;
         if (buf[pos] == 't') {
-          redraw = 1;
-          {
-            argp = D2WOP(woff)->args;
-            argp[D2WOP(woff)->nargs] = va_arg(ap, int);
-          }
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = va_arg(ap, int);
           D2WOP(woff)->nargs++;
-          {
-            argp = D2WOP(woff)->args;
-            argp[D2WOP(woff)->nargs] = va_arg(ap, int);
-          }
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = va_arg(ap, int);
           D2WOP(woff)->nargs++;
           pos++;
         } else if (buf[pos] == 'b') {
-          redraw = 1;
-          {
-            argp = D2WOP(woff)->args;
-            argp[D2WOP(woff)->nargs] = -1;
-          }
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = -1;
           D2WOP(woff)->nargs++;
           pos++;
         } else {
-          redraw = 1;
-          {
-            argp = D2WOP(woff)->args;
-            argp[D2WOP(woff)->nargs] = -1;
-          }
+          argp = D2WOP(woff)->args;
+          argp[D2WOP(woff)->nargs] = -1;
           D2WOP(woff)->nargs++;
         }
         break;
@@ -1008,13 +997,22 @@ int io_PrintText(intptr_t fmt, ...) {
           pos++;
         break;
       case 'e':
-        /* @original why: 'e' jumps into the body of 'E' (one copy in the IL): two copies cross-jump to the same
-           code, but they count twice in the register priorities (dig takes esi from the window offset) */
         gcase = 5;
-        goto e_common;
+        if (dig != -1)
+          toklen = 2;
+        else
+          toklen = 1;
+        if (buf[pos + 1] != ' ') {
+          st = pos - toklen;
+          memmove(&buf[st], &buf[pos + 2], strlen(buf) + 2 - pos);
+        } else {
+          st = pos - toklen;
+          memmove(&buf[st], &buf[pos + 1], strlen(buf) + 2 - pos);
+        }
+        pos = st - 1;
+        break;
       case 'E':
         gcase = 6;
-      e_common:
         if (dig != -1)
           toklen = 2;
         else

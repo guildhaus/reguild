@@ -5301,6 +5301,21 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 - **A frame-order hunk is a COUNT question**: read the counts, work out which local needs one more or one fewer
   (simulate: scratch qsim.py pattern - the sort is 12 lines), then find the ordinary source that has that
   reference at layout time. Between two equal-density slots a third cause: a slot at another table position.
+- **Slot GROUPS differ with every instruction right: search variable identities with a merging replay**
+  (io_PrintText shape 220 -> byte). Pair each listing symbol with the original's slot first (instruction i of the
+  listing = instruction i of the original at shape grade: scratch vmap.py prints symbol -> slot delta; one of our
+  locals mapping to two original slots IS two variables). Then replay the packer over `c2frame --names` (N counts,
+  X conflicts; list by count, tie = walk order; each joins the newest compatible slot) and try merges and splits
+  of symbols for the original's groups (scratch psim.py). What it found here: (a) a local alone in the original
+  that a later pointer joins in ours = that pointer must find a NEWER compatible slot, opened by a CSE temp
+  (count 5) listed before it: the pointer `p` used in three cases (count 8) was three variables (4 / 2 / 2);
+  (b) small locals and temps joining the wrong one of two slots = the other slot must be OLDER: its opener was one
+  variable with two roles (the dot loop's counter and the digit run of another case: 3 + 4 = 7, listed before the
+  temp); (c) one `k` for four cases (20) sorted before the article pointer (12) and joined s: per-role variables
+  (9 / 8 / 3) list behind it and join its slot. Counts of merged copies decide the rest: twin cases written out
+  twice (cross-jumped to one code) count twice, which raised dig / st and ap above the 37 of the art slot; a
+  statement repeated in three arms (redraw 5 -> 7) moved a tie the wrong way. A `c ? 4 : 8` argument for two
+  cross-jumped calls is other code (the calls are two in the original).
 - **Block-used buffers and records belong in their blocks**: declare them there BEFORE any other lever on a
   store-order or frame-order hunk. The frame size does not tell (VC6 shares the slots); the scheduler (escaped
   address) and the frame sort (table position) do (main_ChooseCity byte, no count changed; main_EndRound's AIMSG
@@ -5956,6 +5971,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   the scheduler orders every pointer load after the earlier stores to that local; declared in the block that
   fills and passes it, the loads move free (main_ChooseCity, main_EndRound, the block-scope sweep below). A store
   through a pointer local is assumed to alias other stores (par_EmitterCB0).
+- **A store into a global table that must kill everything: through a pointer variable plus index**
+  (io_PrintText, byte). The original reloads `buf[pos + 1]` (an address-taken local) after each
+  `mov [esi+eax*4+d2_Wins.args],v` and its d2_LastWindow candidate is split at those stores. Spelled on the
+  symbol (`W(o)->args[W(o)->nargs] = v`, any cast / macro / extern-of-unknown-size form, int or char typed
+  offsets) the store aliases nothing; `argp = W(o)->args; argp[W(o)->nargs] = v;` with argp assigned anew at
+  every store is the same instruction and aliases everything (437 -> 404 ins, the register hunks gone, the
+  region piece of the window offset +184 priority because the stores' blocks now reference more candidates).
+  Not wild: the exact address `q = &args[n]; *q = v`. Other code: the count loaded through the pointer
+  (`w->args[w->nargs]`), a pointer assigned once at the function top (it stays a candidate: `lea`), a whole
+  `D2WIN *w`, the index form. Named single-use temporaries never change priorities (they vanish before the pass).
 - **Which pointers alias a block local: those produced inside its scope** (he_PatrolStep byte, s79): a store to a
   block-local record gets the alias edge (c2sched `J/0:20`) to a later load through a pointer only when that pointer
   was assigned INSIDE the record's scope (a call result, a global read there); pointers fetched before the block
