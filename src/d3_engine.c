@@ -911,20 +911,19 @@ void d3_DrawSortedD3D(void) {
       d3_UOfs = 0.0f;
     }
     d3_ZOfs = t->zofs - zmin;
-    if (((t->v[0]->flags | t->v[1]->flags | t->v[2]->flags) & 0x3f) +
+    if (((t->v[0]->flags | t->v[1]->rawFlags | t->v[2]->flags) & 0x3f) +
             clip->mirror ==
         0) {
       if (wrap) {
         D3E_TLV(p++, t->v[0], &t->v[0]->tu);
         D3E_TLV(p++, t->v[1], &t->v[1]->tu);
         D3E_TLV(p++, t->v[2], &t->v[2]->tu);
-        n += 3;
       } else {
-        D3E_TLV(p++, t->v[0], uv);
+        D3E_TLVU(p++, t->v[0], uv);
         D3E_TLV(p++, t->v[1], uv + 2);
         D3E_TLV(p++, t->v[2], uv + 4);
-        n += 3;
       }
+      n += 3;
     } else {
       d3_ClipList[0][0] = t->v[0];
       d3_ClipList[0][1] = t->v[1];

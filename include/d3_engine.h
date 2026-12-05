@@ -411,6 +411,37 @@ void d3d_DrawTriangles(int vbh, struct _D3DTLVERTEX *buf,
     __asm fstp dword ptr [edi+0x1c]                                 \
 }
 /* clang-format on */
+/* The same with uvp a plain local named in the asm itself (the original reads uv's own slot);
+   @original the _tu copy is dead, but its symbol shifts the later locals' ids (q's id decides
+   the operand order of d3_ScaleX * q->x * rhw). */
+/* clang-format off */
+#define D3E_TLVU(dst, src, uvp) {                                   \
+    void *_tu = (uvp); void *_ts = (src); void *_td = (dst);        \
+    __asm mov edi, _td                                              \
+    __asm mov esi, _ts                                              \
+    __asm mov edx, uvp                                              \
+    __asm mov eax, [esi+0x10]                                       \
+    __asm mov [edi], eax                                            \
+    __asm mov eax, [esi+0x14]                                       \
+    __asm mov [edi+0x4], eax                                        \
+    __asm mov eax, [esi+0x1c]                                       \
+    __asm mov [edi+0xc], eax                                        \
+    __asm mov eax, [esi+0x40]                                       \
+    __asm mov [edi+0x10], eax                                       \
+    __asm mov eax, [esi+0x4c]                                       \
+    __asm mov [edi+0x14], eax                                       \
+    __asm fld dword ptr [esi+0x8]                                   \
+    __asm fadd d3_ZOfs                                              \
+    __asm fmul d3_ZScale                                            \
+    __asm fstp dword ptr [edi+0x8]                                  \
+    __asm fld dword ptr [edx]                                       \
+    __asm fadd d3_UOfs                                              \
+    __asm fstp dword ptr [edi+0x18]                                 \
+    __asm fld dword ptr [edx+0x4]                                   \
+    __asm fadd d3_VOfs                                              \
+    __asm fstp dword ptr [edi+0x1c]                                 \
+}
+/* clang-format on */
 /* Same for a clipped vertex: rhw = 1 / z, u and v through pointers. src is a plain local named in
    the asm itself (the original reads the vertex pointer's own slot, no temp). */
 /* clang-format off */
