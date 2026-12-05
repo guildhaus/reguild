@@ -3104,9 +3104,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       if (d2_ClickedId != -1 && changed == 0 && dropActive == 0) {
         /* a click on a cart selects it */
         for (i = 0; i <= 15; i++) {
-          c = rows[i].cart;
-          if (c != 0 && d2_PointerObj == rows[i].pic) {
-            if (c->flags20 & 1)
+          if (rows[i].cart != 0 && d2_PointerObj == rows[i].pic) {
+            if (rows[i].cart->flags20 & 1)
               sv_SetStatusText(txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MEISTER_KARREN]);
             else
               rows[i].selected = !rows[i].selected;
@@ -3244,10 +3243,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         if (util_RandomF() < 0.25f)
           applied = factor;
         for (i = 0; i <= 15; i++) {
-          c = rows[i].cart;
-          if (c == 0 || (c->flags20 & 1))
+          if (rows[i].cart == 0 || (rows[i].cart->flags20 & 1))
             continue;
-          sobj = gm_Query(c->list, 1, 0, 0x1dd);
+          sobj = gm_Query(rows[i].cart->list, 1, 0, 0x1dd);
           for (j = 0; j < 3; j++) {
             ctl = rows[i].goodsCtl[j];
             if (ctl == -1)
