@@ -3127,14 +3127,14 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               arg = w->args[argi];
               if (arg != -1) {
                 yy = w->scrollY + cm_PickCellZ;
+                xx = cm_PickCellX;
                 if (arg == 0 || arg == d2_MiscPic || arg == d2_MiscPic + 1)
                   yy += 2;
                 pw = d2_Pics[arg].w;
                 if (pw + cm_PickCellX > right) {
                   xx = left;
                   yy += d2_FontHeight;
-                } else
-                  xx = cm_PickCellX;
+                }
                 if (pw > w->w) {
                   pos++;
                   break;
@@ -3433,8 +3433,11 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               }
             }
             w->nlines = w->firstline + nlines;
-            for (t = ((int)(signed char)w->flags & 8U) >> 3; t < w->nobjs;
-                 t++) {
+            if ((signed char)w->flags & 8)
+              t = 1;
+            else
+              t = 0;
+            for (; t < w->nobjs; t++) {
               o = &d2_Objs[w->objs[t]];
               while (!o->hidden && width + cm_PickCellX > o->x) {
                 id = o->x + o->w;
