@@ -854,7 +854,7 @@ void d3_DrawSortedD3D(void) {
   D3VERTEX **vl;
   D3VERTEX *q;
   unsigned int k;
-  float rhw;
+  float rhw = 0.0f;
   D3DTLVERTEX *a, *b;
 
   wrap = 0;
