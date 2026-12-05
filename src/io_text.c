@@ -629,7 +629,6 @@ int io_PrintText(intptr_t fmt, ...) {
             st = pos - toklen;
             memmove(&buf[st + strlen(s)], &buf[pos], strlen(buf) + 2 - pos);
             memcpy(&buf[st], s, strlen(s));
-            plural = 0;
             pos = st;
           } else {
             /* a number right before the token (only blanks between) goes between the article and
@@ -700,14 +699,13 @@ int io_PrintText(intptr_t fmt, ...) {
             st = pos - toklen;
             memmove(&buf[st + strlen(tmp)], &buf[pos],
                     strlen(buf) - pos + toklen);
-            gcase = 0;
             memcpy(&buf[st], tmp, strlen(tmp));
-            plural = 0;
+            gcase = 0;
             pos = st;
           }
+          plural = 0;
           break;
         }
-        /* "{s": falls through */
       case 'F':
         pos++;
         break;
