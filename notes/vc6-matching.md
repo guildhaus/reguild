@@ -6567,6 +6567,25 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 - `goto clamp` exits of a state chain are one plain else-if chain with the rest in the last else (ai_CannonAim
   byte). d3d_UsedCard.info.maxw (0xfe7998) is the same global as an extern below a 0x338-byte D3DCARD struct:
   check data.csv aliases before inventing a name. `near` is a windows.h macro (cannot name a local).
+- **Which of two spellings holds the variable decides its reference count (ai_TransportWindow 27 -> byte)**:
+  a variable assigned from an expression that was already written out is NOT substituted for it, so the two
+  spellings give the same instructions with other candidates and priorities.
+  - `y = (h + 0x16) * k; rowH = h + 0x16; .. rowH * k + 0x59` (the written-out product first, the named factor
+    after it): the second product is not CSEd with y. Symptom of the wrong form (`rowH = ..; y = rowH * k`): the
+    loop counter stored at its init and again right before the first call, later `imul reg,[slot]`.
+  - `n = amount[k] - v; f(n); .. g(n)` counts n five times (def, use + def of the two-address sub, two pushes);
+    `n = amount[k]; f(n - v); .. g(n - v)` makes the difference a CSE temp of three references and n a
+    two-reference load that takes the temp's register through the copy. Symptom: two callee-saved registers
+    swapped over one block (ctl esi / n edi), `c2trace --prio` shows the pure priority race, no rename moves it.
+  - VC6 merges every copy `k = n` that kills all other definitions (also through goto twins and an
+    `if (n >= 16) k = n` threaded on the loop exit); a register variable with a later memory read gets a def
+    store at its init and a spill store before the first call: one variable, not two.
+  - A text that `dcp try` reports "byte under a declaration set" (two constant pieces tied, queue order by piece
+    id) can still be a text problem: here the last quirk (`if (ctl == -1) goto nextj; .. nextj:;`) written as the
+    plain `if (ctl != -1) { .. }` was byte under the build's set. Re-sweep the quirks before touching the set;
+    declaration order of the locals does not move such a tie (152 orders, one code).
+  - Method: single-line mutants (delete / duplicate / token swap) compiled with flip.listing and searched for the
+    wanted listing lines show which statement's reference count decides (a duplicated call flipped the race).
 
 ## Calls, arguments, prototypes
 How arguments are pushed, a call written in both arms, parameter and return types of callees, conventions, inline and intrinsic expansion.
