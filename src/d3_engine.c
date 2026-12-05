@@ -874,9 +874,9 @@ void d3_DrawSortedD3D(void) {
   n = 0;
   for (i = 0; i < (int)d3_SortCount; i++) {
     t = d3_SortBuf[i].item;
-    uv = t->uv;
     clip = t->clip;
-    if (t->tex != cur) {
+    uv = t->uv;
+    if (cur != t->tex) {
       d3d_DrawTriangles(h, vb, n);
       h = d3d_GetVertexBuffer(&vb, &max);
       max -= 0x80;
