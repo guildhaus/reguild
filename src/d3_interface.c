@@ -1046,10 +1046,10 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
           c.uv[i][j] = c.uv[i][j] - mn[j];
         c.uv[i][1] = 1.0f - c.uv[i][1];
       }
-      ia = ib = ic = -1;
       lo = 1e10f;
       hi = -1e10f;
       diag = -1e10f;
+      ia = ib = ic = -1;
       for (i = 0; i < 4; i++) {
         f = fabs(c.uv[i][1]) - fabs(c.uv[i][0]);
         if (f > diag) {
@@ -1094,14 +1094,12 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
           td.x = t * d.x;
           td.y = t * d.y;
           td.z = t * d.z;
-        /* @original: two unused labels (nothing jumps to them) end C2's scheduling regions before h and before s:
-           they keep p.x / p.z on the FPU and p.y in memory as the original does (257 -> 214 ins); the cause in
-           the original source is not found yet (td.x / td.z are still split differently, see the journal) */
-        hit1:
+          td.x = td.x + o.x;
+          td.y = td.y + o.y;
+          td.z = td.z + o.z;
           h.x = p.x - td.x;
           h.y = p.y - td.y;
           h.z = p.z - td.z;
-        side1:
           s = (h.x * a.y - h.y * a.x) / (b.x * a.y - b.y * a.x);
           m = -s;
           h.x = b.x * m + h.x;
@@ -1129,12 +1127,12 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
               td.x = t * d.x;
               td.y = t * d.y;
               td.z = t * d.z;
-            /* @original: the same two unused labels as in the first triangle */
-            hit2:
+              td.x = td.x + o.x;
+              td.y = td.y + o.y;
+              td.z = td.z + o.z;
               h.x = p.x - td.x;
               h.y = p.y - td.y;
               h.z = p.z - td.z;
-            side2:
               s = (h.x * a.y - h.y * a.x) / (b.x * a.y - b.y * a.x);
               m = -s;
               h.x = b.x * m + h.x;
