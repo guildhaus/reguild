@@ -1105,8 +1105,8 @@ int io_PrintText(intptr_t fmt, ...) {
         else
           memmove(&buf[pos + strlen(tmp) - 2], &buf[pos],
                   strlen(buf) + 2 - pos);
-        gcase = 0;
         memcpy(&buf[pos - 2], tmp, strlen(tmp));
+        gcase = 0;
         pos -= 2;
         break;
       case '%':
