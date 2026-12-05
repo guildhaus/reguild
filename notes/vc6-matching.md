@@ -4297,8 +4297,13 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   of roll / damage spellings) gave the original's block layout (26 -> 4).
 - **Two field loads of a subtraction `p->a - p->b` in swapped order (b first) with equal registers**: a scheduler
   tie by node creation order; a load whose field ADDRESS is used again later (same statement after a call) is
-  created after the others. Left reused only -> left loads last; both reused -> right first (cm_RunCutOrders,
-  open: the original's second use of `k->dmgMax` not found).
+  created after the others. Left reused only -> left loads last; both reused -> right first (cm_RunCutOrders).
+  Solved: the statement stood in BOTH arms of the following if / else (`if (x != 0) { n = cm_Random(k->dmgMax -
+  k->dmgMin) + k->dmgMin; p->damage = ..x..; } else { n = cm_Random(..) + k->dmgMin; p->damage = ..9.0; }`).
+  VC6 hoists the common head in front of the test (same instructions, `test edi,edi` behind the add), and the
+  second arm's copy is the later use of both field addresses: 4 -> byte. Its four twins in cmfight (one copy,
+  no if / else behind it) load max first. A common statement in front of an if / else whose operand order is
+  the only difference: write it into both arms.
 - **A redundant default in the last else is a block**: `} else b = 0;` behind an else-if chain whose top
   already set `b = 0` emits nothing, but its block takes the false edges of the chain's tests (no landing into
   the join): it moved a whole test block in the layout and the `xor ebx,ebx` of the top to its place in front

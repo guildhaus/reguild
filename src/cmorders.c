@@ -270,11 +270,13 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
               hit = 0;
           }
           if (hit != 0) {
-            n = cm_Random(k->dmgMax - k->dmgMin) + k->dmgMin;
-            if (x != 0)
+            if (x != 0) {
+              n = cm_Random(k->dmgMax - k->dmgMin) + k->dmgMin;
               p->damage = (int)((unsigned int)n * x->f01c * 0.01);
-            else
+            } else {
+              n = cm_Random(k->dmgMax - k->dmgMin) + k->dmgMin;
               p->damage = (int)((double)(unsigned int)n * 9.0);
+            }
           } else
             p->damage = 0;
           p->kill = hit;
