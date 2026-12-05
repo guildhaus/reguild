@@ -2846,6 +2846,13 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   two scratch candidates always takes ecx; two waiting candidates that each still have two registers ({ecx,
   ebx}) do not push it off. For a swap of two scratch candidates the lever is therefore their priority order,
   never a preference, unless one of them is in a copy with a fixed register.
+- **A load through an assigned pointer prefers the pointer's register** (d3_DrawSortedD3D byte): `x = [t + 8]`
+  (a CSE temporary of `t->v[2]`) gets `prefs[ ecx:1 ]` once the piece of t it reads is in ecx, and takes ecx when t
+  dies there; popped BEFORE t's piece it has no preference and takes eax (tie). Split pieces get their priority
+  in a later pass, where P(b) has grown (P 8 -> 14 in one block), so a two-reference piece of t (112) outranked
+  the three-reference temp (96, kept from pass 1). The lever was a statement both arms shared: `n += 3;` once
+  after the `if (wrap) ... else ...` instead of in each arm (same code) dropped the piece below the temp.
+  `c2trace.py --raw` shows `prefs[..]` and the `scores` line of each ASSIGN; `--prio` prints only pass 1.
 
 - **A chained `t->x = p = base + i;` costs a preference** (d3_InflateObject byte): p becomes a COPY of the add
   temp (`add ecx,edx; mov edi,ecx`), so p prefers ecx and, while it waits, pushes interfering loop counters off
@@ -4972,7 +4979,11 @@ load's displacement and base, so the keys need not be worked out by hand.
   counts with: a second loop on the same `i` shares `i + 1` (-1; but it moves the frame slots: the counts of the
   shared slots change); (3) an expression first met in the stretch instead of before or after it (statement
   order where it is free); (4) an access through the table instead of the pointer (`d2_Objs[id].f`) where it
-  CSEs with the pointer (d2_DrawButton; not in d2_DrawSlider: the product is recomputed there).
+  CSEs with the pointer (d2_DrawButton; not in d2_DrawSlider: the product is recomputed there); (5) a bit field
+  test against the same mask written by hand (`if (cur->nomip)` for `if (cur->bits & 8)`, same `test`): the
+  bit field shifts the entries behind it by one mod 4 (d3_DrawSortedD3D byte: the OR of three clip bytes
+  `t->v[0..2]->clip.raw` turned from (v1|v0)|v2 into the original's (v0|v2)|v1). Mixed signedness (one `signed
+  char` member among `unsigned char` ones) also reorders such an OR, but splits the `& mask` into two ands.
 - Method: `c2ids --line N --keys` on the sum (which temps are the bases, their ids), `c2ids --vn` for the two
   ranks, `flip.py --want` on the wanted load order to see that every hit is a count change in the stretch, then
   look in the stretch for the spelling whose count differs by the needed amount: mixed float / double constants
