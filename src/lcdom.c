@@ -2521,13 +2521,13 @@ typedef struct
    carts; 0x527 empties the goods back. sv_PendingMoney follows the goods total (ai_TransportGoodsTotal). */
 
 int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
-  AIRECIPE goods = {0};
   AIOBJ *stall = 0;
   AIOBJ *marketObj = 0;
   char *goodsRec = 0;
   AIBLD *src = bld;
   AIOBJ *picked = 0;
   int slotX[3][3] = {{0x51, 0, 0}, {0x30, 0x71, 0}, {0x11, 0x52, 0x93}};
+  AIRECIPE goods = {0};
   int listShown = 0;
   int market = 0;
   int priced = 0;
