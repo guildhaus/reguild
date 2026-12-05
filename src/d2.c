@@ -3400,20 +3400,20 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 xx = strlen(word);
                 strcpy(tmp1, word);
                 strcpy(tmp2, word);
-                for (id = xx; id >= 0; id--) {
-                  if (word[id] == '~' || word[id] == '-') {
-                    strcpy(tmp1, &word[id]);
+                for (k = xx; k >= 0; k--) {
+                  if (word[k] == '~' || word[k] == '-') {
+                    strcpy(tmp1, &word[k]);
                     t = 0;
-                    if (word[id] == '-')
+                    if (word[k] == '-')
                       t = 1;
-                    word[id] = '-';
-                    word[id + 1] = 0;
+                    word[k] = '-';
+                    word[k + 1] = 0;
                     if (d2_TextWidth(word, w->font) + cm_PickCellX <= right)
                       break;
                   }
                 }
-                if (id > 0) {
-                  id += t;
+                if (k > 0) {
+                  k += t;
                   wl = strlen(word);
                   memcpy(d2_TextSegs[d2_TextSegCount].text, word, wl + 1);
                   d2_TextSegs[d2_TextSegCount++].w =
@@ -3427,8 +3427,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 cm_PickCellZ += d2_FontHeight;
                 w->lines[w->firstline + nlines] = pos;
                 nlines++;
-                if (id > 0) {
-                  strcpy(word, &tmp2[id]);
+                if (k > 0) {
+                  strcpy(word, &tmp2[k]);
                   wl = strlen(word);
                   width = d2_TextWidth(word, w->font);
                 }
