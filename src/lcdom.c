@@ -3249,7 +3249,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           for (j = 0; j < 3; j++) {
             ctl = rows[i].goodsCtl[j];
             if (ctl == -1)
-              continue;
+              goto nextj;
             item = d2_Objs[ctl].pic - 0xdf;
             ok = 1;
             if (priced) {
@@ -3267,8 +3267,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             v = d2_GetObjValue(ctl);
             if (ok != 0) {
               if (v > 0) {
-                n = gm_FreeCapacity(stall, item, v);
-                total = n * price;
+                empty = gm_FreeCapacity(stall, item, v);
+                total = empty * price;
                 limit = gm_PlayerFactor(1, ai_OwnPlayer);
                 if ((int)(total * applied - total) < limit)
                   applied = 1.0f;
@@ -3281,16 +3281,16 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                     continue;
                   ai_CampaignStep(0x26, b, 0, item);
                 }
-                if (n > 0)
-                  cm_SendExSellObject(stall->objId, sobj->objId, item, n, owner,
+                if (empty > 0)
+                  cm_SendExSellObject(stall->objId, sobj->objId, item, empty, owner,
                                       (int)(price * applied));
-                if (applied != 1.0 && n > 0) {
+                if (applied != 1.0 && empty > 0) {
                   txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_BONUS + 1,
                              (int)(total * applied - total));
                   sv_SetStatusText(text2);
                   sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
                 }
-                if (n > 0)
+                if (empty > 0)
                   d2_SetObjValue(ctl, 0, 100, 0);
               }
             } else if (v > 0) {
@@ -3298,6 +3298,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                          item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
               sv_MessageBox((intptr_t)text2, 0x100);
             }
+          nextj:;
           }
         }
       }
