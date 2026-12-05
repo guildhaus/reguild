@@ -2636,7 +2636,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 map->tiles[y - 1][x].lodLevel < s) {
               /* top edge */
               ly = half + mx;
-              v = T.points + T.npoints;
               f = (float)ly;
               a.x = d3fl_AxisX.x * f;
               a.y = d3fl_AxisX.y * f;
@@ -2644,19 +2643,20 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = d3fl_Origin.x + a.x;
               a.y = d3fl_Origin.y + a.y;
               a.z = d3fl_Origin.z + a.z;
-              idx = (my * size + half + mx) & mask;
               fx = (float)my;
-              q.y = d3fl_AxisZ.y * fx;
               q.x = d3fl_AxisZ.x * fx;
+              q.y = d3fl_AxisZ.y * fx;
               q.z = d3fl_AxisZ.z * fx;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
+              idx = (my * size + half + mx) & mask;
               f = (float)s;
               dx.x = d3fl_AxisX.x * f;
               dx.y = d3fl_AxisX.y * f;
-              np = T.polys + T.npolys;
               dx.z = d3fl_AxisX.z * f;
+              v = T.points + T.npoints;
+              np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
               poly = T.polys;
               for (i = 0; i < nx - 1; i++) {
