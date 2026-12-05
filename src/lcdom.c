@@ -2776,18 +2776,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
 
     /* the rows whose cart left (or runs an order, or stands elsewhere) are cleared */
     for (i = 0; i < 16; i++) {
-      c = rows[i].cart;
-      if (c == 0)
+      if (rows[i].cart == 0)
         continue;
-      if (gm_Query(src->objList, 2, 1, c->objId, 3, ai_PlayerId) != 0 &&
+      if (gm_Query(src->objList, 2, 1, rows[i].cart->objId, 3,
+                   ai_PlayerId) != 0 &&
           rows[i].job == 0 &&
-          (gm_IsType10(bld) == 0 || ai_CartAtBuilding(bld, c) != 0))
+          (gm_IsType10(bld) == 0 ||
+           ai_CartAtBuilding(bld, rows[i].cart) != 0))
         continue;
       if (rows[i].pic != -1) {
-        rows[i].job = 0;
         rows[i].cart = 0;
         d2_RemoveObj(rows[i].pic);
         rows[i].pic = -1;
+        rows[i].job = 0;
       }
       for (j = 0; j < 3; j++) {
         if (rows[i].goodsCtl[j] != -1) {
