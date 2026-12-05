@@ -3109,6 +3109,11 @@ copied back into short predecessors only after all of this.
   `--il merge` shows which block falls into the exit label; `C2DAG_TRYDUMP=1` prints a pair's equal count and
   size. A tail merged in ours and not in the original (or the reverse) is almost always another block in
   front of the exit label: find the flow-graph change that lets the walk finish another return first.
+  Exception: several 20-byte `call free; add esp; mov [g],0; xor eax,eax` exits merged in ours and each with its own
+  epilogue in the original = one EARLIER long merge in ours set the anchor's counter to 20 (c2tail `--tries`: the
+  first merge into that label). In txt_OpenText it was the Memory exit's `mov [txt_Buffer],ebp` merging into the
+  HeaderFile exit because both had the zero in ebp; the original's ebx there blocked it, and with the register
+  fixed the 20-byte exits stayed apart by themselves.
 
 - **An arm laid out behind a LATER return (not in reverse postorder of the real graph: the hit path's second
   half after the hit-reaction's `ret`, jumping back into the shared code)**: the flag was set by its own if / else
@@ -3234,8 +3239,11 @@ copied back into short predecessors only after all of this.
   == 6 || kind != 7` (0x5a8d80). Three float compares (`>= 80`, `>= 30`, `< 30`) need `else if (x < 30.0f)`.
 - **Threading**: `if (!x && c) f(0,0); else if (c) f(v,1);` tests x once (`else if (x && c)` keeps a test); `sel =
   cur` lets VC6 skip a compare when the loop is skipped: reload instead.
-- **A dead `cmp eax,0x71b; jne <next instruction>`**: source unknown. No lever: `if (x == C) ;`, one-case switch,
-  `if (x == C) goto next; next:`, `while (x == C) break;` (txt_OpenText 0x42d2d6, open).
+- **A dead `cmp eax,0x71b; jne <next instruction>`, a `mov` scheduled between the cmp and the jne**: the body was
+  a COPY that the allocator coalesces away after the block structure exists: `end = i; if (txt_Count == 0x71b)
+  end = i; for (; end < n; end++)` (the mov between cmp / jne is the first `end = i`). Empty bodies, self-assignments,
+  `__asm {}`, labels, one-case switches, `goto next; next:` all drop the compare; a volatile read keeps it with a load
+  (txt_OpenText byte; the copy alone took 421 -> 364 ins, the frame slots fell into place with it).
 
 ### Jumps into another arm, goto chains, shared tails
 
@@ -4289,6 +4297,16 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   extra 4-byte temp was a CSE temp that did not nest.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
+- **ebx / ebp swapped over a whole long loop (19 allocation passes, bulk split in regions), a search counter in ebx
+  where the original has it in edx, an array address recomputed (`lea eax,[k+k*2]; shl; add`) where the original
+  reuses `lea ebp,[labels+k*196]`**: check the meaning first. The decompiled arm reused the counter (`if (k == 0) {
+  ..; for (k = 1; k < 8; k++) pos[k] = col + k * 10; } .. strcpy(names[g], labels[k]);`), so k is 8 at the strcpy;
+  the original counted with another variable and kept `labels[k]` as a CSE. With k unchanged it no longer lives
+  across the calls (edx; a byte store of k needed ebx before), and the freed ebx moved every later choice: the
+  line counter into ebx, a zero register into ebp, the frame slots, and three cross-jumped tails that only merged
+  because two exits shared a zero register (txt_OpenText 364 -> 33 by renaming one loop's counter). C2HACK probes
+  on the swapped pair did nothing here: when a whole region's registers are off, look for a value the original
+  keeps (a CSE register through an arm) that ours cannot, before tuning priorities.
 - **Two values swapped between edx and edi (ours: the local in edx, the original's edx another value) where the
   C2HACK sweep says "lower the local below a byte temp" by far more than any block count moves: look at the
   INTERFERENCE, not the priority** (d3anim_StepObject 68 -> 4). The original wrote `s->flags.b[1] &= ~2;` BEFORE
