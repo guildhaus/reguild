@@ -3313,10 +3313,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                dropActive == 0 && changed != 0 && (priced != 0 || own != 0)) {
       /* the goods picked from the carts dropped on the inventory window go to the player */
       for (i = 0; i <= 15; i++) {
-        c = rows[i].cart;
-        if (c == 0 || (c->flags20 & 1))
+        if (rows[i].cart == 0 || (rows[i].cart->flags20 & 1))
           continue;
-        sobj = gm_Query(c->list, 1, 0, 0x1dd);
+        sobj = gm_Query(rows[i].cart->list, 1, 0, 0x1dd);
         for (j = 0; j < 3; j++) {
           ctl = rows[i].goodsCtl[j];
           if (ctl == -1)
@@ -3394,11 +3393,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             }
           }
         } else if (changed != 0) {
-          for (i = 0; i <= 15; i++) {
-            c = rows[i].cart;
-            if (c == 0)
+          for (i = 0; i < 16; i++) {
+            if (rows[i].cart == 0)
               continue;
-            sobj = gm_Query(c->list, 1, 0, 0x1dd);
+            sobj = gm_Query(rows[i].cart->list, 1, 0, 0x1dd);
             for (j = 0; j < 3; j++) {
               ctl = rows[i].goodsCtl[j];
               if (ctl == -1)
@@ -3418,8 +3416,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       memset(&cfg, 0, sizeof(cfg));
       cfg.mode = 0x400;
       cfg.kind = 0;
-      cfg.classMask[0] = 0xf07d7fb0;
       cfg.classMask[1] = 0x40000001;
+      cfg.classMask[0] = 0xf07d7fb0;
       d2_SetViewEnabled(win, 0);
       n = 0;
       for (i = 0; i < 16; i++)
@@ -3431,9 +3429,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         fee = 0;
         if (gm_IsHomeType(dest) == 0 && gm_IsHomeType(bld) == 0) {
           for (i = 0; i <= 15; i++) {
-            c = rows[i].cart;
-            if (c == 0 || rows[i].selected == 0)
+            if (rows[i].cart == 0 || rows[i].selected == 0)
               continue;
+            c = rows[i].cart;
             if (dest->type == 0x47 && c->id != 0x136) {
               txt_Format(text1, TXT_M_HANDEL_TRANSPORT_MB_KEIN_FERNHANDEL);
               sv_MessageBox((intptr_t)text1, 0x100);
@@ -3452,9 +3450,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           }
         } else {
           for (i = 0; i <= 15; i++) {
-            c = rows[i].cart;
-            if (c == 0 || rows[i].selected == 0)
+            if (rows[i].cart == 0 || rows[i].selected == 0)
               continue;
+            c = rows[i].cart;
             if (dest->type == 0x47 && c->id != 0x136) {
               txt_Format(text1, TXT_M_HANDEL_TRANSPORT_MB_KEIN_FERNHANDEL);
               sv_MessageBox((intptr_t)text1, 0x100);
@@ -3484,9 +3482,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       cost = 0;
       maxEmpty = 0;
       for (i = 0; i <= 15; i++) {
-        c = rows[i].cart;
-        if (c == 0 || rows[i].selected == 0)
+        if (rows[i].cart == 0 || rows[i].selected == 0)
           continue;
+        c = rows[i].cart;
         unit = gm_ItemPrice(c->id, 100) * 0.008f;
         empty = 100 - c->fill;
         if (empty > maxEmpty)
@@ -3505,9 +3503,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                 0) {
           cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId, owner, cost);
           for (i = 0; i <= 15; i++) {
-            c = rows[i].cart;
-            if (c == 0 || rows[i].selected == 0)
+            if (rows[i].cart == 0 || rows[i].selected == 0)
               continue;
+            c = rows[i].cart;
             memset(&msg, 0, sizeof(msg));
             msg.type = 0x10;
             msg.flags = 1;
@@ -3540,7 +3538,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     } else if (d2_PointerObj == btn3 && (ai_GameFlags & 0x80) == 0) {
       /* sell the selected carts */
       n = 0;
-      for (i = 0; i <= 15; i++) {
+      for (i = 0; i < 16; i++) {
         if (n >= 0x20)
           break;
         if (rows[i].cart != 0 && rows[i].selected != 0)
