@@ -2963,15 +2963,15 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               changed = 1;
             max = goods.max[k];
             d2_SetObjValue(ctl, 0, goods.amount[k], v);
-            n = goods.amount[k] - v;
-            d2_SetObjValue(rows[i].goodsPic[j], 0, max, n);
+            n = goods.amount[k];
+            d2_SetObjValue(rows[i].goodsPic[j], 0, max, n - v);
             d2_Objs[ctl].style = 0x22;
             d2_Objs[ctl].captionX = -1;
             d2_Objs[ctl].captionY = 0;
             d2_Objs[ctl].centred = 1;
             sprintf(d2_Objs[ctl].caption, "%s~ %li %s",
                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * goods.item[k]],
-                    n, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
+                    n - v, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
             break;
           }
         }
@@ -3247,57 +3247,56 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           sobj = gm_Query(rows[i].cart->list, 1, 0, 0x1dd);
           for (j = 0; j < 3; j++) {
             ctl = rows[i].goodsCtl[j];
-            if (ctl == -1)
-              goto nextj;
-            item = d2_Objs[ctl].pic - 0xdf;
-            ok = 1;
-            if (priced) {
-              if (market)
-                price = (int)(gm_GoodsPrice(item, owner) * 0.9);
-              else
-                price = (int)(gm_GoodsPrice(item, owner) * b->priceFactor);
-              if (mode == 2 || mode == 4)
-                price = (int)gm_GoodsPrice(item, (unsigned char)b->playerSlot);
-            } else {
-              price = 0;
-            }
-            if (marketObj != 0 && gm_Query(marketObj->list, 1, 0, item) == 0)
-              ok = 0;
-            v = d2_GetObjValue(ctl);
-            if (ok != 0) {
-              if (v > 0) {
-                empty = gm_FreeCapacity(stall, item, v);
-                total = empty * price;
-                limit = gm_PlayerFactor(1, ai_OwnPlayer);
-                if ((int)(total * applied - total) < limit)
-                  applied = 1.0f;
-                if (mode8) {
-                  if (ai_ScriptQuery(0x28, b, 0, item) == 0)
-                    continue;
-                  ai_CampaignStep(0x28, b, 0, item);
-                } else if (mode1) {
-                  if (ai_ScriptQuery(0x26, b, 0, item) == 0)
-                    continue;
-                  ai_CampaignStep(0x26, b, 0, item);
-                }
-                if (empty > 0)
-                  cm_SendExSellObject(stall->objId, sobj->objId, item, empty, owner,
-                                      (int)(price * applied));
-                if (applied != 1.0 && empty > 0) {
-                  txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_BONUS + 1,
-                             (int)(total * applied - total));
-                  sv_SetStatusText(text2);
-                  sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
-                }
-                if (empty > 0)
-                  d2_SetObjValue(ctl, 0, 100, 0);
+            if (ctl != -1) {
+              item = d2_Objs[ctl].pic - 0xdf;
+              ok = 1;
+              if (priced) {
+                if (market)
+                  price = (int)(gm_GoodsPrice(item, owner) * 0.9);
+                else
+                  price = (int)(gm_GoodsPrice(item, owner) * b->priceFactor);
+                if (mode == 2 || mode == 4)
+                  price = (int)gm_GoodsPrice(item, (unsigned char)b->playerSlot);
+              } else {
+                price = 0;
               }
-            } else if (v > 0) {
-              txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_FALSCHER_STAND,
-                         item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-              sv_MessageBox((intptr_t)text2, 0x100);
+              if (marketObj != 0 && gm_Query(marketObj->list, 1, 0, item) == 0)
+                ok = 0;
+              v = d2_GetObjValue(ctl);
+              if (ok != 0) {
+                if (v > 0) {
+                  empty = gm_FreeCapacity(stall, item, v);
+                  total = empty * price;
+                  limit = gm_PlayerFactor(1, ai_OwnPlayer);
+                  if ((int)(total * applied - total) < limit)
+                    applied = 1.0f;
+                  if (mode8) {
+                    if (ai_ScriptQuery(0x28, b, 0, item) == 0)
+                      continue;
+                    ai_CampaignStep(0x28, b, 0, item);
+                  } else if (mode1) {
+                    if (ai_ScriptQuery(0x26, b, 0, item) == 0)
+                      continue;
+                    ai_CampaignStep(0x26, b, 0, item);
+                  }
+                  if (empty > 0)
+                    cm_SendExSellObject(stall->objId, sobj->objId, item, empty, owner,
+                                        (int)(price * applied));
+                  if (applied != 1.0 && empty > 0) {
+                    txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_BONUS + 1,
+                               (int)(total * applied - total));
+                    sv_SetStatusText(text2);
+                    sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
+                  }
+                  if (empty > 0)
+                    d2_SetObjValue(ctl, 0, 100, 0);
+                }
+              } else if (v > 0) {
+                txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_FALSCHER_STAND,
+                           item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                sv_MessageBox((intptr_t)text2, 0x100);
+              }
             }
-          nextj:;
           }
         }
       }
