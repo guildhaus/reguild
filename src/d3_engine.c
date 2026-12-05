@@ -854,6 +854,8 @@ void d3_DrawSortedD3D(void) {
   D3VERTEX **vl;
   D3VERTEX *q;
   unsigned int k;
+  /* @original: the dead = 0.0f gives rhw an early local id, so it sorts last in
+     d3_ScaleX * q->x * rhw (the original multiplies ScaleX by x first) */
   float rhw = 0.0f;
   D3DTLVERTEX *a, *b;
 
@@ -890,8 +892,7 @@ void d3_DrawSortedD3D(void) {
         D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, oldtext));
         /* clang-format on */
         d3_TextureSwitches++;
-        if (cur->bits &
-            8) /* nomip: the bit field test compiles otherwise here */
+        if (cur->nomip)
           d3_TextureBytes += (cur->bpp * cur->size * cur->size) >> 3;
         else
           d3_TextureBytes +=
@@ -911,7 +912,7 @@ void d3_DrawSortedD3D(void) {
       d3_UOfs = 0.0f;
     }
     d3_ZOfs = t->zofs - zmin;
-    if (((t->v[0]->flags | t->v[1]->rawFlags | t->v[2]->flags) & 0x3f) +
+    if (((t->v[0]->clip.raw | t->v[1]->clip.raw | t->v[2]->clip.raw) & 0x3f) +
             clip->mirror ==
         0) {
       if (wrap) {
