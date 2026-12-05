@@ -3348,22 +3348,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     }
 
     if (clearBtn != -1) {
-      /* @original the two tests share one `jne grey` and the enable block falls through behind it; the plain
-         if / else (or ||) puts the enable block elsewhere */
-      if (changed != 0) {
-        if (listShown != 0)
-          goto grey;
-      } else if (listShown == 0 || market != 0 || b->owner != ai_PlayerId) {
-        goto grey;
+      ok = 0;
+      if (changed == 0 && listShown != 0 && market == 0 && b->owner == ai_PlayerId)
+        ok = 1;
+      if (changed != 0 && listShown == 0)
+        ok = 1;
+      if (ok) {
+        d2_Objs[clearBtn].interactive = 1;
+        d2_Objs[clearBtn].greyed = 0;
+        d2_Objs[clearBtn].style = 3;
+      } else {
+        d2_Objs[clearBtn].interactive = 0;
+        d2_Objs[clearBtn].greyed = 1;
       }
-      d2_Objs[clearBtn].interactive = 1;
-      d2_Objs[clearBtn].greyed = 0;
-      d2_Objs[clearBtn].style = 3;
-      goto greyed;
-    grey:
-      d2_Objs[clearBtn].interactive = 0;
-      d2_Objs[clearBtn].greyed = 1;
-    greyed:;
     }
 
     if (d2_ClickedId != 0) {
