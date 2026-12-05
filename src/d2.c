@@ -3025,10 +3025,9 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     cm_PickCellX = left;
     d2_FontHeight = d2_FontPic->h;
     d2_TextSegCount = 0;
-    pos = 0;
     len = strlen(w->text);
     {
-      for (; pos < len;) {
+      for (pos = 0; pos < len;) {
         if (!w->text[pos])
           break;
         d2_TextSegs[d2_TextSegCount].flags = 0;
@@ -3135,10 +3134,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                   xx = left;
                   yy += d2_FontHeight;
                 }
-                if (pw > w->w) {
-                  pos++;
-                  break;
-                }
+                if (pw <= w->w) {
                 if (cm_PickCellX > left)
                   xx += 6;
                 id = d2_WinOpenPic(xx - w->x, yy - w->y, arg, win);
@@ -3176,6 +3172,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 }
                 w->args[argi] = -1;
                 cm_PickCellX += d2_Objs[id].w;
+                } else {
+                  pos++;
+                  break;
+                }
               }
             }
             pos += 2;
