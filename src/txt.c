@@ -438,7 +438,7 @@ int txt_OpenText(char *file, int header) {
     do {
       memset(line, 0, sizeof(line));
       fgets(line, sizeof(line), f);
-      if (!strcmp(line, ""))
+      if (!strcmp(line, ch_EmptyName))
         break;
       lineno++;
       i = 0;
@@ -503,9 +503,10 @@ int txt_OpenText(char *file, int header) {
               return 0;
             }
             txt_GroupFirst[ngroups] = txt_Count;
+            end = i;
             if (txt_Count == 0x71b)
-              ;
-            for (end = i; end < strlen(line); end++)
+              end = i;
+            for (; end < strlen(line); end++)
               if (line[end] == '\n' || line[end] == ' ' || line[end] == '\t')
                 break;
             memset(txt_GroupIds[ngroups], 0, sizeof(txt_GroupIds[0]));
@@ -520,8 +521,8 @@ int txt_OpenText(char *file, int header) {
                 if (k == 0) {
                   strncpy(labels[0], &line[i], end - i);
                   strcpy(cur, labels[0]);
-                  for (k = 1; k < 8; k++)
-                    labelpos[k] = col + k * 10;
+                  for (n = 1; n < 8; n++)
+                    labelpos[n] = col + n * 10;
                 } else {
                   strcpy(labels[k], labels[k - 1]);
                   strncat(labels[k], &line[i], end - i);
