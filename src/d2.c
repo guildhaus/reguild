@@ -3118,10 +3118,9 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 w->args[argi] = -1;
                 cm_PickCellX += d2_Objs[id].w;
                 w->args[argi] = id;
-                h = d2_Objs[id].h;
+                extra = d2_Objs[id].h + 7;
               } else
-                h = d2_Objs[w->args[argi]].h;
-              extra = h + 7;
+                extra = d2_Objs[w->args[argi]].h + 7;
             } else {
               arg = w->args[argi];
               if (arg != -1) {
