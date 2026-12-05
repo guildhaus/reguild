@@ -3024,20 +3024,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         n++;
       }
     }
-    if (n == 0) {
-      d2_Objs[btn0].clickDisabled = 1;
-      d2_Objs[btn0].greyed = 1;
-      if (mode1) {
-        if (btn3 != -1) {
-          d2_Objs[btn3].clickDisabled = 1;
-          d2_Objs[btn3].greyed = 1;
-        }
-        if (btn1 != -1) {
-          d2_Objs[btn1].clickDisabled = 1;
-          d2_Objs[btn1].greyed = 1;
-        }
-      }
-    } else {
+    if (n != 0) {
       d2_Objs[btn0].clickDisabled = 0;
       d2_Objs[btn0].greyed = 0;
       if (btn3 != -1) {
@@ -3049,6 +3036,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           d2_Objs[btn1].clickDisabled = 0;
           d2_Objs[btn1].greyed = 0;
         } else {
+          d2_Objs[btn1].clickDisabled = 1;
+          d2_Objs[btn1].greyed = 1;
+        }
+      }
+    } else {
+      d2_Objs[btn0].clickDisabled = 1;
+      d2_Objs[btn0].greyed = 1;
+      if (mode1) {
+        if (btn3 != -1) {
+          d2_Objs[btn3].clickDisabled = 1;
+          d2_Objs[btn3].greyed = 1;
+        }
+        if (btn1 != -1) {
           d2_Objs[btn1].clickDisabled = 1;
           d2_Objs[btn1].greyed = 1;
         }
@@ -3166,42 +3166,39 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         /* inventory goods dropped on a cart go into it */
         found = 0;
         for (i = 0; i < 16; i++)
-          if (rows[i].cart != 0 && rows[i].pic == d2_PointerObj)
-            break;
-        if (i < 16) {
-          c = rows[i].cart;
-          if (c->flags20 & 1) {
-            sv_SetStatusText(txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MEISTER_KARREN]);
-          } else {
-            found = c;
-            rows[i].selected = 1;
-          }
-        }
-        if (found != 0) {
-          for (k = 0; k < 6; k++) {
-            s = &ai_InvSlots[k];
-            sobj = gm_Query(found->list, 1, 0, 0x1dd);
-            if (s->obj == 0)
-              continue;
-            item = s->obj->id;
-            v = d2_GetObjValue(s->ctl);
-            if (v == 0)
-              continue;
-            if (priced) {
-              if (market)
-                loadPrice = gm_GoodsPrice(item, owner) * 0.9;
-              else
-                loadPrice = gm_GoodsPrice(item, owner) * b->priceFactor;
+          if (rows[i].cart != 0 && rows[i].pic == d2_PointerObj) {
+            c = rows[i].cart;
+            if (c->flags20 & 1) {
+              sv_SetStatusText(txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MEISTER_KARREN]);
             } else {
-              loadPrice = 0.0f;
+              found = c;
+              rows[i].selected = 1;
             }
-            n = gm_FreeCapacity(sobj, item, v);
-            if (n == 0)
-              continue;
-            cm_SendExSellObject(sobj->objId, ai_InvChar->netId, item, n, owner,
-                                (int)loadPrice);
-            d2_SetObjValue(s->ctl, 0, 100, 0);
+            break;
           }
+        for (k = 0; found != 0 && k < 6; k++) {
+          s = &ai_InvSlots[k];
+          sobj = gm_Query(found->list, 1, 0, 0x1dd);
+          if (s->obj == 0)
+            continue;
+          item = s->obj->id;
+          v = d2_GetObjValue(s->ctl);
+          if (v == 0)
+            continue;
+          if (priced) {
+            if (market)
+              loadPrice = gm_GoodsPrice(item, owner) * 0.9;
+            else
+              loadPrice = gm_GoodsPrice(item, owner) * b->priceFactor;
+          } else {
+            loadPrice = 0.0f;
+          }
+          n = gm_FreeCapacity(sobj, item, v);
+          if (n == 0)
+            continue;
+          cm_SendExSellObject(sobj->objId, ai_InvChar->netId, item, n, owner,
+                              (int)loadPrice);
+          d2_SetObjValue(s->ctl, 0, 100, 0);
         }
       }
     } else {
