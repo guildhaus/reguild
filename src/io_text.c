@@ -902,8 +902,8 @@ int io_PrintText(intptr_t fmt, ...) {
         break;
       case 'm':
         pos++;
-        redraw = 1;
         if (buf[pos] == 't') {
+          redraw = 1;
           {
             argp = D2WOP(woff)->args;
             argp[D2WOP(woff)->nargs] = va_arg(ap, int);
@@ -916,6 +916,7 @@ int io_PrintText(intptr_t fmt, ...) {
           D2WOP(woff)->nargs++;
           pos++;
         } else if (buf[pos] == 'b') {
+          redraw = 1;
           {
             argp = D2WOP(woff)->args;
             argp[D2WOP(woff)->nargs] = -1;
@@ -923,6 +924,7 @@ int io_PrintText(intptr_t fmt, ...) {
           D2WOP(woff)->nargs++;
           pos++;
         } else {
+          redraw = 1;
           {
             argp = D2WOP(woff)->args;
             argp[D2WOP(woff)->nargs] = -1;
