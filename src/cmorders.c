@@ -124,11 +124,11 @@ extern int cm_UnreadBss;
    8 hold (command 6). A finished order sends the entry back to state 0 (cm_SendCutEntry). A dead fighter with a
    weapon frees its entry and ends the run. */
 void cm_RunCutOrders(CMCUTINFO *rec) {
+  AICHAR *tgt = 0;
   D3SM *h = d3_DefaultScene->hmap;
   CMCUTENTRY m;
   CMCUTENTRY *p;
   AICHAR *c, *x;
-  AICHAR *tgt = 0;
   AIWEAPON *k;
   AIOBJ *item;
   CMCUTINFO *other;
