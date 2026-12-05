@@ -2542,13 +2542,12 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   AIBLD *b = bld;
   unsigned int mode8 = mode & 8;
   unsigned int mode1;
-  AIBTYPE *bt;
+  AIBTYPE *bt, *ht;
   AIBLD *home;
   AIBLD *dest;
   AIOBJ *cart;
   AIOBJ *c;
   AIOBJ *sobj;
-  AIOBJ *found;
   AIJOB *ev;
   LCINVSLOT *s;
   LCCARTROW rows[16];
@@ -2812,18 +2811,20 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
 
     /* the player's carts at the building get a row each */
     cart = gm_Query(src->objList, 2, 4, 0x1d, 3, ai_PlayerId);
-    for (k = 0; k < 16; k++) {
+    for (i = 0; i < 16; i++) {
       if (cart == 0)
         break;
       d2_SetForm(win, 2);
       if (gm_IsType10(bld) == 0 || ai_CartAtBuilding(bld, cart) != 0) {
-        for (i = 0; i < 16; i++)
-          if (rows[i].cart != 0 && rows[i].cart->objId == cart->objId)
+        for (j = 0; j < 16; j++)
+          if (rows[j].cart != 0 && rows[j].cart->objId == cart->objId)
             break;
-        if (i >= 16) {
-          for (n = 0; n < 16; n++)
-            if (rows[n].cart == 0)
+        if (j >= 16) {
+          for (k = n = 0; n < 16; n++)
+            if (rows[n].cart == 0) {
+              k = n;
               break;
+            }
           ev = he_FindEvent(3, 0, 0xf, 2, ai_PlayerId, 3, cart->objId);
           if (n < 16 && ev == 0) {
             rows[n].cart = cart;
@@ -2844,7 +2845,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                    txt_Ptrs[TXT_ROUTING_TITLE]);
             d2_SetObjFont(rows[n].label, 0x54);
             rows[n].slider =
-                d2_WinOpenSlider(0x4b, rowH * n + 0x59, 0x50, 0, 0x64,
+                d2_WinOpenSlider(0x4b, rowH * k + 0x59, 0x50, 0, 0x64,
                                  0x65, 0x2a, d2_LastWindow);
             rows[n].win = d2_CreateChildWindow(0x10, y + 0x26, 0xc8, 0x40,
                                                      0x10, d2_LastWindow);
@@ -3167,21 +3168,21 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         }
       } else if (d2_ClickedId != -1 && dropActive != 0 && dm_L.lclick != 0) {
         /* inventory goods dropped on a cart go into it */
-        found = 0;
+        cart = 0;
         for (i = 0; i < 16; i++)
           if (rows[i].cart != 0 && rows[i].pic == d2_PointerObj) {
             c = rows[i].cart;
             if (c->flags20 & 1) {
               sv_SetStatusText(txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MEISTER_KARREN]);
             } else {
-              found = c;
+              cart = c;
               rows[i].selected = 1;
             }
             break;
           }
-        for (k = 0; found != 0 && k < 6; k++) {
+        for (k = 0; cart != 0 && k < 6; k++) {
           s = &ai_InvSlots[k];
-          sobj = gm_Query(found->list, 1, 0, 0x1dd);
+          sobj = gm_Query(cart->list, 1, 0, 0x1dd);
           if (s->obj == 0)
             continue;
           item = s->obj->id;
@@ -3400,19 +3401,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             }
           }
         } else if (changed != 0) {
-          for (i = 0; i < 16; i++) {
-            if (rows[i].cart == 0)
+          for (k = 0; k < 16; k++) {
+            if (rows[k].cart == 0)
               continue;
-            sobj = gm_Query(rows[i].cart->list, 1, 0, 0x1dd);
+            sobj = gm_Query(rows[k].cart->list, 1, 0, 0x1dd);
             for (j = 0; j < 3; j++) {
-              ctl = rows[i].goodsCtl[j];
+              ctl = rows[k].goodsCtl[j];
               if (ctl == -1)
                 continue;
               item = d2_Objs[ctl].pic - 0xdf;
               v = d2_GetObjValue(ctl);
               if (v > 0) {
                 cm_SendExSellObject(-1, sobj->objId, item, v, ai_OwnPlayer, 0);
-                d2_SetObjValue(ctl, 0, goods.amount[i], 0);
+                d2_SetObjValue(ctl, 0, goods.amount[k], 0);
               }
             }
           }
@@ -3449,9 +3450,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               home = ai_PlayerBuilding;
             else if (ai_FallbackBuilding != 0)
               home = ai_FallbackBuilding;
-            if (home == 0 || (ai_BTypes[home->type].kind != 0x1e &&
-                              ai_BTypes[home->type].kind != 0x1d))
+            if (home == 0)
               snd_PlayFavourComment();
+            else {
+              ht = &ai_BTypes[home->type];
+              if (ht->kind != 0x1e && ht->kind != 0x1d)
+                snd_PlayFavourComment();
+            }
             ai_TransportOrderDue(c);
             fee += ai_SendTransportOrder(ai_PlayerId, c, bld, dest);
           }
@@ -3470,9 +3475,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               home = ai_PlayerBuilding;
             else if (ai_FallbackBuilding != 0)
               home = ai_FallbackBuilding;
-            if (home == 0 || (ai_BTypes[home->type].kind != 0x1e &&
-                              ai_BTypes[home->type].kind != 0x1d))
+            if (home == 0)
               snd_PlayFavourComment();
+            else {
+              ht = &ai_BTypes[home->type];
+              if (ht->kind != 0x1e && ht->kind != 0x1d)
+                snd_PlayFavourComment();
+            }
             ai_TransportOrderDue(c);
             fee += ai_SendTransportOrder(ai_PlayerId, c, bld, dest);
           }
