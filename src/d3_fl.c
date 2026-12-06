@@ -2241,13 +2241,19 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   D3CLIPINFO *clip;
   D3VECTOR4 a, q, r, p, dx, dz;
   float *uv;
-  float dx0, dy0, dz0, fx, fy, fs, h, f, w, k;
+  float dx0, dy0, dz0, fy, fs, h, f, w, k;
   unsigned int n, size, mask, x, y, i, j, s, half, nx, ny, mx, my, lx, ly, idx;
   int npts;
-  /* two variables of their own, as the original's frame has them: the left edge's map index (its spill shares
-     the copy counts' slot, not idx's) and the polygon count of the drawing passes (not my). The counter of the
-     moved edge vertices is j, and half is reused for the jitter offset of the triangle loop (the frame is 4
-     bytes larger with a variable of its own there). */
+  /* variables of their own, as the original's frame has them (each one's reference count places it in the
+     frame packer's list): hv is the half step of the vertex section (the divide table of the triangle loop),
+     half the one of the edge section, jit the jitter set of a triangle pair; ly_l is the left edge's start
+     row and lx_b the bottom edge's row (the right, top and bottom edges share lx / ly) */
+  unsigned int hv;
+  unsigned int lx_b;
+  unsigned int ly_l;
+  unsigned int jit;
+  /* two more: the left edge's map index (its spill shares the copy counts' slot, not idx's) and the polygon
+     count of the drawing passes (not my). The counter of the moved edge vertices is j. */
   unsigned int lidx, npl;
   unsigned char *light, *types, *height, *div;
   int iv;
@@ -2332,10 +2338,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             t->npolys = 0;
             t->npoints = 0;
           } else {
-            /* @original: no fx here; the store keeps the id fx had as the first float local (the
-               33rd local id must be q.y's) */
-            fx = 0.0f;
-            half = s >> 1;
+            hv = s >> 1;
             a.x = d3fl_AxisX.v.e[0] * (float)mx;
             a.y = d3fl_AxisX.v.e[1] * (float)mx;
             a.z = d3fl_AxisX.v.e[2] * (float)mx;
@@ -2399,29 +2402,33 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               v = t->points;
               poly = t->polys;
               idx = (my / s * map->size / s + mx / s) & map->idxMask;
-              div = map->divide[half];
+              div = map->divide[hv];
               for (j = 0; j < ny - 1; j++) {
                 for (i = 0; i < nx - 1; i++) {
                   v0 = &v[j * nx + i];
                   v1 = &v[j * nx + nx + i];
                   d = div[idx + i];
                   if (d & 0x40)
-                    half = d3_Noise[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
+                    jit = d3_Noise[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
                   else
-                    half = 0;
-                  poly[1].tex = poly[0].tex =
-                      d3fl_GetTexture(types, size, mx + i * s, my + j * s, s, map->src);
-                  half *= 96; /* a byte offset: 4 D3FLTRIUV per jitter set */
+                    jit = 0;
+                  tex = d3fl_GetTexture(types, size, mx + i * s, my + j * s, s, map->src);
+                  /* each arm sets up the pair in full: the flip bit, the texture and the jitter offset stand
+                     at the head of both arms (VC6 lifts the common head above the test afterwards, so jit
+                     counts two loads for the frame and d is kept in cl while eax still holds tex) */
                   if (d & 0x80) {
-                    poly[0].v[2] = v0 + 1;
                     poly[0].flip &= ~1;
+                    poly[1].tex = tex;
+                    poly[0].tex = tex;
+                    jit *= 96; /* a byte offset: 4 D3FLTRIUV per jitter set */
+                    poly[0].v[2] = v0 + 1;
                     poly[1].v[0] = v0 + 1;
                     poly[0].v[0] = v1;
                     poly[0].v[1] = v0;
                     poly[1].v[1] = v1 + 1;
                     poly[1].v[2] = v1;
-                    poly[0].uv = (float *)((char *)d3fl_Jitter + half);
-                    poly[1].uv = (float *)((char *)d3fl_Jitter + half) + 6;
+                    poly[0].uv = (float *)((char *)d3fl_Jitter + jit);
+                    poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 6;
                     /* the step and the count stand in each arm (VC6 merges the two tails into one): the arm
                        blocks then reference t as well, which lifts the priority of the v0 / v1 pointers above
                        the right edge's idx; their third callee-saved register at the call splits size here
@@ -2429,15 +2436,18 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly += 2;
                     t->npolys += 2;
                   } else {
-                    poly[0].v[1] = v1 + 1;
                     poly[0].flip |= 1;
+                    poly[1].tex = tex;
+                    poly[0].tex = tex;
+                    jit *= 96;
+                    poly[0].v[1] = v1 + 1;
                     poly[1].v[1] = v0 + 1;
                     poly[1].v[2] = v1 + 1;
                     poly[0].v[0] = v0;
                     poly[0].v[2] = v1;
                     poly[1].v[0] = v0;
-                    poly[0].uv = (float *)((char *)d3fl_Jitter + half) + 12;
-                    poly[1].uv = (float *)((char *)d3fl_Jitter + half) + 18;
+                    poly[0].uv = (float *)((char *)d3fl_Jitter + jit) + 12;
+                    poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 18;
                     poly += 2;
                     t->npolys += 2;
                   }
@@ -2559,14 +2569,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             if (x > 0 && map->tiles[y][x - 1].lodLevel > 0 &&
                 map->tiles[y][x - 1].lodLevel < s) {
               /* left edge */
-              ly = half + my;
+              ly_l = half + my;
               a.x = d3fl_AxisX.v.e[0] * (float)mx;
               a.y = d3fl_AxisX.v.e[1] * (float)mx;
               a.z = d3fl_AxisX.v.e[2] * (float)mx;
               a.x = d3fl_Origin.v.e[0] + a.x;
               a.y = d3fl_Origin.v.e[1] + a.y;
               a.z = d3fl_Origin.v.e[2] + a.z;
-              fy = (float)ly;
+              fy = (float)ly_l;
               q.x = d3fl_AxisZ.v.e[0] * fy;
               q.y = d3fl_AxisZ.v.e[1] * fy;
               q.z = d3fl_AxisZ.v.e[2] * fy;
@@ -2577,7 +2587,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               dz.x = d3fl_AxisZ.v.e[0] * fs;
               dz.y = d3fl_AxisZ.v.e[1] * fs;
               dz.z = d3fl_AxisZ.v.e[2] * fs;
-              lidx = (ly * size + mx) & mask;
+              lidx = (ly_l * size + mx) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
@@ -2594,7 +2604,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->z = q.z + a.z;
                   sp->x = mx;
                   sp->p = v;
-                  sp->y = ly + j * s;
+                  sp->y = half + my + j * s;
                   D3FL_LIGHT(v, light[lidx])
                   memcpy(uv, poly->uv, sizeof(D3FLTRIUV));
                   if (poly->flip & 1) {
@@ -2741,14 +2751,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               ly = half + mx;
               f = (float)ly;
               a.x = d3fl_AxisX.v.e[0] * f;
-              lx = n + my;
+              lx_b = n + my;
               a.y = d3fl_AxisX.v.e[1] * f;
               a.z = d3fl_AxisX.v.e[2] * f;
               a.x = d3fl_Origin.v.e[0] + a.x;
               a.y = d3fl_Origin.v.e[1] + a.y;
               a.z = d3fl_Origin.v.e[2] + a.z;
-              f = (float)lx;
-              idx = (lx * size + half + mx) & mask;
+              f = (float)lx_b;
+              idx = (lx_b * size + half + mx) & mask;
               q.x = d3fl_AxisZ.v.e[0] * f;
               q.y = d3fl_AxisZ.v.e[1] * f;
               q.z = d3fl_AxisZ.v.e[2] * f;
@@ -2774,7 +2784,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->z = q.z + a.z;
                   sp->x = ly + i * s;
                   sp->p = v;
-                  sp->y = lx;
+                  sp->y = lx_b;
                   D3FL_LIGHT(v, light[idx])
                   if (poly->flip & 1)
                     pp = poly;
@@ -2923,15 +2933,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
           d3fl_DrawWater(map, t);
         }
   }
-  /* @original: no such block. It raises the ids of the optimizer temporaries by three blocks of 32: the id of
+  /* @original: no such block. It raises the ids of the optimizer temporaries (10 to 13 lines do): the id of
      the (float)mx temporary then keys between d3fl_AxisX.v.e[1] and e[2] (the a.y products of the vertex
      section and the left edge load the conversion first, the a.z products the axis) and the light-map index
      of the left edge takes the original's base / index order */
   if (0) {
-    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
-    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
-    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
-    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
     n = (x + y) * (i + j) - (lx + ly) * (mx + my);
     n = (x + y) * (i + j) - (lx + ly) * (mx + my);
     n = (x + y) * (i + j) - (lx + ly) * (mx + my);
