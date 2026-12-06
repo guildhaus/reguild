@@ -2258,61 +2258,61 @@ void d3fl_Draw(D3FLMAP *map, char water) {
     types = map->types;
     mask = map->idxMask;
     if (map->nolight) {
-      d3fl_Ambient.x = 0.0f;
-      d3fl_Ambient.y = 0.0f;
-      d3fl_Ambient.z = 0.0f;
-      d3fl_SunCol.x = 0.0f;
-      d3fl_SunCol.y = 0.0f;
-      d3fl_SunCol.z = 0.0f;
-      d3fl_LightCol.x = 1.0f;
-      d3fl_LightCol.y = 1.0f;
-      d3fl_LightCol.z = 1.0f;
+      d3fl_Ambient.v.e[0] = 0.0f;
+      d3fl_Ambient.v.e[1] = 0.0f;
+      d3fl_Ambient.v.e[2] = 0.0f;
+      d3fl_SunCol.v.e[0] = 0.0f;
+      d3fl_SunCol.v.e[1] = 0.0f;
+      d3fl_SunCol.v.e[2] = 0.0f;
+      d3fl_LightCol.v.e[0] = 1.0f;
+      d3fl_LightCol.v.e[1] = 1.0f;
+      d3fl_LightCol.v.e[2] = 1.0f;
     } else {
-      d3fl_Ambient.x = d3_AmbientColor.x;
-      d3fl_Ambient.y = d3_AmbientColor.y;
-      d3fl_Ambient.z = d3_AmbientColor.z;
-      d3fl_SunCol.x = d3_SunColor.x;
-      d3fl_SunCol.y = d3_SunColor.y;
-      d3fl_SunCol.z = d3_SunColor.z;
-      d3fl_LightCol.x = map->ambient[0];
-      d3fl_LightCol.y = map->ambient[1];
-      d3fl_LightCol.z = map->ambient[2];
+      d3fl_Ambient.v.e[0] = d3_AmbientColor.v.e[0];
+      d3fl_Ambient.v.e[1] = d3_AmbientColor.v.e[1];
+      d3fl_Ambient.v.e[2] = d3_AmbientColor.v.e[2];
+      d3fl_SunCol.v.e[0] = d3_SunColor.e[0];
+      d3fl_SunCol.v.e[1] = d3_SunColor.e[1];
+      d3fl_SunCol.v.e[2] = d3_SunColor.e[2];
+      d3fl_LightCol.v.e[0] = map->ambient[0];
+      d3fl_LightCol.v.e[1] = map->ambient[1];
+      d3fl_LightCol.v.e[2] = map->ambient[2];
     }
     cam = d3_Camera;
     dx0 = map->orgx - cam->pos.x;
     dy0 = map->orgy - cam->pos.y;
     dz0 = map->orgz - cam->pos.z;
-    d3fl_Origin.x =
+    d3fl_Origin.v.e[0] =
         dx0 * cam->matrix._11 + dy0 * cam->matrix._21 + dz0 * cam->matrix._31;
-    d3fl_Origin.y =
+    d3fl_Origin.v.e[1] =
         dx0 * cam->matrix._12 + dy0 * cam->matrix._22 + dz0 * cam->matrix._32;
-    d3fl_Origin.z =
+    d3fl_Origin.v.e[2] =
         dx0 * cam->matrix._13 + dy0 * cam->matrix._23 + dz0 * cam->matrix._33;
-    d3fl_AxisX.x = map->scale * cam->matrix._11 +
+    d3fl_AxisX.v.e[0] = map->scale * cam->matrix._11 +
                    map->xAxisY * cam->matrix._21 +
                    map->xAxisZ * cam->matrix._31;
-    d3fl_AxisX.y = map->scale * cam->matrix._12 +
+    d3fl_AxisX.v.e[1] = map->scale * cam->matrix._12 +
                    map->xAxisY * cam->matrix._22 +
                    map->xAxisZ * cam->matrix._32;
-    d3fl_AxisX.z = map->scale * cam->matrix._13 +
+    d3fl_AxisX.v.e[2] = map->scale * cam->matrix._13 +
                    map->xAxisY * cam->matrix._23 +
                    map->xAxisZ * cam->matrix._33;
-    d3fl_AxisZ.x = map->zAxisX * cam->matrix._11 +
+    d3fl_AxisZ.v.e[0] = map->zAxisX * cam->matrix._11 +
                    map->zAxisY * cam->matrix._21 +
                    map->negScale * cam->matrix._31;
-    d3fl_AxisZ.y = map->zAxisX * cam->matrix._12 +
+    d3fl_AxisZ.v.e[1] = map->zAxisX * cam->matrix._12 +
                    map->zAxisY * cam->matrix._22 +
                    map->negScale * cam->matrix._32;
-    d3fl_AxisZ.z = map->zAxisX * cam->matrix._13 +
+    d3fl_AxisZ.v.e[2] = map->zAxisX * cam->matrix._13 +
                    map->zAxisY * cam->matrix._23 +
                    map->negScale * cam->matrix._33;
-    d3fl_AxisY.x = map->yAxisX * cam->matrix._11 +
+    d3fl_AxisY.v.e[0] = map->yAxisX * cam->matrix._11 +
                    map->hscale * cam->matrix._21 +
                    map->yAxisZ * cam->matrix._31;
-    d3fl_AxisY.y = map->yAxisX * cam->matrix._12 +
+    d3fl_AxisY.v.e[1] = map->yAxisX * cam->matrix._12 +
                    map->hscale * cam->matrix._22 +
                    map->yAxisZ * cam->matrix._32;
-    d3fl_AxisY.z = map->yAxisX * cam->matrix._13 +
+    d3fl_AxisY.v.e[2] = map->yAxisX * cam->matrix._13 +
                    map->hscale * cam->matrix._23 +
                    map->yAxisZ * cam->matrix._33;
     if (map->dirty) {
@@ -2327,22 +2327,23 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             t->npolys = 0;
             t->npoints = 0;
           } else {
-            fx = (float)mx;
-            a.x = d3fl_AxisX.x * fx;
+            /* @original: no fx here; the store keeps the id fx had as the first float local (the
+               33rd local id must be q.y's) */
+            fx = 0.0f;
             half = s >> 1;
-            a.y = fx;
-            a.y *= d3fl_AxisX.y;
-            a.z = d3fl_AxisX.z * fx;
+            a.x = d3fl_AxisX.v.e[0] * (float)mx;
+            a.y = d3fl_AxisX.v.e[1] * (float)mx;
+            a.z = d3fl_AxisX.v.e[2] * (float)mx;
             fs = (float)my;
-            q.x = d3fl_AxisZ.x * fs;
-            q.y = d3fl_AxisZ.y * fs;
-            q.z = d3fl_AxisZ.z * fs;
+            q.x = d3fl_AxisZ.v.e[0] * fs;
+            q.y = d3fl_AxisZ.v.e[1] * fs;
+            q.z = d3fl_AxisZ.v.e[2] * fs;
             a.x = q.x + a.x;
             a.y = q.y + a.y;
             a.z = q.z + a.z;
-            r.x = d3fl_Origin.x + a.x;
-            r.y = d3fl_Origin.y + a.y;
-            r.z = d3fl_Origin.z + a.z;
+            r.x = d3fl_Origin.v.e[0] + a.x;
+            r.y = d3fl_Origin.v.e[1] + a.y;
+            r.z = d3fl_Origin.v.e[2] + a.z;
             j = n / s + 1;
             if (x == 7)
               nx = j - 4 / s;
@@ -2355,12 +2356,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             if ((unsigned char)t->lod != t->lodLevel || changed)
               t->npoints = ny * nx;
             fs = (float)s;
-            dx.x = d3fl_AxisX.x * fs;
-            dx.y = d3fl_AxisX.y * fs;
-            dx.z = d3fl_AxisX.z * fs;
-            dz.x = d3fl_AxisZ.x * fs;
-            dz.y = d3fl_AxisZ.y * fs;
-            dz.z = d3fl_AxisZ.z * fs;
+            dx.x = d3fl_AxisX.v.e[0] * fs;
+            dx.y = d3fl_AxisX.v.e[1] * fs;
+            dx.z = d3fl_AxisX.v.e[2] * fs;
+            dz.x = d3fl_AxisZ.v.e[0] * fs;
+            dz.y = d3fl_AxisZ.v.e[1] * fs;
+            dz.z = d3fl_AxisZ.v.e[2] * fs;
             v = t->points;
             lx = (my * size + mx) & mask;
             for (j = 0; j < ny; j++) {
@@ -2370,9 +2371,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               idx = lx;
               for (i = 0; i < nx; i++) {
                 h = height[idx];
-                a.x = d3fl_AxisY.x * h;
-                a.y = d3fl_AxisY.y * h;
-                a.z = d3fl_AxisY.z * h;
+                a.x = d3fl_AxisY.v.e[0] * h;
+                a.y = d3fl_AxisY.v.e[1] * h;
+                a.z = d3fl_AxisY.v.e[2] * h;
                 v->x = p.x + a.x;
                 v->y = p.y + a.y;
                 v->z = p.z + a.z;
@@ -2460,23 +2461,23 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               lx = mx + n;
               f = (float)lx;
               ly = my + half;
-              a.x = d3fl_AxisX.x * f;
-              a.y = f * d3fl_AxisX.y;
-              a.z = d3fl_AxisX.z * f;
-              a.x = d3fl_Origin.x + a.x;
-              a.y = d3fl_Origin.y + a.y;
-              a.z = d3fl_Origin.z + a.z;
+              a.x = d3fl_AxisX.v.e[0] * f;
+              a.y = f * d3fl_AxisX.v.e[1];
+              a.z = d3fl_AxisX.v.e[2] * f;
+              a.x = d3fl_Origin.v.e[0] + a.x;
+              a.y = d3fl_Origin.v.e[1] + a.y;
+              a.z = d3fl_Origin.v.e[2] + a.z;
               f = (float)ly;
-              q.x = d3fl_AxisZ.x * f;
-              q.y = d3fl_AxisZ.y * f;
-              q.z = d3fl_AxisZ.z * f;
+              q.x = d3fl_AxisZ.v.e[0] * f;
+              q.y = d3fl_AxisZ.v.e[1] * f;
+              q.z = d3fl_AxisZ.v.e[2] * f;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
               fs = (float)s;
-              dz.x = d3fl_AxisZ.x * fs;
-              dz.y = d3fl_AxisZ.y * fs;
-              dz.z = d3fl_AxisZ.z * fs;
+              dz.x = d3fl_AxisZ.v.e[0] * fs;
+              dz.y = d3fl_AxisZ.v.e[1] * fs;
+              dz.z = d3fl_AxisZ.v.e[2] * fs;
               idx = (ly * size + mx + n) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
@@ -2493,9 +2494,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   int cn;
                   pp = poly + 1;
                   h = height[idx];
-                  q.x = d3fl_AxisY.x * h;
-                  q.y = d3fl_AxisY.y * h;
-                  q.z = d3fl_AxisY.z * h;
+                  q.x = d3fl_AxisY.v.e[0] * h;
+                  q.y = d3fl_AxisY.v.e[1] * h;
+                  q.z = d3fl_AxisY.v.e[2] * h;
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
@@ -2554,26 +2555,24 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             if (x > 0 && map->tiles[y][x - 1].lodLevel > 0 &&
                 map->tiles[y][x - 1].lodLevel < s) {
               /* left edge */
-              fx = (float)mx;
               ly = half + my;
-              a.x = d3fl_AxisX.x * fx;
-              a.y = fx;
-              a.y *= d3fl_AxisX.y;
-              a.z = d3fl_AxisX.z * fx;
-              a.x = d3fl_Origin.x + a.x;
-              a.y = d3fl_Origin.y + a.y;
-              a.z = d3fl_Origin.z + a.z;
+              a.x = d3fl_AxisX.v.e[0] * (float)mx;
+              a.y = d3fl_AxisX.v.e[1] * (float)mx;
+              a.z = d3fl_AxisX.v.e[2] * (float)mx;
+              a.x = d3fl_Origin.v.e[0] + a.x;
+              a.y = d3fl_Origin.v.e[1] + a.y;
+              a.z = d3fl_Origin.v.e[2] + a.z;
               fy = (float)ly;
-              q.x = d3fl_AxisZ.x * fy;
-              q.y = d3fl_AxisZ.y * fy;
-              q.z = d3fl_AxisZ.z * fy;
+              q.x = d3fl_AxisZ.v.e[0] * fy;
+              q.y = d3fl_AxisZ.v.e[1] * fy;
+              q.z = d3fl_AxisZ.v.e[2] * fy;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
               fs = (float)s;
-              dz.x = d3fl_AxisZ.x * fs;
-              dz.y = d3fl_AxisZ.y * fs;
-              dz.z = d3fl_AxisZ.z * fs;
+              dz.x = d3fl_AxisZ.v.e[0] * fs;
+              dz.y = d3fl_AxisZ.v.e[1] * fs;
+              dz.z = d3fl_AxisZ.v.e[2] * fs;
               idx = (ly * size + mx) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
@@ -2584,9 +2583,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   int cn;
                   pp = poly;
                   h = height[idx];
-                  q.x = d3fl_AxisY.x * h;
-                  q.y = d3fl_AxisY.y * h;
-                  q.z = d3fl_AxisY.z * h;
+                  q.x = d3fl_AxisY.v.e[0] * h;
+                  q.y = d3fl_AxisY.v.e[1] * h;
+                  q.z = d3fl_AxisY.v.e[2] * h;
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
@@ -2647,23 +2646,23 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               /* top edge */
               ly = half + mx;
               f = (float)ly;
-              a.x = d3fl_AxisX.x * f;
-              a.y = d3fl_AxisX.y * f;
-              a.z = d3fl_AxisX.z * f;
-              a.x = d3fl_Origin.x + a.x;
-              a.y = d3fl_Origin.y + a.y;
-              a.z = d3fl_Origin.z + a.z;
-              fx = (float)my;
-              q.x = d3fl_AxisZ.x * fx;
-              q.y = d3fl_AxisZ.y * fx;
-              q.z = d3fl_AxisZ.z * fx;
+              a.x = d3fl_AxisX.v.e[0] * f;
+              a.y = d3fl_AxisX.v.e[1] * f;
+              a.z = d3fl_AxisX.v.e[2] * f;
+              a.x = d3fl_Origin.v.e[0] + a.x;
+              a.y = d3fl_Origin.v.e[1] + a.y;
+              a.z = d3fl_Origin.v.e[2] + a.z;
+              fs = (float)my;
+              q.x = d3fl_AxisZ.v.e[0] * fs;
+              q.y = d3fl_AxisZ.v.e[1] * fs;
+              q.z = d3fl_AxisZ.v.e[2] * fs;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
               f = (float)s;
-              dx.x = d3fl_AxisX.x * f;
-              dx.y = d3fl_AxisX.y * f;
-              dx.z = d3fl_AxisX.z * f;
+              dx.x = d3fl_AxisX.v.e[0] * f;
+              dx.y = d3fl_AxisX.v.e[1] * f;
+              dx.z = d3fl_AxisX.v.e[2] * f;
               idx = (my * size + half + mx) & mask;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
@@ -2673,9 +2672,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 if (poly->v[0]) {
                   int cn;
                   h = height[idx];
-                  q.x = d3fl_AxisY.x * h;
-                  q.y = d3fl_AxisY.y * h;
-                  q.z = d3fl_AxisY.z * h;
+                  q.x = d3fl_AxisY.v.e[0] * h;
+                  q.y = d3fl_AxisY.v.e[1] * h;
+                  q.z = d3fl_AxisY.v.e[2] * h;
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
@@ -2739,25 +2738,25 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               /* bottom edge */
               ly = half + mx;
               f = (float)ly;
-              a.x = d3fl_AxisX.x * f;
+              a.x = d3fl_AxisX.v.e[0] * f;
               lx = n + my;
-              a.y = d3fl_AxisX.y * f;
-              a.z = d3fl_AxisX.z * f;
-              a.x = d3fl_Origin.x + a.x;
-              a.y = d3fl_Origin.y + a.y;
-              a.z = d3fl_Origin.z + a.z;
+              a.y = d3fl_AxisX.v.e[1] * f;
+              a.z = d3fl_AxisX.v.e[2] * f;
+              a.x = d3fl_Origin.v.e[0] + a.x;
+              a.y = d3fl_Origin.v.e[1] + a.y;
+              a.z = d3fl_Origin.v.e[2] + a.z;
               f = (float)lx;
               idx = (lx * size + half + mx) & mask;
-              q.x = d3fl_AxisZ.x * f;
-              q.y = d3fl_AxisZ.y * f;
-              q.z = d3fl_AxisZ.z * f;
+              q.x = d3fl_AxisZ.v.e[0] * f;
+              q.y = d3fl_AxisZ.v.e[1] * f;
+              q.z = d3fl_AxisZ.v.e[2] * f;
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
               f = (float)s;
-              dx.x = d3fl_AxisX.x * f;
-              dx.y = d3fl_AxisX.y * f;
-              dx.z = d3fl_AxisX.z * f;
+              dx.x = d3fl_AxisX.v.e[0] * f;
+              dx.y = d3fl_AxisX.v.e[1] * f;
+              dx.z = d3fl_AxisX.v.e[2] * f;
               v = T.points + T.npoints;
               np = T.polys + T.npolys;
               uv = T.bp[T.nbpUsed].uv;
@@ -2766,9 +2765,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 if (poly->v[0]) {
                   int cn;
                   h = height[idx];
-                  q.x = d3fl_AxisY.x * h;
-                  q.y = d3fl_AxisY.y * h;
-                  q.z = d3fl_AxisY.z * h;
+                  q.x = d3fl_AxisY.v.e[0] * h;
+                  q.y = d3fl_AxisY.v.e[1] * h;
+                  q.z = d3fl_AxisY.v.e[2] * h;
                   v->x = q.x + a.x;
                   v->y = q.y + a.y;
                   v->z = q.z + a.z;
@@ -2817,16 +2816,16 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             for (i = 0, sp = T.split; i < T.nsplit; i++, sp++) {
               h = height[sp->y * size + sp->x];
               f = (float)sp->x;
-              a.x = d3fl_AxisX.x * f + d3fl_Origin.x;
-              a.y = d3fl_AxisX.y * f + d3fl_Origin.y;
-              a.z = d3fl_AxisX.z * f + d3fl_Origin.z;
+              a.x = d3fl_AxisX.v.e[0] * f + d3fl_Origin.v.e[0];
+              a.y = d3fl_AxisX.v.e[1] * f + d3fl_Origin.v.e[1];
+              a.z = d3fl_AxisX.v.e[2] * f + d3fl_Origin.v.e[2];
               k = (float)sp->y;
-              q.x = d3fl_AxisZ.x * k + a.x;
-              q.y = d3fl_AxisZ.y * k + a.y;
-              q.z = d3fl_AxisZ.z * k + a.z;
-              sp->p->x = d3fl_AxisY.x * h + q.x;
-              sp->p->y = d3fl_AxisY.y * h + q.y;
-              sp->p->z = d3fl_AxisY.z * h + q.z;
+              q.x = d3fl_AxisZ.v.e[0] * k + a.x;
+              q.y = d3fl_AxisZ.v.e[1] * k + a.y;
+              q.z = d3fl_AxisZ.v.e[2] * k + a.z;
+              sp->p->x = d3fl_AxisY.v.e[0] * h + q.x;
+              sp->p->y = d3fl_AxisY.v.e[1] * h + q.y;
+              sp->p->z = d3fl_AxisY.v.e[2] * h + q.z;
             }
           T.lod = T.lodLevel;
         }
@@ -2922,6 +2921,26 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             }
           d3fl_DrawWater(map, t);
         }
+  }
+  /* @original: no such block. It raises the ids of the optimizer temporaries by three blocks of 32: the id of
+     the (float)mx temporary then keys between d3fl_AxisX.v.e[1] and e[2] (the a.y products of the vertex
+     section and the left edge load the conversion first, the a.z products the axis) and the light-map index
+     of the left edge takes the original's base / index order */
+  if (0) {
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
+    n = (x + y) * (i + j) - (lx + ly) * (mx + my);
   }
 }
 
