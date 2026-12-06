@@ -10110,6 +10110,34 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   (c2trace `RESTRICT .. byte pressure`) leaves esi / edi to all but the first assigned, so the original's
   eax / esi / edi is the assignment order (priority, tie: earlier definition first) and v0's two extra
   references (prio 352 against 256) put it first in ours.
+  Solved (1116 -> 1096): the flags byte changed IN PLACE in each arm (`poly->flags |= 0x40;` / `&= 0x7f;` /
+  `&= 0xbf;`, no `fl = poly->flags` local). The CSE temporary of the byte then has a read-modify-write per arm
+  (prio 464 against v0's 352; the named local had 160), takes edx first, and the byte pressure leaves esi to v0.
+- **One product of three `G.c * conv` loads the conversion first, its neighbours the global: the conversion is
+  inline and its CSE temporary's id keys between two globals** (d3fl_Draw vertex section / left edge, 1096 ->
+  1092; `fld st(1); fmul [AxisX.y]` between `fld [AxisX.x]; fmul st,st(1)` and `fld [AxisX.z]; fmul st,st(2)`).
+  No local can do that: a local's key is below every global (first 32 local ids) or above (later blocks), and a
+  copy statement (`a.y = fx; a.y *= G.y;`) leaves a value-copy node (op 263) that moves an 81-node region cut.
+  A CSE temporary's key is `(id << 6) & 0xffff`, a global's `id << 5`: the temporary sorts between two globals
+  for ONE id in 1024 (a tie keeps the source order). What sets the three numbers:
+  - the globals' ids: a struct FIELD of a global takes two ids, an INDEX access one (`G.v.e[1]`, a float array;
+    `((float *)&G)[1]` too); the code is the same. Fifteen colour components as fields fill the first global id
+    block (0x20..0x3f) and push the axes to 0x80 + (keys 0x1000 +); as index accesses the axes stay in the
+    first block. A struct copy (`*(D3VECTOR *)&a = *(D3VECTOR *)&b`, three `mov` pairs as three float copies)
+    counts differently again.
+  - the optimizer's first id = 32 * (id blocks of C1 temporaries + locals + globals): `c2ids --acct`. Index
+    spellings add expression operators (three blocks here); a dead `if (0) { .. }` block at the function end
+    adds blocks without code or value numbers (about 6.6 statements `n = x + y + i + j;` per block).
+  - the conversion's rank among the value numbers (`c2ids --vn`, in IL order): a statement moved in front of it
+    (`half = s >> 1;`) is +1, a difference through double (`d = (float)((double)a - b);`) +4, both without
+    code; a dead store adds none.
+  Method: get the wanted id from the keys (`c2ids --line N --keys`, phase `before 27dc5`), then sweep dead
+  statements over one period (32 blocks) with `dcp try` and read which other sums flip: the strength-reduction
+  temporaries (ids behind all value numbers) have their own window (here 132..204 ids above the old tree, the
+  same shift that turned `mov cl,[esi+edx]` into the original's `[edx+esi]`), and the solution is the spelling
+  whose conversion id falls into it. Removing a local's early use shifts every later local id: keep the 33rd
+  local id where it was (here q.y; a dead store `fx = 0.0f;` in the removed local's place), else the sums of
+  locals against globals flip far away (23 instructions in the queue pass).
 
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
