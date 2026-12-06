@@ -7,6 +7,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include <windows.h>
 #include <d3d.h>
@@ -281,6 +282,19 @@ int chc_PlayAnimationScript(CHARACTER **ch, char **name, int *n, int *frame,
   if (evt_Cur->mode == 1)
     evt_Cur->waitfn = chc_PlayAnimationScript;
   return 0;
+}
+/* unlinked, removed by /OPT:REF: the first atof and errno of the game (LIBC's atof.obj and crt0dat.obj, loaded
+   right after chc's strncpy, before d3_tools' chkstk): the number in a script's text argument, def when atof
+   overflows */
+
+float chc_ArgFloat(char *s, float def) {
+  double v;
+
+  errno = 0;
+  v = atof(s);
+  if (errno != 0)
+    return def;
+  return (float)v;
 }
 /* 0x40c1d0, the same with an int argument for the script */
 

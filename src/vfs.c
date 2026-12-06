@@ -607,6 +607,14 @@ void vfs_FreeDir(VFSDIR *d) {
     d = next;
   }
 }
+/* unlinked, removed by /OPT:REF: the first toupper of vfs (LIBC's toupper.obj, loaded after vfs' qsort, before
+   findfile.obj): the drive number (A: 0) of a path with a drive letter, -1 without one */
+
+int vfs_DriveOf(char *path) {
+  if (path[0] == 0 || path[1] != ':')
+    return -1;
+  return toupper(path[0]) - 'A';
+}
 /* 0x4302e0, creates the real directories of a path, one level at a time. */
 
 char vfs_MakeDirs(char *name, VFSDIR *root) {
@@ -647,6 +655,22 @@ char vfs_MakeDirs(char *name, VFSDIR *root) {
     }
   }
   return 1;
+}
+/* unlinked, removed by /OPT:REF: the game's remove call (LIBC's unlink.obj, which loads dosmap.obj where the
+   original has it, right after toupper's a_map.obj): deletes the real file path; 1 when it is gone */
+
+int vfs_RemoveFile(char *path) {
+  return remove(path) == 0;
+}
+/* unlinked, removed by /OPT:REF: the game's perror call (LIBC's perror.obj, whose text /OPT:REF drops: it loads
+   syserr.obj, the error texts _sys_errlist / _sys_nerr the original holds with no reader, right after
+   dosmap.obj): vfs_MakeDirs, reporting a failure on stderr */
+
+char vfs_MakeDirsReport(char *name, VFSDIR *root) {
+  if (vfs_MakeDirs(name, root))
+    return 1;
+  perror(name);
+  return 0;
 }
 /* 0x430470, opens a file of the directory tree. mode: R read (default), W write, B binary (default), T text,
    Z gzip (default), N plain. Files inside zip archives can only be read, and only in binary mode. Every step that can fail

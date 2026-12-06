@@ -4,6 +4,7 @@
    Functions are kept in their original order. Names are ours.
    unit of rea 8cef7d5b (src/game/udp.c); boundaries in decl/text.dcl */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <winsock2.h>
 #include "udp.h"
@@ -149,4 +150,17 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   closesocket(s);
   WSACleanup();
   return n;
+}
+/* unlinked, removed by /OPT:REF: the first rand call of the game (LIBC's rand.obj, loaded after udp's fprintf,
+   before ch's sprintf): broadcasts a server query (type 0, version 4) tagged with a random number the answers
+   carry back */
+
+void udp_Query(void) {
+  UDPINFO4 q;
+
+  q.type = 0;
+  q.version = 4;
+  q.magic = 0x6a;
+  *(int *)q.data = rand();
+  udp_Send((char *)&q, 10);
 }
