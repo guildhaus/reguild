@@ -2462,8 +2462,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               f = (float)lx;
               ly = my + half;
               a.x = d3fl_AxisX.x * f;
-              a.y = f;
-              a.y *= d3fl_AxisX.y;
+              a.y = f * d3fl_AxisX.y;
               a.z = d3fl_AxisX.z * f;
               a.x = d3fl_Origin.x + a.x;
               a.y = d3fl_Origin.y + a.y;
