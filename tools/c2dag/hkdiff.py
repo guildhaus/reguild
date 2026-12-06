@@ -28,6 +28,12 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           earlier instruction with opcode back (hex).
   C2POP=name:k[:nth], C2POPAT=...  drop k records from the candidate free stack at the nth ASSIGN of name (reload
                           order / record ids).
+  C2CNTSUB=op@line:k      the pressure count (FUN_10708af7: live registers + block temps + max(defs, uses)) of the
+                          k-th distinct instruction with opcode op (hex) at source line `line` is one lower
+                          while it has two unassigned uses and fewer than two defs: shows what the code would
+                          be if one of the two operands were a memory operand (no mark at total 6).
+  C2TRACE_CNT=op[@line]   prints that count per assignment: `T   CNT op .. total T of N regs R temps P defs D
+                          uses U marked M` and one `T     use kK NAME ..` line per counted operand.
   C2TRACE_IDS / C2TRACE_IDSV / C2TRACE_LOADS / C2TRACE_INS / C2TRACE_SITE ...: extra trace lines, see c2trace.c.
 The probe separates "priority / preference" from "the IL uses another value" in one step: find the deltas that
 give the original, then map them to source (notes/vc6-matching.md).

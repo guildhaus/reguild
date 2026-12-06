@@ -338,6 +338,43 @@ static void __cdecl hMark(unsigned long *r)
     fprintf(out, "T   SPLITMARK before instr op %lx line %d", IsBadReadPtr(t, 0x24) ? 0 : U32(t, 4), IsBadReadPtr(t, 0x24) ? 0 : (int)*(short *)((char *)t + 0x10));
     pset("live", (void *)r[6], 0); pset("processed", *(void **)(r[4] + 4), 0); pset("extra", *(void **)(r[4] + 8), 0); fprintf(out, "\n"); fflush(out);
 }
+/* C2TRACE_CNT=op[@line] (hex op, e.g. c1): the pressure count of FUN_10708af7 at every instruction of that op (0x10709490):
+   total = live registers (+1 while the candidate itself is live) + live block temporaries + max(defs, uses) of
+   unassigned operands, against the register count; a mark is set when total >= nregs */
+static void __cdecl hCnt(unsigned long *r)
+{
+    void *t = (void *)r[5]; const char *h = getenv("C2TRACE_CNT"); unsigned long *sp = (unsigned long *)r[4];
+    {   /* C2CNTSUB=op@line:k  the k-th distinct instruction of that op and line (1-based, in the order the counts
+           first reach them) counts one operand fewer while it has two uses (as if one were a memory operand) */
+        const char *hs = getenv("C2CNTSUB");
+        if (hs && trOn() && !IsBadReadPtr(t, 0x24) && U32(t, 4) == strtoul(hs, 0, 16) && strchr(hs, '@') && strchr(hs, ':')
+            && atoi(strchr(hs, '@') + 1) == (int)*(short *)((char *)t + 0x10)) {
+            static void *seen[64]; static int ns = 0; static void *lf = 0; void *cf = *(void **)((char *)real + 0xad730);
+            int i;
+            if (cf != lf) { ns = 0; lf = cf; }
+            for (i = 0; i < ns && seen[i] != t; i++) ;
+            if (i == ns && ns < 64) seen[ns++] = t;
+            if (i + 1 == atoi(strchr(hs, ':') + 1) && (long)sp[0x24 / 4] == 2 && (long)sp[0x14 / 4] < 2) r[8] -= 1;
+        }
+    }
+    if (!trOn() || !h || IsBadReadPtr(t, 0x24)) return;
+    if (U32(t, 4) != strtoul(h, 0, 16)) return;
+    if (strchr(h, '@') && atoi(strchr(h, '@') + 1) != (int)*(short *)((char *)t + 0x10)) return;
+    fprintf(out, "T   CNT op %lx line %d total %ld of %ld regs %ld temps %ld defs %ld uses %ld marked %d\n", U32(t, 4),
+            (int)*(short *)((char *)t + 0x10), (long)r[8], (long)r[3], (long)sp[0x18 / 4], (long)sp[0x40 / 4],
+            (long)sp[0x14 / 4], (long)sp[0x24 / 4], U8(t, 0x12) & 1);
+    {   /* the use operands: kind, the symbol's type (+4), register (+0x10), the own symbol's kind (+0x14 -> +4) */
+        void *o; int g;
+        for (o = PTR(t, 0x1c), g = 0; o && !IsBadReadPtr(o, 0x1c) && g < 12; o = PTR(o, 0), g++) {
+            void *sy = PTR(o, 0x18), *ow = PTR(o, 0x14); char cb[160]; cb[0] = 0;
+            if (U8(o, 8) == 1 && sy && !IsBadReadPtr(sy, 0x20) && U8(sy, 4) == 2) cname(sy, cb);
+            fprintf(out, "T     use k%x %s ty %d reg %lx own %d fl %02x.%02x cls %x\n", U8(o, 8), cb,
+                    (sy && !IsBadReadPtr(sy, 0x20)) ? U8(sy, 4) : -1, (sy && !IsBadReadPtr(sy, 0x20)) ? U32(sy, 0x10) : 0,
+                    (ow && !IsBadReadPtr(ow, 0x20)) ? U8(ow, 4) : -1, U8(o, 0x10), U8(o, 0x11), (unsigned)(*(unsigned short *)((char *)o + 10) >> 12));
+        }
+    }
+    fflush(out);
+}
 static void __cdecl hIns(unsigned long *r) {
     if (!trOn()) return;
     {   /* C2HACKQ=N:delta[,N:delta]  the Nth queue insert of the function (1-based) gets delta */
@@ -1125,6 +1162,7 @@ static void install(void)
                         { static const unsigned char tw[] = { 0xf6, 0x43, 0x09, 0x01, 0x8b, 0x53, 0x0c }; midhook(0x30789, 7, hKeyWalk, tw); } }
                     if (getenv("C2TRACE_DEL")) { static const unsigned char td[] = { 0x8b, 0x41, 0x0c, 0x8b, 0x11 }; midhook(0x2ae5, 5, hDel, td); }
                     if (!getenv("C2TRACE_LITE")) midhook(0x44000, 6, hMark, t6);
+                    if (getenv("C2TRACE_CNT") || getenv("C2CNTSUB")) { static const unsigned char tq[] = { 0x3b, 0xc5, 0x89, 0x4c, 0x24, 0x58 }; midhook(0x9490, 6, hCnt, tq); }
                     midhook(0x8a6e, 6, hIns, t7);
                     if (!getenv("C2TRACE_LITE")) midhook(0x7496c, 6, hFwd, t8);
                     if (!getenv("C2TRACE_LITE")) midhook(0x6fe32, 5, hFe32, t9);
