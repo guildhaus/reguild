@@ -1721,6 +1721,18 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   d3_EndScene();
 }
 
+/* unlinked, removed by /OPT:REF: the first user of the doubles 255.0 and 0.002 (d3_tools' literals between
+   d3t_UpdateSnow's and d3t_EmitterCB's; their first surviving users are d3_engine / ai): the alpha 0..255 of an
+   effect fading in over 500 ms since start */
+
+unsigned char d3t_FadeInAlpha(unsigned long start) {
+  double a;
+
+  a = (int)(d3_Time - start) * 0.002;
+  if (a > 1.0)
+    a = 1.0;
+  return (unsigned char)(a * 255.0);
+}
 /* Random value in [-r, r]. The inner cast keeps the 1/RAND_MAX multiply ahead of (r + r). */
 #define D3T_RAND(r) ((float)((float)rand() / RAND_MAX) * ((r) + (r)) - (r))
 
@@ -1841,6 +1853,19 @@ D3PARTSYS *d3t_CreateEmitter(D3OBJECT *obj, char *tex, char flag,
     }
   }
   return ps;
+}
+/* unlinked, removed by /OPT:REF: the first user of 0.59f, 4.0f, 1.5f and the doubles 4.0, 0.25, 2/7 (d3_tools'
+   literals between d3t_EmitterCB's and d3t_BloodCB's; their first surviving users are d3_interface, am,
+   d3t_BloodCB, d3t_EarthCB, d3_light, cm_AddFighter): scales an emitter's effect parameters (d3t_CreateEmitter's
+   a..d, the flake size and the bounce radius) by f */
+
+void d3t_ScaleEmitter(D3PARTSYS *ps, float f) {
+  ps->v10.x = (float)(ps->v10.x * f * 0.2857142857142857);
+  ps->v10.y = (float)(ps->v10.y * f * 0.25);
+  ps->v10.w = (float)(ps->v10.w * f * 4.0);
+  ps->size = ps->size * f * 1.5f;
+  ps->v00.w = ps->v00.w * f * 4.0f;
+  ps->v10.z = ps->v10.z * 0.59f;
 }
 /* 0x415bb0, callback of d3t_CreateBlood */
 

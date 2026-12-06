@@ -485,7 +485,7 @@ void d3sndw_Update(void) {
   /* the k * k of the camera's own region (k = 0): the original's fmul reads VC6's pooled 0.0f
      (0x5eb788), a literal; written as the literal VC6 swaps two reloads at the probe loop's latch (4 ins, the
      declaration set does not move it), any float object in memory gives byte. Ours is this static. */
-  static const float zero = 0.0f;
+  static float zero = 0.0f;
   float dist;
   int slot;
   int nfound;
