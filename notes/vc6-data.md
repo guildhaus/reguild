@@ -812,6 +812,26 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   in the original) and the .text / .data sizes owned by those slices; the Rich header (15 vs 12 entries, hence
   e_lfanew 0x118 vs 0x108) stays different.
 
+### Whole-exe: LINK with VC6 LIBC qsort
+- **Toolchain** `C:\Tools\MSVC600-SP5PP-qsort` (s17; rebuild: `python tools/toolchain/build_lnkcrt.py`, README beside
+  it): a copy of MSVC600-SP5PP whose LINK.EXE imports from `LNKCRT.dll` instead of `MSVCRT.dll` (3 bytes at file
+  0x68cac, PE checksum 0). LNKCRT.dll beside it exports qsort = LIBC.LIB's qsort.obj, byte-identical, and forwards
+  LINK's 114 other MSVCRT imports to msvcrt. CL, C1, C2 and every library are the original files. LIB / DUMPBIN /
+  EDITBIN are stubs that run this LINK (the `lib /DEF` output is unchanged).
+- **LINK's qsort calls** (trace DLL, whole exe): 0x40f630 x2 (INT / IAT, n 225), 0x4337f0 (ICF, n 5074) and
+  0x464ce0 (generic sorted-symbol array keyed on sym+0x18, n 12760; the map's order of symbols that share an
+  address). MSPDB60.DLL imports qsort too, but it keeps msvcrt's (PDB only, and our link has no /DEBUG).
+- **Result on the current link.rsp** (stock relink = dcp's exe up to the time stamp): the ICF survivors are
+  d3io_NoopCallback (0x44ee70) and ai_MsgNoOp (0x4b7120), as the earlier prediction said. ai_AlwaysTrue stays
+  d3e_NoHandler and sv_ReturnZero becomes an ai upgrade Exec stub instead of evtc_Print. Stock gives
+  cm_SceneNothing / evtc_Print / d3e_NoHandler / tr_static_init. Functions at their original address 147 -> 792,
+  order pairs 4 -> 2, .text bytes differing from the original 1,885,698 -> 1,692,964. The IAT doesn't improve: of the
+  212 IAT entries, 10 -> 16 are at the original's index and the LCS falls 74 -> 53. That is expected, because
+  without the original's hidden (dropped) imports and library set the array isn't the original's, and its order
+  is a function of the whole array.
+- **Python port** `imports/qs.py`'s `qsort` (VC6 qsort.c: middle pivot, CUTOFF 8, shortsort = max selection)
+  equals LIBC's qsort on 300 random key arrays (n 2..5074, many ties). Use it, or the trace DLL, to simulate.
+
 ### Whole-exe: the common area order (LINK's rule)
 - **No sort is involved** (LINK.EXE 6.00.8447 read with Ghidra): a module's symbol pass (0x461b20) prepends every
   COMM symbol it is the first to see (extern neither defined nor common yet) to the module's common list (pmod+0x54,
