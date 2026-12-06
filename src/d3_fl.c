@@ -2417,6 +2417,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[1].v[2] = v1;
                     poly[0].uv = (float *)((char *)d3fl_Jitter + jit);
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 6;
+                    /* the step and the count stand in each arm (VC6 merges the two tails into one): the arm
+                       blocks then reference t as well, which lifts the priority of the v0 / v1 pointers above
+                       the right edge's idx; their third callee-saved register at the call splits size here
+                       before the edge loops are allocated */
+                    poly += 2;
+                    t->npolys += 2;
                   } else {
                     poly[0].v[1] = v1 + 1;
                     poly[0].flip |= 1;
@@ -2427,9 +2433,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[1].v[0] = v0;
                     poly[0].uv = (float *)((char *)d3fl_Jitter + jit) + 12;
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 18;
+                    poly += 2;
+                    t->npolys += 2;
                   }
-                  poly += 2;
-                  t->npolys += 2;
                 }
                 idx += map->size / s;
               }
@@ -2483,12 +2489,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               np = T.polys + T.npolys;
               uv = T.bp->uv;
               poly = T.polys + (nx - 2) * 2;
-              /* @original: no reload of size here (mov ebx,[map]; mov ebx,[ebx]; mov [size],ebx are three
-                 instructions too many). Stand-in for an unknown cause: with a definition of size inside this
-                 block size is no live register candidate at the preheader's s * size, idx's pressure mark
-                 there is gone and poly / ny - 1 / mx / v get the original's registers through guard,
-                 preheader and loop. */
-              size = map->size;
               for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2) {
                 if (poly->v[0]) {
                   int cn;
