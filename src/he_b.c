@@ -1523,6 +1523,11 @@ int he_ConstructionStage(AIJOB *ev) {
   return best;
 }
 
+const unsigned int he_MeetingKinds[2] = {
+    0x807c4116, 1}; /* 0x5eec48, the 64-bit building kind mask of MEETING_KINDS_LO / _HI as {low, high}
+                       (he_SpreadMeetingDisease tests its halves as immediates, no instruction reads the object);
+                       he_b's only named .rdata datum, before its literals (after he's last literal 1850.0f) */
+
 /* 0x627e98, the construction models of the building types (he_b.c's he_CreateConstruction): the types of each record, then
    its scaffolding model; the record with type 0 ends the table and names the model for the types not listed */
 HEBLDMODEL he_BuildingModels[37] = {

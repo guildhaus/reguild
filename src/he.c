@@ -1562,6 +1562,12 @@ void he_TopUpCharMoney(void) {
 const float he_FounderOdds[5] = {
     4.0f, 3.0f, 2.5f, 1.5f,
     1.0f}; /* 0x5eebc4, the odds of a founder by the difficulty: x / (x + odds) (he_SpawnFounders, its only reader; first in he.c's .rdata literals) */
+const unsigned int he_ReaperKinds[2] = {
+    0x807c4110, 1}; /* 0x5eebd8, the 64-bit building kind mask of the reaper's search as {low, high} (4-aligned: an
+                       __int64 would 8-align he's .rdata, whose he_FounderOdds starts at 4 mod 8): he_StartReaper /
+                       he_RunReaper test its halves as immediates (`lo & 0x807c4110 || hi & 1`), no instruction
+                       reads the object (the {low, high} form of lcmap.c's ai_BuildingTypeMasks); a named datum
+                       after he_FounderOdds, before he's literals */
 
 /* he's .data block (0x625708..0x626680, then its strings): the event search filter and bar state, the ambush
    spots ai.c reads, the event names cm.c reads (the block's object owns them) */
