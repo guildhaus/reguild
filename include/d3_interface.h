@@ -11,7 +11,7 @@ struct VFSFILE;
 
 extern float
     d3if_Gray; /* 0x5fcc74, 0.3 r + 0.59 g + 0.11 b of the ambient colour */
-extern D3VECTOR d3_AmbientColor; /* 0x5fcc78, the ambient colour (r, g, b) */
+extern D3VECTOR4 d3_AmbientColor; /* 0x5fcc78, the ambient colour (r, g, b) */
 extern D3FOGSET
     d3if_Fog[6]; /* 0xfba960, the fog sets of the current light set */
 extern D3LIGHTSET d3if_Levels[7]; /* 0xfba9c0, the day-time light sets */

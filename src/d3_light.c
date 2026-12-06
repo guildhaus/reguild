@@ -770,8 +770,9 @@ unsigned int d3_LightKeyBudgetVisible =
     512; /* 0x5fcc70, the same for the visible lights */
 float d3if_Gray =
     200.0f; /* 0x5fcc74, 0.3 r + 0.59 g + 0.11 b of the ambient colour */
-D3VECTOR d3_AmbientColor = {
-    200.0f, 200.0f, 200.0f}; /* 0x5fcc78, the ambient colour (r, g, b) */
+D3VECTOR4 d3_AmbientColor = {
+    200.0f, 200.0f, 200.0f, 0.0f}; /* 0x5fcc78, the ambient colour (r, g, b; the engine's 16-byte vector: its
+                                      zero w is the 4 bytes before d3_light's strings) */
 int d3_Busy = 0; /* 0x633b04, nesting guard of d3_Render/d3_Animate */
 unsigned int d3_LightKeysCulled =
     0; /* 0x633b08, light keys this frame spent on culled lights */
