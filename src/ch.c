@@ -149,6 +149,23 @@ struct D3SM *ch_GetSceneHMap(D3SCENE *scene) {
   }
   return h;
 }
+/* unlinked, removed by /OPT:REF: the first user of 1.0f in ch's literal pool (the pool starts 1.0f, 255.0f, then
+   ch_UpdateFades' 0.0f / 0.02f; ch_UpdateFades alone puts 1.0f behind 0.0f): sets the alpha of a character, its
+   transport and low-poly body; a = 0..1 */
+
+void ch_SetAlpha(CHARACTER *ch, float a) {
+  D3TEXFLAGS f;
+
+  memset(&f, 0, sizeof(f));
+  f.b[2] &= 0xfe;
+  f.b[0] = (unsigned char)(a * 255.0f);
+  d3_SetObjectAlpha(ch->obj, ch->obj->info, f);
+  if (ch->transport)
+    d3_SetObjectAlpha(ch->transport->obj, ch->transport->obj->info, f);
+  if (ch->lowPolyBody)
+    d3_SetObjectAlpha(ch->lowPolyBody, ch->lowPolyBody->info, f);
+  ch->flags.fading = a < 1.0f;
+}
 /* 0x4022e0, fades characters in or out over 50 time units */
 
 void ch_UpdateFades(void) {
@@ -239,6 +256,24 @@ void ch_SetPos(CHARACTER *ch, D3VECTOR *pos, int relight) {
   }
   if (ch->lowPolyBody)
     ch_UpdateLowPoly(ch);
+}
+/* unlinked, removed by /OPT:REF: the first user of 3.0f in ch's literal pool (between ch_UpdateFades' and
+   ch_UpdateLowPoly's literals; ch_PlaceTransport is the first surviving user): moves a character to (x, z) on the
+   ground of its scene, 3 units above the height map as ch_PlaceOnGround puts it */
+
+void ch_SetPosXZ(CHARACTER *ch, float x, float z) {
+  D3SM *h;
+  D3VECTOR pos;
+  int cx, cz;
+  float y;
+
+  pos.x = x;
+  pos.y = ch->obj->pos.y;
+  pos.z = z;
+  h = ch_GetHMap(ch);
+  if (h && d3_GetHeightAt(h, &pos, &cx, &cz, &y))
+    pos.y = y + 3.0f;
+  ch_SetPos(ch, &pos, 1);
 }
 /* 0x402640, puts the character at the object's position, turned the way the object faces */
 
@@ -2069,6 +2104,14 @@ int ch_DropObject1(CHARACTER *ch, char *name, char *obj, int frame) {
   else
     a->u.obj.name2[0] = 0;
   return 1;
+}
+/* unlinked, removed by /OPT:REF: the first user of 0.4f in ch's literal pool (after ch_GetCamera's 15.0, before
+   ch_ActTurnTo's 57.29578f; ch_WalkRotate is the first surviving user): slows the character's walk animation down
+   to the lowest speed scale */
+
+void ch_SlowDown(CHARACTER *ch) {
+  if (ch->speedScale > 0.4f)
+    ch->speedScale = 0.4f;
 }
 /* 0x406210, action callback: turns towards the object args[0] */
 
