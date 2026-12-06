@@ -10066,6 +10066,19 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   packs into the dead base's slot when no other temp took it first; in d3fl_Draw's edge loops ours spills the
   light byte into ly's slot, the `ly + j * s` IV gets a slot of its own and the frame is 4 bytes bigger. The
   frame follows the body's register allocation there; do not chase it with declarations.
+- **The zero high halves of unsigned -> float conversions are pieces of ONE candidate (const#0): which stores
+  share an `xor r,r` tells the statement order** (d3fl_Draw bottom edge, 1201 -> 1184 ins): each `(float)u`
+  stores `lo = u; hi = 0` into a qword temp; inside a block the zero is one piece from its first to its last
+  reference that still has a free register, an immediate where it has none. Bottom edge original: first
+  conversion `mov [hi],0`, then `add edx,edi; xor edi,edi` and the 2nd / 3rd high halves from edi; ours had
+  `xor eax,eax` behind the index computation. Cause: `idx = (lx * size + ..) & mask;` stood in FRONT of
+  `f = (float)lx;`, so lx lived past idx's definition in its own register (edi) and the zero had to wait for
+  eax. With idx BEHIND the conversion lx dies in idx's first copy, takes idx's register (prefs edi:1 edx:1, the
+  tie goes to edx: score ties resolve eax, ecx, edx, esi, edi, ebx) and edi is free for the zero from the sum
+  on. Read it the other way round too: a zero register that covers conversions k..n and not the first ones
+  means no register was free before conversion k (right edge of the same function, open: the zero's edx range
+  lies between `ly = my + half` and idx, ly must then sit in my's edi although the same tie gives it edx).
+  c2trace: `--split 'const#0'` shows the piece (`const#0#N lines ..`) and its CUT lines.
 
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
