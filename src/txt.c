@@ -77,6 +77,28 @@ void txt_TrimRight(char *s) {
     }
   }
 }
+/* unlinked, removed by /OPT:REF: the first user of "gb_" (the first string of txt's run; its first surviving user
+   is amt_ai) and of fgets (LIBC's fgets.obj, loaded before txt's strncmp): counts the building texts ("gb_" keys)
+   of a text file */
+
+int txt_CountBuildingTexts(char *file) {
+  FILE *f;
+  char line[0x200];
+  char *p;
+  int n;
+
+  f = fopen(file, "rt");
+  if (f == NULL)
+    return 0;
+  n = 0;
+  while (fgets(line, sizeof(line), f) != NULL) {
+    p = txt_SkipSpaces(line);
+    if (p != NULL && !memcmp(p, "gb_", 3))
+      n++;
+  }
+  fclose(f);
+  return n;
+}
 /* 0x42c4b0, one line of a text file: "(m|w|s)", then up to four texts of the form
    prefix[alt1/alt2]suffix (or prefix[alt1]alt2]suffix); appends both variants of each to the pool. */
 

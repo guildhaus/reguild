@@ -907,3 +907,67 @@ void sb_SetLoops(SBSAMPLE *s, int loops) {
 /* 0x4273c0, whether a sound driver is open (sb_Driver set) */
 
 int sb_IsInit(void) { return sb_Driver != 0; }
+/* unlinked, removed by /OPT:REF: the first user of "rt" and "%s" (sblib's strings after sb_Play's ".mp3" /
+   ".wav"; their first surviving users are txt and evt): loads every sample bank named in the text file name, one
+   name per line; returns how many were loaded */
+
+int sb_LoadBankList(char *name) {
+  FILE *f;
+  char buf[0x1000];
+  char bank[256];
+  char *p, *q;
+  int len, n;
+
+  f = fopen(name, "rt");
+  if (f == NULL)
+    return 0;
+  len = fread(buf, 1, sizeof(buf) - 1, f);
+  fclose(f);
+  buf[len] = 0;
+  n = 0;
+  for (p = buf; *p; p = q) {
+    for (q = p; *q && *q != '\n'; q++)
+      ;
+    if (*q)
+      *q++ = 0;
+    if (sscanf(p, "%s", bank) == 1 && sb_LoadSampleBank(bank, 0))
+      n++;
+  }
+  return n;
+}
+/* unlinked, removed by /OPT:REF: the first user of "%s\n", "wb" and "." (sblib's last strings; their first
+   surviving users are txt and evt) and of fwrite (LIBC's fwrite.obj, loaded right after sblib's fread): writes
+   the data of every loaded sample of bank into a file of its name in dir and the names into the text file list;
+   returns how many were written */
+
+int sb_ExportBank(SBBANK *bank, char *dir, char *list) {
+  char path[256];
+  FILE *f, *l;
+  SBENTRY *e;
+  SBDATA *d;
+  int i, n;
+
+  n = 0;
+  l = NULL;
+  for (i = 0; i < bank->count; i++) {
+    e = &bank->entries[i];
+    if (e->type != 1 || e->data == NULL || !strcmp(e->name, "."))
+      continue;
+    strcpy(path, dir);
+    strcat(path, e->name);
+    f = fopen(path, "wb");
+    if (f == NULL)
+      continue;
+    d = (SBDATA *)e->data;
+    fwrite(d + 1, d->len, 1, f);
+    fclose(f);
+    if (l == NULL)
+      l = fopen(list, "wb");
+    if (l != NULL)
+      fprintf(l, "%s\n", e->name);
+    n++;
+  }
+  if (l != NULL)
+    fclose(l);
+  return n;
+}
