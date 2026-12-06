@@ -811,3 +811,51 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   INT 351 + 15 pointers into .text / .data); PE header fields equal except TimeDateStamp (link clock, 0x3f7a867a
   in the original) and the .text / .data sizes owned by those slices; the Rich header (15 vs 12 entries, hence
   e_lfanew 0x118 vs 0x108) stays different.
+
+### Whole-exe: the common area order (LINK's rule)
+- **No sort is involved** (LINK.EXE 6.00.8447 read with Ghidra): a module's symbol pass (0x461b20) prepends every
+  COMM symbol it is the first to see (extern neither defined nor common yet) to the module's common list (pmod+0x54,
+  insert 0x464030); a later COMM elsewhere only raises the size (max). Modules are prepended to their library's
+  module list when created (0x40ea45). After pass 1, 0x441f50 walks the libraries (command-line objects first, then
+  the libraries), each library's modules newest first, and 0x441ee0 / 0x441dc0 append one .bss contribution per
+  common in list order (alignment from the final size: < 2 -> 1, < 3 -> 2, < 5 -> 4, < 9 -> 8, < 17 -> 16, else 32).
+  So groups in REVERSE load order (LIBC's members after all objects, also reversed), inside a group the REVERSE of
+  the object's COFF symbol order. A common that gets a real definition later is skipped. msvcrt's qsort plays no
+  part: the common area does not depend on the Windows the original was linked on.
+- **The object's order is C1's symbol table** (C1.DLL): every global sits in a 1024-bucket table, bucket =
+  fold16(h) & 0x3ff with h = (h >> 4) + h * 4 + c over the name's bytes (32-bit; fold16 = (h >> 16) ^ (h & 0xffff);
+  the lexer's identifier table 0x10605a8d keeps fold16, the symbol table masks it with 0x3ff), a bucket's chain
+  prepended at the name's FIRST DECLARATION (an `extern` in a header counts; insert 0x1060a385, walks 0x1064afcf /
+  0x106451a8 go buckets 0..1023, chain newest first). The object lists the commons in the reverse of that walk;
+  LINK reverses again. Result: inside a group the commons lie in ascending bucket order, names of one bucket newest
+  declared first. Sizes, alignment, definition order and link order play no part in the in-group order; declaration
+  order decides only inside a bucket. (s7's "4*c1 + c2" for two-letter names is this hash.)
+- **cl's COMM bump, exact**: a common of size S >= 0x2000 with S % 0x2000 < 0x40 is written as
+  S + (65 - S % 64) // 2 when the NEXT common of the same TU in that walk (the next one up in the group, when the TU
+  owns it) has >= 0x1000 bytes (0xfff: none; S 0x1fff: none; 0x203f -> +1, 0x2040 -> 0; chains bump each). Externs,
+  defined data and functions between the two do not count; a smaller common between them stops it. A pad against
+  8 KB cache aliasing between big arrays, by the look of it; the routine itself was not found (the value lands in
+  C2's symbol record +0x10, emitted by 0x1071a569 case 3). gm_QueryStack's 0x14030 (s8) and the original's seven
+  +32 (ai_Evidence, ch_Ground0, d3_Noise, txt_Keys, txt_Random, txt_Names, txt_Ptrs) are this rule.
+- **Validation** (`tools/exe/commonorder.py`): (1) the LINK rule from our objects' symbol tables and LIBC's load
+  order (/VERBOSE relink) puts all 593 commons of our map (568 game + 25 LIBC) at their map address; (2) the cl
+  rule from the names alone predicts the common order of all 57 objects with commons (6 shared buckets settled by
+  the first declaration in `cl /E` output) and every COMM size (4 bumps); (3) random TUs (55, up to 250 commons,
+  some names declared `extern` first, sizes around the bump edges): order and COMM sizes exact, 1253 bumps; (4) the
+  original: alignment + the bump along the original's own order explain every gap between its 568 commons. So the
+  original was built with the same rule; only its names differ.
+- **Found on the way**: ord_RatingBytes (0x91b460) and ord_StatisticsClock (0x91b470) lie inside ord's group in the
+  original (between ai_Grid and ord_MessageRecord), but f3gm.c defines them, so ours sit in f3gm's group: ord.c's
+  tentative definitions (s7 rule). Not moved in this session.
+- **Cost of the original's in-group order**: names are the only lever. 363 of the 568 commons need another name
+  (strictly ascending buckets, no shared bucket; >= 360 if shared buckets ordered by declaration are used), in all 44
+  groups with more than one common (the 13 others hold one each): d3_engine 67/78, dd_vesa 32/40, sv 25/33, main
+  22/30, cm 22/36, gfx 20/29, d2 16/23, f3gmt 15/21, d3_fl 13/18, shp 11/16, cmscene 10/14, d3s 10/16, ts_texture /
+  di_input 9/14, lcdom / cmfight / ai 7, lc / ord / evt 5, txt / path / ch / d3_tools / d3_interface 4, f3gm 3, and
+  1-2 in 18 more. That is what random names give (n - longest ascending run); keeping the 205 others fixes
+  each renamed name to a bucket window: median 62 of 1024 buckets (about 1 random name in 16 hits), 10th
+  percentile 10, 18 names with < 4 (d3_engine's run between d3_RadixCount 227 and d3_FogEnd 235 takes six); renaming
+  more names widens the windows. `commonorder.py --orig -v` lists per group which names stay and each other's window.
+  Renames change no code: 60 commons renamed by /D in main, cm, gfx, dd_vesa, sv gave identical function bytes and
+  function order (only symbol indices move). The extents and the bumps follow once the order matches. Renaming is
+  the user's decision (s7 "Decision: commons are placed per group" stands).
