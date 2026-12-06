@@ -366,6 +366,21 @@ void d3iot_Finish(D3BGF *m, char bounds) {
   if (bounds)
     d3_CalcNormals(m);
 }
+/* unlinked, removed by /OPT:REF: the first user of ".TXS" and ".BGF" (d3_io_t's strings after
+   d3iot_DeleteStockObject's tag, before d3iot_LoadTexSet's; d3iot_LoadTexSet / d3iot_LoadBGF alone put them behind
+   their own tags): 1 when the mesh name.BGF and its texture set name.TXS both exist */
+
+int d3iot_MeshFilesExist(char *name) {
+  char path[0x100];
+
+  strcpy(path, name);
+  strcat(path, ".BGF");
+  if (!file_Exists(path))
+    return 0;
+  strcpy(path, name);
+  strcat(path, ".TXS");
+  return file_Exists(path);
+}
 /* 0x44d1f0, reads the texture set (.TXS) of a mesh: w x h names of 0x40 bytes */
 
 void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
@@ -823,6 +838,16 @@ D3ANIMDATA *d3_LoadAnimStream(char *name, char *file, char unk) {
     a->prev->next = a;
   }
   return a;
+}
+/* unlinked, removed by /OPT:REF: the first user of "FULLSCREEN" and "DIRECTWINDOW" (the last strings of d3_io_t's
+   run; their first surviving user is WinMain): the display mode a text names, 1 a window, 3 full screen, 0 none */
+
+int d3io_ScreenMode(char *s) {
+  if (strstr(s, "DIRECTWINDOW") != 0)
+    return 1;
+  if (strstr(s, "FULLSCREEN") != 0)
+    return 3;
+  return 0;
 }
 
 D3IOLOD d3io_Lod = {2}; /* 0x5fbf78, which stock object LODs are loaded */

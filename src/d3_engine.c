@@ -1530,6 +1530,14 @@ void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c,
     tex_ReloadAll(1, progress);
   }
 }
+/* unlinked, removed by /OPT:REF: the first user of the D3DCHECK text of EvictManagedTextures (d3_engine's string
+   between d3_Init's and d3_SpawnObject's; its first surviving user is d3if_SelectScene): drops the managed textures
+   from video memory */
+
+void d3_EvictTextures(void) {
+  if (d3_Hardware && d3d_D3D)
+    D3DCHECK(d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D));
+}
 /* 0x43c570, allocates an object; types >= 5 are lights, the kind taken from the name's first letter. d3_EditorMode
    (0x633438) is a reasoned guess: its only uses are editor-like (the ortho Oben/Vorne/Seite cameras, type-6 "r"
    objects as type 5 here, the on=0 relight of d3_LightInvalidate) and this build only ever stores 0. The other
