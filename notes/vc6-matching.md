@@ -6931,6 +6931,13 @@ the stack at every instruction.
 
 ### Operand order of commutative ops (ranks)
 
+- **One product of three takes the FPU value first (`fld st(1); fmul [m.y]` between `fld [m.x]; fmul st,st(1)`
+  and `fld [m.z]; fmul st,st(2)`) where ours loads the member for all three**: swapping the operands of
+  `a.y = m.y * f` gives the same code (the ranks decide, not the spelling). The original wrote a copy and an
+  in-place step: `a.y = f; a.y *= m.y;` (d3fl_Draw vertex / right / left preludes, 1229 -> 1225; the top and
+  bottom preludes keep the plain product: there the original loads the member). The changed ids can flip a far
+  float product of the same function (`k * v->y * d3_ScaleY` -> `ScaleY * k` first): parenthesise that one.
+
 - **The counters of a loop that leaves no counter in the code decide where `x + 1` is first value-numbered**
   (d3fl_PrepareWater 300 -> 88 -> byte): a clear loop `for (j..) for (i..) map->tiles[j][i].water = 0;` is
   strength-reduced to two `dec` counters, so its names are free; written `for (y..) for (x..)` it creates the
