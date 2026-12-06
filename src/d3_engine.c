@@ -2602,8 +2602,8 @@ unsigned int d3_ClipIn = 0;     /* 0x633458, vertices in the polygon to clip */
 unsigned char d3_D3DActive = 0; /* 0x63345c, a Direct3D device was created */
 unsigned char d3_NoTextures =
     0; /* 0x63345d, textures off (ecmd.c's ocmd_SetNoTextures; d3_DrawSortedD3D tests the byte) */
-int d3_UnreadBss2[2] = {
-    0}; /* 0x633464, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+int d3_UnreadBss2[3] = {
+    0}; /* 0x633460, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 int d3_ClipExtraTris = 0;       /* 0x63346c */
 int d3_StatPolys = 0;           /* 0x633470, frame statistics */
 int d3_StatTris = 0;            /* 0x633474 */
