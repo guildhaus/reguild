@@ -6568,6 +6568,20 @@ void sv_CloseBook(SVBOOK *bk) {
     sb_PlaySample(snd_BookBank, "Zuklappen_s", 1, 0x3f, 0x7f, 0, 0);
   }
 }
+/* unlinked, removed by /OPT:REF: the first user of the double 1.47 (sv's literal between sv_UpdateBand's 0.125 and
+   sv_AdvanceGame's 0.00625f; its first surviving user is he_b): tilts the model of the open book bk up, its rotation
+   about x lifted by 1.47 */
+
+void sv_TiltBook(SVBOOK *bk) {
+  D3VECTOR rot;
+
+  if (bk != 0) {
+    rot.x = (float)(bk->obj->rotation.x + 1.47);
+    rot.y = bk->obj->rotation.y;
+    rot.z = bk->obj->rotation.z;
+    d3_SetObjectRot(bk->obj, &rot);
+  }
+}
 /* 0x52f600, the per frame update of an open book: disables the page views outside the shown pair (page, page + 1),
    turns the book on a click (dm_L.lup) on its backward / forward button, redraws one page of the shown pair (the
    one sv_BookPhase picks; the phase flips every frame). */

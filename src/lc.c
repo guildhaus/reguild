@@ -6999,6 +6999,17 @@ int ai_DrawGoodsCell(int x, int y, int win, int goods, int slot) {
   d2_Objs[obj].rightAligned = 1;
   return pic;
 }
+/* unlinked, removed by /OPT:REF: the first user of the double 1/750 (lc's literal between lc_GebaeudeAusrichten's
+   and ai_CityInfoWindow's; its first surviving user is lcdom's ai_TrainingWindow): the alpha of a window fading in
+   since start, 1/750 per millisecond up to max, as the city windows compute it */
+
+float ai_WindowFadeAlpha(unsigned long start, double max) {
+  double alpha;
+
+  alpha = (d3_Time - start) * 0.0013333333333333333;
+  return (float)(alpha < max ? alpha : max);
+}
+
 /* 0x599ef0, the "Handel\Handel_Stadtinfo" city window (976 B): for a city record (kind 'G', 0x47: its player
    slot at +0x65) it places the camera at "dummy_Kartentisch_RECHTS_UNTEN" and, while the frame pump 0x5309a0
    (this, 0x677c7) runs, shows the window once: the paddings 0x18 / 0x18 / 0x1c / 0xb, the texts 0x1a11 and

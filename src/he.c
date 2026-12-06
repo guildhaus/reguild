@@ -18483,6 +18483,21 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     cm_SendLongMessage(&m);
   }
 }
+/* unlinked, removed by /OPT:REF: the first user of 1850.0f (he's last literal, before he_b's data; its first
+   surviving user is he_SecretRoomCatchSpy): 1 when the scene characters of a and b are less than 1850 apart */
+
+int he_CharsNear(AICHAR *a, AICHAR *b) {
+  D3VECTOR4 d;
+  float dist;
+
+  if (a->scene == 0 || b->scene == 0)
+    return 0;
+  d.x = a->scene->obj->pos.x - b->scene->obj->pos.x;
+  d.y = a->scene->obj->pos.y - b->scene->obj->pos.y;
+  d.z = a->scene->obj->pos.z - b->scene->obj->pos.z;
+  dist = sqrt(d.z * d.z + d.y * d.y + d.x * d.x);
+  return dist < 1850.0f;
+}
 /* 0x568220, the run handler of the guard patrol event 0xa6 (only while the game state byte ai_GameState is set; waits for
    the sound handle exSlot): state 0 looks up the patrol building (kind 0x44) and calls he_PatrolStep for every guard group
    cart (gm_Query (0, 2, 7, 4, 0x1d)) that has a route, is not flagged and has a pause counter; it runs again 15 minutes
