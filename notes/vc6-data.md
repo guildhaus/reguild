@@ -519,7 +519,8 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   sv_BarToggle), d2_PointerSprite / d2_HoverX, amt_TabA +8, the early accepted steps.
 
 ### s12 additions
-- **LINK 6.00.8447 /OPT:ICF keeps the LAST copy in link order and folds only external COMDATs** (cl/link test,
+- **(Superseded by "Whole-exe: .text placement": the survivor is the first after an unstable qsort, statics fold
+  with statics.)** LINK 6.00.8447 /OPT:ICF keeps the LAST copy in link order and folds only external COMDATs (cl/link test,
   scratch: a.obj / b.obj each with an identical function between two distinct ones; the surviving body sits at
   b.obj's place under both names, with the objects swapped at a.obj's; a `static` copy is never folded, even with
   identical bytes and relocations). So a function at an earlier object's address can't be the folded twin of a
@@ -653,3 +654,48 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   the option screens below their callers (menu.h), so the run follows the function placement.
 - **State at s14's end**: steps 37 -> 32, symbols at their address 78 -> 72 (not monotonic: the old .rdata tail +8
   was -16 of missing masks cancelling +24 of pads).
+
+### Whole-exe: .text placement
+- **How LINK 6.00.8447 /OPT:ICF picks the survivor** (read from LINK.EXE with Ghidra: 0x4627e0 pushes, 0x433690
+  sorts, 0x433fd0 folds, 0x434630 prints /VERBOSE; checked against `link /VERBOSE` of the whole exe, every group and
+  its member order): in pass 1 every code COMDAT (executable, size > 0, not `_$E..`) is appended to one array in
+  load order: the command-line objects in order, each object's COMDATs in symbol-table order, then the library
+  members in load order (the `Loaded LIB(member)` lines of /VERBOSE; LIBC's code COMDATs and the thunk COMDATs of
+  old long-format import members such as DXSDK61's ddraw.lib count, short-format imports do not). The array is
+  sorted with msvcrt's qsort (not stable) by (raw size, relocation count) only; then within each run of equal keys
+  every later identical copy folds into the earlier one. So the survivor is the identical copy that the unstable
+  qsort leaves first, a function of the WHOLE array: adding or removing one COMDAT anywhere reshuffles every group,
+  moving a function inside its object rarely does. Functions /OPT:REF discards stay in the array with their keys
+  (the original's removed functions were in it too). Identity needs the same bytes, relocation targets and
+  storage class: a static COMDAT folds only with static ones (main_CheckCD; the s12 "a static copy is never
+  folded" was wrong: two statics fold, a static and an external do not). Simulator and the qsort through ctypes:
+  scratch `text/sim3.py`, `treesim.py` (the session's scratch dir; rebuild from this description).
+- **The exe's two `ret` bodies are the two storage classes**: 0x44ee40 (d3io_NoopCallback, reached from d2, gfx,
+  cmscene, main, lobby, he, he_b, d3_engine) and 0x4b70f0 (ai_MsgNoOp, reached from _tr_init and f3init). zlib's
+  tr_static_init is `local` (static), so rmsg's ai_MsgNoOp and f3init's two empty calls are static too (kept).
+- **amr | amr_b at 0x495ce0**: ai_ChooseSubAction (0x495a50) defined above its callers in one file changes eleven
+  byte callers (VC6 learns that it lets neither out pointer escape and moves the callers' out-record stores behind
+  the argument pushes); the original's callers did not see its body: a TU boundary between 0x495a50 and 0x4960b0
+  (an escape of o1 and o2 in its text, dead code included, also keeps them byte; the boundary is the plain reading).
+- **menu in address order**: the option screens, save windows and gypsy / theatre listeners were defined below
+  their callers only while their bodies were side-effect-free stubs; with the real bodies every function stays byte
+  in address order (three prototypes moved up), and menu's string run follows.
+- **Removed functions (user decision, s15)**: a function the original had and /OPT:REF removed may be written
+  when concrete evidence shows the original had it (definition-order position, literals, library pulls, ICF twins):
+  plausible 2001 code with an address-less `/* removed by /OPT:REF: <evidence> */` comment; gate ok, no grade
+  falls. Its body never reaches the exe, but its COMDAT stays in the /OPT:ICF array with its (size, relocations)
+  key, so every removed function also reshuffles every ICF group (see the survivor bullet above).
+- **The ICF survivors are not fixable yet (s15)**: wanted d3io_NoopCallback (`ret`, extern), sv_ReturnZero
+  (`xor eax,eax; ret`), ai_AlwaysTrue (`mov eax,1; ret`), ai_MsgNoOp (`ret`, static); the tree gives
+  cm_SceneNothing, evtc_Print, d3e_NoHandler, tr_static_init (4 order pairs). With only the surviving functions
+  no layout reaches them: every single twin move inside its object (1879), every drop of up to 3 twins (4991,
+  best 3 of 4, sv_ReturnZero never first) and 1.95M single inserted COMDATs (every command-line position x keys
+  (16a, b)) give no 4 of 4; the winners are bimodal (ret: cm_SceneNothing or d2_ScrolledNotify; xor:
+  ai_MayorUpgradeExec or evtc_Print). A search over 3..5 inserted COMDATs (position, size, relocations) finds
+  many 4-of-4 configurations, so the original's removed functions explain the survivors, but they are not
+  determined by them: no evidence picks one configuration, and any key change anywhere (d3fl_Draw's +16, the
+  three functions below byte, any later removed function) reshuffles them again. So the survivors are the last
+  layout step: once every size is final, place them with the evidence-backed removed functions, and fit the
+  rest only then. Until then the at-address count is dominated by this chaos (2558 -> 3714 -> 147 from a single
+  storage-class or TU change) and by d3fl_Draw's +16 at 0x446180 that ripples to the end of .text once the `ret`
+  group survives in d3_io; read the order pairs instead of the count.

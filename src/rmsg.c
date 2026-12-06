@@ -277,7 +277,7 @@ int ai_MsgPayPctOver120(G14MSG *m) {
   return 0;
 }
 
-void ai_MsgNoOp(struct AICHAR *c);
+static void ai_MsgNoOp(struct AICHAR *c);
 
 /* 0x4b6fd0, message: c pays 1..3 % (not for officeKind 0x0e; with item 0x290 only 0x4b70f0, which does nothing) */
 int ai_MsgPayPct1to3Type0c(G14MSG *m) {
@@ -302,9 +302,10 @@ int ai_MsgPayPct1to3Type0c(G14MSG *m) {
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
-/* 0x4b70f0, does nothing */
+/* 0x4b70f0, does nothing. static: the exe keeps this `ret` beside the identical d3io_NoopCallback (0x44ee40); LINK 6
+   /OPT:ICF folds static COMDATs only with static ones (zlib's local tr_static_init and f3init's empty calls land here) */
 
-void ai_MsgNoOp(AICHAR *c) {}
+static void ai_MsgNoOp(AICHAR *c) {}
 /* 0x4b7100, message 0x0d: c pays 2..4 % of its worth (0x50a640), skipped with item 0x290 */
 
 int ai_MsgPayPct2to4Type0d(G14MSG *m) {

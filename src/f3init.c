@@ -265,11 +265,10 @@ void amt_InitTable(void);  /* 0x4e5cd0, amt.h */
 int cm_SendMessage10(unsigned char n, int b, void *p,
                      short d);     /* 0x4c45c0, cm.h */
 void gm_SyncMarket(unsigned p);    /* 0x4fec10, f3gm.c */
-void ai_MsgNoOp(struct AICHAR *c); /* 0x4b70f0 */
-void init_RoomNoOp(
-    void); /* unlinked, folded into ai_MsgNoOp (below init_ShowBuildingScene) */
-void init_NoRoomNoOp(
-    void); /* unlinked, folded into ai_MsgNoOp (below init_ShowBuildingScene) */
+static void init_RoomNoOp(
+    void); /* unlinked, folded into rmsg's static ai_MsgNoOp (below init_ShowBuildingScene) */
+static void init_NoRoomNoOp(
+    void); /* unlinked, folded into rmsg's static ai_MsgNoOp (below init_ShowBuildingScene) */
 struct G15PLANT;
 void ai_FavourComment(CHARACTER *a);
 
@@ -4026,11 +4025,12 @@ void init_ShowBuildingScene(AIBLD *b, int slot) {
 }
 /* unlinked: an empty no-argument call of the valid-room branch of init_ShowBuildingScene; LINK folds it (/OPT:ICF)
    into ai_MsgNoOp, 0x4b70f0, where both of the original's calls point. A distinct symbol, as the original keeps the
-   two calls apart (one symbol in both arms is merged into one call) */
-void init_RoomNoOp(void) {}
+   two calls apart (one symbol in both arms is merged into one call). static: LINK 6 folds a static COMDAT only with
+   static ones, and the exe's 0x4b70f0 is a second `ret` beside d3io_NoopCallback */
+static void init_RoomNoOp(void) {}
 
 /* unlinked: the same for the other branch of init_ShowBuildingScene (folded into ai_MsgNoOp, 0x4b70f0) */
-void init_NoRoomNoOp(void) {}
+static void init_NoRoomNoOp(void) {}
 /* 0x513400, finishes the scene of the building b (init_FinishBuildingScene): one of the "contact_EINKAUF*" shop
    counter dummies ("contact_EINKAUF", then _METALL / _SKRIPTE / _HOLZ / _STEIN) is shown for the local player and
    its state (+0x224) set, else the shopping script of the building is loaded (init_LoadShopScript, also for the

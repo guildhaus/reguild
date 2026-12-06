@@ -148,7 +148,7 @@ local static_tree_desc static_bl_desc = {(const ct_data *)0, extra_blbits, 0,
  * Local (static) routines in this file.
  */
 
-void tr_static_init OF((void));
+local void tr_static_init OF((void));
 local void init_block OF((deflate_state * s));
 local void pqdownheap OF((deflate_state * s, ct_data *tree, int k));
 local void gen_bitlen OF((deflate_state * s, tree_desc *desc));
@@ -255,10 +255,10 @@ void _tr_init(s) deflate_state *s;
  * Initialize the various 'constant' tables.
  */
 /* unlinked: empty (STDC, no GEN_TREES_H); LINK folds it (/OPT:ICF) into ai_MsgNoOp, 0x4b70f0, where the
-   original's call in _tr_init points. @original external, not local: LINK 6 folds only external COMDATs (a static
-   copy stays in the link); defined below _tr_init, which VC6 would otherwise compile without the call to the
-   empty body */
-void tr_static_init() {
+   original's call in _tr_init points. local as in zlib: LINK 6 folds a static COMDAT only with static ones (rmsg's
+   ai_MsgNoOp and f3init's two empty calls are static too); defined below _tr_init, which VC6 would otherwise compile
+   without the call to the empty body */
+local void tr_static_init() {
 #if defined(GEN_TREES_H) || !defined(STDC)
   static int static_init_done = 0;
   int n;      /* iterates over tree elements */
