@@ -5136,6 +5136,14 @@ double cm_RandomFloat(void) {
           (float)((cut_RandState >> 16) % 0x7fffu) * 3.0518509e-5f);
   return (float)((cut_RandState >> 16) % 0x7fffu) * 3.0518509e-5f;
 }
+/* unlinked, removed by /OPT:REF: the first user of "pfl_", "vg_" and "!vg_" (cmscene's strings after
+   cm_RandomFloat's, before cm_MessageBox's; their first surviving users are f3init's scene callbacks): 1 when
+   obj is a plant or vegetation object of the scene */
+
+int cm_IsVegetation(D3OBJECT *o) {
+  return strncmp(o->name, "pfl_", 4) == 0 || strncmp(o->name, "vg_", 3) == 0 ||
+         strncmp(o->name, "!vg_", 4) == 0;
+}
 /* 0x4e53e0, the progress of the dialog dlg: with c set the clock 0x6333cc and the duration a are stored (and the window cleared, 0x475e40);
    else the left percent of the duration is the value; the slider (0x475cb0, 0 .. 100) is set to it, returned */
 

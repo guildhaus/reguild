@@ -267,6 +267,13 @@ void veg_HidePlants(G15PLANT *p) {
       d3if_ShowTree(p[i].obj, 0);
   }
 }
+/* unlinked, removed by /OPT:REF: the first user of "!bk_" and "bk_" (rd's strings after the vegetation's
+   "pfl_%s_0%i.ogr", before rd_BuildRoad's; their first surviving user is f3init's site scan): 1 when obj is a
+   building site, its name "bk_..." or "!bk_..." */
+
+int rd_IsBauplatz(struct D3OBJECT *obj) {
+  return strnicmp(obj->name, "bk_", 3) == 0 || strnicmp(obj->name, "!bk_", 4) == 0;
+}
 /* 0x4bcc20, lays a road from the building site of object obj (name: 0x58f640) to the next road (marks its cells
    as ground type "EINFACHER_WEG" on the town map, around each cell before 0x780). The parenthesized corner
    values are what VC6 needs to keep the original's store order around the rd_WorldToCell pushes, as in

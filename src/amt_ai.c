@@ -34,6 +34,8 @@
 G6CURSOR ai_NearRingCursorState = {
     ai_NearRing,
     1}; /* 0x60034c, the next entry of ai_NearRing and the stride */
+char ai_NoMethodText[] = "Keine Methode"; /* 0x600354, no reader: an initialised array survives /OPT:REF (a
+                                            string literal of a removed function would not) */
 G9SHOT ai_CannonShot = {0}; /* 0x6f0698 */
 int ai_NearRingCount = 0;   /* 0x6f070c, the number of entries */
 extern char ai_DataPath[608];
