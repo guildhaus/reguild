@@ -10079,6 +10079,37 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   means no register was free before conversion k (right edge of the same function, open: the zero's edx range
   lies between `ly = my + half` and idx, ly must then sit in my's edi although the same tie gives it edx).
   c2trace: `--split 'const#0'` shows the piece (`const#0#N lines ..`) and its CUT lines.
+- **A run of `x++` statements on memory values: the registers give the statement order** (d3fl_Draw edge
+  tails, 1160 -> 1126 ins): each read-modify-write of a value without a register (`T.npoints++`, `sp++`,
+  `v++` of pieces with savings < 1) is split after lowering (FUN_1070d607) and takes its register walking the
+  block BACKWARD through the cycle ecx, esi, edi, ebx (busy ones skipped); a register add of an allocated value
+  in the run (`uv += 6`, `np++`) takes one step of the same walk. Write the original's registers of the run
+  bottom-up, lay the cycle over them and read the order (here: `T.nbpUsed++; uv += 6; np++; T.npolys++; v++;
+  T.npoints++; sp++; T.nsplit++;`); a model with only "which precedes which" constraints had 370 orders left.
+- **One instruction in the wrong scheduling region: count the original's first 81 nodes** (d3fl_Draw right edge,
+  1232 -> 1228): dag.c cuts a long block into regions of 81 nodes and a no-code value copy (op 263, c2dag
+  `nodes 83` for 81 instructions) counts. `a.y = f; a.y *= X;` leaves one, `a.y = f * X;` none: when the
+  original's region 1 holds 81 real instructions there was no copy in it. The left edge of the same function
+  is the open counterpart: there the plain product fixes the cut but turns `fld st(1); fmul [X]` into
+  `fld [X]; fmul st,st(2)`.
+- **A count local shared by several blocks belongs to each block** (d3fl_Draw, 1228 -> 1160): `int cn;` at
+  function level had one slot for the four edge blocks; declared inside each `if (poly->v[0]) {` it packs into
+  the slot of the other short-lived temporaries ([ebp-8]: inlined parameters, the int -> float temp) as in the
+  original. Same code, 68 slot lines.
+- **A call argument's lea in eax where ours takes the rover's register: the argument is a variable set early**
+  (d3fl_Draw queue pass, 1126 -> 1122): `d3fl_DrawWater(map, &T)` gave `lea edx,[esi-0x50]` (rover), the
+  original eax with every pick in front equal. `t = &T;` directly in front of the call is copy-propagated (no
+  change); `t = &T;` as the first statement of the tile body makes t an allocated value, the lea temp is
+  defined by a mov-like tuple into it (pref, no rover step) and the allocator's first register is eax.
+- **(double) on one operand of a float difference changes the factor order of a product, nothing else in that
+  expression** (d3fl_Draw facing test, as d3_ProjectMesh): `(v0->sx - v2->sx) * (v0->sy - v1->sy)` was
+  evaluated second factor first; `((double)v0->sx - v2->sx) * ..` gives source order with the same
+  instructions. The first double expression of the function also moved two id-dependent ties elsewhere (an
+  `add eax,ecx` / `add ecx,eax` and a reload order): try the cast before chasing such ties one by one. Open
+  in the same test: three pointers loaded for a byte OR and float differences; the byte pressure of the OR
+  (c2trace `RESTRICT .. byte pressure`) leaves esi / edi to all but the first assigned, so the original's
+  eax / esi / edi is the assignment order (priority, tie: earlier definition first) and v0's two extra
+  references (prio 352 against 256) put it first in ours.
 
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
