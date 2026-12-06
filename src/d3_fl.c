@@ -2249,7 +2249,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   char changed;
   signed char d, fl;
   void *surf;
-  int cn;
 
   if (d3_Hardware && d3_Camera) {
     n = map->n;
@@ -2491,6 +2490,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               size = map->size;
               for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2) {
                 if (poly->v[0]) {
+                  int cn;
                   pp = poly + 1;
                   h = height[idx];
                   q.x = d3fl_AxisY.x * h;
@@ -2581,6 +2581,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               poly = T.polys;
               for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2) {
                 if (poly->v[0]) {
+                  int cn;
                   pp = poly;
                   h = height[idx];
                   q.x = d3fl_AxisY.x * h;
@@ -2670,6 +2671,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               poly = T.polys;
               for (i = 0; i < nx - 1; i++, poly += 2) {
                 if (poly->v[0]) {
+                  int cn;
                   h = height[idx];
                   q.x = d3fl_AxisY.x * h;
                   q.y = d3fl_AxisY.y * h;
@@ -2762,6 +2764,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               poly = T.polys + (ny - 2) * (nx - 1) * 2;
               for (i = 0; i < nx - 1; i++) {
                 if (poly->v[0]) {
+                  int cn;
                   h = height[idx];
                   q.x = d3fl_AxisY.x * h;
                   q.y = d3fl_AxisY.y * h;
