@@ -2468,7 +2468,6 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = d3fl_Origin.x + a.x;
               a.y = d3fl_Origin.y + a.y;
               a.z = d3fl_Origin.z + a.z;
-              idx = (ly * size + mx + n) & mask;
               f = (float)ly;
               q.x = d3fl_AxisZ.x * f;
               q.y = d3fl_AxisZ.y * f;
@@ -2476,14 +2475,21 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               a.x = q.x + a.x;
               a.y = q.y + a.y;
               a.z = q.z + a.z;
-              v = T.points + T.npoints;
-              np = T.polys + T.npolys;
-              uv = T.bp->uv;
               fs = (float)s;
               dz.x = d3fl_AxisZ.x * fs;
               dz.y = d3fl_AxisZ.y * fs;
               dz.z = d3fl_AxisZ.z * fs;
+              idx = (ly * size + mx + n) & mask;
+              v = T.points + T.npoints;
+              np = T.polys + T.npolys;
+              uv = T.bp->uv;
               poly = T.polys + (nx - 2) * 2;
+              /* @original: no reload of size here (mov ebx,[map]; mov ebx,[ebx]; mov [size],ebx are three
+                 instructions too many). Stand-in for an unknown cause: with a definition of size inside this
+                 block size is no live register candidate at the preheader's s * size, idx's pressure mark
+                 there is gone and poly / ny - 1 / mx / v get the original's registers through guard,
+                 preheader and loop. */
+              size = map->size;
               for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2) {
                 if (poly->v[0]) {
                   pp = poly + 1;
