@@ -2718,10 +2718,10 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv[3] = w;
                     np->v[1] = v;
                   }
-                  uv += 6;
                   np->zOfs = 16.0f;
-                  np++;
                   T.nbpUsed++;
+                  uv += 6;
+                  np++;
                   T.npolys++;
                   v++;
                   T.npoints++;
@@ -2795,12 +2795,12 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   uv[2] = f;
                   uv[3] = w;
                   np->v[1] = v;
-                  v++;
-                  uv += 6;
                   np->zOfs = 16.0f;
                   T.nbpUsed++;
-                  T.npolys++;
+                  uv += 6;
                   np++;
+                  T.npolys++;
+                  v++;
                   T.npoints++;
                   sp++;
                   T.nsplit++;
