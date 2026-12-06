@@ -2247,7 +2247,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   unsigned char *light, *types, *height, *div;
   int iv, jit;
   char changed;
-  signed char d, fl;
+  signed char d;
   void *surf;
 
   if (d3_Hardware && d3_Camera) {
@@ -2862,18 +2862,17 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 }
             }
             for (i = 0, poly = T.polys; i < my; i++, poly++)
-              if ((fl = poly->flags) & 0x80) {
-                v2 = poly->v[2];
-                v1 = poly->v[1];
+              if (poly->flags & 0x80) {
                 v0 = poly->v[0];
-                if ((v2->flags | v1->flags | v0->flags) & 0x10)
-                  fl |= 0x40;
+                v1 = poly->v[1];
+                v2 = poly->v[2];
+                if ((v0->flags | v1->flags | v2->flags) & 0x10)
+                  poly->flags |= 0x40;
                 else if (((double)v0->sx - v1->sx) * (v0->sy - v2->sy) <
                          ((double)v0->sx - v2->sx) * (v0->sy - v1->sy))
-                  fl &= 0x7f;
+                  poly->flags &= 0x7f;
                 else
-                  fl &= 0xbf;
-                poly->flags = fl;
+                  poly->flags &= 0xbf;
               }
           }
       map->dirty = 0;
