@@ -2884,6 +2884,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
     for (y = 0; y < 8; y++)
       for (x = 0; x < 8; x++)
         if (T.lodLevel) {
+          t = &T;
           if (!(T.zmin > d3_MinZ))
             d3_MinZ = (T.zmin);
           if (!(T.zmax < d3_MaxZ))
@@ -2920,7 +2921,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               d3_SortPtr++;
               d3_SortCount++;
             }
-          d3fl_DrawWater(map, &T);
+          d3fl_DrawWater(map, t);
         }
   }
 }
