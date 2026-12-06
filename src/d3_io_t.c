@@ -368,18 +368,26 @@ void d3iot_Finish(D3BGF *m, char bounds) {
 }
 /* unlinked, removed by /OPT:REF: the first user of ".TXS" and ".BGF" (d3_io_t's strings after
    d3iot_DeleteStockObject's tag, before d3iot_LoadTexSet's; d3iot_LoadTexSet / d3iot_LoadBGF alone put them behind
-   their own tags): 1 when the mesh name.BGF and its texture set name.TXS both exist */
+   their own tags) and the game's perror call (LIBC's perror.obj, whose text /OPT:REF drops: it loads syserr.obj,
+   the error texts _sys_errlist / _sys_nerr the original holds with no reader, after acos's common.obj): 1 when the
+   mesh name.BGF and its texture set name.TXS both exist, a missing file reported on stderr */
 
 int d3iot_MeshFilesExist(char *name) {
   char path[0x100];
 
   strcpy(path, name);
   strcat(path, ".BGF");
-  if (!file_Exists(path))
+  if (!file_Exists(path)) {
+    perror(path);
     return 0;
+  }
   strcpy(path, name);
   strcat(path, ".TXS");
-  return file_Exists(path);
+  if (!file_Exists(path)) {
+    perror(path);
+    return 0;
+  }
+  return 1;
 }
 /* 0x44d1f0, reads the texture set (.TXS) of a mesh: w x h names of 0x40 bytes */
 

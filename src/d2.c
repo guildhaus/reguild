@@ -5768,3 +5768,16 @@ void d2_ClearInput(void) {
 /* unlinked: an empty function; LINK folds it (/OPT:ICF) into d3io_NoopCallback, 0x44ee40, where the original's
    calls of it for the object type 0x11 in d2_DrawObject / d2_DrawAll (x, y, surface, data) point */
 void d2_DrawNothing(int x, int y, D2SURF *surf, void *data) {}
+/* unlinked, removed by /OPT:REF: the first user of "SHAPBANK" (the string after d2's "d2:fadeinfo", before
+   gfx's data; its first surviving user is shp's d2_BankAppendShape): 1 when the memory holds a shape bank */
+
+int d2_IsBank(void *p) {
+  return p != 0 && memcmp(p, "SHAPBANK", 8) == 0;
+}
+/* unlinked, removed by /OPT:REF: the game's "..." (d2's last string, before gfx's data; the original has no
+   "..." of LIBC's assert.obj in .rdata, this one stands for it): cuts a text to max characters, "..." at its end */
+
+void d2_ShortenText(char *s, int max) {
+  if (max > 3 && (int)strlen(s) > max)
+    strcpy(s + max - 3, "...");
+}

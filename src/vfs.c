@@ -662,16 +662,6 @@ char vfs_MakeDirs(char *name, VFSDIR *root) {
 int vfs_RemoveFile(char *path) {
   return remove(path) == 0;
 }
-/* unlinked, removed by /OPT:REF: the game's perror call (LIBC's perror.obj, whose text /OPT:REF drops: it loads
-   syserr.obj, the error texts _sys_errlist / _sys_nerr the original holds with no reader, right after
-   dosmap.obj): vfs_MakeDirs, reporting a failure on stderr */
-
-char vfs_MakeDirsReport(char *name, VFSDIR *root) {
-  if (vfs_MakeDirs(name, root))
-    return 1;
-  perror(name);
-  return 0;
-}
 /* 0x430470, opens a file of the directory tree. mode: R read (default), W write, B binary (default), T text,
    Z gzip (default), N plain. Files inside zip archives can only be read, and only in binary mode. Every step that can fail
    leaves f at 0 and what follows stands under if (f) / if (!f): the name and flags of an opened file, the
