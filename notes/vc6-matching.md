@@ -10026,6 +10026,39 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   into the header, `for (j = 0; j < ny - 1; j++, poly += (nx - 1) * 2)`, not to the end of the body. Likewise a
   value the original stores once at a join comes from an if/else that sets it in both arms, not from a def and a
   conditional redef.
+- **A field stored in each arm instead of once behind the if/else removes a candidate from the join block**
+  (d3fl_Draw 1555 -> 1509): D3FL_LIGHT with `(v)->c.b = min(0xff, iv);` in both arms (d3fl_DrawWater's byte form)
+  instead of one store behind the arms; VC6 tail-merges the two stores back into one copy, but the latch block
+  behind it references one value fewer (P 7 -> 6), which decided the race for edi in the vertex loop's latch.
+  Look at the byte-matched twin of a macro first.
+- **A flag bit set / cleared in the arms: the RMW statement, no byte local** (d3fl_Draw 1509 -> 1338):
+  `poly[0].flip &= ~1;` / `poly[0].flip |= 1;` is one `and [mem],imm` tuple in the IL; VC6 splits it into load /
+  op / store after allocation and head-merges the two loads above the jcc (`mov dl,[p+0x26]` in front of the
+  test). A named local (`fl = poly[0].flip; .. fl &= ~1; .. poly[0].flip = fl`) is one more candidate over the
+  whole inner loop body.
+- **Reading the original's register live ranges gives the statement order of a long straight block** (d3fl_Draw
+  right edge prelude, 1338 -> 1229): integer and x87 instructions are two streams the scheduler zips, so the
+  listing's interleave says nothing about integer-vs-float statement order, but each stream keeps its own order
+  and a spill does not move. A value that sits in one scratch register from its definition to a later use means
+  that no statement in between needs that register (`n` in eax up to `idx`: `ly = my + half` stood behind `f =
+  (float)lx`); a register reused right behind a conversion's stores means that the converted value's piece ended
+  there (`v = T.points + T.npoints` behind `f = (float)ly`: edi free for T.points). An unsigned -> float
+  conversion's two dword stores are scheduled as early as their operands are ready (a register operand: right
+  behind its definition; an immediate 0: the block top), the `fild qword` stays in the x87 stream's order.
+- **Pressure marks (c2trace --raw: `AF7 .. SPLITMARK before instr op X line L live{..}`)**: when a candidate
+  takes a register, every instruction where the assigned live candidates plus that instruction's own unassigned
+  operands need all six registers gets a mark, and neighbours live across it are split there (`pressure-split{}`
+  in the `scores` line). In d3fl_Draw's right edge the marks of idx (edx) sat at `poly += T.polys` (uv, the tile
+  pointer, s and idx assigned; poly and the T.polys temp are the instruction's operands) and at the preheader's
+  `s * size`; with `uv = ..` behind `poly = ..` the first mark is gone and v's region piece is not cut. Open
+  there (223 code-only hunks left): the original keeps poly in edi from its definition to the loop head, the
+  guard's `ny - 1` in ebx with a store and a preheader copy, v in edx from the loop head to `sp->p = v` and again
+  in esi inside the D3FL_LIGHT arms (a piece split alone, grown from the head block), where ours gives v edi over
+  head + body top + arms; the top edge of the same function has ours' shape in the original too.
+- **A strength-reduced IV in its base variable's slot (`mov r,[x]; mov [x],r` in the preheader)**: the IV temp
+  packs into the dead base's slot when no other temp took it first; in d3fl_Draw's edge loops ours spills the
+  light byte into ly's slot, the `ly + j * s` IV gets a slot of its own and the frame is 4 bytes bigger. The
+  frame follows the body's register allocation there; do not chase it with declarations.
 
 - **gm_UpdatePrices (40 -> 37)**: with `g = GM_GOOD(item)` and cm_DoubleHalf, p*17 hoisted above the arms' test; 63
   arm spellings one code; flip.py: only breaking the CSE of A[k-1].year in the k>0 arm.
