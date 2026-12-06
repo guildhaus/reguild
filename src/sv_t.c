@@ -73,7 +73,6 @@ extern GAPDATA full_data_623594[];
 
 extern GAPDATA full_data_62a634[];
 
-extern const float gm_MoodRanges[476];
 
 void ai_TutorialHideText2();
 void ai_TutorialProgressSlider();
@@ -118,10 +117,12 @@ TUTRUN *(*ai_TutorialChapterInit[5])(void) = {
     ai_TutorialInitChapter4,
     ai_TutorialInitChapter5}; /* 0x6291a0, the chapter chain builders the start appends for every chapter played */
 /* clang-format off */
-char *ai_TutorialStateNames[18] = {  /* 0x6291b4, the names of the tutorial's 18 states (the FT* strings 0x6291fc.. in reverse order); no reader in the image (its users were removed); the name is ours */
+char *ai_TutorialStateNames[13] = {  /* 0x6291b4, the names of the tutorial's 13 states (the FT* strings 0x6291fc.. in reverse order); no reader in the image (its users were removed); the name is ours. Two objects, not one char *[18]: a 72-byte array would be 8-aligned, the original's starts at 4 mod 8 */
     "FTDisabled", "FTStart", "FTViewing", "FTReviewing", "FTIdle", "FTBeginScript", "FTIdleScript", "FTEndScript",
-    "FTRemind", "FTPartialSuccsess", "FTBeginSuccsess", "FTSuccsess", "FTEndSuccsess", "FTNoBezierAnim",
-    "FTBezierAnimOff", "FTBezierStartDelay", "FTBezierAnimating", "FTBezierEndDelay"
+    "FTRemind", "FTPartialSuccsess", "FTBeginSuccsess", "FTSuccsess", "FTEndSuccsess"
+};
+char *ai_TutorialBezierNames[5] = {  /* 0x6291e8, the names of the tutorial camera's bezier animation states; no reader in the image; the name is ours */
+    "FTNoBezierAnim", "FTBezierAnimOff", "FTBezierStartDelay", "FTBezierAnimating", "FTBezierEndDelay"
 };
 /* clang-format on */
 struct SBBANK *ai_TutorialBanks[6] = {
