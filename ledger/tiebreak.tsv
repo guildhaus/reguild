@@ -839,7 +839,7 @@ exe	0x00442ac0	d3fl_TileBox	d3_fl	0831d89f3fda7f75	no	shape	sweep control=shape 
 exe	0x00442ed0	d3fl_UpdateWater	d3_fl	fed26643eeaef8e8	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	e33501afa1742fa5
 exe	0x004430c0	d3fl_DrawWater	d3_fl	8a027b3ef686a5c8	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x004437f0	d3fl_UpdateTiles	d3_fl	23d97fd044ae6973	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	e4f04bcbabe1c256
-exe	0x004439e0	d3fl_Draw	d3_fl	c85bfbeec420ee9e	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
+exe	0x004439e0	d3fl_Draw	d3_fl	e80136994461b7a5	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	f2d40148d4a991ba
 exe	0x00446180	d3fl_Prerender	d3_fl	c8a0c8a4f4a19735	no	shape	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	fd046159282b191a
 exe	0x004463b0	map_Pick	d3_fl	55473037550506e1	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	
 exe	0x00446750	map_PickScreen	d3_fl	f8e9bb9b2bd9560d	no	draft	control=draft p1=draft p2=draft p3=draft p4=draft	

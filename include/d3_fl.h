@@ -264,33 +264,13 @@ void tex_AddRef(struct TSTEXTURE *tex, char all); /* 0x4601b0, ts_texture.c */
     __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                     \
     __asm rep movsb                                                 \
 }
-/* The same with the count in the caller's local cn, one variable for all copies of the function (d3fl_Draw: the
-   equal count stores of an if's two arms are hoisted above its test, all counts share one slot). */
-#define D3FL_COPY_CN(var, src, size) {                              \
-    void *_cs;                                                      \
-    cn = (size); _cs = (src);                                       \
-    __asm mov edi, var                                              \
-    __asm mov esi, _cs                                              \
-    __asm mov ebx, cn                                               \
-    __asm lea ecx, [edi+edi*2]                                      \
-    __asm and ecx, 3                                                \
-    __asm sub ebx, ecx                                              \
-    __asm jle D3_COPY_LABEL(__LINE__)                               \
-    __asm rep movsb                                                 \
-    __asm mov ecx, ebx                                              \
-    __asm and ebx, 3                                                \
-    __asm shr ecx, 2                                                \
-    __asm rep movsd                                                 \
-    __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                     \
-    __asm rep movsb                                                 \
-}
 /* The same with a plain variable as the source, read by the asm itself (no copy local: the variable stays in
    its own slot; d3fl_Draw's left and bottom edges). */
 #define D3FL_COPY_CV(var, src, size) {                          \
-    cn = (size);                                                \
+    int _cn = (size);                                           \
     __asm mov edi, var                                          \
     __asm mov esi, src                                          \
-    __asm mov ebx, cn                                           \
+    __asm mov ebx, _cn                                          \
     __asm lea ecx, [edi+edi*2]                                  \
     __asm and ecx, 3                                            \
     __asm sub ebx, ecx                                          \
