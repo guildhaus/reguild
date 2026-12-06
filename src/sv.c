@@ -2766,9 +2766,6 @@ extern float sv_ZoomStartHeight, sv_ZoomStartAngle, sv_ZoomStartTurn,
     (r)->camRot.z = d3_Camera->rotation.z;                                     \
   } while (0)
 
-static const float sv_ZoomPixelsPerUnit =
-    -666.6667f; /* 0x5eeb78, .rdata: -1 / 0.0015, the mouse y pixels per unit of the zoom / angle factor (the original loads it from memory, it is not folded) */
-
 /* 0x526cf0, the camera by the mouse. The right button frees the mouse (the clip window opened to +-32000, the
    cursor put back on release). With both buttons the drag zooms (the height factor, 0.0015 per pixel of y and 5
    per wheel notch) and turns (the angle factor with it, rotation.y by 0.0035 per pixel of x); the right button
@@ -2820,12 +2817,13 @@ int sv_MouseCamera(void) {
       sv_ZoomStartAngleW = sv_CameraAngleFactorW;
       di_MaxY =
           sv_ZoomStartY -
-          (int)((1.0 - sv_ZoomStartAngle) *
-                sv_ZoomPixelsPerUnit); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel */
+          (int)((float)(1.0 - sv_ZoomStartAngle) *
+                -666.6667f); /* the drag range of the angle 0 .. 1 at 0.0015 per pixel (-1 / 0.0015; a float
+                                product: fmul dword of the literal 0x5eeb78, sv_MouseCamera's own) */
       /* @original: fld; fchs; fmul (0x526e41): the negation in parentheses; without them C1 folds
          ZSY - (int)(-a * b) into ZSY + (int)(a * b) */
       di_MinY =
-          sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * sv_ZoomPixelsPerUnit);
+          sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * -666.6667f);
       sv_ZoomStartTurn = d3_Camera->rotation.y;
     }
   }
@@ -7540,7 +7538,7 @@ SVSKYKEY sv_SkyKeysAlt[7] = {
     {{133.0f, 112.0f, 255.0f}, 472.0f}, {{111.0f, 141.0f, 181.0f}, 453.0f},
     {{187.0f, 211.0f, 154.0f}, 370.0f}, {{255.0f, 194.0f, 117.0f}, 511.0f},
     {{255.0f, 175.0f, 58.0f}, 414.0f},  {{204.0f, 192.0f, 181.0f}, 419.0f},
-    {{133.0f, 112.0f, 255.0f}, 0.0f}}; /* 0x623c50, the same for the lights with objectFlags 0x10 */
+    {{133.0f, 112.0f, 255.0f}, 472.0f}}; /* 0x623c50, the same for the lights with objectFlags 0x10 */
 SVLEVELCOLOR sv_LevelAmbient[7] = {
     {{26.0f, 15.0f, 71.0f}, 0.0f}, {{23.0f, 34.0f, 55.0f}, 0.0f},
     {{68.0f, 51.0f, 43.0f}, 0.0f}, {{99.0f, 78.0f, 40.0f}, 0.0f},
