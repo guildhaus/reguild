@@ -691,11 +691,13 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   no layout reaches them: every single twin move inside its object (1879), every drop of up to 3 twins (4991,
   best 3 of 4, sv_ReturnZero never first) and 1.95M single inserted COMDATs (every command-line position x keys
   (16a, b)) give no 4 of 4; the winners are bimodal (ret: cm_SceneNothing or d2_ScrolledNotify; xor:
-  ai_MayorUpgradeExec or evtc_Print). A search over 3..5 inserted COMDATs (position, size, relocations) finds
-  many 4-of-4 configurations, so the original's removed functions explain the survivors, but they are not
-  determined by them: no evidence picks one configuration, and any key change anywhere (d3fl_Draw's +16, the
-  three functions below byte, any later removed function) reshuffles them again. So the survivors are the last
-  layout step: once every size is final, place them with the evidence-backed removed functions, and fit the
-  rest only then. Until then the at-address count is dominated by this chaos (2558 -> 3714 -> 147 from a single
-  storage-class or TU change) and by d3fl_Draw's +16 at 0x446180 that ripples to the end of .text once the `ret`
-  group survives in d3_io; read the order pairs instead of the count.
+  ai_MayorUpgradeExec or evtc_Print). A hill climb over 3..5 inserted removed-function COMDATs (object boundary,
+  size, no relocations; 6 runs x 200 rounds x 60 candidates, checked against a real link with naked dummy objects)
+  gets d3io_NoopCallback and ai_AlwaysTrue first, but never sv_ReturnZero (best: 3rd of 20) together with
+  ai_MsgNoOp (always last of the 4 statics). So the survivors need the original's own array (its removed
+  functions and their places, not known), and no evidence picks a fitted one; any key change anywhere (d3fl_Draw's
+  +16, the three functions below byte, any later removed function) reshuffles every group again. The survivors
+  are therefore the last layout step, after every size is final. Until then the at-address count is dominated by
+  this chaos (2558 -> 3714 -> 147 from a single storage-class or TU change) and by d3fl_Draw's +16 at 0x446180
+  that ripples to the end of .text once the `ret` group survives in d3_io; read the order pairs instead of the count. Pitfall for helpers: VC6's static LIBC
+  qsort (/ML) sorts differently from msvcrt.dll's, which LINK uses; build sort helpers /MD or use ctypes.
