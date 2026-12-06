@@ -2221,9 +2221,10 @@ int hst_ParseContext(char *src, char *out, G12ROW *ctx) {
   return r;
 }
 
-char hst_ListModes[2][5] = {
+char hst_ListModes[3][5] = {
     "_SET",
-    "_USE"}; /* 0x601b00, the modes of a list reference: "_SET", "_USE" */
+    "_USE"}; /* 0x601b00, the modes of a list reference: "_SET", "_USE"; three rows as hst_Modes (the original's
+                zeros up to hst_TokenCallbacks 0x601b10 are initialised .data, so they belong to this object) */
 /* clang-format off */
 #define hst_ListModeSet (*(int *)((char *)&hst_ListModes + 0x0))  /* 0x601b00, hst_ListModes[0] ("_SET") as one dword; @original why: the
 readers compare a label's 4-byte tag with the first four characters of the 5-byte mode strings (one dword load each, the
