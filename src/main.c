@@ -4345,9 +4345,11 @@ void main_BeginPlayerRound(void) {
   snd_AmbientOn = (unsigned char)sv;
 }
 
-/* 0x53b830, the CD check: returns 1 (the retry loops of main_BeginPlayerRound and main_GameLoop wait for 1; this build always passes) */
+/* 0x53b830, the CD check: returns 1 (the retry loops of main_BeginPlayerRound and main_GameLoop wait for 1; this build always passes).
+   static: the exe keeps this `mov eax,1; ret` beside the identical ai_AlwaysTrue (0x4a8c10), and LINK /OPT:ICF never folds a
+   static COMDAT (an external one would fold into another unit's copy) */
 
-int main_CheckCD(void) { return 1; }
+static int main_CheckCD(void) { return 1; }
 /* 0x53b840, creates the player character from the profile (cm_SendMessage0c) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FRAUENNAMEN_DEUTSCH / TXT_MAENNERNAMEN_DEUTSCH), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
 
 void main_CreateStartCouple(void) {
