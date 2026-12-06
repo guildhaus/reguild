@@ -655,6 +655,56 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **State at s14's end**: steps 37 -> 32, symbols at their address 78 -> 72 (not monotonic: the old .rdata tail +8
   was -16 of missing masks cancelling +24 of pads).
 
+### s16 additions (removed functions for data)
+- **The comment form dcp accepts**: a function with no address needs `/* unlinked, ...` (dcp's L.src regex is
+  `\A\s*unlinked`), so a removed function carries `/* unlinked, removed by /OPT:REF: <evidence> */`: which literal
+  or string it is the first user of, between which neighbours of the original's run, and its first surviving user.
+  No address in it. One function per piece of evidence, as small as the evidence allows.
+- **Literal and string order (cl tests)**: `__real@` and `??_C@` COMDATs go to the first object in link order that
+  uses them; inside it in function definition order; inside a function in the REVERSE of first use in the generated
+  code (arguments push right to left, so `g("a1", "a2")` gives a1, a2; `a || b || c` of three strncmp gives c, b, a).
+  A removed function's literal stays when a surviving user exists elsewhere (only the place changes); a literal no
+  function survives to read goes with /OPT:REF. So a readerless text the original still holds is no string literal
+  but an initialised array (amt_ai's "Keine Methode": `char ai_NoMethodText[]`, in the unit's .data before its
+  strings) or a datum of the unit's .data (d3_wr_io's 01 01).
+- **cl pitfalls for float literals**: a constant only stored goes in as an immediate (no COMDAT), it must be loaded
+  (fmul / fcomp); VC6 folds constant chains (`x / 256.0f * 100.0f` -> `x * 0.390625`, `l * 256.0f / 100.0f` -> 2.56)
+  and turns a division by a constant into the reciprocal's multiply (`/ 100.0f` -> 0.01f); unsigned -> double needs
+  no literal. `__fltused` comes only with a real FP operation: a bare `(int)x` gives `__ftol` alone.
+- **External symbol order**: the undefined externals of an object stand in its symbol table per function in
+  definition order, inside a function in reverse first use; LINK pulls LIBC members over that list (all game
+  externals first, then the members' own externals in waves; libbss --pulls models it). A member pulled later
+  lands later in every section: syserr.obj (the _sys_errlist texts, .rdata 0x5ef274; .data pointer table) loads
+  after common.obj only when its puller (perror.obj, whose code /OPT:REF drops) is first referenced after acos
+  (d3_CreateObject, d3_engine): the game's perror call is in d3_io_t (d3iot_MeshFilesExist), not in vfs.
+  remove (unlink.obj) loads dosmap.obj; strerror.obj (gzio's HAVE_STRERROR) is not the original's.
+- **A game string can replace a LIBC one**: game strings are `??_C@` COMDATs in .data; when a game object defines
+  the same COMDAT as a LIBC member (`??_C@_03NAME@?4?4?4?$AA@`, "..."), the first definition wins and LIBC's
+  .rdata copy goes: the original has no "..." among assert.obj's strings because d2's removed d2_ShortenText holds
+  it in .data.
+- **Not removed functions, other layout**: the readerless 01 01 before the wr_object text (0x5fbe88) is the first
+  .data datum of a TU of its own: d3_WriteObject .. d3_SaveScene (0x44a2c0..0x44abb0) split from d3_interface into
+  d3_wr_io (`dcp unit split`); in d3_int_io instead rd_object falls (it then sees d3_SceneVersion's body). The 4
+  zero bytes before d3_light's strings are d3_AmbientColor's w (D3VECTOR4).
+- **Removed functions shift VC6's tie-breaks**: every new string literal (and file-scope symbol) before a function
+  moves the running symbol ordinal (period 64) of everything after it; locals do not count. cmscene's
+  "handwerker3_MANN" / "buerger2_MANN" (any form, any place between cm_DrawFightTime and cm_RunCouncilSession) put
+  cm_RunCouncilSession to draft and cm_RunTrial to shape; only +12 / +13 / +16.. extra symbols bring them back (no
+  plausible body has them). lc's "Handel\Handel_Transport" (between the contact listener and ai_FarTradeContact)
+  puts ai_TradeSearchWindow to shape (a reload order) and no symbol-count shift brings it back (dcp headers sweep):
+  both steps stay open (ai_MapScrollEnabled -24 .. ai_AmountTabs, cmscene's run +36 inside its own strings).
+- **d3sndw_Update's zero**: the original's fmul reads the pooled 0.0f (0x5eb788); the literal gives 4 bytes of
+  reload order (shape, every form), a named datum is M8 (draft), so the function static stays and costs 4 bytes of
+  .bss after d3sndw_Scene (dd_DevCombo +4; LIBC .bss +8, its end +16, the common area +32 behind it).
+- **ICF**: every removed function enters the /OPT:ICF array and reshuffles the survivors: the at-address count
+  jumps (147 / 1960 / 1188 / 1086 / 147 in this session) and the order pairs move between 3 and 4; read the pairs,
+  never the count.
+- **State at s16's end**: datameasure steps 32 -> 5 (two of them lc's, one d3_snd's, bio_CrcTable / ai_AmountTabs
+  are delta 0), symbols at their address 72 -> 489; game .rdata and .data have the original's sizes; .rdata
+  differs only in the import tables and the strmiids GUID order (CLSID_FilgraphManager last in the original: each
+  GUID is its own strmiids.lib member, pulled in LINK's own order); .data in cmscene's / lc's two runs and the code
+  pointers (.text not at its addresses).
+
 ### Whole-exe: .text placement
 - **How LINK 6.00.8447 /OPT:ICF picks the survivor** (read from LINK.EXE with Ghidra: 0x4627e0 pushes, 0x433690
   sorts, 0x433fd0 folds, 0x434630 prints /VERBOSE; checked against `link /VERBOSE` of the whole exe, every group and
