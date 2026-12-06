@@ -2390,11 +2390,11 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               lx = (lx + s * size) & mask;
             }
             if (s > 0 && changed) {
+              t->npolys = 0;
               v = t->points;
               poly = t->polys;
-              t->npolys = 0;
-              div = map->divide[half];
               idx = (my / s * map->size / s + mx / s) & map->idxMask;
+              div = map->divide[half];
               for (j = 0; j < ny - 1; j++) {
                 for (i = 0; i < nx - 1; i++) {
                   v0 = &v[j * nx + i];
@@ -2408,8 +2408,9 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                       d3fl_GetTexture(types, size, mx + i * s, my + j * s, s, map->src);
                   jit *= 96; /* a byte offset: 4 D3FLTRIUV per jitter set */
                   if (d & 0x80) {
+                    poly[0].v[2] = v0 + 1;
                     poly[0].flip &= ~1;
-                    poly[1].v[0] = poly[0].v[2] = v0 + 1;
+                    poly[1].v[0] = v0 + 1;
                     poly[0].v[0] = v1;
                     poly[0].v[1] = v0;
                     poly[1].v[1] = v1 + 1;
@@ -2417,8 +2418,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     poly[0].uv = (float *)((char *)d3fl_Jitter + jit);
                     poly[1].uv = (float *)((char *)d3fl_Jitter + jit) + 6;
                   } else {
-                    poly[0].flip |= 1;
                     poly[0].v[1] = v1 + 1;
+                    poly[0].flip |= 1;
                     poly[1].v[1] = v0 + 1;
                     poly[1].v[2] = v1 + 1;
                     poly[0].v[0] = v0;
