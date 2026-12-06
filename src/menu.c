@@ -695,6 +695,170 @@ int ai_EditText(int x, int y, char *text) {
   d2_RemoveObj(id);
   return ret;
 }
+int cm_SendExSysMessage(unsigned char id, void *msg); /* 0x4c4db0, as in cm.h */
+void ai_LeaveGameScreen(void);                        /* 0x5d6fa0, below */
+int ai_HasQuicksavePlayer(void);                       /* 0x5d73e0, below */
+
+/* 0x5d45d0, the save window (839 B): the twin of ai_LoadGameWindow (the same form "menu\loadgame_new",
+   the view placement, the fitted form, the pointer sprite, the caption 0x1c58, the slider 0x214 x 0x168
+   of the list control, ai_FillSaveSlots (win, 1, "gamedata/saves", mode 0)), but the two autosave /
+   quicksave slots (0 / 1) are disabled (d2_SetObjEnabled 0) and only the slots 2 .. 15 are clickable.
+   The pump sv_RunFrame runs with this function and the frame's mask; a mouse event asks the screen to
+   pop and, when dm_L.lclick is set and the list is not scrolling (the window's scrollRemY is 0), the
+   slots 2 .. 15 are walked with the hit test of ai_LoadGameWindow. A hit disables the slot object and
+   opens the name editor (ai_EditText) at the caption's position on the slot's title; a name that is
+   not cancelled (ai_MessageBox 0x101 asks first when "Gamedata\Saves\<name>.SAV" already exists) is
+   saved: the file name "Gamedata/saves/GILDE_SAVEGAME_<i>.SAV", the screen image image (0x9600 bytes)
+   into ai_ScreenImage, ls_SaveSlot = i, the message box 0x14414e8, ls_SaveGame (name, title, 1), the
+   pop request. The slot object is enabled again. Returns 0. */
+int ai_SaveOptionWindow(int *image) {
+  unsigned mask;
+  int win;
+  int obj;
+  int down, up, bar;
+  int exists;
+  VFSDIR *found;
+  int i;
+  char path[0x104];
+  char name[0x104];
+  SAVESLOTVIEW slots[0x10];
+  FILEREC list[32];
+  int view;
+
+  mask = sv_FrameMask;
+  win = d2_OpenForm(0, 0, "menu\\loadgame_new");
+  d2_PlaceViewWindows(win, 1);
+  d2_PlaceMainWindow(win, 2);
+  d2_SetForm(win, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetPointerSprite(0, 0);
+  d2_SetForm(0, 2);
+  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 1);
+  d2_SetForm(0, 0);
+  sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(win, 1),
+                         0x82, &down, &up, &bar);
+  ai_FillSaveSlots(win, 1, slots, list, "gamedata/saves", 0);
+  d2_SetObjEnabled(slots[0].obj, 0);
+  d2_SetObjEnabled(slots[1].obj, 0);
+  obj = d2_GetViewWin(win, 1);
+  while (sv_RunFrame(ai_SaveOptionWindow, mask) != 0) {
+    if (dm_L.rup != 0)
+      sv_PopRequest = 1;
+    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
+      for (i = 2; i < 0x10; i++) {
+        if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
+            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
+                                       &d2_Wins[slots[i].win])) {
+          exists = 0;
+          sprintf(path, "Gamedata\\Saves\\%s.SAV", slots[i].req.name);
+          if (vfs_FindFile(path, vfs_Root, &found) != 0)
+            exists = 1;
+          d2_EnableObject(slots[i].obj, 0);
+          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
+                          slots[i].req.title) == 0) {
+            d2_EnableObject(slots[i].obj, 1);
+            break;
+          }
+          if (exists == 0 ||
+              ai_MessageBox(
+                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
+                  0x101) != 0) {
+            sprintf(name, "Gamedata/saves/GILDE_SAVEGAME_%i.SAV", i);
+            memcpy(ai_ScreenImage, image, 0x9600);
+            ls_SaveSlot = i;
+            view = sv_OpenMessageBox(
+                (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_WARTEN], 0);
+            ls_SaveGame(name, slots[i].req.title, 1);
+            d2_CloseView(view);
+            sv_PopRequest = 1;
+          }
+          d2_EnableObject(slots[i].obj, 1);
+        }
+      }
+    }
+  }
+  d2_CloseView(win);
+  return 0;
+}
+/* 0x5d4920, the save window of a network game (836 B): the twin of ai_SaveOptionWindow (the same form
+   "menu\loadgame_new", the view placement, the fitted form, the pointer sprite, the caption 0x1c58, the
+   slider 0x214 x 0x168 of the list control, the one disabled autosave slot 0, the list control and its
+   scrollRemY test, the slot walk 2 .. 15 with the same hit test, the name editor ai_EditText on the
+   slot's title) but the save is the network request: "Gamedata\network\<name>.SAV" is looked up first
+   (vfs_FindFile) and ai_MessageBox 0x101 asks when it exists; a saveable player
+   (ai_HasQuicksavePlayer) sends the 0xf request with the CMQUICKSAVE record (slot i, the title as the
+   name) through cm_SendExSysMessage, else the status text 0x14414a4 says there is no player to save.
+   The slot object is enabled again. Returns 0. */
+
+int ai_SaveNameWindow(int *image) {
+  unsigned mask;
+  int win;
+  int obj;
+  int down, up, bar;
+  int exists;
+  VFSDIR *found;
+  int i;
+  char path[0x104];
+  CMQUICKSAVE rec;
+  SAVESLOTVIEW slots[0x10];
+  FILEREC list[32];
+
+  (void)image;
+  mask = sv_FrameMask;
+  win = d2_OpenForm(0, 0, "menu\\loadgame_new");
+  d2_PlaceViewWindows(win, 1);
+  d2_PlaceMainWindow(win, 2);
+  d2_SetForm(win, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetPointerSprite(0, 0);
+  d2_SetForm(0, 2);
+  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 1);
+  d2_SetForm(0, 0);
+  sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(win, 1),
+                         0x82, &down, &up, &bar);
+  ai_FillSaveSlots(win, 1, slots, list, "gamedata/network", 1);
+  d2_SetObjEnabled(slots[0].obj, 0);
+  obj = d2_GetViewWin(win, 1);
+  while (sv_RunFrame(ai_SaveNameWindow, mask) != 0) {
+    if (dm_L.rup != 0)
+      sv_PopRequest = 1;
+    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
+      for (i = 2; i < 0x10; i++) {
+        if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
+            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
+                                       &d2_Wins[slots[i].win])) {
+          exists = 0;
+          sprintf(path, "Gamedata\\network\\%s.SAV", slots[i].req.name);
+          if (vfs_FindFile(path, vfs_Root, &found) != 0)
+            exists = 1;
+          d2_EnableObject(slots[i].obj, 0);
+          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
+                          slots[i].req.title) == 0) {
+            d2_EnableObject(slots[i].obj, 1);
+            break;
+          }
+          if (exists == 0 ||
+              ai_MessageBox(
+                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
+                  0x101) != 0) {
+            if (ai_HasQuicksavePlayer() == 0) {
+              sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE]);
+            } else {
+              memset(&rec, 0, sizeof rec);
+              rec.slot = i;
+              strcpy(rec.name, slots[i].req.title);
+              cm_SendExSysMessage(0xf, &rec);
+            }
+            sv_PopRequest = 1;
+          }
+          d2_EnableObject(slots[i].obj, 1);
+        }
+      }
+    }
+  }
+  d2_CloseView(win);
+  return 0;
+}
 /* 0x5d4c70, the options writer (2509 B): every option is written with WritePrivateProfileStringA into
    the INI ai_OptionsFile (the sections "Gfx", "Sound", "Game") after a _itoa of a byte or word of
    the option globals (the 12 screen tuning floats scaled by 100, the sound options, the speed keys,
@@ -1067,6 +1231,374 @@ void ai_ApplyVolumes(void) {
   snd_VoiceVolume = (float)ai_SoundOptions.voiceVolume * (1.0f / 127.0f);
   snd_MusicVolume = (float)(ai_SoundOptions.msxFreq & 0xff) * 0.25f;
 }
+/* 0x5d5fd0, the graphics options screen "menu\options_gfx" 0x62daf8 (1454 B): opens the form, fills its nine controls
+   of the view 1 (0 the resolution list, 1 .. 3 the detail / shadow / texture lists, 4 .. 6 the floor options, 7 the fog
+   slider (shown as 100 - the stored fog), 8 the last list) from the option bytes (ai_GfxResolution, ai_GfxDetail,
+   ai_GfxFloor, ai_GfxFog) with their labels and item lists, disables the resolution control while a game runs, and pumps the
+   screen (sv_RunFrame, this function as the callback): a click or the right button pops it, the first button of the row
+   (d2_PointerObj == ids[0]) applies. On apply it reads the controls back into the option bytes and writes the INI
+   (ai_SaveOptions) and applies the gfx options (ai_ApplyGfxOptions); a changed resolution is stored, saved, flags the
+   game for a restart (ai_LeaveGame 0, ai_GameOver 1, main_ScreenRestart 1) and reloads the options (ai_LoadOptions). Void; opened by the
+   options menu 0x5d7770 and main.c.
+   Text slots (txt_Ptrs 0x1c67 ..): the labels of the nine controls 0x1c67 .. 0x1c6f, the item lists 0x1c70 .. 0x1c75 and
+   0x1c7b / 0x1c7c, the two buttons 0x1ca2 / 0x1ca3 (read off the original's loads, not named by the text files).
+   @original without the 1024x768 mode the resolution default is dflt, never assigned: the original reads an
+   uninitialised stack slot there. */
+
+void ai_OptionsGfxScreen(void) {
+  unsigned mask;
+  int form, apply, mode;
+  int res, obj1, obj2, obj3, obj4, obj5, obj6, obj8, obj7;
+  int ids[4];
+  int okId, cancelId;
+  int dflt;
+
+  apply = 0;
+  mask = sv_FrameMask & 0xffffdfff;
+  form = d2_OpenForm(0, 0, "menu\\options_gfx");
+  sv_SetScreenCenter(mask);
+  d2_PlaceViewWindows(form, 1);
+  d2_PlaceMainWindow(form, 2);
+  d2_SetForm(form, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetPointerSprite(0, 0);
+  d2_SetForm(form, 2);
+  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 3);
+  d2_SetForm(form, 1);
+  res = d2_GetWinObj(form, 1, 0);
+  obj1 = d2_GetWinObj(form, 1, 1);
+  obj2 = d2_GetWinObj(form, 1, 2);
+  obj3 = d2_GetWinObj(form, 1, 3);
+  obj4 = d2_GetWinObj(form, 1, 4);
+  obj5 = d2_GetWinObj(form, 1, 5);
+  obj6 = d2_GetWinObj(form, 1, 6);
+  obj7 = d2_GetWinObj(form, 1, 7);
+  obj8 = d2_GetWinObj(form, 1, 8);
+  if (dd_Has1024x768 != 0)
+    mode = 1;
+  else
+    mode = dflt;
+  if (dd_Has1152x864 != 0)
+    mode = 2;
+  d2_SetObjValue(res, 0, mode, ai_GfxResolution.word & 0xff);
+  d2_SetSliderFlags(res, 0x82);
+  d2_SetLabel(res, txt_Ptrs[TXT_OPTIONEN_GFX]);
+  d2_SetList(res, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN_RES],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 2]);
+  d2_SetObjValue(obj1, 0, 2, ai_GfxDetail);
+  d2_SetSliderFlags(obj1, 0x82);
+  d2_SetLabel(obj1, txt_Ptrs[TXT_OPTIONEN_GFX + 1]);
+  d2_SetList(obj1, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  d2_SetObjValue(obj2, 0, 2, ai_GfxTextureScale);
+  d2_SetSliderFlags(obj2, 0x82);
+  d2_SetLabel(obj2, txt_Ptrs[TXT_OPTIONEN_GFX + 2]);
+  d2_SetList(obj2, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  d2_SetObjValue(obj3, 0, 2, ai_GfxFloorLod);
+  d2_SetSliderFlags(obj3, 0x82);
+  d2_SetLabel(obj3, txt_Ptrs[TXT_OPTIONEN_GFX + 3]);
+  d2_SetList(obj3, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  d2_SetObjValue(obj4, 0, 1, ai_GfxFloor);
+  d2_SetSliderFlags(obj4, 0x82);
+  d2_SetLabel(obj4, txt_Ptrs[TXT_OPTIONEN_GFX + 4]);
+  d2_SetList(obj4, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_SetObjValue(obj5, 0, 1, ai_GfxLodHandling);
+  d2_SetSliderFlags(obj5, 0x82);
+  d2_SetLabel(obj5, txt_Ptrs[TXT_OPTIONEN_GFX + 5]);
+  d2_SetList(obj5, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  d2_SetObjValue(obj6, 0, 2, ai_GfxShadowDetail);
+  d2_SetSliderFlags(obj6, 0x82);
+  d2_SetLabel(obj6, txt_Ptrs[TXT_OPTIONEN_GFX + 6]);
+  d2_SetList(obj6, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  d2_SetObjValue(obj7, 0x32, 100, 100 - (ai_GfxFog.word & 0xff));
+  d2_SetSliderFlags(obj7, 0x882);
+  d2_SetLabel(obj7, txt_Ptrs[TXT_OPTIONEN_GFX + 7]);
+  d2_SetObjValue(obj8, 0, 2, ai_GfxCameraLimits);
+  d2_SetSliderFlags(obj8, 0x82);
+  d2_SetLabel(obj8, txt_Ptrs[TXT_OPTIONEN_GFX + 8]);
+  d2_SetList(obj8, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
+  if (ai_GameState != 0)
+    d2_EnableObject(res, 0);
+  d2_SetForm(form, 3);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
+  okId = ids[0];
+  cancelId = ids[1];
+  while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
+    if (dm_L.rup != 0 || kb_Last == 1)
+      sv_PopRequest = 1;
+    if (d2_ClickedId != -1) {
+      if (d2_PointerObj == okId) {
+        apply = 1;
+        sv_PopRequest = 1;
+      } else if (d2_PointerObj == cancelId)
+        sv_PopRequest = 1;
+    }
+  }
+  if (apply != 0) {
+    ai_GfxDetail = d2_GetObjValue(obj1);
+    ai_GfxTextureScale = d2_GetObjValue(obj2);
+    ai_GfxLodHandling = d2_GetObjValue(obj5);
+    ai_GfxShadowDetail = d2_GetObjValue(obj6);
+    ai_GfxFloor = d2_GetObjValue(obj4);
+    ai_GfxCameraLimits = d2_GetObjValue(obj8);
+    ai_GfxFloorLod = d2_GetObjValue(obj3);
+    ai_GfxFog.byte[0] = 100 - d2_GetObjValue(obj7);
+    ai_SaveOptions();
+    ai_ApplyGfxOptions();
+  }
+  if (d2_GetObjValue(res) != (ai_GfxResolution.word & 0xff) && apply != 0) {
+    ai_GfxResolution.byte[0] = d2_GetObjValue(res);
+    ai_SaveOptions();
+    ai_LeaveGame = 0;
+    ai_GameOver = 1;
+    main_ScreenRestart = 1;
+    ai_LoadOptions();
+  }
+  d2_CloseView(form);
+}
+/* 0x5d6580, the sound options screen "menu\options_sfx" 0x62db1c (974 B): the same window family as
+   0x5d5fd0. Fills five controls of the view 1 from ai_SoundOptions: four volume sliders (0 .. 0x7f: master, sfx, msx,
+   speech) and the msx_freq list (5 items), then pumps the screen (sv_RunFrame, this function as the callback): a click or the
+   right button pops it, the first button of the row applies. While the left button is down on a volume slider the new
+   values are previewed live (sb_SetMasterVolume of sfx * master / 100, msx_SetVolume of msx * master / 100; master is the
+   slider * 0.01) and the first press on the sfx slider plays the sample "NeuesUpgrade_s" 0x62db0c of the system bank
+   (once per visit). On apply the five controls are read back into ai_SoundOptions, the INI is written (ai_SaveOptions)
+   and the volumes applied (ai_ApplyVolumes). Void; opened by the options menu 0x5d7770.
+   Text slots (txt_Ptrs): the labels 0x1c91 .. 0x1c95, the msx_freq items 0x1c87 .. 0x1c8b, the buttons 0x1ca2 / 0x1ca3. */
+
+void ai_OptionsSfxScreen(void) {
+  unsigned mask;
+  int form, apply, sample;
+  int master, sfx, msx, speech, freq;
+  int ids[2];
+  int okId, cancelId;
+  float fMaster, fSfx, fMsx;
+
+  apply = 0;
+  sample = 0;
+  mask = sv_FrameMask & 0xffffdfff;
+  form = d2_OpenForm(0, 0, "menu\\options_sfx");
+  sv_SetScreenCenter(mask);
+  d2_PlaceViewWindows(form, 1);
+  d2_PlaceMainWindow(form, 2);
+  d2_SetForm(form, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetPointerSprite(0, 0);
+  d2_SetForm(form, 2);
+  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 4);
+  d2_SetForm(form, 1);
+  master = d2_GetWinObj(form, 1, 0);
+  sfx = d2_GetWinObj(form, 1, 1);
+  msx = d2_GetWinObj(form, 1, 2);
+  speech = d2_GetWinObj(form, 1, 3);
+  freq = d2_GetWinObj(form, 1, 4);
+  d2_SetObjValue(master, 0, 0x7f, ai_SoundOptions.masterVolume);
+  d2_SetSliderFlags(master, 0x882);
+  d2_SetLabel(master, txt_Ptrs[TXT_OPTIONEN_SFX]);
+  d2_SetObjValue(sfx, 0, 0x7f, ai_SoundOptions.sfxVolume);
+  d2_SetSliderFlags(sfx, 0x882);
+  d2_SetLabel(sfx, txt_Ptrs[TXT_OPTIONEN_SFX + 1]);
+  d2_SetObjValue(msx, 0, 0x7f, ai_SoundOptions.msxVolume);
+  d2_SetSliderFlags(msx, 0x882);
+  d2_SetLabel(msx, txt_Ptrs[TXT_OPTIONEN_SFX + 2]);
+  d2_SetObjValue(speech, 0, 0x7f, ai_SoundOptions.voiceVolume);
+  d2_SetSliderFlags(speech, 0x882);
+  d2_SetLabel(speech, txt_Ptrs[TXT_OPTIONEN_SFX + 3]);
+  d2_SetObjValue(freq, 0, 4, ai_SoundOptions.msxFreq & 0xff);
+  d2_SetSliderFlags(freq, 0x82);
+  d2_SetLabel(freq, txt_Ptrs[TXT_OPTIONEN_SFX + 4]);
+  d2_SetList(freq, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 2],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 3],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 4]);
+  d2_SetForm(form, 3);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
+  okId = ids[0];
+  cancelId = ids[1];
+  while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
+    if (dm_L.rup != 0 || kb_Last == 1)
+      sv_PopRequest = 1;
+    if (d2_ClickedId != -1) {
+      if (d2_PointerObj == okId) {
+        apply = 1;
+        sv_PopRequest = 1;
+      } else if (d2_PointerObj == cancelId)
+        sv_PopRequest = 1;
+    }
+    if (dm_L.ldown != 0 && (d2_PointerObj == master || d2_PointerObj == sfx ||
+                            d2_PointerObj == msx || d2_PointerObj == speech)) {
+      fMaster = (float)d2_GetObjValue(master) * 0.01f;
+      fSfx = (float)d2_GetObjValue(sfx);
+      fMsx = (float)d2_GetObjValue(msx);
+      sb_SetMasterVolume((int)(fSfx * fMaster));
+      msx_SetVolume((int)(fMsx * fMaster));
+      if (d2_PointerObj == sfx && sample == 0)
+        sample = (int)sb_PlaySample(snd_SystemBank, "NeuesUpgrade_s", 1, 0x3f,
+                                    0x7f, 0, 0);
+    }
+  }
+  if (apply != 0) {
+    ai_SoundOptions.masterVolume = d2_GetObjValue(master);
+    ai_SoundOptions.sfxVolume = d2_GetObjValue(sfx);
+    ai_SoundOptions.msxVolume = d2_GetObjValue(msx);
+    ai_SoundOptions.voiceVolume = d2_GetObjValue(speech);
+    ai_SoundOptions.msxFreqByte[0] = d2_GetObjValue(freq);
+    ai_SaveOptions();
+    ai_ApplyVolumes();
+  }
+  d2_CloseView(form);
+}
+/* 0x5d6950, the game options screen "menu\options_game" 0x62db30 (1514 B): the same window family as 0x5d5fd0. Fills
+   eleven controls of the view 1: four sliders (the game speed ai_OptionSpeed 0 .. 0xa0, the mouse speed 0 .. 0x1f4, the scroll
+   speed 0 .. 100, the camera speed byte 0 .. 100) and seven two-state / list options from ai_GameSwitches (bytes 0, 2, 3), ai_GamePanel
+   (the panel list 0 .. 4, bytes 1 and 3) and ai_OptionPanelHelp; the switch byte 0 and the panel byte 1 are shown disabled. Pumps
+   the screen (sv_RunFrame, this function as the callback): a click or the right button pops it, the first button of the row applies.
+   On apply the controls are read back into the option globals (switch byte 0 is cleared, its control is not read) and, when the
+   panel list changed, the stored panel is updated, the view is disabled and, while a game runs, the screen is rebuilt
+   (sv_DestroyScreen, sv_BuildScreenLayout of sv_PanelImage, the fade ai_LeaveGameScreen, sv_ScreenDirty = 1); then the INI is
+   written (ai_SaveOptions) and the speed factor applied (ai_ApplyOptions). Void; opened by the options menu 0x5d7770 and main.c.
+   Text slots (txt_Ptrs): the labels 0x1c96 .. 0x1ca1 (0x1c9f unused), the two-state items 0x1c7b / 0x1c7c, the panel items
+   0x1c76 .. 0x1c7a, the buttons 0x1ca2 / 0x1ca3. */
+
+void ai_OptionsGameScreen(void) {
+  unsigned mask;
+  int form, apply;
+  int ids[2];
+  int okId, cancelId;
+  int speed, mouse, scroll, camera, sw0, sw2, sw3, panel, panel1, help, panel3;
+
+  apply = 0;
+  mask = sv_FrameMask & 0xffffdfff;
+  form = d2_OpenForm(0, 0, "menu\\options_game");
+  sv_SetScreenCenter(mask);
+  d2_PlaceViewWindows(form, 1);
+  d2_PlaceMainWindow(form, 2);
+  d2_SetForm(form, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetPointerSprite(0, 0);
+  d2_SetForm(form, 2);
+  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 2);
+  d2_SetForm(form, 1);
+  speed = d2_GetWinObj(form, 1, 0);
+  mouse = d2_GetWinObj(form, 1, 1);
+  scroll = d2_GetWinObj(form, 1, 2);
+  camera = d2_GetWinObj(form, 1, 3);
+  sw0 = d2_GetWinObj(form, 1, 4);
+  sw2 = d2_GetWinObj(form, 1, 5);
+  sw3 = d2_GetWinObj(form, 1, 6);
+  panel = d2_GetWinObj(form, 1, 9);
+  panel1 = d2_GetWinObj(form, 1, 10);
+  panel3 = d2_GetWinObj(form, 1, 11);
+  help = d2_GetWinObj(form, 1, 12);
+  d2_SetObjValue(speed, 0, 0xa0, ai_OptionSpeed);
+  d2_SetSliderFlags(speed, 0x882);
+  d2_SetLabel(speed, txt_Ptrs[TXT_OPTIONEN_GAME]);
+  d2_SetObjValue(mouse, 0, 0x1f4, ai_OptionMouseSpeed);
+  d2_SetSliderFlags(mouse, 0x882);
+  d2_SetLabel(mouse, txt_Ptrs[TXT_OPTIONEN_GAME + 1]);
+  d2_SetObjValue(scroll, 0, 100, ai_OptionScrollSpeed);
+  d2_SetSliderFlags(scroll, 0x882);
+  d2_SetLabel(scroll, txt_Ptrs[TXT_OPTIONEN_GAME + 2]);
+  d2_SetObjValue(camera, 0, 100, ai_OptionCameraSpeed);
+  d2_SetSliderFlags(camera, 0x882);
+  d2_SetLabel(camera, txt_Ptrs[TXT_OPTIONEN_GAME + 3]);
+  d2_SetObjValue(sw0, 0, 1, ai_GameSwitches.word & 0xff);
+  d2_SetSliderFlags(sw0, 0x82);
+  d2_SetLabel(sw0, txt_Ptrs[TXT_OPTIONEN_GAME + 4]);
+  d2_SetList(sw0, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_EnableObject(sw0, 0);
+  d2_SetObjValue(sw2, 0, 1, ai_GameSwitches.byte[2]);
+  d2_SetSliderFlags(sw2, 0x82);
+  d2_SetLabel(sw2, txt_Ptrs[TXT_OPTIONEN_GAME + 5]);
+  d2_SetList(sw2, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_SetObjValue(sw3, 0, 1, ai_GameSwitches.byte[3]);
+  d2_SetSliderFlags(sw3, 0x82);
+  d2_SetLabel(sw3, txt_Ptrs[TXT_OPTIONEN_GAME + 6]);
+  d2_SetList(sw3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_SetObjValue(panel, 0, 4, ai_GamePanel.word & 0xff);
+  d2_SetSliderFlags(panel, 0x82);
+  d2_SetLabel(panel, txt_Ptrs[TXT_OPTIONEN_GAME + 7]);
+  d2_SetList(panel, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 1],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 2],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 3],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 4]);
+  d2_SetObjValue(panel1, 0, 1, ai_GamePanel.byte[1]);
+  d2_SetSliderFlags(panel1, 0x82);
+  d2_SetLabel(panel1, txt_Ptrs[TXT_OPTIONEN_GAME + 8]);
+  d2_SetList(panel1, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_EnableObject(panel1, 0);
+  d2_SetObjValue(help, 0, 1, ai_OptionPanelHelp.word & 0xff);
+  d2_SetSliderFlags(help, 0x82);
+  d2_SetLabel(help, txt_Ptrs[TXT_OPTIONEN_GAME + 11]);
+  d2_SetList(help, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_SetObjValue(panel3, 0, 1, ai_GamePanel.byte[3]);
+  d2_SetSliderFlags(panel3, 0x82);
+  d2_SetLabel(panel3, txt_Ptrs[TXT_OPTIONEN_GAME + 10]);
+  d2_SetList(panel3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
+             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
+  d2_SetForm(form, 3);
+  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
+               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
+  okId = ids[0];
+  cancelId = ids[1];
+  while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
+    if (dm_L.rup != 0 || kb_Last == 1)
+      sv_PopRequest = 1;
+    if (d2_ClickedId != -1) {
+      if (d2_PointerObj == okId) {
+        apply = 1;
+        sv_PopRequest = 1;
+      } else if (d2_PointerObj == cancelId)
+        sv_PopRequest = 1;
+    }
+  }
+  if (apply != 0) {
+    ai_OptionSpeed = d2_GetObjValue(speed);
+    ai_OptionCameraSpeed = d2_GetObjValue(camera);
+    ai_OptionMouseSpeed = d2_GetObjValue(mouse);
+    ai_OptionScrollSpeed = d2_GetObjValue(scroll);
+    ai_GameSwitches.byte[0] = 0;
+    ai_GameSwitches.byte[2] = d2_GetObjValue(sw2);
+    ai_GameSwitches.byte[3] = d2_GetObjValue(sw3);
+    ai_GamePanel.byte[1] = d2_GetObjValue(panel1);
+    ai_GamePanel.byte[3] = d2_GetObjValue(panel3);
+    ai_OptionPanelHelp.byte[0] = d2_GetObjValue(help);
+    if (d2_GetObjValue(panel) != (ai_GamePanel.word & 0xff)) {
+      ai_GamePanel.byte[0] = d2_GetObjValue(panel);
+      d2_SetViewEnabled(form, 0);
+      if (ai_GameState != 0) {
+        sv_DestroyScreen();
+        sv_BuildScreenLayout(sv_PanelImage());
+        ai_LeaveGameScreen();
+        sv_ScreenDirty = 1;
+      }
+    }
+    ai_SaveOptions();
+    ai_ApplyOptions();
+  }
+  d2_CloseView(form);
+}
 
 /* d2.h's D2SURF (the 0x40-byte screen surface): the two fields the screen shot reads. Type debt: d2.c
    defines d2_ScreenSurf as void * (D2SURF itself is in d2_types.h). */
@@ -1074,8 +1606,6 @@ extern D2SURF *d2_ScreenSurf; /* 0x6ed924, d2.h */
 int d2_LockSurface(
     D2SURF *surf); /* 0x479020, d2.h: locks the surface (pixels in bits) */
 int d2_UnlockSurface(D2SURF *surf);   /* 0x4790e0, d2.h */
-
-int cm_SendExSysMessage(unsigned char id, void *msg); /* 0x4c4db0, as in cm.h */
 
 /* cm.h's save-request state (the 0x0f the network message carries) and the acknowledgement slots. */
 extern int
@@ -1523,540 +2053,6 @@ void ai_OptionsMenu(void) {
     unk_SetEndGameGate();
 }
 
-/* ---- the two save / load window bodies and the three option screen stubs are defined below
-   0x5d7770 (out of address order: 0x5d45d0 / 0x5d4920 / 0x5d5fd0 / 0x5d6580 / 0x5d6950 belong before
-   it). VC6 drops a call whose result is unused to a function whose side-effect-free body it has
-   already seen (an empty stub, or a `return 0;` stub); the original's caller 0x5d7770 was compiled
-   against the real bodies. Move them back into address order once they have their bodies. ---- */
-
-/* 0x5d45d0, the save window (839 B): the twin of ai_LoadGameWindow (the same form "menu\loadgame_new",
-   the view placement, the fitted form, the pointer sprite, the caption 0x1c58, the slider 0x214 x 0x168
-   of the list control, ai_FillSaveSlots (win, 1, "gamedata/saves", mode 0)), but the two autosave /
-   quicksave slots (0 / 1) are disabled (d2_SetObjEnabled 0) and only the slots 2 .. 15 are clickable.
-   The pump sv_RunFrame runs with this function and the frame's mask; a mouse event asks the screen to
-   pop and, when dm_L.lclick is set and the list is not scrolling (the window's scrollRemY is 0), the
-   slots 2 .. 15 are walked with the hit test of ai_LoadGameWindow. A hit disables the slot object and
-   opens the name editor (ai_EditText) at the caption's position on the slot's title; a name that is
-   not cancelled (ai_MessageBox 0x101 asks first when "Gamedata\Saves\<name>.SAV" already exists) is
-   saved: the file name "Gamedata/saves/GILDE_SAVEGAME_<i>.SAV", the screen image image (0x9600 bytes)
-   into ai_ScreenImage, ls_SaveSlot = i, the message box 0x14414e8, ls_SaveGame (name, title, 1), the
-   pop request. The slot object is enabled again. Returns 0. */
-int ai_SaveOptionWindow(int *image) {
-  unsigned mask;
-  int win;
-  int obj;
-  int down, up, bar;
-  int exists;
-  VFSDIR *found;
-  int i;
-  char path[0x104];
-  char name[0x104];
-  SAVESLOTVIEW slots[0x10];
-  FILEREC list[32];
-  int view;
-
-  mask = sv_FrameMask;
-  win = d2_OpenForm(0, 0, "menu\\loadgame_new");
-  d2_PlaceViewWindows(win, 1);
-  d2_PlaceMainWindow(win, 2);
-  d2_SetForm(win, 0);
-  sv_FitForm(d2_LastWindow);
-  d2_SetPointerSprite(0, 0);
-  d2_SetForm(0, 2);
-  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 1);
-  d2_SetForm(0, 0);
-  sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(win, 1),
-                         0x82, &down, &up, &bar);
-  ai_FillSaveSlots(win, 1, slots, list, "gamedata/saves", 0);
-  d2_SetObjEnabled(slots[0].obj, 0);
-  d2_SetObjEnabled(slots[1].obj, 0);
-  obj = d2_GetViewWin(win, 1);
-  while (sv_RunFrame(ai_SaveOptionWindow, mask) != 0) {
-    if (dm_L.rup != 0)
-      sv_PopRequest = 1;
-    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
-      for (i = 2; i < 0x10; i++) {
-        if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                       &d2_Wins[slots[i].win])) {
-          exists = 0;
-          sprintf(path, "Gamedata\\Saves\\%s.SAV", slots[i].req.name);
-          if (vfs_FindFile(path, vfs_Root, &found) != 0)
-            exists = 1;
-          d2_EnableObject(slots[i].obj, 0);
-          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
-                          slots[i].req.title) == 0) {
-            d2_EnableObject(slots[i].obj, 1);
-            break;
-          }
-          if (exists == 0 ||
-              ai_MessageBox(
-                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
-                  0x101) != 0) {
-            sprintf(name, "Gamedata/saves/GILDE_SAVEGAME_%i.SAV", i);
-            memcpy(ai_ScreenImage, image, 0x9600);
-            ls_SaveSlot = i;
-            view = sv_OpenMessageBox(
-                (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_WARTEN], 0);
-            ls_SaveGame(name, slots[i].req.title, 1);
-            d2_CloseView(view);
-            sv_PopRequest = 1;
-          }
-          d2_EnableObject(slots[i].obj, 1);
-        }
-      }
-    }
-  }
-  d2_CloseView(win);
-  return 0;
-}
-/* 0x5d4920, the save window of a network game (836 B): the twin of ai_SaveOptionWindow (the same form
-   "menu\loadgame_new", the view placement, the fitted form, the pointer sprite, the caption 0x1c58, the
-   slider 0x214 x 0x168 of the list control, the one disabled autosave slot 0, the list control and its
-   scrollRemY test, the slot walk 2 .. 15 with the same hit test, the name editor ai_EditText on the
-   slot's title) but the save is the network request: "Gamedata\network\<name>.SAV" is looked up first
-   (vfs_FindFile) and ai_MessageBox 0x101 asks when it exists; a saveable player
-   (ai_HasQuicksavePlayer) sends the 0xf request with the CMQUICKSAVE record (slot i, the title as the
-   name) through cm_SendExSysMessage, else the status text 0x14414a4 says there is no player to save.
-   The slot object is enabled again. Returns 0. */
-
-int ai_SaveNameWindow(int *image) {
-  unsigned mask;
-  int win;
-  int obj;
-  int down, up, bar;
-  int exists;
-  VFSDIR *found;
-  int i;
-  char path[0x104];
-  CMQUICKSAVE rec;
-  SAVESLOTVIEW slots[0x10];
-  FILEREC list[32];
-
-  (void)image;
-  mask = sv_FrameMask;
-  win = d2_OpenForm(0, 0, "menu\\loadgame_new");
-  d2_PlaceViewWindows(win, 1);
-  d2_PlaceMainWindow(win, 2);
-  d2_SetForm(win, 0);
-  sv_FitForm(d2_LastWindow);
-  d2_SetPointerSprite(0, 0);
-  d2_SetForm(0, 2);
-  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 1);
-  d2_SetForm(0, 0);
-  sv_CreateScrollButtons(0x214, 0x168, d2_LastWindow, d2_GetViewWin(win, 1),
-                         0x82, &down, &up, &bar);
-  ai_FillSaveSlots(win, 1, slots, list, "gamedata/network", 1);
-  d2_SetObjEnabled(slots[0].obj, 0);
-  obj = d2_GetViewWin(win, 1);
-  while (sv_RunFrame(ai_SaveNameWindow, mask) != 0) {
-    if (dm_L.rup != 0)
-      sv_PopRequest = 1;
-    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
-      for (i = 2; i < 0x10; i++) {
-        if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                       &d2_Wins[slots[i].win])) {
-          exists = 0;
-          sprintf(path, "Gamedata\\network\\%s.SAV", slots[i].req.name);
-          if (vfs_FindFile(path, vfs_Root, &found) != 0)
-            exists = 1;
-          d2_EnableObject(slots[i].obj, 0);
-          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
-                          slots[i].req.title) == 0) {
-            d2_EnableObject(slots[i].obj, 1);
-            break;
-          }
-          if (exists == 0 ||
-              ai_MessageBox(
-                  (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
-                  0x101) != 0) {
-            if (ai_HasQuicksavePlayer() == 0) {
-              sv_SetStatusText(txt_Ptrs[TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE]);
-            } else {
-              memset(&rec, 0, sizeof rec);
-              rec.slot = i;
-              strcpy(rec.name, slots[i].req.title);
-              cm_SendExSysMessage(0xf, &rec);
-            }
-            sv_PopRequest = 1;
-          }
-          d2_EnableObject(slots[i].obj, 1);
-        }
-      }
-    }
-  }
-  d2_CloseView(win);
-  return 0;
-}
-/* 0x5d5fd0, the graphics options screen "menu\options_gfx" 0x62daf8 (1454 B): opens the form, fills its nine controls
-   of the view 1 (0 the resolution list, 1 .. 3 the detail / shadow / texture lists, 4 .. 6 the floor options, 7 the fog
-   slider (shown as 100 - the stored fog), 8 the last list) from the option bytes (ai_GfxResolution, ai_GfxDetail,
-   ai_GfxFloor, ai_GfxFog) with their labels and item lists, disables the resolution control while a game runs, and pumps the
-   screen (sv_RunFrame, this function as the callback): a click or the right button pops it, the first button of the row
-   (d2_PointerObj == ids[0]) applies. On apply it reads the controls back into the option bytes and writes the INI
-   (ai_SaveOptions) and applies the gfx options (ai_ApplyGfxOptions); a changed resolution is stored, saved, flags the
-   game for a restart (ai_LeaveGame 0, ai_GameOver 1, main_ScreenRestart 1) and reloads the options (ai_LoadOptions). Void; opened by the
-   options menu 0x5d7770 and main.c.
-   Text slots (txt_Ptrs 0x1c67 ..): the labels of the nine controls 0x1c67 .. 0x1c6f, the item lists 0x1c70 .. 0x1c75 and
-   0x1c7b / 0x1c7c, the two buttons 0x1ca2 / 0x1ca3 (read off the original's loads, not named by the text files).
-   @original without the 1024x768 mode the resolution default is dflt, never assigned: the original reads an
-   uninitialised stack slot there. */
-
-void ai_OptionsGfxScreen(void) {
-  unsigned mask;
-  int form, apply, mode;
-  int res, obj1, obj2, obj3, obj4, obj5, obj6, obj8, obj7;
-  int ids[4];
-  int okId, cancelId;
-  int dflt;
-
-  apply = 0;
-  mask = sv_FrameMask & 0xffffdfff;
-  form = d2_OpenForm(0, 0, "menu\\options_gfx");
-  sv_SetScreenCenter(mask);
-  d2_PlaceViewWindows(form, 1);
-  d2_PlaceMainWindow(form, 2);
-  d2_SetForm(form, 0);
-  sv_FitForm(d2_LastWindow);
-  d2_SetPointerSprite(0, 0);
-  d2_SetForm(form, 2);
-  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 3);
-  d2_SetForm(form, 1);
-  res = d2_GetWinObj(form, 1, 0);
-  obj1 = d2_GetWinObj(form, 1, 1);
-  obj2 = d2_GetWinObj(form, 1, 2);
-  obj3 = d2_GetWinObj(form, 1, 3);
-  obj4 = d2_GetWinObj(form, 1, 4);
-  obj5 = d2_GetWinObj(form, 1, 5);
-  obj6 = d2_GetWinObj(form, 1, 6);
-  obj7 = d2_GetWinObj(form, 1, 7);
-  obj8 = d2_GetWinObj(form, 1, 8);
-  if (dd_Has1024x768 != 0)
-    mode = 1;
-  else
-    mode = dflt;
-  if (dd_Has1152x864 != 0)
-    mode = 2;
-  d2_SetObjValue(res, 0, mode, ai_GfxResolution.word & 0xff);
-  d2_SetSliderFlags(res, 0x82);
-  d2_SetLabel(res, txt_Ptrs[TXT_OPTIONEN_GFX]);
-  d2_SetList(res, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN_RES],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_RES + 2]);
-  d2_SetObjValue(obj1, 0, 2, ai_GfxDetail);
-  d2_SetSliderFlags(obj1, 0x82);
-  d2_SetLabel(obj1, txt_Ptrs[TXT_OPTIONEN_GFX + 1]);
-  d2_SetList(obj1, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  d2_SetObjValue(obj2, 0, 2, ai_GfxTextureScale);
-  d2_SetSliderFlags(obj2, 0x82);
-  d2_SetLabel(obj2, txt_Ptrs[TXT_OPTIONEN_GFX + 2]);
-  d2_SetList(obj2, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  d2_SetObjValue(obj3, 0, 2, ai_GfxFloorLod);
-  d2_SetSliderFlags(obj3, 0x82);
-  d2_SetLabel(obj3, txt_Ptrs[TXT_OPTIONEN_GFX + 3]);
-  d2_SetList(obj3, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  d2_SetObjValue(obj4, 0, 1, ai_GfxFloor);
-  d2_SetSliderFlags(obj4, 0x82);
-  d2_SetLabel(obj4, txt_Ptrs[TXT_OPTIONEN_GFX + 4]);
-  d2_SetList(obj4, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_SetObjValue(obj5, 0, 1, ai_GfxLodHandling);
-  d2_SetSliderFlags(obj5, 0x82);
-  d2_SetLabel(obj5, txt_Ptrs[TXT_OPTIONEN_GFX + 5]);
-  d2_SetList(obj5, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  d2_SetObjValue(obj6, 0, 2, ai_GfxShadowDetail);
-  d2_SetSliderFlags(obj6, 0x82);
-  d2_SetLabel(obj6, txt_Ptrs[TXT_OPTIONEN_GFX + 6]);
-  d2_SetList(obj6, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  d2_SetObjValue(obj7, 0x32, 100, 100 - (ai_GfxFog.word & 0xff));
-  d2_SetSliderFlags(obj7, 0x882);
-  d2_SetLabel(obj7, txt_Ptrs[TXT_OPTIONEN_GFX + 7]);
-  d2_SetObjValue(obj8, 0, 2, ai_GfxCameraLimits);
-  d2_SetSliderFlags(obj8, 0x82);
-  d2_SetLabel(obj8, txt_Ptrs[TXT_OPTIONEN_GFX + 8]);
-  d2_SetList(obj8, 3, txt_Ptrs[TXT_OPTIONEN_STUFEN],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN + 2]);
-  if (ai_GameState != 0)
-    d2_EnableObject(res, 0);
-  d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
-               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
-  okId = ids[0];
-  cancelId = ids[1];
-  while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
-      sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
-      if (d2_PointerObj == okId) {
-        apply = 1;
-        sv_PopRequest = 1;
-      } else if (d2_PointerObj == cancelId)
-        sv_PopRequest = 1;
-    }
-  }
-  if (apply != 0) {
-    ai_GfxDetail = d2_GetObjValue(obj1);
-    ai_GfxTextureScale = d2_GetObjValue(obj2);
-    ai_GfxLodHandling = d2_GetObjValue(obj5);
-    ai_GfxShadowDetail = d2_GetObjValue(obj6);
-    ai_GfxFloor = d2_GetObjValue(obj4);
-    ai_GfxCameraLimits = d2_GetObjValue(obj8);
-    ai_GfxFloorLod = d2_GetObjValue(obj3);
-    ai_GfxFog.byte[0] = 100 - d2_GetObjValue(obj7);
-    ai_SaveOptions();
-    ai_ApplyGfxOptions();
-  }
-  if (d2_GetObjValue(res) != (ai_GfxResolution.word & 0xff) && apply != 0) {
-    ai_GfxResolution.byte[0] = d2_GetObjValue(res);
-    ai_SaveOptions();
-    ai_LeaveGame = 0;
-    ai_GameOver = 1;
-    main_ScreenRestart = 1;
-    ai_LoadOptions();
-  }
-  d2_CloseView(form);
-}
-/* 0x5d6580, the sound options screen "menu\options_sfx" 0x62db1c (974 B): the same window family as
-   0x5d5fd0. Fills five controls of the view 1 from ai_SoundOptions: four volume sliders (0 .. 0x7f: master, sfx, msx,
-   speech) and the msx_freq list (5 items), then pumps the screen (sv_RunFrame, this function as the callback): a click or the
-   right button pops it, the first button of the row applies. While the left button is down on a volume slider the new
-   values are previewed live (sb_SetMasterVolume of sfx * master / 100, msx_SetVolume of msx * master / 100; master is the
-   slider * 0.01) and the first press on the sfx slider plays the sample "NeuesUpgrade_s" 0x62db0c of the system bank
-   (once per visit). On apply the five controls are read back into ai_SoundOptions, the INI is written (ai_SaveOptions)
-   and the volumes applied (ai_ApplyVolumes). Void; opened by the options menu 0x5d7770.
-   Text slots (txt_Ptrs): the labels 0x1c91 .. 0x1c95, the msx_freq items 0x1c87 .. 0x1c8b, the buttons 0x1ca2 / 0x1ca3. */
-
-void ai_OptionsSfxScreen(void) {
-  unsigned mask;
-  int form, apply, sample;
-  int master, sfx, msx, speech, freq;
-  int ids[2];
-  int okId, cancelId;
-  float fMaster, fSfx, fMsx;
-
-  apply = 0;
-  sample = 0;
-  mask = sv_FrameMask & 0xffffdfff;
-  form = d2_OpenForm(0, 0, "menu\\options_sfx");
-  sv_SetScreenCenter(mask);
-  d2_PlaceViewWindows(form, 1);
-  d2_PlaceMainWindow(form, 2);
-  d2_SetForm(form, 0);
-  sv_FitForm(d2_LastWindow);
-  d2_SetPointerSprite(0, 0);
-  d2_SetForm(form, 2);
-  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 4);
-  d2_SetForm(form, 1);
-  master = d2_GetWinObj(form, 1, 0);
-  sfx = d2_GetWinObj(form, 1, 1);
-  msx = d2_GetWinObj(form, 1, 2);
-  speech = d2_GetWinObj(form, 1, 3);
-  freq = d2_GetWinObj(form, 1, 4);
-  d2_SetObjValue(master, 0, 0x7f, ai_SoundOptions.masterVolume);
-  d2_SetSliderFlags(master, 0x882);
-  d2_SetLabel(master, txt_Ptrs[TXT_OPTIONEN_SFX]);
-  d2_SetObjValue(sfx, 0, 0x7f, ai_SoundOptions.sfxVolume);
-  d2_SetSliderFlags(sfx, 0x882);
-  d2_SetLabel(sfx, txt_Ptrs[TXT_OPTIONEN_SFX + 1]);
-  d2_SetObjValue(msx, 0, 0x7f, ai_SoundOptions.msxVolume);
-  d2_SetSliderFlags(msx, 0x882);
-  d2_SetLabel(msx, txt_Ptrs[TXT_OPTIONEN_SFX + 2]);
-  d2_SetObjValue(speech, 0, 0x7f, ai_SoundOptions.voiceVolume);
-  d2_SetSliderFlags(speech, 0x882);
-  d2_SetLabel(speech, txt_Ptrs[TXT_OPTIONEN_SFX + 3]);
-  d2_SetObjValue(freq, 0, 4, ai_SoundOptions.msxFreq & 0xff);
-  d2_SetSliderFlags(freq, 0x82);
-  d2_SetLabel(freq, txt_Ptrs[TXT_OPTIONEN_SFX + 4]);
-  d2_SetList(freq, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 2],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 3],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_FREQ + 4]);
-  d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
-               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
-  okId = ids[0];
-  cancelId = ids[1];
-  while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
-      sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
-      if (d2_PointerObj == okId) {
-        apply = 1;
-        sv_PopRequest = 1;
-      } else if (d2_PointerObj == cancelId)
-        sv_PopRequest = 1;
-    }
-    if (dm_L.ldown != 0 && (d2_PointerObj == master || d2_PointerObj == sfx ||
-                            d2_PointerObj == msx || d2_PointerObj == speech)) {
-      fMaster = (float)d2_GetObjValue(master) * 0.01f;
-      fSfx = (float)d2_GetObjValue(sfx);
-      fMsx = (float)d2_GetObjValue(msx);
-      sb_SetMasterVolume((int)(fSfx * fMaster));
-      msx_SetVolume((int)(fMsx * fMaster));
-      if (d2_PointerObj == sfx && sample == 0)
-        sample = (int)sb_PlaySample(snd_SystemBank, "NeuesUpgrade_s", 1, 0x3f,
-                                    0x7f, 0, 0);
-    }
-  }
-  if (apply != 0) {
-    ai_SoundOptions.masterVolume = d2_GetObjValue(master);
-    ai_SoundOptions.sfxVolume = d2_GetObjValue(sfx);
-    ai_SoundOptions.msxVolume = d2_GetObjValue(msx);
-    ai_SoundOptions.voiceVolume = d2_GetObjValue(speech);
-    ai_SoundOptions.msxFreqByte[0] = d2_GetObjValue(freq);
-    ai_SaveOptions();
-    ai_ApplyVolumes();
-  }
-  d2_CloseView(form);
-}
-/* 0x5d6950, the game options screen "menu\options_game" 0x62db30 (1514 B): the same window family as 0x5d5fd0. Fills
-   eleven controls of the view 1: four sliders (the game speed ai_OptionSpeed 0 .. 0xa0, the mouse speed 0 .. 0x1f4, the scroll
-   speed 0 .. 100, the camera speed byte 0 .. 100) and seven two-state / list options from ai_GameSwitches (bytes 0, 2, 3), ai_GamePanel
-   (the panel list 0 .. 4, bytes 1 and 3) and ai_OptionPanelHelp; the switch byte 0 and the panel byte 1 are shown disabled. Pumps
-   the screen (sv_RunFrame, this function as the callback): a click or the right button pops it, the first button of the row applies.
-   On apply the controls are read back into the option globals (switch byte 0 is cleared, its control is not read) and, when the
-   panel list changed, the stored panel is updated, the view is disabled and, while a game runs, the screen is rebuilt
-   (sv_DestroyScreen, sv_BuildScreenLayout of sv_PanelImage, the fade ai_LeaveGameScreen, sv_ScreenDirty = 1); then the INI is
-   written (ai_SaveOptions) and the speed factor applied (ai_ApplyOptions). Void; opened by the options menu 0x5d7770 and main.c.
-   Text slots (txt_Ptrs): the labels 0x1c96 .. 0x1ca1 (0x1c9f unused), the two-state items 0x1c7b / 0x1c7c, the panel items
-   0x1c76 .. 0x1c7a, the buttons 0x1ca2 / 0x1ca3. */
-
-void ai_OptionsGameScreen(void) {
-  unsigned mask;
-  int form, apply;
-  int ids[2];
-  int okId, cancelId;
-  int speed, mouse, scroll, camera, sw0, sw2, sw3, panel, panel1, help, panel3;
-
-  apply = 0;
-  mask = sv_FrameMask & 0xffffdfff;
-  form = d2_OpenForm(0, 0, "menu\\options_game");
-  sv_SetScreenCenter(mask);
-  d2_PlaceViewWindows(form, 1);
-  d2_PlaceMainWindow(form, 2);
-  d2_SetForm(form, 0);
-  sv_FitForm(d2_LastWindow);
-  d2_SetPointerSprite(0, 0);
-  d2_SetForm(form, 2);
-  io_PrintText(TXT_OPTIONEN_UEBERSCHRIFT + 2);
-  d2_SetForm(form, 1);
-  speed = d2_GetWinObj(form, 1, 0);
-  mouse = d2_GetWinObj(form, 1, 1);
-  scroll = d2_GetWinObj(form, 1, 2);
-  camera = d2_GetWinObj(form, 1, 3);
-  sw0 = d2_GetWinObj(form, 1, 4);
-  sw2 = d2_GetWinObj(form, 1, 5);
-  sw3 = d2_GetWinObj(form, 1, 6);
-  panel = d2_GetWinObj(form, 1, 9);
-  panel1 = d2_GetWinObj(form, 1, 10);
-  panel3 = d2_GetWinObj(form, 1, 11);
-  help = d2_GetWinObj(form, 1, 12);
-  d2_SetObjValue(speed, 0, 0xa0, ai_OptionSpeed);
-  d2_SetSliderFlags(speed, 0x882);
-  d2_SetLabel(speed, txt_Ptrs[TXT_OPTIONEN_GAME]);
-  d2_SetObjValue(mouse, 0, 0x1f4, ai_OptionMouseSpeed);
-  d2_SetSliderFlags(mouse, 0x882);
-  d2_SetLabel(mouse, txt_Ptrs[TXT_OPTIONEN_GAME + 1]);
-  d2_SetObjValue(scroll, 0, 100, ai_OptionScrollSpeed);
-  d2_SetSliderFlags(scroll, 0x882);
-  d2_SetLabel(scroll, txt_Ptrs[TXT_OPTIONEN_GAME + 2]);
-  d2_SetObjValue(camera, 0, 100, ai_OptionCameraSpeed);
-  d2_SetSliderFlags(camera, 0x882);
-  d2_SetLabel(camera, txt_Ptrs[TXT_OPTIONEN_GAME + 3]);
-  d2_SetObjValue(sw0, 0, 1, ai_GameSwitches.word & 0xff);
-  d2_SetSliderFlags(sw0, 0x82);
-  d2_SetLabel(sw0, txt_Ptrs[TXT_OPTIONEN_GAME + 4]);
-  d2_SetList(sw0, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_EnableObject(sw0, 0);
-  d2_SetObjValue(sw2, 0, 1, ai_GameSwitches.byte[2]);
-  d2_SetSliderFlags(sw2, 0x82);
-  d2_SetLabel(sw2, txt_Ptrs[TXT_OPTIONEN_GAME + 5]);
-  d2_SetList(sw2, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_SetObjValue(sw3, 0, 1, ai_GameSwitches.byte[3]);
-  d2_SetSliderFlags(sw3, 0x82);
-  d2_SetLabel(sw3, txt_Ptrs[TXT_OPTIONEN_GAME + 6]);
-  d2_SetList(sw3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_SetObjValue(panel, 0, 4, ai_GamePanel.word & 0xff);
-  d2_SetSliderFlags(panel, 0x82);
-  d2_SetLabel(panel, txt_Ptrs[TXT_OPTIONEN_GAME + 7]);
-  d2_SetList(panel, 5, txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 1],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 2],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 3],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_PANEL + 4]);
-  d2_SetObjValue(panel1, 0, 1, ai_GamePanel.byte[1]);
-  d2_SetSliderFlags(panel1, 0x82);
-  d2_SetLabel(panel1, txt_Ptrs[TXT_OPTIONEN_GAME + 8]);
-  d2_SetList(panel1, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_EnableObject(panel1, 0);
-  d2_SetObjValue(help, 0, 1, ai_OptionPanelHelp.word & 0xff);
-  d2_SetSliderFlags(help, 0x82);
-  d2_SetLabel(help, txt_Ptrs[TXT_OPTIONEN_GAME + 11]);
-  d2_SetList(help, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_SetObjValue(panel3, 0, 1, ai_GamePanel.byte[3]);
-  d2_SetSliderFlags(panel3, 0x82);
-  d2_SetLabel(panel3, txt_Ptrs[TXT_OPTIONEN_GAME + 10]);
-  d2_SetList(panel3, 2, txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS],
-             txt_Ptrs[TXT_OPTIONEN_STUFEN_AN_AUS + 1]);
-  d2_SetForm(form, 3);
-  sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_OPTIONEN_BUTTONS],
-               txt_Ptrs[TXT_OPTIONEN_BUTTONS + 1]);
-  okId = ids[0];
-  cancelId = ids[1];
-  while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
-      sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
-      if (d2_PointerObj == okId) {
-        apply = 1;
-        sv_PopRequest = 1;
-      } else if (d2_PointerObj == cancelId)
-        sv_PopRequest = 1;
-    }
-  }
-  if (apply != 0) {
-    ai_OptionSpeed = d2_GetObjValue(speed);
-    ai_OptionCameraSpeed = d2_GetObjValue(camera);
-    ai_OptionMouseSpeed = d2_GetObjValue(mouse);
-    ai_OptionScrollSpeed = d2_GetObjValue(scroll);
-    ai_GameSwitches.byte[0] = 0;
-    ai_GameSwitches.byte[2] = d2_GetObjValue(sw2);
-    ai_GameSwitches.byte[3] = d2_GetObjValue(sw3);
-    ai_GamePanel.byte[1] = d2_GetObjValue(panel1);
-    ai_GamePanel.byte[3] = d2_GetObjValue(panel3);
-    ai_OptionPanelHelp.byte[0] = d2_GetObjValue(help);
-    if (d2_GetObjValue(panel) != (ai_GamePanel.word & 0xff)) {
-      ai_GamePanel.byte[0] = d2_GetObjValue(panel);
-      d2_SetViewEnabled(form, 0);
-      if (ai_GameState != 0) {
-        sv_DestroyScreen();
-        sv_BuildScreenLayout(sv_PanelImage());
-        ai_LeaveGameScreen();
-        sv_ScreenDirty = 1;
-      }
-    }
-    ai_SaveOptions();
-    ai_ApplyOptions();
-  }
-  d2_CloseView(form);
-}
 /* 0x5d7ba0, the credits screen (649 B), opened by the credits button of the main menu (main.c
    0x533850, "ZumGutenEnd.mp3"): a black cover fades in (d2_StartFade 0x4767d0 (0, 0, width, height,
    "BLACK", 0x3c, 1), its flags byte bit 2 = done, pumped with sv_RunFrame 0x5309a0 (0, 0x24087)),
@@ -2367,90 +2363,6 @@ void ai_ProductionContact(AIBLD *building, AIOBJ *arg) {
     pump = sv_RunFrame(ai_ProductionContact, 0x67fff);
   }
   sv_ReleaseNamePlates();
-}
-
-/* ---- the contact listeners are defined above the stub bodies they open (out of address order:
-   0x5d9a80 / 0x5d9b20 / 0x5d9b90 belong after 0x5d9890). VC6 drops a call to a function whose
-   body it has already seen when that body has no side effect: the ROUGH stub bodies of 0x5d85e0
-   .. 0x5d9890 make the call vanish, the original's callers were compiled against the real
-   bodies. Move the listeners back into address order once those have their bodies. ---- */
-
-/* 0x5d9a80, the gypsy contact listener (97 B): building the gypsy building. contact_BLUTRACHE
-   0x62dce0 (TXT_MN_BLUTRACHE_INFOZEILE 0x144a884, 0x16) opens the blood revenge window 0x5d85e0
-   (ai_BloodRevengeWindow), contact_EHRERBIETUNG 0x62dcc8 (TXT_MN_EHRERBIETUNG_INFOZEILE 0x144a9d8, 0x16) the
-   homage window 0x5d95a0 (ai_HomageWindow), between sv_ReleaseNamePlates calls and the pump 0x5309a0
-   (this function, 0x67fff). The clicked object (ai_ClickedObject) selects one of the plates. */
-void ai_GypsyContact(AIBLD *building) {
-  D3OBJECT *blutrache = 0;
-  D3OBJECT *ehrerbietung = 0;
-  D3OBJECT *clicked;
-
-  sv_ReleaseNamePlates();
-  while (sv_RunFrame(ai_GypsyContact, 0x67fff) != 0) {
-    if ((ai_BuildingPerms & 0x200) != 0) {
-      blutrache = sv_RegisterNamePlate(
-          "contact_BLUTRACHE", txt_Ptrs[TXT_MN_BLUTRACHE_INFOZEILE], 0x16);
-      ehrerbietung =
-          sv_RegisterNamePlate("contact_EHRERBIETUNG",
-                               txt_Ptrs[TXT_MN_EHRERBIETUNG_INFOZEILE], 0x16);
-    }
-    clicked = ai_ClickedObject;
-    if (clicked != 0) {
-      if (clicked == blutrache)
-        ai_BloodRevengeWindow(building);
-      else if (clicked == ehrerbietung)
-        ai_HomageWindow(building);
-    }
-  }
-}
-/* 0x5d9b20, the "Fluch wirken" (cast curse) contact listener (76 B): buildingArg the building.
-   contact_FLUCH_WIRKEN 0x62dcf4 (TXT_MN_FLUCH_WIRKEN_INFOZEILE 0x144a8c0, 0x16) opens the curse window 0x5d8c90
-   (ai_CurseWindow) when its plate is the clicked object (ai_ClickedObject), between
-   sv_ReleaseNamePlates calls and the pump 0x5309a0 (this function, 0x67fff). */
-
-void ai_CurseContact(AIBLD *buildingArg) {
-  D3OBJECT *fluch;
-  AIBLD *building;
-  D3OBJECT *clicked;
-
-  /* the original keeps the building in a callee-saved register across the plate call */
-  building = buildingArg;
-  sv_ReleaseNamePlates();
-  while (sv_RunFrame(ai_CurseContact, 0x67fff) != 0) {
-    fluch = sv_RegisterNamePlate("contact_FLUCH_WIRKEN",
-                                 txt_Ptrs[TXT_MN_FLUCH_WIRKEN_INFOZEILE], 0x16);
-    clicked = ai_ClickedObject;
-    if (clicked != 0 && clicked == fluch)
-      ai_CurseWindow(building);
-  }
-}
-/* 0x5d9b90, the theatre / card game contact listener (127 B): building the building.
-   contact_THEATERSTUECK 0x62dd20 (TXT_MN_THEATERSTUECK_INFOZEILE 0x144a98c, 0x16) opens the curse target picker
-   0x5d90e0 (ai_CurseTargetWindow), contact_KARTENSPIEL 0x62dd0c (TXT_MN_KARTENSPIEL_INFOZEILE 0x144aa9c,
-   0x16) the poker game 0x5da030 (ai_PokerGame), between sv_ReleaseNamePlates calls and the pump
-   0x5309a0 (this function, 0x67fff). */
-
-void ai_TheatreContact(AIBLD *building) {
-  D3OBJECT *theater = 0;
-  D3OBJECT *karten;
-  D3OBJECT *clicked;
-
-  sv_ReleaseNamePlates();
-  while (sv_RunFrame(ai_TheatreContact, 0x67fff) != 0) {
-    if ((ai_BuildingPerms & 0x200) != 0)
-      theater =
-          sv_RegisterNamePlate("contact_THEATERSTUECK",
-                               txt_Ptrs[TXT_MN_THEATERSTUECK_INFOZEILE], 0x16);
-    karten = sv_RegisterNamePlate("contact_KARTENSPIEL",
-                                  txt_Ptrs[TXT_MN_KARTENSPIEL_INFOZEILE], 0x16);
-    clicked = ai_ClickedObject;
-    if (clicked != 0) {
-      if (clicked == theater)
-        ai_CurseTargetWindow(building);
-      else if (clicked == karten)
-        ai_PokerGame();
-    }
-  }
 }
 
 extern struct D2PIC *d2_Pics; /* 0x6ed918, d2.h: D2PIC * */
@@ -2990,6 +2902,83 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
   sv_ClosePlayerBar();
   sv_ClearSelection();
   sv_CameraFollow();
+}
+/* 0x5d9a80, the gypsy contact listener (97 B): building the gypsy building. contact_BLUTRACHE
+   0x62dce0 (TXT_MN_BLUTRACHE_INFOZEILE 0x144a884, 0x16) opens the blood revenge window 0x5d85e0
+   (ai_BloodRevengeWindow), contact_EHRERBIETUNG 0x62dcc8 (TXT_MN_EHRERBIETUNG_INFOZEILE 0x144a9d8, 0x16) the
+   homage window 0x5d95a0 (ai_HomageWindow), between sv_ReleaseNamePlates calls and the pump 0x5309a0
+   (this function, 0x67fff). The clicked object (ai_ClickedObject) selects one of the plates. */
+void ai_GypsyContact(AIBLD *building) {
+  D3OBJECT *blutrache = 0;
+  D3OBJECT *ehrerbietung = 0;
+  D3OBJECT *clicked;
+
+  sv_ReleaseNamePlates();
+  while (sv_RunFrame(ai_GypsyContact, 0x67fff) != 0) {
+    if ((ai_BuildingPerms & 0x200) != 0) {
+      blutrache = sv_RegisterNamePlate(
+          "contact_BLUTRACHE", txt_Ptrs[TXT_MN_BLUTRACHE_INFOZEILE], 0x16);
+      ehrerbietung =
+          sv_RegisterNamePlate("contact_EHRERBIETUNG",
+                               txt_Ptrs[TXT_MN_EHRERBIETUNG_INFOZEILE], 0x16);
+    }
+    clicked = ai_ClickedObject;
+    if (clicked != 0) {
+      if (clicked == blutrache)
+        ai_BloodRevengeWindow(building);
+      else if (clicked == ehrerbietung)
+        ai_HomageWindow(building);
+    }
+  }
+}
+/* 0x5d9b20, the "Fluch wirken" (cast curse) contact listener (76 B): buildingArg the building.
+   contact_FLUCH_WIRKEN 0x62dcf4 (TXT_MN_FLUCH_WIRKEN_INFOZEILE 0x144a8c0, 0x16) opens the curse window 0x5d8c90
+   (ai_CurseWindow) when its plate is the clicked object (ai_ClickedObject), between
+   sv_ReleaseNamePlates calls and the pump 0x5309a0 (this function, 0x67fff). */
+
+void ai_CurseContact(AIBLD *buildingArg) {
+  D3OBJECT *fluch;
+  AIBLD *building;
+  D3OBJECT *clicked;
+
+  /* the original keeps the building in a callee-saved register across the plate call */
+  building = buildingArg;
+  sv_ReleaseNamePlates();
+  while (sv_RunFrame(ai_CurseContact, 0x67fff) != 0) {
+    fluch = sv_RegisterNamePlate("contact_FLUCH_WIRKEN",
+                                 txt_Ptrs[TXT_MN_FLUCH_WIRKEN_INFOZEILE], 0x16);
+    clicked = ai_ClickedObject;
+    if (clicked != 0 && clicked == fluch)
+      ai_CurseWindow(building);
+  }
+}
+/* 0x5d9b90, the theatre / card game contact listener (127 B): building the building.
+   contact_THEATERSTUECK 0x62dd20 (TXT_MN_THEATERSTUECK_INFOZEILE 0x144a98c, 0x16) opens the curse target picker
+   0x5d90e0 (ai_CurseTargetWindow), contact_KARTENSPIEL 0x62dd0c (TXT_MN_KARTENSPIEL_INFOZEILE 0x144aa9c,
+   0x16) the poker game 0x5da030 (ai_PokerGame), between sv_ReleaseNamePlates calls and the pump
+   0x5309a0 (this function, 0x67fff). */
+
+void ai_TheatreContact(AIBLD *building) {
+  D3OBJECT *theater = 0;
+  D3OBJECT *karten;
+  D3OBJECT *clicked;
+
+  sv_ReleaseNamePlates();
+  while (sv_RunFrame(ai_TheatreContact, 0x67fff) != 0) {
+    if ((ai_BuildingPerms & 0x200) != 0)
+      theater =
+          sv_RegisterNamePlate("contact_THEATERSTUECK",
+                               txt_Ptrs[TXT_MN_THEATERSTUECK_INFOZEILE], 0x16);
+    karten = sv_RegisterNamePlate("contact_KARTENSPIEL",
+                                  txt_Ptrs[TXT_MN_KARTENSPIEL_INFOZEILE], 0x16);
+    clicked = ai_ClickedObject;
+    if (clicked != 0) {
+      if (clicked == theater)
+        ai_CurseTargetWindow(building);
+      else if (clicked == karten)
+        ai_PokerGame();
+    }
+  }
 }
 /* 0x5d9c30, the contact listener of the gypsy production building (348 B): building the building record. The contact
    plates (sv_RegisterNamePlate) are created each frame from the permission bits ai_BuildingPerms: bit 0x200 ->

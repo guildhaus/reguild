@@ -246,8 +246,7 @@ void sv_ClearSelection(
 
 /* The plates of the production buildings (the listener 0x5d8420). */
 
-/* The windows and game screens the contact listeners open. They are defined below the listeners (see
-   the order note in the .c): their bodies must not be visible to the callers, or VC6 drops the calls. */
+/* The windows and game screens the contact listeners open (defined in address order, above the listeners). */
 void ai_BloodRevengeWindow(
     struct AIBLD *
         building); /* 0x5d85e0, the gypsy blood revenge window (no result: every exit ends in a call) */
@@ -262,9 +261,8 @@ void ai_CurseTargetWindow(
         building); /* 0x5d90e0, the curse victim / share picker (no result: every exit ends in a call) */
 int ai_PokerGame(void); /* 0x5da030, the poker game window */
 
-/* The save / load windows and the three option screens of the options menu 0x5d7770. Their bodies are
-   also defined below their caller (see the order note in the .c): VC6 drops a call whose result is
-   unused to a side-effect-free body it has already seen, so the caller must not see them. */
+/* The save / load windows and the three option screens of the options menu 0x5d7770 (defined in address
+   order, above it). */
 int ai_SaveOptionWindow(
     int *image); /* 0x5d45d0, the save window (the image to restore) */
 int ai_FilePickWindow(
