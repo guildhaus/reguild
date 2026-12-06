@@ -5634,6 +5634,23 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   (d2_Unk46fba0). One struct of two locals reproduced an order (g2, 0x48f2b0).
 - **A counter and a parameter-slot local swapped**: initialize them in the other order; `xl = x; dl = ...; xr =
   x; dr = ...;` not `xl = xr = x;`.
+- **One variable a reference short in the packer's list, the code already equal (d3fl_Draw, 378 ins of slot
+  offsets -> byte)**: the frame counts are taken before the late hoist of an if / else's common head, so a
+  statement that stands at the head of BOTH arms counts twice, while the code afterwards looks like one statement
+  before the test. `jit *= 96;` in front of `if (d & 0x80)` counts one load; at the head of both arms it counts
+  two. The whole head is lifted above the test (flag-clobbering `shl` too) only when the tested byte is not in
+  the register the head writes: the arms also store the call result (`tex = f(..); if (..) { poly[0].flip &= ~1;
+  poly[1].tex = tex; poly[0].tex = tex; jit *= 96; ..} else { poly[0].flip |= 1; <the same three> ..}`), eax is
+  then busy at the test and the byte takes cl. With only the multiply in the arms the byte sits in al and `shl`
+  stays in each arm (11 ins). The order of the head statements is the order of the lifted instructions.
+  How it was found: the grouping cost (per original slot, the references of ours that fall outside the slot's
+  majority partner, from the paired `dcp try --show` runs; 0 = the same partition) and a teacher-forced replay
+  of the packer (every symbol put in its original slot, report each step where the packer would decide
+  otherwise, then every single count change that removes the violation) name the variable and the count it
+  needs. Related: a value used in two sections under one name (`half` for the vertex and the edge section, the
+  jitter set in the same slot) may be three variables whose counts each place them; a macro's count local per
+  expansion (`int _cn` inside the macro) is a symbol per use, a caller-scope one is a single symbol; a
+  coordinate written as the same expression in two loops shares one CSE temp and counts once.
 
 ### Dead parameter slots
 
