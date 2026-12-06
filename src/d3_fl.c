@@ -2684,8 +2684,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     uv[0] = f;
                     uv[1] = w;
                     D3FL_COPY_CV(np, pp, 0x28)
-                    pp->uv = uv;
                     pp->v[0] = v;
+                    pp->uv = uv;
                     T.nbpUsed++;
                     uv += 6;
                     D3FL_COPY_CN(uv, np->uv, 0x18)
