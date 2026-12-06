@@ -2496,7 +2496,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v->z = q.z + a.z;
                   sp->p = v;
                   sp->x = lx;
-                  sp->y = ly + j * s;
+                  sp->y = my + half + j * s;
                   D3FL_LIGHT(v, light[idx])
                   D3FL_COPY_CN(uv, pp->uv, 0x18)
                   if (poly->flip & 1) {
