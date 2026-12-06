@@ -751,3 +751,63 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   this chaos (2558 -> 3714 -> 147 from a single storage-class or TU change) and by d3fl_Draw's +16 at 0x446180
   that ripples to the end of .text once the `ret` group survives in d3_io; read the order pairs instead of the count. Pitfall for helpers: VC6's static LIBC
   qsort (/ML) sorts differently from msvcrt.dll's, which LINK uses; build sort helpers /MD or use ctypes.
+
+### Whole-exe: imports and header
+- **Descriptor order** (import directory) = the order LINK pulls each `__IMPORT_DESCRIPTOR_x` = the import
+  libraries' command-line order: KERNEL32, USER32, GDI32, ADVAPI32, ole32, WINMM, WS2_32, DINPUT, mss32, DDRAW
+  (the AppWizard list kernel32 user32 gdi32 advapi32 ole32 + winmm ws2_32 dinput mss32 ddraw). dcp sorts the
+  import libraries alphabetically, hence ours. Wanted line: `kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32
+  DINPUT.LIB mss32 ddraw dxguid strmiids` (LIBC may stay last or go: it is a default library, output identical;
+  DXSDK61's dinput.lib behind VC98's DINPUT.LIB adds nothing). The long /INCLUDE list changes nothing (byte-equal
+  exe without it). Import libraries before LIBC also drop the 10 bytes of padding after the `_RtlUnwind@16` thunk
+  (strupr.obj at 0x5ea986 as in the original).
+- **Hint/name strings and DLL names** (.idata$6) lie in pull order, never sorted: per library search one batch, a
+  DLL's imports in first-reference order (object link order, then the object's symbol-table index), its DLL name
+  after its first batch; KERNEL32's second batch (LIBC's imports) follows DDRAW's name. With the library order
+  above the string area is byte-equal.
+- **Hints**: the original's libraries are a 2003 Platform SDK and DX 8.x (FreeConsole 236 / ours 177;
+  DirectDrawEnumerateExA 11 / DXSDK61's 10). A copy of the stock short-format library with the hint word
+  (import header offset 16) set to the image's hint gives them; the copy must keep the stock file name
+  (kernel32.lib), else LIBC's `/DEFAULTLIB:kernel32.lib` opens VC98's and LIBC's imports keep the old hints.
+  ddraw needs a short library from the image with the decorated symbol (`_DirectDrawCreate@12`, name type
+  UNDECORATE). WS2_32 imports by ordinal: VC98's library is right.
+- **IAT / INT order is a qsort** (LINK.EXE 0x40f580 from 0x442020, `.idata$4` and `.idata$5` only): the group's
+  contributions in insertion (= pull) order, msvcrt `qsort` by module name (comparator 0x40f630, strcmp of the
+  archive member name "KERNEL32.dll"; hence IAT blocks in ASCII order ADVAPI32 .. WS2_32, mss32, ole32), then
+  0x40f680 moves each NULL_THUNK_DATA to the end of its run. Within a DLL the order is the unstable qsort's, a
+  function of the whole array; imports /OPT:REF drops later stay in it (ours: DeleteFileA, IsBadWritePtr,
+  SetConsoleCtrlHandler, all LIBC's). A model of it (scratch `imports/sim.py`) reproduces our IAT exactly with
+  Windows 11's msvcrt qsort. The original's is not reproducible here: its array held the imports of its removed
+  functions (see the Rich arithmetic: 20 mss32 and 8 more PSDK imports) and its link ran on a 2003 msvcrt. With 20
+  + 8 hidden imports placed by annealing, the old (VC6-CRT, middle pivot, no median-of-three) qsort matches 6 of the
+  10 DLLs exactly and the rest nearly (KERNEL32 82/88, USER32 41/48, WS2_32 17/21, mss32 30/31 in common order);
+  Windows 11's matches none (121 of 262 score points vs 224). So the original LINK most likely ran with the old
+  qsort (Windows 2000 / 9x msvcrt.dll). That also concerns /OPT:ICF (same msvcrt qsort): on the current link the
+  old qsort makes d3io_NoopCallback and ai_MsgNoOp the survivors, as in the original; Windows 11's neither.
+- **strmiids GUID order is section order**: the 7 GUIDs come from one object; LINK keeps the referenced COMDATs
+  in the object's section order. DX 8.0's strmiids.obj (DXSDK8, 28.8830) has CLSID_FilgraphManager in section
+  264, before IBasicVideo..IMediaControl; the original's DX 8.1 object (28.9178) has it last. Not a pull-order
+  question. A generated object (the image's GUIDs as selectany COMDATs, defined in REVERSE order since cl emits
+  COMDAT sections backwards, @comp.id patched to 28.9178) as strmiids.lib reproduces the 112 bytes.
+- **Rich header** = one entry per comp id over every object LINK loads (library members included, also those
+  /OPT:REF drops; short import members count as 1.0 = Import0). The original, entry by entry: 48.9044 x157 game C
+  objects (ours 116 incl. mss32's library unit: 41 TUs still merged into others); 6.1735 x1 CVTRES 5.00.1735
+  (dcp's resources.obj has no @comp.id; with 0x000606c7 and the object last on the command line it lands last,
+  as in the original); 0.0 x2 dinput's c_dfDIKeyboard / c_dfDIMouse objects (ours +aliases.obj, +resources.obj);
+  LIBC 10.8047 x136 / 14.7299 x30 / 11.8047 x1 (ours 133/30/1) and OLDNAMES 12.7291 x10 (ours 7): the original
+  called 3 more CRT functions by their old names (no underscore), pulling 3 more LIBC members (removed functions
+  most likely, as .text has no extra CRT code); 93.2179 x13 + 93.2067 x2 Platform SDK libraries (descriptor + null
+  thunk each, __NULL_IMPORT_DESCRIPTOR from kernel32); 19.9049 x3 dinput.lib with DirectInputCreateA as a long
+  member (exactly x3 in a scratch link); 25.9210 x2 a short DX 8.x ddraw.lib; 29.9178 / 28.9178 DX 8.1 dxguid /
+  strmiids; 4.8447 x53 and 1.0 x191: 191 short imports cannot hold mss32's 31 too (PSDK 178 + ddraw 2 + LIBC's 3
+  dropped = 183 already), so mss32.lib was long-format (31 + 2 + 20 dropped mss32 imports = 53) and the original
+  pulled 8 more PSDK imports than we do (191 - 183). Every other assignment contradicts a count.
+- **ddraw's format moves .text**: DXSDK61's long-format ddraw.lib puts two thunk COMDATs into the /OPT:ICF array;
+  the original's short one does not. With a short ddraw.lib the survivors change and .text differs from the
+  original in 604,392 bytes instead of 1,884,590 (scratch o9). A long DirectInputCreateA or a long mss32.lib alone
+  makes it worse again (1.25M / 1.33M): ICF needs the whole original array and its qsort.
+- **Scratch result** (o9: library order + hint-patched libraries + short ddraw + generated strmiids): import
+  directory, hint/name area, DLL names and the GUID block byte-equal; .rdata 4559 -> 717 differing bytes (IAT 351 +
+  INT 351 + 15 pointers into .text / .data); PE header fields equal except TimeDateStamp (link clock, 0x3f7a867a
+  in the original) and the .text / .data sizes owned by those slices; the Rich header (15 vs 12 entries, hence
+  e_lfanew 0x118 vs 0x108) stays different.
