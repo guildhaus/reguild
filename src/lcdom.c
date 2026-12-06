@@ -7765,6 +7765,17 @@ int ai_GoodFitsBuilding(void *ch, int good) {
   }
   return 0;
 }
+/* unlinked, removed by /OPT:REF: the first user of "special\training" (lcdom's string after the equip rows'
+   "$C%1N2 %i%%", before ai_EquipWindow's form; its first surviving user is ai_TrainingWindow): opens the
+   training form centred */
+
+int ai_OpenTrainingForm(void) {
+  int win;
+
+  win = d2_OpenForm(0, 0, "special\\training");
+  d2_CentreViewWindows(win);
+  return win;
+}
 /* 0x5bb350, the equip window "locations\diebesgilde\diebesgilde_equipment" of the building bld (the AUSRUESTEN /
    ub_STAENDER_WAFFEN plates of the thieves' guild and mercenary contacts): nothing when sv_CheckCharacterFlag
    refuses; the building's store (gm_Query kind 0x2a, else 0x116; none: text 0x19de) shows its goods list (a store

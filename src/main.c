@@ -2037,6 +2037,19 @@ int main_ChooseFamily(int unused) {
     d2_ReleaseFade(fade);
   return ret;
 }
+/* unlinked, removed by /OPT:REF: the first user of "Menu\CHOOSEPROFESSION" (main's string after the family
+   dummies "dummy_GROSSVATER_VAETERLICH", before "Menu\CHOOSEPLAYER"; its first surviving user is
+   lobby_ChooseProfession): opens the profession form centred with its heading */
+
+int main_OpenProfessionForm(void) {
+  int win;
+
+  win = d2_OpenForm(0, 0, "Menu\\CHOOSEPROFESSION");
+  d2_CentreViewWindows(win);
+  d2_SetForm(win, 0);
+  io_PrintText(TXT_M0_PERSOENLICH_BERUF);
+  return win;
+}
 /* 0x5361d0, the player setup of a network game ("Menu\CHOOSEPLAYER"; mask for the frame loop 0x5309a0, flag = quit on the first escape / enter at stage 0): reads the saved values from game.INI ([Network] Name,
    Familienname, Wappen (+ 0x59a), Geschlecht, Glauben), then six stages (stage): 0 first name edit, 1 family name edit (enter = next), 2 sex (two buttons, byte 0x75e5a8), 3 faith (two buttons, byte 0x75e5a9), 4 the coat
    of arms (eight objects 0x59a .. 0x5a1 in a list; click = next), 5 done (0x75e5a4 = the chosen coat object id, 0x75e5a2 = 0x12); the character record 0x75e5a0 holds the names at +0xa (0x75e5aa) / +0x2a (0x75e5ca).
@@ -2364,6 +2377,29 @@ int main_ChooseHistory(void) {
   else
     ai_GameFlags = 0;
   return ret;
+}
+/* unlinked, removed by /OPT:REF: the first user of "%ia[%s]", "sonstiges\wimpel_STADTTURM.baf", "sp_STADTTURM",
+   "dummy_Kartentisch_RECHTS_UNTEN", "sonstiges\STADTPUNKT_ANM_K.baf" and "sp_STADTPUNKT_K" (main's strings after
+   "Startmenu/B_Persoenliches.esc", before "menu\choosecharacter_intro"; their first surviving users are
+   main_ChooseCity, lc's map table and city points, lcamt's option lines): the city of the map table at pos, its
+   point and its tower, the tower moved to the table's corner, and a button with its name in the form win */
+
+int main_ShowTableCity(int win, D3VECTOR *pos, char *name) {
+  D3VECTOR rot;
+  D3OBJECT *o;
+
+  rot.x = 0;
+  rot.y = 0;
+  rot.z = 0;
+  o = d3_CreateObject(0, pos, &rot, "sp_STADTPUNKT_K");
+  d3t_PlayAnim(o, "sonstiges\\STADTPUNKT_ANM_K.baf", 1);
+  o = d3_FindObject(0, 0x100, 0, "dummy_Kartentisch_RECHTS_UNTEN");
+  if (o != 0)
+    d3_PointToWorld(o, &o->pos, pos);
+  o = d3_CreateObject(0, pos, &rot, "sp_STADTTURM");
+  o->objectFlags |= 4;
+  d3t_PlayAnim(o, "sonstiges\\wimpel_STADTTURM.baf", 1);
+  return d2_GetWinObj(win, 0, io_PrintText((intptr_t)"%ia[%s]", name));
 }
 /* 0x536d80, the "menu\choosecharacter_intro" dialog with two buttons (texts 0x1adf .. 0x1ae1, 0x1ae0 only in a mission): returns 1 for the first button
    (create a character), -1 when cancelled, else 0 (quick start); unused: main_ChooseHistory passes 0 */
