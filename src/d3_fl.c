@@ -2868,8 +2868,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 v0 = poly->v[0];
                 if ((v2->flags | v1->flags | v0->flags) & 0x10)
                   fl |= 0x40;
-                else if ((v0->sx - v1->sx) * (v0->sy - v2->sy) <
-                         (v0->sx - v2->sx) * (v0->sy - v1->sy))
+                else if (((double)v0->sx - v1->sx) * (v0->sy - v2->sy) <
+                         ((double)v0->sx - v2->sx) * (v0->sy - v1->sy))
                   fl &= 0x7f;
                 else
                   fl &= 0xbf;
