@@ -2331,7 +2331,8 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             fx = (float)mx;
             a.x = d3fl_AxisX.x * fx;
             half = s >> 1;
-            a.y = d3fl_AxisX.y * fx;
+            a.y = fx;
+            a.y *= d3fl_AxisX.y;
             a.z = d3fl_AxisX.z * fx;
             fs = (float)my;
             q.x = d3fl_AxisZ.x * fs;
@@ -2830,7 +2831,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 if (v->flags & 0x80) {
                   k = 1.0f / v->z;
                   v->sx = (k * v->x) * d3_ScaleX + d3_CenterX;
-                  v->sy = k * v->y * d3_ScaleY + d3_CenterY;
+                  v->sy = (k * v->y) * d3_ScaleY + d3_CenterY;
                   v->rhw = k;
                   d3_Dist2 = v->x * v->x + v->y * v->y + v->z * v->z;
                   v->fog =
