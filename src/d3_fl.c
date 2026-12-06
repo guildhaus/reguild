@@ -2139,14 +2139,15 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     d3fl_FtoI(&iv, d3fl_LightCol.y * f + d3fl_SunCol.y + d3fl_Ambient.y);      \
     (v)->c.g = min(0xff, iv);                                                  \
     d3fl_FtoI(&iv, d3fl_LightCol.z * f + d3fl_SunCol.z + d3fl_Ambient.z);      \
+    (v)->c.b = min(0xff, iv);                                                  \
   } else {                                                                     \
     d3fl_FtoI(&iv, d3fl_LightCol.x * f + d3fl_Ambient.x);                      \
     (v)->c.r = min(0xff, iv);                                                  \
     d3fl_FtoI(&iv, d3fl_LightCol.y * f + d3fl_Ambient.y);                      \
     (v)->c.g = min(0xff, iv);                                                  \
     d3fl_FtoI(&iv, d3fl_LightCol.z * f + d3fl_Ambient.z);                      \
+    (v)->c.b = min(0xff, iv);                                                  \
   }                                                                            \
-  (v)->c.b = min(0xff, iv);                                                    \
   (v)->specular = (v)->color;
 
 /* camera-space position of map point (X0, Z0) at height 0, as the tile vertices: the x step (a), plus the
