@@ -606,3 +606,50 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   shp's d2_BankAppendShape, "..." has no surviving game user; main's run; "!bk_" / "bk_" in rd; am's run: "Keine
   Methode" 0x600354 has no reader, 0x600464 / 0x600478 only cm / amt / lc readers, "gb_" is txt's). Not re-checked:
   cmdump ("handwerker3_MANN" / "buerger2_MANN" order, "!vg_").
+
+### s14 additions (whole-exe data)
+- **Align the raw bytes, not the symbols**: a dword-level difflib of the original's range against ours (code
+  pointers 0x401000..0x5eb000 and data pointers as wildcards) names every insert / delete between two steps, string
+  or float; then `grep -l ADDR build/orig-asm/*.asm` per moved datum gives its readers. A datum whose readers are all
+  in later units, inside an earlier unit's run, is a removed function's literal (s14 re-checked every step that way).
+- **An 8-byte datum in .rdata at 4 mod 8, or a unit's .rdata starting at 4 mod 8, is no __int64**: he's
+  he_FounderOdds starts at 0x5eebc4, so the mask after it is `const unsigned int[2] {low, high}` (an `unsigned
+  __int64` 8-aligned he's section: +8 before he_FounderOdds). Masks the code tests as two immediates
+  (`lo & 0x807c4110 || hi & 1`) still leave the named const in .rdata, unread: he_ReaperKinds 0x5eebd8,
+  he_MeetingKinds 0x5eec48 (he_b's first .rdata datum, after he's last literal 1850.0f).
+- **A float literal in a double expression read as `fmul dword [lit]`**: VC6 converts a literal to double at
+  compile time (`(1.0 - a) * -666.67f` gives fmul qword of a new __real@c084..), a `static const float` gives the
+  dword form but sits first among the unit's named .rdata (cl test: a function-scope static const is in the obj's
+  main .rdata section too). The original's operand sits inside the function's literal run, so it is a float
+  product: `(float)(1.0 - a) * -666.6667f` (no store / reload under /O2): sv_MouseCamera byte, the literal at
+  0x5eeb78.
+- **A zero tail inside initialised .data belongs to the object before it** (all-zero data go to .bss, so no zero
+  datum of its own can sit there): hst_ListModes "_SET" "_USE" with zeros up to 0x601b10 is char[3][5] like
+  hst_Modes (+4, the hst steps gone).
+- **A >= 64-byte array at 4 mod 8 in .data is two objects** (again): ai_TutorialStateNames char *[18] at 0x6291b4
+  -> [13] tutorial states + [5] bezier animation states (ai_TutorialBezierNames 0x6291e8); the strings stay in
+  reverse source order. The new global moved sv_t's tie-break (Chapter2 shape -> byte, Chapter3 shape -> draft):
+  removing one unused extern above them (gm_MoodRanges) restored both (the symbol count, s6 / matching notes).
+- **A data value bug shows only in a byte compare of each named datum** (pointers masked): sv_SkyKeysAlt[6].w was
+  0.0 for the original's 472.0 (the only one of 1150 named data).
+- **An unread .bss hole re-read after a shift change**: d3_UnreadBss2 is 12 bytes from 0x633460 (after
+  d3_NoTextures 0x63345d), not 8 from 0x633464: s9's reading was under a +4 that the .data end then hid.
+- **The steps that remain are the removed-function class** (each with its readers): .rdata d3_tools 255.0 /
+  0.002 / 0.59f / 4.0f / 0.25 / 0.2857 (readers d3_engine, ai, d3_interface, am, d3_light, cmfight), 100f / 256f /
+  0.0015625f / 512f around -pi/2 (d2.., he, he, f3gmt), 6.0f in d3_fl's run (am), sv's 1.47 (he_b), he's 1850.0f
+  (he_b), lc's 0.0013333 (lcdom); after the fixes the game .rdata holds exactly the original's literals plus 8 more
+  zero pads (+32 at its end), all from those literals' 8-alignment at their first surviving user. .data: sblib's
+  "%s" / "rt" / "%s\n" / "wb" / "." (evt, tr), "gb_" (txt), d3_engine's EvictManagedTextures text, d3_io_t's
+  FULLSCREEN / DIRECTWINDOW and its ".TXS" / ".BGF" before d3iot_LoadTexSet's own text (a removed function between
+  DeleteStockObject and LoadTexSet), d2's SHAPBANK / "...", am's "Keine Methode" (no reader at all), rd's "!bk_" /
+  "bk_", cmscene's "!vg_" / "vg_" / "pfl_" (f3init / lc) and "handwerker3_MANN" / "buerger2_MANN" first used
+  between cm_DrawFightTime and cm_RunCouncilSession (only cm_RunAuction / ai_ShowBldCarts read them), main's
+  "%ia[%s]" / Kartentisch / STADTPUNKT / CHOOSEPROFESSION / wimpel order, lc's "Handel\Handel_Transport"
+  (lcdom), lcdom's "special\training" before ai_EquipWindow's text. Alignment-only steps follow from them
+  (d2_ShpDataOfs .. ai_PlayerCountYear: a 77-byte string 8-aligned at another shift; snd_VoiceVolume: snd's
+  8-aligned block). The .bss -16 is the .data end -12 (game -16: the two readerless strings; LIBC +4, s13).
+- **Not data**: the menu option-form strings ("Gamedata/saves/GILDE_SAVEGAME_%i.SAV", menu\options_gfx / sfx /
+  game, NeuesUpgrade_s, the gypsy window texts) stand where menu's functions stand in address order; ours defines
+  the option screens below their callers (menu.h), so the run follows the function placement.
+- **State at s14's end**: steps 37 -> 32, symbols at their address 78 -> 72 (not monotonic: the old .rdata tail +8
+  was -16 of missing masks cancelling +24 of pads).
