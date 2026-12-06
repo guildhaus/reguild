@@ -1472,6 +1472,20 @@ char d3_SetFogSet(unsigned int a, unsigned int b, float t) {
   }
   return 0;
 }
+/* unlinked, removed by /OPT:REF: the first user of 256.0f and 100.0f (d3_interface's literals after
+   d3_ScreenToUV's 1e-7, before d3_io_t's -pi/2; their first surviving users are he and d2): the end of the
+   current fog in percent of the 256 units the fog sets reach at most */
+
+int d3_FogEndPercent(void) {
+  float end;
+
+  if (d3o_FogSet < 0)
+    return 100;
+  end = d3if_Fog[d3o_FogSet].end * d3o_FogScale;
+  if (end > 256.0f)
+    end = 256.0f;
+  return (int)(end * 100.0f) / 256;
+}
 /* 0x44a2c0, writes obj (if it is saved: objectFlags bit 1), then its first saved child and its next saved
    sibling, recursively ("wr_object"); the mirror of rd_object (d3_int_io.c). Floats go out with bio_wr_i as
    their bit patterns (the ...Bits union members). */
