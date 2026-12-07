@@ -5952,6 +5952,15 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   records from the stack between the two (d3anim_CreateMorphAnim: a patch that drops exactly 3, or 8, records
   between the pass-1 frees and the bone-loop split gives the original's listing; no priority patch and no
   text found does): the original's IL at allocation held a split or candidates ours does not have. Open.
+  Which split keeps a list and which rebuilds it (`C2TRACE_LOADS=1`): a pressure split only renames the records,
+  the LOADs keep their places in every list; a ONE-BY-ONE split (the bulk split with a set of fewer than 3, or
+  a function of fewer than 100 blocks: FUN_107453f8) deletes the candidate's LOADs and re-creates them at the
+  END of each list, at every site at once; a region split re-creates them at the region's references. So a
+  second way to the same listing is one candidate split one by one later (here `C2AVAILQ=93:4`, mesh's piece
+  without ebx right after the bone-loop split, moves mesh behind dmesh at all three sites: diff 0), and
+  `C2BLOCKS=99` tells whether the region path is the original's (here not: 290). The "ebx allocatable" flag
+  DAT_107b17f0 (tested by FUN_10708a02 for every queued piece) is set once per function (FUN_107321b8, from the
+  function's flags 0x80000 / 0x10): no lever inside a function.
   Tools: a private c2trace copy with those hooks (the journal of d3anim_CreateMorphAnim lists them).
 - **Loop-exit reloads swapped, solved through the free stack** (d3s_Project byte): `C2TRACE_IDS=1 c2trace --raw`
   prints CNEW / CFREE; the pass-2 re-creation (from 44a54, ascending old id) pops the records the end of pass 1

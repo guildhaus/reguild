@@ -633,6 +633,10 @@ static void __cdecl hBulk(unsigned long *r)
     void *set = (void *)r[6];
     int n;
     if (!trOn()) return;
+    {   /* C2BLOCKS=N  the block count the bulk split tests (below 100: every set is split one by one) */
+        const char *hb = getenv("C2BLOCKS");
+        if (hb) *(long *)((char *)real + 0xad5b8) = atol(hb);
+    }
     n = setcount(set);
     fprintf(out, "T BULK n %d blocks %ld -> %s", n, nblocks(), n >= 3 && nblocks() >= 100 ? "regions" : "one-by-one");
     pset("set", set, 0);
