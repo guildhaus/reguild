@@ -1,0 +1,251 @@
+"""icfsim.py: LINK 6.00.8447 /OPT:ICF survivors, predicted from the link's inputs (run from the project root).
+
+    python tools/icf/icfsim.py                 predict the fold groups of build/link/exe and compare with link.log
+    python tools/icf/icfsim.py --dump FILE     also write the candidate array for icfs.c (the search tool)
+
+The model (notes/vc6-data.md, "Whole-exe: ICF survivors (s18)"): every executable COMDAT with raw data (not `_$E..`)
+goes into one array in load order (command-line objects, each in section order, then the library members as
+/VERBOSE lists them). LINK sorts it with qsort by (raw size, relocation count) and folds every later identical
+copy of a run of equal keys into the first one. The patched LINK uses VC6 LIBC's qsort (tools/toolchain), which
+`vc6_qsort_perm` ports; the order of equal keys, so the survivor, is a function of the whole key sequence.
+The wanted survivor of a group is its member with an address in ledger/grades.tsv (a folded copy has none).
+"""
+import csv, os, re, struct, sys
+
+LINKDIR = 'build/link/exe'
+BS = chr(92)
+
+
+def code_comdats(d):
+    """The ICF candidates of one COFF object, in section order: dict(size, nrel, raw, relocs, name, static)."""
+    mach, ns, _, symoff, nsym, opt, _ = struct.unpack_from('<HHIIIHH', d, 0)
+    if mach != 0x14c:
+        return []
+    strtab = symoff + nsym * 18
+    secs = {}
+    for s in range(ns):
+        o = 20 + opt + s * 40
+        _, _, rs, rp, relp, _, nr, _, ch = struct.unpack_from('<IIIIIIHHI', d, o + 8)
+        secs[s + 1] = (rs, nr, ch, rp, relp)
+    syms = []
+    i = 0
+    while i < nsym:
+        raw = d[symoff + i * 18:symoff + i * 18 + 18]
+        val, sec, typ, cls, naux = struct.unpack_from('<IhHBB', raw, 8)
+        if raw[:4] == b'\0\0\0\0':
+            o = strtab + struct.unpack_from('<I', raw, 4)[0]
+            nm = d[o:d.index(b'\0', o)].decode('latin1')
+        else:
+            nm = raw[:8].rstrip(b'\0').decode('latin1')
+        syms.append((i, nm, val, sec, typ, cls, naux, d[symoff + (i + 1) * 18:symoff + (i + 2) * 18] if naux else b''))
+        i += 1 + naux
+    byidx = {s[0]: s for s in syms}
+    names = {}
+    for (i, nm, val, sec, typ, cls, naux, aux) in syms:
+        if sec > 0 and typ == 0x20 and val == 0 and sec not in names:
+            names[sec] = (nm, cls)
+    out = []
+    seen = set()
+    for (i, nm, val, sec, typ, cls, naux, aux) in syms:
+        if cls == 3 and naux == 1 and sec > 0 and val == 0 and sec not in seen:
+            rs, nr, ch, rp, relp = secs[sec]
+            if not (ch & 0x1000) or not (ch & 0x20000000):      # COMDAT and executable
+                continue
+            seen.add(sec)
+            if rs == 0:
+                continue
+            sel = aux[14]
+            rel = []
+            for r in range(nr):
+                va, si, t = struct.unpack_from('<IIH', d, relp + 10 * r)
+                ts = byidx.get(si)
+                rel.append((va, t, ts[1] if ts and ts[5] == 2 else ('static', ts[1], ts[3]) if ts else None))
+            fn, fcls = names.get(sec, ('?', 0))
+            if fn.startswith('_$E'):
+                continue
+            out.append(dict(size=rs, nrel=nr, name=fn, static=fcls == 3,
+                            ident=(fcls == 3, rs, nr, sel, ch, d[rp:rp + rs], tuple(rel))))
+    return out
+
+
+def lib_members(path, cache={}):
+    if path not in cache:
+        b = open(path, 'rb').read()
+        off = 8
+        longnames = b''
+        L = []
+        while off < len(b):
+            h = b[off:off + 60]
+            name = h[:16].decode('latin-1').strip()
+            size = int(h[48:58].decode().strip())
+            data = b[off + 60:off + 60 + size]
+            if name == '//':
+                longnames = data
+            elif name.startswith('/') and name[1:].strip().isdigit():
+                i = int(name[1:])
+                L.append((longnames[i:longnames.index(b'\0', i)].decode('latin-1'), data))
+            elif name not in ('/', ''):
+                L.append((name.rstrip('/'), data))
+            off += 60 + size + (size & 1)
+        cache[path] = L
+    return cache[path]
+
+
+def build_array(linkdir=LINKDIR):
+    """The candidate array of the last link: the objects of link.rsp, then the members link.log loaded."""
+    A = []
+    for l in open(os.path.join(linkdir, 'link.rsp')):
+        l = l.strip()
+        if l.endswith('.obj'):
+            for c in code_comdats(open(l, 'rb').read()):
+                c['obj'] = os.path.basename(l)
+                c['game'] = True
+                A.append(c)
+    cur = found = None
+    used = set()
+    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+        m = re.match(r'\s*Searching (.+):\s*$', l)
+        if m:
+            cur = m.group(1).strip()
+            continue
+        m = re.match(r'\s*Found (\S+)', l)
+        if m:
+            found = m.group(1)
+            continue
+        m = re.match(r'\s*Loaded (\S+?)\((.+)\)\s*$', l)
+        if m and cur:
+            mem = m.group(2).lower()
+            cands = [(i, dd) for i, (n, dd) in enumerate(lib_members(cur))
+                     if os.path.basename(n.replace(BS, '/')).lower() == mem]
+            if len(cands) > 1:
+                cands = [x for x in cands if found and found.encode() in x[1]] or cands[:1]
+            for i, dd in cands[:1]:
+                if (cur, i) in used:
+                    continue
+                used.add((cur, i))
+                for c in code_comdats(dd):
+                    c['obj'] = os.path.basename(cur) + '(' + mem + ')'
+                    c['game'] = False
+                    A.append(c)
+    return A
+
+
+def vc6_qsort_perm(keys):
+    """The order VC6 LIBC's qsort (qsort.c: middle pivot, CUTOFF 8, shortsort) leaves: indices into keys."""
+    a = list(range(len(keys)))
+    K = keys
+    if len(a) < 2:
+        return a
+    stk = []
+    lo, hi = 0, len(a) - 1
+    while True:
+        size = hi - lo + 1
+        if size <= 8:
+            h = hi
+            while h > lo:
+                mx = lo
+                for p in range(lo + 1, h + 1):
+                    if K[a[p]] > K[a[mx]]:
+                        mx = p
+                a[mx], a[h] = a[h], a[mx]
+                h -= 1
+        else:
+            mid = lo + size // 2
+            a[mid], a[lo] = a[lo], a[mid]
+            pv = K[a[lo]]
+            loguy, higuy = lo, hi + 1
+            while True:
+                loguy += 1
+                while loguy <= hi and K[a[loguy]] <= pv:
+                    loguy += 1
+                higuy -= 1
+                while higuy > lo and K[a[higuy]] >= pv:
+                    higuy -= 1
+                if higuy < loguy:
+                    break
+                a[loguy], a[higuy] = a[higuy], a[loguy]
+            a[lo], a[higuy] = a[higuy], a[lo]
+            if higuy - 1 - lo >= hi - loguy:
+                if lo + 1 < higuy:
+                    stk.append((lo, higuy - 1))
+                if loguy < hi:
+                    lo = loguy
+                    continue
+            else:
+                if loguy < hi:
+                    stk.append((loguy, hi))
+                if lo + 1 < higuy:
+                    hi = higuy - 1
+                    continue
+        if not stk:
+            break
+        lo, hi = stk.pop()
+    return a
+
+
+def groups(A):
+    """The fold groups in sorted order (the first member survives)."""
+    G = {}
+    for i in vc6_qsort_perm([(c['size'], c['nrel']) for c in A]):
+        G.setdefault(A[i]['ident'], []).append(A[i])
+    return [g for g in G.values() if len(g) > 1]
+
+
+def actual_groups(linkdir=LINKDIR):
+    cur = None
+    G = []
+    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+        s = l.strip()
+        if s.startswith('Selected symbol'):
+            cur = []
+            G.append(cur)
+        elif cur is not None and ' from ' in s:
+            cur.append(s.split(' from ')[0])
+        elif not s:
+            cur = None
+    return G
+
+
+def wanted(A):
+    """Mark the member the original kept: the one the ledger has an address for (a_map's strncnt in LIBC:
+    the original's only copy lies behind __crtLCMapStringA, 0x5e63a1)."""
+    addr = {'_' + r['name'] for r in csv.DictReader(open('ledger/grades.tsv'), delimiter='\t') if r.get('address')}
+    for c in A:
+        c['want'] = (c['game'] and c['name'] in addr) or (c['name'] == '_strncnt' and 'a_map' in c['obj'])
+
+
+def main():
+    A = build_array()
+    wanted(A)
+    act = [' '.join(a) for a in actual_groups()]
+    G = groups(A)
+    ok = 0
+    gid = {}
+    free = set()
+    for n, g in enumerate(G, 1):
+        gid[g[0]['ident']] = n
+        s = ' '.join('".text"' if c['static'] else c['name'] for c in g)
+        ok += s in act
+        objs = {c['obj'] for c in g}
+        w = [c for c in g if c['want']]
+        # two wanted members, or twins that are neighbours in one object, cannot be told apart in the image
+        state = 'same' if g[0]['want'] else 'free' if len(objs) == 1 and len(g) == 2 else 'differs'
+        if len(objs) == 1 and len(g) == 2:
+            free.add(n)
+        print('group=%d members=%d survivor=%s wanted=%s %s%s' % (
+            n, len(g), g[0]['name'], ','.join(c['name'] for c in w) or '-', state,
+            '' if s in act else '  (link.log disagrees with the model)'))
+    print('array=%d predicted=%d link.log=%d exact=%d' % (len(A), len(G), len(act), ok))
+    if '--dump' in sys.argv:
+        objs = []
+        with open(sys.argv[sys.argv.index('--dump') + 1], 'w') as f:
+            for c in A:
+                if c['obj'] not in objs:
+                    objs.append(c['obj'])
+                g = gid.get(c['ident'], 0)
+                f.write('%d %d %d %d %d %s %s\n' % (c['size'], c['nrel'], objs.index(c['obj']), g,
+                                                    c['want'] or g in free, c['name'], c['obj']))
+
+
+if __name__ == '__main__':
+    main()

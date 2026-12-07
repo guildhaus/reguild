@@ -957,3 +957,55 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   .text 995,837 / .rdata 2,709 / .data 10,548 differing bytes; Rich Utc12_2_C 157 = 157. The .text difference is
   the shift after the first differing ICF survivor (sv_ReturnZero's group, 0x52a040) and the +32 / +160 common
   offsets; .rdata is the GUID library order; .data the removed-function data and LIBC pointers into .rdata.
+
+### Whole-exe: ICF survivors (s18)
+- **Question**: are the wrong /OPT:ICF survivors LINK's "unstable sort" and not fixable from the sources (A), or a
+  deterministic function of the COMDAT array that a change of the array can reach (B)? **B for the mechanism and
+  the fix, A only for what the survivors can tell about the original**: the sort is deterministic and the survivors
+  are reproduced (survivor_differs 3 -> 0, every function at its address), but the survivors carry about 13 bits,
+  so they neither identify nor confirm the original's array; the fix is a fit of two bodies we had invented anyway.
+- **Mechanism, checked again** (LINK.EXE: 0x4627e0 appends in pass 1, filter 0x433610; 0x433690 sorts and walks the
+  runs; comparator 0x4337f0; 0x433fd0 folds; 0x4340e0 compares two COMDATs): the array holds a pointer per
+  executable COMDAT with raw data (not `_$E`, not a linker-defined module), in load order; `qsort(array, n, 4, cmp)`
+  with cmp = (raw size, relocation count), null entries last; in every run of equal keys each not yet folded entry i
+  takes every later entry j of the same storage class (+0x14) that 0x4340e0 calls identical (flags, selection,
+  relocation targets, bytes), so the first identical copy in sorted order survives. cl pads a /Gy function's raw
+  data to 16 bytes: `ret`, `xor eax,eax; ret` and `mov eax,1; ret` all have the key (16, 0), one run of 61
+  entries in our link; LIBC's members are not padded (strncnt 43).
+- **The qsort is LIBC's**: LNKCRT.dll's .text at RVA 0x1000 holds qsort.obj's three COMDATs (340, 78, 44 bytes)
+  byte for byte outside the 5 relocated fields. `tools/icf/icfsim.py` (the array from link.rsp and link.log, a
+  port of VC6's qsort.c, the fold) predicts all 7 groups of our link with every member in /VERBOSE's order, before
+  and after the fix; `tools/icf/icfs.c` is the same sort in C for searches (`icfsim.py --dump`).
+- **What the original shows**: five real constraints: sv_ReturnZero of 20 (0x52a040), ai_AlwaysTrue of 6 (0x4a8c10),
+  d3io_NoopCallback of 8 (0x44ee40), the static ai_MsgNoOp of 4 (0x4b70f0) and a_map's strncnt of LIBC's two
+  (the original's only copy, 0x5e63a1, lies behind __crtLCMapStringA; ours kept a_cmp's: `dcp layout icf` calls
+  the static groups "unknown"). bio_wr_i / bio_wr_f and gm_SumListAmounts / gm_SumListMoney are neighbours in one
+  object: either survivor gives the same bytes at the same address (no constraint).
+- **How much the survivors say**: k random COMDATs inserted among the game objects (keys drawn from the game's)
+  give all five in 0 of 300,000 (k = 1), 34 of 300,000 (k = 2), 53 of 300,000 (k = 4): about 1 in 10^4, 13 bits.
+  Every single insertion (4763 positions x 2417 key classes up to raw 3000, 5.75M sorts): exactly one hit, a
+  COMDAT of raw 848 with 52 relocations before cm_FightOutro. Moving one folded stub inside its object (2062
+  moves, n and the key multiset unchanged): at most 2 of 5. Another key for one of the 31 invented removed
+  functions (75,000 tries): at most 3 of 5. Pairs of them (raw size -112 .. +160, relocations -3 .. +4, 5.33M
+  sorts): 1060 hits in three families: ch_SetPosXZ (raw 80 or 96) with cm_IsVegetation (raw 112 .. 240; 96 with 9
+  relocations), udp_Query (32 / 48) with he_CharsNear (16), he_CharsNear with ai_WindowFadeAlpha. The result is
+  constant over wide key ranges (only the comparisons against the pivots count), so a hit is a region, not a point.
+- **Why nothing here is evidence for the original's array**: our array holds 31 removed functions whose sizes we
+  invented, lacks the original's other removed functions and its import members (Rich: Linker600 53 against our 4,
+  Linker512 3 against 17, Implib 7.x 17 against 0, Import0 191 against 215), and 13 bits cannot test a hypothesis
+  while those stay open: zlib's compress.c / uncompr.c (compress2 176,5; compress 32,1; uncompress 160,5 between
+  adler32 | crc32 and trees | unzip) gives 1 of 5 on today's array, which refutes nothing. A fitted array is one
+  of very many (two inserted COMDATs alone: ~10^-4 x 10^13 pairs).
+- **The fix (the variant that claims nothing new)**: no new function; two removed functions whose bodies were ours
+  got other bodies with the same evidence (ch_SetPosXZ still the first user of 3.0f, cm_IsVegetation of "pfl_" /
+  "vg_" / "!vg_"): ch_SetPosXZ raw 128,4 -> 80,3 (sets y + 3.0f and calls ch_PlaceOnGround), cm_IsVegetation
+  80,6 -> 112,6 (the parent test of ai_VgFilter in front). Result: survivor_differs 3 -> 0 (both static groups
+  right too), functions at their original address 2438 -> 4655 of 4655, differing bytes .text 995,837 -> 51,013,
+  .rdata 2,709 -> 2,699, .data 10,548 -> 9,985; grades unchanged, gate ok.
+- **It is the last layout step and it breaks easily**: from the fitted array two more random COMDATs keep all
+  survivors in 11% of the trials. After any change of the array (a removed function added or resized, a function
+  whose padded size or relocation count moves, another library member) run
+  `python tools/icf/icfsim.py --dump F` and `icfs F mod2 -7 10 -3 4 <the removed functions>` again (20 minutes for
+  all 31; start with the two above) and resize two invented bodies into a hit's range.
+- **Open**: whether the original's LINK sorted with this qsort cannot be read from the survivors (any qsort can be
+  fitted the same way); the IAT order is the stronger test of it, and it needs the original's import members.

@@ -258,22 +258,18 @@ void ch_SetPos(CHARACTER *ch, D3VECTOR *pos, int relight) {
     ch_UpdateLowPoly(ch);
 }
 /* unlinked, removed by /OPT:REF: the first user of 3.0f in ch's literal pool (between ch_UpdateFades' and
-   ch_UpdateLowPoly's literals; ch_PlaceTransport is the first surviving user): moves a character to (x, z) on the
-   ground of its scene, 3 units above the height map as ch_PlaceOnGround puts it */
+   ch_UpdateLowPoly's literals; ch_PlaceTransport is the first surviving user): moves a character to (x, z), 3
+   units above its height, and lets ch_PlaceOnGround put it on the ground. The body is ours; its size class (raw
+   80 bytes) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, "Whole-exe: ICF survivors (s18)") */
 
 void ch_SetPosXZ(CHARACTER *ch, float x, float z) {
-  D3SM *h;
   D3VECTOR pos;
-  int cx, cz;
-  float y;
 
   pos.x = x;
-  pos.y = ch->obj->pos.y;
+  pos.y = ch->obj->pos.y + 3.0f;
   pos.z = z;
-  h = ch_GetHMap(ch);
-  if (h && d3_GetHeightAt(h, &pos, &cx, &cz, &y))
-    pos.y = y + 3.0f;
   ch_SetPos(ch, &pos, 1);
+  ch_PlaceOnGround(ch, 1);
 }
 /* 0x402640, puts the character at the object's position, turned the way the object faces */
 

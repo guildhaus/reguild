@@ -5138,9 +5138,13 @@ double cm_RandomFloat(void) {
 }
 /* unlinked, removed by /OPT:REF: the first user of "pfl_", "vg_" and "!vg_" (cmscene's strings after
    cm_RandomFloat's, before cm_MessageBox's; their first surviving users are f3init's scene callbacks): 1 when
-   obj is a plant or vegetation object of the scene */
+   obj is a plant or vegetation object of the scene that hangs on no per-vertex-lit parent (as ai_VgFilter tests
+   it). The body is ours; its size class (raw 112 bytes) belongs to the /OPT:ICF survivor fit
+   (notes/vc6-data.md, "Whole-exe: ICF survivors (s18)") */
 
 int cm_IsVegetation(D3OBJECT *o) {
+  if (o->parent != 0 && o->parent->kind == 1)
+    return 0;
   return strncmp(o->name, "pfl_", 4) == 0 || strncmp(o->name, "vg_", 3) == 0 ||
          strncmp(o->name, "!vg_", 4) == 0;
 }

@@ -1,0 +1,161 @@
+/* icfs.c: searches over the /OPT:ICF candidate array that `python tools/icf/icfsim.py --dump FILE` writes
+   (one line per COMDAT: raw size, relocations, object index, fold group, wanted survivor, name, object).
+   Build: zig cc -O2 -o icfs.exe tools/icf/icfs.c   (any C compiler)
+
+     icfs FILE base                       the survivors of the array as it is
+     icfs FILE rand K N SEED              N trials of K random COMDATs inserted among the game objects: how often
+                                          every wanted survivor comes out (the survivors' information content)
+     icfs FILE ins1 MAXSIZE SHARD NSHARDS every single inserted COMDAT (position x key class), the full hits
+     icfs FILE mod2 DSLO DSHI DRLO DRHI NAME...   every pair of the named functions with other keys
+                                          (raw size + 16 * ds, relocations + dr), the full hits
+
+   The sort is VC6 LIBC's qsort.c (middle pivot, CUTOFF 8, shortsort by maximum selection) on the key
+   (raw size, relocation count); the first member of a fold group in sorted order survives. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define MAXN 8192
+#define NG 64
+typedef unsigned int u32;
+static u32 K0[MAXN], KM[MAXN], K[MAXN];
+static int GRP[MAXN], WANT[MAXN], ID[MAXN], N0, NGAME, ngrp, surv[NG];
+static char NAME[MAXN][64];
+
+static void vc6sort(int n) {
+    int lostk[40], histk[40], sp = 0, lo = 0, hi = n - 1;
+    if (n < 2) return;
+    for (;;) {
+        int size = hi - lo + 1;
+        if (size <= 8) {
+            int h = hi;
+            while (h > lo) {
+                int mx = lo, p, u; u32 t;
+                for (p = lo + 1; p <= h; p++) if (K[p] > K[mx]) mx = p;
+                t = K[mx]; K[mx] = K[h]; K[h] = t; u = ID[mx]; ID[mx] = ID[h]; ID[h] = u;
+                h--;
+            }
+        } else {
+            int mid = lo + size / 2, loguy, higuy, u; u32 t, pv;
+            t = K[mid]; K[mid] = K[lo]; K[lo] = t; u = ID[mid]; ID[mid] = ID[lo]; ID[lo] = u;
+            pv = K[lo]; loguy = lo; higuy = hi + 1;
+            for (;;) {
+                do loguy++; while (loguy <= hi && K[loguy] <= pv);
+                do higuy--; while (higuy > lo && K[higuy] >= pv);
+                if (higuy < loguy) break;
+                t = K[loguy]; K[loguy] = K[higuy]; K[higuy] = t; u = ID[loguy]; ID[loguy] = ID[higuy]; ID[higuy] = u;
+            }
+            t = K[lo]; K[lo] = K[higuy]; K[higuy] = t; u = ID[lo]; ID[lo] = ID[higuy]; ID[higuy] = u;
+            if (higuy - 1 - lo >= hi - loguy) {
+                if (lo + 1 < higuy) { lostk[sp] = lo; histk[sp] = higuy - 1; sp++; }
+                if (loguy < hi) { lo = loguy; continue; }
+            } else {
+                if (loguy < hi) { lostk[sp] = loguy; histk[sp] = hi; sp++; }
+                if (lo + 1 < higuy) { hi = higuy - 1; continue; }
+            }
+        }
+        if (--sp < 0) break;
+        lo = lostk[sp]; hi = histk[sp];
+    }
+}
+
+typedef struct { int pos; u32 key; } Ins;
+
+/* the number of groups whose survivor is the wanted one, after the insertions (before element pos) */
+static int eval(const Ins *ins, int ni) {
+    int i, j, g, n = 0, s = 0;
+    for (i = 0; i <= N0; i++) {
+        for (j = 0; j < ni; j++) if (ins[j].pos == i) { K[n] = ins[j].key; ID[n] = -1; n++; }
+        if (i < N0) { K[n] = KM[i]; ID[n] = i; n++; }
+    }
+    vc6sort(n);
+    for (g = 0; g <= ngrp; g++) surv[g] = -1;
+    for (i = 0; i < n; i++) { int e = ID[i]; if (e >= 0 && GRP[e] && surv[GRP[e]] < 0) surv[GRP[e]] = e; }
+    for (g = 1; g <= ngrp; g++) if (surv[g] >= 0 && WANT[surv[g]]) s++;
+    return s;
+}
+
+static u32 rs = 1;
+static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
+static int cmpu(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
+static u32 CK[70000]; static int nck;
+
+/* the keys a game function can have (raw size a multiple of 16), one per comparison class against the array's keys */
+static void candkeys(int maxsize) {
+    static u32 D[MAXN], cl[70000]; int nd = 0, i, j, s, r;
+    memcpy(D, K0, N0 * sizeof(u32)); qsort(D, N0, sizeof(u32), cmpu);
+    for (i = 0; i < N0; i++) if (!nd || D[nd - 1] != D[i]) D[nd++] = D[i];
+    for (s = 16; s <= maxsize; s += 16) for (r = 0; r * 4 <= s && r <= 400; r++) {
+        u32 k = ((u32)s << 16) | r, c; int lo = 0, hi = nd;
+        while (lo < hi) { int m = (lo + hi) / 2; if (D[m] < k) lo = m + 1; else hi = m; }
+        c = (lo < nd && D[lo] == k) ? 2 * lo + 1 : 2 * lo;
+        for (j = 0; j < nck; j++) if (cl[j] == c) break;
+        if (j == nck) { cl[nck] = c; CK[nck++] = k; }
+    }
+}
+
+static int find(const char *name) {
+    int i;
+    for (i = 0; i < N0; i++) if (!strcmp(NAME[i], name) || (NAME[i][0] == '_' && !strcmp(NAME[i] + 1, name))) return i;
+    fprintf(stderr, "no COMDAT %s\n", name); exit(1);
+}
+
+int main(int argc, char **argv) {
+    FILE *f = argc > 2 ? fopen(argv[1], "r") : 0; char obj[512], nm[256]; const char *mode; int s, r, o, g, w, i;
+    if (!f) { fprintf(stderr, "usage: icfs FILE base|rand|ins1|mod2 ...\n"); return 1; }
+    while (fscanf(f, "%d %d %d %d %d %255s %511[^\n]", &s, &r, &o, &g, &w, nm, obj) == 7) {
+        K0[N0] = ((u32)s << 16) | r; GRP[N0] = g; WANT[N0] = w; strncpy(NAME[N0], nm, 63);
+        if (g > ngrp) ngrp = g;
+        if (!strchr(obj, '(')) NGAME = N0 + 1;
+        N0++;
+    }
+    memcpy(KM, K0, sizeof K0);
+    mode = argv[2];
+    if (!strcmp(mode, "base")) {
+        printf("array=%d game=%d right=%d of %d\n", N0, NGAME, eval(0, 0), ngrp);
+        for (g = 1; g <= ngrp; g++) printf("  group=%d survivor=%s %s\n", g, NAME[surv[g]], WANT[surv[g]] ? "wanted" : "differs");
+    } else if (!strcmp(mode, "rand") && argc > 5) {
+        int k = atoi(argv[3]), j; long n = atol(argv[4]), t, hist[NG] = {0}; Ins in[32];
+        rs = atoi(argv[5]) * 2654435761u + 1;
+        for (t = 0; t < n; t++) {
+            for (j = 0; j < k && j < 32; j++) { in[j].pos = rnd() % (NGAME + 1); in[j].key = K0[rnd() % NGAME]; }
+            hist[eval(in, k)]++;
+        }
+        for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else if (!strcmp(mode, "ins1") && argc > 5) {
+        int k = atoi(argv[4]), ns = atoi(argv[5]), p, c; long hist[NG] = {0}; Ins in;
+        candkeys(atoi(argv[3]));
+        for (p = 0; p <= NGAME; p++) {
+            if (p % ns != k) continue;
+            for (c = 0; c < nck; c++) {
+                int sc; in.pos = p; in.key = CK[c]; sc = eval(&in, 1); hist[sc]++;
+                if (sc == ngrp) printf("hit before=%s size=%u relocs=%u\n", p < N0 ? NAME[p] : "END", CK[c] >> 16, CK[c] & 0xffff);
+            }
+        }
+        for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else if (!strcmp(mode, "mod2") && argc > 8) {
+        int dsl = atoi(argv[3]), dsh = atoi(argv[4]), drl = atoi(argv[5]), drh = atoi(argv[6]), np = argc - 7, a, b, x, y;
+        static u32 C[128][512]; static int nc[128], P[128]; long hist[NG] = {0};
+        if (np > 128) np = 128;
+        for (a = 0; a < np; a++) {
+            int ds, dr, s0, r0; P[a] = find(argv[7 + a]); s0 = K0[P[a]] >> 16; r0 = K0[P[a]] & 0xffff;
+            for (ds = dsl; ds <= dsh; ds++) for (dr = drl; dr <= drh; dr++) {
+                int s2 = s0 + 16 * ds, r2 = r0 + dr;
+                if (s2 < 16 || r2 < 0 || r2 * 5 > s2 || nc[a] >= 512 || (ds == 0 && dr == 0)) continue;
+                C[a][nc[a]++] = ((u32)s2 << 16) | r2;
+            }
+        }
+        for (a = 0; a < np; a++) for (b = a + 1; b < np; b++) {
+            for (x = 0; x < nc[a]; x++) {
+                KM[P[a]] = C[a][x];
+                for (y = 0; y < nc[b]; y++) {
+                    int sc; KM[P[b]] = C[b][y]; sc = eval(0, 0); hist[sc]++;
+                    if (sc == ngrp) printf("hit %s %u,%u -> %u,%u ; %s %u,%u -> %u,%u\n", NAME[P[a]], K0[P[a]] >> 16, K0[P[a]] & 0xffff,
+                                           C[a][x] >> 16, C[a][x] & 0xffff, NAME[P[b]], K0[P[b]] >> 16, K0[P[b]] & 0xffff, C[b][y] >> 16, C[b][y] & 0xffff);
+                }
+            }
+            KM[P[a]] = K0[P[a]]; KM[P[b]] = K0[P[b]];
+        }
+        for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else { fprintf(stderr, "bad mode or arguments (see the head of icfs.c)\n"); return 1; }
+    return 0;
+}
