@@ -1571,3 +1571,39 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **State at s29's end**: .text 0, .rdata 0, .data 0, .rsrc 0, headers 26 (Rich 0x80..0x107: order and 0.0; stamp
   0x120..0x123); Rich 15 entries, 1 differing count, order no; IAT 212/212; gate=ok, functions below byte 0, ICF
   survivor_differs=0, commons gaps 0 moved 0.
+
+### Whole-exe: s30 (dcp library order, link time)
+
+- **Result**: the linked GildeGold.exe is the original file byte for byte (`cmp` silent; s29: 26 header bytes).
+  dcp's link report: `header: the image's (4096 bytes byte for byte)`, `dcp rich`: 15 entries, differ=0,
+  original_order=yes; IAT 212/212, every section 0, gate=ok, functions below byte 0, ICF survivor_differs=0,
+  commons gaps 0. dcp 9e1a7af (installed e1d7e6b16aae).
+- **What the new dcp changed by itself**: aliases.obj is no longer written (views are never aliases, and no object
+  references any of the six names): Rich 0.0 x2 and its place between 4.8447 and 19.9049 are the original's with
+  no project change. strmiids.lib and dxguid.lib now link unchanged (no GUID object rewritten into the image's
+  order): with `&CLSID_FilgraphManager` in mov the strmiids GUIDs moved (.rdata 20, .text 8 differing bytes, first
+  0x5eeef0), see below.
+- **mov.c**: `CoCreateInstance(&CLSID_FilterGraph, ...)` with `<uuids.h>` (VC98 Include; it declares the GUIDs
+  extern without INITGUID). CLSID_FilterGraph and CLSID_FilgraphManager are the same 16 bytes, but each is its own
+  COMDAT section of strmiids.obj and LINK places one member's data in its section order; the image's order is the
+  member's with FilterGraph (dcp's note `data of strmiids.lib`: the image's 7 at the image's addresses). The
+  function stays byte (same code, other relocation target).
+- **library_order = ["dxguid.lib", "ddraw.lib"]**: s29's experiment A as a declaration; dcp reports `library order
+  declared: dxguid.lib < ddraw.lib (computed: ddraw.lib < dxguid.lib)`, Rich order now the original's.
+- **link_time = "0x3f7a867a"** (2003-10-01 07:47:06 UTC): dcp sets LNKCRT_TIME for LINK and refuses a LNKCRT.dll
+  that forwards `time`. tools/toolchain/build_lnkcrt.py now builds LNKCRT.dll with `time=lnkcrt_time` (own hex /
+  decimal parser, no CRT code; else msvcrt's time() via GetProcAddress), so both DLLs import KERNEL32; qsort moves
+  to RVA 0x10c0. Checked on a scratch link (s30/tt): no variable -> the clock, `0x3f7a867a` -> 0x3f7a867a,
+  `1234` -> 0x4d2. The toolchain at C:/Tools/MSVC600-SP5PP-qsort is rebuilt (README hashes).
+- **mss32: lib_dirs `{mss}/lib-long`, not import_defs**. dcp resolves an import library from import_defs, a
+  declared archive, or the first of its name on the library path; the long library is found by the last, and the
+  link needs no .def. import_defs cannot give the original's library with VC6 LIB: (1) LIB /DEF writes short
+  members only, so Rich 4.8447 x53 / 1.0 x191 and the 52 thunk COMDATs of the ICF fit would be lost; (2) for the
+  DLL's decorated exports it cannot make the symbol `_AIL_x@4` importing the name `_AIL_x@4` (scratch s30/deft:
+  entry `_AIL_startup@0` -> symbol `__AIL_startup@0` (import name `_AIL_startup@0`, no prefix); `AIL_startup@0`
+  and `X=Y` forms -> symbol `_AIL_startup@0` importing `AIL_startup@0`). Tried: `dcp libs def mss32.dll`'s draft
+  (31 `_AIL_..@N` entries) with import_defs and without lib-long: link error, the library defines none of the 31
+  `__imp__AIL_..` symbols. mss_lib.py's stub DLL + LINK /IMPLIB (name type NAME) + LIB /CONVERT stays VC6's way
+  to it. Report: decompanion improvement-reports/import-defs-decorated-long.md.
+- **State at s30's end**: the whole file 0 differing bytes (headers 0, .text 0, .rdata 0, .data 0, .rsrc 0); Rich
+  15/15, order yes; IAT 212/212; gate=ok, functions below byte 0, survivor_differs=0, commons gaps 0.
