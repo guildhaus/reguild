@@ -1,4 +1,4 @@
-"""build_lnkcrt: make a copy of the VC6 toolchain whose LINK.EXE sorts with VC6 LIBC.LIB's qsort.
+"""build_lnkcrt: make a copy of the VC6 toolchain whose LINK.EXE sorts with VC6 LIBC.LIB's qsort (and stamps %LNKCRT_TIME%).
 
     python tools/toolchain/build_lnkcrt.py [--src C:/Tools/MSVC600-SP5PP] [--dst C:/Tools/MSVC600-SP5PP-qsort]
 
@@ -9,15 +9,21 @@ KnownDLL (a copy beside link.exe is ignored), so the import itself is redirected
 
   1. copy --src to --dst if --dst does not exist (the source install is never written);
   2. build LNKCRT.dll (same name length as "MSVCRT.dll") with the source install's cl/link: it exports qsort =
-     LIBC.LIB's _qsort (linked in, /NOENTRY /NODEFAULTLIB, no CRT start-up) and forwards every other name
-     LINK.EXE imports from MSVCRT.dll to msvcrt.<name> (data exports such as _iob, _adjust_fdiv included);
-     the export list is generated from LINK.EXE's own import table;
+     LIBC.LIB's _qsort (linked in, /NOENTRY /NODEFAULTLIB, no CRT start-up) and time = lnkcrt_time, and forwards
+     every other name LINK.EXE imports from MSVCRT.dll to msvcrt.<name> (data exports such as _iob, _adjust_fdiv
+     included); the export list is generated from LINK.EXE's own import table;
   3. write --dst/VC98/Bin/LINK.EXE = the source LINK.EXE with the import DLL name "MSVCRT.dll" replaced in place
      by "LNKCRT.dll" (10 bytes; LINK.EXE's PE checksum is 0, nothing else changes) and put LNKCRT.dll beside it.
 
 Also builds lnkcrt/LNKCRT-trace.dll (not installed): its qsort appends "qsort cmp=.. num=.. width=.. ret=.." to
 the file named by %LNKCRT_TRACE% and then calls the same LIBC qsort; copy it over Bin/LNKCRT.dll to check that
 LINK's calls arrive. Time stamps of the DLLs are zeroed, so the build is byte-reproducible.
+
+time: LINK 6 stamps the file header's TimeDateStamp with time(NULL) and has no option for it. lnkcrt_time returns
+%LNKCRT_TIME% (0x hex or decimal seconds since 1970) when it is set, else msvcrt's own time(). This is decompanion's
+toolchain contract for `[target] link_time` (decompanion README "Link time stamp"): dcp runs LINK with LNKCRT_TIME
+set to the declared value and refuses a LNKCRT.dll that forwards time to msvcrt.time. Both DLLs import KERNEL32
+(GetEnvironmentVariableA, GetModuleHandleA, LoadLibraryA, GetProcAddress) for it.
 """
 import argparse, hashlib, os, shutil, struct, subprocess, sys
 
@@ -25,10 +31,36 @@ OLD_NAME = b"MSVCRT.dll"
 NEW_NAME = b"LNKCRT.dll"
 LINK_SHA256 = "9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc"  # LINK.EXE 6.00.8447 (SP5)
 
-C_SOURCE = r"""/* LNKCRT.dll: qsort from VC6 LIBC.LIB for LINK.EXE; everything else forwards to msvcrt (lnkcrt.def). */
-#ifdef LNKCRT_TRACE
+C_SOURCE = r"""/* LNKCRT.dll: qsort from VC6 LIBC.LIB and time() from %LNKCRT_TIME% for LINK.EXE; everything else forwards to
+   msvcrt (lnkcrt.def). */
 #include <windows.h>
 #include <stddef.h>
+
+typedef long (__cdecl *lnkcrt_timefn)(long *);
+
+/* %LNKCRT_TIME% (0x hex or decimal) when set, else msvcrt's time(); no CRT code (the DLL has no CRT start-up) */
+long __cdecl lnkcrt_time(long *t)
+{
+    char buf[32], *p = buf;
+    unsigned long v = 0;
+    HMODULE crt;
+    if (GetEnvironmentVariableA("LNKCRT_TIME", buf, sizeof buf) && buf[0]) {
+        if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) {
+            for (p += 2; *p; p++)
+                v = v * 16 + (*p <= '9' ? *p - '0' : (*p | 0x20) - 'a' + 10);
+        } else {
+            for (; *p; p++) v = v * 10 + (*p - '0');
+        }
+    } else {
+        crt = GetModuleHandleA("msvcrt.dll");
+        if (!crt) crt = LoadLibraryA("msvcrt.dll");
+        v = (unsigned long)((lnkcrt_timefn)GetProcAddress(crt, "time"))(NULL);
+    }
+    if (t) *t = (long)v;
+    return (long)v;
+}
+
+#ifdef LNKCRT_TRACE
 
 void __cdecl qsort(void *, size_t, size_t, int (__cdecl *)(const void *, const void *));
 
@@ -178,15 +210,15 @@ def main():
     if len(imps) != 1:
         sys.exit("expected one %s import descriptor" % OLD_NAME)
     _, name_off, names = imps[0]
-    if "qsort" not in names or any(n.startswith("#") for n in names):
+    if "qsort" not in names or "time" not in names or any(n.startswith("#") for n in names):
         sys.exit("unexpected MSVCRT.dll import list")
 
     work = os.path.join(dst, "lnkcrt")
     os.makedirs(work, exist_ok=True)
     open(os.path.join(work, "lnkcrt.c"), "w", newline="\r\n").write(C_SOURCE)
     for variant, qsort_line in (("LNKCRT", "    qsort"), ("LNKCRT-trace", "    qsort=lnkcrt_qsort")):
-        lines = ["LIBRARY %s" % NEW_NAME.decode()[:-4], "EXPORTS", qsort_line]
-        lines += ["    %s=msvcrt.%s" % (n, n) for n in sorted(names) if n != "qsort"]
+        lines = ["LIBRARY %s" % NEW_NAME.decode()[:-4], "EXPORTS", qsort_line, "    time=lnkcrt_time"]
+        lines += ["    %s=msvcrt.%s" % (n, n) for n in sorted(names) if n not in ("qsort", "time")]
         open(os.path.join(work, variant + ".def"), "w", newline="\r\n").write("\n".join(lines) + "\n")
 
     # build with the SOURCE install's cl and link (stock LINK: the DLL does not depend on the qsort it carries)
@@ -205,7 +237,7 @@ def main():
     run([cl, "/nologo", "/c", "/O2", "/ML", "/W3", "/DLNKCRT_TRACE", "/Folnkcrt-trace.obj", "lnkcrt.c"], work, env)
     # qsort.obj is LIBC.LIB's member build\intel\st_obj\qsort.obj, pulled by the export of _qsort
     run([lk, "/nologo", "/DLL", "/NOENTRY", "/NODEFAULTLIB", "/DEF:LNKCRT.def", "/OUT:LNKCRT.dll",
-         "/IMPLIB:LNKCRT.lib", "/MAP:LNKCRT.map", "lnkcrt.obj", libc, msvcrt_lib], work, env)
+         "/IMPLIB:LNKCRT.lib", "/MAP:LNKCRT.map", "lnkcrt.obj", libc, k32, msvcrt_lib], work, env)
     run([lk, "/nologo", "/DLL", "/ENTRY:lnkcrt_entry", "/NODEFAULTLIB", "/DEF:LNKCRT-trace.def",
          "/OUT:LNKCRT-trace.dll", "/IMPLIB:LNKCRT-trace.lib", "/MAP:LNKCRT-trace.map", "lnkcrt-trace.obj", libc, k32, msvcrt_lib],
         work, env)
@@ -215,13 +247,14 @@ def main():
         pe = PE(open(p, "rb").read())
         ex = pe.exports()
         dlls = [x[0] for x in pe.imports()] if pe.dirs[1][0] else []
-        if dlls != ([] if dll == "LNKCRT.dll" else [b"KERNEL32.dll"]):
+        if dlls != [b"KERNEL32.dll"]:
             sys.exit("%s: unexpected imports %s" % (dll, dlls))
         missing = [n for n in names if n not in ex]
         fwd = sum(1 for n in names if isinstance(ex.get(n), str))
-        if missing or isinstance(ex["qsort"], str) or fwd != len(names) - 1:
+        if missing or isinstance(ex["qsort"], str) or isinstance(ex["time"], str) or fwd != len(names) - 2:
             sys.exit("%s: bad exports (missing %s)" % (dll, missing))
-        print("%s: %d exports, qsort at rva 0x%x, %d forwarders" % (dll, len(ex), ex["qsort"], fwd))
+        print("%s: %d exports, qsort at rva 0x%x, time at rva 0x%x, %d forwarders" % (dll, len(ex), ex["qsort"],
+                                                                                       ex["time"], fwd))
 
     # patch LINK.EXE in place: the import DLL name only
     if link[name_off:name_off + len(OLD_NAME) + 1] != OLD_NAME + b"\0" or len(NEW_NAME) != len(OLD_NAME):

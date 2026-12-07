@@ -33,16 +33,20 @@ link.exe is ignored. The import has to be redirected instead.
   nothing else changes. LINK.EXE has no bound imports. The other two `msvcrt` strings in LINK.EXE (file 0x3004
   `msvcrtd.dll`, 0x3010 `msvcrt.dll`) are data, not imports, and stay unchanged.
 * `VC98\Bin\LNKCRT.dll` (new): exports `qsort` = LIBC.LIB's member `build\intel\st_obj\qsort.obj` (`_qsort`
-  with its statics `shortsort` and `swap`, linked in at RVA 0x1000; byte-identical to the member's code apart from
-  the relocated call fields). It forwards the other 114 names LINK.EXE imports from MSVCRT.dll to
-  `msvcrt.<name>`. The export list is generated from LINK.EXE's import table and includes data exports such as
+  with its statics `shortsort` and `swap`, linked in at RVA 0x10c0; byte-identical to the member's code apart from
+  the relocated call fields) and `time` = `lnkcrt_time` (RVA 0x1000): it returns `%LNKCRT_TIME%` (`0x` hex or
+  decimal seconds since 1970) when set, else msvcrt's own `time()`. LINK 6 stamps the file header's TimeDateStamp
+  with `time(NULL)`; decompanion runs LINK with `LNKCRT_TIME` set to `[target] link_time` and refuses a LNKCRT.dll
+  that forwards `time` (decompanion README, "Link time stamp"). It forwards the other 113 names LINK.EXE imports
+  from MSVCRT.dll to `msvcrt.<name>`. The export list is generated from LINK.EXE's import table and includes data exports such as
   `_iob`, `_adjust_fdiv`, `__p__fmode` and `__p__commode`. The DLL is linked `/DLL /NOENTRY /NODEFAULTLIB
-  lnkcrt.obj LIBC.LIB MSVCRT.LIB`: it has no CRT start-up and no imports. MSVCRT.LIB is only there because
+  lnkcrt.obj LIBC.LIB kernel32.lib MSVCRT.LIB`: it has no CRT start-up; its only imports are KERNEL32's
+  GetEnvironmentVariableA, GetModuleHandleA, LoadLibraryA and GetProcAddress (for `time`). MSVCRT.LIB is only there because
   LINK 6 looks up each forwarder's target name in the libraries. Without it, the 8 names LIBC lacks
   (`_initterm`, `__getmainargs`, ...) fail with LNK2001. Nothing is pulled from it.
 * `lnkcrt\` (build directory): `lnkcrt.c`, `LNKCRT.def`, the map files, and `LNKCRT-trace.dll`. The trace DLL
   isn't installed. Its qsort appends `qsort cmp=.. num=.. width=.. ret=..` to the file named by `%LNKCRT_TRACE%`
-  and then calls the same LIBC qsort. To use it, put it next to a copy of the patched LINK.EXE as `LNKCRT.dll`.
+  and then calls the same LIBC qsort; its `time` is the same as LNKCRT.dll's. To use it, put it next to a copy of the patched LINK.EXE as `LNKCRT.dll`.
 
 LIB.EXE, DUMPBIN.EXE and EDITBIN.EXE are VC6's 16 KB stubs that run the LINK.EXE in the same directory, so in the
 copy they use LNKCRT.dll too. `lib /DEF:mss32.def` sorts symbol names, which are unique, and gives the same
@@ -58,8 +62,8 @@ Other DLLs that LINK loads use their own `MSVCRT.dll` import, which isn't redire
 |---|---|
 | original `MSVC600-SP5PP\VC98\Bin\LINK.EXE` | 9672e578fdfaa43bdb8e9c16071682988665cb90bba2904bf02f6a5576d8ffbc |
 | patched `MSVC600-SP5PP-qsort\VC98\Bin\LINK.EXE` | 4c5dc2478c91ce8e7f8fd34f38967e63a58ba459394a53e1f8ba8a80fde659f3 |
-| `MSVC600-SP5PP-qsort\VC98\Bin\LNKCRT.dll` | 959e87f4315ad859b8acb0bf05099aa89a0a4a310ae3e67fa90553c1d9098c0f |
-| `MSVC600-SP5PP-qsort\lnkcrt\LNKCRT-trace.dll` | 5ebc8c94ba85b5bdf3a30731ddde4aeda47df8d7257097d992ee6bee8de556a1 |
+| `MSVC600-SP5PP-qsort\VC98\Bin\LNKCRT.dll` | 9b8bd4caa73cb4a95428d8ae960d5a862463760cfbd4f123b080efd931877ddc |
+| `MSVC600-SP5PP-qsort\lnkcrt\LNKCRT-trace.dll` | c06816ad07a81ab23a5a2057859912aab48f350e684513b7dc0bfaec89e99413 |
 
 ## Use
 
