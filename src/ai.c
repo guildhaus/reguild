@@ -41,6 +41,8 @@ typedef unsigned int SOCKET;
 #include "sv_t.h"
 #include "lc.h"
 #include "ch.h"
+#include "lcmap.h" /* the town map unit split from lc (ai_KindMaskTable); ai calls five of its functions */
+#include "menu.h"  /* gm_AddTime, gm_MinutesBetween, gm_PlayerRecord, cm_SendRelations, txt_Format .. */
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */
