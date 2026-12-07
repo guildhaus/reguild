@@ -10,6 +10,9 @@
                                           (raw size + 16 * ds, relocations + dr), the full hits
      icfs FILE modk K N SEED MAXHITS DSLO DSHI DRLO DRHI NAME...   N random trials: K of the named functions get
                                           other keys at once (ranges as in mod2); stops after MAXHITS full hits
+     icfs FILE scan1 DSLO DSHI DRLO DRHI [NAME=S,R...] NAME...  every single named function with every other key
+                                          in the ranges (after the NAME=S,R keys are set): the groups right after
+                                          it (mask, one digit per group)
 
    The sort is VC6 LIBC's qsort.c (middle pivot, CUTOFF 8, shortsort by maximum selection) on the key
    (raw size, relocation count); the first member of a fold group in sorted order survives. */
@@ -187,6 +190,27 @@ int main(int argc, char **argv) {
             for (j = 0; j < k; j++) KM[P[ch[j]]] = K0[P[ch[j]]];
         }
         for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else if (!strcmp(mode, "scan1") && argc > 7) {
+        int dsl = atoi(argv[3]), dsh = atoi(argv[4]), drl = atoi(argv[5]), drh = atoi(argv[6]), np = argc - 7, a, ds, dr;
+        for (a = 0; a < np; a++) {      /* NAME=S,R: a fixed key first (the base of the scan) */
+            char *eq = strchr(argv[7 + a], '=');
+            if (eq) { int p; *eq = 0; p = find(argv[7 + a]); K0[p] = KM[p] = ((u32)atoi(eq + 1) << 16) | atoi(strchr(eq + 1, ',') + 1); }
+        }
+        printf("base right=%d\n", eval(0, 0));
+        for (a = 0; a < np; a++) {
+            int p, s0, r0;
+            p = find(argv[7 + a]); s0 = K0[p] >> 16; r0 = K0[p] & 0xffff;
+            for (ds = dsl; ds <= dsh; ds++) for (dr = drl; dr <= drh; dr++) {
+                int s2 = s0 + 16 * ds, r2 = r0 + dr, sc;
+                if (s2 < 16 || r2 < 0 || r2 * 5 > s2 || (!ds && !dr)) continue;
+                KM[p] = ((u32)s2 << 16) | r2;
+                sc = eval(0, 0);
+                printf("%s %d,%d -> %d,%d right=%d mask=", NAME[p], s0, r0, s2, r2, sc);
+                for (g = 1; g <= ngrp; g++) putchar(surv[g] >= 0 && WANT[surv[g]] ? '1' : '0');
+                putchar('\n');
+            }
+            KM[p] = K0[p];
+        }
     } else { fprintf(stderr, "bad mode or arguments (see the head of icfs.c)\n"); return 1; }
     return 0;
 }

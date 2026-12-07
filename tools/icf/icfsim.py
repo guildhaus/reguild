@@ -68,6 +68,28 @@ def code_comdats(d):
     return out
 
 
+def defines(d, sym):
+    """Whether the COFF object d defines the external symbol sym (a section number > 0)."""
+    if len(d) < 20 or struct.unpack_from('<H', d, 0)[0] != 0x14c:
+        return False
+    symoff, nsym = struct.unpack_from('<II', d, 8)
+    strtab = symoff + nsym * 18
+    i = 0
+    while i < nsym:
+        raw = d[symoff + i * 18:symoff + i * 18 + 18]
+        sec, cls, naux = struct.unpack_from('<h', raw, 12)[0], raw[16], raw[17]
+        if cls == 2 and sec > 0:
+            if raw[:4] == b'\0\0\0\0':
+                o = strtab + struct.unpack_from('<I', raw, 4)[0]
+                nm = d[o:d.index(b'\0', o)]
+            else:
+                nm = raw[:8].rstrip(b'\0')
+            if nm == sym.encode('latin1'):
+                return True
+        i += 1 + naux
+    return False
+
+
 def lib_members(path, cache={}):
     if path not in cache:
         b = open(path, 'rb').read()
@@ -118,7 +140,9 @@ def build_array(linkdir=LINKDIR):
             cands = [(i, dd) for i, (n, dd) in enumerate(lib_members(cur))
                      if os.path.basename(n.replace(BS, '/')).lower() == mem]
             if len(cands) > 1:
-                cands = [x for x in cands if found and found.encode() in x[1]] or cands[:1]
+                # several members of one name (a long-format import library: every member is `x.dll`): the one
+                # that defines the symbol LINK found
+                cands = [x for x in cands if found and defines(x[1], found)] or                         [x for x in cands if found and found.encode() in x[1]] or cands[:1]
             for i, dd in cands[:1]:
                 if (cur, i) in used:
                     continue
