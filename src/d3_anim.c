@@ -19,6 +19,7 @@
 #include "mem.h"
 #include "ts_texture.h"
 #include "d3_pose.h"
+#include "d3_io_b.h" /* d3_LoadBinaryAnimStream: the reader of the animations this cache keeps */
 
 extern D3ANIMDATA
     d3engine_First; /* 0xfc2580, list head; d3engine_First.next at 0xfc26e0 */
