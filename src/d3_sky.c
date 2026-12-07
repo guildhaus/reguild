@@ -71,7 +71,7 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
 #line 67
     D3DCHECK(d3d_Device->lpVtbl->DrawIndexedPrimitive(d3d_Device, D3DPT_TRIANGLELIST, D3D_VERTEX_STRUCT, (void*)&s->buffer, s->num_buffer, s->indices, s->num_indices, D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT | D3DDP_DONOTCLIP));
     /* clang-format on */
-    return d3d_hr == 0;
+    return d3d_hr_ayu7 == 0;
   }
   return 1;
 }

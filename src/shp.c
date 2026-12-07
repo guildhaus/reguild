@@ -84,12 +84,12 @@ int d2_SetColourFormat(int external, int paletteDepth) {
   d2_PalDepth = paletteDepth;
   d2_LightTableExt = external;
   d2_ColourFormatSet = 1;
-  d2_wMaskBitHigh = (unsigned short)((((1 << (7 - dd_RLoss)) - 1) << dd_RShift) |
-                                    (((1 << (7 - dd_GLoss)) - 1) << dd_GShift) |
-                                    (((1 << (7 - dd_BLoss)) - 1) << dd_BShift));
+  d2_wMaskBitHigh = (unsigned short)((((1 << (7 - dd_RLoss_apu7)) - 1) << dd_ShiftR) |
+                                    (((1 << (7 - dd_GLoss_abi2)) - 1) << dd_bGShift) |
+                                    (((1 << (7 - ddv_BLoss)) - 1) << dd_bShiftB));
   d2_dwHighBitMask32 = d2_wMaskBitHigh | (d2_wMaskBitHigh << 16);
   sprintf(buf, "HighBitMask:%i rShift:%i gShift:%i bShift:%i", d2_wMaskBitHigh,
-          dd_RShift, dd_GShift, dd_BShift);
+          dd_ShiftR, dd_bGShift, dd_bShiftB);
   return 1;
 }
 /* 0x479ee0, frees the light table at shutdown unless it is external (d2_LightTableExt); clears the

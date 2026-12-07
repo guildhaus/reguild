@@ -1236,7 +1236,7 @@ void ai_SaveScreenshot(void) {
   sprintf(name, "gamedata/screenshots/gilde%04i.bmp", n);
   img = (unsigned char *)mem_Alloc(d2_ScreenWidth * d2_ScreenHVar * 3, "f3_sv_t:d");
   dd_Lock();
-  d2_Convert16ToRgb(0, 0, d2_ScreenWidth, d2_ScreenHVar, dd_Surface, 0, 0, img);
+  d2_Convert16ToRgb(0, 0, d2_ScreenWidth, d2_ScreenHVar, dd_lpSurface, 0, 0, img);
   dd_Unlock();
   bmp_Save24(name, d2_ScreenWidth, d2_ScreenHVar, img);
   mem_Free(img);

@@ -735,7 +735,7 @@ void ai_ResumeGameScreen(void) {
    step, width * 0.003125, and advances it over the 0x140 columns and the 0xf0 rows with an x / y
    accumulator (the row and column are the float -> int converts 0x5de518). Then surf_ScaleBlit
    0x420140 shrinks the buffer into the 0x78 x 0xa0 image ai_ScrImage_arr 0x766320 (pitch 0x140; the
-   source desc carries the display masks dd_RMask / dd_GMask / dd_BMask, both descs are 16 bpp) and the
+   source desc carries the display masks dd_dwRMask / ddvesa_MaskG / dd_BMaskVar, both descs are 16 bpp) and the
    buffer is freed. Void; when the surface does not lock it returns early. */
 
 void ai_Screenshot(void) {
@@ -768,9 +768,9 @@ void ai_Screenshot(void) {
   src.dwHeight = 0xf0;
   src.lPitch = 0x280; /* 0x140 pixels of 16 bits */
   src.lpSurface = buf;
-  src.ddpfPixelFormat.dwRBitMask = dd_RMask;
-  src.ddpfPixelFormat.dwGBitMask = dd_GMask;
-  src.ddpfPixelFormat.dwBBitMask = dd_BMask;
+  src.ddpfPixelFormat.dwRBitMask = dd_dwRMask;
+  src.ddpfPixelFormat.dwGBitMask = ddvesa_MaskG;
+  src.ddpfPixelFormat.dwBBitMask = dd_BMaskVar;
   src.ddpfPixelFormat.dwRGBBitCount = 0x10;
   D3_ZERO(&dst, sizeof(dst));
   dst.dwSize = sizeof(dst);

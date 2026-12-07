@@ -469,12 +469,12 @@ extern D3RECT d3_Viewport;               /* 0xfc2930 */
 extern volatile unsigned long
     d3_Time; /* 0x6333cc, milliseconds; re-read at every use */
 extern struct IDirect3DDevice3 *d3d_Device; /* 0x633418 */
-extern long d3d_hr; /* 0x14661a4, result of the last checked D3D call */
+extern long d3d_hr_ayu7; /* 0x14661a4, result of the last checked D3D call */
 
 /* Checked D3D call; the original passes __FILE__, __LINE__ and the call text. Callers pin __LINE__
    with #line so the pushed line number matches the original. */
 #define D3DCHECK(call)                                                         \
-  if ((d3d_hr = (call)) != 0)                                                  \
+  if ((d3d_hr_ayu7 = (call)) != 0)                                                  \
   d3d_Error(__FILE__, __LINE__, #call)
 
 typedef char (*D3OBJECTCB)(D3OBJECT *obj, void *ctx);

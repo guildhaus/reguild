@@ -59,28 +59,28 @@ __inline char dd_CpuHasMMX(void) {
 }
 
 /* dcp unit split: the definitions of dd_vesa the functions of dd_color use */
-extern long d3d_hr;
+extern long d3d_hr_ayu7;
 
 /* 0x41e670, packs r/g/b into the current display's pixel format */
 
 DWORD dd_RGB(unsigned char r, unsigned char g, unsigned char b) {
-  return (r >> dd_RLoss << dd_RShift) | (g >> dd_GLoss << dd_GShift) |
-         (b >> dd_BLoss << dd_BShift);
+  return (r >> dd_RLoss_apu7 << dd_ShiftR) | (g >> dd_GLoss_abi2 << dd_bGShift) |
+         (b >> ddv_BLoss << dd_bShiftB);
 }
 /* 0x41e6d0, splits the packed color c into r / g / b through the pixel format's shifts and losses
-   (dd_RShift / dd_GShift / dd_BShift, dd_RLoss / dd_GLoss / dd_BLoss) */
+   (dd_ShiftR / dd_bGShift / dd_bShiftB, dd_RLoss_apu7 / dd_GLoss_abi2 / ddv_BLoss) */
 
 void dd_SplitRGB(DWORD c, unsigned char *r, unsigned char *g,
                  unsigned char *b) {
-  *r = (unsigned char)(c >> dd_RShift) << dd_RLoss;
-  *g = (unsigned char)(c >> dd_GShift) << dd_GLoss;
-  *b = (unsigned char)(c >> dd_BShift) << dd_BLoss;
+  *r = (unsigned char)(c >> dd_ShiftR) << dd_RLoss_apu7;
+  *g = (unsigned char)(c >> dd_bGShift) << dd_GLoss_abi2;
+  *b = (unsigned char)(c >> dd_bShiftB) << ddv_BLoss;
 }
-/* 0x41e720, releases the surface (dd_Ref = the Release result, the last one is the ComRefCount) */
+/* 0x41e720, releases the surface (ddvesa_RefCount = the Release result, the last one is the ComRefCount) */
 
 void dd_ReleaseSurface(LPDIRECTDRAWSURFACE4 surf) {
   if (surf)
-    dd_Ref = surf->lpVtbl->Release(surf);
+    ddvesa_RefCount = surf->lpVtbl->Release(surf);
 }
 /* 0x41e740, unlocks the surface, nothing when surf is NULL */
 
@@ -88,32 +88,32 @@ void dd_UnlockSurface(LPDIRECTDRAWSURFACE4 surf) {
   if (surf)
     surf->lpVtbl->Unlock(surf, NULL);
 }
-/* 0x41e760, Bresenham into the locked 16-bit dd_Surface */
+/* 0x41e760, Bresenham into the locked 16-bit dd_lpSurface */
 
 void dd_DrawLine16(int x0, int y0, int x1, int y1, int color) {
   int dx, dy, sx, sy, e, n, p, inc1, inc2;
 
   if (y0 == y1) {
     if (x1 < x0) {
-      p = dd_PitchPixels * y0 + x1;
+      p = dd_StridePixelsVal * y0 + x1;
       n = x0 - x1;
     } else {
-      p = dd_PitchPixels * y0 + x0;
+      p = dd_StridePixelsVal * y0 + x0;
       n = x1 - x0;
     }
     for (; n > 0; n--)
-      ((unsigned short *)dd_Surface)[p++] = color;
+      ((unsigned short *)dd_lpSurface)[p++] = color;
   } else if (x0 == x1) {
     if (y1 < y0) {
-      p = dd_PitchPixels * y1 + x0;
+      p = dd_StridePixelsVal * y1 + x0;
       n = y0 - y1;
     } else {
-      p = dd_PitchPixels * y0 + x0;
+      p = dd_StridePixelsVal * y0 + x0;
       n = y1 - y0;
     }
     for (; n > 0; n--) {
-      ((unsigned short *)dd_Surface)[p] = color;
-      p += dd_PitchPixels;
+      ((unsigned short *)dd_lpSurface)[p] = color;
+      p += dd_StridePixelsVal;
     }
   } else {
     if (x0 < x1) {
@@ -130,7 +130,7 @@ void dd_DrawLine16(int x0, int y0, int x1, int y1, int color) {
       sy = -1;
       dy = y0 - y1;
     }
-    ((unsigned short *)dd_Surface)[dd_PitchPixels * y0 + x0] = color;
+    ((unsigned short *)dd_lpSurface)[dd_StridePixelsVal * y0 + x0] = color;
     if (dx > dy) {
       inc2 = 2 * (dy - dx);
       inc1 = 2 * dy;
@@ -142,7 +142,7 @@ void dd_DrawLine16(int x0, int y0, int x1, int y1, int color) {
           e += inc2;
         } else
           e += inc1;
-        ((unsigned short *)dd_Surface)[dd_PitchPixels * y0 + x0] = color;
+        ((unsigned short *)dd_lpSurface)[dd_StridePixelsVal * y0 + x0] = color;
       } while (x0 != x1);
     } else {
       inc2 = 2 * (dx - dy);
@@ -155,7 +155,7 @@ void dd_DrawLine16(int x0, int y0, int x1, int y1, int color) {
           e += inc2;
         } else
           e += inc1;
-        ((unsigned short *)dd_Surface)[dd_PitchPixels * y0 + x0] = color;
+        ((unsigned short *)dd_lpSurface)[dd_StridePixelsVal * y0 + x0] = color;
       } while (y0 != y1);
     }
   }
@@ -242,5 +242,5 @@ char dd_SetSurfaceName(LPDIRECTDRAWSURFACE4 surf, char *data, char unk) {
 #line 2609
   D3DCHECK(surf->lpVtbl->SetPrivateData(surf, &userdata, (void *)data, strlen(data) + 1, 0));
   /* clang-format on */
-  return d3d_hr == 0;
+  return d3d_hr_ayu7 == 0;
 }

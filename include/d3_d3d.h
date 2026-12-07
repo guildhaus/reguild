@@ -126,7 +126,7 @@ extern D3DCONFIG d3d_Cfg;             /* 0xfe7670 */
 struct D3DCARD;
 extern struct D3DCARD
     d3d_UsedCard; /* 0xfe7680, the device in use (D3DCARD, dd_vesa.h) */
-extern int d3d_NumDevices;                /* 0x1464fa8, Dd_vesa.c */
+extern int d3d_NumDevs_cnt;                /* 0x1464fa8, Dd_vesa.c */
 extern D3DTLVERTEX d3d_PrecacheBuffer[3]; /* 0xfe7a20 */
 extern void *d3d_VertexBuffer;            /* 0x633410, 0x800 bytes */
 extern LPDIRECT3D3 d3d_D3D;               /* 0x633414 */
@@ -135,13 +135,13 @@ extern LPDIRECTDRAWSURFACE4 d3d_ZBuffer;  /* 0x633420 */
 #ifndef DATA_VIEWS_H
 extern char d3d_ZEnabled; /* 0x63342d */
 #endif
-extern ULONG dd_Ref; /* 0x146356c, result of the last Release (dd_vesa.c) */
+extern ULONG ddvesa_RefCount; /* 0x146356c, result of the last Release (dd_vesa.c) */
 extern LPDIRECTDRAW4 dd_DD;                /* 0x631204, Dd_vesa.c */
 extern LPDIRECTDRAWSURFACE4 dd_BackBuffer; /* 0x631208, Dd_vesa.c */
 extern char dd_Cleared;                    /* 0x631222, Dd_vesa.c */
 extern char dd_ZCleared;                   /* 0x631223, Dd_vesa.c */
 extern D3COLORU d3_fog_color;              /* 0x6334a0, d3_engine.c */
-extern int dd_Width, dd_Height;            /* 0x1463598, 0x1463594, Dd_vesa.c */
+extern int dd_WVar, dd_HVal;            /* 0x1463598, 0x1463594, Dd_vesa.c */
 extern DWORD d3d_MinMipSize; /* 0x5f942c, smallest mip dimension kept (4) */
 extern float d3d_ViewW;      /* 0x5f9430, last viewport set, -1 = none */
 extern float d3d_ViewH;      /* 0x5f9434 */

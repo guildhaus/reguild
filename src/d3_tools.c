@@ -2267,13 +2267,13 @@ void d3t_CreateSnowMipmaps(void) {
 #line 3749
       D3DCHECK(snow_tex->surf->lpVtbl->Lock(snow_tex->surf, 0, &snow_ddsd, DDLOCK_WAIT|DDLOCK_READONLY, NULL));
       /* clang-format on */
-      if (!d3d_hr) {
+      if (!d3d_hr_ayu7) {
         if (snow_ddsd.ddpfPixelFormat.dwFlags & DDPF_PALETTEINDEXED8) {
           /* clang-format off */
 #line 3758
           D3DCHECK(snow_tex->surf->lpVtbl->GetPalette(snow_tex->surf, &lppal));
           /* clang-format on */
-          if (d3d_hr) {
+          if (d3d_hr_ayu7) {
             /* clang-format off */
 #line 3762
             D3DCHECK(snow_tex->surf->lpVtbl->Unlock(snow_tex->surf, NULL));

@@ -130,14 +130,14 @@ void d3_InitKeyCodes(unsigned char *p) {
     p['~'] = 90;
   }
 }
-/* 0x418e90: formats the text of the last DirectDraw/Direct3D error (d3d_hr) into a local buffer that is
+/* 0x418e90: formats the text of the last DirectDraw/Direct3D error (d3d_hr_ayu7) into a local buffer that is
    never used (the output was probably compiled out) */
 
 void d3d_Error(char *file, int line, char *call) {
   char buf[1024];
 
-  if (d3d_hr) {
-    switch (d3d_hr) {
+  if (d3d_hr_ayu7) {
+    switch (d3d_hr_ayu7) {
     case DDERR_GENERIC:
       strcpy(buf, "DDERR_GENERIC");
       strcat(buf, ": ");
@@ -1195,92 +1195,92 @@ char dd_Has800x600 = 0;                  /* 0x631225 */
 char dd_Has1024x768 = 0;                 /* 0x631226 */
 char dd_Has1152x864 = 0;                 /* 0x631227 */
 
-int dd_BytesPerPixel;    /* 0x1463568 */
-ULONG dd_Ref;            /* 0x146356c */
-unsigned char dd_RBits;  /* 0x1463570 */
+int ddv_BytesPerPixel;    /* 0x1463568 */
+ULONG ddvesa_RefCount;            /* 0x146356c */
+unsigned char dd_BitsR;  /* 0x1463570 */
 HWND dd_Window;          /* 0x1463574 */
-unsigned char dd_GShift; /* 0x1463578 */
-unsigned char dd_RShift; /* 0x1463579 */
-int dd_LockPitch;        /* 0x146357c */
-unsigned char dd_GBits;  /* 0x1463580 */
+unsigned char dd_bGShift; /* 0x1463578 */
+unsigned char dd_ShiftR; /* 0x1463579 */
+int dd_LockPitch_val;        /* 0x146357c */
+unsigned char dd_cGBits;  /* 0x1463580 */
 unsigned char
-    dd_GLoss; /* 0x1463581, an object of its own after dd_GBits (the original reads it as a byte) */
+    dd_GLoss_abi2; /* 0x1463581, an object of its own after dd_cGBits (the original reads it as a byte) */
 void *dd_MemBuff;      /* 0x1463584 */
-int dd_Pitch;          /* 0x1463588 */
-int dd_MemSize;        /* 0x146358c */
-void *dd_Surface;      /* 0x1463590 */
-int dd_Height;         /* 0x1463594 */
-int dd_Width;          /* 0x1463598 */
-unsigned int dd_BMask; /* 0x146359c */
-void *dd_MemBottom;    /* 0x14635a0 */
+int ddv_Pitch;          /* 0x1463588 */
+int ddv_MemSz;        /* 0x146358c */
+void *dd_lpSurface;      /* 0x1463590 */
+int dd_HVal;         /* 0x1463594 */
+int dd_WVar;          /* 0x1463598 */
+unsigned int dd_BMaskVar; /* 0x146359c */
+void *dd_BottomMem;    /* 0x14635a0 */
 unsigned int dd_PixelFormat; /* 0x14635a4, unsigned: an int store merges the products to (RLoss*10+GLoss)*10 */
 unsigned int
-    dd_ColorBitMask; /* 0x14635a8, the pixel format's colour bits below each channel's top bit at their shifts, high half set */
-int dd_Mode;         /* 0x14635ac */
-int dd_NumDevices;   /* 0x14635b0 */
-RECT dd_ClipRect;    /* 0x14635c0 */
-D3DCARD d3d_Devices[8]; /* 0x14635e0 */
-int dd_LockBytes;       /* 0x1464fa0 */
-unsigned int dd_RMask;  /* 0x1464fa4 */
-int d3d_NumDevices;     /* 0x1464fa8 */
-int dd_MemPitch;        /* 0x1464fac */
-unsigned int dd_GMask;  /* 0x1464fb0 */
-int dd_LockBits;        /* 0x1464fb4 */
+    dd_BitMaskColor; /* 0x14635a8, the pixel format's colour bits below each channel's top bit at their shifts, high half set */
+int ddvesa_Mode_val;         /* 0x14635ac */
+int dd_NumberDevices;   /* 0x14635b0 */
+RECT ddv_ClipRectData;    /* 0x14635c0 */
+D3DCARD d3d_DevsTbl[8]; /* 0x14635e0 */
+int dd_LockedBytesVar;       /* 0x1464fa0 */
+unsigned int dd_dwRMask;  /* 0x1464fa4 */
+int d3d_NumDevs_cnt;     /* 0x1464fa8 */
+int dd_MemoryPitch;        /* 0x1464fac */
+unsigned int ddvesa_MaskG;  /* 0x1464fb0 */
+int ddv_LockedFlags;        /* 0x1464fb4 */
 unsigned int
-    dd_ColorBitMaskDword; /* 0x1464fb8, dd_ColorBitMask in both 16-bit halves (dword write) */
-unsigned char dd_BShift; /* 0x1464fbc */
-unsigned char dd_BBits;  /* 0x1464fbd */
-int dd_SurfaceFlags; /* 0x1464fc0, cleared with the surfaces on every mode set (own object: dd_BBits is one byte; a reasoned guess, the matched code never reads it) */
+    ddv_DwordMaskBitColor; /* 0x1464fb8, dd_BitMaskColor in both 16-bit halves (dword write) */
+unsigned char dd_bShiftB; /* 0x1464fbc */
+unsigned char dd_BBitsVal;  /* 0x1464fbd */
+int dd_FlagsSurf; /* 0x1464fc0, cleared with the surfaces on every mode set (own object: dd_BBitsVal is one byte; a reasoned guess, the matched code never reads it) */
 unsigned char
-    dd_BLoss; /* 0x1464fc4, common (tentative in the original: read as a byte) */
-char dd_KeyCodes
+    ddv_BLoss; /* 0x1464fc4, common (tentative in the original: read as a byte) */
+char ddvesa_KeyCodes_tbl
     [0x100]; /* 0x1464fe0, character -> key code table (d3_InitKeyCodes) */
-HBITMAP dd_Bitmap; /* 0x14650e0 */
+HBITMAP ddvesa_Bmp; /* 0x14650e0 */
 unsigned char
-    dd_RLoss; /* 0x14650e4, common (tentative in the original: read as a byte) */
-DDDEVICE dd_Devices[8]; /* 0x1465100 */
-int dd_PitchPixels;     /* 0x14661a0 */
-long d3d_hr;            /* 0x14661a4, result of the last checked D3D call */
+    dd_RLoss_apu7; /* 0x14650e4, common (tentative in the original: read as a byte) */
+DDDEVICE dd_Devices_ay7[8]; /* 0x1465100 */
+int dd_StridePixelsVal;     /* 0x14661a0 */
+long d3d_hr_ayu7;            /* 0x14661a4, result of the last checked D3D call */
 
 /* 0x41bdd0, restores all lost surfaces; nonzero on success (or when there is nothing to restore) */
 char dd_Restore(void) {
-  if (dd_Mode && dd_DD)
+  if (ddvesa_Mode_val && dd_DD)
     return dd_DD->lpVtbl->RestoreAllSurfaces(dd_DD) == DD_OK;
   return 1;
 }
 /* 0x41be00, releases everything dd_SetMode created */
 
 void dd_Exit(void) {
-  dd_Surface = NULL;
+  dd_lpSurface = NULL;
   dd_Cleared = 0;
   dd_ZCleared = 0;
-  if (dd_Mode == DD_FULLMEM)
-    dd_Mode = DD_FULLSCREEN;
-  else if (dd_Mode == DD_WINDOWMEM)
-    dd_Mode = DD_WINDOW;
-  switch (dd_Mode) {
+  if (ddvesa_Mode_val == DD_FULLMEM)
+    ddvesa_Mode_val = DD_FULLSCREEN;
+  else if (ddvesa_Mode_val == DD_WINDOWMEM)
+    ddvesa_Mode_val = DD_WINDOW;
+  switch (ddvesa_Mode_val) {
   case DD_GDI:
-    DeleteObject(dd_Bitmap);
+    DeleteObject(ddvesa_Bmp);
     break;
   case DD_WINDOW:
     if (lpClipper) {
-      dd_Ref = lpClipper->lpVtbl->Release(lpClipper);
+      ddvesa_RefCount = lpClipper->lpVtbl->Release(lpClipper);
       lpClipper = NULL;
     }
     if (dd_FrontBuffer) {
-      dd_Ref = dd_FrontBuffer->lpVtbl->Release(dd_FrontBuffer);
+      ddvesa_RefCount = dd_FrontBuffer->lpVtbl->Release(dd_FrontBuffer);
       dd_FrontBuffer = NULL;
     }
     if (dd_BackBuffer) {
-      dd_Ref = dd_BackBuffer->lpVtbl->Release(dd_BackBuffer);
+      ddvesa_RefCount = dd_BackBuffer->lpVtbl->Release(dd_BackBuffer);
       dd_BackBuffer = NULL;
     }
     if (dd_DD) {
-      dd_Ref = dd_DD->lpVtbl->Release(dd_DD);
+      ddvesa_RefCount = dd_DD->lpVtbl->Release(dd_DD);
       dd_DD = NULL;
     }
     if (dd_DDBase) {
-      dd_Ref = dd_DDBase->lpVtbl->Release(dd_DDBase);
+      ddvesa_RefCount = dd_DDBase->lpVtbl->Release(dd_DDBase);
       dd_DDBase = NULL;
     }
     if (dd_MemBuff) {
@@ -1290,7 +1290,7 @@ void dd_Exit(void) {
     break;
   case DD_FULLSCREEN:
     if (dd_FrontBuffer) {
-      dd_Ref = dd_FrontBuffer->lpVtbl->Release(dd_FrontBuffer);
+      ddvesa_RefCount = dd_FrontBuffer->lpVtbl->Release(dd_FrontBuffer);
       dd_FrontBuffer = NULL;
     }
     if (dd_DD) {
@@ -1298,11 +1298,11 @@ void dd_Exit(void) {
 #line 473
       D3DCHECK(dd_DD->lpVtbl->SetCooperativeLevel(dd_DD, dd_Window, DDSCL_NORMAL));
       /* clang-format on */
-      dd_Ref = dd_DD->lpVtbl->Release(dd_DD);
+      ddvesa_RefCount = dd_DD->lpVtbl->Release(dd_DD);
       dd_DD = NULL;
     }
     if (dd_DDBase) {
-      dd_Ref = dd_DDBase->lpVtbl->Release(dd_DDBase);
+      ddvesa_RefCount = dd_DDBase->lpVtbl->Release(dd_DDBase);
       dd_DDBase = NULL;
     }
     if (dd_MemBuff) {
@@ -1312,21 +1312,21 @@ void dd_Exit(void) {
     break;
   }
 }
-/* 0x41bf80, DirectDrawEnumerateEx callback: collects up to 8 drivers in dd_Devices */
+/* 0x41bf80, DirectDrawEnumerateEx callback: collects up to 8 drivers in dd_Devices_ay7 */
 
 BOOL WINAPI dd_EnumDriverCallback(GUID *guid, LPSTR desc, LPSTR name,
                                   LPVOID ctx, HMONITOR mon) {
-  strcpy(dd_Devices[dd_NumDevices].desc, desc);
-  strcpy(dd_Devices[dd_NumDevices].name, name);
+  strcpy(dd_Devices_ay7[dd_NumberDevices].desc, desc);
+  strcpy(dd_Devices_ay7[dd_NumberDevices].name, name);
   if (!guid) {
-    dd_Devices[dd_NumDevices].guid = NULL;
-    D3_ZERO(&dd_Devices[dd_NumDevices].guiddata, sizeof(GUID));
+    dd_Devices_ay7[dd_NumberDevices].guid = NULL;
+    D3_ZERO(&dd_Devices_ay7[dd_NumberDevices].guiddata, sizeof(GUID));
   } else {
-    D3_COPY(&dd_Devices[dd_NumDevices].guiddata, guid, sizeof(GUID));
-    dd_Devices[dd_NumDevices].guid = &dd_Devices[dd_NumDevices].guiddata;
+    D3_COPY(&dd_Devices_ay7[dd_NumberDevices].guiddata, guid, sizeof(GUID));
+    dd_Devices_ay7[dd_NumberDevices].guid = &dd_Devices_ay7[dd_NumberDevices].guiddata;
   }
-  dd_NumDevices++;
-  return dd_NumDevices != 8;
+  dd_NumberDevices++;
+  return dd_NumberDevices != 8;
 }
 /* 0x41c080, condenses a device description into the flags and limits of card->info */
 
@@ -1450,14 +1450,14 @@ HRESULT WINAPI d3d_EnumDeviceCallback(GUID *guid, LPSTR desc, LPSTR name,
       return D3DENUMRET_OK;
     if (!(hw->dwFlags & D3DDD_TRICAPS))
       return D3DENUMRET_OK;
-    D3_COPY(&d3d_Devices[d3d_NumDevices].Guid, guid, sizeof(GUID));
-    strcpy(d3d_Devices[d3d_NumDevices].desc, desc);
-    strcpy(d3d_Devices[d3d_NumDevices].name, name);
-    D3_COPY(&d3d_Devices[d3d_NumDevices].caps, hw, sizeof(D3DDEVICEDESC));
-    d3d_Devices[d3d_NumDevices].info.software = 0;
-    d3d_GetDeviceInfo(&d3d_Devices[d3d_NumDevices].caps,
-                      &d3d_Devices[d3d_NumDevices]);
-    d3d_NumDevices++;
+    D3_COPY(&d3d_DevsTbl[d3d_NumDevs_cnt].Guid, guid, sizeof(GUID));
+    strcpy(d3d_DevsTbl[d3d_NumDevs_cnt].desc, desc);
+    strcpy(d3d_DevsTbl[d3d_NumDevs_cnt].name, name);
+    D3_COPY(&d3d_DevsTbl[d3d_NumDevs_cnt].caps, hw, sizeof(D3DDEVICEDESC));
+    d3d_DevsTbl[d3d_NumDevs_cnt].info.software = 0;
+    d3d_GetDeviceInfo(&d3d_DevsTbl[d3d_NumDevs_cnt].caps,
+                      &d3d_DevsTbl[d3d_NumDevs_cnt]);
+    d3d_NumDevs_cnt++;
   } else {
     if (!(hel->dwDeviceRenderBitDepth & dd_BppToDDBD((int)ctx)))
       return D3DENUMRET_OK;
@@ -1465,16 +1465,16 @@ HRESULT WINAPI d3d_EnumDeviceCallback(GUID *guid, LPSTR desc, LPSTR name,
       return D3DENUMRET_OK;
     if (!(hel->dwFlags & D3DDD_TRICAPS))
       return D3DENUMRET_OK;
-    D3_COPY(&d3d_Devices[d3d_NumDevices].Guid, guid, sizeof(GUID));
-    strcpy(d3d_Devices[d3d_NumDevices].desc, desc);
-    strcpy(d3d_Devices[d3d_NumDevices].name, name);
-    D3_COPY(&d3d_Devices[d3d_NumDevices].caps, hel, sizeof(D3DDEVICEDESC));
-    d3d_Devices[d3d_NumDevices].info.software = 1;
-    d3d_GetDeviceInfo(&d3d_Devices[d3d_NumDevices].caps,
-                      &d3d_Devices[d3d_NumDevices]);
-    d3d_NumDevices++;
+    D3_COPY(&d3d_DevsTbl[d3d_NumDevs_cnt].Guid, guid, sizeof(GUID));
+    strcpy(d3d_DevsTbl[d3d_NumDevs_cnt].desc, desc);
+    strcpy(d3d_DevsTbl[d3d_NumDevs_cnt].name, name);
+    D3_COPY(&d3d_DevsTbl[d3d_NumDevs_cnt].caps, hel, sizeof(D3DDEVICEDESC));
+    d3d_DevsTbl[d3d_NumDevs_cnt].info.software = 1;
+    d3d_GetDeviceInfo(&d3d_DevsTbl[d3d_NumDevs_cnt].caps,
+                      &d3d_DevsTbl[d3d_NumDevs_cnt]);
+    d3d_NumDevs_cnt++;
   }
-  return d3d_NumDevices != 8;
+  return d3d_NumDevs_cnt != 8;
 }
 /* 0x41c6f0, for the "dd_Guid"/"d3d_Guid" settings */
 
@@ -1537,7 +1537,7 @@ BOOL CALLBACK dd_DlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
       dd_LastDriver = i;
       guid = (GUID *)SendMessage(dd_DrvCombo, CB_GETITEMDATA, i, 0);
       SendMessage(dd_DevCombo, CB_RESETCONTENT, 0, 0);
-      d3d_NumDevices = 0;
+      d3d_NumDevs_cnt = 0;
       if (DirectDrawCreate(guid, &ddraw1, NULL) == DD_OK) {
         /* @original why: QueryInterface's out parameter is LPVOID *; a (void **) cast (here and at 944)
            changes the D3DCHECK #call text the original stores without one (dcp try: references differ,
@@ -1546,35 +1546,35 @@ BOOL CALLBACK dd_DlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
 #line 939
         D3DCHECK(ddraw1->lpVtbl->QueryInterface(ddraw1, &IID_IDirectDraw4, &ddraw4));
         /* clang-format on */
-        if (!d3d_hr) {
+        if (!d3d_hr_ayu7) {
           LPDIRECT3D3 d3d3;
           /* clang-format off */
 #line 944
           D3DCHECK(ddraw4->lpVtbl->QueryInterface(ddraw4, &IID_IDirect3D3, &d3d3));
           /* clang-format on */
-          if (!d3d_hr) {
+          if (!d3d_hr_ayu7) {
             /* clang-format off */
 #line 947
             D3DCHECK(d3d3->lpVtbl->EnumDevices(d3d3, d3d_EnumDeviceCallback, (void *)dd_BitPlanes));
             /* clang-format on */
-            dd_Ref = d3d3->lpVtbl->Release(d3d3);
+            ddvesa_RefCount = d3d3->lpVtbl->Release(d3d3);
             d3d3 = NULL;
           }
-          dd_Ref = ddraw4->lpVtbl->Release(ddraw4);
+          ddvesa_RefCount = ddraw4->lpVtbl->Release(ddraw4);
           ddraw4 = NULL;
         }
-        dd_Ref = ddraw1->lpVtbl->Release(ddraw1);
+        ddvesa_RefCount = ddraw1->lpVtbl->Release(ddraw1);
         ddraw1 = NULL;
       }
-      for (i = 0; i < d3d_NumDevices; i++) {
-        strcpy(buf, d3d_Devices[i].desc);
+      for (i = 0; i < d3d_NumDevs_cnt; i++) {
+        strcpy(buf, d3d_DevsTbl[i].desc);
         strcat(buf, " (");
-        strcat(buf, d3d_Devices[i].name);
+        strcat(buf, d3d_DevsTbl[i].name);
         strcat(buf, ")");
         idx = SendMessage(dd_DevCombo, CB_ADDSTRING, 0, (LPARAM)buf);
         SendMessage(dd_DevCombo, CB_SETITEMDATA, idx,
-                    (LPARAM)&d3d_Devices[i].Guid);
-        if (!d3d_Devices[i].info.software)
+                    (LPARAM)&d3d_DevsTbl[i].Guid);
+        if (!d3d_DevsTbl[i].info.software)
           sel = idx;
       }
       SendMessage(dd_DevCombo, CB_SETCURSEL, sel, 0);
@@ -1597,33 +1597,33 @@ BOOL CALLBACK dd_DlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
       while (ShowCursor(TRUE) < 1)
         ;
       SendMessage(dd_DevCombo, CB_RESETCONTENT, 0, 0);
-      d3d_NumDevices = 0;
+      d3d_NumDevs_cnt = 0;
       /* clang-format off */
 #line 889
       D3DCHECK(dd_D3D3->lpVtbl->EnumDevices(dd_D3D3, d3d_EnumDeviceCallback, (void *)dd_BitPlanes));
       /* clang-format on */
-      for (i = 0; i < d3d_NumDevices; i++) {
-        strcpy(buf, d3d_Devices[i].desc);
+      for (i = 0; i < d3d_NumDevs_cnt; i++) {
+        strcpy(buf, d3d_DevsTbl[i].desc);
         strcat(buf, " (");
-        strcat(buf, d3d_Devices[i].name);
+        strcat(buf, d3d_DevsTbl[i].name);
         strcat(buf, ")");
         idx = SendMessage(dd_DevCombo, CB_ADDSTRING, 0, (LPARAM)buf);
         SendMessage(dd_DevCombo, CB_SETITEMDATA, idx,
-                    (LPARAM)&d3d_Devices[i].Guid);
-        if (!d3d_Devices[i].info.software)
+                    (LPARAM)&d3d_DevsTbl[i].Guid);
+        if (!d3d_DevsTbl[i].info.software)
           sel = idx;
       }
       SendMessage(dd_DevCombo, CB_SETCURSEL, sel, 0);
       BringWindowToTop(dlg);
       return 1;
     }
-    for (i = 0; i < dd_NumDevices; i++) {
-      strcpy(buf, dd_Devices[i].desc);
+    for (i = 0; i < dd_NumberDevices; i++) {
+      strcpy(buf, dd_Devices_ay7[i].desc);
       strcat(buf, " (");
-      strcat(buf, dd_Devices[i].name);
+      strcat(buf, dd_Devices_ay7[i].name);
       strcat(buf, ")");
       idx = SendMessage(dd_DrvCombo, CB_ADDSTRING, 0, (LPARAM)buf);
-      SendMessage(dd_DrvCombo, CB_SETITEMDATA, idx, (LPARAM)dd_Devices[i].guid);
+      SendMessage(dd_DrvCombo, CB_SETITEMDATA, idx, (LPARAM)dd_Devices_ay7[i].guid);
     }
     SendMessage(dd_DrvCombo, CB_SETCURSEL, 0, 0);
     SendMessage(dlg, WM_COMMAND, 102, (LPARAM)dd_DrvCombo);
@@ -1680,14 +1680,14 @@ char dd_Init(int mode, int bpp, HWND parent, int unk) {
   char buf[0x100];
   char ask, shown;
 
-  dd_NumDevices = 0;
+  dd_NumberDevices = 0;
   if (DirectDrawEnumerateEx(
           dd_EnumDriverCallback, NULL,
           mode == DD_FULLSCREEN || mode == DD_FULLMEM ? 7 : 0) != DD_OK ||
-      !dd_NumDevices)
+      !dd_NumberDevices)
     return 0;
   guid = NULL;
-  if (dd_NumDevices > 1) {
+  if (dd_NumberDevices > 1) {
     ask = 1;
     shown = 0;
     while (1) {
@@ -1701,9 +1701,9 @@ char dd_Init(int mode, int bpp, HWND parent, int unk) {
             ask = 0;
           } else if (dd_StringToGuid(buf, &g)) {
             int i;
-            for (i = 0; i < dd_NumDevices; i++)
-              if (!memcmp(&g, &dd_Devices[i].guiddata, sizeof(GUID))) {
-                guid = dd_Devices[i].guid;
+            for (i = 0; i < dd_NumberDevices; i++)
+              if (!memcmp(&g, &dd_Devices_ay7[i].guiddata, sizeof(GUID))) {
+                guid = dd_Devices_ay7[i].guid;
                 ask = 0;
               }
           }
@@ -1716,7 +1716,7 @@ char dd_Init(int mode, int bpp, HWND parent, int unk) {
       shown = 1;
     }
   } else
-    guid = dd_Devices[0].guid;
+    guid = dd_Devices_ay7[0].guid;
   if (DirectDrawCreate(guid, &dd_DDBase, NULL) != DD_OK) {
     err_Message("Unable to create DirectDraw-Object");
     return 0;
@@ -1727,19 +1727,19 @@ char dd_Init(int mode, int bpp, HWND parent, int unk) {
 #line 1073
   D3DCHECK(dd_DDBase->lpVtbl->QueryInterface(dd_DDBase, &IID_IDirectDraw4, &dd_DD));
   /* clang-format on */
-  if (d3d_hr == 0)
+  if (d3d_hr_ayu7 == 0)
     return 1;
-  dd_Ref = dd_DDBase->lpVtbl->Release(dd_DDBase);
+  ddvesa_RefCount = dd_DDBase->lpVtbl->Release(dd_DDBase);
   dd_DDBase = NULL;
   return 0;
 }
 /* 0x41d190, sets the clip rectangle's bounds */
 
 void dd_SetClipRect(int left, int top, int right, int bottom) {
-  dd_ClipRect.left = left;
-  dd_ClipRect.top = top;
-  dd_ClipRect.right = right;
-  dd_ClipRect.bottom = bottom;
+  ddv_ClipRectData.left = left;
+  ddv_ClipRectData.top = top;
+  ddv_ClipRectData.right = right;
+  ddv_ClipRectData.bottom = bottom;
 }
 /* 0x41d1c0, "dd_EnumVideoModesCallback": notes which of the larger resolutions exist at ctx bits */
 
@@ -1776,7 +1776,7 @@ char dd_CheckModes(int mode, int bpp, HWND parent, int c) {
     D3DCHECK(dd_DD->lpVtbl->EnumDisplayModes(dd_DD, DDEDM_STANDARDVGAMODES, NULL, (LPVOID)bpp, dd_EnumVideoModesCallback));
     /* clang-format on */
     if (dd_DD && created) {
-      dd_Ref = dd_DD->lpVtbl->Release(dd_DD);
+      ddvesa_RefCount = dd_DD->lpVtbl->Release(dd_DD);
       dd_DD = NULL;
     }
     return 1;
@@ -1809,7 +1809,7 @@ __inline char dd_CpuHasMMX(void) {
   /* clang-format on */
 }
 
-/* the 888 pixel format's red mask (dd_RMask = ...; the original stores 0xff0000 to dd_RMask here) */
+/* the 888 pixel format's red mask (dd_dwRMask = ...; the original stores 0xff0000 to dd_dwRMask here) */
 #define DD_RMASK888 0xff0000u
 
 /* 0x41d2e0, sets up the display: mode DD_GDI..DD_FULLMEM, xres x yres at bpp bits */
@@ -1826,36 +1826,36 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 
   if (!dd_DD)
     return 0;
-  dd_Mode = mode;
-  dd_Surface = NULL;
-  dd_SurfaceFlags = 0;
+  ddvesa_Mode_val = mode;
+  dd_lpSurface = NULL;
+  dd_FlagsSurf = 0;
   dd_MemBuff = NULL;
-  dd_MemBottom = NULL;
-  dd_Width = xres;
-  dd_Height = yres;
-  dd_RShift = dd_GShift = dd_BShift = 0;
+  dd_BottomMem = NULL;
+  dd_WVar = xres;
+  dd_HVal = yres;
+  dd_ShiftR = dd_bGShift = dd_bShiftB = 0;
   dd_BitPlanes = bpp;
   dd_Window = wnd;
   for (i = bpp; i & 7; i++)
     ;
   dd_Cleared = 0;
   dd_ZCleared = 0;
-  dd_BytesPerPixel = i / 8;
-  dd_MemPitch = dd_BytesPerPixel * xres;
-  dd_MemSize = dd_MemPitch * yres;
+  ddv_BytesPerPixel = i / 8;
+  dd_MemoryPitch = ddv_BytesPerPixel * xres;
+  ddv_MemSz = dd_MemoryPitch * yres;
   dd_HasMMX = dd_CpuHasMMX();
   dd_Has800x600 = 0;
   dd_Has1024x768 = 0;
   dd_Has1152x864 = 0;
   if (!dd_HasMMX)
     return 0;
-  d3_InitKeyCodes(dd_KeyCodes);
+  d3_InitKeyCodes(ddvesa_KeyCodes_tbl);
   dd_TripleBuffer = 0;
-  if (dd_Mode == DD_FULLMEM || dd_Mode == DD_WINDOWMEM) {
-    dd_MemBuff = mem_Alloc(dd_MemSize, "dd:membuff");
-    DD_ZERO(dd_MemBuff, dd_MemSize);
+  if (ddvesa_Mode_val == DD_FULLMEM || ddvesa_Mode_val == DD_WINDOWMEM) {
+    dd_MemBuff = mem_Alloc(ddv_MemSz, "dd:membuff");
+    DD_ZERO(dd_MemBuff, ddv_MemSz);
   }
-  switch (dd_Mode) {
+  switch (ddvesa_Mode_val) {
   case DD_FULLSCREEN:
   case DD_FULLMEM:
     /* clang-format off */
@@ -1863,7 +1863,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
     D3DCHECK(dd_DD->lpVtbl->EnumDisplayModes(dd_DD, DDEDM_STANDARDVGAMODES, NULL, (LPVOID)bpp, dd_EnumVideoModesCallback));
     D3DCHECK(dd_DD->lpVtbl->SetCooperativeLevel(dd_DD, dd_Window, DDSCL_ALLOWREBOOT | DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN | DDSCL_FPUSETUP));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1871,7 +1871,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1291
     D3DCHECK(dd_DD->lpVtbl->SetDisplayMode(dd_DD, xres, yres, bpp, 0, DDSDM_STANDARDVGAMODE));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1882,14 +1882,14 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
                           DDSCAPS_COMPLEX | DDSCAPS_3DDEVICE;
     if (triple) {
       ddsd.dwBackBufferCount = 2;
-      if (d3d_hr = dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_FrontBuffer,
+      if (d3d_hr_ayu7 = dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_FrontBuffer,
                                                 NULL)) {
         ddsd.dwBackBufferCount = 1;
         /* clang-format off */
 #line 1308
         D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_FrontBuffer, NULL));
         /* clang-format on */
-        if (d3d_hr) {
+        if (d3d_hr_ayu7) {
           dd_Exit();
           return 0;
         }
@@ -1901,7 +1901,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1321
       D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_FrontBuffer, NULL));
       /* clang-format on */
-      if (d3d_hr) {
+      if (d3d_hr_ayu7) {
         dd_Exit();
         return 0;
       }
@@ -1912,7 +1912,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1331
     D3DCHECK(dd_FrontBuffer->lpVtbl->GetAttachedSurface(dd_FrontBuffer, &ddscaps, &dd_BackBuffer));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1930,7 +1930,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
     D3DCHECK(dd_DD->lpVtbl->EnumDisplayModes(dd_DD, DDEDM_STANDARDVGAMODES, NULL, NULL, dd_EnumVideoModesCallback));
     D3DCHECK(dd_DD->lpVtbl->SetCooperativeLevel(dd_DD, dd_Window, DDSCL_NORMAL | DDSCL_NOWINDOWCHANGES | DDSCL_FPUSETUP));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1942,7 +1942,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1360
     D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_FrontBuffer, NULL));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1951,7 +1951,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1367
     D3DCHECK(dd_DD->lpVtbl->CreateClipper(dd_DD, 0, &lpClipper, NULL));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -1983,7 +1983,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
 #line 1392
     D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_BackBuffer, NULL));
     /* clang-format on */
-    if (d3d_hr) {
+    if (d3d_hr_ayu7) {
       dd_Exit();
       return 0;
     }
@@ -2006,71 +2006,71 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
     bmi.bmiHeader.biYPelsPerMeter = 0;
     bmi.bmiHeader.biClrUsed = 0;
     bmi.bmiHeader.biClrImportant = 0;
-    dd_Bitmap =
+    ddvesa_Bmp =
         CreateDIBSection(dc, &bmi, DIB_RGB_COLORS, &dd_MemBuff, NULL, 0);
-    if (!dd_Bitmap)
+    if (!ddvesa_Bmp)
       return 0;
     ReleaseDC(dd_Window, dc);
     D3_ZERO_AT(dd_MemBuff, bpp / 8 * xres * yres);
     if (bmi.bmiHeader.biHeight > 0)
-      dd_MemBottom = (unsigned char *)dd_MemBuff + (yres - 1) * dd_MemPitch;
+      dd_BottomMem = (unsigned char *)dd_MemBuff + (yres - 1) * dd_MemoryPitch;
     else
-      dd_MemBottom = NULL;
+      dd_BottomMem = NULL;
     switch (bpp) {
     case 24:
     case 32:
-      dd_RShift = 16;
-      dd_GShift = 8;
-      dd_BShift = 0;
-      dd_RLoss = 8;
-      dd_GLoss = 8;
-      dd_BLoss = 8;
-      dd_BBits = 8;
-      dd_GBits = 8;
-      dd_RBits = 8;
-      dd_RMask = DD_RMASK888;
-      dd_GMask = 0xff00;
-      dd_BMask = 0xff;
+      dd_ShiftR = 16;
+      dd_bGShift = 8;
+      dd_bShiftB = 0;
+      dd_RLoss_apu7 = 8;
+      dd_GLoss_abi2 = 8;
+      ddv_BLoss = 8;
+      dd_BBitsVal = 8;
+      dd_cGBits = 8;
+      dd_BitsR = 8;
+      dd_dwRMask = DD_RMASK888;
+      ddvesa_MaskG = 0xff00;
+      dd_BMaskVar = 0xff;
       break;
     case 16:
-      dd_RShift = 10;
-      dd_GShift = 5;
-      dd_BShift = 0;
-      dd_RLoss = 3;
-      dd_GLoss = 3;
-      dd_BLoss = 3;
-      dd_BBits = 5;
-      dd_GBits = 5;
-      dd_RBits = 5;
-      dd_RMask = 0x7c00;
-      dd_GMask = 0x3e0;
-      dd_BMask = 0x1f;
+      dd_ShiftR = 10;
+      dd_bGShift = 5;
+      dd_bShiftB = 0;
+      dd_RLoss_apu7 = 3;
+      dd_GLoss_abi2 = 3;
+      ddv_BLoss = 3;
+      dd_BBitsVal = 5;
+      dd_cGBits = 5;
+      dd_BitsR = 5;
+      dd_dwRMask = 0x7c00;
+      ddvesa_MaskG = 0x3e0;
+      dd_BMaskVar = 0x1f;
       break;
     }
     break;
   }
-  if (bpp > 8 && dd_Mode != DD_GDI) {
+  if (bpp > 8 && ddvesa_Mode_val != DD_GDI) {
     D3_ZERO(&ddpf, sizeof(ddpf));
     ddpf.dwSize = sizeof(ddpf);
     /* clang-format off */
 #line 1463
     D3DCHECK(dd_FrontBuffer->lpVtbl->GetPixelFormat(dd_BackBuffer, &ddpf));
     /* clang-format on */
-    dd_RMask = r = ddpf.dwRBitMask;
-    dd_GMask = g = ddpf.dwGBitMask;
-    dd_BMask = b = ddpf.dwBBitMask;
+    dd_dwRMask = r = ddpf.dwRBitMask;
+    ddvesa_MaskG = g = ddpf.dwGBitMask;
+    dd_BMaskVar = b = ddpf.dwBBitMask;
     for (i = 0; i < bpp; i++) {
       if ((r & 1) != 1) {
         r >>= 1;
-        dd_RShift++;
+        dd_ShiftR++;
       }
       if ((g & 1) != 1) {
         g >>= 1;
-        dd_GShift++;
+        dd_bGShift++;
       }
       if ((b & 1) != 1) {
         b >>= 1;
-        dd_BShift++;
+        dd_bShiftB++;
       }
     }
     rb = 0;
@@ -2090,27 +2090,27 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
         bb++;
       }
     }
-    dd_RLoss = 8 - rb;
-    dd_GLoss = 8 - gb;
-    dd_BLoss = 8 - bb;
-    dd_GBits = gb;
-    dd_BBits = bb;
-    dd_RBits = rb;
+    dd_RLoss_apu7 = 8 - rb;
+    dd_GLoss_abi2 = 8 - gb;
+    ddv_BLoss = 8 - bb;
+    dd_cGBits = gb;
+    dd_BBitsVal = bb;
+    dd_BitsR = rb;
   }
-  dd_PixelFormat = 888 - dd_RLoss * 100 - dd_GLoss * 10 - dd_BLoss;
-  dd_Pitch = 0;
-  dd_PitchPixels = 0;
-  dd_ColorBitMask = ((1 << (7 - dd_BLoss)) - 1 << dd_BShift) +
-                    ((1 << (7 - dd_GLoss)) - 1 << dd_GShift) +
-                    ((1 << (7 - dd_RLoss)) - 1 << dd_RShift);
-  dd_ColorBitMaskDword = dd_ColorBitMask << 16 | dd_ColorBitMask;
-  dd_ColorBitMask |= 0xffff0000;
+  dd_PixelFormat = 888 - dd_RLoss_apu7 * 100 - dd_GLoss_abi2 * 10 - ddv_BLoss;
+  ddv_Pitch = 0;
+  dd_StridePixelsVal = 0;
+  dd_BitMaskColor = ((1 << (7 - ddv_BLoss)) - 1 << dd_bShiftB) +
+                    ((1 << (7 - dd_GLoss_abi2)) - 1 << dd_bGShift) +
+                    ((1 << (7 - dd_RLoss_apu7)) - 1 << dd_ShiftR);
+  ddv_DwordMaskBitColor = dd_BitMaskColor << 16 | dd_BitMaskColor;
+  dd_BitMaskColor |= 0xffff0000;
   dd_Clear(NULL, 0, 0, 0);
   dd_SetClipRect(0, 0, xres - 1, yres - 1);
   return 1;
 }
 /* 0x41ddb0, locks the surface (DDLOCK_WAIT; on DDERR_SURFACELOST it restores and retries), caches the pixel
-   format of the lock in dd_LockBits / dd_LockPitch / dd_Pitch / dd_LockBytes / dd_PitchPixels and returns the
+   format of the lock in ddv_LockedFlags / dd_LockPitch_val / ddv_Pitch / dd_LockedBytesVar / dd_StridePixelsVal and returns the
    locked pixels, NULL when the lock failed */
 
 void *dd_LockSurface(LPDIRECTDRAWSURFACE4 surf) {
@@ -2121,11 +2121,11 @@ void *dd_LockSurface(LPDIRECTDRAWSURFACE4 surf) {
   while (1) {
     hr = surf->lpVtbl->Lock(surf, NULL, &ddsd, DDLOCK_WAIT, NULL);
     if (hr == DD_OK) {
-      dd_LockBits = ddsd.ddpfPixelFormat.dwRGBBitCount;
-      dd_LockPitch = ddsd.lPitch;
-      dd_Pitch = ddsd.lPitch;
-      dd_LockBytes = ddsd.ddpfPixelFormat.dwRGBBitCount >> 3;
-      dd_PitchPixels = (DWORD)ddsd.lPitch / dd_BytesPerPixel;
+      ddv_LockedFlags = ddsd.ddpfPixelFormat.dwRGBBitCount;
+      dd_LockPitch_val = ddsd.lPitch;
+      ddv_Pitch = ddsd.lPitch;
+      dd_LockedBytesVar = ddsd.ddpfPixelFormat.dwRGBBitCount >> 3;
+      dd_StridePixelsVal = (DWORD)ddsd.lPitch / ddv_BytesPerPixel;
       return ddsd.lpSurface;
     }
     if (hr != DDERR_SURFACELOST)
@@ -2146,11 +2146,11 @@ void *dd_LockSurfaceFlags(LPDIRECTDRAWSURFACE4 surf, DWORD flags) {
     hr = surf->lpVtbl->Lock(surf, NULL, &ddsd,
                             flags | DDLOCK_NOSYSLOCK | DDLOCK_WAIT, NULL);
     if (hr == DD_OK) {
-      dd_LockBits = ddsd.ddpfPixelFormat.dwRGBBitCount;
-      dd_LockPitch = ddsd.lPitch;
-      dd_Pitch = ddsd.lPitch;
-      dd_LockBytes = ddsd.ddpfPixelFormat.dwRGBBitCount >> 3;
-      dd_PitchPixels = (DWORD)ddsd.lPitch / dd_BytesPerPixel;
+      ddv_LockedFlags = ddsd.ddpfPixelFormat.dwRGBBitCount;
+      dd_LockPitch_val = ddsd.lPitch;
+      ddv_Pitch = ddsd.lPitch;
+      dd_LockedBytesVar = ddsd.ddpfPixelFormat.dwRGBBitCount >> 3;
+      dd_StridePixelsVal = (DWORD)ddsd.lPitch / ddv_BytesPerPixel;
       return ddsd.lpSurface;
     }
     if (hr != DDERR_SURFACELOST)
@@ -2159,74 +2159,74 @@ void *dd_LockSurfaceFlags(LPDIRECTDRAWSURFACE4 surf, DWORD flags) {
       return NULL;
   }
 }
-/* 0x41dec0, sets dd_Surface/dd_Pitch/dd_PitchPixels for drawing */
+/* 0x41dec0, sets dd_lpSurface/ddv_Pitch/dd_StridePixelsVal for drawing */
 
 char dd_Lock(void) {
-  switch (dd_Mode) {
+  switch (ddvesa_Mode_val) {
   case DD_WINDOWMEM:
   case DD_FULLMEM:
-    dd_Surface = dd_MemBuff;
-    dd_Pitch = dd_MemPitch;
-    dd_PitchPixels = dd_Width;
+    dd_lpSurface = dd_MemBuff;
+    ddv_Pitch = dd_MemoryPitch;
+    dd_StridePixelsVal = dd_WVar;
     return 1;
   case DD_GDI:
-    if (!dd_MemBottom) {
-      dd_Surface = dd_MemBuff;
-      dd_Pitch = dd_MemPitch;
-      dd_PitchPixels = dd_Width;
+    if (!dd_BottomMem) {
+      dd_lpSurface = dd_MemBuff;
+      ddv_Pitch = dd_MemoryPitch;
+      dd_StridePixelsVal = dd_WVar;
     } else {
-      dd_Surface = dd_MemBottom;
-      dd_Pitch = -dd_MemPitch;
-      dd_PitchPixels = -dd_Width;
+      dd_lpSurface = dd_BottomMem;
+      ddv_Pitch = -dd_MemoryPitch;
+      dd_StridePixelsVal = -dd_WVar;
     }
     return 1;
   case DD_WINDOW:
   case DD_FULLSCREEN:
-    dd_Surface = dd_LockSurface(dd_BackBuffer);
-    return dd_Surface != NULL;
+    dd_lpSurface = dd_LockSurface(dd_BackBuffer);
+    return dd_lpSurface != NULL;
   }
   return 0;
 }
 /* 0x41df80, locks the drawing surface now (no wait), by display mode */
 
 char dd_LockNoWait(void) {
-  switch (dd_Mode) {
+  switch (ddvesa_Mode_val) {
   case DD_WINDOWMEM:
   case DD_FULLMEM:
-    dd_Surface = dd_MemBuff;
-    dd_Pitch = dd_MemPitch;
-    dd_PitchPixels = dd_Width;
+    dd_lpSurface = dd_MemBuff;
+    ddv_Pitch = dd_MemoryPitch;
+    dd_StridePixelsVal = dd_WVar;
     return 1;
   case DD_GDI:
-    if (!dd_MemBottom) {
-      dd_Surface = dd_MemBuff;
-      dd_Pitch = dd_MemPitch;
-      dd_PitchPixels = dd_Width;
+    if (!dd_BottomMem) {
+      dd_lpSurface = dd_MemBuff;
+      ddv_Pitch = dd_MemoryPitch;
+      dd_StridePixelsVal = dd_WVar;
     } else {
-      dd_Surface = dd_MemBottom;
-      dd_Pitch = -dd_MemPitch;
-      dd_PitchPixels = -dd_Width;
+      dd_lpSurface = dd_BottomMem;
+      ddv_Pitch = -dd_MemoryPitch;
+      dd_StridePixelsVal = -dd_WVar;
     }
     return 1;
   case DD_WINDOW:
   case DD_FULLSCREEN:
-    dd_Surface = dd_LockSurfaceFlags(dd_BackBuffer, 0);
-    return dd_Surface != NULL;
+    dd_lpSurface = dd_LockSurfaceFlags(dd_BackBuffer, 0);
+    return dd_lpSurface != NULL;
   }
   return 0;
 }
 /* 0x41e050, unlocks the drawing surface (releases the back buffer in fullscreen modes) */
 
 void dd_Unlock(void) {
-  if (dd_Surface) {
-    switch (dd_Mode) {
+  if (dd_lpSurface) {
+    switch (ddvesa_Mode_val) {
     case DD_WINDOW:
     case DD_FULLSCREEN:
       dd_BackBuffer->lpVtbl->Unlock(dd_BackBuffer, NULL);
     case DD_GDI:
     case DD_WINDOWMEM:
     case DD_FULLMEM:
-      dd_Surface = NULL;
+      dd_lpSurface = NULL;
     }
   }
 }
@@ -2258,45 +2258,45 @@ void dd_Clear(RECT *rect, int r, int g, int b) {
 
   if (dd_Cleared)
     return;
-  switch (dd_Mode) {
+  switch (ddvesa_Mode_val) {
   case DD_WINDOWMEM:
   case DD_FULLMEM:
     if (!dd_MemBuff)
       return;
     if (!rect) {
-      DD_ZERO(dd_MemBuff, dd_MemSize);
+      DD_ZERO(dd_MemBuff, ddv_MemSz);
       break;
     }
-    p = (unsigned char *)dd_MemBuff + rect->left * dd_BytesPerPixel +
-        rect->top * dd_MemPitch;
-    w = (rect->right - rect->left) * dd_BytesPerPixel;
+    p = (unsigned char *)dd_MemBuff + rect->left * ddv_BytesPerPixel +
+        rect->top * dd_MemoryPitch;
+    w = (rect->right - rect->left) * ddv_BytesPerPixel;
     for (b = rect->top; b < rect->bottom; b++) {
       DD_ZERO(p, w);
-      p += dd_MemPitch;
+      p += dd_MemoryPitch;
     }
     break;
   case DD_GDI:
     if (!dd_MemBuff)
       return;
     if (!rect) {
-      DD_ZERO(dd_MemBuff, dd_MemSize);
+      DD_ZERO(dd_MemBuff, ddv_MemSz);
       break;
     }
-    if (!dd_MemBottom) {
-      p = (unsigned char *)dd_MemBuff + rect->left * dd_BytesPerPixel +
-          rect->top * dd_MemPitch;
-      w = (rect->right - rect->left) * dd_BytesPerPixel;
+    if (!dd_BottomMem) {
+      p = (unsigned char *)dd_MemBuff + rect->left * ddv_BytesPerPixel +
+          rect->top * dd_MemoryPitch;
+      w = (rect->right - rect->left) * ddv_BytesPerPixel;
       for (b = rect->top; b < rect->bottom; b++) {
         DD_ZERO(p, w);
-        p += dd_MemPitch;
+        p += dd_MemoryPitch;
       }
     } else {
-      p = (unsigned char *)dd_MemBottom + rect->left * dd_BytesPerPixel -
-          rect->top * dd_MemPitch;
-      w = (rect->right - rect->left) * dd_BytesPerPixel;
+      p = (unsigned char *)dd_BottomMem + rect->left * ddv_BytesPerPixel -
+          rect->top * dd_MemoryPitch;
+      w = (rect->right - rect->left) * ddv_BytesPerPixel;
       for (b = rect->top; b < rect->bottom; b++) {
         DD_ZERO(p, w);
-        p -= dd_MemPitch;
+        p -= dd_MemoryPitch;
       }
     }
     break;
@@ -2341,11 +2341,11 @@ void dd_Flip(void) {
     flags = DDFLIP_WAIT | DDFLIP_NOVSYNC;
   dd_Cleared = 0;
   dd_ZCleared = 0;
-  switch (dd_Mode) {
+  switch (ddvesa_Mode_val) {
   case DD_FULLMEM:
     p = dd_LockSurface(dd_BackBuffer);
     if (p) {
-      DD_COPY(p, dd_MemBuff, dd_MemSize);
+      DD_COPY(p, dd_MemBuff, ddv_MemSz);
       dd_UnlockSurface(dd_BackBuffer);
       while (1) {
         hr = dd_FrontBuffer->lpVtbl->Flip(dd_FrontBuffer, NULL, flags);
@@ -2359,7 +2359,7 @@ void dd_Flip(void) {
   case DD_WINDOWMEM:
     p = dd_LockSurface(dd_BackBuffer);
     if (p) {
-      DD_COPY(p, dd_MemBuff, dd_MemSize);
+      DD_COPY(p, dd_MemBuff, ddv_MemSz);
       dd_UnlockSurface(dd_BackBuffer);
       GetClientRect(dd_Window, &rc);
       pt.y = 0;
@@ -2395,8 +2395,8 @@ void dd_Flip(void) {
     pt.x = 0;
     ClientToScreen(dd_Window, &pt);
     OffsetRect(&rc, pt.x, pt.y);
-    src.bottom = dd_Height;
-    src.right = dd_Width;
+    src.bottom = dd_HVal;
+    src.right = dd_WVar;
     src.top = 0;
     src.left = 0;
     dd_FrontBuffer->lpVtbl->Blt(dd_FrontBuffer, &rc, dd_BackBuffer, &src,
@@ -2405,8 +2405,8 @@ void dd_Flip(void) {
   case DD_GDI:
     dc = GetDC(dd_Window);
     mem = CreateCompatibleDC(dc);
-    old = SelectObject(mem, dd_Bitmap);
-    BitBlt(dc, 0, 0, dd_Width, dd_Height, mem, 0, 0, SRCCOPY);
+    old = SelectObject(mem, ddvesa_Bmp);
+    BitBlt(dc, 0, 0, dd_WVar, dd_HVal, mem, 0, 0, SRCCOPY);
     ReleaseDC(dd_Window, dc);
     SelectObject(mem, old);
     DeleteDC(mem);

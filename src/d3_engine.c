@@ -1384,7 +1384,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   tex_Init(d3_Cfg.texcount, 0, d3_Cfg.texParam, 0x40);
   if (d3_D3DActive) {
     d3_D3DActive = d3d_CreateDevice(
-        8, d3_Cfg.texbpp, dd_RBits + dd_GBits + dd_BBits, d3_Cfg.zbpp);
+        8, d3_Cfg.texbpp, dd_BitsR + dd_cGBits + dd_BBitsVal, d3_Cfg.zbpp);
     if (d3_D3DActive) {
       d3d_SetConfig(&d3_DefaultD3DConfig);
       d3d_SetWBuffer(1);

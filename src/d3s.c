@@ -381,7 +381,7 @@ void d3s_FillRows(int n) {
       }
       d3s_XL += d3s_SlopeL;
       d3s_XR += d3s_SlopeR;
-      d3s_Dst += dd_Pitch;
+      d3s_Dst += ddv_Pitch;
     }
   } else {
     for (i = 0; i < n; i++) {
@@ -397,7 +397,7 @@ void d3s_FillRows(int n) {
       }
       d3s_XL += d3s_SlopeL;
       d3s_XR += d3s_SlopeR;
-      d3s_Dst16 += dd_PitchPixels;
+      d3s_Dst16 += dd_StridePixelsVal;
     }
   }
 }
@@ -468,11 +468,11 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
       d3s_RightEdge(top, a);
       d3s_Byte = bpp <= 8;
       if (d3s_Byte) {
-        d3s_Dst = (unsigned char *)dd_Surface + (ymin + 0xffff >> 16) * dd_Pitch;
+        d3s_Dst = (unsigned char *)dd_lpSurface + (ymin + 0xffff >> 16) * ddv_Pitch;
         d3s_Fill = 1;
       } else {
         d3s_Fill = 0xffff;
-        d3s_Dst16 = (unsigned short *)dd_Surface + (ymin + 0xffff >> 16) * dd_PitchPixels;
+        d3s_Dst16 = (unsigned short *)dd_lpSurface + (ymin + 0xffff >> 16) * dd_StridePixelsVal;
       }
       left = d3s_EdgeY[b] < d3s_EdgeY[a];
       n = (left ? d3s_EdgeY[b] + 0xffff : d3s_EdgeY[a] + 0xffff) >> 16;
@@ -1196,11 +1196,11 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
       ts_CacheFetch(tex, 2, d3s_Palette);
     if (tex->surf) {
       dd_FillSurface(tex->surf, 0, 0);
-      dd_Surface = dd_LockSurfaceFlags(tex->surf, 0x20);
+      dd_lpSurface = dd_LockSurfaceFlags(tex->surf, 0x20);
       for (i = 0, p = mesh->tris; i < mesh->ntris; i++, p++)
         d3s_ShadowPoly(p, tex->bpp, tex->size);
       dd_UnlockSurface(tex->surf);
-      dd_Surface = 0;
+      dd_lpSurface = 0;
       if (slot->cache->flag)
         d3d_BuildMipmaps(tex->surf, 0);
     }

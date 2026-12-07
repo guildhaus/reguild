@@ -4522,11 +4522,11 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   d2_ScreenHVar = h;
   d2_ScreenWidth = w;
   d2_SetClipRect(0, 0, w, h);
-  d2_HalfScreenW = dd_Width / 2;
-  d2_HalfScreenH = dd_Height / 2;
+  d2_HalfScreenW = dd_WVar / 2;
+  d2_HalfScreenH = dd_HVal / 2;
   memset(&desc, 0, sizeof desc);
-  desc.w = dd_Width;
-  desc.h = dd_Height;
+  desc.w = dd_WVar;
+  desc.h = dd_HVal;
   d2_BackSurf = d2_MakeSurface(&desc, 0xb);
   if (!d2_BackSurf)
     return 0;
@@ -4537,15 +4537,15 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   if (!d2_BackgroundTile)
     return 0;
   memset(&desc, 0, sizeof desc);
-  desc.w = dd_Width;
-  desc.h = dd_Height;
+  desc.w = dd_WVar;
+  desc.h = dd_HVal;
   desc.DDSurface = dd_BackBuffer;
   d2_ScreenSurf = d2_MakeSurface(&desc, 4);
   if (!d2_ScreenSurf)
     return 0;
   memset(&desc, 0, sizeof desc);
-  desc.w = dd_Width;
-  desc.h = dd_Height;
+  desc.w = dd_WVar;
+  desc.h = dd_HVal;
   desc.DDSurface = dd_FrontBuffer;
   d2_FrontSurf = d2_MakeSurface(&desc, 6);
   if (!d2_FrontSurf)
@@ -5467,15 +5467,15 @@ void d2_DissolveStep(D2DISSOLVE *d) {
 #ifdef REA_FRAME_DUMP
     REA_DUMP_TRACE((rd_f, "%u Dissolve step=%d %dx%d at %d,%d pitchpix=%d\n",
                     GetTickCount(), d->step, d->w, d->h, d->x, d->y,
-                    dd_PitchPixels));
+                    dd_StridePixelsVal));
 #endif
     if (d->step <= 0xff) {
-      d2_SetBlitParams(d2_ScreenSurf->bits + d->y * dd_PitchPixels + d->x,
+      d2_SetBlitParams(d2_ScreenSurf->bits + d->y * dd_StridePixelsVal + d->x,
                        d->src, d->mask, (short)d->w, (short)d->h,
                        (short)d->step);
     } else {
       for (i = 0; i < d->h; i++) {
-        dst = d2_ScreenSurf->bits + (d->y + i) * dd_PitchPixels + d->x;
+        dst = d2_ScreenSurf->bits + (d->y + i) * dd_StridePixelsVal + d->x;
         memcpy(dst, (unsigned short *)d->src + d->w * i, d->w * 2);
       }
     }

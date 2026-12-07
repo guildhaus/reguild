@@ -154,7 +154,7 @@ void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h,
 
   for (y = 0; y < h; y++) {
     for (x = 0; x < w; x++)
-      dd_SplitRGB(src[dd_PitchPixels * y + x], &dst[(y * w + x) * 3],
+      dd_SplitRGB(src[dd_StridePixelsVal * y + x], &dst[(y * w + x) * 3],
                   &dst[(y * w + x) * 3 + 1], &dst[(y * w + x) * 3 + 2]);
   }
 }
@@ -295,7 +295,7 @@ int d2_LockSurface(D2SURF *s) {
   if (s->DDSurface != 0) {
     memset(&ddsd, 0, sizeof(ddsd));
     ddsd.dwSize = 0x7c;
-    if (dd_Mode == 3) {
+    if (ddvesa_Mode_val == 3) {
       /* clang-format off */
 #line 1178
       D3DCHECK(s->DDSurface->lpVtbl->Lock( s->DDSurface, NULL, &ddsd, DDLOCK_WAIT, NULL ));
@@ -417,7 +417,7 @@ int d2_BlitPartMode(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
     if (dst->DDSurface->lpVtbl->Blt(dst->DDSurface, &rd, src->DDSurface, &rs,
                                     bf, 0) != 0)
       return 0;
-    if (d3d_hr == 0x80004001) {
+    if (d3d_hr_ayu7 == 0x80004001) {
       dst->manualBlit = 1;
       src->manualBlit = 1;
       d2_LockSurface(dst);

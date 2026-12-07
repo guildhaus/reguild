@@ -534,7 +534,7 @@ char d3if_SelectScene(int index, char keep) {
     d3if_TexturesEvicted = 0;
     if (d3_Hardware && d3d_D3D && d3_Busy <= 0 &&
         (d3if_SceneSwitches++ & 0xf) == 0 &&
-        (d3d_hr = d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D)) != 0)
+        (d3d_hr_ayu7 = d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D)) != 0)
       d3d_Error(__FILE__, 682,
                 "d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D)");
     d3if_TexturesEvicted = 1;
@@ -700,7 +700,7 @@ char d3if_DrawSprite(TSTEXTURE *t, int x, int y, float angle, float sx,
   h = d3d_ViewH;
   vx = d3d_ViewX;
   vy = d3d_ViewY;
-  d3d_SetViewport((float)dd_Width, (float)dd_Height, 0, 0, d3d_Near, d3d_Far);
+  d3d_SetViewport((float)dd_WVar, (float)dd_HVal, 0, 0, d3d_Near, d3d_Far);
   d3_BeginScene(0, 0, 0);
   D3_ZERO(TurboBuffer, sizeof TurboBuffer);
   /* clang-format off */
@@ -968,8 +968,8 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
                 c->v[0].y = t->v[i]->y;
                 c->v[0].z = t->v[i]->z;
               }
-              if (dd_Width - x + y - 1 <
-                  c->pt[1].y - c->pt[1].x + dd_Width - 1) {
+              if (dd_WVar - x + y - 1 <
+                  c->pt[1].y - c->pt[1].x + dd_WVar - 1) {
                 c->pt[1].y = y;
                 c->pt[1].x = x;
                 c->uv[1][0] = t->src->uv[i][0];
@@ -978,8 +978,8 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
                 c->v[1].y = t->v[i]->y;
                 c->v[1].z = t->v[i]->z;
               }
-              if (dd_Height - y + x - 1 <
-                  c->pt[2].x - c->pt[2].y + dd_Height - 1) {
+              if (dd_HVal - y + x - 1 <
+                  c->pt[2].x - c->pt[2].y + dd_HVal - 1) {
                 c->pt[2].x = x;
                 c->pt[2].y = y;
                 c->uv[2][0] = t->src->uv[i][0];
@@ -989,8 +989,8 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
                 c->v[2].z = t->v[i]->z;
               }
               p = &c->pt[3];
-              if (dd_Height - y - x + dd_Width - 2 <
-                  dd_Height - p->y - p->x + dd_Width - 2) {
+              if (dd_HVal - y - x + dd_WVar - 2 <
+                  dd_HVal - p->y - p->x + dd_WVar - 2) {
                 p->x = x;
                 p->y = y;
                 c->uv[3][0] = t->src->uv[i][0];
@@ -1026,13 +1026,13 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
   if (tex) {
     c.tex = tex;
     c.pt[3].x = 0;
-    c.pt[2].x = dd_Width - 1;
+    c.pt[2].x = dd_WVar - 1;
     c.pt[1].x = 0;
-    c.pt[0].x = dd_Width - 1;
+    c.pt[0].x = dd_WVar - 1;
     c.pt[3].y = 0;
     c.pt[2].y = 0;
-    c.pt[1].y = dd_Height - 1;
-    c.pt[0].y = dd_Height - 1;
+    c.pt[1].y = dd_HVal - 1;
+    c.pt[0].y = dd_HVal - 1;
     c.found = 0;
     d3_ForEachObject(d3_DefaultScene, obj, 0x40, (D3OBJECTCB)d3_CornerCB, &c);
     if (c.found) {

@@ -34,7 +34,7 @@ extern D3DTEXFMTCTX d3d_UsedTexFormat;
 #include "err.h"
 #include "mem.h"
 #include "ts_texture.h"
-extern char dd_RBits, dd_GBits, dd_BBits;  /* 0x1463570, 0x1463580, 0x1464fbd, @original why: d3d_EnumTextureFormatsCallback (byte-matched) sign-extends them (movsx) where dd_vesa.c defines and d3_engine.c reads them unsigned char; header drift, dd_vesa.h no longer declares them */
+extern char dd_BitsR, dd_cGBits, dd_BBitsVal;  /* 0x1463570, 0x1463580, 0x1464fbd, @original why: d3d_EnumTextureFormatsCallback (byte-matched) sign-extends them (movsx) where dd_vesa.c defines and d3_engine.c reads them unsigned char; header drift, dd_vesa.h no longer declares them */
 extern unsigned char d3_MipSkip;
 
 /* 0x4359f0, picks the texture formats closest to the wanted bit depths. */
@@ -79,7 +79,7 @@ HRESULT CALLBACK d3d_EnumTextureFormatsCallback(LPDDPIXELFORMAT pf, LPVOID lpctx
                && pf->dwRBitMask + pf->dwGBitMask + pf->dwBBitMask
                   > ctx->pf2.dwRBitMask + ctx->pf2.dwGBitMask + ctx->pf2.dwBBitMask
                && !d3d_UsedTexFormat.exact) {
-            if (r == dd_RBits && g == dd_GBits && b == dd_BBits)
+            if (r == dd_BitsR && g == dd_cGBits && b == dd_BBitsVal)
                 d3d_UsedTexFormat.exact = 1;
             D3_COPY(&ctx->pf2, pf, sizeof(DDPIXELFORMAT));
         }
@@ -137,18 +137,18 @@ char d3d_Init(int bitplanes, HWND wnd, int unk) {
 #line 228
     D3DCHECK(dd_DD->lpVtbl->QueryInterface(dd_DD, &IID_IDirect3D3, &d3d_D3D));
     /* clang-format on */
-    if (!d3d_hr) {
-      d3d_NumDevices = 0;
+    if (!d3d_hr_ayu7) {
+      d3d_NumDevs_cnt = 0;
       /* clang-format off */
 #line 233
       D3DCHECK(d3d_D3D->lpVtbl->EnumDevices(d3d_D3D, d3d_EnumDeviceCallback, (void *)bitplanes));
-      if (!d3d_hr && d3d_NumDevices) {
-          for (sel = 0; sel < d3d_NumDevices; sel++)
-              if (!(d3d_Devices[sel].info.software))
+      if (!d3d_hr_ayu7 && d3d_NumDevs_cnt) {
+          for (sel = 0; sel < d3d_NumDevs_cnt; sel++)
+              if (!(d3d_DevsTbl[sel].info.software))
                   break;
-          if (sel >= d3d_NumDevices)
+          if (sel >= d3d_NumDevs_cnt)
               sel = 0;
-          if (d3d_NumDevices > 1) {
+          if (d3d_NumDevs_cnt > 1) {
               ask = 1;
               again = 0;
               for (;;) {
@@ -157,8 +157,8 @@ char d3d_Init(int bitplanes, HWND wnd, int unk) {
                   h = reg_OpenKey("dd_vesa", 1);
                   if (h != (HKEY)-1) {
                       if (reg_GetString(h, "d3d_Guid", guidstr) && dd_StringToGuid(guidstr, &guid)) {
-                          for (i = 0; i < d3d_NumDevices; i++) {
-                              if (!memcmp(&guid, &d3d_Devices[i].Guid, sizeof(GUID))) {
+                          for (i = 0; i < d3d_NumDevs_cnt; i++) {
+                              if (!memcmp(&guid, &d3d_DevsTbl[i].Guid, sizeof(GUID))) {
                                   ask = 0;
                                   sel = i;
                               }
@@ -172,7 +172,7 @@ char d3d_Init(int bitplanes, HWND wnd, int unk) {
                   again = 1;
               }
           }
-          D3_COPY_TO(offset d3d_UsedCard, &d3d_Devices[sel], sizeof(D3DCARD));
+          D3_COPY_TO(offset d3d_UsedCard, &d3d_DevsTbl[sel], sizeof(D3DCARD));
         /* clang-format on */
         d3d_Mipmaps = d3d_UsedCard.info.maxMipFilter > 1;
         d3d_ZBufferCaps = (d3d_UsedCard.info.software) ? 0x800 : 0x6000;
@@ -257,45 +257,45 @@ char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) {
     ddsd.dwSize = sizeof(ddsd);
     ddsd.ddsCaps.dwCaps = d3d_ZBufferCaps | DDSCAPS_ZBUFFER;
     ddsd.dwFlags = DDSD_CAPS | DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
-    ddsd.dwWidth = dd_Width;
-    ddsd.dwHeight = dd_Height;
+    ddsd.dwWidth = dd_WVar;
+    ddsd.dwHeight = dd_HVal;
     D3_COPY(&ddsd.ddpfPixelFormat, offset d3d_UsedZBufferFormat.pf, sizeof(DDPIXELFORMAT));
 #line 405
     D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &d3d_ZBuffer, NULL));
     /* clang-format on */
-    if (d3d_hr)
+    if (d3d_hr_ayu7)
       return 0;
     dd_SetSurfaceName(d3d_ZBuffer, "d3d_ZBuffer", 0);
     /* clang-format off */
 #line 409
     D3DCHECK(dd_BackBuffer->lpVtbl->AddAttachedSurface(dd_BackBuffer, d3d_ZBuffer));
     /* clang-format on */
-    if (d3d_hr)
+    if (d3d_hr_ayu7)
       return 0;
   }
   /* clang-format off */
 #line 413
   D3DCHECK(d3d_D3D->lpVtbl->CreateDevice(d3d_D3D, &d3d_UsedCard.Guid, dd_BackBuffer, &d3d_Device, NULL));
   /* clang-format on */
-  if (d3d_hr)
+  if (d3d_hr_ayu7)
     return 0;
   /* clang-format off */
 #line 417
   D3DCHECK(d3d_D3D->lpVtbl->CreateViewport(d3d_D3D, &d3d_Viewport, NULL));
   /* clang-format on */
-  if (d3d_hr)
+  if (d3d_hr_ayu7)
     return 0;
   /* clang-format off */
 #line 420
   D3DCHECK(d3d_Device->lpVtbl->AddViewport(d3d_Device, d3d_Viewport));
   /* clang-format on */
-  if (d3d_hr)
+  if (d3d_hr_ayu7)
     return 0;
   /* clang-format off */
 #line 423
   D3DCHECK(d3d_Device->lpVtbl->SetCurrentViewport(d3d_Device, d3d_Viewport));
   /* clang-format on */
-  if (d3d_hr)
+  if (d3d_hr_ayu7)
     return 0;
   for (i = 0; i < 3; i++) {
     d3d_PrecacheBuffer[i].sx = (float)i;
@@ -560,22 +560,22 @@ void d3d_Exit(void) {
       D3DCHECK(dd_BackBuffer->lpVtbl->DeleteAttachedSurface(dd_BackBuffer, 0, d3d_ZBuffer));
       /* clang-format on */
     }
-    dd_Ref = d3d_ZBuffer->lpVtbl->Release(d3d_ZBuffer);
+    ddvesa_RefCount = d3d_ZBuffer->lpVtbl->Release(d3d_ZBuffer);
     d3d_ZBuffer = 0;
   }
   if (d3d_Viewport) {
     /* clang-format off */
 #line 742
         D3DCHECK(d3d_Device->lpVtbl->DeleteViewport(d3d_Device, d3d_Viewport));
-        dd_Ref = d3d_Viewport->lpVtbl->Release(d3d_Viewport);
+        ddvesa_RefCount = d3d_Viewport->lpVtbl->Release(d3d_Viewport);
         d3d_Viewport = 0;
     }
     if (d3d_Device) {
-        dd_Ref = d3d_Device->lpVtbl->Release(d3d_Device);
+        ddvesa_RefCount = d3d_Device->lpVtbl->Release(d3d_Device);
         d3d_Device = 0;
     }
     if (d3d_D3D) {
-        dd_Ref = d3d_D3D->lpVtbl->Release(d3d_D3D);
+        ddvesa_RefCount = d3d_D3D->lpVtbl->Release(d3d_D3D);
         d3d_D3D = 0;
     }
     d3d_ZEnabled = 0;
@@ -663,11 +663,11 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
   if (!d3d_Mipmaps)
       mips = 0;
   if (*surf) {
-      dd_Ref = (*surf)->lpVtbl->Release(*surf);
+      ddvesa_RefCount = (*surf)->lpVtbl->Release(*surf);
       *surf = 0;
   }
   if (*surftext) {
-      dd_Ref = (*surftext)->lpVtbl->Release(*surftext);
+      ddvesa_RefCount = (*surftext)->lpVtbl->Release(*surftext);
       *surftext = 0;
   }
   D3_ZERO(pal, sizeof(pal));
@@ -740,7 +740,7 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
     D3DCHECK(stretcht->lpVtbl->Lock(stretcht, 0, &dest, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL));
     surf_ScaleBlit(&dest, &loadddsd);
     D3DCHECK(loadt->lpVtbl->Unlock(loadt, NULL));
-    dd_Ref = loadt->lpVtbl->Release(loadt);
+    ddvesa_RefCount = loadt->lpVtbl->Release(loadt);
     loadt = stretcht;
     D3_COPY3(&loadddsd, &dest, sizeof(loadddsd));
     /* clang-format on */
@@ -796,7 +796,7 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
       D3DCHECK(dd_DD->lpVtbl->CreatePalette(dd_DD, DDPCAPS_8BIT | DDPCAPS_ALLOW256 | DDPCAPS_ALPHA, adw, &Palette, NULL));
       D3DCHECK(texture->lpVtbl->SetPalette(texture, Palette));
       /* clang-format on */
-      dd_Ref = Palette->lpVtbl->Release(Palette);
+      ddvesa_RefCount = Palette->lpVtbl->Release(Palette);
       Palette = 0;
     } else
       ddk.dwColorSpaceHighValue = ddk.dwColorSpaceLowValue =
@@ -816,12 +816,12 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
       D3DCHECK(texture->lpVtbl->SetColorKey(texture, DDCKEY_SRCBLT, &ddk));
       D3DCHECK(loadt->lpVtbl->Lock(loadt, NULL, &loadddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_READONLY, NULL));
       /* clang-format on */
-      if (!d3d_hr) {
+      if (!d3d_hr_ayu7) {
         /* clang-format off */
 #line 977
         D3DCHECK(texture->lpVtbl->Lock(texture, NULL, &ddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL));
         /* clang-format on */
-        if (!d3d_hr) {
+        if (!d3d_hr_ayu7) {
           surf_Blit(&ddsd, 0, &loadddsd, adw);
           /* clang-format off */
 #line 981
@@ -839,7 +839,7 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
       /* clang-format off */
 #line 992
       D3DCHECK(texture->lpVtbl->GetAttachedSurface(texture, &ddscaps2, &texture));
-      if (!d3d_hr)
+      if (!d3d_hr_ayu7)
           texture->lpVtbl->Release(texture);
       for (i = 1; i < levels; i++) {
           LPDIRECTDRAWSURFACE4 tempt;
@@ -863,12 +863,12 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
 #line 1016
         D3DCHECK(loadt->lpVtbl->Lock(loadt, NULL, &loadddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_READONLY, NULL));
         /* clang-format on */
-        if (!d3d_hr) {
+        if (!d3d_hr_ayu7) {
           /* clang-format off */
 #line 1019
           D3DCHECK(tempt->lpVtbl->Lock(tempt, NULL, &tempddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL));
           /* clang-format on */
-          if (!d3d_hr) {
+          if (!d3d_hr_ayu7) {
             surf_ScaleBlit(&tempddsd, &loadddsd);
             /* clang-format off */
 #line 1023
@@ -895,12 +895,12 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
           D3DCHECK(texture->lpVtbl->SetColorKey(texture, DDCKEY_SRCBLT, &ddk));
           D3DCHECK(texture->lpVtbl->Lock(texture, NULL, &ddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_WRITEONLY, NULL));
           /* clang-format on */
-          if (!d3d_hr) {
+          if (!d3d_hr_ayu7) {
             /* clang-format off */
 #line 1036
             D3DCHECK(tempt->lpVtbl->Lock(tempt, NULL, &tempddsd, DDLOCK_WAIT | DDLOCK_NOSYSLOCK | DDLOCK_READONLY, NULL));
             /* clang-format on */
-            if (!d3d_hr) {
+            if (!d3d_hr_ayu7) {
               surf_Blit(&ddsd, 0, &tempddsd, adw);
               /* clang-format off */
 #line 1040
@@ -913,7 +913,7 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
             /* clang-format on */
           }
         }
-        dd_Ref = tempt->lpVtbl->Release(tempt);
+        ddvesa_RefCount = tempt->lpVtbl->Release(tempt);
         tempt = 0;
         if (i < levels - 1) {
           ddscaps2.dwCaps = DDSCAPS_TEXTURE | DDSCAPS_MIPMAP;
@@ -921,7 +921,7 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
 #line 1054
           D3DCHECK(texture->lpVtbl->GetAttachedSurface(texture, &ddscaps2, &texture));
           /* clang-format on */
-          if (!d3d_hr)
+          if (!d3d_hr_ayu7)
             texture->lpVtbl->Release(texture);
         }
       }
@@ -934,14 +934,14 @@ void d3d_LoadTexture(char *name, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf,
        counts as a reference to each escaped local in scope, loadt before texture; this one stands
        behind loadt's last load, so loadt reaches the final count first and stays ahead, and the
        density sort then puts texture at [ebp-4] and loadt at [ebp-8]. With the plain
-       `dd_Ref = loadt->lpVtbl->Release(loadt);` loadt's load is the last reference, texture is
+       `ddvesa_RefCount = loadt->lpVtbl->Release(loadt);` loadt's load is the last reference, texture is
        ahead and the two slots come out swapped. The block must stand before the store (behind it
        the store no longer moves between the epilogue's pops) and outside the block of namebuf /
        num / ddscaps2 (it would count for them too). */
     ULONG ref = loadt->lpVtbl->Release(loadt);
 
     __asm { d3d_loadt_released: }
-    dd_Ref = ref;
+    ddvesa_RefCount = ref;
   }
 }
 /* 0x438180, gives a palettized surface and its mip levels the palette and the color key. */
@@ -980,7 +980,7 @@ void d3d_SetSurfacePalette(DDSURFACEDESC2 *desc, LPDIRECTDRAWSURFACE4 surf,
       D3DCHECK(dd_DD->lpVtbl->CreatePalette(dd_DD, DDPCAPS_8BIT | DDPCAPS_ALLOW256 | DDPCAPS_ALPHA, adw, &Palette, NULL));
       D3DCHECK(surf->lpVtbl->SetPalette(surf, Palette));
       /* clang-format on */
-      dd_Ref = Palette->lpVtbl->Release(Palette);
+      ddvesa_RefCount = Palette->lpVtbl->Release(Palette);
     }
     while (surf) {
       /* clang-format off */
@@ -1019,11 +1019,11 @@ void d3d_CreateTexture(DWORD size, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf
     int m;
 
     if (*surf) {
-        dd_Ref = (*surf)->lpVtbl->Release(*surf);
+        ddvesa_RefCount = (*surf)->lpVtbl->Release(*surf);
         *surf = 0;
     }
     if (*surftext) {
-        dd_Ref = (*surftext)->lpVtbl->Release(*surftext);
+        ddvesa_RefCount = (*surftext)->lpVtbl->Release(*surftext);
         *surftext = 0;
     }
     if (!d3d_Mipmaps)

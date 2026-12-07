@@ -49,7 +49,7 @@ extern unsigned char d3_MipSkip;
 #define d3_TexFormat16Bpp d3d_UsedTexFormat.bpp2 /* 0xfe79e8 */
 #define d3_TexFormat16 d3d_UsedTexFormat.pf2     /* 0xfe79ec */
 #define d3_TexFormatsSame d3d_UsedTexFormat.same /* 0xfe7a0d */
-extern ULONG dd_Ref; /* 0x146356c, result of the last Release (dd_vesa.c) */
+extern ULONG ddvesa_RefCount; /* 0x146356c, result of the last Release (dd_vesa.c) */
 extern char ts_PathBuf[256];
 extern const float d3_ScrollSpeed[15];
 extern const unsigned int d3_AnimDiv[11];

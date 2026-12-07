@@ -35,7 +35,7 @@ extern D3DTEXFMTCTX d3d_UsedTexFormat;
 #include "err.h"
 #include "mem.h"
 #include "ts_texture.h"
-extern char dd_RBits, dd_GBits, dd_BBits;  /* 0x1463570, 0x1463580, 0x1464fbd, @original why: d3d_EnumTextureFormatsCallback (byte-matched) sign-extends them (movsx) where dd_vesa.c defines and d3_engine.c reads them unsigned char; header drift, dd_vesa.h no longer declares them */
+extern char dd_BitsR, dd_cGBits, dd_BBitsVal;  /* 0x1463570, 0x1463580, 0x1464fbd, @original why: d3d_EnumTextureFormatsCallback (byte-matched) sign-extends them (movsx) where dd_vesa.c defines and d3_engine.c reads them unsigned char; header drift, dd_vesa.h no longer declares them */
 extern unsigned char d3_MipSkip;
 
 /* dcp unit split: the definitions of d3_d3d the functions of d3_scene use */

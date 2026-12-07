@@ -15,7 +15,7 @@
    0 disarms; the exe's CRT has no remove). A dump file is a 32 byte header of 8 little endian ints (width, height, bits per pixel, pitch in
    bytes, red / green / blue mask, tick) followed by height rows of pitch bytes. All state lives in the trigger
    file, so the dump code adds no functions or data; the lock is the surface's own
-   (dd_LockSurface would change dd_Pitch / dd_PitchPixels); a failed lock is noted in dump/lockfail.txt. */
+   (dd_LockSurface would change ddv_Pitch / dd_StridePixelsVal); a failed lock is noted in dump/lockfail.txt. */
 /* a trace line appended to dump/trace.txt: REA_DUMP_TRACE((rd_f, "fmt", args...)) */
 #define REA_DUMP_TRACE(args)                                                   \
   {                                                                            \

@@ -5,7 +5,7 @@
 #include <windows.h> /* Win32 types */
 #include <d3d.h>     /* Direct3D / DirectDraw types */
 
-/* dd_Mode: how the frame gets to the screen */
+/* ddvesa_Mode_val: how the frame gets to the screen */
 #define DD_GDI 0 /* DIB section blitted with BitBlt */
 #define DD_WINDOW                                                              \
   1 /* windowed DirectDraw, back buffer blitted to the front buffer */
@@ -15,7 +15,7 @@
 #define DD_FULLMEM 4    /* same with dd_MemBuff */
 
 typedef struct
-    DDDEVICE {   /* 0x214 bytes, one per DirectDraw driver, 8 at dd_Devices */
+    DDDEVICE {   /* 0x214 bytes, one per DirectDraw driver, 8 at dd_Devices_ay7 */
   GUID *guid;    /* NULL = primary display driver, else &guiddata */
   GUID guiddata; /* 0x04 */
   char desc[0x100]; /* 0x14 */
@@ -56,7 +56,7 @@ typedef struct
 } D3DCARDINFO;
 
 typedef struct
-    D3DCARD { /* 0x338 bytes, one Direct3D device: 8 at d3d_Devices (d3d_EnumDeviceCallback),
+    D3DCARD { /* 0x338 bytes, one Direct3D device: 8 at d3d_DevsTbl (d3d_EnumDeviceCallback),
                  the one in use copied to d3d_UsedCard (d3_d3d.c) */
   GUID Guid; /* the name the D3DCHECK texts leak ("&d3d_UsedCard.Guid") */
   char desc[0x100];   /* 0x010 */

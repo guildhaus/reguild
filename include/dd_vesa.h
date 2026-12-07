@@ -31,45 +31,45 @@ extern char dd_Has800x600;   /* 0x631225 */
 extern char dd_Has1024x768;  /* 0x631226 */
 extern char dd_Has1152x864;  /* 0x631227 */
 
-extern int dd_BytesPerPixel;    /* 0x1463568 */
-extern ULONG dd_Ref;            /* 0x146356c, result of the last Release */
+extern int ddv_BytesPerPixel;    /* 0x1463568 */
+extern ULONG ddvesa_RefCount;            /* 0x146356c, result of the last Release */
 extern HWND dd_Window;          /* 0x1463574 */
-extern unsigned char dd_GShift; /* 0x1463578 */
-extern unsigned char dd_RShift; /* 0x1463579 */
-extern int dd_LockPitch;        /* 0x146357c */
+extern unsigned char dd_bGShift; /* 0x1463578 */
+extern unsigned char dd_ShiftR; /* 0x1463579 */
+extern int dd_LockPitch_val;        /* 0x146357c */
 #ifndef DATA_VIEWS_H
-extern unsigned char dd_GLoss; /* 0x1463581 */
+extern unsigned char dd_GLoss_abi2; /* 0x1463581 */
 #endif
 extern void *dd_MemBuff;      /* 0x1463584 */
-extern int dd_Pitch;          /* 0x1463588, of dd_Surface in bytes */
-extern int dd_MemSize;        /* 0x146358c */
-extern void *dd_Surface;      /* 0x1463590, locked drawing surface */
-extern int dd_Height;         /* 0x1463594 */
-extern int dd_Width;          /* 0x1463598 */
-extern unsigned int dd_BMask; /* 0x146359c */
-extern void *dd_MemBottom;    /* 0x14635a0, last row of a bottom-up DIB */
+extern int ddv_Pitch;          /* 0x1463588, of dd_lpSurface in bytes */
+extern int ddv_MemSz;        /* 0x146358c */
+extern void *dd_lpSurface;      /* 0x1463590, locked drawing surface */
+extern int dd_HVal;         /* 0x1463594 */
+extern int dd_WVar;          /* 0x1463598 */
+extern unsigned int dd_BMaskVar; /* 0x146359c */
+extern void *dd_BottomMem;    /* 0x14635a0, last row of a bottom-up DIB */
 extern unsigned int
     dd_PixelFormat; /* 0x14635a4, colour format code 888 - RLoss*100 - GLoss*10 - BLoss (888 / 565 / 555) */
-extern unsigned int dd_ColorBitMask;      /* 0x14635a8 */
-extern int dd_Mode;                       /* 0x14635ac, DD_GDI.. */
-extern int dd_NumDevices;                 /* 0x14635b0 */
-extern RECT dd_ClipRect;                  /* 0x14635c0 */
-extern D3DCARD d3d_Devices[8];            /* 0x14635e0 */
-extern int dd_LockBytes;                  /* 0x1464fa0 */
-extern unsigned int dd_RMask;             /* 0x1464fa4 */
-extern int d3d_NumDevices;                /* 0x1464fa8 */
-extern int dd_MemPitch;                   /* 0x1464fac */
-extern unsigned int dd_GMask;             /* 0x1464fb0 */
-extern int dd_LockBits;                   /* 0x1464fb4 */
-extern unsigned int dd_ColorBitMaskDword; /* 0x1464fb8 */
-extern unsigned char dd_BShift;           /* 0x1464fbc */
-extern int dd_SurfaceFlags;               /* 0x1464fc0 */
-extern unsigned char dd_BLoss;            /* 0x1464fc4 */
-extern HBITMAP dd_Bitmap;                 /* 0x14650e0 */
-extern unsigned char dd_RLoss;            /* 0x14650e4 */
-extern DDDEVICE dd_Devices[8];            /* 0x1465100 */
-extern char dd_KeyCodes[0x100]; /* 0x1464fe0, passed to d3_InitKeyCodes */
-extern int dd_PitchPixels;      /* 0x14661a0 */
+extern unsigned int dd_BitMaskColor;      /* 0x14635a8 */
+extern int ddvesa_Mode_val;                       /* 0x14635ac, DD_GDI.. */
+extern int dd_NumberDevices;                 /* 0x14635b0 */
+extern RECT ddv_ClipRectData;                  /* 0x14635c0 */
+extern D3DCARD d3d_DevsTbl[8];            /* 0x14635e0 */
+extern int dd_LockedBytesVar;                  /* 0x1464fa0 */
+extern unsigned int dd_dwRMask;             /* 0x1464fa4 */
+extern int d3d_NumDevs_cnt;                /* 0x1464fa8 */
+extern int dd_MemoryPitch;                   /* 0x1464fac */
+extern unsigned int ddvesa_MaskG;             /* 0x1464fb0 */
+extern int ddv_LockedFlags;                   /* 0x1464fb4 */
+extern unsigned int ddv_DwordMaskBitColor; /* 0x1464fb8 */
+extern unsigned char dd_bShiftB;           /* 0x1464fbc */
+extern int dd_FlagsSurf;               /* 0x1464fc0 */
+extern unsigned char ddv_BLoss;            /* 0x1464fc4 */
+extern HBITMAP ddvesa_Bmp;                 /* 0x14650e0 */
+extern unsigned char dd_RLoss_apu7;            /* 0x14650e4 */
+extern DDDEVICE dd_Devices_ay7[8];            /* 0x1465100 */
+extern char ddvesa_KeyCodes_tbl[0x100]; /* 0x1464fe0, passed to d3_InitKeyCodes */
+extern int dd_StridePixelsVal;      /* 0x14661a0 */
 
 /* outside this file */
 void d3_InitKeyCodes(unsigned char *p); /* 0x418ce0 */

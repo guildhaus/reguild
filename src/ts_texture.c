@@ -54,7 +54,7 @@ extern unsigned char d3_MipSkip;
 #define d3_TexFormat16Bpp d3d_UsedTexFormat.bpp2 /* 0xfe79e8 */
 #define d3_TexFormat16 d3d_UsedTexFormat.pf2     /* 0xfe79ec */
 #define d3_TexFormatsSame d3d_UsedTexFormat.same /* 0xfe7a0d */
-extern ULONG dd_Ref; /* 0x146356c, result of the last Release (dd_vesa.c) */
+extern ULONG ddvesa_RefCount; /* 0x146356c, result of the last Release (dd_vesa.c) */
 char ts_PathBuf[256] = {0}; /* 0x633e00 */
 /* 0x5ebc20 holds VC6's pooled double 0.0001f (d3sm_Pick's `fabs(..) < 0.0001f`); the two tables follow it */
 const float
@@ -136,11 +136,11 @@ void ts_FreeCache(void) {
     for (i = 0, sce = ts_Cache; i < ts_CacheSize; i++, sce++) {
       if (sce->size > 0) {
         if (sce->d3dtex) {
-          dd_Ref = sce->d3dtex->lpVtbl->Release(sce->d3dtex);
+          ddvesa_RefCount = sce->d3dtex->lpVtbl->Release(sce->d3dtex);
           sce->d3dtex = 0;
         }
         if (sce->surf) {
-          dd_Ref = sce->surf->lpVtbl->Release(sce->surf);
+          ddvesa_RefCount = sce->surf->lpVtbl->Release(sce->surf);
           sce->surf = 0;
         }
         sce->size = 0;
@@ -158,11 +158,11 @@ void ts_FreeCache(void) {
 void ts_CacheStore(TSCACHE *sce, TSTEXTURE *tex) {
   if (sce->size > 0) {
     if (sce->d3dtex) {
-      dd_Ref = sce->d3dtex->lpVtbl->Release(sce->d3dtex);
+      ddvesa_RefCount = sce->d3dtex->lpVtbl->Release(sce->d3dtex);
       sce->d3dtex = 0;
     }
     if (sce->surf) {
-      dd_Ref = sce->surf->lpVtbl->Release(sce->surf);
+      ddvesa_RefCount = sce->surf->lpVtbl->Release(sce->surf);
       sce->surf = 0;
     }
   }
@@ -202,11 +202,11 @@ void ts_CacheRelease(TSTEXTURE *tex) {
       return;
     }
     if (tex->d3dtex) {
-      dd_Ref = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
+      ddvesa_RefCount = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
       tex->d3dtex = 0;
     }
     if (tex->surf) {
-      dd_Ref = tex->surf->lpVtbl->Release(tex->surf);
+      ddvesa_RefCount = tex->surf->lpVtbl->Release(tex->surf);
       tex->surf = 0;
     }
   } else {
@@ -313,11 +313,11 @@ void tex_Free(TSTEXTURE *tex) {
     tex->surf = 0;
   } else {
     if (tex->d3dtex) {
-      dd_Ref = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
+      ddvesa_RefCount = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
       tex->d3dtex = 0;
     }
     if (tex->surf) {
-      dd_Ref = tex->surf->lpVtbl->Release(tex->surf);
+      ddvesa_RefCount = tex->surf->lpVtbl->Release(tex->surf);
       tex->surf = 0;
     }
   }
@@ -842,11 +842,11 @@ void tex_Reload(TSTEXTURE *tex, char keep) {
     if (tex->surf && !keep)
       goto done;
     if (tex->surf) {
-      dd_Ref = tex->surf->lpVtbl->Release(tex->surf);
+      ddvesa_RefCount = tex->surf->lpVtbl->Release(tex->surf);
       tex->surf = 0;
     }
     if (tex->d3dtex) {
-      dd_Ref = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
+      ddvesa_RefCount = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
       tex->d3dtex = 0;
     }
     if (keep && tex->data) {
@@ -871,11 +871,11 @@ void tex_Reload(TSTEXTURE *tex, char keep) {
     if (!tex->surf && !tex->d3dtex && tex->data && !keep)
       goto done;
     if (tex->surf) {
-      dd_Ref = tex->surf->lpVtbl->Release(tex->surf);
+      ddvesa_RefCount = tex->surf->lpVtbl->Release(tex->surf);
       tex->surf = 0;
     }
     if (tex->d3dtex) {
-      dd_Ref = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
+      ddvesa_RefCount = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
       tex->d3dtex = 0;
     }
     if (!keep && tex->data)
@@ -927,11 +927,11 @@ void tex_ReloadAll(char keep, void (*cb)(int, int, int)) {
 char tex_Unload(TSTEXTURE *tex) {
   if (tex && d3_Hardware && !tex->alias) {
     if (tex->surf) {
-      dd_Ref = tex->surf->lpVtbl->Release(tex->surf);
+      ddvesa_RefCount = tex->surf->lpVtbl->Release(tex->surf);
       tex->surf = 0;
     }
     if (tex->d3dtex) {
-      dd_Ref = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
+      ddvesa_RefCount = tex->d3dtex->lpVtbl->Release(tex->d3dtex);
       tex->d3dtex = 0;
     }
     if (tex->mask && tex->name[0] != '*')
