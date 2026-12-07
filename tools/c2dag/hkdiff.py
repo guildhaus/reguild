@@ -34,6 +34,10 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           k-th distinct instruction with opcode op (hex) at source line `line` is one lower
                           while it has two unassigned uses and fewer than two defs: shows what the code would
                           be if one of the two operands were a memory operand (no mark at total 6).
+  C2CNTADD=op@line:k[:d]  the opposite: that instruction counts d (default 1) more at every assignment that looks
+                          at it (an earlier pressure mark there); `*@lo-hi:0:d` = any op in a line range, every
+                          instance; a comma list of specs. The line is the IL line (source line minus the
+                          function's first line, as C2TRACE_CNT prints it).
   C2TRACE_CNT=op[@line]   prints that count per assignment: `T   CNT op .. total T of N regs R temps P defs D
                           uses U marked M` and one `T     use kK NAME ..` line per counted operand.
   C2TRACE_IDS / C2TRACE_IDSV / C2TRACE_LOADS / C2TRACE_INS / C2TRACE_SITE ...: extra trace lines, see c2trace.c.

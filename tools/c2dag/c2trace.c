@@ -357,6 +357,36 @@ static void __cdecl hCnt(unsigned long *r)
             if (i + 1 == atoi(strchr(hs, ':') + 1) && (long)sp[0x24 / 4] == 2 && (long)sp[0x14 / 4] < 2) r[8] -= 1;
         }
     }
+    {   /* C2CNTADD=op@line:k[:delta]  the k-th distinct instruction of that op and line counts delta (default 1) more:
+           what the allocation would be if that instruction had one more unassigned register operand (an earlier
+           pressure mark there) */
+        const char *ha = getenv("C2CNTADD");
+        /* also `*@lo-hi:0:delta` (any op, a line range, every instance) and a comma list of specs; the delta counts at
+           every assignment that looks at the instruction, not at one assignment only */
+        if (ha && trOn() && !IsBadReadPtr(t, 0x24)) {
+            static void *seen2[256]; static int ns2 = 0; static void *lf2 = 0; void *cf2 = *(void **)((char *)real + 0xad730);
+            const char *p = ha; int i, ln = (int)*(short *)((char *)t + 0x10);
+            if (cf2 != lf2) { ns2 = 0; lf2 = cf2; }
+            while (p && *p) {
+                const char *at = strchr(p, '@'), *c1 = at ? strchr(at, ':') : 0, *c2 = c1 ? strchr(c1 + 1, ':') : 0;
+                const char *nx = strchr(p, ','); int lo, hi, kk, any = (*p == '*');
+                if (!at || !c1 || (nx && c1 > nx)) break;
+                if (c2 && nx && c2 > nx) c2 = 0;
+                lo = hi = atoi(at + 1);
+                { const char *d = strchr(at + 1, '-'); if (d && d < c1) hi = atoi(d + 1); }
+                kk = atoi(c1 + 1);
+                if ((any || U32(t, 4) == strtoul(p, 0, 16)) && ln >= lo && ln <= hi) {
+                    if (kk == 0) r[8] += c2 ? atoi(c2 + 1) : 1;
+                    else {
+                        for (i = 0; i < ns2 && seen2[i] != t; i++) ;
+                        if (i == ns2 && ns2 < 256) seen2[ns2++] = t;
+                        if (i + 1 == kk) r[8] += c2 ? atoi(c2 + 1) : 1;
+                    }
+                }
+                p = nx ? nx + 1 : 0;
+            }
+        }
+    }
     if (!trOn() || !h || IsBadReadPtr(t, 0x24)) return;
     if (U32(t, 4) != strtoul(h, 0, 16)) return;
     if (strchr(h, '@') && atoi(strchr(h, '@') + 1) != (int)*(short *)((char *)t + 0x10)) return;
@@ -1166,7 +1196,7 @@ static void install(void)
                         { static const unsigned char tw[] = { 0xf6, 0x43, 0x09, 0x01, 0x8b, 0x53, 0x0c }; midhook(0x30789, 7, hKeyWalk, tw); } }
                     if (getenv("C2TRACE_DEL")) { static const unsigned char td[] = { 0x8b, 0x41, 0x0c, 0x8b, 0x11 }; midhook(0x2ae5, 5, hDel, td); }
                     if (!getenv("C2TRACE_LITE")) midhook(0x44000, 6, hMark, t6);
-                    if (getenv("C2TRACE_CNT") || getenv("C2CNTSUB")) { static const unsigned char tq[] = { 0x3b, 0xc5, 0x89, 0x4c, 0x24, 0x58 }; midhook(0x9490, 6, hCnt, tq); }
+                    if (getenv("C2TRACE_CNT") || getenv("C2CNTSUB") || getenv("C2CNTADD")) { static const unsigned char tq[] = { 0x3b, 0xc5, 0x89, 0x4c, 0x24, 0x58 }; midhook(0x9490, 6, hCnt, tq); }
                     midhook(0x8a6e, 6, hIns, t7);
                     if (!getenv("C2TRACE_LITE")) midhook(0x7496c, 6, hFwd, t8);
                     if (!getenv("C2TRACE_LITE")) midhook(0x6fe32, 5, hFe32, t9);

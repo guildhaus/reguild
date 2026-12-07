@@ -5952,6 +5952,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   records from the stack between the two (d3anim_CreateMorphAnim: a patch that drops exactly 3, or 8, records
   between the pass-1 frees and the bone-loop split gives the original's listing; no priority patch and no
   text found does): the original's IL at allocation held a split or candidates ours does not have. Open.
+  Read the exact condition from a simulation of the stack instead of from single patches
+  (`tools/c2dag/c2stack.py RAW HEAD K...`): replay CNEW / CFREE of the `C2TRACE_IDS=1` trace up to the split,
+  hand the stack to the members in creation order for every drop count k, and compare which order relations hold for the k that are byte and fail for the others (here k = 3
+  and 8 of 0..10: new id(dmesh) < new id(mesh) for the reload pair AND new id of one bone-loop temp below
+  another's, which is the order of their two spill slots). That shows which histories can work at all: a
+  second pressure split of the SAME set turns the reload pair and the slot pair together (no route); an
+  earlier split that holds the two reloaded values but not the loop's temps turns only the pair (hack:
+  `C2CNTADD=op@line:k:delta`, one instruction counts more for the pressure mark; here it fixes the pair and
+  moves the scratch register of the loop it marks); a split with pieces minus candidates = the needed drop
+  does it without a second reversal.
   Which split keeps a list and which rebuilds it (`C2TRACE_LOADS=1`): a pressure split only renames the records,
   the LOADs keep their places in every list; a ONE-BY-ONE split (the bulk split with a set of fewer than 3, or
   a function of fewer than 100 blocks: FUN_107453f8) deletes the candidate's LOADs and re-creates them at the
