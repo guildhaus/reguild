@@ -11,6 +11,7 @@
 #include <strmif.h>
 #include <control.h>
 #include <evcode.h>
+#include <uuids.h>
 #include "mov.h"
 
 
@@ -113,7 +114,7 @@ int mov_Open(char *file, HWND hwnd, HINSTANCE hinst, int x, int y, int w, int h,
         strcpy(m->file, file);
         m->hwnd = hwnd;
         m->flags = flags;
-        if (FAILED(CoCreateInstance(&CLSID_FilgraphManager, NULL,
+        if (FAILED(CoCreateInstance(&CLSID_FilterGraph, NULL,
                                     CLSCTX_INPROC_SERVER, &IID_IGraphBuilder,
                                     (void **)&m->graph))) {
           mov_Release(m);
