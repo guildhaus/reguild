@@ -1193,3 +1193,59 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   (ours puts 1.0 before 0.0, the original 0.0 before 19.9049 / 93.x / 1.0) is only checkable with them.
 - **State at s22's end**: .text 496 (sv_HandleSelectionMouse 489 incl. relocations, d3anim_CreateMorphAnim 4,
   d3sndw_Update's zero 3), .rdata / .data / .rsrc 0, headers 334. ICF survivor_differs=0, commons gaps 0 moved 0.
+
+### Whole-exe: s23 (d3sndw_Update 0.0f)
+
+- **Result (byte in the built object)**: `(d3sndw_Vol[type] * 0.0f) / (..)` with the literal, plus `int nfound = 0;`
+  at the declaration (a dead initializer, no code; the `nfound = 0;` before the probe stays). The fmul binds
+  `__real@00000000` (0x5eb788, ch.obj's copy), the static `d3sndw_Zero` is gone; 0x631144 is the alignment hole
+  between d3sndw_N (unsigned short, 0x631140) and the 8-aligned d3sndw_Snd (0x631148) again, so .bss keeps its
+  extent with nothing there. .text 496 -> 493 (sv_HandleSelectionMouse 489, d3anim_CreateMorphAnim 4), .rdata /
+  .data / .rsrc 0, headers 334; ICF survivor_differs=0, commons gaps=0 moved=0, every d3_snd function byte.
+- **The 4 bytes**: the probe loop's latch reloads two split pieces, original `mov eax,[k]` / `mov ebp,[esp+0x18]`
+  (nfound) / `inc eax` / `mov esi,[esp+0x50]` (found[1].pan); every literal form had esi first, then ebp (`8b 74 24
+  50` and `8b 6c 24 18` swapped around the `inc`, the scheduler's order of the two LOADs).
+- **Mechanism** (`C2TRACE_IDS=1 c2trace.py --raw`, the CNEW / CFREE lines; static, literal, double literal and
+  int-store forms compared):
+  1. The two reloads at one edge follow the candidate record ids of their pieces (here the larger id first), and
+     records come from a LIFO free stack ("Two reloads of callee-saved values", vc6-matching.md). The pieces in
+     question are made by the bulk split after d3sndw_Type takes ebx; they pop the stack in ascending old id.
+  2. A float constant is an allocation candidate only when its weighted reference count (1 << loop depth per
+     reference) reaches 2. `dir.y = 0.0f` alone is one reference (an immediate store of the constant's bits; no
+     candidate, the peephole then uses the zero register esi); the fmul alone is one reference too (int store of
+     dir.y + literal: no record for `__real@00000000`). Both together make it a candidate that is live from
+     dir.y to the fmul, across d3_Normalize and map_Region; a float candidate cannot live in a register across
+     a call, so pass 0 splits it at both (SPLITMARK `extra{ _dist __real@00000000 }` at both calls): two extra
+     pieces (CNEW 39, 38).
+  3. Pass 0's pieces pop the stack left by the freed float locals: seven records on top (the batch `e c 5 2c 14
+     13 25`), below them 0x39 0x38 0x37 (three float fields first used in the k loop). The static form pops seven
+     (dist x2, the five other float constants) and stays inside the batch; the literal pops nine and takes 0x39 /
+     0x38, frees them again right above the record of the 63.0f constant, and the later split hands 0x38 to
+     found[1].pan's piece (static: 0xe) while nfound's piece keeps the batch's fourth record (0x2c; static 0x2a).
+     0x38 > 0x2c: the order flips.
+  4. Why no declaration set helped: the single-use frees are a hash walk over symbol ordinals, which only
+     permutes the seven-record batch; the two extra pops always reach below it, so found[1].pan's piece is
+     always 0x38 / 0x39 and nfound's is always one of the seven (all smaller). (Read from the stack model, not re-measured per set.) 170 headers, 512 typedef shifts and
+     307 declaration moves were all the control's code for that reason. The double literal `0.0` has the
+     original's latch (a real8 constant with one reference is no candidate) but `fmul qword`.
+  5. The fix moves nfound instead: the webs are created in order of first assignment, so `int nfound = 0;`
+     makes nfound the first local web (record 5 instead of 0x10; the three float fields before it move to c / e
+     / f). The split re-creates its pieces among the constants (0x53, 0x52) and nfound's 0x52 stays above
+     found[1].pan's 0x38: the original's order. Any initializer value works (0, -1, 1: the store is dead and
+     deleted); a statement `nfound = 0;` before the first `if` is the same code.
+- **Search that found it**: a dead-initializer sweep on the literal form (every scalar local with 0 / -1 / 1 or
+  0.0f / 1.0f, the struct locals with `= {0}`: 53 variants, 1.3 s in one `dcp try`): only nfound gives byte, every
+  other scalar is the literal's code, the out-parameters and structs change the frame. flip.py on the literal
+  base (821 mutants, 51 s, --want the latch order plus `fmul DWORD PTR __real@00000000`) showed the lever class
+  first: one more float-constant candidate (`1.0f -> 2.0f` in one of its uses, `0.0005f -> 1.0005f`) or another
+  `k` start turns the latch, i.e. anything that moves the record stack by the right amount.
+- **Ruled out on the way** (all on the literal): spellings of the zero (`0.0`, `0.`, `0e0f`, `0.0L`, `(float)0`,
+  `-0.0f`, `0.0f * 0.0f`, `(0.0f + 0.0f)`, `(39.37f - 39.37f)`, `(dist - dist)`, `(float)(nfound * nfound)`,
+  operand order: C1 / the optimizer fold all float forms to the same constant reference before allocation; the
+  double forms give `fmul qword`); forms of `dir.y = 0.0f` (`= 0`, `= 0.0`, casts, `dir.v.y`, through a float
+  pointer: the same code; through an int / pointer lvalue or memset: the latch is right but the store takes
+  ebx, the general zero, instead of esi); memset / chained clears of dir (stores stay, no dead-store removal
+  on an address-taken struct). The parentheses are part of the form: `Vol * 0.0f / (..)` without them moves the
+  `mov [esp+0x14],eax` across the fdivp (2 ins).
+- **Rule for the next reload-order hunk**: run the dead-initializer sweep (one `dcp try`) before any header or
+  typedef sweep; and when a constant gains a second reference across calls, expect two more pass-0 pieces.

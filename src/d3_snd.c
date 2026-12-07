@@ -318,12 +318,6 @@ static int *d3sndw_Type = 0;  /* 0x631138, water type hit by each ray */
 static int *d3sndw_State =
     0; /* 0x63113c, per ray: 0 done, 1 searching, 2 hit, 3 ... */
 static unsigned short d3sndw_N = 0; /* 0x631140, number of rays */
-/* the 0.0f d3sndw_Update multiplies the camera region's volume by (its k * k, k = 0). The original's fmul reads
-   VC6's pooled 0.0f (0x5eb788); written as the literal VC6 swaps two reloads at the probe loop's latch (4 ins,
-   every literal form, s16 / s17 / s19), any float object in memory gives byte. As a file static here it takes
-   the alignment hole between d3sndw_N and the 8-aligned d3sndw_Snd (0x631144), so .bss keeps the original's
-   extent (as a function static it was 4 bytes after d3sndw_Scene and shifted everything behind it) */
-static float d3sndw_Zero = 0.0f;
 static D3SOUND d3sndw_Snd[2] = {0}; /* 0x631148 */
 
 /* 0x417ec0, allocates the water-ambience sine, type and state arrays and fills the sine table */
@@ -490,7 +484,11 @@ typedef struct D3SNDWHIT {
 void d3sndw_Update(void) {
   float dist;
   int slot;
-  int nfound;
+  /* @original nfound's initializer emits no code (it is set again before its first use); it makes nfound the
+     first local web, and that orders the two reloads at the probe loop's latch (nfound before found[1].pan)
+     once the 0.0f below is the literal: used twice (dir.y and the volume), the constant is a candidate that
+     is split at the two calls between its uses, and its two pieces shift the records the latch pieces get */
+  int nfound = 0;
   int k;
   int ground;
   D3VECTOR4 campos;
@@ -562,7 +560,7 @@ void d3sndw_Update(void) {
   } else {
     found[0].type = type;
     found[0].vol = (int)((d3sndw_Vol[type] -
-                          (d3sndw_Vol[type] * d3sndw_Zero) /
+                          (d3sndw_Vol[type] * 0.0f) /
                               (d3sndw_Range[type] * d3sndw_Range[type])) *
                          (2000 - ground) * 0.0005f);
     found[0].pan = 63;
