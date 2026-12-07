@@ -934,3 +934,26 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **Still different after the splits**: three ICF survivors (`dcp layout icf`: sv_ReturnZero's group keeps
   ai_BuyObjectApExec, ai_AlwaysTrue's keeps ai_UseGoodNoEffect, d3io_NoopCallback's keeps another); the survivor is
   LINK's unstable qsort over all code COMDATs, a function of the whole array, not of one boundary.
+- **Commons renamed into C1's bucket order (user decision, s17)**: 345 names in 57 of the 58 groups, so that inside
+  every group the names' C1 buckets ascend in the original's address order (`dcp data commons`: renames 360 -> 25,
+  gaps 0, moved 0). Method: per group a DP over strictly ascending buckets; per common the candidates are its own
+  name (cost 0) and sense-keeping variants (one or two synonyms from a curated table, word order, role words
+  _arr / _tbl / _ptr / _cnt / _idx / _val / Var / Rec, Hungarian prefixes of the 2001 Windows convention, the
+  owning unit's module prefix), cost 4 per rename plus 1..5 by kind; a random 2..4 letter suffix (cost 100) only when
+  the group has no other ascending solution. Names already in the sources are never taken; names ending in five hex
+  digits are avoided (Q2 reads them as placeholders: d2_ItemListSurface64 failed it). Applied with `dcp rename`
+  per batch of groups (no function's bytes or grade moved). Result: every common sits at a uniform offset from its
+  original address: +32 for the groups before sv (shot .. main: the .bss start, d3sndw_Update's static `zero` and
+  its alignment), +160 after sv (sv's group is still out of order: +128).
+  **Left**: sv's group (25 renames) is infeasible while sv_SelectionFlags, ai_SceneChars, sv_ClickedBuilding,
+  sv_ClickedItem and sv_SelectedChar keep their names: sv_HandleSelectionMouse (another session's) uses them.
+  **Random suffixes (30)**: he_TipOrder_gzu2, main_Family_gw7, main_PlatformNT_dx7, gm_StockBlocks_abu7,
+  gm_QueryDepth_gxu7, gm_Offers_xx7, ai_NEntries_pt7, d2_Views_jzo5, d3s_SpanRow_asu2, di_Main_hz6,
+  d3_TextureBytes_az7, d3s_CL_ps7, d3_ScreenW_ey6, d3_FovX_apu7, d3_ViewY_fz7, d3_ZScale_jsu7, d3_FogEnd2_ay6,
+  d3_Noise_aho5, d3_Scenes_afa5, d3_ViewX_py9, d3_UOfs_ati5, d3s_Dst16_py7, d3s_Area_kz7, d3_RadixSrc_tz8,
+  d3_ViewW_afi5, d3_DrawnVerts_ari3, dd_GLoss_abi2, dd_RLoss_apu7, dd_Devices_ay7, d3d_hr_ayu7 (d3_engine's group
+  of 78 needs nearly every bucket in order: 16 of them are there).
+- **Measured after splits and renames**: 2438 of 4655 functions at their original address (ICF survivors);
+  .text 995,837 / .rdata 2,709 / .data 10,548 differing bytes; Rich Utc12_2_C 157 = 157. The .text difference is
+  the shift after the first differing ICF survivor (sv_ReturnZero's group, 0x52a040) and the +32 / +160 common
+  offsets; .rdata is the GUID library order; .data the removed-function data and LIBC pointers into .rdata.
