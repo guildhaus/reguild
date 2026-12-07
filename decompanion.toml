@@ -17,8 +17,8 @@ cflags = ["/O2", "/Gy"]
 reason.compiler = "157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)"
 reason.linker = "157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)"
 reason.cflags = "157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)"
-archives = ["{toolchain.root}/VC98/Lib/DINPUT.LIB", "{dxsdk8}/lib/dxguid.lib", "{dxsdk8}/lib/strmiids.lib", "{toolchain.root}/VC98/Lib/LIBC.LIB"]
-reason.archives = "no MSVCRT import, single-threaded CRT: LIBC.LIB places 157 members against LIBCMT's 109; VC98/Lib/DINPUT.LIB places dilib2.obj at 0x5dd3e0..0x5de3e0 and dilib1.obj at 0x5de3e0..0x5de450; the GUIDs come from the DirectX 8.0 SDK (archive.org direct-x-8): its strmiids.lib holds one COMDAT section per GUID in exactly the original's order at 0x5eeee0..0x5eef50 (IGraphBuilder .. CLSID_FilterGraph; VC98's STRMIIDS.LIB gives another order), its dxguid.lib reproduces the 9 DirectX GUIDs at 0x5eee50..0x5eeee0 (the DX 6.1 SDK's holds all 391 in one section) Order DINPUT, dxguid, strmiids, LIBC: the GUID block lands before LIBC as at 0x5eee50 (improvement-reports/library-order-thunk-pass.md: the image-derived order is cyclic because LIBC pulls the KERNEL32 RtlUnwind thunk)."
+archives = ["{toolchain.root}/VC98/Lib/DINPUT.LIB", "{dxsdk81}/lib/dxguid.lib", "{dxsdk81}/lib/strmiids.lib", "{toolchain.root}/VC98/Lib/LIBC.LIB"]
+reason.archives = "no MSVCRT import, single-threaded CRT: LIBC.LIB places 157 members against LIBCMT's 109; VC98/Lib/DINPUT.LIB places dilib2.obj at 0x5dd3e0..0x5de3e0 and dilib1.obj at 0x5de3e0..0x5de450 (the original's dinput.lib was the DirectX 7.0(a) SDK's, Rich 19.9049 x3 + 0.0 x2: its long-format DirectInputCreateA thunk joins the /OPT:ICF array and changes a survivor, .text 496 -> 1.16M bytes, so VC98's stays; notes/vc6-data.md s27); the GUIDs come from the DirectX 8.1 SDK (archive.org dx81sdk_full, Microsoft-signed dx81sdk_full.exe, tools/toolchain/sdk_libs.py), the original's own (Rich 29.9178 dxguid, 28.9178 strmiids): its dxguid.lib reproduces the 9 DirectX GUIDs at 0x5eee50..0x5eeee0, its strmiids.obj gives the 7 GUIDs at 0x5eeee0..0x5eef50 in the image's order (dcp links the object in that order; DX 6.1's dxguid holds all 391 in one section, VC98's STRMIIDS.LIB another order). Order DINPUT, dxguid, strmiids, LIBC: the GUID block lands before LIBC as at 0x5eee50 (improvement-reports/library-order-thunk-pass.md: the image-derived order is cyclic because LIBC pulls the KERNEL32 RtlUnwind thunk)."
 resources = ["res/exe.rc"]
 reason.resources = "the image's .rsrc holds one icon group, GROUP_ICON 101 (ICON 1 32x32 and ICON 2 16x16, 16 colours), language 1031, resource directory time stamp 0; VC6 RC (Common/MSDev98/Bin) and the CVTRES LINK runs rebuild the 1288-byte block byte for byte, with the original's Rich CVTRES entry (tool 6, build 1735)"
 
@@ -38,8 +38,9 @@ reason = "Ghidra 12.1.4 headless drafts for the functions rea left without a sou
 root = "{msvc6}"
 reason.root = "157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)"
 include_dirs = ["{dxsdk6}/include"]
-lib_dirs = ["{dxsdk6}/lib"]
+lib_dirs = ["{psdk}/Lib", "{dxsdk81}/lib"]
 reason.include_dirs = "the game includes ddraw.h / dinput.h of the DirectX 6.1 SDK (rea config/build.toml dxsdk_root; dinput.lib tables at 0x5dd3e0 byte-equal its lib)"
+reason.lib_dirs = "the import libraries are the original's, found by name: {psdk}/Lib = the Platform SDK 5.2.3672.1 (Aug 2002, download.microsoft.com, Microsoft-signed cabs) x86 libs kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32: the image's 178 imports of these 7 DLLs carry exactly the libraries' hints (WS2_32: ordinals), and they carry the original's Rich entries exactly (LIB 7.10.2179 x13, user32 alone 7.10.2067 x2; the Feb 2003 PSDK 3790.0 and Nov 2002 3718.1 are all 2179 and miss 43 kernel32/user32 hints by 1..3); {dxsdk81}/lib = the DirectX 8.1 SDK's ddraw.lib (short, LIB 7.00.9210 x2 as the original, hints 7 / 11). They replace VC98's import libraries (19.8034 x17) and the hint-patched copies; LIB lists them first, so LIBC's /DEFAULTLIB:kernel32.lib opens the same file. tools/toolchain/sdk_libs.py fetches and checks them (README.md beside it: sources and sha256)"
 
 # Running a build (decompanion docs/run.md): `dcp run play`.
 [[variant]]
@@ -82,6 +83,7 @@ args = ["DIRECTWINDOW"]
 game = "C:/Program Files/GOG Galaxy/Games/The Guild Gold"   # the GOG install of The Guild Gold (GildeGold.exe)
 msvc6 = "C:/Tools/MSVC600-SP5PP-qsort"                      # Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044); LINK patched to VC6 LIBC qsort (tools/toolchain/README.md)
 dxsdk6 = "C:/Tools/DXSDK61"                                 # DirectX 6.1 SDK
-dxsdk8 = "C:/Tools/DXSDK8"                                  # DirectX 8.0 SDK
+dxsdk81 = "C:/Tools/DXSDK81"                                # DirectX 8.1 SDK libs (ddraw, dxguid, strmiids; tools/toolchain/sdk_libs.py)
+psdk = "C:/Tools/PSDK3672"                                  # Platform SDK 5.2.3672.1 (Aug 2002) x86 import libs (tools/toolchain/sdk_libs.py)
 ghidra = "C:/Tools/ghidra_12.1.4_PUBLIC"                    # optional: drafts (dcp setup)
 java = "C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot"  # optional: Ghidra's JDK 21

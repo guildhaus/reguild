@@ -1388,3 +1388,52 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   other. Then look for the candidate that takes the constant's last register inside the stretch (here b#2 in
   the loop) and check that no earlier region boundary (a value assigned before the first bulk split) keeps the
   constant's piece away from it.
+
+### Whole-exe: s27 (original SDK libraries)
+- **Which releases** (Rich ids and hints, each checked library against the image): the Platform SDK is **5.2.3672.1
+  (August 2002)**, not the Feb 2003 one. download.microsoft.com still serves the PSDK-FULL cab chains of 3672.1 (20
+  parts), 3718.1 (16) and 3790.0 (13, Feb 2003), all Authenticode-signed by Microsoft. Only 3672.1 fits: its x86
+  kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32 (setup\CoreSDK-common.2.0.cab) give all 178 of the image's
+  hints/ordinals, and are LIB 7.10.2179 except User32.Lib = 7.10.2067, which is exactly the original's 93.2179 x13 (6 x
+  descriptor + null thunk, kernel32's __NULL_IMPORT_DESCRIPTOR) + 93.2067 x2. 3718.1 and 3790.0 are all 2179, and
+  their kernel32 (NeedCurrentDirectoryForExePathA/W, Wow64EnableWow64FsRedirection added) and user32 (one export
+  fewer before RegisterClassA) miss 23 + 20 hints by 1..3. DirectX: **8.1** (dx81sdk_full.exe, archive.org item
+  dx81sdk_full, md5/sha1 as listed there, signed by Microsoft 2001): ddraw.lib short, LIB 7.00.9210 (25.9210 x2,
+  hints 7 / 11 = the image's), dxguid.lib 29.9178, strmiids.lib 28.9178. The original's **dinput.lib is DirectX
+  7.0(a)'s** (dx7adxf.exe, archive.org dx7adxf, signed; byte-equal to the DX 7.0 disc's): long-format members of
+  LINK 5.12.9049 (19.9049 x3 = DirectInputCreateA + descriptor + thunk) and c_dfDI* objects without a comp id
+  (0.0 x2). VC98's (19.8034, short), DX 6.1's (no comp ids at all), DX 8.0's (37.8755 / 28.8830) and DX 8.1's
+  (25.9210 / 28.9178) are not it. Sources, hashes and the setup: tools/toolchain/README.md, sdk_libs.py.
+- **mss32.lib**: VC6 LIB /DEF, LIB /DEF with objects and LINK /DLL all write short import members (tested, also
+  `name=internal`, `@n`, NONAME, DATA, CONSTANT): no VC6 tool run on a .def gives the long-format 4.8447 members the
+  Rich count (53) asks for. A long mss32.lib (s22's generator, 4.8447 per member) in scratch: Rich 4.8447 2 -> 35,
+  Import0 215 -> 184, but .text 496 -> 641,856 and .data 0 -> 544 (its 31 thunk COMDATs join the ICF array).
+- **Scratch links** (copy of link.rsp, the patched LINK, LIB = the PSDK first so LIBC's /DEFAULTLIB:kernel32.lib
+  opens the same file; scratch s27/measure.py):
+  | link | .text | .rdata | .data | headers | IAT at index | Rich entries differing |
+  |---|---:|---:|---:|---:|---:|---:|
+  | before (VC98 + hint-patched copies, dcp-built ddraw, DX 8.0 GUIDs) | 496 | 636 | 0 | 334 | 13/212 | 12 |
+  | + PSDK 3672.1 | 496 | 636 | 0 | 148 | 13/212 | 10 |
+  | + DX 8.1 ddraw, dxguid (= the new setup; strmiids 8.1 through dcp: same) | 496 | 636 | 0 | 313 | 13/212 | 7 |
+  | + DX 7.0a dinput.lib | 1,159,830 | 650 | 718 | 340 | 13/212 | 5 |
+  | + long mss32.lib (on the PSDK link) | 641,856 | 636 | 544 | 148 | 13/212 | - |
+  DX 8.1's strmiids.lib linked as is: .text 504 / .rdata 656 (its object's own section order); through dcp's
+  image-order object it equals DX 8.0's result, with its native 28.9178. Headers: the count depends on the Rich
+  entry count through e_lfanew (12 entries: 0x100, 14 and 15: 0x118 = the original's, 16: 0x120); 16 now because
+  VC98's DINPUT.LIB (19.8034 x2) remains next to the original's 15.
+- **Why the IAT order does not move**: LINK sorts the `.idata$5` / `.idata$4` contributions by module name in pull
+  order (s17), and the libraries change neither which imports are pulled nor their order. Short members of any LIB
+  version give the same contributions. The same 13 of 212 entries sit at the image's index, KERNEL32 0/88. The
+  original's array held more: the imports of its removed functions (Rich: 8 more PSDK imports, 20 more mss32
+  imports in long format), the long DirectInputCreateA, and long mss32 members. Those have to come from sources
+  (the removed functions); with them and the long libraries, ICF needs the whole original array too (s18/s22).
+- **Rich now** (dcp rich: 16 entries, 7 differ; before 17 / 12): exact 93.2179 x13, 93.2067 x2, 25.9210 x2,
+  29.9178 x1, 28.9178 x1; still off 12.7291 7/10 and 10.8047 133/136 (3 old-name CRT calls of removed functions),
+  0.0 3/2 (dcp's aliases.obj), 19.8034 2/0 + 19.9049 0/3 (dinput, above), 4.8447 2/53 (long mss32), 1.0 215/191
+  (= 191 + 31 mss32 + 1 DirectInputCreateA - 8 PSDK imports of removed functions).
+- **Project setup**: decompanion.toml `[paths] psdk = C:/Tools/PSDK3672`, `dxsdk81 = C:/Tools/DXSDK81` (dxsdk8
+  dropped), `[toolchain] lib_dirs = ["{psdk}/Lib", "{dxsdk81}/lib"]` (dcp takes each DLL's import library by name
+  from there, so no hint-patched copies or built ddraw.lib any more), archives dxguid / strmiids from {dxsdk81}. dcp
+  build: gate=ok, functions below byte 0, ICF survivor_differs 0, .text 496 / .rdata 636 / .data 0 / .rsrc 0 as
+  before. The installed dcp still builds mss32.lib from the image's imports. The decompanion checkout's
+  uncommitted "build from source" work drops that, and then needs an import_defs mss32.def.
