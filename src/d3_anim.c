@@ -19,7 +19,7 @@
 #include "mem.h"
 #include "ts_texture.h"
 #include "d3_pose.h"
-#include "d3_io_b.h" /* d3_LoadBinaryAnimStream: the reader of the animations this cache keeps */
+#include "d3_io_t.h" /* D3BGF: the meshes d3anim_CreateMorphAnim morphs between */
 
 extern D3ANIMDATA
     d3engine_First; /* 0xfc2580, list head; d3engine_First.next at 0xfc26e0 */
@@ -1108,6 +1108,30 @@ D3ANIMDATA *d3_FindAnim(char *name) {
       return a;
   return 0;
 }
+/* The copy of the morph frames' vertex arrays: bytes up to the next dword boundary, dwords, the rest
+   (inlined at its four calls; the original has no function for it). */
+static __inline void d3anim_Copy3(void *dst, void *src, int len) {
+  /* clang-format off */
+  __asm {
+    mov edi, dst
+    mov esi, src
+    mov ebx, len
+    lea ecx, [edi+edi*2]
+    and ecx, 3
+    sub ebx, ecx
+    jle tail
+    rep movsb
+    mov ecx, ebx
+    and ebx, 3
+    shr ecx, 2
+    rep movsd
+  tail:
+    add ecx, ebx
+    rep movsb
+  }
+  /* clang-format on */
+}
+
 /* 0x433f80, creates a two-frame morph animation from frame (of mesh) to dframe, or to the shape of dmesh;
    bone transforms are matched by name. For a target mesh the packed (byte) positions are rebuilt: the per-vertex
    differences go to a temporary array, their bounding box (mn / mx, D3VECTOR4 as in the original's frame) gives
@@ -1138,14 +1162,14 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
     if (frame->pos) {
       a->frames[0].pos = mem_Alloc(a->nverts * sizeof(D3VECTOR),
                                    "d3_anim:CreateMorphAnimPoints0");
-      D3ANIM_COPY3(a->frames[0].pos, frame->pos, a->nverts * sizeof(D3VECTOR));
+      d3anim_Copy3(a->frames[0].pos, frame->pos, a->nverts * sizeof(D3VECTOR));
       a->frames[1].pos = mem_Alloc(a->nverts * sizeof(D3VECTOR),
                                    "d3_anim:CreateMorphAnimPoints1");
     }
     if (frame->packed) {
       a->frames[0].packed =
           mem_Alloc(a->nverts * 3, "d3_anim:CreateMorphAnimWPoints0");
-      D3ANIM_COPY3(a->frames[0].packed, frame->packed, a->nverts * 3);
+      d3anim_Copy3(a->frames[0].packed, frame->packed, a->nverts * 3);
       a->frames[0].base.x = frame->base.x;
       a->frames[0].base.y = frame->base.y;
       a->frames[0].base.z = frame->base.z;
@@ -1158,10 +1182,10 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
     a->frames[1].time = n;
     a->frames[1].count = count;
     /* @original: this disabled block is ours, not the original's text (user-approved). It leaves no code;
-       its 15 lines only raise the function's C1 expression temporaries from 28 to 31 blocks of 32 ids
-       (31..34 work), so that the optimizer's ids cross the 0x400 wrap of the operand-sort hash and the six
-       stores of the attach loop below come out [frames + index] (base first) as in the original. No real
-       construct with that effect was found. */
+       its lines (13..24 work) only raise the function's count of C1 expression temporaries, so that the
+       optimizer's ids cross the 0x400 wrap of the operand-sort hash and the six stores of the attach loop
+       below come out [frames + index] (base first) as in the original. No real construct with that effect
+       was found. */
     if (0) {
       a->frames[1].bone[0].pos.x = frame->bone[0].pos.x;
       a->frames[1].bone[0].pos.y = frame->bone[0].pos.y;
@@ -1219,7 +1243,6 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
       if (frame->packed) {
         D3VECTOR4 *tmp;
         D3VECTOR4 mn, mx, d, v;
-        float z;
 
         tmp = mem_Alloc(a->nverts * sizeof(D3VECTOR4),
                         "d3_anim:CreateMorph(TempWPoints)");
@@ -1232,13 +1255,13 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
         for (i = 0; i < a->nverts; i++) {
           tmp[i].x = dmesh->vtx[i].x - mesh->vtx[i].x;
           tmp[i].y = dmesh->vtx[i].y - mesh->vtx[i].y;
-          tmp[i].z = (z = dmesh->vtx[i].z - mesh->vtx[i].z);
+          tmp[i].z = dmesh->vtx[i].z - mesh->vtx[i].z;
           mn.x = min(mn.x, tmp[i].x);
           mn.y = min(mn.y, tmp[i].y);
-          mn.z = min(mn.z, z);
+          mn.z = min(mn.z, tmp[i].z);
           mx.x = max(mx.x, tmp[i].x);
           mx.y = max(mx.y, tmp[i].y);
-          mx.z = max(mx.z, z);
+          mx.z = max(mx.z, tmp[i].z);
         }
         d.x = mx.x - mn.x;
         a->frames[1].base.x = mn.x;
@@ -1281,10 +1304,10 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
       a->frames[1].turn.y = dframe->turn.y;
       a->frames[1].turn.z = dframe->turn.z;
       if (frame->pos)
-        D3ANIM_COPY3(a->frames[1].pos, dframe->pos,
+        d3anim_Copy3(a->frames[1].pos, dframe->pos,
                      a->nverts * sizeof(D3VECTOR));
       if (frame->packed) {
-        D3ANIM_COPY3(a->frames[1].packed, dframe->packed, a->nverts * 3);
+        d3anim_Copy3(a->frames[1].packed, dframe->packed, a->nverts * 3);
         a->frames[1].base.x = dframe->base.x;
         a->frames[1].base.y = dframe->base.y;
         a->frames[1].base.z = dframe->base.z;

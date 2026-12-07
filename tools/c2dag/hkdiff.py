@@ -28,6 +28,9 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           earlier instruction with opcode back (hex).
   C2POP=name:k[:nth], C2POPAT=...  drop k records from the candidate free stack at the nth ASSIGN of name (reload
                           order / record ids).
+  C2STK=N:i0.i1.i2..,..   after the Nth record creation of the function relink the top K records of the candidate
+                          free stack: the new order from the top is old[i0], old[i1], ..; an index left out
+                          drops that record (`149:1.0` swaps the top two): which piece needs which record id.
   C2BLOCKS=N              the block count the bulk split (hBulk) tests: below 100 every set is split one by one
                           instead of by region (shows whether the original's function had regions at all).
   C2CNTSUB=op@line:k      the pressure count (FUN_10708af7: live registers + block temps + max(defs, uses)) of the

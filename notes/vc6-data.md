@@ -1281,3 +1281,50 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   different temp registers per arm and do not vanish (300+ ins). Arms that are calls are never merged.
 - **A float 0.0f store through an int or float lvalue cast gives no `__real@` record** (trace identical to the
   control), so it cannot be used to move the record stack.
+
+### Whole-exe: s25 (d3anim_CreateMorphAnim)
+
+- **Result (byte in the built object)**: three changes together, none adds code. (1) no local `z` in the packed
+  block: `tmp[i].z = dmesh->vtx[i].z - mesh->vtx[i].z;` and `min / max(.., tmp[i].z)` (the compiler forwards the
+  stored value itself: same `fst [ebp+0x10]`); (2) the vertex copy as `static __inline void d3anim_Copy3(void
+  *dst, void *src, int len) { __asm {..} }` above the function instead of the D3ANIM_COPY3 block macro (macro
+  removed from d3_anim.h); (3) the unit's tie-break include `d3_io_t.h` (home of D3BGF) instead of `d3_io_b.h`
+  (which includes it). .text 493 -> 489 (sv_HandleSelectionMouse alone), .rdata / .data / .rsrc 0, headers 334;
+  ICF survivor_differs=0; every d3_anim function byte (d3anim_CreatePath too); only sv_HandleSelectionMouse is
+  below byte. The 15-line `if (0)` block stays (13..24 lines work now, none: sib 32).
+- **Mechanism, measured with a new proxy knob** `C2STK=N:i0.i1.i2..` (c2trace.c: after the Nth record creation
+  relink the top K records of the candidate free stack, new order = old[i0], old[i1], ..; an index left out drops
+  the record). Swapping one pass-1 piece's record with a deeper one, for all 14 pieces x 25 deeper records:
+  1. The stack the pass-1 pieces pop is, from the top: the int constants freed at pass-1 start (0x58, 0xc, 3:
+     ids 15 12 11), then the **float batch**: the float candidates that end pass 0 unsplit, freed in ascending
+     id (mx.z on the FP stack, v.x, the three hoisted reciprocals temp#559 / 562 / 569: 1d 32 43 44 45), then
+     older frees. The pieces pop in ascending old id (const 0, count, dmesh, const 2, mesh, frame, dst, a,
+     dframe, n).
+  2. Site 3 (0x434319, mesh / dmesh) is right iff the pass-1 record of mesh is above the bone-loop temps:
+     mesh <-> 57 or 72 gives diff 0, every id below 0x4e does not (the s24 condition, now measured).
+  3. The a / dframe reload pair at 0x43498c is right iff the pass-1 record of a is below dframe's (on the base
+     of 4.: a <-> any id below dframe's 31 gives diff 0, above not).
+  4. Without the local z the forwarded `tmp[i].z` is a compiler temporary with a high record (0x56):
+     it is a float candidate, ends pass 0 unsplit and lands on TOP of the float batch. A named float local can
+     never do that (locals get low records; z was 2e and was split). With it the fourth pop is 0x56; which piece
+     pops fourth, and whether a pops before dframe, is the hash order of the first webs' records (the
+     single-use constants' frees), i.e. the unit's symbol count at the function.
+  5. Symbol count: on the z-less text with `int i = 0` (count's web last) the macro form is byte with 18..22
+     more symbols before the function body (unused locals in it = typedefs before it; 14..17 typedefs at the
+     unit's start), while d3anim_CreatePath needs -8..+12 at the unit's start: no single header gives both (187
+     headers added / replacing, with and without D3ANIMBOX moved up: none). The inline function form has a
+     second window at -6..-3 symbols (and 17..21); headers replacing d3_io_b.h that give it with CreatePath byte:
+     d3_io_t.h, cm_bomb.h, d2_types.h, d3_sky.h, f3snd_types.h, poker.h, sv.h, udp_types.h (added after
+     d3_io_b.h: ahm.h, chc.h, d3_interface.h, d3_sm.h, dd_vesa.h, mission_types.h, mov.h, net.h). d3_io_t.h is
+     the one the unit uses a type of. In that class `int i = 0` is not needed (same code with and without).
+     Final pass-1 pops: const 0 15, const 2 12, a 11, mesh 56, frame 45, dst 44, count 43, dframe 31, dmesh 1d.
+- **What does not move the hash class**: C1 temporary numbering (`(v.x * 255.0f) * (1.0f / d.x)` = the control's
+  code with other temp numbers; if (0) block of 16..24 lines), blank lines / `__LINE__`. Only symbols do
+  (locals, typedefs: 1 each; `typedef struct { 2 members }`: 4).
+- **Ruled out**: `D3ANIMBOX box` for mn / mx (other frame, 39..47 bytes); sizeof-expression spellings instead
+  of the if (0) block (31 combos, sib 32 stays); reciprocal spellings (`v.x * 255.0f / d.x`, `(v.x / d.x) *
+  255.0f`: other FPU code; the explicit `* (1.0f / d.x)`: the control's code and records).
+- **Rule for the next reload-order hunk**: list the float batch (the last CFREE run before the first `BLOCKS`
+  line) and the pass-1 creations; a value the compiler forwards itself gets a high record, a named local a low
+  one. Then sweep unused locals 0..63 in the function (one `dcp try`) to see the symbol windows before looking
+  for the declaration that supplies the shift.

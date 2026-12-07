@@ -873,6 +873,19 @@ static void __cdecl hCNew(unsigned long *r)
         if (h) { int n = atoi(h), k = 0, i; const char *q = strchr(h, ':'); void **head = (void **)((char *)real + 0xc4658);
             if (q) k = atoi(q + 1);
             if (cnt == n) for (i = 0; i < k && *head && !IsBadReadPtr(*head, 0x48); i++) *head = PTR(*head, 0x2c); } }
+    if (trOn()) { /* C2STK=N:i0.i1.i2..,M:..  after the Nth record creation of the function, relink the top K records of the
+                     free stack (K = the number of indices): the new order from the top is old[i0], old[i1], ..; an index
+                     left out drops that record */
+        const char *h = getenv("C2STK"); static int cnt2 = 0; static void *lf2 = 0; void *cf = *(void **)((char *)real + 0xad730);
+        if (cf != lf2) { lf2 = cf; cnt2 = 0; }
+        cnt2++;
+        while (h && *h) { int n = atoi(h); const char *q = strchr(h, ':'), *e = strchr(h, ',');
+            if (q && n == cnt2) { void **head = (void **)((char *)real + 0xc4658); void *old[64], *rest; int idx[64], k = 0, i, m = 0;
+                for (q++; *q && *q != ',' && k < 64; ) { idx[k++] = atoi(q); if (idx[k - 1] + 1 > m) m = idx[k - 1] + 1; while (*q && *q != '.' && *q != ',') q++; if (*q == '.') q++; }
+                rest = *head;
+                for (i = 0; i < m && rest && !IsBadReadPtr(rest, 0x48); i++) { old[i] = rest; rest = PTR(rest, 0x2c); }
+                if (i == m) { for (i = k - 1; i >= 0; i--) { *(void **)((char *)old[idx[i]] + 0x2c) = rest; rest = old[idx[i]]; } *head = rest; } }
+            h = e ? e + 1 : 0; } }
     if (!trOn() || !getenv("C2TRACE_IDS") || !c || IsBadReadPtr(c, 0x48)) return;
     cname(c, nb);
     { void *sy = PTR(c, 0); int j; fprintf(out, "T CNEW %lx %s from %lx", U32(c, 0x1c), nb, IsBadReadPtr((void *)r[4], 12) ? 0 : ((unsigned long *)r[4])[2] - (unsigned long)real);

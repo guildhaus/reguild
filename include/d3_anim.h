@@ -94,27 +94,6 @@ void d3path_Tangents(D3PATHKEY *k0, D3PATHKEY *k1,
 void d3path_Init(D3PATH *p);         /* 0x433b50 */
 
 /* ---- round 3 (worker d3_left) ---- */
-/* Inline-asm copy with size, src and dst through temps, declared in this order (D3_COPY3 in d3_d3d.h). */
-/* clang-format off */
-#define D3ANIM_COPY3(dst, src, size) {                              \
-    int _cn = (size); void *_cs = (src); void *_cd = (dst);         \
-    __asm mov edi, _cd                                              \
-    __asm mov esi, _cs                                              \
-    __asm mov ebx, _cn                                              \
-    __asm lea ecx, [edi+edi*2]                                      \
-    __asm and ecx, 3                                                \
-    __asm sub ebx, ecx                                              \
-    __asm jle D3ANIM_COPY3_LABEL(__LINE__)                          \
-    __asm rep movsb                                                 \
-    __asm mov ecx, ebx                                              \
-    __asm and ebx, 3                                                \
-    __asm shr ecx, 2                                                \
-    __asm rep movsd                                                 \
-    __asm D3ANIM_COPY3_LABEL(__LINE__): add ecx, ebx                \
-    __asm rep movsb                                                 \
-}
-/* clang-format on */
-#define D3ANIM_COPY3_LABEL(n) D3_ZERO_CAT(d3anim_copy3_tail, n)
 #define D3ANIM_BONENAME(a, i)                                                  \
   ((a)->name + 0x40 * ((i) + 1)) /* bone names follow the name */
 D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
