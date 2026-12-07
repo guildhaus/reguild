@@ -879,3 +879,58 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   Renames change no code: 60 commons renamed by /D in main, cm, gfx, dd_vesa, sv gave identical function bytes and
   function order (only symbol indices move). The extents and the bumps follow once the order matches. Renaming is
   the user's decision (s7 "Decision: commons are placed per group" stands).
+
+### Whole-exe: s17
+- **State at the start** (patched LINK = VC6 LIBC qsort, dcp bb8b421 with the image's import area): 2680 of 4655
+  functions at their original address; .text 975,895 / .rdata 2,709 / .data 10,431 differing bytes. Every .text shift
+  left is an /OPT:ICF survivor: the brief's "+16 chc / +32 d3fl_BlendC / +32 init_block / +16 ai_DumpPersonHead"
+  were the stock-LINK picture; with the old qsort and the new import area the shifts are exactly the survivors
+  (d2_DrawNothing +16 at 0x476b90 for d3io_NoopCallback, tr_static_init at 0x465e60 for ai_MsgNoOp,
+  ai_UpgradeBusinessApDecide at 0x492fe0 for sv_ReturnZero, ai_UseGoodNoEffect at 0x5bd050 for ai_AlwaysTrue).
+- **ord_RatingBytes / ord_StatisticsClock** are ord.c's tentative definitions (f3gm.c only declares them): `dcp data
+  commons` moved=2 -> 0, no grade moved.
+- **The GUID block 0x5eee50..0x5eef50 (2.7 KB of .rdata)** lands after LIBC's assert.obj strings because dcp keeps
+  the "given" library order when the image's chains contradict each other; the contradiction is false: the only
+  KERNEL32 thunk in .text (`_RtlUnwind@16`, LIBC's) is pulled in a later search pass, so `.text: libc < kernel32` is
+  no command-line order. A scratch link with LIBC.LIB after dxguid / strmiids puts the GUIDs at 0x5eee50 (.rdata
+  2709 -> ~15 with dcp's IAT reorder; .data -91 pointers). Needs a dcp fix or the archives in decompanion.toml as
+  [DINPUT, dxguid, strmiids, LIBC] (user decision; improvement report library-order-thunk-pass.md).
+- **d3sndw_Update's zero**: every literal form (`* 0.0f`, a constant local, `zero * zero`, `(float)0`, `dist - 39.37f`,
+  an earlier user of 0.0f in the file, unused statics / externs) gives the same 4-instruction reload order at the
+  probe loop's latch (shape); `* 0.0` (double) is draft. Not the symbol ordinal (an earlier literal user changes
+  nothing): VC6 knows the constant. The static stays (4 bytes .bss, commons +32).
+- **Unit splits to the Rich count (132 -> 157 Utc12_2_C objects, `dcp rich` now equal)**. Method: for every unit,
+  the lowest split point whose tail owns no data (a tail's data block would move: dcp moves "data only the moved
+  functions use" into the new object's block); among the points at or above it, the first function of a new topic
+  (another prefix, another kind of window, the I/O half). Each split built and kept only if: every grade unchanged
+  (byte 4656), every data symbol of the map at the same address, `dcp data commons` gaps=0 moved=0, gate=ok. The
+  at-address count is an ICF effect (2680 -> 1728 -> 2438 while the first splits reordered COMDATs; constant 2438 for
+  the last 30): judged last, not per split. Kept: he_gypsy, he_council, he_grave, he_secret, he_recipe, he_c,
+  he_person, am_law, am_grave, usegood, alchwin, contacts2, surface, trialwin, crimewin, townwin, tutchap, cabinet,
+  options, gvcannon, d3_scene, chwalk (ch at 0x408ab0), cmlobby, rdpoint, aicannon, ordgrid, ahm_net, d3_mat, bio_rw,
+  domizmsg, agi_geom, sndclick, dd_color, rdroad, d3_bganim, rt_cargo, tex_alias, msx_amb, mission_io, d3_shade,
+  evt_glue (some joined by others' splits earlier in the session; the total is what `dcp rich` counts).
+- **Evidence against a boundary (kept as evidence, reverted)**: a split that lowers a grade means the function needs
+  a callee of the same TU (VC6's IPA knows callees compiled earlier in the file):
+  lcamt below 0x5cd400 (ai_ChangeProfessionWindow needs lcamt's text helpers 0x5bd0c0..), lc 0x59e210 (enter
+  building), ch 0x408490 (ch_InitWalk; 0x408ab0 is fine), cm 0x4c6a20 (cm_ExDeleteObject needs cm_ResolveId),
+  main 0x539870, ls 0x51cee0, d2 0x476220, cmfight 0x4d6ba0, grave 0x4f01d0, ahm 0x4eb480, hmt 0x4ada80,
+  ts_texture 0x461230, svtip 0x589400. d3_tools 0x417170: d3t_FadeInSunRays shares the statics d3t_SunFade /
+  d3t_SunFadeOutArg with d3t_FadeOutSunRays (one TU). am_core (amr 0x494e70) would move the action table's data.
+  **Commons as evidence**: a common group is one object's and contiguous. di_input at 0x410620 (kb_ / di_) gives a
+  gap: the original interleaves di_Hwnd / di_Mouse / di_Hinst, the kb_ / dm_ arrays and di_Event / kb_Last / di_Main /
+  kb_Pressed in one group, so di_input is one object. cmlobby agrees: cm_LobbyChat .. cm_LobbyHelloValue lie first in
+  cm's group (a later object's group comes first) with cm_JoinChar among them, which no cm function uses (main and
+  lobby do): it moved to cmlobby; renames needed 363 -> 360, data reproduced 1619 before and after.
+  **String literals as evidence**: sblib at 0x426fa0 (sample playing) reorders sblib's literals (".mp3" / ".wav" go
+  after "%s" / "rt" / "wb"): the original's literal order says the boundary is not there.
+- **Unobservable choices** (byte-identical image, every candidate equally correct; picked by topic): the exact point
+  inside a data-free tail (e.g. chwalk 0x408ab0 vs later; ordgrid; d3_mat) and which unit among the remaining
+  candidates gave the last few objects (mission_io, d3_shade, msx_amb, tex_alias, evt_glue were chosen over evt /
+  he / f3init / svtip keys / sblib, which either failed above or have weaker topics). agi_geom splits the AGI chunk
+  readers (bitmaps | materials, polygons, points) although d3_io_b's bgi_ readers stay one unit: both are
+  unobservable. A dcp unit cannot be empty (`dcp unit new` refuses an empty extent), so zlib's compress.c / uncompr.c
+  (whole-file /OPT:REF removals, a plausible pair of objects the Rich header would count) cannot be tried.
+- **Still different after the splits**: three ICF survivors (`dcp layout icf`: sv_ReturnZero's group keeps
+  ai_BuyObjectApExec, ai_AlwaysTrue's keeps ai_UseGoodNoEffect, d3io_NoopCallback's keeps another); the survivor is
+  LINK's unstable qsort over all code COMDATs, a function of the whole array, not of one boundary.
