@@ -690,7 +690,7 @@ exe	0x00432530	d3path_Tangents	d3_anim	byte	readable
 exe	0x00432750	d3anim_StepObject	d3_anim	byte	readable	
 exe	0x00433b10	d3anim_FreePath	d3_anim	byte	readable	
 exe	0x00433b50	d3path_Init	d3_anim	byte	readable	
-exe	0x00433d70	d3anim_CreatePath	d3_anim	shape	readable	
+exe	0x00433d70	d3anim_CreatePath	d3_anim	byte	readable	
 exe	0x00433f40	d3_FindAnim	d3_anim	byte	readable	
 exe	0x00433f80	d3anim_CreateMorphAnim	d3_anim	shape	readable	
 exe	0x00434a80	d3anim_GetSize	d3_anim	byte	readable	
