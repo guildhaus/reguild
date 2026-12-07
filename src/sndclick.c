@@ -97,7 +97,7 @@ void snd_PlaySelectedClick(void) {
     }
   }
 }
-/* 0x4c2d20, now and then (40% of the calls) a comment of the selected workers (ai_SceneChars[0x20]) about
+/* 0x4c2d20, now and then (40% of the calls) a comment of the selected workers (ai_SceneCharsEntries[0x20]) about
    their favour with the player: the average gm_Liking favour over the selected workers selects the text
    ("SCHLECHTE_GUNST" < 0x32, "MITTLERE_GUNST" < 0x4b, "GUTE_GUNST" above), spoken by the more numerous
    sex (w / m, the last selected woman / man), -5 (a neutral voice) when the preferred one is missing */
@@ -122,7 +122,7 @@ void snd_PlayFavourComment(void) {
     snd_VoiceBankOrders =
         snd_LoadVoiceBank("ARBEITER_KOMMENTARE_BEFEHL_HANDWERK.sbf", 0);
   for (i = 0; i < 0x20; i++) {
-    c = ai_SceneChars[i];
+    c = ai_SceneCharsEntries[i];
     if (c != 0 && c->selected != 0) {
       if (c->sex == 0) {
         men++;

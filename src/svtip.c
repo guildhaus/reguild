@@ -472,7 +472,7 @@ int ai_OpenBuildingTooltip(int idx) {
    centred and kept left of the screen's right edge; section 2 the item's picture (object id idx + 0xdf) and
    its description (text idx * 2 + 0x9a9), section 1 its name (idx * 2 + 0x9a8), section 3 the byte +0x40
    (text 0x21) or the player's price (text 0x1f); section 4 of the view the base price (text 0x20) or, in a
-   building (ai_PlayerBuilding, ai_FallbackBuilding, sv_SelectedObject), the price over the building's staff
+   building (ai_PlayerBuilding, ai_FallbackBuilding, sv_PickedObject), the price over the building's staff
    factor (gm_StaffFactor of its workers other than the master, plus the master's skill byte / 1008, text 0x22);
    then the list: the goods it is made of with their amounts (section 4, text 0x25), the guild-house buildings
    that make it (gm_BuildingItemGroups, section 3, text 0x26), for the item types 0x17 / 0x25 the buildings that use the
@@ -520,7 +520,7 @@ int ai_OpenItemTooltip(int idx) {
   if (bld == 0) {
     bld = ai_FallbackBuilding;
     if (bld == 0)
-      bld = sv_SelectedObject;
+      bld = sv_PickedObject;
   }
   d2_SetForm(view, 4);
   if (bld == 0) {
@@ -641,7 +641,7 @@ int ai_OpenItemTooltip(int idx) {
    "ToolTip\ToolTip_Objekte_Upgrades", centred and kept left of the screen's right edge; section 2 the item's
    picture (object id idx + 0xdf) and description (text idx * 2 + 0x9a9), section 1 its name (idx * 2 + 0x9a8),
    section 3 the byte +0x40 (text 0x21) or the price scaled by the difficulty (0.5 + ai_Difficulty / 4, text
-   0x23) and the work time (text 0x20). In a building (ai_PlayerBuilding, ai_FallbackBuilding, sv_SelectedObject)
+   0x23) and the work time (text 0x20). In a building (ai_PlayerBuilding, ai_FallbackBuilding, sv_PickedObject)
    and for an item type other than 2 / 6: when the building's type lists the item among its objects, the
    object's effect (text 0x24) by its class: 3 "+%a" (text 0xf9e), 0x24 "+%i" (text 0xfe0), else "%i%%" (text
    class * 2 + 0xf98), with the object's value; returns the view */
@@ -682,7 +682,7 @@ int ai_OpenUpgradeTooltip(int idx) {
   if (bld == 0) {
     bld = ai_FallbackBuilding;
     if (bld == 0)
-      bld = sv_SelectedObject;
+      bld = sv_PickedObject;
   }
   if (bld != 0) {
     if (item->type != 2 && item->type != 6) {
@@ -1049,7 +1049,7 @@ void ai_SetBookmark(int idx) {
       else
         o = gm_Query(a->objList, 2, 6, 0, 0xfd);
     } else {
-      a = sv_SelectedObject;
+      a = sv_PickedObject;
       if (a == 0)
         a = ai_MarketBuilding;
       o = 0;

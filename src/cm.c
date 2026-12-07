@@ -4898,7 +4898,7 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
   b = gm_BuildQuery(1, 1, m->destroy.bldId);
   if (b == 0)
     return 1;
-  if (b == sv_SelectedObject)
+  if (b == sv_PickedObject)
     sv_ResetSelection();
   for (o = gm_Query(0, 2, 7, 4, 0x1d); o != 0; o = gm_QueryNext()) {
     if (o->bldId == b->id)
@@ -5324,7 +5324,7 @@ int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cbbd0, handler of message 0x4b (cm_SendChat): the chat text is appended to cm_ChatLog (cleared first once it
+/* 0x4cbbd0, handler of message 0x4b (cm_SendChat): the chat text is appended to cm_ChatLogList (cleared first once it
    holds more than 5 "$A" line breaks) when the player's character is among the 8 receivers or the message is our
    own (s != 0); sv_ChatTime notes when */
 int cm_ExChat(G17MSG *m, G17STAT *s) {
@@ -5333,7 +5333,7 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
   int found = 0;
   int i;
 
-  p = strstr(cm_ChatLog, "$A");
+  p = strstr(cm_ChatLogList, "$A");
   if (p != 0) {
     do {
       p += 2;
@@ -5341,7 +5341,7 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
       p = strstr(p, "$A");
     } while (p != 0);
     if (n > 5)
-      cm_ChatLog[0] = 0;
+      cm_ChatLogList[0] = 0;
   }
   for (i = 0; i < 8; i++) {
     if (m->chat.to[i] == ai_Chars[ai_PlayerId].netId) {
@@ -5350,7 +5350,7 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
     }
   }
   if (s != 0 || found) {
-    strcat(cm_ChatLog, m->chat.text);
+    strcat(cm_ChatLogList, m->chat.text);
     sv_ChatTime = d3_Time;
     if (s != 0) {
       s->state = 1;
@@ -6355,7 +6355,7 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
 
 /* dcp unit split: the declarations that moved to cmfight (copies: drop what cm does not use) */
 
-extern char cm_ChatLog[2048];
+extern char cm_ChatLogList[2048];
 extern int cm_SaveAcks[8][2];
 extern int cm_VariantsDuel[128];
 extern unsigned short cm_DisabledObjsArr[768];

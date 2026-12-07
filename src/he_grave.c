@@ -41,7 +41,7 @@ extern GAPDATA full_data_5f320c[];
 extern GAPDATA full_data_5fe7d0[];
 extern GAPDATA full_data_60d0d4[];
 extern struct G16TRACKHANDLES snd_TrackHandles;
-extern struct D3TRAIN *d3t_Rain;
+extern struct D3TRAIN *d3t_RainCur;
 extern GAPDATA full_data_5f1890[];
 extern int ai_PermsDirty;
 

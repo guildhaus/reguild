@@ -361,30 +361,30 @@ typedef struct SVQUICKJUMP
     SVQUICKJUMP; /* the info panel's quick jump record: sv_quickjump.h */
 extern SVQUICKJUMP sv_QuickJump; /* 0x75e8c0 */
 extern unsigned char
-    sv_SelectionFlags[0x300]; /* 0x75e920, one selection byte per character */
-extern int sv_SkyScene;       /* 0x75ec20 */
-extern MSG sv_Message; /* 0x75ec40, the window message sv_PumpMessages reads */
-extern struct AIOBJ *sv_SelectedItem;   /* 0x75ec5c */
+    sv_SelectionFlagsTab[0x300]; /* 0x75e920, one selection byte per character */
+extern int sv_SkyWorld_ptr;       /* 0x75ec20 */
+extern MSG sv_MessageTbl; /* 0x75ec40, the window message sv_PumpMessages reads */
+extern struct AIOBJ *sv_SelectedItemObj;   /* 0x75ec5c */
 extern SVACTIVITY sv_Activities[0x30];  /* 0x75ec80 */
-extern SVMEMBERROW sv_MemberRows[0x20]; /* 0x75f280, the member list rows */
+extern SVMEMBERROW sv_MemberLines_list[0x20]; /* 0x75f280, the member list rows */
 extern SVFRAME
     sv_Frames[0x80]; /* 0x75f780, the frame stack, indexed by sv_FrameDepth */
-extern D3VECTOR4 sv_ViewPos; /* 0x75fb80, the stored camera position */
-extern D3VECTOR4 sv_ViewRot; /* 0x75fb90, its rotation */
-extern float sv_SkyScale;    /* 0x760420 */
-extern SVBAND sv_Band;       /* 0x760440 */
-#define sv_BandActive (sv_Band.active) /* 0x760440 */
-extern int sv_Season; /* 0x760454, the game clock's season (written by main) */
-extern struct AIBLD *sv_ClickedBuilding;            /* 0x760458 */
-extern struct AIOBJ *sv_ClickedItem;                /* 0x76045c */
-extern struct AICHAR *sv_ClickedChar;               /* 0x760460 */
-extern int sv_SkyPhase;                             /* 0x760464 */
-extern SVCLIMATE sv_Climate;                        /* 0x760480 */
-#define sv_CloudChance (sv_Climate.cloudChance)     /* 0x760480 */
-#define sv_SeasonClimate (sv_Climate.seasonClimate) /* 0x760484 */
-#define sv_Weather (sv_Climate.weather)             /* 0x760488 */
-extern int sv_WinterWeather;                        /* 0x760610 */
-extern int sv_WeatherHour;                          /* 0x760614 */
+extern D3VECTOR4 sv_CamPos_arr; /* 0x75fb80, the stored camera position */
+extern D3VECTOR4 sv_ViewRotEntries; /* 0x75fb90, its rotation */
+extern float sv_SkyScaleVar;    /* 0x760420 */
+extern SVBAND sv_StripEntries;       /* 0x760440 */
+#define sv_BandActive (sv_StripEntries.active) /* 0x760440 */
+extern int sv_SeasonState; /* 0x760454, the game clock's season (written by main) */
+extern struct AIBLD *sv_ClickedBuildingObj;            /* 0x760458 */
+extern struct AIOBJ *sv_ClickedItemCurrent;                /* 0x76045c */
+extern struct AICHAR *sv_ClickedCharCurrent;               /* 0x760460 */
+extern int sv_SkyStepValue;                             /* 0x760464 */
+extern SVCLIMATE sv_ClimateArr;                        /* 0x760480 */
+#define sv_CloudChance (sv_ClimateArr.cloudChance)     /* 0x760480 */
+#define sv_SeasonClimate (sv_ClimateArr.seasonClimate) /* 0x760484 */
+#define sv_Weather (sv_ClimateArr.weather)             /* 0x760488 */
+extern int sv_WinterWx_idx;                        /* 0x760610 */
+extern int sv_WeatherHourState;                          /* 0x760614 */
 extern int sv_CharsOn;                              /* 0x623eac */
 extern int sv_WorldOn;                              /* 0x623eb0 */
 extern int sv_CityPanelOn;                          /* 0x623eb4 */
@@ -394,13 +394,13 @@ extern struct AIOBJ *
 extern int
     sv_PendingMoney; /* 0x6f22dc, the money the money panel adds to the player's (the credit window: the limit minus the amount chosen; the transport window: minus the goods' total) */
 extern struct D3TSNOW
-    *d3t_Snow; /* 0x76061c, the snow system (d3t_CreateSnow) */
+    *d3t_SnowfallCurrent; /* 0x76061c, the snow system (d3t_CreateSnow) */
 extern struct D3SKYLAYER
-    *d3_SkyLayers[6]; /* 0x760620, the sky layer handles (sv creates 0 .. 2) */
-extern char sv_StatusText[128];   /* 0x761f40 */
-extern SVBUBBLE sv_Bubbles[0x40]; /* 0x761fc0, the 64 speech bubble records */
-extern struct AICHAR *sv_SelectedChar; /* 0x7662c0 */
-extern int sv_GroundplanButtons[15];   /* 0x7662e0 */
+    *d3_SkyLevelsTable[6]; /* 0x760620, the sky layer handles (sv creates 0 .. 2) */
+extern char sv_StatusTextArr[128];   /* 0x761f40 */
+extern SVBUBBLE sv_BubblesArray[0x40]; /* 0x761fc0, the 64 speech bubble records */
+extern struct AICHAR *sv_SelectedChrPtr; /* 0x7662c0 */
+extern int sv_GroundplanButtonsData[15];   /* 0x7662e0 */
 extern int sv_SelectedExtra;           /* 0x76631c */
 extern int d2_HitWindow;               /* 0xf8aad0 */
 extern struct D3RECT

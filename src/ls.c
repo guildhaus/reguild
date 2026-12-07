@@ -1150,13 +1150,13 @@ int ls_WriteMessageQueues(VFSFILE *f) {
   LS_W(&cm_LastObjectId, 4)
   return 1;
 }
-/* 0x51c870, writes the environment: sv_WinterWeather, then the weather of each hour (sv_Weather clouds, storm,
+/* 0x51c870, writes the environment: sv_WinterWx_idx, then the weather of each hour (sv_Weather clouds, storm,
    windX, windY), then the wind option (ai_SaveWind) and the effects (gv_WriteEffects); 0 on a failed write */
 
 int ls_WriteEnvironment(VFSFILE *f) {
   int i;
 
-  LS_W(&sv_WinterWeather, 4)
+  LS_W(&sv_WinterWx_idx, 4)
   for (i = 0; i < 24; i++) {
     LS_W(&sv_Weather.clouds[i], 4)
     LS_W(&sv_Weather.storm[i], 4)
@@ -2316,13 +2316,13 @@ int ls_ReadMessageQueues(VFSFILE *f) {
   return 1;
 }
 /* 0x5205f0, the reader of the weather environment ls_WriteEnvironment writes: the winter-weather flag
-   sv_WinterWeather and the 24 hours' clouds, storm, windX and windY of sv_Weather; from version 0x10050 also the
+   sv_WinterWx_idx and the 24 hours' clouds, storm, windX and windY of sv_Weather; from version 0x10050 also the
    wind table (ai_LoadWind) and the effects (gv_ReadEffects). Returns 1, or 0 when a read fails */
 
 int ls_ReadEnvironment(VFSFILE *f) {
   int i;
 
-  if (ls_Read(&sv_WinterWeather, 4, 1, f) == 0)
+  if (ls_Read(&sv_WinterWx_idx, 4, 1, f) == 0)
     return 0;
   for (i = 0; i < 24; i++) {
     LS_R(&sv_Weather.clouds[i], 4)

@@ -41,7 +41,7 @@ extern GAPDATA full_data_5f320c[];
 extern GAPDATA full_data_5fe7d0[];
 extern GAPDATA full_data_60d0d4[];
 extern G16TRACKHANDLES snd_TrackHandles;
-extern struct D3TRAIN *d3t_Rain;
+extern struct D3TRAIN *d3t_RainCur;
 extern GAPDATA full_data_5f1890[];
 extern int ai_PermsDirty;
 
@@ -1020,9 +1020,9 @@ void he_SetCartSpeed(AIJOB *ev, AIOBJ *cart) {
   AIJOB *t = ev;
   CHARACTER *ch = cart->sceneObj;
 
-  if (d3t_Snow != 0 && d3t_Snow->count > 0x64)
+  if (d3t_SnowfallCurrent != 0 && d3t_SnowfallCurrent->count > 0x64)
     ch->walkSpeed = (float)(t->transportSpeed * 0.7);
-  else if (d3t_Rain != 0 && d3t_Rain->count > 0xc8)
+  else if (d3t_RainCur != 0 && d3t_RainCur->count > 0xc8)
     ch->walkSpeed = (float)(t->transportSpeed * 0.8);
   else
     ch->walkSpeed = t->transportSpeed;
@@ -1540,9 +1540,9 @@ void he_RunTransport(AIJOB *e) {
     b = gm_FindBuildingById(o->bldId);
     if (b != 0)
       chance = gm_BuildingSkill(b, 2, 1) + 100.0f;
-    if (d3t_Snow != 0 && d3t_Snow->count > 100)
+    if (d3t_SnowfallCurrent != 0 && d3t_SnowfallCurrent->count > 100)
       chance -= 15.0f;
-    else if (d3t_Rain != 0 && d3t_Rain->count > 200)
+    else if (d3t_RainCur != 0 && d3t_RainCur->count > 200)
       chance -= 10.0f;
     if (util_Random(0x69) > o->fill * (float)(chance * 0.01)) {
       if ((ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) &&
@@ -7362,8 +7362,8 @@ void he_RunBurn(AIJOB *ev) {
       f = 1.0f;
       f6 = gm_FixedWorkMinutesBetween(&ev->clock60, &ai_Time_rec) * 0.16666667f;
       dmg = (int)(f6 + f6);
-      if (d3t_Rain != 0) {
-        r = d3t_Rain->count * 0.002;
+      if (d3t_RainCur != 0) {
+        r = d3t_RainCur->count * 0.002;
         f = (float)(r * 0.7 + 1.0);
       }
       x->burnDuration = (int)(x->burnDuration - dmg * f);

@@ -59,7 +59,7 @@ typedef struct
 } SVBOOK;
 
 typedef struct
-    SVBUBBLE { /* 0x10c bytes, a speech bubble over a character (sv_Bubbles) */
+    SVBUBBLE { /* 0x10c bytes, a speech bubble over a character (sv_BubblesArray) */
   int text;    /* +0x000, the txt_Ptrs id shown when name is empty */
   int time;    /* +0x004, d3_Time when it was shown (freed 300 ms later) */
   struct CHARACTER *ch; /* +0x008, the character it belongs to, 0 = free */

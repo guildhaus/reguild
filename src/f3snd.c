@@ -182,7 +182,7 @@ void snd_UpdateQueue(void) {
    spelling: without it VC6 folds both constants into one) */
 #define SND_RAINVOL(x, d) ((int)((float)((x) * 88.9f) / (d)))
 
-/* 0x4c0470, the rain sounds by the rain level d3t_Rain->count (near / far loops louder the lower / higher the camera
+/* 0x4c0470, the rain sounds by the rain level d3t_RainCur->count (near / far loops louder the lower / higher the camera
    is above the ground, drops "Tropfen_s"), then now and then a gust ("Boehe_*", chance and interval by season from
    the table 0x602ba8); everything stops without a scene, with sound off or when the season changed */
 void snd_UpdateRain(void) {
@@ -212,7 +212,7 @@ void snd_UpdateRain(void) {
   w = 0;
   f = d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos);
   memcpy(&snd_TimeCopy, &ai_Time_rec, 14);
-  if (d3t_Rain == 0 || (n = d3t_Rain->count) == 0) {
+  if (d3t_RainCur == 0 || (n = d3t_RainCur->count) == 0) {
     SND_STOP(snd_RainHeavyFar);
     SND_STOP(snd_RainHeavyNear);
     SND_STOP(snd_RainMediumFar);
@@ -358,8 +358,8 @@ void snd_UpdateAnimals(void) {
     }
     h = (2000.0f - d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos)) *
         0.0005f;
-    if (d3t_Rain != 0)
-      n = d3t_Rain->count;
+    if (d3t_RainCur != 0)
+      n = d3t_RainCur->count;
     if (t - snd_Animals[snd_AnimalSeason][0].last >
             rand() % 2000 + snd_Animals[snd_AnimalSeason][0].interval &&
         n < 0x15e) {

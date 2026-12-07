@@ -527,7 +527,7 @@ struct AICHAR *gm_SpawnCharacter(unsigned char flags, int p2, int p3,
 struct AIOBJ *gm_QueryNext(void);                     /* 0x4ffcc0 */
 struct AIOBJ *gm_BuildingMainObject(struct AIBLD *b); /* 0x501b50 */
 void gm_FreeObject(struct AIOBJ *obj);                /* 0x5034b0 */
-extern struct AIBLD *sv_SelectedObject;               /* 0x75ec60 */
+extern struct AIBLD *sv_PickedObject;               /* 0x75ec60 */
 typedef struct G17B16 {
   char b[16];
 } G17B16;
@@ -537,7 +537,7 @@ void gm_ChooseHeadIcon(struct AICHAR *c); /* 0x4fb890 */
 void gm_SetJob(int i, unsigned n);        /* 0x504790 */
 extern char ch_EmptyName[];               /* 0x631090, "" (ch.h) */
 
-extern char cm_ChatLog[]; /* 0x75fba0 */
+extern char cm_ChatLogList[]; /* 0x75fba0 */
 
 void cm_PlaceFighter(struct AICHAR *c, struct D3VECTOR *pos,
                      struct D3VECTOR *rot, int v); /* 0x4cc720 */

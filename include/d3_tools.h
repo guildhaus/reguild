@@ -23,7 +23,7 @@ typedef struct D3TSNOWFLAKE { /* 0x28 bytes */
 } D3TSNOWFLAKE;
 
 typedef struct
-    D3TSNOW { /* 0x94 bytes, the snow system (d3t_CreateSnow; sv.c's d3t_Snow) */
+    D3TSNOW { /* 0x94 bytes, the snow system (d3t_CreateSnow; sv.c's d3t_SnowfallCurrent) */
   int count;
   int capacity;
   int oldcount;
@@ -53,7 +53,7 @@ typedef struct D3TRAINDROP { /* 0x28 bytes */
 } D3TRAINDROP;
 
 typedef struct
-    D3TRAIN { /* 0x60 bytes, the rain system (d3t_CreateRain; sv.c's d3t_Rain) */
+    D3TRAIN { /* 0x60 bytes, the rain system (d3t_CreateRain; sv.c's d3t_RainCur) */
   int count;
   int capacity; /* allocated drops */
   int oldcount; /* count fade: oldcount -> newcount over time30..time34 */

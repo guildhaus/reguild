@@ -3554,7 +3554,7 @@ void init_LoadTypeBScene(void) {
     init_BuildingSceneUniverse(b);
 }
 /* 0x5124f0, loads the shopping script of the building b for the character of b's master (gm_FindCharacterByMaster)
-   when it is among the scene characters ai_SceneChars with its byte +8 above 1 and, with an object o, its model
+   when it is among the scene characters ai_SceneCharsEntries with its byte +8 above 1 and, with an object o, its model
    belongs to o's group (+0x30): "%slocations\%s\Einkauf_%s.esc" in the script folder evt_Path with the name of b's
    type for a home, else of o's prototype. When the file exists, an earlier script of the character's model (+0x28)
    is stopped, the new one runs with the model and ai_FavourComment, the script records the model and its id goes to
@@ -3577,7 +3577,7 @@ void init_LoadShopScript(AIBLD *b, AIOBJ *o) {
   for (i = 0; i < 0x20; i++) {
     if (w != 0)
       break;
-    c = ai_SceneChars[i];
+    c = ai_SceneCharsEntries[i];
     if (c != 0 && c == m)
       w = c;
   }

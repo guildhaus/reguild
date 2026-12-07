@@ -2889,7 +2889,7 @@ void ai_EndCharExtra(AICHAR *ch, int f) {
 }
 /* 0x587c90, the graveyard idle-chatter tick (the argument is not used): at most every 0x1194 ms of d3_Time
    (ai_GraveChatterAt the last run), and unless gm_AllowAll only with a 10% chance; collects the scene characters
-   (ai_SceneChars) of the kind 0x14 whose model stands in d3_DefaultScene, picks one (x) and, with more than one,
+   (ai_SceneCharsEntries) of the kind 0x14 whose model stands in d3_DefaultScene, picks one (x) and, with more than one,
    a second different one (y) at random, and runs the script "locations\friedhof\gespraeche.esc" with
    (x's model, a, b): a / b the speaker's line set, netId % 3, or 3 + (netId & 1) for sex 1; b = -1 without y */
 
@@ -2914,7 +2914,7 @@ void ai_GraveyardChatter(AIBLD *unused) {
   ai_GraveChatterAt = d3_Time;
   if (gm_AllowAll == 0 && util_RandomF() < 0.9f)
     return;
-  for (slot = ai_SceneChars; (int)slot < (int)(ai_SceneChars + 0x20); slot++) {
+  for (slot = ai_SceneCharsEntries; (int)slot < (int)(ai_SceneCharsEntries + 0x20); slot++) {
     c = *slot;
     if (c != 0 && c->kind == 0x14 && c->scene != 0 &&
         (void *)c->scene->scene == (void *)d3_DefaultScene)

@@ -70,7 +70,7 @@
    settings are typed the same way: G8SETTING / G8SLOT / G8SETTAIL and AIBLD (a building's good id, ai_bld.h's AIBLD).
    The production window's tables are this unit's typed data (lc.h): the goods columns ai_ProdColumns_arr (LCPRODCOL),
    the picked input ai_ProductionSelectedInput_val and the goods grids ai_ProductionRows / ai_ProdGoods / ai_ProdRows2 /
-   ai_ProdGoods2 and the column slots ai_ProductionColumnSlots (LCPRODROW / LCPRODSLOT); the member list rows are sv's SVMEMBERROW (sv_types.h, sv_MemberRows).
+   ai_ProdGoods2 and the column slots ai_ProductionColumnSlots (LCPRODROW / LCPRODSLOT); the member list rows are sv's SVMEMBERROW (sv_types.h, sv_MemberLines_list).
    Open: the other users of those tables (ai_InitProductionTables, the transport / storage / equip windows) still
    read them through byte offsets.
    Open: data: the shared float 0x5ebb40 (ai_FloatHundred, cm.c and he.c read it too) is the compiler's pooled
@@ -342,7 +342,7 @@ char *itoa(int, char *, int);
    0x1e), the frame by the building class (texts 0x72f / 0x70f / 0x713 / 0x717, else 0x70b) and the scroll buttons.
    Every frame it finds the building's two rooms (gm_Query 0xff, the room of the goods, and 0x2a, the store; it
    ends when one is gone) and handles a click on a column's goods picture: with members of the player's list
-   (sv_MemberRows) marked it starts the production job 4 of that goods (the messages 0xbe / 0xbf when the store
+   (sv_MemberLines_list) marked it starts the production job 4 of that goods (the messages 0xbe / 0xbf when the store
    has no room for a batch, 0xc0 when an input is short; ai_ScriptQuery 0x20 confirms, the order message type 4
    goes out with cm_SendLongMessage) and moves the marked members into it (sv_MoveToGroup); with none marked it
    selects the workers of the building's job of that goods. A right click clears the marks (or pops the window).
@@ -417,8 +417,8 @@ int ai_ProductionWindow(AIBLD *bld) {
       return 0;
     if (d2_ClickId != -1 && gfx_ClickedForm == win) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
         if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
@@ -426,13 +426,13 @@ int ai_ProductionWindow(AIBLD *bld) {
         if (!any) {
           /* nobody marked: select the workers of the building's job of this goods */
           for (i = 0; i < 0x20; i++) {
-            if (sv_MemberRows[i].chr == 0xffff)
+            if (sv_MemberLines_list[i].chr == 0xffff)
               break;
-            job = ai_Chars[sv_MemberRows[i].chr].job;
+            job = ai_Chars[sv_MemberLines_list[i].chr].job;
             if (job != 0 && job->kind == 4 && job->from == bld->id &&
-                (ai_Chars[sv_MemberRows[i].chr].flags1c8 & 0x800) == 0 &&
+                (ai_Chars[sv_MemberLines_list[i].chr].flags1c8 & 0x800) == 0 &&
                 job->u.w.lo == ai_ProdColumns_arr[c].good)
-              ai_Chars[sv_MemberRows[i].chr].selected = 1;
+              ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }
           continue;
         }
@@ -491,11 +491,11 @@ int ai_ProductionWindow(AIBLD *bld) {
         }
         snd_PlayFavourComment();
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          if (sv_MemberRows[i].selected != 0) {
-            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberRows[i].chr, job);
-            ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          if (sv_MemberLines_list[i].selected != 0) {
+            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberLines_list[i].chr, job);
+            ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
           }
         }
         if (job != 0 && job->stage == 0)
@@ -504,14 +504,14 @@ int ai_ProductionWindow(AIBLD *bld) {
     }
     if (dm_L.rup != 0) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       if (any) {
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
         }
       } else if (ai_RunAllowsWindow() == 1) {
         sv_PopRequest = 1;
@@ -2593,14 +2593,14 @@ void ai_TradeContactChecks(void) {
   AIBTYPE *type;
   AIGOOD *g;
 
-  item = sv_ClickedItem;
+  item = sv_ClickedItemCurrent;
   if (item != 0) {
     g = ai_Goods + item->id;
     if ((g->type == 6 || g->type == 2) &&
         (gm_PermissionBits(ai_PlayerId, ai_FallbackBuilding, item, 0) &
          0x4000) != 0) {
       room = gm_Query(ai_FallbackBuilding->objList, 2, 6, 0, 0xfd);
-      ai_RunObjectRoom(sv_ClickedItem);
+      ai_RunObjectRoom(sv_ClickedItemCurrent);
       init_ShowBuildingScene(ai_FallbackBuilding, 0xfd);
       init_FinishBuildingScene(ai_FallbackBuilding, room);
       sv_FrameBase = sv_FrameDepth;
@@ -2760,9 +2760,9 @@ void ai_GameFrame(void) {
       sv_FlyCameraToObject(sv_HoverBuilding);
     if (d2_ClickId != -1 && d2_PointerObj == sv_PanelBuildBtn)
       ai_ConstructionWindow();
-    if (sv_SelectedObject != 0) {
-      perm = gm_PermissionBits(ai_PlayerId, sv_SelectedObject, 0, 0);
-      b = sv_SelectedObject;
+    if (sv_PickedObject != 0) {
+      perm = gm_PermissionBits(ai_PlayerId, sv_PickedObject, 0, 0);
+      b = sv_PickedObject;
       if (b != 0 && sv_HoverBuilding == b &&
           (dm_L.lextra != 0 || (dm_L.lup != 0 && d2_PointerLook == 0xb)) &&
           (perm & 1) != 0 && (b->flags5a & 1) == 0) {
@@ -3168,8 +3168,8 @@ int ai_SearchResourceWindow(AIBLD *bld) {
       return 0;
     if (d2_ClickId != -1 && gfx_ClickedForm == win) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
         if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
@@ -3177,17 +3177,17 @@ int ai_SearchResourceWindow(AIBLD *bld) {
         if (!any) {
           /* nobody marked: select the workers of the column's job (column 0: clear the searchers) */
           for (i = 0; i < 0x20; i++) {
-            if (sv_MemberRows[i].chr == 0xffff)
+            if (sv_MemberLines_list[i].chr == 0xffff)
               break;
             if (c == 0) {
-              job = ai_Chars[sv_MemberRows[i].chr].job;
+              job = ai_Chars[sv_MemberLines_list[i].chr].job;
               if (job != 0 && job->kind == 9 && job->from == bld->id)
-                ai_Chars[sv_MemberRows[i].chr].selected = 0;
+                ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
             } else {
-              job = ai_Chars[sv_MemberRows[i].chr].job;
+              job = ai_Chars[sv_MemberLines_list[i].chr].job;
               if (job != 0 && job->kind == 8 && job->from == bld->id &&
                   job->u.w.lo == ai_ProdColumns_arr[c].good)
-                ai_Chars[sv_MemberRows[i].chr].selected = 1;
+                ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
           }
           continue;
@@ -3239,11 +3239,11 @@ int ai_SearchResourceWindow(AIBLD *bld) {
         if (job == 0)
           continue;
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          if (sv_MemberRows[i].selected != 0) {
-            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberRows[i].chr, job);
-            ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          if (sv_MemberLines_list[i].selected != 0) {
+            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberLines_list[i].chr, job);
+            ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
           }
         }
         if (job->stage == 0)
@@ -3252,14 +3252,14 @@ int ai_SearchResourceWindow(AIBLD *bld) {
     }
     if (dm_L.rup != 0) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       if (any) {
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
         }
       } else {
         sv_PopRequest = 1;
@@ -3372,8 +3372,8 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
       return 0;
     if (d2_ClickId != -1 && gfx_ClickedForm == win) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
         if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
@@ -3381,12 +3381,12 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
         if (!any) {
           /* nobody marked: select the workers of the column's job */
           for (i = 0; i < 0x20; i++) {
-            if (sv_MemberRows[i].chr == 0xffff)
+            if (sv_MemberLines_list[i].chr == 0xffff)
               break;
-            job = ai_Chars[sv_MemberRows[i].chr].job;
+            job = ai_Chars[sv_MemberLines_list[i].chr].job;
             if (job != 0 && job->kind == 3 && job->from == bld->id &&
                 job->u.w.lo == ai_ProdColumns_arr[c].good)
-              ai_Chars[sv_MemberRows[i].chr].selected = 1;
+              ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }
           continue;
         }
@@ -3414,11 +3414,11 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
           job = (AIJOB *)cm_GetSlotValue(slot);
         }
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          if (sv_MemberRows[i].selected != 0) {
-            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberRows[i].chr, job);
-            ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          if (sv_MemberLines_list[i].selected != 0) {
+            sv_MoveToGroup(bld, sv_PanelShown, sv_MemberLines_list[i].chr, job);
+            ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
           }
         }
         if (job->stage == 0)
@@ -3427,14 +3427,14 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
     }
     if (dm_L.rup != 0) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       if (any) {
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
         }
       } else {
         sv_PopRequest = 1;
@@ -3541,20 +3541,20 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
       return 0;
     if (d2_ClickId != -1 && gfx_ClickedForm == win) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
         if (d2_PointerObj == ai_ProdColumns_arr[c].pic) {
           if (!any) {
             /* nobody marked: select the workers of the column's job */
             for (i = 0; i < 0x20; i++) {
-              if (sv_MemberRows[i].chr == 0xffff)
+              if (sv_MemberLines_list[i].chr == 0xffff)
                 break;
-              job = ai_Chars[sv_MemberRows[i].chr].job;
+              job = ai_Chars[sv_MemberLines_list[i].chr].job;
               if (job != 0 && job->kind == 4 && job->from == bld->id &&
                   job->u.w.lo == ai_ProdColumns_arr[c].good)
-                ai_Chars[sv_MemberRows[i].chr].selected = 1;
+                ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
           } else {
             for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
@@ -3584,14 +3584,14 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
               job = (AIJOB *)cm_GetSlotValue(slot);
             }
             for (i = 0; i < 0x20; i++) {
-              if (sv_MemberRows[i].chr == 0xffff)
+              if (sv_MemberLines_list[i].chr == 0xffff)
                 break;
-              if (sv_MemberRows[i].selected != 0) {
+              if (sv_MemberLines_list[i].selected != 0) {
                 target = sv_PanelShown;
                 if (target == 0)
                   target = gm_Query(bld->objList, 1, 0, 0xfd);
-                sv_MoveToGroup(bld, target, sv_MemberRows[i].chr, job);
-                ai_Chars[sv_MemberRows[i].chr].selected = 0;
+                sv_MoveToGroup(bld, target, sv_MemberLines_list[i].chr, job);
+                ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
               }
             }
             if (job->stage == 0)
@@ -3611,14 +3611,14 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
     }
     if (dm_L.rup != 0) {
       any = 0;
-      for (i = 0; !any && i < 0x20 && sv_MemberRows[i].chr != 0xffff; i++)
-        if (sv_MemberRows[i].selected != 0)
+      for (i = 0; !any && i < 0x20 && sv_MemberLines_list[i].chr != 0xffff; i++)
+        if (sv_MemberLines_list[i].selected != 0)
           any = 1;
       if (any) {
         for (i = 0; i < 0x20; i++) {
-          if (sv_MemberRows[i].chr == 0xffff)
+          if (sv_MemberLines_list[i].chr == 0xffff)
             break;
-          ai_Chars[sv_MemberRows[i].chr].selected = 0;
+          ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
         }
       } else {
         sv_PopRequest = 1;
@@ -3995,7 +3995,7 @@ int ai_BreakInCallback(char *place) {
         memset(msg.ids, 0xff, sizeof(msg.ids));
         snd_PlayFavourComment();
         dst = msg.ids;
-        for (ch = ai_SceneChars; (intptr_t)ch < (intptr_t)&ai_SceneChars[32];
+        for (ch = ai_SceneCharsEntries; (intptr_t)ch < (intptr_t)&ai_SceneCharsEntries[32];
              ch++) /* a signed compare (jl) */
           if (*ch != 0 && (*ch)->selected != 0)
             *dst++ = (*ch)->netId;
@@ -4077,8 +4077,8 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
         msg.arg[1] = bld->id;
         memset(msg.ids, 0xff, sizeof(msg.ids));
         n = 0;
-        for (ch = ai_SceneChars;
-             (intptr_t)ch < (intptr_t)&ai_SceneChars[32] && n < 6;
+        for (ch = ai_SceneCharsEntries;
+             (intptr_t)ch < (intptr_t)&ai_SceneCharsEntries[32] && n < 6;
              ch++) /* signed compares (jl) */
           if (*ch != 0 && (*ch)->selected != 0)
             msg.ids[n++] = (*ch)->netId;
@@ -4091,7 +4091,7 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
         cm_SendLongMessage(&msg);
         snd_PlayFavourComment();
         n = 0;
-        for (ch = ai_SceneChars; (intptr_t)ch < (intptr_t)&ai_SceneChars[32];
+        for (ch = ai_SceneCharsEntries; (intptr_t)ch < (intptr_t)&ai_SceneCharsEntries[32];
              ch++)
           if (*ch != 0 && (*ch)->selected != 0)
             n++;
@@ -4103,7 +4103,7 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
       } else {
         result = 1;
         sv_PopRequest = 2;
-        for (ch = ai_SceneChars; (intptr_t)ch < (intptr_t)&ai_SceneChars[32];
+        for (ch = ai_SceneCharsEntries; (intptr_t)ch < (intptr_t)&ai_SceneCharsEntries[32];
              ch++)
           if (*ch != 0 && (*ch)->selected != 0)
             sv_MoveToGroup(0, 0, (*ch)->id, ev);
@@ -4199,8 +4199,8 @@ int ai_BribeCallback(AIBLD *place, AIBLD *target) {
                                           : ai_FallbackBuilding->id;
       msg.arg[5] = sv_PanelShown != 0 ? sv_PanelShown->objId : -1;
       for (i = 0; i < 0x20; i++)
-        if (ai_SceneChars[i] != 0 && ai_SceneChars[i]->selected != 0) {
-          msg.arg[0] = ai_SceneChars[i]->netId;
+        if (ai_SceneCharsEntries[i] != 0 && ai_SceneCharsEntries[i]->selected != 0) {
+          msg.arg[0] = ai_SceneCharsEntries[i]->netId;
           break;
         }
       cm_SendLongMessage(&msg);
@@ -7249,14 +7249,14 @@ void ai_MapTableContact(AIBLD *bld, AIOBJ *room) {
   }
 }
 /* 0x59a710, the window of the market stand `kind` of the building bld (the market, ai_MarketBuilding): the
-   selection (sv_SelectedObject / sv_SelectedModel) cleared, the info panel closed (sv_ClosePanel /
+   selection (sv_PickedObject / sv_SelectedModel) cleared, the info panel closed (sv_ClosePanel /
    sv_ClearSelection, ai_PermsDirty = 1, sv_PanelForm hidden); the stand record (gm_Query, 1, 0, kind) of
    the building's object list shown (sv_PanelShown); with a record the tutorial step 0x17 posts and the
    transport window (mode 9) runs on the record until it is gone (ai_PermsDirty = 1 each round), then the
    steps 0x18 and 0x17 (result 1), the record cleared and the panel form shown again */
 
 void ai_MarketStandWindow(AIBLD *bld, int kind) {
-  sv_SelectedObject = 0;
+  sv_PickedObject = 0;
   sv_SelectedModel = 0;
   sv_ClosePanel();
   sv_ClearSelection();
@@ -8915,8 +8915,8 @@ void ai_SwitchRoom(int index, unsigned room) {
   } else
     ai_PlayerBuilding->mainRoom = room;
   sv_PopRequest = (sv_FrameDepth - sv_FrameBase) + 1;
-  d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
-  d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
+  d3_SetObjectPos(d3_pCamera, &sv_CamPos_arr.v);
+  d3_SetObjectRot(d3_pCamera, &sv_ViewRotEntries.v);
   sv_BorderViewX = 0;
   sv_BorderViewY = 0;
   sb_PlaySample(snd_RoomBank, "RaumWechseln_s", 1, 0x3f, 0x7f, 0, 0);
@@ -8992,7 +8992,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
   sv_MessageBoxGreen((intptr_t)title, (intptr_t)msg, 4);
   return 0;
 }
-/* the camera view a building visit saves and restores: sv_ViewPos / sv_ViewRot copied field by field (the
+/* the camera view a building visit saves and restores: sv_CamPos_arr / sv_ViewRotEntries copied field by field (the
    position padded to 16 bytes like the globals, the rotation not: the frames of the three visits) */
 typedef struct SVSAVEDVIEW {
   D3VECTOR4 pos;
@@ -9031,12 +9031,12 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
   scene = d3_CurrentScene;
   sv_LastRoom = 0;
   b->mainRoom = (unsigned short)mainRoom;
-  view.pos.x = sv_ViewPos.x;
-  view.pos.y = sv_ViewPos.y;
-  view.pos.z = sv_ViewPos.z;
-  view.rot.x = sv_ViewRot.x;
-  view.rot.y = sv_ViewRot.y;
-  view.rot.z = sv_ViewRot.z;
+  view.pos.x = sv_CamPos_arr.x;
+  view.pos.y = sv_CamPos_arr.y;
+  view.pos.z = sv_CamPos_arr.z;
+  view.rot.x = sv_ViewRotEntries.x;
+  view.rot.y = sv_ViewRotEntries.y;
+  view.rot.z = sv_ViewRotEntries.z;
   if (mainRoom == 0)
     ai_PlayerBuilding = 0;
   if (b->owner == ai_PlayerId)
@@ -9091,12 +9091,12 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
             d3_SetObjectRot(d3_pCamera, &d3_pCamera->views[5].dir);
           }
         }
-        sv_ViewPos.x = d3_pCamera->pos.x;
-        sv_ViewPos.y = d3_pCamera->pos.y;
-        sv_ViewPos.z = d3_pCamera->pos.z;
-        sv_ViewRot.x = d3_pCamera->rotation.x;
-        sv_ViewRot.y = d3_pCamera->rotation.y;
-        sv_ViewRot.z = d3_pCamera->rotation.z;
+        sv_CamPos_arr.x = d3_pCamera->pos.x;
+        sv_CamPos_arr.y = d3_pCamera->pos.y;
+        sv_CamPos_arr.z = d3_pCamera->pos.z;
+        sv_ViewRotEntries.x = d3_pCamera->rotation.x;
+        sv_ViewRotEntries.y = d3_pCamera->rotation.y;
+        sv_ViewRotEntries.z = d3_pCamera->rotation.z;
         sv_BorderViewX = 0;
         sv_BorderViewY = 0;
       }
@@ -9258,7 +9258,7 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
   } while (sv_RunFrame(ai_EnterBuilding, 0x67fff) != 0);
   sv_ResetSelection();
   sv_ClearSelection();
-  sv_SelectedChar = 0;
+  sv_SelectedChrPtr = 0;
   snd_UnloadBuildingVoices();
   d3if_SelectScene(scene, 0);
   evt_NoGroup = 0;
@@ -9267,12 +9267,12 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
   ai_PlayerBuilding = 0;
   sv_PanelShown = 0;
   init_AfterTownLoad();
-  sv_ViewPos.x = view.pos.x;
-  sv_ViewPos.y = view.pos.y;
-  sv_ViewPos.z = view.pos.z;
-  sv_ViewRot.x = view.rot.x;
-  sv_ViewRot.y = view.rot.y;
-  sv_ViewRot.z = view.rot.z;
+  sv_CamPos_arr.x = view.pos.x;
+  sv_CamPos_arr.y = view.pos.y;
+  sv_CamPos_arr.z = view.pos.z;
+  sv_ViewRotEntries.x = view.rot.x;
+  sv_ViewRotEntries.y = view.rot.y;
+  sv_ViewRotEntries.z = view.rot.z;
   sb_PlaySample(snd_RoomBank, "GebaeudeVerlassen_s", 1, 0x3f, 0x7f, 0, 0);
 }
 
@@ -9312,12 +9312,12 @@ void ai_EnterOwnBuilding(AIBLD *b) {
   sv_SceneEventTime = 0;
   sv_ResetSelection();
   sv_ClearSelection();
-  view.pos.x = sv_ViewPos.x;
-  view.pos.y = sv_ViewPos.y;
-  view.pos.z = sv_ViewPos.z;
-  view.rot.x = sv_ViewRot.x;
-  view.rot.y = sv_ViewRot.y;
-  view.rot.z = sv_ViewRot.z;
+  view.pos.x = sv_CamPos_arr.x;
+  view.pos.y = sv_CamPos_arr.y;
+  view.pos.z = sv_CamPos_arr.z;
+  view.rot.x = sv_ViewRotEntries.x;
+  view.rot.y = sv_ViewRotEntries.y;
+  view.rot.z = sv_ViewRotEntries.z;
   strcpy(ch_StepSample, "normal_s");
   universe = init_BuildingSceneUniverse(b);
   d3_Scenes_afa5[universe].sky = d3_Scenes_afa5[0].sky;
@@ -9378,12 +9378,12 @@ void ai_EnterOwnBuilding(AIBLD *b) {
       d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
       d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
     }
-    sv_ViewPos.x = d3_pCamera->pos.x;
-    sv_ViewPos.y = d3_pCamera->pos.y;
-    sv_ViewPos.z = d3_pCamera->pos.z;
-    sv_ViewRot.x = d3_pCamera->rotation.x;
-    sv_ViewRot.y = d3_pCamera->rotation.y;
-    sv_ViewRot.z = d3_pCamera->rotation.z;
+    sv_CamPos_arr.x = d3_pCamera->pos.x;
+    sv_CamPos_arr.y = d3_pCamera->pos.y;
+    sv_CamPos_arr.z = d3_pCamera->pos.z;
+    sv_ViewRotEntries.x = d3_pCamera->rotation.x;
+    sv_ViewRotEntries.y = d3_pCamera->rotation.y;
+    sv_ViewRotEntries.z = d3_pCamera->rotation.z;
     sv_BorderViewX = 0;
     sv_BorderViewY = 0;
   }
@@ -9443,18 +9443,18 @@ void ai_EnterOwnBuilding(AIBLD *b) {
   init_LeaveTownScene(ai_FallbackBuilding);
   d3_DeflateScene(3);
   d3if_SelectScene(scene, 0);
-  sv_SelectedChar = 0;
+  sv_SelectedChrPtr = 0;
   ai_FallbackBuilding = 0;
   evt_NoGroup = 0;
   ch_CurrentGroup = -1;
   ch_CurrentScriptGroup = -1;
   init_AfterTownLoad();
-  sv_ViewPos.x = view.pos.x;
-  sv_ViewPos.y = view.pos.y;
-  sv_ViewPos.z = view.pos.z;
-  sv_ViewRot.x = view.rot.x;
-  sv_ViewRot.y = view.rot.y;
-  sv_ViewRot.z = view.rot.z;
+  sv_CamPos_arr.x = view.pos.x;
+  sv_CamPos_arr.y = view.pos.y;
+  sv_CamPos_arr.z = view.pos.z;
+  sv_ViewRotEntries.x = view.rot.x;
+  sv_ViewRotEntries.y = view.rot.y;
+  sv_ViewRotEntries.z = view.rot.z;
 }
 /* 0x59f410, runs the room object room of the building the player is in (ai_FallbackBuilding, entered through
    ai_EnterOwnBuilding): the town view and the border scroll are saved; a room with a universe of its own is loaded
@@ -9480,12 +9480,12 @@ void ai_RunObjectRoom(AIOBJ *room) {
   ch_CurrentScriptGroup = room->objId;
   sv_FrameBase = sv_FrameDepth + 1;
   sv_SceneEventTime = 0;
-  view.pos.x = sv_ViewPos.x;
-  view.pos.y = sv_ViewPos.y;
-  view.pos.z = sv_ViewPos.z;
-  view.rot.x = sv_ViewRot.x;
-  view.rot.y = sv_ViewRot.y;
-  view.rot.z = sv_ViewRot.z;
+  view.pos.x = sv_CamPos_arr.x;
+  view.pos.y = sv_CamPos_arr.y;
+  view.pos.z = sv_CamPos_arr.z;
+  view.rot.x = sv_ViewRotEntries.x;
+  view.rot.y = sv_ViewRotEntries.y;
+  view.rot.z = sv_ViewRotEntries.z;
   sv_ResetSelection();
   sv_ClearSelection();
   universe = init_ObjectUniverse[room->type];
@@ -9507,12 +9507,12 @@ void ai_RunObjectRoom(AIOBJ *room) {
     lastEvent = evt_LastId;
     d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
     d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
-    sv_ViewPos.x = d3_pCamera->pos.x;
-    sv_ViewPos.y = d3_pCamera->pos.y;
-    sv_ViewPos.z = d3_pCamera->pos.z;
-    sv_ViewRot.x = d3_pCamera->rotation.x;
-    sv_ViewRot.y = d3_pCamera->rotation.y;
-    sv_ViewRot.z = d3_pCamera->rotation.z;
+    sv_CamPos_arr.x = d3_pCamera->pos.x;
+    sv_CamPos_arr.y = d3_pCamera->pos.y;
+    sv_CamPos_arr.z = d3_pCamera->pos.z;
+    sv_ViewRotEntries.x = d3_pCamera->rotation.x;
+    sv_ViewRotEntries.y = d3_pCamera->rotation.y;
+    sv_ViewRotEntries.z = d3_pCamera->rotation.z;
     borderX = sv_BorderViewX;
     borderY = sv_BorderViewY;
     sv_BorderViewX = 0;
@@ -9564,7 +9564,7 @@ void ai_RunObjectRoom(AIOBJ *room) {
   sv_ResetSelection();
   sv_ClearSelection();
   sv_ReleaseNamePlates();
-  sv_SelectedChar = 0;
+  sv_SelectedChrPtr = 0;
   if (lastEvent != -1) {
     ev = evt_FindById(lastEvent);
     if (ev != 0) {
@@ -9588,13 +9588,13 @@ void ai_RunObjectRoom(AIOBJ *room) {
   ch_CurrentScriptGroup = home->objId;
   sv_FrameBase = sv_FrameDepth;
   sv_BorderViewY = borderY;
-  sv_ViewPos.x = view.pos.x;
-  sv_ViewPos.y = view.pos.y;
-  sv_ViewPos.z = view.pos.z;
+  sv_CamPos_arr.x = view.pos.x;
+  sv_CamPos_arr.y = view.pos.y;
+  sv_CamPos_arr.z = view.pos.z;
   sv_BorderViewX = borderX;
-  sv_ViewRot.x = view.rot.x;
-  sv_ViewRot.y = view.rot.y;
-  sv_ViewRot.z = view.rot.z;
+  sv_ViewRotEntries.x = view.rot.x;
+  sv_ViewRotEntries.y = view.rot.y;
+  sv_ViewRotEntries.z = view.rot.z;
 }
 typedef struct
     LCSALEROW { /* a row of ai_BuyBuildingWindow's list: a building offered for sale */

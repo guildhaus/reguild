@@ -41,7 +41,7 @@ extern GAPDATA full_data_5f320c[];
 extern GAPDATA full_data_5fe7d0[];
 extern GAPDATA full_data_60d0d4[];
 extern G16TRACKHANDLES snd_TrackHandles;
-extern struct D3TRAIN *d3t_Rain;
+extern struct D3TRAIN *d3t_RainCur;
 extern GAPDATA full_data_5f1890[];
 extern int ai_PermsDirty;
 
@@ -6737,7 +6737,7 @@ int he_FillWalkSlot(HEWALKSLOT *slot, int n, int m) {
 
   kinds[0] = HE_WALK_PARTNERS1;
   kinds[1] = HE_WALK_PARTNERS2;
-  if (n + (d3t_Snow != 0) + (d3t_Rain != 0 ? 2 : 0) * 2 >= 10 ||
+  if (n + (d3t_SnowfallCurrent != 0) + (d3t_RainCur != 0 ? 2 : 0) * 2 >= 10 ||
       slot->state != 0 || ai_Time_rec.hour < 0xb)
     return -1;
   if ((float)(n - m) / (float)(n + 1) < 0.66f) {
@@ -6839,7 +6839,7 @@ void he_StepWalk(HEWALKSLOT *s) {
   gm_FindById(&b, 0, 0, s->target);
   held = 0;
   if (b != 0) {
-    weather = (d3t_Rain != 0 ? 2 : 0) + (d3t_Snow != 0);
+    weather = (d3t_RainCur != 0 ? 2 : 0) + (d3t_SnowfallCurrent != 0);
     budget = weather + util_Random(6) + 2;
     if (sv_IsAtDoor(c, b) == 0)
       return;

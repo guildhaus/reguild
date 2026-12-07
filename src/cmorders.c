@@ -546,7 +546,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
     if ((ai_GameFlags & 4) == 0 && dii_Last == 0x39) {
       cm_FightPaused = cm_FightPaused == 0;
       for (i = 0; i < 32; i++) {
-        o = ai_SceneChars[i];
+        o = ai_SceneCharsEntries[i];
         if (o != 0 && o->scene->scene == d3_DefaultScene)
           ch_PauseAnim(o->scene, cm_FightPaused);
       }

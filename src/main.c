@@ -2898,7 +2898,7 @@ void main_StartGame(void) {
   sv_ClearNamePlates();
   sv_ReleaseNamePlates();
   main_NoRoundFade = 0;
-  sv_SelectedObject = 0;
+  sv_PickedObject = 0;
   sv_PanelShown = 0;
   ai_PlayerBuilding = 0;
   ai_FallbackBuilding = 0;
@@ -2955,19 +2955,19 @@ void main_EndGame(void) {
     if (ch_List[i] != 0)
       ch_Delete(ch_List[i]);
   }
-  if (d3t_Snow != 0) {
-    d3t_FreeSnow(d3t_Snow);
-    d3t_Snow = 0;
+  if (d3t_SnowfallCurrent != 0) {
+    d3t_FreeSnow(d3t_SnowfallCurrent);
+    d3t_SnowfallCurrent = 0;
   }
-  if (d3t_Rain != 0) {
-    d3t_DeleteRain(d3t_Rain);
-    d3t_Rain = 0;
+  if (d3t_RainCur != 0) {
+    d3t_DeleteRain(d3t_RainCur);
+    d3t_RainCur = 0;
   }
   if (d3_Sky != 0) {
     for (i = 0; i < 6; i++) {
-      if (d3_SkyLayers[i] != 0) {
-        d3sky_DeleteLayer(d3_Sky, d3_SkyLayers[i]);
-        d3_SkyLayers[i] = 0;
+      if (d3_SkyLevelsTable[i] != 0) {
+        d3sky_DeleteLayer(d3_Sky, d3_SkyLevelsTable[i]);
+        d3_SkyLevelsTable[i] = 0;
       }
     }
     d3sky_Destroy(d3_Sky);
@@ -2987,7 +2987,7 @@ void main_EndGame(void) {
   net_Close();
   main_UdpOpen = 0;
   d2_SetPointerSprite(0, 0);
-  sv_SelectedObject = 0;
+  sv_PickedObject = 0;
   sv_PanelShown = 0;
   ai_PlayerBuilding = 0;
   ai_FallbackBuilding = 0;
@@ -3158,7 +3158,7 @@ void main_EndRound(void) {
     sv_NetworkSyncWait(0x24087);
   gm_CollectCarried(ai_PlayerId, &carry);
   sv_FillDayPhases(&clk);
-  sv_Season = sv_ClockSeason(&clk);
+  sv_SeasonState = sv_ClockSeason(&clk);
   gm_FindRichest(&rid, &k);
   k = 0;
   sysmsg.clock0 = clk.year;
@@ -4659,7 +4659,7 @@ void main_GameLoop(int ctl) {
       return;
     }
     sv_FillDayPhases(&ai_Time_rec);
-    sv_Season = sv_ClockSeason(&ai_Time_rec);
+    sv_SeasonState = sv_ClockSeason(&ai_Time_rec);
   }
   init_LoadTypeBScene();
   if ((ai_GameFlags & 1) != 0) {

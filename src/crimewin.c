@@ -669,8 +669,8 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
         msg.arg[1] = ai_PlayerBuilding->id;
         memset(msg.ids, 0xff, sizeof(msg.ids));
         n = 0;
-        for (pp = ai_SceneChars;
-             (intptr_t)pp < (intptr_t)&ai_SceneChars[32] && n < 8;
+        for (pp = ai_SceneCharsEntries;
+             (intptr_t)pp < (intptr_t)&ai_SceneCharsEntries[32] && n < 8;
              pp++) { /* signed compares (jl) */
           ch = *pp;
           if (ch != 0 && ch->selected != 0)
@@ -688,7 +688,7 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
       } else {
         done = 1;
         sv_PopRequest = 2;
-        for (pp = ai_SceneChars; (intptr_t)pp < (intptr_t)&ai_SceneChars[32];
+        for (pp = ai_SceneCharsEntries; (intptr_t)pp < (intptr_t)&ai_SceneCharsEntries[32];
              pp++) {
           ch = *pp;
           if (ch != 0 && ch->selected != 0)
@@ -755,8 +755,8 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
     if (d2_ClickId == -1)
       continue;
     if (d2_ClickId == 0) {
-      for (pp = ai_SceneChars;
-           (intptr_t)pp < (intptr_t)&ai_SceneChars[32] && n < 6;
+      for (pp = ai_SceneCharsEntries;
+           (intptr_t)pp < (intptr_t)&ai_SceneCharsEntries[32] && n < 6;
            pp++) { /* signed compares (jl) */
         ch = *pp;
         if (ch != 0 && ch->selected != 0)
@@ -1562,8 +1562,8 @@ int ai_WatchPlanWindow(char *spot, char *place) {
       n = 0;
       msg.arg[8] = bld->id;
       msg.arg[9] = sv_PanelShown->objId;
-      for (pp = ai_SceneChars;
-           (intptr_t)pp < (intptr_t)&ai_SceneChars[32] && n < 6;
+      for (pp = ai_SceneCharsEntries;
+           (intptr_t)pp < (intptr_t)&ai_SceneCharsEntries[32] && n < 6;
            pp++) { /* signed compares (jl) */
         ch = *pp;
         if (ch != 0 && ch->selected != 0)
@@ -1648,15 +1648,15 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
         msg.arg[2] = ai_PlayerBuilding->id;
         msg.arg[3] = sv_PanelShown->objId;
         for (i = 0; i < 0x20; i++) {
-          if (ai_SceneChars[i] != 0 && ai_SceneChars[i]->selected != 0) {
-            msg.arg[0] = ai_SceneChars[i]->netId;
+          if (ai_SceneCharsEntries[i] != 0 && ai_SceneCharsEntries[i]->selected != 0) {
+            msg.arg[0] = ai_SceneCharsEntries[i]->netId;
             cm_SendLongMessage(&msg);
             snd_PlayFavourComment();
             break;
           }
         }
         n = 0;
-        for (p = ai_SceneChars; (intptr_t)p < (intptr_t)&ai_SceneChars[32];
+        for (p = ai_SceneCharsEntries; (intptr_t)p < (intptr_t)&ai_SceneCharsEntries[32];
              p++) { /* a signed compare (jl) */
           if (*p != 0 && (*p)->selected != 0)
             n++;

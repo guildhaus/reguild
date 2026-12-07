@@ -562,10 +562,10 @@ int cm_UpdateBombs() {
                     8.0f, col);
     d3t_CreateExplosion(0, &a.v, 0x1e, 120.0f, 80.0f, 20.0f, 60.0f, 0x3c);
     for (j = 0; j < 32; j++) {
-      if (ai_SceneChars[j] == 0)
+      if (ai_SceneCharsEntries[j] == 0)
         continue;
-      ch = ai_SceneChars[j]->scene;
-      c = ai_SceneChars[j];
+      ch = ai_SceneCharsEntries[j]->scene;
+      c = ai_SceneCharsEntries[j];
       if (c->health == 0)
         continue;
       bo = rec->obj;
@@ -577,11 +577,11 @@ int cm_UpdateBombs() {
         t = (int)((cm_Random(w->dmgMax - w->dmgMin) + w->dmgMin) *
                   (c->f01c * 0.01));
         amt = (int)(t * (1.0 - dist * 0.0058823530562222f));
-        ai_SceneChars[j]->v024 -= amt;
-        if (ai_SceneChars[j]->side == cm_FightAttacker)
-          cm_ShowDamage(ai_SceneChars[j], amt, 1);
+        ai_SceneCharsEntries[j]->v024 -= amt;
+        if (ai_SceneCharsEntries[j]->side == cm_FightAttacker)
+          cm_ShowDamage(ai_SceneCharsEntries[j], amt, 1);
         else
-          cm_ShowDamage(ai_SceneChars[j], amt, 2);
+          cm_ShowDamage(ai_SceneCharsEntries[j], amt, 2);
         if (cm_CheckDeath(c) == 0)
           ch_QueueAnim(ch, "kampf/bauch_greifen", 1);
       }
@@ -718,10 +718,10 @@ int cm_UpdateGrenades() {
     }
     sb_PlaySample(cm_BombSounds, "Explosion_s", 1, 0x3f, 0x7f, 0, 0);
     for (j = 0; j < 32; j++) {
-      if (ai_SceneChars[j] == 0)
+      if (ai_SceneCharsEntries[j] == 0)
         continue;
-      ch = ai_SceneChars[j]->scene;
-      c = ai_SceneChars[j];
+      ch = ai_SceneCharsEntries[j]->scene;
+      c = ai_SceneCharsEntries[j];
       if (c->health == 0)
         continue;
       d3sm_GetVertex(g, rec->x, rec->y, &a.v);
@@ -733,11 +733,11 @@ int cm_UpdateGrenades() {
         t = (int)((cm_Random(w->dmgMax - w->dmgMin) + w->dmgMin) *
                   (c->f01c * 0.01));
         amt = (int)(t * (1.0 - dist * 0.01f));
-        ai_SceneChars[j]->v024 -= amt;
-        if (ai_SceneChars[j]->side == cm_FightAttacker)
-          cm_ShowDamage(ai_SceneChars[j], amt, 1);
+        ai_SceneCharsEntries[j]->v024 -= amt;
+        if (ai_SceneCharsEntries[j]->side == cm_FightAttacker)
+          cm_ShowDamage(ai_SceneCharsEntries[j], amt, 1);
         else
-          cm_ShowDamage(ai_SceneChars[j], amt, 2);
+          cm_ShowDamage(ai_SceneCharsEntries[j], amt, 2);
         if (cm_CheckDeath(c) == 0)
           ch_QueueAnim(ch, "kampf/arm_greifen", 1);
       }
@@ -916,7 +916,7 @@ void cm_CloseFightView() {
     cm_FightView = -1;
   }
 }
-/* 0x4cf000, the per-tick update of the scene characters (ai_SceneChars): on the fight owner's machine, every 0x15e
+/* 0x4cf000, the per-tick update of the scene characters (ai_SceneCharsEntries): on the fight owner's machine, every 0x15e
    ticks, a character whose health is 2..4 loses one point and the damage of weapon 0x16e (the poison, reasoned) is
    sent for it (health 1 is reset to 100); a character holding weapon 0x172 is shown to the others only near them
    (faded by the distance to the nearest one in another building, rest 255) or half-transparent when cm_CutChar
@@ -936,7 +936,7 @@ void cm_UpdateSceneChars() {
 
   if (cm_CutChar->netId == cm_FightOwner && d3_Time % 0x15e == 0) {
     for (i = 0; i < 32; i++) {
-      c = ai_SceneChars[i];
+      c = ai_SceneCharsEntries[i];
       if (c == 0)
         continue;
       b = c->health;
@@ -956,7 +956,7 @@ void cm_UpdateSceneChars() {
     }
   }
   for (i = 0; i < 32; i++) {
-    c = ai_SceneChars[i];
+    c = ai_SceneCharsEntries[i];
     if (c == 0)
       continue;
     w = cm_CharWeapon(c);
@@ -976,7 +976,7 @@ void cm_UpdateSceneChars() {
         best = 999999.0f;
         found = 0;
         for (j = 0; j < 32; j++) {
-          d = ai_SceneChars[j];
+          d = ai_SceneCharsEntries[j];
           if (d != 0 && cm_OtherBuilding(c, d) != 0 && d->health != 0) {
             dist = cm_CharObjDistXZ(c, d->scene->obj);
             if (dist < 100.0f) {
@@ -1116,7 +1116,7 @@ void cm_UpdatePointer() {
     return;
   }
   for (i = 0; i < 31; i++) {
-    c = ai_SceneChars[i];
+    c = ai_SceneCharsEntries[i];
     if (c != 0 && c->selected != 0) {
       if (ai_LedSelectBits(cm_CutChar->id, c) & 0x800) {
         if (kb_Down[0x36] == 0) {
@@ -1233,7 +1233,7 @@ void cm_UpdatePortraits() {
 }
 
 /* 0x4cfc10, builds the portrait boxes cm_arPortraits (at most 6, 0x80 pixels apart) for the characters of
-   ai_SceneChars that cm_CutChar sees (0x800): a frame picture, a window with the weapon picture and its uses left text
+   ai_SceneCharsEntries that cm_CutChar sees (0x800): a frame picture, a window with the weapon picture and its uses left text
    (when the character has a weapon), the portrait (checkable), the name text and the value bar of skill 3; then
    cm_UpdatePortraits fills them */
 
@@ -1253,7 +1253,7 @@ void cm_BuildPortraits() {
   }
   x = 0;
   for (i = 0, n = 0; i < 31 && n < 6; i++) {
-    c = ai_SceneChars[i];
+    c = ai_SceneCharsEntries[i];
     if (c == 0)
       continue;
     if (!(ai_LedSelectBits(cm_CutChar->id, c) & 0x800))
@@ -1313,7 +1313,7 @@ void cm_ClickSceneChar() {
   D3OBJECT *sel;
 
   ai_ClickedObject = 0;
-  for (pp = ai_SceneChars; (int)pp < (int)(ai_SceneChars + 32); pp++) {
+  for (pp = ai_SceneCharsEntries; (int)pp < (int)(ai_SceneCharsEntries + 32); pp++) {
     c = *pp;
     if (c != 0 && c->selected != 0 && (ai_LedSelectBits(t->id, c) & 0x800) &&
         c->scene != 0 && c->health != 0)
@@ -1602,7 +1602,7 @@ void cm_FightMouse(CMCUTINFO *rec) {
       sv_StartBand();
     }
   } else if (dm_L.lup != 0) {
-    for (pp = ai_SceneChars; (int)pp < (int)(ai_SceneChars + 32); pp++) {
+    for (pp = ai_SceneCharsEntries; (int)pp < (int)(ai_SceneCharsEntries + 32); pp++) {
       c = *pp;
       if (c != 0 && c->selected != 0 &&
           (ai_LedSelectBits(cm_CutChar->id, c) & 0x800) && c->scene != 0 &&
@@ -1619,7 +1619,7 @@ void cm_FightMouse(CMCUTINFO *rec) {
       }
     }
   }
-  for (pp = ai_SceneChars; (int)pp < (int)(ai_SceneChars + 32); pp++) {
+  for (pp = ai_SceneCharsEntries; (int)pp < (int)(ai_SceneCharsEntries + 32); pp++) {
     c = *pp;
     if (c != 0 && !(c->scene->flags.bytes.lo & 0x40)) {
       if (c->selected) {
@@ -1690,18 +1690,18 @@ struct AICHAR *cm_AddFighter(int id, char *dummy) {
   }
   return 0;
 }
-/* 0x4d0a30, fills ai_SceneChars (32 pointers, cleared first) with the cm_FightersTbl whose scene character is in the scene
+/* 0x4d0a30, fills ai_SceneCharsEntries (32 pointers, cleared first) with the cm_FightersTbl whose scene character is in the scene
    d3_DefaultScene, in record order; at most 31 are taken */
 
 void cm_CollectSceneChars(void) {
   AICHAR **p;
   AICHAR *r;
 
-  memset(ai_SceneChars, 0, sizeof(ai_SceneChars));
-  p = ai_SceneChars;
+  memset(ai_SceneCharsEntries, 0, sizeof(ai_SceneCharsEntries));
+  p = ai_SceneCharsEntries;
   for (r = cm_FightersTbl; (intptr_t)&r->scene < (intptr_t)&cm_FightersTbl[32].scene;
        r++) {
-    if ((intptr_t)p >= (intptr_t)&ai_SceneChars[31])
+    if ((intptr_t)p >= (intptr_t)&ai_SceneCharsEntries[31])
       break;
     if (r->scene != 0 && r->scene->scene == d3_DefaultScene)
       *p++ = r;
@@ -1985,12 +1985,12 @@ void cm_SetupFightScene(G28REC *rec) {
   }
   d3_ForEachObject2(d3_DefaultScene, 0, 0xc0,
                     (void (*)(D3OBJECT *))cm_ClearKind3MaskCB);
-  memset(ai_SceneChars, 0, sizeof(ai_SceneChars));
+  memset(ai_SceneCharsEntries, 0, sizeof(ai_SceneCharsEntries));
   n = 0;
   for (i = 0; i < 32; i++) {
     if (cm_FightersTbl[i].id != 0xffff && cm_FightersTbl[i].scene != 0 &&
         cm_FightersTbl[i].scene->scene == d3_DefaultScene)
-      ai_SceneChars[n++] = &cm_FightersTbl[i];
+      ai_SceneCharsEntries[n++] = &cm_FightersTbl[i];
   }
   for (i = 0; i < 9; i++) {
     sprintf(name, "WARE_0%i", i + 1);
@@ -2219,7 +2219,7 @@ void cm_FightOutro(char *a) {
   }
   d2_CutsceneActive = 0;
 }
-/* 0x4d1f10, the enemy of the fighter c to go for: among the scene characters ai_SceneChars of another side
+/* 0x4d1f10, the enemy of the fighter c to go for: among the scene characters ai_SceneCharsEntries of another side
    (cm_OtherBuilding) still alive, the one whose distance to c weighted by its health ratio (gm_HealthRatio) is less
    than the plain distance of the one found before (from 1e6 on); 0 when none. The loops for a weapon of kind 2 and
    for the others are the same */
@@ -2234,22 +2234,22 @@ AICHAR *cm_NearestEnemy(AICHAR *c) {
   res = 0;
   if (cm_CharWeapon(c)->kind != 2) {
     for (i = 0; i < 32; i++) {
-      if (ai_SceneChars[i] != 0 && cm_OtherBuilding(c, ai_SceneChars[i]) != 0 &&
-          ai_SceneChars[i]->health != 0) {
-        d = cm_CharObjDistXZ(c, ai_SceneChars[i]->scene->obj);
-        if (gm_HealthRatio(ai_SceneChars[i]) * d < best) {
-          res = ai_SceneChars[i];
+      if (ai_SceneCharsEntries[i] != 0 && cm_OtherBuilding(c, ai_SceneCharsEntries[i]) != 0 &&
+          ai_SceneCharsEntries[i]->health != 0) {
+        d = cm_CharObjDistXZ(c, ai_SceneCharsEntries[i]->scene->obj);
+        if (gm_HealthRatio(ai_SceneCharsEntries[i]) * d < best) {
+          res = ai_SceneCharsEntries[i];
           best = d;
         }
       }
     }
   } else {
     for (i = 0; i < 32; i++) {
-      if (ai_SceneChars[i] != 0 && cm_OtherBuilding(c, ai_SceneChars[i]) != 0 &&
-          ai_SceneChars[i]->health != 0) {
-        d = cm_CharObjDistXZ(c, ai_SceneChars[i]->scene->obj);
-        if (gm_HealthRatio(ai_SceneChars[i]) * d < best) {
-          res = ai_SceneChars[i];
+      if (ai_SceneCharsEntries[i] != 0 && cm_OtherBuilding(c, ai_SceneCharsEntries[i]) != 0 &&
+          ai_SceneCharsEntries[i]->health != 0) {
+        d = cm_CharObjDistXZ(c, ai_SceneCharsEntries[i]->scene->obj);
+        if (gm_HealthRatio(ai_SceneCharsEntries[i]) * d < best) {
+          res = ai_SceneCharsEntries[i];
           best = d;
         }
       }

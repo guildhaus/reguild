@@ -3094,7 +3094,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         boxValue = 0;
       } else if (ai_RunAllowsWindow() == 1) {
         sv_PopRequest = 1;
-        if (picked == 0 && sv_SelectedObject == 0)
+        if (picked == 0 && sv_PickedObject == 0)
           sv_CameraFollow();
       }
     }
@@ -7604,7 +7604,7 @@ void ai_EquipRowsInit(
 #define ai_EquipRowTab                                                         \
   ((AIEQUIPROW *)ai_EquipLines) /* the row table as its rows */
 /* 0x5bae50, the per-frame update of the equip window's rows (ai_EquipWindow): a row whose character left the
-   scene (ai_SceneChars) is freed with its objects; a shown row drops the slots of goods the character no longer
+   scene (ai_SceneCharsEntries) is freed with its objects; a shown row drops the slots of goods the character no longer
    holds, prints the name and health ("$C%1N2 %i%%") and the two skill bars (texts 0x16ac / 0x16ad, skills[3] /
    [2]) into its window, and shows each good of the inventory (but those of type 9) in a slot as an input icon with
    the held count; a scene character of the job groups 10 .. 12 without a row gets the first free one (frame,
@@ -7629,7 +7629,7 @@ int ai_UpdateEquipRows(int view, int form) {
       continue;
     lc_Settings.equipRowCount++;
     found = 0;
-    for (sc = ai_SceneChars; (intptr_t)sc < (intptr_t)&ai_SceneChars[0x20];
+    for (sc = ai_SceneCharsEntries; (intptr_t)sc < (intptr_t)&ai_SceneCharsEntries[0x20];
          sc++)
       if ((int)ai_EquipRowTab[r].ch == (int)*sc) {
         found = 1;
@@ -7697,7 +7697,7 @@ int ai_UpdateEquipRows(int view, int form) {
     }
   }
   /* a scene character of the job groups 10 .. 12 without a row gets the first free one */
-  for (sc = ai_SceneChars; (intptr_t)sc < (intptr_t)&ai_SceneChars[0x20];
+  for (sc = ai_SceneCharsEntries; (intptr_t)sc < (intptr_t)&ai_SceneCharsEntries[0x20];
        sc++) {
     if (*sc == 0)
       continue;
