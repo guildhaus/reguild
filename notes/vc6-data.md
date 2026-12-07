@@ -1135,3 +1135,61 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   .data / .rdata / .rsrc 0, headers 334; ICF survivor_differs=0 after every unit (no code COMDAT changed: no
   refit); commons gaps=0 moved=0. The 516: sv_HandleSelectionMouse (text), d3anim_CreateMorphAnim 4 (text), ""
   literal's address 20, d3sndw_Update's zero operand 3.
+
+### Whole-exe: s22
+
+- **The "" literal (fixed, 48833092)**: VC6 emits "" as the all-zero COMDAT `??_C@_00A@?$AA@` in .bss (align 4,
+  1 byte); LINK keeps the copy of the first object in link order that uses it, placed after that object's own
+  .bss. The original's 152 readers of 0x631090 (ch_CreateMesh first, so ch.obj is the owner) are all this
+  COMDAT: `strcpy(x, "")` (VC6 inlines it as a byte load from the literal), `char buf[N] = ""` (the same load +
+  rep stos) and "" arguments, zlib's z_errmsg "" included. A separate `char ch_EmptyName[1]` at ch's .bss end can
+  never be it: the initializer forms cannot be written with it, and our 20 real "" readers (ocmd, txt, vfs x2,
+  d3_engine, d2, amr x4, f3init x4, sv, main x2, he_c, svtip, lc) bound ecmd's copy at 0x631094. Fix: every
+  ch_EmptyName use -> "" (46 files; `x[0] = ch_EmptyName[0]` -> `strcpy(x, "")`), the datum and its 21
+  declarations removed. 0x631094..0x631097 is then 4 unread bytes before di_input's .bss (di's .bss section is
+  align 4, so it is data, not padding): `ch_UnreadBss2` in chwalk (the first object after ch; unobservable which
+  of chwalk / evtc / chc / ecmd / sndc / reg). Tie-breaks it moved, restored in the built object: io_CharacterName
+  (1 byte, regs: `A[0] = ""[0]; memset(A + 1, 0, 0xff)`, VC6's own lowering of `char A[0x100] = ""`, gives byte;
+  the initializer form and strcpy keep the swapped pair, no single header and no k 0..63 helps),
+  ai_CalcMeisterDiebe (the removed header declaration of ch_EmptyName; single headers that work are all unused
+  split headers; used-header pairs: amt.h + d3_io_a.h / f3gm_carry.h / shp.h, f3snd.h + mem.h / d3_int_io.h; kept
+  f3snd.h (5 names used) + mem.h), ai_TutorialInitChapter3 (d3_io_t.h, d3_Time; 63 single headers work, the only
+  one with a used name). No code COMDAT key changed (survivor_differs 0), commons gaps 0 moved 0. .text 516 -> 496.
+- **d3sndw_Update's zero (open)**: the original's fmul reads 0x5eb788 = `__real@00000000`, the pooled 0.0f
+  COMDAT in .rdata, ch.obj's copy (first user ch_UpdateFades), shared by 457 readers in many units. So the
+  original wrote a float 0 constant there; a literal binds to that COMDAT by itself. But every literal form keeps
+  the latch swap (`mov esi, [esp+0x50]` / `inc eax` / `mov ebp, [esp+0x18]`, 4 bytes): tried in s22 on top of
+  s16/s17/s19: 170 single extra headers, typedef shift k1 0..63 at the start x k2 {0,8,..,56} before the function
+  (512 sets), every move of a local declaration (307 frame-keeping moves), dummy reads (`(void)global`), loop /
+  `dist += 39.37` forms, int zeros (`* 0`, `* k * k` with k = 0, `* nfound`: VC6 folds them away, draft),
+  `static const` / global `const float` (byte code, but its own .rdata datum: .rdata would move). The latch
+  order is not a symbol-count tie-break; the static (a memory leaf of its own) is the only form found. Stays:
+  3 bytes.
+- **Headers (334 = 1 + 147 + 186)**: e_lfanew 1 byte (0x100 vs 0x118); the Rich region 0x80..0x118 147 bytes; 186
+  bytes from 0x118 on, all from the 0x18 shift: compared aligned, PE header + optional header + section table
+  differ only in TimeDateStamp (4 bytes, 0x3f7a867a). SizeOfCode / data / VirtualSize of .text and .data are equal
+  now (s19's VirtualSize claim is gone with the commons), CheckSum 0 on both sides. Scratch `s22/rich.py`
+  reproduces both keys (MS's checksum over the DOS header minus e_lfanew plus rol(comp id, count)); with the
+  original's 15 entries in its order our DOS header gives the original's key and block, and `s22/patchhdr.py`
+  (our exe, the original's entries, PE header moved to 0x118) leaves exactly 4 header bytes: TimeDateStamp.
+  Rich is all-or-nothing per region: 15 entries of any content remove the shift (+183: e_lfanew 1 + 182 of the
+  186), the exact set in LINK's order the other 147.
+  What each entry needs (ours -> original):
+  | entry | ours | orig | needs |
+  |---|---:|---:|---|
+  | 12.7291 OLDNAMES / 10.8047 LIBC | 7 / 133 | 10 / 136 | 3 more CRT calls by their old names in removed functions (sources; which ones unknown) |
+  | 0.0 | 3 | 2 | dcp's aliases.obj (6 weak externals for doubly named data) is an object without @comp.id: the aliases resolved in the sources or dcp not emitting the object |
+  | 29.8830 -> 29.9178 | DX 8.0 dxguid.lib | DX 8.1 dxguid.lib | DirectX 8.1 SDK lib/dxguid.lib |
+  | 25.9210 x2 | - | 2 | DX 8.1 SDK ddraw.lib (short format, LIB 7.00.9210: descriptor + null thunk) |
+  | 19.9049 x3 | - | 3 | DX 8.x dinput.lib with DirectInputCreateA a long member (LIB 5.12.9049) |
+  | 93.2179 x13 + 93.2067 x2 | - | 15 | Platform SDK import libs built by LIB 7.10 (Feb 2003 PSDK): kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32 (7 x descriptor + null thunk + __NULL_IMPORT_DESCRIPTOR; one library from build 2067) |
+  | 19.8034 x17 | 17 | - | goes with the VC98 libraries above |
+  | 4.8447 | 4 | 53 | Miles mss32.lib in long format made by VC6 LIB (31 used + 2 + 20 AIL_ imports of removed functions); ours 4 = the generated mss32 / ddraw descriptor + thunk |
+  | 1.0 Import0 | 215 | 191 | after the libraries above 215 - 31 (mss32 long) - 1 (DirectInputCreateA long) = 183: 8 more PSDK imports of removed functions |
+  None of these libraries is on this machine (searched C:\Tools, Program Files (x86), Program Files, the user
+  folders and D:; only DXSDK61, DXSDK8's dxguid / strmiids, VC98's and zig / llvm-mingw's GNU-format libraries).
+  Even with them the counts need 3 old-name CRT calls, 20 AIL_ imports and 8 PSDK imports from removed functions
+  (invented code: new code COMDATs move the ICF fit, s18) before the 147 Rich bytes can match; and LINK's entry order
+  (ours puts 1.0 before 0.0, the original 0.0 before 19.9049 / 93.x / 1.0) is only checkable with them.
+- **State at s22's end**: .text 496 (sv_HandleSelectionMouse 489 incl. relocations, d3anim_CreateMorphAnim 4,
+  d3sndw_Update's zero 3), .rdata / .data / .rsrc 0, headers 334. ICF survivor_differs=0, commons gaps 0 moved 0.
