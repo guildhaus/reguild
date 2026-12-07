@@ -4988,70 +4988,12 @@ int he_HasGraveWork(AIBLD *bld, int size, int index) {
 void he_AllocCouncil(struct AIJOB *ev); /* 0x573280 */
 void he_RunCouncil(struct AIJOB *ev);   /* 0x5732d0 */
 
-/* 0x573260, registers the event type 0xa2 (called by 0x53d4b0): the pair (0x573280, 0x5732d0); 0 = ok, 1 = a registration failed */
-int he_RegisterEventTypeA2(void) {
-  return he_SetEventHandlers(0xa2, he_AllocCouncil, he_RunCouncil) != 0;
-}
-/* 0x573280, the alloc of the event 0xa2 (the daily Hanseatic League politics): nothing while paused (AIJOB.opts & 4) or
-   while the hour (ai_Time.hour) is 0xa or less; else the due clock AIJOB.end = now + 24 hours (0x4fe140), its hour 0xa,
-   minute and second 0, stage 0 */
-
-void he_AllocCouncil(AIJOB *e) {
-
-  if (e->opts & 4)
-    return;
-  if (ai_Time.hour <= 0xa)
-    return;
-  gm_AddTime(&e->end, 0x18, 0, 0);
-  e->end.hour = 0xa;
-  e->end.min = 0;
-  e->end.sec = 0;
-  e->stage = 0;
-}
-
+/* dcp unit split: the declarations that moved to he_council (copies: drop what he_b does not use) */
 void hmt_Update();           /* 0x4ace40, hmt_Update */
 void hmt_Begin();            /* 0x4ad0a0, hmt_Begin */
 void hmt_Election();         /* 0x4ad1c0, hmt_Election */
 void hmt_ClearOffices(void); /* 0x4ad510 */
 void hmt_DecideElection();   /* 0x4ad580 */
-
-/* 0x5732d0, the run of the event 0xa2 (the daily Hanseatic League politics): nothing while paused (AIJOB.opts & 4); the
-   stage 0 .. 4 picks the step, each schedules the next state with 0x4c4c60: 0 hmt_Update and +2 hours, 1 hmt_Begin and
-   +2 hours, 2 hmt_Election and the time of day 0x16 (0x4fe1e0), 3 hmt_ClearOffices and the time of day 6:05 with the day +1,
-   4 hmt_DecideElection and the time of day 0xa */
-void he_RunCouncil(AIJOB *e) {
-
-  if (e->opts & 4)
-    return;
-  switch (e->stage) {
-  case 0:
-    hmt_Update();
-    gm_AddTime(&e->end, 2, 0, 0);
-    cm_SendExSetHE(1, e);
-    return;
-  case 1:
-    hmt_Begin();
-    gm_AddTime(&e->end, 2, 0, 0);
-    cm_SendExSetHE(2, e);
-    return;
-  case 2:
-    hmt_Election();
-    gm_SetTime(&e->end, 0x16, 0, 0);
-    cm_SendExSetHE(3, e);
-    return;
-  case 3:
-    hmt_ClearOffices();
-    gm_SetTime(&e->end, 6, 5, 0);
-    e->end.year = e->end.year + 1;
-    cm_SendExSetHE(4, e);
-    return;
-  case 4:
-    hmt_DecideElection();
-    gm_SetTime(&e->end, 0xa, 0, 0);
-    cm_SendExSetHE(0, e);
-    return;
-  }
-}
 
 void he_AllocGypsyApproach(struct AIJOB *ev); /* 0x5734b0 */
 void he_RunGypsyApproach(struct AIJOB *ev);   /* 0x573580 */
