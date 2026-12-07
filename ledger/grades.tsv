@@ -4003,8 +4003,8 @@ exe	0x00578370	ai_TutorialStop	sv_t	byte	readable
 exe	0x00578440	ai_TutorialFreeRuns	tutchap	byte	readable	
 exe	0x005784a0	ai_TutorialInitMainIntro	tutchap	byte	readable	
 exe	0x00578570	ai_TutorialInitChapter1	tutchap	byte	readable	
-exe	0x00578e40	ai_TutorialInitChapter2	tutchap	shape	readable	
-exe	0x00579570	ai_TutorialInitChapter3	tutchap	shape	readable	
+exe	0x00578e40	ai_TutorialInitChapter2	tutchap	byte	readable	
+exe	0x00579570	ai_TutorialInitChapter3	tutchap	byte	readable	
 exe	0x0057aa80	ai_TutorialInitChapter4	tutchap	byte	readable	
 exe	0x0057aeb0	ai_TutorialInitChapter5	tutchap	byte	readable	
 exe	0x0057b750	ai_TutorialInitMainOutro	tutchap	byte	readable	
