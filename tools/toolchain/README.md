@@ -136,3 +136,25 @@ Authenticode Valid, signed by Microsoft. `DXF\lib\dinput.lib` sha256 ede4f49490d
 dinput.lib: long-format members with 19.9049 (x3 in a link: DirectInputCreateA, descriptor and thunk) and data
 objects without a comp id (0.0 x2). Linked, its DirectInputCreateA thunk COMDAT joins LINK's /OPT:ICF qsort array and
 moves one survivor (.text 496 -> 1,159,830 differing bytes), so VC98's DINPUT.LIB stays (notes/vc6-data.md s27).
+
+# mss32.lib made again from the game's Mss32.dll (`mss_lib.py`)
+
+The original's mss32.lib is not on any SDK we have; the Rich header says what it was: 4.8447 x53 = members written
+by LINK / LIB 6.00.8447 in the long format (31 visible imports + 20 that /OPT:REF dropped + descriptor + null
+thunk; notes/vc6-data.md s28). `mss_lib.py` builds the library from the DLL the game ships (Miles 6.1c, 351 exports):
+
+    python tools/toolchain/mss_lib.py [--dll <game>/Mss32.dll] [--msvc6 C:/Tools/MSVC600-SP5PP-qsort] [--out C:/Tools/MSS61C]
+
+It writes a stub C file with one empty function per export (`_x@N` as __stdcall, `@x@N` as __fastcall, the rest
+__cdecl), compiles it (`cl /c /O2`), links it as `mss32.dll` with `LINK /DLL /NOENTRY /IMPLIB` and checks that the
+stub's export table (names, order, ordinals) equals the game DLL's, so the import library's hints are the DLL's.
+Outputs:
+
+* `<out>/lib/mss32.lib`: short-format members (Rich 1.0 per import, 4.8447 x3 for descriptor, null descriptor and
+  null thunk). decompanion.toml's `lib_dirs` uses this one (`[paths] mss`): dcp does not take long-format import
+  libraries yet (decompanion improvement-reports/link-long-import-libraries.md).
+* `<out>/lib-long/mss32.lib`: the same library after `LIB /CONVERT` (LINK /LIB /CONVERT): every import member becomes
+  a long-format COFF object with @comp.id 4.8447, a 6-byte `.text` COMDAT thunk and `.idata$5/$4/$6`. This is the
+  format of the original's library. Not used by the build yet.
+
+The members carry LINK's time stamps, so the libraries' hashes differ from run to run; the image does not depend on them.
