@@ -1009,3 +1009,72 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   all 31; start with the two above) and resize two invented bodies into a hit's range.
 - **Open**: whether the original's LINK sorted with this qsort cannot be read from the survivors (any qsort can be
   fitted the same way); the IAT order is the stronger test of it, and it needs the original's import members.
+
+### Whole-exe: s19
+- **Breakdown at the start** (all 4655 functions at their address; scratch `s19w/cls.py`: every differing byte is
+  either inside a dword that holds an image address on both sides, classified by our target (section, map symbol,
+  delta ours - original), or else by the function it lies in):
+
+  | cause | .text | .data |
+  |---|---:|---:|
+  | common area after sv's group, +160 (= +32 below + sv's group 128 bytes too long) | 34,168 | - |
+  | d3sndw_Update's `static float zero`: .bss +4 at dd_DevCombo, +8 from qnt_G (alignment) to d2_Pics, LIBC .bss +16, commons before sv +32, the reference itself | 13,008 (10,993 + 177 + 147 + 1,688 + 3) | - |
+  | sv's common group out of order (33 commons, 25 renames, 5 of them used by sv_HandleSelectionMouse) | 1,793 | - |
+  | cmscene's string run -36 (removed function's "handwerker3_MANN" / "buerger2_MANN" at 0x60d38c missing) | 432 (404 + 28) | 4,805 |
+  | lc's string run -24 ("Handel\Handel_Transport" at 0x62b490 missing) | 308 (306 + 2) | 5,081 |
+  | functions below byte (sv_HandleSelectionMouse 481, ai_TutorialInitChapter3 73, ai_CalcMeisterWache 10, rt_EditPointDialog 9, d3anim_CreateMorphAnim 4, ai_CalcMeisterDiebe 3, main_RoundReport 2; immediates the dword test misreads 72) | 654 | - |
+  | the "" literal: 20 readers point at ocmd's `??_C@_00A@` (0x631094), the original's at ch_EmptyName 0x631090 | 20 | - |
+  | functions graded byte only through G.tiebreak (proven under a declaration set, not in the built object): ai_TutorialInitChapter2 6 (tutchap), d3anim_CreatePath 4 (d3_anim), d3_AddFLChunk 4 (d3_io_fl) | 14 | - |
+  | pointers in .data to the common area / LIBC (d3_DefaultScene, __iob, ai_NearRingCursorState) | - | 8 |
+  | **total** | **50,397** | **9,894** |
+
+  No import thunk, IAT address, LIBC code or padding byte differs any more (IAT order and GUIDs are s17's; the
+  dword test classifies pointers in `cmp eax, imm32` / `mov [m], imm32` by their window, so ~80 bytes of the +160
+  shift show up under odd deltas). .rdata's 1 byte was a LIBC pointer into .bss (the zero's +4). The 334 header
+  bytes: our Rich header has fewer entries (e_lfanew 0x100 vs 0x118: everything after the stub is compared 0x18
+  apart), plus TimeDateStamp and the .text / .data VirtualSize (the latter is the commons' +128).
+- **The four "dropped" functions (ai_CalcMeisterDiebe, rt_EditPointDialog, main_RoundReport,
+  ai_TutorialInitChapter3) did not change**: their compiled bytes are identical at 4fb4a09e (before the s17
+  renames, worktree build) and at HEAD (3 / 9 / 2 / 75 bytes off the original, as ai_CalcMeisterWache's 10). At
+  4fb4a09e dcp graded them byte through G.tiebreak (the ledger's sweep record "byte under k unused typedefs at the
+  unit's start", Diebe 16, rt 18, main 3, tutchap 25), not through the built object; the renames changed the units'
+  inputs, the records were re-swept and the credit went. No rename flipped their code: the exe bytes never were
+  the original's. Restoring them is a real declaration set per unit (postponed to the end, every later change in
+  the unit shifts the count again). Found on the way (scratch `s19w/tb/hsweep.py`: one extra `#include` after the
+  unit's last include, every function of the unit compiled and compared with the image): main all byte with rt.h
+  (main calls 23 of rt.h's functions) or 12 other headers; rt with 31 headers; ai (Diebe and Wache together) only
+  with d3_int_io.h; tutchap only with qnt.h. Check commons / data / ICF when applying one.
+- **The zero (fixed, s19)**: no literal form gives byte (s16 / s17 / s19: `* 0.0f`, `(float)(nfound * nfound)`, a
+  local set to 0.0f, `h * 0.0f`, volatile: shape or draft). A file static `d3sndw_Zero` declared between
+  d3sndw_N (unsigned short, 0x631140) and the 8-aligned d3sndw_Snd (0x631148) lands in the alignment hole at
+  0x631144: .bss keeps the original's extent, every .bss / LIBC / common shift below sv is gone (.text 50,397 ->
+  35,086, .rdata 1 -> 0). The fmul's operand stays our datum (3 bytes; the original's pooled 0.0f). Grades and ICF
+  unchanged.
+- **cmscene's string run (fixed, s19)**: the removed function cm_RandomCitizenModel (first user of "handwerker3_MANN"
+  / "buerger2_MANN", between cm_DrawFightTime and cm_RunCouncilSession) costs the later functions 3 symbol
+  ordinals (s16: cm_RunCouncilSession draft, cm_RunTrial shape). An extra header in the head region compensates:
+  one `#include` after the unit's last include, each of 119 headers tried, every function of the unit compiled and
+  compared with the image (scratch `s19w/tb/hsweep.py`): 14 headers give all byte with the 32-byte body, 18 with
+  the strcpy body; rt.h is one of both (cmscene calls 26 of rt.h's names), kept. The body (`strcpy` into buf,
+  raw 112 / 10 relocations) keeps every ICF survivor without a refit (the 32-byte body broke two). .data 9,893 ->
+  5,088, .text -432.
+- **lc's "Handel\Handel_Transport" (open, ICF)**: the same pair works for the code (ai_OpenTransportForm between
+  ai_CriminalContact and ai_FarTradeContact, `d2_OpenForm(0, 0, "Handel\\Handel_Transport")`; with sfx.h, or
+  d3_par / dd_vesa / evtc / mov / net / poker / shp_bank, every lc function byte; s16's "no symbol-count shift" was
+  the typedef sweep only), and .data falls to 710 bytes. But the new code COMDAT breaks the ICF fit (sv_ReturnZero,
+  ai_AlwaysTrue and a_map's strncnt lose) and nothing refits it: pairs of all 33 invented removed functions with
+  ai_OpenTransportForm (raw -7..+16 x 16, relocations -3..+10: 0 hits of 22.6M, best 6 of 7) and ai_OpenTransportForm
+  fixed at 12 keys x pairs of the others (0 hits). A static removed function would not enter the array, but VC6
+  drops an unreferenced static with its literal. Reverted; worth 5,081 .data + 308 .text once the ICF fit has
+  more freedom (a third invented key, or the original's own removed functions).
+- **sv's common group (decision)**: the group's extent is 128 bytes too long because its order is wrong, and that
+  shifts every common after it (31,841 .text bytes). Simulated from the layout rule (scratch `s19w/svmeasure.py`,
+  reproduces today's 35,086 exactly): (a) the full original order (25 renames, 5 of them in sv_HandleSelectionMouse:
+  sv_SelectionFlags, ai_SceneChars, sv_ClickedBuilding, sv_ClickedItem, sv_SelectedChar) -> .text 35,086 -> 1,669;
+  (b) a fitted order that keeps those 5 names (their buckets 177 < 562 < 646 < 657 < 935 cannot follow the
+  original's order; annealing over the other 28 for the original's end 0x766320 and the most references at
+  their address, 508 of 752; 20 renames, most with random suffixes) -> 2,095. (b) places commons at addresses the
+  original does not have and must be redone for (a) later; both are naming decisions.
+- **State at s19's end**: .text 34,654 (sv after-group +128 31,841, sv in-group ~1,800, lc -24 308, functions
+  below byte 582, G.tiebreak-only byte 14, "" 20, the zero's operand 3), .rdata 0, .data 5,088 (lc 5,081, pointers
+  7), headers 334. ICF survivor_differs 0. Units touched: d3_snd, cmscene.
