@@ -27,6 +27,7 @@
 #include "gfx.h"
 #include "d3_pose.h"
 #include "d3.h"
+#include "anm.h" /* d3_GetHeightAt, d3_PointToWorld: a route point on the terrain */
 
 int rt_MarkGroup = -1; /* 0x602a90 */
 struct D2SURF *rt_MapSaved =
