@@ -1671,6 +1671,12 @@ void dd_DeviceDialog(int bpp, int unused, HWND parent, char flag,
     FreeLibrary(lib);
   }
 }
+/* unlinked, removed by /OPT:REF: IAT order (DDRAW: one import pulled after DirectDrawCreate; notes/vc6-data.md,
+   s28). Which import (DirectDrawEnumerateA, the enumeration before DirectDrawEnumerateEx) and the body are ours */
+int dd_EnumDrivers(void) {
+  dd_NumberDevices = 0;
+  return DirectDrawEnumerateA((LPDDENUMCALLBACKA)dd_EnumDriverCallback, NULL) == DD_OK;
+}
 /* 0x41cfb0, creates dd_DDBase/dd_DD on the driver stored as "dd_Guid" (asks with the dialog if unset) */
 
 char dd_Init(int mode, int bpp, HWND parent, int unk) {

@@ -8,6 +8,34 @@
 #include "sfx.h"
 #include "mem.h"
 
+/* mss32.dll: the calls of the functions LINK removed (/OPT:REF). The image keeps no trace of which they were; only their
+   number (20) and their places between the surviving ones follow from the import address table's order
+   (notes/vc6-data.md, s28). The choice of AIL calls and the bodies are ours. */
+__declspec(dllimport) char *__stdcall AIL_set_redist_directory(char *dir);
+__declspec(dllimport) unsigned int __stdcall AIL_ms_count(void);
+__declspec(dllimport) int __stdcall AIL_active_sample_count(HDIGDRIVER dig);
+__declspec(dllimport) void __stdcall AIL_stop_sample(HSAMPLE S);
+__declspec(dllimport) void __stdcall AIL_set_sample_playback_rate(HSAMPLE S, int rate);
+__declspec(dllimport) int __stdcall AIL_sample_playback_rate(HSAMPLE S);
+__declspec(dllimport) void __stdcall AIL_set_sample_ms_position(HSAMPLE S, int ms);
+__declspec(dllimport) void __stdcall AIL_sample_ms_position(HSAMPLE S, int *total_ms, int *current_ms);
+__declspec(dllimport) void __stdcall AIL_set_sample_position(HSAMPLE S, unsigned int pos);
+__declspec(dllimport) unsigned int __stdcall AIL_sample_position(HSAMPLE S);
+__declspec(dllimport) int __stdcall AIL_sample_volume(HSAMPLE S);
+__declspec(dllimport) int __stdcall AIL_sample_pan(HSAMPLE S);
+__declspec(dllimport) int __stdcall AIL_sample_loop_count(HSAMPLE S);
+__declspec(dllimport) int __stdcall AIL_stream_volume(HSTREAM stream);
+__declspec(dllimport) void __stdcall AIL_set_stream_pan(HSTREAM stream, int pan);
+__declspec(dllimport) int __stdcall AIL_stream_pan(HSTREAM stream);
+__declspec(dllimport) int __stdcall AIL_stream_loop_count(HSTREAM stream);
+__declspec(dllimport) void __stdcall AIL_set_stream_playback_rate(HSTREAM stream, int rate);
+__declspec(dllimport) int __stdcall AIL_stream_playback_rate(HSTREAM stream);
+__declspec(dllimport) int __stdcall AIL_service_stream(HSTREAM stream, int fillup);
+
+/* unlinked, removed by /OPT:REF: IAT order */
+void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_MsCount(void) { return AIL_ms_count(); }
 /* 0x42b720 */
 int sfx_Startup(void) {
   int ret = 0;
@@ -188,6 +216,16 @@ int sfx_SetNumSamples(int n) {
     ret = -1;
   return ret;
 }
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_ActiveSamples(SFXDRIVER *d) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindDriver(d) >= 0)
+    ret = AIL_active_sample_count(d->drv);
+  else
+    ret = -1;
+  return ret;
+}
 /* 0x42bb80 */
 
 int sfx_AllocSample(SFXDRIVER *d, HSAMPLE *out) {
@@ -309,6 +347,84 @@ int sfx_EndSample(HSAMPLE s) {
     ret = -1;
   return ret;
 }
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_StopSample(HSAMPLE s) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_stop_sample(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_SetSampleRate(HSAMPLE s, int rate) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_set_sample_playback_rate(s, rate);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetSampleRate(HSAMPLE s, int *rate) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *rate = AIL_sample_playback_rate(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_SetSamplePos(HSAMPLE s, int ms) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_set_sample_ms_position(s, ms);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order; its size class (raw >= 96; one of the sample / stream wrappers must have
+   it) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s28) */
+int sfx_GetSamplePos(HSAMPLE s, int *ms, int *total) {
+  int ret = 0;
+  int t, c;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_sample_ms_position(s, &t, &c);
+    if (c > t)
+      c = t;
+    if (ms)
+      *ms = c;
+    if (total)
+      *total = t;
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_SetSampleOffset(HSAMPLE s, unsigned int pos) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_set_sample_position(s, pos);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetSampleOffset(HSAMPLE s, unsigned int *pos) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *pos = AIL_sample_position(s);
+  } else
+    ret = -1;
+  return ret;
+}
 /* 0x42bdc0 */
 
 int sfx_SetSampleVolume(HSAMPLE s, int vol) {
@@ -338,6 +454,36 @@ int sfx_SetSampleLoopCount(HSAMPLE s, int count) {
 
   if (sfx_Initialized && sfx_FindSample(s) >= 0) {
     AIL_set_sample_loop_count(s, count);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *vol = AIL_sample_volume(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetSamplePan(HSAMPLE s, int *pan) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *pan = AIL_sample_pan(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetSampleLoopCount(HSAMPLE s, int *count) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *count = AIL_sample_loop_count(s);
   } else
     ret = -1;
   return ret;
@@ -453,6 +599,26 @@ int sfx_SetStreamVolume(HSTREAM s, int vol) {
     ret = -1;
   return ret;
 }
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetStreamVolume(HSTREAM s, int *vol) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    *vol = AIL_stream_volume(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_SetStreamPan(HSTREAM s, int pan) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    AIL_set_stream_pan(s, pan);
+  } else
+    ret = -1;
+  return ret;
+}
 /* 0x42c090 */
 
 int sfx_SetStreamLoopCount(HSTREAM s, int count) {
@@ -471,6 +637,16 @@ int sfx_SetStreamPos(HSTREAM s, int ms) {
 
   if (sfx_Initialized && sfx_FindStream(s) >= 0) {
     AIL_set_stream_ms_position(s, ms);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetStreamLoopCount(HSTREAM s, int *count) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    *count = AIL_stream_loop_count(s);
   } else
     ret = -1;
   return ret;
@@ -612,6 +788,46 @@ int sfx_NumDrivers(void) {
     if (sfx_Drivers[i])
       n++;
   return n;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetStreamPan(HSTREAM s, int *pan) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    *pan = AIL_stream_pan(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_SetStreamRate(HSTREAM s, int rate) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    AIL_set_stream_playback_rate(s, rate);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_GetStreamRate(HSTREAM s, int *rate) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    *rate = AIL_stream_playback_rate(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order */
+int sfx_ServiceStream(HSTREAM s, int fill) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindStream(s) >= 0) {
+    AIL_service_stream(s, fill);
+  } else
+    ret = -1;
+  return ret;
 }
 /* 0x42c3a0, the sound timer's highest delay (AIL_get_timer_highest_delay) for msx: a tail call through the
    import slot. It is sfx's own code (its nop fill before it is the compiler's alignment inside one object, not

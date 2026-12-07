@@ -175,6 +175,20 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 #define ai_NetLibName (ai_aDataPathname + 0x100)  /* 0x75dda0, the network plug-in DLL (0x104 bytes inside ai_aDataPathname's block: game.INI [Network] Server, "Server\Server.dll") */
 #define ai_CityName (ai_aDataPathname + 0x220)  /* 0x75dec0, the name of the chosen city (0x40 bytes inside ai_aDataPathname's block: game.INI [General] Stadt, main_ChooseCity) */
 /* clang-format on */
+/* unlinked, removed by /OPT:REF: IAT order (three USER32 and three GDI32 imports pulled after mov's ShowWindow and
+   dd_vesa's CreateCompatibleDC, before this unit's UnregisterClassA and GetStockObject; notes/vc6-data.md, s28).
+   Which six imports and the body are ours: paints text into the window's update region. The six parameters
+   are part of main_RoundReport's tie-break (s21): with two to five it is 2 bytes off */
+void main_PaintWindow(HWND wnd, int x, int y, char *text, int len, COLORREF col) {
+  PAINTSTRUCT ps;
+
+  BeginPaint(wnd, &ps);
+  FillRect(ps.hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
+  SetBkMode(ps.hdc, TRANSPARENT);
+  SetTextColor(ps.hdc, col);
+  TextOutA(ps.hdc, x, y, text, len);
+  EndPaint(wnd, &ps);
+}
 /* 0x531670, destroys the game window and unregisters its class "Die Gilde" */
 
 void main_DestroyWindow(void) {

@@ -156,3 +156,20 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
 int udp_Query(void) {
   return rand() + udp_Socket;
 }
+/* unlinked, removed by /OPT:REF: IAT order (WS2_32: one import pulled after udp's WSAGetLastError and after this
+   unit's first gethostbyname, before net's getsockopt; notes/vc6-data.md, s28). Which import (gethostname) and
+   the body are ours: the addresses of this host. Its size class (raw >= 96) belongs to the /OPT:ICF survivor fit */
+int udp_LocalAddresses(unsigned long *out, int max) {
+  char name[0x100];
+  struct hostent *he;
+  int n;
+
+  if (gethostname(name, sizeof(name)))
+    return 0;
+  he = gethostbyname(name);
+  if (!he)
+    return 0;
+  for (n = 0; n < max && he->h_addr_list[n]; n++)
+    out[n] = *(unsigned long *)he->h_addr_list[n];
+  return n;
+}
