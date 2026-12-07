@@ -15,9 +15,8 @@ made again from the game's own Mss32.dll (6.1c) the way such a library is made:
    4.8447; sections .text (the `jmp [__imp__x]` thunk, a COMDAT), .idata$5, .idata$4, .idata$6, .debug$S),
    the member name stays `mss32.dll`.
 
-It writes both: {out}/lib/mss32.lib after step 1 (short members; the one decompanion.toml's lib_dirs names, because
-the installed dcp takes only short import members of a DLL's library) and {out}/lib-long/mss32.lib after step 2 (the
-original's format). The order of the import address table is the same with either (LINK sorts the .idata$5
+It writes both: {out}/lib/mss32.lib after step 1 (short members) and {out}/lib-long/mss32.lib after step 2 (the
+original's format; the one decompanion.toml's lib_dirs names since s29). The order of the import address table is the same with either (LINK sorts the .idata$5
 contributions by member name, tools/iat/iatsim.py); the long members add their thunk COMDATs to the /OPT:ICF array
 and the Rich count 4.8447.
 

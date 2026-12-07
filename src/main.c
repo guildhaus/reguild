@@ -178,10 +178,15 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 /* unlinked, removed by /OPT:REF: IAT order (three USER32 and three GDI32 imports pulled after mov's ShowWindow and
    dd_vesa's CreateCompatibleDC, before this unit's UnregisterClassA and GetStockObject; notes/vc6-data.md, s28).
    Which six imports and the body are ours: paints text into the window's update region. The six parameters
-   are part of main_RoundReport's tie-break (s21): with two to five it is 2 bytes off */
+   are part of main_RoundReport's tie-break (s21): with two to five it is 2 bytes off; its size class (raw 160..192)
+   belongs to the /OPT:ICF survivor fit (s29) */
 void main_PaintWindow(HWND wnd, int x, int y, char *text, int len, COLORREF col) {
   PAINTSTRUCT ps;
 
+  if (wnd == 0 || text == 0)
+    return;
+  if (len < 0)
+    len = strlen(text);
   BeginPaint(wnd, &ps);
   FillRect(ps.hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
   SetBkMode(ps.hdc, TRANSPARENT);

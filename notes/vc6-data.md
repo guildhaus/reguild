@@ -1523,3 +1523,51 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **Headers**: 144 differing bytes = the Rich area 0x80..0x107 with its checksum and the link time stamp.
 - **State at s28's end**: .text 0, .rdata 0, .data 0, .rsrc 0, headers 144; IAT 212/212; gate=ok, functions
   below byte 0, ICF survivor_differs=0, commons gaps 0 moved 0.
+
+### Whole-exe: s29 (long import libraries, Rich)
+
+- **Result**: the original's long-format import libraries are linked (dcp 704a291af4bb takes an import library as it
+  is): every section stays byte-equal, IAT 212/212, ICF survivor_differs=0, and of the PE file 26 bytes differ
+  (s28: 144): the Rich entry order and 0.0 count (22 bytes) and the link time stamp (4), all three dcp's (below).
+  The Rich checksum (the key) is already the original's: it sums `rol(compid, count)`, order-free, and 0.0 adds 0.
+- **Setup**: decompanion.toml `[paths] dxsdk7 = C:/Tools/DXSDK7A`, archives `{dxsdk7}/lib/dinput.lib` in place of
+  VC98's DINPUT.LIB (dcp takes the declared archive of that name as DINPUT.dll's import library), `lib_dirs`
+  `{mss}/lib-long` (the LIB /CONVERT mss32.lib) in place of `{mss}/lib`; dcp adds the mss32lib unit to its copy as
+  before. Rich then: 4.8447 x53, 19.9049 x3, 1.0 x191 exact, 19.8034 gone; 15 entries, 1 differing (0.0 3/2).
+- **ICF model fix**: tools/icf/icfsim.py took the wrong member of a long-format library (every member of
+  mss32.lib / dinput.lib is named `x.dll`; it matched the found symbol's text anywhere in a member, so
+  `__IMPORT_DESCRIPTOR_DINPUT` picked DirectInputCreateW's thunk): it now takes the member that defines the symbol.
+  Model then exact 7/7 against link.log, array 5154 (52 new 6-byte thunk COMDATs (6,1) at the libraries' load
+  places). Before the refit 2 of 7 survivors right (.text 1,085,754 bytes off).
+- **Refit**: `icfs FILE scan1 DSLO DSHI DRLO DRHI [NAME=S,R..] NAME..` (new mode: every single key change of the
+  named functions on top of fixed keys, with the mask of right groups) and a beam search over it (scratch
+  `s29/beam2.py`) over the 58 functions marked `removed by /OPT:REF`. Groups 1..4 are all key (16,0) (sv_ReturnZero,
+  ai_AlwaysTrue, d3io_NoopCallback, ai_MsgNoOp), so only their relative order after the sort counts. Single
+  changes fix any one of them, never two; random `modk 3` (2M trials) found 3-lever fits, e.g. {ch_SlowDown >= 288,
+  d3iot_ScreenSize 64..144, ai_WindowFadeAlpha 160..192}, each lever with a wide range with the others fixed. Done
+  step by step, measuring the real keys after each build: ch_SlowDown 160,7 -> 304,10 (rescales its running
+  animation slots slot / sitSlot / morph with the new speed scale, lower clamp 0.4f; no new literal),
+  d3iot_ScreenSize 48,3 -> 64,5 (`if (!info || dist <= 0) return 0;`, 0.0 is in d3_io_t's pool before it), and in
+  place of ai_WindowFadeAlpha the cheaper main_PaintWindow 128,6 -> 160,6 (range 160..192; a null check and
+  `len < 0` -> strlen, an intrinsic: no new extern, so main's import order stays). survivor_differs=0.
+- **Tie-breaks**: none flipped; main_RoundReport stays byte with main_PaintWindow's six parameters, every function
+  byte after each step.
+- **Rich order rule (scratch links of dcp's link.rsp, s29/A, B)**: read backwards the entries are the comp ids in
+  LINK's load order: the resource object and the game objects, then the libraries in search order. Ours differs in
+  two places: 0.0 sits among the objects (aliases.obj, on the command line), and 25.9210 / 29.9178 are swapped. A:
+  ddraw.lib and dxguid.lib swapped on the link line -> 28.9178, 25.9210, 29.9178 as the original, every section
+  identical (dxguid has only GUID data, ddraw only imports). B: A without aliases.obj -> all 15 entries and the
+  order exactly the original's. So the original searched dxguid.lib before ddraw.lib; dcp puts the import
+  libraries (import directory order) before every declared archive and cannot express it.
+- **aliases.obj**: still written by the new dcp, for six view macros (`#define sv_ZoomStartAngleW (*(int
+  *)&sv_ZoomStartAngle) /* 0x6f23ac */` ...): link.rs collects every source name of a data address and does not skip
+  views. Not worked around in the sources (the address comments are the views' declarations).
+- **Time stamp**: LINK 6 stamps time(NULL); LINK.EXE's `time` comes from LNKCRT.dll (our qsort redirect). Scratch
+  `s29/tlink`: LNKCRT.def with `time=lnkcrt_time` returning %LNKCRT_TIME% when set; link B with
+  LNKCRT_TIME=0x3f7a867a differs from B only in the 4 stamp bytes, and its header equals the original's (apart from
+  the pre-refit .text size of that link). With A + B + the stamp the whole file would be the original's.
+- **Report**: decompanion improvement-reports/link-rich-order-views-timestamp.md (views in aliases.obj, a declared
+  library search order, a declared link time).
+- **State at s29's end**: .text 0, .rdata 0, .data 0, .rsrc 0, headers 26 (Rich 0x80..0x107: order and 0.0; stamp
+  0x120..0x123); Rich 15 entries, 1 differing count, order no; IAT 212/212; gate=ok, functions below byte 0, ICF
+  survivor_differs=0, commons gaps 0 moved 0.

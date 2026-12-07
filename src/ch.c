@@ -2104,22 +2104,42 @@ int ch_DropObject1(CHARACTER *ch, char *name, char *obj, int frame) {
 }
 /* unlinked, removed by /OPT:REF: the first user of 0.4f in ch's literal pool (after ch_GetCamera's 15.0, before
    ch_ActTurnTo's 57.29578f; ch_WalkRotate is the first surviving user): slows the character's walk animation down
-   by amount 0..1 towards the lowest speed scale. The body is ours (0.4f is its only literal); its size class (raw 144..192)
-   belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19; refitted in s28) */
+   by amount 0..1 towards the lowest speed scale, its running animations with it. The body is ours (0.4f is its only
+   new literal); its size class (raw 288..352) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19;
+   refitted in s28 and s29) */
 void ch_SlowDown(CHARACTER *ch, float amount) {
-  float s = ch->speedScale;
+  float old = ch->speedScale, s = old, r;
 
-  if (amount < 0.0f)
-    amount = 0.0f;
+  if (amount <= 0.0f)
+    return;
   if (amount > 1.0f)
     amount = 1.0f;
   if (s > 1.0f)
     s = 1.0f;
+  if (s < 0.4f)
+    s = 0.4f;
   s -= (s - 0.4f) * amount;
   if (s > 0.4f && amount < 1.0f)
     ch->speedScale = s;
   else
     ch->speedScale = 0.4f;
+  /* the running animations follow at once (the walk update sets slot->speed from speedScale): their speed and
+     sub-frame time scale with it */
+  if (old > 0.0f) {
+    r = ch->speedScale / old;
+    if (ch->slot) {
+      ch->slot->speed *= r;
+      ch->slot->frameTime *= r;
+    }
+    if (ch->sitSlot) {
+      ch->sitSlot->speed *= r;
+      ch->sitSlot->frameTime *= r;
+    }
+    if (ch->morph) {
+      ch->morph->speed *= r;
+      ch->morph->frameTime *= r;
+    }
+  }
 }
 /* 0x406210, action callback: turns towards the object args[0] */
 

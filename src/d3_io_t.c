@@ -661,9 +661,12 @@ float d3iot_GetRadius(D3OBJECT *obj, D3SURF *info) {
 }
 /* unlinked, removed by /OPT:REF: the first user of 512.0f and 0.0015625f (d3_io_t's literals after d3iot_LoadBGF's
    -pi/2, before d3_io_a's data; their first surviving users are f3gmt and he): the part of a 640-pixel wide
-   screen the mesh behind info covers at dist (512: the projection's focal length) */
+   screen the mesh behind info covers at dist (512: the projection's focal length). Its size class (raw 64..144)
+   belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s29) */
 
 float d3iot_ScreenSize(D3SURF *info, float dist) {
+  if (!info || dist <= 0)
+    return 0;
   return d3iot_GetRadius(0, info) * 512.0f / dist * 0.0015625f;
 }
 /* 0x44df40, loads an object file (name + ".bgf") and links it into the stock list */

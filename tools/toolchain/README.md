@@ -127,7 +127,7 @@ Source: `https://archive.org/download/dx81sdk_full/dx81sdk_full.exe`, 173778784 
 | dxguid.lib | DXF\DXSDK\lib\dxguid.lib | 73a147b9ff6e4527e543e9a436cb244adcdae4ad89b89df51a0634f9a8c13682 | 29.9178 |
 | strmiids.lib | DXF\DXSDK\lib\strmiids.lib | 7026a267078cf2a4b98f6b0abaff33cb9a0f2a65a65f98dcbc829dcd2dc74e55 | 28.9178 |
 
-## DirectX 7.0a SDK dinput.lib (optional, `--dx7`; not used by the build)
+## DirectX 7.0a SDK dinput.lib (`--dx7`; `[paths] dxsdk7`)
 
 Source: `https://archive.org/download/dx7adxf/dx7adxf.exe`, 128089312 bytes, sha256
 c0b2bb400322a12e66d0c724825be7146583315fc08e54f3a287cfb30c363540 (md5 e55086ddcef274fbfe47fc3199ae4386 as listed),
@@ -135,7 +135,8 @@ Authenticode Valid, signed by Microsoft. `DXF\lib\dinput.lib` sha256 ede4f49490d
 (the same bytes as `DXF/lib/dinput.lib` on the DirectX 7.0 SDK disc, archive.org ms-dx70-sdk). It is the original's
 dinput.lib: long-format members with 19.9049 (x3 in a link: DirectInputCreateA, descriptor and thunk) and data
 objects without a comp id (0.0 x2). Linked, its DirectInputCreateA thunk COMDAT joins LINK's /OPT:ICF qsort array and
-moves one survivor (.text 496 -> 1,159,830 differing bytes), so VC98's DINPUT.LIB stays (notes/vc6-data.md s27).
+moves survivors; since s29 it is linked (decompanion.toml archives `{dxsdk7}/lib/dinput.lib`) and the removed
+functions are refitted for it (notes/vc6-data.md s27, s29).
 
 # mss32.lib made again from the game's Mss32.dll (`mss_lib.py`)
 
@@ -151,10 +152,9 @@ stub's export table (names, order, ordinals) equals the game DLL's, so the impor
 Outputs:
 
 * `<out>/lib/mss32.lib`: short-format members (Rich 1.0 per import, 4.8447 x3 for descriptor, null descriptor and
-  null thunk). decompanion.toml's `lib_dirs` uses this one (`[paths] mss`): dcp does not take long-format import
-  libraries yet (decompanion improvement-reports/link-long-import-libraries.md).
+  null thunk). Used until s28, while dcp took no long-format import libraries.
 * `<out>/lib-long/mss32.lib`: the same library after `LIB /CONVERT` (LINK /LIB /CONVERT): every import member becomes
   a long-format COFF object with @comp.id 4.8447, a 6-byte `.text` COMDAT thunk and `.idata$5/$4/$6`. This is the
-  format of the original's library. Not used by the build yet.
+  format of the original's library; decompanion.toml's `lib_dirs` names `{mss}/lib-long` (s29: Rich 4.8447 x53).
 
 The members carry LINK's time stamps, so the libraries' hashes differ from run to run; the image does not depend on them.
