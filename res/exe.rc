@@ -1,0 +1,6 @@
+// exe: the resource script dcp resources extract --rc drafted from the image; commit it and name it in
+// decompanion.toml (resources = [...]). RC reads the files it names from build/res/exe/, which
+// dcp resources extract writes from the image: no byte of them is committed.
+
+LANGUAGE 7, 1
+101 ICON "icon_101.ico"
