@@ -1437,3 +1437,89 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   build: gate=ok, functions below byte 0, ICF survivor_differs 0, .text 496 / .rdata 636 / .data 0 / .rsrc 0 as
   before. The installed dcp still builds mss32.lib from the image's imports. The decompanion checkout's
   uncommitted "build from source" work drops that, and then needs an import_defs mss32.def.
+
+### Whole-exe: s28 (IAT order)
+
+- **Result**: LINK itself writes the original's import address table: 212/212 entries at the image's index in all
+  10 DLLs (was 13/212), from 28 imports of removed functions added to the sources. .text 496 -> 0, .rdata 636 -> 0,
+  .data / .rsrc 0: every section is byte-equal. Left: the Rich header and the link time stamp (144 header bytes).
+- **The sort (LINK.EXE 0x40f580, comparator 0x40f630, null thunks 0x40f680)**: for the `.idata$5` group (and the
+  same for `.idata$4`, so INT order = IAT order) LINK copies the contributions into an array in list order = the
+  order the members were loaded (/VERBOSE "Loaded lib(X.dll)"), calls `qsort(arr, n, 4, cmp)` with cmp = strcmp of
+  the archive member name ("KERNEL32.dll", "mss32.dll"; case counts: upper case sorts first), and relinks the
+  list. Then each DLL's null thunk (`\177X_NULL_THUNK_DATA`) moves behind the last contribution of its name. The
+  imports of functions /OPT:REF removes later are still in the array. The key sequence is all that counts: the
+  number of contributions per library search and their order; VC6's qsort is not stable (s17/s18), so the order
+  inside one DLL is a function of the whole sequence (3-cycles "b c a" are its typical trace).
+- **The array** = load order: one batch per library search, the libraries in command-line order; inside a batch
+  the imports in first-reference order (object link order, then the object's symbol table: functions in source
+  order, inside one function the externals in REVERSE order of first use, s10). A DLL's null thunk comes at the
+  end of its first batch. KERNEL32 has three batches: the game's, LIBC's (41) and the old names' (getcwd: 3);
+  LIBC's contain DeleteFileA, IsBadWritePtr and SetConsoleCtrlHandler, which /OPT:REF drops (Rich 1.0 counts them).
+- **Simulator**: `python tools/iat/iatsim.py [--orig] [--dump FILE] [--dir LINKDIR]` builds the array from link.log
+  (Searching / Found / Loaded), sorts it with `vc6_qsort_perm` (tools/icf/icfsim.py) and compares with our image
+  or the original's. Validated before use: our link 212/212 (array 225, all 10 DLLs exact), a scratch link with
+  DX 7.0a dinput.lib and a long-format mss32.lib 212/212 (long members sort the same; their name is read from
+  `.idata$6`). The image's hint/name strings (.idata$6, pull order, 201 strings) equal ours, so the visible named
+  imports are pulled in our order; only hidden members and WS2_32's (ordinals, no strings) were free.
+- **The input that gives the original's table** (scratch `s28/model.py`, `search*.py`, `final.py`: DFS over the
+  hidden counts per search batch, every run capped): extra members per batch [KERNEL32 game, USER32, GDI32,
+  ADVAPI32, ole32, WINMM, WS2_32, DINPUT, mss32, DDRAW, KERNEL32 LIBC] = [0, 3, 3, 0, 0, 0, 1, 0, 20, 1, 0],
+  array n = 253. It is the only count vector found, and it is the Rich arithmetic of s22 (8 PSDK-side + 20 mss32).
+  No extra kernel32 import. Places:
+  | DLL | hidden | place in the batch (0-based) | source place |
+  |---|---:|---|---|
+  | USER32 | 3 | 39..41, after ShowWindow (mov), before UnregisterClassA; also 42..44 or 48..50 | main, before main_DestroyWindow |
+  | GDI32 | 3 | 6..8, after CreateCompatibleDC (dd_vesa), before GetStockObject (main_CreateWindow) | the same function |
+  | WS2_32 | 1 | 14, and gethostbyname pulled at 13 (ours had it at 17): [udp's 13], gethostbyname, H, getsockopt, shutdown, select, connect, inet_addr, recv, send | end of udp: gethostname() then gethostbyname() in one function |
+  | DDRAW | 1 | 1 or 2 (after DirectDrawCreate) | dd_vesa, before dd_Init |
+  | mss32 | 20 | 0, 1, 12, 20..26, 30..32, 39, 40, 43, 46..49 of 51 (one of >= 200,000 solutions; the one with the fewest runs, 7) | sfx: 2 before sfx_Startup, 1 before sfx_AllocSample, 7 before sfx_SetSampleVolume, 3 before sfx_SampleStatus, 2 before sfx_SetStreamLoopCount, 1 before sfx_StreamStatus, 4 before sfx_TimerHighestDelay |
+  Which imports the hidden ones were is not in the image; only count and place are. Chosen: BeginPaint, FillRect,
+  EndPaint / SetBkMode, SetTextColor, TextOutA (main_PaintWindow), gethostname (udp_LocalAddresses),
+  DirectDrawEnumerateA (dd_EnumDrivers), 20 AIL_ calls as sample / stream wrappers in sfx's style. All marked
+  `/* unlinked, removed by /OPT:REF: IAT order */`. No string or float literal in them (a removed function's
+  literals stay in the image, s19).
+- **mss32.lib**: the 20 AIL_ imports need a library that has them; dcp's library from the image has only the 31.
+  `tools/toolchain/mss_lib.py` builds mss32.lib from the game's Mss32.dll (Miles 6.1c, 351 exports; the image's
+  hints are the DLL's export name indexes): a stub DLL with the same export table, VC6 LINK /DLL /IMPLIB.
+  `[paths] mss`, `lib_dirs += {mss}/lib`. **`LIB /CONVERT x.lib`** (LINK /LIB /CONVERT, found in LINK's usage
+  strings) rewrites short import members as long COFF objects with @comp.id 4.8447: this is how a 4.8447 x53
+  library comes about (s27's "no VC6 tool makes long members" was wrong). `{mss}/lib-long` holds it, unused: dcp
+  refuses long-format import libraries (decompanion improvement-reports/link-long-import-libraries.md).
+- **ICF refit**: 24 new code COMDATs entered LINK's /OPT:ICF array; 4 of 7 survivors moved (.text 664,933).
+  `icfs FILE modk 3 ..` (new mode: K named functions with other keys, random trials) found the region: chc_ArgFloat
+  64,3 -> 32 with 3 or 4 relocations, udp's new function >= 96 (any relocations), one sfx wrapper >= 96. Done as
+  chc_ArgFloat 32,3 (`errno = 0; return atof(evt_Cur->pc);`), udp_LocalAddresses 112,2, sfx_GetSamplePos 96,3:
+  survivor_differs=0. With only the new functions as levers no pair and no triple fits (4 of them do).
+- **Tie-break**: main_PaintWindow in main flipped main_RoundReport (2 bytes). No header the unit uses helps
+  (single extra headers that give byte: amt_ai.h, bio.h, d3_mir.h, d3_par.h, d3s.h, inftrees.h, poker.h, shp.h;
+  main uses none of them). The function's own shape does: with 6 parameters (wnd, x, y, text, len, col) every
+  function of main is byte; with 1..5 not. Kept that way, said in its comment.
+- **cl symbol order rule used** (scratch `s28/symord`): confirmed s10's rule for imports: `f() { a(); b(); }` puts
+  __imp__b before __imp__a in the symbol table, so LINK pulls b's member first.
+- **The three old-name CRT calls (Rich 12.7291 x10, 10.8047 x136)**: OLDNAMES.LIB's members are alias objects (one
+  weak external each, machine 0); scratch `s28/oldc.py` lists the old names whose LIBC member is not loaded yet,
+  is one C member (comp id 10.8047) and brings no new import: creat, ecvt / fcvt, eof, fgetchar, filelength,
+  fileno, fputchar, gcvt, getw, lfind, lsearch, putw, rmtmp, strlwr, swab, tell, umask (strdup, unlink, chsize,
+  the lowio names are loaded already and would add only the alias; strrev / strset / strnset / memicmp / memccpy
+  are MASM members). A LIBC member reached only from a removed function leaves no byte in the image (LINK drops
+  its sections as it does for unlink.obj's DeleteFileA), so which three they were cannot be read; chosen: strlwr
+  (vfs_LowerCase, beside vfs_UpperCase's strupr) and filelength(fileno(fp)) (vfs_RealFileSize). Rich: 12.7291 7 ->
+  10, 10.8047 133 -> 136, both exact; the IAT stays 212/212 (no new import, the kernel32 tail keeps its counts).
+- **ICF with them**: the three LIBC members put code COMDATs (158,7), (120,7), (8,0) at the array's end and 5 of
+  the 7 survivors move. No triple of the candidate members above leaves the fit alone (4,896 ordered triples x two
+  places, scratch `s28/trip.py`: at most 5 right), no single inserted function repairs it (icfs ins1), and no three
+  functions of one key at one place (trip3.py). `icfs modk 4` found one family, a box: ch_SlowDown raw 144..192,
+  vfs_RealFileSize 144 or 160, two sfx wrappers 96 or 112 (875 of 150,000 samples of that box hit; relocation
+  counts free). Done: ch_SlowDown 160,7 (clamped blend towards 0.4f, still its only literal), vfs_RealFileSize
+  144,6, sfx_GetStreamPan 96,3, sfx_ActiveSamples 112,4. survivor_differs=0, every section 0.
+- **Rich now** (dcp rich: 16 entries, 5 differ; s27: 7): the five are dcp's: 4.8447 2/53, 19.9049 0/3, 19.8034
+  2/0, 1.0 243/191 (long-format mss32.lib and DX 7.0a dinput.lib, which dcp refuses) and 0.0 3/2 (dcp's
+  aliases.obj). A scratch link of dcp's link.rsp with the two long libraries (`s28/lk.sh L3`, before the old
+  names) has the original's 15 entries with 4.8447 x53, 19.9049 x3 and 1.0 x191 exact, IAT 212/212, and .text
+  507,446 differing: the 52 long members' thunk COMDATs enter the ICF array, so that step needs its own refit.
+  The entry order differs there too (ours 28.9178, 29.9178, 25.9210 and 0.0 after 1.0). Reports: decompanion
+  improvement-reports/link-long-import-libraries.md, rich-aliases-obj.md.
+- **Headers**: 144 differing bytes = the Rich area 0x80..0x107 with its checksum and the link time stamp.
+- **State at s28's end**: .text 0, .rdata 0, .data 0, .rsrc 0, headers 144; IAT 212/212; gate=ok, functions
+  below byte 0, ICF survivor_differs=0, commons gaps 0 moved 0.
