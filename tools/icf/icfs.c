@@ -8,6 +8,8 @@
      icfs FILE ins1 MAXSIZE SHARD NSHARDS every single inserted COMDAT (position x key class), the full hits
      icfs FILE mod2 DSLO DSHI DRLO DRHI NAME...   every pair of the named functions with other keys
                                           (raw size + 16 * ds, relocations + dr), the full hits
+     icfs FILE modk K N SEED MAXHITS DSLO DSHI DRLO DRHI NAME...   N random trials: K of the named functions get
+                                          other keys at once (ranges as in mod2); stops after MAXHITS full hits
 
    The sort is VC6 LIBC's qsort.c (middle pivot, CUTOFF 8, shortsort by maximum selection) on the key
    (raw size, relocation count); the first member of a fold group in sorted order survives. */
@@ -154,6 +156,35 @@ int main(int argc, char **argv) {
                 }
             }
             KM[P[a]] = K0[P[a]]; KM[P[b]] = K0[P[b]];
+        }
+        for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else if (!strcmp(mode, "modk") && argc > 11) {
+        int k = atoi(argv[3]), maxhits = atoi(argv[6]), dsl = atoi(argv[7]), dsh = atoi(argv[8]), drl = atoi(argv[9]), drh = atoi(argv[10]);
+        int np = argc - 11, a, j, hits = 0; long n = atol(argv[4]), t, hist[NG] = {0}; static int P[128];
+        rs = atoi(argv[5]) * 2654435761u + 1;
+        if (np > 128) np = 128;
+        if (k > np) k = np;
+        if (k > 16) k = 16;
+        for (a = 0; a < np; a++) P[a] = find(argv[11 + a]);
+        for (t = 0; t < n && hits < maxhits; t++) {
+            int ch[16], sc;
+            for (j = 0; j < k; j++) {
+                int s2, r2, d;
+                do { ch[j] = rnd() % np; for (d = 0; d < j; d++) if (ch[d] == ch[j]) break; } while (d < j);
+                do {
+                    s2 = (int)(K0[P[ch[j]]] >> 16) + 16 * (dsl + (int)(rnd() % (dsh - dsl + 1)));
+                    r2 = (int)(K0[P[ch[j]]] & 0xffff) + drl + (int)(rnd() % (drh - drl + 1));
+                } while (s2 < 16 || r2 < 0 || r2 * 5 > s2);
+                KM[P[ch[j]]] = ((u32)s2 << 16) | r2;
+            }
+            sc = eval(0, 0); hist[sc]++;
+            if (sc == ngrp) {
+                hits++; printf("hit");
+                for (j = 0; j < k; j++) if (KM[P[ch[j]]] != K0[P[ch[j]]])
+                    printf(" %s %u,%u -> %u,%u ;", NAME[P[ch[j]]], K0[P[ch[j]]] >> 16, K0[P[ch[j]]] & 0xffff, KM[P[ch[j]]] >> 16, KM[P[ch[j]]] & 0xffff);
+                printf("\n");
+            }
+            for (j = 0; j < k; j++) KM[P[ch[j]]] = K0[P[ch[j]]];
         }
         for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
     } else { fprintf(stderr, "bad mode or arguments (see the head of icfs.c)\n"); return 1; }
