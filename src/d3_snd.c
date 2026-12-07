@@ -318,6 +318,12 @@ static int *d3sndw_Type = 0;  /* 0x631138, water type hit by each ray */
 static int *d3sndw_State =
     0; /* 0x63113c, per ray: 0 done, 1 searching, 2 hit, 3 ... */
 static unsigned short d3sndw_N = 0; /* 0x631140, number of rays */
+/* the 0.0f d3sndw_Update multiplies the camera region's volume by (its k * k, k = 0). The original's fmul reads
+   VC6's pooled 0.0f (0x5eb788); written as the literal VC6 swaps two reloads at the probe loop's latch (4 ins,
+   every literal form, s16 / s17 / s19), any float object in memory gives byte. As a file static here it takes
+   the alignment hole between d3sndw_N and the 8-aligned d3sndw_Snd (0x631144), so .bss keeps the original's
+   extent (as a function static it was 4 bytes after d3sndw_Scene and shifted everything behind it) */
+static float d3sndw_Zero = 0.0f;
 static D3SOUND d3sndw_Snd[2] = {0}; /* 0x631148 */
 
 /* 0x417ec0, allocates the water-ambience sine, type and state arrays and fills the sine table */
@@ -482,10 +488,6 @@ typedef struct D3SNDWHIT {
    sound system is not ready. The stop code is written out in both exits, as the original had it: VC6 merges
    the two copies (cross-jumping), which is where the first block's store before its add esp comes from */
 void d3sndw_Update(void) {
-  /* the k * k of the camera's own region (k = 0): the original's fmul reads VC6's pooled 0.0f
-     (0x5eb788), a literal; written as the literal VC6 swaps two reloads at the probe loop's latch (4 ins, the
-     declaration set does not move it), any float object in memory gives byte. Ours is this static. */
-  static float zero = 0.0f;
   float dist;
   int slot;
   int nfound;
@@ -560,7 +562,7 @@ void d3sndw_Update(void) {
   } else {
     found[0].type = type;
     found[0].vol = (int)((d3sndw_Vol[type] -
-                          (d3sndw_Vol[type] * zero) /
+                          (d3sndw_Vol[type] * d3sndw_Zero) /
                               (d3sndw_Range[type] * d3sndw_Range[type])) *
                          (2000 - ground) * 0.0005f);
     found[0].pan = 63;
