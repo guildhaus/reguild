@@ -78,7 +78,7 @@ args = ["DIRECTWINDOW"]
 # The directories outside the project, by name: `{name}` in this file stands for one. These are one machine's;
 # another machine gives its own in decompanion.local.toml (not committed: [paths] only, same names).
 game = "C:/Program Files/GOG Galaxy/Games/The Guild Gold"   # the GOG install of The Guild Gold (GildeGold.exe)
-msvc6 = "C:/Tools/MSVC600-SP5PP"                            # Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044)
+msvc6 = "C:/Tools/MSVC600-SP5PP-qsort"                      # Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044); LINK patched to VC6 LIBC qsort (tools/toolchain/README.md)
 dxsdk6 = "C:/Tools/DXSDK61"                                 # DirectX 6.1 SDK
 dxsdk8 = "C:/Tools/DXSDK8"                                  # DirectX 8.0 SDK
 ghidra = "C:/Tools/ghidra_12.1.4_PUBLIC"                    # optional: drafts (dcp setup)
