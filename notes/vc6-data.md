@@ -1506,8 +1506,8 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   its sections as it does for unlink.obj's DeleteFileA), so which three they were cannot be read; chosen: strlwr
   (vfs_LowerCase, beside vfs_UpperCase's strupr) and filelength(fileno(fp)) (vfs_RealFileSize). Rich: 12.7291 7 ->
   10, 10.8047 133 -> 136, both exact; the IAT stays 212/212 (no new import, the kernel32 tail keeps its counts).
-- **ICF with them**: the three LIBC members put code COMDATs (158,7), (120,7), (8,0) at the array's end and 5 of
-  the 7 survivors move. No triple of the candidate members above leaves the fit alone (4,896 ordered triples x two
+- **ICF with them**: the three LIBC members put code COMDATs (158,7), (120,7), (8,0) at the array's end: alone they
+  move 2 of the 7 survivors, with the two calling functions (16,1), (32,2) in vfs 5. No triple of the candidate members above leaves the fit alone (4,896 ordered triples x two
   places, scratch `s28/trip.py`: at most 5 right), no single inserted function repairs it (icfs ins1), and no three
   functions of one key at one place (trip3.py). `icfs modk 4` found one family, a box: ch_SlowDown raw 144..192,
   vfs_RealFileSize 144 or 160, two sfx wrappers 96 or 112 (875 of 150,000 samples of that box hit; relocation
