@@ -3374,7 +3374,7 @@ exe	0x0052b490	sv_StartPoseScript	sv	byte	readable
 exe	0x0052b500	sv_RunLocationScripts	sv	byte	readable	
 exe	0x0052bb70	sv_RunFramesUntilStopped	sv	byte	readable	
 exe	0x0052bbc0	sv_SendSelectedToBuilding	sv	byte	readable	
-exe	0x0052bec0	sv_HandleSelectionMouse	sv	draft	readable	
+exe	0x0052bec0	sv_HandleSelectionMouse	sv	byte	readable	
 exe	0x0052c420	sv_MarkMasterCarts	sv	byte	readable	
 exe	0x0052c4a0	sv_ReleaseBubble	sv	byte	readable	
 exe	0x0052c4e0	sv_ShowBubble	sv	byte	readable	
