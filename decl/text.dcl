@@ -231,7 +231,9 @@
 0x005733c0 boundary start by=guess tu=he_gypsy -- he_RegisterEventTypes9d registers the gypsy / trial scene / circus / event good handlers that follow it: one event-type file (s17 Rich count: 157 objects)
 0x00575860 boundary end tu=he_gypsy -- rea 8cef7d5b: @boundary plausible; he.c -- the event bar ("Panel\Event_Leiste", the tag "he_": "he_AllocNone(): Invalid HE-Type : %i, von Spieler %s" 0x626680): the "HE" (history event?) windows, 16 slots of 12 bytes at 0x6faa80 (owner record, window id, panel handle), the module init table (0x53d4b0), the event messages with quick j...
 0x00575860 boundary start by=tag tu=sv_t -- rea 8cef7d5b: @boundary plausible; unk_575860.c -- the unit after he.c (0x575860 ..): the end-of-game tick and the campaign state machine. Its state record is the pointer 0x5eec60: +0 the state (1 .. 0xc, the jump table 0x575fe8), +0x18 the running record, +0x1c the player, +0x74 the player's progress word, +0x2c / +0x30 / +0x38 / +0...
-0x0057bf00 boundary end tu=sv_t -- alchwin starts here (dcp unit split)
+0x00578440 boundary end tu=sv_t -- tutchap starts here (dcp unit split)
+0x00578440 boundary start by=guess tu=tutchap -- the tutorial chapter scripts: ai_TutorialInitMainIntro, ai_TutorialInitChapter1..5, the outro, the marker bezier and the tutorial player / window setup, after the tutorial runtime: one topic, no data of their own
+0x0057bf00 boundary end tu=tutchap -- alchwin starts here (dcp unit split)
 0x0057bf00 boundary start by=guess tu=alchwin -- the alchemist windows (candidates, hire, research, train share, fund, reschedule) after the tutorial code: one topic, no data of their own
 0x0057e230 boundary end tu=alchwin -- sv_t's cannon object
 0x0057e230 boundary start by=guess tu=svcannon -- sv_t's cannon object
