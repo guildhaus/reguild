@@ -1078,3 +1078,26 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **State at s19's end**: .text 34,654 (sv after-group +128 31,841, sv in-group ~1,800, lc -24 308, functions
   below byte 582, G.tiebreak-only byte 14, "" 20, the zero's operand 3), .rdata 0, .data 5,088 (lc 5,081, pointers
   7), headers 334. ICF survivor_differs 0. Units touched: d3_snd, cmscene.
+
+### Whole-exe: s20
+
+- **sv's common group, option (a)** (a9fff583): 28 names renamed into C1's bucket order of the original (the 5 in
+  sv_HandleSelectionMouse included; synonyms, word order, role words, no random suffixes; `dcp rename --from`, 31
+  files). The group's extent is the original's and every common after it sits at its address: `dcp data commons`
+  renames=0 gaps=0 moved=0, .text 34,654 -> 937, .data 5,088 -> 5,081.
+- **lc's "Handel\Handel_Transport"** (050b8621): ai_OpenTransportForm (raw 32, 2 relocations) plus `#include
+  "sfx.h"`, as in s19. The ICF fit came back by resizing four invented removed functions (all four are unlinked;
+  their keys are only levers in LIBC qsort's array): ch_SlowDown 48,1 -> 64,2, chc_ArgFloat 48,3 -> 64,3,
+  he_CharsNear 112,1 -> 32,2, udp_Query 64,2 -> 16,2. The fitted region (scratch `s19w/reg2.py`): with he 32,2
+  and udp 16,2 fixed, ch and chc each need a key above (48,3) (48,4..48,11 or any 64..224 with 0..11 relocations);
+  48,3 itself leaves 3 survivors wrong. None of the four bodies adds a literal that lands in .rdata (.rdata stays
+  0). survivor_differs=0, every lc / ch / chc / he_c / udp function byte, no cause line of the exe diff got worse.
+  .text 937 -> 629, .data 5,081 -> 0.
+- **State at s20's end**: headers 334 (Rich header / import libraries), .text 629, .rdata 0, .data 0, .rsrc 0.
+  The .text bytes: functions below byte (sv_HandleSelectionMouse 481 + 8 relocations into commons it touches,
+  ai_TutorialInitChapter3 73 + 2, ai_CalcMeisterWache 10, rt_EditPointDialog 9, d3anim_CreateMorphAnim 4,
+  main_RoundReport 2), G.tiebreak-only functions that are byte by grade but not in the built object
+  (ai_TutorialInitChapter2 6, d3anim_CreatePath 4, d3_AddFLChunk 4, ai_CalcMeisterDiebe 3), "" (the empty
+  literal's address, +4: 20) and d3sndw_Update's zero operand (3). Units touched in s19/s20: d3_snd, cmscene, lc,
+  ch, chc, he_c, udp, and the units of the sv rename (cm, cmfight, cmorders, cmscene, crimewin, f3init, f3snd,
+  he*, lc, lcdom, ls, main, sndclick, sv, svgrave, svtip) for the later tie-break pass.
