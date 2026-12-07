@@ -5085,7 +5085,7 @@ int cm_ExCharModel(G17MSG *m, G17STAT *s) {
       p[-1] = 0;
       strcpy(c->scene->fullname, buf);
     } else
-      c->scene->body[0] = ch_EmptyName[0];
+      strcpy(c->scene->body, "");
     d3if_SelectScene(save, 1);
     if (s != 0) {
       s->state = 2;

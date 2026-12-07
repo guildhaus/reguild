@@ -17,7 +17,6 @@
 #include "mem.h"
 #include "tr.h"
 
-extern char ch_EmptyName[];  /* 0x631090, the shared empty string "" (ch.c) */
 extern AICHAR ai_Chars[768]; /* 0x770b80, the characters (f3gmt.c) */
 
 /* clang-format off */

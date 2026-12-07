@@ -81,7 +81,8 @@ int ch_DirtyZ1 = 0;            /* 0x631080 */
 struct D3SCENE *ch_Saved0 = 0; /* 0x631084 */
 D3SCENE *ch_Saved1 = 0;        /* 0x631088, the same for ch_arGround1 */
 D3SM *ch_PathMap = 0;          /* 0x63108c */
-char ch_EmptyName[1] = {0};    /* 0x631090, "" */
+/* 0x631090: the pooled "" (VC6's all-zero `??_C@_00A@?$AA@` COMDAT in .bss). ch.obj is the first object of the
+   link that uses "", so LINK keeps ch's copy, after ch's .bss; every other unit's "" resolves to it. */
 unsigned char
     ch_achPathnameBuf[1024]; /* 0x14686e0, the cells path_Find writes for ch_Path */
 CHARACTER *ch_List[CH_MAX]; /* 0x1468ae0, the characters by id (CHARACTER.id) */
@@ -616,7 +617,7 @@ int ch_CreateMesh(CHARACTER *ch, char *name, D3VECTOR *pos) {
     p[-1] = 0;
     strcpy(ch->fullname, buf);
   } else
-    ch->body[0] = ch_EmptyName[0];
+    strcpy(ch->body, "");
   ch->scene = d3_DefaultScene;
   ch->obj->stateFlags |= 0xc;
   ch->obj->objectFlags &= ~2;

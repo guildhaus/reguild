@@ -1226,9 +1226,9 @@ void cm_UpdatePortraits() {
         sprintf(buf, "%i", item->usesLeft);
         d2_SetObjText(cm_arPortraits[i].countText, buf);
       } else if (cm_arPortraits[i].countText != -1)
-        d2_SetObjText(cm_arPortraits[i].countText, ch_EmptyName);
+        d2_SetObjText(cm_arPortraits[i].countText, "");
     } else if (cm_arPortraits[i].countText != -1)
-      d2_SetObjText(cm_arPortraits[i].countText, ch_EmptyName);
+      d2_SetObjText(cm_arPortraits[i].countText, "");
   }
 }
 
@@ -1266,7 +1266,7 @@ void cm_BuildPortraits() {
           d2_WinOpenPic(0x54, 0xf, w->id + 0xdf, d2_LastWindow);
       d2_ScaleObject(cm_arPortraits[n].weaponPic, -2);
       cm_arPortraits[n].countText =
-          d2_CreateWinText(0x54, 0x26, ch_EmptyName, d2_LastWindow);
+          d2_CreateWinText(0x54, 0x26, "", d2_LastWindow);
       d2_Objs_ptr[cm_arPortraits[n].countText].font = 0x54;
       d2_Objs_ptr[cm_arPortraits[n].countText].w = 0x18;
       d2_Objs_ptr[cm_arPortraits[n].countText].centred = 1;
@@ -1277,7 +1277,7 @@ void cm_BuildPortraits() {
     cm_arPortraits[n].portrait =
         d2_WinOpenPic(0x28, 0x11, c->picture, d2_LastWindow);
     d2_Objs_ptr[cm_arPortraits[n].portrait].checkable = 1;
-    cm_arPortraits[n].text = d2_CreateWinText(0, 0, ch_EmptyName, d2_LastWindow);
+    cm_arPortraits[n].text = d2_CreateWinText(0, 0, "", d2_LastWindow);
     d2_Objs_ptr[cm_arPortraits[n].text].font = 0x54;
     d2_Objs_ptr[cm_arPortraits[n].text].w = 0x80;
     d2_Objs_ptr[cm_arPortraits[n].text].centred = 1;
@@ -2118,7 +2118,7 @@ void cm_EndFightScene(G28REC *rec) {
   cm_LeaveEventScene();
   snd_EndSpecialTrack();
   sv_CameraEaseOn = 1;
-  d2_CopyCaption(ch_EmptyName);
+  d2_CopyCaption("");
 }
 /* 0x4d1c20, places the fighters ids[16] (-1 = none) of one side of the fight (side "OFF" / "DEF") on the ground of the
    scene: a fighter with a ranged weapon (the goods 0x174 0x176 0x15e 0x160) at the next dummy "dummy_<side>_FERN_%02i",
@@ -3305,14 +3305,14 @@ int cm_LootList(int x, int y, int mode) {
       py = y + (j / 5) * 96;
       d2_WinOpenPic(px, py, 0x525, d2_LastWindow);
       d2_WinOpenPic(px, py, q->id + 0xdf, d2_LastWindow);
-      t = d2_CreateWinText(px - 0x10, py - 0xf, ch_EmptyName, d2_LastWindow);
+      t = d2_CreateWinText(px - 0x10, py - 0xf, "", d2_LastWindow);
       d2_Objs_ptr[t].font = 0x56;
       d2_Objs_ptr[t].w = 0x50;
       d2_Objs_ptr[t].centred = 1;
       sprintf(buf, "%i ", q->count);
       strcat(buf, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
       d2_SetObjText(t, buf);
-      t2 = d2_CreateWinText(px - 0x10, py + 0x34, ch_EmptyName, d2_LastWindow);
+      t2 = d2_CreateWinText(px - 0x10, py + 0x34, "", d2_LastWindow);
       d2_Objs_ptr[t2].font = 0x56;
       d2_Objs_ptr[t2].w = 0x50;
       d2_Objs_ptr[t2].centred = 1;
@@ -3351,7 +3351,7 @@ void cm_FightPortraits(int *ids, int x, int y) {
     d2_WinOpenPic(px - 4, py, c->picture, d2_LastWindow);
     v = gm_SkillPoints(c, 3);
     sv_ValueBar(px, py + 0x3c, (int)(double)(float)v, 0x4eb);
-    t = d2_CreateWinText(px - 0x24, py - 0x11, ch_EmptyName, d2_LastWindow);
+    t = d2_CreateWinText(px - 0x24, py - 0x11, "", d2_LastWindow);
     d2_Objs_ptr[t].w = 0x78;
     d2_Objs_ptr[t].centred = 1;
     d2_Objs_ptr[t].font = 0x56;
@@ -3622,8 +3622,8 @@ void cm_FightEndDialog(G28REC *a) {
 
   obj = 0;
   role = 0;
-  d2_CopyCaption(ch_EmptyName);
-  sv_SetStatusText(ch_EmptyName);
+  d2_CopyCaption("");
+  sv_SetStatusText("");
   if (a->fight.attackerBld != -1) {
     b = gm_BuildQuery(1, 1, a->fight.attackerBld);
     obj = gm_Query(b->objList, 2, 6, 0, 0x116);
@@ -3806,7 +3806,7 @@ void cm_FightEndDialog(G28REC *a) {
     } else if (n == 2) {
       /* a share of the defender's money (5 .. 7 %, at most 0x9c400) and of the goods of the building's store
          (80 .. 99 %) goes to the attacker */
-      tc[0] = ch_EmptyName[0];
+      strcpy(tc, "");
       memset(tc + 1, 0, 0x3ff);
       txt_Format(tc, TXT_K_D4_FEEDBACK + 1, cm_FightAttacker->id, ca);
       cm_MessageBox((intptr_t)tc, 0);
@@ -3845,7 +3845,7 @@ void cm_FightEndDialog(G28REC *a) {
       }
       wait = 1;
     } else if (n == 3) {
-      tc[0] = ch_EmptyName[0];
+      strcpy(tc, "");
       memset(tc + 1, 0, 0x3ff);
       txt_Format(tc, TXT_K_D4_FEEDBACK + 2, cm_FightAttacker->id, ca);
       cm_MessageBox((intptr_t)tc, 0);
@@ -3921,7 +3921,7 @@ void cm_FightEndDialog(G28REC *a) {
       txt_Format(bb, TXT_K_D4_FEEDBACK, cm_FightAttacker->id, ca);
       cm_MessageBox((intptr_t)bb, 0);
     } else if (k == 2) {
-      tc[0] = ch_EmptyName[0];
+      strcpy(tc, "");
       memset(tc + 1, 0, 0x3ff);
       txt_Format(tc, TXT_K_D4_FEEDBACK + 1, cm_FightAttacker->id, ca);
       cm_MessageBox((intptr_t)tc, 0);
@@ -3960,7 +3960,7 @@ void cm_FightEndDialog(G28REC *a) {
       }
       wait = 1;
     } else if (k == 3) {
-      tc[0] = ch_EmptyName[0];
+      strcpy(tc, "");
       memset(tc + 1, 0, 0x3ff);
       txt_Format(tc, TXT_K_D4_FEEDBACK + 2, cm_FightAttacker->id, ca);
       cm_MessageBox((intptr_t)tc, 0);
@@ -4026,27 +4026,27 @@ int cm_CheckFight(G28REC *a) {
   if (a->fight.flags & 1) {
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_TRANSPORT_TAETER, cb->id);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_TRANSPORT_DORTHIN]);
-    cm_SendPartyNote(ca, a, buf, ch_EmptyName);
+    cm_SendPartyNote(ca, a, buf, "");
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_TRANSPORT_OPFER, ca->id);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_TRANSPORT_DORTHIN]);
-    cm_SendPartyNote(cb, a, buf, ch_EmptyName);
+    cm_SendPartyNote(cb, a, buf, "");
   } else if (a->fight.flags & 2) {
     role = cm_FightRole(gm_FindBuildingById(a->fight.attackerBld));
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_TAETER,
                role + TXT_K_ALLGEMEIN_ORGAS, cb->id, place);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
-    cm_SendPartyNote(ca, a, buf, ch_EmptyName);
+    cm_SendPartyNote(ca, a, buf, "");
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_OPFER, ca->id,
                role + TXT_K_ALLGEMEIN_ORGAS, place);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_GEBAEUDE_DORTHIN]);
-    cm_SendPartyNote(cb, a, buf, ch_EmptyName);
+    cm_SendPartyNote(cb, a, buf, "");
   } else if (a->fight.flags & 4) {
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_PATROL_TAETER, cb->id);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_PATROL_DORTHIN]);
-    cm_SendPartyNote(ca, a, buf, ch_EmptyName);
+    cm_SendPartyNote(ca, a, buf, "");
     txt_Format(buf, TXT_CUTSCENES_MB_KAMPF_PATROL_OPFER, ca->id);
     strcat(buf, txt_Ptrs[TXT_CUTSCENES_MB_KAMPF_PATROL_DORTHIN]);
-    cm_SendPartyNote(cb, a, buf, ch_EmptyName);
+    cm_SendPartyNote(cb, a, buf, "");
   }
   return 1;
 }
@@ -4486,7 +4486,7 @@ void cm_PlantEscapeFlag(CMCUTENTRY *f) {
         d3_PointToWorld(o, &o->pos, &pos.v);
         r = d3_CreateObject(0, &pos.v, &rot, "ub_FLUCHTFLAGGE");
         cm_FlagObjects[cm_FlagObjectCount] =
-            d3_CreateObject(0, &pos.v, &rot, ch_EmptyName);
+            d3_CreateObject(0, &pos.v, &rot, "");
         d3t_PlayAnim(r, "sonstiges/anim_FLUCHTFLAGGE.baf", 1);
         side = c->side; /* in a fight: the leader of the fighter's side */
         if (side != 0 && side->ref54 != 0 &&

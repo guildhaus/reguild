@@ -3096,7 +3096,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 k = d2_FindPic("_BUTTON_RED");
                 id =
                     d2_WinCreateSlider(cm_iXCellPick - w->x, cm_CellZPick - w->y,
-                                       k, ch_EmptyName, win);
+                                       k, "", win);
                 if (w->text[pos + 2] == '[') {
                   char buf512[512];
                   D3_ZERO(buf512, 0x200);
@@ -4703,7 +4703,7 @@ int d2_OpenForm(short x, short y, char *name) {
         }
         d2_Objs_ptr[o].buf = &d2_Views_jzo5[view];
       }
-      if (r->type[k] == 0x43 && strcmp(r->name[k], ch_EmptyName) != 0) {
+      if (r->type[k] == 0x43 && strcmp(r->name[k], "") != 0) {
         idx = txt_FindKey(r->name[k]);
         if (idx != -1) {
           o = d2_CreateWinText(r->ix[k], r->iy[k], txt_Ptrs[idx], win);

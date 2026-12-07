@@ -160,7 +160,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -2325,7 +2324,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
     } while (sv_RunFrame(lc_GebaeudeAusrichten, 0x657c7) != 0);
     if (result == 0) {
       d3if_Delete(model);
-      out[0] = ch_EmptyName[0];
+      strcpy(out, "");
       model = 0;
     } else {
       strcpy(out, names[idx]);
@@ -2461,7 +2460,7 @@ void ai_ConstructionWindow(void) {
           gm_FormatAmount(gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind),
                           ai_OwnPlayer, amount);
           text = d2_CreateWinText((n % 3) * 70 + 2, (n / 3) * 0x5a + 0x3f,
-                                  ch_EmptyName, d2_LastWindow);
+                                  "", d2_LastWindow);
           d2_SetObjFont(text, 0x54);
           d2_SetObjText(text, amount);
           d2_Objs_ptr[text].w = 0x8c;
@@ -2470,7 +2469,7 @@ void ai_ConstructionWindow(void) {
         } else if (ok == 2) {
           ctl = d2_WinOpenPic((n % 3) * 70 + 0x30, (n / 3) * 0x5a + 0xf, 0x4fb,
                               d2_LastWindow);
-          d2_Objs_ptr[ctl].caption[0] = ch_EmptyName[0];
+          strcpy(d2_Objs_ptr[ctl].caption, "");
           d2_Objs_ptr[ctl].style = 3;
           d2_Objs_ptr[ctl].capfont = 0x54;
           n++;
@@ -2558,10 +2557,10 @@ void ai_HandleMapKey(void) {
       if (ai_FallbackBuilding != 0) {
         r = gm_IsHomeType(p);
         if (r != 0 && p->type == 'G') {
-          sv_SelectPanelObject(p, 0xfd, ch_EmptyName);
+          sv_SelectPanelObject(p, 0xfd, "");
           return;
         }
-        sv_SelectPanelObject(p, -1, ch_EmptyName);
+        sv_SelectPanelObject(p, -1, "");
         return;
       }
       r = gm_IsHomeType(p);
@@ -2570,11 +2569,11 @@ void ai_HandleMapKey(void) {
           sv_FlyCameraToObject(p);
           return;
         }
-        sv_SelectPanelObject(p, p->mainRoom, ch_EmptyName);
+        sv_SelectPanelObject(p, p->mainRoom, "");
       } else {
         u = gm_PermissionBits(ai_PlayerId, p, 0, 0);
         if (u & 1) {
-          sv_SelectPanelObject(p, 0xfd, ch_EmptyName);
+          sv_SelectPanelObject(p, 0xfd, "");
           return;
         }
       }
@@ -2804,8 +2803,8 @@ void ai_GameFrame(void) {
   snd_AmbientOn = 0;
   ai_GameState = 0;
   snd_StopMarketAmbience();
-  d2_CopyCaption(ch_EmptyName);
-  sv_SetStatusText(ch_EmptyName);
+  d2_CopyCaption("");
+  sv_SetStatusText("");
   sv_ResetSelection();
   d2_PointerLook = 0;
   d2_CutsceneActive = 0;
@@ -2848,7 +2847,7 @@ void lc_PlayerInJail(void) {
     r = gm_Query(it->objList, 1, 0, 0x65);
     if (r == 0 || sv_PanelShown == r)
       return;
-    sv_SelectPanelObject(it, r->objId, ch_EmptyName);
+    sv_SelectPanelObject(it, r->objId, "");
     return;
   }
   it = gm_BuildQuery(1, 5, 6);
@@ -2859,7 +2858,7 @@ void lc_PlayerInJail(void) {
   r = gm_Query(it->objList, 1, 0, 0xba);
   if (r == 0 || sv_PanelShown == r)
     return;
-  sv_SelectPanelObject(it, r->objId, ch_EmptyName);
+  sv_SelectPanelObject(it, r->objId, "");
 }
 extern RTNODE gm_TreeNodes[64]; /* 0x76fde0, f3gmt.c */
 
@@ -8056,7 +8055,7 @@ int ai_FillExchangeRows(AIOBJ *list, LCEXCHROW *rows, int view, int form,
         d2_Objs_ptr[rows[i].icon].textShadow = 1;
         rows[i].text =
             d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, i * 0x4c + 0x2e,
-                             ch_EmptyName, d2_LastWindow);
+                             "", d2_LastWindow);
         d2_SetObjFont(rows[i].icon, 0x54);
         d2_SetObjFont(rows[i].text, 0x54);
         d2_Objs_ptr[rows[i].text].centred = 1;
@@ -8136,7 +8135,7 @@ void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
     d2_Objs_ptr[rows[i].icon].textShadow = 1;
     rows[i].text =
         d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, i * 0x4c + 0x30,
-                         ch_EmptyName, d2_LastWindow);
+                         "", d2_LastWindow);
     txt_Format(text, (intptr_t)"%S",
                txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good]);
     d2_SetObjText(rows[i].text, text);
@@ -8146,7 +8145,7 @@ void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
     d2_Objs_ptr[rows[i].text].w = 0xbe;
     rows[i].name =
         d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, i * 0x4c + 0x3f,
-                         ch_EmptyName, d2_LastWindow);
+                         "", d2_LastWindow);
     txt_Format(text, (intptr_t)"%s", ai_PlayerSlotsArr[rows[i].player].name);
     d2_SetObjText(rows[i].name, text);
     d2_SetObjFont(rows[i].name, 0x54);
@@ -8234,11 +8233,11 @@ void ai_ExchangeWindow(AIBLD *bank) {
   bankText = d2_CreateWinText(d2_Objs_ptr[bankUp].x - d2_LastWindowPtr->x + 2,
                               d2_Objs_ptr[bankUp].h - d2_LastWindowPtr->y +
                                   d2_Objs_ptr[bankUp].y + 2,
-                              ch_EmptyName, d2_LastWindow);
+                              "", d2_LastWindow);
   ownText = d2_CreateWinText(d2_Objs_ptr[ownUp].x - d2_LastWindowPtr->x + 2,
                              d2_Objs_ptr[ownUp].h - d2_LastWindowPtr->y +
                                  d2_Objs_ptr[ownUp].y + 2,
-                             ch_EmptyName, d2_LastWindow);
+                             "", d2_LastWindow);
   d2_Objs_ptr[bankText].font = 0x54;
   d2_Objs_ptr[ownText].font = 0x54;
   d2_Objs_ptr[arrow].textShadow = 1;
@@ -8609,11 +8608,11 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
   bankText = d2_CreateWinText(d2_Objs_ptr[bankUp].x - d2_LastWindowPtr->x + 2,
                               d2_Objs_ptr[bankUp].h - d2_LastWindowPtr->y +
                                   d2_Objs_ptr[bankUp].y + 2,
-                              ch_EmptyName, d2_LastWindow);
+                              "", d2_LastWindow);
   playerText = d2_CreateWinText(d2_Objs_ptr[playerUp].x - d2_LastWindowPtr->x + 2,
                                 d2_Objs_ptr[playerUp].h - d2_LastWindowPtr->y +
                                     d2_Objs_ptr[playerUp].y + 2,
-                                ch_EmptyName, d2_LastWindow);
+                                "", d2_LastWindow);
   d2_Objs_ptr[bankText].font = 0x54;
   d2_Objs_ptr[playerText].font = 0x54;
   d2_SetForm(win, 0);

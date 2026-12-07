@@ -56,7 +56,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -7234,12 +7233,12 @@ int ai_PeaceWindow(AICHAR *me, ORDMSG *m) {
     if (a->kind == 6 || a->kind == 7) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, b->id,
                  me->id);
-      he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, ch_EmptyName);
+      he_ShowNews(a->netId, a->netId, text, 0, 0x5ec, "");
     }
     if (b->kind == 6 || b->kind == 7) {
       txt_Format(text, TXT_PA_UNIQUE_FRIEDEN_STIFTEN_MENUE_EVENT_OPFER, a->id,
                  me->id);
-      he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, ch_EmptyName);
+      he_ShowNews(b->netId, b->netId, text, 0, 0x5ec, "");
     }
     return 0x10;
   }

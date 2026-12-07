@@ -639,7 +639,6 @@ void ch_ActWalkCells(CHACTION *a);          /* 0x409bd0, action 0x3a */
 #define CHACT_FSTART(a) ((a)->fstart)                                /* 0x50, fade actions: start time */
 /* clang-format on */
 #define CH_NOFADE 0x4000 /* CH_FLAGW: fade-in pending (met another character) */
-extern char ch_EmptyName[]; /* 0x631090, "" */
 
 CHACTION *ch_WalkToObject(CHARACTER *ch, D3OBJECT *obj);       /* 0x40a900 */
 void ch_ActWalk2RndDummy(CHACTION *a);                         /* 0x40a9c0 */

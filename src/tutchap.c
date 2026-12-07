@@ -117,6 +117,7 @@ extern SHOTRESULT ai_ShotTable [3];
 #include "gfx.h"
 #include "rt.h"   /* d2_OpenForm, d2_SetForm, d2_CloseView ..: the tutorial's form calls */
 #include "evtc.h" /* d3_Time: the tutorial markers' time stamps */
+#include "d3_io_t.h" /* d3_Time (the text-scene reader's clock) */
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */

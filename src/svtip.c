@@ -1018,9 +1018,9 @@ void ai_SelectBookmark(void) {
         b = gm_FindBuildingById(ai_Bookmarks[i].building);
         o = gm_FindObjectInst(ai_Bookmarks[i].object);
         if (o != 0)
-          sv_SelectPanelObject(b, o->objId, ch_EmptyName);
+          sv_SelectPanelObject(b, o->objId, "");
         else
-          sv_SelectPanelObject(b, -1, ch_EmptyName);
+          sv_SelectPanelObject(b, -1, "");
         return;
       }
     }
@@ -1230,7 +1230,7 @@ void ai_SaveScreenshot(void) {
   unsigned char *img;
   int n;
 
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   sv_RunFrame(0, sv_FrameMask);
   n = ai_ScreenshotCount++;
   sprintf(name, "gamedata/screenshots/gilde%04i.bmp", n);

@@ -1801,7 +1801,7 @@ int main_ChooseModel(int job) {
         fx = evt_Load("Effekte/choose_character.esc");
         if (fx != 0)
           evt_RunScriptArgs(fx, 6, (int)pos.x, (int)pos.y + 0x14, (int)pos.z,
-                            0x28, 0x5a, ch_EmptyName);
+                            0x28, 0x5a, "");
         if (obj != 0) {
           ch_AddAction(obj, 0x38, 0);
           while (sv_RunFrame(0, 0x12d6) != 0 && obj->actions != 0)
@@ -2917,8 +2917,8 @@ void main_EndGame(void) {
   int i;
 
   sv_ClearNamePlates();
-  d2_CopyCaption(ch_EmptyName);
-  sv_SetStatusText(ch_EmptyName);
+  d2_CopyCaption("");
+  sv_SetStatusText("");
   d2_CutsceneActive = 1;
   tb_CloseFunction(sv_UpdateClock);
   cm_SkipEvents = 0;
@@ -4714,10 +4714,10 @@ void main_GameLoop(int ctl) {
     ai_FrameWait = 2;
     if (bld != 0 && inst != 0) {
       init_LoadObjectScene(inst->type);
-      sv_SelectPanelObject(bld, inst->objId, ch_EmptyName);
+      sv_SelectPanelObject(bld, inst->objId, "");
     } else {
       init_LoadBuildingScene(bld->type);
-      sv_SelectPanelObject(bld, -1, ch_EmptyName);
+      sv_SelectPanelObject(bld, -1, "");
     }
   }
   while (ai_PlayerId < 0x300 && ai_GameOver == 0 &&

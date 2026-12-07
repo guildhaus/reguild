@@ -3186,13 +3186,13 @@ void init_NameBuildings(void) {
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
     if (ai_BTypesPtr[b->type].kind != 0x1c)
-      b->name[0] = ch_EmptyName[0];
+      strcpy(b->name, "");
     b = gm_BuildNext();
   }
   for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
     if (ai_BTypesPtr[b->type].kind != 0x1c) {
       cnt = 0;
-      b->name[0] = ch_EmptyName[0];
+      strcpy(b->name, "");
       for (i = 0; i < 0xc; i++) {
         src = txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (i + b->type * 0xe)];
         if (*src != 0) {

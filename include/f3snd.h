@@ -77,7 +77,6 @@ extern int
     snd_AmbientSaved; /* 0x6f0b78, 1 while the ambient flag is off and saved (0x4c23f0) */
 extern unsigned int snd_AmbientOnSaved; /* 0x6f0b64, the saved snd_AmbientOn */
 extern char snd_MusicLog[];             /* 0x6f0860, a debug text */
-extern char ch_EmptyName[];             /* 0x631090, "" */
 extern struct SBBANK *
     snd_VoiceBankOrders; /* 0x6f0cbc, voice bank: orders (snd_LoadBuildingVoices) */
 extern struct SBBANK

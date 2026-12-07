@@ -41,7 +41,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 

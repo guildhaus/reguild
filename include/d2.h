@@ -180,7 +180,6 @@ extern int d2_WinBorderPic;    /* 0x5fe744, frame picture of a window */
 extern int d2_WinBorderPergaPic; /* 0x5fe748, another 8 pixel frame picture */
 extern int
     d2_MiscPic; /* 0x5fe74c, _MISC picture, its frames are the 'i' command icons */
-extern char ch_EmptyName[];       /* 0x631090, "" (ch.h) */
 extern D2SURF *d2_BackgroundTile; /* 0x6ed930, background tile */
 extern int d2_LastWindow;         /* 0x6ed938, window created last */
 extern D2WIN *d2_LastWindowPtr;   /* 0x6ed980, window created last */

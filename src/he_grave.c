@@ -1364,7 +1364,7 @@ void he_RunGraveTraining(AIJOB *e) {
     if (obj != 0) {
       txt_Format(text, TXT_NEV_TRAINING_ABGESCHLOSSEN, ch->id, bld);
       he_MessageBoxQuickjump(ai_Chars[e->chr].netId, e->from, text, 0, 0x5f2,
-                             bld->id, obj->objId, ch_EmptyName,
+                             bld->id, obj->objId, "",
                              "_NACHRICHTEN_HS_81");
     }
   }
@@ -1569,7 +1569,7 @@ void he_SpreadMeetingDisease(AIBLD *b, int radiusKind, int kind, int group) {
         else if (mode == 1 && (ch->kind == 6 || ch->kind == 7)) {
           txt_Format(text, TXT_NEV_SPIELER_KRANK,
                      v + TXT_NEV_ARBEITER_KRANK_TOD);
-          he_ShowNews(ch->netId, -1, text, 0, 0x5f7, ch_EmptyName);
+          he_ShowNews(ch->netId, -1, text, 0, 0x5f7, "");
         }
       }
     }

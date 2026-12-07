@@ -500,7 +500,7 @@ int ocmd_SelectAllTextureSets(char **name, int *set) {
   OCMDTEXSEL ctx;
 
   strcpy(ctx.name, *name);
-  ctx.file[0] = ch_EmptyName[0];
+  strcpy(ctx.file, "");
   ctx.n = 0;
   ctx.rnd = 0;
   ctx.set = *set;

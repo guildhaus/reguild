@@ -460,7 +460,7 @@ int txt_OpenText(char *file, int header) {
     do {
       memset(line, 0, sizeof(line));
       fgets(line, sizeof(line), f);
-      if (!strcmp(line, ch_EmptyName))
+      if (!strcmp(line, ""))
         break;
       lineno++;
       i = 0;

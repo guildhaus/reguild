@@ -535,7 +535,6 @@ typedef struct G17B16 {
 void ord_LoadStatistics(void *p);         /* 0x4f9020 */
 void gm_ChooseHeadIcon(struct AICHAR *c); /* 0x4fb890 */
 void gm_SetJob(int i, unsigned n);        /* 0x504790 */
-extern char ch_EmptyName[];               /* 0x631090, "" (ch.h) */
 
 extern char cm_ChatLogList[]; /* 0x75fba0 */
 

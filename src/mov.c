@@ -13,7 +13,6 @@
 #include <evcode.h>
 #include "mov.h"
 
-extern char ch_EmptyName[]; /* 0x631090, the shared empty string "" (ch.c) */
 
 /* 0x422c90, window procedure of a movie window: closes the movie on WM_DESTROY, stops and closes it on
    space/escape, and closes it when its graph reports EC_COMPLETE */
@@ -95,14 +94,14 @@ int mov_Open(char *file, HWND hwnd, HINSTANCE hinst, int x, int y, int w, int h,
         mov_Class = RegisterClassEx(&wc);
       }
       if (flags & MOV_FULL) {
-        hwnd = CreateWindowEx(WS_EX_TOPMOST, "MOVIEWNDCLASS", ch_EmptyName,
+        hwnd = CreateWindowEx(WS_EX_TOPMOST, "MOVIEWNDCLASS", "",
                               WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN, 0,
                               0, GetSystemMetrics(SM_CXSCREEN),
                               GetSystemMetrics(SM_CYSCREEN), NULL, NULL, hinst,
                               NULL);
         ShowCursor(FALSE);
       } else
-        hwnd = CreateWindowEx(WS_EX_TOPMOST, "MOVIEWNDCLASS", ch_EmptyName,
+        hwnd = CreateWindowEx(WS_EX_TOPMOST, "MOVIEWNDCLASS", "",
                               WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
                               CW_USEDEFAULT, CW_USEDEFAULT, NULL, NULL, hinst,
                               NULL);

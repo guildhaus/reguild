@@ -198,7 +198,7 @@ int lobby_Screen(void) {
   input = d2_GetWinObj(lobby_Form, 0, 0);
   d2_SetObjMax(input, 0x40);
   state = 0;
-  d2_SetObjValue(input, ch_EmptyName);
+  d2_SetObjValue(input, "");
   d2_Objs_ptr[input].w = 0x26c;
   d2_Inputs_arr[d2_Objs_ptr[input].input].flags |= 0x200;
   d2_Inputs_arr[d2_Objs_ptr[input].input].w = 0x26c;
@@ -215,7 +215,7 @@ int lobby_Screen(void) {
     } else if (d2_FocusedInput == 0 || dii_Last == 0x1c) {
       state = 0;
       strcpy(name, (char *)d2_GetObjValue(input));
-      d2_SetObjValue(input, ch_EmptyName);
+      d2_SetObjValue(input, "");
       if (strlen(name) != 0) {
         if (lobby_ToChat != -1)
           cm_LobbySendChat(lobby_ToChat, name);

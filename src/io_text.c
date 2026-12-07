@@ -83,11 +83,11 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   unsigned char *rec;
   unsigned v;
 
-  A[0] = ch_EmptyName[0];
+  A[0] = ""[0]; /* VC6's own lowering of `char A[0x100] = "";`: the initializer form swaps one register pair below */
   memset(A + 1, 0, 0xff);
-  C[0] = ch_EmptyName[0];
+  C[0] = ""[0];
   memset(C + 1, 0, 0xff);
-  B[0] = ch_EmptyName[0];
+  B[0] = ""[0];
   memset(B + 1, 0, 0xff);
   if (id < 0 || id == 0xffff) {
     strcpy(out, txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND]);
@@ -300,17 +300,14 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
    does: the "%s'" / "%ss" sprintf, then the append). */
 int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
                            char *out) {
-  char A[0x100], B[0x100], C[0x100];
+  char A[0x100] = "";
+  char C[0x100] = "";
+  char B[0x100] = "";
   char tmp[0x21c];
   unsigned char *rec;
   unsigned int v;
 
-  A[0] = ch_EmptyName[0];
-  memset(A + 1, 0, 0xff);
-  C[0] = ch_EmptyName[0];
-  memset(C + 1, 0, 0xff);
-  B[0] = ch_EmptyName[0];
-  memset(B + 1, 0, 0xff);
+
   if (id < 0 || id >= 0x300) {
     strcpy(out, txt_Ptrs[TXT_NIEMAND]);
     return 0;

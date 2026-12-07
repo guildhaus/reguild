@@ -2020,7 +2020,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
           (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
         txt_Format(buf, TXT_NEV_GEHILFE_TOT, c->id, mst);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
-                    ch_EmptyName);
+                    "");
       }
     }
     return 0.0f;
@@ -2111,7 +2111,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
           (ai_Chars[mst->owner].kind == 6 || ai_Chars[mst->owner].kind == 7)) {
         txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
-                    ch_EmptyName);
+                    "");
         gm_NetMsgCount++;
       }
     }
@@ -2170,7 +2170,7 @@ float gm_DailyCharacterStep(AICHAR *id) {
       } else {
         txt_Format(buf, TXT_NEV_PERSONAL_TOD, mst, c->id);
         he_ShowNews(ai_Chars[c->bld->owner].netId, -1, buf, 0, 0x60a,
-                    ch_EmptyName);
+                    "");
       }
       gm_NetMsgCount++;
     }

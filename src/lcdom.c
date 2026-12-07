@@ -49,7 +49,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -380,7 +379,7 @@ typedef struct
 #pragma pack(pop)
 
 /* 0x5aa0d0, the Domizil personnel book row at x / y (232 B, ai_PersonnelBook): its picture 0x5db, the two texts
-   (TXT_MN_PERSONALBUCH_NIEMAND at y - 0x11, ch_EmptyName at y + 0x44) at x - 0x36, and the record: the picture at +0xc, the
+   (TXT_MN_PERSONALBUCH_NIEMAND at y - 0x11, "" at y + 0x44) at x - 0x36, and the record: the picture at +0xc, the
    texts at +0x14 / +0x18 (their width 0xa0, centred), the ids -1 at +0x10 / +0x1c and the six pairs at +0x28 /
    +0x40, the title 0, the view d2_CurrentView at +0x58 */
 
@@ -396,7 +395,7 @@ void ai_CreatePersonnelRow(int x, int y, G9DOMIZILROW *row) {
   row->text = id;
   d2_Objs_ptr[id].w = 0xa0;
   d2_Objs_ptr[row->text].centred = 1;
-  id = d2_CreateWinText(x - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
+  id = d2_CreateWinText(x - 0x36, y + 0x44, "", d2_LastWindow);
   row->name = id;
   d2_Objs_ptr[id].w = 0xa0;
   d2_Objs_ptr[row->name].centred = 1;
@@ -528,7 +527,7 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
   d2_SetObjText(row->text, text);
   d2_Objs_ptr[row->text].w = 0xa0;
   d2_Objs_ptr[row->text].h = 0x28;
-  d2_SetObjText(row->name, ch_EmptyName);
+  d2_SetObjText(row->name, "");
   row->state = 0;
   d2_Objs_ptr[row->pic].user = 0;
 }
@@ -633,7 +632,7 @@ void ai_UpdateBldCarts(SVBOOK *book, AIBLD *bld) {
     for (i = 0; i < 3; i++) {
       if (ai_BldCartButtons[i] != -1 && d2_PointerObj == ai_BldCartButtons[i])
         sv_SelectPanelObject(d2_Objs_ptr[ai_BldCartButtons[i]].user, -1,
-                             ch_EmptyName);
+                             "");
     }
   }
 }
@@ -1296,7 +1295,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
     d2_Objs_ptr[pic].interactive = 1;
     d2_Objs_ptr[t].w = 0xa0;
     d2_Objs_ptr[t].centred = 1;
-    t = d2_CreateWinText(px - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
+    t = d2_CreateWinText(px - 0x36, y + 0x44, "", d2_LastWindow);
     rows[i].name = t;
     rows[i].ch = 0;
     d2_Objs_ptr[t].w = 0xa0;
@@ -1447,7 +1446,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
         d2_SetObjText(rows[i].text, emptyText);
         d2_Objs_ptr[rows[i].text].w = 0xa0;
         d2_Objs_ptr[rows[i].text].h = 0x28;
-        d2_SetObjText(rows[i].name, ch_EmptyName);
+        d2_SetObjText(rows[i].name, "");
       }
     }
     if (fireButton != -1 && sel != -1 && rows[sel].ch == 0) {
@@ -1738,7 +1737,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
     d2_Objs_ptr[pic].interactive = 1;
     d2_Objs_ptr[t].w = 0xa0;
     d2_Objs_ptr[t].centred = 1;
-    t = d2_CreateWinText(px - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
+    t = d2_CreateWinText(px - 0x36, y + 0x44, "", d2_LastWindow);
     rows[i].name = t;
     rows[i].ch = 0;
     d2_Objs_ptr[t].w = 0xa0;
@@ -1971,7 +1970,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         d2_SetObjText(rows[i].text, emptyText);
         d2_Objs_ptr[rows[i].text].w = 0xa0;
         d2_Objs_ptr[rows[i].text].h = 0x28;
-        d2_SetObjText(rows[i].name, ch_EmptyName);
+        d2_SetObjText(rows[i].name, "");
       }
     }
     if (dismissButton != -1 && sel != -1 && rows[sel].ch == 0) {
@@ -2834,7 +2833,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                 d2_WinOpenPic(0xac, y + 0x54, 0x5eb, d2_LastWindow);
             d2_Objs_ptr[rows[k].escortPic].interactive = 1;
             d2_Objs_ptr[rows[k].escortPic].style = 0x43;
-            d2_Objs_ptr[rows[k].escortPic].caption[0] = ch_EmptyName[0];
+            strcpy(d2_Objs_ptr[rows[k].escortPic].caption, "");
             d2_Objs_ptr[rows[k].label].interactive = 1;
             d2_Objs_ptr[rows[k].label].style = 0x43;
             strcpy(d2_Objs_ptr[rows[k].label].caption,
@@ -3622,7 +3621,7 @@ void ai_LoadTownMap(void) {
   }
 }
 /* 0x5b2180, the town map pick (936 B): opens the map window "Misc\Landkarte2" over its record (the request req
-   copied in as its filter, flags, the title name or ch_EmptyName) and runs it until the pick: flags 4 offers the
+   copied in as its filter, flags, the title name or "") and runs it until the pick: flags 4 offers the
    ambush spots (a click on a spot control hands its object to cb, or ends the window without one), flags 8 the
    building placement sites (a click picks the ai_PlacementSites entry and ends the window), and a click on a
    building mark picks the building (flags 1) or runs ai_LawSelectionEntry on it (flags 2, which calls cb
@@ -3647,7 +3646,7 @@ void *ai_MapPick(unsigned int flags, AMOUNTCFG *req, char *name, void (*cb)(),
   if (name != 0)
     strcpy(map.name, name);
   else
-    map.name[0] = ch_EmptyName[0];
+    strcpy(map.name, "");
   ai_OpenTownMap(&map);
   ai_BuildTownMap(&map);
   while (sv_RunFrame(ai_MapPick, 0x677c7) != 0) {

@@ -41,7 +41,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -2085,7 +2084,7 @@ int ai_UseEventGood(AICHAR *ch, G8USE *use) {
 }
 /* 0x5d2f90, the use callback of the Domizil good 0x298 (the twin of the heating good 0x2b2, the +0x14
    pointer of the table entry 0x62c864): a kind 6 character picks the building on the map (0x5b2180 (1,
-   cfg, ch_EmptyName, 0, 0), cfg = 0x410 flags, the 0xa0747980 filter, mode 1, kind 4), every other kind
+   cfg, "", 0, 0), cfg = 0x410 flags, the 0xa0747980 filter, mode 1, kind 4), every other kind
    takes the use's target (0x502020). Then the building's flags5aw bit 0x1000 (0.1 more staff factor in
    gm_StaffFactor, cleared at the round settlement) is set with 0x4c4a60 (id, 0x5a, 2, 0x1000, 0). Returns
    1 (0 without a building). */
@@ -2102,7 +2101,7 @@ int ai_UseGoodStaffBonus(AICHAR *ch, G8USE *use) {
     cfg.classMask[0] = 0xa0747980;
     cfg.classMask[1] = 1;
     cfg.flags = 0;
-    bld = ai_MapPick(1, &cfg, ch_EmptyName, 0, 0);
+    bld = ai_MapPick(1, &cfg, "", 0, 0);
     if (bld == 0)
       return 0;
   } else {

@@ -154,11 +154,11 @@ int hmt_CreateBinaryFile(void) {
   GetModuleFileNameA(main_pInstance, path, 0x104);
   strrchr(path, '\\')[1] = 0;
   strcat(path, "historical.ini");
-  GetPrivateProfileStringA("main", "kcnt", ch_EmptyName, buf, 0x100, path);
+  GetPrivateProfileStringA("main", "kcnt", "", buf, 0x100, path);
   h.nk = atoi(buf);
   if (h.nk <= 0)
     return -1;
-  GetPrivateProfileStringA("main", "pcnt", ch_EmptyName, buf, 0x100, path);
+  GetPrivateProfileStringA("main", "pcnt", "", buf, 0x100, path);
   h.np = atoi(buf);
   if (h.np <= 0)
     return -1;
@@ -176,9 +176,9 @@ int hmt_CreateBinaryFile(void) {
     sprintf(sec, "k_%i", i);
     GetPrivateProfileStringA(sec, "begin", "-1", buf, 0x100, path);
     h.k[i].begin = atoi(buf);
-    GetPrivateProfileStringA(sec, "vname", ch_EmptyName, buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "vname", "", buf, 0x100, path);
     strncpy(h.k[i].vname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "nname", ch_EmptyName, buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "nname", "", buf, 0x100, path);
     strncpy(h.k[i].nname, buf, 0xf);
     GetPrivateProfileStringA(sec, "end", "-1", buf, 0x100, path);
     h.k[i].end = atoi(buf);
@@ -188,9 +188,9 @@ int hmt_CreateBinaryFile(void) {
     sprintf(sec, "p_%i", i);
     GetPrivateProfileStringA(sec, "begin", "-1", buf, 0x100, path);
     h.p[i].begin = atoi(buf);
-    GetPrivateProfileStringA(sec, "vname", ch_EmptyName, buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "vname", "", buf, 0x100, path);
     strncpy(h.p[i].vname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "nname", ch_EmptyName, buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "nname", "", buf, 0x100, path);
     strncpy(h.p[i].nname, buf, 0xf);
     GetPrivateProfileStringA(sec, "end", "-1", buf, 0x100, path);
     h.p[i].end = atoi(buf);

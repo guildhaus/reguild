@@ -1975,7 +1975,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   if (*name != 0)
     strcpy(b->name, txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (k * 0xe - 2)]);
   else
-    b->name[0] = ch_EmptyName[0];
+    strcpy(b->name, "");
   for (i = 0; i < 0xc; i++) {
     name = txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (k * 0xe + i)];
     if (*name != 0) {

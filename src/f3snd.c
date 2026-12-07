@@ -946,7 +946,7 @@ struct SBSAMPLE *snd_FindVoiceSample(int id, struct SBBANK *bank, char *text,
     else if (id == -6)
       strcpy(sfx, "_HS");
     else if (id == -8)
-      sfx[0] = ch_EmptyName[0];
+      strcpy(sfx, "");
     sprintf(buf, "%s%s", text, sfx);
     isvar = sb_IsVariation(bank, buf);
     if (var >= 0 && isvar == 0) {
@@ -1026,7 +1026,7 @@ void snd_LoadBuildingVoices(AIBLD *b) {
   char click[0x100];
   char *t;
 
-  greet[0] = ch_EmptyName[0];
+  strcpy(greet, "");
   memset(greet + 1, 0, sizeof(greet) - 1);
   t = (char *)ai_BTypesPtr + b->type * 0x24d;
   if (*t == 4) {

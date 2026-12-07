@@ -33,7 +33,6 @@ extern struct D2SURF
 extern struct D2SURF *rt_MapSurface;    /* 0x6f26ac, the screen surface */
 extern int ai_MapScrollEnabled;         /* 0x62c26c */
 extern struct D2INPUT *d2_FocusedInput; /* 0x6ed9dc (as d2.h / cm.h) */
-extern char ch_EmptyName[];             /* 0x631090 */
 extern int rt_MarkGroup; /* 0x602a90, a d2 radio group (-1: none) */
 
 void d3_PointToWorld(struct D3OBJECT *obj, struct D3VECTOR *in,

@@ -53,7 +53,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -1268,7 +1267,7 @@ void ai_ShowIndulgenceNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
       text = (0x75 <= ai_Time_rec.year) + 0x20b8;
     txt_Format(ai_NewsText, TXT_MESSAGES_ABLASS, buyer->id, bld, amount, share,
                text);
-    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, ch_EmptyName);
+    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, "");
   }
 }
 /* 0x5a8c00, the news of a payment to a building's owner (79 B): for an owner character of the kinds 6 / 7 the
@@ -1282,7 +1281,7 @@ void ai_ShowPaymentNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld) {
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_BEICHTE, buyer->id, bld);
-    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ec, ch_EmptyName);
+    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ec, "");
   }
 }
 /* 0x5a8c50, the news of a purchase in a building (84 B): for the building owner of the kinds 6 / 7 the text
@@ -1296,7 +1295,7 @@ void ai_ShowPurchaseNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_DUNKLE_ECKE, buyer->id, bld, value);
-    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, ch_EmptyName);
+    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, "");
   }
 }
 /* 0x5a8cb0, the news an office's new owner gets about its holder (74 B, a reasoned guess at the text's meaning):
@@ -1310,7 +1309,7 @@ void ai_ShowOfficeNews(AICHAR *holder, AICHAR *ownerRec) {
   owner = ownerRec;
   if (owner->kind == 6 || owner->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_ABSETZUNG, holder->id);
-    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
+    he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fd, "");
   }
 }
 /* 0x5a8d00, the tribute event's news that it has to wait (64 B, a Ghidra-missed start, called from 0x544070;
@@ -1324,7 +1323,7 @@ void ai_ShowTributeDelayedNews(AICHAR *rec) {
   c = rec;
   if (c->kind == 6 || c->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_KEIN_PLATZ);
-    he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, ch_EmptyName);
+    he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, "");
   }
 }
 /* 0x5a8d40, the tribute collector's news (31 B, a reasoned guess at the text's meaning): for a character of the
@@ -1338,7 +1337,7 @@ void ai_ShowTributeCollectNews(AICHAR *rec) {
   c = rec;
   if (c->kind == 6 || c->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_OPFER);
-    he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
+    he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
 }
 /* 0x5a8d80, the tribute collector's two messages (133 B, a Ghidra-missed start from 0x544070; a reasoned guess at
@@ -1354,11 +1353,11 @@ void ai_ShowTributeClaimNews(AICHAR *collectorRec, AICHAR *payerRec) {
   payer = payerRec;
   if (collector->kind == 6 || collector->kind != 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_SCHUTZKREUZ);
-    he_ShowNews(collector->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
+    he_ShowNews(collector->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
   if (payer->kind == 6 || payer->kind != 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PAMPHLET_ABGERISSEN, collector->id);
-    he_ShowNews(payer->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
+    he_ShowNews(payer->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
 }
 /* 0x5a8e10, the tavern helper's news (201 B, a reasoned guess at the texts' meaning): the helper gets the text
@@ -1377,7 +1376,7 @@ void ai_ShowTavernHelperNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
   helper = helperRec;
   if (helper->kind == 6 || helper->kind == 7) {
     txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_OPFER, owner->id, bld);
-    he_ShowNews(helper->netId, -1, ai_NewsText, 0, 0x5fb, ch_EmptyName);
+    he_ShowNews(helper->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
   txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_ALLE, bld, owner->id,
              (owner->sex != 0) + 0x20c3, helper->id);
@@ -1385,7 +1384,7 @@ void ai_ShowTavernHelperNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
   do {
     c = (AICHAR *)(p - 2);
     if (c != owner && c != helper && (c->kind == 6 || c->kind == 7))
-      he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, ch_EmptyName);
+      he_ShowNews(c->netId, -1, ai_NewsText, 0, 0x5ec, "");
     p += 0x21c;
   } while ((intptr_t)p < (intptr_t)&ai_Chars[0x300].kind);
 }
@@ -1464,7 +1463,7 @@ void ai_ShowCharacterNews(AICHAR *cRec, char *text) {
   if (c->id != ai_PlayerId) {
     txt_Format(ai_NewsText, TXT_MESSAGES_GESETZ, c->id, text);
     he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, ai_NewsText, 0, 0x605,
-                ch_EmptyName);
+                "");
   }
 }
 /* 0x5a9170, tells a player character about another character (74 B): for a kind 6 / 7 character the text 0x20c6
@@ -1551,20 +1550,20 @@ void ai_SendSwapText(AICHAR *cRec, AICHAR *o1Rec, AICHAR *o2Rec) {
   if (o1->kind == 6) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
                c->id, o2->id);
-    he_ShowNews(o1->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
+    he_ShowNews(o1->netId, -1, ai_NewsText, 0, 0x5fd, "");
     return;
   }
   if (o2->kind == 6) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_OPFER,
                c->id, o1->id);
-    he_ShowNews(o2->netId, -1, ai_NewsText, 0, 0x5fd, ch_EmptyName);
+    he_ShowNews(o2->netId, -1, ai_NewsText, 0, 0x5fd, "");
     return;
   }
   if (c->kind != 6) {
     txt_Format(ai_NewsText, TXT_PA_UNIQUE_SESSEL_VERTAUSCHEN_MENUE_EVENT_ANDERE,
                c->id, o1->id, o2->id);
     he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, ai_NewsText, 0, 0x5fe,
-                ch_EmptyName);
+                "");
   }
 }
 /* 0x5a9430, tells a character that its evidence against a culprit is void (61 B): the text 0x1747 with the
@@ -1577,7 +1576,7 @@ void ai_ShowEvidenceVoidNews(AICHAR *toldRec, AICHAR *culpritRec) {
   told = toldRec;
   culprit = culpritRec;
   txt_Format(ai_NewsText, TXT_MN_BEWEISE_SICHTEN_TIMEOUT, culprit->id);
-  he_ShowNews(told->netId, -1, ai_NewsText, 0, 0x5fa, ch_EmptyName);
+  he_ShowNews(told->netId, -1, ai_NewsText, 0, 0x5fa, "");
 }
 /* 0x5a9470, the gypsys' delivery news (536 B): for one to three target characters to[0 .. n - 1], the news 0x41bf
    naming the sender from is shown to each target of the kinds 6 / 7 ("_NACHRICHTEN_ZIGEUNER_06"); then the
@@ -1639,7 +1638,7 @@ void ai_TellGraveNeglect(AICHAR *plRec, int bld) {
   pl = plRec;
   if (pl->kind == 6 || pl->kind == 7) {
     txt_Format(ai_NewsText, TXT_NEV_GRAB_ZUSTAND, bld);
-    he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
+    he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, "");
   }
 }
 /* 0x5a96e0, the news of a grave sale to the graveyard's owner (159 B): for an owner of the kinds 6 / 7, the text
@@ -1676,7 +1675,7 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
   if (pl->kind == 6 || pl->kind == 7) {
     txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER_COMMON, bld, paid,
                (paid != 1) + 0x4152, sum);
-    he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
+    he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, "");
   }
 }
 /* 0x5a97e0, the news of a grave lease extended, to the graveyard's owner (159 B, he_AnswerGraveLease): as
@@ -1698,7 +1697,7 @@ void ai_ShowGraveOrderExtended(AICHAR *owner, AICHAR *lessee, int bld, int size,
                ai_GraveNames[size], bld, price, share);
     break;
   }
-  he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
+  he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, "");
 }
 /* 0x5a9880, the news of a grave order cancelled, to the graveyard's owner (139 B, he_AnswerGraveLease): as
    ai_ShowGraveOrderExtended with the text 0x4150: the character's id, the graveyard bld and the grave size's
@@ -1719,7 +1718,7 @@ void ai_ShowGraveOrderCancelled(AICHAR *owner, AICHAR *lessee, int bld,
                ai_GraveNames[size], bld);
     break;
   }
-  he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, ch_EmptyName);
+  he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5fc, "");
 }
 /* 0x5a9910, the haunting text of a grave owner's event 0x88 to its victim (124 B, he_RunHaunting): the
    character's id (twice) and the event's end time around a random variant of the text 0x409c .. 0x409e in

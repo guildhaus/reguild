@@ -198,7 +198,7 @@ void d3_WriteMap(VFSFILE *f, D3FLMAP *map) {
           bio_wr_c(f, ((unsigned char *)map->regions[i].tex)[0x72] & 0xf);
           bio_wr_c(f, map->regions[i].tex->bits & 1);
         } else {
-          bio_wr_s(f, ch_EmptyName);
+          bio_wr_s(f, "");
           bio_wr_c(f, 0);
           bio_wr_c(f, 0);
           bio_wr_c(f, 0);

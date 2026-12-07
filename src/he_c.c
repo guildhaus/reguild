@@ -2507,7 +2507,7 @@ void he_RunStudy(AIJOB *e) {
       if (q != 0) {
         txt_Format(text, TXT_NEV_TRAINING_ABGESCHLOSSEN, c->id, b);
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, e->from, text, 0, 0x5f2,
-                               b->id, q->objId, ch_EmptyName,
+                               b->id, q->objId, "",
                                "_NACHRICHTEN_HS_81");
       }
     }
@@ -3418,7 +3418,7 @@ void he_AllocTheft(AIJOB *e) {
           txt_Format(text, TXT_MN_GEBAEUDE_EVENT_ZU_VERKAUFEN, master->id, b,
                      t->theftLoot);
           he_MessageBoxQuickjump(ai_Chars[i].netId, -1, text, 0, 0x5ec, b->id,
-                                 -1, ch_EmptyName, "_NACHRICHTEN_HS_43");
+                                 -1, "", "_NACHRICHTEN_HS_43");
         }
       }
     }
@@ -4080,7 +4080,7 @@ void he_RunKredit(AIJOB *e) {
     if (value < l->loanAmount)
       he_ShowNews(l->loanPartner, -1, text, 0, 0x5ff, "_NACHRICHTEN_HS_69");
     else
-      he_ShowNews(l->loanPartner, -1, text, 0, 0x5ff, ch_EmptyName);
+      he_ShowNews(l->loanPartner, -1, text, 0, 0x5ff, "");
     if (owner->kind == 6 || owner->kind == 7) {
       txt_Format(text2, TXT_MN_KREDITE_NEHMER_EVENTS_GETILGT, partner->id, b,
                  l->loanAmount);
@@ -4203,7 +4203,7 @@ void he_RunMasterExamNotice(AIJOB *ev) {
       c = gm_FindChar(ev->ownerCh);
       if (c->bld2 != 0) {
         o = gm_Query((void *)c->bld2->objList, 2, 0, 0x13, 6);
-        sv_SelectPanelObject(c->bld2, o->objId, ch_EmptyName);
+        sv_SelectPanelObject(c->bld2, o->objId, "");
       }
       he_ReleaseSlot(ev);
       he_FreeEvent(ev);
@@ -5228,7 +5228,7 @@ void he_RunRoutine(AIJOB *ev) {
         } else {
           cm_SendCharHalt(c->netId);
           cm_RequestChrMoveToUniverse(c->netId, bld, contact, "dummy_EINGANG");
-          cm_RequestChrMove(c->netId, bld, contact, ch_EmptyName);
+          cm_RequestChrMove(c->netId, bld, contact, "");
           c->flags1c8 |= 0x1000;
         }
         r->routineChrIdx = i;
@@ -5250,7 +5250,7 @@ void he_RunRoutine(AIJOB *ev) {
           cm_SendCharHalt(ai_Chars[i].netId);
           cm_RequestChrMoveToUniverse(ai_Chars[i].netId, contact, bld,
                                       "dummy_EINGANG");
-          cm_RequestChrMove(ai_Chars[i].netId, contact, bld, ch_EmptyName);
+          cm_RequestChrMove(ai_Chars[i].netId, contact, bld, "");
           ai_Chars[i].flags1c8 |= 0x1000;
         }
       }
@@ -5356,12 +5356,12 @@ void he_RunRoutine(AIJOB *ev) {
                 cm_RequestChrMoveToUniverse(ai_Chars[i].netId, bld, contact,
                                             "dummy_EINGANG");
                 cm_RequestChrMove(ai_Chars[i].netId, bld, contact,
-                                  ch_EmptyName);
+                                  "");
               }
             } else if (contact != -1) {
               cm_RequestChrMoveToUniverse(ai_Chars[i].netId, bld, contact,
                                           "dummy_EINGANG");
-              cm_RequestChrMove(ai_Chars[i].netId, bld, contact, ch_EmptyName);
+              cm_RequestChrMove(ai_Chars[i].netId, bld, contact, "");
             } else {
               cm_RequestChrMoveToUniverse(ai_Chars[i].netId, bld, -1,
                                           "dummy_TUER");
@@ -6356,7 +6356,7 @@ void he_RunBurglary(AIJOB *ev) {
       int vals[2];
       int money;
 
-      loot[0] = ch_EmptyName[0];
+      strcpy(loot, "");
       memset(loot + 1, 0, sizeof(loot) - 1);
       b = gm_BuildQuery(1, 1, x->targetBld);
       stall = gm_Query(b->objList, 2, 6, 0, 0x2a);
@@ -7294,7 +7294,7 @@ void he_RunBurn(AIJOB *ev) {
             if (x->burnNews != 0) {
               txt_Format(text, TXT_GROSSBRAND, b);
               he_MessageBoxQuickjump(ai_Chars[ai_PlayerId].netId, -1, text, 0,
-                                     0x5ed, b->id, -1, 0, ch_EmptyName);
+                                     0x5ed, b->id, -1, 0, "");
             }
           }
         }
@@ -7830,7 +7830,7 @@ void he_RunKillPlayer(AIJOB *ev) {
         (ai_Chars[q->owner].kind == 6 || ai_Chars[q->owner].kind == 7)) {
       txt_Format(text, TXT_NEV_EMPLOYEE_DIES, p->id, q);
       he_MessageBoxQuickjump(ai_Chars[p->bld->owner].netId, p->bld->id, text, 0,
-                             0x60a, p->bld->id, -1, ch_EmptyName, ch_EmptyName);
+                             0x60a, p->bld->id, -1, "", "");
     }
     p->bld = 0;
     ev->stage++;
@@ -8249,7 +8249,7 @@ void he_RunRobbery(AIJOB *ev) {
       int vals[2];
       int money;
 
-      loot[0] = ch_EmptyName[0];
+      strcpy(loot, "");
       memset(loot + 1, 0, sizeof(loot) - 1);
       b = gm_BuildQuery(1, 1, x->robberyTarget);
       stall = gm_Query(b->objList, 2, 6, 0, 0x2a);
@@ -8290,13 +8290,13 @@ void he_RunRobbery(AIJOB *ev) {
         txt_Format(text, TXT_MN_RAEUBER_RAUBZUG_EVENT_GELUNGEN, owner->id, b);
         strcat(text, loot);
         he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
-                               b->id, -1, 0, ch_EmptyName);
+                               b->id, -1, 0, "");
       }
       if (owner->kind == 6 || owner->kind == 7) {
         txt_Format(text, TXT_MN_RAEUBER_RAUBZUG_EVENT_OPFERVERSUCH_GELUNGEN, b,
                    money);
         he_MessageBoxQuickjump(owner->netId, owner->netId, text, 0, 0x5f0,
-                               b->id, -1, 0, ch_EmptyName);
+                               b->id, -1, 0, "");
       }
     } else {
       b = gm_BuildQuery(1, 1, x->robberyTarget);
@@ -8307,7 +8307,7 @@ void he_RunRobbery(AIJOB *ev) {
                    TXT_MN_DIEBESGILDE_EINBRUCH_EVENT_SPIELERVERSUCH_MISSLUNGEN,
                    owner->id, b, 0x19c1);
         he_MessageBoxQuickjump(master->netId, master->netId, text, 1, 0x5f0,
-                               b->id, -1, 0, ch_EmptyName);
+                               b->id, -1, 0, "");
       }
       if (owner->kind == 6 || owner->kind == 7) {
         txt_Format(
@@ -8582,11 +8582,11 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
         if (o == 0)
           o = gm_GetGebaeudeHauptraum(pick);
         if (o != 0)
-          sv_SelectPanelObject(pick, o->objId, ch_EmptyName);
+          sv_SelectPanelObject(pick, o->objId, "");
         else
-          sv_SelectPanelObject(pick, -1, ch_EmptyName);
+          sv_SelectPanelObject(pick, -1, "");
       } else {
-        sv_SelectPanelObject(pick, -1, ch_EmptyName);
+        sv_SelectPanelObject(pick, -1, "");
       }
     }
     ev->end = ai_Time_rec;

@@ -936,7 +936,7 @@ void he_RunTrialScene(AIJOB *e) {
       ch = &ai_Chars[bld->owner];
       txt_Format(text, TXT_MN_THEATERSTUECK_BEGINNT, bld);
       he_MessageBoxQuickjump(ch->netId, ch->netId, text, 0, 0x5fc, bld->id,
-                             grp->objId, ch_EmptyName, ch_EmptyName);
+                             grp->objId, "", "");
       sc = d3_CurrentScene;
       sc2 = init_ObjectSceneUniverse(grp);
       d3if_SelectScene(sc2, 1);

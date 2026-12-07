@@ -409,7 +409,7 @@ int ai_TutorialTick(void) {
     ai_Tutorial->run = ai_Tutorial->run->next;
     ai_Tutorial->state = 1;
     ai_Tutorial->next = 1;
-    sv_SetStatusText(ch_EmptyName);
+    sv_SetStatusText("");
     return 0;
   }
   return 0;
@@ -852,7 +852,7 @@ void ai_HookChapter2Step5(int arg) {
     return;
   r = gm_BuildQuery(1, 5, 0xa);
   if (r)
-    sv_SelectPanelObject(r, -1, ch_EmptyName);
+    sv_SelectPanelObject(r, -1, "");
 }
 /* 0x576ab0, the kinds 0x19 / 0x1a with a record whose word is 0x13: the kind 0x19 only in the pending state 4
    (state 0xa), the kind 0x1a in any state (state 0xb); else 3 */
@@ -1112,7 +1112,7 @@ void ai_HookChapter3Step2(int end) {
       if (!he_FigureContact(chr, &x, &y))
         return;
       cm_RequestChrMoveToUniverse(chr->netId, x, y, "dummy_EINGANG");
-      cm_RequestChrMove(chr->netId, x, y, ch_EmptyName);
+      cm_RequestChrMove(chr->netId, x, y, "");
       return;
     }
   }
@@ -1282,7 +1282,7 @@ void ai_HookChapter3Intro(int arg) {
   q = gm_Query(r->objList, 1, 0, 0x74);
   if (!q)
     return;
-  sv_SelectPanelObject(r, q->objId, ch_EmptyName);
+  sv_SelectPanelObject(r, q->objId, "");
 }
 /* 0x577540, when `arg` is 0 and the building 0x6f2308 is not already of the table byte 0x2: finds a record
    (0x501190 (2, 5, 2, 4, player) with the player word 0x6f25b8), picks 0x4ffe90 (r+0x5d, 1, 0, 0x13) and passes
@@ -1306,7 +1306,7 @@ void ai_HookChapter5Intro(int arg) {
   q = gm_Query(r->objList, 1, 0, 0x13);
   if (!q)
     return;
-  sv_SelectPanelObject(r, q->objId, ch_EmptyName);
+  sv_SelectPanelObject(r, q->objId, "");
 }
 /* 0x5775c0, the run hook of the run record FTInitChapter5Step4: at the run's start (end 0) sends two messages for
    the player's character - cm_SendSetField (netId, 0x1c8, 4, 0x4000, 0) and cm_SendMoveGoodsUnchecked (netId, -1,
@@ -1504,7 +1504,7 @@ void ai_TutorialShowText(void) {
     return;
   if (!ai_Tutorial->run->text1)
     return;
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   d2_SetForm(ai_Tutorial->text1Win, 0);
   io_PrintText((intptr_t)"$C");
   io_PrintText(ai_Tutorial->run->text1);
@@ -1535,7 +1535,7 @@ void ai_TutorialShowText2(void) {
     return;
   if (!ai_Tutorial->run->text2)
     return;
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   d2_SetForm(ai_Tutorial->text2Win, 0);
   io_PrintText((intptr_t)"$C");
   io_PrintText(ai_Tutorial->run->text2);

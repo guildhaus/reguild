@@ -249,14 +249,14 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
       total += amt;
       if (pm->kind == 6 || pm->kind == 7)
         he_MessageBoxQuickjump(pm->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                               ch_EmptyName);
+                               "");
       cm_SendRelations(boss->netId, pm->netId, 3, 1);
       cm_SendRelations(pm->netId, boss->netId, 3, 1);
     }
     if (boss->kind == 6 || boss->kind == 7) {
       txt_Format(big, TXT_MN_STAMMTISCH_MB_WIRT_EXEC, inn, total);
       he_MessageBoxQuickjump(boss->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                             ch_EmptyName);
+                             "");
     }
     for (i = 0; i < n; i++) {
       for (j = 0; j < n; j++) {
@@ -272,7 +272,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
     for (j = 0; j < n; j++) {
       if (mem[j]->kind == 6 || mem[j]->kind == 7)
         he_MessageBoxQuickjump(mem[j]->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                               ch_EmptyName);
+                               "");
     }
     break;
   case 'join':
@@ -283,7 +283,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
     for (j = 0; j < n; j++) {
       if (mem[j]->kind == 6 || mem[j]->kind == 7)
         he_MessageBoxQuickjump(mem[j]->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                               ch_EmptyName);
+                               "");
     }
     if (boss->kind == 6 || boss->kind == 7) {
       if (++n == 4) {
@@ -297,7 +297,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
         txt_Format(big, TXT_MN_STAMMTISCH_MB_WIRT_ADD, inn, fig->id);
       }
       he_MessageBoxQuickjump(boss->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                             ch_EmptyName);
+                             "");
     }
     break;
   case 'leav':
@@ -309,7 +309,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
       if ((mem[j]->kind == 6 || mem[j]->kind == 7) &&
           mem[j]->netId != fig->netId)
         he_MessageBoxQuickjump(mem[j]->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                               ch_EmptyName);
+                               "");
     }
     if (boss->kind == 6 || boss->kind == 7) {
       if (n - 1 == 0) {
@@ -323,7 +323,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
         txt_Format(big, TXT_MN_STAMMTISCH_MB_WIRT_SUB, inn, fig->id);
       }
       he_MessageBoxQuickjump(boss->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                             ch_EmptyName);
+                             "");
     }
     if (n == 4) {
       txt_Format(big, TXT_MN_STAMMTISCH_MB_HPLR_POS, inn);
@@ -336,7 +336,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
           }
           if (k < 4)
             he_MessageBoxQuickjump(c->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                                   ch_EmptyName);
+                                   "");
         }
       }
     }
@@ -347,7 +347,7 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
       c = &ai_Chars[i];
       if ((c->kind == 6 || c->kind == 7) && c->netId != boss->netId)
         he_MessageBoxQuickjump(c->netId, -1, big, 0, 0x5ec, inn->id, -1, 0,
-                               ch_EmptyName);
+                               "");
     }
     break;
   }
@@ -554,7 +554,7 @@ void he_RunTavern(AIJOB *e) {
         if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
           txt_Format(buf, TXT_MN_GOTTESDIENST_ABRECHNUNG, out.count, out.sum);
           he_ShowNews(ai_Chars[bld->owner].netId, -1, buf, 0, 0x5ff,
-                      ch_EmptyName);
+                      "");
         }
         cm_SendMoveGoods(ai_Chars[bld->owner].netId, -1, ai_OwnPlayer, out.sum);
         cm_BeginFieldBlock(bld, bld->id);
@@ -735,7 +735,7 @@ void he_AllocQuarrel(AIJOB *e) {
     cm_SendRelations(b->netId, a->netId, -20, 1);
     if (a->kind == 6 || a->kind == 7) {
       txt_Format(buf, TXT_MN_DROHBRIEF_EVENT_OPFER, b->id, b->id);
-      he_ShowNews(a->netId, -1, buf, 0, 0x5fb, ch_EmptyName);
+      he_ShowNews(a->netId, -1, buf, 0, 0x5fb, "");
     }
     t = b->bld2;
     id = -1;
@@ -961,7 +961,7 @@ void he_RunFeast(AIJOB *e) {
                    verdict);
         strcat(text, line);
       }
-      he_ShowNews(g.leader->netId, -1, text, 0x20, 0x5fd, ch_EmptyName);
+      he_ShowNews(g.leader->netId, -1, text, 0x20, 0x5fd, "");
     }
     e->end = ai_Time_rec;
     cm_SendExSetHE(-1, e);
@@ -3950,7 +3950,7 @@ void he_RunGang(AIJOB *e) {
         if (c == 0 || (c->flags1b4 & 1) == 0) {
           txt_Format(text, TXT_MN_DIEBESGILDE_TDIEBSTAHL_BEUTE, amt);
           he_ShowNews(leader->netId, leader->netId, text, 0, 0x5f0,
-                      ch_EmptyName);
+                      "");
         }
       }
     }
@@ -5180,7 +5180,7 @@ void he_RunBard(AIJOB *e) {
     for (i = 0; i < 768; i++) {
       if (ai_Chars[i].id != 0xffff &&
           (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7))
-        he_ShowNews(ai_Chars[i].netId, e->id, text, 0, 0x601, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, e->id, text, 0, 0x601, "");
     }
     gm_AddTime(&e->end, 0, 5, 0);
     e->exSlot = cm_SendExSetHE(2, e);
@@ -5659,7 +5659,7 @@ void he_RunDiseaseSim(AIJOB *e) {
                  (ai_Chars[cur].kind == 6 || ai_Chars[cur].kind == 7)) {
           txt_Format(text, TXT_NEV_SPIELER_KRANK,
                      kind + TXT_NEV_ARBEITER_KRANK_TOD);
-          he_ShowNews(ai_Chars[cur].netId, -1, text, 0, 0x5f7, ch_EmptyName);
+          he_ShowNews(ai_Chars[cur].netId, -1, text, 0, 0x5f7, "");
         }
       }
     }
@@ -5904,11 +5904,11 @@ void he_RunDarkCorner(AIJOB *e) {
     if (d->darkCornerLoot != 0) {
       txt_Format(text, TXT_MN_DUNKLE_ECKE_EVENT);
       he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5ec,
-                             bld->id, d->darkCornerAmount, 0, ch_EmptyName);
+                             bld->id, d->darkCornerAmount, 0, "");
     } else {
       txt_Format(text, TXT_MN_DUNKLE_ECKE_EVENT + 1);
       he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5ec,
-                             bld->id, d->darkCornerAmount, 0, ch_EmptyName);
+                             bld->id, d->darkCornerAmount, 0, "");
     }
     e->exSlot = cm_SendExSetHE(-1, e);
     break;
@@ -5956,11 +5956,11 @@ void he_RunDarkCorner(AIJOB *e) {
     if (d->darkCornerLoot != 0) {
       txt_Format(text, TXT_MN_DUNKLE_ECKE_EVENT);
       he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5ec,
-                             bld->id, d->darkCornerAmount, 0, ch_EmptyName);
+                             bld->id, d->darkCornerAmount, 0, "");
     } else {
       txt_Format(text, TXT_MN_DUNKLE_ECKE_EVENT + 1);
       he_MessageBoxQuickjump(ai_Chars[bld->owner].netId, -1, text, 0, 0x5ec,
-                             bld->id, d->darkCornerAmount, 0, ch_EmptyName);
+                             bld->id, d->darkCornerAmount, 0, "");
     }
     e->end = ai_Time_rec;
     e->exSlot = cm_SendExSetHE(-1, e);
@@ -7028,7 +7028,7 @@ void he_RunSixGroupEvent(AIJOB *ev) {
       txt_Format(text, TXT_H2_AUFSTAND, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
     for (i = 0; i < 768; i++) {
       if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7)
-        he_ShowNews(ai_Chars[i].netId, -1, text, 0x20, 0x600, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, -1, text, 0x20, 0x600, "");
     }
     ev->stage = 0;
     gm_AddTime(&ev->end, 1, 0, 0);
@@ -7060,10 +7060,10 @@ void he_RunSixGroupEvent(AIJOB *ev) {
         if (hit != 0 && (p->kind == 6 || p->kind == 7)) {
           if (ev->grpMode == 0) {
             txt_Format(text, TXT_H2_AUFRUHR + 1, p->id);
-            he_ShowNews(p->netId, -1, text, 1, 0x5fd, ch_EmptyName);
+            he_ShowNews(p->netId, -1, text, 1, 0x5fd, "");
           } else {
             txt_Format(text, TXT_H2_AUFSTAND + 1, p->id);
-            he_ShowNews(p->netId, -1, text, 1, 0x5fd, ch_EmptyName);
+            he_ShowNews(p->netId, -1, text, 1, 0x5fd, "");
           }
         }
       }
@@ -7191,10 +7191,10 @@ void he_RunExamOffer(AIJOB *e) {
       pay = (int)(worth * skill * 0.06f);
       cm_SendMoveGoodsUnchecked(e->examOfferChr, -1, ai_OwnPlayer, pay);
       txt_Format(text, TXT_H2_BELAGERUNG_START + 1, pay);
-      he_ShowNews(e->examOfferChr, -1, text, 0x20, 0x5fd, ch_EmptyName);
+      he_ShowNews(e->examOfferChr, -1, text, 0x20, 0x5fd, "");
     } else {
       txt_Format(text, TXT_H2_BELAGERUNG_START + 2);
-      he_ShowNews(e->examOfferChr, -1, text, 0x20, 0x5fd, ch_EmptyName);
+      he_ShowNews(e->examOfferChr, -1, text, 0x20, 0x5fd, "");
     }
     he_FreeEvent(e);
   }

@@ -41,7 +41,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -1017,7 +1016,7 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.kind = 6;
   ch = ai_SpecialAmountListWindow(
-      4, &cfg, txt_Ptrs[TXT_PA_STADTRAT_EINFLUSS_INFOZEILE], ch_EmptyName, 0);
+      4, &cfg, txt_Ptrs[TXT_PA_STADTRAT_EINFLUSS_INFOZEILE], "", 0);
   if (ch == 0)
     return 2;
   win = d2_OpenForm(0, 0, "privillegien\\verhoer");
@@ -1084,7 +1083,7 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
   cfg.kind = 6;
   ch = ai_SpecialAmountListWindow(
-      5, &cfg, txt_Ptrs[TXT_PA_KIRCHE_EINFLUSS_INFOZEILE], ch_EmptyName, 0);
+      5, &cfg, txt_Ptrs[TXT_PA_KIRCHE_EINFLUSS_INFOZEILE], "", 0);
   if (ch == 0)
     return 2;
   win = d2_OpenForm(0, 0, "privillegien\\verhoer");

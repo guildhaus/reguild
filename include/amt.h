@@ -75,7 +75,6 @@ typedef struct AMTRANGE { /* 0x1c bytes, the ranges of 0x4e78f0 */
   short s0, s1;
   int i2, i3, i4, i5, i6, i7;
 } AMTRANGE;
-extern char ch_EmptyName[];   /* 0x631090 */
 extern int d3_CurrentScene;   /* 0x633444 */
 extern char ai_aDataPathname[];    /* 0x75dca0 */
 #include "ai_types.h"         /* AITIME */

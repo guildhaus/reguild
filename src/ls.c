@@ -703,7 +703,7 @@ int ls_WriteSceneCharacter(CHARACTER *c, int owner, VFSFILE *f) {
   if (c->rightHand != 0) {
     LS_W(c->rightHand->name, 0x40)
   } else {
-    blank[0] = ch_EmptyName[0];
+    strcpy(blank, "");
     memset(blank + 1, 0, 0x3f);
     LS_W(blank, 0x40)
   }
@@ -711,7 +711,7 @@ int ls_WriteSceneCharacter(CHARACTER *c, int owner, VFSFILE *f) {
     if (vfs_fwrite(c->sitSlot->data->name, 1, 0x40, f) != 0x40)
       return 0;
   } else {
-    blank[0] = ch_EmptyName[0];
+    strcpy(blank, "");
     memset(blank + 1, 0, 0x3f);
     if (vfs_fwrite(blank, 1, 0x40, f) != 0x40)
       return 0;

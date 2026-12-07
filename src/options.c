@@ -833,7 +833,7 @@ int ai_HasQuicksavePlayer(void) {
    "Quicksave" status text (sv_SetStatusText 0x52e330), pumps one frame (sv_RunFrame 0x5309a0 (0,
    0x657c7)), takes the screenshot (ai_Screenshot 0x5d7160), sets the save slot (ls_SaveSlot = 1),
    writes the save (ls_SaveGame 0x5190b0: "Gamedata\Saves\Quicksave.SAV" 0x62db54, "Quicksave"
-   0x62db74, 1) and clears the status text (ch_EmptyName 0x631090). In a network game (bit 2): without
+   0x62db74, 1) and clears the status text ("" 0x631090). In a network game (bit 2): without
    bit 4 it shows TXT_OPTIONEN_NETZWERK_STATUS_SERVER_ONLY; when ai_HasQuicksavePlayer finds no saveable player it
    shows TXT_OPTIONEN_NETZWERK_STATUS_NO_SAVE; otherwise it sends the 0xf request (CMQUICKSAVE: slot 1, name
    "QUICKSAVE" 0x624528) through cm_SendExSysMessage, then waits for the message slot to change
@@ -875,7 +875,7 @@ void ai_Quicksave(void) {
   ai_Screenshot();
   ls_SaveSlot = 1;
   ls_SaveGame("Gamedata\\Saves\\Quicksave.SAV", "Quicksave", 1);
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   return;
 }
 /* 0x5d7530, saves a network game (0x237 B): saveName is the file name under Gamedata/network, name the
@@ -944,7 +944,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
   ls_SaveGame(path, name, 6);
   sprintf(path, "Gamedata\\network\\%s.SAV", saveName);
   ls_SaveGame(path, name, 5);
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
 }
 
 /* the callees of the front-end stretch (their units' headers are not included here, so their
@@ -1163,7 +1163,7 @@ void ai_CreditsScreen(void) {
 /* 0x5d7e90, the pause loop (120 B): sets tb_Paused, shows the "Pause" text (sv_SetStatusText) and
    clears ai_GameState; the pump sv_RunFrame (frame flags sv_FrameMask & ~0x2000 | 0x100000) runs
    while it returns nonzero and the last key (dii_Last) is not '9'. Then the status text is reset
-   (ch_EmptyName), tb_Paused cleared and ai_GameState set. */
+   (""), tb_Paused cleared and ai_GameState set. */
 
 void ai_PauseGame(void) {
   int flags;
@@ -1176,7 +1176,7 @@ void ai_PauseGame(void) {
   r = sv_RunFrame(0, flags);
   while (r != 0 && dii_Last != '9')
     r = sv_RunFrame(0, flags);
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   tb_Paused = 0;
   ai_GameState = 1;
 }

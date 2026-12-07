@@ -253,7 +253,7 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
    (flags 4) and the function returns. Otherwise sv_CheckMoney (the character, 1) asks whether its
    money covers the chat; when it does, a D3_ZEROed request record (0x50 bytes: +0 = 1, +4 = 0x400,
    +0x10 = 6) goes through the amount menu ai_AmountMenu (the caption TXT_MN_PLAUSCH_HALTEN_2D_AUSWAHL,
-   ch_EmptyName as the second text, the callback ai_TailorChatWindow). Ends with the camera follow
+   "" as the second text, the callback ai_TailorChatWindow). Ends with the camera follow
    sv_CameraFollow. Void; the two arguments the contact dispatch passes are not read. */
 void ai_TailorContact(AIBLD *building, AIOBJ *arg) {
   AMOUNTCFG req;
@@ -269,7 +269,7 @@ void ai_TailorContact(AIBLD *building, AIOBJ *arg) {
     req.mode = 0x400;
     req.kind = 6;
     /* clang-format off */
-    ai_AmountMenu(&req, txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_2D_AUSWAHL], ch_EmptyName, (int (*)(AICHAR *, int))ai_TailorChatWindow);  /* @original: a
+    ai_AmountMenu(&req, txt_Ptrs[TXT_MN_PLAUSCH_HALTEN_2D_AUSWAHL], "", (int (*)(AICHAR *, int))ai_TailorChatWindow);  /* @original: a
                                        void window as the int pick callback; the menu tests whatever eax holds */
     /* clang-format on */
   }

@@ -550,7 +550,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
         if (o != 0 && o->scene->scene == d3_DefaultScene)
           ch_PauseAnim(o->scene, cm_FightPaused);
       }
-      sv_SetStatusText(ch_EmptyName);
+      sv_SetStatusText("");
     }
     if (cm_FightPaused != 0)
       sv_SetStatusText(txt_Ptrs[TXT_K_ALLGEMEIN_PAUSE]);

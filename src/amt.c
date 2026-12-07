@@ -1793,9 +1793,9 @@ void amt_SendOfficeNews(AICHAR *p, int v) {
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
-        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fd, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fd, "");
       else if (ai_Chars[i].kind == 7)
-        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fe, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fe, "");
       i++;
     } while (i < 768);
   }
@@ -1814,9 +1814,9 @@ void amt_SendOfficeLost(AICHAR *p, int v) {
     i = 0;
     do {
       if (ai_Chars[i].kind == 6)
-        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fd, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fd, "");
       else if (ai_Chars[i].kind == 7)
-        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fe, ch_EmptyName);
+        he_ShowNews(ai_Chars[i].netId, -1, buf, 0, 0x5fe, "");
       i++;
     } while (i < 768);
   }
@@ -2486,7 +2486,7 @@ int amt_ExecutePriceMessage(AICHAR *c, G8REQ *m) {
                   if ((ai_Chars[i].kind == 7 || ai_Chars[i].kind == 6) &&
                       c->netId != ai_Chars[i].netId)
                     he_ShowNews(ai_Chars[i].netId, -1, msg, 1, 0x5ec,
-                                ch_EmptyName);
+                                "");
                 }
                 if (c->kind == 6)
                   sv_MessageBox((intptr_t)msg, 0x10);
@@ -2545,7 +2545,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
         if (ai_Chars[o->owner].kind == 7 || ai_Chars[o->owner].kind == 6) {
           txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_OPFER, o);
           he_MessageBoxQuickjump(ai_Chars[o->owner].netId, -1, msg, 0, 0x5fb,
-                                 o->id, -1, 0, ch_EmptyName);
+                                 o->id, -1, 0, "");
         }
         txt_Format(msg, TXT_ZM_AUFWIEGELN_MB_NEUTRAL, o->owner, o);
         i = 0;
@@ -2553,7 +2553,7 @@ int amt_ExecuteShareMessage(AICHAR *c, G8REQ *m) {
           if (ai_Chars[i].kind == 7 || ai_Chars[i].kind == 6) {
             if (c->netId != ai_Chars[i].netId &&
                 ai_Chars[i].netId != ai_Chars[o->owner].netId)
-              he_ShowNews(ai_Chars[i].netId, -1, msg, 0, 0x5fd, ch_EmptyName);
+              he_ShowNews(ai_Chars[i].netId, -1, msg, 0, 0x5fd, "");
           }
         } while (++i < 768);
         if (c->kind == 6) {
@@ -2600,7 +2600,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       if (rf > 0.3f) {
         if (t->kind == 7 || t->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_OPFER_FUNKTIONIERT);
-          he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
+          he_ShowNews(t->netId, -1, msg, 0, 0x5fb, "");
         }
         txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_NEUTRAL_FUNKTIONIERT, t->id,
                    t->id);
@@ -2608,7 +2608,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != t->netId && ai_Chars[ci].netId != c->netId)
-            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
+            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, "");
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_TAETER_FUNKTIONIERT,
@@ -2619,7 +2619,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
       } else {
         if (t->kind == 7 || t->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_OPFER_FEHLSCHLAG);
-          he_ShowNews(t->netId, -1, msg, 0, 0x5fb, ch_EmptyName);
+          he_ShowNews(t->netId, -1, msg, 0, 0x5fb, "");
         }
         txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_NEUTRAL_FEHLSCHLAG, t->id,
                    t->id);
@@ -2627,7 +2627,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != t->netId && ai_Chars[ci].netId != c->netId)
-            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
+            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, "");
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_PARFUMEUR_MB_TAETER_FEHLSCHLAG, t->id,
@@ -2657,7 +2657,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != c->netId)
-            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fd, ch_EmptyName);
+            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fd, "");
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FUNKTIONIERT,
@@ -2671,7 +2671,7 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
         do {
           if ((ai_Chars[ci].kind == 7 || ai_Chars[ci].kind == 6) &&
               ai_Chars[ci].netId != c->netId)
-            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, ch_EmptyName);
+            he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fe, "");
         } while (++ci < 768);
         if (c->kind == 6) {
           txt_Format(msg, TXT_ZM_POLITIK_STEINMETZ_MB_TAETER_FEHLSCHLAG,
@@ -2720,9 +2720,9 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
               }
             }
             if (found)
-              he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, ch_EmptyName);
+              he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, "");
             else
-              he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, ch_EmptyName);
+              he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, "");
           }
         } while (++ci < 768);
         if (c->kind == 6) {
@@ -2750,9 +2750,9 @@ int amt_ExecuteMayorPowerMessage(AICHAR *c, G8REQ *m) {
               }
             }
             if (found)
-              he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, ch_EmptyName);
+              he_ShowNews(ai_Chars[ci].netId, -1, msg, 0, 0x5fb, "");
             else
-              he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, ch_EmptyName);
+              he_ShowNews(ai_Chars[ci].netId, -1, msg2, 0, 0x5fe, "");
           }
         } while (++ci < 768);
         if (c->kind == 6) {

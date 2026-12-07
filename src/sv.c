@@ -159,8 +159,8 @@ void sv_ResetScreenClip(void) {
   d2_SetPointerSprite(0, 0);
   d2_ClearPointerItems();
   di_ClearButtons();
-  sv_SetStatusText(ch_EmptyName);
-  d2_CopyCaption(ch_EmptyName);
+  sv_SetStatusText("");
+  d2_CopyCaption("");
   di_Absolute = 1;
   di_MinX = 0;
   di_MinY = 0;
@@ -1112,7 +1112,7 @@ void sv_UpdateGroundplan(unsigned flags) {
               if (gm_PermissionBits(ai_PlayerId, ai_FallbackBuilding, obj, 0) &
                   0x4000)
                 sv_SelectPanelObject(ai_FallbackBuilding, obj->objId,
-                                     ch_EmptyName);
+                                     "");
             } else if (obj != 0)
               d2_CopyCaption(txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * obj->id]);
           }
@@ -1221,7 +1221,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     d2_Objs_ptr[sv_ButtonCompare].style = 0x43;
     d2_Objs_ptr[sv_ButtonCompare].interactive = 1;
     sv_ButtonPrivileges =
-        d2_CreateWinText(0x39, 0xd, ch_EmptyName, sv_BarWindow);
+        d2_CreateWinText(0x39, 0xd, "", sv_BarWindow);
     d2_Objs_ptr[sv_ButtonPrivileges].style = 0x43;
     d2_Objs_ptr[sv_ButtonPrivileges].interactive = 1;
     d2_Objs_ptr[sv_ButtonPrivileges].font = 0x55;
@@ -1245,7 +1245,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     d2_Objs_ptr[sv_PanelCompass].interactive = 1;
     d2_Objs_ptr[sv_PanelCompass].type = 8;
     sv_PanelMoneyText =
-        d2_CreateScreenText(d2_ScreenWidth - 0x6a, d2_ScreenHVar - 0x7e, ch_EmptyName);
+        d2_CreateScreenText(d2_ScreenWidth - 0x6a, d2_ScreenHVar - 0x7e, "");
     d2_Objs_ptr[sv_PanelMoneyText].centred = 1;
     d2_Objs_ptr[sv_PanelMoneyText].font = 0x54;
     d2_Objs_ptr[sv_PanelMoneyText].w = 0x6b;
@@ -1273,17 +1273,17 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
                txt_Ptrs[TXT_PANEL_ROLLOVER_KARTE]);
     } else {
       if (sv_ButtonFamilyTree != -1)
-        d2_Objs_ptr[sv_ButtonFamilyTree].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].caption, "");
       if (sv_ButtonCompare != -1)
-        d2_Objs_ptr[sv_ButtonCompare].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonCompare].caption, "");
       if (sv_ButtonPrivileges != -1)
-        d2_Objs_ptr[sv_ButtonPrivileges].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].caption, "");
       if (sv_ButtonPlayerStats != -1)
-        d2_Objs_ptr[sv_ButtonPlayerStats].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].caption, "");
       if (sv_ButtonInventory != -1)
-        d2_Objs_ptr[sv_ButtonInventory].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonInventory].caption, "");
       if (sv_PanelCompass != -1)
-        d2_Objs_ptr[sv_PanelCompass].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_PanelCompass].caption, "");
     }
     sv_UpdateGroundplan(b);
     d2_SetFont(0x55);
@@ -1357,7 +1357,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
           strcpy(d2_Objs_ptr[sv_ButtonCityStats].caption,
                  txt_Ptrs[TXT_PANEL_ROLLOVER_STADTWAPPEN]);
       } else if (sv_ButtonCityStats != -1)
-        d2_Objs_ptr[sv_ButtonCityStats].caption[0] = ch_EmptyName[0];
+        strcpy(d2_Objs_ptr[sv_ButtonCityStats].caption, "");
       d2_SetFont(0x56);
       strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
       d2_DrawTextBox(d2_ScreenWidth - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
@@ -1864,7 +1864,7 @@ void sv_UpdateMemberList(AIBLD *g) {
     sv_MemberLines_list[n].check =
         d2_WinOpenPic(8, y + 0x11, ai_Chars[i].picture, d2_LastWindow);
     sv_MemberLines_list[n].text =
-        d2_CreateWinText(0, y + 4, ch_EmptyName, d2_LastWindow);
+        d2_CreateWinText(0, y + 4, "", d2_LastWindow);
     sv_D2Objs[sv_MemberLines_list[n].text].centred = 1;
     sv_D2Objs[sv_MemberLines_list[n].text].w = 0x5f;
     sv_D2Objs[sv_MemberLines_list[n].check].checkable = 1;
@@ -4117,7 +4117,7 @@ void sv_UpdatePanel(void) {
       st.mode = 0;
       st.option14 = 4;
       ai_CampaignStep(0xf, 0, 0, 0);
-      ai_AmountMenu(&st, ch_EmptyName, ch_EmptyName, sv_PickNothing);
+      ai_AmountMenu(&st, "", "", sv_PickNothing);
       ai_CampaignStep(0xf, 0, 1, 0);
     }
   }
@@ -6232,7 +6232,7 @@ int sv_CreateScrollButtons(int x, int y, int f, int g, int step, int *down,
   d2_Objs_ptr[*down].style = 3;
   d2_Objs_ptr[*down].winIndex = g;
   d2_Objs_ptr[*up].winIndex = g;
-  id = d2_CreateWinText(x - 0x13, y + 0x19, ch_EmptyName, f);
+  id = d2_CreateWinText(x - 0x13, y + 0x19, "", f);
   *bar = id;
   d2_WinsTbl[f].bar = id;
   d2_Objs_ptr[*bar].font = 0x54;
@@ -6658,7 +6658,7 @@ int sv_TurnBook(SVBOOK *bk, signed char dir) {
       d2_SetViewTextures(bk->views[pg], top, bottom);
       d2_EnableViewObjects(bk->views[pg], 1);
     } else {
-      d2_SetViewTextures(bk->views[pg], ch_EmptyName, ch_EmptyName);
+      d2_SetViewTextures(bk->views[pg], "", "");
       d2_EnableViewObjects(bk->views[pg], 0);
     }
   }
@@ -6790,7 +6790,7 @@ void sv_BroadcastText(unsigned fl, char *t) {
     sv_SetStatusText(t);
     sv_RunFrame(0, fl);
   }
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
 }
 /* 0x52fd80, like 0x52fcf0 with the key mask 0x60d360 | 0x210000 and no clearing of the status line */
 
@@ -6855,7 +6855,7 @@ void sv_ChatConsole(void) {
   d2_SetObjFont(w, 0x54);
   d2_SetForm(f, 2);
   ed = d2_GetWinObj(
-      f, 2, io_PrintText(TXT_OPTIONEN_NETZWERK_CHAT_NACHRICHT, ch_EmptyName));
+      f, 2, io_PrintText(TXT_OPTIONEN_NETZWERK_CHAT_NACHRICHT, ""));
   d2_SetObjMax(ed, 0x60);
   while (sv_RunFrame(sv_ChatConsole, 0x657c7) != 0) {
     d2_SetForm(f, 1);
@@ -6873,7 +6873,7 @@ void sv_ChatConsole(void) {
       sprintf(msg.text, "$%iFF ", ai_Chars[ai_PlayerId].ref54 - 0x59a);
       strcat(msg.text, (char *)d2_GetObjValue(ed));
       strcat(msg.text, "$A");
-      d2_SetObjValue(ed, ch_EmptyName);
+      d2_SetObjValue(ed, "");
       cm_SendChat(&msg);
       sv_PopRequest = 1;
     }
@@ -7255,7 +7255,7 @@ l64:
       if (dm_L.rhold != 0)
         goto l2;
       if (d2_PointerObj == -1 || (d2_Objs_ptr[d2_PointerObj].style & 0x40) == 0)
-        d2_CopyCaption(ch_EmptyName);
+        d2_CopyCaption("");
       ai_PickedObject = 0;
       sv_HoverItem = 0;
       if (u5 == 0)

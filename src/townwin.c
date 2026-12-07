@@ -70,7 +70,6 @@ extern int ai_DebugHotkeys; /* 0x6f2450, a debug switch (no writer in the exe): 
 
 extern int ai_PermsDirty;
 
-extern char ch_EmptyName[1];
 
 #include "ai_types.h"
 
@@ -335,7 +334,7 @@ void ai_BuyBuildingWindow(void) {
             rows[i].bld->owner != ai_PlayerId &&
             sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], rows[i].sale->salePrice,
                                ai_OwnPlayer) != 0)
-          sv_SelectPanelObject(rows[i].bld, -1, ch_EmptyName);
+          sv_SelectPanelObject(rows[i].bld, -1, "");
       }
     }
   } while (sv_RunFrame(ai_BuyBuildingWindow, 0x677c7) != 0);

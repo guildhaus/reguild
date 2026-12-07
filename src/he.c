@@ -2198,7 +2198,7 @@ void he_InnReport(void) {
         } else {
           txt_Format(buf2, TXT_MN_VERZEHR_ERGEBNIS, b, guests, b->inn.takings);
           he_MessageBoxQuickjump(ai_Chars[b->owner].netId, -1, buf2, 0, 0x5fc,
-                                 b->id, -1, 0, ch_EmptyName);
+                                 b->id, -1, 0, "");
         }
       }
       cm_BeginFieldBlock(b, b->id);

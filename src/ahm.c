@@ -22,7 +22,6 @@ table of 8 ints, then the strings "RCPID" .. "alchemy_data.ini"). Starts at 0x4e
 #include "mem.h"
 #include "tr.h"
 
-extern char ch_EmptyName[];  /* 0x631090, the shared empty string "" (ch.c) */
 extern AICHAR ai_Chars[768]; /* 0x770b80, the characters (f3gmt.c) */
 
 /* clang-format off */
@@ -376,7 +375,7 @@ int ahm_LoadIni(void) {
   p[1] = 0;
   strcat(ini, "alchemy_data.ini");
   GetPrivateProfileStringA("MAIN_PLAYER_SPECS", "NUM_OF_PLAYER_PROTOTYPES",
-                           ch_EmptyName, buf, 0x100, ini);
+                           "", buf, 0x100, ini);
   ai_PlayerPrototypeCount = atoi(buf);
   if (ai_PlayerPrototypeCount <= 0)
     goto fail;
@@ -405,7 +404,7 @@ int ahm_LoadIni(void) {
     ai_PlayerPrototypes[i].plr.id = ahm_ObjectId(buf);
   }
   GetPrivateProfileStringA("MAIN_RECIPES_SPECS", "NUM_OF_RECIPES_PROTOTYPES",
-                           ch_EmptyName, buf, 0x100, ini);
+                           "", buf, 0x100, ini);
   ai_RecipePrototypeCount = atoi(buf);
   if (ai_RecipePrototypeCount <= 0)
     goto fail;

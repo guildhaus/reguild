@@ -436,7 +436,7 @@ void ai_CannonScene(AIBLD *rec) {
     }
     sc.last = sc.now;
   }
-  sv_SetStatusText(ch_EmptyName);
+  sv_SetStatusText("");
   pb = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
   while (!(pb->flags & 4))
     sv_RunFrame(0, mask);
