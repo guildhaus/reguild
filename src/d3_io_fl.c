@@ -18,6 +18,7 @@
 #include "mem.h"
 #include "ts_texture.h"
 #include "vfs.h"
+#include "d3_int_io.h" /* the scene file reader next to this loader: rd_object, bio_rd_c / bio_rd_v3 */
 
 /* 0x450860, loads a mesh from its fast chunk file (the cache the BGF loader looks in first); returns 0 when
    there is none */
