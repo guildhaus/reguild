@@ -786,7 +786,7 @@ void he_RunQuarrel(AIJOB *e) {
    characters who[0] (the master), who[1] (the one told) and who[2] (the candidate); gone ones end it, and a candidate
    who is no player skips to stage 2. Stage 0 opens the window "Berufe\Messagebox_Meisterpruefung" (news 0x5ec) with
    the text 0x1763 and the voice "_NACHRICHTEN_HS_20", due in a day. Stage 1 waits for the answer in that window
-   (d2_ClickedId 0: passed, 1: failed) or for the due time (then stage 2). Stage 2 decides by chance
+   (d2_ClickId 0: passed, 1: failed) or for the due time (then stage 2). Stage 2 decides by chance
    (gm_Mix(who[1], who[0], 4) + a random 0 .. 1 below 1: failed). Passed: who[1] hears 0x1764 and the master's
    relation to the candidate drops by 20; failed: 0x1765 and who[1] and the candidate drop by 15 each way */
 void he_RunMasterExam(AIJOB *e) {
@@ -826,13 +826,13 @@ void he_RunMasterExam(AIJOB *e) {
       e->stage = 2;
       return;
     }
-    if (d2_ClickedForm != e->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       txt_Format(buf, TXT_MN_ANSCHWAERZEN_EVENT_ANTWORT, r->id, p->id);
       he_ShowNews(q->netId, q->netId, buf, 0, 0x5fa, 0);
       cm_SendRelations(p->netId, r->netId, -20, 1);
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       txt_Format(buf, TXT_MN_ANSCHWAERZEN_EVENT_ANTWORT + 1, r->id, p->id);
       he_ShowNews(q->netId, q->netId, buf, 0, 0x5fa, 0);
       cm_SendRelations(q->netId, r->netId, -15, 1);
@@ -979,7 +979,7 @@ void he_RunFeast(AIJOB *e) {
    the host of the feast event examFeast (kind 0x37) with that event's guests; the candidate is the event's character,
    and one who is no player (kind 6 / 7) skips to stage 2. Stage 0 opens the window
    "Berufe\Messagebox_Meisterpruefung" (news 0x5ec) with the text 0x1770 / 0x1771 and the voice "_NACHRICHTEN_HS_28",
-   due in a day. Stage 1 waits for the answer in that window (d2_ClickedId 0: passed, 1: failed) or for the due time
+   due in a day. Stage 1 waits for the answer in that window (d2_ClickId 0: passed, 1: failed) or for the due time
    (then stage 2); stage 2 decides by ai_MasterExamPassed. Passed: the examiner hears 0x1785; failed: the candidate
    leaves the feast's guests (the table's field, or the feast event re-posted) and the examiner hears 0x1786; either
    only while the candidate is a guest. The text 0x1771 reads the owner of a null building: kept as the original */
@@ -1067,12 +1067,12 @@ void he_RunFeastExam(AIJOB *e) {
       e->stage++;
       return;
     }
-    if (d2_ClickedForm != e->slot->win)
+    if (gfx_ClickedForm != e->slot->win)
       return;
     none = -1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
           if (table->festGuests[i] == cand->netId)
@@ -1086,7 +1086,7 @@ void he_RunFeastExam(AIJOB *e) {
         txt_Format(buf, TXT_MN_FEST_EINLADUNG_ANGENOMMEN, cand->id);
         he_ShowNews(master->netId, -1, buf, 0, 0x5ec, 0);
       }
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
           if (table->festGuests[i] == cand->netId) {
@@ -2374,13 +2374,13 @@ void he_RunDuelChallenge(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    if (d2_ClickedForm != e->slot->win)
+    if (gfx_ClickedForm != e->slot->win)
       return;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0)
+    if (d2_ClickId == 0)
       he_DuelAccepted(duel, p, q);
-    else if (d2_ClickedId == 1)
+    else if (d2_ClickId == 1)
       he_DuelDeclined(duel, p, q);
     he_ReleaseSlot(e);
     he_FreeEvent(e);
@@ -2812,8 +2812,8 @@ void he_RunMasterExamFee(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm == e->slot->win && d2_ClickedId != -1) {
-      if (d2_ClickedId == 0) {
+    if (gfx_ClickedForm == e->slot->win && d2_ClickId != -1) {
+      if (d2_ClickId == 0) {
         cm_SendMoveGoods(ai_PlayerChar->netId, ai_Chars[e->chr].netId,
                          ai_OwnPlayer, (int)(gm_GetWorth(e->chr) * 0.03f));
         gm_ChangeRelationToJobs(e->chr, 8);
@@ -2821,7 +2821,7 @@ void he_RunMasterExamFee(AIJOB *e) {
         he_FreeEvent(e);
         return;
       }
-      if (d2_ClickedId == 1) {
+      if (d2_ClickId == 1) {
         gm_ChangeRelationToJobs(e->chr, -6);
         he_ReleaseSlot(e);
         he_FreeEvent(e);
@@ -2882,8 +2882,8 @@ void he_RunMasterExamPay(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm == e->slot->win && d2_ClickedId != -1) {
-      if (d2_ClickedId == 0) {
+    if (gfx_ClickedForm == e->slot->win && d2_ClickId != -1) {
+      if (d2_ClickId == 0) {
         memset(&m, 0, sizeof(m));
         fee = e->examPayFee;
         cm_SendMoveGoodsUnchecked(ai_PlayerChar->netId, ai_Chars[e->chr].netId,
@@ -2899,7 +2899,7 @@ void he_RunMasterExamPay(AIJOB *e) {
         he_FreeEvent(e);
         return;
       }
-      if (d2_ClickedId == 1) {
+      if (d2_ClickId == 1) {
         he_ReleaseSlot(e);
         he_FreeEvent(e);
         return;
@@ -4022,14 +4022,14 @@ void he_RunProtectionAsk(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    if (d2_ClickedForm != e->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
     now = ai_Time_rec;
     if (net_Conn_rec.s == -1) {
       now.hour = 6;
       now.min = 0;
     }
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       e->stage = 3;
       q->protectionAnswer = 1;
       p->end = now;
@@ -4042,7 +4042,7 @@ void he_RunProtectionAsk(AIJOB *e) {
         home = gm_BuildQuery(1, 1, q->protectionHome);
         home->roundSums[0] += q->protectionAmount;
       }
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       e->stage = 3;
       q->protectionAnswer = 0;
       p->end = now;
@@ -4884,9 +4884,9 @@ void he_RunTitleCeremony(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
+    if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;
@@ -5108,10 +5108,10 @@ void he_RunSkillUp(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win && he_SlotConfirmed == 0 &&
-        d2_ClickedId == -1)
+    if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0 &&
+        d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;
@@ -7119,13 +7119,13 @@ void he_RunExamQuestion(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       he_FindEvent(2, 2, e->chr, 1, e->examBoxExamId)->examOfferAccepted = 1;
       he_ReleaseSlot(e);
       he_FreeEvent(e);
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
     }
@@ -7582,9 +7582,9 @@ void he_RunOfficeAward(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
+    if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;

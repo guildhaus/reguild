@@ -952,7 +952,7 @@ void he_RunSearch9(AIJOB *ev) {
 }
 /* 0x56a710, the run handler of the new-occurrence debug event 0xa ("HE_NEUE_VORKOMMEN_SUCHEN_MSG"): stage 0 opens
    the message panel "Misc\EventMessagebox" (he_OpenEventSlot, its slot at +0x74), shows the bug text with the name of
-   the good and goes to stage 1; stage 1 frees the event once that panel's window was clicked on (d2_ClickedForm, the
+   the good and goes to stage 1; stage 1 frees the event once that panel's window was clicked on (gfx_ClickedForm, the
    id 0); -1 / -2 release the slot and free it */
 
 void he_RunNewOccurrenceMsg(AIJOB *ev) {
@@ -975,8 +975,8 @@ void he_RunNewOccurrenceMsg(AIJOB *ev) {
     ev->stage++;
     return;
   case 1:
-    if (d2_ClickedForm == ev->slot->win && d2_ClickedId != -1 &&
-        d2_ClickedId == 0) {
+    if (gfx_ClickedForm == ev->slot->win && d2_ClickId != -1 &&
+        d2_ClickId == 0) {
       he_ReleaseSlot(ev);
       he_FreeEvent(ev);
     }

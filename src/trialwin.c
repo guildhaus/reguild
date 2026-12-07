@@ -506,11 +506,11 @@ int ai_AccuseWindow(AICHAR *me, AICHAR *culprit) {
     if (open == 0)
       d2_SetObjEnabled(accuse, 0);
   }
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1 && d2_PointerObj == accuse) {
+    if (d2_ClickId != -1 && d2_PointerObj == accuse) {
       ai_OpenTrial(me, culprit, n, 0);
       sv_PopRequest = 3;
     }
@@ -588,11 +588,11 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
     io_PrintText(TXT_MN_BEWEISE_SICHTEN_NICHT_VORHANDEN, ai_PlayerId);
   }
   d2_SetPointerSprite(0, 0);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       sel = -1;
       for (i = 0; i < n; i++) {
         if (d2_PointerObj == rows[i].ctl[0]) {
@@ -678,11 +678,11 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
     io_PrintText(TXT_MN_BEWEISE_SICHTEN_NICHT_VORHANDEN, ai_PlayerId);
   }
   d2_SetPointerSprite(0, 0);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       sel = -1;
       for (i = 0; i < n; i++) {
         if (d2_PointerObj == rows[i].ctl[0]) {
@@ -786,9 +786,9 @@ int ai_InterrogationWindow(AICHAR *me, ORDMSG *m) {
   text = io_PrintText(TXT_PA_EINFLUSS_ERZEUGEN_MENUE, ch->id);
   yes = d2_GetWinObj(win, 1, text);
   no = d2_GetWinObj(win, 1, text + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == yes) {
         ai_Interrogate(me, ch);
         ret = 0x91;
@@ -837,11 +837,11 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
   text = io_PrintText(TXT_PA_AMT_NIEDERLEGEN_MENUE + 1);
   click1 = d2_GetWinObj(win, 1, text);
   click2 = d2_GetWinObj(win, 1, text + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   for (;;) {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == click1) {
         amt_SendOfficeMessage(out.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
@@ -926,9 +926,9 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   t = io_PrintText(TXT_PA_AMTSRAUSWURF_MENUE, ch->id);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 8) != 0) {
         amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
@@ -1027,9 +1027,9 @@ int ai_InterrogationWindow1(AICHAR *me, ORDMSG *m) {
   t = io_PrintText(TXT_PA_STADTRAT_EINFLUSS_MENUE, ch->id, 4);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 4) != 0) {
         slot = ai_SendInterrogationRefusal(me, ch, 1);
         while (slot != -1 && cm_GetSlotState(slot) == 0)
@@ -1094,9 +1094,9 @@ int ai_InterrogationWindow2(AICHAR *me, ORDMSG *m) {
   t = io_PrintText(TXT_PA_KIRCHE_EINFLUSS_MENUE, ch->id, 4);
   yes = d2_GetWinObj(win, 1, t);
   no = d2_GetWinObj(win, 1, t + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 4) != 0) {
         slot = ai_SendInterrogationRefusal(me, ch, 2);
         while (slot != -1 && cm_GetSlotState(slot) == 0)
@@ -1158,7 +1158,7 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
     } else if (dm_L.lclick != 0) {
       ret = 1;
       for (i = 0; i <= 15; i++) {
-        if (d2_ClickedId == i + 0x5a2) {
+        if (d2_ClickId == i + 0x5a2) {
           msg.flags = 0x12;
           msg.to = child->netId;
           msg.type = 0x5e;
@@ -1217,12 +1217,12 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
   d2_SetForm(win, 3);
   ctrl[3] = d2_GetWinObj(win, 3, io_PrintText(TXT_NEV_HEXEREI));
   d2_SetPointerSprite(0, 0);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   ret = 0;
   while (sv_RunFrame(ai_UniversityWindow, sv_FrameMask) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == ctrl[3]) {
         sv_PopRequest = 1;
       } else {

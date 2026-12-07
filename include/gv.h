@@ -441,7 +441,7 @@ void d2_CloseView(int view);                  /* 0x4758f0 */
 void d2_SetPointerSprite(int a, int pic);     /* 0x476f80, d2.h / gfx.h */
 int sv_RunFrame(void (*cb)(), unsigned mask); /* 0x5309a0 */
 extern int sv_PopRequest;                     /* 0x6f22a0 */
-extern int d2_ClickedId;                      /* 0xf8a668 */
+extern int d2_ClickId;                      /* 0xf8a668 */
 int ord_DispatchOrder(int id, struct AICHAR *c, ORDMSG *m); /* 0x4f81c0 */
 
 int ord_DivorceOrder(struct AICHAR *c, ORDMSG *m);    /* 0x4f5800 */

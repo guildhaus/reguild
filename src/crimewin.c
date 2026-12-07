@@ -319,11 +319,11 @@ int ai_BurglaryWindow(AIBLD *place, AIBLD *bld) {
   textId = io_PrintText(TXT_MN_DIEBESGILDE_EINBRUCH_MENUE, owner->id, bld);
   burgleBtn = d2_GetWinObj(win, 1, textId);
   cancelBtn = d2_GetWinObj(win, 1, textId + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == burgleBtn) {
         n = 0;
         msg.type = 0x3f;
@@ -455,11 +455,11 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
   base = io_PrintText(TXT_MN_DIEBESGILDE_SPIONAGE_MENUE, ch->id, target);
   ok = d2_GetWinObj(win, 1, base);
   cancel = d2_GetWinObj(win, 1, base + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       memset(msg.ids, 0xff, sizeof(msg.ids));
@@ -606,7 +606,7 @@ void ai_SpyReportsWindow(AIBLD *bld) {
       }
       rebuild = 0;
     }
-    if (d2_ClickedId != -1 && d2_PointerObj == deleteBtn && radio != -1 &&
+    if (d2_ClickId != -1 && d2_PointerObj == deleteBtn && radio != -1 &&
         (sel = d2_RadioGetSel(radio)) >= 0) {
       slot = cm_SendMoveObject(bld->id, -1, reports[sel]->objId);
       while (cm_GetSlotState(slot) == 0)
@@ -647,11 +647,11 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
   base = io_PrintText(TXT_MN_DIEBESGILDE_ANGRIFF_MENUE, target->owner, target);
   ok = d2_GetWinObj(win, 1, base);
   cancel = d2_GetWinObj(win, 1, base + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       for (ev = he_FindEvent(3, 0, 0x49, 2, ai_PlayerBuilding->owner, 3,
@@ -742,7 +742,7 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_DIEBESGILDE_TDIEBSTAHL_MENUE);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   memset(
       msg.ids, 0xff,
       6 * sizeof(
@@ -752,9 +752,9 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
     sv_UpdateMemberList(bld);
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       for (pp = ai_SceneChars;
            (intptr_t)pp < (intptr_t)&ai_SceneChars[32] && n < 6;
            pp++) { /* signed compares (jl) */
@@ -778,7 +778,7 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
         sv_MessageBox(
             (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
             0);
-    } else if (d2_ClickedId == 1)
+    } else if (d2_ClickId == 1)
       sv_PopRequest = 1;
   } while (sv_RunFrame(ai_PickpocketGangWindow, 0x677c7) != 0);
   d2_CloseView(win);
@@ -995,11 +995,11 @@ int ai_KidnapWindow(AICHAR *victim, int unused) {
                           victim->id);
       ok = d2_GetWinObj(win, 1, base);
       cancel = d2_GetWinObj(win, 1, base + 1);
-      d2_ClickedId = -1;
+      d2_ClickId = -1;
       do {
         if (dm_L.rup != 0)
           sv_PopRequest = 1;
-        if (d2_ClickedId == -1)
+        if (d2_ClickId == -1)
           continue;
         if (d2_PointerObj == ok) {
           n = 0;
@@ -1019,7 +1019,7 @@ int ai_KidnapWindow(AICHAR *victim, int unused) {
                 (intptr_t)
                     txt_Ptrs[TXT_MN_DIEBESGILDE_EINBRUCH_NIEMAND_SELEKTIERT],
                 0);
-            d2_ClickedId = -1;
+            d2_ClickId = -1;
           } else {
             cm_SendLongMessage(&msg);
             cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -3);
@@ -1163,11 +1163,11 @@ void ai_RansomWindow(AIBLD *bld) {
   ok = d2_GetWinObj(win, 1, base);
   release = d2_GetWinObj(win, 1, base + 1);
   keep = d2_GetWinObj(win, 1, base + 2);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       msg.arg[0] = msg.to = victim->netId;
@@ -1353,11 +1353,11 @@ int ai_CityWatchWindow(AIBLD *place, AIBLD *target) {
   base = io_PrintText(TXT_MN_STADTWACHE_STREIFE_MENUE);
   ok = d2_GetWinObj(win, 1, base);
   cancel = d2_GetWinObj(win, 1, base + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       /* arg[6..9], 0x70: the group's members (the group job event's AIJOB.members, 0x54 further on) */
@@ -1448,11 +1448,11 @@ int ai_CityWatchCrewWindow(AIBLD *place, AIBLD *target) {
   base = io_PrintText(TXT_MN_STADTWACHE_RAZZIA_MENUE, target);
   ok = d2_GetWinObj(win, 1, base);
   cancel = d2_GetWinObj(win, 1, base + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       n = 0;
@@ -1544,11 +1544,11 @@ int ai_WatchPlanWindow(char *spot, char *place) {
   base = io_PrintText(TXT_MN_STADTWACHE_UMLAND_MENUE);
   ok = d2_GetWinObj(win, 1, base);
   cancel = d2_GetWinObj(win, 1, base + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == -1)
+    if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
       bld = ai_PlayerBuilding;
@@ -1632,11 +1632,11 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
   ctl = io_PrintText(TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_MENUE, bld);
   arrestBtn = d2_GetWinObj(win, 1, ctl);
   cancelBtn = d2_GetWinObj(win, 1, ctl + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == arrestBtn) {
         memset(&msg, 0, sizeof(msg));
         msg.type = 0x64;

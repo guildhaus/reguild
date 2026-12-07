@@ -290,7 +290,7 @@ int ai_PokerGame(void) {
       return 0;
     }
     mask = ai_PokerStep();
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -298,7 +298,7 @@ int ai_PokerGame(void) {
       d2_SetObjEnabled(ai_PokerUi.buttons[1], mask & 8);
       d2_SetObjEnabled(ai_PokerUi.buttons[3], mask & 0x10);
       ai_PokerBetControl((mask & 1) != 0 && (mask & 0x20) != 0);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (ai_PokerUi.buttons[1] == d2_PointerObj) {
           txt_Format(msg, TXT_MN_KARTENSPIEL_PARTIE_PASSEN_SPIELER);
           if (sv_MessageBox((intptr_t)msg, 0x101) != 0)
@@ -327,7 +327,7 @@ int ai_PokerGame(void) {
             s++;
           } while (c != 0);
           io_PrintText((intptr_t)text);
-          if (d2_ClickedId != -1 && ai_PokerUi.buttons[0] == d2_PointerObj) {
+          if (d2_ClickId != -1 && ai_PokerUi.buttons[0] == d2_PointerObj) {
             ai_PokerState.stake2 = gm_PlayerFactor(
                 d2_GetObjValue(ai_PokerUi.betSlider), ai_OwnPlayer);
             mask = ai_PokerStep();
@@ -340,7 +340,7 @@ int ai_PokerGame(void) {
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_BEGINN,
                      ai_PokerState.stake);
           io_PrintText((intptr_t)text);
-          if (d2_ClickedId != -1 && ai_PokerUi.buttons[3] == d2_PointerObj)
+          if (d2_ClickId != -1 && ai_PokerUi.buttons[3] == d2_PointerObj)
             mask = ai_PokerStep();
         }
         break;
@@ -365,7 +365,7 @@ int ai_PokerGame(void) {
         mask = ai_PokerStep();
         break;
       case 3:
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (ai_PokerUi.buttons[0] == d2_PointerObj) {
             if (ai_PokerState.turn == 0)
               ai_PokerState.stake2 = gm_PlayerFactor(
@@ -403,7 +403,7 @@ int ai_PokerGame(void) {
         mask = ai_PokerStep();
         break;
       case 5:
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (ai_PokerUi.buttons[0] == d2_PointerObj) {
             if (ai_PokerState.turn == 0)
               ai_PokerState.stake2 = gm_PlayerFactor(
@@ -430,7 +430,7 @@ int ai_PokerGame(void) {
         d2_Objs_ptr[ai_PokerUi.panel[0].slot[0]].style = 3;
         d2_Objs_ptr[ai_PokerUi.panel[0].slot[1]].interactive = 1;
         d2_Objs_ptr[ai_PokerUi.panel[0].slot[1]].style = 3;
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (ai_PokerUi.panel[0].slot[0] == d2_PointerObj) {
             d2_Objs_ptr[ai_PokerUi.panel[0].slot[0]].checked =
                 d2_Objs_ptr[ai_PokerUi.panel[0].slot[0]].checked == 0;
@@ -502,7 +502,7 @@ int ai_PokerGame(void) {
                   ai_PokerState.seat[2].who->family);
           io_PrintText((intptr_t)text);
         }
-        if (d2_ClickedId != -1 && ai_PokerUi.buttons[3] == d2_PointerObj)
+        if (d2_ClickId != -1 && ai_PokerUi.buttons[3] == d2_PointerObj)
           mask = ai_PokerStep();
         break;
       case 8:
@@ -526,7 +526,7 @@ int ai_PokerGame(void) {
         mask = ai_PokerStep();
         break;
       case 9:
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (ai_PokerUi.buttons[0] == d2_PointerObj) {
             if (ai_PokerState.turn == 0)
               ai_PokerState.stake2 = gm_PlayerFactor(
@@ -561,7 +561,7 @@ int ai_PokerGame(void) {
         io_PrintText((intptr_t)text);
         break;
       case 11:
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (ai_PokerUi.buttons[3] == d2_PointerObj)
             sv_PopRequest = 1;
         }
@@ -799,12 +799,12 @@ void ai_PokerWindow2(void) {
                        d2_LastWindow);
   d2_Objs_ptr[o].w = w;
   d2_SetObjFont(o, 0x54);
-  d2_ClickedId = 1;
+  d2_ClickId = 1;
   d2_WinsTbl[d2_LastWindow].contentHeight += 8;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1 && d2_PointerObj == ids[0])
+    if (d2_ClickId != -1 && d2_PointerObj == ids[0])
       sv_PopRequest = 1;
   } while (sv_RunFrame(ai_PokerWindow2, 0x777c7) != 0);
   d2_CloseView(form);

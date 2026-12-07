@@ -287,10 +287,10 @@ int sv_MessageBox(intptr_t text, unsigned flags) {
     d2_MenuNavigate(idx);
     if (flags & 0x40)
       d2_RaiseViewWindows(form);
-    if (d2_ClickedId == 0 && d2_HitWindow == scene) {
+    if (d2_ClickId == 0 && d2_HitWindow == scene) {
       ret = d2_arRadios[idx].sel + 1;
       sv_PopRequest = 1;
-    } else if ((d2_ClickedId == 1 && d2_HitWindow == scene) || dii_Last == 1) {
+    } else if ((d2_ClickId == 1 && d2_HitWindow == scene) || dii_Last == 1) {
       ret = 0;
       sv_PopRequest = 1;
     }
@@ -353,8 +353,8 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
     d2_MenuNavigate(idx);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
-    if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1 || dii_Last == 1) {
+    if (d2_ClickId != 0) {
+      if (d2_ClickId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -424,8 +424,8 @@ int sv_MessageBoxYesNo(intptr_t text, unsigned flags) {
     d2_MenuNavigate(idx);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
-    if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1) {
+    if (d2_ClickId != 0) {
+      if (d2_ClickId == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -1407,10 +1407,10 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       d2_EnableObject(sv_BarToggle, 0);
       sv_BarMoved = 0;
     }
-    if (d2_ClickedId != -1 && d2_PointerObj == sv_BarToggle)
+    if (d2_ClickId != -1 && d2_PointerObj == sv_BarToggle)
       sv_BarMoved = sv_BarMoved == 0;
     if (sv_BarSlots != he_LastSlot ||
-        (d2_ClickedId != -1 && d2_PointerObj == sv_BarToggle)) {
+        (d2_ClickId != -1 && d2_PointerObj == sv_BarToggle)) {
       if (sv_BarMoved != 0) {
         d2_SetForm(he_BarView_val, 0);
         win = &d2_WinsTbl[d2_LastWindow];
@@ -1891,7 +1891,7 @@ void sv_UpdateMemberList(AIBLD *g) {
   }
   for (n = 0; n < 0x20; n++) {
     r = &sv_MemberRows[n];
-    if (d2_ClickedId != -1 && r->chr != 0xffff && d2_PointerObj == r->check) {
+    if (d2_ClickId != -1 && r->chr != 0xffff && d2_PointerObj == r->check) {
       if (sv_D2Objs[r->check].checked != 0) {
         ai_Chars[r->chr].selected = 1;
         snd_PlayWorkerClick(&ai_Chars[r->chr]);
@@ -1982,7 +1982,7 @@ void sv_UpdateMemberList(AIBLD *g) {
       sv_D2Objs[sv_MemberRows[n].check].highlighted = i;
     }
   }
-  if (d2_ClickedId == 0x51d) {
+  if (d2_ClickId == 0x51d) {
     for (n = 0; n < 0x20; n++)
       if (sv_MemberRows[n].selected != 0)
         sv_MoveToGroup(g, 0, sv_MemberRows[n].chr, 0);
@@ -3965,7 +3965,7 @@ void sv_RefreshPanel(void) {
   SV_CLEAR_PANEL_WIDGETS(i)
   if (sv_SelectedItem == 0 || ai_Goods[sv_SelectedItem->id].type != 0x1d)
     return;
-  if (sv_PanelCartBtn != -1 && d2_ClickedId != -1 &&
+  if (sv_PanelCartBtn != -1 && d2_ClickId != -1 &&
       d2_PointerObj == sv_PanelCartBtn && (sv_FrameMask & 0x2000) != 0)
     rt_EditCartRoute(sv_SelectedItem);
   if (sv_PanelHealthBar != -1)
@@ -4061,7 +4061,7 @@ void sv_UpdatePanel(void) {
     d2_SetObjEnabled(sv_PanelTransportBtn, 0);
   else
     d2_SetObjEnabled(sv_PanelTransportBtn, 1);
-  if ((sv_FrameMask & 0x2000) != 0 && d2_ClickedId != -1 &&
+  if ((sv_FrameMask & 0x2000) != 0 && d2_ClickId != -1 &&
       sv_PanelActionBtn != -1 && d2_PointerObj == sv_PanelActionBtn) {
     if (ai_PlayerBuilding != 0)
       perms = gm_PermissionBits(ai_PlayerId, ai_PlayerBuilding, 0, 0);
@@ -4093,7 +4093,7 @@ void sv_UpdatePanel(void) {
       else
         ai_BuildingWindow(sv_SelectedObject);
     }
-  } else if (d2_ClickedId != -1) {
+  } else if (d2_ClickId != -1) {
     if (sv_PanelTransportBtn != -1 && d2_PointerObj == sv_PanelTransportBtn &&
         (sv_FrameMask & 0x2000) != 0) {
       sel = sv_SelectedObject;
@@ -4211,7 +4211,7 @@ refresh:
    with flag 1 and the permission 0x800 the text 0x414c and look 0x2e); the selected, permitted building gets look
    0xb. A "contact_gate_<goods>" object of the player's / fallback building resolves to that goods item (or the
    item 0xfd), a "tp_TUER" door to its building's name, any other object to its name plate; the caption goes to
-   d2_CaptionCopy and the picked object is kept in sv_HoverLast */
+   d2_TitleCopyArr and the picked object is kept in sv_HoverLast */
 void sv_HoverPick(void) {
   D3OBJECT *o;
   AIBLD *b;
@@ -4236,7 +4236,7 @@ void sv_HoverPick(void) {
   }
   if (ai_PickedObject == 0) {
     if (d2_PointerObj == -1 || (d2_Objs_ptr[d2_PointerObj].style & 0x40) == 0)
-      d2_CaptionCopy[0] = 0;
+      d2_TitleCopyArr[0] = 0;
     if (d2_PointerSprite != -1) {
       d2_FreeAnim(d2_PointerSprite);
       d2_PointerSprite = -1;
@@ -4276,12 +4276,12 @@ void sv_HoverPick(void) {
         n = sv_HoverItem->id;
         g = &ai_Goods[n];
         if ((g->type == 6 || g->type == 2) && (sv_PanelPerms & 0x4000) != 0) {
-          sprintf(d2_CaptionCopy, "%s %s",
+          sprintf(d2_TitleCopyArr, "%s %s",
                   txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + n * 2],
                   txt_Ptrs[TXT_CURSORTEXT]);
           d2_PointerLook = 0xb;
         } else {
-          sprintf(d2_CaptionCopy, "%s",
+          sprintf(d2_TitleCopyArr, "%s",
                   txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + n * 2]);
           d2_PointerLook = 0x16;
         }
@@ -4294,10 +4294,10 @@ void sv_HoverPick(void) {
       b = sv_HoverBuilding;
       if (b != 0 && (b->flags5a & 1) == 0) {
         if (b->name[0] != 0)
-          sprintf(d2_CaptionCopy, "%s >%s<",
+          sprintf(d2_TitleCopyArr, "%s >%s<",
                   txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name);
         else
-          strcpy(d2_CaptionCopy,
+          strcpy(d2_TitleCopyArr,
                  txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14]);
       }
       sv_HoverBldPerms = sv_PanelPerms;
@@ -4306,11 +4306,11 @@ void sv_HoverPick(void) {
       ai_PickedChar = ai_PickedObject->owner;
       sv_PanelPerms = gm_PermissionBits(ai_PlayerId, 0, 0, ai_PickedChar);
       if (ai_PickedChar != 0) {
-        io_CharacterName(ai_PickedChar->id, 1, 4, d2_CaptionCopy);
+        io_CharacterName(ai_PickedChar->id, 1, 4, d2_TitleCopyArr);
         if (ai_PickedChar->title == 0x1c &&
             (ai_PickedChar->flags1b4 & 1) != 0 &&
             (sv_PanelPerms & 0x800) != 0 && d3_CurrentScene != 0) {
-          txt_Format(d2_CaptionCopy, TXT_NEV_GEHILFE_PRUEGEL,
+          txt_Format(d2_TitleCopyArr, TXT_NEV_GEHILFE_PRUEGEL,
                      ai_PickedChar->id);
           d2_PointerLook = 0x2e;
         }
@@ -4318,7 +4318,7 @@ void sv_HoverPick(void) {
       sv_HoverCharPerms = sv_PanelPerms;
       break;
     default:
-      d2_CaptionCopy[0] = 0;
+      d2_TitleCopyArr[0] = 0;
     }
     if (sv_SelectedObject != 0 && sv_HoverBuilding == sv_SelectedObject &&
         (sv_HoverBldPerms & 1) != 0 && (sv_HoverBuilding->flags5a & 1) == 0)
@@ -4347,16 +4347,16 @@ void sv_HoverPick(void) {
           if (sv_HoverContact->id == 0xfd) {
             if (sv_PanelShown != 0)
               sprintf(
-                  d2_CaptionCopy, "%s %s",
+                  d2_TitleCopyArr, "%s %s",
                   txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + sv_PanelShown->type * 2],
                   txt_Ptrs[TXT_CURSORTEXT + 1]);
             else
-              sprintf(d2_CaptionCopy, "%s %s",
+              sprintf(d2_TitleCopyArr, "%s %s",
                       txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14],
                       txt_Ptrs[TXT_CURSORTEXT + 1]);
           } else
             sprintf(
-                d2_CaptionCopy, "%s %s",
+                d2_TitleCopyArr, "%s %s",
                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + sv_HoverContact->id * 2],
                 txt_Ptrs[TXT_CURSORTEXT]);
         } else
@@ -4368,23 +4368,23 @@ void sv_HoverPick(void) {
       if ((sv_PanelPerms & 1) != 0) {
         d2_PointerLook = 0xb;
         if (b->name[0] != 0)
-          sprintf(d2_CaptionCopy, "%s >%s< %s",
+          sprintf(d2_TitleCopyArr, "%s >%s< %s",
                   txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name,
                   txt_Ptrs[TXT_CURSORTEXT]);
         else
-          sprintf(d2_CaptionCopy, "%s %s",
+          sprintf(d2_TitleCopyArr, "%s %s",
                   txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14],
                   txt_Ptrs[TXT_CURSORTEXT]);
       } else if (b->name[0] != 0)
-        sprintf(d2_CaptionCopy, "%s >%s<",
+        sprintf(d2_TitleCopyArr, "%s >%s<",
                 txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14], b->name);
       else
-        strcpy(d2_CaptionCopy,
+        strcpy(d2_TitleCopyArr,
                txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_NAME + b->type * 14]);
     } else {
       for (n = 0; n < 0x20; n++)
         if (sv_NamePlates[n].obj == o) {
-          strcpy(d2_CaptionCopy, sv_NamePlates[n].text);
+          strcpy(d2_TitleCopyArr, sv_NamePlates[n].text);
           d2_PointerLook = sv_NamePlates[n].look;
         }
     }
@@ -5965,13 +5965,13 @@ done:
 extern unsigned char sv_MenuOpen;
 extern char d3d_ZEnabled;
 
-/* 0x52e050, draws the hint text (d2_CaptionCopy) at the mouse position when it is not empty and the option
+/* 0x52e050, draws the hint text (d2_TitleCopyArr) at the mouse position when it is not empty and the option
    ai_GameSwitches byte 2 (show_cursor_txt) is set */
 void sv_DrawHint(void) {
-  if (d2_CaptionCopy[0] != 0 && ai_GameSwitches.byte[2] != 0) {
+  if (d2_TitleCopyArr[0] != 0 && ai_GameSwitches.byte[2] != 0) {
     d2_SetFont(0x54);
-    d2_DrawTextBox(d2_MouseX - 0x36, d2_MouseY + 0x34, 0xa0, 0x60,
-                   d2_ScreenSurf, d2_CaptionCopy, 0xa8);
+    d2_DrawTextBox(d2_iMouseX - 0x36, gfx_MouseY_val + 0x34, 0xa0, 0x60,
+                   d2_ScreenSurf, d2_TitleCopyArr, 0xa8);
     d2_AddDirty(d2_TextLeft, d2_TextTop, d2_TextDrawnW, d2_TextDrawnH);
   }
 }
@@ -6471,11 +6471,11 @@ void sv_DrawRubberBand(void) {
 /* 0x52f340, the page keys of the book: the button 0x767 turns forward (sv_BookForward), 0x768 backward (sv_BookBack) */
 
 void sv_BookKeys(SVBOOK *bk) {
-  if (d2_ClickedId == 0x767) {
+  if (d2_ClickId == 0x767) {
     sv_BookForward(bk);
     return;
   }
-  if (d2_ClickedId == 0x768)
+  if (d2_ClickId == 0x768)
     sv_BookBack(bk);
 }
 /* 0x52f360, opens a book: the model named model (d3t_FindObject), or, given the scene object name at, a copy of it
@@ -6864,7 +6864,7 @@ void sv_ChatConsole(void) {
     if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     d2_FocusInput(ed);
-    if ((d2_ClickedId != -1 || dii_Last == 0x1c) &&
+    if ((d2_ClickId != -1 || dii_Last == 0x1c) &&
         (d2_PointerObj == w || dii_Last == 0x1c)) {
       for (i = 0; i < 8; i++) {
         if (ids[i] != -1 && d2_GetObjValue(ids[i]) != 0)
@@ -7285,8 +7285,8 @@ l2:
     d2_FinishFades();
   di_PollMouse();
   if (di_Absolute != 0) {
-    d2_MouseX = dm_P_rec.x;
-    d2_MouseY = dm_P_rec.y;
+    d2_iMouseX = dm_P_rec.x;
+    gfx_MouseY_val = dm_P_rec.y;
   }
   sv_SetScreenCenter(mask);
   if (ai_FrameWait == 0 && (mask & 0x80) != 0) {
@@ -7357,14 +7357,14 @@ l2:
     if (ai_GameState != 0)
       ai_SlotKeys();
     if (ai_PlayerId == 0xffff || ai_Chars[ai_PlayerId].health <= 0) {
-      if (d2_ClickedId != -1 && (d2_PointerObj == sv_ButtonPrivileges ||
+      if (d2_ClickId != -1 && (d2_PointerObj == sv_ButtonPrivileges ||
                                  d2_PointerObj == sv_ButtonCompare ||
                                  d2_PointerObj == sv_ButtonInventory ||
                                  d2_PointerObj == sv_ButtonPlayerStats ||
                                  d2_PointerObj == sv_ButtonCityStats ||
                                  d2_PointerObj == sv_ButtonFamilyTree))
         sv_SetStatusText(txt_Ptrs[TXT_ABOUT_TO_DIE]);
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == sv_ButtonPrivileges)
         ai_PrivilegesPanel();
       else if (d2_PointerObj == sv_ButtonCompare)

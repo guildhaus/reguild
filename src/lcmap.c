@@ -594,8 +594,8 @@ int ai_OpenTownMap(LCMAPWIN *m) {
 /* 0x5a79e0, drags the town map window win with the right mouse button: when the drag begins the mouse bounds
    (di_MinX .. di_MaxY) and the window's scroll are kept and the bounds narrowed to the map (ai_MapSz x
    ai_HMap less the 0x200 x 0x168 window) around the start position; while it is held the scroll follows the
-   relative mouse position dm_P_rec; on release the bounds come back and the pointer is put back at d2_MouseX /
-   d2_MouseY. Returns 1 when the scroll changed */
+   relative mouse position dm_P_rec; on release the bounds come back and the pointer is put back at d2_iMouseX /
+   gfx_MouseY_val. Returns 1 when the scroll changed */
 int ai_DragTownMap(D2WIN *win) {
   float dx;
   int changed;
@@ -628,7 +628,7 @@ int ai_DragTownMap(D2WIN *win) {
     ai_DragStartY = 0;
     di_MinY = ai_DragSavedMinY;
     di_Absolute = 1;
-    di_SetMousePos(d2_MouseX, d2_MouseY);
+    di_SetMousePos(d2_iMouseX, gfx_MouseY_val);
     ai_Dragging = 0;
     return 0;
   }
@@ -731,7 +731,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
     if (m->scrolled != 0)
       m->scrollTime = d3_Time;
   }
-  if (d2_RightHeldObj != -1 && d3_Time > m->scrollTime + 0x4b &&
+  if (d2_RightHeldObjectVal != -1 && d3_Time > m->scrollTime + 0x4b &&
       dm_L.rhold != 0 && ai_DragWindow == -1) {
     for (i = 0; i < m->nMarks; i++) {
       if (d2_PointerObj != -1 && d2_PointerObj == m->marks[i].ctrl &&

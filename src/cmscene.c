@@ -817,11 +817,11 @@ int cm_AskDeposeVote(AICHAR *a, AICHAR *b, AICHAR *c, int *out) {
                          0x75, 0x42, d2_LastWindow);
   cm_DialogTimer(dlg, 0x5dc, 1);
   r = ai_TrustedOfTwo(a, b, c, tmp);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   while (sv_RunFrame(cm_AskDeposeVote, cm_DialogFrameFlags) != 0) {
     if (cm_DialogTimer(dlg, 0, 0) == 0)
       sv_PopRequest = 1;
-    else if (d2_ClickedId != -1) {
+    else if (d2_ClickId != -1) {
       r = 0;
       sv_PopRequest = 1;
       if (d2_PointerObj != b1)
@@ -877,11 +877,11 @@ int cm_AskElectVote(unsigned char office, AICHAR *b, int *ids, int *click) {
   dlg = d2_WinOpenSlider((d2_LastWindowPtr->w - 300) / 2 - 8, 8, 300, 0, 100,
                          0x75, 0x42, d2_LastWindow);
   cm_DialogTimer(dlg, 0x5dc, 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   while (sv_RunFrame(cm_AskDeposeVote, cm_DialogFrameFlags) != 0) {
     if (cm_DialogTimer(dlg, 0, 0) == 0)
       sv_PopRequest = 1;
-    else if (d2_ClickedId != -1) {
+    else if (d2_ClickId != -1) {
       for (i = 0; i < n; i++) {
         if (d2_PointerObj == btn[i]) {
           res = cand[i]->netId;
@@ -1787,11 +1787,11 @@ void cm_RunTrial(G28REC *m) {
   while (sv_RunFrame(cm_TrialAskPlayer, cm_DialogFrameFlags) != 0) {           \
     if (cm_DialogTimer(dlg, 0, 0) == 0)                                        \
       sv_PopRequest = 1;                                                       \
-    else if (d2_ClickedId != -1) {                                             \
+    else if (d2_ClickId != -1) {                                             \
       sv_PopRequest = 1;                                                       \
-      if (d2_ClickedId == 1)                                                   \
+      if (d2_ClickId == 1)                                                   \
         (r)->session.answer = (yes);                                           \
-      else if (d2_ClickedId == 0)                                              \
+      else if (d2_ClickId == 0)                                              \
         (r)->session.answer = (no);                                            \
     }                                                                          \
   }
@@ -1829,7 +1829,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
     io_PrintText(TXT_PROZESS_3 + 2, c->id);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
@@ -1843,7 +1843,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
     io_PrintText(TXT_PROZESS_4 + 1, c->id, accused->id);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
@@ -1865,14 +1865,14 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
                        (unsigned char)prices[k] * sum);
       btn[i] = d2_GetWinObj(view, 0, t);
     }
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = order[cm_Random(3)];
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
     while (sv_RunFrame(cm_TrialAskPlayer, cm_DialogFrameFlags) != 0) {
       if (cm_DialogTimer(dlg, 0, 0) == 0)
         sv_PopRequest = 1;
-      else if (d2_ClickedId != -1) {
+      else if (d2_ClickId != -1) {
         for (i = 0; i < 3; i++)
           if (d2_PointerObj == btn[i]) {
             r->session.answer = order[i];
@@ -1890,18 +1890,18 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
     io_PrintText(TXT_PROZESS_5_FOLTER0 + 2, c->id, accused->id, accused->id);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
     while (sv_RunFrame(cm_TrialAskPlayer, cm_DialogFrameFlags) != 0) {
       if (cm_DialogTimer(dlg, 0, 0) == 0)
         sv_PopRequest = 1;
-      else if (d2_ClickedId != -1) {
+      else if (d2_ClickId != -1) {
         sv_PopRequest = 1;
-        if (d2_ClickedId == 1)
+        if (d2_ClickId == 1)
           r->session.answer = 0;
-        else if (d2_ClickedId == 0) {
+        else if (d2_ClickId == 0) {
           r->session.answer = 1;
           cm_SendRelations(c->netId, accused->netId, 0x23, 1);
         }
@@ -1916,7 +1916,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     d2_PlaceMainWindow(view, 3);
     d2_SetForm(view, 0);
     io_PrintText(TXT_PROZESS_5_FOLTER2_WEITER + 2, c->id);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = 0;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
@@ -1933,7 +1933,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
     io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER, c->id);
     io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER + 1);
     io_PrintText(TXT_PROZESS_6_ABSTIMMUNG_SPIELER + 2);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     r->session.answer = 1;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
@@ -1966,13 +1966,13 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
       r->session.answer = rank + 2;
     else
       r->session.answer = rank;
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     dlg = CUT_BOX();
     cm_DialogTimer(dlg, 0x5dc, 1);
     while (sv_RunFrame(cm_TrialAskPlayer, cm_DialogFrameFlags) != 0) {
       if (cm_DialogTimer(dlg, 0, 0) == 0)
         sv_PopRequest = 1;
-      else if (d2_ClickedId != -1) {
+      else if (d2_ClickId != -1) {
         sv_PopRequest = 1;
         if (d2_PointerObj == sel[0])
           r->session.answer = rank;
@@ -2635,10 +2635,10 @@ void cm_DuelRoundDialog(CMCUTINFO *r, G28REC *m) {
   while (sv_RunFrame(cm_DuelRoundDialog, cm_DialogFrameFlags) != 0) {
     if (cm_DialogTimer(dlg, 0, 0) == 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       r->duel.round = 1;
       sv_PopRequest = 1;
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       r->duel.round = 0;
       sv_PopRequest = 1;
     }
@@ -2670,7 +2670,7 @@ void cm_DuelChooseRound(CMCUTINFO *r, G28REC *m) {
   cm_DialogTimer(dlg, cm_SceneDuration * 0x4b, 1);
   while (sv_RunFrame(cm_DuelChooseRound, cm_DialogFrameFlags) != 0) {
     cm_UpdateDamagePops();
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == insult)
         r->duel.round = 2;
       else if (d2_PointerObj == roll)
@@ -3661,7 +3661,7 @@ void cm_AuctionAskPlayer(CMCUTINFO *r, CMAUCTION *m) {
     return;
   view = d2_OpenForm(0, 0, "cutscenes\\pacht");
   d2_PlaceMainWindow(view, 3);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   d2_SetForm(view, 0);
   t = io_PrintText(TXT_CUT_PACHT_MENU, ai_OwnPlayer);
   io_PrintText(TXT_CUT_PACHT_MENU + 1);
@@ -3669,15 +3669,15 @@ void cm_AuctionAskPlayer(CMCUTINFO *r, CMAUCTION *m) {
   d2_SetObjValue(box, lo, hi, lo);
   dlg = CUT_BOX();
   cm_DialogTimer(dlg, 0x5dc, 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   while (sv_RunFrame(cm_AuctionAskPlayer, cm_DialogFrameFlags) != 0) {
     if (cm_DialogTimer(dlg, 0, 0) == 0)
       sv_PopRequest = 1;
-    else if (d2_ClickedId != -1) {
+    else if (d2_ClickId != -1) {
       sv_PopRequest = 1;
-      if (d2_ClickedId == 1)
+      if (d2_ClickId == 1)
         ; /* passes */
-      else if (d2_ClickedId == 0) {
+      else if (d2_ClickId == 0) {
         r->session.click = 1;
         r->session.answer = gm_PlayerFactor(d2_GetObjValue(box), ai_OwnPlayer);
       }
@@ -4617,7 +4617,7 @@ void cm_ExecCutscene(G28REC *m) {
     sv_ClearSelection();
     d2_ClearPointerItems();
     sv_ResetScreenClip();
-    d2_CaptionCopy[0] = 0;
+    d2_TitleCopyArr[0] = 0;
     for (i = 0, shown = 0; i < 0x300; i++) {
       if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].disabled == 0) {
         cm_DisabledObjsArr[shown] = i;
@@ -5212,10 +5212,10 @@ int cm_MessageBox(intptr_t id, int flags) {
     d2_MenuNavigate(radio);
     if (flags & 0x40)
       d2_RaiseViewWindows(win);
-    if (d2_ClickedId == 0 && d2_HitWindow == textwin) {
+    if (d2_ClickId == 0 && d2_HitWindow == textwin) {
       ret = d2_arRadios[radio].sel + 1;
       sv_PopRequest = 1;
-    } else if (d2_ClickedId == 1 && d2_HitWindow == textwin || dii_Last == 1) {
+    } else if (d2_ClickId == 1 && d2_HitWindow == textwin || dii_Last == 1) {
       ret = 0;
       sv_PopRequest = 1;
     }

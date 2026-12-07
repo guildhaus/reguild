@@ -33,23 +33,23 @@ extern int d2_DragStartX;            /* 0x6ed9e8 */
 extern int d2_DragStartY;            /* 0x6ed9ec */
 extern int d2_ClickUsed;             /* 0x6ed9f0 */
 extern int d2_DragActive;            /* 0x6ed9f4 */
-extern short d2_LastMouseX;          /* 0xf8a650 */
-extern short d2_LastMouseY;          /* 0xf8a652 */
-extern int d2_HoverTick;             /* 0xf8a654 */
-extern int d2_FocusObjIndex;         /* 0xf8a658 */
+extern short d2_TailXMouse;          /* 0xf8a650 */
+extern short d2_YLastMouse;          /* 0xf8a652 */
+extern int gfx_TickHover;             /* 0xf8a654 */
+extern int gfx_FocusObjIdx;         /* 0xf8a658 */
 extern int d2_InputDragOffsetY;      /* 0xf8a660 */
-extern int d2_SavedMaxY;             /* 0xf8a664 */
-extern int d2_SavedMinY;             /* 0xf8a66c */
-extern D2SLOT d2_ItemListSurf256;    /* 0xf8aa90 */
+extern int d2_SavedMaxYVal;             /* 0xf8a664 */
+extern int d2_YSavedMin;             /* 0xf8a66c */
+extern D2SLOT d2_ItemListSurf256Data;    /* 0xf8aa90 */
 extern D2SLOT d2_ItemListSurf128[3]; /* 0xf8aaa0 */
-extern int d2_RightHeldObj;          /* 0xf8aac8 */
+extern int d2_RightHeldObjectVal;          /* 0xf8aac8 */
 extern int d2_HoverObj;              /* 0xf8aacc */
-extern int d2_TextCursorX;           /* 0xf8aad4 */
-extern int d2_TextCursorY;           /* 0xf8aad8 */
-extern void *d2_ItemListSurf64;      /* 0xf8aadc */
-extern int d2_InputDragValue;        /* 0xf8ab60 */
-extern int d2_PrevHoverObj;          /* 0xf8ab64 */
-extern int d2_InputDragReleased;     /* 0xf8ab68 */
+extern int d2_XCursorText;           /* 0xf8aad4 */
+extern int d2_TxtCursorY_idx;           /* 0xf8aad8 */
+extern void *d2_SurfListItem64;      /* 0xf8aadc */
+extern int d2_DragValueInput;        /* 0xf8ab60 */
+extern int d2_HoverPrevObj;          /* 0xf8ab64 */
+extern int d2_ReleasedDragInput;     /* 0xf8ab68 */
 
 /* functions of other units, or declared differently by d2.h */
 void d2_CopyCaption(char *caption); /* 0x478870 */
@@ -72,20 +72,20 @@ void d2_SliderInput(void);                                     /* 0x477ba0 */
 int d2_UpdateInput(void);                                      /* 0x477ed0 */
 
 /* 0x478320..0x479610 (unk_478320.h until round 20) */
-typedef struct D2HIT { /* 0x10 bytes, a mouse hit rectangle, d2_HitRects[] */
+typedef struct D2HIT { /* 0x10 bytes, a mouse hit rectangle, d2_RectsPressed[] */
   short x, y, w, h;    /* 0x00 */
   int user;            /* 0x08 */
   int used;            /* 0x0c */
 } D2HIT;
 
-extern int d2_ClickedSlot;          /* 0xf8a65c */
-extern D2OBJ *d2_ClickedObj;        /* 0xf8a670 */
-extern D2HIT d2_HitRects[];         /* 0xf8a680 */
-extern int d2_PointerObjSlot;       /* 0xf8aa80 */
-extern int d2_HitCount;             /* 0xf8aa84 */
+extern int d2_ClickSlot;          /* 0xf8a65c */
+extern D2OBJ *d2_ClickObj;        /* 0xf8a670 */
+extern D2HIT d2_RectsPressed[];         /* 0xf8a680 */
+extern int d2_PointerSlotObj;       /* 0xf8aa80 */
+extern int d2_HitNum_cnt;             /* 0xf8aa84 */
 extern int d2_LastClickedId;        /* 0xf8aa9c */
-extern int d2_ClickedForm;          /* 0xf8aac4 */
-extern char d2_CaptionCopy[];       /* 0xf8aae0 */
+extern int gfx_ClickedForm;          /* 0xf8aac4 */
+extern char d2_TitleCopyArr[];       /* 0xf8aae0 */
 extern int d2_HitClicked;           /* 0x5febd0 */
 extern int d2_HitUnderPointer;      /* 0x5febd4 */
 extern struct SBBANK *d2_ClickBank; /* 0x6ed990 */

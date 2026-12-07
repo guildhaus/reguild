@@ -1177,7 +1177,7 @@ void cm_UpdatePortraits() {
   AIWEAPON *w;
   AIOBJ *item;
 
-  if (d2_ClickedId != -1) {
+  if (d2_ClickId != -1) {
     for (i = 0; i < 6; i++) {
       if (cm_arPortraits[i].win != -1 &&
           d2_PointerObj == cm_arPortraits[i].portrait) {
@@ -3455,10 +3455,10 @@ int cm_FightStartDialog(G28REC *a) {
         cm_FightSettled = 1;
         res = 0;
       }
-      if (d2_ClickedId == 0) {
+      if (d2_ClickId == 0) {
         res = 1;
         sv_PopRequest = 1;
-      } else if (d2_ClickedId == 1) {
+      } else if (d2_ClickId == 1) {
         cm_FightSettled = 1;
         res = 0;
         sv_PopRequest = 1;
@@ -3531,7 +3531,7 @@ int cm_FightStartDialog(G28REC *a) {
         sv_PopRequest = 1;
         res = 0;
       }
-      if (d2_ClickedId == -1)
+      if (d2_ClickId == -1)
         continue;
       sel = d2_PointerObj;
       if (sel == b4) {
@@ -3700,7 +3700,7 @@ void cm_FightEndDialog(G28REC *a) {
     io_PrintText(TXT_K_D1_ANGREIFER_NIEDERLAGE, cm_FightAttacker->id,
                  cm_FightDefender->id);
   while (sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickedId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == 0)
       sv_PopRequest = 1;
   }
   d2_SetForm(win, 1);
@@ -3733,7 +3733,7 @@ void cm_FightEndDialog(G28REC *a) {
                role + TXT_K_ALLGEMEIN_ORGAS);
   cm_FightPortraits(a->fight.defenders, 0, 0x12c);
   while (sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickedId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == 0)
       sv_PopRequest = 1;
   }
   d2_SetForm(win, 1);
@@ -3979,7 +3979,7 @@ void cm_FightEndDialog(G28REC *a) {
     }
   }
   while (wait && sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickedId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == 0)
       sv_PopRequest = 1;
   }
   di_ClearEvents(0x10);
@@ -4232,7 +4232,7 @@ void cm_FightFrame(CMCUTINFO *r) {
   cm_UpdateBombs();
   cm_UpdateGrenades();
   if (cm_SceneTimedOut == 0 && cm_FightWinner == 0) {
-    if (d2_ClickedId != -1 && d2_PointerObj == cm_FightButton) {
+    if (d2_ClickId != -1 && d2_PointerObj == cm_FightButton) {
       q = cm_CutEntrySlot(r, cm_CutChar);
       memcpy(&sl, q, sizeof(CMCUTENTRY));
       sl.charId = cm_CutChar->netId;

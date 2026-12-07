@@ -312,7 +312,7 @@ void ai_CannonScene(AIBLD *rec) {
   d2_ClearPointerItems();
   sv_ResetScreenClip();
   sv_QuickJump.panelFlag = 0;
-  d2_CaptionCopy[0] = 0;
+  d2_TitleCopyArr[0] = 0;
   pb = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
   while (!(pb->flags & 4))
     sv_RunFrame(0, mask | 0x100);
@@ -400,7 +400,7 @@ void ai_CannonScene(AIBLD *rec) {
   d3if_Show(sc.obj8c[sc.selected], 1);
   d3if_ShowTree(rec->object, 0);
   he_ShowObjectInfos(rec->object, 0);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   ai_CannonAxes(&sc);
   ai_ShotTable[2].id = -1;
   ai_ShotTable[1].id = -1;
@@ -409,7 +409,7 @@ void ai_CannonScene(AIBLD *rec) {
     sv_SetPanelEnabled(0);
     sc.now = d3_Time;
     dt = (float)(sc.now - sc.last) * 0.013513514f;
-    if (run->flags == 0 && (dm_L.rup != 0 || (d2_ClickedId != -1 &&
+    if (run->flags == 0 && (dm_L.rup != 0 || (d2_ClickId != -1 &&
                                               d2_PointerObj == sc.quitBtn))) {
       sv_PopRequest = 1;
     } else {
@@ -418,7 +418,7 @@ void ai_CannonScene(AIBLD *rec) {
       ai_CannonPanel(rec, &sc, run);
       ai_CannonShotResults(&sc);
       if (run->flags == 0) {
-        if (d2_ClickedId != -1) {
+        if (d2_ClickId != -1) {
           if (d2_PointerObj == sc.selBtn[0])
             ai_CannonSwitchAnim(rec, &sc, run, 0, 0x2656c7);
           else if (d2_PointerObj == sc.selBtn[1])
@@ -776,7 +776,7 @@ void ai_CannonAxes(CANNONSCENE *sc) {
 int ai_CannonFireCheck(CANNONSCENE *sc) {
   if (sc->fired != 0 || sc->zoom > 0.01f)
     return 0;
-  if (d2_ClickedId != -1 && d2_PointerObj == sc->fireBtn) {
+  if (d2_ClickId != -1 && d2_PointerObj == sc->fireBtn) {
     kb_Down[0x32] = 0;
     sc->recoilStart = sc->now;
     sc->fired = 1;

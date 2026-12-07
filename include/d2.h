@@ -119,8 +119,8 @@ extern D2RADIO d2_arRadios[8];    /* 0xfa5aa0 */
 extern short d2_ScreenHVar;    /* 0xfb9070 */
 extern short d2_ScreenWidth;    /* 0xfb9072 */
 extern int d2_PalDepth; /* 0xf8a64c */
-extern short d2_MouseX;     /* 0xf8a674, mouse x */
-extern short d2_MouseY;     /* 0xf8a676, mouse y */
+extern short d2_iMouseX;     /* 0xf8a674, mouse x */
+extern short gfx_MouseY_val;     /* 0xf8a676, mouse y */
 extern char d2_GraphicsPathname[];   /* 0xfa5f20 */
 extern int d2_PointerXVal;     /* 0xfa5f08, pointer x */
 extern int d2_PtrYVal;     /* 0xfa5f0c, pointer y */
@@ -171,7 +171,7 @@ extern int
 extern int
     d2_PointerWinVisible; /* 0x5fe730, visible window under the pointer (d2_HitTest object scan) */
 extern int d2_PointerMoved;      /* 0x5fe75c */
-extern int d2_ClickedId;         /* 0xf8a668 */
+extern int d2_ClickId;         /* 0xf8a668 */
 extern D2SEG d2_TextSegs_tbl[];      /* 0xf8abe0 */
 extern char d2_szNamePointerTex[]; /* 0xf8ef00 */
 extern D2VIEW d2_Views_jzo5[0x30];    /* 0xfb1020 */

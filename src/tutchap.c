@@ -2061,9 +2061,9 @@ int ai_TutorialWindow(void) {
     }
     if (n == 5)
       d2_SetObjEnabled(start, 0);
-    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == back) {
         sv_PopRequest = 1;
       } else if (d2_PointerObj == start) {

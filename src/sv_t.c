@@ -1475,7 +1475,7 @@ int ai_TutorialIntroAnswered(void) {
   if (!ai_Tutorial->host->slot)
     return -4;
   if (he_ActiveSlot->ev && he_ActiveSlot->ev->kind == 0x87) {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == ai_Tutorial->continueObj) {
         if (ai_Tutorial->voice) {
           if (sb_IsPlaying(ai_Tutorial->voice))
@@ -1684,13 +1684,13 @@ int ai_TutorialStepForm(void) {
     ai_Tutorial->run->stepShown();
   return 0;
 }
-/* 0x5780e0, predicate (49 B): -4 without the gate 0x6f265c; 0 while the input is idle (d2_ClickedId == -1) or
+/* 0x5780e0, predicate (49 B): -4 without the gate 0x6f265c; 0 while the input is idle (d2_ClickId == -1) or
    the clicked object (d2_PointerObj) is not the open step form's control (stepControl); 1 when it is */
 
 int ai_TutorialStepClicked(void) {
   if (!ai_TutorialOn)
     return -4;
-  if (d2_ClickedId != -1 && d2_PointerObj == ai_Tutorial->stepControl)
+  if (d2_ClickId != -1 && d2_PointerObj == ai_Tutorial->stepControl)
     return 1;
   return 0;
 }

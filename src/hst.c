@@ -2789,10 +2789,10 @@ void hst_LastYearDialog(void) {
   io_PrintText((intptr_t)"$C%s", text);
   d2_SetForm(view, 3);
   io_PrintText((intptr_t)"$C$Z$[%s$]", name);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     sv_ScrollFormAnimate();
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       AI_ZERO(text, 0x1fb8);
       AI_ZERO(name, 0x100);
       if (hst_NextEvent(name, text) != 1) {
@@ -2871,10 +2871,10 @@ void hst_LastYearCmdDialog(int cmd) {
   io_PrintText((intptr_t)"$C%s", text);
   d2_SetForm(view, 3);
   io_PrintText((intptr_t)"$C$Z$[%s$]", name);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     sv_ScrollFormAnimate();
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       AI_ZERO(text, 0x1fb8);
       AI_ZERO(name, 0x100);
       if (hst_NextEventCmd(name, text, cmd) != 1) {

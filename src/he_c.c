@@ -1858,13 +1858,13 @@ void he_RunMessageBox(AIJOB *e) {
     }
     if (e->slot == 0)
       return;
-    if (d2_ClickedForm != e->slot->win &&
+    if (gfx_ClickedForm != e->slot->win &&
         (he_SlotConfirmed == 0 || he_ActiveSlot != e->slot))
       return;
-    if (d2_ClickedId != -1 ||
+    if (d2_ClickId != -1 ||
         (he_SlotConfirmed != 0 && he_ActiveSlot == e->slot)) {
-      if (d2_ClickedId != 0) {
-        if (d2_ClickedId == 1 || he_SlotConfirmed != 0) {
+      if (d2_ClickId != 0) {
+        if (d2_ClickId == 1 || he_SlotConfirmed != 0) {
           if ((m->msgBoxFlags & 4) != 0 &&
               (p = cm_PartyById(m->msgBoxParty)) != 0) {
             if ((p->flags & 0x80) != 0) {
@@ -3839,7 +3839,7 @@ void he_AllocBuyBuilding(AIJOB *e) {
    the text 0x17e8 and waits for the answer (stage 1); a computer master decides once the event is due: the
    building's equipment value (gm_EquipmentValue) times (1.5 - liking * 0.01) times a factor (15; 5 for the
    master's own home, 1.2 when it is of a lower type than the home; else 8 for a master of the kind 5 / 6 / 7 with at
-   most one building of the type, 1.6 otherwise) must stay below the price. Yes (stage 1: d2_ClickedId 0): the
+   most one building of the type, 1.6 otherwise) must stay below the price. Yes (stage 1: d2_ClickId 0): the
    buyer gets the news 0x17e9, the master the price (cm_SendMoveGoodsUnchecked) and the buyer the building
    (cm_SendOwnership; also as the owner when the master owned it); no (1): the news 0x17ea; both clear the
    building's 0x5a mark 0x200 and free the event (the computer's no frees it twice, the original's). Stages -2 /
@@ -3929,11 +3929,11 @@ void he_RunBuyBuilding(AIJOB *ev) {
         ev); /* the original's: the decline above frees the record once more */
     return;
   case 1:
-    if (d2_ClickedForm != ev->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != ev->slot->win || d2_ClickId == -1)
       return;
     buyer = gm_FindChar(p->buyBuyer);
     b = gm_FindBuildingById(ev->bldId);
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       txt_Format(text, TXT_MN_GEBAEUDE_EVENT_KAUFANGEBOT_ANGENOMMEN, b->owner,
                  b);
       he_MessageBoxQuickjump(buyer->netId, -1, text, 0, 0x5ec, b->id, -1, 0, 0);
@@ -3949,7 +3949,7 @@ void he_RunBuyBuilding(AIJOB *ev) {
       he_FreeEvent(ev);
       return;
     }
-    if (d2_ClickedId != 1)
+    if (d2_ClickId != 1)
       return;
     txt_Format(text, TXT_MN_GEBAEUDE_EVENT_KAUFANGEBOT_ABGELEHNT, b->owner, b);
     he_MessageBoxQuickjump(buyer->netId, -1, text, 0, 0x5ec, b->id, -1, 0, 0);
@@ -4146,7 +4146,7 @@ void he_RunEvent24(AIJOB *e) {
    character AIJOB.ownerCh it speaks the training voice of its title group (gm_TitleGroup of its jobId: the
    "BERUF_TRAINING_SPIELER_MAENNLICH" / "_WEIBLICH" variant group - 1, from the ADDON_ bank for the groups above
    12) and prints the text 0x159a (the character, the text 0x1556 + titles left + 1, the group's text from 0x159b,
-   0x15ab for a woman); stage 1. Stage 1 waits for the answer: yes (d2_ClickedId 0) selects the object of the
+   0x15ab for a woman); stage 1. Stage 1 waits for the answer: yes (d2_ClickId 0) selects the object of the
    kind 0x13 of the character's home bld2 in the panel (sv_SelectPanelObject), yes and no (1) close the box and
    free the event. Stages -2 / -1 close and free */
 void he_RunMasterExamNotice(AIJOB *ev) {
@@ -4197,9 +4197,9 @@ void he_RunMasterExamNotice(AIJOB *ev) {
     ev->stage++;
     return;
   case 1:
-    if (d2_ClickedForm != ev->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != ev->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       c = gm_FindChar(ev->ownerCh);
       if (c->bld2 != 0) {
         o = gm_Query((void *)c->bld2->objList, 2, 0, 0x13, 6);
@@ -4209,7 +4209,7 @@ void he_RunMasterExamNotice(AIJOB *ev) {
       he_FreeEvent(ev);
       return;
     }
-    if (d2_ClickedId == 1) {
+    if (d2_ClickId == 1) {
       he_ReleaseSlot(ev);
       he_FreeEvent(ev);
     }
@@ -4337,13 +4337,13 @@ void he_RunMasterExamPassed(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win &&
+    if (gfx_ClickedForm != e->slot->win &&
         (he_SlotConfirmed == 0 || he_ActiveSlot != e->slot))
       return;
-    if (d2_ClickedId != -1 ||
+    if (d2_ClickId != -1 ||
         (he_SlotConfirmed != 0 && he_ActiveSlot == e->slot)) {
-      if (d2_ClickedId != 0) {
-        if (d2_ClickedId == 1 || he_SlotConfirmed != 0) {
+      if (d2_ClickId != 0) {
+        if (d2_ClickId == 1 || he_SlotConfirmed != 0) {
           he_ReleaseSlot(e);
           he_FreeEvent(e);
           he_SlotConfirmed = 0;
@@ -4950,13 +4950,13 @@ void he_RunEvent39(AIJOB *e) {
     e->stage++;
     return;
   case 1:
-    if (d2_ClickedForm != e->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT, payer->id);
       he_ShowNews(held->netId, held->netId, text, 0, 0x5fa, 0);
       cm_SendMessage5b(held->netId, -held->heldRounds, 0);
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT + 1, payer->id,
                  x->bailAmount);
       he_ShowNews(held->netId, held->netId, text, 0, 0x5fa, 0);
@@ -6030,9 +6030,9 @@ void he_RunRansomDemand(AIJOB *ev) {
     ev->stage++;
     return;
   case 1:
-    if (d2_ClickedForm != ev->slot->win || d2_ClickedId == -1)
+    if (gfx_ClickedForm != ev->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       int none, bld, obj;
 
       none = -1;
@@ -6061,7 +6061,7 @@ void he_RunRansomDemand(AIJOB *ev) {
         b->roundSums[0] += x->ransomDemandRansom;
       }
       ev->stage = 3;
-    } else if (d2_ClickedId == 1) {
+    } else if (d2_ClickId == 1) {
       b = gm_BuildQuery(1, 1, ev->from);
       if (b == 0) {
         he_FreeEvent(ev);

@@ -722,9 +722,9 @@ int main_PlayerCountDialog(void) {
   while (run != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == 1) {
+    if (d2_ClickId == 1) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId == 0) {
+    } else if (d2_ClickId == 0) {
       ai_NumPlayers = d2_GetObjValue(slider);
       d2_SetViewEnabled(form, 0);
       ok = 1;
@@ -844,7 +844,7 @@ int main_EnterHostAddress(void) {
   while (run != 0) {
     if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
-    if ((d2_ClickedId != -1 || dii_Last == 0x1c) &&
+    if ((d2_ClickId != -1 || dii_Last == 0x1c) &&
         (d2_PointerObj == ok || dii_Last == 0x1c)) {
       r = 1;
       s = (char *)d2_GetObjValue(ed);
@@ -984,7 +984,7 @@ int main_SearchNetworkGame(int saved) {
       }
       if (dm_L.rup != 0 || dii_Last == 1)
         sv_PopRequest = 1;
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == btn[0]) {
           sel = d2_arRadios[list].sel;
           if (sel != -1) {
@@ -1062,7 +1062,7 @@ int main_ChooseNetworkGame(void) {
         sv_PopRequest = 1;
         r = 0;
       }
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == b1) {
           d2_SetViewEnabled(f, 0);
           if (main_JoinNetworkGame() != 0) {
@@ -1111,7 +1111,7 @@ int main_NetworkMenu(void) {
         sv_PopRequest = 1;
         r = 0;
       }
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == b1) {
           ai_GameFlags = 5;
           d2_SetViewEnabled(f, 0);
@@ -1625,7 +1625,7 @@ int main_ChooseTalents(void) {
         d2_SetObjEnabled(sel, 0);
       else
         d2_SetObjEnabled(sel, 1);
-      id = d2_ClickedId;
+      id = d2_ClickId;
       if (id != -1) {
         if (id == 0 || dii_Last == 0x1c) {
           r = 1;
@@ -1785,12 +1785,12 @@ int main_ChooseModel(int job) {
         sv_PopRequest = 1;
         result = 0;
       }
-      if (dii_Last == 'N' || (d2_ClickedId != -1 && d2_PointerObj == bnext))
+      if (dii_Last == 'N' || (d2_ClickId != -1 && d2_PointerObj == bnext))
         idx++;
-      else if (dii_Last == 'J' || (d2_ClickedId != -1 && d2_PointerObj == bprev))
+      else if (dii_Last == 'J' || (d2_ClickId != -1 && d2_PointerObj == bprev))
         idx--;
       else if (dii_Last == 0x1c ||
-               (d2_ClickedId != -1 && d2_PointerObj == bok)) {
+               (d2_ClickId != -1 && d2_PointerObj == bok)) {
         sv_PopRequest = 1;
         result = 1;
       }
@@ -2135,7 +2135,7 @@ int main_ChoosePlayer(int mask, int flag) {
   d2_ClearInput();
   dii_Last = 0;
   do {
-    if (dm_L.rup != 0 || (d2_ClickedId != -1 && d2_PointerObj == ok) ||
+    if (dm_L.rup != 0 || (d2_ClickId != -1 && d2_PointerObj == ok) ||
         dii_Last == 1) {
       if (stage == 0 && flag == 0)
         sv_PopRequest = 1;
@@ -2174,7 +2174,7 @@ int main_ChoosePlayer(int mask, int flag) {
       }
     } else if (stage == 2) {
       d2_MenuNavigate(gsel);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == male) {
           init_PlayerProfileData.sex = 0;
           stage = 3;
@@ -2187,7 +2187,7 @@ int main_ChoosePlayer(int mask, int flag) {
       }
     } else if (stage == 3) {
       d2_MenuNavigate(fsel);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == faith1) {
           init_PlayerProfileData.faith = 1;
           stage = 4;
@@ -2204,9 +2204,9 @@ int main_ChoosePlayer(int mask, int flag) {
         stage = 5;
         redraw = 1;
       }
-      if (d2_ClickedId >= 0x59a && d2_ClickedId < 0x5a2) {
+      if (d2_ClickId >= 0x59a && d2_ClickId < 0x5a2) {
         for (i = 0; i < 8; i++) {
-          if (&d2_Objs_ptr[ent[i]] != d2_ClickedObj) {
+          if (&d2_Objs_ptr[ent[i]] != d2_ClickObj) {
             d2_Objs_ptr[ent[i]].checked = 0;
             d2_Objs_ptr[ent[i]].highlighted = 0;
             d2_Objs_ptr[ent[i]].greyed = 1;
@@ -2297,8 +2297,8 @@ int main_ChooseHistory(void) {
       d2_MenuNavigate(grp);
       if (dm_L.rup != 0 || dii_Last == 1)
         sv_PopRequest = 1;
-      if (d2_ClickedId != 0 && dii_Last != 0x1c && !again && !back) {
-        if (d2_ClickedId == 1)
+      if (d2_ClickId != 0 && dii_Last != 0x1c && !again && !back) {
+        if (d2_ClickId == 1)
           sv_PopRequest = 1;
         continue;
       }
@@ -2424,10 +2424,10 @@ int main_CharacterIntro(int unused) {
         r = -1;
         sv_PopRequest = 1;
       }
-      if (d2_ClickedId == 0 || dii_Last == 0x1c) {
+      if (d2_ClickId == 0 || dii_Last == 0x1c) {
         r = 1;
         sv_PopRequest = 1;
-      } else if (d2_ClickedId == 1)
+      } else if (d2_ClickId == 1)
         sv_PopRequest = 1;
     } while (sv_RunFrame(main_CharacterIntro, 0xc6) != 0);
   }
@@ -2460,7 +2460,7 @@ int main_ChooseDifficulty(void) {
         r = 0;
         sv_PopRequest = 1;
       }
-      if (d2_ClickedId == 0 || dii_Last == 0x1c) {
+      if (d2_ClickId == 0 || dii_Last == 0x1c) {
         if (d2_PointerObj == b0)
           ai_Difficulty = 0;
         else if (d2_PointerObj == b1)
@@ -2473,7 +2473,7 @@ int main_ChooseDifficulty(void) {
           ai_Difficulty = 4;
         r = 1;
         sv_PopRequest = 1;
-      } else if (d2_ClickedId == 1)
+      } else if (d2_ClickId == 1)
         sv_PopRequest = 1;
     } while (sv_RunFrame(main_ChooseDifficulty, 0xc6) != 0);
   }
@@ -2515,7 +2515,7 @@ void main_ChooseOpponents(int n) {
   ok = d2_GetWinObj(f, 2, io_PrintText(TXT_BUTTON_WEITER));
   while (sv_RunFrame(main_ChooseOpponents, 0xc6) != 0) {
     if (dm_L.rup != 0 || dii_Last == 1 ||
-        (d2_ClickedId == 0 && d2_PointerObj == ok))
+        (d2_ClickId == 0 && d2_PointerObj == ok))
       sv_PopRequest = 1;
   }
   for (i = 0; i < n; i++)
@@ -2675,14 +2675,14 @@ int main_ChooseCity(int unused, int host) {
         }
         last = sel;
       }
-      if (d2_ClickedId == 0 && d2_PointerObj == opp) {
+      if (d2_ClickId == 0 && d2_PointerObj == opp) {
         d2_SetViewEnabled(f2, 0);
         d2_SetViewEnabled(f1, 0);
         main_ChooseOpponents(cap);
         d2_SetViewEnabled(f2, 1);
         d2_SetViewEnabled(f1, 1);
       }
-      if ((d2_ClickedId == 0 && d2_PointerObj == ok) || dii_Last == 0x1c) {
+      if ((d2_ClickId == 0 && d2_PointerObj == ok) || dii_Last == 0x1c) {
         d2_SetViewEnabled(f2, 0);
         d2_SetViewEnabled(f1, 0);
         if (host != 0) {
@@ -3257,7 +3257,7 @@ void main_EndRound(void) {
     io_PrintText(TXT_PANEL_AP + 1, ai_Chars[ai_PlayerId].money);
     r = sv_RunFrame(main_EndRound, 0x24087);
     while (r != 0) {
-      if (d2_ClickedId == 0 || dii_Last == 0x1c)
+      if (d2_ClickId == 0 || dii_Last == 0x1c)
         sv_PopRequest = 1;
       r = sv_RunFrame(main_EndRound, 0x24087);
     }
@@ -3734,7 +3734,7 @@ void main_RoundReport(void) {
     t = sv_RunFrame(main_RoundReport, 0x24087);
     while (t != 0) {
       sv_ScrollFormAnimate();
-      if (d2_ClickedId == 0 || dii_Last == 0x1c)
+      if (d2_ClickId == 0 || dii_Last == 0x1c)
         sv_PopRequest = 1;
       t = sv_RunFrame(main_RoundReport, 0x24087);
     }
@@ -4361,7 +4361,7 @@ void main_BeginPlayerRound(void) {
       snd_QueueVoice(-7, 0, "FanfarePositivHeldenhaftLang", -1, 0);
       i = sv_RunFrame(main_BeginPlayerRound, 0x66087);
       while (i != 0) {
-        if (d2_ClickedId == 0)
+        if (d2_ClickId == 0)
           sv_PopRequest = 1;
         i = sv_RunFrame(main_BeginPlayerRound, 0x66087);
       }

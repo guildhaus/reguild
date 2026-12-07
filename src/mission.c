@@ -250,9 +250,9 @@ int ai_MissionOfferDialog(int type, int id) {
   sprintf(name, "_AUFTRAEGE_VERGABE_HS_%.2d", t->offerSpeech);
   snd = snd_PlayVoice(-7, 0, name, -1);
   while (sv_RunFrame(ai_MissionOfferDialog, id)) {
-    if (dm_L.rup != 0 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       r = 1;
       sv_PopRequest = 1;
     }
@@ -300,9 +300,9 @@ int ai_ChooseMissionType(int kind) {
   }
   while (sv_RunFrame(ai_ChooseMissionType, 0x1c6)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1 && d2_arRadios[g].sel != -1 &&
+    if (d2_ClickId != -1 && d2_arRadios[g].sel != -1 &&
         d2_PointerObj == d2_arRadios[g].objs[d2_arRadios[g].sel]) {
       t = (G13TYPE *)d2_Objs_ptr[d2_arRadios[g].objs[d2_arRadios[g].sel]].user;
       if (ai_MissionOfferDialog(t->type, sv_FrameMask)) {
@@ -345,11 +345,11 @@ int ai_ChooseMission(void) {
   d2_RadioAdd(g, d2_GetWinObj(view, 0, text));
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1) {
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickId == 1) {
       r = 0xff;
       sv_PopRequest = 1;
     }
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       if (d2_PointerObj == o0) {
         ai_MissionMode = -1;
         r = 0;
@@ -422,7 +422,7 @@ int ai_ChooseMissionFrom(int n) {
   d2_RadioSelect(g, sel);
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
-    if (d2_ClickedId == 0) {
+    if (d2_ClickId == 0) {
       if (d2_PointerObj == o6) {
         ai_MissionMode = -1;
         r = 0xff;
@@ -987,7 +987,7 @@ void ai_MissionInfoDialog(int type, int id) {
   while (sv_RunFrame(ai_MissionInfoDialog, id)) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickedId == 0)
+    if (d2_ClickId == 0)
       sv_PopRequest = 1;
   }
   if (view != -1)
@@ -1002,7 +1002,7 @@ void ai_MissionInfoDialog(int type, int id) {
     if (sb_IsPlaying(snd)) {                                                   \
       do {                                                                     \
         sv_RunFrame(0, (id) | 0x80);                                           \
-        if (d2_ClickedId != -1 && d2_PointerObj == (ok)) {                     \
+        if (d2_ClickId != -1 && d2_PointerObj == (ok)) {                     \
           if (sb_IsPlaying(snd))                                               \
             sb_Stop(snd, 1);                                                   \
           break;                                                               \
@@ -1015,7 +1015,7 @@ void ai_MissionInfoDialog(int type, int id) {
     unsigned long _start = d3_Time;                                            \
     while (_start + 0xfa > d3_Time) {                                          \
       sv_RunFrame(0, (id) | 0x80);                                             \
-      if (d2_ClickedId != -1 && d2_PointerObj == (ok))                         \
+      if (d2_ClickId != -1 && d2_PointerObj == (ok))                         \
         break;                                                                 \
     }                                                                          \
   }
@@ -1084,7 +1084,7 @@ void ai_MissionEndDialog(int id) {
   while (sv_RunFrame(ai_MissionEndDialog, id)) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    else if (d2_ClickedId == 0)
+    else if (d2_ClickId == 0)
       sv_PopRequest = 1;
   }
   d2_CloseView(view);
@@ -1129,9 +1129,9 @@ void ai_MissionCompleteDialog(int id) {
                     io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 1));
   o3 = d2_GetWinObj(view, 1,
                     io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 2));
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == o1) {
         nm = ai_NewRandomMission(c->netId, ai_MissionMode, 1);
         msg1[0] = c->netId;
@@ -1211,10 +1211,10 @@ void ai_MissionNextDialog(int id) {
                     io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 1));
   o3 = d2_GetWinObj(view, 1,
                     io_PrintText(TXT_M5_MASTER + 2, TXT_M5_SPIEL_ENDE + 2));
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   flags = id | 0x80;
   do {
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == o1) {
         again = 1;
         sv_PopRequest = 1;
@@ -1278,7 +1278,7 @@ void ai_MissionResultDialog(int id) {
   ai_MissionSuccessDialog(t, id);
   d2_SetForm(view, 1);
   io_PrintText(TXT_M5_MASTER + 1, c->id);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (ai_MissionPartner == -1) {
       if (ai_GameOver)
@@ -1309,7 +1309,7 @@ void ai_MissionPartnerDialog(int id) {
   d2_CentreViewWindows(view);
   d2_SetForm(view, 1);
   io_PrintText(TXT_M5_SLAVE, c->id, c->id);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (ai_MissionPartner == -1) {
       r = (ai_GameOver != 0) + 1;

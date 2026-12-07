@@ -168,8 +168,8 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
 
 int d2_DrawMousePointer(int x, int y) {
   int a = 6, b = 6;
-  int px = d2_MouseX + x;
-  int py = d2_MouseY + y;
+  int px = d2_iMouseX + x;
+  int py = gfx_MouseY_val + y;
   if (d2_PointerPic == 0)
     d2_PointerPic = d2_GetPic(d2_FindPic("_MOUSE_CURSOR"));
   if (dm_L.ldown != 0) {
@@ -189,7 +189,7 @@ void d2_SetPointerSprite(int a, int pic) {
       d2_FreeAnim(d2_PointerSprite);
       d2_PointerSprite = -1;
     }
-    d2_PointerSprite = d2_StartAnim(d2_MouseX, d2_MouseY, d2_GetPic(pic), 0);
+    d2_PointerSprite = d2_StartAnim(d2_iMouseX, gfx_MouseY_val, d2_GetPic(pic), 0);
     return;
   }
   if (d2_PointerSprite != -1) {
@@ -205,37 +205,37 @@ void d2_UpdateHoverScroll(void) {
   D2WIN *w, *tw;
   int i, step, bd, bu;
 
-  if (d2_HoverObj != d2_PrevHoverObj || d2_MouseX < d2_HoverX - 5 ||
-      d2_MouseY < d2_HoverY - 5 || d2_MouseX > d2_HoverX + 5 ||
-      d2_MouseY > d2_HoverY + 5 || dm_L.ldown != 0) {
-    d2_RightHeldObj = -1;
-    d2_HoverTick = tb_AnimTick;
+  if (d2_HoverObj != d2_HoverPrevObj || d2_iMouseX < d2_HoverX - 5 ||
+      gfx_MouseY_val < d2_HoverY - 5 || d2_iMouseX > d2_HoverX + 5 ||
+      gfx_MouseY_val > d2_HoverY + 5 || dm_L.ldown != 0) {
+    d2_RightHeldObjectVal = -1;
+    gfx_TickHover = tb_AnimTick;
     d2_RightHolding = 0;
-    d2_HoverX = d2_MouseX;
-    d2_HoverY = d2_MouseY;
+    d2_HoverX = d2_iMouseX;
+    d2_HoverY = gfx_MouseY_val;
   }
-  if (d2_RightHeldObj == -1) {
+  if (d2_RightHeldObjectVal == -1) {
     if (d2_HoverObj != -1 && dm_L.rhold != 0) {
-      d2_RightHeldObj = d2_HoverObj;
-      d2_HoverX = d2_MouseX;
-      d2_HoverY = d2_MouseY;
+      d2_RightHeldObjectVal = d2_HoverObj;
+      d2_HoverX = d2_iMouseX;
+      d2_HoverY = gfx_MouseY_val;
       d2_RightHolding = 1;
       goto held;
     }
   } else if (d2_RightHolding != 0) {
   held:
     if (dm_L.rhold == 0) {
-      d2_RightHeldObj = -1;
-      d2_HoverTick = tb_AnimTick;
-      d2_HoverX = d2_MouseX;
-      d2_HoverY = d2_MouseY;
+      d2_RightHeldObjectVal = -1;
+      gfx_TickHover = tb_AnimTick;
+      d2_HoverX = d2_iMouseX;
+      d2_HoverY = gfx_MouseY_val;
       d2_RightHolding = 0;
       di_ClearEvents(0x10);
     }
   }
-  d2_PrevHoverObj = d2_HoverObj;
-  d2_LastMouseX = d2_MouseX;
-  d2_LastMouseY = d2_MouseY;
+  d2_HoverPrevObj = d2_HoverObj;
+  d2_TailXMouse = d2_iMouseX;
+  d2_YLastMouse = gfx_MouseY_val;
   if (d2_CurrentFont != -1)
     saved = d2_CurrentFont;
   for (i = 0; i < 0x60; i++) {
@@ -271,7 +271,7 @@ void d2_UpdateHoverScroll(void) {
   if (saved != -1)
     d2_SetFont(saved);
 }
-/* 0x477320, creates the surfaces of the item list: one 64x64 (d2_ItemListSurf64), three 128x128 and one 256x256
+/* 0x477320, creates the surfaces of the item list: one 64x64 (d2_SurfListItem64), three 128x128 and one 256x256
    slot (keys -1, empty); resets the pointer picture, the text cursor offset (-7 when the cursor picture is the
    extra symbols') and the six held pointer items */
 
@@ -285,7 +285,7 @@ void d2_CreateItemListSurfaces(void) {
   memset(&desc, 0, sizeof desc);
   desc.w = 0x40;
   desc.h = 0x40;
-  d2_ItemListSurf64 = d2_MakeSurface(&desc, 1);
+  d2_SurfListItem64 = d2_MakeSurface(&desc, 1);
   for (i = 0; i < 3; i++) {
     memset(&desc, 0, sizeof desc);
     d2_ItemListSurf128[i].key0 = -1;
@@ -295,11 +295,11 @@ void d2_CreateItemListSurfaces(void) {
     d2_ItemListSurf128[i].surf = d2_MakeSurface(&desc, 3);
   }
   memset(&desc, 0, sizeof desc);
-  d2_ItemListSurf256.key0 = -1;
-  d2_ItemListSurf256.key1 = -1;
+  d2_ItemListSurf256Data.key0 = -1;
+  d2_ItemListSurf256Data.key1 = -1;
   desc.w = 0x100;
   desc.h = 0x100;
-  d2_ItemListSurf256.surf = d2_MakeSurface(&desc, 3);
+  d2_ItemListSurf256Data.surf = d2_MakeSurface(&desc, 3);
   for (i = 0; i < 6; i++) {
     d2_ItemsPointer[i].id = -1;
     d2_ItemsPointer[i].amount = 0;
@@ -310,9 +310,9 @@ void d2_CreateItemListSurfaces(void) {
 void d2_FreeItemListSurfaces(void) {
   int i;
 
-  if (d2_ItemListSurf64 != 0) {
-    d2_FreeSurface(d2_ItemListSurf64);
-    d2_ItemListSurf64 = 0;
+  if (d2_SurfListItem64 != 0) {
+    d2_FreeSurface(d2_SurfListItem64);
+    d2_SurfListItem64 = 0;
   }
   for (i = 0; i < 3; i++) {
     if (d2_ItemListSurf128[i].surf != 0) {
@@ -322,10 +322,10 @@ void d2_FreeItemListSurfaces(void) {
       d2_ItemListSurf128[i].key1 = -1;
     }
   }
-  d2_FreeSurface(d2_ItemListSurf256.surf);
-  d2_ItemListSurf256.key0 = -1;
-  d2_ItemListSurf256.key1 = -1;
-  d2_ItemListSurf256.surf = 0;
+  d2_FreeSurface(d2_ItemListSurf256Data.surf);
+  d2_ItemListSurf256Data.key0 = -1;
+  d2_ItemListSurf256Data.key1 = -1;
+  d2_ItemListSurf256Data.surf = 0;
 }
 /* 0x4774a0, sets the value of a number input from the mouse drag (val at y0, now at y1) */
 
@@ -357,8 +357,8 @@ void d2_EndInputEdit(void) {
     d2_FocusedInput = 0;
     if (d2_LimitsChanged != -1) {
       d2_LimitsChanged = -1;
-      di_MaxY = d2_SavedMaxY;
-      di_MinY = d2_SavedMinY;
+      di_MaxY = d2_SavedMaxYVal;
+      di_MinY = d2_YSavedMin;
     }
   }
 }
@@ -366,8 +366,8 @@ void d2_EndInputEdit(void) {
 #define FOCUS_SET                                                              \
   d2_Objs_ptr[D2CUR->obj].highlighted = 1;                                         \
   d2_InputDragOffsetY = di_MaxY - y;                                           \
-  d2_InputDragValue = D2CUR->value;                                            \
-  d2_InputDragReleased = 0;
+  d2_DragValueInput = D2CUR->value;                                            \
+  d2_ReleasedDragInput = 0;
 
 /* 0x477590, keyboard input of the input field being edited */
 void d2_InputKey(void) {
@@ -410,12 +410,12 @@ void d2_InputKey(void) {
   case 0xf:
     w = d2_Objs_ptr[D2CUR->obj].win;
     if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0) {
-      if (d2_FocusObjIndex >= w->nobjs - 1)
-        d2_FocusObjIndex = -1;
-      for (i = d2_FocusObjIndex + 1; i < w->nobjs; i++) {
+      if (gfx_FocusObjIdx >= w->nobjs - 1)
+        gfx_FocusObjIdx = -1;
+      for (i = gfx_FocusObjIdx + 1; i < w->nobjs; i++) {
         if (d2_Objs_ptr[w->objs[i]].type == 0x41 &&
             d2_Objs_ptr[w->objs[i]].disabled == 0) {
-          d2_FocusObjIndex = i;
+          gfx_FocusObjIdx = i;
           d2_Objs_ptr[D2CUR->obj].highlighted = 0;
           d2_FocusedInput = (D2INPUT *)d2_Objs_ptr[w->objs[i]].data;
           FOCUS_SET
@@ -423,12 +423,12 @@ void d2_InputKey(void) {
         }
       }
     } else {
-      if (d2_FocusObjIndex == 0)
-        d2_FocusObjIndex = w->nobjs;
-      for (i = d2_FocusObjIndex - 1; i >= 0; i--) {
+      if (gfx_FocusObjIdx == 0)
+        gfx_FocusObjIdx = w->nobjs;
+      for (i = gfx_FocusObjIdx - 1; i >= 0; i--) {
         if (d2_Objs_ptr[w->objs[i]].type == 0x41 &&
             d2_Objs_ptr[w->objs[i]].disabled == 0) {
-          d2_FocusObjIndex = i;
+          gfx_FocusObjIdx = i;
           d2_Objs_ptr[D2CUR->obj].highlighted = 0;
           d2_FocusedInput = (D2INPUT *)d2_Objs_ptr[w->objs[i]].data;
           FOCUS_SET
@@ -441,13 +441,13 @@ void d2_InputKey(void) {
       d2_TextCursorSprite = -1;
     }
     if ((D2CUR->flags & 1) != 0) {
-      d2_TextCursorX = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
-      d2_TextCursorY = D2CUR->y;
+      d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
+      d2_TxtCursorY_idx = D2CUR->y;
       if (d2_TextCursorSprite == -1)
         d2_TextCursorSprite = d2_CreatePicObj(
-            d2_TextCursorX, d2_TextCursorY - 7, d2_ExtraSymbolsPic + 8);
+            d2_XCursorText, d2_TxtCursorY_idx - 7, d2_ExtraSymbolsPic + 8);
       else
-        d2_MoveObj(d2_TextCursorX, d2_TextCursorY - 7, d2_TextCursorSprite);
+        d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
     }
     dii_Last = 0;
     break;
@@ -464,7 +464,7 @@ void d2_InputKey(void) {
     else
       max = D2CUR->ndigits;
     if (len < max &&
-        (D2CUR->maxw == 0 || d2_TextCursorX <= D2CUR->x + D2CUR->maxw)) {
+        (D2CUR->maxw == 0 || d2_XCursorText <= D2CUR->x + D2CUR->maxw)) {
       if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0)
         D2CUR->text[len] = kb_FindKey(0, 0, 0, dii_Last);
       else
@@ -477,9 +477,9 @@ void d2_InputKey(void) {
   if (d2_FocusedInput != 0) {
     if (D2CUR->flags & 2)
       D2CUR->value = atoi(D2CUR->text);
-    d2_TextCursorX = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
+    d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
     if (d2_TextCursorSprite != -1)
-      d2_MoveObj(d2_TextCursorX, d2_TextCursorY - 7, d2_TextCursorSprite);
+      d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
   }
 }
 /* 0x477a70, mouse drag on a number input */
@@ -495,8 +495,8 @@ void d2_DragInput(void) {
       if (d2_DragActive == 0) {
         step = d2_InputStep(D2CUR);
         d2_DragActive = 1;
-        d2_SavedMaxY = di_MaxY;
-        d2_SavedMinY = di_MinY;
+        d2_SavedMaxYVal = di_MaxY;
+        d2_YSavedMin = di_MinY;
         d2_DragStartValue = D2CUR->value;
         d2_DragStartX = dm_L.x;
         d2_DragStartY = dm_L.y;
@@ -626,8 +626,8 @@ int d2_UpdateInput(void) {
   if (d2_DragActive != 0 && dm_L.lextra == 0 &&
       (dm_L.ldown == 0 || d2_FocusedInput == 0 || (D2CUR->flags & 2) == 0)) {
     d2_DragActive = 0;
-    di_MaxY = d2_SavedMaxY;
-    di_MinY = d2_SavedMinY;
+    di_MaxY = d2_SavedMaxYVal;
+    di_MinY = d2_YSavedMin;
     d2_EndInputEdit();
   }
   y = dm_L.y;
@@ -654,8 +654,8 @@ int d2_UpdateInput(void) {
         d2_FocusedInput = p;
         d2_Objs_ptr[p->obj].highlighted = 1;
         d2_InputDragOffsetY = di_MaxY - y;
-        d2_InputDragValue = p->value;
-        d2_InputDragReleased = 0;
+        d2_DragValueInput = p->value;
+        d2_ReleasedDragInput = 0;
         w = d2_Objs_ptr[D2CUR->obj].win;
         i = 0;
         if (w != 0) {
@@ -663,7 +663,7 @@ int d2_UpdateInput(void) {
             if (i >= w->nobjs)
               break;
             if (w->objs[i] == p->obj)
-              d2_FocusObjIndex = i;
+              gfx_FocusObjIdx = i;
             i++;
           }
         }
@@ -674,14 +674,14 @@ int d2_UpdateInput(void) {
           }
         }
         if (D2CUR->flags & 1) {
-          d2_TextCursorX = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
-          d2_TextCursorY = D2CUR->y;
+          d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
+          d2_TxtCursorY_idx = D2CUR->y;
           if (d2_TextCursorSprite == -1) {
             d2_TextCursorSprite = d2_CreatePicObj(
-                d2_TextCursorX, d2_TextCursorY - d2_TextCursorOffset,
+                d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                 d2_TextCursorPic);
           } else {
-            d2_MoveObj(d2_TextCursorX, d2_TextCursorY - d2_TextCursorOffset,
+            d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                        d2_TextCursorSprite);
           }
         } else {
@@ -724,7 +724,7 @@ int d2_UpdateInput(void) {
   }
   if (d2_FocusedInput != 0) {
     if (dm_L.ldown == 0) {
-      d2_InputDragReleased = 1;
+      d2_ReleasedDragInput = 1;
       dm_L.lclick = 0;
     }
     d2_InputKey();
@@ -763,7 +763,7 @@ void d2_FocusInput(int obj) {
         if (i >= w->nobjs)
           break;
         if (w->objs[i] == in->obj)
-          d2_FocusObjIndex = i;
+          gfx_FocusObjIdx = i;
         i++;
       }
     }
@@ -775,14 +775,14 @@ void d2_FocusInput(int obj) {
     if ((D2CUR->flags & 2) != 0 && D2CUR->maxval != 0)
       D2CUR->value = 1;
     if ((D2CUR->flags & 1) != 0) {
-      d2_TextCursorX = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
-      d2_TextCursorY = D2CUR->y;
+      d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
+      d2_TxtCursorY_idx = D2CUR->y;
       if (d2_TextCursorSprite == -1)
         d2_TextCursorSprite = d2_CreatePicObj(
-            d2_TextCursorX, d2_TextCursorY - d2_TextCursorOffset,
+            d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
             d2_TextCursorPic);
       else
-        d2_MoveObj(d2_TextCursorX, d2_TextCursorY - d2_TextCursorOffset,
+        d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                    d2_TextCursorSprite);
     } else if (d2_TextCursorSprite != -1) {
       d2_RemoveObj(d2_TextCursorSprite);
@@ -801,15 +801,15 @@ void d2_MouseUpdate(void) {
   int i, j, m, found, win, line;
   short mx, my;
 
-  d2_HoverObj = d2_HitTest(d2_MouseX, d2_MouseY);
+  d2_HoverObj = d2_HitTest(d2_iMouseX, gfx_MouseY_val);
   d2_UpdateInput();
   if (d2_PointerWin != -1) {
     d2_HitWindow = d2_PointerWin;
-    d2_PointerObjSlot = -1;
+    d2_PointerSlotObj = -1;
     w = &d2_WinsTbl[d2_PointerWin];
     for (i = 0; i < w->nobjs; i++) {
       if (w->objs[i] == d2_PointerObj) {
-        d2_PointerObjSlot = i;
+        d2_PointerSlotObj = i;
         break;
       }
     }
@@ -822,14 +822,14 @@ void d2_MouseUpdate(void) {
         ((o = &d2_Objs_ptr[d2_PointerObj])->checkable != 0 ||
          o->interactive != 0) &&
         o->type != 0x45) {
-      d2_ClickedId = d2_HoverObj;
+      d2_ClickId = d2_HoverObj;
       di_GuiClick = 1;
       c = o->buf;
       if (c != 0) {
         if (c->shown != 0 && c->loaded == 0)
-          d2_ClickedForm = c->id;
+          gfx_ClickedForm = c->id;
       } else {
-        d2_ClickedForm = -1;
+        gfx_ClickedForm = -1;
       }
       if (o->checkable != 0) {
         o->checked ^= 1;
@@ -859,23 +859,23 @@ void d2_MouseUpdate(void) {
           }
         }
       }
-      if (d2_ClickedId != d2_LastClickedId)
-        d2_LastClickedId = d2_ClickedId;
-      d2_ClickedSlot = d2_PointerObjSlot;
+      if (d2_ClickId != d2_LastClickedId)
+        d2_LastClickedId = d2_ClickId;
+      d2_ClickSlot = d2_PointerSlotObj;
     }
     if (d2_PointerObj != -1)
-      d2_ClickedObj = &d2_Objs_ptr[d2_PointerObj];
+      d2_ClickObj = &d2_Objs_ptr[d2_PointerObj];
   } else {
-    d2_ClickedId = -1;
-    d2_ClickedObj = 0;
-    d2_ClickedSlot = -1;
+    d2_ClickId = -1;
+    d2_ClickObj = 0;
+    d2_ClickSlot = -1;
   }
-  my = d2_MouseY;
-  mx = d2_MouseX;
+  my = gfx_MouseY_val;
+  mx = d2_iMouseX;
   d2_HitClicked = -1;
   d2_HitUnderPointer = -1;
   for (i = 0; i < 0x20; i++) {
-    h = &d2_HitRects[i];
+    h = &d2_RectsPressed[i];
     if (!(mx < h->x || mx > h->x + h->w || my < h->y || my > h->y + h->h ||
           h->used == 0)) {
       d2_HitUnderPointer = i;
@@ -898,11 +898,11 @@ void d2_MouseUpdate(void) {
     }
   }
 }
-/* 0x478870, copies a string to d2_CaptionCopy */
+/* 0x478870, copies a string to d2_TitleCopyArr */
 
 void d2_CopyCaption(char *s) {
   char c;
-  int off = (int)d2_CaptionCopy - (int)s;
+  int off = (int)d2_TitleCopyArr - (int)s;
 
   do {
     c = *s;
@@ -914,13 +914,13 @@ void d2_CopyCaption(char *s) {
 
 int d2_AddHitRect(int x, int y, int w, int h, int user) {
   D2HIT *p;
-  int i = d2_HitCount + 1;
+  int i = d2_HitNum_cnt + 1;
 
-  d2_HitCount = i;
+  d2_HitNum_cnt = i;
   d2_HitUnderPointer = i;
   if (i > 0x40)
     return 0;
-  p = &d2_HitRects[i];
+  p = &d2_RectsPressed[i];
   p->x = x;
   p->y = y;
   p->w = w;
@@ -932,46 +932,46 @@ int d2_AddHitRect(int x, int y, int w, int h, int user) {
 /* 0x4788f0, removes hit rectangle i */
 
 void d2_RemoveHitRect(int i) {
-  if (d2_HitCount >= 1 && i >= 0) {
-    memset(&d2_HitRects[i], 0, sizeof(D2HIT));
-    d2_HitCount--;
+  if (d2_HitNum_cnt >= 1 && i >= 0) {
+    memset(&d2_RectsPressed[i], 0, sizeof(D2HIT));
+    d2_HitNum_cnt--;
   }
 }
 
 /* dcp unit split: the declarations that moved to surface (copies: drop what gfx does not use) */
 #line 1 "D:\\develop\\Units\\d2.v1\\GFX.C"
 
-short d2_LastMouseX;     /* 0xf8a650 */
-short d2_LastMouseY;     /* 0xf8a652 */
-int d2_HoverTick;        /* 0xf8a654 */
-int d2_FocusObjIndex;    /* 0xf8a658 */
-int d2_ClickedSlot;      /* 0xf8a65c */
+short d2_TailXMouse;     /* 0xf8a650 */
+short d2_YLastMouse;     /* 0xf8a652 */
+int gfx_TickHover;        /* 0xf8a654 */
+int gfx_FocusObjIdx;    /* 0xf8a658 */
+int d2_ClickSlot;      /* 0xf8a65c */
 int d2_InputDragOffsetY; /* 0xf8a660 */
-int d2_SavedMaxY;        /* 0xf8a664 */
-int d2_SavedMinY;        /* 0xf8a66c */
-D2OBJ *d2_ClickedObj;    /* 0xf8a670 */
-D2HIT d2_HitRects
+int d2_SavedMaxYVal;        /* 0xf8a664 */
+int d2_YSavedMin;        /* 0xf8a66c */
+D2OBJ *d2_ClickObj;    /* 0xf8a670 */
+D2HIT d2_RectsPressed
     [0x40]; /* 0xf8a680 (d2_AddHitRect allows i = 0x40, one past: the original's latent overrun) */
-int d2_PointerObjSlot;        /* 0xf8aa80 */
-int d2_HitCount;              /* 0xf8aa84 */
-D2SLOT d2_ItemListSurf256;    /* 0xf8aa90 */
+int d2_PointerSlotObj;        /* 0xf8aa80 */
+int d2_HitNum_cnt;              /* 0xf8aa84 */
+D2SLOT d2_ItemListSurf256Data;    /* 0xf8aa90 */
 int d2_LastClickedId;         /* 0xf8aa9c */
 D2SLOT d2_ItemListSurf128[3]; /* 0xf8aaa0 */
-int d2_ClickedForm;           /* 0xf8aac4 */
-int d2_RightHeldObj;          /* 0xf8aac8 */
+int gfx_ClickedForm;           /* 0xf8aac4 */
+int d2_RightHeldObjectVal;          /* 0xf8aac8 */
 int d2_HoverObj;              /* 0xf8aacc */
-int d2_TextCursorX;           /* 0xf8aad4 */
-int d2_TextCursorY;           /* 0xf8aad8 */
-void *d2_ItemListSurf64;      /* 0xf8aadc */
-int d2_InputDragValue;        /* 0xf8ab60 */
-int d2_PrevHoverObj;          /* 0xf8ab64 */
-int d2_InputDragReleased;     /* 0xf8ab68 */
-int d2_ClickedId;             /* 0xf8a668 */
-short d2_MouseX;              /* 0xf8a674, mouse x */
-short d2_MouseY;              /* 0xf8a676, mouse y */
+int d2_XCursorText;           /* 0xf8aad4 */
+int d2_TxtCursorY_idx;           /* 0xf8aad8 */
+void *d2_SurfListItem64;      /* 0xf8aadc */
+int d2_DragValueInput;        /* 0xf8ab60 */
+int d2_HoverPrevObj;          /* 0xf8ab64 */
+int d2_ReleasedDragInput;     /* 0xf8ab68 */
+int d2_ClickId;             /* 0xf8a668 */
+short d2_iMouseX;              /* 0xf8a674, mouse x */
+short gfx_MouseY_val;              /* 0xf8a676, mouse y */
 int d2_HitWindow;             /* 0xf8aad0 */
-char d2_CaptionCopy
-    [0x80]; /* 0xf8aae0, the d2 caption / status text buffer (gfx.h's d2_CaptionCopy, 0x80 bytes up to d2_InputDragValue at 0xf8ab60) */
+char d2_TitleCopyArr
+    [0x80]; /* 0xf8aae0, the d2 caption / status text buffer (gfx.h's d2_TitleCopyArr, 0x80 bytes up to d2_DragValueInput at 0xf8ab60) */
 int d2_PointerSprite = -1;    /* 0x5febc8, sprite of the pointer, -1: none */
 int d2_TextCursorOffset = -7; /* 0x5febcc, -7 or 0 */
 int d2_HitClicked = -1;       /* 0x5febd0 */

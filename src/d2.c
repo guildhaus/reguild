@@ -1121,7 +1121,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
         if (w->buf && w->buf->loaded)
           mx = d2_PointerXVal;
         else
-          mx = d2_MouseX;
+          mx = d2_iMouseX;
         if (mx >= w->x && mx < spr6->w + w->x)
           hilo = 1;
         else if (mx >= w->w - spr6->w + w->x && mx < w->w + w->x)
@@ -1235,7 +1235,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
         if (w->buf && w->buf->loaded)
           my = d2_PtrYVal;
         else
-          my = d2_MouseY;
+          my = gfx_MouseY_val;
         if (my >= w->y && my < spr6->h + w->y)
           hilo = 1;
         else if (my >= w->h - spr6->h + w->y && my < w->h + w->y)
@@ -1594,11 +1594,11 @@ void d2_MenuNavigate(menu) int menu;
       o = &d2_Objs_ptr[id];
       if (o->type == 9)
         if ((signed char)o->style & 0x10)
-          d2_ClickedId = 1;
+          d2_ClickId = 1;
         else
-          d2_ClickedId = 0;
+          d2_ClickId = 0;
       else
-        d2_ClickedId = o->pic;
+        d2_ClickId = o->pic;
     }
   } else {
     if (d2_arRadios[menu].sel != -1)
@@ -5760,7 +5760,7 @@ void d2_FreeFades(void) {
 /* 0x476b70, clears the pending input state */
 
 void d2_ClearInput(void) {
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   di_ClearButtons();
   dii_Last = 0;
 }

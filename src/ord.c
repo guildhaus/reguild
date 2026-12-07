@@ -1760,7 +1760,7 @@ int ord_PrivilegeDialog(char *text, int mode, int arg) {
   d2_CentreViewWindows(v);
   d2_SetForm(v, 1);
   io_PrintText((intptr_t)text);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   while (sv_RunFrame(ord_PrivilegeDialog, arg) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;

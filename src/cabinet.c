@@ -300,7 +300,7 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
   i = io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_CMD);
   btnPay = d2_GetWinObj(win, 3, i);
   btnLeave = d2_GetWinObj(win, 3, i + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     int amount;
 
@@ -313,7 +313,7 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
     io_PrintText(TXT_MN_SPIONE_AUSSCHALTEN_ACTION + 1, amount);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == btnPay) {
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], amount, ai_OwnPlayer) !=
                 0 &&
@@ -424,7 +424,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
   k = io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_CMD);
   btnPay = d2_GetWinObj(win, 3, k);
   btnLeave = d2_GetWinObj(win, 3, k + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     AIMSG msg;
 
@@ -436,7 +436,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
     io_PrintText(TXT_MN_BEWEISE_FAELSCHEN_ACTION + 1, amt[i], cost[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == btnPay) {
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost[i], ai_OwnPlayer) !=
                 0 &&
@@ -548,7 +548,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
   k = io_PrintText(TXT_MN_VERGIFTEN_CMD);
   btnPay = d2_GetWinObj(win, 3, k);
   btnLeave = d2_GetWinObj(win, 3, k + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     AIMSG msg;
 
@@ -560,7 +560,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
     io_PrintText(TXT_MN_VERGIFTEN_ACTION + 1, amt[i]);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == btnPay) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], amt[i]) == 1 &&
             ai_CanSpyOn(rec) != 0) {
@@ -658,13 +658,13 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
   k = io_PrintText(TXT_MN_SCHLEICHENDE_LAEHMUNG_CMD);
   btnPay = d2_GetWinObj(win, 2, k);
   btnLeave = d2_GetWinObj(win, 2, k + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     AIMSG msg;
 
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == btnPay) {
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) !=
                 0 &&
@@ -820,7 +820,7 @@ void ai_UnlockRoomWindow(AIBLD *rec, AIOBJ *room) {
   do {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == btnPay) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], price) == 1) {
           zero = 0;

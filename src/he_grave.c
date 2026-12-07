@@ -911,9 +911,9 @@ void he_RunPlunderOffer(AIJOB *e) {
       e->stage = 0;
       return;
     }
-    if (d2_ClickedForm != e->slot->win)
+    if (gfx_ClickedForm != e->slot->win)
       return;
-    id = d2_ClickedId;
+    id = d2_ClickId;
     if (id == -1)
       return;
     if (id == 0) {
@@ -1775,9 +1775,9 @@ void he_RunGraveLease(AIJOB *ev) {
       ev->stage = 0;
       return;
     }
-    if (d2_ClickedForm != ev->slot->win)
+    if (gfx_ClickedForm != ev->slot->win)
       return;
-    id = d2_ClickedId;
+    id = d2_ClickId;
     if (id == -1)
       return;
     if (id == 0) {

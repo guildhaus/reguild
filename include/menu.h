@@ -301,7 +301,7 @@ extern unsigned char
 extern int
     d2_PointerObj; /* 0x5fe710, rt.h: the object the pointer clicked (-1: none) */
 extern int
-    d2_ClickedId; /* 0xf8a668, d2.h / rt.h: the id the pointer click selected
+    d2_ClickId; /* 0xf8a668, d2.h / rt.h: the id the pointer click selected
                      (0 / 1 = the button answers, -1: no click yet) */
 
 /* The text-pointer slots of the menu buttons (the text system fills them at run time; main.c passes the

@@ -258,12 +258,12 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     hire = buttons[0];
     back = buttons[1];
   }
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     d2_SetObjEnabled(hire, d2_arRadios[w.group].sel != -1 && i != 0 ? 1 : 0);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == hire) {
         for (j = 0; j < 3; j++)
           if (d2_arRadios[w.group].sel == j &&
@@ -360,7 +360,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   rec = obj->ahm;
   lastState = ahm_ResearchState(obj, &a, &f, 0);
   lastClock = d3_Time;
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   w.form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry2");
   d2_SetPointerSprite(0, 0);
   d2_CentreViewWindows(w.form);
@@ -469,7 +469,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == w.start) {
         for (j = 0; j < 6; j++) {
           if (d2_arRadios[w.group].sel == j) {
@@ -590,7 +590,7 @@ void ai_AlchemistWindow(AIBLD *obj) {
     io_PrintText((intptr_t)"%s",
                  txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT]);
   }
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   memset(&w, 0xff, sizeof(w));
   w.form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry3");
   d2_SetPointerSprite(0, 0);
@@ -741,7 +741,7 @@ void ai_AlchemistWindow(AIBLD *obj) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       for (j = 0, pb = w.bars; j < 4; j++, pb++) {
         if (*pb == d2_PointerObj) {
           d2_SetViewEnabled(w.form, 0);
@@ -800,11 +800,11 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
   t1 = d2_GetWinObj(win, 2, a);
   t2 = d2_GetWinObj(win, 2, a + 1);
   d2_SetObjEnabled(t1, ok);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   for (;;) {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == t1) {
         AIMSG msg;
 
@@ -871,7 +871,7 @@ int ai_AlchemistFundWindow(AIBLD *obj, AHMREC *rec) {
   v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_PRAEMIE + 1);
   ok = d2_GetWinObj(win, 2, v);
   cancel = d2_GetWinObj(win, 2, v + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     owner = ahm_OwnerChar(obj);
     if (!owner) {
@@ -882,7 +882,7 @@ int ai_AlchemistFundWindow(AIBLD *obj, AHMREC *rec) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ok) {
         v = gm_PlayerFactor(d2_GetObjValue(field), ai_OwnPlayer);
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], v, ai_OwnPlayer)) {
@@ -928,7 +928,7 @@ int ai_AlchemistRescheduleWindow(AIBLD *obj, AHMREC *rec) {
   v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN + 1);
   ok = d2_GetWinObj(win, 2, v);
   cancel = d2_GetWinObj(win, 2, v + 1);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     owner = ahm_OwnerChar(obj);
     if (!owner) {
@@ -939,7 +939,7 @@ int ai_AlchemistRescheduleWindow(AIBLD *obj, AHMREC *rec) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ok) {
         done = 1;
         ahm_RescheduleResearch(obj);

@@ -113,7 +113,7 @@ int lobby_Screen(void) {
     win = d2_OpenForm(0, 0, "misc\\Messagebox_NONE_PERGA");
     d2_CentreViewWindows(win);
     io_PrintText(TXT_NET_ERROR);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     while (dm_L.rup == 0 && dii_Last != 1) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
         continue;
@@ -175,7 +175,7 @@ int lobby_Screen(void) {
     win = d2_OpenForm(0, 0, "misc\\Messagebox_NONE_PERGA");
     d2_CentreViewWindows(win);
     io_PrintText(TXT_NET_ERROR);
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     while (dm_L.rup == 0 && dii_Last != 1) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
         continue;
@@ -203,7 +203,7 @@ int lobby_Screen(void) {
   d2_Inputs_arr[d2_Objs_ptr[input].input].flags |= 0x200;
   d2_Inputs_arr[d2_Objs_ptr[input].input].w = 0x26c;
   d2_Inputs_arr[d2_Objs_ptr[input].input].maxw = 0x26c;
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (state == 0) {
       if (d2_FocusedInput != 0)
@@ -228,7 +228,7 @@ int lobby_Screen(void) {
       sv_PopRequest = 1;
     } else if (cm_LobbyAllReady() != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == lobby_LeaveButton) {
         slot = cm_LobbyLeave();
         while (cm_GetSlotState(slot) == 0)
@@ -287,7 +287,7 @@ int lobby_Screen(void) {
         }
       }
     }
-    d2_ClickedId = -1;
+    d2_ClickId = -1;
     if (lobby_StatePtr[1] != 0) {
       if (cm_LobbyAllReady() != 0)
         sv_PopRequest = 1;
@@ -638,7 +638,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
         d2_Objs_ptr[coats[p->coat]].checked = 0;
       }
     }
-    if (dm_L.rup != 0 || (d2_ClickedId != -1 && d2_PointerObj == exitBtn) ||
+    if (dm_L.rup != 0 || (d2_ClickId != -1 && d2_PointerObj == exitBtn) ||
         dii_Last == 1) {
       /* back one step, or leave from the first */
       if (state == 0) {
@@ -678,7 +678,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       }
     } else if (state == 2) {
       d2_MenuNavigate(sexGroup);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == male) {
           init_PlayerProfileData.sex = 0;
           state = 3;
@@ -691,7 +691,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       }
     } else if (state == 3) {
       d2_MenuNavigate(faithGroup);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         if (d2_PointerObj == faith1) {
           init_PlayerProfileData.faith = 1;
           state = 4;
@@ -708,10 +708,10 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
         state = 5;
         redraw = 1;
       }
-      if (d2_ClickedId >= 0x59a && d2_ClickedId < 0x5a2) {
+      if (d2_ClickId >= 0x59a && d2_ClickId < 0x5a2) {
         /* a coat was clicked: clear the others */
         for (i = 0; i < 8; i++) {
-          if (&d2_Objs_ptr[coats[i]] != d2_ClickedObj) {
+          if (&d2_Objs_ptr[coats[i]] != d2_ClickObj) {
             d2_Objs_ptr[coats[i]].checked = 0;
             d2_Objs_ptr[coats[i]].highlighted = 0;
             d2_Objs_ptr[coats[i]].greyed = 1;
@@ -791,11 +791,11 @@ int lobby_ChooseProfession(int param) {
     d2_Objs_ptr[id].capfont = 0x56;
     d2_RadioAdd(obj, id);
   }
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   if (sv_RunFrame(lobby_ChooseProfession, param)) {
     do {
       d2_MenuNavigate(obj);
-      if (d2_ClickedId != -1) {
+      if (d2_ClickId != -1) {
         for (i = 0; i < 0xb; i++) {
           if (d2_PointerObj == ids[i + 0xb]) {
             init_PlayerProfileData.job = gm_TitleNumber(ids[i], 1);

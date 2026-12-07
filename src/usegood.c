@@ -370,7 +370,7 @@ void ai_UseObjPanel(char *text) {
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"%s", text);
   d2_SetPointerSprite(0, 0);
-  d2_ClickedId = -1;
+  d2_ClickId = -1;
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;

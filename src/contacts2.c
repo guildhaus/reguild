@@ -221,9 +221,9 @@ void ai_TailorChatWindow(AICHAR *req, int n) {
     d2_SetObjEnabled(obj, 0);
   pump = sv_RunFrame(ai_TailorChatWindow, 0x67fff);
   while (pump != 0) {
-    if (dm_L.rup != 0 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1 && d2_PointerObj == obj) {
+    if (d2_ClickId != -1 && d2_PointerObj == obj) {
       if (found != 0) {
         for (i = 0; i < count; i++)
           cm_SendProofExecuted(ids[i], ai_Chars[ai_PlayerId].netId);
@@ -441,7 +441,7 @@ void ai_BloodRevengeWindow(AIBLD *building) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], total) == 1) {
           AICHAR *av = rows[0].rec;
@@ -586,7 +586,7 @@ void ai_CurseWindow(AIBLD *building) {
                    (v > 1 ? v : 1) * 32000);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], v, ai_OwnPlayer) != 0) {
           char name[100];
@@ -711,7 +711,7 @@ void ai_CurseTargetWindow(AIBLD *building) {
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], cls) == 1) {
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -cls);
@@ -793,7 +793,7 @@ void ai_HomageWindow(AIBLD *building) {
                  target->id, value);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], value) == 1) {
           cm_SendSetField(ai_Chars[ai_PlayerId].netId, 0x1cc, 4, 0x20, 0);
@@ -846,7 +846,7 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
   do {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
-    } else if (d2_ClickedId != -1) {
+    } else if (d2_ClickId != -1) {
       if (d2_PointerObj == ids[0]) {
         count = 0;
         for (i = 0; i < 768 && count < 4; i++) {

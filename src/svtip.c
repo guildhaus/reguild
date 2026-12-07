@@ -287,7 +287,7 @@ float util_RandomF();
 int ai_DragWindow =
     -1; /* 0x62a8cc, the tooltip view the right-button tooltip handler 0x587e00 opens (-1 = none; sv.c reads it): the first of the .data block before ai_DragObj */
 int ai_DragObj =
-    -1; /* 0x62a8d0, the right-held d2 object (d2_RightHeldObj) whose tooltip ai_DragWindow shows, -1 = none */
+    -1; /* 0x62a8d0, the right-held d2 object (d2_RightHeldObjectVal) whose tooltip ai_DragWindow shows, -1 = none */
 int ai_DragViewWin =
     -1; /* 0x62a8d4, the first window of the tooltip view ai_DragWindow (d2_Views_jzo5[].wins[0]), -1 = none */
 struct D3OBJECT *ai_DragPicked =
@@ -301,7 +301,7 @@ int svg_UnreadBss =
 AIBOOKMARK ai_Bookmarks
     [11]; /* 0x6f5ec0, the function-key building bookmarks (ai_BookmarksInit sets the keys F1 .. F11) */
 
-/* 0x587e00, the right-button tooltip handler: while the right button holds a d2 object (d2_RightHeldObj) it shows
+/* 0x587e00, the right-button tooltip handler: while the right button holds a d2 object (d2_RightHeldObjectVal) it shows
    the tooltip view ai_DragWindow for it. Releasing the button (or a picked object losing the right button) closes
    the view and puts the pointer back in place. A newly picked world object (ai_PickedObject, with the right
    button held) shows the hovered item (sv_HoverItem) or, without one, the object's help tooltip. A new held
@@ -322,7 +322,7 @@ void ai_HandleItemDrag(void) {
   bkind = 0;
   ch = 0;
   sel = 0;
-  if ((d2_RightHeldObj == -1 && ai_DragObj != -1) ||
+  if ((d2_RightHeldObjectVal == -1 && ai_DragObj != -1) ||
       (ai_DragPicked != 0 && dm_L.rhold == 0 && ai_DragWindow != -1)) {
     d2_CloseView(ai_DragWindow);
     ai_DragPicked = 0;
@@ -333,7 +333,7 @@ void ai_HandleItemDrag(void) {
     sel = 0;  /* @original: a dead reset, stored to sel's frame slot (still 0 here) */
     /* clang-format on */
     di_Absolute = 1;
-    di_SetMousePos(d2_MouseX, d2_MouseY);
+    di_SetMousePos(d2_iMouseX, gfx_MouseY_val);
   }
   if (ai_PickedObject != 0 && ai_DragPicked != ai_PickedObject &&
       dm_L.rhold != 0) {
@@ -346,7 +346,7 @@ void ai_HandleItemDrag(void) {
     ai_DragPicked = ai_PickedObject;
     ai_DragObj = -1;
   }
-  if (d2_RightHeldObj != -1 && d2_RightHeldObj != ai_DragObj) {
+  if (d2_RightHeldObjectVal != -1 && d2_RightHeldObjectVal != ai_DragObj) {
     user = d2_Objs_ptr[d2_PointerObj].user;
     if (user != 0) {
       if ((char *)user >= (char *)&ai_Chars[0] &&
@@ -382,10 +382,10 @@ void ai_HandleItemDrag(void) {
         item = (AIGOOD *)user - ai_Goods;
       }
     } else {
-      if (d2_RightHeldObj >= 0xdf && d2_RightHeldObj < 0x427)
-        item = d2_RightHeldObj - 0xdf;
-      else if (d2_RightHeldObj >= 0x427 && d2_RightHeldObj < 0x47f)
-        bkind = d2_RightHeldObj - 0x427;
+      if (d2_RightHeldObjectVal >= 0xdf && d2_RightHeldObjectVal < 0x427)
+        item = d2_RightHeldObjectVal - 0xdf;
+      else if (d2_RightHeldObjectVal >= 0x427 && d2_RightHeldObjectVal < 0x47f)
+        bkind = d2_RightHeldObjectVal - 0x427;
     }
     ai_DragPicked = 0;
   }
@@ -410,7 +410,7 @@ void ai_HandleItemDrag(void) {
       ai_DragWindow = ai_OpenCharTooltip(ch);
     }
     if (ai_DragWindow != -1) {
-      ai_DragObj = d2_RightHeldObj;
+      ai_DragObj = d2_RightHeldObjectVal;
       ai_DragViewWin = d2_Views_jzo5[ai_DragWindow].wins[0];
       if (dm_L.rhold != 0)
         di_Absolute = 0;
@@ -1154,7 +1154,7 @@ void ai_BookmarkWindow(void) {
     }
     if (dm_L.rup != 0 || dii_Last == 0x58 || dii_Last == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == buttons[1] && d2_arRadios[group].sel != -1) {
         ai_ClearBookmark(&ai_Bookmarks[d2_arRadios[group].sel]);
         rebuild = 1;

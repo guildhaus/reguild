@@ -375,7 +375,7 @@ void ai_OptionsGfxScreen(void) {
   while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
     if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
         apply = 1;
         sv_PopRequest = 1;
@@ -469,7 +469,7 @@ void ai_OptionsSfxScreen(void) {
   while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
     if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
         apply = 1;
         sv_PopRequest = 1;
@@ -601,7 +601,7 @@ void ai_OptionsGameScreen(void) {
   while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
     if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1) {
+    if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
         apply = 1;
         sv_PopRequest = 1;

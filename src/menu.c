@@ -200,7 +200,7 @@ int ai_FilePickWindow(unsigned mask, int flags, char *caption, char *dir,
         }
       }
     }
-    if (d2_ClickedId != -1 && d2_PointerObj == okBtn) {
+    if (d2_ClickId != -1 && d2_PointerObj == okBtn) {
       if (direct == 0)
         sprintf(out, "%s\\%s%s", dir, (char *)d2_GetObjValue(input), ext);
       sv_PopRequest = 1;
@@ -264,8 +264,8 @@ int ai_MessageBox(intptr_t text, int flags) {
     d2_MenuNavigate(list);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(win);
-    if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1) {
+    if (d2_ClickId != 0) {
+      if (d2_ClickId == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }

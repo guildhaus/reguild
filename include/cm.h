@@ -698,7 +698,7 @@ void d2_SetObjText(int obj, char *text);    /* 0x4734d0 */
 void d2_ScaleObject(int obj, int a);        /* 0x475e80 */
 void d2_AddPointerItem(int id, int amount); /* 0x476b90 */
 void d2_ClearPointerItems(void);            /* 0x476c70 */
-extern int d2_ClickedId;                    /* 0xf8a668 */
+extern int d2_ClickId;                    /* 0xf8a668 */
 extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
 extern D2OBJ *d2_Objs_ptr; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 
@@ -1181,7 +1181,7 @@ extern int cmscene_SavedGroupNo;  /* 0x92cac0 */
 extern char cm_SceneState[]; /* 0x92c600, 0x480 bytes of scene state */
 extern unsigned char d3_FogByDistance; /* 0x6334a5 */
 extern char
-    d2_CaptionCopy[0x80]; /* 0xf8aae0, the d2 caption / status text buffer */
+    d2_TitleCopyArr[0x80]; /* 0xf8aae0, the d2 caption / status text buffer */
 extern unsigned short cm_DisabledObjsArr[];  /* 0x92bee0 */
 void d2_SetPointerSprite(int a, int pic); /* 0x476f80 */
 
