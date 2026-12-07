@@ -7003,13 +7003,13 @@ void ob_HandleBepflanzung(AIBLD *bld) {
       /* the picked point from the camera's space into the world */
       x = hit & 0xffff;
       z = hit >> 16;
-      d3_MatTranspose(&d3_Camera->matrix, &m);
+      d3_MatTranspose(&d3_pCamera->matrix, &m);
       pos.x = m._11 * pick.x + m._21 * pick.y + m._31 * pick.z;
       pos.y = m._12 * pick.x + m._22 * pick.y + m._32 * pick.z;
       pos.z = m._13 * pick.x + m._23 * pick.y + m._33 * pick.z;
-      pos.x += d3_Camera->pos.x;
-      pos.y += d3_Camera->pos.y;
-      pos.z += d3_Camera->pos.z;
+      pos.x += d3_pCamera->pos.x;
+      pos.y += d3_pCamera->pos.y;
+      pos.z += d3_pCamera->pos.z;
       d3_SetObjectPos(model, &pos.v);
       if (d3_Terrain->types[d3_Terrain->size * z + x] == ground &&
           veg_Fits(plants, x, z, type->size))

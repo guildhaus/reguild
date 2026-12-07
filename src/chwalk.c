@@ -183,7 +183,7 @@ int ch_NextWaypoint(CHACTION *a, D3SM *h) {
 
   if (ch->contactSteps < 1 && (ch->kind & 1) &&
       (!ch->slot || !ch->slot->stopped) &&
-      (d3_DefaultScene == ch->scene || ch->scene == d3_Scenes)) {
+      (d3_DefaultScene == ch->scene || ch->scene == d3_Scenes_afa5)) {
     if (n = ch_FindNear300(ch, others)) {
       r = ch_GetNewPath(ch, n, others);
       if (r > 0) {
@@ -240,7 +240,7 @@ int ch_NextWaypoint(CHACTION *a, D3SM *h) {
         a->u.walk.path = 0;
       }
       if (a->u.walk.flags & CH_WALK_DEST) {
-        if (ch->scene == d3_Scenes && a->u.walk.retries > 4)
+        if (ch->scene == d3_Scenes_afa5 && a->u.walk.retries > 4)
           a->u.walk.flags &= ~CH_WALK_DEST;
         if (!d3_VecEqual(&ch->obj->pos, &a->u.walk.dest, 5.0f)) {
           a->u.walk.end.x = a->u.walk.dest.x;

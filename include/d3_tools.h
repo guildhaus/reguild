@@ -100,7 +100,7 @@ int d3t_FindFreeScene(
     void); /* 0x411bb0, the index of a scene slot that is neither loaded nor dirty, or -1 */
 int d3t_SceneIndex(
     struct D3SCENE *
-        scene); /* 0x411be0, the index of scene in d3_Scenes, -1 when it is not in the array */
+        scene); /* 0x411be0, the index of scene in d3_Scenes_afa5, -1 when it is not in the array */
 void d3t_UpdateCamera(
     void); /* 0x411c10, per frame: ends a finished camera move and keeps the sun rays on the */
 int d3t_GetHeightRange(

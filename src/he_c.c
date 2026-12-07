@@ -1068,7 +1068,7 @@ void he_TransportFromHome(AIJOB *e) {
   } else {
     ch = tr->sceneObj;
     if (ch != 0 && ch->actions == 0 &&
-        ((ch->scene == &d3_Scenes[0] &&
+        ((ch->scene == &d3_Scenes_afa5[0] &&
           d3_VecEqual(&ch->obj->pos, &t->transportLastPos, 100.0f) != 0) ||
          t->transportRounds > 6)) {
       if (gm_IsType10(to) == 0) {
@@ -1379,8 +1379,8 @@ void he_TransportHomeHome(AIJOB *e) {
                                 "dummy_TRANSPORTER_ENTRY");
     u = init_BuildingSceneUniverse(to);
     d3if_SelectScene(u, 1);
-    if (he_RandomTransporter(0) != 0 && d3_Scenes[u].hmap != 0 &&
-        d3_GetHeightAt(d3_Scenes[u].hmap, &pos.v, &px, &pz, &py) != 0)
+    if (he_RandomTransporter(0) != 0 && d3_Scenes_afa5[u].hmap != 0 &&
+        d3_GetHeightAt(d3_Scenes_afa5[u].hmap, &pos.v, &px, &pz, &py) != 0)
       cm_SendChrWalkTo(tr->objId, px, pz, u);
     cm_SendSetField(tr->objId, 0x13, 1, 0, 0x40);
     if (to->type == 0x47) {

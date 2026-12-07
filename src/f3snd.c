@@ -210,7 +210,7 @@ void snd_UpdateRain(void) {
     return;
   }
   w = 0;
-  f = d3_Camera->pos.y - d3t_GetMeanHeight(&d3_Camera->pos);
+  f = d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos);
   memcpy(&snd_TimeCopy, &ai_Time_rec, 14);
   if (d3t_Rain == 0 || (n = d3t_Rain->count) == 0) {
     SND_STOP(snd_RainHeavyFar);
@@ -356,7 +356,7 @@ void snd_UpdateAnimals(void) {
         snd_LocustsPerm = 0;
       }
     }
-    h = (2000.0f - d3_Camera->pos.y - d3t_GetMeanHeight(&d3_Camera->pos)) *
+    h = (2000.0f - d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos)) *
         0.0005f;
     if (d3t_Rain != 0)
       n = d3t_Rain->count;

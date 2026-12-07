@@ -47,7 +47,7 @@ char *d3io_StockFile(char *name, char *ext) {
 D3BGF *d3io_FindStock(char *name) {
   D3BGF *s;
 
-  for (s = d3_StockListStart.next; s != &d3_StockListEnd; s = s->next)
+  for (s = d3engine_ListStockStart.next; s != &d3_LstEndStock; s = s->next)
     if (!strnicmp(name, s->name, 0x3f))
       return s;
   return 0;
@@ -700,9 +700,9 @@ D3BGF *d3io_LoadObjectFile(char *name, char *file) {
         mem_Free(keep);
     }
     if (obj != 0) {
-      obj->prev = d3_StockListEnd.prev;
-      d3_StockListEnd.prev = obj;
-      obj->next = &d3_StockListEnd;
+      obj->prev = d3_LstEndStock.prev;
+      d3_LstEndStock.prev = obj;
+      obj->next = &d3_LstEndStock;
       obj->prev->next = obj;
     }
   }
@@ -825,7 +825,7 @@ D3PATH *d3_LoadObjectAnim(char *file, D3OBJECT *obj, char reload) {
   return p;
 }
 /* 0x44e4a0, loads an animation stream "animations/" + name and links it into the animation list, before its
-   end sentinel d3anim_Tail */
+   end sentinel d3anim_Last */
 
 D3ANIMDATA *d3_LoadAnimStream(char *name, char *file, char unk) {
   char buf[256];
@@ -840,9 +840,9 @@ D3ANIMDATA *d3_LoadAnimStream(char *name, char *file, char unk) {
   }
   a = d3_LoadBinaryAnimStream(buf, file, unk);
   if (a != 0) {
-    a->prev = d3anim_Tail.prev;
-    d3anim_Tail.prev = a;
-    a->next = &d3anim_Tail;
+    a->prev = d3anim_Last.prev;
+    d3anim_Last.prev = a;
+    a->next = &d3anim_Last;
     a->prev->next = a;
   }
   return a;

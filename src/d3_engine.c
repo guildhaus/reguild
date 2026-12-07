@@ -140,7 +140,7 @@ char d3_ForEachObject(D3SCENE *scene, D3OBJECT *obj, unsigned int mask,
     s->parHead = d3_ParHead;
     s->parTail = d3_ParTail;
   }
-  for (p = s->first; p && p != &d3_ObjEnd; p = p->next)
+  for (p = s->first; p && p != &d3engine_ObjEnd; p = p->next)
     if (!d3_ForEachObject(scene, p, mask, cb, ctx))
       return 0;
   return 1;
@@ -173,7 +173,7 @@ char d3_ForEachObject2(D3SCENE *scene, D3OBJECT *obj, unsigned int mask,
       s->parHead = d3_ParHead;
       s->parTail = d3_ParTail;
     }
-    for (p = s->first; p && p != &d3_ObjEnd; p = p->next)
+    for (p = s->first; p && p != &d3engine_ObjEnd; p = p->next)
       d3_ForEachObject2(scene, p, mask, cb);
   }
   return 1;
@@ -195,15 +195,15 @@ void d3_ProjectMesh(D3OBJECT *obj) {
       for (i = 0, v = obj->info->keys; i < n; i++, v++) {
         if (v->flags & 0x80) {
           rhw = 1.0f / v->z;
-          v->sx = d3_ScaleX * v->x * rhw + d3_CenterX;
-          v->sy = d3_ScaleY * v->y * rhw + d3_CenterY;
+          v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
+          v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
           v->color = v->specular;
           v->rhw = rhw;
           d3_Dist2 = (double)v->x * v->x + v->y * v->y + (double)v->z * v->z;
-          v->fog = (unsigned char)(d3_Dist2 > d3_FogStart2
+          v->fog = (unsigned char)(d3_Dist2 > d3e_FogBegin2
                                        ? 255.0 - min(255.0, (sqrt(d3_Dist2) -
-                                                             d3_FogStart) *
-                                                                d3_FogScale)
+                                                             d3_FogBegin_val) *
+                                                                d3_FogFactor)
                                        : 255.0);
         }
       }
@@ -211,8 +211,8 @@ void d3_ProjectMesh(D3OBJECT *obj) {
       for (i = 0, v = obj->info->keys; i < n; i++, v++) {
         if (v->flags & 0x80) {
           rhw = 1.0f / v->z;
-          v->sx = d3_ScaleX * v->x * rhw + d3_CenterX;
-          v->sy = d3_ScaleY * v->y * rhw + d3_CenterY;
+          v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
+          v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
           v->color = v->specular;
           v->rhw = rhw;
         }
@@ -233,8 +233,8 @@ void d3_ProjectMesh(D3OBJECT *obj) {
       if (v->flags & 0x80) {
         rhw = 1.0f / v->z;
         v->c.r = v->s.r >> 2;
-        v->sx = d3_ScaleX * v->x * rhw + d3_CenterX;
-        v->sy = d3_ScaleY * v->y * rhw + d3_CenterY;
+        v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
+        v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
         v->rhw = rhw;
       }
     }
@@ -254,8 +254,8 @@ void d3_ProjectMesh(D3OBJECT *obj) {
     }
   }
 }
-/* 0x4391d0, sets up the view frustum planes (d3_Planes), the corner directions (d3_Frustum) and the
-   plane lists of the 64 clip codes (d3_ClipInfo).
+/* 0x4391d0, sets up the view frustum planes (d3_Planes), the corner directions (d3engine_Frustum) and the
+   plane lists of the 64 clip codes (d3engine_ClipInfo_tbl).
    */
 
 void d3_SetupFrustum(void) {
@@ -277,7 +277,7 @@ void d3_SetupFrustum(void) {
   d3_Planes[3].x = 0.0f;
   d3_Planes[3].w = -2e-6f;
   rot.z = 0.0f;
-  d3_FovX = a = (float)(ta = atan2(d3_HalfW, d3_ScaleX));
+  d3_FovX_apu7 = a = (float)(ta = atan2(d3_WHalf, d3_ScaleXVal));
   /* @original: the casts stand in parentheses, ((float)c): each keeps its own x87 copy (fld st(0) / fstp
      for the cosines) and schedules the integer store of [3].z ahead of the fchs behind it */
   s = sin(ta);
@@ -285,9 +285,9 @@ void d3_SetupFrustum(void) {
   d3_Planes[0].x = ((float)c);
   d3_Planes[0].z = s;
   d3_Planes[1].x = -c;
-  tb = atan2(d3_HalfH, -d3_ScaleY);
+  tb = atan2(d3_HalfH_val, -d3e_ScaleY);
   d3_Planes[1].z = s;
-  d3_FovY = b = (float)tb;
+  d3e_FovYVar = b = (float)tb;
   s = sin(tb);
   c = cos(tb);
   d3_Planes[2].y = ((float)c);
@@ -298,43 +298,43 @@ void d3_SetupFrustum(void) {
   rot.x = nb;
   rot.y = na = -ta;
   d3_MatFromAngles(&rot, &m);
-  d3_Frustum[0].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
-  d3_Frustum[0].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
-  d3_Frustum[0].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
+  d3engine_Frustum[0].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
+  d3engine_Frustum[0].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
+  d3engine_Frustum[0].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
   rot.x = nb;
   rot.y = a;
   rot.z = 0.0f;
   d3_MatFromAngles(&rot, &m);
-  d3_Frustum[1].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
-  d3_Frustum[1].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
-  d3_Frustum[1].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
+  d3engine_Frustum[1].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
+  d3engine_Frustum[1].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
+  d3engine_Frustum[1].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
   rot.x = b;
   rot.y = na;
   rot.z = 0.0f;
   d3_MatFromAngles(&rot, &m);
-  d3_Frustum[2].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
-  d3_Frustum[2].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
-  d3_Frustum[2].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
+  d3engine_Frustum[2].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
+  d3engine_Frustum[2].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
+  d3engine_Frustum[2].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
   rot.x = b;
   rot.y = a;
   rot.z = 0.0f;
   d3_MatFromAngles(&rot, &m);
-  d3_Frustum[3].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
-  d3_Frustum[3].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
-  d3_Frustum[3].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
-  d3_Frustum[4].x = 0.0f;
-  d3_Frustum[4].y = 0.0f;
-  d3_Frustum[4].z = 1.0f;
+  d3engine_Frustum[3].x = 0.0f * m._11 + 0.0f * m._21 + m._31;
+  d3engine_Frustum[3].y = 0.0f * m._12 + 0.0f * m._22 + m._32;
+  d3engine_Frustum[3].z = 0.0f * m._13 + 0.0f * m._23 + m._33;
+  d3engine_Frustum[4].x = 0.0f;
+  d3engine_Frustum[4].y = 0.0f;
+  d3engine_Frustum[4].z = 1.0f;
   d3_Planes[4].x = 0.0f;
   d3_Planes[4].y = 0.0f;
   d3_Planes[4].z = 1.0f;
-  d3_Planes[4].w = d3_ZNear;
+  d3_Planes[4].w = d3_fZNear;
   d3_Planes[5].x = 0.0f;
   d3_Planes[5].y = 0.0f;
   d3_Planes[5].z = -1.0f;
-  d3_Planes[5].w = ((float)-d3_ZFar);
+  d3_Planes[5].w = ((float)-d3_flFarZ);
   for (i = 0; i < 64; i++) {
-    info = &d3_ClipInfo[i];
+    info = &d3engine_ClipInfo_tbl[i];
     n = 0;
     for (bits = i; bits > 0; bits >>= 1)
       if (bits & 1)
@@ -374,7 +374,7 @@ void d3_SetupFrustum(void) {
       info->plane[k].x = 0.0f;
       info->plane[k].y = 0.0f;
       info->plane[k].z = 1.0f;
-      info->plane[k].w = d3_ZNear;
+      info->plane[k].w = d3_fZNear;
       k++;
     }
     if (i & 0x20) {
@@ -411,8 +411,8 @@ unsigned char d3_ClipBox(void *box, float *zmin, float *zmax) {
     c.bottom =
         d3_Planes[3].x * v->x + d3_Planes[3].y * v->y + d3_Planes[3].z * v->z <
         d3_Planes[3].w;
-    c.znear = v->z < d3_ZNear;
-    c.zfar = v->z > d3_ZFar;
+    c.znear = v->z < d3_fZNear;
+    c.zfar = v->z > d3_flFarZ;
     any.raw |= c.raw;
     all.raw &= c.raw;
   }
@@ -426,11 +426,11 @@ unsigned char d3_ClipBox(void *box, float *zmin, float *zmax) {
     }
     if (zmin) {
       *zmin = mn;
-      d3_MinZ = min(d3_MinZ, mn);
+      d3_MinZ_val = min(d3_MinZ_val, mn);
     }
     if (zmax) {
       *zmax = mx;
-      d3_MaxZ = max(d3_MaxZ, mx);
+      d3_fZMax = max(d3_fZMax, mx);
     }
   }
   return any.raw;
@@ -508,9 +508,9 @@ void d3_ClipMesh(D3CLIP mask, D3VERTEX *v, int nverts, D3TRI *t, int ntris) {
       c->bottom =
           d3_Planes[3].z * v[i].z + d3_Planes[3].y * v[i].y < d3_Planes[3].w;
     if (mask.znear)
-      c->znear = v[i].z < d3_ZNear;
+      c->znear = v[i].z < d3_fZNear;
     if (mask.zfar)
-      c->zfar = v[i].z > d3_ZFar;
+      c->zfar = v[i].z > d3_flFarZ;
   }
   for (i = 0; i < ntris; i++) {
     t[i].flags = 0;
@@ -540,7 +540,7 @@ __inline void d3_FtoI2(float f, int *dst){
     /* clang-format on */
 }
 
-/* 0x439c90, clips the polygon in d3_ClipList[0] (d3_ClipIn vertices) at the planes of info
+/* 0x439c90, clips the polygon in d3_ClipLstArr[0] (d3_ClipIn vertices) at the planes of info
 (Sutherland-Hodgman); returns the vertex list of the result, d3_ClipOut vertices. */
 D3VERTEX **d3_ClipPoly(D3CLIPINFO *info) {
   D3VERTEX **in, **out;
@@ -557,15 +557,15 @@ D3VERTEX **d3_ClipPoly(D3CLIPINFO *info) {
   d3_ClipOut = 0;
   if (!((int)info->plane | info->n | (int)info))
     return 0;
-  pool = d3_ClipPool;
+  pool = d3_aClipPool;
   for (j = 0; j < info->n; j++) {
     d3_ClipOut = 0;
     p = &info->plane[j];
-    in = d3_ClipList[j & 1];
+    in = d3_ClipLstArr[j & 1];
     a = in[0];
     d0 = a->z * p->z + a->y * p->y + a->x * p->x;
     in[d3_ClipIn] = a;
-    out = d3_ClipList[(j - 1) & 1];
+    out = d3_ClipLstArr[(j - 1) & 1];
     ins = 1;
     if (!(d0 >= p->w))
       ins = 0;
@@ -613,7 +613,7 @@ D3VERTEX **d3_ClipPoly(D3CLIPINFO *info) {
     }
     d3_ClipIn = d3_ClipOut;
   }
-  return d3_ClipList[j & 1];
+  return d3_ClipLstArr[j & 1];
 }
 /* 0x43a000, the surface (level of detail) to draw: from the distance to the camera, or fixed by
    flags bits 4-5. */
@@ -626,16 +626,16 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
   int n, lod;
 
   if (m && m->nsurf > 0) {
-    if (!(obj->flags & 0x30) && d3_Camera) {
+    if (!(obj->flags & 0x30) && d3_pCamera) {
       d.x = obj->pos.x;
       d.y = obj->pos.y;
       d.z = obj->pos.z;
-      d.x -= d3_Camera->pos.x;
-      d.y -= d3_Camera->pos.y;
-      d.z -= d3_Camera->pos.z;
+      d.x -= d3_pCamera->pos.x;
+      d.y -= d3_pCamera->pos.y;
+      d.z -= d3_pCamera->pos.z;
       n = obj->material->nsurf;
       fn = (float)n;
-      f = ((float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * fn) * d3_InvZFar;
+      f = ((float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * fn) * d3_flInvFarZ;
       if ((int)f >= n)
         f = fn - 1.0f;
       else if (f < 0.0f)
@@ -675,8 +675,8 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
   s = d3_SelectSurf(obj);
   if (s) {
     m = obj->material;
-    d3_TriCount += s->ntris;
-    d3_VertCount += s->nkeys;
+    d3_TriCnt_val += s->ntris;
+    d3_VertexCount += s->nkeys;
     obj->bits.b4 = 0;
     dirty = (obj->bits.dirty);
     obj->bits.drawDirty = dirty;
@@ -684,10 +684,10 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
     if (m->frameStamp == d3_FrameCount)
       m->flags |= 0x40;
     else if (dirty || obj->bits.reclip)
-      m->flags = d3_ClipObject(obj, s, d3_Camera);
+      m->flags = d3_ClipObject(obj, s, d3_pCamera);
     clip.raw = (m->flags);
     if (!(clip.raw & 0x40)) {
-      d3_DrawnVerts += s->nkeys;
+      d3_DrawnVerts_ari3 += s->nkeys;
       d3_ObjectsDrawn++;
       base = 1;
       if (obj->bits.reclip) {
@@ -700,10 +700,10 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
           d3_RelightObject(obj);
         obj->bits.reclip = 0;
       } else if (!obj->bits.dirty) {
-        if (!(m->zMin > d3_MinZ))
-          d3_MinZ = (m->zMin);
-        if (!(m->zMax < d3_MaxZ))
-          d3_MaxZ = (m->zMax);
+        if (!(m->zMin > d3_MinZ_val))
+          d3_MinZ_val = (m->zMin);
+        if (!(m->zMax < d3_fZMax))
+          d3_fZMax = (m->zMax);
       }
       if (obj->objectFlags >> 2 & d3_Hardware & d3d_Cfg.shadows & 1) {
         d3s_Count = 0;
@@ -729,7 +729,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
       d3_MirBeginFrame(obj, &d3_Mirror);
       if (obj == d3s_Object || s->flags.f.b[0] < 0xff || (s->flags.f.b[2] & 1))
         base = 0x4000;
-      n = min(s->ntris, d3_Cfg.maxpolys - (int)d3_SortCount);
+      n = min(s->ntris, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
       if (d3_Hardware) {
         for (t = s->tris; n > 0; n--, t++) {
           if (t->flags & 0x80) {
@@ -740,9 +740,9 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
               tex->stamp = d3_FrameCount;
             } else
               d3_SortPtr->key = 0;
-            t->clip = &d3_ClipInfo[t->flags & 0x3f];
+            t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
             d3_SortPtr++;
-            d3_SortCount++;
+            d3_SortCount_cnt++;
           }
         }
       } else {
@@ -755,12 +755,12 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
             if (z < t->v[2]->z)
               z = (t->v[2]->z);
             d3_FtoI((int *)&d3_SortPtr->key,
-                    (d3_InvZFar * 16777216.0f) * z * 3.0f);
+                    (d3_flInvFarZ * 16777216.0f) * z * 3.0f);
             if (t->tex)
               t->tex->stamp = d3_FrameCount;
-            t->clip = &d3_ClipInfo[t->flags & 0x3f];
+            t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
             d3_SortPtr++;
-            d3_SortCount++;
+            d3_SortCount_cnt++;
           }
         }
       }
@@ -786,25 +786,25 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
 }
 /* 0x43a610, sets the fog range: the fog scale (255 / (end - start)), the squared start, and when the
    fog is off, shrinks the far plane to the fog end; then refreshes all objects.
-   d3_ScreenH / d3_ScreenW (0xfc2df0, 0xfc2df4) are the int screen height / width d3_SetViewport
-   (0x43b950) last took (every caller passes d2_ScreenWidth, d2_ScreenHVar or d3_Cfg.w, d3_Cfg.h); they are
+   d3engine_ScreenH_val / d3_ScreenW_ey6 (0xfc2df0, 0xfc2df4) are the int screen height / width d3_SetViewport
+   (0x43b950) last took (every caller passes d2_ScreenWidth, d2_ScreenHVar or d3engine_CfgInfo.w, d3engine_CfgInfo.h); they are
    stored only for its change check, so this function passes them back unchanged */
 
 void d3_SetFogRange(float start, float end) {
   float zf;
 
-  if (d3_FogStart != start || d3_FogEnd != end) {
-    d3_FogStart = start;
-    d3_FogScale = 255.0f / (end - start);
-    d3_FogEnd = end;
-    d3_FogStart2 = start * start;
+  if (d3_FogBegin_val != start || d3_flEndFog != end) {
+    d3_FogBegin_val = start;
+    d3_FogFactor = 255.0f / (end - start);
+    d3_flEndFog = end;
+    d3e_FogBegin2 = start * start;
     if (d3_FogOn)
-      zf = d3_SavedZFar;
+      zf = d3e_ZSavedFar;
     else
-      zf = d3_SavedZFar = d3_ZFar;
+      zf = d3e_ZSavedFar = d3_flFarZ;
     if (end < zf)
-      d3_SetViewport(d3_ViewW, d3_ViewH, d3_ViewX, d3_ViewY, d3_ZNear, end,
-                     d3_ScaleX, d3_ScreenW, d3_ScreenH);
+      d3_SetViewport(d3_ViewW_afi5, d3_ViewHeight, d3_ViewX_py9, d3_ViewY_fz7, d3_fZNear, end,
+                     d3_ScaleXVal, d3_ScreenW_ey6, d3engine_ScreenH_val);
     d3_UpdateAll(0);
   }
 }
@@ -819,15 +819,15 @@ void d3_SetFog(float start, float end, D3COLOR color) {
     if (start < end) {
       on = 1;
       d3_SetFogRange(start, end);
-      d3_FogStart1 = start;
-      d3_FogEnd2 = end;
+      d3_FogBegin1 = start;
+      d3_FogEnd2_ay6 = end;
     } else {
       on = 0;
       if (d3_FogOn)
-        d3_SetViewport(d3_ViewW, d3_ViewH, d3_ViewX, d3_ViewY, d3_ZNear,
-                       d3_SavedZFar, d3_ScaleX, d3_ScreenW, d3_ScreenH);
-      d3_FogStart1 = start;
-      d3_FogEnd2 = end;
+        d3_SetViewport(d3_ViewW_afi5, d3_ViewHeight, d3_ViewX_py9, d3_ViewY_fz7, d3_fZNear,
+                       d3e_ZSavedFar, d3_ScaleXVal, d3_ScreenW_ey6, d3engine_ScreenH_val);
+      d3_FogBegin1 = start;
+      d3_FogEnd2_ay6 = end;
     }
     d3_FogOn = on;
     d3_fog_color.c = color;
@@ -855,27 +855,27 @@ void d3_DrawSortedD3D(void) {
   D3VERTEX *q;
   unsigned int k;
   /* @original: the dead = 0.0f gives rhw an early local id, so it sorts last in
-     d3_ScaleX * q->x * rhw (the original multiplies ScaleX by x first) */
+     d3_ScaleXVal * q->x * rhw (the original multiplies ScaleX by x first) */
   float rhw = 0.0f;
   D3DTLVERTEX *a, *b;
 
   wrap = 0;
   oldtext = 0;
   cur = 0;
-  d3_TextureBytes = 0;
-  d3_TextureSwitches = 0;
-  if (d3_MinZ > 0.0f)
-    zmin = d3_MinZ;
+  d3_TextureBytes_az7 = 0;
+  d3_TexSwitches_val = 0;
+  if (d3_MinZ_val > 0.0f)
+    zmin = d3_MinZ_val;
   else
     zmin = 0.0f;
-  d3_ZScale = 1.0f / (d3_MaxZ + 50.0f - zmin);
+  d3_ZScale_jsu7 = 1.0f / (d3_fZMax + 50.0f - zmin);
   d3_BeginScene(d3_FogOn, d3_fog_color.col, 1);
   h = d3d_GetVertexBuffer(&vb, &max);
   max -= 0x80;
   p = vb;
   n = 0;
-  for (i = 0; i < (int)d3_SortCount; i++) {
-    t = d3_SortBuf[i].item;
+  for (i = 0; i < (int)d3_SortCount_cnt; i++) {
+    t = d3_SortBuffer[i].item;
     clip = t->clip;
     uv = t->uv;
     if (cur != t->tex) {
@@ -891,11 +891,11 @@ void d3_DrawSortedD3D(void) {
 #line 1219 "D:\\develop\\Units\\d3\\d3_engine.c"
         D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, oldtext));
         /* clang-format on */
-        d3_TextureSwitches++;
+        d3_TexSwitches_val++;
         if (cur->nomip)
-          d3_TextureBytes += (cur->bpp * cur->size * cur->size) >> 3;
+          d3_TextureBytes_az7 += (cur->bpp * cur->size * cur->size) >> 3;
         else
-          d3_TextureBytes +=
+          d3_TextureBytes_az7 +=
               (int)(cur->bpp * cur->size * cur->size * 0.16666667f);
       }
       if (cur) {
@@ -905,13 +905,13 @@ void d3_DrawSortedD3D(void) {
       }
     }
     if (cur) {
-      d3_UOfs = ts_ScrollV[cur->f69] + t->uofs;
-      d3_VOfs = ts_ScrollUTbl[cur->f6a] + t->vofs;
+      d3_UOfs_ati5 = ts_ScrollV[cur->f69] + t->uofs;
+      d3engine_VOfsVar = ts_ScrollUTbl[cur->f6a] + t->vofs;
     } else {
-      d3_VOfs = 0.0f;
-      d3_UOfs = 0.0f;
+      d3engine_VOfsVar = 0.0f;
+      d3_UOfs_ati5 = 0.0f;
     }
-    d3_ZOfs = t->zofs - zmin;
+    d3_ZOffsetVal = t->zofs - zmin;
     if (((t->v[0]->clip.raw | t->v[1]->clip.raw | t->v[2]->clip.raw) & 0x3f) +
             clip->mirror ==
         0) {
@@ -926,29 +926,29 @@ void d3_DrawSortedD3D(void) {
       }
       n += 3;
     } else {
-      d3_ClipList[0][0] = t->v[0];
-      d3_ClipList[0][1] = t->v[1];
-      d3_ClipList[0][2] = t->v[2];
+      d3_ClipLstArr[0][0] = t->v[0];
+      d3_ClipLstArr[0][1] = t->v[1];
+      d3_ClipLstArr[0][2] = t->v[2];
       if (wrap) {
         q = t->v[0];
-        q->u = d3_UOfs + q->tu;
-        q->v = d3_VOfs + q->tv;
+        q->u = d3_UOfs_ati5 + q->tu;
+        q->v = d3engine_VOfsVar + q->tv;
         q = t->v[1];
-        q->u = d3_UOfs + q->tu;
-        q->v = d3_VOfs + q->tv;
+        q->u = d3_UOfs_ati5 + q->tu;
+        q->v = d3engine_VOfsVar + q->tv;
         q = t->v[2];
-        q->u = d3_UOfs + q->tu;
-        q->v = d3_VOfs + q->tv;
+        q->u = d3_UOfs_ati5 + q->tu;
+        q->v = d3engine_VOfsVar + q->tv;
       } else {
         q = t->v[0];
-        q->u = d3_UOfs + uv[0];
-        q->v = d3_VOfs + uv[1];
+        q->u = d3_UOfs_ati5 + uv[0];
+        q->v = d3engine_VOfsVar + uv[1];
         q = t->v[1];
-        q->u = d3_UOfs + uv[2];
-        q->v = d3_VOfs + uv[3];
+        q->u = d3_UOfs_ati5 + uv[2];
+        q->v = d3engine_VOfsVar + uv[3];
         q = t->v[2];
-        q->u = d3_UOfs + uv[4];
-        q->v = d3_VOfs + uv[5];
+        q->u = d3_UOfs_ati5 + uv[4];
+        q->v = d3engine_VOfsVar + uv[5];
       }
       d3_ClipIn = 3;
       vl = d3_ClipPoly(clip);
@@ -960,8 +960,8 @@ void d3_DrawSortedD3D(void) {
           q = vl[k];
           if (!(q->flags & 0x80)) {
             rhw = 1.0f / q->z;
-            q->sx = d3_ScaleX * q->x * rhw + d3_CenterX;
-            q->sy = d3_ScaleY * q->y * rhw + d3_CenterY;
+            q->sx = d3_ScaleXVal * q->x * rhw + d3_XCenter;
+            q->sy = d3e_ScaleY * q->y * rhw + d3_flCentreY;
           }
         }
         q = vl[0];
@@ -1016,11 +1016,11 @@ void d3_DrawSortedSW(void) {
   float tuv[14];
   D3VERTEX *p;
 
-  d3_TextureSwitches = 0;
+  d3_TexSwitches_val = 0;
   dd_LockNoWait();
-  for (i = d3_SortCount - 1; i >= 0; i--) {
+  for (i = d3_SortCount_cnt - 1; i >= 0; i--) {
     mode = 4;
-    t = d3_SortBuf[i].item;
+    t = d3_SortBuffer[i].item;
     wrap = 0;
     tex = t->tex;
     clip = t->clip;
@@ -1045,11 +1045,11 @@ void d3_DrawSortedSW(void) {
         uv[4] = p->tu;
         uv[5] = p->tv;
       }
-      d3_TriFuncs[mode](t);
+      d3_TriangleFuncs[mode](t);
     } else {
-      d3_ClipList[0][0] = t->v[0];
-      d3_ClipList[0][1] = t->v[1];
-      d3_ClipList[0][2] = t->v[2];
+      d3_ClipLstArr[0][0] = t->v[0];
+      d3_ClipLstArr[0][1] = t->v[1];
+      d3_ClipLstArr[0][2] = t->v[2];
       if (wrap) {
         p = t->v[0];
         p->u = p->tu;
@@ -1079,8 +1079,8 @@ void d3_DrawSortedSW(void) {
           p = v[k];
           if (!(p->flags & 0x80)) {
             rhw = 1.0f / p->z;
-            p->sx = d3_ScaleX * rhw * p->x + d3_CenterX;
-            p->sy = d3_ScaleY * p->y * rhw + d3_CenterY;
+            p->sx = d3_ScaleXVal * rhw * p->x + d3_XCenter;
+            p->sy = d3e_ScaleY * p->y * rhw + d3_flCentreY;
           }
         }
         D3_COPY(&tri, t, sizeof(tri));
@@ -1098,34 +1098,34 @@ void d3_DrawSortedSW(void) {
           tri.v[2] = p;
           tuv[4] = p->u;
           tuv[5] = p->v;
-          d3_TriFuncs[mode](&tri);
+          d3_TriangleFuncs[mode](&tri);
         }
       }
     }
   }
   dd_Unlock();
 }
-/* 0x43b300, sorts the n entries of d3_SortBuf by key (radix sort on the low two or all four bytes,
-   ping-ponging through d3_SortTmp). */
+/* 0x43b300, sorts the n entries of d3_SortBuffer by key (radix sort on the low two or all four bytes,
+   ping-ponging through d3engine_SortTmpPtr). */
 
 void d3_RadixSort(unsigned int n, unsigned char twobytes) {
   if (n > 1) {
-    d3_RadixSrc = d3_SortBuf;
-    d3_RadixDst = d3_SortTmp;
-    D3_ZERO_AT(offset d3_RadixCount, 0x400);
+    d3_RadixSrc_tz8 = d3_SortBuffer;
+    d3_lpDstRadix = d3engine_SortTmpPtr;
+    D3_ZERO_AT(offset d3_RadixCnt, 0x400);
     D3E_RADIX(n, 0);
-    d3_RadixSrc = d3_SortTmp;
-    d3_RadixDst = d3_SortBuf;
-    D3_ZERO_AT(offset d3_RadixCount, 0x400);
+    d3_RadixSrc_tz8 = d3engine_SortTmpPtr;
+    d3_lpDstRadix = d3_SortBuffer;
+    D3_ZERO_AT(offset d3_RadixCnt, 0x400);
     D3E_RADIX(n, 1);
     if (!twobytes) {
-      d3_RadixSrc = d3_SortBuf;
-      d3_RadixDst = d3_SortTmp;
-      D3_ZERO_AT(offset d3_RadixCount, 0x400);
+      d3_RadixSrc_tz8 = d3_SortBuffer;
+      d3_lpDstRadix = d3engine_SortTmpPtr;
+      D3_ZERO_AT(offset d3_RadixCnt, 0x400);
       D3E_RADIX(n, 2);
-      d3_RadixSrc = d3_SortTmp;
-      d3_RadixDst = d3_SortBuf;
-      D3_ZERO_AT(offset d3_RadixCount, 0x400);
+      d3_RadixSrc_tz8 = d3engine_SortTmpPtr;
+      d3_lpDstRadix = d3_SortBuffer;
+      D3_ZERO_AT(offset d3_RadixCnt, 0x400);
       D3E_RADIX(n, 3);
     }
   }
@@ -1136,17 +1136,17 @@ void d3_RadixSort(unsigned int n, unsigned char twobytes) {
 void d3_DrawSorted(void) {
   d3_ClipExtraTris = 0;
   if (d3_Hardware) {
-    d3_RadixSort(d3_SortCount, 1);
+    d3_RadixSort(d3_SortCount_cnt, 1);
     d3_DrawSortedD3D();
   } else {
-    d3_RadixSort(d3_SortCount, 0);
+    d3_RadixSort(d3_SortCount_cnt, 0);
     d3_DrawSortedSW();
   }
-  d3_SortCount = 0;
-  d3_TriCount = 0;
-  d3_VertCount = 0;
-  d3_DrawnVerts = 0;
-  d3_SortPtr = d3_SortBuf;
+  d3_SortCount_cnt = 0;
+  d3_TriCnt_val = 0;
+  d3_VertexCount = 0;
+  d3_DrawnVerts_ari3 = 0;
+  d3_SortPtr = d3_SortBuffer;
 }
 /* 0x43b670, d3_ForEachObject callback of d3_UpdateObject: marks an object for an update. */
 
@@ -1185,7 +1185,7 @@ void d3_UpdateAll(unsigned char full) {
 /* 0x43b790, moves an object to pos, redoing its transform (the whole scene for the camera) and its shadows */
 
 void d3_SetObjectPos(D3OBJECT *obj, const D3VECTOR *pos) {
-  if (obj == d3_Camera)
+  if (obj == d3_pCamera)
     d3_UpdateAll(1);
   else
     d3_UpdateObject(obj, 1);
@@ -1228,7 +1228,7 @@ void d3_SetObjectRot(D3OBJECT *obj, const D3VECTOR *rot) {
     d3_ForEachObject2(d3_DefaultScene, obj, 0xc0, d3s_ResetShadows);
     return;
   }
-  if (obj == d3_Camera)
+  if (obj == d3_pCamera)
     d3_UpdateAll(0);
   v.x = -obj->rotation.x;
   v.y = -obj->rotation.y;
@@ -1245,10 +1245,10 @@ void d3_SetObjectRotXYZ(D3OBJECT *obj, float x, float y, float z) {
   v.z = z;
   d3_SetObjectRot(obj, &v);
 }
-/* 0x43b950, sets the view rectangle, the depth range and the projection scale. d3_ScreenH / d3_ScreenW
+/* 0x43b950, sets the view rectangle, the depth range and the projection scale. d3engine_ScreenH_val / d3_ScreenW_ey6
    (0xfc2df0, 0xfc2df4) are the int screen height / width last set (every caller passes d2_ScreenWidth,
-   d2_ScreenHVar or d3_Cfg.w, d3_Cfg.h); they are write-only - this function's change check compares them and
-   d3_SetFogRange / d3_SetFog pass them back unchanged. d3_ViewBottomFx is the bottom edge as 16.16 fixed, d3_ViewZScale a scale
+   d2_ScreenHVar or d3engine_CfgInfo.w, d3engine_CfgInfo.h); they are write-only - this function's change check compares them and
+   d3_SetFogRange / d3_SetFog pass them back unchanged. d3_ViewBottomEffect_val is the bottom edge as 16.16 fixed, d3_flViewZScale a scale
    set to 1 (a reasoned guess: neither has a reader). */
 
 void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
@@ -1256,41 +1256,41 @@ void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
   int left, top, right, bottom;
   float hw, hh;
 
-  if (d3_ViewW != w || d3_ViewH != h || d3_Viewport.left != x ||
-      d3_Viewport.top != y || d3_ScaleX != scale || d3_ZNear != zn ||
-      d3_ZFar != zf || d3_ScreenW != a || d3_ScreenH != b) {
+  if (d3_ViewW_afi5 != w || d3_ViewHeight != h || d3engine_ViewportInfo.left != x ||
+      d3engine_ViewportInfo.top != y || d3_ScaleXVal != scale || d3_fZNear != zn ||
+      d3_flFarZ != zf || d3_ScreenW_ey6 != a || d3engine_ScreenH_val != b) {
     if (d3_D3DActive)
       d3d_SetViewport(w, h, x, y, zn, zf);
-    d3_HalfW = hw = w * 0.5f;
-    d3_ScreenW = a;
-    d3_ScreenH = b;
-    d3_ViewW = w;
-    d3_CenterX = hw + x;
-    d3_ViewH = h;
-    d3_ViewBottomFx = (int)(65536.0f * (h + y));
-    d3_HalfH = hh = h * 0.5f;
-    d3_ZNear = zn;
-    d3_ZFar = zf;
-    d3_CenterY = hh + y;
-    d3_InvZFar = 1.0f / zf;
+    d3_WHalf = hw = w * 0.5f;
+    d3_ScreenW_ey6 = a;
+    d3engine_ScreenH_val = b;
+    d3_ViewW_afi5 = w;
+    d3_XCenter = hw + x;
+    d3_ViewHeight = h;
+    d3_ViewBottomEffect_val = (int)(65536.0f * (h + y));
+    d3_HalfH_val = hh = h * 0.5f;
+    d3_fZNear = zn;
+    d3_flFarZ = zf;
+    d3_flCentreY = hh + y;
+    d3_flInvFarZ = 1.0f / zf;
     left = (int)(x + 0.5f);
     top = (int)(y + 0.5f);
     right = (int)(w + x);
     bottom = (int)(h + y);
-    if (left != d3_Viewport.left || right != d3_Viewport.right ||
-        top != d3_Viewport.top || bottom != d3_Viewport.bottom) {
-      d3_Viewport.left = left;
-      d3_Viewport.top = top;
-      d3_Viewport.right = right;
-      d3_Viewport.bottom = bottom;
+    if (left != d3engine_ViewportInfo.left || right != d3engine_ViewportInfo.right ||
+        top != d3engine_ViewportInfo.top || bottom != d3engine_ViewportInfo.bottom) {
+      d3engine_ViewportInfo.left = left;
+      d3engine_ViewportInfo.top = top;
+      d3engine_ViewportInfo.right = right;
+      d3engine_ViewportInfo.bottom = bottom;
       dd_Cleared = 0;
       dd_ZCleared = 0;
     }
-    d3_ScaleY = scale * -1.0f;
-    d3_ViewX = x;
-    d3_ViewY = y;
-    d3_ViewZScale = 1.0f;
-    d3_ScaleX = scale;
+    d3e_ScaleY = scale * -1.0f;
+    d3_ViewX_py9 = x;
+    d3_ViewY_fz7 = y;
+    d3_flViewZScale = 1.0f;
+    d3_ScaleXVal = scale;
     d3_SetupFrustum();
     d3_UpdateAll(0);
   }
@@ -1318,7 +1318,7 @@ void d3_SetHardwareMode(int on) {
 }
 /* 0x43bc20, starts the engine: copies the configuration, sets the display mode (and Direct3D), allocates
    the sort buffers and the shadow object, sets the viewport and fills the noise table; clears
-   d3_Cfg.maxhicol and the write-only flags. unk is the instance, handed to dd_Init / d3d_Init / dd_SetMode. */
+   d3engine_CfgInfo.maxhicol and the write-only flags. unk is the instance, handed to dd_Init / d3d_Init / dd_SetMode. */
 
 char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   int i, k, n;
@@ -1326,74 +1326,74 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
 
   d3_D3DActive = 0;
   d3_EditorMode = 0;
-  D3E_COPY_AT(offset d3_Cfg, cfg, sizeof(D3INITCFG));
-  if (d3_Cfg.viewW + d3_Cfg.viewX > (float)d3_Cfg.w)
-    d3_Cfg.viewW = (float)d3_Cfg.w - d3_Cfg.viewX;
-  if (d3_Cfg.viewH + d3_Cfg.viewY > (float)d3_Cfg.h)
-    d3_Cfg.viewH = (float)d3_Cfg.h - d3_Cfg.viewY;
-  if ((d3_Cfg.mode == 0 || d3_Cfg.mode == 2 || d3_Cfg.mode == 4) && d3_Cfg.d3d)
-    d3_Cfg.d3d = 0;
-  if (d3_Cfg.mode) {
-    if (!dd_Init(d3_Cfg.mode, d3_Cfg.bpp, wnd, unk))
+  D3E_COPY_AT(offset d3engine_CfgInfo, cfg, sizeof(D3INITCFG));
+  if (d3engine_CfgInfo.viewW + d3engine_CfgInfo.viewX > (float)d3engine_CfgInfo.w)
+    d3engine_CfgInfo.viewW = (float)d3engine_CfgInfo.w - d3engine_CfgInfo.viewX;
+  if (d3engine_CfgInfo.viewH + d3engine_CfgInfo.viewY > (float)d3engine_CfgInfo.h)
+    d3engine_CfgInfo.viewH = (float)d3engine_CfgInfo.h - d3engine_CfgInfo.viewY;
+  if ((d3engine_CfgInfo.mode == 0 || d3engine_CfgInfo.mode == 2 || d3engine_CfgInfo.mode == 4) && d3engine_CfgInfo.d3d)
+    d3engine_CfgInfo.d3d = 0;
+  if (d3engine_CfgInfo.mode) {
+    if (!dd_Init(d3engine_CfgInfo.mode, d3engine_CfgInfo.bpp, wnd, unk))
       return 0;
-    if (d3_Cfg.d3d)
-      d3_D3DActive = d3d_Init(d3_Cfg.bpp, wnd, unk);
+    if (d3engine_CfgInfo.d3d)
+      d3_D3DActive = d3d_Init(d3engine_CfgInfo.bpp, wnd, unk);
     else
       d3_D3DActive = 0;
   }
-  if (!dd_SetMode(d3_Cfg.w, d3_Cfg.h, d3_Cfg.bpp, d3_Cfg.mode, wnd, unk,
-                  d3_Cfg.triple))
+  if (!dd_SetMode(d3engine_CfgInfo.w, d3engine_CfgInfo.h, d3engine_CfgInfo.bpp, d3engine_CfgInfo.mode, wnd, unk,
+                  d3engine_CfgInfo.triple))
     return 0;
   for (i = 0; i < 128; i++)
-    d3_ClipPool[i].flags &= 0x7f;
+    d3_aClipPool[i].flags &= 0x7f;
   d3_ClipNone = 6;
   d3_ClipFlagA = 0;
   d3_ClipFlagB = 0;
-  dd_SetClipRect((int)d3_Cfg.viewX, (int)d3_Cfg.viewY,
-                 (int)(d3_Cfg.viewW + d3_Cfg.viewX - 1.0f),
-                 (int)(d3_Cfg.viewH + d3_Cfg.viewY - 1.0f));
-  d3_TriFuncs[0] = d3io_NoopCallback;
-  d3_TriFuncs[1] = d3io_NoopCallback;
-  d3_TriFuncs[3] = d3io_NoopCallback;
-  d3_TriFuncs[2] = d3io_NoopCallback;
-  d3_TriFuncs[4] = d3io_NoopCallback;
-  d3_TriFuncs[5] = d3io_NoopCallback;
-  d3_SortBuf = mem_Alloc(d3_Cfg.maxpolys * sizeof(D3SORTENT), "d3:PolyList1");
-  d3_SortTmp = mem_Alloc(d3_Cfg.maxpolys * sizeof(D3SORTENT), "d3:PolyList2");
-  d3_SortPtr = d3_SortBuf;
-  d3_SortCount = 0;
-  d3_ObjEnd.flags |= 8;
-  d3_TopHead.flags |= 8;
-  d3_InitObject(&d3_TopHead);
-  d3_InitObject(&d3_ObjEnd);
-  d3_TopFirst = &d3_ObjEnd;
-  d3_TopLast = &d3_TopHead;
-  d3_Camera = 0;
-  d3_StockListStart.next = &d3_StockListEnd;
-  d3_StockListEnd.next = 0;
-  d3_StockListStart.prev = 0;
-  d3_StockListEnd.prev = &d3_StockListStart;
-  d3anim_Tail.next = 0;
-  d3anim_Head.prev = 0;
-  d3anim_Head.next = &d3anim_Tail;
-  d3anim_Tail.prev = &d3anim_Head;
+  dd_SetClipRect((int)d3engine_CfgInfo.viewX, (int)d3engine_CfgInfo.viewY,
+                 (int)(d3engine_CfgInfo.viewW + d3engine_CfgInfo.viewX - 1.0f),
+                 (int)(d3engine_CfgInfo.viewH + d3engine_CfgInfo.viewY - 1.0f));
+  d3_TriangleFuncs[0] = d3io_NoopCallback;
+  d3_TriangleFuncs[1] = d3io_NoopCallback;
+  d3_TriangleFuncs[3] = d3io_NoopCallback;
+  d3_TriangleFuncs[2] = d3io_NoopCallback;
+  d3_TriangleFuncs[4] = d3io_NoopCallback;
+  d3_TriangleFuncs[5] = d3io_NoopCallback;
+  d3_SortBuffer = mem_Alloc(d3engine_CfgInfo.maxpolys * sizeof(D3SORTENT), "d3:PolyList1");
+  d3engine_SortTmpPtr = mem_Alloc(d3engine_CfgInfo.maxpolys * sizeof(D3SORTENT), "d3:PolyList2");
+  d3_SortPtr = d3_SortBuffer;
+  d3_SortCount_cnt = 0;
+  d3engine_ObjEnd.flags |= 8;
+  d3e_TopHead_rec.flags |= 8;
+  d3_InitObject(&d3e_TopHead_rec);
+  d3_InitObject(&d3engine_ObjEnd);
+  d3_TopFirst = &d3engine_ObjEnd;
+  d3_TopLast = &d3e_TopHead_rec;
+  d3_pCamera = 0;
+  d3engine_ListStockStart.next = &d3_LstEndStock;
+  d3_LstEndStock.next = 0;
+  d3engine_ListStockStart.prev = 0;
+  d3_LstEndStock.prev = &d3engine_ListStockStart;
+  d3anim_Last.next = 0;
+  d3engine_First.prev = 0;
+  d3engine_First.next = &d3anim_Last;
+  d3anim_Last.prev = &d3engine_First;
   d3io_StockDirectory = 0;
   d3_ShadeInit(0x200, 1);
   d3_FrameCount = 0;
-  d3_Cfg.maxhicol = 0;
-  tex_Init(d3_Cfg.texcount, 0, d3_Cfg.texParam, 0x40);
+  d3engine_CfgInfo.maxhicol = 0;
+  tex_Init(d3engine_CfgInfo.texcount, 0, d3engine_CfgInfo.texParam, 0x40);
   if (d3_D3DActive) {
     d3_D3DActive = d3d_CreateDevice(
-        8, d3_Cfg.texbpp, dd_BitsR + dd_cGBits + dd_BBitsVal, d3_Cfg.zbpp);
+        8, d3engine_CfgInfo.texbpp, dd_BitsR + dd_cGBits + dd_BBitsVal, d3engine_CfgInfo.zbpp);
     if (d3_D3DActive) {
       d3d_SetConfig(&d3_DefaultD3DConfig);
       d3d_SetWBuffer(1);
       d3_fog_color.col = 0;
-      d3_MipSkip = d3_Cfg.texShift;
+      d3_MipSkip = d3engine_CfgInfo.texShift;
     }
   }
-  d3fl_Init(0x400, 0x40 >> d3_Cfg.flShift, d3_Cfg.flArg, d3_Cfg.flFlag);
-  d3_InitShadows(d3_Cfg.shadowSize, 0x80, 0x40, 0x20, 0, 0x40, 0x20);
+  d3fl_Init(0x400, 0x40 >> d3engine_CfgInfo.flShift, d3engine_CfgInfo.flArg, d3engine_CfgInfo.flFlag);
+  d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x40, 0x20, 0, 0x40, 0x20);
   d3sky_InitColors();
   d3s_Object = d3_SpawnObject(4, "shadow_fake");
   d3s_Object->meshMode = 3;
@@ -1409,23 +1409,23 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3s_Object->info->ntris = 0;
   d3_SetHardwareMode(d3_D3DActive);
   d3_EngineReady = 1;
-  d3_SetViewport(d3_Cfg.viewW, d3_Cfg.viewH, d3_Cfg.viewX, d3_Cfg.viewY,
-                 d3_Cfg.zn, d3_Cfg.zf, d3_Cfg.scale, d3_Cfg.w, d3_Cfg.h);
+  d3_SetViewport(d3engine_CfgInfo.viewW, d3engine_CfgInfo.viewH, d3engine_CfgInfo.viewX, d3engine_CfgInfo.viewY,
+                 d3engine_CfgInfo.zn, d3engine_CfgInfo.zf, d3engine_CfgInfo.scale, d3engine_CfgInfo.w, d3engine_CfgInfo.h);
   d3_CurrentScene = 0;
-  d3_HalfAngleX = (float)atan2(d3_HalfW, d3_ScaleX);
-  d3_HalfAngleY = (float)atan2(d3_HalfH, d3_ScaleY);
-  D3_ZERO_AT(offset d3_Scenes, sizeof(d3_Scenes));
+  d3engine_XAngleHalf = (float)atan2(d3_WHalf, d3_ScaleXVal);
+  d3_YAngHalf = (float)atan2(d3_HalfH_val, d3e_ScaleY);
+  D3_ZERO_AT(offset d3_Scenes_afa5, sizeof(d3_Scenes_afa5));
   for (i = 0; i < 256; i++)
     for (k = 0; k < 256; k++)
-      d3_Noise[i][k] = rand() * 256 / RAND_MAX;
+      d3_Noise_aho5[i][k] = rand() * 256 / RAND_MAX;
   for (n = 15; n; n--) {
     for (i = 0; i < 256; i++) {
       for (k = 0; k < 256; k++) {
         x = rand() * 256 / RAND_MAX;
         y = rand() * 256 / RAND_MAX;
-        c = d3_Noise[x][y];
-        d3_Noise[x][y] = d3_Noise[i][k];
-        d3_Noise[i][k] = c;
+        c = d3_Noise_aho5[x][y];
+        d3_Noise_aho5[x][y] = d3_Noise_aho5[i][k];
+        d3_Noise_aho5[i][k] = c;
       }
     }
   }
@@ -1433,7 +1433,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   return 1;
 }
 /* 0x43c240, frees all scenes and the engine: the shadow object, then every scene's object, emitter, terrain,
-   sky and event lists, then the two global lists (the mesh drivers from d3_StockListHead, the animations from d3anim_Head), the
+   sky and event lists, then the two global lists (the mesh drivers from d3_StockListHead, the animations from d3engine_First), the
    sort buffers, the mirror planes, the sky, the shadows, the textures and finally Direct3D. */
 
 void d3_Shutdown(void) {
@@ -1448,9 +1448,9 @@ void d3_Shutdown(void) {
     d3_DisposeObject(d3s_Object);
     d3s_Object = 0;
     for (i = 0; i < D3_MAX_SCENES; i++) {
-      if (i != cur && d3_Scenes[i].first) {
+      if (i != cur && d3_Scenes_afa5[i].first) {
         d3if_SelectScene(i, 1);
-        while (d3_TopFirst != &d3_ObjEnd)
+        while (d3_TopFirst != &d3engine_ObjEnd)
           d3_DisposeObject(d3_TopFirst);
         d3if_MegaCam = 0;
         while (d3_ParHead != &d3_ParEnd)
@@ -1471,7 +1471,7 @@ void d3_Shutdown(void) {
     }
     if (cur != d3_CurrentScene)
       d3if_SelectScene(cur, 1);
-    while (d3_TopFirst != &d3_ObjEnd)
+    while (d3_TopFirst != &d3engine_ObjEnd)
       d3_DisposeObject(d3_TopFirst);
     if (d3_Terrain) {
       d3fl_FreeMap(d3_Terrain);
@@ -1486,20 +1486,20 @@ void d3_Shutdown(void) {
       mem_Free(d3_DefaultScene->events);
       d3_DefaultScene->events = 0;
     }
-    while (d3_StockListStart.next != &d3_StockListEnd)
-      d3_StockListStart.next->Release(d3_StockListStart.next);
-    while (d3anim_Head.next != &d3anim_Tail)
-      d3anim_Release(d3anim_Head.next, 1);
+    while (d3engine_ListStockStart.next != &d3_LstEndStock)
+      d3engine_ListStockStart.next->Release(d3engine_ListStockStart.next);
+    while (d3engine_First.next != &d3anim_Last)
+      d3anim_Release(d3engine_First.next, 1);
     if (d3_Mirror.obj && d3_Mirror.planes) {
       mem_Free(d3_Mirror.planes);
       d3_Mirror.planes = 0;
       d3_Mirror.obj = 0;
       d3_Mirror.info = 0;
     }
-    mem_Free(d3_SortBuf);
-    d3_SortBuf = 0;
-    mem_Free(d3_SortTmp);
-    d3_SortTmp = 0;
+    mem_Free(d3_SortBuffer);
+    d3_SortBuffer = 0;
+    mem_Free(d3engine_SortTmpPtr);
+    d3engine_SortTmpPtr = 0;
     d3sky_Free();
     d3_ExitShadows();
     d3fl_Exit();
@@ -1634,7 +1634,7 @@ void d3_DisposeObject(D3OBJECT *obj) {
     idx = -1;
     if (d3_DefaultScene != scene) {
       sprintf(msg, "d3_DisposeObject(): invalid universe by object %s", obj);
-      idx = (unsigned int)((char *)scene - (char *)d3_Scenes) / sizeof(D3SCENE);
+      idx = (unsigned int)((char *)scene - (char *)d3_Scenes_afa5) / sizeof(D3SCENE);
       d3if_SelectScene(idx, 1);
     }
     if (obj->material && obj->material->freeCallback)
@@ -1697,13 +1697,13 @@ void d3_DisposeObject(D3OBJECT *obj) {
 /* 0x43ca20, appends obj to the top-level list of the default scene. */
 
 void d3_LinkTop(D3OBJECT *obj) {
-  if (obj->type == 3 && !d3_Camera) {
+  if (obj->type == 3 && !d3_pCamera) {
     d3_SetCamera(obj);
     d3_SetObjectRot(obj, &obj->rotation);
   }
   if (obj->type) {
     obj->prev = d3_TopLast;
-    obj->next = &d3_ObjEnd;
+    obj->next = &d3engine_ObjEnd;
     d3_TopLast->next = obj;
     d3_TopLast = obj;
     obj->state |= 3;
@@ -1711,13 +1711,13 @@ void d3_LinkTop(D3OBJECT *obj) {
   obj->scene = d3_DefaultScene;
 }
 /* 0x43cab0, unlinks obj from its sibling list and clears its state bit 2 (linked); for the camera
-   (type 3) d3_Camera is cleared too. */
+   (type 3) d3_pCamera is cleared too. */
 
 void d3_UnlinkTop(D3OBJECT *obj) {
   switch (obj->type) {
   case 3:
-    if (d3_Camera == obj)
-      d3_Camera = 0;
+    if (d3_pCamera == obj)
+      d3_pCamera = 0;
   case 1:
   case 2:
   case 4:
@@ -1758,12 +1758,12 @@ void d3_AddChild(D3OBJECT *parent, D3OBJECT *obj) {
   } else
     d3_LinkTop(obj);
 }
-/* 0x43cbe0, makes obj the active camera (d3_Camera) when it is a camera object (type 3) and is not the
+/* 0x43cbe0, makes obj the active camera (d3_pCamera) when it is a camera object (type 3) and is not the
    current one; the default scene is then rebuilt through d3_UpdateAll(0) (not the full variant). */
 
 void d3_SetCamera(D3OBJECT *obj) {
-  if (obj != d3_Camera && obj->type == 3) {
-    d3_Camera = obj;
+  if (obj != d3_pCamera && obj->type == 3) {
+    d3_pCamera = obj;
     d3_UpdateAll(0);
   }
 }
@@ -2141,7 +2141,7 @@ void d3_TransformSurf(D3OBJECT *obj) {
   if (info) {
     if (info != obj->info)
       obj->info = info;
-    d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 0, &buf);
+    d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0, &buf);
     info->mesh->Transform(obj, info, &buf);
     obj->state |= 4;
   }
@@ -2466,27 +2466,27 @@ void d3_Render(unsigned int mask, char flag) {
 
   if (d3_Busy < 0)
     d3_Busy = 0;
-  if (d3_EngineReady && !d3_Busy && d3_Camera) {
+  if (d3_EngineReady && !d3_Busy && d3_pCamera) {
     d3_Busy = 1;
     if (d3_Hardware)
-      d3d_Clear(&d3_Viewport);
+      d3d_Clear(&d3engine_ViewportInfo);
     else
-      dd_Clear(&d3_Viewport, GetBValue(d3_fog_color.col),
+      dd_Clear(&d3engine_ViewportInfo, GetBValue(d3_fog_color.col),
                GetGValue(d3_fog_color.col), GetRValue(d3_fog_color.col));
     d3_LightKeysCulled = 0;
     d3_LightKeysVisible = 0;
-    d3_MaxZ = 0.0f;
-    d3_MinZ = 1e10f;
+    d3_fZMax = 0.0f;
+    d3_MinZ_val = 1e10f;
     d3s_Object->material->surf[0].ntris = 0;
     d3s_Object->material->surf[0].nkeys = 0;
     if (d3_Terrain) {
       if (d3_FogOn && d3_FogByDistance) {
-        d = d3fl_FarDist(d3_Terrain, &d3_Camera->pos, &d3_Camera->matrix);
-        if (d < d3_FogEnd2)
-          d3_SetFogRange((1.0f - (d3_FogEnd2 - d) / d3_FogEnd2) * d3_FogStart1,
+        d = d3fl_FarDist(d3_Terrain, &d3_pCamera->pos, &d3_pCamera->matrix);
+        if (d < d3_FogEnd2_ay6)
+          d3_SetFogRange((1.0f - (d3_FogEnd2_ay6 - d) / d3_FogEnd2_ay6) * d3_FogBegin1,
                          d);
         else
-          d3_SetFogRange(d3_FogStart1, d3_FogEnd2);
+          d3_SetFogRange(d3_FogBegin1, d3_FogEnd2_ay6);
       }
       d3fl_Draw(d3_Terrain, flag);
     }
@@ -2509,16 +2509,16 @@ void d3_Render(unsigned int mask, char flag) {
         d3_Mirror.planes && d3_Mirror.flags.visible)
       d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_MirDrawObject,
                        &d3_Mirror.obj);
-    if (d3_MinZ == 1e10f)
-      d3_MinZ = 0.0f;
-    d3_StatPolys = d3_SortCount;
-    d3_StatDrawnVerts = d3_DrawnVerts;
-    d3_StatTris = d3_TriCount;
-    d3_StatVerts = d3_VertCount;
+    if (d3_MinZ_val == 1e10f)
+      d3_MinZ_val = 0.0f;
+    d3_StatPolys = d3_SortCount_cnt;
+    d3_StatDrawnVerts = d3_DrawnVerts_ari3;
+    d3_StatTris = d3_TriCnt_val;
+    d3_StatVerts = d3_VertexCount;
     d3_StatShadowTris = d3s_Object->info->ntris;
     d3_DrawSorted();
-    d3_StatTexBytes = d3_TextureBytes;
-    d3_StatTexSwitches = d3_TextureSwitches;
+    d3_StatTexBytes = d3_TextureBytes_az7;
+    d3_StatTexSwitches = d3_TexSwitches_val;
     d3_Busy--;
   }
 }
@@ -2532,7 +2532,7 @@ void d3_Animate(unsigned int mask, char anim, char tick, char all) {
 
   if (d3_Busy < 0)
     d3_Busy = 0;
-  if (d3_EngineReady && !d3_Busy && d3_Camera) {
+  if (d3_EngineReady && !d3_Busy && d3_pCamera) {
     d3_Busy = 1;
     if (anim) {
       now = d3_Time;
@@ -2542,14 +2542,14 @@ void d3_Animate(unsigned int mask, char anim, char tick, char all) {
                        (void *)now);
       if (all) {
         for (i = 0; i < D3_MAX_SCENES; i++) {
-          if (i != d3_CurrentScene && (o = d3_Scenes[i].first) &&
-              o != &d3_ObjEnd) {
+          if (i != d3_CurrentScene && (o = d3_Scenes_afa5[i].first) &&
+              o != &d3engine_ObjEnd) {
             do {
               d3_ForEachObject(d3_DefaultScene, o, flags,
                                (D3OBJECTCB)d3anim_StepObject,
                                (void *)(now | 0x80000000));
               o = o->next;
-            } while (o != &d3_ObjEnd);
+            } while (o != &d3engine_ObjEnd);
           }
         }
       }
@@ -2583,7 +2583,7 @@ void d3_Frame(unsigned int mask, char flag, char tick) {
    d3s.c and d3_sm.c read it, its .rdata lies between vfs.c's and d3_fl.c's, among this unit's constants */
 const int d3_TriEdge[3][2] = {{1, 2}, {2, 0}, {0, 1}};
 
-D3SCENE *d3_DefaultScene = d3_Scenes; /* 0x5fb5b0, the current scene (d3.h) */
+D3SCENE *d3_DefaultScene = d3_Scenes_afa5; /* 0x5fb5b0, the current scene (d3.h) */
 /* the initial render options (d3_Init hands them to d3d_SetConfig): filter, dither, perspective,
    subpixel and mirrors on, object shadows (main_OpenScreen sets them again), fill mode 3, mip filter 2 */
 D3DCONFIG d3_DefaultD3DConfig = {0, 1, 1, 1,   1, 0,
@@ -2637,93 +2637,93 @@ unsigned int d3_Fps10Time = 0;   /* 0x6334b0 */
 unsigned int d3_Fps10Frames = 0; /* 0x6334b4 */
 extern D3PARTSYS d3_ParEnd;
 extern struct VFSDIR *d3io_StockDirectory;
-float d3_ZFar; /* 0xfc2564 */
+float d3_flFarZ; /* 0xfc2564 */
 D3ANIMDATA
-d3anim_Head; /* 0xfc2580, the head sentinel of the animation cache list (d3_anim.c): its next is the first animation */
+d3engine_First; /* 0xfc2580, the head sentinel of the animation cache list (d3_anim.c): its next is the first animation */
 
-float d3_VOfs;      /* 0xfc26ec */
-D3OBJECT d3_ObjEnd; /* 0xfc2700, list end marker */
-/* d3_TopLast is d3_ObjEnd.prev (0xfc28f4 = 0xfc2700 + 0x1f4): a macro in d3_engine.h */
-float d3_ScaleY;   /* 0xfc2944 */
-float d3_FogScale; /* 0xfc2948 */
+float d3engine_VOfsVar;      /* 0xfc26ec */
+D3OBJECT d3engine_ObjEnd; /* 0xfc2700, list end marker */
+/* d3_TopLast is d3engine_ObjEnd.prev (0xfc28f4 = 0xfc2700 + 0x1f4): a macro in d3_engine.h */
+float d3e_ScaleY;   /* 0xfc2944 */
+float d3_FogFactor; /* 0xfc2948 */
 float d3_Dist2;    /* 0xfc294c */
 D3VECTOR4
-d3_Frustum[5]; /* 0xfc2960, corner directions of the view, then (0, 0, 1) */
-float d3_FogStart1;              /* 0xfc29bc */
-unsigned int d3_RadixCount[256]; /* 0xfc29c0 */
-int d3_TextureBytes;             /* 0xfc2dc0, texture bytes used this frame */
-int d3_VertCount;                /* 0xfc2dc4 */
+d3engine_Frustum[5]; /* 0xfc2960, corner directions of the view, then (0, 0, 1) */
+float d3_FogBegin1;              /* 0xfc29bc */
+unsigned int d3_RadixCnt[256]; /* 0xfc29c0 */
+int d3_TextureBytes_az7;             /* 0xfc2dc0, texture bytes used this frame */
+int d3_VertexCount;                /* 0xfc2dc4 */
 D3SORTENT *d3_SortPtr;           /* 0xfc2dc8 */
-unsigned int d3_SortCount;       /* 0xfc2dcc */
-float d3_InvZFar;                /* 0xfc2dd4, 1 / d3_ZFar */
-float d3_FogEnd;                 /* 0xfc2dd8 */
-float d3_ViewZScale;             /* 0xfc2ddc */
-D3SORTENT *d3_SortBuf;           /* 0xfc2de0 */
-D3OBJECT *d3_Camera;             /* 0xfc2dec, the camera object */
-int d3_ScreenH;                  /* 0xfc2df0 */
-int d3_ScreenW;                  /* 0xfc2df4 */
+unsigned int d3_SortCount_cnt;       /* 0xfc2dcc */
+float d3_flInvFarZ;                /* 0xfc2dd4, 1 / d3_flFarZ */
+float d3_flEndFog;                 /* 0xfc2dd8 */
+float d3_flViewZScale;             /* 0xfc2ddc */
+D3SORTENT *d3_SortBuffer;           /* 0xfc2de0 */
+D3OBJECT *d3_pCamera;             /* 0xfc2dec, the camera object */
+int d3engine_ScreenH_val;                  /* 0xfc2df0 */
+int d3_ScreenW_ey6;                  /* 0xfc2df4 */
 D3BGF
-d3_StockListStart; /* 0xfc2e00, the head sentinel of the stock object list (D3BGF, d3_io_t.h; 0x20c bytes up to
-                            d3_FogStart): its next at 0xfc2ffc is the list's first stock object, its prev at 0xfc3000 */
-float d3_FogStart; /* 0xfc300c */
-D3CLIPINFO d3_ClipInfo[64]; /* 0xfc3020 */
-float d3_FovX;              /* 0xfc4a20 */
+d3engine_ListStockStart; /* 0xfc2e00, the head sentinel of the stock object list (D3BGF, d3_io_t.h; 0x20c bytes up to
+                            d3_FogBegin_val): its next at 0xfc2ffc is the list's first stock object, its prev at 0xfc3000 */
+float d3_FogBegin_val; /* 0xfc300c */
+D3CLIPINFO d3engine_ClipInfo_tbl[64]; /* 0xfc3020 */
+float d3_FovX_apu7;              /* 0xfc4a20 */
 D3BGF
-d3_StockListEnd; /* 0xfc4a40, the end sentinel of the stock object list (D3BGF, d3_io_t.h): d3io_LoadObjectFile links new ones in before it */
+d3_LstEndStock; /* 0xfc4a40, the end sentinel of the stock object list (D3BGF, d3_io_t.h): d3io_LoadObjectFile links new ones in before it */
 float
-    d3_FovY; /* 0xfc4c4c, half the vertical view angle (d3_FovX the horizontal one) */
-D3VERTEX *d3_ClipList[2][0x80]; /* 0xfc4c60, polygon vertex lists (ping-pong) */
+    d3e_FovYVar; /* 0xfc4c4c, half the vertical view angle (d3_FovX_apu7 the horizontal one) */
+D3VERTEX *d3_ClipLstArr[2][0x80]; /* 0xfc4c60, polygon vertex lists (ping-pong) */
 D3CLIPSTATE
-d3_ClipState; /* 0xfc5060, d3_ClipNone, d3_ClipFlagA / B and the frustum planes d3_Planes (d3_engine.h) */
-D3SORTENT *d3_RadixDst; /* 0xfc50c8 */
-int d3s_EdgeX
+d3_stStateClip; /* 0xfc5060, d3_ClipNone, d3_ClipFlagA / B and the frustum planes d3_Planes (d3_engine.h) */
+D3SORTENT *d3_lpDstRadix; /* 0xfc50c8 */
+int d3e_EdgeXArray
     [4]; /* 0xfc50d0; d3s.c's edge table (d3s.c declares it extern), placed with d3_engine's commons */
-int d3s_EdgeY[4];    /* 0xfc50e0; with d3s_EdgeX */
-D3OBJECT d3_TopHead; /* 0xfc5100, list start marker */
-/* d3_TopFirst is d3_TopHead.next (0xfc52f0 = 0xfc5100 + 0x1f0): a macro in d3_engine.h */
-float d3_ViewY;                   /* 0xfc5328 */
-float d3_ZScale;                  /* 0xfc532c */
-float d3_FogStart2;               /* 0xfc5330, squared */
-float d3_MaxZ;                    /* 0xfc5338 */
-float d3_FogEnd2;                 /* 0xfc5340 */
-float d3_MinZ;                    /* 0xfc5344 */
-float d3_ScaleX;                  /* 0xfc5348, projection */
-D3VERTEX d3_ClipPool[128];        /* 0xfc5360, vertices made by the clipper */
-int d3_TriCount;                  /* 0xfc7b60 */
-float d3_ZOfs;                    /* 0xfc7b64 */
-unsigned char d3_Noise[256][256]; /* 0xfc7b80 */
-int d3_ViewBottomFx;              /* 0xfe73a4 */
-float d3_ViewX;                   /* 0xfe73a8 */
-float d3_UOfs;                    /* 0xfe73ac */
-float d3_ZNear;                   /* 0xfe73b4 */
-float d3_SavedZFar;               /* 0xfe73bc, d3_ZFar while the fog is off */
-D3SORTENT *d3_RadixSrc;           /* 0xfe73c0 */
-float d3_ViewH;                   /* 0xfe73c4 */
-float d3_ViewW;                   /* 0xfe73c8 */
-D3INITCFG d3_Cfg;                 /* 0xfe73e0 */
+int d3s_EdgeYTbl[4];    /* 0xfc50e0; with d3e_EdgeXArray */
+D3OBJECT d3e_TopHead_rec; /* 0xfc5100, list start marker */
+/* d3_TopFirst is d3e_TopHead_rec.next (0xfc52f0 = 0xfc5100 + 0x1f0): a macro in d3_engine.h */
+float d3_ViewY_fz7;                   /* 0xfc5328 */
+float d3_ZScale_jsu7;                  /* 0xfc532c */
+float d3e_FogBegin2;               /* 0xfc5330, squared */
+float d3_fZMax;                    /* 0xfc5338 */
+float d3_FogEnd2_ay6;                 /* 0xfc5340 */
+float d3_MinZ_val;                    /* 0xfc5344 */
+float d3_ScaleXVal;                  /* 0xfc5348, projection */
+D3VERTEX d3_aClipPool[128];        /* 0xfc5360, vertices made by the clipper */
+int d3_TriCnt_val;                  /* 0xfc7b60 */
+float d3_ZOffsetVal;                    /* 0xfc7b64 */
+unsigned char d3_Noise_aho5[256][256]; /* 0xfc7b80 */
+int d3_ViewBottomEffect_val;              /* 0xfe73a4 */
+float d3_ViewX_py9;                   /* 0xfe73a8 */
+float d3_UOfs_ati5;                    /* 0xfe73ac */
+float d3_fZNear;                   /* 0xfe73b4 */
+float d3e_ZSavedFar;               /* 0xfe73bc, d3_flFarZ while the fog is off */
+D3SORTENT *d3_RadixSrc_tz8;           /* 0xfe73c0 */
+float d3_ViewHeight;                   /* 0xfe73c4 */
+float d3_ViewW_afi5;                   /* 0xfe73c8 */
+D3INITCFG d3engine_CfgInfo;                 /* 0xfe73e0 */
 D3ANIMDATA
-d3anim_Tail; /* 0xfe7440, the end sentinel of the animation cache list (d3_anim.c): new animations are linked in before it */
-int d3_DrawnVerts; /* 0xfe75b0, vertices drawn this frame (d3_DrawSorted resets it) */
-int d3_TextureSwitches;   /* 0xfe75b4 */
-float d3_HalfH;           /* 0xfe75b8 */
-float d3_HalfAngleY;      /* 0xfe75bc */
-D3SORTENT *d3_SortTmp;    /* 0xfe75c0 */
-D3TRIFUNC d3_TriFuncs[6]; /* 0xfe75e0, software triangle fillers by mode */
-float d3_HalfW;           /* 0xfe75f8 */
-float d3_CenterX;         /* 0xfe75fc */
-float d3_HalfAngleX;      /* 0xfe7600 */
-float d3_CenterY;         /* 0xfe7604 */
-D3RECT d3_Viewport;       /* 0xfc2930 */
+d3anim_Last; /* 0xfe7440, the end sentinel of the animation cache list (d3_anim.c): new animations are linked in before it */
+int d3_DrawnVerts_ari3; /* 0xfe75b0, vertices drawn this frame (d3_DrawSorted resets it) */
+int d3_TexSwitches_val;   /* 0xfe75b4 */
+float d3_HalfH_val;           /* 0xfe75b8 */
+float d3_YAngHalf;      /* 0xfe75bc */
+D3SORTENT *d3engine_SortTmpPtr;    /* 0xfe75c0 */
+D3TRIFUNC d3_TriangleFuncs[6]; /* 0xfe75e0, software triangle fillers by mode */
+float d3_WHalf;           /* 0xfe75f8 */
+float d3_XCenter;         /* 0xfe75fc */
+float d3engine_XAngleHalf;      /* 0xfe7600 */
+float d3_flCentreY;         /* 0xfe7604 */
+D3RECT d3engine_ViewportInfo;       /* 0xfc2930 */
 unsigned char *d3s_Dst;   /* 0xfc2940 */
-int d3s_EdgeC[3];         /* 0xfc29b0 */
-int d3s_SlopeC; /* 0xfc2dd0, slope of the interpolated value along the left edge */
-int d3s_SlopeL; /* 0xfc2de4 */
-int d3s_CL;     /* 0xfc2de8, interpolated value at the left edge */
-int d3s_SlopeR; /* 0xfc2df8 */
-int d3s_XL;     /* 0xfc5334 */
-int d3s_XR;     /* 0xfc533c */
-D3SCENE d3_Scenes[D3_MAX_SCENES]; /* 0xfd7ba0 */
-int d3s_SpanLen;                  /* 0xfe73a0 */
-unsigned short *d3s_Dst16;        /* 0xfe73b0 */
-int d3s_Area;                     /* 0xfe73b8 */
+int d3s_CEdge[3];         /* 0xfc29b0 */
+int d3engine_SlopeC_val; /* 0xfc2dd0, slope of the interpolated value along the left edge */
+int d3e_SlopeL_val; /* 0xfc2de4 */
+int d3s_CL_ps7;     /* 0xfc2de8, interpolated value at the left edge */
+int d3e_SlopeR; /* 0xfc2df8 */
+int d3s_nXL;     /* 0xfc5334 */
+int d3s_XRVal;     /* 0xfc533c */
+D3SCENE d3_Scenes_afa5[D3_MAX_SCENES]; /* 0xfd7ba0 */
+int d3s_SpanLength;                  /* 0xfe73a0 */
+unsigned short *d3s_Dst16_py7;        /* 0xfe73b0 */
+int d3s_Area_kz7;                     /* 0xfe73b8 */
 int d3s_Fill;                     /* 0xfe75ac */

@@ -1295,7 +1295,7 @@ check:
       if (ai_Time_rec.hour % 2 == 0) {
         ch->flags1b4 &= ~0x20;
       } else if (!(ch->flags1b4 & 0x20)) {
-        map = d3_Scenes[init_BuildingSceneUniverse(ch->bld)].map;
+        map = d3_Scenes_afa5[init_BuildingSceneUniverse(ch->bld)].map;
         if (!map)
           return;
         v71 = ch->bld->plants;

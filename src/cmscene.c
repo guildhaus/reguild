@@ -3796,7 +3796,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
     if (gm_IsHomeType(o) == 0) {
       if (init_ObjectUniverse[id] != -2) {
         if (init_ObjectUniverse[id] == -1 ||
-            d3_Scenes[init_ObjectUniverse[id]].dirty != 0)
+            d3_Scenes_afa5[init_ObjectUniverse[id]].dirty != 0)
           init_LoadObjectScene(id);
         d3if_SelectScene(init_ObjectUniverse[id], 0);
         init_ShowBuildingScene(b, id);
@@ -3805,7 +3805,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
       k = (unsigned char)ai_BTypesPtr[b->type].kind;
       if (init_BuildingUniverse[k] != 0) {
         if (init_BuildingUniverse[k] == -1 ||
-            d3_Scenes[init_BuildingUniverse[k]].dirty != 0)
+            d3_Scenes_afa5[init_BuildingUniverse[k]].dirty != 0)
           init_LoadBuildingScene(k);
         k = (unsigned char)ai_BTypesPtr[b->type].kind;
         d3if_SelectScene(init_BuildingUniverse[k], 0);
@@ -4058,7 +4058,7 @@ void cm_LeaveEventScene(void) {
     d3sm_Destroy(d3_DefaultScene->hmap);
     d3_DefaultScene->hmap = 0;
   }
-  d3anim_FreePath(d3_Camera);
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMove = 0;
   d3t_CamMoving = 0;
   d3if_Reset();
@@ -4631,7 +4631,7 @@ void cm_ExecCutscene(G28REC *m) {
       /* the cinemascope letterbox: 75 (scaled) lines off the top and the bottom */
       cm_DialogFrameFlags &= ~0x100;
       d3_SetViewport((float)d2_ScreenWidth, d2_ScreenHVar - d2_ScreenScale * 150.0f, 0,
-                     75.0f * d2_ScreenScale, d3_ZNear, d3_ZFar, d3_ScaleX,
+                     75.0f * d2_ScreenScale, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
                      d2_ScreenWidth, d2_ScreenHVar);
       d2_rRectDirty.right = 0;
       d2_rRectDirty.left = d2_ScreenWidth;
@@ -4675,8 +4675,8 @@ void cm_ExecCutscene(G28REC *m) {
         (!(party->flags & 0x40) || (party->flags & 1))) {
       d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                      (float)(sv_ViewRectBottom - sv_ViewRectTop),
-                     (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                     d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+                     (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_fZNear,
+                     d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
       d2_rRectDirty.right = rect[2];
       d2_rRectDirty.left = rect[0];
       d2_rRectDirty.top = rect[1];

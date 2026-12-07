@@ -86,42 +86,42 @@ void d3sky_Build(D3SKY *s) {
 
   if (!s)
     return;
-  dir.x = d3_ZAxis.x * d3_Camera->matrix._11 +
-          d3_ZAxis.y * d3_Camera->matrix._21 +
-          d3_ZAxis.z * d3_Camera->matrix._31;
-  dir.y = d3_ZAxis.x * d3_Camera->matrix._12 +
-          d3_ZAxis.y * d3_Camera->matrix._22 +
-          d3_ZAxis.z * d3_Camera->matrix._32;
-  dir.z = d3_ZAxis.x * d3_Camera->matrix._13 +
-          d3_ZAxis.y * d3_Camera->matrix._23 +
-          d3_ZAxis.z * d3_Camera->matrix._33;
+  dir.x = d3_ZAxis.x * d3_pCamera->matrix._11 +
+          d3_ZAxis.y * d3_pCamera->matrix._21 +
+          d3_ZAxis.z * d3_pCamera->matrix._31;
+  dir.y = d3_ZAxis.x * d3_pCamera->matrix._12 +
+          d3_ZAxis.y * d3_pCamera->matrix._22 +
+          d3_ZAxis.z * d3_pCamera->matrix._32;
+  dir.z = d3_ZAxis.x * d3_pCamera->matrix._13 +
+          d3_ZAxis.y * d3_pCamera->matrix._23 +
+          d3_ZAxis.z * d3_pCamera->matrix._33;
   s->rot = (float)fmod(d3_VecAngle(&d3_ZAxis.v, &dir.v), 6.2831855f);
   s->num_buffer = D3SKY_ROWS * D3SKY_COLS;
-  d3_MatTranspose(&d3_Camera->matrix, &m);
-  corner[0].x = d3_Frustum[3].x * m._11 + d3_Frustum[3].y * m._21 +
-                d3_Frustum[3].z * m._31;
-  corner[0].y = d3_Frustum[3].x * m._12 + d3_Frustum[3].y * m._22 +
-                d3_Frustum[3].z * m._32;
-  corner[0].z = d3_Frustum[3].x * m._13 + d3_Frustum[3].y * m._23 +
-                d3_Frustum[3].z * m._33;
-  corner[1].x = d3_Frustum[2].x * m._11 + d3_Frustum[2].y * m._21 +
-                d3_Frustum[2].z * m._31;
-  corner[1].y = d3_Frustum[2].x * m._12 + d3_Frustum[2].y * m._22 +
-                d3_Frustum[2].z * m._32;
-  corner[1].z = d3_Frustum[2].x * m._13 + d3_Frustum[2].y * m._23 +
-                d3_Frustum[2].z * m._33;
-  corner[2].x = d3_Frustum[1].x * m._11 + d3_Frustum[1].y * m._21 +
-                d3_Frustum[1].z * m._31;
-  corner[2].y = d3_Frustum[1].x * m._12 + d3_Frustum[1].y * m._22 +
-                d3_Frustum[1].z * m._32;
-  corner[2].z = d3_Frustum[1].x * m._13 + d3_Frustum[1].y * m._23 +
-                d3_Frustum[1].z * m._33;
-  corner[3].x = d3_Frustum[0].x * m._11 + d3_Frustum[0].y * m._21 +
-                d3_Frustum[0].z * m._31;
-  corner[3].y = d3_Frustum[0].x * m._12 + d3_Frustum[0].y * m._22 +
-                d3_Frustum[0].z * m._32;
-  corner[3].z = d3_Frustum[0].x * m._13 + d3_Frustum[0].y * m._23 +
-                d3_Frustum[0].z * m._33;
+  d3_MatTranspose(&d3_pCamera->matrix, &m);
+  corner[0].x = d3engine_Frustum[3].x * m._11 + d3engine_Frustum[3].y * m._21 +
+                d3engine_Frustum[3].z * m._31;
+  corner[0].y = d3engine_Frustum[3].x * m._12 + d3engine_Frustum[3].y * m._22 +
+                d3engine_Frustum[3].z * m._32;
+  corner[0].z = d3engine_Frustum[3].x * m._13 + d3engine_Frustum[3].y * m._23 +
+                d3engine_Frustum[3].z * m._33;
+  corner[1].x = d3engine_Frustum[2].x * m._11 + d3engine_Frustum[2].y * m._21 +
+                d3engine_Frustum[2].z * m._31;
+  corner[1].y = d3engine_Frustum[2].x * m._12 + d3engine_Frustum[2].y * m._22 +
+                d3engine_Frustum[2].z * m._32;
+  corner[1].z = d3engine_Frustum[2].x * m._13 + d3engine_Frustum[2].y * m._23 +
+                d3engine_Frustum[2].z * m._33;
+  corner[2].x = d3engine_Frustum[1].x * m._11 + d3engine_Frustum[1].y * m._21 +
+                d3engine_Frustum[1].z * m._31;
+  corner[2].y = d3engine_Frustum[1].x * m._12 + d3engine_Frustum[1].y * m._22 +
+                d3engine_Frustum[1].z * m._32;
+  corner[2].z = d3engine_Frustum[1].x * m._13 + d3engine_Frustum[1].y * m._23 +
+                d3engine_Frustum[1].z * m._33;
+  corner[3].x = d3engine_Frustum[0].x * m._11 + d3engine_Frustum[0].y * m._21 +
+                d3engine_Frustum[0].z * m._31;
+  corner[3].y = d3engine_Frustum[0].x * m._12 + d3engine_Frustum[0].y * m._22 +
+                d3engine_Frustum[0].z * m._32;
+  corner[3].z = d3engine_Frustum[0].x * m._13 + d3engine_Frustum[0].y * m._23 +
+                d3engine_Frustum[0].z * m._33;
   for (y = 0; y < D3SKY_ROWS; y++) {
     d3_Lerp3(&corner[0].v, &corner[2].v, y * 0.2f, &edge[0].v);
     d3_Lerp3(&corner[1].v, &corner[3].v, y * 0.2f, &edge[1].v);
@@ -209,13 +209,13 @@ void d3sky_Init(D3SKY *s, char build) {
   s->num_buffer = -1;
   if (!build)
     return;
-  dx = (d3_Viewport.right - d3_Viewport.left) * 0.14285715f;
-  dy = (d3_Viewport.bottom - d3_Viewport.top) * 0.2f;
-  sy = (float)d3_Viewport.top;
+  dx = (d3engine_ViewportInfo.right - d3engine_ViewportInfo.left) * 0.14285715f;
+  dy = (d3engine_ViewportInfo.bottom - d3engine_ViewportInfo.top) * 0.2f;
+  sy = (float)d3engine_ViewportInfo.top;
   for (y = 0; y < D3SKY_ROWS; y++) {
-    d3_Lerp3(&d3_Frustum[3].v, &d3_Frustum[1].v, y * 0.2f, &edge[0].v);
-    d3_Lerp3(&d3_Frustum[2].v, &d3_Frustum[0].v, y * 0.2f, &edge[1].v);
-    sx = (float)d3_Viewport.left;
+    d3_Lerp3(&d3engine_Frustum[3].v, &d3engine_Frustum[1].v, y * 0.2f, &edge[0].v);
+    d3_Lerp3(&d3engine_Frustum[2].v, &d3engine_Frustum[0].v, y * 0.2f, &edge[1].v);
+    sx = (float)d3engine_ViewportInfo.left;
     for (x = 0; x < D3SKY_COLS; x++) {
       d3_Lerp3(&edge[0].v, &edge[1].v, x * 0.14285715f, &dir.v);
       d3_Normalize(&dir.v);

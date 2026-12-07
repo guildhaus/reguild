@@ -517,8 +517,8 @@ void d3fl_SetMips(char on) {
     if (d3_Terrain)
       d3fl_ReloadMap(d3_Terrain);
     for (i = 0; i < D3_MAX_SCENES; i++)
-      if (d3_Scenes[i].map && d3_Scenes[i].map != d3_Terrain)
-        d3fl_ReloadMap(d3_Scenes[i].map);
+      if (d3_Scenes_afa5[i].map && d3_Scenes_afa5[i].map != d3_Terrain)
+        d3fl_ReloadMap(d3_Scenes_afa5[i].map);
   }
 }
 /* 0x43f990, empties the cache */
@@ -542,8 +542,8 @@ void d3fl_Flush(void) {
   if (d3_Terrain)
     d3fl_Invalidate(d3_Terrain);
   for (i = 0; i < D3_MAX_SCENES; i++)
-    if (d3_Scenes[i].map && d3_Scenes[i].map != d3_Terrain)
-      d3fl_Invalidate(d3_Scenes[i].map);
+    if (d3_Scenes_afa5[i].map && d3_Scenes_afa5[i].map != d3_Terrain)
+      d3fl_Invalidate(d3_Scenes_afa5[i].map);
 }
 /* 0x43faa0, a free cache entry, or the least recently used one */
 
@@ -2079,34 +2079,34 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       }
     }
     d3_ClipMesh(t->clipCode, t->wpoints, npoints, (D3TRI *)t->wpolys, npolys);
-    clip = &d3_ClipInfo[t->clip & 0x3f];
+    clip = &d3engine_ClipInfo_tbl[t->clip & 0x3f];
     if (d3_FogOn) {
       for (i = npoints, v = t->wpoints; i > 0; i--, v++)
         if (v->flags & 0x80) {
           k = 1.0f / v->z;
-          v->sx = d3_ScaleX * v->x * k + d3_CenterX;
-          v->sy = d3_ScaleY * v->y * k + d3_CenterY;
+          v->sx = d3_ScaleXVal * v->x * k + d3_XCenter;
+          v->sy = d3e_ScaleY * v->y * k + d3_flCentreY;
           v->rhw = k;
           d3_Dist2 = (double)v->x * v->x + (double)v->y * v->y + (double)v->z * v->z;
-          v->fog = (unsigned char)(d3_Dist2 > d3_FogStart2
+          v->fog = (unsigned char)(d3_Dist2 > d3e_FogBegin2
                                        ? 255.0 - min(255.0, (sqrt(d3_Dist2) -
-                                                             d3_FogStart) *
-                                                                d3_FogScale)
+                                                             d3_FogBegin_val) *
+                                                                d3_FogFactor)
                                        : 255.0);
         }
     } else {
       for (i = npoints, v = t->wpoints; i > 0; i--, v++)
         if (v->flags & 0x80) {
           k = 1.0f / v->z;
-          v->sx = d3_ScaleX * v->x * k + d3_CenterX;
-          v->sy = d3_ScaleY * v->y * k + d3_CenterY;
+          v->sx = d3_ScaleXVal * v->x * k + d3_XCenter;
+          v->sy = d3e_ScaleY * v->y * k + d3_flCentreY;
           v->rhw = k;
         }
     }
-    d3_TriCount += npolys;
-    d3_VertCount += npoints;
-    d3_DrawnVerts += npoints;
-    i = min(npolys, (int)(d3_Cfg.maxpolys - d3_SortCount));
+    d3_TriCnt_val += npolys;
+    d3_VertexCount += npoints;
+    d3_DrawnVerts_ari3 += npoints;
+    i = min(npolys, (int)(d3engine_CfgInfo.maxpolys - d3_SortCount_cnt));
     for (poly = t->wpolys; i > 0; i--, poly++)
       if (poly->flags & 0x80) {
         reg = &map->regions[poly->region];
@@ -2122,7 +2122,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
         poly->uOfs = reg->uOfs;
         poly->vOfs = reg->vOfs;
         d3_SortPtr++;
-        d3_SortCount++;
+        d3_SortCount_cnt++;
       }
   }
 }
@@ -2261,7 +2261,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
   signed char d;
   void *surf;
 
-  if (d3_Hardware && d3_Camera) {
+  if (d3_Hardware && d3_pCamera) {
     n = map->n;
     size = map->size;
     light = map->light;
@@ -2289,7 +2289,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
       d3f_LightColor.v.e[1] = map->ambient[1];
       d3f_LightColor.v.e[2] = map->ambient[2];
     }
-    cam = d3_Camera;
+    cam = d3_pCamera;
     dx0 = map->orgx - cam->pos.x;
     dy0 = map->orgy - cam->pos.y;
     dz0 = map->orgz - cam->pos.z;
@@ -2409,7 +2409,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                   v1 = &v[j * nx + nx + i];
                   d = div[idx + i];
                   if (d & 0x40)
-                    jit = d3_Noise[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
+                    jit = d3_Noise_aho5[(j + my) & 0xff][(i + mx) & 0xff] & 0x3f;
                   else
                     jit = 0;
                   tex = d3fl_GetTexture(types, size, mx + i * s, my + j * s, s, map->src);
@@ -2851,23 +2851,23 @@ void d3fl_Draw(D3FLMAP *map, char water) {
               for (i = 0, v = T.points; i < npts; i++, v++)
                 if (v->flags & 0x80) {
                   k = 1.0f / v->z;
-                  v->sx = (k * v->x) * d3_ScaleX + d3_CenterX;
-                  v->sy = (k * v->y) * d3_ScaleY + d3_CenterY;
+                  v->sx = (k * v->x) * d3_ScaleXVal + d3_XCenter;
+                  v->sy = (k * v->y) * d3e_ScaleY + d3_flCentreY;
                   v->rhw = k;
                   d3_Dist2 = v->x * v->x + v->y * v->y + v->z * v->z;
                   v->fog =
-                      (unsigned char)(d3_Dist2 > d3_FogStart2
+                      (unsigned char)(d3_Dist2 > d3e_FogBegin2
                                           ? 255.0 - min(255.0, (sqrt(d3_Dist2) -
-                                                                d3_FogStart) *
-                                                                   d3_FogScale)
+                                                                d3_FogBegin_val) *
+                                                                   d3_FogFactor)
                                           : 255.0);
                 }
             } else {
               for (i = 0, v = T.points; i < npts; i++, v++)
                 if (v->flags & 0x80) {
                   k = 1.0f / v->z;
-                  v->sx = (k * v->x) * d3_ScaleX + d3_CenterX;
-                  v->sy = k * v->y * d3_ScaleY + d3_CenterY;
+                  v->sx = (k * v->x) * d3_ScaleXVal + d3_XCenter;
+                  v->sy = k * v->y * d3e_ScaleY + d3_flCentreY;
                   v->rhw = k;
                 }
             }
@@ -2894,17 +2894,17 @@ void d3fl_Draw(D3FLMAP *map, char water) {
       for (x = 0; x < 8; x++)
         if (T.lodLevel) {
           t = &T;
-          if (!(T.zmin > d3_MinZ))
-            d3_MinZ = (T.zmin);
-          if (!(T.zmax < d3_MaxZ))
-            d3_MaxZ = (T.zmax);
-          clip = &d3_ClipInfo[T.clip & 0x3f];
+          if (!(T.zmin > d3_MinZ_val))
+            d3_MinZ_val = (T.zmin);
+          if (!(T.zmax < d3_fZMax))
+            d3_fZMax = (T.zmax);
+          clip = &d3engine_ClipInfo_tbl[T.clip & 0x3f];
           npl = T.npolys;
           npts = T.npoints;
-          d3_TriCount += npl;
-          d3_VertCount += npts;
-          d3_DrawnVerts += npts;
-          j = min(npl, d3_Cfg.maxpolys - d3_SortCount);
+          d3_TriCnt_val += npl;
+          d3_VertexCount += npts;
+          d3_DrawnVerts_ari3 += npts;
+          j = min(npl, d3engine_CfgInfo.maxpolys - d3_SortCount_cnt);
           for (i = 0, poly = T.polys; i < j; i++, poly++)
             if (poly->flags & 0x80) {
               if ((tex = poly->tex) && tex->name[0] == '*' &&
@@ -2928,7 +2928,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                 d3_SortPtr->key = 0;
               poly->clip = clip;
               d3_SortPtr++;
-              d3_SortCount++;
+              d3_SortCount_cnt++;
             }
           d3fl_DrawWater(map, t);
         }
@@ -2965,7 +2965,7 @@ int d3fl_Prerender(D3FLMAP *map) {
   D3FLTILE *t;
   void *p;
 
-  if (d3_Hardware && d3_Camera) {
+  if (d3_Hardware && d3_pCamera) {
     n = map->n;
     size = map->size;
     types = map->types;
@@ -3121,7 +3121,7 @@ int map_PickScreen(D3FLMAP *map, int x, int y, float r, D3VECTOR *out) {
             dy = y - p->sy;
             d = dx * dx + dy * dy;
             if (d < r2) {
-              f = sqrt(d) / r * (p->z / d3_MaxZ);
+              f = sqrt(d) / r * (p->z / d3_fZMax);
               if (f < best) {
                 if (i / nx * s + map->n * ty < map->size &&
                     map->n * tx + i % nx * s < map->size) {
@@ -3222,7 +3222,7 @@ float d3fl_FarDist(D3FLMAP *map, D3VECTOR *pos, D3MATRIX *m) {
   pl[3].w = pl[3].x * u.x + pl[3].y * u.y + pl[3].z * u.z;
   zmin = min(pl[0].w, min(pl[1].w, min(pl[2].w, pl[3].w)));
   best = 1e10f;
-  for (r = d3_Frustum, i = 0; i < 5; i++, r++)
+  for (r = d3engine_Frustum, i = 0; i < 5; i++, r++)
     for (j = 0; j < 4; j++) {
       t = (pl[j].x) * r->x + pl[j].y * (r->y) + (pl[j].z) * (r->z);
       if (t < -1e-07f || t > 1e-07f) {

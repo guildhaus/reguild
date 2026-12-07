@@ -1,6 +1,6 @@
-/* d3 records other units need without the rest of d3.h: the scene record of the table d3_Scenes and
+/* d3 records other units need without the rest of d3.h: the scene record of the table d3_Scenes_afa5 and
    the texture flags tex_Load takes by value (ts_texture.c's TSFLAGS), the sort entry of d3_engine's
-   d3_SortBuf (d3_sm fills it), the particle colour D3COLOR (d3_tools' d3t_CreateSmoke / CreateEarth take it
+   d3_SortBuffer (d3_sm fills it), the particle colour D3COLOR (d3_tools' d3t_CreateSmoke / CreateEarth take it
    by value), the vectors D3VECTOR / D3VECTOR4. Types only; d3.h and d3_engine.h include it. */
 #ifndef D3_TYPES_H
 #define D3_TYPES_H
@@ -74,7 +74,7 @@ typedef struct D3LIGHTSET { /* 0x60 bytes: one of the 7 day-time light sets */
 } D3LIGHTSET;
 
 typedef struct
-    D3SCENE { /* 0x3e0 bytes, 64 of them in d3_Scenes: a scene and its copy of the engine's global
+    D3SCENE { /* 0x3e0 bytes, 64 of them in d3_Scenes_afa5: a scene and its copy of the engine's global
                  state (d3if_SelectScene stores the globals of the scene it leaves and loads those
                  of the one it selects) */
   char name
@@ -94,7 +94,7 @@ typedef struct
   struct D3SKY *sky;    /* 0x0b8, d3_Sky */
   D3VECTOR amb;         /* 0x0bc, d3_AmbientColor */
   D3VECTOR sun;         /* 0x0c8, d3_SunColor */
-  D3FOGSET fog;         /* 0x0d4, d3_fog_color, d3_FogStart1, d3_FogEnd2 */
+  D3FOGSET fog;         /* 0x0d4, d3_fog_color, d3_FogBegin1, d3_FogEnd2_ay6 */
   D3FOGSET fogs[6];     /* 0x0e0, d3if_Fog */
   D3LIGHTSET levels[7]; /* 0x128, d3i_Levels_arr */
   D3EVENT *

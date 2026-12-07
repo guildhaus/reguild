@@ -179,14 +179,14 @@ void d3snd_UpdatePan(D3SOUND *s) {
   D3MATRIX m;
 
   if (s && s->obj && s->snd) {
-    d3_MatTranspose(&d3_Camera->matrix, &m);
+    d3_MatTranspose(&d3_pCamera->matrix, &m);
     dir.x = d3_ZAxis.x * m._11 + d3_ZAxis.y * m._21 + d3_ZAxis.z * m._31;
     dir.y = d3_ZAxis.x * m._12 + d3_ZAxis.y * m._22 + d3_ZAxis.z * m._32;
     dir.z = d3_ZAxis.x * m._13 + d3_ZAxis.y * m._23 + d3_ZAxis.z * m._33;
     d3_PointToWorld(s->obj, &s->obj->pos, &pos.v);
-    rel.x = pos.x - d3_Camera->pos.x;
-    rel.y = pos.y - d3_Camera->pos.y;
-    rel.z = pos.z - d3_Camera->pos.z;
+    rel.x = pos.x - d3_pCamera->pos.x;
+    rel.y = pos.y - d3_pCamera->pos.y;
+    rel.z = pos.z - d3_pCamera->pos.z;
     sb_SetPan(s->snd, (int)(sin(d3_VecAngle(&rel.v, &dir.v)) * 63.5 + 63.0));
   }
 }
@@ -200,9 +200,9 @@ void d3snd_UpdateVolume(D3SOUND *s) {
   if (!s || !s->obj)
     return;
   d3_PointToWorld(s->obj, &s->obj->pos, &pos.v);
-  dx = pos.x - d3_Camera->pos.x;
-  dy = pos.y - d3_Camera->pos.y;
-  dz = pos.z - d3_Camera->pos.z;
+  dx = pos.x - d3_pCamera->pos.x;
+  dy = pos.y - d3_pCamera->pos.y;
+  dz = pos.z - d3_pCamera->pos.z;
   dist = sqrt(dx * dx + dy * dy + dz * dz);
   dist = dist * D3SND_INCH;
   t = s->range - dist;
@@ -505,7 +505,7 @@ void d3sndw_Update(void) {
   unsigned long t;
   D3SOUND *s;
 
-  if (!d3_Terrain || !d3sndw_Sin || !d3_Camera || !snd_AmbientOn) {
+  if (!d3_Terrain || !d3sndw_Sin || !d3_pCamera || !snd_AmbientOn) {
     if (d3sndw_Snd[0].snd) {
       sb_Stop(d3sndw_Snd[0].snd, 0);
       sb_SetRestart(d3sndw_Snd[0].snd, 0);
@@ -534,10 +534,10 @@ void d3sndw_Update(void) {
     }
     return;
   }
-  campos.x = d3_Camera->pos.x;
-  campos.y = d3_Camera->pos.y;
-  campos.z = d3_Camera->pos.z;
-  ground = (int)(d3_Camera->pos.y - d3t_GetMeanHeight(&d3_Camera->pos));
+  campos.x = d3_pCamera->pos.x;
+  campos.y = d3_pCamera->pos.y;
+  campos.z = d3_pCamera->pos.z;
+  ground = (int)(d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos));
   if (ground > 2000)
     ground = 2000;
   if (!map_Pick(d3_Terrain, &campos.v, 1, &gx, &gy, &h))
@@ -548,7 +548,7 @@ void d3sndw_Update(void) {
   /* @original: found[0].type is cleared by itself and the rest by an inline memset (its own zero
      register, the one dir.y = 0 reuses) */
   memset(&found[0].vol, 0, sizeof(found) - sizeof(found[0].type));
-  d3_MatTranspose(&d3_Camera->matrix, &m);
+  d3_MatTranspose(&d3_pCamera->matrix, &m);
   dir.x = d3_ZAxis.x * m._11 + d3_ZAxis.y * m._21 + d3_ZAxis.z * m._31;
   dir.z = d3_ZAxis.x * m._13 + d3_ZAxis.y * m._23 + d3_ZAxis.z * m._33;
   dir.y = 0.0f;

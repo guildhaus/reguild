@@ -198,7 +198,7 @@ char d3_LightApply(D3OBJECT *obj, D3LCTX *set) {
         break;
     if (i < set->count) {
       if (obj->kind == 1) {
-        d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 1, &m);
+        d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
         sc = 20.0f / info->mesh->radius;
         acc.y = info->mesh->cy;
         for (j = i; j < set->count; j++) {
@@ -280,7 +280,7 @@ char d3_LightAddObject(D3OBJECT *obj, D3LCTX2 *ctx) {
   int n, i, idx;
 
   if (info) {
-    d3_PointToRef(obj, d3_Camera, &obj->pos, &obj->cam);
+    d3_PointToRef(obj, d3_pCamera, &obj->pos, &obj->cam);
     obj->radius2 = (d3_LightRadiusMargin + info->mesh->radius) *
                    (d3_LightRadiusMargin + info->mesh->radius);
     n = 0;
@@ -394,7 +394,7 @@ char d3_LightAttach(D3OBJECT *light, D3OBJECT *obj) {
   ctx.normals = (obj->state >> 5) & 1;
   d3_LightRemoveRecords(light, obj);
   if (light->power != 0.0) {
-    d3_PointToRef(light, d3_Camera, &light->pos, &light->cam);
+    d3_PointToRef(light, d3_pCamera, &light->pos, &light->cam);
     light->radius2 = light->range * light->range;
     d3_LightAddObject(obj, &ctx);
   }
@@ -448,7 +448,7 @@ void d3_LightPrepare(D3OBJECT *obj) {
     if (!obj->info)
       return;
   }
-  d3_PointToRef(obj, d3_Camera, &obj->pos, &obj->cam);
+  d3_PointToRef(obj, d3_pCamera, &obj->pos, &obj->cam);
   if (obj->info->mesh)
     r = obj->info->mesh->GetRadius(obj, obj->info);
   obj->radius2 = r * r;
@@ -517,10 +517,10 @@ void d3_SetVertexColors(D3OBJECT *obj, D3SURF *s, char on, D3TEXFLAGS fl) {
 char d3_LightCollectCB(D3OBJECT *obj, D3LCTX *ctx) {
   if (!ctx->list) {
     obj->light->on = 0;
-    d3_PointToRef(obj, d3_Camera, &obj->pos, &obj->cam);
+    d3_PointToRef(obj, d3_pCamera, &obj->pos, &obj->cam);
     if (obj->type == 7) {
       if (obj->power != 0.0 && !(obj->objectFlags & 0x10)) {
-        d3_DirToRef(obj, d3_Camera, &d3_ZAxis.v, &obj->light->dir);
+        d3_DirToRef(obj, d3_pCamera, &d3_ZAxis.v, &obj->light->dir);
         ctx->count++;
         obj->light->on = 1;
       }
@@ -653,7 +653,7 @@ void d3_RelightObjectFrame(D3OBJECT *obj, struct D3ANIMFRAME *frame) {
     }
     info = obj->info;
     d3_Busy++;
-    d3_PointToRef(obj, d3_Camera, &obj->pos, &obj->cam);
+    d3_PointToRef(obj, d3_pCamera, &obj->pos, &obj->cam);
     if (frame)
       d3_LightRadiusMargin = frame->radius;
     else

@@ -1382,9 +1382,9 @@ int ls_LoadScene(VFSFILE *f) {
   d3if_SelectScene(1, 0);
   d3if_SelectScene(0, 0);
   if (d3_Terrain->size == 0x80 || d3_Terrain->size != 0x40)
-    d3_Scenes[0].hmap = d3sm_Create(d3_Terrain, 0x100, 2);
+    d3_Scenes_afa5[0].hmap = d3sm_Create(d3_Terrain, 0x100, 2);
   else
-    d3_Scenes[0].hmap = d3sm_Create(d3_Terrain, 0x80, 2);
+    d3_Scenes_afa5[0].hmap = d3sm_Create(d3_Terrain, 0x80, 2);
   saved = d3_CurrentScene;
   d3if_SelectScene(0, 0);
   if (d3_Terrain != 0) {

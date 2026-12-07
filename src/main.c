@@ -768,8 +768,8 @@ int main_HostNetworkGame(void) {
       cm_GameNet.flags = 0x3f;
       d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                      (float)(sv_ViewRectBottom - sv_ViewRectTop),
-                     (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                     d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+                     (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_fZNear,
+                     d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
       return 1;
     }
   }
@@ -1215,8 +1215,8 @@ void main_Menue(void) {
   d3if_Reset();
   if (d3_LoadScene("scenes/*spielerauswahl.ed3", 0, 0) == 0)
     err_Message("main_Menue:Could not load 3D-scene...");
-  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_ZNear,
-                 d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_fZNear,
+                 d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
   sv_FrameBase = sv_FrameDepth + 1;
   ai_GameFlags = 0;
   D3_ZERO_AT(offset init_PlayerProfileData,
@@ -1906,24 +1906,24 @@ int main_ChooseFamily(int unused) {
               io_PrintText((intptr_t)"$C");
               io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_INFOZEILE, k + 0x1aea);
               if (k % 2 != 0) {
-                camPos.x = d3_Camera->views[4].pos.x;
-                camPos.y = d3_Camera->views[4].pos.y;
-                camPos.z = d3_Camera->views[4].pos.z;
-                camDir.x = d3_Camera->views[4].dir.x;
-                camDir.y = d3_Camera->views[4].dir.y;
-                camDir.z = d3_Camera->views[4].dir.z;
+                camPos.x = d3_pCamera->views[4].pos.x;
+                camPos.y = d3_pCamera->views[4].pos.y;
+                camPos.z = d3_pCamera->views[4].pos.z;
+                camDir.x = d3_pCamera->views[4].dir.x;
+                camDir.y = d3_pCamera->views[4].dir.y;
+                camDir.z = d3_pCamera->views[4].dir.z;
               } else {
-                camPos.x = d3_Camera->views[3].pos.x;
-                camPos.y = d3_Camera->views[3].pos.y;
-                camPos.z = d3_Camera->views[3].pos.z;
-                camDir.x = d3_Camera->views[3].dir.x;
-                camDir.y = d3_Camera->views[3].dir.y;
-                camDir.z = d3_Camera->views[3].dir.z;
+                camPos.x = d3_pCamera->views[3].pos.x;
+                camPos.y = d3_pCamera->views[3].pos.y;
+                camPos.z = d3_pCamera->views[3].pos.z;
+                camDir.x = d3_pCamera->views[3].dir.x;
+                camDir.y = d3_pCamera->views[3].dir.y;
+                camDir.z = d3_pCamera->views[3].dir.z;
               }
-              d3anim_FreePath(d3_Camera);
+              d3anim_FreePath(d3_pCamera);
               d3t_CamMoving = 0;
               d3t_CamMove = 0;
-              d3t_PlaceObjectV(d3_Camera, &camPos.v, &camDir, 0x50, 8);
+              d3t_PlaceObjectV(d3_pCamera, &camPos.v, &camDir, 0x50, 8);
             }
             break;
           }
@@ -1969,11 +1969,11 @@ int main_ChooseFamily(int unused) {
         d2_SetForm(f, 0);
         io_PrintText((intptr_t)"$C");
         d2_SetViewEnabled(f, 0);
-        d3anim_FreePath(d3_Camera);
+        d3anim_FreePath(d3_pCamera);
         d3t_CamMoving = 0;
         d3t_CamMove = 0;
-        d3t_PlaceObjectV(d3_Camera, &d3_Camera->views[5].pos,
-                         &d3_Camera->views[5].dir, 0x50, 8);
+        d3t_PlaceObjectV(d3_pCamera, &d3_pCamera->views[5].pos,
+                         &d3_pCamera->views[5].dir, 0x50, 8);
         if (main_ChooseTalents() != 0) {
           if (lobby_ChooseProfession(0xc6) != 0 &&
               main_ChooseModel(init_PlayerProfileData.job) != 0) {
@@ -2030,7 +2030,7 @@ int main_ChooseFamily(int unused) {
       d3_DefaultScene->events[5].fn != 0)
     d3_DefaultScene->events[5].fn(d3_DefaultScene, 5,
                                   d3_DefaultScene->events[5].name, 0);
-  d3anim_FreePath(d3_Camera);
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMoving = 0;
   d3t_CamMove = 0;
   if (fade != 0)
@@ -2548,8 +2548,8 @@ int main_ChooseCity(int unused, int host) {
   sv_ClearNamePlates();
   sv_ReleaseNamePlates();
   d3if_SelectScene(0, 0);
-  d3_SetObjectPos(d3_Camera, &d3_Camera->savedPos);
-  d3_SetObjectRot(d3_Camera, &d3_Camera->savedRot);
+  d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
+  d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
   d3_SetLightSet(0, 0.0f, 1.0f, 0);
   if (host == 0)
     n = ai_ListFiles(main_CitiesDir, ".CTY", recs);
@@ -2611,7 +2611,7 @@ int main_ChooseCity(int unused, int host) {
   io_PrintText(TXT_M0_STADT);
   ht = d2_ScreenHVar;
   w = d2_ScreenWidth;
-  d3_SetViewport((float)w, (float)ht, 0.0f, 0.0f, d3_ZNear, d3_ZFar, d3_ScaleX,
+  d3_SetViewport((float)w, (float)ht, 0.0f, 0.0f, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
                  w, ht);
   f2 = d2_OpenForm(0, 0, "Menu\\CHOOSECITY");
   d2_PlaceMainWindow(f2, 3);
@@ -2744,8 +2744,8 @@ void main_LoadingScreen(void) {
   d2_rRectDirty.right = -1;
   d2_rRectDirty.top = -1;
   d2_rRectDirty.bottom = -1;
-  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_ZNear,
-                 d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_fZNear,
+                 d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
   if (ai_GameFlags & 4)
     id = d2_OpenForm(0, 0, "Misc\\Loading_net");
   else
@@ -3538,8 +3538,8 @@ void main_RoundReport(void) {
   fin = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
   fin->missionMoney[4] +=
       ai_Chars[ai_PlayerId].v1a0 + ai_Chars[ai_PlayerId].v1a4;
-  d3_SetObjectPos(d3_Camera, &fin->camPos.v);
-  d3_SetObjectRot(d3_Camera, &fin->camRot);
+  d3_SetObjectPos(d3_pCamera, &fin->camPos.v);
+  d3_SetObjectRot(d3_pCamera, &fin->camRot);
   if (main_GfxOn != 0) {
     net = 0;
     d2_SetPointerSprite(0, 0);
@@ -4703,8 +4703,8 @@ void main_GameLoop(int ctl) {
   ai_ApplyOptions();
   d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                  (float)(sv_ViewRectBottom - sv_ViewRectTop),
-                 (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                 d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+                 (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_fZNear,
+                 d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
   /* a loaded game: the weather, and the view at the building / object the save was made at */
   if ((ai_GameFlags & 2) != 0 &&
       (sv_SetupWeather(&ai_Time_rec, 0), ls_LoadedHeader.startBuilding != -1)) {

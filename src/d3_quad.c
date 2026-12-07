@@ -72,7 +72,7 @@ char d3q_GetBounds(D3OBJECT *obj, float *min, float *max) {
   int i;
 
   if (!(obj->stateFlags & 0x80))
-    d3_UpdateWorldMatrix(obj, d3_Camera, 0);
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
   v = d3_GetBoxVerts(obj, &obj->material->surf[0], &obj->material->worldMatrix);
   if (v) {
     min[0] = 1e10f;

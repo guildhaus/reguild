@@ -2150,9 +2150,9 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       tf.b[0] = 0x80;
       d3_SetObjectAlpha(flags[i], flags[i]->info, tf);
       d3t_SetTreeColor(flags[i], 0xc0, 0xa0, 0x80);
-      dx = pos.x - d3_Camera->pos.x;
-      dy = pos.y - d3_Camera->pos.y;
-      dz = pos.z - d3_Camera->pos.z;
+      dx = pos.x - d3_pCamera->pos.x;
+      dy = pos.y - d3_pCamera->pos.y;
+      dz = pos.z - d3_pCamera->pos.z;
       d = (float)sqrt(dz * dz + dy * dy + dx * dx);
       if (d < best) {
         best = d;
@@ -2640,16 +2640,16 @@ void ai_TradeContactChecks(void) {
    is read through the typed SVFRAME view (Q2/Q4), d3_VecEqual takes v first and the camera rotation second. */
 
 void ai_CampaignKey1(void) {
-  if (dii_Last == '1' && d3_Camera != 0 &&
+  if (dii_Last == '1' && d3_pCamera != 0 &&
       sv_Frames[sv_FrameDepth].cb == ai_GameFrame) {
     D3VECTOR v;
 
     ai_CampaignStep(0x16, 0, 0, 0);
-    v.x = (d3_Camera->rotation.x);
+    v.x = (d3_pCamera->rotation.x);
     v.y = 0;
-    v.z = (d3_Camera->rotation.z);
-    if (d3_VecEqual(&v, &d3_Camera->rotation, 0.1f) == 0)
-      d3t_PlaceObjectV(d3_Camera, &d3_Camera->pos, &v, 0x1e, 0x28);
+    v.z = (d3_pCamera->rotation.z);
+    if (d3_VecEqual(&v, &d3_pCamera->rotation, 0.1f) == 0)
+      d3t_PlaceObjectV(d3_pCamera, &d3_pCamera->pos, &v, 0x1e, 0x28);
   }
 }
 /* 0x591520, the main game frame loop (1445 B): the season of the clock, the terrain divided once
@@ -8915,8 +8915,8 @@ void ai_SwitchRoom(int index, unsigned room) {
   } else
     ai_PlayerBuilding->mainRoom = room;
   sv_PopRequest = (sv_FrameDepth - sv_FrameBase) + 1;
-  d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-  d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+  d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+  d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
   sv_BorderViewX = 0;
   sv_BorderViewY = 0;
   sb_PlaySample(snd_RoomBank, "RaumWechseln_s", 1, 0x3f, 0x7f, 0, 0);
@@ -9054,7 +9054,7 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
     if (room != 0) {
       universe = init_ObjectUniverse[room->type];
       if (universe != -2) {
-        if (universe == -1 || d3_Scenes[universe].dirty != 0) {
+        if (universe == -1 || d3_Scenes_afa5[universe].dirty != 0) {
           d2_CutsceneActive = 1;
           sv_RunFrame(0, 0x603c7);
           sv_RunFrame(0, 0x603c7);
@@ -9075,8 +9075,8 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
         init_SetCharacterAnimations(b);
         init_ShowBuildingScene(ai_PlayerBuilding, ai_PlayerBuilding->mainRoom);
         init_FinishBuildingScene(ai_PlayerBuilding, sv_PanelShown);
-        d3_SetObjectPos(d3_Camera, &d3_Camera->savedPos);
-        d3_SetObjectRot(d3_Camera, &d3_Camera->savedRot);
+        d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
+        d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
         if (d3_DefaultScene != 0 && d3_DefaultScene->events != 0 &&
             d3_DefaultScene->events[4].fn != 0)
           d3_DefaultScene->events[4].fn(d3_DefaultScene, 4,
@@ -9085,18 +9085,18 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
         if (b->owner != ai_PlayerId) {
           cls = gm_BuildingClass(b->type);
           if ((cls == 1 || cls == 8) &&
-              d3_VecEqual(&d3_Camera->views[5].pos, &d3_Origin.v, 0.1f) == 0 &&
-              d3_VecEqual(&d3_Camera->views[5].dir, &d3_Origin.v, 0.1f) == 0) {
-            d3_SetObjectPos(d3_Camera, &d3_Camera->views[5].pos);
-            d3_SetObjectRot(d3_Camera, &d3_Camera->views[5].dir);
+              d3_VecEqual(&d3_pCamera->views[5].pos, &d3_Origin.v, 0.1f) == 0 &&
+              d3_VecEqual(&d3_pCamera->views[5].dir, &d3_Origin.v, 0.1f) == 0) {
+            d3_SetObjectPos(d3_pCamera, &d3_pCamera->views[5].pos);
+            d3_SetObjectRot(d3_pCamera, &d3_pCamera->views[5].dir);
           }
         }
-        sv_ViewPos.x = d3_Camera->pos.x;
-        sv_ViewPos.y = d3_Camera->pos.y;
-        sv_ViewPos.z = d3_Camera->pos.z;
-        sv_ViewRot.x = d3_Camera->rotation.x;
-        sv_ViewRot.y = d3_Camera->rotation.y;
-        sv_ViewRot.z = d3_Camera->rotation.z;
+        sv_ViewPos.x = d3_pCamera->pos.x;
+        sv_ViewPos.y = d3_pCamera->pos.y;
+        sv_ViewPos.z = d3_pCamera->pos.z;
+        sv_ViewRot.x = d3_pCamera->rotation.x;
+        sv_ViewRot.y = d3_pCamera->rotation.y;
+        sv_ViewRot.z = d3_pCamera->rotation.z;
         sv_BorderViewX = 0;
         sv_BorderViewY = 0;
       }
@@ -9320,10 +9320,10 @@ void ai_EnterOwnBuilding(AIBLD *b) {
   view.rot.z = sv_ViewRot.z;
   strcpy(ch_StepSample, "normal_s");
   universe = init_BuildingSceneUniverse(b);
-  d3_Scenes[universe].sky = d3_Scenes[0].sky;
+  d3_Scenes_afa5[universe].sky = d3_Scenes_afa5[0].sky;
   if (universe != 0) {
     snd_LoadBuildingVoices(b);
-    if (universe == -1 || d3_Scenes[universe].dirty != 0) {
+    if (universe == -1 || d3_Scenes_afa5[universe].dirty != 0) {
       d2_CutsceneActive = 1;
       sv_RunFrame(0, 0x603c7);
       sv_RunFrame(0, 0x603c7);
@@ -9359,31 +9359,31 @@ void ai_EnterOwnBuilding(AIBLD *b) {
       cls = gm_BuildingClass(b->type);
       type = &ai_BTypesPtr[b->type];
       if (cls == 2) {
-        if (d3_VecEqual(&d3_Camera->views[5].pos, &d3_Origin.v, 0.1f) == 0 &&
-            d3_VecEqual(&d3_Camera->views[5].dir, &d3_Origin.v, 0.1f) == 0) {
-          d3_SetObjectPos(d3_Camera, &d3_Camera->views[5].pos);
-          d3_SetObjectRot(d3_Camera, &d3_Camera->views[5].dir);
+        if (d3_VecEqual(&d3_pCamera->views[5].pos, &d3_Origin.v, 0.1f) == 0 &&
+            d3_VecEqual(&d3_pCamera->views[5].dir, &d3_Origin.v, 0.1f) == 0) {
+          d3_SetObjectPos(d3_pCamera, &d3_pCamera->views[5].pos);
+          d3_SetObjectRot(d3_pCamera, &d3_pCamera->views[5].dir);
         }
       } else if (type->kind == 0x1c) {
-        d3_SetObjectPos(d3_Camera, &d3_Camera->savedPos);
-        d3_SetObjectRot(d3_Camera, &d3_Camera->savedRot);
-      } else if (d3_VecEqual(&d3_Camera->views[5].pos, &d3_Origin.v, 0.1f) ==
+        d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
+        d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
+      } else if (d3_VecEqual(&d3_pCamera->views[5].pos, &d3_Origin.v, 0.1f) ==
                      0 &&
-                 d3_VecEqual(&d3_Camera->views[5].dir, &d3_Origin.v, 0.1f) ==
+                 d3_VecEqual(&d3_pCamera->views[5].dir, &d3_Origin.v, 0.1f) ==
                      0) {
-        d3_SetObjectPos(d3_Camera, &d3_Camera->views[5].pos);
-        d3_SetObjectRot(d3_Camera, &d3_Camera->views[5].dir);
+        d3_SetObjectPos(d3_pCamera, &d3_pCamera->views[5].pos);
+        d3_SetObjectRot(d3_pCamera, &d3_pCamera->views[5].dir);
       }
     } else {
-      d3_SetObjectPos(d3_Camera, &d3_Camera->savedPos);
-      d3_SetObjectRot(d3_Camera, &d3_Camera->savedRot);
+      d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
+      d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
     }
-    sv_ViewPos.x = d3_Camera->pos.x;
-    sv_ViewPos.y = d3_Camera->pos.y;
-    sv_ViewPos.z = d3_Camera->pos.z;
-    sv_ViewRot.x = d3_Camera->rotation.x;
-    sv_ViewRot.y = d3_Camera->rotation.y;
-    sv_ViewRot.z = d3_Camera->rotation.z;
+    sv_ViewPos.x = d3_pCamera->pos.x;
+    sv_ViewPos.y = d3_pCamera->pos.y;
+    sv_ViewPos.z = d3_pCamera->pos.z;
+    sv_ViewRot.x = d3_pCamera->rotation.x;
+    sv_ViewRot.y = d3_pCamera->rotation.y;
+    sv_ViewRot.z = d3_pCamera->rotation.z;
     sv_BorderViewX = 0;
     sv_BorderViewY = 0;
   }
@@ -9419,7 +9419,7 @@ void ai_EnterOwnBuilding(AIBLD *b) {
     break;
   }
   if (universe != -1) {
-    d3_Scenes[universe].sky = 0;
+    d3_Scenes_afa5[universe].sky = 0;
     d3_Sky = 0;
   }
   sv_ResetSelection();
@@ -9490,7 +9490,7 @@ void ai_RunObjectRoom(AIOBJ *room) {
   sv_ClearSelection();
   universe = init_ObjectUniverse[room->type];
   if (universe != -2) {
-    if (universe == -1 || d3_Scenes[universe].dirty != 0) {
+    if (universe == -1 || d3_Scenes_afa5[universe].dirty != 0) {
       d2_CutsceneActive = 1;
       init_LoadObjectScene(room->type);
       d2_CutsceneActive = 0;
@@ -9505,14 +9505,14 @@ void ai_RunObjectRoom(AIOBJ *room) {
       d3_DefaultScene->events[4].fn(d3_DefaultScene, 4,
                                     d3_DefaultScene->events[4].name, 0);
     lastEvent = evt_LastId;
-    d3_SetObjectPos(d3_Camera, &d3_Camera->savedPos);
-    d3_SetObjectRot(d3_Camera, &d3_Camera->savedRot);
-    sv_ViewPos.x = d3_Camera->pos.x;
-    sv_ViewPos.y = d3_Camera->pos.y;
-    sv_ViewPos.z = d3_Camera->pos.z;
-    sv_ViewRot.x = d3_Camera->rotation.x;
-    sv_ViewRot.y = d3_Camera->rotation.y;
-    sv_ViewRot.z = d3_Camera->rotation.z;
+    d3_SetObjectPos(d3_pCamera, &d3_pCamera->savedPos);
+    d3_SetObjectRot(d3_pCamera, &d3_pCamera->savedRot);
+    sv_ViewPos.x = d3_pCamera->pos.x;
+    sv_ViewPos.y = d3_pCamera->pos.y;
+    sv_ViewPos.z = d3_pCamera->pos.z;
+    sv_ViewRot.x = d3_pCamera->rotation.x;
+    sv_ViewRot.y = d3_pCamera->rotation.y;
+    sv_ViewRot.z = d3_pCamera->rotation.z;
     borderX = sv_BorderViewX;
     borderY = sv_BorderViewY;
     sv_BorderViewX = 0;

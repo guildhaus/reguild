@@ -6244,7 +6244,7 @@ int he_MoveReaper(AIJOB *e) {
         int x, z;
         float ground;
 
-        d3_GetHeightAt(d3_Scenes[0].hmap, &target.v, &x, &z, &ground);
+        d3_GetHeightAt(d3_Scenes_afa5[0].hmap, &target.v, &x, &z, &ground);
         target.y = ground + 80.0f;
       }
       dir.x = target.x - at.x;
@@ -6254,7 +6254,7 @@ int he_MoveReaper(AIJOB *e) {
         ret = 2;
         e->reaperPlaced = 0;
       } else {
-        D3SM *hm = d3_Scenes[0].hmap;
+        D3SM *hm = d3_Scenes_afa5[0].hmap;
         int x, z;
         float h;
 

@@ -182,7 +182,7 @@ int rd_BuildRoad(struct D3OBJECT *obj, int name) {
       }
     }
   }
-  if ((d3_Scenes[0].sceneFlags & 2) == 0)
+  if ((d3_Scenes_afa5[0].sceneFlags & 2) == 0)
     d3fl_MakeDivide(rd_Road.map);
   return 1;
 }

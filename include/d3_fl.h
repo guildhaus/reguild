@@ -44,11 +44,11 @@ typedef void (*D3FLBLEND)(unsigned short *dst, unsigned long *w,
 typedef struct
     D3FLPOLY { /* 0x28 bytes, a triangle (D3TRI as the floor code sees it) */
   D3VERTEX *v[3];
-  void *clip; /* 0x0c, D3TRI.clip: &d3_ClipInfo[clip code] */
+  void *clip; /* 0x0c, D3TRI.clip: &d3engine_ClipInfo_tbl[clip code] */
   float *uv;  /* 0x10, d3f_UV[0] or [1] */
   struct TSTEXTURE
       *tex;   /* 0x14, D3TRI.tex: d3fl_GetTexture / D3FLREGION.tex2 */
-  float zOfs; /* 0x18, depth offset added to the vertices (engine d3_ZOfs) */
+  float zOfs; /* 0x18, depth offset added to the vertices (engine d3_ZOffsetVal) */
   float uOfs; /* 0x1c, texture offset u (D3FLREGION.uOfs, mod 1) */
   float vOfs; /* 0x20, texture offset v (D3FLREGION.vOfs, mod 1) */
   signed char
@@ -414,7 +414,7 @@ extern D3VECTOR
 void d3fl_Draw(D3FLMAP *map, char water); /* 0x4439e0 */
 
 /* ---- 0x446990..0x446e10 (was unk_446990.h) ---- */
-extern D3VECTOR4 d3_Frustum[5]; /* 0xfc2960, view ray directions (x, y, z, w) */
+extern D3VECTOR4 d3engine_Frustum[5]; /* 0xfc2960, view ray directions (x, y, z, w) */
 void d3fl_FreeTiles(D3FLMAP *map); /* 0x441db0 */
 void d3fl_Inflate(D3FLMAP *map);   /* 0x441ea0 */
 void d3fl_MakeLight(D3FLMAP *map); /* 0x441860 */

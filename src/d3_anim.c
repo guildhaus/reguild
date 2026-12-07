@@ -21,7 +21,7 @@
 #include "d3_pose.h"
 
 extern D3ANIMDATA
-    d3anim_Head; /* 0xfc2580, list head; d3anim_Head.next at 0xfc26e0 */
+    d3engine_First; /* 0xfc2580, list head; d3engine_First.next at 0xfc26e0 */
 unsigned int d3anim_CacheMax = 4194304; /* 0x5f927c, bytes */
 
 /* 0x4315c0, applies the root motion between two key frames: adds the frames' move delta (flags bit 0), in
@@ -1102,7 +1102,7 @@ D3PATH *d3anim_CreatePath(D3OBJECT *obj, D3ANIMFLAGS f, int nkeys,
 D3ANIMDATA *d3_FindAnim(char *name) {
   D3ANIMDATA *a;
 
-  for (a = d3anim_Head.next; a != &d3anim_Tail; a = a->next)
+  for (a = d3engine_First.next; a != &d3anim_Last; a = a->next)
     if (!strcmpi(name, a->name))
       return a;
   return 0;
@@ -1292,9 +1292,9 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
         a->frames[1].scale.z = dframe->scale.z;
       }
     }
-    a->prev = d3anim_Tail.prev;
-    d3anim_Tail.prev = a;
-    a->next = &d3anim_Tail;
+    a->prev = d3anim_Last.prev;
+    d3anim_Last.prev = a;
+    a->next = &d3anim_Last;
     a->prev->next = a;
   }
   return a;
@@ -1326,7 +1326,7 @@ char d3anim_Purge(int limit, int size) {
   while (size > limit) {
     oldest = 0;
     t = d3_FrameCount;
-    for (a = d3anim_Head.next; a != &d3anim_Tail; a = a->next) {
+    for (a = d3engine_First.next; a != &d3anim_Last; a = a->next) {
       if (a->refs == 0 && a->lastuse <= t) {
         t = a->lastuse;
         oldest = a;
@@ -1371,7 +1371,7 @@ void d3anim_Release(D3ANIMDATA *a, char now) {
   }
   a->refs = 0;
   used = 0;
-  for (p = d3anim_Head.next; p != &d3anim_Tail; p = p->next) {
+  for (p = d3engine_First.next; p != &d3anim_Last; p = p->next) {
     if (p->refs == 0)
       used += d3anim_GetSize(p);
   }

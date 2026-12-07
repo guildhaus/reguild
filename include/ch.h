@@ -463,7 +463,7 @@ typedef struct CHACTDEF { /* 0x4c bytes, 64 of them in ch_ActDefinitionsTbl */
 
 extern CHACTION *ch_Queue;      /* 0x631050 */
 extern CHACTDEF ch_ActDefinitionsTbl[64]; /* 0x1469700 */
-extern int ch_arGround0[];        /* 0x146aa00, ground types of d3_Scenes[0] */
+extern int ch_arGround0[];        /* 0x146aa00, ground types of d3_Scenes_afa5[0] */
 extern int ch_arGround1[];  /* 0x14aaa20, ground types of the default scene */
 extern int ch_DirtyX0;    /* 0x5f12a8, changed ground rectangle */
 extern int ch_DirtyZ0;    /* 0x5f12ac */

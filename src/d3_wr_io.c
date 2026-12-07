@@ -252,8 +252,8 @@ void d3_SaveScene(char *name, VFSFILE *f) {
     bio_wr_v3(out, &d3_SunColor);
     bio_wr_i(out, d3_DefaultScene->mapSize);
     bio_wr_i(out, d3_fog_color.col);
-    bio_wr_f(out, d3_FogStart1);
-    bio_wr_f(out, d3_FogEnd2);
+    bio_wr_f(out, d3_FogBegin1);
+    bio_wr_f(out, d3_FogEnd2_ay6);
     for (k = 0; k < 7; k++) {
       bio_wr_v3(out, &d3i_Levels_arr[k].amb);
       bio_wr_v3(out, &d3i_Levels_arr[k].sun);
@@ -264,10 +264,10 @@ void d3_SaveScene(char *name, VFSFILE *f) {
       }
     }
     n = 0;
-    for (o = d3_TopFirst; o != &d3_ObjEnd; o = d3_NextGroup(o))
+    for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = d3_NextGroup(o))
       n++;
     bio_wr_i(out, n);
-    for (o = d3_TopFirst; o != &d3_ObjEnd; o = d3_NextGroup(o))
+    for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = d3_NextGroup(o))
       d3_WriteObject(out, o);
     bio_wr_c(out, d3_Terrain != 0);
     if (d3_Terrain)

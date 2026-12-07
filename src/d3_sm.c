@@ -184,7 +184,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
                    (obj->stateFlags & 0x10) == 0x10;
     }
     m = obj->info;
-    n = min(m->ntris, d3_Cfg.maxpolys - (int)d3_SortCount);
+    n = min(m->ntris, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
     for (tri = m->tris; n > 0; n--, tri++) {
       D3VECTOR4 nrm;
 
@@ -208,7 +208,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
             b->gz >= 0.0f && b->gz < h->size && c->gx >= 0.0f &&
             c->gx < h->size && c->gz >= 0.0f && c->gz < h->size) {
           d3_SortPtr->item = tri;
-          d3_SortCount++;
+          d3_SortCount_cnt++;
           hmax = a->hmHeight;
           if (hmax <= b->hmHeight)
             hmax = b->hmHeight;
@@ -253,17 +253,17 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3TRI *tri;
   D3SMENTRY *e;
 
-  if (!h || h->size <= 0 || !h->data || !d3_Camera)
+  if (!h || h->size <= 0 || !h->data || !d3_pCamera)
     return;
   d3_Busy++;
-  pos.x = d3_Camera->pos.x;
-  pos.y = d3_Camera->pos.y;
-  pos.z = d3_Camera->pos.z;
-  rot.x = d3_Camera->rotation.x;
-  rot.y = d3_Camera->rotation.y;
-  rot.z = d3_Camera->rotation.z;
-  d3_SetObjectPosXYZ(d3_Camera, 0, 0, 0);
-  d3_SetObjectRotXYZ(d3_Camera, 0, 0, 0);
+  pos.x = d3_pCamera->pos.x;
+  pos.y = d3_pCamera->pos.y;
+  pos.z = d3_pCamera->pos.z;
+  rot.x = d3_pCamera->rotation.x;
+  rot.y = d3_pCamera->rotation.y;
+  rot.z = d3_pCamera->rotation.z;
+  d3_SetObjectPosXYZ(d3_pCamera, 0, 0, 0);
+  d3_SetObjectRotXYZ(d3_pCamera, 0, 0, 0);
   d3_TransformMeshes();
   box[0].x = 1e10f;
   box[0].y = 1e10f;
@@ -356,16 +356,16 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     d3sm_Sample(t, h);
   else
     D3_ZERO(h->data, h->size * h->size);
-  d3_SortCount = 0;
-  d3_SortPtr = d3_SortBuf;
+  d3_SortCount_cnt = 0;
+  d3_SortPtr = d3_SortBuffer;
   d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
-  d3_RadixSort(d3_SortCount, 0);
-  for (k = 0; k < (int)d3_SortCount; k++) {
+  d3_RadixSort(d3_SortCount_cnt, 0);
+  for (k = 0; k < (int)d3_SortCount_cnt; k++) {
     /* */
     D3VECTOR4 nrm;
     float dx, dz, lim;
 
-    tri = d3_SortBuf[k].item;
+    tri = d3_SortBuffer[k].item;
     if (tri->hmSolid) {
       lo = 1e10f;
       hi = -1e10f;
@@ -413,8 +413,8 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, tri->v[0]->hmFlags,
                        h->entries, radius);
   }
-  d3_SortCount = 0;
-  d3_SortPtr = d3_SortBuf;
+  d3_SortCount_cnt = 0;
+  d3_SortPtr = d3_SortBuffer;
   if (h->entries) {
     d3sm_Replace(h, 0xb, 0xc);
     for (i = 0; i < h->size; i++) {
@@ -424,8 +424,8 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
       h->entries[h->size * (i + 1) - 1].type = 0xd;
     }
   }
-  d3_SetObjectPos(d3_Camera, &pos.v);
-  d3_SetObjectRot(d3_Camera, &rot);
+  d3_SetObjectPos(d3_pCamera, &pos.v);
+  d3_SetObjectRot(d3_pCamera, &rot);
   d3_Busy--;
 }
 /* 0x45eeb0, size < 0: shadow map (no ground types) */
@@ -549,15 +549,15 @@ char d3sm_Pick(D3SM *h, int sx, int sy, int *px, int *pz) {
 
   if (!h)
     return 0;
-  p.x = d3_Camera->pos.x - h->origin.x;
-  p.y = d3_Camera->pos.y - h->origin.y;
-  p.z = d3_Camera->pos.z - h->origin.z;
+  p.x = d3_pCamera->pos.x - h->origin.x;
+  p.y = d3_pCamera->pos.y - h->origin.y;
+  p.z = d3_pCamera->pos.z - h->origin.z;
   p.x /= h->cell.x;
   p.y /= h->cell.y;
   p.z /= h->cell.z;
-  s.x = (sx - d3_CenterX) / d3_ScaleX;
-  s.y = (sy - d3_CenterY) / d3_ScaleY;
-  d3_MatTranspose(&d3_Camera->matrix, &m);
+  s.x = (sx - d3_XCenter) / d3_ScaleXVal;
+  s.y = (sy - d3_flCentreY) / d3e_ScaleY;
+  d3_MatTranspose(&d3_pCamera->matrix, &m);
   d.x = m._21 * s.y + m._11 * s.x + m._31;
   d.y = m._22 * s.y + m._12 * s.x + m._32;
   d.z = m._23 * s.y + m._13 * s.x + m._33;

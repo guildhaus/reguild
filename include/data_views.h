@@ -8,9 +8,9 @@
 #ifndef DATA_VIEWS_H
 #define DATA_VIEWS_H
 
-/* d3_Scenes */
+/* d3_Scenes_afa5 */
 /* clang-format off */
-#define ai_MapRefs               (d3_Scenes[0].map)  /* 0xfd7c4c, the town scene's terrain map */
+#define ai_MapRefs               (d3_Scenes_afa5[0].map)  /* 0xfd7c4c, the town scene's terrain map */
 /* clang-format on */
 
 #endif

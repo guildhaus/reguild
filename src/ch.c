@@ -91,7 +91,7 @@ ch_Path; /* 0x14696e0, the result of a path search (xy = ch_achPathnameBuf, max 
 CHACTDEF ch_ActDefinitionsTbl
     [64]; /* 0x1469700, the action types (ch_DeclareAction); the name of type m is also the
                    motion name ch_AttachMotion loads; ch_Open clears all 0x1300 bytes */
-int ch_arGround0[65536]; /* 0x146aa00, ground types of d3_Scenes[0] */
+int ch_arGround0[65536]; /* 0x146aa00, ground types of d3_Scenes_afa5[0] */
 int ch_arGround1[65536]; /* 0x14aaa20, ground types of the default scene */
 CHFADE ch_Fades[16];   /* 0x14eaa20 */
 
@@ -113,7 +113,7 @@ struct D3SM *ch_GetHMap(CHARACTER *ch) {
     }
     ch->scene->hmap = d3sm_Create(d3_Terrain, ch->scene->mapSize, 2);
     h = ch->scene->hmap;
-    if (ch->scene != &d3_Scenes[0] && d3_DefaultScene == ch->scene && h)
+    if (ch->scene != &d3_Scenes_afa5[0] && d3_DefaultScene == ch->scene && h)
       ch_SaveGround(h);
     if (flags) {
       d3_DeflateScene(flags);
@@ -140,7 +140,7 @@ struct D3SM *ch_GetSceneHMap(D3SCENE *scene) {
       d3_InflateScene(flags);
     }
     h = scene->hmap = d3sm_Create(d3_Terrain, scene->mapSize, 2);
-    if (scene != &d3_Scenes[0] && d3_DefaultScene == scene && h)
+    if (scene != &d3_Scenes_afa5[0] && d3_DefaultScene == scene && h)
       ch_SaveGround(h);
     if (flags) {
       d3_DeflateScene(flags);
@@ -301,7 +301,7 @@ int ch_Count(int scene, int all) {
 
   for (i = 0; i < CH_MAX; i++) {
     ch = ch_List[i];
-    if (ch && (scene == -1 || ch->scene == &d3_Scenes[scene]) &&
+    if (ch && (scene == -1 || ch->scene == &d3_Scenes_afa5[scene]) &&
         (all || ch->obj->type != 1))
       n++;
   }
@@ -315,7 +315,7 @@ int ch_CountAt(int scene, int all, D3VECTOR *pos, float eps) {
 
   for (i = 0; i < CH_MAX; i++) {
     ch = ch_List[i];
-    if (ch && (scene == -1 || ch->scene == &d3_Scenes[scene]) &&
+    if (ch && (scene == -1 || ch->scene == &d3_Scenes_afa5[scene]) &&
         (all || ch->obj->type != 1) && d3_VecEqual(&ch->obj->pos, pos, eps))
       n++;
   }
@@ -505,12 +505,12 @@ void ch_UpdateLowPoly(CHARACTER *ch) {
       }
       return;
     }
-    if (ch->scene == &d3_Scenes[0]) {
+    if (ch->scene == &d3_Scenes_afa5[0]) {
       lowPoly = 1;
-      if (ch_LowPoly == 1 && d3_Camera) {
-        dx = d3_Camera->pos.x - ch->obj->pos.x;
-        dy = d3_Camera->pos.y - ch->obj->pos.y;
-        dz = d3_Camera->pos.z - ch->obj->pos.z;
+      if (ch_LowPoly == 1 && d3_pCamera) {
+        dx = d3_pCamera->pos.x - ch->obj->pos.x;
+        dy = d3_pCamera->pos.y - ch->obj->pos.y;
+        dz = d3_pCamera->pos.z - ch->obj->pos.z;
         if ((float)sqrt(dx * dx + dy * dy + dz * dz) < 1500.0f)
           lowPoly = 0;
       }
@@ -1299,12 +1299,12 @@ CHACTION *ch_InsertAction(CHARACTER *ch, CHACTION *before, unsigned int type,
   } else if (type == 0x2d) {
     if (a->args[0] < 0 || a->args[0] > 256 || a->args[1] < 0 ||
         a->args[1] > 256 || a->args[2] < 0 || a->args[2] > 64 ||
-        d3_Scenes[a->args[2]].dirty) {
+        d3_Scenes_afa5[a->args[2]].dirty) {
       ch_RemoveAction(a);
       return 0;
     }
-    if (ch->scene->hmap && (a->args[0] > d3_Scenes[a->args[2]].mapSize ||
-                            a->args[1] > d3_Scenes[a->args[2]].mapSize)) {
+    if (ch->scene->hmap && (a->args[0] > d3_Scenes_afa5[a->args[2]].mapSize ||
+                            a->args[1] > d3_Scenes_afa5[a->args[2]].mapSize)) {
       ch_RemoveAction(before);
       return 0;
     }
@@ -1426,17 +1426,17 @@ void ch_GetCamera(CHARACTER *ch, int view, D3VECTOR4 *pos, D3VECTOR *rot) {
   rot->y += ch->obj->rotation.y;
   rot->z += ch->obj->rotation.z;
 }
-/* 0x404d80, puts d3_Camera at the character's view 0..3 (ch_GetCamera) */
+/* 0x404d80, puts d3_pCamera at the character's view 0..3 (ch_GetCamera) */
 
 void ch_SetCamera(CHARACTER *ch, int view) {
   D3VECTOR rot;
   D3VECTOR4 pos;
 
   ch_GetCamera(ch, view, &pos, &rot);
-  d3_SetObjectRot(d3_Camera, &rot);
-  d3_SetObjectPos(d3_Camera, &pos.v);
+  d3_SetObjectRot(d3_pCamera, &rot);
+  d3_SetObjectPos(d3_pCamera, &pos.v);
 }
-/* 0x404dd0, moves d3_Camera over time to the character's view 0..3 (ch_GetCamera) */
+/* 0x404dd0, moves d3_pCamera over time to the character's view 0..3 (ch_GetCamera) */
 
 void ch_MoveCamera(CHARACTER *ch, int view, int time) {
   D3VECTOR rot;
@@ -1444,10 +1444,10 @@ void ch_MoveCamera(CHARACTER *ch, int view, int time) {
 
   if (ch) {
     ch_GetCamera(ch, view, &pos, &rot);
-    d3anim_FreePath(d3_Camera);
+    d3anim_FreePath(d3_pCamera);
     d3t_CamMoving = 0;
     d3t_CamMove = 0;
-    d3t_PlaceObjectV(d3_Camera, &pos.v, &rot, time, 0x28);
+    d3t_PlaceObjectV(d3_pCamera, &pos.v, &rot, time, 0x28);
   }
 }
 /* 0x404e40, a random number in 0..n-1 (0 when n is 0), the pick of ch_FindDummy */
@@ -1466,7 +1466,7 @@ void ch_SaveGround(struct D3SM *hmap) {
   int *buf;
   int i, j;
 
-  if (d3_Scenes[0].hmap == hmap)
+  if (d3_Scenes_afa5[0].hmap == hmap)
     buf = ch_arGround0;
   else if (d3_DefaultScene->hmap == hmap)
     buf = ch_arGround1;
@@ -1483,7 +1483,7 @@ void ch_RestoreGround(struct D3SM *hmap) {
   int *buf;
   int i, j;
 
-  if (d3_Scenes[0].hmap == hmap)
+  if (d3_Scenes_afa5[0].hmap == hmap)
     buf = ch_arGround0;
   else if (d3_DefaultScene->hmap == hmap)
     buf = ch_arGround1;
@@ -1510,8 +1510,8 @@ int ch_SetGroundDiamond(int x, int z, unsigned char scene, int type, int r) {
   int i = 0;
   int d, xx, zz, x1, z1;
 
-  h = d3_Scenes[scene].hmap;
-  if (d3_Scenes[0].hmap != h && d3_DefaultScene->hmap != h)
+  h = d3_Scenes_afa5[scene].hmap;
+  if (d3_Scenes_afa5[0].hmap != h && d3_DefaultScene->hmap != h)
     return 0;
   if (!h)
     return 0;
@@ -1598,8 +1598,8 @@ int ch_Update(void) {
   if (!ch_Enabled)
     return 0;
   if (ch_Saved0 != d3_DefaultScene || ch_Saved1 != d3_DefaultScene) {
-    if (d3_Scenes[0].hmap && ch_Saved0 != d3_DefaultScene) {
-      ch_SaveGround(d3_Scenes[0].hmap);
+    if (d3_Scenes_afa5[0].hmap && ch_Saved0 != d3_DefaultScene) {
+      ch_SaveGround(d3_Scenes_afa5[0].hmap);
       ch_Saved0 = d3_DefaultScene;
     }
     if (d3_DefaultScene && d3_CurrentScene && d3_DefaultScene->hmap &&
@@ -1888,7 +1888,7 @@ void ch_ActUsingGate(CHACTION *a) {
   d3if_SelectScene(scene, 1);
   obj = d3_FindObject(0, 0x120, 0, a->u.obj.name2);
   if (obj) {
-    h = d3_Scenes[scene].hmap;
+    h = d3_Scenes_afa5[scene].hmap;
     d3_PointToWorld(obj, &obj->pos, &pos.v);
     if (d3_GetHeightAt(h, &pos.v, &x, &z, &y))
       ch_InsertAction(ch, a, 0x2d, x, z, scene);
@@ -2218,7 +2218,7 @@ void ch_ActMove2Universe(CHACTION *a) {
     ch_RemoveAction(a);
     return;
   }
-  if (!ch_MoveToScene(ch, &d3_Scenes[a->args[0]])) {
+  if (!ch_MoveToScene(ch, &d3_Scenes_afa5[a->args[0]])) {
     err_Message("ch_Move2Universe(): Could not change universe...");
     ch_RemoveAction(a);
     return;
@@ -2898,7 +2898,7 @@ int ch_GetNewPath(CHARACTER *ch, int n, CHARACTER **others) {
         }
         gx = a->u.walk.path[last].x;
         gz = a->u.walk.path[last].z;
-        m = ch->scene == d3_Scenes || d3_Terrain ? 5 : 2;
+        m = ch->scene == d3_Scenes_afa5 || d3_Terrain ? 5 : 2;
         if (!ch_FindFreeCell(h, &ch->obj->pos, &a->u.walk.dest, gx, gz, &fx,
                              &fz, steps * m, a->u.walk.flags | 1)) {
           ch_RestoreGround(h);
@@ -2909,7 +2909,7 @@ int ch_GetNewPath(CHARACTER *ch, int n, CHARACTER **others) {
         ch_Path.xy = ch_achPathnameBuf;
         ch_Path.max = 0x200;
         if (h->entries[h->size * sz + sx].type == 0xd) {
-          m = ch->scene == d3_Scenes || d3_Terrain ? 5 : 2;
+          m = ch->scene == d3_Scenes_afa5 || d3_Terrain ? 5 : 2;
           if (ch_FindFreeCell(h, &ch->obj->pos, &a->u.walk.dest, sx, sz, &fx,
                               &fz, steps * m, a->u.walk.flags | 1)) {
             sx = fx;

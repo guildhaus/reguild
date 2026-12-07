@@ -268,7 +268,7 @@ void ai_MapCellToScreen(LCMAPMARK *m, int originX, int originY) {
   float edgeX;
   float edgeY;
 
-  half = (d3_Scenes[0].hmap)->size * 0.5;
+  half = (d3_Scenes_afa5[0].hmap)->size * 0.5;
   x = (m->cellX - half) * ai_MapCellScale;
   /* clang-format off */
   y = (m->cellZ - (double)half) * ai_MapCellScale;    /* @original y alone is taken in double (half popped by fisubr) */
@@ -331,7 +331,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   int j;
   int n;
 
-  hm = d3_Scenes[0].hmap;
+  hm = d3_Scenes_afa5[0].hmap;
   originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
   originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   for (i = 0; i < 0x100; i++) {
@@ -525,7 +525,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   }
 
   /* scrolled to the player's building */
-  obj = d3_Camera;
+  obj = d3_pCamera;
   if ((bld = ai_PlayerBuilding) == 0 && (bld = ai_FallbackBuilding) == 0 &&
       obj == 0)
     return;
@@ -718,7 +718,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
   int i;
   unsigned char kind;
 
-  hm = d3_Scenes[0].hmap;
+  hm = d3_Scenes_afa5[0].hmap;
   originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
   originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   d2_LastWindow = m->screen;
@@ -745,9 +745,9 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
     ch = ch_List[i];
     if (ch == 0)
       continue;
-    if (ch->scene == &d3_Scenes[0]) {
+    if (ch->scene == &d3_Scenes_afa5[0]) {
       d3_PointToWorld(ch->obj, &ch->obj->pos, &pos.v);
-      half = (d3_Scenes[0].hmap)->size * 0.5;
+      half = (d3_Scenes_afa5[0].hmap)->size * 0.5;
       x = ((pos.x - hm->origin.x) / hm->cell.x - half) * ai_MapCellScale;
       /* clang-format off */
       y = ((pos.z - hm->origin.z) / hm->cell.z - (double)half) * ai_MapCellScale;   /* @original y alone in double (half popped by fsubrp) */
@@ -805,7 +805,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
     }
   removed:
     if (m->controls[i] != -1 &&
-        (ch->obj->type == 1 || ch->scene != &d3_Scenes[0]) &&
+        (ch->obj->type == 1 || ch->scene != &d3_Scenes_afa5[0]) &&
         ch->transport == 0) {
       d2_RemoveObj(m->controls[i]);
       m->controls[i] = -1;

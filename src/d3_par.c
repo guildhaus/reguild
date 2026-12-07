@@ -199,9 +199,9 @@ void par_Draw(D3PARTSYS *ps) {
   D3TRI *t1;
 
   if (ps->callback && ps->callback(ps, d3_Time)) {
-    d3_TriCount += ps->count * 2;
-    d3_VertCount += ps->count * 4;
-    d3_WorldMatrix(&ps->obj, (ps->obj.state & 0x80) ? 0 : d3_Camera, 0, &m);
+    d3_TriCnt_val += ps->count * 2;
+    d3_VertexCount += ps->count * 4;
+    d3_WorldMatrix(&ps->obj, (ps->obj.state & 0x80) ? 0 : d3_pCamera, 0, &m);
     for (i = 0; i < ps->count; i++) {
       p = &ps->particles[i];
       vis = 0;
@@ -215,23 +215,23 @@ void par_Draw(D3PARTSYS *ps) {
         c.z = (m._13 * p->pos.x) + m._33 * p->pos.z + m._23 * p->pos.y + m._43;
         rz = 1.0f / c.z;
         d3_Dist2 = c.x * c.x + c.y * c.y + c.z * c.z;
-        fog = (unsigned char)(d3_Dist2 > d3_FogStart2
+        fog = (unsigned char)(d3_Dist2 > d3e_FogBegin2
                                   ? 255.0 - min(255.0,
-                                                (sqrt(d3_Dist2) - d3_FogStart) *
-                                                    d3_FogScale)
+                                                (sqrt(d3_Dist2) - d3_FogBegin_val) *
+                                                    d3_FogFactor)
                                   : 255.0);
-        if (!(d3_MinZ < c.z))
-          d3_MinZ = c.z;
-        if (!(d3_MaxZ > c.z))
-          d3_MaxZ = c.z;
+        if (!(d3_MinZ_val < c.z))
+          d3_MinZ_val = c.z;
+        if (!(d3_fZMax > c.z))
+          d3_fZMax = c.z;
         vis = 1;
-        sx = c.x * (d3_ScaleX * rz) + d3_CenterX;
-        sy = c.y * (d3_ScaleY * rz) + d3_CenterY;
-        hw = (d3_ScaleX * rz) * half;
-        hh = -((d3_ScaleY * rz) * half);
-        if (sx - hw >= d3_Viewport.right || sx + hw < d3_Viewport.left ||
-            sy - hh >= d3_Viewport.bottom || sy + hh < d3_Viewport.top ||
-            c.z >= d3_ZFar || c.z < d3_ZNear)
+        sx = c.x * (d3_ScaleXVal * rz) + d3_XCenter;
+        sy = c.y * (d3e_ScaleY * rz) + d3_flCentreY;
+        hw = (d3_ScaleXVal * rz) * half;
+        hh = -((d3e_ScaleY * rz) * half);
+        if (sx - hw >= d3engine_ViewportInfo.right || sx + hw < d3engine_ViewportInfo.left ||
+            sy - hh >= d3engine_ViewportInfo.bottom || sy + hh < d3engine_ViewportInfo.top ||
+            c.z >= d3_flFarZ || c.z < d3_fZNear)
           vis = 0;
       }
       t1 = t + 1;
@@ -273,20 +273,20 @@ void par_Draw(D3PARTSYS *ps) {
         v->z = c.z;
         v->x = c.x - half;
         v->y = c.y + half;
-        PAR_VF(v)->l = PAR_VF(v2)->l = v->sx < d3_Viewport.left;
-        PAR_VF(v)->r = PAR_VF(v2)->r = v->sx >= d3_Viewport.right;
-        PAR_VF(v)->t = PAR_VF(v3)->t = v->sy < d3_Viewport.top;
-        PAR_VF(v)->b = PAR_VF(v3)->b = v->sy >= d3_Viewport.bottom;
+        PAR_VF(v)->l = PAR_VF(v2)->l = v->sx < d3engine_ViewportInfo.left;
+        PAR_VF(v)->r = PAR_VF(v2)->r = v->sx >= d3engine_ViewportInfo.right;
+        PAR_VF(v)->t = PAR_VF(v3)->t = v->sy < d3engine_ViewportInfo.top;
+        PAR_VF(v)->b = PAR_VF(v3)->b = v->sy >= d3engine_ViewportInfo.bottom;
         v1->sx = sx + hw;
         v1->sy = sy + hh;
         v1->rhw = rz;
         v1->z = c.z;
         v1->x = c.x + half;
         v1->y = c.y - half;
-        PAR_VF(v1)->l = PAR_VF(v3)->l = v1->sx < d3_Viewport.left;
-        PAR_VF(v1)->r = PAR_VF(v3)->r = v1->sx >= d3_Viewport.right;
-        PAR_VF(v1)->t = PAR_VF(v2)->t = v1->sy < d3_Viewport.top;
-        PAR_VF(v1)->b = PAR_VF(v2)->b = v1->sy >= d3_Viewport.bottom;
+        PAR_VF(v1)->l = PAR_VF(v3)->l = v1->sx < d3engine_ViewportInfo.left;
+        PAR_VF(v1)->r = PAR_VF(v3)->r = v1->sx >= d3engine_ViewportInfo.right;
+        PAR_VF(v1)->t = PAR_VF(v2)->t = v1->sy < d3engine_ViewportInfo.top;
+        PAR_VF(v1)->b = PAR_VF(v2)->b = v1->sy >= d3engine_ViewportInfo.bottom;
         v2->sx = sx - hw;
         v2->sy = sy + hh;
         v2->rhw = rz;
@@ -301,7 +301,7 @@ void par_Draw(D3PARTSYS *ps) {
         v3->z = c.z;
       }
     }
-    n = min(ps->count * 2, d3_Cfg.maxpolys - (int)d3_SortCount);
+    n = min(ps->count * 2, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
     if (d3_Hardware) {
       for (t = ps->polys; n > 0; n--, t++) {
         if (t->flags & 0x80) {
@@ -314,7 +314,7 @@ void par_Draw(D3PARTSYS *ps) {
             d3_SortPtr->key = 0;
           t->clip = &d3_ClipNone;
           d3_SortPtr++;
-          d3_SortCount++;
+          d3_SortCount_cnt++;
         }
       }
     } else {
@@ -330,9 +330,9 @@ void par_Draw(D3PARTSYS *ps) {
           d3_SortPtr->item = t;
           t->clip = &d3_ClipNone;
           d3_SortPtr->key =
-              (unsigned long)((d3_InvZFar * 16777216.0f) * t->v[0]->z * 3.0);
+              (unsigned long)((d3_flInvFarZ * 16777216.0f) * t->v[0]->z * 3.0);
           d3_SortPtr++;
-          d3_SortCount++;
+          d3_SortCount_cnt++;
         }
       }
     }

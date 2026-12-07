@@ -36,7 +36,7 @@ void d3_EnvMapCoords(D3OBJECT *obj, D3SURF *part) {
         break;
     }
     if (i < n) {
-      d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 1, &m);
+      d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
       slot = d3anim_GetMainSlot(part);
       if (slot && (fr = &slot->data->frames[slot->frame]) != 0) {
         v = part->keys;
@@ -139,7 +139,7 @@ void d3_AnimBlendWeights(D3ANIMSLOT *s, float *a, float *b) {
 
 /* 0x459300, transforms the animated mesh's vertices: per active slot it blends the two key frames' base and
    scale by the blend weights and adds the result into info->keys, then applies the object matrix (tracking the
-   z range in d3_MinZ / d3_MaxZ when the vertex normal bit is set) */
+   z range in d3_MinZ_val / d3_fZMax when the vertex normal bit is set) */
 void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
   D3SURF *ctl = info;
   D3VERTEX *v;
@@ -178,10 +178,10 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
                  (t->src->z + t->z) * m->_33 + m->_43;
           t->x /= w;
           t->y /= w;
-          if (t->z < d3_MinZ)
-            d3_MinZ = t->z;
-          if (t->z > d3_MaxZ)
-            d3_MaxZ = t->z;
+          if (t->z < d3_MinZ_val)
+            d3_MinZ_val = t->z;
+          if (t->z > d3_fZMax)
+            d3_fZMax = t->z;
         }
       } else {
         for (t = info->keys; t < info->keys + info->nkeys; t++) {
@@ -205,10 +205,10 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
         t->z = t->src->x * m->_13 + t->src->y * m->_23 + t->src->z * m->_33 + m->_43;
         t->x /= w;
         t->y /= w;
-        if (t->z < d3_MinZ)
-          d3_MinZ = t->z;
-        if (t->z > d3_MaxZ)
-          d3_MaxZ = t->z;
+        if (t->z < d3_MinZ_val)
+          d3_MinZ_val = t->z;
+        if (t->z > d3_fZMax)
+          d3_fZMax = t->z;
       }
     } else {
       for (t = info->keys; t < info->keys + info->nkeys; t++) {
@@ -302,10 +302,10 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
           v->y = vx * m->_12 + vy * m->_22 + vz * m->_32 + m->_42;
           z = vx * m->_13 + vy * m->_23 + vz * m->_33 + m->_43;
           v->z = z;
-          if (!(d3_MinZ < z))
-            d3_MinZ = z;
-          if (!(v->z < d3_MaxZ))
-            d3_MaxZ = (v->z);
+          if (!(d3_MinZ_val < z))
+            d3_MinZ_val = z;
+          if (!(v->z < d3_fZMax))
+            d3_fZMax = (v->z);
           i++;
           v++;
         } while (i < info->nkeys);
@@ -341,10 +341,10 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
           v->y = sp->x * m->_12 + sp->y * m->_22 + sp->z * m->_32 + m->_42;
           z = sp->x * m->_13 + sp->y * m->_23 + sp->z * m->_33 + m->_43;
           v->z = z;
-          if (!(d3_MinZ < z))
-            d3_MinZ = z;
-          if (!(v->z < d3_MaxZ))
-            d3_MaxZ = (v->z);
+          if (!(d3_MinZ_val < z))
+            d3_MinZ_val = z;
+          if (!(v->z < d3_fZMax))
+            d3_fZMax = (v->z);
           i++;
           v++;
         } while (i < info->nkeys);
@@ -373,7 +373,7 @@ void d3_TransformNormals(D3OBJECT *obj, D3SURF *info) {
   D3BGFVERT *n;
   int i;
 
-  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 0, &m);
+  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0, &m);
   v = info->keys;
   for (i = 0; i < info->nkeys; i++, v++) {
     n = v->src;
@@ -395,7 +395,7 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
     info->mesh->TransformNormals(obj, info);
     return;
   }
-  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 1, &m);
+  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
   v = info->keys;
   for (i = 0; i < info->nkeys; i++, v++) {
     x = (f->normals[i * 3] - 128.0f) * 0.007843138f;

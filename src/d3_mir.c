@@ -238,7 +238,7 @@ D3MIRPLANES *d3_MirCreatePlanes(D3OBJECT *obj, TSTEXTURE *tex) {
         }
         mem_Free(pts);
         ne /= 2;
-        ci = &d3_ClipInfo[clip & 0x3f];
+        ci = &d3engine_ClipInfo_tbl[clip & 0x3f];
         planes =
             mem_Alloc((ci->n + ne) * 16 + 8, "d3_mir:CrClippingPlanesFinal");
         planes->n = ci->n + ne;
@@ -273,11 +273,11 @@ void d3_MirTransform(D3VERTEX *v, int n, int unk) {
     v->z += d * d3_Mirror.plane.z;
     v->rhw = d;
     z = 1.0f / v->z;
-    v->sx = d3_ScaleX * v->x * z + d3_CenterX;
-    v->sy = d3_ScaleY * v->y * z + d3_CenterY;
+    v->sx = d3_ScaleXVal * v->x * z + d3_XCenter;
+    v->sy = d3e_ScaleY * v->y * z + d3_flCentreY;
   }
 }
-/* 0x454f70: is the mirrored bounding box of obj inside the mirror's clipping planes? Widens d3_MinZ / d3_MaxZ. */
+/* 0x454f70: is the mirrored bounding box of obj inside the mirror's clipping planes? Widens d3_MinZ_val / d3_fZMax. */
 
 char d3_MirBoxInPlanes(D3OBJECT *obj, D3MIRROR *m) {
   D3SURF *info;
@@ -312,8 +312,8 @@ char d3_MirBoxInPlanes(D3OBJECT *obj, D3MIRROR *m) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
-      d3_MinZ = min(d3_MinZ, pts[i].z);
-      d3_MaxZ = max(d3_MaxZ, pts[i].z);
+      d3_MinZ_val = min(d3_MinZ_val, pts[i].z);
+      d3_fZMax = max(d3_fZMax, pts[i].z);
     }
     return 1;
   }
@@ -379,10 +379,10 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
       a = D3M_PTS(obj->material);
       for (i = 0; i < n; i++, b++, a++) {
         a->color = b->color;
-        d3_MaxZ = max(d3_MaxZ, a->z);
+        d3_fZMax = max(d3_fZMax, a->z);
       }
     }
-    n = min(s->ntris, d3_Cfg.maxpolys - (int)d3_SortCount);
+    n = min(s->ntris, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
     tex = m->tex;
     for (t = D3M_TRIS(obj->material); n > 0; n--, t++) {
       tt = t->tex;
@@ -400,7 +400,7 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
           d3_SortPtr->key = 0;
         t->clip = m->planes;
         d3_SortPtr++;
-        d3_SortCount++;
+        d3_SortCount_cnt++;
       }
     }
   }
@@ -454,7 +454,7 @@ void d3_MirBeginFrame(D3OBJECT *obj, D3MIRROR *m) {
         m->planes = 0;
       }
       if (m->flags.visible) {
-        d3_DirToRef(obj, d3_Camera, &m->tri->src->n, &m->plane.v);
+        d3_DirToRef(obj, d3_pCamera, &m->tri->src->n, &m->plane.v);
         m->plane.w = m->plane.x * m->tri->v[0]->x +
                      m->plane.y * m->tri->v[0]->y +
                      m->plane.z * m->tri->v[0]->z;

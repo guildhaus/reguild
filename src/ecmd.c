@@ -707,8 +707,8 @@ int ocmd_SetCameraToDummy(char **name) {
 
   dummy = d3t_FindObject(*name, 2);
   if (dummy) {
-    d3_SetObjectPos(d3_Camera, &dummy->savedPos);
-    d3_SetObjectRot(d3_Camera, &dummy->savedRot);
+    d3_SetObjectPos(d3_pCamera, &dummy->savedPos);
+    d3_SetObjectRot(d3_pCamera, &dummy->savedRot);
     return 0;
   }
   sprintf(msg, "SetCameraToDummy(): Could not find Cameradummy '%s'!", *name);
@@ -718,7 +718,7 @@ int ocmd_SetCameraToDummy(char **name) {
 /* 0x40eea0, stops the camera flight: frees the camera's path and clears the moving flags; 0 */
 
 int ocmd_StopCameraFlight(void) {
-  d3anim_FreePath(d3_Camera);
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMove = 0;
   d3t_CamMoving = 0;
   return 0;

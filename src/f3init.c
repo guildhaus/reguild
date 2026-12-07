@@ -406,9 +406,9 @@ void init_FreeScenes(void) {
   } while (i < 0x22);
   i = 0;
   do {
-    if (d3_Scenes[i].hmap != 0) {
-      d3sm_Destroy(d3_Scenes[i].hmap);
-      d3_Scenes[i].hmap = 0;
+    if (d3_Scenes_afa5[i].hmap != 0) {
+      d3sm_Destroy(d3_Scenes_afa5[i].hmap);
+      d3_Scenes_afa5[i].hmap = 0;
     }
     i++;
   } while (i < D3_MAX_SCENES);
@@ -570,7 +570,7 @@ void init_LoadObjectScene(int n) {
     if ((ai_GameFlags & 8) != 0 && changed)
       tb_SetFunctionOff(sv_UpdateClock, 0);
     return;
-  } else if (d3_Scenes[init_ObjectUniverse[n]].dirty != 0) {
+  } else if (d3_Scenes_afa5[init_ObjectUniverse[n]].dirty != 0) {
     uni = init_ObjectUniverse[n];
     d3if_SelectScene(uni, 0);
     sprintf(buf, "scenes/*ob_%s.ed3", p + 1);
@@ -587,7 +587,7 @@ void init_LoadObjectScene(int n) {
       /* the original compares the walk pointer as an int (jl): a plain pointer compare would be jb */
       for (q = ch_List; (int)q < (int)(ch_List + INIT_CHARACTER_COUNT); q++) {
         o = *q;
-        if (o != 0 && o->scene == &d3_Scenes[uni]) {
+        if (o != 0 && o->scene == &d3_Scenes_afa5[uni]) {
           if (d3_VecEqual(&o->pos, &d3_Origin.v, 0.5f) != 0) {
             if ((o->transport != 0 &&
                  (d = d3_FindObject(0, 0x100, 0, "dummy_TRANSPORTER")) != 0) ||
@@ -604,7 +604,7 @@ void init_LoadObjectScene(int n) {
           }
         }
       }
-      d3_Scenes[init_ObjectUniverse[n]].dirty = 0;
+      d3_Scenes_afa5[init_ObjectUniverse[n]].dirty = 0;
       d3if_SelectScene(save, 0);
     }
   }
@@ -708,7 +708,7 @@ void init_LoadBuildingScene(int k) {
       return;
     }
   } else {
-    if (d3_Scenes[*slot].dirty == 0) {
+    if (d3_Scenes_afa5[*slot].dirty == 0) {
       if ((ai_GameFlags & 8) != 0 && changed)
         tb_SetFunctionOff(sv_UpdateClock, 0);
       return;
@@ -746,7 +746,7 @@ void init_LoadBuildingScene(int k) {
       d3_ForEachObject2(d3_DefaultScene, 0, 6, init_AdjustSceneLights);
       for (q = ch_List; (int)q < (int)(ch_List + INIT_CHARACTER_COUNT); q++) {
         co = *q;
-        if (co != 0 && co->scene == &d3_Scenes[cls]) {
+        if (co != 0 && co->scene == &d3_Scenes_afa5[cls]) {
           if (d3_VecEqual(&co->pos, &d3_Origin.v, 0.5f) != 0) {
             if ((co->transport != 0 &&
                  (d = d3_FindObject(0, 0x100, 0, "dummy_TRANSPORTER")) != 0) ||
@@ -763,7 +763,7 @@ void init_LoadBuildingScene(int k) {
           }
         }
       }
-      d3_Scenes[*slot].dirty = 0;
+      d3_Scenes_afa5[*slot].dirty = 0;
       d3if_SelectScene(save, 0);
     }
   }
@@ -3346,8 +3346,8 @@ int init_ObjectSceneUniverse(AIOBJ *p) {
     if (uni == -1)
       return -1;
     init_ObjectUniverse[p->type] = uni;
-    d3_Scenes[uni].dirty = 1;
-    strcpy(d3_Scenes[uni].name, (char *)ai_Goods + p->type * 0x41 + 1);
+    d3_Scenes_afa5[uni].dirty = 1;
+    strcpy(d3_Scenes_afa5[uni].name, (char *)ai_Goods + p->type * 0x41 + 1);
   }
   return init_ObjectUniverse[p->type];
 }
@@ -3364,8 +3364,8 @@ int init_BuildingSceneUniverse(AIBLD *b) {
       if (uni == -1)
         return -1;
       init_BuildingUniverse[k] = uni;
-      d3_Scenes[uni].dirty = 1;
-      strcpy(d3_Scenes[uni].name, (char *)ai_BTypesPtr + b->type * 0x24d + 1);
+      d3_Scenes_afa5[uni].dirty = 1;
+      strcpy(d3_Scenes_afa5[uni].name, (char *)ai_BTypesPtr + b->type * 0x24d + 1);
     } else
       init_LoadBuildingScene(b->type);
   }
@@ -3508,7 +3508,7 @@ void init_SyncSceneObjects(D3OBJECT *o) {
       if (o->info == 0)
         d3_InflateObject(o);
       if (o->material != 0 &&
-          d3t_GetBoundingSphere(o, d3_Camera, &center.v, &radius) != 0) {
+          d3t_GetBoundingSphere(o, d3_pCamera, &center.v, &radius) != 0) {
         fx = (int)(radius * 1.5);
         sc = evt_Load("Effekte/upgrade2.esc");
         if (sc != 0)
@@ -4161,10 +4161,10 @@ void init_AfterTownLoad(void) {
     if (cam == 0 || cam->camAngle == -1.0f) {
       sv_PlaceCamera(0.33f);
     } else {
-      d3_SetObjectPos(d3_Camera, &cam->camPos.v);
+      d3_SetObjectPos(d3_pCamera, &cam->camPos.v);
       sv_PlaceCamera(cam->camAngle);
-      d3_Camera->rotation.y = cam->camRot.y;
-      d3_SetObjectRot(d3_Camera, &d3_Camera->rotation);
+      d3_pCamera->rotation.y = cam->camRot.y;
+      d3_SetObjectRot(d3_pCamera, &d3_pCamera->rotation);
     }
     c = ai_Chars;
     do {

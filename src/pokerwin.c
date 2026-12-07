@@ -115,7 +115,7 @@ typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
 } SCREENMODE;
 extern unsigned int d3s_TextureSizeVar;    /* 0xfb9260, d3s.c */
 extern unsigned int d3s_MaxTextureSz; /* 0xfb91dc, d3s.c */
-extern D3SCENE d3_Scenes[];         /* 0xfd7ba0 */
+extern D3SCENE d3_Scenes_afa5[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,
                                       int n)); /* 0x43e090, d3_engine.c */

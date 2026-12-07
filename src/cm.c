@@ -4205,7 +4205,7 @@ int cm_ExChrWalkToDummy(G17MSG *m, G17STAT *s) {
     i = 0;
   if (i == -1)
     return 2;
-  if (d3_Scenes[i].dirty != 0)
+  if (d3_Scenes_afa5[i].dirty != 0)
     return 3;
   if (m->place.name[0] != 0) {
     d3if_SelectScene(i, 1);
@@ -4421,7 +4421,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
       ch_StandUp(p, "sitzend/aufstehen");
       o = d3_FindObject(0, 0x100, 0, "dummy_EINGANG");
       if (o != 0) {
-        hm = d3_Scenes[scene].hmap;
+        hm = d3_Scenes_afa5[scene].hmap;
         d3_PointToWorld(o, &o->pos, &v.v);
         if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
           r = ch_AddAction(p, 0x2d, x, z, scene);
@@ -4478,7 +4478,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
       d3if_SelectScene(k, 1);
       o = d3_FindObject(0, 0x100, 0, "dummy_TRANSPORTER_ENTRY");
       if (o != 0) {
-        hm = d3_Scenes[k].hmap;
+        hm = d3_Scenes_afa5[k].hmap;
         d3_PointToWorld(o, &o->pos, &v.v);
         if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
           r = ch_AddAction(p, 0x2d, x, z, k);
@@ -4526,7 +4526,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
         o = to->object;
     }
     if (o != 0) {
-      hm = d3_Scenes[0].hmap;
+      hm = d3_Scenes_afa5[0].hmap;
       d3_PointToWorld(o, &o->pos, &v.v);
       if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
         r = ch_AddAction(p, 0x2d, x, z, 0);
@@ -4562,7 +4562,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
       if (o == 0)
         o = d3_FindObjectNoCase(to->object, 0x100, 0, "dummy_TUER");
       if (o != 0) {
-        hm = d3_Scenes[0].hmap;
+        hm = d3_Scenes_afa5[0].hmap;
         d3_PointToWorld(o, &o->pos, &v.v);
         if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
           r = ch_AddAction(p, 0x2d, x, z, 0);
@@ -4604,7 +4604,7 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
           else
             o = d3_FindObject(0, 0x100, 0, "dummy_EINGANG");
           if (o != 0) {
-            hm = d3_Scenes[k].hmap;
+            hm = d3_Scenes_afa5[k].hmap;
             d3_PointToWorld(o, &o->pos, &v.v);
             if (d3_GetHeightAt(hm, &v.v, &x, &z, &y) != 0) {
               r = ch_AddAction(p, 0x2d, x, z, k);
@@ -4834,7 +4834,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
         if (o->info == 0)
           d3_InflateObject(o);
         if (o->material != 0) {
-          if (d3t_GetBoundingSphere(o, d3_Camera, &v.v, &radius) != 0) {
+          if (d3t_GetBoundingSphere(o, d3_pCamera, &v.v, &radius) != 0) {
             size = (int)(radius * 1.8);
             sc = evt_Load("Effekte/geb_upgrade.esc");
             if (sc != 0) {

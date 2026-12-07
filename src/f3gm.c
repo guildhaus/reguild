@@ -1652,7 +1652,7 @@ GMHEAD *gm_CharNameRecord(int id) {
   return p;
 }
 /* 0x4fb5a0, picks the texture set of the character o's model: its id modulo the set count of the body mesh (or
-   id & 3 when there are 5 or more), unless the model is in the first scene (d3_Scenes[0]); when the model belongs to
+   id & 3 when there are 5 or more), unless the model is in the first scene (d3_Scenes_afa5[0]); when the model belongs to
    the current group (ch_CurrentGroup) the set is selected on the body at once. */
 
 void gm_SelectModelVariant(AICHAR *o) {
@@ -1665,7 +1665,7 @@ void gm_SelectModelVariant(AICHAR *o) {
   if (o != 0 && (m = o->scene) != 0) {
     surf = &m->obj->material->surf[0];
     ops = surf->mesh;
-    if (m->scene != d3_Scenes) {
+    if (m->scene != d3_Scenes_afa5) {
       if ((int)ops->nsets <= 4)
         v = o->netId % ops->nsets;
       else
@@ -1772,7 +1772,7 @@ void gm_ChooseHeadIcon(AICHAR *c) {
     return;
   m = c->scene;
   if (m != 0 && gm_IconNames != 0) {
-    if (m->scene == d3_Scenes)
+    if (m->scene == d3_Scenes_afa5)
       return;
     surf = &m->obj->material->surf[0];
     ops = surf->mesh;

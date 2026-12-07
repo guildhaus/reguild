@@ -195,10 +195,10 @@ void d3d_Clear(D3RECT *r) {
     if (dd_BackBuffer && !dd_Cleared)
       fl |= D3DCLEAR_TARGET;
     if (fl) {
-      mr.x1 = d3_Viewport.left;
-      mr.y1 = d3_Viewport.top;
-      mr.x2 = d3_Viewport.right;
-      mr.y2 = d3_Viewport.bottom;
+      mr.x1 = d3engine_ViewportInfo.left;
+      mr.y1 = d3engine_ViewportInfo.top;
+      mr.x2 = d3engine_ViewportInfo.right;
+      mr.y2 = d3engine_ViewportInfo.bottom;
       /* clang-format off */
 #line 325
             D3DCHECK(d3d_Viewport->lpVtbl->Clear2(d3d_Viewport, 1, &mr, fl, d3_fog_color.col, 1.0f, 0));

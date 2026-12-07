@@ -577,7 +577,7 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
         bio_rd_c(in, &c);
         if (c)
           d3_Terrain = d3io_ReadFloor(in, version);
-        for (o = d3_TopFirst; o != &d3_ObjEnd; o = o->next)
+        for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = o->next)
           if (o->type == 3 && !strcmpi(cam, o->name)) {
             d3if_MegaCam = o;
             if (o->objectFlags & 1) {
@@ -594,7 +594,7 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
       if (!f)
         vfs_fclose(in);
       if (version < 0x3a6c00b1 && d3_Terrain) {
-        for (o = d3_TopFirst; o != &d3_ObjEnd; o = d3_NextGroup(o))
+        for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = d3_NextGroup(o))
           if (o->type == 7) {
             b = d3_CloneObject(o);
             b->objectFlags |= 0x10;

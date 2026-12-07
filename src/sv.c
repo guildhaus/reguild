@@ -514,7 +514,7 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
       sv_QuickJump.panelFlag = 0;
       ai_FrameWait = 0;
       w = init_ObjectSceneUniverse(sv_QuickJump.record);
-      if (d3_Scenes[w].dirty != 0)
+      if (d3_Scenes_afa5[w].dirty != 0)
         init_LoadObjectScene(sv_QuickJump.record->type);
       sv_PanelShown = old;
       sv_QuickJump.panelFlag = 1;
@@ -563,7 +563,7 @@ void sv_SceneLoadProgress(int kind, int cur, int total) {
   if (sv_LoadSlider == -1) {
     d2_CutsceneActive = 1;
     sv_LoadFrame = 0;
-    h = d2_OpenSlider((int)(d3_ViewW * 0.5f + d3_ViewX - 205.0f),
+    h = d2_OpenSlider((int)(d3_ViewW_afi5 * 0.5f + d3_ViewX_py9 - 205.0f),
                       d2_ScreenHVar - 0x40, 0x190, 0, 0x190, 0x83, 0x42);
     sv_LoadSlider = h;
     d2_SetObjValue(h, 0, 0x190, 0);
@@ -1317,7 +1317,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
         sv_PanelCompass != -1 && sv_PanelBuildingIcon != -1) {
       d2_EnableObject(sv_PanelBuildingIcon, 0);
       d2_EnableObject(sv_PanelCompass, 1);
-      h = (int)((float)fmod(d3_Camera->rotation.y, 6.2831853f) * 0.15915494f *
+      h = (int)((float)fmod(d3_pCamera->rotation.y, 6.2831853f) * 0.15915494f *
                     48.0 +
                 48.5) %
           0x30;
@@ -1575,7 +1575,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     if ((((float)ai_Time_rec.hour < gm_DayEndHours[k] &&
           gm_DayStartHours[k] <= (float)ai_Time_rec.hour) ||
          bt->kind == 4 || bt->kind == 0x13 || bt->kind == 0x1d) &&
-        w >= 0 && ch->scene != 0 && &d3_Scenes[w] != ch->scene->scene) {
+        w >= 0 && ch->scene != 0 && &d3_Scenes_afa5[w] != ch->scene->scene) {
       msg = (char *)ch_AddAction(ch->scene, 0x33, w, o->id, it->objId);
       strcpy(msg + 0x70, "sv_ChangePlayerHE");
       msg = (char *)ch_AddAction(ch->scene, 0x39, w);
@@ -1733,7 +1733,7 @@ int sv_IsCartAtDoor(AIOBJ *g, AIBLD *o) {
   if (o->object != 0) {
     if (dst == 0)
       return 0;
-    if (dst->scene == &d3_Scenes[0]) {
+    if (dst->scene == &d3_Scenes_afa5[0]) {
       door = d3_FindObject((o)->object, 0x100, 0, "dummy_TUER");
       if (door != 0)
         d3_PointToWorld(door, &door->pos, &pos.v);
@@ -1993,7 +1993,7 @@ void sv_UpdateMemberList(AIBLD *g) {
 }
 
 extern OPTIONBYTES ai_GfxResolution; /* 0x6f2f94, the player bar variant */
-/* ai_MapRefs: view of d3_Scenes (tools/data_views.py) */
+/* ai_MapRefs: view of d3_Scenes_afa5 (tools/data_views.py) */
 const int sv_PhaseMinutes[24] = {
     390, 510, 630,  1050, 1170, 1290, 300, 420, 540, 1140, 1260, 1380, 420,
     540, 660, 1020, 1140, 1260, 480,  600, 690, 960, 1020, 1140}; /* 0x5eeab8 */
@@ -2206,7 +2206,7 @@ void sv_SetupWeather(struct AITIME *t, int reroll) {
   d3sky_SetLayerSpeed(d3_Sky, d3_SkyLayers[2], 0);
   scene = d3_CurrentScene;
   for (i = 0; i < 64; i++) {
-    if (d3_Scenes[i].map != 0) {
+    if (d3_Scenes_afa5[i].map != 0) {
       d3if_SelectScene(i, 1);
       sv_UpdateSkyColors();
     }
@@ -2317,7 +2317,7 @@ void sv_UpdateSkyPhase(AITIME *t) {
     k = 600;
   if (d3_SkyLayers[2] != 0)
     a = d3_SkyLayers[2]->alpha * 0.003921569f;
-  if (d3_Scenes[d3_CurrentScene].map != 0 &&
+  if (d3_Scenes_afa5[d3_CurrentScene].map != 0 &&
       (unsigned)d3_Time <
           (unsigned)(sv_Weather.thunderStart + sv_Weather.thunderLen)) {
     d3_SetFogSet(0, 2, 1.0f);
@@ -2345,7 +2345,7 @@ void sv_UpdateSkyPhase(AITIME *t) {
   frac = k * 0.01;
   k = (int)frac;
   d = k % 7;
-  if (sv_LampPhase != d && d3_Scenes[sc].map != 0) {
+  if (sv_LampPhase != d && d3_Scenes_afa5[sc].map != 0) {
     if (d >= 0 && sv_LampSwitches == 0) {
       d3_ForEachObject(d3_DefaultScene, 0, 6, sv_SetLampRamp, 0);
       sv_LampSwitches++;
@@ -2380,26 +2380,26 @@ void sv_PlaceCamera(float f) {
     return;
   sv_CameraHeightFactor = f;
   sv_CameraAngleFactor = f;
-  h = d3t_GetMeanHeight(&d3_Camera->pos);
-  pos.x = d3_Camera->pos.x;
-  pos.y = d3_Camera->pos.y;
-  pos.z = d3_Camera->pos.z;
+  h = d3t_GetMeanHeight(&d3_pCamera->pos);
+  pos.x = d3_pCamera->pos.x;
+  pos.y = d3_pCamera->pos.y;
+  pos.z = d3_pCamera->pos.z;
   pos.y = (float)((sv_CameraHeightFar - sv_CameraHeightNear) *
                       sv_CameraHeightFactor +
                   sv_CameraHeightNear + h);
-  d3_SetObjectPos(d3_Camera, &pos.v);
-  rot.x = d3_Camera->rotation.x;
-  rot.y = d3_Camera->rotation.y;
-  rot.z = d3_Camera->rotation.z;
+  d3_SetObjectPos(d3_pCamera, &pos.v);
+  rot.x = d3_pCamera->rotation.x;
+  rot.y = d3_pCamera->rotation.y;
+  rot.z = d3_pCamera->rotation.z;
   rot.x = (sv_CameraAngleFar - sv_CameraAngleNear) * sv_CameraAngleFactor +
           sv_CameraAngleNear;
-  d3_SetObjectRot(d3_Camera, &rot);
-  sv_ViewRot.x = d3_Camera->rotation.x;
-  sv_ViewRot.y = d3_Camera->rotation.y;
-  sv_ViewRot.z = d3_Camera->rotation.z;
-  sv_ViewPos.x = d3_Camera->pos.x;
-  sv_ViewPos.y = d3_Camera->pos.y;
-  sv_ViewPos.z = d3_Camera->pos.z;
+  d3_SetObjectRot(d3_pCamera, &rot);
+  sv_ViewRot.x = d3_pCamera->rotation.x;
+  sv_ViewRot.y = d3_pCamera->rotation.y;
+  sv_ViewRot.z = d3_pCamera->rotation.z;
+  sv_ViewPos.x = d3_pCamera->pos.x;
+  sv_ViewPos.y = d3_pCamera->pos.y;
+  sv_ViewPos.z = d3_pCamera->pos.z;
 }
 /* 0x525ee0, eases the camera's height toward the wanted one (the near / far height blended by sv_CameraHeightFactor over the
    terrain's mean height, against the camera's height with its offset): more than 5 off, a fifteenth of the difference per call,
@@ -2409,23 +2409,23 @@ void sv_EaseCameraHeight(void) {
   float d, step;
   D3VECTOR4 pos;
 
-  if (d3_Camera == 0)
+  if (d3_pCamera == 0)
     return;
-  d = d3t_GetMeanHeight(&d3_Camera->pos);
+  d = d3t_GetMeanHeight(&d3_pCamera->pos);
   d = (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
-      sv_CameraHeightNear + d - (d3_Camera->posOffset.y + d3_Camera->pos.y);
+      sv_CameraHeightNear + d - (d3_pCamera->posOffset.y + d3_pCamera->pos.y);
   if (5.0 < fabs(d)) {
     step = d * 0.06666667f;
     if (step > 0.0f)
       step = step < 10.0f ? step : 10.0f;
     else if (step < 0.0f)
       step = step > -10.0f ? step : -10.0f;
-    pos.x = d3_Camera->pos.x;
-    pos.y = d3_Camera->pos.y;
-    pos.z = d3_Camera->pos.z;
+    pos.x = d3_pCamera->pos.x;
+    pos.y = d3_pCamera->pos.y;
+    pos.z = d3_pCamera->pos.z;
     pos.y = pos.y + step;
     if (d3t_CamMove == 0)
-      d3_SetObjectPos(d3_Camera, &pos.v);
+      d3_SetObjectPos(d3_pCamera, &pos.v);
     sv_CameraHeightStep = step;
     return;
   }
@@ -2482,48 +2482,48 @@ void sv_BorderCameraView(void) {
     sv_BorderViewX = 0;
   }
   if (sv_BorderViewX == -1) {
-    if (d3_VecEqual(&d3_Camera->views[3].pos, &none.v, 0.2f) != 0)
+    if (d3_VecEqual(&d3_pCamera->views[3].pos, &none.v, 0.2f) != 0)
       return;
-    pos.x = d3_Camera->views[3].pos.x;
-    pos.y = d3_Camera->views[3].pos.y;
-    pos.z = d3_Camera->views[3].pos.z;
-    dir.x = d3_Camera->views[3].dir.x;
-    dir.y = d3_Camera->views[3].dir.y;
-    dir.z = d3_Camera->views[3].dir.z;
+    pos.x = d3_pCamera->views[3].pos.x;
+    pos.y = d3_pCamera->views[3].pos.y;
+    pos.z = d3_pCamera->views[3].pos.z;
+    dir.x = d3_pCamera->views[3].dir.x;
+    dir.y = d3_pCamera->views[3].dir.y;
+    dir.z = d3_pCamera->views[3].dir.z;
   } else if (sv_BorderViewX == 0 && sv_BorderViewY == 0) {
-    pos.x = d3_Camera->savedPos.x;
-    pos.y = d3_Camera->savedPos.y;
-    pos.z = d3_Camera->savedPos.z;
-    dir.x = d3_Camera->savedRot.x;
-    dir.y = d3_Camera->savedRot.y;
-    dir.z = d3_Camera->savedRot.z;
+    pos.x = d3_pCamera->savedPos.x;
+    pos.y = d3_pCamera->savedPos.y;
+    pos.z = d3_pCamera->savedPos.z;
+    dir.x = d3_pCamera->savedRot.x;
+    dir.y = d3_pCamera->savedRot.y;
+    dir.z = d3_pCamera->savedRot.z;
   } else if (sv_BorderViewX == 1) {
-    if (d3_VecEqual(&d3_Camera->views[4].pos, &none.v, 0.2f) != 0)
+    if (d3_VecEqual(&d3_pCamera->views[4].pos, &none.v, 0.2f) != 0)
       return;
-    pos.x = d3_Camera->views[4].pos.x;
-    pos.y = d3_Camera->views[4].pos.y;
-    pos.z = d3_Camera->views[4].pos.z;
-    dir.x = d3_Camera->views[4].dir.x;
-    dir.y = d3_Camera->views[4].dir.y;
-    dir.z = d3_Camera->views[4].dir.z;
+    pos.x = d3_pCamera->views[4].pos.x;
+    pos.y = d3_pCamera->views[4].pos.y;
+    pos.z = d3_pCamera->views[4].pos.z;
+    dir.x = d3_pCamera->views[4].dir.x;
+    dir.y = d3_pCamera->views[4].dir.y;
+    dir.z = d3_pCamera->views[4].dir.z;
   } else if (sv_BorderViewY == -1) {
-    if (d3_VecEqual(&d3_Camera->views[1].pos, &none.v, 0.2f) != 0)
+    if (d3_VecEqual(&d3_pCamera->views[1].pos, &none.v, 0.2f) != 0)
       return;
-    pos.x = d3_Camera->views[1].pos.x;
-    pos.y = d3_Camera->views[1].pos.y;
-    pos.z = d3_Camera->views[1].pos.z;
-    dir.x = d3_Camera->views[1].dir.x;
-    dir.y = d3_Camera->views[1].dir.y;
-    dir.z = d3_Camera->views[1].dir.z;
+    pos.x = d3_pCamera->views[1].pos.x;
+    pos.y = d3_pCamera->views[1].pos.y;
+    pos.z = d3_pCamera->views[1].pos.z;
+    dir.x = d3_pCamera->views[1].dir.x;
+    dir.y = d3_pCamera->views[1].dir.y;
+    dir.z = d3_pCamera->views[1].dir.z;
   } else if (sv_BorderViewY == 1) {
-    if (d3_VecEqual(&d3_Camera->views[2].pos, &none.v, 0.2f) != 0)
+    if (d3_VecEqual(&d3_pCamera->views[2].pos, &none.v, 0.2f) != 0)
       return;
-    pos.x = d3_Camera->views[2].pos.x;
-    pos.y = d3_Camera->views[2].pos.y;
-    pos.z = d3_Camera->views[2].pos.z;
-    dir.x = d3_Camera->views[2].dir.x;
-    dir.y = d3_Camera->views[2].dir.y;
-    dir.z = d3_Camera->views[2].dir.z;
+    pos.x = d3_pCamera->views[2].pos.x;
+    pos.y = d3_pCamera->views[2].pos.y;
+    pos.z = d3_pCamera->views[2].pos.z;
+    dir.x = d3_pCamera->views[2].dir.x;
+    dir.y = d3_pCamera->views[2].dir.y;
+    dir.z = d3_pCamera->views[2].dir.z;
   }
   sv_ViewPos.x = pos.x;
   sv_ViewPos.y = pos.y;
@@ -2531,10 +2531,10 @@ void sv_BorderCameraView(void) {
   sv_ViewRot.x = dir.x;
   sv_ViewRot.y = dir.y;
   sv_ViewRot.z = dir.z;
-  d3anim_FreePath(d3_Camera);
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMoving = 0;
   d3t_CamMove = 0;
-  d3t_PlaceObjectV(d3_Camera, &pos.v, &dir.v, ai_CameraStep, 8);
+  d3t_PlaceObjectV(d3_pCamera, &pos.v, &dir.v, ai_CameraStep, 8);
   sv_BorderMoved = 1;
 }
 /* 0x5263a0, one frame of the camera scroll by the screen border (a 0x40-pixel zone of the mouse window) or the
@@ -2677,14 +2677,14 @@ int sv_ScrollCamera(void) {
         sv_ScrollVelY = 0.0f;
     }
   }
-  if (d3_Camera != 0 && (sv_ScrollVelX != 0.0f || sv_ScrollVelY != 0.0f)) {
+  if (d3_pCamera != 0 && (sv_ScrollVelX != 0.0f || sv_ScrollVelY != 0.0f)) {
     if (ai_FallbackBuilding != 0)
       dt *= 0.5;
     else if (ai_PlayerBuilding != 0)
       dt *= 0.25;
     k = (float)(sv_ScrollSpeed * dt *
                 (sv_CameraHeightFactor * 1.5 + 0.6000000238418579));
-    d3_MatTranspose(&d3_Camera->matrix, &right);
+    d3_MatTranspose(&d3_pCamera->matrix, &right);
     v.x = sv_ScrollVelX * k * 1.1;
     v.y = sv_ScrollVelY * k * 1.1;
     fwd.x = right._11 * ax[0] + right._21 * ax[1] + right._31 * ax[2];
@@ -2708,9 +2708,9 @@ int sv_ScrollCamera(void) {
       fwd.z = v.y * cos(a) - v.x * sin(a);
     }
     fwd.y = 0.0f;
-    dst.x = fwd.x + d3_Camera->pos.x;
-    dst.y = d3_Camera->pos.y;
-    dst.z = fwd.z + d3_Camera->pos.z;
+    dst.x = fwd.x + d3_pCamera->pos.x;
+    dst.y = d3_pCamera->pos.y;
+    dst.z = fwd.z + d3_pCamera->pos.z;
     if (d3_VecEqual(&sv_ScrollLastMove.v, &dst.v, 0.1f) == 0) {
       hm = d3_DefaultScene->hmap;
       if (hm != 0) { /* clamped to the height map, 20 cells in */
@@ -2729,7 +2729,7 @@ int sv_ScrollCamera(void) {
             hi); /* z runs from the far edge (a negative cell): hi is the lower bound */
         dst.z = min(dst.z, lo);
       }
-      d3_SetObjectPos(d3_Camera, &dst.v);
+      d3_SetObjectPos(d3_pCamera, &dst.v);
       moved = 1;
     }
     sv_ScrollLastMove.x = fwd.x;
@@ -2758,12 +2758,12 @@ extern float sv_ZoomStartHeight, sv_ZoomStartAngle, sv_ZoomStartTurn,
 /* the player's camera record gets the camera's position and rotation */
 #define SV_CAMREC(r)                                                           \
   do {                                                                         \
-    (r)->camPos.x = d3_Camera->pos.x;                                          \
-    (r)->camPos.y = d3_Camera->pos.y;                                          \
-    (r)->camPos.z = d3_Camera->pos.z;                                          \
-    (r)->camRot.x = d3_Camera->rotation.x;                                     \
-    (r)->camRot.y = d3_Camera->rotation.y;                                     \
-    (r)->camRot.z = d3_Camera->rotation.z;                                     \
+    (r)->camPos.x = d3_pCamera->pos.x;                                          \
+    (r)->camPos.y = d3_pCamera->pos.y;                                          \
+    (r)->camPos.z = d3_pCamera->pos.z;                                          \
+    (r)->camRot.x = d3_pCamera->rotation.x;                                     \
+    (r)->camRot.y = d3_pCamera->rotation.y;                                     \
+    (r)->camRot.z = d3_pCamera->rotation.z;                                     \
   } while (0)
 
 /* 0x526cf0, the camera by the mouse. The right button frees the mouse (the clip window opened to +-32000, the
@@ -2811,7 +2811,7 @@ int sv_MouseCamera(void) {
       sv_ZoomStartY = dm_P_rec.y;
       sv_ZoomStartHeightW = sv_CameraHeightFactorW;
       sv_ZoomBaseY =
-          d3_Camera->pos.y -
+          d3_pCamera->pos.y -
           ((sv_CameraHeightFar - sv_CameraHeightNear) * sv_ZoomStartHeight +
            sv_CameraAngleNear);
       sv_ZoomStartAngleW = sv_CameraAngleFactorW;
@@ -2824,7 +2824,7 @@ int sv_MouseCamera(void) {
          ZSY - (int)(-a * b) into ZSY + (int)(a * b) */
       di_MinY =
           sv_ZoomStartY - (int)((-sv_ZoomStartAngle) * -666.6667f);
-      sv_ZoomStartTurn = d3_Camera->rotation.y;
+      sv_ZoomStartTurn = d3_pCamera->rotation.y;
     }
   }
   if (dm_L.ldown == 0 || dm_L.rhold == 0) {
@@ -2853,7 +2853,7 @@ int sv_MouseCamera(void) {
       return 0;
     }
   }
-  cam = d3_Camera;
+  cam = d3_pCamera;
   if (cam != 0) {
     if (dm_L.rhold != 0 && dm_L.ldown != 0 &&
         sv_ZoomTurnOn != 0) { /* both buttons: zoom and turn by the drag */
@@ -2877,9 +2877,9 @@ int sv_MouseCamera(void) {
                 sv_CameraAngleNear);
       zrot.y = sv_ZoomStartTurn - (dm_P_rec.x - sv_ZoomStartX) * 0.0035f;
       if (d3_VecEqual(&cam->pos, &zpos.v, 0.1f) == 0 ||
-          d3_VecEqual(&d3_Camera->rotation, &zrot, 0.001f) == 0) {
-        d3_SetObjectPos(d3_Camera, &zpos.v);
-        d3_SetObjectRot(d3_Camera, &zrot);
+          d3_VecEqual(&d3_pCamera->rotation, &zrot, 0.001f) == 0) {
+        d3_SetObjectPos(d3_pCamera, &zpos.v);
+        d3_SetObjectRot(d3_pCamera, &zrot);
         rec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
         if (rec != 0) {
           rec->camAngle = sv_CameraAngleFactor;
@@ -2887,7 +2887,7 @@ int sv_MouseCamera(void) {
         }
       }
     }
-    cam = d3_Camera;
+    cam = d3_pCamera;
     if (cam != 0) {
       if (sv_ZoomTurnOn == 0 &&
           dm_L.wup - dm_L.wdown != 0) { /* the wheel: the zoom by 0.1 a notch */
@@ -2906,10 +2906,10 @@ int sv_MouseCamera(void) {
           SV_CAMREC(rec);
         }
       }
-      cam = d3_Camera;
+      cam = d3_pCamera;
       if (cam != 0 && dm_L.rhold != 0 &&
           dm_L.ldown == 0) { /* the right button alone: drag the map */
-        d3_MatTranspose(&d3_Camera->matrix, &right);
+        d3_MatTranspose(&d3_pCamera->matrix, &right);
         k = ai_OptionScrollSpeed * (1.0 / 16.5);
         v.x = (dm_P_rec.x - sv_DragLastX) * k;
         v.y = -(float)(dm_P_rec.y - sv_DragLastY) * k;
@@ -2936,9 +2936,9 @@ int sv_MouseCamera(void) {
           fwd.z = v.y * cos(ang) - v.x * sin(ang);
         }
         fwd.y = 0.0f;
-        dst.x = fwd.x + d3_Camera->pos.x;
-        dst.y = d3_Camera->pos.y;
-        dst.z = fwd.z + d3_Camera->pos.z;
+        dst.x = fwd.x + d3_pCamera->pos.x;
+        dst.y = d3_pCamera->pos.y;
+        dst.z = fwd.z + d3_pCamera->pos.z;
         if (d3_VecEqual(&sv_DragLastPos.v, &dst.v, 0.1f) == 0) {
           hm = d3_DefaultScene->hmap;
           if (hm != 0) { /* clamped to the height map, 20 cells in */
@@ -2956,7 +2956,7 @@ int sv_MouseCamera(void) {
                 max(dst.z, hi); /* z runs from the far edge (a negative cell) */
             dst.z = min(dst.z, lo);
           }
-          d3_SetObjectPos(d3_Camera, &dst.v);
+          d3_SetObjectPos(d3_pCamera, &dst.v);
           rec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
           if (rec != 0)
             SV_CAMREC(rec);
@@ -2981,7 +2981,7 @@ int sv_MouseCamera(void) {
 int sv_UpdateCamera(void) {
   AIFIN *rec;
 
-  if (d3_Camera != 0 && tb_Paused == 0) {
+  if (d3_pCamera != 0 && tb_Paused == 0) {
     if (sv_BandActive == 0 && ai_DragWindow == -1) {
       if (dm_L.rhold == 0)
         sv_CameraScrolled = sv_ScrollCamera();
@@ -2995,12 +2995,12 @@ int sv_UpdateCamera(void) {
         SV_CAMREC(rec);
         rec->camAngle = sv_CameraAngleFactor;
       }
-      sv_ViewRot.x = d3_Camera->rotation.x;
-      sv_ViewRot.y = d3_Camera->rotation.y;
-      sv_ViewRot.z = d3_Camera->rotation.z;
-      sv_ViewPos.x = d3_Camera->pos.x;
-      sv_ViewPos.y = d3_Camera->pos.y;
-      sv_ViewPos.z = d3_Camera->pos.z;
+      sv_ViewRot.x = d3_pCamera->rotation.x;
+      sv_ViewRot.y = d3_pCamera->rotation.y;
+      sv_ViewRot.z = d3_pCamera->rotation.z;
+      sv_ViewPos.x = d3_pCamera->pos.x;
+      sv_ViewPos.y = d3_pCamera->pos.y;
+      sv_ViewPos.z = d3_pCamera->pos.z;
     }
     return sv_CameraScrolled;
   }
@@ -3039,7 +3039,7 @@ void sv_FlyCameraToObject(AIBLD *b) {
 
   obj = b->object;
   d3t_GetHeightRange(obj, &lo, &hi);
-  d3_MatTranspose(&d3_Camera->matrix, &rot);
+  d3_MatTranspose(&d3_pCamera->matrix, &rot);
   vx = ax[0] * -600.0f;
   vy = ax[1] * -600.0f;
   vz = ax[2] * -600.0f;
@@ -3058,14 +3058,14 @@ void sv_FlyCameraToObject(AIBLD *b) {
   h = back.y / ((hi - lo) * 0.5f + up.y);
   pos.x = pos.x - (h * back.x - back.x * 1.8);
   pos.z = pos.z - (h * back.z - back.z * 1.8);
-  dir.x = d3_Camera->rotation.x;
-  dir.y = d3_Camera->rotation.y;
-  dir.z = d3_Camera->rotation.z;
-  d3anim_FreePath(d3_Camera);
+  dir.x = d3_pCamera->rotation.x;
+  dir.y = d3_pCamera->rotation.y;
+  dir.z = d3_pCamera->rotation.z;
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMove = 0;
   d3t_CamMoving = 0;
   t = d3t_GetMeanHeight(&pos.v);
-  cam = d3_Camera;
+  cam = d3_pCamera;
   pos.y = (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
           sv_CameraHeightNear + t;
   dx = pos.x - cam->pos.x;
@@ -3118,7 +3118,7 @@ void sv_CameraToObject(AIBLD *b) {
 
   obj = b->object;
   d3t_GetHeightRange(obj, &lo, &hi);
-  d3_MatTranspose(&d3_Camera->matrix, &rot);
+  d3_MatTranspose(&d3_pCamera->matrix, &rot);
   vx = ax[0] * -600.0f;
   vy = ax[1] * -600.0f;
   vz = ax[2] * -600.0f;
@@ -3137,10 +3137,10 @@ void sv_CameraToObject(AIBLD *b) {
   h = back.y / ((hi - lo) * 0.5f + up.y);
   pos.x = pos.x - (h * back.x - back.x * 1.8);
   pos.z = pos.z - (h * back.z - back.z * 1.8);
-  dir.x = d3_Camera->rotation.x;
-  dir.y = d3_Camera->rotation.y;
-  dir.z = d3_Camera->rotation.z;
-  d3anim_FreePath(d3_Camera);
+  dir.x = d3_pCamera->rotation.x;
+  dir.y = d3_pCamera->rotation.y;
+  dir.z = d3_pCamera->rotation.z;
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMove = 0;
   d3t_CamMoving = 0;
   t = d3t_GetMeanHeight(&pos.v);
@@ -3152,8 +3152,8 @@ void sv_CameraToObject(AIBLD *b) {
   sv_ViewPos.x = pos.x;
   sv_ViewPos.z = pos.z;
   sv_ViewPos.y = pos.y;
-  d3_SetObjectPos(d3_Camera, &pos.v);
-  d3_SetObjectRot(d3_Camera, &dir);
+  d3_SetObjectPos(d3_pCamera, &pos.v);
+  d3_SetObjectRot(d3_pCamera, &dir);
   rec = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
   if (rec != 0) {
     rec->camPos.x = pos.x;
@@ -3185,7 +3185,7 @@ void sv_FlyCameraToModel(D3OBJECT *m) {
   float vx, vy, vz; /* the view axis (0, 0, 1) scaled to -600 */
 
   d3t_GetHeightRange(m, &lo, &hi);
-  d3_MatTranspose(&d3_Camera->matrix, &rot);
+  d3_MatTranspose(&d3_pCamera->matrix, &rot);
   vx = ax[0] * -600.0f;
   vy = ax[1] * -600.0f;
   vz = ax[2] * -600.0f;
@@ -3205,14 +3205,14 @@ void sv_FlyCameraToModel(D3OBJECT *m) {
   h = back.y / ((hi - lo) * 0.5f + up.y);
   pos.x = pos.x - (h * back.x - back.x * 1.8);
   pos.z = pos.z - (h * back.z - back.z * 1.8);
-  dir.x = d3_Camera->rotation.x;
-  dir.y = d3_Camera->rotation.y;
-  dir.z = d3_Camera->rotation.z;
-  d3anim_FreePath(d3_Camera);
+  dir.x = d3_pCamera->rotation.x;
+  dir.y = d3_pCamera->rotation.y;
+  dir.z = d3_pCamera->rotation.z;
+  d3anim_FreePath(d3_pCamera);
   d3t_CamMove = 0;
   d3t_CamMoving = 0;
   t = d3t_GetMeanHeight(&pos.v);
-  cam = d3_Camera;
+  cam = d3_pCamera;
   pos.y = (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
           sv_CameraHeightNear + t;
   dx = pos.x - cam->pos.x;
@@ -3227,7 +3227,7 @@ void sv_FlyCameraToModel(D3OBJECT *m) {
 /* 0x528140, moves the camera (0x411680) to the stored view (sv_ViewPos / sv_ViewRot) with the step ai_CameraStep / 8 */
 
 void sv_MoveCameraToView(void) {
-  d3t_PlaceObject(d3_Camera, sv_ViewPos.x, sv_ViewPos.y, sv_ViewPos.z,
+  d3t_PlaceObject(d3_pCamera, sv_ViewPos.x, sv_ViewPos.y, sv_ViewPos.z,
                   sv_ViewRot.x, sv_ViewRot.y, sv_ViewRot.z, ai_CameraStep, 8);
 }
 /* 0x528180, the d3_ForEachObject callback of 0x5282f0 over the model parts of the building b: for the part named
@@ -5653,30 +5653,30 @@ void sv_DrawBorderArrows(void) {
   pic = d2_GetPic(0x52c);
   if (sv_BorderViewX == -1) {
     right = 1;
-    if (d3_VecEqual(&d3_Camera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
       right = 2;
   } else if (sv_BorderViewX == 1) {
     left = 1;
-    if (d3_VecEqual(&d3_Camera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
       left = 2;
   } else if (sv_BorderViewX == 0) {
-    if (d3_VecEqual(&d3_Camera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
       left = 1;
-    if (d3_VecEqual(&d3_Camera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
       right = 1;
   }
   if (sv_BorderViewY == -1) {
     bottom = 1;
-    if (d3_VecEqual(&d3_Camera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
       bottom = 2;
   } else if (sv_BorderViewY == 1) {
     top = 1;
-    if (d3_VecEqual(&d3_Camera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
       top = 2;
   } else if (sv_BorderViewY == 0) {
-    if (d3_VecEqual(&d3_Camera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
       bottom = 1;
-    if (d3_VecEqual(&d3_Camera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
       top = 1;
   }
   d2_SetClipRect(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h);
@@ -5712,21 +5712,21 @@ void sv_CameraFollow(void) {
   placed = 0;
   if (d3t_CamMove != 0) {
     if (d3_VecEqual(&d3t_PlaceTarget, &sv_ViewPos.v, 0.1f) != 0) {
-      d3anim_FreePath(d3_Camera);
+      d3anim_FreePath(d3_pCamera);
       d3t_CamMove = 0;
       d3t_CamMoving = 0;
       placed = 1;
-      d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-      d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+      d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+      d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
     } else {
-      d3anim_FreePath(d3_Camera);
+      d3anim_FreePath(d3_pCamera);
       d3t_CamMove = 0;
       d3t_CamMoving = 0;
     }
   }
   if (sv_FrameDepth <= sv_FrameBase || placed) {
-    if ((d3_VecEqual(&d3_Camera->rotation, &sv_ViewRot.v, 0.1f) == 0 ||
-         d3_VecEqual(&d3_Camera->pos, &sv_ViewPos.v, 0.1f) == 0) &&
+    if ((d3_VecEqual(&d3_pCamera->rotation, &sv_ViewRot.v, 0.1f) == 0 ||
+         d3_VecEqual(&d3_pCamera->pos, &sv_ViewPos.v, 0.1f) == 0) &&
         !placed) {
       sv_MoveCameraToView();
       if (sv_FocusObject != 0) {
@@ -5821,8 +5821,8 @@ void sv_HandleRightClick(unsigned fl) {
         sb_PlaySample(snd_RoomBank, "RaumWechseln_s", 1, 0x3f, 0x7f, 0, 0);
         ai_PlayerBuilding->mainRoom = sv_ClickedContact->id;
         sv_PopRequest = sv_FrameDepth - sv_FrameBase + 1;
-        d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-        d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+        d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+        d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
         sv_BorderViewX = 0;
         sv_BorderViewY = 0;
       }
@@ -5830,8 +5830,8 @@ void sv_HandleRightClick(unsigned fl) {
                sv_ClickedContact != 0 && ai_SelectedCount == 0 &&
                sv_OtherSelected == 0) {
       sv_PopRequest = sv_FrameDepth - sv_FrameBase + 1;
-      d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-      d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+      d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+      d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
       sv_BorderViewX = 0;
       sv_BorderViewY = 0;
     }
@@ -5853,14 +5853,14 @@ void sv_HandleRightClick(unsigned fl) {
       if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0)
         goto done;
       if (d3_VecEqual(&d3t_PlaceTarget, &sv_ViewPos.v, 0.1f) != 0) {
-        d3anim_FreePath(d3_Camera);
+        d3anim_FreePath(d3_pCamera);
         d3t_CamMove = 0;
         d3t_CamMoving = 0;
         placed = 1;
-        d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-        d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+        d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+        d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
       } else {
-        d3anim_FreePath(d3_Camera);
+        d3anim_FreePath(d3_pCamera);
         d3t_CamMove = 0;
         d3t_CamMoving = 0;
       }
@@ -5880,8 +5880,8 @@ void sv_HandleRightClick(unsigned fl) {
         sv_FocusObject = 0;
       }
       sv_ResetSelection();
-    } else if (d3_VecEqual(&d3_Camera->rotation, &sv_ViewRot.v, 0.1f) == 0 &&
-               d3_VecEqual(&d3_Camera->pos, &sv_ViewPos.v, 0.1f) == 0 &&
+    } else if (d3_VecEqual(&d3_pCamera->rotation, &sv_ViewRot.v, 0.1f) == 0 &&
+               d3_VecEqual(&d3_pCamera->pos, &sv_ViewPos.v, 0.1f) == 0 &&
                !placed) {
       /* the camera is off the stored view: back to it */
       if (ai_PlayerBuilding != 0 || ai_FallbackBuilding != 0)
@@ -5928,8 +5928,8 @@ void sv_HandleRightClick(unsigned fl) {
       sv_PopRequest = 1;
       if (ai_PlayerBuilding != 0 && sv_PanelShown == 0)
         ai_PlayerBuilding = 0;
-      d3_SetObjectPos(d3_Camera, &sv_ViewPos.v);
-      d3_SetObjectRot(d3_Camera, &sv_ViewRot.v);
+      d3_SetObjectPos(d3_pCamera, &sv_ViewPos.v);
+      d3_SetObjectRot(d3_pCamera, &sv_ViewRot.v);
       sv_BorderViewX = 0;
       sv_BorderViewY = 0;
     }
@@ -6325,13 +6325,13 @@ void sv_DrawBalanceBar(int x, int y, AICHAR *c, int skill, int k) {
   }
 }
 /* 0x52ee50, starts the rubber band selection (sv_BandActive = 1): both corners of sv_Band are the mouse position
-   dm_L clamped to the view rectangle d3_Viewport (right / bottom exclusive). */
+   dm_L clamped to the view rectangle d3engine_ViewportInfo (right / bottom exclusive). */
 
 void sv_StartBand(void) {
   int x, y;
 
-  x = min(max(d3_Viewport.left, dm_L.x), d3_Viewport.right - 1);
-  y = min(max(d3_Viewport.top, dm_L.y), d3_Viewport.bottom - 1);
+  x = min(max(d3engine_ViewportInfo.left, dm_L.x), d3engine_ViewportInfo.right - 1);
+  y = min(max(d3engine_ViewportInfo.top, dm_L.y), d3engine_ViewportInfo.bottom - 1);
   sv_Band.x0 = x;
   sv_Band.x1 = x;
   sv_BandActive = 1;
@@ -6341,11 +6341,11 @@ void sv_StartBand(void) {
 /* 0x52eed0, ends the rubber band selection */
 
 void sv_EndBand(void) { sv_BandActive = 0; }
-/* 0x52eee0, during the rubber band: moves sv_Band's mouse corner (clamped to d3_Viewport like sv_StartBand) and
+/* 0x52eee0, during the rubber band: moves sv_Band's mouse corner (clamped to d3engine_ViewportInfo like sv_StartBand) and
    selects the characters of ai_SceneChars the band holds: a live character the player may select
    (gm_PermissionBits 0x800) whose body stands in d3_DefaultScene and has mesh data; its screen position is the
    centre of the body's first 8 transformed vertices (the bounding box corners, camera space) projected with
-   d3_ScaleX / d3_ScaleY around d3_CenterX / d3_CenterY (the 1 / z truncated to an int, as the original does).
+   d3_ScaleXVal / d3e_ScaleY around d3_XCenter / d3_flCentreY (the 1 / z truncated to an int, as the original does).
    @original: three compiler-steering quirks give the original's `mov ecx,[eax+0x1cc] .. mov eax,ecx; mov ecx,8;
    mov eax,[eax]` (all three leave no code; journal sv_UpdateBand):
    - n holds the surface handle and then the vertex count (`v = (D3VERTEX *)n; n = 8; v = *v`): VC6 keeps the
@@ -6364,8 +6364,8 @@ void sv_UpdateBand(void) {
 
   if (sv_BandActive == 0)
     return;
-  sv_Band.x1 = min(max(d3_Viewport.left, dm_L.x), d3_Viewport.right - 1);
-  sv_Band.y1 = min(max(d3_Viewport.top, dm_L.y), d3_Viewport.bottom - 1);
+  sv_Band.x1 = min(max(d3engine_ViewportInfo.left, dm_L.x), d3engine_ViewportInfo.right - 1);
+  sv_Band.y1 = min(max(d3engine_ViewportInfo.top, dm_L.y), d3engine_ViewportInfo.bottom - 1);
   left = min(sv_Band.x0, sv_Band.x1);
   top = min(sv_Band.y0, sv_Band.y1);
   right = max(sv_Band.x0, sv_Band.x1);
@@ -6398,8 +6398,8 @@ void sv_UpdateBand(void) {
     p.y *= 0.125;
     p.z *= 0.125;
     iz = (int)(1.0 / p.z);
-    sx = (int)(d3_ScaleX * iz * p.x + d3_CenterX);
-    sy = (int)(d3_ScaleY * iz * p.y + d3_CenterY);
+    sx = (int)(d3_ScaleXVal * iz * p.x + d3_XCenter);
+    sy = (int)(d3e_ScaleY * iz * p.y + d3_flCentreY);
     if (sx >= left && sx <= right && sy >= top && sy <= bottom)
       c->selected = 1;
   }
@@ -6416,8 +6416,8 @@ void sv_UpdateBandLed(void) {
 
   if (sv_BandActive == 0)
     return;
-  sv_Band.x1 = min(max(d3_Viewport.left, dm_L.x), d3_Viewport.right - 1);
-  sv_Band.y1 = min(max(d3_Viewport.top, dm_L.y), d3_Viewport.bottom - 1);
+  sv_Band.x1 = min(max(d3engine_ViewportInfo.left, dm_L.x), d3engine_ViewportInfo.right - 1);
+  sv_Band.y1 = min(max(d3engine_ViewportInfo.top, dm_L.y), d3engine_ViewportInfo.bottom - 1);
   left = min(sv_Band.x0, sv_Band.x1);
   top = min(sv_Band.y0, sv_Band.y1);
   right = max(sv_Band.x0, sv_Band.x1);
@@ -6451,8 +6451,8 @@ void sv_UpdateBandLed(void) {
     p.y *= 0.125;
     p.z *= 0.125;
     iz = (int)(1.0 / p.z);
-    sx = (int)(d3_ScaleX * iz * p.x + d3_CenterX);
-    sy = (int)(d3_ScaleY * iz * p.y + d3_CenterY);
+    sx = (int)(d3_ScaleXVal * iz * p.x + d3_XCenter);
+    sy = (int)(d3e_ScaleY * iz * p.y + d3_flCentreY);
     if (sx >= left && sx <= right && sy >= top && sy <= bottom)
       c->selected = 1;
   }
@@ -7076,7 +7076,7 @@ void sv_AdvanceGame(void) {
   }
 }
 /* 0x530900, sets the screen centre 0xf8f08c / 0xf8f088: with mask bit 0x40 the centre of the 3D viewport
-   (d3_ViewW * 0.5f + d3_ViewX, d3_ViewH * 0.5f + d3_ViewY), shifted by -6 / +10 screen-scale pixels while the
+   (d3_ViewW_afi5 * 0.5f + d3_ViewX_py9, d3_ViewHeight * 0.5f + d3_ViewY_fz7), shifted by -6 / +10 screen-scale pixels while the
    left button is held (mask bit 0x100); else half the screen size (0xfb9072 / 0xfb9070). Read from
    0x530900..0x530992: the two floats at 0xfe73c8 / 0xfe73c4 times the 0.5f at 0x5eb7ac, plus the view origins
    0xfe73a8 / 0xfc5328, and the 6.0f (0x5ebb1c) / 10.0f (0x5ebb68) terms times d2_ScreenScale (0x5fe708) in
@@ -7086,12 +7086,12 @@ void sv_SetScreenCenter(unsigned fl) {
   if ((fl & 0x40) != 0) {
     if ((fl & 0x100) != 0) {
       d2_HalfScreenW =
-          (int)(d3_ViewW * 0.5f + d3_ViewX - d2_ScreenScale * 6.0f);
+          (int)(d3_ViewW_afi5 * 0.5f + d3_ViewX_py9 - d2_ScreenScale * 6.0f);
       d2_HalfScreenH =
-          (int)(d3_ViewH * 0.5f + d2_ScreenScale * 10.0f + d3_ViewY);
+          (int)(d3_ViewHeight * 0.5f + d2_ScreenScale * 10.0f + d3_ViewY_fz7);
     } else {
-      d2_HalfScreenW = (int)(d3_ViewW * 0.5f + d3_ViewX);
-      d2_HalfScreenH = (int)(d3_ViewH * 0.5f + d3_ViewY);
+      d2_HalfScreenW = (int)(d3_ViewW_afi5 * 0.5f + d3_ViewX_py9);
+      d2_HalfScreenH = (int)(d3_ViewHeight * 0.5f + d3_ViewY_fz7);
     }
     return;
   }
@@ -7194,7 +7194,7 @@ l64:
     if ((mask & 0x10000) == 0 && (mask & 0x40000) != 0)
       sv_UpdateSkyPhase(&ai_Time_rec);
     if (d3_CurrentScene == 0)
-      d3q_Mark(d3_QuadTree, d3_Camera, d3_FrameCount);
+      d3q_Mark(d3_QuadTree, d3_pCamera, d3_FrameCount);
     d3t_UpdateCamera();
     d3if_ClearView();
   }

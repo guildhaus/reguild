@@ -296,12 +296,12 @@ void ai_CannonScene(AIBLD *rec) {
   }
   gv_SetEffectCallback(rec->id, ai_ShotTableStore, ai_ShotCallbackArg);
   mask = (mask & 0xffffdef7) | 0x10000;
-  cam3.x = d3_Camera->pos.x;
-  cam3.y = d3_Camera->pos.y;
-  cam3.z = d3_Camera->pos.z;
-  save3.x = d3_Camera->rotation.x;
-  save3.y = d3_Camera->rotation.y;
-  save3.z = d3_Camera->rotation.z;
+  cam3.x = d3_pCamera->pos.x;
+  cam3.y = d3_pCamera->pos.y;
+  cam3.z = d3_pCamera->pos.z;
+  save3.x = d3_pCamera->rotation.x;
+  save3.y = d3_pCamera->rotation.y;
+  save3.z = d3_pCamera->rotation.z;
   saved.rect[2] = d2_rRectDirty.right;
   saved.rect[0] = d2_rRectDirty.left;
   saved.rect[1] = d2_rRectDirty.top;
@@ -336,18 +336,18 @@ void ai_CannonScene(AIBLD *rec) {
     }
   }
   d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar - 150.0f, 0.0f, 75.0f,
-                 d3_ZNear, d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+                 d3_fZNear, d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
   d2_rRectDirty.right = 0;
   d2_rRectDirty.left = d2_ScreenWidth;
   d2_rRectDirty.top = 0x4b;
   d2_rRectDirty.bottom = d2_ScreenHVar - 0x4b;
   sv_SetPanelEnabled(0);
-  cam3.x = d3_Camera->pos.x;
-  cam3.y = d3_Camera->pos.y;
-  cam3.z = d3_Camera->pos.z;
-  save3.x = d3_Camera->rotation.x;
-  save3.y = d3_Camera->rotation.y;
-  save3.z = d3_Camera->rotation.z;
+  cam3.x = d3_pCamera->pos.x;
+  cam3.y = d3_pCamera->pos.y;
+  cam3.z = d3_pCamera->pos.z;
+  save3.x = d3_pCamera->rotation.x;
+  save3.y = d3_pCamera->rotation.y;
+  save3.z = d3_pCamera->rotation.z;
   d3if_SelectScene(0, 0);
   if (d3_Sky)
     d3sky_Init(d3_Sky, 1);
@@ -461,8 +461,8 @@ void ai_CannonScene(AIBLD *rec) {
     d2_Objs_ptr[list[m]].disabled = 0;
   d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                  (float)(sv_ViewRectBottom - sv_ViewRectTop),
-                 (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                 d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+                 (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_fZNear,
+                 d3_flFarZ, d3_ScaleXVal, d2_ScreenWidth, d2_ScreenHVar);
   d2_rRectDirty.right = saved.rect[2];
   d2_rRectDirty.left = saved.rect[0];
   d2_rRectDirty.top = saved.rect[1];
@@ -472,8 +472,8 @@ void ai_CannonScene(AIBLD *rec) {
   d3if_SelectScene(saved.scene, 0);
   if (d3_Sky)
     d3sky_Init(d3_Sky, 1);
-  d3_SetObjectPos(d3_Camera, &cam3.v);
-  d3_SetObjectRot(d3_Camera, &save3.v);
+  d3_SetObjectPos(d3_pCamera, &cam3.v);
+  d3_SetObjectRot(d3_pCamera, &save3.v);
   init_SetDetailLevel(d3_Terrain, 0);
   d3if_Prerender(1);
   d2_ReleaseFade(pb);
@@ -620,7 +620,7 @@ typedef struct
    three barrels (sc->obj8c) get their rotation reset, the wimpel (sc->obj9c) is turned from the aim axis
    (d3_VecAngle2 - 1.5707964 - sc->rot.y) and the ai_CannonAxes directions (recomputed while no shot runs) turn
    the aim axis of the cannon object's matrix (sc->obj98->matrix) into the direction v, normalized; the camera
-   starts 30 units back from the scene position (y + 20) and is placed / rotated through d3_Camera, the mouse
+   starts 30 units back from the scene position (y + 20) and is placed / rotated through d3_pCamera, the mouse
    value (sc->speedSlider) * 0.01 as the speed, the pitch's place in the camera's range (ai_CameraPitchMin ..
    ai_CameraPitchMax) and in the cannon's (ai_CannonPitchMin .. ai_CannonPitchMax) the angle and the height, the zoom
    the distance (up to 1450). The recoil (sc->recoilStart + 0x54 > sc->now): the fade from the elapsed clock (0.25 per
@@ -713,8 +713,8 @@ void ai_CannonCamera(CANNONSCENE *sc) {
     pos.x += d.x;
     pos.y += d.y;
     pos.z += d.z;
-    d3_SetObjectPos(d3_Camera, &pos.v);
-    d3_SetObjectRot(d3_Camera, &v.v);
+    d3_SetObjectPos(d3_pCamera, &pos.v);
+    d3_SetObjectRot(d3_pCamera, &v.v);
     if (sc->fired == 0)
       ai_CannonAxes(sc);
     if (sc->fired != 0) {

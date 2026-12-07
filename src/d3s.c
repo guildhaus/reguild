@@ -31,22 +31,22 @@ struct TSTEXTURE *tex_Create(char *name, int size, char hicol, D3TEXFLAGS flags,
                              const unsigned char *pal,
                              char mips); /* 0x461230 */
 
-extern int d3s_EdgeX[4];
-extern int d3s_EdgeY[4];
-extern int d3s_EdgeC[3];
-extern int d3s_SlopeL;
-extern int d3s_SlopeR;
-extern int d3s_SlopeC;
-extern int d3s_XL;
-extern int d3s_XR;
-extern int d3s_CL;
-extern int d3s_Area;
+extern int d3e_EdgeXArray[4];
+extern int d3s_EdgeYTbl[4];
+extern int d3s_CEdge[3];
+extern int d3e_SlopeL_val;
+extern int d3e_SlopeR;
+extern int d3engine_SlopeC_val;
+extern int d3s_nXL;
+extern int d3s_XRVal;
+extern int d3s_CL_ps7;
+extern int d3s_Area_kz7;
 extern unsigned char *d3s_Dst;
 extern D3SMENTRY *d3s_SpanRow_asu2;
 extern int d3s_ShadowRadVar;
 extern char d3s_Byte;
-extern unsigned short *d3s_Dst16;
-extern int d3s_SpanLen;
+extern unsigned short *d3s_Dst16_py7;
+extern int d3s_SpanLength;
 extern int d3s_Fill;
 unsigned int d3s_CacheCount = 0; /* 0x633db8 */
 unsigned int d3s_CacheAge = 0;   /* 0x633dbc */
@@ -116,35 +116,35 @@ __inline int d3s_ShlDiv16(int a, int b) {
     __asm idiv ebx
   /* clang-format on */
 }
-/* 0x459d80, x slope (d3s_SlopeR) and the x at the first pixel row of the edge from vertex a to vertex b */
+/* 0x459d80, x slope (d3e_SlopeR) and the x at the first pixel row of the edge from vertex a to vertex b */
 void d3s_RightEdge(int a, int b) {
-  int dy = d3s_EdgeY[b] - d3s_EdgeY[a];
+  int dy = d3s_EdgeYTbl[b] - d3s_EdgeYTbl[a];
 
   if (dy < 0x10000)
-    d3s_SlopeR = d3s_MulShr14(d3s_EdgeX[b] - d3s_EdgeX[a], 0x40000000 / dy);
+    d3e_SlopeR = d3s_MulShr14(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], 0x40000000 / dy);
   else
-    d3s_SlopeR = d3s_ShlDiv16(d3s_EdgeX[b] - d3s_EdgeX[a], dy);
-  d3s_XR = d3s_EdgeX[a] +
-           d3s_MulShr16(((d3s_EdgeY[a] + 0xffff) & 0xffff0000) - d3s_EdgeY[a],
-                        d3s_SlopeR);
+    d3e_SlopeR = d3s_ShlDiv16(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], dy);
+  d3s_XRVal = d3e_EdgeXArray[a] +
+           d3s_MulShr16(((d3s_EdgeYTbl[a] + 0xffff) & 0xffff0000) - d3s_EdgeYTbl[a],
+                        d3e_SlopeR);
 }
-/* 0x459e50, as d3s_RightEdge with a second interpolated value (d3s_EdgeC, slope d3s_SlopeC, start d3s_CL) */
+/* 0x459e50, as d3s_RightEdge with a second interpolated value (d3s_CEdge, slope d3engine_SlopeC_val, start d3s_CL_ps7) */
 
 void d3s_LeftEdgeColor(int a, int b) {
-  int dy = d3s_EdgeY[b] - d3s_EdgeY[a];
+  int dy = d3s_EdgeYTbl[b] - d3s_EdgeYTbl[a];
   int q, d;
 
   if (dy < 0x10000) {
     q = 0x40000000 / dy;
-    d3s_SlopeL = d3s_MulShr14(d3s_EdgeX[b] - d3s_EdgeX[a], q);
-    d3s_SlopeC = d3s_MulShr14(d3s_EdgeC[b] - d3s_EdgeC[a], q);
+    d3e_SlopeL_val = d3s_MulShr14(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], q);
+    d3engine_SlopeC_val = d3s_MulShr14(d3s_CEdge[b] - d3s_CEdge[a], q);
   } else {
-    d3s_SlopeL = d3s_ShlDiv16(d3s_EdgeX[b] - d3s_EdgeX[a], dy);
-    d3s_SlopeC = d3s_ShlDiv16(d3s_EdgeC[b] - d3s_EdgeC[a], dy);
+    d3e_SlopeL_val = d3s_ShlDiv16(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], dy);
+    d3engine_SlopeC_val = d3s_ShlDiv16(d3s_CEdge[b] - d3s_CEdge[a], dy);
   }
-  d = ((d3s_EdgeY[a] + 0xffff) & 0xffff0000) - d3s_EdgeY[a];
-  d3s_XL = d3s_EdgeX[a] + d3s_MulShr16(d, d3s_SlopeL);
-  d3s_CL = d3s_EdgeC[a] + d3s_MulShr16(d, d3s_SlopeC);
+  d = ((d3s_EdgeYTbl[a] + 0xffff) & 0xffff0000) - d3s_EdgeYTbl[a];
+  d3s_nXL = d3e_EdgeXArray[a] + d3s_MulShr16(d, d3e_SlopeL_val);
+  d3s_CL_ps7 = d3s_CEdge[a] + d3s_MulShr16(d, d3engine_SlopeC_val);
 }
 /* 0x459f90, writes v into the first dword of n consecutive 0x1c byte entries */
 
@@ -174,8 +174,8 @@ __inline void d3s_Span(unsigned int u, int n, unsigned char *dst, int step) {
   /* clang-format on */
 }
 
-/* 0x459fb0, steps down the rows of a triangle (rows of w pixels) along the edges d3s_XL / d3s_XR (left /
-   right x with slopes d3s_SlopeL / d3s_SlopeR). Fills the byte buffer with the interpolated value (flags & 2) and
+/* 0x459fb0, steps down the rows of a triangle (rows of w pixels) along the edges d3s_nXL / d3s_XRVal (left /
+   right x with slopes d3e_SlopeL_val / d3e_SlopeR). Fills the byte buffer with the interpolated value (flags & 2) and
    marks the span (flags & 5: value 0xb for the border when flags & 1 is clear), widening it by d3s_ShadowRadVar rows
    and pixels around. */
 void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
@@ -194,17 +194,17 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
   row = 0;
   if (rows > 0) {
     do {
-      x0 = d3s_XL + 0xffff >> 16;
-      if ((d3s_SpanLen = (d3s_XR + 0xffff >> 16) - x0) > 0) {
+      x0 = d3s_nXL + 0xffff >> 16;
+      if ((d3s_SpanLength = (d3s_XRVal + 0xffff >> 16) - x0) > 0) {
         lastx = x0;
-        span = d3s_SpanLen;
+        span = d3s_SpanLength;
         base = d3s_SpanRow_asu2;
         if (flags & 2)
-          d3s_Span(d3s_CL + d3s_MulShr16((x0 << 16) - d3s_XL, d3s_Area),
-                   d3s_SpanLen, d3s_Dst + x0, d3s_Area);
+          d3s_Span(d3s_CL_ps7 + d3s_MulShr16((x0 << 16) - d3s_nXL, d3s_Area_kz7),
+                   d3s_SpanLength, d3s_Dst + x0, d3s_Area_kz7);
         if (marked) {
           if ((k = d3s_ShadowRadVar) > 0) {
-            d3s_MarkSpan(fill1, min(d3s_SpanLen + k * 2, w - x0),
+            d3s_MarkSpan(fill1, min(d3s_SpanLength + k * 2, w - x0),
                          d3s_SpanRow_asu2 + max(x0 - k, 0));
             if (top && !drawn) {
               j = d3s_ShadowRadVar;
@@ -212,7 +212,7 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
                 do {
                   if (row - j + y0 > 0) {
                     t = d3s_ShadowRadVar - j;
-                    d3s_MarkSpan(fill1, min(d3s_SpanLen + t * 2, w - x0),
+                    d3s_MarkSpan(fill1, min(d3s_SpanLength + t * 2, w - x0),
                                  d3s_SpanRow_asu2 + (max(x0 - t, 0) - j * w));
                   }
                   j--;
@@ -221,12 +221,12 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
               drawn = 1;
             }
           }
-          d3s_MarkSpan(fill2, d3s_SpanLen, d3s_SpanRow_asu2 + x0);
+          d3s_MarkSpan(fill2, d3s_SpanLength, d3s_SpanRow_asu2 + x0);
         }
       }
-      d3s_XL += d3s_SlopeL;
-      d3s_XR += d3s_SlopeR;
-      d3s_CL += d3s_SlopeC;
+      d3s_nXL += d3e_SlopeL_val;
+      d3s_XRVal += d3e_SlopeR;
+      d3s_CL_ps7 += d3engine_SlopeC_val;
       d3s_Dst += w;
       d3s_SpanRow_asu2 += w;
       row++;
@@ -263,21 +263,21 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
           p[4] * p[1] >
       0.0) {
     for (i = 0; i < 3; i++) {
-      d3s_EdgeX[i] = (int)(p[4 - i * 2] * 65536.0f);
-      d3s_EdgeY[i] = (int)(p[5 - i * 2] * 65536.0f);
-      d3s_EdgeC[i] = c[2 - i] << 16;
-      if (d3s_EdgeY[i] <= minY) {
-        minY = d3s_EdgeY[i];
+      d3e_EdgeXArray[i] = (int)(p[4 - i * 2] * 65536.0f);
+      d3s_EdgeYTbl[i] = (int)(p[5 - i * 2] * 65536.0f);
+      d3s_CEdge[i] = c[2 - i] << 16;
+      if (d3s_EdgeYTbl[i] <= minY) {
+        minY = d3s_EdgeYTbl[i];
         t = i;
       }
     }
   } else {
     for (i = 0; i < 3; i++) {
-      d3s_EdgeX[i] = (int)(p[i * 2] * 65536.0f);
-      d3s_EdgeY[i] = (int)(p[i * 2 + 1] * 65536.0f);
-      d3s_EdgeC[i] = c[i] << 16;
-      if (d3s_EdgeY[i] <= minY) {
-        minY = d3s_EdgeY[i];
+      d3e_EdgeXArray[i] = (int)(p[i * 2] * 65536.0f);
+      d3s_EdgeYTbl[i] = (int)(p[i * 2 + 1] * 65536.0f);
+      d3s_CEdge[i] = c[i] << 16;
+      if (d3s_EdgeYTbl[i] <= minY) {
+        minY = d3s_EdgeYTbl[i];
         t = i;
       }
     }
@@ -289,14 +289,14 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
       flags &= 5;
     if (flags != 0) {
       e = d3_TriEdge[t][0];
-      if (d3s_EdgeY[e] == minY) {
+      if (d3s_EdgeYTbl[e] == minY) {
         l = t;
         b = d3_TriEdge[t][1];
         d = e;
         e = d3_TriEdge[e][0];
       } else {
         l = d3_TriEdge[t][1];
-        if (d3s_EdgeY[l] == minY) {
+        if (d3s_EdgeYTbl[l] == minY) {
           d = t;
           b = d3_TriEdge[l][1];
         } else {
@@ -307,39 +307,39 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
       }
       area = (p[0] - p[2]) * (p[5] - p[3]) - (p[4] - p[2]) * (p[1] - p[3]);
       if (area == 0.0f)
-        d3s_Area = 0;
+        d3s_Area_kz7 = 0;
       else
-        d3s_FtoI(&d3s_Area, 65536.0f / area *
+        d3s_FtoI(&d3s_Area_kz7, 65536.0f / area *
                                 ((float)(c[0] - c[1]) * (p[5] - p[3]) -
                                  (float)(c[2] - c[1]) * (p[1] - p[3])));
-      if (d3s_EdgeY[b] - d3s_EdgeY[l] > 0) {
+      if (d3s_EdgeYTbl[b] - d3s_EdgeYTbl[l] > 0) {
         d3s_LeftEdgeColor(l, b);
-        if (d3s_EdgeY[e] - d3s_EdgeY[d] > 0) {
+        if (d3s_EdgeYTbl[e] - d3s_EdgeYTbl[d] > 0) {
           d3s_RightEdge(d, e);
           y = minY + 0xffff >> 16;
           d3s_Dst = dst + y * pitch;
           d3s_SpanRow_asu2 = base + y * pitch;
           d3s_ShadowRadVar = radius;
-          left = d3s_EdgeY[b] < d3s_EdgeY[e];
+          left = d3s_EdgeYTbl[b] < d3s_EdgeYTbl[e];
           /* @original: the top row written out again (minY + 0xffff >> 16) in the left arm and as the first
              DrawSpans argument, not y: a CSE temp then carries those uses and ranks below minY, so y and the
              temp both take minY's ebp (add ebp,0xffff / sar ebp,16 in place) */
           if (left)
-            n = (d3s_EdgeY[b] + 0xffff >> 16) - (minY + 0xffff >> 16);
+            n = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (minY + 0xffff >> 16);
           else
-            n = (d3s_EdgeY[e] + 0xffff >> 16) - y;
+            n = (d3s_EdgeYTbl[e] + 0xffff >> 16) - y;
           d3s_DrawSpans(n, pitch, flags, 1, minY + 0xffff >> 16);
-          if (d3s_EdgeY[b] != d3s_EdgeY[e]) {
+          if (d3s_EdgeYTbl[b] != d3s_EdgeYTbl[e]) {
             /* @original: `y += n;` written at the head of both arms (VC6 hoists it back to one add ebp,edi
                before the left test): the two arm blocks count y and n, which serves b before minY (ebx / ebp) */
             if (left) {
               y += n;
               d3s_LeftEdgeColor(b, e);
-              i = (d3s_EdgeY[e] + 0xffff >> 16) - (d3s_EdgeY[b] + 0xffff >> 16);
+              i = (d3s_EdgeYTbl[e] + 0xffff >> 16) - (d3s_EdgeYTbl[b] + 0xffff >> 16);
             } else {
               y += n;
               d3s_RightEdge(e, b);
-              i = (d3s_EdgeY[b] + 0xffff >> 16) - (d3s_EdgeY[e] + 0xffff >> 16);
+              i = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (d3s_EdgeYTbl[e] + 0xffff >> 16);
             }
             d3s_DrawSpans(i, pitch, flags, 0, y);
           }
@@ -351,17 +351,17 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
 /* 0x45a670, the left edge slope and start from vertex a to b (16.16) */
 
 void d3s_LeftEdge(int a, int b) {
-  int dy = d3s_EdgeY[b] - d3s_EdgeY[a];
+  int dy = d3s_EdgeYTbl[b] - d3s_EdgeYTbl[a];
 
   if (dy < 0x10000)
-    d3s_SlopeL = d3s_MulShr14(d3s_EdgeX[b] - d3s_EdgeX[a], 0x40000000 / dy);
+    d3e_SlopeL_val = d3s_MulShr14(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], 0x40000000 / dy);
   else
-    d3s_SlopeL = d3s_ShlDiv16(d3s_EdgeX[b] - d3s_EdgeX[a], dy);
-  d3s_XL = d3s_EdgeX[a] +
-           d3s_MulShr16((d3s_EdgeY[a] + 0xffff & 0xffff0000) - d3s_EdgeY[a],
-                        d3s_SlopeL);
+    d3e_SlopeL_val = d3s_ShlDiv16(d3e_EdgeXArray[b] - d3e_EdgeXArray[a], dy);
+  d3s_nXL = d3e_EdgeXArray[a] +
+           d3s_MulShr16((d3s_EdgeYTbl[a] + 0xffff & 0xffff0000) - d3s_EdgeYTbl[a],
+                        d3e_SlopeL_val);
 }
-/* 0x45a740, fills n scanlines between d3s_XL and d3s_XR with d3s_Fill */
+/* 0x45a740, fills n scanlines between d3s_nXL and d3s_XRVal with d3s_Fill */
 
 void d3s_FillRows(int n) {
   int x, i;
@@ -369,35 +369,35 @@ void d3s_FillRows(int n) {
 
   if (d3s_Byte) {
     for (i = 0; i < n; i++) {
-      x = d3s_XL + 0xffff >> 16;
-      if ((d3s_SpanLen = (d3s_XR + 0xffff >> 16) - x) > 0) {
+      x = d3s_nXL + 0xffff >> 16;
+      if ((d3s_SpanLength = (d3s_XRVal + 0xffff >> 16) - x) > 0) {
         p = (char *)(d3s_Dst + x);
         /* clang-format off */
         __asm mov edi, p
-        __asm mov ecx, d3s_SpanLen
+        __asm mov ecx, d3s_SpanLength
         __asm mov eax, d3s_Fill
         __asm rep stosb
         /* clang-format on */
       }
-      d3s_XL += d3s_SlopeL;
-      d3s_XR += d3s_SlopeR;
+      d3s_nXL += d3e_SlopeL_val;
+      d3s_XRVal += d3e_SlopeR;
       d3s_Dst += ddv_Pitch;
     }
   } else {
     for (i = 0; i < n; i++) {
-      x = d3s_XL + 0xffff >> 16;
-      if ((d3s_SpanLen = (d3s_XR + 0xffff >> 16) - x) > 0) {
-        p = (char *)(d3s_Dst16 + x);
+      x = d3s_nXL + 0xffff >> 16;
+      if ((d3s_SpanLength = (d3s_XRVal + 0xffff >> 16) - x) > 0) {
+        p = (char *)(d3s_Dst16_py7 + x);
         /* clang-format off */
         __asm mov edi, p
-        __asm mov ecx, d3s_SpanLen
+        __asm mov ecx, d3s_SpanLength
         __asm mov eax, d3s_Fill
         __asm rep stosw
         /* clang-format on */
       }
-      d3s_XL += d3s_SlopeL;
-      d3s_XR += d3s_SlopeR;
-      d3s_Dst16 += dd_StridePixelsVal;
+      d3s_nXL += d3e_SlopeL_val;
+      d3s_XRVal += d3e_SlopeR;
+      d3s_Dst16_py7 += dd_StridePixelsVal;
     }
   }
 }
@@ -419,27 +419,27 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
     if (!(poly->drawFlags & 4))
       return;
     for (i = 0; i < 3; i++) {
-      d3s_EdgeX[i] = (int)(poly->v[2 - i]->shadowU * 65536.0f);
-      d3s_EdgeY[i] = (int)(poly->v[2 - i]->shadowV * 65536.0f);
-      if (d3s_EdgeY[i] <= ymin) {
-        ymin = d3s_EdgeY[i];
+      d3e_EdgeXArray[i] = (int)(poly->v[2 - i]->shadowU * 65536.0f);
+      d3s_EdgeYTbl[i] = (int)(poly->v[2 - i]->shadowV * 65536.0f);
+      if (d3s_EdgeYTbl[i] <= ymin) {
+        ymin = d3s_EdgeYTbl[i];
         top = i;
       }
     }
   } else {
     for (i = 0; i < 3; i++) {
-      d3s_EdgeX[i] = (int)(poly->v[i]->shadowU * 65536.0f);
-      d3s_EdgeY[i] = (int)(poly->v[i]->shadowV * 65536.0f);
-      if (d3s_EdgeY[i] <= ymin) {
-        ymin = d3s_EdgeY[i];
+      d3e_EdgeXArray[i] = (int)(poly->v[i]->shadowU * 65536.0f);
+      d3s_EdgeYTbl[i] = (int)(poly->v[i]->shadowV * 65536.0f);
+      if (d3s_EdgeYTbl[i] <= ymin) {
+        ymin = d3s_EdgeYTbl[i];
         top = i;
       }
     }
   }
   ymax = lim - 1;
   for (i = 0; i < 3; i++) {
-    if (d3s_EdgeX[i] < 0 || d3s_EdgeX[i] > ymax || d3s_EdgeY[i] < 0 ||
-        d3s_EdgeY[i] > ymax)
+    if (d3e_EdgeXArray[i] < 0 || d3e_EdgeXArray[i] > ymax || d3s_EdgeYTbl[i] < 0 ||
+        d3s_EdgeYTbl[i] > ymax)
       return;
   }
   /* @original: `top = d3_TriEdge[top][0]` (not `top = a`, which VC6 copy-propagates into the next index) keeps the
@@ -447,14 +447,14 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
      the last arm (a already holds it) adds the references that serve a before the second-pass count n, so n takes
      a's esi */
   a = d3_TriEdge[top][0];
-  if (d3s_EdgeY[a] == ymin) {
+  if (d3s_EdgeYTbl[a] == ymin) {
     b = d3_TriEdge[top][1];
     c = top;
     top = d3_TriEdge[top][0];
     a = d3_TriEdge[top][0];
   } else {
     c = d3_TriEdge[top][1];
-    if (d3s_EdgeY[c] == ymin) {
+    if (d3s_EdgeYTbl[c] == ymin) {
       b = d3_TriEdge[c][1];
     } else {
       b = c;
@@ -462,9 +462,9 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
       a = d3_TriEdge[top][0];
     }
   }
-  if (d3s_EdgeY[b] - d3s_EdgeY[c] > 0) {
+  if (d3s_EdgeYTbl[b] - d3s_EdgeYTbl[c] > 0) {
     d3s_LeftEdge(c, b);
-    if (d3s_EdgeY[a] - d3s_EdgeY[top] > 0) {
+    if (d3s_EdgeYTbl[a] - d3s_EdgeYTbl[top] > 0) {
       d3s_RightEdge(top, a);
       d3s_Byte = bpp <= 8;
       if (d3s_Byte) {
@@ -472,18 +472,18 @@ void d3s_ShadowPoly(D3TRI *poly, unsigned char bpp, int size) {
         d3s_Fill = 1;
       } else {
         d3s_Fill = 0xffff;
-        d3s_Dst16 = (unsigned short *)dd_lpSurface + (ymin + 0xffff >> 16) * dd_StridePixelsVal;
+        d3s_Dst16_py7 = (unsigned short *)dd_lpSurface + (ymin + 0xffff >> 16) * dd_StridePixelsVal;
       }
-      left = d3s_EdgeY[b] < d3s_EdgeY[a];
-      n = (left ? d3s_EdgeY[b] + 0xffff : d3s_EdgeY[a] + 0xffff) >> 16;
+      left = d3s_EdgeYTbl[b] < d3s_EdgeYTbl[a];
+      n = (left ? d3s_EdgeYTbl[b] + 0xffff : d3s_EdgeYTbl[a] + 0xffff) >> 16;
       d3s_FillRows(n - (ymin + 0xffff >> 16));
-      if (d3s_EdgeY[b] != d3s_EdgeY[a]) {
+      if (d3s_EdgeYTbl[b] != d3s_EdgeYTbl[a]) {
         if (left) {
           d3s_LeftEdge(b, a);
-          n = (d3s_EdgeY[a] + 0xffff >> 16) - (d3s_EdgeY[b] + 0xffff >> 16);
+          n = (d3s_EdgeYTbl[a] + 0xffff >> 16) - (d3s_EdgeYTbl[b] + 0xffff >> 16);
         } else {
           d3s_RightEdge(a, b);
-          n = (d3s_EdgeY[b] + 0xffff >> 16) - (d3s_EdgeY[a] + 0xffff >> 16);
+          n = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (d3s_EdgeYTbl[a] + 0xffff >> 16);
         }
         d3s_FillRows(n);
       }
@@ -1347,7 +1347,7 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
 
   obj->flags &= ~2;
   if (!(obj->stateFlags & 0x80))
-    d3_UpdateWorldMatrix(obj, obj->state & 0x80 ? 0 : d3_Camera, 0);
+    d3_UpdateWorldMatrix(obj, obj->state & 0x80 ? 0 : d3_pCamera, 0);
   for (i = 0; i < d3s_nNumLights; i++) {
     info = obj->info;
     light = d3s_Lights[i];
@@ -1372,15 +1372,15 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
         p.y = d.y * f + lpos.y;
         p.z = d.z * f + lpos.z;
       }
-      d.x = p.x - d3_Camera->pos.x;
-      d.y = p.y - d3_Camera->pos.y;
-      d.z = p.z - d3_Camera->pos.z;
-      box->x = d.x * d3_Camera->matrix._11 + d.y * d3_Camera->matrix._21 +
-               d.z * d3_Camera->matrix._31 + d3_Camera->matrix._41;
-      box->y = d.x * d3_Camera->matrix._12 + d.y * d3_Camera->matrix._22 +
-               d.z * d3_Camera->matrix._32 + d3_Camera->matrix._42;
-      box->z = d.x * d3_Camera->matrix._13 + d.y * d3_Camera->matrix._23 +
-               d.z * d3_Camera->matrix._33 + d3_Camera->matrix._43;
+      d.x = p.x - d3_pCamera->pos.x;
+      d.y = p.y - d3_pCamera->pos.y;
+      d.z = p.z - d3_pCamera->pos.z;
+      box->x = d.x * d3_pCamera->matrix._11 + d.y * d3_pCamera->matrix._21 +
+               d.z * d3_pCamera->matrix._31 + d3_pCamera->matrix._41;
+      box->y = d.x * d3_pCamera->matrix._12 + d.y * d3_pCamera->matrix._22 +
+               d.z * d3_pCamera->matrix._32 + d3_pCamera->matrix._42;
+      box->z = d.x * d3_pCamera->matrix._13 + d.y * d3_pCamera->matrix._23 +
+               d.z * d3_pCamera->matrix._33 + d3_pCamera->matrix._43;
     }
     if (!(d3_ClipBox(verts, 0, 0) & 0x40)) {
       obj->flags |= 2;

@@ -1020,7 +1020,7 @@ void cm_UpdateSceneChars() {
   cm_UpdateDamagePops();
 }
 /* 0x4cf370, draws the scroll arrows (sprite ids 0 .. 7 of the sheet d2_GetPic(0x52c)): the mouse hit tests and
-   whether the camera's preset views d3_Camera->views[1] .. [4] are set (their position not d3_Origin) pick the
+   whether the camera's preset views d3_pCamera->views[1] .. [4] are set (their position not d3_Origin) pick the
    pressed (2) or the free (1) look; the top and bottom arrows sit 75 screen units in from the edge (the top one's
    sprite 30 units tall) */
 
@@ -1031,30 +1031,30 @@ void cm_DrawScrollArrows(void) {
   t = d2_GetPic(0x52c);
   if (sv_BorderViewX == -1) {
     up = 1;
-    if (d3_VecEqual(&d3_Camera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
       up = 2;
   } else if (sv_BorderViewX == 1) {
     e = 1;
-    if (d3_VecEqual(&d3_Camera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
       e = 2;
   } else if (sv_BorderViewX == 0) {
-    if (d3_VecEqual(&d3_Camera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[3].pos, &d3_Origin.v, 0.2f) == 0)
       e = 1;
-    if (d3_VecEqual(&d3_Camera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[4].pos, &d3_Origin.v, 0.2f) == 0)
       up = 1;
   }
   if (sv_BorderViewY == -1) {
     a = 1;
-    if (d3_VecEqual(&d3_Camera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
       a = 2;
   } else if (sv_BorderViewY == 1) {
     b = 1;
-    if (d3_VecEqual(&d3_Camera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
       b = 2;
   } else if (sv_BorderViewY == 0) {
-    if (d3_VecEqual(&d3_Camera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[1].pos, &d3_Origin.v, 0.2f) == 0)
       a = 1;
-    if (d3_VecEqual(&d3_Camera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
+    if (d3_VecEqual(&d3_pCamera->views[2].pos, &d3_Origin.v, 0.2f) == 0)
       b = 1;
   }
   d2_SetClipRect(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h);
@@ -1887,8 +1887,8 @@ void cm_SetupFightScene(G28REC *rec) {
   sc = d3_DefaultScene->hmap;
   cm_ApplySeason();
   if (d3_Terrain != 0) {
-    d3_Scenes[d3_CurrentScene].sky = d3_Scenes[0].sky;
-    d3_Sky = d3_Scenes[0].sky;
+    d3_Scenes_afa5[d3_CurrentScene].sky = d3_Scenes_afa5[0].sky;
+    d3_Sky = d3_Scenes_afa5[0].sky;
     sv_UpdateWeather();
     d3sky_Init(d3_Sky, 1);
   }
@@ -2113,7 +2113,7 @@ void cm_EndFightScene(G28REC *rec) {
   sv_ScrollSpeed = 1.0f;
   if (d3_Terrain != 0) {
     d3_Sky = 0;
-    d3_Scenes[d3_CurrentScene].sky = 0;
+    d3_Scenes_afa5[d3_CurrentScene].sky = 0;
   }
   cm_LeaveEventScene();
   snd_EndSpecialTrack();

@@ -39,7 +39,7 @@ typedef struct
 } D3LCTX2;
 
 extern volatile unsigned long d3_Time; /* 0x6333cc */
-extern D3OBJECT *d3_Camera;            /* 0xfc2dec */
+extern D3OBJECT *d3_pCamera;            /* 0xfc2dec */
 extern float
     d3_LightRadiusMargin; /* 0x633b18, added to the mesh radius for the light reach:
                              the matrix z offset (m->_43) or 0 */

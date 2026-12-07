@@ -278,7 +278,7 @@ void d3if_Reset(void) {
   int i;
   D3LIGHTSET *l;
 
-  while (d3_TopFirst != &d3_ObjEnd)
+  while (d3_TopFirst != &d3engine_ObjEnd)
     d3_DisposeObject(d3_TopFirst);
   while (d3_ParHead != &d3_ParEnd)
     par_Delete(d3_ParHead);
@@ -294,8 +294,8 @@ void d3if_Reset(void) {
     mem_Free(d3_DefaultScene->events);
     d3_DefaultScene->events = 0;
   }
-  d3_TopFirst = &d3_ObjEnd;
-  d3_TopLast = &d3_TopHead;
+  d3_TopFirst = &d3engine_ObjEnd;
+  d3_TopLast = &d3e_TopHead_rec;
   d3_SunColor.x = 0;
   d3_SunColor.y = 0;
   d3_SunColor.z = 0;
@@ -325,11 +325,11 @@ void d3if_Reset(void) {
   d3_SceneFlags = 0;
   d3if_SceneState0 = 4;
   d3if_SceneState1 = 0xf;
-  d3_Scenes[d3_CurrentScene].last = 0;
-  d3_Scenes[d3_CurrentScene].first = 0;
-  d3_Scenes[d3_CurrentScene].dirty = 0;
-  d3_Scenes[d3_CurrentScene].loaded = 0;
-  d3_Scenes[d3_CurrentScene].name[0] = 0;
+  d3_Scenes_afa5[d3_CurrentScene].last = 0;
+  d3_Scenes_afa5[d3_CurrentScene].first = 0;
+  d3_Scenes_afa5[d3_CurrentScene].dirty = 0;
+  d3_Scenes_afa5[d3_CurrentScene].loaded = 0;
+  d3_Scenes_afa5[d3_CurrentScene].name[0] = 0;
 }
 /* 0x4475f0, initializes an empty scene: its first object is a camera ("MegaCam") */
 
@@ -348,8 +348,8 @@ char d3if_InitScene(D3SCENE *s) {
     s->camrot.z = 0;
     d3_SetObjectRot(cam, &s->camrot);
     cam->scene = s;
-    cam->next = &d3_ObjEnd;
-    cam->prev = &d3_TopHead;
+    cam->next = &d3engine_ObjEnd;
+    cam->prev = &d3e_TopHead_rec;
     cam->state |= 3;
     s->first = s->last = s->cam = cam;
     s->parHead = &d3_ParEnd;
@@ -435,81 +435,81 @@ char d3if_SelectScene(int index, char keep) {
       d3_Mirror.obj = 0;
       d3_Mirror.info = 0;
     }
-    d3_Scenes[d3_CurrentScene].first = d3_TopFirst;
-    d3_Scenes[d3_CurrentScene].last = d3_TopLast;
-    if (d3_Scenes[d3_CurrentScene].first == &d3_ObjEnd &&
-        d3_Scenes[d3_CurrentScene].last == &d3_ObjEnd) {
-      d3_Scenes[d3_CurrentScene].last = 0;
-      d3_Scenes[d3_CurrentScene].first = 0;
+    d3_Scenes_afa5[d3_CurrentScene].first = d3_TopFirst;
+    d3_Scenes_afa5[d3_CurrentScene].last = d3_TopLast;
+    if (d3_Scenes_afa5[d3_CurrentScene].first == &d3engine_ObjEnd &&
+        d3_Scenes_afa5[d3_CurrentScene].last == &d3engine_ObjEnd) {
+      d3_Scenes_afa5[d3_CurrentScene].last = 0;
+      d3_Scenes_afa5[d3_CurrentScene].first = 0;
     }
-    d3_Scenes[d3_CurrentScene].parHead = d3_ParHead;
-    d3_Scenes[d3_CurrentScene].parTail = d3_ParTail;
-    if (d3_Scenes[d3_CurrentScene].parHead == &d3_ParEnd &&
-        d3_Scenes[d3_CurrentScene].parTail == &d3_ParEnd) {
-      d3_Scenes[d3_CurrentScene].parTail = 0;
-      d3_Scenes[d3_CurrentScene].parHead = 0;
+    d3_Scenes_afa5[d3_CurrentScene].parHead = d3_ParHead;
+    d3_Scenes_afa5[d3_CurrentScene].parTail = d3_ParTail;
+    if (d3_Scenes_afa5[d3_CurrentScene].parHead == &d3_ParEnd &&
+        d3_Scenes_afa5[d3_CurrentScene].parTail == &d3_ParEnd) {
+      d3_Scenes_afa5[d3_CurrentScene].parTail = 0;
+      d3_Scenes_afa5[d3_CurrentScene].parHead = 0;
     }
-    d3_Scenes[d3_CurrentScene].map = d3_Terrain;
-    d3_Scenes[d3_CurrentScene].sky = d3_Sky;
-    d3_Scenes[d3_CurrentScene].sceneFlags = d3_SceneFlags;
-    d3_Scenes[d3_CurrentScene].amb.x = d3_AmbientColor.x;
-    d3_Scenes[d3_CurrentScene].amb.y = d3_AmbientColor.y;
-    d3_Scenes[d3_CurrentScene].amb.z = d3_AmbientColor.z;
-    d3_Scenes[d3_CurrentScene].sun.x = d3_SunColor.x;
-    d3_Scenes[d3_CurrentScene].sun.y = d3_SunColor.y;
-    d3_Scenes[d3_CurrentScene].sun.z = d3_SunColor.z;
-    D3_COPY(d3_Scenes[d3_CurrentScene].levels, offset d3i_Levels_arr,
-            sizeof(d3_Scenes[d3_CurrentScene].levels));
-    d3_Scenes[d3_CurrentScene].fog.col.col = d3_fog_color.col;
-    d3_Scenes[d3_CurrentScene].fog.start = d3_FogStart1;
-    d3_Scenes[d3_CurrentScene].fog.end = d3_FogEnd2;
-    D3_COPY(d3_Scenes[d3_CurrentScene].fogs, offset d3if_Fog,
-            sizeof(d3_Scenes[d3_CurrentScene].fogs));
-    d3_Scenes[d3_CurrentScene].state0 = d3if_SceneState0;
-    d3_Scenes[d3_CurrentScene].state1 = d3if_SceneState1;
-    d3_Scenes[d3_CurrentScene].hardware = d3_Hardware;
+    d3_Scenes_afa5[d3_CurrentScene].map = d3_Terrain;
+    d3_Scenes_afa5[d3_CurrentScene].sky = d3_Sky;
+    d3_Scenes_afa5[d3_CurrentScene].sceneFlags = d3_SceneFlags;
+    d3_Scenes_afa5[d3_CurrentScene].amb.x = d3_AmbientColor.x;
+    d3_Scenes_afa5[d3_CurrentScene].amb.y = d3_AmbientColor.y;
+    d3_Scenes_afa5[d3_CurrentScene].amb.z = d3_AmbientColor.z;
+    d3_Scenes_afa5[d3_CurrentScene].sun.x = d3_SunColor.x;
+    d3_Scenes_afa5[d3_CurrentScene].sun.y = d3_SunColor.y;
+    d3_Scenes_afa5[d3_CurrentScene].sun.z = d3_SunColor.z;
+    D3_COPY(d3_Scenes_afa5[d3_CurrentScene].levels, offset d3i_Levels_arr,
+            sizeof(d3_Scenes_afa5[d3_CurrentScene].levels));
+    d3_Scenes_afa5[d3_CurrentScene].fog.col.col = d3_fog_color.col;
+    d3_Scenes_afa5[d3_CurrentScene].fog.start = d3_FogBegin1;
+    d3_Scenes_afa5[d3_CurrentScene].fog.end = d3_FogEnd2_ay6;
+    D3_COPY(d3_Scenes_afa5[d3_CurrentScene].fogs, offset d3if_Fog,
+            sizeof(d3_Scenes_afa5[d3_CurrentScene].fogs));
+    d3_Scenes_afa5[d3_CurrentScene].state0 = d3if_SceneState0;
+    d3_Scenes_afa5[d3_CurrentScene].state1 = d3if_SceneState1;
+    d3_Scenes_afa5[d3_CurrentScene].hardware = d3_Hardware;
     cam = d3if_MegaCam;
-    d3_Scenes[d3_CurrentScene].cam = cam;
+    d3_Scenes_afa5[d3_CurrentScene].cam = cam;
     if (cam) {
-      d3_Scenes[d3_CurrentScene].campos.x = cam->pos.x;
-      d3_Scenes[d3_CurrentScene].campos.y = cam->pos.y;
-      d3_Scenes[d3_CurrentScene].campos.z = cam->pos.z;
-      d3_Scenes[d3_CurrentScene].camrot.x = cam->rotation.x;
-      d3_Scenes[d3_CurrentScene].camrot.y = cam->rotation.y;
-      d3_Scenes[d3_CurrentScene].camrot.z = cam->rotation.z;
+      d3_Scenes_afa5[d3_CurrentScene].campos.x = cam->pos.x;
+      d3_Scenes_afa5[d3_CurrentScene].campos.y = cam->pos.y;
+      d3_Scenes_afa5[d3_CurrentScene].campos.z = cam->pos.z;
+      d3_Scenes_afa5[d3_CurrentScene].camrot.x = cam->rotation.x;
+      d3_Scenes_afa5[d3_CurrentScene].camrot.y = cam->rotation.y;
+      d3_Scenes_afa5[d3_CurrentScene].camrot.z = cam->rotation.z;
     }
-    if (!d3_Scenes[index].first)
-      d3if_InitScene(&d3_Scenes[index]);
-    d3_TopFirst = d3_Scenes[index].first;
-    d3_Camera = 0;
-    d3_TopLast = d3_Scenes[index].last;
-    d3_ParHead = d3_Scenes[index].parHead;
-    d3_ParTail = d3_Scenes[index].parTail;
-    d3_Terrain = d3_Scenes[index].map;
-    d3_Sky = d3_Scenes[index].sky;
-    d3if_SceneState0 = d3_Scenes[index].state0;
-    d3if_SceneState1 = d3_Scenes[index].state1;
-    d3_SceneFlags = d3_Scenes[index].sceneFlags;
-    d3_AmbientColor.x = d3_Scenes[index].amb.x;
-    d3_AmbientColor.y = d3_Scenes[index].amb.y;
-    d3_AmbientColor.z = d3_Scenes[index].amb.z;
-    d3_SunColor.x = d3_Scenes[index].sun.x;
-    d3_SunColor.y = d3_Scenes[index].sun.y;
-    d3_SunColor.z = d3_Scenes[index].sun.z;
+    if (!d3_Scenes_afa5[index].first)
+      d3if_InitScene(&d3_Scenes_afa5[index]);
+    d3_TopFirst = d3_Scenes_afa5[index].first;
+    d3_pCamera = 0;
+    d3_TopLast = d3_Scenes_afa5[index].last;
+    d3_ParHead = d3_Scenes_afa5[index].parHead;
+    d3_ParTail = d3_Scenes_afa5[index].parTail;
+    d3_Terrain = d3_Scenes_afa5[index].map;
+    d3_Sky = d3_Scenes_afa5[index].sky;
+    d3if_SceneState0 = d3_Scenes_afa5[index].state0;
+    d3if_SceneState1 = d3_Scenes_afa5[index].state1;
+    d3_SceneFlags = d3_Scenes_afa5[index].sceneFlags;
+    d3_AmbientColor.x = d3_Scenes_afa5[index].amb.x;
+    d3_AmbientColor.y = d3_Scenes_afa5[index].amb.y;
+    d3_AmbientColor.z = d3_Scenes_afa5[index].amb.z;
+    d3_SunColor.x = d3_Scenes_afa5[index].sun.x;
+    d3_SunColor.y = d3_Scenes_afa5[index].sun.y;
+    d3_SunColor.z = d3_Scenes_afa5[index].sun.z;
     d3if_Gray = d3_AmbientColor.x * 0.3f + d3_AmbientColor.y * 0.59f +
                 d3_AmbientColor.z * 0.11f;
-    D3_COPY_TO(offset d3if_Fog, d3_Scenes[index].fogs,
-               sizeof(d3_Scenes[index].fogs));
-    D3_COPY_TO(offset d3i_Levels_arr, d3_Scenes[index].levels,
-               sizeof(d3_Scenes[index].levels));
+    D3_COPY_TO(offset d3if_Fog, d3_Scenes_afa5[index].fogs,
+               sizeof(d3_Scenes_afa5[index].fogs));
+    D3_COPY_TO(offset d3i_Levels_arr, d3_Scenes_afa5[index].levels,
+               sizeof(d3_Scenes_afa5[index].levels));
     d3_CurrentScene = index;
-    d3_DefaultScene = &d3_Scenes[index];
+    d3_DefaultScene = &d3_Scenes_afa5[index];
     if (d3if_LastMegaCamPtr == d3if_MegaCam)
-      d3if_LastMegaCamPtr = d3_Scenes[index].cam;
-    d3if_MegaCam = d3_Scenes[index].cam;
+      d3if_LastMegaCamPtr = d3_Scenes_afa5[index].cam;
+    d3if_MegaCam = d3_Scenes_afa5[index].cam;
     if (d3if_MegaCam) {
-      d3_SetObjectPos(d3if_MegaCam, &d3_Scenes[index].campos);
-      d3_SetObjectRot(d3if_MegaCam, &d3_Scenes[index].camrot);
+      d3_SetObjectPos(d3if_MegaCam, &d3_Scenes_afa5[index].campos);
+      d3_SetObjectRot(d3if_MegaCam, &d3_Scenes_afa5[index].camrot);
       d3_SetCamera(d3if_MegaCam);
     }
     if (!keep) {
@@ -524,10 +524,10 @@ char d3if_SelectScene(int index, char keep) {
         d3sm_Destroy(d3sm_Shadow);
         d3sm_Shadow = 0;
       }
-      d3_SortPtr = d3_SortBuf;
-      d3_SortCount = 0;
-      d3_SetFog(d3_Scenes[index].fog.start, d3_Scenes[index].fog.end,
-                d3_Scenes[index].fog.col.c);
+      d3_SortPtr = d3_SortBuffer;
+      d3_SortCount_cnt = 0;
+      d3_SetFog(d3_Scenes_afa5[index].fog.start, d3_Scenes_afa5[index].fog.end,
+                d3_Scenes_afa5[index].fog.col.c);
     }
   }
   if (!keep) {
@@ -550,10 +550,10 @@ char d3if_ClearScene(int index) {
   char ret = 0;
   if (index >= 0 && index < 0x40) {
     if (index != d3_CurrentScene) {
-      if (d3_Scenes[index].first) {
+      if (d3_Scenes_afa5[index].first) {
         cur = d3_CurrentScene;
         d3if_SelectScene(index, 1);
-        while (d3_TopFirst != &d3_ObjEnd)
+        while (d3_TopFirst != &d3engine_ObjEnd)
           d3_DisposeObject(d3_TopFirst);
         while (d3_ParHead != &d3_ParEnd)
           par_Delete(d3_ParHead);
@@ -565,9 +565,9 @@ char d3if_ClearScene(int index) {
           d3sky_Destroy(d3_Sky);
           d3_Sky = 0;
         }
-        if (d3_Scenes[index].events) {
-          mem_Free(d3_Scenes[index].events);
-          d3_Scenes[index].events = 0;
+        if (d3_Scenes_afa5[index].events) {
+          mem_Free(d3_Scenes_afa5[index].events);
+          d3_Scenes_afa5[index].events = 0;
         }
         d3_SceneFlags = 0;
         d3if_MegaCam = 0;
@@ -611,16 +611,16 @@ char d3if_MoveObject(D3OBJECT *obj, D3SCENE *from, D3SCENE *to) {
     from->parHead = d3_ParHead;
     from->parTail = d3_ParTail;
   }
-  for (o = from->first; o != &d3_ObjEnd; o = o->next)
+  for (o = from->first; o != &d3engine_ObjEnd; o = o->next)
     if (o == obj)
       break;
   if (o != obj)
     return 0;
-  if (obj->prev == &d3_TopHead)
+  if (obj->prev == &d3e_TopHead_rec)
     from->first = obj->next;
   else
     obj->prev->next = obj->next;
-  if (obj->next == &d3_ObjEnd)
+  if (obj->next == &d3engine_ObjEnd)
     from->last = obj->prev;
   else
     obj->next->prev = obj->prev;
@@ -640,7 +640,7 @@ char d3if_MoveObject(D3OBJECT *obj, D3SCENE *from, D3SCENE *to) {
     to->parTail = d3_ParTail;
   } else if (!to->first)
     d3if_InitScene(to);
-  obj->next = &d3_ObjEnd;
+  obj->next = &d3engine_ObjEnd;
   o = to->last;
   o->next = obj;
   obj->prev = o;
@@ -767,9 +767,9 @@ char d3if_PickCB(D3OBJECT *obj, D3IFPICK *p) {
   if (!d3_GetBounds(obj, p->cam, &pos.v, &r))
     return 1;
   f = 1.0f / pos.z;
-  r = d3_ScaleX * f * r;
-  x = d3_ScaleX * pos.x * f + p->dx;
-  y = d3_ScaleY * pos.y * f + p->dy;
+  r = d3_ScaleXVal * f * r;
+  x = d3_ScaleXVal * pos.x * f + p->dx;
+  y = d3e_ScaleY * pos.y * f + p->dy;
   hit = &p->hits[obj->type];
   d = x * x + y * y;
   if (d < hit->dist && (float)sqrt(d) < r) {
@@ -792,10 +792,10 @@ D3OBJECT *d3if_Pick(float x, float y, int flags, int mask) {
     p.hits[i].dist = 1e10f;
     p.hits[i].obj = 0;
   }
-  p.dx = d3_CenterX - x;
-  p.cam = d3_Camera;
+  p.dx = d3_XCenter - x;
+  p.cam = d3_pCamera;
   p.mask = mask;
-  p.dy = d3_CenterY - y;
+  p.dy = d3_flCentreY - y;
   d3_ForEachObject(d3_DefaultScene, 0, flags, (D3OBJECTCB)d3if_PickCB, &p);
   for (i = 0; i < 9; i++)
     if (p.hits[i].obj && p.hits[i].dist < best) {
@@ -816,11 +816,11 @@ char d3if_ScreenBox(D3OBJECT *obj, D3RECT *r) {
 
   if (r && obj) {
     if (obj->type == 0) {
-      d3_PointToRef(obj, d3_Camera, &obj->pos, &v.v);
+      d3_PointToRef(obj, d3_pCamera, &obj->pos, &v.v);
       f = 1.0f / v.z;
-      x = d3_ScaleX * v.x * f + d3_CenterX;
-      y = d3_ScaleY * v.y * f + d3_CenterY;
-      s = d3_ScaleX * obj->radius * f * 0.5f;
+      x = d3_ScaleXVal * v.x * f + d3_XCenter;
+      y = d3e_ScaleY * v.y * f + d3_flCentreY;
+      s = d3_ScaleXVal * obj->radius * f * 0.5f;
       r->left = (int)(x - s);
       r->right = (int)(x + s);
       r->top = (int)(y - s);
@@ -829,7 +829,7 @@ char d3if_ScreenBox(D3OBJECT *obj, D3RECT *r) {
     }
     if (obj->material && !(obj->material->flags & 0x40) && (info = obj->info) &&
         info->mesh) {
-      d3_UpdateWorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_Camera, 0);
+      d3_UpdateWorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0);
       b = info->mesh->GetBox(obj, info, &obj->material->cameraMatrix);
       r->top = 0x10000;
       r->left = 0x10000;
@@ -837,17 +837,17 @@ char d3if_ScreenBox(D3OBJECT *obj, D3RECT *r) {
       r->right = -0x10000;
       for (i = 0; i < 8; i++) {
         f = 1.0f / b[i].z;
-        x = d3_ScaleX * b[i].x * f + d3_CenterX;
+        x = d3_ScaleXVal * b[i].x * f + d3_XCenter;
         r->left = min(r->left, (int)x);
         r->right = max(r->right, (int)x);
-        y = d3_ScaleY * b[i].y * f + d3_CenterY;
+        y = d3e_ScaleY * b[i].y * f + d3_flCentreY;
         r->top = min(r->top, (int)y);
         r->bottom = max(r->bottom, (int)y);
       }
-      r->left = max(r->left, d3_Viewport.left);
-      r->right = min(r->right, d3_Viewport.right - 1);
-      r->top = max(r->top, d3_Viewport.top);
-      r->bottom = min(r->bottom, d3_Viewport.bottom - 1);
+      r->left = max(r->left, d3engine_ViewportInfo.left);
+      r->right = min(r->right, d3engine_ViewportInfo.right - 1);
+      r->top = max(r->top, d3engine_ViewportInfo.top);
+      r->bottom = min(r->bottom, d3engine_ViewportInfo.bottom - 1);
       return 1;
     }
   }
@@ -885,10 +885,10 @@ void d3if_CreateCameras(void) {
 void d3if_ClearView(void) {
   if (d3_EngineReady && d3_Busy <= 0) {
     if (d3_Hardware) {
-      d3d_Clear(&d3_Viewport);
+      d3d_Clear(&d3engine_ViewportInfo);
     } else {
       if (!dd_Cleared)
-        dd_Clear(&d3_Viewport, GetBValue(d3_fog_color.col),
+        dd_Clear(&d3engine_ViewportInfo, GetBValue(d3_fog_color.col),
                  GetGValue(d3_fog_color.col), GetRValue(d3_fog_color.col));
     }
     d3_Frame(0x40, 1, 1);
@@ -1086,9 +1086,9 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
         o.x = 0.0f; /* the eye: the view ray starts at the origin */
         o.y = 0.0f;
         o.z = 0.0f;
-        d.x = sx - d3_CenterX;
-        d.y = -(sy - d3_CenterY);
-        d.z = d3_ScaleX;
+        d.x = sx - d3_XCenter;
+        d.y = -(sy - d3_flCentreY);
+        d.z = d3_ScaleXVal;
         den = d.z * nz + d.y * ny + d.x * nx;
         if (1e-07f < fabs(den)) {
           t = ((nz * p.z + ny * p.y + nx * p.x) + (nz * o.z + ny * o.y + nx * o.x)) / den;

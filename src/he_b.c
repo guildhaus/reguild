@@ -1958,7 +1958,7 @@ void he_RunConstruction(AIJOB *e) {
       if (bld->object->info == 0)
         d3_InflateObject(bld->object);
       if (bld->object->material != 0 &&
-          d3t_GetBoundingSphere(bld->object, d3_Camera, &center.v, &radius) !=
+          d3t_GetBoundingSphere(bld->object, d3_pCamera, &center.v, &radius) !=
               0) {
         size = (int)(radius * 1.8);
         sc = evt_Load("Effekte/geb_bauen.esc");
