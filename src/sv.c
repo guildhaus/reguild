@@ -4906,6 +4906,8 @@ void sv_SendSelectedToBuilding(void) {
   if (msg.type != 0)
     cm_SendLongMessage(&msg);
 }
+/* @original: a test with two equal arms (sv_HandleSelectionMouse): VC6 merges the arms and drops the test */
+#define SV_ARMS(test, body) if (test) { body } else { body }
 /* 0x52bec0, the selection's mouse handling (every frame): a held left button ends a rubber band (sv_EndBand) or,
    with the right button up, starts one in the player's own building (sv_StartBand). With characters selected a
    release sends them: with nothing clicked to the map cell under the pointer (d3sm_Pick on the default scene's
@@ -4926,74 +4928,24 @@ void sv_HandleSelectionMouse(void) {
   cx = -1;
   cy = -1;
   map = d3_DefaultScene->hmap;
-  /* @original: equal-arm trees (the tests merge with their jcc after allocation, no code) whose leaves repeat
-     the load: each surviving leaf block counts the load's references in the priority. This one lifts b (esi) above
-     cell, so b is assigned before the bulk split that cell's ebx starts (journal sv_HandleSelectionMouse s71) */
+  /* @original: SV_ARMS trees (equal arms: the tests merge with their jcc after allocation, no code) whose leaves
+     repeat the load. Each surviving leaf block counts the load's references in the priority, and each block a
+     value lives through unreferenced costs it priority. The first tree lifts b (esi) above cell, so b is assigned
+     before the bulk split that cell's ebx starts; the two together lower the constant zero's last piece below the
+     constant 1's, so the 1 takes ebp and the zero ebx (journal sv_HandleSelectionMouse s71, s74) */
   if (ai_PlayerBuilding != 0) {
-    if ((int)ai_PlayerBuilding > (int)&ai_Chars[1]) {
-      if ((int)ai_PlayerBuilding > (int)sv_SelectionFlagsTab) {
-        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        } else {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        }
-      } else {
-        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        } else {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        }
-      }
-    } else {
-      if ((int)ai_PlayerBuilding > (int)sv_SelectionFlagsTab) {
-        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        } else {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        }
-      } else {
-        if ((int)ai_PlayerBuilding > (int)ai_Chars) {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        } else {
-          if ((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries) {
-            b = ai_PlayerBuilding;
-          } else {
-            b = ai_PlayerBuilding;
-          }
-        }
-      }
-    }
+    SV_ARMS((int)ai_PlayerBuilding > (int)&ai_Chars[1],
+    SV_ARMS((int)ai_PlayerBuilding > (int)sv_SelectionFlagsTab,
+    SV_ARMS((int)ai_PlayerBuilding > (int)ai_Chars,
+    SV_ARMS((int)ai_PlayerBuilding > (int)ai_SceneCharsEntries,
+    SV_ARMS((int)ai_PlayerBuilding > (int)&ai_Chars[2],
+            b = ai_PlayerBuilding;)))))
+  } else if (ai_FallbackBuilding != 0) {
+    SV_ARMS((int)ai_FallbackBuilding > (int)&ai_Chars[1],
+    SV_ARMS((int)ai_FallbackBuilding > (int)sv_SelectionFlagsTab,
+    SV_ARMS((int)ai_FallbackBuilding > (int)ai_Chars,
+            b = ai_FallbackBuilding;)))
   }
-  else if (ai_FallbackBuilding != 0)
-    b = ai_FallbackBuilding;
   if (dm_L.lhold == 0 && sv_BandActive != 0) {
     snd_PlaySelectedClick();
     sv_EndBand();
@@ -5048,29 +5000,12 @@ void sv_HandleSelectionMouse(void) {
       if (d3_FindObject(ai_ClickedObject, 0x100, 0, name) == 0)
         strcpy(name, ai_ClickedObject->name);
       for (j = 0; j < 0x20; j++) {
-        /* @original: equal arms as above: they lift the strength-reduced &ai_SceneCharsEntries[j] (edi) above cell and
-           b, so it is assigned before the bulk split; b then takes ebx and t ebp */
-        if ((int)&ai_SceneCharsEntries[j] > (int)ai_SceneCharsEntries) {
-          if ((int)&ai_SceneCharsEntries[j] > (int)ai_Chars) {
-            if ((int)&ai_SceneCharsEntries[j] > (int)sv_SelectionFlagsTab) {
-              c = ai_SceneCharsEntries[j];
-            } else {
-              c = ai_SceneCharsEntries[j];
-            }
-          } else {
-            if ((int)&ai_SceneCharsEntries[j] > (int)sv_SelectionFlagsTab) {
-              c = ai_SceneCharsEntries[j];
-            } else {
-              c = ai_SceneCharsEntries[j];
-            }
-          }
-        } else {
-          if ((int)&ai_SceneCharsEntries[j] > (int)ai_Chars) {
-            c = ai_SceneCharsEntries[j];
-          } else {
-            c = ai_SceneCharsEntries[j];
-          }
-        }
+        /* @original: equal arms as above: they lift the strength-reduced &ai_SceneCharsEntries[j] (edi) between cell
+           and b, so it is assigned after the bulk split and before b: b then takes ebx and t ebp, the zero's piece
+           is left without a register and is split again in front of the name block (the `push 0`) */
+        SV_ARMS((int)&ai_SceneCharsEntries[j] > (int)ai_SceneCharsEntries,
+        SV_ARMS((int)&ai_SceneCharsEntries[j] > (int)ai_Chars,
+                c = ai_SceneCharsEntries[j];))
         b = 0;
         if (c != 0 && c->selected != 0) {
           cm_SendChrStop(c->netId);

@@ -341,6 +341,14 @@ static void __cdecl hMark(unsigned long *r)
 /* C2TRACE_CNT=op[@line] (hex op, e.g. c1): the pressure count of FUN_10708af7 at every instruction of that op (0x10709490):
    total = live registers (+1 while the candidate itself is live) + live block temporaries + max(defs, uses) of
    unassigned operands, against the register count; a mark is set when total >= nregs */
+static int gAf7N;   /* the ordinal of the AF7 call (assignment attempt) running, 1-based per function */
+static int cntAt(void)
+{   /* C2CNTAT=n,n,..  C2CNTADD / C2CNTSUB act only inside those AF7 calls (the `T AF7` lines of --raw, counted from 1) */
+    const char *h = getenv("C2CNTAT");
+    if (!h) return 1;
+    for (; h && *h; h = strchr(h, ',') ? strchr(h, ',') + 1 : 0) if (atoi(h) == gAf7N) return 1;
+    return 0;
+}
 static void __cdecl hCnt(unsigned long *r)
 {
     void *t = (void *)r[5]; const char *h = getenv("C2TRACE_CNT"); unsigned long *sp = (unsigned long *)r[4];
@@ -363,7 +371,7 @@ static void __cdecl hCnt(unsigned long *r)
         const char *ha = getenv("C2CNTADD");
         /* also `*@lo-hi:0:delta` (any op, a line range, every instance) and a comma list of specs; the delta counts at
            every assignment that looks at the instruction, not at one assignment only */
-        if (ha && trOn() && !IsBadReadPtr(t, 0x24)) {
+        if (ha && trOn() && cntAt() && !IsBadReadPtr(t, 0x24)) {
             static void *seen2[256]; static int ns2 = 0; static void *lf2 = 0; void *cf2 = *(void **)((char *)real + 0xad730);
             const char *p = ha; int i, ln = (int)*(short *)((char *)t + 0x10);
             if (cf2 != lf2) { ns2 = 0; lf2 = cf2; }
@@ -476,6 +484,7 @@ static void __cdecl hAf7(unsigned long *r) {
         const char *hn = getenv("C2AVAILN"); void *ac = (void *)r[6];
         if (acf != alf) { an = 0; alf = acf; }
         if (trOn()) an++;
+        gAf7N = an;
         if (hn && trOn() && ac && !IsBadReadPtr(ac, 0x48)) {
             char ab[256], *at; strncpy(ab, hn, 255); ab[255] = 0;
             for (at = strtok(ab, ","); at; at = strtok(0, ",")) { char *cl = strchr(at, ':'); int reg; void *set, *ch; int g = 0;
@@ -664,8 +673,13 @@ static void __cdecl hBulk(unsigned long *r)
     int n;
     if (!trOn()) return;
     {   /* C2BLOCKS=N  the block count the bulk split tests (below 100: every set is split one by one) */
-        const char *hb = getenv("C2BLOCKS");
-        if (hb) *(long *)((char *)real + 0xad5b8) = atol(hb);
+        const char *hb = getenv("C2BLOCKS");   /* N or N:nth,nth,.. (only at those bulk split calls of the function, 1-based) */
+        static long keep = -1; static int nb = 0; static void *lf = 0; void *cf = *(void **)((char *)real + 0xad730);
+        if (cf != lf) { lf = cf; nb = 0; keep = *(long *)((char *)real + 0xad5b8); }
+        nb++;
+        if (hb) { const char *q = strchr(hb, ':'); int on = !q;
+            for (; q && *q; q = strchr(q + 1, ',')) if (atoi(q + 1) == nb) on = 1;
+            *(long *)((char *)real + 0xad5b8) = on ? atol(hb) : keep; }
     }
     n = setcount(set);
     fprintf(out, "T BULK n %d blocks %ld -> %s", n, nblocks(), n >= 3 && nblocks() >= 100 ? "regions" : "one-by-one");
@@ -676,6 +690,24 @@ static void __cdecl hRegionAt(unsigned long *r)
 {
     void *b = (void *)r[1], *n; int g = 0;
     if (!trOn()) return;
+    {   /* C2USED=lo-hi:mask[:nth],..  the block whose IL lines are lo..hi counts the registers of mask (bit = register
+           id: 0x10 ebx, 0x40 ebp, 0x80 esi, 0x100 edi, 0xe eax ecx edx) as used in the bulk split (nth: only in the
+           nth bulk split in regions of the function, 1-based; default every one): 0x1de makes it a full block (no
+           region, each candidate cut alone inside it), one register keeps it out of a region that leaves only
+           that one free. Only blocks whose used set already has a register (a chunk to write to). */
+        const char *h = getenv("C2USED"); static int nb = 0; static void *lf = 0, *first = 0; void *cf = *(void **)((char *)real + 0xad730);
+        long lo, hi;
+        if (cf != lf) { lf = cf; nb = 0; first = 0; }
+        if (!first || first == b) { first = b; nb++; }
+        blines(b, &lo, &hi);
+        while (h && *h) { const char *d = strchr(h, '-'), *q = strchr(h, ':'), *e = strchr(h, ','), *q2;
+            if (d && q && (!e || q < e) && atol(h) == lo && atol(d + 1) == hi) {
+                void *set = PTR(b, 0x54), *ch = set && !IsBadReadPtr(set, 4) ? PTR(set, 0) : 0;
+                q2 = strchr(q + 1, ':'); if (q2 && e && q2 > e) q2 = 0;
+                if ((!q2 || atoi(q2 + 1) == nb) && ch && !IsBadReadPtr(ch, 12) && U32(ch, 0) == 0)
+                    *(unsigned long *)((char *)ch + 8) |= strtoul(q + 1, 0, 16);
+            }
+            h = e ? e + 1 : 0; } }
     fprintf(out, "T REGION? "); blkdesc(b);
     pset("used", PTR(b, 0x54), 1);
     fprintf(out, " preds");

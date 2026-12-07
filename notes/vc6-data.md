@@ -1328,3 +1328,63 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   line) and the pass-1 creations; a value the compiler forwards itself gets a high record, a named local a low
   one. Then sweep unused locals 0..63 in the function (one `dcp try`) to see the symbol windows before looking
   for the declaration that supplies the shift.
+
+### Whole-exe: s26 (sv_HandleSelectionMouse)
+
+- **Result (byte in the built object; the exe's .text / .rdata / .data / .rsrc all 0 differing bytes, headers
+  334; .text 489 -> 0)**: the last function. Hunk: `push ebx` (the zero register) for the third argument of
+  `d3_FindObject(ai_ClickedObject, 0x100, 0, name)` where the original has `push 0`, with `mov ebp,edi` (t = -1
+  from the -1 register) three instructions earlier in the same block. Source change: only the sizes of the
+  equal-arm trees (now written with a `SV_ARMS(test, body)` macro above the function): depth 5 on
+  ai_PlayerBuilding (32 leaves, was 16), a new depth 3 tree on the ai_FallbackBuilding arm (8 leaves), depth 2
+  in the contact loop (4 leaves, was 6). ICF survivor_differs=0, commons gaps=0 / moved=0, no function below
+  byte, ledger/tiebreak.tsv untouched (no symbol added: a macro is no C1 symbol).
+- **What the original's code says**: the zero is in ebx from the walk loop's latch through the three guards
+  (`cmp [X],ebx`), an immediate from the name block's `push 0` to `mov [sv_ClickedContact],0`, and re-made
+  (`xor ebx,ebx`) behind the contact loop; the -1 register lives through `t = -1`. So the zero web is cut between
+  the `dm_L.lup` guard and the push by a split whose set does NOT contain the -1 web. Region marks of a bulk
+  split sit only at block starts / ends, so a boundary at the name block in the FIRST bulk split (cell takes ebx;
+  its set holds 0, -1, 1) also cuts the -1 web in front of `t = -1`: `or ebp,-1` (C2USED probe, 67). The cut must
+  come from a later split, after the -1 piece has edi.
+- **Step 1, the cut (c2trace, three new proxy knobs)**: with the 6-leaf loop tree the strength-reduced IV
+  `&ai_SceneCharsEntries[j]` had priority 35, above cell (32): assigned (edi) before the first bulk split, its
+  blocks leave the main region (block.used holds edi), the contact loop is a region of its own, the main
+  region's zero piece never meets b#2 (ebx) and keeps ebx through the name block. With 4 or 5 leaves the IV has
+  19, between cell and b#2 (-12): no loop region; c esi, IV edi, b#2 ebx by the tie order; the zero piece spans
+  the loop with {ebp} left; t (ebp only) takes it; the zero and the IV tree's address constants are left without
+  a register and t's bulk split (6 candidates, regions; t live = ebp used) cuts the zero in front of the name
+  block. Its piece there has one use: savings < 1, immediate. `mov ebp,edi` stays. Found by first forcing the
+  state with knobs on the old text (`C2HACKQ=33:50 C2AVAILQ=66:4 C2SAVQ=12:-1`: t before the zero piece, the zero
+  piece without ebx, skeleton diff 0), then reading which candidate could take ebx from the zero piece: only
+  b#2, behind the loop region.
+- **Step 2, the 0 / 1 pair**: after that split the zero piece (prio -41) chose before the constant 1's piece
+  (-75) and took ebp, the 1 ebx (119 ins, all a register swap): the waiting byte constant k#0 (the 0x40 of
+  `c->scene->flags.fading`, `test byte ptr [eax+0x8c],0x40`; byte-flagged, live across the rebuild loop's calls
+  = ebx only, savings 1 = one use at loop depth 1 minus one load) charges 100 x savings on ebx for whoever
+  chooses first. `C2SAVQ=12:-1` (k#0 unprofitable) on that text: skeleton diff 0. In source: the piece that
+  chooses FIRST takes ebp, so the 1 must be first. Each block a candidate lives through unreferenced costs it
+  P(b) * w(b); the zero lives through the top trees, the constant 1 is not live there (its first use is the
+  off[] initialiser). About -3 per leaf: top 16 leaves -41, 32 leaves -73 / -71 (5- / 4-leaf loop tree), 33
+  -76 / -74, 34 -77, 35 -80 / -82, 40 -97. Window: below the 1 (-75; equal goes to the later-created), above
+  k#0 (-84; below it k#0 takes ebx first: 43 ins). Byte: loop 4 + top 34 / 35; loop 5 + top 33..35; top 16 +
+  fallback tree 19..21 (loop 4) / 18..20 (loop 5); top 32 + fallback 5..8 (loop 4) / 3..8 (loop 5). Kept the
+  one of three full trees (32 + 8 + 4).
+- **Ruled out (no source form found, all on the 16 / 6 tree text)**: 580 C2STK record relinks (no `push 0`);
+  later bulk splits forced one by one (diff 1; all one by one 149: the original has regions); `goto l; l:`, a
+  bare label, `do { t = -1; } while (0)` (no IL block boundary), `__asm { l: }` (slots only), `memset(name, 0,
+  0)` (code); equal arms around the sprintf or the FindObject test (arms with calls keep their own argument
+  registers: +24 bytes and still `push ebx`); `static __inline` helpers for the name block or the call
+  (control, or other argument order); every typed zero for the third argument (char / short / float / pointer
+  parameter through a function pointer cast, K&R call, `(void *)0`, `0L`: control); spellings of the fading
+  test (`flags.all & 0x40`, byte views, nested if: control). A natural pressure mark is not available: at a
+  call the count is 3 + the assigned callee-saved values live across it (sprintf: 2 of 4), at `t = -1` 1 of 7.
+- **New proxy knobs (tools/c2dag/c2trace.c, listed in hkdiff.py)**: `C2USED=lo-hi:mask[:nth]` (extra used
+  registers of the block at IL lines lo..hi in the nth bulk split: a region boundary on demand),
+  `C2BLOCKS=N:nth,..` (the forced block count only in those bulk calls), `C2CNTAT=n,..` (C2CNTADD only inside
+  those AF7 calls: a pressure mark made by one chosen assignment).
+- **Rule for the next "zero register where the original pushes an immediate" hunk**: read where the original
+  re-makes the constant (`xor r,r` / `mov r,1` behind a loop = a piece ended in front of it) and which other
+  constant registers survive the same stretch; a web that survives was assigned before the split that cut the
+  other. Then look for the candidate that takes the constant's last register inside the stretch (here b#2 in
+  the loop) and check that no earlier region boundary (a value assigned before the first bulk split) keeps the
+  constant's piece away from it.

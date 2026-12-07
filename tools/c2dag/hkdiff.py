@@ -33,6 +33,13 @@ names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, 
                           drops that record (`149:1.0` swaps the top two): which piece needs which record id.
   C2BLOCKS=N              the block count the bulk split (hBulk) tests: below 100 every set is split one by one
                           instead of by region (shows whether the original's function had regions at all).
+                          `N:nth,nth,..` forces the count only in those bulk split calls (counted from 1 in
+                          the function, the `T BULK` lines of --raw).
+  C2USED=lo-hi:mask[:nth] ORs register bits (0x10 ebx, 0x40 ebp, 0x80 esi, 0x100 edi) into the used set of the
+                          basic block whose instructions lie in IL lines lo..hi while the bulk split builds its
+                          regions (nth: only in that bulk call): a region boundary on demand.
+  C2CNTAT=n,n,..          C2CNTADD / C2CNTSUB act only inside those assignment calls (the `T AF7` lines of
+                          --raw, counted from 1): a pressure mark made by one chosen assignment.
   C2CNTSUB=op@line:k      the pressure count (FUN_10708af7: live registers + block temps + max(defs, uses)) of the
                           k-th distinct instruction with opcode op (hex) at source line `line` is one lower
                           while it has two unassigned uses and fewer than two defs: shows what the code would
