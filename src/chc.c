@@ -284,12 +284,17 @@ int chc_PlayAnimationScript(CHARACTER **ch, char **name, int *n, int *frame,
   return 0;
 }
 /* unlinked, removed by /OPT:REF: the first atof and errno of the game (LIBC's atof.obj and crt0dat.obj, loaded
-   right after chc's strncpy, before d3_tools' chkstk): the number in a script's text argument, def when atof
-   overflows */
-
+   right after chc's strncpy, before d3_tools' chkstk): the number in a script's text argument, def when it is
+   missing or atof overflows. The body is ours; its size class (raw >= 64) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19) */
 float chc_ArgFloat(char *s, float def) {
   double v;
 
+  if (s == 0)
+    return def;
+  while (*s == ' ' || *s == '\t')
+    s++;
+  if (*s == 0)
+    return def;
   errno = 0;
   v = atof(s);
   if (errno != 0)

@@ -152,15 +152,7 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   return n;
 }
 /* unlinked, removed by /OPT:REF: the first rand call of the game (LIBC's rand.obj, loaded after udp's fprintf,
-   before ch's sprintf): broadcasts a server query (type 0, version 4) tagged with a random number the answers
-   carry back */
-
-void udp_Query(void) {
-  UDPINFO4 q;
-
-  q.type = 0;
-  q.version = 4;
-  q.magic = 0x6a;
-  *(int *)q.data = rand();
-  udp_Send((char *)&q, 10);
+   before ch's sprintf): a tag for a server query, random and different per socket. The body is ours; its size class (raw 16, 2 relocations) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19) */
+int udp_Query(void) {
+  return rand() + udp_Socket;
 }

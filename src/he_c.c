@@ -8698,19 +8698,10 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
   }
 }
 /* unlinked, removed by /OPT:REF: the first user of 1850.0f (he's last literal, before he_b's data; its first
-   surviving user is he_SecretRoomCatchSpy): 1 when the scene characters of a and b are less than 1850 apart */
-
-int he_CharsNear(AICHAR *a, AICHAR *b) {
-  D3VECTOR4 d;
-  float dist;
-
-  if (a->scene == 0 || b->scene == 0)
-    return 0;
-  d.x = a->scene->obj->pos.x - b->scene->obj->pos.x;
-  d.y = a->scene->obj->pos.y - b->scene->obj->pos.y;
-  d.z = a->scene->obj->pos.z - b->scene->obj->pos.z;
-  dist = sqrt(d.z * d.z + d.y * d.y + d.x * d.x);
-  return dist < 1850.0f;
+   surviving user is he_SecretRoomCatchSpy): how far the character a stands beyond 1850 from the object o (< 0:
+   near). The body is ours; its size class (raw 32, 2 relocations) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19) */
+float he_CharsNear(AICHAR *a, D3OBJECT *o) {
+  return cm_CharObjDistXZ(a, o) - 1850.0f;
 }
 /* 0x568220, the run handler of the guard patrol event 0xa6 (only while the game state byte ai_GameState is set; waits for
    the sound handle exSlot): state 0 looks up the patrol building (kind 0x44) and calls he_PatrolStep for every guard group

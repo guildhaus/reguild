@@ -248,6 +248,7 @@ struct AITIME; /* f3gm.h typedef; file-scope tag for the gm_AddTime prototype */
 #include "menu.h"
 #include "sv.h"
 #include "sv_quickjump.h"
+#include "sfx.h"
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */
@@ -4547,6 +4548,12 @@ void ai_CriminalContact(AIBLD *bld) {
     }
     r = sv_RunFrame(ai_CriminalContact, 0x67fff);
   }
+}
+/* unlinked, removed by /OPT:REF: the first user of "Handel\Handel_Transport" (lc's string between the criminal
+   contact listener's "contact_AUSRUESTEN" and ai_FarTradeContact's "VERKAUF"; its only surviving user is lcdom's
+   ai_TransportWindow): opens the transport form by itself. The body is ours */
+void ai_OpenTransportForm(void) {
+  d2_OpenForm(0, 0, "Handel\\Handel_Transport");
 }
 /* 0x5950e0, the contact listener of the long-distance trade building (kind 0x47): it releases the name plates and
    pumps the frame (sv_RunFrame, this, mask 0x67fff) while its screen stays on top; every frame it registers the

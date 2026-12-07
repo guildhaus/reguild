@@ -2103,10 +2103,9 @@ int ch_DropObject1(CHARACTER *ch, char *name, char *obj, int frame) {
 }
 /* unlinked, removed by /OPT:REF: the first user of 0.4f in ch's literal pool (after ch_GetCamera's 15.0, before
    ch_ActTurnTo's 57.29578f; ch_WalkRotate is the first surviving user): slows the character's walk animation down
-   to the lowest speed scale */
-
+   to the lowest speed scale (a negative scale too). The body is ours; its size class (raw 64, 2 relocations) belongs to the /OPT:ICF survivor fit (notes/vc6-data.md, s19) */
 void ch_SlowDown(CHARACTER *ch) {
-  if (ch->speedScale > 0.4f)
+  if (ch->speedScale > 0.4f || ch->speedScale < 0.0f)
     ch->speedScale = 0.4f;
 }
 /* 0x406210, action callback: turns towards the object args[0] */
