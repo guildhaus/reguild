@@ -1249,3 +1249,35 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   `mov [esp+0x14],eax` across the fdivp (2 ins).
 - **Rule for the next reload-order hunk**: run the dead-initializer sweep (one `dcp try`) before any header or
   typedef sweep; and when a constant gains a second reference across calls, expect two more pass-0 pieces.
+
+### Whole-exe: s24 (last two functions)
+
+- **Result**: neither function byte, no source change. .text 493 before and after (sv_HandleSelectionMouse 489,
+  d3anim_CreateMorphAnim 4); the s23 method (record stack, dead initializers, flip.py) was run on both and does
+  not decide either hunk. The per-function detail is in the journals (sv s73, d3anim s24); below is what holds
+  beyond them.
+- **sv_HandleSelectionMouse** (`push ebx` vs `push 0` at d3_FindObject):
+  1. Not a record-id hunk: 137 dead-initializer variants, 131 the control's code, the rest worse.
+  2. Not a plain region boundary: with the sprintf block in its own bulk-1 region (probe without the strcpy
+     `if`, the IV preheader lands there) `push 0` appears, but `t = -1` then is `or ebp,-1` instead of the
+     original's `mov ebp,edi`. The original has the -1 web's register live through the block and the 0 web's
+     not, though both webs are in the same bulk-1 set.
+  3. Not pressure: the counts at the two calls are 3..5 of 7 (`C2TRACE_CNT=e`); forcing them (`C2CNTADD`) spills
+     t first. Not one score: 640 single `C2HACKQ` runs (queue ordinals 1..80, 8 deltas) give no diff 0 and no
+     run with `push 0` and `mov ebp,edi` together.
+  4. Left: a split of the zero web alone (one-by-one GROW / CUT) or a later bulk split that holds it after -1
+     has edi; no source form found.
+- **d3anim_CreateMorphAnim** (order of the mesh / dmesh reloads at 0x434319):
+  1. Two independent toggles, both dead initializers: `float z = 0.0f;` swaps only the bone-loop spill slots,
+     `int i = 0;` swaps only the dframe / a reload pair at 0x43498c. Neither moves the mesh / dmesh pair, and
+     no declaration set makes either text byte.
+  2. From the record trace the original's order needs the pass-1 piece of mesh above the bone temps' ids
+     (> 0x4b); the only mutations that do it change the int constant table (`k < 4` -> `k <= 4`, `k++` ->
+     `k--`: the site is right, three other order pairs and the constant are wrong).
+- **Equal-arm trees, when they survive to allocation** (measured on both functions): a single-level `if / else`
+  with identical arms, and any tree whose leaves are constants or copies of a local, fold before allocation
+  (same block count and candidate set as without them: the control's code). Leaves that repeat a global load
+  survive and vanish afterwards (the known form). Leaves with an indirect load (`x = src->nbones`) get
+  different temp registers per arm and do not vanish (300+ ins). Arms that are calls are never merged.
+- **A float 0.0f store through an int or float lvalue cast gives no `__real@` record** (trace identical to the
+  control), so it cannot be used to move the record stack.
