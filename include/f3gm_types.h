@@ -42,7 +42,7 @@ typedef struct
 
 /* an event of the kind 0x23 (he_FindEvent(1, 0, 0x23)) as gm_BuildingEvents / gm_CreditEvents read it */
 
-/* the character statistics gm_CharacterStatistics (0x91b500, 0x68 bytes) as gm_CountCharacters (0x4fdfd0) fills
+/* the character statistics gm_CharStatistics (0x91b500, 0x68 bytes) as gm_CountCharacters (0x4fdfd0) fills
    them: per age bucket (gm_CharAge / 10, clamped to 0 .. 7) the count and the average health / base health */
 typedef struct GMCHARSTATS {
   int count;       /* 0x00, the living persons of kind < 10 */
@@ -72,7 +72,7 @@ typedef struct GMSTOCKGROUP {
   float factor; /* 0x04, the amount one building of the group adds */
 } GMSTOCKGROUP;
 
-/* a player's goods record (0x80 bytes; 0x55 of them at 0x7d6a70 + player * 0x2a90, gm_StockBlocks + 0x10; the
+/* a player's goods record (0x80 bytes; 0x55 of them at 0x7d6a70 + player * 0x2a90, gm_StockBlocks_abu7 + 0x10; the
    template gm_DefaultStock has the same layout) */
 typedef struct GMSTOCK {
   unsigned short item; /* 0x00, the goods prototype (an ai_Goods index) */
@@ -104,7 +104,7 @@ typedef struct GMSTOCK {
   char pad60[0x20];
 } GMSTOCK;
 
-/* a player's stock block (0x2a90 bytes, five of them at gm_StockBlocks 0x7d6a60): two seasonal indices in
+/* a player's stock block (0x2a90 bytes, five of them at gm_StockBlocks_abu7 0x7d6a60): two seasonal indices in
    permille (gm_UpdatePrices interpolates them from the player slot's tables and scales them by their factors),
    then the goods records */
 typedef struct GMBLOCK {
@@ -115,7 +115,7 @@ typedef struct GMBLOCK {
   GMSTOCK goods[0x55]; /* 0x10 */
 } GMBLOCK;
 
-/* a point of a player slot's yearly tables (ten of them at ai_PlayerSlots[p] + 0x64 and + 0xb4, increasing
+/* a point of a player slot's yearly tables (ten of them at ai_PlayerSlotsArr[p] + 0x64 and + 0xb4, increasing
    years until the first that is not; gm_UpdatePrices interpolates between them by month) */
 typedef struct GMPOINT {
   int year;
@@ -131,7 +131,7 @@ typedef struct GMUMLAND {
   unsigned short objects[8]; /* 0x02, object prototypes (gm_FindObjectProto) */
 } GMUMLAND;
 
-/* a player slot (0x2f4 bytes, four of them at ai_PlayerSlots 0x7e3f40): the town the
+/* a player slot (0x2f4 bytes, four of them at ai_PlayerSlotsArr 0x7e3f40): the town the
    player plays in, read from its city file by init_LoadCityINI (the INI key names in quotes) */
 typedef struct GMPLAYERSLOT {
   char name
@@ -139,7 +139,7 @@ typedef struct GMPLAYERSLOT {
                  writes 0x20 bytes of it) */
   char townName
       [0x20]; /* 0x20, the town's name the datelines print before the date (hst.c's
-                 "%s, %i %s %i", the statistics panel's text 0x1f0e with ai_Time) */
+                 "%s, %i %s %i", the statistics panel's text 0x1f0e with ai_Time_rec) */
   int mapX; /* 0x40, "KartenPosition": the player's place on the map (am.c 0x4948f0 measures */
   int mapY; /* 0x44   gm_MapDistance from it to the other slots' places; the save header keeps both) */
   signed char

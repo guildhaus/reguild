@@ -33,11 +33,11 @@ int ai_ClearMissions(void) {
   memset(ai_Missions, 0, sizeof(ai_Missions));
   return 1;
 }
-/* 0x4b3a10, a random number below n (LCG ai_MissionSeed) */
+/* 0x4b3a10, a random number below n (LCG ai_nSeedMission) */
 
 unsigned int ai_MissionRandom(unsigned int n) {
-  ai_MissionSeed = ai_MissionSeed * 0x41c64e6d + 0x3039;
-  return (*((unsigned short *)&ai_MissionSeed + 1) % 0x7fffu) % n;
+  ai_nSeedMission = ai_nSeedMission * 0x41c64e6d + 0x3039;
+  return (*((unsigned short *)&ai_nSeedMission + 1) % 0x7fffu) % n;
 }
 /* 0x4b3a50, the running mission of the character c (its owner is c's netId) */
 
@@ -56,7 +56,7 @@ void ai_RestartMission(AICHAR *c) {
   G13MIS *e = ai_FindOwnerMission(c);
 
   if (e != 0) {
-    e->time = ai_Time;
+    e->time = ai_Time_rec;
     e->v18 = 0;
     e->progress = 0;
     e->fulfilled = 0;
@@ -536,14 +536,14 @@ int ai_CondOldBuilding(AICHAR *c, G13TYPE *t) {
 
   for (b = gm_BuildQuery(2, 4, c->id, 5, 2); b != 0; b = gm_BuildNext()) {
     if (b->type >= 5 && b->ownerNetId == c->netId &&
-        gm_MinutesBetween(&b->created, &ai_Time) > t->threshold)
+        gm_MinutesBetween(&b->created, &ai_Time_rec) > t->threshold)
       return 1;
   }
   return 0;
 }
 /* 0x4b4760, mission condition: c has three buildings of the building type of its job (gm_BuildingTypeOfJob
    of AICHAR.jobId +0x164) that stock every needed good of their type's list (AIBTYPE.slot +0x23 of the
-   0x24d-byte records at ai_BTypes, bit 15 = flag) */
+   0x24d-byte records at ai_BTypesPtr, bit 15 = flag) */
 
 int ai_HasThreeStockedBuildings(AICHAR *c, G13TYPE *t) {
   AIBLD *b;
@@ -557,7 +557,7 @@ int ai_HasThreeStockedBuildings(AICHAR *c, G13TYPE *t) {
   for (b = gm_BuildQuery(2, 4, c->id, 5, k); n < 3 && b != 0;
        b = gm_BuildNext()) {
     ok = 1;
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     for (j = 0; j < 0x40 && bt->slot[j] != 0; j++) {
       if (!gm_Query(b->objList, 2, 6, 0, bt->slot[j] & 0x7fff)) {
         ok = 0;
@@ -756,7 +756,7 @@ struct ORDSTATS;
 int ai_CondRatingBaseTimed(AICHAR *c, G13MIS *m, G13TYPE *t) {
   ORDSTATS e;
 
-  if (ai_Time.year < 10)
+  if (ai_Time_rec.year < 10)
     return 0;
   ord_GetStatistics(&e);
   if (t->goal < e.base)
@@ -896,10 +896,10 @@ int ai_TimedCondition(G13MIS *m, int ok, int min) {
   if (ok) {
     if (m->time.year == 0 && m->time.hour == 0 && m->time.min == 0 &&
         m->time.sec == 0) {
-      m->time.year = ai_Time.year;
-      gm_SetTime(&m->time, ai_Time.hour, ai_Time.min, ai_Time.sec);
+      m->time.year = ai_Time_rec.year;
+      gm_SetTime(&m->time, ai_Time_rec.hour, ai_Time_rec.min, ai_Time_rec.sec);
     }
-    return gm_MinutesBetween(&m->time, &ai_Time) >= min;
+    return gm_MinutesBetween(&m->time, &ai_Time_rec) >= min;
   }
   m->time.year = 0;
   gm_SetTime(&m->time, 0, 0, 0);

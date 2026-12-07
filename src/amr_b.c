@@ -32,7 +32,7 @@
 #include "poker.h"
 #include "mission.h"
 extern AICHAR ai_DuelOpponent;
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 extern char ai_ActionIniPath[260];
 extern int ai_EvalDepth;
 extern AIACT ai_Actions [0x49];
@@ -813,7 +813,7 @@ int ai_DecideApplyForOffice(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
         *o2 = s2;
       }
       return r;
-    } else if (ai_Time.hour >= 13 && p->appliedOffice == 0 &&
+    } else if (ai_Time_rec.hour >= 13 && p->appliedOffice == 0 &&
                gm_ExpectedDeathAge(p) - p->age >= 3) {
       k = amt_GetOfficeCandidates(p, 2, list);
       if (k == 0) {
@@ -1046,10 +1046,10 @@ int ai_DecideRepairBuilding(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (o1->kind == 0) {
     d = util_Random(0x24) + 0x23;
     best = 0;
-    bl = ai_Blds;
+    bl = ai_lpBuildings;
     for (i = 0; i < 0x100; i++, bl++) {
       if (bl->type && bl->masterId == p->id && !(bl->flags5a & 0x45) &&
-          ((1 << ai_BTypes[bl->type].kind) & AI_REPAIR_KINDS) &&
+          ((1 << ai_BTypesPtr[bl->type].kind) & AI_REPAIR_KINDS) &&
           bl->level < d) {
         d = bl->level;
         best = bl;
@@ -1074,7 +1074,7 @@ int ai_DecideRepairBuilding(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     return 15;
   }
   if (o1->kind == 4) {
-    bl = ai_Blds;
+    bl = ai_lpBuildings;
     for (i = 0; i < 0x100; i++, bl++) {
       if (bl->type && bl->id == o1->ref) {
         if (bl->flags5a & 5)
@@ -1135,11 +1135,11 @@ int ai_DecideBuyBuilding(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   }
   if (he_FindEvent(2, 0, 0xd, 2, p->id))
     return 0;
-  bl = ai_Blds;
+  bl = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, bl++) {
     if (bl->type) {
       lo = 0;
-      bt = &ai_BTypes[bl->type];
+      bt = &ai_BTypesPtr[bl->type];
       hi = 0;
       if ((unsigned char)bt->kind > 0x1f)
         hi = 1 << ((unsigned char)bt->kind - 0x20);
@@ -1180,7 +1180,7 @@ found:
   }
   if (o1->kind == 0) {
     for (bl = gm_BuildQuery(1, 6); o1->kind == 0 && bl; bl = gm_BuildNext()) {
-      if (ai_BTypes[bl->type].kind == 2 && (bl->flags5a & 2) &&
+      if (ai_BTypesPtr[bl->type].kind == 2 && (bl->flags5a & 2) &&
           ((bl->type == 4 && ok[0]) || (bl->type == 5 && ok[1]) ||
            (bl->type == 6 && ok[2]) || (bl->type == 7 && ok[3]))) {
         for (j = he_FindEvent(1, 0, 0x1b); j; j = he_NextEvent()) {
@@ -1218,7 +1218,7 @@ found:
     if (o1->ref == 7 && !ok[3])
       return 0;
     for (bl = gm_BuildQuery(1, 6); o1->kind == 5 && bl; bl = gm_BuildNext()) {
-      if ((unsigned char)ai_BTypes[bl->type].kind == o1->ref) {
+      if ((unsigned char)ai_BTypesPtr[bl->type].kind == o1->ref) {
         for (j = he_FindEvent(1, 0, 0x1b); j; j = he_NextEvent()) {
           if (j->u.id == bl->id) {
             int price = j->salePrice;
@@ -1291,10 +1291,10 @@ int ai_DecideBuildResidence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   }
   if (he_FindEvent(2, 0, 0xd, 2, p->id) != 0)
     return 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, b++) {
     if (b->type != 0) {
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       lo = 0;
       hi = 0;
       if ((unsigned char)bt->kind > 0x1f)
@@ -1316,8 +1316,8 @@ found:
   s2.arg = 0;
   if (o1->kind == 0) {
     h = p->bld2;
-    if (h != 0 && ai_BTypes[h->type].kind == 2 && (h->flags5a & 0x41) == 0) {
-      t = ai_BTypes[h->type].cap247;
+    if (h != 0 && ai_BTypesPtr[h->type].kind == 2 && (h->flags5a & 0x41) == 0) {
+      t = ai_BTypesPtr[h->type].cap247;
       if (t < 2 || t == 3) {
         int price;
 
@@ -1390,7 +1390,7 @@ found:
     s1 = *o1;
     if (h != 0) {
       t = h->type;
-      if (ai_BTypes[h->type].kind != 2)
+      if (ai_BTypesPtr[h->type].kind != 2)
         return 0;
       if (o1->ref - t != 1)
         return 0;
@@ -1416,7 +1416,7 @@ found:
       *o2 = s2;
       return 0x11;
     } else {
-      if (ai_BTypes[o1->ref].kind != 2)
+      if (ai_BTypesPtr[o1->ref].kind != 2)
         return 0;
       if (ai_CanBuildType(a, p, f, &s1, &s2, 1) == 0)
         return 0;
@@ -1449,7 +1449,7 @@ int ai_ExecuteBuildResidence(AICHAR *p, AIARG *s1, AIARG *s2) {
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.arg[0] = s2->ref;
     cm_BeginGroup("building_upgrade");
     cm_SendMoveGoods(-1, p->netId, ai_OwnPlayer,
@@ -1525,8 +1525,8 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   s2.ref = 0;
   s2.arg = 0;
   for (i = 0; i < 0x100; i++) {
-    if (ai_Blds[i].type && ai_Blds[i].owner == p->id) {
-      bt = &AI_BTX[ai_Blds[i].type];
+    if (ai_lpBuildings[i].type && ai_lpBuildings[i].owner == p->id) {
+      bt = &AI_BTX[ai_lpBuildings[i].type];
       k = gm_BuildingJob(bt->kind);
       if (k > 0 && k < 0x10) {
         tot += bt->level;
@@ -1553,7 +1553,7 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (0 != o1->kind)
     return 0;
   for (i = 0; i < 0x100; i++) {
-    bl = &ai_Blds[i];
+    bl = &ai_lpBuildings[i];
     if (bl->type && bl->owner == p->id && !(bl->flags5a & 0x41)) {
       bt = &AI_BTX[bl->type];
       if (bt->level < bt->maxLevel) {
@@ -1595,7 +1595,7 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (ones > 0 && !sel) {
     if (ones > maxn)
       return 0;
-    if (ai_Time.year % 8 != (unsigned int)p->netId % 8)
+    if (ai_Time_rec.year % 8 != (unsigned int)p->netId % 8)
       return 0;
   }
   if (!sel) {
@@ -1681,7 +1681,7 @@ int ai_ExecuteBuildBusiness(AICHAR *p, AIARG *s1, AIARG *s2) {
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.arg[0] = s2->ref;
     cm_BeginGroup("building_upgrade");
     cm_SendMoveGoods(-1, p->netId, ai_OwnPlayer,
@@ -2102,7 +2102,7 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
   cm_AddFieldDelta(1, 1, 0xd, &rank);
   cm_SendFieldDeltas();
   cm_SendSetField(p->netId, 0x1c8, 4, 0, 0x4000);
-  t = ai_Time;
+  t = ai_Time_rec;
   gm_AddTime(&t, util_Random(4) + 1, util_Random(8) * 7, 0);
   if (p->kind == 5) {
     n = 0;
@@ -3366,8 +3366,8 @@ int ai_DecideBuyIndulgence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   AIBLD *b;
   AIBLD *list[8];
 
-  if (f == 0 && (p->netId & 3) == ai_Time.year % 4 &&
-      (p->netId & 7) == (int)ai_Time.hour % 8) {
+  if (f == 0 && (p->netId & 3) == ai_Time_rec.year % 4 &&
+      (p->netId & 7) == (int)ai_Time_rec.hour % 8) {
     guilt = gv_CulpritGuilt(p->netId);
     graves = gv_CountOwnedGraves(p->netId);
     if (util_Random(8) + 8 <= guilt) {
@@ -3885,10 +3885,10 @@ int ai_DecideMayor(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   o = gm_Query(b->objList, 2, 6, 0, 0x115);
   money = gm_SumListAmounts(o->list, ai_OwnPlayer);
   ord_GetStatistics(&d);
-  rec = ai_Blds;
+  rec = ai_lpBuildings;
   for (n = 0x100; n != 0; n--, rec++) {
     k = rec->type;
-    if (k == 0 || ai_BTypes[rec->type].kind != 1)
+    if (k == 0 || ai_BTypesPtr[rec->type].kind != 1)
       continue;
     fl =
         rec->flags5aw; /* the original tests fl again below (no threading of the first test) */
@@ -3995,7 +3995,7 @@ int ai_ExecuteMayor(AICHAR *p, AIARG *s1, AIARG *s2) {
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.arg[0] = s2->ref;
     cm_BeginGroup("upgr_arbeiter_unterk");
     cm_SendMoveGoods(-1, c->objId, ai_OwnPlayer,
@@ -4168,7 +4168,7 @@ int ai_ExecuteMayorTownHall(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.to = p->netId;
   m.fromId = s2->ref;
   m.flags = 1;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.arg[0] = s2->ref;
   cm_BeginGroup("upgr_rathaus");
   cm_SendMoveGoods(-1, c->objId, ai_OwnPlayer,
@@ -4290,7 +4290,7 @@ int ai_ExecuteMayorPrison(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.to = p->netId;
   m.fromId = s2->ref;
   m.flags = 1;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.arg[0] = s2->ref;
   cm_BeginGroup("upgr_kerker");
   cm_SendMoveGoods(-1, c->objId, ai_OwnPlayer,
@@ -4315,7 +4315,7 @@ int ai_DecideMasterBuilder(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   best[1] = 0;
   cnt[0] = 0;
   cnt[1] = 0;
-  if (ai_Time.year < 4 || f != 0 || p->officeKind != 0xa || a != 0)
+  if (ai_Time_rec.year < 4 || f != 0 || p->officeKind != 0xa || a != 0)
     return 0;
   b = gm_FirstBuilding(1);
   if (b == 0)
@@ -4324,9 +4324,9 @@ int ai_DecideMasterBuilder(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   money = gm_SumListAmounts(o->list, ai_OwnPlayer);
   if (money < (util_Random(3000) + 1000) * 32)
     return 0;
-  rec = ai_Blds;
+  rec = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, rec++) {
-    if (rec->type == 0 || ai_BTypes[rec->type].kind != 3 || (rec->flags5a & 4))
+    if (rec->type == 0 || ai_BTypesPtr[rec->type].kind != 3 || (rec->flags5a & 4))
       continue;
     lvl = rec->level;
     if (lvl < util_Random(0x40) + 0x25) {
@@ -4417,7 +4417,7 @@ int ai_ExecuteMasterBuilder(AICHAR *p, AIARG *s1, AIARG *s2) {
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.arg[0] = s2->ref;
     cm_BeginGroup("upgr_brunnen");
     cm_SendMoveGoods(-1, c->objId, ai_OwnPlayer,
@@ -4470,7 +4470,7 @@ int ai_EvalDarkCorner(float *a, float *b, int i, AICHAR *p, int f, AIARG *o1,
     }
     return 0;
   }
-  if (ai_Time.hour < 0x14)
+  if (ai_Time_rec.hour < 0x14)
     return 0;
   return ai_EvalMoodWeights(a, b, i, p, 0, o1, o2);
 }
@@ -4555,7 +4555,7 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   if (util_Random(10) < n + 1)
     return 0;
   if (a == 0x33) {
-    h = min(max(ai_Time.hour - 8, 0), 10);
+    h = min(max(ai_Time_rec.hour - 8, 0), 10);
     m = (10 - h) * 0.1f;
     m = m * m;
     lim[1] = (int)(m * 6400.0f);
@@ -4564,10 +4564,10 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     i = 0x100;
     j = util_Random(0x100);
     for (;;) {
-      own = &ai_Blds[j];
+      own = &ai_lpBuildings[j];
       if (own->type != 0 && own->owner == p->id &&
-          ((1 << ai_BTypes[own->type].kind) & AI_CREDIT_KINDS) &&
-          own->budget < lim[ai_BTypes[own->type].cap247])
+          ((1 << ai_BTypesPtr[own->type].kind) & AI_CREDIT_KINDS) &&
+          own->budget < lim[ai_BTypesPtr[own->type].cap247])
         break;
       i--;
       j = (j + lim[0]) % 0x100;
@@ -4577,8 +4577,8 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     i = 0x100;
     j = util_Random(0x100);
     for (;;) {
-      b = &ai_Blds[j];
-      if (b->type != 0 && b->owner != p->id && ai_BTypes[b->type].kind == 5)
+      b = &ai_lpBuildings[j];
+      if (b->type != 0 && b->owner != p->id && ai_BTypesPtr[b->type].kind == 5)
         break;
       i--;
       j = (j + lim[0]) % 0x100;
@@ -4616,8 +4616,8 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   i = 0x100;
   j = util_Random(0x100);
   for (;;) {
-    b = &ai_Blds[j];
-    if (b->type != 0 && b->owner != p->id && ai_BTypes[b->type].kind == 5)
+    b = &ai_lpBuildings[j];
+    if (b->type != 0 && b->owner != p->id && ai_BTypesPtr[b->type].kind == 5)
       break;
     i--;
     j = (j + lim[0]) % 0x100;
@@ -4672,7 +4672,7 @@ int ai_ExecuteTakeCredit(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.type = 0x23;
   m.to = ai_Chars[a->owner].netId;
   m.fromId = a->id;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.flags = 0x12;
   m.credit.bld = a->id;
   m.credit.from = p->netId;
@@ -4751,8 +4751,8 @@ int ai_DecideChangeProfession(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     own[k] = gm_TitlesLeft(q->jobByGroup[k]);
   }
   for (k = 0; k < 0x100; k++) {
-    if (ai_Blds[k].type != 0) {
-      bt = &ai_BTypes[ai_Blds[k].type];
+    if (ai_lpBuildings[k].type != 0) {
+      bt = &ai_BTypesPtr[ai_lpBuildings[k].type];
       cnt[gm_BuildingJob((unsigned char)bt->kind)]++;
     }
   }
@@ -4826,7 +4826,7 @@ int ai_DecideStammtisch(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   i = 0x100;
   j = util_Random(i);
   while (n < 4 && i != 0) {
-    b = &ai_Blds[j];
+    b = &ai_lpBuildings[j];
     if (b->type == 0x37 && b->owner != 0xffff && b->owner != p->id) {
       o = gm_Query(b->objList, 2, 6, 0, 0x12d);
       if (o != 0) {
@@ -4969,9 +4969,9 @@ int ai_DecidePriceManipulation(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     AI_ZERO(all, sizeof(all));
     AI_ZERO(best, sizeof(best));
     for (j = 0; j < 0x100; j++) {
-      b = &ai_Blds[j];
+      b = &ai_lpBuildings[j];
       if (b->type != 0 && b->owner != 0xffff) {
-        bt = &ai_BTypes[b->type];
+        bt = &ai_BTypesPtr[b->type];
         k.LowPart = 0;
         k.HighPart = 0;
         if ((unsigned char)bt->kind > 0x1f)
@@ -4987,7 +4987,7 @@ int ai_DecidePriceManipulation(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
           all[g] += bt->cap247;
           if (best[g] == 0)
             best[g] = b->type;
-          else if (bt->cap247 > ai_BTypes[best[g]].cap247)
+          else if (bt->cap247 > ai_BTypesPtr[best[g]].cap247)
             best[g] = b->type;
         }
       }
@@ -5481,7 +5481,7 @@ int ai_DecideUpgradeGuild(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     o2->kind = 0x12;
     return 0x39;
   }
-  t = &ai_BTypes[bl->type];
+  t = &ai_BTypesPtr[bl->type];
   if (bl->flags5a & 0x45)
     return 0;
   if (t->cap247 >= t->maxLevel)
@@ -5538,7 +5538,7 @@ int ai_ExecuteUpgradeGuild(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.fromId = s1->ref2;
   m.to = p->netId;
   m.flags = 1;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.arg[0] = s1->ref2;
   cm_BeginGroup("upgr_ai_zunfthaus");
   cm_SendMoveGoods(-1, o->objId, ai_OwnPlayer,

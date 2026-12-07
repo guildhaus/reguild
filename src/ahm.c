@@ -33,7 +33,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: the funct
 AICHAR *ahm_OwnerChar(AIBLD *p) {
   AIBLD *o = p;
 
-  if (ai_BTypes[o->type].kind == 0x1e && o->ahm != 0)
+  if (ai_BTypesPtr[o->type].kind == 0x1e && o->ahm != 0)
     return gm_FindChar(o->ahm->id);
   return 0;
 }
@@ -60,7 +60,7 @@ int ahm_HasRecord(AICHAR *c) {
   AICHAR *ch = c;
 
   if ((ch->flags1cc & 4) != 0 && ch->bld != 0) {
-    if (ai_BTypes[ch->bld->type].kind == 0x1e)
+    if (ai_BTypesPtr[ch->bld->type].kind == 0x1e)
       return ch->bld->ahm != 0;
     return 0;
   }
@@ -310,7 +310,7 @@ int ahm_ResearchState(AIBLD *o, int *a, float *f, int flag) {
   }
   return 0;
 }
-/* 0x4eb410, restarts the research events (kinds 0x95 .. 0x97) of the object o: the due clock (+0x52) is set to the game clock ai_Time and the event is told
+/* 0x4eb410, restarts the research events (kinds 0x95 .. 0x97) of the object o: the due clock (+0x52) is set to the game clock ai_Time_rec and the event is told
    (0x4c4c60, -2) */
 
 void ahm_RescheduleResearch(AIBLD *o) {
@@ -319,7 +319,7 @@ void ahm_RescheduleResearch(AIBLD *o) {
   ev = he_FindEvent(1, 3, o->id);
   while (ev != 0) {
     if (0x95 <= ev->kind && ev->kind <= 0x97) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       cm_SendExSetHE(-2, ev);
     }
     ev = he_NextEvent();
@@ -371,7 +371,7 @@ int ahm_LoadIni(void) {
   char ini[260], buf[256], sec[256], *p;
   int i, n;
 
-  GetModuleFileNameA((HMODULE)main_Instance, ini, 0x104);
+  GetModuleFileNameA((HMODULE)main_pInstance, ini, 0x104);
   p = strrchr(ini, '\\');
   p[1] = 0;
   strcat(ini, "alchemy_data.ini");

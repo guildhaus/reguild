@@ -337,7 +337,7 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
           pick = -1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[1] = rec->id;
           mask.LowPart = 0x7b4c4a0;
           mask.HighPart = 0;
@@ -457,7 +457,7 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
           msg.arg[5] = i;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[2] = p->netId;
           msg.arg[1] = rec->id;
           if (p->bld2 != 0)
@@ -572,7 +572,7 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
           msg.arg[4] = 1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[2] = p->netId;
           msg.arg[1] = rec->id;
           msg.arg[5] = i;
@@ -682,7 +682,7 @@ void ai_CabinetIntrigueWindow(AIBLD *rec) {
           msg.flags = 2;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[1] = rec->id;
           msg.arg[2] = p->netId;
           msg.arg[3] = -1;

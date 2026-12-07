@@ -89,7 +89,7 @@ typedef struct
   int values[1];         /* 0x04, the values */
 } CMFIELD;
 typedef struct
-    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_Grenades */
+    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_GrenadesArr */
   D3OBJECT *obj; /* the object "ob_BOMBE", 0 = a free slot */
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
@@ -100,29 +100,29 @@ int cm_LobbyChatPos =
     0; /* 0x6f0cdc, the index of the line the chat window reads next (cm_LobbyChatFirst / 0x4cd4c0) */
 /* ai_Unk770d8c (0x770d8c): inside ai_Chars[0] (+0x20c), no reader left (data_views.h has no view of it) */
 G18LOG cm_LobbyChat[15]; /* 0x935da0 */
-int cm_LobbyChatNext;    /* 0x9363f4 */
+int cm_ChatNxtLobby;    /* 0x9363f4 */
 CMLOBBYSTATE
 cm_LobbyStateFlags; /* 0x936400, the lobby state cm_LobbyState hands out (open, changed, closed): one object of
                       17..32 bytes, LINK's common pad puts it at 0x936400 after cm_LobbyChatNext's end 0x9363f8
                       (tools/exe/commongaps.py); 20 taken */
-unsigned int cm_LobbyList
+unsigned int cm_LobbyLst
     [9]; /* 0x936420, the count then the eight player states (0x24 bytes) */
 UDPSERVER
-cm_NetGame; /* 0x936460, the network game (info.game.players 0x936496, flags 0x9364dc) */
-CMLOBBYPLAYER cm_LobbyPlayers[8]; /* 0x9364e0, the eight lobby player records */
+cm_GameNet; /* 0x936460, the network game (info.game.players 0x936496, flags 0x9364dc) */
+CMLOBBYPLAYER cm_LobbyPlayersArr[8]; /* 0x9364e0, the eight lobby player records */
 CMJOIN cm_JoinChar;          /* 0x9367a0, the joined character (main_JoinNetworkGame) */
 int cm_LobbyPlayerId;       /* 0x9367d0, this player's lobby id */
 int cm_LobbyHelloValue;     /* 0x9367d4, the hello answer's second value */
 
-/* 0x4cd350, a free slot of the eight CMLOBBYPLAYER records of cm_LobbyPlayers (id 0), 0: none */
+/* 0x4cd350, a free slot of the eight CMLOBBYPLAYER records of cm_LobbyPlayersArr (id 0), 0: none */
 
 CMLOBBYPLAYER *cm_LobbyFreeRecord() {
   int i = 0;
   CMLOBBYPLAYER *p;
 
-  for (p = cm_LobbyPlayers; (int)p < (int)(cm_LobbyPlayers + 8); p++) {
+  for (p = cm_LobbyPlayersArr; (int)p < (int)(cm_LobbyPlayersArr + 8); p++) {
     if (p->id == 0)
-      return &cm_LobbyPlayers[i];
+      return &cm_LobbyPlayersArr[i];
     i++;
   }
   return 0;
@@ -136,9 +136,9 @@ CMLOBBYPLAYER *cm_LobbyRecord(int id) {
   if (id == 0)
     return 0;
   i = 0;
-  for (p = cm_LobbyPlayers; (int)p < (int)(cm_LobbyPlayers + 8); p++) {
+  for (p = cm_LobbyPlayersArr; (int)p < (int)(cm_LobbyPlayersArr + 8); p++) {
     if (p->id == id)
-      return &cm_LobbyPlayers[i];
+      return &cm_LobbyPlayersArr[i];
     i++;
   }
   return cm_LobbyFreeRecord();
@@ -150,30 +150,30 @@ void cm_LobbyAddChat(int id, int to, char *text) {
 
   p = cm_LobbyFindPlayer(id);
   if (p != 0)
-    sprintf(cm_LobbyChat[cm_LobbyChatNext].name, "%s %s", p->firstName,
+    sprintf(cm_LobbyChat[cm_ChatNxtLobby].name, "%s %s", p->firstName,
             p->familyName);
   else
-    strcpy(cm_LobbyChat[cm_LobbyChatNext].name, "???????");
-  cm_LobbyChat[cm_LobbyChatNext].id = id;
-  cm_LobbyChat[cm_LobbyChatNext].to = to;
-  strcpy(cm_LobbyChat[cm_LobbyChatNext].text, text);
-  if (++cm_LobbyChatNext >= 15)
-    cm_LobbyChatNext = 0;
+    strcpy(cm_LobbyChat[cm_ChatNxtLobby].name, "???????");
+  cm_LobbyChat[cm_ChatNxtLobby].id = id;
+  cm_LobbyChat[cm_ChatNxtLobby].to = to;
+  strcpy(cm_LobbyChat[cm_ChatNxtLobby].text, text);
+  if (++cm_ChatNxtLobby >= 15)
+    cm_ChatNxtLobby = 0;
   if (cm_LobbyChatCount < 15)
     cm_LobbyChatCount++;
 }
 /* 0x4cd480, the first line the lobby chat window reads: sets the read index cm_LobbyChatPos to
-   cm_LobbyChatNext - cm_LobbyChatCount (to cm_LobbyChatNext + 1 when that is negative) and returns that
+   cm_ChatNxtLobby - cm_LobbyChatCount (to cm_ChatNxtLobby + 1 when that is negative) and returns that
    line of the ring cm_LobbyChat; 0 when the ring is empty */
 
 G18LOG *cm_LobbyChatFirst(void) {
   int i;
 
   if (cm_LobbyChatCount != 0) {
-    i = cm_LobbyChatNext - cm_LobbyChatCount;
+    i = cm_ChatNxtLobby - cm_LobbyChatCount;
     cm_LobbyChatPos = i;
     if (i < 0) {
-      i = cm_LobbyChatNext + 1;
+      i = cm_ChatNxtLobby + 1;
       cm_LobbyChatPos = i;
     }
     return &cm_LobbyChat[i];
@@ -182,16 +182,16 @@ G18LOG *cm_LobbyChatFirst(void) {
 }
 /* 0x4cd4c0, the next line the lobby chat window reads after cm_LobbyChatFirst: advances the read index
    cm_LobbyChatPos (15 wraps to 0) and returns that line; 0 when the cursor reaches the write index
-   cm_LobbyChatNext */
+   cm_ChatNxtLobby */
 
 G18LOG *cm_LobbyChatNextLine(void) {
   int i = cm_LobbyChatPos;
 
-  if (i == cm_LobbyChatNext)
+  if (i == cm_ChatNxtLobby)
     return 0;
   i++;
   cm_LobbyChatPos = i;
-  if (i == cm_LobbyChatNext)
+  if (i == cm_ChatNxtLobby)
     return 0;
   if (i == 15) {
     i = 0;
@@ -199,30 +199,30 @@ G18LOG *cm_LobbyChatNextLine(void) {
   }
   return &cm_LobbyChat[i];
 }
-/* 0x4cd500, empties the lobby chat ring: the write index cm_LobbyChatNext and the line count
+/* 0x4cd500, empties the lobby chat ring: the write index cm_ChatNxtLobby and the line count
    cm_LobbyChatCount go to 0 */
 
 void cm_LobbyClearChat(void) {
-  cm_LobbyChatNext = 0;
+  cm_ChatNxtLobby = 0;
   cm_LobbyChatCount = 0;
 }
-/* 0x4cd510, all players of the list (cm_LobbyList[1 .. 8]) have state 1 and their number is the one asked for */
+/* 0x4cd510, all players of the list (cm_LobbyLst[1 .. 8]) have state 1 and their number is the one asked for */
 
 int cm_LobbyAllReady(void) {
   unsigned int n;
   int cnt, i;
   CMLOBBYPLAYER *q;
 
-  if (cm_NetGame.flags == 0x3f)
-    n = cm_NetGame.info.game.players;
+  if (cm_GameNet.flags == 0x3f)
+    n = cm_GameNet.info.game.players;
   else
-    n = cm_NetGame.info.game.players;
-  if (cm_LobbyList[0] < n)
+    n = cm_GameNet.info.game.players;
+  if (cm_LobbyLst[0] < n)
     return 0;
   cnt = 0;
   for (i = 0; i < 8; i++) {
-    if (cm_LobbyList[1 + i] != 0) {
-      q = cm_LobbyFindPlayer(cm_LobbyList[1 + i]);
+    if (cm_LobbyLst[1 + i] != 0) {
+      q = cm_LobbyFindPlayer(cm_LobbyLst[1 + i]);
       if (q == 0)
         return 0;
       if (q->ready == 1)
@@ -235,16 +235,16 @@ int cm_LobbyAllReady(void) {
    takes this player's lobby id and the hello's second value */
 
 void cm_LobbyStart(int lobbyId, int value) {
-  memset(cm_LobbyList, 0, 0x24);
-  memset(cm_LobbyPlayers, 0, sizeof(cm_LobbyPlayers));
+  memset(cm_LobbyLst, 0, 0x24);
+  memset(cm_LobbyPlayersArr, 0, sizeof(cm_LobbyPlayersArr));
   cm_LobbyStateFlags.open = 1;
   cm_LobbyPlayerId = lobbyId;
   cm_LobbyHelloValue = value;
   cm_LobbyStateFlags.closed = 0;
 }
-/* 0x4cd5d0, the lobby's player list cm_LobbyList (the count, then the eight player ids) */
+/* 0x4cd5d0, the lobby's player list cm_LobbyLst (the count, then the eight player ids) */
 
-unsigned int *cm_LobbyPlayerList(void) { return cm_LobbyList; }
+unsigned int *cm_LobbyPlayerList(void) { return cm_LobbyLst; }
 /* 0x4cd5e0, the lobby record (CMLOBBYPLAYER) of the player id, else a free one; 0 for id 0 */
 
 CMLOBBYPLAYER *cm_LobbyFindPlayer(int id) { return cm_LobbyRecord(id); }
@@ -355,7 +355,7 @@ int cm_ExLobby(G17MSG *m, G17STAT *s) {
     s->state = 2;
   switch (m->lobby.kind) {
   case 0:
-    memcpy(cm_LobbyList, m->lobby.list, sizeof(m->lobby.list));
+    memcpy(cm_LobbyLst, m->lobby.list, sizeof(m->lobby.list));
     break;
   case 1:
     p = cm_LobbyRecord(m->lobby.state.id);

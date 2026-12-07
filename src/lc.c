@@ -21,7 +21,7 @@
    keeps its carts in ai_BldCarts, and the transport window buys and sells carts (ai_BuyCartWindow, ai_SellCarts).
    The building options windows (ai_BuildingWindow, ai_ManagedBuildingWindow) open the sale, renovation, room upgrade
    (AIMSG.roomUpgrade), upgrade (message 0x1e), buy offer (0x21), fire fighting and technique effect windows.
-   The thieves' guild windows: the equip window (ai_EquipWindow, its rows AIEQUIPROW in ai_EquipRows kept by
+   The thieves' guild windows: the equip window (ai_EquipWindow, its rows AIEQUIPROW in ai_EquipLines kept by
    ai_UpdateEquipRows) and the training window (ai_TrainingWindow, rows LCTRAINROW, the thief message 0x16 and
    AIJOB.thiefClass / thief); the player stats panel (ai_PlayerStatsPanel) and its pages (ai_OpenMoneyInfoPage,
    ai_OpenBuildingListPage with ai_ShowBuildingRows, ai_OpenMasterListPage with its rows LCMASTERROW, the building
@@ -42,7 +42,7 @@
    the courtship event 0x41 as AIJOB.partner1 / pair*, lists the candidates (ai_CourtshipListWindow) and rates them
    (ai_CourtshipRounds); the statistics panel (ai_CityStatsPanel, its flags ai_StatsChartFlags) draws its five charts
    (ai_DrawStatisticsCharts: ai_PlotRatingBaseChart .. ai_PlotNoSecondChart) from the current ORDSTATS by value and
-   ord_StatisticsHistory. The order asks (the medicus, the divorce, the blackmail and its contact letter, the
+   ord_StatisticsHistory_arr. The order asks (the medicus, the divorce, the blackmail and its contact letter, the
    intimidation, the law change, the dismissal, the embezzlement: ai_MedicusHandler .. ai_MisappropriationWindow)
    take the character and the order message (ORDMSG: law, value, target / answerFlag, partner) as ord.c passes
    them, their AI path sending what the player's window sends (AIMSG.letter of 0x47, arg[] of 0x45 / 0x4b); the
@@ -68,9 +68,9 @@
    the gv record (AIWINDOWROW, gv_types.h AIDEC) are local views here (menu.h / sv.h / ai_char.h / ai_types.h /
    am_types.h / am.h / ai.h hold the owners' types); they settle when those headers can be included. The "hp_" production
    settings are typed the same way: G8SETTING / G8SLOT / G8SETTAIL and AIBLD (a building's good id, ai_bld.h's AIBLD).
-   The production window's tables are this unit's typed data (lc.h): the goods columns ai_ProdColumns (LCPRODCOL),
-   the picked input ai_ProdSelectedInput and the goods grids ai_ProdRows / ai_ProdGoods / ai_ProdRows2 /
-   ai_ProdGoods2 and the column slots ai_ProdColumnSlots (LCPRODROW / LCPRODSLOT); the member list rows are sv's SVMEMBERROW (sv_types.h, sv_MemberRows).
+   The production window's tables are this unit's typed data (lc.h): the goods columns ai_ProdColumns_arr (LCPRODCOL),
+   the picked input ai_ProductionSelectedInput_val and the goods grids ai_ProductionRows / ai_ProdGoods / ai_ProdRows2 /
+   ai_ProdGoods2 and the column slots ai_ProductionColumnSlots (LCPRODROW / LCPRODSLOT); the member list rows are sv's SVMEMBERROW (sv_types.h, sv_MemberRows).
    Open: the other users of those tables (ai_InitProductionTables, the transport / storage / equip windows) still
    read them through byte offsets.
    Open: data: the shared float 0x5ebb40 (ai_FloatHundred, cm.c and he.c read it too) is the compiler's pooled
@@ -79,12 +79,12 @@
    Open: data: 0x6f2314 sv_LastRoom, owner sv or f3gm (between sv's sv_PanelShown and f3gm's ai_PermsDirty; only
    ai_EnterBuilding writes it), named in main.c's gap block.
    The Domizil goods' clock at 0x6f2f64 is LCSETTINGS lc_Settings; the transport window's cart rows are LCCARTROW,
-   the inventory window's character ai_InvChar (0x6f2f60, after ai_NewsSecond), its six rows ai_InvSlots
+   the inventory window's character ai_InvChar (0x6f2f60, after ai_NewsSecond), its six rows ai_InvSlots_tbl
    (LCINVSLOT) and their objects AIOBJ (a held good's minutesLeft / active / since: AIOBJ's
    outer union over 0x1c..0x3a).
    The TU boundary the use callbacks pointed at (our ai_FindUsableGood 0x5ba620 visible to ai_UseGood 0x5cf8a0) is
    lcamt's start 0x5bd060.
-   Open: head: held by own declarations that differ from the owner's: ai_Time, d3sm_GetVertex, d2_CreateWinText, AIBLD, AIBTYPE,
+   Open: head: held by own declarations that differ from the owner's: ai_Time_rec, d3sm_GetVertex, d2_CreateWinText, AIBLD, AIBTYPE,
    d3sm_Pick; calls whose argument count differs from the definition (read the original's pushes): vfs_GetPath,
    d2_SetViewEnabled, d2_GetWinObj, d2_CreateWinText, d2_GetObjValue, d3_LoadGroup, d2_GetViewWin, sv_MessageBox,
    d2_CreateScrollButtons, d2_PlotLine, d2_PlaceMainWindow, d3t_PlayAnim, d3t_SetTreeColor. gv.h's cm_SendSetField
@@ -149,7 +149,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern int ai_SabotageCallback();
 
@@ -251,9 +251,9 @@ struct AITIME; /* f3gm.h typedef; file-scope tag for the gm_AddTime prototype */
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */
-/* 0x58bbd0, sets up the production window's tables: the grid rows ai_ProdRows / ai_ProdRows2 (no title picture),
-   the 16 goods columns ai_ProdColumns (no inputs, x 0x10, y 8 + i * 0x78, no windows or pictures), the column
-   slots ai_ProdColumnSlots (at 0x1a / 0x10 + i * 0x45) and the goods grids ai_ProdGoods / ai_ProdGoods2 (four
+/* 0x58bbd0, sets up the production window's tables: the grid rows ai_ProductionRows / ai_ProdRows2 (no title picture),
+   the 16 goods columns ai_ProdColumns_arr (no inputs, x 0x10, y 8 + i * 0x78, no windows or pictures), the column
+   slots ai_ProductionColumnSlots (at 0x1a / 0x10 + i * 0x45) and the goods grids ai_ProdGoods / ai_ProdGoods2 (four
    slots a row, 0x40 apart from 0x10 / 0x10 resp. 0xd0), every picture and window -1 */
 
 void ai_InitProductionTables(void) {
@@ -261,43 +261,43 @@ void ai_InitProductionTables(void) {
   int j;
 
   for (i = 0; i < 4; i++) {
-    ai_ProdRows[i].shown = -1;
-    ai_ProdRows[i].title = -1;
+    ai_ProductionRows[i].shown = -1;
+    ai_ProductionRows[i].title = -1;
   }
   for (i = 0; i < 2; i++) {
     ai_ProdRows2[i].shown = 0;
     ai_ProdRows2[i].title = -1;
   }
   for (i = 0; i < 16; i++) {
-    ai_ProdColumns[i].good = 0;
+    ai_ProdColumns_arr[i].good = 0;
     for (j = 0; j < 4; j++) {
-      ai_ProdColumns[i].in[j] = 0;
-      ai_ProdColumns[i].need[j] = -1;
+      ai_ProdColumns_arr[i].in[j] = 0;
+      ai_ProdColumns_arr[i].need[j] = -1;
     }
-    ai_ProdColumns[i].x = 0x10;
-    ai_ProdColumns[i].y = i * 0x78 + 8;
-    ai_ProdColumns[i].selected = -1;
-    ai_ProdColumns[i].win = -1;
-    ai_ProdColumns[i].pic = -1;
-    ai_ProdColumns[i].bar = -1;
+    ai_ProdColumns_arr[i].x = 0x10;
+    ai_ProdColumns_arr[i].y = i * 0x78 + 8;
+    ai_ProdColumns_arr[i].selected = -1;
+    ai_ProdColumns_arr[i].win = -1;
+    ai_ProdColumns_arr[i].pic = -1;
+    ai_ProdColumns_arr[i].bar = -1;
     for (j = 0; j < 4; j++)
-      ai_ProdColumns[i].inPics[j] = -1;
-    ai_ProdColumns[i].amountWin = -1;
+      ai_ProdColumns_arr[i].inPics[j] = -1;
+    ai_ProdColumns_arr[i].amountWin = -1;
   }
-  ai_ProdSelectedInput = 0;
+  ai_ProductionSelectedInput_val = 0;
   for (i = 0; i < 16; i++) {
-    ai_ProdColumnSlots[i].good = 0;
-    ai_ProdColumnSlots[i].obj04 = -1;
-    ai_ProdColumnSlots[i].x = 0x1a;
-    ai_ProdColumnSlots[i].y = i * 0x45 + 0x10;
-    ai_ProdColumnSlots[i].check = -1;
-    ai_ProdColumnSlots[i].label = -1;
-    ai_ProdColumnSlots[i].priceText = -1;
-    ai_ProdColumnSlots[i].buyPriceText = -1;
-    ai_ProdColumnSlots[i].obj28 = -1;
-    ai_ProdColumnSlots[i].slider = -1;
-    ai_ProdColumnSlots[i].win = -1;
-    ai_ProdColumnSlots[i].stock = -1;
+    ai_ProductionColumnSlots[i].good = 0;
+    ai_ProductionColumnSlots[i].obj04 = -1;
+    ai_ProductionColumnSlots[i].x = 0x1a;
+    ai_ProductionColumnSlots[i].y = i * 0x45 + 0x10;
+    ai_ProductionColumnSlots[i].check = -1;
+    ai_ProductionColumnSlots[i].label = -1;
+    ai_ProductionColumnSlots[i].priceText = -1;
+    ai_ProductionColumnSlots[i].buyPriceText = -1;
+    ai_ProductionColumnSlots[i].obj28 = -1;
+    ai_ProductionColumnSlots[i].slider = -1;
+    ai_ProductionColumnSlots[i].win = -1;
+    ai_ProductionColumnSlots[i].stock = -1;
   }
   for (i = 0; i < 16; i++) {
     ai_ProdGoods[i].good = 0;
@@ -346,7 +346,7 @@ char *itoa(int, char *, int);
    has no room for a batch, 0xc0 when an input is short; ai_ScriptQuery 0x20 confirms, the order message type 4
    goes out with cm_SendLongMessage) and moves the marked members into it (sv_MoveToGroup); with none marked it
    selects the workers of the building's job of that goods. A right click clears the marks (or pops the window).
-   Then it collects the goods of the first room into ai_ProdColumns (new kinds only, at most 16), computes each
+   Then it collects the goods of the first room into ai_ProdColumns_arr (new kinds only, at most 16), computes each
    column's inputs, the amount the stock of inputs makes and the stock of the goods, shows the count and lays
    out the columns and the goods list; on the way out it saves the scroll position in bld->prodScroll */
 int ai_ProductionWindow(AIBLD *bld) {
@@ -381,7 +381,7 @@ int ai_ProductionWindow(AIBLD *bld) {
   ai_CampaignStep(0x1f, 0, 0, 0);
   win = d2_OpenForm(0, 0, "Handel\\Handel_PRODUKTION");
   d2_CentreViewWindows(win);
-  if (ai_BTypes[bld->type].kind == 0x1e)
+  if (ai_BTypesPtr[bld->type].kind == 0x1e)
     sv_OpenPlayerBar(bld, 2);
   else
     sv_OpenPlayerBar(bld, 0);
@@ -391,7 +391,7 @@ int ai_ProductionWindow(AIBLD *bld) {
   ncols = 0;
   d2_SetForm(win, 0);
   text = 0x70b;
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   if (type->kind == 0x13 || type->kind == 4 || type->kind == 0x10)
     text = 0x72f;
   else if (type->kind == 8 || type->kind == 0xe)
@@ -421,7 +421,7 @@ int ai_ProductionWindow(AIBLD *bld) {
         if (sv_MemberRows[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
-        if (d2_PointerObj != ai_ProdColumns[c].pic)
+        if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
           continue;
         if (!any) {
           /* nobody marked: select the workers of the building's job of this goods */
@@ -431,14 +431,14 @@ int ai_ProductionWindow(AIBLD *bld) {
             job = ai_Chars[sv_MemberRows[i].chr].job;
             if (job != 0 && job->kind == 4 && job->from == bld->id &&
                 (ai_Chars[sv_MemberRows[i].chr].flags1c8 & 0x800) == 0 &&
-                job->u.w.lo == ai_ProdColumns[c].good)
+                job->u.w.lo == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberRows[i].chr].selected = 1;
           }
           continue;
         }
         ok = 1;
-        g = &ai_Goods[ai_ProdColumns[c].good];
-        if (gm_FreeCapacity(store, ai_ProdColumns[c].good, g->batch) == 0) {
+        g = &ai_Goods[ai_ProdColumns_arr[c].good];
+        if (gm_FreeCapacity(store, ai_ProdColumns_arr[c].good, g->batch) == 0) {
           if (g->type == 0x25 || g->type == 0x17)
             sv_MessageBox(
                 (intptr_t)txt_Ptrs[TXT_M_HANDEL_PRODUKTION_KEIN_SLOT_FREI], 0);
@@ -464,10 +464,10 @@ int ai_ProductionWindow(AIBLD *bld) {
         }
         for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
              job = he_NextEvent())
-          if (job->u.w.lo == ai_ProdColumns[c].good)
+          if (job->u.w.lo == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0 &&
-            ai_ScriptQuery(0x20, bld, 0, ai_ProdColumns[c].good) == 1) {
+            ai_ScriptQuery(0x20, bld, 0, ai_ProdColumns_arr[c].good) == 1) {
           memset(&msg, 0, sizeof(msg));
           msg.type = 4;
           if (bld->owner != 0xffff)
@@ -475,8 +475,8 @@ int ai_ProductionWindow(AIBLD *bld) {
           else
             msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = bld->id;
-          msg.time = ai_Time;
-          msg.itemId = (unsigned short)ai_ProdColumns[c].good;
+          msg.time = ai_Time_rec;
+          msg.itemId = (unsigned short)ai_ProdColumns_arr[c].good;
           msg.nIds = 0;
           msg.reserved14 = 0;
           msg.flags = 1;
@@ -525,15 +525,15 @@ int ai_ProductionWindow(AIBLD *bld) {
         if (item->count > 1) {
           fresh = 1;
           for (k = 0; fresh && k < ncols; k++)
-            if (ai_ProdColumns[k].good == item->id)
+            if (ai_ProdColumns_arr[k].good == item->id)
               fresh = 0;
           if (fresh && ncols < 16)
-            ai_ProdColumns[ncols++].good = item->id;
+            ai_ProdColumns_arr[ncols++].good = item->id;
         }
         item = gm_QueryNext();
       } while (item != 0);
     }
-    for (c = 0, col = ai_ProdColumns; c < ncols; c++, col++) {
+    for (c = 0, col = ai_ProdColumns_arr; c < ncols; c++, col++) {
       col->maxAmount = 0x7fffffff;
       for (k = 0; k < 4; k++) {
         col->in[k] = ai_Goods[col->good].in[k];
@@ -582,7 +582,7 @@ int ai_ProductionWindow(AIBLD *bld) {
 struct AICHAR;
 struct D3VECTOR;
 
-/* 0x58c680, shows the ncols goods columns (ai_ProdColumns) of the resource window in the form win / its part form:
+/* 0x58c680, shows the ncols goods columns (ai_ProdColumns_arr) of the resource window in the form win / its part form:
    builds a column on first use (its child window 0xcd x 0x57 at (x, y), the frame 0x749, the goods picture 0x74a
    for column 0 else the goods' picture 0xdf + good, the input pictures, the amount window); marks each input by
    the goods list of the player's building (ai_PlayerBuilding, else ai_FallbackBuilding): 0x74d enough, 0x74e short,
@@ -610,99 +610,99 @@ void ai_UpdateResourceColumns(int win, int part, int ncols, int unused) {
   d2_SetForm(win, part);
   gm_BuildingGoodsList(bld, &list, 1);
   for (c = 0; c < ncols; c++) {
-    if (ai_ProdColumns[c].win < 0) {
-      ai_ProdColumns[c].win =
-          d2_CreateChildWindow(ai_ProdColumns[c].x, ai_ProdColumns[c].y, 0xcd,
+    if (ai_ProdColumns_arr[c].win < 0) {
+      ai_ProdColumns_arr[c].win =
+          d2_CreateChildWindow(ai_ProdColumns_arr[c].x, ai_ProdColumns_arr[c].y, 0xcd,
                                0x57, 0x10, d2_LastWindow);
-      d2_Wins[ai_ProdColumns[c].win].font = 0x54;
-      d2_WinOpenPic(0, 0, 0x749, ai_ProdColumns[c].win);
+      d2_Wins[ai_ProdColumns_arr[c].win].font = 0x54;
+      d2_WinOpenPic(0, 0, 0x749, ai_ProdColumns_arr[c].win);
       if (c == 0)
-        ai_ProdColumns[0].pic =
-            d2_WinOpenPic(0xd, 5, 0x74a, ai_ProdColumns[0].win);
+        ai_ProdColumns_arr[0].pic =
+            d2_WinOpenPic(0xd, 5, 0x74a, ai_ProdColumns_arr[0].win);
       else
-        ai_ProdColumns[c].pic = d2_WinOpenPic(
-            0xd, 5, ai_ProdColumns[c].good + 0xdf, ai_ProdColumns[c].win);
-      d2_Objs[ai_ProdColumns[c].pic].interactive = 1;
-      d2_Objs[ai_ProdColumns[c].pic].iconx = -1;
-      d2_Objs[ai_ProdColumns[c].pic].icony = -1;
+        ai_ProdColumns_arr[c].pic = d2_WinOpenPic(
+            0xd, 5, ai_ProdColumns_arr[c].good + 0xdf, ai_ProdColumns_arr[c].win);
+      d2_Objs[ai_ProdColumns_arr[c].pic].interactive = 1;
+      d2_Objs[ai_ProdColumns_arr[c].pic].iconx = -1;
+      d2_Objs[ai_ProdColumns_arr[c].pic].icony = -1;
       for (k = 0; k < 4; k++) {
-        if (ai_ProdColumns[c].in[k] != 0) {
-          ai_ProdColumns[c].inPics[k] = d2_WinOpenPicStyled(
-              k * 0x31 + 0x11, 0x3a, ai_ProdColumns[c].in[k] + 0xdf,
-              ai_ProdColumns[c].win, -2);
-          d2_Objs[ai_ProdColumns[c].inPics[k]].interactive = 1;
-          d2_Objs[ai_ProdColumns[c].inPics[k]].iconx = -1;
-          d2_Objs[ai_ProdColumns[c].inPics[k]].icony = -1;
+        if (ai_ProdColumns_arr[c].in[k] != 0) {
+          ai_ProdColumns_arr[c].inPics[k] = d2_WinOpenPicStyled(
+              k * 0x31 + 0x11, 0x3a, ai_ProdColumns_arr[c].in[k] + 0xdf,
+              ai_ProdColumns_arr[c].win, -2);
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].interactive = 1;
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].iconx = -1;
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icony = -1;
         }
       }
-      ai_ProdColumns[c].amountWin = d2_CreateChildWindow(
-          0x43, 4, 0x88, 0x32, 0x10, ai_ProdColumns[c].win);
-      d2_Wins[ai_ProdColumns[c].amountWin].font = 0x54;
+      ai_ProdColumns_arr[c].amountWin = d2_CreateChildWindow(
+          0x43, 4, 0x88, 0x32, 0x10, ai_ProdColumns_arr[c].win);
+      d2_Wins[ai_ProdColumns_arr[c].amountWin].font = 0x54;
     }
     worst = 0;
     for (k = 0; k < 4; k++) {
-      if (ai_ProdColumns[c].in[k] == 0)
+      if (ai_ProdColumns_arr[c].in[k] == 0)
         continue;
       for (j = 0; j < list.count; j++)
-        if (list.item[j] == ai_ProdColumns[c].in[k])
+        if (list.item[j] == ai_ProdColumns_arr[c].in[k])
           break;
       if (j >= list.count) {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74f;
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74f;
         worst = 2;
-      } else if (list.amount[j] < ai_Goods[ai_ProdColumns[c].good].need[k]) {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74e;
+      } else if (list.amount[j] < ai_Goods[ai_ProdColumns_arr[c].good].need[k]) {
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74e;
         if (worst <= 1)
           worst = 1;
       } else {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74d;
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74d;
       }
     }
-    d2_Objs[ai_ProdColumns[c].pic].icon = worst + 0x750;
+    d2_Objs[ai_ProdColumns_arr[c].pic].icon = worst + 0x750;
     if (c == 0) {
       job = he_FindEvent(2, 0, 9, 3, bld->id);
     } else {
       for (job = he_FindEvent(2, 0, 8, 3, bld->id); job != 0;
            job = he_NextEvent())
-        if (job->u.w.lo == ai_ProdColumns[c].good)
+        if (job->u.w.lo == ai_ProdColumns_arr[c].good)
           break;
     }
     if (job != 0 && (job->words14[0] != 0 || job->words14[1] != 0)) {
-      if (ai_ProdColumns[c].bar < 0)
-        ai_ProdColumns[c].bar =
-            d2_WinOpenPic(0xd, 5, 0x4fd, ai_ProdColumns[c].win);
+      if (ai_ProdColumns_arr[c].bar < 0)
+        ai_ProdColumns_arr[c].bar =
+            d2_WinOpenPic(0xd, 5, 0x4fd, ai_ProdColumns_arr[c].win);
       amount = job->words14[1] + job->words14[0];
       total = (float)gm_MinutesBetween(&job->start, &job->end);
-      d2_Objs[ai_ProdColumns[c].pic].fillFraction =
-          (float)gm_MinutesBetween(&job->start, &ai_Time) / total;
+      d2_Objs[ai_ProdColumns_arr[c].pic].fillFraction =
+          (float)gm_MinutesBetween(&job->start, &ai_Time_rec) / total;
     } else {
-      if (ai_ProdColumns[c].bar != -1) {
-        d2_RemoveObj(ai_ProdColumns[c].bar);
-        ai_ProdColumns[c].bar = -1;
+      if (ai_ProdColumns_arr[c].bar != -1) {
+        d2_RemoveObj(ai_ProdColumns_arr[c].bar);
+        ai_ProdColumns_arr[c].bar = -1;
       }
-      if (ai_ProdColumns[c].pic != -1)
-        d2_Objs[ai_ProdColumns[c].pic].fillFraction = 0;
+      if (ai_ProdColumns_arr[c].pic != -1)
+        d2_Objs[ai_ProdColumns_arr[c].pic].fillFraction = 0;
       amount = 0;
     }
     if (c == 0) {
-      d2_LastWindow = ai_ProdColumns[0].amountWin;
+      d2_LastWindow = ai_ProdColumns_arr[0].amountWin;
       io_PrintText(TXT_M_HANDEL_ROHSTOFF_SUCHEN_TEXT, amount, 0x51e);
     } else {
-      d2_LastWindow = ai_ProdColumns[c].amountWin;
+      d2_LastWindow = ai_ProdColumns_arr[c].amountWin;
       io_PrintText(TXT_M_HANDEL_ROHSTOFF_SUCHEN_TEXT + 1, amount, 0x51e,
-                   ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                   ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     }
     d2_SetForm(win, part);
   }
   for (; c < 16; c++) {
-    if (ai_ProdColumns[c].win >= 0) {
-      ai_ProdColumns[c].selected = -1;
-      d2_RemoveObj(ai_ProdColumns[c].win);
-      ai_ProdColumns[c].win = -1;
-      ai_ProdColumns[c].pic = -1;
-      ai_ProdColumns[c].bar = -1;
+    if (ai_ProdColumns_arr[c].win >= 0) {
+      ai_ProdColumns_arr[c].selected = -1;
+      d2_RemoveObj(ai_ProdColumns_arr[c].win);
+      ai_ProdColumns_arr[c].win = -1;
+      ai_ProdColumns_arr[c].pic = -1;
+      ai_ProdColumns_arr[c].bar = -1;
       for (k = 0; k < 4; k++)
-        ai_ProdColumns[c].inPics[k] = -1;
-      ai_ProdColumns[c].amountWin = -1;
+        ai_ProdColumns_arr[c].inPics[k] = -1;
+      ai_ProdColumns_arr[c].amountWin = -1;
     }
   }
 }
@@ -712,9 +712,9 @@ int d2_CountPointerItems();
 void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
                      unsigned char side, AIBLD *bld);
 
-/* 0x58cc10, shows the ncols goods columns (ai_ProdColumns) of the production window in the form win / its part form,
+/* 0x58cc10, shows the ncols goods columns (ai_ProdColumns_arr) of the production window in the form win / its part form,
    for the player's building (ai_PlayerBuilding, else ai_FallbackBuilding): marks in each column the input picked
-   (ai_ProdSelectedInput, LCPRODCOL.selected); builds a column on first use (the frame 0x74c, the goods picture,
+   (ai_ProductionSelectedInput_val, LCPRODCOL.selected); builds a column on first use (the frame 0x74c, the goods picture,
    the input pictures with the amount each run takes as their caption, the amount window); marks each input by the
    building's goods list (0x74d enough, 0x74e short, 0x74f none; the column picture's icon 0x750 + the worst) and
    keeps how much of the picked input is missing; shows the running job of the goods (production job 4, else the
@@ -749,93 +749,93 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
   d2_SetForm(win, part);
   gm_BuildingGoodsList(bld, &list, 1);
   for (c = 0; c < ncols; c++) {
-    ai_ProdColumns[c].selected = -1;
-    if (ai_ProdSelectedInput != 0)
+    ai_ProdColumns_arr[c].selected = -1;
+    if (ai_ProductionSelectedInput_val != 0)
       for (k = 0; k < 4; k++)
-        if (ai_ProdColumns[c].in[k] == ai_ProdSelectedInput)
-          ai_ProdColumns[c].selected = k;
+        if (ai_ProdColumns_arr[c].in[k] == ai_ProductionSelectedInput_val)
+          ai_ProdColumns_arr[c].selected = k;
   }
   for (c = 0; c < ncols; c++) {
     missing = 0;
-    if (ai_ProdColumns[c].win < 0) {
-      ai_ProdColumns[c].win =
-          d2_CreateChildWindow(ai_ProdColumns[c].x, ai_ProdColumns[c].y, 0xcd,
+    if (ai_ProdColumns_arr[c].win < 0) {
+      ai_ProdColumns_arr[c].win =
+          d2_CreateChildWindow(ai_ProdColumns_arr[c].x, ai_ProdColumns_arr[c].y, 0xcd,
                                0x57, 0x10, d2_LastWindow);
-      d2_Wins[ai_ProdColumns[c].win].font = 0x54;
+      d2_Wins[ai_ProdColumns_arr[c].win].font = 0x54;
       /* @original the frame picture by the building class with the same picture in both arms: VC6
          merges the arms and drops the compare, but keeps the read of cls (mov ecx,[cls] before the
          call) and its slot; the class compared is not in the code (0x1e is a guess) */
       if (cls == 0x1e)
-        d2_WinOpenPic(0, 0, 0x74c, ai_ProdColumns[c].win);
+        d2_WinOpenPic(0, 0, 0x74c, ai_ProdColumns_arr[c].win);
       else
-        d2_WinOpenPic(0, 0, 0x74c, ai_ProdColumns[c].win);
-      ai_ProdColumns[c].pic = d2_WinOpenPic(
-          0xd, 5, ai_ProdColumns[c].good + 0xdf, ai_ProdColumns[c].win);
-      d2_Objs[ai_ProdColumns[c].pic].interactive = 1;
-      d2_Objs[ai_ProdColumns[c].pic].iconx = -1;
-      d2_Objs[ai_ProdColumns[c].pic].icony = -1;
+        d2_WinOpenPic(0, 0, 0x74c, ai_ProdColumns_arr[c].win);
+      ai_ProdColumns_arr[c].pic = d2_WinOpenPic(
+          0xd, 5, ai_ProdColumns_arr[c].good + 0xdf, ai_ProdColumns_arr[c].win);
+      d2_Objs[ai_ProdColumns_arr[c].pic].interactive = 1;
+      d2_Objs[ai_ProdColumns_arr[c].pic].iconx = -1;
+      d2_Objs[ai_ProdColumns_arr[c].pic].icony = -1;
       for (k = 0; k < 4; k++) {
-        if (ai_ProdColumns[c].in[k] != 0) {
-          ai_ProdColumns[c].inPics[k] = d2_WinOpenPicStyled(
-              k * 0x31 + 0x11, 0x3a, ai_ProdColumns[c].in[k] + 0xdf,
-              ai_ProdColumns[c].win, -2);
-          d2_Objs[ai_ProdColumns[c].inPics[k]].interactive = 1;
-          d2_SetObjFont(ai_ProdColumns[c].inPics[k], 0x54);
-          itoa(ai_Goods[ai_ProdColumns[c].good].need[k], buf, 10);
-          d2_SetCaption(ai_ProdColumns[c].inPics[k], buf);
-          d2_Objs[ai_ProdColumns[c].inPics[k]].captionX = -8;
-          d2_Objs[ai_ProdColumns[c].inPics[k]].captionY = 6;
-          d2_Objs[ai_ProdColumns[c].inPics[k]].iconx = -1;
-          d2_Objs[ai_ProdColumns[c].inPics[k]].icony = -1;
+        if (ai_ProdColumns_arr[c].in[k] != 0) {
+          ai_ProdColumns_arr[c].inPics[k] = d2_WinOpenPicStyled(
+              k * 0x31 + 0x11, 0x3a, ai_ProdColumns_arr[c].in[k] + 0xdf,
+              ai_ProdColumns_arr[c].win, -2);
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].interactive = 1;
+          d2_SetObjFont(ai_ProdColumns_arr[c].inPics[k], 0x54);
+          itoa(ai_Goods[ai_ProdColumns_arr[c].good].need[k], buf, 10);
+          d2_SetCaption(ai_ProdColumns_arr[c].inPics[k], buf);
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].captionX = -8;
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].captionY = 6;
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].iconx = -1;
+          d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icony = -1;
         }
       }
-      ai_ProdColumns[c].amountWin = d2_CreateChildWindow(
-          0x43, 4, 0x88, 0x32, 0x10, ai_ProdColumns[c].win);
-      d2_Wins[ai_ProdColumns[c].amountWin].font = 0x54;
+      ai_ProdColumns_arr[c].amountWin = d2_CreateChildWindow(
+          0x43, 4, 0x88, 0x32, 0x10, ai_ProdColumns_arr[c].win);
+      d2_Wins[ai_ProdColumns_arr[c].amountWin].font = 0x54;
     }
     worst = 0;
     for (k = 0; k < 4; k++) {
-      if (ai_ProdColumns[c].in[k] == 0)
+      if (ai_ProdColumns_arr[c].in[k] == 0)
         continue;
       for (j = 0; j < list.count; j++)
-        if (list.item[j] == ai_ProdColumns[c].in[k])
+        if (list.item[j] == ai_ProdColumns_arr[c].in[k])
           break;
       if (j >= list.count) {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74f;
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74f;
         worst = 2;
-        if (ai_ProdColumns[c].selected == k)
-          missing = ai_Goods[ai_ProdColumns[c].good].need[k];
-      } else if (list.amount[j] < ai_Goods[ai_ProdColumns[c].good].need[k]) {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74e;
+        if (ai_ProdColumns_arr[c].selected == k)
+          missing = ai_Goods[ai_ProdColumns_arr[c].good].need[k];
+      } else if (list.amount[j] < ai_Goods[ai_ProdColumns_arr[c].good].need[k]) {
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74e;
         if (worst <= 1)
           worst = 1;
-        missing = ai_Goods[ai_ProdColumns[c].good].need[k] - list.amount[j];
+        missing = ai_Goods[ai_ProdColumns_arr[c].good].need[k] - list.amount[j];
       } else {
-        d2_Objs[ai_ProdColumns[c].inPics[k]].icon = 0x74d;
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].icon = 0x74d;
       }
     }
-    d2_Objs[ai_ProdColumns[c].pic].icon = worst + 0x750;
+    d2_Objs[ai_ProdColumns_arr[c].pic].icon = worst + 0x750;
     for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
          job = he_NextEvent())
-      if (job->u.w.lo == ai_ProdColumns[c].good)
+      if (job->u.w.lo == ai_ProdColumns_arr[c].good)
         break;
     if (job == 0)
       for (job = he_FindEvent(2, 0, 3, 3, bld->id); job != 0;
            job = he_NextEvent())
-        if (job->u.w.lo == ai_ProdColumns[c].good)
+        if (job->u.w.lo == ai_ProdColumns_arr[c].good)
           break;
     if (job == 0 || (job->words14[0] == 0 && job->words14[1] == 0)) {
-      if (ai_ProdColumns[c].bar != -1) {
-        d2_RemoveObj(ai_ProdColumns[c].bar);
-        ai_ProdColumns[c].bar = -1;
+      if (ai_ProdColumns_arr[c].bar != -1) {
+        d2_RemoveObj(ai_ProdColumns_arr[c].bar);
+        ai_ProdColumns_arr[c].bar = -1;
       }
-      if (ai_ProdColumns[c].pic != -1)
-        d2_Objs[ai_ProdColumns[c].pic].fillFraction = 0;
+      if (ai_ProdColumns_arr[c].pic != -1)
+        d2_Objs[ai_ProdColumns_arr[c].pic].fillFraction = 0;
       amount = 0;
     } else {
       pic = 0;
-      season = gm_ClockSeason(&ai_Time);
-      hour = ai_Time.hour;
+      season = gm_ClockSeason(&ai_Time_rec);
+      hour = ai_Time_rec.hour;
       if ((float)hour >= gm_DayStartHours[season] &&
           (float)hour < gm_DayEndHours[season] && job->kind == 4 &&
           job->argc8 == 0)
@@ -844,141 +844,141 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         pic = 0x50b;
       else if (job->kind == 3)
         pic = 0x50c;
-      if (ai_ProdColumns[c].bar >= 0 &&
-          d2_Objs[ai_ProdColumns[c].bar].pic != pic) {
-        d2_RemoveObj(ai_ProdColumns[c].bar);
-        ai_ProdColumns[c].bar = -1;
+      if (ai_ProdColumns_arr[c].bar >= 0 &&
+          d2_Objs[ai_ProdColumns_arr[c].bar].pic != pic) {
+        d2_RemoveObj(ai_ProdColumns_arr[c].bar);
+        ai_ProdColumns_arr[c].bar = -1;
       }
-      if (ai_ProdColumns[c].bar < 0)
-        ai_ProdColumns[c].bar =
-            d2_WinOpenPic(0xd, 5, pic, ai_ProdColumns[c].win);
+      if (ai_ProdColumns_arr[c].bar < 0)
+        ai_ProdColumns_arr[c].bar =
+            d2_WinOpenPic(0xd, 5, pic, ai_ProdColumns_arr[c].win);
       amount = job->words14[1] + job->words14[0];
       if (job->kind == 4)
-        d2_Objs[ai_ProdColumns[c].pic].fillFraction =
+        d2_Objs[ai_ProdColumns_arr[c].pic].fillFraction =
             (float)(1.0 - job->prodLeft / job->prodWork);
       else if (job->kind == 3)
-        d2_Objs[ai_ProdColumns[c].pic].fillFraction =
+        d2_Objs[ai_ProdColumns_arr[c].pic].fillFraction =
             (float)(1.0 - job->incomeAmount / job->incomeAmountF);
     }
     for (k = 0; k < 4; k++)
-      if (ai_ProdColumns[c].in[k] != 0)
-        d2_Objs[ai_ProdColumns[c].inPics[k]].highlighted = 0;
-    if (ai_ProdColumns[c].selected < 0) {
-      d2_LastWindow = ai_ProdColumns[c].amountWin;
+      if (ai_ProdColumns_arr[c].in[k] != 0)
+        d2_Objs[ai_ProdColumns_arr[c].inPics[k]].highlighted = 0;
+    if (ai_ProdColumns_arr[c].selected < 0) {
+      d2_LastWindow = ai_ProdColumns_arr[c].amountWin;
       if (mode == 0)
         io_PrintText((intptr_t)"$C %i %ii %1s$A %1S", amount, 0x51e,
                      TXT_M_HANDEL_PRODUKTION_ARBEITER_PRODUZIEREN,
-                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                     ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else if (mode == 1)
         io_PrintText((intptr_t)"$C %i %ii %1s$A %1S ab", amount, 0x51e,
                      TXT_M_HANDEL_PRODUKTION_ARBEITER_ABBAUEN,
-                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                     ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText((intptr_t)"$C %i %ii %s zu$A %1S", amount, 0x51e,
                      TXT_M_HANDEL_PRODUKTION_ARBEITER_VEREDELN,
-                     ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                     ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     } else if (missing != 0) {
-      d2_Objs[ai_ProdColumns[c].inPics[ai_ProdColumns[c].selected]]
+      d2_Objs[ai_ProdColumns_arr[c].inPics[ai_ProdColumns_arr[c].selected]]
           .highlighted = 1;
-      d2_LastWindow = ai_ProdColumns[c].amountWin;
-      if (ai_Goods[ai_ProdColumns[c].good].batch == 1) {
+      d2_LastWindow = ai_ProdColumns_arr[c].amountWin;
+      if (ai_Goods[ai_ProdColumns_arr[c].good].batch == 1) {
         switch (ls_GetLanguage()) {
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_ProdColumns[c].good * 2 + 0x9a8,
-                       ai_Goods[ai_ProdColumns[c].good].batch);
+                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
       } else {
         switch (ls_GetLanguage()) {
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_ProdColumns[c].good * 2 + 0x9a8,
-                       ai_Goods[ai_ProdColumns[c].good].batch);
+                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
       }
-      if (ai_ProdColumns[c].need[ai_ProdColumns[c].selected] == 1)
+      if (ai_ProdColumns_arr[c].need[ai_ProdColumns_arr[c].selected] == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 3, 1,
-                     ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
+                     ai_ProdColumns_arr[c].in[ai_ProdColumns_arr[c].selected] * 2 +
                          TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 4,
-                     ai_ProdColumns[c].need[ai_ProdColumns[c].selected],
-                     ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
+                     ai_ProdColumns_arr[c].need[ai_ProdColumns_arr[c].selected],
+                     ai_ProdColumns_arr[c].in[ai_ProdColumns_arr[c].selected] * 2 +
                          TXT_OBJ_KEIN_OBJEKT_NAME);
       if (missing == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 5);
       else
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 6, missing);
     } else {
-      d2_Objs[ai_ProdColumns[c].inPics[ai_ProdColumns[c].selected]]
+      d2_Objs[ai_ProdColumns_arr[c].inPics[ai_ProdColumns_arr[c].selected]]
           .highlighted = 1;
-      d2_LastWindow = ai_ProdColumns[c].amountWin;
-      if (ai_Goods[ai_ProdColumns[c].good].batch == 1) {
+      d2_LastWindow = ai_ProdColumns_arr[c].amountWin;
+      if (ai_Goods[ai_ProdColumns_arr[c].good].batch == 1) {
         switch (ls_GetLanguage()) {
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_ProdColumns[c].good * 2 + 0x9a8,
-                       ai_Goods[ai_ProdColumns[c].good].batch);
+                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
       } else {
         switch (ls_GetLanguage()) {
         case 0:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_Goods[ai_ProdColumns[c].good].batch,
-                       ai_ProdColumns[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_ProdColumns[c].good * 2 + 0x9a8,
-                       ai_Goods[ai_ProdColumns[c].good].batch);
+                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
       }
-      if (ai_ProdColumns[c].need[ai_ProdColumns[c].selected] == 1)
+      if (ai_ProdColumns_arr[c].need[ai_ProdColumns_arr[c].selected] == 1)
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 3, 1,
-                     ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
+                     ai_ProdColumns_arr[c].in[ai_ProdColumns_arr[c].selected] * 2 +
                          TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 4,
-                     ai_ProdColumns[c].need[ai_ProdColumns[c].selected],
-                     ai_ProdColumns[c].in[ai_ProdColumns[c].selected] * 2 +
+                     ai_ProdColumns_arr[c].need[ai_ProdColumns_arr[c].selected],
+                     ai_ProdColumns_arr[c].in[ai_ProdColumns_arr[c].selected] * 2 +
                          TXT_OBJ_KEIN_OBJEKT_NAME);
     }
     d2_SetForm(win, part);
   }
   for (; c < 16; c++) {
-    if (ai_ProdColumns[c].win >= 0) {
-      ai_ProdColumns[c].selected = -1;
-      d2_RemoveObj(ai_ProdColumns[c].win);
-      ai_ProdColumns[c].win = -1;
-      ai_ProdColumns[c].pic = -1;
-      ai_ProdColumns[c].bar = -1;
+    if (ai_ProdColumns_arr[c].win >= 0) {
+      ai_ProdColumns_arr[c].selected = -1;
+      d2_RemoveObj(ai_ProdColumns_arr[c].win);
+      ai_ProdColumns_arr[c].win = -1;
+      ai_ProdColumns_arr[c].pic = -1;
+      ai_ProdColumns_arr[c].bar = -1;
       for (k = 0; k < 4; k++)
-        ai_ProdColumns[c].inPics[k] = -1;
-      ai_ProdColumns[c].amountWin = -1;
+        ai_ProdColumns_arr[c].inPics[k] = -1;
+      ai_ProdColumns_arr[c].amountWin = -1;
     }
   }
 }
 /* 0x58d720, fills the goods grids of the production window from the store of the building bld: the rows open by
-   the store's levels (AIOBJ.lvl1c: the four rows of ai_ProdRows, lvl1d: the two of ai_ProdRows2); each goods of the
+   the store's levels (AIOBJ.lvl1c: the four rows of ai_ProductionRows, lvl1d: the two of ai_ProdRows2); each goods of the
    store (gm_Query 1, 5) gets its slot or the first free one, in ai_ProdGoods (the types 0x17 / 0x25; a building of
    class 2 only 0x17) or ai_ProdGoods2, with its reserved part, amount and stock; slots whose goods left the store
    are cleared. A left click (with the permission 0x200, nothing on the pointer) on a slot's reserve button cycles
@@ -996,7 +996,7 @@ int ai_UpdateProdGoodsList(AIBLD *bld, AIOBJ *store) {
 
   value = gm_BuildingClass(bld->type);
   for (i = 0; i < 4; i++)
-    ai_ProdRows[i].slots = rows[store->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[store->lvl1c][i];
   for (i = 0; i < 2; i++)
     ai_ProdRows2[i].slots = rows2[store->lvl1d][i];
   for (item = gm_Query(store->list, 1, 5); item != 0; item = gm_QueryNext()) {
@@ -1115,19 +1115,19 @@ void ai_LayoutProdGoodsList(int view, int part, int pointer, AIBLD *bld) {
   width = win->w;
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++)
-    if (ai_ProdRows[i].title == -1)
-      ai_ProdRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
+    if (ai_ProductionRows[i].title == -1)
+      ai_ProductionRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
   d2_SetForm(view, part);
   for (i = 0; i < 2; i++)
     if (ai_ProdRows2[i].title == -1)
       ai_ProdRows2[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown != ai_ProdRows[i].slots)
-      d2_SetObjPic(ai_ProdRows[i].title, ai_ProdRows[i].slots + 0x741);
-    ai_ProdRows[i].shown = ai_ProdRows[i].slots;
-    if (ai_ProdRows[i].slots >= 2) {
-      ai_ProdRows[i].x = (width - d2_Pics[ai_ProdRows[i].slots + 0x741].w) >> 1;
-      ai_ProdRows[i].y = (d2_Pics[0x743].h + 0x16) * i;
+    if (ai_ProductionRows[i].shown != ai_ProductionRows[i].slots)
+      d2_SetObjPic(ai_ProductionRows[i].title, ai_ProductionRows[i].slots + 0x741);
+    ai_ProductionRows[i].shown = ai_ProductionRows[i].slots;
+    if (ai_ProductionRows[i].slots >= 2) {
+      ai_ProductionRows[i].x = (width - d2_Pics[ai_ProductionRows[i].slots + 0x741].w) >> 1;
+      ai_ProductionRows[i].y = (d2_Pics[0x743].h + 0x16) * i;
     }
   }
   for (i = 0; i < 2; i++) {
@@ -1142,25 +1142,25 @@ void ai_LayoutProdGoodsList(int view, int part, int pointer, AIBLD *bld) {
   }
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown >= 2) {
-      d2_Objs[ai_ProdRows[i].title].disabled = 0;
-      d2_MoveObj(ai_ProdRows[i].x + win->x, ai_ProdRows[i].y + win->y,
-                 ai_ProdRows[i].title);
+    if (ai_ProductionRows[i].shown >= 2) {
+      d2_Objs[ai_ProductionRows[i].title].disabled = 0;
+      d2_MoveObj(ai_ProductionRows[i].x + win->x, ai_ProductionRows[i].y + win->y,
+                 ai_ProductionRows[i].title);
     } else {
-      d2_Objs[ai_ProdRows[i].title].disabled = 1;
+      d2_Objs[ai_ProductionRows[i].title].disabled = 1;
     }
   }
   n = 0;
   row = 0;
   for (k = 0; k < 16; k++) {
-    if (++n > ai_ProdRows[row].shown) {
+    if (++n > ai_ProductionRows[row].shown) {
       n = 1;
       do
         row++;
-      while (ai_ProdRows[row].shown < 1);
+      while (ai_ProductionRows[row].shown < 1);
     }
-    ai_ProdGoods[k].x = ai_ProdRows[row].x + n * 0x44 - 0x44;
-    ai_ProdGoods[k].y = ai_ProdRows[row].y;
+    ai_ProdGoods[k].x = ai_ProductionRows[row].x + n * 0x44 - 0x44;
+    ai_ProdGoods[k].y = ai_ProductionRows[row].y;
     ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 2, bld);
   }
   d2_SetForm(view, part);
@@ -1203,7 +1203,7 @@ void ai_LayoutProdGoodsList(int view, int part, int pointer, AIBLD *bld) {
 }
 
 /* 0x58e130, fills the goods grid of the transport (market) window from the market object market for the stall:
-   the stall's level (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProdRows; each goods of the market
+   the stall's level (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the market
    (gm_Query 1, 5) keeps its slot in ai_ProdGoods (its amount cleared) or gets the first free one (the goods, its
    reserved part, amount and stock 0); then every slot takes the amount and stock of its goods in the stall.
    Returns 1 when a slot's check box (an object of type 0x41) is set, as ai_UpdateProdGoodsList does */
@@ -1218,7 +1218,7 @@ int ai_UpdateMarketGoodsList(AIOBJ *stall, AIOBJ *market) {
   int i;
 
   for (i = 0; i < 4; i++)
-    ai_ProdRows[i].slots = rows[stall->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[stall->lvl1c][i];
   for (item = gm_Query(market->list, 1, 5); item != 0; item = gm_QueryNext()) {
     for (i = 0; i < 16; i++)
       if (ai_ProdGoods[i].good == item->id)
@@ -1269,38 +1269,38 @@ void ai_LayoutMarketGoodsList(int view, int part, int pointer, AIBLD *bld) {
   width = win->w;
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++)
-    if (ai_ProdRows[i].title == -1)
-      ai_ProdRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
+    if (ai_ProductionRows[i].title == -1)
+      ai_ProductionRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown != ai_ProdRows[i].slots)
-      d2_SetObjPic(ai_ProdRows[i].title, ai_ProdRows[i].slots + 0x741);
-    ai_ProdRows[i].shown = ai_ProdRows[i].slots;
-    if (ai_ProdRows[i].slots >= 2) {
-      ai_ProdRows[i].x = (width - d2_Pics[ai_ProdRows[i].slots + 0x741].w) >> 1;
-      ai_ProdRows[i].y = (d2_Pics[0x743].h + 0x1c) * i;
+    if (ai_ProductionRows[i].shown != ai_ProductionRows[i].slots)
+      d2_SetObjPic(ai_ProductionRows[i].title, ai_ProductionRows[i].slots + 0x741);
+    ai_ProductionRows[i].shown = ai_ProductionRows[i].slots;
+    if (ai_ProductionRows[i].slots >= 2) {
+      ai_ProductionRows[i].x = (width - d2_Pics[ai_ProductionRows[i].slots + 0x741].w) >> 1;
+      ai_ProductionRows[i].y = (d2_Pics[0x743].h + 0x1c) * i;
     }
   }
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown >= 2) {
-      d2_Objs[ai_ProdRows[i].title].disabled = 0;
-      d2_MoveObj(ai_ProdRows[i].x + win->x, ai_ProdRows[i].y + win->y,
-                 ai_ProdRows[i].title);
+    if (ai_ProductionRows[i].shown >= 2) {
+      d2_Objs[ai_ProductionRows[i].title].disabled = 0;
+      d2_MoveObj(ai_ProductionRows[i].x + win->x, ai_ProductionRows[i].y + win->y,
+                 ai_ProductionRows[i].title);
     } else {
-      d2_Objs[ai_ProdRows[i].title].disabled = 1;
+      d2_Objs[ai_ProductionRows[i].title].disabled = 1;
     }
   }
   n = 0;
   row = 0;
   for (k = 0; k < 16; k++) {
-    if (++n > ai_ProdRows[row].shown) {
+    if (++n > ai_ProductionRows[row].shown) {
       n = 1;
       do
         row++;
-      while (ai_ProdRows[row].shown < 1);
+      while (ai_ProductionRows[row].shown < 1);
     }
-    ai_ProdGoods[k].x = ai_ProdRows[row].x + n * 0x44 - 0x44;
-    ai_ProdGoods[k].y = ai_ProdRows[row].y;
+    ai_ProdGoods[k].x = ai_ProductionRows[row].x + n * 0x44 - 0x44;
+    ai_ProdGoods[k].y = ai_ProductionRows[row].y;
     ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 3, bld);
   }
   if (pointer) {
@@ -1364,7 +1364,7 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
             d2_WinOpenPic(slot->x + 0xf, slot->y + 0x3a, 0x746, d2_LastWindow);
     }
     if (side & 2) {
-      bt = &ai_BTypes[bld->type];
+      bt = &ai_BTypesPtr[bld->type];
       gm_FormatAmount(
           (int)(bld->type == 0x47
                     ? gm_GoodsPrice(slot->good, (unsigned char)bld->playerSlot)
@@ -1489,7 +1489,7 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
 }
 
 /* 0x58ee30, fills the goods grid of the store window from the store store of the building bld: the store's level
-   (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProdRows; each goods of the store (gm_Query 1, 5) keeps its
+   (AIOBJ.lvl1c) opens the slots of the four rows of ai_ProductionRows; each goods of the store (gm_Query 1, 5) keeps its
    slot in ai_ProdGoods (its amount refreshed) or gets the first free one; a market stall (0x1db / 0x1dc) takes
    only goods the player of bld (AIBLD.playerSlot) holds (gm_FindGoods). Then every slot takes its reserved part,
    amount and stock (a stall: amount and stock of the goods the player holds), or is cleared when its goods left
@@ -1508,7 +1508,7 @@ int ai_UpdateStoreGoods(AIBLD *bld, AIOBJ *store) {
   int i;
 
   for (i = 0; i < 4; i++)
-    ai_ProdRows[i].slots = rows[store->lvl1c][i];
+    ai_ProductionRows[i].slots = rows[store->lvl1c][i];
   for (item = gm_Query(store->list, 1, 5); item != 0; item = gm_QueryNext()) {
     for (i = 0; i < 16; i++)
       if (ai_ProdGoods[i].good == item->id)
@@ -1570,7 +1570,7 @@ int ai_UpdateStoreGoods(AIBLD *bld, AIOBJ *store) {
       any = 1;
   return any;
 }
-/* 0x58f290, lays out the first goods grid (ai_ProdRows / ai_ProdGoods) of the transport / storage / equip windows
+/* 0x58f290, lays out the first goods grid (ai_ProductionRows / ai_ProdGoods) of the transport / storage / equip windows
    in the part form of the view, as ai_LayoutProdGoodsList does for the production window but with the rows
    (the picture 0x743's height + 0x23) apart and the slots' side by the object obj: 0x1db (1), 0x1dc (2), else 3;
    with pointer set it puts the checked goods of both grids on the mouse pointer */
@@ -1587,38 +1587,38 @@ void ai_LayoutStoreGoods(int view, int part, int pointer, AIBLD *bld,
   width = win->w;
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++)
-    if (ai_ProdRows[i].title == -1)
-      ai_ProdRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
+    if (ai_ProductionRows[i].title == -1)
+      ai_ProductionRows[i].title = d2_WinOpenPic(0, 0, 0x743, d2_LastWindow);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown != ai_ProdRows[i].slots)
-      d2_SetObjPic(ai_ProdRows[i].title, ai_ProdRows[i].slots + 0x741);
-    ai_ProdRows[i].shown = ai_ProdRows[i].slots;
-    if (ai_ProdRows[i].slots >= 2) {
-      ai_ProdRows[i].x = (width - d2_Pics[ai_ProdRows[i].slots + 0x741].w) >> 1;
-      ai_ProdRows[i].y = (d2_Pics[0x743].h + 0x23) * i;
+    if (ai_ProductionRows[i].shown != ai_ProductionRows[i].slots)
+      d2_SetObjPic(ai_ProductionRows[i].title, ai_ProductionRows[i].slots + 0x741);
+    ai_ProductionRows[i].shown = ai_ProductionRows[i].slots;
+    if (ai_ProductionRows[i].slots >= 2) {
+      ai_ProductionRows[i].x = (width - d2_Pics[ai_ProductionRows[i].slots + 0x741].w) >> 1;
+      ai_ProductionRows[i].y = (d2_Pics[0x743].h + 0x23) * i;
     }
   }
   d2_SetForm(view, part);
   for (i = 0; i < 4; i++) {
-    if (ai_ProdRows[i].shown >= 2) {
-      d2_Objs[ai_ProdRows[i].title].disabled = 0;
-      d2_MoveObj(ai_ProdRows[i].x + win->x, ai_ProdRows[i].y + win->y,
-                 ai_ProdRows[i].title);
+    if (ai_ProductionRows[i].shown >= 2) {
+      d2_Objs[ai_ProductionRows[i].title].disabled = 0;
+      d2_MoveObj(ai_ProductionRows[i].x + win->x, ai_ProductionRows[i].y + win->y,
+                 ai_ProductionRows[i].title);
     } else {
-      d2_Objs[ai_ProdRows[i].title].disabled = 1;
+      d2_Objs[ai_ProductionRows[i].title].disabled = 1;
     }
   }
   n = 0;
   row = 0;
   for (k = 0; k < 16; k++) {
-    if (++n > ai_ProdRows[row].shown) {
+    if (++n > ai_ProductionRows[row].shown) {
       n = 1;
       do
         row++;
-      while (ai_ProdRows[row].shown < 1);
+      while (ai_ProductionRows[row].shown < 1);
     }
-    ai_ProdGoods[k].x = ai_ProdRows[row].x + n * 0x44 - 0x44;
-    ai_ProdGoods[k].y = ai_ProdRows[row].y;
+    ai_ProdGoods[k].x = ai_ProductionRows[row].x + n * 0x44 - 0x44;
+    ai_ProdGoods[k].y = ai_ProductionRows[row].y;
     if (obj->type == 0x1db)
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 1, bld);
     else if (obj->type == 0x1dc)
@@ -1711,7 +1711,7 @@ struct D3VECTOR;
 /* 0x58f6a0, the placement-candidate filter (250 B, a d3_ForEachObject callback found through the pointer in
    0x58f7a0): obj passes when its name (or its name + 1) starts with the prefix (case-insensitive; "bk_" when the
    prefix is 0); it is dropped when a building of the build query (gm_BuildQuery (1, 6) .. gm_BuildNext) stands
-   within 100.0 of it; otherwise it is appended to ai_BauplatzList (count ai_BauplatzCount); always returns 1 */
+   within 100.0 of it; otherwise it is appended to ai_BauplatzLstPtr (count ai_BauplatzCount); always returns 1 */
 char ai_BauplatzFilter(D3OBJECT *obj, void *ctx) {
   char *prefix = ctx;
   AIBLD *b;
@@ -1737,13 +1737,13 @@ char ai_BauplatzFilter(D3OBJECT *obj, void *ctx) {
         return 1;
     }
   }
-  ai_BauplatzList[ai_BauplatzCount] = obj;
+  ai_BauplatzLstPtr[ai_BauplatzCount] = obj;
   ai_BauplatzCount++;
   return 1;
 }
 
 /* 0x58f7a0, collects the build sites of a building kind: d3_ForEachObject (the default scene, mask 0x180) with the
-   filter ai_BauplatzFilter puts the objects named with prefix into list (ai_BauplatzList, count ai_BauplatzCount);
+   filter ai_BauplatzFilter puts the objects named with prefix into list (ai_BauplatzLstPtr, count ai_BauplatzCount);
    a site is dropped again when the object of a building (gm_BuildQuery 1, 6) stands within 100.0 of its parent
    object or of one of its "bk_" named children; returns the count */
 int ai_FindBauplaetze(char *prefix, D3OBJECT **list) {
@@ -1755,10 +1755,10 @@ int ai_FindBauplaetze(char *prefix, D3OBJECT **list) {
   D3VECTOR4 pos;
 
   ai_BauplatzCount = 0;
-  ai_BauplatzList = list;
+  ai_BauplatzLstPtr = list;
   d3_ForEachObject(d3_DefaultScene, 0, 0x180, ai_BauplatzFilter, prefix);
   for (i = 0; i < ai_BauplatzCount; i++) {
-    if ((obj = ai_BauplatzList[i]) == 0)
+    if ((obj = ai_BauplatzLstPtr[i]) == 0)
       goto next;
     if (obj->parent != 0) {
       d3_PointToWorld(obj->parent, &obj->parent->pos, &at.v);
@@ -1767,7 +1767,7 @@ int ai_FindBauplaetze(char *prefix, D3OBJECT **list) {
         if (o != 0) {
           d3_PointToWorld(o, &o->pos, &pos.v);
           if (d3_VecEqual(&pos.v, &at.v, 100.0f) != 0) {
-            ai_BauplatzList[i] = 0;
+            ai_BauplatzLstPtr[i] = 0;
             break;
           }
         }
@@ -1781,7 +1781,7 @@ int ai_FindBauplaetze(char *prefix, D3OBJECT **list) {
           if (o != 0) {
             d3_PointToWorld(o, &o->pos, &pos.v);
             if (d3_VecEqual(&pos.v, &at.v, 100.0f) != 0) {
-              ai_BauplatzList[i] = 0;
+              ai_BauplatzLstPtr[i] = 0;
               goto next;
             }
           }
@@ -2087,7 +2087,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   cur = 0;
   best = 1e+09f;
   firstPick = 1;
-  if (ai_BTypes[kind].kind == 2) {
+  if (ai_BTypesPtr[kind].kind == 2) {
     for (b = (unsigned char *)gm_BuildQuery(2, 4, ai_PlayerId, 5, 2); b != 0;
          b = (unsigned char *)gm_BuildNext()) {
       if (*b == kind) {
@@ -2104,14 +2104,14 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   memset(sites, 0, sizeof(sites));
   memset(flags, 0, sizeof(flags));
   strcpy(buf, "gb_");
-  strcat(buf, ai_BTypes[kind].name);
+  strcat(buf, ai_BTypesPtr[kind].name);
   strupr(buf + 2);
   for (f = 0.0f; f < 128.0f; f += 1.0f) {
     if (f != 0.0f)
-      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_DataPath, buf,
+      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_aDataPathname, buf,
               (char)(f + 'A' - 1.0f));
     else
-      sprintf(path, "%sgebaeude/*%s.ogr", ai_DataPath, buf);
+      sprintf(path, "%sgebaeude/*%s.ogr", ai_aDataPathname, buf);
     if (vfs_GetPath(path, vfs_Root, vfs_Root, found) != 0) {
       strcpy(names[n++], path);
     } else if (f != 0.0f)
@@ -2126,7 +2126,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
     return 0;
   }
   idx = util_Random(n);
-  if (ai_BTypes[kind].kind == '!')
+  if (ai_BTypesPtr[kind].kind == '!')
     idx = ai_Chars[ai_PlayerId].sex != 1;
   if (ai_BuildingName(kind, bname) == 0)
     return 0;
@@ -2140,7 +2140,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       D3TEXFLAGS tf;
 
       d3_PointToWorld(sites[i], &sites[i]->pos, &pos.v);
-      sprintf(flagPath, "%s*sp_BAU_WIMPEL.ogr", ai_DataPath);
+      sprintf(flagPath, "%s*sp_BAU_WIMPEL.ogr", ai_aDataPathname);
       flags[i] = d3_LoadGroup(flagPath, 0, 0);
       d3t_InflateObjectTree(flags[i]);
       d3_SetObjectPos(flags[i], &pos.v);
@@ -2309,7 +2309,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
         d3_MatFromAngles(&v, &mat);
       }
       if (dm_L.lup != 0 && ok) {
-        type = ai_BTypes + kind;
+        type = ai_BTypesPtr + kind;
         i = gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind);
         txt_Format(text, TXT_MN_GEBAEUDE_BAUEN_MB, i, kind * 14 + 0x48e,
                    type->v243);
@@ -2445,7 +2445,7 @@ void ai_ConstructionWindow(void) {
       for (kind = 0; kind < 88; kind++) {
         if (gm_BuildingClass(kind) != ai_BuildGroup)
           continue;
-        type = ai_BTypes + kind;
+        type = ai_BTypesPtr + kind;
         ok = gm_MayTakeJob(kind, ai_PlayerId);
         if (ok == 1) {
           if (type->kind == 0xf || type->kind == 6)
@@ -2499,7 +2499,7 @@ void ai_ConstructionWindow(void) {
           msg.type = 0xd;
           msg.flags = 2;
           msg.fromId = msg.to = ai_Chars[ai_PlayerId].netId;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           if (ai_BuildGroup == 3)
             msg.arg[0] = ai_PlayerChar->netId;
           else
@@ -2626,7 +2626,7 @@ void ai_TradeContactChecks(void) {
     init_FinishBuildingScene(ai_FallbackBuilding, room);
   }
   b = ai_FallbackBuilding;
-  type = ai_BTypes + b->type;
+  type = ai_BTypesPtr + b->type;
   if (b->type == 0x20 || b->type == 0x1f || b->type == 0x1e ||
       type->kind == 0x1f || type->kind == 0x1d)
     ai_MarketContact(b);
@@ -2677,7 +2677,7 @@ void ai_GameFrame(void) {
   int minY;
   int i;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   d3t_BoxCornerIdx = -1;
   init_AfterTownLoad();
   if (init_TerrainDivide != 0) {
@@ -2719,8 +2719,8 @@ void ai_GameFrame(void) {
       lc_PlayerInJail();
     sv_UpdateCamera();
     if (mode == 0) {
-      if ((float)ai_Time.hour < gm_DayStartHours[season] ||
-          (float)ai_Time.hour >= gm_DayEndHours[season]) {
+      if ((float)ai_Time_rec.hour < gm_DayStartHours[season] ||
+          (float)ai_Time_rec.hour >= gm_DayEndHours[season]) {
         for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
           if (b->smokeEffect != -1) {
             e = evt_FindById(b->smokeEffect);
@@ -2732,8 +2732,8 @@ void ai_GameFrame(void) {
         mode = 1;
       }
     } else if (mode == 1) {
-      if ((float)ai_Time.hour >= gm_DayStartHours[season] &&
-          (float)ai_Time.hour < gm_DayEndHours[season]) {
+      if ((float)ai_Time_rec.hour >= gm_DayStartHours[season] &&
+          (float)ai_Time_rec.hour < gm_DayEndHours[season]) {
         for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
           if (b->smokeEffect == -1)
             sv_UpdateChimneySmoke(b);
@@ -2741,8 +2741,8 @@ void ai_GameFrame(void) {
         mode = 2;
       }
     } else if (mode == 2) {
-      if ((float)ai_Time.hour < gm_DayStartHours[season] ||
-          (float)ai_Time.hour >= gm_DayEndHours[season]) {
+      if ((float)ai_Time_rec.hour < gm_DayStartHours[season] ||
+          (float)ai_Time_rec.hour >= gm_DayEndHours[season]) {
         for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
           if (b->smokeEffect != -1) {
             e = evt_FindById(b->smokeEffect);
@@ -2926,12 +2926,12 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
         id = d2_ClickedId;
       }
       if (id >= 0xdf && id <= 0x3bb) {
-        for (k = 0; k < gm_TreeNodeCount; k++) {
+        for (k = 0; k < gm_CntNodeTree; k++) {
           if (gm_TreeNodes[k].l[2] != -1 &&
               d2_PointerObj == gm_TreeNodes[k].l[2])
             break;
         }
-        if (k < gm_TreeNodeCount) {
+        if (k < gm_CntNodeTree) {
           memset(&msg, 0, sizeof(msg));
           i = id - 0xdf;
           if (ai_ScriptQuery(0x2b, bld, 0, i) == 0)
@@ -2948,7 +2948,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               msg.type = 0xc;
               msg.fromId = b->id;
               msg.to = ai_Chars[b->masterId].netId;
-              msg.time = ai_Time;
+              msg.time = ai_Time_rec;
               msg.arg[0] = b->id;
               msg.arg[2] = i;
               msg.arg[1] = msg.to;
@@ -2957,7 +2957,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               msg.type = 2;
               msg.to = ai_Chars[b->masterId].netId;
               msg.fromId = b->id;
-              msg.time = ai_Time;
+              msg.time = ai_Time_rec;
               msg.arg[1] = rec->objId;
               msg.itemId = (unsigned short)i;
             }
@@ -3143,7 +3143,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
   d2_SetForm(win, 3);
   io_PrintText(TXT_M_HANDEL_ROHSTOFF_SUCHEN_UEBERSCHRIFT);
   ai_InitProductionTables();
-  ai_ProdColumns[0].good = 0;
+  ai_ProdColumns_arr[0].good = 0;
   ncols = 1;
   d2_SetForm(win, 0);
   d2_Wins[d2_LastWindow].padl = 0xe;
@@ -3172,7 +3172,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
         if (sv_MemberRows[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
-        if (d2_PointerObj != ai_ProdColumns[c].pic)
+        if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
           continue;
         if (!any) {
           /* nobody marked: select the workers of the column's job (column 0: clear the searchers) */
@@ -3186,7 +3186,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             } else {
               job = ai_Chars[sv_MemberRows[i].chr].job;
               if (job != 0 && job->kind == 8 && job->from == bld->id &&
-                  job->u.w.lo == ai_ProdColumns[c].good)
+                  job->u.w.lo == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberRows[i].chr].selected = 1;
             }
           }
@@ -3202,7 +3202,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             msg.fromId = bld->id;
             msg.nIds = 0;
             msg.reserved14 = 0;
-            msg.time = ai_Time;
+            msg.time = ai_Time_rec;
             msg.flags = 1;
             msg.arg[0] = bld->id;
             msg.arg[1] = room->objId;
@@ -3216,7 +3216,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
           snd_PlayFavourComment();
           for (job = he_FindEvent(2, 0, 8, 3, bld->id); job != 0;
                job = he_NextEvent())
-            if (job->u.w.lo == ai_ProdColumns[c].good)
+            if (job->u.w.lo == ai_ProdColumns_arr[c].good)
               break;
           if (job == 0) {
             memset(&msg, 0, sizeof(msg));
@@ -3225,9 +3225,9 @@ int ai_SearchResourceWindow(AIBLD *bld) {
             msg.fromId = bld->id;
             msg.nIds = 0;
             msg.reserved14 = 0;
-            msg.time = ai_Time;
+            msg.time = ai_Time_rec;
             msg.flags = 1;
-            msg.itemId = (unsigned short)ai_ProdColumns[c].good;
+            msg.itemId = (unsigned short)ai_ProdColumns_arr[c].good;
             msg.arg[1] = bld->id;
             msg.arg[2] = res->objId;
             slot = cm_SendLongMessage(&msg);
@@ -3273,15 +3273,15 @@ int ai_SearchResourceWindow(AIBLD *bld) {
         if (item->count > 1) {
           fresh = 1;
           for (k = 1; fresh && k < ncols; k++)
-            if (ai_ProdColumns[k].good == item->id)
+            if (ai_ProdColumns_arr[k].good == item->id)
               fresh = 0;
           if (fresh && ncols < 16)
-            ai_ProdColumns[ncols++].good = item->id;
+            ai_ProdColumns_arr[ncols++].good = item->id;
         }
         item = gm_QueryNext();
       } while (item != 0);
     }
-    for (c = 1, col = &ai_ProdColumns[1]; c < ncols; c++, col++) {
+    for (c = 1, col = &ai_ProdColumns_arr[1]; c < ncols; c++, col++) {
       col->maxAmount = 0x7fffffff;
       for (k = 0; k < 4; k++) {
         col->in[k] = ai_Goods[col->good].in[k];
@@ -3376,7 +3376,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
         if (sv_MemberRows[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
-        if (d2_PointerObj != ai_ProdColumns[c].pic)
+        if (d2_PointerObj != ai_ProdColumns_arr[c].pic)
           continue;
         if (!any) {
           /* nobody marked: select the workers of the column's job */
@@ -3385,7 +3385,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
               break;
             job = ai_Chars[sv_MemberRows[i].chr].job;
             if (job != 0 && job->kind == 3 && job->from == bld->id &&
-                job->u.w.lo == ai_ProdColumns[c].good)
+                job->u.w.lo == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberRows[i].chr].selected = 1;
           }
           continue;
@@ -3393,7 +3393,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
         snd_PlayFavourComment();
         for (job = he_FindEvent(2, 0, 3, 3, bld->id); job != 0;
              job = he_NextEvent())
-          if (job->u.w.lo == ai_ProdColumns[c].good)
+          if (job->u.w.lo == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0) {
           memset(&msg, 0, sizeof(msg));
@@ -3403,8 +3403,8 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
           msg.flags = 1;
           msg.to = ai_Chars[bld->owner].netId;
           msg.fromId = bld->id;
-          msg.time = ai_Time;
-          msg.itemId = (unsigned short)ai_ProdColumns[c].good;
+          msg.time = ai_Time_rec;
+          msg.itemId = (unsigned short)ai_ProdColumns_arr[c].good;
           msg.arg[3] = bld->id;
           msg.arg[5] = store->objId;
           msg.arg[4] = res->objId;
@@ -3448,26 +3448,26 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
         if (item->count > 1) {
           fresh = 1;
           for (k = 0; fresh && k < ncols; k++)
-            if (ai_ProdColumns[k].good == item->id)
+            if (ai_ProdColumns_arr[k].good == item->id)
               fresh = 0;
           if (fresh && ncols < 16)
-            ai_ProdColumns[ncols++].good = item->id;
+            ai_ProdColumns_arr[ncols++].good = item->id;
         }
         item = gm_QueryNext();
       } while (item != 0);
     }
     for (c = 0; c < ncols; c++) {
-      item = gm_Query(res->list, 1, 0, ai_ProdColumns[c].good);
+      item = gm_Query(res->list, 1, 0, ai_ProdColumns_arr[c].good);
       if (item != 0)
-        ai_ProdColumns[c].maxAmount = item->count;
+        ai_ProdColumns_arr[c].maxAmount = item->count;
       else
-        ai_ProdColumns[c].maxAmount = 0;
-      item = gm_Query(store->list, 1, 0, ai_ProdColumns[c].good);
+        ai_ProdColumns_arr[c].maxAmount = 0;
+      item = gm_Query(store->list, 1, 0, ai_ProdColumns_arr[c].good);
       if (item != 0)
-        ai_ProdColumns[c].stock = gm_ListAmount(store, item);
+        ai_ProdColumns_arr[c].stock = gm_ListAmount(store, item);
       else
-        ai_ProdColumns[c].stock = 0;
-      memset(ai_ProdColumns[c].in, 0, sizeof(ai_ProdColumns[c].in));
+        ai_ProdColumns_arr[c].stock = 0;
+      memset(ai_ProdColumns_arr[c].in, 0, sizeof(ai_ProdColumns_arr[c].in));
     }
     itoa(ncols, count, 10);
     d2_SetObjText(bar, count);
@@ -3486,9 +3486,9 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
    any count in a building of the kind 0x1e), new ones only, at most 16. Every frame it finds the rooms 0xff and
    0x2a (the store; it ends when one is gone) and handles a click: on a column picture with members of the player's
    list marked it moves them (into the shown room, else the room 0xfd) into the building's production job 4 of the
-   column (ai_ProdColumnSlots' goods), sending the order message type 4 first when there is none (and waiting for
+   column (ai_ProductionColumnSlots' goods), sending the order message type 4 first when there is none (and waiting for
    its slot); with none marked it selects the workers of the job 4 of the column's goods; on an input picture it
-   picks that input (ai_ProdSelectedInput, again: none). A right click clears the marks or pops the window. Each
+   picks that input (ai_ProductionSelectedInput_val, again: none). A right click clears the marks or pops the window. Each
    column gets its inputs, the amount the store's inputs make (by the column's need) and its stock */
 int ai_ProductionGoodsWindow(AIBLD *bld) {
   AIMSG msg;
@@ -3545,7 +3545,7 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
         if (sv_MemberRows[i].selected != 0)
           any = 1;
       for (c = 0; c < ncols; c++) {
-        if (d2_PointerObj == ai_ProdColumns[c].pic) {
+        if (d2_PointerObj == ai_ProdColumns_arr[c].pic) {
           if (!any) {
             /* nobody marked: select the workers of the column's job */
             for (i = 0; i < 0x20; i++) {
@@ -3553,13 +3553,13 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
                 break;
               job = ai_Chars[sv_MemberRows[i].chr].job;
               if (job != 0 && job->kind == 4 && job->from == bld->id &&
-                  job->u.w.lo == ai_ProdColumns[c].good)
+                  job->u.w.lo == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberRows[i].chr].selected = 1;
             }
           } else {
             for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
                  job = he_NextEvent())
-              if (job->u.w.lo == ai_ProdColumnSlots[c].good)
+              if (job->u.w.lo == ai_ProductionColumnSlots[c].good)
                 break;
             if (job == 0) {
               snd_PlayFavourComment();
@@ -3572,8 +3572,8 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
               msg.fromId = bld->id;
               msg.nIds = 0;
               msg.reserved14 = 0;
-              msg.time = ai_Time;
-              msg.itemId = (unsigned short)ai_ProdColumns[c].good;
+              msg.time = ai_Time_rec;
+              msg.itemId = (unsigned short)ai_ProdColumns_arr[c].good;
               msg.flags = 1;
               msg.arg[1] = -1;
               msg.arg[4] = bld->id;
@@ -3600,11 +3600,11 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
         }
         /* an input picture of the column picks that input */
         for (k = 0; k < 4; k++) {
-          if (d2_PointerObj == ai_ProdColumns[c].inPics[k]) {
-            if (ai_ProdColumns[c].selected == k)
-              ai_ProdSelectedInput = 0;
+          if (d2_PointerObj == ai_ProdColumns_arr[c].inPics[k]) {
+            if (ai_ProdColumns_arr[c].selected == k)
+              ai_ProductionSelectedInput_val = 0;
             else
-              ai_ProdSelectedInput = ai_ProdColumns[c].in[k];
+              ai_ProductionSelectedInput_val = ai_ProdColumns_arr[c].in[k];
           }
         }
       }
@@ -3627,7 +3627,7 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
     }
     /* the columns: the objects the building can make whose inputs the room holds */
     gm_BuildKindObjects(bld);
-    for (i = 0; ncols < 16 && i < gm_KindObjCount; i++) {
+    for (i = 0; ncols < 16 && i < gm_KindObjNum; i++) {
       g = &ai_Goods[gm_KindObjs[i]];
       if (g->type != 0x17) {
         ok = 1;
@@ -3641,14 +3641,14 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
         if (ok) {
           fresh = 1;
           for (k = 0; fresh && k < ncols; k++)
-            if (ai_ProdColumns[k].good == gm_KindObjs[i])
+            if (ai_ProdColumns_arr[k].good == gm_KindObjs[i])
               fresh = 0;
           if (fresh && ncols < 16)
-            ai_ProdColumns[ncols++].good = gm_KindObjs[i];
+            ai_ProdColumns_arr[ncols++].good = gm_KindObjs[i];
         }
       }
     }
-    for (c = 0, col = ai_ProdColumns; c < ncols; c++, col++) {
+    for (c = 0, col = ai_ProdColumns_arr; c < ncols; c++, col++) {
       col->maxAmount = 0x7fffffff;
       for (k = 0; k < 4; k++) {
         col->in[k] = ai_Goods[col->good].in[k];
@@ -3988,7 +3988,7 @@ int ai_BreakInCallback(char *place) {
         msg.type = 0x48;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 2;
         strcpy((char *)msg.arg,
                place); /* 0x58: the place's name (the event's place) */
@@ -4071,7 +4071,7 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
         msg.type = 0x49;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 1;
         msg.arg[0] = target->id;
         msg.arg[1] = bld->id;
@@ -4192,7 +4192,7 @@ int ai_BribeCallback(AIBLD *place, AIBLD *target) {
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = ai_PlayerBuilding != 0 ? ai_PlayerBuilding->id
                                           : ai_FallbackBuilding->id;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 2;
       msg.arg[1] = target->id;
       msg.arg[4] = ai_PlayerBuilding != 0 ? ai_PlayerBuilding->id
@@ -4270,7 +4270,7 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
     sv_MessageBox((intptr_t)text, uncovered);
     return;
   }
-  type = &ai_BTypes[target->type];
+  type = &ai_BTypesPtr[target->type];
   n = 0;
   bld = ai_PlayerBuilding;
   if (bld == 0)
@@ -4730,7 +4730,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
   goods[1] = 0x1c5;
   goods[2] = 0x1c6;
   store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   if (type->kind == 0x20) {
     goods[0] = 0x2af;
     n = 1;
@@ -4825,7 +4825,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
         msg.flags = 1;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.goodsOrder.item = (unsigned short)goods[sel];
         msg.arg[1] = room->objId;
         picked = 0;
@@ -4956,7 +4956,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
         msg.flags = 1;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.goodsOrder.item = (unsigned short)goods[sel];
         msg.arg[2] =
             room->objId; /* the message 0x15 carries the room in arg[2], not in arg[1] as 0x14 */
@@ -5342,7 +5342,7 @@ void ai_FeastContact(AIBLD *bld, AIOBJ *room) {
    txt_Ptrs[TXT_MN_GELIEBTE_BTN_CANCEL] / [0x1a5d]). The window closes (sv_PopRequest) once she or her event is gone or on a right click.
    The first button asks (0x1a57, or 0x1a58 for a female player) and then sets the event's end time to now, sends it
    (cm_SendExSetHE 1) and waits for its slot. The second, enabled once a year (the event's idbc against the year of
-   ai_Time), picks a character in the amount menu (mode 0x20400, the gypsy filter, kind 6; title 0x1a5a), asks
+   ai_Time_rec), picks a character in the amount menu (mode 0x20400, the gypsy filter, kind 6; title 0x1a5a), asks
    (0x1a5b) and, the player paying 2, stamps the year, sends the event (cm_SendExSetHE 3), takes the 2 off the
    player's money and lowers the picked character's relation to her by 0x21 (player: the player's record) */
 
@@ -5393,7 +5393,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
       alive = 1;
     else
       alive = 0;
-    if (alive && ev->idbc < ai_Time.year) /* once a year */
+    if (alive && ev->idbc < ai_Time_rec.year) /* once a year */
       d2_SetObjEnabled(affair, 1);
     else
       d2_SetObjEnabled(affair, 0);
@@ -5405,8 +5405,8 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
           else
             txt_Format(text, TXT_MN_GELIEBTE_MB_CANCEL + 1, ch->id);
           if (sv_MessageBox((intptr_t)text, 1) != 0) {
-            ev->end = ai_Time;
-            ev->idbc = ai_Time.year;
+            ev->end = ai_Time_rec;
+            ev->idbc = ai_Time_rec.year;
             slot = cm_SendExSetHE(1, ev);
             if (slot != -1)
               do {
@@ -5433,7 +5433,7 @@ void ai_MistressAffairWindow(AICHAR *player, AICHAR *ch, AIJOB *ev) {
                        pick->id);
             if (sv_MessageBox((intptr_t)ask, 1) != 0 &&
                 sv_CheckMoney(&ai_Chars[ai_PlayerId], 2) != 0) {
-              ev->idbc = ai_Time.year;
+              ev->idbc = ai_Time_rec.year;
               cm_SendExSetHE(3, ev);
               gm_SendMoneyDelta(player->netId, -2);
               cm_SendRelations(pick->netId, ch->netId, -0x21, 1);
@@ -5671,7 +5671,7 @@ void ai_MasterExamWindow(AIBLD *bld) {
           msg.fromId = -1;
           msg.flags = 9;
           msg.arg[0] = ch->netId;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           gm_AddTime(&msg.time, 2, 0, 0);
           cm_SendLongMessage(&msg);
           sv_PopRequest = 1;
@@ -6191,7 +6191,7 @@ void ai_TavernDiceWindow(AIBLD *bld) {
   d2_SetForm(win, 1);
   d2_SetPointerSprite(0, 0);
   io_PrintText(TXT_WS_INTRO);
-  if (util_RandomF() < fin->tavernChance && ai_Time.hour > 0xb &&
+  if (util_RandomF() < fin->tavernChance && ai_Time_rec.hour > 0xb &&
       money >= 10000) {
     d2_SetForm(win, 2);
     io_PrintText(TXT_WS_INTRO_START);
@@ -6204,7 +6204,7 @@ void ai_TavernDiceWindow(AIBLD *bld) {
     d2_SetForm(win, 2);
     io_PrintText(TXT_WS_INTRO_NO_OPPONENT);
     leave = 1;
-    if (ai_Time.hour > 0xb)
+    if (ai_Time_rec.hour > 0xb)
       fin->tavernChance = fin->tavernChance * 0.66f - 0.02f;
   }
   d2_ClickedId = -1;
@@ -6712,7 +6712,7 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
       io_PrintText((intptr_t)"$C");
       if (found)
         io_PrintText(TXT_MN_DUNKLE_ECKE_STATUS + 1);
-      else if (corner->cornerYear < ai_Time.year)
+      else if (corner->cornerYear < ai_Time_rec.year)
         ctl = d2_GetWinObj(win, 2, io_PrintText(TXT_MN_DUNKLE_ECKE_STATUS));
     }
     if (d2_ClickedId != -1 && d2_PointerObj == ctl) {
@@ -6721,7 +6721,7 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
       msg.flags = 2;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.arg[1] = bld->id;
       msg.arg[2] = room->objId;
       cm_SendLongMessage(&msg);
@@ -6916,7 +6916,7 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = -1;
         msg.flags = 2;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.arg[1] = bld->id;
         msg.arg[2] = room->objId;
         cm_SendLongMessage(&msg);
@@ -7058,11 +7058,11 @@ void ai_CityInfoWindow(AIBLD *city, int unused) {
       io_PrintText(TXT_MN_LAGERHAUS_STADTINFOS_UEBERSCHRIFT);
       d2_SetForm(win, 5);
       io_PrintText(TXT_MN_LAGERHAUS_STADTINFOS_MENUE,
-                   ai_PlayerSlots[city->playerSlot].name,
-                   gm_StockBlocks[city->playerSlot].demandIndex);
+                   ai_PlayerSlotsArr[city->playerSlot].name,
+                   gm_StockBlocks_abu7[city->playerSlot].demandIndex);
       bg = &d2_Wins[d2_Views[win].wins[2]];
       sprintf(text, "Wappen128_ns_Stadt_%s",
-              ai_PlayerSlots[city->playerSlot].name);
+              ai_PlayerSlotsArr[city->playerSlot].name);
       d2_SetBackgroundTexture(text, bg->id);
       bg->alpha = 0;
       start = d3_Time;
@@ -7152,16 +7152,16 @@ void ai_MapTableScreen(void) {
   objs[2] = 0;
   objs[3] = 0;
   for (i = 0; i < 3; i++) {
-    objs[i] = ai_CreateCityPoint(ai_PlayerSlots[i + 1].name);
-    sprintf(objs[i]->name, "stadt_%s", ai_PlayerSlots[i + 1].name);
-    sv_RegisterNamePlate(objs[i]->name, ai_PlayerSlots[i + 1].name, 0);
+    objs[i] = ai_CreateCityPoint(ai_PlayerSlotsArr[i + 1].name);
+    sprintf(objs[i]->name, "stadt_%s", ai_PlayerSlotsArr[i + 1].name);
+    sv_RegisterNamePlate(objs[i]->name, ai_PlayerSlotsArr[i + 1].name, 0);
   }
   d2_SetPointerSprite(0, 0);
   sv_ReleaseNamePlates();
   while (sv_RunFrame(ai_MapTableScreen, 0x677d7) != 0) {
     ai_ClickedObject = 0;
     for (i = 0; i < 3; i++)
-      sv_RegisterNamePlate(objs[i]->name, ai_PlayerSlots[i + 1].name, 0);
+      sv_RegisterNamePlate(objs[i]->name, ai_PlayerSlotsArr[i + 1].name, 0);
     r = d3if_Pick((float)dm_L.x, (float)dm_L.y, 0x60, 1);
     ai_PickedObject = r;
     if (dm_L.lup == 0 || r == 0) {
@@ -7311,7 +7311,7 @@ void ai_MarketStandListener(AIBLD *market) {
   sv_RegisterNamePlate("ob_SCHWARZES_BRETT",
                        txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x98], 0x10);
   sv_RegisterNamePlate("ob_TRIBUENE", txt_Ptrs[TXT_BARDE_CONTACT], 0x10);
-  if (strcmp(ai_PlayerSlots[ai_OwnPlayer].name, "Nuernberg") == 0) {
+  if (strcmp(ai_PlayerSlotsArr[ai_OwnPlayer].name, "Nuernberg") == 0) {
     fleck1 = sv_RegisterNamePlate(
         "contact_MARKTFLECKEN_01",
         txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + MARKET_FLECK_NAME], 0x10);
@@ -7493,7 +7493,7 @@ void ai_NewCreditWindow(AIBLD *bank) {
           msg.type = 0x23;
           msg.to = ai_Chars[bank->owner].netId;
           msg.fromId = bank->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.flags = 0x12;
           msg.arg[0] = bank->id;
           msg.arg[1] = ai_Chars[ai_PlayerId].netId;
@@ -7608,7 +7608,7 @@ void ai_CreditListWindow(AIBLD *bank) {
   d2_Wins[d2_LastWindow].padb = 0x18;
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_KREDITE_NEHMER_UEBERSCHRIFT,
-               ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+               ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
   d2_SetPointerSprite(0, 0);
   while (sv_RunFrame(ai_CreditListWindow, 0x677c7) != 0) {
     if (rebuild) {
@@ -7805,7 +7805,7 @@ void ai_CreditReleaseWindow(AIBLD *bank) {
   stock = gm_SumSlotAmounts(bank->objList, ai_OwnPlayer);
   d2_SetForm(win, 2);
   text = io_PrintText(TXT_MN_KREDITE_GEBER_FREIGABE + 1,
-                      ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                      ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 +
                           TXT_OBJ_KEIN_OBJEKT_NAME);
   interestCtl = d2_GetWinObj(win, 2, text);
   moneyCtl = d2_GetWinObj(win, 2, text + 1);
@@ -7922,7 +7922,7 @@ void ai_CreditGiverWindow(AIBLD *bank) {
       }
       d2_SetForm(win, 2);
       io_PrintText(TXT_MN_KREDITE_GEBER_ANZEIGE_PERSONEN,
-                   ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+                   ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 +
                        TXT_OBJ_KEIN_OBJEKT_NAME);
       if (count == 0)
         io_PrintText(TXT_NIEMAND);
@@ -7979,7 +7979,7 @@ void ai_SortExchangeRows(LCEXCHROW *rows) {
   }
   for (i = 0; i < n; i++) {
     for (j = i + 1; j < n; j++) {
-      own = ai_PlayerSlots[ai_OwnPlayer].moneyGood;
+      own = ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood;
       if (rows[i].good == own)
         strcpy(nameA, "AAAAAAAAA");
       else if (rows[i].good == 0)
@@ -8140,7 +8140,7 @@ void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
     rows[i].name =
         d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, i * 0x4c + 0x3f,
                          ch_EmptyName, d2_LastWindow);
-    txt_Format(text, (intptr_t)"%s", ai_PlayerSlots[rows[i].player].name);
+    txt_Format(text, (intptr_t)"%s", ai_PlayerSlotsArr[rows[i].player].name);
     d2_SetObjText(rows[i].name, text);
     d2_SetObjFont(rows[i].name, 0x54);
     d2_Objs[rows[i].name].centred = 1;
@@ -8244,7 +8244,7 @@ void ai_ExchangeWindow(AIBLD *bank) {
   io_PrintText(TXT_MN_GELDWECHSEL_NEHMER_UEBERSCHRIFT);
   d2_SetForm(win, 2);
   io_PrintText(TXT_MN_GELDWECHSEL_NEHMER_EINLEITUNG, bank->messengerFee,
-               ai_PlayerSlots[ai_OwnPlayer].moneyGood * 2 +
+               ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 +
                    TXT_OBJ_KEIN_OBJEKT_NAME,
                bank->exchangeFee);
   d2_CopyCaption(txt_Ptrs[TXT_MN_GELDWECHSEL_NEHMER_INFOZEILE_START]);
@@ -8513,7 +8513,7 @@ int ai_MoneyMessengerWindow(AIBLD *bank, int good, int amount,
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_GELDWECHSEL_GEBER_OPTIONEN_GELDBOTE, amount,
-               good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, ai_PlayerSlots[player].name,
+               good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, ai_PlayerSlotsArr[player].name,
                player);
   while (sv_RunFrame(ai_MoneyMessengerWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickedId == 1)
@@ -8584,8 +8584,8 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
     playerRows[i].good = 0;
   }
   for (i = 0; i < 4; i++) {
-    if (ai_PlayerSlots[i].name[0] != 0) {
-      playerRows[i].good = ai_PlayerSlots[i].moneyGood;
+    if (ai_PlayerSlotsArr[i].name[0] != 0) {
+      playerRows[i].good = ai_PlayerSlotsArr[i].moneyGood;
       playerRows[i].player = i;
     }
   }
@@ -8642,7 +8642,7 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
       io_PrintText(TXT_MN_GELDWECHSEL_GEBER_EINLEITUNG + 1);
     else
       io_PrintText(TXT_MN_GELDWECHSEL_GEBER_UNTERWEGS,
-                   ai_PlayerSlots[payment->payer].name);
+                   ai_PlayerSlotsArr[payment->payer].name);
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     d2_ClearPointerItems();
@@ -8929,15 +8929,15 @@ int ai_IsBuildingOpen(AIBLD *b, unsigned int *open, unsigned int *close) {
   AIBTYPE *type;
   int i;
 
-  type = &ai_BTypes[b->type];
+  type = &ai_BTypesPtr[b->type];
   for (i = 0; ai_OpeningHours[i].buildingClass != 0; i++) {
     if (type->kind == ai_OpeningHours[i].buildingClass) {
       if (open != 0)
         *open = ai_OpeningHours[i].open;
       if (close != 0)
         *close = ai_OpeningHours[i].close;
-      if (ai_Time.hour >= ai_OpeningHours[i].open &&
-          ai_Time.hour < ai_OpeningHours[i].close)
+      if (ai_Time_rec.hour >= ai_OpeningHours[i].open &&
+          ai_Time_rec.hour < ai_OpeningHours[i].close)
         return 1;
       return 0;
     }
@@ -8960,7 +8960,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
   char title[0x80];
   char msg[0x400];
 
-  type = &ai_BTypes[b->type];
+  type = &ai_BTypesPtr[b->type];
   cls = gm_BuildingClass(b->type);
   perm = gm_PermissionBits(ai_PlayerId, b, 0, 0);
   if ((b->flags5aw & 0x400) != 0)
@@ -8975,7 +8975,7 @@ int ai_MayEnterBuilding(AIBLD *b) {
   if (ai_IsBuildingOpen(b, &open, &close) != 0)
     return 1;
   strcpy(title, txt_Ptrs[TXT_OZ_UEBERSCHRIFT]);
-  if ((int)ai_Time.hour < (int)open) {
+  if ((int)ai_Time_rec.hour < (int)open) {
     if (cls == 3 || cls == 5)
       txt_Format(msg, TXT_OZ_ZU_FRUEH_STADT, b);
     else
@@ -9357,7 +9357,7 @@ void ai_EnterOwnBuilding(AIBLD *b) {
     lastEvent = evt_LastId;
     if (b->owner != ai_PlayerId) {
       cls = gm_BuildingClass(b->type);
-      type = &ai_BTypes[b->type];
+      type = &ai_BTypesPtr[b->type];
       if (cls == 2) {
         if (d3_VecEqual(&d3_Camera->views[5].pos, &d3_Origin.v, 0.1f) == 0 &&
             d3_VecEqual(&d3_Camera->views[5].dir, &d3_Origin.v, 0.1f) == 0) {
@@ -9757,13 +9757,13 @@ ai_OpeningHours[19] = {{5, 9, 20},    {6, 7, 22},     {8, 9, 20},
                        {0x18, 7, 22}, {0x19, 7, 22},  {0x1a, 7, 22},
                        {0x20, 9, 20}, {0x1f, 9, 20},  {0x1d, 9, 20},
                        {0, 0, 0}}; /* 0x62afa0, the opening hours per building class, ended by class 0 (ai_IsBuildingOpen) */
-LCPRODROW ai_ProdRows[4];          /* 0x6f4f00 */
+LCPRODROW ai_ProductionRows[4];          /* 0x6f4f00 */
 LCPRODSLOT ai_ProdGoods[16];       /* 0x6f4f60 */
 LCPRODROW ai_ProdRows2[2];         /* 0x6f52e0 */
-struct D3OBJECT **ai_BauplatzList; /* 0x6f5308 */
-LCPRODCOL ai_ProdColumns
+struct D3OBJECT **ai_BauplatzLstPtr; /* 0x6f5308 */
+LCPRODCOL ai_ProdColumns_arr
     [16]; /* 0x6f5320, the goods columns of the production window */
 LCPRODSLOT ai_ProdGoods2[8]; /* 0x6f58a0 */
-int ai_ProdSelectedInput; /* 0x6f5a60, the input goods picked in the production goods window, 0 = none */
-LCPRODSLOT ai_ProdColumnSlots
+int ai_ProductionSelectedInput_val; /* 0x6f5a60, the input goods picked in the production goods window, 0 = none */
+LCPRODSLOT ai_ProductionColumnSlots
     [16]; /* 0x6f5a80, a slot per production column (ai_InitProductionTables: x 0x1a, y 0x10 + 0x45 * i); ai_ProductionGoodsWindow compares its goods with a job's */

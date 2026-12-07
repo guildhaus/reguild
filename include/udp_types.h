@@ -1,5 +1,5 @@
 /* udp_types.h -- the records of udp.c's LAN server scan (udp.h), types only: cm_types.h declares the network game
-   cm_NetGame with them. */
+   cm_GameNet with them. */
 #ifndef UDP_TYPES_H
 #define UDP_TYPES_H
 
@@ -34,7 +34,7 @@ typedef union UDPPACKET { /* 0x100 bytes, receive buffer */
 } UDPPACKET;
 
 typedef struct
-    UDPSERVER { /* 0x80 bytes, a server of the LAN scan (udp_FindServers); cm_NetGame, the network game
+    UDPSERVER { /* 0x80 bytes, a server of the LAN scan (udp_FindServers); cm_GameNet, the network game
                    hosted or joined, is one (main_SearchNetworkGame copies the picked entry over it,
                    main_HostNetworkGame writes info.game) */
   char ip[16];
@@ -45,7 +45,7 @@ typedef struct
     game; /* v4 is the host's network game record (main_SearchNetworkGame reads its
              name, players, save name and party table) */
   } info; /* 0x10 */
-  int flags; /* 0x7c, 0x3f (version 1) or 0x7f (version 4); of cm_NetGame: 0x3f a new game,
+  int flags; /* 0x7c, 0x3f (version 1) or 0x7f (version 4); of cm_GameNet: 0x3f a new game,
                 0x7f a saved one (was ai_ModeMask) */
 } UDPSERVER;
 

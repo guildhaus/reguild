@@ -376,8 +376,8 @@ void d2_EnableObject(
 OPTIONBYTES ai_GfxResolution = {0}; /* 0x6f2f94: byte 0 cur_res */
 MENUOPTIONS
 ai_Options; /* 0x6f35c0 .. 0x6f3670, the profile's option values (menu_types.h: the old names are its field macros) */
-extern int ai_Opponents[7];
-extern char ai_OptionsFile[288];
+extern int ai_Rivals[7];
+extern char ai_OptionsFileArray[288];
 typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
   int w;                    /* +0x0, the width */
   int h;                    /* +0x4, the height */
@@ -485,14 +485,14 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
     slots[slot].used = 1;
     if (ls_Version >= 0x10028) {
       for (i = 0; i < 0x78; i++) {
-        ai_ScreenImage[i * 0xa0] = 0;
-        ai_ScreenImage[i * 0xa0 + 0x9f] = 0;
+        ai_ScrImage_arr[i * 0xa0] = 0;
+        ai_ScrImage_arr[i * 0xa0 + 0x9f] = 0;
       }
       for (i = 0; i < 0xa0; i++) {
-        ai_ScreenImage[i] = 0;
-        ai_ScreenImage[0x4a60 + i] = 0;
+        ai_ScrImage_arr[i] = 0;
+        ai_ScrImage_arr[0x4a60 + i] = 0;
       }
-      d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScreenImage, d2_LastWindow);
+      d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScrImage_arr, d2_LastWindow);
     }
     d2_Objs[slots[slot].obj].interactive = 1;
     d2_Objs[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
@@ -511,7 +511,7 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
                  (hdr.char09 ? 0x27b : 0x253) + hdr.char166, timebuf,
                  txt_Ptrs[TXT_OPTIONEN_STUFEN_SCHWIERIGKEIT + hdr.difficulty]);
   }
-  memset(ai_ScreenImage, 0, 0x9600);
+  memset(ai_ScrImage_arr, 0, 0x9600);
   for (i = 0; i < 0x10; i++) {
     if (slots[i].win != -1)
       continue;
@@ -528,7 +528,7 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
     slots[slot].obj =
         d2_CreateWinText(0xa8, 0, slots[slot].req.name, d2_LastWindow);
     d2_SetObjFont(slots[slot].obj, 0x53);
-    d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScreenImage, d2_LastWindow);
+    d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScrImage_arr, d2_LastWindow);
     d2_WinOpenPic(0x3c, 0x20, 0x4fb, d2_LastWindow);
     d2_Objs[slots[slot].obj].interactive = 1;
     d2_Objs[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
@@ -548,7 +548,7 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
    screen to pop and, when dm_L.lclick is set, the 16 slots are walked: the slot is hit when the click
    is on its caption object (d2_PointerObj), in its window (d2_HitWindow) or in a control of it (the
    parent object of the clicked window belongs to the slot's window). A hit asks for confirmation
-   (ai_MessageBox 0x101) while a game runs, then writes "Gamedata\Saves\<name>.SAV" into main_NetSaveName,
+   (ai_MessageBox 0x101) while a game runs, then writes "Gamedata\Saves\<name>.SAV" into main_NetSaveName_str,
    sets the load mode (ai_GameFlags 10) and the pop request and returns 1. Returns 0 otherwise. */
 
 int ai_LoadGameWindow(void) {
@@ -590,7 +590,7 @@ int ai_LoadGameWindow(void) {
                       txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_SICHERHEITS_ABFRAGE],
                   0x101) != 0) {
             sprintf(path, "Gamedata\\Saves\\%s.SAV", slots[i].req.name);
-            strcpy(main_NetSaveName, path);
+            strcpy(main_NetSaveName_str, path);
             ai_GameFlags = 10;
             sv_PopRequest = 1;
             ret = 1;
@@ -610,7 +610,7 @@ int ai_LoadGameWindow(void) {
    and the frame's mask; a mouse event asks the screen to pop, and when dm_L.lclick is set the 16 slots
    are walked (the same hit test as ai_LoadGameWindow: the caption object, the slot's window, or a
    control of it). A hit asks for confirmation (ai_MessageBox 0x101) while a game runs, then copies the
-   slot's name into main_NetSaveName (the caller opens "gamedata/network/<name>.SAV"), asks the screen to
+   slot's name into main_NetSaveName_str (the caller opens "gamedata/network/<name>.SAV"), asks the screen to
    pop and returns 1. Returns 0 otherwise. */
 
 int ai_JoinGameWindow(void) {
@@ -650,7 +650,7 @@ int ai_JoinGameWindow(void) {
                   (intptr_t)
                       txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_SICHERHEITS_ABFRAGE],
                   0x101) != 0) {
-            strcpy(main_NetSaveName, slots[i].req.name);
+            strcpy(main_NetSaveName_str, slots[i].req.name);
             sv_PopRequest = 1;
             ret = 1;
           }
@@ -709,7 +709,7 @@ int ai_HasQuicksavePlayer(void);                       /* 0x5d73e0, below */
    opens the name editor (ai_EditText) at the caption's position on the slot's title; a name that is
    not cancelled (ai_MessageBox 0x101 asks first when "Gamedata\Saves\<name>.SAV" already exists) is
    saved: the file name "Gamedata/saves/GILDE_SAVEGAME_<i>.SAV", the screen image image (0x9600 bytes)
-   into ai_ScreenImage, ls_SaveSlot = i, the message box 0x14414e8, ls_SaveGame (name, title, 1), the
+   into ai_ScrImage_arr, ls_SaveSlot = i, the message box 0x14414e8, ls_SaveGame (name, title, 1), the
    pop request. The slot object is enabled again. Returns 0. */
 int ai_SaveOptionWindow(int *image) {
   unsigned mask;
@@ -764,7 +764,7 @@ int ai_SaveOptionWindow(int *image) {
                   (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_OVERWRITE],
                   0x101) != 0) {
             sprintf(name, "Gamedata/saves/GILDE_SAVEGAME_%i.SAV", i);
-            memcpy(ai_ScreenImage, image, 0x9600);
+            memcpy(ai_ScrImage_arr, image, 0x9600);
             ls_SaveSlot = i;
             view = sv_OpenMessageBox(
                 (intptr_t)txt_Ptrs[TXT_OPTIONEN_SAVE_GAME_WARTEN], 0);
@@ -860,7 +860,7 @@ int ai_SaveNameWindow(int *image) {
   return 0;
 }
 /* 0x5d4c70, the options writer (2509 B): every option is written with WritePrivateProfileStringA into
-   the INI ai_OptionsFile (the sections "Gfx", "Sound", "Game") after a _itoa of a byte or word of
+   the INI ai_OptionsFileArray (the sections "Gfx", "Sound", "Game") after a _itoa of a byte or word of
    the option globals (the 12 screen tuning floats scaled by 100, the sound options, the speed keys,
    the switches, the panel options, the seven opponents and the town name written as it is). */
 
@@ -868,111 +868,111 @@ void ai_SaveOptions(void) {
   char buf[0x20];
 
   itoa(ai_GfxTextureScale, buf, 10);
-  WritePrivateProfileStringA("Gfx", "texture_scale", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "texture_scale", buf, ai_OptionsFileArray);
   itoa(ai_GfxDetail, buf, 10);
-  WritePrivateProfileStringA("Gfx", "details", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "details", buf, ai_OptionsFileArray);
   itoa(ai_GfxLodHandling, buf, 10);
-  WritePrivateProfileStringA("Gfx", "lod_handling", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "lod_handling", buf, ai_OptionsFileArray);
   itoa(ai_GfxShadowDetail, buf, 10);
-  WritePrivateProfileStringA("Gfx", "shadow_detail", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "shadow_detail", buf, ai_OptionsFileArray);
   itoa(ai_GfxFloor, buf, 10);
-  WritePrivateProfileStringA("Gfx", "floor_mipmapping", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "floor_mipmapping", buf, ai_OptionsFileArray);
   itoa(ai_GfxSet.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Gfx", "gfx_set", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "gfx_set", buf, ai_OptionsFileArray);
   itoa(ai_GfxCameraLimits, buf, 10);
-  WritePrivateProfileStringA("Gfx", "camera_limits", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "camera_limits", buf, ai_OptionsFileArray);
   itoa(ai_GfxFloorLod, buf, 10);
-  WritePrivateProfileStringA("Gfx", "floor_lod", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "floor_lod", buf, ai_OptionsFileArray);
   itoa(ai_GfxCharDetail, buf, 10);
-  WritePrivateProfileStringA("Gfx", "character_detail", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "character_detail", buf, ai_OptionsFileArray);
   itoa(ai_GfxFog.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Gfx", "fog_plane", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "fog_plane", buf, ai_OptionsFileArray);
   itoa(ai_GfxResolution.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Gfx", "cur_res", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "cur_res", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[0] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "brightness_r", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "brightness_r", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[1] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "brightness_g", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "brightness_g", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[2] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "brightness_b", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "brightness_b", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[3] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "brightness_a", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "brightness_a", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[4] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "contrast_r", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "contrast_r", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[5] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "contrast_g", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "contrast_g", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[6] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "contrast_b", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "contrast_b", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[7] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "contrast_a", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "contrast_a", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[8] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "gamma_r", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "gamma_r", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[9] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "gamma_g", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "gamma_g", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[10] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "gamma_b", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "gamma_b", buf, ai_OptionsFileArray);
   itoa((int)(ai_ScreenTuning[11] * 100.0f), buf, 10);
-  WritePrivateProfileStringA("Gfx", "gamma_a", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Gfx", "gamma_a", buf, ai_OptionsFileArray);
   itoa(ai_SoundOptions.masterVolume, buf, 10);
-  WritePrivateProfileStringA("Sound", "master_vol", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Sound", "master_vol", buf, ai_OptionsFileArray);
   itoa(ai_SoundOptions.sfxVolume, buf, 10);
-  WritePrivateProfileStringA("Sound", "sfx_vol", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Sound", "sfx_vol", buf, ai_OptionsFileArray);
   itoa(ai_SoundOptions.msxVolume, buf, 10);
-  WritePrivateProfileStringA("Sound", "msx_vol", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Sound", "msx_vol", buf, ai_OptionsFileArray);
   itoa(ai_SoundOptions.voiceVolume, buf, 10);
-  WritePrivateProfileStringA("Sound", "speech_vol", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Sound", "speech_vol", buf, ai_OptionsFileArray);
   itoa(ai_SoundOptions.msxFreq & 0xff, buf, 10);
-  WritePrivateProfileStringA("Sound", "msx_freq", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Sound", "msx_freq", buf, ai_OptionsFileArray);
   itoa(ai_OptionSpeed, buf, 10);
-  WritePrivateProfileStringA("Game", "speed", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "speed", buf, ai_OptionsFileArray);
   itoa(ai_OptionMouseSpeed, buf, 10);
-  WritePrivateProfileStringA("Game", "mouse_speed", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "mouse_speed", buf, ai_OptionsFileArray);
   itoa(ai_OptionScrollSpeed, buf, 10);
-  WritePrivateProfileStringA("Game", "scroll_speed", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "scroll_speed", buf, ai_OptionsFileArray);
   itoa(ai_OptionCameraSpeed, buf, 10);
-  WritePrivateProfileStringA("Game", "camera_speed", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "camera_speed", buf, ai_OptionsFileArray);
   itoa(ai_GameSwitches.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Game", "invert_mouse", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "invert_mouse", buf, ai_OptionsFileArray);
   itoa(ai_GameSwitches.byte[1], buf, 10);
-  WritePrivateProfileStringA("Game", "nachtwaechter", buf, ai_OptionsFile);
-  WritePrivateProfileStringA("Game", "stadt", ai_TownName, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "nachtwaechter", buf, ai_OptionsFileArray);
+  WritePrivateProfileStringA("Game", "stadt", ai_TownName, ai_OptionsFileArray);
   itoa(ai_OptionHistorie, buf, 10);
-  WritePrivateProfileStringA("Game", "historie", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "historie", buf, ai_OptionsFileArray);
   itoa(ai_OptionMission, buf, 10);
-  WritePrivateProfileStringA("Game", "mission", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "mission", buf, ai_OptionsFileArray);
   itoa(ai_OptionNetMission, buf, 10);
-  WritePrivateProfileStringA("Game", "net_mission", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "net_mission", buf, ai_OptionsFileArray);
   itoa(ai_GameSwitches.byte[2], buf, 10);
-  WritePrivateProfileStringA("Game", "show_cursor_txt", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "show_cursor_txt", buf, ai_OptionsFileArray);
   itoa(ai_GameSwitches.byte[3], buf, 10);
-  WritePrivateProfileStringA("Game", "show_geb_info", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "show_geb_info", buf, ai_OptionsFileArray);
   itoa(ai_GamePanel.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Game", "panel_mode", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "panel_mode", buf, ai_OptionsFileArray);
   itoa(ai_GamePanel.byte[1], buf, 10);
-  WritePrivateProfileStringA("Game", "help_events", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "help_events", buf, ai_OptionsFileArray);
   itoa(ai_GamePanel.byte[2], buf, 10);
-  WritePrivateProfileStringA("Game", "difficulty", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "difficulty", buf, ai_OptionsFileArray);
   itoa(ai_GamePanel.byte[3], buf, 10);
-  WritePrivateProfileStringA("Game", "hints", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "hints", buf, ai_OptionsFileArray);
   itoa(ai_OptionPanelHelp.word & 0xff, buf, 10);
-  WritePrivateProfileStringA("Game", "panel_help", buf, ai_OptionsFile);
-  itoa(ai_Opponents[0], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_a", buf, ai_OptionsFile);
-  itoa(ai_Opponents[1], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_b", buf, ai_OptionsFile);
-  itoa(ai_Opponents[2], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_c", buf, ai_OptionsFile);
-  itoa(ai_Opponents[3], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_d", buf, ai_OptionsFile);
-  itoa(ai_Opponents[4], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_e", buf, ai_OptionsFile);
-  itoa(ai_Opponents[5], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_f", buf, ai_OptionsFile);
-  itoa(ai_Opponents[6], buf, 10);
-  WritePrivateProfileStringA("Game", "opponent_g", buf, ai_OptionsFile);
+  WritePrivateProfileStringA("Game", "panel_help", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[0], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_a", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[1], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_b", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[2], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_c", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[3], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_d", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[4], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_e", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[5], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_f", buf, ai_OptionsFileArray);
+  itoa(ai_Rivals[6], buf, 10);
+  WritePrivateProfileStringA("Game", "opponent_g", buf, ai_OptionsFileArray);
 }
 /* 0x5d5640, the options reader (1523 B), the twin of ai_SaveOptions: every option is read with
-   GetPrivateProfileIntA from the INI ai_OptionsFile (the sections "Gfx", "Sound", "Game") into the
+   GetPrivateProfileIntA from the INI ai_OptionsFileArray (the sections "Gfx", "Sound", "Game") into the
    option globals: texture_scale / details / lod_handling / shadow_detail into the bytes 1 / 0 / 2 / 3
    of ai_GfxDetail, floor_mipmapping / camera_limits / floor_lod / character_detail into the bytes of
    ai_GfxFloor (character_detail defaults to 1), fog_plane, the 12 screen tuning floats (the key is the
@@ -985,113 +985,113 @@ void ai_SaveOptions(void) {
 void ai_LoadOptions(void) {
   unsigned v;
 
-  v = GetPrivateProfileIntA("Gfx", "texture_scale", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "texture_scale", 0, ai_OptionsFileArray);
   ai_GfxTextureScale = v;
-  v = GetPrivateProfileIntA("Gfx", "details", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "details", 0, ai_OptionsFileArray);
   ai_GfxDetail = v;
-  v = GetPrivateProfileIntA("Gfx", "lod_handling", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "lod_handling", 0, ai_OptionsFileArray);
   ai_GfxLodHandling = v;
-  v = GetPrivateProfileIntA("Gfx", "shadow_detail", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "shadow_detail", 0, ai_OptionsFileArray);
   ai_GfxShadowDetail = v;
-  v = GetPrivateProfileIntA("Gfx", "floor_mipmapping", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "floor_mipmapping", 0, ai_OptionsFileArray);
   ai_GfxFloor = v;
-  v = GetPrivateProfileIntA("Gfx", "camera_limits", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "camera_limits", 0, ai_OptionsFileArray);
   ai_GfxCameraLimits = v;
-  v = GetPrivateProfileIntA("Gfx", "floor_lod", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "floor_lod", 0, ai_OptionsFileArray);
   ai_GfxFloorLod = v;
-  v = GetPrivateProfileIntA("Gfx", "character_detail", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "character_detail", 1, ai_OptionsFileArray);
   ai_GfxCharDetail = v;
-  v = GetPrivateProfileIntA("Gfx", "fog_plane", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "fog_plane", 0, ai_OptionsFileArray);
   ai_GfxFog.byte[0] = v;
-  v = GetPrivateProfileIntA("Gfx", "brightness_r", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "brightness_r", 0, ai_OptionsFileArray);
   ai_ScreenTuning[0] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "brightness_g", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "brightness_g", 0, ai_OptionsFileArray);
   ai_ScreenTuning[1] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "brightness_b", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "brightness_b", 0, ai_OptionsFileArray);
   ai_ScreenTuning[2] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "brightness_a", 50, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "brightness_a", 50, ai_OptionsFileArray);
   ai_ScreenTuning[3] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "contrast_r", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "contrast_r", 100, ai_OptionsFileArray);
   ai_ScreenTuning[4] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "contrast_g", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "contrast_g", 100, ai_OptionsFileArray);
   ai_ScreenTuning[5] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "contrast_b", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "contrast_b", 100, ai_OptionsFileArray);
   ai_ScreenTuning[6] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "contrast_a", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "contrast_a", 100, ai_OptionsFileArray);
   ai_ScreenTuning[7] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "gamma_r", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "gamma_r", 100, ai_OptionsFileArray);
   ai_ScreenTuning[8] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "gamma_g", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "gamma_g", 100, ai_OptionsFileArray);
   ai_ScreenTuning[9] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "gamma_b", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "gamma_b", 100, ai_OptionsFileArray);
   ai_ScreenTuning[10] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "gamma_a", 100, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "gamma_a", 100, ai_OptionsFileArray);
   ai_ScreenTuning[11] = (float)v * 0.01f;
-  v = GetPrivateProfileIntA("Gfx", "gfx_set", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "gfx_set", 0, ai_OptionsFileArray);
   ai_GfxSet.byte[0] = v;
-  v = GetPrivateProfileIntA("Gfx", "cur_res", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Gfx", "cur_res", 0, ai_OptionsFileArray);
   ai_GfxResolution.byte[0] = v;
   ai_ScreenModeW = ai_ScreenModes[ai_GfxResolution.byte[0]].w;
   ai_ScreenModeH = ai_ScreenModes[ai_GfxResolution.byte[0]].h;
-  v = GetPrivateProfileIntA("Sound", "master_vol", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Sound", "master_vol", 0, ai_OptionsFileArray);
   ai_SoundOptions.masterVolume = v;
-  v = GetPrivateProfileIntA("Sound", "sfx_vol", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Sound", "sfx_vol", 0, ai_OptionsFileArray);
   ai_SoundOptions.sfxVolume = v;
-  v = GetPrivateProfileIntA("Sound", "msx_vol", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Sound", "msx_vol", 0, ai_OptionsFileArray);
   ai_SoundOptions.msxVolume = v;
-  v = GetPrivateProfileIntA("Sound", "speech_vol", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Sound", "speech_vol", 0, ai_OptionsFileArray);
   ai_SoundOptions.voiceVolume = v;
-  v = GetPrivateProfileIntA("Sound", "msx_freq", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Sound", "msx_freq", 0, ai_OptionsFileArray);
   ai_SoundOptions.msxFreqByte[0] = v;
-  v = GetPrivateProfileIntA("Game", "speed", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "speed", 0, ai_OptionsFileArray);
   ai_OptionSpeed = v;
-  v = GetPrivateProfileIntA("Game", "mouse_speed", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "mouse_speed", 0, ai_OptionsFileArray);
   ai_OptionMouseSpeed = v;
-  v = GetPrivateProfileIntA("Game", "camera_speed", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "camera_speed", 0, ai_OptionsFileArray);
   ai_OptionCameraSpeed = v;
-  v = GetPrivateProfileIntA("Game", "scroll_speed", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "scroll_speed", 0, ai_OptionsFileArray);
   ai_OptionScrollSpeed = v;
-  v = GetPrivateProfileIntA("Game", "invert_mouse", 0, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "invert_mouse", 0, ai_OptionsFileArray);
   ai_GameSwitches.byte[0] = v;
-  v = GetPrivateProfileIntA("Game", "nachtwaechter", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "nachtwaechter", 1, ai_OptionsFileArray);
   ai_GameSwitches.byte[1] = v;
-  v = GetPrivateProfileIntA("Game", "show_cursor_txt", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "show_cursor_txt", 1, ai_OptionsFileArray);
   ai_GameSwitches.byte[2] = v;
-  v = GetPrivateProfileIntA("Game", "show_geb_info", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "show_geb_info", 1, ai_OptionsFileArray);
   ai_GameSwitches.byte[3] = v;
   ai_GameSwitches.byte[0] = 0;
   GetPrivateProfileStringA("Game", "stadt", "Augsburg", ai_TownName, 0x40,
-                           ai_OptionsFile);
-  v = GetPrivateProfileIntA("Game", "historie", 0, ai_OptionsFile);
+                           ai_OptionsFileArray);
+  v = GetPrivateProfileIntA("Game", "historie", 0, ai_OptionsFileArray);
   ai_OptionHistorie = v;
-  v = GetPrivateProfileIntA("Game", "mission", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "mission", 1, ai_OptionsFileArray);
   ai_OptionMission = v;
-  v = GetPrivateProfileIntA("Game", "net_mission", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "net_mission", 1, ai_OptionsFileArray);
   ai_OptionNetMission = v;
-  v = GetPrivateProfileIntA("Game", "panel_mode", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "panel_mode", 1, ai_OptionsFileArray);
   ai_GamePanel.byte[0] = v;
-  v = GetPrivateProfileIntA("Game", "help_events", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "help_events", 1, ai_OptionsFileArray);
   ai_GamePanel.byte[1] = v;
-  v = GetPrivateProfileIntA("Game", "difficulty", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "difficulty", 1, ai_OptionsFileArray);
   ai_GamePanel.byte[2] = v;
-  v = GetPrivateProfileIntA("Game", "hints", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "hints", 1, ai_OptionsFileArray);
   ai_GamePanel.byte[3] = v;
-  v = GetPrivateProfileIntA("Game", "panel_help", 1, ai_OptionsFile);
+  v = GetPrivateProfileIntA("Game", "panel_help", 1, ai_OptionsFileArray);
   ai_OptionPanelHelp.byte[0] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_a", 2, ai_OptionsFile);
-  ai_Opponents[0] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_b", 2, ai_OptionsFile);
-  ai_Opponents[1] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_c", 2, ai_OptionsFile);
-  ai_Opponents[2] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_d", 2, ai_OptionsFile);
-  ai_Opponents[3] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_e", 2, ai_OptionsFile);
-  ai_Opponents[4] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_f", 2, ai_OptionsFile);
-  ai_Opponents[5] = v;
-  v = GetPrivateProfileIntA("Game", "opponent_g", 2, ai_OptionsFile);
-  ai_Opponents[6] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_a", 2, ai_OptionsFileArray);
+  ai_Rivals[0] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_b", 2, ai_OptionsFileArray);
+  ai_Rivals[1] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_c", 2, ai_OptionsFileArray);
+  ai_Rivals[2] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_d", 2, ai_OptionsFileArray);
+  ai_Rivals[3] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_e", 2, ai_OptionsFileArray);
+  ai_Rivals[4] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_f", 2, ai_OptionsFileArray);
+  ai_Rivals[5] = v;
+  v = GetPrivateProfileIntA("Game", "opponent_g", 2, ai_OptionsFileArray);
+  ai_Rivals[6] = v;
 }
 
 extern unsigned int d3s_TexSize;    /* 0xfb9260, d3s.c */

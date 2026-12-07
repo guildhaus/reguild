@@ -1034,7 +1034,7 @@ int ai_CommandFest(G12ROW *row, int slot, char *fmt) {
     /* clang-format off */
     msg.thiefClass = 0;     /* @original a byte store at 0x58 (the field's name is the thief message's) */
     /* clang-format on */
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.time.hour = 12;
     msg.time.min = 0;
     cm_SendLongMessage(&msg);
@@ -1050,7 +1050,7 @@ int ai_CommandSiegeStart(G12ROW *row, int slot, char *fmt) {
 
   memset(&msg, 0, sizeof(msg));
   msg.type = 0x7f;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.fromId = -1;
   msg.time.hour = 8;
   msg.time.min = 0;
@@ -1076,7 +1076,7 @@ int ai_CommandUprising(G12ROW *row, int slot, char *fmt) {
   msg.fromId = -1;
   msg.flags = 1;
   msg.car = 1;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 8;
   msg.time.min = 0;
   cm_SendLongMessage(&msg);
@@ -1097,7 +1097,7 @@ int ai_CommandFire(G12ROW *row, int slot, char *fmt) {
   msg.car = -1;
   msg.flags = 1;
   msg.word9c = 1000;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 7;
   cm_SendLongMessage(&msg);
   return 1;
@@ -1115,7 +1115,7 @@ int ai_CommandTornado(G12ROW *row, int slot, char *fmt) {
   msg.car = -1;
   msg.flags = 2;
   msg.word9c = 1000;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 16;
   cm_SendLongMessage(&msg);
   return 1;
@@ -1343,7 +1343,7 @@ int ai_CommandExecution(G12ROW *row, int k, char *fmt) {
       party.members[i] = -1;
     party.used = (unsigned char)n;
     party.flags = 0x22;
-    party.time = ai_Time;
+    party.time = ai_Time_rec;
     gm_AddTime(&party.time, 0x18, 0, 0);
     party.time.hour = 10;
     cm_SendNewParty(&party);
@@ -1482,8 +1482,8 @@ int ai_CommandLawChange(G12ROW *row, int slot, char *fmt) {
    Match-base session: the name array order {KATHOLISCH, EVANGELISCH} (the original copies KATHOLISCH from
    ds:0x601c20 into the lower slot [esp+0x14], so the KATHOLISCH word counts the 1s), the float product
    (float)cnt * p (the original's fild + fimul, an integer imul has no fimul and grows the frame by 8), the
-   d1-before-d2 declaration order, the two zero stores as memset of a 4-byte buffer, and msg.time = ai_Time
-   (byte-identical to msg.time = ai_Time) are the fixes; 165 -> 6 differing
+   d1-before-d2 declaration order, the two zero stores as memset of a 4-byte buffer, and msg.time = ai_Time_rec
+   (byte-identical to msg.time = ai_Time_rec) are the fixes; 165 -> 6 differing
    instructions. Q1 has evidence, Q2..Q7 pass.
    */
 
@@ -1559,7 +1559,7 @@ int ai_CommandFaithChange(G12ROW *row, int slot, char *fmt) {
   msg.flags = 2;
   msg.car = n;
   msg.n = m;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 8;
   msg.time.min = 0;
   cm_SendLongMessage(&msg);
@@ -1577,7 +1577,7 @@ int ai_CommandRiot(G12ROW *row, int slot, char *fmt) {
   msg.fromId = -1;
   msg.flags = 1;
   msg.car = 0;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 8;
   msg.time.min = 0;
   cm_SendLongMessage(&msg);
@@ -1607,7 +1607,7 @@ int ai_CommandBreakGuildSeats(G12ROW *row, int slot, char *fmt) {
   msg.fromId = -1;
   msg.flags = 2;
   msg.car = 4;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 8;
   msg.time.min = 0;
   cm_SendLongMessage(&msg);
@@ -1657,12 +1657,12 @@ int ai_CommandDemand(G12ROW *row, int slot, char *fmt) {
     switch (j) {
     case 0:
       for (i = 0; i < 0x55; i++) {
-        p = &gm_StockBlocks[ai_OwnPlayer].goods[i];
+        p = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
         if (p->item != 0 && p->amount != 0) {
           AIWEAPON *r = ai_FindWeaponRecord(p->item);
 
           if (r != 0 && r->id != 0) {
-            e = gm_StockBlocks[ai_OwnPlayer].goods[i];
+            e = gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
             e.mean = (f + 1.0f) * e.demand;
             e.price = gm_ItemPrice(p->item, 100) * (f + 1.0f);
             cm_SendGoodsRecord(&e, ai_OwnPlayer);
@@ -1672,7 +1672,7 @@ int ai_CommandDemand(G12ROW *row, int slot, char *fmt) {
       break;
     case 1:
       for (i = 0; i < 0x55; i++) {
-        p = &gm_StockBlocks[ai_OwnPlayer].goods[i];
+        p = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
         if (p->item != 0 && p->amount != 0 && ai_Goods[p->item].type == 8) {
           e = *p;
           e.mean = (f + 1.0f) * e.demand;
@@ -1683,7 +1683,7 @@ int ai_CommandDemand(G12ROW *row, int slot, char *fmt) {
       break;
     case 2:
       for (i = 0; i < 0x55; i++) {
-        p = &gm_StockBlocks[ai_OwnPlayer].goods[i];
+        p = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
         if (p->item != 0 && p->amount != 0 && ai_Goods[p->item].type == 0x20) {
           e = *p;
           e.mean = (f + 1.0f) * e.demand;
@@ -1704,7 +1704,7 @@ int ai_CommandMercenariesPlunder(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
   int i;
 
-  t = ai_Time;
+  t = ai_Time_rec;
   memset(&msg, 0, sizeof(msg));
   t.min = 0;
   for (i = 0; i < 0x300; i++) {
@@ -1729,7 +1729,7 @@ int ai_CommandMercenariesMaraud(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
   int i;
 
-  t = ai_Time;
+  t = ai_Time_rec;
   memset(&msg, 0, sizeof(msg));
   t.min = 0;
   for (i = 0; i < 0x300; i++) {
@@ -1785,7 +1785,7 @@ int ai_CommandViewDonation(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
   int i, n;
 
-  t = ai_Time;
+  t = ai_Time_rec;
   t.hour = 12;
   t.min = 0;
   n = 0;
@@ -1811,7 +1811,7 @@ int ai_CommandParticipation(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
   int i, n;
 
-  t = ai_Time;
+  t = ai_Time_rec;
   t.hour = 10;
   t.min = 0;
   n = 0;
@@ -1887,7 +1887,7 @@ int ai_CommandComments(G12ROW *row, int slot, char *fmt) {
       cm_SendLongMessage(&msg);
       return 1;
     }
-    if (day[0] > ai_Time.year)
+    if (day[0] > ai_Time_rec.year)
       break;
     pos += 6;
     if (!hst_ParseDate(pos, 4, day, name))
@@ -1912,7 +1912,7 @@ int ai_CommandPlague(G12ROW *row, int slot, char *fmt) {
   msg.car = n;
   msg.fromId = -1;
   msg.flags = 2;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.time.hour = 11;
   cm_SendLongMessage(&msg);
   return 1;
@@ -1966,7 +1966,7 @@ void hst_LoadPlayerTexts(void) {
   }
   hst_TextFirst = -1;
   hst_TextLast = -1;
-  sprintf(path, "historie\\text_H_%s", ai_PlayerSlots[ai_OwnPlayer].name);
+  sprintf(path, "historie\\text_H_%s", ai_PlayerSlotsArr[ai_OwnPlayer].name);
   if (txt_Files[txt_FindFile(path)].buf == 0 && !txt_ReloadTextFile(path)) {
     hst_TextsOn = 0;
     return;
@@ -1993,7 +1993,7 @@ void hst_ResetPlayerTexts(void) {
       hst_Lists[i].e[j].token = 0xffff;
     }
   }
-  sprintf(path, "historie\\text_H_%s", ai_PlayerSlots[ai_OwnPlayer].name);
+  sprintf(path, "historie\\text_H_%s", ai_PlayerSlotsArr[ai_OwnPlayer].name);
   txt_FreeFile(path);
   hst_TextFirst = -1;
   hst_TextLast = -1;
@@ -2710,17 +2710,17 @@ int hst_ParseDate(int k, int mode, int *year, char *name) {
     switch (known) {
     case 0:
       txt_Format(name, (intptr_t)"%s, %i %s %i",
-                 ai_PlayerSlots[ai_OwnPlayer].townName, date.day,
+                 ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.day,
                  date.month + 0x4f, date.year);
       break;
     case 1:
       txt_Format(name, (intptr_t)"%s, %s %i",
-                 ai_PlayerSlots[ai_OwnPlayer].townName, date.month + 0x4f,
+                 ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.month + 0x4f,
                  date.year);
       break;
     case 2:
       txt_Format(name, (intptr_t)"%s, %i",
-                 ai_PlayerSlots[ai_OwnPlayer].townName, date.year);
+                 ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.year);
       break;
     }
   }
@@ -2744,7 +2744,7 @@ int hst_NextEvent(char *name, char *out) {
       hst_TextsOn = 0;
       return 4;
     }
-    d = ai_Time.year - year[0];
+    d = ai_Time_rec.year - year[0];
     if (d == 1) {
       r = d;
       hst_ParseText_Real(out, hst_TextCurrent + 1);
@@ -2827,7 +2827,7 @@ int hst_NextEventCmd(char *name, char *out, int cmd) {
       hst_TextsOn = r; /* 0: the texts end at an entry without a date */
       return 4;
     }
-    d = ai_Time.year - year[0];
+    d = ai_Time_rec.year - year[0];
     if (d == 1) {
       r = d;
       if (!hst_ParseEventText(out, hst_TextCurrent, cmd))

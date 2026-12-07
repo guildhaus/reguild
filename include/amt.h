@@ -51,7 +51,7 @@ struct AICHAR;
 /* clang-format on */
 
 #include "amt_types.h"        /* AMTREC, AMTKIND */
-extern AMTREC amt_Table[42];  /* 0x925120 */
+extern AMTREC amt_Table_tbl[42];  /* 0x925120 */
 extern AMTKIND amt_Kinds[40]; /* 0x60ed58 */
 extern const float amt_Pay[]; /* 0x5edfbc */
 extern float amt_Rates[];     /* 0x60ec90, 7 floats per row */
@@ -77,9 +77,9 @@ typedef struct AMTRANGE { /* 0x1c bytes, the ranges of 0x4e78f0 */
 } AMTRANGE;
 extern char ch_EmptyName[];   /* 0x631090 */
 extern int d3_CurrentScene;   /* 0x633444 */
-extern char ai_DataPath[];    /* 0x75dca0 */
+extern char ai_aDataPathname[];    /* 0x75dca0 */
 #include "ai_types.h"         /* AITIME */
-extern AITIME ai_Time;        /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;        /* 0x770ae0, the game clock */
 void err_Message(char *text); /* 0x4222b0 */
 struct AIMSG;
 int cm_SendLongMessage(struct AIMSG *msg);              /* 0x4c4b70 */

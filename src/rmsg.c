@@ -908,10 +908,10 @@ int ai_MsgCartFillDropType22(G14MSG *m) {
   cm_SendFieldDeltas();
   if (w->type == 0x47)
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[w->playerSlot].name, ai_PlayerSlots[0].name);
+               ai_PlayerSlotsArr[w->playerSlot].name, ai_PlayerSlotsArr[0].name);
   else
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[0].name, ai_PlayerSlots[u->playerSlot].name);
+               ai_PlayerSlotsArr[0].name, ai_PlayerSlotsArr[u->playerSlot].name);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -957,7 +957,7 @@ int ai_MsgJobTime(G14MSG *m) {
   s = (int)gm_ItemPrice(o->id, o->fill);
   for (e = gm_Query(o->list, 2, 5, 6); e != 0; e = gm_QueryNext())
     s = (int)(gm_ItemPrice(e->id, o->fill) * e->count + s);
-  j->end = ai_Time;
+  j->end = ai_Time_rec;
   cm_SendMoveObject(-1, -1, o->objId);
   cm_SendExSetHE(-1, j);
   gm_FindById(&w, 0, 0, j->id2);
@@ -965,10 +965,10 @@ int ai_MsgJobTime(G14MSG *m) {
   if (w != 0 && u != 0) {
     if (w->type == 0x47)
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[w->playerSlot].name, ai_PlayerSlots[0].name, s);
+                 ai_PlayerSlotsArr[w->playerSlot].name, ai_PlayerSlotsArr[0].name, s);
     else
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[0].name, ai_PlayerSlots[u->playerSlot].name, s);
+                 ai_PlayerSlotsArr[0].name, ai_PlayerSlotsArr[u->playerSlot].name, s);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x5ef, 0);
   }
   return 0;
@@ -1013,12 +1013,12 @@ int ai_MsgJobEndPlayerType24(G14MSG *m) {
   gm_FindById(&u, 0, 0, j->id3);
   if (w->type == 0x47)
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[w->playerSlot].name, ai_PlayerSlots[0].name,
-               ai_PlayerSlots[0].name);
+               ai_PlayerSlotsArr[w->playerSlot].name, ai_PlayerSlotsArr[0].name,
+               ai_PlayerSlotsArr[0].name);
   else
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[0].name, ai_PlayerSlots[u->playerSlot].name,
-               ai_PlayerSlots[u->playerSlot].name);
+               ai_PlayerSlotsArr[0].name, ai_PlayerSlotsArr[u->playerSlot].name,
+               ai_PlayerSlotsArr[u->playerSlot].name);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x5ef, 0);
   return 0;
 }
@@ -1069,10 +1069,10 @@ int ai_MsgJobEndPayType25(G14MSG *m) {
   if (w != 0 && u != 0) {
     if (w->type == 0x47)
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[0].name);
+                 ai_PlayerSlotsArr[0].name);
     else
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[u->playerSlot].name, v);
+                 ai_PlayerSlotsArr[u->playerSlot].name, v);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x5ef, 0);
   }
   return 0;
@@ -1205,7 +1205,7 @@ int ai_MsgJobEndDateType29(G14MSG *m) {
   }
   if (n == 0)
     return 0x400;
-  t = ai_Time;
+  t = ai_Time_rec;
   t.year++;
   n = util_Random(n);
   j = js[n];
@@ -1215,12 +1215,12 @@ int ai_MsgJobEndDateType29(G14MSG *m) {
   if (w != 0 && u != 0) {
     if (w->type == 0x47)
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[w->playerSlot].name, ai_PlayerSlots[0].name, &t,
-                 ai_PlayerSlots[0].name);
+                 ai_PlayerSlotsArr[w->playerSlot].name, ai_PlayerSlotsArr[0].name, &t,
+                 ai_PlayerSlotsArr[0].name);
     else
       txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-                 ai_PlayerSlots[0].name, ai_PlayerSlots[u->playerSlot].name, &t,
-                 ai_PlayerSlots[u->playerSlot].name);
+                 ai_PlayerSlotsArr[0].name, ai_PlayerSlotsArr[u->playerSlot].name, &t,
+                 ai_PlayerSlotsArr[u->playerSlot].name);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x5ef, 0);
   }
   return 0;
@@ -1265,12 +1265,12 @@ int ai_MsgJobEndValueType2a(G14MSG *m) {
   gm_FindById(&u, 0, 0, j->id3);
   if (w->type == 0x47)
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[w->playerSlot].name, ai_PlayerSlots[0].name, s,
-               ai_PlayerSlots[0].name);
+               ai_PlayerSlotsArr[w->playerSlot].name, ai_PlayerSlotsArr[0].name, s,
+               ai_PlayerSlotsArr[0].name);
   else
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               ai_PlayerSlots[0].name, ai_PlayerSlots[u->playerSlot].name, s,
-               ai_PlayerSlots[u->playerSlot].name);
+               ai_PlayerSlotsArr[0].name, ai_PlayerSlotsArr[u->playerSlot].name, s,
+               ai_PlayerSlotsArr[u->playerSlot].name);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x5ef, 0);
   return 0;
 }
@@ -1323,7 +1323,7 @@ int ai_MsgWorkerStop(G14MSG *m) {
     msg.flags = 1;
     msg.to = c->netId;
     msg.fromId = b->id;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.arg[0] = p->netId;
     cm_SendLongMessage(&msg);
     return 0;
@@ -1396,7 +1396,7 @@ int ai_MsgFreeBuildingObjectType2e(G14MSG *m) {
   k = 0;
   r = util_Random(0x14) + 0x19;
   b = a[util_Random(n)];
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].kind == 0 && ai_Chars[i].bld == b) {
       if (gm_Liking(c->id, i, 1) < r)
@@ -1415,7 +1415,7 @@ int ai_MsgFreeBuildingObjectType2e(G14MSG *m) {
     msg.flags = 1;
     msg.n = msg.fromId;
     msg.to = ai_Chars[ai_PlayerId].netId;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     /* the text id at 0x64 is the message's 16-bit news text field (freeBuilding.textId) */
     msg.freeBuilding.textId = m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS;
     msg.car = c->netId;
@@ -1803,7 +1803,7 @@ int ai_MsgSeasonAilingType3d(G14MSG *m) {
     return 1;
   if (c->ailments == 0)
     return 0x400;
-  t = ai_Time;
+  t = ai_Time_rec;
   gm_ClockToDate(&t, &d);
   txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
              gm_Season(&d) + 0x4c);
@@ -1898,7 +1898,7 @@ int ai_MsgNewsOnly(G14MSG *m) {
 int ai_RunMessage(G14MSG *m) {
   AICHAR *c;
 
-  if (ai_Time.year < 8)
+  if (ai_Time_rec.year < 8)
     return 0;
   if (m == 0)
     return -1;
@@ -1952,7 +1952,7 @@ int ai_PostRandomMessages(int n, int id) {
   msg.type = 0x42;
   msg.to = id;
   msg.fromId = -1;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 1;
   for (i = k; i > 0; i--) {
     msg.aiMsg.type = ai_NextRandom(0x45);

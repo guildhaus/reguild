@@ -10,7 +10,7 @@
    the clock functions 0x4fe140 .. 0x4fe350 are not defined above them in this file (a split at 0x4fe570 dropped
    two byte functions to draft / shape), so the clock belongs here; gm_FreeIconNames 0x4fdfb0 and
    gm_CountCharacters 0x4fdfd0 stay in f3gm by a reasoned guess (no caller in either object, no literal of their own).
-   Open: data: gm_TechTreeTime (0x76fdc8) takes d3_Time when gm_TechTreeWindow opens the tree, but no drafted
+   Open: data: gm_TechTreeTimeVar (0x76fdc8) takes d3_Time when gm_TechTreeWindow opens the tree, but no drafted
    reader uses it: its purpose (the tree's age, a refresh stamp) is unsettled.
    Open: the head declarations are f3gm.c's as the split copied them; trim them to what the unit uses. */
 struct CHARACTER;
@@ -35,9 +35,9 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 /* clang-format on */
 #define GAPDATA __declspec(align(1)) unsigned char
 #define GM_TABLE_A(p)                                                          \
-  (ai_PlayerSlots[p].inhabitants) /* the player slot's first yearly table */
+  (ai_PlayerSlotsArr[p].inhabitants) /* the player slot's first yearly table */
 #define GM_TABLE_B(p)                                                          \
-  (ai_PlayerSlots[p].splendour) /* its second yearly table */
+  (ai_PlayerSlotsArr[p].splendour) /* its second yearly table */
 #define GM_OBJ_PROTO_MASK                                                      \
   0xffffff /* the prototype reference's index bits of a scene object's pickId (D3OBJECT +0x48) */
 
@@ -47,7 +47,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 #include "amt_types.h"
 
 #include "ai_types.h"
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 void gm_FreeObjectExtra(struct AIOBJ *o);
 unsigned short gm_ObjectOwnerNo(struct AIOBJ *o);
 void gm_UpdatePrices(unsigned p, void *t);
@@ -63,7 +63,7 @@ extern struct AICHAR *gm_RichestChar;
 /* The five income sums are the last int of the five 17-int rows of gm_IncomeHistory (0x91b580, 0x154
    bytes): the rows start 0x44 apart, so these aliases sit at the end of each row. They are views, not
    separate globals - a separate definition would reserve its own memory here and the 0x154-byte
-   ord_ResetStatistics memset would zero whatever the COMMON linker put inside it (it hit ai_BTypes). */
+   ord_ResetStatistics memset would zero whatever the COMMON linker put inside it (it hit ai_BTypesPtr). */
 #include "f3gm_carry.h" /* GMCARRYSPEC, GMCARRYREC, GMCARRY, gm_CarryRecs */
 
 int gm_IsUnderAge(unsigned short id); /* 0x4fd7e0 */
@@ -124,8 +124,8 @@ extern char d2_GfxDir[256];
 int gm_SexForTitle(int x);                 /* 0x503f50 */
 #define GM_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define GM_MAX(a, b) ((a) > (b) ? (a) : (b))
-extern int gm_ClassBuilding[32];
-extern int gm_GoodBuilding[732];
+extern int gm_ClassBuildingTbl[32];
+extern int gm_GoodBld[732];
 extern GMSTOCK gm_DefaultStock[0x55];
 void util_Randomize();                /* 0x42ec80 */
 
@@ -207,7 +207,7 @@ int gm_Season(GMDATE *d) { return d->year % 4; }
 /* 0x4fe350, the season of the clock c (day % 4) */
 
 int gm_ClockSeason(AITIME *c) { return c->year % 4; }
-/* 0x4fe370, builds the building lookup tables: gm_ClassBuilding (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBuilding (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
+/* 0x4fe370, builds the building lookup tables: gm_ClassBuildingTbl (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBld (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
 
 void gm_InitBuildingTables(void) {
   int run, len, i, k, u, base, cnt;
@@ -215,29 +215,29 @@ void gm_InitBuildingTables(void) {
   AIBTYPE *bt;
   unsigned short *slot;
 
-  memset(gm_ClassBuilding, 0, 0x64);
+  memset(gm_ClassBuildingTbl, 0, 0x64);
   for (i = 0; i < 0x2dc; i++)
-    gm_GoodBuilding[i] = 0x58;
+    gm_GoodBld[i] = 0x58;
   run = 0;
   len = 0;
-  gm_ClassBuilding[8] = 0x2f;
-  gm_ClassBuilding[7] = 0x32;
-  gm_ClassBuilding[6] = 0x29;
-  gm_ClassBuilding[10] = 0x21;
-  gm_ClassBuilding[14] = 0x1e;
-  gm_ClassBuilding[15] = 0x1f;
-  gm_ClassBuilding[16] = 0x20;
-  gm_ClassBuilding[11] = 0x17;
-  gm_ClassBuilding[12] = 0x35;
-  gm_ClassBuilding[9] = 0x14;
+  gm_ClassBuildingTbl[8] = 0x2f;
+  gm_ClassBuildingTbl[7] = 0x32;
+  gm_ClassBuildingTbl[6] = 0x29;
+  gm_ClassBuildingTbl[10] = 0x21;
+  gm_ClassBuildingTbl[14] = 0x1e;
+  gm_ClassBuildingTbl[15] = 0x1f;
+  gm_ClassBuildingTbl[16] = 0x20;
+  gm_ClassBuildingTbl[11] = 0x17;
+  gm_ClassBuildingTbl[12] = 0x35;
+  gm_ClassBuildingTbl[9] = 0x14;
   cur = 0x58;
   for (i = 0; i < 0x58; i++) {
-    bt = &ai_BTypes[i];
+    bt = &ai_BTypesPtr[i];
     kind = bt->kind;
     if (kind != cur) {
       run = 0;
       cur = kind;
-      for (len = 0; i + len < 0x58 && ai_BTypes[i + len].kind == kind; len++)
+      for (len = 0; i + len < 0x58 && ai_BTypesPtr[i + len].kind == kind; len++)
         ;
     } else {
       run++;
@@ -247,20 +247,20 @@ void gm_InitBuildingTables(void) {
       for (slot = bt->objs; k < bt->nslots; k++, slot++) {
         if (*slot != 0xffff) {
           u = *slot & 0x7fff;
-          base = gm_ClassBuilding[ai_Goods[u].cls];
-          kind2 = ai_BTypes[base].kind;
-          for (cnt = 0; base + cnt < 0x58 && ai_BTypes[base + cnt].kind == kind2; cnt++)
+          base = gm_ClassBuildingTbl[ai_Goods[u].cls];
+          kind2 = ai_BTypesPtr[base].kind;
+          for (cnt = 0; base + cnt < 0x58 && ai_BTypesPtr[base + cnt].kind == kind2; cnt++)
             ;
           base += cnt * run / len;
-          if (base < gm_GoodBuilding[u])
-            gm_GoodBuilding[u] = base;
+          if (base < gm_GoodBld[u])
+            gm_GoodBld[u] = base;
         }
       }
     }
   }
   for (i = 0; i < 0x2dc; i++) {
-    if (gm_GoodBuilding[i] == 0x58)
-      gm_GoodBuilding[i] = gm_ClassBuilding[ai_Goods[i].cls];
+    if (gm_GoodBld[i] == 0x58)
+      gm_GoodBld[i] = gm_ClassBuildingTbl[ai_Goods[i].cls];
   }
 }
 /* 0x4fe570, loads the building and object tables of the data path root: resets the player records at 0x7d6a64 (stride 0xaa4 ints, each gets the 0xaa0 ints 0x6178c8), allocates the building prototypes (0xca78 = 0x58 * 0x24d, "f3_gm:lpGebaeudePROT") and instances (0xa900, "..INST"), reads "<root>A_Geb.dat" (0x58 records of 0x24d bytes), the object prototypes (0xb9dc = 0x2dc * 0x41, "..PROT"), instances (0x14f218) and "<root>A_Obj.dat"; builds the lookup tables (0x4fe370, 0x503e80) and adds the count of the flagged (bit 15) objects of the kinds 2 / 6 (except 0xfd) to each building type's extensions. Returns 0, or -1 .. -6 for the failed step. */
@@ -274,25 +274,25 @@ int gm_LoadTables(char *root) {
 
   /* every stock block: its header from the player slot (+0x68, +0xb8) and the factors 1000, its records from the template */
   for (i = 0; i < 5; i++) {
-    gm_StockBlocks[i].demandIndex = GM_TABLE_A(i)[0].value;
-    gm_StockBlocks[i].demandFactor = 1000;
-    gm_StockBlocks[i].indexB = GM_TABLE_B(i)[0].value;
-    gm_StockBlocks[i].factorB = 1000;
-    memcpy(gm_StockBlocks[i].goods, gm_DefaultStock,
-           sizeof(gm_StockBlocks[i].goods));
+    gm_StockBlocks_abu7[i].demandIndex = GM_TABLE_A(i)[0].value;
+    gm_StockBlocks_abu7[i].demandFactor = 1000;
+    gm_StockBlocks_abu7[i].indexB = GM_TABLE_B(i)[0].value;
+    gm_StockBlocks_abu7[i].factorB = 1000;
+    memcpy(gm_StockBlocks_abu7[i].goods, gm_DefaultStock,
+           sizeof(gm_StockBlocks_abu7[i].goods));
   }
-  ai_BTypes = (AIBTYPE *)mem_Alloc(0xca78, "f3_gm:lpGebaeudePROT");
-  if (ai_BTypes == 0)
+  ai_BTypesPtr = (AIBTYPE *)mem_Alloc(0xca78, "f3_gm:lpGebaeudePROT");
+  if (ai_BTypesPtr == 0)
     return -1;
-  ai_Blds = mem_Alloc(0xa900, "f3_gm:lpGebaeudeINST");
-  memset(ai_Blds, 0, 0xa900);
-  if (ai_Blds == 0)
+  ai_lpBuildings = mem_Alloc(0xa900, "f3_gm:lpGebaeudeINST");
+  memset(ai_lpBuildings, 0, 0xa900);
+  if (ai_lpBuildings == 0)
     return -2;
   sprintf(path, "%s%s", root, "A_Geb.dat");
   f = fopen(path, "rb");
   if (f == 0)
     return -3;
-  fread(ai_BTypes, 0x24d, 0x58, f);
+  fread(ai_BTypesPtr, 0x24d, 0x58, f);
   fclose(f);
   ai_Goods = (AIGOOD *)mem_Alloc(0xb9dc, "f3_gm:lpObjektePROT");
   if (ai_Goods == 0)
@@ -312,7 +312,7 @@ int gm_LoadTables(char *root) {
   for (i = 0; i < 0x58; i++) {
     cnt = 0;
     for (n = 0; n < 0x40; n++) {
-      u = ai_BTypes[i].objs[n];
+      u = ai_BTypesPtr[i].objs[n];
       if (u != 0xffff) {
         id = u & 0x7fff;
         g = (&ai_Goods[id]);
@@ -320,7 +320,7 @@ int gm_LoadTables(char *root) {
           cnt++;
       }
     }
-    ai_BTypes[i].extensions += cnt;
+    ai_BTypesPtr[i].extensions += cnt;
   }
   util_Randomize();
   return 0;
@@ -336,11 +336,11 @@ void gm_ClearBuildings(void) {
 
   i = 0;
   do {
-    if (((char *)ai_Blds)[i] != 0)
-      gm_FreeBuilding((AIBLD *)((char *)ai_Blds + i));
+    if (((char *)ai_lpBuildings)[i] != 0)
+      gm_FreeBuilding((AIBLD *)((char *)ai_lpBuildings + i));
     i += 0xa9;
   } while (i < 0xa900);
-  memset(ai_Blds, 0, 0xa900);
+  memset(ai_lpBuildings, 0, 0xa900);
 }
 /* 0x4fe830, runs through the object instances (0x5008 records of 0x43 bytes: word +0 the prototype, int +6 the owner id): the owner (found by 0x4fea50 as a building / object / character) gets the instance back (0x4ffff0 on its list at +0x5d / +0x14 / +0x178), an instance without a live owner is freed (0x500080); then the table is cleared */
 
@@ -421,13 +421,13 @@ void gm_Free(void) {
     gm_FreeBuilding(o);
     o = gm_BuildNext();
   }
-  if (ai_BTypes != 0) {
-    mem_Free(ai_BTypes);
-    ai_BTypes = 0;
+  if (ai_BTypesPtr != 0) {
+    mem_Free(ai_BTypesPtr);
+    ai_BTypesPtr = 0;
   }
-  if (ai_Blds != 0) {
-    mem_Free(ai_Blds);
-    ai_Blds = 0;
+  if (ai_lpBuildings != 0) {
+    mem_Free(ai_lpBuildings);
+    ai_lpBuildings = 0;
   }
   if (ai_Goods != 0) {
     mem_Free(ai_Goods);
@@ -466,7 +466,7 @@ int gm_FindById(AIBLD **bld, AIOBJ **obj, AICHAR **chr, int id) {
     }
     if (bld != 0) {
       i = 0;
-      b = ai_Blds;
+      b = ai_lpBuildings;
       do {
         if (b->type != 0 && b->id == id) {
           *bld = b;
@@ -498,14 +498,14 @@ void gm_UpdatePlayers(void) {
   int i;
 
   i = 0;
-  p = ai_PlayerSlots;
+  p = ai_PlayerSlotsArr;
   do {
     if (p->name[0] == 0)
       return;
-    gm_UpdatePrices(i, &ai_Time);
+    gm_UpdatePrices(i, &ai_Time_rec);
     p++;
     i++;
-  } while ((intptr_t)p < (intptr_t)&ai_PlayerSlots[4]);
+  } while ((intptr_t)p < (intptr_t)&ai_PlayerSlotsArr[4]);
 }
 /* 0x4feb60, resets the 0x55 goods records of the player p from the template gm_DefaultStock: copies v00c and the base stock, sets the stock (gm_GoodsStock) of the goods of the kinds 0x17 / 0x25 or else the demand (gm_GoodsDemand), the price (gm_ItemPrice of the item, 100), and the mean to the demand */
 
@@ -516,7 +516,7 @@ void gm_InitPlayerRecord(int p) {
   char *pc;
 
   for (i = 0; i < 0x55; i++) {
-    g = &gm_StockBlocks[p].goods[i];
+    g = &gm_StockBlocks_abu7[p].goods[i];
     t = &gm_DefaultStock[i];
     pc = (char *)ai_Goods + g->item * 0x41;
     g->v00c = t->v00c;
@@ -567,13 +567,13 @@ void gm_SyncMarket(unsigned p) {
   ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
   if (ai_MarketBuilding == 0)
     return;
-  stock = gm_StockBlocks[p].goods;
+  stock = gm_StockBlocks_abu7[p].goods;
   if (p == ai_OwnPlayer) {
     for (i = 0; i < 0x55; i++)
       stock[i].amount = 0;
     b = gm_BuildQuery(1, 6);
     while (b != 0) {
-      if (ai_BTypes[b->type].kind != 10) {
+      if (ai_BTypesPtr[b->type].kind != 10) {
         o = gm_Query(b->objList, 1, 0, 0xff);
         for (i = 0; o != 0 && i < 0x55; i++) {
           {
@@ -595,7 +595,7 @@ void gm_SyncMarket(unsigned p) {
     }
     for (i = 0; i < 0x55; i++) {
       rec = stock[i];
-      g = &gm_StockBlocks[p].goods[i];
+      g = &gm_StockBlocks_abu7[p].goods[i];
       o = gm_Query(ai_MarketBuilding->objList, 1, 0, g->marketKind);
       if (o != 0) {
         o2 = gm_Query(o->list, 1, 0, 0xff);
@@ -688,14 +688,14 @@ void gm_RefreshGoodsLists(unsigned p) {
   ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
   if (ai_MarketBuilding == 0)
     return;
-  stock = gm_StockBlocks[p].goods;
+  stock = gm_StockBlocks_abu7[p].goods;
   if (p != ai_OwnPlayer)
     return;
   for (i = 0; i < 0x55; i++)
     stock[i].amount = 0;
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
-    if (ai_BTypes[b->type].kind != 10) {
+    if (ai_BTypesPtr[b->type].kind != 10) {
       o = gm_Query(b->objList, 1, 0, 0xff);
       for (i = 0; o != 0 && i < 0x55; i++) {
         g = &stock[i];
@@ -748,7 +748,7 @@ void gm_RandomMarketShake(int unused) {
   if (util_Random(2) != 0) {
     for (n = util_Random(2); n > 0; n--) {
       k = util_Random(0x54);
-      g = &gm_StockBlocks[ai_OwnPlayer].goods[k];
+      g = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[k];
       if (g->item != 0 && g->amount != 0) {
         rec = *g;
         if (util_Random(1) != 0) {
@@ -781,23 +781,23 @@ void gm_UpdatePrices(unsigned p, void *t) {
     if (GM_TABLE_A(p)[k].year >= year)
       break;
   if (k >= n - 1)
-    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[n - 1].value;
+    gm_StockBlocks_abu7[p].demandIndex = GM_TABLE_A(p)[n - 1].value;
   else if (year == GM_TABLE_A(p)[k].year) {
-    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[k].value;
-    gm_StockBlocks[p].demandIndex +=
+    gm_StockBlocks_abu7[p].demandIndex = GM_TABLE_A(p)[k].value;
+    gm_StockBlocks_abu7[p].demandIndex +=
         (d.month + (year - GM_TABLE_A(p)[k].year) * 12) *
         (GM_TABLE_A(p)[k + 1].value - GM_TABLE_A(p)[k].value) /
         ((GM_TABLE_A(p)[k + 1].year - GM_TABLE_A(p)[k].year) * 12);
   } else if (k > 0) {
-    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[k - 1].value;
-    gm_StockBlocks[p].demandIndex +=
+    gm_StockBlocks_abu7[p].demandIndex = GM_TABLE_A(p)[k - 1].value;
+    gm_StockBlocks_abu7[p].demandIndex +=
         (d.month + (year - GM_TABLE_A(p)[k - 1].year) * 12) *
         (GM_TABLE_A(p)[k].value - GM_TABLE_A(p)[k - 1].value) /
         ((GM_TABLE_A(p)[k].year - GM_TABLE_A(p)[k - 1].year) * 12);
   } else
-    gm_StockBlocks[p].demandIndex = GM_TABLE_A(p)[0].value;
-  gm_StockBlocks[p].demandIndex =
-      gm_StockBlocks[p].demandFactor * gm_StockBlocks[p].demandIndex / 1000;
+    gm_StockBlocks_abu7[p].demandIndex = GM_TABLE_A(p)[0].value;
+  gm_StockBlocks_abu7[p].demandIndex =
+      gm_StockBlocks_abu7[p].demandFactor * gm_StockBlocks_abu7[p].demandIndex / 1000;
   for (n = 0; n < 9; n++)
     if (GM_TABLE_B(p)[n].year >= GM_TABLE_B(p)[n + 1].year)
       break;
@@ -807,7 +807,7 @@ void gm_UpdatePrices(unsigned p, void *t) {
     if (GM_TABLE_B(p)[k].year >= year)
       break;
   if (k >= n - 1)
-    gm_StockBlocks[p].indexB = GM_TABLE_B(p)[n - 1].value;
+    gm_StockBlocks_abu7[p].indexB = GM_TABLE_B(p)[n - 1].value;
   else {
     if (year == GM_TABLE_B(p)[k].year)
       a = (d.month + (year - GM_TABLE_B(p)[k].year) * 12) *
@@ -821,30 +821,30 @@ void gm_UpdatePrices(unsigned p, void *t) {
           GM_TABLE_B(p)[k - 1].value;
     else
       a = GM_TABLE_B(p)[0].value;
-    gm_StockBlocks[p].indexB = a;
+    gm_StockBlocks_abu7[p].indexB = a;
   }
-  gm_StockBlocks[p].indexB =
-      gm_StockBlocks[p].factorB * gm_StockBlocks[p].indexB / 1000;
+  gm_StockBlocks_abu7[p].indexB =
+      gm_StockBlocks_abu7[p].factorB * gm_StockBlocks_abu7[p].indexB / 1000;
   for (i = 0; i < 0x55; i++) {
-    g = (&ai_Goods[gm_StockBlocks[p].goods[i].item]);
+    g = (&ai_Goods[gm_StockBlocks_abu7[p].goods[i].item]);
     if (g->type != 0x17 && g->type != 0x25) {
       a = gm_GoodsDemand(p, i);
-      gm_StockBlocks[p].goods[i].demand =
-          (float)(((float)a - gm_StockBlocks[p].goods[i].demand) * 0.5 +
-                  gm_StockBlocks[p].goods[i].demand);
+      gm_StockBlocks_abu7[p].goods[i].demand =
+          (float)(((float)a - gm_StockBlocks_abu7[p].goods[i].demand) * 0.5 +
+                  gm_StockBlocks_abu7[p].goods[i].demand);
     }
     if (p == ai_OwnPlayer)
-      gm_StockBlocks[p].goods[i].stock = gm_GoodsStock(p, i);
+      gm_StockBlocks_abu7[p].goods[i].stock = gm_GoodsStock(p, i);
     else
-      gm_StockBlocks[p].goods[i].stock = gm_StockBlocks[p].goods[i].baseStock;
-    gm_StockBlocks[p].goods[i].price = gm_StockPrice(p, i);
-    if (gm_StockBlocks[p].goods[i].demandIsStock != 0)
-      gm_StockBlocks[p].goods[i].demand =
-          (float)gm_StockBlocks[p].goods[i].stock;
-    gm_StockBlocks[p].goods[i].daily[0] = 0;
-    gm_StockBlocks[p].goods[i].daily[1] = 0;
-    gm_StockBlocks[p].goods[i].daily[3] = 0;
-    gm_StockBlocks[p].goods[i].daily[2] = 0;
+      gm_StockBlocks_abu7[p].goods[i].stock = gm_StockBlocks_abu7[p].goods[i].baseStock;
+    gm_StockBlocks_abu7[p].goods[i].price = gm_StockPrice(p, i);
+    if (gm_StockBlocks_abu7[p].goods[i].demandIsStock != 0)
+      gm_StockBlocks_abu7[p].goods[i].demand =
+          (float)gm_StockBlocks_abu7[p].goods[i].stock;
+    gm_StockBlocks_abu7[p].goods[i].daily[0] = 0;
+    gm_StockBlocks_abu7[p].goods[i].daily[1] = 0;
+    gm_StockBlocks_abu7[p].goods[i].daily[3] = 0;
+    gm_StockBlocks_abu7[p].goods[i].daily[2] = 0;
   }
   if ((int)net_Conn.s == -1) {
     gm_SyncMarket(p);
@@ -856,13 +856,13 @@ void gm_UpdatePrices(unsigned p, void *t) {
 int gm_GoodsDemand(int p, int i) {
   char *good;
 
-  good = (char *)ai_Goods + gm_StockBlocks[p].goods[i].item * 0x41;
+  good = (char *)ai_Goods + gm_StockBlocks_abu7[p].goods[i].item * 0x41;
   if (*good != 0x17 && *good != 0x25) {
     if (p == 0)
-      return (int)(ai_RatingBase * gm_StockBlocks[0].goods[i].rate * 0.0025 +
+      return (int)(ai_RatingBase * gm_StockBlocks_abu7[0].goods[i].rate * 0.0025 +
                    0.5);
-    return (int)(gm_StockBlocks[p].demandIndex *
-                 gm_StockBlocks[p].goods[i].rate * 0.0005);
+    return (int)(gm_StockBlocks_abu7[p].demandIndex *
+                 gm_StockBlocks_abu7[p].goods[i].rate * 0.0005);
   }
   return 0;
 }
@@ -878,7 +878,7 @@ int gm_GoodsStock(int p, int i) {
   AIBLD *o;
 
   sum = 0;
-  g = &gm_StockBlocks[p].goods[i];
+  g = &gm_StockBlocks_abu7[p].goods[i];
   s = g->groups;
   if (s->group == 0)
     return 0;
@@ -906,7 +906,7 @@ float gm_StockPrice(int p, int n) {
   double f;
   float t;
 
-  id = gm_StockBlocks[p].goods[n].item;
+  id = gm_StockBlocks_abu7[p].goods[n].item;
   good = (char *)ai_Goods + id * 0x41;
   mk = gm_FindMarketObject(id);
   if (mk == 0 && p != ai_OwnPlayer && (b = gm_FindPlayerBuilding(p)) != 0)
@@ -916,17 +916,17 @@ float gm_StockPrice(int p, int n) {
     o = gm_Query(mk->list, 1, 0, id);
     if (o != 0)
       count = (float)o->count;
-    ratio = gm_StockBlocks[p].goods[n].mean / gm_StockBlocks[p].goods[n].demand;
-    cur = gm_StockBlocks[p].goods[n].price;
-    t = ratio * (count > gm_StockBlocks[p].goods[n].demand && *good != 0x17
-                     ? (float)(gm_StockBlocks[p].goods[n].demand /
+    ratio = gm_StockBlocks_abu7[p].goods[n].mean / gm_StockBlocks_abu7[p].goods[n].demand;
+    cur = gm_StockBlocks_abu7[p].goods[n].price;
+    t = ratio * (count > gm_StockBlocks_abu7[p].goods[n].demand && *good != 0x17
+                     ? (float)(gm_StockBlocks_abu7[p].goods[n].demand /
                                (count < 1.0 ? 1.0 : count))
                      : 1.0f);
     t = max(t, 0.25);
     f = min(t, 5.0);
     r = ((float)f * gm_ItemPrice(id, 100) - cur) * 0.4f +
-        gm_StockBlocks[p].goods[n].price;
-    if (gm_StockBlocks[p].goods[n].price <= 0.0f)
+        gm_StockBlocks_abu7[p].goods[n].price;
+    if (gm_StockBlocks_abu7[p].goods[n].price <= 0.0f)
       return max(512.0f, gm_ItemPrice(id, 100));
     return r;
   }
@@ -938,7 +938,7 @@ float gm_GoodsValue(int p, unsigned id) {
   GMSTOCK *q;
 
   i = 0;
-  q = gm_StockBlocks[p].goods;
+  q = gm_StockBlocks_abu7[p].goods;
   do {
     if (q->item == id)
       return gm_StockPrice(p, i);
@@ -954,10 +954,10 @@ GMSTOCK *gm_FindGoods(int p, unsigned id) {
   GMSTOCK *q;
 
   i = 0;
-  q = gm_StockBlocks[p].goods;
+  q = gm_StockBlocks_abu7[p].goods;
   do {
     if (q->item == id)
-      return &gm_StockBlocks[p].goods[i];
+      return &gm_StockBlocks_abu7[p].goods[i];
     i++;
     q++;
   } while (i < 0x55);
@@ -980,10 +980,10 @@ extern char gm_QueryFirst, gm_QueryScanAll, gm_QueryChildren,
     gm_QueryStopFirst; /* 0x6f1be0, 0x6f1be8, 0x6f1be9, 0x6f1bea, first-step flag, scan all, descend into children, stop at the first */
 extern int gm_QueryScanned;
 extern AIOBJ *gm_QueryCursor;
-extern int gm_QueryDepth;
-extern AIOBJ *gm_QueryChildStack[20488];
+extern int gm_QueryDepth_gxu7;
+extern AIOBJ *f3gmt_QueryChildStack[20488];
 
-/* 0x4ffcc0, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on gm_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none */
+/* 0x4ffcc0, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on f3gmt_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none */
 
 struct AIOBJ *gm_QueryNext(void) {
   AIOBJ *res;
@@ -996,7 +996,7 @@ struct AIOBJ *gm_QueryNext(void) {
   if (gm_QueryFirst != 0) {
     gm_QueryFirst = 0;
     if (gm_QueryChildren != 0 && gm_QueryCursor->list != 0)
-      gm_QueryChildStack[gm_QueryDepth++] = gm_QueryCursor->list;
+      f3gmt_QueryChildStack[gm_QueryDepth_gxu7++] = gm_QueryCursor->list;
   }
   while (gm_QueryScanned < f3gm_ObjectCount) {
     if (gm_QueryCursor == 0 || m)
@@ -1043,11 +1043,11 @@ struct AIOBJ *gm_QueryNext(void) {
       gm_QueryCursor = gm_QueryCursor->next;
       if (gm_QueryCursor != 0) {
         if (gm_QueryCursor->list != 0 && gm_QueryChildren != 0)
-          gm_QueryChildStack[gm_QueryDepth++] = gm_QueryCursor->list;
-      } else if (gm_QueryChildren != 0 && gm_QueryDepth != 0) {
-        gm_QueryCursor = gm_QueryChildStack[--gm_QueryDepth];
+          f3gmt_QueryChildStack[gm_QueryDepth_gxu7++] = gm_QueryCursor->list;
+      } else if (gm_QueryChildren != 0 && gm_QueryDepth_gxu7 != 0) {
+        gm_QueryCursor = f3gmt_QueryChildStack[--gm_QueryDepth_gxu7];
         if (gm_QueryCursor->list != 0)
-          gm_QueryChildStack[gm_QueryDepth++] = gm_QueryCursor->list;
+          f3gmt_QueryChildStack[gm_QueryDepth_gxu7++] = gm_QueryCursor->list;
       }
     }
   }
@@ -1072,7 +1072,7 @@ struct AIOBJ *gm_Query(void *list, int n, ...) {
   gm_QueryChildren = kids;
   gm_QueryFirst = 1;
   gm_QueryScanned = 0;
-  gm_QueryDepth = 0;
+  gm_QueryDepth_gxu7 = 0;
   if (n > 0) {
     va_start(ap, n);
     for (i = n; i > 0; i--) {
@@ -1339,7 +1339,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     r->recs[0] = -1;
     r->recs[1] = -1;
     r->recs[2] = -1;
-    r->cornerYear = ai_Time.year - 1;
+    r->cornerYear = ai_Time_rec.year - 1;
     break;
   case 0x12d:
     r->seats[0] = -1;
@@ -1558,7 +1558,7 @@ int gm_AddNegative(int id, int proto, int n) {
     gm_RemoveObject(list, proto);
   return 1;
 }
-/* 0x500b90, looks the kind of the building b up in gm_BuildingItemGroups (37 records: a kind byte and ten object prototypes) and collects its non-zero prototypes into the list gm_KindObjs (count gm_KindObjCount); 1 when the kind is not there (or no tables), else 0 */
+/* 0x500b90, looks the kind of the building b up in gm_BuildingItemGroups (37 records: a kind byte and ten object prototypes) and collects its non-zero prototypes into the list gm_KindObjs (count gm_KindObjNum); 1 when the kind is not there (or no tables), else 0 */
 
 int gm_BuildKindObjects(AIBLD *b) {
   G7GRP *g;
@@ -1575,14 +1575,14 @@ int gm_BuildKindObjects(AIBLD *b) {
   }
   if (g == 0)
     return 1;
-  gm_KindObjCount = 0;
+  gm_KindObjNum = 0;
   for (k = 0; k < 10; k++) {
     if (g->items[k] != 0)
-      gm_KindObjs[gm_KindObjCount++] = g->items[k];
+      gm_KindObjs[gm_KindObjNum++] = g->items[k];
   }
   return 0;
 }
-/* 0x500c20, collects the offers of the goods id from the 0x58 buildings into gm_Offers (count gm_NOffers): the market building offers what its market object (gm_FindMarketObject) holds, any other building flags the goods in its store object (0xff) and offers what its stall (0x2a) holds; the supply is the stall's amount (gm_ListAmount) less a quarter of its stock (gm_ListStock) times the goods' +0x1c, not below 0; each offer's price is gm_GoodsPrice(goods, ai_OwnPlayer) times the building's price factor, and the offers are sorted by price, highest first. Returns 0, 1 without the tables */
+/* 0x500c20, collects the offers of the goods id from the 0x58 buildings into gm_Offers_xx7 (count f3gmt_NOffers_cnt): the market building offers what its market object (gm_FindMarketObject) holds, any other building flags the goods in its store object (0xff) and offers what its stall (0x2a) holds; the supply is the stall's amount (gm_ListAmount) less a quarter of its stock (gm_ListStock) times the goods' +0x1c, not below 0; each offer's price is gm_GoodsPrice(goods, ai_OwnPlayer) times the building's price factor, and the offers are sorted by price, highest first. Returns 0, 1 without the tables */
 
 int gm_CollectOffers(int goods) {
   AIBLD *b;
@@ -1590,50 +1590,50 @@ int gm_CollectOffers(int goods) {
   AISTORE tmp;
   int k, i, j, f;
 
-  if (ai_BTypes == 0)
+  if (ai_BTypesPtr == 0)
     return 1;
-  gm_NOffers = 0;
-  b = ai_Blds;
+  f3gmt_NOffers_cnt = 0;
+  b = ai_lpBuildings;
   for (k = 0; k < 0x58; k++, b++) {
     if (b->type == 0)
       continue;
     f = 0;
-    gm_Offers[gm_NOffers].bld = 0;
-    gm_Offers[gm_NOffers].goodsObj = 0;
-    gm_Offers[gm_NOffers].stored = 0;
+    gm_Offers_xx7[f3gmt_NOffers_cnt].bld = 0;
+    gm_Offers_xx7[f3gmt_NOffers_cnt].goodsObj = 0;
+    gm_Offers_xx7[f3gmt_NOffers_cnt].stored = 0;
     if (b == ai_MarketBuilding) {
       mk = gm_FindMarketObject(goods);
       if (mk != 0 && (o = gm_Query(mk->list, 1, 0, goods)) != 0) {
-        gm_Offers[gm_NOffers].bld = b;
-        gm_Offers[gm_NOffers].market = (int)mk;
-        gm_Offers[gm_NOffers].goodsObj = (int)o;
-        gm_Offers[gm_NOffers].count =
+        gm_Offers_xx7[f3gmt_NOffers_cnt].bld = b;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].market = (int)mk;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].goodsObj = (int)o;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].count =
             gm_ListAmount(mk, o) -
             ((unsigned)(gm_ListStock(mk, o->type) * o->reserve) >> 2);
-        gm_Offers[gm_NOffers].count =
-            gm_Offers[gm_NOffers].count < 0 ? 0 : gm_Offers[gm_NOffers].count;
-        gm_NOffers++;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].count =
+            gm_Offers_xx7[f3gmt_NOffers_cnt].count < 0 ? 0 : gm_Offers_xx7[f3gmt_NOffers_cnt].count;
+        f3gmt_NOffers_cnt++;
       }
     } else {
       s = gm_Query(b->objList, 2, 6, 0, 0xff);
       if (s != 0 && gm_Query(s->list, 1, 0, goods) != 0) {
-        gm_Offers[gm_NOffers].bld = b;
-        gm_Offers[gm_NOffers].stored = 1;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].bld = b;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].stored = 1;
         f = 1;
       }
       mk = gm_Query(b->objList, 2, 6, 0, 0x2a);
       if (mk != 0 && (o = gm_Query(mk->list, 1, 0, goods)) != 0) {
-        gm_Offers[gm_NOffers].bld = b;
-        gm_Offers[gm_NOffers].market = (int)mk;
-        gm_Offers[gm_NOffers].goodsObj = (int)o;
-        gm_Offers[gm_NOffers].count =
+        gm_Offers_xx7[f3gmt_NOffers_cnt].bld = b;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].market = (int)mk;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].goodsObj = (int)o;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].count =
             gm_ListAmount(mk, o) -
             ((unsigned)(gm_ListStock(mk, o->type) * o->reserve) >> 2);
-        gm_Offers[gm_NOffers].count =
-            gm_Offers[gm_NOffers].count < 0 ? 0 : gm_Offers[gm_NOffers].count;
-        gm_NOffers++;
+        gm_Offers_xx7[f3gmt_NOffers_cnt].count =
+            gm_Offers_xx7[f3gmt_NOffers_cnt].count < 0 ? 0 : gm_Offers_xx7[f3gmt_NOffers_cnt].count;
+        f3gmt_NOffers_cnt++;
       } else if (f)
-        gm_NOffers++;
+        f3gmt_NOffers_cnt++;
     }
     /* @original: an empty statement block (a compiled-out statement macro) ends the body: the original
        re-zeroes esi in a block of its own there, which the type == 0 skip jumps past; without it VC6
@@ -1641,15 +1641,15 @@ int gm_CollectOffers(int goods) {
     do {
     } while (0);
   }
-  for (i = 0; i < gm_NOffers; i++)
-    gm_Offers[i].price =
-        gm_GoodsPrice(goods, ai_OwnPlayer) * gm_Offers[i].bld->priceFactor;
-  for (i = 0; i < gm_NOffers; i++) {
-    for (j = i + 1; j < gm_NOffers; j++) {
-      if (gm_Offers[j].price > gm_Offers[i].price) {
-        tmp = gm_Offers[i];
-        gm_Offers[i] = gm_Offers[j];
-        gm_Offers[j] = tmp;
+  for (i = 0; i < f3gmt_NOffers_cnt; i++)
+    gm_Offers_xx7[i].price =
+        gm_GoodsPrice(goods, ai_OwnPlayer) * gm_Offers_xx7[i].bld->priceFactor;
+  for (i = 0; i < f3gmt_NOffers_cnt; i++) {
+    for (j = i + 1; j < f3gmt_NOffers_cnt; j++) {
+      if (gm_Offers_xx7[j].price > gm_Offers_xx7[i].price) {
+        tmp = gm_Offers_xx7[i];
+        gm_Offers_xx7[i] = gm_Offers_xx7[j];
+        gm_Offers_xx7[j] = tmp;
       }
     }
   }
@@ -1691,15 +1691,15 @@ AIBLD *gm_FindPlayerBuilding(int p) {
   }
   return 0;
 }
-/* 0x501030, the next building of the query gm_BuildQuery (0x501190) started: walks the cursor gm_BQCursor over the used records of ai_Blds and returns the first that matches every set criterion (type, id, master, owner, the class of its type; gm_BQStopFirst takes any); 0 when the table ends (the cursor is cleared) or more than 0x100 records were tested */
+/* 0x501030, the next building of the query gm_BuildQuery (0x501190) started: walks the cursor gm_BQCursor over the used records of ai_lpBuildings and returns the first that matches every set criterion (type, id, master, owner, the class of its type; gm_BQStopFirst takes any); 0 when the table ends (the cursor is cleared) or more than 0x100 records were tested */
 
 struct AIBLD *gm_BuildNext(void) {
   char m;
   AIBLD *end;
 
   m = 0;
-  end = ai_Blds + 0x100;
-  if (ai_BTypes == 0)
+  end = ai_lpBuildings + 0x100;
+  if (ai_BTypesPtr == 0)
     return 0;
   if (gm_BQTested > 0x100)
     return 0;
@@ -1714,7 +1714,7 @@ struct AIBLD *gm_BuildNext(void) {
   }
   /* @original end computed again after the walks (no code: VC6 reuses the value); the statement keeps the
      first-call walk's exit jumping to the shared end check instead of threading it into a return-0 copy */
-  end = ai_Blds + 0x100;
+  end = ai_lpBuildings + 0x100;
   if (gm_BQCursor >= end)
     return 0;
   for (;;) {
@@ -1744,7 +1744,7 @@ struct AIBLD *gm_BuildNext(void) {
           goto no;
       }
       if (gm_BQClass != 0xff)
-        m = ai_BTypes[gm_BQCursor->type].kind == gm_BQClass;
+        m = ai_BTypesPtr[gm_BQCursor->type].kind == gm_BQClass;
     } else {
     no:
       m = 0;
@@ -1765,13 +1765,13 @@ struct AIBLD *gm_BuildNext(void) {
   }
   return gm_BQCursor;
 }
-/* 0x501190, starts a building query and returns its first match (gm_BuildNext): resets the criteria, then reads n (kind, value) pairs: 0 the type, 1 the id, 2 a name (copied to gm_BQName, never tested), 3 the master id, 4 the owner, 5 the class of the type, 6 stop at the first (no value); the cursor starts at ai_Blds. Used all over the exe (gm_BuildQuery(1, 5, 10) ..) */
+/* 0x501190, starts a building query and returns its first match (gm_BuildNext): resets the criteria, then reads n (kind, value) pairs: 0 the type, 1 the id, 2 a name (copied to gm_BQName, never tested), 3 the master id, 4 the owner, 5 the class of the type, 6 stop at the first (no value); the cursor starts at ai_lpBuildings. Used all over the exe (gm_BuildQuery(1, 5, 10) ..) */
 
 struct AIBLD *gm_BuildQuery(int n, ...) {
   va_list ap;
   int i;
 
-  if (ai_BTypes == 0)
+  if (ai_BTypesPtr == 0)
     return 0;
   gm_BQType = 0xff;
   gm_BQId = -1;
@@ -1811,7 +1811,7 @@ struct AIBLD *gm_BuildQuery(int n, ...) {
     }
     va_end(ap);
   }
-  gm_BQCursor = ai_Blds;
+  gm_BQCursor = ai_lpBuildings;
   return gm_BuildNext();
 }
 /* 0x5012b0, the first free record of the building table (0x100 records of 0xa9 bytes), 0 when it is full */
@@ -1819,8 +1819,8 @@ struct AIBLD *gm_BuildQuery(int n, ...) {
 AIBLD *gm_FindFreeBuilding(void) {
   AIBLD *end, *b;
 
-  end = ai_Blds + 0x100;
-  for (b = ai_Blds; b < end; b++) {
+  end = ai_lpBuildings + 0x100;
+  for (b = ai_lpBuildings; b < end; b++) {
     if (b->type == 0)
       break;
   }
@@ -1896,7 +1896,7 @@ void gm_SetCapacities(AIBLD *b) {
   AIBTYPE *k;
   AIOBJ *o;
 
-  k = &ai_BTypes[b->type];
+  k = &ai_BTypesPtr[b->type];
   o = gm_Query(b->objList, 2, 0, 0x2a, 6);
   if (o != 0) {
     if (k->roomCap0 == 0 && k->roomCap1 == 0 && k->roomCapOnly != 0) {
@@ -1937,7 +1937,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   AIOBJ *s;
   AIOBJ *o;
 
-  base = ai_BTypes;
+  base = ai_BTypesPtr;
   if (base == 0)
     return 0;
   any = 0;
@@ -1981,7 +1981,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
     if (*name != 0) {
       strcpy(t.cand, txt_Ptrs[TXT_GEB_KEIN_GEBAEUDE_POOL + (k * 0xe + i)]);
       for (j = 0; j < 0x100; j++) {
-        if (ai_Blds[j].type != 0 && strcmp(ai_Blds[j].name, t.cand) == 0)
+        if (ai_lpBuildings[j].type != 0 && strcmp(ai_lpBuildings[j].name, t.cand) == 0)
           break;
       }
       if (j < 0x100)
@@ -2035,7 +2035,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   case 5:
   case 6:
   case 7:
-    b->created = ai_Time;
+    b->created = ai_Time_rec;
     if (own != 0xffff)
       b->ownerNetId = ai_Chars[own].netId;
     else
@@ -2119,7 +2119,7 @@ AIOBJ *gm_BuildingMainObject(AIBLD *b) {
 
   o = 0;
   cls = gm_BuildingClass(b->type);
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   if (cls != 1 && cls != 7 && cls != 8) {
     if (cls == 4)
       o = gm_Query(b->objList, 1, 0, 0xf7);
@@ -2164,7 +2164,7 @@ AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
   AIOBJ *o;
 
   gm_BuildingClass(b->type);
-  k = (unsigned char *)ai_BTypes + b->type * 0x24d;
+  k = (unsigned char *)ai_BTypesPtr + b->type * 0x24d;
   if (gm_IsHomeType(b) != 0)
     return gm_Query(b->objList, 1, 0, 0xfd);
   if (*k == 4)
@@ -2177,7 +2177,7 @@ AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
 /* 0x501d80, the class of a building kind (the type byte of the kind record): 3 for 1 / 3 / 6 / 0xf, 6 for 2 / 0x1e, 8 for 4 / 5 / 9, 4 for 7, 1 for 8 / 0xe / 0x12 / 0x14 .. 0x16 / 0x1d / 0x1f / 0x20, 2 for 0xb .. 0xd, 7 for 0x13, 5 for 0x17 .. 0x1a, 9 for 0x21, else 0 */
 
 int gm_BuildingClass(int kind) {
-  switch (ai_BTypes[kind].kind) {
+  switch (ai_BTypesPtr[kind].kind) {
   case 0xb:
   case 0xc:
   case 0xd:
@@ -2232,7 +2232,7 @@ AIBLD *gm_NearestBuilding(AIBLD *b, unsigned kind) {
   if (b != 0 && b->object != 0) {
     p = gm_BuildQuery(1, 6);
     while (p != 0) {
-      k = (unsigned char *)ai_BTypes + p->type * 0x24d;
+      k = (unsigned char *)ai_BTypesPtr + p->type * 0x24d;
       if (gm_IsHomeType(p) == 0 && gm_IsType10(p) == 0 &&
           (o = p->object) != 0 && p != b && *k == kind) {
         d3_PointToWorld(o, &o->pos, &v1.v);
@@ -2286,14 +2286,14 @@ struct AIBLD *gm_FindBuildingById(int id) {
   AIBLD *p;
 
   i = 0;
-  p = ai_Blds;
+  p = ai_lpBuildings;
   while (p->type == 0 || p->id != id) {
     i++;
     p++;
     if (i >= 0x100)
       return 0;
   }
-  return &ai_Blds[i];
+  return &ai_lpBuildings[i];
 }
 /* 0x502060, the number of the building kind with the name (case-insensitive; the name is at +1 of each 0x24d-byte record), 0 when none */
 
@@ -2301,7 +2301,7 @@ int gm_FindBuildingKind(char *name) {
   int n;
 
   for (n = 0; n < 0x58; n++) {
-    if (stricmp(name, ai_BTypes[n].name) == 0)
+    if (stricmp(name, ai_BTypesPtr[n].name) == 0)
       return n;
   }
   return 0;
@@ -2313,7 +2313,7 @@ int gm_ListBuildingsOfType(unsigned t, int *out) {
 
   n = 0;
   for (k = 0; k < 0x58; k++) {
-    if (ai_BTypes[k].kind == t) {
+    if (ai_BTypesPtr[k].kind == t) {
       out[n] = k;
       n++;
     }
@@ -2341,7 +2341,7 @@ int gm_MayTakeJob(int k, int c) {
   int lim, job;
 
   cls = gm_BuildingClass(k);
-  p = (unsigned char *)ai_BTypes + k * 0x24d;
+  p = (unsigned char *)ai_BTypesPtr + k * 0x24d;
   job = gm_BuildingJob(*p);
   v = gm_TitleJob(c, job);
   if (c == 0xffff)
@@ -2353,7 +2353,7 @@ int gm_MayTakeJob(int k, int c) {
     JOB_FIND(p, v, 1);
     n = gm_ListBuildingsOfType(*p, list);
     for (i = 0; i < n; i++) {
-      p = (unsigned char *)ai_BTypes + list[i] * 0x24d;
+      p = (unsigned char *)ai_BTypesPtr + list[i] * 0x24d;
       JOB_FIND(p, v, 2);
     }
     return 0;
@@ -2372,7 +2372,7 @@ int gm_MayTakeJob(int k, int c) {
       JOB_FIND(p, v, 1);
       n = gm_ListBuildingsOfType(0x13, list);
       for (i = 0; i < n; i++) {
-        p = (unsigned char *)ai_BTypes + list[i] * 0x24d;
+        p = (unsigned char *)ai_BTypesPtr + list[i] * 0x24d;
         JOB_FIND(p, v, 2);
       }
     }
@@ -2407,7 +2407,7 @@ int gm_MayTakeJob(int k, int c) {
     JOB_FIND(p, v, 1);
     n = gm_ListBuildingsOfType(*p, list);
     for (i = 0; i < n; i++) {
-      p = (unsigned char *)ai_BTypes + list[i] * 0x24d;
+      p = (unsigned char *)ai_BTypesPtr + list[i] * 0x24d;
       JOB_FIND(p, v, 2);
     }
     return 0;
@@ -2416,7 +2416,7 @@ int gm_MayTakeJob(int k, int c) {
 }
 /* 0x5024f0, 1 when the building b is of the type 10 (the town market) */
 
-int gm_IsType10(AIBLD *b) { return ai_BTypes[b->type].kind == 10; }
+int gm_IsType10(AIBLD *b) { return ai_BTypesPtr[b->type].kind == 10; }
 /* 0x502520, 1 when the building b is a home (the types 0xb, 0xc, 0xd, 0x10, 0x1c, 0x1d, 0x1f) */
 
 int gm_IsHomeType(AIBLD *b) {
@@ -2424,7 +2424,7 @@ int gm_IsHomeType(AIBLD *b) {
 
   if (b == 0)
     return 0;
-  k = (char *)ai_BTypes + b->type * 0x24d;
+  k = (char *)ai_BTypesPtr + b->type * 0x24d;
   if (*k == 0x0b || *k == 0x0d || *k == 0x0c || *k == 0x10 || *k == 0x1c ||
       *k == 0x1d || *k == 0x1f)
     return 1;
@@ -2539,7 +2539,7 @@ void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
   char t;
 
   bd = b;
-  p = (unsigned char *)ai_BTypes + bd->type * 0x24d;
+  p = (unsigned char *)ai_BTypesPtr + bd->type * 0x24d;
   bd->masterId = master;
   if (own != 0xffff) {
     o = bd->owner;
@@ -2620,7 +2620,7 @@ void gm_ShowBuildingObjects(AIBLD *b) {
   int n, i;
 
   n = 0;
-  if (ai_BTypes[b->type].kind == 2) {
+  if (ai_BTypesPtr[b->type].kind == 2) {
     o = gm_Query(b->objList, 1, 4, 2);
     while (o != 0) {
       l[n] = o;
@@ -2637,7 +2637,7 @@ int gm_ListWorkers(AIBLD *b, int *out) {
   int n1, n2, n3;
   unsigned char *k;
 
-  k = (unsigned char *)ai_BTypes + b->type * 0x24d;
+  k = (unsigned char *)ai_BTypesPtr + b->type * 0x24d;
   out[0] = 0;
   for (j = 0; j < 0x18; j++)
     out[1 + j] = 0xffff;
@@ -2675,7 +2675,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
 
   bl = gm_BuildQuery(1, 1, id);
   ch = gm_FindChar(buyer);
-  k = (unsigned char *)ai_BTypes + bl->type * 0x24d;
+  k = (unsigned char *)ai_BTypesPtr + bl->type * 0x24d;
   cm_BeginGroup("buy_building");
   if (bl->masterId != 0xffff) {
     txt_Format(buf, TXT_MN_GEBAEUDE_EVENT_VERKAUFT, bl, ch->id, price);
@@ -2694,7 +2694,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
   }
   j = job;
   if (j != 0) {
-    j->end = ai_Time;
+    j->end = ai_Time_rec;
     gm_AddTime(&j->end, 0, 0, 1);
     j->exSlot = cm_SendExSetHE(-1, job);
   }
@@ -2712,10 +2712,10 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
   GMSTOCK *s, *t;
   int i, j, cnt;
 
-  if (ai_Goods == 0 || ai_BTypes == 0 || f3gm_ObjectCount + 0x40 >= 0x5008)
+  if (ai_Goods == 0 || ai_BTypesPtr == 0 || f3gm_ObjectCount + 0x40 >= 0x5008)
     return 0;
   o = gm_CreateObject(b->id, n, 1);
-  bp = &ai_BTypes[b->type];
+  bp = &ai_BTypesPtr[b->type];
   i = 0;
   for (q = bp->objs; (*q & 0x7fff) != n; q++)
     i++;
@@ -2754,7 +2754,7 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
     }
   }
   if ((o->type >= 0x92 && o->type <= 0x97) || o->type == 0x2db) {
-    s = gm_StockBlocks[ai_OwnPlayer].goods;
+    s = gm_StockBlocks_abu7[ai_OwnPlayer].goods;
     g = gm_Query(o->list, 1, 0, 0x116);
     if (g != 0) {
       g->cap[0] = 0xc;
@@ -2821,7 +2821,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
   v = 0;
   btype = 0;
   if (bld != 0) {
-    btype = (unsigned char *)ai_BTypes + bld->type * 0x24d;
+    btype = (unsigned char *)ai_BTypesPtr + bld->type * 0x24d;
     job = gm_TitleJob(p, gm_BuildingJob(*btype));
     if (*btype == 0x1d)
       return ai_PermissionBits1d(&ai_Chars[p], bld, obj);
@@ -3083,7 +3083,7 @@ void gm_KillSpieler(int c, int mode) {
   netId = ch->netId;
   if (ch->kind != 0xf) {
     ch->health = 0;
-    ch->w028 = (short)ai_Time.year;
+    ch->w028 = (short)ai_Time_rec.year;
     gm_ReleaseCharacter(ch);
     ch->kind = 0xf;
     peer = 0;
@@ -3119,7 +3119,7 @@ void gm_KillSpieler(int c, int mode) {
     ch->scene = 0;
   }
   if (ch->bld2 != 0) {
-    if (ai_BTypes[ch->bld2->type].kind == 1 && ch->bld2->residents > 0)
+    if (ai_BTypesPtr[ch->bld2->type].kind == 1 && ch->bld2->residents > 0)
       ch->bld2->residents--;
     ch->bld2 = 0;
   }
@@ -3146,7 +3146,7 @@ void gm_KillSpieler(int c, int mode) {
             netId);
   }
 }
-/* 0x503e80, resets the character state: kills every one of the 0x300 characters for good (gm_KillSpieler mode 2), clears the 16 player records gm_PlayerRecords (AIFIN, the first word 0xffff: free) and the three counters ai_CharCount / ai_NextCharNumber / ai_NextPlayerNumber */
+/* 0x503e80, resets the character state: kills every one of the 0x300 characters for good (gm_KillSpieler mode 2), clears the 16 player records gm_PlayerRecsArr (AIFIN, the first word 0xffff: free) and the three counters ai_CharCount / ai_NextCharNumber / ai_NextPlayerNumber */
 void gm_ResetCharacters(void) {
   int i;
   AIFIN *rec;
@@ -3154,7 +3154,7 @@ void gm_ResetCharacters(void) {
   for (i = 0; i < 0x300; i++)
     gm_KillSpieler(i, 2);
   for (i = 0; i < 0x10; i++) {
-    rec = &gm_PlayerRecords[i];
+    rec = &gm_PlayerRecsArr[i];
     memset(rec, 0, sizeof(AIFIN));
     rec->w00 = 0xffff;
   }
@@ -3533,13 +3533,13 @@ float gm_TitlePeriodServed(int n, AITIME *out) {
   } else if (period.hour < 7.0f)
     period.hour += 6;
   days = ai_Chars[n].jobDays;
-  hour = ai_Time.hour;
+  hour = ai_Time_rec.hour;
   served.year = days;
   served.hour = hour;
   if (gm_CompareTime(&served, &period) < 0) {
     share = (double)gm_MinutesBetween(&zero, &served) /
             (double)gm_MinutesBetween(&zero, &period);
-    gm_AddTime(&period, hour + ai_Time.year * 24, 0, 0);
+    gm_AddTime(&period, hour + ai_Time_rec.year * 24, 0, 0);
     gm_AddTime(&period, -hour - days * 24, 0, 0);
     *out = period;
     return share;
@@ -4587,7 +4587,7 @@ void gm_BirthDate(AICHAR *c, GMDATE *out) {
   GMDATE d;
   unsigned x;
 
-  clk = ai_Time;
+  clk = ai_Time_rec;
   if (c->health == 0)
     clk.year = c->w028;
   clk.year -= c->age;
@@ -4688,7 +4688,7 @@ void gm_RankPlayers(int *count, GMRANK *out) {
             (double)r->reputation, (double)r->talents, (double)r->office);
   }
 }
-/* 0x506430, the player record (gm_PlayerRecords, AIFIN) of the character c: for the kinds 5 / 6 / 7 whose
+/* 0x506430, the player record (gm_PlayerRecsArr, AIFIN) of the character c: for the kinds 5 / 6 / 7 whose
    w050 has the top bit set its low 4 bits are the slot; 0 for any other character */
 
 AIFIN *gm_PlayerRecord(AICHAR *c) {
@@ -4700,7 +4700,7 @@ AIFIN *gm_PlayerRecord(AICHAR *c) {
   else
     slot = -1;
   if (slot >= 0 && slot < 0x10)
-    return &gm_PlayerRecords[slot];
+    return &gm_PlayerRecsArr[slot];
   return 0;
 }
 /* 0x506480, counts the character c's five active relatives (relatives[3] .. relatives[7] at +0x68: gm_FindChar
@@ -4750,7 +4750,7 @@ unsigned gm_TakeOverCharacter(int a, int b) {
     return -1;
   ai_RestartMission(ca);
   for (j = 0; j < 0x100; j++) {
-    bl = &ai_Blds[j];
+    bl = &ai_lpBuildings[j];
     if (bl->type != 0 && gm_BuildingClass(bl->type) == 2 && bl->owner == ca->id)
       gm_AssignBuilding(bl, ai_PlayerChar->id, ai_PlayerChar->id);
   }
@@ -4889,7 +4889,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
           m.to = ai_PlayerChar->netId;
           m.fromId = s->id;
           m.flags = 1;
-          m.time = ai_Time;
+          m.time = ai_Time_rec;
           m.arg[0] = c->netId;
           cm_SendLongMessage(&m);
         }
@@ -4984,7 +4984,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
   b = gm_BuildQuery(1, 3, c->id);
   while (b != 0) {
     h = 0;
-    kind = (unsigned char *)ai_BTypes +
+    kind = (unsigned char *)ai_BTypesPtr +
            b->type * 0x24d; /* the type record: its first byte is the kind */
     lo = 0;
     hi = 0;
@@ -5030,7 +5030,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
           m.to = ai_PlayerChar->netId;
           m.fromId = h->id;
           m.flags = 1;
-          m.time = ai_Time;
+          m.time = ai_Time_rec;
           m.arg[0] = t->netId;
           cm_SendLongMessage(&m);
         }
@@ -5178,7 +5178,7 @@ struct AIDEC;
 int gv_GetTableRecord(int i, struct AIDEC *out); /* 0x4f2720 */
 
 #define PLW54(k)                                                               \
-  (ai_PlayerSlots[(unsigned char)(k)]                                          \
+  (ai_PlayerSlotsArr[(unsigned char)(k)]                                          \
        .moneyGood) /* the city id of the player slot k */
 
 extern int ai_CharCount, ai_NextCharNumber, ai_NextPlayerNumber, gm_AllowAll,
@@ -5317,7 +5317,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     return c->id;
   }
   if (a5 != 0) {
-    t = (unsigned char *)ai_BTypes +
+    t = (unsigned char *)ai_BTypesPtr +
         a5->type * 0x24d; /* the type record: its first byte is the kind */
     if (*t != 1) {
       if (*t > 3 && *t < 0x17 && *t != 10 && *t != 0xf && *t != 0x11)
@@ -5439,15 +5439,15 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
         util_Random((int)(c->f01c * 0.2)) + c->f01c * 0.33f - c->f01c * 0.1f;
     c->f018 = c->f01c;
     for (i = 0; i < 0x300; i++) {
-      ai_Relations[i][c->id] = (char)(util_Random(0x40) - 0x20);
-      ai_RelationMemory[i][c->id] = 0;
-      ai_Relations[c->id][i] = (char)(util_Random(0x40) - 0x20);
-      ai_RelationMemory[c->id][i] = 0;
+      f3gmt_Relations_tbl[i][c->id] = (char)(util_Random(0x40) - 0x20);
+      ai_RelationMem_arr[i][c->id] = 0;
+      f3gmt_Relations_tbl[c->id][i] = (char)(util_Random(0x40) - 0x20);
+      ai_RelationMem_arr[c->id][i] = 0;
     }
-    ai_Relations[c->id][p1->id] = 0x7f - util_Random(0x20);
-    ai_Relations[p1->id][c->id] = 0x7f - util_Random(0x20);
-    ai_Relations[c->id][p2->id] = 0x7f - util_Random(0x20);
-    ai_Relations[p2->id][c->id] = 0x7f - util_Random(0x20);
+    f3gmt_Relations_tbl[c->id][p1->id] = 0x7f - util_Random(0x20);
+    f3gmt_Relations_tbl[p1->id][c->id] = 0x7f - util_Random(0x20);
+    f3gmt_Relations_tbl[c->id][p2->id] = 0x7f - util_Random(0x20);
+    f3gmt_Relations_tbl[p2->id][c->id] = 0x7f - util_Random(0x20);
     if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5)
       strcpy(c->family, p2->family);
     else
@@ -5485,10 +5485,10 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->mood[13][0] = (util_RandomF() + 2.0) * 8.0;
     c->mood[13][1] = c->mood[13][0] * 0.001;
     for (i = 0; i < 0x300; i++) {
-      ai_Relations[i][c->id] = (char)(util_Random(0x40) - 0x20);
-      ai_RelationMemory[i][c->id] = 0;
-      ai_Relations[c->id][i] = (char)(util_Random(0x40) - 0x20);
-      ai_RelationMemory[c->id][i] = 0;
+      f3gmt_Relations_tbl[i][c->id] = (char)(util_Random(0x40) - 0x20);
+      ai_RelationMem_arr[i][c->id] = 0;
+      f3gmt_Relations_tbl[c->id][i] = (char)(util_Random(0x40) - 0x20);
+      ai_RelationMem_arr[c->id][i] = 0;
     }
     c->faith = (unsigned char)util_Random(2);
     c->loyalty = util_RandomF() * 0.5f + 0.25f;
@@ -5617,7 +5617,7 @@ int gm_SumSlotAmounts(void *list, unsigned char p) {
   }
   return s;
 }
-/* 0x5086b0, the value of the goods n: the two base values of the building type that makes it (gm_GoodBuilding; the
+/* 0x5086b0, the value of the goods n: the two base values of the building type that makes it (gm_GoodBld; the
    bytes +0x233 / +0x234 of its type record) times 896 / 720, times its production time per unit of a run
    (workTime / batch) */
 
@@ -5628,7 +5628,7 @@ float gm_ObjectValue(int n) {
 
   f = 0.0f;
   i = 0;
-  t = (unsigned char *)ai_BTypes + gm_GoodBuilding[n] * 0x24d + 0x233;
+  t = (unsigned char *)ai_BTypesPtr + gm_GoodBld[n] * 0x24d + 0x233;
   for (; i < 2; i++)
     f += t[i] * 896.0f * 0.0013888888888888887;
   return f * (&ai_Goods[n])->workTime / (&ai_Goods[n])->batch;
@@ -5640,7 +5640,7 @@ float gm_JobWage(AICHAR *c, int k, int a, int b) {
   char *p;
 
   f = 0.0f;
-  p = (char *)ai_BTypes + k * 0x24d;
+  p = (char *)ai_BTypesPtr + k * 0x24d;
   if (a != -1)
     f = (unsigned char)p[0x229 + a] * 0x380;
   else if (b != -1)
@@ -5670,9 +5670,9 @@ float gm_ItemPrice(int item, unsigned char n) {
     return f;
   }
   rate = (float)g->workTime / ((g->batch == 0) + g->batch);
-  t = (unsigned char *)ai_BTypes +
-      gm_GoodBuilding[item] * 0x24d; /* its building type's record */
-  if (gm_GoodBuilding[item] != 0) {
+  t = (unsigned char *)ai_BTypesPtr +
+      gm_GoodBld[item] * 0x24d; /* its building type's record */
+  if (gm_GoodBld[item] != 0) {
     f = 0.0f;
     for (i = 0; i < 2; i++)
       f += t[0x233 + i] * 896.0f * 0.0013888888888888887;
@@ -5704,10 +5704,10 @@ float gm_GoodsPrice(unsigned id, unsigned char p) {
   GMSTOCK *r;
 
   i = 0;
-  r = gm_StockBlocks[p].goods;
+  r = gm_StockBlocks_abu7[p].goods;
   do {
     if (r->item == id)
-      return gm_StockBlocks[p].goods[i].price;
+      return gm_StockBlocks_abu7[p].goods[i].price;
     i++;
     r++;
   } while (i < 0x55);
@@ -5798,7 +5798,7 @@ int gm_ListObjectsAfter(AIBLD *b, AIOBJ *proto, int *out) {
   unsigned id;
 
   n = 0;
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   for (i = 0; i < bt->nslots; i++)
     if ((unsigned short)(bt->objs[i] & 0x7fff) == proto->type)
       break;
@@ -5832,7 +5832,7 @@ int gm_BuildingLevel(AIBLD *b) { return b->level; }
 int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
   AIBLD *bld;
   unsigned char *
-      kind; /* the kind's ai_BTypes record: +0x223 the job ids, +0x22f the title ranks */
+      kind; /* the kind's ai_BTypesPtr record: +0x223 the job ids, +0x22f the title ranks */
   AICHAR *own;
   AICHAR *c;
   int i, j, cost, income, wage, found, sum;
@@ -5844,7 +5844,7 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
   income = 0;
   for (i = 0; i < 0x15; i++)
     out[i] = 0;
-  kind = (unsigned char *)ai_BTypes + bld->type * 0x24d;
+  kind = (unsigned char *)ai_BTypesPtr + bld->type * 0x24d;
   if (id == bld->owner) {
     own = &ai_Chars[id];
     if (*kind == 0x1e) {
@@ -5945,7 +5945,7 @@ int gm_BuildingCarts(AIBLD *b, AIOBJ **out) {
 int gm_BuildingRank(AIBLD *b) {
   AIBTYPE *bt;
 
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   switch (bt->kind) {
   case 2:
     return bt->level;
@@ -5972,7 +5972,7 @@ int gm_BuildingRankGate(AIBLD *b, AIBLD *c) {
   int r, lim;
 
   lim = 0;
-  p = (char *)ai_BTypes + (unsigned)b->type * 0x24d;
+  p = (char *)ai_BTypesPtr + (unsigned)b->type * 0x24d;
   r = gm_BuildingRank(c);
   if (p[0x247] == 1)
     lim = 1;
@@ -5995,7 +5995,7 @@ int gm_BuildingValues(AIBLD *b, int *out) {
 
   bld = b;
   f = 0.0f;
-  kind = (unsigned char *)ai_BTypes + bld->type * 0x24d;
+  kind = (unsigned char *)ai_BTypesPtr + bld->type * 0x24d;
   if (bld->owner != 0xffff) {
     f = gm_GetWorth(bld->owner);
     if (2048000.0f < f)
@@ -6034,7 +6034,7 @@ int gm_BuildingSkill(AIBLD *b, unsigned k, int flag) {
   unsigned short *slot;
 
   s = 0;
-  kind = &ai_BTypes[b->type];
+  kind = &ai_BTypesPtr[b->type];
   i = 0;
   slot = kind->objs;
   do {
@@ -6060,7 +6060,7 @@ int gm_BuildingKindSkill(int kind, unsigned k) {
   unsigned short *slot;
 
   i = 0;
-  p = &ai_BTypes[kind];
+  p = &ai_BTypesPtr[kind];
   s = 0;
   slot = p->objs;
   do {
@@ -6087,7 +6087,7 @@ int gm_WorkMinutesBetween(AITIME *a, AITIME *b, AIBLD *bld) {
   hi = gm_DayEndHours[season];
   if (ai_GameFlags & 0x80)
     return gm_MinutesBetween(a, b);
-  if (bld != 0 && ai_BTypes[bld->type].kind == 0x1d)
+  if (bld != 0 && ai_BTypesPtr[bld->type].kind == 0x1d)
     return gm_MinutesBetween(a, b);
   if (gm_CompareTime(a, b) > 0)
     return 0;
@@ -6240,7 +6240,7 @@ int gm_EquipmentValue(AIBLD *b, int level) {
 
   holder = 0;
   found = 0;
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   value = t->baseValue * 0xf00;
   i = 0;
   w = &t->objs[1];
@@ -6301,7 +6301,7 @@ int gm_BuildingKindValue(int kind) {
   AIGOOD *g;
   int value;
 
-  t = &ai_BTypes[kind];
+  t = &ai_BTypesPtr[kind];
   value = t->baseValue * 0xf00;
   p = t->objs;
   i = 0;
@@ -6396,7 +6396,7 @@ int gm_CharCurrency(AICHAR *c, signed char p) {
   int v;
 
   v = 0;
-  o = gm_Query(c->inventory, 1, 0, ai_PlayerSlots[p].moneyGood);
+  o = gm_Query(c->inventory, 1, 0, ai_PlayerSlotsArr[p].moneyGood);
   if (o)
     v = o->count;
   return v;
@@ -6559,7 +6559,7 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
     return 0;
   budget = gm_SumSlotAmounts(bank->objList, ai_OwnPlayer);
   if (ch->kind == 6) {
-    if (ai_Time.year < 6 && ai_Chars[bank->owner].kind != 6 &&
+    if (ai_Time_rec.year < 6 && ai_Chars[bank->owner].kind != 6 &&
         ai_Chars[bank->owner].kind != 7) {
       worth = gm_GetWorth(p->id);
       add = worth * 0.2;
@@ -6937,13 +6937,13 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
   }
   return v < 0 ? 0 : v;
 }
-extern int gm_TechTreeTime;
+extern int gm_TechTreeTimeVar;
 /* ---- layout 2026-10-23: the standing / family helpers 0x50b010 .. 0x50d0b0 (ROUGH drafts) ---- */
 extern RTNODE gm_TreeNodes[64];
 extern int gm_TechTreeView;
 void cm_SendBuildingDestroyed(int a);               /* 0x4c5510 */
 
-/* 0x50af00, collects what the person id carries into cr (cleared first): 0xe units and capacity when the person is the special worker (gm_ListWorkers' last slot) of a building of key 4 = id, then an entry for each used carried-goods record of gm_CarryRecs it owns (count, valueSum minus the values). Returns 0 */
+/* 0x50af00, collects what the person id carries into cr (cleared first): 0xe units and capacity when the person is the special worker (gm_ListWorkers' last slot) of a building of key 4 = id, then an entry for each used carried-goods record of gm_CarryRecords it owns (count, valueSum minus the values). Returns 0 */
 int gm_CollectCarried(int id, GMCARRY *cr) {
   GMCARRYREC *r;
   AIBLD *b;
@@ -6964,7 +6964,7 @@ int gm_CollectCarried(int id, GMCARRY *cr) {
   }
   j = 0;
   for (i = 0; i < 0x100; i++) {
-    r = &gm_CarryRecs[i];
+    r = &gm_CarryRecords[i];
     if (r->ref != 0 && r->owner == id) {
       cr->entries[j].ref = r->ref;
       if (r->hasValue != 0)
@@ -7014,7 +7014,7 @@ int gm_ResearchClass(int k, int *out) {
   int r;
 
   r = 1;
-  switch ((unsigned char)ai_BTypes[k].kind) {
+  switch ((unsigned char)ai_BTypesPtr[k].kind) {
   case 0xf:
     *out = 1;
     break;
@@ -7111,7 +7111,7 @@ unsigned gm_TreeNodeRank(int p) {
     return gm_TreeNodes[p].rank;
   if (gm_TreeNodes[p].p1 == 0)
     return 0;
-  n = gm_TreeNodeCount;
+  n = gm_CntNodeTree;
   for (i = 0; i < n; i++) {
     if (gm_TreeNodes[p].p1 == gm_TreeNodes[i].id) {
       a = gm_TreeNodeRank(i) + 1;
@@ -7129,10 +7129,10 @@ unsigned gm_TreeNodeRank(int p) {
   return a > b ? a : b;
 }
 
-extern int gm_TreeRanks;
-extern unsigned short gm_TreeRankStart[64];
+extern int f3gmt_TreeRanks;
+extern unsigned short gm_aStartRankTree[64];
 
-/* 0x50b3a0, lays out the goods tree of the building bld's type from the item *item on (the entries of its objs list that follow it, up to one of goods type 2 / 6) in the w x h area: the nodes go into gm_TreeNodes (id, the two parents, rank = gm_TreeNodeRank) sorted by rank, the first node of each rank into gm_TreeRankStart; the first rank is spread evenly, each further one under the mean x of its parents (equal x spread apart, neighbours 0x50 apart), the whole scaled back into the width when it leaves it, and the ranks spread over the height (0x60 apart at most). 1 when there is nothing to lay out, else 0 */
+/* 0x50b3a0, lays out the goods tree of the building bld's type from the item *item on (the entries of its objs list that follow it, up to one of goods type 2 / 6) in the w x h area: the nodes go into gm_TreeNodes (id, the two parents, rank = gm_TreeNodeRank) sorted by rank, the first node of each rank into gm_aStartRankTree; the first rank is spread evenly, each further one under the mean x of its parents (equal x spread apart, neighbours 0x50 apart), the whole scaled back into the width when it leaves it, and the ranks spread over the height (0x60 apart at most). 1 when there is nothing to lay out, else 0 */
 int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
   AIBTYPE *bt;
   int n, cnt, i, j, u, lv, rmax, again;
@@ -7141,32 +7141,32 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
   AIGOOD *g;
   RTNODE tmp;
 
-  bt = &ai_BTypes[bld->type];
+  bt = &ai_BTypesPtr[bld->type];
   for (n = 0; n < bt->nslots; n++)
     if ((bt->objs[n] & 0x7fff) == item->type)
       break;
   if (n >= bt->nslots)
     return 1;
-  gm_TreeNodeCount = 0;
+  gm_CntNodeTree = 0;
   for (n++; n < bt->nslots; n++) {
     g = (&ai_Goods[bt->objs[n] & 0x7fff]);
     if (g->type == 2 || g->type == 6)
       break;
-    gm_TreeNodes[gm_TreeNodeCount].id = bt->objs[n] & 0x7fff;
-    gm_TreeNodes[gm_TreeNodeCount].p1 = bt->parents[n][0];
-    gm_TreeNodes[gm_TreeNodeCount].p2 = bt->parents[n][1];
-    gm_TreeNodes[gm_TreeNodeCount].rank = 0xffff;
-    gm_TreeNodes[gm_TreeNodeCount].x = 0;
-    gm_TreeNodes[gm_TreeNodeCount].y = 0;
-    gm_TreeNodes[gm_TreeNodeCount].l[0] = -1;
-    gm_TreeNodes[gm_TreeNodeCount].l[1] = -1;
-    gm_TreeNodes[gm_TreeNodeCount].l[2] = -1;
-    gm_TreeNodes[gm_TreeNodeCount].l[3] = -1;
-    gm_TreeNodes[gm_TreeNodeCount].l[4] = -1;
-    gm_TreeNodes[gm_TreeNodeCount].flag = 0xff;
-    gm_TreeNodeCount++;
+    gm_TreeNodes[gm_CntNodeTree].id = bt->objs[n] & 0x7fff;
+    gm_TreeNodes[gm_CntNodeTree].p1 = bt->parents[n][0];
+    gm_TreeNodes[gm_CntNodeTree].p2 = bt->parents[n][1];
+    gm_TreeNodes[gm_CntNodeTree].rank = 0xffff;
+    gm_TreeNodes[gm_CntNodeTree].x = 0;
+    gm_TreeNodes[gm_CntNodeTree].y = 0;
+    gm_TreeNodes[gm_CntNodeTree].l[0] = -1;
+    gm_TreeNodes[gm_CntNodeTree].l[1] = -1;
+    gm_TreeNodes[gm_CntNodeTree].l[2] = -1;
+    gm_TreeNodes[gm_CntNodeTree].l[3] = -1;
+    gm_TreeNodes[gm_CntNodeTree].l[4] = -1;
+    gm_TreeNodes[gm_CntNodeTree].flag = 0xff;
+    gm_CntNodeTree++;
   }
-  cnt = gm_TreeNodeCount;
+  cnt = gm_CntNodeTree;
   if (cnt == 0)
     return 1;
 
@@ -7177,7 +7177,7 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
     if (rmax <= gm_TreeNodes[i].rank)
       rmax = gm_TreeNodes[i].rank;
   }
-  gm_TreeRanks = rmax + 1;
+  f3gmt_TreeRanks = rmax + 1;
   do {
     again = 0;
     for (i = 0; i < cnt; i++)
@@ -7190,27 +7190,27 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
         }
   } while (again);
   lv = 0;
-  gm_TreeRankStart[0] = 0;
+  gm_aStartRankTree[0] = 0;
   for (i = 0; i < cnt; i++) {
     if (gm_TreeNodes[i].rank > lv) {
       lv++;
-      gm_TreeRankStart[lv] = i;
+      gm_aStartRankTree[lv] = i;
     }
   }
-  gm_TreeRankStart[gm_TreeRanks] = cnt;
+  gm_aStartRankTree[f3gmt_TreeRanks] = cnt;
 
   /* the first rank spread evenly over the width */
-  first = gm_TreeRankStart[1];
+  first = gm_aStartRankTree[1];
   step = w / (first * 2);
   for (i = 0; i < first; i++)
     gm_TreeNodes[i].x = (i * 2 + 1) * step - 0x18;
 
   /* each further rank under the mean of its parents */
-  for (lv = 1; lv < gm_TreeRanks; lv++) {
-    for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++) {
+  for (lv = 1; lv < f3gmt_TreeRanks; lv++) {
+    for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++) {
       sum = 0;
       num = 0;
-      for (j = 0; j < gm_TreeRankStart[lv]; j++) {
+      for (j = 0; j < gm_aStartRankTree[lv]; j++) {
         if (gm_TreeNodes[j].id == gm_TreeNodes[i].p1) {
           sum += gm_TreeNodes[j].x;
           num++;
@@ -7225,8 +7225,8 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
     }
     do {
       again = 0;
-      for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++)
-        for (j = i + 1; j < gm_TreeRankStart[lv + 1]; j++)
+      for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++)
+        for (j = i + 1; j < gm_aStartRankTree[lv + 1]; j++)
           if (gm_TreeNodes[j].x < gm_TreeNodes[i].x) {
             tmp = gm_TreeNodes[i];
             gm_TreeNodes[i] = gm_TreeNodes[j];
@@ -7235,8 +7235,8 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
           }
     } while (again);
     /* nodes on one x are spread around it */
-    for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++) {
-      for (j = i; j < gm_TreeRankStart[lv + 1]; j++)
+    for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++) {
+      for (j = i; j < gm_aStartRankTree[lv + 1]; j++)
         if (gm_TreeNodes[i].x != gm_TreeNodes[j].x)
           break;
       if (j > i + 1) {
@@ -7247,8 +7247,8 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
       }
     }
     /* neighbours at least 0x50 apart */
-    for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++)
-      for (j = i + 1; j < gm_TreeRankStart[lv + 1]; j++) {
+    for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++)
+      for (j = i + 1; j < gm_aStartRankTree[lv + 1]; j++) {
         lo = gm_TreeNodes[i].x;
         hi = gm_TreeNodes[j].x;
         if (hi - lo < 0x50) {
@@ -7262,8 +7262,8 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
   /* scaled into the width when the tree leaves it */
   lo = w + 1;
   hi = -1;
-  for (lv = 0; lv < gm_TreeRanks; lv++)
-    for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++) {
+  for (lv = 0; lv < f3gmt_TreeRanks; lv++)
+    for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++) {
       if (lo >= gm_TreeNodes[i].x)
         lo = gm_TreeNodes[i].x;
       if (hi <= gm_TreeNodes[i].x)
@@ -7273,17 +7273,17 @@ int gm_LayoutTree(AIBLD *bld, AIOBJ *item, int w, int h) {
   if (m < 0 || hi + 0x60 >= w) {
     scale = (float)w / (hi - lo + 0x78);
     off = (int)-(m * scale);
-    for (lv = 0; lv < gm_TreeRanks; lv++)
-      for (i = gm_TreeRankStart[lv]; i < gm_TreeRankStart[lv + 1]; i++)
+    for (lv = 0; lv < f3gmt_TreeRanks; lv++)
+      for (i = gm_aStartRankTree[lv]; i < gm_aStartRankTree[lv + 1]; i++)
         gm_TreeNodes[i].x = (int)(gm_TreeNodes[i].x * scale) + off;
   }
 
   /* the ranks spread over the height, 0x60 apart at most */
-  step = gm_TreeRanks * 0x60;
+  step = f3gmt_TreeRanks * 0x60;
   if (step >= h - 0x10)
     step = h - 0x10;
-  for (i = 0; i < gm_TreeNodeCount; i++)
-    gm_TreeNodes[i].y = gm_TreeNodes[i].rank * step / gm_TreeRanks + 0x10;
+  for (i = 0; i < gm_CntNodeTree; i++)
+    gm_TreeNodes[i].y = gm_TreeNodes[i].rank * step / f3gmt_TreeRanks + 0x10;
   return 0;
 }
 
@@ -7305,7 +7305,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
   bl = bld;
   ob = item;
   parent = d2_Views[gm_TechTreeView].wins[3];
-  for (i = 0; i < gm_TreeNodeCount; i++) {
+  for (i = 0; i < gm_CntNodeTree; i++) {
     state = 0;
     if ((&ai_Goods[gm_TreeNodes[i].id])->type == 6) {
       if (gm_Query(bl->objList, 1, 0, gm_TreeNodes[i].id) != 0) {
@@ -7476,7 +7476,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
       }
       if (o != 0)
         d2_Objs[gm_TreeNodes[i].l[2]].fillFraction =
-            (double)gm_MinutesBetween(&o->start, &ai_Time) /
+            (double)gm_MinutesBetween(&o->start, &ai_Time_rec) /
             (double)gm_MinutesBetween(&o->start, &o->end);
       else
         d2_Objs[gm_TreeNodes[i].l[2]].fillFraction = 0;
@@ -7489,7 +7489,7 @@ void gm_TreeLine(int a, int b, int c, int d) {
   d2_PlotLine(a, b, c, d, 0x58, 0x1f, 0x14);
 }
 /* 0x50c340, opens the tech tree form (the name passed, the caller's is "techtree\\TechTree") for the building
-   type bld and its item: the view goes into gm_TreeView, the opening time into gm_TechTreeTime; the title
+   type bld and its item: the view goes into gm_TreeView, the opening time into gm_TechTreeTimeVar; the title
    ("$[%s$]", text 0x19) is the building kind's name (0x48e + 0xe * bld) or, for the 0xfd workshop, the item's
    goods name (0x9a8 + 2 * id); gm_LayoutTree lays the nodes out in the form's window size (d2_Views.wins[3] is
    that window, d2_Wins its width / height), gm_UpdateTechTree builds their widgets, then a line (gm_TreeLine)
@@ -7501,7 +7501,7 @@ int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
 
   gm_TechTreeView = d2_OpenForm(0, 0, form);
   d2_CentreViewWindows(gm_TechTreeView);
-  gm_TechTreeTime = d3_Time;
+  gm_TechTreeTimeVar = d3_Time;
   win = &d2_Wins[d2_Views[gm_TechTreeView].wins[3]];
   d2_SetForm(0, 1);
   if (item->type == 0xfd)
@@ -7516,7 +7516,7 @@ int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
     return -1;
   }
   gm_UpdateTechTree(bld, item);
-  for (i = 0; i < gm_TreeNodeCount; i++) {
+  for (i = 0; i < gm_CntNodeTree; i++) {
     for (j = 0; j < i; j++) {
       if (gm_TreeNodes[j].id == gm_TreeNodes[i].p1)
         gm_TreeLine(gm_TreeNodes[j].x + 0x18, gm_TreeNodes[j].y + 0x30,
@@ -7547,15 +7547,15 @@ int gm_AddToTreasury(int a) {
 int gm_Opinion(int a, int b) {
   if (a == b)
     return 0x7f;
-  return ai_Relations[a][b];
+  return f3gmt_Relations_tbl[a][b];
 }
 
-extern GMBLOCK gm_StockBlocks[5];
-extern AISTORE gm_Offers[88];
+extern GMBLOCK gm_StockBlocks_abu7[5];
+extern AISTORE gm_Offers_xx7[88];
 /* 0x50c550, how much the character a likes the character b, 0 .. 100 (100 for the same character, 50 when one of them is
    none (0xffff)): the sum of the skill (gm_BuildingSkill) of a's own building, of the first kind 1 building when a's
    office has the rate column 4, of the guild building 0x17 .. 0x1a of a's second office 0x1e .. 0x21 (unless it is
-   flagged), the stored relation a -> b (ai_Relations, -127 .. 128 scaled to 0 .. 100), amt_Rating with the highest
+   flagged), the stored relation a -> b (f3gmt_Relations_tbl, -127 .. 128 scaled to 0 .. 100), amt_Rating with the highest
    level of the kind '!' types among a's buildings (up to 3), the goods a holds that suit b's office level (1 .. 3:
    0x155 / 0x15d x 10, 4 .. 7: 0x157 x 10, 0x15f x 8, 8 .. 9: 0x159 / 0x165 x 7, 0x166 x 15), with the good 0x2b6
    +5 when b holds an office and +5 for b's privileges 0x3e00, the good 0x16b x 7 when b sits in a building of a,
@@ -7605,15 +7605,15 @@ float gm_Liking(unsigned a, unsigned b, int c) {
     if (bp != 0 && (bp->flags5a & 1) == 0)
       sum += (float)gm_BuildingSkill(bp, 4, 1);
   }
-  rel = (ai_Relations[a][b] + 0x7f) *
+  rel = (f3gmt_Relations_tbl[a][b] + 0x7f) *
         0.003921569f; /* the relation -127 .. 128 as 0 .. 1 */
   sum += rel * 100.0f;
-  bp = ai_Blds;
+  bp = ai_lpBuildings;
   i = 0;
   best = 0;
   for (; i < 0x100; i++, bp++) {
     if (bp->type != 0 && bp->owner == ai_Chars[a].id) {
-      t = &ai_BTypes[bp->type];
+      t = &ai_BTypesPtr[bp->type];
       if (t->kind == '!' && t->level > best)
         best = t->level;
       if (best >= 3)
@@ -7740,7 +7740,7 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
   cm_AddFieldValues(1, 1, 0x5c, &v);
   cm_SendFieldDeltas();
   if (bld->type != 0 && v + bld->level <= 0 &&
-      (bt = &ai_BTypes[bld->type])->kind != 0xf && bt->kind != 0x1c &&
+      (bt = &ai_BTypesPtr[bld->type])->kind != 0xf && bt->kind != 0x1c &&
       bt->kind != 0x1b && bt->kind != 10 && bt->kind != 6 && bt->kind < 0x17 &&
       bt->kind != 0x10) {
     for (i = 0; i < 768; i++) {
@@ -7790,9 +7790,9 @@ int gm_Homeless(AICHAR *c) {
 
   if (c->heldRounds == 0)
     return 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++) {
-    if (b->type != 0 && ai_BTypes[b->type].kind == 4 &&
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 4 &&
         b->ownerNetId == (int)c->netId)
       return 0;
     b++;
@@ -7804,7 +7804,7 @@ int gm_Homeless(AICHAR *c) {
 float gm_JobCost(AICHAR *c, int k, int a, int b) {
   int j;
 
-  j = gm_BuildingJob(ai_BTypes[k].kind);
+  j = gm_BuildingJob(ai_BTypesPtr[k].kind);
   if (j != 10 && j != 0xb && j != 0xc)
     return gm_JobWage(c, k, a, b) * 3.0f;
   return gm_JobWage(c, k, a, b) * 9.0f;
@@ -7827,7 +7827,7 @@ float gm_StaffFactor(AIBLD *b, int n, int *ids) {
   cnt = 0;
   sum = 0.0f;
   fit = 0.0f;
-  t = &ai_BTypes[bld->type];
+  t = &ai_BTypesPtr[bld->type];
   skill = gm_BuildingSkill(b, 1, 1) * 0.01 + 1.0;
   c = gm_FindCharacterByMaster(b);
   if (c == 0)
@@ -8081,7 +8081,7 @@ unsigned short gm_BQMaster =
 unsigned short gm_BQOwner =
     32767; /* 0x61a676, the query: the owner (AIBLD.owner, 0x7fff = any) */
 unsigned char gm_BQClass =
-    0xff; /* 0x61a678, the query: the class of the type (the first byte of its ai_BTypes record, 0xff = any) */
+    0xff; /* 0x61a678, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
 int gm_QueryType = 32767; /* 0x61a67c, the query: object prototype ( */
 int gm_QueryOwner = -1;   /* 0x61a680, the query: owner id (-1 = any) */
 unsigned short gm_QueryOwnerNo =
@@ -8351,30 +8351,30 @@ AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, the current building of the query */
 AIOBJ *gm_QueryCursor = 0; /* 0x6f1bf4, the current record */
 AICHAR *ai_PlayerChar = 0; /* 0x6f1bf8, the player's character */
 unsigned short
-    gm_KindObjCount; /* 0x76fdc4, common: tentative as in the original (the common block past LIBC's
+    gm_KindObjNum; /* 0x76fdc4, common: tentative as in the original (the common block past LIBC's
                         .bss; gm_BuildKindObjects keeps it in a word register only when VC6 does not
                         know its place) */
-int gm_TechTreeTime;     /* 0x76fdc8 */
+int gm_TechTreeTimeVar;     /* 0x76fdc8 */
 RTNODE gm_TreeNodes[64]; /* 0x76fde0, the family records ( */
 int gm_TechTreeView; /* 0x770af0, the view of the tech tree form (gm_TechTreeWindow) */
-unsigned short gm_TreeRankStart[64]; /* 0x770b00 */
-int gm_TreeNodeCount; /* 0x7d6a40, the number of family records */
-GMBLOCK gm_StockBlocks
+unsigned short gm_aStartRankTree[64]; /* 0x770b00 */
+int gm_CntNodeTree; /* 0x7d6a40, the number of family records */
+GMBLOCK gm_StockBlocks_abu7
     [5]; /* 0x7d6a60, the five stock blocks (four header ints, then 0x55 goods records of 0x80 bytes) */
 struct AIOBJ *ai_Objects; /* 0x7e3f34, the object instances (AIOBJ, ai.h) */
-int gm_QueryDepth;        /* 0x7e3f38, the depth of the child stack */
-int gm_NOffers;           /* 0x7e3f3c, the number of offers */
-AISTORE gm_Offers
+int gm_QueryDepth_gxu7;        /* 0x7e3f38, the depth of the child stack */
+int f3gmt_NOffers_cnt;           /* 0x7e3f3c, the number of offers */
+AISTORE gm_Offers_xx7
     [88]; /* 0x7e4b20, the offers (ai.h's AISTORE rows of 6 ints: building, market, goods object, supply, price float, flag) */
-AIOBJ *gm_QueryChildStack
+AIOBJ *f3gmt_QueryChildStack
     [20488]; /* 0x8753e0, the child stack of gm_QueryNext (the child lists still to walk) */
 unsigned gm_KindObjs[732];          /* 0x889400 */
-int gm_TreeRanks;                   /* 0x889f70 */
-AITIME ai_Time;                     /* 0x770ae0, the game clock */
+int f3gmt_TreeRanks;                   /* 0x889f70 */
+AITIME ai_Time_rec;                     /* 0x770ae0, the game clock */
 AICHAR ai_Chars[768];               /* 0x770b80, the characters */
-AIBTYPE *ai_BTypes;                 /* 0x7e3f30 */
-signed char ai_Relations[768][768]; /* 0x7e5360 */
-AIFIN gm_PlayerRecords[16];         /* 0x7d5f80, the 16 player records */
-int gm_ClassBuilding[32];           /* 0x875360 */
-GMPLAYERSLOT ai_PlayerSlots
+AIBTYPE *ai_BTypesPtr;                 /* 0x7e3f30 */
+signed char f3gmt_Relations_tbl[768][768]; /* 0x7e5360 */
+AIFIN gm_PlayerRecsArr[16];         /* 0x7d5f80, the 16 player records */
+int gm_ClassBuildingTbl[32];           /* 0x875360 */
+GMPLAYERSLOT ai_PlayerSlotsArr
     [4]; /* 0x7e3f40, the player slots: per player the town it plays in */

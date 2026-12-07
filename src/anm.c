@@ -50,7 +50,7 @@ void anm_Update(void) {
   int scene, s, m;
 
   scene = d3_CurrentScene;
-  s = gm_ClockSeason(&ai_Time);
+  s = gm_ClockSeason(&ai_Time_rec);
   d3if_SelectScene(0, 1);
   if (ai_GfxDetail == 0)
     m = 0;

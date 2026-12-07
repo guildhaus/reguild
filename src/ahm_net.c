@@ -74,7 +74,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   gm_FindById(&o, 0, 0, m->building);
   if (o == 0)
     return 0xffff;
-  if (ai_BTypes[o->type].kind != 0x1e)
+  if (ai_BTypesPtr[o->type].kind != 0x1e)
     return 0xffff;
   for (n = 0; n < 0x300; n++)
     if (ai_Chars[n].id == 0xffff)
@@ -133,10 +133,10 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
             c->f01c * 0.1f;
   c->f018 = c->f01c;
   for (j = 0; j < 0x300; j++) {
-    ai_Relations[j][c->id] = (signed char)util_Random(0x40) - 0x20;
-    ai_RelationMemory[j][c->id] = 0;
-    ai_Relations[c->id][j] = (signed char)util_Random(0x40) - 0x20;
-    ai_RelationMemory[c->id][j] = 0;
+    f3gmt_Relations_tbl[j][c->id] = (signed char)util_Random(0x40) - 0x20;
+    ai_RelationMem_arr[j][c->id] = 0;
+    f3gmt_Relations_tbl[c->id][j] = (signed char)util_Random(0x40) - 0x20;
+    ai_RelationMem_arr[c->id][j] = 0;
   }
   g = gm_Query(o->objList, 1, 0, 0x24b);
   gm_PlaceOnStage(c->netId, o->id, g != 0 ? g->objId : -1, 0, 0);

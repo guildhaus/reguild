@@ -15,7 +15,7 @@ extern int
     lobby_ChatShown; /* 0x6f2680, the chat line count the chat box last showed */
 extern int lobby_ChatNewest; /* 0x6f2684, the chat lines of the frame */
 extern int
-    lobby_ChatTo; /* 0x6f5e00, the player id the chat goes to, -1: everybody */
+    lobby_ToChat; /* 0x6f5e00, the player id the chat goes to, -1: everybody */
 extern CMLOBBYPLAYER
     lobby_Player; /* 0x6f5e20, this player's record as sent to the lobby */
 extern CMLOBBYPLAYER
@@ -23,7 +23,7 @@ extern CMLOBBYPLAYER
 extern int lobby_Rows[8]; /* 0x6f5e80, the control of each player list line */
 extern int lobby_MyRow;   /* 0x6f5ea0, the player list line of this player */
 extern int
-    *lobby_State; /* 0x6f5ea4, cm's lobby state: [1] a lobby message came in */
+    *lobby_StatePtr; /* 0x6f5ea4, cm's lobby state: [1] a lobby message came in */
 
 int lobby_Screen(void);         /* 0x589f10, the network lobby screen (ROUGH) */
 void lobby_AddChatScroll(void); /* 0x58a9d0, the lobby's control 5 / 6 hook */

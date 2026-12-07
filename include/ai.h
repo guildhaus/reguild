@@ -157,13 +157,13 @@ typedef struct
       buildingCount; /* 0x14, 0x4f8ae0 adds 1.0 per building object of the cell */
 } AIGRID;
 
-extern AIFIN gm_PlayerRecords
+extern AIFIN gm_PlayerRecsArr
     [16]; /* 0x7d5f80, the player records (gm_PlayerRecord finds a character's) */
 
-extern AITIME ai_Time;       /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;       /* 0x770ae0, the game clock */
 extern AICHAR ai_Chars[768]; /* 0x770b80, the characters */
-extern AIBTYPE *ai_BTypes;   /* 0x7e3f30, the building types */
-extern AIBLD *ai_Blds;       /* 0x889f74, the buildings: AIBLD records */
+extern AIBTYPE *ai_BTypesPtr;   /* 0x7e3f30, the building types */
+extern AIBLD *ai_lpBuildings;       /* 0x889f74, the buildings: AIBLD records */
 extern AIGOOD
     *ai_Goods;        /* 0x91aaf0, the goods: AIGOOD records, 0x41 bytes each */
 extern int ai_NSlots; /* 0xf86a28 */
@@ -193,7 +193,7 @@ extern struct AIBLD *
 extern int
     ai_CurrentPlayer; /* 0x6f2590, the player index whose turn the local round loop simulates */
 extern int ai_Difficulty;    /* 0x6f23fc, the game difficulty 0 .. 4 */
-extern AISTORE gm_Offers[];  /* 0x7e4b20 */
+extern AISTORE gm_Offers_xx7[];  /* 0x7e4b20 */
 extern AIGRID ai_Grid[8][8]; /* 0x91ae60 */
 extern char *cm_FieldObject; /* 0xa68d2c */
 extern int
@@ -333,7 +333,7 @@ struct AIBLD *
 gm_BuildQuery(int n,
               ...); /* 0x501190, n (key, value) filters; key 6 takes no value */
 int gm_BuildingClass(
-    int type); /* 0x501d80, the class 0 .. 9 of ai_BTypes[type].kind: kinds 1 .. 0x20 index the byte table 0x501e14 and jump through 0x501dec (1..9), anything else is 0; ai.c dispatches its master / workshop logic on it, f3init.c's init_Betrieb stocks the classes 1 / 4 */
+    int type); /* 0x501d80, the class 0 .. 9 of ai_BTypesPtr[type].kind: kinds 1 .. 0x20 index the byte table 0x501e14 and jump through 0x501dec (1..9), anything else is 0; ai.c dispatches its master / workshop logic on it, f3init.c's init_Betrieb stocks the classes 1 / 4 */
 struct AIBLD *gm_FindBuildingById(int id);           /* 0x502020 */
 struct AICHAR *gm_FindChar(int id);                  /* 0x505df0 */
 int gm_CharLevel(unsigned short id, int again);      /* 0x505e60, f3gm.c */

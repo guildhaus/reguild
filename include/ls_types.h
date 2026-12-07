@@ -1,5 +1,5 @@
-/* The records of ls.c's ls_SavePath (LSSAVE) and the network game record in it (NETHDR, also the head
-   of cm's cm_NetGame), for the units that need them without the rest of ls.h: types only. ls.h
+/* The records of ls.c's ls_stPathSave (LSSAVE) and the network game record in it (NETHDR, also the head
+   of cm's cm_GameNet), for the units that need them without the rest of ls.h: types only. ls.h
    includes it. */
 #ifndef LS_TYPES_H
 #define LS_TYPES_H
@@ -17,7 +17,7 @@ typedef struct
                  reasoned name: the players already in) */
   short x; /* 0x28 */
   char save
-      [0x20]; /* 0x2a, the save game's name (main_JoinNetworkGame: main_NetSaveName) */
+      [0x20]; /* 0x2a, the save game's name (main_JoinNetworkGame: main_NetSaveName_str) */
   int party[8]; /* 0x4a, the party table of the save header (LSHDR.party) */
 } NETHDR;
 #pragma pack(pop)
@@ -38,7 +38,7 @@ typedef struct
       playerByte; /* 0x30, the player slot's +0x48 (GMPLAYERSLOT.maxPlayers) */
   unsigned char players; /* 0x31, ai_NumPlayers */
   AITIME
-  time; /* 0x32, ai_Time (the save list shows its year / hour / minute) */
+  time; /* 0x32, ai_Time_rec (the save list shows its year / hour / minute) */
   char charText1
       [0x10]; /* 0x40, the char's +0x30 text, "SCENARIO" without a character */
   char charText2[0x10];  /* 0x50, the char's +0x40 text (versions >= 0x10054) */
@@ -57,12 +57,12 @@ typedef struct
   int party[8];   /* 0x78, cm_SaveAcks + 4 (versions >= 0x10034) */
   int difficulty; /* 0x98, ai_Difficulty (2 before 0x10038) */
   char title
-      [0x60]; /* 0x9c, the first 0x60 bytes of ls_SavePath.path, the save list's title
+      [0x60]; /* 0x9c, the first 0x60 bytes of ls_stPathSave.path, the save list's title
                  ("Savegame" before 0x10039) */
 } LSHDR;
 typedef char ls_AssertLSHDR[sizeof(LSHDR) == 0xfc ? 1 : -1];
 
-typedef struct LSSAVE { /* 0x280 bytes at 0x75e640 (ls_SavePath) */
+typedef struct LSSAVE { /* 0x280 bytes at 0x75e640 (ls_stPathSave) */
   char path
       [0x80]; /* 0x000, the path of the save game (ls_SaveGame), its first 0x60 bytes
                  are written into the save header */

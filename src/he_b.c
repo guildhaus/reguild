@@ -97,7 +97,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -354,11 +354,11 @@ void he_RunIncomeEvent(AIJOB *ev) {
             (float)((gm_MeanLiking(owner->id, 8, ev->ids) - 0.5) * 0.25);
       ev->incomeCounter = 0;
     }
-    n = gm_WorkMinutesBetween(&ev->clock60, &ai_Time, 0);
+    n = gm_WorkMinutesBetween(&ev->clock60, &ai_Time_rec, 0);
     if (n > 0)
       ev->incomeCounter += n;
     factor += ev->incomeRate;
-    while (gm_CompareTime(&ev->end, &ai_Time) < 0) {
+    while (gm_CompareTime(&ev->end, &ai_Time_rec) < 0) {
       good = (&ai_Goods[ev->incomeGood]);
       amount = (float)ev->incomeAmount;
       n = gm_WorkMinutesBetween(&ev->clock60, &ev->end, 0) *
@@ -518,7 +518,7 @@ void he_RunProduktion(AIJOB *ev) {
         ev->stage = -1;
         return;
       }
-      bt = &ai_BTypes[bld->type];
+      bt = &ai_BTypesPtr[bld->type];
       if (cm_GetSlotState(p->productionSlot) == 2) {
         worker = 0;
         name[0] = 0;
@@ -600,7 +600,7 @@ void he_RunProduktion(AIJOB *ev) {
     }
     if (bld->smokeEffect == -1)
       cm_SendUpdateSmoke(bld->id);
-    bt = &ai_BTypes[bld->type];
+    bt = &ai_BTypesPtr[bld->type];
     f = gm_BuildingSkill(bld, 1, 1) * 0.01 + 1.0;
     master = gm_FindCharacterByMaster(bld);
     if (master == 0)
@@ -644,7 +644,7 @@ void he_RunProduktion(AIJOB *ev) {
       p->productionRate = (gm_MeanLiking(bld->owner, 8, ev->ids) - 0.5) * 0.25;
       p->productionCounter = 0;
     }
-    n = gm_WorkMinutesBetween(&ev->clock60, &ai_Time, 0);
+    n = gm_WorkMinutesBetween(&ev->clock60, &ai_Time_rec, 0);
     if (n > 0)
       p->productionCounter += n;
     f = ((bld->flags5aw & 0x1000 ? f + 0.1f : f) + p->productionRate +
@@ -684,7 +684,7 @@ void he_RunProduktion(AIJOB *ev) {
         }
         ev->clock60 = ev->end;
       }
-      while (gm_CompareTime(&ev->end, &ai_Time) < 0) {
+      while (gm_CompareTime(&ev->end, &ai_Time_rec) < 0) {
         g = (&ai_Goods[p->productionGood]);
         p->productionAmount = p->productionAmount -
                               gm_WorkMinutesBetween(&ev->clock60, &ev->end, 0) *
@@ -818,7 +818,7 @@ void he_RunSearchEvent(AIJOB *ev) {
   case 1:
     if (ev->words14[0] == 0 && ev->words14[1] == 0)
       break;
-    if (gm_CompareTime(&ev->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&ev->end, &ai_Time_rec) >= 0)
       return;
     gm_FindById(&bld, 0, 0, s->searchBld);
     if (bld == 0) {
@@ -890,7 +890,7 @@ void he_RunSearch9(AIJOB *ev) {
   case 1:
     if (ev->words14[0] == 0 && ev->words14[1] == 0)
       break;
-    if (gm_CompareTime(&ev->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&ev->end, &ai_Time_rec) >= 0)
       return;
     gm_FindById(&bld, 0, 0, s->search9Bld);
     if (bld == 0) {
@@ -906,7 +906,7 @@ void he_RunSearch9(AIJOB *ev) {
     if (found != 0) {
       cm_SendExSellObject(src->objId, -1, found->id, 1, ai_OwnPlayer, 0);
       gm_BuildKindObjects(bld);
-      for (i = 0; i < gm_KindObjCount; i++) {
+      for (i = 0; i < gm_KindObjNum; i++) {
         g = (&ai_Goods[gm_KindObjs[i]]);
         if (g->type == 0x17)
           continue;
@@ -1131,7 +1131,7 @@ void he_RunTrade(AIJOB *ev) {
       if (t->tradeSell[i] != 0 && t->tradeSellBld[i] == bld->id) {
         g = gm_Query(cargo->list, 1, 0, t->tradeSell[i]);
         if (g != 0) {
-          if (ai_BTypes[bld->type].kind == 0xa)
+          if (ai_BTypesPtr[bld->type].kind == 0xa)
             store = gm_FindMarketObject(t->tradeSell[i]);
           else if ((store = gm_Query(bld->objList, 2, 6, 0, 0x2a)) == 0)
             store = gm_Query(bld->objList, 2, 6, 0, 0x116);
@@ -1165,7 +1165,7 @@ void he_RunTrade(AIJOB *ev) {
     }
     for (i = 0; i < slots; i++) {
       if (t->tradeBuy[i] != 0 && t->tradeBuyBld[i] == bld->id) {
-        if (ai_BTypes[bld->type].kind == 0xa)
+        if (ai_BTypesPtr[bld->type].kind == 0xa)
           store = gm_FindMarketObject(t->tradeBuy[i]);
         else if ((store = gm_Query(bld->objList, 2, 6, 0, 0x2a)) == 0)
           store = gm_Query(bld->objList, 2, 6, 0, 0x116);
@@ -1173,7 +1173,7 @@ void he_RunTrade(AIJOB *ev) {
           g = gm_Query(store->list, 1, 0, t->tradeBuy[i]);
           if (g == 0)
             continue;
-          if (ai_BTypes[bld->type].kind == 0xa)
+          if (ai_BTypesPtr[bld->type].kind == 0xa)
             price = (int)(gm_GoodsPrice(g->id, ai_OwnPlayer) * 1.1);
           else
             price =
@@ -1206,7 +1206,7 @@ void he_RunTrade(AIJOB *ev) {
     }
   }
   if (t->tradeTries != 0 && flags != 0) {
-    if (ai_Time.hour < 20) {
+    if (ai_Time_rec.hour < 20) {
       gm_AddTime(&ev->end, 0, 30, 0);
       t->tradeTries--;
     } else {
@@ -1239,7 +1239,7 @@ void he_RunTrade(AIJOB *ev) {
   m.fromId = -1;
   m.flags = 2;
   m.to = ai_Chars[ev->chr].netId;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.car = cart->objId;
   m.n = bld->id;
   m.ch = t->tradeBld;
@@ -1288,7 +1288,7 @@ void he_RunResearch(AIJOB *e) {
 
   switch (e->stage) {
   case 0:
-    if (gm_CompareTime(&e->end, &ai_Time) > 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) > 0)
       return;
     r->researchSlot = cm_SendExSellObject(r->researchBuyer, -1, r->researchGood,
                                           1, ai_OwnPlayer, 0);
@@ -1307,7 +1307,7 @@ void he_RunResearch(AIJOB *e) {
     e->stage++;
     return;
   case 2:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     do {
       gm_FindById(0, &o, 0, r->researchObjId);
@@ -1317,7 +1317,7 @@ void he_RunResearch(AIJOB *e) {
         he_FreeEvent(e);
         return;
       }
-    } while (gm_CompareTime(&e->end, &ai_Time) < 0);
+    } while (gm_CompareTime(&e->end, &ai_Time_rec) < 0);
     return;
   case -2:
   case -1:
@@ -1677,7 +1677,7 @@ void he_RunConstruction(AIJOB *e) {
   e->exSlot = -1;
   switch (e->stage) {
   case 0:
-    if (gm_CompareTime(&e->end, &ai_Time) > 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) > 0)
       break;
     if (!(e->opts & 2))
       break;
@@ -1749,7 +1749,7 @@ void he_RunConstruction(AIJOB *e) {
       return;
     }
     init_HookObject(bld->object, bld, 2);
-    bt = &ai_BTypes[bld->type];
+    bt = &ai_BTypesPtr[bld->type];
     if (gm_AllowAll != 0) {
       c->constructStages = he_ConstructionStage(e);
       c->constructMinutes = 10;
@@ -1775,17 +1775,17 @@ void he_RunConstruction(AIJOB *e) {
     nearest = 0;
     best = 1e35f;
     for (i = 0; i < 0x100; i++) {
-      if (&ai_Blds[i] != bld && ai_Blds[i].type != 0 &&
-          ai_Blds[i].object != 0) {
-        house = ai_Blds[i].object;
+      if (&ai_lpBuildings[i] != bld && ai_lpBuildings[i].type != 0 &&
+          ai_lpBuildings[i].object != 0) {
+        house = ai_lpBuildings[i].object;
         d3_PointToWorld(house, &house->pos, &v);
         v.x -= site.pos.x;
         v.y -= site.pos.y;
         v.z -= site.pos.z;
         dist = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         if (dist < best &&
-            d3_FindObject(ai_Blds[i].object, 0x100, 0, "dummy_TUER") != 0) {
-          nearest = &ai_Blds[i];
+            d3_FindObject(ai_lpBuildings[i].object, 0x100, 0, "dummy_TUER") != 0) {
+          nearest = &ai_lpBuildings[i];
           best = dist;
         }
       }
@@ -1812,7 +1812,7 @@ void he_RunConstruction(AIJOB *e) {
         c->constructPlacing++;
       }
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 10, 0);
     e->stage++;
     d3if_SelectScene(scene, 1);
@@ -1837,8 +1837,8 @@ void he_RunConstruction(AIJOB *e) {
         d3q_RemoveObject(list.objs[i], d3_QuadTree);
       d3if_Delete(list.objs[i]);
     }
-    e->clock60 = ai_Time;
-    e->end = ai_Time;
+    e->clock60 = ai_Time_rec;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 10, 0);
     e->stage++;
     c->constructCarry = 0;
@@ -1846,7 +1846,7 @@ void he_RunConstruction(AIJOB *e) {
     return;
   case 7:
     minutes =
-        gm_FixedWorkMinutesBetween(&e->clock60, &ai_Time) + c->constructCarry;
+        gm_FixedWorkMinutesBetween(&e->clock60, &ai_Time_rec) + c->constructCarry;
     if (minutes < c->constructMinutes) {
       gm_AddTime(&e->end, 0, 0x1e, 0);
       return;
@@ -1881,15 +1881,15 @@ void he_RunConstruction(AIJOB *e) {
         __asm { he_construction_slot: }
       }
       for (i = 0; i < 0x100; i++) {
-        if (&ai_Blds[i] != bld && ai_Blds[i].type != 0 &&
-            ai_Blds[i].object != 0) {
-          house = ai_Blds[i].object;
+        if (&ai_lpBuildings[i] != bld && ai_lpBuildings[i].type != 0 &&
+            ai_lpBuildings[i].object != 0) {
+          house = ai_lpBuildings[i].object;
           d3_PointToWorld(house, &house->pos, &v);
           v.x -= at.x;
           v.y -= at.y;
           v.z -= at.z;
           dist = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-          if (dist < best && (house = d3_FindObject(ai_Blds[i].object, 0x100, 0,
+          if (dist < best && (house = d3_FindObject(ai_lpBuildings[i].object, 0x100, 0,
                                                     "dummy_TUER")) != 0) {
             best = dist;
             door = house;
@@ -1936,7 +1936,7 @@ void he_RunConstruction(AIJOB *e) {
       }
       he_ShowConstruction(e);
       if (bld->object != 0) {
-        season = gm_ClockSeason(&ai_Time);
+        season = gm_ClockSeason(&ai_Time_rec);
         if (season == 1)
           init_TextureSet = 1;
         else if (season == 0)
@@ -1974,7 +1974,7 @@ void he_RunConstruction(AIJOB *e) {
         if (bld->type >= 4 && bld->type <= 7) {
           AITIME now;
 
-          now = ai_Time;
+          now = ai_Time_rec;
           cm_BeginFieldBlock(bld, bld->id);
           cm_AddFieldDelta(1, 0xe, 0x69, &now);
           cm_SendFieldDeltas();
@@ -2078,7 +2078,7 @@ void he_RunMissionCheck(AIJOB *e) {
   }
   switch (e->stage) {
   case 0:
-    if (ai_Missions[i].fulfilled == 0 && ai_Time.hour < 0x16) {
+    if (ai_Missions[i].fulfilled == 0 && ai_Time_rec.hour < 0x16) {
       if (ai_IsMissionFulfilled(&ai_Missions[i]) != 0) {
         ai_Missions[i].fulfilled = 1;
         gm_AddTime(&e->end, 0, 1, 0);
@@ -2090,7 +2090,7 @@ void he_RunMissionCheck(AIJOB *e) {
     break;
   case 1:
     gm_AddTime(&e->end, 0, 1, 0);
-    if (ai_Missions[i].fulfilled == 1 && ai_Time.hour < 0x16 &&
+    if (ai_Missions[i].fulfilled == 1 && ai_Time_rec.hour < 0x16 &&
         ai_MissionPartner == -1) {
       msg[0] = ai_Missions[i].owner;
       m->missionCheckSlot = cm_SendExSysMessage(8, msg);

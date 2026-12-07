@@ -14,7 +14,7 @@
    `extern const float` and `400.0f` compile ai_TutorialProgressSlider to the same instructions; no code bound (bprobe).
    Open: the head declarations are sv_t.c's as the split copied them; trim them to what the unit uses.
    Open: data: the common rows ai_ShotTable 0x6f9f60 / ai_ShotCallbackArg 0x6fa020 stay defined in sv_t.c (their
-   order before sv_t's ai_TutorialState 0x6fa060 in the common block). */
+   order before sv_t's ai_TutorialStateRec 0x6fa060 in the common block). */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

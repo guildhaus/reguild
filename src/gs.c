@@ -306,8 +306,8 @@ float gv_SchoolLevelFactor(AICHAR *c) {
   AIBLD *b;
 
   best = 0;
-  for (i = 0, b = ai_Blds; i < 0x100; i++, b++) {
-    if (b->type != 0 && b->owner == c->id && ai_BTypes[b->type].kind == 7) {
+  for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
+    if (b->type != 0 && b->owner == c->id && ai_BTypesPtr[b->type].kind == 7) {
       v = gm_BuildingSkill(b, 10, 1);
       if (v == 0x4b)
         return 0.75f;
@@ -373,7 +373,7 @@ int gv_Accuse(int i, int v, int a, int b, int obj) {
     goto unreported;
   if (ai_InventoryHas(culprit, 0x22a) != 0 && util_RandomF() > 0.5)
     goto unreported;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.v1d = v;
   m.law = (unsigned char)rec.id;
   m.victim = b;
@@ -1218,7 +1218,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   case 0:
     m.type = 0x5c;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
     m.to = c->netId;
     m.fromId = -1;
@@ -1229,7 +1229,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   case 1:
     m.type = 0x5b;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
     m.to = c->netId;
     m.fromId = -1;
@@ -1240,7 +1240,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   case 2:
     m.type = 0x5c;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
     m.to = c->netId;
     m.fromId = -1;
@@ -1251,7 +1251,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   case 3:
     m.type = 0x5b;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
     m.to = c->netId;
     m.fromId = -1;
@@ -1292,7 +1292,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     party.used = (unsigned char)i;
     party.host = ai_Chars[ai_PlayerId].netId;
     party.thing = -1;
-    party.time = ai_Time;
+    party.time = ai_Time_rec;
     gm_AddTime(&party.time, 0x18, 0, 0);
     party.time.hour = 10;
     party.time.min = 0;
@@ -1372,7 +1372,7 @@ void gv_CheckRankUp(unsigned i) {
       m.to = c->netId;
       m.fromId = -1;
       m.flags = 9;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       m.time.hour = 7;
       m.time.min = 0;
       m.rankUp.rank = nb;
@@ -1396,7 +1396,7 @@ void gv_CheckRankUp(unsigned i) {
         m.to = ai_Chars[k].netId;
         m.fromId = -1;
         m.flags = 9;
-        m.time = ai_Time;
+        m.time = ai_Time_rec;
         m.time.hour = 7;
         m.time.min = 0;
         if (c->kind == 5)

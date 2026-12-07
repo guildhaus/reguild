@@ -182,7 +182,7 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   }
   if (n == 0) {
     txt_Format(msg, TXT_MN_ALCHIMISTENVERTRAG_NOT_POSSIBLE,
-               ai_PlayerSlots[ai_OwnPlayer].name);
+               ai_PlayerSlotsArr[ai_OwnPlayer].name);
     sv_MessageBoxGreen(
         (intptr_t)txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT],
         (intptr_t)msg, 0);
@@ -504,7 +504,7 @@ int ai_AlchemistSendRecipeResearch(AIBLD *obj, AHMREC *rec, int slot) {
   msg.flags = 1;
   msg.to = ai_Chars[obj->owner].netId;
   msg.fromId = obj->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[1] = rec->slots[slot].id;
   msg.arg[0] = rec->id;
   msg.arg[4] = util_Random(0x5a0) + 1000;
@@ -526,7 +526,7 @@ int ai_AlchemistSendResearchStart(AIBLD *obj, AHMREC *rec) {
   msg.flags = 1;
   msg.to = ai_Chars[obj->owner].netId;
   msg.fromId = obj->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[0] = rec->id;
   msg.arg[3] = rec->id;
   cm_SendLongMessage(&msg);
@@ -813,7 +813,7 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
         msg.flags = 1;
         msg.to = ai_Chars[obj->owner].netId;
         msg.fromId = obj->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.arg[0] = rec->id;
         msg.arg[4] = util_Random(0x5a0) + 1000;
         msg.arg[1] = idx;

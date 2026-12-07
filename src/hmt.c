@@ -151,7 +151,7 @@ int hmt_CreateBinaryFile(void) {
   int i, n;
 
   memset(&h, 0, sizeof(h));
-  GetModuleFileNameA(main_Instance, path, 0x104);
+  GetModuleFileNameA(main_pInstance, path, 0x104);
   strrchr(path, '\\')[1] = 0;
   strcat(path, "historical.ini");
   GetPrivateProfileStringA("main", "kcnt", ch_EmptyName, buf, 0x100, path);
@@ -370,7 +370,7 @@ void hmt_Update(void) {
   char text[256];
   int i;
 
-  year = ai_Time.year + 0x578;
+  year = ai_Time_rec.year + 0x578;
   if (amt_GetFirstOffice(0x26, &ev) && amt_GetFirstOffice(0x27, &ps)) {
     ce = gm_FindChar(ev.owner);
     cp = gm_FindChar(ps.owner);
@@ -436,7 +436,7 @@ void hmt_Begin(void) {
   HMTREC *r;
   int kind;
 
-  year = ai_Time.year + 0x578;
+  year = ai_Time_rec.year + 0x578;
   if (amt_GetFirstOffice(0x26, &ev) && amt_GetFirstOffice(0x27, &ps)) {
     if (ev.owner == -1 && hmt_Event != -1) {
       r = hmt_Find(hmt_Event, &kind);
@@ -463,7 +463,7 @@ int hmt_GetElectionObjType(void) {
 
 void hmt_SetPendingElection(int v) { hmt_PendingElection = v; }
 
-/* 0x4ad1c0, the yearly election (years 1..3 of 4, ai_Time.year % 4): the four best candidates (score 0x4ad3e0)
+/* 0x4ad1c0, the yearly election (years 1..3 of 4, ai_Time_rec.year % 4): the four best candidates (score 0x4ad3e0)
    among the characters of the right group (hmt_ElectionGroupBits) without the excluded one (hmt_ElectionExcludedBits) get the
    office hmt_ElectionOfficeBits; human players are told
    Q2 also needs the 0x5176d0/0x53dda0 renames (blocked like hmt_Update) and amt_GetSuperiorOfficeHolder */
@@ -477,8 +477,8 @@ void hmt_Election(void) {
   AICHAR *c;
   float s;
 
-  if (ai_Time.year >= 4) {
-    m = ai_Time.year % 4;
+  if (ai_Time_rec.year >= 4) {
+    m = ai_Time_rec.year % 4;
     if (m != 0) {
       e = m - 1;
       mask = hmt_ElectionGroupBits[e];
@@ -563,8 +563,8 @@ void hmt_ClearOffices(void) {
   int m, type;
   AMTREC o;
 
-  if (ai_Time.year >= 4) {
-    m = ai_Time.year % 4;
+  if (ai_Time_rec.year >= 4) {
+    m = ai_Time_rec.year % 4;
     if (m != 0) {
       type = hmt_ElectionObjTypes[m - 1];
       if (amt_GetFirstOffice(type, &o) && gm_FindChar(o.owner) != 0)
@@ -627,7 +627,7 @@ void hmt_DecideElection(void) {
 
             msg.type = 0xa5;
             msg.to = win->netId;
-            msg.time = ai_Time;
+            msg.time = ai_Time_rec;
             msg.fromId = -1;
             msg.flags = 1;
             msg.arg[5] = type;
@@ -788,8 +788,8 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   c->faith = 0;
   for (j = 0; j < 768; j++) {
     for (k = 0; k < 768; k++) {
-      ai_Relations[j][k] = (char)util_Random(0x40) - 0x20;
-      ai_RelationMemory[j][k] = 0;
+      f3gmt_Relations_tbl[j][k] = (char)util_Random(0x40) - 0x20;
+      ai_RelationMem_arr[j][k] = 0;
     }
   }
   c->w050 = 0x7fff;
@@ -807,7 +807,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   for (j = 0; j < 5; j++)
     c->skills[j] = (unsigned char)(util_Random(0x2a) + 210.0f);
   c->level = 9;
-  gm_AddObjekt(c->netId, ai_PlayerSlots[ai_OwnPlayer].moneyGood,
+  gm_AddObjekt(c->netId, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood,
                HMT_START_MONEY);
   pl = 0xffff;
   for (i = 0; i < 768; i++) {
@@ -823,7 +823,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   strcpy(c->first, r->vname);
   strcpy(c->family, r->nname);
   if (type == 0x15) {
-    if (ai_Time.year > 0 && pl != 0xffff) {
+    if (ai_Time_rec.year > 0 && pl != 0xffff) {
       txt_Format(text, TXT_NEW_KAISER_NEU, c->id);
       he_ShowNews(ai_Chars[pl].netId, -1, text, 0, 0x602,
                   "_NACHRICHTEN_NEU_01");
@@ -831,7 +831,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
     c->picture = hmt_RandomHeadIcon();
     hmt_NextEvent();
   } else {
-    if (ai_Time.year > 0 && pl != 0xffff) {
+    if (ai_Time_rec.year > 0 && pl != 0xffff) {
       txt_Format(text, TXT_NEW_PAPST_NEU, c->id);
       he_ShowNews(ai_Chars[pl].netId, -1, text, 0, 0x602,
                   "_NACHRICHTEN_NEU_03");

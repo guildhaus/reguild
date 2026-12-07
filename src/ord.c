@@ -36,7 +36,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 #define ORD_FLAG_BLOCKED                                                       \
   0x400000 /* the privilege flag that blocks the misappropriation order (0x4f6b40) */
 
-/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time (0x770ae0 + 4), so it is not
+/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time_rec (0x770ae0 + 4), so it is not
    an object of its own in the data area */
 
 /* the engine's generic unaligned block copy (D3_COPY in d3.h, which needs the DirectX headers): size and
@@ -112,7 +112,7 @@ typedef struct ORDSAVE { /* the saved record of 0x4f9020 (15 words) */
   int sumC, sumA;        /* 0x1c, 0x20 */
   float score;           /* 0x24 */
   float rate;            /* 0x28, ord_RatingRate */
-  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClock) */
+  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClockRec) */
 } ORDSAVE;
 typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   unsigned char kind;        /* 0x00 (AICHAR + 0x02) */
@@ -126,19 +126,19 @@ typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   char pad83[0x21c - 0x83];
 } ORDCHARKIND;
 #define ORD_CHARKINDS ((ORDCHARKIND *)((char *)ai_Chars + 2))
-ORDSTATROUND ord_StatisticsHistory
+ORDSTATROUND ord_StatisticsHistory_arr
     [16];                 /* 0x91ab00, the statistics of the last 16 rounds */
 ORDMSGREC ord_MessageRecord; /* 0x91b480, the record the messages carry */
 ORDSTATS
-ord_Statistics; /* 0x91b4c0, the last statistics (ord_UpdateStatistics) */
-GMHEAD gm_OwnNameHeads
+ord_StatisticsInfo; /* 0x91b4c0, the last statistics (ord_UpdateStatistics) */
+GMHEAD gm_OwnNameHeadsTbl
     [8]; /* 0x91ac40, the ring of the heads of characters with their own name (gm_CharNameRecord) */
 AIGRID ai_Grid[8][8]; /* 0x91ae60 */
-char ord_RatingBytes[16]; /* 0x91b460, 5 + 1 bytes (f3gm's ord_AdvanceRatingBase writes them) */
+char ord_RatingBytes_arr[16]; /* 0x91b460, 5 + 1 bytes (f3gm's ord_AdvanceRatingBase writes them) */
 AITIME
-ord_StatisticsClock; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
+ord_StatisticsClockRec; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
 GMCHARSTATS
-gm_CharacterStatistics; /* 0x91b500, the character statistics (gm_CountCharacters fills them) */
+gm_CharStatistics; /* 0x91b500, the character statistics (gm_CountCharacters fills them) */
 
 /* 0x4f4e20, the order "apply for office" (table 0x611768 entry 0; c the character, m the message: m[0] the
    kind 1 = do / 3 = ask, the text at m + 5): only when c has no partner (partner = -1) or the partner record
@@ -1776,10 +1776,10 @@ int ord_PrivilegeDialog(char *text, int mode, int arg) {
 void ord_ResetStatistics(void) {
   memset(&ord_MessageRecord, 0, 0x24);
   memset(gm_IncomeHistory, 0, sizeof(gm_IncomeHistory));
-  memset(&gm_CharacterStatistics, 0, sizeof(gm_CharacterStatistics));
+  memset(&gm_CharStatistics, 0, sizeof(gm_CharStatistics));
   memset(ai_Grid, 0, 0x600);
-  memset(ord_StatisticsHistory, 0, 0x140);
-  memset(&ord_Statistics, 0, 0x28);
+  memset(ord_StatisticsHistory_arr, 0, 0x140);
+  memset(&ord_StatisticsInfo, 0, 0x28);
   ord_MessageRecord.enabled = -1;
   ai_RatingBase = 0;
 }

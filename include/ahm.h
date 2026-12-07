@@ -33,7 +33,7 @@ typedef struct
       y; /* +0x10 / +0x14, its position on the 25 x 25 grid (also the name indexes 0x144a7a8 / 0x144a80c) */
 } AHMSTEP;
 
-extern struct AIBTYPE *ai_BTypes;    /* 0x7e3f30, the building types */
+extern struct AIBTYPE *ai_BTypesPtr;    /* 0x7e3f30, the building types */
 extern int ai_PlayerPrototypeCount;  /* 0x6f0e28 */
 extern AHMGRID *ai_PlayerPrototypes; /* 0x6f0e2c */
 extern int ai_RecipePrototypeCount;  /* 0x6f0e30 */
@@ -44,7 +44,7 @@ extern AHMSEED ai_WalkSeed;                 /* 0x6f0ddc */
 extern AHMSTEP ai_WalkSteps[3];             /* 0x6f0de0 */
 extern int ahm_Tab[8];                      /* 0x60f1b0 */
 #include "ai_types.h"                       /* AITIME */
-extern AITIME ai_Time;                      /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;                      /* 0x770ae0, the game clock */
 struct AIJOB *he_FindEvent(int n, ...);     /* 0x53e400 */
 struct AIJOB *he_NextEvent(void);           /* 0x53e300 */
 int cm_SendExSetHE(int k, struct AIJOB *p); /* 0x4c4c60, cm.c */
@@ -107,7 +107,7 @@ int ahm_ObjectId(char *name);   /* 0x4ebf50 */
 void ahm_FreePrototypes(void);  /* 0x4ebf60 */
 AHMSTEP *ahm_WalkStep(int i);   /* 0x4ec2d0 */
 void ahm_ClearStep(AHMSTEP *p); /* 0x4ec2f0 */
-extern void *main_Instance;     /* 0x75e140, the module handle */
+extern void *main_pInstance;     /* 0x75e140, the module handle */
 extern struct VFSDIR *vfs_Root; /* 0x6333fc, the VFS directory tree (vfs.h) */
 struct AIOBJ *gm_Query(void *list, int n, ...);          /* 0x4ffe90 */
 int gm_RemoveObject(struct AIOBJ **list, unsigned item); /* 0x4ffff0 */
@@ -119,8 +119,8 @@ void gm_RefreshGoodsLists(unsigned p);          /* 0x4ff190 */
 int gm_AddObjekt(int id, int proto, int n);     /* 0x500970 */
 void gm_KillSpieler(int c, int mode);           /* 0x503c60 */
 int cm_SendCommand(void *p);                    /* 0x4c61b0 */
-extern signed char ai_Relations[768][768];      /* 0x7e5360 */
-extern signed char ai_RelationMemory[768][768]; /* 0x889f80 */
+extern signed char f3gmt_Relations_tbl[768][768];      /* 0x7e5360 */
+extern signed char ai_RelationMem_arr[768][768]; /* 0x889f80 */
 extern int ai_CharCount;           /* 0x6f1bc0, the number of characters */
 extern unsigned char ai_OwnPlayer; /* 0x6f1bc5 */
 extern int ai_NextObjectId;        /* 0x61a654 */

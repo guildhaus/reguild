@@ -76,16 +76,16 @@ extern int main_HmtBuild;
 extern char main_AppDir[];
 #include "f3init_types.h"
 extern GAPDATA full_data_5f1084[];
-extern char ai_OptionsFile[288];
+extern char ai_OptionsFileArray[288];
 
 extern GAPDATA full_data_602568[];
 
 extern unsigned char hst_TextsOn;
-extern int ai_Opponents[7];
+extern int ai_Rivals[7];
 
 extern float gm_DayStartHours[],
     gm_DayEndHours[];                        /* 0x617830 / 0x617840 (f3gm.c) */
-extern struct SBBANK *main_SoundBanks[0x80]; /* 0x75df20 */
+extern struct SBBANK *main_SoundBanksArray[0x80]; /* 0x75df20 */
 extern char cm_RequestedSaveName[0x40];
 extern int main_LastLoadProgress;     /* 0x6f2610 */
 extern struct D3BGF *main_BookObject; /* 0x6f2614 */
@@ -95,10 +95,10 @@ extern int
     main_NoRoundFade; /* 0x6f25c0, 1 skips the black fade before the round page */
 extern unsigned char
     main_GameEnded; /* 0x6f25ad, sv.c: nonzero when the player reached the game's goal */
-extern struct SBBANK *main_WindBank; /* 0x75e630, the wind sound bank */
+extern struct SBBANK *main_BankWind; /* 0x75e630, the wind sound bank */
 
 extern int ai_NextCharNumber;
-extern AIJOB he_Events
+extern AIJOB he_Evts
     [0x400]; /* 0x6fab40, the 0x400 event records (ls.h cannot see AIJOB) */
 extern GAPDATA full_data_6024e4[];
 
@@ -171,14 +171,14 @@ void main_FreeSoundBanks(void); /* 0x537db0 */
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 #define ai_NumPlayersW (*(int *)&ai_NumPlayers)  /* 0x62489c, ai_NumPlayers as the dword around it: @original main_ChooseCity reads the count as mov ecx,[0x62489c]; and ecx,0xff (0x537319), main_PlayerCountDialog the same after its clamp (0x53281b) */
-#define ai_NetLibName (ai_DataPath + 0x100)  /* 0x75dda0, the network plug-in DLL (0x104 bytes inside ai_DataPath's block: game.INI [Network] Server, "Server\Server.dll") */
-#define ai_CityName (ai_DataPath + 0x220)  /* 0x75dec0, the name of the chosen city (0x40 bytes inside ai_DataPath's block: game.INI [General] Stadt, main_ChooseCity) */
+#define ai_NetLibName (ai_aDataPathname + 0x100)  /* 0x75dda0, the network plug-in DLL (0x104 bytes inside ai_aDataPathname's block: game.INI [Network] Server, "Server\Server.dll") */
+#define ai_CityName (ai_aDataPathname + 0x220)  /* 0x75dec0, the name of the chosen city (0x40 bytes inside ai_aDataPathname's block: game.INI [General] Stadt, main_ChooseCity) */
 /* clang-format on */
 /* 0x531670, destroys the game window and unregisters its class "Die Gilde" */
 
 void main_DestroyWindow(void) {
   DestroyWindow(main_Window);
-  UnregisterClassA("Die Gilde", (HINSTANCE)main_Instance);
+  UnregisterClassA("Die Gilde", (HINSTANCE)main_pInstance);
 }
 /* 0x531690, shuts the screen / render side down: closes the video mode flag, marks the d2 layer active, frees the item
    list surfaces, saves the options, exits the 2D layer, deselects the scene, frees the snow mipmaps and shuts the 3D
@@ -230,7 +230,7 @@ void main_Exit(void) {
   main_ShutdownScreen();
   main_ShutdownEngine();
   main_DestroyWindow();
-  if (main_PlatformNT == 0 && main_ScreenSaverOff != 0)
+  if (main_PlatformNT_dx7 == 0 && main_ScreenSaverOff != 0)
     main_SetScreenSaver(1);
 }
 
@@ -415,7 +415,7 @@ int main_OpenScreen(int m) {
   cfg.zf = 512.0f;
   cfg.scale = 0.0f;
   ai_LoadOptions();
-  if (dd_CheckModes(m, 0x10, main_Window, (int)main_Instance) == 0)
+  if (dd_CheckModes(m, 0x10, main_Window, (int)main_pInstance) == 0)
     return 0;
   if (dd_Has800x600 == 0 && dd_Has1024x768 == 0 && dd_Has1152x864 == 0)
     return 0;
@@ -485,20 +485,20 @@ int main_OpenScreen(int m) {
   d3io_Lod.all = 2;
   cfg.scale = (float)(512.0 / (640.0 / (double)cfg.w));
   d3_DefaultD3DConfig.shadows = 1;
-  if (d3_Init(&cfg, main_Window, (int)main_Instance) != 0) {
+  if (d3_Init(&cfg, main_Window, (int)main_pInstance) != 0) {
     d3if_CreateCameras();
     while (ShowCursor(0) > 0)
       ;
     if (cfg.mode == 3) {
-      di_Init(main_Window, main_Instance, 1);
+      di_Init(main_Window, main_pInstance, 1);
       kb_SetBase(0x50);
     } else
-      di_Init(main_Window, main_Instance, 6);
+      di_Init(main_Window, main_pInstance, 6);
     ai_ApplyOptions();
     tex_SetPalette("textures/");
     strcpy(d3_AnimDir, "animations/");
     d3io_SetStockDir("objects/");
-    strcpy(ai_DataPath, "groups/");
+    strcpy(ai_aDataPathname, "groups/");
     strcpy(evt_Path, "scripts/");
     sprintf(d2_FormsDir, "forms\\");
     ai_ApplyGfxOptions();
@@ -599,7 +599,7 @@ int main_OpenEngine(void) {
     sv_RunFrame(0, 0x24087);
   d2_ReleaseFade(fade);
   D3_ZERO_AT(
-      offset init_PlayerProfile,
+      offset init_PlayerProfileData,
       0x8c); /* the original's inline-asm clear (it makes the ebp frame) */
   main_ScreenOpen = 1;
   evt_Init();
@@ -614,7 +614,7 @@ int main_OpenEngine(void) {
   return 1;
 }
 /* 0x5324f0, registers the window class "Die Gilde" (the window procedure main_WindowProc, the icon 0x65, the arrow cursor, a black brush) and creates and shows the game window (title " <version text>"
-   built by main_BuildVersionString into the program's version buffer at ls_SavePath + 0x120; a full screen topmost popup for the mode 3, else a captioned window that is resized so its client area is
+   built by main_BuildVersionString into the program's version buffer at ls_stPathSave + 0x120; a full screen topmost popup for the mode 3, else a captioned window that is resized so its client area is
    ai_ScreenModeW x ai_ScreenModeH and centred on the work area); returns 1 on success */
 
 int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
@@ -637,8 +637,8 @@ int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
   wc.lpszClassName = "Die Gilde";
   if (RegisterClassA(&wc) == 0)
     return 0;
-  main_BuildVersionString(ls_SavePath.version);
-  sprintf(title, " %s", ls_SavePath.version);
+  main_BuildVersionString(ls_stPathSave.version);
+  sprintf(title, " %s", ls_stPathSave.version);
   SystemParametersInfoA(SPI_GETWORKAREA, 0, &work, 0);
   w = work.right - work.left;
   h = work.bottom - work.top;
@@ -685,9 +685,9 @@ void main_StartCityGame(char *name, int net) {
     sprintf(path, "%s/%s.NET", main_CitiesDir, name);
   else
     sprintf(path, "%s/%s.CTY", main_CitiesDir, name);
-  ai_Time.year = 0;
-  ai_Time.hour = 6;
-  ai_Time.min = 0;
+  ai_Time_rec.year = 0;
+  ai_Time_rec.hour = 6;
+  ai_Time_rec.min = 0;
   ls_SaveGame(path, "city", 2);
   gm_ResetCharacters();
   gm_ClearBuildings();
@@ -739,7 +739,7 @@ int main_PlayerCountDialog(void) {
 
 extern int d2_PointerObj, d2_LastWindow;
 
-/* 0x5328f0, hosts a network game: the player count dialog (main_PlayerCountDialog), the player name / city choice (main_ChooseCity (1, 1)), then the network game record in ls_SavePath (106 bytes at
+/* 0x5328f0, hosts a network game: the player count dialog (main_PlayerCountDialog), the player name / city choice (main_ChooseCity (1, 1)), then the network game record in ls_stPathSave (106 bytes at
    +0xa0: the record size 0x6a, two words of 1, the city name from ai_CityName, the player count, the word at +0x84) is filled, the save name "<gamedata/cities>/<city>.net" and the host address
    127.0.0.1 are set, the network flag 0x10 of ai_GameFlags is raised and the record is copied to main_NetGameRecord; the view is set up (d3_SetViewport) and the mode mask 0x3f stored; returns 1,
    or 0 when cancelled (the screen is cleared and picture 0x797 shown) */
@@ -750,22 +750,22 @@ int main_HostNetworkGame(void) {
   if (main_PlayerCountDialog() != 0) {
     main_Nothing();
     if (main_ChooseCity(1, 1) != 0) {
-      sprintf(main_NetSaveName, "%s/%s.net", main_CitiesDir, ai_CityName);
+      sprintf(main_NetSaveName_str, "%s/%s.net", main_CitiesDir, ai_CityName);
       strcpy(main_NetHost, "127.0.0.1");
       ai_GameFlags |= 0x10;
-      ls_SavePath.net.players = ai_NumPlayers;
-      ls_SavePath.net.size = 0x6a;
-      ls_SavePath.net.a = 1;
-      ls_SavePath.net.b = 1;
-      ls_SavePath.net.x = ls_SavePath.port;
+      ls_stPathSave.net.players = ai_NumPlayers;
+      ls_stPathSave.net.size = 0x6a;
+      ls_stPathSave.net.a = 1;
+      ls_stPathSave.net.b = 1;
+      ls_stPathSave.net.x = ls_stPathSave.port;
       i = 0;
       do {
-        c = ai_DataPath[0x220 + i];
-        ls_SavePath.net.name[i] = c;
+        c = ai_aDataPathname[0x220 + i];
+        ls_stPathSave.net.name[i] = c;
         i++;
       } while (c != 0);
-      memcpy(&cm_NetGame.info.game, &ls_SavePath.net, sizeof(NETHDR));
-      cm_NetGame.flags = 0x3f;
+      memcpy(&cm_GameNet.info.game, &ls_stPathSave.net, sizeof(NETHDR));
+      cm_GameNet.flags = 0x3f;
       d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                      (float)(sv_ViewRectBottom - sv_ViewRectTop),
                      (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
@@ -778,7 +778,7 @@ int main_HostNetworkGame(void) {
   return 0;
 }
 /* 0x532a70, joins a saved network game: asks for the game (ai_JoinGameWindow), opens "gamedata/network/<name>.SAV" (vfs_Tfopen, "rb"), reads its header (ls_ReadSaveHeader) and fills
-   the network game record ls_SavePath.net (its save name and party table) and cm_NetGame from it, the host 127.0.0.1, the network flags 0x50 and the joined character cm_JoinChar
+   the network game record ls_stPathSave.net (its save name and party table) and cm_GameNet from it, the host 127.0.0.1, the network flags 0x50 and the joined character cm_JoinChar
    (version >= 0x10054: the second text and two more fields); returns 1 on success */
 
 int main_JoinNetworkGame(void) {
@@ -787,25 +787,25 @@ int main_JoinNetworkGame(void) {
   VFSFILE *f;
 
   if (ai_JoinGameWindow() != 0) {
-    sprintf(path, "gamedata/network/%s.SAV", main_NetSaveName);
+    sprintf(path, "gamedata/network/%s.SAV", main_NetSaveName_str);
     f = vfs_Tfopen(path, "rb", vfs_Root);
     if (f != 0) {
       ls_ReadSaveHeader(f, &hdr);
       ai_NumPlayers = hdr.players;
       strcpy(main_NetHost, "127.0.0.1");
       ai_GameFlags |= 0x50;
-      ls_SavePath.net.players = hdr.players;
-      ls_SavePath.net.size = 0x6a;
-      ls_SavePath.net.a = 1;
-      ls_SavePath.net.b = 4;
-      ls_SavePath.net.x = ls_SavePath.port;
-      strcpy(ls_SavePath.net.name, hdr.player);
-      strcpy(ls_SavePath.net.save, main_NetSaveName);
-      memcpy(ls_SavePath.net.party, hdr.party, sizeof(hdr.party));
-      memcpy(&cm_NetGame.info.game, &ls_SavePath.net, sizeof(NETHDR));
+      ls_stPathSave.net.players = hdr.players;
+      ls_stPathSave.net.size = 0x6a;
+      ls_stPathSave.net.a = 1;
+      ls_stPathSave.net.b = 4;
+      ls_stPathSave.net.x = ls_stPathSave.port;
+      strcpy(ls_stPathSave.net.name, hdr.player);
+      strcpy(ls_stPathSave.net.save, main_NetSaveName_str);
+      memcpy(ls_stPathSave.net.party, hdr.party, sizeof(hdr.party));
+      memcpy(&cm_GameNet.info.game, &ls_stPathSave.net, sizeof(NETHDR));
       memset(&cm_JoinChar, 0, sizeof(CMJOIN));
       cm_JoinChar.char164 = hdr.char164;
-      cm_NetGame.flags = 0x7f;
+      cm_GameNet.flags = 0x7f;
       cm_JoinChar.char09 = hdr.char09;
       strcpy(cm_JoinChar.text1, hdr.charText1);
       if (hdr.version >= 0x10054) {
@@ -830,7 +830,7 @@ int main_EnterHostAddress(void) {
 
   r = 0;
   GetPrivateProfileStringA("Network", "Host", "127.0.0.1", buf, 0x104,
-                           ai_OptionsFile);
+                           ai_OptionsFileArray);
   f = d2_OpenForm(0, 0, "Menu\\CHOOSENETWORK_IP");
   d2_CentreViewWindows(f);
   d2_SetForm(f, 2);
@@ -855,7 +855,7 @@ int main_EnterHostAddress(void) {
         main_NetHost[i] = c;
         i++;
       } while (c != 0);
-      WritePrivateProfileStringA("Network", "Host", buf, ai_OptionsFile);
+      WritePrivateProfileStringA("Network", "Host", buf, ai_OptionsFileArray);
       sv_PopRequest = 1;
     }
     run = sv_RunFrame(main_EnterHostAddress, 0x24087);
@@ -870,7 +870,7 @@ int main_EnterHostAddress(void) {
    one), the host, the name and the players (txt 0x1cbc). saved 0 lists the new games (0x3f), saved 1 the saved
    ones (0x7f) whose "Gamedata\network\<save>.SAV" holds the same party table; a full new game is disabled. The
    join button (btn[0], enabled while one is selected) copies the chosen host into main_NetHost (the "Network"
-   "Host" option) and its record into cm_NetGame and, for a saved game, the city, the save name and the joined
+   "Host" option) and its record into cm_GameNet and, for a saved game, the city, the save name and the joined
    character cm_JoinChar from the save's header (as main_JoinNetworkGame); btn[2] opens main_EnterHostAddress.
    Returns 1 when a game was chosen. */
 int d2_RemoveWindowObjects();
@@ -881,7 +881,7 @@ int d2_RemoveWindowObjects();
    one), the host, the name and the players (txt 0x1cbc). saved 0 lists the new games (0x3f), saved 1 the saved
    ones (0x7f) whose "Gamedata\network\<save>.SAV" holds the same party table; a full new game is disabled. The
    join button (btn[0], enabled while one is selected) copies the chosen host into main_NetHost (the "Network"
-   "Host" option) and its record into cm_NetGame and, for a saved game, the city, the save name and the joined
+   "Host" option) and its record into cm_GameNet and, for a saved game, the city, the save name and the joined
    character cm_JoinChar from the save's header (as main_JoinNetworkGame); btn[2] opens main_EnterHostAddress.
    Returns 1 when a game was chosen. */
 int main_SearchNetworkGame(int saved) {
@@ -990,16 +990,16 @@ int main_SearchNetworkGame(int saved) {
           if (sel != -1) {
             strcpy(main_NetHost, recs[sel].ip);
             WritePrivateProfileStringA("Network", "Host", main_NetHost,
-                                       ai_OptionsFile);
+                                       ai_OptionsFileArray);
             sv_PopRequest = 1;
             ret = 1;
-            memcpy(&cm_NetGame, &recs[sel], sizeof(cm_NetGame));
+            memcpy(&cm_GameNet, &recs[sel], sizeof(cm_GameNet));
             if (saved != 0 && recs[sel].flags == 0x7f) {
               strcpy(ai_CityName, recs[sel].info.game.name);
-              strcpy(main_NetSaveName, recs[sel].info.game.save);
-              strcpy(ls_SavePath.net.save, recs[sel].info.game.save);
+              strcpy(main_NetSaveName_str, recs[sel].info.game.save);
+              strcpy(ls_stPathSave.net.save, recs[sel].info.game.save);
               ai_GameFlags |= 0x40;
-              sprintf(path2, "Gamedata\\network\\%s.SAV", main_NetSaveName);
+              sprintf(path2, "Gamedata\\network\\%s.SAV", main_NetSaveName_str);
               memset(&joined, 0, sizeof(LSHDR));
               fp = vfs_Tfopen(path2, "rb", vfs_Root);
               if (fp != 0) {
@@ -1040,7 +1040,7 @@ int main_SearchNetworkGame(int saved) {
   return ret;
 }
 /* 0x533470, the client side network dialog "Menu\CHOOSENETWORK": two buttons in a radio group (keyboard
-   navigation), b1 joins the saved game main_NetSaveName (main_JoinNetworkGame), b2 searches the LAN for a saved
+   navigation), b1 joins the saved game main_NetSaveName_str (main_JoinNetworkGame), b2 searches the LAN for a saved
    game (main_SearchNetworkGame (1)); the right mouse button / Escape (kb_Last 1) closes it. Returns 1 when a
    game was chosen. */
 
@@ -1219,7 +1219,7 @@ void main_Menue(void) {
                  d3_ZFar, d3_ScaleX, d2_ScreenW, d2_ScreenH);
   sv_FrameBase = sv_FrameDepth + 1;
   ai_GameFlags = 0;
-  D3_ZERO_AT(offset init_PlayerProfile,
+  D3_ZERO_AT(offset init_PlayerProfileData,
              0x8c); /* the profile and the bytes after it up to 0x75e62c */
   d2_DirtyRect.left = d2_ScreenW;
   d2_CutsceneActive = 0;
@@ -1540,12 +1540,12 @@ CHARACTER *main_PlaceFamilyModel(char *dummy, char *model, int k) {
   return ch;
 }
 /* 0x534610, the talent choice of the character creation ("menu\choosecharacter_talent"): the five talents of
-   main_Family start at 0, the father's and the mother's profession group (group[4] / group[5]) add 63 points
+   main_Family_gw7 start at 0, the father's and the mother's profession group (group[4] / group[5]) add 63 points
    to their talent (a grandparent would add 21: the loop starts at the parents); each row shows a label (text
    0x16b7 + n), the value as a bar (sv_ValueBar, picture 0x4d9) and two arrows (0x519 down / 0x51a up) that move
    21 points between the talent and the pool of 0x7e (a talent goes no lower than its start, no higher than
    126). The ok button (enabled with the pool spent) stores the five values as bytes in the profile
-   (init_PlayerProfile.talents), the start tools of the parents' groups (init_PlayerProfile tool1 / tool2) and the
+   (init_PlayerProfileData.talents), the start tools of the parents' groups (init_PlayerProfileData tool1 / tool2) and the
    family record; returns 1 when confirmed. */
 int main_ChooseTalents(void) {
   MAINFAMILY fam;
@@ -1557,9 +1557,9 @@ int main_ChooseTalents(void) {
   again = 1;
   r = 0;
   /* clang-format off */
-  memset(main_Family.talent, 0, 6 * sizeof(int));  /* @original six ints: one past the five talents */
+  memset(main_Family_gw7.talent, 0, 6 * sizeof(int));  /* @original six ints: one past the five talents */
   /* clang-format on */
-  fam = main_Family;
+  fam = main_Family_gw7;
   pts = 0x7e;
   sel = -1;
   for (i = 4; i < 6; i++) {
@@ -1568,7 +1568,7 @@ int main_ChooseTalents(void) {
     else
       fam.talent[fam.group[i]] += 63.0;
   }
-  main_Family = fam;
+  main_Family_gw7 = fam;
   f = d2_OpenForm(0, 0, "menu\\choosecharacter_talent");
   d2_CentreViewWindows(f);
   d2_SetForm(f, 0);
@@ -1604,7 +1604,7 @@ int main_ChooseTalents(void) {
             f, 1, io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_TALENTE + 2));
         for (i = 0; i < 5; i++) {
           v = fam.talent[i];
-          if (v > main_Family.talent[i]) {
+          if (v > main_Family_gw7.talent[i]) {
             d2_Objs[btn[i * 2]].clickDisabled = 0;
             d2_Objs[btn[i * 2]].greyed = 0;
           } else {
@@ -1630,42 +1630,42 @@ int main_ChooseTalents(void) {
         if (id == 0 || kb_Last == 0x1c) {
           r = 1;
           for (i = 0; i < 5; i++)
-            init_PlayerProfile.talents[i] = (unsigned char)fam.talent[i];
+            init_PlayerProfileData.talents[i] = (unsigned char)fam.talent[i];
           switch (fam.group[4]) {
           case 0:
-            init_PlayerProfile.tool1 = 0x1c;
+            init_PlayerProfileData.tool1 = 0x1c;
             break;
           case 1:
-            init_PlayerProfile.tool1 = 0x31;
+            init_PlayerProfileData.tool1 = 0x31;
             break;
           case 2:
-            init_PlayerProfile.tool1 = 4;
+            init_PlayerProfileData.tool1 = 4;
             break;
           case 3:
-            init_PlayerProfile.tool1 = 0x37;
+            init_PlayerProfileData.tool1 = 0x37;
             break;
           case 4:
-            init_PlayerProfile.tool1 = 0x10;
+            init_PlayerProfileData.tool1 = 0x10;
             break;
           }
           switch (fam.group[5]) {
           case 0:
-            init_PlayerProfile.tool2 = 0x1c;
+            init_PlayerProfileData.tool2 = 0x1c;
             break;
           case 1:
-            init_PlayerProfile.tool2 = 0x25;
+            init_PlayerProfileData.tool2 = 0x25;
             break;
           case 2:
-            init_PlayerProfile.tool2 = 4;
+            init_PlayerProfileData.tool2 = 4;
             break;
           case 3:
-            init_PlayerProfile.tool2 = 0;
+            init_PlayerProfileData.tool2 = 0;
             break;
           case 4:
-            init_PlayerProfile.tool2 = 0x49;
+            init_PlayerProfileData.tool2 = 0x49;
             break;
           }
-          main_Family = fam;
+          main_Family_gw7 = fam;
           sv_PopRequest = 1;
         } else if (id == 1) {
           sv_PopRequest = 1;
@@ -1679,7 +1679,7 @@ int main_ChooseTalents(void) {
                   fam.talent[row] += 21.0f;
                   pts -= 21.0f;
                 }
-              } else if (fam.talent[row] > main_Family.talent[row]) {
+              } else if (fam.talent[row] > main_Family_gw7.talent[row]) {
                 fam.talent[row] -= 21.0f;
                 pts += 21.0f;
               }
@@ -1697,7 +1697,7 @@ int main_ChooseTalents(void) {
    (next 0x1a, previous 0x1b, ok 0x51b, placed in 800-wide screen units scaled by d2_ScreenScale; the offset term is
    cast to float: the original multiplies both terms, which VC6 folds into one product otherwise) and the preview model of the
    current entry, put at the dummy "dummy_SPIELER" with the effect "Effekte/choose_character.esc"; the chosen name goes to
-   init_PlayerProfile.model, its id to modelId; job is the profile's job, its title group is the start index; returns 1 when ok
+   init_PlayerProfileData.model, its id to modelId; job is the profile's job, its title group is the start index; returns 1 when ok
    was pressed (Enter), 0 when cancelled (the original counts both tables through the men table) */
 
 int main_ChooseModel(int job) {
@@ -1807,7 +1807,7 @@ int main_ChooseModel(int job) {
             ;
           ch_Delete(obj);
         }
-        if (init_PlayerProfile.sex == 0) {
+        if (init_PlayerProfileData.sex == 0) {
           idx %= nmen;
           if (idx < 0)
             idx = nmen - 1;
@@ -1818,8 +1818,8 @@ int main_ChooseModel(int job) {
             idx = nwomen - 1;
           strcpy(cur, women[idx]);
         }
-        strcpy(init_PlayerProfile.model, cur);
-        init_PlayerProfile.modelId = gm_HeadIconNumber(cur) + 0x639;
+        strcpy(init_PlayerProfileData.model, cur);
+        init_PlayerProfileData.modelId = gm_HeadIconNumber(cur) + 0x639;
         obj = ch_Create(cur, &pos.v);
         ch_PlaceAtObject(obj, dummy);
         ch_SetVisible(obj, 0);
@@ -1859,9 +1859,9 @@ int main_ChooseFamily(int unused) {
   D3VECTOR4 camPos; /* the 4th float is unused here */
   D3VECTOR camDir;
 
-  memset(&main_Family, 0, sizeof(main_Family));
+  memset(&main_Family_gw7, 0, sizeof(main_Family_gw7));
   for (k = 0; k < 6; k++)
-    main_Family.group[k] = -1;
+    main_Family_gw7.group[k] = -1;
   sv_ClearNamePlates();
   sv_ReleaseNamePlates();
   d3if_SelectScene(1, 0);
@@ -1900,7 +1900,7 @@ int main_ChooseFamily(int unused) {
         /* the first parent slot still open: its prompt and the camera view on its side */
         k = 4;
         do {
-          if (main_Family.group[k] == -1) {
+          if (main_Family_gw7.group[k] == -1) {
             if (k < 6) {
               d2_SetForm(f, 0);
               io_PrintText((intptr_t)"$C");
@@ -1956,7 +1956,7 @@ int main_ChooseFamily(int unused) {
               goto lskip;
             k = 4;
           }
-          main_Family.group[k] = v;
+          main_Family_gw7.group[k] = v;
           sel->familySlot = k;
           at = d3_FindObject(0, 0x100, 0, dn[k]);
           if (at != 0)
@@ -1976,7 +1976,7 @@ int main_ChooseFamily(int unused) {
                          &d3_Camera->views[5].dir, 0x50, 8);
         if (main_ChooseTalents() != 0) {
           if (lobby_ChooseProfession(0xc6) != 0 &&
-              main_ChooseModel(init_PlayerProfile.job) != 0) {
+              main_ChooseModel(init_PlayerProfileData.job) != 0) {
             sv_PopRequest = 1;
             ret = 1;
           }
@@ -2066,15 +2066,15 @@ int main_ChoosePlayer(int mask, int flag) {
   ret = 0;
   stage = 0;
   GetPrivateProfileStringA("Network", "Name", "Vorname",
-                           init_PlayerProfile.firstName, 0x20, ai_OptionsFile);
+                           init_PlayerProfileData.firstName, 0x20, ai_OptionsFileArray);
   GetPrivateProfileStringA("Network", "Familienname", "Nachname",
-                           init_PlayerProfile.familyName, 0x20, ai_OptionsFile);
-  init_PlayerProfile.coat =
-      GetPrivateProfileIntA("Network", "Wappen", 0, ai_OptionsFile) + 0x59a;
-  init_PlayerProfile.sex = (unsigned char)GetPrivateProfileIntA(
-      "Network", "Geschlecht", 0, ai_OptionsFile);
-  init_PlayerProfile.faith = (unsigned char)GetPrivateProfileIntA(
-      "Network", "Glauben", 0, ai_OptionsFile);
+                           init_PlayerProfileData.familyName, 0x20, ai_OptionsFileArray);
+  init_PlayerProfileData.coat =
+      GetPrivateProfileIntA("Network", "Wappen", 0, ai_OptionsFileArray) + 0x59a;
+  init_PlayerProfileData.sex = (unsigned char)GetPrivateProfileIntA(
+      "Network", "Geschlecht", 0, ai_OptionsFileArray);
+  init_PlayerProfileData.faith = (unsigned char)GetPrivateProfileIntA(
+      "Network", "Glauben", 0, ai_OptionsFileArray);
   f = d2_OpenForm(0, 0, "Menu\\CHOOSEPLAYER");
   d2_CentreViewWindows(f);
   io_TownDisplayName(ai_CityName, txt);
@@ -2118,10 +2118,10 @@ int main_ChoosePlayer(int mask, int flag) {
   }
   d2_SetForm(f, 6);
   ok = d2_GetWinObj(f, 6, io_PrintText(TXT_BUTTON_ZURUECK));
-  d2_SetObjValue(e1, init_PlayerProfile.firstName);
-  d2_SetObjValue(e2, init_PlayerProfile.familyName);
+  d2_SetObjValue(e1, init_PlayerProfileData.firstName);
+  d2_SetObjValue(e2, init_PlayerProfileData.familyName);
   for (i = 0; i < 8; i++) {
-    if (d2_Objs[ent[i]].pic == init_PlayerProfile.coat) {
+    if (d2_Objs[ent[i]].pic == init_PlayerProfileData.coat) {
       d2_RadioSelect(list, i);
       break;
     }
@@ -2129,9 +2129,9 @@ int main_ChoosePlayer(int mask, int flag) {
   d2_SetObjMax(e1, 0xc);
   d2_SetObjMax(e2, 0xc);
   gsel = d2_CreateRadioGroup(2, male, female);
-  d2_RadioSelect(gsel, init_PlayerProfile.sex);
+  d2_RadioSelect(gsel, init_PlayerProfileData.sex);
   fsel = d2_CreateRadioGroup(2, faith0, faith1);
-  d2_RadioSelect(fsel, init_PlayerProfile.faith);
+  d2_RadioSelect(fsel, init_PlayerProfileData.faith);
   d2_ClearInput();
   kb_Last = 0;
   do {
@@ -2160,14 +2160,14 @@ int main_ChoosePlayer(int mask, int flag) {
     }
     if (stage == 0) {
       if (kb_Last == 0x1c) {
-        strcpy(init_PlayerProfile.firstName, (char *)d2_GetObjValue(e1));
+        strcpy(init_PlayerProfileData.firstName, (char *)d2_GetObjValue(e1));
         stage = 1;
         kb_Last = 0;
         redraw = 1;
       }
     } else if (stage == 1) {
       if (kb_Last == 0x1c) {
-        strcpy(init_PlayerProfile.familyName, (char *)d2_GetObjValue(e2));
+        strcpy(init_PlayerProfileData.familyName, (char *)d2_GetObjValue(e2));
         stage = 2;
         redraw = 1;
         kb_Last = 0;
@@ -2176,11 +2176,11 @@ int main_ChoosePlayer(int mask, int flag) {
       d2_MenuNavigate(gsel);
       if (d2_ClickedId != -1) {
         if (d2_PointerObj == male) {
-          init_PlayerProfile.sex = 0;
+          init_PlayerProfileData.sex = 0;
           stage = 3;
           redraw = 1;
         } else if (d2_PointerObj == female) {
-          init_PlayerProfile.sex = 1;
+          init_PlayerProfileData.sex = 1;
           stage = 3;
           redraw = 1;
         }
@@ -2189,11 +2189,11 @@ int main_ChoosePlayer(int mask, int flag) {
       d2_MenuNavigate(fsel);
       if (d2_ClickedId != -1) {
         if (d2_PointerObj == faith1) {
-          init_PlayerProfile.faith = 1;
+          init_PlayerProfileData.faith = 1;
           stage = 4;
           redraw = 1;
         } else if (d2_PointerObj == faith0) {
-          init_PlayerProfile.faith = 0;
+          init_PlayerProfileData.faith = 0;
           stage = 4;
           redraw = 1;
         }
@@ -2215,10 +2215,10 @@ int main_ChoosePlayer(int mask, int flag) {
         stage++;
       }
     } else if (stage == 5) {
-      init_PlayerProfile.tool1 = 0;
-      init_PlayerProfile.tool2 = 0;
-      init_PlayerProfile.status = 0x12;
-      init_PlayerProfile.coat =
+      init_PlayerProfileData.tool1 = 0;
+      init_PlayerProfileData.tool2 = 0;
+      init_PlayerProfileData.status = 0x12;
+      init_PlayerProfileData.coat =
           d2_Objs[d2_Radios[list].objs[d2_Radios[list].sel]].pic;
       /* both arms are 1 in the original too (as in lobby's twin): it keeps the test of
          ai_MissionMode and the load of flag and then stores 1 either way */
@@ -2233,16 +2233,16 @@ int main_ChoosePlayer(int mask, int flag) {
   d2_RadioClear(fsel);
   d2_RadioClear(list);
   d2_CloseView(f);
-  WritePrivateProfileStringA("Network", "Name", init_PlayerProfile.firstName,
-                             ai_OptionsFile);
+  WritePrivateProfileStringA("Network", "Name", init_PlayerProfileData.firstName,
+                             ai_OptionsFileArray);
   WritePrivateProfileStringA("Network", "Familienname",
-                             init_PlayerProfile.familyName, ai_OptionsFile);
-  itoa(init_PlayerProfile.coat - 0x59a, buf, 10);
-  WritePrivateProfileStringA("Network", "Wappen", buf, ai_OptionsFile);
-  itoa(init_PlayerProfile.sex, buf, 10);
-  WritePrivateProfileStringA("Network", "Geschlecht", buf, ai_OptionsFile);
-  itoa(init_PlayerProfile.faith, buf, 10);
-  WritePrivateProfileStringA("Network", "Glauben", buf, ai_OptionsFile);
+                             init_PlayerProfileData.familyName, ai_OptionsFileArray);
+  itoa(init_PlayerProfileData.coat - 0x59a, buf, 10);
+  WritePrivateProfileStringA("Network", "Wappen", buf, ai_OptionsFileArray);
+  itoa(init_PlayerProfileData.sex, buf, 10);
+  WritePrivateProfileStringA("Network", "Geschlecht", buf, ai_OptionsFileArray);
+  itoa(init_PlayerProfileData.faith, buf, 10);
+  WritePrivateProfileStringA("Network", "Glauben", buf, ai_OptionsFileArray);
   return ret;
 }
 
@@ -2323,7 +2323,7 @@ int main_ChooseHistory(void) {
       d2_SetViewEnabled(f, 0);
       again = 0;
       if (hist != 0xff || back) {
-        init_PlayerProfile.mission = hist;
+        init_PlayerProfileData.mission = hist;
         if (!back) {
           sv_FrameMask = 0x12d6;
           cm_WaitEvent(cm_StartScript("Startmenu/B_Persoenliches.esc"));
@@ -2348,9 +2348,9 @@ int main_ChooseHistory(void) {
             sv_PopRequest = 1;
           } else if (r == 0) {
             if (lobby_ChooseProfession(0xc6) != 0) {
-              rec = gm_GetJobTalents(init_PlayerProfile.job);
-              memcpy(init_PlayerProfile.talents, rec.skills, 5);
-              init_PlayerProfile.modelId =
+              rec = gm_GetJobTalents(init_PlayerProfileData.job);
+              memcpy(init_PlayerProfileData.talents, rec.skills, 5);
+              init_PlayerProfileData.modelId =
                   gm_HeadIconNumber("patrizier_MANN2") + 0x639;
               ret = 1;
               sv_PopRequest = 1;
@@ -2482,7 +2482,7 @@ int main_ChooseDifficulty(void) {
   d2_CloseView(f);
   return r;
 }
-/* 0x537040, the opponent selection ("menu\choose_opponents"): n rows (d2_WinOpenSlider list boxes "<name> <letter>", txt_Ptrs[TXT_OPPONENTS_SLIDER ..]) with the entries of ai_Opponents, the ok button (text 0x7d); the chosen entries are stored back
+/* 0x537040, the opponent selection ("menu\choose_opponents"): n rows (d2_WinOpenSlider list boxes "<name> <letter>", txt_Ptrs[TXT_OPPONENTS_SLIDER ..]) with the entries of ai_Rivals, the ok button (text 0x7d); the chosen entries are stored back
    in 0x75e160; the row height is 10.0f / n * 24.0f, the rows centred in the window (row i at top + i * h). Q7: d2.h declares d2_SetObjValue() without parameters */
 
 void main_ChooseOpponents(int n) {
@@ -2503,7 +2503,7 @@ void main_ChooseOpponents(int n) {
     sprintf(buf, "%s %c", txt_Ptrs[TXT_OPPONENTS_SLIDER], i + 'A');
     ids[i] = d2_WinOpenSlider(0x80, top + i * h, 200, 0, 100, 0x7b, 0x802,
                               d2_LastWindow);
-    d2_SetObjValue(ids[i], 0, 4, ai_Opponents[i]);
+    d2_SetObjValue(ids[i], 0, 4, ai_Rivals[i]);
     d2_SetSliderFlags(ids[i], 0x82);
     d2_SetLabel(ids[i], buf);
     d2_SetList(
@@ -2519,7 +2519,7 @@ void main_ChooseOpponents(int n) {
       sv_PopRequest = 1;
   }
   for (i = 0; i < n; i++)
-    ai_Opponents[i] = d2_GetObjValue(ids[i]);
+    ai_Rivals[i] = d2_GetObjValue(ids[i]);
   d2_CloseView(f);
 }
 /* 0x537230, the player setup / city choice of a new game ("Menu\CHOOSECITY", the start menu page "Startmenu/A_Stadtwahl.esc"; host = 1 for a network host (the list of ".NET" files, else ".CTY"): lists the city files
@@ -2818,14 +2818,14 @@ int main_PreloadSound(char *f) {
   char buf[0x100];
   int i;
 
-  memset(main_SoundBanks, 0, sizeof(main_SoundBanks));
+  memset(main_SoundBanksArray, 0, sizeof(main_SoundBanksArray));
   fp = fopen(f, "rt");
   if (fp == 0) {
     MessageBoxA(0, "main_PreloadSound(): Could not open sound-definition!",
                 "Error", 0x30);
     return 0;
   }
-  slot = main_SoundBanks;
+  slot = main_SoundBanksArray;
   do {
     memset(buf, 0, 0x100);
     fgets(buf, 0x100, fp);
@@ -2844,7 +2844,7 @@ int main_PreloadSound(char *f) {
       } else
         *slot = sb_LoadSampleBank(q, 0);
       slot++;
-      if ((intptr_t)slot > (intptr_t)&main_SoundBanks[0x80])
+      if ((intptr_t)slot > (intptr_t)&main_SoundBanksArray[0x80])
         return 0;
     }
     if (feof(fp)) {
@@ -2858,12 +2858,12 @@ int main_PreloadSound(char *f) {
 void main_FreeSoundBanks(void) {
   struct SBBANK **p;
 
-  p = main_SoundBanks;
+  p = main_SoundBanksArray;
   do {
     if (*p != 0)
       sb_UnloadSampleBank(*p);
     p++;
-  } while ((intptr_t)p < (intptr_t)&main_SoundBanks[0x80]);
+  } while ((intptr_t)p < (intptr_t)&main_SoundBanksArray[0x80]);
 }
 /* 0x537de0, "start of a game": resets the global state (0x6f2358 = 1, 0x6f2598 = 1 the round number, the day 0x770ae0 = 2, the quit flags 0x6f259c / 0x6f25a0 / 0x6f25ad), registers the tick callback 0x5315c0
    (0x42e970 (cb, 0x47) / 0x42ea10), starts the sound banks (natur\regen, wind, blitzunddonner, objekte\buecher, TuerenUndRaeume, Transporter, Lebewesen\schritte) when the sound is on, and
@@ -2873,7 +2873,7 @@ void main_StartGame(void) {
   he_InitEvents();
   sv_ScreenDirty = 1;
   main_Round = 1;
-  ai_Time.year = 2;
+  ai_Time_rec.year = 2;
   ai_GameOver = 0;
   ai_LeaveGame = 0;
   main_GameEnded = 0;
@@ -2886,7 +2886,7 @@ void main_StartGame(void) {
   main_BookObject = d3io_LoadObjectRef("Buch", "Buch");
   if (snd_SfxEnabled != 0) {
     snd_Bank = sb_LoadSampleBank("natur\\regen.sbf", 0);
-    main_WindBank = sb_LoadSampleBank("natur\\wind.sbf", 0);
+    main_BankWind = sb_LoadSampleBank("natur\\wind.sbf", 0);
     snd_ThunderBank = sb_LoadSampleBank("natur\\blitzunddonner.sbf", 0);
     snd_BookBank = sb_LoadSampleBank("objekte\\buecher.sbf", 0);
     snd_RoomBank = sb_LoadSampleBank("objekte\\TuerenUndRaeume.sbf", 0);
@@ -3100,7 +3100,7 @@ int gm_CharacterIncomes(unsigned short id, GMINCOME *out, unsigned char flags); 
     (m).fromId = -1;                                                           \
     (m).flags = 1;                                                             \
     (m).to = ai_Chars[ai_PlayerId].netId;                                      \
-    (m).time = ai_Time;                                                        \
+    (m).time = ai_Time_rec;                                                        \
   } while (0)
 
 /* 0x5384e0, the round / day change of the player: fades out (BLACK), advances the clock copy (+1 when networked (ai_GameFlags bit 2) after the first round), queues the announcement messages of the kinds 0x66 / 0x70 / 0x68 / 0x85 / 0x7c / 0x93 / 0x84 /
@@ -3130,8 +3130,8 @@ void main_EndRound(void) {
 
   fin = gm_PlayerRecord(&ai_Chars[ai_PlayerId]);
   fade = 0;
-  gm_ClockSeason(&ai_Time);
-  clk = ai_Time;
+  gm_ClockSeason(&ai_Time_rec);
+  clk = ai_Time_rec;
   if ((ai_GameFlags & 4) != 0 && 1 < main_Round)
     clk.year++;
   season = sv_ClockSeason(&clk);
@@ -3297,7 +3297,7 @@ void main_EndRound(void) {
     msg.fromId = msg.to;
     msg.nIds = 0;
     msg.reserved14 = 0;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.flags = 1;
     cm_SendLongMessage(&msg);
   }
@@ -3326,14 +3326,14 @@ void main_EndRound(void) {
       b = gm_BuildQuery(1, 4, k);
       while (b != 0) {
         if (gm_BuildingClass(b->type) == 1 || gm_BuildingClass(b->type) == 4 ||
-            gm_BuildingClass(b->type) == 2 || ai_BTypes[b->type].kind == 0x13 ||
-            ai_BTypes[b->type].kind == 4 || ai_BTypes[b->type].kind == 0x10 ||
-            ai_BTypes[b->type].kind == 5 || ai_BTypes[b->type].kind == 9) {
-          if (ai_BTypes[b->type].level == 1)
+            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == 0x13 ||
+            ai_BTypesPtr[b->type].kind == 4 || ai_BTypesPtr[b->type].kind == 0x10 ||
+            ai_BTypesPtr[b->type].kind == 5 || ai_BTypesPtr[b->type].kind == 9) {
+          if (ai_BTypesPtr[b->type].level == 1)
             weight += 2;
-          else if (ai_BTypes[b->type].level == 2)
+          else if (ai_BTypesPtr[b->type].level == 2)
             weight += 4;
-          else if (ai_BTypes[b->type].level == 3)
+          else if (ai_BTypesPtr[b->type].level == 3)
             weight += 8;
         }
         if (ai_IsLocalMaster(&ai_Chars[k]) != 0 || ai_Chars[k].kind == 1) {
@@ -3368,27 +3368,27 @@ void main_EndRound(void) {
       b = gm_BuildQuery(1, 4, k);
       while (b != 0) {
         if (gm_BuildingClass(b->type) == 1 || gm_BuildingClass(b->type) == 4 ||
-            gm_BuildingClass(b->type) == 2 || ai_BTypes[b->type].kind == 0x13 ||
-            ai_BTypes[b->type].kind == 4 || ai_BTypes[b->type].kind == 0x10 ||
-            ai_BTypes[b->type].kind == 5 || ai_BTypes[b->type].kind == 9) {
-          if (ai_BTypes[b->type].level == 1) {
+            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == 0x13 ||
+            ai_BTypesPtr[b->type].kind == 4 || ai_BTypesPtr[b->type].kind == 0x10 ||
+            ai_BTypesPtr[b->type].kind == 5 || ai_BTypesPtr[b->type].kind == 9) {
+          if (ai_BTypesPtr[b->type].level == 1) {
             b->budget = value * 2 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypes[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == 5)
               b->budget = b->budget < 192000 ? b->budget : 192000;
             else
               b->budget = b->budget < 64000 ? b->budget : 64000;
-          } else if (ai_BTypes[b->type].level == 2) {
+          } else if (ai_BTypesPtr[b->type].level == 2) {
             b->budget = value * 4 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypes[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == 5)
               b->budget = b->budget < 320000 ? b->budget : 320000;
             else
               b->budget = b->budget < 128000 ? b->budget : 128000;
-          } else if (ai_BTypes[b->type].level == 3) {
+          } else if (ai_BTypesPtr[b->type].level == 3) {
             b->budget = value * 8 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypes[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == 5)
               b->budget = b->budget < 640000 ? b->budget : 640000;
             else
               b->budget = b->budget < 256000 ? b->budget : 256000;
@@ -3432,11 +3432,11 @@ void main_EndRound(void) {
   snd_FadeMusic(1.0f, 2000);
 }
 /* 0x539620, replaces a dead / imprisoned player (character slot p, kind 6 and health 0) by a new figure: with no
-   slot of kind 6 and health left it sets ai_GameOver; the character's events (he_Events as AIJOB records) whose
+   slot of kind 6 and health left it sets ai_GameOver; the character's events (he_Evts as AIJOB records) whose
    kind is in la are closed (he_FreeEvent), and a second walk (terminated by lb, comparing la) sets their stage
    to -1; the kind becomes 5, the name is taken from TXT_MAENNERNAMEN_DEUTSCH (flag9 clear, random 0xbf) or
    TXT_FRAUENNAMEN_DEUTSCH (random 0x70), seq takes the old ai_NextCharNumber (then raised) and the eight ids are
-   reset; finally every party record (cm_Parties, G28REC) the character is a member of, with a kind 3 .. 9, is
+   reset; finally every party record (cm_Parties_arr, G28REC) the character is a member of, with a kind 3 .. 9, is
    cleared (cm_ClearParty). */
 
 void main_ReplaceFigure(unsigned p) {
@@ -3461,7 +3461,7 @@ void main_ReplaceFigure(unsigned p) {
   }
   if (ai_Chars[p].kind == 6 && ai_Chars[p].health == 0) {
     ch = &ai_Chars[p];
-    e = he_Events;
+    e = he_Evts;
     do {
       if (e->kind != 0 && e->chr == p) {
         for (j = 0; la[j] != 0; j++) {
@@ -3478,7 +3478,7 @@ void main_ReplaceFigure(unsigned p) {
         }
       }
       e++;
-    } while ((int)e < (int)(he_Events + 0x400));
+    } while ((int)e < (int)(he_Evts + 0x400));
     ch->kind = 5;
     if (ch->sex == 0) {
       strcpy(ch->name, txt_Ptrs[TXT_MAENNERNAMEN_DEUTSCH + util_Random(0xbf)]);
@@ -3489,7 +3489,7 @@ void main_ReplaceFigure(unsigned p) {
     memset(ch->relatives, 0xff, sizeof(ch->relatives));
     ai_NextCharNumber = ai_NextCharNumber + 1;
     /* the original walks the records by their kind byte, 8 bytes into each */
-    for (pt = cm_Parties; (intptr_t)&pt->kind < (intptr_t)&cm_Parties[96].kind;
+    for (pt = cm_Parties_arr; (intptr_t)&pt->kind < (intptr_t)&cm_Parties_arr[96].kind;
          pt++) {
       if (pt->used != 0) {
         if (cm_IsPartyMember(ch->netId, pt) != 0 &&
@@ -3554,7 +3554,7 @@ void main_RoundReport(void) {
     d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x1e, 10);
     d2_SetForm(win, 2);
     io_PrintText(TXT_BUTTON_WEITER);
-    gm_ClockToDate(&ai_Time, &date);
+    gm_ClockToDate(&ai_Time_rec, &date);
     d2_SetForm(win, 1);
     io_PrintText(TXT_AR_2_UEBERSCHRIFT);
     /* the character's own money: wage in, goods bought out */
@@ -3892,11 +3892,11 @@ void main_SettleRound(unsigned short pl) {
   AICHAR *ps;
 
   cnt = 0;
-  c = ai_Blds;
+  c = ai_lpBuildings;
   {
     for (n = 0; n < 0x100; n++, c++) {
       if (c->type != 0 && c->owner == pl) {
-        AIBTYPE *bt = &ai_BTypes[c->type];
+        AIBTYPE *bt = &ai_BTypesPtr[c->type];
         char kind;
 
         c->roundSums[1] = 0;
@@ -3953,7 +3953,7 @@ void main_SettleRound(unsigned short pl) {
 
             if (m == 0) {
               cnt++;
-              cm_SendMessage3d(c, 1, 0, ai_BTypes[c->type].jobBytes);
+              cm_SendMessage3d(c, 1, 0, ai_BTypesPtr[c->type].jobBytes);
             } else if ((m->flags1b4 & 1) == 0) {
               AIWORKSET ws;
 
@@ -4009,7 +4009,7 @@ void main_SettleRound(unsigned short pl) {
                 msg2.to = MAIN_ME->netId;
                 msg2.fromId = c->id;
                 msg2.flags = 1;
-                msg2.time = ai_Time;
+                msg2.time = ai_Time_rec;
                 msg2.arg[0] = ai_Chars[i].netId;
                 cm_SendLongMessage(&msg2);
                 cnt++;
@@ -4040,7 +4040,7 @@ void main_SettleRound(unsigned short pl) {
   while (p != 0) {
     if (p->owner == pl) {
       ps = &ai_Chars[p->owner];
-      if (ai_BTypes[p->type].kind == 0x1e) {
+      if (ai_BTypesPtr[p->type].kind == 0x1e) {
         AICHAR *r = ahm_OwnerChar(p);
 
         if (r != 0) {
@@ -4128,7 +4128,7 @@ void main_SettleRound(unsigned short pl) {
                       msg4.type = 0x33;
                       msg4.to = ai_Chars[pl].netId;
                       msg4.fromId = p->id;
-                      msg4.time = ai_Time;
+                      msg4.time = ai_Time_rec;
                       msg4.flags = 1;
                       msg4.arg[0] = q->netId;
                       gm_AddTime(&msg4.time, util_Random(6) + 4, 0, 0);
@@ -4140,7 +4140,7 @@ void main_SettleRound(unsigned short pl) {
                       msg1.type = 0x34;
                       msg1.to = ai_Chars[pl].netId;
                       msg1.fromId = p->id;
-                      msg1.time = ai_Time;
+                      msg1.time = ai_Time_rec;
                       msg1.flags = 1;
                       msg1.arg[0] = q->netId;
                       gm_AddTime(&msg1.time, util_Random(6) + 4, 0, 0);
@@ -4274,19 +4274,19 @@ void main_BeginPlayerRound(void) {
     d2_PlaceMainWindow(w, 3);
     d2_SetForm(w, 1);
     io_PrintText(TXT_BUTTON_WEITER);
-    gm_ClockToDate(&ai_Time, &date);
+    gm_ClockToDate(&ai_Time_rec, &date);
     d2_SetForm(w, 0);
     d2_CloseView(w);
   }
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     if (b->type == 0x1e) {
       i = init_BuildingSceneUniverse(b);
       if (i != -1) {
         int scene = d3_CurrentScene;
 
-        d3if_SelectScene(init_BuildingUniverse[ai_BTypes[b->type].kind], 1);
+        d3if_SelectScene(init_BuildingUniverse[ai_BTypesPtr[b->type].kind], 1);
         d3_InflateScene(3);
         veg_GrowPlants(b->plants);
         d3_DeflateScene(3);
@@ -4396,27 +4396,27 @@ void main_CreateStartCouple(void) {
   char c;
 
   ai_ClearMissions();
-  if (init_PlayerProfile.status != 0) {
+  if (init_PlayerProfileData.status != 0) {
     cm_BeginSendGroup();
     h1 = cm_SendMessage0c(
-        -1, -1, 0x10, init_PlayerProfile.job, init_PlayerProfile.coat,
-        init_PlayerProfile.sex, init_PlayerProfile.faith,
-        init_PlayerProfile.firstName, init_PlayerProfile.familyName);
+        -1, -1, 0x10, init_PlayerProfileData.job, init_PlayerProfileData.coat,
+        init_PlayerProfileData.sex, init_PlayerProfileData.faith,
+        init_PlayerProfileData.firstName, init_PlayerProfileData.familyName);
     cm_EndSendGroup();
     while (cm_SendGroupState() == 0)
       sv_PumpNet();
     a = (AICHAR *)cm_GetSlotValue(h1);
     cm_BeginSendGroup();
     h1 = cm_SendCreateCharacter(9, -1, -1, util_Random(4) + 0x20, -1,
-                                init_PlayerProfile.tool2, 0, 1);
+                                init_PlayerProfileData.tool2, 0, 1);
     h2 = cm_SendCreateCharacter(9, -1, -1, util_Random(4) + 0x20, -1,
-                                init_PlayerProfile.tool1, 0, 0);
+                                init_PlayerProfileData.tool1, 0, 0);
     cm_EndSendGroup();
     while (cm_SendGroupState() == 0)
       sv_PumpNet();
     mother = (AICHAR *)cm_GetSlotValue(h1);
     father = (AICHAR *)cm_GetSlotValue(h2);
-    strncpy(father->family, init_PlayerProfile.familyName, 0x10);
+    strncpy(father->family, init_PlayerProfileData.familyName, 0x10);
     mother->w050 = a->w050;
     mother->ref54 = a->ref54;
     mother->child = a->netId;
@@ -4443,8 +4443,8 @@ void main_CreateStartCouple(void) {
     a->parent2 = mother->netId;
     mother->child = a->netId;
     father->child = a->netId;
-    strcpy(a->ownName, init_PlayerProfile.model);
-    a->picture = init_PlayerProfile.modelId;
+    strcpy(a->ownName, init_PlayerProfileData.model);
+    a->picture = init_PlayerProfileData.modelId;
     cm_SendRelations(a->netId, father->netId, 0x7f, 0);
     cm_SendRelations(father->netId, a->netId, 0x7f, 0);
     cm_SendRelations(a->netId, mother->netId, 0x7f, 0);
@@ -4456,9 +4456,9 @@ void main_CreateStartCouple(void) {
     cm_SendMoveGoods(mother->netId, -1, ai_OwnPlayer,
                      (util_Random(0x200) + 500) * 0x20);
     if (ai_MissionMode > -1)
-      ai_NewMission(a->netId, init_PlayerProfile.mission, 0);
+      ai_NewMission(a->netId, init_PlayerProfileData.mission, 0);
     for (k = 0; k < 5; k++)
-      a->skills[k] = init_PlayerProfile.talents[k];
+      a->skills[k] = init_PlayerProfileData.talents[k];
   }
 }
 
@@ -4494,7 +4494,7 @@ void main_GameLoop(int ctl) {
 
   if ((ai_GameFlags & 1) != 0 && ctl == 0)
     amt_InitTable();
-  ls_SavePath.netLib = 0;
+  ls_stPathSave.netLib = 0;
   if ((ai_GameFlags & 4) != 0) {
     w = -1;
     hst_SetTextsOn(0);
@@ -4515,8 +4515,8 @@ void main_GameLoop(int ctl) {
         ai_LeaveGame = 0;
         return;
       }
-      ls_SavePath.netLib = (int)LoadLibraryA(ai_NetLibName);
-      if (ls_SavePath.netLib == 0) {
+      ls_stPathSave.netLib = (int)LoadLibraryA(ai_NetLibName);
+      if (ls_stPathSave.netLib == 0) {
         sv_FrameMask = 0x66087;
         sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
                       0x100);
@@ -4528,10 +4528,10 @@ void main_GameLoop(int ctl) {
       d2_CentreViewWindows(w);
       io_PrintText(TXT_NETWORK_START);
       sv_RunFrame(0, 0x24087);
-      init = GetProcAddress((HMODULE)ls_SavePath.netLib, "Init");
+      init = GetProcAddress((HMODULE)ls_stPathSave.netLib, "Init");
       if (init == 0) {
-        FreeLibrary((HMODULE)ls_SavePath.netLib);
-        ls_SavePath.netLib = 0;
+        FreeLibrary((HMODULE)ls_stPathSave.netLib);
+        ls_stPathSave.netLib = 0;
         sv_FrameMask = 0x66087;
         d2_CloseView(w);
         sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
@@ -4540,10 +4540,10 @@ void main_GameLoop(int ctl) {
         ai_LeaveGame = 0;
         return;
       }
-      iv = ((int (*)(NETHDR *))init)(&ls_SavePath.net);
+      iv = ((int (*)(NETHDR *))init)(&ls_stPathSave.net);
       if (iv == 0) {
-        FreeLibrary((HMODULE)ls_SavePath.netLib);
-        ls_SavePath.netLib = 0;
+        FreeLibrary((HMODULE)ls_stPathSave.netLib);
+        ls_stPathSave.netLib = 0;
         sv_FrameMask = 0x66087;
         d2_CloseView(w);
         sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER],
@@ -4556,7 +4556,7 @@ void main_GameLoop(int ctl) {
       udp_Init(0x3039);
       main_UdpOpen = 1;
     }
-    net_Connect(main_NetHost, ls_SavePath.port);
+    net_Connect(main_NetHost, ls_stPathSave.port);
     d2_CloseView(w);
   } else {
     net_Connect(0, 0);
@@ -4583,10 +4583,10 @@ void main_GameLoop(int ctl) {
     d2_CutsceneActive = 0;
     iv = lobby_Screen();
     if (iv != 0) {
-      if (ls_SavePath.netLib != 0) {
+      if (ls_stPathSave.netLib != 0) {
         Sleep(1000);
-        FreeLibrary((HMODULE)ls_SavePath.netLib);
-        ls_SavePath.netLib = 0;
+        FreeLibrary((HMODULE)ls_stPathSave.netLib);
+        ls_stPathSave.netLib = 0;
       }
       ai_LeaveGame = 0;
       ai_GameOver = 1;
@@ -4623,10 +4623,10 @@ void main_GameLoop(int ctl) {
         init_GiveFirstPlayerBuildings();
     } else if (net_Conn.s != -1) {
       if ((ai_GameFlags & 0x40) != 0) {
-        init_JoinNetworkGame((int)ls_SavePath.net.save);
+        init_JoinNetworkGame((int)ls_stPathSave.net.save);
         ai_Difficulty = 2;
       } else {
-        init_StartNetworkGame(main_NetSaveName);
+        init_StartNetworkGame(main_NetSaveName_str);
         ai_Difficulty = 2;
       }
     } else {
@@ -4639,7 +4639,7 @@ void main_GameLoop(int ctl) {
   } else if ((ai_GameFlags & 0x40) != 0) {
     ai_Difficulty = 2;
     if (net_Conn.s != -1)
-      init_JoinNetworkGame((int)main_NetSaveName);
+      init_JoinNetworkGame((int)main_NetSaveName_str);
     else {
       sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_NETZWERK_KEIN_SERVER + 1],
                     0);
@@ -4649,7 +4649,7 @@ void main_GameLoop(int ctl) {
     }
   } else if ((ai_GameFlags & 2) != 0) {
     ai_Difficulty = ai_GamePanel.byte[2];
-    if (ls_LoadGame(main_NetSaveName, 1) == 0) {
+    if (ls_LoadGame(main_NetSaveName_str, 1) == 0) {
       sv_FrameMask = 0x46086;
       sv_MessageBox((intptr_t)txt_Ptrs[TXT_OPTIONEN_LOAD_GAME_FALSCHE_VERSION],
                     0);
@@ -4658,8 +4658,8 @@ void main_GameLoop(int ctl) {
       main_CloseLoadingScreen();
       return;
     }
-    sv_FillDayPhases(&ai_Time);
-    sv_Season = sv_ClockSeason(&ai_Time);
+    sv_FillDayPhases(&ai_Time_rec);
+    sv_Season = sv_ClockSeason(&ai_Time_rec);
   }
   init_LoadTypeBScene();
   if ((ai_GameFlags & 1) != 0) {
@@ -4707,7 +4707,7 @@ void main_GameLoop(int ctl) {
                  d3_ZFar, d3_ScaleX, d2_ScreenW, d2_ScreenH);
   /* a loaded game: the weather, and the view at the building / object the save was made at */
   if ((ai_GameFlags & 2) != 0 &&
-      (sv_SetupWeather(&ai_Time, 0), ls_LoadedHeader.startBuilding != -1)) {
+      (sv_SetupWeather(&ai_Time_rec, 0), ls_LoadedHeader.startBuilding != -1)) {
     bld = gm_FindBuildingById(ls_LoadedHeader.startBuilding);
     inst = gm_FindObjectInst(ls_LoadedHeader.startObject);
     ai_FrameWait = 2;
@@ -4750,7 +4750,7 @@ void main_GameLoop(int ctl) {
       ai_PlayerId++;
     if (ai_Chars[ai_PlayerId].kind == 6) {
       if ((ai_GameFlags & 0x46) == 0) {
-        clk.time = ai_Time;
+        clk.time = ai_Time_rec;
         gm_SetTime(&clk.time, 6, 0, 0);
         w = cm_SendExSysMessage(3, &clk.time);
         iv = cm_GetSlotState(w);
@@ -4833,7 +4833,7 @@ void main_GameLoop(int ctl) {
         /* the rest of the day in half hours to 23:00, then the report */
         tb_SetFunctionOff(sv_UpdateClock, 1);
         if ((ai_GameFlags & 8) == 0) {
-          ck = ai_Time;
+          ck = ai_Time_rec;
           while (ck.hour < 0x17) {
             gm_AddTime(&ck, 0, 0x1e, 0);
             w = cm_SendTime(&ck);
@@ -4851,7 +4851,7 @@ void main_GameLoop(int ctl) {
       if (net_Conn.s == -1) {
         /* alone: the night to 23:00, then the next day 6:00 */
         tb_SetFunctionOff(sv_UpdateClock, 1);
-        night = ai_Time;
+        night = ai_Time_rec;
         while (night.hour < 0x17) {
           gm_AddTime(&night, 0, 0x1e, 0);
           w = cm_SendTime(&night);
@@ -4883,7 +4883,7 @@ void main_GameLoop(int ctl) {
           party.kind = 1;
           party.flags = 0x61;
           party.thing = -1;
-          party.time = ai_Time;
+          party.time = ai_Time_rec;
           w = cm_SendNewParty(&party);
           iv = cm_GetSlotState(w);
           while (iv == 0) {
@@ -4925,25 +4925,25 @@ void main_PlayIntroMovies(void) {
   mov_Init();
   sprintf(buf, "%sjowood.mpg", main_MoviePath);
   main_Movie =
-      mov_Open(buf, 0, (HINSTANCE)main_Instance, 10, 10, 0xdc, 0xdc, 0x8a);
+      mov_Open(buf, 0, (HINSTANCE)main_pInstance, 10, 10, 0xdc, 0xdc, 0x8a);
   Sleep(100);
   mov_Play(main_Movie);
   Sleep(400);
   sprintf(buf, "%s4head.mpg", main_MoviePath);
   main_Movie =
-      mov_Open(buf, 0, (HINSTANCE)main_Instance, 10, 10, 0xdc, 0xdc, 0x8a);
+      mov_Open(buf, 0, (HINSTANCE)main_pInstance, 10, 10, 0xdc, 0xdc, 0x8a);
   sv_PumpMessages();
   Sleep(100);
   mov_Play(main_Movie);
   Sleep(400);
   sprintf(buf, "%sintro.mpg", main_MoviePath);
   main_Movie =
-      mov_Open(buf, 0, (HINSTANCE)main_Instance, 10, 10, 0xdc, 0xdc, 0x8a);
+      mov_Open(buf, 0, (HINSTANCE)main_pInstance, 10, 10, 0xdc, 0xdc, 0x8a);
   Sleep(100);
   mov_Play(main_Movie);
   sprintf(buf, "%sintro_addon.mpg", main_MoviePath);
   main_Movie =
-      mov_Open(buf, 0, (HINSTANCE)main_Instance, 10, 10, 0xdc, 0xdc, 0x8a);
+      mov_Open(buf, 0, (HINSTANCE)main_pInstance, 10, 10, 0xdc, 0xdc, 0x8a);
   Sleep(100);
   mov_Play(main_Movie);
   sv_PumpMessages();
@@ -4970,7 +4970,7 @@ void main_PlayOutro(void) {
   di_AcquireKeyboard(0);
   sv_PumpMessages();
   Sleep(500);
-  main_Movie = mov_Open(buf, 0, (HINSTANCE)main_Instance, 0, 0, 0, 0, 0x8a);
+  main_Movie = mov_Open(buf, 0, (HINSTANCE)main_pInstance, 0, 0, 0, 0, 0x8a);
   Sleep(200);
   mov_Play(main_Movie);
   d2_ReleaseFade(f);
@@ -5006,43 +5006,43 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   OSVERSIONINFOA vi;
   char bm[0x100];
 
-  main_Instance = hInst;
+  main_pInstance = hInst;
   vi.dwOSVersionInfoSize = 0x94;
   GetVersionExA(&vi);
-  main_PlatformNT = (vi.dwPlatformId != 1);
-  GetModuleFileNameA((HMODULE)main_Instance, ai_OptionsFile, 0x104);
+  main_PlatformNT_dx7 = (vi.dwPlatformId != 1);
+  GetModuleFileNameA((HMODULE)main_pInstance, ai_OptionsFileArray, 0x104);
   i = 0;
   do {
-    c = ai_OptionsFile[i];
+    c = ai_OptionsFileArray[i];
     main_AppDir[i] = c;
     i++;
   } while (c != 0);
   p = strrchr(main_AppDir, '\\');
   *p = 0;
-  p = strrchr(ai_OptionsFile, '\\');
+  p = strrchr(ai_OptionsFileArray, '\\');
   strcpy(p + 1, "game.INI");
-  he_LoadMessageFilter(ai_OptionsFile);
+  he_LoadMessageFilter(ai_OptionsFileArray);
   GetPrivateProfileStringA("Network", "Server", "Server\\Server.dll",
-                           ai_NetLibName, 0x104, ai_OptionsFile);
+                           ai_NetLibName, 0x104, ai_OptionsFileArray);
   i = 0;
   do {
     c = ai_NetLibName[i];
-    ls_SavePath.netDir[i] = c;
+    ls_stPathSave.netDir[i] = c;
     i++;
   } while (c != 0);
-  p = strrchr(ls_SavePath.netDir, '\\');
+  p = strrchr(ls_stPathSave.netDir, '\\');
   *p = 0;
   strupr(cmd);
   main_TextureDivider =
-      GetPrivateProfileIntA("Gfx", "TextureDivider", 0, ai_OptionsFile);
-  snd_MusicEnabled = GetPrivateProfileIntA("Sound", "msx", 0, ai_OptionsFile);
+      GetPrivateProfileIntA("Gfx", "TextureDivider", 0, ai_OptionsFileArray);
+  snd_MusicEnabled = GetPrivateProfileIntA("Sound", "msx", 0, ai_OptionsFileArray);
   main_AmbientSoundOn =
-      GetPrivateProfileIntA("Sound", "ambient", 0, ai_OptionsFile);
-  snd_SfxEnabled = GetPrivateProfileIntA("Sound", "sfx", 0, ai_OptionsFile);
+      GetPrivateProfileIntA("Sound", "ambient", 0, ai_OptionsFileArray);
+  snd_SfxEnabled = GetPrivateProfileIntA("Sound", "sfx", 0, ai_OptionsFileArray);
   main_WeatherSound =
-      GetPrivateProfileIntA("Sound", "weather", 1, ai_OptionsFile);
+      GetPrivateProfileIntA("Sound", "weather", 1, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "Bildmodus", "FULLSCREEN", bm, 0x100,
-                           ai_OptionsFile);
+                           ai_OptionsFileArray);
   strupr(bm);
   if (strcmp(bm, "DIRECTWINDOW") == 0)
     mode = 1;
@@ -5053,27 +5053,27 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   if (strstr(cmd, "FULLSCREEN") != 0)
     mode = 3;
   GetPrivateProfileStringA("General", "GfxPath", "\\project\\gfx\\",
-                           main_GfxPath, 0x104, ai_OptionsFile);
+                           main_GfxPath, 0x104, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "GamePath", "\\project\\game\\",
-                           main_GamePath, 0x104, ai_OptionsFile);
+                           main_GamePath, 0x104, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "MoviePath", "\\project\\movie\\",
-                           main_MoviePath, 0x104, ai_OptionsFile);
+                           main_MoviePath, 0x104, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "Language", "german", txt_Language, 0x40,
-                           ai_OptionsFile);
+                           ai_OptionsFileArray);
   ls_LanguageOf(txt_Language);
   main_MoviesOpen =
-      GetPrivateProfileIntA("General", "show_intro", 0, ai_OptionsFile);
-  ai_GfxResolution = GetPrivateProfileIntA("Gfx", "cur_res", 0, ai_OptionsFile);
+      GetPrivateProfileIntA("General", "show_intro", 0, ai_OptionsFileArray);
+  ai_GfxResolution = GetPrivateProfileIntA("Gfx", "cur_res", 0, ai_OptionsFileArray);
   ai_ScreenModeW = ai_ScreenModes[ai_GfxResolution].w;
   ai_ScreenModeH = ai_ScreenModes[ai_GfxResolution].h;
   if (strstr(cmd, "MO_MONEY") != 0)
     main_MoneyCheat = 1;
   GetPrivateProfileStringA("General", "Stadt", "Augsburg", ai_CityName, 0x40,
-                           ai_OptionsFile);
+                           ai_OptionsFileArray);
   GetPrivateProfileStringA("Network", "Host", "128.0.0.1", main_NetHost, 0x80,
-                           ai_OptionsFile);
-  ls_SavePath.port =
-      GetPrivateProfileIntA("Network", "Port", 0x1d6b, ai_OptionsFile);
+                           ai_OptionsFileArray);
+  ls_stPathSave.port =
+      GetPrivateProfileIntA("Network", "Port", 0x1d6b, ai_OptionsFileArray);
   r = strstr(cmd, "STADT=\"");
   if (r != 0) {
     d = ai_CityName;
@@ -5116,7 +5116,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
       d += k;
     }
     *d = 0;
-    ls_SavePath.port = atoi(num);
+    ls_stPathSave.port = atoi(num);
   }
   if (main_CreateMutex(&mutex) != 0)
     exit(1);
@@ -5162,21 +5162,21 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
         }
       }
       ai_GameFlags = 9;
-      init_PlayerProfile.tool1 = (unsigned char)util_Random(0x5f) + 1;
-      init_PlayerProfile.tool2 = (unsigned char)util_Random(0x5f) + 1;
-      init_PlayerProfile.job = (unsigned char)k;
-      init_PlayerProfile.status = 0x12;
-      init_PlayerProfile.coat = 0x59a;
-      init_PlayerProfile.sex = 0;
-      init_PlayerProfile.faith = 1;
-      init_PlayerProfile.modelId = gm_HeadIconNumber("patrizier_MANN2") + 0x639;
-      strcpy(init_PlayerProfile.firstName, "Tobias");
-      strcpy(init_PlayerProfile.familyName, "Severin");
-      job = gm_GetJobTalents(init_PlayerProfile.job);
-      memcpy(init_PlayerProfile.talents, job.skills, 5);
-      init_PlayerProfile.talents[3] = 0xa8;
-      init_PlayerProfile.talents[0] = 0;
-      init_PlayerProfile.talents[1] = 0;
+      init_PlayerProfileData.tool1 = (unsigned char)util_Random(0x5f) + 1;
+      init_PlayerProfileData.tool2 = (unsigned char)util_Random(0x5f) + 1;
+      init_PlayerProfileData.job = (unsigned char)k;
+      init_PlayerProfileData.status = 0x12;
+      init_PlayerProfileData.coat = 0x59a;
+      init_PlayerProfileData.sex = 0;
+      init_PlayerProfileData.faith = 1;
+      init_PlayerProfileData.modelId = gm_HeadIconNumber("patrizier_MANN2") + 0x639;
+      strcpy(init_PlayerProfileData.firstName, "Tobias");
+      strcpy(init_PlayerProfileData.familyName, "Severin");
+      job = gm_GetJobTalents(init_PlayerProfileData.job);
+      memcpy(init_PlayerProfileData.talents, job.skills, 5);
+      init_PlayerProfileData.talents[3] = 0xa8;
+      init_PlayerProfileData.talents[0] = 0;
+      init_PlayerProfileData.talents[1] = 0;
       hst_SetTextsOn(1);
     } else {
       ai_GameFlags = 5;
@@ -5403,7 +5403,7 @@ struct D3BGF *main_BookObject =
     0; /* 0x6f2614, the book object "Buch" loaded at the game start (d3io_LoadObjectRef; released at the end) */
 int ai_NextEventId = 0; /* 0x6f2618 */
 int he_EventTop =
-    0; /* 0x6f261c, the highest used index of he_Events (own object: ai_NextEventId is a 4-byte int) */
+    0; /* 0x6f261c, the highest used index of he_Evts (own object: ai_NextEventId is a 4-byte int) */
 int he_QuickTop = 0;               /* 0x6f2620 / */
 char he_FindFirst = 0;             /* 0x6f2624, he.h */
 GAPDATA full_data_6f2625[3] = {0}; /* 0x6f2625 */
@@ -5418,55 +5418,55 @@ AIBLD *he_PatrolBuilding =
     0; /* 0x6f2638, he.h; owner he or main (an open question of he.c) */
 int he_MessageFilterMask =
     0; /* 0x6f263c, he.h; owner he or main (an open question of he.c) */
-char he_OptionsPath
-    [256]; /* 0x6fa0e0, the options INI path he_LoadMessageFilter copies from ai_OptionsFile for its
+char he_OptsPathArr
+    [256]; /* 0x6fa0e0, the options INI path he_LoadMessageFilter copies from ai_OptionsFileArray for its
                       GetPrivateProfileIntA / WritePrivateProfileStringA calls (he_SaveMessageFilter) */
-int he_TipOrder
+int he_TipOrder_gzu2
     [0x20]; /* 0x6fa1e0, he.h: the tip order (the 27 tip text slots, gm_Shuffled fills it) */
-HEHINT he_Hints
+HEHINT he_Hints_arr
     [128]; /* 0x6fa260, he.h: the tutorial hint table (he_OpenHelpEvents fills it, he_RunHint walks it) */
-int he_BarView;             /* 0x6faa60, he.h */
-HEEVSLOT he_EventSlots[16]; /* 0x6faa80, he.h: the event bar's 16 slots */
-AIJOB he_Events[0x400];     /* 0x6fab40, the event / job records */
+int he_BarView_val;             /* 0x6faa60, he.h */
+HEEVSLOT he_EventSlots_tbl[16]; /* 0x6faa80, he.h: the event bar's 16 slots */
+AIJOB he_Evts[0x400];     /* 0x6fab40, the event / job records */
 AIJOB *he_QuickList
     [0x100]; /* 0x74db40, the event records shown in the event bar (he_QuickTop the last used) */
-HEHANDLER he_AllocHandlers
+HEHANDLER he_AllocHandlersTbl
     [0xa8]; /* 0x74df40, he.h: the event alloc handlers by type (he_SetEventHandlers) */
 GMCARRYREC
-gm_CarryRecs[0x100]; /* 0x74e1e0, f3gm_carry.h: the carried-goods records */
+gm_CarryRecords[0x100]; /* 0x74e1e0, f3gm_carry.h: the carried-goods records */
 struct AIJOB *
-    he_Cursor; /* 0x7585e0, he.h: the record he_NextEvent stands on, 0: the search ended */
-int he_EventCount; /* 0x7585e4 */
-HEHANDLER he_RunHandlers
+    main_CursorPtr; /* 0x7585e0, he.h: the record he_NextEvent stands on, 0: the search ended */
+int he_EventCnt; /* 0x7585e4 */
+HEHANDLER he_aRunHandlers
     [0xa8]; /* 0x758600, the event run handlers by type (he_SetEventHandlers) */
 HEGFXINFO
-he_GfxInfos[0x40]; /* 0x7588a0, he.h: the gfx infos (he_CreateGfxInfo) */
+he_GraphicsInfos_arr[0x40]; /* 0x7588a0, he.h: the gfx infos (he_CreateGfxInfo) */
 HEAPEVENT
 he_ApEvents[0x100]; /* 0x758ca0, he.h: the AP events (he_AddApEvent) */
-struct SBBANK *main_SoundBanks
-    [0x80]; /* 0x75df20, the loaded sample-bank handles (main_PreloadSound fills, main_FreeSoundBanks frees; the next object is ai_MissionSeed 0x75e120) */
-void *main_Instance; /* 0x75e140, its instance handle (HINSTANCE) */
+struct SBBANK *main_SoundBanksArray
+    [0x80]; /* 0x75df20, the loaded sample-bank handles (main_PreloadSound fills, main_FreeSoundBanks frees; the next object is ai_nSeedMission 0x75e120) */
+void *main_pInstance; /* 0x75e140, its instance handle (HINSTANCE) */
 MAINFAMILY
-main_Family; /* 0x75e180, the character creation's family and talents */
+main_Family_gw7; /* 0x75e180, the character creation's family and talents */
 char main_NetHost
     [0x80]; /* 0x75e1c0, the network host address ([Network] Host of game.INI, read with size 0x80 at 0x53ccf0; up to main_AppDir 0x75e240) */
 char main_AppDir[288]; /* 0x75e240 */
-char main_NetSaveName
-    [MAX_PATH]; /* 0x75e360, the network game's city / save name (sprintf "%s/%s.net", read for "gamedata/network/%s.SAV"); size: 257..288 bytes, as LINK's pad puts ai_OptionsFile (32-aligned) at 0x75e480 and no code reads past the name (tools/exe/commongaps.py); MAX_PATH taken */
-int main_PlatformNT; /* 0x75e62c, the OS is NT based (dwPlatformId != VER_PLATFORM_WIN32_WINDOWS) */
+char main_NetSaveName_str
+    [MAX_PATH]; /* 0x75e360, the network game's city / save name (sprintf "%s/%s.net", read for "gamedata/network/%s.SAV"); size: 257..288 bytes, as LINK's pad puts ai_OptionsFileArray (32-aligned) at 0x75e480 and no code reads past the name (tools/exe/commongaps.py); MAX_PATH taken */
+int main_PlatformNT_dx7; /* 0x75e62c, the OS is NT based (dwPlatformId != VER_PLATFORM_WIN32_WINDOWS) */
 struct SBBANK *
-    main_WindBank; /* 0x75e630, the wind sample bank (sb_LoadSampleBank "natur\wind.sbf" at the game start) */
+    main_BankWind; /* 0x75e630, the wind sample bank (sb_LoadSampleBank "natur\wind.sbf" at the game start) */
 unsigned int
-    ai_MissionSeed; /* 0x75e120, the random seed of the missions (as mission.h) */
+    ai_nSeedMission; /* 0x75e120, the random seed of the missions (as mission.h) */
 AITIME
-ai_TimeCopy; /* 0x75e130, the clock copy 0x75e130..0x75e13e (14 bytes, written whole by cm.c / sv.c) */
-int ai_Opponents[7]; /* 0x75e160 .. */
-char ai_OptionsFile
+ai_TimeCopyRec; /* 0x75e130, the clock copy 0x75e130..0x75e13e (14 bytes, written whole by cm.c / sv.c) */
+int ai_Rivals[7]; /* 0x75e160 .. */
+char ai_OptionsFileArray
     [288]; /* 0x75e480, the INI the options are read from and written to */
 int init_StatusForm; /* 0x75df00, the panel form the load status is printed in */
-INIT_PLAYER init_PlayerProfile; /* 0x75e5a0 */
-char ai_DataPath[608];          /* 0x75dca0, the data path */
-LSSAVE ls_SavePath;             /* 0x75e640 */
+INIT_PLAYER init_PlayerProfileData; /* 0x75e5a0 */
+char ai_aDataPathname[608];          /* 0x75dca0, the data path */
+LSSAVE ls_stPathSave;             /* 0x75e640 */
 
 /* unlinked: an empty function; LINK folds it (/OPT:ICF) into d3io_NoopCallback, 0x44ee40, where the original's
    calls of it in main_RunTitle .. main_GameLoop (no push) point; the loading form registers it with tb_OpenFunction */

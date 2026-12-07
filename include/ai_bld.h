@@ -21,8 +21,8 @@ typedef struct
   int term;     /* 0x4, 2 .. 7 */
   int interest; /* 0x8 */
 } ORDCREDIT;
-typedef struct AIBLD { /* 0xa9 bytes, ai_Blds[256] */
-  unsigned char type;  /* 0x00, index into ai_BTypes */
+typedef struct AIBLD { /* 0xa9 bytes, ai_lpBuildings[256] */
+  unsigned char type;  /* 0x00, index into ai_BTypesPtr */
   int id;              /* 0x01 */
   union {
     char name[0x22]; /* 0x05 */
@@ -83,7 +83,7 @@ typedef struct AIBLD { /* 0xa9 bytes, ai_Blds[256] */
             int victimId; /* 0x65, of the kidnapping room: the victim character id (lc.c; -1 none) */
             int buyOutBase; /* 0x65, of a class 2 building: with buyOutExtra what its buy-out pays
                                half of, and set to that payment (lc.c ai_BuildingWindow; reasoned) */
-            int playerSlot; /* 0x65, of a kind 0x47 building: its ai_PlayerSlots index (sv_OpenBuildingPanel) */
+            int playerSlot; /* 0x65, of a kind 0x47 building: its ai_PlayerSlotsArr index (sv_OpenBuildingPanel) */
             int ownerNetId; /* 0x65, of a class 4 building: the netId of the character it belongs to
                                (sv_SelectPanelObject selects it for that player only) */
             int interest; /* 0x65, of a bank: the interest rate its owner sets, 5 .. 0x28 (lc.c ai_CreditReleaseWindow
@@ -141,7 +141,7 @@ typedef struct AIBLD { /* 0xa9 bytes, ai_Blds[256] */
               target (cm_ExHire copies the 16 bytes; AICHAR.workSet) */
 } AIBLD;
 
-typedef struct AIBTYPE { /* 0x24d bytes, ai_BTypes[] */
+typedef struct AIBTYPE { /* 0x24d bytes, ai_BTypesPtr[] */
   unsigned char
       kind; /* 0x000, the building class (gm_BuildingClass; zero-extended at the reads) */
   char name

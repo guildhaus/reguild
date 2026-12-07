@@ -38,7 +38,7 @@ char ai_NoMethodText[] = "Keine Methode"; /* 0x600354, no reader: an initialised
                                             string literal of a removed function would not) */
 G9SHOT ai_CannonShot = {0}; /* 0x6f0698 */
 int ai_NearRingCount = 0;   /* 0x6f070c, the number of entries */
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 G6RING ai_NearRing[32]; /* 0xf83c20 */
 extern char ai_ActionIniPath[260];
 extern AIACT ai_Actions[0x49];
@@ -608,10 +608,10 @@ int ai_CanBuildType(int a, AICHAR *p, int b, AIARG *s1, AIARG *s2, int f) {
   if (s1->kind != 5)
     return 0;
   k = s1->ref;
-  if (ai_BTypes[k].kind == 2) {
+  if (ai_BTypesPtr[k].kind == 2) {
     h = p->bld2;
-    if (h != 0 && ai_BTypes[h->type].cap247 >= ai_BTypes[k].cap247 &&
-        ai_BTypes[h->type].kind == 2)
+    if (h != 0 && ai_BTypesPtr[h->type].cap247 >= ai_BTypesPtr[k].cap247 &&
+        ai_BTypesPtr[h->type].kind == 2)
       return 0;
     if (k == 4) {
       r = ord_DispatchOrder(1, p, &q);
@@ -660,16 +660,16 @@ int ai_ExecBuildBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0;
   plot = s2->plot;
   strcpy(name, "gb_");
-  strcat(name, ai_BTypes[s1->ref].name);
+  strcat(name, ai_BTypesPtr[s1->ref].name);
   strupr(name + 2);
   ok = 0;
   alt = 0;
   for (;;) {
     if (alt)
-      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_DataPath, name,
+      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_aDataPathname, name,
               (char)(alt + '@'));
     else
-      sprintf(path, "%sgebaeude/*%s.ogr", ai_DataPath, name);
+      sprintf(path, "%sgebaeude/*%s.ogr", ai_aDataPathname, name);
     if (vfs_GetPath(path, vfs_Root, vfs_Root, found) != 0) {
       sprintf(m.buildPath, "%s", path);
       ok = 1;
@@ -681,13 +681,13 @@ int ai_ExecBuildBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
   }
   if (!ok) {
     sprintf(name, "amt_ExecGebaeudeBauen(): Keine Group f\xfcr %s gefunden",
-            ai_BTypes[s1->ref].name);
+            ai_BTypesPtr[s1->ref].name);
     return 0;
   }
   m.to = p->netId;
   m.fromId = p->netId;
   m.type = 0xd;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   m.arg[0] = p->netId;
   m.flags = 2;
   m.arg[1] = s1->ref;
@@ -709,7 +709,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
   AIGOOD *g;
 
   list = b->objList;
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   cart = 0;
   for (i = 0; i < t->nslots; i++) {
     g = &ai_Goods[t->slot[i] & 0x7fff];
@@ -1144,7 +1144,7 @@ int ai_PickActionBuilding(AICHAR *p, int a, __int64 mask, float lo, float hi,
         return 0;
       break;
     }
-    b = &ai_Blds[j];
+    b = &ai_lpBuildings[j];
     if (b->type != 0 && ai_PassesBuildingFilter(p, &q, b) != 0 &&
         (!win || (r = gm_Liking(b->owner, p->id, 1),
                   !(r < q.likingMin) && !(r > q.likingMin)))) {
@@ -1181,7 +1181,7 @@ int ai_PickActionBuildings(AICHAR *p, int a, __int64 mask, float lo, float hi,
   j = util_Random(0x100);
   max = n;
   while (cnt < max && k != 0) {
-    b = &ai_Blds[j];
+    b = &ai_lpBuildings[j];
     if (b->type != 0 && ai_PassesBuildingFilter(p, &q, b) != 0 &&
         (!win || (r = gm_Liking(b->owner, p->id, 1),
                   !(r < q.likingMin) && !(r > q.likingMin)))) {

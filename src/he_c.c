@@ -53,7 +53,7 @@ extern float gm_DayEndHours[];
 #include "cm_types.h"
 #include "mission_types.h"
 #include "ahm_types.h" /* AHMSLOT */
-extern AIJOB he_Events
+extern AIJOB he_Evts
     [0x400]; /* 0x6fab40, the 0x400 event records (ls.h cannot see AIJOB) */
 extern const float gm_MoodRanges[476];
 extern const float gv_SaleShares[];
@@ -91,7 +91,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -390,7 +390,7 @@ int he_DetectAttack(intptr_t p) {
     cm_SendChrAnim(w->patrolGuards[i], "gestik/abfaellig", util_Random(2) + 1);
   }
   w->patrolWait = d->ev->id;
-  best->end = ai_Time;
+  best->end = ai_Time_rec;
   gm_AddTime(&best->end, 0, 8, 0);
   cm_SendExSetHE(0x400, best);
   return 1;
@@ -467,7 +467,7 @@ void he_AllocSale(AIJOB *e) {
   AIGOOD *good;
 
   good = (&ai_Goods[s->orderGood]);
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   if (gm_AllowAll != 0)
     gm_AddTime(&e->end, 0, 0, 1);
   else
@@ -496,7 +496,7 @@ void he_RunSale(AIJOB *e) {
     e->stage = 1;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0) {
@@ -544,7 +544,7 @@ void he_RunSale(AIJOB *e) {
       g = (&ai_Goods[s->orderGood]);
       if (q != 0 && q->type != 0xfd) {
         tid = 0x606;
-        if (ai_BTypes[b->type].kind != 6) {
+        if (ai_BTypesPtr[b->type].kind != 6) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
           if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
@@ -560,7 +560,7 @@ void he_RunSale(AIJOB *e) {
                                b->id, s->saleObj, jump, "_NACHRICHTEN_HS_53");
       } else {
         tid = 0x606;
-        if (ai_BTypes[b->type].kind != 6) {
+        if (ai_BTypesPtr[b->type].kind != 6) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
           if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
@@ -578,7 +578,7 @@ void he_RunSale(AIJOB *e) {
       HESOLDMSG m;
 
       q = gm_Query(b->objList, 1, 1, s->saleObj);
-      m.due = ai_Time;
+      m.due = ai_Time_rec;
       gm_AddTime(&m.due, 0, 0, 1);
       m.sold.bld = b->id;
       m.sold.objId = q->objId;
@@ -616,7 +616,7 @@ void he_RunCustomers(AIJOB *e) {
     e->stage = e->stage + 1;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0)
@@ -638,7 +638,7 @@ void he_RunCustomers(AIJOB *e) {
     }
     if (i >= 12)
       break;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0, 1);
     e->stage = e->stage + 1;
     return;
@@ -664,7 +664,7 @@ void he_RunCustomers(AIJOB *e) {
     cm_RequestChrMoveToUniverse(c->customersPerson, e->from, c->customersTarget,
                                 "dummy_EINGANG");
     e->stage = 3;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0, 1);
     return;
   case 3:
@@ -702,7 +702,7 @@ void he_RunCustomers(AIJOB *e) {
         break;
     }
     if (i < 12) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, util_Random(10) + 0x1e, 0);
       e->stage = 1;
       return;
@@ -748,14 +748,14 @@ void he_RunHire(AIJOB *e) {
     e->stage = e->stage + 1;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0)
       break;
     owner = &ai_Chars[b->owner];
     cost = (int)gm_JobCost(owner, b->type, h->hireJob, -1);
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     if (cost > gm_GetGoodsValue(&ai_Chars[b->owner])) {
       txt_Format(text, TXT_MN_PERSONALBUCH_KEIN_GELD + 1, b);
       he_MessageBoxQuickjump(ai_Chars[b->owner].netId, e->from, text, 0, 0x5f2,
@@ -788,7 +788,7 @@ void he_RunHire(AIJOB *e) {
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0)
       break;
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     n = (AICHAR *)cm_GetSlotValue(h->hireSlot);
     n->jobId = bt->jobs[h->hireJob];
     n->title = 0;
@@ -875,7 +875,7 @@ void he_AllocTransport(AIJOB *e) {
   to = gm_BuildQuery(1, 1, t->transportGoal);
   if (to == 0)
     goto fail;
-  if (ai_BTypes[to->type].kind == 0xa && o != 0 && (o->flags20 & 1) != 0) {
+  if (ai_BTypesPtr[to->type].kind == 0xa && o != 0 && (o->flags20 & 1) != 0) {
     best = to;
     mind = 1e8f;
     d3_PointToWorld(from->object, &from->object->pos, &p1.v);
@@ -1053,7 +1053,7 @@ void he_TransportFromHome(AIJOB *e) {
   guards = gm_BuildQuery(1, 0, 0x44);
   gm_BuildQuery(1, 0, 0x45);
   from = gm_BuildQuery(1, 1, t->transportStart);
-  bt = &ai_BTypes[from->type];
+  bt = &ai_BTypesPtr[from->type];
   to = gm_BuildQuery(1, 1, t->transportGoal);
   sc = d3_CurrentScene;
   tr = gm_FindObjectInst(t->transportCart);
@@ -1150,7 +1150,7 @@ void he_TransportToHome(AIJOB *e) {
     if (to->type == 0x47) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
-                 ai_PlayerSlots[to->playerSlot].name);
+                 ai_PlayerSlotsArr[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
@@ -1159,14 +1159,14 @@ void he_TransportToHome(AIJOB *e) {
     } else if (from->type == 0x47) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
-                 ai_PlayerSlots[from->playerSlot].name, to->owner, to);
+                 ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_60");
     } else {
-      bt = &ai_BTypes[to->type];
+      bt = &ai_BTypesPtr[to->type];
       icon = 0x609;
       if (to->type == 0x1e)
         strcpy(quick, "_NACHRICHTEN_HS_58");
@@ -1386,7 +1386,7 @@ void he_TransportHomeHome(AIJOB *e) {
     if (to->type == 0x47) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
-                 ai_PlayerSlots[to->playerSlot].name);
+                 ai_PlayerSlotsArr[to->playerSlot].name);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
@@ -1395,14 +1395,14 @@ void he_TransportHomeHome(AIJOB *e) {
     } else if (from->type == 0x47) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
-                 ai_PlayerSlots[from->playerSlot].name, to->owner, to);
+                 ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
       if ((sv_Frames[sv_FrameDepth].cb != ai_TransportWindow ||
            ai_FallbackBuilding != to) &&
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_60");
     } else {
-      bt = &ai_BTypes[to->type];
+      bt = &ai_BTypesPtr[to->type];
       if (to->type == 0x1e)
         strcpy(quick, "_NACHRICHTEN_HS_58");
       else if (to->type == 0x1f)
@@ -1499,7 +1499,7 @@ void he_RunTransport(AIJOB *e) {
 
     if ((e->opts & 2) == 0)
       return;
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     if (t->transportRoute != -1 && cm_GetSlotState(t->transportRoute) == 0)
       return;
@@ -1520,8 +1520,8 @@ void he_RunTransport(AIJOB *e) {
     else
       err_Message("he_RunTransport: invalid type!");
     t->transportRounds++;
-    e->clock60 = ai_Time;
-    e->end = ai_Time;
+    e->clock60 = ai_Time_rec;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 5, 0);
     if (t->transportRounds == 5) {
       gm_FindById(0, &o, 0, t->transportCart);
@@ -1564,7 +1564,7 @@ void he_RunTransport(AIJOB *e) {
       return;
     t->transportRoute = -1;
     gm_BuildQuery(1, 1, t->transportGoal);
-    m.due = ai_Time;
+    m.due = ai_Time_rec;
     gm_AddTime(&m.due, 0, 0, 1);
     b = gm_BuildQuery(1, 1, t->transportGoal);
     m.sold.bld = b->id;
@@ -1607,7 +1607,7 @@ void he_RunTransport(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0xf, 0);
     return;
   case -2:
@@ -1657,7 +1657,7 @@ void he_AllocCartRepair(AIJOB *e) {
     }
     cm_SendSetField(o->objId, 0x13, 1, 0x20, 0);
   }
-  e->clock60 = ai_Time;
+  e->clock60 = ai_Time_rec;
   r->cartRepairTarget = o->fill + r->cartRepairPoints >= 100
                             ? 100
                             : o->fill + r->cartRepairPoints;
@@ -1679,7 +1679,7 @@ void he_RunCartRepair(AIJOB *e) {
 
   switch (e->stage) {
   case 0:
-    mins = gm_MinutesBetween(&e->clock60, &ai_Time);
+    mins = gm_MinutesBetween(&e->clock60, &ai_Time_rec);
     o = gm_Query(0, 2, 7, 1, r->cartRepairCart);
     if (o == 0) {
       o = gm_Query(0, 2, 7, 1, r->cartRepairCart);
@@ -1688,11 +1688,11 @@ void he_RunCartRepair(AIJOB *e) {
     }
     if (o->fill < r->cartRepairTarget) {
       gm_ChangeObjektZustand(r->cartRepairCart, mins / r->cartRepairPer);
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, r->cartRepairPer * 2, 0);
     } else
       e->stage++;
-    e->clock60 = ai_Time;
+    e->clock60 = ai_Time_rec;
     return;
   case 1:
     gm_FindById(0, &o, 0, r->cartRepairCart);
@@ -1818,8 +1818,8 @@ void he_RunMessageBox(AIJOB *e) {
       memcpy(speak, s, strlen(s) + 1);
       m->msgBoxVoice = snd_QueueVoice(-7, 0, speak, 0, 0x7d0);
     }
-    e->start = ai_Time;
-    e->end = ai_Time;
+    e->start = ai_Time_rec;
+    e->end = ai_Time_rec;
     if ((m->msgBoxFlags & 4) != 0)
       gm_AddTime(&e->end, 0x18, 0, 0);
     else {
@@ -1834,7 +1834,7 @@ void he_RunMessageBox(AIJOB *e) {
       p = cm_PartyById(m->msgBoxParty);
       if (p == 0)
         e->stage = -1;
-      else if (gm_CompareTime(&ai_Time, &p->time) > 0) {
+      else if (gm_CompareTime(&ai_Time_rec, &p->time) > 0) {
         if ((p->flags & 0x80) != 0) {
           if ((m->msgBoxFlags & 2) == 0 || m->msgBoxBld == -1 ||
               (p->flags & 0x10) == 0)
@@ -1849,7 +1849,7 @@ void he_RunMessageBox(AIJOB *e) {
           cm_SendLeaveParty(m->msgBoxParty, ai_Chars[ai_PlayerId].netId);
         e->stage = -1;
       }
-    } else if (gm_CompareTime(&ai_Time, &e->end) > 0) {
+    } else if (gm_CompareTime(&ai_Time_rec, &e->end) > 0) {
       if ((m->msgBoxFlags & 0x40) != 0 && (ai_GameFlags & 4) == 0)
         tb_Paused = 0;
       he_ReleaseSlot(e);
@@ -1955,7 +1955,7 @@ void he_RunSlotOrder(AIJOB *e) {
     e->stage++;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     gm_FindById(0, &o, 0, s->slotOrderObj);
     if (o == 0)
@@ -1964,7 +1964,7 @@ void he_RunSlotOrder(AIJOB *e) {
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0)
       break;
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     if (o->type != 0x116) {
       lim0 = bt->min0;
       lim1 = bt->min1;
@@ -2006,7 +2006,7 @@ void he_RunSlotOrder(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0xf, 0);
     return;
   case -2:
@@ -2045,7 +2045,7 @@ void he_RunStoreExtension(AIJOB *e) {
     e->stage++;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     one = 1;
     gm_FindById(0, &o, 0, x->storeExtObj);
@@ -2072,7 +2072,7 @@ void he_RunStoreExtension(AIJOB *e) {
         he_FreeEvent(e);
         return;
       } else {
-        e->end = ai_Time;
+        e->end = ai_Time_rec;
         gm_AddTime(&e->end, 0, 0xf, 0);
       }
     } else {
@@ -2108,7 +2108,7 @@ void he_AllocHerbGathering(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   e->stage = 1;
   gm_AddTime(&e->end, 0, 5, 0);
 }
@@ -2129,10 +2129,10 @@ void he_RunHerbGathering(AIJOB *e) {
   int season;
   char text[0x400], line[0x200];
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   nearest = 0;
-  if (!(gm_DayEndHours[season] <= (float)ai_Time.hour ||
-        (float)ai_Time.hour < gm_DayStartHours[season]) ||
+  if (!(gm_DayEndHours[season] <= (float)ai_Time_rec.hour ||
+        (float)ai_Time_rec.hour < gm_DayStartHours[season]) ||
       e->stage == -1 || e->stage == -2) {
     if (e->chr != 0xffff && e->netId != -1) {
       switch (e->stage) {
@@ -2247,8 +2247,8 @@ void he_RunHerbGathering(AIJOB *e) {
         o = gm_Query(b->objList, 2, 6, 0, 0x2a);
         if (o == 0)
           break;
-        season = gm_ClockSeason(&ai_Time);
-        if (ai_BTypes[b->type].kind == ' ')
+        season = gm_ClockSeason(&ai_Time_rec);
+        if (ai_BTypesPtr[b->type].kind == ' ')
           amount = (int)((util_Random(6) + 9) * h->herbsN *
                          (gm_BuildingSkill(b, 0x1e, 1) * (1.0 / 90) + 1.0));
         else
@@ -2351,12 +2351,12 @@ void he_RunAnimalHunt(AIJOB *e) {
                                "Getier");
       }
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 2, util_Random(0x1e), 0);
     e->stage++;
     return;
   case 1:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     b = gm_BuildQuery(1, 1, e->from);
     if (b == 0) {
@@ -2425,13 +2425,13 @@ void he_AllocStudy(AIJOB *e) {
   }
   if (s->studyRoom != -1)
     room = gm_Query(b->objList, 2, 6, 1, s->studyRoom);
-  e->end = ai_Time;
-  e->start = ai_Time;
+  e->end = ai_Time_rec;
+  e->start = ai_Time_rec;
   if (room != 0)
     sv_MoveToGroup(b, room, c->id, e);
   else
     sv_MoveToGroup(b, 0, c->id, e);
-  e->clock60 = ai_Time;
+  e->clock60 = ai_Time_rec;
   gm_AddTime(&e->end, 0, 0x1e, 0);
   s->studyUntil = e->end;
   gm_AddTime(&s->studyUntil, 6, 0, 0);
@@ -2466,8 +2466,8 @@ void he_RunStudy(AIJOB *e) {
       b = gm_BuildQuery(1, 1, e->from);
       if (b == 0)
         break;
-      if (gm_CompareTime(&ai_Time, &s->studyUntil) < 0)
-        mins = (float)gm_WorkMinutesBetween(&e->clock60, &ai_Time, b);
+      if (gm_CompareTime(&ai_Time_rec, &s->studyUntil) < 0)
+        mins = (float)gm_WorkMinutesBetween(&e->clock60, &ai_Time_rec, b);
       else {
         mins = (float)gm_WorkMinutesBetween(&e->clock60, &s->studyUntil, b);
         e->stage = 1;
@@ -2482,8 +2482,8 @@ void he_RunStudy(AIJOB *e) {
       cm_AddFieldValues(
           1, 1, (char *)&c->skills[s->studySkill] - cm_FieldObject, &gain);
       cm_SendFieldDeltas();
-      e->end = ai_Time;
-      e->clock60 = ai_Time;
+      e->end = ai_Time_rec;
+      e->clock60 = ai_Time_rec;
       gm_AddTime(&e->end, 0, 0x1e, 0);
       return;
     }
@@ -2497,7 +2497,7 @@ void he_RunStudy(AIJOB *e) {
     m = gm_FindCharacterByMaster(b);
     if (m == 0 || (m->flags1b4 & 1) == 0) {
       q = 0;
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       if (bt->kind == 4)
         q = gm_Query(b->objList, 1, 0, 0x60);
       else if (bt->kind == 0x13)
@@ -2535,7 +2535,7 @@ void he_RunEvent17(AIJOB *e) {
 
   switch (e->stage) {
   case 3:
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 1, 0);
     break;
   case 9:
@@ -2551,7 +2551,7 @@ void he_AllocSabotage(AIJOB *e) {
   AIJOB *s = e;
   AIBLD *b;
 
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
   if (e->from == -1) {
     b = gm_BuildQuery(1, 5, 0x16);
@@ -2632,7 +2632,7 @@ void he_RunSabotage(AIJOB *e) {
       return;
     }
     if (c->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       e->stage = 2;
       return;
@@ -2656,7 +2656,7 @@ void he_RunSabotage(AIJOB *e) {
                                   ai_Chars[b->owner].netId, x->sabotageTarget);
       x->sabotageWatch = d.found->id;
       e->stage = 7;
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       return;
     }
     cm_SendChrAnim(x->sabotageSaboteur, "spezial/einhaendig_vom_boden_nehmen",
@@ -2698,7 +2698,7 @@ void he_RunSabotage(AIJOB *e) {
       return;
     }
     cm_SendChrGotoBuilding(x->sabotageSaboteur, e->from, -1, 0, 1, "Sabotage");
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 4, 0);
     e->stage = 6;
     break;
@@ -2709,7 +2709,7 @@ void he_RunSabotage(AIJOB *e) {
     int i;
     int ok;
 
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     x->sabotageBlasts = 0;
     b = gm_BuildQuery(1, 1, x->sabotageTarget);
@@ -2781,7 +2781,7 @@ void he_RunSabotage(AIJOB *e) {
       return;
     }
     e->stage++;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 10, 0);
     return;
   }
@@ -2837,9 +2837,9 @@ void he_RunSabotage(AIJOB *e) {
           msg.fromId = -1;
           msg.flags = 2;
           msg.extraFlag = 0;
-          bt = &ai_BTypes[b->type];
+          bt = &ai_BTypesPtr[b->type];
           msg.to = ai_Chars[e->chr].netId;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[0] = b->id;
           msg.arg[1] = util_Random(0x10) - bt->cap247 * 3 + 0x14;
           cm_SendLongMessage(&msg);
@@ -2868,7 +2868,7 @@ void he_RunSabotage(AIJOB *e) {
                               0x50);
         }
       }
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, util_Random(2), 0);
       x->sabotageBlasts++;
       d3if_SelectScene(scene, 1);
@@ -2883,7 +2883,7 @@ void he_RunSabotage(AIJOB *e) {
       return;
     }
     if (c->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       e->stage = 6;
       return;
@@ -2926,7 +2926,7 @@ void he_AllocSpying(AIJOB *e) {
   s->spyingStep = ai_RandomStrides[util_Random(0x10)];
   s->spyingB8 = 0;
   s->spyingAt = -1;
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
   for (o = he_FindEvent(1, 0, 0x18); o != 0; o = he_NextEvent()) {
     if (e->chr == o->chr && o->id != e->id &&
@@ -2950,8 +2950,8 @@ void he_AllocSpying(AIJOB *e) {
   memset(&ord, 0, sizeof(ord));
   ord.kind = 1;
   me = &ai_Chars[e->chr];
-  e->end = ai_Time;
-  s->spyingUntil = ai_Time;
+  e->end = ai_Time_rec;
+  s->spyingUntil = ai_Time_rec;
   if (ord_DispatchOrder(0x26, me, &ord) == 2)
     gm_AddTime(&s->spyingUntil, (s->spyingDays + 4) * 24, 0, 0);
   else
@@ -3017,7 +3017,7 @@ void he_RunSpying(AIJOB *e) {
       cm_SendMoveGoodsUnchecked(-1, ai_Chars[e->chr].netId, ai_OwnPlayer,
                                 s->spyingFee);
       sv_MoveToGroup(0, 0, c->id, e);
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(1, e);
       return;
     }
@@ -3029,8 +3029,8 @@ void he_RunSpying(AIJOB *e) {
     idx = s->spyingCursor;
     n = 0x100;
     do {
-      bld = &ai_Blds[idx];
-      bt = &ai_BTypes[bld->type];
+      bld = &ai_lpBuildings[idx];
+      bt = &ai_BTypesPtr[bld->type];
       hi = 0;
       lo = 0;
       if (bt->kind > 0x1f)
@@ -3087,7 +3087,7 @@ void he_RunSpying(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    if (gm_CompareTime(&s->spyingUntil, &ai_Time) == -1) {
+    if (gm_CompareTime(&s->spyingUntil, &ai_Time_rec) == -1) {
       cm_SendChrStop(c->netId);
       cm_SendChrGotoBuilding(c->netId, bld->id, -1, 0, 1, "Spionage");
       e->exSlot = cm_SendExSetHE(3, e);
@@ -3135,7 +3135,7 @@ void he_AllocBrawl(AIJOB *e) {
   int at;
 
   gm_FindChar(br->brawlVictim);
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   if (e->from == -1) {
     b = gm_BuildQuery(1, 5, 0x16);
     if (b == 0)
@@ -3222,7 +3222,7 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     if (c->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       e->stage = 2;
       return;
@@ -3244,7 +3244,7 @@ void he_RunBrawl(AIJOB *e) {
             gv_Accuse(0x15, 1, ai_Chars[e->chr].netId, victim->netId, b->id);
         br->brawlWatch = d.found->id;
         e->stage = 8;
-        e->end = ai_Time;
+        e->end = ai_Time_rec;
         return;
       }
     }
@@ -3284,7 +3284,7 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     cm_SendChrGotoBuilding(br->brawlThug, e->from, -1, 0, 1, "Pr\xfcgel");
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 4, 0);
     e->stage = 5;
     return;
@@ -3294,7 +3294,7 @@ void he_RunBrawl(AIJOB *e) {
     e->stage++;
     break;
   case 4:
-    if (gm_CompareTime(&e->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) >= 0)
       return;
     me = &ai_Chars[e->chr];
     victim = gm_FindChar(br->brawlVictim);
@@ -3367,7 +3367,7 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     if (c->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       return;
     }
@@ -3395,14 +3395,14 @@ void he_AllocTheft(AIJOB *e) {
   int i, n;
   char text[0x800];
 
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, util_Random(3) + 4, 0, 0);
   b = gm_BuildQuery(1, 1, t->theftBld);
   if (b == 0) {
     he_FreeEvent(e);
     return;
   }
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   if (bt->kind == 0xd || bt->kind == 0xc || bt->kind == 0xb) {
     he_FreeEvent(e);
     return;
@@ -3456,7 +3456,7 @@ void he_RunTheft(AIJOB *e) {
         he_FreeEvent(e);
         return;
       }
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       if (bt->kind == 0xd || bt->kind == 0xc || bt->kind == 0xb) {
         he_FreeEvent(e);
         return;
@@ -3474,7 +3474,7 @@ void he_RunTheft(AIJOB *e) {
           msg.fromId = -1;
           msg.flags = 1;
           msg.to = ai_Chars[e->chr].netId;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[2] = t->theftBld;
           msg.arg[4] = t->theftLoot;
           cm_SendLongMessage(&msg);
@@ -3484,7 +3484,7 @@ void he_RunTheft(AIJOB *e) {
       }
     }
     t->theftRounds++;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, util_Random(3) + 4, 0, 0);
     return;
   case -2:
@@ -3517,9 +3517,9 @@ void he_AllocRepair(AIJOB *e) {
   }
   e->from = b->id;
   cm_SendSetField(b->id, 0x5a, 2, 4, 0);
-  e->clock60 = ai_Time;
-  e->end = ai_Time;
-  e->start = ai_Time;
+  e->clock60 = ai_Time_rec;
+  e->end = ai_Time_rec;
+  e->start = ai_Time_rec;
   gm_AddTime(&e->end, 0, 10, 0);
   r->repairUntil = e->end;
   c = &ai_Chars[e->chr];
@@ -3553,12 +3553,12 @@ void he_RunRepair(AIJOB *e) {
     b = gm_BuildQuery(1, 1, r->repairBld);
     if (b == 0)
       break;
-    n = (int)(gm_MinutesBetween(&e->clock60, &ai_Time) * 0.1 + 0.5);
+    n = (int)(gm_MinutesBetween(&e->clock60, &ai_Time_rec) * 0.1 + 0.5);
     r->repairPoints -= n;
     gm_ChangeBuildingState(b, n);
     if (r->repairPoints > 0) {
-      e->clock60 = ai_Time;
-      e->end = ai_Time;
+      e->clock60 = ai_Time_rec;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 10, 0);
       return;
     }
@@ -3595,15 +3595,15 @@ void he_AllocUpgrade(AIJOB *e) {
   AIBTYPE *bt;
   int hours;
 
-  e->end = ai_Time;
-  e->start = ai_Time;
+  e->end = ai_Time_rec;
+  e->start = ai_Time_rec;
   b = gm_BuildQuery(1, 1, e->bldId);
   if (b == 0) {
     he_FreeEvent(e);
     return;
   }
   if (gm_AllowAll == 0) {
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     hours = (bt[1].v243 - bt->v243) * 24;
     if (hours <= 0)
       hours = 24;
@@ -3676,8 +3676,8 @@ void he_RunUpgrade(AIJOB *e) {
 void he_AllocEvent1f(AIJOB *e) {
   AIBLD *b;
 
-  e->end = ai_Time;
-  e->start = ai_Time;
+  e->end = ai_Time_rec;
+  e->start = ai_Time_rec;
   if (gm_AllowAll != 0)
     gm_AddTime(&e->end, 0, 0, 1);
   else
@@ -3723,7 +3723,7 @@ void he_RunEvent1f(AIJOB *e) {
     if (b != 0) {
       o = gm_Query(b->objList, 1, 0, g->upgradeGood);
       if (o != 0) {
-        bt = &ai_BTypes[b->type];
+        bt = &ai_BTypesPtr[b->type];
         txt_Format(text, TXT_NEV_SPIELER_UPGRADE_GEBAEUDE_INNENOBJEKT_UPGRADE,
                    b, g->upgradeGood * 2 + 0x9a8);
         if (bt->kind != 6) {
@@ -3737,7 +3737,7 @@ void he_RunEvent1f(AIJOB *e) {
       }
       if (gm_IsHomeType(b)) {
         q = gm_Query(b->objList, 1, 4, 2);
-        msg.due = ai_Time;
+        msg.due = ai_Time_rec;
         gm_AddTime(&msg.due, 0, 0, 1);
         msg.sold.bld = b->id;
         msg.sold.objId = q->objId;
@@ -3764,7 +3764,7 @@ void he_AllocDemolish(AIJOB *e) {
   b = gm_BuildQuery(1, 1, e->bldId);
   if (b != 0)
     cm_SendSetField(b->id, 0x5a, 2, 0x400, 0);
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
 }
 /* 0x55bd80, the run handler of the demolition event 0x20 ("GebAbreissen"; its init he_AllocDemolish sets the building's
    0x5a mark 0x400). Stage 0 (the building found): every character working in the building (AICHAR.bld) is halted
@@ -3798,13 +3798,13 @@ void he_RunDemolish(AIJOB *e) {
         }
       }
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 5, 0);
     e->stage++;
     return;
   case 1:
     b = gm_BuildQuery(1, 1, e->bldId);
-    if (b != 0 && ai_BTypes[b->type].kind != 0xf) {
+    if (b != 0 && ai_BTypesPtr[b->type].kind != 0xf) {
       for (i = 0; i < 768; i++) {
         c = &ai_Chars[i];
         if ((c->kind == 6 || c->kind == 7) && c->id != b->owner) {
@@ -3830,7 +3830,7 @@ void he_AllocBuyBuilding(AIJOB *e) {
   AIBLD *b;
 
   b = gm_FindBuildingById(e->bldId);
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, util_Random(10) + 10, 0);
   cm_SendSetField(b->id, 0x5a, 2, 0x200, 0);
 }
@@ -3871,12 +3871,12 @@ void he_RunBuyBuilding(AIJOB *ev) {
       ev->stage++;
       return;
     }
-    if (gm_CompareTime(&ev->end, &ai_Time) >= 0)
+    if (gm_CompareTime(&ev->end, &ai_Time_rec) >= 0)
       return;
     factor = 15.0f;
     buyer = gm_FindChar(p->buyBuyer);
     b = gm_FindBuildingById(ev->bldId);
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     value = gm_EquipmentValue(b, b->level);
     if (bt->kind == 2) {
       home = ai_Chars[b->masterId].bld2;
@@ -3890,7 +3890,7 @@ void he_RunBuyBuilding(AIJOB *ev) {
     } else {
       n = 0;
       /* @original bt is taken again here (the original's dead lea of the type record after the kind read) */
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       if (gm_BuildQuery(2, 4, ai_Chars[b->masterId].id, 5,
                         (unsigned char)bt->kind) != 0) {
         do
@@ -3981,8 +3981,8 @@ void he_AllocKredit(AIJOB *e) {
   int cash;
   char text[0x200];
 
-  e->end = ai_Time;
-  l->loanDue = ai_Time;
+  e->end = ai_Time_rec;
+  l->loanDue = ai_Time_rec;
   gm_AddTime(&l->loanDue, l->loanDays * 24, 0, 0);
   l->loanDue.hour = 8;
   l->loanDue.min = 0;
@@ -3995,7 +3995,7 @@ void he_AllocKredit(AIJOB *e) {
   partner = gm_FindChar(l->loanPartner);
   if (owner->kind == 6 || owner->kind == 7) {
     cash = 0;
-    o = gm_Query(b->objList, 1, 0, ai_PlayerSlots[ai_OwnPlayer].moneyGood);
+    o = gm_Query(b->objList, 1, 0, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood);
     if (o != 0)
       cash = o->count;
     txt_Format(text, TXT_MN_KREDITE_NEHMER_EVENTS_GENOMMEN, partner->id, b,
@@ -4126,7 +4126,7 @@ void he_RunEvent24(AIJOB *e) {
         msg.to = e->ownerCh;
         msg.fromId = -1;
         msg.flags = 9;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.arg[0] = e->ownerCh;
         cm_SendLongMessage(&msg);
       }
@@ -4155,7 +4155,7 @@ void he_RunMasterExamNotice(AIJOB *ev) {
   struct SBBANK *bank;
   int left, group, text;
 
-  if (gm_CompareTime(&ai_Time, &ev->end) < 0)
+  if (gm_CompareTime(&ai_Time_rec, &ev->end) < 0)
     return;
   switch (ev->stage) {
   case 0:
@@ -4231,7 +4231,7 @@ void he_AllocMasterExamPass(AIJOB *e) {
   exam = he_FindEvent(2, 2, e->chr, 0, 0x25);
   if (exam != 0)
     exam->stage = -1;
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
 }
 /* 0x55ce60, the run handler of the passed master exam, event 0x26 (AIJOB.examPass*), on the player's own machine
    (ai_PlayerId is AIJOB.chr) while a game runs and once started; the first run notes the character's job and
@@ -4254,7 +4254,7 @@ void he_RunMasterExamPassed(AIJOB *e) {
 
   if (ai_PlayerId != e->chr || ai_GameState == 0)
     return;
-  if (gm_CompareTime(&e->start, &ai_Time) > 0)
+  if (gm_CompareTime(&e->start, &ai_Time_rec) > 0)
     return;
   if (x->examPassNewJob == 0) {
     c = gm_FindChar(e->ownerCh);
@@ -4277,8 +4277,8 @@ void he_RunMasterExamPassed(AIJOB *e) {
     group = gm_TitleGroup(x->examPassJob);
     left = gm_TitlesLeft(x->examPassJob) + 1;
     d2_SetForm(e->slot->win, 1);
-    io_PrintText(TXT_BERUF_URKUNDE, ai_PlayerSlots[ai_OwnPlayer].townName,
-                 &ai_Time, x->examPassNewJob + sexText,
+    io_PrintText(TXT_BERUF_URKUNDE, ai_PlayerSlotsArr[ai_OwnPlayer].townName,
+                 &ai_Time_rec, x->examPassNewJob + sexText,
                  (int)((float)((left - 1) * 0.5) + (group * 3 + 0x155a)),
                  group + 0x158a);
     cm_SendSetJob(c->netId, x->examPassNewJob);
@@ -4370,7 +4370,7 @@ void he_AllocEvent27(AIJOB *e) {
   b = gm_BuildQuery(1, 1, e->bldId);
   if (b != 0) {
     gm_BuildingSkill(b, 0x10, 1);
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0x18, 0, 0);
     e->end.min = 0;
   } else {
@@ -4395,9 +4395,9 @@ void he_RunEvent27(AIJOB *e) {
     b = gm_BuildQuery(1, 1, e->bldId);
     if (b != 0) {
       txt_Format(text, TXT_MN_GELDWECHSEL_GEBER_EVENTS,
-                 ai_PlayerSlots[p->payer].name, p->ev27Amount);
+                 ai_PlayerSlotsArr[p->payer].name, p->ev27Amount);
       he_ShowNews(ai_Chars[e->chr].netId, -1, text, 0, 0x5ff, (char *)0);
-      cm_SendExSellObject(b->id, -1, ai_PlayerSlots[p->payer].moneyGood,
+      cm_SendExSellObject(b->id, -1, ai_PlayerSlotsArr[p->payer].moneyGood,
                           p->ev27Amount, ai_OwnPlayer, 0);
     }
     he_FreeEvent(e);
@@ -4415,7 +4415,7 @@ void he_AllocHarvest(AIJOB *e) {
   G15PLANT *pl, *plants;
   AIOBJ *o;
 
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 0, 1);
   e->stage = 0;
   b = gm_BuildQuery(1, 1, e->harvestBld);
@@ -4494,7 +4494,7 @@ void he_RunHarvest(AIJOB *e) {
       return;
     if (d3_CurrentScene == init_BuildingSceneUniverse(b)) {
       struct VFSDIR *dir;
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       sprintf(name, "Ernten_start_%s", t->name);
       sprintf(path, "%slocations/%s/%s_%s.esc", evt_Path, bt->name, name,
               bt->name);
@@ -4508,14 +4508,14 @@ void he_RunHarvest(AIJOB *e) {
       }
     } else
       e->harvestSlot = -1;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0, 1);
     e->stage++;
     break;
   case 1:
     e->harvestSlot = -1;
     g = (&ai_Goods[pl->type]);
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, (int)(pl->state * g->workTime * 0.25), 0);
     e->stage++;
     return;
@@ -4524,7 +4524,7 @@ void he_RunHarvest(AIJOB *e) {
       evt_Stop(evt_FindById(e->harvestScript));
     if (d3_CurrentScene == init_BuildingSceneUniverse(b)) {
       struct VFSDIR *dir;
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       sprintf(name, "Ernten_end_%s", t->name);
       sprintf(path, "%slocations/%s/%s_%s.esc", evt_Path, bt->name, name,
               bt->name);
@@ -4537,7 +4537,7 @@ void he_RunHarvest(AIJOB *e) {
         e->harvestScript = sc->id;
       }
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 10, 0);
     e->stage++;
     return;
@@ -4565,7 +4565,7 @@ void he_RunHarvest(AIJOB *e) {
       m.to = ai_Chars[e->chr].netId;
       m.nIds = 1;
       m.fromId = b->id;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       m.arg[0] = b->id;
       m.reserved14 = 0;
       m.arg[3] = i;
@@ -4645,7 +4645,7 @@ void he_AllocEvent32(AIJOB *j) {
     }
   }
   j->dropSlot = -1;
-  j->end = ai_Time;
+  j->end = ai_Time_rec;
   gm_AddTime(&j->end, 0, 0, 1);
   p = gm_FindChar(j->ownerCh);
   if (p == 0) {
@@ -4878,7 +4878,7 @@ void he_RunWorkerTheft(AIJOB *e) {
 /* 0x55e5c0, the allocation handler of the event 0x38 (he_RunEvent38): the due clock is the game clock plus 4 hours */
 
 void he_AllocEvent38(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_AddTime(&ev->end, 4, 0, 0);
 }
 /* 0x55e600, the run handler of the event 0x38 (its alloc handler he_AllocEvent38 makes it due in 4 hours): stages -2 / -1
@@ -4937,7 +4937,7 @@ void he_RunEvent39(AIJOB *e) {
     return;
   }
   if (payer->kind != 6 && payer->kind != 7) {
-    if (gm_CompareTime(&e->end, &ai_Time) > 0)
+    if (gm_CompareTime(&e->end, &ai_Time_rec) > 0)
       return;
     e->stage = 2;
   }
@@ -4990,9 +4990,9 @@ void he_AllocRoutine(AIJOB *ev) {
 
   r->routineStep = 3;
   r->routineChrIdx = 0;
-  gm_ClockSeason(&ai_Time);
-  ev->end = ai_Time;
-  ev->start = ai_Time;
+  gm_ClockSeason(&ai_Time_rec);
+  ev->end = ai_Time_rec;
+  ev->start = ai_Time_rec;
   gm_SetTime(&ev->end, 6, 0xf, 0);
 }
 /* 0x55ea60, where the character `p` works: 1 with *bldId its current building's id and *contact the object to go
@@ -5058,7 +5058,7 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
   if (p->kind == 0xd || p->kind == 0xe)
     return 0;
   if (p->bld != 0) {
-    bt = &ai_BTypes[p->bld->type];
+    bt = &ai_BTypesPtr[p->bld->type];
     if (bt->kind == 4 || bt->kind == 0x10 || bt->kind == 0x13 ||
         bt->kind == 0x1d || bt->kind == 0x1e)
       return 0;
@@ -5187,7 +5187,7 @@ void he_RunRoutine(AIJOB *ev) {
   int count = 0;
   int season, i, n;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   switch (ev->stage) {
   case -2:
     he_FreeEvent(ev);
@@ -5217,7 +5217,7 @@ void he_RunRoutine(AIJOB *ev) {
               dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
             }
             if (dist < 7000.0f &&
-                (float)ai_Time.hour < gm_DayStartHours[season] - 1.0f) {
+                (float)ai_Time_rec.hour < gm_DayStartHours[season] - 1.0f) {
               cm_SendCharHalt(c->netId);
               cm_SendChrGotoBuilding(c->netId, bld, contact, 0, 0,
                                      "Go to work");
@@ -5235,10 +5235,10 @@ void he_RunRoutine(AIJOB *ev) {
       }
     }
     if (count != 0) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 5, 0);
     }
-    if ((float)ai_Time.hour >= gm_DayStartHours[season]) {
+    if ((float)ai_Time_rec.hour >= gm_DayStartHours[season]) {
       for (i = 0; i < 768; i++) {
         int bld, contact;
 
@@ -5254,14 +5254,14 @@ void he_RunRoutine(AIJOB *ev) {
           ai_Chars[i].flags1c8 |= 0x1000;
         }
       }
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_SetTime(&ev->end, (unsigned char)gm_DayEndHours[season], 0, 0);
       ev->stage = 1;
       r->routineChrIdx = 0;
     }
     return;
   case 1:
-    if ((ai_GameFlags & 0x80) != 0 || ai_Time.year != ev->start.year) {
+    if ((ai_GameFlags & 0x80) != 0 || ai_Time_rec.year != ev->start.year) {
       he_FreeEvent(ev);
       return;
     }
@@ -5278,7 +5278,7 @@ void he_RunRoutine(AIJOB *ev) {
 
       c = &ai_Chars[i];
       if ((c->title != 0 || c->jobId != 0) && c->bld != 0 && c->scene != 0) {
-        bt = &ai_BTypes[c->bld->type];
+        bt = &ai_BTypesPtr[c->bld->type];
         if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
@@ -5308,7 +5308,7 @@ void he_RunRoutine(AIJOB *ev) {
 
       c = &ai_Chars[i];
       if ((c->title != 0 || c->jobId != 0) && c->bld != 0 && c->scene != 0) {
-        bt = &ai_BTypes[c->bld->type];
+        bt = &ai_BTypesPtr[c->bld->type];
         if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
@@ -5332,17 +5332,17 @@ void he_RunRoutine(AIJOB *ev) {
       }
     }
     if (count != 0) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 5, 0);
     }
-    if ((float)ai_Time.hour > gm_DayEndHours[season] + 2.0f) {
+    if ((float)ai_Time_rec.hour > gm_DayEndHours[season] + 2.0f) {
       for (i = 0; i < 768; i++) {
         int bld, contact;
 
         if ((ai_Chars[i].title != 0 || ai_Chars[i].jobId != 0) &&
             ai_Chars[i].bld != 0 && ai_Chars[i].bld2 != 0 &&
             ai_Chars[i].scene != 0) {
-          bt = &ai_BTypes[ai_Chars[i].bld->type];
+          bt = &ai_BTypesPtr[ai_Chars[i].bld->type];
           if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
               he_FindFigurePlace(&ai_Chars[i], &bld, &contact, 0) != 0 &&
               (bld != ai_Chars[i].scene->group ||
@@ -5379,7 +5379,7 @@ void he_RunRoutine(AIJOB *ev) {
 /* 0x55fa20, the allocation handler of the market event 0x3b: the due clock is now, set to 5:00 (gm_SetTime); its copy at +0x60 is that 5:00 clock and the due clock moves one hour later (gm_AddTime (.., 1, 0, 0)) */
 
 void he_AllocMarket(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_SetTime(&ev->end, 5, 0, 0);
   ev->clock60 = ev->end;
   gm_AddTime(&ev->end, 1, 0, 0);
@@ -5412,14 +5412,14 @@ void he_RunMarketSupervisor(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  minutes = gm_MinutesBetween(&ev->clock60, &ai_Time);
-  if (ai_Time.hour > 20) {
+  minutes = gm_MinutesBetween(&ev->clock60, &ai_Time_rec);
+  if (ai_Time_rec.hour > 20) {
     he_FreeEvent(ev);
     return;
   }
   if (minutes == 0)
     return;
-  ev->clock60 = ai_Time;
+  ev->clock60 = ai_Time_rec;
   switch (ev->stage) {
   case 0:
     break;
@@ -5438,7 +5438,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
 
   for (i = 0; i < 0x55; i++) {
 
-    rec = &gm_StockBlocks[ai_OwnPlayer].goods[i];
+    rec = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
     if (rec->item == 0)
       continue;
     good = ai_Goods + rec->item;
@@ -5486,13 +5486,13 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       if (util_RandomF() > s.mean / (s.demand * 0.4f))
         s.mean = s.demand * 1.5f;
     }
-    if (util_Random(100) > 10 || ai_Time.hour == 12)
+    if (util_Random(100) > 10 || ai_Time_rec.hour == 12)
       s.price = gm_StockPrice(ai_OwnPlayer, i);
     cm_SendGoodsDelta(&s, ai_OwnPlayer);
   }
 
   for (i = 0; i < 0x55; i++) {
-    rec = &gm_StockBlocks[ai_OwnPlayer].goods[i];
+    rec = &gm_StockBlocks_abu7[ai_OwnPlayer].goods[i];
     if (rec->item == 0)
       continue;
     good = ai_Goods + rec->item;
@@ -5546,13 +5546,13 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       if (util_RandomF() > s.mean / (s.demand * 0.4f))
         s.mean = amount == 0 ? s.demand * 1.5f : s.demand * 1.2f;
     }
-    if (util_Random(100) > 10 || ai_Time.hour == 12)
+    if (util_Random(100) > 10 || ai_Time_rec.hour == 12)
       s.price = gm_StockPrice(ai_OwnPlayer, i);
     cm_SendGoodsDelta(&s, ai_OwnPlayer);
   }
 
   for (pl = 1; pl < 4; pl++) {
-    if (ai_PlayerSlots[pl].name[0] == 0)
+    if (ai_PlayerSlotsArr[pl].name[0] == 0)
       break;
     b = gm_FindPlayerBuilding(pl);
     if (b == 0)
@@ -5563,7 +5563,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
     for (i = 0; i < 0x55; i++) {
       int have;
 
-      s = gm_StockBlocks[pl].goods[i];
+      s = gm_StockBlocks_abu7[pl].goods[i];
       if (s.item == 0)
         continue;
       q = gm_Query(st->list, 1, 0, s.item);
@@ -5614,7 +5614,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       GMSTOCK s2;
       int have;
 
-      s2 = gm_StockBlocks[pl].goods[i];
+      s2 = gm_StockBlocks_abu7[pl].goods[i];
       if (s2.item == 0)
         continue;
       q = gm_Query(st->list, 1, 0, s2.item);
@@ -5641,8 +5641,8 @@ void he_RunMarketSupervisor(AIJOB *ev) {
       cm_SendGoodsDelta(&s2, pl);
     }
   }
-  if (ai_Time.hour < 22) {
-    ev->end = ai_Time;
+  if (ai_Time_rec.hour < 22) {
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 1, 0, 0);
     ev->stage = 0;
   } else
@@ -5669,7 +5669,7 @@ void he_AllocEvent3c(AIJOB *ev) {
   c = gm_FindChar(x->kidnapVictim);
   if (c != 0 && c->heldRounds != 0)
     ev->stage = -1;
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_AddTime(&ev->end, 0, 0, 1);
 }
 /* 0x560900, the run handler of the kidnap event 0x3c (AIJOB.kidnap*, its alloc handler he_AllocEvent3c; ai_CalcMeisterDiebe
@@ -5718,7 +5718,7 @@ void he_RunKidnap(AIJOB *ev) {
                                "Entf\374hren");
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0x1e, 0);
     ev->stage = 1;
     return;
@@ -5732,13 +5732,13 @@ void he_RunKidnap(AIJOB *ev) {
       if (ev->ids[k] != -1) {
         c = gm_FindChar(ev->ids[k]);
         if (c->scene != 0 && sv_IsAtDoor(c, b) == 0) {
-          ev->end = ai_Time;
+          ev->end = ai_Time_rec;
           gm_AddTime(&ev->end, 0, 10, 0);
           return;
         }
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = 2;
     return;
@@ -5826,7 +5826,7 @@ void he_RunKidnap(AIJOB *ev) {
         m.type = 0x3d;
         m.to = master->netId;
         m.fromId = b->id;
-        m.time = ai_Time;
+        m.time = ai_Time_rec;
         m.flags = 0x12;
         m.arg[0] = victim->netId;
         m.arg[1] = b->id;
@@ -5886,8 +5886,8 @@ void he_RunKidnap(AIJOB *ev) {
 void he_AllocRansom(AIJOB *ev) {
   AIJOB *x = ev;
 
-  ev->end = ai_Time;
-  x->ransomSince = ai_Time;
+  ev->end = ai_Time_rec;
+  x->ransomSince = ai_Time_rec;
 }
 
 struct AIBLD *gm_NearestBuilding(struct AIBLD *b, unsigned kind);
@@ -5983,7 +5983,7 @@ void he_RunRansom(AIJOB *ev) {
 
 void he_AllocEvent39_3e(AIJOB *e) {
 
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 1, util_Random(0x1e) - 0x14, 0);
 }
 /* 0x5614c0, the run handler of the ransom demand event 0x3e (AIJOB.ransomDemand*; he_RunRansom sends its message, alloc handler
@@ -6012,7 +6012,7 @@ void he_RunRansomDemand(AIJOB *ev) {
   }
   if (victim->kind != 6 && victim->kind != 7 &&
       (ev->stage == 0 || ev->stage == 2)) {
-    if (gm_CompareTime(&ev->end, &ai_Time) > 0)
+    if (gm_CompareTime(&ev->end, &ai_Time_rec) > 0)
       return;
     ev->stage = 2;
   }
@@ -6135,7 +6135,7 @@ void he_AllocBurglary(AIJOB *ev) {
       break;
     }
   }
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_AddTime(&ev->end, 0, 0, 1);
 }
 /* 0x561a20, the run handler of the burglary event 0x3f ("Einbruch", AIJOB.burglary*; its alloc handler he_AllocBurglary): the
@@ -6187,7 +6187,7 @@ void he_RunBurglary(AIJOB *ev) {
         cm_SendChrGotoBuilding(ev->ids[k], b->id, -1, 0, 1, "Einbruch");
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 4, 0);
     ev->stage = 1;
     return;
@@ -6200,12 +6200,12 @@ void he_RunBurglary(AIJOB *ev) {
     for (k = 0; k < 8; k++) {
       if (ev->ids[k] != -1 && (c = gm_FindChar(ev->ids[k])) != 0 &&
           c->scene != 0 && sv_IsAtDoor(c, b) == 0) {
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 4, 0);
         return;
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = 2;
     return;
@@ -6226,12 +6226,12 @@ void he_RunBurglary(AIJOB *ev) {
         x->burglaryWatch = patrol->id;
         x->burglaryGuardBld = patrol->patrolStart;
         ev->stage = 3;
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         return;
       }
     }
     ev->stage = 5;
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0xf, 0);
     return;
   case 3:
@@ -6491,7 +6491,7 @@ void he_RunBuildingSpying(AIJOB *ev) {
         sv_MoveToGroup(b, 0, c->id, ev);
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 10, 0);
     ev->stage = 1;
     return;
@@ -6529,13 +6529,13 @@ void he_RunBuildingSpying(AIJOB *ev) {
       }
       t = (float)((gm_BuildingRank(b) * 120.0) * (252.0f / (int)mean) / n);
       t = 2880.0f < t ? 2880.0f : t;
-      ev->start = ai_Time;
-      ev->end = ai_Time;
+      ev->start = ai_Time_rec;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, (int)t, 0);
       ev->stage = 2;
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 5, 0);
     return;
   case 2:
@@ -6594,7 +6594,7 @@ void he_RunBuildingSpying(AIJOB *ev) {
         know = 100;
       else if (know < 2)
         know = 2;
-      rec.when = ai_Time;
+      rec.when = ai_Time_rec;
       rec.bld = b->id;
       rec.goods = worth;
       rec.skill = gm_BuildingSkill(b, 7, 1);
@@ -6642,8 +6642,8 @@ void he_RunBuildingSpying(AIJOB *ev) {
 void he_AllocAmbush(AIJOB *ev) {
   AIJOB *x = ev;
 
-  ev->end = ai_Time;
-  x->ambushUntil = ai_Time;
+  ev->end = ai_Time_rec;
+  x->ambushUntil = ai_Time_rec;
   gm_AddTime(&x->ambushUntil, 0x30, 0, 0);
   gm_AddTime(&ev->end, 0, 0, 1);
 }
@@ -6699,7 +6699,7 @@ void he_RunAmbush(AIJOB *ev) {
         return;
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0x1e, 0);
     ev->stage++;
     return;
@@ -6811,16 +6811,16 @@ void he_RunAmbush(AIJOB *ev) {
         }
         party.fight.attackerBld = b->id;
         memcpy(party.fight.attackers, ev->ids, sizeof(ev->ids));
-        party.time = ai_Time;
+        party.time = ai_Time_rec;
         gm_AddTime(&party.time, 0, 0xf, 0);
         x->ambushPartySlot = cm_SendNewParty(&party);
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         ev->stage = 2;
         return;
       }
     }
-    if (gm_CompareTime(&ai_Time, &x->ambushUntil) < 0) {
-      ev->end = ai_Time;
+    if (gm_CompareTime(&ai_Time_rec, &x->ambushUntil) < 0) {
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, util_Random(5) + 10, 0);
       return;
     }
@@ -6835,17 +6835,17 @@ void he_RunAmbush(AIJOB *ev) {
       return;
     }
     x->ambushParty = *p;
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 1, 0);
     ev->stage = 3;
     return;
   case 3:
     if (cm_PartyById(x->ambushParty) != 0) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 5, 0);
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = -1;
     return;
@@ -6870,7 +6870,7 @@ void he_RunAmbush(AIJOB *ev) {
 /* 0x563980, the allocation handler of the events 0x31, 0x40, 0x49 and 0x75: the due clock is the game clock plus 1 second */
 
 void he_AllocDueInOne(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_AddTime(&ev->end, 0, 0, 1);
 }
 /* 0x5639c0, the run handler of the attack event 0x49 ("Angriff"; alloc handler he_AllocDueInOne): a gang (ids[]) from
@@ -6909,7 +6909,7 @@ void he_RunAttack(AIJOB *ev) {
         sv_MoveToGroup(b, 0, c->id, ev);
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 10, 0);
     ev->stage = 1;
     return;
@@ -6917,12 +6917,12 @@ void he_RunAttack(AIJOB *ev) {
     for (i = 0; i < 8; i++) {
       if (ev->ids[i] != -1 && (c = gm_FindChar(ev->ids[i]))->scene != 0 &&
           c->scene->actions != 0) {
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 10, 0);
         return;
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = 2;
     return;
@@ -6977,10 +6977,10 @@ void he_RunAttack(AIJOB *ev) {
         }
       }
       if (k != 0 && n != 0) {
-        party.time = ai_Time;
+        party.time = ai_Time_rec;
         gm_AddTime(&party.time, 0, 0x1e, 0);
         ev->raidSlot = cm_SendNewParty(&party);
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 0, 1);
         ev->stage = 3;
       } else {
@@ -6996,7 +6996,7 @@ void he_RunAttack(AIJOB *ev) {
                    b->owner, b, loot);
         he_MessageBoxQuickjump(ai_Chars[ev->chr].netId, -1, text, 0, 0x5f0,
                                b->id, -1, 0, (char *)0);
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 0, 1);
         ev->stage = 5;
       }
@@ -7022,17 +7022,17 @@ void he_RunAttack(AIJOB *ev) {
     if (cm_GetSlotState(ev->raidSlot) == 0)
       return;
     ev->raidParty = ((G28REC *)cm_GetSlotValue(ev->raidSlot))->id;
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 1, 0);
     ev->stage = 4;
     return;
   case 4:
     if (cm_PartyById(ev->raidParty) != 0) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 5, 0);
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = 5;
     return;
@@ -7075,7 +7075,7 @@ void he_AllocFire(AIJOB *ev) {
   int i;
 
   for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
-    t = &ai_BTypes[b->type];
+    t = &ai_BTypesPtr[b->type];
     if (gm_IsHomeType(b) == 0 && gm_IsType10(b) == 0 && b->object != 0 &&
         t->kind != 3)
       list[n++] = b;
@@ -7098,12 +7098,12 @@ void he_AllocFire(AIJOB *ev) {
       x->fireBlds[k++] = b->id;
   }
   x->fireCenter = c->id;
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   if (ev->end.hour > 20) {
     ev->end.hour = util_Random(10) + 8;
     ev->end.year++;
   }
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   if (ev->end.hour < 7)
     ev->end.hour = util_Random(10) + 8;
 }
@@ -7149,7 +7149,7 @@ void he_RunFire(AIJOB *ev) {
       x->fireCenter = nearest->id;
     else
       x->fireCenter = -1;
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     ev->stage++;
     return;
   case 2:
@@ -7163,7 +7163,7 @@ void he_RunFire(AIJOB *ev) {
           m.type = 0x4f;
           m.to = ai_Chars[ev->chr].netId;
           m.fromId = c->id;
-          m.time = ai_Time;
+          m.time = ai_Time_rec;
           m.flags = 2;
           m.arg[0] = c->id;
           m.arg[1] = 0x19;
@@ -7172,7 +7172,7 @@ void he_RunFire(AIJOB *ev) {
           cm_SendLongMessage(&m);
         }
       }
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 10, 0);
       ev->stage = 1;
       return;
@@ -7182,7 +7182,7 @@ void he_RunFire(AIJOB *ev) {
   case 3:
     for (e = he_FindEvent(1, 0, 0x4f); e != 0; e = he_NextEvent()) {
       if (e->burnFire == ev->id) {
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 10, 0);
         return;
       }
@@ -7209,8 +7209,8 @@ void he_AllocBurn(AIJOB *ev) {
       scale; /* a float: the original keeps the 1.0f a load (fld dword [1.0f]) joined with the distance */
 
   memset(x->burnHelpers, -1, sizeof x->burnHelpers);
-  ev->end = ai_Time;
-  ev->clock60 = ai_Time;
+  ev->end = ai_Time_rec;
+  ev->clock60 = ai_Time_rec;
   x->burnState = 0;
   b = gm_BuildQuery(1, 1, x->burnBld);
   if (b == 0) {
@@ -7319,15 +7319,15 @@ void he_RunBurn(AIJOB *ev) {
         ev->exSlot = cm_SendExSetHE(-1, ev);
         return;
       }
-      ev->end = ai_Time;
-      ev->clock60 = ai_Time;
+      ev->end = ai_Time_rec;
+      ev->clock60 = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 4, 0);
       d3if_SelectScene(scene, 1);
     } else {
       ev->stage++;
     }
     if (b == 0)
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
     if ((ev->opts & 2) != 0 && x->burnState == 1) {
       k = 0;
       n = gm_NearestBuilding(b, 3);
@@ -7360,7 +7360,7 @@ void he_RunBurn(AIJOB *ev) {
       D3VECTOR4 p;
 
       f = 1.0f;
-      f6 = gm_FixedWorkMinutesBetween(&ev->clock60, &ai_Time) * 0.16666667f;
+      f6 = gm_FixedWorkMinutesBetween(&ev->clock60, &ai_Time_rec) * 0.16666667f;
       dmg = (int)(f6 + f6);
       if (d3t_Rain != 0) {
         r = d3t_Rain->count * 0.002;
@@ -7381,8 +7381,8 @@ void he_RunBurn(AIJOB *ev) {
           x->burnVoiceAt = tb_Calls;
         }
       }
-      ev->end = ai_Time;
-      ev->clock60 = ai_Time;
+      ev->end = ai_Time_rec;
+      ev->clock60 = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 4, 0);
       if (x->burnState < 3)
         ev->stage = 0;
@@ -7470,7 +7470,7 @@ void he_AllocStorm(AIJOB *ev) {
   }
   ev->stormW100 = 0;
   ev->stormW104 = 0;
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
 }
 /* 0x565410, the run handler of the storm event (type 0x50, its alloc handler 0x5652b0): state 0 writes the storm forecast into
    sv_Weather for the three hours after now (clouds 1000, storm 3) and runs again two hours ahead; state 1 damages the stock of
@@ -7482,11 +7482,11 @@ void he_RunStormEvent(AIJOB *e) {
 
   switch (e->stage) {
   case 0:
-    for (i = ai_Time.hour + 1; i < ai_Time.hour + 4; i++) {
+    for (i = ai_Time_rec.hour + 1; i < ai_Time_rec.hour + 4; i++) {
       sv_Weather.clouds[i] = 1000;
       sv_Weather.storm[i] = 3;
     }
-    e->end.hour = ai_Time.hour + 2;
+    e->end.hour = ai_Time_rec.hour + 2;
     e->end.min = 0;
     e->stage = e->stage + 1;
     return;
@@ -7532,10 +7532,10 @@ void he_AllocHealing(AIJOB *ev) {
     f = gm_FindObjectInst(x->healRoom);
   sv_MoveToGroup(b, f, c->id, ev);
   x->healAmount = 200;
-  x->healEnd = ai_Time;
-  ev->start = ai_Time;
-  ev->end = ai_Time;
-  ev->clock60 = ai_Time;
+  x->healEnd = ai_Time_rec;
+  ev->start = ai_Time_rec;
+  ev->end = ai_Time_rec;
+  ev->clock60 = ai_Time_rec;
   gm_AddTime(&x->healEnd, 0, 400, 0);
 }
 
@@ -7562,18 +7562,18 @@ void he_RunHealing(AIJOB *ev) {
       he_FreeEvent(ev);
       return;
     }
-    d = gm_MinutesBetween(&ev->clock60, &ai_Time);
+    d = gm_MinutesBetween(&ev->clock60, &ai_Time_rec);
     step = 5.0f * ((float)d * 0.1f);
     v = gm_HealthRatio(c) * 100.0;
     if (x->healAmount > 0 && step + v < 100.0f) {
       gm_AddHealth(c->id, (int)step);
       x->healAmount = (int)((double)x->healAmount - step);
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 10, 0);
     } else {
       ev->stage++;
     }
-    ev->clock60 = ai_Time;
+    ev->clock60 = ai_Time_rec;
     return;
   case 1:
     c = gm_FindChar(x->healCharId);
@@ -7613,7 +7613,7 @@ void he_AllocNewWorker(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   if (t->kind != 2) {
     for (i = 5; i >= 0; i--) {
       if (t->jobs[i] != 0) {
@@ -7627,7 +7627,7 @@ void he_AllocNewWorker(AIJOB *ev) {
     w->newWorkerSlot = cm_SendCreateCharacter(2, -1, -1, util_Random(5) + 0x16,
                                               -1, title, 0, 2);
   }
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
 }
 /* 0x565940, the run handler of the new-worker event 0x6e: when the hire message's slot (0xac) is done, its value (the new worker) and the building (0xb4) are taken; the building's master (0x25, a character index) gets the ownership message 0x38 and the worker the reward (0x4c47e0 with gm_PlayerFactor (0xbb8, ai_OwnPlayer)); with a share (0xbc) the master (kinds 6 / 7 get the news 0x17e6) also gets it and the worker is sent to its place ("InitBetrieb"); the record is always freed, stages -1 / -2 free it */
 
@@ -7687,7 +7687,7 @@ void he_AllocDiePlayer(AIJOB *ev) {
     return;
   }
   p->health = 0;
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
 }
 /* 0x565b60, the run handler of the player's death event 0x71 (its alloc handler he_AllocDiePlayer): stage 0 stops
    his figure's follow script (0x4284a0 / 0x429e90) and moves him out of his group; stage 1 waits until that script
@@ -7731,7 +7731,7 @@ void he_RunDiePlayer(AIJOB *ev) {
         a = ch_AddAction(p->scene, 0x36, 1);
         strcpy(a->u.name, "bewegung/zu_boden_sinken");
       }
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 1, 0, 0);
       ev->stage++;
       return;
@@ -7809,7 +7809,7 @@ void he_RunKillPlayer(AIJOB *ev) {
     return;
   }
   if (p->partyId != -1 && ev->stage != 6) {
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 5, 0);
     return;
   }
@@ -7847,7 +7847,7 @@ void he_RunKillPlayer(AIJOB *ev) {
       if (a != 0)
         strcpy(a->u.name, "bewegung/zu_boden_sinken");
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0x1e, 0);
     ev->stage++;
     if ((ev->opts & 4) != 0)
@@ -7862,7 +7862,7 @@ void he_RunKillPlayer(AIJOB *ev) {
     memset(&m, 0, sizeof(m));
     m.kind = 8;
     m.flags = 0xa0;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 0, 0x1e, 0);
     id = p->netId;
     m.thing = -1;
@@ -7898,11 +7898,11 @@ void he_RunKillPlayer(AIJOB *ev) {
     if (r == 0)
       return;
     if (r == 2) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       ev->stage = 4;
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     x->killParty = ((G28REC *)cm_GetSlotValue(x->killSlot))
                        ->id; /* the slot's value: the new party */
     gm_AddTime(&ev->end, 2, 0, 0);
@@ -7916,11 +7916,11 @@ void he_RunKillPlayer(AIJOB *ev) {
     if (cm_PartyById(x->killParty) == 0) {
       x->killSlot = -1;
       x->killParty = -1;
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       ev->stage = 4;
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 2, 0, 0);
     return;
   case -2:
@@ -7936,10 +7936,10 @@ void he_RunKillPlayer(AIJOB *ev) {
 void he_AllocNightWatch(AIJOB *ev) {
   AIJOB *x = ev;
 
-  ev->end = ai_Time;
-  ev->start = ai_Time;
+  ev->end = ai_Time_rec;
+  ev->start = ai_Time_rec;
   x->nightWatchSpeaker = util_Random(5) - 5;
-  ev->end.hour = (unsigned short)gm_DayStartHours[gm_ClockSeason(&ai_Time)];
+  ev->end.hour = (unsigned short)gm_DayStartHours[gm_ClockSeason(&ai_Time_rec)];
   ev->end.min = 0;
 }
 /* 0x566370, the run handler of the night watchman event 0x73 (AIJOB.nightWatch*): freed once the year changed since its
@@ -7950,21 +7950,21 @@ void he_AllocNightWatch(AIJOB *ev) {
    saying); the next run at the evening hour. Stage 1 the same for the evening hour (19 / 20 / autumn 20 / 21, the
    evening saying); the next run at 22:30. Stage 2 at 22:30 .. 22:49 rings the bell and (switch byte 1, random(10) > 7)
    "_NACHTWAECHTER_NACHTS_ENDE", then frees the record. A stage still waiting sets its due clock to now and adds a
-   second to the game clock ai_Time (gm_AddTime on ai_Time, not on the due clock) */
+   second to the game clock ai_Time_rec (gm_AddTime on ai_Time_rec, not on the due clock) */
 void he_RunNightWatch(AIJOB *ev) {
   AIJOB *x = ev;
   int season;
 
-  if (ai_Time.year != ev->start.year) {
+  if (ai_Time_rec.year != ev->start.year) {
     he_FreeEvent(ev);
     return;
   }
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   switch (ev->stage) {
   case 0:
-    if (!(ai_Time.hour >= gm_DayStartHours[season] &&
-          ai_Time.hour < gm_DayStartHours[season] + 1.0f)) {
-      ev->end = ai_Time;
+    if (!(ai_Time_rec.hour >= gm_DayStartHours[season] &&
+          ai_Time_rec.hour < gm_DayStartHours[season] + 1.0f)) {
+      ev->end = ai_Time_rec;
       break;
     }
     if (ai_GameState != 0)
@@ -7991,15 +7991,15 @@ void he_RunNightWatch(AIJOB *ev) {
         snd_QueueVoice(x->nightWatchSpeaker, 0,
                        "_NACHTWAECHTER_MORGENS_SPRUECHE", -1, 0x3e8);
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     ev->end.hour = (unsigned short)gm_DayEndHours[season];
     ev->end.min = 0;
     ev->stage++;
     return;
   case 1:
-    if (!(ai_Time.hour >= gm_DayEndHours[season] &&
-          ai_Time.hour < gm_DayEndHours[season] + 1.0f)) {
-      ev->end = ai_Time;
+    if (!(ai_Time_rec.hour >= gm_DayEndHours[season] &&
+          ai_Time_rec.hour < gm_DayEndHours[season] + 1.0f)) {
+      ev->end = ai_Time_rec;
       break;
     }
     if (ai_GameState != 0)
@@ -8026,14 +8026,14 @@ void he_RunNightWatch(AIJOB *ev) {
         snd_QueueVoice(x->nightWatchSpeaker, 0,
                        "_NACHTWAECHTER_ABENDS_SPRUECHE", -1, 0x3e8);
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     ev->end.hour = 0x16;
     ev->end.min = 0x1e;
     ev->stage++;
     return;
   case 2:
-    if (ai_Time.hour < 0x16 || ai_Time.min < 0x1e || ai_Time.min >= 0x32) {
-      ev->end = ai_Time;
+    if (ai_Time_rec.hour < 0x16 || ai_Time_rec.min < 0x1e || ai_Time_rec.min >= 0x32) {
+      ev->end = ai_Time_rec;
       break;
     }
     if (ai_GameState != 0) {
@@ -8051,7 +8051,7 @@ void he_RunNightWatch(AIJOB *ev) {
   default:
     return;
   }
-  gm_AddTime(&ai_Time, 0, 0, 1);
+  gm_AddTime(&ai_Time_rec, 0, 0, 1);
 }
 /* 0x566830, the run handler of the robbery event 0x75 ("Raubzug", AIJOB.robbery*; alloc handler he_AllocDueInOne), the
    burglary's twin (he_RunBurglary): the gang is AIJOB.ids. Stage 0 sends the gang to the target ("Raubzug"; no
@@ -8097,7 +8097,7 @@ void he_RunRobbery(AIJOB *ev) {
         cm_SendChrGotoBuilding(ev->ids[k], b->id, -1, 0, 1, "Raubzug");
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 4, 0);
     ev->stage = 1;
     return;
@@ -8107,12 +8107,12 @@ void he_RunRobbery(AIJOB *ev) {
     for (k = 0; k < 8; k++) {
       if (ev->ids[k] != -1 && (c = gm_FindChar(ev->ids[k])) != 0 &&
           c->scene != 0 && sv_IsAtDoor(c, b) == 0) {
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 4, 0);
         return;
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0, 1);
     ev->stage = 2;
     return;
@@ -8133,7 +8133,7 @@ void he_RunRobbery(AIJOB *ev) {
         x->robberyWatch = patrol->id;
         x->robberyGuardBld = patrol->patrolStart;
         ev->stage = 3;
-        ev->end = ai_Time;
+        ev->end = ai_Time_rec;
         return;
       }
     }
@@ -8146,7 +8146,7 @@ void he_RunRobbery(AIJOB *ev) {
       }
     }
     ev->stage = 5;
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 0, 0xf, 0);
     return;
   case 3:
@@ -8343,7 +8343,7 @@ void he_RunRobbery(AIJOB *ev) {
    20 minutes */
 
 void he_AllocTitleDue(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   gm_AddTime(&ev->end, 0, 0x14, 0);
 }
 
@@ -8360,7 +8360,7 @@ void he_RunTitleDue(AIJOB *ev) {
   switch (ev->stage) {
   case 0:
     if ((ai_Chars[ev->chr].flags1c8 & 0x80000000) != 0) {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 4, 0, 0);
       return;
     }
@@ -8373,10 +8373,10 @@ void he_RunTitleDue(AIJOB *ev) {
       m.arg[0] = m.to = ai_Chars[ev->chr].netId;
       cm_SendLongMessage(&m);
       ai_Chars[ev->chr].flags1c8 |= 0x80000000;
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 4, 0, 0);
     } else {
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, 0, 0x14, 0);
     }
     return;
@@ -8386,7 +8386,7 @@ void he_RunTitleDue(AIJOB *ev) {
     return;
   }
 }
-/* 0x567810, "he_OpenHelpEvents": reads the tutorial hint script "<game path>\tutorial\<name>.ini" into he_Hints
+/* 0x567810, "he_OpenHelpEvents": reads the tutorial hint script "<game path>\tutorial\<name>.ini" into he_Hints_arr
    (cleared first): per line not containing "//" the ':' separated fields are the text label (txt_FindKey; an unknown
    label: the message "he_OpenHelpEvents(): invalid textlabel:%s", built and not shown), the due day, hour and minute;
    the reading stops at the end of the file or past the table's end; an unopenable file gives the message box
@@ -8402,7 +8402,7 @@ void he_OpenHelpEvents(char *name) {
 
   sprintf(path, "%s\\tutorial\\%s.ini", main_GamePath, name);
   for (i = 0; i < 0x200; i++)
-    ((int *)he_Hints)[i] = 0;
+    ((int *)he_Hints_arr)[i] = 0;
   f = fopen(path, "rt");
   if (f == 0) {
     MessageBoxA(0, "he_OpenHelpEvents(): Could not open help-definition!",
@@ -8418,15 +8418,15 @@ void he_OpenHelpEvents(char *name) {
       for (t = strtok(line, sep); t != 0; t = strtok(0, sep)) {
         if (k == 0) {
           strcpy(label, t);
-          he_Hints[n].text = txt_FindKey(label);
-          if (he_Hints[n].text == -1)
+          he_Hints_arr[n].text = txt_FindKey(label);
+          if (he_Hints_arr[n].text == -1)
             sprintf(msg, "he_OpenHelpEvents(): invalid textlabel:%s", label);
         } else if (k == 1) {
-          he_Hints[n].year = atoi(t);
+          he_Hints_arr[n].year = atoi(t);
         } else if (k == 2) {
-          he_Hints[n].hourW = atoi(t);
+          he_Hints_arr[n].hourW = atoi(t);
         } else if (k == 3) {
-          he_Hints[n].min = atoi(t);
+          he_Hints_arr[n].min = atoi(t);
         }
         k++;
       }
@@ -8459,12 +8459,12 @@ void he_AllocHint(AIJOB *ev) {
     he_OpenHelpEvents("help_events_wirt");
   else if (k == 0xb)
     he_OpenHelpEvents("help_events_dieb");
-  ev->end = ai_Time;
-  ev->end.year = he_Hints[0].year;
-  ev->end.hour = he_Hints[0].hour;
-  ev->end.min = he_Hints[0].min;
+  ev->end = ai_Time_rec;
+  ev->end.year = he_Hints_arr[0].year;
+  ev->end.hour = he_Hints_arr[0].hour;
+  ev->end.min = he_Hints_arr[0].min;
 }
-/* 0x567a80, the run handler of the tutorial hint event 0x83: state 0 shows the he_Hints entry of the event's index (its text id through he_ShowNews to the local player, when the hint option ai_GamePanel.byte[1] is on), steps to the next entry and sets the next run to that entry's due clock; an empty entry ends (state 1); stages -1 / -2 free the record */
+/* 0x567a80, the run handler of the tutorial hint event 0x83: state 0 shows the he_Hints_arr entry of the event's index (its text id through he_ShowNews to the local player, when the hint option ai_GamePanel.byte[1] is on), steps to the next entry and sets the next run to that entry's due clock; an empty entry ends (state 1); stages -1 / -2 free the record */
 
 void he_RunHint(AIJOB *ev) {
   AIJOB *h = ev;
@@ -8476,36 +8476,36 @@ void he_RunHint(AIJOB *ev) {
   if (st >= 0) {
     if (st != 0)
       return;
-    v = he_Hints[h->hintEntry].text;
+    v = he_Hints_arr[h->hintEntry].text;
     if (v != 0 && v != -1 && ai_GamePanel.byte[1] != 0)
       he_ShowNews(ai_Chars[ai_PlayerId].netId, -1, txt_Ptrs[v], 0x40, 0x5f9, 0);
     h->hintEntry++;
-    if (he_Hints[h->hintEntry].text == 0) {
+    if (he_Hints_arr[h->hintEntry].text == 0) {
       ev->stage = 1;
       return;
     }
-    ev->end = ai_Time;
-    ev->end.year = he_Hints[h->hintEntry].year;
-    ev->end.hour = he_Hints[h->hintEntry].hour;
-    ev->end.min = he_Hints[h->hintEntry].min;
+    ev->end = ai_Time_rec;
+    ev->end.year = he_Hints_arr[h->hintEntry].year;
+    ev->end.hour = he_Hints_arr[h->hintEntry].hour;
+    ev->end.min = he_Hints_arr[h->hintEntry].min;
     return;
   }
   he_FreeEvent(ev);
 }
 /* 0x567b80, the allocation handler of the tips event 0x84 (he_RunTip): the first run is today, 4 days later when a
-   tutorial hint event 0x83 exists; at 8:00; gm_Shuffled fills the tip order table he_TipOrder */
+   tutorial hint event 0x83 exists; at 8:00; gm_Shuffled fills the tip order table he_TipOrder_gzu2 */
 
 void he_AllocTip(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   if (he_FindEvent(1, 0, 0x83) != 0)
-    ev->end.year = ai_Time.year + 4;
+    ev->end.year = ai_Time_rec.year + 4;
   else
-    ev->end.year = ai_Time.year;
+    ev->end.year = ai_Time_rec.year;
   ev->end.hour = 8;
   ev->end.min = 0;
-  gm_Shuffled(0x1a, he_TipOrder);
+  gm_Shuffled(0x1a, he_TipOrder_gzu2);
 }
-/* 0x567c00, the run handler of the tips event 0x84: state 0 shows the next of the 27 tip texts (TXT_HINTS_D[he_TipOrder[entry]]) to the local player while the tips option ai_GamePanel.byte[3] is on, steps the entry and sets the next run to random(4) + 8 units; with the tips off it runs again in 1 unit; stages -1 / -2 free the record */
+/* 0x567c00, the run handler of the tips event 0x84: state 0 shows the next of the 27 tip texts (TXT_HINTS_D[he_TipOrder_gzu2[entry]]) to the local player while the tips option ai_GamePanel.byte[3] is on, steps the entry and sets the next run to random(4) + 8 units; with the tips off it runs again in 1 unit; stages -1 / -2 free the record */
 
 void he_RunTip(AIJOB *ev) {
   AIJOB *t = ev;
@@ -8519,16 +8519,16 @@ void he_RunTip(AIJOB *ev) {
       return;
     if (ai_GamePanel.byte[3] != 0) {
       he_ShowNews(ai_Chars[ai_PlayerId].netId, -1,
-                  txt_Ptrs[TXT_HINTS_D + he_TipOrder[t->tipEntry]], 0, 0x5f9,
+                  txt_Ptrs[TXT_HINTS_D + he_TipOrder_gzu2[t->tipEntry]], 0, 0x5f9,
                   0);
       t->tipEntry++;
       if (t->tipEntry > 0x1a)
         ev->stage = 1;
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       gm_AddTime(&ev->end, util_Random(4) + 8, 0, 0);
       return;
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     gm_AddTime(&ev->end, 1, 0, 0);
     return;
   }
@@ -8538,7 +8538,7 @@ void he_RunTip(AIJOB *ev) {
    clock is today at 7:00 */
 
 void he_AllocTutorialBuildingTour(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   ev->end.hour = 7;
   ev->end.min = 0;
 }
@@ -8567,7 +8567,7 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
     ev->stage++;
     return;
   case 1:
-    if (ai_Time.hour >= 22) {
+    if (ai_Time_rec.hour >= 22) {
       ev->stage++;
       return;
     }
@@ -8589,7 +8589,7 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
         sv_SelectPanelObject(pick, -1, ch_EmptyName);
       }
     }
-    ev->end = ai_Time;
+    ev->end = ai_Time_rec;
     ev->end.hour += util_Random(2);
     ev->end.min = util_Random(0x3c);
     return;
@@ -8605,10 +8605,10 @@ void he_RunTutorialBuildingTour(AIJOB *ev) {
   }
 }
 /* 0x567f00, the allocation handler of the guard patrol event 0xa6 (he_RunPatrolEvent): its first run is today
-   at 6:00 (end = ai_Time, then hour 6 and min 0) and its sound slot exSlot -1 */
+   at 6:00 (end = ai_Time_rec, then hour 6 and min 0) and its sound slot exSlot -1 */
 
 void he_AllocPatrolEvent(AIJOB *ev) {
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
   ev->exSlot = -1;
   ev->end.hour = 6;
   ev->end.min = 0;
@@ -8639,7 +8639,7 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     m.fromId = m.to = owner->netId;
     m.type = 0x10;
     m.flags = 1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     gm_AddTime(&m.time, 0, 0, 10);
     m.car = c->objId;
     m.dst[0] = 5;
@@ -8689,7 +8689,7 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     m.fromId = -1;
     m.to = owner->netId;
     m.flags = 2;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.car = c->objId;
     m.n = bld->id;
     m.ch = at->id;
@@ -8738,7 +8738,7 @@ void he_RunPatrolEvent(AIJOB *e) {
           g->patrolOn != 0)
         he_PatrolStep(e, g);
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 0, 0xf, 0);
     return;
   }
@@ -8872,6 +8872,6 @@ int he_RegisterEventTypes02(void) {
     return 1;
   if (he_SetEventHandlers(166, he_AllocPatrolEvent, he_RunPatrolEvent) != 0)
     return 1;
-  gm_Shuffled(0x1a, he_TipOrder);
+  gm_Shuffled(0x1a, he_TipOrder_gzu2);
   return 0;
 }

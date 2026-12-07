@@ -47,7 +47,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern GAPDATA full_data_602568[];
 extern int ai_EspionageAmountCB(struct AICHAR *ch, int unused);
@@ -1490,7 +1490,7 @@ unsigned int ai_FillWeddingTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
   }
   for (ev = he_FindEvent(1, 0, 0x2c); ev != 0; ev = he_NextEvent()) {
     mine = 0;
-    if (ev->offerAt.clock.year - ai_Time.year > soonest)
+    if (ev->offerAt.clock.year - ai_Time_rec.year > soonest)
       continue;
     guests[0] = gm_FindChar(ev->offerWho[0]);
     if (guests[0] == 0)
@@ -1530,7 +1530,7 @@ unsigned int ai_FillWeddingTab(AICHAR *me, unsigned int max, LCAMOUNTROW *rows,
     }
     if (!mine)
       continue;
-    soonest = ev->offerAt.clock.year - ai_Time.year;
+    soonest = ev->offerAt.clock.year - ai_Time_rec.year;
     for (j = 0, k = 0; j < 6 && j < max; j++) {
       if (guests[j] != 0) {
         rows[k].rec = guests[j];
@@ -2904,7 +2904,7 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
   checks[1] = -1;
   checks[2] = -1;
   checks[3] = -1;
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   if (type->kind != 5) {
     on = (set.flags >> 1) & 1;
     text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_PERSONAL, 0, charId,
@@ -3035,7 +3035,7 @@ void ai_MasterHireWindow(AIBLD *bld, int mode) {
           msg.flags = 1;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = bld->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.hireMaster = 1;
           if (gm_IsHomeType(bld) != 0)
             msg.hireMasterRoom = -1;
@@ -3044,7 +3044,7 @@ void ai_MasterHireWindow(AIBLD *bld, int mode) {
           msg.hireTitle = 0;
           cm_SendLongMessage(&msg);
           txt_Format(text, TXT_MN_MEISTERBRIEF_INFORMATION_INSERAT_RUECKMELDUNG,
-                     ai_BTypes[bld->type].jobs[0] + TXT_BERUFE_MAENNLICH);
+                     ai_BTypesPtr[bld->type].jobs[0] + TXT_BERUFE_MAENNLICH);
           d2_ClearInput();
           sv_MessageBox((intptr_t)text, 0);
         }
@@ -3291,7 +3291,7 @@ void ai_MasterLetterWindow(AIBLD *bld) {
   if (bld == 0 || ai_PlayerId != bld->owner)
     return;
   me = &ai_Chars[ai_PlayerId];
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   master = gm_FindCharacterByMaster(bld);
   if (type->kind == 5 || type->kind == 9) {
     mode = 0x40;
@@ -3486,7 +3486,7 @@ int ai_PassesBuildingFilter(AICHAR *me, AMOUNTCFG *cfg, AIBLD *bld) {
   match = 0;
   ownerOk = 0;
   listed = 1;
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   mask = cfg->classMask[1];
   lo = 0;
   hi = 0;
@@ -3564,7 +3564,7 @@ int ai_PassesMapPickFilter(AICHAR *me, AMOUNTCFG *cfg, AIBLD *bld) {
     return 0;
   if (cfg->classMask[0] == 0 && cfg->kind == 0)
     return 1;
-  type = &ai_BTypes[bld->type];
+  type = &ai_BTypesPtr[bld->type];
   lo = 0;
   hi = 0;
   if (type->kind > 0x1f)
@@ -3674,7 +3674,7 @@ AICHAR *ai_PickBuildingChar(AIBLD *bld, AMOUNTCFG *cfg, char *caption,
     rows[n++].id = bld->masterId;
   if (bld->owner != 0xffff && bld->masterId != bld->owner)
     rows[n++].id = bld->owner;
-  bt = &ai_BTypes[bld->type];
+  bt = &ai_BTypesPtr[bld->type];
   if (bt->kind == 1 || bt->kind == 2) {
     for (i = 0; i < 768; i++) {
       if (n >= 16)
@@ -4362,7 +4362,7 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     }
   }
   io_PrintText((intptr_t)"$5<$R%s $0<$3>$L%s$A$0>", TXT_RELIGION + 2,
-               (ai_Time.year < 0x75 ? TXT_RELIGION : TXT_RELIGION_1517) +
+               (ai_Time_rec.year < 0x75 ? TXT_RELIGION : TXT_RELIGION_1517) +
                    chr->faith);
   io_PrintText((intptr_t)"$5<$R%s$0<",
                TXT_SPIELERINFO_OPTIONSZEILE_LINKS_OBEN_1 + 6);
@@ -4772,7 +4772,7 @@ int ai_CourtshipConfirm(AICHAR *ch) {
         msg.type = 0x41;
         msg.flags = 2;
         msg.to = ai_Chars[ai_PlayerId].netId;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.arg[1] = ch->netId;
         msg.fromId = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = ai_Chars[ai_PlayerId].netId;
@@ -4912,7 +4912,7 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
       msg.flags = 2;
       msg.to = ch->netId;
       msg.fromId = ch->netId;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.arg[0] = ch->netId;
       msg.arg[1] = p->netId;
       cm_SendLongMessage(&msg);
@@ -4992,7 +4992,7 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
                      r + TXT_PA_WERBUNG_EVENT_WERBUNG_KOMMENTAR_GESCHENK);
           ev->pairRound += rounds;
           if (ev->pairRound >= ev->pairRounds) {
-            ev->end = ai_Time;
+            ev->end = ai_Time_rec;
             gm_AddTime(&ev->end, 0, 1, 0);
           }
           ev->pairDrawn = 0;
@@ -5015,7 +5015,7 @@ int ai_CourtshipWindow(AICHAR *ch, ORDMSG *m) {
   return 2;
 }
 /* 0x5c72d0, the rating chart of the statistics window (ai_DrawStatisticsCharts, its flag 1; 393 B): the top value is the
-   first of the thresholds 500 .. 20000 above the highest of the rounds' rating bases (ord_StatisticsHistory[].base)
+   first of the thresholds 500 .. 20000 above the highest of the rounds' rating bases (ord_StatisticsHistory_arr[].base)
    and the running ai_RatingBase (else that value); the rounds' bases are drawn as grey (0x33) line segments, scale
    = (width - 0x69) / 16 apart from x 0x2d, y from height - 0x16 up by (height - 0x1e) / top per unit, the last one
    to the running ai_RatingBase. The current statistics stats (by value) are not read. Returns the top value */
@@ -5041,8 +5041,8 @@ int ai_PlotRatingBaseChart(ORDSTATS stats, int width, int height) {
   limits[7] = 20000;
   limits[8] = 50000;
   for (i = 0; i < 16; i++) {
-    if (ord_StatisticsHistory[i].base > top)
-      top = ord_StatisticsHistory[i].base;
+    if (ord_StatisticsHistory_arr[i].base > top)
+      top = ord_StatisticsHistory_arr[i].base;
   }
   top = (int)max(ai_RatingBase, (float)top);
   for (i = 0; i < 8; i++) {
@@ -5055,20 +5055,20 @@ int ai_PlotRatingBaseChart(ORDSTATS stats, int width, int height) {
   bottom = (float)(height - 0x16);
   x = 0x2d;
   for (i = 0; i < 15; i++) {
-    d2_PlotLine(x, (int)(bottom - ord_StatisticsHistory[i].base * unit),
+    d2_PlotLine(x, (int)(bottom - ord_StatisticsHistory_arr[i].base * unit),
                 x + scale,
-                (int)(bottom - ord_StatisticsHistory[i + 1].base * unit), 0x33,
+                (int)(bottom - ord_StatisticsHistory_arr[i + 1].base * unit), 0x33,
                 0x33, 0x33);
     x += scale;
   }
   d2_PlotLine(0x2d + scale * 15,
-              (int)(bottom - ord_StatisticsHistory[15].base * unit),
+              (int)(bottom - ord_StatisticsHistory_arr[15].base * unit),
               0x2d + scale * 16, (int)(bottom - ai_RatingBase * unit), 0x33,
               0x33, 0x33);
   return top;
 }
 /* 0x5c7460, the score chart of the statistics window (ai_DrawStatisticsCharts, its flag 2; 255 B): the rounds' overall scores
-   (ord_StatisticsHistory[].score, 0 .. 1) as green (0x10, 0xee, 0x10) line segments, scale = (width - 0x69) / 16
+   (ord_StatisticsHistory_arr[].score, 0 .. 1) as green (0x10, 0xee, 0x10) line segments, scale = (width - 0x69) / 16
    apart from x 0x2d, y from height - 0x20 + 10 up by height - 0x1e for a score of 1, the last one to the current
    score stats.score. The highest score is looked for and not used */
 
@@ -5085,25 +5085,25 @@ void ai_PlotScoreChart(ORDSTATS stats, int width, int height) {
   scale = (width - 0x69) / 16;
   top = -1.0f;
   for (i = 0; i < 16; i++) {
-    if (top < ord_StatisticsHistory[i].score)
-      top = ord_StatisticsHistory[i].score;
+    if (top < ord_StatisticsHistory_arr[i].score)
+      top = ord_StatisticsHistory_arr[i].score;
   }
   unit = (float)(height - 0x1e);
   bottom = (float)(height - 0x20) + 10.0f;
   x = 0x2d;
   for (i = 0; i < 15; i++) {
-    from = ord_StatisticsHistory[i].score;
-    to = ord_StatisticsHistory[i + 1].score;
+    from = ord_StatisticsHistory_arr[i].score;
+    to = ord_StatisticsHistory_arr[i + 1].score;
     d2_PlotLine(x, (int)(bottom - from * unit), x + scale,
                 (int)(bottom - to * unit), 0x10, 0xee, 0x10);
     x += scale;
   }
   d2_PlotLine(
-      0x2d + scale * 15, (int)(bottom - ord_StatisticsHistory[15].score * unit),
+      0x2d + scale * 15, (int)(bottom - ord_StatisticsHistory_arr[15].score * unit),
       0x2d + scale * 16, (int)(bottom - stats.score * unit), 0x10, 0xee, 0x10);
 }
 /* 0x5c7560, the first-object chart of the statistics window (ai_DrawStatisticsCharts, its flag 8; 325 B): the rounds' shares
-   of characters without the first object (ord_StatisticsHistory[].noFirst, 0 .. 1, below 0 drawn as 0) as yellow
+   of characters without the first object (ord_StatisticsHistory_arr[].noFirst, 0 .. 1, below 0 drawn as 0) as yellow
    (0xee, 0xee, 0x10) line segments, scale = (width - 0x69) / 16 apart from x 0x2d, y from height - 0x16 up by
    height - 0x1e for a share of 1, the last one to the current share stats.col[1] */
 
@@ -5121,19 +5121,19 @@ void ai_PlotNoFirstChart(ORDSTATS stats, int width, int height) {
   bottom = (float)(height - 0x16);
   x = 0x2d;
   for (i = 1; i < 16; i++) {
-    from = max(ord_StatisticsHistory[i - 1].noFirst, 0.0);
-    to = max(ord_StatisticsHistory[i].noFirst, 0.0);
+    from = max(ord_StatisticsHistory_arr[i - 1].noFirst, 0.0);
+    to = max(ord_StatisticsHistory_arr[i].noFirst, 0.0);
     d2_PlotLine(x, (int)(bottom - from * unit), x + scale,
                 (int)(bottom - to * unit), 0xee, 0xee, 0x10);
     x += scale;
   }
-  from = max(ord_StatisticsHistory[15].noFirst, 0.0);
+  from = max(ord_StatisticsHistory_arr[15].noFirst, 0.0);
   to = max(stats.col[1], 0.0);
   d2_PlotLine(0x2d + scale * 15, (int)(bottom - from * unit), 0x2d + scale * 16,
               (int)(bottom - to * unit), 0xee, 0xee, 0x10);
 }
 /* 0x5c76b0, the second-object chart of the statistics window (ai_DrawStatisticsCharts, its flag 0x10; 325 B): the rounds'
-   shares of characters without the second object (ord_StatisticsHistory[].noSecond, 0 .. 1, below 0 drawn as 0)
+   shares of characters without the second object (ord_StatisticsHistory_arr[].noSecond, 0 .. 1, below 0 drawn as 0)
    as purple (0xee, 0x10, 0xee) line segments, scale = (width - 0x69) / 16 apart from x 0x2d, y from height - 0x16
    up by height - 0x1e for a share of 1, the last one to the current share stats.col[3] */
 
@@ -5151,19 +5151,19 @@ void ai_PlotNoSecondChart(ORDSTATS stats, int width, int height) {
   bottom = (float)(height - 0x16);
   x = 0x2d;
   for (i = 1; i < 16; i++) {
-    from = max(ord_StatisticsHistory[i - 1].noSecond, 0.0);
-    to = max(ord_StatisticsHistory[i].noSecond, 0.0);
+    from = max(ord_StatisticsHistory_arr[i - 1].noSecond, 0.0);
+    to = max(ord_StatisticsHistory_arr[i].noSecond, 0.0);
     d2_PlotLine(x, (int)(bottom - from * unit), x + scale,
                 (int)(bottom - to * unit), 0xee, 0x10, 0xee);
     x += scale;
   }
-  from = max(ord_StatisticsHistory[15].noSecond, 0.0);
+  from = max(ord_StatisticsHistory_arr[15].noSecond, 0.0);
   to = max(stats.col[3], 0.0);
   d2_PlotLine(0x2d + scale * 15, (int)(bottom - from * unit), 0x2d + scale * 16,
               (int)(bottom - to * unit), 0xee, 0x10, 0xee);
 }
 /* 0x5c7800, the combined rating chart of the statistics window (ai_DrawStatisticsCharts, its flag 4; 356 B): the rounds'
-   combined ratings (ord_StatisticsHistory[].combined, 0 .. 1, below 0 drawn as 0) as red (0xee, 0x10, 0x10) line
+   combined ratings (ord_StatisticsHistory_arr[].combined, 0 .. 1, below 0 drawn as 0) as red (0xee, 0x10, 0x10) line
    segments, scale = (width - 0x69) / 16 apart from x 0x2d, y from height - 0x16 up by height - 0x1e for a rating of
    1, the last one to the current rating stats.col[2]. The highest score is looked for and not used */
 
@@ -5180,20 +5180,20 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
   scale = (width - 0x69) / 16;
   top = -1.0f;
   for (i = 0; i < 16; i++) {
-    if (top < ord_StatisticsHistory[i].score)
-      top = ord_StatisticsHistory[i].score;
+    if (top < ord_StatisticsHistory_arr[i].score)
+      top = ord_StatisticsHistory_arr[i].score;
   }
   unit = (float)(height - 0x1e);
   bottom = (float)(height - 0x16);
   x = 0x2d;
   for (i = 1; i < 16; i++) {
-    from = max(ord_StatisticsHistory[i - 1].combined, 0.0);
-    to = max(ord_StatisticsHistory[i].combined, 0.0);
+    from = max(ord_StatisticsHistory_arr[i - 1].combined, 0.0);
+    to = max(ord_StatisticsHistory_arr[i].combined, 0.0);
     d2_PlotLine(x, (int)(bottom - from * unit), x + scale,
                 (int)(bottom - to * unit), 0xee, 0x10, 0x10);
     x += scale;
   }
-  from = max(ord_StatisticsHistory[15].combined, 0.0);
+  from = max(ord_StatisticsHistory_arr[15].combined, 0.0);
   to = max(stats.col[2], 0.0);
   d2_PlotLine(0x2d + scale * 15, (int)(bottom - from * unit), 0x2d + scale * 16,
               (int)(bottom - to * unit), 0xee, 0x10, 0x10);
@@ -5204,7 +5204,7 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
    second), each drawn from the current statistics stats over the window's width - 1 and height; then the axes, the
    ticks and right-aligned percent labels 100% .. 25% of the four rows, the rating scale (the top value the rating
    base chart returned and its half) on the right, and along the bottom one tick per round back from the game clock
-   ai_Time, a longer tick and the year at each round in the first month of a year. The pen size is restored */
+   ai_Time_rec, a longer tick and the year at each round in the first month of a year. The pen size is restored */
 
 void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   unsigned char old;
@@ -5277,7 +5277,7 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
     d2_Objs[obj].w = textW;
     d2_Objs[obj].rightAligned = 1;
   }
-  clock = ai_Time;
+  clock = ai_Time_rec;
   gm_ClockToDate(&clock, &date);
   if (date.month == 1) {
     txt_Format(buf, (intptr_t)"%i", date.year);
@@ -5355,7 +5355,7 @@ void ai_CityStatsPanel(void) {
   d2_CentreViewWindows(win);
   d2_SetForm(win, 1);
   io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_UEBERSCHRIFT,
-               ai_PlayerSlots[ai_OwnPlayer].townName, &ai_Time);
+               ai_PlayerSlotsArr[ai_OwnPlayer].townName, &ai_Time_rec);
   ord_GetStatistics(&stats);
   d2_SetForm(win, 2);
   io_PrintText(TXT_STADTINFOS_REICHTUM_INFOS_EINWOHNER, (int)ai_RatingBase);
@@ -5846,14 +5846,14 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
     if (d2_ClickedId != -1) {
       if (d2_ClickedId == 0) {
         if (held >= (int)(util_Random(8))) {
-          due = ai_Time;
+          due = ai_Time_rec;
           gm_AddTime(&due, 0x60, 0, 0);
           memset(&msg, 0, sizeof(msg));
           msg.type = 0x45;
           msg.to = me->netId;
           msg.fromId = me->netId;
           msg.flags = 2;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[0] = me->netId;
           msg.arg[1] = victim->netId;
           h = cm_SendLongMessage(&msg);
@@ -5925,14 +5925,14 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
     if (open[0] >= (int)(util_Random(8))) {
       AIMSG msg;
 
-      due = ai_Time;
+      due = ai_Time_rec;
       gm_AddTime(&due, 0x60, 0, 0);
       memset(&msg, 0, sizeof(msg));
       msg.type = 0x45;
       msg.to = me->netId;
       msg.fromId = me->netId;
       msg.flags = 2;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.arg[0] = me->netId;
       msg.arg[1] = victim->netId;
       cm_SendLongMessage(&msg);
@@ -6058,7 +6058,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = ai_Chars[ai_PlayerId].netId;
           msg.flags = 2;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.letter.from = ai_Chars[ai_PlayerId].netId;
           msg.letter.text1 = text1;
           msg.letter.text2 = text2;
@@ -6111,7 +6111,7 @@ int ai_BlackmailContact(AICHAR *me, ORDMSG *m) {
       msg.to = me->netId;
       msg.fromId = me->netId;
       msg.flags = 2;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.letter.from = me->netId;
       msg.letter.text1 = text1;
       msg.letter.text2 = text2;
@@ -6165,11 +6165,11 @@ int ai_IntimidateWindow(AICHAR *ch, int n) {
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = ai_Chars[ai_PlayerId].netId;
           msg.flags = 2;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[0] = ai_Chars[ai_PlayerId].netId;
           msg.arg[1] = ch->netId;
           cm_SendLongMessage(&msg);
-          due = ai_Time;
+          due = ai_Time_rec;
           gm_AddTime(&due, 0x18, 0, 0);
           txt_Format(text, TXT_PA_FURCHT_EINFLOESSEN_MENU_JA, &due, ch->id);
           sv_MessageBox((intptr_t)text, 0);
@@ -6209,7 +6209,7 @@ int ai_IntimidateContact(AICHAR *me, ORDMSG *m) {
       msg.to = me->netId;
       msg.fromId = me->netId;
       msg.flags = 2;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.arg[1] = victim->netId;
       msg.arg[0] = me->netId;
       cm_SendLongMessage(&msg);
@@ -6658,13 +6658,13 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
     msg.to = me->netId;
     msg.fromId = me->netId;
     msg.flags = 2;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     cm_SendMoneyDelta(me->netId, -4);
     for (ev = he_FindEvent(1, 0, 0x18); ev != 0; ev = he_NextEvent()) {
       if (ev->id4 == me->netId) {
         ret |= 0x10;
-        ev->end = ai_Time;
-        ev->stopped18 = ai_Time;
+        ev->end = ai_Time_rec;
+        ev->stopped18 = ai_Time_rec;
         cm_SendExSetHE(ev->stage, ev);
         msg.espionage.target = ai_Chars[ev->chr].netId;
         cm_SendLongMessage(&msg);
@@ -6692,12 +6692,12 @@ int ai_CounterEspionage(AICHAR *me, ORDMSG *m) {
           msg.to = me->netId;
           msg.fromId = me->netId;
           msg.flags = 2;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           cm_SendMoneyDelta(me->netId, -4);
           for (ev = he_FindEvent(1, 0, 0x18); ev != 0; ev = he_NextEvent()) {
             if (ev->id4 == me->netId) {
               caught |= 1;
-              ev->end = ai_Time;
+              ev->end = ai_Time_rec;
               cm_SendExSetHE(0, ev);
               msg.espionage.target = ai_Chars[ev->chr].netId;
               cm_SendLongMessage(&msg);
@@ -7504,7 +7504,7 @@ void ai_Miracle(AICHAR *me, int which) {
     price = (int)((util_Random(3) + 2) * (worth * 0.01));
     cm_SendMoveGoodsUnchecked(c->netId, -1, ai_OwnPlayer, price);
     txt_Format(text, TXT_PA_UNIQUE_WUNDER_WIRKEN_WUNDER_MADONNA, c->id, bld,
-               c->id, price, ai_PlayerSlots[ai_OwnPlayer].townName);
+               c->id, price, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
     strcat(title, text);
   } else if (which == 1) {
     int v;

@@ -13,7 +13,7 @@ struct AIOBJ;
 
 typedef void (*HEHANDLER)(
     struct AIJOB *
-        ev); /* an event type's alloc or run handler (he_SetEventHandlers, he_AllocHandlers / he_RunHandlers) */
+        ev); /* an event type's alloc or run handler (he_SetEventHandlers, he_AllocHandlersTbl / he_aRunHandlers) */
 
 typedef struct
     HEGFXINFO { /* 16 bytes, a gfx info: a 3D model shown over an object for an event (he_CreateGfxInfo) */
@@ -23,7 +23,7 @@ typedef struct
       parent; /* 0x8, the object it is shown over (he_CreateGfxObject sets it), 0: a free entry */
   struct D3OBJECT *obj; /* 0xc, its model object (he_CreateGfxObject) */
 } HEGFXINFO;
-extern HEGFXINFO he_GfxInfos[0x40]; /* 0x7588a0, the gfx infos */
+extern HEGFXINFO he_GraphicsInfos_arr[0x40]; /* 0x7588a0, the gfx infos */
 
 void he_AllocNone(struct AIJOB *ev);
 void he_RunNone(struct AIJOB *ev);
@@ -50,15 +50,15 @@ void he_PickActiveEvent(void);
 void he_ActivateSlot(struct HEEVSLOT *sl);
 
 typedef struct
-    HEEVSLOT { /* 12 bytes, a slot of the event bar (he_EventSlots) */
+    HEEVSLOT { /* 12 bytes, a slot of the event bar (he_EventSlots_tbl) */
   struct AIJOB *
       ev; /* 0x00, the event record the slot shows (ai.h AIJOB: its kind at +0) */
   int obj; /* 0x04, the slot's d2 object, -1 = the slot is free (0x53d6f0) */
   int win; /* 0x08, the event window (0x53dcb0 enables / raises it) */
 } HEEVSLOT;
-extern HEEVSLOT he_EventSlots[16]; /* 0x6faa80 */
+extern HEEVSLOT he_EventSlots_tbl[16]; /* 0x6faa80 */
 typedef struct
-    HEHINT { /* 16 bytes, an entry of the tutorial hint table he_Hints */
+    HEHINT { /* 16 bytes, an entry of the tutorial hint table he_Hints_arr */
   int year;  /* 0x00, the due day */
   union {
     unsigned short hour; /* 0x04, the due hour */
@@ -67,17 +67,17 @@ typedef struct
   int min;  /* 0x08, the due minute */
   int text; /* 0x0c, the hint's text id (txt_FindKey, txt_Ptrs) */
 } HEHINT;
-extern HEHINT he_Hints
+extern HEHINT he_Hints_arr
     [128]; /* 0x6fa260, the tutorial hints he_OpenHelpEvents fills and he_RunHint walks */
-extern HEHANDLER he_AllocHandlers
+extern HEHANDLER he_AllocHandlersTbl
     [0xa8]; /* 0x74df40, the event alloc handlers by type (he_SetEventHandlers; 0xa7 types) */
-extern HEHANDLER he_RunHandlers
+extern HEHANDLER he_aRunHandlers
     [0xa8]; /* 0x758600, the event run handlers by type (he_SetEventHandlers) */
 extern struct AIJOB *he_QuickList
     [0x100]; /* 0x74db40, the event records shown in the event bar (he_QuickTop the last used) */
 extern struct AIJOB *
-    he_Cursor; /* 0x7585e0, the record he_NextEvent stands on, 0: the search ended */
-extern int he_TipOrder
+    main_CursorPtr; /* 0x7585e0, the record he_NextEvent stands on, 0: the search ended */
+extern int he_TipOrder_gzu2
     [0x20]; /* 0x6fa1e0, the tip order: 27 indices into TXT_HINTS_D (gm_Shuffled fills it) */
 extern HEEVSLOT *
     he_ActiveSlot; /* 0x6f262c, the slot of the active event window (0x53dcb0, 0x53daf0), 0 = none */
@@ -93,8 +93,8 @@ extern struct AIBLD *
 extern int
     he_MessageFilterMask; /* 0x6f263c, INI "Game" / "message_filter_mask": one bit per message kind 0x605 .. 0x60d
                              (he_IsMessageKindFiltered / he_SetMessageKindFiltered) */
-extern char he_OptionsPath
-    [256]; /* 0x6fa0e0, the options INI path he_LoadMessageFilter copies from ai_OptionsFile */
+extern char he_OptsPathArr
+    [256]; /* 0x6fa0e0, the options INI path he_LoadMessageFilter copies from ai_OptionsFileArray */
 int he_ShowNews(int pid, int from, char *text, int tflags, int news,
                 char *text2);
 void he_MessageBoxQuickjump(int a1, int a2, char *text, int fl, int a5, int a6,
@@ -273,14 +273,14 @@ extern int
 extern int
     he_FindUnused; /* 0x6f2628, set 0 by he_FindEvent; nothing reads it (the name says only that) */
 extern char
-    he_FindFirst; /* 0x6f2624, 1 while he_Cursor stands on the first record he_FindEvent found:
+    he_FindFirst; /* 0x6f2624, 1 while main_CursorPtr stands on the first record he_FindEvent found:
                      he_NextEvent tests it before stepping on */
 extern int
     he_LastSlot; /* 0x625718, the highest slot index given an event (he_OpenEventSlot), -1 = none; sv_UpdateCityPanel places the bar's end by it */
 extern int
-    he_BarShown; /* 0x62571c, he_BarView while the event bar is shown (he_ShowEventBar), -1 = hidden */
+    he_BarShown; /* 0x62571c, he_BarView_val while the event bar is shown (he_ShowEventBar), -1 = hidden */
 extern int
-    he_BarView; /* 0x6faa60, the view "Panel\Event_Leiste" (he_CreateEventBar opens it) */
+    he_BarView_val; /* 0x6faa60, the view "Panel\Event_Leiste" (he_CreateEventBar opens it) */
 void he_SetLifeByAge(
     struct AICHAR *c,
     unsigned short

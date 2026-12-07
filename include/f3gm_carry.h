@@ -59,5 +59,5 @@ typedef struct GMCARRY {
 #pragma pack(pop)
 typedef char gm_AssertGMCARRY[sizeof(GMCARRY) == 0x21d ? 1 : -1];
 extern GMCARRYREC
-    gm_CarryRecs[0x100]; /* 0x74e1e0, the 0x100 carried-goods records */
+    gm_CarryRecords[0x100]; /* 0x74e1e0, the 0x100 carried-goods records */
 #endif

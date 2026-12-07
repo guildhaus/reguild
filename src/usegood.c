@@ -32,7 +32,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern GAPDATA full_data_602568[];
 extern int ai_EspionageAmountCB(struct AICHAR *ch, int unused);
@@ -382,7 +382,7 @@ void ai_UseObjPanel(char *text) {
    same class (G9DOMIZIL.mask against ch->goodsMask) is in use. use->effect is 1, but for the good 0x175 only when
    util_RandomF() >= 0.66; the entry's use callback runs (0 -> return 0); ai_CampaignStep 0x2d; the class mask
    is set on the character; a good with a duration (G9DOMIZIL.minutes) gets its object's minutesLeft, the
-   two flags and the start time ai_Time as field deltas, one without is sold from the character
+   two flags and the start time ai_Time_rec as field deltas, one without is sold from the character
    (cm_SendExSellObject); a good with a law accuses the character (gv_Accuse, the home building's id). A player
    (kind 6) whose callback did not report the use sees the panel, with the text 0xfe8 (rank + 1) on effect.
    Returns the callback's result (1 without one). */
@@ -436,17 +436,17 @@ int ai_UseGood(AICHAR *ch, G8USE *use) {
       cm_AddFieldDelta(
           4, 1,
           (unsigned short)((char *)&use->obj->since.year - cm_FieldObject),
-          &ai_Time.year);
+          &ai_Time_rec.year);
       cm_AddFieldDelta(
           2, 1,
           (unsigned short)((char *)&use->obj->since.hour - cm_FieldObject),
-          &ai_Time.hour);
+          &ai_Time_rec.hour);
       cm_AddFieldDelta(
           4, 1, (unsigned short)((char *)&use->obj->since.min - cm_FieldObject),
-          &ai_Time.min);
+          &ai_Time_rec.min);
       cm_AddFieldDelta(
           4, 1, (unsigned short)((char *)&use->obj->since.sec - cm_FieldObject),
-          &ai_Time.sec);
+          &ai_Time_rec.sec);
       cm_SendFieldDeltas();
     }
     if (entry->minutes == 0)
@@ -523,7 +523,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       msg.to = ch->netId;
       msg.type = 0x76;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 10;
       msg.effect.target = *id;
       msg.effect.good = 0x177;
@@ -551,7 +551,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
       msg.to = ch->netId;
       msg.type = 0x76;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 10;
       msg.effect.target = *id;
       msg.effect.good = 0x177;
@@ -613,7 +613,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
         msg.to = ch->netId;
         msg.type = 0x76;
         msg.fromId = -1;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 10;
         id = &bld->id;
         msg.effect.target = *id;
@@ -629,7 +629,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
         msg.to = ch->netId;
         msg.type = 0x77;
         msg.fromId = -1;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 1;
         msg.effect.target = *id;
         cm_SendLongMessage(&msg);
@@ -661,7 +661,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
       msg.to = ch->netId;
       msg.type = 0x76;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 10;
       id = &bld->id;
       msg.effect.target = *id;
@@ -677,7 +677,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
       msg.to = ch->netId;
       msg.type = 0x77;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 1;
       msg.effect.target = *id;
       cm_SendLongMessage(&msg);
@@ -1377,7 +1377,7 @@ done:
 /* 0x5d1830, the use callback of the Domizil good 0x15c (the +0x14 pointer of the table entry 0x62c4ac):
    walks the running tribute events 0x35 (0x53e400 (1, 0, 0x35) / 0x53e300) and, for each whose collector
    ev->idbc is ch->netId, shows the tribute claim news 0x5a8d80 (ch, the payer record ai_Chars[ev->chr]),
-   sets the event's end time to ai_Time and gives it its slot (0x4c4c60, -1). Returns 1. */
+   sets the event's end time to ai_Time_rec and gives it its slot (0x4c4c60, -1). Returns 1. */
 
 int ai_UseGoodTributeClaim(AICHAR *ch, G8USE *use) {
   AIJOB *ev;
@@ -1386,7 +1386,7 @@ int ai_UseGoodTributeClaim(AICHAR *ch, G8USE *use) {
   while (ev != 0) {
     if ((int)ch->netId == ev->idbc) {
       ai_ShowTributeClaimNews(ch, &ai_Chars[ev->chr]);
-      ev->end = ai_Time;
+      ev->end = ai_Time_rec;
       cm_SendExSetHE(-1, ev);
     }
     ev = he_NextEvent();
@@ -2070,7 +2070,7 @@ int ai_UseGoodHeatBuilding(AICHAR *ch, G8USE *use) {
 }
 /* 0x5d2f20, the use callback of the Domizil record 49 (0x62c97c, the text id 0x2b7, the value 0x10e0):
    sends the message type 0xa4 (the event 0xa4, he.c 0x5753a0) to the character's netId, fromId -1, the
-   current clock ai_Time and the flag 1 (0x4c4b70); returns 1. */
+   current clock ai_Time_rec and the flag 1 (0x4c4b70); returns 1. */
 
 int ai_UseEventGood(AICHAR *ch, G8USE *use) {
   AIMSG msg;
@@ -2078,7 +2078,7 @@ int ai_UseEventGood(AICHAR *ch, G8USE *use) {
   msg.to = ch->netId;
   msg.type = 0xa4;
   msg.fromId = -1;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 1;
   cm_SendLongMessage(&msg);
   return 1;
@@ -2150,7 +2150,7 @@ int ai_UseGoodPettyLoss(AICHAR *ch, G8USE *use) {
     msg.type = 0xa3;
     msg.to = target->netId;
     msg.fromId = -1;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.flags = 1;
     cm_SendLongMessage(&msg);
   }

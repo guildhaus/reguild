@@ -89,7 +89,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -303,8 +303,8 @@ void he_AllocRecipeResearch(AIJOB *e) {
       v = ahm_ResearchMinutes(c, p);
       r->recipeLeft = v;
       r->recipeTotal = v;
-      r->recipeWorked = ai_Time;
-      e->end = ai_Time;
+      r->recipeWorked = ai_Time_rec;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
       e->stage = 0;
       sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b),
@@ -332,7 +332,7 @@ void he_RunRecipeResearch(AIJOB *e) {
   AIOBJ *o;
   int season;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   c = gm_FindChar(r->recipeAlchemist);
   if (c == 0 || ahm_HasRecord(c) == 0)
     e->stage = -2;
@@ -340,8 +340,8 @@ void he_RunRecipeResearch(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  if (!((float)ai_Time.hour >= gm_DayEndHours[season] ||
-        (float)ai_Time.hour < gm_DayStartHours[season])) {
+  if (!((float)ai_Time_rec.hour >= gm_DayEndHours[season] ||
+        (float)ai_Time_rec.hour < gm_DayStartHours[season])) {
     if (e->stage == 1) {
       o = gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b);
       to = gm_FindChar(e->netId);
@@ -353,21 +353,21 @@ void he_RunRecipeResearch(AIJOB *e) {
       return;
     }
     if (he_RoomBusy(c->bld, 0x24b) != 0) {
-      r->recipeWorked = ai_Time;
+      r->recipeWorked = ai_Time_rec;
       gm_AddTime(&e->end, 0, 0xf, 0);
       return;
     }
     if (e->stage == 0) {
-      r->recipeLeft -= gm_MinutesBetween(&r->recipeWorked, &ai_Time);
-      e->end = ai_Time;
+      r->recipeLeft -= gm_MinutesBetween(&r->recipeWorked, &ai_Time_rec);
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
-      r->recipeWorked = ai_Time;
+      r->recipeWorked = ai_Time_rec;
       if (r->recipeLeft <= 0)
         e->stage = 1;
     }
     return;
   }
-  r->recipeWorked = ai_Time;
+  r->recipeWorked = ai_Time_rec;
   gm_AddTime(&e->end, 1, 0, 0);
 }
 
@@ -388,8 +388,8 @@ void he_AllocResearchRecipe(AIJOB *e) {
       r->ahmResearchProgress = ahm_ResearchProgress(c, p, &r->ahmResearchStart);
       if (!(r->ahmResearchProgress <= 0.0f)) {
         r->ahmResearchAmount = r->ahmResearchStart;
-        r->ahmResearchClock = ai_Time;
-        e->end = ai_Time;
+        r->ahmResearchClock = ai_Time_rec;
+        e->end = ai_Time_rec;
         gm_AddTime(&e->end, 0, 5, 0);
         e->stage = 0;
         sv_MoveToGroup(c->bld,
@@ -422,17 +422,17 @@ void he_RunResearchRecipe(AIJOB *e) {
   struct AIOBJ *o;
   int season;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   p = 0;
   c = gm_FindChar(r->ahmResearchChr);
   if (c == 0 || ahm_HasRecord(c) == 0 ||
       (p = ahm_SlotOf(c, r->ahmResearchId)) == 0)
     e->stage = -2;
   if (e->stage != -2) {
-    if (!((float)ai_Time.hour >= gm_DayEndHours[season] ||
-          (float)ai_Time.hour < gm_DayStartHours[season])) {
+    if (!((float)ai_Time_rec.hour >= gm_DayEndHours[season] ||
+          (float)ai_Time_rec.hour < gm_DayStartHours[season])) {
       if (he_RoomBusy(c->bld, 0x24b) != 0) {
-        r->ahmResearchClock = ai_Time;
+        r->ahmResearchClock = ai_Time_rec;
         gm_AddTime(&e->end, 0, 0xf, 0);
         return;
       }
@@ -449,16 +449,16 @@ void he_RunResearchRecipe(AIJOB *e) {
       }
       if (e->stage == 0) {
         r->ahmResearchAmount -=
-            gm_MinutesBetween(&r->ahmResearchClock, &ai_Time);
-        e->end = ai_Time;
+            gm_MinutesBetween(&r->ahmResearchClock, &ai_Time_rec);
+        e->end = ai_Time_rec;
         gm_AddTime(&e->end, 0, 5, 0);
-        r->ahmResearchClock = ai_Time;
+        r->ahmResearchClock = ai_Time_rec;
         if (r->ahmResearchAmount <= 0)
           e->stage = 1;
       }
       return;
     }
-    r->ahmResearchClock = ai_Time;
+    r->ahmResearchClock = ai_Time_rec;
     gm_AddTime(&e->end, 1, 0, 0);
     return;
   }
@@ -482,8 +482,8 @@ void he_AllocTrainShare(AIJOB *e) {
         ahm_ShareProgress(c, r->ahmResearchId, &r->ahmResearchStart);
     if (!(r->ahmResearchProgress <= 0.0f)) {
       r->ahmResearchAmount = r->ahmResearchStart;
-      r->ahmResearchClock = ai_Time;
-      e->end = ai_Time;
+      r->ahmResearchClock = ai_Time_rec;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
       e->stage = 0;
       sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b),
@@ -509,7 +509,7 @@ void he_RunTrainShare(AIJOB *e) {
   float share;
   int season;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   share = 0;
   c = gm_FindChar(r->ahmResearchChr);
   if (c == 0 || ahm_HasRecord(c) == 0 ||
@@ -519,8 +519,8 @@ void he_RunTrainShare(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  if (!((float)ai_Time.hour >= gm_DayEndHours[season] ||
-        (float)ai_Time.hour < gm_DayStartHours[season])) {
+  if (!((float)ai_Time_rec.hour >= gm_DayEndHours[season] ||
+        (float)ai_Time_rec.hour < gm_DayStartHours[season])) {
     if (e->stage == 1) {
       o = gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b);
       to = gm_FindChar(e->netId);
@@ -532,21 +532,21 @@ void he_RunTrainShare(AIJOB *e) {
       return;
     }
     if (he_RoomBusy(c->bld, 0x24b) != 0) {
-      r->ahmResearchClock = ai_Time;
+      r->ahmResearchClock = ai_Time_rec;
       gm_AddTime(&e->end, 0, 0xf, 0);
       return;
     }
     if (e->stage == 0) {
-      r->ahmResearchAmount -= gm_MinutesBetween(&r->ahmResearchClock, &ai_Time);
-      e->end = ai_Time;
+      r->ahmResearchAmount -= gm_MinutesBetween(&r->ahmResearchClock, &ai_Time_rec);
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
-      r->ahmResearchClock = ai_Time;
+      r->ahmResearchClock = ai_Time_rec;
       if (r->ahmResearchAmount <= 0)
         e->stage = 1;
     }
     return;
   }
-  r->ahmResearchClock = ai_Time;
+  r->ahmResearchClock = ai_Time_rec;
   gm_AddTime(&e->end, 1, 0, 0);
 }
 /* 0x56dd20, the alloc of the research event 0x98 (not while paused, flags +0x78 & 4): the clock +0x52 = now, the hour set to a random 9 .. 16 (or 13 on the next day from 20 on), +0xac = 0, +0xb0 / +0xb4 = -1, and the handler scheduled (0x4c4c60) into +0x84 */
@@ -557,7 +557,7 @@ void he_AllocAlchemistDay(AIJOB *e) {
 
   if (e->opts & 4)
     return;
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   if (e->end.hour > 0x13) {
     e->end.hour = 0xd;
     e->end.year += 1;
@@ -601,7 +601,7 @@ void he_RunAlchemistDay(AIJOB *e) {
   float delta;
   int season, state;
 
-  season = (gm_ClockSeason(&ai_Time) + 1) % 4;
+  season = (gm_ClockSeason(&ai_Time_rec) + 1) % 4;
   c = gm_FindChar(e->netId);
   if (e->stage == -1 || e->stage == -2) {
     he_FreeEvent(e);
@@ -614,7 +614,7 @@ void he_RunAlchemistDay(AIJOB *e) {
     return;
   }
   rec = c->bld->ahm;
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   e->end.year++;
   e->end.hour =
       util_Random((int)(gm_DayEndHours[season] - gm_DayStartHours[season])) +
@@ -677,7 +677,7 @@ void he_LabIncident(AICHAR *c, AIJOB *ev, AIBLD *b, int state) {
   char drop;
   float v;
 
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   if (bt->kind == 0x1e) {
     int possible[5];
 

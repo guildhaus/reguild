@@ -29,7 +29,7 @@ extern G6CURSOR ai_NearRingCursorState;
 extern char ai_NoMethodText[];
 extern G9SHOT ai_CannonShot;
 extern int ai_NearRingCount;
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 extern G6RING ai_NearRing[32];
 extern char ai_ActionIniPath[260];
 extern AIACT ai_Actions[0x49];

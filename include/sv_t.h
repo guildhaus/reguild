@@ -159,7 +159,7 @@ extern TUTRUN
 extern int ai_TutorialOn;      /* 0x6f265c, the tutorial runs */
 extern int ai_TutorialRunning; /* 0x6f2660, its state machine advances */
 extern TUTSTATE
-    ai_TutorialState; /* 0x6fa060, the tutorial state record ai_Tutorial points to */
+    ai_TutorialStateRec; /* 0x6fa060, the tutorial state record ai_Tutorial points to */
 int ai_TutorialTick(
     void); /* 0x575860, the tutorial's tick: runs its state machine */
 void ai_TutorialMarkerUpdate(

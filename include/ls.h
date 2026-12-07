@@ -64,8 +64,8 @@ int ls_ReceiveGame(void);                              /* 0x520b80 */
 
 #ifndef DATA_VIEWS_H
 #endif
-extern LSSAVE ls_SavePath;                   /* 0x75e640 */
-extern unsigned short ai_ScreenImage[19200]; /* 0x766320 */
+extern LSSAVE ls_stPathSave;                   /* 0x75e640 */
+extern unsigned short ai_ScrImage_arr[19200]; /* 0x766320 */
 extern LSHDR
     ls_LoadedHeader; /* 0x76f920, the header of the loaded save game (ls_LoadGame) */
 extern int ai_NextPartyId;                  /* 0x61a658 */
@@ -78,9 +78,9 @@ extern int ai_NextCrimeId; /* 0x6f1b88 */
 extern int ls_SpareInt;    /* 0x6f1bcc */
 extern unsigned char ls_SaveSlot; /* 0x6f1c38 */
 extern int ai_NextEventId;        /* 0x6f2618 */
-extern int he_EventTop;   /* 0x6f261c, the highest used index of he_Events */
+extern int he_EventTop;   /* 0x6f261c, the highest used index of he_Evts */
 extern int he_QuickTop;   /* 0x6f2620 */
-extern int he_EventCount; /* 0x7585e4 */
+extern int he_EventCnt; /* 0x7585e4 */
 #ifndef DATA_VIEWS_H
 #endif
 extern unsigned cm_dwLoadSize;     /* 0xa68d28 */

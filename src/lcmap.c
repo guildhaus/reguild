@@ -44,7 +44,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern GAPDATA full_data_602568[];
 extern int ai_EspionageAmountCB(struct AICHAR *ch, int unused);
@@ -273,8 +273,8 @@ void ai_MapCellToScreen(LCMAPMARK *m, int originX, int originY) {
   /* clang-format off */
   y = (m->cellZ - (double)half) * ai_MapCellScale;    /* @original y alone is taken in double (half popped by fisubr) */
   /* clang-format on */
-  edgeX = fabs(x) / (ai_MapSize * 0.5f);
-  edgeY = fabs(y) / (ai_MapHeight * 0.5f);
+  edgeX = fabs(x) / (ai_MapSz * 0.5f);
+  edgeY = fabs(y) / (ai_HMap * 0.5f);
   if (x < 0.0f)
     edgeX = x - edgeX * 51.0f;
   else
@@ -283,8 +283,8 @@ void ai_MapCellToScreen(LCMAPMARK *m, int originX, int originY) {
     edgeY = y - edgeY * 51.0f;
   else
     edgeY = edgeY * 51.0f + y;
-  m->x = originX + ai_MapSize * 0.5f + edgeX;
-  m->y = ai_MapHeight * 0.5f + originY + edgeY;
+  m->x = originX + ai_MapSz * 0.5f + edgeX;
+  m->y = ai_HMap * 0.5f + originY + edgeY;
 }
 
 /* 0x5a6c40, the four control pictures of the map window (102 B): on the screen window at (0, 0) the picture
@@ -332,8 +332,8 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   int n;
 
   hm = d3_Scenes[0].hmap;
-  originX = ai_PlayerSlots[ai_OwnPlayer].townX;
-  originY = ai_PlayerSlots[ai_OwnPlayer].townY;
+  originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
+  originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   for (i = 0; i < 0x100; i++) {
     m->marks[i].ctrl = -1;
     m->marks[i].bld = 0;
@@ -405,7 +405,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
                m->marks[i].ctrl);
     if (m->marks[i].bld->type == 'G') {
       strcpy(d2_Objs[m->marks[i].ctrl].caption,
-             ai_PlayerSlots[m->marks[i].bld->playerSlot].name);
+             ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
     } else {
       ai_FormatCityName((int)m->marks[i].bld,
                         d2_Objs[m->marks[i].ctrl].caption);
@@ -443,7 +443,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
       d2_Objs[m->marks[i].ctrl].capfont = 0x56;
       if (m->marks[i].bld->type == 'G') {
         strcpy(d2_Objs[m->marks[i].ctrl].caption,
-               ai_PlayerSlots[m->marks[i].bld->playerSlot].name);
+               ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
       } else {
         ai_FormatCityName((int)m->marks[i].bld,
                           d2_Objs[m->marks[i].ctrl].caption);
@@ -541,11 +541,11 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   x = (int)tmp.x - d2_Wins[d2_LastWindow].w / 2;
   y = (int)tmp.y - d2_Wins[d2_LastWindow].h / 2;
   x = x < 0 ? 0 : x;
-  if (ai_MapSize - 0x200 < x)
-    x = ai_MapSize - 0x200;
+  if (ai_MapSz - 0x200 < x)
+    x = ai_MapSz - 0x200;
   y = y < 0 ? 0 : y;
-  if (ai_MapHeight - 0x168 < y)
-    y = ai_MapHeight - 0x168;
+  if (ai_HMap - 0x168 < y)
+    y = ai_HMap - 0x168;
   win->scrollX = x;
   win->scrollY = y;
   d2_ScrollWindow(win->id);
@@ -592,8 +592,8 @@ int ai_OpenTownMap(LCMAPWIN *m) {
 }
 
 /* 0x5a79e0, drags the town map window win with the right mouse button: when the drag begins the mouse bounds
-   (di_MinX .. di_MaxY) and the window's scroll are kept and the bounds narrowed to the map (ai_MapSize x
-   ai_MapHeight less the 0x200 x 0x168 window) around the start position; while it is held the scroll follows the
+   (di_MinX .. di_MaxY) and the window's scroll are kept and the bounds narrowed to the map (ai_MapSz x
+   ai_HMap less the 0x200 x 0x168 window) around the start position; while it is held the scroll follows the
    relative mouse position dm_P; on release the bounds come back and the pointer is put back at d2_MouseX /
    d2_MouseY. Returns 1 when the scroll changed */
 int ai_DragTownMap(D2WIN *win) {
@@ -616,9 +616,9 @@ int ai_DragTownMap(D2WIN *win) {
       ai_DragSavedMinX = di_MinX;
       ai_DragSavedMinY = di_MinY;
       di_MinX = ai_DragStartX - ai_DragScrollX;
-      di_MaxX = ai_MapSize - ai_DragScrollX + ai_DragStartX - 0x200;
+      di_MaxX = ai_MapSz - ai_DragScrollX + ai_DragStartX - 0x200;
       di_MinY = ai_DragStartY - ai_DragScrollY;
-      di_MaxY = ai_MapHeight - ai_DragScrollY + ai_DragStartY - 0x168;
+      di_MaxY = ai_HMap - ai_DragScrollY + ai_DragStartY - 0x168;
     }
   } else if (ai_Dragging != 0) {
     di_MaxX = ai_DragSavedMaxX;
@@ -647,8 +647,8 @@ int ai_DragTownMap(D2WIN *win) {
 }
 
 /* 0x5a7bc0, scrolls the town map window win by 10 pixels when the pointer (dm_L) reaches the mouse bounds (di_MinX ..
-   di_MaxY) or by the arrow keys (up, down, left, right: DIK 0xc8, 0xd0, 0xcb, 0xcd), clamped to the map (ai_MapSize x
-   ai_MapHeight less the 0x200 x 0x168 window); the new scroll is kept in ai_MapScrollX / Y. Returns 1 when it
+   di_MaxY) or by the arrow keys (up, down, left, right: DIK 0xc8, 0xd0, 0xcb, 0xcd), clamped to the map (ai_MapSz x
+   ai_HMap less the 0x200 x 0x168 window); the new scroll is kept in ai_MapScrollX / Y. Returns 1 when it
    changed */
 int ai_ScrollTownMap(D2WIN *win) {
   int y;
@@ -674,11 +674,11 @@ int ai_ScrollTownMap(D2WIN *win) {
   else if (kb_Down[0xcd])
     ai_MapScrollX += 10;
   ai_MapScrollX = ai_MapScrollX < 0 ? 0 : ai_MapScrollX;
-  if (ai_MapSize - 0x200 < ai_MapScrollX)
-    ai_MapScrollX = ai_MapSize - 0x200;
+  if (ai_MapSz - 0x200 < ai_MapScrollX)
+    ai_MapScrollX = ai_MapSz - 0x200;
   ai_MapScrollY = y < 0 ? 0 : y;
-  if (ai_MapHeight - 0x168 < ai_MapScrollY)
-    ai_MapScrollY = ai_MapHeight - 0x168;
+  if (ai_HMap - 0x168 < ai_MapScrollY)
+    ai_MapScrollY = ai_HMap - 0x168;
   if (ai_MapScrollX != win->scrollX || ai_MapScrollY != win->scrollY) {
     win->scrollX = ai_MapScrollX;
     win->scrollY = ai_MapScrollY;
@@ -719,8 +719,8 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
   unsigned char kind;
 
   hm = d3_Scenes[0].hmap;
-  originX = ai_PlayerSlots[ai_OwnPlayer].townX;
-  originY = ai_PlayerSlots[ai_OwnPlayer].townY;
+  originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
+  originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   d2_LastWindow = m->screen;
   d2_LastWindowPtr = &d2_Wins[m->screen];
   win = d2_LastWindowPtr;
@@ -752,8 +752,8 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
       /* clang-format off */
       y = ((pos.z - hm->origin.z) / hm->cell.z - (double)half) * ai_MapCellScale;   /* @original y alone in double (half popped by fsubrp) */
       /* clang-format on */
-      edgeX = fabs(x) / (ai_MapSize * 0.5f);
-      edgeY = fabs(y) / (ai_MapHeight * 0.5f);
+      edgeX = fabs(x) / (ai_MapSz * 0.5f);
+      edgeY = fabs(y) / (ai_HMap * 0.5f);
       if (x < 0.0f)
         edgeX = x - edgeX * 51.0f;
       else
@@ -762,8 +762,8 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
         edgeY = y - edgeY * 51.0f;
       else
         edgeY = edgeY * 51.0f + y;
-      px = (int)((float)(ai_MapSize / 2) + originX + edgeX);
-      py = (int)((float)(ai_MapHeight / 2) + originY + edgeY);
+      px = (int)((float)(ai_MapSz / 2) + originX + edgeX);
+      py = (int)((float)(ai_HMap / 2) + originY + edgeY);
       if (m->controls[i] == -1) {
         if (ch->obj->type != 1 || ch->transport != 0) {
           if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
@@ -1252,7 +1252,7 @@ int ai_LoadSettings(VFSFILE *f) {
 }
 /* 0x5a8b80, the news of an indulgence purchase with two values (123 B): for the owner character of the kinds
    6 / 7 the text 0x20b6 (0x20b7 when the owner's kind byte +0xc is 0, else 0x20b8 / 0x20b9 by the clock
-   ai_Time.year > 0x74) with the buyer's id, the building, the amount and the owner's share into ai_NewsText, shown
+   ai_Time_rec.year > 0x74) with the buyer's id, the building, the amount and the owner's share into ai_NewsText, shown
    to the owner's netId (he_ShowNews, kind 0x5ff); nothing for another owner kind */
 
 void ai_ShowIndulgenceNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
@@ -1265,7 +1265,7 @@ void ai_ShowIndulgenceNews(AICHAR *buyer, AICHAR *ownerRec, AIBLD *bld,
     if (owner->faith == 0)
       text = 0x20b7;
     else
-      text = (0x75 <= ai_Time.year) + 0x20b8;
+      text = (0x75 <= ai_Time_rec.year) + 0x20b8;
     txt_Format(ai_NewsText, TXT_MESSAGES_ABLASS, buyer->id, bld, amount, share,
                text);
     he_ShowNews(owner->netId, -1, ai_NewsText, 0, 0x5ff, ch_EmptyName);
@@ -1406,7 +1406,7 @@ void ai_ShowPartingNews(AICHAR *cRec, AICHAR *pRec) {
                util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_PEACE_FEMALE
                                              : TXT_DYNASTY_PEACE_MALE),
                p->id, util_Random(3) + 0x1336,
-               ai_PlayerSlots[ai_OwnPlayer].name);
+               ai_PlayerSlotsArr[ai_OwnPlayer].name);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
 }

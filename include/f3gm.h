@@ -54,7 +54,7 @@ void gm_AssignBuilding(struct AIBLD *b, unsigned master,
                        unsigned own); /* 0x502b60 */
 
 void gm_ClearBuildings(
-    void); /* 0x4fe7f0, clears the 0x100 records of ai_Blds */
+    void); /* 0x4fe7f0, clears the 0x100 records of ai_lpBuildings */
 float gm_Mix2(float u, float v); /* 0x504e80 */
 void gm_ClearObjects(
     void); /* 0x4fe830, returns the instances of live owners and clears the 0x5008-record table */
@@ -101,11 +101,11 @@ int gm_HeadIconNumber(char *name);        /* 0x4fb770 */
 int gm_FindRichest(short *id, int *rate); /* 0x4fad60 */
 void gm_Shuffle(unsigned n, int *out);    /* 0x505d30 */
 int gm_SexForJob(int x);                  /* 0x503f30 */
-extern GMPLAYERSLOT ai_PlayerSlots
+extern GMPLAYERSLOT ai_PlayerSlotsArr
     [4]; /* 0x7e3f40, the player slots (the town each player plays in) */
-extern GMBLOCK gm_StockBlocks
+extern GMBLOCK gm_StockBlocks_abu7
     []; /* 0x7d6a60, the five stock blocks (one per player slot) */
-extern unsigned short gm_KindObjCount;                    /* 0x76fdc4 */
+extern unsigned short gm_KindObjNum;                    /* 0x76fdc4 */
 extern unsigned gm_KindObjs[732];                         /* 0x889400 */
 int gm_BuildKindObjects(struct AIBLD *b);                 /* 0x500b90 */
 int gm_BathObjectCount(struct AIBLD *b);                  /* 0x50cf60 */
@@ -167,7 +167,7 @@ void gm_CountCharacters(void);                           /* 0x4fdfd0 */
 struct AIOBJ *gm_AllocRaum(struct AIBLD *b, unsigned n); /* 0x5031b0 */
 int gm_BuildingGoodsList17(struct AIBLD *b, struct AIRECIPE *out,
                            int kind);      /* 0x5099e0 */
-extern GMCHARSTATS gm_CharacterStatistics; /* 0x91b500 */
+extern GMCHARSTATS gm_CharStatistics; /* 0x91b500 */
 struct ORDWAGES;
 int gm_CharacterWages(unsigned short id, int flag,
                       struct ORDWAGES *out); /* 0x4fa700 */
@@ -271,7 +271,7 @@ struct AIOBJ *gm_QueryNext(void);                        /* 0x4ffcc0 */
 int gm_OwnerWorth(struct AIBLD *b, int flag);            /* 0x509c80 */
 struct AIFIN *gm_PlayerRecord(struct AICHAR *c);         /* 0x506430 */
 int gm_Opinion(int a, int b);                            /* 0x50c520 */
-extern int gm_NOffers;                                   /* 0x7e3f3c */
+extern int f3gmt_NOffers_cnt;                                   /* 0x7e3f3c */
 float gm_ObjectValue(int n);                             /* 0x5086b0 */
 int gm_ListStock(struct AIOBJ *l, int id);               /* 0x50ab50 */
 int gm_ListAmountById(struct AIOBJ *l, int id);          /* 0x50ab20 */
@@ -309,7 +309,7 @@ extern int ai_GameFlags;                                /* 0x6f23f8 */
 extern struct AIGOOD *ai_Goods;                         /* 0x91aaf0 */
 int gm_RemoveObject(struct AIOBJ **list, unsigned id);  /* 0x4ffff0 */
 void gm_KillSpieler(int c, int mode);                   /* 0x503c60 */
-extern struct AIBLD *ai_Blds;                           /* 0x889f74 */
+extern struct AIBLD *ai_lpBuildings;                           /* 0x889f74 */
 extern int ai_Difficulty;                               /* 0x6f23fc */
 extern int ai_CharCount;                                /* 0x6f1bc0 */
 extern int ai_NextObjectId;                             /* 0x61a654 */

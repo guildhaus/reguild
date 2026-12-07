@@ -167,8 +167,8 @@ int rt_PutRouteMark(LCMAPWIN *win, int cart, RTPOINT *list, RTPOINT *p) {
   int index;
 
   hmap = d3_Scenes[0].hmap;
-  originX = ai_PlayerSlots[ai_OwnPlayer].townX;
-  originY = ai_PlayerSlots[ai_OwnPlayer].townY;
+  originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
+  originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   b = gm_FindBuildingById(p->buildingId);
   if (b == 0)
     return -1;
@@ -219,7 +219,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
   int o;
 
   ret = def;
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   w = d2_OpenForm(0, 0, "misc\\routing_choose_good_enhanced");
   d2_CentreViewWindows(w);
   d2_SetForm(w, 4);
@@ -243,7 +243,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         }
       }
     }
-    gm_KindObjCount = (unsigned short)n;
+    gm_KindObjNum = (unsigned short)n;
   } else if (t->kind == 9) {
     store = gm_Query(b->objList, 2, 0, 0x116, 6);
     n = 0;
@@ -262,12 +262,12 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         }
       }
     }
-    gm_KindObjCount = (unsigned short)n;
+    gm_KindObjNum = (unsigned short)n;
   } else {
     gm_BuildKindObjects(b);
     store = gm_Query(b->objList, 2, 0, 0xff, 6);
     n = 0;
-    for (i = 0; i < gm_KindObjCount; i++) {
+    for (i = 0; i < gm_KindObjNum; i++) {
       item = gm_Query(store->list, 1, 0, gm_KindObjs[n]);
       if (item != 0 && item->count > 1) {
         o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, gm_KindObjs[n] + 0xdf,
@@ -283,7 +283,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         n++;
       }
     }
-    gm_KindObjCount = (unsigned short)n;
+    gm_KindObjNum = (unsigned short)n;
   }
   gm_KindObjs[n] = 0;
   o = d2_WinOpenPic(n % 4 * 0x40 + 7, n / 4 * 0x40 + 7, 0x527, d2_LastWindow);
@@ -294,7 +294,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
-      for (i = 0; i < gm_KindObjCount + 1; i++) {
+      for (i = 0; i < gm_KindObjNum + 1; i++) {
         if (d2_PointerObj == objs[i]) {
           ret = gm_KindObjs[i];
           sv_PopRequest = 1;
@@ -565,7 +565,7 @@ void rt_EditPointDialog(RTPOINT *p, LCMAPWIN *win) {
   if (cart == 0 || bld == 0)
     return;
   d2_EnableViewObjects(win->view, 0);
-  t = &ai_BTypes[bld->type];
+  t = &ai_BTypesPtr[bld->type];
   w = d2_OpenForm(0, 0, "misc/routing_edit_point");
   d2_CentreViewWindows(w);
   v2 = d2_GetViewWin(w, 2);

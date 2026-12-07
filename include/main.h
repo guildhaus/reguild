@@ -15,9 +15,9 @@ typedef struct
 
 /* the globals of the program level (the window is created in main_CreateWindow) */
 extern HWND main_Window;     /* 0x6f2588, the game window ("Die Gilde") */
-extern void *main_Instance;  /* 0x75e140, its instance handle (HINSTANCE) */
+extern void *main_pInstance;  /* 0x75e140, its instance handle (HINSTANCE) */
 extern char main_ScreenOpen; /* 0x6f258c, the video mode is open */
-extern int main_PlatformNT;  /* 0x75e62c, the OS is NT based (not Win9x) */
+extern int main_PlatformNT_dx7;  /* 0x75e62c, the OS is NT based (not Win9x) */
 extern int
     main_ScreenSaverOff; /* 0x6f25bc, the screen saver was switched off and is restored at exit */
 extern int
@@ -37,7 +37,7 @@ extern struct MSXTRACK
     *main_MenuSong; /* 0x6f2418, the main menu's song (msx_Play) */
 extern int
     main_DevMenu; /* 0x6f245c, nonzero: the main menu shows the data-tool buttons */
-extern MAINFAMILY main_Family; /* 0x75e180 */
+extern MAINFAMILY main_Family_gw7; /* 0x75e180 */
 extern int
     main_QuitProgram; /* 0x6f25b4, set by quit / Escape / WM_QUIT: WinMain exits */
 extern int
@@ -48,7 +48,7 @@ extern unsigned char main_GfxPath
     [264]; /* 0x624588, the GfxPath option of game.INI (default \project\gfx\): the vfs root and the base of the city ini / save paths */
 extern char main_NetHost
     [0x80]; /* 0x75e1c0, the network host address (game.INI [Network] Host) */
-extern char main_NetSaveName[MAX_PATH]; /* 0x75e360, the network game's name */
+extern char main_NetSaveName_str[MAX_PATH]; /* 0x75e360, the network game's name */
 
 void main_DestroyWindow(void);   /* 0x531670 */
 void main_ShutdownScreen(void);  /* 0x531690 */

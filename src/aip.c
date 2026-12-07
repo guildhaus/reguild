@@ -186,7 +186,7 @@ int ai_EvalOwnTimeSlot(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
   int id;
 
   id = p->netId;
-  if ((id & 3) == ai_Time.year % 4 && (id & 7) == ai_Time.hour % 8)
+  if ((id & 3) == ai_Time_rec.year % 4 && (id & 7) == ai_Time_rec.hour % 8)
     return util_Random(4) == 0;
   return 0;
 }
@@ -355,7 +355,7 @@ int ai_DecideAcquaintance(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
 /* 0x4a9150, eval callback: p with money >= 8 in its year of four (netId % 4 = the year % 4), one in four */
 
 int ai_EvalOwnYearTurn(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
-  if (p->money >= 8 && p->netId % 4 == ai_Time.year % 4 && util_Random(4) == 0)
+  if (p->money >= 8 && p->netId % 4 == ai_Time_rec.year % 4 && util_Random(4) == 0)
     return 1;
   return 0;
 }
@@ -369,7 +369,7 @@ int ai_DecideSuitor(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
   unsigned int n;
   unsigned int fl;
 
-  if (ai_Time.year % 4 == p->netId % 4 && gm_FindChar(p->relatives[0]) == 0) {
+  if (ai_Time_rec.year % 4 == p->netId % 4 && gm_FindChar(p->relatives[0]) == 0) {
     for (r = he_FindEvent(1, 0, 0x41); r != 0; r = he_NextEvent()) {
       if (r->partner2 == p->netId)
         return 0;
@@ -1084,7 +1084,7 @@ int aip_ExecPamphlet(AICHAR *p, AIARG *in, AIARG *m) {
   msg.to = p->netId;
   msg.fromId = msg.to;
   msg.flags = 2;
-  msg.pamphlet.when = ai_Time;
+  msg.pamphlet.when = ai_Time_rec;
   msg.pamphlet.variant = (unsigned char)util_Random(0x1d);
   msg.pamphlet.about = o->netId;
   cm_BeginGroup("aip_ExecPamphlet");
@@ -1131,7 +1131,7 @@ int aip_ExecAnschwaerzen(AICHAR *p, AIARG *in, AIARG *m) {
   msg.type = 0x2f;
   msg.fromId = -1;
   msg.flags = 1;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   cm_BeginGroup("aip_ExecAnschwaerzen");
   cm_SendLongMessage(&msg);
   cm_SendMoneyDelta(p->netId, -3);
@@ -1237,7 +1237,7 @@ int ai_FindDarkCornerTarget(AICHAR *p, AIARG *a, AIARG *b) {
 
   for (bld = gm_BuildQuery(2, 4, p->id, 5, 0x16); bld != 0;
        bld = gm_BuildNext()) {
-    if (ai_BTypes[bld->type].cap247 > 1 &&
+    if (ai_BTypesPtr[bld->type].cap247 > 1 &&
         (o = gm_Query(bld->objList, 1, 0, 0x120)) != 0 &&
         (o2 = gm_Query(o->list, 1, 0, 300)) != 0 &&
         he_FindEvent(2, 0, 0x74, 3, bld->id) == 0) {
@@ -1261,7 +1261,7 @@ int ai_ExecMessage74(AICHAR *p, AIARG *a, AIARG *b) {
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = a->ref;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[1] = a->ref;
   msg.arg[2] = b->ref;
   cm_SendLongMessage(&msg);
@@ -1288,8 +1288,8 @@ int ai_DecideBuyDunkleEcke(AICHAR *p, AIARG *a, AIARG *b) {
   AIBLD *bld;
   AIOBJ *o;
 
-  if ((p->flags1cc & 0x2000000) == 0 && ai_Time.hour >= 21 &&
-      ai_Time.hour % 3 == (unsigned int)p->netId % 3) {
+  if ((p->flags1cc & 0x2000000) == 0 && ai_Time_rec.hour >= 21 &&
+      ai_Time_rec.hour % 3 == (unsigned int)p->netId % 3) {
     money = gm_GetGoodsValue(p);
     memset(shops, 0, sizeof(shops));
     n = 0;
@@ -1297,7 +1297,7 @@ int ai_DecideBuyDunkleEcke(AICHAR *p, AIARG *a, AIARG *b) {
     if (bld != 0) {
       do {
         if (bld->owner != 0xffff && bld->owner != p->id &&
-            ai_BTypes[bld->type].cap247 > 1 &&
+            ai_BTypesPtr[bld->type].cap247 > 1 &&
             (o = gm_Query(bld->objList, 1, 0, 0x120)) != 0 &&
             (o = gm_Query(o->list, 1, 0, 300)) != 0) {
           shops[n].bld = bld;
@@ -1413,9 +1413,9 @@ int ai_DecideBlutrache(int a, AICHAR *p, int c, AIARG *m, AIARG *m2) {
     return 0;
   if ((a != 0x44 && a != 0) || c != 0 || v == 0 || p->kind == 3)
     return 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypes[b->type].kind == 0x1f &&
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
         gm_Query(b->objList, 2, 6, 0, 0x27c) != 0) {
       if (best == 0) {
         best = b;
@@ -1517,9 +1517,9 @@ int ai_DecideVerfluchen(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
     return 0;
   if ((a != 0x45 && a != 0) || c != 0 || v == 0 || p->kind == 3)
     return 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypes[b->type].kind == 0x1f &&
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
         gm_Query(b->objList, 2, 6, 0, 0x28a) != 0) {
       if (best == 0) {
         best = b;
@@ -1567,7 +1567,7 @@ int ai_ExecVerfluchen(AICHAR *p, AIARG *m, AIARG *s2) {
   cm_SendMoveGoodsUnchecked(-1, p->netId, ai_OwnPlayer, -m->arg2);
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.type = 0x9d;
   msg.fromId = -1;
   msg.flags = 2;
@@ -1592,10 +1592,10 @@ int ai_DecideTheater(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
   if ((a == 0x46 || a == 0) && c == 0 && v != 0 && p->kind != 3 &&
       p->money >= 2) {
     best = 0;
-    b = ai_Blds;
+    b = ai_lpBuildings;
     for (i = 0x100; i != 0; i--) {
       if (b->type != 0 && b->owner == p->id) {
-        bt = &ai_BTypes[b->type];
+        bt = &ai_BTypesPtr[b->type];
         if (bt->kind == 0x1f && gm_Query(b->objList, 2, 6, 0, 0x27f) != 0 &&
             ai_FindCurseEvent(b) == 0) {
           if (best == 0) {
@@ -1647,7 +1647,7 @@ int ai_ExecTheater(AICHAR *p, AIARG *m, AIARG *s2) {
   msg.to = p->netId;
   msg.fromId = m->ref;
   msg.type = 0xa0;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.arg[0] = m->ref2;
   cm_SendLongMessage(&msg);
@@ -1670,9 +1670,9 @@ int ai_DecideEhrerbietung(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
     return 0;
   if ((a != 0x47 && a != 0) || c != 0 || v == 0 || p->kind == 3)
     return 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, b++) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypes[b->type].kind == 0x1f &&
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
         gm_Query(b->objList, 2, 6, 0, 0x276) != 0) {
       flags = PARTNER_FLAGS_ANY;
       if (ai_PickPartnerChain(p, 1, (int *)&flags, 0.0f,

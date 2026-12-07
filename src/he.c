@@ -7,7 +7,7 @@
    strings up to 0x627e92 (the last ones he_RegisterEventTypes02's). he_b (0x568aa0 ..) follows; the handlers of
    the running income 3, the production, searches, trade, construction and the 0x88 .. 0xa4 events below are its.
    (no @bytes: the block after he_TransportStadtStadt's ret at 0x556055 is its int 3 error path, reached by the je at 0x555dd7)
-   The event record is AIJOB (0x14c bytes, he_Events over he_Events), the message record AIMSG (both in ai_types.h,
+   The event record is AIJOB (0x14c bytes, he_Evts over he_Evts), the message record AIMSG (both in ai_types.h,
    readable without ai.h); the buildings and characters are AIBLD / AICHAR (ai_bld.h / ai_char.h, ai_PlayerChar), the
    carts AIOBJ (ai_types.h), the carried-goods records GMCARRYREC (f3gm_carry.h), the goods prototypes AIGOOD
    (f3gm_types.h), the AP events HEAPEVENT (he.h, he_ApEvents). The event bar, the event create / free / search, the
@@ -54,8 +54,8 @@
    AIJOB.plunder* (0x8a), AIJOB.plunderDeal* (0x8b), AIJOB.masterwork* (0x8c), AIJOB.graveCare* (0x8d), AIJOB.deathDue* (0x8e),
    AIJOB.graveTraining* (0x8f) and AIJOB.meeting* (0x90), AIJOB.meetScene* / EVTSCRIPT.tag (the meeting scene object 0x91), AIJOB.graveLease* (the grave
     lease answer 0x92), AIJOB.gypsy* (the gypsy approach 0x9d), AIJOB.curse* (the curse 0x9e), AIJOB.trialCase* (the trial 0xa0) and AIJOB.circus* (the circus show 0xa1), and over AIOBJ
-   the tavern's object 0x1b5 (AIOBJ.sermon: text1 / text2 / priest / enabled hold its hired helper); the hint table he_Hints (0x6fa260, HEHINT), the tip
-   order he_TipOrder (0x6fa1e0) and the tip texts TXT_HINTS_D (0x1442430) are typed (the scene, voice and activity
+   the tavern's object 0x1b5 (AIOBJ.sermon: text1 / text2 / priest / enabled hold its hired helper); the hint table he_Hints_arr (0x6fa260, HEHINT), the tip
+   order he_TipOrder_gzu2 (0x6fa1e0) and the tip texts TXT_HINTS_D (0x1442430) are typed (the scene, voice and activity
    names are string literals of he / he_b, not objects). AIJOB's fields between
    0x14 and 0xac are named only as the message's words; a member added to AIJOB / AIMSG / G28REC can flip other
    units' matches by declaration set (ai_CalcMeisterFernhaendler, ord_CountGridObjects are debt for it; ai_TutorialInitChapter3
@@ -80,8 +80,8 @@
    Open: head: ai.h is not included (ai_FINVIEW stands in), nor are anm.h f3snd.h hmt.h hst.h menu.h; the @original
    cast macros next to the includes keep the spellings the definitions disagree with: util_RandomInt
    (he_RunInnSim).
-   Open: data: 0x6faa80 he_EventSlots, 0x6faa60 he_BarView, 0x6f262c he_ActiveSlot, 0x6f2630 he_SlotConfirmed,
-   0x6f2634 he_ReaperMusic, 0x6f2638 he_PatrolBuilding, 0x6f263c he_MessageFilterMask, 0x6f2624 he_FindFirst, 0x6f2628 he_FindUnused, 0x6fa0e0 he_OptionsPath,
+   Open: data: 0x6faa80 he_EventSlots_tbl, 0x6faa60 he_BarView_val, 0x6f262c he_ActiveSlot, 0x6f2630 he_SlotConfirmed,
+   0x6f2634 he_ReaperMusic, 0x6f2638 he_PatrolBuilding, 0x6f263c he_MessageFilterMask, 0x6f2624 he_FindFirst, 0x6f2628 he_FindUnused, 0x6fa0e0 he_OptsPathArr,
    owner he or main (typed in place in main.c's gap block; he.c and sv.c use them, they lie among main.c's data / bss).
    Open: data: 0x5ebb40 ai_FloatHundred (VC6's pooled 100.0f: lc.c's view, defined in main.c's rdata gap block, owner
    lc or main).
@@ -139,7 +139,7 @@ extern float gm_DayEndHours[];
 #include "cm_types.h"
 #include "mission_types.h"
 #include "ahm_types.h" /* AHMSLOT */
-extern AIJOB he_Events
+extern AIJOB he_Evts
     [0x400]; /* 0x6fab40, the 0x400 event records (ls.h cannot see AIJOB) */
 extern const float gm_MoodRanges[476];
 extern const float gv_SaleShares[];
@@ -177,7 +177,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -300,9 +300,9 @@ int he_InitEvents(void) {
     return 1;
   if (he_RegisterEventTypeA2() != 0)
     return 1;
-  memset(gm_CarryRecs, 0, sizeof(gm_CarryRecs));
+  memset(gm_CarryRecords, 0, sizeof(gm_CarryRecords));
   memset(he_ApEvents, 0, sizeof(he_ApEvents));
-  memset(he_GfxInfos, 0, sizeof(he_GfxInfos));
+  memset(he_GraphicsInfos_arr, 0, sizeof(he_GraphicsInfos_arr));
   return 0;
 }
 /* 0x53d590, frees every used record (0x14c bytes each from 0x6fab40) up to 0x6f261c */
@@ -312,9 +312,9 @@ void he_FreeEvents(void) {
   int i = 0;
 
   if (he_EventTop >= 0) {
-    p = he_Events;
+    p = he_Evts;
     do {
-      if ((intptr_t)p >= (intptr_t)&he_Events[0x400])
+      if ((intptr_t)p >= (intptr_t)&he_Evts[0x400])
         return;
       if (p->kind != 0)
         he_FreeEvent(p);
@@ -337,8 +337,8 @@ int he_ReleaseEvents(void) {
 
 int he_SetEventHandlers(int type, HEHANDLER alloc, HEHANDLER run) {
   if (type >= 0 && type < 0xa7) {
-    he_AllocHandlers[type] = alloc;
-    he_RunHandlers[type] = run;
+    he_AllocHandlersTbl[type] = alloc;
+    he_aRunHandlers[type] = run;
     return 0;
   }
   return 1;
@@ -351,12 +351,12 @@ int he_FreeOldestSlot(void) {
   int bi = -1;
   int i;
 
-  oldest = ai_Time;
+  oldest = ai_Time_rec;
   for (i = 0; i < 16; i++) {
-    if (he_EventSlots[i].ev != 0 && he_EventSlots[i].obj != -1 &&
-        gm_CompareTime(&he_EventSlots[i].ev->start, &oldest) < 0) {
-      oldest = he_EventSlots[i].ev->start;
-      best = he_EventSlots[i].ev;
+    if (he_EventSlots_tbl[i].ev != 0 && he_EventSlots_tbl[i].obj != -1 &&
+        gm_CompareTime(&he_EventSlots_tbl[i].ev->start, &oldest) < 0) {
+      oldest = he_EventSlots_tbl[i].ev->start;
+      best = he_EventSlots_tbl[i].ev;
       bi = i;
     }
   }
@@ -384,7 +384,7 @@ int he_OpenEventSlot(AIJOB *job, int x, int y, char *form, int pic) {
     return 1;
   }
   for (i = 0; i < 16; i++)
-    if (he_EventSlots[i].obj == -1)
+    if (he_EventSlots_tbl[i].obj == -1)
       break;
   if (i >= 16)
     i = he_FreeOldestSlot();
@@ -394,8 +394,8 @@ int he_OpenEventSlot(AIJOB *job, int x, int y, char *form, int pic) {
   }
   if (i > he_LastSlot)
     he_LastSlot = i;
-  d2_SetForm(he_BarView, 0);
-  job->slot = &he_EventSlots[i];
+  d2_SetForm(he_BarView_val, 0);
+  job->slot = &he_EventSlots_tbl[i];
   job->slot->ev = job;
   job->slot->obj = d2_WinOpenPic(i << 5, 0, pic, d2_LastWindow);
   d2_Objs[job->slot->obj].checkable = 1;
@@ -424,7 +424,7 @@ void he_ReleaseSlot(AIJOB *job) {
   if (job->slot == 0)
     return;
   if (job->slot->obj != -1) {
-    d2_SetForm(he_BarView, 0);
+    d2_SetForm(he_BarView_val, 0);
     d2_RemoveObj(job->slot->obj);
     job->slot->obj = -1;
   } else {
@@ -440,31 +440,31 @@ void he_ReleaseSlot(AIJOB *job) {
     he_ActiveSlot = 0;
   job->slot = 0;
   for (i = 0; i < 16; i++)
-    if (he_EventSlots[i].obj == -1)
+    if (he_EventSlots_tbl[i].obj == -1)
       break;
   if (i < 16) {
     do {
-      if (i < 15 && he_EventSlots[i + 1].obj != -1) {
-        he_EventSlots[i].obj = he_EventSlots[i + 1].obj;
-        he_EventSlots[i].ev = he_EventSlots[i + 1].ev;
-        he_EventSlots[i].win = he_EventSlots[i + 1].win;
-        he_EventSlots[i].ev->slot = &he_EventSlots[i];
-        he_EventSlots[i + 1].obj = -1;
-        he_EventSlots[i + 1].ev = 0;
-        he_EventSlots[i + 1].win = -1;
-        if (he_EventSlots[i].obj == -1 && he_EventSlots[i].ev != 0) {
+      if (i < 15 && he_EventSlots_tbl[i + 1].obj != -1) {
+        he_EventSlots_tbl[i].obj = he_EventSlots_tbl[i + 1].obj;
+        he_EventSlots_tbl[i].ev = he_EventSlots_tbl[i + 1].ev;
+        he_EventSlots_tbl[i].win = he_EventSlots_tbl[i + 1].win;
+        he_EventSlots_tbl[i].ev->slot = &he_EventSlots_tbl[i];
+        he_EventSlots_tbl[i + 1].obj = -1;
+        he_EventSlots_tbl[i + 1].ev = 0;
+        he_EventSlots_tbl[i + 1].win = -1;
+        if (he_EventSlots_tbl[i].obj == -1 && he_EventSlots_tbl[i].ev != 0) {
           /* clang-format off */
           __asm int 3
           /* clang-format on */
         }
       }
-      k = he_EventSlots[i].obj;
+      k = he_EventSlots_tbl[i].obj;
       if (k != -1)
         d2_MoveObj(d2_Objs[k].x - 0x20, d2_Objs[k].y, k);
     } while (++i < 16);
   }
   for (i = 0; i < 16; i++)
-    if (he_EventSlots[i].obj != -1)
+    if (he_EventSlots_tbl[i].obj != -1)
       he_LastSlot = i;
 }
 /* 0x53d930, creates the panel "Panel\Event_Leiste" (bottom right: screen size - 0x7d / - 0x21) and frees all slots */
@@ -472,23 +472,23 @@ void he_ReleaseSlot(AIJOB *job) {
 void he_CreateEventBar(void) {
   int i;
 
-  he_BarView = d2_OpenForm(0, 0, "Panel\\Event_Leiste");
-  d2_SetForm(he_BarView, 0);
+  he_BarView_val = d2_OpenForm(0, 0, "Panel\\Event_Leiste");
+  d2_SetForm(he_BarView_val, 0);
   d2_MoveObj(d2_ScreenW - 0x7d, d2_ScreenH - 0x21,
              d2_Wins[d2_LastWindow].parent);
   for (i = 0; i < 16; i++)
-    he_EventSlots[i].obj = -1;
-  d2_SetViewEnabled(he_BarView, 0);
+    he_EventSlots_tbl[i].obj = -1;
+  d2_SetViewEnabled(he_BarView_val, 0);
 }
 /* 0x53d9b0, closes every used slot and the event bar panel */
 
 void he_CloseEventSlots(void) {
   HEEVSLOT *s;
 
-  for (s = he_EventSlots; (int)s < (int)(he_EventSlots + 16); s++)
+  for (s = he_EventSlots_tbl; (int)s < (int)(he_EventSlots_tbl + 16); s++)
     if (s->obj != -1)
       he_ReleaseSlot(s->ev);
-  d2_CloseView(he_BarView);
+  d2_CloseView(he_BarView_val);
 }
 /* 0x53d9f0, shows / hides the event bar for the player slot `pl` (0xffff = hide): a bar already shown first hides its
    event windows and moves to the bottom right of the screen hidden; shown, he_LastSlot is the first free slot and
@@ -499,20 +499,20 @@ void he_ShowEventBar(int pl) {
 
   if (he_BarShown != -1) {
     for (i = 0; i < 16; i++)
-      if (he_EventSlots[i].obj != -1 && he_EventSlots[i].win != -1)
-        d2_SetViewEnabled(he_EventSlots[i].win, 0);
-    d2_SetForm(he_BarView, 0);
+      if (he_EventSlots_tbl[i].obj != -1 && he_EventSlots_tbl[i].win != -1)
+        d2_SetViewEnabled(he_EventSlots_tbl[i].win, 0);
+    d2_SetForm(he_BarView_val, 0);
     d2_MoveObj(d2_ScreenW - 0x7d, d2_ScreenH - 0x21,
                d2_Wins[d2_LastWindow].parent);
-    d2_SetViewEnabled(he_BarView, 0);
+    d2_SetViewEnabled(he_BarView_val, 0);
   }
   if (pl != 0xffff) {
-    d2_SetViewEnabled(he_BarView, 1);
+    d2_SetViewEnabled(he_BarView_val, 1);
     for (i = 0; i < 16; i++)
-      if (he_EventSlots[i].obj == -1)
+      if (he_EventSlots_tbl[i].obj == -1)
         break;
     he_LastSlot = i;
-    he_BarShown = he_BarView;
+    he_BarShown = he_BarView_val;
     return;
   }
   he_LastSlot = -1;
@@ -522,7 +522,7 @@ void he_ShowEventBar(int pl) {
 
 void he_SetBarEnabled(int state) {
   if (he_BarShown != -1)
-    d2_SetViewEnabled(he_BarView, state);
+    d2_SetViewEnabled(he_BarView_val, state);
 }
 
 /* the quick jump marker (0x6333e0): set when the active event is a type 0x11 record with bit 0x40 at +0xf0 or a type 0x87 record, outside the network games */
@@ -548,8 +548,8 @@ void he_PickActiveEvent(void) {
       he_ActiveSlot = 0;
     }
     for (i = 0; i < 16; i++) {
-      if (he_EventSlots[i].obj != -1 && he_ActiveSlot != &he_EventSlots[i] &&
-          d2_Objs[he_EventSlots[i].obj].checked != 0) {
+      if (he_EventSlots_tbl[i].obj != -1 && he_ActiveSlot != &he_EventSlots_tbl[i] &&
+          d2_Objs[he_EventSlots_tbl[i].obj].checked != 0) {
         if (he_ActiveSlot != 0 && he_ActiveSlot->win != -1) {
           if (he_ActiveSlot->win != 0)
             d2_SetViewEnabled(he_ActiveSlot->win, 0);
@@ -559,9 +559,9 @@ void he_PickActiveEvent(void) {
           }
           if (HE_PAUSES(he_ActiveSlot->ev))
             tb_Paused = 0;
-          he_ActiveSlot = &he_EventSlots[i];
+          he_ActiveSlot = &he_EventSlots_tbl[i];
         } else
-          he_ActiveSlot = &he_EventSlots[i];
+          he_ActiveSlot = &he_EventSlots_tbl[i];
         d2_SetViewEnabled(he_ActiveSlot->win, 1);
         d2_RaiseViewWindows(he_ActiveSlot->win);
         if (HE_PAUSES(he_ActiveSlot->ev))
@@ -681,27 +681,27 @@ int sprintf(char *buf, const char *fmt, ...);
 /* HE_SET_CLOCK: the game clock (0x770ae0 ..) into a message at +0x28 .. +0x34, flag byte 2 at +0x36 */
 
 /* 0x53e040, creates the event record of the message `m`: its type needs both an alloc and a run handler (< 0xa7) and its
-   receiver `to` (unless -1) must be a character; takes the first free of the 0x400 records he_Events (raising
+   receiver `to` (unless -1) must be a character; takes the first free of the 0x400 records he_Evts (raising
    he_EventTop), copies the message into it (the character's index and netId, the new event id ai_NextEventId, the
    words, the time, the flags, the ids and the arguments 0x58.. to 0xac..), lists it in he_QuickList when it is
-   shown in the event bar (flags 8, he_QuickTop), calls the alloc handler and counts it (he_EventCount); 0 when it
+   shown in the event bar (flags 8, he_QuickTop), calls the alloc handler and counts it (he_EventCnt); 0 when it
    cannot */
 AIJOB *he_CreateEvent(AIMSG *msg) {
   AICHAR *ch = 0;
   AIJOB *ev;
   int i, j, k;
 
-  if (msg->type >= 0xa7 || he_AllocHandlers[msg->type] == 0 ||
-      he_RunHandlers[msg->type] == 0)
+  if (msg->type >= 0xa7 || he_AllocHandlersTbl[msg->type] == 0 ||
+      he_aRunHandlers[msg->type] == 0)
     return 0;
   if (msg->to != -1 && (ch = gm_FindChar(msg->to)) == 0)
     return 0;
   for (i = 0; i < 0x400; i++)
-    if (he_Events[i].kind == 0)
+    if (he_Evts[i].kind == 0)
       break;
   if (i == 0x400)
     return 0;
-  ev = &he_Events[i];
+  ev = &he_Evts[i];
   if (i > he_EventTop)
     he_EventTop = i;
   if (msg->to == -1) {
@@ -736,12 +736,12 @@ AIJOB *he_CreateEvent(AIMSG *msg) {
   for (k = 0; k < 8; k++)
     ev->ids[k] = msg->ids[k];
   memcpy(ev->tail, msg->arg, 0xa0); /* the arguments 0x58..0xf8 */
-  he_AllocHandlers[msg->type](ev);
-  he_EventCount++;
+  he_AllocHandlersTbl[msg->type](ev);
+  he_EventCnt++;
   return ev;
 }
 /* 0x53e1f0, frees the event record `ev`: its message box text (+0x7c), its entry in he_QuickList when it is shown in the
-   event bar (flags 8: releases its slot first, shrinks he_QuickTop), counts it off (he_EventCount), clears it and,
+   event bar (flags 8: releases its slot first, shrinks he_QuickTop), counts it off (he_EventCnt), clears it and,
    when it was the last used record, shrinks he_EventTop */
 void he_FreeEvent(AIJOB *ev) {
   AIJOB *q;
@@ -770,17 +770,17 @@ void he_FreeEvent(AIJOB *ev) {
       he_QuickTop = t < 0 ? 0 : t;
     }
   }
-  he_EventCount--;
+  he_EventCnt--;
   memset(ev, 0, sizeof(AIJOB));
-  if (ev == &he_Events[he_EventTop]) {
+  if (ev == &he_Evts[he_EventTop]) {
     t = he_EventTop;
-    for (; t >= 0 && he_Events[t].kind == 0; t--)
+    for (; t >= 0 && he_Evts[t].kind == 0; t--)
       ;
     he_EventTop = t < 0 ? 0 : t;
   }
 }
 
-/* 0x53e300, the next event record after he_Cursor that passes he_FindEvent's filter (he_FindKind, he_FindId, he_FindChr,
+/* 0x53e300, the next event record after main_CursorPtr that passes he_FindEvent's filter (he_FindKind, he_FindId, he_FindChr,
    he_FindFrom; a record whose first filters matched stays matched through the free records after it), up to the last
    used record he_EventTop (an error when that is out of range); 0 at the end */
 AIJOB *he_NextEvent(void) {
@@ -791,18 +791,18 @@ AIJOB *he_NextEvent(void) {
   if (he_EventTop < 0 || he_EventTop >= 0x400)
     err_Message("he_fn_Handlung(): invalid Handlungen_LAST");
   else
-    last = &he_Events[he_EventTop];
-  if (he_Cursor == 0 || he_Cursor == last || he_Cursor > last)
+    last = &he_Evts[he_EventTop];
+  if (main_CursorPtr == 0 || main_CursorPtr == last || main_CursorPtr > last)
     return 0;
   if (he_FindFirst != 0)
     he_FindFirst = 0;
   else
-    he_Cursor++;
+    main_CursorPtr++;
   for (;;) {
-    if (he_Cursor->kind != 0) {
+    if (main_CursorPtr->kind != 0) {
       match = 1;
       if (he_FindKind != 0xff) {
-        if ((unsigned char)he_Cursor->kind == he_FindKind)
+        if ((unsigned char)main_CursorPtr->kind == he_FindKind)
           ok = 1;
         else {
           ok = 0;
@@ -810,7 +810,7 @@ AIJOB *he_NextEvent(void) {
         }
       }
       if (match && he_FindId != -1) {
-        if (he_Cursor->id == he_FindId)
+        if (main_CursorPtr->id == he_FindId)
           ok = 1;
         else {
           ok = 0;
@@ -818,7 +818,7 @@ AIJOB *he_NextEvent(void) {
         }
       }
       if (match && he_FindChr != 0xffff) {
-        if (he_Cursor->chr == he_FindChr)
+        if (main_CursorPtr->chr == he_FindChr)
           ok = 1;
         else {
           ok = 0;
@@ -826,7 +826,7 @@ AIJOB *he_NextEvent(void) {
         }
       }
       if (match && he_FindFrom != -1) {
-        if (he_Cursor->from == he_FindFrom)
+        if (main_CursorPtr->from == he_FindFrom)
           ok = 1;
         else {
           ok = 0;
@@ -836,17 +836,17 @@ AIJOB *he_NextEvent(void) {
     }
     if (ok)
       break;
-    if (he_Cursor >= last) {
-      he_Cursor = 0;
+    if (main_CursorPtr >= last) {
+      main_CursorPtr = 0;
       break;
     }
-    he_Cursor++;
+    main_CursorPtr++;
   }
-  return he_Cursor;
+  return main_CursorPtr;
 }
 /* 0x53e400, starts a search of the event records: n pairs (key, value) set the filter, key 0 the kind (he_FindKind),
    1 the event id (he_FindId), 2 the character index (he_FindChr), 3 the sending building (he_FindFrom), the others
-   unset; puts he_Cursor on the first used record (0 when there is none) and returns he_NextEvent's first match */
+   unset; puts main_CursorPtr on the first used record (0 when there is none) and returns he_NextEvent's first match */
 AIJOB *he_FindEvent(int n, ...) {
   va_list ap;
   int i;
@@ -875,14 +875,14 @@ AIJOB *he_FindEvent(int n, ...) {
     }
   }
   va_end(ap);
-  he_Cursor = he_Events;
-  for (i = 0; he_Cursor->kind == 0; i++) {
+  main_CursorPtr = he_Evts;
+  for (i = 0; main_CursorPtr->kind == 0; i++) {
     if (i >= 0x400)
       break;
-    he_Cursor++;
+    main_CursorPtr++;
   }
   if (i >= 0x400)
-    he_Cursor = 0;
+    main_CursorPtr = 0;
   return he_NextEvent();
 }
 
@@ -899,8 +899,8 @@ void he_SpreadGfxInfos(D3OBJECT *obj) {
   for (i = 0; i < 0x40; i++) {
     if (cnt >= 0x20)
       break;
-    if (he_GfxInfos[i].parent == obj)
-      list[cnt++] = &he_GfxInfos[i];
+    if (he_GraphicsInfos_arr[i].parent == obj)
+      list[cnt++] = &he_GraphicsInfos_arr[i];
   }
   rad = 0.0f;
   if (cnt != 1)
@@ -970,7 +970,7 @@ D3OBJECT *he_CreateGfxObject(HEGFXINFO *e, char *name, D3OBJECT *obj) {
   return o;
 }
 /* 0x53e780, adds a gfx info for the event `ev`: the model `name` over the object `parent` in the first free of the 0x40
-   he_GfxInfos (he_CreateGfxObject), with the 3D option (ai_GameSwitches byte 3) only; an unknown parent gives the
+   he_GraphicsInfos_arr (he_CreateGfxObject), with the 3D option (ai_GameSwitches byte 3) only; an unknown parent gives the
    message "he_CreateGfxInfo(): invalid parent :%s" (formatted, never shown; %s prints the parent's name at its
    offset 0). Selects scene 0 meanwhile */
 void he_CreateGfxInfo(AIJOB *ev, char *name, D3OBJECT *parent) {
@@ -981,11 +981,11 @@ void he_CreateGfxInfo(AIJOB *ev, char *name, D3OBJECT *parent) {
 
   if (ai_GameSwitches.byte[3] != 0) {
     for (i = 0; i < 0x40; i++) {
-      if (he_GfxInfos[i].ev == 0)
+      if (he_GraphicsInfos_arr[i].ev == 0)
         break;
     }
     if (i != 0x40) {
-      e = &he_GfxInfos[i];
+      e = &he_GraphicsInfos_arr[i];
       d3if_SelectScene(0, 1);
       if (d3_FindObject(0, 0x40, parent, 0) == 0) {
         sprintf(buf, "he_CreateGfxInfo(): invalid parent :%s", parent->name);
@@ -1101,31 +1101,31 @@ void he_AddEventGfxInfo(AIJOB *ev) {
 void he_RemoveStaleGfxInfos(void) {
   HEGFXINFO *p;
 
-  for (p = he_GfxInfos; (int)p < (int)(he_GfxInfos + 0x40); p++)
+  for (p = he_GraphicsInfos_arr; (int)p < (int)(he_GraphicsInfos_arr + 0x40); p++)
     if (p->ev != 0 && (p->ev->id != p->eventId || ai_GameSwitches.byte[3] == 0))
       he_FreeGfxInfo(p);
 }
 /* 0x53ebe0, removes the gfx infos of the object `obj` */
 
 void he_RemoveGfxInfos(D3OBJECT *obj) {
-  HEGFXINFO *p = he_GfxInfos;
+  HEGFXINFO *p = he_GraphicsInfos_arr;
 
   do {
     if (p->parent == obj)
       he_FreeGfxInfo(p);
     p++;
-  } while ((intptr_t)p < (intptr_t)&he_GfxInfos[0x40]);
+  } while ((intptr_t)p < (intptr_t)&he_GraphicsInfos_arr[0x40]);
 }
 /* 0x53ec10, calls 0x4471b0 for the gfx infos of the object `obj` */
 
 void he_ShowObjectInfos(D3OBJECT *obj, int a) {
-  HEGFXINFO *p = he_GfxInfos;
+  HEGFXINFO *p = he_GraphicsInfos_arr;
 
   do {
     if (p->parent == obj)
       d3if_Show(p->obj, a);
     p++;
-  } while ((intptr_t)&p->obj < (intptr_t)&he_GfxInfos[0x40].obj);
+  } while ((intptr_t)&p->obj < (intptr_t)&he_GraphicsInfos_arr[0x40].obj);
 }
 /* 0x53ec40, makes the event `r` due now (stage -2, end = the game clock) when its character is gone (another netId
    or kind 0xf) or dead (health 0) for the kinds of the list */
@@ -1170,7 +1170,7 @@ void he_RecheckEventPerson(AIJOB *ev) {
   }
 reset:
   ev->stage = -2;
-  ev->end = ai_Time;
+  ev->end = ai_Time_rec;
 }
 /* 0x53ed40, runs 0x53ec40 on every record of the player *pl (type 2 filter) */
 
@@ -1191,16 +1191,16 @@ void he_RunEvents(void) {
   he_RemoveStaleGfxInfos();
   i = 0;
   if (he_EventTop >= 0) {
-    pb = he_Events;
+    pb = he_Evts;
     do {
-      if ((int)pb >= (int)(he_Events + 0x400))
+      if ((int)pb >= (int)(he_Evts + 0x400))
         return;
       if (pb->kind != 0 && (pb->opts & 0x18) == 0) {
         he_AddEventGfxInfo(pb);
-        iv = gm_CompareTime(&ai_Time, &pb->end);
+        iv = gm_CompareTime(&ai_Time_rec, &pb->end);
         if (iv > 0 && (unsigned char)pb->kind < 0xa7) {
           he_RecheckEventPerson(pb);
-          he_RunHandlers[(unsigned char)pb->kind](pb);
+          he_aRunHandlers[(unsigned char)pb->kind](pb);
         }
       }
       i++;
@@ -1221,7 +1221,7 @@ void he_RunQuickList(void) {
       pb = he_QuickList[i];
       if (pb != 0 && pb->kind < 0xa7) {
         he_RecheckEventPerson(pb);
-        he_RunHandlers[pb->kind](pb);
+        he_aRunHandlers[pb->kind](pb);
       }
       i++;
     } while (i <= he_QuickTop);
@@ -1234,28 +1234,28 @@ void he_RunEveryFrameEvents(void) {
   int i = 0;
 
   if (he_EventTop >= 0) {
-    pb = he_Events;
+    pb = he_Evts;
     do {
-      if ((int)pb >= (int)(he_Events + 0x400))
+      if ((int)pb >= (int)(he_Evts + 0x400))
         return;
       if (pb->kind != 0 && (pb->opts & 0x10) != 0 &&
           (unsigned char)pb->kind < 0xa7) {
         he_RecheckEventPerson(pb);
-        he_RunHandlers[(unsigned char)pb->kind](pb);
+        he_aRunHandlers[(unsigned char)pb->kind](pb);
       }
       i++;
       pb++;
     } while (i <= he_EventTop);
   }
 }
-/* 0x53eea0, counts the time to live of the 0x100 carried-goods records (gm_CarryRecs) down, freeing (ref 0) each one
+/* 0x53eea0, counts the time to live of the 0x100 carried-goods records (gm_CarryRecords) down, freeing (ref 0) each one
    that reaches 0 */
 void he_AgeCarryRecs(void) {
   int i;
 
   for (i = 0; i < 0x100; i++) {
-    if (--gm_CarryRecs[i].ttl == 0)
-      gm_CarryRecs[i].ref = 0;
+    if (--gm_CarryRecords[i].ttl == 0)
+      gm_CarryRecords[i].ref = 0;
   }
 }
 /* 0x53eec0, registers the AP event `name` of the character `key` with `income` and `cost` in the first free (no
@@ -1329,7 +1329,7 @@ int he_SumApEventCosts(int key) {
     m.fromId = -1;                                                             \
     m.flags = 2;                                                               \
     m.to = ai_Chars[ai_PlayerId].netId;                                        \
-    m.time = ai_Time;                                                          \
+    m.time = ai_Time_rec;                                                          \
     cm_SendLongMessage(&m);                                                    \
   }
 
@@ -1359,7 +1359,7 @@ void he_PostEvent2b(void) {
     }
     if (!found) {
       m.type = 0x2b;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       m.flags = 2;
       m.to = ai_PlayerChar->netId;
       m.fromId = b->id;
@@ -1378,7 +1378,7 @@ void he_PostPlayerEvents86a2(void) {
     m.to = ai_PlayerChar->netId;
     m.fromId = -1;
     m.flags = 2;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     cm_SendLongMessage(&m);
   }
   if (he_FindEvent(1, 0, 0xa2) == 0) {
@@ -1387,7 +1387,7 @@ void he_PostPlayerEvents86a2(void) {
     m.to = ai_PlayerChar->netId;
     m.fromId = -1;
     m.flags = 2;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     cm_SendLongMessage(&m);
   }
 }
@@ -1407,7 +1407,7 @@ void he_PostWorkshopEvents98(void) {
       m.to = o->netId;
       m.fromId = b->id;
       m.flags = 2;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       cm_SendLongMessage(&m);
     }
   }
@@ -1456,7 +1456,7 @@ void he_ClearInnDarkCorner(void) {
   while (f != 0) {
     r = gm_Query(f->objList, 1, 0, 0x120);
     if (r != 0 && (r = gm_Query(r->list, 1, 0, 300)) != 0 &&
-        ai_Time.year - r->cornerYear > 1) {
+        ai_Time_rec.year - r->cornerYear > 1) {
       int arg
           [5]; /* the 0x14-byte record cm_SendScriptMessage copies; arg[4] left unset */
 
@@ -1477,7 +1477,7 @@ void he_ClearInnDarkCorner(void) {
 void he_TopUpCharMoney(void) {
   int i, level, have, n, slot = -1;
 
-  if (ai_Time.year % (ai_Time.year / 10 + 1) == 0) {
+  if (ai_Time_rec.year % (ai_Time_rec.year / 10 + 1) == 0) {
     level = (ai_Difficulty * 5 + 0x14) * 0x640;
     n = 0;
     for (i = 0; i < 768; i++) {
@@ -1490,7 +1490,7 @@ void he_TopUpCharMoney(void) {
         }
       } else if (ai_Chars[i].kind == 4 ||
                  (ai_Chars[i].kind == 2 &&
-                  ai_Time.year % 4 == (int)(ai_Chars[i].netId & 3))) {
+                  ai_Time_rec.year % 4 == (int)(ai_Chars[i].netId & 3))) {
         have = gm_GetGoodsValue(&ai_Chars[i]);
         if (have < level) {
           slot = cm_SendMoveGoods(ai_Chars[i].netId, -1, ai_OwnPlayer,
@@ -1511,12 +1511,12 @@ void he_TopUpCharMoney(void) {
   }
 }
 
-/* the ai_Blds walk of he_SpawnFounders: i is the first building of the kind k that is the player's or nobody's
+/* the ai_lpBuildings walk of he_SpawnFounders: i is the first building of the kind k that is the player's or nobody's
    (owner 0xffff), 0x100 when there is none (the original reuses the option loop's i for it) */
 #define HE_FIND_OWN(k)                                                         \
-  for (i = 0, b = ai_Blds; i < 0x100; i++, b++) {                              \
+  for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {                              \
     if (b->type != 0) {                                                        \
-      bt = &ai_BTypes[b->type];                                                \
+      bt = &ai_BTypesPtr[b->type];                                                \
       if (bt->kind == (k) &&                                                   \
           (b->owner == 0xffff || b->owner == ai_PlayerChar->id))               \
         break;                                                                 \
@@ -1725,14 +1725,14 @@ void he_SpawnFounders(void) {
 
   n7b = 0;
   lvl = max(min(4, ai_Difficulty), 0);
-  x = ai_Time.year / 4 + 1;
+  x = ai_Time_rec.year / 4 + 1;
   gate = (float)x / ((float)x + he_FounderOdds[lvl]);
   he_TopUpCharMoney();
   memset(cnt, 0, sizeof(cnt));
   memset(own, 0, sizeof(own));
-  for (i = 0, b = ai_Blds; i < 0x100; i++, b++) {
+  for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
     if (b->type != 0) {
-      bt = &ai_BTypes[b->type];
+      bt = &ai_BTypesPtr[b->type];
       if (bt->kind < 0x21) {
         cnt[bt->kind]++;
         if (b->owner == 0xffff || b->owner == ai_PlayerChar->id)
@@ -1746,7 +1746,7 @@ void he_SpawnFounders(void) {
       }
     }
   }
-  t = ai_Time.year % 5;
+  t = ai_Time_rec.year % 5;
   if (t == 1) {
     int d4, d13, d10, mask, zero, pick;
     int r, n;
@@ -2020,9 +2020,9 @@ void he_SpawnFounders(void) {
           fl = 0;
         else if (n7a > n7b)
           fl = 1;
-        for (i = 0, b = ai_Blds; i < 0x100; i++, b++) {
+        for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
           if (b->type != 0) {
-            bt = &ai_BTypes[b->type];
+            bt = &ai_BTypesPtr[b->type];
             if (bt->kind == 7 &&
                 (b->owner == 0xffff || b->owner == ai_PlayerChar->id)) {
               HE_OFFER_FOUND(7);
@@ -2139,7 +2139,7 @@ void he_PostEvent67(void) {
   AIBLD *a, *b, *c, *f;
   int n, amt, pick;
 
-  if (ai_Time.year >= 8 && util_Random(4) == 0 &&
+  if (ai_Time_rec.year >= 8 && util_Random(4) == 0 &&
       he_FindEvent(1, 0, 0x67) == 0) {
     a = gm_BuildQuery(1, 0, 0x20);
     b = gm_BuildQuery(1, 0, 0x1e);
@@ -2158,7 +2158,7 @@ void he_PostEvent67(void) {
       amt = (int)((f->earnings + f->daySum) *
                   (((5 - dec.cur) * 0.1f + 0.7f) * 0.5f));
       m.type = 0x67;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       m.to = ai_PlayerChar->netId;
       m.fromId = f->id;
       m.arg[0] = f->id;
@@ -2246,10 +2246,10 @@ void he_PostEvent3b(void) {
   m.fromId = -1;
   m.flags = 1;
   m.to = ai_Chars[ai_PlayerId].netId;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   cm_SendLongMessage(&m);
 }
-/* 0x5410f0, posts the event 0x73 to the player character (its netId), from -1, flag 1, at the current ai_Time;
+/* 0x5410f0, posts the event 0x73 to the player character (its netId), from -1, flag 1, at the current ai_Time_rec;
    replaces a running event 0x73 first */
 
 void he_PostEvent73(void) {
@@ -2263,7 +2263,7 @@ void he_PostEvent73(void) {
   m.to = ai_PlayerChar->netId;
   m.fromId = -1;
   m.flags = 1;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   cm_SendLongMessage(&m);
 }
 /* 0x541170, posts the message 0xa6 (now, from -1, flag 1) to the player's character, after freeing a running event 0xa6 */
@@ -2279,14 +2279,14 @@ void he_PostEventA6(void) {
   m.fromId = -1;
   m.flags = 1;
   m.to = ai_Chars[ai_PlayerId].netId;
-  m.time = ai_Time;
+  m.time = ai_Time_rec;
   cm_SendLongMessage(&m);
 }
-/* 0x541200, sets the end clock (AIJOB.end) of the event record to ai_Time and posts it again when its opts bit 2
+/* 0x541200, sets the end clock (AIJOB.end) of the event record to ai_Time_rec and posts it again when its opts bit 2
    (post when due) is set */
 
 void he_EndEventNow(AIJOB *r) {
-  r->end = ai_Time;
+  r->end = ai_Time_rec;
   if ((r->opts & 2) != 0)
     cm_SendExSetHE(-1, r);
 }
@@ -2368,7 +2368,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     else
       m.to = boss->netId;
     m.fromId = -1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.flags = 2;
     m.arg[0] = c->netId;
     cm_SendLongMessage(&m);
@@ -2443,7 +2443,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
     else
       m.to = boss->netId;
     m.fromId = -1;
-    m.time = ai_Time;
+    m.time = ai_Time_rec;
     m.flags = 2;
     m.arg[0] = c->netId;
     cm_SendLongMessage(&m);
@@ -2473,9 +2473,9 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
                          0);
 }
 /* 0x541a50, the run handler of the event types 0x29 / 0x2f / 0x25: sets the event's end clock (AIJOB.end) to
-   ai_Time, so it is due at once */
+   ai_Time_rec, so it is due at once */
 
-void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time; }
+void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
 
 /* dcp unit split: the declarations that moved to he_person (copies: drop what he does not use) */
 void ai_ShowTributeDelayedNews(struct AICHAR *param_1);

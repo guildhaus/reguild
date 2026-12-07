@@ -305,8 +305,8 @@ AIBOOKMARK ai_Bookmarks
    the tooltip view ai_DragWindow for it. Releasing the button (or a picked object losing the right button) closes
    the view and puts the pointer back in place. A newly picked world object (ai_PickedObject, with the right
    button held) shows the hovered item (sv_HoverItem) or, without one, the object's help tooltip. A new held
-   object is classified by its user record (D2OBJ.user): a character (ai_Chars), a building (ai_Blds: its type),
-   a building type (ai_BTypes), an object (ai_Objects: its goods item) or a goods item (ai_Goods); without a user
+   object is classified by its user record (D2OBJ.user): a character (ai_Chars), a building (ai_lpBuildings: its type),
+   a building type (ai_BTypesPtr), an object (ai_Objects: its goods item) or a goods item (ai_Goods); without a user
    record the object id itself, 0xdf .. 0x426 a goods item, 0x427 .. 0x47e a building type. The old view is
    closed and the tooltip of the kind opened (items of the types 0x20 / 0x17 / 0x25 / 0x27 the item tooltip,
    others the upgrade tooltip); while a view is up it is raised and d2_CutsceneActive is kept set */
@@ -355,18 +355,18 @@ void ai_HandleItemDrag(void) {
         ch = user;
         if (ch->id == 0xffff)
           ch = 0;
-      } else if ((char *)user >= (char *)ai_Blds &&
+      } else if ((char *)user >= (char *)ai_lpBuildings &&
                  (char *)user <
-                     (char *)&ai_Blds
-                         [0x100]) { /* ai_Blds[0x100]: one past the table */
+                     (char *)&ai_lpBuildings
+                         [0x100]) { /* ai_lpBuildings[0x100]: one past the table */
         bkind = ((AIBLD *)user)->type;
         if (bkind >= 0x58)
           bkind = 0;
-      } else if ((char *)user >= (char *)ai_BTypes &&
+      } else if ((char *)user >= (char *)ai_BTypesPtr &&
                  (char *)user <
-                     (char *)&ai_BTypes
-                         [0x58]) { /* ai_BTypes[0x58]: one past the table */
-        bkind = (AIBTYPE *)user - ai_BTypes;
+                     (char *)&ai_BTypesPtr
+                         [0x58]) { /* ai_BTypesPtr[0x58]: one past the table */
+        bkind = (AIBTYPE *)user - ai_BTypesPtr;
       } else if (
           (char *)user >= (char *)ai_Objects &&
           (char *)user <
@@ -435,7 +435,7 @@ tail:
 
 char *strupr(char *);
 
-/* 0x588160, opens the tooltip view of the building type idx (ai_BTypes): the form "ToolTip\ToolTip_Gebaeude",
+/* 0x588160, opens the tooltip view of the building type idx (ai_BTypesPtr): the form "ToolTip\ToolTip_Gebaeude",
    centred; section 1 the type's name (text idx * 0xe + 0x48e), for a kind other than 0xa through the text 0x27
    with the type's level as a roman numeral; section 2 the type's picture (object id idx + 0x427) and the text
    idx * 0xe + 0x48f; for a kind other than 0xa section 3 the level (text 0x2a), the cost for the player's
@@ -445,7 +445,7 @@ int ai_OpenBuildingTooltip(int idx) {
   AIBTYPE *bt;
   int view;
 
-  bt = ai_BTypes + idx;
+  bt = ai_BTypesPtr + idx;
   view = d2_OpenForm(0, 0, "ToolTip\\ToolTip_Gebaeude");
   d2_CentreViewWindows(view);
   d2_SetForm(0, 1);
@@ -686,7 +686,7 @@ int ai_OpenUpgradeTooltip(int idx) {
   }
   if (bld != 0) {
     if (item->type != 2 && item->type != 6) {
-      bt = ai_BTypes + bld->type;
+      bt = ai_BTypesPtr + bld->type;
       for (i = 0; i < 0x40; i++) {
         if ((bt->objs[i] & 0x7fff) == idx) {
           cls = bt->objClass[i];
@@ -1367,7 +1367,7 @@ void ai_BookmarksPreset(void) {
   n = 3;
   b = gm_BuildQuery(1, 4, i);
   while (b != 0) {
-    if (ai_BTypes[b->type].kind != 2)
+    if (ai_BTypesPtr[b->type].kind != 2)
       ai_BookmarkSetBuilding(n++, b);
     b = gm_BuildNext();
   }

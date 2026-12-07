@@ -14,8 +14,8 @@
    Open: ai.h is not includable here, so the character / building / object records are read through gv.h's views
    AICHAR / AIBLD / AIOBJ, the job record as ai_types.h's AIJOB, the crime records ai_Crimes (cm_types.h CRIME,
    0x200 of them), the goods prototypes through AIGOOD (AIGOOD, GM_GOOD), the goods records of the
-   stock blocks as gm_StockBlocks[p] (GMBLOCK / GMSTOCK, f3gm_types.h; f3init.c / hst.c / ls.c use them too),
-   the building types as ai_BTypes[k] (AIBTYPE, ai_bld.h; older functions still by
+   stock blocks as gm_StockBlocks_abu7[p] (GMBLOCK / GMSTOCK, f3gm_types.h; f3init.c / hst.c / ls.c use them too),
+   the building types as ai_BTypesPtr[k] (AIBTYPE, ai_bld.h; older functions still by
    byte offset), the kind 0x23 (loan) events as AIJOB, or by byte offset (the rest, GM_GOODS).
    Open: gm_QueryNext returns unsigned short * in every header though the cursor is an AIOBJ *.
    Open: not included yet (dcp headers conflicts f3gm HEADER): ai.h anm.h cm.h d3_interface.h d3_tools.h
@@ -44,9 +44,9 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 /* clang-format on */
 #define GAPDATA __declspec(align(1)) unsigned char
 #define GM_TABLE_A(p)                                                          \
-  (ai_PlayerSlots[p].inhabitants) /* the player slot's first yearly table */
+  (ai_PlayerSlotsArr[p].inhabitants) /* the player slot's first yearly table */
 #define GM_TABLE_B(p)                                                          \
-  (ai_PlayerSlots[p].splendour) /* its second yearly table */
+  (ai_PlayerSlotsArr[p].splendour) /* its second yearly table */
 #define GM_OBJ_PROTO_MASK                                                      \
   0xffffff /* the prototype reference's index bits of a scene object's pickId (D3OBJECT +0x48) */
 
@@ -56,7 +56,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 #include "amt_types.h"
 
 #include "ai_types.h"
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 void gm_FreeObjectExtra(struct AIOBJ *o);
 unsigned short gm_ObjectOwnerNo(struct AIOBJ *o);
 void gm_UpdatePrices(unsigned p, void *t);
@@ -72,7 +72,7 @@ extern struct AICHAR *gm_RichestChar;
 /* The five income sums are the last int of the five 17-int rows of gm_IncomeHistory (0x91b580, 0x154
    bytes): the rows start 0x44 apart, so these aliases sit at the end of each row. They are views, not
    separate globals - a separate definition would reserve its own memory here and the 0x154-byte
-   ord_ResetStatistics memset would zero whatever the COMMON linker put inside it (it hit ai_BTypes). */
+   ord_ResetStatistics memset would zero whatever the COMMON linker put inside it (it hit ai_BTypesPtr). */
 #include "f3gm_carry.h" /* GMCARRYSPEC, GMCARRYREC, GMCARRY, gm_CarryRecs */
 
 int gm_IsUnderAge(unsigned short id); /* 0x4fd7e0 */
@@ -117,7 +117,7 @@ extern struct D2COLKEY
 #include "d3_sm.h"
 #define ORD_FLAG_BLOCKED                                                       \
   0x400000 /* the privilege flag that blocks the misappropriation order (0x4f6b40) */
-/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time (0x770ae0 + 4), so it is not
+/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time_rec (0x770ae0 + 4), so it is not
    an object of its own in the data area */
 /* the engine's generic unaligned block copy (D3_COPY in d3.h, which needs the DirectX headers): size and
    destination through temps, the source named directly in the asm (0x4f9190 copies the record 0x91b480) */
@@ -185,7 +185,7 @@ typedef struct ORDSAVE { /* the saved record of 0x4f9020 (15 words) */
   int sumC, sumA;        /* 0x1c, 0x20 */
   float score;           /* 0x24 */
   float rate;            /* 0x28, ord_RatingRate */
-  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClock) */
+  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClockRec) */
 } ORDSAVE;
 typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   unsigned char kind;        /* 0x00 (AICHAR + 0x02) */
@@ -199,12 +199,12 @@ typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   char pad83[0x21c - 0x83];
 } ORDCHARKIND;
 #define ORD_CHARKINDS ((ORDCHARKIND *)((char *)ai_Chars + 2))
-extern ORDSTATROUND ord_StatisticsHistory [16];
+extern ORDSTATROUND ord_StatisticsHistory_arr [16];
 extern ORDMSGREC ord_MessageRecord;
-extern ORDSTATS ord_Statistics;
-extern GMHEAD gm_OwnNameHeads [8];
+extern ORDSTATS ord_StatisticsInfo;
+extern GMHEAD gm_OwnNameHeadsTbl [8];
 extern AIGRID ai_Grid[8][8];
-extern GMCHARSTATS gm_CharacterStatistics;
+extern GMCHARSTATS gm_CharStatistics;
 
 /* dcp unit split: the declarations of ord before the moved functions */
 #define ORD_CELLS                                                              \
@@ -215,8 +215,8 @@ int ord_GetGridCell(struct D3VECTOR *p, int *x, int *y);
 
 float
     ord_RatingRate; /* 0x91aaf4, the change rate of the rating (ord_AdvanceRatingBase; ls.c saves it) */
-extern char ord_RatingBytes[16]; /* 0x91b460, ord.c's */
-extern AITIME ord_StatisticsClock; /* 0x91b470, ord.c's */
+extern char ord_RatingBytes_arr[16]; /* 0x91b460, ord.c's */
+extern AITIME ord_StatisticsClockRec; /* 0x91b470, ord.c's */
 
 /* 0x4f8890, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
 int ord_GetKindRecord(int i, ORDKIND *out) {
@@ -226,15 +226,15 @@ int ord_GetKindRecord(int i, ORDKIND *out) {
   out->pair[1] = ord_KindTable[i].pair[1];
   return 1;
 }
-/* 0x4f88c0, shifts the 15 rounds of ord_StatisticsHistory down by one (the oldest drops out) and fills the last one from ord_Statistics (out[1] .. out[3] and the score out[9]) and ai_RatingBase truncated */
+/* 0x4f88c0, shifts the 15 rounds of ord_StatisticsHistory_arr down by one (the oldest drops out) and fills the last one from ord_StatisticsInfo (out[1] .. out[3] and the score out[9]) and ai_RatingBase truncated */
 
 void ord_AppendStatisticsRound(void) {
-  memmove(&ord_StatisticsHistory[0], &ord_StatisticsHistory[1], 0x12c);
-  ord_StatisticsHistory[15].noFirst = ord_Statistics.col[1];
-  ord_StatisticsHistory[15].combined = ord_Statistics.col[2];
-  ord_StatisticsHistory[15].noSecond = ord_Statistics.col[3];
-  ord_StatisticsHistory[15].score = ord_Statistics.score;
-  ord_StatisticsHistory[15].base = (int)ai_RatingBase;
+  memmove(&ord_StatisticsHistory_arr[0], &ord_StatisticsHistory_arr[1], 0x12c);
+  ord_StatisticsHistory_arr[15].noFirst = ord_StatisticsInfo.col[1];
+  ord_StatisticsHistory_arr[15].combined = ord_StatisticsInfo.col[2];
+  ord_StatisticsHistory_arr[15].noSecond = ord_StatisticsInfo.col[3];
+  ord_StatisticsHistory_arr[15].score = ord_StatisticsInfo.score;
+  ord_StatisticsHistory_arr[15].base = (int)ai_RatingBase;
 }
 /* 0x4f8920, rebuilds the three float sums of every cell of the 8 x 8 grid ai_Grid from the open crimes of ai_Crimes
    (state set, id not -1): the building of the crime's place (gm_BuildQuery(1, 1, place)) must have a scene object
@@ -276,7 +276,7 @@ void ord_RebuildGridSums(void) {
     b = gm_BuildQuery(1, 1, r.place);
     if (b == 0 || b->type == 0)
       continue;
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     q = b->object;
     if (q == 0)
       continue;
@@ -339,7 +339,7 @@ void ord_ComputeStatistics(ORDSTATS *out) {
     if (c->bld != 0) {
       int x, y;
 
-      bt = (unsigned char *)ai_BTypes + c->bld->type * 0x24d;
+      bt = (unsigned char *)ai_BTypesPtr + c->bld->type * 0x24d;
       n0++;
       if (c->bld->object != 0 && (*bt < 0xb || *bt > 0xd) && *bt != 0x10 &&
           ord_GetGridCell(&c->bld->object->pos, &x, &y) != 0)
@@ -348,7 +348,7 @@ void ord_ComputeStatistics(ORDSTATS *out) {
     if (c->bld2 != 0) {
       int x, y;
 
-      bt = (unsigned char *)ai_BTypes + c->bld2->type * 0x24d;
+      bt = (unsigned char *)ai_BTypesPtr + c->bld2->type * 0x24d;
       n1++;
       if (c->bld2->object != 0 && (*bt < 0xb || *bt > 0xd) && *bt != 0x10 &&
           ord_GetGridCell(&c->bld2->object->pos, &x, &y) != 0)
@@ -359,12 +359,12 @@ void ord_ComputeStatistics(ORDSTATS *out) {
   s58 = 0;
   s4c = 0;
   s54 = 0;
-  p = ai_Blds;
+  p = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, p++) {
     if (p->type == 0 || p->type >= 0x44 || p->owner == 0xffff)
       continue;
     t = &ord_KindTable[p->type];
-    b = (unsigned char *)ai_BTypes + p->type * 0x24d;
+    b = (unsigned char *)ai_BTypesPtr + p->type * 0x24d;
     sumA += t->residents;
     sumC += t->w4;
     sumD += t->w2;
@@ -412,10 +412,10 @@ void ord_ComputeStatistics(ORDSTATS *out) {
   out->score = ((q2 + income + q1 + q3) * 0.25f + q2 * income * q1 * q3 * 2) *
                0.33333334f;
 }
-/* 0x4f8ed0, recomputes the statistics (ord_ComputeStatistics) into ord_Statistics, smooths the rating out[5] into
+/* 0x4f8ed0, recomputes the statistics (ord_ComputeStatistics) into ord_StatisticsInfo, smooths the rating out[5] into
    ai_Rating (the first time ai_RatingBase starts at 0.95 of it), sets the change rate ord_RatingRate from the gap
-   between the two, stamps ord_StatisticsClock and sends the record as message 0x41 (the ORDSAVE ord_LoadStatistics
-   restores). The copy into ord_Statistics stands in both arms (VC6 hoists it in front of the branch, in the
+   between the two, stamps ord_StatisticsClockRec and sends the record as message 0x41 (the ORDSAVE ord_LoadStatistics
+   restores). The copy into ord_StatisticsInfo stands in both arms (VC6 hoists it in front of the branch, in the
    original's edi / esi / ecx order). */
 
 void ord_UpdateStatistics(void) {
@@ -424,29 +424,29 @@ void ord_UpdateStatistics(void) {
 
   ord_ComputeStatistics(&st);
   if (ai_RatingBase == 0.0f) {
-    memcpy(&ord_Statistics, &st, sizeof ord_Statistics);
+    memcpy(&ord_StatisticsInfo, &st, sizeof ord_StatisticsInfo);
     ai_Rating = st.rating;
     ai_RatingBase = st.rating * 0.95;
   } else {
-    memcpy(&ord_Statistics, &st, sizeof ord_Statistics);
+    memcpy(&ord_StatisticsInfo, &st, sizeof ord_StatisticsInfo);
     ai_Rating = (st.rating - ai_Rating) * 0.5f + ai_Rating;
   }
-  ord_Statistics.rating = ai_Rating;
-  ord_Statistics.base = ai_RatingBase;
+  ord_StatisticsInfo.rating = ai_Rating;
+  ord_StatisticsInfo.base = ai_RatingBase;
   ord_RatingRate = (ai_Rating - ai_RatingBase) * 0.0007336182331406322;
-  ord_StatisticsClock = ai_Time;
-  m.col[0] = ord_Statistics.col[0];
-  m.col[1] = ord_Statistics.col[1];
-  m.col[2] = ord_Statistics.col[2];
-  m.col[3] = ord_Statistics.col[3];
-  m.chars = ord_Statistics.chars;
+  ord_StatisticsClockRec = ai_Time_rec;
+  m.col[0] = ord_StatisticsInfo.col[0];
+  m.col[1] = ord_StatisticsInfo.col[1];
+  m.col[2] = ord_StatisticsInfo.col[2];
+  m.col[3] = ord_StatisticsInfo.col[3];
+  m.chars = ord_StatisticsInfo.chars;
   m.rating = ai_Rating;
   m.base = ai_RatingBase;
-  m.sumC = ord_Statistics.sumC;
-  m.sumA = ord_Statistics.sumA;
-  m.score = ord_Statistics.score;
+  m.sumC = ord_StatisticsInfo.sumC;
+  m.sumA = ord_StatisticsInfo.sumA;
+  m.score = ord_StatisticsInfo.score;
   m.rate = ord_RatingRate;
-  m.clock = ord_StatisticsClock;
+  m.clock = ord_StatisticsClockRec;
   cm_SendMessage41(&m);
 }
 /* 0x4f9020, restores the statistics record from a saved record of 15 words (the fields of ORDSAVE): the five
@@ -464,21 +464,21 @@ void ord_LoadStatistics(void *p) {
 
   n = 0;
   w = 0;
-  ord_Statistics.col[0] = s->col[0];
-  ord_Statistics.col[1] = s->col[1];
-  ord_Statistics.col[2] = s->col[2];
-  ord_Statistics.col[3] = s->col[3];
-  ord_Statistics.chars = s->chars;
+  ord_StatisticsInfo.col[0] = s->col[0];
+  ord_StatisticsInfo.col[1] = s->col[1];
+  ord_StatisticsInfo.col[2] = s->col[2];
+  ord_StatisticsInfo.col[3] = s->col[3];
+  ord_StatisticsInfo.chars = s->chars;
   rating = s->rating;
-  ord_Statistics.rating = rating;
+  ord_StatisticsInfo.rating = rating;
   base = s->base;
-  ord_Statistics.base = base;
-  ord_Statistics.sumC = s->sumC;
-  ord_Statistics.sumA = s->sumA;
-  ord_Statistics.score = s->score;
+  ord_StatisticsInfo.base = base;
+  ord_StatisticsInfo.sumC = s->sumC;
+  ord_StatisticsInfo.sumA = s->sumA;
+  ord_StatisticsInfo.score = s->score;
   ord_RatingRate = s->rate;
   clk = &s->clock;
-  ord_StatisticsClock = *clk;
+  ord_StatisticsClockRec = *clk;
   ai_RatingBase = base;
   ai_Rating = rating;
   for (i = 0; i < 5; i++)
@@ -494,8 +494,8 @@ void ord_LoadStatistics(void *p) {
     }
   }
   for (i = 0; i < 5; i++)
-    ord_RatingBytes[i] = (char)(int)((double)sum[i] / (double)n);
-  ord_RatingBytes[5] = (char)(int)((double)w / (double)n);
+    ord_RatingBytes_arr[i] = (char)(int)((double)sum[i] / (double)n);
+  ord_RatingBytes_arr[5] = (char)(int)((double)w / (double)n);
   ord_ReportStatistics();
 }
 
@@ -504,7 +504,7 @@ void ord_GetMessageRecord(ORDMSGREC *out) {
   memcpy(out, &ord_MessageRecord, 0x24);
 }
 /* 0x4f9190, sends the message 0x4c5e80 built from the record 0x91b480 with its fields replaced by
-   (a, 0, ai_Time, b, c, 0, d, 0, 0) and the tag 'init' at +0x24: the first frame of a game */
+   (a, 0, ai_Time_rec, b, c, 0, d, 0, 0) and the tag 'init' at +0x24: the first frame of a game */
 
 void ord_InitMessageRecord(int a, float b, float c, float d) {
   ORDINITMSG m;
@@ -513,7 +513,7 @@ void ord_InitMessageRecord(int a, float b, float c, float d) {
   m.tag = 0x696e6974;
   m.record.enabled = a;
   m.record.count = 0;
-  m.record.time = ai_Time.year;
+  m.record.time = ai_Time_rec.year;
   m.record.base = b;
   m.record.scale = c;
   m.record.value = 0.0f;
@@ -554,7 +554,7 @@ void ord_UpdateMessageEvent(void) {
              r.limit) {
     memset(&msg, 0, sizeof(msg));
     r.count++;
-    r.time = ai_Time.year;
+    r.time = ai_Time_rec.year;
     if (r.stage >= 4) {
       r.stage = 0;
       r.phase = 3;
@@ -577,12 +577,12 @@ void ord_UpdateMessageEvent(void) {
       msg.type = 0x59;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 2;
       msg.arg[0] = util_Random(3) * 3;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.time.min = 0;
-      if (ai_Time.hour < 0x17 && ai_Time.hour >= 7)
+      if (ai_Time_rec.hour < 0x17 && ai_Time_rec.hour >= 7)
         gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
       else
         gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
@@ -594,9 +594,9 @@ void ord_UpdateMessageEvent(void) {
       msg.arg[0] = -1;
       msg.flags = 1;
       msg.word9c = 1000;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.time.min = 0;
-      if (ai_Time.hour >= 0x17)
+      if (ai_Time_rec.hour >= 0x17)
         gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
       else
         gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
@@ -605,11 +605,11 @@ void ord_UpdateMessageEvent(void) {
       msg.type = 0x50;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = -1;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 2;
       msg.arg[0] = -1;
       msg.word9c = 1000;
-      if (ai_Time.hour >= 0x17)
+      if (ai_Time_rec.hour >= 0x17)
         gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
       else
         gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
@@ -647,9 +647,9 @@ int ord_HandleMessageRecord(ORDINITMSG *m) {
 unsigned char ord_GetRatingByte(int i) {
   if (i >= 5)
     return 0x7e;
-  return ord_RatingBytes[i];
+  return ord_RatingBytes_arr[i];
 }
-/* 0x4f97c0, the ratio of the sums of the bytes +0x247 and +0x248 of the building records (ai_BTypes, 0x24d bytes per kind) of the 32 slots (0xa9 bytes each, the byte +0xa9 of the table 0x889f74 points to = the kind, 0 = free); the first sum over the second, 0 when the second is 0 */
+/* 0x4f97c0, the ratio of the sums of the bytes +0x247 and +0x248 of the building records (ai_BTypesPtr, 0x24d bytes per kind) of the 32 slots (0xa9 bytes each, the byte +0xa9 of the table 0x889f74 points to = the kind, 0 = free); the first sum over the second, 0 when the second is 0 */
 
 float ord_BuildingCapacityRatio(void) {
   int a;
@@ -660,10 +660,10 @@ float ord_BuildingCapacityRatio(void) {
 
   a = 0;
   b = 0;
-  p = &ai_Blds[1];
+  p = &ai_lpBuildings[1];
   for (i = 0; i < 0x20; i++) {
     if (p->type != 0) {
-      r = &ai_BTypes[p->type];
+      r = &ai_BTypesPtr[p->type];
       a += r->level;
       b += r->maxLevel;
     }
@@ -674,7 +674,7 @@ float ord_BuildingCapacityRatio(void) {
   return 0.0f;
 }
 /* 0x4f9850, ord_ReportStatistics, in a game year >= 8 divisible by 4: averages the last four rounds of the
-   statistics history (ord_StatisticsHistory[12..15]) into a = the share without the second object, b = the share
+   statistics history (ord_StatisticsHistory_arr[12..15]) into a = the share without the second object, b = the share
    without the first object, c = the combined score and d = the overall score; rates a / b / c against 0.15 (the
    texts 0x1c11 .. 0x1c14 when the share is low, 0x1c15 .. 0x1c18 when it is high) and the income rating of
    gm_IncomeRating (0x4f9ec0) against 0 (0x1c13 / 0x1c17). The lowest m of a / b / c and the rating above 0.2
@@ -696,21 +696,21 @@ void ord_ReportStatistics(void) {
   char tierText[0x200];
   int any;
 
-  if (ai_Time.year < 8 || ai_Time.year % 4 != 0)
+  if (ai_Time_rec.year < 8 || ai_Time_rec.year % 4 != 0)
     return;
-  a = (ord_StatisticsHistory[15].noSecond + ord_StatisticsHistory[14].noSecond +
-       ord_StatisticsHistory[13].noSecond +
-       ord_StatisticsHistory[12].noSecond) *
+  a = (ord_StatisticsHistory_arr[15].noSecond + ord_StatisticsHistory_arr[14].noSecond +
+       ord_StatisticsHistory_arr[13].noSecond +
+       ord_StatisticsHistory_arr[12].noSecond) *
       0.25f;
-  b = (ord_StatisticsHistory[15].noFirst + ord_StatisticsHistory[14].noFirst +
-       ord_StatisticsHistory[13].noFirst + ord_StatisticsHistory[12].noFirst) *
+  b = (ord_StatisticsHistory_arr[15].noFirst + ord_StatisticsHistory_arr[14].noFirst +
+       ord_StatisticsHistory_arr[13].noFirst + ord_StatisticsHistory_arr[12].noFirst) *
       0.25f;
-  c = (ord_StatisticsHistory[15].combined + ord_StatisticsHistory[14].combined +
-       ord_StatisticsHistory[13].combined +
-       ord_StatisticsHistory[12].combined) *
+  c = (ord_StatisticsHistory_arr[15].combined + ord_StatisticsHistory_arr[14].combined +
+       ord_StatisticsHistory_arr[13].combined +
+       ord_StatisticsHistory_arr[12].combined) *
       0.25f;
-  d = (ord_StatisticsHistory[15].score + ord_StatisticsHistory[14].score +
-       ord_StatisticsHistory[13].score + ord_StatisticsHistory[12].score) *
+  d = (ord_StatisticsHistory_arr[15].score + ord_StatisticsHistory_arr[14].score +
+       ord_StatisticsHistory_arr[13].score + ord_StatisticsHistory_arr[12].score) *
       0.25f;
   v = gm_IncomeRating();
   txt0 = a <= 0.15 ? TXT_NEV_STADTENTWICKLUNG_WACHSTUM_SUBSTITUTION_POSITIV
@@ -780,17 +780,17 @@ void ord_AdvanceRatingBase(void) {
   int k;
   double lim;
 
-  k = gm_MinutesBetween(&ord_StatisticsClock, &ai_Time);
+  k = gm_MinutesBetween(&ord_StatisticsClockRec, &ai_Time_rec);
   if (k == 0) {
-    ord_StatisticsClock = ai_Time;
+    ord_StatisticsClockRec = ai_Time_rec;
     return;
   }
-  if (ai_Rating != 0 && ai_Time.hour > 6 && ai_Time.hour < 0x15) {
+  if (ai_Rating != 0 && ai_Time_rec.hour > 6 && ai_Time_rec.hour < 0x15) {
     ai_RatingBase = k * ord_RatingRate + ai_RatingBase;
     lim = ai_Rating * 0.25;
     if (ai_RatingBase < lim)
       ai_RatingBase = (float)lim;
-    ord_StatisticsClock = ai_Time;
+    ord_StatisticsClockRec = ai_Time_rec;
   }
 }
 /* 0x4f9ce0, a rating from the table records 0 and 1 of 0x4f2720 (their int +0x18): (4 - rec0[6]) * 0.25 * 0.75 + (1 - rec1[6]) * 0.25 */
@@ -822,13 +822,13 @@ float ord_WeightedRecordSum(int *out) {
   }
   return sum;
 }
-/* 0x4f9e00, copies the last statistics record (ord_Statistics, ten floats) to o, overwrites out[6] with the float
-   bits of ord_Statistics's base field's live value (ai_RatingBase) and returns out[9] (the score); 0 for no o */
+/* 0x4f9e00, copies the last statistics record (ord_StatisticsInfo, ten floats) to o, overwrites out[6] with the float
+   bits of ord_StatisticsInfo's base field's live value (ai_RatingBase) and returns out[9] (the score); 0 for no o */
 
 float ord_GetStatistics(ORDSTATS *o) {
   if (o == 0)
     return 0.0f;
-  memcpy(o, &ord_Statistics, sizeof(*o));
+  memcpy(o, &ord_StatisticsInfo, sizeof(*o));
   o->base = ai_RatingBase;
   return o->score;
 }
@@ -846,7 +846,7 @@ void gm_StatisticsScreen(void) {
   d2_SetPointerSprite(0, 0);
   d2_SetForm(f, 0);
   for (i = 0; i < 0x11; i++)
-    io_PrintText((intptr_t)"Runde %i:   %T$N", ai_Time.year - 0x10 + i,
+    io_PrintText((intptr_t)"Runde %i:   %T$N", ai_Time_rec.year - 0x10 + i,
                  gm_IncomeHistory[0][i]);
   do {
     if (dm_L.rup != 0)
@@ -1143,7 +1143,7 @@ void gm_CharacterUpkeep(void) {
     }
     if (c->id == 0xffff || c->health == 0 || c->kind != 0 || c->bld2 == 0)
       continue;
-    b = (char *)ai_BTypes + c->bld2->type * 0x24d;
+    b = (char *)ai_BTypesPtr + c->bld2->type * 0x24d;
     v = gm_GetGoodsValue(c);
     if (v < 0) {
       if (c->bld == 0 && c->relatives[0] == -1 && abs(v) > rate * 2) {
@@ -1351,7 +1351,7 @@ void gm_EndDayIncomes(unsigned flags) {
     n = 0;
     while (b != 0 && n < 8) {
       if (b->owner != 0xffff) {
-        bt = &ai_BTypes[b->type];
+        bt = &ai_BTypesPtr[b->type];
         levels[n] = bt->level;
         /* @original the level is stored twice: VC6 drops the repeated store after allocation and
            leaves its address (a dead lea ecx,[ebx+ecx*4]) behind, as the original has it */
@@ -1363,9 +1363,9 @@ void gm_EndDayIncomes(unsigned flags) {
     }
   }
   for (i = 0; i < 0x100; i++) {
-    ai_Blds[i].roundSums[0] = 0;
-    if (ai_Blds[i].type >= 11 && ai_Blds[i].type <= 13)
-      ai_Blds[i].daySum = 0;
+    ai_lpBuildings[i].roundSums[0] = 0;
+    if (ai_lpBuildings[i].type >= 11 && ai_lpBuildings[i].type <= 13)
+      ai_lpBuildings[i].daySum = 0;
   }
 }
 /* 0x4fad60, finds the richest character (the highest gm_GetWorth of the used records of kind < 10 that are alive),
@@ -1377,9 +1377,9 @@ int gm_FindRichest(short *id, int *worth) {
 
   best = -100000;
   bi = 0xffff;
-  if (gm_RichestChar == 0 || gm_RichestYear < ai_Time.year ||
+  if (gm_RichestChar == 0 || gm_RichestYear < ai_Time_rec.year ||
       gm_RichestChar->id == 0xffff || gm_RichestChar->health == 0) {
-    gm_RichestYear = ai_Time.year;
+    gm_RichestYear = ai_Time_rec.year;
     for (i = 0; i < 0x300; i++) {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind < 10 &&
           ai_Chars[i].health > 0) {
@@ -1472,7 +1472,7 @@ int gm_HandOutMoney(AIBLD *b, GMHANDOUT *out) {
   out->sum = sum;
   return 1;
 }
-/* 0x4fb0e0, every fourth year (ai_Time.year % 4 == 0), over the characters in use of kind 1 .. 9 but not 6 / 7 / 8 and
+/* 0x4fb0e0, every fourth year (ai_Time_rec.year % 4 == 0), over the characters in use of kind 1 .. 9 but not 6 / 7 / 8 and
    w00a >= 12: when the decision 2's value is 2, each whose loyalty is below a random 0 .. 0.2 flips its b00c and gets
    0.25 .. 0.75 added to the loyalty; else each whose b00c differs from (value != 0) is accused (gv_Accuse 2) and
    loses 0.1 loyalty while above 0.1. Pumps the net every 0x40 messages. */
@@ -1483,7 +1483,7 @@ void gm_ShiftLoyalty(void) {
   AICHAR *c;
   unsigned flip;
 
-  if (ai_Time.year % 4 != 0)
+  if (ai_Time_rec.year % 4 != 0)
     return;
   gv_GetTableRecord(2, &rec);
   if (rec.cur == 2) {
@@ -1543,7 +1543,7 @@ void gm_ShiftLoyalty(void) {
 extern GMHEAD gm_BoyHead[1], gm_GirlHead[1], gm_TitleHeadsMale[35],
     gm_TitleHeadsFemale[35], gm_JobHeadsMale[95], gm_JobHeadsFemale[95],
     gm_SpyHeads[3],
-    gm_OwnNameHeads
+    gm_OwnNameHeadsTbl
         [8]; /* 0x6118a8, 0x6118f0, 0x611938, 0x612288, 0x612bd8, 0x614518, 0x617398, 0x91ac40 */
 int gm_IconNameCount = 0; /* 0x6f1b90, the number of icon names */
 char *gm_IconNames = 0;   /* 0x6f1b94, the icon names ( */
@@ -1583,7 +1583,7 @@ GMHEAD *gm_NameRecord(int kind, int id) {
   return &t[i];
 }
 /* 0x4fb390, the head record of the character id: a child (jobId 0, w00a below f020) gets the boy / girl head; a
-   character with its own name and a picture gets a copy in the next record of the ring gm_OwnNameHeads (the four
+   character with its own name and a picture gets a copy in the next record of the ring gm_OwnNameHeadsTbl (the four
    head numbers = the picture - 0x639); a spy (kind 0x11) one of the three spy heads; else the record of its job,
    or of its title, in the table of its sex (resolving its head icons), the table's first record when the title is
    not listed.
@@ -1600,10 +1600,10 @@ GMHEAD *gm_CharNameRecord(int id) {
       int v = ai_Chars[id].picture;
 
       gm_OwnNameHeadLast = (gm_OwnNameHeadLast + 1) % 8;
-      strcpy(gm_OwnNameHeads[gm_OwnNameHeadLast].name, ai_Chars[id].ownName);
+      strcpy(gm_OwnNameHeadsTbl[gm_OwnNameHeadLast].name, ai_Chars[id].ownName);
       for (i = 0; i < 4; i++)
-        gm_OwnNameHeads[gm_OwnNameHeadLast].heads[i] = v - 0x639;
-      return &gm_OwnNameHeads[gm_OwnNameHeadLast];
+        gm_OwnNameHeadsTbl[gm_OwnNameHeadLast].heads[i] = v - 0x639;
+      return &gm_OwnNameHeadsTbl[gm_OwnNameHeadLast];
     }
     if (ai_Chars[id].kind == 0x11)
       return gm_SpyHeads + util_Random(3);
@@ -1973,7 +1973,7 @@ void gm_PartnerStep(AICHAR *c);                         /* 0x4fccc0 */
   (m).to = (c)->netId;                                                         \
   (m).fromId = -1;                                                             \
   (m).flags = 2;                                                               \
-  (m).time = ai_Time;                                                          \
+  (m).time = ai_Time_rec;                                                          \
   (m).arg[0] = (m).to;                                                         \
   cm_SendLongMessage(&(m))
 
@@ -2421,7 +2421,7 @@ void gm_PartnerStep(AICHAR *c) {
     mate = 0;
     if (o == 0)
       return;
-    clk = ai_Time;
+    clk = ai_Time_rec;
     arg = 2;
     gm_AddTime(&clk, 8, 0, 0);
     clk.hour = util_Random(4) + 8;
@@ -2834,7 +2834,7 @@ AIOBJ *gm_HomeObject(AIBLD *bld) {
   AIOBJ *o = 0;
   char *type;
 
-  type = (char *)ai_BTypes + bld->type * 0x24d;
+  type = (char *)ai_BTypesPtr + bld->type * 0x24d;
   if (*type == 1)
     o = gm_Query(bld->objList, 1, o, 0x12);
   else if (*type == 2)
@@ -2845,7 +2845,7 @@ AIOBJ *gm_HomeObject(AIBLD *bld) {
     o = gm_Query(bld->objList, 1, 0, 0x120);
   return o;
 }
-/* 0x4fdcb0, the home of the character c: its own building bld2 with the object of gm_HomeObject (out3 = its id, -1 without) and out2 = the building id; without one the next building of ai_Blds (round-robin from gm_HomeSearchStart) of kind 3 / 0x16 / 0x0f. Returns the building, 0 when none */
+/* 0x4fdcb0, the home of the character c: its own building bld2 with the object of gm_HomeObject (out3 = its id, -1 without) and out2 = the building id; without one the next building of ai_lpBuildings (round-robin from gm_HomeSearchStart) of kind 3 / 0x16 / 0x0f. Returns the building, 0 when none */
 
 AIBLD *gm_CharacterHome(AICHAR *c, int *out2, int *out3) {
   AICHAR *ch = c;
@@ -2866,13 +2866,13 @@ AIBLD *gm_CharacterHome(AICHAR *c, int *out2, int *out3) {
   }
   i = gm_HomeSearchStart;
   for (; n != 0; n--) {
-    if (ai_Blds[i].type != 0) {
-      type = &ai_BTypes[ai_Blds[i].type];
+    if (ai_lpBuildings[i].type != 0) {
+      type = &ai_BTypesPtr[ai_lpBuildings[i].type];
       if (type->kind == 3 || type->kind == 0x16 || type->kind == 0x0f) {
         gm_HomeSearchStart = i + 1;
         *out3 = -1;
-        *out2 = ai_Blds[i].id;
-        return &ai_Blds[i];
+        *out2 = ai_lpBuildings[i].id;
+        return &ai_lpBuildings[i];
       }
     }
     i = (i + 1) % 256;
@@ -2957,42 +2957,42 @@ void gm_FreeIconNames(void) {
 #define GM_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define GM_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-/* 0x4fdfd0, fills the character statistics gm_CharacterStatistics: the living persons of kind < 10, per age bucket (gm_CharAge / 10, clamped to 0 .. 7) their count, health in percent of the base health and average base health, and the share under age in percent */
+/* 0x4fdfd0, fills the character statistics gm_CharStatistics: the living persons of kind < 10, per age bucket (gm_CharAge / 10, clamped to 0 .. 7) their count, health in percent of the base health and average base health, and the share under age in percent */
 
 void gm_CountCharacters(void) {
   AICHAR *c;
   int i, k;
 
-  memset(&gm_CharacterStatistics, 0, sizeof(GMCHARSTATS));
+  memset(&gm_CharStatistics, 0, sizeof(GMCHARSTATS));
   for (i = 0; i < 0x300; i++) {
     c = &ai_Chars[i];
     if (c->id != 0xffff && c->health > 0 && c->kind < 10) {
-      gm_CharacterStatistics.count++;
+      gm_CharStatistics.count++;
       k = (int)GM_MAX(GM_MIN(gm_CharAge(i) * 0.1f, 7.0f), 0.0f);
-      gm_CharacterStatistics.ageCount[k]++;
+      gm_CharStatistics.ageCount[k]++;
       if (gm_IsUnderAge(i) != 0)
-        gm_CharacterStatistics.underAge += 1.0f;
-      gm_CharacterStatistics.health[k] += gm_CharacterHealth(c);
-      gm_CharacterStatistics.baseHealth[k] += gm_CharacterBaseHealth(c);
+        gm_CharStatistics.underAge += 1.0f;
+      gm_CharStatistics.health[k] += gm_CharacterHealth(c);
+      gm_CharStatistics.baseHealth[k] += gm_CharacterBaseHealth(c);
     }
   }
   for (k = 0; k < 8; k++) {
-    gm_CharacterStatistics.health[k] = gm_CharacterStatistics.health[k] /
-                                       gm_CharacterStatistics.baseHealth[k] *
+    gm_CharStatistics.health[k] = gm_CharStatistics.health[k] /
+                                       gm_CharStatistics.baseHealth[k] *
                                        100.0f;
-    gm_CharacterStatistics.baseHealth[k] =
-        gm_CharacterStatistics.baseHealth[k] /
-        (float)gm_CharacterStatistics.ageCount[k];
+    gm_CharStatistics.baseHealth[k] =
+        gm_CharStatistics.baseHealth[k] /
+        (float)gm_CharStatistics.ageCount[k];
   }
-  gm_CharacterStatistics.underAge = gm_CharacterStatistics.underAge /
-                                    (float)gm_CharacterStatistics.count *
+  gm_CharStatistics.underAge = gm_CharStatistics.underAge /
+                                    (float)gm_CharStatistics.count *
                                     100.0f;
 }
 
 /* a job record (ai.h AIJOB, he_NextEvent's list) as gm_SellBuilding and gm_FreeObject stamp it */
 
-extern int gm_ClassBuilding[32];
-extern int gm_GoodBuilding[732];
+extern int gm_ClassBuildingTbl[32];
+extern int gm_GoodBld[732];
 void util_Randomize();                /* 0x42ec80 */
 
 /* dcp unit split: the functions of f3gmt the rest of f3gm uses */
@@ -3019,8 +3019,8 @@ extern char gm_QueryFirst, gm_QueryScanAll, gm_QueryChildren,
     gm_QueryStopFirst; /* 0x6f1be0, 0x6f1be8, 0x6f1be9, 0x6f1bea, first-step flag, scan all, descend into children, stop at the first */
 extern int gm_QueryScanned;
 extern AIOBJ *gm_QueryCursor;
-extern int gm_QueryDepth;
-extern AIOBJ *gm_QueryChildStack[20488];
+extern int gm_QueryDepth_gxu7;
+extern AIOBJ *f3gmt_QueryChildStack[20488];
 extern unsigned short gm_BQMaster, gm_BQOwner; /* 0x61a674 / 0x61a676 */
 extern char gm_BQStopFirst,
     gm_BQFirstCall; /* 0x6f1bd4, 0x6f1bd5, stop at the first, first call */
@@ -3048,7 +3048,7 @@ extern int ai_CharCount, ai_NextCharNumber, ai_NextPlayerNumber, gm_AllowAll,
     ai_NextObjectId; /* 0x6f1bc0, 0x6f1bb8, 0x6f1bbc, 0x6f2448, 0x61a654 */
 int sprintf(char *buf, const char *fmt, ...); /* 0x5de652 */
 void cm_SendBuildingDestroyed(int a);               /* 0x4c5510 */
-extern int gm_TreeRanks;
+extern int f3gmt_TreeRanks;
 /* clang-format off */
 GMHEAD gm_BoyHead[1] = {  /* 0x6118a8, the head of a boy (gm_CharNameRecord) */
     { 0, "junge_JUNGE", { 0xff, 0xff, 0xff, 0xff } }
@@ -3327,13 +3327,13 @@ ORDKIND ord_KindTable[0x58] = {
 int gm_Unk617728 =
     1; /* 0x617728, the int after ord_KindTable (no reader in the build) */
 int gm_RichestYear =
-    -1; /* 0x61772c, the game year (ai_Time.year) of gm_FindRichest's last search */
+    -1; /* 0x61772c, the game year (ai_Time_rec.year) of gm_FindRichest's last search */
 int gm_RichestWorth =
     -1000000; /* 0x617730, the worth of gm_RichestChar (0xc80 when none was found) */
 float gm_BirthChance[6] = {
     0.240015402f,  0.222200006f, 0.125f, 0.0555500016f,
     0.0138499998f, 0.0f}; /* 0x617734, a float per number of children / relatives */
-AIBLD *ai_Blds;                          /* 0x889f74, the buildings ( */
-signed char ai_RelationMemory[768][768]; /* 0x889f80 */
-int gm_GoodBuilding[732];                /* 0x919f80 */
+AIBLD *ai_lpBuildings;                          /* 0x889f74, the buildings ( */
+signed char ai_RelationMem_arr[768][768]; /* 0x889f80 */
+int gm_GoodBld[732];                /* 0x919f80 */
 AIGOOD *ai_Goods;                        /* 0x91aaf0, the object prototypes ( */

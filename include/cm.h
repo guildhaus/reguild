@@ -41,7 +41,7 @@ typedef struct G18POP {
   int kind;
 } G18POP; /* 0x14 bytes, a floating number: its rise left (t), the value, the screen text, the character, the kind */
 typedef struct
-    CMPORTRAIT { /* 0x20 bytes, a portrait box of a selected fighter (cm_Portraits, built by 0x4cfc10) */
+    CMPORTRAIT { /* 0x20 bytes, a portrait box of a selected fighter (cm_arPortraits, built by 0x4cfc10) */
   int portrait; /* 0x00, the portrait picture object (a click toggles D2OBJ.checked: the selection) */
   int frame;    /* 0x04, the frame picture object (0x5da) */
   int win;      /* 0x08, the box window, -1: the box is unused */
@@ -117,7 +117,7 @@ extern int ai_NextCrimeId;             /* 0x6f1b88 */
 extern char cm_EventNames[][0x20];     /* 0x625820, names ("HE_NULL", ..) */
 #include "ai_types.h"                  /* AITIME */
 #include "ai_bld.h"                    /* AIBLD */
-extern AITIME ai_Time;                 /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;                 /* 0x770ae0, the game clock */
 
 #pragma pack(push, 1)
 typedef struct G17B9 {
@@ -161,8 +161,8 @@ struct AIBLD *gm_BuildQuery(int n, ...);      /* 0x501190, ai.h: AIBLD * */
 int amt_CheckApplication(struct AMTAPP *m);   /* 0x4e6360 */
 int amt_CheckOfficeMessage(struct AMTMSG *m); /* 0x4e6710 */
 extern signed char
-    ai_Relations[0x300][0x300]; /* 0x7e5360, relations between the characters */
-extern signed char ai_RelationMemory[0x300][0x300]; /* 0x889f80 */
+    f3gmt_Relations_tbl[0x300][0x300]; /* 0x7e5360, relations between the characters */
+extern signed char ai_RelationMem_arr[0x300][0x300]; /* 0x889f80 */
 extern int ai_NextEventId;                          /* 0x6f2618 */
 int he_IsMessageKindFiltered(int id);               /* 0x575640 */
 struct AIJOB *he_CreateEvent(struct AIMSG *msg);    /* 0x53e040, AIMSG * */
@@ -438,7 +438,7 @@ void ai_RunMasterEvaluation(struct AICHAR *c); /* 0x47e990 */
 void ai_SetFirstMission(int owner, int type);  /* 0x4b3bd0 */
 struct G28REC *cm_PartyById(
     int id); /* 0x4e50a0, the used party with the id: its record, 0 without */
-extern G28REC cm_Parties[96]; /* 0x925520, the scene party records (cm.c) */
+extern G28REC cm_Parties_arr[96]; /* 0x925520, the scene party records (cm.c) */
 struct G28REC *cm_AllocParty(void *src);   /* 0x4e5150 */
 int cm_AddPartyMember(int id, int who);    /* 0x4e51b0 */
 int cm_RemovePartyMember(int id, int who); /* 0x4e5210 */
@@ -473,8 +473,8 @@ extern int ai_GameFlags;     /* 0x6f23f8 */
 extern int cm_RequestedSaveSlot;    /* 0x6f25c8 */
 extern char cm_RequestedSaveName[]; /* 0x6f25d0 */
 extern unsigned int
-    ai_MissionSeed; /* 0x75e120, the random seed of the missions (as mission.h) */
-extern AITIME ai_TimeCopy;   /* 0x75e130, the clock copy */
+    ai_nSeedMission; /* 0x75e120, the random seed of the missions (as mission.h) */
+extern AITIME ai_TimeCopyRec;   /* 0x75e130, the clock copy */
 extern int cm_SaveAcks[][2]; /* 0x76fa20 */
 extern int ai_Evidence
     [0x800]
@@ -502,7 +502,7 @@ struct CHARACTER *gm_PlaceOnStage(int id, int a, int b, struct D3VECTOR *p,
 struct AIOBJ *gm_FindObjectInst(int id);                 /* 0x4fe980 */
 int gm_RemoveOwned(struct AIOBJ **list, int id);         /* 0x5000c0, f3gm.h */
 extern int veg_NextId;                                   /* 0x6f0748 */
-extern AIBTYPE *ai_BTypes;                               /* 0x7e3f30 */
+extern AIBTYPE *ai_BTypesPtr;                               /* 0x7e3f30 */
 #ifndef DATA_VIEWS_H
 extern char init_SceneDirty[]; /* 0xfd7f75 */
 #endif
@@ -516,7 +516,7 @@ void ai_DropObjectAt(struct D3OBJECT *obj,
                      struct D3VECTOR *target); /* 0x58feb0 */
 extern const struct D3VECTOR4 d3_ZAxis; /* 0x5ebb74, (0, 0, 1), d3_vec.c */
 extern struct VFSDIR *vfs_Root;         /* 0x6333fc */
-extern char ai_DataPath[];              /* 0x75dca0 */
+extern char ai_aDataPathname[];              /* 0x75dca0 */
 
 void ai_ResetJob(struct AICHAR *c);                      /* 0x47e940 */
 void gm_MoveIntoHome(struct AICHAR *c, struct AIBLD *b); /* 0x4fda10 */
@@ -618,7 +618,7 @@ extern int cm_LobbyChatPos;           /* 0x6f0cdc */
 extern G28REC *cm_FightRecord;        /* 0x6f0d04, the fight being run */
 extern int gm_AllowAll;               /* 0x6f2448 */
 extern G18LOG cm_LobbyChat[15];       /* 0x935da0 */
-extern int cm_LobbyChatNext;          /* 0x9363f4 */
+extern int cm_ChatNxtLobby;          /* 0x9363f4 */
 typedef struct CMLOBBYSTATE {
   int open;      /* 0x00, the lobby is open (cm_LobbyStart) */
   int changed;   /* 0x04, a lobby message came in (cm_ExLobby) */
@@ -626,11 +626,11 @@ typedef struct CMLOBBYSTATE {
   int unread[2]; /* 0x0c, no surviving code reads them */
 } CMLOBBYSTATE;
 extern CMLOBBYSTATE cm_LobbyStateFlags; /* 0x936400 */
-extern unsigned int cm_LobbyList
+extern unsigned int cm_LobbyLst
     []; /* 0x936420, the count then the eight player states (0x24 bytes) */
-extern UDPSERVER cm_NetGame; /* 0x936460, the network game */
+extern UDPSERVER cm_GameNet; /* 0x936460, the network game */
 extern CMLOBBYPLAYER
-    cm_LobbyPlayers[8]; /* 0x9364e0, the eight lobby player records */
+    cm_LobbyPlayersArr[8]; /* 0x9364e0, the eight lobby player records */
 extern CMJOIN
     cm_JoinChar; /* 0x9367a0, the joined character of a saved game (main_JoinNetworkGame) */
 extern int
@@ -656,7 +656,7 @@ int d2_WinOpenPic(short x, short y, int pic, int win);       /* 0x4731d0 */
 void d2_SetObjValue(int obj, ...);                           /* 0x475cb0 */
 extern int d2_LastWindow;                                    /* 0x6ed938 */
 extern int cm_SkipEvents;                                    /* 0x6f0d8c */
-extern int cm_CharInfoWins[];                                /* 0x935d20 */
+extern int cm_CharInfoWindows[];                                /* 0x935d20 */
 
 void cm_ShowDamage(struct AICHAR *c, int v, int kind); /* 0x4cedc0 */
 void cm_UpdateDamagePops(void);                        /* 0x4cee20 */
@@ -666,7 +666,7 @@ void d2_MoveObj(short x, short y, int obj);            /* 0x46cda0 */
 int d2_CreateScreenText(short x, short y, char *text); /* 0x473860 */
 void d2_CloseView(int view);                           /* 0x4758f0 */
 extern int cm_FightView;                               /* 0x60cb60 */
-extern G18POP cm_DamagePops[16];                       /* 0x9304c0 */
+extern G18POP cm_DamagePops_arr[16];                       /* 0x9304c0 */
 
 char d3if_ShowTree(struct D3OBJECT *obj, char show); /* 0x447300 */
 extern int cm_FightOwner;                            /* 0x60cb5c */
@@ -699,7 +699,7 @@ void d2_ScaleObject(int obj, int a);        /* 0x475e80 */
 void d2_AddPointerItem(int id, int amount); /* 0x476b90 */
 void d2_ClearPointerItems(void);            /* 0x476c70 */
 extern int d2_ClickedId;                    /* 0xf8a668 */
-extern CMPORTRAIT cm_Portraits[6];          /* 0x930400 */
+extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
 extern D2OBJ *d2_Objs; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 
 int d2_CreateWinText(short x, short y, char *text, int win); /* 0x473650 */
@@ -786,7 +786,7 @@ extern struct SBBANK *cm_DefenderPainVoices;   /* 0x6f0d48 */
 extern int cm_AttackerRole;                    /* 0x6f0d50 */
 extern int cm_DefenderRole;                    /* 0x6f0d54 */
 extern struct D3BGF *cm_BootsObject;           /* 0x6f0d5c */
-extern float cm_FightCellScale;                /* 0x935d00 */
+extern float cm_CellFightScale;                /* 0x935d00 */
 extern float cm_DefenseFactor;                 /* 0x60cb58 */
 
 void cm_EndFightScene(
@@ -833,7 +833,7 @@ extern int cm_PointCount;                                   /* 0x6f0d60 */
 extern struct D3OBJECT *cm_PointList[];                     /* 0x930380 */
 
 void cm_InitOrderChances(void);     /* 0x4d27a0 */
-extern float cm_OrderChances[0xb4]; /* 0x9300a0 */
+extern float cm_OrderChancesTbl[0xb4]; /* 0x9300a0 */
 
 float *cm_OrderChancesFor(struct AICHAR *side); /* 0x4d2c00 */
 
@@ -909,7 +909,7 @@ int cm_LootCarts(G28REC *a, AIBLD *b, struct AICHAR *d, struct AICHAR *t,
 float gm_GoodsPrice(unsigned id, unsigned char p); /* 0x5089c0, a price */
 int gm_GetGoodsValue(struct AICHAR *ch);           /* 0x509e60 */
 
-extern int cm_OrderTicks;             /* 0x92bec0 */
+extern int cm_OrderTicksVal;             /* 0x92bec0 */
 void cm_RunCutOrders(CMCUTINFO *rec); /* 0x4d76a0 */
 
 extern int cm_FightPaused; /* 0x6f0ce4, fight paused */
@@ -918,7 +918,7 @@ extern int cm_ScenePartyRuns;                          /* 0x6f0d7c */
 struct MSXTRACK *msx_PlayAmbient(char *name, int vol); /* 0x4243f0 */
 void cm_FightLoop(struct CMCUTINFO *a, int ctx);       /* 0x4d88c0 */
 void cm_FightMember(struct CMCUTINFO *a,
-                    int ctx); /* 0x4d8b10, the cm_Kinds[].askPlayer callback */
+                    int ctx); /* 0x4d8b10, the cm_KindsArr[].askPlayer callback */
 
 extern struct CHARACTER *cm_SceneChars[16]; /* 0x92ca80 */
 extern unsigned int cm_FightStart; /* 0x6f0da4, fight start (d3_Time) */
@@ -994,7 +994,7 @@ int cm_AskElectVote(unsigned char office, struct AICHAR *b, int *ids,
 void cm_SessionAskPlayer(CMCUTINFO *r, CMSESSIONREQ *m); /* 0x4dada0 */
 
 extern int cm_DuelOver;            /* 0x6f0d94 */
-extern struct AICHAR *cm_DuelLeft; /* 0x92bca4 */
+extern struct AICHAR *cm_DuelLeftPtr; /* 0x92bca4 */
 extern unsigned char cm_DuelScore
     [2]; /* 0x6f0da8, the damage taken by the left / right duellist */
 extern unsigned char
@@ -1014,12 +1014,12 @@ void cm_DuelRound(struct AICHAR *a, struct AICHAR *b,
                   char *side);                              /* 0x4de900 */
 extern int cm_DuelVariantCount;                             /* 0x60d370 */
 extern int cm_DuelVariantPos;                               /* 0x6f0db0 */
-extern int cm_DuelVariants[];                               /* 0x92bcc0 */
+extern int cm_VariantsDuel[];                               /* 0x92bcc0 */
 void gm_Shuffled(unsigned char n, int *out);                /* 0x505ca0 */
 void cm_DuelInitVariants(int n);                            /* 0x4de5e0 */
 int cm_DuelVariant(int n);                                  /* 0x4de610 */
 void cm_DuelShotAction(struct CHACTION *a);                 /* 0x4de640 */
-extern struct AICHAR *cm_DuelRight;                         /* 0x92bca0 */
+extern struct AICHAR *cm_DuelRightPtr;                         /* 0x92bca0 */
 void cm_DuelOutcome(G28REC *m);                             /* 0x4debe0 */
 int cm_ResetCutInfos(G28REC *party);                        /* 0x4e36a0 */
 char d3_SetFogSet(unsigned int a, unsigned int b, float t); /* 0x44a170 */
@@ -1155,7 +1155,7 @@ struct G28REC *cm_FindPartyOfKind(
 void cm_InitScenes(
     void); /* 0x4e5770, clears the party records and registers the 12 scene kinds */
 
-extern unsigned int cut_RandState; /* 0x92c4e0, the random seed of the scenes */
+extern unsigned int cut_RandomState; /* 0x92c4e0, the random seed of the scenes */
 extern int cm_DialogStart;         /* 0x6f0dc0 */
 
 extern int cm_DialogLength; /* 0x60d374 */
@@ -1168,7 +1168,7 @@ void d2_RaiseViewWindows(int view);  /* 0x4741a0 */
 void d2_RadioClear(int g);           /* 0x46c600 */
 extern char cm_MessageBoxOpen;       /* 0x6f0dc4 */
 
-extern CMKIND cm_Kinds
+extern CMKIND cm_KindsArr
     []; /* 0x92c500, the scene kind table (12 of 0x14 bytes): run, callbacks, flag, check */
 void d3io_NoopCallback(void *t); /* 0x44ee40 */
 
@@ -1176,13 +1176,13 @@ extern char ai_CharKindNames[][24]; /* 0x60eae0, the names of the NPC kinds */
 
 extern float cm_SpeedFactor; /* 0x5f1290 */
 extern int ch_LowPoly;       /* 0x631064 */
-extern int cm_SavedScene;    /* 0x925510 */
-extern int cm_SavedNoGroup;  /* 0x92cac0 */
+extern int cm_StoredScene;    /* 0x925510 */
+extern int cmscene_SavedGroupNo;  /* 0x92cac0 */
 extern char cm_SceneState[]; /* 0x92c600, 0x480 bytes of scene state */
 extern unsigned char d3_FogByDistance; /* 0x6334a5 */
 extern char
     d2_CaptionCopy[0x80]; /* 0xf8aae0, the d2 caption / status text buffer */
-extern unsigned short cm_DisabledObjs[];  /* 0x92bee0 */
+extern unsigned short cm_DisabledObjsArr[];  /* 0x92bee0 */
 void d2_SetPointerSprite(int a, int pic); /* 0x476f80 */
 
 /* copy of am.h's AI_ZERO (the headers do not compile together) */

@@ -89,7 +89,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -315,8 +315,8 @@ void he_AllocSecretRoom(AIJOB *e) {
     if (r != e && r->chr == e->chr)
       goto taken;
   }
-  e->start = ai_Time;
-  e->end = ai_Time;
+  e->start = ai_Time_rec;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
   e->secretRoomWalkSlot =
       cm_SendSpawnCharacter(0xd, e->secretRoomHome, -1, 0x2d, 0, 0, "ASSASSIN");
@@ -378,12 +378,12 @@ void he_RunSecretRoom(AIJOB *e) {
         (agent = (AICHAR *)cm_GetSlotValue(s->secretRoomWalkSlot)) != 0) {
       s->secretRoomAgent = agent->netId;
       if (s->secretRoomWay == 3) {
-        e->end = ai_Time;
+        e->end = ai_Time_rec;
         e->exSlot = cm_SendExSetHE(6, e);
         return;
       }
       if ((bld = gm_BuildQuery(1, 1, s->secretRoomTarget)) == 0) {
-        e->end = ai_Time;
+        e->end = ai_Time_rec;
         e->exSlot = cm_SendExSetHE(-1, e);
         return;
       }
@@ -398,28 +398,28 @@ void he_RunSecretRoom(AIJOB *e) {
     s->secretRoomWalkSlot = -1;
     agent = gm_FindChar(s->secretRoomAgent);
     if (agent == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
     if (agent->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       return;
     }
     if (gm_BuildQuery(1, 1, s->secretRoomTarget) == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, 1, 0, 0);
     e->exSlot = cm_SendExSetHE(3, e);
     return;
   case 3:
     agent = gm_FindChar(s->secretRoomAgent);
     if (agent == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
@@ -460,7 +460,7 @@ void he_RunSecretRoom(AIJOB *e) {
         }
         break;
       case 3:
-        e->end = ai_Time;
+        e->end = ai_Time_rec;
         s->secretRoomSpyEvent = -1;
         s->secretRoomHunting = 0;
         e->exSlot = cm_SendExSetHE(6, e);
@@ -474,7 +474,7 @@ void he_RunSecretRoom(AIJOB *e) {
     break;
   case 4:
     agent = gm_FindChar(s->secretRoomAgent);
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     if (agent == 0) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
@@ -486,16 +486,16 @@ void he_RunSecretRoom(AIJOB *e) {
   case 5:
     agent = gm_FindChar(s->secretRoomAgent);
     if (agent == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
     if (agent->scene->actions != 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 4, 0);
       return;
     }
-    minutes = gm_MinutesBetween(&e->start, &ai_Time);
+    minutes = gm_MinutesBetween(&e->start, &ai_Time_rec);
     switch (s->secretRoomWay) {
     case 1:
       rest = 0x5a0;
@@ -515,20 +515,20 @@ void he_RunSecretRoom(AIJOB *e) {
     }
     rest -= minutes;
     minutes = rest > 5 ? rest : 5;
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     gm_AddTime(&e->end, minutes / 60, minutes % 60, 0);
     cm_SendKillCharacter(s->secretRoomAgent, 1);
     e->exSlot = cm_SendExSetHE(-1, e);
     return;
   case 6:
-    if (gm_MinutesBetween(&e->start, &ai_Time) > 0x5a0) {
-      e->end = ai_Time;
+    if (gm_MinutesBetween(&e->start, &ai_Time_rec) > 0x5a0) {
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(4, e);
       return;
     }
     agent = gm_FindChar(s->secretRoomAgent);
     if (agent == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
@@ -539,7 +539,7 @@ void he_RunSecretRoom(AIJOB *e) {
       cm_SendChrStop(agent->netId);
       cm_SendChrGotoBuilding(agent->netId, s->secretRoomTarget, -1, 0, 1,
                              "Spy Killer");
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
       e->exSlot = cm_SendExSetHE(7, e);
     } else {
@@ -552,21 +552,21 @@ void he_RunSecretRoom(AIJOB *e) {
       cm_SendChrStop(agent->netId);
       cm_SendChrGotoBuilding(agent->netId, s->secretRoomTarget, -1, 0, 1,
                              "Spy Killer");
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 0xf, 0);
       e->exSlot = cm_SendExSetHE(6, e);
     }
     return;
   case 7:
-    minutes = gm_MinutesBetween(&e->start, &ai_Time);
+    minutes = gm_MinutesBetween(&e->start, &ai_Time_rec);
     agent = gm_FindChar(s->secretRoomAgent);
     if (agent == 0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
     if (minutes > 0x5a0) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(4, e);
       return;
     }
@@ -574,16 +574,16 @@ void he_RunSecretRoom(AIJOB *e) {
         agent, e, he_FindEvent(2, 0, 0x18, 1, s->secretRoomSpyEvent));
     if (caught == 0) {
       gm_AddTime(&e->end, 0, 6, 0);
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(7, e);
       return;
     }
     if (caught == 1) {
-      e->end = ai_Time;
+      e->end = ai_Time_rec;
       e->exSlot = cm_SendExSetHE(6, e);
       return;
     }
-    e->end = ai_Time;
+    e->end = ai_Time_rec;
     e->exSlot = cm_SendExSetHE(6, e);
     return;
   }
@@ -594,7 +594,7 @@ void he_RunSecretRoom(AIJOB *e) {
 
 void he_AllocEvent9a(AIJOB *e) {
 
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   if (he_NoEvent9aFor(e->bldId, gm_FindChar(e->id2)) != 0) {
     gm_AddTime(&e->end, 0x18, 0, 0);
     cm_SendExSetHE(0, e);
@@ -610,7 +610,7 @@ void he_FreeEventNow(AIJOB *r) { he_FreeEvent(r); }
 void he_AllocDomizilEvent(AIJOB *e) {
   if (e->opts & 4)
     return;
-  e->end = ai_Time;
+  e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0x30, 0, 0);
   e->exSlot = cm_SendExSetHE(0, e);
 }

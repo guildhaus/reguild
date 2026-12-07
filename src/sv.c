@@ -75,7 +75,7 @@ extern int di_Absolute, di_MinX, di_MinY, di_MaxX,
 extern struct D2SURF *sv_GroundplanSurf,
     *sv_GroundplanView; /* 0x6f22c4, 0x6f22c8 */
 /* the object / character record fields sv.c reads (AIBLD / AICHAR in ai.h; ai.h cannot be included here: its
-   declarations of ai_Time / ai_Chars / ai_BTypes / ai_Blds clash with gv.h's char views). Views, as gv.h's ORDCHAR was */
+   declarations of ai_Time_rec / ai_Chars / ai_BTypesPtr / ai_lpBuildings clash with gv.h's char views). Views, as gv.h's ORDCHAR was */
 #pragma pack(push, 1)
 typedef struct
     SVPLATE {    /* 200 bytes, a name plate record: the object it belongs to */
@@ -478,7 +478,7 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
   if (sv_QuickJump.panelFlag != 0)
     return;
   if (!(ai_PlayerId == 0xffff || ai_Chars[ai_PlayerId].heldRounds == 0 ||
-        (bt = &ai_BTypes[o->type])->kind == 6 ||
+        (bt = &ai_BTypesPtr[o->type])->kind == 6 ||
         (bt->kind == 4 && o->ownerNetId == ai_Chars[ai_PlayerId].netId)))
     return;
   if (ai_PlayerBuilding != 0)
@@ -871,7 +871,7 @@ void sv_LoadGroundplan(void) {
     d2_FreeSurface(sv_GroundplanSurf);
     sv_GroundplanSurf = 0;
   }
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_GfxDir, bt->name);
   sv_GroundplanSurf = d2_LoadBmpSurface(name);
   if (sv_GroundplanSurf == 0) {
@@ -1021,7 +1021,7 @@ void sv_UpdateGroundplan(unsigned flags) {
     sv_GroundplanScene = d3_CurrentScene;
   }
   if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0) {
-    strcpy(name, ai_PlayerSlots[ai_OwnPlayer].name);
+    strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].name);
     strupr(name);
     sprintf(path, "_STADTWAPPEN_%s", name);
     pic = d2_FindPic(path);
@@ -1050,7 +1050,7 @@ void sv_UpdateGroundplan(unsigned flags) {
           b = ai_PlayerBuilding;
           if (b != 0) {
             obj = 0;
-            bt = &ai_BTypes[b->type];
+            bt = &ai_BTypesPtr[b->type];
             cnt = 0;
             if (bt->kind == 2) {
               for (obj = gm_Query(b->objList, 1, 4, 2); obj != 0;
@@ -1087,7 +1087,7 @@ void sv_UpdateGroundplan(unsigned flags) {
           }
           b = ai_FallbackBuilding;
           if (b != 0) {
-            bt = &ai_BTypes[b->type];
+            bt = &ai_BTypesPtr[b->type];
             obj = 0;
             cnt = 0;
             for (slot = 0; slot < 0x40; slot++) {
@@ -1287,7 +1287,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     }
     sv_UpdateGroundplan(b);
     d2_SetFont(0x55);
-    gm_ClockToDate(&ai_Time, &t);
+    gm_ClockToDate(&ai_Time_rec, &t);
     if (ls_GetLanguage() == 2) {
       sprintf(buf, "%s A.D.%i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&t)],
               t.year);
@@ -1297,16 +1297,16 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
               t.year);
       d2_DrawText(d2_Wins[sv_BarWindow].x + 0x195, 0x17, d2_ScreenSurf, buf, 0);
     }
-    h = (int)((ai_Time.min % 0x3c) * 0.8);
+    h = (int)((ai_Time_rec.min % 0x3c) * 0.8);
     shape = d2_GetPic(0x581);
     d2_DrawShape(d2_ScreenW - 0x50, 0x11, d2_ScreenSurf, shape, h);
     d2_AddDirty(d2_ScreenW - 0x50, 0x11, d2_ShpW, d2_ShpH);
-    h = (int)((float)((ai_Time.hour * 0x3c + ai_Time.min) * 4.0) / 60.0) % 0x30;
+    h = (int)((float)((ai_Time_rec.hour * 0x3c + ai_Time_rec.min) * 4.0) / 60.0) % 0x30;
     shape = d2_GetPic(0x582);
     d2_DrawShape(d2_ScreenW - 0x50, 0x11, d2_ScreenSurf, shape, h);
     d2_AddDirty(d2_ScreenW - 0x50, 0x11, d2_ShpW, d2_ShpH);
     if (d2_HitUnderPointer == sv_AdvanceHit) {
-      sprintf(buf, "%02i:%02i", ai_Time.hour, ai_Time.min);
+      sprintf(buf, "%02i:%02i", ai_Time_rec.hour, ai_Time_rec.min);
       d2_SetFont(0x54);
       d2_DrawTextBox(d2_ScreenW - 0x50, 2, 0x2e, 0x14, d2_ScreenSurf, buf,
                      0x28);
@@ -1341,7 +1341,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
                  sv_ButtonCompare);
     if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0) {
       if (sv_ButtonCityStats == -1) {
-        strcpy(name, ai_PlayerSlots[ai_OwnPlayer].name);
+        strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].name);
         strupr(name);
         sprintf(arms, "_STADTWAPPEN_%s", name);
         pic = d2_FindPic(arms);
@@ -1359,7 +1359,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       } else if (sv_ButtonCityStats != -1)
         d2_Objs[sv_ButtonCityStats].caption[0] = ch_EmptyName[0];
       d2_SetFont(0x56);
-      strcpy(name, ai_PlayerSlots[ai_OwnPlayer].townName);
+      strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
       d2_DrawTextBox(d2_ScreenW - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
                      8);
       d2_AddDirty(d2_ScreenW - 0x70, 0x5d, d2_TextDrawnW, d2_TextDrawnH);
@@ -1412,13 +1412,13 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     if (sv_BarSlots != he_LastSlot ||
         (d2_ClickedId != -1 && d2_PointerObj == sv_BarToggle)) {
       if (sv_BarMoved != 0) {
-        d2_SetForm(he_BarView, 0);
+        d2_SetForm(he_BarView_val, 0);
         win = &d2_Wins[d2_LastWindow];
         d2_MoveObj(d2_ScreenW - (he_LastSlot << 5) - 0x1d, win->y, win->parent);
         d2_MoveObj(d2_ScreenW - (he_LastSlot << 5) - 0x4d, d2_ScreenH - 0x21,
                    sv_BarToggle);
       } else {
-        d2_SetForm(he_BarView, 0);
+        d2_SetForm(he_BarView_val, 0);
         win = &d2_Wins[d2_LastWindow];
         d2_MoveObj(d2_ScreenW - 0x7d, win->y, win->parent);
         d2_MoveObj(d2_ScreenW - 0xad, d2_ScreenH - 0x21, sv_BarToggle);
@@ -1521,7 +1521,7 @@ void sv_CountGroupMembers(AIJOB *g) {
     if (*p != -1) {
       c = gm_FindChar(*p);
       if (c != 0 && c->bld != 0) {
-        b = &ai_BTypes[c->bld->type];
+        b = &ai_BTypesPtr[c->bld->type];
         if (c->title == b->title) {
           g->rank1Count++;
         } else if (c->title == b->title2) {
@@ -1566,14 +1566,14 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
   if (o == 0)
     o = ch->bld;
   if (it != 0) {
-    bt = &ai_BTypes[o->type];
+    bt = &ai_BTypesPtr[o->type];
     if (it->type != 0xfd)
       w = init_ObjectSceneUniverse(it);
     else
       w = init_BuildingSceneUniverse(o);
-    k = gm_ClockSeason(&ai_Time);
-    if ((((float)ai_Time.hour < gm_DayEndHours[k] &&
-          gm_DayStartHours[k] <= (float)ai_Time.hour) ||
+    k = gm_ClockSeason(&ai_Time_rec);
+    if ((((float)ai_Time_rec.hour < gm_DayEndHours[k] &&
+          gm_DayStartHours[k] <= (float)ai_Time_rec.hour) ||
          bt->kind == 4 || bt->kind == 0x13 || bt->kind == 0x1d) &&
         w >= 0 && ch->scene != 0 && &d3_Scenes[w] != ch->scene->scene) {
       msg = (char *)ch_AddAction(ch->scene, 0x33, w, o->id, it->objId);
@@ -1606,28 +1606,28 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
       if (ch->scene != 0 && ch->scene->scriptId != -1)
         evt_Stop(evt_FindById(ch->scene->scriptId));
       if (old->stage < 3) {
-        old->end = ai_Time;
+        old->end = ai_Time_rec;
         old->stage = -1;
       }
       break;
     case 0x14:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
-        old->end = ai_Time;
+        old->end = ai_Time_rec;
         cm_SendExSetHE(-1, old);
       }
       break;
     case 0x15:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
-        old->end = ai_Time;
+        old->end = ai_Time_rec;
         cm_SendExSetHE(-1, old);
       }
       break;
     case 0x8c:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
-        old->end = ai_Time;
+        old->end = ai_Time_rec;
         cm_SendExSetHE(-1, old);
       }
       break;
@@ -1727,7 +1727,7 @@ int sv_IsCartAtDoor(AIOBJ *g, AIBLD *o) {
   D3VECTOR4 pos;
 
   r = 650.0f;
-  if (ai_BTypes[o->type].kind == 10)
+  if (ai_BTypesPtr[o->type].kind == 10)
     r = 1950.0f;
   dst = g->sceneObj;
   if (o->object != 0) {
@@ -1804,7 +1804,7 @@ void sv_UpdateMemberList(AIBLD *g) {
 
   if (sv_PlayerBarForm == -1)
     return;
-  bt = &ai_BTypes[g->type];
+  bt = &ai_BTypesPtr[g->type];
   d2_SetForm(sv_PlayerBarForm, 1);
   d2_ClearPointerItems();
   for (n = 0; n < 0x20; n++) {
@@ -2116,8 +2116,8 @@ void sv_SetupWeather(struct AITIME *t, int reroll) {
 
   gm_ClockToDate(t, &date);
   season = sv_ClockSeason(t);
-  sv_CloudChance = ai_PlayerSlots[ai_OwnPlayer].rainChance[season];
-  sv_SeasonClimate = ai_PlayerSlots[ai_OwnPlayer].snowChance[season];
+  sv_CloudChance = ai_PlayerSlotsArr[ai_OwnPlayer].rainChance[season];
+  sv_SeasonClimate = ai_PlayerSlotsArr[ai_OwnPlayer].snowChance[season];
   if (reroll != 0) {
     if (season == 3) {
       sv_WinterWeather = (util_Random(100) < sv_CloudChance / 2) + 1;
@@ -2149,7 +2149,7 @@ void sv_SetupWeather(struct AITIME *t, int reroll) {
       ang = (float)(util_RandomF() * step + ang);
     }
   }
-  ai_InitWind(season, ai_Time.year, sv_Weather.windX, sv_Weather.windY);
+  ai_InitWind(season, ai_Time_rec.year, sv_Weather.windX, sv_Weather.windY);
   sv_Weather.thunderStart = 0;
   sv_Weather.thunderLen = 0;
   sv_WeatherHour = -1;
@@ -3346,8 +3346,8 @@ void sv_UpdateChimneySmoke(AIBLD *b) {
   EVTSCRIPT *e;
   D3VECTOR4 pos;
 
-  season = gm_ClockSeason(&ai_Time);
-  if (ai_BTypes[b->type].kind != 7 && b->object != 0) {
+  season = gm_ClockSeason(&ai_Time_rec);
+  if (ai_BTypesPtr[b->type].kind != 7 && b->object != 0) {
     for (i = 0; i < 0x300; i++) {
       if (ai_Chars[i].health > 0 && ai_Chars[i].id != 0xffff &&
           ai_Chars[i].kind != 10 && ai_Chars[i].bld == b &&
@@ -3356,8 +3356,8 @@ void sv_UpdateChimneySmoke(AIBLD *b) {
         if (job == 0 || job->argc8 == 0) {
           if (b->smokeEffect != -1)
             return;
-          if (!((float)ai_Time.hour >= gm_DayStartHours[season] &&
-                (float)ai_Time.hour < gm_DayEndHours[season]))
+          if (!((float)ai_Time_rec.hour >= gm_DayStartHours[season] &&
+                (float)ai_Time_rec.hour < gm_DayEndHours[season]))
             return;
           scene = d3_CurrentScene;
           d3if_SelectScene(0, 1);
@@ -3500,7 +3500,7 @@ void sv_OpenBuildingPanel(AIBLD *b) {
       io_PrintText((intptr_t)"$Z%s$A%s", name, b->type * 0xe + 0x48e);
   } else {
     io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
-                 ai_PlayerSlots[b->playerSlot].name);
+                 ai_PlayerSlotsArr[b->playerSlot].name);
   }
   d2_SetForm(sv_PanelForm, 0);
   sv_PanelBldPic = d2_WinOpenPic((d2_Wins[d2_LastWindow].w - 0x30) >> 1, 0x48,
@@ -3518,7 +3518,7 @@ void sv_OpenBuildingPanel(AIBLD *b) {
   if ((b->flags5a & 1) == 0 && b->type != 0x47 && b->type != 0x1d &&
       b->type != 0x57) {
     cls = gm_BuildingClass(b->type);
-    bt = &ai_BTypes[b->type];
+    bt = &ai_BTypesPtr[b->type];
     perm = gm_PermissionBits(ai_PlayerId, b, 0, 0);
     if (b->owner != ai_PlayerId && b->masterId != ai_PlayerId &&
         (perm & 0x10) == 0)
@@ -3791,7 +3791,7 @@ void sv_RefreshPanel(void) {
                      sv_SelectedObject->type * 0xe + 0x48e);
     } else {
       io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
-                   ai_PlayerSlots[sv_SelectedObject->playerSlot].name);
+                   ai_PlayerSlotsArr[sv_SelectedObject->playerSlot].name);
     }
     d2_SetObjValue(sv_PanelHealthBar, 0, 100, level);
     fl = sv_SelectedObject->flags5aw;
@@ -3801,7 +3801,7 @@ void sv_RefreshPanel(void) {
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end8f);
       d2_Objs[sv_PanelBldPic].fillFraction =
-          (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
@@ -3829,7 +3829,7 @@ void sv_RefreshPanel(void) {
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
       d2_Objs[sv_PanelBldPic].fillFraction =
-          (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
@@ -3842,7 +3842,7 @@ void sv_RefreshPanel(void) {
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
       d2_Objs[sv_PanelBldPic].fillFraction =
-          (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
@@ -3891,18 +3891,18 @@ void sv_RefreshPanel(void) {
       if (kind == 0x8f) {
         total = (float)gm_MinutesBetween(&j->start, &j->end8f);
         if (total != 0.0f)
-          prog = (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       } else if (kind == 0x16) {
         total = (float)gm_MinutesBetween(&j->start, &j->end8f);
         if (total != 0.0f)
-          prog = (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       } else if (kind == 0x40) {
         if (j->stage < 2)
           prog = 0.01f;
         else if (j->stage == 2) {
           total = (float)gm_MinutesBetween(&j->start, &j->end);
           if (total != 0.0f)
-            prog = (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+            prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
       } else if (kind == 0x61) {
         from = &j->start61;
@@ -3910,14 +3910,14 @@ void sv_RefreshPanel(void) {
         gm_AddTime(&t, 8, 0, 0);
         total = (float)gm_MinutesBetween(from, &t);
         if (total != 0.0f)
-          prog = (float)gm_MinutesBetween(from, &ai_Time) / total;
+          prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
       } else if (kind == 0x43) {
         from = &j->start;
         t = *from;
         gm_AddTime(&t, 0x18, 0, 0);
         total = (float)gm_MinutesBetween(from, &t);
         if (total != 0.0f)
-          prog = (float)gm_MinutesBetween(from, &ai_Time) / total;
+          prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
       } else if (kind == 0x62) {
         if (j->stage < 4)
           prog = 0.01f;
@@ -3927,7 +3927,7 @@ void sv_RefreshPanel(void) {
           gm_AddTime(&t, 0x60, 0, 0);
           total = (float)gm_MinutesBetween(from, &t);
           if (total != 0.0f)
-            prog = (float)gm_MinutesBetween(from, &ai_Time) / total;
+            prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
         }
       } else if (kind == 0x65) {
         if (j->stage < 2)
@@ -3938,7 +3938,7 @@ void sv_RefreshPanel(void) {
           gm_AddTime(&t, 0x18, 0, 0);
           total = (float)gm_MinutesBetween(from, &t);
           if (total != 0.0f)
-            prog = (float)gm_MinutesBetween(from, &ai_Time) / total;
+            prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
         }
       } else if (kind == 0x48) {
         if (j->stage < 1)
@@ -3946,12 +3946,12 @@ void sv_RefreshPanel(void) {
         else if (j->stage == 1) {
           total = (float)gm_MinutesBetween(&j->start, &j->end48);
           if (total != 0.0f)
-            prog = (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+            prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
       } else if (kind == 0x6c) {
         total = (float)gm_MinutesBetween(&j->start, &j->end6c);
         if (total != 0.0f)
-          prog = (float)gm_MinutesBetween(&j->start, &ai_Time) / total;
+          prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       }
       d2_Objs[sv_PanelPortrait].fillFraction = prog;
     } else if (sv_PanelPortrait != -1)
@@ -4099,7 +4099,7 @@ void sv_UpdatePanel(void) {
       sel = sv_SelectedObject;
       if (sel != 0 && sel->type != 0x47) {
         cls = gm_BuildingClass(sel->type);
-        bt = &ai_BTypes[sel->type];
+        bt = &ai_BTypesPtr[sel->type];
         if ((cls == 1 || cls == 2 || cls == 4 || cls == 7 || cls == 8 ||
              bt->kind == 0x10 || bt->kind == 0x1e) &&
             ai_RunAllows(0x400) == 1) {
@@ -4609,13 +4609,13 @@ int sv_RegisterActivity(int kind, char *name, int dayOnly, int icon,
 int sv_ActivityName(AICHAR *c, AIBLD *b, char *out) {
   int season, i;
 
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   for (i = 0; sv_Activities[i].kind != 0; i++) {
     if (sv_Activities[i].kind == c->jobKind) {
       if ((c->flags1cc & (1 << 24)) == 0 && c->bld == b &&
           (sv_Activities[i].dayOnly == 0 ||
-           ((float)ai_Time.hour < gm_DayEndHours[season] &&
-            gm_DayStartHours[season] <= (float)ai_Time.hour))) {
+           ((float)ai_Time_rec.hour < gm_DayEndHours[season] &&
+            gm_DayStartHours[season] <= (float)ai_Time_rec.hour))) {
         strcpy(out, sv_Activities[i].name);
         return 1;
       }
@@ -4668,7 +4668,7 @@ void sv_RunLocationScripts(AIBLD *a) {
   cls = 0;
   if (sv_PanelShown != 0 && sv_PanelShown->type != 0xfd)
     cls = &ai_Goods[sv_PanelShown->type];
-  kind = &ai_BTypes[a->type];
+  kind = &ai_BTypesPtr[a->type];
   if (d3_Time > sv_SceneEventTime + 500) {
     if (d3_DefaultScene != 0 && d3_DefaultScene->events != 0 &&
         d3_DefaultScene->events[6].fn != 0)
@@ -4676,7 +4676,7 @@ void sv_RunLocationScripts(AIBLD *a) {
                                     d3_DefaultScene->events[6].name, 0);
     sv_SceneEventTime = d3_Time;
   }
-  season = gm_ClockSeason(&ai_Time);
+  season = gm_ClockSeason(&ai_Time_rec);
   for (i = 0; i < 0x20; i++) {
     c = ai_SceneChars[i];
     if (c == 0 || c->scene == 0 || c->scene->group != a->id || c->health <= 0 ||
@@ -4776,7 +4776,7 @@ void sv_RunLocationScripts(AIBLD *a) {
     ok = 0;
     if (c->bld != a || c->scene == 0 || c->scene->scriptId == -1)
       continue;
-    if (c->jobKind == 0 || (float)ai_Time.hour > gm_DayEndHours[season])
+    if (c->jobKind == 0 || (float)ai_Time_rec.hour > gm_DayEndHours[season])
       ok = 1;
     if ((c->job != 0 && c->job->kind == 4 && c->job->argc8 != 0) || ok) {
       ok = 0;
@@ -5222,7 +5222,7 @@ void sv_SpeakPicked(void) {
   else if (ai_FallbackBuilding != 0)
     b = ai_FallbackBuilding;
   if (b != 0)
-    cls = &ai_BTypes[b->type];
+    cls = &ai_BTypesPtr[b->type];
   if (ai_PickedChar != 0)
     gm_PermissionBits(ai_PlayerId, 0, 0, ai_PickedChar);
   if (ai_PickedChar != 0)
@@ -5291,7 +5291,7 @@ void sv_SpeakPicked(void) {
           break;
         case 0x14:
           if (c->bld != 0) {
-            if (ai_BTypes[c->bld->type].kind == ' ')
+            if (ai_BTypesPtr[c->bld->type].kind == ' ')
               txt_Format(
                   text,
                   util_Random(3) +
@@ -5385,7 +5385,7 @@ void sv_SpeakPicked(void) {
           break;
         case 0x8c:
           if (c->bld != 0) {
-            cls = &ai_BTypes[c->bld->type];
+            cls = &ai_BTypesPtr[c->bld->type];
             if (cls->kind == 0x1d)
               txt_Format(text,
                          util_Random(3) +
@@ -5797,10 +5797,10 @@ void sv_HandleRightClick(unsigned fl) {
     for (i = 0; i < 16; i++) {
       /* @original the slot's address is tested for null (a test VC6 keeps only when s
          is not the expression the other operands use) */
-      s = &he_EventSlots[i];
-      if (he_EventSlots[i].obj != -1 && s != 0 &&
-          d2_PointerObj == d2_Objs[he_EventSlots[i].obj].id) {
-        he_EventSlots[i].ev->stage = -1;
+      s = &he_EventSlots_tbl[i];
+      if (he_EventSlots_tbl[i].obj != -1 && s != 0 &&
+          d2_PointerObj == d2_Objs[he_EventSlots_tbl[i].obj].id) {
+        he_EventSlots_tbl[i].ev->stage = -1;
         he_SlotConfirmed = 0;
         di_ClearButtons();
         break;
@@ -6925,7 +6925,7 @@ void sv_UpdateWeather(void) {
                                                          makes VC6 reload it first after the rain call (esi before ecx) */
   /* clang-format on */
 
-  sv_WeatherHour = ai_Time.hour;
+  sv_WeatherHour = ai_Time_rec.hour;
   if (d3t_Snow != 0)
     d3t_SetSnow(d3t_Snow, 1, 1, sv_Weather.clouds[sv_WeatherHour], 1000);
   if (d3t_Rain != 0) {
@@ -7017,28 +7017,28 @@ void sv_WeatherFrame(void) {
     d3t_DrawRain(d3t_Rain);
   if (d3t_Snow != 0)
     d3t_DrawSnow(d3t_Snow);
-  if (sv_Weather.storm[ai_Time.hour] != 0 &&
+  if (sv_Weather.storm[ai_Time_rec.hour] != 0 &&
       (util_Random(300) == 0 ||
-       (sv_Weather.storm[ai_Time.hour] == 3 && util_Random(100) == 0))) {
+       (sv_Weather.storm[ai_Time_rec.hour] == 3 && util_Random(100) == 0))) {
     sv_Weather.thunderStart = d3_Time;
     sv_Weather.thunderLen = util_Random(8) + 8;
     sb_PlaySample(snd_ThunderBank, "DonnerMittel_s", 1, 0x3f,
                   (int)(init_SoundVolume * 127.0f), 0, 0);
   }
   if (d3_CurrentScene == 0) {
-    if (ai_Time.hour >= 11 && ai_Time.hour <= 17 &&
-        sv_Weather.clouds[ai_Time.hour - 1] != 0 &&
-        sv_Weather.clouds[ai_Time.hour] == 0 && ai_Time.min > 30) {
+    if (ai_Time_rec.hour >= 11 && ai_Time_rec.hour <= 17 &&
+        sv_Weather.clouds[ai_Time_rec.hour - 1] != 0 &&
+        sv_Weather.clouds[ai_Time_rec.hour] == 0 && ai_Time_rec.min > 30) {
       /* the hour store in both arms (tail-merged) gives the original's registers: the hour in ecx,
          sv_SunRaysHour in eax */
       if (util_Random(0x80) > 0x60 && d3t_SunRays == 0) {
         d3t_CreateSunRays();
-        sv_SunRaysHour = ai_Time.hour;
+        sv_SunRaysHour = ai_Time_rec.hour;
       } else
-        sv_SunRaysHour = ai_Time.hour;
+        sv_SunRaysHour = ai_Time_rec.hour;
     }
-    if (sv_SunRaysHour != -1 && ai_Time.hour > sv_SunRaysHour &&
-        ai_Time.min > 30) {
+    if (sv_SunRaysHour != -1 && ai_Time_rec.hour > sv_SunRaysHour &&
+        ai_Time_rec.min > 30) {
       if (d3t_SunRays != 0)
         d3t_FadeOutSunRays(d3t_SunRays, 1);
       sv_SunRaysHour = -1;
@@ -7172,7 +7172,7 @@ l64:
     he_RunQuickList();
     if (net_Conn.s == (unsigned)-1 &&
         (unsigned)d3_Time > (unsigned)cm_nStepNextNet && ai_GameState != 0)
-      cm_SendTime(&ai_TimeCopy);
+      cm_SendTime(&ai_TimeCopyRec);
     if ((mask & 0x10000) == 0 && ai_GameState != 0 &&
         sv_QuickJump.panelFlag == 0 && cm_UpdateParties() != 0 &&
         sv_Advancing != 0)
@@ -7192,7 +7192,7 @@ l64:
       ((mask & 0x80) == 0 || (d2_FlushDirty(), ai_FrameWait == 0)) &&
       (mask & 0x40) != 0 && sv_WorldOn != 0) {
     if ((mask & 0x10000) == 0 && (mask & 0x40000) != 0)
-      sv_UpdateSkyPhase(&ai_Time);
+      sv_UpdateSkyPhase(&ai_Time_rec);
     if (d3_CurrentScene == 0)
       d3q_Mark(d3_QuadTree, d3_Camera, d3_FrameCount);
     d3t_UpdateCamera();
@@ -7220,7 +7220,7 @@ l64:
     ch_Update();
     ch_SyncObjectOffsets();
   }
-  if ((mask & 0x4000) != 0 && ai_Time.hour != sv_WeatherHour)
+  if ((mask & 0x4000) != 0 && ai_Time_rec.hour != sv_WeatherHour)
     sv_UpdateWeather();
   if (main_WeatherSound != 0)
     snd_UpdateRain();
@@ -7395,7 +7395,7 @@ l2:
       }
       goto l444;
     }
-    if (net_Conn.s != (unsigned)-1 || ai_Time.hour < 0x17)
+    if (net_Conn.s != (unsigned)-1 || ai_Time_rec.hour < 0x17)
       goto l444;
     if (main_DayEnding == 0)
       goto l3f5;
@@ -7435,19 +7435,19 @@ l473:
   return r;
 }
 /* 0x5315c0, a callback of the screens' wait loop 0x42ea10: adds the game seconds of one clock update (ai_OptionSpeed
-   scaled by main_ClockScale) in hours / minutes / seconds to the clock copy ai_TimeCopy (gm_AddTime); nothing in the
+   scaled by main_ClockScale) in hours / minutes / seconds to the clock copy ai_TimeCopyRec (gm_AddTime); nothing in the
    day phase 0x17 and later unless bit 7 of ai_GameFlags is set; a start Ghidra merged into sv_RunFrame (0x5309a0) */
 
 void sv_UpdateClock(void) {
   int t, h, m;
 
-  if ((ai_TimeCopy.hour >= 0x17 || ai_Time.hour >= 0x17) &&
+  if ((ai_TimeCopyRec.hour >= 0x17 || ai_Time_rec.hour >= 0x17) &&
       (ai_GameFlags & 0x80) == 0)
     return;
   t = (int)(((float)ai_OptionSpeed * 0.00625f + 0.5) * main_ClockScale);
   h = t / 3600;
   m = (t - h * 3600) / 60;
-  gm_AddTime(&ai_TimeCopy, h, m, t - (m + h * 60) * 60);
+  gm_AddTime(&ai_TimeCopyRec, h, m, t - (m + h * 60) * 60);
 }
 
 int sv_UnreadData[3] = {
@@ -7579,7 +7579,7 @@ int sv_LoadSlider =
 int sv_PanelEnabled = 1;     /* 0x623e88 */
 int sv_GroundplanScene = -1; /* 0x623e8c */
 int sv_BarSlots =
-    -1; /* 0x623e90, the slot count he_BarView (the player bar) was laid out for: sv_UpdateCityPanel lays it out again when it differs from he_LastSlot, -1: no layout yet */
+    -1; /* 0x623e90, the slot count he_BarView_val (the player bar) was laid out for: sv_UpdateCityPanel lays it out again when it differs from he_LastSlot, -1: no layout yet */
 float sv_DayPhaseFrac = 0.5f; /* 0x623e94 */
 int sv_PickX =
     -1; /* 0x623e98, the pointer x of the last hover pick (sv_HoverPick) */
@@ -7700,7 +7700,7 @@ int sv_ScreenDirty = 0;                  /* 0x6f2358 */
 struct AIBLD *sv_GroundplanBuilding = 0; /* 0x6f235c */
 struct AIOBJ *sv_GroundplanRoom = 0;     /* 0x6f2360 */
 int sv_BarMoved =
-    0; /* 0x6f2364, 1 when the player bar (he_BarView) is moved left of the panel edge: the sv_BarToggle click toggles it, he_LastSlot > 3 clears it, and the bar and its button take the further-left position */
+    0; /* 0x6f2364, 1 when the player bar (he_BarView_val) is moved left of the panel edge: the sv_BarToggle click toggles it, he_LastSlot > 3 clears it, and the bar and its button take the further-left position */
 char sv_PlayerBarKind = 0;     /* 0x6f2368 */
 int sv_DayPhase = 0;           /* 0x6f236c */
 int sv_ThunderFog = 0;         /* 0x6f2370 */

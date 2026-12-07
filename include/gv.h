@@ -19,7 +19,7 @@ struct G15PLANT;
 #include "gv_types.h" /* GVENTRY, AIDEC, ORDSTATS, ORDSTATROUND, ORDMSGREC */
 
 extern AITIME
-    gv_LastTime; /* 0x6f0e38, ai_Time at the last effect step (struct copies of it) */
+    gv_LastTime; /* 0x6f0e38, ai_Time_rec at the last effect step (struct copies of it) */
 typedef struct
     GVGRAVE { /* 0x44 bytes, a dead person in a grave (GVYARD.graves; filled by gv_BuryNewDead) */
   int id;     /* 0x00, the object id (ai_NextObjectId), -1 when free */
@@ -34,7 +34,7 @@ typedef struct
   int nameId; /* 0x34, 1 .. 0x5e, the id of its gm_NameRecord */
   int sex; /* 0x38, 0 male, 1 female (picks the first-name list and the gm_NameRecord table) */
   int icon; /* 0x3c, 0x639 + one of the name record's four words +0x34 (0xff: none) */
-  int year; /* 0x40, a year 1 .. 4 before the burial (ai_Time.year), a guess: the year of death */
+  int year; /* 0x40, a year 1 .. 4 before the burial (ai_Time_rec.year), a guess: the year of death */
 } GVGRAVE;
 typedef struct
     GVYARD { /* 0x24 bytes, the graveyard record of a kind 0x1d building (AIBLD.yard; gv_AllocGraveyard) */
@@ -59,7 +59,7 @@ typedef struct
   int selected; /* 0x1c, the selected object (the scene's +0xa0) */
 } GVCANNON;
 extern GVCANNON gv_Cannon; /* 0x925100 */
-extern AITIME ai_Time;     /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;     /* 0x770ae0, the game clock */
 
 typedef struct
     GVAVATAR { /* 0xf4 bytes, a record of the avatar table gv_Avatars (32) */
@@ -107,7 +107,7 @@ void cm_BeginFieldBlock(void *o, int id);  /* 0x4c3ba0 */
 int cm_AddFieldValues(unsigned char size, unsigned char n, unsigned short field,
                       void *v);      /* 0x4c3d00 */
 int cm_SendFieldDeltas(void);        /* 0x4c49a0 */
-extern struct AIBLD *ai_Blds;        /* 0x889f74, 256 records of 0xa9 bytes */
+extern struct AIBLD *ai_lpBuildings;        /* 0x889f74, 256 records of 0xa9 bytes */
 extern struct AICHAR *ai_PlayerChar; /* 0x6f1bf8, the player's character */
 extern const struct D3VECTOR4 d3_Origin; /* 0x5ebba4, (0, 0, 0), d3_vec.c */
 extern const struct D3VECTOR d3_ZeroRot; /* 0x5ebbb4, (0, 0, 0), d3_vec.c */
@@ -190,7 +190,7 @@ int gv_GraveCount(struct AIBLD *o);         /* 0x4ef3c0 */
 int gv_GravesInUse(struct AIBLD *o);        /* 0x4ef440 */
 int gv_EntryCount(struct AIBLD *o);         /* 0x4ef470 */
 int gv_SizeOpen(struct GVYARD *r, int i);   /* 0x4ef4f0 */
-extern struct AIBTYPE *ai_BTypes;           /* 0x7e3f30, the building types */
+extern struct AIBTYPE *ai_BTypesPtr;           /* 0x7e3f30, the building types */
 struct GVENTRY *gv_ListEntry(struct GVYARD *r, int i,
                              unsigned char n);           /* 0x4ef570 */
 int gv_EntryIndex(struct GVYARD *g, struct GVENTRY *e);  /* 0x4ef6b0 */
@@ -457,10 +457,10 @@ extern ORDMSGREC
 extern int gm_IncomeHistory
     [5][17]; /* 0x91b580, the 17-round history of the five income sums (rows of
                0x44 bytes, the running sums behind them) */
-extern ORDSTATROUND ord_StatisticsHistory
+extern ORDSTATROUND ord_StatisticsHistory_arr
     [16]; /* 0x91ab00, the statistics of the last 16 rounds */
 extern ORDSTATS
-    ord_Statistics; /* 0x91b4c0, the last statistics (ord_UpdateStatistics) */
+    ord_StatisticsInfo; /* 0x91b4c0, the last statistics (ord_UpdateStatistics) */
 extern float
     ai_RatingBase; /* 0x6f1b9c, the running rating: it moves towards ai_Rating (ai.h, 0x6f1ba0) by ord_RatingRate */
 extern float
@@ -516,7 +516,7 @@ void ord_RebuildGridSums(void); /* 0x4f8920 */
 void ord_GetMessageRecord(ORDMSGREC *out);                    /* 0x4f9170 */
 void ord_InitMessageRecord(int a, float b, float c, float d); /* 0x4f9190 */
 
-extern char ord_RatingBytes[];              /* 0x91b460, 5 + 1 bytes */
+extern char ord_RatingBytes_arr[];              /* 0x91b460, 5 + 1 bytes */
 void ord_ComputeStatistics(ORDSTATS *out);  /* 0x4f8ae0 */
 void ord_UpdateStatistics(void);            /* 0x4f8ed0 */
 void ord_LoadStatistics(void *p);           /* 0x4f9020 */
@@ -532,7 +532,7 @@ struct ORDSTATS;
 float ord_GetStatistics(struct ORDSTATS *o); /* 0x4f9e00 */
 
 extern AITIME
-    ord_StatisticsClock; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
+    ord_StatisticsClockRec; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
 void ord_AdvanceRatingBase(void); /* 0x4f9c00 */
 
 /* declared in other units' headers before (moved to the owner) */

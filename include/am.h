@@ -208,7 +208,7 @@ typedef struct
 
 typedef char ai_AssertAIBTX[sizeof(AIBTX) == 0x24d ? 1 : -1];
 
-#define AI_BTX ((AIBTX *)ai_BTypes)
+#define AI_BTX ((AIBTX *)ai_BTypesPtr)
 /* ai.h declares gm_BuildQuery with two arguments, am.h above with three */
 
 int ai_DecideProduceGood(int a, AICHAR *p, int b, AIARG *o1,
@@ -471,7 +471,7 @@ void ai_SendNeedBlock(void);               /* 0x4c4a20 */
 int gm_ExpectedDeathAge(struct AICHAR *c); /* 0x4fc7a0 */
 int amt_GetOfficeCandidates(struct AICHAR *c, int n,
                             struct AMTCAND *out); /* 0x4e7150 */
-extern void *main_Instance;            /* 0x75e140, the module handle */
+extern void *main_pInstance;            /* 0x75e140, the module handle */
 int ai_RegisterBaseActions(int a);     /* 0x4a16f0 */
 
 /* ---- small functions 0x4984d0..0x4a3af0 (was unk_4984d0.h) ---- */
@@ -740,7 +740,7 @@ extern const int
 
 int gm_MayTakeJob(int k, int c); /* 0x5020e0 */
 /* 0x4a5140 ai_CanBuildType is declared in am.h */
-extern char ai_DataPath[]; /* 0x75dca0, the data path */
+extern char ai_aDataPathname[]; /* 0x75dca0, the data path */
 /* 0x4a5320 ai_ExecBuildBuilding is declared in am.h */
 typedef struct
     G9REC { /* 16 bytes, a wanted item, filled by ai_FindWantedItems */

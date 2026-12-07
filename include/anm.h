@@ -34,7 +34,7 @@ extern int d3_CurrentScene;                  /* 0x633444 */
 extern volatile unsigned long d3_Time;       /* 0x6333cc */
 char d3if_SelectScene(int index, char keep); /* 0x4478e0 */
 #include "ai_types.h"                        /* AITIME */
-extern AITIME ai_Time;                       /* 0x770ae0, the game clock */
+extern AITIME ai_Time_rec;                       /* 0x770ae0, the game clock */
 int gm_ClockSeason(
     AITIME *c); /* 0x4fe350, the season of the clock c (3: winter?) */
 struct CHARACTER *

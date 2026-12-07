@@ -89,7 +89,7 @@ typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an 
   0x20a0 /* the two partner masks of he_FillWalkSlot's ai_FindPartnersRandomWalk (bits not read yet) */
 #define HE_WALK_PARTNERS2 0x402c20
 #define HE_WALK_BUILDINGS                                                      \
-  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypes kind k; he_StepWalk tests the same mask) */
+  0x1a7f4c3a0i64 /* the building kinds of a walk (bit k: ai_BTypesPtr kind k; he_StepWalk tests the same mask) */
 
 int he_RegisterEventTypes22(void);
 int he_RegisterEventTypes02();
@@ -373,14 +373,14 @@ int he_RegisterEventTypeA2(void) {
   return he_SetEventHandlers(0xa2, he_AllocCouncil, he_RunCouncil) != 0;
 }
 /* 0x573280, the alloc of the event 0xa2 (the daily Hanseatic League politics): nothing while paused (AIJOB.opts & 4) or
-   while the hour (ai_Time.hour) is 0xa or less; else the due clock AIJOB.end = now + 24 hours (0x4fe140), its hour 0xa,
+   while the hour (ai_Time_rec.hour) is 0xa or less; else the due clock AIJOB.end = now + 24 hours (0x4fe140), its hour 0xa,
    minute and second 0, stage 0 */
 
 void he_AllocCouncil(AIJOB *e) {
 
   if (e->opts & 4)
     return;
-  if (ai_Time.hour <= 0xa)
+  if (ai_Time_rec.hour <= 0xa)
     return;
   gm_AddTime(&e->end, 0x18, 0, 0);
   e->end.hour = 0xa;

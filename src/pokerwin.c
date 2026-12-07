@@ -107,8 +107,8 @@ int d2_WinOpenPic(short x, short y, int pic,
 void d2_EnableObject(
     int obj,
     int on); /* 0x475aa0, d2.h: enables / disables an object and its items */
-extern int ai_Opponents[7];
-extern char ai_OptionsFile[288];
+extern int ai_Rivals[7];
+extern char ai_OptionsFileArray[288];
 typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
   int w;                    /* +0x0, the width */
   int h;                    /* +0x4, the height */
@@ -279,7 +279,7 @@ int ai_PokerGame(void) {
   if (rec == 0)
     return 0;
   worth = gm_ConvertMoney(gm_GetWorth(ai_PlayerId), ai_OwnPlayer);
-  if (util_RandomF() < rec->pokerChance && ai_Time.hour > 11 &&
+  if (util_RandomF() < rec->pokerChance && ai_Time_rec.hour > 11 &&
       worth >= 10000) {
     rec->pokerChance = rec->pokerChance * 0.66f - 0.1f;
     kb_Down[0x1e] = 0;

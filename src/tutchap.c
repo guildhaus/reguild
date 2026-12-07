@@ -1996,24 +1996,24 @@ void ai_TutorialMarkerUpdate(int mode) {
   }
 }
 
-/* 0x57bc30, the tutorial character: sets init_PlayerProfile to the tutorial player - the tools 0x4b / 0x18, the
+/* 0x57bc30, the tutorial character: sets init_PlayerProfileData to the tutorial player - the tools 0x4b / 0x18, the
    status 0x10, the job 0x33, the coat 0x59a, sex 0 / faith 0, the model id of "patrizier_MANN2" (gm_HeadIconNumber
    + 0x639), the default first / family name (texts 0x3f22 / 0x3f23) and the talents of the job */
 void ai_SetupTutorialPlayer(void) {
   JOBTALENTS t;
 
-  init_PlayerProfile.tool1 = 0x4b;
-  init_PlayerProfile.tool2 = 0x18;
-  init_PlayerProfile.job = 0x33;
-  init_PlayerProfile.status = 0x10;
-  init_PlayerProfile.coat = 0x59a;
-  init_PlayerProfile.sex = 0;
-  init_PlayerProfile.faith = 0;
-  init_PlayerProfile.modelId = gm_HeadIconNumber("patrizier_MANN2") + 0x639;
-  strcpy(init_PlayerProfile.firstName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME]);
-  strcpy(init_PlayerProfile.familyName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME + 1]);
-  t = gm_GetJobTalents(init_PlayerProfile.job);
-  memcpy(init_PlayerProfile.talents, t.skills, 5);
+  init_PlayerProfileData.tool1 = 0x4b;
+  init_PlayerProfileData.tool2 = 0x18;
+  init_PlayerProfileData.job = 0x33;
+  init_PlayerProfileData.status = 0x10;
+  init_PlayerProfileData.coat = 0x59a;
+  init_PlayerProfileData.sex = 0;
+  init_PlayerProfileData.faith = 0;
+  init_PlayerProfileData.modelId = gm_HeadIconNumber("patrizier_MANN2") + 0x639;
+  strcpy(init_PlayerProfileData.firstName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME]);
+  strcpy(init_PlayerProfileData.familyName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME + 1]);
+  t = gm_GetJobTalents(init_PlayerProfileData.job);
+  memcpy(init_PlayerProfileData.talents, t.skills, 5);
 }
 
 /* 0x57bce0, the tutorial's chapter chooser: opens the form "tutorial\CHOOSE_tutorial" centred, writes its title

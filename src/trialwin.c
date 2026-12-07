@@ -32,7 +32,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern GAPDATA full_data_602568[];
 extern int ai_EspionageAmountCB(struct AICHAR *ch, int unused);
@@ -381,7 +381,7 @@ int ai_OpenTrial(AICHAR *me, AICHAR *target, int n, int byFaith) {
   seated[2] = 0xffff;
   seated[3] = 0xffff;
   for (bld = gm_BuildQuery(1, 6); bld != 0; bld = gm_BuildNext())
-    if (ai_BTypes[bld->type].kind == 0xf)
+    if (ai_BTypesPtr[bld->type].kind == 0xf)
       break;
   if (bld == 0)
     return 0x10;
@@ -843,7 +843,7 @@ int ai_WorkerDismissalWindow(void *chp, ORDMSG *m) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
       if (d2_PointerObj == click1) {
-        amt_SendOfficeMessage(out.idx, 0, 0, (ai_Time.hour > 0xd ? 0xff : 3),
+        amt_SendOfficeMessage(out.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
         ret = 0x90;
         sv_PopRequest = 1;
@@ -892,7 +892,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
       return 0x60;
     if (amt_GetFirstOffice(ch->officeKind, &office) == 0)
       return 0x40;
-    amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time.hour > 0xd ? 0xff : 3),
+    amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                           0xff);
     gm_SendMoneyDelta(me->netId, -8);
     cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
@@ -930,7 +930,7 @@ int ai_DismissalHandler(AICHAR *me, ORDMSG *m) {
   do {
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == yes && sv_CheckMoney(me, 8) != 0) {
-        amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time.hour > 0xd ? 0xff : 3),
+        amt_SendOfficeMessage(office.idx, 0, 0, (ai_Time_rec.hour > 0xd ? 0xff : 3),
                               0xff);
         gm_SendMoneyDelta(me->netId, -8);
         slot = cm_SendSetField(me->netId, 0x1cc, 4, 0x40000, 0);
@@ -966,7 +966,7 @@ int ai_SendInterrogationRefusal(AICHAR *ch, AICHAR *target, int variant) {
   msg.type = 0x45;
   msg.to = ch->netId;
   msg.fromId = -1;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.arg[0] = ch->netId;
   msg.arg[1] = target->netId;
@@ -1205,7 +1205,7 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
     ctrl[i] = d2_WinOpenPic(0x14, i * 0x5a + 10, 0x4c6, d2_LastWindow);
     d2_Objs[ctrl[i]].interactive = 1;
     d2_Objs[ctrl[i]].style = 3;
-    txt_Format(text, (intptr_t)"%s", ai_PlayerSlots[i + 1].name);
+    txt_Format(text, (intptr_t)"%s", ai_PlayerSlotsArr[i + 1].name);
     d2_CreateWinText(0xbe, i * 0x5a + 10, text, d2_LastWindow);
     txt_Format(text, (intptr_t)"%s", offers[i].subject + TXT_TALENTE);
     d2_CreateWinText(0xbe, i * 0x5a + 0x1e, text, d2_LastWindow);

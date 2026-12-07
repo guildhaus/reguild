@@ -1,4 +1,4 @@
-/* The office record of amt's table amt_Table, the office kind record (amt_Kinds) and the candidate entry of the
+/* The office record of amt's table amt_Table_tbl, the office kind record (amt_Kinds) and the candidate entry of the
    candidate lists (amt_GetOfficeCandidates), for the units that declare the table without the rest of
    amt.h: types only. amt.h includes it. */
 #ifndef AMT_TYPES_H

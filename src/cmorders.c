@@ -98,7 +98,7 @@ typedef struct
   int values[1];         /* 0x04, the values */
 } CMFIELD;
 typedef struct
-    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_Grenades */
+    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_GrenadesArr */
   D3OBJECT *obj; /* the object "ob_BOMBE", 0 = a free slot */
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
@@ -107,8 +107,8 @@ typedef struct
 /* dcp unit split: the declarations of cm before the moved functions */
 
 extern struct D3OBJECT *cm_PointList[32];
-extern AICHAR cm_Fighters[32];
-extern int cm_CharInfoWins[32];
+extern AICHAR cm_FightersTbl[32];
+extern int cm_CharInfoWindows[32];
 extern int cm_UnreadBss;
 
 /* declarations of cmfight between its functions that the moved functions read */
@@ -518,7 +518,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
       p->orderSlot = cm_SendFightCommand(c, 6, &m);
       break;
     }
-    cm_OrderTicks += 0x1f;
+    cm_OrderTicksVal += 0x1f;
   }
 }
 
@@ -580,7 +580,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
   }
   cm_CloseFightUI();
 }
-/* 0x4d8b10, the fight member callback (kind 3, cm_Kinds[].askPlayer: a the member record, ctx the party's
+/* 0x4d8b10, the fight member callback (kind 3, cm_KindsArr[].askPlayer: a the member record, ctx the party's
    context): on the first run of the scene party only the fight result (cm_FightResult), on the later runs the
    fight loop, which gets the callback's two arguments (VC6 tail-jumps to it; the one-argument cm_FightResult
    call is not a tail call because the callee's argument count differs from the caller's) */

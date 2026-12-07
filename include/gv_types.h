@@ -1,4 +1,4 @@
-/* The order statistics records of gv.h (ord.c's ord_Statistics, ord_StatisticsHistory, ord_MessageRecord), the wage record ORDWAGES (gm_CharacterWages) and the AI
+/* The order statistics records of gv.h (ord.c's ord_StatisticsInfo, ord_StatisticsHistory_arr, ord_MessageRecord), the wage record ORDWAGES (gm_CharacterWages) and the AI
    decision record AIDEC (gv_GetTableRecord) and a graveyard's list entry GVENTRY (gv_ListEntry, he.c's graveyard work), for the units that declare them without the rest of gv.h: types only. gv.h includes it. */
 #ifndef GV_TYPES_H
 #define GV_TYPES_H
@@ -22,7 +22,7 @@ typedef struct
   unsigned short
       w08; /* 0x08, 0xffff when free (0x7fff for a new dead person) */
   unsigned short
-      until; /* 0x0a, ai_Time.year + 5 at the burial (a guess: the year the grave runs out) */
+      until; /* 0x0a, ai_Time_rec.year + 5 at the burial (a guess: the year the grave runs out) */
   unsigned char b0c; /* 0x0c, 0xff for a new dead person */
   char pad0d[3];
   struct GVGRAVE
@@ -32,7 +32,7 @@ typedef struct
 /* the order statistics (ord.c 0x4f82a0 ..): the last statistics, the history of the rounds and the message
    event record */
 typedef struct
-    ORDSTATS { /* 0x28 bytes at 0x91b4c0 (ord_Statistics): the ten statistics
+    ORDSTATS { /* 0x28 bytes at 0x91b4c0 (ord_StatisticsInfo): the ten statistics
                   ord_ComputeStatistics computes (out[0..9]) */
   float col
       [4];   /* 0x00, out[0] the income rating, [1] the share without the first
@@ -47,7 +47,7 @@ typedef struct
   float score; /* 0x24, out[9], the overall score */
 } ORDSTATS;
 typedef struct
-    ORDSTATROUND { /* one 0x14-byte round of the statistics history ord_StatisticsHistory */
+    ORDSTATROUND { /* one 0x14-byte round of the statistics history ord_StatisticsHistory_arr */
   float
       noFirst; /* 0x00, out[1] of 0x4f8ae0: the share of the kind 0/1 characters without
                   the first object (1 - n0 / cnt) */
@@ -63,7 +63,7 @@ typedef struct
                    0x4c5e80 carry (0x4f9220 reads the fields) */
   int enabled; /* 0x00, 0 nothing, 1 the event runs, -1 no event (0x4f82a0) */
   int count;   /* 0x04, the messages sent so far */
-  int time;    /* 0x08, the clock's first int (ai_Time.year) */
+  int time;    /* 0x08, the clock's first int (ai_Time_rec.year) */
   float base;  /* 0x0c, the accumulator's base */
   float scale; /* 0x10, the accumulator's random scale */
   float value; /* 0x14, the accumulator */
@@ -171,7 +171,7 @@ typedef struct
   int size; /* 0x0c, the grave size (GVYARD.lists index) */
   unsigned char entry; /* 0x10, the entry of that list, 0xff for none */
   short
-      years; /* 0x11, type 1: years added to ai_Time.year for the entry's GVENTRY.until */
+      years; /* 0x11, type 1: years added to ai_Time_rec.year for the entry's GVENTRY.until */
   int price; /* 0x13, type 1: the price (> 0: the owner's money changes) */
   int objId; /* 0x17, ai_NextObjectId, filled by the handler when the game is networked */
   int seed; /* 0x1b, a rand() the handler fills otherwise */

@@ -59,7 +59,7 @@ extern D2WIN d2_Wins[];
 extern int di_MaxX;
 extern int di_MinX;
 extern int d3t_BoxCornerIdx;   /* 0x5f3418 (d3_tools.c) */
-extern int gm_TreeNodeCount;
+extern int gm_CntNodeTree;
 
 extern int ai_SabotageCallback();
 
@@ -427,7 +427,7 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
     bld = ai_PlayerBuilding;
   else if (ai_FallbackBuilding != 0)
     bld = ai_FallbackBuilding;
-  type = &ai_BTypes[ai_PlayerBuilding->type];
+  type = &ai_BTypesPtr[ai_PlayerBuilding->type];
   if (bld != 0)
     for (o = gm_Query(bld->objList, 1, 0, 0xca); o != 0; o = gm_QueryNext())
       if (o->reportBld != target->id)
@@ -506,7 +506,7 @@ void ai_EspionageStart(AIBLD *bld) {
   sv_OpenPlayerBar(bld, 0);
   req.option4c = 0x727;
   req.kind = 7;
-  if (ai_BTypes[bld->type].kind == 0x13) {
+  if (ai_BTypesPtr[bld->type].kind == 0x13) {
     req.classMask[0] = 0x90010;
     req.classMask[1] = 0;
   } else {
@@ -663,7 +663,7 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
         msg.type = 0x49;
         msg.to = ai_Chars[ai_PlayerBuilding->owner].netId;
         msg.fromId = ai_PlayerBuilding->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 1;
         msg.arg[0] = target->id;
         msg.arg[1] = ai_PlayerBuilding->id;
@@ -766,7 +766,7 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
         msg.type = 0x61;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.arg[10] =
             msg.to; /* 0x80: the gang's leader (the event's AIJOB.gangLeader, 0x54 further on) */
         msg.flags = 1;
@@ -808,7 +808,7 @@ void ai_ThievesGuildListener(AIBLD *building, AIOBJ *room) {
 
   sv_ReleaseNamePlates();
   bld = building;
-  type = ai_BTypes + bld->type;
+  type = ai_BTypesPtr + bld->type;
   if (type->level >= 2) {
     obj = d3_FindObject(0, 0xc0, 0, "ub_GROSSSCHWERT");
     if (obj != 0)
@@ -1555,7 +1555,7 @@ int ai_WatchPlanWindow(char *spot, char *place) {
       msg.type = 0x65;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
-      msg.time = ai_Time;
+      msg.time = ai_Time_rec;
       msg.flags = 2;
       strcpy((char *)msg.arg, place);
       memset(msg.ids, 0xff, 6 * sizeof(int));
@@ -1642,7 +1642,7 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
         msg.type = 0x64;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = ai_PlayerBuilding->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 1;
         msg.arg[1] = bld->id;
         msg.arg[2] = ai_PlayerBuilding->id;

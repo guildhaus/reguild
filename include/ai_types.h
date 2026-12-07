@@ -1,11 +1,11 @@
 /* ai.h's records other units need without the rest of ai.h: the game time (mission_types.h's G13MIS)
-   and the offer row (f3gm.c's gm_Offers), the goods list AIRECIPE f3gm.c fills: types only. ai.h includes it. */
+   and the offer row (f3gm.c's gm_Offers_xx7), the goods list AIRECIPE f3gm.c fills: types only. ai.h includes it. */
 #ifndef AI_TYPES_H
 #define AI_TYPES_H
 #include "d3_types.h" /* D3VECTOR */
 #pragma pack(push, 2)
 typedef struct
-    AITIME { /* 14 bytes: the game clock ai_Time, the AI's last-run time ai_Update.last,
+    AITIME { /* 14 bytes: the game clock ai_Time_rec, the AI's last-run time ai_Update.last,
                 the times of the events and messages (f3gm.c's clock functions) */
   int year; /* 0x0, the year (0x578 + it is the calendar year; % 4 the season) */
   unsigned short hour; /* 0x4, the hour */
@@ -31,7 +31,7 @@ typedef struct
   unsigned short type; /* 0x04, 0..0x44, the table index; text 0x12e7 + type */
 } G14MSG;
 
-typedef struct AISTORE { /* 24 bytes, a stock list per building, gm_Offers[] */
+typedef struct AISTORE { /* 24 bytes, a stock list per building, gm_Offers_xx7[] */
   struct AIBLD *bld;     /* 0x00 */
   int market; /* 0x04, the market / stall object holding the goods (f3gm.c gm_CollectOffers) */
   int goodsObj; /* 0x08, the goods object of the offer (the f3gm.c note of 0x7e4b20) */
@@ -48,8 +48,8 @@ typedef struct HEWALKSLOT {
   unsigned char
       state; /* 0x9, flags: 1 counted, 4 done, 0x10 played, 0x20 a character with +0x1f0, 0x40 held */
   unsigned char
-      step; /* 0xa, the step through ai_Blds (a random ai_RandomStrides entry) */
-  unsigned char bldIndex; /* 0xb, the ai_Blds index of the building */
+      step; /* 0xa, the step through ai_lpBuildings (a random ai_RandomStrides entry) */
+  unsigned char bldIndex; /* 0xb, the ai_lpBuildings index of the building */
                           /* clang-format off */
     signed char holdHour;               /* 0xc, the hour the character was held at, 0xff none (@original: signed, so
                                            he_StepWalk's test of the sign-extended byte for 0xff never holds) */
@@ -57,7 +57,7 @@ typedef struct HEWALKSLOT {
   unsigned char pad[3];
 } HEWALKSLOT;
 typedef struct
-    AIJOB { /* 0x14c bytes, a job / event record (he_Events, he_CreateEvent; he_FindEvent / he_NextEvent) */
+    AIJOB { /* 0x14c bytes, a job / event record (he_Evts, he_CreateEvent; he_FindEvent / he_NextEvent) */
   unsigned char
       kind; /* 0x00, the message type it was made from, 0: a free record (unsigned:
                sv_MoveToGroup / sv_CharStateIcons read it zero-extended, the kinds
@@ -89,7 +89,7 @@ typedef struct
   char pad6e[2];
   int stage; /* 0x70, the stage the job has reached (sv_RefreshPanel shows progress only from a kind's timed stage on) */
   struct HEEVSLOT *
-      slot; /* 0x74, of an event shown in the event bar its slot (he.h he_EventSlots), 0: none */
+      slot; /* 0x74, of an event shown in the event bar its slot (he.h he_EventSlots_tbl), 0: none */
   unsigned char
       opts; /* 0x78, the event's options from its message: 2 posts it when due, 4 not started yet,
                8 shown in the event bar, 0x10 runs every frame (he.c) */
@@ -259,7 +259,7 @@ variant the notice board shows (0x1916 + it; ai_NoticeBoardWindow) */
                              run handler 0x550b60) */
           int reaperFrom; /* 0xb0, the id of the building the reaper starts from */
           int reaperTo; /* 0xb4, the id of the building it flies to */
-          int reaperNext; /* 0xb8, the ai_Blds index the search for the next target starts at */
+          int reaperNext; /* 0xb8, the ai_lpBuildings index the search for the next target starts at */
           int reaperStep; /* 0xbc, the step of that search (mod 0x100) */
           int reaperLeft; /* 0xc0, the targets left to visit (reasoned: the run handler goes on while it is > 0) */
           int reaperPlaced; /* 0xc4, 1 once the object was created: reaperPos / reaperRot hold where */
@@ -972,7 +972,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     };
     struct {         /* of the tutorial hint event 0x83 (its alloc handler
                         0x5679b0, run handler 0x567a80) */
-      int hintEntry; /* 0xac, the index into he_Hints the run handler is at */
+      int hintEntry; /* 0xac, the index into he_Hints_arr the run handler is at */
     };
     struct { /* of the trade event 0xb (he_AllocTrade / he_RunTrade) */
       char tradePadac[4]; /* 0xac: AIJOB.cart */
@@ -1111,7 +1111,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
     };
     struct {        /* of the tips event 0x84 (its alloc handler 0x567b80,
                        run handler 0x567c00) */
-      int tipEntry; /* 0xac, the index into he_TipOrder the run handler is at */
+      int tipEntry; /* 0xac, the index into he_TipOrder_gzu2 the run handler is at */
     };
     struct { /* of the new-worker event 0x6e (its alloc handler 0x565850,
                 run handler 0x565940) */
@@ -1153,7 +1153,7 @@ event's variant 0 / 1 (its texts 0x10bc / 0x10bd or 0x10be / 0x10bf;
       int ahmResearchAmount; /* 0xb8, the amount left (the run handler counts it down by the elapsed minutes) */
       int ahmResearchStart; /* 0xbc, the amount the research started with (the minutes the progress is measured in) */
       AITIME
-      ahmResearchClock; /* 0xc0, the clock the elapsed minutes are measured from (ai_Time) */
+      ahmResearchClock; /* 0xc0, the clock the elapsed minutes are measured from (ai_Time_rec) */
     };
     struct
     { /* of the plunder event 0x8a (its alloc he_AllocPlunder and run
@@ -1483,7 +1483,7 @@ typedef struct AIFIN { /* what gm_PlayerRecord finds for a character */
   D3VECTOR
   camRot;      /* 0x9c, its rotation (D3OBJECT.rotation; f3init restores .y) */
   int savedA8; /* 0xa8, an int the save game keeps; no other reader known */
-} AIFIN;       /* 0xac bytes, the 16 records of gm_PlayerRecords */
+} AIFIN;       /* 0xac bytes, the 16 records of gm_PlayerRecsArr */
 
 typedef struct
     AIRECIPE { /* 0xb8 bytes, a goods list: filled by gm_StallGoodsList / gm_BuildingGoodsList
@@ -1637,7 +1637,7 @@ typedef struct
         { /* of a dark corner (kind 300 in a tavern room; its recs[] are the three evidence offers) */
           int pad1c28[3];
           int cornerYear; /* 0x28, the dark-corner menu offers its order 0x74 (0x18a7) only while this is below
-                             ai_Time.year (ai_DarkCornerMenu; reasoned: the year of the last order) */
+                             ai_Time_rec.year (ai_DarkCornerMenu; reasoned: the year of the last order) */
         };
         struct
         { /* of a feast table object (gm_Query kind 0x17 in a building, he.c 0x5437c0) */
@@ -1817,7 +1817,7 @@ typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
              event keeps its words 0x54 further on (he.c AIJOB.ev27*) */
           int bld; /* 0x58, the bank the money goes out from (AIBLD.id) */
           unsigned char
-              player; /* 0x5c, the slot of the player it goes to (ai_PlayerSlots) */
+              player; /* 0x5c, the slot of the player it goes to (ai_PlayerSlotsArr) */
           char pad5d[3];
           int amount; /* 0x60, the amount paid out, the messenger's fee taken */
         } payment;
@@ -2005,7 +2005,7 @@ typedef struct AIGOOD { /* 0x41 bytes, ai_Goods[] */
     char name[0x25]; /* 0x01 */
     struct {
       char padname[0x20];
-      unsigned char cls; /* 0x21, the goods class (gm_ClassBuilding's index) */
+      unsigned char cls; /* 0x21, the goods class (gm_ClassBuildingTbl's index) */
       unsigned int
           workTime; /* 0x22, reasoned: the production time of one unit (the item tooltip shows it, in a building divided by the staff factor; ai_CalcEntryCost divides the margin by it) */
     };

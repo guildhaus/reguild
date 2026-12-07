@@ -119,8 +119,8 @@ int d2_WinOpenPic(short x, short y, int pic,
 void d2_EnableObject(
     int obj,
     int on); /* 0x475aa0, d2.h: enables / disables an object and its items */
-extern int ai_Opponents[7];
-extern char ai_OptionsFile[288];
+extern int ai_Rivals[7];
+extern char ai_OptionsFileArray[288];
 typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
   int w;                    /* +0x0, the width */
   int h;                    /* +0x4, the height */
@@ -729,12 +729,12 @@ void ai_ResumeGameScreen(void) {
   d2_ReleaseFade(fade);
   d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x32, 10);
 }
-/* 0x5d7160, the screenshot into the small screen image ai_ScreenImage (690 B): locks the screen
+/* 0x5d7160, the screenshot into the small screen image ai_ScrImage_arr (690 B): locks the screen
    surface (d2_ScreenSurf), samples its pixels (+0x1c, pitch +0x10) into a 0x25800 byte 16-bit buffer
    (mem_Alloc "!f3:ScreenShot") at the scale 0.003125 per source pixel - the original keeps one float
    step, width * 0.003125, and advances it over the 0x140 columns and the 0xf0 rows with an x / y
    accumulator (the row and column are the float -> int converts 0x5de518). Then surf_ScaleBlit
-   0x420140 shrinks the buffer into the 0x78 x 0xa0 image ai_ScreenImage 0x766320 (pitch 0x140; the
+   0x420140 shrinks the buffer into the 0x78 x 0xa0 image ai_ScrImage_arr 0x766320 (pitch 0x140; the
    source desc carries the display masks dd_RMask / dd_GMask / dd_BMask, both descs are 16 bpp) and the
    buffer is freed. Void; when the surface does not lock it returns early. */
 
@@ -777,14 +777,14 @@ void ai_Screenshot(void) {
   dst.dwWidth = 0xa0;
   dst.dwHeight = 0x78;
   dst.lPitch = 0x140; /* 0xa0 pixels of 16 bits */
-  dst.lpSurface = ai_ScreenImage;
+  dst.lpSurface = ai_ScrImage_arr;
   dst.ddpfPixelFormat.dwRGBBitCount = 0x10;
   surf_ScaleBlit(&dst, &src);
   mem_Free(buf);
 }
 /* 0x5d7320, loads the loading screen image (275 B): opens path (vfs_Tfopen, "rb", vfs_Root), reads
    0xe100 bytes (ls_Read 0x51c920, 0x78 x 0xa0 RGB triples) and converts them to the 16-bit pixels of
-   ai_ScreenImage 0x766320 (dd_RGB, the pixel index runs across both loops), then frees the buffer and
+   ai_ScrImage_arr 0x766320 (dd_RGB, the pixel index runs across both loops), then frees the buffer and
    closes. Returns nothing (the original returns no value; the callers ignore it). */
 
 void ai_LoadScreenImage(char *path) {
@@ -799,7 +799,7 @@ void ai_LoadScreenImage(char *path) {
   ls_Read(buf, 0xe100, 1, h);
   for (y = 0; y < 0x78; y++) {
     for (x = 0; x < 0xa0; x++) {
-      ai_ScreenImage[i] = dd_RGB(buf[i * 3], buf[i * 3 + 1], buf[i * 3 + 2]);
+      ai_ScrImage_arr[i] = dd_RGB(buf[i * 3], buf[i * 3 + 1], buf[i * 3 + 2]);
       i++;
     }
   }
@@ -882,7 +882,7 @@ void ai_Quicksave(void) {
    save name recorded in the header. sv_FrameMask gets 0x20000 and the 8 acknowledgement slots cm_SaveAcks
    are cleared; only in a network game (ai_GameFlags bit 2): the other players are told the status text
    TXT_OPTIONEN_NETZWERK_STATUS_SAVE (sv_BroadcastText), the player count (kind 6 / 7 records with an id) goes into
-   ai_NumPlayers, name into ls_SavePath, ls_SaveSlot takes the requested slot cm_RequestedSaveSlot, the
+   ai_NumPlayers, name into ls_stPathSave, ls_SaveSlot takes the requested slot cm_RequestedSaveSlot, the
    standard city screen is shown, then a .SAV file is created with the save header (flag 5) and read back
    to hash the header's 0x78 bytes (util_Hash). The hash and the local player's netId (ai_Chars) go into
    the 0x7c-byte system message 0x10, which the peers acknowledge by filling cm_SaveAcks; the function
@@ -911,7 +911,7 @@ void ai_SaveNetworkGame(char *saveName, char *name) {
     if (c->id != 0xffff && (c->kind == 6 || c->kind == 7))
       ai_NumPlayers++;
   }
-  strcpy(ls_SavePath.path, name);
+  strcpy(ls_stPathSave.path, name);
   ls_SaveSlot = cm_RequestedSaveSlot;
   ai_LoadScreenImage("Gamedata/cities/standard.scr");
   sprintf(path, "Gamedata\\network\\%s.SAV", saveName);
@@ -982,7 +982,7 @@ void ai_OptionsMenu(void) {
   int click;
 
   ai_Screenshot();
-  memcpy(image, ai_ScreenImage, sizeof(image));
+  memcpy(image, ai_ScrImage_arr, sizeof(image));
   ai_LeaveGameScreen();
   wnd = d2_OpenForm(0, 0, "menu\\options");
   sv_SetScreenCenter(0x24087);

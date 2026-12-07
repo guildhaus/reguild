@@ -58,7 +58,7 @@ void rt_UnloadAtPoint(AIOBJ *c, char pl) {
   b = gm_FindBuildingById(q->buildingId);
   if (b == 0)
     return;
-  t = (char *)ai_BTypes + b->type * 0x24d;
+  t = (char *)ai_BTypesPtr + b->type * 0x24d;
   if (*t != 10 && *t != 0x1c && !gm_BuildingGoodsList(b, &bi, 0))
     return;
   o = gm_ObjectBuildingOwner(c);
@@ -125,7 +125,7 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
   b = gm_FindBuildingById(q->buildingId);
   if (b == 0)
     return;
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   if (t->kind != 10 && t->kind != 0x1c && !gm_BuildingGoodsList(b, &bi, 0) ||
       !gm_StallGoodsList(c, &ci))
     return;
@@ -155,7 +155,7 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
         }
         if (n > 0) {
           if (gm_CharCurrency(o, pl) < n * price) {
-            io_TownDisplayName(ai_PlayerSlots[pl].name, name);
+            io_TownDisplayName(ai_PlayerSlotsArr[pl].name, name);
             txt_Format(buf, TXT_ROUTE_CITY_NO_MONEY, name, 0xc14, name, pl);
             he_ShowNews(o->netId, -1, buf, 0, 0x5ef, ch_EmptyName);
           }

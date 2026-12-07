@@ -285,14 +285,14 @@ void ai_InitWind(int type, int id, float *from, float *to) {
               ai_EffectState.base[6]);
 }
 /* 0x5dbed0, advances the wind (235 B; sv_RunFrame calls it every frame): the hours since the state's last
-   update (gm_MinutesBetween of the stored clock and ai_Time, / 60); when not negative, the angle of
+   update (gm_MinutesBetween of the stored clock and ai_Time_rec, / 60); when not negative, the angle of
    ai_EffectState grows by hours * phase[hour], the default effect ai_DefaultEffect gets the hour's wind
    vector (sin, 0, cos) and the scale (sin(angle) + 1) * gust[hour] / 2 + base[hour], and the clock is
    stored as the last update. */
 
 void ai_UpdateWind(void) {
   AITIME last;
-  AITIME *now = &ai_Time;
+  AITIME *now = &ai_Time_rec;
   float hours;
   int hour;
 
@@ -300,7 +300,7 @@ void ai_UpdateWind(void) {
   last.hour = (unsigned short)ai_EffectState.hour;
   last.min = ai_EffectState.min;
   last.sec = 0;
-  hours = gm_MinutesBetween(&last, &ai_Time) * (1.0f / 60.0f);
+  hours = gm_MinutesBetween(&last, &ai_Time_rec) * (1.0f / 60.0f);
   if (!(hours < 0.0f)) {
     hour = now->hour;
     ai_DefaultEffect.pos.y = 0;

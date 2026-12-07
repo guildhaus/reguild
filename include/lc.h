@@ -146,7 +146,7 @@ int ai_FreeProdSetting(
     int id); /* 0x5a86c0, unlinks and frees the production setting of the building id (ai_ProdSetting), -1 when it has none */
 
 /* the placement-candidate list of the build screen (ai_BauplatzFilter / ai_FindBauplaetze) */
-extern struct D3OBJECT **ai_BauplatzList; /* 0x6f5308 */
+extern struct D3OBJECT **ai_BauplatzLstPtr; /* 0x6f5308 */
 
 /* the goods grids of the production window (ai_InitProductionTables sets them up, ai_UpdateProdGoodsList fills
    them from the store, ai_LayoutProdGoodsList lays them out): a row of four slots, and a slot */
@@ -175,13 +175,13 @@ typedef struct LCPRODSLOT { /* 0x38 bytes */
   int amount; /* 0x30, the amount in the store (gm_ListAmount) */
   int stock;  /* 0x34, the store's stock of the goods (gm_ListStock) */
 } LCPRODSLOT;
-extern LCPRODROW ai_ProdRows[4]; /* 0x6f4f00, the rows of the first grid */
+extern LCPRODROW ai_ProductionRows[4]; /* 0x6f4f00, the rows of the first grid */
 extern LCPRODSLOT ai_ProdGoods
     [16]; /* 0x6f4f60, the first grid: the goods of the types 0x17 / 0x25 */
 extern LCPRODROW ai_ProdRows2[2]; /* 0x6f52e0, the rows of the second grid */
 extern LCPRODSLOT
     ai_ProdGoods2[8]; /* 0x6f58a0, the second grid: the other goods */
-extern LCPRODSLOT ai_ProdColumnSlots
+extern LCPRODSLOT ai_ProductionColumnSlots
     [16]; /* 0x6f5a80, a slot per production column (ai_InitProductionTables lays them out) */
 
 /* the goods columns of the production window "Handel\Handel_PRODUKTION" (ai_ProductionWindow; ai_InitProductionTables sets
@@ -203,9 +203,9 @@ typedef struct LCPRODCOL { /* 0x58 bytes */
                     times AIGOOD.batch */
   int stock; /* 0x54, the amount of the goods in store */
 } LCPRODCOL;
-extern LCPRODCOL ai_ProdColumns[16]; /* 0x6f5320 */
+extern LCPRODCOL ai_ProdColumns_arr[16]; /* 0x6f5320 */
 extern int
-    ai_ProdSelectedInput; /* 0x6f5a60, the input goods picked by a click on a column's input picture, 0 = none
+    ai_ProductionSelectedInput_val; /* 0x6f5a60, the input goods picked by a click on a column's input picture, 0 = none
                              (ai_ProductionGoodsWindow; LCPRODCOL.selected marks it) */
 extern int ai_BauplatzCount; /* 0x6f2688 */
 extern int
@@ -269,7 +269,7 @@ typedef struct LCSETTINGS {
       escort; /* +0x00, the escort kind of the last transport order (ai_TransportWindow clears it, the order sets it to the cart's AIOBJ.escort) */
   char pad01[3];
   AITIME
-  reserveTime; /* +0x04, when lc_UpdateGoodsReserves ran last (set to ai_Time at its end) */
+  reserveTime; /* +0x04, when lc_UpdateGoodsReserves ran last (set to ai_Time_rec at its end) */
   char pad12[2];
   int reserveCursor; /* +0x14, the first character lc_UpdateGoodsReserves checks next (32 per call) */
   int equipRowCount; /* +0x18, the rows of the equip window in use (ai_UpdateEquipRows counts them each frame) */
@@ -304,10 +304,10 @@ typedef struct
   struct AIOBJ
       *obj; /* 0x4, the inventory object (its id the goods), 0: empty */
 } LCINVSLOT;
-extern LCEXCHROW ai_StatsMoneyRows
+extern LCEXCHROW ai_StatsMoneyRows_arr
     [16]; /* 0x6f3680, the currency rows of the stats panel's money page */
 extern LCINVSLOT
-    ai_InvSlots[6]; /* 0x6f3840, the six rows of the inventory child window */
+    ai_InvSlots_tbl[6]; /* 0x6f3840, the six rows of the inventory child window */
 extern int
     ai_MasterDown; /* 0x6f3870, the master list page's scroll down button */
 /* 0x6f3880: the equip window's row table, 32 rows of 0x40 (ai_EquipRowsInit frees every row, ai_UpdateEquipRows keeps
@@ -326,7 +326,7 @@ typedef struct AIEQUIPROW { /* 0x40 bytes, one row */
       [6]; /* 0x10, the six equipment slots: the character's goods as input icons */
 } AIEQUIPROW;
 extern AIEQUIPROW
-    ai_EquipRows[0x20]; /* 0x6f3880, 32 rows; written until 0x6f4080 */
+    ai_EquipLines[0x20]; /* 0x6f3880, 32 rows; written until 0x6f4080 */
 extern int ai_MasterUp; /* 0x6f4080, the master list page's scroll up button */
 typedef struct
     LCBLDCARTS { /* 0x28 bytes at 0x6f40a0: the building window's cart list as one object (a common
@@ -339,11 +339,11 @@ typedef struct
       [3]; /* +0x10, per cart the button to its destination building (picture 5), -1: none */
   int texts[3]; /* +0x1c, per cart its text control, -1: none */
 } LCBLDCARTS;
-extern LCBLDCARTS ai_BldCartList; /* 0x6f40a0 */
-#define ai_BldCartCount (ai_BldCartList.count)
-#define ai_BldCarts (ai_BldCartList.carts)
-#define ai_BldCartButtons (ai_BldCartList.buttons)
-#define ai_BldCartTexts (ai_BldCartList.texts)
+extern LCBLDCARTS ai_stBldCartList; /* 0x6f40a0 */
+#define ai_BldCartCount (ai_stBldCartList.count)
+#define ai_BldCarts (ai_stBldCartList.carts)
+#define ai_BldCartButtons (ai_stBldCartList.buttons)
+#define ai_BldCartTexts (ai_stBldCartList.texts)
 typedef struct
     LCMASTERROW { /* 0x18 bytes, a row of the stats panel's master list page (128 rows) */
   int pic; /* 0x00, the building type's picture, -1 none */
@@ -356,7 +356,7 @@ typedef struct
 } LCMASTERROW;
 extern LCMASTERROW ai_MasterRows
     [0x80]; /* 0x6f40e0, the master list page's rows (ai_PlayerStatsPanel fills them) */
-extern int ai_StatsBldRows
+extern int ai_StatsBldgRows
     [0x80]; /* 0x6f4ce0, the control of each row of the stats panel's building page (ai_ShowBuildingRows fills them) */
 extern int
     ai_MasterBar; /* 0x6f4ee0, the master list page's scroll bar (sv_CreateScrollButtons) */

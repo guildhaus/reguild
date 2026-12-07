@@ -97,18 +97,18 @@ extern int main_StartHouseCheat; /* 0x6f2430 */
 extern int
     init_BonusStart; /* 0x6f2440, a start bonus switch (a guess: only read, 0 in .data): extra opponent money, the first player's buildings */
 extern int main_MoneyCheat; /* 0x6f2444 */
-extern int ai_MapSize;      /* 0x6f4ee8 */
+extern int ai_MapSz;      /* 0x6f4ee8 */
 extern int
-    ai_MapHeight; /* 0x6f4ee4, the height of the town map bitmap (ai_MapSize its width) */
+    ai_HMap; /* 0x6f4ee4, the height of the town map bitmap (ai_MapSz its width) */
 extern int init_StatusForm;            /* 0x75df00 */
-extern INIT_PLAYER init_PlayerProfile; /* 0x75e5a0 */
+extern INIT_PLAYER init_PlayerProfileData; /* 0x75e5a0 */
 extern struct AICHAR
     *ai_SceneChars[32]; /* 0x7603a0, the characters of the current scene */
 extern signed char init_BuildingUniverse[0x22]; /* 0x76fa60 */
 extern struct AIOBJ *ai_SceneObject;            /* 0x76fa84 */
 extern signed char init_ObjectUniverse[0x2dc];  /* 0x76faa0 */
 extern struct SBSAMPLE *init_TownSounds[16];    /* 0x76fd80 */
-extern struct AIBLD *ai_SceneBuilding;          /* 0x76fdc0 */
+extern struct AIBLD *ai_pSceneBldg;          /* 0x76fdc0 */
 extern int ai_NBauplaetze;                      /* 0xf812e0 */
 extern G15BK *ai_Bauplaetze;                    /* 0xf812e4 */
 extern int evt_NoGroup;                         /* 0x5f8430 */

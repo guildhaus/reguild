@@ -199,12 +199,12 @@ void veg_LoadModel(G15PLANT *q, int fall) {
     n = q->state / t->states;
     if (n < 1)
       n = 1;
-    sprintf(path, "%svegetation/*pfl_%s_0%i.ogr", ai_DataPath, t->name, n);
+    sprintf(path, "%svegetation/*pfl_%s_0%i.ogr", ai_aDataPathname, t->name, n);
   } else {
     n = q->state / t->states;
     if (n < 1)
       n = 1;
-    sprintf(path, "%svegetation/*pfl_%s_0%i_FALL.ogr", ai_DataPath, t->name, n);
+    sprintf(path, "%svegetation/*pfl_%s_0%i_FALL.ogr", ai_aDataPathname, t->name, n);
   }
   o = d3_LoadGroup(path, 0, 0);
   if (o == 0) {

@@ -3,7 +3,7 @@
    the loot and the fight dialogs, the fight loop. Split from cm (data layout s12): its own .data block
    ai_WeaponRecords 0x60c7c0 .. cm_FightButton 0x60cb68 after cm's last string ("%s %s" of cm_LobbyAddChat), then its
    string run (first user ai_FindWeaponRecord); its .bss 0x6f0ce0..0x6f0d68; its common group 0x930380..0x935da0
-   (cm_PointList .. cm_CharInfoWins, read only by these functions) between the scene's group and cm's. The sync
+   (cm_PointList .. cm_CharInfoWindows, read only by these functions) between the scene's group and cm's. The sync
    values sent by address are block locals (cm_AddFieldValues in cm stays unknown here; byte both ways).
    Open: summary: the leaf ai_LedSelectBits counts as writing ai_PickedObject in the original (cm_UpdatePointer
    reloads it after each call), which its text does not give; it holds a dead `if (0) ai_PickedObject = 0;` with
@@ -104,7 +104,7 @@ typedef struct
   int values[1];         /* 0x04, the values */
 } CMFIELD;
 typedef struct
-    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_Grenades */
+    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_GrenadesArr */
   D3OBJECT *obj; /* the object "ob_BOMBE", 0 = a free slot */
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
@@ -132,17 +132,17 @@ int cm_FightView = -1;             /* 0x60cb60 */
 int cm_FightTimeBar = -1;          /* 0x60cb64 */
 int cm_FightButton = -1;           /* 0x60cb68 */
 struct D3OBJECT *cm_PointList[32]; /* 0x930380 */
-CMPORTRAIT cm_Portraits[6];        /* 0x930400 */
-G18POP cm_DamagePops[16];          /* 0x9304c0 */
-AICHAR cm_Fighters
+CMPORTRAIT cm_arPortraits[6];        /* 0x930400 */
+G18POP cm_DamagePops_arr[16];          /* 0x9304c0 */
+AICHAR cm_FightersTbl
     [32]; /* 0x930600, the fight copies of the characters in the fight */
-char cm_FightScratch
+char cm_ScratchFight
     [0x1000]; /* 0x934980, cleared by the fight setup (cm_SetupFightScene); no other reader known */
 struct D3OBJECT *cm_FlagObjects[32]; /* 0x935980 */
-CMGRENADE cm_Grenades[32];           /* 0x935a00, the thrown bombs */
+CMGRENADE cm_GrenadesArr[32];           /* 0x935a00, the thrown bombs */
 CMBOMB cm_Bombs[32];          /* 0x935c00, the 32 bomb records (object, time) */
-float cm_FightCellScale;      /* 0x935d00 */
-int cm_CharInfoWins[32];      /* 0x935d20 */
+float cm_CellFightScale;      /* 0x935d00 */
+int cm_CharInfoWindows[32];      /* 0x935d20 */
 D3OBJECT *cm_HoverObject = 0; /* 0x6f0ce0 */
 int cm_FightPaused = 0;       /* 0x6f0ce4, fight paused */
 AICHAR *cm_FightDefender = 0; /* 0x6f0ce8, the defending side's leader */
@@ -433,16 +433,16 @@ int cm_FindNearCell(int a, int b, int *ox, int *oy) {
   }
   return 0;
 }
-/* 0x4ce130, the fighter (an AICHAR, 0x21c bytes) with the netId id among the 32 of cm_Fighters, 0 when none */
+/* 0x4ce130, the fighter (an AICHAR, 0x21c bytes) with the netId id among the 32 of cm_FightersTbl, 0 when none */
 
 struct AICHAR *cm_FindFighter(int id) {
   int i = 0;
   AICHAR *p;
 
-  for (p = cm_Fighters; (intptr_t)&p->netId < (intptr_t)&cm_Fighters[32].netId;
+  for (p = cm_FightersTbl; (intptr_t)&p->netId < (intptr_t)&cm_FightersTbl[32].netId;
        p++) {
     if (p->id != 0xffff && p->netId == id)
-      return &cm_Fighters[i];
+      return &cm_FightersTbl[i];
     i++;
   }
   return 0;
@@ -591,7 +591,7 @@ int cm_UpdateBombs() {
   }
   return cnt;
 }
-/* 0x4ce5d0, throws a bomb: the first free slot of cm_Grenades gets the object "ob_BOMBE" at p (60.0 higher) and a
+/* 0x4ce5d0, throws a bomb: the first free slot of cm_GrenadesArr gets the object "ob_BOMBE" at p (60.0 higher) and a
    4-key path animation (up to half way + 50.0, then down) to the vertex of the cell (x, y); 0 when all 32 are used */
 
 CMGRENADE *cm_ThrowGrenade(D3VECTOR *p, int x, int y) {
@@ -609,13 +609,13 @@ CMGRENADE *cm_ThrowGrenade(D3VECTOR *p, int x, int y) {
   rot.z = 0;
   g = d3_DefaultScene->hmap;
   for (i = 0; i < 32; i++) {
-    if (cm_Grenades[i].obj != 0)
+    if (cm_GrenadesArr[i].obj != 0)
       continue;
     pos.x = p->x;
     pos.y = p->y + 60.0;
     pos.z = p->z;
-    cm_Grenades[i].obj = d3_CreateObject(0, &pos.v, &rot, "ob_BOMBE");
-    cm_Grenades[i].obj->objectFlags |= 4;
+    cm_GrenadesArr[i].obj = d3_CreateObject(0, &pos.v, &rot, "ob_BOMBE");
+    cm_GrenadesArr[i].obj->objectFlags |= 4;
     d3sm_GetVertex(g, x, y, &d.v);
     d.x -= p->x;
     d.y -= p->y;
@@ -651,14 +651,14 @@ CMGRENADE *cm_ThrowGrenade(D3VECTOR *p, int x, int y) {
     keys[0].time = 0x12;
     keys[1].time = 0x12;
     keys[2].time = 1;
-    cm_Grenades[i].anim = d3anim_CreatePath(cm_Grenades[i].obj, af, 4, keys);
-    cm_Grenades[i].x = x;
-    cm_Grenades[i].y = y;
-    return &cm_Grenades[i];
+    cm_GrenadesArr[i].anim = d3anim_CreatePath(cm_GrenadesArr[i].obj, af, 4, keys);
+    cm_GrenadesArr[i].x = x;
+    cm_GrenadesArr[i].y = y;
+    return &cm_GrenadesArr[i];
   }
   return 0;
 }
-/* 0x4ce830, updates the thrown bombs of cm_Grenades: one whose path has ended (flag 0x20 of D3PATH.flags.b[1]) explodes
+/* 0x4ce830, updates the thrown bombs of cm_GrenadesArr: one whose path has ended (flag 0x20 of D3PATH.flags.b[1]) explodes
    (smoke, earth and explosion effects at its position), lowers the terrain at its cell by 5 and clears the cell's
    type there (the map rebuilt), sounds "Explosion_s" and hurts every scene character within 100.0 of the cell's
    vertex by a random weapon damage (0x176) scaled by its life value and the distance; returns the number of used
@@ -682,7 +682,7 @@ int cm_UpdateGrenades() {
   cnt = 0;
   w = ai_FindWeaponRecord(0x176);
   for (i = 0; i < 32; i++) {
-    rec = &cm_Grenades[i];
+    rec = &cm_GrenadesArr[i];
     if (rec->obj == 0)
       continue;
     cnt++;
@@ -710,8 +710,8 @@ int cm_UpdateGrenades() {
     d3t_CreateExplosion(0, &a.v, 0x1e, 70.0f, 50.0f, 20.0f, 60.0f, 0x3c);
     /* @original the cell index reads x through the table and y through rec: written this way VC6 keeps the
        index as one value for both arrays */
-    if (d3_Terrain->types[cm_Grenades[i].x + rec->y * d3_Terrain->size] != 0) {
-      d3_Terrain->height[cm_Grenades[i].x + rec->y * d3_Terrain->size] -= 5;
+    if (d3_Terrain->types[cm_GrenadesArr[i].x + rec->y * d3_Terrain->size] != 0) {
+      d3_Terrain->height[cm_GrenadesArr[i].x + rec->y * d3_Terrain->size] -= 5;
       d3_Terrain->types[rec->x + rec->y * d3_Terrain->size] = 0;
       d3fl_MakeDivide(d3_Terrain);
       d3fl_MakeLight(d3_Terrain);
@@ -770,12 +770,12 @@ void cm_WaitEventStop(int id) {
     evt_Stop(e);
   di_ClearButtons();
 }
-/* 0x4cec00, closes the 32 windows of cm_CharInfoWins */
+/* 0x4cec00, closes the 32 windows of cm_CharInfoWindows */
 
 void cm_CloseCharInfoWins() {
   int *p;
 
-  for (p = cm_CharInfoWins; (int)p < (int)(cm_CharInfoWins + 0x20); p++) {
+  for (p = cm_CharInfoWindows; (int)p < (int)(cm_CharInfoWindows + 0x20); p++) {
     if (*p != -1) {
       d2_RemoveWindow(*p);
       *p = -1;
@@ -784,7 +784,7 @@ void cm_CloseCharInfoWins() {
 }
 /* 0x4cec30, the info window of the character c: a window 16 pixels around the screen box of its body (at least 110
    wide; pictures 0x7b0 / 0x7b1 in its corners) with the value bar of skill 3 and the health slider (0..100), in a free
-   slot of cm_CharInfoWins; first the record of c in a (cm_CutEntrySlot) is looked up or taken */
+   slot of cm_CharInfoWindows; first the record of c in a (cm_CutEntrySlot) is looked up or taken */
 
 void cm_OpenCharInfoWin(CMCUTINFO *a, AICHAR *c) {
   D3RECT r;
@@ -799,10 +799,10 @@ void cm_OpenCharInfoWin(CMCUTINFO *a, AICHAR *c) {
     w = 0x6e;
   h = r.bottom - r.top + 0x20;
   for (i = 0; i < 0x20; i++) {
-    if (cm_CharInfoWins[i] != -1)
+    if (cm_CharInfoWindows[i] != -1)
       continue;
     cm_CutEntrySlot(a, c);
-    cm_CharInfoWins[i] = d2_CreateWindow(x0, y0, w, h, 0x10);
+    cm_CharInfoWindows[i] = d2_CreateWindow(x0, y0, w, h, 0x10);
     d2_WinOpenPic(0, 0, 0x7b0, d2_LastWindow);
     d2_WinOpenPic(w - 0x18, 0, 0x7b1, d2_LastWindow);
     d2_Wins[d2_LastWindow].font = 0x54;
@@ -820,24 +820,24 @@ void cm_UpdateCharInfoWins(CMCUTINFO *a) {
   AICHAR *p;
 
   cm_CloseCharInfoWins();
-  for (p = cm_Fighters; (intptr_t)p < (intptr_t)&cm_Fighters[32]; p++) {
+  for (p = cm_FightersTbl; (intptr_t)p < (intptr_t)&cm_FightersTbl[32]; p++) {
     if (p->selected != 0)
       cm_OpenCharInfoWin(a, p);
   }
 }
 /* 0x4cedc0, shows the damage v over the character c as a floating number (v relative to its life value f01c, in
-   percent) in a free slot of the 16 of cm_DamagePops (kind 1 / 2 drawn with signs, else plain) */
+   percent) in a free slot of the 16 of cm_DamagePops_arr (kind 1 / 2 drawn with signs, else plain) */
 
 void cm_ShowDamage(AICHAR *c, int v, int kind) {
   int i;
 
   for (i = 0; i < 16; i++) {
-    if (cm_DamagePops[i].v != 0)
+    if (cm_DamagePops_arr[i].v != 0)
       continue;
-    cm_DamagePops[i].v = (int)((double)v / (c->f01c * 0.01));
-    cm_DamagePops[i].c = c;
-    cm_DamagePops[i].t = 64.0f;
-    cm_DamagePops[i].kind = kind;
+    cm_DamagePops_arr[i].v = (int)((double)v / (c->f01c * 0.01));
+    cm_DamagePops_arr[i].c = c;
+    cm_DamagePops_arr[i].t = 64.0f;
+    cm_DamagePops_arr[i].kind = kind;
     return;
   }
 }
@@ -852,60 +852,60 @@ void cm_UpdateDamagePops(void) {
   AICHAR *c;
 
   for (i = 0; i < 16; i++) {
-    if (cm_DamagePops[i].v == 0)
+    if (cm_DamagePops_arr[i].v == 0)
       continue;
-    c = cm_DamagePops[i].c;
+    c = cm_DamagePops_arr[i].c;
     if (d3if_ScreenBox(c->scene->obj, &box) == 0) {
-      if (cm_DamagePops[i].h != -1)
-        d2_EnableObject(cm_DamagePops[i].h, 0);
+      if (cm_DamagePops_arr[i].h != -1)
+        d2_EnableObject(cm_DamagePops_arr[i].h, 0);
       return;
     }
     x = box.left + 0x10;
     y0 = box.top - 0x30;
-    if (cm_DamagePops[i].h == -1) {
-      if (cm_DamagePops[i].kind == 1)
-        sprintf(buf, "%c-%i%c", 0x5c, cm_DamagePops[i].v, 0x5d);
-      else if (cm_DamagePops[i].kind == 2)
-        sprintf(buf, "%c-%i%c", 0x5e, cm_DamagePops[i].v, 0x5f);
+    if (cm_DamagePops_arr[i].h == -1) {
+      if (cm_DamagePops_arr[i].kind == 1)
+        sprintf(buf, "%c-%i%c", 0x5c, cm_DamagePops_arr[i].v, 0x5d);
+      else if (cm_DamagePops_arr[i].kind == 2)
+        sprintf(buf, "%c-%i%c", 0x5e, cm_DamagePops_arr[i].v, 0x5f);
       else
-        sprintf(buf, "-%i", cm_DamagePops[i].v);
-      cm_DamagePops[i].h =
-          d2_CreateScreenText(x, (int)(y0 + cm_DamagePops[i].t), buf);
+        sprintf(buf, "-%i", cm_DamagePops_arr[i].v);
+      cm_DamagePops_arr[i].h =
+          d2_CreateScreenText(x, (int)(y0 + cm_DamagePops_arr[i].t), buf);
     } else
-      d2_MoveObj(x, (int)(y0 + cm_DamagePops[i].t), cm_DamagePops[i].h);
-    if (cm_DamagePops[i].h != -1)
-      d2_EnableObject(cm_DamagePops[i].h, 1);
-    cm_DamagePops[i].t = (float)(cm_DamagePops[i].t - 0.5);
-    if (cm_DamagePops[i].t <= 0.0f) {
-      d2_RemoveObj(cm_DamagePops[i].h);
-      cm_DamagePops[i].v = 0;
-      cm_DamagePops[i].h = -1;
-      cm_DamagePops[i].c = 0;
+      d2_MoveObj(x, (int)(y0 + cm_DamagePops_arr[i].t), cm_DamagePops_arr[i].h);
+    if (cm_DamagePops_arr[i].h != -1)
+      d2_EnableObject(cm_DamagePops_arr[i].h, 1);
+    cm_DamagePops_arr[i].t = (float)(cm_DamagePops_arr[i].t - 0.5);
+    if (cm_DamagePops_arr[i].t <= 0.0f) {
+      d2_RemoveObj(cm_DamagePops_arr[i].h);
+      cm_DamagePops_arr[i].v = 0;
+      cm_DamagePops_arr[i].h = -1;
+      cm_DamagePops_arr[i].c = 0;
     }
   }
 }
-/* 0x4cef80, clears the 16 damage numbers of cm_DamagePops (no screen text, no value, no character) */
+/* 0x4cef80, clears the 16 damage numbers of cm_DamagePops_arr (no screen text, no value, no character) */
 
 void cm_InitDamagePops(void) {
   int i;
 
   for (i = 0; i < 16; i++) {
-    cm_DamagePops[i].h = -1;
-    cm_DamagePops[i].v = 0;
-    cm_DamagePops[i].c = 0;
+    cm_DamagePops_arr[i].h = -1;
+    cm_DamagePops_arr[i].v = 0;
+    cm_DamagePops_arr[i].c = 0;
   }
 }
-/* 0x4cefa0, removes all damage numbers of cm_DamagePops (their screen texts too) */
+/* 0x4cefa0, removes all damage numbers of cm_DamagePops_arr (their screen texts too) */
 
 void cm_ClearDamagePops(void) {
   int i;
 
   for (i = 0; i < 16; i++) {
-    if (cm_DamagePops[i].h != -1)
-      d2_RemoveObj(cm_DamagePops[i].h);
-    cm_DamagePops[i].h = -1;
-    cm_DamagePops[i].v = 0;
-    cm_DamagePops[i].c = 0;
+    if (cm_DamagePops_arr[i].h != -1)
+      d2_RemoveObj(cm_DamagePops_arr[i].h);
+    cm_DamagePops_arr[i].h = -1;
+    cm_DamagePops_arr[i].v = 0;
+    cm_DamagePops_arr[i].c = 0;
   }
 }
 /* 0x4cefe0, closes the fight view (cm_FightView) and marks it closed (-1) */
@@ -1165,7 +1165,7 @@ void cm_UpdatePointer() {
   d2_PointerLook = 0;
 }
 
-/* 0x4cf9c0, refreshes the portrait boxes cm_Portraits: after a click a portrait's checked state becomes its
+/* 0x4cf9c0, refreshes the portrait boxes cm_arPortraits: after a click a portrait's checked state becomes its
    character's selection; each box of a character whose body is of type 1 hides its window and frame, the others
    show the selection, the name with the health in percent ("%1N1 %i%"), the picture of the weapon (replaced when the
    weapon changed) and, for a kind 1 / 2 weapon, the count left; cm_SelectedCount counts the selected ones */
@@ -1179,60 +1179,60 @@ void cm_UpdatePortraits() {
 
   if (d2_ClickedId != -1) {
     for (i = 0; i < 6; i++) {
-      if (cm_Portraits[i].win != -1 &&
-          d2_PointerObj == cm_Portraits[i].portrait) {
-        if (d2_Objs[cm_Portraits[i].portrait].checked != 0)
-          cm_Portraits[i].c->selected = 1;
+      if (cm_arPortraits[i].win != -1 &&
+          d2_PointerObj == cm_arPortraits[i].portrait) {
+        if (d2_Objs[cm_arPortraits[i].portrait].checked != 0)
+          cm_arPortraits[i].c->selected = 1;
         else
-          cm_Portraits[i].c->selected = 0;
+          cm_arPortraits[i].c->selected = 0;
       }
     }
   }
   d2_ClearPointerItems();
   cm_SelectedCount = 0;
   for (i = 0; i < 6; i++) {
-    if (cm_Portraits[i].win == -1)
+    if (cm_arPortraits[i].win == -1)
       continue;
-    c = cm_Portraits[i].c;
+    c = cm_arPortraits[i].c;
     if (c->scene->obj->type == 1) {
-      d2_EnableObject(d2_Wins[cm_Portraits[i].win].parent, 0);
-      d2_EnableObject(d2_Wins[cm_Portraits[i].frame].parent, 0);
+      d2_EnableObject(d2_Wins[cm_arPortraits[i].win].parent, 0);
+      d2_EnableObject(d2_Wins[cm_arPortraits[i].frame].parent, 0);
       continue;
     }
     if (c->selected != 0) {
       d2_AddPointerItem(c->picture, 1);
-      d2_SetObjValue(cm_Portraits[i].portrait, 1);
+      d2_SetObjValue(cm_arPortraits[i].portrait, 1);
       cm_SelectedCount++;
     } else
-      d2_SetObjValue(cm_Portraits[i].portrait, 0);
-    txt_Format(buf, (intptr_t)"%1N1 %i%", cm_Portraits[i].c->id,
-               (int)(gm_HealthRatio(cm_Portraits[i].c) * 100.0));
-    d2_SetObjText(cm_Portraits[i].text, buf);
-    w = cm_CharWeaponAny(cm_Portraits[i].c);
+      d2_SetObjValue(cm_arPortraits[i].portrait, 0);
+    txt_Format(buf, (intptr_t)"%1N1 %i%", cm_arPortraits[i].c->id,
+               (int)(gm_HealthRatio(cm_arPortraits[i].c) * 100.0));
+    d2_SetObjText(cm_arPortraits[i].text, buf);
+    w = cm_CharWeaponAny(cm_arPortraits[i].c);
     if (w == 0 || w->id == 0)
       continue;
-    if (cm_Portraits[i].weaponPic == -1 ||
-        d2_Objs[cm_Portraits[i].weaponPic].pic != w->id + 0xdf) {
-      if (cm_Portraits[i].weaponPic != -1)
-        d2_RemoveObj(cm_Portraits[i].weaponPic);
-      d2_LastWindow = cm_Portraits[i].win;
-      cm_Portraits[i].weaponPic =
+    if (cm_arPortraits[i].weaponPic == -1 ||
+        d2_Objs[cm_arPortraits[i].weaponPic].pic != w->id + 0xdf) {
+      if (cm_arPortraits[i].weaponPic != -1)
+        d2_RemoveObj(cm_arPortraits[i].weaponPic);
+      d2_LastWindow = cm_arPortraits[i].win;
+      cm_arPortraits[i].weaponPic =
           d2_WinOpenPic(0x54, 0xf, w->id + 0xdf, d2_LastWindow);
-      d2_ScaleObject(cm_Portraits[i].weaponPic, -2);
+      d2_ScaleObject(cm_arPortraits[i].weaponPic, -2);
     }
-    if (cm_Portraits[i].countText != -1 && (w->kind == 1 || w->kind == 2)) {
-      item = cm_CharWeaponItem(cm_Portraits[i].c);
+    if (cm_arPortraits[i].countText != -1 && (w->kind == 1 || w->kind == 2)) {
+      item = cm_CharWeaponItem(cm_arPortraits[i].c);
       if (item != 0) {
         sprintf(buf, "%i", item->usesLeft);
-        d2_SetObjText(cm_Portraits[i].countText, buf);
-      } else if (cm_Portraits[i].countText != -1)
-        d2_SetObjText(cm_Portraits[i].countText, ch_EmptyName);
-    } else if (cm_Portraits[i].countText != -1)
-      d2_SetObjText(cm_Portraits[i].countText, ch_EmptyName);
+        d2_SetObjText(cm_arPortraits[i].countText, buf);
+      } else if (cm_arPortraits[i].countText != -1)
+        d2_SetObjText(cm_arPortraits[i].countText, ch_EmptyName);
+    } else if (cm_arPortraits[i].countText != -1)
+      d2_SetObjText(cm_arPortraits[i].countText, ch_EmptyName);
   }
 }
 
-/* 0x4cfc10, builds the portrait boxes cm_Portraits (at most 6, 0x80 pixels apart) for the characters of
+/* 0x4cfc10, builds the portrait boxes cm_arPortraits (at most 6, 0x80 pixels apart) for the characters of
    ai_SceneChars that cm_CutChar sees (0x800): a frame picture, a window with the weapon picture and its uses left text
    (when the character has a weapon), the portrait (checkable), the name text and the value bar of skill 3; then
    cm_UpdatePortraits fills them */
@@ -1244,12 +1244,12 @@ void cm_BuildPortraits() {
   float t;
 
   for (i = 0; i < 6; i++) {
-    cm_Portraits[i].win = -1;
-    cm_Portraits[i].portrait = -1;
-    cm_Portraits[i].unused0c = -1;
-    cm_Portraits[i].text = -1;
-    cm_Portraits[i].countText = -1;
-    cm_Portraits[i].weaponPic = -1;
+    cm_arPortraits[i].win = -1;
+    cm_arPortraits[i].portrait = -1;
+    cm_arPortraits[i].unused0c = -1;
+    cm_arPortraits[i].text = -1;
+    cm_arPortraits[i].countText = -1;
+    cm_arPortraits[i].weaponPic = -1;
   }
   x = 0;
   for (i = 0, n = 0; i < 31 && n < 6; i++) {
@@ -1258,29 +1258,29 @@ void cm_BuildPortraits() {
       continue;
     if (!(ai_LedSelectBits(cm_CutChar->id, c) & 0x800))
       continue;
-    cm_Portraits[n].frame = d2_CreatePicObj(x + 0x18, 0xf, 0x5da);
-    cm_Portraits[n].win = d2_CreateWindow(x, 0, 0x80, 0x4b, 0x110);
+    cm_arPortraits[n].frame = d2_CreatePicObj(x + 0x18, 0xf, 0x5da);
+    cm_arPortraits[n].win = d2_CreateWindow(x, 0, 0x80, 0x4b, 0x110);
     w = cm_CharWeapon(c);
     if (w != 0 && w->id != 0) {
-      cm_Portraits[n].weaponPic =
+      cm_arPortraits[n].weaponPic =
           d2_WinOpenPic(0x54, 0xf, w->id + 0xdf, d2_LastWindow);
-      d2_ScaleObject(cm_Portraits[n].weaponPic, -2);
-      cm_Portraits[n].countText =
+      d2_ScaleObject(cm_arPortraits[n].weaponPic, -2);
+      cm_arPortraits[n].countText =
           d2_CreateWinText(0x54, 0x26, ch_EmptyName, d2_LastWindow);
-      d2_Objs[cm_Portraits[n].countText].font = 0x54;
-      d2_Objs[cm_Portraits[n].countText].w = 0x18;
-      d2_Objs[cm_Portraits[n].countText].centred = 1;
+      d2_Objs[cm_arPortraits[n].countText].font = 0x54;
+      d2_Objs[cm_arPortraits[n].countText].w = 0x18;
+      d2_Objs[cm_arPortraits[n].countText].centred = 1;
     }
-    cm_Portraits[n].c = c;
-    d2_Wins[cm_Portraits[n].win].mt = 0;
-    d2_Wins[cm_Portraits[n].win].font = 0x54;
-    cm_Portraits[n].portrait =
+    cm_arPortraits[n].c = c;
+    d2_Wins[cm_arPortraits[n].win].mt = 0;
+    d2_Wins[cm_arPortraits[n].win].font = 0x54;
+    cm_arPortraits[n].portrait =
         d2_WinOpenPic(0x28, 0x11, c->picture, d2_LastWindow);
-    d2_Objs[cm_Portraits[n].portrait].checkable = 1;
-    cm_Portraits[n].text = d2_CreateWinText(0, 0, ch_EmptyName, d2_LastWindow);
-    d2_Objs[cm_Portraits[n].text].font = 0x54;
-    d2_Objs[cm_Portraits[n].text].w = 0x80;
-    d2_Objs[cm_Portraits[n].text].centred = 1;
+    d2_Objs[cm_arPortraits[n].portrait].checkable = 1;
+    cm_arPortraits[n].text = d2_CreateWinText(0, 0, ch_EmptyName, d2_LastWindow);
+    d2_Objs[cm_arPortraits[n].text].font = 0x54;
+    d2_Objs[cm_arPortraits[n].text].w = 0x80;
+    d2_Objs[cm_arPortraits[n].text].centred = 1;
     t = gm_SkillPoints(c, 3);
     sv_ValueBar(0x24, 0x41, (int)t, 0x4df);
     x += 0x80;
@@ -1288,17 +1288,17 @@ void cm_BuildPortraits() {
   }
   cm_UpdatePortraits();
 }
-/* 0x4cfe70, removes the portrait boxes cm_Portraits[6] again */
+/* 0x4cfe70, removes the portrait boxes cm_arPortraits[6] again */
 
 void cm_ClosePortraits() {
   int i;
   int t;
 
   for (i = 0; i < 6; i++) {
-    if (cm_Portraits[i].win != -1) {
-      d2_RemoveWindow(cm_Portraits[i].win);
-      t = cm_Portraits[i].frame;
-      cm_Portraits[i].win = -1;
+    if (cm_arPortraits[i].win != -1) {
+      d2_RemoveWindow(cm_arPortraits[i].win);
+      t = cm_arPortraits[i].frame;
+      cm_arPortraits[i].win = -1;
       d2_RemoveObj(t);
     }
   }
@@ -1632,7 +1632,7 @@ void cm_FightMouse(CMCUTINFO *rec) {
   if (dm_L.rup != 0)
     cm_ClearMarks();
 }
-/* 0x4d08c0, clears the marks (AICHAR.selected) of the 32 cm_Fighters and the grey highlight of their bodies
+/* 0x4d08c0, clears the marks (AICHAR.selected) of the 32 cm_FightersTbl and the grey highlight of their bodies
    (D3OBJECT.stateFlags bit 2: d3t_SetColor black), then the pointer items, the character info windows and the fight
    view */
 
@@ -1640,7 +1640,7 @@ void cm_ClearMarks(void) {
   AICHAR *r;
   D3OBJECT *body;
 
-  for (r = cm_Fighters; (intptr_t)&r->scene < (intptr_t)&cm_Fighters[32].scene;
+  for (r = cm_FightersTbl; (intptr_t)&r->scene < (intptr_t)&cm_FightersTbl[32].scene;
        r++) {
     if (r->selected != 0)
       r->selected = 0;
@@ -1654,7 +1654,7 @@ void cm_ClearMarks(void) {
   cm_CloseCharInfoWins();
   cm_CloseFightView();
 }
-/* 0x4d0920, the fight copy of the character with the netId id: the first free record of cm_Fighters (id 0xffff; 0 when
+/* 0x4d0920, the fight copy of the character with the netId id: the first free record of cm_FightersTbl (id 0xffff; 0 when
    all 32 are taken) gets a copy of the AICHAR, without its object v1ac and scene character, and a new scene character
    (gm_CreateCharModel at the dummy object, path type 4, flag 0x8000) with its hand object, the speed of its weapon
    (AIWEAPON.speed * 2/7) and "cmb_<netId>" as its body's name; the weapon item's uses are reset to 6 (kind 2) or 15 */
@@ -1667,17 +1667,17 @@ struct AICHAR *cm_AddFighter(int id, char *dummy) {
 
   c = gm_FindChar(id);
   for (i = 0; i < 32; i++) {
-    if (cm_Fighters[i].id == 0xffff) {
-      memcpy(&cm_Fighters[i], c, sizeof(AICHAR));
-      cm_Fighters[i].fightWare = 0;
-      cm_Fighters[i].scene = 0;
-      gm_CreateCharModel(&cm_Fighters[i], d3_CurrentScene, 0, 0, 0, dummy);
-      cm_Fighters[i].scene->pathType = 4;
-      cm_Fighters[i].scene->flags.bytes.hi |= 0x80;
-      cm_UpdateHandObject(&cm_Fighters[i]);
+    if (cm_FightersTbl[i].id == 0xffff) {
+      memcpy(&cm_FightersTbl[i], c, sizeof(AICHAR));
+      cm_FightersTbl[i].fightWare = 0;
+      cm_FightersTbl[i].scene = 0;
+      gm_CreateCharModel(&cm_FightersTbl[i], d3_CurrentScene, 0, 0, 0, dummy);
+      cm_FightersTbl[i].scene->pathType = 4;
+      cm_FightersTbl[i].scene->flags.bytes.hi |= 0x80;
+      cm_UpdateHandObject(&cm_FightersTbl[i]);
       w = cm_CharWeapon(c);
-      cm_Fighters[i].scene->walkSpeed = w->speed * 0.2857142857142857;
-      sprintf(cm_Fighters[i].scene->obj->name, "cmb_%i", cm_Fighters[i].netId);
+      cm_FightersTbl[i].scene->walkSpeed = w->speed * 0.2857142857142857;
+      sprintf(cm_FightersTbl[i].scene->obj->name, "cmb_%i", cm_FightersTbl[i].netId);
       item = cm_CharWeaponItem(c);
       if (item != 0) {
         if (w->kind == 2)
@@ -1685,12 +1685,12 @@ struct AICHAR *cm_AddFighter(int id, char *dummy) {
         else
           item->usesLeft = 0xf;
       }
-      return &cm_Fighters[i];
+      return &cm_FightersTbl[i];
     }
   }
   return 0;
 }
-/* 0x4d0a30, fills ai_SceneChars (32 pointers, cleared first) with the cm_Fighters whose scene character is in the scene
+/* 0x4d0a30, fills ai_SceneChars (32 pointers, cleared first) with the cm_FightersTbl whose scene character is in the scene
    d3_DefaultScene, in record order; at most 31 are taken */
 
 void cm_CollectSceneChars(void) {
@@ -1699,7 +1699,7 @@ void cm_CollectSceneChars(void) {
 
   memset(ai_SceneChars, 0, sizeof(ai_SceneChars));
   p = ai_SceneChars;
-  for (r = cm_Fighters; (intptr_t)&r->scene < (intptr_t)&cm_Fighters[32].scene;
+  for (r = cm_FightersTbl; (intptr_t)&r->scene < (intptr_t)&cm_FightersTbl[32].scene;
        r++) {
     if ((intptr_t)p >= (intptr_t)&ai_SceneChars[31])
       break;
@@ -1858,7 +1858,7 @@ void cm_SetupFightScene(G28REC *rec) {
   } else {
     b = gm_BuildQuery(1, 1, rec->thing);
     if (gm_IsHomeType(b) != 0) {
-      t = &ai_BTypes[b->type];
+      t = &ai_BTypesPtr[b->type];
       if (t->kind == 0x10) {
         cm_LoadEventScene("Kampfszenario_RAEUBERLAGER.ed3");
         border = 15;
@@ -1868,19 +1868,19 @@ void cm_SetupFightScene(G28REC *rec) {
         cm_LoadEventScene("Kampfszenario_WALDSTUECK.ed3");
       else if (t->kind == 0xd)
         cm_LoadEventScene("Kampfszenario_MINE.ed3");
-    } else if (ai_BTypes[b->type].kind == 4) {
-      if (ai_BTypes[b->type].level == 1)
+    } else if (ai_BTypesPtr[b->type].kind == 4) {
+      if (ai_BTypesPtr[b->type].level == 1)
         cm_LoadEventScene("Kampfszenario_SCHMUGGLERLOCH.ed3");
-      else if (ai_BTypes[b->type].level == 2)
+      else if (ai_BTypesPtr[b->type].level == 2)
         cm_LoadEventScene("Kampfszenario_UNTERSCHLUPF.ed3");
-      else if (ai_BTypes[b->type].level == 3)
+      else if (ai_BTypesPtr[b->type].level == 3)
         cm_LoadEventScene("Kampfszenario_DIEBESGILDE.ed3");
-    } else if (ai_BTypes[b->type].kind == 0x13) {
-      if (ai_BTypes[b->type].level == 1)
+    } else if (ai_BTypesPtr[b->type].kind == 0x13) {
+      if (ai_BTypesPtr[b->type].level == 1)
         cm_LoadEventScene("Kampfszenario_STADTWACHE_KLEIN.ed3");
-      else if (ai_BTypes[b->type].level == 2)
+      else if (ai_BTypesPtr[b->type].level == 2)
         cm_LoadEventScene("Kampfszenario_STADTWACHE_MITTEL.ed3");
-      else if (ai_BTypes[b->type].level == 3)
+      else if (ai_BTypesPtr[b->type].level == 3)
         cm_LoadEventScene("Kampfszenario_STADTWACHE_GROSS.ed3");
     }
   }
@@ -1892,20 +1892,20 @@ void cm_SetupFightScene(G28REC *rec) {
     sv_UpdateWeather();
     d3sky_Init(d3_Sky, 1);
   }
-  memset(cm_CharInfoWins, -1, 32 * sizeof(int));
+  memset(cm_CharInfoWindows, -1, 32 * sizeof(int));
   for (i = 0; i < 16; i++) {
-    cm_DamagePops[i].h = -1;
-    cm_DamagePops[i].v = 0;
-    cm_DamagePops[i].c = 0;
+    cm_DamagePops_arr[i].h = -1;
+    cm_DamagePops_arr[i].v = 0;
+    cm_DamagePops_arr[i].c = 0;
   }
-  memset(cm_FightScratch, 0, sizeof(cm_FightScratch));
+  memset(cm_ScratchFight, 0, sizeof(cm_ScratchFight));
   memset(cm_Bombs, 0, sizeof(cm_Bombs));
-  memset(cm_Grenades, 0, sizeof(cm_Grenades));
-  memset(cm_Fighters, 0, sizeof(cm_Fighters));
+  memset(cm_GrenadesArr, 0, sizeof(cm_GrenadesArr));
+  memset(cm_FightersTbl, 0, sizeof(cm_FightersTbl));
   for (i = 0; i < 32; i++)
-    cm_Fighters[i].id = 0xffff;
+    cm_FightersTbl[i].id = 0xffff;
   for (i = 0; i < 6; i++)
-    cm_Portraits[i].win = -1;
+    cm_arPortraits[i].win = -1;
   cm_FightSounds = sb_LoadSampleBank("kampf.sbf", 1);
   cm_CrossbowSounds = sb_LoadSampleBank("kampf\\armbrust.sbf", 1);
   cm_BombSounds = sb_LoadSampleBank("kampf\\bombeundtopf.sbf", 1);
@@ -1946,7 +1946,7 @@ void cm_SetupFightScene(G28REC *rec) {
         d3sm_Create(d3_Terrain, d3_DefaultScene->mapSize, 2);
     sc = d3_DefaultScene->hmap;
   }
-  cm_FightCellScale = sc->cell.x * 1.1;
+  cm_CellFightScale = sc->cell.x * 1.1;
   sv_ScrollSpeed = 0.15f;
   sv_CameraEaseOn = 0;
   cm_FightRecord = rec;
@@ -1988,9 +1988,9 @@ void cm_SetupFightScene(G28REC *rec) {
   memset(ai_SceneChars, 0, sizeof(ai_SceneChars));
   n = 0;
   for (i = 0; i < 32; i++) {
-    if (cm_Fighters[i].id != 0xffff && cm_Fighters[i].scene != 0 &&
-        cm_Fighters[i].scene->scene == d3_DefaultScene)
-      ai_SceneChars[n++] = &cm_Fighters[i];
+    if (cm_FightersTbl[i].id != 0xffff && cm_FightersTbl[i].scene != 0 &&
+        cm_FightersTbl[i].scene->scene == d3_DefaultScene)
+      ai_SceneChars[n++] = &cm_FightersTbl[i];
   }
   for (i = 0; i < 9; i++) {
     sprintf(name, "WARE_0%i", i + 1);
@@ -2020,11 +2020,11 @@ void cm_SetupFightScene(G28REC *rec) {
           goods[n++] = w;
         d3_PointToWorld(o, &o->pos, &pos.v);
         if (obj->type == 0x134)
-          sprintf(name, "%s*ob_KARREN_KLEIN_KAMPF.ogr", ai_DataPath);
+          sprintf(name, "%s*ob_KARREN_KLEIN_KAMPF.ogr", ai_aDataPathname);
         else if (obj->type == 0x135)
-          sprintf(name, "%s*ob_KARREN_MITTEL_KAMPF.ogr", ai_DataPath);
+          sprintf(name, "%s*ob_KARREN_MITTEL_KAMPF.ogr", ai_aDataPathname);
         else if (obj->type == 0x136)
-          sprintf(name, "%s*ob_KARREN_GROSS_KAMPF.ogr", ai_DataPath);
+          sprintf(name, "%s*ob_KARREN_GROSS_KAMPF.ogr", ai_aDataPathname);
         o = d3_LoadGroup(name, 0, 0);
         d3_SetObjectPos(o, &pos.v);
         o->owner = obj;
@@ -2099,15 +2099,15 @@ void cm_EndFightScene(G28REC *rec) {
     cm_BootsObject = 0;
   }
   for (i = 0; i < 32; i++) {
-    if (cm_Fighters[i].id != 0xffff && cm_Fighters[i].scene != 0) {
+    if (cm_FightersTbl[i].id != 0xffff && cm_FightersTbl[i].scene != 0) {
       if (rec->host == ai_Chars[ai_PlayerId].netId ||
           net_Conn.s == INVALID_SOCKET) {
-        k = gm_FindChar(cm_Fighters[i].netId);
+        k = gm_FindChar(cm_FightersTbl[i].netId);
         if (k->kind != 0xb)
-          gm_AddHealth(k->id, cm_Fighters[i].v024 - k->v024);
+          gm_AddHealth(k->id, cm_FightersTbl[i].v024 - k->v024);
       }
-      ch_Delete(cm_Fighters[i].scene);
-      cm_Fighters[i].scene = 0;
+      ch_Delete(cm_FightersTbl[i].scene);
+      cm_FightersTbl[i].scene = 0;
     }
   }
   sv_ScrollSpeed = 1.0f;
@@ -2195,7 +2195,7 @@ void cm_FightIntro(char *a) {
   }
   sv_FrameMask = 0x7d6c6;
   sv_UpdateWeather();
-  sv_UpdateSkyPhase(&ai_Time);
+  sv_UpdateSkyPhase(&ai_Time_rec);
   s = evt_Load("cutscenes\\kampf\\Kampf_Intro_Fluege.esc");
   if (s != 0) {
     evt_RunScript(s);
@@ -2504,141 +2504,141 @@ D3OBJECT *cm_NearestConquerPoint(AICHAR *c) {
     res = 0;
   return res;
 }
-/* 0x4d27a0, builds the fight AI's order chances cm_OrderChances[6 kinds][5 strength levels][6 orders]: the
+/* 0x4d27a0, builds the fight AI's order chances cm_OrderChancesTbl[6 kinds][5 strength levels][6 orders]: the
    percentages stored one by one, then each row made cumulative (v[k] = v[k] * 0.01 + v[k - 1]), and in each row
    a value equal to an earlier one cleared (an order that adds no chance is never drawn) */
 
 void cm_InitOrderChances(void) {
   int k, b, i, j;
 
-  memset(cm_OrderChances, 0, 0x2d0);
-  cm_OrderChances[0x0] = 10.0f;
-  cm_OrderChances[0x1] = 10.0f;
-  cm_OrderChances[0x4] = 30.0f;
-  cm_OrderChances[0x5] = 50.0f;
-  cm_OrderChances[0x6] = 40.0f;
-  cm_OrderChances[0x7] = 20.0f;
-  cm_OrderChances[0xa] = 20.0f;
-  cm_OrderChances[0xb] = 20.0f;
-  cm_OrderChances[0xc] = 80.0f;
-  cm_OrderChances[0xd] = 20.0f;
-  cm_OrderChances[0x10] = 0;
-  cm_OrderChances[0x11] = 0;
-  cm_OrderChances[0x12] = 70.0f;
-  cm_OrderChances[0x13] = 30.0f;
-  cm_OrderChances[0x16] = 0;
-  cm_OrderChances[0x17] = 0;
-  cm_OrderChances[0x18] = 50.0f;
-  cm_OrderChances[0x19] = 50.0f;
-  cm_OrderChances[0x1c] = 0;
-  cm_OrderChances[0x1d] = 0;
-  cm_OrderChances[0x1e] = 10.0f;
-  cm_OrderChances[0x1f] = 10.0f;
-  cm_OrderChances[0x22] = 30.0f;
-  cm_OrderChances[0x23] = 50.0f;
-  cm_OrderChances[0x24] = 80.0f;
-  cm_OrderChances[0x25] = 20.0f;
-  cm_OrderChances[0x28] = 0;
-  cm_OrderChances[0x29] = 0;
-  cm_OrderChances[0x2a] = 80.0f;
-  cm_OrderChances[0x2b] = 20.0f;
-  cm_OrderChances[0x2e] = 0;
-  cm_OrderChances[0x2f] = 0;
-  cm_OrderChances[0x30] = 60.0f;
-  cm_OrderChances[0x31] = 40.0f;
-  cm_OrderChances[0x34] = 0;
-  cm_OrderChances[0x35] = 0;
-  cm_OrderChances[0x36] = 50.0f;
-  cm_OrderChances[0x37] = 50.0f;
-  cm_OrderChances[0x3a] = 0;
-  cm_OrderChances[0x3b] = 0;
-  cm_OrderChances[0x3c] = 5.0f;
-  cm_OrderChances[0x3e] = 5.0f;
-  cm_OrderChances[0x40] = 20.0f;
-  cm_OrderChances[0x41] = 70.0f;
-  cm_OrderChances[0x42] = 50.0f;
-  cm_OrderChances[0x44] = 10.0f;
-  cm_OrderChances[0x46] = 20.0f;
-  cm_OrderChances[0x47] = 20.0f;
-  cm_OrderChances[0x48] = 80.0f;
-  cm_OrderChances[0x4a] = 20.0f;
-  cm_OrderChances[0x4c] = 0;
-  cm_OrderChances[0x4d] = 0;
-  cm_OrderChances[0x4e] = 70.0f;
-  cm_OrderChances[0x50] = 30.0f;
-  cm_OrderChances[0x52] = 0;
-  cm_OrderChances[0x53] = 0;
-  cm_OrderChances[0x54] = 50.0f;
-  cm_OrderChances[0x56] = 50.0f;
-  cm_OrderChances[0x58] = 0;
-  cm_OrderChances[0x59] = 0;
-  cm_OrderChances[0x5a] = 20.0f;
-  cm_OrderChances[0x5c] = 80.0f;
-  cm_OrderChances[0x5e] = 0;
-  cm_OrderChances[0x5f] = 0;
-  cm_OrderChances[0x60] = 30.0f;
-  cm_OrderChances[0x62] = 70.0f;
-  cm_OrderChances[0x64] = 0;
-  cm_OrderChances[0x65] = 0;
-  cm_OrderChances[0x66] = 40.0f;
-  cm_OrderChances[0x68] = 60.0f;
-  cm_OrderChances[0x6a] = 0;
-  cm_OrderChances[0x6b] = 0;
-  cm_OrderChances[0x6c] = 60.0f;
-  cm_OrderChances[0x70] = 0;
-  cm_OrderChances[0x71] = 0;
-  cm_OrderChances[0x76] = 0;
-  cm_OrderChances[0x77] = 0;
-  cm_OrderChances[0x7a] = 0;
-  cm_OrderChances[0x80] = 0;
-  cm_OrderChances[0x86] = 0;
-  cm_OrderChances[0x88] = 0;
-  cm_OrderChances[0x89] = 0;
-  cm_OrderChances[0x8c] = 0;
-  cm_OrderChances[0x8e] = 0;
-  cm_OrderChances[0x8f] = 0;
-  cm_OrderChances[0x92] = 0;
-  cm_OrderChances[0x94] = 0;
-  cm_OrderChances[0x95] = 0;
-  cm_OrderChances[0x98] = 0;
-  cm_OrderChances[0x9e] = 0;
-  cm_OrderChances[0xa4] = 0;
-  cm_OrderChances[0xa6] = 0;
-  cm_OrderChances[0xa7] = 0;
-  cm_OrderChances[0xaa] = 0;
-  cm_OrderChances[0xac] = 0;
-  cm_OrderChances[0xad] = 0;
-  cm_OrderChances[0xb0] = 0;
-  cm_OrderChances[0xb2] = 0;
-  cm_OrderChances[0xb3] = 0;
-  cm_OrderChances[0x6e] = 40.0f;
-  cm_OrderChances[0x72] = 70.0f;
-  cm_OrderChances[0x74] = 30.0f;
-  cm_OrderChances[0x78] = 20.0f;
-  cm_OrderChances[0x7c] = 10.0f;
-  cm_OrderChances[0x7d] = 70.0f;
-  cm_OrderChances[0x7e] = 30.0f;
-  cm_OrderChances[0x82] = 20.0f;
-  cm_OrderChances[0x83] = 50.0f;
-  cm_OrderChances[0x84] = 100.0f;
-  cm_OrderChances[0x8a] = 100.0f;
-  cm_OrderChances[0x90] = 100.0f;
-  cm_OrderChances[0x96] = 20.0f;
-  cm_OrderChances[0x9a] = 10.0f;
-  cm_OrderChances[0x9b] = 70.0f;
-  cm_OrderChances[0x9c] = 30.0f;
-  cm_OrderChances[0xa0] = 20.0f;
-  cm_OrderChances[0xa1] = 50.0f;
-  cm_OrderChances[0xa2] = 100.0f;
-  cm_OrderChances[0xa8] = 100.0f;
-  cm_OrderChances[0xae] = 100.0f;
+  memset(cm_OrderChancesTbl, 0, 0x2d0);
+  cm_OrderChancesTbl[0x0] = 10.0f;
+  cm_OrderChancesTbl[0x1] = 10.0f;
+  cm_OrderChancesTbl[0x4] = 30.0f;
+  cm_OrderChancesTbl[0x5] = 50.0f;
+  cm_OrderChancesTbl[0x6] = 40.0f;
+  cm_OrderChancesTbl[0x7] = 20.0f;
+  cm_OrderChancesTbl[0xa] = 20.0f;
+  cm_OrderChancesTbl[0xb] = 20.0f;
+  cm_OrderChancesTbl[0xc] = 80.0f;
+  cm_OrderChancesTbl[0xd] = 20.0f;
+  cm_OrderChancesTbl[0x10] = 0;
+  cm_OrderChancesTbl[0x11] = 0;
+  cm_OrderChancesTbl[0x12] = 70.0f;
+  cm_OrderChancesTbl[0x13] = 30.0f;
+  cm_OrderChancesTbl[0x16] = 0;
+  cm_OrderChancesTbl[0x17] = 0;
+  cm_OrderChancesTbl[0x18] = 50.0f;
+  cm_OrderChancesTbl[0x19] = 50.0f;
+  cm_OrderChancesTbl[0x1c] = 0;
+  cm_OrderChancesTbl[0x1d] = 0;
+  cm_OrderChancesTbl[0x1e] = 10.0f;
+  cm_OrderChancesTbl[0x1f] = 10.0f;
+  cm_OrderChancesTbl[0x22] = 30.0f;
+  cm_OrderChancesTbl[0x23] = 50.0f;
+  cm_OrderChancesTbl[0x24] = 80.0f;
+  cm_OrderChancesTbl[0x25] = 20.0f;
+  cm_OrderChancesTbl[0x28] = 0;
+  cm_OrderChancesTbl[0x29] = 0;
+  cm_OrderChancesTbl[0x2a] = 80.0f;
+  cm_OrderChancesTbl[0x2b] = 20.0f;
+  cm_OrderChancesTbl[0x2e] = 0;
+  cm_OrderChancesTbl[0x2f] = 0;
+  cm_OrderChancesTbl[0x30] = 60.0f;
+  cm_OrderChancesTbl[0x31] = 40.0f;
+  cm_OrderChancesTbl[0x34] = 0;
+  cm_OrderChancesTbl[0x35] = 0;
+  cm_OrderChancesTbl[0x36] = 50.0f;
+  cm_OrderChancesTbl[0x37] = 50.0f;
+  cm_OrderChancesTbl[0x3a] = 0;
+  cm_OrderChancesTbl[0x3b] = 0;
+  cm_OrderChancesTbl[0x3c] = 5.0f;
+  cm_OrderChancesTbl[0x3e] = 5.0f;
+  cm_OrderChancesTbl[0x40] = 20.0f;
+  cm_OrderChancesTbl[0x41] = 70.0f;
+  cm_OrderChancesTbl[0x42] = 50.0f;
+  cm_OrderChancesTbl[0x44] = 10.0f;
+  cm_OrderChancesTbl[0x46] = 20.0f;
+  cm_OrderChancesTbl[0x47] = 20.0f;
+  cm_OrderChancesTbl[0x48] = 80.0f;
+  cm_OrderChancesTbl[0x4a] = 20.0f;
+  cm_OrderChancesTbl[0x4c] = 0;
+  cm_OrderChancesTbl[0x4d] = 0;
+  cm_OrderChancesTbl[0x4e] = 70.0f;
+  cm_OrderChancesTbl[0x50] = 30.0f;
+  cm_OrderChancesTbl[0x52] = 0;
+  cm_OrderChancesTbl[0x53] = 0;
+  cm_OrderChancesTbl[0x54] = 50.0f;
+  cm_OrderChancesTbl[0x56] = 50.0f;
+  cm_OrderChancesTbl[0x58] = 0;
+  cm_OrderChancesTbl[0x59] = 0;
+  cm_OrderChancesTbl[0x5a] = 20.0f;
+  cm_OrderChancesTbl[0x5c] = 80.0f;
+  cm_OrderChancesTbl[0x5e] = 0;
+  cm_OrderChancesTbl[0x5f] = 0;
+  cm_OrderChancesTbl[0x60] = 30.0f;
+  cm_OrderChancesTbl[0x62] = 70.0f;
+  cm_OrderChancesTbl[0x64] = 0;
+  cm_OrderChancesTbl[0x65] = 0;
+  cm_OrderChancesTbl[0x66] = 40.0f;
+  cm_OrderChancesTbl[0x68] = 60.0f;
+  cm_OrderChancesTbl[0x6a] = 0;
+  cm_OrderChancesTbl[0x6b] = 0;
+  cm_OrderChancesTbl[0x6c] = 60.0f;
+  cm_OrderChancesTbl[0x70] = 0;
+  cm_OrderChancesTbl[0x71] = 0;
+  cm_OrderChancesTbl[0x76] = 0;
+  cm_OrderChancesTbl[0x77] = 0;
+  cm_OrderChancesTbl[0x7a] = 0;
+  cm_OrderChancesTbl[0x80] = 0;
+  cm_OrderChancesTbl[0x86] = 0;
+  cm_OrderChancesTbl[0x88] = 0;
+  cm_OrderChancesTbl[0x89] = 0;
+  cm_OrderChancesTbl[0x8c] = 0;
+  cm_OrderChancesTbl[0x8e] = 0;
+  cm_OrderChancesTbl[0x8f] = 0;
+  cm_OrderChancesTbl[0x92] = 0;
+  cm_OrderChancesTbl[0x94] = 0;
+  cm_OrderChancesTbl[0x95] = 0;
+  cm_OrderChancesTbl[0x98] = 0;
+  cm_OrderChancesTbl[0x9e] = 0;
+  cm_OrderChancesTbl[0xa4] = 0;
+  cm_OrderChancesTbl[0xa6] = 0;
+  cm_OrderChancesTbl[0xa7] = 0;
+  cm_OrderChancesTbl[0xaa] = 0;
+  cm_OrderChancesTbl[0xac] = 0;
+  cm_OrderChancesTbl[0xad] = 0;
+  cm_OrderChancesTbl[0xb0] = 0;
+  cm_OrderChancesTbl[0xb2] = 0;
+  cm_OrderChancesTbl[0xb3] = 0;
+  cm_OrderChancesTbl[0x6e] = 40.0f;
+  cm_OrderChancesTbl[0x72] = 70.0f;
+  cm_OrderChancesTbl[0x74] = 30.0f;
+  cm_OrderChancesTbl[0x78] = 20.0f;
+  cm_OrderChancesTbl[0x7c] = 10.0f;
+  cm_OrderChancesTbl[0x7d] = 70.0f;
+  cm_OrderChancesTbl[0x7e] = 30.0f;
+  cm_OrderChancesTbl[0x82] = 20.0f;
+  cm_OrderChancesTbl[0x83] = 50.0f;
+  cm_OrderChancesTbl[0x84] = 100.0f;
+  cm_OrderChancesTbl[0x8a] = 100.0f;
+  cm_OrderChancesTbl[0x90] = 100.0f;
+  cm_OrderChancesTbl[0x96] = 20.0f;
+  cm_OrderChancesTbl[0x9a] = 10.0f;
+  cm_OrderChancesTbl[0x9b] = 70.0f;
+  cm_OrderChancesTbl[0x9c] = 30.0f;
+  cm_OrderChancesTbl[0xa0] = 20.0f;
+  cm_OrderChancesTbl[0xa1] = 50.0f;
+  cm_OrderChancesTbl[0xa2] = 100.0f;
+  cm_OrderChancesTbl[0xa8] = 100.0f;
+  cm_OrderChancesTbl[0xae] = 100.0f;
   for (b = 0; b < 6 * 5; b += 5) {
     for (i = 0; i < 5; i++) {
       for (k = 0; k < 6; k++) {
-        cm_OrderChances[(b + i) * 6 + k] *= 0.01;
+        cm_OrderChancesTbl[(b + i) * 6 + k] *= 0.01;
         if (k != 0)
-          cm_OrderChances[(b + i) * 6 + k] +=
-              cm_OrderChances[(b + i) * 6 + k - 1];
+          cm_OrderChancesTbl[(b + i) * 6 + k] +=
+              cm_OrderChancesTbl[(b + i) * 6 + k - 1];
       }
     }
   }
@@ -2646,15 +2646,15 @@ void cm_InitOrderChances(void) {
     for (i = 0; i < 5; i++) {
       for (j = 0; j < 6; j++) {
         for (k = j + 1; k < 6; k++) {
-          if (cm_OrderChances[(b * 5 + i) * 6 + k] ==
-              cm_OrderChances[(b * 5 + i) * 6 + j])
-            cm_OrderChances[(b * 5 + i) * 6 + k] = 0;
+          if (cm_OrderChancesTbl[(b * 5 + i) * 6 + k] ==
+              cm_OrderChancesTbl[(b * 5 + i) * 6 + j])
+            cm_OrderChancesTbl[(b * 5 + i) * 6 + k] = 0;
         }
       }
     }
   }
 }
-/* 0x4d2c00, the row of cm_OrderChances the fight AI draws the orders of side from: the kind by the fight flags (bit 0 /
+/* 0x4d2c00, the row of cm_OrderChancesTbl the fight AI draws the orders of side from: the kind by the fight flags (bit 0 /
    1 / 2, then side being the attacker cm_FightAttacker or the defender cm_FightDefender; 6 for neither), the level
    0 .. 4 by the ratio of the side's own strength to the enemy's (the sums of cm_FightStrength over the fighters still
    standing, health neither 0 nor 4) against 1.75 / 1.25 / 0.75 / 0.5; the defender holding against the attacker's
@@ -2725,7 +2725,7 @@ float *cm_OrderChancesFor(AICHAR *side) {
     else if (cnt == 2 || cnt == 3)
       lvl = 0;
   }
-  return &cm_OrderChances[(kind * 5 + lvl) * 6];
+  return &cm_OrderChancesTbl[(kind * 5 + lvl) * 6];
 }
 /* 0x4d2e30, how well the fighter c suits the order 0 .. 5 (the fight AI gives each order drawn to the fighter rated
    highest): 0 (attack) its strength (cm_FightStrength) times 1, 0.5 when it has an order already, 0.2 with a used-up
@@ -3271,7 +3271,7 @@ int cm_LootCarts(G28REC *a, AIBLD *b, AICHAR *d, AICHAR *t, float f) {
 /* 0x4d4050, the fight role of a building kind (first byte of its 0x24d-byte record): 0x13 -> 0, 0x10 -> 1, 4 -> 2, else 0 */
 
 int cm_FightRole(AIBLD *b) {
-  AIBTYPE *t = &ai_BTypes[b->type];
+  AIBTYPE *t = &ai_BTypesPtr[b->type];
 
   if (t->kind == 0x13)
     return 0;
@@ -3707,7 +3707,7 @@ void cm_FightEndDialog(G28REC *a) {
   io_PrintText((intptr_t)"$C");
   io_PrintText(TXT_K_D2);
   b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-  bt = &ai_BTypes[b->type];
+  bt = &ai_BTypesPtr[b->type];
   if (bt->kind == 0x13)
     role = 0;
   else if (bt->kind == 0x10)
@@ -3719,7 +3719,7 @@ void cm_FightEndDialog(G28REC *a) {
   cm_FightPortraits(a->fight.attackers, 0, 100);
   ca = gm_BuildQuery(1, 1, a->thing);
   if (ca != 0) {
-    bt = &ai_BTypes[ca->type];
+    bt = &ai_BTypesPtr[ca->type];
     if (bt->kind == 0x13)
       role = 0;
     else if (bt->kind == 0x10)
@@ -3796,7 +3796,7 @@ void cm_FightEndDialog(G28REC *a) {
       n++;
     if (n == 1) {
       /* the building is taken */
-      bt = &ai_BTypes[ca->type];
+      bt = &ai_BTypesPtr[ca->type];
       if (bt->kind == 4 || bt->kind == 0x10)
         ai_CountMissionEvent(cm_FightAttacker, 0x1c);
       cm_SendOwnership(ca->id, cm_FightAttacker->netId,
@@ -3866,7 +3866,7 @@ void cm_FightEndDialog(G28REC *a) {
   } else if (a->fight.flags & 4) {
     /* the defenders of a building of kind 0x13: their bars, the wounded paid for */
     b = gm_BuildQuery(1, 1, a->fight.attackerBld);
-    if (ai_BTypes[b->type].kind == 0x13) {
+    if (ai_BTypesPtr[b->type].kind == 0x13) {
       total = 0;
       for (v = 0; v < 16; v++) {
         id = a->fight.defenders[v];
@@ -4115,7 +4115,7 @@ void cm_RunFight(G28REC *a) {
     if (cm_FightFixedLight != 0)
       d3_SetLightSet(2, 0, 1.0f, 1);
     else
-      sv_UpdateSkyPhase(&ai_Time);
+      sv_UpdateSkyPhase(&ai_Time_rec);
     cm_FightWinner = 0;
     cm_FightSettled = 0;
     cm_FightLootValue = 0;
@@ -4128,11 +4128,11 @@ void cm_RunFight(G28REC *a) {
       cm_RunSceneParty(a, 0);
     if (cm_FightSettled == 0) {
       for (i = 0; i < 16; i++) {
-        if (cm_DamagePops[i].h != -1)
-          d2_RemoveObj(cm_DamagePops[i].h);
-        cm_DamagePops[i].h = -1;
-        cm_DamagePops[i].v = 0;
-        cm_DamagePops[i].c = 0;
+        if (cm_DamagePops_arr[i].h != -1)
+          d2_RemoveObj(cm_DamagePops_arr[i].h);
+        cm_DamagePops_arr[i].h = -1;
+        cm_DamagePops_arr[i].v = 0;
+        cm_DamagePops_arr[i].c = 0;
       }
       cm_FightEndDialog(a);
       cm_FightOutro((char *)a);

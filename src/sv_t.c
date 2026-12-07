@@ -90,7 +90,7 @@ struct SBSAMPLE;
    in the original. A load through that pointer (not the fixed address) is what the unit's functions compile to,
    and the full link relocates the initializer, so the record is ours and no neighbour is touched. */
 TUTSTATE *const ai_Tutorial =
-    &ai_TutorialState; /* 0x5eec60, the pointer to the tutorial state record */
+    &ai_TutorialStateRec; /* 0x5eec60, the pointer to the tutorial state record */
 const int ai_TutorialConst5 =
     5; /* 0x5eec64, the tutorial object's second named constant (after ai_Tutorial, before its literal 400.0f); no reader in the surviving code (name from the value: its meaning is open) */
 typedef struct SHOTENTRY { /* 0x10 bytes */
@@ -608,7 +608,7 @@ int ai_QueryDefault(TUTEVENT *args) {
   if (args->event != 0x1a || !args->obj)
     return 1;
   bld = args->obj;
-  if (ai_BTypes[bld->type].kind == 0x12 && sv_PanelShown->type == 0x74)
+  if (ai_BTypesPtr[bld->type].kind == 0x12 && sv_PanelShown->type == 0x74)
     return 0;
   return 1;
 }
@@ -618,12 +618,12 @@ int ai_QueryDefault(TUTEVENT *args) {
 
 int ai_QueryBuilding0f(TUTEVENT *args) {
   if (args->event == 0x19 && args->obj) {
-    if (ai_BTypes[((AIBLD *)args->obj)->type].kind == 0xf && args->arg == 0x10e)
+    if (ai_BTypesPtr[((AIBLD *)args->obj)->type].kind == 0xf && args->arg == 0x10e)
       return 1;
     return 0;
   }
   if (args->event == 0x1a && args->obj) {
-    if (ai_BTypes[((AIBLD *)args->obj)->type].kind == 0xf &&
+    if (ai_BTypesPtr[((AIBLD *)args->obj)->type].kind == 0xf &&
         sv_PanelShown->type == 0x10e)
       return 0;
     return 1;
@@ -635,7 +635,7 @@ int ai_QueryBuilding0f(TUTEVENT *args) {
 
 int ai_QueryChapter2Step3(TUTEVENT *args) {
   if (args->event == 0x19 && args->obj &&
-      ai_BTypes[((AIBLD *)args->obj)->type].kind == 0xf && args->arg == 0x110)
+      ai_BTypesPtr[((AIBLD *)args->obj)->type].kind == 0xf && args->arg == 0x110)
     return 1;
   return 0;
 }
@@ -651,7 +651,7 @@ int ai_QueryChapter2Step4(TUTEVENT *p) {
 
 int ai_QueryChapter2Step5(TUTEVENT *args) {
   if (args->event == 0x19 && args->obj &&
-      ai_BTypes[((AIBLD *)args->obj)->type].kind != 0xf)
+      ai_BTypesPtr[((AIBLD *)args->obj)->type].kind != 0xf)
     return 0;
   return 1;
 }
@@ -662,7 +662,7 @@ int ai_QueryChapter2Step6(TUTEVENT *args) {
   AIBTYPE *type;
 
   if (args->event == 0x19 && args->obj) {
-    type = &ai_BTypes[((AIBLD *)args->obj)->type];
+    type = &ai_BTypesPtr[((AIBLD *)args->obj)->type];
     if (type->kind != 0xf && type->kind != 2)
       return 0;
   }
@@ -675,7 +675,7 @@ int ai_QueryChapter2Step7(TUTEVENT *args) {
   AIBTYPE *type;
 
   if (args->event == 0x19 && args->obj) {
-    type = &ai_BTypes[((AIBLD *)args->obj)->type];
+    type = &ai_BTypesPtr[((AIBLD *)args->obj)->type];
     if (type->kind != 0xf && type->kind != 2 && type->kind != 0x12)
       return 0;
   }
@@ -722,7 +722,7 @@ int ai_StepChapter1Step10(TUTEVENT *p) {
   AIBTYPE *type;
 
   if (p->event == 0xd && p->obj) {
-    type = &ai_BTypes[((AIBLD *)p->obj)->type];
+    type = &ai_BTypesPtr[((AIBLD *)p->obj)->type];
     if (type->kind == 0xa) {
       ai_Tutorial->state = 0xb;
       ai_Tutorial->next = 0xb;
@@ -820,7 +820,7 @@ int ai_StepChapter2Step5(TUTEVENT *p) {
     if (ai_Tutorial->next != 4)
       goto next;
     b = p->obj;
-    if (ai_BTypes[b->type].kind != 0xd)
+    if (ai_BTypesPtr[b->type].kind != 0xd)
       goto fail;
     ai_Tutorial->state = 0xa;
     ai_Tutorial->next = 0xa;
@@ -832,7 +832,7 @@ next:
     if (!p->obj)
       goto fail;
     b = p->obj;
-    if (ai_BTypes[b->type].kind != 0xd)
+    if (ai_BTypesPtr[b->type].kind != 0xd)
       goto fail;
     ai_Tutorial->state = 0xb;
     ai_Tutorial->next = 0xb;
@@ -905,7 +905,7 @@ int ai_StepChapter4Step2(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind != 0x12)
+    if (ai_BTypesPtr[kind].kind != 0x12)
       return 3;
     if (((AIBLD *)p->obj)->owner != ai_PlayerId)
       return 3;
@@ -922,7 +922,7 @@ int ai_StepChapter4Step2(TUTEVENT *p) {
   if (p->event != 0x10 || !p->obj)
     return 3;
   kind = ((AIBLD *)p->obj)->type;
-  if (ai_BTypes[kind].kind != 0x12)
+  if (ai_BTypesPtr[kind].kind != 0x12)
     return 3;
   if (((AIBLD *)p->obj)->owner != ai_PlayerId)
     return 3;
@@ -946,7 +946,7 @@ int ai_QueryChapter4Step2(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind == 0x12 &&
+    if (ai_BTypesPtr[kind].kind == 0x12 &&
         ((AIBLD *)p->obj)->owner == ai_PlayerId &&
         (p->arg == 0xc || p->arg == 0x1df))
       return 1;
@@ -965,7 +965,7 @@ int ai_StepChapter4Step4(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind != 0x12)
+    if (ai_BTypesPtr[kind].kind != 0x12)
       return 3;
     if (((AIBLD *)p->obj)->owner != ai_PlayerId)
       return 3;
@@ -982,7 +982,7 @@ int ai_StepChapter4Step4(TUTEVENT *p) {
   if (p->event != 0x11 || !p->obj)
     return 3;
   kind = ((AIBLD *)p->obj)->type;
-  if (ai_BTypes[kind].kind != 0x12)
+  if (ai_BTypesPtr[kind].kind != 0x12)
     return 3;
   if (((AIBLD *)p->obj)->owner != ai_PlayerId)
     return 3;
@@ -1006,7 +1006,7 @@ int ai_QueryChapter4Step4(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind == 0x12 &&
+    if (ai_BTypesPtr[kind].kind == 0x12 &&
         ((AIBLD *)p->obj)->owner == ai_PlayerId &&
         (p->arg == 0x79 || p->arg == 0x7a || p->arg == 0x78))
       return 1;
@@ -1022,7 +1022,7 @@ int ai_StepChapter4Step5(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind != 2)
+    if (ai_BTypesPtr[kind].kind != 2)
       return 3;
     if (((AIBLD *)p->obj)->owner != ai_PlayerId)
       return 3;
@@ -1039,7 +1039,7 @@ int ai_StepChapter4Step5(TUTEVENT *p) {
   if (p->event != 0x10 || !p->obj)
     return 3;
   kind = ((AIBLD *)p->obj)->type;
-  if (ai_BTypes[kind].kind != 2)
+  if (ai_BTypesPtr[kind].kind != 2)
     return 3;
   if (((AIBLD *)p->obj)->owner != ai_PlayerId)
     return 3;
@@ -1063,7 +1063,7 @@ int ai_QueryChapter4Step5(TUTEVENT *p) {
 
   if (p->event == 0x2b && p->obj) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind == 2 && ((AIBLD *)p->obj)->owner == ai_PlayerId &&
+    if (ai_BTypesPtr[kind].kind == 2 && ((AIBLD *)p->obj)->owner == ai_PlayerId &&
         (p->arg == 5 || p->arg == 2 || p->arg == 0xd || p->arg == 8))
       return 1;
   }
@@ -1130,7 +1130,7 @@ int ai_QueryChapter3Step6(TUTEVENT *p) {
   }
   if (ai_Tutorial->goalDone >= 1 && p->obj && p->event == 0x24) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind == 0xa) {
+    if (ai_BTypesPtr[kind].kind == 0xa) {
       ai_Tutorial->goalDone = 2;
       return 1;
     }
@@ -1204,7 +1204,7 @@ int ai_QueryChapter3Step8(TUTEVENT *p) {
   }
   if (ai_Tutorial->goalDone >= 2 && p->obj && p->event == 0x24) {
     kind = ((AIBLD *)p->obj)->type;
-    if (ai_BTypes[kind].kind == 0x12 &&
+    if (ai_BTypesPtr[kind].kind == 0x12 &&
         ((AIBLD *)p->obj)->owner == ai_PlayerId) {
       ai_Tutorial->goalDone = 3;
       return 1;
@@ -1273,7 +1273,7 @@ void ai_HookChapter3Intro(int arg) {
     return;
   if (ai_PlayerBuilding) {
     kind = ai_PlayerBuilding->type;
-    if (ai_BTypes[kind].kind == 0x12)
+    if (ai_BTypesPtr[kind].kind == 0x12)
       return;
   }
   r = gm_BuildQuery(1, 5, 0x12);
@@ -1297,7 +1297,7 @@ void ai_HookChapter5Intro(int arg) {
     return;
   if (ai_PlayerBuilding) {
     kind = ai_PlayerBuilding->type;
-    if (ai_BTypes[kind].kind == 2)
+    if (ai_BTypesPtr[kind].kind == 2)
       return;
   }
   r = gm_BuildQuery(2, 5, 2, 4, ai_PlayerId);
@@ -1370,7 +1370,7 @@ void ai_HookChapter5Step6(int end) {
   party.kind = 1;
   party.flags = 0xa0;
   party.thing = -1;
-  party.time = ai_Time;
+  party.time = ai_Time_rec;
   cm_SendNewParty(&party);
 }
 
@@ -1928,7 +1928,7 @@ int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
 char ai_ShotCallbackArg
     [0x40]; /* 0x6fa020, the argument gv_SetEffectCallback stores with the shot callback ai_ShotTableStore (ai_CannonScene); never read by the code, its type is unknown; it runs to the tutorial state record at 0x6fa060 */
 TUTSTATE
-ai_TutorialState; /* 0x6fa060, the tutorial state record ai_Tutorial points to (the tutorial code reads it through ai_Tutorial); its last read field is progressSlider at +0x6c, the 0x10 bytes to he_OptionsPath at 0x6fa0e0 stay unowned */
+ai_TutorialStateRec; /* 0x6fa060, the tutorial state record ai_Tutorial points to (the tutorial code reads it through ai_Tutorial); its last read field is progressSlider at +0x6c, the 0x10 bytes to he_OptsPathArr at 0x6fa0e0 stay unowned */
 
 /* dcp unit split: the functions of svgrave the rest of sv_t uses */
 void ai_GraveDeadName(GVGRAVE *e, char *out);

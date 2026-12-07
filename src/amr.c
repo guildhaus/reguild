@@ -33,7 +33,7 @@
 #include "poker.h"
 #include "mission.h"
 AICHAR ai_DuelOpponent = {0}; /* 0x6f0478 */
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 char ai_ActionIniPath[260]; /* 0xf83da0, the ini file of the actions */
 int ai_EvalDepth;           /* 0xf83ea4, the depth of the evaluation stack */
 AIACT ai_Actions
@@ -952,8 +952,8 @@ void ai_RollStudyOffers(AICHAR *ch, AISTUDYOFFER *out) {
   m = 0.0f;
   for (i = 0; i < 3; i++) {
     f[i] =
-        gm_MapDistance(ai_PlayerSlots[0].mapX, ai_PlayerSlots[0].mapY,
-                       ai_PlayerSlots[i + 1].mapX, ai_PlayerSlots[i + 1].mapY);
+        gm_MapDistance(ai_PlayerSlotsArr[0].mapX, ai_PlayerSlotsArr[0].mapY,
+                       ai_PlayerSlotsArr[i + 1].mapX, ai_PlayerSlotsArr[i + 1].mapY);
     if (f[i] > m)
       m = f[i];
     out[i].subject = t[i][0];
@@ -1104,7 +1104,7 @@ int ai_LoadActionTable(void) {
     void *f;
 
     hdr[1] = 0x49;
-    GetModuleFileNameA(main_Instance, ai_ActionIniPath, 0x104);
+    GetModuleFileNameA(main_pInstance, ai_ActionIniPath, 0x104);
     strrchr(ai_ActionIniPath, 0x5c)[1] = 0;
     strcat(ai_ActionIniPath, "ai_method_addon.ini");
     if (ai_RegisterBaseActions(ai_WriteActionTable) == 0)

@@ -119,8 +119,8 @@ int d2_WinOpenPic(short x, short y, int pic,
 void d2_EnableObject(
     int obj,
     int on); /* 0x475aa0, d2.h: enables / disables an object and its items */
-extern int ai_Opponents[7];
-extern char ai_OptionsFile[288];
+extern int ai_Rivals[7];
+extern char ai_OptionsFileArray[288];
 typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
   int w;                    /* +0x0, the width */
   int h;                    /* +0x4, the height */
@@ -602,7 +602,7 @@ void ai_CurseWindow(AIBLD *building) {
           msg.flags = 2;
           msg.arg[0] = v;
           msg.to = ai_Chars[ai_PlayerId].netId;
-          memcpy(&msg.time, &ai_Time, sizeof(AITIME));
+          memcpy(&msg.time, &ai_Time_rec, sizeof(AITIME));
           msg.arg[1] = target->netId;
           cm_SendLongMessage(&msg);
           txt_Format(text, TXT_MN_FLUCH_WIRKEN_EVENT, 0x41c1);
@@ -645,7 +645,7 @@ void ai_CurseTargetWindow(AIBLD *building) {
   tick = 0;
   cls = 2;
   value = 0;
-  memcpy(&when, &ai_Time, sizeof(AITIME));
+  memcpy(&when, &ai_Time_rec, sizeof(AITIME));
   gm_AddTime(&when, 0x18, 0, 0);
   when.hour = util_Random(cls) + 0x15;
   when.min = 0;
@@ -672,12 +672,12 @@ void ai_CurseTargetWindow(AIBLD *building) {
       if (ev != 0) {
         when = ev->end;
         when.hour += ev->stage ? 0 : 2;
-        elapsed = gm_MinutesBetween(&ev->start, &ai_Time);
+        elapsed = gm_MinutesBetween(&ev->start, &ai_Time_rec);
         total = gm_MinutesBetween(&ev->start, &when);
         d2_SetObjValue(share, 0, 100,
                        (int)(min((float)elapsed / total, 1.0f) * 100.0f));
       } else {
-        memcpy(&when, &ai_Time, sizeof(AITIME));
+        memcpy(&when, &ai_Time_rec, sizeof(AITIME));
         gm_AddTime(&when, 0x18, 0, 0);
         when.hour = util_Random(2) + 0x15;
         when.min = 0;
@@ -720,7 +720,7 @@ void ai_CurseTargetWindow(AIBLD *building) {
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = building->id;
-          memcpy(&msg.time, &ai_Time, sizeof(AITIME));
+          memcpy(&msg.time, &ai_Time_rec, sizeof(AITIME));
           msg.arg[0] = value;
           cm_SendLongMessage(&msg);
           sv_PopRequest = 1;
@@ -861,7 +861,7 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
           msg.flags = 1;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = building->id;
-          memcpy(&msg.time, &ai_Time, sizeof(AITIME));
+          memcpy(&msg.time, &ai_Time_rec, sizeof(AITIME));
           for (i = 0; i < count; i++)
             msg.ids[i] = ai_Chars[chosen[i]].netId;
           cm_SendLongMessage(&msg);

@@ -1289,7 +1289,7 @@ int ai_GraveCare(AIBLD *rec, GVPICK *pick) {
           msg.flags = 1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.graveWork.size = pick->size;
           msg.graveWork.index = pick->index;
           msg.ids[0] = c->netId;
@@ -1421,7 +1421,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
 
   kinds[2] = 0x227;
   res = gm_Query(rec->objList, 2, 6, 0, 0x2a);
-  type = &ai_BTypes[rec->type];
+  type = &ai_BTypesPtr[rec->type];
   if (type->kind == 0x1f) {
     kinds[0] = 0x293;
     kinds[1] = 0x294;
@@ -1544,7 +1544,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
         msg.flags = 1;
         msg.to = ai_Chars[rec->owner].netId;
         msg.fromId = rec->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.itemId = kinds[sel];
         k = 0;
         for (j = 0; j < 0x300 && k < 4; j++) {
@@ -1660,7 +1660,7 @@ void ai_GraveFogWindow(AIBLD *rec) {
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[1] = d2_GetObjValue(factor1);
           msg.arg[2] = d2_GetObjValue(factor2);
           msg.arg[0] = target->id;
@@ -1959,7 +1959,7 @@ void ai_SeanceSacrifice(AIBLD *rec, GVSEANCE *ev) {
     msg.type = 0x8e;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = rec->id;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.flags = 1;
     msg.arg[0] = amount;
     cm_SendLongMessage(&msg);
@@ -2343,7 +2343,7 @@ void ai_GraveHauntContact(AIBLD *rec) {
           msg.arg[3] = n;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[1] = p->netId;
           msg.arg[2] = f->netId;
           msg.ids[0] = f->netId;
@@ -2453,7 +2453,7 @@ void ai_GraveAgeContact(AIBLD *rec) {
             msg.arg[3] = 4;
             msg.to = ai_Chars[rec->owner].netId;
             msg.fromId = rec->id;
-            msg.time = ai_Time;
+            msg.time = ai_Time_rec;
             msg.arg[2] = f->netId;
             msg.ids[0] = f->netId;
             msg.arg[1] = p->netId;
@@ -2601,7 +2601,7 @@ void ai_GraveInsuranceContact(AIBLD *rec) {
           msg.flags = 1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
-          msg.time = ai_Time;
+          msg.time = ai_Time_rec;
           msg.arg[0] = f->netId;
           msg.ids[0] = f->netId;
           cm_SendLongMessage(&msg);
@@ -2697,7 +2697,7 @@ int ai_UpgradeWorkerSend(AIBLD *rec, AICHAR *ch, int sel) {
     msg.flags = 1;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = rec->id;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     if (obj != 0)
       msg.arg[2] = obj->objId;
     else
@@ -2731,7 +2731,7 @@ void ai_UpgradeWorkerWindow(AIBLD *rec) {
   int sel;
 
   f = 0;
-  n = gm_ClockSeason(&ai_Time);
+  n = gm_ClockSeason(&ai_Time_rec);
   if (sv_CheckCharacterFlag(rec) != 0)
     return;
   if (gm_AllowAll == 0 && n != 2) {
@@ -2835,7 +2835,7 @@ void ai_GraveyardFogContact(AIBLD *rec) {
 
 /* 0x587b70, the permission bits of the class 0x1d buildings, the graveyard (201 B), called from f3gm.c 0x50359b
    (gm_PermissionBits): ch = the character, b = the building record, x = the picked object or 0. bldg = the
-   building kind's record (ai_BTypes + kind * 0x24d); v = the job of the character in the kind
+   building kind's record (ai_BTypesPtr + kind * 0x24d); v = the job of the character in the kind
    (gm_TitleJob, gm_BuildingJob). The mask 0x81, 0x10bd when the building's masterId is the character; x of the
    prototypes 0x211 / 0x205 clears bit 0. When the building's owner is the character: 0x4461 set and, when one of
    the six job bytes at bldg + 0x223 is v (a 0 byte ends the scan), 0x2200; x of the prototype 0x21b -> 0x5000.
@@ -2846,7 +2846,7 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
   int f;
   int i;
 
-  bldg = &ai_BTypes[b->type];
+  bldg = &ai_BTypesPtr[b->type];
   v = gm_TitleJob(ch->id, gm_BuildingJob((unsigned char)bldg->kind));
   f = 0x81;
   if (b->masterId == ch->id)

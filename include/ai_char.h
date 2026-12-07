@@ -137,7 +137,7 @@ typedef struct AICHAR { /* 0x21c bytes, ai_Chars[768] */
   union {
     AIBLD *bld; /* 0x16c */
     struct AICHAR *
-        side; /* 0x16c, of a fighter record (cm_Fighters): the leader of its side,
+        side; /* 0x16c, of a fighter record (cm_FightersTbl): the leader of its side,
                  cm_FightAttacker or cm_FightDefender (cm_SetupFightScene 0x4d0fa0) */
   };
   AIBLD *

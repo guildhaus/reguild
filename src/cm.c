@@ -122,7 +122,7 @@ typedef struct
   int values[1];         /* 0x04, the values */
 } CMFIELD;
 typedef struct
-    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_Grenades */
+    CMGRENADE {  /* 0x10 bytes, one of the 32 thrown bombs of cm_GrenadesArr */
   D3OBJECT *obj; /* the object "ob_BOMBE", 0 = a free slot */
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
@@ -1385,7 +1385,7 @@ int cm_SendExSetHE(int k, AIJOB *p) {
 int cm_SendTime(AITIME *t) {
   G17MSG m;
 
-  if (gm_CompareTime(t, &ai_Time) == 0)
+  if (gm_CompareTime(t, &ai_Time_rec) == 0)
     return -1;
   m.type = 0x1e;
   m.time = *t;
@@ -2442,7 +2442,7 @@ int cm_CheckDarkCorner(G17MSG *m) {
     if (b != 0) {
       o = gm_Query(b->objList, 2, 6, 0, 0x12c);
       if (o != 0)
-        return ai_Time.year - o->cornerYear <= 1;
+        return ai_Time_rec.year - o->cornerYear <= 1;
     }
   } else if (m->script.op == 0x62757920) { /* 'buy ' */
     b = gm_BuildQuery(1, 1, m->script.bldId);
@@ -2735,14 +2735,14 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     if (gm_TakeObjekt(m->moveGoods.to,
-                      ai_PlayerSlots[m->moveGoods.player].moneyGood,
+                      ai_PlayerSlotsArr[m->moveGoods.player].moneyGood,
                       m->moveGoods.amount) == 0)
       return 1;
   }
   if (m->moveGoods.from != -1) {
     m->moveGoods.from = cm_ResolveId((int)m, m->moveGoods.from);
     if (gm_AddObjekt(m->moveGoods.from,
-                     ai_PlayerSlots[m->moveGoods.player].moneyGood,
+                     ai_PlayerSlotsArr[m->moveGoods.player].moneyGood,
                      m->moveGoods.amount) == 0)
       return 1;
   }
@@ -2759,13 +2759,13 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     gm_AddNegative(m->moveGoods.to,
-                   ai_PlayerSlots[m->moveGoods.player].moneyGood,
+                   ai_PlayerSlotsArr[m->moveGoods.player].moneyGood,
                    m->moveGoods.amount);
   }
   if (m->moveGoods.from != -1) {
     m->moveGoods.from = cm_ResolveId((int)m, m->moveGoods.from);
     gm_AddObjekt(m->moveGoods.from,
-                 ai_PlayerSlots[m->moveGoods.player].moneyGood,
+                 ai_PlayerSlotsArr[m->moveGoods.player].moneyGood,
                  m->moveGoods.amount);
   }
   if (s != 0)
@@ -2923,7 +2923,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         return 1;
     }
     if (m->sell.price != 0) {
-      gm_AddObjekt(r1->netId, ai_PlayerSlots[m->sell.player].moneyGood,
+      gm_AddObjekt(r1->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                    m->sell.count * m->sell.price);
       if (ys != 0 && ys->type == 0x1db)
         r1->v1a4 += m->sell.count * m->sell.price;
@@ -2966,7 +2966,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     cm_LastObjectId = o2->objId;
   price:
     if (m->sell.price != 0 && r2 != 0) {
-      gm_TakeObjekt(r2->netId, ai_PlayerSlots[m->sell.player].moneyGood,
+      gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                     m->sell.count * m->sell.price);
       if (y2 != 0 && y2->type == 0x1db)
         r2->v1a0 += m->sell.count * m->sell.price;
@@ -3395,7 +3395,7 @@ int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8240, handler of type 0x1b (cm_SendRelations): changes the relations ai_Relations / ai_RelationMemory between
+/* 0x4c8240, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
    the characters m->rel.from and m->rel.to (netIds); kind 4 drifts every relation towards 0 by the level (the
    higher, the narrower the band left alone), 3 scales everyone's memory towards `to` (but its partner's) by scale,
    0..2 add delta to from's relation to `to` (1 half of it, a positive one, to the memory as well, 2 clears the
@@ -3440,14 +3440,14 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
     }
     for (i = 0; i < 0x300; i++) {
       for (j = 0; j < 0x300; j++) {
-        v = ai_Relations[i][j];
+        v = f3gmt_Relations_tbl[i][j];
         if (i != j && ai_Chars[i].id != 0xffff && ai_Chars[j].id != 0xffff) {
           if (v > hi)
             v += dn;
           else if (v < lo)
             v += dp;
           v = min(max(v, -0x7f), 0x7f);
-          ai_Relations[i][j] = (signed char)v;
+          f3gmt_Relations_tbl[i][j] = (signed char)v;
         }
       }
     }
@@ -3461,8 +3461,8 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
       v = ai_Chars[ci].partner;
       for (j = 0; j < 0x300; j++)
         if (ai_Chars[j].netId != v)
-          ai_RelationMemory[j][ci] =
-              (signed char)(int)(ai_RelationMemory[j][ci] * m->rel.scale);
+          ai_RelationMem_arr[j][ci] =
+              (signed char)(int)(ai_RelationMem_arr[j][ci] * m->rel.scale);
     } else {
       for (cj = 0; cj < 0x300; cj++)
         if (ai_Chars[cj].netId == from)
@@ -3470,23 +3470,23 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
       if (cj >= 0x300 || ai_Chars[cj].id == 0xffff)
         return 1;
       if (kind == 2) {
-        v = ai_Relations[cj][ci];
-        ai_RelationMemory[cj][ci] = 0;
+        v = f3gmt_Relations_tbl[cj][ci];
+        ai_RelationMem_arr[cj][ci] = 0;
         v += m->rel.delta;
         v = min(max(-0x7f, v), 0x7f);
-        ai_Relations[cj][ci] = (signed char)v;
+        f3gmt_Relations_tbl[cj][ci] = (signed char)v;
       } else if (kind == 1) {
-        v = ai_Relations[cj][ci] + m->rel.delta;
+        v = f3gmt_Relations_tbl[cj][ci] + m->rel.delta;
         v = min(max(-0x7f, v), 0x7f);
-        ai_Relations[cj][ci] = (signed char)v;
+        f3gmt_Relations_tbl[cj][ci] = (signed char)v;
         if (m->rel.delta >= 0)
           v /= 2;
-        v += ai_RelationMemory[cj][ci];
-        ai_RelationMemory[cj][ci] = (signed char)min(max(-0x7f, v), 0x7f);
+        v += ai_RelationMem_arr[cj][ci];
+        ai_RelationMem_arr[cj][ci] = (signed char)min(max(-0x7f, v), 0x7f);
       } else if (kind == 0) {
-        v = ai_Relations[cj][ci] + m->rel.delta;
+        v = f3gmt_Relations_tbl[cj][ci] + m->rel.delta;
         v = min(max(-0x7f, v), 0x7f);
-        ai_Relations[cj][ci] = (signed char)v;
+        f3gmt_Relations_tbl[cj][ci] = (signed char)v;
       }
     }
   }
@@ -3578,13 +3578,13 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
 int cm_ExTime(G17MSG *m, G17STAT *s) {
   AICHAR *c;
 
-  if (gm_CompareTime(&ai_Time, &m->time) < 0) {
-    ai_Time = m->time;
+  if (gm_CompareTime(&ai_Time_rec, &m->time) < 0) {
+    ai_Time_rec = m->time;
     if (cm_RunEvents)
       he_RunEvents();
     if (cm_RunRating) {
       ord_AdvanceRatingBase();
-      if (ai_Time.min % 6 == 0)
+      if (ai_Time_rec.min % 6 == 0)
         gm_CountCharacters();
     }
     if (cm_RunCharacters)
@@ -3653,11 +3653,11 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       k = tb_IsFunctionOff(sv_UpdateClock);
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 1);
-      ai_Time.year = msg.sys.time.year;
-      ai_Time.sec = msg.sys.time.sec;
-      ai_Time.min = msg.sys.time.min;
-      ai_Time.hour = msg.sys.time.hour;
-      ai_TimeCopy = ai_Time;
+      ai_Time_rec.year = msg.sys.time.year;
+      ai_Time_rec.sec = msg.sys.time.sec;
+      ai_Time_rec.min = msg.sys.time.min;
+      ai_Time_rec.hour = msg.sys.time.hour;
+      ai_TimeCopyRec = ai_Time_rec;
       if (k == 0)
         tb_SetFunctionOff(sv_UpdateClock, 0);
       break;
@@ -3693,7 +3693,7 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
       break;
     case 9:
       ai_MissionMode = msg.sys.b;
-      ai_MissionSeed = msg.sys.arg[1];
+      ai_nSeedMission = msg.sys.arg[1];
       break;
     case 10:
       if (ai_MissionPartner == msg.sys.arg[0]) {
@@ -4096,7 +4096,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
       o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
       if (o != 0 && o->fallId == m->plant.fallId) {
         d3if_SelectScene(
-            init_BuildingUniverse[(unsigned char)ai_BTypes[b->type].kind], 1);
+            init_BuildingUniverse[(unsigned char)ai_BTypesPtr[b->type].kind], 1);
         d3if_Delete(o->obj);
         o->obj = 0;
         veg_LoadModel(o, 0);
@@ -4112,7 +4112,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
     }
     if (fits != 0) {
       d3if_SelectScene(
-          init_BuildingUniverse[(unsigned char)ai_BTypes[b->type].kind], 1);
+          init_BuildingUniverse[(unsigned char)ai_BTypesPtr[b->type].kind], 1);
       o = veg_SetPlant(b->plants, m->plant.x, m->plant.z, m->plant.type,
                        m->plant.fall);
       d3if_SelectScene(save, 1);
@@ -4740,7 +4740,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   c = gm_FindChar(m->home.charId);
   if (c == 0 && m->home.charId != -1)
     return 1;
-  if (ai_BTypes[b->type].kind == 1) {
+  if (ai_BTypesPtr[b->type].kind == 1) {
     ord_GetKindRecord(b->type, &kind);
     if (b->residents >= kind.residents)
       return 1;
@@ -4748,7 +4748,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   }
   o = c->bld2;
   if (o != 0) {
-    if (ai_BTypes[o->type].kind == 1 && o->residents > 0)
+    if (ai_BTypesPtr[o->type].kind == 1 && o->residents > 0)
       o->residents--;
   }
   c->bld2 = b;
@@ -4782,7 +4782,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   b = gm_BuildQuery(1, 1, m->upgrade.bldId);
   if (b == 0)
     return 1;
-  t = &ai_BTypes[b->type];
+  t = &ai_BTypesPtr[b->type];
   if (t->cap247 >= t->maxLevel) {
     err_Message("cm_ExSetGebUpgrade(): already highest level");
     return 1;
@@ -4794,19 +4794,19 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   if (t->kind == 0x1d)
     gv_GrowGraveyard(b);
   strcpy(name, "gb_");
-  strcat(name, ai_BTypes[b->type].name);
+  strcat(name, ai_BTypesPtr[b->type].name);
   strupr(name + 2);
   for (i = 0; i < 4; i++) {
     if (t->kind == 0x21) {
       if (ai_Chars[b->owner].sex == 1)
-        sprintf(path, "%sgebaeude/*%s_A.ogr", ai_DataPath, name);
+        sprintf(path, "%sgebaeude/*%s_A.ogr", ai_aDataPathname, name);
       else
-        sprintf(path, "%sgebaeude/*%s_B.ogr", ai_DataPath, name);
+        sprintf(path, "%sgebaeude/*%s_B.ogr", ai_aDataPathname, name);
     } else if (i != 0)
-      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_DataPath, name,
+      sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_aDataPathname, name,
               (char)(i + 0x40));
     else
-      sprintf(path, "%sgebaeude/*%s.ogr", ai_DataPath, name);
+      sprintf(path, "%sgebaeude/*%s.ogr", ai_aDataPathname, name);
     if (vfs_GetPath(path, vfs_Root, vfs_Root, found) != 0) {
       save = d3_CurrentScene;
       d3if_SelectScene(0, 1);
@@ -4847,7 +4847,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
         init_HookObject(o, b, 2);
         sv_CreateBanners(b);
         if (b->object != 0) {
-          season = gm_ClockSeason(&ai_Time);
+          season = gm_ClockSeason(&ai_Time_rec);
           if (season == 1)
             init_TextureSet = 1;
           else if (season == 0)
@@ -5393,14 +5393,14 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
     char name[MAX_PATH];
 
     strcpy(name, "gb_");
-    strcat(name, ai_BTypes[b->type].name);
+    strcat(name, ai_BTypesPtr[b->type].name);
     strupr(name + 2);
     for (i = 0; i < 4; i++) {
       if (i != 0)
-        sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_DataPath, name,
+        sprintf(path, "%sgebaeude/*%s_%c.ogr", ai_aDataPathname, name,
                 (char)(i + 0x40));
       else
-        sprintf(path, "%sgebaeude/*%s.ogr", ai_DataPath, name);
+        sprintf(path, "%sgebaeude/*%s.ogr", ai_aDataPathname, name);
       if (vfs_GetPath(path, vfs_Root, vfs_Root, found) != 0) {
         scene = d3_CurrentScene;
         d3if_SelectScene(0, 1);
@@ -5638,11 +5638,11 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     q = gm_Query(b->objList, 2, 6, 0, 0x12c);
     if (q == 0)
       return 1;
-    if (ai_Time.year - q->cornerYear > 1) {
+    if (ai_Time_rec.year - q->cornerYear > 1) {
       q->recs[0] = -1;
       q->recs[1] = -1;
       q->recs[2] = -1;
-      q->cornerYear = ai_Time.year - 1;
+      q->cornerYear = ai_Time_rec.year - 1;
     } else
       return 1;
   } else if (m->script.op == 0x62757920) { /* 'buy ' */
@@ -6357,14 +6357,14 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
 
 extern char cm_ChatLog[2048];
 extern int cm_SaveAcks[8][2];
-extern int cm_DuelVariants[128];
-extern unsigned short cm_DisabledObjs[768];
-extern CMKIND cm_Kinds[12];
+extern int cm_VariantsDuel[128];
+extern unsigned short cm_DisabledObjsArr[768];
+extern CMKIND cm_KindsArr[12];
 extern char cm_SceneState[1152];
 extern struct D3OBJECT *cm_PointList[32];
-extern AICHAR cm_Fighters[32];
-extern int cm_CharInfoWins[32];
-extern unsigned int cm_LobbyList[9];
+extern AICHAR cm_FightersTbl[32];
+extern int cm_CharInfoWindows[32];
+extern unsigned int cm_LobbyLst[9];
 extern unsigned char cm_LongMessage_arr[1024];
 const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10 */
 int cm_SpeedTick = 770;                                    /* 0x60bd80 */

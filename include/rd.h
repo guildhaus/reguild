@@ -54,7 +54,7 @@ extern G15ROAD rd_Road; /* 0xf81300 */
 
 extern G15TREE veg_Types[]; /* 0x602860 */
 extern int veg_NextId;      /* 0x6f0748, the next plant id */
-extern char ai_DataPath[];  /* 0x75dca0, the data path */
+extern char ai_aDataPathname[];  /* 0x75dca0, the data path */
 extern struct D3FLMAP
     *d3_Terrain; /* 0x633738, d3_fl.c: the current terrain map */
 

@@ -1,4 +1,4 @@
-/* The player profile record of f3init's init_PlayerProfile (0x75e5a0, the "Network" profile keys), for the
+/* The player profile record of f3init's init_PlayerProfileData (0x75e5a0, the "Network" profile keys), for the
    units that declare it: types only (f3init has no header yet). f3init's head includes it. */
 #ifndef F3INIT_TYPES_H
 #define F3INIT_TYPES_H

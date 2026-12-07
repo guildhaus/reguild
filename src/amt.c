@@ -54,54 +54,54 @@ typedef struct
 void amt_InitTable(void) {
   int i;
 
-  AI_ZERO_AT(offset amt_Table, 0x3f0);
+  AI_ZERO_AT(offset amt_Table_tbl, 0x3f0);
   for (i = 0; i < 42; i++) {
-    amt_Table[i].idx = i;
-    amt_Table[i].owner = -1;
-    amt_Table[i].x14 = -1;
+    amt_Table_tbl[i].idx = i;
+    amt_Table_tbl[i].owner = -1;
+    amt_Table_tbl[i].x14 = -1;
   }
-  amt_Table[2].kind = 2;
-  amt_Table[0].kind = 1;
-  amt_Table[1].kind = 1;
-  amt_Table[3].kind = 3;
-  amt_Table[4].kind = 4;
-  amt_Table[5].kind = 4;
-  amt_Table[6].kind = 5;
-  amt_Table[7].kind = 6;
-  amt_Table[8].kind = 7;
-  amt_Table[9].kind = 7;
-  amt_Table[10].kind = 8;
-  amt_Table[11].kind = 9;
-  amt_Table[12].kind = 10;
-  amt_Table[13].kind = 11;
-  amt_Table[14].kind = 12;
-  amt_Table[15].kind = 13;
-  amt_Table[16].kind = 14;
-  amt_Table[17].kind = 15;
-  amt_Table[18].kind = 16;
-  amt_Table[19].kind = 17;
-  amt_Table[20].kind = 18;
-  amt_Table[21].kind = 19;
-  amt_Table[22].kind = 20;
-  amt_Table[23].kind = 21;
-  amt_Table[24].kind = 22;
-  amt_Table[25].kind = 23;
-  amt_Table[26].kind = 24;
-  amt_Table[27].kind = 25;
-  amt_Table[28].kind = 26;
-  amt_Table[29].kind = 27;
-  amt_Table[30].kind = 28;
-  amt_Table[31].kind = 29;
-  amt_Table[32].kind = 30;
-  amt_Table[33].kind = 31;
-  amt_Table[34].kind = 32;
-  amt_Table[35].kind = 33;
-  amt_Table[36].kind = 34;
-  amt_Table[37].kind = 35;
-  amt_Table[38].kind = 36;
-  amt_Table[39].kind = 37;
-  amt_Table[40].kind = 38;
-  amt_Table[41].kind = 39;
+  amt_Table_tbl[2].kind = 2;
+  amt_Table_tbl[0].kind = 1;
+  amt_Table_tbl[1].kind = 1;
+  amt_Table_tbl[3].kind = 3;
+  amt_Table_tbl[4].kind = 4;
+  amt_Table_tbl[5].kind = 4;
+  amt_Table_tbl[6].kind = 5;
+  amt_Table_tbl[7].kind = 6;
+  amt_Table_tbl[8].kind = 7;
+  amt_Table_tbl[9].kind = 7;
+  amt_Table_tbl[10].kind = 8;
+  amt_Table_tbl[11].kind = 9;
+  amt_Table_tbl[12].kind = 10;
+  amt_Table_tbl[13].kind = 11;
+  amt_Table_tbl[14].kind = 12;
+  amt_Table_tbl[15].kind = 13;
+  amt_Table_tbl[16].kind = 14;
+  amt_Table_tbl[17].kind = 15;
+  amt_Table_tbl[18].kind = 16;
+  amt_Table_tbl[19].kind = 17;
+  amt_Table_tbl[20].kind = 18;
+  amt_Table_tbl[21].kind = 19;
+  amt_Table_tbl[22].kind = 20;
+  amt_Table_tbl[23].kind = 21;
+  amt_Table_tbl[24].kind = 22;
+  amt_Table_tbl[25].kind = 23;
+  amt_Table_tbl[26].kind = 24;
+  amt_Table_tbl[27].kind = 25;
+  amt_Table_tbl[28].kind = 26;
+  amt_Table_tbl[29].kind = 27;
+  amt_Table_tbl[30].kind = 28;
+  amt_Table_tbl[31].kind = 29;
+  amt_Table_tbl[32].kind = 30;
+  amt_Table_tbl[33].kind = 31;
+  amt_Table_tbl[34].kind = 32;
+  amt_Table_tbl[35].kind = 33;
+  amt_Table_tbl[36].kind = 34;
+  amt_Table_tbl[37].kind = 35;
+  amt_Table_tbl[38].kind = 36;
+  amt_Table_tbl[39].kind = 37;
+  amt_Table_tbl[40].kind = 38;
+  amt_Table_tbl[41].kind = 39;
 }
 /* 0x4e5e50, the rating of the character a (+0x164 / +0x166 the office rank and party bytes) as seen by b: the float tables 0x5edc90 (15 rows of 10: an int id, 9
    columns) and 0x5edef0 (5 rows, an int status key, 9 columns) by the rank (amt_KindColumn, 1 .. 6: b's for 0x5edc90, a's for 0x5edef0) and the status bits +0x1cc (0x400 .. 0x2000, 0x200 give the keys
@@ -188,14 +188,14 @@ int amt_FindOffice(AICHAR *c, AMTKIND *kind, AMTREC *office) {
   if (c == 0 || c->id == 0xffff || c->officeKind == 0)
     return 0;
   for (i = 0; i < 30; i++) {
-    if (c->netId == amt_Table[i].owner) {
+    if (c->netId == amt_Table_tbl[i].owner) {
       r = 1;
       break;
     }
   }
   if (r) {
-    *office = amt_Table[i];
-    *kind = amt_Kinds[amt_Table[i].kind];
+    *office = amt_Table_tbl[i];
+    *kind = amt_Kinds[amt_Table_tbl[i].kind];
   }
   return r;
 }
@@ -228,36 +228,36 @@ int amt_ApplyForOffice(AICHAR *c, unsigned int kind) {
   if (c->appliedOffice != 0)
     return -1;
   for (i = 0; i < 30; i++) {
-    if (amt_Table[i].kind == kind)
+    if (amt_Table_tbl[i].kind == kind)
       break;
   }
   if (i >= 30)
     return -1;
   m.kind = (unsigned char)kind;
-  k = amt_Kinds[amt_Table[i].kind];
+  k = amt_Kinds[amt_Table_tbl[i].kind];
   m.o1 = 0xff;
   m.o2 = 0xff;
   if (k.two != 0) {
     f2 = 0;
     f1 = 0;
-    if (amt_Table[i].owner == -1 && amt_Table[i].state == 3 &&
-        amt_Table[i].cnt < 4) {
+    if (amt_Table_tbl[i].owner == -1 && amt_Table_tbl[i].state == 3 &&
+        amt_Table_tbl[i].cnt < 4) {
       m.id = c->netId;
       f2 = 1;
-      m.o1 = amt_Table[i].idx;
+      m.o1 = amt_Table_tbl[i].idx;
       f1 = 1;
     }
     for (i++; i < 30; i++) {
-      if (amt_Table[i].kind == kind)
+      if (amt_Table_tbl[i].kind == kind)
         break;
     }
-    if (i < 30 && amt_Table[i].owner == -1 && amt_Table[i].state == 3 &&
-        amt_Table[i].cnt < 4) {
+    if (i < 30 && amt_Table_tbl[i].owner == -1 && amt_Table_tbl[i].state == 3 &&
+        amt_Table_tbl[i].cnt < 4) {
       if (f2) {
-        m.o2 = amt_Table[i].idx;
+        m.o2 = amt_Table_tbl[i].idx;
       } else {
         m.id = c->netId;
-        m.o1 = amt_Table[i].idx;
+        m.o1 = amt_Table_tbl[i].idx;
         f1 = 1;
       }
     }
@@ -268,14 +268,14 @@ int amt_ApplyForOffice(AICHAR *c, unsigned int kind) {
       return i;
     }
   }
-  if (amt_Table[i].owner != -1)
+  if (amt_Table_tbl[i].owner != -1)
     return -1;
-  if (amt_Table[i].state != 3)
+  if (amt_Table_tbl[i].state != 3)
     return -1;
-  if (amt_Table[i].cnt >= 4)
+  if (amt_Table_tbl[i].cnt >= 4)
     return -1;
   m.id = c->netId;
-  m.o1 = amt_Table[i].idx;
+  m.o1 = amt_Table_tbl[i].idx;
   cm_BeginGroup("Amtsbewerbung");
   i = cm_SendApplication(&m);
   cm_EndGroup("Amtsbewerbung");
@@ -293,45 +293,45 @@ int amt_CheckApplication(AMTAPP *m) {
   c = gm_FindChar(m->id);
   if (c != 0 && c->appliedOffice == 0) {
     i = 0;
-    p = amt_Table;
+    p = amt_Table_tbl;
     do {
       if (p->idx == m->o1)
         break;
       p++;
       i++;
-      if ((intptr_t)p >= (intptr_t)&amt_Table[30])
+      if ((intptr_t)p >= (intptr_t)&amt_Table_tbl[30])
         return 0;
     } while (1);
     if (i >= 30)
       return 0;
-    if (amt_Table[i].owner != -1)
+    if (amt_Table_tbl[i].owner != -1)
       return 0;
-    if (amt_Table[i].state != 3)
+    if (amt_Table_tbl[i].state != 3)
       return 0;
-    if (amt_Table[i].cnt >= 4)
+    if (amt_Table_tbl[i].cnt >= 4)
       return 0;
-    if (m->kind != amt_Table[i].kind)
+    if (m->kind != amt_Table_tbl[i].kind)
       return 0;
     if (m->o2 != 0xff) {
       j = 0;
-      p = amt_Table;
+      p = amt_Table_tbl;
       do {
         if (p->idx == m->o2)
           break;
         p++;
         j++;
-        if ((intptr_t)p >= (intptr_t)&amt_Table[30])
+        if ((intptr_t)p >= (intptr_t)&amt_Table_tbl[30])
           return 0;
       } while (1);
       if (j >= 30)
         return 0;
-      if (amt_Table[i].kind != amt_Table[j].kind)
+      if (amt_Table_tbl[i].kind != amt_Table_tbl[j].kind)
         return 0;
-      if (amt_Table[j].owner != -1)
+      if (amt_Table_tbl[j].owner != -1)
         return 0;
-      if (amt_Table[j].state != 3)
+      if (amt_Table_tbl[j].state != 3)
         return 0;
-      if (amt_Table[j].cnt >= 4)
+      if (amt_Table_tbl[j].cnt >= 4)
         return 0;
     }
     return 1;
@@ -351,51 +351,51 @@ int amt_AcceptApplication(AMTAPP *m) {
   c = gm_FindChar(m->id);
   if (c != 0 && c->id != 0xffff && c->appliedOffice == 0) {
     for (i = 0; i < 30; i++) {
-      if (amt_Table[i].idx == m->o1)
+      if (amt_Table_tbl[i].idx == m->o1)
         break;
     }
     if (i >= 30)
       return 0;
     kind = m->kind;
-    if (kind != amt_Table[i].kind)
+    if (kind != amt_Table_tbl[i].kind)
       return 0;
     if (m->o2 != 0xff) {
       for (j = 0; j < 30; j++) {
-        if (amt_Table[j].idx == m->o2)
+        if (amt_Table_tbl[j].idx == m->o2)
           break;
       }
       if (j >= 30)
         return 0;
-      if (amt_Table[i].kind != amt_Table[j].kind)
+      if (amt_Table_tbl[i].kind != amt_Table_tbl[j].kind)
         return 0;
-      k = amt_Kinds[amt_Table[i].kind];
+      k = amt_Kinds[amt_Table_tbl[i].kind];
       if (k.id != m->kind)
         return 0;
       if (k.two == 0)
         return 0;
-      if (amt_Table[i].owner != -1)
+      if (amt_Table_tbl[i].owner != -1)
         return 0;
-      if (amt_Table[i].state != 3)
+      if (amt_Table_tbl[i].state != 3)
         return 0;
-      if (amt_Table[i].cnt >= 4)
+      if (amt_Table_tbl[i].cnt >= 4)
         return 0;
-      if (amt_Table[j].owner != -1)
+      if (amt_Table_tbl[j].owner != -1)
         return 0;
-      if (amt_Table[j].cnt >= 4)
+      if (amt_Table_tbl[j].cnt >= 4)
         return 0;
       c->appliedOffice = kind;
-      amt_Table[i].cnt++;
-      amt_Table[j].cnt++;
+      amt_Table_tbl[i].cnt++;
+      amt_Table_tbl[j].cnt++;
       return 1;
     }
-    if (amt_Table[i].owner != -1)
+    if (amt_Table_tbl[i].owner != -1)
       return 0;
-    if (amt_Table[i].state != 3)
+    if (amt_Table_tbl[i].state != 3)
       return 0;
-    if (amt_Table[i].cnt >= 4)
+    if (amt_Table_tbl[i].cnt >= 4)
       return 0;
     c->appliedOffice = kind;
-    amt_Table[i].cnt++;
+    amt_Table_tbl[i].cnt++;
     return 1;
   }
   return 0;
@@ -441,13 +441,13 @@ int amt_SendOfficeMessage(unsigned char a, AICHAR *b, AICHAR *c, int d,
   if (c != 0)
     netIdC = c->netId;
   i = 0;
-  p = amt_Table;
+  p = amt_Table_tbl;
   do {
     if (p->idx == a)
       break;
     p++;
     i++;
-    if ((intptr_t)p >= (intptr_t)&amt_Table[42])
+    if ((intptr_t)p >= (intptr_t)&amt_Table_tbl[42])
       return -1;
   } while (1);
   if (i >= 42)
@@ -469,20 +469,20 @@ int amt_CheckOfficeMessage(AMTMSG *m) {
 
   if (m->code != 0xff) {
     i = 0;
-    q = amt_Table;
+    q = amt_Table_tbl;
     do {
       if (q->idx == m->office)
         break;
       q++;
       i++;
-      if ((intptr_t)q >= (intptr_t)&amt_Table[42])
+      if ((intptr_t)q >= (intptr_t)&amt_Table_tbl[42])
         return 0;
     } while (1);
     if (i >= 42)
       return 0;
-    if (amt_Table[i].state != 1)
+    if (amt_Table_tbl[i].state != 1)
       return 0;
-    if (amt_Table[i].x14 != -1)
+    if (amt_Table_tbl[i].x14 != -1)
       return 0;
     if (m->second != -1) {
       if (gm_FindChar(m->second) == 0)
@@ -524,29 +524,29 @@ int amt_ExecuteOfficeMessage(AMTMSG *p) {
       return 0;
     owner = c->netId;
   }
-  q = amt_Table;
+  q = amt_Table_tbl;
   do {
     if (q->idx == p->office)
       break;
     q++;
     i++;
-    if ((intptr_t)q >= (intptr_t)&amt_Table[42])
+    if ((intptr_t)q >= (intptr_t)&amt_Table_tbl[42])
       return 0;
   } while (1);
   if (i >= 42)
     return 0;
-  o = gm_FindChar(amt_Table[i].owner);
+  o = gm_FindChar(amt_Table_tbl[i].owner);
   if (o != 0 && o->netId != p->owner) {
-    if (o->officeKind == amt_Table[i].kind)
+    if (o->officeKind == amt_Table_tbl[i].kind)
       o->officeKind = 0;
-    else if (o->secondOffice == amt_Table[i].kind)
+    else if (o->secondOffice == amt_Table_tbl[i].kind)
       o->secondOffice = 0;
     else {
-      if (amt_Table[i].kind == 0x23)
+      if (amt_Table_tbl[i].kind == 0x23)
         f = o->flags1cc & 0xfffffdff;
-      else if (amt_Table[i].kind == 0x24)
+      else if (amt_Table_tbl[i].kind == 0x24)
         f = o->flags1cc & 0xfffffbff;
-      else if (amt_Table[i].kind == 0x25)
+      else if (amt_Table_tbl[i].kind == 0x25)
         f = o->flags1cc & 0xfffff7ff;
       else
         goto next;
@@ -556,37 +556,37 @@ int amt_ExecuteOfficeMessage(AMTMSG *p) {
 next:
   if (c == 0)
     goto done;
-  k = amt_Table[i].kind;
+  k = amt_Table_tbl[i].kind;
   if (k <= 0x1b) {
     if (c->officeKind != 0) {
       for (j = 0; j < 30; j++) {
-        if (amt_Table[j].owner == owner) {
-          amt_Table[j].owner = -1;
-          amt_Table[j].x14 = -1;
-          amt_Table[j].state = 4;
-          amt_Table[j].cnt = 0;
+        if (amt_Table_tbl[j].owner == owner) {
+          amt_Table_tbl[j].owner = -1;
+          amt_Table_tbl[j].x14 = -1;
+          amt_Table_tbl[j].state = 4;
+          amt_Table_tbl[j].cnt = 0;
           break;
         }
       }
     }
-    if (amt_Kinds[amt_Table[i].kind].level >= amt_Kinds[c->officeKind].level)
-      c->prevOffice = amt_Table[i].kind;
-    c->officeKind = amt_Table[i].kind;
+    if (amt_Kinds[amt_Table_tbl[i].kind].level >= amt_Kinds[c->officeKind].level)
+      c->prevOffice = amt_Table_tbl[i].kind;
+    c->officeKind = amt_Table_tbl[i].kind;
     if (c->appliedOffice == c->officeKind)
       c->appliedOffice = 0;
-    if (amt_Table[i].kind == 0x0f)
+    if (amt_Table_tbl[i].kind == 0x0f)
       c->flags1cc |= 0x40;
-    else if (amt_Table[i].kind == 0x15)
+    else if (amt_Table_tbl[i].kind == 0x15)
       c->flags1cc |= 0x80;
-    else if (amt_Table[i].kind == 0x1b)
+    else if (amt_Table_tbl[i].kind == 0x1b)
       c->flags1cc |= 0x100;
-    if (amt_Kinds[amt_Table[i].kind].two != 0) {
+    if (amt_Kinds[amt_Table_tbl[i].kind].two != 0) {
       for (j = 0; j < 30; j++) {
-        if (amt_Table[j].kind == amt_Table[i].kind && j != i) {
-          if (amt_Table[j].state == 3 && amt_Table[j].cnt != 0) {
-            amt_Table[j].cnt--;
-            if (amt_Table[j].cnt == 0)
-              amt_Table[j].state = 4;
+        if (amt_Table_tbl[j].kind == amt_Table_tbl[i].kind && j != i) {
+          if (amt_Table_tbl[j].state == 3 && amt_Table_tbl[j].cnt != 0) {
+            amt_Table_tbl[j].cnt--;
+            if (amt_Table_tbl[j].cnt == 0)
+              amt_Table_tbl[j].state = 4;
           }
           break;
         }
@@ -595,22 +595,22 @@ next:
   } else if (k >= 0x1c && k <= 0x22) {
     if (c->secondOffice != 0) {
       for (j = 30; j < 37; j++) {
-        if (amt_Table[j].kind == c->secondOffice &&
-            amt_Table[j].owner == c->netId)
-          amt_Table[j].owner = -1;
+        if (amt_Table_tbl[j].kind == c->secondOffice &&
+            amt_Table_tbl[j].owner == c->netId)
+          amt_Table_tbl[j].owner = -1;
       }
     }
-    c->secondOffice = amt_Table[i].kind;
+    c->secondOffice = amt_Table_tbl[i].kind;
   } else {
     m = 0;
     c->flags1cc &= 0xfffff1ff;
-    if (amt_Table[i].kind == 0x23) {
+    if (amt_Table_tbl[i].kind == 0x23) {
       c->flags1cc |= 0x200;
       m = 0x4000;
-    } else if (amt_Table[i].kind == 0x24) {
+    } else if (amt_Table_tbl[i].kind == 0x24) {
       c->flags1cc |= 0x400;
       m = 0x8000;
-    } else if (amt_Table[i].kind == 0x25) {
+    } else if (amt_Table_tbl[i].kind == 0x25) {
       c->flags1cc |= 0x800;
       m = 0x10000;
     }
@@ -618,11 +618,11 @@ next:
       ai_Chars[j].flags1cc &= ~m;
   }
 done:
-  amt_Table[i].owner = owner;
-  amt_Table[i].x14 = p->second;
-  amt_Table[i].state = p->state;
+  amt_Table_tbl[i].owner = owner;
+  amt_Table_tbl[i].x14 = p->second;
+  amt_Table_tbl[i].state = p->state;
   if (p->state == 3)
-    amt_Table[i].cnt = 0;
+    amt_Table_tbl[i].cnt = 0;
   if (x != 0 && c != 0 && ai_Chars[ai_PlayerId].netId == c->netId)
     ai_ShowOfficeNews(x, c);
   return 1;
@@ -634,8 +634,8 @@ void amt_SetEventOwner(int id) {
 
   i = 41;
   do {
-    if (amt_Table[i].kind == 0x26) {
-      amt_Table[i].owner = id;
+    if (amt_Table_tbl[i].kind == 0x26) {
+      amt_Table_tbl[i].owner = id;
       return;
     }
     i--;
@@ -648,8 +648,8 @@ void amt_SetPersonOwner(int id) {
 
   i = 41;
   do {
-    if (amt_Table[i].kind == 0x27) {
-      amt_Table[i].owner = id;
+    if (amt_Table_tbl[i].kind == 0x27) {
+      amt_Table_tbl[i].owner = id;
       return;
     }
     i--;
@@ -694,32 +694,32 @@ int amt_ExecuteSwapMessage(AMTTRADE *m) {
   if (c->money < m->v)
     return 0;
   i = 0;
-  p = amt_Table;
+  p = amt_Table_tbl;
   do {
     if (p->idx == m->a)
       break;
     p++;
     i++;
-    if ((intptr_t)p >= (intptr_t)&amt_Table[30])
+    if ((intptr_t)p >= (intptr_t)&amt_Table_tbl[30])
       return 0;
   } while (1);
-  p1 = &amt_Table[i];
+  p1 = &amt_Table_tbl[i];
   if (p1 == 0)
     return 0;
   o1 = gm_FindChar(p1->owner);
   if (o1 == 0)
     return 0;
   j = 0;
-  p = amt_Table;
+  p = amt_Table_tbl;
   do {
     if (p->idx == m->b)
       break;
     p++;
     j++;
-    if ((intptr_t)p >= (intptr_t)&amt_Table[30])
+    if ((intptr_t)p >= (intptr_t)&amt_Table_tbl[30])
       return 0;
   } while (1);
-  p2 = &amt_Table[j];
+  p2 = &amt_Table_tbl[j];
   if (p2 == 0)
     return 0;
   o2 = gm_FindChar(p2->owner);
@@ -744,21 +744,21 @@ int amt_ClearOffices(AICHAR *c) {
 
   r = 0;
   for (i = 0; i < 42; i++) {
-    if (amt_Table[i].owner == c->netId) {
-      amt_Table[i].x14 = -1;
-      amt_Table[i].owner = -1;
-      amt_Table[i].cnt = 0;
-      amt_Table[i].state = (ai_Time.hour > 11) + 3;
+    if (amt_Table_tbl[i].owner == c->netId) {
+      amt_Table_tbl[i].x14 = -1;
+      amt_Table_tbl[i].owner = -1;
+      amt_Table_tbl[i].cnt = 0;
+      amt_Table_tbl[i].state = (ai_Time_rec.hour > 11) + 3;
       r |= 1;
-    } else if (amt_Table[i].x14 == c->netId) {
-      amt_Table[i].x14 = -1;
-      amt_Table[i].state = 1;
+    } else if (amt_Table_tbl[i].x14 == c->netId) {
+      amt_Table_tbl[i].x14 = -1;
+      amt_Table_tbl[i].state = 1;
     }
   }
   if (c->appliedOffice != 0) {
     for (i = 0; i < 42; i++) {
-      if (amt_Table[i].kind == c->appliedOffice && amt_Table[i].cnt > 0) {
-        amt_Table[i].cnt--;
+      if (amt_Table_tbl[i].kind == c->appliedOffice && amt_Table_tbl[i].cnt > 0) {
+        amt_Table_tbl[i].cnt--;
         r |= 1;
       }
     }
@@ -776,20 +776,20 @@ void amt_ClearOfficesIfAll(AICHAR *c, int all) {
   int i;
 
   for (i = 0; i < 42; i++) {
-    if (amt_Table[i].owner == c->netId && all != 0) {
-      amt_Table[i].x14 = -1;
-      amt_Table[i].owner = -1;
-      amt_Table[i].cnt = 0;
-      amt_Table[i].state = (ai_Time.hour > 11) + 3;
-    } else if (amt_Table[i].x14 == c->netId) {
-      amt_Table[i].x14 = -1;
-      amt_Table[i].state = 1;
+    if (amt_Table_tbl[i].owner == c->netId && all != 0) {
+      amt_Table_tbl[i].x14 = -1;
+      amt_Table_tbl[i].owner = -1;
+      amt_Table_tbl[i].cnt = 0;
+      amt_Table_tbl[i].state = (ai_Time_rec.hour > 11) + 3;
+    } else if (amt_Table_tbl[i].x14 == c->netId) {
+      amt_Table_tbl[i].x14 = -1;
+      amt_Table_tbl[i].state = 1;
     }
   }
   if (c->appliedOffice != 0) {
     for (i = 0; i < 42; i++) {
-      if (amt_Table[i].kind == c->appliedOffice && amt_Table[i].cnt > 0)
-        amt_Table[i].cnt--;
+      if (amt_Table_tbl[i].kind == c->appliedOffice && amt_Table_tbl[i].cnt > 0)
+        amt_Table_tbl[i].cnt--;
     }
   }
   c->appliedOffice = 0;
@@ -804,12 +804,12 @@ int amt_GetFirstOffice(unsigned int k, AMTREC *out) {
   int i;
 
   for (i = 0; i < 42; i++) {
-    if (amt_Table[i].kind == k)
+    if (amt_Table_tbl[i].kind == k)
       break;
   }
   if (i >= 42)
     return 0;
-  *out = amt_Table[i];
+  *out = amt_Table_tbl[i];
   return 1;
 }
 /* 0x4e6f10, the column (rank class) of the kind k (0 for k > 39) */
@@ -825,12 +825,12 @@ int amt_GetOffice(unsigned char i, AMTREC *out) {
   int n;
 
   for (n = 0; n < 42; n++) {
-    if (amt_Table[n].idx == i)
+    if (amt_Table_tbl[n].idx == i)
       break;
   }
   if (n >= 42)
     return 0;
-  *out = amt_Table[n];
+  *out = amt_Table_tbl[n];
   return 1;
 }
 /* 0x4e6f80, copies the kind record k to *out (the first one for k > 39); 1 when k is valid */
@@ -862,9 +862,9 @@ int amt_GetColumnOffices(int col, int max, AMTREC *out) {
   for (i = top - 1; i >= 0; i--) {
     if (n >= max)
       break;
-    if (amt_Kinds[amt_Table[i].kind].col == col) {
+    if (amt_Kinds[amt_Table_tbl[i].kind].col == col) {
       n++;
-      *out = amt_Table[i];
+      *out = amt_Table_tbl[i];
       out++;
     }
   }
@@ -890,9 +890,9 @@ int amt_GetColumnOfficesOwned(int col, int max, AMTREC *out) {
   for (i = top - 1; i >= 0; i--) {
     if (n >= max)
       break;
-    if (amt_Kinds[amt_Table[i].kind].col == col &&
-        gm_FindChar(amt_Table[i].owner) != 0) {
-      out[n] = amt_Table[i];
+    if (amt_Kinds[amt_Table_tbl[i].kind].col == col &&
+        gm_FindChar(amt_Table_tbl[i].owner) != 0) {
+      out[n] = amt_Table_tbl[i];
       n++;
     }
   }
@@ -910,10 +910,10 @@ int amt_GetColumn7Offices(int all, int max, AMTREC *out) {
   do {
     if (n >= max)
       return n;
-    if (amt_Kinds[amt_Table[i].kind].col == 7 &&
-        (all != 0 || amt_Table[i].owner != -1)) {
+    if (amt_Kinds[amt_Table_tbl[i].kind].col == 7 &&
+        (all != 0 || amt_Table_tbl[i].owner != -1)) {
       n++;
-      *out = amt_Table[i];
+      *out = amt_Table_tbl[i];
       out++;
     }
     i++;
@@ -939,9 +939,9 @@ int amt_GetOfficeCandidates(AICHAR *c, int n, AMTCAND *out) {
     out[i].level = 0;
   }
   for (j = 0; j < 30; j++) {
-    if (amt_Table[j].state != 3 || amt_Table[j].cnt >= 4)
+    if (amt_Table_tbl[j].state != 3 || amt_Table_tbl[j].cnt >= 4)
       continue;
-    kind = amt_Table[j].kind;
+    kind = amt_Table_tbl[j].kind;
     if (amt_GetOfficeRate(c, kind, &rate) == 0)
       continue;
     found = 0;
@@ -975,9 +975,9 @@ int amt_GetOfficeCandidates(AICHAR *c, int n, AMTCAND *out) {
       out[k].rate = out[k - 1].rate;
       out[k].kind = out[k - 1].kind;
     }
-    out[i].level = amt_Kinds[amt_Table[j].kind].level;
+    out[i].level = amt_Kinds[amt_Table_tbl[j].kind].level;
     out[i].rate = rate;
-    out[i].kind = amt_Table[j].kind;
+    out[i].kind = amt_Table_tbl[j].kind;
   }
   if (cnt >= n)
     return n;
@@ -1002,12 +1002,12 @@ int amt_GetOfficeCandidatesFull(AICHAR *c, int n, AMTCAND *out, int *full) {
     out[i].level = 0;
   }
   for (j = 0; j < 30; j++) {
-    if (amt_Table[j].state != 3)
+    if (amt_Table_tbl[j].state != 3)
       continue;
-    kind = amt_Table[j].kind;
+    kind = amt_Table_tbl[j].kind;
     if (amt_GetOfficeRate(c, kind, &rate) == 0)
       continue;
-    if (amt_Table[j].cnt >= 4) {
+    if (amt_Table_tbl[j].cnt >= 4) {
       f = 1;
       continue;
     }
@@ -1041,9 +1041,9 @@ int amt_GetOfficeCandidatesFull(AICHAR *c, int n, AMTCAND *out, int *full) {
       out[k].rate = out[k - 1].rate;
       out[k].kind = out[k - 1].kind;
     }
-    out[i].level = amt_Kinds[amt_Table[j].kind].level;
+    out[i].level = amt_Kinds[amt_Table_tbl[j].kind].level;
     out[i].rate = rate;
-    out[i].kind = amt_Table[j].kind;
+    out[i].kind = amt_Table_tbl[j].kind;
   }
   if (full != 0)
     *full = f;
@@ -1058,8 +1058,8 @@ AICHAR *amt_GetOfficeHolder(int k) {
   int i;
 
   for (i = 0; i < 42; i++)
-    if (amt_Table[i].kind == k)
-      return gm_FindChar(amt_Table[i].owner);
+    if (amt_Table_tbl[i].kind == k)
+      return gm_FindChar(amt_Table_tbl[i].owner);
   return 0;
 }
 /* 0x4e7550, the character who holds the office the kind k is the deputy of (0x24 -> kind 0x27, the person's office; 0x23 / 0x25 -> kind 0x26, the historical
@@ -1249,7 +1249,7 @@ int ai_Evidence[0x800][2];               /* 0x91b6e0 */
 CRIME ai_Crimes
     [0x200]; /* 0x91f700, the crime records (0x2d bytes each) up to 0x925100 */
 GVCANNON gv_Cannon;   /* 0x925100, the cannon scene state */
-AMTREC amt_Table[42]; /* 0x925120 */
+AMTREC amt_Table_tbl[42]; /* 0x925120 */
 
 /* 0x4e78a0, the highest office kind <= k (at most 0x1b) that is open for applications (state 3) and has at most one
    applicant, so that another one can still apply; 0 when there is none. The two-person event 0x552920 asks it for the office
@@ -1730,19 +1730,19 @@ void amt_UpdateOffices(void) {
   AICHAR *c;
 
   for (i = 0; i < 30; i++) {
-    c = gm_FindChar(amt_Table[i].owner);
+    c = gm_FindChar(amt_Table_tbl[i].owner);
     r = -1;
     if (c == 0 || c->health == 0) {
-      if (amt_Table[i].state != 3)
-        r = amt_SendOfficeFree(amt_Table[i].idx);
+      if (amt_Table_tbl[i].state != 3)
+        r = amt_SendOfficeFree(amt_Table_tbl[i].idx);
       if (c != 0 && c->officeKind != 0) {
         int v = 0;
         cm_BeginFieldBlock(c, c->netId);
         cm_AddFieldDelta(1, 1, 0x166, &v);
         cm_SendFieldDeltas();
       }
-    } else if (amt_Table[i].state != 1)
-      r = amt_SendOfficeMessage((char)amt_Table[i].idx, c, 0, 1, 0xff);
+    } else if (amt_Table_tbl[i].state != 1)
+      r = amt_SendOfficeMessage((char)amt_Table_tbl[i].idx, c, 0, 1, 0xff);
     while (r != -1 && cm_GetSlotState(r) == 0)
       sv_PumpNet();
   }
@@ -1767,9 +1767,9 @@ int amt_HasColumn7Holder(void) {
   for (i = 36; i != 0; i--) {
     if (n == 0)
       break;
-    if (amt_Kinds[amt_Table[i].kind].col == 7) {
-      if (amt_Table[i].owner != -1) {
-        if (gm_FindChar(amt_Table[i].owner) != 0)
+    if (amt_Kinds[amt_Table_tbl[i].kind].col == 7) {
+      if (amt_Table_tbl[i].owner != -1) {
+        if (gm_FindChar(amt_Table_tbl[i].owner) != 0)
           return 1;
       } else
         n--;
@@ -1890,11 +1890,11 @@ void amt_ElectDeputies(void) {
     do {
       if (left == 0)
         break;
-      if (amt_Table[i].kind == 0x1d) {
-        a = amt_Table[i];
+      if (amt_Table_tbl[i].kind == 0x1d) {
+        a = amt_Table_tbl[i];
         left--;
-      } else if (amt_Table[i].kind == 0x1c) {
-        b = amt_Table[i];
+      } else if (amt_Table_tbl[i].kind == 0x1c) {
+        b = amt_Table_tbl[i];
         left--;
       }
       i--;
@@ -2008,9 +2008,9 @@ void amt_ElectKind22(void) {
   do {
     if (left == 0)
       break;
-    if (amt_Table[i].kind == 0x22) {
+    if (amt_Table_tbl[i].kind == 0x22) {
       left--;
-      a = amt_Table[i];
+      a = amt_Table_tbl[i];
     }
     i--;
   } while (i >= 0);
@@ -2125,7 +2125,7 @@ void amt_CalcZuenfte(unsigned int kind) {
 
     scene = d3_CurrentScene;
     d3if_SelectScene(0, 1);
-    t = &ai_BTypes[bld];
+    t = &ai_BTypesPtr[bld];
     ai_BuildingName(bld, buf);
     cnt = ai_FindBauplaetze(buf, list);
     plot = list[util_Random(cnt)];
@@ -2144,11 +2144,11 @@ void amt_CalcZuenfte(unsigned int kind) {
       strcpy(gb, "gb_");
       strcat(gb, t->name);
       strupr(gb + 2);
-      sprintf(name, "%sgebaeude/*%s.ogr", ai_DataPath, gb);
+      sprintf(name, "%sgebaeude/*%s.ogr", ai_aDataPathname, gb);
       m.type = 0xd;
       m.to = ai_PlayerChar->netId;
       m.fromId = -1;
-      m.time = ai_Time;
+      m.time = ai_Time_rec;
       m.flags = 2;
       m.arg[0] = ai_PlayerChar->netId;
       m.arg[1] = bld;
@@ -2173,9 +2173,9 @@ void amt_CalcZuenfte(unsigned int kind) {
   do {
     if (j == 0)
       break;
-    if (amt_Table[i].kind == kind) {
+    if (amt_Table_tbl[i].kind == kind) {
       j--;
-      a = amt_Table[i];
+      a = amt_Table_tbl[i];
     }
     i--;
   } while (i >= 0);
@@ -2346,7 +2346,7 @@ int amt_CanUseMayorPower2(AICHAR *c) {
       return 0;
     }
     it = gm_BuildQuery(1, 5, v);
-    if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypes[it->type].level >= 2) {
+    if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypesPtr[it->type].level >= 2) {
       if ((cv->flags1c8 & 0x8000000) != 0)
         return -1;
       return (((cv->money >= 5) - 1) & -3) + 1;
@@ -2380,7 +2380,7 @@ int amt_CanUseMayorPower3(AICHAR *c) {
       return 0;
     }
     it = gm_BuildQuery(1, 5, v);
-    if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypes[it->type].level >= 3) {
+    if (it != 0 && (it->flags5a & 1) == 0 && ai_BTypesPtr[it->type].level >= 3) {
       if ((cv->flags1c8 & 0x10000000) != 0)
         return -1;
       return (((cv->money >= 8) - 1) & -3) + 1;
@@ -2419,7 +2419,7 @@ int amt_ExecutePriceMessage(AICHAR *c, G8REQ *m) {
       it = gm_BuildQuery(1, 5, t);
       if (it != 0) {
         do {
-          bt = &ai_BTypes[it->type];
+          bt = &ai_BTypesPtr[it->type];
           if (bt->level > best) {
             best = bt->level;
             id = it->type;
@@ -2827,17 +2827,17 @@ int amt_SaveAemter(void *f) {
     return 0;
   sprintf(buf, "amt_fio_SaveAemter(): count is %i", count);
   for (i = 0; i < 42; i++) {
-    if (vfs_fwrite(&amt_Table[i].idx, 1, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].idx, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table[i].owner, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].owner, 4, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table[i].kind, 1, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].kind, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table[i].cnt, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].cnt, 4, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table[i].state, 1, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].state, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table[i].x14, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].x14, 4, 1, f) == 0)
       return 0;
   }
   return 1;
@@ -2862,17 +2862,17 @@ int amt_LoadAemter(void *f, int version) {
     return 0;
   }
   for (i = 0; i < expect; i++) {
-    if (ls_Read(&amt_Table[i].idx, 1, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].idx, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table[i].owner, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].owner, 4, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table[i].kind, 1, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].kind, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table[i].cnt, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].cnt, 4, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table[i].state, 1, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].state, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table[i].x14, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].x14, 4, 1, f) == 0)
       return 0;
   }
   return 1;
@@ -2906,8 +2906,8 @@ int amt_GetOwnedOfficePay(void) {
   pay = (int)amt_Pay[buf.cur];
   sum = 0;
   for (i = 0; i < 42; i++) {
-    if (amt_Table[i].owner != -1)
-      sum += (int)((double)(amt_Kinds[amt_Table[i].kind].salary << 5) * pay);
+    if (amt_Table_tbl[i].owner != -1)
+      sum += (int)((double)(amt_Kinds[amt_Table_tbl[i].kind].salary << 5) * pay);
   }
   return sum;
 }
@@ -2918,8 +2918,8 @@ void amt_AnnounceOfficeFree(unsigned int k) {
 
   i = 0;
   do {
-    if (amt_Table[i].kind == k) {
-      amt_SendOfficeMessage((char)amt_Table[i].idx, 0, 0, 3, 0xff);
+    if (amt_Table_tbl[i].kind == k) {
+      amt_SendOfficeMessage((char)amt_Table_tbl[i].idx, 0, 0, 3, 0xff);
       return;
     }
     i++;

@@ -26,7 +26,7 @@
 #include "mission.h"
 extern int ai_PlayerCountYear;
 extern int ai_NumPlayerChars;
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 
 #include "ls.h"
 #include "gv.h"
@@ -142,7 +142,7 @@ int ai_ExecGraveyardOwner0(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = b->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[1] = o->ref2;
   msg.arg[2] = o->ref;
   msg.arg[3] = o->arg2;
@@ -197,7 +197,7 @@ int ai_ExecGraveyardOwner1(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = b->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[1] = o->ref;
   msg.arg[2] = o->arg;
   msg.arg[0] = o->ref2;
@@ -261,7 +261,7 @@ int ai_ExecGraveyardOwner2(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   msg.flags = 1;
   msg.to = p->netId;
   msg.fromId = b->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[1] = o->ref2;
   msg.arg[2] = o->ref;
   msg.arg[3] = o->arg2;
@@ -297,7 +297,7 @@ int ai_ExecGraveyardOwner3(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   msg.flags = 1;
   msg.to = p->netId;
   msg.fromId = b->id;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.arg[0] = o->ref;
   msg.ids[0] = o->ref;
   cm_SendLongMessage(&msg);
@@ -376,9 +376,9 @@ int ai_DecideHandleGrave(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   r = 0;
   if (b != 0 || a != 0 || p->w050 == 0x7fff)
     return 0;
-  if (ai_Time.hour % 6 != p->netId % 6)
+  if (ai_Time_rec.hour % 6 != p->netId % 6)
     return 0;
-  if (ai_Time.year % 3 != p->netId % 3)
+  if (ai_Time_rec.year % 3 != p->netId % 3)
     return 0;
   if (p->kind != 5) {
     q = gm_FindChar(p->relatives[0]);
@@ -390,11 +390,11 @@ int ai_DecideHandleGrave(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     }
   }
   memset(list, 0, sizeof(list));
-  bld = ai_Blds;
+  bld = ai_lpBuildings;
   n = 0;
   for (i = 0; i < 256; i++, bld++) {
     if (bld->type != 0 && (bld->flags5a & 1) == 0 &&
-        ai_BTypes[bld->type].kind == 0x1d) {
+        ai_BTypesPtr[bld->type].kind == 0x1d) {
       if (n < 8)
         list[n++] = bld;
       r = gv_FindEntry(p, bld, 0, gv_EntryHeldBy, 0xff);

@@ -156,7 +156,7 @@ int rd_BuildRoad(struct D3OBJECT *obj, int name) {
     return 0;
   }
   d3sm_Destroy(rd_Road.grid);
-  if (ai_MapSize >= 0x780) {
+  if (ai_MapSz >= 0x780) {
     for (i = 0; i < rd_Road.n2; i++)
       rd_Road.map->types[rd_Road.path2[i][1] * rd_Road.map->size +
                          rd_Road.path2[i][0]] = (unsigned char)rd_Road.simple;

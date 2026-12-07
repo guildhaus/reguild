@@ -26,7 +26,7 @@
 #include "mission.h"
 extern int ai_PlayerCountYear;
 extern int ai_NumPlayerChars;
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 
 #include "ls.h"
 #include "gv.h"
@@ -291,7 +291,7 @@ int ai_DecideIncomeTaxRate(AICHAR *p, int a, int *out) {
   int t, n, m, k;
 
   t = gm_TitleGroup(p->jobId);
-  if (ai_Time.year >= 4) {
+  if (ai_Time_rec.year >= 4) {
     gv_GetTableRecord(9, &d);
     f = ord_BuildingCapacityRatio();
     k = d.max - d.min;
@@ -332,7 +332,7 @@ int ai_DecideGuildTaxRate(AICHAR *p, int a, int *out) {
 
   t = gm_TitleGroup(p->jobId);
   k = 0;
-  if (ai_Time.year >= 10) {
+  if (ai_Time_rec.year >= 10) {
     if (gm_BuildQuery(1, 5, 0x17))
       k = 1;
     if (gm_BuildQuery(1, 5, 0x18))
@@ -405,7 +405,7 @@ int ai_DecideTradeTaxRate(AICHAR *p, int a, int *out) {
   int t, k;
 
   t = gm_TitleGroup(p->jobId);
-  if (ai_Time.year >= 4) {
+  if (ai_Time_rec.year >= 4) {
     gv_GetTableRecord(12, &d);
     k = d.max - d.min;
     if (t == 8) {
@@ -444,7 +444,7 @@ int ai_DecideBankRate(AICHAR *p, int a, int *out) {
   int t, k;
 
   t = gm_TitleGroup(p->jobId);
-  if (ai_Time.year >= 4) {
+  if (ai_Time_rec.year >= 4) {
     gv_GetTableRecord(14, &d);
     k = d.max - d.min;
     if (t == 9) {
@@ -467,7 +467,7 @@ int ai_DecideOfficePayRate(AICHAR *p, int a, int *out) {
   AIOBJ *o;
   int m, k, n;
 
-  if (ai_Time.year < 4)
+  if (ai_Time_rec.year < 4)
     return 0;
   gv_GetTableRecord(15, &d);
   ord_BuildingCapacityRatio();
@@ -821,7 +821,7 @@ int ai_DecideLaw8(AICHAR *p, int a, int *out) {
   w = (p->mood[11][0] - 2.0) * p->mood[11][2];
   found = 0;
   own = 0;
-  b = ai_Blds;
+  b = ai_lpBuildings;
   for (i = 0; i < 256; i++, b++) {
     if (b->type == 0x4b || b->type == 0x4c || b->type == 0x4d) {
       found++;

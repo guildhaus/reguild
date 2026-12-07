@@ -32,7 +32,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 #define ORD_FLAG_BLOCKED                                                       \
   0x400000 /* the privilege flag that blocks the misappropriation order (0x4f6b40) */
 
-/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time (0x770ae0 + 4), so it is not
+/* the clock's hour as am.h / cm.h / amt.h declare it: a view of gv.h's ai_Time_rec (0x770ae0 + 4), so it is not
    an object of its own in the data area */
 
 /* the engine's generic unaligned block copy (D3_COPY in d3.h, which needs the DirectX headers): size and
@@ -108,7 +108,7 @@ typedef struct ORDSAVE { /* the saved record of 0x4f9020 (15 words) */
   int sumC, sumA;        /* 0x1c, 0x20 */
   float score;           /* 0x24 */
   float rate;            /* 0x28, ord_RatingRate */
-  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClock) */
+  AITIME clock;          /* 0x2c, the clock stamp (ord_StatisticsClockRec) */
 } ORDSAVE;
 typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   unsigned char kind;        /* 0x00 (AICHAR + 0x02) */
@@ -122,14 +122,14 @@ typedef struct ORDCHARKIND { /* the character record seen from its kind byte */
   char pad83[0x21c - 0x83];
 } ORDCHARKIND;
 #define ORD_CHARKINDS ((ORDCHARKIND *)((char *)ai_Chars + 2))
-extern ORDSTATROUND ord_StatisticsHistory [16];
+extern ORDSTATROUND ord_StatisticsHistory_arr [16];
 extern ORDMSGREC ord_MessageRecord;
-extern ORDSTATS ord_Statistics;
-extern GMHEAD gm_OwnNameHeads [8];
+extern ORDSTATS ord_StatisticsInfo;
+extern GMHEAD gm_OwnNameHeadsTbl [8];
 extern AIGRID ai_Grid[8][8];
-extern char ord_RatingBytes[16];
-extern AITIME ord_StatisticsClock;
-extern GMCHARSTATS gm_CharacterStatistics;
+extern char ord_RatingBytes_arr[16];
+extern AITIME ord_StatisticsClockRec;
+extern GMCHARSTATS gm_CharStatistics;
 
 /* 0x4f8300, the 8 x 8 grid cell of a position: d3_GetHeightAt gives the cell on scene 0's height map (d3_Scenes[0].hmap) and x / y are divided by the map's cell count per side (D3SM.size, +0x20) over 8; 0 when the call fails. The height is unread: VC6 keeps h in y's dead parameter slot (the original passes &y as the float out) */
 

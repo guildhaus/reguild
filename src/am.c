@@ -32,7 +32,7 @@
 #include "mission.h"
 int ai_PlayerCountYear = -1; /* 0x5ffd1c */
 int ai_NumPlayerChars = 0; /* 0x6f0470, number of characters of kind 5, 6, 7 */
-extern char ai_DataPath[608];
+extern char ai_aDataPathname[608];
 
 #include "ls.h"
 #include "gv.h"
@@ -69,12 +69,12 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
   0x2000000 /* flags1c8 bit ai_ExecuteStammtisch sets after a regulars' table decision; ai_DecideStammtisch skips a character that has it */
 /* 0x48e070, the class 0x1e building of the character p (a master, kind 3 excepted) in *out: 2 it has
    one, 1 it is a master without one (kind 5, or kind 2 / 4 with rank above 6), 0 neither. It also recounts
-   the characters of the player kinds 5 / 6 / 7 (ai_NumPlayerChars) once per ai_Time.year. */
+   the characters of the player kinds 5 / 6 / 7 (ai_NumPlayerChars) once per ai_Time_rec.year. */
 
 int ai_FindMasterBuilding(AICHAR *p, int *out) {
   int i, bld;
 
-  if (ai_PlayerCountYear < ai_Time.year) {
+  if (ai_PlayerCountYear < ai_Time_rec.year) {
     ai_NumPlayerChars = 0;
     for (i = 0; i < 768; i++) {
       AICHAR *c = &ai_Chars[i];
@@ -82,7 +82,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
       if (c->kind == 6 || c->kind == 7 || c->kind == 5)
         ai_NumPlayerChars++;
     }
-    ai_PlayerCountYear = ai_Time.year;
+    ai_PlayerCountYear = ai_Time_rec.year;
   }
   if (p->kind != 3) {
     bld = (int)gm_BuildQuery(2, 5, 0x1e, 4, p->id);
@@ -108,7 +108,7 @@ int ai_DecideBuildDomizil(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
       !he_FindEvent(2, 0, 0xd, 2, p->id)) {
     if (bld) {
       t = bld->type;
-      if ((unsigned char)ai_BTypes[t].level >= 3)
+      if ((unsigned char)ai_BTypesPtr[t].level >= 3)
         return 0;
       if (bld->flags5a & 0x41)
         return 0;
@@ -170,7 +170,7 @@ int ai_ExecBuildDomizil(AICHAR *p, AIARGX *s1, AIARGX *s2) {
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.car = s2->ref;
     cm_BeginGroup("building_upgrade");
     v = gm_BuildingKindValue(s1->ref);
@@ -407,7 +407,7 @@ int ai_ExecSecretRoom0(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   msg.to = p->netId;
   msg.type = 0x99;
   msg.fromId = s1->ref2;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.ch = c->netId;
   msg.dst[0] = -1;
@@ -449,7 +449,7 @@ int ai_ExecSecretRoom1(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   msg.to = p->netId;
   msg.type = 0x99;
   msg.fromId = s1->ref2;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.ch = c->netId;
   msg.n = s1->ref2;
@@ -492,7 +492,7 @@ int ai_ExecSecretRoom2(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   msg.to = p->netId;
   msg.type = 0x99;
   msg.fromId = s1->ref2;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.ch = c->netId;
   msg.n = s1->ref2;
@@ -529,7 +529,7 @@ int ai_ExecSecretRoom3(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
   msg.fromId = s1->ref2;
-  msg.time = ai_Time;
+  msg.time = ai_Time_rec;
   msg.dst[2] = s2->arg2;
   msg.type = 0x99;
   msg.flags = 2;
@@ -651,7 +651,7 @@ int ai_DecideBuildSculpture(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (he_FindEvent(2, 0, 0xd, 2, p->id))
     return 0;
   if (bl) {
-    if ((unsigned char)ai_BTypes[bl->type].level >= 3 || (bl->flags5a & 0x41))
+    if ((unsigned char)ai_BTypesPtr[bl->type].level >= 3 || (bl->flags5a & 0x41))
       return 0;
     t = bl->type + 1;
     L.s2.ref = t;
@@ -706,7 +706,7 @@ int ai_ExecBuildSculpture(AICHAR *p, AIARG *s1, AIARG *s2) {
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;
-    msg.time = ai_Time;
+    msg.time = ai_Time_rec;
     msg.arg[0] = s2->ref;
     cm_BeginGroup("building_upgrade");
     v = gm_BuildingKindValue(s1->ref);
@@ -749,11 +749,11 @@ int ai_DecideUseAlchemyItems(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     goto fail;
   if (st[0] < 6) {
     if (!st[2]) {
-      if (ai_Time.year < 0x14)
+      if (ai_Time_rec.year < 0x14)
         goto fail;
       if (p->level <= 4)
         goto fail;
-      if (ai_Time.year % 8 != (unsigned int)p->netId % 8)
+      if (ai_Time_rec.year % 8 != (unsigned int)p->netId % 8)
         goto fail;
       if (p->flags1cc & 0x40000000)
         goto fail;

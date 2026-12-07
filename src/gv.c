@@ -17,7 +17,7 @@
    The laws and crimes (gv_Decisions, ai_Crimes, ai_Evidence, the sentences, the rank check) are gs.c's, the
    graveyard grave.c's; this unit keeps their record types (gv.h).
    Open: gv_EvidenceSlot still reads ai_Evidence (cm.c, the int pairs) through raw offsets.
-   Open: some functions index ai_PlayerSlots with the stride 0x5e8 where gv_ReserveGrave shows 0x2f4 (GMPLAYERSLOT).
+   Open: some functions index ai_PlayerSlotsArr with the stride 0x5e8 where gv_ReserveGrave shows 0x2f4 (GMPLAYERSLOT).
    Open: head: cm.h redeclares gv functions (gv_GrowGraveyard as struct GVYARD *); cm.c cannot include gv.h yet (two
    calls conflict: gv_CrimeText, gv_PassSentence).
    The effect slots' parts are SHOTREC (shot_types.h), the cannon balls gv_StartShot takes from GVSHOTMSG.shot.
@@ -410,7 +410,7 @@ int gv_ReadEffects(struct VFSFILE *f, int v) {
   }
   return 1;
 }
-/* 0x4eddf0, resets the effect slots gv_Effects: all zero, then id -1 and the floats f08 / f0c / f10 = 1.0; gv_LastTime := ai_Time;
+/* 0x4eddf0, resets the effect slots gv_Effects: all zero, then id -1 and the floats f08 / f0c / f10 = 1.0; gv_LastTime := ai_Time_rec;
    clears the cannon scene state (8 ints from gv_Cannon.bld) and sets gv_Cannon.bld to -1 */
 
 void unk_ResetEffectSlots(void) {
@@ -423,7 +423,7 @@ void unk_ResetEffectSlots(void) {
     gv_Effects[i].f0c = 1.0f;
     gv_Effects[i].f10 = 1.0f;
   }
-  gv_LastTime = ai_Time;
+  gv_LastTime = ai_Time_rec;
   memset(&gv_Cannon.bld, 0, 0x20);
   gv_Cannon.bld = -1;
 }
@@ -506,10 +506,10 @@ void gv_UpdateEffects(void) {
   int i, j;
   int idle;
 
-  dt = gm_MinutesBetween(&gv_LastTime, &ai_Time);
+  dt = gm_MinutesBetween(&gv_LastTime, &ai_Time_rec);
   if (dt < 0)
     dt = 0;
-  gv_LastTime = ai_Time;
+  gv_LastTime = ai_Time_rec;
   scene = d3_CurrentScene;
   step = (float)dt * 0.016666668f;
   step = step * 0.1f;
@@ -586,7 +586,7 @@ void gv_UpdateEffects(void) {
   }
   d3if_SelectScene(scene, 1);
 }
-/* 0x4ee360, the explosion of a cannon ball that landed (gv_UpdateEffects): finds the buildings (ai_Blds) whose box (d3t_GetMeshBounds
+/* 0x4ee360, the explosion of a cannon ball that landed (gv_UpdateEffects): finds the buildings (ai_lpBuildings) whose box (d3t_GetMeshBounds
    around the world position) holds the ball's position (mode 1, weight 1 / (1 + 0.005 d)) or lies within twice a tenth of its energy
    of it (mode 2, weight 1 / (1 + (0.0002 d + 0.005) d)); of those with energy * weight > 100 the 3 strongest go to the records of out
    (the strength / 100, up to 100); starts the smoke, earth and explosion particles at the ball (bigger when a building was hit) and
@@ -626,7 +626,7 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
     mode = 0;
     sel = -1;
     margin = shot->energy * 0.1f;
-    bld = &ai_Blds[i];
+    bld = &ai_lpBuildings[i];
     if (bld->id != -1 && bld->type != 0 && bld->object != 0) {
       d3_PointToWorld(bld->object, &bld->object->pos, &pos.v);
       dx = c.x - pos.x;
@@ -748,7 +748,7 @@ void gv_ExplodeShot(int damage, int effectId, SHOTREC *shot, GVEFFARG *out) {
         else
           msg.to = ai_Chars[hit->owner].netId;
         msg.fromId = hit->id;
-        msg.time = ai_Time;
+        msg.time = ai_Time_rec;
         msg.flags = 2;
         msg.arg[0] = hit->id;
         msg.arg[1] = (int)arg->recs[i].value;
@@ -1801,7 +1801,7 @@ GVAVATAR gv_Avatars[0x20] = {
       82, 0,   0,   0,   0,   0,   0,   0,  0,  0,  0,  -1, -1},
      0}}; /* 0x60f310 */
 AITIME gv_LastTime = {
-    0}; /* 0x6f0e38, the game time ai_Time of the last effect step (gv_UpdateEffects) */
+    0}; /* 0x6f0e38, the game time ai_Time_rec of the last effect step (gv_UpdateEffects) */
 GVEFFARG gv_EffectArgs[8] = {
     0}; /* 0x6f0e48, the argument of each effect slot's default callback */
 GVEFFECT gv_Effects[8] = {0}; /* 0x6f1008, 8 slots of */

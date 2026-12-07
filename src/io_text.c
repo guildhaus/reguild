@@ -101,7 +101,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
     strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }
   if ((char *)rec == (char *)ai_PlayerChar) {
-    strcpy(out, ai_PlayerSlots[ai_OwnPlayer].name);
+    strcpy(out, ai_PlayerSlotsArr[ai_OwnPlayer].name);
     if (c == 2)
       strcat(out, "'s");
     return 1;
@@ -323,7 +323,7 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
     strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }
   if ((char *)rec == (char *)ai_PlayerChar) {
-    strcpy(out, ai_PlayerSlots[ai_OwnPlayer].name);
+    strcpy(out, ai_PlayerSlotsArr[ai_OwnPlayer].name);
     if (c == 2)
       strcat(out, "s");
     return 1;
@@ -747,7 +747,7 @@ int io_PrintText(intptr_t fmt, ...) {
            name (the text pairs from txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME]) */
         strcpy(tmp, txt_Field(
                         txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME +
-                                 ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
+                                 ai_PlayerSlotsArr[va_arg(ap, int)].moneyGood * 2],
                         1, 8));
         memmove(&buf[pos - 1 + strlen(tmp)], &buf[pos + 1],
                 strlen(buf) + 1 - pos);
@@ -1443,7 +1443,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
            name (the text pairs from txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME]) */
         strcpy(tmp, txt_Field(
                         txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME +
-                                 ai_PlayerSlots[va_arg(ap, int)].moneyGood * 2],
+                                 ai_PlayerSlotsArr[va_arg(ap, int)].moneyGood * 2],
                         1, 8));
         memmove(&buf[pos - 1 + strlen(tmp)], &buf[pos + 1],
                 strlen(buf) + 1 - pos);
