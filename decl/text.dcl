@@ -237,7 +237,9 @@
 0x0057bf00 boundary start by=guess tu=alchwin -- the alchemist windows (candidates, hire, research, train share, fund, reschedule) after the tutorial code: one topic, no data of their own
 0x0057e230 boundary end tu=alchwin -- sv_t's cannon object
 0x0057e230 boundary start by=guess tu=svcannon -- sv_t's cannon object
-0x00582730 boundary end tu=svcannon -- sv_t's graveyard object
+0x00580fe0 boundary end tu=svcannon -- cabinet starts here (dcp unit split)
+0x00580fe0 boundary start by=guess tu=cabinet -- the cabinet windows (spying on a character, by money, intrigue) and the lab / room / cannon / cabinet contacts after the cannon scene: one topic, no data of their own
+0x00582730 boundary end tu=cabinet -- sv_t's graveyard object
 0x00582730 boundary start by=guess tu=svgrave -- sv_t's graveyard object
 0x00587e00 boundary end tu=svgrave -- svtip starts here (dcp unit split)
 0x00587e00 boundary start by=guess tu=svtip -- ai_DragWindow (0x62a8cc) is a plain .data block after svgrave's last string (ai_GraveyardChatter's 0x62a8a8): a new object, the tooltip / bookmark code; its first reader ai_HandleItemDrag (data layout s11)
