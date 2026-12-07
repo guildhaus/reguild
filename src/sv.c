@@ -7171,18 +7171,18 @@ l64:
       he_PickActiveEvent();
     he_RunQuickList();
     if (net_Conn.s == (unsigned)-1 &&
-        (unsigned)d3_Time > (unsigned)cm_NextNetStep && ai_GameState != 0)
+        (unsigned)d3_Time > (unsigned)cm_nStepNextNet && ai_GameState != 0)
       cm_SendTime(&ai_TimeCopy);
     if ((mask & 0x10000) == 0 && ai_GameState != 0 &&
         sv_QuickJump.panelFlag == 0 && cm_UpdateParties() != 0 &&
         sv_Advancing != 0)
       sv_PopRequest = 1;
   }
-  if ((mask & 0x20000) != 0 && (unsigned)d3_Time > (unsigned)cm_NextNetStep) {
+  if ((mask & 0x20000) != 0 && (unsigned)d3_Time > (unsigned)cm_nStepNextNet) {
     cm_FlushSendQueue();
     cm_ReceiveMessages();
     cm_ExecCommands();
-    cm_NextNetStep = d3_Time + 7;
+    cm_nStepNextNet = d3_Time + 7;
   }
   if (r == 0 || sv_QuickJump.panelFlag != 0)
     ai_FrameWait++;

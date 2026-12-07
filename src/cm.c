@@ -1,5 +1,5 @@
 /* cm.c -- the game messages exchanged with the server (net.c): the size of a message by its type, the send
-   ring cm_SendRing (0x8000 slots) and its states, the receive list cm_RecvQueue (0x2000 records), long messages split
+   ring cm_SendRing (0x8000 slots) and its states, the receive list cm_FifoRecv (0x2000 records), long messages split
    into parts of type 7, the field blocks of an object (delta / plain values). Its .data block starts at 0x60bd80 after
    f3snd.c's literals (0x302, 2, -1 globals, the handler table 0x60bd98 of 0x4c6a20..). Tag "cm_ExecCommand" (0x4c4190,
    its texts at 0x60c0e8..). The ~0x6a message handlers and their helpers follow, then the lobby (0x4cd350..). Ends
@@ -8,7 +8,7 @@
    Names are ours.
    The message handlers read their data through the G17MSG union (cm_types.h), one struct per message type (the
    party, position and path messages keep their structs in this file's head; message 0x1c is the exception: its
-   data is a bare nextEventId, the long message itself is in cm_LongMsg); the amt and
+   data is a bare nextEventId, the long message itself is in cm_LongMessage_arr); the amt and
    gv payloads (AMTAPP, AMTMSG, GVDECMSG) are their types headers' (amt_types.h, gv_types.h), which cm_types.h includes
    for the union. The scene
    callbacks registered by cm_InitScenes (cm_RunDuel, cm_RunExecution, cm_RunWedding, cm_RunBirth, cm_RunDeath,
@@ -349,30 +349,30 @@ void ai_InitStates(void) {
 
   cm_LeftPlayerId = -1;
   for (i = 0; i < 0x2000; i++) {
-    cm_RecvPool[i].type = 0;
+    cm_RxPoolArr[i].type = 0;
     if (i == 0)
-      cm_RecvPool[i].prev = 0;
+      cm_RxPoolArr[i].prev = 0;
     else
-      cm_RecvPool[i].prev = &cm_RecvPool[i - 1];
+      cm_RxPoolArr[i].prev = &cm_RxPoolArr[i - 1];
     if (i < 0x1fff)
-      cm_RecvPool[i].next = &cm_RecvPool[i + 1];
+      cm_RxPoolArr[i].next = &cm_RxPoolArr[i + 1];
     else
-      cm_RecvPool[i].next = 0;
+      cm_RxPoolArr[i].next = 0;
   }
-  cm_RecvFree = cm_RecvPool;
-  cm_RecvQueue = 0;
+  cm_FreeRecv = cm_RxPoolArr;
+  cm_FifoRecv = 0;
   cm_RecvMsg.type = 0;
-  cm_LastSeq = 0;
-  cm_SendQueue = 0;
+  cm_TailSeqNo = 0;
+  cm_SendFifo_ptr = 0;
   for (i = 0; i < 0x8000; i++) {
-    cm_SendStates[i].idx = -1;
-    cm_SendStates[i].state = 1;
+    cm_TxStates_tbl[i].idx = -1;
+    cm_TxStates_tbl[i].state = 1;
   }
   net_Conn.rx = (NETPKT *)&cm_RecvMsg;
   cm_SendHello();
   if (cm_WaitHello() != 0)
     net_Close();
-  cm_NextNetStep = d3_Time;
+  cm_nStepNextNet = d3_Time;
 }
 /* 0x4c3560, resets the message layer as ai_InitStates does, without the hello to the server: the receive records
    back on the free list, the queues empty, the send states idle */
@@ -381,24 +381,24 @@ void ai_ResetMessages(void) {
   int i;
 
   for (i = 0; i < 0x2000; i++) {
-    cm_RecvPool[i].type = 0;
+    cm_RxPoolArr[i].type = 0;
     if (i == 0)
-      cm_RecvPool[i].prev = 0;
+      cm_RxPoolArr[i].prev = 0;
     else
-      cm_RecvPool[i].prev = &cm_RecvPool[i - 1];
+      cm_RxPoolArr[i].prev = &cm_RxPoolArr[i - 1];
     if (i < 0x1fff)
-      cm_RecvPool[i].next = &cm_RecvPool[i + 1];
+      cm_RxPoolArr[i].next = &cm_RxPoolArr[i + 1];
     else
-      cm_RecvPool[i].next = 0;
+      cm_RxPoolArr[i].next = 0;
   }
-  cm_RecvFree = cm_RecvPool;
-  cm_RecvQueue = 0;
+  cm_FreeRecv = cm_RxPoolArr;
+  cm_FifoRecv = 0;
   cm_RecvMsg.type = 0;
-  cm_LastSeq = 0;
-  cm_SendQueue = 0;
+  cm_TailSeqNo = 0;
+  cm_SendFifo_ptr = 0;
   for (i = 0; i < 0x8000; i++) {
-    cm_SendStates[i].idx = -1;
-    cm_SendStates[i].state = 1;
+    cm_TxStates_tbl[i].idx = -1;
+    cm_TxStates_tbl[i].state = 1;
   }
 }
 /* 0x4c3600, sends message 3 (0xa03ef57c, 0) */
@@ -429,15 +429,15 @@ int cm_WaitHello(void) {
    offline (no socket) they go straight into the receive list (cm_EnqueueReceived), 1: no free record */
 
 int cm_FlushSendQueue(void) {
-  if (cm_SendQueue != 0) {
+  if (cm_SendFifo_ptr != 0) {
     if (net_Conn.s == INVALID_SOCKET) {
       while (1) {
-        if (cm_EnqueueReceived(cm_SendQueue) != 0)
+        if (cm_EnqueueReceived(cm_SendFifo_ptr) != 0)
           return 1;
-        cm_SendQueue = cm_SendQueue->next;
-        if (cm_SendQueue == 0)
+        cm_SendFifo_ptr = cm_SendFifo_ptr->next;
+        if (cm_SendFifo_ptr == 0)
           break;
-        cm_SendQueue->prev = 0;
+        cm_SendFifo_ptr->prev = 0;
       }
     } else {
       do {
@@ -446,12 +446,12 @@ int cm_FlushSendQueue(void) {
           if (net_Conn.tx != 0)
             return 0;
         }
-        net_Conn.tx = (NETPKT *)cm_SendQueue;
-        cm_SendQueue = cm_SendQueue->next;
-        if (cm_SendQueue != 0)
-          cm_SendQueue->prev = 0;
+        net_Conn.tx = (NETPKT *)cm_SendFifo_ptr;
+        cm_SendFifo_ptr = cm_SendFifo_ptr->next;
+        if (cm_SendFifo_ptr != 0)
+          cm_SendFifo_ptr->prev = 0;
         net_Send();
-      } while (cm_SendQueue != 0);
+      } while (cm_SendFifo_ptr != 0);
     }
   }
   return 0;
@@ -463,40 +463,40 @@ int cm_QueueSplit(void) {
   unsigned int i;
   int first, off;
 
-  if (cm_SplitMsgLen == 0)
+  if (cm_SplitLenMsg == 0)
     return 0;
   if (net_Conn.closed != 0)
     return 0;
   last = 0;
-  first = cm_LastSeq + 1;
-  for (off = 0; off < cm_SplitMsgLen; off += 0x80) {
-    cm_LastSeq++;
-    i = cm_LastSeq & 0x7fff;
+  first = cm_TailSeqNo + 1;
+  for (off = 0; off < cm_SplitLenMsg; off += 0x80) {
+    cm_TailSeqNo++;
+    i = cm_TailSeqNo & 0x7fff;
     m = &cm_SendRing[i];
     m->type = 7;
     m->size = cm_MessageSize(m);
     memcpy(m->data, (unsigned char *)&cm_SplitMsg + off, 0x80);
     m->sender = 0;
     m->idx = i;
-    m->seq = cm_LastSeq;
+    m->seq = cm_TailSeqNo;
     m->next7 = 0;
     if (last != 0)
       last->next7 = m->seq;
     last = m;
-    cm_SendStates[i].state = 0;
-    cm_SendStates[i].idx = i;
-    if (cm_SendQueue != 0) {
-      for (p = cm_SendQueue; p->next != 0; p = p->next)
+    cm_TxStates_tbl[i].state = 0;
+    cm_TxStates_tbl[i].idx = i;
+    if (cm_SendFifo_ptr != 0) {
+      for (p = cm_SendFifo_ptr; p->next != 0; p = p->next)
         ;
       m->prev = p;
       p->next = m;
     } else {
-      cm_SendQueue = m;
+      cm_SendFifo_ptr = m;
       m->prev = 0;
     }
     m->next = 0;
   }
-  cm_SplitMsgLen = 0;
+  cm_SplitLenMsg = 0;
   return first;
 }
 /* 0x4c3850, 1 when every part of the split message m is in the receive queue (or m is a part itself / not split):
@@ -509,10 +509,10 @@ int cm_SplitComplete(G17MSG *m) {
 
   if (m->type == 7 || m->next7 == 0)
     return 1;
-  for (r = cm_RecvQueue; r != 0; r = r->next) {
+  for (r = cm_FifoRecv; r != 0; r = r->next) {
     if (r->sender == m->sender && r->seq == m->next7) {
       for (n = 0x7e, p = r; n < r->splitLen; n += 0x80) {
-        for (q = cm_RecvQueue; q != 0; q = q->next)
+        for (q = cm_FifoRecv; q != 0; q = q->next)
           if (q->sender == p->sender && q->seq == p->next7)
             break;
         if (q == 0)
@@ -524,7 +524,7 @@ int cm_SplitComplete(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c38e0, joins the parts of the split message m into cm_LongMsg and frees them; returns the length */
+/* 0x4c38e0, joins the parts of the split message m into cm_LongMessage_arr and frees them; returns the length */
 
 unsigned int cm_JoinSplit(G17MSG *m) {
   G17MSG *r, *p;
@@ -532,29 +532,29 @@ unsigned int cm_JoinSplit(G17MSG *m) {
 
   if (m->next7 == 0)
     return 0;
-  for (r = cm_RecvQueue; r != 0; r = r->next)
+  for (r = cm_FifoRecv; r != 0; r = r->next)
     if (r->sender == m->sender && r->seq == m->next7) {
       m->next7 = 0;
       break;
     }
   if (r == 0)
     return 0;
-  cm_LongMsgLen = r->splitLen;
-  memcpy(cm_LongMsg, r->data + 2, 0x7e);
+  cm_LongMsgLenVar = r->splitLen;
+  memcpy(cm_LongMessage_arr, r->data + 2, 0x7e);
   r->type = 0;
-  for (n = 0x7e, p = r; n < (int)cm_LongMsgLen; n += 0x80) {
-    for (r = cm_RecvQueue; r != 0; r = r->next)
+  for (n = 0x7e, p = r; n < (int)cm_LongMsgLenVar; n += 0x80) {
+    for (r = cm_FifoRecv; r != 0; r = r->next)
       if (r->sender == p->sender && r->seq == p->next7)
         break;
     if (r == 0)
       return 0;
     p->next7 = 0;
     p = r;
-    memcpy(cm_LongMsg + n, p->data, 0x80);
+    memcpy(cm_LongMessage_arr + n, p->data, 0x80);
     p->type = 0;
   }
   r->next7 = 0;
-  return cm_LongMsgLen;
+  return cm_LongMsgLenVar;
 }
 /* 0x4c39c0, queues a copy of src in the send ring; returns its slot, -1: closed or the slot is still in use */
 
@@ -564,37 +564,37 @@ int cm_QueueSend(G17MSG *src) {
 
   if (net_Conn.closed != 0)
     return -1;
-  i = cm_LastSeq + 1;
+  i = cm_TailSeqNo + 1;
   m = &cm_SendRing[i & 0x7fff];
   i &= 0x7fff;
   if (net_Conn.s != INVALID_SOCKET && (G17MSG *)net_Conn.tx == m)
     return -1;
-  for (p = cm_SendQueue; p != 0; p = p->next)
+  for (p = cm_SendFifo_ptr; p != 0; p = p->next)
     if (p == m)
       return -1;
-  cm_LastSeq++;
+  cm_TailSeqNo++;
   *m = *src;
   m->size = cm_MessageSize(m);
   m->sender = 0;
   m->idx = i;
-  m->seq = cm_LastSeq;
+  m->seq = cm_TailSeqNo;
   m->next7 = 0;
   if (src->type == 0x20 && src->data[0] == 0x0e)
     cm_LastSyncCount = m->seq;
-  cm_SendStates[i].state = 0;
-  cm_SendStates[i].idx = i;
-  p = cm_SendQueue;
+  cm_TxStates_tbl[i].state = 0;
+  cm_TxStates_tbl[i].idx = i;
+  p = cm_SendFifo_ptr;
   if (p != 0) {
     while (p->next != 0)
       p = p->next;
     m->prev = p;
     p->next = m;
   } else {
-    cm_SendQueue = m;
+    cm_SendFifo_ptr = m;
     m->prev = 0;
   }
   m->next = 0;
-  if (cm_SplitMsgLen != 0)
+  if (cm_SplitLenMsg != 0)
     m->next7 = cm_QueueSplit();
   return i;
 }
@@ -602,22 +602,22 @@ int cm_QueueSend(G17MSG *src) {
 
 int cm_GetSlotState(int h) {
   if (h >= 0 && h < 0x8000)
-    return cm_SendStates[h].state;
+    return cm_TxStates_tbl[h].state;
   return -1;
 }
 /* 0x4c3b10, the value of slot h */
 
 void *cm_GetSlotValue(int h) {
   if (h >= 0 && h < 0x8000)
-    return cm_SendStates[h].ref;
+    return cm_TxStates_tbl[h].ref;
   return 0;
 }
 /* 0x4c3b30, marks the start of a group of messages */
 
-void cm_BeginSendGroup(void) { cm_GroupFirstSeq = cm_LastSeq + 1; }
+void cm_BeginSendGroup(void) { cm_FirstSeqGroup = cm_TailSeqNo + 1; }
 /* 0x4c3b40, marks its end */
 
-void cm_EndSendGroup(void) { cm_GroupEndSeq = cm_LastSeq + 1; }
+void cm_EndSendGroup(void) { cm_GroupEndSeqNo = cm_TailSeqNo + 1; }
 /* 0x4c3b50, the state of the group: 1 done, 0 pending, -1 one failed */
 
 int cm_SendGroupState(void) {
@@ -625,13 +625,13 @@ int cm_SendGroupState(void) {
   unsigned int s;
 
   ret = 1;
-  if (cm_GroupFirstSeq != cm_GroupEndSeq) {
-    for (s = cm_GroupFirstSeq; s < cm_GroupEndSeq; s++) {
-      if (cm_SendStates[s & 0x7fff].state == 0) {
+  if (cm_FirstSeqGroup != cm_GroupEndSeqNo) {
+    for (s = cm_FirstSeqGroup; s < cm_GroupEndSeqNo; s++) {
+      if (cm_TxStates_tbl[s & 0x7fff].state == 0) {
         ret = 0;
         break;
       }
-      if (cm_SendStates[s & 0x7fff].state == 2)
+      if (cm_TxStates_tbl[s & 0x7fff].state == 2)
         ret = -1;
     }
   }
@@ -644,10 +644,10 @@ void cm_BeginFieldBlock(void *o, int id) {
   AIOBJ *b;
   AICHAR *c;
 
-  cm_FieldBlock.id = id;
-  cm_FieldBlock.n = 0;
-  memset(cm_FieldBlock.buf, 0, sizeof(cm_FieldBlock.buf));
-  cm_FieldBlockLen = 0;
+  cm_stFieldBlock.id = id;
+  cm_stFieldBlock.n = 0;
+  memset(cm_stFieldBlock.buf, 0, sizeof(cm_stFieldBlock.buf));
+  cm_FldBlockLength = 0;
   if (gm_FindById(&a, &b, &c, id) != 0)
     cm_FieldObject = o;
 }
@@ -679,12 +679,12 @@ int cm_AddFieldDelta(unsigned char size, unsigned char n, unsigned short field,
 
   if (size != 1 && size != 2 && size != 4)
     return 1;
-  len = n * size + cm_FieldBlockLen + 4;
+  len = n * size + cm_FldBlockLength + 4;
   if (len >= 0x77)
     return 1;
-  p.b = &cm_FieldBlock.buf[cm_FieldBlockLen];
-  cm_FieldBlock.n++;
-  cm_FieldBlockLen = len;
+  p.b = &cm_stFieldBlock.buf[cm_FldBlockLength];
+  cm_stFieldBlock.n++;
+  cm_FldBlockLength = len;
   *p.b++ = size;
   *p.b++ = n;
   *p.w++ = field;
@@ -726,12 +726,12 @@ int cm_AddFieldValues(unsigned char size, unsigned char n, unsigned short field,
 
   if (size != 1 && size != 2 && size != 4)
     return 1;
-  len = size * n + 4 + cm_FieldBlockLen;
+  len = size * n + 4 + cm_FldBlockLength;
   if (len >= 0x77)
     return 1;
-  p.b = &cm_FieldBlock.buf[cm_FieldBlockLen];
-  cm_FieldBlockLen = len;
-  cm_FieldBlock.n++;
+  p.b = &cm_stFieldBlock.buf[cm_FldBlockLength];
+  cm_FldBlockLength = len;
+  cm_stFieldBlock.n++;
   *p.b++ = size;
   *p.b++ = n;
   *p.w = field;
@@ -761,12 +761,12 @@ int cm_AddFieldValue(unsigned char size, unsigned char n, unsigned short field,
 
   if (size != 1 && size != 2 && size != 4)
     return 1;
-  len = n * size + cm_FieldBlockLen + 4;
+  len = n * size + cm_FldBlockLength + 4;
   if (len >= 0x77)
     return 1;
-  p.b = &cm_FieldBlock.buf[cm_FieldBlockLen];
-  cm_FieldBlock.n++;
-  cm_FieldBlockLen = len;
+  p.b = &cm_stFieldBlock.buf[cm_FldBlockLength];
+  cm_stFieldBlock.n++;
+  cm_FldBlockLength = len;
   *p.b++ = size;
   *p.b++ = n;
   *p.w++ = field;
@@ -801,8 +801,8 @@ void ai_BeginNeedBlock(struct AICHAR *p) {
   ai_NeedBlock.id = p->netId;
   ai_NeedBlock.n = 0;
   memset(ai_NeedBlock.buf, 0, sizeof(ai_NeedBlock.buf));
-  ai_NeedBlockLen = 0;
-  ai_NeedBlockChar = p;
+  ai_BlockNeedLength = 0;
+  ai_CharacterNeedBlock = p;
 }
 /* 0x4c3eb0, adds the pair (k, v) to the second field block */
 
@@ -813,11 +813,11 @@ int ai_AddNeedDelta(int k, float v) {
   } p; /* the pair: the kind (a byte), the delta */
   unsigned int len;
 
-  len = ai_NeedBlockLen + 5;
+  len = ai_BlockNeedLength + 5;
   if (len >= 0x77)
     return 1;
-  p.b = &ai_NeedBlock.buf[ai_NeedBlockLen];
-  ai_NeedBlockLen = len;
+  p.b = &ai_NeedBlock.buf[ai_BlockNeedLength];
+  ai_BlockNeedLength = len;
   ai_NeedBlock.n++;
   *p.b++ = k;
   *p.f = v;
@@ -895,7 +895,7 @@ G17MSG *cm_WaitMessage(unsigned char type, int timeout) {
   while (d3_Time < end) {
     cm_FlushSendQueue();
     cm_ReceiveMessages();
-    for (m = cm_RecvQueue; m != 0; m = m->next)
+    for (m = cm_FifoRecv; m != 0; m = m->next)
       if (m->type == type)
         return m;
   }
@@ -906,17 +906,17 @@ G17MSG *cm_WaitMessage(unsigned char type, int timeout) {
 int cm_EnqueueReceived(G17MSG *src) {
   G17MSG *m, *p;
 
-  m = cm_RecvFree;
+  m = cm_FreeRecv;
   if (m == 0) {
     if (net_Conn.s != INVALID_SOCKET)
       net_Close();
     return 1;
   }
-  cm_RecvFree = cm_RecvFree->next;
+  cm_FreeRecv = cm_FreeRecv->next;
   *m = *src;
   m->size = cm_MessageSize(m);
-  if (cm_RecvQueue != 0) {
-    for (p = cm_RecvQueue; p->next != 0; p = p->next)
+  if (cm_FifoRecv != 0) {
+    for (p = cm_FifoRecv; p->next != 0; p = p->next)
       ;
     m->prev = p;
     m->next = 0;
@@ -924,7 +924,7 @@ int cm_EnqueueReceived(G17MSG *src) {
   } else {
     m->prev = 0;
     m->next = 0;
-    cm_RecvQueue = m;
+    cm_FifoRecv = m;
   }
   return 0;
 }
@@ -934,12 +934,12 @@ void cm_FreeReceived(G17MSG *m) {
   if (m->prev != 0)
     m->prev->next = m->next;
   else
-    cm_RecvQueue = m->next;
+    cm_FifoRecv = m->next;
   if (m->next != 0)
     m->next->prev = m->prev;
   m->prev = 0;
-  m->next = cm_RecvFree;
-  cm_RecvFree = m;
+  m->next = cm_FreeRecv;
+  cm_FreeRecv = m;
 }
 /* 0x4c4190, "cm_ExecCommand": runs the received messages (groups 5..6 checked first by 0x4c43c0), frees them;
    when the connection is closed, fails all of them */
@@ -950,10 +950,10 @@ int cm_ExecCommands(void) {
   int ok, i;
 
   if (net_Conn.closed != 0) {
-    while (cm_RecvQueue != 0) {
-      m = cm_RecvQueue;
+    while (cm_FifoRecv != 0) {
+      m = cm_FifoRecv;
       if (m->idx != -1) {
-        s = &cm_SendStates[m->idx & 0x7fff];
+        s = &cm_TxStates_tbl[m->idx & 0x7fff];
         s->state = 2;
         s->kind = 0;
         s->ref = 0;
@@ -961,14 +961,14 @@ int cm_ExecCommands(void) {
       cm_FreeReceived(m);
     }
     for (i = 0; i < 0x8000; i++)
-      cm_SendStates[i].state = 2;
+      cm_TxStates_tbl[i].state = 2;
     if (ai_GameOver == 0) {
       ai_GameOver = 1;
       sv_PopTo(main_GameLoop);
     }
   }
   grp = 0;
-  for (m = cm_RecvQueue; m != 0; m = next) {
+  for (m = cm_FifoRecv; m != 0; m = next) {
     t = m;
     next = m->next;
     ok = 1;
@@ -985,48 +985,48 @@ int cm_ExecCommands(void) {
     if (grp != 0)
       ok = 0;
     if (t->type != 7 && cm_SplitComplete(t) != 0 && ok) {
-      if (t == cm_RecvQueue) {
-        cm_RecvQueue = next;
+      if (t == cm_FifoRecv) {
+        cm_FifoRecv = next;
       } else {
         t->prev->next = t->next;
         if (t->next != 0)
           t->next->prev = t->prev;
       }
       t->prev = 0;
-      t->next = cm_RecvFree;
-      cm_RecvFree = t;
+      t->next = cm_FreeRecv;
+      cm_FreeRecv = t;
       cm_JoinSplit(t);
       if (t->type < 0x6a) {
         if (t->idx == -1) {
           s = 0;
         } else {
-          s = &cm_SendStates[t->idx & 0x7fff];
+          s = &cm_TxStates_tbl[t->idx & 0x7fff];
           s->state = 2;
           s->kind = 0;
           s->ref = 0;
-          if (t->seq != cm_LastRequCount + 1) {
+          if (t->seq != cm_LastReqCount + 1) {
             if (t->seq == (unsigned int)cm_LastSyncCount) {
               char buf[0x100];
               sprintf(buf,
                       "cm_ExecCommand(): Received a Command with Count == "
                       "cm_LastSyncCount, cmd->Count is %li, LastRequCnt is %li",
-                      t->seq, cm_LastRequCount);
+                      t->seq, cm_LastReqCount);
             } else if (t->type == 0x20 && t->data[0] == 0x0e) {
               char buf[0x100];
               sprintf(buf,
                       "cm_ExecCommand(): Received Sync, cmd->Count is %li, "
                       "LastRequCnt is %li",
-                      t->seq, cm_LastRequCount);
+                      t->seq, cm_LastReqCount);
             } else {
               char buf[0x100];
               sprintf(buf,
                       "cm_ExecCommand(): Lost a Command, cmd->Count is %li, "
                       "cm_LastRequCount is %li",
-                      t->seq, cm_LastRequCount);
-              cm_LastRequCount = t->seq;
+                      t->seq, cm_LastReqCount);
+              cm_LastReqCount = t->seq;
             }
           } else {
-            cm_LastRequCount = t->seq;
+            cm_LastReqCount = t->seq;
           }
         }
         cm_Handlers[t->type](t, s);
@@ -1074,13 +1074,13 @@ int cm_ResolveId(int a, int id) {
 /* 0x4c4480, sets the long message (sent as parts with the next message); 0: one is pending or too long */
 
 int cm_SetLongMsg(unsigned short len, void *p) {
-  if (cm_SplitMsgLen != 0)
+  if (cm_SplitLenMsg != 0)
     return 0;
   if (len > 0x3fe)
     return 0;
   cm_SplitMsg.len = len;
   memcpy(cm_SplitMsg.data, p, len);
-  cm_SplitMsgLen = len + 2;
+  cm_SplitLenMsg = len + 2;
   return 1;
 }
 /* 0x4c44d0, message 8: sends the size of the load buffer that the blocks of message 9 follow (the handler
@@ -1274,7 +1274,7 @@ int cm_SendFieldDeltas(void) {
   G17MSG m;
 
   m.type = 0x16;
-  memcpy(m.data, &cm_FieldBlock, sizeof(G17FIELDS));
+  memcpy(m.data, &cm_stFieldBlock, sizeof(G17FIELDS));
   return cm_QueueSend(&m);
 }
 /* 0x4c49e0, message 0x17: the field block (values); returns the cm slot of the send (cm_QueueSend) */
@@ -1283,7 +1283,7 @@ int cm_SendFieldValues(void) {
   G17MSG m;
 
   m.type = 0x17;
-  memcpy(m.data, &cm_FieldBlock, sizeof(G17FIELDS));
+  memcpy(m.data, &cm_stFieldBlock, sizeof(G17FIELDS));
   return cm_QueueSend(&m);
 }
 /* 0x4c4a20, message 0x18: the second field block */
@@ -2547,8 +2547,8 @@ int cm_ExNetFlags(G17MSG *m, G17STAT *s) {
 /* 0x4c6a90, handler of type 8: allocates the load buffer */
 
 int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
-  cm_LoadSize = m->load.size;
-  cm_LoadBuf = mem_Alloc(cm_LoadSize, "cm_LoadBuf");
+  cm_dwLoadSize = m->load.size;
+  cm_LoadBuf = mem_Alloc(cm_dwLoadSize, "cm_LoadBuf");
   cm_LoadReceived = 0;
   if (s != 0)
     s->state = 1;
@@ -3495,7 +3495,7 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
   return 0;
 }
 /* 0x4c85c0, handler of type 0x1c: creates the job / message box of the long message (AIMSG, 0xf8 bytes copied
-   from cm_LongMsg) and its texts (after it in cm_LongMsg), and adopts the message's next event id */
+   from cm_LongMessage_arr) and its texts (after it in cm_LongMessage_arr), and adopts the message's next event id */
 
 int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
   AIMSG msg;
@@ -3503,7 +3503,7 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
   AIJOB *ev;
   char *t1, *t2;
 
-  memcpy(&msg, cm_LongMsg, sizeof msg);
+  memcpy(&msg, cm_LongMessage_arr, sizeof msg);
   c = gm_FindChar(msg.to);
   if (net_Conn.s != INVALID_SOCKET) {
     if (msg.flags & 1) {
@@ -3522,7 +3522,7 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
   if (ev == 0)
     return 1;
   if (ev->kind == 0x11) {
-    t1 = (char *)&cm_LongMsg[0xf8];
+    t1 = (char *)&cm_LongMessage_arr[0xf8];
     if (ev->modes & 0x10) {
       t2 = t1 + strlen(t1) + 1;
       ev->text = mem_Alloc(strlen(t1) + strlen(t2) + 2, "messagebox");
@@ -3564,7 +3564,7 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
   ev->end = m->setHE.end;
   ev->clock60 = m->setHE.clock60;
   ev->stage = (signed char)m->setHE.kind;
-  memcpy(ev->tail, cm_LongMsg, 0xa0);
+  memcpy(ev->tail, cm_LongMessage_arr, 0xa0);
   if (s != 0) {
     s->state = 1;
     s->kind = 4;
@@ -3919,7 +3919,7 @@ int cm_ExSendCutInfo(G17MSG *m, G17STAT *s) {
   for (i = 0; i < 16; i++) {
     if (cm_CutInfos[i].playerId == m->cut.playerId) {
       if (cm_CurrentFight != 0 && cm_CurrentFight->id == m->cut.fightId) {
-        memcpy(&cm_CutInfos[i], cm_LongMsg, sizeof(CMCUTINFO));
+        memcpy(&cm_CutInfos[i], cm_LongMessage_arr, sizeof(CMCUTINFO));
         cm_CutInfos[i].recvFlag = 0;
         sprintf(buf,
                 "cm_ExSendCutInfo: PlayerId:%i Valid:%i  Ready:%i  Time:%i",
@@ -3944,7 +3944,7 @@ int cm_ExSendCutInfo(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c9280, message 0x27: adds the joined party record (cm_LongMsg, 0x114 bytes) as a new scene party, with the
+/* 0x4c9280, message 0x27: adds the joined party record (cm_LongMessage_arr, 0x114 bytes) as a new scene party, with the
    party id and the random seed the message carries */
 
 int cm_ExNewParty(G17MSG *m, G17STAT *s) {
@@ -3953,7 +3953,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
   CMNEWPARTYMSG *d;
   int ret = 0;
 
-  memcpy(buf, cm_LongMsg, 0x114);
+  memcpy(buf, cm_LongMessage_arr, 0x114);
   d = &m->newParty;
   if (net_Conn.s != -1)
     ai_NextPartyId = d->partyId;
@@ -3984,7 +3984,7 @@ int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
   char buf[0x114];
   G28REC *o;
 
-  memcpy(buf, cm_LongMsg, 0x114);
+  memcpy(buf, cm_LongMessage_arr, 0x114);
   o = cm_AllocParty(buf);
   if (o == 0) {
     err_Message("cm_ExAllocCutscene(): Cutscene-Queue is full!");
@@ -6318,7 +6318,7 @@ int cm_ExSetRoute(G17MSG *m, G17STAT *s) {
   }
   prev = 0;
   n = m->route.count;
-  memcpy(pts, cm_LongMsg, n * sizeof(RTPOINT));
+  memcpy(pts, cm_LongMessage_arr, n * sizeof(RTPOINT));
   for (i = 0; i < n; i++) {
     pts[i].prev = prev;
     pts[i].next = &pts[i + 1];
@@ -6365,7 +6365,7 @@ extern struct D3OBJECT *cm_PointList[32];
 extern AICHAR cm_Fighters[32];
 extern int cm_CharInfoWins[32];
 extern unsigned int cm_LobbyList[9];
-extern unsigned char cm_LongMsg[1024];
+extern unsigned char cm_LongMessage_arr[1024];
 const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10 */
 int cm_SpeedTick = 770;                                    /* 0x60bd80 */
 unsigned int cm_SpeedLevel = 2; /* 0x60bd84, = 2 (0..4) */
@@ -6525,36 +6525,36 @@ int (*cm_Checks[0x6a])(G17MSG *m) = {
     cm_CheckNothing};      /* 0x60bf40, the check of each type (groups 5..6) */
 int cm_RecvCount = 0;      /* 0x6f0cd0, received messages */
 int cm_NoticeCount = 0;    /* 0x6f0cd4 */
-G17MSG cm_RecvPool[0x2000]; /* 0x9367e0, the free receive records */
+G17MSG cm_RxPoolArr[0x2000]; /* 0x9367e0, the free receive records */
 int cm_LastSyncCount;       /* 0xa687e0, "cm_LastSyncCount" (net.h) */
-int cm_NextNetStep;         /* 0xa687e4, d3_Time of the start */
+int cm_nStepNextNet;         /* 0xa687e4, d3_Time of the start */
 CMSPLITBUF
-cm_SplitMsg; /* 0xa68800, a long message to split (cm_SplitMsgLen bytes) */
-G17MSG *cm_RecvFree;           /* 0xa68c00, the free list */
-unsigned int cm_GroupEndSeq;   /* 0xa68c04 */
-int cm_FieldBlockLen;          /* 0xa68c08, bytes used in cm_FieldBlock.buf */
-G17FIELDS cm_FieldBlock;       /* 0xa68c20 */
+cm_SplitMsg; /* 0xa68800, a long message to split (cm_SplitLenMsg bytes) */
+G17MSG *cm_FreeRecv;           /* 0xa68c00, the free list */
+unsigned int cm_GroupEndSeqNo;   /* 0xa68c04 */
+int cm_FldBlockLength;          /* 0xa68c08, bytes used in cm_stFieldBlock.buf */
+G17FIELDS cm_stFieldBlock;       /* 0xa68c20 */
 G17FIELDS ai_NeedBlock;        /* 0xa68ca0 */
-unsigned int cm_LastRequCount; /* 0xa68d1c, "cm_LastRequCount" */
-int ai_NeedBlockLen;           /* 0xa68d20, bytes used in ai_NeedBlock.buf */
-G17MSG *cm_RecvQueue;          /* 0xa68d24, the received messages */
+unsigned int cm_LastReqCount; /* 0xa68d1c, "cm_LastRequCount" */
+int ai_BlockNeedLength;           /* 0xa68d20, bytes used in ai_NeedBlock.buf */
+G17MSG *cm_FifoRecv;          /* 0xa68d24, the received messages */
 char *
     cm_FieldObject; /* 0xa68d2c, the object of the field block (fields are offsets into it) */
-int cm_SplitMsgLen; /* 0xa68d30, length of cm_SplitMsg */
+int cm_SplitLenMsg; /* 0xa68d30, length of cm_SplitMsg */
 struct AICHAR *
-    ai_NeedBlockChar; /* 0xa68d34, the character ai_BeginNeedBlock builds the block for */
-unsigned char cm_LongMsg[1024]; /* 0xa68d40, a joined long message */
+    ai_CharacterNeedBlock; /* 0xa68d34, the character ai_BeginNeedBlock builds the block for */
+unsigned char cm_LongMessage_arr[1024]; /* 0xa68d40, a joined long message */
 G17MSG cm_SendRing[0x8000];     /* 0xa69140, the send ring */
 char *cm_LoadBuf;               /* 0xf31140, the load buffer ("cm_LoadBuf") */
 int cm_DayEndRequest;           /* 0xf31144 */
-G17STAT cm_SendStates[0x8000];  /* 0xf31160 */
-G17MSG *cm_SendQueue;           /* 0xf81160, the messages to send */
-unsigned int cm_LongMsgLen;     /* 0xf81164, length of cm_LongMsg */
+G17STAT cm_TxStates_tbl[0x8000];  /* 0xf31160 */
+G17MSG *cm_SendFifo_ptr;           /* 0xf81160, the messages to send */
+unsigned int cm_LongMsgLenVar;     /* 0xf81164, length of cm_LongMessage_arr */
 G17MSG cm_RecvMsg;              /* 0xf81180, the message being received */
-unsigned int cm_GroupFirstSeq;  /* 0xf8121c */
+unsigned int cm_FirstSeqGroup;  /* 0xf8121c */
 unsigned
-    cm_LoadSize; /* 0xa68d28, the received bytes and the expected length (compared unsigned */
-int cm_LastSeq;           /* 0xf81168 .. */
+    cm_dwLoadSize; /* 0xa68d28, the received bytes and the expected length (compared unsigned */
+int cm_TailSeqNo;           /* 0xf81168 .. */
 unsigned cm_LoadReceived; /* 0xf81220 / */
 
 /* unlinked: the handler of message type 2, which returns 1; LINK folds it (/OPT:ICF) into

@@ -1,4 +1,4 @@
-/* The message records of cm's rings cm_SendRing / cm_RecvPool (G17MSG) and cm_SendStates (G17STAT) and the
+/* The message records of cm's rings cm_SendRing / cm_RxPoolArr (G17MSG) and cm_TxStates_tbl (G17STAT) and the
    network game record cm_NetGame (udp_types.h's UDPSERVER) and the crime record CRIME (ai_Crimes), for the units that declare them without the rest of cm.h:
    types only. cm.h includes it. */
 #ifndef CM_TYPES_H
@@ -489,7 +489,7 @@ typedef char cm_AssertCMSESSIONREQ[sizeof(CMSESSIONREQ) == 0x1c ? 1 : -1];
 
 typedef struct
     G17CUTMSG { /* 8 bytes, the data of message 0x26 ("cm_ExSendCutInfo", handler 0x4c9170; the
-                   record itself follows as the joined long message cm_LongMsg) */
+                   record itself follows as the joined long message cm_LongMessage_arr) */
   int playerId; /* 0x00, the player whose cutscene record (CMCUTINFO.playerId) it is */
   int fightId; /* 0x04, the fight it belongs to (*cm_CurrentFight) */
 } G17CUTMSG;
@@ -605,7 +605,7 @@ typedef struct
 
 typedef struct
     G17ROUTEMSG { /* 8 bytes, the data of message 0x68 (cm_SendSetRoute, its handler 0x4cd220); the route
-                     points (rt.h RTPOINT, 0x40 bytes each) follow as the joined long message cm_LongMsg */
+                     points (rt.h RTPOINT, 0x40 bytes each) follow as the joined long message cm_LongMessage_arr */
   int objId;      /* 0x00, the cart (AIOBJ.objId, gm_FindObjectInst) */
   int count;      /* 0x04, the points */
 } G17ROUTEMSG;
@@ -663,7 +663,7 @@ typedef struct
 
 typedef struct
     G17LOADSIZEMSG { /* 4 bytes, the data of message 8 (cm_SendLoadSize, its handler 0x4c6a90) */
-  int size; /* 0x00, the size of the load buffer mem_Alloc gets (cm_LoadSize) */
+  int size; /* 0x00, the size of the load buffer mem_Alloc gets (cm_dwLoadSize) */
 } G17LOADSIZEMSG;
 
 typedef struct
@@ -879,7 +879,7 @@ typedef struct
     G17FIELDS fields;              /* 0x10, messages 0x16 / 0x17 / 0x18 */
     G17SETFIELDMSG setField;       /* 0x10, message 0x19 */
     G17FLOATDELTAMSG floatDelta;   /* 0x10, message 0x1a */
-    int nextEventId; /* 0x10, message 0x1c: the next event id the client adopts (ai_NextEventId); its long message is in cm_LongMsg */
+    int nextEventId; /* 0x10, message 0x1c: the next event id the client adopts (ai_NextEventId); its long message is in cm_LongMessage_arr */
     G17SETHEMSG setHE;               /* 0x10, message 0x1d */
     AITIME time;                     /* 0x10, message 0x1e */
     G17KILLMSG kill;                 /* 0x10, message 0x21 */
@@ -931,7 +931,7 @@ typedef struct
 } G17MSG;
 
 typedef struct
-    G17STAT { /* 10 bytes, cm_SendStates[]: the state of a sent message */
+    G17STAT { /* 10 bytes, cm_TxStates_tbl[]: the state of a sent message */
   unsigned char state; /* 0x00, 0 sent, 1 free, 2 failed */
   unsigned char
       kind; /* 0x01, what value holds: 0 nothing, 1 a character, 2 a building */

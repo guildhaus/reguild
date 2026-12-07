@@ -462,7 +462,7 @@ int he_HasEvent9f(AICHAR *a);
    +0x18). A make message sent (slot) is waited for; once it failed (state 2) and a worker is on the event, the master
    is not away (flags1b4 bit 1) and no shortage was reported yet, the owner of kind 6 / 7 gets the news why: the
    store holds the good and has no room for it (0x1bb3, "_NACHRICHTEN_HS_04"), no room at all (0x1bb4, "_HS_05") or
-   the inputs were missing (0x1bb2, the shortage news of the building type, cm_SendStates kind 8); the smoke stops.
+   the inputs were missing (0x1bb2, the shortage news of the building type, cm_TxStates_tbl kind 8); the smoke stops.
    Without a pending message the work runs: the factor is 1 + 0.01 * the building's skill, plus the master's skill
    sk81 / 1008 for an owner of kind 6 / 7, halved with flag 0x20 and the item 0x178; every 60 minutes the owner sends
    his relations to the workers ids[], their mean factor (health, skill for the titles 0x1b / 0x1c, the place factor,
@@ -541,7 +541,7 @@ void he_RunProduktion(AIJOB *ev) {
                        p->productionGood * 2 + 0x9a8);
             strcpy(name, "_NACHRICHTEN_HS_05");
           } else {
-            if (cm_SendStates[p->productionSlot].kind != 8)
+            if (cm_TxStates_tbl[p->productionSlot].kind != 8)
               goto wait;
             txt_Format(text, TXT_NEV_PRODUKTION_ROHSTOFF_FEHLT, bld,
                        p->productionGood * 2 + 0x9a8);

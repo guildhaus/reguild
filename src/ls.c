@@ -293,7 +293,7 @@ int ls_WriteSaveHeader(VFSFILE *f, unsigned flags) {
   return 1;
 }
 /* 0x519a00, before a save: the objects of the buildings get their building back (the owner word of the
-   building's scene object, AIBLD.object), and the references of cm_SendStates (its value word: 1 a character,
+   building's scene object, AIBLD.object), and the references of cm_TxStates_tbl (its value word: 1 a character,
    2 a building, 3 an object, 9 a scene party) are turned into plain ids (the referenced record's id) */
 
 void ls_RefsToIds(void) {
@@ -309,8 +309,8 @@ void ls_RefsToIds(void) {
       b->object->owner = (void *)b->id;
   }
   d3if_SelectScene(saved, 1);
-  for (p = cm_SendStates;
-       (intptr_t)&p->value < (intptr_t)&cm_SendStates[0x8000].value; p++) {
+  for (p = cm_TxStates_tbl;
+       (intptr_t)&p->value < (intptr_t)&cm_TxStates_tbl[0x8000].value; p++) {
     if (p->ref != 0) {
       if (p->kind == 1)
         p->value = ((AICHAR *)p->ref)->netId;
@@ -324,7 +324,7 @@ void ls_RefsToIds(void) {
   }
 }
 /* 0x519aa0, after a save: the buildings' objects point back to their buildings (the owner word of the
-   building's scene object, AIBLD.object), and the ids in cm_SendStates (its value word: 1 a character, 2 a
+   building's scene object, AIBLD.object), and the ids in cm_TxStates_tbl (its value word: 1 a character, 2 a
    building, 3 an object, 9 a scene party) are turned into pointers again; the mirror of ls_RefsToIds */
 
 void ls_IdsToRefs(void) {
@@ -340,8 +340,8 @@ void ls_IdsToRefs(void) {
       b->object->owner = b;
   }
   d3if_SelectScene(saved, 1);
-  for (p = cm_SendStates;
-       (intptr_t)&p->value < (intptr_t)&cm_SendStates[0x8000].value; p++) {
+  for (p = cm_TxStates_tbl;
+       (intptr_t)&p->value < (intptr_t)&cm_TxStates_tbl[0x8000].value; p++) {
     if (p->value != 0) {
       if (p->kind == 1)
         p->ref = gm_FindChar(p->value);
@@ -1106,11 +1106,11 @@ int ls_WriteHistory(VFSFILE *f) {
 }
 #define LS_MSG_INDEX(p, table)                                                 \
   ((p) != 0 ? ((char *)(p) - (char *)(table)) / sizeof(G17MSG) : -1)
-/* 0x51c560, writes cm's message queues: the 0x2000 records of cm_RecvPool and then the 0x8000 of cm_SendRing (each
+/* 0x51c560, writes cm's message queues: the 0x2000 records of cm_RxPoolArr and then the 0x8000 of cm_SendRing (each
    a copy of the 0x99-byte G17MSG with its prev / next pointers turned into record indices of its own table, -1 for
-   none), after the first the heads cm_RecvQueue and cm_RecvFree, after the second cm_SendQueue (as indices too),
-   then cm_LastSeq, the 0x8000 send states cm_SendStates (10 bytes each), the group bounds cm_GroupFirstSeq /
-   cm_GroupEndSeq and the three ids cm_LastCharId / cm_LastBuildingId / cm_LastObjectId. Returns 1, 0 when a write
+   none), after the first the heads cm_FifoRecv and cm_FreeRecv, after the second cm_SendFifo_ptr (as indices too),
+   then cm_TailSeqNo, the 0x8000 send states cm_TxStates_tbl (10 bytes each), the group bounds cm_FirstSeqGroup /
+   cm_GroupEndSeqNo and the three ids cm_LastCharId / cm_LastBuildingId / cm_LastObjectId. Returns 1, 0 when a write
    fails. The reader is 0x520310. */
 
 int ls_WriteMessageQueues(VFSFILE *f) {
@@ -1119,16 +1119,16 @@ int ls_WriteMessageQueues(VFSFILE *f) {
   int i;
 
   for (i = 0; i < 0x2000; i++) {
-    m = cm_RecvPool[i];
-    idx = LS_MSG_INDEX(cm_RecvPool[i].prev, cm_RecvPool);
+    m = cm_RxPoolArr[i];
+    idx = LS_MSG_INDEX(cm_RxPoolArr[i].prev, cm_RxPoolArr);
     m.prevIdx = idx;
-    idx = LS_MSG_INDEX(cm_RecvPool[i].next, cm_RecvPool);
+    idx = LS_MSG_INDEX(cm_RxPoolArr[i].next, cm_RxPoolArr);
     m.nextIdx = idx;
     LS_W(&m, sizeof(G17MSG))
   }
-  idx = LS_MSG_INDEX(cm_RecvQueue, cm_RecvPool);
+  idx = LS_MSG_INDEX(cm_FifoRecv, cm_RxPoolArr);
   LS_W(&idx, 4)
-  idx = LS_MSG_INDEX(cm_RecvFree, cm_RecvPool);
+  idx = LS_MSG_INDEX(cm_FreeRecv, cm_RxPoolArr);
   LS_W(&idx, 4)
   for (i = 0; i < 0x8000; i++) {
     m = cm_SendRing[i];
@@ -1138,13 +1138,13 @@ int ls_WriteMessageQueues(VFSFILE *f) {
     m.nextIdx = idx;
     LS_W(&m, sizeof(G17MSG))
   }
-  idx = LS_MSG_INDEX(cm_SendQueue, cm_SendRing);
+  idx = LS_MSG_INDEX(cm_SendFifo_ptr, cm_SendRing);
   LS_W(&idx, 4)
-  LS_W(&cm_LastSeq, 4)
+  LS_W(&cm_TailSeqNo, 4)
   for (i = 0; i < 0x8000; i++)
-    LS_W(&cm_SendStates[i], sizeof(G17STAT))
-  LS_W(&cm_GroupFirstSeq, 4)
-  LS_W(&cm_GroupEndSeq, 4)
+    LS_W(&cm_TxStates_tbl[i], sizeof(G17STAT))
+  LS_W(&cm_FirstSeqGroup, 4)
+  LS_W(&cm_GroupEndSeqNo, 4)
   LS_W(&cm_LastCharId, 4)
   LS_W(&cm_LastBuildingId, 4)
   LS_W(&cm_LastObjectId, 4)
@@ -2282,19 +2282,19 @@ int ls_ReadMessageQueues(VFSFILE *f) {
   int i, n;
 
   for (i = 0; i < 0x2000; i++) {
-    LS_R(&cm_RecvPool[i], sizeof(G17MSG))
-    LS_MSG_SET(cm_RecvPool[i].prev, cm_RecvPool[i].prevIdx, cm_RecvPool)
-    LS_MSG_SET(cm_RecvPool[i].next, cm_RecvPool[i].nextIdx, cm_RecvPool)
+    LS_R(&cm_RxPoolArr[i], sizeof(G17MSG))
+    LS_MSG_SET(cm_RxPoolArr[i].prev, cm_RxPoolArr[i].prevIdx, cm_RxPoolArr)
+    LS_MSG_SET(cm_RxPoolArr[i].next, cm_RxPoolArr[i].nextIdx, cm_RxPoolArr)
   }
   LS_R(&n, 4)
-  LS_MSG_SET(cm_RecvQueue, n, cm_RecvPool)
+  LS_MSG_SET(cm_FifoRecv, n, cm_RxPoolArr)
   LS_R(&n, 4)
-  LS_MSG_SET(cm_RecvFree, n, cm_RecvPool)
+  LS_MSG_SET(cm_FreeRecv, n, cm_RxPoolArr)
   n = ls_Version >= 0x1003c ? 0x8000 : 0x2000;
   for (i = 0; i < 0x8000; i++) {
-    cm_SendStates[i].value = 0;
-    cm_SendStates[i].idx = -1;
-    cm_SendStates[i].state = 1;
+    cm_TxStates_tbl[i].value = 0;
+    cm_TxStates_tbl[i].idx = -1;
+    cm_TxStates_tbl[i].state = 1;
   }
   for (i = 0; i < n; i++) {
     LS_R(&cm_SendRing[i], sizeof(G17MSG))
@@ -2302,13 +2302,13 @@ int ls_ReadMessageQueues(VFSFILE *f) {
     LS_MSG_SET(cm_SendRing[i].next, cm_SendRing[i].nextIdx, cm_SendRing)
   }
   LS_R(&n, 4)
-  LS_MSG_SET(cm_SendQueue, n, cm_SendRing)
-  LS_R(&cm_LastSeq, 4)
+  LS_MSG_SET(cm_SendFifo_ptr, n, cm_SendRing)
+  LS_R(&cm_TailSeqNo, 4)
   n = ls_Version >= 0x1003c ? 0x8000 : 0x2000;
   for (i = 0; i < n; i++)
-    LS_R(&cm_SendStates[i], sizeof(G17STAT))
-  LS_R(&cm_GroupFirstSeq, 4)
-  LS_R(&cm_GroupEndSeq, 4)
+    LS_R(&cm_TxStates_tbl[i], sizeof(G17STAT))
+  LS_R(&cm_FirstSeqGroup, 4)
+  LS_R(&cm_GroupEndSeqNo, 4)
   cm_LastCharId = 0;
   LS_R(&cm_LastCharId, 4)
   LS_R(&cm_LastBuildingId, 4)
@@ -2335,7 +2335,7 @@ int ls_ReadEnvironment(VFSFILE *f) {
     return 1;
   return 0;
 }
-/* 0x5206b0, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Events in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_RunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecs and the values of cm_SendStates by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
+/* 0x5206b0, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Events in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_RunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecs and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
 
 int ls_FixupAfterLoad(void) {
   int i, saved, v;
@@ -2453,21 +2453,21 @@ int ls_FixupAfterLoad(void) {
       gm_CarryRecs[i].ref = he_FindEvent(1, 1, gm_CarryRecs[i].refId);
   }
   for (i = 0; i < 0x8000; i++) {
-    if (cm_SendStates[i].value != 0) {
-      if (cm_SendStates[i].kind == 1)
-        cm_SendStates[i].ref = gm_FindChar(cm_SendStates[i].value);
-      if (cm_SendStates[i].kind == 3)
-        cm_SendStates[i].ref = gm_FindObjectInst(cm_SendStates[i].value);
-      if (cm_SendStates[i].kind == 2)
-        cm_SendStates[i].ref = gm_FindBuildingById(cm_SendStates[i].value);
-      if (cm_SendStates[i].kind == 9)
-        cm_SendStates[i].ref = cm_PartyById(cm_SendStates[i].value);
+    if (cm_TxStates_tbl[i].value != 0) {
+      if (cm_TxStates_tbl[i].kind == 1)
+        cm_TxStates_tbl[i].ref = gm_FindChar(cm_TxStates_tbl[i].value);
+      if (cm_TxStates_tbl[i].kind == 3)
+        cm_TxStates_tbl[i].ref = gm_FindObjectInst(cm_TxStates_tbl[i].value);
+      if (cm_TxStates_tbl[i].kind == 2)
+        cm_TxStates_tbl[i].ref = gm_FindBuildingById(cm_TxStates_tbl[i].value);
+      if (cm_TxStates_tbl[i].kind == 9)
+        cm_TxStates_tbl[i].ref = cm_PartyById(cm_TxStates_tbl[i].value);
     }
   }
   gm_ResetStock();
   return 1;
 }
-/* 0x520a30, sends the save game file `name` to the other players: opens it "rbn" (vfs_Tfopen), takes its length (vfs_ftell, rounded up to a multiple of 0x80), reads it into a mem_Alloc'd "ls_SendGame" buffer (vfs_fread) and hands it out in blocks of 0x80 bytes (cm_SendLoadBlock, the size first in cm_SendLoadSize; a Sleep(15) after every 16th block; the network pumps sv_PumpMessages / sv_PumpNet between), then waits until nothing is queued in cm_SendQueue. Closes the file and frees the buffer. Returns 1, 0 when the file or the buffer fails */
+/* 0x520a30, sends the save game file `name` to the other players: opens it "rbn" (vfs_Tfopen), takes its length (vfs_ftell, rounded up to a multiple of 0x80), reads it into a mem_Alloc'd "ls_SendGame" buffer (vfs_fread) and hands it out in blocks of 0x80 bytes (cm_SendLoadBlock, the size first in cm_SendLoadSize; a Sleep(15) after every 16th block; the network pumps sv_PumpMessages / sv_PumpNet between), then waits until nothing is queued in cm_SendFifo_ptr. Closes the file and frees the buffer. Returns 1, 0 when the file or the buffer fails */
 
 int ls_SendGame(char *name) {
   VFSFILE *fh;
@@ -2504,7 +2504,7 @@ int ls_SendGame(char *name) {
     sv_PumpMessages();
     sv_PumpNet();
   }
-  while (cm_SendQueue != 0) {
+  while (cm_SendFifo_ptr != 0) {
     sv_PumpMessages();
     sv_PumpNet();
   }
@@ -2513,7 +2513,7 @@ int ls_SendGame(char *name) {
   return 1;
 }
 /* 0x520b80, takes the save game that arrived over the network: waits (pumping messages and the network) until
-   cm_LoadBuf holds all cm_LoadSize bytes, opens it as a memory file, reads its header and, only for a network start
+   cm_LoadBuf holds all cm_dwLoadSize bytes, opens it as a memory file, reads its header and, only for a network start
    (header flag bit 1) of a version up to 0x1005a, the globals as ls_LoadGame does (the id counters, the clock and
    its copy ai_TimeCopy, the own player and its character, the counters, the update block, the party / crime ids
    by version), then the objects, buildings, player records and characters (the characters of kind 6 become kind
@@ -2525,11 +2525,11 @@ int ls_ReceiveGame(void) {
   LSHDR hdr;
   int i;
 
-  while (cm_LoadBuf == 0 || cm_LoadReceived < cm_LoadSize) {
+  while (cm_LoadBuf == 0 || cm_LoadReceived < cm_dwLoadSize) {
     sv_PumpMessages();
     sv_PumpNet();
   }
-  h = vfs_MemOpen(cm_LoadBuf, cm_LoadSize, "rb");
+  h = vfs_MemOpen(cm_LoadBuf, cm_dwLoadSize, "rb");
   if (h == 0) {
     mem_Free(cm_LoadBuf);
     cm_LoadBuf = 0;

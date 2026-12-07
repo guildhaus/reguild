@@ -69,33 +69,33 @@ typedef char ai_AssertG17MSG[sizeof(G17MSG) == 0x99 ? 1 : -1];
 typedef struct
     CMSPLITBUF { /* the long message cm_SplitMsg (cm_SetLongMsg fills it, cm_QueueSplit sends
                     it as parts of type 7): the whole length, then its bytes */
-  unsigned short len;        /* 0x00, cm_SplitMsgLen - 2 */
+  unsigned short len;        /* 0x00, cm_SplitLenMsg - 2 */
   unsigned char data[0x3fe]; /* 0x02 */
 } CMSPLITBUF;
 
-extern G17MSG cm_RecvPool[0x2000]; /* 0x9367e0, the free receive records */
-extern int cm_NextNetStep;         /* 0xa687e4, d3_Time of the start */
+extern G17MSG cm_RxPoolArr[0x2000]; /* 0x9367e0, the free receive records */
+extern int cm_nStepNextNet;         /* 0xa687e4, d3_Time of the start */
 extern CMSPLITBUF
-    cm_SplitMsg; /* 0xa68800, a long message to split (cm_SplitMsgLen bytes) */
-extern G17MSG *cm_RecvFree;         /* 0xa68c00, the free list */
-extern unsigned int cm_GroupEndSeq; /* 0xa68c04 */
-extern int cm_FieldBlockLen;    /* 0xa68c08, bytes used in cm_FieldBlock.buf */
-extern G17FIELDS cm_FieldBlock; /* 0xa68c20 */
+    cm_SplitMsg; /* 0xa68800, a long message to split (cm_SplitLenMsg bytes) */
+extern G17MSG *cm_FreeRecv;         /* 0xa68c00, the free list */
+extern unsigned int cm_GroupEndSeqNo; /* 0xa68c04 */
+extern int cm_FldBlockLength;    /* 0xa68c08, bytes used in cm_stFieldBlock.buf */
+extern G17FIELDS cm_stFieldBlock; /* 0xa68c20 */
 extern G17FIELDS ai_NeedBlock;  /* 0xa68ca0 */
-extern int ai_NeedBlockLen;     /* 0xa68d20, bytes used in ai_NeedBlock.buf */
-extern G17MSG *cm_RecvQueue;    /* 0xa68d24, the received messages */
+extern int ai_BlockNeedLength;     /* 0xa68d20, bytes used in ai_NeedBlock.buf */
+extern G17MSG *cm_FifoRecv;    /* 0xa68d24, the received messages */
 extern char *
     cm_FieldObject; /* 0xa68d2c, the object of the field block (fields are offsets into it) */
-extern int cm_SplitMsgLen;              /* 0xa68d30, length of cm_SplitMsg */
-extern struct AICHAR *ai_NeedBlockChar; /* 0xa68d34 */
-extern unsigned char cm_LongMsg[];      /* 0xa68d40, a joined long message */
+extern int cm_SplitLenMsg;              /* 0xa68d30, length of cm_SplitMsg */
+extern struct AICHAR *ai_CharacterNeedBlock; /* 0xa68d34 */
+extern unsigned char cm_LongMessage_arr[];      /* 0xa68d40, a joined long message */
 extern G17MSG cm_SendRing[0x8000];      /* 0xa69140, the send ring */
-extern G17STAT cm_SendStates[0x8000];   /* 0xf31160 */
-extern G17MSG *cm_SendQueue;            /* 0xf81160, the messages to send */
-extern unsigned int cm_LongMsgLen;      /* 0xf81164, length of cm_LongMsg */
-extern int cm_LastSeq;                  /* 0xf81168, the last sequence number */
+extern G17STAT cm_TxStates_tbl[0x8000];   /* 0xf31160 */
+extern G17MSG *cm_SendFifo_ptr;            /* 0xf81160, the messages to send */
+extern unsigned int cm_LongMsgLenVar;      /* 0xf81164, length of cm_LongMessage_arr */
+extern int cm_TailSeqNo;                  /* 0xf81168, the last sequence number */
 extern G17MSG cm_RecvMsg;             /* 0xf81180, the message being received */
-extern unsigned int cm_GroupFirstSeq; /* 0xf8121c */
+extern unsigned int cm_FirstSeqGroup; /* 0xf8121c */
 extern unsigned int cm_SpeedLevel;    /* 0x60bd84, = 2 (0..4) */
 extern int cm_LastCharId;             /* 0x60bd88, = -1 */
 extern int cm_LastBuildingId;         /* 0x60bd8c, = -1 */
@@ -105,7 +105,7 @@ extern int (*cm_Handlers[0x6a])(
     G17MSG *m, G17STAT *s); /* 0x60bd98, the handler of each message type */
 extern int (*cm_Checks[0x6a])(
     G17MSG *m); /* 0x60bf40, the check of each type (groups 5..6) */
-extern unsigned int cm_LastRequCount; /* 0xa68d1c, "cm_LastRequCount" */
+extern unsigned int cm_LastReqCount; /* 0xa68d1c, "cm_LastRequCount" */
 extern int cm_LastSyncCount;          /* 0xa687e0, "cm_LastSyncCount" (net.h) */
 extern int ai_GameOver;               /* 0x6f259c */
 extern float ai_DifficultyValue;      /* 0x5fef04 */
@@ -206,7 +206,7 @@ float gm_ItemPrice(int item, unsigned char n);    /* 0x5087f0 */
 struct AIBLD *gm_ObjectBuilding(struct AIOBJ *o); /* 0x50a0f0 */
 void util_Seed(unsigned int seed);                /* 0x42ec90, tr.c */
 extern int cm_NetFlags;                           /* 0x6f2594, flags */
-extern unsigned cm_LoadSize;     /* 0xa68d28, size of the load buffer */
+extern unsigned cm_dwLoadSize;     /* 0xa68d28, size of the load buffer */
 extern char *cm_LoadBuf;         /* 0xf31140, the load buffer ("cm_LoadBuf") */
 extern unsigned cm_LoadReceived; /* 0xf81220, bytes in it */
 extern struct AICHAR *ai_PlayerChar; /* 0x6f1bf8, the player's character */

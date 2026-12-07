@@ -83,8 +83,8 @@ extern int he_QuickTop;   /* 0x6f2620 */
 extern int he_EventCount; /* 0x7585e4 */
 #ifndef DATA_VIEWS_H
 #endif
-extern unsigned cm_LoadSize;     /* 0xa68d28 */
-extern int cm_LastSeq;           /* 0xf81168 */
+extern unsigned cm_dwLoadSize;     /* 0xa68d28 */
+extern int cm_TailSeqNo;           /* 0xf81168 */
 extern unsigned cm_LoadReceived; /* 0xf81220 */
 
 #endif
