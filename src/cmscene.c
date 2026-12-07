@@ -6,9 +6,10 @@
    function is bounded only: after cm_FightLoop 0x4d88c0 (the last user of the fight strings), at or before
    cm_DrawFightTime; cm_FightMember / cm_ClearSceneChars (0x4d8b10 / 0x4d8b30, no strings or .data) stay with
    cm_FightLoop (now cmorders; bprobe at all three points: only cm_RunBirth, a draft, changes).
-   Open: data: 0x60d38c / 0x60d3a0 (cm_RunAuction's "handwerker3_MANN" / "buerger2_MANN") are the original's
-   string literals in cm's data block: the code inline-copies from them, and naming them as arrays makes VC6
-   copy byte-wise (cm_RunAuction shape -> draft), so they stay gap bytes.
+   0x60d38c / 0x60d3a0 (cm_RunAuction's "handwerker3_MANN" / "buerger2_MANN") are string literals of a removed
+   function between cm_DrawFightTime and cm_RunCouncilSession (cm_RandomCitizenModel); its two literals and its own
+   symbol shift the front end's symbol count for every later function by 3, which flips cm_RunCouncilSession /
+   cm_RunTrial (s16); "rt.h" in the head region (cmscene calls rt's functions) brings the count back (s19).
    unit 0x004d8b50..0x004e58e0; boundaries in decl/text.dcl */
 #include "d2_types.h"
 #include "txt_views.h"
@@ -87,6 +88,7 @@ extern GAPDATA full_data_602568[];
 #include "gv.h"
 #include "poker.h"
 #include "gfx.h"
+#include "rt.h"
 /* clang-format off */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */
@@ -246,6 +248,18 @@ void cm_TallyStack(int a, int b, int c) {
     d2_WinOpenPic((cm_TallyAbstain * 5 + 0x28) * 2, 0x2f, 0x4df, d2_LastWindow);
     cm_TallyAbstain++;
   }
+}
+/* unlinked, removed by /OPT:REF: the first user of "handwerker3_MANN" and "buerger2_MANN" (cmscene's strings
+   right after cm_DrawFightTime's "%2i : %2i : %3i ms", before cm_RunCouncilSession's "cutscenes\sitzungen\.."; their
+   only surviving user is cm_RunAuction, which picks the same models for its unnamed bidders): the model name of a
+   scene extra into buf (k < 0: drawn). The body is ours */
+void cm_RandomCitizenModel(char *buf, int k) {
+  if (k < 0)
+    k = cm_Random(2);
+  if (k == 1)
+    strcpy(buf, "buerger2_MANN");
+  else
+    strcpy(buf, "handwerker3_MANN");
 }
 /* 0x4d8e20, plays a council session (the run function of scene kind 1; a: its party record, saved on entry and put back at
    the end). For each of the six columns of offices (6 .. 1: the sittings Wohnsitz, Kirche, Rat, Diebe, Wache, Zunft) it takes
