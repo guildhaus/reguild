@@ -934,7 +934,7 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
 - **Still different after the splits**: three ICF survivors (`dcp layout icf`: sv_ReturnZero's group keeps
   ai_BuyObjectApExec, ai_AlwaysTrue's keeps ai_UseGoodNoEffect, d3io_NoopCallback's keeps another); the survivor is
   LINK's unstable qsort over all code COMDATs, a function of the whole array, not of one boundary.
-- **Commons renamed into C1's bucket order (user decision, s17)**: 345 names in 57 of the 58 groups, so that inside
+- **Commons renamed into C1's bucket order (user decision, s17)**: 370 names in 57 of the 58 groups, so that inside
   every group the names' C1 buckets ascend in the original's address order (`dcp data commons`: renames 360 -> 25,
   gaps 0, moved 0). Method: per group a DP over strictly ascending buckets; per common the candidates are its own
   name (cost 0) and sense-keeping variants (one or two synonyms from a curated table, word order, role words
