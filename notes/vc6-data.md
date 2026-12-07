@@ -1101,3 +1101,37 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   literal's address, +4: 20) and d3sndw_Update's zero operand (3). Units touched in s19/s20: d3_snd, cmscene, lc,
   ch, chc, he_c, udp, and the units of the sv rename (cm, cmfight, cmorders, cmscene, crimewin, f3init, f3snd,
   he*, lc, lcdom, ls, main, sndclick, sv, svgrave, svtip) for the later tie-break pass.
+
+### Whole-exe: s21 (tie-breaks)
+
+- **Goal**: the functions dcp counted byte only through G.tiebreak (a sweep record "byte under k unused typedefs")
+  or below byte by a tie-break, byte in the BUILT object under a real declaration set per unit. Lever everywhere:
+  extra `#include`s after the unit's last include (no text, no typedef filler). Tools (scratch `s19w/tb/`):
+  `hs3.py UNIT FUNC [h1,h2|-]` (s19's hsweep plus the control `-`: one header after the last include, every
+  function of the unit compiled with the build's flags and compared with the image), `pos.py` (a header at every
+  head-include position), `k2.py UNIT FUNC LINE K1 K2` (k1 typedefs at the start, k2 before LINE, `EXTRA=n:text|..`
+  for extra lines: pairs / triples of headers), `use.py` (which of a header's names a unit uses), `../../calls.py
+  UNIT` (the units whose functions the unit calls and whether their header is included). Each compile ~0.2-1.5 s,
+  a whole header sweep 25-60 s.
+- **Choice rule**: of the headers that make every function of the unit byte, the one the unit calls into or uses
+  names of; s19's single-header leads were re-swept on today's tree (the s20 renames moved some).
+  | unit | functions | header(s) | why that one |
+  |---|---|---|---|
+  | main | main_RoundReport | rt.h | declares 25 names main calls (d2_OpenForm, d2_SetObjValue, d2_RadioAdd ..) |
+  | rt | rt_EditPointDialog | anm.h (31 headers work) | home of d3_PointToWorld / d3_GetHeightAt, which rt calls |
+  | d3_io_fl | d3_AddFLChunk | d3_int_io.h (48 work) | the sibling scene reader (bio_rd_c / bio_rd_v3); d3_fl.h works too but is the floor cache, not this FastLoad format |
+  | d3_anim | d3anim_CreatePath | d3_io_b.h (ai.h / am.h / cm_types.h also) | d3_LoadBinaryAnimStream, the reader of the D3ANIMDATA the cache keeps; d3anim_CreateMorphAnim stays at its text's 4 bytes (same bytes as before) |
+  | tutchap | ai_TutorialInitChapter2 / 3 | rt.h + evtc.h | single: only qnt.h (unused); rt.h (9 names used) alone leaves Chapter3 67; the pairs rt.h + every header: only evtc.h (d3_Time for the markers) |
+  | ai | ai_CalcMeisterWache / Diebe | lcmap.h + menu.h | single: only d3_int_io.h (no name used); pairs: amt.h + rt.h / d3s.h, menu.h + lcmap.h / lcdom.h / lcamt.h / mem.h / d3_io_t.h / d3_pose.h / d3_sky.h, f3gmt.h + mem.h / d3_int_io.h; none of the 12 headers of units ai calls (pairs, triples) |
+- **ai, measured shape of the requirement**: k typedefs at the start alone never give both (Wache byte at k = 1,
+  5..17, 29, 30, 62; Diebe never together with it). k1 at the start plus k2 before Diebe (line before its address
+  comment): every k1 of Wache's set has 4-6 k2 (k1 1: 11, 12, 38, 49..51; k1 5: 7, 8, 34, 45..47; k1 6..13: k1 + k2
+  = 39, 50..52). Forward declarations of functions already declared (`void ai_CalcMeisterDiebe(AICHAR *ch);`,
+  with or without the parameter name, or two in one) shift nothing. f3gmt.h, an EMPTY header (only its guard
+  macro), changes the codegen like one typedef (Wache byte, Diebe 3): the guard's `#define` / the include itself
+  seems to count (not isolated).
+- **tutchap, requirement**: k typedefs at the start: byte at k = 39, 40, 49 only (Chapter3 has 27 codegens).
+- **Result**: all eight functions byte in the built object (dcp grade experiment=byte, dist 0); .text 629 -> 516,
+  .data / .rdata / .rsrc 0, headers 334; ICF survivor_differs=0 after every unit (no code COMDAT changed: no
+  refit); commons gaps=0 moved=0. The 516: sv_HandleSelectionMouse (text), d3anim_CreateMorphAnim 4 (text), ""
+  literal's address 20, d3sndw_Update's zero operand 3.
