@@ -215,9 +215,8 @@ int ord_GetGridCell(struct D3VECTOR *p, int *x, int *y);
 
 float
     ord_RatingRate; /* 0x91aaf4, the change rate of the rating (ord_AdvanceRatingBase; ls.c saves it) */
-char ord_RatingBytes[16]; /* 0x91b460, 5 + 1 bytes */
-AITIME
-ord_StatisticsClock; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
+extern char ord_RatingBytes[16]; /* 0x91b460, ord.c's */
+extern AITIME ord_StatisticsClock; /* 0x91b470, ord.c's */
 
 /* 0x4f8890, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
 int ord_GetKindRecord(int i, ORDKIND *out) {

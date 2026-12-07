@@ -134,6 +134,9 @@ ord_Statistics; /* 0x91b4c0, the last statistics (ord_UpdateStatistics) */
 GMHEAD gm_OwnNameHeads
     [8]; /* 0x91ac40, the ring of the heads of characters with their own name (gm_CharNameRecord) */
 AIGRID ai_Grid[8][8]; /* 0x91ae60 */
+char ord_RatingBytes[16]; /* 0x91b460, 5 + 1 bytes (f3gm's ord_AdvanceRatingBase writes them) */
+AITIME
+ord_StatisticsClock; /* 0x91b470, the clock of the last rating step (ord_AdvanceRatingBase) */
 GMCHARSTATS
 gm_CharacterStatistics; /* 0x91b500, the character statistics (gm_CountCharacters fills them) */
 
