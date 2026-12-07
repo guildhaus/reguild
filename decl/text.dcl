@@ -209,7 +209,9 @@
 0x0053d430 boundary start by=tag tu=he -- rea 8cef7d5b: @boundary plausible; he.c -- the event bar ("Panel\Event_Leiste", the tag "he_": "he_AllocNone(): Invalid HE-Type : %i, von Spieler %s" 0x626680): the "HE" (history event?) windows, 16 slots of 12 bytes at 0x6faa80 (owner record, window id, panel handle), the module init table (0x53d4b0), the event messages with quick j...
 0x00568aa0 boundary end tu=he -- he's first object ends with 0x568310's strings ("Trainieren", "Heilen" up to 0x627e92); the plain table he_BuildingModels 0x627e98 after them starts the next object, whose strings begin with 0x568be0's "_NACHRICHTEN_HS_07" 0x628a28
 0x00568aa0 boundary start by=guess tu=he_b -- he's first object ends with 0x568310's strings ("Trainieren", "Heilen" up to 0x627e92); the plain table he_BuildingModels 0x627e98 after them starts the next object, whose strings begin with 0x568be0's "_NACHRICHTEN_HS_07" 0x628a28
-0x0056e400 boundary end tu=he_b -- he_secret starts here (dcp unit split)
+0x0056d220 boundary end tu=he_b -- he_recipe starts here (dcp unit split)
+0x0056d220 boundary start by=guess tu=he_recipe -- he_RegisterEventTypes95 registers the recipe research / train share / alchemist handlers after it; he_RegisterEventTypes03 closes the file before: one event-type file
+0x0056e400 boundary end tu=he_recipe -- he_secret starts here (dcp unit split)
 0x0056e400 boundary start by=guess tu=he_secret -- he_RegisterEventTypes99 registers the secret room / domizil handlers after it: one event-type file
 0x0056f980 boundary end tu=he_secret -- he_grave starts here (dcp unit split)
 0x0056f980 boundary start by=guess tu=he_grave -- he_RegisterEventTypes88 registers the haunting / decay / plunder / grave / meeting handlers after it: one event-type file
