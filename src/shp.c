@@ -81,22 +81,22 @@ int d2_SetColourFormat(int external, int paletteDepth) {
 
   if (external == 0)
     d2_MakeLightTable(0x30);
-  d2_PaletteDepth = paletteDepth;
-  d2_LightTableExternal = external;
+  d2_PalDepth = paletteDepth;
+  d2_LightTableExt = external;
   d2_ColourFormatSet = 1;
-  d2_HighBitMask = (unsigned short)((((1 << (7 - dd_RLoss)) - 1) << dd_RShift) |
+  d2_wMaskBitHigh = (unsigned short)((((1 << (7 - dd_RLoss)) - 1) << dd_RShift) |
                                     (((1 << (7 - dd_GLoss)) - 1) << dd_GShift) |
                                     (((1 << (7 - dd_BLoss)) - 1) << dd_BShift));
-  d2_HighBitMask32 = d2_HighBitMask | (d2_HighBitMask << 16);
-  sprintf(buf, "HighBitMask:%i rShift:%i gShift:%i bShift:%i", d2_HighBitMask,
+  d2_dwHighBitMask32 = d2_wMaskBitHigh | (d2_wMaskBitHigh << 16);
+  sprintf(buf, "HighBitMask:%i rShift:%i gShift:%i bShift:%i", d2_wMaskBitHigh,
           dd_RShift, dd_GShift, dd_BShift);
   return 1;
 }
-/* 0x479ee0, frees the light table at shutdown unless it is external (d2_LightTableExternal); clears the
+/* 0x479ee0, frees the light table at shutdown unless it is external (d2_LightTableExt); clears the
    handle */
 
 void d2_FreeLightTable(void) {
-  if (d2_LightTableExternal == 0 && d2_ShpLightTable != 0) {
+  if (d2_LightTableExt == 0 && d2_ShpLightTable != 0) {
     mem_Free(d2_ShpLightTable);
     d2_ShpLightTable = 0;
   }
@@ -573,26 +573,26 @@ D2SHP *d2_GrabShape8Runs(int x, int y, int w, int h, unsigned char *src,
   for (i = 0; i < h; i++) {
     for (j = w; j > 0; j--) {
       t = src[i] * 4;
-      if (d2_Palette[0][t] == d2_TransparentColour.r &&
-          d2_Palette[0][t + 1] == (unsigned char)d2_TransparentColour.gb &&
-          d2_Palette[0][t + 2] == (unsigned char)(d2_TransparentColour.gb >> 8))
+      if (d2_PaletteBuf[0][t] == d2_TransparentColour.r &&
+          d2_PaletteBuf[0][t + 1] == (unsigned char)d2_TransparentColour.gb &&
+          d2_PaletteBuf[0][t + 2] == (unsigned char)(d2_TransparentColour.gb >> 8))
         src[i] = 0;
     }
   }
   for (i = 0; i < h; i++) {
     for (j = 0; j < w; j++) {
       c = src[(i + y) * pitch + x + j];
-      if (d2_Palette[c][0] == d2_StartMarkerColour.r &&
-          d2_Palette[c][1] == (unsigned char)d2_StartMarkerColour.gb &&
-          d2_Palette[c][2] ==
+      if (d2_PaletteBuf[c][0] == d2_StartMarkerColour.r &&
+          d2_PaletteBuf[c][1] == (unsigned char)d2_StartMarkerColour.gb &&
+          d2_PaletteBuf[c][2] ==
               (unsigned char)(d2_StartMarkerColour.gb >> 8)) {
         minx = j;
         miny = i;
         src[(i + y) * pitch + x + j] = 0;
       }
-      if (d2_Palette[c][0] == d2_EndMarkerColour.r &&
-          d2_Palette[c][1] == (unsigned char)d2_EndMarkerColour.gb &&
-          d2_Palette[c][2] == (unsigned char)(d2_EndMarkerColour.gb >> 8)) {
+      if (d2_PaletteBuf[c][0] == d2_EndMarkerColour.r &&
+          d2_PaletteBuf[c][1] == (unsigned char)d2_EndMarkerColour.gb &&
+          d2_PaletteBuf[c][2] == (unsigned char)(d2_EndMarkerColour.gb >> 8)) {
         maxx = j;
         maxy = i;
         src[(i + y) * pitch + x + j] = 0;
@@ -915,7 +915,7 @@ void d2_ShpBlit16HalfDark(unsigned int x, unsigned int y, D2SURF *surf,
 }
 /* 0x47ba60, draws a 16 bit shape made of plain rows (nruns == -1) onto a surface, clipped to the ClipLeft /
    ClipRight / ClipTop / ClipBottom rectangle: mode 0 copies the non-zero pixels, mode 2 halves them through
-   d2_HighBitMask, mode 3 maps them through d2_ShpLightTable; d2_ShpW / d2_ShpH are set to the shape size. */
+   d2_wMaskBitHigh, mode 3 maps them through d2_ShpLightTable; d2_ShpW / d2_ShpH are set to the shape size. */
 void d2_ShpBlit16Rows(int x, int y, D2SURF *surf, D2SHP *s) {
   int h, n;
   int clipped, skipl, skipr, rows, vis;
@@ -982,7 +982,7 @@ void d2_ShpBlit16Rows(int x, int y, D2SURF *surf, D2SHP *s) {
       for (; h > 0; h--) {
         for (n = vis; n > 0; n--) {
           if (*p != 0)
-            *d = *d >> 1 & d2_HighBitMask;
+            *d = *d >> 1 & d2_wMaskBitHigh;
           d++;
           p++;
         }
@@ -1018,7 +1018,7 @@ void d2_ShpBlit16Rows(int x, int y, D2SURF *surf, D2SHP *s) {
       p = p + skipl;
       for (n = vis; n > 0; n--) {
         if (*p != 0)
-          *d = *d >> 1 & d2_HighBitMask;
+          *d = *d >> 1 & d2_wMaskBitHigh;
         d++;
         p++;
       }
@@ -1058,9 +1058,9 @@ int d2_ShpBlit(int x, int y, D2SURF *surf, D2SHP *s) {
          "%dx%d bpp=%d pitch=%d clip %d,%d-%d,%d lte=%d\n",
          GetTickCount(), s->w, s->h, x, y, s->type, s->mode, s->nruns, s->size,
          surf->w, surf->h, surf->bpp, surf->pitch, d2_ClipLeft, d2_ClipTop,
-         d2_ClipRight, d2_ClipBottom, d2_LightTableExternal));
+         d2_ClipRight, d2_ClipBottom, d2_LightTableExt));
 #endif
-  if (d2_LightTableExternal == 0) {
+  if (d2_LightTableExt == 0) {
     if (s->nruns != -1) {
       w = s->w; /* the local keeps the original's register layout (w in edx) */
       if (x <= d2_ClipRight && w + x >= d2_ClipLeft) {
@@ -1071,7 +1071,7 @@ int d2_ShpBlit(int x, int y, D2SURF *surf, D2SHP *s) {
         d2_SurfPitch = surf->pitch;
         switch (s->type) {
         case 0:
-          if (d2_PaletteDepth == 0) {
+          if (d2_PalDepth == 0) {
             d2_ShpBlit8(x, y, surf->bits, s);
             return 1;
           }
@@ -1136,7 +1136,7 @@ D2SHP *d2_ShpConvert8To16(D2SHP *s) {
   srccnt = (unsigned int *)(s + 1);
   dst = (unsigned int *)(r + 1);
   for (i = 0; i < 256; i++)
-    pal[i] = dd_RGB(d2_Palette[i][0], d2_Palette[i][1], d2_Palette[i][2]);
+    pal[i] = dd_RGB(d2_PaletteBuf[i][0], d2_PaletteBuf[i][1], d2_PaletteBuf[i][2]);
   for (i = 0; i < s->h; i++) {
     *dst = *srccnt;
     lines[i] = (char *)dst - (char *)r;
@@ -1149,7 +1149,7 @@ D2SHP *d2_ShpConvert8To16(D2SHP *s) {
         for (k = 0; k < src[1]; k++) {
           buf[k] = pal[((unsigned char *)src)[k + 8]];
           if (s->mode == 1)
-            buf[k] = buf[k] >> 1 & d2_HighBitMask;
+            buf[k] = buf[k] >> 1 & d2_wMaskBitHigh;
         }
         memcpy(dstcnt + 2, buf, src[1] * 2);
         r->nruns++;
@@ -1212,7 +1212,7 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
             if (c == 0)
               buf[k] = dd_RGB(5, 5, 5);
             if (s->mode == 1)
-              buf[k] = buf[k] >> 1 & d2_HighBitMask;
+              buf[k] = buf[k] >> 1 & d2_wMaskBitHigh;
           }
           memcpy(dstcnt + 2, buf, src->n * 2);
           r->nruns++;
@@ -1262,7 +1262,7 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
         buf[j] = dd_RGB(pix[(s->w * i + j) * 3], pix[(s->w * i + j) * 3 + 1],
                         pix[(s->w * i + j) * 3 + 2]);
         if (s->mode == 1)
-          buf[j] = buf[j] >> 1 & d2_HighBitMask;
+          buf[j] = buf[j] >> 1 & d2_wMaskBitHigh;
       }
       memcpy(dst, buf, s->w * 2);
       dst = (unsigned int *)((char *)dst + s->w * 2);
@@ -1387,7 +1387,7 @@ int d2_BankAppendShape(D2SHP *s, D2BANK *bank) {
     bank->version = 1;
     bank->kind = s->type;
     if (bank->kind == 0)
-      d2_BankSetPalette(bank, d2_Palette);
+      d2_BankSetPalette(bank, d2_PaletteBuf);
   }
   if (bank->kind != s->type)
     return 0;
@@ -1431,7 +1431,7 @@ int d2_DrawShapeHalfDark(int x, int y, D2SURF *surf, D2BANK *bank, char i) {
     return 0;
   }
   s = (D2SHP *)((char *)bank + bank->offs[(unsigned char)i]);
-  if (d2_LightTableExternal == 0) {
+  if (d2_LightTableExt == 0) {
     old = d2_SurfPitch;
     d2_SurfPitch = surf->pitch;
     switch (s->type) {
@@ -1464,7 +1464,7 @@ int d2_DrawShapeScaled(int x, int y, D2SURF *surf, D2BANK *bank, char i,
     return 0;
   }
   s = (D2SHP *)((char *)bank + bank->offs[(unsigned char)i]);
-  if (d2_LightTableExternal == 0) {
+  if (d2_LightTableExt == 0) {
     old = d2_SurfPitch;
     d2_SurfPitch = surf->pitch;
     switch (s->type) {
@@ -1515,7 +1515,7 @@ int d2_DrawShapeMode2(int x, int y, D2SURF *surf, D2BANK *bank,
 void d2_SetMode5Colour(unsigned char r, unsigned char g, unsigned char b) {
   unsigned int c = dd_RGB(r, g, b);
 
-  d2_Mode5Colour = c << 16 | c;
+  d2_Mode5Color = c << 16 | c;
 }
 /* 0x47ca40, draws shape i of a bank in mode 5 (one colour) */
 
@@ -1704,9 +1704,9 @@ void d2_FillRect(int x, int y, int w, int h, D2SURF *surf) {
 
 void d2_SetBlitParams(void *dst, void *src, void *mask, short w, short h,
                       short n) {
-  d2_BlitH = (unsigned short)h;
+  d2_BlitHeight = (unsigned short)h;
   d2_BlitW = (unsigned short)w;
-  d2_BlitN = (unsigned char)n;
+  shp_NBlit = (unsigned char)n;
 }
 /* 0x47cf00, draws a 16 bit shape, clipped at top and bottom only */
 
@@ -1748,7 +1748,7 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
               mov dword ptr d2_ShpRowGap,ebp
               xor ebx,ebx
               mov bx,word ptr [esi+0xa]
-              mov dword ptr d2_ShpRows,ebx
+              mov dword ptr shp_ShpRows,ebx
               mov dword ptr d2_ShpDataOfs,0x32
               add edi,eax
               mov ebx,edx
@@ -1760,7 +1760,7 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
               add eax,dword ptr [esi+0x2a]
               mov edx,dword ptr [eax+ecx*4]
               mov dword ptr d2_ShpDataOfs,edx
-              sub dword ptr d2_ShpRows,ecx
+              sub dword ptr shp_ShpRows,ecx
               mov ebx,dword ptr d2_ClipTop
   LclipY_afterTop:
               mov ecx,dword ptr d2_ClipBottom
@@ -1769,15 +1769,15 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
               add ax,word ptr [esi+0xa]
               sub eax,ecx
               jle LclipY_afterBottom
-              sub dword ptr d2_ShpRows,eax
-              cmp dword ptr d2_ShpRows,0x0
+              sub dword ptr shp_ShpRows,eax
+              cmp dword ptr shp_ShpRows,0x0
               jle LclipY_done
   LclipY_afterBottom:
               mov eax,d2_SurfPitch
               shl eax,1
               mul ebx
               add edi,eax
-              mov ebx,dword ptr d2_ShpRows
+              mov ebx,dword ptr shp_ShpRows
               cmp ebx,0x0
               je LclipY_done
               mov ax,word ptr [esi+0x6]
@@ -1950,7 +1950,7 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
               jae LclipY_mode2_oddDone
               mov bp,word ptr [edi]
               shr bp,1
-              and bp,word ptr d2_HighBitMask
+              and bp,word ptr d2_wMaskBitHigh
               mov word ptr [edi],bp
               add edi,0x2
   LclipY_mode2_oddDone:
@@ -1960,7 +1960,7 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
   LclipY_mode2_pair:
               mov ebp,dword ptr [edi]
               shr ebp,1
-              and ebp,dword ptr d2_HighBitMask32
+              and ebp,dword ptr d2_dwHighBitMask32
               mov dword ptr [edi],ebp
               add edi,0x4
               dec ecx
@@ -1977,7 +1977,7 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
               jmp LclipY_done
   LclipY_mode5_entry:
               xor ebp,ebp
-              mov ebp,dword ptr d2_Mode5Colour
+              mov ebp,dword ptr d2_Mode5Color
   LclipY_mode5_row:
               mov edx,dword ptr [esi]
               add esi,0x4
@@ -2050,8 +2050,8 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               mov ecx,s
               mov edi,ebx
               mov esi,ecx
-              mov d2_ShpX,eax
-              mov dword ptr d2_ShpY,edx
+              mov d2_ShpXVal,eax
+              mov dword ptr d2_ShpYVal,edx
               mov d2_ShpRowX,eax
               shl eax,1
               xor ecx,ecx
@@ -2069,7 +2069,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               mov dword ptr d2_ShpRowGap,ebp
               xor ebx,ebx
               mov bx,word ptr [esi+0xa]
-              mov dword ptr d2_ShpRows,ebx
+              mov dword ptr shp_ShpRows,ebx
               mov dword ptr d2_ShpDataOfs,0x32
               add edi,eax
               mov ebx,edx
@@ -2081,7 +2081,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               add eax,dword ptr [esi+0x2a]
               mov edx,dword ptr [eax+ecx*4]
               mov dword ptr d2_ShpDataOfs,edx
-              sub dword ptr d2_ShpRows,ecx
+              sub dword ptr shp_ShpRows,ecx
               mov ebx,dword ptr d2_ClipTop
   LclipXY_afterTop:
               mov ecx,dword ptr d2_ClipBottom
@@ -2090,15 +2090,15 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               add ax,word ptr [esi+0xa]
               sub eax,ecx
               jle LclipXY_afterBottom
-              sub dword ptr d2_ShpRows,eax
-              cmp dword ptr d2_ShpRows,0x0
+              sub dword ptr shp_ShpRows,eax
+              cmp dword ptr shp_ShpRows,0x0
               jle LclipXY_done
   LclipXY_afterBottom:
               mov eax,d2_SurfPitch
               shl eax,1
               mul ebx
               add edi,eax
-              mov ebx,dword ptr d2_ShpRows
+              mov ebx,dword ptr shp_ShpRows
               cmp ebx,0x0
               je LclipXY_done
               mov ax,word ptr [esi+0x6]
@@ -2151,24 +2151,24 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               add edi,dword ptr [esi]
               mov eax,dword ptr [esi]
               shr eax,1
-              add dword ptr d2_ShpX,eax
+              add dword ptr d2_ShpXVal,eax
               mov ecx,dword ptr [esi+0x4]
               add esi,0x8
               cmp ecx,0x0
               je LclipXY_mode0_nextRun
   LclipXY_mode0_pixel:
               mov eax,d2_ClipLeft
-              cmp dword ptr d2_ShpX,eax
+              cmp dword ptr d2_ShpXVal,eax
               jle LclipXY_mode0_pixelDone
               mov eax,d2_ClipRight
-              cmp dword ptr d2_ShpX,eax
+              cmp dword ptr d2_ShpXVal,eax
               jge LclipXY_mode0_pixelDone
               mov ax,word ptr [esi]
               mov word ptr [edi],ax
   LclipXY_mode0_pixelDone:
               add edi,0x2
               add esi,0x2
-              add dword ptr d2_ShpX,0x1
+              add dword ptr d2_ShpXVal,0x1
               dec ecx
               jne LclipXY_mode0_pixel
   LclipXY_mode0_nextRun:
@@ -2176,7 +2176,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               jne LclipXY_mode0_run
               add edi,ebp
               mov eax,d2_ShpRowX
-              mov d2_ShpX,eax
+              mov d2_ShpXVal,eax
               dec ebx
               jne LclipXY_mode0_row
               jmp LclipXY_done
@@ -2189,23 +2189,23 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               add edi,dword ptr [esi]
               mov ebp,dword ptr [esi]
               shr ebp,1
-              add dword ptr d2_ShpX,ebp
+              add dword ptr d2_ShpXVal,ebp
               mov ecx,dword ptr [esi+0x4]
               add esi,0x8
               cmp ecx,0x0
               je LclipXY_mode3_nextRun
   LclipXY_mode3_pixel:
               mov ebp,dword ptr d2_ClipLeft
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jle LclipXY_mode3_pixelDone
               mov ebp,dword ptr d2_ClipRight
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jge LclipXY_mode3_pixelDone
               mov bp,word ptr [edi]
               mov bp,word ptr [eax+ebp*2]
               mov word ptr [edi],bp
   LclipXY_mode3_pixelDone:
-              add dword ptr d2_ShpX,0x1
+              add dword ptr d2_ShpXVal,0x1
               add edi,0x2
               dec ecx
               jne LclipXY_mode3_pixel
@@ -2217,7 +2217,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               jne LclipXY_mode3_row
               add edi,dword ptr d2_ShpRowGap
               mov ebp,dword ptr d2_ShpRowX
-              mov dword ptr d2_ShpX,ebp
+              mov dword ptr d2_ShpXVal,ebp
               dec ebx
               jne LclipXY_mode3_entry
               jmp LclipXY_done
@@ -2311,7 +2311,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               mov ecx,dword ptr [esi+0x4]
               mov ebp,dword ptr [esi]
               shr ebp,1
-              add dword ptr d2_ShpX,ebp
+              add dword ptr d2_ShpXVal,ebp
               add esi,0x8
               cmp ecx,0x0
               je LclipXY_mode2_nextRun
@@ -2319,7 +2319,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               jae LclipXY_mode2_oddDone
               mov bp,word ptr [edi]
               shr bp,1
-              and bp,word ptr d2_HighBitMask
+              and bp,word ptr d2_wMaskBitHigh
               mov word ptr [edi],bp
               add edi,0x2
   LclipXY_mode2_oddDone:
@@ -2328,18 +2328,18 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               je LclipXY_mode2_nextRun
   LclipXY_mode2_pair:
               mov ebp,dword ptr d2_ClipLeft
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jle LclipXY_mode2_pairDone
               mov ebp,dword ptr d2_ClipRight
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jge LclipXY_mode2_pairDone
               mov ebp,dword ptr [edi]
               shr ebp,1
-              and ebp,dword ptr d2_HighBitMask32
+              and ebp,dword ptr d2_dwHighBitMask32
               mov dword ptr [edi],ebp
   LclipXY_mode2_pairDone:
               add edi,0x4
-              add dword ptr d2_ShpX,0x1
+              add dword ptr d2_ShpXVal,0x1
               dec ecx
               jne LclipXY_mode2_pair
   LclipXY_mode2_nextRun:
@@ -2350,12 +2350,12 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               jne LclipXY_mode2_run
               add edi,dword ptr d2_ShpRowGap
               mov ebp,dword ptr d2_ShpRowX
-              mov dword ptr d2_ShpX,ebp
+              mov dword ptr d2_ShpXVal,ebp
               dec ebx
               jne LclipXY_mode2_row
               jmp LclipXY_done
               xor ebp,ebp
-              mov eax,d2_Mode5Colour
+              mov eax,d2_Mode5Color
   LclipXY_mode5_row:
               mov edx,dword ptr [esi]
               add esi,0x4
@@ -2363,21 +2363,21 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               add edi,dword ptr [esi]
               mov ebp,dword ptr [esi]
               shr ebp,1
-              add dword ptr d2_ShpX,ebp
+              add dword ptr d2_ShpXVal,ebp
               mov ecx,dword ptr [esi+0x4]
               add esi,0x8
               cmp ecx,0x0
               je LclipXY_mode5_nextRun
   LclipXY_mode5_pixel:
               mov ebp,dword ptr d2_ClipLeft
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jle LclipXY_mode5_pixelDone
               mov ebp,dword ptr d2_ClipRight
-              cmp dword ptr d2_ShpX,ebp
+              cmp dword ptr d2_ShpXVal,ebp
               jge LclipXY_mode5_pixelDone
               mov word ptr [edi],ax
   LclipXY_mode5_pixelDone:
-              add dword ptr d2_ShpX,0x1
+              add dword ptr d2_ShpXVal,0x1
               add edi,0x2
               dec ecx
               jne LclipXY_mode5_pixel
@@ -2389,7 +2389,7 @@ void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
               jne LclipXY_mode5_run
               add edi,dword ptr d2_ShpRowGap
               mov ebp,dword ptr d2_ShpRowX
-              mov dword ptr d2_ShpX,ebp
+              mov dword ptr d2_ShpXVal,ebp
               dec ebx
               jne LclipXY_mode5_row
   LclipXY_done:
@@ -2409,23 +2409,23 @@ unsigned short *d2_ShpLightTable =
     0; /* 0x6f0460, colour table (own object: d2_ClipTop is a 4-byte int) */
 unsigned int d2_LastAnimTick =
     0;            /* 0x6f0464, tick of the last animation step */
-int d2_ShpX;      /* 0xf8a108 */
-int d2_ShpY;      /* 0xf8a10c */
+int d2_ShpXVal;      /* 0xf8a108 */
+int d2_ShpYVal;      /* 0xf8a10c */
 int d2_ShpRowX;   /* 0xf8a110 */
 int d2_ShpRowGap; /* 0xf8a114 */
-unsigned char d2_Palette[256][4]; /* 0xf8a120, palette */
+unsigned char d2_PaletteBuf[256][4]; /* 0xf8a120, palette */
 D2ANIM d2_Anims[16];              /* 0xf8a520 */
-int d2_LightTableExternal;        /* 0xf8a630 */
-unsigned int d2_Mode5Colour;      /* 0xf8a638, colour twice, 16 bit */
-unsigned int d2_BlitH;            /* 0xf8a63c */
-unsigned int d2_HighBitMask32;    /* 0xf8a640 */
-unsigned char d2_BlitN;           /* 0xf8a648 */
-unsigned int d2_ShpRows;          /* 0xf8a118 */
+int d2_LightTableExt;        /* 0xf8a630 */
+unsigned int d2_Mode5Color;      /* 0xf8a638, colour twice, 16 bit */
+unsigned int d2_BlitHeight;            /* 0xf8a63c */
+unsigned int d2_dwHighBitMask32;    /* 0xf8a640 */
+unsigned char shp_NBlit;           /* 0xf8a648 */
+unsigned int shp_ShpRows;          /* 0xf8a118 */
 unsigned short
-    d2_HighBitMask; /* 0xf8a11c, mask of the half dark colours; defined here because ahm.c does not read it */
+    d2_wMaskBitHigh; /* 0xf8a11c, mask of the half dark colours; defined here because ahm.c does not read it */
 unsigned int d2_BlitW;                     /* 0xf8a634 */
-unsigned int d2_ShpPalTable;               /* 0xf8a644 */
-int d2_PaletteDepth;                       /* 0xf8a64c */
+unsigned int d2_PalShpTable;               /* 0xf8a644 */
+int d2_PalDepth;                       /* 0xf8a64c */
 D2COLKEY d2_EndMarkerColour = {0, 0xff00}; /* 0x5fed74, blue (0, 0, 255) */
 D2COLKEY d2_StartMarkerColour = {0xff, 0}; /* 0x5fed78, red (255, 0, 0) */
 int d2_ClipRight = 640;                    /* 0x5fed7c, width of the screen */

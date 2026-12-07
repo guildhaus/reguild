@@ -28,14 +28,14 @@ struct VFSDIR;
 #define tex_Release d3h_tex_Release
 #define tex_SetHiColor d3h_tex_Unk4611b0
 #define tex_Unload d3h_tex_Unk461140
-#define d3_Textures d3h_Textures
+#define tst_Textures d3h_Textures
 #include "d3.h"
 #undef tex_Load
 #undef tex_Reload
 #undef tex_Release
 #undef tex_SetHiColor
 #undef tex_Unload
-#undef d3_Textures
+#undef tst_Textures
 #include "ts_texture.h"
 #include "d3_d3d.h"
 #include "data_views.h"
@@ -97,20 +97,20 @@ int ts_ReloadDone =
 int ts_UnreadBss =
     0; /* 0x633f04, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 TSCACHE *ts_Cache = 0;      /* 0x633f08 */
-TSTEXTURE *d3_Textures;     /* 0xfb9074 */
-unsigned int ts_MaxHiCol;   /* 0xfb9078 */
-unsigned int ts_CacheUsed;  /* 0xfb907c */
+TSTEXTURE *tst_Textures;     /* 0xfb9074 */
+unsigned int ts_MaxHiCol_val;   /* 0xfb9078 */
+unsigned int ts_CacheUsed_val;  /* 0xfb907c */
 unsigned int ts_CacheSize;  /* 0xfb9080 */
 unsigned int d3_TexCount;   /* 0xfb9084 */
-float ts_ScrollU[0x20];     /* 0xfb90a0 */
+float ts_ScrollUTbl[0x20];     /* 0xfb90a0 */
 float ts_ScrollV[0x20];     /* 0xfb9120 */
 int ts_NextGroup;           /* 0xfb91a0 */
-TSHICOL *ts_HiCol;          /* 0xfb91a4 */
-int ts_TexUsed;             /* 0xfb91a8 */
-unsigned long ts_LastTime;  /* 0xfb91ac */
+TSHICOL *ts_HighColour;          /* 0xfb91a4 */
+int ts_TexUsedVar;             /* 0xfb91a8 */
+unsigned long ts_LastClock;  /* 0xfb91ac */
 unsigned int ts_HiColCount; /* 0xfb91b0 */
-int ts_CacheReset; /* 0xfb91b4, always 0: zeroed with the cache counters at init, never read (reasoned name) */
-void *ts_Palette;  /* 0xfb91b8 */
+int ts_iCacheReset; /* 0xfb91b4, always 0: zeroed with the cache counters at init, never read (reasoned name) */
+void *tst_Pal;  /* 0xfb91b8 */
 int ts_Mips =
     8; /* 0x5fd0b0, initialized to 8; TODO define here once .data is matched */
 /* 0x45f610, sets the surface cache to size entries: clears the cache counters and (when size > 0) allocates
@@ -118,8 +118,8 @@ int ts_Mips =
 
 void ts_InitCache(unsigned int size) {
   ts_CacheSize = size;
-  ts_CacheReset = 0;
-  ts_CacheUsed = 0;
+  ts_iCacheReset = 0;
+  ts_CacheUsed_val = 0;
   if (size > 0)
     ts_Cache = mem_Alloc(size * sizeof(TSCACHE), "d3_ts:SurfaceCache");
   else
@@ -150,7 +150,7 @@ void ts_FreeCache(void) {
     ts_Cache = 0;
   }
   ts_CacheSize = 0;
-  ts_CacheUsed = 0;
+  ts_CacheUsed_val = 0;
 }
 /* 0x45f6d0, stores tex's surface in cache entry sce (releasing what the entry held): its size, frame time,
    flags and palette, and the surface's texture */
@@ -190,7 +190,7 @@ void ts_CacheRelease(TSTEXTURE *tex) {
   TSCACHE *sce, *best = 0;
   unsigned int i, oldest = d3_FrameCount;
 
-  if (ts_CacheUsed == ts_CacheSize) {
+  if (ts_CacheUsed_val == ts_CacheSize) {
     for (i = ts_CacheSize, sce = ts_Cache; i > 0; i--, sce++) {
       if (sce->size > 0 && sce->time < oldest) {
         oldest = sce->time;
@@ -213,7 +213,7 @@ void ts_CacheRelease(TSTEXTURE *tex) {
     for (i = 0, sce = ts_Cache; i < ts_CacheSize; i++, sce++) {
       if (!sce->size) {
         ts_CacheStore(sce, tex);
-        ts_CacheUsed++;
+        ts_CacheUsed_val++;
         return;
       }
     }
@@ -239,13 +239,13 @@ void ts_CacheFetch(TSTEXTURE *tex, int npal, const unsigned char *pal) {
   TSCACHE *sce;
   unsigned int i;
 
-  if (ts_CacheUsed > 0) {
+  if (ts_CacheUsed_val > 0) {
     for (i = 0, sce = ts_Cache; i < ts_CacheSize; i++, sce++) {
       if (sce->size == tex->size &&
           (sce->hicolor == tex->hicolor || d3_TexFormatsSame) &&
           tex->nomip == sce->nomip) {
         sce->size = 0;
-        ts_CacheUsed--;
+        ts_CacheUsed_val--;
         tex->surf = sce->surf;
         tex->d3dtex = sce->d3dtex;
         d3d_SetSurfacePalette(0, tex->surf, npal, pal);
@@ -263,7 +263,7 @@ TSTEXTURE *tex_Find(char *name) {
   unsigned int i;
 
   strcpy(buf, name);
-  for (i = 0, tex = d3_Textures; i < d3_TexCount; i++, tex++) {
+  for (i = 0, tex = tst_Textures; i < d3_TexCount; i++, tex++) {
     if (tex->refs > 0 && !strcmpi(buf, tex->name))
       return tex;
   }
@@ -277,33 +277,33 @@ char *tex_FindFile(char *name) {
   strcpy(path, "*");
   strcat(path, name);
   strcat(path, ".BMP");
-  return vfs_GetPath(path, ts_Palette, vfs_Root, ts_PathBuf);
+  return vfs_GetPath(path, tst_Pal, vfs_Root, ts_PathBuf);
 }
 /* 0x45fa80, initializes the texture manager: count texture slots, maxhicol hi-colour tables, the mip level and
    the surface cache of cache entries */
 
 void tex_Init(int count, int maxhicol, int mips, unsigned int cache) {
   d3_TexCount = count;
-  ts_Palette = 0;
-  ts_MaxHiCol = maxhicol;
+  tst_Pal = 0;
+  ts_MaxHiCol_val = maxhicol;
   ts_Mips = mips;
   ts_HiColCount = 0;
-  ts_TexUsed = 0;
-  d3_Textures = mem_Alloc(count * sizeof(TSTEXTURE), "d3_ts:InitTextures(tex)");
+  ts_TexUsedVar = 0;
+  tst_Textures = mem_Alloc(count * sizeof(TSTEXTURE), "d3_ts:InitTextures(tex)");
   if (maxhicol > 0)
-    ts_HiCol =
+    ts_HighColour =
         mem_Alloc(maxhicol * sizeof(TSHICOL), "d3_ts:InitTextures(hicol)");
   else
-    ts_HiCol = 0;
-  memset(ts_ScrollU, 0, sizeof(ts_ScrollU));
+    ts_HighColour = 0;
+  memset(ts_ScrollUTbl, 0, sizeof(ts_ScrollUTbl));
   memset(ts_ScrollV, 0, sizeof(ts_ScrollV));
   ts_NextGroup = 0;
-  ts_LastTime = d3_Time;
+  ts_LastClock = d3_Time;
   ts_InitCache(cache);
 }
 /* 0x45fb30, sets the VFS directory the texture loader takes its palettes from (under the VFS root) */
 
-void tex_SetPalette(void *pal) { ts_Palette = vfs_FindDir(pal, vfs_Root); }
+void tex_SetPalette(void *pal) { tst_Pal = vfs_FindDir(pal, vfs_Root); }
 /* 0x45fb50, frees tex: a hardware texture's surfaces go through the cache (or are released), then its data buffer */
 
 void tex_Free(TSTEXTURE *tex) {
@@ -328,7 +328,7 @@ void tex_Free(TSTEXTURE *tex) {
 }
 /* 0x45fbc0, drops one reference to tex: an animated master releases its frames first; at the last
    reference an alias only clears its surface handles, otherwise the slot passes to its first live alias
-   (the other aliases re-pointed to it) or the texture is freed; ts_TexUsed counts the live textures */
+   (the other aliases re-pointed to it) or the texture is freed; ts_TexUsedVar counts the live textures */
 
 void tex_Release(TSTEXTURE *tex) {
   TSTEXTURE *t;
@@ -337,7 +337,7 @@ void tex_Release(TSTEXTURE *tex) {
 
   if (tex && tex->refs > 0) {
     if (tex->anim > 0 && !tex->frame) {
-      for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+      for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
         if (t->refs > 0 && t->group == tex->group && t->frame > 0)
           tex_Release(t);
       }
@@ -349,12 +349,12 @@ void tex_Release(TSTEXTURE *tex) {
         tex->d3dtex = 0;
         tex->data = 0;
       } else {
-        index = tex - d3_Textures;
-        for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+        index = tex - tst_Textures;
+        for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
           if (t->refs > 0 && t->alias && t->mask == index) {
             t->alias = 0;
             t->mask = tex->mask;
-            n = t - d3_Textures;
+            n = t - tst_Textures;
             for (j = i + 1, t++; j < d3_TexCount; j++, t++) {
               if (t->refs > 0 && t->alias && t->mask == index)
                 t->mask = n;
@@ -366,7 +366,7 @@ void tex_Release(TSTEXTURE *tex) {
           tex_Free(tex);
       }
       tex->refs = 0;
-      ts_TexUsed--;
+      ts_TexUsedVar--;
     }
   }
 }
@@ -377,23 +377,23 @@ void tex_Exit(void) {
   TSTEXTURE *tex;
   unsigned int i;
 
-  for (i = 0, tex = d3_Textures; i < d3_TexCount; i++, tex++) {
+  for (i = 0, tex = tst_Textures; i < d3_TexCount; i++, tex++) {
     while (tex->refs > 0)
       tex_Release(tex);
   }
-  mem_Free(d3_Textures);
-  d3_Textures = 0;
+  mem_Free(tst_Textures);
+  tst_Textures = 0;
   for (i = 0; i < ts_HiColCount; i++) {
-    mem_Free(ts_HiCol[i].tab);
-    ts_HiCol[i].tab = 0;
+    mem_Free(ts_HighColour[i].tab);
+    ts_HighColour[i].tab = 0;
   }
-  ts_Palette = 0;
-  if (ts_MaxHiCol > 0) {
-    mem_Free(ts_HiCol);
-    ts_HiCol = 0;
+  tst_Pal = 0;
+  if (ts_MaxHiCol_val > 0) {
+    mem_Free(ts_HighColour);
+    ts_HighColour = 0;
   }
   ts_HiColCount = 0;
-  ts_TexUsed = 0;
+  ts_TexUsedVar = 0;
   ts_Mips = 0;
   ts_FreeCache();
 }
@@ -440,28 +440,28 @@ unsigned short *ts_GetHiColTab(const unsigned char *pal, unsigned int n,
   unsigned int i, j, k, found;
 
   if (ts_HiColCount > 0) {
-    if (n > ts_HiCol[ts_HiColCount].free && ts_HiColCount == ts_MaxHiCol)
+    if (n > ts_HighColour[ts_HiColCount].free && ts_HiColCount == ts_MaxHiCol_val)
       return 0;
     for (i = 0; i < ts_HiColCount; i++) {
       found = 0;
       for (j = 0; j < n; j++) {
-        for (k = 0; k < 0x100 - ts_HiCol[i].free; k++) {
-          if (ts_HiCol[i].rgb[k][0] == pal[j * 3] &&
-              ts_HiCol[i].rgb[k][1] == pal[j * 3 + 1] &&
-              ts_HiCol[i].rgb[k][2] == pal[j * 3 + 2])
+        for (k = 0; k < 0x100 - ts_HighColour[i].free; k++) {
+          if (ts_HighColour[i].rgb[k][0] == pal[j * 3] &&
+              ts_HighColour[i].rgb[k][1] == pal[j * 3 + 1] &&
+              ts_HighColour[i].rgb[k][2] == pal[j * 3 + 2])
             found++;
         }
       }
-      if (n - found <= ts_HiCol[i].free) {
-        h = &ts_HiCol[i];
+      if (n - found <= ts_HighColour[i].free) {
+        h = &ts_HighColour[i];
         break;
       }
     }
   }
   if (!h) {
-    ts_HiCol[ts_HiColCount].tab = mem_Alloc(0x8200, "d3_ts:HiColTab");
-    ts_HiCol[ts_HiColCount].free = 0x100;
-    h = &ts_HiCol[ts_HiColCount];
+    ts_HighColour[ts_HiColCount].tab = mem_Alloc(0x8200, "d3_ts:HiColTab");
+    ts_HighColour[ts_HiColCount].free = 0x100;
+    h = &ts_HighColour[ts_HiColCount];
     if (n < 0x100)
       ts_AddColor(0, 0, 0, h);
     ts_HiColCount++;
@@ -476,16 +476,16 @@ TSTEXTURE *ts_AllocSlot(TSFLAGS flags, int *index) {
   TSTEXTURE *tex;
   int i;
 
-  if (ts_TexUsed == d3_TexCount) {
+  if (ts_TexUsedVar == d3_TexCount) {
     if (index)
       *index = -1;
     return 0;
   }
   if (flags.b[0] >= 0xff && !(flags.b[2] & 1)) {
-    for (i = 0, tex = d3_Textures; tex->refs > 0; i++, tex++)
+    for (i = 0, tex = tst_Textures; tex->refs > 0; i++, tex++)
       ;
   } else {
-    for (i = d3_TexCount - 1, tex = &d3_Textures[i]; tex->refs > 0; i--, tex--)
+    for (i = d3_TexCount - 1, tex = &tst_Textures[i]; tex->refs > 0; i--, tex--)
       ;
   }
   if (index)
@@ -501,7 +501,7 @@ void tex_AddRef(TSTEXTURE *tex, char all) {
 
   if (tex) {
     if (all && tex->anim > 0 && !tex->frame && tex->group != -1) {
-      for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+      for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
         if (t->refs > 0 && t->group == tex->group)
           t->refs++;
       }
@@ -519,7 +519,7 @@ void ts_LoadSoft(char *file, TSTEXTURE *tex) {
   unsigned int i, x, y;
   int count;
 
-  if (ts_MaxHiCol) {
+  if (ts_MaxHiCol_val) {
     data = mem_Alloc(tex->size * tex->size, "d3_ts:tLoadTextureSoft");
     bmp_Load(file, data, pal, 7);
     for (i = 0; i < tex->size * tex->size; i++)
@@ -589,7 +589,7 @@ void ts_LoadAnim(TSTEXTURE *tex, TSFLAGS flags, unsigned char opts,
           tex_Load(path, f, opts, fmt);
           return;
         }
-        for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+        for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
           if (t->refs > 0 && t->group == ts_NextGroup && strstr(t->name, base))
             t->frames = n + 1;
         }
@@ -620,7 +620,7 @@ TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
 
   tex = tex_Find(name);
   if (tex) {
-    for (i = tex - d3_Textures, t = tex; i < d3_TexCount; i++, t++) {
+    for (i = tex - tst_Textures, t = tex; i < d3_TexCount; i++, t++) {
       if (t->refs > 0 && !strcmp(name, t->name) && t->flags.all == flags.all &&
           t->wrap == f0 && t->mirror == f5 && t->f6a == f6a && t->f69 == f69 &&
           t->nocull == f4 && t->speed == speed) {
@@ -644,7 +644,7 @@ TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
     if (tex->alias)
       a->mask = tex->mask;
     else
-      a->mask = tex - d3_Textures;
+      a->mask = tex - tst_Textures;
     a->reserved = 0;
     a->stamp = 0;
     a->flags = flags;
@@ -662,7 +662,7 @@ TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
     a->refs = 1;
     a->speed = speed;
     a->group = -1;
-    ts_TexUsed++;
+    ts_TexUsedVar++;
     ts_LoadAnim(a, flags, opts, fmt);
     return a;
   }
@@ -706,7 +706,7 @@ TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
     tex->refs = 1;
     tex->group = -1;
     tex->speed = speed;
-    ts_TexUsed++;
+    ts_TexUsedVar++;
     ts_LoadAnim(tex, flags, opts, fmt);
     return tex;
   }
@@ -720,22 +720,22 @@ void tex_GetParams(TSTEXTURE *tex, unsigned char *opts, unsigned char *fmt) {
     *fmt = tex->f6a | tex->f69 << 4;
   }
 }
-/* 0x460b00, the slot holding frame `frame` of the animation of d3_Textures[index] (0 = the texture itself, NULL if the
+/* 0x460b00, the slot holding frame `frame` of the animation of tst_Textures[index] (0 = the texture itself, NULL if the
    frame is not loaded; `frame` is unsigned char: the original compares the byte directly) */
 
 TSTEXTURE *tex_GetFrame(int index, unsigned char frame) {
-  TSTEXTURE *tex = &d3_Textures[index];
+  TSTEXTURE *tex = &tst_Textures[index];
   int group;
 
   if (frame) {
     group = tex->group;
     if (tex->flags.b[0] >= 0xff && !(tex->flags.b[2] & 1)) {
-      for (tex = d3_Textures; tex <= &d3_Textures[d3_TexCount - 1]; tex++) {
+      for (tex = tst_Textures; tex <= &tst_Textures[d3_TexCount - 1]; tex++) {
         if (tex->refs > 0 && tex->group == group && tex->frame == frame)
           return tex;
       }
     } else {
-      for (tex = d3_Textures + d3_TexCount - 1; tex >= d3_Textures; tex--) {
+      for (tex = tst_Textures + d3_TexCount - 1; tex >= tst_Textures; tex--) {
         if (tex->refs > 0 && tex->group == group && tex->frame == frame)
           return tex;
       }
@@ -763,7 +763,7 @@ char tex_Animate(D3OBJECT *obj, unsigned int time) {
       if (tex && tex->frames > 0 && !tex->frame && tex->speed > 0 &&
           tex->refs > 0) {
         group = tex->group;
-        f = tex_GetFrame(tex - d3_Textures,
+        f = tex_GetFrame(tex - tst_Textures,
                          (time / d3_AnimDiv[tex->speed - 1] + seed) %
                              tex->frames);
         for (k = ntris, tri = obj->info->tris; k > 0; k--, tri++) {
@@ -782,26 +782,26 @@ void ts_UpdateScroll(unsigned long time) {
   float f, s;
   int i;
 
-  if (dt = time - ts_LastTime) {
+  if (dt = time - ts_LastClock) {
     f = (float)dt;
-    ts_LastTime = time;
+    ts_LastClock = time;
     for (i = 1; i < 16; i++) {
       s = f * d3_ScrollSpeed[i - 1];
       ts_ScrollV[i] += s;
       if (ts_ScrollV[i] > 1.0f)
         ts_ScrollV[i] -= 1.0f;
-      ts_ScrollU[i] += s;
-      if (ts_ScrollU[i] > 1.0f)
-        ts_ScrollU[i] -= 1.0f;
+      ts_ScrollUTbl[i] += s;
+      if (ts_ScrollUTbl[i] > 1.0f)
+        ts_ScrollUTbl[i] -= 1.0f;
     }
     for (i = 1; i < 16; i++) {
       s = f * d3_ScrollSpeed[i - 1];
       ts_ScrollV[i + 16] -= s;
       if (ts_ScrollV[i + 16] < 0.0f)
         ts_ScrollV[i + 16] += 1.0f;
-      ts_ScrollU[i + 16] -= s;
-      if (ts_ScrollU[i + 16] < 0.0f)
-        ts_ScrollU[i + 16] += 1.0f;
+      ts_ScrollUTbl[i + 16] -= s;
+      if (ts_ScrollUTbl[i + 16] < 0.0f)
+        ts_ScrollUTbl[i + 16] += 1.0f;
     }
   }
 }
@@ -813,8 +813,8 @@ void ts_SyncAliases(TSTEXTURE *tex) {
   int index;
 
   if (!tex->alias && tex->name[0] != '*') {
-    index = tex - d3_Textures;
-    for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+    index = tex - tst_Textures;
+    for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
       if (t->refs > 0 && t->alias && t->mask == index) {
         t->surf = tex->surf;
         t->d3dtex = tex->d3dtex;
@@ -836,7 +836,7 @@ void tex_Reload(TSTEXTURE *tex, char keep) {
   if (!tex || tex->refs <= 0)
     return;
   if (tex->alias)
-    tex = &d3_Textures[tex->mask];
+    tex = &tst_Textures[tex->mask];
   skip = d3_MipSkip;
   if (d3_Hardware) {
     if (tex->surf && !keep)
@@ -892,7 +892,7 @@ done:
   ts_SyncAliases(tex);
   d3_MipSkip = skip;
   if (tex->frames > 1 && !tex->frame) {
-    for (i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+    for (i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
       if (t->refs > 0 && t->group == tex->group && t->frame > 0)
         tex_Reload(t, keep);
     }
@@ -907,12 +907,12 @@ void tex_ReloadAll(char keep, void (*cb)(int, int, int)) {
 
   total = 0;
   if (cb) {
-    for (total = 0, i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+    for (total = 0, i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
       if (t->refs > 0 && !t->alias)
         total++;
     }
   }
-  for (n = 0, i = 0, t = d3_Textures; i < d3_TexCount; i++, t++) {
+  for (n = 0, i = 0, t = tst_Textures; i < d3_TexCount; i++, t++) {
     if (t->refs > 0 && !t->alias) {
       tex_Reload(t, keep);
       if (cb)
@@ -944,7 +944,7 @@ char tex_Unload(TSTEXTURE *tex) {
 char tex_SetHiColor(TSTEXTURE *tex, unsigned char hicolor) {
   if (tex && d3_Hardware) {
     if (tex->alias)
-      tex = &d3_Textures[tex->mask];
+      tex = &tst_Textures[tex->mask];
     if (d3_TexFormat8.dwRBitMask != d3_TexFormat16.dwRBitMask ||
         d3_TexFormat8.dwGBitMask != d3_TexFormat16.dwGBitMask ||
         d3_TexFormat8.dwBBitMask != d3_TexFormat16.dwBBitMask) {
@@ -994,7 +994,7 @@ TSTEXTURE *tex_Create(char *name, int size, char hicol, TSFLAGS flags,
   tex->filebpp = bpp;
   tex->anim = 0;
   tex->group = -1;
-  ts_TexUsed++;
+  ts_TexUsedVar++;
   if (d3_Hardware) {
     ts_CacheFetch(tex, npal, pal);
     return tex;
@@ -1034,7 +1034,7 @@ TSTEXTURE *tex_CreateHi(char *name, int size, TSFLAGS flags, unsigned char f0,
     tex->anim = 0;
     tex->group = -1;
     tex->bpp = d3_TexFormat16Bpp;
-    ts_TexUsed++;
+    ts_TexUsedVar++;
     return tex;
   }
   return 0;

@@ -60,9 +60,9 @@ int ch_Enabled = 1;       /* 0x5f12a4 */
 int ch_DirtyX0 = 256;     /* 0x5f12a8, changed ground rectangle */
 int ch_DirtyZ0 = 256;     /* 0x5f12ac */
 
-extern unsigned char ch_PathBuf[1024];
-extern int ch_Ground0[65536];
-extern int ch_Ground1[65536];
+extern unsigned char ch_achPathnameBuf[1024];
+extern int ch_arGround0[65536];
+extern int ch_arGround1[65536];
 extern CHFADE ch_Fades[16];
 CHACTION *ch_Queue = 0; /* 0x631050 */
 int ch_Time = 0;        /* 0x631054 */
@@ -79,20 +79,20 @@ int sv_PanelCartChar = 0;      /* 0x631078 */
 int ch_DirtyX1 = 0;            /* 0x63107c */
 int ch_DirtyZ1 = 0;            /* 0x631080 */
 struct D3SCENE *ch_Saved0 = 0; /* 0x631084 */
-D3SCENE *ch_Saved1 = 0;        /* 0x631088, the same for ch_Ground1 */
+D3SCENE *ch_Saved1 = 0;        /* 0x631088, the same for ch_arGround1 */
 D3SM *ch_PathMap = 0;          /* 0x63108c */
 char ch_EmptyName[1] = {0};    /* 0x631090, "" */
 unsigned char
-    ch_PathBuf[1024]; /* 0x14686e0, the cells path_Find writes for ch_Path */
+    ch_achPathnameBuf[1024]; /* 0x14686e0, the cells path_Find writes for ch_Path */
 CHARACTER *ch_List[CH_MAX]; /* 0x1468ae0, the characters by id (CHARACTER.id) */
 PATHOUT
-ch_Path; /* 0x14696e0, the result of a path search (xy = ch_PathBuf, max 0x200); nothing of the
+ch_Path; /* 0x14696e0, the result of a path search (xy = ch_achPathnameBuf, max 0x200); nothing of the
                   original reads 0x14696ec..0x1469700 */
-CHACTDEF ch_ActDefs
+CHACTDEF ch_ActDefinitionsTbl
     [64]; /* 0x1469700, the action types (ch_DeclareAction); the name of type m is also the
                    motion name ch_AttachMotion loads; ch_Open clears all 0x1300 bytes */
-int ch_Ground0[65536]; /* 0x146aa00, ground types of d3_Scenes[0] */
-int ch_Ground1[65536]; /* 0x14aaa20, ground types of the default scene */
+int ch_arGround0[65536]; /* 0x146aa00, ground types of d3_Scenes[0] */
+int ch_arGround1[65536]; /* 0x14aaa20, ground types of the default scene */
 CHFADE ch_Fades[16];   /* 0x14eaa20 */
 
 /* 0x402140, creates the height map of the character's scene on first use */
@@ -810,9 +810,9 @@ D3ANIMSLOT *ch_AttachMotion(CHARACTER *ch, int motion) {
   char path[0x110];
   char msg[0x200];
 
-  sprintf(path, "character/%s/%s_%s.baf", ch->body, ch_ActDefs[motion].name,
+  sprintf(path, "character/%s/%s_%s.baf", ch->body, ch_ActDefinitionsTbl[motion].name,
           ch->body);
-  sprintf(name, "%s_%s", ch_ActDefs[motion].name, ch->body);
+  sprintf(name, "%s_%s", ch_ActDefinitionsTbl[motion].name, ch->body);
   vfs_ToSlashes(name);
   if (path[0]) {
     memset(&f, 0, sizeof(f));
@@ -1265,7 +1265,7 @@ CHACTION *ch_InsertAction(CHARACTER *ch, CHACTION *before, unsigned int type,
 
   if (!before)
     return 0;
-  if (!ch_ActDefs[type].func) {
+  if (!ch_ActDefinitionsTbl[type].func) {
     arg0 = type;
     type = 0;
   }
@@ -1282,12 +1282,12 @@ CHACTION *ch_InsertAction(CHARACTER *ch, CHACTION *before, unsigned int type,
     prev->next = a;
   else
     CH_ACTIONS(before->ch) = a;
-  a->func = ch_ActDefs[type].func;
+  a->func = ch_ActDefinitionsTbl[type].func;
   a->ch = ch;
   a->type = type;
   a->count = 0;
   va_start(args, type);
-  for (i = 0; i < ch_ActDefs[a->type].nargs; i++)
+  for (i = 0; i < ch_ActDefinitionsTbl[a->type].nargs; i++)
     a->args[i] = va_arg(args, int);
   if (type == 0x33) {
     if (!a->args[0] && a->args[1] != -1 || a->args[0] && a->args[1] == -1) {
@@ -1467,9 +1467,9 @@ void ch_SaveGround(struct D3SM *hmap) {
   int i, j;
 
   if (d3_Scenes[0].hmap == hmap)
-    buf = ch_Ground0;
+    buf = ch_arGround0;
   else if (d3_DefaultScene->hmap == hmap)
-    buf = ch_Ground1;
+    buf = ch_arGround1;
   else
     return;
   for (i = 0; i < h->size; i++)
@@ -1484,9 +1484,9 @@ void ch_RestoreGround(struct D3SM *hmap) {
   int i, j;
 
   if (d3_Scenes[0].hmap == hmap)
-    buf = ch_Ground0;
+    buf = ch_arGround0;
   else if (d3_DefaultScene->hmap == hmap)
-    buf = ch_Ground1;
+    buf = ch_arGround1;
   else
     return;
   ch_DirtyX0 = max(0, ch_DirtyX0);
@@ -1688,14 +1688,14 @@ int ch_DeclareAction(int id, CHACTFUNC func, char flags, char *name,
                      int nargs) {
   if (id > 63)
     return 0;
-  if (ch_ActDefs[id].func) {
+  if (ch_ActDefinitionsTbl[id].func) {
     err_Message("ch_DeclareAction:Function already declared!");
     return 0;
   }
-  ch_ActDefs[id].func = func;
-  ch_ActDefs[id].flags = flags;
-  ch_ActDefs[id].nargs = nargs;
-  strcpy(ch_ActDefs[id].name, name);
+  ch_ActDefinitionsTbl[id].func = func;
+  ch_ActDefinitionsTbl[id].flags = flags;
+  ch_ActDefinitionsTbl[id].nargs = nargs;
+  strcpy(ch_ActDefinitionsTbl[id].name, name);
   return 1;
 }
 /* 0x4056e0, action callback: plays the animation a->u.name a->args[0] times (-1: until stopped) */
@@ -2906,7 +2906,7 @@ int ch_GetNewPath(CHARACTER *ch, int n, CHARACTER **others) {
         }
         gx = fx;
         gz = fz;
-        ch_Path.xy = ch_PathBuf;
+        ch_Path.xy = ch_achPathnameBuf;
         ch_Path.max = 0x200;
         if (h->entries[h->size * sz + sx].type == 0xd) {
           m = ch->scene == d3_Scenes || d3_Terrain ? 5 : 2;
@@ -2984,7 +2984,7 @@ int ch_PathToTarget(CHACTION *a) {
     ch_FindFreeCell(h, &ch->obj->pos, &a->u.walk.dest, gx, gz, &ox, &oz, 4, 0);
     gx = ox;
     gz = oz;
-    ch_Path.xy = ch_PathBuf;
+    ch_Path.xy = ch_achPathnameBuf;
     ch_Path.max = 0x200;
     if (path_Find(&ch_Path, h, cx, cz, gx, gz, ch->pathType) == 0xffff)
         return 0;
@@ -3067,7 +3067,7 @@ int ch_InitWalk(CHACTION *a, D3SM *h) {
   else
     ch_FindFreeCell(h, &ch->obj->pos, &ch->obj->pos, gx, gz, &ox, &oz,
                     8, a->u.walk.flags);
-  ch_Path.xy = ch_PathBuf;
+  ch_Path.xy = ch_achPathnameBuf;
   ch_Path.max = 0x200;
   if (path_Find(&ch_Path, h, x, z, ox, oz, ch->pathType) == 0xffff) {
     a->ch->pathState = 0;

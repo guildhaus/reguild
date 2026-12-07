@@ -13,7 +13,7 @@
 #include "net.h"
 #include "cm.h"
 
-extern NETCONN net_Conn;
+extern NETCONN net_Conn_rec;
 
 /* 0x424510, logs the Winsock error err as a fatal error (err_Log level 1) with the error's English explanation, or "Unknown winsock error <n>" for a code the switch does not know */
 void net_Error(int err) {
@@ -179,12 +179,12 @@ SOCKET net_Connect(char *host, int port) {
   int i, r;
 
   net_ClearStats();
-  net_Conn.s = INVALID_SOCKET;
-  net_Conn.rx = NULL;
-  net_Conn.tx = NULL;
-  net_Conn.rxlen = 0;
-  net_Conn.txlen = 0;
-  net_Conn.closed = 0;
+  net_Conn_rec.s = INVALID_SOCKET;
+  net_Conn_rec.rx = NULL;
+  net_Conn_rec.tx = NULL;
+  net_Conn_rec.rxlen = 0;
+  net_Conn_rec.txlen = 0;
+  net_Conn_rec.closed = 0;
   if (host == NULL)
     return INVALID_SOCKET;
 
@@ -242,7 +242,7 @@ SOCKET net_Connect(char *host, int port) {
     if (getsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, &len) !=
         SOCKET_ERROR)
       sprintf(buf, "getsockopt SO_RCVBUF: %d", opt);
-    net_Conn.s = s;
+    net_Conn_rec.s = s;
     return s;
   } while (++i < 16);
   net_Error(WSAGetLastError());
@@ -257,40 +257,40 @@ cleanup:
 /* 0x424c30, closes the connection if one is open (shutdown both directions, closesocket) and marks it closed; then WSACleanup clears net_WSAStarted */
 
 void net_Close(void) {
-  if (net_Conn.s != INVALID_SOCKET) {
-    shutdown(net_Conn.s, SD_BOTH);
-    closesocket(net_Conn.s);
-    net_Conn.s = INVALID_SOCKET;
-    net_Conn.closed = 1;
+  if (net_Conn_rec.s != INVALID_SOCKET) {
+    shutdown(net_Conn_rec.s, SD_BOTH);
+    closesocket(net_Conn_rec.s);
+    net_Conn_rec.s = INVALID_SOCKET;
+    net_Conn_rec.closed = 1;
   }
   WSACleanup();
   net_WSAStarted = 0;
 }
-/* 0x424c80, reads the current packet from the connection (first the 3-byte header in pieces, then the rest), counts it, checks the sequence (a gap logs "Lost a Command" and resyncs net_Seq; the last sent Sync's count cm_LastSyncCount is tolerated) and hands the packet to net_Count; returns 1 when the connection is lost (EOF / error with Close), else 0 */
+/* 0x424c80, reads the current packet from the connection (first the 3-byte header in pieces, then the rest), counts it, checks the sequence (a gap logs "Lost a Command" and resyncs net_SequenceVar; the last sent Sync's count cm_LastSyncCount is tolerated) and hands the packet to net_Count; returns 1 when the connection is lost (EOF / error with Close), else 0 */
 
 int net_Recv(void) {
   char buf[256];
   int n;
   NETPKT *cmd; /* the packet as the log texts name it (cmd->Count) */
 
-  if (net_Conn.s == INVALID_SOCKET)
+  if (net_Conn_rec.s == INVALID_SOCKET)
     goto ret1;
-  if (net_Conn.rx == NULL)
+  if (net_Conn_rec.rx == NULL)
     return 0;
-  if (net_Conn.rxlen < 3) {
-    n = recv(net_Conn.s, (char *)net_Conn.rx + net_Conn.rxlen,
-             3 - net_Conn.rxlen, 0);
+  if (net_Conn_rec.rxlen < 3) {
+    n = recv(net_Conn_rec.s, (char *)net_Conn_rec.rx + net_Conn_rec.rxlen,
+             3 - net_Conn_rec.rxlen, 0);
     if (n == 0)
       goto lost;
     if (n == SOCKET_ERROR)
       goto error;
     net_RecvBytes += n;
-    net_Conn.rxlen += n;
-    if (net_Conn.rxlen < 3)
+    net_Conn_rec.rxlen += n;
+    if (net_Conn_rec.rxlen < 3)
       return 0;
   }
-  n = recv(net_Conn.s, (char *)net_Conn.rx + net_Conn.rxlen,
-           net_Conn.rx->len - net_Conn.rxlen, 0);
+  n = recv(net_Conn_rec.s, (char *)net_Conn_rec.rx + net_Conn_rec.rxlen,
+           net_Conn_rec.rx->len - net_Conn_rec.rxlen, 0);
   if (n == 0) {
     net_Close();
     return 1;
@@ -307,35 +307,35 @@ int net_Recv(void) {
     return 1;
   }
   net_RecvBytes += n;
-  net_Conn.rxlen += n;
-  if (net_Conn.rxlen != net_Conn.rx->len)
+  net_Conn_rec.rxlen += n;
+  if (net_Conn_rec.rxlen != net_Conn_rec.rx->len)
     return 0;
-  cmd = net_Conn.rx;
-  if (net_Conn.rx->idx != -1) {
-    if (net_Conn.rx->seq != net_Seq + 1) {
-      if (net_Conn.rx->seq == cm_LastSyncCount)
+  cmd = net_Conn_rec.rx;
+  if (net_Conn_rec.rx->idx != -1) {
+    if (net_Conn_rec.rx->seq != net_SequenceVar + 1) {
+      if (net_Conn_rec.rx->seq == cm_LastSyncCount)
         sprintf(buf,
                 "nt_Recv(): Received a Command with Count == cm_LastSyncCount, "
                 "cmd->Count is %li, LastRequCnt is %li",
                 cmd->seq, cm_LastSyncCount);
-      else if (net_Conn.rx->type == ' ' && net_Conn.rx->cmd == 14)
+      else if (net_Conn_rec.rx->type == ' ' && net_Conn_rec.rx->cmd == 14)
         sprintf(
             buf,
             "nt_Recv(): Received Sync, cmd->Count is %li, LastRequCnt is %li",
-            cmd->seq, net_Seq);
+            cmd->seq, net_SequenceVar);
       else {
         sprintf(buf,
                 "nt_Recv(): Lost a Command, cmd->Count is %li, "
                 "nt_LastRequCount is %li",
-                cmd->seq, net_Seq);
-        net_Seq = net_Conn.rx->seq;
+                cmd->seq, net_SequenceVar);
+        net_SequenceVar = net_Conn_rec.rx->seq;
       }
     } else
-      net_Seq = net_Conn.rx->seq;
+      net_SequenceVar = net_Conn_rec.rx->seq;
   }
-  net_Count(net_Conn.rx, net_Conn.rxlen, 1);
-  net_Conn.rx = NULL;
-  net_Conn.rxlen = 0;
+  net_Count(net_Conn_rec.rx, net_Conn_rec.rxlen, 1);
+  net_Conn_rec.rx = NULL;
+  net_Conn_rec.rxlen = 0;
   return 0;
 }
 /* 0x424e70 */
@@ -343,13 +343,13 @@ int net_Recv(void) {
 int net_Send(void) {
   int n;
 
-  if (net_Conn.s == INVALID_SOCKET)
+  if (net_Conn_rec.s == INVALID_SOCKET)
     return 1;
-  if (!net_Conn.tx)
+  if (!net_Conn_rec.tx)
     return 0;
   {
-    n = send(net_Conn.s, (char *)net_Conn.tx + net_Conn.txlen,
-             net_Conn.tx->len - net_Conn.txlen, 0);
+    n = send(net_Conn_rec.s, (char *)net_Conn_rec.tx + net_Conn_rec.txlen,
+             net_Conn_rec.tx->len - net_Conn_rec.txlen, 0);
     if (n == SOCKET_ERROR) {
       n = WSAGetLastError();
       if (n != WSAEWOULDBLOCK) {
@@ -358,19 +358,19 @@ int net_Send(void) {
         return 1;
       }
     } else {
-      net_Conn.txlen += n;
+      net_Conn_rec.txlen += n;
       net_SentBytes += n;
-      if (net_Conn.txlen == net_Conn.tx->len) {
-        net_Count(net_Conn.tx, net_Conn.txlen, 0);
-        net_Conn.tx = NULL;
-        net_Conn.txlen = 0;
+      if (net_Conn_rec.txlen == net_Conn_rec.tx->len) {
+        net_Count(net_Conn_rec.tx, net_Conn_rec.txlen, 0);
+        net_Conn_rec.tx = NULL;
+        net_Conn_rec.txlen = 0;
       }
     }
   }
   return 0;
 }
 
-extern int net_Seq;
+extern int net_SequenceVar;
 extern NETSTAT net_Stats[NET_TYPES];
 int net_WSAStarted = 0; /* 0x633160 */
 int net_UnreadBss[4] = {
@@ -379,10 +379,10 @@ unsigned int net_RecvBytes = 0;   /* 0x633174 */
 unsigned int net_RecvPackets = 0; /* 0x633178 */
 unsigned int net_SentBytes = 0;   /* 0x63317c */
 unsigned int net_SentPackets = 0; /* 0x633180 */
-int net_Seq;                      /* 0x1460ac4, last received sequence number */
-/* 0x1460ae0, the network connection (net.h's NETCONN, 0x14 bytes); the game code tests net_Conn.s != -1 for "a
+int net_SequenceVar;                      /* 0x1460ac4, last received sequence number */
+/* 0x1460ae0, the network connection (net.h's NETCONN, 0x14 bytes); the game code tests net_Conn_rec.s != -1 for "a
    network game is running" */
 NETCONN
-net_Conn; /* 0x1460ae0, the network connection of a running network game */
+net_Conn_rec; /* 0x1460ae0, the network connection of a running network game */
 NETSTAT net_Stats[NET_TYPES]; /* 0x1460b00 */
 int ai_NetPlayer; /* 0x1460af4, the player index this client runs (the host sets it, cm.c message type 7) */

@@ -759,7 +759,7 @@ void cm_WaitEventStop(int id) {
     return;
   if (sv_RunFrame(0, 0x7d6c6) != 0) {
     do {
-      if (dm_L.rup != 0 || kb_Last != 0)
+      if (dm_L.rup != 0 || dii_Last != 0)
         break;
       if (evt_FindById(id) == 0)
         return;
@@ -805,7 +805,7 @@ void cm_OpenCharInfoWin(CMCUTINFO *a, AICHAR *c) {
     cm_CharInfoWindows[i] = d2_CreateWindow(x0, y0, w, h, 0x10);
     d2_WinOpenPic(0, 0, 0x7b0, d2_LastWindow);
     d2_WinOpenPic(w - 0x18, 0, 0x7b1, d2_LastWindow);
-    d2_Wins[d2_LastWindow].font = 0x54;
+    d2_WinsTbl[d2_LastWindow].font = 0x54;
     sv_ValueBar(4, 4, gm_SkillPoints(c, 3), 0x4df);
     hp = (int)(gm_HealthRatio(c) * 100.0);
     bar = d2_WinOpenSlider(0, 0xe, 0x40, 0, 0x64, 0x75, 0x442, d2_LastWindow);
@@ -1059,24 +1059,24 @@ void cm_DrawScrollArrows(void) {
   }
   d2_SetClipRect(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h);
   if (a == 2)
-    d2_DrawShape(d2_ScreenW / 2 - 0x14, (int)(d2_ScreenScale * 525.0f - 30.0f),
+    d2_DrawShape(d2_ScreenWidth / 2 - 0x14, (int)(d2_ScreenScale * 525.0f - 30.0f),
                  d2_ScreenSurf, t, 0);
   else if (a == 1)
-    d2_DrawShape(d2_ScreenW / 2 - 0x14, (int)(d2_ScreenScale * 525.0f - 30.0f),
+    d2_DrawShape(d2_ScreenWidth / 2 - 0x14, (int)(d2_ScreenScale * 525.0f - 30.0f),
                  d2_ScreenSurf, t, a);
   if (e == 2)
-    d2_DrawShape(8, d2_ScreenH / 2 + 0x14, d2_ScreenSurf, t, e);
+    d2_DrawShape(8, d2_ScreenHVar / 2 + 0x14, d2_ScreenSurf, t, e);
   else if (e == 1)
-    d2_DrawShape(8, d2_ScreenH / 2 + 0x14, d2_ScreenSurf, t, 3);
+    d2_DrawShape(8, d2_ScreenHVar / 2 + 0x14, d2_ScreenSurf, t, 3);
   if (up == 2)
-    d2_DrawShape(d2_ScreenW - 0x28, d2_ScreenH / 2 + 0x14, d2_ScreenSurf, t, 4);
+    d2_DrawShape(d2_ScreenWidth - 0x28, d2_ScreenHVar / 2 + 0x14, d2_ScreenSurf, t, 4);
   else if (up == 1)
-    d2_DrawShape(d2_ScreenW - 0x28, d2_ScreenH / 2 + 0x14, d2_ScreenSurf, t, 5);
+    d2_DrawShape(d2_ScreenWidth - 0x28, d2_ScreenHVar / 2 + 0x14, d2_ScreenSurf, t, 5);
   if (b == 2)
-    d2_DrawShape(d2_ScreenW / 2 - 0x14, (int)(d2_ScreenScale * 75.0f),
+    d2_DrawShape(d2_ScreenWidth / 2 - 0x14, (int)(d2_ScreenScale * 75.0f),
                  d2_ScreenSurf, t, 6);
   else if (b == 1)
-    d2_DrawShape(d2_ScreenW / 2 - 0x14, (int)(d2_ScreenScale * 75.0f),
+    d2_DrawShape(d2_ScreenWidth / 2 - 0x14, (int)(d2_ScreenScale * 75.0f),
                  d2_ScreenSurf, t, 7);
 }
 /* 0x4cf670, the mouse pick: the object under the cursor (ai_PickedObject; with characters selected and nothing picked,
@@ -1096,7 +1096,7 @@ void cm_UpdatePointer() {
   map = d3_DefaultScene->hmap;
   ai_PickedObject = 0;
   d2_PointerLook = 0;
-  if (dm_L.x > 0 && dm_L.x < d2_ScreenW && dm_L.y > 0 && dm_L.y < d2_ScreenH &&
+  if (dm_L.x > 0 && dm_L.x < d2_ScreenWidth && dm_L.y > 0 && dm_L.y < d2_ScreenHVar &&
       d2_PointerObj == -1) {
     ai_PickedObject = d3if_Pick((float)dm_L.x, (float)dm_L.y, 0x40, 1);
     if (ai_PickedObject == 0 && cm_SelectedCount != 0) {
@@ -1181,7 +1181,7 @@ void cm_UpdatePortraits() {
     for (i = 0; i < 6; i++) {
       if (cm_arPortraits[i].win != -1 &&
           d2_PointerObj == cm_arPortraits[i].portrait) {
-        if (d2_Objs[cm_arPortraits[i].portrait].checked != 0)
+        if (d2_Objs_ptr[cm_arPortraits[i].portrait].checked != 0)
           cm_arPortraits[i].c->selected = 1;
         else
           cm_arPortraits[i].c->selected = 0;
@@ -1195,8 +1195,8 @@ void cm_UpdatePortraits() {
       continue;
     c = cm_arPortraits[i].c;
     if (c->scene->obj->type == 1) {
-      d2_EnableObject(d2_Wins[cm_arPortraits[i].win].parent, 0);
-      d2_EnableObject(d2_Wins[cm_arPortraits[i].frame].parent, 0);
+      d2_EnableObject(d2_WinsTbl[cm_arPortraits[i].win].parent, 0);
+      d2_EnableObject(d2_WinsTbl[cm_arPortraits[i].frame].parent, 0);
       continue;
     }
     if (c->selected != 0) {
@@ -1212,7 +1212,7 @@ void cm_UpdatePortraits() {
     if (w == 0 || w->id == 0)
       continue;
     if (cm_arPortraits[i].weaponPic == -1 ||
-        d2_Objs[cm_arPortraits[i].weaponPic].pic != w->id + 0xdf) {
+        d2_Objs_ptr[cm_arPortraits[i].weaponPic].pic != w->id + 0xdf) {
       if (cm_arPortraits[i].weaponPic != -1)
         d2_RemoveObj(cm_arPortraits[i].weaponPic);
       d2_LastWindow = cm_arPortraits[i].win;
@@ -1267,20 +1267,20 @@ void cm_BuildPortraits() {
       d2_ScaleObject(cm_arPortraits[n].weaponPic, -2);
       cm_arPortraits[n].countText =
           d2_CreateWinText(0x54, 0x26, ch_EmptyName, d2_LastWindow);
-      d2_Objs[cm_arPortraits[n].countText].font = 0x54;
-      d2_Objs[cm_arPortraits[n].countText].w = 0x18;
-      d2_Objs[cm_arPortraits[n].countText].centred = 1;
+      d2_Objs_ptr[cm_arPortraits[n].countText].font = 0x54;
+      d2_Objs_ptr[cm_arPortraits[n].countText].w = 0x18;
+      d2_Objs_ptr[cm_arPortraits[n].countText].centred = 1;
     }
     cm_arPortraits[n].c = c;
-    d2_Wins[cm_arPortraits[n].win].mt = 0;
-    d2_Wins[cm_arPortraits[n].win].font = 0x54;
+    d2_WinsTbl[cm_arPortraits[n].win].mt = 0;
+    d2_WinsTbl[cm_arPortraits[n].win].font = 0x54;
     cm_arPortraits[n].portrait =
         d2_WinOpenPic(0x28, 0x11, c->picture, d2_LastWindow);
-    d2_Objs[cm_arPortraits[n].portrait].checkable = 1;
+    d2_Objs_ptr[cm_arPortraits[n].portrait].checkable = 1;
     cm_arPortraits[n].text = d2_CreateWinText(0, 0, ch_EmptyName, d2_LastWindow);
-    d2_Objs[cm_arPortraits[n].text].font = 0x54;
-    d2_Objs[cm_arPortraits[n].text].w = 0x80;
-    d2_Objs[cm_arPortraits[n].text].centred = 1;
+    d2_Objs_ptr[cm_arPortraits[n].text].font = 0x54;
+    d2_Objs_ptr[cm_arPortraits[n].text].w = 0x80;
+    d2_Objs_ptr[cm_arPortraits[n].text].centred = 1;
     t = gm_SkillPoints(c, 3);
     sv_ValueBar(0x24, 0x41, (int)t, 0x4df);
     x += 0x80;
@@ -2101,7 +2101,7 @@ void cm_EndFightScene(G28REC *rec) {
   for (i = 0; i < 32; i++) {
     if (cm_FightersTbl[i].id != 0xffff && cm_FightersTbl[i].scene != 0) {
       if (rec->host == ai_Chars[ai_PlayerId].netId ||
-          net_Conn.s == INVALID_SOCKET) {
+          net_Conn_rec.s == INVALID_SOCKET) {
         k = gm_FindChar(cm_FightersTbl[i].netId);
         if (k->kind != 0xb)
           gm_AddHealth(k->id, cm_FightersTbl[i].v024 - k->v024);
@@ -3306,16 +3306,16 @@ int cm_LootList(int x, int y, int mode) {
       d2_WinOpenPic(px, py, 0x525, d2_LastWindow);
       d2_WinOpenPic(px, py, q->id + 0xdf, d2_LastWindow);
       t = d2_CreateWinText(px - 0x10, py - 0xf, ch_EmptyName, d2_LastWindow);
-      d2_Objs[t].font = 0x56;
-      d2_Objs[t].w = 0x50;
-      d2_Objs[t].centred = 1;
+      d2_Objs_ptr[t].font = 0x56;
+      d2_Objs_ptr[t].w = 0x50;
+      d2_Objs_ptr[t].centred = 1;
       sprintf(buf, "%i ", q->count);
       strcat(buf, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
       d2_SetObjText(t, buf);
       t2 = d2_CreateWinText(px - 0x10, py + 0x34, ch_EmptyName, d2_LastWindow);
-      d2_Objs[t2].font = 0x56;
-      d2_Objs[t2].w = 0x50;
-      d2_Objs[t2].centred = 1;
+      d2_Objs_ptr[t2].font = 0x56;
+      d2_Objs_ptr[t2].w = 0x50;
+      d2_Objs_ptr[t2].centred = 1;
       txt_Format(buf, (intptr_t)"%T",
                  (int)gm_GoodsPrice(q->id, ai_OwnPlayer) * q->count);
       d2_SetObjText(t2, buf);
@@ -3352,9 +3352,9 @@ void cm_FightPortraits(int *ids, int x, int y) {
     v = gm_SkillPoints(c, 3);
     sv_ValueBar(px, py + 0x3c, (int)(double)(float)v, 0x4eb);
     t = d2_CreateWinText(px - 0x24, py - 0x11, ch_EmptyName, d2_LastWindow);
-    d2_Objs[t].w = 0x78;
-    d2_Objs[t].centred = 1;
-    d2_Objs[t].font = 0x56;
+    d2_Objs_ptr[t].w = 0x78;
+    d2_Objs_ptr[t].centred = 1;
+    d2_Objs_ptr[t].font = 0x56;
     txt_Format(buf, (intptr_t)"%1N1 %i%", c->id,
                (int)(gm_HealthRatio(c) * 100.0));
     d2_SetObjText(t, buf);
@@ -4256,13 +4256,13 @@ void cm_BuildFightUI(CMCUTINFO *a) {
                          txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_AUFGEBEN],
                          d2_LastWindow);
   cm_FightButton = t;
-  d2_Objs[t].centred = 1;
+  d2_Objs_ptr[t].centred = 1;
   d2_CenterObj(cm_FightButton);
   t = d2_WinOpenSlider((d2_LastWindowPtr->w - 0x190) / 2, 0x37, 0x190, 0,
                        cm_SceneDuration, 0x83, 0x42, d2_LastWindow);
   cm_FightTimeBar = t;
-  d2_Objs[t].font = 0x54;
-  d2_Objs[d2_Wins[d2_LastWindow].parent].interactive = 1;
+  d2_Objs_ptr[t].font = 0x54;
+  d2_Objs_ptr[d2_WinsTbl[d2_LastWindow].parent].interactive = 1;
   d2_SetForm(cm_TextBox, 0);
   io_PrintText((intptr_t)"$C");
   cm_ClosePortraits();
@@ -4350,10 +4350,10 @@ void cm_FighterAct(CMCUTENTRY *f) {
     ev->pot.y = f->z;
     strcpy(ev->u.name, "spezial/einhaendig_vom_boden_nehmen");
     if (cm_CutChar->netId == cm_FightOwner) {
-      if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_PickCellX, &cm_PickCellZ,
+      if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick, &cm_CellZPick,
                           &py))
         return;
-      cm_BestCellNear(c, cm_PickCellX, cm_PickCellZ, 8, &ox, &oy);
+      cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 8, &ox, &oy);
       cm_SendObjCell(c->scene->obj->name, ox, oy, 0);
       f->charId = -1;
       f->state = 0;

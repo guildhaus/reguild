@@ -1854,10 +1854,10 @@ int ai_CommandParticipation(G12ROW *row, int slot, char *fmt) {
 extern int hst_KeyFirst;
 extern int hst_KeyLast;
 extern int hst_KeyNext;
-extern char hst_Key[0x20];
+extern char hst_KeyArray[0x20];
 int hst_ParseDate(int k, int mode, int *year, char *name); /* 0x4b2ed0 */
 
-/* 0x4b1a20, the KOMMENTARE text command (callback 0x601b50[24], name 0x601070[24]): looks for the key hst_Key in
+/* 0x4b1a20, the KOMMENTARE text command (callback 0x601b50[24], name 0x601070[24]): looks for the key hst_KeyArray in
    the list from hst_KeyNext on (entries of 6, up to today); found: sends message 0x52 with its index */
 int ai_CommandComments(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
@@ -1871,7 +1871,7 @@ int ai_CommandComments(G12ROW *row, int slot, char *fmt) {
       (hst_KeyNext < hst_KeyFirst || hst_KeyNext >= hst_KeyLast))
     return 0;
   AI_ZERO(key, 16);
-  G12_COPY(key, hst_Key, strlen(hst_Key));
+  G12_COPY(key, hst_KeyArray, strlen(hst_KeyArray));
   AI_ZERO(name, 16);
   if (!hst_ParseDate(pos, 4, day, name))
     return 0;
@@ -1967,15 +1967,15 @@ void hst_LoadPlayerTexts(void) {
   hst_TextFirst = -1;
   hst_TextLast = -1;
   sprintf(path, "historie\\text_H_%s", ai_PlayerSlotsArr[ai_OwnPlayer].name);
-  if (txt_Files[txt_FindFile(path)].buf == 0 && !txt_ReloadTextFile(path)) {
+  if (txt_FilesTbl[txt_FindFile(path)].buf == 0 && !txt_ReloadTextFile(path)) {
     hst_TextsOn = 0;
     return;
   }
   k = txt_FindFile(path);
-  hst_TextFirst = txt_Files[k].first;
-  hst_TextLast = txt_Files[k].last;
-  hst_TextCurrent = txt_Files[k].first;
-  G12_ZERO_G(hst_Key, 16);
+  hst_TextFirst = txt_FilesTbl[k].first;
+  hst_TextLast = txt_FilesTbl[k].last;
+  hst_TextCurrent = txt_FilesTbl[k].first;
+  G12_ZERO_G(hst_KeyArray, 16);
   hst_KeyFirst = -1;
   hst_KeyLast = -1;
 }
@@ -2029,8 +2029,8 @@ void hst_ResetLists(void) {
     }
   }
   for (i = 0; i < 0x80; i++) {
-    if (strnicmp(txt_Files[i].name, "historie\\", 9) == 0)
-      txt_FreeFile(txt_Files[i].name);
+    if (strnicmp(txt_FilesTbl[i].name, "historie\\", 9) == 0)
+      txt_FreeFile(txt_FilesTbl[i].name);
   }
 }
 /* 0x4b1f90, switches the history texts on / off */
@@ -2046,7 +2046,7 @@ int hst_ParseText_Fake_1st_Pass(char *out, int k) {
 
   open = 0;
   hash = 0;
-  if (!txt_Loaded)
+  if (!txt_LoadVal)
     return 0;
   AI_ZERO(buf, 0x17d0);
   if (k < 0x4800) {
@@ -2243,7 +2243,7 @@ G12ROW *hst_ParseCommandline_1st_Pass(int k) {
   int set, n;
 
   set = 0;
-  if (!txt_Loaded)
+  if (!txt_LoadVal)
     return 0;
   AI_ZERO(buf.text, 0x17d0);
   AI_ZERO(err, 0x100);
@@ -2344,7 +2344,7 @@ int hst_ParseCommandline_2nd_Pass(int k) {
   int started, slot, n, i;
 
   row = 0;
-  if (!txt_Loaded)
+  if (!txt_LoadVal)
     return 0;
   AI_ZERO(buf, 0x17d0);
   AI_ZERO(word, 0x100);
@@ -2573,7 +2573,7 @@ void hst_ParseText_Real(char *out, int k) {
 
   open = 0;
   hash = 0;
-  if (!txt_Loaded)
+  if (!txt_LoadVal)
     return;
   AI_ZERO(buf, 0x17d0);
   if (k < 0x4800) {
@@ -2657,7 +2657,7 @@ void hst_ParseText_Real(char *out, int k) {
 
 /* 0x4b2ed0, leaked name (its message): text k is a date "DD.MM.YYYY..." (DD / MM 00: unknown); *year = YYYY -
    1400; mode 4: name = the text, mode 2: name = "<town>, d <month> y" (as far as known); mode 1: the first 10
-   characters become the key hst_Key. The date is read into a GMDATE record (the original's 12-byte frame slot
+   characters become the key hst_KeyArray. The date is read into a GMDATE record (the original's 12-byte frame slot
    next to buf; day and month stay in memory, the year in a register) */
 int hst_ParseDate(int k, int mode, int *year, char *name) {
   char buf[0x17d0];
@@ -2667,7 +2667,7 @@ int hst_ParseDate(int k, int mode, int *year, char *name) {
   int yr;
 
   known = 0;
-  if (!txt_Loaded || hst_TextFirst == -1)
+  if (!txt_LoadVal || hst_TextFirst == -1)
     return 0;
   AI_ZERO(buf, 0x17d0);
   AI_ZERO(tmp, 16);
@@ -2725,8 +2725,8 @@ int hst_ParseDate(int k, int mode, int *year, char *name) {
     }
   }
   if (mode & 1) {
-    G12_ZERO_G(hst_Key, 16);
-    G12_COPY2_G(hst_Key, buf, 10);
+    G12_ZERO_G(hst_KeyArray, 16);
+    G12_COPY2_G(hst_KeyArray, buf, 10);
   }
   return 1;
 }
@@ -2763,7 +2763,7 @@ int hst_NextEvent(char *name, char *out) {
   return r;
 }
 
-extern D2WIN d2_Wins[];                   /* 0xf8f120 */
+extern D2WIN d2_WinsTbl[];                   /* 0xf8f120 */
 
 /* 0x4b3350, the history dialog: shows the events of last year (0x4b3280) one after the other */
 void hst_LastYearDialog(void) {
@@ -2783,7 +2783,7 @@ void hst_LastYearDialog(void) {
   d2_SetForm(view, 2);
   io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
-  vis = &d2_Wins[win].visible;
+  vis = &d2_WinsTbl[win].visible;
   *vis = 0x18;
   d2_SetForm(view, 1);
   io_PrintText((intptr_t)"$C%s", text);
@@ -2865,7 +2865,7 @@ void hst_LastYearCmdDialog(int cmd) {
   d2_SetForm(view, 2);
   io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
-  vis = &d2_Wins[win].visible;
+  vis = &d2_WinsTbl[win].visible;
   *vis = 0x18;
   d2_SetForm(view, 1);
   io_PrintText((intptr_t)"$C%s", text);
@@ -2901,16 +2901,16 @@ void hst_LastYearCmdDialog(int cmd) {
 void hst_YearlyHistory(int cmd) {
   int msg[0x1f];
 
-  if ((cm_NetFlags & 8) || net_Conn.s == -1) {
+  if ((cm_NetFlags & 8) || net_Conn_rec.s == -1) {
     msg[0] = GetTickCount();
     cm_SendExSysMessage(5, msg);
   }
   while (hst_SeedPending != 0) {
-    if (net_Conn.closed != 0)
+    if (net_Conn_rec.closed != 0)
       return;
     sv_PumpNet();
   }
-  if (net_Conn.closed == 0 && hst_TextsOn != 0) {
+  if (net_Conn_rec.closed == 0 && hst_TextsOn != 0) {
     if (hst_TextsOn == 1)
       hst_LastYearDialog();
     else if (hst_TextsOn == 2)
@@ -2918,6 +2918,6 @@ void hst_YearlyHistory(int cmd) {
   }
 }
 
-char hst_Key[0x20];  /* 0xf83520, the key to look for */
+char hst_KeyArray[0x20];  /* 0xf83520, the key to look for */
 G12ROW hst_Lists[4]; /* 0xf83540 */
 int hst_SeedPending; /* 0xf83650 */

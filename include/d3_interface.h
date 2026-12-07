@@ -14,7 +14,7 @@ extern float
 extern D3VECTOR4 d3_AmbientColor; /* 0x5fcc78, the ambient colour (r, g, b) */
 extern D3FOGSET
     d3if_Fog[6]; /* 0xfba960, the fog sets of the current light set */
-extern D3LIGHTSET d3if_Levels[7]; /* 0xfba9c0, the day-time light sets */
+extern D3LIGHTSET d3i_Levels_arr[7]; /* 0xfba9c0, the day-time light sets */
 extern D3OBJECT *d3if_CamOben;    /* 0x6338b8 */
 extern D3OBJECT *d3if_CamVorne;   /* 0x6338bc */
 extern D3OBJECT *d3if_CamSeite;   /* 0x6338c0 */
@@ -27,7 +27,7 @@ extern int d3s_ShadowMapSize; /* 0x633dcc */
 extern unsigned int
     d3if_SceneSwitches; /* 0x6339dc, counts the scene switches */
 #endif
-extern D3OBJECT *d3if_LastMegaCam; /* 0xfba944 */
+extern D3OBJECT *d3if_LastMegaCamPtr; /* 0xfba944 */
 
 void d3_AddChild(D3OBJECT *parent, D3OBJECT *obj); /* 0x43cb80, d3_engine.c */
 struct D3BGF *d3io_FindStock(char *name);          /* 0x44c5d0 */
@@ -50,7 +50,7 @@ D3OBJECT *d3if_Pick(
     float x, float y, int flags,
     int mask); /* 0x448630, the object under a screen position, 0 if none */
 
-extern D3PARTSYS d3if_ParList; /* 0xfb95e0, the particle list head node */
+extern D3PARTSYS d3if_ParLst; /* 0xfb95e0, the particle list head node */
 typedef char d3if_chk_size[sizeof(D3SCENE) == 0x3e0 ? 1 : -1];
 typedef char d3if_chk_levels[offsetof(D3SCENE, levels) == 0x128 ? 1 : -1];
 typedef char

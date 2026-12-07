@@ -4,7 +4,7 @@
 #define RD_TYPES_H
 
 typedef struct
-    G15BK { /* 0x60 bytes, a building site (ai_Bauplaetze[ai_NBauplaetze]) */
+    G15BK { /* 0x60 bytes, a building site (ai_Bauplaetze[ai_NSites]) */
   char name[0x40];  /* 0x00 */
   float x0, y0, z0; /* 0x40, the minimum corner */
   char pad4c[4];

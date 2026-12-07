@@ -681,8 +681,8 @@ extern const struct D3VECTOR4 d3_Origin; /* 0x5ebba4, (0, 0, 0), d3_vec.c */
 extern float d2_ScreenScale;             /* 0x5fe708 */
 extern struct D2SURF
     *d2_ScreenSurf;      /* 0x6ed924, the screen surface (d2.c defines it) */
-extern short d2_ScreenH; /* 0xfb9070 */
-extern short d2_ScreenW; /* 0xfb9072 */
+extern short d2_ScreenHVar; /* 0xfb9070 */
+extern short d2_ScreenWidth; /* 0xfb9072 */
 
 struct D3OBJECT *d3if_Pick(float x, float y, int mask, int one); /* 0x448630 */
 struct D3SM;
@@ -700,7 +700,7 @@ void d2_AddPointerItem(int id, int amount); /* 0x476b90 */
 void d2_ClearPointerItems(void);            /* 0x476c70 */
 extern int d2_ClickedId;                    /* 0xf8a668 */
 extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
-extern D2OBJ *d2_Objs; /* 0xf8f080, 0x2ec bytes each (d2.c) */
+extern D2OBJ *d2_Objs_ptr; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 
 int d2_CreateWinText(short x, short y, char *text, int win); /* 0x473650 */
 
@@ -868,8 +868,8 @@ void cm_FightFrame(struct CMCUTINFO *r);        /* 0x4d6970 */
 void cm_BuildFightUI(
     struct CMCUTINFO *a);    /* 0x4d6a50, a: the member record, unused */
 void cm_CloseFightUI(void);  /* 0x4d6b70 */
-extern int cm_PickCellX;     /* 0xfa5f00 */
-extern int cm_PickCellZ;     /* 0xfa5f04 */
+extern int cm_iXCellPick;     /* 0xfa5f00 */
+extern int cm_CellZPick;     /* 0xfa5f04 */
 extern int cm_SceneDeadline; /* 0x6f0d84 */
 extern int cm_SceneTicks;    /* 0x6f0d80 */
 extern int cm_SceneTimedOut; /* 0x6f0d88 */

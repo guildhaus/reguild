@@ -33,7 +33,7 @@
 /* clang-format on */
 
 static SOCKET udp_Socket = INVALID_SOCKET; /* 0x5f10f8 */
-struct sockaddr_in udp_Bcast;              /* 0x14eaae0 */
+struct sockaddr_in udp_Broadcast;              /* 0x14eaae0 */
 struct sockaddr_in udp_Local;              /* 0x14eaaf0 */
 
 /* 0x401d50, opens the udp socket once (WSAStartup 2, a broadcast datagram socket): binds the local address
@@ -61,9 +61,9 @@ void udp_Init(u_short port) {
       udp_Local.sin_addr.s_addr = htonl(INADDR_ANY);
       udp_Local.sin_port = htons(0);
       bind(udp_Socket, (struct sockaddr *)&udp_Local, sizeof(udp_Local));
-      udp_Bcast.sin_family = AF_INET;
-      udp_Bcast.sin_addr.s_addr = htonl(INADDR_BROADCAST);
-      udp_Bcast.sin_port = htons(port);
+      udp_Broadcast.sin_family = AF_INET;
+      udp_Broadcast.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+      udp_Broadcast.sin_port = htons(port);
     }
   }
 }
@@ -79,8 +79,8 @@ void udp_Exit(void) {
 
 void udp_Send(char *buf, int len) {
   if (udp_Socket != INVALID_SOCKET)
-    sendto(udp_Socket, buf, len, 0, (struct sockaddr *)&udp_Bcast,
-           sizeof(udp_Bcast));
+    sendto(udp_Socket, buf, len, 0, (struct sockaddr *)&udp_Broadcast,
+           sizeof(udp_Broadcast));
 }
 /* 0x401ea0, collects the servers that answer on port within timeout ms; returns their count */
 

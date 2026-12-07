@@ -137,7 +137,7 @@ extern char sb_Path[256];            /* 0x6331a8 */
 extern struct SBSAMPLE *sb_Samples;  /* 0x6332a8 */
 extern int sb_Count;                 /* 0x6332ac */
 extern int sb_Stopping;              /* 0x6332b0 */
-extern struct SBBANK sb_DummyBank;   /* 0x14607c0 */
+extern struct SBBANK sb_stDummyBank;   /* 0x14607c0 */
 extern char sb_Msg[256];             /* 0x1460920 */
 extern struct SBSAMPLE sb_Dummy;     /* 0x1460a20 */
 extern struct SBENTRY sb_DummyEntry; /* 0x1460a60 */

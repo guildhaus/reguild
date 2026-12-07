@@ -26,7 +26,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -288,8 +288,8 @@ void ai_CabinetSpyWindow(AIBLD *rec) {
   d2_SetForm(win, 2);
   id = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_SPIONE_AUSSCHALTEN_ACTION_CHOICE],
                         d2_LastWindow);
-  d2_Objs[id].centred = 1;
-  d2_Objs[id].w = d2_Wins[d2_LastWindow].w;
+  d2_Objs_ptr[id].centred = 1;
+  d2_Objs_ptr[id].w = d2_WinsTbl[d2_LastWindow].w;
   d2_SetObjFont(id, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);
@@ -412,8 +412,8 @@ void ai_CabinetSpyOnCharacter(AIBLD *rec) {
   d2_SetForm(win, 2);
   k = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_BEWEISE_FAELSCHEN_ACTION_CHOICE],
                        d2_LastWindow);
-  d2_Objs[k].centred = 1;
-  d2_Objs[k].w = d2_Wins[d2_LastWindow].w;
+  d2_Objs_ptr[k].centred = 1;
+  d2_Objs_ptr[k].w = d2_WinsTbl[d2_LastWindow].w;
   d2_SetObjFont(k, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);
@@ -536,8 +536,8 @@ void ai_CabinetSpyByMoney(AIBLD *rec) {
   d2_SetForm(win, 2);
   k = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_VERGIFTEN_ACTION_CHOICE],
                        d2_LastWindow);
-  d2_Objs[k].centred = 1;
-  d2_Objs[k].w = d2_Wins[d2_LastWindow].w;
+  d2_Objs_ptr[k].centred = 1;
+  d2_Objs_ptr[k].w = d2_WinsTbl[d2_LastWindow].w;
   d2_SetObjFont(k, 0x54);
   slider = d2_WinOpenSlider(0x57, 0x14, 200, 0, 100, 0x7b, 2, d2_LastWindow);
   d2_SetObjValue(slider, 0, 2, 0, 1);

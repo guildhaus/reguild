@@ -90,7 +90,7 @@ int d3t_PlaceObject(D3OBJECT *camera, float px, float py, float pz, float dx,
     d3_SetObjectRot(camera, &rot);
   }
   if (camera == d3_Camera) {
-    d3t_PlaceAngles = dir;
+    d3t_PlaceAngs = dir;
     d3t_PlaceTarget.x = px;
     d3t_PlaceTarget.y = py;
     d3t_PlaceTarget.z = pz;
@@ -148,7 +148,7 @@ D3OBJECT *d3t_FindObject(char *name, char flags) {
   return d3t_FoundObject;
 }
 /* 0x411960, starts the animation <name> on obj: an already loaded one by its base name, else the file
-   <d3io_StockDir><name>.oam. */
+   <d3io_StockDirectory><name>.oam. */
 
 int d3t_PlayAnim(D3OBJECT *obj, char *name, unsigned int flags) {
   char msg[512];
@@ -178,7 +178,7 @@ int d3t_PlayAnim(D3OBJECT *obj, char *name, unsigned int flags) {
   af.b[8] |= 2;
   if (obj->material && d3anim_StartAnim(&obj->material->surf[0], base, af))
     return 1;
-  sprintf(msg, "%s%s.oam", d3io_StockDir, name);
+  sprintf(msg, "%s%s.oam", d3io_StockDirectory, name);
   anim = d3_LoadObjectAnim(msg, obj, 1);
   if (!anim)
     return 0;
@@ -1449,7 +1449,7 @@ void d3t_FreeSnow(D3TSNOW *snow) {
       mem_Free(snow->flakes);
       snow->flakes = 0;
     }
-    tex = d3_Textures;
+    tex = tst_Textures;
     for (i = 0; i < d3_TexCount; tex++, i++) {
       if (tex->refs > 0 && strnicmp("DC_", tex->name, 3) == 0 &&
           !(tex->bits & 2)) {
@@ -2229,12 +2229,12 @@ D3PARTSYS *d3t_CreateEarth(void *parent, D3VECTOR *pos, int count, float size,
 /* Software mipmap chains of the snow texture, levels 1x1..256x256 (index = log2 size), built by
    d3t_CreateSnowMipmaps and freed by d3t_FreeSnowMipmaps. */
 extern D3RECT d3_Viewport;
-DDSURFACEDESC2 d3t_SnowMip8[9];   /* 0x14661c0, 8-bit palettized */
+DDSURFACEDESC2 d3t_SnowMip8_arr[9];   /* 0x14661c0, 8-bit palettized */
 D3VECTOR d3t_PlaceTarget;         /* 0x1466620, camera target position */
-D3VECTOR d3t_PlaceAngles;         /* 0x1466630, camera target angles */
+D3VECTOR d3t_PlaceAngs;         /* 0x1466630, camera target angles */
 DDSURFACEDESC2 d3t_SnowDither[9]; /* 0x1466640, 8-bit blurred noise */
-DDSURFACEDESC2 d3t_SnowMip16[9];  /* 0x1466aa0 */
-DDSURFACEDESC2 d3t_SnowMip32[9];  /* 0x1466f00 */
+DDSURFACEDESC2 d3t_SnowMipMap16[9];  /* 0x1466aa0 */
+DDSURFACEDESC2 d3t_SnowMipMap32[9];  /* 0x1466f00 */
 
 #define D3_MASK_RED                                                            \
   0xff0000u /* red channel of the X8R8G8B8 snow surfaces below */
@@ -2314,84 +2314,84 @@ void d3t_CreateSnowMipmaps(void) {
       return;
   }
 
-  d3t_SnowMip8[8].dwSize = sizeof(DDSURFACEDESC2);
-  d3t_SnowMip8[8].dwWidth = 256;
-  d3t_SnowMip8[8].dwHeight = 256;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-  d3t_SnowMip8[8].ddpfPixelFormat.dwFlags = DDPF_PALETTEINDEXED8;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwFourCC = 0;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwRGBBitCount = 8;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwRBitMask = 0;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwGBitMask = 0;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwBBitMask = 0;
-  d3t_SnowMip8[8].ddpfPixelFormat.dwRGBAlphaBitMask = 0;
-  d3t_SnowMip8[8].lPitch = 256;
-  d3t_SnowMip8[8].lpSurface = mem_Alloc(256 * 256, "d3t:SnowMipMap8");
-  if (!d3t_SnowMip8[8].lpSurface)
+  d3t_SnowMip8_arr[8].dwSize = sizeof(DDSURFACEDESC2);
+  d3t_SnowMip8_arr[8].dwWidth = 256;
+  d3t_SnowMip8_arr[8].dwHeight = 256;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwFlags = DDPF_PALETTEINDEXED8;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwFourCC = 0;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwRGBBitCount = 8;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwRBitMask = 0;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwGBitMask = 0;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwBBitMask = 0;
+  d3t_SnowMip8_arr[8].ddpfPixelFormat.dwRGBAlphaBitMask = 0;
+  d3t_SnowMip8_arr[8].lPitch = 256;
+  d3t_SnowMip8_arr[8].lpSurface = mem_Alloc(256 * 256, "d3t:SnowMipMap8");
+  if (!d3t_SnowMip8_arr[8].lpSurface)
     return;
-  surf_Blit(&d3t_SnowMip8[8], pal, &snow_ddsd, pal);
+  surf_Blit(&d3t_SnowMip8_arr[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    d3t_SnowMip8[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip8[i].dwWidth = 1 << i;
-    d3t_SnowMip8[i].dwHeight = 1 << i;
-    d3t_SnowMip8[i].ddpfPixelFormat = d3t_SnowMip8[8].ddpfPixelFormat;
-    d3t_SnowMip8[i].lPitch = d3t_SnowMip8[i].dwWidth;
-    d3t_SnowMip8[i].lpSurface =
-        mem_Alloc(d3t_SnowMip8[i].lPitch * d3t_SnowMip8[i].dwHeight, "d3t:SnowMipMap8");
-    if (!d3t_SnowMip8[i].lpSurface)
+    d3t_SnowMip8_arr[i].dwSize = sizeof(DDSURFACEDESC2);
+    d3t_SnowMip8_arr[i].dwWidth = 1 << i;
+    d3t_SnowMip8_arr[i].dwHeight = 1 << i;
+    d3t_SnowMip8_arr[i].ddpfPixelFormat = d3t_SnowMip8_arr[8].ddpfPixelFormat;
+    d3t_SnowMip8_arr[i].lPitch = d3t_SnowMip8_arr[i].dwWidth;
+    d3t_SnowMip8_arr[i].lpSurface =
+        mem_Alloc(d3t_SnowMip8_arr[i].lPitch * d3t_SnowMip8_arr[i].dwHeight, "d3t:SnowMipMap8");
+    if (!d3t_SnowMip8_arr[i].lpSurface)
       return;
-    surf_ScaleBlit(&d3t_SnowMip8[i], &d3t_SnowMip8[8]);
+    surf_ScaleBlit(&d3t_SnowMip8_arr[i], &d3t_SnowMip8_arr[8]);
   }
 
-  d3t_SnowMip16[8].dwSize = sizeof(DDSURFACEDESC2);
-  d3t_SnowMip16[8].dwWidth = 256;
-  d3t_SnowMip16[8].dwHeight = 256;
-  d3t_SnowMip16[8].ddpfPixelFormat = d3d_UsedTexFormat.pf2;
-  d3t_SnowMip16[8].lPitch = 256 * 2;
-  d3t_SnowMip16[8].lpSurface = mem_Alloc(256 * 256 * 2, "d3t:SnowMipMap16");
-  if (!d3t_SnowMip16[8].lpSurface)
+  d3t_SnowMipMap16[8].dwSize = sizeof(DDSURFACEDESC2);
+  d3t_SnowMipMap16[8].dwWidth = 256;
+  d3t_SnowMipMap16[8].dwHeight = 256;
+  d3t_SnowMipMap16[8].ddpfPixelFormat = d3d_UsedTexFormat.pf2;
+  d3t_SnowMipMap16[8].lPitch = 256 * 2;
+  d3t_SnowMipMap16[8].lpSurface = mem_Alloc(256 * 256 * 2, "d3t:SnowMipMap16");
+  if (!d3t_SnowMipMap16[8].lpSurface)
     return;
-  surf_Blit(&d3t_SnowMip16[8], pal, &snow_ddsd, pal);
+  surf_Blit(&d3t_SnowMipMap16[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    d3t_SnowMip16[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip16[i].dwWidth = 1 << i;
-    d3t_SnowMip16[i].dwHeight = 1 << i;
-    d3t_SnowMip16[i].ddpfPixelFormat = d3t_SnowMip16[8].ddpfPixelFormat;
-    d3t_SnowMip16[i].lPitch = d3t_SnowMip16[i].dwWidth * 2;
-    d3t_SnowMip16[i].lpSurface =
-        mem_Alloc(d3t_SnowMip16[i].lPitch * d3t_SnowMip16[i].dwHeight, "d3t:SnowMipMap16");
-    if (!d3t_SnowMip16[i].lpSurface)
+    d3t_SnowMipMap16[i].dwSize = sizeof(DDSURFACEDESC2);
+    d3t_SnowMipMap16[i].dwWidth = 1 << i;
+    d3t_SnowMipMap16[i].dwHeight = 1 << i;
+    d3t_SnowMipMap16[i].ddpfPixelFormat = d3t_SnowMipMap16[8].ddpfPixelFormat;
+    d3t_SnowMipMap16[i].lPitch = d3t_SnowMipMap16[i].dwWidth * 2;
+    d3t_SnowMipMap16[i].lpSurface =
+        mem_Alloc(d3t_SnowMipMap16[i].lPitch * d3t_SnowMipMap16[i].dwHeight, "d3t:SnowMipMap16");
+    if (!d3t_SnowMipMap16[i].lpSurface)
       return;
-    surf_ScaleBlit(&d3t_SnowMip16[i], &d3t_SnowMip16[8]);
+    surf_ScaleBlit(&d3t_SnowMipMap16[i], &d3t_SnowMipMap16[8]);
   }
 
-  d3t_SnowMip32[8].dwSize = sizeof(DDSURFACEDESC2);
-  d3t_SnowMip32[8].dwWidth = 256;
-  d3t_SnowMip32[8].dwHeight = 256;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-  d3t_SnowMip32[8].ddpfPixelFormat.dwFlags = DDPF_RGB;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwFourCC = 0;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwRGBBitCount = 32;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwRBitMask = D3_MASK_RED;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwGBitMask = 0xff00;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwBBitMask = 0xff;
-  d3t_SnowMip32[8].ddpfPixelFormat.dwRGBAlphaBitMask = 0;
-  d3t_SnowMip32[8].lPitch = 256 * 4;
-  d3t_SnowMip32[8].lpSurface = mem_Alloc(256 * 256 * 4, "d3t:SnowMipMap32");
-  if (!d3t_SnowMip32[8].lpSurface)
+  d3t_SnowMipMap32[8].dwSize = sizeof(DDSURFACEDESC2);
+  d3t_SnowMipMap32[8].dwWidth = 256;
+  d3t_SnowMipMap32[8].dwHeight = 256;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwFlags = DDPF_RGB;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwFourCC = 0;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwRGBBitCount = 32;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwRBitMask = D3_MASK_RED;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwGBitMask = 0xff00;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwBBitMask = 0xff;
+  d3t_SnowMipMap32[8].ddpfPixelFormat.dwRGBAlphaBitMask = 0;
+  d3t_SnowMipMap32[8].lPitch = 256 * 4;
+  d3t_SnowMipMap32[8].lpSurface = mem_Alloc(256 * 256 * 4, "d3t:SnowMipMap32");
+  if (!d3t_SnowMipMap32[8].lpSurface)
     return;
-  surf_Blit(&d3t_SnowMip32[8], pal, &snow_ddsd, pal);
+  surf_Blit(&d3t_SnowMipMap32[8], pal, &snow_ddsd, pal);
   for (i = 0; i < 8; i++) {
-    d3t_SnowMip32[i].dwSize = sizeof(DDSURFACEDESC2);
-    d3t_SnowMip32[i].dwWidth = 1 << i;
-    d3t_SnowMip32[i].dwHeight = 1 << i;
-    d3t_SnowMip32[i].ddpfPixelFormat = d3t_SnowMip32[8].ddpfPixelFormat;
-    d3t_SnowMip32[i].lPitch = d3t_SnowMip32[i].dwWidth * 4;
-    d3t_SnowMip32[i].lpSurface =
-        mem_Alloc(d3t_SnowMip32[i].lPitch * d3t_SnowMip32[i].dwHeight, "d3t:SnowMipMap32");
-    if (!d3t_SnowMip32[i].lpSurface)
+    d3t_SnowMipMap32[i].dwSize = sizeof(DDSURFACEDESC2);
+    d3t_SnowMipMap32[i].dwWidth = 1 << i;
+    d3t_SnowMipMap32[i].dwHeight = 1 << i;
+    d3t_SnowMipMap32[i].ddpfPixelFormat = d3t_SnowMipMap32[8].ddpfPixelFormat;
+    d3t_SnowMipMap32[i].lPitch = d3t_SnowMipMap32[i].dwWidth * 4;
+    d3t_SnowMipMap32[i].lpSurface =
+        mem_Alloc(d3t_SnowMipMap32[i].lPitch * d3t_SnowMipMap32[i].dwHeight, "d3t:SnowMipMap32");
+    if (!d3t_SnowMipMap32[i].lpSurface)
       return;
-    surf_ScaleBlit(&d3t_SnowMip32[i], &d3t_SnowMip32[8]);
+    surf_ScaleBlit(&d3t_SnowMipMap32[i], &d3t_SnowMipMap32[8]);
   }
 
   if (snow_tex) {
@@ -2595,16 +2595,16 @@ void d3t_RemoveSunRays(D3OBJECT *obj) {
 void d3t_FreeSnowMipmaps(void) {
   int i;
   for (i = 0; i < 9; i++) {
-    mem_Free(d3t_SnowMip8[i].lpSurface);
-    d3t_SnowMip8[i].lpSurface = 0;
+    mem_Free(d3t_SnowMip8_arr[i].lpSurface);
+    d3t_SnowMip8_arr[i].lpSurface = 0;
   }
   for (i = 0; i < 9; i++) {
-    mem_Free(d3t_SnowMip16[i].lpSurface);
-    d3t_SnowMip16[i].lpSurface = 0;
+    mem_Free(d3t_SnowMipMap16[i].lpSurface);
+    d3t_SnowMipMap16[i].lpSurface = 0;
   }
   for (i = 0; i < 9; i++) {
-    mem_Free(d3t_SnowMip32[i].lpSurface);
-    d3t_SnowMip32[i].lpSurface = 0;
+    mem_Free(d3t_SnowMipMap32[i].lpSurface);
+    d3t_SnowMipMap32[i].lpSurface = 0;
   }
   for (i = 0; i < 9; i++) {
     mem_Free(d3t_SnowDither[i].lpSurface);

@@ -40,7 +40,7 @@ G9SHOT ai_CannonShot = {0}; /* 0x6f0698 */
 int ai_NearRingCount = 0;   /* 0x6f070c, the number of entries */
 extern char ai_aDataPathname[608];
 G6RING ai_NearRing[32]; /* 0xf83c20 */
-extern char ai_ActionIniPath[260];
+extern char ai_ActionIniPathTbl[260];
 extern AIACT ai_Actions[0x49];
 extern int ai_EvalStack[73];
 

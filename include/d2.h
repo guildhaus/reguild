@@ -32,7 +32,7 @@ typedef struct D2RGB {
 } D2RGB;
 
 typedef struct
-    D2SEG { /* 0x10c bytes, one piece of the text being laid out, d2_TextSegs[] */
+    D2SEG { /* 0x10c bytes, one piece of the text being laid out, d2_TextSegs_tbl[] */
   char text[0x100]; /* "$H" "$M" "$T" "$[" "$]" are commands */
   union {
     struct {
@@ -110,20 +110,20 @@ extern int d2_PicBytes; /* 0x6ed920 */
 extern D2SURF
     *d2_ScreenSurf; /* 0x6ed924, the screen surface the widgets are drawn on */
 extern int d2_PicShift;         /* 0x6ed98c */
-extern D2OBJ *d2_Objs;          /* 0xf8f080 */
-extern int d2_FontHeight;       /* 0xf8f084, font height */
-extern D2WIN d2_Wins[0x60];     /* 0xf8f120 */
-extern D2INPUT d2_Inputs[0x80]; /* 0xfa6020 */
-extern D2RADIO d2_Radios[8];    /* 0xfa5aa0 */
+extern D2OBJ *d2_Objs_ptr;          /* 0xf8f080 */
+extern int d2_FontHeight_val;       /* 0xf8f084, font height */
+extern D2WIN d2_WinsTbl[0x60];     /* 0xf8f120 */
+extern D2INPUT d2_Inputs_arr[0x80]; /* 0xfa6020 */
+extern D2RADIO d2_arRadios[8];    /* 0xfa5aa0 */
 
-extern short d2_ScreenH;    /* 0xfb9070 */
-extern short d2_ScreenW;    /* 0xfb9072 */
-extern int d2_PaletteDepth; /* 0xf8a64c */
+extern short d2_ScreenHVar;    /* 0xfb9070 */
+extern short d2_ScreenWidth;    /* 0xfb9072 */
+extern int d2_PalDepth; /* 0xf8a64c */
 extern short d2_MouseX;     /* 0xf8a674, mouse x */
 extern short d2_MouseY;     /* 0xf8a676, mouse y */
-extern char d2_GfxPath[];   /* 0xfa5f20 */
-extern int d2_PointerX;     /* 0xfa5f08, pointer x */
-extern int d2_PointerY;     /* 0xfa5f0c, pointer y */
+extern char d2_GraphicsPathname[];   /* 0xfa5f20 */
+extern int d2_PointerXVal;     /* 0xfa5f08, pointer x */
+extern int d2_PtrYVal;     /* 0xfa5f0c, pointer y */
 extern int
     dd_Page; /* 0x63120c, current page, = dd_Page (dd_vesa.h); d2.c uses dd_Page */
 extern int d2_PointerObj;        /* 0x5fe710, focused object */
@@ -144,7 +144,7 @@ extern D2INPUT *d2_FocusedInput; /* 0x6ed9dc, the focused input */
 extern int d2_ClipLeft;          /* 0x6f0458, clip left */
 extern int d2_ClipTop;           /* 0x6f045c, clip top */
 extern D3RECT
-    d2_DirtyRect; /* 0xfb9060, the rectangle d2_AddDirty tests against: left, top, right, bottom (one object: one memset clears it) */
+    d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against: left, top, right, bottom (one object: one memset clears it) */
 extern struct D2BANK *d2_FontPic; /* 0x6ed948, the font "_FONT" */
 extern struct TSTEXTURE
     *d2_CaptionTex;            /* 0x6ed960, sprite behind captions / texts */
@@ -172,9 +172,9 @@ extern int
     d2_PointerWinVisible; /* 0x5fe730, visible window under the pointer (d2_HitTest object scan) */
 extern int d2_PointerMoved;      /* 0x5fe75c */
 extern int d2_ClickedId;         /* 0xf8a668 */
-extern D2SEG d2_TextSegs[];      /* 0xf8abe0 */
-extern char d2_PointerTexName[]; /* 0xf8ef00 */
-extern D2VIEW d2_Views[0x30];    /* 0xfb1020 */
+extern D2SEG d2_TextSegs_tbl[];      /* 0xf8abe0 */
+extern char d2_szNamePointerTex[]; /* 0xf8ef00 */
+extern D2VIEW d2_Views_jzo5[0x30];    /* 0xfb1020 */
 extern int d2_ScrollMarkerPic; /* 0x5fe734, scroll marker picture (3 frames) */
 extern int d2_WinBorderPic;    /* 0x5fe744, frame picture of a window */
 extern int d2_WinBorderPergaPic; /* 0x5fe748, another 8 pixel frame picture */
@@ -186,11 +186,11 @@ extern int d2_LastWindow;         /* 0x6ed938, window created last */
 extern D2WIN *d2_LastWindowPtr;   /* 0x6ed980, window created last */
 extern int d2_WindowsOpen;        /* 0x6ed9b4, windows open */
 extern int d2_TextSegFlags;       /* 0x6ed9c0, flags of the next text piece */
-extern D2FADE *d2_Fades[32];      /* 0xf8f0a0, fades (d2_StartFade) */
+extern D2FADE *d2_FadingsArray[32];      /* 0xf8f0a0, fades (d2_StartFade) */
 extern int
-    cm_PickCellX; /* 0xfa5f00, text layout x, running x of the piece being laid out */
+    cm_iXCellPick; /* 0xfa5f00, text layout x, running x of the piece being laid out */
 extern int
-    cm_PickCellZ; /* 0xfa5f04, text layout y, top of the line being laid out */
+    cm_CellZPick; /* 0xfa5f04, text layout y, top of the line being laid out */
 extern float d2_ScreenScale; /* 0x5fe708, screen width / 800 */
 extern int
     d2_PixelFormat; /* 0x5fe720, display colour format code copied from dd_PixelFormat (888 / 565 / 555) */
@@ -201,7 +201,7 @@ extern void *d2_FrontSurf;     /* 0x6ed928, front buffer surface */
 extern int
     d2_MainWindow; /* 0xf8eee0, the main window handle (HWND) given to d2_Open */
 extern char
-    d2_GfxDir[]; /* 0xf8ef80, directory of the gfx file (set in d2_Open) */
+    d2_szGfxDir[]; /* 0xf8ef80, directory of the gfx file (set in d2_Open) */
 extern int d2_HalfScreenH; /* 0xf8f088, half the screen height */
 extern int d2_HalfScreenW; /* 0xf8f08c, half the screen width */
 
@@ -346,7 +346,7 @@ int d2_HitTest(short x, short y);      /* 0x46e460 */
 void d2_ClearScreen(void);             /* 0x46e990 */
 void d2_DrawTextLine(
     int a, int y, D2SURF *surf, int win, char nojustify, int flags, int x,
-    int right); /* 0x46ead0, draws one line of d2_TextSegs in a window */
+    int right); /* 0x46ead0, draws one line of d2_TextSegs_tbl in a window */
 void d2_SetTextColour(unsigned char r, unsigned char g,
                       unsigned char b); /* 0x46f180 */
 void d2_ScrollWindow(int win); /* 0x46f840, scrolls a window one step */
@@ -439,9 +439,9 @@ void d2_SetObjMax(int obj, int v);                       /* 0x475f40 */
 int d2_SetForm(int view, int n);                         /* 0x475f70 */
 extern unsigned char
     d2_PenSize; /* 0x6ed97c, the pen size of d2_Plot (0: one pixel, 1: a cross) */
-extern D2DISSOLVE *d2_CurrentDissolve; /* 0xf8abc8 */
+extern D2DISSOLVE *d2_CurrentDissolve_idx; /* 0xf8abc8 */
 extern D2FRCT
-    d2_PointerItems[6]; /* 0xf8ab80, the item list drawn next to the pointer */
+    d2_ItemsPointer[6]; /* 0xf8ab80, the item list drawn next to the pointer */
 extern volatile int tb_Calls; /* 0x6333d8, timer callbacks */
 int d2_PutPixelRGB(int x, int y, unsigned char r, unsigned char g,
                    unsigned char b, D2SURF *surf); /* 0x4799e0 */

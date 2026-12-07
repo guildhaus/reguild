@@ -16,7 +16,7 @@
 
 /* 0x47d600, blits the runs of an 8 bit shape into an 8 bit surface (bits, row pitch d2_SurfPitch) at x, y:
  * y is clipped to d2_ClipTop / d2_ClipBottom (x is the caller's clip); leaves the shape size in d2_ShpW /
- * d2_ShpH, the offset of the first visible line's runs in d2_ShpDataOfs and its row count in d2_ShpRows */
+ * d2_ShpH, the offset of the first visible line's runs in d2_ShpDataOfs and its row count in shp_ShpRows */
 void d2_ShpBlit8(int x, int y, void *bits, D2SHP *s) {
   /* clang-format off */
     __asm {
@@ -43,7 +43,7 @@ void d2_ShpBlit8(int x, int y, void *bits, D2SHP *s) {
                 sub bp,word ptr [ecx+0x6]        ; pitch - s->w: end of a line to the next row
                 xor ebx,ebx
                 mov bx,word ptr [esi+0xa]
-                mov dword ptr d2_ShpRows,ebx
+                mov dword ptr shp_ShpRows,ebx
                 mov dword ptr d2_ShpDataOfs,0x32 ; 0x32 = sizeof(D2SHP): the runs follow the header
                 add edi,eax
                 mov ebx,edx
@@ -55,7 +55,7 @@ void d2_ShpBlit8(int x, int y, void *bits, D2SHP *s) {
                 add ax,word ptr [esi+0x2a]
                 mov edx,dword ptr [eax+ecx*4]    ; s->lineoff: line offset of the first visible line
                 mov dword ptr d2_ShpDataOfs,edx
-                sub dword ptr d2_ShpRows,ecx
+                sub dword ptr shp_ShpRows,ecx
                 mov ebx,dword ptr d2_ClipTop
     Lblit_no_top_clip:
                 mov ecx,dword ptr d2_ClipBottom
@@ -63,12 +63,12 @@ void d2_ShpBlit8(int x, int y, void *bits, D2SHP *s) {
                 add ax,word ptr [esi+0xa]
                 sub eax,ecx
                 jle Lblit_no_bottom_clip
-                sub dword ptr d2_ShpRows,eax
+                sub dword ptr shp_ShpRows,eax
     Lblit_no_bottom_clip:
                 mov eax,d2_SurfPitch
                 mul ebx
                 add edi,eax
-                mov ebx,dword ptr d2_ShpRows
+                mov ebx,dword ptr shp_ShpRows
                 cmp ebx,0x0
                 je Lblit_done
                 mov ax,word ptr [esi+0x6]
@@ -119,7 +119,7 @@ void d2_ShpBlit8(int x, int y, void *bits, D2SHP *s) {
             pragma stood here (optimize("s", on) gives the same bytes) */
 /* 0x47d710, blits the runs of an 8 bit shape into a 16 bit surface (bits, row pitch d2_SurfPitch, line gap
  * d2_ShpRowGap) at x, y, clipped to d2_ClipTop / d2_ClipBottom; s->mode picks the pixel loop: 0 palette
- * (d2_ShpPalTable), 2 half dark, 1 light table (d2_ShpLightTable) and 3 add source, of which the original
+ * (d2_PalShpTable), 2 half dark, 1 light table (d2_ShpLightTable) and 3 add source, of which the original
  * reaches 1 and 3 only through dead je +0 dispatches (kept verbatim) */
 void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
   /* clang-format off */
@@ -152,7 +152,7 @@ void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
                 mov dword ptr d2_ShpRowGap,ebp
                 xor ebx,ebx
                 mov bx,word ptr [esi+0xa]
-                mov dword ptr d2_ShpRows,ebx
+                mov dword ptr shp_ShpRows,ebx
                 mov dword ptr d2_ShpDataOfs,0x32   ; 0x32 = sizeof(D2SHP): the runs follow the header
                 add edi,eax
                 mov ebx,edx
@@ -164,7 +164,7 @@ void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
                 add eax,dword ptr [esi+0x2a]
                 mov edx,dword ptr [eax+ecx*4]
                 mov dword ptr d2_ShpDataOfs,edx
-                sub dword ptr d2_ShpRows,ecx
+                sub dword ptr shp_ShpRows,ecx
                 mov ebx,dword ptr d2_ClipTop
     Lblit16_no_top_clip:
                 mov ecx,dword ptr d2_ClipBottom
@@ -172,13 +172,13 @@ void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
                 add ax,word ptr [esi+0xa]
                 sub eax,ecx
                 jle Lblit16_no_bottom_clip
-                sub dword ptr d2_ShpRows,eax
+                sub dword ptr shp_ShpRows,eax
     Lblit16_no_bottom_clip:
                 mov eax,d2_SurfPitch
                 shl eax,1
                 mul ebx
                 add edi,eax
-                mov ebx,dword ptr d2_ShpRows
+                mov ebx,dword ptr shp_ShpRows
                 cmp ebx,0x0
                 je Lblit16_done
                 mov ax,word ptr [esi+0x6]
@@ -224,7 +224,7 @@ void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
                 cmp ecx,0x0
                 je Lblit16_m0_run_done
     Lblit16_m0_pixel:
-                mov ebx,dword ptr d2_ShpPalTable  ; 8 bit pixel -> 16 bit colour
+                mov ebx,dword ptr d2_PalShpTable  ; 8 bit pixel -> 16 bit colour
                 mov dl,BYTE ptr [esi]
                 mov bx,word ptr [ebx+edx*2]
                 mov word ptr [edi],bx
@@ -236,8 +236,8 @@ void d2_ShpBlit8To16(int x, int y, void *bits, D2SHP *s) {
                 dec ebp
                 jne Lblit16_m0_run
                 add edi,dword ptr d2_ShpRowGap
-                dec dword ptr d2_ShpRows
-                cmp dword ptr d2_ShpRows,0x0
+                dec dword ptr shp_ShpRows
+                cmp dword ptr shp_ShpRows,0x0
                 jne Lblit16_m0_row
                 jmp Lblit16_done
                 xor ebp,ebp

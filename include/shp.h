@@ -58,7 +58,7 @@ typedef struct
   int size;            /* 0x30 */
   unsigned char
       kind; /* 0x34, the depth of the shapes: 0 = 8 bit, 1 = 16 bit, 2 = 24 bit (D2SHP.type; a
-               loaded bank of another depth than d2_PaletteDepth is converted) */
+               loaded bank of another depth than d2_PalDepth is converted) */
   char pad35[9];
   int pal; /* 0x3e */
   char pad42;
@@ -67,7 +67,7 @@ typedef struct
       [0x100]; /* 0x45, offsets of the shapes (at most 0xff, d2_BankAppendShape) */
   unsigned char palette
       [0x100]
-      [4]; /* 0x445, the colours of an 8 bit bank (d2_BankSetPalette: d2_Palette) */
+      [4]; /* 0x445, the colours of an 8 bit bank (d2_BankSetPalette: d2_PaletteBuf) */
 } D2BANK;
 
 typedef struct
@@ -89,10 +89,10 @@ typedef struct
 extern D2COLKEY d2_TransparentColour;    /* 0x6f0454 */
 extern D2COLKEY d2_EndMarkerColour;      /* 0x5fed74 */
 extern D2COLKEY d2_StartMarkerColour;    /* 0x5fed78 */
-extern unsigned char d2_Palette[256][4]; /* 0xf8a120, palette */
+extern unsigned char d2_PaletteBuf[256][4]; /* 0xf8a120, palette */
 extern unsigned short *d2_ShpLightTable; /* 0x6f0460, colour table */
 extern int d2_SurfPitch;                 /* 0x5fed84 */
-extern int d2_LightTableExternal;        /* 0xf8a630 */
+extern int d2_LightTableExt;        /* 0xf8a630 */
 
 void d2_SetLineTable(int *lines, D2SHP *s); /* 0x479f10 */
 struct D2SHP *d2_GrabShape24Runs(int x, int y, int w, int h, unsigned char *pix,
@@ -139,16 +139,16 @@ struct D2SURF *d2_CopySurface(struct D2SURF *surf); /* 0x479780 */
 int d2_MakeLightTable(signed char add);             /* 0x479d00 */
 
 /* declared in other units' headers before (moved to the owner) */
-extern unsigned char d2_BlitN;                          /* 0xf8a648 */
-extern unsigned int d2_HighBitMask32;                   /* 0xf8a640 */
+extern unsigned char shp_NBlit;                          /* 0xf8a648 */
+extern unsigned int d2_dwHighBitMask32;                   /* 0xf8a640 */
 extern unsigned int d2_LastAnimTick;                    /* 0x6f0464 */
-extern unsigned int d2_Mode5Colour;                     /* 0xf8a638 */
+extern unsigned int d2_Mode5Color;                     /* 0xf8a638 */
 extern int d2_ShpRowGap;                                /* 0xf8a114 */
 extern int d2_ShpRowX;                                  /* 0xf8a110 */
-extern int d2_ShpX;                                     /* 0xf8a108 */
-extern int d2_ShpY;                                     /* 0xf8a10c */
+extern int d2_ShpXVal;                                     /* 0xf8a108 */
+extern int d2_ShpYVal;                                     /* 0xf8a10c */
 int d2_BankSetPalette(D2BANK *bank, void *pal);         /* 0x47c5e0 */
-extern unsigned int d2_BlitH;                           /* 0xf8a63c */
+extern unsigned int d2_BlitHeight;                           /* 0xf8a63c */
 void d2_StepAnims(void);                                /* 0x47cb90 */
 int d2_SetColourFormat(int external, int paletteDepth); /* 0x479df0 */
 void d2_SetMode5Colour(unsigned char r, unsigned char g,

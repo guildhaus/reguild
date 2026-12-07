@@ -2654,7 +2654,7 @@ void gm_PopulationStep(void) {
   }
 }
 
-extern char d2_GfxDir[256];
+extern char d2_szGfxDir[256];
 int gm_HomeSearchStart = 0; /* 0x6f1bb4 */
 int gm_SexForTitle(int x);                 /* 0x503f50 */
 
@@ -2920,7 +2920,7 @@ void unk_LoadIconNames(void) {
   d2_TransparentBytes[0] = 0;
   d2_TransparentBytes[2] = 0;
   gm_IconNameCount = 0;
-  sprintf(path, "%sCharacter_Names.dat", d2_GfxDir);
+  sprintf(path, "%sCharacter_Names.dat", d2_szGfxDir);
   f = fopen(path, "rb");
   if (f != 0) {
     do {

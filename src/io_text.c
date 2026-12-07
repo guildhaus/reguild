@@ -5,10 +5,10 @@
    Open: the 0x21c character record is untyped; the name builders read it as unsigned char at raw offsets
    (0x9, 0xd, 0x164.., 0x166; 0x1cc through gv.h's AICHAR).
    Open: not included yet (dcp headers conflicts io_text HEADER): d2.h; held by an own copy of the owner's
-   declaration: d2_Objs.
+   declaration: d2_Objs_ptr.
    unit of rea 8cef7d5b (src/game/io_text.c); boundaries in decl/text.dcl */
 #include "d2_types.h"
-extern D2WIN d2_Wins[];
+extern D2WIN d2_WinsTbl[];
 #include "txt_views.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -513,7 +513,7 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
 }
 
 extern int d2_LastWindow; /* 0x6ed938, the current text window */
-extern D2OBJ *d2_Objs;    /* 0xf8f080, d2.c (d2.h) */
+extern D2OBJ *d2_Objs_ptr;    /* 0xf8f080, d2.c (d2.h) */
 /* ---- the text engine (0x515960 .. 0x519010) ---- */
 void d2_DrawAll(void);           /* 0x46e150 */
 void d2_DrawWindow(int win,
@@ -525,9 +525,9 @@ extern struct D2SURF *d2_ScreenSurf; /* 0x6ed924, the screen surface (d2.c) */
 void gm_FormatAmount(int v, unsigned char k, char *out); /* 0x508a80 */
 int ls_GetLanguage(); /* 0x5190a0, the language number */
 /* @original why: io_PrintText computes the window's byte offset once, before its first test, keeps it in a slot
-   over the whole loop and addresses every field as [o + d2_Wins.field] (as d2_CreateScrollButtons, d2.c);
-   a D2WIN * adds the base, the index form d2_Wins[win] factors args[n] into (win * 0xf1 + n) * 4. */
-#define D2WOP(o) ((D2WIN *)((char *)d2_Wins + (o)))
+   over the whole loop and addresses every field as [o + d2_WinsTbl.field] (as d2_CreateScrollButtons, d2.c);
+   a D2WIN * adds the base, the index form d2_WinsTbl[win] factors args[n] into (win * 0xf1 + n) * 4. */
+#define D2WOP(o) ((D2WIN *)((char *)d2_WinsTbl + (o)))
 
 /* 0x515960, the text engine: prints the text fmt (a literal or an id of txt_Ptrs below 0x4800) with the arguments of its tokens ("%" "$" "{" + an optional digit + a letter) appended to the text of the current window d2_LastWindow and redraws the window (or its view; "%X" redraws all). Returns the window's object count (nobjs: the index the object of this text's "%ia" gets, the redraw has created it before the caller's d2_GetWinObj), -1 when the texts are not loaded, the window is not active, or the text is missing / too long.
    The tokens: "%s" / "%S" a text id (or a string above 0x4800) whose grammar field dig (or 1) is taken when the text has a gender in txt_Random; after "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6: the article tables txt_Ptrs[TXT_UNBESTIMMTER_ARTIKEL / TXT_BESTIMMTER_ARTIKEL / TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL + gender], the even ones capitalised in German) the article goes in front, with a number found before the token ("3 %us") moved between them; the scan restarts at the substitution, so a substituted text's own tokens are expanded too ("%ia[Weiter]"). "$S" is ten blanks, "%G" a good's name (and ">variant<"), "%N" a character name (io_CharacterName, dig the case, the digit after N the kind), "%T" an amount (gm_FormatAmount), "%D" a clock as "<season> <year>", "%i" a number with a '.' between the thousands ("%Ni" zero padded to N; a count other than 1 makes the next "%s" plural), "%I" a number without dots, "%f" a double ("%Nf<p>"), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" one of the next n texts of the random group, "%v" / "%vv" skips an argument, "%%" the char 0x16. "%ii" / "%ic" / "%ib" / "%ia" / "%in" / "%it", "%l" / "%t" and "%m" / "%mt" / "%mb" keep their argument (or -1) in the window's argument table args for the redraw (the icons and buttons of the text); "$C" clears the window's text and that table and removes its objects; "%W" flushes the text so far and switches the form (d2_SetForm(dig, n)). Every other '$' / '%' command ("$A", "$Z", "$R", "$L", "$Y", "$[", "$]" ...) stays in the text for the window's text drawing. */
@@ -545,7 +545,7 @@ int io_PrintText(intptr_t fmt, ...) {
   int woff; /* the byte offset of the window d2_LastWindow on entry (D2WOP) */
   /* @original why: every args store goes through this pointer (argp = ..->args; argp[nargs] = v), assigned anew
      at each store: a store through a pointer variable may alias anything (buf[pos + 1] and d2_LastWindow are
-     reloaded after it, as in the original), the same store spelled on d2_Wins itself aliases nothing. */
+     reloaded after it, as in the original), the same store spelled on d2_WinsTbl itself aliases nothing. */
   int *argp;
   int pos, dig, st, toklen, i, k, n, len, v;
   int cnt; /* "%i": the digits written since the last dot */
@@ -565,7 +565,7 @@ int io_PrintText(intptr_t fmt, ...) {
   gcase = 0;
   gender = 0;
   plural = 0;
-  if (txt_Loaded == 0)
+  if (txt_LoadVal == 0)
     return -1;
   woff = d2_LastWindow * (int)sizeof(D2WIN);
   if (D2WOP(woff)->active == 0)
@@ -765,8 +765,8 @@ int io_PrintText(intptr_t fmt, ...) {
           argp = D2WOP(woff)->args;
           argp[D2WOP(woff)->nargs] = -1;
           if (buf[pos + 1] == 'a') {
-            if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55) {
+            if (d2_WinsTbl[d2_LastWindow].font == 0x53 ||
+                d2_WinsTbl[d2_LastWindow].font == 0x55) {
               argp = D2WOP(woff)->args;
               argp[D2WOP(woff)->nargs] = -1;
             } else {
@@ -774,8 +774,8 @@ int io_PrintText(intptr_t fmt, ...) {
               argp[D2WOP(woff)->nargs] = -1;
             }
           } else if (buf[pos + 1] == 'n') {
-            if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55) {
+            if (d2_WinsTbl[d2_LastWindow].font == 0x53 ||
+                d2_WinsTbl[d2_LastWindow].font == 0x55) {
               argp = D2WOP(woff)->args;
               argp[D2WOP(woff)->nargs] = -1;
             } else {
@@ -783,8 +783,8 @@ int io_PrintText(intptr_t fmt, ...) {
               argp[D2WOP(woff)->nargs] = -1;
             }
           } else if (buf[pos + 1] == 't') {
-            if (d2_Wins[d2_LastWindow].font == 0x53 ||
-                d2_Wins[d2_LastWindow].font == 0x55) {
+            if (d2_WinsTbl[d2_LastWindow].font == 0x53 ||
+                d2_WinsTbl[d2_LastWindow].font == 0x55) {
               argp = D2WOP(woff)->args;
               argp[D2WOP(woff)->nargs] = 0;
             } else {
@@ -936,11 +936,11 @@ int io_PrintText(intptr_t fmt, ...) {
         k = buf[pos + 1] - '0';
         if (k <= 0 || k >= 9)
           k = -1;
-        wtext = d2_Wins[d2_LastWindow].text;
+        wtext = d2_WinsTbl[d2_LastWindow].text;
         if (strlen(wtext) + strlen(buf) < 0x17cf) {
           strncat(wtext, buf, pos);
-          strcat(d2_Wins[d2_LastWindow].text, " ");
-          d2_Wins[d2_LastWindow].drawFrames = 2;
+          strcat(d2_WinsTbl[d2_LastWindow].text, " ");
+          d2_WinsTbl[d2_LastWindow].drawFrames = 2;
         }
         memmove(buf, &buf[pos + 2], strlen(buf) - pos);
         buf[strlen(buf) - pos] = 0;
@@ -1160,15 +1160,15 @@ int io_PrintText(intptr_t fmt, ...) {
       }
     }
   }
-  if (strlen(d2_Wins[d2_LastWindow].text) + strlen(buf) > 0x17cf)
+  if (strlen(d2_WinsTbl[d2_LastWindow].text) + strlen(buf) > 0x17cf)
     return -1;
-  strcat(d2_Wins[d2_LastWindow].text, buf);
-  d2_Wins[d2_LastWindow].drawFrames = 2;
-  ret = d2_Wins[d2_LastWindow].nobjs;
+  strcat(d2_WinsTbl[d2_LastWindow].text, buf);
+  d2_WinsTbl[d2_LastWindow].drawFrames = 2;
+  ret = d2_WinsTbl[d2_LastWindow].nobjs;
   if (redraw && !drawall) {
     saved = d2_LayoutMode;
     d2_LayoutMode = 1;
-    ctrl = d2_Objs[d2_Wins[d2_LastWindow].parent].buf;
+    ctrl = d2_Objs_ptr[d2_WinsTbl[d2_LastWindow].parent].buf;
     if (ctrl != 0) {
       if (ctrl->loaded != 0)
         d2_RedrawView(ctrl->id);
@@ -1210,7 +1210,7 @@ void txt_Format(char *out, intptr_t id0, ...) {
   gcase = 0;
   gender = 0;
   plural = 0;
-  if (txt_Loaded == 0)
+  if (txt_LoadVal == 0)
     return;
   va_start(ap, id0);
   memset(buf, 0, sizeof(buf));

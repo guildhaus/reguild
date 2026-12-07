@@ -29,7 +29,7 @@ extern char tb_Slow;        /* 0x6333e8, d3_Time advances every 20th callback */
 extern int tb_SlowCount;    /* 0x6333ec */
 extern TIMECAPS tb_Caps;    /* 0xfe7a80 */
 extern UINT tb_Delay;       /* 0xfe7a88 */
-extern TBFUNC tb_Funcs[32]; /* 0xfe7aa0 */
+extern TBFUNC tb_Functions[32]; /* 0xfe7aa0 */
 
 void err_Message(char *text); /* 0x4222b0 */
 

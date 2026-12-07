@@ -35,13 +35,13 @@ void msx_Thread(void) {
       msx_Exit();
     else if (now.QuadPart - msx_Last.QuadPart > msx_Freq.QuadPart / 20) {
       msx_Last = now;
-      EnterCriticalSection(&msx_Lock);
+      EnterCriticalSection(&msx_LockInfo);
       msx_Update();
-      LeaveCriticalSection(&msx_Lock);
+      LeaveCriticalSection(&msx_LockInfo);
     }
     Sleep(23);
   }
-  DeleteCriticalSection(&msx_Lock);
+  DeleteCriticalSection(&msx_LockInfo);
 }
 /* 0x423830, opens the music and ambient drivers, the timer and the mixer thread; 0 ok, -1 on failure
    (the music driver is closed again) */
@@ -49,8 +49,8 @@ void msx_Thread(void) {
 int msx_Init(int a, int b, int c) {
   DWORD id;
 
-  memset(&msx_Dummy, 0, sizeof(msx_Dummy));
-  InitializeCriticalSection(&msx_Lock);
+  memset(&msx_Placeholder, 0, sizeof(msx_Placeholder));
+  InitializeCriticalSection(&msx_LockInfo);
   if (sfx_OpenDigOutput(&msx_Driver, a, b, c) == 0 &&
       sfx_OpenDigOutput(&msx_AmbDriver, a, b, c) == 0) {
     if (!QueryPerformanceFrequency(&msx_Freq)) {
@@ -86,14 +86,14 @@ void msx_Exit(void) {
 
 void msx_SetTrackVolume(MSXTRACK *t, int vol) {
   if (msx_Driver && t) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     t->volume = vol;
     if (t->fademode == 0 && t->playing) {
       t->curvol = vol;
       if (t->stream)
         sfx_SetStreamVolume(t->stream, vol);
     }
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
 }
 /* 0x4239a0, music master volume scaled by the current fade (clamped to 0..1); stores the raw volume */
@@ -104,9 +104,9 @@ void msx_SetVolume(int vol) {
       msx_Fade = 0.0f;
     else if (msx_Fade > 1.0f)
       msx_Fade = 1.0f;
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     sfx_SetMasterVolume(msx_Driver, (int)(vol * msx_Fade));
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
     msx_Volume = vol;
     sprintf(msx_VolMsg, "Fademodifier is %f, Mastervolume is %d", msx_Fade,
             vol);
@@ -116,10 +116,10 @@ void msx_SetVolume(int vol) {
 
 void msx_SetAmbVolume(int vol) {
   if (msx_AmbDriver) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     sfx_SetMasterVolume(msx_AmbDriver, vol);
     msx_AmbVolume = vol;
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
 }
 /* 0x423a90, plays the named music track: finds its slot or allocates one (zeroed, the name copied),
@@ -129,18 +129,18 @@ MSXTRACK *msx_Play(char *name, int once) {
   MSXTRACK *t;
 
   if (!msx_Driver)
-    return &msx_Dummy;
-  EnterCriticalSection(&msx_Lock);
+    return &msx_Placeholder;
+  EnterCriticalSection(&msx_LockInfo);
   t = msx_Find(name);
-  LeaveCriticalSection(&msx_Lock);
+  LeaveCriticalSection(&msx_LockInfo);
   if (!t) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     t = msx_Alloc();
     if (t) {
       memset(t, 0, sizeof(*t));
       strcpy(t->name, name);
     }
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
   t->bAmbient = 0;
   if (msx_Start(t, once) == -1)
@@ -154,7 +154,7 @@ int msx_Start(MSXTRACK *t, int once) {
   MSXTRACK *q;
 
   if (msx_Driver && msx_AmbDriver) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     if (msx_DelayPeak)
       sprintf(msx_Msg, "Reporting last delaypeak: %d", sfx_TimerHighestDelay());
     else
@@ -165,7 +165,7 @@ int msx_Start(MSXTRACK *t, int once) {
       if (t->stream == 0) {
         if (t->bAmbient ? sfx_OpenStream(msx_AmbDriver, path, &t->stream)
                         : sfx_OpenStream(msx_Driver, path, &t->stream) == -1) {
-          LeaveCriticalSection(&msx_Lock);
+          LeaveCriticalSection(&msx_LockInfo);
           return -1;
         }
       }
@@ -212,17 +212,17 @@ int msx_Start(MSXTRACK *t, int once) {
       }
     } else if (t->fademode == 2)
       msx_SetFade(t, 1);
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
   return 0;
 }
 /* 0x423df0, stops a playing track: a fade request starts a fade-out (fademode 2, the update thread
    closes the stream once it has faded), otherwise the stream is paused and closed at once. No return
-   value; takes msx_Lock and clears the track's stream/playing */
+   value; takes msx_LockInfo and clears the track's stream/playing */
 
 void msx_Stop(MSXTRACK *t, int fade) {
   if (msx_Driver) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     if (t->playing) {
       if (fade)
         msx_SetFade(t, 2);
@@ -233,14 +233,14 @@ void msx_Stop(MSXTRACK *t, int fade) {
         t->playing = 0;
       }
     }
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
 }
 /* 0x423e70, sets the per-track fade duration in ms (msx_FadeTime) used by the update thread's
    fade-in / fade-out volume ramp; no return value, writes one module variable */
 
 void msx_SetFadeTime(int ms) { msx_FadeTime = ms; }
-/* 0x423e80, body of the update thread (called with msx_Lock held about every 50 ms): for every playing
+/* 0x423e80, body of the update thread (called with msx_LockInfo held about every 50 ms): for every playing
    track it follows the stream position, retires a finished stream and starts the queued track, ramps the
    fade-in / fade-out volume, then advances the master fade; no return value */
 
@@ -356,25 +356,25 @@ void msx_Update(void) {
 }
 /* 0x4241a0, starts a master music fade to `vol` (0..1) over `ms` milliseconds; ms == 0 sets the
    factor at once. Does nothing without a driver or with vol outside 0..1; no return value, takes
-   msx_Lock and leaves the fade to the update thread */
+   msx_LockInfo and leaves the fade to the update thread */
 
 void msx_FadeMaster(float vol, int ms) {
   if (msx_Driver && !(vol < 0.0f) && !(vol > 1.0f)) {
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     if (ms == 0) {
       msx_Fade = vol;
       msx_SetVolume(msx_Volume);
-      LeaveCriticalSection(&msx_Lock);
+      LeaveCriticalSection(&msx_LockInfo);
       return;
     }
     msx_FadeDuration = ms;
     msx_FadeTo = vol;
     msx_FadeFrom = msx_Fade;
     msx_FadeStart = MSX_TIME;
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
 }
-/* 0x424250, finds the track slot whose file name equals `name` (plain strcmp; callers hold msx_Lock);
+/* 0x424250, finds the track slot whose file name equals `name` (plain strcmp; callers hold msx_LockInfo);
    returns the slot or NULL */
 
 MSXTRACK *msx_Find(char *name) {
@@ -386,7 +386,7 @@ MSXTRACK *msx_Find(char *name) {
   return NULL;
 }
 /* 0x4242c0, returns the first playing non-ambient (music) track, NULL when none; callers hold
-   msx_Lock */
+   msx_LockInfo */
 
 MSXTRACK *msx_GetPlaying(void) {
   int i;
@@ -397,7 +397,7 @@ MSXTRACK *msx_GetPlaying(void) {
   return NULL;
 }
 /* 0x424300, picks a free track slot for a new track: first an idle one with no position yet, then any
-   idle one; returns the slot or NULL when all MSX_TRACKS are busy. Callers hold msx_Lock */
+   idle one; returns the slot or NULL when all MSX_TRACKS are busy. Callers hold msx_LockInfo */
 
 MSXTRACK *msx_Alloc(void) {
   int i;
@@ -412,7 +412,7 @@ MSXTRACK *msx_Alloc(void) {
 }
 /* 0x424370, starts a fade-in (mode 1) or fade-out (mode 2) on a playing track: snapshots the stream
    position (t->pos is read back from the stream) and the current volume as the fade start. No return
-   value; no-op for a NULL or idle track or mode 0, callers hold msx_Lock */
+   value; no-op for a NULL or idle track or mode 0, callers hold msx_LockInfo */
 
 void msx_SetFade(MSXTRACK *t, int mode) {
   if (t && t->playing && mode) {
@@ -428,8 +428,8 @@ void msx_SetFade(MSXTRACK *t, int mode) {
 void msx_SetPath(char *path) { strcpy(msx_Path, path); }
 
 extern char msx_Path[0x100];
-extern MSXTRACK msx_Dummy;
-extern CRITICAL_SECTION msx_Lock;
+extern MSXTRACK msx_Placeholder;
+extern CRITICAL_SECTION msx_LockInfo;
 float msx_Fade = 1.0f;      /* 0x5f74a8, master volume factor 0..1 */
 float msx_FadeFrom = -1.0f; /* 0x5f74ac */
 float msx_FadeTo = -1.0f;   /* 0x5f74b0, < 0 = no master fade running */
@@ -448,5 +448,5 @@ struct SFXDRIVER *msx_Driver = 0;    /* 0x6325c4, music */
 struct SFXDRIVER *msx_AmbDriver = 0; /* 0x6325c8, ambient */
 MSXTRACK msx_Tracks[MSX_TRACKS] = {0}; /* 0x6325d0 */
 char msx_Path[0x100];                  /* 0x14611a0 */
-MSXTRACK msx_Dummy;        /* 0x14612a0, returned when there is no driver */
-CRITICAL_SECTION msx_Lock; /* 0x14613e0 */
+MSXTRACK msx_Placeholder;        /* 0x14612a0, returned when there is no driver */
+CRITICAL_SECTION msx_LockInfo; /* 0x14613e0 */

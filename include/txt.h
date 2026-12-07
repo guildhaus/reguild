@@ -12,10 +12,10 @@ extern int
     txt_GroupCount; /* 0x6333bc, text groups parsed by the last txt_OpenText, never read */
 extern char *txt_Buffer;             /* 0x6333c0, mem_Alloc'd text pool */
 extern int txt_Size;                 /* 0x6333c4, bytes used in txt_Buffer */
-extern char txt_BinPath[256];        /* 0xfe7c40 */
+extern char txt_BinaryPathStr[256];        /* 0xfe7c40 */
 extern char txt_Dir[256];            /* 0xfe7d40 */
 extern char txt_Keys[0x4800][0x50];  /* 0xfe7e40 */
-extern char txt_Names[0x4800][0x50]; /* 0x12c9fa0, indexed by group - 1 */
+extern char txt_NamesTbl[0x4800][0x50]; /* 0x12c9fa0, indexed by group - 1 */
 extern int txt_GroupFirst[0x4800];   /* 0x144c1e0, first text of each group */
 extern char txt_HeaderName[0x120];   /* 0x12c9e80, "#headerfile" */
 extern char
@@ -23,7 +23,7 @@ extern char
                 [0x50]; /* 0x1161e80, the "_..." identifier of each group */
 extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 extern unsigned char
-    txt_GroupLevel[0x4800]; /* 0x14359c0, label column of each group */
+    txt_GroupLevelTbl[0x4800]; /* 0x14359c0, label column of each group */
 
 typedef struct TXTFILE { /* 0x74 bytes, one per included text file */
   char name[0x60];
@@ -34,7 +34,7 @@ typedef struct TXTFILE { /* 0x74 bytes, one per included text file */
   int unk70;
 } TXTFILE;
 
-extern TXTFILE txt_Files[0x80]; /* 0x1431fc0 */
+extern TXTFILE txt_FilesTbl[0x80]; /* 0x1431fc0 */
 
 void *mem_Alloc(int size, char *tag); /* 0x4223c0 */
 void mem_Free(void *p);               /* 0x422620 */

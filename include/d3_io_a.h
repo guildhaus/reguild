@@ -21,7 +21,7 @@ typedef struct AGIMAT { /* 0xe0 bytes */
 typedef struct AGIPOLY { /* 0x38 bytes */
   float uv[3][2];        /* 0x00 */
   int v[3]; /* 0x18, point indices (plus the base of the current object) */
-  int tex;  /* 0x24, index into d3_Textures or -1 (as D3BGFPOLY.tex) */
+  int tex;  /* 0x24, index into tst_Textures or -1 (as D3BGFPOLY.tex) */
   int mat;  /* 0x28, material number */
   char pad2c[0xc];
 } AGIPOLY;

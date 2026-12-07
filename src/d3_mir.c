@@ -394,7 +394,7 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
                                      ((a->sy - b->sy)) * (a->sx - c->sx))) {
         d3_SortPtr->item = t;
         if (tt) {
-          d3_SortPtr->key = (tt - d3_Textures) + 1;
+          d3_SortPtr->key = (tt - tst_Textures) + 1;
           tt->stamp = d3_FrameCount;
         } else
           d3_SortPtr->key = 0;

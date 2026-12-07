@@ -45,23 +45,23 @@ int ai_PokerStart(AICHAR *p, G10GAME *g) {
   G10CARD *c;
   AICHAR *n;
 
-  ai_PokerTable = 0;
+  ai_PokerTab = 0;
   if (p == 0 || p->kind != 6 || g == 0)
     return 0;
   memset(ai_PokerOpponents, 0, sizeof(ai_PokerOpponents));
-  ai_PokerTable = g;
+  ai_PokerTab = g;
   memset(g, 0, sizeof(G10GAME));
-  ai_PokerTable->seat[0].who = p;
+  ai_PokerTab->seat[0].who = p;
   k = gm_ConvertMoney(gm_SumListAmounts(p->inventory, ai_OwnPlayer),
                       ai_OwnPlayer);
   d = k;
   if (10000.0 > d)
     d = 10000.0;
-  ai_PokerTable->money =
+  ai_PokerTab->money =
       gm_PlayerFactor((int)(d / (log10(d) + 1.0) * 0.1f), ai_OwnPlayer);
-  ai_PokerTable->stake = ai_PokerTable->money / (util_Random(3) + 7);
-  ai_PokerTable->stake2 = ai_PokerTable->stake;
-  ai_PokerTable->winner = 4;
+  ai_PokerTab->stake = ai_PokerTab->money / (util_Random(3) + 7);
+  ai_PokerTab->stake2 = ai_PokerTab->stake;
+  ai_PokerTab->winner = 4;
   for (k = 0; k < 6; k++) {
     for (j = 0; j < 4; j++) {
       ai_PokerDeck[k * 4 + j].suit = k;
@@ -81,19 +81,19 @@ int ai_PokerStart(AICHAR *p, G10GAME *g) {
               15);
       switch (util_Random(4)) {
       case 0:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("buerger_MANN") + 0x639;
         break;
       case 1:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("Handwerker_MANN") + 0x639;
         break;
       case 2:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("buerger3_DICKER") + 0x639;
         break;
       case 3:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("schneider1_MANN") + 0x639;
         break;
       }
@@ -102,25 +102,25 @@ int ai_PokerStart(AICHAR *p, G10GAME *g) {
               15);
       switch (util_Random(4)) {
       case 0:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("buergerin_frau") + 0x639;
         break;
       case 1:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("buergerin2_frau") + 0x639;
         break;
       case 2:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("minerin_frau") + 0x639;
         break;
       case 3:
-        ai_PokerTable->seat[i + 1].model =
+        ai_PokerTab->seat[i + 1].model =
             gm_HeadIconNumber("arbeiterin_frau") + 0x639;
         break;
       }
     }
     n->kind = 10;
-    ai_PokerTable->seat[i + 1].who = n;
+    ai_PokerTab->seat[i + 1].who = n;
   }
   return ai_PokerDealRound(g);
 }
@@ -159,56 +159,56 @@ int ai_PokerDealRound(G10GAME *g) {
 /* 0x4a74e0, one step of the game: returns the button mask ai_PokerGame shows (1 first button, 8 second, 0x10 fourth, 0x20 bet slider) or 0 */
 
 unsigned short ai_PokerStep(void) {
-  switch (ai_PokerTable->phase) {
+  switch (ai_PokerTab->phase) {
   case 0:
-    ai_PokerTable->phase = 1;
-    return ai_PokerTable->turn != 0 ? 0x10 : 0x21;
+    ai_PokerTab->phase = 1;
+    return ai_PokerTab->turn != 0 ? 0x10 : 0x21;
   case 1:
     ai_PokerAnte();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     ai_PokerDealThree();
     ai_PokerPickStrategies();
     ai_PokerNpcSetStake();
     return 0;
   case 2:
-    ai_PokerTable->phase = 3;
-    return (ai_PokerTable->turn != 0 ? 0 : 0x20) | 9;
+    ai_PokerTab->phase = 3;
+    return (ai_PokerTab->turn != 0 ? 0 : 0x20) | 9;
   case 3:
     ai_PokerPickStrategies();
     ai_PokerNpcFold();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     ai_PokerDealFourth();
     ai_PokerPayStakes();
     return 0;
   case 4:
-    ai_PokerTable->phase = 5;
+    ai_PokerTab->phase = 5;
     ai_PokerPickStrategies();
     ai_PokerNpcSetStake();
-    return (ai_PokerTable->turn != 0 ? 0 : 0x20) | 9;
+    return (ai_PokerTab->turn != 0 ? 0 : 0x20) | 9;
   case 5:
     ai_PokerNpcFold();
     ai_PokerPayStakes();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     return 0x1c;
   case 6:
     ai_PokerNpcExchange();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     return 0x10;
   case 7:
     ai_PokerDealFifth();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     break;
   case 8:
     ai_PokerPickStrategies();
-    ai_PokerTable->phase++;
-    return (ai_PokerTable->turn != 0 ? 0 : 0x20) | 9;
+    ai_PokerTab->phase++;
+    return (ai_PokerTab->turn != 0 ? 0 : 0x20) | 9;
   case 9:
     ai_PokerNpcFold();
     ai_PokerPayStakes();
-    ai_PokerTable->phase++;
+    ai_PokerTab->phase++;
     return 0;
   case 10:
-    ai_PokerTable->phase = 11;
+    ai_PokerTab->phase = 11;
     ai_PokerEndRound();
     return 0x10;
   }
@@ -279,9 +279,9 @@ int ai_PokerHighCard(int *hand, int high) {
 int ai_PokerDrawCard(int owner) {
   int i;
 
-  if (ai_PokerTable->left == 0)
+  if (ai_PokerTab->left == 0)
     return -1;
-  if (ai_PokerTable->left > 10) {
+  if (ai_PokerTab->left > 10) {
     do
       i = util_Random(24);
     while (ai_PokerDeck[i].owner != 3);
@@ -291,7 +291,7 @@ int ai_PokerDrawCard(int owner) {
         break;
   }
   ai_PokerDeck[i].owner = owner;
-  ai_PokerTable->left--;
+  ai_PokerTab->left--;
   return i;
 }
 /* 0x4a77e0, the NPCs exchange a card by their strategy (seat->strategy): keep pairs (1), the most common rank (2) */
@@ -340,7 +340,7 @@ void ai_PokerNpcExchange(void) {
       }
       cnt[j] = n;
     }
-    st = &ai_PokerTable->seat[s];
+    st = &ai_PokerTab->seat[s];
     switch (st->strategy) {
     case 0:
       k = util_Random(3);
@@ -399,14 +399,14 @@ void ai_PokerPayStakes(void) {
   int i;
 
   for (i = 0; i < 3; i++) {
-    if (ai_PokerTable->seat[i].foldedAt < 0) {
-      ai_PokerTable->pot += ai_PokerTable->stake2;
+    if (ai_PokerTab->seat[i].foldedAt < 0) {
+      ai_PokerTab->pot += ai_PokerTab->stake2;
       if (i == 0) {
-        gm_PlayerFactor(ai_PokerTable->stake2, ai_OwnPlayer);
-        cm_SendMoveGoodsUnchecked(-1, ai_PokerTable->seat[0].who->netId,
-                                  ai_OwnPlayer, ai_PokerTable->stake2);
+        gm_PlayerFactor(ai_PokerTab->stake2, ai_OwnPlayer);
+        cm_SendMoveGoodsUnchecked(-1, ai_PokerTab->seat[0].who->netId,
+                                  ai_OwnPlayer, ai_PokerTab->stake2);
       }
-      ai_PokerTable->seat[i].bet += ai_PokerTable->stake2;
+      ai_PokerTab->seat[i].bet += ai_PokerTab->stake2;
     }
   }
 }
@@ -421,7 +421,7 @@ void ai_PokerPickStrategies(void) {
 
   first = 0;
   for (s = 1; s < 3; s++) {
-    st = &ai_PokerTable->seat[s];
+    st = &ai_PokerTab->seat[s];
     pairs = 0;
     maxn = 0;
     maxr = 0;
@@ -450,12 +450,12 @@ void ai_PokerPickStrategies(void) {
       }
       cnt[j] = n;
     }
-    if (ai_PokerTable->dealt < 5 && pairs <= 1 && maxn < 2) {
+    if (ai_PokerTab->dealt < 5 && pairs <= 1 && maxn < 2) {
       st->strategy = 3;
-    } else if (ai_PokerTable->dealt == maxr) {
+    } else if (ai_PokerTab->dealt == maxr) {
       st->strategy = 2;
     } else {
-      if (ai_PokerTable->phase < 6 && ai_PokerTable->dealt - maxr <= 1) {
+      if (ai_PokerTab->phase < 6 && ai_PokerTab->dealt - maxr <= 1) {
         for (j = 0; j < 6; j++)
           if (ai_PokerDeck[j * 4 + first].owner != s &&
               ai_PokerDeck[j * 4 + first].shown == 0)
@@ -465,7 +465,7 @@ void ai_PokerPickStrategies(void) {
           continue;
         }
       }
-      if (ai_PokerTable->dealt == 5 && maxn < 2)
+      if (ai_PokerTab->dealt == 5 && maxn < 2)
         st->strategy = 0;
       else
         st->strategy = 1;
@@ -480,19 +480,19 @@ void ai_PokerNpcFold(void) {
   G10SEAT *st, *o;
 
   for (s = 1; s < 3; s++) {
-    st = &ai_PokerTable->seat[s];
-    if (st->strategy == 0 && st->bold == 0 && ai_PokerTable->dealt >= 4)
-      st->foldedAt = ai_PokerTable->phase;
+    st = &ai_PokerTab->seat[s];
+    if (st->strategy == 0 && st->bold == 0 && ai_PokerTab->dealt >= 4)
+      st->foldedAt = ai_PokerTab->phase;
     for (j = 0; j < 2; j++) {
-      if (j != s && (o = &ai_PokerTable->seat[j])->foldedAt < 0) {
+      if (j != s && (o = &ai_PokerTab->seat[j])->foldedAt < 0) {
         ai_PokerOpenCounts(o, &suitN, &suit, &rankN, &rank);
         switch (st->strategy) {
         case 0:
           if (st->bold != 0) {
             if (suitN > 2)
-              st->foldedAt = ai_PokerTable->phase;
+              st->foldedAt = ai_PokerTab->phase;
           } else if (suitN > 1 || util_Random(4) == 1) {
-            st->foldedAt = ai_PokerTable->phase;
+            st->foldedAt = ai_PokerTab->phase;
           }
           break;
         case 1:
@@ -500,14 +500,14 @@ void ai_PokerNpcFold(void) {
             int any;
 
             m = ai_PokerFindPair(st->card, 0, 7, &any);
-            if (m < suitN && ai_PokerTable->phase >= 6 &&
-                ai_PokerTable->dealt >= 5)
-              st->foldedAt = ai_PokerTable->phase;
+            if (m < suitN && ai_PokerTab->phase >= 6 &&
+                ai_PokerTab->dealt >= 5)
+              st->foldedAt = ai_PokerTab->phase;
           } else {
             m = ai_PokerFindPair(st->card, 0, 7, &mySuit);
-            if (ai_PokerTable->phase >= 6 && m <= suitN &&
+            if (ai_PokerTab->phase >= 6 && m <= suitN &&
                 (m < suitN || mySuit < suit))
-              st->foldedAt = ai_PokerTable->phase;
+              st->foldedAt = ai_PokerTab->phase;
           }
           break;
         case 2:
@@ -515,8 +515,8 @@ void ai_PokerNpcFold(void) {
             int any;
 
             m = ai_PokerFindPair(st->card, 0, 7, &any);
-            if (ai_PokerTable->dealt < 5 && m == 3 && util_Random(4) == 1)
-              st->foldedAt = ai_PokerTable->phase;
+            if (ai_PokerTab->dealt < 5 && m == 3 && util_Random(4) == 1)
+              st->foldedAt = ai_PokerTab->phase;
           }
           break;
         case 3:
@@ -524,8 +524,8 @@ void ai_PokerNpcFold(void) {
             int any;
 
             m = ai_PokerFindPair(st->card, 0, 7, &any);
-            if (ai_PokerTable->dealt < 5 && m == 3 && util_Random(5) == 1)
-              st->foldedAt = ai_PokerTable->phase;
+            if (ai_PokerTab->dealt < 5 && m == 3 && util_Random(5) == 1)
+              st->foldedAt = ai_PokerTab->phase;
           }
           break;
         }
@@ -541,7 +541,7 @@ void ai_PokerOpenCounts(G10SEAT *s, int *n, int *g, int *m, int *r) {
   int cnt[6] = {0};
   int i, k, dealt;
 
-  dealt = ai_PokerTable->dealt;
+  dealt = ai_PokerTab->dealt;
   for (i = 2; i < dealt; i++) {
     k = s->card[i];
     rcnt[ai_PokerDeck[k].rank]++;
@@ -663,9 +663,9 @@ int ai_PokerShowdown(void) {
   int w, k; /* w: the seat, first the loop over the seats, then the winner */
 
   for (w = 0; w < 3; w++) {
-    if (ai_PokerTable->seat[w].foldedAt < 0) {
+    if (ai_PokerTab->seat[w].foldedAt < 0) {
       kind[w] = ai_PokerRateHand(w, &g1[w], &g2[w], &r1[w], &r2[w]);
-      ai_PokerTable->seat[w].hand = kind[w];
+      ai_PokerTab->seat[w].hand = kind[w];
     } else {
       out[w] = 1;
     }
@@ -676,8 +676,8 @@ int ai_PokerShowdown(void) {
     w = 0;
   } else if (kind[0] == 0) {
     if (kind[1] == 0)
-      w = ai_PokerHighCard(ai_PokerTable->seat[0].card, 0) <=
-          ai_PokerHighCard(ai_PokerTable->seat[1].card, 0);
+      w = ai_PokerHighCard(ai_PokerTab->seat[0].card, 0) <=
+          ai_PokerHighCard(ai_PokerTab->seat[1].card, 0);
     else
       w = 1;
   } else if (kind[1] == 0) {
@@ -712,8 +712,8 @@ int ai_PokerShowdown(void) {
       w = g1[0] <= g1[1];
       break;
     case 4:
-      w = ai_PokerHighCard(ai_PokerTable->seat[0].card, 0) <=
-          ai_PokerHighCard(ai_PokerTable->seat[1].card, 0);
+      w = ai_PokerHighCard(ai_PokerTab->seat[0].card, 0) <=
+          ai_PokerHighCard(ai_PokerTab->seat[1].card, 0);
       break;
     case 5:
       w = g1[0] <= g1[1];
@@ -733,111 +733,111 @@ int ai_PokerShowdown(void) {
     }
   }
   if (out[2] != 0) {
-    ai_PokerTable->winHand = kind[w];
+    ai_PokerTab->winHand = kind[w];
     return w;
   }
   if (kind[w] == 0 && kind[2] == 0) {
-    if (ai_PokerHighCard(ai_PokerTable->seat[w].card, 0) <=
-        ai_PokerHighCard(ai_PokerTable->seat[1].card, 0))
+    if (ai_PokerHighCard(ai_PokerTab->seat[w].card, 0) <=
+        ai_PokerHighCard(ai_PokerTab->seat[1].card, 0))
       w = 1;
     return w;
   }
   k = kind[w];
   if (k == 0) {
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   }
   if (kind[2] == 0) {
-    ai_PokerTable->winHand = k;
+    ai_PokerTab->winHand = k;
     return w;
   }
   if (kind[2] < k) {
-    ai_PokerTable->winHand = k;
+    ai_PokerTab->winHand = k;
     return w;
   }
   if (kind[2] > k) {
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   }
   switch (k) {
   case 1:
     if (g1[2] < g1[w]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
     if (g1[2] > g1[w]) {
-      ai_PokerTable->winHand = kind[2];
+      ai_PokerTab->winHand = kind[2];
       return 2;
     }
     if (r1[w] > r1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 2:
     if (g1[2] < g1[w]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
     if (g1[2] > g1[w]) {
-      ai_PokerTable->winHand = kind[2];
+      ai_PokerTab->winHand = kind[2];
       return 2;
     }
     if (g2[2] < g2[w]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
     if (g2[2] > g2[w]) {
-      ai_PokerTable->winHand = kind[2];
+      ai_PokerTab->winHand = kind[2];
       return 2;
     }
     if (r1[w] > r1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 3:
     if (g1[w] > g1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 4:
-    if (ai_PokerHighCard(ai_PokerTable->seat[w].card, 0) <=
-        ai_PokerHighCard(ai_PokerTable->seat[2].card, 0))
+    if (ai_PokerHighCard(ai_PokerTab->seat[w].card, 0) <=
+        ai_PokerHighCard(ai_PokerTab->seat[2].card, 0))
       w = 2;
-    ai_PokerTable->winHand = kind[w];
+    ai_PokerTab->winHand = kind[w];
     return w;
   case 5:
     if (g1[w] > g1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 6:
     if (r1[w] > r1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 7:
     if (g1[w] > g1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   case 8:
     if (r1[w] > r1[2]) {
-      ai_PokerTable->winHand = k;
+      ai_PokerTab->winHand = k;
       return w;
     }
-    ai_PokerTable->winHand = kind[2];
+    ai_PokerTab->winHand = kind[2];
     return 2;
   default:
     return w;
@@ -851,14 +851,14 @@ void ai_PokerDealThree(void) {
 
   for (k = 0; k < 3; k++) {
     for (i = 0; i < 3; i++) {
-      ai_PokerTable->seat[i].card[k] = ai_PokerDrawCard(i);
+      ai_PokerTab->seat[i].card[k] = ai_PokerDrawCard(i);
       if (k > 1)
-        ai_PokerDeck[ai_PokerTable->seat[i].card[k]].shown = 1;
+        ai_PokerDeck[ai_PokerTab->seat[i].card[k]].shown = 1;
       else
-        ai_PokerDeck[ai_PokerTable->seat[i].card[k]].shown = 0;
+        ai_PokerDeck[ai_PokerTab->seat[i].card[k]].shown = 0;
     }
   }
-  ai_PokerTable->dealt += 3;
+  ai_PokerTab->dealt += 3;
 }
 /* 0x4a8590, deals the fourth card to each seat, open */
 
@@ -866,10 +866,10 @@ void ai_PokerDealFourth(void) {
   int i;
 
   for (i = 0; i < 3; i++) {
-    ai_PokerTable->seat[i].card[3] = ai_PokerDrawCard(i);
-    ai_PokerDeck[ai_PokerTable->seat[i].card[3]].shown = 1;
+    ai_PokerTab->seat[i].card[3] = ai_PokerDrawCard(i);
+    ai_PokerDeck[ai_PokerTab->seat[i].card[3]].shown = 1;
   }
-  ai_PokerTable->dealt++;
+  ai_PokerTab->dealt++;
 }
 /* 0x4a85e0, deals the fifth card to each seat, open */
 
@@ -877,30 +877,30 @@ void ai_PokerDealFifth(void) {
   int i;
 
   for (i = 0; i < 3; i++) {
-    ai_PokerTable->seat[i].card[4] = ai_PokerDrawCard(i);
-    ai_PokerDeck[ai_PokerTable->seat[i].card[4]].shown = 1;
+    ai_PokerTab->seat[i].card[4] = ai_PokerDrawCard(i);
+    ai_PokerDeck[ai_PokerTab->seat[i].card[4]].shown = 1;
   }
-  ai_PokerTable->dealt++;
+  ai_PokerTab->dealt++;
 }
 /* 0x4a8630, the player exchanges card k */
 
-void ai_PokerExchange(int k) { ai_PokerSwapCard(&ai_PokerTable->seat[0], k); }
+void ai_PokerExchange(int k) { ai_PokerSwapCard(&ai_PokerTab->seat[0], k); }
 /* 0x4a8650, the ante: three stakes into the pot, the player's from p's money */
 
 void ai_PokerAnte(void) {
-  ai_PokerTable->pot = ai_PokerTable->stake2 * 3;
-  cm_SendMoveGoodsUnchecked(-1, ai_PokerTable->seat[0].who->netId, ai_OwnPlayer,
-                            ai_PokerTable->stake2);
+  ai_PokerTab->pot = ai_PokerTab->stake2 * 3;
+  cm_SendMoveGoodsUnchecked(-1, ai_PokerTab->seat[0].who->netId, ai_OwnPlayer,
+                            ai_PokerTab->stake2);
 }
 /* 0x4a8690, ends the round: the winner into winner, the pot to the player if he won, all cards back */
 
 void ai_PokerEndRound(void) {
   int i;
 
-  ai_PokerTable->winner = (short)ai_PokerShowdown();
-  if (ai_PokerTable->winner == 0)
-    cm_SendMoveGoodsUnchecked(ai_PokerTable->seat[0].who->netId, -1,
-                              ai_OwnPlayer, ai_PokerTable->pot);
+  ai_PokerTab->winner = (short)ai_PokerShowdown();
+  if (ai_PokerTab->winner == 0)
+    cm_SendMoveGoodsUnchecked(ai_PokerTab->seat[0].who->netId, -1,
+                              ai_OwnPlayer, ai_PokerTab->pot);
   for (i = 0; i < 24; i++) {
     ai_PokerDeck[i].owner = 3;
     ai_PokerDeck[i].shown = 0;
@@ -910,15 +910,15 @@ void ai_PokerEndRound(void) {
    if it bluffs */
 
 void ai_PokerNpcSetStake(void) {
-  if (ai_PokerTable->turn != 0) {
-    if (ai_PokerTable->seat[ai_PokerTable->turn].bold != 0)
-      ai_PokerTable->stake2 =
-          util_Random(ai_PokerTable->money - ai_PokerTable->stake) +
-          ai_PokerTable->stake;
+  if (ai_PokerTab->turn != 0) {
+    if (ai_PokerTab->seat[ai_PokerTab->turn].bold != 0)
+      ai_PokerTab->stake2 =
+          util_Random(ai_PokerTab->money - ai_PokerTab->stake) +
+          ai_PokerTab->stake;
     else
-      ai_PokerTable->stake2 =
-          util_Random(ai_PokerTable->money - ai_PokerTable->stake >> 1) +
-          ai_PokerTable->stake;
+      ai_PokerTab->stake2 =
+          util_Random(ai_PokerTab->money - ai_PokerTab->stake >> 1) +
+          ai_PokerTab->stake;
   }
 }
 
@@ -936,6 +936,6 @@ char ai_PokerHandNames[9][0x100] = {
     "Flush",
     "Poker",
     "Royal Flush"}; /* 0x600490, the hand names by ai_PokerRateHand's rank 0 .. 8; no reader in the image: the first datum of the unit's .data block, after am's strings */
-G10GAME *ai_PokerTable;      /* 0xf83654 */
+G10GAME *ai_PokerTab;      /* 0xf83654 */
 G10CARD ai_PokerDeck[24];    /* 0xf83660 */
 AICHAR ai_PokerOpponents[2]; /* 0xf837e0 */

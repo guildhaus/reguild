@@ -2355,9 +2355,9 @@ void he_RunDuelChallenge(AIJOB *e) {
     row.rec = p;
     if (ai_AmountRowStatus(&row) != 0) {
       ai_DrawAmountRow(d2_LastWindowPtr->w / 2 - 0x28, 0, d2_LastWindow, &row);
-      d2_Objs[row.ctl[0]].interactive = 1;
-      d2_Objs[row.ctl[0]].style = 3;
-      d2_Objs[row.ctl[0]].user = row.rec;
+      d2_Objs_ptr[row.ctl[0]].interactive = 1;
+      d2_Objs_ptr[row.ctl[0]].style = 3;
+      d2_Objs_ptr[row.ctl[0]].user = row.rec;
     }
     d2_SetForm(e->slot->win, 3);
     io_PrintText(TXT_PA_BELEIDIGUNG_FRAGE_OPFER, duel->duelNewsArg1, p->id,
@@ -4025,7 +4025,7 @@ void he_RunProtectionAsk(AIJOB *e) {
     if (d2_ClickedForm != e->slot->win || d2_ClickedId == -1)
       return;
     now = ai_Time_rec;
-    if (net_Conn.s == -1) {
+    if (net_Conn_rec.s == -1) {
       now.hour = 6;
       now.min = 0;
     }

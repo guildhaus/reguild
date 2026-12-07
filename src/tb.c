@@ -20,9 +20,9 @@ void CALLBACK tb_TimerProc(UINT id, UINT msg, DWORD user, DWORD dw1,
   tb_Calls++;
   if (!tb_Paused) {
     for (i = 0; i < 32; i++)
-      if (tb_Funcs[i].proc && d3_Time % tb_Funcs[i].period == 0 &&
-          !tb_Funcs[i].off)
-        tb_Funcs[i].proc();
+      if (tb_Functions[i].proc && d3_Time % tb_Functions[i].period == 0 &&
+          !tb_Functions[i].off)
+        tb_Functions[i].proc();
     if (d3_Time % 3 == 0)
       tb_AnimTick++;
     if (d3_Time & 1)
@@ -70,16 +70,16 @@ void tb_Exit(void) {
 int tb_OpenFunction(TBPROC proc, unsigned long period) {
   int i = 0;
 
-  while (tb_Funcs[i++].proc && i < 32)
+  while (tb_Functions[i++].proc && i < 32)
     ;
   if (i > 32) {
     err_Message("tb_OpenFunction: Too many TimeBaseProcs!");
     return 0;
   }
   i--;
-  tb_Funcs[i].proc = proc;
-  tb_Funcs[i].period = period;
-  tb_Funcs[i].off = 0;
+  tb_Functions[i].proc = proc;
+  tb_Functions[i].period = period;
+  tb_Functions[i].off = 0;
   return 1;
 }
 /* 0x42e9d0, unregisters proc from the timer; 1 when it was registered, else 0. */
@@ -88,8 +88,8 @@ int tb_CloseFunction(TBPROC proc) {
   int i;
 
   for (i = 0; i < 32; i++)
-    if (tb_Funcs[i].proc == proc) {
-      tb_Funcs[i].proc = NULL;
+    if (tb_Functions[i].proc == proc) {
+      tb_Functions[i].proc = NULL;
       return 1;
     }
   return 0;
@@ -100,8 +100,8 @@ int tb_SetFunctionOff(TBPROC proc, int off) {
   int i;
 
   for (i = 0; i < 32; i++)
-    if (tb_Funcs[i].proc == proc) {
-      tb_Funcs[i].off = off;
+    if (tb_Functions[i].proc == proc) {
+      tb_Functions[i].off = off;
       return 1;
     }
   return 0;
@@ -112,8 +112,8 @@ int tb_IsFunctionOff(TBPROC proc) {
   int i;
 
   for (i = 0; i < 32; i++)
-    if (tb_Funcs[i].proc == proc)
-      return tb_Funcs[i].off != 0;
+    if (tb_Functions[i].proc == proc)
+      return tb_Functions[i].off != 0;
   return 0;
 }
 
@@ -132,4 +132,4 @@ char tb_Slow = 0;     /* 0x6333e8, d3_Time advances every 20th callback */
 int tb_SlowCount = 0; /* 0x6333ec */
 TIMECAPS tb_Caps;     /* 0xfe7a80 */
 UINT tb_Delay;        /* 0xfe7a88 */
-TBFUNC tb_Funcs[32];  /* 0xfe7aa0 */
+TBFUNC tb_Functions[32];  /* 0xfe7aa0 */

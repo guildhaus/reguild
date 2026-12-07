@@ -73,7 +73,7 @@ unsigned short path_Search2(D3SM *map, int sx, int sy, short ex, int ey,
   path_DY[5] = -map->size;
   path_DY[6] = map->size;
   path_DY[7] = map->size;
-  path_Count = 0;
+  path_Cnt_val = 0;
   path_Start = (sy << path_Shift) + sx;
   a = path_Start;
   path_Goal = (short)(ey << path_Shift) + ex;
@@ -83,16 +83,16 @@ unsigned short path_Search2(D3SM *map, int sx, int sy, short ex, int ey,
     return a;
   b = path_Goal;
   PATH_INITNODE(&map->entries[b], 9);
-  path_Tab1Sel = path_Tab1[type];
+  path_Tbl1Sel = path_Tab1[type];
   path_Costs = path_Terrain[type];
-  path_Tab2Sel = path_Tab2[type];
+  path_Tab2Selection = path_Tab2[type];
   if (!(path_Costs[map->entries[a].type] < 0.0) &&
       !(path_Costs[map->entries[b].type] < 0.0)) {
-    path_Weight = 0.0f;
+    path_Wt = 0.0f;
     for (k = 1; k < 15; k++)
       if (path_Costs[k] > 0.0)
-        path_Weight += path_Costs[k];
-    path_Weight = 7.0f;
+        path_Wt += path_Costs[k];
+    path_Wt = 7.0f;
     path_Target = path_Goal;
     path_SetFlag = 4;
     path_TestFlag = 8;
@@ -120,7 +120,7 @@ unsigned short path_Search2(D3SM *map, int sx, int sy, short ex, int ey,
         map->entries[path_Meet].parent = b;
         return path_Start;
       }
-      path_Count++;
+      path_Cnt_val++;
       path_Target = path_Goal;
       path_SetFlag = 4;
       path_TestFlag = 8;
@@ -150,7 +150,7 @@ unsigned short path_Search1(D3SM *map, int sx, int sy, short ex, int ey,
   path_DY[5] = -map->size;
   path_DY[6] = map->size;
   path_DY[7] = map->size;
-  path_Count = 0;
+  path_Cnt_val = 0;
   path_Start = (sy << path_Shift) + sx;
   a = path_Start;
   path_Goal = (short)(ey << path_Shift) + ex;
@@ -160,16 +160,16 @@ unsigned short path_Search1(D3SM *map, int sx, int sy, short ex, int ey,
     return a;
   b = path_Goal;
   PATH_INITNODE(&map->entries[b], 9);
-  path_Tab1Sel = path_Tab1[type];
+  path_Tbl1Sel = path_Tab1[type];
   path_Costs = path_Terrain[type];
-  path_Tab2Sel = path_Tab2[type];
+  path_Tab2Selection = path_Tab2[type];
   if (!(path_Costs[map->entries[a].type] < 0.0) &&
       !(path_Costs[map->entries[b].type] < 0.0)) {
-    path_Weight = 0.0f;
+    path_Wt = 0.0f;
     for (k = 1; k < 15; k++)
       if (path_Costs[k] > 0.0)
-        path_Weight += path_Costs[k];
-    path_Weight = 7.0f;
+        path_Wt += path_Costs[k];
+    path_Wt = 7.0f;
     path_Target = path_Goal;
     path_SetFlag = 4;
     path_TestFlag = 8;
@@ -184,7 +184,7 @@ unsigned short path_Search1(D3SM *map, int sx, int sy, short ex, int ey,
         map->entries[a].parent = path_Meet;
         return path_Start;
       }
-      path_Count++;
+      path_Cnt_val++;
       path_Target = path_Goal;
       path_SetFlag = 4;
       path_TestFlag = 8;
@@ -235,7 +235,7 @@ unsigned short path_Expand(D3SM *map, unsigned short head) {
       } else {
         dx = (path_Target >> path_Shift) - (k >> path_Shift);
         dy = (path_Target & path_Mask) - (k & path_Mask);
-        h = (double)(abs(dx) + abs(dy)) * path_Weight;
+        h = (double)(abs(dx) + abs(dy)) * path_Wt;
       }
       f = h + g;
       nb->g = g;
@@ -311,16 +311,16 @@ unsigned char path_SetFlag; /* 0x1460aa0 */
 float *path_Costs; /* 0x1460aa4, path_Terrain[type] of the running search */
 unsigned char path_TestFlag; /* 0x1460aa8 */
 float
-    path_Tab1Sel; /* 0x1460aac, path_Tab1[type], written per search, never read */
-unsigned short path_Count; /* 0x1460ab0 */
+    path_Tbl1Sel; /* 0x1460aac, path_Tab1[type], written per search, never read */
+unsigned short path_Cnt_val; /* 0x1460ab0 */
 short path_Stamp;          /* 0x1460ab2 */
 unsigned short path_Goal;  /* 0x1460ab4 */
 unsigned short path_Start; /* 0x1460ab6 */
 float
-    path_Tab2Sel; /* 0x1460ab8, path_Tab2[type], written per search, never read */
+    path_Tab2Selection; /* 0x1460ab8, path_Tab2[type], written per search, never read */
 unsigned short path_Target;                     /* 0x1460abc */
 unsigned short path_Meet;                       /* 0x1460abe */
-float path_Weight;                              /* 0x1460ac0 */
+float path_Wt;                              /* 0x1460ac0 */
 int path_Mask = 63;                             /* 0x5f7f60, size - 1 */
 int path_Shift = 6;                             /* 0x5f7f64, log2(size) */
 short path_DX[8] = {-1, 0, 1, 0, -1, 1, 1, -1}; /* 0x5f7f68 */

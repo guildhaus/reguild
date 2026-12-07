@@ -22,24 +22,24 @@
 #include "d3_pose.h"
 
 /* 0x455630, empties the default scene's particle list (the head d3_ParHead becomes the end marker d3_ParEnd,
-   the tail d3_ParTail the head node d3if_ParList) and sets the two quad UV tables */
+   the tail d3_ParTail the head node d3if_ParLst) and sets the two quad UV tables */
 void par_Init(void) {
   d3_ParHead = &d3_ParEnd;
   d3_ParEnd.next = 0;
-  d3if_ParList.prev = 0;
-  d3_ParTail = &d3if_ParList;
-  d3_ParUV0[0] = 0.0f;
-  d3_ParUV0[1] = 0.0f;
-  d3_ParUV0[2] = 1.0f;
-  d3_ParUV0[3] = 1.0f;
-  d3_ParUV0[4] = 0.0f;
-  d3_ParUV0[5] = 1.0f;
-  d3_ParUV1[0] = 0.0f;
-  d3_ParUV1[1] = 0.0f;
-  d3_ParUV1[2] = 1.0f;
-  d3_ParUV1[3] = 0.0f;
-  d3_ParUV1[4] = 1.0f;
-  d3_ParUV1[5] = 1.0f;
+  d3if_ParLst.prev = 0;
+  d3_ParTail = &d3if_ParLst;
+  d3_ParUv0[0] = 0.0f;
+  d3_ParUv0[1] = 0.0f;
+  d3_ParUv0[2] = 1.0f;
+  d3_ParUv0[3] = 1.0f;
+  d3_ParUv0[4] = 0.0f;
+  d3_ParUv0[5] = 1.0f;
+  d3_ParticleUV1[0] = 0.0f;
+  d3_ParticleUV1[1] = 0.0f;
+  d3_ParticleUV1[2] = 1.0f;
+  d3_ParticleUV1[3] = 0.0f;
+  d3_ParticleUV1[4] = 1.0f;
+  d3_ParticleUV1[5] = 1.0f;
 }
 /* 0x4556b0, deletes every particle system of the default scene (from the head until the end marker) */
 
@@ -53,7 +53,7 @@ void par_DeleteAll(void) {
 void par_Unlink(D3PARTSYS *ps) {
   D3SCENE *s = ps->obj.scene;
 
-  if (ps->prev == &d3if_ParList)
+  if (ps->prev == &d3if_ParLst)
     s->parHead = ps->next;
   else
     ps->prev->next = ps->next;
@@ -114,7 +114,7 @@ D3PARTSYS *par_Create(int count, char *tex, D3TEXFLAGS flags, float size,
       tex_Reload(h, 0);
       ps = mem_Alloc(0x31c, "d3_par:ParticleSystem");
       ps->tex = h;
-      ps->texindex = ((char *)h - (char *)d3_Textures) >> 7;
+      ps->texindex = ((char *)h - (char *)tst_Textures) >> 7;
       ps->count = count;
       ps->size = size;
       ps->callback = cb;
@@ -247,13 +247,13 @@ void par_Draw(D3PARTSYS *ps) {
         t[0].v[0] = v;
         t[0].v[1] = v1;
         t[0].v[2] = v2;
-        t[0].uv = d3_ParUV0;
+        t[0].uv = d3_ParUv0;
         t[0].tex = tex;
         t1->v[0] =
             v; /* through t1: needed for VC6's order (the tex test after this store) */
         t[1].v[1] = v3;
         t[1].v[2] = v1;
-        t[1].uv = d3_ParUV1;
+        t[1].uv = d3_ParticleUV1;
         t[1].tex = tex;
         if (tex && (tex->flags.b[2] & 1)) {
           col.c.r = p->r * p->a >> 8;
@@ -308,7 +308,7 @@ void par_Draw(D3PARTSYS *ps) {
           TSTEXTURE *tt = t->tex;
           d3_SortPtr->item = t;
           if (tt) {
-            d3_SortPtr->key = (tt - d3_Textures) + 0x8000;
+            d3_SortPtr->key = (tt - tst_Textures) + 0x8000;
             tt->stamp = d3_FrameCount;
           } else
             d3_SortPtr->key = 0;
@@ -841,6 +841,6 @@ D3PARTSYS *par_CreateEmitter(int parent, const D3VECTOR *pos, int count,
   return ps;
 }
 
-float d3_ParUV0[6];  /* 0xfb95a0, (0,0) (1,1) (0,1) */
-float d3_ParUV1[6];  /* 0xfb95c0, (0,0) (1,0) (1,1) */
+float d3_ParUv0[6];  /* 0xfb95a0, (0,0) (1,1) (0,1) */
+float d3_ParticleUV1[6];  /* 0xfb95c0, (0,0) (1,0) (1,1) */
 D3PARTSYS d3_ParEnd; /* 0xfb9280, particle system list end marker */

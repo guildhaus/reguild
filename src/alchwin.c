@@ -25,7 +25,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -208,46 +208,46 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     py = y - 0x19;
     *pp = d2_WinOpenPic(5, py, 0x6c7, w.win2);
     *pp = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
-    d2_Objs[*pp].interactive = 1;
+    d2_Objs_ptr[*pp].interactive = 1;
     d2_RadioAdd(w.group, *pp);
     step = *sp;
     txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
                txt_Ptrs[TXT_AHM_NN_BEGIN + step->y]);
     t = d2_CreateWinText(0, y - 0x30, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w;
-    d2_Objs[t].centred = 1;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w;
+    d2_Objs_ptr[t].centred = 1;
     d2_SetObjFont(t, 0x54);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
     t = d2_CreateWinText(0x50, y - 0x1a, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0x1a, step->grid.plr.attr[0], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
     t = d2_CreateWinText(0x50, y - 0xd, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y - 0xd, step->grid.plr.attr[1], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
     t = d2_CreateWinText(0x50, y, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y, step->grid.plr.attr[2], 0x4df);
     txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
     t = d2_CreateWinText(0x50, y + 0xd, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0x50;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
     d2_SetObjFont(t, 0x54);
     sv_ValueBar(0x8c, y + 0xd, step->grid.plr.attr[3], 0x4df);
     txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, step->grid.plr.attr[4]);
     t = d2_CreateWinText(0xfa, y - 0x1b, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
     txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_StepValue(step));
     w.valueY = y - 0xe;
     t = d2_CreateWinText(0xfa, w.valueY, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
     txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 2,
                step->grid.plr.id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
-    d2_Objs[t].w = d2_Wins[w.win2].w - 0xfa;
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
   }
   {
     int buttons[2];
@@ -260,13 +260,13 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   }
   d2_ClickedId = -1;
   do {
-    d2_SetObjEnabled(hire, d2_Radios[w.group].sel != -1 && i != 0 ? 1 : 0);
+    d2_SetObjEnabled(hire, d2_arRadios[w.group].sel != -1 && i != 0 ? 1 : 0);
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickedId != -1) {
       if (d2_PointerObj == hire) {
         for (j = 0; j < 3; j++)
-          if (d2_Radios[w.group].sel == j &&
+          if (d2_arRadios[w.group].sel == j &&
               ai_AlchemistHire(obj, steps[j], values[j]))
             sv_PopRequest = 1;
       } else if (d2_PointerObj == back) {
@@ -401,12 +401,12 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     y = n / 2 * 80 + 10;
     pid = d2_WinOpenPic(x, y, slot->id + 0xdf, w.win2);
     *pic = pid;
-    d2_Objs[pid].interactive = 1;
-    d2_Objs[pid].user = &ai_Goods[slot->id];
+    d2_Objs_ptr[pid].interactive = 1;
+    d2_Objs_ptr[pid].user = &ai_Goods[slot->id];
     d2_RadioAdd(w.group, pid);
     txt_Format(msg, (intptr_t)"%s", slot->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     u = d2_CreateWinText(x + 0x3c, y + 5, msg, w.win2);
-    d2_Objs[u].w = d2_Wins[w.win2].w / 2 - 10;
+    d2_Objs_ptr[u].w = d2_WinsTbl[w.win2].w / 2 - 10;
     d2_SetObjFont(u, 0x54);
     sv_ValueBar(x + 0x3c, y + 0x19, (int)(slot->v * 252.0f), 0x4df);
     n++;
@@ -426,16 +426,16 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
       else if (state == 3)
         txt_Format(msg, TXT_AHM_STATUS + 2, a + TXT_AHM_ATTRIBNAME);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
-      d2_Objs[t].w = d2_LastWindowPtr->w;
-      d2_Objs[t].centred = 1;
+      d2_Objs_ptr[t].w = d2_LastWindowPtr->w;
+      d2_Objs_ptr[t].centred = 1;
       d2_SetObjFont(t, 0x54);
       d2_SetObjValue(slider, 0, 100, (int)(f * 100.0f));
     }
     d2_SetObjEnabled(
-        w.start, d2_Radios[w.group].sel != -1 && n != 0 && state == 0 ? 1 : 0);
+        w.start, d2_arRadios[w.group].sel != -1 && n != 0 && state == 0 ? 1 : 0);
     d2_SetObjEnabled(w.other, state == 0);
     if (state != lastState || d3_Time > lastClock + 0x32) {
-      sel = d2_Radios[w.group].sel;
+      sel = d2_arRadios[w.group].sel;
       lastClock = d3_Time;
       lastState = state;
       d2_RadioClear(w.group);
@@ -452,19 +452,19 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
         y = n / 2 * 80 + 10;
         pid = d2_WinOpenPic(x, y, slot->id + 0xdf, w.win2);
         *pic = pid;
-        d2_Objs[pid].interactive = 1;
-        d2_Objs[pid].user = &ai_Goods[slot->id];
+        d2_Objs_ptr[pid].interactive = 1;
+        d2_Objs_ptr[pid].user = &ai_Goods[slot->id];
         d2_RadioAdd(w.group, pid);
         txt_Format(line, (intptr_t)"%s",
                    slot->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
         t = d2_CreateWinText(x + 0x3c, y + 5, line, w.win2);
-        d2_Objs[t].w = d2_Wins[w.win2].w / 2 - 10;
+        d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w / 2 - 10;
         d2_SetObjFont(t, 0x54);
         sv_ValueBar(x + 0x3c, y + 0x19, (int)(slot->v * 252.0f), 0x4df);
         n++;
         pic++;
       }
-      d2_Radios[w.group].sel = sel;
+      d2_arRadios[w.group].sel = sel;
       d2_MenuNavigate(w.group);
     }
     if (dm_L.rup != 0) {
@@ -472,7 +472,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
     } else if (d2_ClickedId != -1) {
       if (d2_PointerObj == w.start) {
         for (j = 0; j < 6; j++) {
-          if (d2_Radios[w.group].sel == j) {
+          if (d2_arRadios[w.group].sel == j) {
             if (ahm_RandomRecipe(owner))
               ai_AlchemistSendRecipeResearch(obj, rec, j);
             else
@@ -571,10 +571,10 @@ void ai_AlchemistWindow(AIBLD *obj) {
   lastClock = d3_Time;
   /* @original a disabled trace of the record and the research state. Its text is ours, not recovered: the
      original function holds statements that leave no code. Their IL is counted in C2's symbol ids (C1's
-     expression temporaries and one id per string literal or global met before d2_Objs), and those ids order
-     the base and index of the first panel's d2_Objs[u] stores (the rule in notes/vc6-matching.md, "Operand
+     expression temporaries and one id per string literal or global met before d2_Objs_ptr), and those ids order
+     the base and index of the first panel's d2_Objs_ptr[u] stores (the rule in notes/vc6-matching.md, "Operand
      order of commutative ops"). Without about this much disabled text the stores compile to [u*0x5c +
-     d2_Objs]; the original has [d2_Objs + u*0x5c] there and the loop's panel keeps [t*0x5c + d2_Objs]. */
+     d2_Objs_ptr]; the original has [d2_Objs_ptr + u*0x5c] there and the loop's panel keeps [t*0x5c + d2_Objs_ptr]. */
   if (0) {
     io_PrintText((intptr_t)"alchemist %d", rec->id);
     io_PrintText((intptr_t)"owner %d", owner != 0 ? owner->id : -1);
@@ -619,44 +619,44 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_SetObjValue(w.slider, 0, 100, (int)(rec->value * 100.0f));
   txt_Format(line, (intptr_t)"%s %s", owner->first, owner->family);
   u = d2_CreateWinText(0, 0, line, w.win2);
-  d2_Objs[u].w = d2_Wins[w.win2].w;
-  d2_Objs[u].centred = 1;
+  d2_Objs_ptr[u].w = d2_WinsTbl[w.win2].w;
+  d2_Objs_ptr[u].centred = 1;
   d2_SetObjFont(u, 0x53);
   txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
   u = d2_CreateWinText(0x12c, 0x64, line, w.win2);
   d2_SetObjFont(u, 0x53);
-  d2_Objs[u].centred = 1;
-  d2_Objs[u].w = 0xc8;
+  d2_Objs_ptr[u].centred = 1;
+  d2_Objs_ptr[u].w = 0xc8;
   txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_ObjectValue(obj));
   u = d2_CreateWinText(0x12c, 0x82, line, w.win2);
   d2_SetObjFont(u, 0x53);
-  d2_Objs[u].centred = 1;
-  d2_Objs[u].w = 0xc8;
+  d2_Objs_ptr[u].centred = 1;
+  d2_Objs_ptr[u].w = 0xc8;
   txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
   w.extra = d2_WinCreateSlider(0x14a, 0xbe, 0xc5,
                                txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], w.win2);
-  d2_SetObjWidth(w.extra, d2_Wins[w.win2].w / 3 - 0x14);
+  d2_SetObjWidth(w.extra, d2_WinsTbl[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.extra, 0x54);
   txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
   w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, w.win2);
-  d2_SetObjWidth(w.bars[0], d2_Wins[w.win2].w / 3 - 0x14);
+  d2_SetObjWidth(w.bars[0], d2_WinsTbl[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[0], 0x54);
-  sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
+  sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
   txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
   w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, w.win2);
-  d2_SetObjWidth(w.bars[1], d2_Wins[w.win2].w / 3 - 0x14);
+  d2_SetObjWidth(w.bars[1], d2_WinsTbl[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[1], 0x54);
-  sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
+  sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
   txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
   w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, w.win2);
-  d2_SetObjWidth(w.bars[2], d2_Wins[w.win2].w / 3 - 0x14);
+  d2_SetObjWidth(w.bars[2], d2_WinsTbl[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[2], 0x54);
-  sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
+  sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
   txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
   w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, w.win2);
-  d2_SetObjWidth(w.bars[3], d2_Wins[w.win2].w / 3 - 0x14);
+  d2_SetObjWidth(w.bars[3], d2_WinsTbl[w.win2].w / 3 - 0x14);
   d2_SetObjFont(w.bars[3], 0x54);
-  sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
+  sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
   d2_SetForm(w.form, 3);
   w.back =
       d2_GetWinObj(w.form, 3, io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_CMD_FIRE));
@@ -676,8 +676,8 @@ void ai_AlchemistWindow(AIBLD *obj) {
       else if (state == 3)
         txt_Format(msg, TXT_AHM_STATUS + 2, a + TXT_AHM_ATTRIBNAME);
       t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
-      d2_Objs[t].w = d2_LastWindowPtr->w;
-      d2_Objs[t].centred = 1;
+      d2_Objs_ptr[t].w = d2_LastWindowPtr->w;
+      d2_Objs_ptr[t].centred = 1;
       d2_SetObjFont(t, 0x54);
       d2_SetObjValue(prog, 0, 100, (int)(f * 100.0f));
     }
@@ -699,45 +699,45 @@ void ai_AlchemistWindow(AIBLD *obj) {
       d2_SetObjValue(w.slider, 0, 100, (int)(rec->value * 100.0f));
       txt_Format(line, (intptr_t)"%s %s", owner->first, owner->family);
       t = d2_CreateWinText(0, 0, line, w.win2);
-      d2_Objs[t].w = d2_Wins[w.win2].w;
-      d2_Objs[t].centred = 1;
+      d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w;
+      d2_Objs_ptr[t].centred = 1;
       d2_SetObjFont(t, 0x53);
       txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
       t = d2_CreateWinText(0x12c, 0x64, line, w.win2);
       d2_SetObjFont(t, 0x53);
-      d2_Objs[t].centred = 1;
-      d2_Objs[t].w = 0xc8;
+      d2_Objs_ptr[t].centred = 1;
+      d2_Objs_ptr[t].w = 0xc8;
       txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1,
                  ahm_ObjectValue(obj));
       t = d2_CreateWinText(0x12c, 0x82, line, w.win2);
       d2_SetObjFont(t, 0x53);
-      d2_Objs[t].centred = 1;
-      d2_Objs[t].w = 0xc8;
+      d2_Objs_ptr[t].centred = 1;
+      d2_Objs_ptr[t].w = 0xc8;
       txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
       w.extra = d2_WinCreateSlider(
           0x14a, 0xbe, 0xc5, txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], w.win2);
-      d2_SetObjWidth(w.extra, d2_Wins[w.win2].w / 3 - 0x14);
+      d2_SetObjWidth(w.extra, d2_WinsTbl[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.extra, 0x54);
       txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
       w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, w.win2);
-      d2_SetObjWidth(w.bars[0], d2_Wins[w.win2].w / 3 - 0x14);
+      d2_SetObjWidth(w.bars[0], d2_WinsTbl[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[0], 0x54);
-      sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
+      sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0x68, rec->share[0], 0x4df);
       txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
       w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, w.win2);
-      d2_SetObjWidth(w.bars[1], d2_Wins[w.win2].w / 3 - 0x14);
+      d2_SetObjWidth(w.bars[1], d2_WinsTbl[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[1], 0x54);
-      sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
+      sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0x86, rec->share[1], 0x4df);
       txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
       w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, w.win2);
-      d2_SetObjWidth(w.bars[2], d2_Wins[w.win2].w / 3 - 0x14);
+      d2_SetObjWidth(w.bars[2], d2_WinsTbl[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[2], 0x54);
-      sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
+      sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
       txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
       w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, w.win2);
-      d2_SetObjWidth(w.bars[3], d2_Wins[w.win2].w / 3 - 0x14);
+      d2_SetObjWidth(w.bars[3], d2_WinsTbl[w.win2].w / 3 - 0x14);
       d2_SetObjFont(w.bars[3], 0x54);
-      sv_ValueBar(d2_Wins[w.win2].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
+      sv_ValueBar(d2_WinsTbl[w.win2].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
     }
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;

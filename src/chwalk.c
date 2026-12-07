@@ -49,9 +49,9 @@ extern int ch_Enabled;
 extern int ch_DirtyX0;
 extern int ch_DirtyZ0;
 
-extern unsigned char ch_PathBuf[1024];
-extern int ch_Ground0[65536];
-extern int ch_Ground1[65536];
+extern unsigned char ch_achPathnameBuf[1024];
+extern int ch_arGround0[65536];
+extern int ch_arGround1[65536];
 extern CHFADE ch_Fades[16];
 extern CHACTION *ch_Queue;
 extern int ch_Time;
@@ -68,12 +68,12 @@ extern struct D3SCENE *ch_Saved0;
 extern D3SCENE *ch_Saved1;
 extern D3SM *ch_PathMap;
 extern char ch_EmptyName[1];
-extern unsigned char ch_PathBuf[1024];
+extern unsigned char ch_achPathnameBuf[1024];
 extern CHARACTER *ch_List[CH_MAX];
 extern PATHOUT ch_Path;
-extern CHACTDEF ch_ActDefs [64];
-extern int ch_Ground0[65536];
-extern int ch_Ground1[65536];
+extern CHACTDEF ch_ActDefinitionsTbl [64];
+extern int ch_arGround0[65536];
+extern int ch_arGround1[65536];
 extern CHFADE ch_Fades[16];
 
 /* dcp unit split: the declarations of ch before the moved functions */
@@ -1056,7 +1056,7 @@ int ch_Open(void) {
   ch_Queue = mem_Alloc(CH_QUEUE * sizeof(CHACTION), "ch:Open:ActionQueue");
   if (!ch_Queue)
     return 0;
-  memset(ch_ActDefs, 0, sizeof(ch_ActDefs));
+  memset(ch_ActDefinitionsTbl, 0, sizeof(ch_ActDefinitionsTbl));
   memset(ch_List, 0, sizeof(ch_List));
   ch_DeclareAction(7, (CHACTFUNC)ch_ActTurn, 1, "bewegung/dreh_90_rechts", 2);
   ch_DeclareAction(0, (CHACTFUNC)ch_ActAnimOnce, 1, ch_EmptyName, 0);
@@ -1154,17 +1154,17 @@ CHACTION *ch_AddAction(CHARACTER *ch, unsigned int type, ...) {
 
     if (!ch)
         return 0;
-    if (!ch_ActDefs[type].func)
+    if (!ch_ActDefinitionsTbl[type].func)
         type = 0;
     a = ch_NewAction(ch);
     if (!a)
         return 0;
-    a->func = ch_ActDefs[type].func;
+    a->func = ch_ActDefinitionsTbl[type].func;
     a->type = type;
     a->ch = ch;
     a->count = 0;
     va_start(args, type);
-    for (i = 0; i < ch_ActDefs[a->type].nargs; i++)
+    for (i = 0; i < ch_ActDefinitionsTbl[a->type].nargs; i++)
         a->args[i] = va_arg(args, int);
     a->next = 0;
     a->started = 0;
@@ -1192,17 +1192,17 @@ CHACTION *ch_AddActionCB(CHARACTER *ch, CHACTCB func2, unsigned char frame,
 
   if (!ch)
     return 0;
-  if (!ch_ActDefs[type].func)
+  if (!ch_ActDefinitionsTbl[type].func)
     type = 0;
   a = ch_NewAction(ch);
   if (!a)
     return 0;
-  a->func = ch_ActDefs[type].func;
+  a->func = ch_ActDefinitionsTbl[type].func;
   a->type = type;
   a->ch = ch;
   a->count = 0;
   va_start(args, type);
-  for (i = 0; i < ch_ActDefs[a->type].nargs; i++)
+  for (i = 0; i < ch_ActDefinitionsTbl[a->type].nargs; i++)
     a->args[i] = va_arg(args, int);
   a->next = 0;
   a->started = 0;

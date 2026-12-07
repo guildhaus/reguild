@@ -52,7 +52,7 @@ int sb_Count = 0;                /* 0x6332ac */
 int sb_Stopping = 0;             /* 0x6332b0 */
 unsigned int sb_FadeTime = 3000; /* 0x5f8140 */
 unsigned int sb_StopTime = 3000; /* 0x5f8144 */
-SBBANK sb_DummyBank;             /* 0x14607c0 */
+SBBANK sb_stDummyBank;             /* 0x14607c0 */
 char sb_Msg[256];                /* 0x1460920 */
 SBSAMPLE sb_Dummy;               /* 0x1460a20 */
 SBENTRY sb_DummyEntry;           /* 0x1460a60 */
@@ -369,7 +369,7 @@ SBENTRY *sb_FindOldestEntry(void) {
   }
   return e;
 }
-/* 0x426450, the loaded bank that owns entry e; returns NULL when no bank does, &sb_DummyBank when the
+/* 0x426450, the loaded bank that owns entry e; returns NULL when no bank does, &sb_stDummyBank when the
    driver is closed */
 
 SBBANK *sb_GetBankOf(SBENTRY *e) {
@@ -377,7 +377,7 @@ SBBANK *sb_GetBankOf(SBENTRY *e) {
   int i;
 
   if (!sb_Driver)
-    return &sb_DummyBank;
+    return &sb_stDummyBank;
   for (;;) {
     if (!bank)
       return bank;
@@ -443,13 +443,13 @@ SBSAMPLE *sb_AllocSample(void) {
   return s;
 }
 /* 0x426630, the last bank in the list (where sb_LoadSampleBank appends), NULL when the list is empty,
-   &sb_DummyBank when the driver is closed */
+   &sb_stDummyBank when the driver is closed */
 
 SBBANK *sb_LastBank(void) {
   SBBANK *bank = sb_Banks;
 
   if (!sb_Driver)
-    return &sb_DummyBank;
+    return &sb_stDummyBank;
   if (bank)
     while (bank->next)
       bank = bank->next;
@@ -535,7 +535,7 @@ int sb_LoadEntry(SBBANK *bank, SBENTRY *e) {
 }
 /* 0x426950, loads a sample bank file (a SBBANK header followed by its SBENTRY table) into the bank list,
    looking the file up in sb_Path and returning an already loaded bank with its reference count raised;
-   preload loads the data of every entry. Returns the bank, &sb_DummyBank when the driver is closed and
+   preload loads the data of every entry. Returns the bank, &sb_stDummyBank when the driver is closed and
    NULL when the file cannot be opened or read */
 
 SBBANK *sb_LoadSampleBank(char *name, int preload) {
@@ -547,7 +547,7 @@ SBBANK *sb_LoadSampleBank(char *name, int preload) {
   int i;
 
   if (!sb_Driver)
-    return &sb_DummyBank;
+    return &sb_stDummyBank;
   bank = sb_FindBankFile(name);
   if (!bank) {
     strcpy(path, sb_Path);

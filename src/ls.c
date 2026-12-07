@@ -48,7 +48,7 @@ char d3if_ClearScene(int index); /* 0x447e60 */
 extern int hst_TextCurrent, hst_TextFirst, hst_KeyNext,
     hst_KeyFirst; /* 0x601060, 0x601058, 0x60106c, 0x601064 .. 0x60106c */
 extern unsigned char hst_TextsOn; /* 0x6f0724 */
-extern char hst_Key
+extern char hst_KeyArray
     []; /* 0xf83520, the history key ("G12", 0x20 bytes; the save keeps 0x10) */
 #include "hst_types.h"
 #include "f3init.h"
@@ -136,7 +136,7 @@ int ls_SaveGame(char *name, char *path, unsigned flags) {
   vfs_fwrite(&ai_NextPlayerNumber, 4, 1, f);
   vfs_fwrite(&ai_CharCount, 4, 1, f);
   vfs_fwrite(&ls_SpareInt, 4, 1, f);
-  vfs_fwrite(&ai_Update, sizeof(AIUPDATE), 1, f); /* 0xf89580 */
+  vfs_fwrite(&ai_UpdateInfo, sizeof(AIUPDATE), 1, f); /* 0xf89580 */
   vfs_fwrite(&ai_NextPartyId, 4, 1, f);
   vfs_fwrite(&ai_NextCrimeId, 4, 1, f);
 #define LS_STEP(fn)                                                            \
@@ -403,7 +403,7 @@ int ls_WriteObjects(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x519d20, the buildings: the count of the used ones (0x100 AIBLD records of 0xa9 bytes, ai_lpBuildings), then each field by field (+0 .. +0x5c, then by type: 0x1e its 64 vegetation records at AIBLD.plants, 0x48 .. 0x4a gv_WriteGraveyard, 0x4b .. 0x4d ahm_WriteRecord, the others the 0x30 bytes at +0x65), the work settings at +0x99; at the end the building sites (ai_NBauplaetze, then ai_Bauplaetze's name, minimum and maximum corner). Returns 1, 0 when a write fails */
+/* 0x519d20, the buildings: the count of the used ones (0x100 AIBLD records of 0xa9 bytes, ai_lpBuildings), then each field by field (+0 .. +0x5c, then by type: 0x1e its 64 vegetation records at AIBLD.plants, 0x48 .. 0x4a gv_WriteGraveyard, 0x4b .. 0x4d ahm_WriteRecord, the others the 0x30 bytes at +0x65), the work settings at +0x99; at the end the building sites (ai_NSites, then ai_Bauplaetze's name, minimum and maximum corner). Returns 1, 0 when a write fails */
 
 int ls_WriteBuildings(VFSFILE *f) {
   int n = 0, off, i, j;
@@ -467,9 +467,9 @@ int ls_WriteBuildings(VFSFILE *f) {
     }
     off += 0xa9;
   } while (off < 0xa900);
-  LS_W(&ai_NBauplaetze, 4)
-  ai_Bauplaetze = (G15BK *)realloc(ai_Bauplaetze, ai_NBauplaetze * 0x60);
-  for (i = 0; i < ai_NBauplaetze; i++) {
+  LS_W(&ai_NSites, 4)
+  ai_Bauplaetze = (G15BK *)realloc(ai_Bauplaetze, ai_NSites * 0x60);
+  for (i = 0; i < ai_NSites; i++) {
     LS_W(ai_Bauplaetze[i].name, 0x40)
     LS_W(&ai_Bauplaetze[i].x0, 0x10)
     LS_W(&ai_Bauplaetze[i].x1, 0x10)
@@ -1081,7 +1081,7 @@ int ls_WriteParties(VFSFILE *f) {
 }
 /* 0x51c450, saves the history (hst.c) part of a save game: the texts-on byte hst_TextsOn, the offsets of the
    current text (hst_TextCurrent - hst_TextFirst) and of the next key-list entry (hst_KeyNext - hst_KeyFirst),
-   the 0x10 bytes of the key hst_Key and the four 0x44-byte lists hst_Lists (used flag and eight id/value
+   the 0x10 bytes of the key hst_KeyArray and the four 0x44-byte lists hst_Lists (used flag and eight id/value
    pairs each). Returns 1, or 0 when a write fails. */
 
 int ls_WriteHistory(VFSFILE *f) {
@@ -1093,7 +1093,7 @@ int ls_WriteHistory(VFSFILE *f) {
   n = hst_KeyNext - hst_KeyFirst;
   LS_W(&n, 4)
   for (i = 0; i < 0x10; i++) {
-    LS_W(hst_Key + i, 1)
+    LS_W(hst_KeyArray + i, 1)
   }
   for (i = 0; i < 4; i++) {
     LS_W(&hst_Lists[i].inUse, 4)
@@ -1220,7 +1220,7 @@ int ls_LoadGame(char *name, int kind) {
     goto close;
   if (ls_Version >= 0x10022)
     LS_RD(&ls_SpareInt, 4);
-  LS_RD(&ai_Update, sizeof(AIUPDATE)); /* 0xf89580 */
+  LS_RD(&ai_UpdateInfo, sizeof(AIUPDATE)); /* 0xf89580 */
   ai_TimeCopyRec = ai_Time_rec;
   if ((ls_LoadedHeader.flags & 2) == 0)
     ai_Difficulty = ls_LoadedHeader.difficulty;
@@ -1446,7 +1446,7 @@ char ls_ClearObjectFlag(D3OBJECT *o) {
    for the types 0x48 .. 0x4a / 0x4b .. 0x4d their graveyard / alchemist record (gv_ReadGraveyard / ahm_ReadRecord; below
    0x10047 / 0x10049 a new one is made after the old 0x30 bytes), else the 0x30 kind bytes; then the work settings
    (below 0x10043: cleared, target -1, flag bit 0 set), travel30 = 5000 and no smoke effect; at the end the building
-   sites ai_Bauplaetze (ai_NBauplaetze records). Returns 1, 0 when a read fails. */
+   sites ai_Bauplaetze (ai_NSites records). Returns 1, 0 when a read fails. */
 
 int ls_ReadBuildings(VFSFILE *f) {
   int n, k, i, j;
@@ -1529,9 +1529,9 @@ int ls_ReadBuildings(VFSFILE *f) {
     b->travel30 = 5000;
     b->smokeEffect = -1;
   }
-  LS_R(&ai_NBauplaetze, 4)
-  ai_Bauplaetze = (G15BK *)realloc(ai_Bauplaetze, ai_NBauplaetze * 0x60);
-  for (i = 0; i < ai_NBauplaetze; i++) {
+  LS_R(&ai_NSites, 4)
+  ai_Bauplaetze = (G15BK *)realloc(ai_Bauplaetze, ai_NSites * 0x60);
+  for (i = 0; i < ai_NSites; i++) {
     LS_R(ai_Bauplaetze[i].name, 0x40)
     LS_R(&ai_Bauplaetze[i].x0, 0x10)
     LS_R(&ai_Bauplaetze[i].x1, 0x10)
@@ -1899,7 +1899,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
       }
       a->prev = ls_ActionAt(a->prevIdx);
       a->next = ls_ActionAt(a->nextIdx);
-      a->func = ch_ActDefs[a->type].func;
+      a->func = ch_ActDefinitionsTbl[a->type].func;
       a->count = 0;
       if (a->prev == 0) {
         if (a->ch != 0) {
@@ -2248,7 +2248,7 @@ int ls_ReadParties(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x520200, reads the history (hst.c) part of a save game, the counterpart of ls_WriteHistory 0x51c450: the texts-on byte hst_TextsOn (then hst_LoadPlayerTexts resets the lists and opens the player's texts), the offsets of the current text and of the next key-list entry (hst_TextCurrent / hst_KeyNext from hst_TextFirst / hst_KeyFirst), the 0x10 bytes of the key hst_Key and the four lists hst_Lists (used flag and eight id/value pairs each). Returns 1, 0 when a read fails. */
+/* 0x520200, reads the history (hst.c) part of a save game, the counterpart of ls_WriteHistory 0x51c450: the texts-on byte hst_TextsOn (then hst_LoadPlayerTexts resets the lists and opens the player's texts), the offsets of the current text and of the next key-list entry (hst_TextCurrent / hst_KeyNext from hst_TextFirst / hst_KeyFirst), the 0x10 bytes of the key hst_KeyArray and the four lists hst_Lists (used flag and eight id/value pairs each). Returns 1, 0 when a read fails. */
 
 int ls_ReadHistory(VFSFILE *f) {
   int n, i, j;
@@ -2260,7 +2260,7 @@ int ls_ReadHistory(VFSFILE *f) {
   LS_R(&n, 4)
   hst_KeyNext = hst_KeyFirst + n;
   for (i = 0; i < 0x10; i++)
-    LS_R(hst_Key + i, 1)
+    LS_R(hst_KeyArray + i, 1)
   for (i = 0; i < 4; i++) {
     LS_R(&hst_Lists[i].inUse, 4)
     for (j = 0; j < 8; j++) {
@@ -2546,7 +2546,7 @@ int ls_ReceiveGame(void) {
     LS_LOADFAIL
   ai_TimeCopyRec = ai_Time_rec;
   LS_RD(&ls_SpareInt, 4);
-  LS_RD(&ai_Update, sizeof(AIUPDATE)); /* 0xf89580 */
+  LS_RD(&ai_UpdateInfo, sizeof(AIUPDATE)); /* 0xf89580 */
   if (ls_Version >= 0x10030)
     LS_RD(&ai_NextPartyId, 4);
   if (ls_Version >= 0x1003d)

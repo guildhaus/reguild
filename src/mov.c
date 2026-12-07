@@ -52,7 +52,7 @@ LRESULT CALLBACK mov_WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
 
 int mov_Init(void) {
   CoInitialize(NULL);
-  mov_NextId = 666;
+  mov_NxtId = 666;
   mov_Class = 0;
   return 1;
 }
@@ -229,8 +229,8 @@ int mov_Open(char *file, HWND hwnd, HINSTANCE hinst, int x, int y, int w, int h,
           mov_Free(m);
           return 0;
         }
-        m->id = mov_NextId;
-        id = mov_NextId++;
+        m->id = mov_NxtId;
+        id = mov_NxtId++;
         if (flags & MOV_NOTIFY)
           m->event->lpVtbl->SetNotifyWindow(m->event, (OAHWND)hwnd,
                                             WM_GRAPHNOTIFY, id);
@@ -403,4 +403,4 @@ MOVIE *mov_FindWnd(HWND hwnd) {
 
 MOVIE *mov_List = 0; /* 0x6323a4 */
 ATOM mov_Class;      /* 0x14613f8 */
-int mov_NextId;      /* 0x14613fc */
+int mov_NxtId;      /* 0x14613fc */

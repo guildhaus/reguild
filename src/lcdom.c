@@ -34,8 +34,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -338,7 +338,7 @@ int ai_AskBonusAmount(void) {
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskBonusAmount, mask) != 0) {
     if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1 || kb_Last == 1) {
+      if (d2_ClickedId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -390,16 +390,16 @@ void ai_CreatePersonnelRow(int x, int y, G9DOMIZILROW *row) {
 
   id = d2_WinOpenPic(x, y, 0x5db, d2_LastWindow);
   row->pic = id;
-  d2_Objs[id].interactive = 1;
+  d2_Objs_ptr[id].interactive = 1;
   id = d2_CreateWinText(x - 0x36, y - 0x11,
                         txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND], d2_LastWindow);
   row->text = id;
-  d2_Objs[id].w = 0xa0;
-  d2_Objs[row->text].centred = 1;
+  d2_Objs_ptr[id].w = 0xa0;
+  d2_Objs_ptr[row->text].centred = 1;
   id = d2_CreateWinText(x - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
   row->name = id;
-  d2_Objs[id].w = 0xa0;
-  d2_Objs[row->name].centred = 1;
+  d2_Objs_ptr[id].w = 0xa0;
+  d2_Objs_ptr[row->name].centred = 1;
   row->icon = -1;
   row->slider = -1;
   row->ch = 0;
@@ -430,13 +430,13 @@ void ai_FillPersonnelRow(AICHAR *ch, G9DOMIZILROW *row, int bars) {
                             d2_LastWindow);
   io_CharacterName(ch->id, 1, 1, text);
   d2_SetObjText(row->text, text);
-  d2_Objs[row->text].centred = 1;
-  d2_Objs[row->text].w = 0xa0;
+  d2_Objs_ptr[row->text].centred = 1;
+  d2_Objs_ptr[row->text].w = 0xa0;
   row->slider = d2_WinOpenSlider(row->x - 8, row->y + 0x32, 0x40, 0, 100, 0x75,
                                  0x42, d2_LastWindow);
-  d2_Objs[row->slider].clickDisabled = 1;
+  d2_Objs_ptr[row->slider].clickDisabled = 1;
   row->state = 1;
-  d2_Objs[row->pic].user = ch;
+  d2_Objs_ptr[row->pic].user = ch;
   v = ch->jobDays;
   if (v != 0 && ch->jobId == 0) {
     if (row->ch->title == bt->title2)
@@ -444,16 +444,16 @@ void ai_FillPersonnelRow(AICHAR *ch, G9DOMIZILROW *row, int bars) {
     else if (row->ch->title == bt->title)
       txt_Format(text, (intptr_t)"%i %s", v, TXT_MN_PERSONALBUCH_QUARTALE + 1);
     d2_SetObjText(row->name, text);
-    d2_Objs[row->name].centred = 1;
-    d2_Objs[row->name].w = 0xa0;
+    d2_Objs_ptr[row->name].centred = 1;
+    d2_Objs_ptr[row->name].w = 0xa0;
   } else if (ch->jobId == 0) {
     if (row->ch->title == bt->title2)
       txt_Format(text, (intptr_t)"%s", TXT_MN_PERSONALBUCH_QUARTALE + 2);
     else if (row->ch->title == bt->title)
       txt_Format(text, (intptr_t)"%s", TXT_MN_PERSONALBUCH_QUARTALE + 3);
     d2_SetObjText(row->name, text);
-    d2_Objs[row->name].centred = 1;
-    d2_Objs[row->name].w = 0xa0;
+    d2_Objs_ptr[row->name].centred = 1;
+    d2_Objs_ptr[row->name].w = 0xa0;
   }
   if (bars != 0) {
     sv_ValueBar(row->x, row->y + 100, ch->skills[3], 0x4df);
@@ -508,8 +508,8 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
     strcpy(text, txt_Ptrs[TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN + 2]);
     row->state = 2;
     d2_SetObjText(row->text, text);
-    d2_Objs[row->text].w = 0xa0;
-    d2_Objs[row->text].h = 0x28;
+    d2_Objs_ptr[row->text].w = 0xa0;
+    d2_Objs_ptr[row->text].h = 0x28;
     row->state = 2;
     return;
   }
@@ -517,8 +517,8 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
   if (ch != 0 && ch->health != 0) {
     io_CharacterName(ch->id, 1, 1, text);
     d2_SetObjText(row->text, text);
-    d2_Objs[row->text].centred = 1;
-    d2_Objs[row->text].w = 0xa0;
+    d2_Objs_ptr[row->text].centred = 1;
+    d2_Objs_ptr[row->text].w = 0xa0;
     row->state = 1;
     return;
   }
@@ -526,11 +526,11 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
   strcpy(text, txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND]);
   row->state = 0;
   d2_SetObjText(row->text, text);
-  d2_Objs[row->text].w = 0xa0;
-  d2_Objs[row->text].h = 0x28;
+  d2_Objs_ptr[row->text].w = 0xa0;
+  d2_Objs_ptr[row->text].h = 0x28;
   d2_SetObjText(row->name, ch_EmptyName);
   row->state = 0;
-  d2_Objs[row->pic].user = 0;
+  d2_Objs_ptr[row->pic].user = 0;
 }
 /* 0x5aa700, the cart list of the personnel book's building bld on its page view 3 (657 B): the heading text
    0x1a1f, then up to three of the building's carts (gm_BuildingCarts into ai_BldCarts): a frame picture 0x5db,
@@ -583,12 +583,12 @@ void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
     if (bld != dest) {
       ai_BldCartButtons[i] =
           d2_WinOpenPic(0, i * 0x78 + 0x5a, 5, d2_LastWindow);
-      d2_Objs[ai_BldCartButtons[i]].interactive = 1;
-      d2_Objs[ai_BldCartButtons[i]].user = dest;
+      d2_Objs_ptr[ai_BldCartButtons[i]].interactive = 1;
+      d2_Objs_ptr[ai_BldCartButtons[i]].user = dest;
       d2_SetObjFont(ai_BldCartButtons[i], 0x56);
       d2_SetCaption(ai_BldCartButtons[i],
                     txt_Ptrs[TXT_MN_PERSONALBUCH_TRANSPORTER]);
-      d2_Objs[ai_BldCartButtons[i]].style = 3;
+      d2_Objs_ptr[ai_BldCartButtons[i]].style = 3;
     }
   }
 }
@@ -619,10 +619,10 @@ void ai_UpdateBldCarts(SVBOOK *book, AIBLD *bld) {
       if (bld != dest && ai_BldCartButtons[i] == -1) {
         ai_BldCartButtons[i] =
             d2_WinOpenPic(0, i * 0x78 + 0x5a, 5, d2_LastWindow);
-        d2_Objs[ai_BldCartButtons[i]].interactive = 1;
-        d2_Objs[ai_BldCartButtons[i]].user = dest;
+        d2_Objs_ptr[ai_BldCartButtons[i]].interactive = 1;
+        d2_Objs_ptr[ai_BldCartButtons[i]].user = dest;
         d2_SetObjFont(ai_BldCartButtons[i], 0x56);
-        d2_Objs[ai_BldCartButtons[i]].style = 3;
+        d2_Objs_ptr[ai_BldCartButtons[i]].style = 3;
       }
       if (ai_BldCartButtons[i] != -1)
         d2_SetCaption(ai_BldCartButtons[i],
@@ -632,7 +632,7 @@ void ai_UpdateBldCarts(SVBOOK *book, AIBLD *bld) {
   if (book->page == 2 && d2_ClickedId == 5) {
     for (i = 0; i < 3; i++) {
       if (ai_BldCartButtons[i] != -1 && d2_PointerObj == ai_BldCartButtons[i])
-        sv_SelectPanelObject(d2_Objs[ai_BldCartButtons[i]].user, -1,
+        sv_SelectPanelObject(d2_Objs_ptr[ai_BldCartButtons[i]].user, -1,
                              ch_EmptyName);
     }
   }
@@ -757,8 +757,8 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
     i = d2_CreateWinText(masterRow.x - 0x38, masterRow.y - 0x20,
                          txt_Ptrs[TXT_MN_PERSONALBUCH_STATISTIK + 3],
                          d2_LastWindow);
-    d2_Objs[i].centred = 1;
-    d2_Objs[i].w = 0xa0;
+    d2_Objs_ptr[i].centred = 1;
+    d2_Objs_ptr[i].w = 0xa0;
   }
   for (i = 0; i < 4; i++) {
     d2_SetForm(book->views[i], 1);
@@ -778,7 +778,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
   }
   d2_SetForm(book->views[2], 3);
   {
-    D2WIN *w = &d2_Wins[d2_LastWindow];
+    D2WIN *w = &d2_WinsTbl[d2_LastWindow];
     halfW = w->w / 2;
     halfH = w->h / 2;
   }
@@ -823,9 +823,9 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
     ai_UpdateBldCarts(book, bld);
     sv_UpdateBook(book);
     sv_BookKeys(book);
-    if (kb_Last == 0xcd)
+    if (dii_Last == 0xcd)
       sv_BookForward(book);
-    if (kb_Last == 0xcb)
+    if (dii_Last == 0xcb)
       sv_BookBack(book);
     if (book->page == 0) {
       if (wageSlider != -1 &&
@@ -1255,7 +1255,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
   }
   d2_SetForm(book->views[2], 3);
   {
-    D2WIN *w = &d2_Wins[d2_LastWindow];
+    D2WIN *w = &d2_WinsTbl[d2_LastWindow];
     halfW = w->w / 2;
     halfH = w->h / 2;
   }
@@ -1293,14 +1293,14 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
     t = d2_CreateWinText(px - 0x36, y - 0x11,
                          txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND], d2_LastWindow);
     rows[i].text = t;
-    d2_Objs[pic].interactive = 1;
-    d2_Objs[t].w = 0xa0;
-    d2_Objs[t].centred = 1;
+    d2_Objs_ptr[pic].interactive = 1;
+    d2_Objs_ptr[t].w = 0xa0;
+    d2_Objs_ptr[t].centred = 1;
     t = d2_CreateWinText(px - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
     rows[i].name = t;
     rows[i].ch = 0;
-    d2_Objs[t].w = 0xa0;
-    d2_Objs[t].centred = 1;
+    d2_Objs_ptr[t].w = 0xa0;
+    d2_Objs_ptr[t].centred = 1;
     rows[i].icon = -1;
     rows[i].slider = -1;
     for (k = 0; k < 6; k++)
@@ -1314,9 +1314,9 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       sv_PopRequest = 1;
     sv_UpdateBook(book);
     sv_BookKeys(book);
-    if (kb_Last == 0xcd)
+    if (dii_Last == 0xcd)
       sv_BookForward(book);
-    if (kb_Last == 0xcb)
+    if (dii_Last == 0xcb)
       sv_BookBack(book);
     if (book->page == 0 && d2_ClickedId != -1 && d2_PointerObj == bonusButton &&
         nWorkers != 0) {
@@ -1407,13 +1407,13 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
                             c->picture, d2_LastWindow);
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
-          d2_Objs[rows[i].text].centred = 1;
-          d2_Objs[rows[i].text].w = 0xa0;
+          d2_Objs_ptr[rows[i].text].centred = 1;
+          d2_Objs_ptr[rows[i].text].w = 0xa0;
           rows[i].slider =
               d2_WinOpenSlider(rows[i].x + 0xc, rows[i].y + 0x32, 0x40, 0, 100,
                                0x75, 0x42, d2_LastWindow);
           rows[i].state = 1;
-          d2_Objs[rows[i].slider].clickDisabled = 1;
+          d2_Objs_ptr[rows[i].slider].clickDisabled = 1;
         }
         if (rows[i].slider != -1) {
           v = gm_Opinion(ai_PlayerId, c->id);
@@ -1425,8 +1425,8 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
         strcpy(hireText, txt_Ptrs[TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN + 2]);
         rows[i].state = 2;
         d2_SetObjText(rows[i].text, hireText);
-        d2_Objs[rows[i].text].w = 0xa0;
-        d2_Objs[rows[i].text].h = 0x28;
+        d2_Objs_ptr[rows[i].text].w = 0xa0;
+        d2_Objs_ptr[rows[i].text].h = 0x28;
       } else {
         if (rows[i].icon != -1) {
           d2_RemoveObj(rows[i].icon);
@@ -1445,8 +1445,8 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
         strcpy(emptyText, txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND]);
         rows[i].state = 0;
         d2_SetObjText(rows[i].text, emptyText);
-        d2_Objs[rows[i].text].w = 0xa0;
-        d2_Objs[rows[i].text].h = 0x28;
+        d2_Objs_ptr[rows[i].text].w = 0xa0;
+        d2_Objs_ptr[rows[i].text].h = 0x28;
         d2_SetObjText(rows[i].name, ch_EmptyName);
       }
     }
@@ -1587,7 +1587,7 @@ int ai_AskHelperBonus(void) {
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskHelperBonus, mask) != 0) {
     if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1 || kb_Last == 1) {
+      if (d2_ClickedId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -1697,7 +1697,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
   }
   d2_SetForm(book->views[2], 3);
   {
-    D2WIN *w = &d2_Wins[d2_LastWindow];
+    D2WIN *w = &d2_WinsTbl[d2_LastWindow];
     halfW = w->w / 2;
     halfH = w->h / 2;
   }
@@ -1735,14 +1735,14 @@ void ai_HelperBook(AIBLD *bld, char *model) {
     t = d2_CreateWinText(px - 0x36, y - 0x11,
                          txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND], d2_LastWindow);
     rows[i].text = t;
-    d2_Objs[pic].interactive = 1;
-    d2_Objs[t].w = 0xa0;
-    d2_Objs[t].centred = 1;
+    d2_Objs_ptr[pic].interactive = 1;
+    d2_Objs_ptr[t].w = 0xa0;
+    d2_Objs_ptr[t].centred = 1;
     t = d2_CreateWinText(px - 0x36, y + 0x44, ch_EmptyName, d2_LastWindow);
     rows[i].name = t;
     rows[i].ch = 0;
-    d2_Objs[t].w = 0xa0;
-    d2_Objs[t].centred = 1;
+    d2_Objs_ptr[t].w = 0xa0;
+    d2_Objs_ptr[t].centred = 1;
     rows[i].icon = -1;
     rows[i].slider = -1;
     for (k = 0; k < 6; k++)
@@ -1755,8 +1755,8 @@ void ai_HelperBook(AIBLD *bld, char *model) {
   i = d2_CreateWinText(masterRow.x, masterRow.y - 0x20,
                        txt_Ptrs[TXT_MN_PERSONALBUCH_STATISTIK + 3],
                        d2_LastWindow);
-  d2_Objs[i].centred = 1;
-  d2_Objs[i].w = 0x64;
+  d2_Objs_ptr[i].centred = 1;
+  d2_Objs_ptr[i].w = 0x64;
   ai_ShowBldCarts(book, bld);
   d2_SetPointerSprite(0, 0);
   while (sv_RunFrame(ai_HelperBook, 0x677c7) != 0) {
@@ -1765,9 +1765,9 @@ void ai_HelperBook(AIBLD *bld, char *model) {
     sv_UpdateBook(book);
     sv_BookKeys(book);
     ai_UpdateBldCarts(book, bld);
-    if (kb_Last == 0xcd)
+    if (dii_Last == 0xcd)
       sv_BookForward(book);
-    if (kb_Last == 0xcb)
+    if (dii_Last == 0xcb)
       sv_BookBack(book);
     if (book->page == 0) {
       if (d2_ClickedId != -1 && d2_PointerObj == bonusButton && nWorkers != 0) {
@@ -1931,13 +1931,13 @@ void ai_HelperBook(AIBLD *bld, char *model) {
                             c->picture, d2_LastWindow);
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
-          d2_Objs[rows[i].text].centred = 1;
-          d2_Objs[rows[i].text].w = 0xa0;
+          d2_Objs_ptr[rows[i].text].centred = 1;
+          d2_Objs_ptr[rows[i].text].w = 0xa0;
           rows[i].slider =
               d2_WinOpenSlider(rows[i].x + 0xc, rows[i].y + 0x32, 0x40, 0, 100,
                                0x75, 0x42, d2_LastWindow);
           rows[i].state = 1;
-          d2_Objs[rows[i].slider].clickDisabled = 1;
+          d2_Objs_ptr[rows[i].slider].clickDisabled = 1;
         }
         if (rows[i].slider != -1) {
           v = gm_Opinion(ai_PlayerId, c->id);
@@ -1949,8 +1949,8 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         strcpy(hireText, txt_Ptrs[TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN + 2]);
         rows[i].state = 2;
         d2_SetObjText(rows[i].text, hireText);
-        d2_Objs[rows[i].text].w = 0xa0;
-        d2_Objs[rows[i].text].h = 0x28;
+        d2_Objs_ptr[rows[i].text].w = 0xa0;
+        d2_Objs_ptr[rows[i].text].h = 0x28;
       } else {
         if (rows[i].icon != -1) {
           d2_RemoveObj(rows[i].icon);
@@ -1969,8 +1969,8 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         strcpy(emptyText, txt_Ptrs[TXT_MN_PERSONALBUCH_NIEMAND]);
         rows[i].state = 0;
         d2_SetObjText(rows[i].text, emptyText);
-        d2_Objs[rows[i].text].w = 0xa0;
-        d2_Objs[rows[i].text].h = 0x28;
+        d2_Objs_ptr[rows[i].text].w = 0xa0;
+        d2_Objs_ptr[rows[i].text].h = 0x28;
         d2_SetObjText(rows[i].name, ch_EmptyName);
       }
     }
@@ -2096,7 +2096,7 @@ void ai_BuyCartWindow(AIBLD *bld) {
         }
       }
     }
-    if (d2_Radios[list].sel != -1) {
+    if (d2_arRadios[list].sel != -1) {
       price = (int)gm_ItemPrice(kind + 0x134, 100);
       txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_BESTELLEN + 2,
                  kind * 2 + TXT_OBJ_KARREN_NAME, price);
@@ -2579,13 +2579,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
 
   if (mode8) {
     panelForm =
-        d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_marktstand");
+        d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_marktstand");
     for (i = 0; i < 7; i++) {
       panelBtns[i] = sv_AddPanelButton(
           0, i * 0x18 + 0xc, txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MARKTSTAND + i]);
       if (sv_PanelShown->type == panelIds[i]) {
-        d2_Objs[panelBtns[i]].checked = 1;
-        d2_Objs[panelBtns[i]].highlighted = 1;
+        d2_Objs_ptr[panelBtns[i]].checked = 1;
+        d2_Objs_ptr[panelBtns[i]].highlighted = 1;
       }
     }
     b = ai_MarketBuilding;
@@ -2703,7 +2703,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   }
   sv_CreateScrollButtons(0x270, 0x15c, d2_LastWindow, d2_GetViewWin(win, 2),
                          0x5e2, &scrollUp, &scrollDown, &scrollBar);
-  d2_Objs[scrollBar].font = 0x54;
+  d2_Objs_ptr[scrollBar].font = 0x54;
   d2_SetForm(win, 3);
   if (mode == 2)
     io_PrintText(TXT_M_HANDEL_TRANSPORT_UEBERSCHRIFT + 4,
@@ -2726,10 +2726,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                          TXT_GELDSACK_INVENTAR + 1);
   d2_SetForm(win, 0);
   routeBox = d2_WinOpenPic(0x261, 0xd2, 0x528, d2_LastWindow);
-  d2_Objs[routeBox].style = 3;
-  d2_Objs[routeBox].checkable = 1;
+  d2_Objs_ptr[routeBox].style = 3;
+  d2_Objs_ptr[routeBox].checkable = 1;
   clearBtn = d2_WinOpenPic(0x261, 0x104, 0x527, d2_LastWindow);
-  d2_Objs[clearBtn].style = 3;
+  d2_Objs_ptr[clearBtn].style = 3;
   sv_ResetScreenClip();
   do {
     if ((ai_BuildingPerms & 0x200) == 0 && ai_IsBuildingOpen(b, 0, 0) == 0 &&
@@ -2832,12 +2832,12 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                 d2_WinOpenPic(0x18, y + 0x54, 0x5e8, d2_LastWindow);
             rows[k].label =
                 d2_WinOpenPic(0xac, y + 0x54, 0x5eb, d2_LastWindow);
-            d2_Objs[rows[k].escortPic].interactive = 1;
-            d2_Objs[rows[k].escortPic].style = 0x43;
-            d2_Objs[rows[k].escortPic].caption[0] = ch_EmptyName[0];
-            d2_Objs[rows[k].label].interactive = 1;
-            d2_Objs[rows[k].label].style = 0x43;
-            strcpy(d2_Objs[rows[k].label].caption,
+            d2_Objs_ptr[rows[k].escortPic].interactive = 1;
+            d2_Objs_ptr[rows[k].escortPic].style = 0x43;
+            d2_Objs_ptr[rows[k].escortPic].caption[0] = ch_EmptyName[0];
+            d2_Objs_ptr[rows[k].label].interactive = 1;
+            d2_Objs_ptr[rows[k].label].style = 0x43;
+            strcpy(d2_Objs_ptr[rows[k].label].caption,
                    txt_Ptrs[TXT_ROUTING_TITLE]);
             d2_SetObjFont(rows[k].label, 0x54);
             rows[k].slider =
@@ -2845,8 +2845,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                                  0x65, 0x2a, d2_LastWindow);
             rows[k].win = d2_CreateChildWindow(0x10, y + 0x26, 0xc8, 0x40,
                                                      0x10, d2_LastWindow);
-            d2_SetObjFont(d2_Wins[rows[k].win].parent, 0x53);
-            d2_Objs[rows[k].pic].interactive = 1;
+            d2_SetObjFont(d2_WinsTbl[rows[k].win].parent, 0x53);
+            d2_Objs_ptr[rows[k].pic].interactive = 1;
             for (ev = he_FindEvent(2, 3, cart->objId, 0, 0x11); ev != 0;
                  ev = he_NextEvent()) {
               ev->end = ai_Time_rec;
@@ -2881,9 +2881,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       for (j = 0; j < goods.n; j++) {
         if (rows[i].goodsCtl[j] != -1) {
           if (listShown)
-            d2_Objs[rows[i].goodsCtl[j]].clickDisabled = 1;
+            d2_Objs_ptr[rows[i].goodsCtl[j]].clickDisabled = 1;
           else
-            d2_Objs[rows[i].goodsCtl[j]].clickDisabled = 0;
+            d2_Objs_ptr[rows[i].goodsCtl[j]].clickDisabled = 0;
         }
       }
       if (c->flags13 & 0x20)
@@ -2893,9 +2893,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         d2_SetObjValue(rows[i].slider, 0, 100, c->fill);
       if (rows[i].escortPic != -1) {
         v = c->escort + 0x5e8;
-        if (d2_Objs[rows[i].escortPic].pic != v)
+        if (d2_Objs_ptr[rows[i].escortPic].pic != v)
           d2_SetObjPic(rows[i].escortPic, v);
-        txt_Format(d2_Objs[rows[i].escortPic].caption,
+        txt_Format(d2_Objs_ptr[rows[i].escortPic].caption,
                    c->escort + (TXT_M_HANDEL_TRANSPORT_ESKORTE + 5),
                    gm_LevelPayout(goods.value, c->escort));
         if (d2_ClickedId != -1 && d2_PointerObj == rows[i].escortPic) {
@@ -2923,22 +2923,22 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         d2_SetViewEnabled(win, 1);
       }
       if ((c->flags13 & 0x20) == 0 && (c->flags20 & 1) == 0) {
-        d2_Objs[rows[i].pic].greyed = 0;
+        d2_Objs_ptr[rows[i].pic].greyed = 0;
       } else {
         rows[i].selected = 0;
-        d2_Objs[rows[i].pic].greyed = 1;
+        d2_Objs_ptr[rows[i].pic].greyed = 1;
       }
       if (rows[i].selected)
-        d2_Objs[rows[i].pic].highlighted = 1;
+        d2_Objs_ptr[rows[i].pic].highlighted = 1;
       else
-        d2_Objs[rows[i].pic].highlighted = 0;
+        d2_Objs_ptr[rows[i].pic].highlighted = 0;
       gm_StallGoodsList(c, &goods);
       d2_SetForm(win, 2);
       for (j = 0; j < goods.n; j++) {
         match = -1;
         for (k = 0; k < goods.count; k++) {
           if (rows[i].goodsCtl[j] != -1 && goods.item[k] != 0 &&
-              goods.item[k] + 0xdf == d2_Objs[rows[i].goodsCtl[j]].pic) {
+              goods.item[k] + 0xdf == d2_Objs_ptr[rows[i].goodsCtl[j]].pic) {
             match = k;
             break;
           }
@@ -2956,7 +2956,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           continue;
         for (j = 0; j < goods.n; j++) {
           if (rows[i].goodsCtl[j] != -1 &&
-              d2_Objs[rows[i].goodsCtl[j]].pic == goods.item[k] + 0xdf) {
+              d2_Objs_ptr[rows[i].goodsCtl[j]].pic == goods.item[k] + 0xdf) {
             ctl = rows[i].goodsCtl[j];
             v = d2_GetObjValue(ctl);
             if (v > 0)
@@ -2965,11 +2965,11 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
             d2_SetObjValue(ctl, 0, goods.amount[k], v);
             n = goods.amount[k];
             d2_SetObjValue(rows[i].goodsPic[j], 0, max, n - v);
-            d2_Objs[ctl].style = 0x22;
-            d2_Objs[ctl].captionX = -1;
-            d2_Objs[ctl].captionY = 0;
-            d2_Objs[ctl].centred = 1;
-            sprintf(d2_Objs[ctl].caption, "%s~ %li %s",
+            d2_Objs_ptr[ctl].style = 0x22;
+            d2_Objs_ptr[ctl].captionX = -1;
+            d2_Objs_ptr[ctl].captionY = 0;
+            d2_Objs_ptr[ctl].centred = 1;
+            sprintf(d2_Objs_ptr[ctl].caption, "%s~ %li %s",
                     txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * goods.item[k]],
                     n - v, txt_Ptrs[TXT_MISC_STUFF_PIECES]);
             break;
@@ -2980,8 +2980,8 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         for (j = 0; j < goods.n; j++) {
           if (rows[i].goodsCtl[j] == -1) {
             stock = gm_ListStock(goods.stall, goods.item[k]);
-            x = slotX[rows[i].cart->id - 0x134][j] - d2_Wins[d2_LastWindow].x +
-                d2_Objs[rows[i].pic].x;
+            x = slotX[rows[i].cart->id - 0x134][j] - d2_WinsTbl[d2_LastWindow].x +
+                d2_Objs_ptr[rows[i].pic].x;
             y = (d2_Pics[0x5e2].h + 0x16) * i + 0x1e;
             rows[i].goodsPic[j] = d2_WinOpenSlider(x - 8, y - 5, 0x2f, 0, stock,
                                                    0x6a, 0x2d, d2_LastWindow);
@@ -3001,13 +3001,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         v = d2_GetObjValue(routeBox);
         if (boxValue != v) {
           if (v != 0) {
-            d2_EnableObject(d2_Wins[ai_ChildWindowId].parent, 1);
+            d2_EnableObject(d2_WinsTbl[ai_ChildWindowId].parent, 1);
             d2_SetForm(win, 2);
-            d2_EnableObject(d2_Wins[d2_LastWindow].parent, 0);
+            d2_EnableObject(d2_WinsTbl[d2_LastWindow].parent, 0);
           } else {
-            d2_EnableObject(d2_Wins[ai_ChildWindowId].parent, 0);
+            d2_EnableObject(d2_WinsTbl[ai_ChildWindowId].parent, 0);
             d2_SetForm(win, 2);
-            d2_EnableObject(d2_Wins[d2_LastWindow].parent, 1);
+            d2_EnableObject(d2_WinsTbl[d2_LastWindow].parent, 1);
           }
         }
         boxValue = v;
@@ -3027,32 +3027,32 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       }
     }
     if (n != 0) {
-      d2_Objs[btn0].clickDisabled = 0;
-      d2_Objs[btn0].greyed = 0;
+      d2_Objs_ptr[btn0].clickDisabled = 0;
+      d2_Objs_ptr[btn0].greyed = 0;
       if (btn3 != -1) {
-        d2_Objs[btn3].clickDisabled = 0;
-        d2_Objs[btn3].greyed = 0;
+        d2_Objs_ptr[btn3].clickDisabled = 0;
+        d2_Objs_ptr[btn3].greyed = 0;
       }
       if (mode1) {
         if (notFull && btn1 != -1) {
-          d2_Objs[btn1].clickDisabled = 0;
-          d2_Objs[btn1].greyed = 0;
+          d2_Objs_ptr[btn1].clickDisabled = 0;
+          d2_Objs_ptr[btn1].greyed = 0;
         } else {
-          d2_Objs[btn1].clickDisabled = 1;
-          d2_Objs[btn1].greyed = 1;
+          d2_Objs_ptr[btn1].clickDisabled = 1;
+          d2_Objs_ptr[btn1].greyed = 1;
         }
       }
     } else {
-      d2_Objs[btn0].clickDisabled = 1;
-      d2_Objs[btn0].greyed = 1;
+      d2_Objs_ptr[btn0].clickDisabled = 1;
+      d2_Objs_ptr[btn0].greyed = 1;
       if (mode1) {
         if (btn3 != -1) {
-          d2_Objs[btn3].clickDisabled = 1;
-          d2_Objs[btn3].greyed = 1;
+          d2_Objs_ptr[btn3].clickDisabled = 1;
+          d2_Objs_ptr[btn3].greyed = 1;
         }
         if (btn1 != -1) {
-          d2_Objs[btn1].clickDisabled = 1;
-          d2_Objs[btn1].greyed = 1;
+          d2_Objs_ptr[btn1].clickDisabled = 1;
+          d2_Objs_ptr[btn1].greyed = 1;
         }
       }
     }
@@ -3063,7 +3063,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         if (rows[i].cart != 0)
           for (j = 0; j < 3; j++)
             if (rows[i].goodsPic[j] != -1)
-              d2_AddPointerItem(d2_Objs[rows[i].goodsCtl[j]].pic,
+              d2_AddPointerItem(d2_Objs_ptr[rows[i].goodsCtl[j]].pic,
                                 d2_GetObjValue(rows[i].goodsCtl[j]));
     }
 
@@ -3110,7 +3110,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               rows[i].selected = !rows[i].selected;
           }
         }
-      } else if (d2_HitWindow == d2_Views[win].wins[1] && dropActive != 0 &&
+      } else if (d2_HitWindow == d2_Views_jzo5[win].wins[1] && dropActive != 0 &&
                  dm_L.lup != 0) {
         /* inventory goods dropped on the window go into the store */
         if (own != 0) {
@@ -3234,7 +3234,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       }
     }
 
-    if (d2_HitWindow == d2_Views[win].wins[1] && changed != 0 &&
+    if (d2_HitWindow == d2_Views_jzo5[win].wins[1] && changed != 0 &&
         dm_L.lclick != 0) {
       /* the goods picked from the carts dropped on the window go into the store */
       if (priced != 0 || own != 0) {
@@ -3248,7 +3248,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           for (j = 0; j < 3; j++) {
             ctl = rows[i].goodsCtl[j];
             if (ctl != -1) {
-              item = d2_Objs[ctl].pic - 0xdf;
+              item = d2_Objs_ptr[ctl].pic - 0xdf;
               ok = 1;
               if (priced) {
                 if (market)
@@ -3319,7 +3319,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           ctl = rows[i].goodsCtl[j];
           if (ctl == -1)
             continue;
-          item = d2_Objs[ctl].pic - 0xdf;
+          item = d2_Objs_ptr[ctl].pic - 0xdf;
           ok = 1;
           if (marketObj != 0 && gm_Query(marketObj->list, 1, 0, item) == 0)
             ok = 0;
@@ -3351,12 +3351,12 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       if (changed != 0 && listShown == 0)
         ok = 1;
       if (ok) {
-        d2_Objs[clearBtn].interactive = 1;
-        d2_Objs[clearBtn].greyed = 0;
-        d2_Objs[clearBtn].style = 3;
+        d2_Objs_ptr[clearBtn].interactive = 1;
+        d2_Objs_ptr[clearBtn].greyed = 0;
+        d2_Objs_ptr[clearBtn].style = 3;
       } else {
-        d2_Objs[clearBtn].interactive = 0;
-        d2_Objs[clearBtn].greyed = 1;
+        d2_Objs_ptr[clearBtn].interactive = 0;
+        d2_Objs_ptr[clearBtn].greyed = 1;
       }
     }
 
@@ -3403,7 +3403,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               ctl = rows[k].goodsCtl[j];
               if (ctl == -1)
                 continue;
-              item = d2_Objs[ctl].pic - 0xdf;
+              item = d2_Objs_ptr[ctl].pic - 0xdf;
               v = d2_GetObjValue(ctl);
               if (v > 0) {
                 cm_SendExSellObject(-1, sobj->objId, item, v, ai_OwnPlayer, 0);
@@ -3566,13 +3566,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
         d2_EnableObject(btn3, 0);
     }
     if (d2_GetObjValue(routeBox) != 0) {
-      d2_EnableObject(d2_Wins[ai_ChildWindowId].parent, 1);
+      d2_EnableObject(d2_WinsTbl[ai_ChildWindowId].parent, 1);
       d2_SetForm(win, 2);
-      d2_EnableObject(d2_Wins[d2_LastWindow].parent, 0);
+      d2_EnableObject(d2_WinsTbl[d2_LastWindow].parent, 0);
     } else {
-      d2_EnableObject(d2_Wins[ai_ChildWindowId].parent, 0);
+      d2_EnableObject(d2_WinsTbl[ai_ChildWindowId].parent, 0);
       d2_SetForm(win, 2);
-      d2_EnableObject(d2_Wins[d2_LastWindow].parent, 1);
+      d2_EnableObject(d2_WinsTbl[d2_LastWindow].parent, 1);
     }
     if (canTrade != 0 && listShown != 0)
       ai_TransportGoodsTotal(b, factor, mode);
@@ -3599,7 +3599,7 @@ void ai_LoadTownMap(void) {
   char path[0x104];
   D2SURF *bmp;
 
-  sprintf(path, "%sbmp\\maps\\%s.bmp", d2_GfxDir,
+  sprintf(path, "%sbmp\\maps\\%s.bmp", d2_szGfxDir,
           ai_PlayerSlotsArr[ai_OwnPlayer].name);
   bmp = d2_LoadBmpSurface(path);
   if (bmp != 0) {
@@ -3659,13 +3659,13 @@ void *ai_MapPick(unsigned int flags, AMOUNTCFG *req, char *name, void (*cb)(),
       if (dm_L.lclick != 0 && d2_PointerObj != -1) {
         for (i = 0; i < 0x10; i++) {
           if (map.spotCtrls[i] != -1 && d2_PointerObj == map.spotCtrls[i]) {
-            picked = d2_Objs[map.spotCtrls[i]].user;
+            picked = d2_Objs_ptr[map.spotCtrls[i]].user;
             if (picked != 0 && cb != 0) {
               d2_SetViewEnabled(map.view, 0);
-              d2_EnableObject(d2_Wins[map.screen].parent, 0);
+              d2_EnableObject(d2_WinsTbl[map.screen].parent, 0);
               cb(picked, picked);
               d2_SetViewEnabled(map.view, 1);
-              d2_EnableObject(d2_Wins[map.screen].parent, 1);
+              d2_EnableObject(d2_WinsTbl[map.screen].parent, 1);
             } else {
               sv_PopRequest = 1;
             }
@@ -3691,11 +3691,11 @@ void *ai_MapPick(unsigned int flags, AMOUNTCFG *req, char *name, void (*cb)(),
         picked = map.marks[i].bld;
       } else if (flags & 2) {
         d2_SetViewEnabled(map.view, 0);
-        d2_EnableObject(d2_Wins[map.screen].parent, 0);
+        d2_EnableObject(d2_WinsTbl[map.screen].parent, 0);
         /* clang-format off */
         picked = ai_LawSelectionEntry(map.marks[i].bld, req, name, (void (*)(AICHAR *, AIBLD *))cb);  /* @original: flags 2 (no caller in this build) hands the old-style callback to the law selection, which calls it with the character and the building */
         /* clang-format on */
-        d2_EnableObject(d2_Wins[map.screen].parent, 1);
+        d2_EnableObject(d2_WinsTbl[map.screen].parent, 1);
         d2_SetViewEnabled(map.view, 1);
       } else {
         continue;
@@ -3709,10 +3709,10 @@ void *ai_MapPick(unsigned int flags, AMOUNTCFG *req, char *name, void (*cb)(),
       if (flags & 2)
         continue;
       d2_SetViewEnabled(map.view, 0);
-      d2_EnableObject(d2_Wins[map.screen].parent, 0);
+      d2_EnableObject(d2_WinsTbl[map.screen].parent, 0);
       cb(picked, map.marks[i].bld);
       d2_SetViewEnabled(map.view, 1);
-      d2_EnableObject(d2_Wins[map.screen].parent, 1);
+      d2_EnableObject(d2_WinsTbl[map.screen].parent, 1);
       break;
     }
   }
@@ -4001,8 +4001,8 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
       if (slots2 != 0)
         lim2 -= slots2->slotOrder1d;
       if (store->lvl1c >= lim1 && store->lvl1d >= lim2 && btn0 != -1) {
-        d2_Objs[btn0].greyed = 1;
-        d2_Objs[btn0].clickDisabled = 1;
+        d2_Objs_ptr[btn0].greyed = 1;
+        d2_Objs_ptr[btn0].clickDisabled = 1;
       }
     } else {
       lim2 = 0;
@@ -4010,18 +4010,18 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
       if (slots1 != 0)
         lim1 -= slots1->slotOrder1c;
       if (store->lvl1c >= lim1 && btn0 != -1) {
-        d2_Objs[btn0].greyed = 1;
-        d2_Objs[btn0].clickDisabled = 1;
+        d2_Objs_ptr[btn0].greyed = 1;
+        d2_Objs_ptr[btn0].clickDisabled = 1;
       }
     }
     if (store->count >= 3 || upgrade != 0) {
       if (btn1 != -1) {
-        d2_Objs[btn1].greyed = 1;
-        d2_Objs[btn1].clickDisabled = 1;
+        d2_Objs_ptr[btn1].greyed = 1;
+        d2_Objs_ptr[btn1].clickDisabled = 1;
       }
     } else if (btn1 != -1) {
-      d2_Objs[btn1].greyed = 0;
-      d2_Objs[btn1].clickDisabled = 0;
+      d2_Objs_ptr[btn1].greyed = 0;
+      d2_Objs_ptr[btn1].clickDisabled = 0;
     }
     if (btn1 != -1) {
       if (upgrade != 0)
@@ -4114,7 +4114,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
   io_PrintText(TXT_MN_TALENT_UEBERSCHRIFT, text);
   io_PrintText(talent + TXT_TALENTE_HILFT_BEI);
   d2_SetForm(form, 2);
-  w = d2_Wins[d2_LastWindow].w;
+  w = d2_WinsTbl[d2_LastWindow].w;
   level = ai_Chars[ai_PlayerId].skills[talent] * 0.023809524f;
   if (!(level < 5.0f))
     level = 5.0f;
@@ -4168,7 +4168,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
       due = ev->start;
       gm_AddTime(&due, 5, 0, 0);
       total = (float)gm_MinutesBetween(&ev->start, &ev->end);
-      d2_Objs[bar].fillFraction =
+      d2_Objs_ptr[bar].fillFraction =
           (float)gm_MinutesBetween(&ev->start, &ai_Time_rec) / total;
     }
     if (dm_L.rup != 0 && d2_FocusedInput == 0)
@@ -4368,8 +4368,8 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
   d2_SetForm(win, 2);
   caption = d2_CreateWinText(0, 3, txt_Ptrs[TXT_MN_NEU_SPIONAGE_QUALITY + 3],
                              d2_LastWindow);
-  d2_Objs[caption].centred = 1;
-  d2_Objs[caption].w = d2_Wins[d2_LastWindow].w;
+  d2_Objs_ptr[caption].centred = 1;
+  d2_Objs_ptr[caption].w = d2_WinsTbl[d2_LastWindow].w;
   d2_SetObjFont(caption, 0x54);
   slider =
       d2_WinOpenSlider(0x57, 0x14, 0xc8, 0, 100, 0x7b, 0x82, d2_LastWindow);
@@ -4627,7 +4627,7 @@ void ai_EvidenceBookWindow(AIBLD *bld) {
       rows[i].x = 0x32;
       rows[i].y = i * 0x69 + 10;
       ai_AmountRow(0x32, i * 0x69 + 10, d2_LastWindow, 0x56, &rows[i], 1);
-      ai_RightAlignedText(text, d2_Wins[d2_LastWindow].w - 0xf,
+      ai_RightAlignedText(text, d2_WinsTbl[d2_LastWindow].w - 0xf,
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
@@ -5111,7 +5111,7 @@ void ai_NoticeBoardWindow(void) {
                 io_PrintText(TXT_MN_PAMPHLET_SCHWARZES_BRETT_WINDOWINHALT + 1,
                              2));
             evIds[i] = ev->id;
-            d2_EnableObject(d2_Wins[d2_Views[win].wins[n * 2 - 1]].parent, 1);
+            d2_EnableObject(d2_WinsTbl[d2_Views_jzo5[win].wins[n * 2 - 1]].parent, 1);
             n++;
             i++;
           }
@@ -5120,7 +5120,7 @@ void ai_NoticeBoardWindow(void) {
       for (; n < 5; n++) {
         d2_SetForm(win, n * 2 - 1);
         io_PrintText((intptr_t)"$C");
-        d2_EnableObject(d2_Wins[d2_Views[win].wins[n * 2 - 1]].parent, 0);
+        d2_EnableObject(d2_WinsTbl[d2_Views_jzo5[win].wins[n * 2 - 1]].parent, 0);
       }
     }
     if (dm_L.rup != 0) {
@@ -5246,7 +5246,7 @@ void ai_BardWindow(void) {
   text = d2_LastWindow;
   d2_SetForm(win2, 3);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, text, 0x767);
-  d2_Wins[text].visible = 0x30;
+  d2_WinsTbl[text].visible = 0x30;
   d2_SetForm(win2, 2);
   io_PrintText(rec->textId + 2);
   d2_ClickedId = -1;
@@ -5262,7 +5262,7 @@ void ai_BardWindow(void) {
   io_PrintText(TXT_GEDICHT_ENDE_HEAD);
   d2_SetForm(win2, 2);
   io_PrintText((intptr_t)"$C");
-  d2_Wins[d2_LastWindow].scrollY = 0;
+  d2_WinsTbl[d2_LastWindow].scrollY = 0;
   if (rec->kind == 0)
     io_PrintText(TXT_GEDICHT_ENDE_TALENTPLUS, rec->id + TXT_TALENTE);
   else if (rec->kind == 1)
@@ -5859,7 +5859,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     sv_CreateScrollButtons(d2_LastWindowPtr->w - 0x20,
                            d2_LastWindowPtr->h - 0x4c, d2_LastWindow,
                            d2_GetViewWin(win, 2), 0x3c, &down, &up, &bar);
-    d2_Objs[bar].font = 0x56;
+    d2_Objs_ptr[bar].font = 0x56;
   }
   d2_SetForm(win, 2);
   for (i = 0; i < nRows; i++) {
@@ -5870,11 +5870,11 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     price = (int)(gm_ItemPrice(rows[i].good, 100) * factor);
     rows[i].pic =
         d2_WinOpenPic(0x10, i * 0x3c, rows[i].good + 0xdf, d2_LastWindow);
-    d2_Objs[rows[i].pic].interactive = 1;
-    d2_Objs[rows[i].pic].style = 3;
-    d2_Objs[rows[i].pic].icon = 0x520;
-    d2_Objs[rows[i].pic].iconx = -2;
-    d2_Objs[rows[i].pic].icony = -2;
+    d2_Objs_ptr[rows[i].pic].interactive = 1;
+    d2_Objs_ptr[rows[i].pic].style = 3;
+    d2_Objs_ptr[rows[i].pic].icon = 0x520;
+    d2_Objs_ptr[rows[i].pic].iconx = -2;
+    d2_Objs_ptr[rows[i].pic].icony = -2;
     txt_Format(text, TXT_MN_GEBAEUDE_RAEUME_ERWEITERN + 5,
                txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good], price);
     rows[i].text = d2_CreateWinText(0x60, i * 0x3c + 10, text, d2_LastWindow);
@@ -5922,13 +5922,13 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     for (ev = he_FindEvent(2, 0, 0x1f, 3, bld->id); ev != 0;
          ev = he_NextEvent()) {
       for (k = 0; k < nRows; k++) {
-        d2_Objs[rows[k].pic].fillFraction = 0;
+        d2_Objs_ptr[rows[k].pic].fillFraction = 0;
         if (ev->upgradeGood == rows[k].good) {
-          d2_Objs[rows[k].pic].interactive = 0;
+          d2_Objs_ptr[rows[k].pic].interactive = 0;
           d2_SetObjText(rows[k].text,
                         txt_Ptrs[TXT_MN_GEBAEUDE_RAEUME_ERWEITERN + 3]);
           total = (float)gm_MinutesBetween(&ev->start, &ev->end);
-          d2_Objs[rows[k].pic].fillFraction =
+          d2_Objs_ptr[rows[k].pic].fillFraction =
               (float)gm_MinutesBetween(&ev->start, &ai_Time_rec) / total;
           break;
         }
@@ -5938,7 +5938,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     built = 0;
     for (k = 0; k < nRows; k++) {
       if (gm_Query(bld->objList, 1, 0, rows[k].good) != 0) {
-        d2_Objs[rows[k].pic].interactive = 0;
+        d2_Objs_ptr[rows[k].pic].interactive = 0;
         d2_SetObjText(rows[k].text,
                       txt_Ptrs[TXT_MN_GEBAEUDE_RAEUME_ERWEITERN + 4]);
         built++;
@@ -6199,12 +6199,12 @@ void ai_TechEffectsWindow(AIBLD *bld) {
     if (gm_BuildingKindSkill(bld->type, skill) != 0) {
       pic = d2_WinOpenPic(0, n * step + top, 0, d2_LastWindow);
       pics[i] = pic;
-      d2_Objs[pic].style = 3;
-      d2_Objs[pic].font = 0x55;
+      d2_Objs_ptr[pic].style = 3;
+      d2_Objs_ptr[pic].font = 0x55;
       txt_Format(text, (intptr_t)"%s:",
                  txt_Ptrs[TXT_OBJ_AUSWIRKUNGEN_NULL_NAME + skill * 2]);
       d2_SetCaption(pic, text);
-      d2_Objs[pic].interactive = 1;
+      d2_Objs_ptr[pic].interactive = 1;
       if (skill == 3)
         max = 6;
       else if (skill == 0x24)
@@ -6978,7 +6978,7 @@ void ob_HandleBepflanzung(AIBLD *bld) {
   for (item = gm_Query(room->list, 1, 4, 0x17); item != 0;
        item = gm_QueryNext())
     types[count++] = item->type;
-  view = d2_OpenForm(d2_ScreenW - 0x5f, 0x10a, "Misc\\PlantBar");
+  view = d2_OpenForm(d2_ScreenWidth - 0x5f, 0x10a, "Misc\\PlantBar");
   if (view == -1)
     return;
   if (sv_PanelForm != -1)
@@ -6991,8 +6991,8 @@ void ob_HandleBepflanzung(AIBLD *bld) {
     pics[i] = pic;
     if (radio == -1) {
       radio = d2_CreateRadioGroup(1, pic);
-      d2_Objs[pic].checked = 1;
-      d2_Objs[pic].highlighted = 1;
+      d2_Objs_ptr[pic].checked = 1;
+      d2_Objs_ptr[pic].highlighted = 1;
     } else {
       d2_RadioAdd(radio, pic);
     }
@@ -7050,21 +7050,21 @@ void ob_HandleBepflanzung(AIBLD *bld) {
     if (dm_L.lup != 0) {
       for (i = 0; i < count; i++) {
         if (d2_PointerObj == pics[i]) {
-          sel = d2_Radios[radio].sel;
+          sel = d2_arRadios[radio].sel;
           break;
         }
       }
     }
-    if (kb_Last == 'N') {
+    if (dii_Last == 'N') {
       if (++sel > count - 1)
         sel = 0;
       d2_RadioSelect(radio, sel);
-    } else if (kb_Last == 'J') {
+    } else if (dii_Last == 'J') {
       if (--sel < 0)
         sel = count - 1;
       d2_RadioSelect(radio, sel);
     }
-    sel = d2_Radios[radio].sel;
+    sel = d2_arRadios[radio].sel;
     if (sel != last) {
       /* the model of the newly chosen plant */
       type = veg_FindType(types[sel]);
@@ -7164,10 +7164,10 @@ void ai_GelageWindow(AIBLD *bld) {
   win = d2_OpenForm(0, 0, "special\\gelage");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 0);
-  d2_Wins[d2_LastWindow].padl = 0xe;
-  d2_Wins[d2_LastWindow].padt = 0xe;
-  d2_Wins[d2_LastWindow].padr = 0xe;
-  d2_Wins[d2_LastWindow].padb = 0xe;
+  d2_WinsTbl[d2_LastWindow].padl = 0xe;
+  d2_WinsTbl[d2_LastWindow].padt = 0xe;
+  d2_WinsTbl[d2_LastWindow].padr = 0xe;
+  d2_WinsTbl[d2_LastWindow].padb = 0xe;
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_GELAGE_UEBERSCHRIFT);
   d2_SetForm(win, 2);
@@ -7225,7 +7225,7 @@ void ai_OpenInventoryWindow(int win, int x, int y, unsigned short charId,
   d2_WinOpenPic(0, 0, 0x587, ai_ChildWindowId);
   d2_CreateChildWindow(0, 0x2c, d2_LastWindowPtr->w, 0x1e, 0x110,
                        d2_LastWindow);
-  d2_Wins[d2_LastWindow].font = 0x54;
+  d2_WinsTbl[d2_LastWindow].font = 0x54;
   io_PrintText(text);
 }
 /* 0x5ba290, the inventory child window's frame: for ai_InvChar, each of the six ai_InvSlots_tbl rows whose object
@@ -7261,19 +7261,19 @@ int ai_UpdateInventoryWindow(void) {
     }
     value = d2_GetObjValue(ai_InvSlots_tbl[i].ctl);
     d2_SetObjValue(ai_InvSlots_tbl[i].ctl, 0, ai_InvSlots_tbl[i].obj->count, value);
-    sprintf(d2_Objs[ai_InvSlots_tbl[i].ctl].caption, "%s~ %li %s",
+    sprintf(d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].caption, "%s~ %li %s",
             txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ai_InvSlots_tbl[i].obj->id],
             ai_InvSlots_tbl[i].obj->count, txt_Ptrs[TXT_MISC_STUFF_PIECES + 1]);
     use = ai_FindUsableGood(ai_InvSlots_tbl[i].obj->id);
     if (use != 0) {
       if (ai_InvSlots_tbl[i].obj->active != 0) {
         d2_SetObjEnabled(ai_InvSlots_tbl[i].ctl, 0);
-        d2_Objs[ai_InvSlots_tbl[i].ctl].fillFraction =
+        d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].fillFraction =
             1.0 - (double)ai_InvSlots_tbl[i].obj->minutesLeft / use->minutes;
       } else {
         d2_SetObjEnabled(ai_InvSlots_tbl[i].ctl, 1);
-        d2_Objs[ai_InvSlots_tbl[i].ctl].greyed = 0;
-        d2_Objs[ai_InvSlots_tbl[i].ctl].fillFraction = 0;
+        d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].greyed = 0;
+        d2_Objs_ptr[ai_InvSlots_tbl[i].ctl].fillFraction = 0;
       }
     }
     if (value != 0) {
@@ -7296,10 +7296,10 @@ int ai_UpdateInventoryWindow(void) {
         ai_InvSlots_tbl[k].ctl =
             d2_WinOpenInputIcon(k % 3 * 0x38 + 0x15, k / 3 * 0x36 + 0x4a,
                                 o->id + 0xdf, 10, ai_ChildWindowId);
-        d2_Objs[ai_InvSlots_tbl[k].ctl].style = 0x23;
-        d2_Objs[ai_InvSlots_tbl[k].ctl].captionX = -1;
-        d2_Objs[ai_InvSlots_tbl[k].ctl].captionY = 0;
-        sprintf(d2_Objs[ai_InvSlots_tbl[k].ctl].caption,
+        d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].style = 0x23;
+        d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].captionX = -1;
+        d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].captionY = 0;
+        sprintf(d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].caption,
                 "%s~ %li St\xfc"
                 "ck",
                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ai_InvSlots_tbl[k].obj->id],
@@ -7308,7 +7308,7 @@ int ai_UpdateInventoryWindow(void) {
         if (use != 0) {
           if (ai_InvSlots_tbl[k].obj->active != 0) {
             d2_SetObjEnabled(ai_InvSlots_tbl[k].ctl, 0);
-            d2_Objs[ai_InvSlots_tbl[k].ctl].fillFraction =
+            d2_Objs_ptr[ai_InvSlots_tbl[k].ctl].fillFraction =
                 1.0 - (double)ai_InvSlots_tbl[k].obj->minutesLeft / use->minutes;
           } else {
             d2_SetObjEnabled(ai_InvSlots_tbl[k].ctl, 1);
@@ -7532,12 +7532,12 @@ void ai_InventoryPanel(void) {
     return;
   ai_CampaignStep(0x14, 0, 0, 0);
   win =
-      d2_OpenForm(d2_ScreenW - 0x158, d2_ScreenH - 0x108, "panel\\inventory_2");
+      d2_OpenForm(d2_ScreenWidth - 0x158, d2_ScreenHVar - 0x108, "panel\\inventory_2");
   d2_SetForm(win, 0);
-  d2_Wins[d2_LastWindow].padl = 0x18;
-  d2_Wins[d2_LastWindow].padt = 0x18;
-  d2_Wins[d2_LastWindow].padr = 0x18;
-  d2_Wins[d2_LastWindow].padb = 0x18;
+  d2_WinsTbl[d2_LastWindow].padl = 0x18;
+  d2_WinsTbl[d2_LastWindow].padt = 0x18;
+  d2_WinsTbl[d2_LastWindow].padr = 0x18;
+  d2_WinsTbl[d2_LastWindow].padb = 0x18;
   d2_SetForm(win, 0);
   d2_SetPointerSprite(0, 0);
   ai_OpenInventoryWindow(d2_LastWindow, 0, 0, ai_PlayerId,
@@ -7719,12 +7719,12 @@ int ai_UpdateEquipRows(int view, int form) {
         ai_EquipRowTab[r].ch = (AICHAR *)*sc;
         ai_EquipRowTab[r].frame =
             d2_WinOpenPic(0, r * 0x78, 0x74c, d2_LastWindow);
-        d2_Objs[ai_EquipRowTab[r].frame].interactive = 1;
+        d2_Objs_ptr[ai_EquipRowTab[r].frame].interactive = 1;
         ai_EquipRowTab[r].portrait = d2_WinOpenPic(
             0x10, r * 0x78 + 5, ai_EquipRowTab[r].ch->picture, d2_LastWindow);
         ai_EquipRowTab[r].window = d2_CreateChildWindow(
             0x40, r * 0x78, 0xb4, 0x50, 0x10, d2_LastWindow);
-        d2_SetObjFont(d2_Wins[ai_EquipRowTab[r].window].parent, 0x54);
+        d2_SetObjFont(d2_WinsTbl[ai_EquipRowTab[r].window].parent, 0x54);
         io_PrintText(TXT_SKILL_LABELS_MISC, ai_EquipRowTab[r].ch->id,
                      ai_EquipRowTab[r].ch->skills[3]);
         break;
@@ -7826,7 +7826,7 @@ void ai_EquipWindow(AIBLD *bld) {
   sv_OpenWindowFrame(d2_LastWindow, 0x72f, 0);
   sv_CreateScrollButtons(0x270, 0x15c, d2_LastWindow, d2_GetViewWin(win, 2),
                          0x78, &down, &up, &bar);
-  d2_Objs[bar].font = 0x54;
+  d2_Objs_ptr[bar].font = 0x54;
   g = &ai_Goods[store->id];
   do {
     if (store->id == 0x116 || g->type == 0x11) {
@@ -7910,7 +7910,7 @@ void ai_EquipWindow(AIBLD *bld) {
     }
   rows:
     picked = ai_UpdateEquipRows(win, 2);
-    if (d2_HitWindow == d2_Views[win].wins[1] && picked != 0 && dm_L.lup != 0) {
+    if (d2_HitWindow == d2_Views_jzo5[win].wins[1] && picked != 0 && dm_L.lup != 0) {
       /* goods picked from the rows and dropped on the list go back to the store */
       cm_BeginSendGroup();
       for (i = 0; i < 0x20; i++) {
@@ -7979,10 +7979,10 @@ int ai_OpenTrainingRow(int n, int pic, LCTRAINROW *row, int win) {
   y = n * 0x78;
   row->frame = d2_WinOpenPic(0, y, 0x74c, win);
   row->pic = d2_WinOpenPic(0xd, y + 5, pic, win);
-  d2_Objs[row->pic].interactive = 1;
-  d2_Objs[row->pic].style = 3;
+  d2_Objs_ptr[row->pic].interactive = 1;
+  d2_Objs_ptr[row->pic].style = 3;
   row->window = d2_CreateChildWindow(0x40, y, 0xcd, 0x57, 0x10, win);
-  d2_Wins[row->window].font = 0x54;
+  d2_WinsTbl[row->window].font = 0x54;
   return row->frame;
 }
 /* 0x5bba00, the training window "special\training" of the building bld (2368 B; the TRAINING plate, panel text
@@ -8243,7 +8243,7 @@ void ai_ChooseCoatOfArms(void) {
   }
   d2_SetForm(win, 3);
   ok = d2_GetWinObj(win, 3, io_PrintText(TXT_BUTTON_UEBERNEHMEN));
-  d2_Radios[group].sel = -1;
+  d2_arRadios[group].sel = -1;
   sv_ResetScreenClip();
   do {
     for (i = 0; i < 8; i++) {
@@ -8256,13 +8256,13 @@ void ai_ChooseCoatOfArms(void) {
           d2_SetObjEnabled(arms[i], 0);
       }
     }
-    if (d2_Radios[group].sel != -1)
+    if (d2_arRadios[group].sel != -1)
       d2_SetObjEnabled(ok, 1);
     else
       d2_SetObjEnabled(ok, 0);
-    if (d2_ClickedId == 0 && d2_Radios[group].sel != -1) {
+    if (d2_ClickedId == 0 && d2_arRadios[group].sel != -1) {
       ch = &ai_Chars[ai_PlayerId];
-      value = d2_Radios[group].sel + 0x59a;
+      value = d2_arRadios[group].sel + 0x59a;
       taken = 0;
       cm_BeginFieldBlock(ch, ch->netId);
       cm_AddFieldValue(
@@ -8273,7 +8273,7 @@ void ai_ChooseCoatOfArms(void) {
       for (k = 0; k < 8; k++) {
         for (c = 0; c < 0x300; c++) {
           if (ai_Chars[c].id != 0xffff &&
-              ai_Chars[c].ref54 == d2_Radios[group].sel + 0x59a &&
+              ai_Chars[c].ref54 == d2_arRadios[group].sel + 0x59a &&
               ai_Chars[c].id != ai_PlayerId &&
               (ai_Chars[c].kind == 6 || ai_Chars[c].kind == 7 ||
                ai_Chars[c].kind == 5))
@@ -8362,8 +8362,8 @@ int ai_OpenMoneyInfoPage(void) {
         d2_CreateChildWindow((d2_LastWindowPtr->w - rowW) >> 1, i * 0x6a + 4,
                              rowW, 0x62, 0x10, d2_LastWindow);
     rows[i].loan = loans[i];
-    d2_Wins[rows[i].child].font = 0x56;
-    d2_Wins[rows[i].child].ml = 0x10;
+    d2_WinsTbl[rows[i].child].font = 0x56;
+    d2_WinsTbl[rows[i].child].ml = 0x10;
     bank = (char *)gm_FindBuildingById(rows[i].loan->bldId);
     if (bank != 0)
       io_PrintText(TXT_GELDINFO_KREDITE, bank, rows[i].loan->loanAmount,
@@ -8486,8 +8486,8 @@ int ai_OpenMasterListPage(void) {
   d2_SetForm(win, 0);
   sv_CreateScrollButtons(0x206, 0x167, d2_LastWindow, d2_GetViewWin(win, 2),
                          0x3e, &ai_MasterDown, &ai_MasterUp, &ai_MasterBar);
-  d2_Wins[d2_LastWindow].btnup = -1;
-  d2_Wins[d2_LastWindow].btndown = -1;
+  d2_WinsTbl[d2_LastWindow].btnup = -1;
+  d2_WinsTbl[d2_LastWindow].btndown = -1;
   d2_SetForm(win, 3);
   io_PrintText(TXT_MN_MEISTERBRIEF_NEW1);
   d2_SetForm(win, 4);
@@ -8505,7 +8505,7 @@ int ai_OpenMasterListPage(void) {
                    bld->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME, bld->name);
         ai_MasterRows[count].nameText =
             d2_CreateWinText(0x40, count * 0x3e + 8, text, d2_LastWindow);
-        d2_Objs[ai_MasterRows[count].nameText].w = 0xa0;
+        d2_Objs_ptr[ai_MasterRows[count].nameText].w = 0xa0;
         d2_SetObjFont(ai_MasterRows[count].nameText, 0x54);
         txt_Format(text, (intptr_t)"%T", master->budget);
         ai_MasterRows[count].budgetText =
@@ -8541,7 +8541,7 @@ void ai_PlayerStatsPanel(void) {
   int win;
   int moneyPage;
   /* @original: the dead -1 defaults of bldPage and radio emit no code; they move VC6's first-reference
-     keys so that win's split piece is reloaded (and packed) before the d2_Radios offset after the master
+     keys so that win's split piece is reloaded (and packed) before the d2_arRadios offset after the master
      loop, as in the original */
   int bldPage = -1;
   int masterPage;
@@ -8567,22 +8567,22 @@ void ai_PlayerStatsPanel(void) {
   bldPage = ai_OpenBuildingListPage();
   masterPage = ai_OpenMasterListPage();
   radio = d2_CreateRadioGroup(3, out[0], out[1], out[2]);
-  d2_Radios[radio].flags |= 1;
+  d2_arRadios[radio].flags |= 1;
   d2_RadioSelect(radio, ai_StatsPage);
   if (masterPage == -1)
     d2_SetObjEnabled(out[2], 0);
   do {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_Radios[radio].sel == 0) {
+    if (d2_arRadios[radio].sel == 0) {
       d2_SetViewEnabled(moneyPage, 1);
       d2_SetViewEnabled(bldPage, 0);
       d2_SetViewEnabled(masterPage, 0);
-    } else if (d2_Radios[radio].sel == 1) {
+    } else if (d2_arRadios[radio].sel == 1) {
       d2_SetViewEnabled(bldPage, 1);
       d2_SetViewEnabled(moneyPage, 0);
       d2_SetViewEnabled(masterPage, 0);
-    } else if (d2_Radios[radio].sel == 2) {
+    } else if (d2_arRadios[radio].sel == 2) {
       d2_SetViewEnabled(masterPage, 1);
       d2_SetViewEnabled(bldPage, 0);
       d2_SetViewEnabled(moneyPage, 0);
@@ -8596,7 +8596,7 @@ void ai_PlayerStatsPanel(void) {
       for (i = 0; i < ai_StatsBldCount; i++) {
         if (d2_PointerObj == ai_StatsBldgRows[i]) {
           d2_EnableViewObjects(win, 0);
-          ai_BuildingDetailWindow(d2_Objs[d2_PointerObj].user);
+          ai_BuildingDetailWindow(d2_Objs_ptr[d2_PointerObj].user);
           d2_EnableViewObjects(win, 1);
           break;
         }
@@ -8638,7 +8638,7 @@ void ai_PlayerStatsPanel(void) {
       }
     }
   } while (sv_RunFrame(ai_PlayerStatsPanel, 0x657c7) != 0);
-  ai_StatsPage = d2_Radios[radio].sel;
+  ai_StatsPage = d2_arRadios[radio].sel;
   d2_RadioClear(radio);
   d2_CloseView(win);
   if (moneyPage != -1)

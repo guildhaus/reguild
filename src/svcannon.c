@@ -40,7 +40,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -253,7 +253,7 @@ extern char ai_ShotCallbackArg[0x40];
 /* 0x57e270, the tutorial's cannon scene (the record rec = the cannon): the run record gv_FindEffect (rec->id), else
    loaded by gv_RequestEffectLoad (rec) and waited out (slot state, pump 0x20007), or returns; the clip rectangle,
    camera and scene saved, the BLACK fade out (pump mask = sv_FrameMask | 0x80 without 0x2108, | 0x10000, | 0x100),
-   the objects of the open views marked disabled (their d2_Objs indices listed) while the scene runs, the viewport
+   the objects of the open views marked disabled (their d2_Objs_ptr indices listed) while the scene runs, the viewport
    and the clip rectangle set to the 3D area, the scene placed from d3_PointToWorld of the cannon object, the cannon
    base "KANONE_UNTERBAU_Aa" with its three barrel objects (ROHR / DOPPEL_ROHR / DREIFACH_ROHR) and the flag
    "AO_KANONE_WIMPEL_Aa" (animation _ADDON\AO_KANONE_WIMPEL_Aa.baf), the panel built (ai_CannonBuildPanel) and the
@@ -302,10 +302,10 @@ void ai_CannonScene(AIBLD *rec) {
   save3.x = d3_Camera->rotation.x;
   save3.y = d3_Camera->rotation.y;
   save3.z = d3_Camera->rotation.z;
-  saved.rect[2] = d2_DirtyRect.right;
-  saved.rect[0] = d2_DirtyRect.left;
-  saved.rect[1] = d2_DirtyRect.top;
-  saved.rect[3] = d2_DirtyRect.bottom;
+  saved.rect[2] = d2_rRectDirty.right;
+  saved.rect[0] = d2_rRectDirty.left;
+  saved.rect[1] = d2_rRectDirty.top;
+  saved.rect[3] = d2_rRectDirty.bottom;
   saved.scene = d3_CurrentScene;
   d2_SetPointerSprite(0, 0);
   sv_ClearSelection();
@@ -313,7 +313,7 @@ void ai_CannonScene(AIBLD *rec) {
   sv_ResetScreenClip();
   sv_QuickJump.panelFlag = 0;
   d2_CaptionCopy[0] = 0;
-  pb = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 1);
+  pb = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
   while (!(pb->flags & 4))
     sv_RunFrame(0, mask | 0x100);
   n = 0;
@@ -323,24 +323,24 @@ void ai_CannonScene(AIBLD *rec) {
     D2VIEW *vw;
 
     for (v = 0; v < 0x30; v++) {
-      vw = &d2_Views[v];
+      vw = &d2_Views_jzo5[v];
       if (vw->active != 0 && vw->enabled != 0) {
         for (i = 0; i < 0x300; i++) {
-          if (d2_Objs[i].type != 0 && d2_Objs[i].buf == vw &&
-              d2_Objs[i].disabled == 0) {
+          if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].buf == vw &&
+              d2_Objs_ptr[i].disabled == 0) {
             list[n++] = i;
-            d2_Objs[i].disabled = 1;
+            d2_Objs_ptr[i].disabled = 1;
           }
         }
       }
     }
   }
-  d3_SetViewport((float)d2_ScreenW, (float)d2_ScreenH - 150.0f, 0.0f, 75.0f,
-                 d3_ZNear, d3_ZFar, d3_ScaleX, d2_ScreenW, d2_ScreenH);
-  d2_DirtyRect.right = 0;
-  d2_DirtyRect.left = d2_ScreenW;
-  d2_DirtyRect.top = 0x4b;
-  d2_DirtyRect.bottom = d2_ScreenH - 0x4b;
+  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar - 150.0f, 0.0f, 75.0f,
+                 d3_ZNear, d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+  d2_rRectDirty.right = 0;
+  d2_rRectDirty.left = d2_ScreenWidth;
+  d2_rRectDirty.top = 0x4b;
+  d2_rRectDirty.bottom = d2_ScreenHVar - 0x4b;
   sv_SetPanelEnabled(0);
   cam3.x = d3_Camera->pos.x;
   cam3.y = d3_Camera->pos.y;
@@ -390,7 +390,7 @@ void ai_CannonScene(AIBLD *rec) {
   sv_RunFrame(0, 0x86);
   d2_ClearSurface(d2_ScreenSurf);
   d2_ReleaseFade(pb);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 10);
   ai_CannonBuildPanel(&sc, run);
   ai_CannonPanel(rec, &sc, run);
   if (sc.selected > sc.maxSel)
@@ -437,7 +437,7 @@ void ai_CannonScene(AIBLD *rec) {
     sc.last = sc.now;
   }
   sv_SetStatusText(ch_EmptyName);
-  pb = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 1);
+  pb = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
   while (!(pb->flags & 4))
     sv_RunFrame(0, mask);
   d2_CloseView(sc.win_a4);
@@ -458,15 +458,15 @@ void ai_CannonScene(AIBLD *rec) {
   d3if_ShowTree(rec->object, 1);
   he_ShowObjectInfos(rec->object, 1);
   for (m = 0; m < n; m++)
-    d2_Objs[list[m]].disabled = 0;
+    d2_Objs_ptr[list[m]].disabled = 0;
   d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                  (float)(sv_ViewRectBottom - sv_ViewRectTop),
                  (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                 d3_ZFar, d3_ScaleX, d2_ScreenW, d2_ScreenH);
-  d2_DirtyRect.right = saved.rect[2];
-  d2_DirtyRect.left = saved.rect[0];
-  d2_DirtyRect.top = saved.rect[1];
-  d2_DirtyRect.bottom = saved.rect[3];
+                 d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+  d2_rRectDirty.right = saved.rect[2];
+  d2_rRectDirty.left = saved.rect[0];
+  d2_rRectDirty.top = saved.rect[1];
+  d2_rRectDirty.bottom = saved.rect[3];
   sv_SetPanelEnabled(1);
   sv_RedrawScreen();
   d3if_SelectScene(saved.scene, 0);
@@ -477,7 +477,7 @@ void ai_CannonScene(AIBLD *rec) {
   init_SetDetailLevel(d3_Terrain, 0);
   d3if_Prerender(1);
   d2_ReleaseFade(pb);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 10);
   gv_SetEffectCallback(rec->id, 0, 0);
 }
 
@@ -511,7 +511,7 @@ void ai_CannonAim(CANNONSCENE *sc, float dt) {
     sc->zoom = sc->zoom - dt * 1.6f;
   sc->zoom = FMAX(FMIN(sc->zoom, 1.0f), 0.0f);
   y = dm_L.y;
-  if (dm_L.ldown != 0 && (y < 0x50 || y > d2_ScreenH - 0x50)) {
+  if (dm_L.ldown != 0 && (y < 0x50 || y > d2_ScreenHVar - 0x50)) {
     sc->dragState = 0;
   } else if (dm_L.ldown != 0 && sc->dragState == 0) {
     sc->dragX = dm_L.x;
@@ -533,11 +533,11 @@ void ai_CannonAim(CANNONSCENE *sc, float dt) {
   } else {
     if (kb_Down[0xc8] != 0 || y <= 5)
       a = 1;
-    if (kb_Down[0xd0] != 0 || y >= d2_ScreenH - 5)
+    if (kb_Down[0xd0] != 0 || y >= d2_ScreenHVar - 5)
       a--;
     if (kb_Down[0xcb] != 0 || dm_L.x <= 5)
       b = 1;
-    if (kb_Down[0xcd] != 0 || dm_L.x >= d2_ScreenW - 10)
+    if (kb_Down[0xcd] != 0 || dm_L.x >= d2_ScreenWidth - 10)
       b--;
     if (sc->yawSpeed != 0.0f && b == 0) {
       if (sc->yawSpeed < 0.0f) {
@@ -888,12 +888,12 @@ void ai_CannonPanel(AIBLD *rec, CANNONSCENE *sc, GVEFFECT *run) {
   d2_SetObjValue(sc->kindSlider, 0, n, a);
   d2_SetObjEnabled(sc->selBtn[1], sc->maxSel >= 1);
   d2_SetObjEnabled(sc->selBtn[2], sc->maxSel >= 2);
-  d2_Objs[sc->selBtn[0]].highlighted = sc->selected == 0;
-  d2_Objs[sc->selBtn[1]].highlighted = sc->selected == 1;
-  d2_Objs[sc->selBtn[2]].highlighted = sc->selected == 2;
-  d2_Objs[sc->selBtn[0]].checked = sc->selected == 0;
-  d2_Objs[sc->selBtn[1]].checked = sc->selected == 1;
-  d2_Objs[sc->selBtn[2]].checked = sc->selected == 2;
+  d2_Objs_ptr[sc->selBtn[0]].highlighted = sc->selected == 0;
+  d2_Objs_ptr[sc->selBtn[1]].highlighted = sc->selected == 1;
+  d2_Objs_ptr[sc->selBtn[2]].highlighted = sc->selected == 2;
+  d2_Objs_ptr[sc->selBtn[0]].checked = sc->selected == 0;
+  d2_Objs_ptr[sc->selBtn[1]].checked = sc->selected == 1;
+  d2_Objs_ptr[sc->selBtn[2]].checked = sc->selected == 2;
   m = gv_CannonCost(&ai_Chars[ai_PlayerId], a, b, sc->selected + 1, &l1, &l2);
   if (sc->zoom <= 0.01f && m != 0 && run->charge[sc->selected] >= c &&
       (run->flags & 2) == 0)
@@ -911,25 +911,25 @@ void ai_CannonPanel(AIBLD *rec, CANNONSCENE *sc, GVEFFECT *run) {
   d2_SetForm(sc->win_c0, 2);
   io_PrintText((intptr_t)"$C");
   m = d2_CreateWinText(0, 0xf, txt_Ptrs[TXT_MN_KANONE_COSTS], d2_LastWindow);
-  d2_Objs[m].centred = 1;
-  d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
+  d2_Objs_ptr[m].centred = 1;
+  d2_Objs_ptr[m].w = d2_WinsTbl[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
   txt_Format(buf, (intptr_t)"%T %a", l2, l1);
   m = d2_CreateWinText(0, 0x23, buf, d2_LastWindow);
-  d2_Objs[m].centred = 1;
-  d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
+  d2_Objs_ptr[m].centred = 1;
+  d2_Objs_ptr[m].w = d2_WinsTbl[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
-  m = d2_CreateWinText(d2_Wins[d2_LastWindow].w / 2, 0xf,
+  m = d2_CreateWinText(d2_WinsTbl[d2_LastWindow].w / 2, 0xf,
                        txt_Ptrs[TXT_MN_KANONE_COSTS + 1], d2_LastWindow);
-  d2_Objs[m].centred = 1;
-  d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
+  d2_Objs_ptr[m].centred = 1;
+  d2_Objs_ptr[m].w = d2_WinsTbl[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
   txt_Format(buf, (intptr_t)"%T %a",
              gm_CharCurrency(&ai_Chars[ai_PlayerId], ai_OwnPlayer),
              ai_Chars[ai_PlayerId].money);
-  m = d2_CreateWinText(d2_Wins[d2_LastWindow].w / 2, 0x23, buf, d2_LastWindow);
-  d2_Objs[m].centred = 1;
-  d2_Objs[m].w = d2_Wins[d2_LastWindow].w / 2;
+  m = d2_CreateWinText(d2_WinsTbl[d2_LastWindow].w / 2, 0x23, buf, d2_LastWindow);
+  d2_Objs_ptr[m].centred = 1;
+  d2_Objs_ptr[m].w = d2_WinsTbl[d2_LastWindow].w / 2;
   d2_SetObjFont(m, 0x54);
   gv_Cannon.sliderA = a;
   gv_Cannon.sliderB = b;
@@ -1275,13 +1275,13 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
   int id;
   D2WIN *w;
 
-  h = d2_ScreenH;
-  mid = (h - (d2_ScreenW >> 4) * 9) >> 1;
+  h = d2_ScreenHVar;
+  mid = (h - (d2_ScreenWidth >> 4) * 9) >> 1;
   h -= mid;
-  if (d2_ScreenW == 800) {
+  if (d2_ScreenWidth == 800) {
     pic = 0x7cb;
     base = 0x7ce;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     pic = 0x7cc;
     base = 0x7cf;
   } else {
@@ -1289,21 +1289,21 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
     base = 0x7d0;
   }
   sc->picL = d2_CreatePicObj(0, 0, pic);
-  sc->picR = d2_CreatePicObj(0, d2_ScreenH - d2_Pics[base].h, base);
+  sc->picR = d2_CreatePicObj(0, d2_ScreenHVar - d2_Pics[base].h, base);
   sc->win_a4 = d2_OpenForm(0, 0, "Locations\\domizil\\cannon_bottom");
   d2_PlaceMainWindow(sc->win_a4, 1);
   d2_SetForm(sc->win_a4, 0);
-  w = &d2_Wins[d2_LastWindow];
+  w = &d2_WinsTbl[d2_LastWindow];
   d2_MoveObj(w->x, h - 0x19, w->parent);
   d2_SetForm(sc->win_a4, 2);
   id = d2_WinOpenPic(0x59, 0xf, 0x7d5, d2_LastWindow);
   sc->fireBtn = id;
-  d2_Objs[id].interactive = 1;
-  d2_Objs[sc->fireBtn].style = 3;
+  d2_Objs_ptr[id].interactive = 1;
+  d2_Objs_ptr[sc->fireBtn].style = 3;
   id = d2_WinOpenPic(0x9b, 0xf, 0x7d4, d2_LastWindow);
   sc->quitBtn = id;
-  d2_Objs[id].interactive = 1;
-  d2_Objs[sc->quitBtn].style = 3;
+  d2_Objs_ptr[id].interactive = 1;
+  d2_Objs_ptr[sc->quitBtn].style = 3;
   d2_SetForm(sc->win_a4, 1);
   sc->kindSlider =
       d2_WinOpenSlider(0x140, 0x14, 100, 0, 100, 0x7b, 0x82, d2_LastWindow);
@@ -1319,20 +1319,20 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
   d2_SetLabel(sc->speedSlider, txt_Ptrs[TXT_MN_KANONE_TYPES + 1]);
   id = d2_WinOpenPic(0x14, 0x17, 0x7d3, d2_LastWindow);
   sc->selBtn[0] = id;
-  d2_Objs[id].interactive = 1;
-  d2_Objs[sc->selBtn[0]].style = 3;
+  d2_Objs_ptr[id].interactive = 1;
+  d2_Objs_ptr[sc->selBtn[0]].style = 3;
   id = d2_WinOpenPic(0x56, 0x17, 0x7d1, d2_LastWindow);
   sc->selBtn[1] = id;
-  d2_Objs[id].interactive = 1;
-  d2_Objs[sc->selBtn[1]].style = 3;
+  d2_Objs_ptr[id].interactive = 1;
+  d2_Objs_ptr[sc->selBtn[1]].style = 3;
   id = d2_WinOpenPic(0x98, 0x17, 0x7d2, d2_LastWindow);
   sc->selBtn[2] = id;
-  d2_Objs[id].interactive = 1;
-  d2_Objs[sc->selBtn[2]].style = 3;
+  d2_Objs_ptr[id].interactive = 1;
+  d2_Objs_ptr[sc->selBtn[2]].style = 3;
   sc->win_c0 = d2_OpenForm(0, 0, "Locations\\domizil\\cannon_top");
   d2_PlaceMainWindow(sc->win_c0, 1);
   d2_SetForm(sc->win_c0, 0);
-  w = &d2_Wins[d2_LastWindow];
+  w = &d2_WinsTbl[d2_LastWindow];
   d2_MoveObj(w->x, mid - 0x4b, w->parent);
   d2_SetForm(sc->win_c0, 1);
   sc->scaleBar =

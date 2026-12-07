@@ -255,12 +255,12 @@ void d3_SaveScene(char *name, VFSFILE *f) {
     bio_wr_f(out, d3_FogStart1);
     bio_wr_f(out, d3_FogEnd2);
     for (k = 0; k < 7; k++) {
-      bio_wr_v3(out, &d3if_Levels[k].amb);
-      bio_wr_v3(out, &d3if_Levels[k].sun);
+      bio_wr_v3(out, &d3i_Levels_arr[k].amb);
+      bio_wr_v3(out, &d3i_Levels_arr[k].sun);
       for (i = 0; i < 6; i++) {
-        bio_wr_i(out, d3if_Levels[k].fog[i].col.col);
-        bio_wr_f(out, d3if_Levels[k].fog[i].start);
-        bio_wr_f(out, d3if_Levels[k].fog[i].end);
+        bio_wr_i(out, d3i_Levels_arr[k].fog[i].col.col);
+        bio_wr_f(out, d3i_Levels_arr[k].fog[i].start);
+        bio_wr_f(out, d3i_Levels_arr[k].fog[i].end);
       }
     }
     n = 0;

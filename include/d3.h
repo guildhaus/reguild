@@ -342,7 +342,7 @@ typedef struct
     struct D3BGFVERT *src; /* 0x48, the stock object's point (D3BGF.vtx) */
     float *
         srcPos; /* the same as its six floats (d3s.c: a shadow mesh point's position in
-                   d3s_Verts, as D3BGF.verts) */
+                   d3s_lpVerts, as D3BGF.verts) */
   };
   union {
     signed char
@@ -623,7 +623,7 @@ typedef struct D3ANIMSLOT { /* 0x7c bytes */
 typedef struct D3BGFPOLY { /* 0x38 bytes, D3BGF::polys */
   float uv[3][2];          /* 0x00 */
   int v[3];                /* 0x18, vertex indices */
-  int tex;                 /* 0x24, index into d3_Textures or -1 */
+  int tex;                 /* 0x24, index into tst_Textures or -1 */
   int mat; /* 0x28, material index: the slot in the stock object's texture set (D3SURF.texHandles) */
   D3VECTOR
   n; /* 0x2c, the face normal (d3_MirBeginFrame turns it into the mirror plane) (d3_TriNormal of its three vertices, summed into the vertex normals, d3_io_fl.c) */
@@ -818,12 +818,12 @@ struct D3ANIMSLOT *d3anim_StartAnim(struct D3SURF *ctl, char *name,
 struct D3PATH *d3_LoadObjectAnim(char *file, struct D3OBJECT *obj,
                                  char reload); /* 0x44e2e0 */
 extern struct VFSDIR *
-    d3io_StockDir; /* 0xfba940, the stock object directory (d3io_SetStockDir, d3_int_io.c) */
+    d3io_StockDirectory; /* 0xfba940, the stock object directory (d3io_SetStockDir, d3_int_io.c) */
 char *util_BaseName(
     char *
         path); /* 0x401040, strips the extension in place, returns the file name */
 extern D3VECTOR d3t_PlaceTarget;     /* 0x1466620, camera target position */
-extern D3VECTOR d3t_PlaceAngles;     /* 0x1466630, camera target angles */
+extern D3VECTOR d3t_PlaceAngs;     /* 0x1466630, camera target angles */
 void d3anim_FreePath(D3OBJECT *obj); /* 0x433b10 */
 char d3if_Delete(D3OBJECT *obj);     /* 0x447190, d3_interface.h */
 struct D3OBJECT *d3_FindObject(struct D3OBJECT *a, int flags,
@@ -849,7 +849,7 @@ void d3_EndScene(void);                        /* 0x438780 */
 
 struct TSTEXTURE;
 extern struct TSTEXTURE
-    *d3_Textures; /* 0xfb9074, the texture slots (ts_texture.h's TSTEXTURE) */
+    *tst_Textures; /* 0xfb9074, the texture slots (ts_texture.h's TSTEXTURE) */
 extern unsigned int d3_TexCount; /* 0xfb9084 */
 extern struct D3FLMAP
     *d3_Terrain; /* 0x633738, d3_fl.c: the current terrain map */
@@ -982,7 +982,7 @@ struct D3PARTSYS { /* 0x31c bytes */
   };
   int count;             /* 0xd0 */
   struct TSTEXTURE *tex; /* 0xd4 */
-  int texindex;          /* 0xd8, index into d3_Textures */
+  int texindex;          /* 0xd8, index into tst_Textures */
   D3VERTEX
   *points;      /* 0xdc, 4 D3VERTEX per particle ("d3_par:ParticlePoints") */
   D3TRI *polys; /* 0xe0, 2 D3TRI per particle ("d3_par:ParticlePolys") */

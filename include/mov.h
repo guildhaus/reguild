@@ -37,7 +37,7 @@ typedef struct MOVIE { /* 0x148 bytes, doubly linked list at mov_List */
 
 extern MOVIE *mov_List; /* 0x6323a4 */
 extern ATOM mov_Class;  /* 0x14613f8 */
-extern int mov_NextId;  /* 0x14613fc */
+extern int mov_NxtId;  /* 0x14613fc */
 
 LRESULT CALLBACK mov_WndProc(HWND hwnd, UINT msg, WPARAM wp,
                              LPARAM lp); /* 0x422c90 */

@@ -198,7 +198,7 @@ int txt_ParseLine(char *line, int group) {
     txt_Size += strlen(out2[k]);
   }
   txt_Random[txt_Count] = mode;
-  sprintf(txt_Keys[txt_Count], "%s+%i", txt_Names[group - 1],
+  sprintf(txt_Keys[txt_Count], "%s+%i", txt_NamesTbl[group - 1],
           txt_Count - txt_GroupFirst[group - 1]);
   txt_Size++;
   txt_Count++;
@@ -280,7 +280,7 @@ int txt_LoadIncludes(char *file) {
   for (i = 0; i < n; i++)
     if (!txt_LoadTextFile(inc[i]))
       return 0;
-  txt_Loaded = 1;
+  txt_LoadVal = 1;
   return 1;
 }
 /* 0x42cbc0, compiles the text files named in a definition file into <outputpath>\<name>.res files
@@ -334,19 +334,19 @@ int txt_OpenText(char *file, int header) {
   ninc = 0;
   txt_Count = 0;
   for (i = 0; i < 0x80; i++)
-    txt_Files[i].buf = NULL;
+    txt_FilesTbl[i].buf = NULL;
   txt_Buffer = mem_Alloc(0x4800000, "txt_txt_t:TextArray");
   if (!txt_Buffer) {
     MessageBox(NULL, "Konnte speicher nicht reservieren!", "txt_OpenText",
                MB_ICONEXCLAMATION);
     return 0;
   }
-  memset(txt_Names, 0, sizeof(txt_Names));
+  memset(txt_NamesTbl, 0, sizeof(txt_NamesTbl));
   memset(txt_Buffer, 0, 0x4800000);
   memset(txt_Keys, 0, sizeof(txt_Keys));
   memset(txt_GroupIds, 0, sizeof(txt_GroupIds));
   memset(txt_Ptrs, 0, sizeof(txt_Ptrs));
-  memset(txt_Files, 0, sizeof(txt_Files));
+  memset(txt_FilesTbl, 0, sizeof(txt_FilesTbl));
   memset(txt_Random, 0, sizeof(txt_Random));
   txt_Count = 0;
   txt_Size = 0;
@@ -354,23 +354,23 @@ int txt_OpenText(char *file, int header) {
     txt_Random[i] = 0xff;
   p = strrchr(file, '\\');
   if (p) {
-    memset(txt_BinPath, 0, sizeof(txt_BinPath));
+    memset(txt_BinaryPathStr, 0, sizeof(txt_BinaryPathStr));
     memset(path, 0, sizeof(path));
     memcpy(path, file, p - file + 1);
     strcpy(txt_Dir, path);
     strcat(txt_Dir, "text\\");
-    strcpy(txt_BinPath, file);
-    p = strrchr(txt_BinPath, '\\');
+    strcpy(txt_BinaryPathStr, file);
+    p = strrchr(txt_BinaryPathStr, '\\');
     if (p)
       *p = 0;
-    p = strrchr(txt_BinPath, '\\');
+    p = strrchr(txt_BinaryPathStr, '\\');
     if (p)
       *p = 0;
     sprintf(path, "%s\\resources\\textbin_%s\\", txt_Language);
-    strcpy(txt_BinPath, path);
+    strcpy(txt_BinaryPathStr, path);
   } else {
     strcpy(txt_Dir, "text\\");
-    strcpy(txt_BinPath, "\\project\\DieGilde\\gfx\\textbin\\");
+    strcpy(txt_BinaryPathStr, "\\project\\DieGilde\\gfx\\textbin\\");
   }
   f = fopen(file, "rt");
   if (!f) {
@@ -399,7 +399,7 @@ int txt_OpenText(char *file, int header) {
           return 0;
         }
         *q = 0;
-        strcpy(txt_BinPath, p);
+        strcpy(txt_BinaryPathStr, p);
       }
       if (p = strstr(line, "#headerfile")) {
         p = strchr(p, '"');
@@ -535,10 +535,10 @@ int txt_OpenText(char *file, int header) {
             strncpy(txt_GroupIds[ngroups], &line[i], end - i);
             for (k = 0; k < 8; k++) {
               if ((int)col <= labelpos[k]) {
-                txt_GroupLevel[ngroups] = k;
+                txt_GroupLevelTbl[ngroups] = k;
                 labelpos[k] = col;
                 memset(labels[k], 0, 128);
-                memset(txt_Names[ngroups], 0, sizeof(txt_Names[0]));
+                memset(txt_NamesTbl[ngroups], 0, sizeof(txt_NamesTbl[0]));
                 labelpos[k + 1] = col + 10;
                 if (k == 0) {
                   strncpy(labels[0], &line[i], end - i);
@@ -551,7 +551,7 @@ int txt_OpenText(char *file, int header) {
                   strcpy(cur, labels[k - 1]);
                   strcat(cur, labels[k]);
                 }
-                strcpy(txt_Names[ngroups], labels[k]);
+                strcpy(txt_NamesTbl[ngroups], labels[k]);
                 ngroups++;
                 if (ngroups > 0x4800) {
                   sprintf(msg, "Zuviele Label! Zeile:%i", lineno);
@@ -665,7 +665,7 @@ int txt_OpenText(char *file, int header) {
             col--;
             break;
           case ';':
-            strcpy(txt_Keys[txt_Count], txt_Names[ngroups - 1]);
+            strcpy(txt_Keys[txt_Count], txt_NamesTbl[ngroups - 1]);
             strcat(txt_Keys[txt_Count], "+");
             itoa(txt_Count - txt_GroupFirst[ngroups - 1], num, 10);
             strcat(txt_Keys[txt_Count], num);
@@ -690,8 +690,8 @@ int txt_OpenText(char *file, int header) {
     } while (!feof(f));
     fclose(f);
 
-    txt_Files[fi].buf = mem_Alloc(txt_Size, "txt_txt:txt_textbuffer");
-    if (!txt_Files[fi].buf) {
+    txt_FilesTbl[fi].buf = mem_Alloc(txt_Size, "txt_txt:txt_textbuffer");
+    if (!txt_FilesTbl[fi].buf) {
       MessageBox(NULL, "Memory could not be allocated!", "txt_openText",
                  MB_ICONEXCLAMATION);
       if (txt_Buffer) {
@@ -700,12 +700,12 @@ int txt_OpenText(char *file, int header) {
       }
       return 0;
     }
-    memset(txt_Files[fi].buf, 0, txt_Size);
+    memset(txt_FilesTbl[fi].buf, 0, txt_Size);
     off = 0;
     for (i = first; i < txt_Count; i++) {
-      memcpy(txt_Files[fi].buf + off, txt_Buffer + i * 0x1000,
+      memcpy(txt_FilesTbl[fi].buf + off, txt_Buffer + i * 0x1000,
              strlen(txt_Buffer + i * 0x1000) + 1);
-      txt_Ptrs[i] = txt_Files[fi].buf + off;
+      txt_Ptrs[i] = txt_FilesTbl[fi].buf + off;
       off += strlen(txt_Buffer + i * 0x1000) + 1;
       if (off > txt_Size)
         err_Message("txt_OpenText():Zugriffsverletzung!");
@@ -714,17 +714,17 @@ int txt_OpenText(char *file, int header) {
         if (txt_Ptrs[i][k] == '|')
           txt_Ptrs[i][k] = 0;
     }
-    strcpy(line, txt_BinPath);
+    strcpy(line, txt_BinaryPathStr);
     strcat(line, name);
     p = strrchr(line, '.');
     if (p)
       *p = 0;
-    strcpy(txt_Files[fi].name, name);
-    p = strrchr(txt_Files[fi].name, '.');
+    strcpy(txt_FilesTbl[fi].name, name);
+    p = strrchr(txt_FilesTbl[fi].name, '.');
     if (p)
       *p = 0;
-    txt_Files[fi].first = first;
-    txt_Files[fi].last = txt_Count - 1;
+    txt_FilesTbl[fi].first = first;
+    txt_FilesTbl[fi].last = txt_Count - 1;
     strcat(line, ".res");
     f = fopen(line, "wb");
     if (!f) {
@@ -737,10 +737,10 @@ int txt_OpenText(char *file, int header) {
     fseek(f, 0, SEEK_SET);
     i = txt_Count - first;
     fwrite(&i, 4, 1, f);
-    fwrite(&txt_Files[fi].first, 4, 1, f);
-    fwrite(&txt_Files[fi].last, 4, 1, f);
+    fwrite(&txt_FilesTbl[fi].first, 4, 1, f);
+    fwrite(&txt_FilesTbl[fi].last, 4, 1, f);
     for (i = first; i < txt_Count; i++) {
-      off = txt_Ptrs[i] - txt_Files[fi].buf;
+      off = txt_Ptrs[i] - txt_FilesTbl[fi].buf;
       fwrite(&off, 4, 1, f);
     }
     for (i = first; i < txt_Count; i++)
@@ -748,7 +748,7 @@ int txt_OpenText(char *file, int header) {
     for (i = first; i < txt_Count; i++)
       fwrite(&txt_Random[i], 1, 1, f);
     fwrite(&txt_Size, 4, 1, f);
-    fwrite(txt_Files[fi].buf, txt_Size, 1, f);
+    fwrite(txt_FilesTbl[fi].buf, txt_Size, 1, f);
     fclose(f);
     first = txt_Count;
     txt_Size = 0;
@@ -776,7 +776,7 @@ int txt_OpenText(char *file, int header) {
     for (i = 0; i < ngroups; i++) {
       memset(line, 0, sizeof(line));
       strcpy(line, "#define ");
-      strcat(line, txt_Names[i]);
+      strcat(line, txt_NamesTbl[i]);
       strcat(line, "  ");
       itoa(txt_GroupFirst[i], num, 10);
       strcat(line, num);
@@ -792,7 +792,7 @@ int txt_OpenText(char *file, int header) {
     txt_Buffer = NULL;
   }
   txt_GroupCount = ngroups;
-  txt_Loaded = 1;
+  txt_LoadVal = 1;
   return 1;
 }
 /* 0x42e2a0, frees the text buffers of all loaded files. */
@@ -801,10 +801,10 @@ void txt_FreeFiles(void) {
   int i;
 
   for (i = 0; i < 0x80; i++) {
-    if (txt_Files[i].buf) {
-      mem_Free(txt_Files[i].buf);
-      txt_Files[i].buf = NULL;
-      memset(&txt_Files[i], 0, sizeof(TXTFILE));
+    if (txt_FilesTbl[i].buf) {
+      mem_Free(txt_FilesTbl[i].buf);
+      txt_FilesTbl[i].buf = NULL;
+      memset(&txt_FilesTbl[i], 0, sizeof(TXTFILE));
     }
   }
 }
@@ -814,7 +814,7 @@ int txt_FindFile(char *name) {
   int i;
 
   for (i = 0; i < 0x80; i++)
-    if (!stricmp(txt_Files[i].name, name) && txt_Files[i].name[0])
+    if (!stricmp(txt_FilesTbl[i].name, name) && txt_FilesTbl[i].name[0])
       return i;
   return -1;
 }
@@ -824,8 +824,8 @@ void txt_FreeFile(char *name) {
   int i = txt_FindFile(name);
 
   if (i != -1) {
-    mem_Free(txt_Files[i].buf);
-    txt_Files[i].buf = NULL;
+    mem_Free(txt_FilesTbl[i].buf);
+    txt_FilesTbl[i].buf = NULL;
   }
 }
 /* 0x42e360, reads the texts of an already known file again from its .res file. */
@@ -839,25 +839,25 @@ int txt_ReloadTextFile(char *name) {
   fi = txt_FindFile(name);
   if (fi == -1)
     return 0;
-  sprintf(path, "textbin_%s\\%s.res", txt_Language, txt_Files[fi].name);
+  sprintf(path, "textbin_%s\\%s.res", txt_Language, txt_FilesTbl[fi].name);
   f = vfs_Tfopen(path, "rb", vfs_Root);
   if (!f)
     return 0;
   vfs_fseek(f, 0, SEEK_SET);
   vfs_fread(&n, 4, 1, f);
-  vfs_fread(&txt_Files[fi].first, 4, 1, f);
-  vfs_fread(&txt_Files[fi].last, 4, 1, f);
+  vfs_fread(&txt_FilesTbl[fi].first, 4, 1, f);
+  vfs_fread(&txt_FilesTbl[fi].last, 4, 1, f);
   offs = mem_Alloc(n * 4, "txt_txt:txt_ReloadTextFile:PointerTable");
   vfs_fread(offs, n * 4, 1, f);
   for (i = 0; i < n; i++)
-    vfs_fread(txt_Keys[txt_Files[fi].first + i], 0x50, 1, f);
+    vfs_fread(txt_Keys[txt_FilesTbl[fi].first + i], 0x50, 1, f);
   for (i = 0; i < n; i++)
-    vfs_fread(&txt_Random[txt_Files[fi].first + i], 1, 1, f);
+    vfs_fread(&txt_Random[txt_FilesTbl[fi].first + i], 1, 1, f);
   vfs_fread(&size, 4, 1, f);
-  txt_Files[fi].buf = mem_Alloc(size, "txt_txt:txt_ReloadTextFile:Pointer");
-  vfs_fread(txt_Files[fi].buf, size, 1, f);
+  txt_FilesTbl[fi].buf = mem_Alloc(size, "txt_txt:txt_ReloadTextFile:Pointer");
+  vfs_fread(txt_FilesTbl[fi].buf, size, 1, f);
   for (i = 0; i < n; i++)
-    txt_Ptrs[txt_Files[fi].first + i] = txt_Files[fi].buf + offs[i];
+    txt_Ptrs[txt_FilesTbl[fi].first + i] = txt_FilesTbl[fi].buf + offs[i];
   vfs_fclose(f);
   mem_Free(offs);
   return 1;
@@ -872,7 +872,7 @@ int txt_LoadTextFile(char *name) {
   int *offs;
 
   for (fi = 0; fi < 0x80; fi++)
-    if (!txt_Files[fi].name[0])
+    if (!txt_FilesTbl[fi].name[0])
       break;
   if (fi >= 0x80)
     return 0;
@@ -884,23 +884,23 @@ int txt_LoadTextFile(char *name) {
     return 0;
   }
   vfs_fseek(f, 0, SEEK_SET);
-  strcpy(txt_Files[fi].name, name);
+  strcpy(txt_FilesTbl[fi].name, name);
   vfs_fread(&n, 4, 1, f);
-  vfs_fread(&txt_Files[fi].first, 4, 1, f);
-  vfs_fread(&txt_Files[fi].last, 4, 1, f);
+  vfs_fread(&txt_FilesTbl[fi].first, 4, 1, f);
+  vfs_fread(&txt_FilesTbl[fi].last, 4, 1, f);
   offs = mem_Alloc(n * 4, "txt_txt:txt_loadTextFile:PointerTable");
   vfs_fread(offs, 4, n, f);
   for (i = 0; i < n; i++)
-    vfs_fread(txt_Keys[txt_Files[fi].first + i], 0x50, 1, f);
+    vfs_fread(txt_Keys[txt_FilesTbl[fi].first + i], 0x50, 1, f);
   for (i = 0; i < n; i++)
-    vfs_fread(&txt_Random[txt_Files[fi].first + i], 1, 1, f);
+    vfs_fread(&txt_Random[txt_FilesTbl[fi].first + i], 1, 1, f);
   vfs_fread(&size, 4, 1, f);
-  txt_Files[fi].buf = mem_Alloc(size, "txt_txt:txt_loadTextFile:Pointer");
-  vfs_fread(txt_Files[fi].buf, size, 1, f);
+  txt_FilesTbl[fi].buf = mem_Alloc(size, "txt_txt:txt_loadTextFile:Pointer");
+  vfs_fread(txt_FilesTbl[fi].buf, size, 1, f);
   for (i = 0; i < n; i++)
-    txt_Ptrs[txt_Files[fi].first + i] = txt_Files[fi].buf + offs[i];
-  if (txt_Files[fi].last > txt_Count + 1)
-    txt_Count = txt_Files[fi].last + 1;
+    txt_Ptrs[txt_FilesTbl[fi].first + i] = txt_FilesTbl[fi].buf + offs[i];
+  if (txt_FilesTbl[fi].last > txt_Count + 1)
+    txt_Count = txt_FilesTbl[fi].last + 1;
   vfs_fclose(f);
   mem_Free(offs);
   return 1;
@@ -923,7 +923,7 @@ int txt_GroupCount =
     0; /* 0x6333bc, text groups parsed by the last txt_OpenText, never read */
 char *txt_Buffer = 0;        /* 0x6333c0, mem_Alloc'd text pool */
 int txt_Size = 0;            /* 0x6333c4, bytes used in txt_Buffer */
-char txt_BinPath[256];       /* 0xfe7c40 */
+char txt_BinaryPathStr[256];       /* 0xfe7c40 */
 char txt_Dir[256];           /* 0xfe7d40 */
 char txt_Keys[0x4800][0x50]; /* 0xfe7e40 */
 char txt_GroupIds[0x4800]
@@ -932,11 +932,11 @@ char txt_HeaderName[0x120]; /* 0x12c9e80, "#headerfile" */
 /* 0x143a1c0, the text pointer table: 0x4800 slots, the one block the text loader fills;
    the first 122 are the d2 engine's strings; txt_views.h names the slots the code reads by a fixed index */
 char *txt_Ptrs[0x4800];
-char txt_Names[0x4800][0x50]; /* 0x12c9fa0, indexed by group - 1 */
-TXTFILE txt_Files[0x80];      /* 0x1431fc0 */
+char txt_NamesTbl[0x4800][0x50]; /* 0x12c9fa0, indexed by group - 1 */
+TXTFILE txt_FilesTbl[0x80];      /* 0x1431fc0 */
 unsigned char
-    txt_GroupLevel[0x4800]; /* 0x14359c0, label column of each group */
+    txt_GroupLevelTbl[0x4800]; /* 0x14359c0, label column of each group */
 int txt_GroupFirst[0x4800]; /* 0x144c1e0, first text of each group */
 int txt_Random
     [0x4800]; /* 0x114fe60, per text id its random group (9 + n of "{rn}") or its gender (0 .. 2, 0xff none) */
-int txt_Loaded; /* 0xfe7c20 */
+int txt_LoadVal; /* 0xfe7c20 */

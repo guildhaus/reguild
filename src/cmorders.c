@@ -339,10 +339,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
             cm_SendFightCommand(c, 2, p);
             m.charId = c->netId;
             m.state = 0;
-            if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_PickCellX,
-                                &cm_PickCellZ, &py))
+            if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick,
+                                &cm_CellZPick, &py))
               break;
-            if (cm_BestCellNear(c, cm_PickCellX, cm_PickCellZ, 0xc, &ix, &iz) !=
+            if (cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 0xc, &ix, &iz) !=
                 0)
               p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
             p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
@@ -353,10 +353,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         }
       }
       if ((k->id == 0x16e || k->id == 0x172) && p->kill != 0) {
-        if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_PickCellX,
-                            &cm_PickCellZ, &py))
+        if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick,
+                            &cm_CellZPick, &py))
           break;
-        if (cm_BestCellNear(c, cm_PickCellX, cm_PickCellZ, 0xc, &ix, &iz) != 0)
+        if (cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 0xc, &ix, &iz) != 0)
           p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
         m.charId = c->netId;
         m.state = 0;
@@ -543,7 +543,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
     cm_FightAmbient = msx_PlayAmbient("Athmos\\Kampfathmo_2.mp3", 0xb);
   cm_FightPaused = 0;
   while (sv_RunFrame(cm_FightLoop, 0xfd6c6) != 0 && cm_FightSettled == 0) {
-    if ((ai_GameFlags & 4) == 0 && kb_Last == 0x39) {
+    if ((ai_GameFlags & 4) == 0 && dii_Last == 0x39) {
       cm_FightPaused = cm_FightPaused == 0;
       for (i = 0; i < 32; i++) {
         o = ai_SceneChars[i];

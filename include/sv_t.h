@@ -127,7 +127,7 @@ typedef struct
 typedef struct
     AIBOOKMARK { /* 0xc bytes, a building bookmark on a function key (ai_Bookmarks) */
   unsigned char
-      key; /* 0x0, the key code kb_Last answers (0x3b + i: F1 .. F10, 0x57: F11) */
+      key; /* 0x0, the key code dii_Last answers (0x3b + i: F1 .. F10, 0x57: F11) */
   int building; /* 0x4, the building id (its +1), -1 = none */
   int object; /* 0x8, the id of the building's main object (its +2), -1 = none */
 } AIBOOKMARK;

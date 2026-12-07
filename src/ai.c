@@ -50,23 +50,23 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
    weapon lists */
 
 int ai_Init(void) {
-  ai_Update.start = 0;
-  ai_Update.last.year = 0;
-  gm_SetTime(&ai_Update.last, 6, 0, 0);
-  ai_Update.carry = 0;
+  ai_UpdateInfo.start = 0;
+  ai_UpdateInfo.last.year = 0;
+  gm_SetTime(&ai_UpdateInfo.last, 6, 0, 0);
+  ai_UpdateInfo.carry = 0;
   if (!ai_LoadActionTable())
     return 0;
-  ai_WeaponList[5] = 0;
-  ai_WeaponList2[4] = 0;
-  ai_WeaponList[1] = 0x154;
-  ai_WeaponList[0] = 0x156;
-  ai_WeaponList[2] = 0x158;
-  ai_WeaponList[3] = 0x172;
-  ai_WeaponList[4] = 0x16e;
-  ai_WeaponList2[0] = 0x174;
-  ai_WeaponList2[1] = 0x176;
-  ai_WeaponList2[2] = 0x15e;
-  ai_WeaponList2[3] = 0x160;
+  ai_WpnList[5] = 0;
+  ai_WpnList2[4] = 0;
+  ai_WpnList[1] = 0x154;
+  ai_WpnList[0] = 0x156;
+  ai_WpnList[2] = 0x158;
+  ai_WpnList[3] = 0x172;
+  ai_WpnList[4] = 0x16e;
+  ai_WpnList2[0] = 0x174;
+  ai_WpnList2[1] = 0x176;
+  ai_WpnList2[2] = 0x15e;
+  ai_WpnList2[3] = 0x160;
   return 1;
 }
 /* 0x47da80, updates the needs of every character in use */
@@ -181,7 +181,7 @@ int ai_IsLocalMaster(AICHAR *c) {
   if (!ai_WorksForMaster(c))
     return 0;
   if (ai_NumPlayers) {
-    if (net_Conn.s != -1) {
+    if (net_Conn_rec.s != -1) {
       if (c->netId % ai_NumPlayers != ai_NetPlayer)
         return 0;
     } else if (c->netId % ai_NumPlayers != ai_CurrentPlayer)
@@ -391,31 +391,31 @@ void ai_UpdateCharacters(void) {
   char buf[1024];
 
   now = ai_Time_rec;
-  n = gm_MinutesBetween(&ai_Update.last, &now);
+  n = gm_MinutesBetween(&ai_UpdateInfo.last, &now);
   f = n * 12.8f;
   whole = (int)f;
   ai_DifficultyValue = (float)ai_Difficulty;
   ai_DifficultyScale = ai_DifficultyValue * 0.0625f + 0.5f;
   if (n > 0 && ai_Time_rec.hour <= 0x16 && ai_Time_rec.hour >= 6) {
-    if (ai_Update.last.year < now.year) {
-      ai_Update.last = now;
+    if (ai_UpdateInfo.last.year < now.year) {
+      ai_UpdateInfo.last = now;
       return;
     }
     if (n > 0x3c) {
-      ai_Update.last.hour++;
+      ai_UpdateInfo.last.hour++;
       count = 0x300;
     } else {
-      ai_Update.last = now;
-      ai_Update.carry = (f - (float)whole) + ai_Update.carry;
+      ai_UpdateInfo.last = now;
+      ai_UpdateInfo.carry = (f - (float)whole) + ai_UpdateInfo.carry;
       count = whole;
-      if (ai_Update.carry >= 1.0f) {
-        ai_Update.carry = ai_Update.carry - 1.0f;
+      if (ai_UpdateInfo.carry >= 1.0f) {
+        ai_UpdateInfo.carry = ai_UpdateInfo.carry - 1.0f;
         count = whole + 1;
       }
     }
     sprintf(buf, "Player count: %i, Starting with: %i Count: %i Deltatime: %i",
-            count, ai_Update.start, count, n);
-    idx = ai_Update.start;
+            count, ai_UpdateInfo.start, count, n);
+    idx = ai_UpdateInfo.start;
     for (; count != 0; count--) {
       if (ai_Chars[idx].id != 0xffff) {
         c = &ai_Chars[idx];
@@ -434,21 +434,21 @@ void ai_UpdateCharacters(void) {
       }
       idx = (idx + 1) % 0x300;
     }
-    ai_Update.start = idx;
+    ai_UpdateInfo.start = idx;
     if (idx == 0x300) {
-      ai_Update.start = 0;
-      ai_Update.last.hour++;
-      ai_Update.last.min = 0;
-      ai_Update.last.sec = 0;
-      ai_Update.carry = 0.0f;
+      ai_UpdateInfo.start = 0;
+      ai_UpdateInfo.last.hour++;
+      ai_UpdateInfo.last.min = 0;
+      ai_UpdateInfo.last.sec = 0;
+      ai_UpdateInfo.carry = 0.0f;
     }
-    sprintf(buf, "Next Player: %i", ai_Update.start);
+    sprintf(buf, "Next Player: %i", ai_UpdateInfo.start);
   }
 }
 /* 0x47e7f0, the character can act now (this machine runs it, and no flag 0x3000) */
 
 int ai_CanAct(AICHAR *c) {
-  if ((net_Conn.s == -1 || c->kind == 6 ||
+  if ((net_Conn_rec.s == -1 || c->kind == 6 ||
        c->netId % ai_NumPlayers == ai_NetPlayer) &&
       (c->flags1cc & 0x3000) == 0)
     return 1;
@@ -466,7 +466,7 @@ int ai_IsLocalWorker(AICHAR *c) {
   o = c;
   if (c->bld != 0 && (id = c->bld->owner) != 0xffff)
     o = &ai_Chars[id];
-  if (net_Conn.s != -1 && o->netId % ai_NumPlayers != ai_NetPlayer)
+  if (net_Conn_rec.s != -1 && o->netId % ai_NumPlayers != ai_NetPlayer)
     return 0;
   return 1;
 }
@@ -487,7 +487,7 @@ int ai_IsLocalJob(AICHAR *c) {
     return 0;
   if (ai_Chars[id].kind == 7)
     return 0;
-  if (net_Conn.s != -1 && ai_Chars[id].kind != 6 &&
+  if (net_Conn_rec.s != -1 && ai_Chars[id].kind != 6 &&
       ai_Chars[id].netId % ai_NumPlayers != ai_NetPlayer)
     return 0;
   return 1;
@@ -518,10 +518,10 @@ void ai_RunMasterEvaluation(AICHAR *c) {
 
   if (ai_Time_rec.hour >= 6 && (ai_Time_rec.hour != 6 || ai_Time_rec.min >= 0x1e) &&
       ai_IsLocalJob(c) && (c->flags1b4 & 1)) {
-    if (c == ai_LoggedMaster) {
+    if (c == ai_MasterLogged) {
       sprintf(buf, "Evaluation von Meister %s in %s beginnt...",
-              ai_LoggedMaster->name, ai_LoggedMaster->bld->name);
-      sprintf(buf, "Aktuelles Budget: %li", ai_LoggedMaster->budget);
+              ai_MasterLogged->name, ai_MasterLogged->bld->name);
+      sprintf(buf, "Aktuelles Budget: %li", ai_MasterLogged->budget);
       sprintf(buf,
               "Tats\xe4"
               "chlich verf\xfc"
@@ -617,9 +617,9 @@ void ai_PlanSlots(AICHAR *ch, AIOBJ *b) {
 void ai_SendRemoveEmptyGoods(AIOBJ *stall) {
   int i;
 
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].amount == 0 && !(ai_Entries[i].flags & 8))
-      cm_SendRemoveGoods(stall->objId, ai_Entries[i].item);
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].amount == 0 && !(ai_arEntries[i].flags & 8))
+      cm_SendRemoveGoods(stall->objId, ai_arEntries[i].item);
   }
 }
 /* 0x47edb0, evaluates the production of a master's workshop */
@@ -648,13 +648,13 @@ void ai_EvaluateProduction(AICHAR *ch) {
       ch->prod = 0;
       ch->flags1b4 |= 0x100;
     } else if (ch->prod != 0) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == ch->prod) {
-          if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-              ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-            ai_Entries[i].flags |= 8;
-            ai_StartProduction(ch, &ai_Entries[i]);
-            ch->prod = (unsigned short)ai_Entries[i].item;
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == ch->prod) {
+          if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+              ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+            ai_arEntries[i].flags |= 8;
+            ai_StartProduction(ch, &ai_arEntries[i]);
+            ch->prod = (unsigned short)ai_arEntries[i].item;
             goto done;
           }
           break;
@@ -662,13 +662,13 @@ void ai_EvaluateProduction(AICHAR *ch) {
       }
     }
   } else {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (ai_Entries[i].item == ch->prod) {
-        if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-            ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-          ai_Entries[i].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[i]);
-          ch->prod = (unsigned short)ai_Entries[i].item;
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (ai_arEntries[i].item == ch->prod) {
+        if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+            ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+          ai_arEntries[i].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[i]);
+          ch->prod = (unsigned short)ai_arEntries[i].item;
           found = 1;
         }
         break;
@@ -683,14 +683,14 @@ void ai_EvaluateProduction(AICHAR *ch) {
   if (ai_Chars[ch->bld->owner].kind == 6 &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
-      if (ai_Entries[i].item == id) {
-        if (b->lvl1c >= ai_Entries[i].need1c &&
-            b->lvl1d >= ai_Entries[i].need20) {
-          e = &ai_Entries[i];
-          if (ai_Entries[i].capacity >= ai_Goods[e->item].batch &&
+      if (ai_arEntries[i].item == id) {
+        if (b->lvl1c >= ai_arEntries[i].need1c &&
+            b->lvl1d >= ai_arEntries[i].need20) {
+          e = &ai_arEntries[i];
+          if (ai_arEntries[i].capacity >= ai_Goods[e->item].batch &&
               (x = gm_FindMarketObject(e->item)) != 0 &&
               gm_FreeCapacity(x, e->item, 1000000) >=
-                  ai_Goods[e->item].batch + ai_Entries[i].amount) {
+                  ai_Goods[e->item].batch + ai_arEntries[i].amount) {
             if (!ai_HasMaterials(ch, e, 1)) {
               if (ai_HasMaterials(ch, e, 0)) {
                 ai_StartProduction(ch, e);
@@ -702,7 +702,7 @@ void ai_EvaluateProduction(AICHAR *ch) {
                 goto done;
               }
             } else {
-              ai_Entries[i].flags |= 8;
+              ai_arEntries[i].flags |= 8;
               ai_StartProduction(ch, e);
               ch->prod = (unsigned short)e->item;
               sprintf(buf,
@@ -726,40 +726,40 @@ void ai_EvaluateProduction(AICHAR *ch) {
     info.perm[i - 1] = info.perm[r];
     info.perm[r] = t;
   } while (i < 32);
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    e = &ai_Entries[k];
+    e = &ai_arEntries[k];
     if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-         ai_Entries[k].amount < 5) &&
-        b->lvl1c >= ai_Entries[k].need1c && b->lvl1d >= ai_Entries[k].need20 &&
-        ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+         ai_arEntries[k].amount < 5) &&
+        b->lvl1c >= ai_arEntries[k].need1c && b->lvl1d >= ai_arEntries[k].need20 &&
+        ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
         (x = gm_FindMarketObject(e->item)) != 0 &&
         gm_FreeCapacity(x, e->item, 1000000) >=
-            ai_Goods[e->item].batch + ai_Entries[k].amount &&
+            ai_Goods[e->item].batch + ai_arEntries[k].amount &&
         ai_HasMaterials(ch, e, 1)) {
       k = info.perm[i];
-      ai_Entries[k].flags |= 8;
-      e = &ai_Entries[k];
+      ai_arEntries[k].flags |= 8;
+      e = &ai_arEntries[k];
       ai_StartProduction(ch, e);
       ch->prod = (unsigned short)e->item;
       sprintf(buf, "Produktion von %s starten", ai_Goods[e->item].name);
       goto done;
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    e = &ai_Entries[k];
+    e = &ai_arEntries[k];
     if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-         ai_Entries[k].amount < 5) &&
-        b->lvl1c >= ai_Entries[k].need1c && b->lvl1d >= ai_Entries[k].need20 &&
-        ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+         ai_arEntries[k].amount < 5) &&
+        b->lvl1c >= ai_arEntries[k].need1c && b->lvl1d >= ai_arEntries[k].need20 &&
+        ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
         (x = gm_FindMarketObject(e->item)) != 0 &&
         gm_FreeCapacity(x, e->item, 1000000) >=
-            ai_Goods[e->item].batch + ai_Entries[k].amount) {
+            ai_Goods[e->item].batch + ai_arEntries[k].amount) {
       if (ai_HasMaterials(ch, e, 0)) {
         k = info.perm[i];
-        ai_StartProduction(ch, &ai_Entries[k]);
-        e = &ai_Entries[k];
+        ai_StartProduction(ch, &ai_arEntries[k]);
+        e = &ai_arEntries[k];
         ch->prod = (unsigned short)e->item;
         sprintf(buf, "Produktion von %s starten obwohl Rohstoffe fehlen",
                 ai_Goods[e->item].name);
@@ -775,13 +775,13 @@ done:
     ai_FreeJobCharacters(ch, 4);
   } else {
     for (j = 0; ai_Watch.nslots < 4; j++) {
-      if (j >= ai_NEntries)
+      if (j >= ai_NEntries_pt7)
         break;
-      ai_Watch.ent[ai_Watch.nslots] = ai_Entries[j];
+      ai_Watch.ent[ai_Watch.nslots] = ai_arEntries[j];
       for (k = 0; k < 4; k++) {
-        if (ai_Entries[j].slot[k] >= 0) {
+        if (ai_arEntries[j].slot[k] >= 0) {
           ai_Watch.slots[ai_Watch.cnt[ai_Watch.nslots] + ai_Watch.nslots * 4] =
-              ai_Slots[ai_Entries[j].slot[k]];
+              ai_Slots[ai_arEntries[j].slot[k]];
           ai_Watch.cnt[ai_Watch.nslots]++;
         }
       }
@@ -802,10 +802,10 @@ done:
   if (ai_Watch.bld == ch->bld)
     ai_Watch.n = info.n2;
   info.n1 = 0;
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       info.n1++;
-    if (ai_Entries[i].flags & 0x10)
+    if (ai_arEntries[i].flags & 0x10)
       info.n1++;
   }
   info.n1 = min(info.n1, info.n2);
@@ -815,10 +815,10 @@ done:
     info.c = 0;
     info.z2 = 0;
     info.z1 = 0;
-    for (j = 0; j < ai_NEntries; j++) {
-      if (ai_Entries[j].flags & 8) {
+    for (j = 0; j < ai_NEntries_pt7; j++) {
+      if (ai_arEntries[j].flags & 8) {
         info.type = 4;
-        info.e = &ai_Entries[j];
+        info.e = &ai_arEntries[j];
         ai_SendJobOrders(&info.head);
         if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
           ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -859,13 +859,13 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
       ch->prod = 0;
       ch->flags1b4 |= 0x100;
     } else if (ch->prod != 0) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == ch->prod) {
-          if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-              ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-            ai_Entries[i].flags |= 8;
-            ai_StartProduction(ch, &ai_Entries[i]);
-            ch->prod = (unsigned short)ai_Entries[i].item;
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == ch->prod) {
+          if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+              ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+            ai_arEntries[i].flags |= 8;
+            ai_StartProduction(ch, &ai_arEntries[i]);
+            ch->prod = (unsigned short)ai_arEntries[i].item;
             found = 1;
           }
           break;
@@ -873,13 +873,13 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
       }
     }
   } else {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (ai_Entries[i].item == ch->prod) {
-        if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-            ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-          ai_Entries[i].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[i]);
-          ch->prod = (unsigned short)ai_Entries[i].item;
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (ai_arEntries[i].item == ch->prod) {
+        if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+            ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+          ai_arEntries[i].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[i]);
+          ch->prod = (unsigned short)ai_arEntries[i].item;
           found = 1;
         }
         break;
@@ -892,14 +892,14 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
   if (ai_Chars[ch->bld->owner].kind == 6 &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
-      if (ai_Entries[i].item == id) {
-        if (b->lvl1c >= ai_Entries[i].need1c &&
-            b->lvl1d >= ai_Entries[i].need20) {
-          e = &ai_Entries[i];
-          if (ai_Entries[i].capacity >= ai_Goods[e->item].batch &&
+      if (ai_arEntries[i].item == id) {
+        if (b->lvl1c >= ai_arEntries[i].need1c &&
+            b->lvl1d >= ai_arEntries[i].need20) {
+          e = &ai_arEntries[i];
+          if (ai_arEntries[i].capacity >= ai_Goods[e->item].batch &&
               (x = gm_FindMarketObject(e->item)) != 0 &&
               gm_FreeCapacity(x, e->item, 1000000) >=
-                  ai_Goods[e->item].batch + ai_Entries[i].amount) {
+                  ai_Goods[e->item].batch + ai_arEntries[i].amount) {
             if (!ai_HasMaterials(ch, e, 1)) {
               if (ai_HasMaterials(ch, e, 0)) {
                 ai_StartProduction(ch, e);
@@ -911,7 +911,7 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
                 goto done;
               }
             } else {
-              ai_Entries[i].flags |= 8;
+              ai_arEntries[i].flags |= 8;
               ai_StartProduction(ch, e);
               ch->prod = (unsigned short)e->item;
               sprintf(buf,
@@ -935,22 +935,22 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
     info.perm[i - 1] = info.perm[r];
     info.perm[r] = t;
   } while (i < 32);
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x20) && !(ai_Entries[k].flags & 0x200)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x20) && !(ai_arEntries[k].flags & 0x200)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount &&
+              ai_Goods[e->item].batch + ai_arEntries[k].amount &&
           ai_HasMaterials(ch, e, 1)) {
         k = info.perm[i];
-        ai_Entries[k].flags |= 8;
-        e = &ai_Entries[k];
+        ai_arEntries[k].flags |= 8;
+        e = &ai_arEntries[k];
         ai_StartProduction(ch, e);
         ch->prod = (unsigned short)e->item;
         sprintf(buf, "Produktion von %s starten", ai_Goods[e->item].name);
@@ -958,22 +958,22 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x20) && !(ai_Entries[k].flags & 0x200)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x20) && !(ai_arEntries[k].flags & 0x200)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount) {
+              ai_Goods[e->item].batch + ai_arEntries[k].amount) {
         if (ai_HasMaterials(ch, e, 0)) {
           k = info.perm[i];
-          ai_StartProduction(ch, &ai_Entries[k]);
-          e = &ai_Entries[k];
+          ai_StartProduction(ch, &ai_arEntries[k]);
+          e = &ai_arEntries[k];
           ch->prod = (unsigned short)e->item;
           sprintf(buf, "Produktion von %s starten obwohl Rohstoffe fehlen",
                   ai_Goods[e->item].name);
@@ -986,35 +986,35 @@ void ai_EvaluateProductionFlags(AICHAR *ch) {
 done:
   ai_SendRemoveEmptyGoods(b);
   ai_PlanSlots(ch, b);
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8) {
       for (k = 0; k < 4; k++) {
-        if (ai_Slots[ai_Entries[i].slot[k]].amount <
-            ai_Goods[ai_Entries[i].item].need[k])
-          ai_Entries[i].flags &= ~8;
+        if (ai_Slots[ai_arEntries[i].slot[k]].amount <
+            ai_Goods[ai_arEntries[i].item].need[k])
+          ai_arEntries[i].flags &= ~8;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    if ((ai_Entries[i].flags & 0x20) || (ai_Entries[i].flags & 0x200))
-      ai_Entries[i].flags &= ~8;
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if ((ai_arEntries[i].flags & 0x20) || (ai_arEntries[i].flags & 0x200))
+      ai_arEntries[i].flags &= ~8;
   }
   for (i = 0; i < ai_NSlots; i++) {
     if (((ai_Slots[i].flags & 0x20) || (ai_Slots[i].flags & 0x200)) &&
         (ai_Slots[i].flags & 0x10) && ai_Slots[i].entry >= 0)
-      ai_Entries[ai_Slots[i].entry].flags |= 0x10;
+      ai_arEntries[ai_Slots[i].entry].flags |= 0x10;
   }
   if (ai_Watch.bld != ch->bld) {
     ai_FreeJobCharacters(ch, 4);
   } else {
     for (j = 0; ai_Watch.nslots < 4; j++) {
-      if (j >= ai_NEntries)
+      if (j >= ai_NEntries_pt7)
         break;
-      ai_Watch.ent[ai_Watch.nslots] = ai_Entries[j];
+      ai_Watch.ent[ai_Watch.nslots] = ai_arEntries[j];
       for (k = 0; k < 4; k++) {
-        if (ai_Entries[j].slot[k] >= 0) {
+        if (ai_arEntries[j].slot[k] >= 0) {
           ai_Watch.slots[ai_Watch.cnt[ai_Watch.nslots] + ai_Watch.nslots * 4] =
-              ai_Slots[ai_Entries[j].slot[k]];
+              ai_Slots[ai_arEntries[j].slot[k]];
           ai_Watch.cnt[ai_Watch.nslots]++;
         }
       }
@@ -1039,10 +1039,10 @@ done:
   if (ai_Watch.bld == ch->bld)
     ai_Watch.n = info.n2;
   info.n1 = 0;
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       info.n1++;
-    if (ai_Entries[i].flags & 0x10)
+    if (ai_arEntries[i].flags & 0x10)
       info.n1++;
   }
   if (info.n1 >= info.n2)
@@ -1057,8 +1057,8 @@ done:
   info.c = 0;
   info.z2 = 0;
   info.z1 = 0;
-  for (j = 0; j < ai_NEntries; j++) {
-    e = &ai_Entries[j];
+  for (j = 0; j < ai_NEntries_pt7; j++) {
+    e = &ai_arEntries[j];
     if (e->flags & 0x10) {
       if (e->flags & 0x20) {
         info.type = 0x14;
@@ -1116,13 +1116,13 @@ void ai_EvaluateProductionCategory2(AICHAR *ch) {
   if (!c)
     return;
   ai_UpdateProduction(ch, a, b);
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     for (k = 0; k < 4; k++) {
-      if (ai_Entries[i].slot[k] >= 0 &&
-          ai_Slots[ai_Entries[i].slot[k]].entry >= 0) {
-        ai_Entries[ai_Slots[ai_Entries[i].slot[k]].entry].flags |= 4;
+      if (ai_arEntries[i].slot[k] >= 0 &&
+          ai_Slots[ai_arEntries[i].slot[k]].entry >= 0) {
+        ai_arEntries[ai_Slots[ai_arEntries[i].slot[k]].entry].flags |= 4;
         for (j = 0; j < ai_NSlots; j++) {
-          if (ai_Entries[ai_Slots[ai_Entries[i].slot[k]].entry].item ==
+          if (ai_arEntries[ai_Slots[ai_arEntries[i].slot[k]].entry].item ==
               ai_Slots[j].item)
             ai_Slots[j].flags |= 4;
         }
@@ -1169,92 +1169,92 @@ void ai_EvaluateProductionCategory2(AICHAR *ch) {
     id = ai_DrawSettingGood(ch->bld);
     if (o) {
       for (i = 0; i < 32; i++) {
-        if (ai_Entries[i].item == id) {
-          if (b->lvl1c < ai_Entries[i].need1c ||
-              b->lvl1d < ai_Entries[i].need20)
+        if (ai_arEntries[i].item == id) {
+          if (b->lvl1c < ai_arEntries[i].need1c ||
+              b->lvl1d < ai_arEntries[i].need20)
             break;
-          if (ai_Entries[i].capacity < ai_Goods[ai_Entries[i].item].batch)
+          if (ai_arEntries[i].capacity < ai_Goods[ai_arEntries[i].item].batch)
             break;
-          x = gm_FindMarketObject(ai_Entries[i].item);
+          x = gm_FindMarketObject(ai_arEntries[i].item);
           if (!x)
             break;
-          r = gm_FreeCapacity(x, ai_Entries[i].item, 1000000);
-          if (r < ai_Goods[ai_Entries[i].item].batch + ai_Entries[i].amount)
+          r = gm_FreeCapacity(x, ai_arEntries[i].item, 1000000);
+          if (r < ai_Goods[ai_arEntries[i].item].batch + ai_arEntries[i].amount)
             break;
-          if (ai_Goods[ai_Entries[i].item].type == 0x17) {
-            o2 = gm_Query(c->list, 1, 0, ai_Entries[i].item);
-            if (!o2 || o2->count < ai_Goods[ai_Entries[i].item].batch)
+          if (ai_Goods[ai_arEntries[i].item].type == 0x17) {
+            o2 = gm_Query(c->list, 1, 0, ai_arEntries[i].item);
+            if (!o2 || o2->count < ai_Goods[ai_arEntries[i].item].batch)
               break;
-          } else if (!ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-            if (ai_HasMaterials(ch, &ai_Entries[i], 0)) {
-              ai_StartProduction(ch, &ai_Entries[i]);
+          } else if (!ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+            if (ai_HasMaterials(ch, &ai_arEntries[i], 0)) {
+              ai_StartProduction(ch, &ai_arEntries[i]);
               goto check;
             }
             break;
           }
-          ai_Entries[i].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[i]);
+          ai_arEntries[i].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[i]);
           goto check;
         }
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    if (!(ai_Entries[i].flags & 4) && b->lvl1c >= ai_Entries[i].need1c &&
-        b->lvl1d >= ai_Entries[i].need20 &&
-        ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-        (x = gm_FindMarketObject(ai_Entries[i].item)) != 0) {
-      r = gm_FreeCapacity(x, ai_Entries[i].item, 1000000);
-      if (r >= ai_Goods[ai_Entries[i].item].batch + ai_Entries[i].amount) {
-        if (ai_Goods[ai_Entries[i].item].type == 0x17) {
-          o2 = gm_Query(c->list, 1, 0, ai_Entries[i].item);
-          if (!o2 || o2->count < ai_Goods[ai_Entries[i].item].batch)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (!(ai_arEntries[i].flags & 4) && b->lvl1c >= ai_arEntries[i].need1c &&
+        b->lvl1d >= ai_arEntries[i].need20 &&
+        ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+        (x = gm_FindMarketObject(ai_arEntries[i].item)) != 0) {
+      r = gm_FreeCapacity(x, ai_arEntries[i].item, 1000000);
+      if (r >= ai_Goods[ai_arEntries[i].item].batch + ai_arEntries[i].amount) {
+        if (ai_Goods[ai_arEntries[i].item].type == 0x17) {
+          o2 = gm_Query(c->list, 1, 0, ai_arEntries[i].item);
+          if (!o2 || o2->count < ai_Goods[ai_arEntries[i].item].batch)
             continue;
-        } else if (!ai_HasMaterials(ch, &ai_Entries[i], 1)) {
+        } else if (!ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
           continue;
         }
-        ai_Entries[i].flags |= 8;
-        ai_StartProduction(ch, &ai_Entries[i]);
+        ai_arEntries[i].flags |= 8;
+        ai_StartProduction(ch, &ai_arEntries[i]);
         break;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       break;
-    if (!(ai_Entries[i].flags & 4) && b->lvl1c >= ai_Entries[i].need1c &&
-        b->lvl1d >= ai_Entries[i].need20 &&
-        ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-        (x = gm_FindMarketObject(ai_Entries[i].item)) != 0) {
-      r = gm_FreeCapacity(x, ai_Entries[i].item, 1000000);
-      if (r >= ai_Goods[ai_Entries[i].item].batch + ai_Entries[i].amount) {
-        if (ai_Goods[ai_Entries[i].item].type == 0x17) {
-          ai_Entries[i].flags |= 0x10;
+    if (!(ai_arEntries[i].flags & 4) && b->lvl1c >= ai_arEntries[i].need1c &&
+        b->lvl1d >= ai_arEntries[i].need20 &&
+        ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+        (x = gm_FindMarketObject(ai_arEntries[i].item)) != 0) {
+      r = gm_FreeCapacity(x, ai_arEntries[i].item, 1000000);
+      if (r >= ai_Goods[ai_arEntries[i].item].batch + ai_arEntries[i].amount) {
+        if (ai_Goods[ai_arEntries[i].item].type == 0x17) {
+          ai_arEntries[i].flags |= 0x10;
           break;
         }
-        if (ai_HasMaterials(ch, &ai_Entries[i], 0)) {
-          ai_StartProduction(ch, &ai_Entries[i]);
+        if (ai_HasMaterials(ch, &ai_arEntries[i], 0)) {
+          ai_StartProduction(ch, &ai_arEntries[i]);
           break;
         }
       }
     }
   }
 check:
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8) {
-      if (ai_Goods[ai_Entries[i].item].type == 0x17) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8) {
+      if (ai_Goods[ai_arEntries[i].item].type == 0x17) {
         if (ai_BTypesPtr[ch->bld->type].kind == 11) {
-          ai_Entries[i].flags |= 0x10;
+          ai_arEntries[i].flags |= 0x10;
         } else {
-          o2 = gm_Query(c->list, 1, 0, ai_Entries[i].item);
-          if (!o2 || o2->count < ai_Goods[ai_Entries[i].item].batch)
-            ai_Entries[i].flags = ai_Entries[i].flags & ~8 | 0x10;
+          o2 = gm_Query(c->list, 1, 0, ai_arEntries[i].item);
+          if (!o2 || o2->count < ai_Goods[ai_arEntries[i].item].batch)
+            ai_arEntries[i].flags = ai_arEntries[i].flags & ~8 | 0x10;
         }
       } else {
         for (k = 0; k < 4; k++) {
-          if (ai_Slots[ai_Entries[i].slot[k]].amount <
-              ai_Goods[ai_Entries[i].item].need[k])
-            ai_Entries[i].flags &= ~8;
+          if (ai_Slots[ai_arEntries[i].slot[k]].amount <
+              ai_Goods[ai_arEntries[i].item].need[k])
+            ai_arEntries[i].flags &= ~8;
         }
       }
     }
@@ -1277,10 +1277,10 @@ check:
   if (ai_Watch.bld == ch->bld)
     ai_Watch.n = info.n2;
   info.n1 = 0;
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       info.n1++;
-    if ((ai_Entries[i].flags & 0x10) && ai_BTypesPtr[ch->bld->type].kind != 11)
+    if ((ai_arEntries[i].flags & 0x10) && ai_BTypesPtr[ch->bld->type].kind != 11)
       info.n1++;
   }
   if (info.n1 >= info.n2)
@@ -1303,13 +1303,13 @@ check:
           if (strstr(map->typenames[j], "PFLANZBAR"))
             idx = j;
         }
-        for (i = 0; i < ai_NEntries * 4; i++) {
-          r = util_Random(ai_NEntries);
-          if (ai_Goods[ai_Entries[r].item].type == 0x17)
+        for (i = 0; i < ai_NEntries_pt7 * 4; i++) {
+          r = util_Random(ai_NEntries_pt7);
+          if (ai_Goods[ai_arEntries[r].item].type == 0x17)
             break;
         }
-        if (ai_Goods[ai_Entries[r].item].type == 0x17) {
-          plant = veg_FindType(ai_Entries[r].item);
+        if (ai_Goods[ai_arEntries[r].item].type == 0x17) {
+          plant = veg_FindType(ai_arEntries[r].item);
           n = 0;
           for (y = 0; n < 4; y++) {
             if (y >= map->size)
@@ -1326,17 +1326,17 @@ check:
         ch->flags1b4 |= 0x20;
       }
     }
-    for (i = 0; i < ai_NEntries; i++) {
-      if ((ai_Entries[i].flags & 0x10) && ai_BTypesPtr[ch->bld->type].kind != 11) {
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if ((ai_arEntries[i].flags & 0x10) && ai_BTypesPtr[ch->bld->type].kind != 11) {
         info.type = 8;
-        info.e = &ai_Entries[i];
+        info.e = &ai_arEntries[i];
         ai_SendJobOrders(&info);
       }
-      if (ai_Entries[i].flags & 8) {
-        if (ai_Goods[ai_Entries[i].item].type == 0x17) {
+      if (ai_arEntries[i].flags & 8) {
+        if (ai_Goods[ai_arEntries[i].item].type == 0x17) {
           if (ai_BTypesPtr[ch->bld->type].kind != 11) {
             info.type = 3;
-            info.e = &ai_Entries[i];
+            info.e = &ai_arEntries[i];
             ai_SendJobOrders(&info);
             if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
               ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -1344,7 +1344,7 @@ check:
             }
           } else {
             info.type = 0x28;
-            info.e = &ai_Entries[i];
+            info.e = &ai_arEntries[i];
             ai_SendJobOrders(&info);
             if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
               ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -1353,7 +1353,7 @@ check:
           }
         } else {
           info.type = 4;
-          info.e = &ai_Entries[i];
+          info.e = &ai_arEntries[i];
           ai_SendJobOrders(&info);
           if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
             ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -1392,7 +1392,7 @@ void ai_CalcMeisterWache(AICHAR *ch) {
 
   b = gm_Query(ch->bld->objList, 2, 6, 0, 0x2a);
   if (b) {
-    ai_NEntries = 0;
+    ai_NEntries_pt7 = 0;
     ai_NSlots = 0;
     ai_FillSlotTable(ch, b);
     ai_AddEquipmentNeeds(ch, b, ch->bld->budget);
@@ -1892,7 +1892,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
       obj = o;
   }
   if (obj) {
-    ai_NEntries = 0;
+    ai_NEntries_pt7 = 0;
     ai_NSlots = 0;
     ai_FillSlotTable(ch, obj);
     ai_AddEquipmentNeeds(ch, obj, ch->bld->budget);
@@ -2190,7 +2190,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
   k = 0;
   obj = gm_Query(ch->bld->objList, 2, 6, 0, 0x116);
   if (obj) {
-    ai_NEntries = 0;
+    ai_NEntries_pt7 = 0;
     ai_NSlots = 0;
     ai_FillSlotTable(ch, obj);
     ai_AddEquipmentNeeds(ch, obj, ch->bld->budget);
@@ -2465,7 +2465,7 @@ void ai_CalcMeisterFernhaendler(AICHAR *ch) {
             it->bldId == ch->bld->id && it->id == 0x136)
           ok = 0;
       }
-      ai_NumCarts = 0;
+      ai_CountCarts = 0;
       for (o = gm_Query(ch->bld->objList, 3, 6, 4, 0x1d, 3, ch->bld->owner); o;
            o = gm_QueryNext()) {
         if (o->bldId == ch->bld->id) {
@@ -2474,11 +2474,11 @@ void ai_CalcMeisterFernhaendler(AICHAR *ch) {
             if (job->cart == o->objId)
               break;
           }
-          if (!job && ai_NumCarts < 0x10)
-            ai_Carts[ai_NumCarts++] = o;
+          if (!job && ai_CountCarts < 0x10)
+            ai_Carts[ai_CountCarts++] = o;
         }
       }
-      if (ai_NumCarts == 0) {
+      if (ai_CountCarts == 0) {
         ai_MeisterCollectTrans(ch);
         return;
       }
@@ -2492,15 +2492,15 @@ void ai_CalcMeisterFernhaendler(AICHAR *ch) {
         f = ch->bld->budget * 3.90625e-06f;
       f = f * 0.5f + 0.25f;
       if (ai_NSlots != 0) {
-        if (ai_NEntries != 0) {
+        if (ai_NEntries_pt7 != 0) {
           if (ai_Slots[0].buyAmount * ai_Slots[0].saving * f >
-              (1.0f - f) * ai_Entries[0].buyAmount * ai_Entries[0].margin)
+              (1.0f - f) * ai_arEntries[0].buyAmount * ai_arEntries[0].margin)
             ai_MeisterTradeFernEinkauf(ch, obj);
           else
             ai_MeisterTradeFernEinkauf2(ch, obj);
         } else
           ai_MeisterTradeFernEinkauf(ch, obj);
-      } else if (ai_NEntries != 0)
+      } else if (ai_NEntries_pt7 != 0)
         ai_MeisterTradeFernEinkauf2(ch, obj);
       if (ai_Watch.bld == ch->bld) {
         for (c = 0; ai_Watch.nslots < 4; c++) {
@@ -2631,13 +2631,13 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
       ch->prod = 0;
       ch->flags1b4 |= 0x100;
     } else if (ch->prod != 0) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == ch->prod) {
-          if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-              ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-            ai_Entries[i].flags |= 8;
-            ai_StartProduction(ch, &ai_Entries[i]);
-            ch->prod = (unsigned short)ai_Entries[i].item;
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == ch->prod) {
+          if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+              ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+            ai_arEntries[i].flags |= 8;
+            ai_StartProduction(ch, &ai_arEntries[i]);
+            ch->prod = (unsigned short)ai_arEntries[i].item;
             found = 1;
           }
           break;
@@ -2645,13 +2645,13 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
       }
     }
   } else {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (ai_Entries[i].item == ch->prod) {
-        if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-            ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-          ai_Entries[i].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[i]);
-          ch->prod = (unsigned short)ai_Entries[i].item;
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (ai_arEntries[i].item == ch->prod) {
+        if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+            ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+          ai_arEntries[i].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[i]);
+          ch->prod = (unsigned short)ai_arEntries[i].item;
           found = 1;
         }
         break;
@@ -2664,14 +2664,14 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
   if (ai_Chars[ch->bld->owner].kind == 6 &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
-      if (ai_Entries[i].item == id) {
-        if (b->lvl1c >= ai_Entries[i].need1c &&
-            b->lvl1d >= ai_Entries[i].need20) {
-          e = &ai_Entries[i];
-          if (ai_Entries[i].capacity >= ai_Goods[e->item].batch &&
+      if (ai_arEntries[i].item == id) {
+        if (b->lvl1c >= ai_arEntries[i].need1c &&
+            b->lvl1d >= ai_arEntries[i].need20) {
+          e = &ai_arEntries[i];
+          if (ai_arEntries[i].capacity >= ai_Goods[e->item].batch &&
               (x = gm_FindMarketObject(e->item)) != 0 &&
               gm_FreeCapacity(x, e->item, 1000000) >=
-                  ai_Goods[e->item].batch + ai_Entries[i].amount) {
+                  ai_Goods[e->item].batch + ai_arEntries[i].amount) {
             if (!ai_HasMaterials(ch, e, 1)) {
               if (ai_HasMaterials(ch, e, 0)) {
                 ai_StartProduction(ch, e);
@@ -2683,7 +2683,7 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
                 goto done;
               }
             } else {
-              ai_Entries[i].flags |= 8;
+              ai_arEntries[i].flags |= 8;
               ai_StartProduction(ch, e);
               ch->prod = (unsigned short)e->item;
               sprintf(buf,
@@ -2707,22 +2707,22 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
     info.perm[i - 1] = info.perm[r];
     info.perm[r] = t;
   } while (i < 32);
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x400)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x400)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount &&
+              ai_Goods[e->item].batch + ai_arEntries[k].amount &&
           ai_HasMaterials(ch, e, 1)) {
         k = info.perm[i];
-        ai_Entries[k].flags |= 8;
-        e = &ai_Entries[k];
+        ai_arEntries[k].flags |= 8;
+        e = &ai_arEntries[k];
         ai_StartProduction(ch, e);
         ch->prod = (unsigned short)e->item;
         sprintf(buf, "Produktion von %s starten", ai_Goods[e->item].name);
@@ -2730,22 +2730,22 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x400)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x400)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount &&
+              ai_Goods[e->item].batch + ai_arEntries[k].amount &&
           ai_HasMaterials(ch, e, 0)) {
         k = info.perm[i];
-        ai_StartProduction(ch, &ai_Entries[k]);
-        e = &ai_Entries[k];
+        ai_StartProduction(ch, &ai_arEntries[k]);
+        e = &ai_arEntries[k];
         ch->prod = (unsigned short)e->item;
         sprintf(buf, "Produktion von %s starten obwohl Rohstoffe fehlen",
                 ai_Goods[e->item].name);
@@ -2757,33 +2757,33 @@ void ai_EvaluateProductionGraveyard(AICHAR *ch) {
 done:
   ai_SendRemoveEmptyGoods(b);
   ai_PlanSlots(ch, b);
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8) {
       for (k = 0; k < 4; k++) {
-        if (ai_Slots[ai_Entries[i].slot[k]].amount <
-            ai_Goods[ai_Entries[i].item].need[k])
-          ai_Entries[i].flags &= ~8;
+        if (ai_Slots[ai_arEntries[i].slot[k]].amount <
+            ai_Goods[ai_arEntries[i].item].need[k])
+          ai_arEntries[i].flags &= ~8;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 0x400)
-      ai_Entries[i].flags &= ~8;
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 0x400)
+      ai_arEntries[i].flags &= ~8;
   }
   for (i = 0; i < ai_NSlots; i++) {
     if ((ai_Slots[i].flags & 0x400) && (ai_Slots[i].flags & 0x10) &&
         ai_Slots[i].entry >= 0)
-      ai_Entries[ai_Slots[i].entry].flags |= 0x10;
+      ai_arEntries[ai_Slots[i].entry].flags |= 0x10;
   }
   if (ai_Watch.bld == ch->bld) {
     for (j = 0; ai_Watch.nslots < 4; j++) {
-      if (j >= ai_NEntries)
+      if (j >= ai_NEntries_pt7)
         break;
-      ai_Watch.ent[ai_Watch.nslots] = ai_Entries[j];
+      ai_Watch.ent[ai_Watch.nslots] = ai_arEntries[j];
       for (k = 0; k < 4; k++) {
-        if (ai_Entries[j].slot[k] >= 0) {
+        if (ai_arEntries[j].slot[k] >= 0) {
           ai_Watch.slots[ai_Watch.cnt[ai_Watch.nslots] + ai_Watch.nslots * 4] =
-              ai_Slots[ai_Entries[j].slot[k]];
+              ai_Slots[ai_arEntries[j].slot[k]];
           ai_Watch.cnt[ai_Watch.nslots]++;
         }
       }
@@ -2806,10 +2806,10 @@ done:
     ai_Watch.n = info.n2;
   ai_StartBuildingWork(ch);
   info.n1 = 0;
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       info.n1++;
-    if (ai_Entries[i].flags & 0x10)
+    if (ai_arEntries[i].flags & 0x10)
       info.n1++;
   }
   info.n1 = min(info.n1, info.n2);
@@ -2819,20 +2819,20 @@ done:
     info.c = 0;
     info.z2 = 0;
     info.z1 = 0;
-    for (j = 0; j < ai_NEntries; j++) {
-      if (ai_Entries[j].flags & 0x10) {
-        if (ai_Entries[j].flags & 0x400) {
+    for (j = 0; j < ai_NEntries_pt7; j++) {
+      if (ai_arEntries[j].flags & 0x10) {
+        if (ai_arEntries[j].flags & 0x400) {
           info.type = 0x8c;
-          info.e = &ai_Entries[j];
+          info.e = &ai_arEntries[j];
           ai_SendJobOrders(&info.head);
           if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
             ai_Watch.entries[ai_Watch.nentries] = *info.e;
             ai_Watch.nentries++;
           }
         }
-      } else if (ai_Entries[j].flags & 8) {
+      } else if (ai_arEntries[j].flags & 8) {
         info.type = 4;
-        info.e = &ai_Entries[j];
+        info.e = &ai_arEntries[j];
         ai_SendJobOrders(&info.head);
         if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
           ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -2876,13 +2876,13 @@ void ai_EvaluateProductionGypsies(AICHAR *ch) {
       ch->prod = 0;
       ch->flags1b4 |= 0x100;
     } else if (ch->prod != 0) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == ch->prod) {
-          if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-              ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-            ai_Entries[i].flags |= 8;
-            ai_StartProduction(ch, &ai_Entries[i]);
-            ch->prod = (unsigned short)ai_Entries[i].item;
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == ch->prod) {
+          if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+              ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+            ai_arEntries[i].flags |= 8;
+            ai_StartProduction(ch, &ai_arEntries[i]);
+            ch->prod = (unsigned short)ai_arEntries[i].item;
             found = 1;
           }
           break;
@@ -2892,13 +2892,13 @@ void ai_EvaluateProductionGypsies(AICHAR *ch) {
         goto done;
     }
   } else {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (ai_Entries[i].item == ch->prod) {
-        if (ai_Entries[i].capacity >= ai_Goods[ai_Entries[i].item].batch &&
-            ai_HasMaterials(ch, &ai_Entries[i], 1)) {
-          ai_Entries[i].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[i]);
-          ch->prod = (unsigned short)ai_Entries[i].item;
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (ai_arEntries[i].item == ch->prod) {
+        if (ai_arEntries[i].capacity >= ai_Goods[ai_arEntries[i].item].batch &&
+            ai_HasMaterials(ch, &ai_arEntries[i], 1)) {
+          ai_arEntries[i].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[i]);
+          ch->prod = (unsigned short)ai_arEntries[i].item;
           found = 1;
         }
         break;
@@ -2911,14 +2911,14 @@ void ai_EvaluateProductionGypsies(AICHAR *ch) {
   if (ai_Chars[ch->bld->owner].kind == 6 &&
       (id = ai_DrawSettingGood(ch->bld)) != 0) {
     for (i = 0; i < 32; i++) {
-      if (ai_Entries[i].item == id) {
-        if (b->lvl1c >= ai_Entries[i].need1c &&
-            b->lvl1d >= ai_Entries[i].need20) {
-          e = &ai_Entries[i];
-          if (ai_Entries[i].capacity >= ai_Goods[e->item].batch &&
+      if (ai_arEntries[i].item == id) {
+        if (b->lvl1c >= ai_arEntries[i].need1c &&
+            b->lvl1d >= ai_arEntries[i].need20) {
+          e = &ai_arEntries[i];
+          if (ai_arEntries[i].capacity >= ai_Goods[e->item].batch &&
               (x = gm_FindMarketObject(e->item)) != 0 &&
               gm_FreeCapacity(x, e->item, 1000000) >=
-                  ai_Goods[e->item].batch + ai_Entries[i].amount) {
+                  ai_Goods[e->item].batch + ai_arEntries[i].amount) {
             if (!ai_HasMaterials(ch, e, 1)) {
               if (ai_HasMaterials(ch, e, 0)) {
                 ai_StartProduction(ch, e);
@@ -2930,7 +2930,7 @@ void ai_EvaluateProductionGypsies(AICHAR *ch) {
                 goto done;
               }
             } else {
-              ai_Entries[i].flags |= 8;
+              ai_arEntries[i].flags |= 8;
               ai_StartProduction(ch, e);
               ch->prod = (unsigned short)e->item;
               sprintf(buf,
@@ -2956,22 +2956,22 @@ random: /* @original: an unused label (a block boundary in VC6's IL where the se
     info.perm[i - 1] = info.perm[r];
     info.perm[r] = t;
   } while (i < 32);
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x400)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x400)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount &&
+              ai_Goods[e->item].batch + ai_arEntries[k].amount &&
           ai_HasMaterials(ch, e, 1)) {
         k = info.perm[i];
-        ai_Entries[k].flags |= 8;
-        e = &ai_Entries[k];
+        ai_arEntries[k].flags |= 8;
+        e = &ai_arEntries[k];
         ai_StartProduction(ch, e);
         ch->prod = (unsigned short)e->item;
         sprintf(buf, "Produktion von %s starten", ai_Goods[e->item].name);
@@ -2979,22 +2979,22 @@ random: /* @original: an unused label (a block boundary in VC6's IL where the se
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     k = info.perm[i];
-    if (!(ai_Entries[k].flags & 0x400)) {
-      e = &ai_Entries[k];
+    if (!(ai_arEntries[k].flags & 0x400)) {
+      e = &ai_arEntries[k];
       if (((ai_Goods[e->item].type != 0x17 && ai_Goods[e->item].type != '%') ||
-           ai_Entries[k].amount < 5) &&
-          b->lvl1c >= ai_Entries[k].need1c &&
-          b->lvl1d >= ai_Entries[k].need20 &&
-          ai_Entries[k].capacity >= ai_Goods[e->item].batch &&
+           ai_arEntries[k].amount < 5) &&
+          b->lvl1c >= ai_arEntries[k].need1c &&
+          b->lvl1d >= ai_arEntries[k].need20 &&
+          ai_arEntries[k].capacity >= ai_Goods[e->item].batch &&
           (x = gm_FindMarketObject(e->item)) != 0 &&
           gm_FreeCapacity(x, e->item, 1000000) >=
-              ai_Goods[e->item].batch + ai_Entries[k].amount) {
+              ai_Goods[e->item].batch + ai_arEntries[k].amount) {
         if (ai_HasMaterials(ch, e, 0)) {
           k = info.perm[i];
-          ai_StartProduction(ch, &ai_Entries[k]);
-          e = &ai_Entries[k];
+          ai_StartProduction(ch, &ai_arEntries[k]);
+          e = &ai_arEntries[k];
           ch->prod = (unsigned short)e->item;
           sprintf(buf, "Produktion von %s starten obwohl Rohstoffe fehlen",
                   ai_Goods[e->item].name);
@@ -3007,33 +3007,33 @@ random: /* @original: an unused label (a block boundary in VC6's IL where the se
 done:
   ai_SendRemoveEmptyGoods(b);
   ai_PlanSlots(ch, b);
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8) {
       for (k = 0; k < 4; k++) {
-        if (ai_Slots[ai_Entries[i].slot[k]].amount <
-            ai_Goods[ai_Entries[i].item].need[k])
-          ai_Entries[i].flags &= ~8;
+        if (ai_Slots[ai_arEntries[i].slot[k]].amount <
+            ai_Goods[ai_arEntries[i].item].need[k])
+          ai_arEntries[i].flags &= ~8;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 0x400)
-      ai_Entries[i].flags &= ~8;
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 0x400)
+      ai_arEntries[i].flags &= ~8;
   }
   for (i = 0; i < ai_NSlots; i++) {
     if ((ai_Slots[i].flags & 0x400) && (ai_Slots[i].flags & 0x10) &&
         ai_Slots[i].entry >= 0)
-      ai_Entries[ai_Slots[i].entry].flags |= 0x10;
+      ai_arEntries[ai_Slots[i].entry].flags |= 0x10;
   }
   if (ai_Watch.bld == ch->bld) {
     for (j = 0; ai_Watch.nslots < 4; j++) {
-      if (j >= ai_NEntries)
+      if (j >= ai_NEntries_pt7)
         break;
-      ai_Watch.ent[ai_Watch.nslots] = ai_Entries[j];
+      ai_Watch.ent[ai_Watch.nslots] = ai_arEntries[j];
       for (k = 0; k < 4; k++) {
-        if (ai_Entries[j].slot[k] >= 0) {
+        if (ai_arEntries[j].slot[k] >= 0) {
           ai_Watch.slots[ai_Watch.cnt[ai_Watch.nslots] + ai_Watch.nslots * 4] =
-              ai_Slots[ai_Entries[j].slot[k]];
+              ai_Slots[ai_arEntries[j].slot[k]];
           ai_Watch.cnt[ai_Watch.nslots]++;
         }
       }
@@ -3055,10 +3055,10 @@ done:
   if (ai_Watch.bld == ch->bld)
     ai_Watch.n = info.n2;
   info.n1 = 0;
-  for (i = 0; i < ai_NEntries; i++) {
-    if (ai_Entries[i].flags & 8)
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    if (ai_arEntries[i].flags & 8)
       info.n1++;
-    if (ai_Entries[i].flags & 0x10)
+    if (ai_arEntries[i].flags & 0x10)
       info.n1++;
   }
   info.n1 = min(info.n1, info.n2);
@@ -3068,20 +3068,20 @@ done:
     info.c = 0;
     info.z2 = 0;
     info.z1 = 0;
-    for (j = 0; j < ai_NEntries; j++) {
-      if (ai_Entries[j].flags & 0x10) {
-        if (ai_Entries[j].flags & 0x400) {
+    for (j = 0; j < ai_NEntries_pt7; j++) {
+      if (ai_arEntries[j].flags & 0x10) {
+        if (ai_arEntries[j].flags & 0x400) {
           info.type = 0x8c;
-          info.e = &ai_Entries[j];
+          info.e = &ai_arEntries[j];
           ai_SendJobOrders(&info.head);
           if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
             ai_Watch.entries[ai_Watch.nentries] = *info.e;
             ai_Watch.nentries++;
           }
         }
-      } else if (ai_Entries[j].flags & 8) {
+      } else if (ai_arEntries[j].flags & 8) {
         info.type = 4;
-        info.e = &ai_Entries[j];
+        info.e = &ai_arEntries[j];
         ai_SendJobOrders(&info.head);
         if (ai_Watch.bld == ch->bld && ai_Watch.nentries < 4) {
           ai_Watch.entries[ai_Watch.nentries] = *info.e;
@@ -3114,38 +3114,38 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
   char kind;
   int i, j, k, m, found;
 
-  ai_NEntries = 0;
+  ai_NEntries_pt7 = 0;
   for (it = gm_Query(a->list, 1, 5); it; it = gm_QueryNext()) {
-    if (it->count > 1 && ai_NEntries < 32) {
-      ai_Entries[ai_NEntries].item = it->id;
+    if (it->count > 1 && ai_NEntries_pt7 < 32) {
+      ai_arEntries[ai_NEntries_pt7].item = it->id;
       for (i = 0; i < 4; i++)
-        ai_Entries[ai_NEntries].slot[i] = -1;
-      ai_Entries[ai_NEntries].need1c = 0;
-      ai_Entries[ai_NEntries].need20 = 0;
-      ai_Entries[ai_NEntries].cost = -1e10f;
-      ai_Entries[ai_NEntries].pending = 0;
-      ai_Entries[ai_NEntries].amount = 0;
-      ai_Entries[ai_NEntries].capacity = 0;
-      ai_Entries[ai_NEntries].sellAmount = 0;
-      ai_Entries[ai_NEntries].rank = 0x21;
-      ai_Entries[ai_NEntries].flags = 0;
-      ai_NEntries++;
+        ai_arEntries[ai_NEntries_pt7].slot[i] = -1;
+      ai_arEntries[ai_NEntries_pt7].need1c = 0;
+      ai_arEntries[ai_NEntries_pt7].need20 = 0;
+      ai_arEntries[ai_NEntries_pt7].cost = -1e10f;
+      ai_arEntries[ai_NEntries_pt7].pending = 0;
+      ai_arEntries[ai_NEntries_pt7].amount = 0;
+      ai_arEntries[ai_NEntries_pt7].capacity = 0;
+      ai_arEntries[ai_NEntries_pt7].sellAmount = 0;
+      ai_arEntries[ai_NEntries_pt7].rank = 0x21;
+      ai_arEntries[ai_NEntries_pt7].flags = 0;
+      ai_NEntries_pt7++;
     }
   }
   ai_NSlots = 0;
-  for (i = 0; i < ai_NEntries; i++) {
+  for (i = 0; i < ai_NEntries_pt7; i++) {
     for (k = 0; k < 4; k++) {
-      if (ai_Goods[ai_Entries[i].item].in[k]) {
+      if (ai_Goods[ai_arEntries[i].item].in[k]) {
         for (j = 0; j < ai_NSlots; j++) {
-          if (ai_Slots[j].item == ai_Goods[ai_Entries[i].item].in[k]) {
-            ai_Entries[i].slot[k] = j;
+          if (ai_Slots[j].item == ai_Goods[ai_arEntries[i].item].in[k]) {
+            ai_arEntries[i].slot[k] = j;
             break;
           }
         }
-        if (ai_Entries[i].slot[k] == -1) {
+        if (ai_arEntries[i].slot[k] == -1) {
           if (ai_NSlots >= 128)
             return;
-          ai_Slots[ai_NSlots].item = ai_Goods[ai_Entries[i].item].in[k];
+          ai_Slots[ai_NSlots].item = ai_Goods[ai_arEntries[i].item].in[k];
           ai_Slots[ai_NSlots].entry = -1;
           ai_Slots[ai_NSlots].bld = 0;
           ai_Slots[ai_NSlots].cleared10 = 0;
@@ -3153,7 +3153,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
           ai_Slots[ai_NSlots].sellAmount = 0;
           ai_Slots[ai_NSlots].price = -1e10f;
           ai_Slots[ai_NSlots].pending = 0;
-          ai_Entries[i].slot[k] = ai_NSlots;
+          ai_arEntries[i].slot[k] = ai_NSlots;
           ai_Slots[ai_NSlots].amount = 0;
           ai_Slots[ai_NSlots].rank = 0x21;
           ai_Slots[ai_NSlots].flags = 0;
@@ -3172,50 +3172,50 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
                      0x2b0; /* the item is one of the goods marked 0x24 */
       if (is24) {
         ai_Slots[j].flags |= 0x24;
-        for (i = 0; i < ai_NEntries; i++) {
-          if (ai_Entries[i].item == ai_Slots[j].item) {
-            ai_Entries[i].flags |= 0x24;
+        for (i = 0; i < ai_NEntries_pt7; i++) {
+          if (ai_arEntries[i].item == ai_Slots[j].item) {
+            ai_arEntries[i].flags |= 0x24;
             break;
           }
         }
-        if (i >= ai_NEntries) {
-          ai_Entries[ai_NEntries].item = ai_Slots[j].item;
-          memset(ai_Entries[ai_NEntries].slot, 0xff,
-                 sizeof(ai_Entries[ai_NEntries].slot));
-          ai_Entries[ai_NEntries].need1c = 0;
-          ai_Entries[ai_NEntries].need20 = 0;
-          ai_Entries[ai_NEntries].cost = -1e10f;
-          ai_Entries[ai_NEntries].pending = 0;
-          ai_Entries[ai_NEntries].amount = 0;
-          ai_Entries[ai_NEntries].capacity = 0;
-          ai_Entries[ai_NEntries].sellAmount = 0;
-          ai_Entries[ai_NEntries].rank = 0x21;
-          ai_Entries[ai_NEntries].flags = 0x24;
-          ai_NEntries++;
+        if (i >= ai_NEntries_pt7) {
+          ai_arEntries[ai_NEntries_pt7].item = ai_Slots[j].item;
+          memset(ai_arEntries[ai_NEntries_pt7].slot, 0xff,
+                 sizeof(ai_arEntries[ai_NEntries_pt7].slot));
+          ai_arEntries[ai_NEntries_pt7].need1c = 0;
+          ai_arEntries[ai_NEntries_pt7].need20 = 0;
+          ai_arEntries[ai_NEntries_pt7].cost = -1e10f;
+          ai_arEntries[ai_NEntries_pt7].pending = 0;
+          ai_arEntries[ai_NEntries_pt7].amount = 0;
+          ai_arEntries[ai_NEntries_pt7].capacity = 0;
+          ai_arEntries[ai_NEntries_pt7].sellAmount = 0;
+          ai_arEntries[ai_NEntries_pt7].rank = 0x21;
+          ai_arEntries[ai_NEntries_pt7].flags = 0x24;
+          ai_NEntries_pt7++;
         }
       } else if (ai_Slots[j].item == 0x1c1 || ai_Slots[j].item == 0x1c2 ||
                  ai_Slots[j].item == 0x1c3) {
         ai_Slots[j].flags |= 0x204;
-        for (i = 0; i < ai_NEntries; i++) {
-          if (ai_Entries[i].item == ai_Slots[j].item) {
-            ai_Entries[i].flags |= 0x204;
+        for (i = 0; i < ai_NEntries_pt7; i++) {
+          if (ai_arEntries[i].item == ai_Slots[j].item) {
+            ai_arEntries[i].flags |= 0x204;
             break;
           }
         }
-        if (i >= ai_NEntries) {
-          ai_Entries[ai_NEntries].item = ai_Slots[j].item;
-          memset(ai_Entries[ai_NEntries].slot, 0xff,
-                 sizeof(ai_Entries[ai_NEntries].slot));
-          ai_Entries[ai_NEntries].need1c = 0;
-          ai_Entries[ai_NEntries].need20 = 0;
-          ai_Entries[ai_NEntries].cost = -1e10f;
-          ai_Entries[ai_NEntries].pending = 0;
-          ai_Entries[ai_NEntries].amount = 0;
-          ai_Entries[ai_NEntries].capacity = 0;
-          ai_Entries[ai_NEntries].sellAmount = 0;
-          ai_Entries[ai_NEntries].rank = 0x21;
-          ai_Entries[ai_NEntries].flags = 0x204;
-          ai_NEntries++;
+        if (i >= ai_NEntries_pt7) {
+          ai_arEntries[ai_NEntries_pt7].item = ai_Slots[j].item;
+          memset(ai_arEntries[ai_NEntries_pt7].slot, 0xff,
+                 sizeof(ai_arEntries[ai_NEntries_pt7].slot));
+          ai_arEntries[ai_NEntries_pt7].need1c = 0;
+          ai_arEntries[ai_NEntries_pt7].need20 = 0;
+          ai_arEntries[ai_NEntries_pt7].cost = -1e10f;
+          ai_arEntries[ai_NEntries_pt7].pending = 0;
+          ai_arEntries[ai_NEntries_pt7].amount = 0;
+          ai_arEntries[ai_NEntries_pt7].capacity = 0;
+          ai_arEntries[ai_NEntries_pt7].sellAmount = 0;
+          ai_arEntries[ai_NEntries_pt7].rank = 0x21;
+          ai_arEntries[ai_NEntries_pt7].flags = 0x204;
+          ai_NEntries_pt7++;
         }
       }
     }
@@ -3227,45 +3227,45 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
           ai_Slots[j].item == 0x227 || ai_Slots[j].item == 0x293 ||
           ai_Slots[j].item == 0x294 || ai_Slots[j].item == 0x295) {
         ai_Slots[j].flags |= 0x404;
-        for (i = 0; i < ai_NEntries; i++) {
-          if (ai_Entries[i].item == ai_Slots[j].item) {
-            ai_Entries[i].flags |= 0x404;
+        for (i = 0; i < ai_NEntries_pt7; i++) {
+          if (ai_arEntries[i].item == ai_Slots[j].item) {
+            ai_arEntries[i].flags |= 0x404;
             break;
           }
         }
-        if (i >= ai_NEntries) {
-          ai_Entries[ai_NEntries].item = ai_Slots[j].item;
-          memset(ai_Entries[ai_NEntries].slot, 0xff,
-                 sizeof(ai_Entries[ai_NEntries].slot));
-          ai_Entries[ai_NEntries].need1c = 0;
-          ai_Entries[ai_NEntries].need20 = 0;
-          ai_Entries[ai_NEntries].cost = -1e10f;
-          ai_Entries[ai_NEntries].pending = 0;
-          ai_Entries[ai_NEntries].amount = 0;
-          ai_Entries[ai_NEntries].capacity = 0;
-          ai_Entries[ai_NEntries].sellAmount = 0;
-          ai_Entries[ai_NEntries].rank = 0x21;
-          ai_Entries[ai_NEntries].flags = 0x404;
-          ai_NEntries++;
+        if (i >= ai_NEntries_pt7) {
+          ai_arEntries[ai_NEntries_pt7].item = ai_Slots[j].item;
+          memset(ai_arEntries[ai_NEntries_pt7].slot, 0xff,
+                 sizeof(ai_arEntries[ai_NEntries_pt7].slot));
+          ai_arEntries[ai_NEntries_pt7].need1c = 0;
+          ai_arEntries[ai_NEntries_pt7].need20 = 0;
+          ai_arEntries[ai_NEntries_pt7].cost = -1e10f;
+          ai_arEntries[ai_NEntries_pt7].pending = 0;
+          ai_arEntries[ai_NEntries_pt7].amount = 0;
+          ai_arEntries[ai_NEntries_pt7].capacity = 0;
+          ai_arEntries[ai_NEntries_pt7].sellAmount = 0;
+          ai_arEntries[ai_NEntries_pt7].rank = 0x21;
+          ai_arEntries[ai_NEntries_pt7].flags = 0x404;
+          ai_NEntries_pt7++;
         }
       }
     }
   }
   for (j = 0; j < ai_NSlots; j++) {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (ai_Slots[j].item == ai_Entries[i].item) {
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (ai_Slots[j].item == ai_arEntries[i].item) {
         ai_Slots[j].entry = i;
         break;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    o = gm_Query(b->list, 1, 0, ai_Entries[i].item);
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    o = gm_Query(b->list, 1, 0, ai_arEntries[i].item);
     if (!o)
-      ai_Entries[i].amount = 0;
+      ai_arEntries[i].amount = 0;
     else
-      ai_Entries[i].amount = gm_ListAmount(b, o);
-    ai_Entries[i].capacity = gm_FreeCapacity(b, ai_Entries[i].item, 1000000);
+      ai_arEntries[i].amount = gm_ListAmount(b, o);
+    ai_arEntries[i].capacity = gm_FreeCapacity(b, ai_arEntries[i].item, 1000000);
   }
   for (j = 0; j < ai_NSlots; j++) {
     o = gm_Query(b->list, 1, 0, ai_Slots[j].item);
@@ -3294,9 +3294,9 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
           found = 1;
       }
       if (!found) {
-        for (i = 0; i < ai_NEntries; i++) {
-          if (g == ai_Entries[i].item)
-            ai_Entries[i].pending += rec.amount[k];
+        for (i = 0; i < ai_NEntries_pt7; i++) {
+          if (g == ai_arEntries[i].item)
+            ai_arEntries[i].pending += rec.amount[k];
         }
         for (j = 0; j < ai_NSlots; j++) {
           if (g == ai_Slots[j].item)
@@ -3306,9 +3306,9 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
     }
     for (m = 0; m < 3; m++) {
       if (job->out[m]) {
-        for (i = 0; i < ai_NEntries; i++) {
-          if (job->out[m] == ai_Entries[i].item)
-            ai_Entries[i].pending += job->amount[m];
+        for (i = 0; i < ai_NEntries_pt7; i++) {
+          if (job->out[m] == ai_arEntries[i].item)
+            ai_arEntries[i].pending += job->amount[m];
         }
         for (j = 0; j < ai_NSlots; j++) {
           if (job->out[m] == ai_Slots[j].item)
@@ -3349,30 +3349,30 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++)
-    ai_CalcEntryCost(&ai_Entries[i]);
-  for (i = 0; i < ai_NEntries; i++) {
-    for (j = i; j < ai_NEntries; j++) {
-      if (ai_Entries[i].margin < ai_Entries[j].margin) {
-        tmp = ai_Entries[i];
-        ai_Entries[i] = ai_Entries[j];
-        ai_Entries[j] = tmp;
+  for (i = 0; i < ai_NEntries_pt7; i++)
+    ai_CalcEntryCost(&ai_arEntries[i]);
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    for (j = i; j < ai_NEntries_pt7; j++) {
+      if (ai_arEntries[i].margin < ai_arEntries[j].margin) {
+        tmp = ai_arEntries[i];
+        ai_arEntries[i] = ai_arEntries[j];
+        ai_arEntries[j] = tmp;
       }
     }
   }
   for (j = 0; j < ai_NSlots; j++) {
     if (ai_Slots[j].entry != -1) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Slots[j].item == ai_Entries[i].item) {
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_Slots[j].item == ai_arEntries[i].item) {
           ai_Slots[j].flags |= 0x40;
-          ai_Entries[i].flags |= 0x40;
+          ai_arEntries[i].flags |= 0x40;
           ai_Slots[j].entry = i;
         }
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++)
-    ai_Entries[i].rank = i;
+  for (i = 0; i < ai_NEntries_pt7; i++)
+    ai_arEntries[i].rank = i;
 }
 /* 0x486190, the workshop's slot table: the goods of two fixed lists, and what the running jobs bring in and out */
 
@@ -3383,50 +3383,50 @@ void ai_FillSlotTable(AICHAR *ch, AIOBJ *obj) {
   unsigned short id;
   int i, j, k, found;
 
-  for (k = 0; ai_WeaponList[k] != 0; k++) {
+  for (k = 0; ai_WpnList[k] != 0; k++) {
     for (i = 0; i < ai_NSlots; i++) {
-      if (ai_Slots[i].item == ai_WeaponList[k])
+      if (ai_Slots[i].item == ai_WpnList[k])
         break;
     }
     if (i < ai_NSlots)
       continue;
-    ai_Slots[ai_NSlots].item = ai_WeaponList[k];
+    ai_Slots[ai_NSlots].item = ai_WpnList[k];
     ai_Slots[ai_NSlots].entry = -1;
     ai_Slots[ai_NSlots].bld = 0;
     ai_Slots[ai_NSlots].cleared10 = 0;
     ai_Slots[ai_NSlots].make = 0;
     ai_Slots[ai_NSlots].sellAmount = 0;
-    ai_Slots[ai_NSlots].price = gm_GoodsPrice(ai_WeaponList[k], ai_OwnPlayer);
+    ai_Slots[ai_NSlots].price = gm_GoodsPrice(ai_WpnList[k], ai_OwnPlayer);
     ai_Slots[ai_NSlots].pending = 0;
     ai_Slots[ai_NSlots].amount = 0;
     ai_Slots[ai_NSlots].rank = 0x81;
     ai_Slots[ai_NSlots].flags = 0;
-    ai_Slots[ai_NSlots].amount = gm_ListAmountById(obj, ai_WeaponList[k]);
+    ai_Slots[ai_NSlots].amount = gm_ListAmountById(obj, ai_WpnList[k]);
     ai_Slots[ai_NSlots].capacity =
-        gm_FreeCapacity(obj, ai_WeaponList[k], 1000000);
+        gm_FreeCapacity(obj, ai_WpnList[k], 1000000);
     ai_NSlots++;
   }
-  for (k = 0; ai_WeaponList2[k] != 0; k++) {
+  for (k = 0; ai_WpnList2[k] != 0; k++) {
     for (i = 0; i < ai_NSlots; i++) {
-      if (ai_Slots[i].item == ai_WeaponList2[k])
+      if (ai_Slots[i].item == ai_WpnList2[k])
         break;
     }
     if (i < ai_NSlots)
       continue;
-    ai_Slots[ai_NSlots].item = ai_WeaponList2[k];
+    ai_Slots[ai_NSlots].item = ai_WpnList2[k];
     ai_Slots[ai_NSlots].entry = -1;
     ai_Slots[ai_NSlots].bld = 0;
     ai_Slots[ai_NSlots].cleared10 = 0;
     ai_Slots[ai_NSlots].make = 0;
     ai_Slots[ai_NSlots].sellAmount = 0;
-    ai_Slots[ai_NSlots].price = gm_GoodsPrice(ai_WeaponList[k], ai_OwnPlayer);
+    ai_Slots[ai_NSlots].price = gm_GoodsPrice(ai_WpnList[k], ai_OwnPlayer);
     ai_Slots[ai_NSlots].pending = 0;
     ai_Slots[ai_NSlots].amount = 0;
     ai_Slots[ai_NSlots].rank = 0x81;
     ai_Slots[ai_NSlots].flags = 0;
-    ai_Slots[ai_NSlots].amount = gm_ListAmountById(obj, ai_WeaponList2[k]);
+    ai_Slots[ai_NSlots].amount = gm_ListAmountById(obj, ai_WpnList2[k]);
     ai_Slots[ai_NSlots].capacity =
-        gm_FreeCapacity(obj, ai_WeaponList2[k], 1000000);
+        gm_FreeCapacity(obj, ai_WpnList2[k], 1000000);
     ai_NSlots++;
   }
   for (job = he_FindEvent(2, 0, 0xb, 3, ch->bld->id); job;
@@ -3461,11 +3461,11 @@ void ai_FillSlotTable(AICHAR *ch, AIOBJ *obj) {
     }
   }
 }
-/* 0x4864b0, builds the master's two ranked trade offer tables (ai_Slots = what to buy where, ai_Entries = what
+/* 0x4864b0, builds the master's two ranked trade offer tables (ai_Slots = what to buy where, ai_arEntries = what
    the workshop makes / sells, both sorted best first): both counts are cleared first; with f == 0 every shop
    (the buildings 0x47 and their 0x1db store object) contributes the goods its gm_FindGoods record knows, with the
    difference to the item price (gm_ItemPrice) as the ai_Slots sort key; every building of the kind 2 (its 0x2a
-   store object) contributes to both tables, with the margin (goods price - item price) as the ai_Entries sort key;
+   store object) contributes to both tables, with the margin (goods price - item price) as the ai_arEntries sort key;
    the running jobs (he_FindEvent 0xb) add their in goods against the entries' stock (AIENTRY.pending) and the
    slots' pending pieces and their out goods likewise; then each slot's amount = min (its capacity, the entry's
    other-store capacity, budget / 4 / price), each entry's amount = min (amount, the other store's capacity), and
@@ -3485,7 +3485,7 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
   int i, j, k, m, found;
   float price, diff;
 
-  ai_NEntries = 0;
+  ai_NEntries_pt7 = 0;
   ai_NSlots = 0;
   if (f == 0) {
     for (bld = gm_BuildQuery(1, 0, 0x47); bld; bld = gm_BuildNext()) {
@@ -3535,31 +3535,31 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
               price = gm_ItemPrice(it->id, 100);
               diff =
                   gm_GoodsPrice(it->id, (unsigned char)bld->playerSlot) - price;
-              for (i = 0; i < ai_NEntries; i++)
-                if (ai_Entries[i].item == it->id)
+              for (i = 0; i < ai_NEntries_pt7; i++)
+                if (ai_arEntries[i].item == it->id)
                   break;
-              if (i < ai_NEntries && diff < ai_Entries[i].margin)
+              if (i < ai_NEntries_pt7 && diff < ai_arEntries[i].margin)
                 goto next2;
-              if (ai_NEntries < 0x20) {
-                ai_Entries[i].item = it->id;
+              if (ai_NEntries_pt7 < 0x20) {
+                ai_arEntries[i].item = it->id;
                 for (j = 0; j < 4; j++)
-                  ai_Entries[i].slot[j] = -1;
-                ai_Entries[i].margin = diff;
-                ai_Entries[i].bld = bld;
-                ai_Entries[i].store = o2;
-                ai_Entries[i].sellAmount = 0;
-                ai_Entries[i].cost = 0;
-                ai_Entries[i].pending = 0;
-                ai_Entries[i].rank = 0x21;
-                ai_Entries[i].flags = 0x100;
-                ai_Entries[i].amount = gm_ListAmountById(store, it->id);
-                ai_Entries[i].capacity =
+                  ai_arEntries[i].slot[j] = -1;
+                ai_arEntries[i].margin = diff;
+                ai_arEntries[i].bld = bld;
+                ai_arEntries[i].store = o2;
+                ai_arEntries[i].sellAmount = 0;
+                ai_arEntries[i].cost = 0;
+                ai_arEntries[i].pending = 0;
+                ai_arEntries[i].rank = 0x21;
+                ai_arEntries[i].flags = 0x100;
+                ai_arEntries[i].amount = gm_ListAmountById(store, it->id);
+                ai_arEntries[i].capacity =
                     gm_FreeCapacity(store, it->id, 1000000);
-                ai_Entries[i].buyAmount = 0;
-                ai_Entries[i].buyerCapacity =
+                ai_arEntries[i].buyAmount = 0;
+                ai_arEntries[i].buyerCapacity =
                     gm_FreeCapacity(o2, it->id, 1000000);
-                if (i == ai_NEntries)
-                  ai_NEntries++;
+                if (i == ai_NEntries_pt7)
+                  ai_NEntries_pt7++;
                 it2 = gm_Query(o->list, 1, 5);
                 while (it2 && it2 != it)
                   it2 = gm_QueryNext();
@@ -3620,38 +3620,38 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
     bld = &ai_lpBuildings[k];
   } while (k < 256);
   for (i = 0; i < ai_NSlots; i++) {
-    for (j = 0; j < ai_NEntries; j++) {
-      if (ai_Slots[i].item == ai_Entries[j].item)
+    for (j = 0; j < ai_NEntries_pt7; j++) {
+      if (ai_Slots[i].item == ai_arEntries[j].item)
         break;
     }
-    if (j < ai_NEntries)
+    if (j < ai_NEntries_pt7)
       continue;
     p = gm_FindMarketObject(ai_Slots[i].item);
     if (p != 0) {
       price = gm_ItemPrice(ai_Slots[i].item, 100);
       diff = gm_GoodsPrice(ai_Slots[i].item, ai_OwnPlayer) - price;
-      if (ai_NEntries < 0x20) {
-        ai_Entries[ai_NEntries].item = ai_Slots[i].item;
-        ai_Entries[ai_NEntries].slot[0] = -1;
-        ai_Entries[ai_NEntries].slot[1] = -1;
-        ai_Entries[ai_NEntries].slot[2] = -1;
-        ai_Entries[ai_NEntries].slot[3] = -1;
-        ai_Entries[ai_NEntries].bld = ai_MarketBuilding;
-        ai_Entries[ai_NEntries].store = p;
-        ai_Entries[ai_NEntries].sellAmount = 0;
-        ai_Entries[ai_NEntries].cost = 0;
-        ai_Entries[ai_NEntries].margin = diff;
-        ai_Entries[ai_NEntries].pending = 0;
-        ai_Entries[ai_NEntries].rank = 0x21;
-        ai_Entries[ai_NEntries].flags = 0;
-        ai_Entries[ai_NEntries].amount =
+      if (ai_NEntries_pt7 < 0x20) {
+        ai_arEntries[ai_NEntries_pt7].item = ai_Slots[i].item;
+        ai_arEntries[ai_NEntries_pt7].slot[0] = -1;
+        ai_arEntries[ai_NEntries_pt7].slot[1] = -1;
+        ai_arEntries[ai_NEntries_pt7].slot[2] = -1;
+        ai_arEntries[ai_NEntries_pt7].slot[3] = -1;
+        ai_arEntries[ai_NEntries_pt7].bld = ai_MarketBuilding;
+        ai_arEntries[ai_NEntries_pt7].store = p;
+        ai_arEntries[ai_NEntries_pt7].sellAmount = 0;
+        ai_arEntries[ai_NEntries_pt7].cost = 0;
+        ai_arEntries[ai_NEntries_pt7].margin = diff;
+        ai_arEntries[ai_NEntries_pt7].pending = 0;
+        ai_arEntries[ai_NEntries_pt7].rank = 0x21;
+        ai_arEntries[ai_NEntries_pt7].flags = 0;
+        ai_arEntries[ai_NEntries_pt7].amount =
             gm_ListAmountById(store, ai_Slots[i].item);
-        ai_Entries[ai_NEntries].capacity =
+        ai_arEntries[ai_NEntries_pt7].capacity =
             gm_FreeCapacity(store, ai_Slots[i].item, 1000000);
-        ai_Entries[ai_NEntries].buyAmount = 0;
-        ai_Entries[ai_NEntries].buyerCapacity =
+        ai_arEntries[ai_NEntries_pt7].buyAmount = 0;
+        ai_arEntries[ai_NEntries_pt7].buyerCapacity =
             gm_FreeCapacity(p, ai_Slots[i].item, 1000000);
-        ai_NEntries++;
+        ai_NEntries_pt7++;
       }
     } else
       ai_Slots[i].saving = -1000000.0f;
@@ -3669,9 +3669,9 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
               found = 1;
           }
           if (!found) {
-            for (m = 0; m < ai_NEntries; m++) {
-              if (rec.item[i] == ai_Entries[m].item)
-                ai_Entries[m].pending += rec.amount[i];
+            for (m = 0; m < ai_NEntries_pt7; m++) {
+              if (rec.item[i] == ai_arEntries[m].item)
+                ai_arEntries[m].pending += rec.amount[i];
             }
             for (m = 0; m < ai_NSlots; m++) {
               if (rec.item[i] == ai_Slots[m].item)
@@ -3682,9 +3682,9 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
       }
       for (k = 0; k < 3; k++) {
         if (job->out[k]) {
-          for (m = 0; m < ai_NEntries; m++) {
-            if (job->out[k] == ai_Entries[m].item)
-              ai_Entries[m].pending += job->amount[k];
+          for (m = 0; m < ai_NEntries_pt7; m++) {
+            if (job->out[k] == ai_arEntries[m].item)
+              ai_arEntries[m].pending += job->amount[k];
           }
           for (m = 0; m < ai_NSlots; m++) {
             if (job->out[k] == ai_Slots[m].item)
@@ -3695,11 +3695,11 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
     }
   }
   for (i = 0; i < ai_NSlots; i++) {
-    for (j = 0; j < ai_NEntries; j++) {
-      if (ai_Slots[i].item == ai_Entries[j].item) {
-        k = ai_Slots[i].capacity < ai_Entries[j].buyerCapacity
+    for (j = 0; j < ai_NEntries_pt7; j++) {
+      if (ai_Slots[i].item == ai_arEntries[j].item) {
+        k = ai_Slots[i].capacity < ai_arEntries[j].buyerCapacity
                 ? ai_Slots[i].capacity
-                : ai_Entries[j].buyerCapacity;
+                : ai_arEntries[j].buyerCapacity;
         ai_Slots[i].buyAmount = k;
         ai_Slots[i].buyAmount =
             (int)min((float)ai_Slots[i].buyAmount,
@@ -3707,9 +3707,9 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
       }
     }
   }
-  for (j = 0; j < ai_NEntries; j++)
-    ai_Entries[j].buyAmount =
-        min(ai_Entries[j].buyerCapacity, ai_Entries[j].amount);
+  for (j = 0; j < ai_NEntries_pt7; j++)
+    ai_arEntries[j].buyAmount =
+        min(ai_arEntries[j].buyerCapacity, ai_arEntries[j].amount);
   for (i = 0; i < ai_NSlots; i++) {
     for (j = i; j < ai_NSlots; j++) {
       if ((float)ai_Slots[i].buyAmount * ai_Slots[i].saving <
@@ -3720,18 +3720,18 @@ void ai_BuildTradeOffers(AICHAR *ch, AIOBJ *store, int f) {
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++) {
-    for (j = i; j < ai_NEntries; j++) {
-      if ((float)ai_Entries[i].buyAmount * ai_Entries[i].margin <
-          (float)ai_Entries[j].buyAmount * ai_Entries[j].margin) {
-        etmp = ai_Entries[i];
-        ai_Entries[i] = ai_Entries[j];
-        ai_Entries[j] = etmp;
+  for (i = 0; i < ai_NEntries_pt7; i++) {
+    for (j = i; j < ai_NEntries_pt7; j++) {
+      if ((float)ai_arEntries[i].buyAmount * ai_arEntries[i].margin <
+          (float)ai_arEntries[j].buyAmount * ai_arEntries[j].margin) {
+        etmp = ai_arEntries[i];
+        ai_arEntries[i] = ai_arEntries[j];
+        ai_arEntries[j] = etmp;
       }
     }
   }
-  for (i = 0; i < ai_NEntries; i++)
-    ai_Entries[i].rank = i;
+  for (i = 0; i < ai_NEntries_pt7; i++)
+    ai_arEntries[i].rank = i;
   for (i = 0; i < ai_NSlots; i++)
     ai_Slots[i].rank = i;
 }
@@ -3794,7 +3794,7 @@ int ai_HasMaterials(AICHAR *ch, AIENTRY *e, int f) {
             s->item != 0x2b0 && s->item != 0x1c1 && s->item != 0x1c2 &&
             s->item != 0x1c3) {
           if (s->entry != -1) {
-            if (!ai_HasMaterials(ch, &ai_Entries[s->entry], 0))
+            if (!ai_HasMaterials(ch, &ai_arEntries[s->entry], 0))
               return 0;
           } else {
             gm_CollectOffers(s->item);
@@ -3868,21 +3868,21 @@ int ai_StartProduction(AICHAR *ch, AIENTRY *e) {
           s->item == 0x293 || s->item == 0x294 || s->item == 0x295)
         special = 1;
       if (special) {
-        if ((ai_Entries[s->entry].amount + ai_Entries[s->entry].pending) * 4 <
-                ai_Entries[s->entry].capacity &&
+        if ((ai_arEntries[s->entry].amount + ai_arEntries[s->entry].pending) * 4 <
+                ai_arEntries[s->entry].capacity &&
             s->amount + s->pending < ai_Goods[e->item].need[k] * 4)
           s->flags |= 0x10;
       } else if (s->entry != -1) {
-        ai_Entries[s->entry].rank = ai_Entries[s->entry].rank < e->rank
-                                        ? ai_Entries[s->entry].rank
+        ai_arEntries[s->entry].rank = ai_arEntries[s->entry].rank < e->rank
+                                        ? ai_arEntries[s->entry].rank
                                         : e->rank;
-        ai_Entries[s->entry].flags |= 2;
-        if ((ai_Entries[s->entry].amount + ai_Entries[s->entry].pending) * 4 <
-            ai_Entries[s->entry].capacity) {
-          if (ai_Entries[s->entry].capacity >
-              ai_Goods[ai_Entries[s->entry].item].batch)
-            ai_Entries[s->entry].flags |= 8;
-          ai_StartProduction(ch, &ai_Entries[s->entry]);
+        ai_arEntries[s->entry].flags |= 2;
+        if ((ai_arEntries[s->entry].amount + ai_arEntries[s->entry].pending) * 4 <
+            ai_arEntries[s->entry].capacity) {
+          if (ai_arEntries[s->entry].capacity >
+              ai_Goods[ai_arEntries[s->entry].item].batch)
+            ai_arEntries[s->entry].flags |= 8;
+          ai_StartProduction(ch, &ai_arEntries[s->entry]);
         }
       } else if (s->pending + s->amount < ai_Goods[e->item].need[k] * 4) {
         gm_CollectOffers(s->item);
@@ -3920,7 +3920,7 @@ int ai_StartProduction(AICHAR *ch, AIENTRY *e) {
   return 1;
 }
 /* 0x487780, adds the equipment the building's characters need (their object list at 0x178, queried for the
-   prototype kind 0xc, matched against ai_WeaponList / ai_WeaponList2) to the slot table with the mark
+   prototype kind 0xc, matched against ai_WpnList / ai_WpnList2) to the slot table with the mark
    `make` and the flag 2, then reduces the marks until make * price fits the building's limit (0x39) */
 
 void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
@@ -3937,7 +3937,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
       n = ai_NSlots;
       if (it == 0) {
         for (j = 0; j < n; j++) {
-          if (ai_Slots[j].item == ai_WeaponList[0]) {
+          if (ai_Slots[j].item == ai_WpnList[0]) {
             ai_Slots[j].make++;
             ai_Slots[j].flags |= 2;
             break;
@@ -3945,7 +3945,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
         }
       } else {
         found = 0;
-        p = &ai_WeaponList[1];
+        p = &ai_WpnList[1];
         do {
           if (p[-1] == 0 || *p == 0)
             break;
@@ -3963,7 +3963,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
           p++;
         } while (!found);
         if (!found) {
-          p = &ai_WeaponList2[1];
+          p = &ai_WpnList2[1];
           do {
             if (p[-1] == 0 || *p == 0)
               break;
@@ -3987,7 +3987,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
   for (i = 0; i < n; i++) {
     if (ai_Slots[i].make != 0) {
       found = 0;
-      p = ai_WeaponList;
+      p = ai_WpnList;
       do {
         if (*p == 0)
           break;
@@ -3999,7 +3999,7 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
         p++;
       } while (!found);
       if (!found) {
-        p = ai_WeaponList2;
+        p = ai_WpnList2;
         do {
           if (*p == 0)
             break;
@@ -4028,8 +4028,8 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
     }
   }
   sum = 0;
-  for (k = 0; ai_WeaponList[k] != 0; k++) {
-    id = ai_WeaponList[k];
+  for (k = 0; ai_WpnList[k] != 0; k++) {
+    id = ai_WpnList[k];
     for (j = 0; j < ai_NSlots; j++) {
       if (id == ai_Slots[j].item && ai_Slots[j].make != 0) {
         if (ai_Slots[j].make > 0) {
@@ -4043,8 +4043,8 @@ void ai_AddEquipmentNeeds(AICHAR *ch, AIOBJ *obj, int limit) {
       }
     }
   }
-  for (k = 0; ai_WeaponList2[k] != 0; k++) {
-    id = ai_WeaponList2[k];
+  for (k = 0; ai_WpnList2[k] != 0; k++) {
+    id = ai_WpnList2[k];
     for (j = 0; j < ai_NSlots; j++) {
       if (id == ai_Slots[j].item && ai_Slots[j].make != 0) {
         if (ai_Slots[j].make > 0) {
@@ -4402,18 +4402,18 @@ void ai_FreeJobCharacters(AICHAR *ch, int n) {
   for (job = he_FindEvent(2, 0, n, 3, c->bld->id); job; job = he_NextEvent()) {
     found = 0;
     if (n == 4) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == job->u.w.lo && !(ai_Entries[i].flags & 8))
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 8))
           found = 1;
       }
     } else if (n == 8) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == job->u.w.lo && !(ai_Entries[i].flags & 0x10))
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 0x10))
           found = 1;
       }
     } else if (n == 3) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (ai_Entries[i].item == job->u.w.lo && !(ai_Entries[i].flags & 8))
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (ai_arEntries[i].item == job->u.w.lo && !(ai_arEntries[i].flags & 8))
           found = 1;
       }
     }
@@ -4907,7 +4907,7 @@ void ai_MeisterBewaffnen(AICHAR *ch, AIOBJ *b) {
         return;
       found = 0;
       q = &ai_Slots[1];
-      t = &ai_WeaponList[1];
+      t = &ai_WpnList[1];
       while (!found) {
         if (!t[-1] || !t[0])
           break;
@@ -4929,7 +4929,7 @@ void ai_MeisterBewaffnen(AICHAR *ch, AIOBJ *b) {
       }
       if (!found) {
         q = &ai_Slots[1];
-        t = &ai_WeaponList2[1];
+        t = &ai_WpnList2[1];
         while (!found) {
           if (!t[-1] || !t[0])
             break;
@@ -5197,31 +5197,31 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
   }
   if (ai_Time_rec.hour % 2) {
     if (!(ch->flags1b4 & 0x200)) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (!(ai_Entries[i].flags & 6) &&
-            (!(ai_Entries[i].flags & 8) || ai_Entries[i].amount > 3)) {
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (!(ai_arEntries[i].flags & 6) &&
+            (!(ai_arEntries[i].flags & 8) || ai_arEntries[i].amount > 3)) {
           if (ai_Chars[ch->bld->owner].kind == 6) {
             f = ai_SettingFactor(ch->bld);
-            g = gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
-            if (f <= g / gm_ItemPrice(ai_Entries[i].item, 100)) {
-              ai_Entries[i].sellAmount = ai_Entries[i].amount;
-              if (ch == ai_LoggedMaster)
+            g = gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
+            if (f <= g / gm_ItemPrice(ai_arEntries[i].item, 100)) {
+              ai_arEntries[i].sellAmount = ai_arEntries[i].amount;
+              if (ch == ai_MasterLogged)
                 sprintf(buf,
                         "Verkauf von %li Einheiten %s, weil der Preis f\xfcr "
                         "den Boss ok ist",
-                        ai_Entries[i].amount,
-                        ai_Goods[ai_Entries[i].item].name);
+                        ai_arEntries[i].amount,
+                        ai_Goods[ai_arEntries[i].item].name);
             }
           } else {
-            f = gm_ItemPrice(ai_Entries[i].item, 100) /
-                gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
+            f = gm_ItemPrice(ai_arEntries[i].item, 100) /
+                gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
             if (f < 1.0f && util_RandomF() * 1.25f + 0.25 >= f) {
-              ai_Entries[i].sellAmount = ai_Entries[i].amount;
-              if (ch == ai_LoggedMaster)
+              ai_arEntries[i].sellAmount = ai_arEntries[i].amount;
+              if (ch == ai_MasterLogged)
                 sprintf(buf,
                         "Verkauf wegen guter Gewinnspanne von %li Einheiten %s",
-                        ai_Entries[i].sellAmount,
-                        ai_Goods[ai_Entries[i].item].name);
+                        ai_arEntries[i].sellAmount,
+                        ai_Goods[ai_arEntries[i].item].name);
             }
           }
         }
@@ -5229,35 +5229,35 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
       if (ch->budget < 3200 ||
           gm_GetGoodsValue(&ai_Chars[ch->bld->owner]) < 8000) {
         v = min(ch->budget, gm_GetGoodsValue(&ai_Chars[ch->bld->owner]));
-        for (i = 0; v < 32000 && i < ai_NEntries; i++) {
-          if (!(ai_Entries[i].flags & 6)) {
-            k = (int)gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
+        for (i = 0; v < 32000 && i < ai_NEntries_pt7; i++) {
+          if (!(ai_arEntries[i].flags & 6)) {
+            k = (int)gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
             n = 32000 / k;
             if (n < 1)
               n = 1;
-            ai_Entries[i].sellAmount = min(n, ai_Entries[i].amount);
+            ai_arEntries[i].sellAmount = min(n, ai_arEntries[i].amount);
             v += n * k;
-            if (ch == ai_LoggedMaster)
+            if (ch == ai_MasterLogged)
               sprintf(buf, "Notverkauf von %li Einheiten %s",
-                      ai_Entries[i].sellAmount,
-                      ai_Goods[ai_Entries[i].item].name);
+                      ai_arEntries[i].sellAmount,
+                      ai_Goods[ai_arEntries[i].item].name);
           }
         }
       }
-      for (i = 0; i < ai_NEntries; i++) {
-        if (!(ai_Entries[i].flags & 6)) {
-          if (ai_Entries[i].amount >
-              gm_ListStock(b, ai_Entries[i].item) * 3 / 4) {
-            ai_Entries[i].sellAmount = max(5, ai_Entries[i].amount / 4);
-            ai_Entries[i].sellAmount =
-                min(ai_Entries[i].sellAmount, ai_Entries[i].amount);
-            if (ch == ai_LoggedMaster)
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (!(ai_arEntries[i].flags & 6)) {
+          if (ai_arEntries[i].amount >
+              gm_ListStock(b, ai_arEntries[i].item) * 3 / 4) {
+            ai_arEntries[i].sellAmount = max(5, ai_arEntries[i].amount / 4);
+            ai_arEntries[i].sellAmount =
+                min(ai_arEntries[i].sellAmount, ai_arEntries[i].amount);
+            if (ch == ai_MasterLogged)
               sprintf(buf,
                       "Notverkauf von %li Einheiten %s wegen \xfc"
                       "berf\xfc"
                       "lltem Lager",
-                      ai_Entries[i].sellAmount,
-                      ai_Goods[ai_Entries[i].item].name);
+                      ai_arEntries[i].sellAmount,
+                      ai_Goods[ai_arEntries[i].item].name);
           }
         }
       }
@@ -5281,9 +5281,9 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
   }
   kind = ai_BTypesPtr[ch->bld->type].kind;
   if (kind == 13 || kind == 11 || kind == 12) {
-    for (i = 0; i < ai_NEntries; i++) {
-      if (!(ai_Entries[i].flags & 6) &&
-          (o = gm_Query(b->list, 1, 0, ai_Entries[i].item)) != NULL &&
+    for (i = 0; i < ai_NEntries_pt7; i++) {
+      if (!(ai_arEntries[i].flags & 6) &&
+          (o = gm_Query(b->list, 1, 0, ai_arEntries[i].item)) != NULL &&
           o->reserve != 0) {
         v = 0;
         cm_BeginFieldBlock(o, o->objId);
@@ -5445,8 +5445,8 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
           if (!it)
             continue;
           found = 0;
-          for (j = 0; !found && j < ai_NEntries; j++) {
-            if (it == ai_Entries[j].item)
+          for (j = 0; !found && j < ai_NEntries_pt7; j++) {
+            if (it == ai_arEntries[j].item)
               found = 1;
           }
           for (j = 0; !found && j < ai_NSlots; j++) {
@@ -5481,8 +5481,8 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
           if (!it)
             continue;
           found = 0;
-          for (j = 0; !found && j < ai_NEntries; j++) {
-            if (it == ai_Entries[j].item)
+          for (j = 0; !found && j < ai_NEntries_pt7; j++) {
+            if (it == ai_arEntries[j].item)
               found = 1;
           }
           for (j = 0; !found && j < ai_NSlots; j++) {
@@ -5512,24 +5512,24 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
             }
           }
         }
-        for (i = 0; nsell < 3 && i < ai_NEntries; i++) {
+        for (i = 0; nsell < 3 && i < ai_NEntries_pt7; i++) {
           int lim;
-          if (!ai_Entries[i].sellAmount)
+          if (!ai_arEntries[i].sellAmount)
             continue;
-          lim = gm_ListStock(market, ai_Entries[i].item);
-          for (j = 0; ai_Entries[i].sellAmount && j < rec.n; j++) {
-            if (!rec.item[j] || rec.item[j] == ai_Entries[i].item) {
-              v = min(lim, ai_Entries[i].sellAmount);
+          lim = gm_ListStock(market, ai_arEntries[i].item);
+          for (j = 0; ai_arEntries[i].sellAmount && j < rec.n; j++) {
+            if (!rec.item[j] || rec.item[j] == ai_arEntries[i].item) {
+              v = min(lim, ai_arEntries[i].sellAmount);
               sprintf(buf, SELL_FMT, market->objId, b->objId,
-                      ai_Entries[i].item, v, ai_OwnPlayer, 0);
-              cm_SendExSellObject(market->objId, b->objId, ai_Entries[i].item,
+                      ai_arEntries[i].item, v, ai_OwnPlayer, 0);
+              cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                   v, ai_OwnPlayer, 0);
-              msg.u.item[nsell] = ai_Entries[i].item;
+              msg.u.item[nsell] = ai_arEntries[i].item;
               msg.dst[nsell] = ai_MarketBuilding->id;
               nsell++;
-              ai_Entries[i].sellAmount -= v;
+              ai_arEntries[i].sellAmount -= v;
               sold = 1;
-              rec.item[j] = ai_Entries[i].item;
+              rec.item[j] = ai_arEntries[i].item;
             }
           }
         }
@@ -5583,7 +5583,7 @@ int ai_MeisterTrade(AICHAR *ch, AIOBJ *b) {
           }
         }
         if (sold) {
-          if (ch == ai_LoggedMaster) {
+          if (ch == ai_MasterLogged) {
             for (k = 0; k < 3; k++) {
               if (msg.u.item[k])
                 sprintf(buf, "Verkauf von %s", ai_Goods[msg.u.item[k]].name);
@@ -5647,53 +5647,53 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
   }
   if (ai_Time_rec.hour % 2) {
     if (!(ch->flags1b4 & 0x200)) {
-      for (i = 0; i < ai_NEntries; i++) {
-        if (!(ai_Entries[i].flags & 6) &&
-            (!(ai_Entries[i].flags & 8) ||
-             ai_Entries[i].amount > gm_ListStock(b, ai_Entries[i].item) / 3)) {
-          g = gm_ItemPrice(ai_Entries[i].item, 100);
-          f = g / gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (!(ai_arEntries[i].flags & 6) &&
+            (!(ai_arEntries[i].flags & 8) ||
+             ai_arEntries[i].amount > gm_ListStock(b, ai_arEntries[i].item) / 3)) {
+          g = gm_ItemPrice(ai_arEntries[i].item, 100);
+          f = g / gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
           if (f < 1.0f && f <= util_RandomF() * 1.25f) {
-            ai_Entries[i].sellAmount = ai_Entries[i].amount;
-            if (ch == ai_LoggedMaster)
+            ai_arEntries[i].sellAmount = ai_arEntries[i].amount;
+            if (ch == ai_MasterLogged)
               sprintf(
                   buf, "Verkauf wegen guter Gewinnspanne von %li Einheiten %s",
-                  ai_Entries[i].sellAmount, ai_Goods[ai_Entries[i].item].name);
+                  ai_arEntries[i].sellAmount, ai_Goods[ai_arEntries[i].item].name);
           }
         }
       }
       if (ch->budget < 3200 ||
           gm_GetGoodsValue(&ai_Chars[ch->bld->owner]) < 8000) {
         v = min(ch->budget, gm_GetGoodsValue(&ai_Chars[ch->bld->owner]));
-        for (i = 0; v < 32000 && i < ai_NEntries; i++) {
-          if (!(ai_Entries[i].flags & 6)) {
-            k = (int)gm_GoodsPrice(ai_Entries[i].item, ai_OwnPlayer);
+        for (i = 0; v < 32000 && i < ai_NEntries_pt7; i++) {
+          if (!(ai_arEntries[i].flags & 6)) {
+            k = (int)gm_GoodsPrice(ai_arEntries[i].item, ai_OwnPlayer);
             n = 32000 / k;
             if (n < 1)
               n = 1;
-            ai_Entries[i].sellAmount = min(n, ai_Entries[i].amount);
+            ai_arEntries[i].sellAmount = min(n, ai_arEntries[i].amount);
             v += n * k;
-            if (ch == ai_LoggedMaster)
+            if (ch == ai_MasterLogged)
               sprintf(buf, "Notverkauf von %li Einheiten %s",
-                      ai_Entries[i].sellAmount,
-                      ai_Goods[ai_Entries[i].item].name);
+                      ai_arEntries[i].sellAmount,
+                      ai_Goods[ai_arEntries[i].item].name);
           }
         }
       }
-      for (i = 0; i < ai_NEntries; i++) {
-        if (!(ai_Entries[i].flags & 6)) {
-          if (ai_Entries[i].amount >
-              gm_ListStock(b, ai_Entries[i].item) * 3 / 4) {
-            ai_Entries[i].sellAmount = max(5, ai_Entries[i].amount / 4);
-            ai_Entries[i].sellAmount =
-                min(ai_Entries[i].sellAmount, ai_Entries[i].amount);
-            if (ch == ai_LoggedMaster)
+      for (i = 0; i < ai_NEntries_pt7; i++) {
+        if (!(ai_arEntries[i].flags & 6)) {
+          if (ai_arEntries[i].amount >
+              gm_ListStock(b, ai_arEntries[i].item) * 3 / 4) {
+            ai_arEntries[i].sellAmount = max(5, ai_arEntries[i].amount / 4);
+            ai_arEntries[i].sellAmount =
+                min(ai_arEntries[i].sellAmount, ai_arEntries[i].amount);
+            if (ch == ai_MasterLogged)
               sprintf(buf,
                       "Notverkauf von %li Einheiten %s wegen \xfc"
                       "berf\xfc"
                       "lltem Lager",
-                      ai_Entries[i].sellAmount,
-                      ai_Goods[ai_Entries[i].item].name);
+                      ai_arEntries[i].sellAmount,
+                      ai_Goods[ai_arEntries[i].item].name);
           }
         }
       }
@@ -5856,8 +5856,8 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
           if (!it)
             continue;
           found = 0;
-          for (j = 0; !found && j < ai_NEntries; j++) {
-            if (it == ai_Entries[j].item)
+          for (j = 0; !found && j < ai_NEntries_pt7; j++) {
+            if (it == ai_arEntries[j].item)
               found = 1;
           }
           for (j = 0; !found && j < ai_NSlots; j++) {
@@ -5887,25 +5887,25 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
             }
           }
         }
-        for (i = 0; nsell < 3 && i < ai_NEntries; i++) {
-          if (!ai_Entries[i].sellAmount)
+        for (i = 0; nsell < 3 && i < ai_NEntries_pt7; i++) {
+          if (!ai_arEntries[i].sellAmount)
             continue;
-          stock = gm_ListStock(market, ai_Entries[i].item);
-          for (j = 0; ai_Entries[i].sellAmount && j < rec.n; j++) {
-            if (!rec.item[j] || rec.item[j] == ai_Entries[i].item) {
-              n = ai_Entries[i].sellAmount;
+          stock = gm_ListStock(market, ai_arEntries[i].item);
+          for (j = 0; ai_arEntries[i].sellAmount && j < rec.n; j++) {
+            if (!rec.item[j] || rec.item[j] == ai_arEntries[i].item) {
+              n = ai_arEntries[i].sellAmount;
               if (stock < n)
                 n = stock;
               sprintf(buf, SELL_FMT, market->objId, b->objId,
-                      ai_Entries[i].item, n, ai_OwnPlayer, 0);
-              cm_SendExSellObject(market->objId, b->objId, ai_Entries[i].item,
+                      ai_arEntries[i].item, n, ai_OwnPlayer, 0);
+              cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
                                   n, ai_OwnPlayer, 0);
-              msg.u.item[nsell] = ai_Entries[i].item;
+              msg.u.item[nsell] = ai_arEntries[i].item;
               msg.dst[nsell] = ai_MarketBuilding->id;
               nsell++;
-              ai_Entries[i].sellAmount -= n;
+              ai_arEntries[i].sellAmount -= n;
               sold = 1;
-              rec.item[j] = ai_Entries[i].item;
+              rec.item[j] = ai_arEntries[i].item;
             }
           }
         }
@@ -5961,7 +5961,7 @@ int ai_MeisterTradeAllgemein(AICHAR *ch, AIOBJ *b) {
           }
         }
         if (sold) {
-          if (ch == ai_LoggedMaster) {
+          if (ch == ai_MasterLogged) {
             for (k = 0; k < 3; k++) {
               if (msg.u.item[k])
                 sprintf(buf, "Verkauf von %s", ai_Goods[msg.u.item[k]].name);
@@ -6016,7 +6016,7 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
     if (ai_Slots[0].saving <= 0.0f || ai_Slots[0].buyAmount == 0)
         return 0;
     gm_BuildingGoodsList(ch->bld, &stA, 0);
-    for (k = 0; k < ai_NumCarts; k++) {
+    for (k = 0; k < ai_CountCarts; k++) {
         if (nB > 3)
             __asm int 3
         car = ai_Carts[k];
@@ -6113,19 +6113,19 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
                     cm_EndGroup("Fernh\xe4ndler");
                 }
             }
-            for (i = 0; nA < 3 && i < ai_NEntries && ai_Entries[i].margin <= 0.0f; i++) {
-                if (msg.dst[3] == ai_Entries[i].bld->id && ai_Entries[i].buyAmount) {
-                    amt = gm_ListStock(market, ai_Entries[i].item);
+            for (i = 0; nA < 3 && i < ai_NEntries_pt7 && ai_arEntries[i].margin <= 0.0f; i++) {
+                if (msg.dst[3] == ai_arEntries[i].bld->id && ai_arEntries[i].buyAmount) {
+                    amt = gm_ListStock(market, ai_arEntries[i].item);
                     for (m = 0; m < rec.n; m++) {
                         if (!rec.item[m]) {
-                            sprintf(buf, SELL_FMT, market->objId, b->objId, ai_Entries[i].item,
-                                    min(amt, ai_Entries[i].buyAmount), ai_OwnPlayer, 0);
-                            cm_SendExSellObject(market->objId, b->objId, ai_Entries[i].item,
-                                                 min(amt, ai_Entries[i].buyAmount), ai_OwnPlayer, 0);
-                            msg.u.item[nA] = ai_Entries[i].item;
-                            msg.dst[nA] = ai_Entries[i].bld->id;
+                            sprintf(buf, SELL_FMT, market->objId, b->objId, ai_arEntries[i].item,
+                                    min(amt, ai_arEntries[i].buyAmount), ai_OwnPlayer, 0);
+                            cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
+                                                 min(amt, ai_arEntries[i].buyAmount), ai_OwnPlayer, 0);
+                            msg.u.item[nA] = ai_arEntries[i].item;
+                            msg.dst[nA] = ai_arEntries[i].bld->id;
                             nA++;
-                            rec.item[m] = ai_Entries[i].item;
+                            rec.item[m] = ai_arEntries[i].item;
                         }
                     }
                 }
@@ -6169,10 +6169,10 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
 
   nA = 0;
   nB = 0;
-  if (ai_Entries[0].margin <= 0.0f || ai_Entries[0].buyAmount == 0)
+  if (ai_arEntries[0].margin <= 0.0f || ai_arEntries[0].buyAmount == 0)
     return 0;
   gm_BuildingGoodsList(ch->bld, &stA, 0);
-  for (k = 0; k < ai_NumCarts; k++) {
+  for (k = 0; k < ai_CountCarts; k++) {
     car = ai_Carts[k];
     if (car->fill < 0x21) {
       memset(&msg, 0, sizeof(msg));
@@ -6227,31 +6227,31 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
           }
         }
       }
-      amt = gm_ListStock(market, ai_Entries[0].item);
-      sprintf(buf, SELL_FMT, market->objId, b->objId, ai_Entries[0].item,
-              min(amt, ai_Entries[0].buyAmount), ai_OwnPlayer, 0);
-      cm_SendExSellObject(market->objId, b->objId, ai_Entries[0].item,
-                          min(amt, ai_Entries[0].buyAmount), ai_OwnPlayer, 0);
-      msg.u.item[nA] = ai_Entries[0].item;
-      msg.dst[nA] = ai_Entries[0].bld->id;
+      amt = gm_ListStock(market, ai_arEntries[0].item);
+      sprintf(buf, SELL_FMT, market->objId, b->objId, ai_arEntries[0].item,
+              min(amt, ai_arEntries[0].buyAmount), ai_OwnPlayer, 0);
+      cm_SendExSellObject(market->objId, b->objId, ai_arEntries[0].item,
+                          min(amt, ai_arEntries[0].buyAmount), ai_OwnPlayer, 0);
+      msg.u.item[nA] = ai_arEntries[0].item;
+      msg.dst[nA] = ai_arEntries[0].bld->id;
       nA++;
-      rec.item[0] = ai_Entries[0].item;
-      for (i = 1; nA < 3 && i < ai_NEntries && ai_Entries[i].margin <= 0.0f;
+      rec.item[0] = ai_arEntries[0].item;
+      for (i = 1; nA < 3 && i < ai_NEntries_pt7 && ai_arEntries[i].margin <= 0.0f;
            i++) {
-        if (msg.dst[3] == ai_Entries[i].bld->id && ai_Entries[i].buyAmount) {
-          amt = gm_ListStock(market, ai_Entries[i].item);
+        if (msg.dst[3] == ai_arEntries[i].bld->id && ai_arEntries[i].buyAmount) {
+          amt = gm_ListStock(market, ai_arEntries[i].item);
           for (m = 0; m < rec.n; m++) {
             if (!rec.item[m]) {
               sprintf(buf, SELL_FMT, market->objId, b->objId,
-                      ai_Entries[i].item, min(amt, ai_Entries[i].buyAmount),
+                      ai_arEntries[i].item, min(amt, ai_arEntries[i].buyAmount),
                       ai_OwnPlayer, 0);
-              cm_SendExSellObject(market->objId, b->objId, ai_Entries[i].item,
-                                  min(amt, ai_Entries[i].buyAmount),
+              cm_SendExSellObject(market->objId, b->objId, ai_arEntries[i].item,
+                                  min(amt, ai_arEntries[i].buyAmount),
                                   ai_OwnPlayer, 0);
-              msg.u.item[nA] = ai_Entries[i].item;
-              msg.dst[nA] = ai_Entries[i].bld->id;
+              msg.u.item[nA] = ai_arEntries[i].item;
+              msg.dst[nA] = ai_arEntries[i].bld->id;
               nA++;
-              rec.item[m] = ai_Entries[i].item;
+              rec.item[m] = ai_arEntries[i].item;
             }
           }
         }
@@ -6318,16 +6318,16 @@ int ai_TradeMsgCount =
 int ai_TradeMsgOff; /* 0xf86a24, read-only in every source: nonzero suppresses the trade
                                           message and its count (never set in this build) */
 int ai_NSlots;          /* 0xf86a28 */
-int ai_NEntries;        /* 0xf86a2c */
+int ai_NEntries_pt7;        /* 0xf86a2c */
 AISLOT ai_Slots[128];   /* 0xf86a40 */
-AIENTRY ai_Entries[32]; /* 0xf88a40 */
+AIENTRY ai_arEntries[32]; /* 0xf88a40 */
 AIOBJ *ai_Carts[16];    /* 0xf89540, the master's kind- */
-AIUPDATE ai_Update;     /* 0xf89580, the per-frame character update cycle */
-int ai_WeaponList2
+AIUPDATE ai_UpdateInfo;     /* 0xf89580, the per-frame character update cycle */
+int ai_WpnList2
     [10]; /* 0xf8a0a0, goods ids of the second weapon list (0-terminated; ends before */
-AICHAR *ai_LoggedMaster; /* 0xf8a0c8, the master whose decisions are logged */
-int ai_NumCarts;         /* 0xf8a0cc, how many of ai_Carts are set (0 .. 16) */
-int ai_WeaponList
+AICHAR *ai_MasterLogged; /* 0xf8a0c8, the master whose decisions are logged */
+int ai_CountCarts;         /* 0xf8a0cc, how many of ai_Carts are set (0 .. 16) */
+int ai_WpnList
     [10]; /* 0xf8a0e0, goods ids of the first weapon list (0-terminated) */
 AIWATCH
 ai_Watch; /* 0xf895a0, what the watched building's masters did (0xb00 bytes) */

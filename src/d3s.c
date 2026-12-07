@@ -42,8 +42,8 @@ extern int d3s_XR;
 extern int d3s_CL;
 extern int d3s_Area;
 extern unsigned char *d3s_Dst;
-extern D3SMENTRY *d3s_SpanRow;
-extern int d3s_ShadowRadius;
+extern D3SMENTRY *d3s_SpanRow_asu2;
+extern int d3s_ShadowRadVar;
 extern char d3s_Byte;
 extern unsigned short *d3s_Dst16;
 extern int d3s_SpanLen;
@@ -58,25 +58,25 @@ int d3s_ShadowMapSize = 0;     /* 0x633dcc */
 extern int
     d3s_ShadowMapSize; /* 0x633dcc, cells per side of the object shadow map */
 extern const unsigned char d3s_Palette[];
-extern float *d3s_Verts;
-extern float *d3s_UVs;
+extern float *d3s_lpVerts;
+extern float *d3s_lpUVS;
 extern char d3s_Enabled;
 D3SCENT *d3s_Cache = 0; /* 0x633dd0 */
 char
     d3s_LodTexSize; /* 0xfb91d8, 1: the shadow texture size follows the mesh LOD */
 extern unsigned char d3s_ShadowMips;
-extern unsigned int d3s_TexSize;
-unsigned int d3s_MaxTexSize; /* 0xfb91dc */
+extern unsigned int d3s_TextureSizeVar;
+unsigned int d3s_MaxTextureSz; /* 0xfb91dc */
 D3OBJECT *d3s_Lights[4];     /* 0xfb91e0 */
 char d3s_Enabled;            /* 0xfb91f0 */
-float d3s_QuadUV[6];         /* 0xfb9200 */
-float *d3s_UVs;              /* 0xfb9218 */
+float d3s_QuadUVArr[6];         /* 0xfb9200 */
+float *d3s_lpUVS;              /* 0xfb9218 */
 unsigned char
     d3s_ShadowMips;   /* 0xfb921c, mip flag of the cached shadow textures */
-int d3s_NumVerts;     /* 0xfb9220 */
-float d3s_QuadUV2[6]; /* 0xfb9240 */
+int d3s_CntVerts;     /* 0xfb9220 */
+float d3s_QuadUv2Array[6]; /* 0xfb9240 */
 extern D3OBJECT *d3s_Lights[4];    /* 0xfb91e0 */
-extern unsigned int d3s_NumLights; /* 0xfb9264 */
+extern unsigned int d3s_nNumLights; /* 0xfb9264 */
 
 /* float to int with fistp (current rounding mode) */
 __inline void d3s_FtoI(int *dst, float f) {
@@ -176,7 +176,7 @@ __inline void d3s_Span(unsigned int u, int n, unsigned char *dst, int step) {
 
 /* 0x459fb0, steps down the rows of a triangle (rows of w pixels) along the edges d3s_XL / d3s_XR (left /
    right x with slopes d3s_SlopeL / d3s_SlopeR). Fills the byte buffer with the interpolated value (flags & 2) and
-   marks the span (flags & 5: value 0xb for the border when flags & 1 is clear), widening it by d3s_ShadowRadius rows
+   marks the span (flags & 5: value 0xb for the border when flags & 1 is clear), widening it by d3s_ShadowRadVar rows
    and pixels around. */
 void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
   int x0, row, j, t, span, k;
@@ -198,22 +198,22 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
       if ((d3s_SpanLen = (d3s_XR + 0xffff >> 16) - x0) > 0) {
         lastx = x0;
         span = d3s_SpanLen;
-        base = d3s_SpanRow;
+        base = d3s_SpanRow_asu2;
         if (flags & 2)
           d3s_Span(d3s_CL + d3s_MulShr16((x0 << 16) - d3s_XL, d3s_Area),
                    d3s_SpanLen, d3s_Dst + x0, d3s_Area);
         if (marked) {
-          if ((k = d3s_ShadowRadius) > 0) {
+          if ((k = d3s_ShadowRadVar) > 0) {
             d3s_MarkSpan(fill1, min(d3s_SpanLen + k * 2, w - x0),
-                         d3s_SpanRow + max(x0 - k, 0));
+                         d3s_SpanRow_asu2 + max(x0 - k, 0));
             if (top && !drawn) {
-              j = d3s_ShadowRadius;
+              j = d3s_ShadowRadVar;
               if (j > 0) {
                 do {
                   if (row - j + y0 > 0) {
-                    t = d3s_ShadowRadius - j;
+                    t = d3s_ShadowRadVar - j;
                     d3s_MarkSpan(fill1, min(d3s_SpanLen + t * 2, w - x0),
-                                 d3s_SpanRow + (max(x0 - t, 0) - j * w));
+                                 d3s_SpanRow_asu2 + (max(x0 - t, 0) - j * w));
                   }
                   j--;
                 } while (j > 0);
@@ -221,22 +221,22 @@ void d3s_DrawSpans(int rows, int w, unsigned char flags, char top, int y0) {
               drawn = 1;
             }
           }
-          d3s_MarkSpan(fill2, d3s_SpanLen, d3s_SpanRow + x0);
+          d3s_MarkSpan(fill2, d3s_SpanLen, d3s_SpanRow_asu2 + x0);
         }
       }
       d3s_XL += d3s_SlopeL;
       d3s_XR += d3s_SlopeR;
       d3s_CL += d3s_SlopeC;
       d3s_Dst += w;
-      d3s_SpanRow += w;
+      d3s_SpanRow_asu2 += w;
       row++;
     } while (row < rows);
     if (lastx >= 0 && marked) {
-      j = d3s_ShadowRadius;
+      j = d3s_ShadowRadVar;
       if (j > 0) {
         do {
           if (j + rows + y0 <= w) {
-            t = d3s_ShadowRadius - j;
+            t = d3s_ShadowRadVar - j;
             d3s_MarkSpan(fill1, min(span + t * 2, w - lastx),
                          base + (max(lastx - t, 0) + j * w));
           }
@@ -318,8 +318,8 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst,
           d3s_RightEdge(d, e);
           y = minY + 0xffff >> 16;
           d3s_Dst = dst + y * pitch;
-          d3s_SpanRow = base + y * pitch;
-          d3s_ShadowRadius = radius;
+          d3s_SpanRow_asu2 = base + y * pitch;
+          d3s_ShadowRadVar = radius;
           left = d3s_EdgeY[b] < d3s_EdgeY[e];
           /* @original: the top row written out again (minY + 0xffff >> 16) in the left arm and as the first
              DrawSpans argument, not y: a CSE temp then carries those uses and ranks below minY, so y and the
@@ -565,50 +565,50 @@ void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache,
                     int age, char mips, int polys, int mapsize) {
   if (maxsize >= d3d_UsedCard.info.maxw)
     maxsize = d3d_UsedCard.info.maxw;
-  d3s_MaxTexSize = maxsize;
-  d3s_TexSize = size;
+  d3s_MaxTextureSz = maxsize;
+  d3s_TextureSizeVar = size;
   if (size >= maxsize)
-    d3s_TexSize = maxsize;
+    d3s_TextureSizeVar = maxsize;
   d3s_MaxPolys2 = polys;
   d3s_MaxPolys = polys * polys;
   d3s_ShadowMapSize = mapsize;
-  d3s_UVs = mem_Alloc(d3s_MaxPolys * 0x30, "d3s:BuildingPolyBuffer(Shadow)");
+  d3s_lpUVS = mem_Alloc(d3s_MaxPolys * 0x30, "d3s:BuildingPolyBuffer(Shadow)");
   d3s_NumUVs = 0;
-  d3s_Verts =
+  d3s_lpVerts =
       mem_Alloc((d3s_MaxPolys >> 4) * 600, "d3s:BuildingPointBuffer(Shadow)");
   d3s_Enabled = 1;
   d3s_LodTexSize = 1;
-  d3s_NumVerts = 0;
-  d3s_QuadUV[0] = 0.0f;
-  d3s_QuadUV[1] = 1.0f;
-  d3s_QuadUV[2] = 1.0f;
-  d3s_QuadUV[3] = 1.0f;
-  d3s_QuadUV[4] = 0.0f;
-  d3s_QuadUV[5] = 0.0f;
-  d3s_QuadUV2[0] = 1.0f;
-  d3s_QuadUV2[1] = 1.0f;
-  d3s_QuadUV2[2] = 1.0f;
-  d3s_QuadUV2[3] = 0.0f;
-  d3s_QuadUV2[4] = 0.0f;
-  d3s_QuadUV2[5] = 0.0f;
+  d3s_CntVerts = 0;
+  d3s_QuadUVArr[0] = 0.0f;
+  d3s_QuadUVArr[1] = 1.0f;
+  d3s_QuadUVArr[2] = 1.0f;
+  d3s_QuadUVArr[3] = 1.0f;
+  d3s_QuadUVArr[4] = 0.0f;
+  d3s_QuadUVArr[5] = 0.0f;
+  d3s_QuadUv2Array[0] = 1.0f;
+  d3s_QuadUv2Array[1] = 1.0f;
+  d3s_QuadUv2Array[2] = 1.0f;
+  d3s_QuadUv2Array[3] = 0.0f;
+  d3s_QuadUv2Array[4] = 0.0f;
+  d3s_QuadUv2Array[5] = 0.0f;
   d3s_ShadowMips = mips;
   d3s_CacheInit(ncache, age);
-  d3s_NumLights = 0;
+  d3s_nNumLights = 0;
   memset(d3s_Lights, 0, 16);
 }
 /* 0x45aee0, shuts the shadow system down */
 
 void d3_ExitShadows(void) {
-  d3s_MaxTexSize = 0;
-  d3s_TexSize = 0;
+  d3s_MaxTextureSz = 0;
+  d3s_TextureSizeVar = 0;
   d3s_MaxPolys2 = 0;
   d3s_MaxPolys = 0;
   d3s_NumUVs = 0;
-  mem_Free(d3s_UVs);
-  d3s_UVs = 0;
-  d3s_NumVerts = 0;
-  mem_Free(d3s_Verts);
-  d3s_Verts = 0;
+  mem_Free(d3s_lpUVS);
+  d3s_lpUVS = 0;
+  d3s_CntVerts = 0;
+  mem_Free(d3s_lpVerts);
+  d3s_lpVerts = 0;
   d3s_CacheFree();
   if (d3sm_Shadow) {
     d3sm_Destroy(d3sm_Shadow);
@@ -674,8 +674,8 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
         p.y = o.y + 1.0f;
         vp = buf->keys + buf->nkeys;
         vert = vp;
-        pos = d3s_Verts + d3s_NumVerts * 6;
-        uvp = d3s_UVs + d3s_NumUVs * 6;
+        pos = d3s_lpVerts + d3s_CntVerts * 6;
+        uvp = d3s_lpUVS + d3s_NumUVs * 6;
         p.z = (float)z * cz + o.z;
         for (zi = z; zi <= zend; zi += step) {
           for (xi = x, fxc = p.x; xi <= xend; xi += step) {
@@ -687,7 +687,7 @@ char d3s_TerrainShadowMesh(D3FLMAP *g, int *rect, float *uv, D3SURF *buf,
             vp->srcPos = pos;
             pos += 6;
             vp++;
-            d3s_NumVerts++;
+            d3s_CntVerts++;
             buf->nkeys++;
             fxc += cxs;
           }
@@ -773,13 +773,13 @@ const float d3s_Dist[2] = {60.0f, 200.0f}; /* 0x5ebbd8 */
 const unsigned char d3s_Palette[] = {0,    0,    0, 0xff,
                                      0xff, 0xff, 0, 0}; /* 0x5ebbe0, palette */
 
-float *d3s_Verts;           /* 0xfb9258, 6 floats each */
+float *d3s_lpVerts;           /* 0xfb9258, 6 floats each */
 int d3s_NumUVs;             /* 0xfb925c */
-unsigned int d3s_TexSize;   /* 0xfb9260 */
-unsigned int d3s_NumLights; /* 0xfb9264 */
+unsigned int d3s_TextureSizeVar;   /* 0xfb9260 */
+unsigned int d3s_nNumLights; /* 0xfb9264 */
 char d3s_Byte;              /* 0xfb9268 */
-int d3s_ShadowRadius; /* 0xfb926c, rows / pixels the marked span widens around the shadow */
-D3SMENTRY *d3s_SpanRow; /* 0xfb9270, current row of the span buffer */
+int d3s_ShadowRadVar; /* 0xfb926c, rows / pixels the marked span widens around the shadow */
+D3SMENTRY *d3s_SpanRow_asu2; /* 0xfb9270, current row of the span buffer */
 
 /* 0x45b510, a shadow mesh over the map cells in rect */
 char d3s_MeshFromMap(int *rect, int stride, unsigned char *map, float *origin,
@@ -798,9 +798,9 @@ char d3s_MeshFromMap(int *rect, int stride, unsigned char *map, float *origin,
   nz = rect[3] - rect[2];
   p = &buf->tris[buf->ntris];
   v = &buf->keys[buf->nkeys];
-  pos = &d3s_Verts[d3s_NumVerts * 6];
+  pos = &d3s_lpVerts[d3s_CntVerts * 6];
   row = v;
-  t = &d3s_UVs[d3s_NumUVs * 6];
+  t = &d3s_lpUVS[d3s_NumUVs * 6];
   add = d3d_ZEnabled ? 2.0f : 1.0f;
   o.x = x0 * cell[0] + origin[0];
   o.y = add + origin[1];
@@ -815,7 +815,7 @@ char d3s_MeshFromMap(int *rect, int stride, unsigned char *map, float *origin,
       v->srcPos = pos;
       pos += 6;
       v++;
-      d3s_NumVerts++;
+      d3s_CntVerts++;
       buf->nkeys++;
       x += cell[0];
     }
@@ -951,9 +951,9 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
   } else if (buf->ntris < d3s_MaxPolys * 2 - 2) {
     p = &buf->tris[buf->ntris];
     v = &buf->keys[buf->nkeys];
-    pos = &d3s_Verts[d3s_NumVerts * 6];
+    pos = &d3s_lpVerts[d3s_CntVerts * 6];
     p->v[0] = v;
-    p->uv = d3s_QuadUV;
+    p->uv = d3s_QuadUVArr;
     p->v[2] = v + 2;
     p->tex = tex;
     p->v[1] = v + 1;
@@ -961,7 +961,7 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
     p->v[1] = v + 3;
     p->v[2] = v + 2;
     p->v[0] = v + 1;
-    p->uv = d3s_QuadUV2;
+    p->uv = d3s_QuadUv2Array;
     p->tex = tex;
     buf->ntris += 2;
     v->srcPos = pos;
@@ -996,7 +996,7 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
     v->specular = col.d;
     buf->nkeys += 4;
     ok = 1;
-    d3s_NumVerts += 4;
+    d3s_CntVerts += 4;
   }
   return ok;
 }
@@ -1219,7 +1219,7 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
   char redo;
   unsigned char mh;
 
-  if (!d3s_TexSize || obj->type >= 5 || !(obj->objectFlags & 4) ||
+  if (!d3s_TextureSizeVar || obj->type >= 5 || !(obj->objectFlags & 4) ||
       !obj->material || !(light->objectFlags & 4) ||
       d3s_Object->material->surf[0].ntris >= d3s_MaxPolys * 2 - 2 ||
       light->lightParams.y == 0.0)
@@ -1254,12 +1254,12 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
       if (slot->tex && !slot->tex->surf)
         tex_Reload(slot->tex, 0);
     } else {
-      size = d3s_TexSize;
+      size = d3s_TextureSizeVar;
       if (obj->info->mesh && d3s_LodTexSize) {
         dist = obj->info->mesh->diagonal;
         for (n = 0; n < 2 && !(dist < d3s_Dist[n]); n++)
           size *= 2;
-        size = min(size, d3s_MaxTexSize);
+        size = min(size, d3s_MaxTextureSz);
       }
       slot->tex = d3s_CacheTexture(slot, d3s_ShadowMips, size, d3_FrameCount,
                                    &slot->cache);
@@ -1310,13 +1310,13 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
 
 char d3s_LightCB(D3OBJECT *obj, void *ctx) {
   if (obj->objectFlags & 4)
-    d3s_Lights[d3s_NumLights++] = obj;
-  return d3s_NumLights < 4;
+    d3s_Lights[d3s_nNumLights++] = obj;
+  return d3s_nNumLights < 4;
 }
 /* 0x45c9f0, collects the shadow casting lights into d3s_Lights */
 
 void d3s_CollectLights(void) {
-  d3s_NumLights = 0;
+  d3s_nNumLights = 0;
   d3_ForEachObject(d3_DefaultScene, 0, 0x10, d3s_LightCB, 0);
 }
 /* 0x45ca20, updates obj's shadow slots against every collected light (d3s_Lights), when obj's
@@ -1326,7 +1326,7 @@ void d3s_UpdateObject(D3OBJECT *obj) {
   unsigned int i;
 
   if (obj->objectFlags & 4) {
-    for (i = 0; i < d3s_NumLights; i++)
+    for (i = 0; i < d3s_nNumLights; i++)
       d3s_Update(obj, d3s_Lights[i], d3_Terrain);
   }
 }
@@ -1348,7 +1348,7 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
   obj->flags &= ~2;
   if (!(obj->stateFlags & 0x80))
     d3_UpdateWorldMatrix(obj, obj->state & 0x80 ? 0 : d3_Camera, 0);
-  for (i = 0; i < d3s_NumLights; i++) {
+  for (i = 0; i < d3s_nNumLights; i++) {
     info = obj->info;
     light = d3s_Lights[i];
     if (!info)

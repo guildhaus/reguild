@@ -22,14 +22,14 @@ struct VFSDIR;
 #define tex_Release d3h_tex_Release
 #define tex_SetHiColor d3h_tex_Unk4611b0
 #define tex_Unload d3h_tex_Unk461140
-#define d3_Textures d3h_Textures
+#define tst_Textures d3h_Textures
 #include "d3.h"
 #undef tex_Load
 #undef tex_Reload
 #undef tex_Release
 #undef tex_SetHiColor
 #undef tex_Unload
-#undef d3_Textures
+#undef tst_Textures
 #include "ts_texture.h"
 #include "tex_alias.h"
 #include "d3_d3d.h"
@@ -77,20 +77,20 @@ struct TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
 extern int ts_ReloadDone;
 extern int ts_UnreadBss;
 extern TSCACHE *ts_Cache;
-extern TSTEXTURE *d3_Textures;
-extern unsigned int ts_MaxHiCol;
-extern unsigned int ts_CacheUsed;
+extern TSTEXTURE *tst_Textures;
+extern unsigned int ts_MaxHiCol_val;
+extern unsigned int ts_CacheUsed_val;
 extern unsigned int ts_CacheSize;
 extern unsigned int d3_TexCount;
-extern float ts_ScrollU[0x20];
+extern float ts_ScrollUTbl[0x20];
 extern float ts_ScrollV[0x20];
 extern int ts_NextGroup;
-extern TSHICOL *ts_HiCol;
-extern int ts_TexUsed;
-extern unsigned long ts_LastTime;
+extern TSHICOL *ts_HighColour;
+extern int ts_TexUsedVar;
+extern unsigned long ts_LastClock;
 extern unsigned int ts_HiColCount;
-extern int ts_CacheReset;
-extern void *ts_Palette;
+extern int ts_iCacheReset;
+extern void *tst_Pal;
 extern int ts_Mips;
 
 /* dcp unit split: the definitions of ts_texture the functions of tex_alias use */
@@ -115,13 +115,13 @@ TSTEXTURE *tex_CreateAlias(TSTEXTURE *src, TSFLAGS flags, char group) {
     if (src->alias)
       a->mask = src->mask;
     else
-      a->mask = src - d3_Textures;
-    ts_TexUsed++;
+      a->mask = src - tst_Textures;
+    ts_TexUsedVar++;
     if (a->group != -1 && a->frames > 0 && group) {
       a->group = ts_NextGroup;
       for (i = 0; i < d3_TexCount; i++) {
-        if (d3_Textures[i].refs > 0 && d3_Textures[i].group == src->group)
-          tex_CreateAlias(&d3_Textures[i], flags, 0);
+        if (tst_Textures[i].refs > 0 && tst_Textures[i].group == src->group)
+          tex_CreateAlias(&tst_Textures[i], flags, 0);
       }
       ts_NextGroup++;
     }
@@ -143,8 +143,8 @@ TSTEXTURE *tex_ReleaseAlias(TSTEXTURE *tex, char group) {
     tex->src = 0;
     if (tex->group != -1 && tex->frames > 0 && group) {
       for (i = 0; i < d3_TexCount; i++) {
-        if (d3_Textures[i].refs > 0 && d3_Textures[i].group == tex->group)
-          tex_ReleaseAlias(&d3_Textures[i], 0);
+        if (tst_Textures[i].refs > 0 && tst_Textures[i].group == tex->group)
+          tex_ReleaseAlias(&tst_Textures[i], 0);
       }
     }
     tex_Release(tex);

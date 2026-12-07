@@ -3,7 +3,7 @@
    0x531670, main.c's program level code. Names are ours.
    Open: the start and the end rest on the .data order only.
    Open: head: d2.h is included (the d2 records through the SV* views with their
-   byte offsets and sv_D2Objs = d2_Objs as D2OBJ *), with gfx.h, cm.h, rt.h, lc.h (the ai_ panels), anm.h, f3snd.h, sblib.h, menu.h (the option / save screens,
+   byte offsets and sv_D2Objs = d2_Objs_ptr as D2OBJ *), with gfx.h, cm.h, rt.h, lc.h (the ai_ panels), anm.h, f3snd.h, sblib.h, menu.h (the option / save screens,
    the wind update), sv_t.h and mission.h.
    Calls whose argument count differs from the definition (read the original's pushes): sb_PlaySample (sblib.h:
    6 calls to re-grade).
@@ -54,7 +54,7 @@ extern int hst_KeyNext;
 
 extern GAPDATA full_data_623240[];
 extern int ai_PermsDirty;
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 
 extern GAPDATA full_data_602568[];
 extern char cm_ChatLog[2048];
@@ -69,7 +69,7 @@ struct
 extern int di_Absolute, di_MinX, di_MinY, di_MaxX,
     di_MaxY; /* 0x5f3240, 0x6310b0, 0x6310b4, 0x5f3238, 0x5f323c (di_input.c) */
 /* clang-format off */
-#define sv_D2Objs d2_Objs  /* 0xf8f080, the typed view d2.h gives it (D2OBJ *) */
+#define sv_D2Objs d2_Objs_ptr  /* 0xf8f080, the typed view d2.h gives it (D2OBJ *) */
 /* clang-format on */
 
 extern struct D2SURF *sv_GroundplanSurf,
@@ -164,8 +164,8 @@ void sv_ResetScreenClip(void) {
   di_Absolute = 1;
   di_MinX = 0;
   di_MinY = 0;
-  di_MaxX = d2_ScreenW - 8;
-  di_MaxY = (int)d2_ScreenH;
+  di_MaxX = d2_ScreenWidth - 8;
+  di_MaxY = (int)d2_ScreenHVar;
 }
 /* 0x520f90, checks that the object o has room for n slots (+0x194); otherwise a message box with the text 0x74 (n); 1 when ok */
 
@@ -269,7 +269,7 @@ int sv_MessageBox(intptr_t text, unsigned flags) {
   if (win->nobjs > 0) {
     do {
       k = win->objs[i];
-      if (d2_Objs[k].type != 0x40) {
+      if (d2_Objs_ptr[k].type != 0x40) {
         d2_RadioAdd(idx, k);
         win = d2_LastWindowPtr;
       }
@@ -288,9 +288,9 @@ int sv_MessageBox(intptr_t text, unsigned flags) {
     if (flags & 0x40)
       d2_RaiseViewWindows(form);
     if (d2_ClickedId == 0 && d2_HitWindow == scene) {
-      ret = d2_Radios[idx].sel + 1;
+      ret = d2_arRadios[idx].sel + 1;
       sv_PopRequest = 1;
-    } else if ((d2_ClickedId == 1 && d2_HitWindow == scene) || kb_Last == 1) {
+    } else if ((d2_ClickedId == 1 && d2_HitWindow == scene) || dii_Last == 1) {
       ret = 0;
       sv_PopRequest = 1;
     }
@@ -337,7 +337,7 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
   i = 0;
   while (i < win->nobjs) {
     k = win->objs[i];
-    if (d2_Objs[k].type != 0x40) {
+    if (d2_Objs_ptr[k].type != 0x40) {
       d2_RadioAdd(idx, k);
       win = d2_LastWindowPtr;
     }
@@ -354,13 +354,13 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
     if (d2_ClickedId != 0) {
-      if (d2_ClickedId == 1 || kb_Last == 1) {
+      if (d2_ClickedId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
       }
     } else {
       sv_PopRequest = 1;
-      ret = d2_Radios[idx].sel + 1;
+      ret = d2_arRadios[idx].sel + 1;
     }
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -408,7 +408,7 @@ int sv_MessageBoxYesNo(intptr_t text, unsigned flags) {
   win = d2_LastWindowPtr;
   while (i < win->nobjs) {
     w = win->objs[i];
-    if (d2_Objs[w].type != 0x40) {
+    if (d2_Objs_ptr[w].type != 0x40) {
       d2_RadioAdd(idx, w);
       win = d2_LastWindowPtr;
     }
@@ -564,7 +564,7 @@ void sv_SceneLoadProgress(int kind, int cur, int total) {
     d2_CutsceneActive = 1;
     sv_LoadFrame = 0;
     h = d2_OpenSlider((int)(d3_ViewW * 0.5f + d3_ViewX - 205.0f),
-                      d2_ScreenH - 0x40, 0x190, 0, 0x190, 0x83, 0x42);
+                      d2_ScreenHVar - 0x40, 0x190, 0, 0x190, 0x83, 0x42);
     sv_LoadSlider = h;
     d2_SetObjValue(h, 0, 0x190, 0);
     d2_BlitPart(0, 0, d2_BackSurf->w, d2_BackSurf->h, d2_ScreenSurf, 0, 0,
@@ -617,8 +617,8 @@ void sv_BuildScreenLayout(int s) {
   D2SURF desc;
   int *q;
 
-  d2_SetClipRect(0, 0, (int)d2_ScreenW, (int)d2_ScreenH);
-  sv_AdvanceHit = d2_AddHitRect(d2_ScreenW - 0x50, 0x11, 0x30, 0x30, 0);
+  d2_SetClipRect(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar);
+  sv_AdvanceHit = d2_AddHitRect(d2_ScreenWidth - 0x50, 0x11, 0x30, 0x30, 0);
   sv_BarWindow = d2_CreateWindow(4, 10, 0x288, 0x30, 0);
   d2_PlaceWindowScaled(sv_BarWindow, 1);
   if (sv_ViewShape != 0) {
@@ -642,18 +642,18 @@ void sv_BuildScreenLayout(int s) {
   q = sv_GroundplanButtons;
   for (i = 0xf; i != 0; i--)
     *q++ = -1;
-  d2_DirtyRect.right = sv_ViewRectRight;
-  d2_DirtyRect.left = sv_ViewRectLeft;
-  d2_DirtyRect.top = sv_ViewRectTop;
+  d2_rRectDirty.right = sv_ViewRectRight;
+  d2_rRectDirty.left = sv_ViewRectLeft;
+  d2_rRectDirty.top = sv_ViewRectTop;
   memset(&desc, 0, sizeof(desc));
   sv_PanelPic = s;
-  d2_DirtyRect.bottom = sv_ViewRectBottom;
+  d2_rRectDirty.bottom = sv_ViewRectBottom;
   desc.w = 0x68;
   desc.h = 0x6e;
   sv_GroundplanView = d2_MakeSurface(&desc, 3);
   d2_ClearSurface(sv_GroundplanView);
   sv_BarToggle = d2_CreatePicObj(0x286, 0x23c, 0x544);
-  d2_Objs[sv_BarToggle].interactive = 1;
+  d2_Objs_ptr[sv_BarToggle].interactive = 1;
   d2_EnableObject(sv_BarToggle, 0);
 }
 /* 0x522040, the image number of the panel for the player's group (0x6f3668, or when 0: the kind number 0x504ad0 of the first player character): 0x534 (1, 2, 10), 0x538 (3, 4), 0x53c (0xb, 0xc, 6), 0x540 (5, 7, 8, 9); 0x534 else */
@@ -694,7 +694,7 @@ int sv_PanelImage(void) {
 }
 /* 0x522100, enables (n != 0) or disables (n == 0) the panel widgets: sv_PanelEnabled = n, the building panel
    view (sv_PanelForm, twice, around the event bar via he_SetBarEnabled), the player bar's buttons and its window
-   object (d2_Wins[sv_BarWindow].parent), the toggle button (off, never on), the city panel's icons and money
+   object (d2_WinsTbl[sv_BarWindow].parent), the toggle button (off, never on), the city panel's icons and money
    text, and the 0x10 groundplan buttons. */
 void sv_SetPanelEnabled(int n) {
   int *q;
@@ -730,7 +730,7 @@ void sv_SetPanelEnabled(int n) {
   if (sv_PanelMoneyText != -1)
     d2_EnableObject(sv_PanelMoneyText, n);
   if (sv_BarWindow != -1)
-    d2_EnableObject(d2_Wins[sv_BarWindow].parent, n);
+    d2_EnableObject(d2_WinsTbl[sv_BarWindow].parent, n);
   q = sv_GroundplanButtons;
   do {
     if (*q != -1)
@@ -832,7 +832,7 @@ void sv_DestroyScreen(void) {
   sv_PanelRebuild = 1;
 }
 
-/* 0x479150, with d2.h's prototype (the 9 pushes of 0x522b38 agree: push 1, d2_ScreenSurf, 0x5b, d2_ScreenW - 0x6e, view, h, w, 0, 0) */
+/* 0x479150, with d2.h's prototype (the 9 pushes of 0x522b38 agree: push 1, d2_ScreenSurf, 0x5b, d2_ScreenWidth - 0x6e, view, h, w, 0, 0) */
 extern int sv_ResearchClass, sv_ScreenDirty; /* 0x6f233c, 0x6f2358 */
 int sprintf(char *buf, const char *fmt, ...); /* 0x5de652 */
 struct D2SURF;
@@ -872,47 +872,47 @@ void sv_LoadGroundplan(void) {
     sv_GroundplanSurf = 0;
   }
   bt = &ai_BTypesPtr[b->type];
-  sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_GfxDir, bt->name);
+  sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_szGfxDir, bt->name);
   sv_GroundplanSurf = d2_LoadBmpSurface(name);
   if (sv_GroundplanSurf == 0) {
     cls = gm_BuildingClass(b->type);
     if (cls == 1) {
       if (bt->kind == 0x16)
-        sprintf(name, "%sbmp\\groundplans\\riss_wirtshaus.bmp", d2_GfxDir);
+        sprintf(name, "%sbmp\\groundplans\\riss_wirtshaus.bmp", d2_szGfxDir);
       else if (bt->kind == 0x0e)
-        sprintf(name, "%sbmp\\groundplans\\riss_parfuemerie.bmp", d2_GfxDir);
+        sprintf(name, "%sbmp\\groundplans\\riss_parfuemerie.bmp", d2_szGfxDir);
       else if (bt->kind == 8)
-        sprintf(name, "%sbmp\\groundplans\\riss_tinkturei.bmp", d2_GfxDir);
+        sprintf(name, "%sbmp\\groundplans\\riss_tinkturei.bmp", d2_szGfxDir);
       else {
-        sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_GfxDir, bt->name);
+        sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_szGfxDir, bt->name);
         sv_GroundplanSurf = d2_LoadBmpSurface(name);
         if (sv_GroundplanSurf != 0)
           goto loaded;
         sprintf(name, "%sbmp\\groundplans\\riss_handwerksbetrieb.bmp",
-                d2_GfxDir);
+                d2_szGfxDir);
       }
     } else if (cls == 3) {
       if (bt->kind == 0x0f)
-        sprintf(name, "%sbmp\\groundplans\\riss_rathaus.bmp", d2_GfxDir);
+        sprintf(name, "%sbmp\\groundplans\\riss_rathaus.bmp", d2_szGfxDir);
       else if (bt->kind == 1)
         sprintf(name, "%sbmp\\groundplans\\Riss_Arbeiterunterkunft.bmp",
-                d2_GfxDir);
+                d2_szGfxDir);
     } else if (cls == 5)
-      sprintf(name, "%sbmp\\groundplans\\riss_zunfthaus.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_zunfthaus.bmp", d2_szGfxDir);
     else if (bt->kind == 5)
-      sprintf(name, "%sbmp\\groundplans\\riss_geldleihe.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_geldleihe.bmp", d2_szGfxDir);
     else if (bt->kind == 9)
-      sprintf(name, "%sbmp\\groundplans\\riss_lagerhaus.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_lagerhaus.bmp", d2_szGfxDir);
     else if (bt->kind == 7)
-      sprintf(name, "%sbmp\\groundplans\\riss_kirche.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_kirche.bmp", d2_szGfxDir);
     else if (bt->kind == 0x13)
-      sprintf(name, "%sbmp\\groundplans\\riss_stadtwache.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_stadtwache.bmp", d2_szGfxDir);
     else {
-      sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_GfxDir, bt->name);
+      sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_szGfxDir, bt->name);
       sv_GroundplanSurf = d2_LoadBmpSurface(name);
       if (sv_GroundplanSurf != 0)
         goto loaded;
-      sprintf(name, "%sbmp\\groundplans\\riss_handwerksbetrieb.bmp", d2_GfxDir);
+      sprintf(name, "%sbmp\\groundplans\\riss_handwerksbetrieb.bmp", d2_szGfxDir);
     }
     if (sv_GroundplanSurf == 0) {
       sv_GroundplanSurf = d2_LoadBmpSurface(name);
@@ -976,7 +976,7 @@ loaded:
       }
       if (obj != 0 && (pic = gm_GoodPicture(obj)) != -1) {
         sv_GroundplanButtons[n] =
-            d2_CreatePicObj(d2_ScreenW + x - 0x7e, y + 0x4c, pic);
+            d2_CreatePicObj(d2_ScreenWidth + x - 0x7e, y + 0x4c, pic);
         n++;
       }
     }
@@ -1028,15 +1028,15 @@ void sv_UpdateGroundplan(unsigned flags) {
     if (pic == -1)
       pic = d2_FindPic("_STADTWAPPEN_BERLIN");
     shape = d2_GetPic(pic); /* sets d2_PicShift */
-    d2_DrawShape(d2_ScreenW - 0x6e, 0x5b, d2_ScreenSurf, shape,
+    d2_DrawShape(d2_ScreenWidth - 0x6e, 0x5b, d2_ScreenSurf, shape,
                  d2_PicShift + 1);
   } else {
     if (sv_GroundplanView != 0)
       d2_BlitPartMode(0, 0, sv_GroundplanView->w, sv_GroundplanView->h,
-                      sv_GroundplanView, d2_ScreenW - 0x6e, 0x5b, d2_ScreenSurf,
+                      sv_GroundplanView, d2_ScreenWidth - 0x6e, 0x5b, d2_ScreenSurf,
                       1);
     if (flags & 0x2000) {
-      x = dm_L.x - d2_ScreenW + 0x72;
+      x = dm_L.x - d2_ScreenWidth + 0x72;
       y = dm_L.y - 0x59;
       if (sv_GroundplanSurf != 0 && x >= 0 && x < sv_GroundplanSurf->w &&
           y >= 0 && y < sv_GroundplanSurf->h) {
@@ -1215,75 +1215,75 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     }
     sv_ButtonFamilyTree =
         d2_WinOpenPic(0x10, 8, ai_Chars[ai_PlayerId].ref54, sv_BarWindow);
-    d2_Objs[sv_ButtonFamilyTree].style = 0x43;
-    d2_Objs[sv_ButtonFamilyTree].interactive = 1;
+    d2_Objs_ptr[sv_ButtonFamilyTree].style = 0x43;
+    d2_Objs_ptr[sv_ButtonFamilyTree].interactive = 1;
     sv_ButtonCompare = d2_WinOpenPic(0x23a, 0xd, 0x522, sv_BarWindow);
-    d2_Objs[sv_ButtonCompare].style = 0x43;
-    d2_Objs[sv_ButtonCompare].interactive = 1;
+    d2_Objs_ptr[sv_ButtonCompare].style = 0x43;
+    d2_Objs_ptr[sv_ButtonCompare].interactive = 1;
     sv_ButtonPrivileges =
         d2_CreateWinText(0x39, 0xd, ch_EmptyName, sv_BarWindow);
-    d2_Objs[sv_ButtonPrivileges].style = 0x43;
-    d2_Objs[sv_ButtonPrivileges].interactive = 1;
-    d2_Objs[sv_ButtonPrivileges].font = 0x55;
+    d2_Objs_ptr[sv_ButtonPrivileges].style = 0x43;
+    d2_Objs_ptr[sv_ButtonPrivileges].interactive = 1;
+    d2_Objs_ptr[sv_ButtonPrivileges].font = 0x55;
     sv_ButtonPlayerStats =
-        d2_CreatePicObj(d2_ScreenW - 0x8d, d2_ScreenH - 0x73, 0x583);
-    d2_Objs[sv_ButtonPlayerStats].style = 0x43;
-    d2_Objs[sv_ButtonPlayerStats].interactive = 1;
+        d2_CreatePicObj(d2_ScreenWidth - 0x8d, d2_ScreenHVar - 0x73, 0x583);
+    d2_Objs_ptr[sv_ButtonPlayerStats].style = 0x43;
+    d2_Objs_ptr[sv_ButtonPlayerStats].interactive = 1;
     sv_ButtonMessages =
-        d2_CreatePicObj(d2_ScreenW - 0x57, d2_ScreenH - 0x4f, 0x7d9);
-    d2_Objs[sv_ButtonMessages].style = 3;
-    d2_Objs[sv_ButtonMessages].interactive = 1;
+        d2_CreatePicObj(d2_ScreenWidth - 0x57, d2_ScreenHVar - 0x4f, 0x7d9);
+    d2_Objs_ptr[sv_ButtonMessages].style = 3;
+    d2_Objs_ptr[sv_ButtonMessages].interactive = 1;
     sv_ButtonInventory =
-        d2_CreatePicObj(d2_ScreenW - 0x2a, d2_ScreenH - 0x66, 0x584);
-    d2_Objs[sv_ButtonInventory].style = 0x43;
-    d2_Objs[sv_ButtonInventory].interactive = 1;
-    sv_PanelBuildingIcon = d2_CreatePicObj(d2_ScreenW - 0x4a, 0xd6, 0x585);
-    d2_Objs[sv_PanelBuildingIcon].style = 0x43;
-    d2_Objs[sv_PanelBuildingIcon].interactive = 1;
-    sv_PanelCompass = d2_CreatePicObj(d2_ScreenW - 0x48, 0xd7, 0x551);
-    d2_Objs[sv_PanelCompass].style = 0x43;
-    d2_Objs[sv_PanelCompass].interactive = 1;
-    d2_Objs[sv_PanelCompass].type = 8;
+        d2_CreatePicObj(d2_ScreenWidth - 0x2a, d2_ScreenHVar - 0x66, 0x584);
+    d2_Objs_ptr[sv_ButtonInventory].style = 0x43;
+    d2_Objs_ptr[sv_ButtonInventory].interactive = 1;
+    sv_PanelBuildingIcon = d2_CreatePicObj(d2_ScreenWidth - 0x4a, 0xd6, 0x585);
+    d2_Objs_ptr[sv_PanelBuildingIcon].style = 0x43;
+    d2_Objs_ptr[sv_PanelBuildingIcon].interactive = 1;
+    sv_PanelCompass = d2_CreatePicObj(d2_ScreenWidth - 0x48, 0xd7, 0x551);
+    d2_Objs_ptr[sv_PanelCompass].style = 0x43;
+    d2_Objs_ptr[sv_PanelCompass].interactive = 1;
+    d2_Objs_ptr[sv_PanelCompass].type = 8;
     sv_PanelMoneyText =
-        d2_CreateScreenText(d2_ScreenW - 0x6a, d2_ScreenH - 0x7e, ch_EmptyName);
-    d2_Objs[sv_PanelMoneyText].centred = 1;
-    d2_Objs[sv_PanelMoneyText].font = 0x54;
-    d2_Objs[sv_PanelMoneyText].w = 0x6b;
-    d2_Objs[sv_PanelMoneyText].h = 0x20;
+        d2_CreateScreenText(d2_ScreenWidth - 0x6a, d2_ScreenHVar - 0x7e, ch_EmptyName);
+    d2_Objs_ptr[sv_PanelMoneyText].centred = 1;
+    d2_Objs_ptr[sv_PanelMoneyText].font = 0x54;
+    d2_Objs_ptr[sv_PanelMoneyText].w = 0x6b;
+    d2_Objs_ptr[sv_PanelMoneyText].h = 0x20;
   } else {
     /* the texts of the six plates come from the text lists 0x1441ec8 .. 0x1441ee0 (or are cleared) */
     if (ai_OptionPanelHelp.byte[0] != 0) {
       if (sv_ButtonFamilyTree != -1)
-        strcpy(d2_Objs[sv_ButtonFamilyTree].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonFamilyTree].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_STAMMBAUM]);
       if (sv_ButtonCompare != -1)
-        strcpy(d2_Objs[sv_ButtonCompare].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonCompare].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_PUNKTE]);
       if (sv_ButtonPrivileges != -1)
-        strcpy(d2_Objs[sv_ButtonPrivileges].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonPrivileges].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_PRIVILEGIEN]);
       if (sv_ButtonPlayerStats != -1)
-        strcpy(d2_Objs[sv_ButtonPlayerStats].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonPlayerStats].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_FINANZEN]);
       if (sv_ButtonInventory != -1)
-        strcpy(d2_Objs[sv_ButtonInventory].caption,
+        strcpy(d2_Objs_ptr[sv_ButtonInventory].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_INVENTAR]);
       if (sv_PanelCompass != -1)
-        strcpy(d2_Objs[sv_PanelCompass].caption,
+        strcpy(d2_Objs_ptr[sv_PanelCompass].caption,
                txt_Ptrs[TXT_PANEL_ROLLOVER_KARTE]);
     } else {
       if (sv_ButtonFamilyTree != -1)
-        d2_Objs[sv_ButtonFamilyTree].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonFamilyTree].caption[0] = ch_EmptyName[0];
       if (sv_ButtonCompare != -1)
-        d2_Objs[sv_ButtonCompare].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonCompare].caption[0] = ch_EmptyName[0];
       if (sv_ButtonPrivileges != -1)
-        d2_Objs[sv_ButtonPrivileges].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonPrivileges].caption[0] = ch_EmptyName[0];
       if (sv_ButtonPlayerStats != -1)
-        d2_Objs[sv_ButtonPlayerStats].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonPlayerStats].caption[0] = ch_EmptyName[0];
       if (sv_ButtonInventory != -1)
-        d2_Objs[sv_ButtonInventory].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonInventory].caption[0] = ch_EmptyName[0];
       if (sv_PanelCompass != -1)
-        d2_Objs[sv_PanelCompass].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_PanelCompass].caption[0] = ch_EmptyName[0];
     }
     sv_UpdateGroundplan(b);
     d2_SetFont(0x55);
@@ -1291,26 +1291,26 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     if (ls_GetLanguage() == 2) {
       sprintf(buf, "%s A.D.%i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&t)],
               t.year);
-      d2_DrawText(d2_Wins[sv_BarWindow].x + 0x181, 0x17, d2_ScreenSurf, buf, 0);
+      d2_DrawText(d2_WinsTbl[sv_BarWindow].x + 0x181, 0x17, d2_ScreenSurf, buf, 0);
     } else {
       sprintf(buf, "%s A.D.%i", txt_Ptrs[TXT_JAHRESZEITEN + gm_Season(&t)],
               t.year);
-      d2_DrawText(d2_Wins[sv_BarWindow].x + 0x195, 0x17, d2_ScreenSurf, buf, 0);
+      d2_DrawText(d2_WinsTbl[sv_BarWindow].x + 0x195, 0x17, d2_ScreenSurf, buf, 0);
     }
     h = (int)((ai_Time_rec.min % 0x3c) * 0.8);
     shape = d2_GetPic(0x581);
-    d2_DrawShape(d2_ScreenW - 0x50, 0x11, d2_ScreenSurf, shape, h);
-    d2_AddDirty(d2_ScreenW - 0x50, 0x11, d2_ShpW, d2_ShpH);
+    d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
+    d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
     h = (int)((float)((ai_Time_rec.hour * 0x3c + ai_Time_rec.min) * 4.0) / 60.0) % 0x30;
     shape = d2_GetPic(0x582);
-    d2_DrawShape(d2_ScreenW - 0x50, 0x11, d2_ScreenSurf, shape, h);
-    d2_AddDirty(d2_ScreenW - 0x50, 0x11, d2_ShpW, d2_ShpH);
+    d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
+    d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
     if (d2_HitUnderPointer == sv_AdvanceHit) {
       sprintf(buf, "%02i:%02i", ai_Time_rec.hour, ai_Time_rec.min);
       d2_SetFont(0x54);
-      d2_DrawTextBox(d2_ScreenW - 0x50, 2, 0x2e, 0x14, d2_ScreenSurf, buf,
+      d2_DrawTextBox(d2_ScreenWidth - 0x50, 2, 0x2e, 0x14, d2_ScreenSurf, buf,
                      0x28);
-      d2_AddDirty(d2_ScreenW - 0x50, 2, d2_TextDrawnW, d2_TextDrawnH);
+      d2_AddDirty(d2_ScreenWidth - 0x50, 2, d2_TextDrawnW, d2_TextDrawnH);
       d2_SetFont(0x55);
     }
     if (ai_FallbackBuilding == 0 && ai_PlayerBuilding == 0 &&
@@ -1321,7 +1321,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
                     48.0 +
                 48.5) %
           0x30;
-      d2_Objs[sv_PanelCompass].input = h;
+      d2_Objs_ptr[sv_PanelCompass].input = h;
     } else {
       if (sv_PanelBuildingIcon != -1)
         d2_EnableObject(sv_PanelBuildingIcon, 1);
@@ -1335,9 +1335,9 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       d2_SetObjText(sv_ButtonPrivileges, buf);
     }
     sprintf(buf, "%i", ai_Chars[ai_PlayerId].money);
-    d2_DrawText(d2_Wins[sv_BarWindow].x + 0x23a, 0x17, d2_ScreenSurf, buf, 0);
+    d2_DrawText(d2_WinsTbl[sv_BarWindow].x + 0x23a, 0x17, d2_ScreenSurf, buf, 0);
     if (sv_ButtonCompare != -1)
-      d2_MoveObj(d2_Wins[sv_BarWindow].x + (short)d2_TextDrawnW + 0x23d, 0x18,
+      d2_MoveObj(d2_WinsTbl[sv_BarWindow].x + (short)d2_TextDrawnW + 0x23d, 0x18,
                  sv_ButtonCompare);
     if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0) {
       if (sv_ButtonCityStats == -1) {
@@ -1346,23 +1346,23 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
         sprintf(arms, "_STADTWAPPEN_%s", name);
         pic = d2_FindPic(arms);
         if (pic != -1)
-          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenW - 0x6e, 0x5b, pic);
+          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenWidth - 0x6e, 0x5b, pic);
         else
-          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenW - 0x6e, 0x5b, 0x5b1);
-        d2_Objs[sv_ButtonCityStats].style = 0x43;
-        d2_Objs[sv_ButtonCityStats].interactive = 1;
+          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenWidth - 0x6e, 0x5b, 0x5b1);
+        d2_Objs_ptr[sv_ButtonCityStats].style = 0x43;
+        d2_Objs_ptr[sv_ButtonCityStats].interactive = 1;
       }
       if (ai_OptionPanelHelp.byte[0] != 0) {
         if (sv_ButtonCityStats != -1)
-          strcpy(d2_Objs[sv_ButtonCityStats].caption,
+          strcpy(d2_Objs_ptr[sv_ButtonCityStats].caption,
                  txt_Ptrs[TXT_PANEL_ROLLOVER_STADTWAPPEN]);
       } else if (sv_ButtonCityStats != -1)
-        d2_Objs[sv_ButtonCityStats].caption[0] = ch_EmptyName[0];
+        d2_Objs_ptr[sv_ButtonCityStats].caption[0] = ch_EmptyName[0];
       d2_SetFont(0x56);
       strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
-      d2_DrawTextBox(d2_ScreenW - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
+      d2_DrawTextBox(d2_ScreenWidth - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
                      8);
-      d2_AddDirty(d2_ScreenW - 0x70, 0x5d, d2_TextDrawnW, d2_TextDrawnH);
+      d2_AddDirty(d2_ScreenWidth - 0x70, 0x5d, d2_TextDrawnW, d2_TextDrawnH);
     } else if (sv_ButtonCityStats != -1) {
       d2_RemoveObj(sv_ButtonCityStats);
       sv_ButtonCityStats = -1;
@@ -1392,13 +1392,13 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     }
   }
   if (sv_ButtonFamilyTree != -1 &&
-      d2_Objs[sv_ButtonFamilyTree].pic != ai_Chars[ai_PlayerId].ref54) {
+      d2_Objs_ptr[sv_ButtonFamilyTree].pic != ai_Chars[ai_PlayerId].ref54) {
     d2_RemoveObj(sv_ButtonFamilyTree);
     sv_ButtonFamilyTree = -1;
     sv_ButtonFamilyTree =
         d2_WinOpenPic(0x10, 8, ai_Chars[ai_PlayerId].ref54, sv_BarWindow);
-    d2_Objs[sv_ButtonFamilyTree].style = 3;
-    d2_Objs[sv_ButtonFamilyTree].interactive = 1;
+    d2_Objs_ptr[sv_ButtonFamilyTree].style = 3;
+    d2_Objs_ptr[sv_ButtonFamilyTree].interactive = 1;
   }
   if (he_BarShown >= 0) {
     if (he_LastSlot > 3) {
@@ -1413,24 +1413,24 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
         (d2_ClickedId != -1 && d2_PointerObj == sv_BarToggle)) {
       if (sv_BarMoved != 0) {
         d2_SetForm(he_BarView_val, 0);
-        win = &d2_Wins[d2_LastWindow];
-        d2_MoveObj(d2_ScreenW - (he_LastSlot << 5) - 0x1d, win->y, win->parent);
-        d2_MoveObj(d2_ScreenW - (he_LastSlot << 5) - 0x4d, d2_ScreenH - 0x21,
+        win = &d2_WinsTbl[d2_LastWindow];
+        d2_MoveObj(d2_ScreenWidth - (he_LastSlot << 5) - 0x1d, win->y, win->parent);
+        d2_MoveObj(d2_ScreenWidth - (he_LastSlot << 5) - 0x4d, d2_ScreenHVar - 0x21,
                    sv_BarToggle);
       } else {
         d2_SetForm(he_BarView_val, 0);
-        win = &d2_Wins[d2_LastWindow];
-        d2_MoveObj(d2_ScreenW - 0x7d, win->y, win->parent);
-        d2_MoveObj(d2_ScreenW - 0xad, d2_ScreenH - 0x21, sv_BarToggle);
+        win = &d2_WinsTbl[d2_LastWindow];
+        d2_MoveObj(d2_ScreenWidth - 0x7d, win->y, win->parent);
+        d2_MoveObj(d2_ScreenWidth - 0xad, d2_ScreenHVar - 0x21, sv_BarToggle);
       }
       sv_BarSlots = he_LastSlot;
     }
     if (sv_BarMoved != 0) {
-      d2_SetClipRect(0, 0, d2_ScreenW - 0x8c, d2_ScreenH);
+      d2_SetClipRect(0, 0, d2_ScreenWidth - 0x8c, d2_ScreenHVar);
       shape = d2_GetPic(sv_PanelPic + 3);
-      d2_DrawShape(d2_ScreenW - (he_LastSlot << 5) - 0x37, d2_ScreenH - 0x37,
+      d2_DrawShape(d2_ScreenWidth - (he_LastSlot << 5) - 0x37, d2_ScreenHVar - 0x37,
                    d2_ScreenSurf, shape, 0);
-      d2_SetClipRect(0, 0, d2_ScreenW, d2_ScreenH);
+      d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
     }
   }
 }
@@ -1447,11 +1447,11 @@ void sv_RedrawScreen(void) {
   }
   d2_BlitPart(0, 0, d2_BackSurf->w, d2_BackSurf->h, d2_ScreenSurf, 0, 0,
               d2_BackSurf);
-  r = d2_StartFade(0, 0, (int)d2_ScreenW, (int)d2_ScreenH, "BLACK", 0, 1);
+  r = d2_StartFade(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, "BLACK", 0, 1);
   sv_RunFrame(0, 0x1c6);
   d2_ReleaseFade(r);
   d2_PlaceWindow(sv_BarWindow, 1);
-  d2_BlitPart(0, 0, (int)d2_ScreenW, (int)d2_ScreenH, d2_BackSurf, 0, 0,
+  d2_BlitPart(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
 /* 0x524100, enters the character c (index) into the first free (-1) of the 8 member slots of the group record
@@ -2021,22 +2021,22 @@ void sv_OpenPlayerBar(AIBLD *a, char k) {
     return;
   sv_PlayerBarKind = k;
   if (ai_GfxResolution.byte[0] == 0)
-    sv_PlayerBarForm = d2_OpenForm(d2_ScreenW - 0x68, 0x106, "Misc\\PlayerBar");
+    sv_PlayerBarForm = d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "Misc\\PlayerBar");
   else
     sv_PlayerBarForm =
-        d2_OpenForm(d2_ScreenW - 0x68, 0x106, "Misc\\PlayerBar_1");
+        d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "Misc\\PlayerBar_1");
   d2_SetForm(sv_PlayerBarForm, 1);
   s = d2_LastWindow;
   d2_SetForm(sv_PlayerBarForm, 2);
   f = d2_GetWinObj(sv_PlayerBarForm, 2, 0);
-  d2_Objs[f].style = 3;
-  d2_Wins[d2_LastWindow].btnup = f;
-  d2_Objs[f].winIndex = s;
+  d2_Objs_ptr[f].style = 3;
+  d2_WinsTbl[d2_LastWindow].btnup = f;
+  d2_Objs_ptr[f].winIndex = s;
   f = d2_GetWinObj(sv_PlayerBarForm, 2, 1);
-  d2_Objs[f].style = 3;
-  d2_Wins[d2_LastWindow].btndown = f;
-  d2_Objs[f].winIndex = s;
-  d2_Wins[s].visible = 0x4e;
+  d2_Objs_ptr[f].style = 3;
+  d2_WinsTbl[d2_LastWindow].btndown = f;
+  d2_Objs_ptr[f].winIndex = s;
+  d2_WinsTbl[s].visible = 0x4e;
   if (sv_PlayerBarForm != -1) {
     if (sv_PanelForm != -1)
       d2_SetViewEnabled(sv_PanelForm, 0);
@@ -2052,8 +2052,8 @@ void sv_OpenPlayerBar(AIBLD *a, char k) {
     }
     d2_SetForm(sv_PlayerBarForm, 2);
     f = d2_WinOpenPicStyled(0x11, 4, 0x51d, d2_LastWindow, -2);
-    d2_Objs[f].interactive = 1;
-    d2_Objs[f].style = 3;
+    d2_Objs_ptr[f].interactive = 1;
+    d2_Objs_ptr[f].style = 3;
     for (i = 0; i < 768; i++)
       if (ai_Chars[i].selected != 0 && ai_Chars[i].jobId != 0)
         ai_Chars[i].selected = 0;
@@ -2244,9 +2244,9 @@ void sv_UpdateSkyColors(void) {
     d3_AmbientColor.x = p[i].amb.x;
     d3_AmbientColor.y = p[i].amb.y;
     d3_AmbientColor.z = p[i].amb.z;
-    d3if_Levels[i].amb.x = p[i].amb.x;
-    d3if_Levels[i].amb.y = p[i].amb.y;
-    d3if_Levels[i].amb.z = p[i].amb.z;
+    d3i_Levels_arr[i].amb.x = p[i].amb.x;
+    d3i_Levels_arr[i].amb.y = p[i].amb.y;
+    d3i_Levels_arr[i].amb.z = p[i].amb.z;
   }
 }
 /* 0x525a00, fills the day phases sv_DayPhases (hour, minute, second of the day) from the start minutes of the season of the
@@ -2807,8 +2807,8 @@ int sv_MouseCamera(void) {
     }
     if (dm_L.ldown != 0 && sv_ZoomTurnOn == 0) {
       sv_ZoomTurnOn = 1; /* the zoom / turn starts: its start values */
-      sv_ZoomStartX = dm_P.x;
-      sv_ZoomStartY = dm_P.y;
+      sv_ZoomStartX = dm_P_rec.x;
+      sv_ZoomStartY = dm_P_rec.y;
       sv_ZoomStartHeightW = sv_CameraHeightFactorW;
       sv_ZoomBaseY =
           d3_Camera->pos.y -
@@ -2831,11 +2831,11 @@ int sv_MouseCamera(void) {
     if (sv_ZoomTurnOn != 0) {
       sv_ZoomTurnOn = 0;
       sv_ZoomStartHeight =
-          (dm_P.y - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
-      sv_DragLastY = (int)dm_P.y;
+          (dm_P_rec.y - sv_ZoomStartY) * 0.004 + sv_ZoomStartHeight;
+      sv_DragLastY = (int)dm_P_rec.y;
       di_MaxX = 32000;
       di_MaxY = 32000;
-      sv_DragLastX = (int)dm_P.x;
+      sv_DragLastX = (int)dm_P_rec.x;
       di_MinX = -32000;
       di_MinY = -32000;
     }
@@ -2857,7 +2857,7 @@ int sv_MouseCamera(void) {
   if (cam != 0) {
     if (dm_L.rhold != 0 && dm_L.ldown != 0 &&
         sv_ZoomTurnOn != 0) { /* both buttons: zoom and turn by the drag */
-      f2 = ((dm_L.wup - dm_L.wdown) * 5.0f + dm_P.y - sv_ZoomStartY) * 0.0015f;
+      f2 = ((dm_L.wup - dm_L.wdown) * 5.0f + dm_P_rec.y - sv_ZoomStartY) * 0.0015f;
       z = sv_ZoomStartHeight + f2;
       sv_CameraHeightFactor = z;
       zpos.x = cam->pos.x;
@@ -2875,7 +2875,7 @@ int sv_MouseCamera(void) {
          d3_VecEqual pushes (0x527068) */
       zrot.x = ((sv_CameraAngleFar - sv_CameraAngleNear) * ang +
                 sv_CameraAngleNear);
-      zrot.y = sv_ZoomStartTurn - (dm_P.x - sv_ZoomStartX) * 0.0035f;
+      zrot.y = sv_ZoomStartTurn - (dm_P_rec.x - sv_ZoomStartX) * 0.0035f;
       if (d3_VecEqual(&cam->pos, &zpos.v, 0.1f) == 0 ||
           d3_VecEqual(&d3_Camera->rotation, &zrot, 0.001f) == 0) {
         d3_SetObjectPos(d3_Camera, &zpos.v);
@@ -2911,8 +2911,8 @@ int sv_MouseCamera(void) {
           dm_L.ldown == 0) { /* the right button alone: drag the map */
         d3_MatTranspose(&d3_Camera->matrix, &right);
         k = ai_OptionScrollSpeed * (1.0 / 16.5);
-        v.x = (dm_P.x - sv_DragLastX) * k;
-        v.y = -(float)(dm_P.y - sv_DragLastY) * k;
+        v.x = (dm_P_rec.x - sv_DragLastX) * k;
+        v.y = -(float)(dm_P_rec.y - sv_DragLastY) * k;
         fwd.x = right._11 * d3_ZAxis.x + right._21 * d3_ZAxis.y +
                 right._31 * d3_ZAxis.z;
         fwd.z = right._13 * d3_ZAxis.x + right._23 * d3_ZAxis.y +
@@ -2964,8 +2964,8 @@ int sv_MouseCamera(void) {
         sv_DragLastPos.x = dst.x;
         sv_DragLastPos.y = dst.y;
         sv_DragLastPos.z = dst.z;
-        sv_DragLastX = (int)dm_P.x;
-        sv_DragLastY = (int)dm_P.y;
+        sv_DragLastX = (int)dm_P_rec.x;
+        sv_DragLastY = (int)dm_P_rec.y;
         sv_MouseCamActive = 1;
       }
     }
@@ -3008,8 +3008,8 @@ int sv_UpdateCamera(void) {
   if (di_Absolute == 0) {
     di_MinX = 0;
     di_MinY = 0;
-    di_MaxX = d2_ScreenW - 8;
-    di_MaxY = d2_ScreenH;
+    di_MaxX = d2_ScreenWidth - 8;
+    di_MaxY = d2_ScreenHVar;
     di_Absolute = 1;
     di_SetMousePos((int)dm_L.x, (int)dm_L.x);
   }
@@ -3467,7 +3467,7 @@ int sv_AddPanelButton(int x, int y, char *text) {
 
   w = d2_WinCreateSlider(x + 3, y, 0xc5, text, d2_LastWindow);
   d2_SetObjFont(w, 0x54);
-  d2_Objs[w].centred = 1;
+  d2_Objs_ptr[w].centred = 1;
   d2_SetObjWidth(w, 0x60);
   return w;
 }
@@ -3489,7 +3489,7 @@ void sv_OpenBuildingPanel(AIBLD *b) {
   if (sv_PanelForm != -1)
     return;
   sv_PanelForm =
-      d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_gebaeude");
+      d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_gebaeude");
   d2_SetForm(sv_PanelForm, 1);
   if (b->type != 0x47) {
     io_CharacterNameMarkup(b->owner, 2, 1, name);
@@ -3503,11 +3503,11 @@ void sv_OpenBuildingPanel(AIBLD *b) {
                  ai_PlayerSlotsArr[b->playerSlot].name);
   }
   d2_SetForm(sv_PanelForm, 0);
-  sv_PanelBldPic = d2_WinOpenPic((d2_Wins[d2_LastWindow].w - 0x30) >> 1, 0x48,
+  sv_PanelBldPic = d2_WinOpenPic((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1, 0x48,
                                  b->type + 0x427, d2_LastWindow);
-  d2_Objs[sv_PanelBldPic].interactive = 1;
+  d2_Objs_ptr[sv_PanelBldPic].interactive = 1;
   if (b->owner != 0xffff && b->owner != ai_PlayerChar->id)
-    d2_Objs[sv_PanelBldPic].user = &ai_Chars[b->owner];
+    d2_Objs_ptr[sv_PanelBldPic].user = &ai_Chars[b->owner];
   if (b->type == 0x47 || b->type == 0x1d || b->type == 0x57)
     sv_PanelHealthBar = -1;
   else {
@@ -3557,7 +3557,7 @@ void sv_OpenItemPanel(AIOBJ *p) {
   if (sv_PanelForm == -1 && (p->type < 0x92 || p->type > 0x97) &&
       p->type != 0x2db) {
     sv_PanelForm =
-        d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_gebaeude");
+        d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_gebaeude");
     d2_SetForm(sv_PanelForm, 1);
     if (ai_PlayerBuilding != 0)
       b = ai_PlayerBuilding;
@@ -3575,7 +3575,7 @@ void sv_OpenItemPanel(AIOBJ *p) {
     } else
       io_PrintText((intptr_t)"$Z%s", p->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     d2_SetForm(sv_PanelForm, 0);
-    d2_Objs[d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1, 0x48,
+    d2_Objs_ptr[d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) - 1, 0x48,
                           p->type + 0xdf, d2_LastWindow)]
         .interactive = 1;
     g = &ai_Goods[p->type];
@@ -3609,13 +3609,13 @@ void sv_OpenCartPanel(AIOBJ *c) {
   if (owner == 0)
     return;
   sv_PanelForm =
-      d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_transporter");
+      d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_transporter");
   d2_SetForm(sv_PanelForm, 1);
   io_PrintText((intptr_t)"$Z%2N1$A%s", owner->id,
                c->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetForm(sv_PanelForm, 0);
-  x = ((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1;
-  d2_Objs[d2_WinOpenPic(x, 0x30, c->id + 0xdf, d2_LastWindow)].interactive = 1;
+  x = ((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) - 1;
+  d2_Objs_ptr[d2_WinOpenPic(x, 0x30, c->id + 0xdf, d2_LastWindow)].interactive = 1;
   if (owner->id == ai_PlayerId)
     sv_PanelCartBtn = sv_AddPanelButton(x, 0xac, txt_Ptrs[TXT_ROUTING_TITLE]);
   sv_PanelHealthBar =
@@ -3647,7 +3647,7 @@ void sv_OpenDefaultPanel(void) {
   if (ai_FallbackBuilding == 0) {
     if (ai_PlayerBuilding == 0) {
       sv_PanelForm =
-          d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_standard");
+          d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_standard");
       d2_SetForm(sv_PanelForm, 0);
       sv_PanelBuildBtn =
           sv_AddPanelButton(0, 0x8c, txt_Ptrs[TXT_INFOPANEL_BAUEN]);
@@ -3658,7 +3658,7 @@ void sv_OpenDefaultPanel(void) {
   } else if (ai_FallbackBuilding->owner == (unsigned short)ai_PlayerId) {
     level = gm_BuildingLevel(ai_FallbackBuilding);
     sv_PanelForm =
-        d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_gebaeude");
+        d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_gebaeude");
     d2_SetForm(sv_PanelForm, 0);
     d2_SetForm(sv_PanelForm, 1);
     io_CharacterNameMarkup(ai_FallbackBuilding->owner, 2, 1, name);
@@ -3666,7 +3666,7 @@ void sv_OpenDefaultPanel(void) {
                  ai_FallbackBuilding->type * 0xe + 0x48e,
                  ai_FallbackBuilding->name);
     d2_SetForm(sv_PanelForm, 0);
-    d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) - 1, 0x4c,
+    d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) - 1, 0x4c,
                   ai_FallbackBuilding->type + 0x427, d2_LastWindow);
     sv_PanelHealthBar =
         d2_WinOpenSlider(0x15, 0x7a, 0x30, 0, 100, 0x75, 0x442, d2_LastWindow);
@@ -3696,7 +3696,7 @@ void sv_OpenPersonPanel(AICHAR *c) {
   if (sv_PanelForm != -1)
     return;
   sv_PanelForm =
-      d2_OpenForm(d2_ScreenW - 0x68, 0x106, "panel\\infopanel_personen");
+      d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_personen");
   d2_SetForm(sv_PanelForm, 1);
   if (c == 0 || ai_SelectedCount >= 2) {
     sprintf(text, "%i %s", ai_SelectedCount, txt_Ptrs[TXT_SEL_ARBEITER]);
@@ -3710,7 +3710,7 @@ void sv_OpenPersonPanel(AICHAR *c) {
     io_CharacterNameMarkup(c->id, 1, 4, text);
     io_PrintText((intptr_t)"%s %i%%", text, health);
     d2_SetForm(sv_PanelForm, 0);
-    x = (d2_Wins[d2_LastWindow].w - 0x30) >> 1;
+    x = (d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1;
     sv_PanelHealthBar =
         d2_WinOpenSlider(0x18, 0x6c, 0x30, 0, 100, 0x75, 0x442, d2_LastWindow);
     d2_SetObjValue(sv_PanelHealthBar, -127, 0x7f, opinion);
@@ -3726,11 +3726,11 @@ void sv_OpenPersonPanel(AICHAR *c) {
     }
   }
   d2_SetForm(sv_PanelForm, 0);
-  x = (d2_Wins[d2_LastWindow].w - 0x30) >> 1;
+  x = (d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1;
   if (c != 0) {
     sv_PanelPortrait = d2_WinOpenPic(x, 0x38, c->picture, d2_LastWindow);
-    d2_Objs[sv_PanelPortrait].user = c;
-    d2_Objs[sv_PanelPortrait].interactive = 1;
+    d2_Objs_ptr[sv_PanelPortrait].user = c;
+    d2_Objs_ptr[sv_PanelPortrait].interactive = 1;
     return;
   }
   d2_WinOpenPic(x, 0x38, 0x521, d2_LastWindow);
@@ -3800,12 +3800,12 @@ void sv_RefreshPanel(void) {
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end8f);
-      d2_Objs[sv_PanelBldPic].fillFraction =
+      d2_Objs_ptr[sv_PanelBldPic].fillFraction =
           (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
-            d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
+            d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
                           0x4ff, d2_LastWindow);
       }
     } else if ((fl & 1) != 0) {
@@ -3818,22 +3818,22 @@ void sv_RefreshPanel(void) {
         if (sv_PanelWidgets[0] == -1) {
           d2_SetForm(sv_PanelForm, 0);
           sv_PanelWidgets[0] =
-              d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) + 0x2f,
+              d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) + 0x2f,
                             0x4c, 0x4ff, d2_LastWindow);
         }
       }
-      d2_Objs[sv_PanelBldPic].fillFraction = prog;
+      d2_Objs_ptr[sv_PanelBldPic].fillFraction = prog;
     } else if ((fl & 0x40) != 0) {
       j = he_FindEvent(2, 0, 0x1e, 3, sv_SelectedObject->id);
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
-      d2_Objs[sv_PanelBldPic].fillFraction =
+      d2_Objs_ptr[sv_PanelBldPic].fillFraction =
           (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
-            d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
+            d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
                           0x4ff, d2_LastWindow);
       }
     } else if ((fl & 0x80) != 0) {
@@ -3841,12 +3841,12 @@ void sv_RefreshPanel(void) {
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
-      d2_Objs[sv_PanelBldPic].fillFraction =
+      d2_Objs_ptr[sv_PanelBldPic].fillFraction =
           (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       if (sv_PanelWidgets[0] == -1) {
         d2_SetForm(sv_PanelForm, 0);
         sv_PanelWidgets[0] =
-            d2_WinOpenPic(((d2_Wins[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
+            d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) + 0x2f, 0x4c,
                           0x4ff, d2_LastWindow);
       }
     } else {
@@ -3872,7 +3872,7 @@ void sv_RefreshPanel(void) {
     }
     SV_CLEAR_PANEL_WIDGETS(i)
     d2_SetForm(sv_PanelForm, 0);
-    x = (d2_Wins[d2_LastWindow].w - 0x30) >> 1;
+    x = (d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1;
     n = sv_CharStateIcons(sv_SelectedChar, icons);
     for (i = 0; i < n; i++) {
       icon = icons[i];
@@ -3953,9 +3953,9 @@ void sv_RefreshPanel(void) {
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
       }
-      d2_Objs[sv_PanelPortrait].fillFraction = prog;
+      d2_Objs_ptr[sv_PanelPortrait].fillFraction = prog;
     } else if (sv_PanelPortrait != -1)
-      d2_Objs[sv_PanelPortrait].fillFraction = 0;
+      d2_Objs_ptr[sv_PanelPortrait].fillFraction = 0;
     return;
   }
   if (sv_PanelCartWin == -1 || sv_SelectedItem == 0) {
@@ -3991,9 +3991,9 @@ void sv_RefreshPanel(void) {
     *q = d2_WinOpenPicStyled(x, 0x28, goods->id + 0xdf, d2_LastWindow, -2);
     sprintf(amount, "%i", gm_ListAmount(load, goods));
     o = d2_CreateWinText(x - 2, 0x1c, amount, d2_LastWindow);
-    d2_Objs[o].interactive = 1;
-    d2_Objs[o].centred = 1;
-    d2_Objs[o].w = 0x20;
+    d2_Objs_ptr[o].interactive = 1;
+    d2_Objs_ptr[o].centred = 1;
+    d2_Objs_ptr[o].w = 0x20;
     goods = gm_QueryNext();
     x += 0x20;
     q++;
@@ -4235,7 +4235,7 @@ void sv_HoverPick(void) {
       ai_PickedObject = d3if_Pick((float)dm_L.x, (float)dm_L.y, 0x40, 1);
   }
   if (ai_PickedObject == 0) {
-    if (d2_PointerObj == -1 || (d2_Objs[d2_PointerObj].style & 0x40) == 0)
+    if (d2_PointerObj == -1 || (d2_Objs_ptr[d2_PointerObj].style & 0x40) == 0)
       d2_CaptionCopy[0] = 0;
     if (d2_PointerSprite != -1) {
       d2_FreeAnim(d2_PointerSprite);
@@ -5681,19 +5681,19 @@ void sv_DrawBorderArrows(void) {
   }
   d2_SetClipRect(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h);
   if (bottom == 2)
-    d2_DrawShape(d2_HalfScreenW - 0x10, d2_ScreenH - 0x20, d2_ScreenSurf, pic,
+    d2_DrawShape(d2_HalfScreenW - 0x10, d2_ScreenHVar - 0x20, d2_ScreenSurf, pic,
                  0);
   else if (bottom == 1)
-    d2_DrawShape(d2_HalfScreenW - 0x10, d2_ScreenH - 0x20, d2_ScreenSurf, pic,
+    d2_DrawShape(d2_HalfScreenW - 0x10, d2_ScreenHVar - 0x20, d2_ScreenSurf, pic,
                  1);
   if (left == 2)
     d2_DrawShape(4, d2_HalfScreenH, d2_ScreenSurf, pic, 2);
   else if (left == 1)
     d2_DrawShape(4, d2_HalfScreenH, d2_ScreenSurf, pic, 3);
   if (right == 2)
-    d2_DrawShape(d2_ScreenW - 0x96, d2_HalfScreenH, d2_ScreenSurf, pic, 4);
+    d2_DrawShape(d2_ScreenWidth - 0x96, d2_HalfScreenH, d2_ScreenSurf, pic, 4);
   else if (right == 1)
-    d2_DrawShape(d2_ScreenW - 0x96, d2_HalfScreenH, d2_ScreenSurf, pic, 5);
+    d2_DrawShape(d2_ScreenWidth - 0x96, d2_HalfScreenH, d2_ScreenSurf, pic, 5);
   if (top == 2)
     d2_DrawShape(d2_HalfScreenW - 0x10, 0x38, d2_ScreenSurf, pic, 6);
   else if (top == 1)
@@ -5778,7 +5778,7 @@ void sv_HandleRightClick(unsigned fl) {
        sv_SelectedItem != 0 || sv_SelectedChar != 0 || sv_SelectedObject != 0))
     sb_PlaySample(snd_SystemBank, "MausclickRechts_s_01", 1, 0x3f, 0x7f, 0, 0);
   if (he_ActiveSlot != 0) {
-    if (dm_L.rup == 0 && kb_Last != 0x1c)
+    if (dm_L.rup == 0 && dii_Last != 0x1c)
       return;
     job = he_ActiveSlot->ev;
     if (job != 0 &&
@@ -5789,8 +5789,8 @@ void sv_HandleRightClick(unsigned fl) {
     else
       he_ActivateSlot(0);
     di_ClearEvents(0x10);
-    if (kb_Last == 0x1c)
-      kb_Last = 0;
+    if (dii_Last == 0x1c)
+      dii_Last = 0;
     return;
   }
   if (dm_L.rup != 0 && d2_PointerObj != -1) {
@@ -5799,7 +5799,7 @@ void sv_HandleRightClick(unsigned fl) {
          is not the expression the other operands use) */
       s = &he_EventSlots_tbl[i];
       if (he_EventSlots_tbl[i].obj != -1 && s != 0 &&
-          d2_PointerObj == d2_Objs[he_EventSlots_tbl[i].obj].id) {
+          d2_PointerObj == d2_Objs_ptr[he_EventSlots_tbl[i].obj].id) {
         he_EventSlots_tbl[i].ev->stage = -1;
         he_SlotConfirmed = 0;
         di_ClearButtons();
@@ -6074,7 +6074,7 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   va_list ap;
 
   wmax = 0;
-  win = &d2_Wins[f];
+  win = &d2_WinsTbl[f];
   va_start(ap, n);
   for (i = 0; i < n; i++) {
     s = va_arg(ap, char *);
@@ -6098,7 +6098,7 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   for (i = 0; i < n; i++, x += step) {
     id = d2_WinCreateSlider(x - wmax / 2, y, 0xbf, labels[i], f);
     out[i] = id;
-    d2_Objs[id].font = 0x53;
+    d2_Objs_ptr[id].font = 0x53;
     d2_SetObjWidth(id, wmax);
   }
 }
@@ -6114,7 +6114,7 @@ void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   va_list ap;
 
   wmax = 0;
-  win = &d2_Wins[f];
+  win = &d2_WinsTbl[f];
   va_start(ap, n);
   for (i = 0; i < n; i++) {
     s = va_arg(ap, char *);
@@ -6138,12 +6138,12 @@ void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   for (i = 0; i < n; i++, x += step) {
     id = d2_WinCreateSlider(x - wmax / 2, y, 0xc5, labels[i], f);
     out[i] = id;
-    d2_Objs[id].font = 0x54;
+    d2_Objs_ptr[id].font = 0x54;
     d2_SetObjWidth(id, wmax);
   }
 }
 
-/* 0x52e600, on != 0: disables (D2OBJ.disabled) every used d2 object that draws into an active, enabled view (d2_Views)
+/* 0x52e600, on != 0: disables (D2OBJ.disabled) every used d2 object that draws into an active, enabled view (d2_Views_jzo5)
    and is not disabled yet, remembering it in sv_DisabledWidgets; on == 0: enables the remembered objects again */
 void sv_DisableVisibleWidgets(int on) {
   D2VIEW *v;
@@ -6153,10 +6153,10 @@ void sv_DisableVisibleWidgets(int on) {
   if (on != 0) {
     sv_DisabledCount = 0;
     for (k = 0; k < 0x30; k++) {
-      if (d2_Views[k].active != 0 && d2_Views[k].enabled != 0) {
-        v = &d2_Views[k];
+      if (d2_Views_jzo5[k].active != 0 && d2_Views_jzo5[k].enabled != 0) {
+        v = &d2_Views_jzo5[k];
         for (i = 0; i < 0x300; i++) {
-          o = &d2_Objs[i];
+          o = &d2_Objs_ptr[i];
           if (o->type != 0 && o->buf == v && o->disabled == 0) {
             sv_DisabledWidgets[sv_DisabledCount++] = i;
             o->disabled = 1;
@@ -6167,7 +6167,7 @@ void sv_DisableVisibleWidgets(int on) {
     return;
   }
   for (i = 0; i < sv_DisabledCount; i++)
-    d2_Objs[sv_DisabledWidgets[i]].disabled = 0;
+    d2_Objs_ptr[sv_DisabledWidgets[i]].disabled = 0;
 }
 /* 0x52e6d0, puts the frame pictures into the building window f (ai_ProductionWindow, ai_TradeSearchWindow, ..): the
    title c at (0xb, 9) (0: the current building's kind picture 0x427 + type, 0x520 without a building), the kind
@@ -6204,10 +6204,10 @@ void sv_OpenWindowFrame(int f, int b, int c) {
     d2_WinOpenPic(0x1f7, 0x43, 0x73e, f);
     d2_WinOpenPic(0, 0x1a8, 0x73c, f);
   }
-  d2_Wins[d2_LastWindow].padl = 0x18;
-  d2_Wins[d2_LastWindow].padt = 0x18;
-  d2_Wins[d2_LastWindow].padr = 0x18;
-  d2_Wins[d2_LastWindow].padb = 0x18;
+  d2_WinsTbl[d2_LastWindow].padl = 0x18;
+  d2_WinsTbl[d2_LastWindow].padt = 0x18;
+  d2_WinsTbl[d2_LastWindow].padr = 0x18;
+  d2_WinsTbl[d2_LastWindow].padb = 0x18;
 }
 /* 0x52e860, gives the window g scroll controls in the window f: the up button (picture 3) at (x, y) and the down button
    (picture 4) at (x, y + 0x2a), both style 3, interactive, owned by g, and the empty text between them (font 0x54,
@@ -6219,25 +6219,25 @@ int sv_CreateScrollButtons(int x, int y, int f, int g, int step, int *down,
   D2WIN *w;
   int id;
 
-  w = &d2_Wins[g];
+  w = &d2_WinsTbl[g];
   id = d2_WinOpenPic(x, y, 3, f);
   *up = id;
-  d2_Wins[f].btnup = id;
-  d2_Objs[*up].interactive = 1;
-  d2_Objs[*up].style = 3;
+  d2_WinsTbl[f].btnup = id;
+  d2_Objs_ptr[*up].interactive = 1;
+  d2_Objs_ptr[*up].style = 3;
   id = d2_WinOpenPic(x, y + 0x2a, 4, f);
   *down = id;
-  d2_Wins[f].btndown = id;
-  d2_Objs[*down].interactive = 1;
-  d2_Objs[*down].style = 3;
-  d2_Objs[*down].winIndex = g;
-  d2_Objs[*up].winIndex = g;
+  d2_WinsTbl[f].btndown = id;
+  d2_Objs_ptr[*down].interactive = 1;
+  d2_Objs_ptr[*down].style = 3;
+  d2_Objs_ptr[*down].winIndex = g;
+  d2_Objs_ptr[*up].winIndex = g;
   id = d2_CreateWinText(x - 0x13, y + 0x19, ch_EmptyName, f);
   *bar = id;
-  d2_Wins[f].bar = id;
-  d2_Objs[*bar].font = 0x54;
-  d2_Objs[*bar].centred = 1;
-  d2_Objs[*bar].w = 0x30;
+  d2_WinsTbl[f].bar = id;
+  d2_Objs_ptr[*bar].font = 0x54;
+  d2_Objs_ptr[*bar].centred = 1;
+  d2_Objs_ptr[*bar].w = 0x30;
   w->scrollY = 0;
   w->visible = step;
   return 1;
@@ -6246,13 +6246,13 @@ int sv_CreateScrollButtons(int x, int y, int f, int g, int step, int *down,
    (bgpic != -1) the form takes the picture's w / h and the borders 0x18 / 0x18 / 0x1b / 0xb */
 
 void sv_FitForm(int f) {
-  if (d2_Wins[f].bgpic != -1) {
-    d2_Wins[f].w = d2_Pics[d2_Wins[f].bgpic].w;
-    d2_Wins[f].h = d2_Pics[d2_Wins[f].bgpic].h;
-    d2_Wins[f].padl = 0x18;
-    d2_Wins[f].padt = 0x18;
-    d2_Wins[f].padr = 0x1b;
-    d2_Wins[f].padb = 0xb;
+  if (d2_WinsTbl[f].bgpic != -1) {
+    d2_WinsTbl[f].w = d2_Pics[d2_WinsTbl[f].bgpic].w;
+    d2_WinsTbl[f].h = d2_Pics[d2_WinsTbl[f].bgpic].h;
+    d2_WinsTbl[f].padl = 0x18;
+    d2_WinsTbl[f].padt = 0x18;
+    d2_WinsTbl[f].padr = 0x1b;
+    d2_WinsTbl[f].padb = 0xb;
   }
 }
 /* 0x52eaa0, draws the value as a row of picture tiles at (x, y) in the window d2_LastWindow: n = value / 21 (one
@@ -6716,8 +6716,8 @@ void sv_ScrollFormAnimate(void) {
     f = ((d2_LastWindowPtr->scrollY) / 6) % 0xc;
     if (f < 0)
       f = 0;
-    d2_Objs[sv_ScrollEndTop].input = f;
-    d2_Objs[sv_ScrollEndBottom].input = f;
+    d2_Objs_ptr[sv_ScrollEndTop].input = f;
+    d2_Objs_ptr[sv_ScrollEndBottom].input = f;
   }
 }
 /* 0x52fb50, requests popping the frame stack down to the frame whose callback is cb: sets sv_PopRequest to its distance from the top sv_FrameDepth (nothing when cb is not on the stack) */
@@ -6844,8 +6844,8 @@ void sv_ChatConsole(void) {
     if (ai_Chars[k].kind == 7) {
       w = d2_WinOpenPic(i * 0x30 + 100, 4, ai_Chars[k].ref54, d2_LastWindow);
       ids[i] = w;
-      d2_Objs[w].checkable = 1;
-      d2_Objs[w].user = &ai_Chars[k];
+      d2_Objs_ptr[w].checkable = 1;
+      d2_Objs_ptr[w].user = &ai_Chars[k];
       d2_SetObjValue(w, sv_ChatRecipients[i]);
       i++;
     }
@@ -6861,14 +6861,14 @@ void sv_ChatConsole(void) {
     d2_SetForm(f, 1);
     io_PrintText((intptr_t)"$C");
     io_PrintText((intptr_t)cm_ChatLog);
-    if (dm_L.rup != 0 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     d2_FocusInput(ed);
-    if ((d2_ClickedId != -1 || kb_Last == 0x1c) &&
-        (d2_PointerObj == w || kb_Last == 0x1c)) {
+    if ((d2_ClickedId != -1 || dii_Last == 0x1c) &&
+        (d2_PointerObj == w || dii_Last == 0x1c)) {
       for (i = 0; i < 8; i++) {
         if (ids[i] != -1 && d2_GetObjValue(ids[i]) != 0)
-          msg.to[i] = ((AICHAR *)d2_Objs[ids[i]].user)->netId;
+          msg.to[i] = ((AICHAR *)d2_Objs_ptr[ids[i]].user)->netId;
       }
       sprintf(msg.text, "$%iFF ", ai_Chars[ai_PlayerId].ref54 - 0x59a);
       strcat(msg.text, (char *)d2_GetObjValue(ed));
@@ -6883,7 +6883,7 @@ void sv_ChatConsole(void) {
       sv_ChatRecipients[i] = d2_GetObjValue(ids[i]);
   }
   d2_CloseView(f);
-  kb_Last = 0;
+  dii_Last = 0;
 }
 /* 0x530100, shows / hides the quick chat strip "misc\quickchat" (sv_QuickChatForm) with the chat log: visible while a chat line is fresh (sv_ChatTime + 0x23a ms)
    and the chat console sv_ChatConsole is not the top frame */
@@ -7065,7 +7065,7 @@ void sv_AdvanceGame(void) {
     d2_CentreViewWindows(f);
     io_PrintText(TXT_RUNDEN_ENDE + 1);
     while (sv_RunFrame(sv_AdvanceGame, mask) != 0) {
-      if (kb_Last != 0 || dm_L.lup != 0 || dm_L.rup != 0)
+      if (dii_Last != 0 || dm_L.lup != 0 || dm_L.rup != 0)
         sv_PopRequest = 1;
     }
     cm_SpeedFactor = (float)(sp * 0.00625f + 0.25);
@@ -7095,8 +7095,8 @@ void sv_SetScreenCenter(unsigned fl) {
     }
     return;
   }
-  d2_HalfScreenW = d2_ScreenW >> 1;
-  d2_HalfScreenH = d2_ScreenH >> 1;
+  d2_HalfScreenW = d2_ScreenWidth >> 1;
+  d2_HalfScreenH = d2_ScreenHVar >> 1;
 }
 
 /* 0x5309a0, "MASTER": one frame of the game screen loop, called by every screen with its own callback (the top of the callback stack 0x75f780, 8 bytes per entry, depth 0x6f229c; 0 = nothing to register) and the
@@ -7170,7 +7170,7 @@ l64:
     if ((mask & 0x100) != 0)
       he_PickActiveEvent();
     he_RunQuickList();
-    if (net_Conn.s == (unsigned)-1 &&
+    if (net_Conn_rec.s == (unsigned)-1 &&
         (unsigned)d3_Time > (unsigned)cm_nStepNextNet && ai_GameState != 0)
       cm_SendTime(&ai_TimeCopyRec);
     if ((mask & 0x10000) == 0 && ai_GameState != 0 &&
@@ -7254,7 +7254,7 @@ l64:
     if ((mask & 0x10) == 0) {
       if (dm_L.rhold != 0)
         goto l2;
-      if (d2_PointerObj == -1 || (d2_Objs[d2_PointerObj].style & 0x40) == 0)
+      if (d2_PointerObj == -1 || (d2_Objs_ptr[d2_PointerObj].style & 0x40) == 0)
         d2_CopyCaption(ch_EmptyName);
       ai_PickedObject = 0;
       sv_HoverItem = 0;
@@ -7285,8 +7285,8 @@ l2:
     d2_FinishFades();
   di_PollMouse();
   if (di_Absolute != 0) {
-    d2_MouseX = dm_P.x;
-    d2_MouseY = dm_P.y;
+    d2_MouseX = dm_P_rec.x;
+    d2_MouseY = dm_P_rec.y;
   }
   sv_SetScreenCenter(mask);
   if (ai_FrameWait == 0 && (mask & 0x80) != 0) {
@@ -7315,7 +7315,7 @@ l2:
     }
     dd_Flip();
   }
-  if (kb_Last == 1 && (mask & 0x2000) != 0) {
+  if (dii_Last == 1 && (mask & 0x2000) != 0) {
     master = (float)ai_SoundOptions.masterVolume * (1.0f / 127.0f);
     msx_SetVolume(
         (int)((float)ai_SoundOptions.msxVolume * master * (1.0f / 3.0f)));
@@ -7328,11 +7328,11 @@ l2:
   }
   sv_UpdateQuickChat();
   if (ai_GameState != 0) {
-    if ((ai_GameFlags & 4) != 0 && d2_FocusedInput == 0 && kb_Last == 0x1c &&
+    if ((ai_GameFlags & 4) != 0 && d2_FocusedInput == 0 && dii_Last == 0x1c &&
         (mask & 0x2000) != 0)
       sv_ChatConsole();
     if (ai_GameState != 0) {
-      if ((kb_Last == 0xcf ||
+      if ((dii_Last == 0xcf ||
            (dm_L.lup != 0 && d2_HitUnderPointer == sv_AdvanceHit)) &&
           (mask & 0x10000) == 0 && sv_Advancing == 0 &&
           (ai_GameFlags & 4) == 0) {
@@ -7345,7 +7345,7 @@ l2:
       }
       if (ai_GameState != 0) {
         if (sv_MenuOpen == 0 && (ai_GameFlags & 4) == 0 && u5 == 0 &&
-            kb_Last == '9')
+            dii_Last == '9')
           ai_PauseGame();
         if (ai_GameState != 0 && (mask & 0x300000) == 0)
           ai_SpeedKeys();
@@ -7395,7 +7395,7 @@ l2:
       }
       goto l444;
     }
-    if (net_Conn.s != (unsigned)-1 || ai_Time_rec.hour < 0x17)
+    if (net_Conn_rec.s != (unsigned)-1 || ai_Time_rec.hour < 0x17)
       goto l444;
     if (main_DayEnding == 0)
       goto l3f5;
@@ -7619,7 +7619,7 @@ int sv_SavedMinX = 0;  /* 0x6f1c84 */
 int sv_DragLastX = 0;  /* 0x6f1c88 */
 int sv_ZoomStartY = 0; /* 0x6f1c8c */
 unsigned short sv_DisabledWidgets[0x300] = {
-    0}; /* 0x6f1c90, the d2 objects sv_DisableVisibleWidgets disabled (one per d2_Objs record at most) */
+    0}; /* 0x6f1c90, the d2 objects sv_DisableVisibleWidgets disabled (one per d2_Objs_ptr record at most) */
 int sv_ZoomStartX = 0; /* 0x6f2290 */
 D3OBJECT *sv_ShownModel =
     0; /* 0x6f2294, sv_SelectedModel when sv_UpdatePanel last built the panel */

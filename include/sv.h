@@ -404,6 +404,6 @@ extern int sv_GroundplanButtons[15];   /* 0x7662e0 */
 extern int sv_SelectedExtra;           /* 0x76631c */
 extern int d2_HitWindow;               /* 0xf8aad0 */
 extern struct D3RECT
-    d2_DirtyRect; /* 0xfb9060, the rectangle d2_AddDirty tests against: left, top, right, bottom (one object: one memset clears it) */
+    d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against: left, top, right, bottom (one object: one memset clears it) */
 
 #endif

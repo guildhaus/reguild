@@ -30,7 +30,7 @@
 /* 0x44c510, sets the directory the stock objects are searched in */
 
 void d3io_SetStockDir(char *path) {
-  d3io_StockDir = vfs_FindDir(path, vfs_Root);
+  d3io_StockDirectory = vfs_FindDir(path, vfs_Root);
 }
 /* 0x44c530, finds the file of a stock object ("*" name ext) in the stock directory */
 
@@ -40,7 +40,7 @@ char *d3io_StockFile(char *name, char *ext) {
   strcpy(buf, "*");
   strcat(buf, name);
   strcat(buf, ext);
-  return vfs_GetPath(buf, d3io_StockDir, vfs_Root, d3io_StockPath);
+  return vfs_GetPath(buf, d3io_StockDirectory, vfs_Root, d3io_StockPath);
 }
 /* 0x44c5d0, the loaded stock object of that name */
 
@@ -95,8 +95,8 @@ void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
       }
       tri->flags = 0;
       if (tri->src->tex >= 0) {
-        tex = d3_Textures + tri->src->tex;
-        tri->tex = d3_Textures + tri->src->tex;
+        tex = tst_Textures + tri->src->tex;
+        tri->tex = tst_Textures + tri->src->tex;
         if (tex->flags.b[0] < 0xff || (tex->flags.b[2] & 3)) {
           col.c.a = tex->flags.b[0];
           if (tex->flags.b[2] & 1) {
@@ -257,7 +257,7 @@ void d3iot_DeleteStockObject(D3BGF *m) {
     for (i = z; i < m->npolys; i++) {
       t = m->polys[i].tex;
       if (t != -1 && !used[t]) {
-        tex_Release(&d3_Textures[t]);
+        tex_Release(&tst_Textures[t]);
         used[m->polys[i].tex] = 1;
       }
     }
@@ -617,7 +617,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
             tex = tex_Load(m->texnames + i * 0x40, fl.f,
                            (((desc.mats[i].c3 << 4 | desc.mats[i].c6) * 2 | desc.mats[i].c5) * 2) | 1,
                            desc.mats[i].c8 << 4 | desc.mats[i].c9);
-          mi = tex ? tex - d3_Textures : -1;
+          mi = tex ? tex - tst_Textures : -1;
           for (j = 0; j < m->npolys; j++) {
             if (!used[j] && m->polys[j].mat == i) {
               m->polys[j].tex = mi;

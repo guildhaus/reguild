@@ -58,7 +58,7 @@ unsigned int err_Flags = 0; /* 0x632370 */
 char err_ShowUnknown = 0;   /* 0x632374 */
 int err_UnreadBss[3] = {
     0}; /* 0x632378, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-char err_Buf[8192]; /* 0x1461440 */
+char err_Buffer[8192]; /* 0x1461440 */
 HWND err_Hwnd;      /* 0x1463440 */
 char err_Dir[260];  /* 0x1463460 */
 HANDLE err_Console; /* 0x1463564 */
@@ -392,7 +392,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
   GetWindowText(hwnd, title, sizeof(title));
   GetModuleFileName(NULL, err_Dir, 260);
   *strrchr(err_Dir, '\\') = 0;
-  sprintf(err_Buf,
+  sprintf(err_Buffer,
           "* ------------------------------------------------------------ "
           "*\n[%s], Date: %s",
           title, ctime(&t));
@@ -416,7 +416,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
     err_Console = GetStdHandle(STD_OUTPUT_HANDLE);
   }
   for (i = 0; i < 12; i++)
-    err_Write(err_Buf, err_Flags, err_Channels[i]);
+    err_Write(err_Buffer, err_Flags, err_Channels[i]);
 }
 /* 0x422250, closes the error handling: reports it in every channel's log, frees the console and
    clears the state */
@@ -458,8 +458,8 @@ void err_Message(char *text) {
   }
   if (err_Flags) {
     if (err_Flags & (ERR_LOG | ERR_DEBUG | ERR_CONSOLE)) {
-      sprintf(err_Buf, "MESSAGE: %s\n", text);
-      err_Write(err_Buf, err_Flags, 1);
+      sprintf(err_Buffer, "MESSAGE: %s\n", text);
+      err_Write(err_Buffer, err_Flags, 1);
     }
     if (err_Flags & ERR_MSGBOX)
       MessageBox(NULL, text, "Message:", 0x1030);
@@ -476,10 +476,10 @@ void err_Log(char *file, int line, char *text, int channel) {
   }
   if (err_Flags & ERR_LOG) {
     if (err_Flags & ERR_TIME)
-      sprintf(err_Buf, "Time:%8lu\tModule '%s':\tLine:%lu:\t%s", timeGetTime(),
+      sprintf(err_Buffer, "Time:%8lu\tModule '%s':\tLine:%lu:\t%s", timeGetTime(),
               file, line, text);
     else
-      sprintf(err_Buf, "tModule '%s':\tLine:%lu:\t%s", file, line, text);
-    err_Write(err_Buf, err_Flags, channel);
+      sprintf(err_Buffer, "tModule '%s':\tLine:%lu:\t%s", file, line, text);
+    err_Write(err_Buffer, err_Flags, channel);
   }
 }

@@ -74,7 +74,7 @@
 /* clang-format on */
 
 typedef struct
-    D3DCONFIG { /* 12 bytes, render options; d3d_Config holds the ones set */
+    D3DCONFIG { /* 12 bytes, render options; d3d_Cfg holds the ones set */
   unsigned char antialias : 1;
   unsigned char filter : 1; /* bilinear */
   unsigned char dither : 1;
@@ -117,12 +117,12 @@ typedef struct D3DZBUFCTX { /* 0x50 bytes, d3d_UsedZBufferFormat */
   DDPIXELFORMAT pf; /* 0x08 */
   DWORD unread28
       [10]; /* 0x28, no surviving code reads them; the common is 65..80 bytes: LINK's pad puts
-               d3d_Config (16-aligned) at 0xfe7670 (tools/exe/commongaps.py), 0x50 taken */
+               d3d_Cfg (16-aligned) at 0xfe7670 (tools/exe/commongaps.py), 0x50 taken */
 } D3DZBUFCTX;
 
 extern D3DTEXFMTCTX d3d_UsedTexFormat;   /* 0xfe79c0 */
 extern D3DZBUFCTX d3d_UsedZBufferFormat; /* 0xfe7620 */
-extern D3DCONFIG d3d_Config;             /* 0xfe7670 */
+extern D3DCONFIG d3d_Cfg;             /* 0xfe7670 */
 struct D3DCARD;
 extern struct D3DCARD
     d3d_UsedCard; /* 0xfe7680, the device in use (D3DCARD, dd_vesa.h) */

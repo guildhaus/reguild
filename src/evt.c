@@ -46,15 +46,15 @@ void evt_Error(EVTSCRIPT *sc, char *pos, char *msg) {
     }
     sprintf(buf, "%s", msg);
   log:
-    strncpy(evt_Log[evt_LogPos].text, buf, 0x7f);
-    evt_Log[evt_LogPos].line = line;
+    strncpy(evt_lpLog[evt_LogPos].text, buf, 0x7f);
+    evt_lpLog[evt_LogPos].line = line;
     if (++evt_LogPos > 30)
       evt_LogPos = 0;
     sprintf(buf, "\"%s\" %s in Line: %i", evt_Cur->name, msg, line);
   } else {
     sprintf(buf, "%s", msg);
-    strncpy(evt_Log[evt_LogPos].text, buf, 0x7f);
-    evt_Log[evt_LogPos].line = 0;
+    strncpy(evt_lpLog[evt_LogPos].text, buf, 0x7f);
+    evt_lpLog[evt_LogPos].line = 0;
     if (++evt_LogPos > 30)
       evt_LogPos = 0;
     sprintf(buf, "%s in Line: %i", msg, 0);
@@ -306,13 +306,13 @@ void evt_GetToken(char *s, EVTTOKEN *t) {
     start++;
   for (k = start, len = strlen(s); !found && k < len; k++) {
     for (i = 1; i < 30; i++) {
-      if (s[k] == evt_Ops[i][0]) {
+      if (s[k] == evt_Operators[i][0]) {
         if (i == EVT_OP_DOT && isdigit(s[k - 1]))
           continue;
         if (!(k - start))
           for (i = 1; i < 30; i++)
-            if (evt_Match(s + k, evt_Ops[i])) {
-              k += strlen(evt_Ops[i]);
+            if (evt_Match(s + k, evt_Operators[i])) {
+              k += strlen(evt_Operators[i]);
               break;
             }
         n = k - start;
@@ -331,7 +331,7 @@ void evt_GetToken(char *s, EVTTOKEN *t) {
       return;
     }
   for (i = 1; i < 30; i++)
-    if (word[0] == evt_Ops[i][0] && evt_Match(word, evt_Ops[i])) {
+    if (word[0] == evt_Operators[i][0] && evt_Match(word, evt_Operators[i])) {
       t->type = EVT_OP;
       t->u.i = i;
       if (i == EVT_OP_QUOTE) {
@@ -492,12 +492,12 @@ EVTSCRIPT *evt_LoadScript(char *path) {
   memset(tmp, 0, 64001);
   vfs_fread(tmp, 64000, 1, f);
   vfs_fclose(f);
-  len = evt_Preprocess(tmp, out, evt_Lines);
+  len = evt_Preprocess(tmp, out, evt_Rows);
   for (sc->nlines = 0; sc->nlines < 0x800; sc->nlines++)
-    if (evt_Lines[sc->nlines] == -1)
+    if (evt_Rows[sc->nlines] == -1)
       break;
   sc->lines = mem_Alloc(sc->nlines * 4, "evt:debuginfo");
-  memcpy(sc->lines, evt_Lines, sc->nlines * 4);
+  memcpy(sc->lines, evt_Rows, sc->nlines * 4);
   sc->source = mem_Alloc(len + 1, "evt_LoadScript:sc->SourceCode");
   sc->sourcelen = len + 1;
   sc->nvars = 0;
@@ -866,7 +866,7 @@ void evt_EnterFunction(EVTSCRIPT *sc, EVTFUNC *f) {
   } else {
     for (k = 0; k < f->nargs; k++)
       if (f->argtype[k] == 6)
-        strcpy(strs[k], evt_StrArgs[k]);
+        strcpy(strs[k], evt_StrArgs_buf[k]);
       else
         vals[k] = evt_Args[k];
   }
@@ -1007,8 +1007,8 @@ int evt_RunScript(EVTSCRIPT *sc) {
   sc->mode = 0;
   sc->frame = &sc->frames[0];
   sprintf(buf, "Run script: %s", sc->name);
-  strncpy(evt_Log[evt_LogPos].text, buf, 0x7f);
-  evt_Log[evt_LogPos].line = 0;
+  strncpy(evt_lpLog[evt_LogPos].text, buf, 0x7f);
+  evt_lpLog[evt_LogPos].line = 0;
   if (++evt_LogPos > 30)
     evt_LogPos = 0;
   return 1;
@@ -1038,7 +1038,7 @@ int evt_RunScriptArgs(EVTSCRIPT *sc, int n, ...) {
     va_start(ap, n);
     for (i = 0; i < f->nargs; i++) {
       if (f->argtype[i] == 6)
-        strcpy(evt_StrArgs[i], va_arg(ap, char *));
+        strcpy(evt_StrArgs_buf[i], va_arg(ap, char *));
       else if (f->argtype[i] == 1)
         evt_Args[i] = va_arg(ap, int);
       else if (f->argtype[i] == 2)
@@ -1048,8 +1048,8 @@ int evt_RunScriptArgs(EVTSCRIPT *sc, int n, ...) {
   evt_EnterFunction(sc, f);
   sc->flags |= 1;
   sc->frame = &sc->frames[0];
-  sprintf(evt_Log[evt_LogPos].text, "Run script: %s", sc->name);
-  evt_Log[evt_LogPos].line = 0;
+  sprintf(evt_lpLog[evt_LogPos].text, "Run script: %s", sc->name);
+  evt_lpLog[evt_LogPos].line = 0;
   if (++evt_LogPos > 30)
     evt_LogPos = 0;
   return 1;
@@ -1408,7 +1408,7 @@ int evt_CallBuiltin(EVTBUILTIN *f) {
     break;
   }
   if (f->rettype == 7)
-    r = evt_FloatResult;
+    r = evt_FloatResultVal;
   if ((evt_Cur->mode == 1 && evt_Cur->waitfn) || evt_Cur->waitfn == evtc_Wait) {
     for (i = 0; i < f->nargs; i++) {
       evt_Cur->args[i] = args[i];
@@ -1576,16 +1576,16 @@ void evt_Step(EVTSCRIPT *sc) {
 
   evt_LastId = -1;
   if (evt_Depth < 32)
-    evt_Stack[evt_Depth++] = evt_Cur;
+    evt_StackArray[evt_Depth++] = evt_Cur;
   evt_Cur = sc;
   if (sc->group == -1 || sc->group == evt_NoGroup || sc->ownScene ||
       (sc->flags & 2) || !sc->pc) {
     if (sc->character && sc->character->scriptGroup != sc->group &&
         sc->character->group != sc->group) {
       if (evt_Depth > 0) {
-        evt_Cur = evt_Stack[evt_Depth - 1];
+        evt_Cur = evt_StackArray[evt_Depth - 1];
         evt_Depth--;
-        evt_Stack[evt_Depth] = 0;
+        evt_StackArray[evt_Depth] = 0;
       }
       return;
     }
@@ -1605,8 +1605,8 @@ void evt_Step(EVTSCRIPT *sc) {
   }
   if (evt_Depth > 0) {
     evt_Depth--;
-    evt_Cur = evt_Stack[evt_Depth];
-    evt_Stack[evt_Depth] = 0;
+    evt_Cur = evt_StackArray[evt_Depth];
+    evt_StackArray[evt_Depth] = 0;
   }
 }
 /* 0x42aef0 */
@@ -1648,9 +1648,9 @@ void evt_Shutdown(void) {
     mem_Free(evt_Console);
     evt_Console = 0;
   }
-  if (evt_Log) {
-    mem_Free(evt_Log);
-    evt_Log = 0;
+  if (evt_lpLog) {
+    mem_Free(evt_lpLog);
+    evt_lpLog = 0;
   }
   if (evt_Scripts) {
     mem_Free(evt_Scripts);
@@ -1674,41 +1674,41 @@ int evt_Init(void) {
   evt_Builtins = mem_Alloc(256 * sizeof(EVTBUILTIN), "evt:command_entry");
   evt_Args = mem_Alloc(0x20, "evt:commandLine");
   evt_Console = mem_Alloc(0x400, "evt:console");
-  evt_Log = mem_Alloc(0x1080, "evt:errorline");
+  evt_lpLog = mem_Alloc(0x1080, "evt:errorline");
   evt_Scripts = mem_Alloc(128 * sizeof(EVTSCRIPT), "evt:script");
   memset(evt_Scripts, 0, 128 * sizeof(EVTSCRIPT));
   for (i = 0; i < 128; i++)
     evt_Scripts[i].id = -1;
   evt_Builtins->nameWord = 0;
-  strcpy(evt_Ops[26], " ");
-  strcpy(evt_Ops[29], ".");
-  strcpy(evt_Ops[6], "-");
-  strcpy(evt_Ops[4], "+");
-  strcpy(evt_Ops[5], "--");
-  strcpy(evt_Ops[3], "++");
-  strcpy(evt_Ops[2], "=");
-  strcpy(evt_Ops[1], "==");
-  strcpy(evt_Ops[7], "!=");
-  strcpy(evt_Ops[8], "{");
-  strcpy(evt_Ops[9], "}");
-  strcpy(evt_Ops[27], "[");
-  strcpy(evt_Ops[28], "]");
-  strcpy(evt_Ops[12], "(");
-  strcpy(evt_Ops[13], ")");
-  strcpy(evt_Ops[14], "\"");
-  strcpy(evt_Ops[10], ";");
-  strcpy(evt_Ops[11], ",");
-  strcpy(evt_Ops[15], "//");
-  strcpy(evt_Ops[17], "<");
-  strcpy(evt_Ops[24], "|");
-  strcpy(evt_Ops[25], "&");
-  strcpy(evt_Ops[22], "||");
-  strcpy(evt_Ops[23], "&&");
-  strcpy(evt_Ops[16], "<=");
-  strcpy(evt_Ops[19], ">");
-  strcpy(evt_Ops[18], ">=");
-  strcpy(evt_Ops[20], "/");
-  strcpy(evt_Ops[21], "*");
+  strcpy(evt_Operators[26], " ");
+  strcpy(evt_Operators[29], ".");
+  strcpy(evt_Operators[6], "-");
+  strcpy(evt_Operators[4], "+");
+  strcpy(evt_Operators[5], "--");
+  strcpy(evt_Operators[3], "++");
+  strcpy(evt_Operators[2], "=");
+  strcpy(evt_Operators[1], "==");
+  strcpy(evt_Operators[7], "!=");
+  strcpy(evt_Operators[8], "{");
+  strcpy(evt_Operators[9], "}");
+  strcpy(evt_Operators[27], "[");
+  strcpy(evt_Operators[28], "]");
+  strcpy(evt_Operators[12], "(");
+  strcpy(evt_Operators[13], ")");
+  strcpy(evt_Operators[14], "\"");
+  strcpy(evt_Operators[10], ";");
+  strcpy(evt_Operators[11], ",");
+  strcpy(evt_Operators[15], "//");
+  strcpy(evt_Operators[17], "<");
+  strcpy(evt_Operators[24], "|");
+  strcpy(evt_Operators[25], "&");
+  strcpy(evt_Operators[22], "||");
+  strcpy(evt_Operators[23], "&&");
+  strcpy(evt_Operators[16], "<=");
+  strcpy(evt_Operators[19], ">");
+  strcpy(evt_Operators[18], ">=");
+  strcpy(evt_Operators[20], "/");
+  strcpy(evt_Operators[21], "*");
   strcpy(evt_Keywords[1], "while");
   strcpy(evt_Keywords[0], "do");
   strcpy(evt_Keywords[2], "if");
@@ -1735,18 +1735,18 @@ EVTSCRIPT *evt_Scope = 0;    /* 0x6332d8 */
 EVTBUILTIN *evt_CurCall = 0; /* 0x6332dc */
 int evt_ReturnValue = 0;  /* 0x6332e0, the value of the last script "return" */
 int evt_Parens = 0;       /* 0x6332e4 */
-int evt_Depth = 0;        /* 0x6332e8, entries in evt_Stack */
-EVTSCRIPT *evt_Stack[32]; /* 0x145e1e0, evt_Cur of the callers of evt_Step */
-int evt_Lines[0x800];     /* 0x145e260 */
+int evt_Depth = 0;        /* 0x6332e8, entries in evt_StackArray */
+EVTSCRIPT *evt_StackArray[32]; /* 0x145e1e0, evt_Cur of the callers of evt_Step */
+int evt_Rows[0x800];     /* 0x145e260 */
 char evt_Keywords[9][0x10]; /* 0x1460260, [0] unused: "while", "if", ... */
 int evt_Loaded;             /* 0x14602f0 */
 char evt_StrResult[0x100];  /* 0x1460300 */
-char evt_StrArgs[8][0x60];  /* 0x1460400 */
-char evt_Ops[30][5];        /* 0x1460700, [0] unused */
+char evt_StrArgs_buf[8][0x60];  /* 0x1460400 */
+char evt_Operators[30][5];        /* 0x1460700, [0] unused */
 EVTGLOBALS
 evt_G; /* 0x14607a0, evt_Globals / evt_NGlobals / evt_MaxGlobals (evt.h) */
-int evt_FloatResult; /* 0x14607ac */
-EVTLOG *evt_Log;     /* 0x14607b0 */
+int evt_FloatResultVal; /* 0x14607ac */
+EVTLOG *evt_lpLog;     /* 0x14607b0 */
 char evt_Path[0x100] =
     "x:\\engine\\gfx\\scripts\\"; /* 0x5f8330, the scripts directory (a buffer: main.c strcpy's "scripts/" into it) */
 int evt_NoGroup =

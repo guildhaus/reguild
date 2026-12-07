@@ -534,34 +534,34 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
           d3_SetFog(start, end, col);
         }
         for (x = 0; x < 7; x++) {
-          d3if_Levels[x].amb.x = d3_AmbientColor.x;
-          d3if_Levels[x].amb.y = d3_AmbientColor.y;
-          d3if_Levels[x].amb.z = d3_AmbientColor.z;
-          d3if_Levels[x].sun.x = 0;
-          d3if_Levels[x].sun.y = 0;
-          d3if_Levels[x].sun.z = 0;
+          d3i_Levels_arr[x].amb.x = d3_AmbientColor.x;
+          d3i_Levels_arr[x].amb.y = d3_AmbientColor.y;
+          d3i_Levels_arr[x].amb.z = d3_AmbientColor.z;
+          d3i_Levels_arr[x].sun.x = 0;
+          d3i_Levels_arr[x].sun.y = 0;
+          d3i_Levels_arr[x].sun.z = 0;
         }
         if (version >= 0x3a6c00a2) {
           nsets = d3_SceneVersion(version);
           for (x = 0; x < nsets; x++) {
             bio_rd_v3(in, &v);
-            d3if_Levels[x].amb.x = v.x;
-            d3if_Levels[x].amb.y = v.y;
-            d3if_Levels[x].amb.z = v.z;
+            d3i_Levels_arr[x].amb.x = v.x;
+            d3i_Levels_arr[x].amb.y = v.y;
+            d3i_Levels_arr[x].amb.z = v.z;
             if (version >= 0x3a6c00b3) {
               if (version >= 0x3a6c00b5) {
                 bio_rd_v3(in, &v);
-                d3if_Levels[x].sun.x = v.x;
-                d3if_Levels[x].sun.y = v.y;
-                d3if_Levels[x].sun.z = v.z;
+                d3i_Levels_arr[x].sun.x = v.x;
+                d3i_Levels_arr[x].sun.y = v.y;
+                d3i_Levels_arr[x].sun.z = v.z;
               }
               for (n = 0; n < 6; n++) {
                 bio_rd_i(in, &fcol);
                 bio_rd_i(in, &t);
-                d3if_Levels[x].fog[n].col.col = fcol;
-                d3if_Levels[x].fog[n].start = t;
+                d3i_Levels_arr[x].fog[n].col.col = fcol;
+                d3i_Levels_arr[x].fog[n].start = t;
                 bio_rd_i(in, &t);
-                d3if_Levels[x].fog[n].end = t;
+                d3i_Levels_arr[x].fog[n].end = t;
               }
             }
           }

@@ -26,8 +26,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -581,7 +581,7 @@ int ai_AccusationWindow(AICHAR *me, ORDMSG *m) {
       rows[i].x = 0x32;
       rows[i].y = i * 0x69 + 10;
       ai_AmountRow(0x32, i * 0x69 + 10, d2_LastWindow, 0x56, &rows[i], 1);
-      ai_RightAlignedText(text, d2_Wins[d2_LastWindow].w - 0xf,
+      ai_RightAlignedText(text, d2_WinsTbl[d2_LastWindow].w - 0xf,
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
@@ -671,7 +671,7 @@ int ai_FaithAccusationWindow(AICHAR *me, ORDMSG *m) {
       rows[i].x = 0x32;
       rows[i].y = i * 0x69 + 10;
       ai_AmountRow(0x32, i * 0x69 + 10, d2_LastWindow, 0x56, &rows[i], 1);
-      ai_RightAlignedText(text, d2_Wins[d2_LastWindow].w - 0xf,
+      ai_RightAlignedText(text, d2_WinsTbl[d2_LastWindow].w - 0xf,
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
@@ -1137,8 +1137,8 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
   win = d2_OpenForm(0, 0, "privillegien\\CHOOSEPROFESSION2");
   d2_CentreViewWindows(win);
   d2_SetForm(win, 0);
-  colW = (d2_Wins[d2_LastWindow].w - 0x40) / 5;
-  rowH = (d2_Wins[d2_LastWindow].h - 0x84) / 3;
+  colW = (d2_WinsTbl[d2_LastWindow].w - 0x40) / 5;
+  rowH = (d2_WinsTbl[d2_LastWindow].h - 0x84) / 3;
   dx = (colW - d2_Pics[0x5a2].w) / 2;
   io_PrintText(TXT_CHILDREN_TRAINING_START,
                (child->sex != 0) + TXT_CHILDREN_REPLACE, child->id, fee);
@@ -1146,10 +1146,10 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
     pic =
         d2_WinOpenPic((i - 1) % 5 * colW + dx + 0x20,
                       (i - 1) / 5 * rowH + dx + 0x64, i + 0x5a1, d2_LastWindow);
-    d2_Objs[pic].interactive = 1;
-    d2_Objs[pic].style = 3;
-    strcpy(d2_Objs[pic].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + i]);
-    d2_Objs[pic].capfont = 0x56;
+    d2_Objs_ptr[pic].interactive = 1;
+    d2_Objs_ptr[pic].style = 3;
+    strcpy(d2_Objs_ptr[pic].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + i]);
+    d2_Objs_ptr[pic].capfont = 0x56;
   }
   ret = 0;
   while (sv_RunFrame(ai_ChooseProfessionWindow, sv_FrameMask) != 0) {
@@ -1203,8 +1203,8 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
   d2_SetForm(win, 2);
   for (i = 0; i < 3; i++) {
     ctrl[i] = d2_WinOpenPic(0x14, i * 0x5a + 10, 0x4c6, d2_LastWindow);
-    d2_Objs[ctrl[i]].interactive = 1;
-    d2_Objs[ctrl[i]].style = 3;
+    d2_Objs_ptr[ctrl[i]].interactive = 1;
+    d2_Objs_ptr[ctrl[i]].style = 3;
     txt_Format(text, (intptr_t)"%s", ai_PlayerSlotsArr[i + 1].name);
     d2_CreateWinText(0xbe, i * 0x5a + 10, text, d2_LastWindow);
     txt_Format(text, (intptr_t)"%s", offers[i].subject + TXT_TALENTE);

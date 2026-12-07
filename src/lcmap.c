@@ -38,8 +38,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -371,7 +371,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
       continue;
     }
     d2_LastWindow = m->screen;
-    d2_LastWindowPtr = &d2_Wins[d2_LastWindow];
+    d2_LastWindowPtr = &d2_WinsTbl[d2_LastWindow];
     /* the products nested as written: unnested, VC6 factors them into (dir * K + 0.5) * size * scale */
     if (m->marks[i].bld->type == 'G') {
       x = (int)((((float)dirs[m->marks[i].bld->side][0] * hm->size) *
@@ -394,21 +394,21 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     }
     m->marks[i].ctrl =
         d2_WinOpenPic(x, y, m->marks[i].bld->type + 0x47f, d2_LastWindow);
-    d2_Objs[m->marks[i].ctrl].interactive = 1;
-    d2_Objs[m->marks[i].ctrl].style = 0x43;
-    d2_Objs[m->marks[i].ctrl].capfont = 0x56;
-    x -= d2_Objs[m->marks[i].ctrl].w / 2;
-    y -= d2_Objs[m->marks[i].ctrl].h / 2;
+    d2_Objs_ptr[m->marks[i].ctrl].interactive = 1;
+    d2_Objs_ptr[m->marks[i].ctrl].style = 0x43;
+    d2_Objs_ptr[m->marks[i].ctrl].capfont = 0x56;
+    x -= d2_Objs_ptr[m->marks[i].ctrl].w / 2;
+    y -= d2_Objs_ptr[m->marks[i].ctrl].h / 2;
     m->marks[i].cellX = x;
     m->marks[i].cellZ = y;
     d2_MoveObj(d2_LastWindowPtr->x + x, d2_LastWindowPtr->y + y,
                m->marks[i].ctrl);
     if (m->marks[i].bld->type == 'G') {
-      strcpy(d2_Objs[m->marks[i].ctrl].caption,
+      strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
              ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
     } else {
       ai_FormatCityName((int)m->marks[i].bld,
-                        d2_Objs[m->marks[i].ctrl].caption);
+                        d2_Objs_ptr[m->marks[i].ctrl].caption);
     }
     if (m->marks[i].bld->owner != 0xffff) {
       owner = &ai_Chars[m->marks[i].bld->owner];
@@ -429,35 +429,35 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   }
 
   d2_LastWindow = m->screen;
-  d2_LastWindowPtr = win = &d2_Wins[d2_LastWindow];
+  d2_LastWindowPtr = win = &d2_WinsTbl[d2_LastWindow];
   for (i = 0; i < m->nMarks; i++) {
     x = (int)m->marks[i].x;
     y = (int)m->marks[i].y;
     if (m->marks[i].ctrl == -1) {
       m->marks[i].ctrl =
           d2_WinOpenPic(x, y, m->marks[i].bld->type + 0x47f, d2_LastWindow);
-      d2_Objs[m->marks[i].ctrl].interactive = 1;
-      d2_Objs[m->marks[i].ctrl].captionX = -1;
-      d2_Objs[m->marks[i].ctrl].captionY = -1;
-      d2_Objs[m->marks[i].ctrl].style = 0x43;
-      d2_Objs[m->marks[i].ctrl].capfont = 0x56;
+      d2_Objs_ptr[m->marks[i].ctrl].interactive = 1;
+      d2_Objs_ptr[m->marks[i].ctrl].captionX = -1;
+      d2_Objs_ptr[m->marks[i].ctrl].captionY = -1;
+      d2_Objs_ptr[m->marks[i].ctrl].style = 0x43;
+      d2_Objs_ptr[m->marks[i].ctrl].capfont = 0x56;
       if (m->marks[i].bld->type == 'G') {
-        strcpy(d2_Objs[m->marks[i].ctrl].caption,
+        strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
                ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
       } else {
         ai_FormatCityName((int)m->marks[i].bld,
-                          d2_Objs[m->marks[i].ctrl].caption);
+                          d2_Objs_ptr[m->marks[i].ctrl].caption);
       }
-      x -= d2_Objs[m->marks[i].ctrl].w / 2;
-      y -= d2_Objs[m->marks[i].ctrl].h / 2;
+      x -= d2_Objs_ptr[m->marks[i].ctrl].w / 2;
+      y -= d2_Objs_ptr[m->marks[i].ctrl].h / 2;
       m->marks[i].cellX = x;
       m->marks[i].cellZ = y;
       d2_MoveObj(d2_LastWindowPtr->x + x, d2_LastWindowPtr->y + y,
                  m->marks[i].ctrl);
       if (ai_PassesMapPickFilter(&ai_Chars[ai_PlayerId], &m->req,
                                  m->marks[i].bld) == 0) {
-        d2_Objs[m->marks[i].ctrl].interactive = 0;
-        d2_Objs[m->marks[i].ctrl].style = 0;
+        d2_Objs_ptr[m->marks[i].ctrl].interactive = 0;
+        d2_Objs_ptr[m->marks[i].ctrl].style = 0;
       }
     }
   }
@@ -477,7 +477,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     saved = d3_CurrentScene;
     d3if_SelectScene(0, 1);
     d2_LastWindow = m->screen;
-    d2_LastWindowPtr = &d2_Wins[d2_LastWindow];
+    d2_LastWindowPtr = &d2_WinsTbl[d2_LastWindow];
     for (i = 0; i < 0x10; i++)
       m->spotCtrls[i] = -1;
     n = 0;
@@ -493,10 +493,10 @@ void ai_BuildTownMap(LCMAPWIN *m) {
         x = (int)tmp.x;
         y = (int)tmp.y;
         i = d2_WinOpenPic(x, y, 0x550, d2_LastWindow);
-        d2_Objs[i].interactive = 1;
-        d2_Objs[i].style = 0x43;
-        d2_Objs[i].capfont = 0x56;
-        d2_Objs[i].user = obj;
+        d2_Objs_ptr[i].interactive = 1;
+        d2_Objs_ptr[i].style = 0x43;
+        d2_Objs_ptr[i].capfont = 0x56;
+        d2_Objs_ptr[i].user = obj;
         m->spotCtrls[n++] = i;
       }
     }
@@ -518,8 +518,8 @@ void ai_BuildTownMap(LCMAPWIN *m) {
         x = (int)tmp.x;
         y = (int)tmp.y;
         *ctl = d2_WinOpenPic(x, y, 0x54f, d2_LastWindow);
-        d2_Objs[*ctl].interactive = 1;
-        d2_Objs[*ctl].style = 0x43;
+        d2_Objs_ptr[*ctl].interactive = 1;
+        d2_Objs_ptr[*ctl].style = 0x43;
       }
     }
   }
@@ -538,8 +538,8 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   tmp.cellZ = y;
   ai_MapCellToScreen(&tmp, originX, originY);
   d2_LastWindow = m->screen;
-  x = (int)tmp.x - d2_Wins[d2_LastWindow].w / 2;
-  y = (int)tmp.y - d2_Wins[d2_LastWindow].h / 2;
+  x = (int)tmp.x - d2_WinsTbl[d2_LastWindow].w / 2;
+  y = (int)tmp.y - d2_WinsTbl[d2_LastWindow].h / 2;
   x = x < 0 ? 0 : x;
   if (ai_MapSz - 0x200 < x)
     x = ai_MapSz - 0x200;
@@ -594,7 +594,7 @@ int ai_OpenTownMap(LCMAPWIN *m) {
 /* 0x5a79e0, drags the town map window win with the right mouse button: when the drag begins the mouse bounds
    (di_MinX .. di_MaxY) and the window's scroll are kept and the bounds narrowed to the map (ai_MapSz x
    ai_HMap less the 0x200 x 0x168 window) around the start position; while it is held the scroll follows the
-   relative mouse position dm_P; on release the bounds come back and the pointer is put back at d2_MouseX /
+   relative mouse position dm_P_rec; on release the bounds come back and the pointer is put back at d2_MouseX /
    d2_MouseY. Returns 1 when the scroll changed */
 int ai_DragTownMap(D2WIN *win) {
   float dx;
@@ -633,9 +633,9 @@ int ai_DragTownMap(D2WIN *win) {
     return 0;
   }
   if (dm_L.rhold != 0) {
-    dx = (float)(dm_P.x - ai_DragStartX);
+    dx = (float)(dm_P_rec.x - ai_DragStartX);
     x = (int)dx;
-    dx = (float)(dm_P.y - ai_DragStartY);
+    dx = (float)(dm_P_rec.y - ai_DragStartY);
     y = (int)dx;
     if (win->scrollX != x + ai_DragScrollX ||
         win->scrollY != ai_DragScrollY + y)
@@ -722,12 +722,12 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
   originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
   originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
   d2_LastWindow = m->screen;
-  d2_LastWindowPtr = &d2_Wins[m->screen];
+  d2_LastWindowPtr = &d2_WinsTbl[m->screen];
   win = d2_LastWindowPtr;
   if (ai_MapScrollEnabled != 0) {
     m->scrolled = 0;
-    m->scrolled = ai_DragTownMap(&d2_Wins[m->screen]);
-    m->scrolled |= ai_ScrollTownMap(&d2_Wins[m->screen]);
+    m->scrolled = ai_DragTownMap(&d2_WinsTbl[m->screen]);
+    m->scrolled |= ai_ScrollTownMap(&d2_WinsTbl[m->screen]);
     if (m->scrolled != 0)
       m->scrollTime = d3_Time;
   }
@@ -784,22 +784,22 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
                                            d2_LastWindowPtr->y + py, pic);
           if (m->controls[i] == -1)
             continue;
-          d2_Objs[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
-          d2_Objs[m->controls[i]].clipx1 =
+          d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
+          d2_Objs_ptr[m->controls[i]].clipx1 =
               d2_LastWindowPtr->w + d2_LastWindowPtr->x;
-          d2_Objs[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
-          d2_Objs[m->controls[i]].clipy1 =
+          d2_Objs_ptr[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
+          d2_Objs_ptr[m->controls[i]].clipy1 =
               d2_LastWindowPtr->h + d2_LastWindowPtr->y;
-          d2_Objs[m->controls[i]].buf = &d2_Views[m->view];
+          d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
         }
       } else if (ch->obj->type != 1 || ch->transport != 0) {
         d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollx + px,
                    d2_LastWindowPtr->y - win->scrolly + py, m->controls[i]);
-        d2_Objs[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
-        d2_Objs[m->controls[i]].clipx1 =
+        d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
+        d2_Objs_ptr[m->controls[i]].clipx1 =
             d2_LastWindowPtr->w + d2_LastWindowPtr->x;
-        d2_Objs[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
-        d2_Objs[m->controls[i]].clipy1 =
+        d2_Objs_ptr[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
+        d2_Objs_ptr[m->controls[i]].clipy1 =
             d2_LastWindowPtr->h + d2_LastWindowPtr->y;
       }
     }

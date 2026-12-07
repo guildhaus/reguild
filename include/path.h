@@ -25,16 +25,16 @@ extern float
     *path_Costs; /* 0x1460aa4, path_Terrain[type] of the running search */
 extern unsigned char path_TestFlag; /* 0x1460aa8 */
 extern float
-    path_Tab1Sel; /* 0x1460aac, path_Tab1[type], written per search, never read */
-extern unsigned short path_Count; /* 0x1460ab0 */
+    path_Tbl1Sel; /* 0x1460aac, path_Tab1[type], written per search, never read */
+extern unsigned short path_Cnt_val; /* 0x1460ab0 */
 extern short path_Stamp;          /* 0x1460ab2 */
 extern unsigned short path_Goal;  /* 0x1460ab4 */
 extern unsigned short path_Start; /* 0x1460ab6 */
 extern float
-    path_Tab2Sel; /* 0x1460ab8, path_Tab2[type], written per search, never read */
+    path_Tab2Selection; /* 0x1460ab8, path_Tab2[type], written per search, never read */
 extern unsigned short path_Target; /* 0x1460abc */
 extern unsigned short path_Meet;   /* 0x1460abe */
-extern float path_Weight;          /* 0x1460ac0 */
+extern float path_Wt;          /* 0x1460ac0 */
 extern int path_Mode;              /* 0x633184, 1 = one-directional search */
 
 unsigned short path_Find(PATHOUT *out, D3SM *map, int sx, int sy, int ex,

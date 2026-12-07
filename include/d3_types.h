@@ -96,7 +96,7 @@ typedef struct
   D3VECTOR sun;         /* 0x0c8, d3_SunColor */
   D3FOGSET fog;         /* 0x0d4, d3_fog_color, d3_FogStart1, d3_FogEnd2 */
   D3FOGSET fogs[6];     /* 0x0e0, d3if_Fog */
-  D3LIGHTSET levels[7]; /* 0x128, d3if_Levels */
+  D3LIGHTSET levels[7]; /* 0x128, d3i_Levels_arr */
   D3EVENT *
       events; /* 0x3c8, the scene's D3EVENT table (D3E_NEVENTS entries, allocated by
                  d3e_RegisterSceneEvent, "d3e:RegisterSceneEvent(eventtable)", freed in d3_Shutdown) */

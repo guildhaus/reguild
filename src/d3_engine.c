@@ -705,7 +705,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         if (!(m->zMax < d3_MaxZ))
           d3_MaxZ = (m->zMax);
       }
-      if (obj->objectFlags >> 2 & d3_Hardware & d3d_Config.shadows & 1) {
+      if (obj->objectFlags >> 2 & d3_Hardware & d3d_Cfg.shadows & 1) {
         d3s_Count = 0;
         d3s_UpdateObject(obj);
         if (d3s_Count > 0)
@@ -736,7 +736,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
             tex = (t->tex);
             d3_SortPtr->item = t;
             if (tex) {
-              d3_SortPtr->key = (tex - d3_Textures) + base;
+              d3_SortPtr->key = (tex - tst_Textures) + base;
               tex->stamp = d3_FrameCount;
             } else
               d3_SortPtr->key = 0;
@@ -766,7 +766,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
       }
     } else {
       if ((obj->flags >> 1 | dirty) & obj->objectFlags >> 2 &
-          d3d_Config.shadows & d3_Hardware & 1) {
+          d3d_Cfg.shadows & d3_Hardware & 1) {
         d3s_Count = 0;
         if (dirty)
           d3s_UpdateObjectAt(obj);
@@ -787,7 +787,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
 /* 0x43a610, sets the fog range: the fog scale (255 / (end - start)), the squared start, and when the
    fog is off, shrinks the far plane to the fog end; then refreshes all objects.
    d3_ScreenH / d3_ScreenW (0xfc2df0, 0xfc2df4) are the int screen height / width d3_SetViewport
-   (0x43b950) last took (every caller passes d2_ScreenW, d2_ScreenH or d3_Cfg.w, d3_Cfg.h); they are
+   (0x43b950) last took (every caller passes d2_ScreenWidth, d2_ScreenHVar or d3_Cfg.w, d3_Cfg.h); they are
    stored only for its change check, so this function passes them back unchanged */
 
 void d3_SetFogRange(float start, float end) {
@@ -906,7 +906,7 @@ void d3_DrawSortedD3D(void) {
     }
     if (cur) {
       d3_UOfs = ts_ScrollV[cur->f69] + t->uofs;
-      d3_VOfs = ts_ScrollU[cur->f6a] + t->vofs;
+      d3_VOfs = ts_ScrollUTbl[cur->f6a] + t->vofs;
     } else {
       d3_VOfs = 0.0f;
       d3_UOfs = 0.0f;
@@ -1179,7 +1179,7 @@ void d3_UpdateAll(unsigned char full) {
     d3s_Object->state |= 4;
     d3s_Object->flags &= 0xfe;
     d3s_NumUVs = 0;
-    d3s_NumVerts = 0;
+    d3s_CntVerts = 0;
   }
 }
 /* 0x43b790, moves an object to pos, redoing its transform (the whole scene for the camera) and its shadows */
@@ -1246,8 +1246,8 @@ void d3_SetObjectRotXYZ(D3OBJECT *obj, float x, float y, float z) {
   d3_SetObjectRot(obj, &v);
 }
 /* 0x43b950, sets the view rectangle, the depth range and the projection scale. d3_ScreenH / d3_ScreenW
-   (0xfc2df0, 0xfc2df4) are the int screen height / width last set (every caller passes d2_ScreenW,
-   d2_ScreenH or d3_Cfg.w, d3_Cfg.h); they are write-only - this function's change check compares them and
+   (0xfc2df0, 0xfc2df4) are the int screen height / width last set (every caller passes d2_ScreenWidth,
+   d2_ScreenHVar or d3_Cfg.w, d3_Cfg.h); they are write-only - this function's change check compares them and
    d3_SetFogRange / d3_SetFog pass them back unchanged. d3_ViewBottomFx is the bottom edge as 16.16 fixed, d3_ViewZScale a scale
    set to 1 (a reasoned guess: neither has a reader). */
 
@@ -1377,7 +1377,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3anim_Head.prev = 0;
   d3anim_Head.next = &d3anim_Tail;
   d3anim_Tail.prev = &d3anim_Head;
-  d3io_StockDir = 0;
+  d3io_StockDirectory = 0;
   d3_ShadeInit(0x200, 1);
   d3_FrameCount = 0;
   d3_Cfg.maxhicol = 0;
@@ -1505,7 +1505,7 @@ void d3_Shutdown(void) {
     d3fl_Exit();
     tex_Exit();
     d3_ShadeReset();
-    d3io_StockDir = 0;
+    d3io_StockDirectory = 0;
     if (d3_D3DActive)
       d3d_Exit();
     dd_Exit();
@@ -1518,8 +1518,8 @@ void d3_Shutdown(void) {
 void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c,
                              unsigned char mode,
                              void (*progress)(int, int, int)) {
-  if (d3d_Config.shadows != mode || d3_MipSkip != c) {
-    d3d_Config.shadows = mode;
+  if (d3d_Cfg.shadows != mode || d3_MipSkip != c) {
+    d3d_Cfg.shadows = mode;
     d3_ForEachObject2(d3_DefaultScene, 0, 0xc0, d3s_ResetShadows);
   }
   d3fl_SetMips(a);
@@ -2324,9 +2324,9 @@ void d3_InflateObject(D3OBJECT *obj) {
             m = mat[t->src->tex];
             if (m < 0)
               mat[t->src->tex] = m =
-                  ((TSTEXTURE **)s->texHandles)[j++] - d3_Textures;
-            tex = d3_Textures + m;
-            t->tex = d3_Textures + m;
+                  ((TSTEXTURE **)s->texHandles)[j++] - tst_Textures;
+            tex = tst_Textures + m;
+            t->tex = tst_Textures + m;
             if (tex->flags.b[0] < 0xff || (tex->flags.b[2] & 3)) {
               col.c.a = tex->flags.b[0];
               if (tex->flags.b[2] & 1) {
@@ -2454,7 +2454,7 @@ void d3_EndFrame(char tick) {
   d3s_Object->material->surf[0].ntris = 0;
   d3s_Object->material->surf[0].nkeys = 0;
   d3s_NumUVs = 0;
-  d3s_NumVerts = 0;
+  d3s_CntVerts = 0;
 }
 /* 0x43e200, draws the default scene: clears the view, the terrain (with the fog range by distance), the
    objects, the shadow object, the particle systems, the sky, the lights and the mirror, then sorts and draws
@@ -2495,7 +2495,7 @@ void d3_Render(unsigned int mask, char flag) {
     d3_ObjectsDrawn = 0;
     d3_ObjectsTested = 0;
     d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_DrawObjectCB, 0);
-    if (d3s_Object->material->surf[0].ntris > 0 && d3d_Config.shadows)
+    if (d3s_Object->material->surf[0].ntris > 0 && d3d_Cfg.shadows)
       ((D3OBJECTCB)d3_DrawObjectCB)(d3s_Object, 0);
     for (ps = d3_ParHead; ps != &d3_ParEnd; ps = next) {
       next = ps->next;
@@ -2505,7 +2505,7 @@ void d3_Render(unsigned int mask, char flag) {
       d3sky_Draw(d3_Sky);
     if (flag)
       d3_LightUpdate();
-    if (d3d_Config.mirrors == 1 && d3_MirrorObject && d3_Mirror.info &&
+    if (d3d_Cfg.mirrors == 1 && d3_MirrorObject && d3_Mirror.info &&
         d3_Mirror.planes && d3_Mirror.flags.visible)
       d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_MirDrawObject,
                        &d3_Mirror.obj);
@@ -2636,7 +2636,7 @@ unsigned int d3_Fps60Frames = 0; /* 0x6334ac */
 unsigned int d3_Fps10Time = 0;   /* 0x6334b0 */
 unsigned int d3_Fps10Frames = 0; /* 0x6334b4 */
 extern D3PARTSYS d3_ParEnd;
-extern struct VFSDIR *d3io_StockDir;
+extern struct VFSDIR *d3io_StockDirectory;
 float d3_ZFar; /* 0xfc2564 */
 D3ANIMDATA
 d3anim_Head; /* 0xfc2580, the head sentinel of the animation cache list (d3_anim.c): its next is the first animation */

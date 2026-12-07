@@ -45,17 +45,17 @@ void d2_AddPointerItem(int id, int amount) {
 
   if (amount != 0) {
     for (i = 0; i < 6; i++)
-      if (d2_PointerItems[i].id == id)
+      if (d2_ItemsPointer[i].id == id)
         break;
     if (i == 6) {
       for (i = 0; i < 6; i++)
-        if (d2_PointerItems[i].id == -1)
+        if (d2_ItemsPointer[i].id == -1)
           break;
       if (i == 6)
         return;
     }
-    d2_PointerItems[i].id = id;
-    d2_PointerItems[i].amount += amount;
+    d2_ItemsPointer[i].id = id;
+    d2_ItemsPointer[i].amount += amount;
   }
 }
 /* 0x476c00, sets the entry of picture id in the item list drawn next to the pointer (first match, else the
@@ -65,20 +65,20 @@ void d2_SetPointerItem(int id, int amount) {
   int i;
 
   for (i = 0; i < 6; i++)
-    if (d2_PointerItems[i].id == id)
+    if (d2_ItemsPointer[i].id == id)
       break;
   if (i == 6) {
     for (i = 0; i < 6; i++)
-      if (d2_PointerItems[i].id == -1)
+      if (d2_ItemsPointer[i].id == -1)
         break;
     if (i == 6)
       return;
   }
-  d2_PointerItems[i].id = id;
-  d2_PointerItems[i].amount = amount;
+  d2_ItemsPointer[i].id = id;
+  d2_ItemsPointer[i].amount = amount;
   if (amount == 0) {
-    d2_PointerItems[i].amount = 0;
-    d2_PointerItems[i].id = -1;
+    d2_ItemsPointer[i].amount = 0;
+    d2_ItemsPointer[i].id = -1;
   }
 }
 /* 0x476c70, empties the item list drawn next to the pointer (all 6 entries free) */
@@ -87,8 +87,8 @@ void d2_ClearPointerItems(void) {
   int i;
 
   for (i = 0; i < 6; i++) {
-    d2_PointerItems[i].amount = 0;
-    d2_PointerItems[i].id = -1;
+    d2_ItemsPointer[i].amount = 0;
+    d2_ItemsPointer[i].id = -1;
   }
 }
 /* 0x476c90, number of entries in use (id != -1) of the item list drawn next to the pointer */
@@ -97,7 +97,7 @@ int d2_CountPointerItems(void) {
   int i, n = 0;
 
   for (i = 0; i < 6; i++)
-    if (d2_PointerItems[i].id != -1)
+    if (d2_ItemsPointer[i].id != -1)
       n++;
   return n;
 }
@@ -132,10 +132,10 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
     d2_SetFont(d2_DefaultFont + 1);
     n = 0;
     for (i = 0; i < 6; i++) {
-      f = &d2_PointerItems[i];
+      f = &d2_ItemsPointer[i];
       if (f->id != -1) {
         px = x + d2_Pics[d2_PointerPicIndex].w + (n % 3) * 0x1a;
-        py = (d2_FontHeight + 0x1a) * (n / 3) + y;
+        py = (d2_FontHeight_val + 0x1a) * (n / 3) + y;
         pic = d2_GetPic(f->id);
         if (d2_DrawShapeScaled(px, py, surf, pic, d2_PicShift, -2, 0)) {
           amt = f->amount;
@@ -152,7 +152,7 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
           } else {
             sprintf(buf, "%i", amt);
           }
-          d2_DrawTextBox(px - 8, py + 0x18, 0x28, d2_FontHeight, surf, buf, 8);
+          d2_DrawTextBox(px - 8, py + 0x18, 0x28, d2_FontHeight_val, surf, buf, 8);
         }
         n++;
       }
@@ -239,25 +239,25 @@ void d2_UpdateHoverScroll(void) {
   if (d2_CurrentFont != -1)
     saved = d2_CurrentFont;
   for (i = 0; i < 0x60; i++) {
-    w = &d2_Wins[i];
+    w = &d2_WinsTbl[i];
     if ((w->flags & 0x200) && w->active == 1 && w->font != 0)
       d2_SetFont(w->font);
   }
-  if (d2_HitWindow != -1 && (w = &d2_Wins[d2_HitWindow]) != 0 &&
+  if (d2_HitWindow != -1 && (w = &d2_WinsTbl[d2_HitWindow]) != 0 &&
       dm_L.ldown != 0 && (bd = w->btndown) != -1 && (bu = w->btnup) != -1 &&
       d2_FocusedInput == 0) {
     if (d2_PointerObj == bd) {
-      tw = &d2_Wins[d2_Objs[bd].winIndex];
+      tw = &d2_WinsTbl[d2_Objs_ptr[bd].winIndex];
       if (tw->scrollRemY == tw->scrollStep || tw->scrollRemY == 0)
         d2_ScrollWindowBy(0, tw->visible, tw->id);
     } else if (d2_PointerObj == bu) {
-      tw = &d2_Wins[d2_Objs[bu].winIndex];
+      tw = &d2_WinsTbl[d2_Objs_ptr[bu].winIndex];
       if (tw->scrollRemY == tw->scrollStep || tw->scrollRemY == 0)
         d2_ScrollWindowBy(0, -tw->visible, tw->id);
     }
   }
   if (d2_PointerWinVisible != -1) {
-    w = &d2_Wins[d2_PointerWinVisible];
+    w = &d2_WinsTbl[d2_PointerWinVisible];
     if (w != 0) {
       if (dm_L.wup - dm_L.wdown != 0 && (step = w->visible) != 0 &&
           d2_FocusedInput == 0) {
@@ -301,8 +301,8 @@ void d2_CreateItemListSurfaces(void) {
   desc.h = 0x100;
   d2_ItemListSurf256.surf = d2_MakeSurface(&desc, 3);
   for (i = 0; i < 6; i++) {
-    d2_PointerItems[i].id = -1;
-    d2_PointerItems[i].amount = 0;
+    d2_ItemsPointer[i].id = -1;
+    d2_ItemsPointer[i].amount = 0;
   }
 }
 /* 0x477420, frees the surfaces of the item list, the slots' keys set back to -1 (empty) */
@@ -353,7 +353,7 @@ void d2_DragInputValue(D2INPUT *in, int val, int y0, int y1) {
 
 void d2_EndInputEdit(void) {
   if (d2_FocusedInput != 0) {
-    d2_Objs[D2CUR->obj].highlighted = 0;
+    d2_Objs_ptr[D2CUR->obj].highlighted = 0;
     d2_FocusedInput = 0;
     if (d2_LimitsChanged != -1) {
       d2_LimitsChanged = -1;
@@ -364,7 +364,7 @@ void d2_EndInputEdit(void) {
 }
 
 #define FOCUS_SET                                                              \
-  d2_Objs[D2CUR->obj].highlighted = 1;                                         \
+  d2_Objs_ptr[D2CUR->obj].highlighted = 1;                                         \
   d2_InputDragOffsetY = di_MaxY - y;                                           \
   d2_InputDragValue = D2CUR->value;                                            \
   d2_InputDragReleased = 0;
@@ -375,17 +375,17 @@ void d2_InputKey(void) {
   int len, max, i;
   D2WIN *w;
 
-  if (kb_Last == 0)
+  if (dii_Last == 0)
     return;
-  switch (kb_Last) {
+  switch (dii_Last) {
   case 0xe:
     len = strlen(D2CUR->text);
     if (len > 0)
       D2CUR->text[len - 1] = 0;
-    kb_Last = 0;
+    dii_Last = 0;
     break;
   case 0x1c:
-    d2_Objs[D2CUR->obj].highlighted = 0;
+    d2_Objs_ptr[D2CUR->obj].highlighted = 0;
     d2_FocusedInput = 0;
     d2_ClickUsed = 0;
     if (d2_TextCursorSprite != -1) {
@@ -408,16 +408,16 @@ void d2_InputKey(void) {
   case 0x58:
     break;
   case 0xf:
-    w = d2_Objs[D2CUR->obj].win;
+    w = d2_Objs_ptr[D2CUR->obj].win;
     if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0) {
       if (d2_FocusObjIndex >= w->nobjs - 1)
         d2_FocusObjIndex = -1;
       for (i = d2_FocusObjIndex + 1; i < w->nobjs; i++) {
-        if (d2_Objs[w->objs[i]].type == 0x41 &&
-            d2_Objs[w->objs[i]].disabled == 0) {
+        if (d2_Objs_ptr[w->objs[i]].type == 0x41 &&
+            d2_Objs_ptr[w->objs[i]].disabled == 0) {
           d2_FocusObjIndex = i;
-          d2_Objs[D2CUR->obj].highlighted = 0;
-          d2_FocusedInput = (D2INPUT *)d2_Objs[w->objs[i]].data;
+          d2_Objs_ptr[D2CUR->obj].highlighted = 0;
+          d2_FocusedInput = (D2INPUT *)d2_Objs_ptr[w->objs[i]].data;
           FOCUS_SET
           break;
         }
@@ -426,11 +426,11 @@ void d2_InputKey(void) {
       if (d2_FocusObjIndex == 0)
         d2_FocusObjIndex = w->nobjs;
       for (i = d2_FocusObjIndex - 1; i >= 0; i--) {
-        if (d2_Objs[w->objs[i]].type == 0x41 &&
-            d2_Objs[w->objs[i]].disabled == 0) {
+        if (d2_Objs_ptr[w->objs[i]].type == 0x41 &&
+            d2_Objs_ptr[w->objs[i]].disabled == 0) {
           d2_FocusObjIndex = i;
-          d2_Objs[D2CUR->obj].highlighted = 0;
-          d2_FocusedInput = (D2INPUT *)d2_Objs[w->objs[i]].data;
+          d2_Objs_ptr[D2CUR->obj].highlighted = 0;
+          d2_FocusedInput = (D2INPUT *)d2_Objs_ptr[w->objs[i]].data;
           FOCUS_SET
           break;
         }
@@ -449,11 +449,11 @@ void d2_InputKey(void) {
       else
         d2_MoveObj(d2_TextCursorX, d2_TextCursorY - 7, d2_TextCursorSprite);
     }
-    kb_Last = 0;
+    dii_Last = 0;
     break;
   default:
     if (D2CUR->flags & 2) {
-      if (kb_Last < 2 || kb_Last > 0xb || kb_Down[0x36] != 0 ||
+      if (dii_Last < 2 || dii_Last > 0xb || kb_Down[0x36] != 0 ||
           kb_Down[0x2a] != 0)
         break;
       itoa(D2CUR->value, D2CUR->text, 10);
@@ -466,12 +466,12 @@ void d2_InputKey(void) {
     if (len < max &&
         (D2CUR->maxw == 0 || d2_TextCursorX <= D2CUR->x + D2CUR->maxw)) {
       if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0)
-        D2CUR->text[len] = kb_FindKey(0, 0, 0, kb_Last);
+        D2CUR->text[len] = kb_FindKey(0, 0, 0, dii_Last);
       else
-        D2CUR->text[len] = kb_FindKey(1, 0, 0, kb_Last);
+        D2CUR->text[len] = kb_FindKey(1, 0, 0, dii_Last);
       D2CUR->text[len + 1] = 0;
     }
-    kb_Last = 0;
+    dii_Last = 0;
     break;
   }
   if (d2_FocusedInput != 0) {
@@ -529,7 +529,7 @@ void d2_SliderInput(void) {
     d2_PointerObj = d2_DragSlider;
   if (d2_PointerObj == -1)
     return;
-  o = &d2_Objs[d2_PointerObj];
+  o = &d2_Objs_ptr[d2_PointerObj];
   if (o->type != 0x45)
     return;
   if (o->u.s.flags & 0x40)
@@ -538,8 +538,8 @@ void d2_SliderInput(void) {
     px = dm_L.x;
     py = dm_L.y;
   } else {
-    px = d2_PointerX;
-    py = d2_PointerY;
+    px = d2_PointerXVal;
+    py = d2_PtrYVal;
   }
   if (dm_L.ldown != 0) {
     h = o->data;
@@ -547,7 +547,7 @@ void d2_SliderInput(void) {
     d2_GetFrame(h, 1);
     d2_GetFrame(h, 3);
     f6 = d2_GetFrame(h, 6);
-    o = &d2_Objs[d2_PointerObj];
+    o = &d2_Objs_ptr[d2_PointerObj];
     fl = o->u.s.flags;
     mx = o->u.s.max;
     mn = o->u.s.min;
@@ -581,19 +581,19 @@ void d2_SliderInput(void) {
         else if (v > mx)
           v = mx;
         o->dirty = 1;
-        d2_Objs[d2_PointerObj].u.s.value = v;
+        d2_Objs_ptr[d2_PointerObj].u.s.value = v;
       }
     }
   }
   if (dm_L.lclick == 0) {
     if (dm_L.lhold == 0)
       return;
-    if (d2_Objs[d2_PointerObj].u.s.max < 100)
+    if (d2_Objs_ptr[d2_PointerObj].u.s.max < 100)
       return;
   }
-  mx = d2_Objs[d2_PointerObj].u.s.max;
-  mn = d2_Objs[d2_PointerObj].u.s.min;
-  o = &d2_Objs[d2_PointerObj];
+  mx = d2_Objs_ptr[d2_PointerObj].u.s.max;
+  mn = d2_Objs_ptr[d2_PointerObj].u.s.min;
+  o = &d2_Objs_ptr[d2_PointerObj];
   v = o->u.s.value;
   if (fl & 2) {
     if (o->hilo != 0)
@@ -613,7 +613,7 @@ void d2_SliderInput(void) {
   else if (v > mx)
     v = mx;
   o->dirty = 1;
-  d2_Objs[d2_PointerObj].u.s.value = v;
+  d2_Objs_ptr[d2_PointerObj].u.s.value = v;
 }
 /* 0x477ed0, per frame handling of the input fields and sliders */
 
@@ -637,7 +637,7 @@ int d2_UpdateInput(void) {
     d2_RemoveObj(d2_TextCursorSprite);
     d2_TextCursorSprite = -1;
   }
-  if (d2_PointerObj == -1 || (o = &d2_Objs[d2_PointerObj])->type != 0x41 ||
+  if (d2_PointerObj == -1 || (o = &d2_Objs_ptr[d2_PointerObj])->type != 0x41 ||
       d2_PointerObj != (p = (D2INPUT *)o->data)->obj) {
   focus:
     if (dm_L.ldown == 0)
@@ -650,13 +650,13 @@ int d2_UpdateInput(void) {
     if (dm_L.ldown != 0) {
       if (D2CUR != p && d2_ClickUsed == 0) {
         if (D2CUR != 0)
-          d2_Objs[D2CUR->obj].highlighted = 0;
+          d2_Objs_ptr[D2CUR->obj].highlighted = 0;
         d2_FocusedInput = p;
-        d2_Objs[p->obj].highlighted = 1;
+        d2_Objs_ptr[p->obj].highlighted = 1;
         d2_InputDragOffsetY = di_MaxY - y;
         d2_InputDragValue = p->value;
         d2_InputDragReleased = 0;
-        w = d2_Objs[D2CUR->obj].win;
+        w = d2_Objs_ptr[D2CUR->obj].win;
         i = 0;
         if (w != 0) {
           while (1) {
@@ -714,7 +714,7 @@ int d2_UpdateInput(void) {
     if ((D2CUR->flags & 1) != 0) {
       di_ClearEvents(0x10);
     }
-    d2_Objs[D2CUR->obj].highlighted = 0;
+    d2_Objs_ptr[D2CUR->obj].highlighted = 0;
     d2_FocusedInput = 0;
     d2_ClickUsed = 0;
     if (d2_TextCursorSprite == -1)
@@ -739,8 +739,8 @@ int d2_UpdateInput(void) {
   }
 last:
   d2_SliderInput();
-  if (d2_PointerObj != -1 && (d2_Objs[d2_PointerObj].style & 0x40) != 0)
-    d2_CopyCaption(d2_Objs[d2_PointerObj].caption);
+  if (d2_PointerObj != -1 && (d2_Objs_ptr[d2_PointerObj].style & 0x40) != 0)
+    d2_CopyCaption(d2_Objs_ptr[d2_PointerObj].caption);
   return 0;
 }
 /* 0x478320, gives the input object obj the focus */
@@ -750,13 +750,13 @@ void d2_FocusInput(int obj) {
   D2WIN *w;
   int i;
 
-  in = (D2INPUT *)d2_Objs[obj].data;
+  in = (D2INPUT *)d2_Objs_ptr[obj].data;
   if (d2_FocusedInput != in) {
     if (d2_FocusedInput != 0)
-      d2_Objs[D2CUR->obj].highlighted = 0;
+      d2_Objs_ptr[D2CUR->obj].highlighted = 0;
     d2_FocusedInput = in;
-    d2_Objs[in->obj].highlighted = 1;
-    w = d2_Objs[D2CUR->obj].win;
+    d2_Objs_ptr[in->obj].highlighted = 1;
+    w = d2_Objs_ptr[D2CUR->obj].win;
     i = 0;
     if (w != 0) {
       while (1) {
@@ -806,7 +806,7 @@ void d2_MouseUpdate(void) {
   if (d2_PointerWin != -1) {
     d2_HitWindow = d2_PointerWin;
     d2_PointerObjSlot = -1;
-    w = &d2_Wins[d2_PointerWin];
+    w = &d2_WinsTbl[d2_PointerWin];
     for (i = 0; i < w->nobjs; i++) {
       if (w->objs[i] == d2_PointerObj) {
         d2_PointerObjSlot = i;
@@ -819,7 +819,7 @@ void d2_MouseUpdate(void) {
   d2_UpdateHoverScroll();
   if (dm_L.lclick != 0) {
     if (d2_HoverObj != -1 &&
-        ((o = &d2_Objs[d2_PointerObj])->checkable != 0 ||
+        ((o = &d2_Objs_ptr[d2_PointerObj])->checkable != 0 ||
          o->interactive != 0) &&
         o->type != 0x45) {
       d2_ClickedId = d2_HoverObj;
@@ -833,7 +833,7 @@ void d2_MouseUpdate(void) {
       }
       if (o->checkable != 0) {
         o->checked ^= 1;
-        d2_Objs[d2_PointerObj].highlighted = d2_Objs[d2_PointerObj].checked;
+        d2_Objs_ptr[d2_PointerObj].highlighted = d2_Objs_ptr[d2_PointerObj].checked;
         sb_PlaySample(d2_ClickBank, "MausclickLinks_s_01", 1, 0x3f, 0x7f, 0, 0);
       } else if (d2_HoverObj == 1) {
         sb_PlaySample(d2_ClickBank, "MausclickRechts_s_01", 1, 0x3f, 0x7f, 0,
@@ -845,14 +845,14 @@ void d2_MouseUpdate(void) {
       for (i = 0; i < 8; i++) {
         if (found)
           break;
-        for (j = 0; j < d2_Radios[i].n; j++) {
-          if (d2_Radios[i].objs[j] == d2_PointerObj) {
-            for (m = 0; m < d2_Radios[i].n; m++) {
-              if (d2_Radios[i].objs[m] != d2_PointerObj) {
-                d2_SetObjValue(d2_Radios[i].objs[m], 0);
+        for (j = 0; j < d2_arRadios[i].n; j++) {
+          if (d2_arRadios[i].objs[j] == d2_PointerObj) {
+            for (m = 0; m < d2_arRadios[i].n; m++) {
+              if (d2_arRadios[i].objs[m] != d2_PointerObj) {
+                d2_SetObjValue(d2_arRadios[i].objs[m], 0);
               } else {
-                d2_SetObjValue(d2_Radios[i].objs[m], 1);
-                d2_Radios[i].sel = m;
+                d2_SetObjValue(d2_arRadios[i].objs[m], 1);
+                d2_arRadios[i].sel = m;
               }
             }
             found = 1;
@@ -864,7 +864,7 @@ void d2_MouseUpdate(void) {
       d2_ClickedSlot = d2_PointerObjSlot;
     }
     if (d2_PointerObj != -1)
-      d2_ClickedObj = &d2_Objs[d2_PointerObj];
+      d2_ClickedObj = &d2_Objs_ptr[d2_PointerObj];
   } else {
     d2_ClickedId = -1;
     d2_ClickedObj = 0;
@@ -886,11 +886,11 @@ void d2_MouseUpdate(void) {
   }
   win = d2_HitWindow;
   if (win != -1) {
-    w = &d2_Wins[win];
+    w = &d2_WinsTbl[win];
     if (dm_L.ldown != 0 && (w->flags & 0x20) != 0 && mx > w->w + w->x - 0xc &&
         my > w->y + 10 && my < w->h + w->y - 10) {
       w->scrollY = ((my - w->y - 0xc) * w->contentHeight) / (w->h - 0x18) + 4;
-      line = w->scrollY / d2_FontHeight;
+      line = w->scrollY / d2_FontHeight_val;
       w->firstline = line;
       w->textPos = w->linePos[line];
       if (w->scrollY != w->appliedScrollY)

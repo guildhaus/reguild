@@ -368,7 +368,7 @@ void ai_InitStates(void) {
     cm_TxStates_tbl[i].idx = -1;
     cm_TxStates_tbl[i].state = 1;
   }
-  net_Conn.rx = (NETPKT *)&cm_RecvMsg;
+  net_Conn_rec.rx = (NETPKT *)&cm_RecvMsg;
   cm_SendHello();
   if (cm_WaitHello() != 0)
     net_Close();
@@ -430,7 +430,7 @@ int cm_WaitHello(void) {
 
 int cm_FlushSendQueue(void) {
   if (cm_SendFifo_ptr != 0) {
-    if (net_Conn.s == INVALID_SOCKET) {
+    if (net_Conn_rec.s == INVALID_SOCKET) {
       while (1) {
         if (cm_EnqueueReceived(cm_SendFifo_ptr) != 0)
           return 1;
@@ -441,12 +441,12 @@ int cm_FlushSendQueue(void) {
       }
     } else {
       do {
-        if (net_Conn.tx != 0) {
+        if (net_Conn_rec.tx != 0) {
           net_Send();
-          if (net_Conn.tx != 0)
+          if (net_Conn_rec.tx != 0)
             return 0;
         }
-        net_Conn.tx = (NETPKT *)cm_SendFifo_ptr;
+        net_Conn_rec.tx = (NETPKT *)cm_SendFifo_ptr;
         cm_SendFifo_ptr = cm_SendFifo_ptr->next;
         if (cm_SendFifo_ptr != 0)
           cm_SendFifo_ptr->prev = 0;
@@ -465,7 +465,7 @@ int cm_QueueSplit(void) {
 
   if (cm_SplitLenMsg == 0)
     return 0;
-  if (net_Conn.closed != 0)
+  if (net_Conn_rec.closed != 0)
     return 0;
   last = 0;
   first = cm_TailSeqNo + 1;
@@ -562,12 +562,12 @@ int cm_QueueSend(G17MSG *src) {
   G17MSG *m, *p;
   unsigned int i;
 
-  if (net_Conn.closed != 0)
+  if (net_Conn_rec.closed != 0)
     return -1;
   i = cm_TailSeqNo + 1;
   m = &cm_SendRing[i & 0x7fff];
   i &= 0x7fff;
-  if (net_Conn.s != INVALID_SOCKET && (G17MSG *)net_Conn.tx == m)
+  if (net_Conn_rec.s != INVALID_SOCKET && (G17MSG *)net_Conn_rec.tx == m)
     return -1;
   for (p = cm_SendFifo_ptr; p != 0; p = p->next)
     if (p == m)
@@ -869,19 +869,19 @@ int cm_SendPlayerId(void) {
 /* 0x4c3fd0, receives the waiting messages into the receive list; 1: no free record */
 
 int cm_ReceiveMessages(void) {
-  if (net_Conn.s != INVALID_SOCKET) {
-    if (net_Conn.rx != 0) {
+  if (net_Conn_rec.s != INVALID_SOCKET) {
+    if (net_Conn_rec.rx != 0) {
       net_Recv();
-      if (net_Conn.rx != 0)
+      if (net_Conn_rec.rx != 0)
         return 0;
     }
     do {
       cm_RecvCount++;
       if (cm_EnqueueReceived(&cm_RecvMsg) != 0)
         return 1;
-      net_Conn.rx = (NETPKT *)&cm_RecvMsg;
+      net_Conn_rec.rx = (NETPKT *)&cm_RecvMsg;
       net_Recv();
-    } while (net_Conn.rx == 0);
+    } while (net_Conn_rec.rx == 0);
   }
   return 0;
 }
@@ -908,7 +908,7 @@ int cm_EnqueueReceived(G17MSG *src) {
 
   m = cm_FreeRecv;
   if (m == 0) {
-    if (net_Conn.s != INVALID_SOCKET)
+    if (net_Conn_rec.s != INVALID_SOCKET)
       net_Close();
     return 1;
   }
@@ -949,7 +949,7 @@ int cm_ExecCommands(void) {
   G17STAT *s;
   int ok, i;
 
-  if (net_Conn.closed != 0) {
+  if (net_Conn_rec.closed != 0) {
     while (cm_FifoRecv != 0) {
       m = cm_FifoRecv;
       if (m->idx != -1) {
@@ -2571,7 +2571,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   unsigned short k;
   int id;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->build.objectId;
   if (m->build.owner == -1) {
     k = 0xffff;
@@ -2605,7 +2605,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
   struct AIBLD *b;
   unsigned int k;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->chr.objectId;
   else
     m->chr.seed = rand();
@@ -2641,7 +2641,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   unsigned int k;
   int type;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->named.objectId;
   else
     m->named.seed = rand();
@@ -2730,7 +2730,7 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
    cm_CheckMoveGoods checks) and adds it to the from holder, -1: none */
 
 int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
@@ -2754,7 +2754,7 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
    it to the from holder) but unchecked: gm_AddNegative / gm_AddObjekt, no failure */
 
 int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
@@ -2803,7 +2803,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   z = 0;
   o = 0;
   r2 = 0;
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->sell.objectId;
   if (m->sell.seller != -1) {
     m->sell.seller = cm_ResolveId((int)m, m->sell.seller);
@@ -3014,7 +3014,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   AIFIN *f;
   int i, v;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->make.objectId;
   m->make.objId = cm_ResolveId((int)m, m->make.objId);
   if (gm_FindById(0, &y, 0, m->make.objId) == 0)
@@ -3176,7 +3176,7 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
 int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->createObj.objectId;
   m->createObj.holder = cm_ResolveId((int)m, m->createObj.holder);
   o = gm_CreateObject(m->createObj.holder, m->createObj.item, 1);
@@ -3505,7 +3505,7 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
 
   memcpy(&msg, cm_LongMessage_arr, sizeof msg);
   c = gm_FindChar(msg.to);
-  if (net_Conn.s != INVALID_SOCKET) {
+  if (net_Conn_rec.s != INVALID_SOCKET) {
     if (msg.flags & 1) {
       if (c == 0)
         return 1;
@@ -3804,7 +3804,7 @@ int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
   int x, y;
   D3VECTOR4 pos; /* the engine pads its vectors to 16 bytes */
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextCrimeId = m->crime.id;
   else
     ai_NextCrimeId = ai_NextCrimeId + 1;
@@ -3955,7 +3955,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
 
   memcpy(buf, cm_LongMessage_arr, 0x114);
   d = &m->newParty;
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextPartyId = d->partyId;
   o = cm_AllocParty(buf);
   if (o != 0) {
@@ -4078,7 +4078,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
   AIBLD *b;
   G15TREE *t;
 
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     veg_NextId = m->plant.id;
   b = gm_BuildQuery(1, 1, m->plant.bldId);
   if (b != 0) {
@@ -4138,7 +4138,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
   int k;
 
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->obj.objectId;
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
@@ -4777,7 +4777,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   EVTSCRIPT *sc;
   int i, save, season, size;
 
-  if (net_Conn.s != (unsigned int)-1)
+  if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->upgrade.nextObjId;
   b = gm_BuildQuery(1, 1, m->upgrade.bldId);
   if (b == 0)
@@ -4957,7 +4957,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   AIWEAPON *w;
   unsigned char title;
 
-  if (net_Conn.s != (unsigned int)-1)
+  if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->hire.objectId;
   else
     m->hire.seed = rand();
@@ -5266,7 +5266,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   AIOBJ *t;
   int id, k;
 
-  if (net_Conn.s != (unsigned int)-1)
+  if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->spawn.objectId;
   else
     m->spawn.seed = timeGetTime();
@@ -5383,7 +5383,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
   c = gm_FindChar(m->geb.owner);
   if (c == 0)
     return 1;
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->geb.objectId;
   b = gm_CreateBuilding(m->geb.kind, c->id);
   if (b == 0)
@@ -6024,7 +6024,7 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   AIOBJ *r;
   int v;
 
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->spy.objId;
   if (s != 0) {
     s->state = 2;
@@ -6079,7 +6079,7 @@ int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->graveOrder.objId;
   else
     m->graveOrder.seed = rand();
@@ -6141,7 +6141,7 @@ int cm_ExRaiseDead(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->raiseDead.objId;
   else
     m->raiseDead.seed = rand();
@@ -6169,7 +6169,7 @@ int cm_ExCreateAlchemist(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-  if (net_Conn.s != -1)
+  if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->ahmCreate.charId;
   else
     m->ahmCreate.seed = rand();

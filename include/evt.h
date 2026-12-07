@@ -6,7 +6,7 @@
 
 /* token types (EVTTOKEN.type) */
 #define EVT_IDENT 0   /* unknown identifier, name in s */
-#define EVT_OP 1      /* operator, index into evt_Ops */
+#define EVT_OP 1      /* operator, index into evt_Operators */
 #define EVT_VAR 2     /* variable, EVTVAR * */
 #define EVT_FUNC 3    /* script function, EVTFUNC * */
 #define EVT_BUILTIN 4 /* engine function, EVTBUILTIN * */
@@ -18,7 +18,7 @@
 #define EVT_SCRIPT 11  /* name of an included script */
 #define EVT_END 12
 
-/* operators (evt_Ops index) */
+/* operators (evt_Operators index) */
 #define EVT_OP_EQ 1
 #define EVT_OP_ASSIGN 2
 #define EVT_OP_INC 3
@@ -169,13 +169,13 @@ extern int
 extern int evt_Parens;  /* 0x6332e4 */
 extern int evt_NextId;  /* 0x5f8434 */
 extern char evt_Path[]; /* 0x5f8330, the scripts directory */
-extern int evt_Lines[0x800]; /* 0x145e260 */
+extern int evt_Rows[0x800]; /* 0x145e260 */
 extern char evt_Keywords[9]
                         [0x10]; /* 0x1460260, [0] unused: "while", "if", ... */
 extern int evt_Loaded;          /* 0x14602f0 */
 extern char evt_StrResult[0x100]; /* 0x1460300 */
-extern char evt_StrArgs[8][0x60]; /* 0x1460400 */
-extern char evt_Ops[30][5];       /* 0x1460700, [0] unused */
+extern char evt_StrArgs_buf[8][0x60]; /* 0x1460400 */
+extern char evt_Operators[30][5];       /* 0x1460700, [0] unused */
 /* 0x14607a0: the global variables, their count and the capacity are one object of the original (evt_Init
    clears its 12 bytes with one memset); the names are its fields */
 typedef struct EVTGLOBALS {
@@ -187,14 +187,14 @@ extern EVTGLOBALS evt_G;         /* 0x14607a0 */
 #define evt_Globals evt_G.vars   /* 0x14607a0 */
 #define evt_NGlobals evt_G.n     /* 0x14607a4 */
 #define evt_MaxGlobals evt_G.max /* 0x14607a8 */
-extern int evt_FloatResult;      /* 0x14607ac */
-extern EVTLOG *evt_Log;          /* 0x14607b0 */
+extern int evt_FloatResultVal;      /* 0x14607ac */
+extern EVTLOG *evt_lpLog;          /* 0x14607b0 */
 extern EVTSCRIPT
-    *evt_Stack[32]; /* 0x145e1e0, evt_Cur of the callers of evt_Step */
+    *evt_StackArray[32]; /* 0x145e1e0, evt_Cur of the callers of evt_Step */
 extern EVTBUILTIN *evt_Builtins; /* 0x6332bc, [256] */
 extern void *evt_Console;        /* 0x6332c4, 0x400 bytes */
 extern EVTBUILTIN *evt_CurCall;  /* 0x6332dc */
-extern int evt_Depth;            /* 0x6332e8, entries in evt_Stack */
+extern int evt_Depth;            /* 0x6332e8, entries in evt_StackArray */
 extern int evt_LastId; /* 0x5f8438, id of the last started script, -1 */
 char d3if_SelectScene(int index, char keep); /* 0x4478e0 */
 
@@ -210,7 +210,7 @@ struct VFSFILE *vfs_Tfopen(char *name, char *mode,
 void evt_Error(
     EVTSCRIPT *sc, char *pos,
     char *
-        msg); /* 0x4273d0, reports a script error: prefixes "Line N:" from the line table, appends text and line to the 31-entry evt_Log ring (evt_LogPos wraps at 30) and formats the console message; no return */
+        msg); /* 0x4273d0, reports a script error: prefixes "Line N:" from the line table, appends text and line to the 31-entry evt_lpLog ring (evt_LogPos wraps at 30) and formats the console message; no return */
 EVTVAR *evt_AddGlobal(
     char *name, void *data,
     int type); /* 0x427570, registers the global variable name (type, data, count 1), growing evt_Globals by 0x300 entries when fewer than 0x30 are free; returns it */
@@ -296,7 +296,7 @@ int evt_LeaveFunction(
 void evt_EnterFunction(
     EVTSCRIPT *sc,
     EVTFUNC *
-        f); /* 0x4293b0, enters script function f in the first free of the 16 frames: evaluates the call arguments (or takes evt_Args/evt_StrArgs for the outermost call) into new locals by argtype and sets pc to the body; reports "Unknown function...", "Callstack overflow..." and out-of-memory (evt_Stop) */
+        f); /* 0x4293b0, enters script function f in the first free of the 16 frames: evaluates the call arguments (or takes evt_Args/evt_StrArgs_buf for the outermost call) into new locals by argtype and sets pc to the body; reports "Unknown function...", "Callstack overflow..." and out-of-memory (evt_Stop) */
 int evt_Compile(
     EVTSCRIPT *
         sc); /* 0x429670, parses a loaded script into its variable and function tables (declarations at brace depth 0, #include scripts, brace count check) and shrinks both to the used size; reports syntax errors and returns 0 with the tables freed, else 1 */
@@ -305,7 +305,7 @@ int evt_RunScript(
         sc); /* 0x4299a0, compiles sc, enters its "main" function, marks the script running (mode 0, frame 0) and logs "Run script: name"; returns 0 for no script, a failed compile (unloads) or a missing main, else 1 */
 int evt_RunScriptArgs(
     EVTSCRIPT *sc, int n,
-    ...); /* 0x429ab0, compiles sc, checks n against main's argument count, stores the arguments in evt_Args/evt_StrArgs by type, enters main and logs "Run script: name"; returns 0 on failure, 1 when started */
+    ...); /* 0x429ab0, compiles sc, checks n against main's argument count, stores the arguments in evt_Args/evt_StrArgs_buf by type, enters main and logs "Run script: name"; returns 0 on failure, 1 when started */
 void evt_RunCommand(
     EVTSCRIPT *sc,
     char *
@@ -321,7 +321,7 @@ int evt_Assign(
         v); /* 0x42a480, applies =, ++ or -- (with an optional [index]) to the script variable v, storing int, byte, float or string by v->type; returns 0 */
 int evt_CallBuiltin(
     EVTBUILTIN *
-        f); /* 0x42a620, calls the engine function f from a script: evaluates its arguments by type, checks the closing ')', dispatches by the argument count and uses evt_FloatResult for a float return; when the script waits (mode 1 with a waitfn, or the wait builtin 0x40b710) it stores the arguments in sc->args and f in sc->call; returns the result */
+        f); /* 0x42a620, calls the engine function f from a script: evaluates its arguments by type, checks the closing ')', dispatches by the argument count and uses evt_FloatResultVal for a float return; when the script waits (mode 1 with a waitfn, or the wait builtin 0x40b710) it stores the arguments in sc->args and f in sc->call; returns the result */
 int evt_Statement(
     EVTSCRIPT *
         sc); /* 0x42a8f0, executes statements of sc until ';' or the end: '}' pops the loop or function, keywords dispatch (while, if, else, #include, the step modes, return), builtin/var/func/type/include names are handled; a ';' rewinds a braced while; clears the running flag at the source end; returns 0 */
@@ -330,7 +330,7 @@ int evt_ResumeCall(
         sc); /* 0x42abc0, resumes the builtin call sc is suspended in: calls f with sc->args and, unless the wait repeated, frees the string arguments and clears the call; returns its result */
 void evt_Step(
     EVTSCRIPT *
-        sc); /* 0x42ada0, one step of script sc: pushes evt_Cur on evt_Stack (max 32), makes sc current, resumes a waiting builtin and runs its statements while the character's groups match sc->group (selecting sc->scene when ownScene or exiting, then restoring it); pops evt_Cur */
+        sc); /* 0x42ada0, one step of script sc: pushes evt_Cur on evt_StackArray (max 32), makes sc current, resumes a waiting builtin and runs its statements while the character's groups match sc->group (selecting sc->scene when ownScene or exiting, then restoring it); pops evt_Cur */
 void evt_StepAll(
     void); /* 0x42aef0, steps every running script of the 128 slots once; clears evt_Cur */
 void evt_Shutdown(
@@ -338,7 +338,7 @@ void evt_Shutdown(
 void evt_UnloadAll(
     void); /* 0x42b010, unloads every script slot that has a name or an id; no return */
 int evt_Init(
-    void); /* 0x42b050, allocates the builtin (256), command-line, console, log (31 entries) and script (128) tables, sets every script id to -1, fills evt_Ops and evt_Keywords and clears the globals; returns 1 */
+    void); /* 0x42b050, allocates the builtin (256), command-line, console, log (31 entries) and script (128) tables, sets every script id to -1, fills evt_Operators and evt_Keywords and clears the globals; returns 1 */
 int evt_Unload(
     EVTSCRIPT *
         sc); /* 0x42b410, frees sc's variable data, includes, variable and function tables, source, lines and stack, zeroes the slot and sets id -1; returns 0 for a null script, else 1 */

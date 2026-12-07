@@ -53,8 +53,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -588,13 +588,13 @@ void ai_SpyReportsWindow(AIBLD *bld) {
                              &o->reportStamp, values[0], values[1],
                              o->reportKnow, o->reportGuard));
             rows[nRows] = row;
-            d2_Objs[row].user = target;
+            d2_Objs_ptr[row].user = target;
             if (radio == -1) {
               radio = d2_CreateRadioGroup(1, row);
-              d2_Objs[row].checked = 1;
-              d2_Objs[row].highlighted = 1;
-              d2_Objs[row].user = target;
-              d2_Radios[radio].sel = 0;
+              d2_Objs_ptr[row].checked = 1;
+              d2_Objs_ptr[row].highlighted = 1;
+              d2_Objs_ptr[row].user = target;
+              d2_arRadios[radio].sel = 0;
             } else {
               d2_RadioAdd(radio, row);
             }

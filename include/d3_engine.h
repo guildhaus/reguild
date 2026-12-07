@@ -18,10 +18,10 @@ extern D3OBJECT d3_ObjEnd; /* 0xfc2700, list end marker */
 #define d3_TopFirst (d3_TopHead.next)      /* 0xfc52f0, first top-level object */
 /* clang-format on */
 #define d3_TopLast (d3_ObjEnd.prev) /* 0xfc28f4, last top-level object */
-/* The particle list likewise: its head pointer is the next field of the head node d3if_ParList (d3_interface.c),
+/* The particle list likewise: its head pointer is the next field of the head node d3if_ParLst (d3_interface.c),
    its tail pointer the prev field of the end marker d3_ParEnd (d3_par.c). */
 /* clang-format off */
-#define d3_ParHead (d3if_ParList.next)     /* 0xfb98f4, first particle system of the default scene */
+#define d3_ParHead (d3if_ParLst.next)     /* 0xfb98f4, first particle system of the default scene */
 #define d3_ParTail (d3_ParEnd.prev)        /* 0xfb9598, last particle system of the default scene */
 /* clang-format on */
 
@@ -48,7 +48,7 @@ extern const int d3_TriEdge
 extern D3OBJECT *d3s_Object;      /* 0x633448 */
 extern struct D3SKY *d3_Sky;      /* 0x633dd4, d3_sky.c (D3SKY, d3_sky.h) */
 extern int d3s_NumUVs;            /* 0xfb925c */
-extern int d3s_NumVerts;          /* 0xfb9220 */
+extern int d3s_CntVerts;          /* 0xfb9220 */
 extern int d3_ClipExtraTris;      /* 0x63346c */
 #include "d3_types.h"             /* D3SORTENT */
 extern unsigned int d3_SortCount; /* 0xfc2dcc */
@@ -182,7 +182,7 @@ struct TSTEXTURE *tex_AliasForFlags(
 
 extern D3PARTSYS d3_ParEnd; /* 0xfb9280, particle system list end marker */
 extern D3PARTSYS
-    d3if_ParList; /* 0xfb95e0, particle system list head node (d3_interface.c) */
+    d3if_ParLst; /* 0xfb95e0, particle system list head node (d3_interface.c) */
 void par_Delete(D3PARTSYS *ps);       /* 0x455760 */
 void d3snd_Free(struct D3SOUND *s);   /* 0x4179d0, d3_snd.c */
 void d3_DisposeObject(D3OBJECT *obj); /* 0x43c7a0 */
@@ -376,7 +376,7 @@ extern int d3_TextureBytes;    /* 0xfc2dc0, texture bytes used this frame */
 extern float d3_ZScale;        /* 0xfc532c */
 extern float d3_ZOfs;          /* 0xfc7b64 */
 extern float d3_UOfs, d3_VOfs; /* 0xfe73ac, 0xfc26ec */
-extern float ts_ScrollV[32], ts_ScrollU[32]; /* 0xfb9120, 0xfb90a0 */
+extern float ts_ScrollV[32], ts_ScrollUTbl[32]; /* 0xfb9120, 0xfb90a0 */
 /* 0x63345d: the first byte of d3_NoTextures (d3.h), read as a byte */
 int d3d_GetVertexBuffer(struct _D3DTLVERTEX **buf,
                         int *n); /* 0x4364f0, d3_d3d.c */

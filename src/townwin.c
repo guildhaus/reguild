@@ -53,8 +53,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -291,7 +291,7 @@ void ai_BuyBuildingWindow(void) {
   d2_SetForm(win, 0);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, scroll, 0x767);
   d2_SetPointerSprite(0, 0);
-  d2_Wins[scroll].visible = 0x5a;
+  d2_WinsTbl[scroll].visible = 0x5a;
   do {
     if (rebuild != 0) {
       d2_SetForm(win, 1);
@@ -412,7 +412,7 @@ void ai_TownHallContact(AIBLD *building, AIOBJ *room) {
                                  0x16);
     else
       amt = 0;
-    if (gm_AllowAll != 0 && kb_Last == 0x14)
+    if (gm_AllowAll != 0 && dii_Last == 0x14)
       gm_StatisticsScreen();
     clicked = ai_ClickedObject;
     if (clicked != 0) {
@@ -976,10 +976,10 @@ void ai_GuildLevel1Window(AIBLD *building) {
   for (i = 0; i < 7; i++) {
     icons[i] = d2_WinOpenPic((short)(pos[i].x - 0x28), (short)(pos[i].y - 0x46),
                              i + 0x5a2, d2_LastWindow);
-    d2_Objs[icons[i]].interactive = 1;
+    d2_Objs_ptr[icons[i]].interactive = 1;
   }
   job = 0;
-  d2_Objs[icons[0]].highlighted = 1;
+  d2_Objs_ptr[icons[0]].highlighted = 1;
   d2_SetForm(win, 3);
   if (ai_Chars[ai_PlayerId].sex == 0)
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
@@ -1012,8 +1012,8 @@ void ai_GuildLevel1Window(AIBLD *building) {
       } else {
         for (i = 0; i < 7; i++) {
           if (d2_PointerObj == icons[i] && job != i) {
-            d2_Objs[icons[job]].highlighted = 0;
-            d2_Objs[icons[i]].highlighted = 1;
+            d2_Objs_ptr[icons[job]].highlighted = 0;
+            d2_Objs_ptr[icons[i]].highlighted = 1;
             job = i;
             d2_SetForm(win, 3);
             io_PrintText((intptr_t)"$C");
@@ -2101,7 +2101,7 @@ void ai_ChurchListener(AIBLD *building, AIOBJ *room) {
           ai_BaptismWindow(building, room);
       }
     } else {
-      if (kb_Last == '0' && gm_AllowAll != 0)
+      if (dii_Last == '0' && gm_AllowAll != 0)
         ai_ConfessionWindow(building);
     }
   }

@@ -22,6 +22,6 @@ void txt_Format(
 
 extern int txt_Count;          /* 0x6333b8 */
 extern int d2_LayoutMode;      /* 0x6ed978 */
-extern int txt_Loaded;         /* 0xfe7c20 */
+extern int txt_LoadVal;         /* 0xfe7c20 */
 extern int txt_Random[0x4800]; /* 0x114fe60 */
 #endif

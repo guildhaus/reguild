@@ -309,13 +309,13 @@ void d3if_Reset(void) {
     d3if_Fog[i].start = 0;
   }
   for (i = 0; i < 7; i++) {
-    d3if_Levels[i].amb.x = d3_AmbientColor.x;
-    d3if_Levels[i].amb.y = d3_AmbientColor.y;
-    d3if_Levels[i].amb.z = d3_AmbientColor.z;
-    d3if_Levels[i].sun.x = d3_SunColor.x;
-    d3if_Levels[i].sun.y = d3_SunColor.y;
-    d3if_Levels[i].sun.z = d3_SunColor.z;
-    D3_COPY(d3if_Levels[i].fog, offset d3if_Fog, sizeof(d3if_Levels[i].fog));
+    d3i_Levels_arr[i].amb.x = d3_AmbientColor.x;
+    d3i_Levels_arr[i].amb.y = d3_AmbientColor.y;
+    d3i_Levels_arr[i].amb.z = d3_AmbientColor.z;
+    d3i_Levels_arr[i].sun.x = d3_SunColor.x;
+    d3i_Levels_arr[i].sun.y = d3_SunColor.y;
+    d3i_Levels_arr[i].sun.z = d3_SunColor.z;
+    D3_COPY(d3i_Levels_arr[i].fog, offset d3if_Fog, sizeof(d3i_Levels_arr[i].fog));
   }
   d3if_MegaCam = 0;
   d3if_CamSeite = 0;
@@ -353,7 +353,7 @@ char d3if_InitScene(D3SCENE *s) {
     cam->state |= 3;
     s->first = s->last = s->cam = cam;
     s->parHead = &d3_ParEnd;
-    s->parTail = &d3if_ParList;
+    s->parTail = &d3if_ParLst;
     s->hardware = d3_Hardware;
     s->sceneFlags = 0;
     s->amb.x = 200.0f;
@@ -413,7 +413,7 @@ void d3if_Prerender(char map) {
   unsigned int i;
 
   for (i = 0; i < d3_TexCount; i++)
-    d3_Textures[i].bits &= 0x7f;
+    tst_Textures[i].bits &= 0x7f;
   d3d_Device->lpVtbl->BeginScene(d3d_Device);
   d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3if_PrecacheCB);
   if (d3_Terrain && map)
@@ -458,7 +458,7 @@ char d3if_SelectScene(int index, char keep) {
     d3_Scenes[d3_CurrentScene].sun.x = d3_SunColor.x;
     d3_Scenes[d3_CurrentScene].sun.y = d3_SunColor.y;
     d3_Scenes[d3_CurrentScene].sun.z = d3_SunColor.z;
-    D3_COPY(d3_Scenes[d3_CurrentScene].levels, offset d3if_Levels,
+    D3_COPY(d3_Scenes[d3_CurrentScene].levels, offset d3i_Levels_arr,
             sizeof(d3_Scenes[d3_CurrentScene].levels));
     d3_Scenes[d3_CurrentScene].fog.col.col = d3_fog_color.col;
     d3_Scenes[d3_CurrentScene].fog.start = d3_FogStart1;
@@ -500,12 +500,12 @@ char d3if_SelectScene(int index, char keep) {
                 d3_AmbientColor.z * 0.11f;
     D3_COPY_TO(offset d3if_Fog, d3_Scenes[index].fogs,
                sizeof(d3_Scenes[index].fogs));
-    D3_COPY_TO(offset d3if_Levels, d3_Scenes[index].levels,
+    D3_COPY_TO(offset d3i_Levels_arr, d3_Scenes[index].levels,
                sizeof(d3_Scenes[index].levels));
     d3_CurrentScene = index;
     d3_DefaultScene = &d3_Scenes[index];
-    if (d3if_LastMegaCam == d3if_MegaCam)
-      d3if_LastMegaCam = d3_Scenes[index].cam;
+    if (d3if_LastMegaCamPtr == d3if_MegaCam)
+      d3if_LastMegaCamPtr = d3_Scenes[index].cam;
     d3if_MegaCam = d3_Scenes[index].cam;
     if (d3if_MegaCam) {
       d3_SetObjectPos(d3if_MegaCam, &d3_Scenes[index].campos);
@@ -1410,26 +1410,26 @@ char d3_SetLightSet(unsigned int set, float t, float scale, char calc) {
       d3_ForEachObject(d3_DefaultScene, 0, 8, (D3OBJECTCB)d3_ScaleLightCB,
                        &scale);
     n = (set + 1) % 7;
-    d.x = d3if_Levels[n].amb.x - d3if_Levels[set].amb.x;
-    d.y = d3if_Levels[n].amb.y - d3if_Levels[set].amb.y;
-    d.z = d3if_Levels[n].amb.z - d3if_Levels[set].amb.z;
-    d3_AmbientColor.x = d.x * t + d3if_Levels[set].amb.x;
-    d3_AmbientColor.y = d.y * t + d3if_Levels[set].amb.y;
-    d3_AmbientColor.z = d.z * t + d3if_Levels[set].amb.z;
+    d.x = d3i_Levels_arr[n].amb.x - d3i_Levels_arr[set].amb.x;
+    d.y = d3i_Levels_arr[n].amb.y - d3i_Levels_arr[set].amb.y;
+    d.z = d3i_Levels_arr[n].amb.z - d3i_Levels_arr[set].amb.z;
+    d3_AmbientColor.x = d.x * t + d3i_Levels_arr[set].amb.x;
+    d3_AmbientColor.y = d.y * t + d3i_Levels_arr[set].amb.y;
+    d3_AmbientColor.z = d.z * t + d3i_Levels_arr[set].amb.z;
     d3_AmbientColor.x *= scale;
     d3_AmbientColor.y *= scale;
     d3_AmbientColor.z *= scale;
     d3if_Gray = d3_AmbientColor.x * 0.3f + d3_AmbientColor.y * 0.59f +
                 d3_AmbientColor.z * 0.11f;
-    d.x = d3if_Levels[n].sun.x - d3if_Levels[set].sun.x;
-    d.y = d3if_Levels[n].sun.y - d3if_Levels[set].sun.y;
-    d.z = d3if_Levels[n].sun.z - d3if_Levels[set].sun.z;
-    d3_SunColor.x = d.x * t + d3if_Levels[set].sun.x;
-    d3_SunColor.y = d.y * t + d3if_Levels[set].sun.y;
-    d3_SunColor.z = d.z * t + d3if_Levels[set].sun.z;
+    d.x = d3i_Levels_arr[n].sun.x - d3i_Levels_arr[set].sun.x;
+    d.y = d3i_Levels_arr[n].sun.y - d3i_Levels_arr[set].sun.y;
+    d.z = d3i_Levels_arr[n].sun.z - d3i_Levels_arr[set].sun.z;
+    d3_SunColor.x = d.x * t + d3i_Levels_arr[set].sun.x;
+    d3_SunColor.y = d.y * t + d3i_Levels_arr[set].sun.y;
+    d3_SunColor.z = d.z * t + d3i_Levels_arr[set].sun.z;
     u = 1.0f - t;
     for (j = 0; j < 6; j++) {
-      D3FOGSET *a = &d3if_Levels[set].fog[j], *b = &d3if_Levels[n].fog[j];
+      D3FOGSET *a = &d3i_Levels_arr[set].fog[j], *b = &d3i_Levels_arr[n].fog[j];
       d3if_Fog[j].col.c.r = (int)(a->col.c.r * u + b->col.c.r * t);
       d3if_Fog[j].col.c.g = (int)(a->col.c.g * u + b->col.c.g * t);
       d3if_Fog[j].col.c.b = (int)(a->col.c.b * u + b->col.c.b * t);
@@ -1512,11 +1512,11 @@ unsigned int d3if_SceneSwitches =
 int d3if_UnreadTail =
     0; /* 0x6339e0, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 D3PARTSYS
-d3if_ParList; /* 0xfb95e0, the default scene's particle list head node (d3_ParHead is its next field) */
+d3if_ParLst; /* 0xfb95e0, the default scene's particle list head node (d3_ParHead is its next field) */
 D3OBJECT *
-    d3if_LastMegaCam; /* 0xfba944 (own object: d3io_StockDir is a 4-byte pointer) */
+    d3if_LastMegaCamPtr; /* 0xfba944 (own object: d3io_StockDirectory is a 4-byte pointer) */
 D3FOGSET d3if_Fog[6];         /* 0xfba960 */
-D3LIGHTSET d3if_Levels[7];    /* 0xfba9c0 */
+D3LIGHTSET d3i_Levels_arr[7];    /* 0xfba9c0 */
 D3MIRROR d3_Mirror;           /* 0xfb9900 (d3_Unkfb9900.. in d3_engine.h) */
 float d3fl_Shade[1024];       /* 0xfb9940, sun shade by -cos(angle) * 1023 */
-struct VFSDIR *d3io_StockDir; /* 0xfba940, the stock object directory */
+struct VFSDIR *d3io_StockDirectory; /* 0xfba940, the stock object directory */

@@ -1,4 +1,4 @@
-/* The record types of d2.c's tables d2_Wins, d2_Inputs, d2_Radios, d2_Views, d2_Pics, d2_Objs (and the D2SURF
+/* The record types of d2.c's tables d2_WinsTbl, d2_Inputs_arr, d2_arRadios, d2_Views_jzo5, d2_Pics, d2_Objs_ptr (and the D2SURF
    they use), for the
    units that declare the tables without the rest of d2.h: types only. d2.h includes it. */
 #ifndef D2_TYPES_H
@@ -50,7 +50,7 @@ typedef struct
   int manualBlit; /* 0x3c, 1: blit by hand (hardware blit failed) */
 } D2SURF;
 
-typedef struct D2WIN { /* 0x3c4 bytes, d2_Wins[0..0x60] */
+typedef struct D2WIN { /* 0x3c4 bytes, d2_WinsTbl[0..0x60] */
   int id;              /* 0x00, own index */
   short x, y, w, h;    /* 0x04 */
   unsigned int
@@ -133,7 +133,7 @@ typedef struct D2WIN { /* 0x3c4 bytes, d2_Wins[0..0x60] */
   int extraObj; /* 0x3c0, second child object outside objs (like scrollBar); -1: none */
 } D2WIN;
 
-typedef struct D2INPUT { /* 0x160 bytes, d2_Inputs[1..0x7f] */
+typedef struct D2INPUT { /* 0x160 bytes, d2_Inputs_arr[1..0x7f] */
   int id;                /* 0x00 */
   int x;                 /* 0x04 */
   int y;                 /* 0x08 */
@@ -149,7 +149,7 @@ typedef struct D2INPUT { /* 0x160 bytes, d2_Inputs[1..0x7f] */
   char text[0x100];   /* 0x2c */
   int value;          /* 0x12c */
   int used;           /* 0x130 */
-  int obj;            /* 0x134, index into d2_Objs */
+  int obj;            /* 0x134, index into d2_Objs_ptr */
   int font;           /* 0x138 */
   int icon;           /* 0x13c, -1: none */
   int mult;           /* 0x140 */
@@ -163,7 +163,7 @@ typedef struct D2INPUT { /* 0x160 bytes, d2_Inputs[1..0x7f] */
   int maxw;          /* 0x15c */
 } D2INPUT;
 
-typedef struct D2RADIO { /* 0x8c bytes, a radio button group, d2_Radios[8] */
+typedef struct D2RADIO { /* 0x8c bytes, a radio button group, d2_arRadios[8] */
   int flags; /* 0x00, bit 0: the pointer selects only on a mouse release (dm_L.lup) */
   int n;          /* 0x04, number of objects, 0 = free */
   int sel;        /* 0x08, selected one, -1 = none */
@@ -171,7 +171,7 @@ typedef struct D2RADIO { /* 0x8c bytes, a radio button group, d2_Radios[8] */
 } D2RADIO;
 
 typedef struct
-    D2VIEW { /* 0x2ac bytes, a 3D view whose textures show windows, d2_Views[0x30] */
+    D2VIEW { /* 0x2ac bytes, a 3D view whose textures show windows, d2_Views_jzo5[0x30] */
   int id;         /* 0x00, own view index (set in d2_Open) */
   int wins[0x60]; /* 0x004 */
   int nwins;      /* 0x184 */
@@ -211,7 +211,7 @@ typedef struct
 } D2PIC;
 
 typedef struct
-    D2OBJ { /* 0x2ec bytes, d2_Objs has 0x2ff: pictures, inputs, sliders, buttons */
+    D2OBJ { /* 0x2ec bytes, d2_Objs_ptr has 0x2ff: pictures, inputs, sliders, buttons */
   int id;           /* 0x00, own index */
   int used;         /* 0x04 */
   int pic;          /* 0x08, index into d2_Pics */

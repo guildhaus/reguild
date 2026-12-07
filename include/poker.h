@@ -47,7 +47,7 @@ typedef struct G10CARD { /* 16 bytes, the deck at 0xf83660 (24 cards) */
   int owner;             /* 0x8, the seat holding it, 3 = in the deck */
   int shown;             /* 0xc */
 } G10CARD;
-extern G10GAME *ai_PokerTable;      /* 0xf83654 */
+extern G10GAME *ai_PokerTab;      /* 0xf83654 */
 extern G10CARD ai_PokerDeck[24];    /* 0xf83660 */
 extern AICHAR ai_PokerOpponents[2]; /* 0xf837e0 */
 

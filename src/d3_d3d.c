@@ -337,10 +337,10 @@ void d3d_SetConfig(D3DCONFIG *c) {
     /* clang-format off */
 #line 515
     D3DCHECK(d3d_Device->lpVtbl->SetRenderState(d3d_Device, D3DRENDERSTATE_ZENABLE, d3d_UsedCard.info.zmode));
-    if (d3d_Config.fillmode != c->fillmode)
+    if (d3d_Cfg.fillmode != c->fillmode)
         D3DCHECK(d3d_Device->lpVtbl->SetRenderState(d3d_Device, D3DRENDERSTATE_FILLMODE, c->fillmode));
     /* clang-format on */
-    if (d3d_Config.mipfilter != c->mipfilter) {
+    if (d3d_Cfg.mipfilter != c->mipfilter) {
       mipfilter = d3d_UsedCard.info.maxMipFilter;
       if (c->mipfilter < mipfilter)
         mipfilter = c->mipfilter;
@@ -349,7 +349,7 @@ void d3d_SetConfig(D3DCONFIG *c) {
       D3DCHECK(d3d_Device->lpVtbl->SetTextureStageState(d3d_Device, 0, D3DTSS_MIPFILTER, mipfilter));
       /* clang-format on */
     }
-    if (d3d_Config.perspective != c->perspective) {
+    if (d3d_Cfg.perspective != c->perspective) {
       if ((d3d_UsedCard.info.perspective) && c->perspective) {
         /* clang-format off */
 #line 530
@@ -362,7 +362,7 @@ void d3d_SetConfig(D3DCONFIG *c) {
         /* clang-format on */
       }
     }
-    if (d3d_Config.filter != c->filter && (d3d_UsedCard.info.bilinear)) {
+    if (d3d_Cfg.filter != c->filter && (d3d_UsedCard.info.bilinear)) {
       if (c->filter) {
         /* clang-format off */
 #line 539
@@ -377,7 +377,7 @@ void d3d_SetConfig(D3DCONFIG *c) {
         /* clang-format on */
       }
     }
-    if (d3d_Config.antialias != c->antialias && (d3d_UsedCard.info.antialias)) {
+    if (d3d_Cfg.antialias != c->antialias && (d3d_UsedCard.info.antialias)) {
       if (c->antialias) {
         /* clang-format off */
 #line 552
@@ -390,16 +390,16 @@ void d3d_SetConfig(D3DCONFIG *c) {
         /* clang-format on */
       }
     }
-    if (d3d_Config.dither != c->dither && (d3d_UsedCard.info.dither))
+    if (d3d_Cfg.dither != c->dither && (d3d_UsedCard.info.dither))
     /* clang-format off */
 #line 558
     D3DCHECK(d3d_Device->lpVtbl->SetRenderState(d3d_Device, D3DRENDERSTATE_DITHERENABLE, c->dither));
     /* clang-format on */
-    if (d3d_Config.subpixel != c->subpixel && (d3d_UsedCard.info.subpixel))
+    if (d3d_Cfg.subpixel != c->subpixel && (d3d_UsedCard.info.subpixel))
     /* clang-format off */
 #line 561
     D3DCHECK(d3d_Device->lpVtbl->SetRenderState(d3d_Device, D3DRENDERSTATE_SUBPIXEL, c->subpixel));
-D3_COPY_AT(offset d3d_Config, c, sizeof(D3DCONFIG));
+D3_COPY_AT(offset d3d_Cfg, c, sizeof(D3DCONFIG));
     /* clang-format on */
   } else {
     /* clang-format off */
@@ -475,7 +475,7 @@ D3_COPY_AT(offset d3d_Config, c, sizeof(D3DCONFIG));
 #line 617
             D3DCHECK(d3d_Device->lpVtbl->SetRenderState(d3d_Device, D3DRENDERSTATE_SUBPIXEL, c->subpixel));
         d3d_StatesSet = 1;
-        D3_COPY_AT(offset d3d_Config, c, sizeof(D3DCONFIG));
+        D3_COPY_AT(offset d3d_Cfg, c, sizeof(D3DCONFIG));
     }
 }
 /* 0x436de0, sets the viewport and the projection; both are cached. */
@@ -1070,7 +1070,7 @@ void d3d_CreateTexture(DWORD size, DDPIXELFORMAT *pf, LPDIRECTDRAWSURFACE4 *surf
 
 extern int d3d_ZBufferCaps;
 extern D3DZBUFCTX d3d_UsedZBufferFormat;
-extern D3DCONFIG d3d_Config;
+extern D3DCONFIG d3d_Cfg;
 extern D3DCARD d3d_UsedCard;
 extern D3DTLVERTEX d3d_PrecacheBuffer[3];
 DWORD d3d_MinMipSize = 4; /* 0x5f942c, smallest mip dimension kept (4) */
@@ -1103,7 +1103,7 @@ char d3d_Mipmaps =
     0; /* 0x633434, mipmapping usable: d3d_UsedCard.info.maxMipFilter > 1 */
 int d3d_ZBufferCaps; /* 0xfe7608, memory caps for the z buffer surface: */
 D3DZBUFCTX d3d_UsedZBufferFormat; /* 0xfe7620 */
-D3DCONFIG d3d_Config;             /* 0xfe7670 */
+D3DCONFIG d3d_Cfg;             /* 0xfe7670 */
 D3DCARD d3d_UsedCard;             /* 0xfe7680 */
 /* 0xfe79c0, the 0x50-byte texture-format context the callback fills (its fields are the d3_TexFormat*
    names ts_texture.c used to define separately). */

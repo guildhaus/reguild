@@ -29,7 +29,7 @@ struct AITIME;
 #include "ai_char.h" /* AICHAR */
 
 typedef struct
-    AIENTRY {  /* 0x58 bytes, ai_Entries[32]: a good the workshop makes */
+    AIENTRY {  /* 0x58 bytes, ai_arEntries[32]: a good the workshop makes */
   int item;    /* 0x00, index into ai_Goods */
   int slot[4]; /* 0x04, indices into ai_Slots */
   AIBLD *bld;  /* 0x14, where to buy it */
@@ -67,7 +67,7 @@ typedef struct
 typedef struct
     AISLOT { /* 0x40 bytes, ai_Slots[128]: a good the workshop needs */
   int item;  /* 0x00 */
-  int entry; /* 0x04, index into ai_Entries */
+  int entry; /* 0x04, index into ai_arEntries */
   union {
     AIBLD *unk08; /* 0x08, where to buy it */
     AIBLD *bld;   /* 0x08 */
@@ -167,9 +167,9 @@ extern AIBLD *ai_lpBuildings;       /* 0x889f74, the buildings: AIBLD records */
 extern AIGOOD
     *ai_Goods;        /* 0x91aaf0, the goods: AIGOOD records, 0x41 bytes each */
 extern int ai_NSlots; /* 0xf86a28 */
-extern int ai_NEntries;        /* 0xf86a2c */
+extern int ai_NEntries_pt7;        /* 0xf86a2c */
 extern AISLOT ai_Slots[128];   /* 0xf86a40 */
-extern AIENTRY ai_Entries[32]; /* 0xf88a40 */
+extern AIENTRY ai_arEntries[32]; /* 0xf88a40 */
 extern AIWATCH ai_Watch;       /* 0xf895a0 */
 extern const unsigned int ai_BuildingTypeMasks
     [6]; /* 0x5eed70, lcmap.c: bit masks of building classes (three 64 bit masks) */
@@ -201,22 +201,22 @@ extern int
                        message and its count (never set in this build) */
 extern AIOBJ *ai_Carts
     [16]; /* 0xf89540, the master's kind-0x1d cart objects without a running
-             job (ai_CalcMeisterFernhaendler fills them, ai_NumCarts counts them) */
+             job (ai_CalcMeisterFernhaendler fills them, ai_CountCarts counts them) */
 typedef struct
-    AIUPDATE { /* 0x18 bytes, the per-frame character update cycle (ai_Update): the save
+    AIUPDATE { /* 0x18 bytes, the per-frame character update cycle (ai_UpdateInfo): the save
                   writes and reads it as one block (ls.c, vfs_fwrite at 0x5191ad) */
   int start; /* 0x00, the character index the per-frame update share starts at */
   AITIME last; /* 0x04, the game time of the last per-frame AI update */
   float
       carry; /* 0x14, the fractional character count carried to the next frame */
 } AIUPDATE;
-extern AIUPDATE ai_Update; /* 0xf89580 */
-extern int ai_WeaponList2
+extern AIUPDATE ai_UpdateInfo; /* 0xf89580 */
+extern int ai_WpnList2
     [10]; /* 0xf8a0a0, goods ids of the second weapon list (0-terminated; ends before 0xf8a0c8) */
 extern AICHAR
-    *ai_LoggedMaster;   /* 0xf8a0c8, the master whose decisions are logged */
-extern int ai_NumCarts; /* 0xf8a0cc, how many of ai_Carts are set (0 .. 16) */
-extern int ai_WeaponList
+    *ai_MasterLogged;   /* 0xf8a0c8, the master whose decisions are logged */
+extern int ai_CountCarts; /* 0xf8a0cc, how many of ai_Carts are set (0 .. 16) */
+extern int ai_WpnList
     []; /* 0xf8a0e0, goods ids of the first weapon list (0-terminated) */
 extern int
     ai_NetPlayer; /* 0x1460af4, the player index this client runs (the host sets it, cm.c message type 7) */

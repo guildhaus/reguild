@@ -1111,7 +1111,7 @@ moved:
   dst->until = (unsigned short)(ai_Time_rec.year + 10);
   dst->b0c = 0xff;
   src->until = 0xff;
-  if (net_Conn.s != INVALID_SOCKET)
+  if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->objId;
   if (m->price > 0) {
     gm_AddNegative(c->netId, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood, m->price);

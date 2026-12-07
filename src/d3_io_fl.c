@@ -128,7 +128,7 @@ D3BGF *d3_FindBGF(char *path, char *name, char *texnames, int ntexsets,
           if (!kept)
             strcpy(m->texnames + off2, mt.name[1]);
         }
-        idx = tex ? (int)(((char *)tex - (char *)d3_Textures) >> 7) : -1;
+        idx = tex ? (int)(((char *)tex - (char *)tst_Textures) >> 7) : -1;
         for (j = 0; j < m->npolys; j++)
           if (m->polys[j].mat == cnt)
             m->polys[j].tex = idx;

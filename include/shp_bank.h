@@ -22,8 +22,8 @@ typedef struct
 
 extern D2ANIM d2_Anims[16];         /* 0xf8a520 */
 extern unsigned int d2_BlitW;       /* 0xf8a634 */
-extern unsigned int d2_ShpPalTable; /* 0xf8a644 */
-extern unsigned int d2_ShpRows;     /* 0xf8a118 */
+extern unsigned int d2_PalShpTable; /* 0xf8a644 */
+extern unsigned int shp_ShpRows;     /* 0xf8a118 */
 extern int d2_ShpDataOfs;           /* 0x5fef00 */
 
 void d2_ShpDarken16(void *dst, int w, int h); /* 0x47d960 */

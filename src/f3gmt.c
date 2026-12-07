@@ -120,7 +120,7 @@ int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
                            unsigned char h); /* 0x4c4650 */
 void *cm_GetSlotValue(int h);                /* 0x4c3b10 */
 int cm_SendNewParty(void *p);                /* 0x4c4fa0 */
-extern char d2_GfxDir[256];
+extern char d2_szGfxDir[256];
 int gm_SexForTitle(int x);                 /* 0x503f50 */
 #define GM_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define GM_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -846,7 +846,7 @@ void gm_UpdatePrices(unsigned p, void *t) {
     gm_StockBlocks_abu7[p].goods[i].daily[3] = 0;
     gm_StockBlocks_abu7[p].goods[i].daily[2] = 0;
   }
-  if ((int)net_Conn.s == -1) {
+  if ((int)net_Conn_rec.s == -1) {
     gm_SyncMarket(p);
     gm_RandomMarketShake(p);
   }
@@ -7304,7 +7304,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
 
   bl = bld;
   ob = item;
-  parent = d2_Views[gm_TechTreeView].wins[3];
+  parent = d2_Views_jzo5[gm_TechTreeView].wins[3];
   for (i = 0; i < gm_CntNodeTree; i++) {
     state = 0;
     if ((&ai_Goods[gm_TreeNodes[i].id])->type == 6) {
@@ -7322,11 +7322,11 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
           if ((q->id == gm_TreeNodes[i].p1 &&
                (gm_Query(bl->objList, 1, 0, q->id) != 0 ||
                 gm_Query(ob->list, 1, 0, q->id) != 0) &&
-               d2_Objs[q->l[2]].greyed == 0) ||
+               d2_Objs_ptr[q->l[2]].greyed == 0) ||
               (q->id == gm_TreeNodes[i].p2 &&
                (gm_Query(bl->objList, 1, 0, q->id) != 0 ||
                 gm_Query(ob->list, 1, 0, q->id) != 0) &&
-               d2_Objs[q->l[2]].greyed == 0))
+               d2_Objs_ptr[q->l[2]].greyed == 0))
             cnt++;
         }
         if (cnt == 0) {
@@ -7402,15 +7402,15 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         else
           gm_TreeNodes[i].l[2] =
               d2_WinOpenPic(3, 3, 0xdf, gm_TreeNodes[i].l[0]);
-        d2_Objs[gm_TreeNodes[i].l[2]].hitTestable = 1;
-        d2_Objs[gm_TreeNodes[i].l[2]].interactive = 1;
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].hitTestable = 1;
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].interactive = 1;
         d2_LastWindow = saved;
         gm_TreeNodes[i].l[4] = d2_CreateChildWindow(gm_TreeNodes[i].x - 0x18,
                                                     gm_TreeNodes[i].y + 0x32,
                                                     0x60, 0x11, 0x4510, parent);
-        d2_Wins[gm_TreeNodes[i].l[4]].font = 0x54;
-        d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
-        d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].font = 0x54;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mt = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
           io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else if (state == 2) {
@@ -7424,14 +7424,14 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         else
           gm_TreeNodes[i].l[2] =
               d2_WinOpenPic(3, 3, 0xdf, gm_TreeNodes[i].l[0]);
-        d2_Objs[gm_TreeNodes[i].l[2]].interactive = 1;
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].interactive = 1;
         d2_LastWindow = saved;
         gm_TreeNodes[i].l[4] = d2_CreateChildWindow(gm_TreeNodes[i].x - 0x18,
                                                     gm_TreeNodes[i].y + 0x32,
                                                     0x60, 0x11, 0x4510, parent);
-        d2_Wins[gm_TreeNodes[i].l[4]].font = 0x54;
-        d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
-        d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].font = 0x54;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mt = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
           io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else {
@@ -7450,12 +7450,12 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
         gm_TreeNodes[i].l[4] = d2_CreateChildWindow(gm_TreeNodes[i].x - 0x18,
                                                     gm_TreeNodes[i].y + 0x32,
                                                     0x60, 0x11, 0x4510, parent);
-        d2_Wins[gm_TreeNodes[i].l[4]].font = 0x54;
-        d2_Wins[gm_TreeNodes[i].l[4]].mt = 1;
-        d2_Wins[gm_TreeNodes[i].l[4]].mb = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].font = 0x54;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mt = 1;
+        d2_WinsTbl[gm_TreeNodes[i].l[4]].mb = 1;
         if (gm_TreeNodes[i].id < 0x2dc)
           io_PrintText(gm_TreeNodes[i].id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-        d2_Objs[gm_TreeNodes[i].l[2]].hitTestable = 1;
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].hitTestable = 1;
       }
       d2_LastWindow = saved;
       gm_TreeNodes[i].flag = (unsigned char)state;
@@ -7475,11 +7475,11 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
             break;
       }
       if (o != 0)
-        d2_Objs[gm_TreeNodes[i].l[2]].fillFraction =
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].fillFraction =
             (double)gm_MinutesBetween(&o->start, &ai_Time_rec) /
             (double)gm_MinutesBetween(&o->start, &o->end);
       else
-        d2_Objs[gm_TreeNodes[i].l[2]].fillFraction = 0;
+        d2_Objs_ptr[gm_TreeNodes[i].l[2]].fillFraction = 0;
     }
   }
 }
@@ -7491,8 +7491,8 @@ void gm_TreeLine(int a, int b, int c, int d) {
 /* 0x50c340, opens the tech tree form (the name passed, the caller's is "techtree\\TechTree") for the building
    type bld and its item: the view goes into gm_TreeView, the opening time into gm_TechTreeTimeVar; the title
    ("$[%s$]", text 0x19) is the building kind's name (0x48e + 0xe * bld) or, for the 0xfd workshop, the item's
-   goods name (0x9a8 + 2 * id); gm_LayoutTree lays the nodes out in the form's window size (d2_Views.wins[3] is
-   that window, d2_Wins its width / height), gm_UpdateTechTree builds their widgets, then a line (gm_TreeLine)
+   goods name (0x9a8 + 2 * id); gm_LayoutTree lays the nodes out in the form's window size (d2_Views_jzo5.wins[3] is
+   that window, d2_WinsTbl its width / height), gm_UpdateTechTree builds their widgets, then a line (gm_TreeLine)
    joins every node to each of its two parents; returns the view, or -1 when the layout failed */
 
 int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
@@ -7502,7 +7502,7 @@ int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
   gm_TechTreeView = d2_OpenForm(0, 0, form);
   d2_CentreViewWindows(gm_TechTreeView);
   gm_TechTreeTimeVar = d3_Time;
-  win = &d2_Wins[d2_Views[gm_TechTreeView].wins[3]];
+  win = &d2_WinsTbl[d2_Views_jzo5[gm_TechTreeView].wins[3]];
   d2_SetForm(0, 1);
   if (item->type == 0xfd)
     io_PrintText((intptr_t)"$[%s$]", TXT_TECHTREE_UEBERSCHRIFT,

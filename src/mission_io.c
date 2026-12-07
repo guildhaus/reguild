@@ -28,7 +28,7 @@ typedef struct G13RADIO { /* 0x8c bytes, d2.h's D2RADIO */
   int sel;        /* 0x08, -1 = none */
   int objs[0x20]; /* 0x0c */
 } G13RADIO;
-extern G13RADIO d2_Radios[8]; /* 0xfa5aa0 */
+extern G13RADIO d2_arRadios[8]; /* 0xfa5aa0 */
 void d2_CreateScrollButtons(int x, int y, int win, int obj,
                             int pic);       /* 0x472270 */
 int ai_TimedCondition(G13MIS *m, int ok, int min); /* 0x4b5160 */

@@ -180,7 +180,7 @@ int rt_PutRouteMark(LCMAPWIN *win, int cart, RTPOINT *list, RTPOINT *p) {
   o = d2_WinOpenPic((int)mark.x - 0x20, (int)mark.y - 0x20, index + 0x7bb,
                     win->screen);
   rt_Marks[rt_MarkCount].obj = o;
-  d2_Objs[o].checkable = 1;
+  d2_Objs_ptr[o].checkable = 1;
   if (rt_MarkGroup == -1)
     rt_MarkGroup = d2_CreateRadioGroup(1, rt_Marks[rt_MarkCount].obj);
   else
@@ -235,9 +235,9 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
           o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, item->id + 0xdf,
                             d2_LastWindow);
           objs[n] = o;
-          d2_Objs[o].interactive = 1;
-          d2_Objs[o].style = 3;
-          d2_Objs[o].icon = 0x525;
+          d2_Objs_ptr[o].interactive = 1;
+          d2_Objs_ptr[o].style = 3;
+          d2_Objs_ptr[o].icon = 0x525;
           gm_KindObjs[n] = item->id;
           n++;
         }
@@ -254,9 +254,9 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
           o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, item->id + 0xdf,
                             d2_LastWindow);
           objs[n] = o;
-          d2_Objs[o].interactive = 1;
-          d2_Objs[o].style = 3;
-          d2_Objs[o].icon = 0x525;
+          d2_Objs_ptr[o].interactive = 1;
+          d2_Objs_ptr[o].style = 3;
+          d2_Objs_ptr[o].icon = 0x525;
           gm_KindObjs[n] = item->id;
           n++;
         }
@@ -273,12 +273,12 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
         o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, gm_KindObjs[n] + 0xdf,
                           d2_LastWindow);
         objs[n] = o;
-        d2_Objs[o].interactive = 1;
-        d2_Objs[o].style = 0x23;
-        d2_Objs[o].icon = 0x525;
-        d2_Objs[o].captionX = 4;
-        d2_Objs[o].captionY = 0xf;
-        sprintf(d2_Objs[o].caption, "%s",
+        d2_Objs_ptr[o].interactive = 1;
+        d2_Objs_ptr[o].style = 0x23;
+        d2_Objs_ptr[o].icon = 0x525;
+        d2_Objs_ptr[o].captionX = 4;
+        d2_Objs_ptr[o].captionY = 0xf;
+        sprintf(d2_Objs_ptr[o].caption, "%s",
                 txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * gm_KindObjs[n]]);
         n++;
       }
@@ -288,8 +288,8 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
   gm_KindObjs[n] = 0;
   o = d2_WinOpenPic(n % 4 * 0x40 + 7, n / 4 * 0x40 + 7, 0x527, d2_LastWindow);
   objs[n] = o;
-  d2_Objs[o].interactive = 1;
-  d2_Objs[o].style = 3;
+  d2_Objs_ptr[o].interactive = 1;
+  d2_Objs_ptr[o].style = 3;
   while (sv_RunFrame(rt_ChooseGoodsDialog, 0x657c7)) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -341,15 +341,15 @@ int rt_ChooseRouteGood(int x, RTPOINT *p) {
   for (i = 0; i < n; i++) {
     o = d2_WinOpenPic(i % 4 << 6, i / 4 << 6, goods[i] + 0xdf, d2_LastWindow);
     objs[i] = o;
-    d2_Objs[o].interactive = 1;
-    d2_Objs[o].style = 3;
-    d2_Objs[o].icon = 0x525;
+    d2_Objs_ptr[o].interactive = 1;
+    d2_Objs_ptr[o].style = 3;
+    d2_Objs_ptr[o].icon = 0x525;
   }
   goods[i] = 0;
   o = d2_WinOpenPic(i % 4 * 0x40 + 7, i / 4 * 0x40 + 7, 0x527, d2_LastWindow);
   objs[i] = o;
-  d2_Objs[o].interactive = 1;
-  d2_Objs[o].style = 3;
+  d2_Objs_ptr[o].interactive = 1;
+  d2_Objs_ptr[o].style = 3;
   while (sv_RunFrame(rt_ChooseRouteGood, 0x657c7)) {
     if (dm_L.rup != 0 || ret != 0 || d2_ClickedId != -1 && d2_PointerObj == ok)
       sv_PopRequest = 1;
@@ -413,7 +413,7 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
     o = sv_AddPanelButton(0, y,
                           txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MARKTSTAND + i]);
     tabs[i] = o;
-    d2_Objs[o].user = gm_Query(b->objList, 2, 6, 0, kinds[i]);
+    d2_Objs_ptr[o].user = gm_Query(b->objList, 2, 6, 0, kinds[i]);
     d2_RadioAdd(g, o);
   }
   d2_RadioSelect(g, 0);
@@ -421,13 +421,13 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
   for (;;) {
     if (dm_L.rup != 0 || ret != 0 || d2_ClickedId != -1 && d2_PointerObj == ok)
       sv_PopRequest = 1;
-    if (d2_Radios[g].sel != last || first) {
+    if (d2_arRadios[g].sel != last || first) {
       d2_SetForm(w, 2);
       d2_RemoveWindowObjects(d2_GetViewWin(w, 2), 0);
       for (i = 0; i < 0x30; i++)
         objs[i] = -1;
       n = 0;
-      s = d2_Objs[tabs[d2_Radios[g].sel]].user;
+      s = d2_Objs_ptr[tabs[d2_arRadios[g].sel]].user;
       if (s != 0)
         s = gm_Query(s->list, 1, 0, 0xff);
       else
@@ -437,9 +437,9 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
           o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, e->id + 0xdf,
                             d2_LastWindow);
           objs[n] = o;
-          d2_Objs[o].interactive = 1;
-          d2_Objs[o].style = 3;
-          d2_Objs[o].icon = 0x525;
+          d2_Objs_ptr[o].interactive = 1;
+          d2_Objs_ptr[o].style = 3;
+          d2_Objs_ptr[o].icon = 0x525;
           goods[n] = e->id;
         }
       }
@@ -448,9 +448,9 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
                         d2_LastWindow);
       objs[n] = o;
       first = 0;
-      d2_Objs[o].interactive = 1;
-      d2_Objs[o].style = 3;
-      last = d2_Radios[g].sel;
+      d2_Objs_ptr[o].interactive = 1;
+      d2_Objs_ptr[o].style = 3;
+      last = d2_arRadios[g].sel;
     }
     if (d2_ClickedId != -1) {
       for (i = 0; i < 0x30; i++) {
@@ -497,10 +497,10 @@ int rt_OpenSlotControls(AIOBJ *cart, AIOBJ *a, int good, int k, int x, int y,
   out[0] = -1;
   out[1] = o;
   out[2] = s;
-  d2_Objs[o].style = 0x22;
-  d2_Objs[o].captionX = 4;
-  d2_Objs[o].captionY = 0xf;
-  sprintf(d2_Objs[o].caption, "%s",
+  d2_Objs_ptr[o].style = 0x22;
+  d2_Objs_ptr[o].captionX = 4;
+  d2_Objs_ptr[o].captionY = 0xf;
+  sprintf(d2_Objs_ptr[o].caption, "%s",
           txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * good]);
   return o;
 }
@@ -591,12 +591,12 @@ void rt_EditPointDialog(RTPOINT *p, LCMAPWIN *win) {
   }
   d2_WinOpenPic(0x6e, 0x1a, cart->id + 0x4ae, v2);
   o = d2_CreateWinText(0x6e, 2, txt_Ptrs[TXT_ROUTING_TITLE + 1], v2);
-  d2_Objs[o].centred = 1;
-  d2_Objs[o].w = 0xcd;
+  d2_Objs_ptr[o].centred = 1;
+  d2_Objs_ptr[o].w = 0xcd;
   d2_WinOpenPic(0x6e, 0x88, cart->id + 0x4ae, v2);
   o = d2_CreateWinText(0x6e, 0x70, txt_Ptrs[TXT_ROUTING_TITLE + 2], v2);
-  d2_Objs[o].centred = 1;
-  d2_Objs[o].w = 0xcd;
+  d2_Objs_ptr[o].centred = 1;
+  d2_Objs_ptr[o].w = 0xcd;
   if (n > 0) {
     offs[0] = 0x51;
     offs[1] = 0;
@@ -611,12 +611,12 @@ void rt_EditPointDialog(RTPOINT *p, LCMAPWIN *win) {
       x = offs[(cart->id - 0x134) * 3 + i] + 0x6e;
       o = d2_WinOpenPic(x, 0x22, 0x525, v2);
       objs1[i] = o;
-      d2_Objs[o].interactive = 1;
-      d2_Objs[o].style = 3;
+      d2_Objs_ptr[o].interactive = 1;
+      d2_Objs_ptr[o].style = 3;
       o = d2_WinOpenPic(x, 0x90, 0x525, v2);
       objs2[i] = o;
-      d2_Objs[o].interactive = 1;
-      d2_Objs[o].style = 3;
+      d2_Objs_ptr[o].interactive = 1;
+      d2_Objs_ptr[o].style = 3;
     }
   }
   while (sv_RunFrame(rt_EditPointDialog, 0x657c7)) {
@@ -807,7 +807,7 @@ void rt_SetMarkPic(RTMARK *m) {
   int n;
 
   n = rt_PointIndex(rt_EditRoute, m->p);
-  if (d2_Objs[m->obj].pic != n + 0x7bb)
+  if (d2_Objs_ptr[m->obj].pic != n + 0x7bb)
     d2_SetObjPic(m->obj, n + 0x7bb);
 }
 /* 0x4bf3b0, 0x4bf360 for each mark */
@@ -852,11 +852,11 @@ void rt_HighlightRoute(RTPOINT *p, LCMAPWIN *m) {
     mk = &m->marks[i];
     if (mk->bld != 0) {
       if (mk->bld != rt_PickedBuilding) {
-        d2_Objs[mk->ctrl].style |= 1;
-        d2_Objs[mk->ctrl].highlighted = 0;
+        d2_Objs_ptr[mk->ctrl].style |= 1;
+        d2_Objs_ptr[mk->ctrl].highlighted = 0;
       } else {
-        d2_Objs[mk->ctrl].style &= ~1;
-        d2_Objs[mk->ctrl].highlighted = 1;
+        d2_Objs_ptr[mk->ctrl].style &= ~1;
+        d2_Objs_ptr[mk->ctrl].highlighted = 1;
       }
     }
   }
@@ -866,8 +866,8 @@ void rt_HighlightRoute(RTPOINT *p, LCMAPWIN *m) {
     do {
       for (i = 0, mk = m->marks; i < m->nMarks; i++, mk++) {
         if (mk->bld != 0 && mk->bld->id == q->buildingId) {
-          d2_Objs[m->marks[i].ctrl].highlighted = 1;
-          d2_Objs[m->marks[i].ctrl].style &= ~1;
+          d2_Objs_ptr[m->marks[i].ctrl].highlighted = 1;
+          d2_Objs_ptr[m->marks[i].ctrl].style &= ~1;
           *f++ = m->marks[i].bld;
           break;
         }
@@ -945,8 +945,8 @@ void rt_EditCartRoute(AIOBJ *c) {
       if (d2_PointerObj == settings)
         rt_CartSettingsDialog(c, &m);
       else if (d2_PointerObj == edit) {
-        if (rt_MarkGroup != -1 && d2_Radios[rt_MarkGroup].sel != -1)
-          rt_EditPointDialog(rt_Marks[d2_Radios[rt_MarkGroup].sel].p, &m);
+        if (rt_MarkGroup != -1 && d2_arRadios[rt_MarkGroup].sel != -1)
+          rt_EditPointDialog(rt_Marks[d2_arRadios[rt_MarkGroup].sel].p, &m);
       } else if (d2_PointerObj == add && rt_PickedBuilding != 0) {
         q = rt_AddPoint(rt_EditRoute);
         q->buildingId = rt_PickedBuilding->id;

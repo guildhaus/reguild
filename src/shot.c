@@ -56,7 +56,7 @@
 extern OPTIONBYTES ai_GfxResolution;
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 
-extern struct D2OBJ *d2_Objs; /* 0xf8f080, d2.h: D2OBJ * */
+extern struct D2OBJ *d2_Objs_ptr; /* 0xf8f080, d2.h: D2OBJ * */
 extern struct D2WIN *
     d2_LastWindowPtr; /* 0x6ed980, d2.h: the window a screen works in (created last) */
 
@@ -79,20 +79,20 @@ char *itoa(int, char *, int); /* 0x5e56c4, the library's integer to text (base 1
 void d2_SetObjFont(int obj, int font); /* 0x4760b0 */
 void d2_RadioAdd(int g, int obj);
 void d2_RaiseViewWindows(int view);
-extern int d2_FontHeight;               /* 0xf8f084, d2.h */
+extern int d2_FontHeight_val;               /* 0xf8f084, d2.h */
 extern struct D2INPUT *d2_FocusedInput; /* 0x6ed9dc, d2.h: D2INPUT * */
 int d2_WinCreateSlider(int x, int y, int pic, char *caption,
-                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs */
+                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs_ptr */
 void d2_SetObjWidth(int obj, short w); /* 0x46c260, d2.h */
 int d2_OpenInput(int x, int y, int w, int h,
                  unsigned char flags); /* 0x46a110 */
 void d2_RemoveObj(int obj);            /* 0x46e710 */
 void d2_SetObjMax(int obj, int v); /* 0x475f40 */
-extern D2WIN d2_Wins[];            /* 0xf8f120, d2.h: D2WIN d2_Wins[0x61] */
+extern D2WIN d2_WinsTbl[];            /* 0xf8f120, d2.h: D2WIN d2_WinsTbl[0x61] */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-extern short d2_ScreenW; /* 0xfb9072, d2.h */
-extern short d2_ScreenH; /* 0xfb9070, d2.h */
+extern short d2_ScreenWidth; /* 0xfb9072, d2.h */
+extern short d2_ScreenHVar; /* 0xfb9070, d2.h */
 D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                      unsigned int flags); /* 0x4767d0, d2.h */
 void d2_ReleaseFade(D2FADE *f);           /* 0x476860, d2.h */
@@ -112,8 +112,8 @@ typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
   int w;                    /* +0x0, the width */
   int h;                    /* +0x4, the height */
 } SCREENMODE;
-extern unsigned int d3s_TexSize;    /* 0xfb9260, d3s.c */
-extern unsigned int d3s_MaxTexSize; /* 0xfb91dc, d3s.c */
+extern unsigned int d3s_TextureSizeVar;    /* 0xfb9260, d3s.c */
+extern unsigned int d3s_MaxTextureSz; /* 0xfb91dc, d3s.c */
 extern D3SCENE d3_Scenes[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,

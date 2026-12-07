@@ -33,8 +33,8 @@
 #include "mission.h"
 extern AICHAR ai_DuelOpponent;
 extern char ai_aDataPathname[608];
-extern char ai_ActionIniPath[260];
-extern int ai_EvalDepth;
+extern char ai_ActionIniPathTbl[260];
+extern int ai_EvaluationDepth;
 extern AIACT ai_Actions [0x49];
 extern int ai_EvalStack [73];
 

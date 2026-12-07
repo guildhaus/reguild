@@ -25,7 +25,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -877,7 +877,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
       (TUTMARK *)mem_Alloc(1 * sizeof(TUTMARK), "FTInitAnimChapter3Step2");
   if (!r->marks)
     goto fail;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[0].from[0] = 695.0f;
     r->marks[0].from[1] = 300.0f;
     r->marks[0].ctrl1[0] = 626.0f;
@@ -886,7 +886,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[0].ctrl2[1] = 380.0f;
     r->marks[0].to[0] = 376.0f;
     r->marks[0].to[1] = 289.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[0].from[0] = 920.0f;
     r->marks[0].from[1] = 300.0f;
     r->marks[0].ctrl1[0] = 846.0f;
@@ -1006,7 +1006,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
       (TUTMARK *)mem_Alloc(2 * sizeof(TUTMARK), "FTInitAnimChapter3Step6");
   if (!r->marks)
     goto fail;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[0].from[0] = 136.0f;
     r->marks[0].from[1] = 430.0f;
     r->marks[0].ctrl1[0] = 336.0f;
@@ -1015,7 +1015,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[0].ctrl2[1] = 270.0f;
     r->marks[0].to[0] = 465.0f;
     r->marks[0].to[1] = 195.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[0].from[0] = 250.0f;
     r->marks[0].from[1] = 515.0f;
     r->marks[0].ctrl1[0] = 466.0f;
@@ -1037,7 +1037,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->marks[0].wait = 35.0f;
   r->marks[0].travel = 142.0f;
   r->marks[0].rest = 71.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[1].from[0] = 465.0f;
     r->marks[1].from[1] = 195.0f;
     r->marks[1].ctrl1[0] = 286.0f;
@@ -1046,7 +1046,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[1].ctrl2[1] = 530.0f;
     r->marks[1].to[0] = 115.0f;
     r->marks[1].to[1] = 510.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[1].from[0] = 575.0f;
     r->marks[1].from[1] = 275.0f;
     r->marks[1].ctrl1[0] = 436.0f;
@@ -1129,7 +1129,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
       (TUTMARK *)mem_Alloc(5 * sizeof(TUTMARK), "FTInitAnimChapter3Step8");
   if (!r->marks)
     goto fail;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[0].from[0] = 465.0f;
     r->marks[0].from[1] = 195.0f;
     r->marks[0].ctrl1[0] = 536.0f;
@@ -1138,7 +1138,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[0].ctrl2[1] = 420.0f;
     r->marks[0].to[0] = 140.0f;
     r->marks[0].to[1] = 170.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[0].from[0] = 575.0f;
     r->marks[0].from[1] = 275.0f;
     r->marks[0].ctrl1[0] = 486.0f;
@@ -1160,7 +1160,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->marks[0].wait = 35.0f;
   r->marks[0].travel = 142.0f;
   r->marks[0].rest = 71.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[1].from[0] = 75.0f;
     r->marks[1].from[1] = 170.0f;
     r->marks[1].ctrl1[0] = 206.0f;
@@ -1169,7 +1169,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[1].ctrl2[1] = 260.0f;
     r->marks[1].to[0] = 465.0f;
     r->marks[1].to[1] = 195.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[1].from[0] = 180.0f;
     r->marks[1].from[1] = 255.0f;
     r->marks[1].ctrl1[0] = 226.0f;
@@ -1191,7 +1191,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->marks[1].wait = 35.0f;
   r->marks[1].travel = 142.0f;
   r->marks[1].rest = 71.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[2].from[0] = 465.0f;
     r->marks[2].from[1] = 195.0f;
     r->marks[2].ctrl1[0] = 286.0f;
@@ -1200,7 +1200,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[2].ctrl2[1] = 530.0f;
     r->marks[2].to[0] = 115.0f;
     r->marks[2].to[1] = 510.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[2].from[0] = 575.0f;
     r->marks[2].from[1] = 275.0f;
     r->marks[2].ctrl1[0] = 436.0f;
@@ -1222,7 +1222,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->marks[2].wait = 35.0f;
   r->marks[2].travel = 142.0f;
   r->marks[2].rest = 71.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[3].from[0] = 700.0f;
     r->marks[3].from[1] = 310.0f;
     r->marks[3].ctrl1[0] = 700.0f;
@@ -1231,7 +1231,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[3].ctrl2[1] = 310.0f;
     r->marks[3].to[0] = 700.0f;
     r->marks[3].to[1] = 310.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[3].from[0] = 924.0f;
     r->marks[3].from[1] = 310.0f;
     r->marks[3].ctrl1[0] = 924.0f;
@@ -1253,7 +1253,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   r->marks[3].wait = 0.0f;
   r->marks[3].travel = 7.0f;
   r->marks[3].rest = 21.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[4].from[0] = 700.0f;
     r->marks[4].from[1] = 280.0f;
     r->marks[4].ctrl1[0] = 700.0f;
@@ -1262,7 +1262,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[4].ctrl2[1] = 280.0f;
     r->marks[4].to[0] = 700.0f;
     r->marks[4].to[1] = 280.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[4].from[0] = 924.0f;
     r->marks[4].from[1] = 280.0f;
     r->marks[4].ctrl1[0] = 924.0f;
@@ -1344,7 +1344,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
       (TUTMARK *)mem_Alloc(1 * sizeof(TUTMARK), "FTInitAnimChapter3Step8");
   if (!r->marks)
     goto fail;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[0].from[0] = 465.0f;
     r->marks[0].from[1] = 195.0f;
     r->marks[0].ctrl1[0] = 456.0f;
@@ -1353,7 +1353,7 @@ TUTRUN *ai_TutorialInitChapter3(void) {
     r->marks[0].ctrl2[1] = 280.0f;
     r->marks[0].to[0] = 166.0f;
     r->marks[0].to[1] = 170.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[0].from[0] = 575.0f;
     r->marks[0].from[1] = 275.0f;
     r->marks[0].ctrl1[0] = 566.0f;
@@ -1678,7 +1678,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
       (TUTMARK *)mem_Alloc(2 * sizeof(TUTMARK), "FTInitAnimChapter5Step2");
   if (!r->marks)
     goto fail;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[0].from[0] = 140.0f;
     r->marks[0].from[1] = 170.0f;
     r->marks[0].ctrl1[0] = 250.0f;
@@ -1687,7 +1687,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
     r->marks[0].ctrl2[1] = 290.0f;
     r->marks[0].to[0] = 600.0f;
     r->marks[0].to[1] = 305.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[0].from[0] = 250.0f;
     r->marks[0].from[1] = 255.0f;
     r->marks[0].ctrl1[0] = 400.0f;
@@ -1709,7 +1709,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
   r->marks[0].wait = 35.0f;
   r->marks[0].travel = 177.0f;
   r->marks[0].rest = 106.0f;
-  if (d2_ScreenW == 0x320) {
+  if (d2_ScreenWidth == 0x320) {
     r->marks[1].from[0] = 700.0f;
     r->marks[1].from[1] = 310.0f;
     r->marks[1].ctrl1[0] = 700.0f;
@@ -1718,7 +1718,7 @@ TUTRUN *ai_TutorialInitChapter5(void) {
     r->marks[1].ctrl2[1] = 310.0f;
     r->marks[1].to[0] = 700.0f;
     r->marks[1].to[1] = 310.0f;
-  } else if (d2_ScreenW == 0x400) {
+  } else if (d2_ScreenWidth == 0x400) {
     r->marks[1].from[0] = 924.0f;
     r->marks[1].from[1] = 310.0f;
     r->marks[1].ctrl1[0] = 924.0f;
@@ -2042,9 +2042,9 @@ int ai_TutorialWindow(void) {
   for (i = 0; i < 5; i++) {
     ids[i] = d2_GetWinObj(
         id, 2, io_PrintText((intptr_t)"%ia[%s]$N", TXT_TUTORIAL_MENU + i));
-    d2_Objs[ids[i]].checkable = 1;
-    d2_Objs[ids[i]].checked = ai_TutorialChapterOn[i];
-    d2_Objs[ids[i]].style &= ~2;
+    d2_Objs_ptr[ids[i]].checkable = 1;
+    d2_Objs_ptr[ids[i]].checked = ai_TutorialChapterOn[i];
+    d2_Objs_ptr[ids[i]].style &= ~2;
   }
   start = d2_GetWinObj(
       id, 2, io_PrintText((intptr_t)"%ia[%s]$N", TXT_TUTORIAL_MENU + 5));
@@ -2053,7 +2053,7 @@ int ai_TutorialWindow(void) {
   d2_SetForm(id, 2);
   while (sv_RunFrame(ai_TutorialWindow, 0x86) != 0) {
     for (i = 0, n = 0; i < 5; i++) {
-      if (d2_Objs[ids[i]].checked != 0) {
+      if (d2_Objs_ptr[ids[i]].checked != 0) {
         d2_SetObjEnabled(start, 1);
         break;
       }
@@ -2061,7 +2061,7 @@ int ai_TutorialWindow(void) {
     }
     if (n == 5)
       d2_SetObjEnabled(start, 0);
-    if (dm_L.rup != 0 || kb_Last == 1 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == back) {
@@ -2070,7 +2070,7 @@ int ai_TutorialWindow(void) {
         sv_PopRequest = 1;
         n = 0;
         for (i = 0; i < 5; i++) {
-          if (d2_Objs[ids[i]].checked != 0) {
+          if (d2_Objs_ptr[ids[i]].checked != 0) {
             n++;
             ai_TutorialChapterOn[i] = 1;
           } else {

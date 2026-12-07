@@ -398,7 +398,7 @@ int he_OpenEventSlot(AIJOB *job, int x, int y, char *form, int pic) {
   job->slot = &he_EventSlots_tbl[i];
   job->slot->ev = job;
   job->slot->obj = d2_WinOpenPic(i << 5, 0, pic, d2_LastWindow);
-  d2_Objs[job->slot->obj].checkable = 1;
+  d2_Objs_ptr[job->slot->obj].checkable = 1;
   job->slot->win = d2_OpenForm(x, y, form);
   d2_PlaceMainWindow(job->slot->win, 3);
   d2_SetViewEnabled(job->slot->win, 0);
@@ -460,7 +460,7 @@ void he_ReleaseSlot(AIJOB *job) {
       }
       k = he_EventSlots_tbl[i].obj;
       if (k != -1)
-        d2_MoveObj(d2_Objs[k].x - 0x20, d2_Objs[k].y, k);
+        d2_MoveObj(d2_Objs_ptr[k].x - 0x20, d2_Objs_ptr[k].y, k);
     } while (++i < 16);
   }
   for (i = 0; i < 16; i++)
@@ -474,8 +474,8 @@ void he_CreateEventBar(void) {
 
   he_BarView_val = d2_OpenForm(0, 0, "Panel\\Event_Leiste");
   d2_SetForm(he_BarView_val, 0);
-  d2_MoveObj(d2_ScreenW - 0x7d, d2_ScreenH - 0x21,
-             d2_Wins[d2_LastWindow].parent);
+  d2_MoveObj(d2_ScreenWidth - 0x7d, d2_ScreenHVar - 0x21,
+             d2_WinsTbl[d2_LastWindow].parent);
   for (i = 0; i < 16; i++)
     he_EventSlots_tbl[i].obj = -1;
   d2_SetViewEnabled(he_BarView_val, 0);
@@ -502,8 +502,8 @@ void he_ShowEventBar(int pl) {
       if (he_EventSlots_tbl[i].obj != -1 && he_EventSlots_tbl[i].win != -1)
         d2_SetViewEnabled(he_EventSlots_tbl[i].win, 0);
     d2_SetForm(he_BarView_val, 0);
-    d2_MoveObj(d2_ScreenW - 0x7d, d2_ScreenH - 0x21,
-               d2_Wins[d2_LastWindow].parent);
+    d2_MoveObj(d2_ScreenWidth - 0x7d, d2_ScreenHVar - 0x21,
+               d2_WinsTbl[d2_LastWindow].parent);
     d2_SetViewEnabled(he_BarView_val, 0);
   }
   if (pl != 0xffff) {
@@ -540,7 +540,7 @@ void he_PickActiveEvent(void) {
 
   if (he_BarShown != -1) {
     if (he_ActiveSlot != 0 && he_ActiveSlot->obj != -1 &&
-        d2_Objs[he_ActiveSlot->obj].checked == 0) {
+        d2_Objs_ptr[he_ActiveSlot->obj].checked == 0) {
       if (he_ActiveSlot->win != 0)
         d2_SetViewEnabled(he_ActiveSlot->win, 0);
       if (HE_PAUSES(he_ActiveSlot->ev))
@@ -549,13 +549,13 @@ void he_PickActiveEvent(void) {
     }
     for (i = 0; i < 16; i++) {
       if (he_EventSlots_tbl[i].obj != -1 && he_ActiveSlot != &he_EventSlots_tbl[i] &&
-          d2_Objs[he_EventSlots_tbl[i].obj].checked != 0) {
+          d2_Objs_ptr[he_EventSlots_tbl[i].obj].checked != 0) {
         if (he_ActiveSlot != 0 && he_ActiveSlot->win != -1) {
           if (he_ActiveSlot->win != 0)
             d2_SetViewEnabled(he_ActiveSlot->win, 0);
           if (he_ActiveSlot->obj != -1) {
-            d2_Objs[he_ActiveSlot->obj].checked = 0;
-            d2_Objs[he_ActiveSlot->obj].highlighted = 0;
+            d2_Objs_ptr[he_ActiveSlot->obj].checked = 0;
+            d2_Objs_ptr[he_ActiveSlot->obj].highlighted = 0;
           }
           if (HE_PAUSES(he_ActiveSlot->ev))
             tb_Paused = 0;

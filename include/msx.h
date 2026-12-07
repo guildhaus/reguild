@@ -28,8 +28,8 @@ typedef struct MSXTRACK { /* 0x128 bytes, MSX_TRACKS of them at msx_Tracks */
 /* sound library (0x42b780..0x42c3b0, sfx.h): msx reads the timer delay peak through sfx_TimerHighestDelay */
 
 extern MSXTRACK msx_Tracks[MSX_TRACKS]; /* 0x6325d0 */
-extern MSXTRACK msx_Dummy; /* 0x14612a0, returned when there is no driver */
-extern CRITICAL_SECTION msx_Lock;       /* 0x14613e0 */
+extern MSXTRACK msx_Placeholder; /* 0x14612a0, returned when there is no driver */
+extern CRITICAL_SECTION msx_LockInfo;       /* 0x14613e0 */
 extern struct SFXDRIVER *msx_Driver;    /* 0x6325c4, music */
 extern struct SFXDRIVER *msx_AmbDriver; /* 0x6325c8, ambient */
 extern int msx_Quit;                    /* 0x6325c0, ends the update thread */

@@ -160,6 +160,6 @@ int ahm_DeleteAlchemist(AHMORDER *m, struct AHMREC *rec,
 
 /* declared in other units' headers before (moved to the owner) */
 extern unsigned short ai_PlayerId;    /* 0x6f25b8 */
-extern unsigned short d2_HighBitMask; /* 0xf8a11c */
+extern unsigned short d2_wMaskBitHigh; /* 0xf8a11c */
 
 #endif

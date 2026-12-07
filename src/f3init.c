@@ -100,8 +100,8 @@ unsigned gm_PermissionBits(
 
 struct D3SCENE;
 extern int sv_FrameMask; /* 0x760638 */
-extern short d2_ScreenW; /* 0xfb9072 */
-extern short d2_ScreenH; /* 0xfb9070 */
+extern short d2_ScreenWidth; /* 0xfb9072 */
+extern short d2_ScreenHVar; /* 0xfb9070 */
 struct D2FADE;
 struct D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                             unsigned int flags);
@@ -538,7 +538,7 @@ void init_LoadObjectScene(int n) {
   changed = 0;
   if (ai_GameState != 0 && !(ai_FrameWait > 0)) {
     fl = sv_FrameMask & 0xfffffff7 | 0x100080;
-    bx = d2_StartFade(0, 0, (int)d2_ScreenW, (int)d2_ScreenH, "BLACK", 0x32, 1);
+    bx = d2_StartFade(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, "BLACK", 0x32, 1);
     k = (unsigned char)bx->flags;
     while ((k & 4) == 0) {
       sv_RunFrame(0, fl);
@@ -672,7 +672,7 @@ void init_LoadBuildingScene(int k) {
     if (ai_GameState != 0 &&
         (ai_FrameWait <= 0 || sv_QuickJump.panelFlag != 0)) {
       fl = sv_FrameMask & 0xfffffff7 | 0x80;
-      bx = d2_StartFade(0, 0, (int)d2_ScreenW, (int)d2_ScreenH, "BLACK", 0x32,
+      bx = d2_StartFade(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, "BLACK", 0x32,
                         1);
       n = (unsigned char)bx->flags;
       while ((n & 4) == 0) {
@@ -715,7 +715,7 @@ void init_LoadBuildingScene(int k) {
     }
     if (ai_GameState != 0 && !(ai_FrameWait > 0)) {
       fl = sv_FrameMask & 0xfffffff7 | 0x80;
-      bx = d2_StartFade(0, 0, (int)d2_ScreenW, (int)d2_ScreenH, "BLACK", 0x32,
+      bx = d2_StartFade(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, "BLACK", 0x32,
                         1);
       n = (unsigned char)bx->flags;
       while ((n & 4) == 0) {
@@ -2615,37 +2615,37 @@ void init_LoadSiteScene(char *name) {
   if (list.n != 0) {
     o = list.obj[0];
     if (strnicmp(name, "bk_", 3) == 0 || strnicmp(name, "!bk_", 4) == 0) {
-      for (i = 0; i < ai_NBauplaetze; i++) {
+      for (i = 0; i < ai_NSites; i++) {
         if (strcmpi(name, ai_Bauplaetze[i].name) == 0)
           break;
       }
-      if (i >= ai_NBauplaetze) {
+      if (i >= ai_NSites) {
         d3_MatIdentity(&cam);
         box = o->info->mesh->GetBox(o, o->info, &cam);
         ai_Bauplaetze =
-            (G15BK *)realloc(ai_Bauplaetze, (ai_NBauplaetze * 3 + 3) * 0x20);
-        strcpy(ai_Bauplaetze[ai_NBauplaetze].name, name);
-        ai_Bauplaetze[ai_NBauplaetze].x0 = box[0].x;
-        ai_Bauplaetze[ai_NBauplaetze].y0 = box[0].y;
-        ai_Bauplaetze[ai_NBauplaetze].z0 = box[0].z;
-        ai_Bauplaetze[ai_NBauplaetze].x1 = box[0].x;
-        ai_Bauplaetze[ai_NBauplaetze].y1 = box[0].y;
-        ai_Bauplaetze[ai_NBauplaetze].z1 = box[0].z;
+            (G15BK *)realloc(ai_Bauplaetze, (ai_NSites * 3 + 3) * 0x20);
+        strcpy(ai_Bauplaetze[ai_NSites].name, name);
+        ai_Bauplaetze[ai_NSites].x0 = box[0].x;
+        ai_Bauplaetze[ai_NSites].y0 = box[0].y;
+        ai_Bauplaetze[ai_NSites].z0 = box[0].z;
+        ai_Bauplaetze[ai_NSites].x1 = box[0].x;
+        ai_Bauplaetze[ai_NSites].y1 = box[0].y;
+        ai_Bauplaetze[ai_NSites].z1 = box[0].z;
         for (i = 1; i < 8; i++) {
-          ai_Bauplaetze[ai_NBauplaetze].x0 =
-              min(box[i].x, ai_Bauplaetze[ai_NBauplaetze].x0);
-          ai_Bauplaetze[ai_NBauplaetze].y0 =
-              min(box[i].y, ai_Bauplaetze[ai_NBauplaetze].y0);
-          ai_Bauplaetze[ai_NBauplaetze].z0 =
-              min(box[i].z, ai_Bauplaetze[ai_NBauplaetze].z0);
-          ai_Bauplaetze[ai_NBauplaetze].x1 =
-              max(box[i].x, ai_Bauplaetze[ai_NBauplaetze].x1);
-          ai_Bauplaetze[ai_NBauplaetze].y1 =
-              max(box[i].y, ai_Bauplaetze[ai_NBauplaetze].y1);
-          ai_Bauplaetze[ai_NBauplaetze].z1 =
-              max(box[i].z, ai_Bauplaetze[ai_NBauplaetze].z1);
+          ai_Bauplaetze[ai_NSites].x0 =
+              min(box[i].x, ai_Bauplaetze[ai_NSites].x0);
+          ai_Bauplaetze[ai_NSites].y0 =
+              min(box[i].y, ai_Bauplaetze[ai_NSites].y0);
+          ai_Bauplaetze[ai_NSites].z0 =
+              min(box[i].z, ai_Bauplaetze[ai_NSites].z0);
+          ai_Bauplaetze[ai_NSites].x1 =
+              max(box[i].x, ai_Bauplaetze[ai_NSites].x1);
+          ai_Bauplaetze[ai_NSites].y1 =
+              max(box[i].y, ai_Bauplaetze[ai_NSites].y1);
+          ai_Bauplaetze[ai_NSites].z1 =
+              max(box[i].z, ai_Bauplaetze[ai_NSites].z1);
         }
-        ai_NBauplaetze++;
+        ai_NSites++;
       }
     }
     for (i = 0; i < list.n; i++) {
@@ -3000,7 +3000,7 @@ int init_SetupNewGame(int n) {
   AIBLD *b;
   int *pi;
 
-  if (net_Conn.s == -1) {
+  if (net_Conn_rec.s == -1) {
     t = timeGetTime();
     srand(t);
   }

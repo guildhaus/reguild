@@ -51,7 +51,7 @@ int util_Random(
 extern OPTIONBYTES ai_GfxResolution;
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 
-extern struct D2OBJ *d2_Objs; /* 0xf8f080, d2.h: D2OBJ * */
+extern struct D2OBJ *d2_Objs_ptr; /* 0xf8f080, d2.h: D2OBJ * */
 extern struct D2WIN *
     d2_LastWindowPtr; /* 0x6ed980, d2.h: the window a screen works in (created last) */
 
@@ -88,22 +88,22 @@ typedef struct SAVESLOTVIEW { /* 0x220, one slot of the save / load window */
           req.title the save's title (the header's +0x9c) */
 } SAVESLOTVIEW; /* 0x220 */
 #pragma pack(pop)
-extern D2INPUT d2_Inputs[0x80];         /* 0xfa6020, d2.h */
-extern int d2_FontHeight;               /* 0xf8f084, d2.h */
+extern D2INPUT d2_Inputs_arr[0x80];         /* 0xfa6020, d2.h */
+extern int d2_FontHeight_val;               /* 0xf8f084, d2.h */
 extern struct D2INPUT *d2_FocusedInput; /* 0x6ed9dc, d2.h: D2INPUT * */
 int d2_WinCreateSlider(int x, int y, int pic, char *caption,
-                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs */
+                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs_ptr */
 void d2_SetObjWidth(int obj, short w); /* 0x46c260, d2.h */
 int d2_OpenInput(int x, int y, int w, int h,
                  unsigned char flags); /* 0x46a110 */
 void d2_RemoveObj(int obj);            /* 0x46e710 */
 void d2_SetObjMax(int obj, int v); /* 0x475f40 */
-extern D2WIN d2_Wins[]; /* 0xf8f120, d2.h: D2WIN d2_Wins[0x61] */
+extern D2WIN d2_WinsTbl[]; /* 0xf8f120, d2.h: D2WIN d2_WinsTbl[0x61] */
 int d2_CreateWindow(); /* 0x472390, d2.c; @original why: d2_CreateWindow is a K&R definition, the original's calls push movsx-promoted ints (byte-matched d2_CreateChildWindow) */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-extern short d2_ScreenW; /* 0xfb9072, d2.h */
-extern short d2_ScreenH; /* 0xfb9070, d2.h */
+extern short d2_ScreenWidth; /* 0xfb9072, d2.h */
+extern short d2_ScreenHVar; /* 0xfb9070, d2.h */
 D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                      unsigned int flags); /* 0x4767d0, d2.h */
 void d2_ReleaseFade(D2FADE *f);           /* 0x476860, d2.h */
@@ -128,8 +128,8 @@ typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
 int cm_SendExSysMessage(unsigned char id, void *msg); /* 0x4c4db0, as in cm.h */
 void ai_LeaveGameScreen(void);                        /* 0x5d6fa0, below */
 int ai_HasQuicksavePlayer(void);                       /* 0x5d73e0, below */
-extern unsigned int d3s_TexSize;    /* 0xfb9260, d3s.c */
-extern unsigned int d3s_MaxTexSize; /* 0xfb91dc, d3s.c */
+extern unsigned int d3s_TextureSizeVar;    /* 0xfb9260, d3s.c */
+extern unsigned int d3s_MaxTextureSz; /* 0xfb91dc, d3s.c */
 extern D3SCENE d3_Scenes[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,
@@ -171,7 +171,7 @@ void ai_ApplyGfxOptions(void) {
   lod = 0;
   level = ai_GfxShadowDetail;
   changed = 0;
-  size = d3s_TexSize;
+  size = d3s_TextureSizeVar;
   if (level == 0) {
     changed = 0;
     ch_ShadowEnabled = 1;
@@ -185,12 +185,12 @@ void ai_ApplyGfxOptions(void) {
     size = 0x40;
     changed = 1;
   }
-  if (size != d3s_TexSize) {
+  if (size != d3s_TextureSizeVar) {
     d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3s_ResetShadows);
     d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3s_FreeShadows);
-    d3s_TexSize = size;
-    if (size >= d3s_MaxTexSize)
-      d3s_TexSize = d3s_MaxTexSize;
+    d3s_TextureSizeVar = size;
+    if (size >= d3s_MaxTextureSz)
+      d3s_TextureSizeVar = d3s_MaxTextureSz;
     d3_UpdateAll(0);
   }
   init_SetDetailLevel(ai_MapRefs, 0);
@@ -373,7 +373,7 @@ void ai_OptionsGfxScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == okId) {
@@ -467,7 +467,7 @@ void ai_OptionsSfxScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == okId) {
@@ -599,7 +599,7 @@ void ai_OptionsGameScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
       if (d2_PointerObj == okId) {
@@ -654,14 +654,14 @@ extern int cm_SaveAcks
             save name hash, -1 when empty (message 0x10 fills the first free) */
 
 /* 0x5d6f40, creates one menu button of an options dialog (84 B): a control of the dialog (picture
-   0xbf, the caption texts text1 / text2) at x 0x20 and the row's y, centred (d2_Objs[id].centred,
+   0xbf, the caption texts text1 / text2) at x 0x20 and the row's y, centred (d2_Objs_ptr[id].centred,
    d2_SetObjWidth re-centres it on the 300 width). The twin of main_MenuButton (row stride 0x2b).
    Returns the control id. */
 int ai_MenuButton(int row, char *text, int win) {
   int id;
 
   id = d2_WinCreateSlider(0x20, row * 0x2e + 10, 0xbf, text, win);
-  d2_Objs[id].centred = 1;
+  d2_Objs_ptr[id].centred = 1;
   d2_SetObjWidth(id, 300);
   return id;
 }
@@ -679,23 +679,23 @@ void ai_LeaveGameScreen(void) {
   short w, h;
 
   flags = (sv_FrameMask & ~0x2000) | 0x100000;
-  fade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x1e, 1);
+  fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x1e, 1);
   while ((fade->flags & 4) == 0) {
     sv_RunFrame(0, flags);
   }
-  d2_DirtyRect.right = 0;
-  w = d2_ScreenW;
-  d2_DirtyRect.left = w;
-  d2_DirtyRect.top = 0;
-  h = d2_ScreenH;
-  d2_DirtyRect.bottom = h;
+  d2_rRectDirty.right = 0;
+  w = d2_ScreenWidth;
+  d2_rRectDirty.left = w;
+  d2_rRectDirty.top = 0;
+  h = d2_ScreenHVar;
+  d2_rRectDirty.bottom = h;
   sv_FrameMask = 0x24087;
   sv_DisableVisibleWidgets(1);
   d2_ClearScreen();
   d2_ShowPicture(0x794);
   d2_ReleaseFade(fade);
   sv_SetPanelEnabled(0);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x32, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x32, 10);
 }
 /* 0x5d7080, the black fade out back to the game (222 B), the twin of 0x5d6fa0: d2_StartFade
    (0, 0, width, height, "BLACK", 0x1e, 1) runs until bit 2, pumping sv_RunFrame (0, 0x24087). When the
@@ -708,7 +708,7 @@ void ai_LeaveGameScreen(void) {
 void ai_ResumeGameScreen(void) {
   D2FADE *fade;
 
-  fade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x1e, 1);
+  fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x1e, 1);
   while ((fade->flags & 4) == 0) {
     sv_RunFrame(0, 0x24087);
   }
@@ -718,16 +718,16 @@ void ai_ResumeGameScreen(void) {
     ai_FrameWait = 3;
     return;
   }
-  d2_DirtyRect.right = sv_ViewRectRight;
-  d2_DirtyRect.left = sv_ViewRectLeft;
-  d2_DirtyRect.top = sv_ViewRectTop;
-  d2_DirtyRect.bottom = sv_ViewRectBottom;
+  d2_rRectDirty.right = sv_ViewRectRight;
+  d2_rRectDirty.left = sv_ViewRectLeft;
+  d2_rRectDirty.top = sv_ViewRectTop;
+  d2_rRectDirty.bottom = sv_ViewRectBottom;
   d2_ClearScreen();
   sv_SetPanelEnabled(1);
   sv_RedrawScreen();
   sv_DisableVisibleWidgets(0);
   d2_ReleaseFade(fade);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x32, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x32, 10);
 }
 /* 0x5d7160, the screenshot into the small screen image ai_ScrImage_arr (690 B): locks the screen
    surface (d2_ScreenSurf), samples its pixels (+0x1c, pitch +0x10) into a 0x25800 byte 16-bit buffer
@@ -745,7 +745,7 @@ void ai_Screenshot(void) {
   int i = 0, x, y;
   float yf = 0.0f;
 
-  step = (float)d2_ScreenW * 0.003125f;
+  step = (float)d2_ScreenWidth * 0.003125f;
   if (d2_LockSurface(d2_ScreenSurf) == 0)
     return;
   buf = mem_Alloc(0x25800, "!f3:ScreenShot");
@@ -1020,7 +1020,7 @@ void ai_OptionsMenu(void) {
   pump = sv_RunFrame(ai_OptionsMenu, 0x24087);
   while (pump != 0) {
     d2_MenuNavigate(group);
-    if (dm_L.rup != 0 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 1)
       sv_PopRequest = 1;
     if (dm_L.lclick != 0 && (click = d2_PointerObj) != -1) {
       if (click == id0) {
@@ -1108,24 +1108,24 @@ void ai_CreditsScreen(void) {
   int bar, frames, pump, step;
 
   step = 4;
-  fade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x3c, 1);
+  fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x3c, 1);
   while ((fade->flags & 4) == 0)
     sv_RunFrame(0, 0x24087);
   d2_ReleaseFade(fade);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x3c, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x3c, 10);
   d2_ClearScreen();
   d2_ShowPicture(0x7ad);
-  bar = d2_CreateWindow(100, 0, 600, d2_ScreenH, 0x10);
+  bar = d2_CreateWindow(100, 0, 600, d2_ScreenHVar, 0x10);
   d2_PlaceWindowScaled(bar, 1);
   io_PrintText(TXT_CREDITS);
-  d2_LastWindowPtr->scrollY = -d2_ScreenH;
+  d2_LastWindowPtr->scrollY = -d2_ScreenHVar;
   frames = 0;
   d2_CutsceneActive = 1;
   pump = sv_RunFrame(ai_CreditsScreen, 0x24087);
   while (pump != 0) {
-    if (dm_L.rup != 0 || kb_Last != 0)
+    if (dm_L.rup != 0 || dii_Last != 0)
       sv_PopRequest = 1;
-    d2_LastWindowPtr = &d2_Wins[bar];
+    d2_LastWindowPtr = &d2_WinsTbl[bar];
     if (frames % step == 0)
       d2_LastWindowPtr->scrollY = d2_LastWindowPtr->scrollY + 1;
     frames++;
@@ -1140,10 +1140,10 @@ void ai_CreditsScreen(void) {
       step = 1;
     pump = sv_RunFrame(ai_CreditsScreen, 0x24087);
   }
-  fade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x3c, 1);
+  fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x3c, 1);
   while ((fade->flags & 4) == 0) {
     sv_RunFrame(0, 0x24087);
-    d2_LastWindowPtr = &d2_Wins[bar];
+    d2_LastWindowPtr = &d2_WinsTbl[bar];
     if (frames % step == 0)
       d2_LastWindowPtr->scrollY++;
     if (sv_FramesPerTick >= 80.0f)
@@ -1157,12 +1157,12 @@ void ai_CreditsScreen(void) {
   d2_RemoveWindow(bar);
   d2_ShowPicture(0x797);
   d2_ReleaseFade(fade);
-  d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x3c, 10);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x3c, 10);
   d2_CutsceneActive = 0;
 }
 /* 0x5d7e90, the pause loop (120 B): sets tb_Paused, shows the "Pause" text (sv_SetStatusText) and
    clears ai_GameState; the pump sv_RunFrame (frame flags sv_FrameMask & ~0x2000 | 0x100000) runs
-   while it returns nonzero and the last key (kb_Last) is not '9'. Then the status text is reset
+   while it returns nonzero and the last key (dii_Last) is not '9'. Then the status text is reset
    (ch_EmptyName), tb_Paused cleared and ai_GameState set. */
 
 void ai_PauseGame(void) {
@@ -1174,7 +1174,7 @@ void ai_PauseGame(void) {
   sv_SetStatusText("Pause");
   ai_GameState = 0;
   r = sv_RunFrame(0, flags);
-  while (r != 0 && kb_Last != '9')
+  while (r != 0 && dii_Last != '9')
     r = sv_RunFrame(0, flags);
   sv_SetStatusText(ch_EmptyName);
   tb_Paused = 0;
@@ -1209,19 +1209,19 @@ void ai_MessageFilterScreen(void) {
   do {
     id = d2_WinOpenPic(8, i * 0x1c + 10, i + 0x605, d2_LastWindow);
     rows[i] = id;
-    d2_Objs[id].checkable = 1;
-    d2_Objs[id].interactive = 1;
+    d2_Objs_ptr[id].checkable = 1;
+    d2_Objs_ptr[id].interactive = 1;
     d2_SetObjFont(id, 0x55);
     d2_SetCaption(id, txt_Ptrs[TXT_OPTIONEN_MESSAGE_FILTER_BEZEICHNUNG + i]);
-    d2_Objs[id].picW = 0x78;
-    d2_Objs[id].captionX = 0x1e;
-    d2_Objs[id].captionY = 3;
+    d2_Objs_ptr[id].picW = 0x78;
+    d2_Objs_ptr[id].captionX = 0x1e;
+    d2_Objs_ptr[id].captionY = 3;
     d2_SetObjValue(id, he_IsMessageKindFiltered(i + 0x605) == 0);
     i++;
   } while (i < 9);
   pump = sv_RunFrame(ai_MessageFilterScreen, 0x677c7);
   while (pump != 0) {
-    if (dm_L.rup != 0 || kb_Last == 1) {
+    if (dm_L.rup != 0 || dii_Last == 1) {
       sv_PopRequest = 1;
       i = 0;
       do {

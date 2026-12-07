@@ -22,7 +22,7 @@ typedef struct TSCACHE { /* 0x14 bytes, ts_CacheSize of them at ts_Cache */
 } TSCACHE;
 
 /* One texture slot. */
-typedef struct TSTEXTURE { /* 0x80 bytes, d3_TexCount of them at d3_Textures */
+typedef struct TSTEXTURE { /* 0x80 bytes, d3_TexCount of them at tst_Textures */
   char name[0x40];
   int refs;              /* 0x40, 0 = free slot */
   unsigned char *data;   /* 0x44, 8-bit pixels (software renderer) */
@@ -45,7 +45,7 @@ typedef struct TSTEXTURE { /* 0x80 bytes, d3_TexCount of them at d3_Textures */
     struct {
       unsigned char wrap
           : 1; /* tex_Load opts bit 0: the triangles wrap their uv (D3VERTEX.wrap) */
-      unsigned char alias : 1;   /* shares the surfaces of d3_Textures[mask] */
+      unsigned char alias : 1;   /* shares the surfaces of tst_Textures[mask] */
       unsigned char hicolor : 1; /* 16-bit surface (d3_TexFormat16) */
       unsigned char nomip : 1;   /* name contains "_NM": no mipmaps */
       unsigned char nocull
@@ -63,7 +63,7 @@ typedef struct TSTEXTURE { /* 0x80 bytes, d3_TexCount of them at d3_Textures */
   };
   unsigned char f69
       : 5; /* 0x69, the u scroll: index into ts_ScrollV (d3_DrawSortedD3D) */
-  unsigned char f6a : 5; /* 0x6a, the v scroll: index into ts_ScrollU */
+  unsigned char f6a : 5; /* 0x6a, the v scroll: index into ts_ScrollUTbl */
   unsigned char pad6b;
   TSFLAGS flags; /* 0x6c, the flags tex_Load was called with */
   union {        /* 0x70 */
@@ -102,7 +102,7 @@ typedef struct TSTEXTURE { /* 0x80 bytes, d3_TexCount of them at d3_Textures */
 }
 /* clang-format on */
 
-typedef struct TSHICOL { /* 0x308 bytes, ts_HiColCount of them at ts_HiCol */
+typedef struct TSHICOL { /* 0x308 bytes, ts_HiColCount of them at ts_HighColour */
   unsigned short
       *tab; /* 0x8200 bytes: 64 shades of 256 colours, then the 256 colours */
   unsigned char rgb[0x100][3]; /* 0x004 */

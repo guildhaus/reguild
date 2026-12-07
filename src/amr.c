@@ -34,8 +34,8 @@
 #include "mission.h"
 AICHAR ai_DuelOpponent = {0}; /* 0x6f0478 */
 extern char ai_aDataPathname[608];
-char ai_ActionIniPath[260]; /* 0xf83da0, the ini file of the actions */
-int ai_EvalDepth;           /* 0xf83ea4, the depth of the evaluation stack */
+char ai_ActionIniPathTbl[260]; /* 0xf83da0, the ini file of the actions */
+int ai_EvaluationDepth;           /* 0xf83ea4, the depth of the evaluation stack */
 AIACT ai_Actions
     [0x49]; /* 0xf83ec0, the registered actions (0x49 of them: the init clears 0x49 * 0x94 bytes) */
 int ai_EvalStack
@@ -1104,9 +1104,9 @@ int ai_LoadActionTable(void) {
     void *f;
 
     hdr[1] = 0x49;
-    GetModuleFileNameA(main_pInstance, ai_ActionIniPath, 0x104);
-    strrchr(ai_ActionIniPath, 0x5c)[1] = 0;
-    strcat(ai_ActionIniPath, "ai_method_addon.ini");
+    GetModuleFileNameA(main_pInstance, ai_ActionIniPathTbl, 0x104);
+    strrchr(ai_ActionIniPathTbl, 0x5c)[1] = 0;
+    strcat(ai_ActionIniPathTbl, "ai_method_addon.ini");
     if (ai_RegisterBaseActions(ai_WriteActionTable) == 0)
       return 0;
     if (ai_RegisterGraveActions(ai_WriteActionTable) == 0)
@@ -1206,11 +1206,11 @@ int am_RegisterMethod(AIACT *a, int ini) {
       for (i = 0; i < 4; i++) {
         sprintf(key, "ShortDesire%li", i + 1);
         if (GetPrivateProfileStringA(act->name, key, "", val, 0x80,
-                                     ai_ActionIniPath) != 0) {
+                                     ai_ActionIniPathTbl) != 0) {
           act->w1[i].k = (unsigned char)ai_GetDesireByName(val);
           sprintf(key, "ShortChange%li", i + 1);
           GetPrivateProfileStringA(act->name, key, "", val, 0x80,
-                                   ai_ActionIniPath);
+                                   ai_ActionIniPathTbl);
           act->w1[i].w = (float)atof(val);
         } else {
           act->w1[i].k = 0xff;
@@ -1218,11 +1218,11 @@ int am_RegisterMethod(AIACT *a, int ini) {
         }
         sprintf(key, "LongDesire%li", i + 1);
         if (GetPrivateProfileStringA(act->name, key, "", val, 0x80,
-                                     ai_ActionIniPath) != 0) {
+                                     ai_ActionIniPathTbl) != 0) {
           act->w2[i].k = (unsigned char)ai_GetDesireByName(val);
           sprintf(key, "LongChange%li", i + 1);
           GetPrivateProfileStringA(act->name, key, "", val, 0x80,
-                                   ai_ActionIniPath);
+                                   ai_ActionIniPathTbl);
           act->w2[i].w = (float)atof(val);
         } else {
           act->w2[i].k = 0xff;
@@ -1260,18 +1260,18 @@ int am_RegisterMethod(AIACT *a, int ini) {
 /* 0x495770, pushes an action onto the evaluation stack */
 
 void ai_PushAction(int k) {
-  ai_EvalStack[ai_EvalDepth] = k;
-  ai_EvalDepth++;
+  ai_EvalStack[ai_EvaluationDepth] = k;
+  ai_EvaluationDepth++;
 }
 /* 0x495790, pops the evaluation stack */
 
-void ai_PopAction(void) { ai_EvalDepth--; }
+void ai_PopAction(void) { ai_EvaluationDepth--; }
 /* 0x4957a0, whether an action is on the evaluation stack */
 
 int ai_ActionOnStack(int k) {
   int i;
 
-  for (i = 0; i < ai_EvalDepth; i++) {
+  for (i = 0; i < ai_EvaluationDepth; i++) {
     if (ai_EvalStack[i] == k)
       return 1;
   }

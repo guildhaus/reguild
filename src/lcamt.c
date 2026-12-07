@@ -41,8 +41,8 @@ extern float gm_DayStartHours[];
 extern float gm_DayEndHours[];
 #include "d2_types.h"
 
-extern D2VIEW d2_Views[];
-extern D2WIN d2_Wins[];
+extern D2VIEW d2_Views_jzo5[];
+extern D2WIN d2_WinsTbl[];
 
 extern int di_MaxX;
 extern int di_MinX;
@@ -356,13 +356,13 @@ void ai_CentredText(char *text, int x, int y, int w, int font) {
   int ctrl;
 
   d2_SetFont(font);
-  if (d2_Wins[d2_LastWindow].surf2 != 0) {
+  if (d2_WinsTbl[d2_LastWindow].surf2 != 0) {
     d2_DrawTextBox(x - w / 2, y, w, 0x140, 0, text, 8);
     d2_FillPaintbox(d2_TextLeft, d2_TextTop, d2_TextDrawnW, d2_TextDrawnH);
   }
   ctrl = d2_CreateWinText(x - w / 2, y, text, d2_LastWindow);
-  d2_Objs[ctrl].centred = 1;
-  d2_Objs[ctrl].w = w;
+  d2_Objs_ptr[ctrl].centred = 1;
+  d2_Objs_ptr[ctrl].w = w;
   d2_SetObjFont(ctrl, font);
 }
 /* 0x5bd190, a right-aligned text control of width w in the current window (96 B): creates it at x - w
@@ -372,8 +372,8 @@ void ai_RightAlignedText(char *text, int x, int y, int w, int font) {
   int ctrl;
 
   ctrl = d2_CreateWinText(x - w, y, text, d2_LastWindow);
-  d2_Objs[ctrl].rightAligned = 1;
-  d2_Objs[ctrl].w = w;
+  d2_Objs_ptr[ctrl].rightAligned = 1;
+  d2_Objs_ptr[ctrl].w = w;
   d2_SetObjFont(ctrl, font);
 }
 /* 0x5bd1f0, a left-aligned text control of width w at x, y in the current window (96 B): creates it
@@ -383,8 +383,8 @@ void ai_LeftAlignedText(char *text, int x, int y, int w, int font) {
   int ctrl;
 
   ctrl = d2_CreateWinText(x, y, text, d2_LastWindow);
-  d2_Objs[ctrl].rightAligned = 0;
-  d2_Objs[ctrl].w = w;
+  d2_Objs_ptr[ctrl].rightAligned = 0;
+  d2_Objs_ptr[ctrl].w = w;
   d2_SetObjFont(ctrl, font);
 }
 
@@ -439,8 +439,8 @@ int ai_ShowLoanRows(AICHAR *ch, int max, CREDITLISTROW *rows, int win,
         d2_CreateChildWindow((d2_LastWindowPtr->w - w) >> 1, i * 0x80 + 4, w,
                              0x72, 0x10, d2_LastWindow);
     rows[i].loan = loans[i];
-    d2_Wins[rows[i].child].font = 0x56;
-    d2_Wins[rows[i].child].ml = 0x10;
+    d2_WinsTbl[rows[i].child].font = 0x56;
+    d2_WinsTbl[rows[i].child].ml = 0x10;
     bank = (int)gm_FindBuildingById(rows[i].loan->bldId);
     if (bank != 0)
       io_PrintText(TXT_GELDINFO_KREDITE, bank, rows[i].loan->loanAmount,
@@ -480,9 +480,9 @@ int ai_ShowBuildingRows(AICHAR *ch, int max, int *ctrls) {
       txt_Format(text, (intptr_t)"%T", value);
       d2_CreateWinText(0x80, y + 0x1b, text, d2_LastWindow);
       if (filled == 1 && n < max) {
-        d2_Objs[pic].interactive = 1;
-        d2_Objs[pic].style = 3;
-        d2_Objs[pic].user = bld;
+        d2_Objs_ptr[pic].interactive = 1;
+        d2_Objs_ptr[pic].style = 3;
+        d2_Objs_ptr[pic].user = bld;
         ctrls[n] = pic;
       }
       n++;
@@ -628,15 +628,15 @@ int ai_ShowAmountRows(int win, int kind, AMOUNTCFG *filter, int n,
         d2_SetObjValue(row->ctl[1], 0, 100,
                        (int)gm_Liking(viewer->id, row->rec->id, 1));
       d2_SetObjEnabled(row->ctl[1], 1);
-      d2_Objs[row->ctl[1]].interactive = 1;
+      d2_Objs_ptr[row->ctl[1]].interactive = 1;
     }
     if (viewer != 0 && viewer->kind == 6 && row->rec->partner == viewer->netId)
       d2_WinOpenPic(d2_Pics[0x5da].w + left, y, 0x6d3, d2_LastWindow);
     if (filter == 0 ||
         ai_PassesPartnerFilter(ai_PlayerId, row->rec->id, filter, 0) != 0) {
-      d2_Objs[row->ctl[0]].interactive = 1;
-      d2_Objs[row->ctl[0]].style = 3;
-      d2_Objs[row->ctl[0]].user = row->rec;
+      d2_Objs_ptr[row->ctl[0]].interactive = 1;
+      d2_Objs_ptr[row->ctl[0]].style = 3;
+      d2_Objs_ptr[row->ctl[0]].user = row->rec;
     }
   }
   return 0;
@@ -760,23 +760,23 @@ int ai_ShowOfficeRows(int win, int kind, AMOUNTCFG *filter, int n,
           d2_SetObjValue(rows[i].ctl[1], 0, 100,
                          (int)gm_Liking(viewer->id, rows[i].rec->id, 1));
         d2_SetObjEnabled(rows[i].ctl[1], 1);
-        d2_Objs[rows[i].ctl[1]].interactive = 1;
+        d2_Objs_ptr[rows[i].ctl[1]].interactive = 1;
       }
       if (viewer != 0 && viewer->kind == 6 &&
           rows[i].rec->partner == viewer->netId)
         d2_WinOpenPic(d2_Pics[0x5da].w + left, y, 0x6d3, d2_LastWindow);
       if (filter == 0 || ai_PassesPartnerFilter(ai_PlayerId, rows[i].rec->id,
                                                 filter, 0) != 0) {
-        d2_Objs[rows[i].ctl[0]].interactive = 1;
-        d2_Objs[rows[i].ctl[0]].style = 3;
-        d2_Objs[rows[i].ctl[0]].user = rows[i].rec;
+        d2_Objs_ptr[rows[i].ctl[0]].interactive = 1;
+        d2_Objs_ptr[rows[i].ctl[0]].style = 3;
+        d2_Objs_ptr[rows[i].ctl[0]].user = rows[i].rec;
       }
     } else {
       d2_WinOpenPic(x - d2_Pics[0x4fb].w / 2 - 3, y + 1, 0x4fb, d2_LastWindow);
       txt_Format(text, (intptr_t)"%s", rows[i].office + TXT_AEMTER_MAENNLICH);
       ai_CentredText(text, x, rows[i].y, 0xca, 0x56);
-      d2_Objs[rows[i].ctl[0]].interactive = 1;
-      d2_Objs[rows[i].ctl[0]].user = 0;
+      d2_Objs_ptr[rows[i].ctl[0]].interactive = 1;
+      d2_Objs_ptr[rows[i].ctl[0]].user = 0;
       d2_SetObjEnabled(rows[i].ctl[0], 0);
     }
   }
@@ -893,9 +893,9 @@ int ai_AmountRow(int x, int y, int win, int font, LCAMOUNTROW *row,
       d2_SetObjEnabled(row->ctl[1], 0);
     }
     if (row->pickable != 0) {
-      d2_Objs[row->ctl[0]].interactive = 1;
-      d2_Objs[row->ctl[0]].style = 3;
-      d2_Objs[row->ctl[0]].user = row->rec;
+      d2_Objs_ptr[row->ctl[0]].interactive = 1;
+      d2_Objs_ptr[row->ctl[0]].style = 3;
+      d2_Objs_ptr[row->ctl[0]].user = row->rec;
     }
     if (row->rec->kind == 5 || row->rec->kind == 6 || row->rec->kind == 7)
       d2_WinOpenPic(x - 0x20, frameY, row->rec->ref54, d2_LastWindow);
@@ -943,9 +943,9 @@ int ai_DrawAmountRow(int x, int y, int win, LCAMOUNTROW *row) {
     if (row->rec->partner == ai_Chars[ai_PlayerId].netId)
       d2_WinOpenPic(d2_Pics[0x5da].w + x, y, 0x6d3, d2_LastWindow);
     if (row->pickable != 0) {
-      d2_Objs[row->ctl[0]].interactive = 1;
-      d2_Objs[row->ctl[0]].style = 3;
-      d2_Objs[row->ctl[0]].user = row->rec;
+      d2_Objs_ptr[row->ctl[0]].interactive = 1;
+      d2_Objs_ptr[row->ctl[0]].style = 3;
+      d2_Objs_ptr[row->ctl[0]].user = row->rec;
     }
     if (row->rec->kind == 5 || row->rec->kind == 6 || row->rec->kind == 7)
       d2_WinOpenPic(x - 0x20, y, row->rec->ref54, d2_LastWindow);
@@ -1732,11 +1732,11 @@ int ai_AmountPageSwitch(int view, int page, int scrollPage) {
   int win;
 
   d2_SetForm(view, page);
-  saved = d2_Wins[d2_LastWindow].scrollY;
+  saved = d2_WinsTbl[d2_LastWindow].scrollY;
   io_PrintText((intptr_t)"$C");
   d2_RemoveWindowObjects(d2_LastWindow, 1);
   if (scrollPage != -1) {
-    d2_Wins[d2_LastWindow].scrollY = 0;
+    d2_WinsTbl[d2_LastWindow].scrollY = 0;
     win = d2_LastWindow;
     d2_SetForm(view, scrollPage);
     io_PrintText((intptr_t)"$C");
@@ -1771,7 +1771,7 @@ int ai_ShowFamilyTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_FAMILY_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
@@ -1782,8 +1782,8 @@ int ai_ShowFamilyTab(int view, int page, int scrollPage, unsigned int n,
                         0x14a, y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c00b0, the rows of the special-amount window's friends tab (tab 1, 259 B): with n rows, switches to the page
@@ -1801,17 +1801,17 @@ int ai_ShowFriendsTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_FRIENDS_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
-    rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
+    rows[i].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
     rows[i].y = y;
     ai_AmountRow(rows[i].x, y, d2_LastWindow, 0x56, &rows[i], 1);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c01c0, the rows of the special-amount window's enemies tab (tab 2, 259 B): with n rows, switches to the page
@@ -1829,18 +1829,18 @@ int ai_ShowEnemiesTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_OPONNENTS_HEAD], half, 8, half * 2,
                  0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
-    rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
+    rows[i].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
     rows[i].y = y;
     ai_AmountRow(rows[i].x, y, d2_LastWindow, 0x56, &rows[i], 1);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c02d0, the rows of the special-amount window's lovers tab (tab 3, 259 B): with n rows, switches to the page
@@ -1858,18 +1858,18 @@ int ai_ShowLoversTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_GELIEBTE_HEAD], half, 8, half * 2,
                  0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
-    rows[i].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
+    rows[i].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
     rows[i].y = y;
     ai_AmountRow(rows[i].x, y, d2_LastWindow, 0x56, &rows[i], 1);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c03e0, the rows of the special-amount window's wedding tab (tab 4, 367 B): with n rows, switches to the page
@@ -1890,7 +1890,7 @@ int ai_ShowWeddingTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   txt_Format(name, (intptr_t)"%1N3", rows[0].rec->id);
   ai_CentredText(name, half, 8, half * 2, 0x55);
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_COURT_HEAD], half, 0x20, half * 2,
@@ -1906,8 +1906,8 @@ int ai_ShowWeddingTab(int view, int page, int scrollPage, unsigned int n,
                         0x14a, y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c0550, the rows of the special-amount window's quarrel tab (tab 5, 249 B): with n rows, switches to the page
@@ -1926,7 +1926,7 @@ int ai_ShowQuarrelTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_DUELL_HEAD], half, 8, half * 2, 0x55);
   for (i = 0; i < n; i++) {
     y = 0x28 + i * 0x70;
@@ -1937,8 +1937,8 @@ int ai_ShowQuarrelTab(int view, int page, int scrollPage, unsigned int n,
                         y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c0650, the rows of the special-amount window's candidacy tab (tab 6, 312 B): with n rows, switches to the page
@@ -1958,7 +1958,7 @@ int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   txt_Format(caption, TXT_PLAYERSET_AMT1_HEAD,
              rows[0].x34 + TXT_AEMTER_MAENNLICH);
   ai_CentredText(caption, half, 8, half * 2, 0x55);
@@ -1971,8 +1971,8 @@ int ai_ShowCandidacyTab(int view, int page, int scrollPage, unsigned int n,
                         y + 0x1e, 0xc8, 0x55);
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 /* 0x5c0790, the rows of the special-amount window's office tab (tab 7, 277 B): with n rows, switches to the page
@@ -1993,7 +1993,7 @@ int ai_ShowOfficeTab(int view, int page, int scrollPage, unsigned int n,
   if (n == 0)
     return 0;
   saved = ai_AmountPageSwitch(view, page, scrollPage);
-  half = d2_Wins[d2_LastWindow].w / 2;
+  half = d2_WinsTbl[d2_LastWindow].w / 2;
   ai_CentredText(txt_Ptrs[TXT_PLAYERSET_AMT2_HEAD], half, 8, half * 2, 0x55);
   y = 0x28;
   office =
@@ -2011,8 +2011,8 @@ int ai_ShowOfficeTab(int view, int page, int scrollPage, unsigned int n,
     y += 0x70;
   }
   ai_EnableAmountRows(n, rows);
-  d2_Wins[d2_LastWindow].scrollY = saved;
-  d2_Wins[d2_LastWindow].visible = 0x70;
+  d2_WinsTbl[d2_LastWindow].scrollY = saved;
+  d2_WinsTbl[d2_LastWindow].visible = 0x70;
   return 1;
 }
 typedef struct
@@ -2118,13 +2118,13 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)caption);
   d2_SetForm(win, 4);
-  y = d2_Wins[d2_LastWindow].h - 0x107;
+  y = d2_WinsTbl[d2_LastWindow].h - 0x107;
   step = y / 7;
   rest = y % 7;
   y = 0;
   for (i = 0; i < 8; i++, y += step + (--rest >= 0) + 0x21) {
     ai_AmountTabs[i].control = d2_WinCreateSlider(
-        (d2_Wins[d2_LastWindow].w - 0xb9) / 2, y, 0xbf,
+        (d2_WinsTbl[d2_LastWindow].w - 0xb9) / 2, y, 0xbf,
         txt_Ptrs[TXT_PLAYERSET_CLASS + ai_AmountTabs[i].id], d2_LastWindow);
     d2_SetObjWidth(ai_AmountTabs[i].control, 0xb9);
   }
@@ -2159,7 +2159,7 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
       }
       for (i = 0; i < 8; i++) {
         d2_SetObjEnabled(ai_AmountTabs[i].control, ai_AmountTabs[i].count > 0);
-        d2_Objs[ai_AmountTabs[i].control].checked = i == ai_AmountTab;
+        d2_Objs_ptr[ai_AmountTabs[i].control].checked = i == ai_AmountTab;
       }
       if (ai_AmountTab < 8) {
         ai_AmountTabs[ai_AmountTab].count = ai_AmountTabs[ai_AmountTab].fill(
@@ -2180,9 +2180,9 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
       ai_AmountTabs[hit].count =
           ai_AmountTabs[hit].fill(&ai_Chars[ai_PlayerId], 0, 0, filter);
       if (ai_AmountTabs[hit].count != 0) {
-        d2_Objs[ai_AmountTabs[ai_AmountTab].control].checked = 0;
+        d2_Objs_ptr[ai_AmountTabs[ai_AmountTab].control].checked = 0;
         ai_AmountTab = hit;
-        d2_Objs[ai_AmountTabs[hit].control].checked = 1;
+        d2_Objs_ptr[ai_AmountTabs[hit].control].checked = 1;
         ai_AmountTabs[ai_AmountTab].count = ai_AmountTabs[ai_AmountTab].fill(
             &ai_Chars[ai_PlayerId], 16, rows, filter);
         ai_AmountTabs[ai_AmountTab].show(
@@ -2240,7 +2240,7 @@ struct AICHAR *ai_SpecialAmountWindow(AMOUNTCFG *filter, char *caption, int tab,
           }
         }
       }
-    } else if (refresh <= d3_Time && d2_Wins[page].scrollRemY == 0) {
+    } else if (refresh <= d3_Time && d2_WinsTbl[page].scrollRemY == 0) {
       state = 3;
       refresh = d3_Time + 0xd8;
     }
@@ -2299,23 +2299,23 @@ struct AICHAR *ai_AmountMenu(AMOUNTCFG *cfg, char *caption, char *prompt,
   btn[8] = d2_WinOpenPic(0x1d9, 0x3c, 0x58e, d2_LastWindow);
   for (i = 0; i < 9; i++) {
     if (i != 1 || cfg->lockSecond == 0) {
-      d2_Objs[btn[i]].interactive = 1;
-      d2_Objs[btn[i]].style = 3;
+      d2_Objs_ptr[btn[i]].interactive = 1;
+      d2_Objs_ptr[btn[i]].style = 3;
     }
-    d2_Objs[btn[i]].font = 0x55;
+    d2_Objs_ptr[btn[i]].font = 0x55;
     ai_CentredText(txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + order[i]],
-                   d2_Objs[btn[i]].x - d2_LastWindowPtr->x + 0x20,
-                   d2_Objs[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
+                   d2_Objs_ptr[btn[i]].x - d2_LastWindowPtr->x + 0x20,
+                   d2_Objs_ptr[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
   }
   d2_SetPointerSprite(0, 0);
   d2_ClickedId = -1;
   do {
     if (amt_HasColumn7Holder() == 0) {
-      d2_Objs[btn[8]].interactive = 0;
-      d2_Objs[btn[8]].style = 0;
+      d2_Objs_ptr[btn[8]].interactive = 0;
+      d2_Objs_ptr[btn[8]].style = 0;
     } else {
-      d2_Objs[btn[8]].interactive = 1;
-      d2_Objs[btn[8]].style = 3;
+      d2_Objs_ptr[btn[8]].interactive = 1;
+      d2_Objs_ptr[btn[8]].style = 3;
     }
     r = 0;
     if (dm_L.rup != 0) {
@@ -2584,13 +2584,13 @@ void ai_AmountKindMenu(void (*pick)(int kind), char *caption, int withKind8) {
   btn[6] = d2_WinOpenPic(0x1d9, 0x125, 0x58b, d2_LastWindow);
   for (i = 0; i < 7; i++) {
     if (i != 0 || withKind8 != 0) {
-      d2_Objs[btn[i]].interactive = 1;
-      d2_Objs[btn[i]].style = 3;
+      d2_Objs_ptr[btn[i]].interactive = 1;
+      d2_Objs_ptr[btn[i]].style = 3;
     }
-    d2_Objs[btn[i]].font = 0x55;
+    d2_Objs_ptr[btn[i]].font = 0x55;
     ai_CentredText(txt_Ptrs[TXT_KAMMER_NAME_NOMINATIV + order[i]],
-                   d2_Objs[btn[i]].x - d2_LastWindowPtr->x + 0x20,
-                   d2_Objs[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
+                   d2_Objs_ptr[btn[i]].x - d2_LastWindowPtr->x + 0x20,
+                   d2_Objs_ptr[btn[i]].y - d2_LastWindowPtr->y - 0x19, 200, 0x55);
   }
   d2_SetPointerSprite(0, 0);
   d2_ClickedId = -1;
@@ -3074,11 +3074,11 @@ void ai_ShowSettingGoods(int win, G8SLOT *slots, int *sliders, int *locks) {
   for (i = 0; i < 7; i++) {
     if (slots[i].good != 0) {
       pic = d2_WinOpenPic(0xf, i * 0x30, slots[i].good + 0xdf, d2_LastWindow);
-      d2_Objs[pic].style = 3;
-      d2_Objs[pic].user = &ai_Goods[slots[i].good];
+      d2_Objs_ptr[pic].style = 3;
+      d2_Objs_ptr[pic].user = &ai_Goods[slots[i].good];
       d2_SetObjEnabled(pic, 1);
-      d2_Objs[pic].interactive = 1;
-      d2_Objs[pic].checked = slots[i].lock == 0;
+      d2_Objs_ptr[pic].interactive = 1;
+      d2_Objs_ptr[pic].checked = slots[i].lock == 0;
       locks[i] = pic;
       sliders[i] =
           d2_WinOpenSlider(100, i * 0x30 + 0xc, 200, 0, 0x64, 0x7b, 0x802, d2_LastWindow);
@@ -3173,7 +3173,7 @@ void ai_MasterLetterSettings(AIBLD *bld, AICHAR *ch) {
       for (i = 0; i < 7; i++) {
         if (d2_PointerObj == locks[i]) {
           slots[i].lock = slots[i].lock == 0;
-          d2_Objs[locks[i]].checked = slots[i].lock == 0;
+          d2_Objs_ptr[locks[i]].checked = slots[i].lock == 0;
           d2_SetObjEnabled(sliders[i], slots[i].lock == 0);
         }
       }
@@ -3740,17 +3740,17 @@ AICHAR *ai_PickBuildingChar(AIBLD *bld, AMOUNTCFG *cfg, char *caption,
             label = d2_CreateWinText(0x96 - (0xa0 - w) / 2, h + y - 0x46, text,
                                      d2_LastWindow);
             rows[i].name = label;
-            d2_Objs[label].centred = 1;
-            d2_Objs[label].w = 0xa0;
+            d2_Objs_ptr[label].centred = 1;
+            d2_Objs_ptr[label].w = 0xa0;
             d2_SetObjFont(label, 0x56);
-            d2_Objs[rows[i].icon].interactive = usable;
-            d2_Objs[rows[i].icon].greyed = usable == 0;
+            d2_Objs_ptr[rows[i].icon].interactive = usable;
+            d2_Objs_ptr[rows[i].icon].greyed = usable == 0;
             bar = d2_WinOpenSlider(0x8c, h + y + 4, 0x40, 0, 100, 0x75, 0x442,
                                    d2_LastWindow);
             rows[i].bar = bar;
             d2_SetObjValue(bar, 0, 100, liking);
             d2_SetObjEnabled(bar, 0);
-            d2_MoveObj(d2_LastWindowPtr->x - (d2_Objs[bar].w - w) / 2 + 0x96,
+            d2_MoveObj(d2_LastWindowPtr->x - (d2_Objs_ptr[bar].w - w) / 2 + 0x96,
                        d2_LastWindowPtr->y + h + y + 4, bar);
             step = 0x5a;
           } else {
@@ -3886,7 +3886,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
   d2_SetForm(win, 1);
   draw = 1;
   d2_ClickedId = -1;
-  width = d2_Wins[d2_LastWindow].w;
+  width = d2_WinsTbl[d2_LastWindow].w;
   do {
     if (draw) {
       k = 0;
@@ -3947,8 +3947,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       if (parents[0].id != 0xffff) {
         d2_WinOpenPic(half - w - 0x58, 12, ai_Chars[parents[0].id].picture,
                       d2_LastWindow);
-        d2_Objs[parents[0].ctrl].style = 3;
-        d2_Objs[parents[0].ctrl].user = &ai_Chars[parents[0].id];
+        d2_Objs_ptr[parents[0].ctrl].style = 3;
+        d2_Objs_ptr[parents[0].ctrl].user = &ai_Chars[parents[0].id];
       } else {
         d2_WinOpenPic(half - w - 0x58, 12, 0x4fb, d2_LastWindow);
         parents[0].ctrl = -1;
@@ -3959,8 +3959,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       if (parents[1].id != 0xffff) {
         d2_WinOpenPic(half + 0x5c, 12, ai_Chars[parents[1].id].picture,
                       d2_LastWindow);
-        d2_Objs[parents[1].ctrl].style = 3;
-        d2_Objs[parents[1].ctrl].user = &ai_Chars[parents[1].id];
+        d2_Objs_ptr[parents[1].ctrl].style = 3;
+        d2_Objs_ptr[parents[1].ctrl].user = &ai_Chars[parents[1].id];
       } else {
         d2_WinOpenPic(half + 0x5c, 12, 0x4fb, d2_LastWindow);
         parents[1].ctrl = -1;
@@ -3975,8 +3975,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
         if (row[2].id != 0xffff) {
           d2_WinOpenPic(half - w - 0xe, 0x98, ai_Chars[row[2].id].picture,
                         d2_LastWindow);
-          d2_Objs[row[2].ctrl].style = 3;
-          d2_Objs[row[2].ctrl].user = &ai_Chars[row[2].id];
+          d2_Objs_ptr[row[2].ctrl].style = 3;
+          d2_Objs_ptr[row[2].ctrl].user = &ai_Chars[row[2].id];
         } else {
           d2_WinOpenPic(half - w - 0xe, 0x98, 0x4fb, d2_LastWindow);
           row[2].ctrl = -1;
@@ -3987,8 +3987,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
         if (row[3].id != 0xffff) {
           d2_WinOpenPic(half + 0x12, 0x98, ai_Chars[row[3].id].picture,
                         d2_LastWindow);
-          d2_Objs[row[3].ctrl].style = 3;
-          d2_Objs[row[3].ctrl].user = &ai_Chars[row[3].id];
+          d2_Objs_ptr[row[3].ctrl].style = 3;
+          d2_Objs_ptr[row[3].ctrl].user = &ai_Chars[row[3].id];
         } else {
           d2_WinOpenPic(half + 0x12, 0x98, 0x4fb, d2_LastWindow);
           row[3].ctrl = -1;
@@ -4000,8 +4000,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
         if (row[2].id != 0xffff) {
           d2_WinOpenPic(half - w / 2 + 2, 0x98, ai_Chars[row[2].id].picture,
                         d2_LastWindow);
-          d2_Objs[row[2].ctrl].style = 3;
-          d2_Objs[row[2].ctrl].user = &ai_Chars[row[2].id];
+          d2_Objs_ptr[row[2].ctrl].style = 3;
+          d2_Objs_ptr[row[2].ctrl].user = &ai_Chars[row[2].id];
         } else {
           d2_WinOpenPic(half - w / 2 + 2, 0x98, 0x4fb, d2_LastWindow);
           row[2].ctrl = -1;
@@ -4021,8 +4021,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
           row[i].y = 0x96;
           d2_WinOpenPic(t + 2, row[i].y + 2, ai_Chars[row[i].id].picture,
                         d2_LastWindow);
-          d2_Objs[row[i].ctrl].style = 3;
-          d2_Objs[row[i].ctrl].user = &ai_Chars[row[i].id];
+          d2_Objs_ptr[row[i].ctrl].style = 3;
+          d2_Objs_ptr[row[i].ctrl].user = &ai_Chars[row[i].id];
         }
         siblingX[0] = width / 5 - w - 0x10;
         siblingX[1] = width * 4 / 5 + 0x10;
@@ -4036,8 +4036,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
           d2_WinOpenPic(siblingX[i - 4] + 2, row[i].y + 2,
                         ai_Chars[row[i].id].picture,
                         d2_LastWindow);
-          d2_Objs[row[i].ctrl].style = 3;
-          d2_Objs[row[i].ctrl].user = &ai_Chars[row[i].id];
+          d2_Objs_ptr[row[i].ctrl].style = 3;
+          d2_Objs_ptr[row[i].ctrl].user = &ai_Chars[row[i].id];
         }
       }
 
@@ -4082,8 +4082,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
             children[i].y = 0x122;
             d2_WinOpenPic(t + 2, children[i].y + 2, ai_Chars[children[i].id].picture,
                           d2_LastWindow);
-            d2_Objs[children[i].ctrl].style = 3;
-            d2_Objs[children[i].ctrl].user = &ai_Chars[children[i].id];
+            d2_Objs_ptr[children[i].ctrl].style = 3;
+            d2_Objs_ptr[children[i].ctrl].user = &ai_Chars[children[i].id];
           }
         } else {
           evenX[0] = half - w - 0x14;
@@ -4099,8 +4099,8 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
             children[i].y = 0x122;
             d2_WinOpenPic(t + 2, children[i].y + 2, ai_Chars[children[i].id].picture,
                           d2_LastWindow);
-            d2_Objs[children[i].ctrl].style = 3;
-            d2_Objs[children[i].ctrl].user = &ai_Chars[children[i].id];
+            d2_Objs_ptr[children[i].ctrl].style = 3;
+            d2_Objs_ptr[children[i].ctrl].user = &ai_Chars[children[i].id];
           }
         }
       }
@@ -4142,7 +4142,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       /* the names, the clickable boxes and the mark of the character itself */
       for (i = 0; i < 6; i++) {
         if (row[i].id != 0xffff) {
-          d2_Objs[row[i].ctrl].interactive =
+          d2_Objs_ptr[row[i].ctrl].interactive =
               (flags & 1) && (flags & 0xc) == 0 || (flags & 0x10) ? 1 : 0;
           txt_Format(rowText, (intptr_t)"%1N7", row[i].id);
           ai_CentredText(rowText, row[i].x, row[i].y + h + 3, 0x50, 0x56);
@@ -4153,7 +4153,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       }
       for (i = 0; i < 2; i++) {
         if (parents[i].id != 0xffff) {
-          d2_Objs[parents[i].ctrl].interactive =
+          d2_Objs_ptr[parents[i].ctrl].interactive =
               (flags & 4) == 0 && (flags & 8) == 0 ? 1 : 0;
           txt_Format(parentText, (intptr_t)"%1N7", parents[i].id);
           ai_CentredText(parentText, parents[i].x, parents[i].y + h + 3, 0x50,
@@ -4165,7 +4165,7 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
       }
       for (i = 0; i < 5; i++) {
         if (children[i].id != 0xffff) {
-          d2_Objs[children[i].ctrl].interactive =
+          d2_Objs_ptr[children[i].ctrl].interactive =
               (flags & 1) && (flags & 0xc) == 0 ||
                       (flags & 2) && (flags & 8) &&
                           ai_Chars[children[i].id].age > 10
@@ -4380,12 +4380,12 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   /* page 3: the skills and the ailments */
   row = 0;
   d2_SetForm(win, 3);
-  width = d2_Wins[d2_LastWindow].w;
+  width = d2_WinsTbl[d2_LastWindow].w;
   txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_RECHTS_OBEN);
   obj = d2_CreateWinText(0, 1, text, d2_LastWindow);
   y = 2;
-  d2_Objs[obj].centred = 1;
-  d2_Objs[obj].w = width;
+  d2_Objs_ptr[obj].centred = 1;
+  d2_Objs_ptr[obj].w = width;
   for (i = 0; i < 5; i++) {
     row++;
     y += 0x18;
@@ -4396,72 +4396,72 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
   row++;
   txt_Format(text, TXT_SPIELERINFO_OPTIONSZEILE_RECHTS_OBEN + 2);
   obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-  d2_Objs[obj].centred = 1;
+  d2_Objs_ptr[obj].centred = 1;
   row++;
-  d2_Objs[obj].w = width;
+  d2_Objs_ptr[obj].w = width;
   if (chr->ailments != 0) {
     if (chr->ailments & 0xf) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_PEST);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0xf0) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_RUHR);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0xf00) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_LUNGENENTZUENDUNG);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0x3000) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_HUSTEN);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0x1c000) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_HAARAUSFALL);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0xe0000) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_ANGST_IM_DUNKELN);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 7 << 20) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_VERGESSLICHKEIT);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0x1800000) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_LACHANFAELLE);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
     if (chr->ailments & 0x1e000000) {
       txt_Format(text, TXT_GESUNDHEIT_KRANKHEITEN_KNOCHENBRUCH);
       obj = d2_CreateWinText(0, row * 0x18 + 10, text, d2_LastWindow);
-      d2_Objs[obj].centred = 1;
+      d2_Objs_ptr[obj].centred = 1;
       row++;
-      d2_Objs[obj].w = width;
+      d2_Objs_ptr[obj].w = width;
     }
   }
 
@@ -5230,8 +5230,8 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   d2_ClearPaintbox();
   d2_RemoveWindowObjects(win, 1);
   d2_PenSize = 1;
-  width = d2_Wins[win].w;
-  height = d2_Wins[win].h;
+  width = d2_WinsTbl[win].w;
+  height = d2_WinsTbl[win].h;
   scale = (width - 0x69) / 16;
   if (flags & 1)
     top = ai_PlotRatingBaseChart(stats, width - 1, height);
@@ -5258,8 +5258,8 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
     txt_Format(buf, (intptr_t)"%i%", pct);
     obj = d2_CreateWinText(3, (int)(range * (i * 0.25f) + 5.0f), buf,
                            d2_LastWindow);
-    d2_Objs[obj].w = 0x23;
-    d2_Objs[obj].rightAligned = 1;
+    d2_Objs_ptr[obj].w = 0x23;
+    d2_Objs_ptr[obj].rightAligned = 1;
     i++;
   }
   if (top != 0) {
@@ -5270,12 +5270,12 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
     txt_Format(buf, (intptr_t)"%i", top);
     textW = d2_TextWidth(buf, 0x55) + 2;
     obj = d2_CreateWinText(width - 0x3c, 5, buf, d2_LastWindow);
-    d2_Objs[obj].w = textW;
-    d2_Objs[obj].rightAligned = 1;
+    d2_Objs_ptr[obj].w = textW;
+    d2_Objs_ptr[obj].rightAligned = 1;
     txt_Format(buf, (intptr_t)"%i", top / 2);
     obj = d2_CreateWinText(width - 0x3c, mid + 5, buf, d2_LastWindow);
-    d2_Objs[obj].w = textW;
-    d2_Objs[obj].rightAligned = 1;
+    d2_Objs_ptr[obj].w = textW;
+    d2_Objs_ptr[obj].rightAligned = 1;
   }
   clock = ai_Time_rec;
   gm_ClockToDate(&clock, &date);
@@ -5283,7 +5283,7 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
     txt_Format(buf, (intptr_t)"%i", date.year);
     textW = d2_TextWidth(buf, 0x55);
     obj = d2_CreateWinText(0x2d + scale * 16, height - 0xd, buf, d2_LastWindow);
-    d2_Objs[obj].w = textW;
+    d2_Objs_ptr[obj].w = textW;
   }
   clock.year--;
   gm_ClockToDate(&clock, &date);
@@ -5295,7 +5295,7 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
       textW = d2_TextWidth(buf, 0x55);
       obj = d2_CreateWinText(0x2d + round * scale, height - 0xd, buf,
                              d2_LastWindow);
-      d2_Objs[obj].w = textW;
+      d2_Objs_ptr[obj].w = textW;
       d2_PlotLine(x, height - 0x13, x, height - 0xd, 0x10, 0x10, 0x10);
     }
     clock.year--;
@@ -5305,7 +5305,7 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
     txt_Format(buf, (intptr_t)"%i", date.year);
     textW = d2_TextWidth(buf, 0x55);
     obj = d2_CreateWinText(0x2d, height - 0xd, buf, d2_LastWindow);
-    d2_Objs[obj].w = textW;
+    d2_Objs_ptr[obj].w = textW;
   }
   d2_PenSize = old;
 }
@@ -5378,12 +5378,12 @@ void ai_CityStatsPanel(void) {
     ids[i] = obj;
     txt_Format(buf, i + TXT_STADTINFOS_REICHTUM_INFOS_CONTROLS);
     d2_CreateWinText(0x19, i * 30 + 4, buf, d2_LastWindow);
-    d2_Objs[obj].interactive = 1;
-    d2_Objs[obj].checkable = 1;
+    d2_Objs_ptr[obj].interactive = 1;
+    d2_Objs_ptr[obj].checkable = 1;
     d2_SetObjValue(obj, checked);
     for (k = 0; k < 10; k++)
-      d2_PlotLine(d2_Wins[d2_LastWindow].w - 1, i * 30 + 9 + k,
-                  d2_Wins[d2_LastWindow].w - 0xb, i * 30 + 9 + k, colors[i * 3],
+      d2_PlotLine(d2_WinsTbl[d2_LastWindow].w - 1, i * 30 + 9 + k,
+                  d2_WinsTbl[d2_LastWindow].w - 0xb, i * 30 + 9 + k, colors[i * 3],
                   colors[i * 3 + 1], colors[i * 3 + 2]);
   }
   d2_ClickedId = -1;
@@ -5451,9 +5451,9 @@ void ai_PlayerComparePanel(void) {
     value = (int)(rank->sum * 100.0f);
     obj = d2_WinOpenPic(0x28, LC_COMPARE_X(count, i), ai_Chars[rank->id].ref54,
                         d2_LastWindow);
-    d2_Objs[obj].interactive = 1;
-    d2_Objs[obj].style = 3;
-    d2_Objs[obj].user = &ai_Chars[rank->id];
+    d2_Objs_ptr[obj].interactive = 1;
+    d2_Objs_ptr[obj].style = 3;
+    d2_Objs_ptr[obj].user = &ai_Chars[rank->id];
     txt_Format(buf, (intptr_t)"%1N3", rank->id);
     ai_CentredText(buf, 0x36, LC_COMPARE_X(count, i) + 0x22, 300, 0x56);
     colour = min(max(ai_Chars[rank->id].ref54 - 0x59a, 0), 7);
@@ -5552,8 +5552,8 @@ void ai_PrivilegesPanel(void) {
         d2_SetForm(win, 2);
         io_PrintText((intptr_t)"$C");
         button = -1;
-        d2_Wins[d2_LastWindow].contentHeight = 0;
-        d2_Wins[d2_LastWindow].scrollY = 0;
+        d2_WinsTbl[d2_LastWindow].contentHeight = 0;
+        d2_WinsTbl[d2_LastWindow].scrollY = 0;
         if (page == 2) {
           d2_SetForm(win, 1);
           io_PrintText(TXT_PRIVILEGIEN_UEBERSCHRIFT);
@@ -5592,8 +5592,8 @@ void ai_PrivilegesPanel(void) {
               io_PrintText((intptr_t)"$A");
             k = d2_GetWinObj(win, 2, io_PrintText((intptr_t)fmt, msg.text));
             ids[i] = -1;
-            d2_Objs[k].clickDisabled = 1;
-            d2_Objs[k].greyed = 1;
+            d2_Objs_ptr[k].clickDisabled = 1;
+            d2_Objs_ptr[k].greyed = 1;
             rows++;
           }
         }
@@ -5969,7 +5969,7 @@ int ai_BlackmailBuildingListener(AICHAR *me, ORDMSG *m) {
       rows[i].x = 0x32;
       rows[i].y = i * 0x69 + 10;
       ai_AmountRow(0x32, i * 0x69 + 10, d2_LastWindow, 0x56, &rows[i], 1);
-      ai_RightAlignedText(text, d2_Wins[d2_LastWindow].w - 0xf,
+      ai_RightAlignedText(text, d2_WinsTbl[d2_LastWindow].w - 0xf,
                           i * 0x69 + 10 + 0x2d, 200, 0x55);
     }
   } else {
@@ -7732,8 +7732,8 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
     win = d2_OpenForm(0, 0, "privillegien\\CHOOSEPROFESSION2");
     d2_CentreViewWindows(win);
     d2_SetForm(win, 0);
-    w = (d2_Wins[d2_LastWindow].w - 0x40) / 5;
-    h = (d2_Wins[d2_LastWindow].h - 0x84) / 3;
+    w = (d2_WinsTbl[d2_LastWindow].w - 0x40) / 5;
+    h = (d2_WinsTbl[d2_LastWindow].h - 0x84) / 3;
     dx = (w - d2_Pics[0x5a2].w) / 2;
     io_PrintText(TXT_PA_BERUF_WECHSELN_MENU);
     base = me->sex ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH;
@@ -7743,25 +7743,25 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
       job = gm_TitleJob(me->id, group);
       obj = d2_WinOpenPic((i % 5) * w + dx + 0x20, (i / 5) * h + dx + 0x64,
                           i + 0x5a2, d2_LastWindow);
-      d2_Objs[obj].interactive = 1;
-      d2_Objs[obj].style = 3;
+      d2_Objs_ptr[obj].interactive = 1;
+      d2_Objs_ptr[obj].style = 3;
       d2_SetObjFont(obj, 0x56);
-      d2_Objs[obj].centred = 1;
-      d2_Objs[obj].captionX = -50;
-      d2_Objs[obj].captionY = 0x44;
+      d2_Objs_ptr[obj].centred = 1;
+      d2_Objs_ptr[obj].captionX = -50;
+      d2_Objs_ptr[obj].captionY = 0x44;
       if (job != 0)
         sprintf(caption, txt_Ptrs[TXT_PA_BERUF_WECHSELN_MENU_MEISTERGRAD],
                 gm_TitlesLeft(job), txt_Ptrs[job + base]);
       else
         caption[0] = 0;
       d2_SetCaption(obj, caption);
-      d2_Objs[obj].w = 0xa4;
+      d2_Objs_ptr[obj].w = 0xa4;
       if (job == me->jobId) {
         d2_SetObjEnabled(obj, 0);
       } else if (job == 0) {
-        d2_Objs[obj].capfont = 0x56;
-        d2_Objs[obj].picW = 0xa4;
-        strcpy(d2_Objs[obj].caption, *name);
+        d2_Objs_ptr[obj].capfont = 0x56;
+        d2_Objs_ptr[obj].picW = 0xa4;
+        strcpy(d2_Objs_ptr[obj].caption, *name);
       }
       name++;
     }

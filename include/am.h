@@ -446,10 +446,10 @@ int ai_BrawlWin(AICHAR *attacker, AICHAR *defender, int *out); /* 0x494d90 */
 
 /* ---- 0x494e70..0x4984d0 (was unk_494e70.h) ---- */
 
-extern int ai_EvalDepth; /* 0xf83ea4, the depth of the evaluation stack */
+extern int ai_EvaluationDepth; /* 0xf83ea4, the depth of the evaluation stack */
 extern int
     ai_EvalStack[]; /* 0xf86900, the action ids on the evaluation stack */
-extern char ai_ActionIniPath[]; /* 0xf83da0, the ini file of the actions */
+extern char ai_ActionIniPathTbl[]; /* 0xf83da0, the ini file of the actions */
 extern int ai_WriteActionTable; /* 0x6f2464, set: write the action table */
 
 int ai_LoadActionTable(void); /* 0x494e70 */

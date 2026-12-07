@@ -8,8 +8,8 @@
 #include <windows.h>
 #include <dinput.h>
 
-/* DirectInput mouse state, 0x4c bytes: the working state dm_S (0x14673e0), the latched state dm_L
-   (0x1467380), the previous state dm_P (0x14683c0) and the 32-entry event queue dm_Q (0x1467440). */
+/* DirectInput mouse state, 0x4c bytes: the working state dm_rS (0x14673e0), the latched state dm_L
+   (0x1467380), the previous state dm_P_rec (0x14683c0) and the 32-entry event queue diinput_Q_arr (0x1467440). */
 typedef struct {
   union {
     struct {
@@ -19,7 +19,7 @@ typedef struct {
       volatile short vx, vy,
           vz; /* +0x00: volatile view: di_UpdateButtons must reload the
                  position at every use instead of keeping it in a
-                 register (the original reloads dm_S.x / dm_S.y) */
+                 register (the original reloads dm_rS.x / dm_rS.y) */
     };
   };
   short dx, dy, dz;                      /* +0x06 */
@@ -33,13 +33,13 @@ typedef struct {
 extern int kb_Base; /* 0x5f3234, initial 0x200 (mouse speed) */
 extern int
     di_SwapLR; /* 0x6310c4, swap the left / right buttons; cleared on every option apply */
-extern unsigned short kb_Map[512];    /* 0x1467dc0 */
+extern unsigned short kb_Map_tbl[512];    /* 0x1467dc0 */
 extern DIMOUSEST dm_L;                /* 0x1467380 */
-extern DIMOUSEST dm_S;                /* 0x14673e0 */
-extern DIMOUSEST dm_P;                /* 0x14683c0 */
-extern DIMOUSEST dm_Q[32];            /* 0x1467440 */
+extern DIMOUSEST dm_rS;                /* 0x14673e0 */
+extern DIMOUSEST dm_P_rec;                /* 0x14683c0 */
+extern DIMOUSEST diinput_Q_arr[32];            /* 0x1467440 */
 extern unsigned char kb_Down[512];    /* 0x14681c0 */
-extern unsigned char kb_Pressed[512]; /* 0x1468420 */
+extern unsigned char kb_Hit_str[512]; /* 0x1468420 */
 extern volatile int tb_Calls;         /* 0x6333d8, timer callbacks */
 
 #include "reg.h"       /* the registry helpers (reg.c, 0x4103a0 .. 0x4104e0) */
@@ -67,7 +67,7 @@ void di_ClearEvents(unsigned char mask); /* 0x4115b0 */
 
 /* declared in other units' headers before (moved to the owner) */
 extern int di_Absolute;       /* 0x5f3240 */
-extern unsigned char kb_Last; /* 0x1468410 */
+extern unsigned char dii_Last; /* 0x1468410 */
 extern int di_GuiClick;       /* 0x6310bc */
 extern int di_MaxY;           /* 0x5f323c */
 extern int di_MinY;           /* 0x6310b4 */

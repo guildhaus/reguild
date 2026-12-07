@@ -7,7 +7,7 @@
    ai_CountMissionEvent and the completion flag of he.c 0x56ce40). AIFIN.missionMoney (ai.h) holds the five saved
    money statistics of the player record the money conditions read (no writer in the build).
    Open: not included yet (dcp headers conflicts mission HEADER): d2.h; held by own declarations that differ
-   from the owner's: d2_Radios.
+   from the owner's: d2_arRadios.
    unit of rea 8cef7d5b (src/game/unk_4b39f0.c); boundaries in decl/text.dcl */
 #include <stdio.h>
 #include <stdlib.h>
@@ -271,7 +271,7 @@ typedef struct G13RADIO { /* 0x8c bytes, d2.h's D2RADIO */
   int objs[0x20]; /* 0x0c */
 } G13RADIO;
 
-extern G13RADIO d2_Radios[8]; /* 0xfa5aa0 */
+extern G13RADIO d2_arRadios[8]; /* 0xfa5aa0 */
 void d2_CreateScrollButtons(int x, int y, int win, int obj,
                             int pic);       /* 0x472270 */
 
@@ -295,16 +295,16 @@ int ai_ChooseMissionType(int kind) {
   for (t = ai_FindMissionType(kind, 0); t != 0;
        t = ai_FindMissionType(kind, t)) {
     o = d2_GetWinObj(view, 2, io_PrintText((intptr_t)"%ia[%s]$N", t->text));
-    d2_Objs[o].user = t;
+    d2_Objs_ptr[o].user = t;
     d2_RadioAdd(g, o);
   }
   while (sv_RunFrame(ai_ChooseMissionType, 0x1c6)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || kb_Last == 1 || d2_ClickedId == 1)
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickedId != -1 && d2_Radios[g].sel != -1 &&
-        d2_PointerObj == d2_Radios[g].objs[d2_Radios[g].sel]) {
-      t = (G13TYPE *)d2_Objs[d2_Radios[g].objs[d2_Radios[g].sel]].user;
+    if (d2_ClickedId != -1 && d2_arRadios[g].sel != -1 &&
+        d2_PointerObj == d2_arRadios[g].objs[d2_arRadios[g].sel]) {
+      t = (G13TYPE *)d2_Objs_ptr[d2_arRadios[g].objs[d2_arRadios[g].sel]].user;
       if (ai_MissionOfferDialog(t->type, sv_FrameMask)) {
         chosen = t->type;
         sv_PopRequest = 1;
@@ -345,7 +345,7 @@ int ai_ChooseMission(void) {
   d2_RadioAdd(g, d2_GetWinObj(view, 0, text));
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || kb_Last == 1 || d2_ClickedId == 1) {
+    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickedId == 1) {
       r = 0xff;
       sv_PopRequest = 1;
     }
@@ -1384,7 +1384,7 @@ void ai_MissionCompleteSingle(int id) {
    it (ai_MissionPartner), 0x4b60f0 for the others */
 
 void ai_MissionCompleteSequence(int id) {
-  if (net_Conn.s != -1) {
+  if (net_Conn_rec.s != -1) {
     if (ai_Chars[ai_PlayerId].netId == ai_MissionPartner)
       ai_MissionCompleteByMode(id);
     else

@@ -449,7 +449,7 @@ void cm_RunCouncilSession(G28REC *a) {
         c = gm_FindChar(s->playerId);
         tally[s->session.answer]++;
         d2_SetForm(view, 0);
-        d2_Objs[holderRows[i].ctl[0]].highlighted = 1;
+        d2_Objs_ptr[holderRows[i].ctl[0]].highlighted = 1;
         io_PrintText((intptr_t)"$C");
         io_PrintText(TXT_ABSETZUNG_ABSTIMMEN_NPC, c->id);
         cm_RunSceneTicks(0x3e8);
@@ -489,7 +489,7 @@ void cm_RunCouncilSession(G28REC *a) {
           cm_TallyStack(d2_LastWindow, 0, 2);
         }
         cm_RunSceneTicks(0xfa0);
-        d2_Objs[holderRows[i].ctl[0]].highlighted = 0;
+        d2_Objs_ptr[holderRows[i].ctl[0]].highlighted = 0;
         cm_RunSceneTicks(0x3e8);
       }
       if (tally[0] > tally[1]) {
@@ -659,7 +659,7 @@ void cm_RunCouncilSession(G28REC *a) {
       if (napp == 1) {
         /* a single applicant takes the office */
         cm_QueueVoice(-8, bankElect, "_ERGEBNIS", 0, 100);
-        d2_Objs[applicantRows[0].ctl[0]].highlighted = 1;
+        d2_Objs_ptr[applicantRows[0].ctl[0]].highlighted = 1;
         d2_SetForm(view, 0);
         io_PrintText((intptr_t)"$C");
         io_PrintText(TXT_AMTSWAHL_ERGEBNIS_NUR_EIN_BEWERBER, applicants[0]->id,
@@ -679,7 +679,7 @@ void cm_RunCouncilSession(G28REC *a) {
         io_PrintText((intptr_t)"$C");
         io_PrintText(TXT_AMTSWAHL_ERGEBNIS_KEINE_ERNENNER_VORHANDEN);
         cm_RunSceneTicks(0x3e8);
-        d2_Objs[applicantRows[r].ctl[0]].highlighted = 1;
+        d2_Objs_ptr[applicantRows[r].ctl[0]].highlighted = 1;
         io_PrintText(TXT_AMTSWAHL_ERGEBNIS_KEINE_ERNENNER_VORHANDEN + 1,
                      applicants[r]->id);
         cm_RunSceneTicks(0xfa0);
@@ -700,20 +700,20 @@ void cm_RunCouncilSession(G28REC *a) {
           if (s->session.answer != -1) {
             for (e = 0; e < napp; e++) {
               if (elect.ids[e] == s->session.answer) {
-                d2_Objs[holderRows[i].ctl[0]].highlighted = 1;
+                d2_Objs_ptr[holderRows[i].ctl[0]].highlighted = 1;
                 d2_SetForm(view, 0);
                 io_PrintText((intptr_t)"$C");
                 io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_NPC, holders[i]->id);
                 votes[e]++;
                 cm_RunSceneTicks(0x3e8);
-                d2_Objs[applicantRows[e].ctl[0]].highlighted = 1;
+                d2_Objs_ptr[applicantRows[e].ctl[0]].highlighted = 1;
                 d2_SetForm(viewLeft, e + 1);
                 cm_StackPicture(e + 1, &applicantRows[e]);
                 d2_SetForm(view, 0);
                 io_PrintText(TXT_AMTSWAHL_ABSTIMMEN_NPC + 1, applicants[e]->id);
                 cm_RunSceneTicks(0xfa0);
-                d2_Objs[holderRows[i].ctl[0]].highlighted = 0;
-                d2_Objs[applicantRows[e].ctl[0]].highlighted = 0;
+                d2_Objs_ptr[holderRows[i].ctl[0]].highlighted = 0;
+                d2_Objs_ptr[applicantRows[e].ctl[0]].highlighted = 0;
                 break;
               }
             }
@@ -733,7 +733,7 @@ void cm_RunCouncilSession(G28REC *a) {
         }
         if (tie == 0) {
           if (win != -1) {
-            d2_Objs[applicantRows[win].ctl[0]].highlighted = 1;
+            d2_Objs_ptr[applicantRows[win].ctl[0]].highlighted = 1;
             cm_QueueVoice(-8, bankElect, "_ERGEBNIS", 3, 100);
             d2_SetForm(view, 0);
             io_PrintText((intptr_t)"$C");
@@ -761,7 +761,7 @@ void cm_RunCouncilSession(G28REC *a) {
           io_PrintText((intptr_t)"$C");
           io_PrintText(TXT_AMTSWAHL_ERGEBNIS_PATT);
           cm_RunSceneTicks(0x3e8);
-          d2_Objs[applicantRows[win].ctl[0]].highlighted = 1;
+          d2_Objs_ptr[applicantRows[win].ctl[0]].highlighted = 1;
           io_PrintText(TXT_AMTSWAHL_ERGEBNIS_PATT + 1, applicants[win]->id);
           cm_RunSceneTicks(0xfa0);
           if (a->host == ai_Chars[ai_PlayerId].netId) {
@@ -3139,7 +3139,7 @@ void cm_RunBirth(G28REC *m) {
   d2_SetObjMax(box, 0xf);
   d2_FocusInput(box);
   do {
-    if (kb_Last == 0x1c || d2_FocusedInput == 0) {
+    if (dii_Last == 0x1c || d2_FocusedInput == 0) {
       strcpy(name, (char *)d2_GetObjValue(box));
       if (name[0] != 0)
         break;
@@ -3762,7 +3762,7 @@ void cm_RunSale(G28REC *m) {
 }
 
 #define G27_FRAME(a, b)                                                        \
-  d2_BlitPart(0, 0, (short)d2_ScreenW, (short)d2_ScreenH, (a), 0, 0, (b))
+  d2_BlitPart(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, (a), 0, 0, (b))
 /* 0x4e2910, shows the scene of the object o (a building record) for the place id: when o is the current building
    (ai_PlayerBuilding / ai_FallbackBuilding) and its main room is that id, only the frozen screen is drawn (the party's
    window flag 0x20) and the screen fades to black; else the place of the id in o's object list (gm_Query) gets its
@@ -3787,7 +3787,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
     if (cm_SceneFade != 0) {
       d2_ReleaseFade(cm_SceneFade);
       cm_SceneFade = 0;
-      d2_StartFade(0, 0, (short)d2_ScreenW, (short)d2_ScreenH, "BLACK", 0x5a,
+      d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a,
                    0xa);
     }
     return;
@@ -3827,7 +3827,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
   if (cm_SceneFade != 0) {
     d2_ReleaseFade(cm_SceneFade);
     cm_SceneFade = 0;
-    d2_StartFade(0, 0, (short)d2_ScreenW, (short)d2_ScreenH, "BLACK", 0x5a,
+    d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a,
                  0xa);
   }
 }
@@ -4004,13 +4004,13 @@ void cm_LoadEventScene(char *name) {
     d2_ReleaseFade(cm_SceneFade);
     cm_SceneFade = 0;
   }
-  d2_StartFade(0, 0, (short)d2_ScreenW, (short)d2_ScreenH, "BLACK", 0x5a, 0xa);
+  d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a, 0xa);
 }
 /* 0x4e3060, fades the screen to black ("BLACK", 0x5a ticks) and waits until the fade has reached its end flag (+0 & 4) */
 
 int cm_FadeToBlack(void) {
   if (cm_SkipEvents == 0) {
-    cm_SceneFade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 1);
+    cm_SceneFade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
     if (!(cm_SceneFade->flags & 4)) {
       do {
         sv_RunFrame(0, cm_DialogFrameFlags | 0x80);
@@ -4547,10 +4547,10 @@ void cm_ExecCutscene(G28REC *m) {
   panel = 0;
   sprintf(buf, "Exec Cutscene(Mainfunc start) <Type = %i> <id = %i",
           party->kind, party->id);
-  rect[2] = d2_DirtyRect.right;
-  rect[0] = d2_DirtyRect.left;
-  rect[1] = d2_DirtyRect.top;
-  rect[3] = d2_DirtyRect.bottom;
+  rect[2] = d2_rRectDirty.right;
+  rect[0] = d2_rRectDirty.left;
+  rect[1] = d2_rRectDirty.top;
+  rect[3] = d2_rRectDirty.bottom;
   cm_StoredScene = d3_CurrentScene;
   cmscene_SavedGroupNo = evt_NoGroup;
   cm_ScenePartyRuns = 0;
@@ -4596,7 +4596,7 @@ void cm_ExecCutscene(G28REC *m) {
   }
   if (cm_SkipEvents == 0) {
     fl = (sv_FrameMask & ~8) | 0x10080;
-    cm_SceneFade = d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 1);
+    cm_SceneFade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 1);
     while ((cm_SceneFade->flags & 4) == 0)
       sv_RunFrame(0, fl);
     pos[0] = sv_ViewPos.x;
@@ -4619,9 +4619,9 @@ void cm_ExecCutscene(G28REC *m) {
     sv_ResetScreenClip();
     d2_CaptionCopy[0] = 0;
     for (i = 0, shown = 0; i < 0x300; i++) {
-      if (d2_Objs[i].type != 0 && d2_Objs[i].disabled == 0) {
+      if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].disabled == 0) {
         cm_DisabledObjsArr[shown] = i;
-        d2_Objs[i].disabled = 1;
+        d2_Objs_ptr[i].disabled = 1;
         shown++;
       }
     }
@@ -4630,13 +4630,13 @@ void cm_ExecCutscene(G28REC *m) {
     if (party->flags & 0x20) {
       /* the cinemascope letterbox: 75 (scaled) lines off the top and the bottom */
       cm_DialogFrameFlags &= ~0x100;
-      d3_SetViewport((float)d2_ScreenW, d2_ScreenH - d2_ScreenScale * 150.0f, 0,
+      d3_SetViewport((float)d2_ScreenWidth, d2_ScreenHVar - d2_ScreenScale * 150.0f, 0,
                      75.0f * d2_ScreenScale, d3_ZNear, d3_ZFar, d3_ScaleX,
-                     d2_ScreenW, d2_ScreenH);
-      d2_DirtyRect.right = 0;
-      d2_DirtyRect.left = d2_ScreenW;
-      d2_DirtyRect.top = (int)(d2_ScreenScale * 75.0f);
-      d2_DirtyRect.bottom = (int)(d2_ScreenH - d2_ScreenScale * 75.0f);
+                     d2_ScreenWidth, d2_ScreenHVar);
+      d2_rRectDirty.right = 0;
+      d2_rRectDirty.left = d2_ScreenWidth;
+      d2_rRectDirty.top = (int)(d2_ScreenScale * 75.0f);
+      d2_rRectDirty.bottom = (int)(d2_ScreenHVar - d2_ScreenScale * 75.0f);
       if (sv_PanelEnabled != 0) {
         sv_SetPanelEnabled(0);
         panel = 1;
@@ -4670,17 +4670,17 @@ void cm_ExecCutscene(G28REC *m) {
     cm_SceneDuration = 10;
     tb_CloseFunction(cm_SceneTick);
     for (i = 0; i < shown; i++)
-      d2_Objs[cm_DisabledObjsArr[i]].disabled = 0;
+      d2_Objs_ptr[cm_DisabledObjsArr[i]].disabled = 0;
     if ((party->flags & 0x20) &&
         (!(party->flags & 0x40) || (party->flags & 1))) {
       d3_SetViewport((float)(sv_ViewRectRight - sv_ViewRectLeft),
                      (float)(sv_ViewRectBottom - sv_ViewRectTop),
                      (float)sv_ViewRectLeft, (float)sv_ViewRectTop, d3_ZNear,
-                     d3_ZFar, d3_ScaleX, d2_ScreenW, d2_ScreenH);
-      d2_DirtyRect.right = rect[2];
-      d2_DirtyRect.left = rect[0];
-      d2_DirtyRect.top = rect[1];
-      d2_DirtyRect.bottom = rect[3];
+                     d3_ZFar, d3_ScaleX, d2_ScreenWidth, d2_ScreenHVar);
+      d2_rRectDirty.right = rect[2];
+      d2_rRectDirty.left = rect[0];
+      d2_rRectDirty.top = rect[1];
+      d2_rRectDirty.bottom = rect[3];
       if (panel != 0 && !(party->flags & 0x40)) {
         sv_SetPanelEnabled(1);
         sv_RedrawScreen();
@@ -4705,7 +4705,7 @@ void cm_ExecCutscene(G28REC *m) {
     if (cm_SceneFade != 0) {
       d2_ReleaseFade(cm_SceneFade);
       cm_SceneFade = 0;
-      d2_StartFade(0, 0, d2_ScreenW, d2_ScreenH, "BLACK", 0x5a, 10);
+      d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 10);
     }
   }
   cm_ResetCutInfos(party);
@@ -5199,7 +5199,7 @@ int cm_MessageBox(intptr_t id, int flags) {
   radio = d2_CreateRadioGroup(0);
   for (i = 0; i < d2_LastWindowPtr->nobjs; i++) {
     k = d2_LastWindowPtr->objs[i];
-    if (d2_Objs[k].type != 0x40)
+    if (d2_Objs_ptr[k].type != 0x40)
       d2_RadioAdd(radio, k);
   }
   d2_RadioSelect(radio, 0);
@@ -5213,9 +5213,9 @@ int cm_MessageBox(intptr_t id, int flags) {
     if (flags & 0x40)
       d2_RaiseViewWindows(win);
     if (d2_ClickedId == 0 && d2_HitWindow == textwin) {
-      ret = d2_Radios[radio].sel + 1;
+      ret = d2_arRadios[radio].sel + 1;
       sv_PopRequest = 1;
-    } else if (d2_ClickedId == 1 && d2_HitWindow == textwin || kb_Last == 1) {
+    } else if (d2_ClickedId == 1 && d2_HitWindow == textwin || dii_Last == 1) {
       ret = 0;
       sv_PopRequest = 1;
     }

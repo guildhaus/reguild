@@ -60,7 +60,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -1484,7 +1484,7 @@ int ai_TutorialIntroAnswered(void) {
         }
         return 1;
       }
-    } else if (kb_Last == 0x1c) {
+    } else if (dii_Last == 0x1c) {
       if (ai_Tutorial->voice) {
         if (sb_IsPlaying(ai_Tutorial->voice))
           sb_Stop(ai_Tutorial->voice, 0);
@@ -1575,7 +1575,7 @@ void ai_TutorialOpenProgress(void) {
   d2_SetForm(ai_Tutorial->progressForm, 0);
   i = d2_LastWindow;
   ai_Tutorial->progressSlider = d2_WinOpenSlider(
-      d2_Wins[i].w / 2 - 0xc8, 5, 0x190, 0, 0x190, 0x75, 0x42, i);
+      d2_WinsTbl[i].w / 2 - 0xc8, 5, 0x190, 0, 0x190, 0x75, 0x42, i);
 }
 /* 0x577d60, releases the tutorial progress form (36 B, a Ghidra-missed start after 0x577cd0's nop fill): nothing
    while progressForm is -1; else the view is closed (0x4758f0) and progressForm reset to -1 */

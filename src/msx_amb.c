@@ -29,14 +29,14 @@ extern LARGE_INTEGER msx_Last;
 
 /* 0x4243f0, plays the named sound once on the ambient driver: reuses the slot of that name or takes a
    free one, closes a stream still open in it and starts the track at `vol`. Returns the track, NULL
-   when no slot is free or the stream fails, &msx_Dummy when no ambient driver is open; takes msx_Lock */
+   when no slot is free or the stream fails, &msx_Placeholder when no ambient driver is open; takes msx_LockInfo */
 
 MSXTRACK *msx_PlayAmbient(char *name, int vol) {
   MSXTRACK *t;
 
   if (!msx_AmbDriver)
-    return &msx_Dummy;
-  EnterCriticalSection(&msx_Lock);
+    return &msx_Placeholder;
+  EnterCriticalSection(&msx_LockInfo);
   t = msx_Find(name);
   if (!t) {
     t = msx_Alloc();
@@ -52,15 +52,15 @@ MSXTRACK *msx_PlayAmbient(char *name, int vol) {
   }
   if (msx_Start(t, 1) == 0) {
     msx_SetTrackVolume(t, vol);
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
     return t;
   }
 fail:
-  LeaveCriticalSection(&msx_Lock);
+  LeaveCriticalSection(&msx_LockInfo);
   return NULL;
 }
 /* 0x4244b0, stops an ambient track at once (no fade; msx_Stop with fade 0): asserts that the track is
-   ambient, then pauses and closes its stream under msx_Lock. Does nothing without the ambient driver,
+   ambient, then pauses and closes its stream under msx_LockInfo. Does nothing without the ambient driver,
    no return value */
 
 void msx_StopAmbient(MSXTRACK *hTrack) {
@@ -69,8 +69,8 @@ void msx_StopAmbient(MSXTRACK *hTrack) {
 #line 741
     assert(hTrack->bAmbient);
     /* clang-format on */
-    EnterCriticalSection(&msx_Lock);
+    EnterCriticalSection(&msx_LockInfo);
     msx_Stop(hTrack, 0);
-    LeaveCriticalSection(&msx_Lock);
+    LeaveCriticalSection(&msx_LockInfo);
   }
 }

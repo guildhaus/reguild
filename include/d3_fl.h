@@ -28,7 +28,7 @@ typedef struct D3FLCACHE { /* 0x44 bytes, one cached terrain texture */
 } D3FLCACHE;
 
 typedef struct
-    D3FLUV { /* a texture coordinate of d3fl_Jitter, 3 per triangle */
+    D3FLUV { /* a texture coordinate of d3f_Jitter, 3 per triangle */
   float u, v;
 } D3FLUV;
 #define D3FL_2PI 6.2831855f
@@ -45,7 +45,7 @@ typedef struct
     D3FLPOLY { /* 0x28 bytes, a triangle (D3TRI as the floor code sees it) */
   D3VERTEX *v[3];
   void *clip; /* 0x0c, D3TRI.clip: &d3_ClipInfo[clip code] */
-  float *uv;  /* 0x10, d3fl_UV[0] or [1] */
+  float *uv;  /* 0x10, d3f_UV[0] or [1] */
   struct TSTEXTURE
       *tex;   /* 0x14, D3TRI.tex: d3fl_GetTexture / D3FLREGION.tex2 */
   float zOfs; /* 0x18, depth offset added to the vertices (engine d3_ZOfs) */
@@ -296,20 +296,20 @@ extern char d3fl_Mips;    /* 0x63373c */
 extern char
     d3fl_MapShift; /* 0x63373d, texture shift copied into D3FLMAP.shift (d3fl_Init argument) */
 extern unsigned long
-    d3fl_W64[64 * 64]; /* 0xfbcd40, blend weights for 64 pixels per tile */
-extern unsigned long d3fl_W32[32 * 32]; /* 0xfbbd40 */
+    d3fl_Width64[64 * 64]; /* 0xfbcd40, blend weights for 64 pixels per tile */
+extern unsigned long d3fl_Width32[32 * 32]; /* 0xfbbd40 */
 extern unsigned long d3fl_W16[16 * 16]; /* 0xfbb900 */
 extern unsigned long
-    d3fl_ColorTab[3][256];   /* 0xfbac60, 8-bit channel -> 16-bit pixel bits */
-extern float d3fl_Jitter[];  /* 0xfc0d60 */
-extern float d3fl_UV[2][8];  /* 0xfbb8a0 */
+    d3fl_ColorTblArray[3][256];   /* 0xfbac60, 8-bit channel -> 16-bit pixel bits */
+extern float d3f_Jitter[];  /* 0xfc0d60 */
+extern float d3f_UV[2][8];  /* 0xfbb8a0 */
 extern D3FLBLEND d3fl_Blend; /* 0x5fb970 */
 extern unsigned int
-    d3fl_TileN; /* 0xfbb870, pixels per tile in the texture being drawn */
-extern int d3fl_DstPitch; /* 0xfbb874, bytes per texture row */
-extern int d3fl_SrcPitch; /* 0xfbbd10, source bytes per row step */
-extern int d3fl_SrcStep;  /* 0xfc0d40, source bytes per pixel step */
-extern int d3fl_WPitch;   /* 0xfc2560, weight bytes per row step */
+    d3f_NTile; /* 0xfbb870, pixels per tile in the texture being drawn */
+extern int d3fl_DstStride_val; /* 0xfbb874, bytes per texture row */
+extern int d3fl_SourcePitchVal; /* 0xfbbd10, source bytes per row step */
+extern int d3fl_SrcStepVal;  /* 0xfc0d40, source bytes per pixel step */
+extern int d3fl_WStride;   /* 0xfc2560, weight bytes per row step */
 void _m_empty(void);      /* MMX emms intrinsic (Processor Pack) */
 #pragma intrinsic(_m_empty)
 
@@ -334,9 +334,9 @@ extern char ch_EmptyName[]; /* 0x631090, the shared empty string "" (ch.c) */
 extern const char d3fl_Suffix
     [3][11]; /* 0x5ebaa8, "", "_high_1", "_high_2": source texture mip levels */
 void d3fl_ReloadTextures(D3FLMAP *map); /* 0x442280 */
-extern D3VECTOR4 d3fl_Origin; /* 0xfbbd30, map point (0, 0, 0) in world space */
-extern D3VECTOR4 d3fl_AxisX;  /* 0xfc0d50, world step per map x */
-extern D3VECTOR4 d3fl_AxisY;  /* 0xfbbd00, world step per height unit */
+extern D3VECTOR4 d3fl_OrgRec; /* 0xfbbd30, map point (0, 0, 0) in world space */
+extern D3VECTOR4 d3fl_AxisX_rec;  /* 0xfc0d50, world step per map x */
+extern D3VECTOR4 d3fl_DirY;  /* 0xfbbd00, world step per height unit */
 extern D3VECTOR4 d3fl_AxisZ;  /* 0xfbb8e0, world step per map y */
 extern D3VERTEX d3fl_Box[8];  /* 0x6334b8, result of d3fl_TileBox */
 typedef struct
@@ -385,10 +385,10 @@ struct TSTEXTURE *tex_GetFrame(
 extern const unsigned int
     d3_AnimDiv[11]; /* 0x5ebc64, ts_texture.c: indexed by speed - 1 */
 #endif
-extern D3VECTOR4 d3fl_LightCol; /* 0xfbb860, color per light-map unit */
+extern D3VECTOR4 d3f_LightColor; /* 0xfbb860, color per light-map unit */
 extern D3VECTOR4 d3fl_Ambient;  /* 0xfbbd20 */
 extern D3VECTOR4
-    d3fl_SunCol; /* 0xfbb880, added where the light map has bit 7 */
+    d3f_SunColData; /* 0xfbb880, added where the light map has bit 7 */
 
 /* ---- 0x4439e0..0x446990 (worker d3fl3) ---- */
 int map_PickScreen(D3FLMAP *map, int x, int y, float r,

@@ -6,11 +6,11 @@
    0x62d6bc and the subject changes from the action records of the table 0x62c420 to the screens. End: the
    end of the game code (the last function 0x5dd100 returns at 0x5dd3d6, nop fill to 0x5dd3e0); dinput.lib's
    c_dfDIKeyboard / c_dfDIMouse object tables follow, library data (config/symbols/game_range.toml).
-   Open: d2.h is not included yet: the unit declares d2_ScreenSurf / d2_Inputs / d2_LockSurface / d2_UnlockSurface
+   Open: d2.h is not included yet: the unit declares d2_ScreenSurf / d2_Inputs_arr / d2_LockSurface / d2_UnlockSurface
    itself with d2.h's types (D2SURF, D2INPUT from d2_types.h); the fades are d2_types.h's D2FADE.
    Open: not included yet (dcp headers conflicts menu HEADER): ch.h cm.h d2.h d3_int_io.h gfx.h; held by
    own declarations that differ from the owner's: d2_ScreenSurf,
-   d2_Inputs, d2_LockSurface, d2_UnlockSurface, ch_List, d3io_Lod.
+   d2_Inputs_arr, d2_LockSurface, d2_UnlockSurface, ch_List, d3io_Lod.
    Data: the four floor option bytes 0x6f35c8 .. 0x6f35cb are objects of their own (ai_GfxFloor, ai_GfxCameraLimits,
    ai_GfxFloorLod, ai_GfxCharDetail): ai_ApplyGfxOptions reads 0x6f35c9 as a byte (mov al, byte ptr) where a union gives a dword load.
    unit of rea 8cef7d5b (src/game/unk_5d33b0.c); boundaries in decl/text.dcl */
@@ -64,7 +64,7 @@ int util_Random(
 extern OPTIONBYTES ai_GfxResolution;
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 
-extern struct D2OBJ *d2_Objs; /* 0xf8f080, d2.h: D2OBJ * */
+extern struct D2OBJ *d2_Objs_ptr; /* 0xf8f080, d2.h: D2OBJ * */
 extern struct D2WIN *
     d2_LastWindowPtr; /* 0x6ed980, d2.h: the window a screen works in (created last) */
 
@@ -175,10 +175,10 @@ int ai_FilePickWindow(unsigned mask, int flags, char *caption, char *dir,
   for (i = 0; i < n; i++) {
     ctrl = d2_CreateWinText(0, i * 0x18, recs[i].name, d2_LastWindow);
     recs[i].ctrl = ctrl;
-    d2_Objs[ctrl].interactive = 1;
-    d2_Objs[recs[i].ctrl].centred = 1;
-    d2_Objs[recs[i].ctrl].w = d2_LastWindowPtr->w;
-    d2_Objs[recs[i].ctrl].style = 3;
+    d2_Objs_ptr[ctrl].interactive = 1;
+    d2_Objs_ptr[recs[i].ctrl].centred = 1;
+    d2_Objs_ptr[recs[i].ctrl].w = d2_LastWindowPtr->w;
+    d2_Objs_ptr[recs[i].ctrl].style = 3;
   }
   itoa(n, num, 10);
   d2_SetObjText(count, num);
@@ -257,7 +257,7 @@ int ai_MessageBox(intptr_t text, int flags) {
   list = d2_CreateRadioGroup(0);
   for (i = 0; i < d2_LastWindowPtr->nobjs; i++) {
     id = d2_LastWindowPtr->objs[i];
-    if (d2_Objs[id].type != 0x40)
+    if (d2_Objs_ptr[id].type != 0x40)
       d2_RadioAdd(list, id);
   }
   while (sv_RunFrame(ai_MessageBox, mask) != 0) {
@@ -336,11 +336,11 @@ int ai_RegisterSaveSlot(int count, SAVESLOTVIEW *slots, int slot,
 /* views of d2.h's D2OBJ / D2INPUT (d2.h is not included yet: the unit's own d2_* declarations disagree with
    d2.h's, see the lead comment) */
 
-extern D2INPUT d2_Inputs[0x80];         /* 0xfa6020, d2.h */
-extern int d2_FontHeight;               /* 0xf8f084, d2.h */
+extern D2INPUT d2_Inputs_arr[0x80];         /* 0xfa6020, d2.h */
+extern int d2_FontHeight_val;               /* 0xf8f084, d2.h */
 extern struct D2INPUT *d2_FocusedInput; /* 0x6ed9dc, d2.h: D2INPUT * */
 int d2_WinCreateSlider(int x, int y, int pic, char *caption,
-                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs */
+                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs_ptr */
 void d2_SetObjWidth(int obj, short w); /* 0x46c260, d2.h */
 int d2_OpenInput(int x, int y, int w, int h,
                  unsigned char flags); /* 0x46a110 */
@@ -348,14 +348,14 @@ void d2_RemoveObj(int obj);            /* 0x46e710 */
 void d2_SetObjMax(int obj, int v); /* 0x475f40 */
 
 /* d2's window records, as d2.c defines them (D2WIN, d2_types.h) */
-extern D2WIN d2_Wins[]; /* 0xf8f120, d2.h: D2WIN d2_Wins[0x61] */
+extern D2WIN d2_WinsTbl[]; /* 0xf8f120, d2.h: D2WIN d2_WinsTbl[0x61] */
 /* clang-format off */
 int d2_CreateWindow(); /* 0x472390, d2.c; @original why: d2_CreateWindow is a K&R definition, the original's calls push movsx-promoted ints (byte-matched d2_CreateChildWindow) */
 /* clang-format on */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-extern short d2_ScreenW; /* 0xfb9072, d2.h */
-extern short d2_ScreenH; /* 0xfb9070, d2.h */
+extern short d2_ScreenWidth; /* 0xfb9072, d2.h */
+extern short d2_ScreenHVar; /* 0xfb9070, d2.h */
 D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                      unsigned int flags); /* 0x4767d0, d2.h */
 void d2_ReleaseFade(D2FADE *f);           /* 0x476860, d2.h */
@@ -472,7 +472,7 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
     d2_SetForm(view, form);
     slots[slot].win = d2_CreateChildWindow(
         0, slot * 0x82, d2_LastWindowPtr->w - 0x10, 0x82, 0x10, d2_LastWindow);
-    d2_Wins[slots[slot].win].font = 0x54;
+    d2_WinsTbl[slots[slot].win].font = 0x54;
     slots[slot].obj = d2_CreateWinText(0xa8, -2, hdr.title, d2_LastWindow);
     d2_SetObjFont(slots[slot].obj, 0x53);
     {
@@ -494,13 +494,13 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
       }
       d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScrImage_arr, d2_LastWindow);
     }
-    d2_Objs[slots[slot].obj].interactive = 1;
-    d2_Objs[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
-    d2_Objs[slots[slot].obj].style = 3;
+    d2_Objs_ptr[slots[slot].obj].interactive = 1;
+    d2_Objs_ptr[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
+    d2_Objs_ptr[slots[slot].obj].style = 3;
     d2_CreateChildWindow(0xa4, 0x12, d2_LastWindowPtr->w - 0xb0, 0x6e, 0x10,
                          d2_LastWindow);
-    d2_Wins[d2_LastWindow].font = 0x54;
-    d2_Wins[d2_LastWindow].mt = 0;
+    d2_WinsTbl[d2_LastWindow].font = 0x54;
+    d2_WinsTbl[d2_LastWindow].mt = 0;
     sprintf(timebuf, "%i%c", hdr.worth, 0x11);
     io_PrintText(TXT_OPTIONEN_LOAD_GAME_SLOT_INFO, hdr.player,
                  hdr.time.year + 0x578, hdr.time.hour, hdr.time.min % 0x3c);
@@ -524,18 +524,18 @@ void ai_FillSaveSlots(int view, int form, SAVESLOTVIEW *slots, FILEREC *files,
     slots[slot].used = 0;
     slots[slot].win = d2_CreateChildWindow(
         0, slot * 0x82, d2_LastWindowPtr->w - 0x10, 0x78, 0x10, d2_LastWindow);
-    d2_Wins[slots[slot].win].font = 0x54;
+    d2_WinsTbl[slots[slot].win].font = 0x54;
     slots[slot].obj =
         d2_CreateWinText(0xa8, 0, slots[slot].req.name, d2_LastWindow);
     d2_SetObjFont(slots[slot].obj, 0x53);
     d2_WinOpenRaw(0, 0, 0xa0, 0x78, ai_ScrImage_arr, d2_LastWindow);
     d2_WinOpenPic(0x3c, 0x20, 0x4fb, d2_LastWindow);
-    d2_Objs[slots[slot].obj].interactive = 1;
-    d2_Objs[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
-    d2_Objs[slots[slot].obj].style = 3;
+    d2_Objs_ptr[slots[slot].obj].interactive = 1;
+    d2_Objs_ptr[slots[slot].obj].w = d2_LastWindowPtr->w - 0xa0;
+    d2_Objs_ptr[slots[slot].obj].style = 3;
     d2_CreateChildWindow(0xa4, 0x18, d2_LastWindowPtr->w - 0xb0, 0x60, 0x10,
                          d2_LastWindow);
-    d2_Wins[d2_LastWindow].font = 0x54;
+    d2_WinsTbl[d2_LastWindow].font = 0x54;
     io_PrintText(TXT_OPTIONEN_LOAD_GAME_SLOT_INFO_LEER);
   }
 }
@@ -582,8 +582,8 @@ int ai_LoadGameWindow(void) {
       for (i = 0; i < 0x10; i++) {
         if (slots[i].used != 0 && slots[i].win != -1 &&
             (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-             (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                        &d2_Wins[slots[i].win]))) {
+             (d2_HitWindow != -1 && d2_Objs_ptr[d2_WinsTbl[d2_HitWindow].parent].win ==
+                                        &d2_WinsTbl[slots[i].win]))) {
           if (ai_GameState == 0 ||
               ai_MessageBox(
                   (intptr_t)
@@ -643,8 +643,8 @@ int ai_JoinGameWindow(void) {
       for (i = 0; i < 0x10; i++) {
         if (slots[i].used != 0 && slots[i].win != -1 &&
             (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-             (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                        &d2_Wins[slots[i].win]))) {
+             (d2_HitWindow != -1 && d2_Objs_ptr[d2_WinsTbl[d2_HitWindow].parent].win ==
+                                        &d2_WinsTbl[slots[i].win]))) {
           if (ai_GameState == 0 ||
               ai_MessageBox(
                   (intptr_t)
@@ -664,7 +664,7 @@ int ai_JoinGameWindow(void) {
 }
 /* 0x5d44c0, an edit field dialog (261 B): opens an input at (x, y) with the font height, font 0x53,
    the text and the focus; the width / max width of its D2INPUT become 0x80 / 0x110 and its maximum
-   value 0x1f. The pump runs with this function; Enter (kb_Last 0x1c) copies the edited text
+   value 0x1f. The pump runs with this function; Enter (dii_Last 0x1c) copies the edited text
    (d2_GetObjValue) into text, the mouse event or a lost focus (d2_FocusedInput == 0) only closes the
    dialog; sv_PopRequest asks MASTER to pop the screen. d2_RemoveObj destroys the control at the end.
    Returns 1 when the text was taken over, else 0. */
@@ -675,16 +675,16 @@ int ai_EditText(int x, int y, char *text) {
   int *input;
 
   ret = 0;
-  id = d2_OpenInput(x, y, 0, d2_FontHeight, 1);
+  id = d2_OpenInput(x, y, 0, d2_FontHeight_val, 1);
   d2_SetObjFont(id, 0x53);
   d2_SetObjValue(id, text);
   d2_FocusInput(id);
-  input = &d2_Objs[id].input;
-  d2_Inputs[*input].w = 0x80;
-  d2_Inputs[*input].maxw = 0x110;
+  input = &d2_Objs_ptr[id].input;
+  d2_Inputs_arr[*input].w = 0x80;
+  d2_Inputs_arr[*input].maxw = 0x110;
   d2_SetObjMax(id, 0x1f);
   while (sv_RunFrame(ai_EditText, sv_FrameMask) != 0) {
-    if (kb_Last == 0x1c) {
+    if (dii_Last == 0x1c) {
       strcpy(text, (char *)d2_GetObjValue(id));
       sv_PopRequest = 1;
       ret = 1;
@@ -744,17 +744,17 @@ int ai_SaveOptionWindow(int *image) {
   while (sv_RunFrame(ai_SaveOptionWindow, mask) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
+    if (dm_L.lclick != 0 && d2_WinsTbl[obj].scrollRemY == 0) {
       for (i = 2; i < 0x10; i++) {
         if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                       &d2_Wins[slots[i].win])) {
+            (d2_HitWindow != -1 && d2_Objs_ptr[d2_WinsTbl[d2_HitWindow].parent].win ==
+                                       &d2_WinsTbl[slots[i].win])) {
           exists = 0;
           sprintf(path, "Gamedata\\Saves\\%s.SAV", slots[i].req.name);
           if (vfs_FindFile(path, vfs_Root, &found) != 0)
             exists = 1;
           d2_EnableObject(slots[i].obj, 0);
-          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
+          if (ai_EditText(d2_Objs_ptr[slots[i].obj].x, d2_Objs_ptr[slots[i].obj].y,
                           slots[i].req.title) == 0) {
             d2_EnableObject(slots[i].obj, 1);
             break;
@@ -822,17 +822,17 @@ int ai_SaveNameWindow(int *image) {
   while (sv_RunFrame(ai_SaveNameWindow, mask) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (dm_L.lclick != 0 && d2_Wins[obj].scrollRemY == 0) {
+    if (dm_L.lclick != 0 && d2_WinsTbl[obj].scrollRemY == 0) {
       for (i = 2; i < 0x10; i++) {
         if (d2_PointerObj == slots[i].obj || d2_HitWindow == slots[i].win ||
-            (d2_HitWindow != -1 && d2_Objs[d2_Wins[d2_HitWindow].parent].win ==
-                                       &d2_Wins[slots[i].win])) {
+            (d2_HitWindow != -1 && d2_Objs_ptr[d2_WinsTbl[d2_HitWindow].parent].win ==
+                                       &d2_WinsTbl[slots[i].win])) {
           exists = 0;
           sprintf(path, "Gamedata\\network\\%s.SAV", slots[i].req.name);
           if (vfs_FindFile(path, vfs_Root, &found) != 0)
             exists = 1;
           d2_EnableObject(slots[i].obj, 0);
-          if (ai_EditText(d2_Objs[slots[i].obj].x, d2_Objs[slots[i].obj].y,
+          if (ai_EditText(d2_Objs_ptr[slots[i].obj].x, d2_Objs_ptr[slots[i].obj].y,
                           slots[i].req.title) == 0) {
             d2_EnableObject(slots[i].obj, 1);
             break;
@@ -1094,8 +1094,8 @@ void ai_LoadOptions(void) {
   ai_Rivals[6] = v;
 }
 
-extern unsigned int d3s_TexSize;    /* 0xfb9260, d3s.c */
-extern unsigned int d3s_MaxTexSize; /* 0xfb91dc, d3s.c */
+extern unsigned int d3s_TextureSizeVar;    /* 0xfb9260, d3s.c */
+extern unsigned int d3s_MaxTextureSz; /* 0xfb91dc, d3s.c */
 extern D3SCENE d3_Scenes[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,

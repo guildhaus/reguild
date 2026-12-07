@@ -288,7 +288,7 @@ struct CHACTION { /* 0x194 bytes, 2000 of them in ch_Queue; func == 0: free */
   CHACTCB func2;  /* 0x04, called when the animation reaches frame func2Frame */
   unsigned char
       func2Frame; /* 0x08, the slot frame func2 is called at (ch_AddActionCB) */
-  unsigned char type; /* 0x09, index into ch_ActDefs; '-' (0x2d): walk */
+  unsigned char type; /* 0x09, index into ch_ActDefinitionsTbl; '-' (0x2d): walk */
   char pad0a[0x2];
   int count; /* 0x0c, updates so far */
   unsigned char
@@ -444,7 +444,7 @@ struct CHACTION { /* 0x194 bytes, 2000 of them in ch_Queue; func == 0: free */
   char pad191[0x3];
 };
 
-typedef struct CHACTDEF { /* 0x4c bytes, 64 of them in ch_ActDefs */
+typedef struct CHACTDEF { /* 0x4c bytes, 64 of them in ch_ActDefinitionsTbl */
   CHACTFUNC func;
   signed char
       flags; /* 0x04, written 1 for every declared action; no reader in the drafted code
@@ -462,9 +462,9 @@ typedef struct CHACTDEF { /* 0x4c bytes, 64 of them in ch_ActDefs */
 #define CH_QUEUE 2000
 
 extern CHACTION *ch_Queue;      /* 0x631050 */
-extern CHACTDEF ch_ActDefs[64]; /* 0x1469700 */
-extern int ch_Ground0[];        /* 0x146aa00, ground types of d3_Scenes[0] */
-extern int ch_Ground1[];  /* 0x14aaa20, ground types of the default scene */
+extern CHACTDEF ch_ActDefinitionsTbl[64]; /* 0x1469700 */
+extern int ch_arGround0[];        /* 0x146aa00, ground types of d3_Scenes[0] */
+extern int ch_arGround1[];  /* 0x14aaa20, ground types of the default scene */
 extern int ch_DirtyX0;    /* 0x5f12a8, changed ground rectangle */
 extern int ch_DirtyZ0;    /* 0x5f12ac */
 extern int ch_DirtyX1;    /* 0x63107c */
@@ -511,8 +511,8 @@ int ch_QueueAnim(CHARACTER *ch, char *name, int n); /* 0x4057a0 */
 
 extern int ch_StepSounds;  /* 0x631060 */
 extern int ch_Enabled;     /* 0x5f12a4 */
-extern D3SCENE *ch_Saved0; /* 0x631084, scene whose ground ch_Ground0 holds */
-extern D3SCENE *ch_Saved1; /* 0x631088, the same for ch_Ground1 */
+extern D3SCENE *ch_Saved0; /* 0x631084, scene whose ground ch_arGround0 holds */
+extern D3SCENE *ch_Saved1; /* 0x631088, the same for ch_arGround1 */
 extern int ch_LastUpdate;  /* 0x5f1224 */
 
 char ch_FindFreeCell(struct D3SM *h, struct D3VECTOR *from, struct D3VECTOR *to,
@@ -585,7 +585,7 @@ typedef struct CHWAYPT {    /* 12 bytes; a list ends with flags == 0 */
 extern D3SM *ch_PathMap;                                   /* 0x63108c */
 int ch_GetWaypoints(D3SM *h, CHARACTER *ch, CHWAYPT *out); /* 0x407790 */
 extern struct PATHOUT ch_Path;                             /* 0x14696e0 */
-extern unsigned char ch_PathBuf[];                         /* 0x14686e0 */
+extern unsigned char ch_achPathnameBuf[];                         /* 0x14686e0 */
 /* 0x406bc0 is ch3's ch_ThinPath; ch4 calls it with a PATHOUT / byte buffer / D3SM */
 int ch_PathToTarget(CHACTION *a); /* 0x408490 */
 typedef struct CHCONTACT CHCONTACT;

@@ -30,7 +30,7 @@ extern GAPDATA full_data_602568[];
 #include "f3init_types.h"
 extern GAPDATA full_data_6024f8[];
 
-extern float d3s_QuadUV[6];
+extern float d3s_QuadUVArr[6];
 extern GAPDATA full_data_5fea38[];
 
 extern GAPDATA full_data_5f36e0[];
@@ -289,7 +289,7 @@ int ai_DragWindow =
 int ai_DragObj =
     -1; /* 0x62a8d0, the right-held d2 object (d2_RightHeldObj) whose tooltip ai_DragWindow shows, -1 = none */
 int ai_DragViewWin =
-    -1; /* 0x62a8d4, the first window of the tooltip view ai_DragWindow (d2_Views[].wins[0]), -1 = none */
+    -1; /* 0x62a8d4, the first window of the tooltip view ai_DragWindow (d2_Views_jzo5[].wins[0]), -1 = none */
 struct D3OBJECT *ai_DragPicked =
     0; /* 0x6f266c, the picked object (ai_PickedObject) the tooltip was last opened for, 0 = none */
 int ai_DragCutscene =
@@ -347,7 +347,7 @@ void ai_HandleItemDrag(void) {
     ai_DragObj = -1;
   }
   if (d2_RightHeldObj != -1 && d2_RightHeldObj != ai_DragObj) {
-    user = d2_Objs[d2_PointerObj].user;
+    user = d2_Objs_ptr[d2_PointerObj].user;
     if (user != 0) {
       if ((char *)user >= (char *)&ai_Chars[0] &&
           (char *)user <
@@ -411,7 +411,7 @@ void ai_HandleItemDrag(void) {
     }
     if (ai_DragWindow != -1) {
       ai_DragObj = d2_RightHeldObj;
-      ai_DragViewWin = d2_Views[ai_DragWindow].wins[0];
+      ai_DragViewWin = d2_Views_jzo5[ai_DragWindow].wins[0];
       if (dm_L.rhold != 0)
         di_Absolute = 0;
     } else {
@@ -501,9 +501,9 @@ int ai_OpenItemTooltip(int idx) {
   else
     view = d2_OpenForm(0, 0, "ToolTip\\ToolTip_Objekte_Handelsgut");
   d2_CentreViewWindows(view);
-  win = &d2_Wins[d2_Views[view].wins[0]];
-  if (win->x + win->w > d2_ScreenW - 0x10)
-    d2_MoveObj(d2_ScreenW - win->w - 0x10, win->y, win->parent);
+  win = &d2_WinsTbl[d2_Views_jzo5[view].wins[0]];
+  if (win->x + win->w > d2_ScreenWidth - 0x10)
+    d2_MoveObj(d2_ScreenWidth - win->w - 0x10, win->y, win->parent);
   d2_SetForm(0, 2);
   d2_WinOpenPic(0, 0, idx + 0xdf, d2_LastWindow);
   io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_HILFE);
@@ -660,9 +660,9 @@ int ai_OpenUpgradeTooltip(int idx) {
     return -1;
   view = d2_OpenForm(0, 0, "ToolTip\\ToolTip_Objekte_Upgrades");
   d2_CentreViewWindows(view);
-  win = &d2_Wins[d2_Views[view].wins[0]];
-  if (win->x + win->w > d2_ScreenW - 0x10)
-    d2_MoveObj(d2_ScreenW - win->w - 0x10, win->y, win->parent);
+  win = &d2_WinsTbl[d2_Views_jzo5[view].wins[0]];
+  if (win->x + win->w > d2_ScreenWidth - 0x10)
+    d2_MoveObj(d2_ScreenWidth - win->w - 0x10, win->y, win->parent);
   d2_SetForm(0, 2);
   d2_WinOpenPic(0, 0, idx + 0xdf, d2_LastWindow);
   io_PrintText(idx * 2 + TXT_OBJ_KEIN_OBJEKT_HILFE);
@@ -1001,7 +1001,7 @@ void ai_ValidateBookmarks(void) {
   }
 }
 
-/* 0x5894d0, the bookmark keys (151 B): on a key (kb_Last) without the left shift held (kb_Down[0x2a]), the
+/* 0x5894d0, the bookmark keys (151 B): on a key (dii_Last) without the left shift held (kb_Down[0x2a]), the
    first bookmark of that key still set after ai_ValidateBookmarks selects its building and object (or -1) in
    the panel (sv_SelectPanelObject) */
 void ai_SelectBookmark(void) {
@@ -1009,10 +1009,10 @@ void ai_SelectBookmark(void) {
   AIOBJ *o;
   int i;
 
-  if (kb_Last == 0 || kb_Down[0x2a] != 0)
+  if (dii_Last == 0 || kb_Down[0x2a] != 0)
     return;
   for (i = 0; i < 11; i++) {
-    if (ai_Bookmarks[i].key == kb_Last && kb_Down[0x2a] == 0) {
+    if (ai_Bookmarks[i].key == dii_Last && kb_Down[0x2a] == 0) {
       ai_ValidateBookmarks();
       if (ai_Bookmarks[i].building != -1) {
         b = gm_FindBuildingById(ai_Bookmarks[i].building);
@@ -1114,12 +1114,12 @@ void ai_BookmarkWindow(void) {
     if (rebuild) {
       d2_SetForm(view, 1);
       if (group != -1) {
-        sel = d2_Radios[group].sel;
+        sel = d2_arRadios[group].sel;
         d2_RadioClear(group);
       }
       d2_RemoveWindowObjects(d2_LastWindow, 1);
       group = d2_CreateRadioGroup(0);
-      d2_Radios[group].flags = 1;
+      d2_arRadios[group].flags = 1;
       for (i = 0; i < 11; i++) {
         b = 0;
         o = 0;
@@ -1133,44 +1133,44 @@ void ai_BookmarkWindow(void) {
           d2_WinOpenPic(0x60, i * 0x38, b->type + 0x427, d2_LastWindow);
           txt_Format(line, (intptr_t)"%2N8~ %1G", b->owner, b);
           t = d2_CreateWinText(0x9c, i * 0x38 + 9, line, d2_LastWindow);
-          d2_Objs[t].w = 0x80;
-          d2_Objs[t].font = 0x54;
+          d2_Objs_ptr[t].w = 0x80;
+          d2_Objs_ptr[t].font = 0x54;
         } else {
           t = d2_CreateWinText(0x60, i * 0x38 + 9,
                                txt_Ptrs[TXT_HTK_NICHT_BELEGT], d2_LastWindow);
-          d2_Objs[t].font = 0x53;
+          d2_Objs_ptr[t].font = 0x53;
         }
         if (o != 0 && o->id != 0xfd) {
           d2_WinOpenPic(0x128, i * 0x38, o->id + 0xdf, d2_LastWindow);
           txt_Format(line, (intptr_t)"%1s",
                      o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           t = d2_CreateWinText(0x164, i * 0x38 + 0x12, line, d2_LastWindow);
-          d2_Objs[t].w = 0x80;
-          d2_Objs[t].font = 0x54;
+          d2_Objs_ptr[t].w = 0x80;
+          d2_Objs_ptr[t].font = 0x54;
         }
       }
       d2_RadioSelect(group, sel);
       rebuild = 0;
     }
-    if (dm_L.rup != 0 || kb_Last == 0x58 || kb_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == 0x58 || dii_Last == 1)
       sv_PopRequest = 1;
     if (d2_ClickedId != -1) {
-      if (d2_PointerObj == buttons[1] && d2_Radios[group].sel != -1) {
-        ai_ClearBookmark(&ai_Bookmarks[d2_Radios[group].sel]);
+      if (d2_PointerObj == buttons[1] && d2_arRadios[group].sel != -1) {
+        ai_ClearBookmark(&ai_Bookmarks[d2_arRadios[group].sel]);
         rebuild = 1;
       }
-      if (d2_PointerObj == buttons[0] && d2_Radios[group].sel != -1) {
-        ai_SetBookmark(d2_Radios[group].sel);
+      if (d2_PointerObj == buttons[0] && d2_arRadios[group].sel != -1) {
+        ai_SetBookmark(d2_arRadios[group].sel);
         rebuild = 1;
       }
     }
     d2_MenuNavigate(group);
-    if (d2_Radios[group].sel != -1 &&
-        ai_Bookmarks[d2_Radios[group].sel].building != -1)
+    if (d2_arRadios[group].sel != -1 &&
+        ai_Bookmarks[d2_arRadios[group].sel].building != -1)
       d2_SetObjEnabled(buttons[1], 1);
     else
       d2_SetObjEnabled(buttons[1], 0);
-    if (d2_Radios[group].sel == -1)
+    if (d2_arRadios[group].sel == -1)
       d2_SetObjEnabled(buttons[0], 0);
     else
       d2_SetObjEnabled(buttons[0], 1);
@@ -1234,11 +1234,11 @@ void ai_SaveScreenshot(void) {
   sv_RunFrame(0, sv_FrameMask);
   n = ai_ScreenshotCount++;
   sprintf(name, "gamedata/screenshots/gilde%04i.bmp", n);
-  img = (unsigned char *)mem_Alloc(d2_ScreenW * d2_ScreenH * 3, "f3_sv_t:d");
+  img = (unsigned char *)mem_Alloc(d2_ScreenWidth * d2_ScreenHVar * 3, "f3_sv_t:d");
   dd_Lock();
-  d2_Convert16ToRgb(0, 0, d2_ScreenW, d2_ScreenH, dd_Surface, 0, 0, img);
+  d2_Convert16ToRgb(0, 0, d2_ScreenWidth, d2_ScreenHVar, dd_Surface, 0, 0, img);
   dd_Unlock();
-  bmp_Save24(name, d2_ScreenW, d2_ScreenH, img);
+  bmp_Save24(name, d2_ScreenWidth, d2_ScreenHVar, img);
   mem_Free(img);
   sv_SetStatusText(txt_Ptrs[TXT_SCREENSHOT]);
 }
@@ -1249,15 +1249,15 @@ void ai_SaveScreenshot(void) {
 void ai_SlotKeys(void) {
   int i;
 
-  if (kb_Last == 0)
+  if (dii_Last == 0)
     return;
   if (sv_QuickJump.panelFlag == 1)
     return;
-  if (kb_Last == 0x58)
+  if (dii_Last == 0x58)
     ai_BookmarkWindow();
   ai_SelectBookmark();
   for (i = 0; i < 11; i++) {
-    if (ai_Bookmarks[i].key == kb_Last && kb_Down[0x2a] != 0)
+    if (ai_Bookmarks[i].key == dii_Last && kb_Down[0x2a] != 0)
       ai_SetBookmark(i);
   }
 }
@@ -1266,30 +1266,30 @@ void ai_Quicksave(void);
 void ai_ApplyOptions();
 
 /* 0x589cf0, the speed keys each frame (264 B): the game speed ai_OptionSpeed in steps of 40, v = (int)(speed / 40 +
-   0.5f); kb_Last 0 = none and the panel flag sv_QuickJump.panelFlag == 1 return at once; the key 0x1f takes a screenshot
+   0.5f); dii_Last 0 = none and the panel flag sv_QuickJump.panelFlag == 1 return at once; the key 0x1f takes a screenshot
    (0x589bc0), the key 0x10 runs ai_Quicksave while d2_FocusedInput is 0 and sv_FrameMask has no 0x10000; then the
    ai_GameFlags byte: bit 2 (the network game) - with bit 0x10 (the host) the keys 0x4e / 0x4a only raise / lower
    cm_SpeedLevel (cm_RaiseSpeedLevel / cm_LowerSpeedLevel), without it they show the status text TXT_NET_GAME_SPEED;
    without bit 2 they raise / lower and step the speed between 0 and 4 * 40 by 40, then ai_ApplyOptions applies it
-   (kb_Last is read once more after each call) */
+   (dii_Last is read once more after each call) */
 void ai_SpeedKeys(void) {
   unsigned char key;
   unsigned char fl;
   int v;
 
   v = (int)((float)(ai_OptionSpeed / 40) + 0.5f);
-  key = kb_Last;
+  key = dii_Last;
   if (key == 0)
     return;
   if (sv_QuickJump.panelFlag == 1)
     return;
   if (key == 0x1f) {
     ai_SaveScreenshot();
-    key = kb_Last;
+    key = dii_Last;
   }
   if (key == 0x10 && d2_FocusedInput == 0 && (sv_FrameMask & 0x10000) == 0) {
     ai_Quicksave();
-    key = kb_Last;
+    key = dii_Last;
   }
   fl = ai_GameFlags;
   if ((fl & 4) == 0) {
@@ -1300,7 +1300,7 @@ void ai_SpeedKeys(void) {
         ai_OptionSpeed = v * 40;
         ai_ApplyOptions();
       }
-      key = kb_Last;
+      key = dii_Last;
     }
     if (key == 0x4a) {
       cm_LowerSpeedLevel();

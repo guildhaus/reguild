@@ -24,7 +24,7 @@
 #include "rdroad.h"
 
 G15ROAD rd_Road;                             /* 0xf81300 */
-int ai_NBauplaetze;   /* 0xf812e0, the number of building sites */
+int ai_NSites;   /* 0xf812e0, the number of building sites */
 G15BK *ai_Bauplaetze; /* 0xf812e4, the building sites */
 
 /* 0x4bcc20, lays a road from the building site of object obj (name: 0x58f640) to the next road (marks its cells
@@ -293,7 +293,7 @@ G15BK *rd_GetBKSize(char *name) {
   int i;
   char buf[0x40];
 
-  for (i = 0; i < ai_NBauplaetze; i++) {
+  for (i = 0; i < ai_NSites; i++) {
     if (strcmpi(name, ai_Bauplaetze[i].name) == 0)
       return &ai_Bauplaetze[i];
   }

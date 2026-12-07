@@ -51,7 +51,7 @@ int util_Random(
 extern OPTIONBYTES ai_GfxResolution;
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 
-extern struct D2OBJ *d2_Objs; /* 0xf8f080, d2.h: D2OBJ * */
+extern struct D2OBJ *d2_Objs_ptr; /* 0xf8f080, d2.h: D2OBJ * */
 extern struct D2WIN *
     d2_LastWindowPtr; /* 0x6ed980, d2.h: the window a screen works in (created last) */
 
@@ -88,22 +88,22 @@ typedef struct SAVESLOTVIEW { /* 0x220, one slot of the save / load window */
           req.title the save's title (the header's +0x9c) */
 } SAVESLOTVIEW; /* 0x220 */
 #pragma pack(pop)
-extern D2INPUT d2_Inputs[0x80];         /* 0xfa6020, d2.h */
-extern int d2_FontHeight;               /* 0xf8f084, d2.h */
+extern D2INPUT d2_Inputs_arr[0x80];         /* 0xfa6020, d2.h */
+extern int d2_FontHeight_val;               /* 0xf8f084, d2.h */
 extern struct D2INPUT *d2_FocusedInput; /* 0x6ed9dc, d2.h: D2INPUT * */
 int d2_WinCreateSlider(int x, int y, int pic, char *caption,
-                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs */
+                       int win);       /* 0x46bf10, d2.h: D2OBJ *d2_Objs_ptr */
 void d2_SetObjWidth(int obj, short w); /* 0x46c260, d2.h */
 int d2_OpenInput(int x, int y, int w, int h,
                  unsigned char flags); /* 0x46a110 */
 void d2_RemoveObj(int obj);            /* 0x46e710 */
 void d2_SetObjMax(int obj, int v); /* 0x475f40 */
-extern D2WIN d2_Wins[]; /* 0xf8f120, d2.h: D2WIN d2_Wins[0x61] */
+extern D2WIN d2_WinsTbl[]; /* 0xf8f120, d2.h: D2WIN d2_WinsTbl[0x61] */
 int d2_CreateWindow(); /* 0x472390, d2.c; @original why: d2_CreateWindow is a K&R definition, the original's calls push movsx-promoted ints (byte-matched d2_CreateChildWindow) */
 void d2_PlaceWindowScaled(int win, int flags); /* 0x475730, d2.c */
 int d2_RemoveWindow(int win);                  /* 0x472ce0, d2.c */
-extern short d2_ScreenW; /* 0xfb9072, d2.h */
-extern short d2_ScreenH; /* 0xfb9070, d2.h */
+extern short d2_ScreenWidth; /* 0xfb9072, d2.h */
+extern short d2_ScreenHVar; /* 0xfb9070, d2.h */
 D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                      unsigned int flags); /* 0x4767d0, d2.h */
 void d2_ReleaseFade(D2FADE *f);           /* 0x476860, d2.h */
@@ -128,8 +128,8 @@ typedef struct SCREENMODE { /* 8 bytes, a screen mode of the table 0x62d7b8 */
 int cm_SendExSysMessage(unsigned char id, void *msg); /* 0x4c4db0, as in cm.h */
 void ai_LeaveGameScreen(void);                        /* 0x5d6fa0, below */
 int ai_HasQuicksavePlayer(void);                       /* 0x5d73e0, below */
-extern unsigned int d3s_TexSize;    /* 0xfb9260, d3s.c */
-extern unsigned int d3s_MaxTexSize; /* 0xfb91dc, d3s.c */
+extern unsigned int d3s_TextureSizeVar;    /* 0xfb9260, d3s.c */
+extern unsigned int d3s_MaxTextureSz; /* 0xfb91dc, d3s.c */
 extern D3SCENE d3_Scenes[];         /* 0xfd7ba0 */
 void d3_ReloadMeshes(unsigned int mask, int type,
                      void (*progress)(int a, int i,
@@ -387,15 +387,15 @@ void ai_BloodRevengeWindow(AIBLD *building) {
   d2_SetForm(form, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(form, 1);
-  rows[0].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
+  rows[0].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 2;
   rows[0].y = 0x1e;
-  rows[1].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 3 - 10;
+  rows[1].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 3 - 10;
   rows[1].y = 0x7d;
-  rows[2].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) * 2 / 3 + 10;
+  rows[2].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) * 2 / 3 + 10;
   rows[2].y = 0x7d;
-  rows[3].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) / 3 - 100;
+  rows[3].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) / 3 - 100;
   rows[3].y = 0xdc;
-  rows[4].x = (d2_Wins[d2_LastWindow].w - d2_Pics[0x5da].w) * 2 / 3 + 100;
+  rows[4].x = (d2_WinsTbl[d2_LastWindow].w - d2_Pics[0x5da].w) * 2 / 3 + 100;
   rows[4].y = 0xdc;
   d2_SetForm(form, 3);
   sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_BLUTRACHE_CMD],
@@ -419,12 +419,12 @@ void ai_BloodRevengeWindow(AIBLD *building) {
         ai_AmountRow(row->x, row->y, d2_LastWindow, 0x54, row, 1);
         if (i < n) {
           d2_SetObjEnabled(row->ctl[0], 1);
-          d2_Objs[row->ctl[0]].interactive = 1;
-          d2_Objs[row->ctl[0]].style = 3;
-          d2_Objs[row->ctl[0]].user = row->rec;
-          d2_Objs[row->ctl[0]].greyed = 0;
+          d2_Objs_ptr[row->ctl[0]].interactive = 1;
+          d2_Objs_ptr[row->ctl[0]].style = 3;
+          d2_Objs_ptr[row->ctl[0]].user = row->rec;
+          d2_Objs_ptr[row->ctl[0]].greyed = 0;
         } else {
-          d2_Objs[row->ctl[0]].greyed = 1;
+          d2_Objs_ptr[row->ctl[0]].greyed = 1;
         }
         if (row->rec == 0 || i == 0) {
           r = 0;
