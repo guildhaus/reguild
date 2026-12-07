@@ -662,6 +662,39 @@ char vfs_MakeDirs(char *name, VFSDIR *root) {
 int vfs_RemoveFile(char *path) {
   return remove(path) == 0;
 }
+/* unlinked, removed by /OPT:REF: Rich header. The original loaded three more OLDNAMES.LIB alias members (12.7291 x10,
+   ours had 7) and three more C members of LIBC (10.8047 x136, ours 133) that left no code: three CRT functions called
+   by their old names in removed functions. Which three is not in the image; strlwr here and filelength / fileno
+   below are our choice (each one LIBC member, no new import; notes/vc6-data.md, s28). vfs_UpperCase's counterpart */
+char *vfs_LowerCase(char *path) {
+  return strlwr(path);
+}
+/* unlinked, removed by /OPT:REF: Rich header (the old names filelength and fileno, see vfs_LowerCase): the size of an
+   open real file and what is left behind its position. The body is ours; its size class (raw 144 or 160) belongs
+   to the /OPT:ICF survivor fit (notes/vc6-data.md, s28) */
+long vfs_RealFileSize(FILE *fp, long *left) {
+  long size, pos;
+
+  if (!fp)
+    return -1;
+  pos = ftell(fp);
+  size = filelength(fileno(fp));
+  if (size < 0) {
+    if (pos < 0 || fseek(fp, 0, SEEK_END))
+      return -1;
+    size = ftell(fp);
+    fseek(fp, pos, SEEK_SET);
+    if (size < 0)
+      return -1;
+  }
+  if (left) {
+    if (pos < 0 || pos > size)
+      *left = 0;
+    else
+      *left = size - pos;
+  }
+  return size;
+}
 /* 0x430470, opens a file of the directory tree. mode: R read (default), W write, B binary (default), T text,
    Z gzip (default), N plain. Files inside zip archives can only be read, and only in binary mode. Every step that can fail
    leaves f at 0 and what follows stands under if (f) / if (!f): the name and flags of an opened file, the

@@ -216,13 +216,26 @@ int sfx_SetNumSamples(int n) {
     ret = -1;
   return ret;
 }
-/* unlinked, removed by /OPT:REF: IAT order */
-int sfx_ActiveSamples(SFXDRIVER *d) {
+/* unlinked, removed by /OPT:REF: IAT order; its size class (raw 96 or 112) belongs to the /OPT:ICF survivor fit
+   (notes/vc6-data.md, s28) */
+int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
   int ret = 0;
+  int n, max;
 
-  if (sfx_Initialized && sfx_FindDriver(d) >= 0)
-    ret = AIL_active_sample_count(d->drv);
-  else
+  if (sfx_Initialized && sfx_FindDriver(d) >= 0) {
+    max = d->max;
+    if (max > sfx_NumSamples)
+      max = sfx_NumSamples;
+    n = AIL_active_sample_count(d->drv);
+    if (n < 0)
+      n = 0;
+    if (n > max)
+      n = max;
+    if (active)
+      *active = n;
+    if (unused)
+      *unused = max - n;
+  } else
     ret = -1;
   return ret;
 }
@@ -789,12 +802,22 @@ int sfx_NumDrivers(void) {
       n++;
   return n;
 }
-/* unlinked, removed by /OPT:REF: IAT order */
-int sfx_GetStreamPan(HSTREAM s, int *pan) {
+/* unlinked, removed by /OPT:REF: IAT order; its size class (raw 96 or 112) belongs to the /OPT:ICF survivor fit
+   (notes/vc6-data.md, s28) */
+int sfx_GetStreamPan(HSTREAM s, int *left, int *right) {
   int ret = 0;
+  int pan;
 
   if (sfx_Initialized && sfx_FindStream(s) >= 0) {
-    *pan = AIL_stream_pan(s);
+    pan = AIL_stream_pan(s);
+    if (pan < 0)
+      pan = 0;
+    if (pan > 127)
+      pan = 127;
+    if (left)
+      *left = 127 - pan;
+    if (right)
+      *right = pan;
   } else
     ret = -1;
   return ret;
