@@ -311,7 +311,6 @@ extern int d3fl_SourcePitchVal; /* 0xfbbd10, source bytes per row step */
 extern int d3fl_SrcStepVal;  /* 0xfc0d40, source bytes per pixel step */
 extern int d3fl_WStride;   /* 0xfc2560, weight bytes per row step */
 void _m_empty(void);      /* MMX emms intrinsic (Processor Pack) */
-#pragma intrinsic(_m_empty)
 
 void d3fl_Invalidate(D3FLMAP *map); /* 0x440140 */
 struct TSTEXTURE;

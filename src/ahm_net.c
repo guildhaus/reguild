@@ -24,6 +24,8 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: the funct
 /* clang-format on */
 
 /* dcp unit split: the declarations of ahm before the moved functions */
+#define ahm_min(a, b) (((a) < (b)) ? (a) : (b))
+#define ahm_max(a, b) (((a) > (b)) ? (a) : (b))
 static __inline int ahm_ClampAttr(char *s) {
   int v;
   v = atoi(s);

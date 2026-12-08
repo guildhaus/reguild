@@ -1980,7 +1980,7 @@ typedef struct AIMSG { /* 0xf8 bytes, given to cm_SendLongMessage */
       float buildRot
           [3]; /* 0x90, the plot's angles (ai_ObjectAngle: [1] the turn) */
       char buildPath
-          [0x5c]; /* 0x9c, the path of the building's model group ("...gebaeude/*gb_<NAME>.ogr");
+          [0x5c]; /* 0x9c, the path of the building's model group ("...gebaeude/" "*gb_<NAME>.ogr");
                      the size is reasoned: up to the record's end */
     };
     struct

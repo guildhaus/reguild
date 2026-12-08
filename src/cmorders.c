@@ -258,7 +258,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           if (k->kind == 2)
             hit = 1;
           else {
-            int side = c->side;
+            AICHAR *side = c->side;
             r = util_Random(0xff);
             if (side == cm_FightDefender)
               st = (int)((k->accuracy * 0.01) * c->sk83 * cm_DefenseFactor);
@@ -394,7 +394,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
       }
       {
-      int act = c->scene->actions;
+      struct CHACTION *act = c->scene->actions;
       if (p->storeStep == 0) {
         if (act == 0) {
           p->b0c = 1;
