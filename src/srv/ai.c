@@ -35,6 +35,72 @@
 #include "mem.h"
 
 
+/* removed by /OPT:REF (no server code calls it). The image proves ai's literal pool: right after amt's named
+   constants (amt_Pay ends at server:0x100246a8) and before ahm_net's literals the .rdata holds 1000.0f
+   (0x100246a8), then the doubles 2.0 (0x100246b0), 1000.0 (0x100246b8) and 0.0 (0x100246c0): src/ai.c's
+   ai_GrowNeeds (the exe's 0x47dab0) emits 50.0f, 1000.0f, 2.0, 0.002, 1000.0, 0.0 in this order, no other function
+   of the exe's ai.c or amt.c emits any of the four, and the image holds neither 0.002 nor 50.0f (nor 0.001,
+   0.001f or 0.002f) anywhere. So the server's ai.c held an earlier ai_GrowNeeds: the exe's, but the selected need's
+   weight without a literal factor on the satiety need and the reduction of a saturated need without 50.0f.
+   Ours: those two expressions (the weight reads the satiety need's own rate, mood[13][1]; the reduction stores
+   950.0f, which VC6 writes as an immediate and which equals the exe's *p - 50 for the clamped *p == 1000) */
+
+void ai_GrowNeeds(AICHAR *c) {
+  float *p;
+  union {
+    float f;
+    int i;
+  } best;
+  int i, bi;
+
+  c->mood[13][2] = min(max(0.0, (c->mood[13][0] + c->mood[13][2]) -
+                                    c->mood[13][1] * c->mood[13][2]),
+                       1000.0);
+  best.f = 0.0;
+  bi = best.i;
+  for (i = 0; i < 13; i++) {
+    if (i != c->sel) {
+      if (i == 1)
+        c->mood[1][2] = 0;
+      else if (i == 0) {
+        if (c->money <= 6)
+          goto grow;
+        c->mood[0][2] = 0;
+      } else if (i == 2) {
+        if (c->bld2 == 0 && c->kind != 3)
+          goto grow;
+        c->mood[2][2] = 0;
+      } else if (i == 3) {
+        c->mood[3][2] =
+            min(max(0.0, ((c->mood[3][0]) * c->mood3Rate + c->mood[3][2]) -
+                             c->mood[3][1] * c->mood[3][2]),
+                1000.0);
+      } else {
+      grow:
+        p = &c->mood[i][2];
+        *p = min(max(0.0, (c->mood[i][0] + *p) - c->mood[i][1] * *p), 1000.0);
+      }
+    }
+    if (i == c->sel) {
+      if ((2.0 - c->mood[13][2] * c->mood[13][1]) * c->mood[i][2] >= best.f) {
+        bi = i;
+        best.f = (2.0 - c->mood[13][2] * c->mood[13][1]) * c->mood[i][2];
+      }
+    } else if (c->mood[i][2] >= best.f) {
+      best.f = c->mood[i][2];
+      bi = i;
+    }
+  }
+  if (bi != c->sel) {
+    p = &c->mood[c->sel][2];
+    if (*p >= 1000.0f)
+      *p = 950.0f;
+    c->sel = (unsigned char)bi;
+    c->mood[13][2] = 0;
+  }
+}
+
+
 /* server:0x1000b030, resets the job state of a working character (kinds 1 / 2 with a job): clears the 16 bytes
    at 0x1b4 (the flags, budget, product and target) and sets the job flag bit 0 */
 
