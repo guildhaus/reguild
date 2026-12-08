@@ -30,5 +30,23 @@ int ahm_HasRecord(AICHAR *c) {
   }
   return 0;
 }
+/* removed by /OPT:REF (no server code calls it): src/ahm.c's ahm_Share (the exe's 0x4eab20), the share (byte /
+   252) number i (0 .. 3) of the record of the character c's object (+8 .. +0xb); -1.0 when it has none. The image
+   defines 0.003968254f (= 1 / 252) at server:0x100246cc, before ahm_net's literals (0.5f at 0x100246d0 ..), while
+   ahm_net's ahm_CreateAlchemist, its only surviving user, emits it after 0.5f: an earlier object defined it, and the
+   exe's only function of ai / ahm that emits it with no literal the image lacks is this one (-1.0f is defined at
+   0x10024330). Not explained by it: 252.0f (0x100246c8) before it, which ahm_net's ahm_SetShare emits last */
 
-
+float ahm_Share(AICHAR *c, int i) {
+  if (ahm_HasRecord(c) != 0) {
+    if (i == 0)
+      return (float)(c)->bld->ahm->share[0] * 0.003968254f;
+    if (i == 1)
+      return (float)(c)->bld->ahm->share[1] * 0.003968254f;
+    if (i == 2)
+      return (float)(c)->bld->ahm->share[2] * 0.003968254f;
+    if (i == 3)
+      return (float)(c)->bld->ahm->share[3] * 0.003968254f;
+  }
+  return -1.0f;
+}
