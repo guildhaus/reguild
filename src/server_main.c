@@ -831,6 +831,10 @@ int srv_Exec(void) {
   return 0;
 }
 
+/* server_main's plain .data block opens with a 40-byte text no instruction or pointer of the image refers to (a
+   function /OPT:REF removed sent it, by its words a connection test): 0x10027ab0, right after zutil's last literal
+   (the 4 zero bytes before it are the block's 8-alignment: it holds the >= 64-byte path buffers) */
+char srv_TalkText[40] = "This is Gilde talking, can you hear me?"; /* server:0x10027ab0 */
 char srv_GamePath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027ad8, game.ini's General/GamePath */
 /* the rest of this file's plain .data block before its literals (0x10027ce8 ..): a second path buffer with the same
    default and an int 1; no surviving instruction or pointer refers to them: data of functions /OPT:REF removed */
