@@ -108,7 +108,7 @@ int veg_Fits(G15PLANT *p, int x, int z, int size) {
   }
   return 1;
 }
-/* 0x4bc7c0, sets the plant at x / z (a new record if none) to type (0 removes it); fall: autumn model
+/* 0x4bc7c0, server:0x10013b60, sets the plant at x / z (a new record if none) to type (0 removes it); fall: autumn model
    @original the free-record search leaves with goto add and tests i >= 0x40 after the loop (always true there):
    that test puts the not-found return 0 after the pops as in the original */
 
@@ -135,6 +135,15 @@ add:
 found:
   q = &p[i];
   q->type = type;
+#ifdef DCP_TARGET_server
+  if (fall == 0) { /* the server keeps no models */
+    q->fallId = -1;
+    if (type != 0)
+      q->state = 1;
+    else
+      q->state = -1;
+  }
+#else
   if (fall == 0) {
     q->fallId = -1;
     if (type != 0)
@@ -153,6 +162,7 @@ found:
     }
     veg_LoadModel(q, fall);
   }
+#endif
   q->x = x;
   q->z = z;
   if (t != 0)
@@ -279,4 +289,4 @@ G15TREE veg_Types[] = {{439, "TANNE", 3, 1, 4, 0},
                        {440, "BUCHE", 5, 1, 4, 0},
                        {441, "EICHE", 5, 2, 8, 0},
                        {0, "", 0, 1, 0, 0}}; /* 0x602860 */
-int veg_NextId = 0;                          /* 0x6f0748, the next plant id */
+int veg_NextId = 0;                          /* 0x6f0748, server:0x10031ffc, the next plant id */

@@ -4270,6 +4270,52 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
    5, the plant */
 
 int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  char r = 2;
+  G15PLANT *o = 0;
+  int fits = 0;
+  AIBLD *b;
+  G15TREE *t;
+
+  m->plant.id = veg_NextId; /* the server hands out the ids */
+  b = gm_BuildQuery(1, 1, m->plant.bldId);
+  if (b != 0) {
+    t = veg_FindType(m->plant.type);
+    if (t != 0 && m->plant.fall == 0) {
+      if (veg_Fits(b->plants, m->plant.x, m->plant.z, t->size) != 0)
+        fits = 1;
+    } else
+      fits = 1;
+    if (m->plant.fall != 0) {
+      o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
+      if (o != 0 && o->fallId != -1)
+        return 1;
+    } else if (m->plant.fallId != -1) {
+      o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
+      if (s != 0) {
+        s->ref = o;
+        s->state = 1;
+        s->kind = 5;
+      }
+      return 0;
+    }
+    if (fits != 0)
+      o = veg_SetPlant(b->plants, m->plant.x, m->plant.z, m->plant.type,
+                       m->plant.fall);
+    if (o != 0) {
+      r = 1;
+      o->bldId = b->id;
+      if (m->plant.fall != 0)
+        o->fallId = m->plant.fallId;
+    }
+  }
+  if (s != 0) {
+    s->state = r;
+    s->kind = 5;
+    s->ref = o;
+  }
+  return 0;
+#else
   char r = 2;
   int fits = 0;
   int save = d3_CurrentScene;
@@ -4329,6 +4375,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
     s->ref = o;
   }
   return 0;
+#endif
 }
 /* 0x4c9740, server:0x1000e200, message 0x2d: creates the church's sermon object (kind 0x1b5) in the building owner (data[4], resolved
    by cm_ResolveId), copies the sermon settings (data[8], AISERMON) into it and sets it 0x40 percent full */
@@ -5012,6 +5059,33 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
    is loaded in the town scene and replaces the old object at its place and heading, with the upgrade effect
    script, the hooks, banners, the season's textures, torches, lights and a restarted chimney smoke. */
 int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AIBLD *b;
+  AIBTYPE *t;
+
+  m->upgrade.nextObjId = ai_NextObjectId; /* the server hands out the ids */
+  b = gm_BuildQuery(1, 1, m->upgrade.bldId);
+  if (b == 0)
+    return 1;
+  t = &ai_BTypesPtr[b->type];
+  if (t->cap247 >= t->maxLevel) {
+    err_Message("cm_ExSetGebUpgrade(): already highest level");
+    return 1;
+  }
+  b->type++;
+  b->level = b->level + (100 - b->level) / 2;
+  gm_SetCapacities(b);
+  gm_StockBuildingObjects(b);
+  if (t->kind == 0x1d)
+    gv_GrowGraveyard(b);
+  gm_RefreshGoodsLists(ai_OwnPlayer);
+  if (s != 0) {
+    s->state = 2;
+    s->kind = 0;
+    s->ref = 0;
+  }
+  return 0;
+#else
   char name[0x80];
   char path[0x104];
   char found[0x100];
@@ -5130,12 +5204,39 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
+#endif
 }
 /* 0x4cb100, server:0x1000e510, message 0x3b (cm_SendBuildingDestroyed): destroys the building m->destroy.bldId - frees its carts,
    drops it from every character whose bld it is, deletes its scene object, stops its chimney smoke effect, then
    frees the building record */
 
 int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AIBLD *b;
+  AIOBJ *o;
+  AIBLD **bld;
+
+  b = gm_BuildQuery(1, 1, m->destroy.bldId);
+  if (b == 0)
+    return 1;
+  for (o = gm_Query(0, 2, 7, 4, 0x1d); o != 0; o = gm_QueryNext()) {
+    if (o->bldId == b->id)
+      gm_FreeObject(o);
+  }
+  /* the bld of every character record (the end is the field of the record after the table) */
+  for (bld = &ai_Chars[0].bld; (intptr_t)bld < (intptr_t)&ai_Chars[0x300].bld;
+       bld = (AIBLD **)((char *)bld + sizeof(AICHAR))) {
+    if (*bld == b)
+      *bld = 0;
+  }
+  gm_FreeBuilding(b);
+  if (s != 0) {
+    s->state = 2;
+    s->kind = 0;
+    s->ref = 0;
+  }
+  return 0;
+#else
   int save = d3_CurrentScene;
   AIBLD *b;
   AIOBJ *o;
@@ -5175,6 +5276,7 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
+#endif
 }
 /* 0x4cb210, message 0x3c (cm_SendHandOverCrimes): hands the crimes over (or reopens them); the state is 2 unless
    gv_HandOverCrimes reports crimes, then 1 */
@@ -6295,6 +6397,22 @@ int cm_ExCancelParty(G17MSG *m, G17STAT *s) {
    and sets its 16 members' AICHAR.partyId to it; s->state is 2 (refused) when the check refuses, 1 when done */
 
 int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AICHAR *c;
+  int i;
+
+  if (cm_CheckCutsceneReady(m) != 0) {
+    if (s != 0)
+      s->state = 2;
+    return 1;
+  }
+  for (i = 0; i < 16; i++) {
+    c = gm_FindChar(m->ready.members[i]);
+    if (c != 0)
+      c->partyId = m->ready.partyId;
+  }
+  return 0;
+#else
   G28REC *q;
   AICHAR *c;
   int i;
@@ -6320,11 +6438,26 @@ int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
+#endif
 }
 /* 0x4ccaa0, server:0x1000ede0, handler of message 0x5a (cm_SendMoneyDelta): adds m->money.delta to the AICHAR.money of the character
    m->money.charId, kept in 0 .. 0x32; s->state is 1 when done, 2 (refused) and 1 returned when it is missing */
 
 int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AICHAR *c;
+  int v;
+
+  c = gm_FindChar(m->money.charId);
+  if (c == 0)
+    return 1;
+  v = m->money.delta + c->money;
+  v = v < 0 ? 0 : v;
+  if (v >= 0x32)
+    v = 0x32;
+  c->money = v;
+  return 0;
+#else
   AICHAR *c;
   int v;
 
@@ -6344,12 +6477,27 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
+#endif
 }
 /* 0x4ccb10, server:0x1000ee30, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
    character m->heldRounds.charId, kept in 0 .. 0xff; for our own character in a running game it pops to the game
    frame, and m->heldRounds.all goes to amt_ClearOfficesIfAll */
 
 int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AICHAR *c;
+  int v;
+
+  c = gm_FindChar(m->heldRounds.charId);
+  if (c == 0)
+    return 1;
+  v = c->heldRounds + m->heldRounds.delta;
+  v = v < 0 ? 0 : v;
+  c->heldRounds = v >= 0xff ? 0xff : v;
+  c->heldRounds = c->heldRounds > 0 ? c->heldRounds : 0;
+  amt_ClearOfficesIfAll(c, m->heldRounds.all);
+  return 0;
+#else
   AICHAR *c;
   int v;
 
@@ -6371,6 +6519,7 @@ int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
+#endif
 }
 /* 0x4ccbd0, server:0x1000eea0, handler of message 0x5c, the office-swap request m->trade (an AMTTRADE, sent by amt_SendOfficeSwap): sets
    s->state 2 and executes the swap with amt_ExecuteSwapMessage, s->state 1 when it went through; returns 1 when the
@@ -6505,6 +6654,28 @@ int cm_ExLobbyMessage(G17MSG *m, G17STAT *s) {
    gv_AddNewDead (gv.h); returns their result, -1 for an unknown type; s->state 2, then 1 when the order succeeded */
 
 int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  m->graveOrder.objId = ai_NextObjectId; /* the server hands out the ids */
+  m->graveOrder.seed = rand();
+  switch (m->graveOrder.type) {
+  case 0:
+    return gv_BuryCharacter((int *)m->data);
+  case 1:
+    return gv_ReserveGrave(&m->graveOrder);
+  case 2:
+    return gv_ExtendGrave(&m->graveOrder);
+  case 3:
+    return gv_SetGraveHolder(&m->graveOrder);
+  case 4:
+    return gv_OpenSize(&m->graveOrder);
+  case 5:
+    return gv_AdjustEntry(&m->graveOrder);
+  case 6:
+    return gv_AddNewDead(&m->graveOrder);
+  default:
+    return -1;
+  }
+#else
   int r;
 
   if (s != 0) {
@@ -6544,6 +6715,7 @@ int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
   if (s != 0 && r == 0)
     s->state = 1;
   return r;
+#endif
 }
 /* 0x4cced0, server:0x1000f120, handler of message 0x61, the grave move m->data (a GVMOVE): moves the dead of one grave size to another
    with gv_MoveGrave; s->state 2, then 1 when the move went through; returns gv_MoveGrave's result */
@@ -6645,6 +6817,44 @@ int cm_ExCreateAlchemist(G17MSG *m, G17STAT *s) {
    no alchemist record, -3 for an unknown command, else 0; s->state is 1 when the command succeeded, else 2 */
 
 int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AHMORDER *o;
+  AICHAR *c;
+  AIBLD *g;
+
+  c = gm_FindChar(m->ahmOrder.charId);
+  if (c == 0)
+    return -1;
+  if (ahm_HasRecord(c) == 0)
+    return -2;
+  o = &m->ahmOrder;
+  switch ((unsigned int)o->tag) {
+  case AHM_CMD_ADD_VALUE:
+    ahm_AddValue(o, c->bld->ahm);
+    break;
+  case AHM_CMD_DELETE:
+    g = c->bld;
+    ahm_DeleteAlchemist(o, g->ahm, g);
+    break;
+  case AHM_CMD_SET_SHARE:
+    ahm_SetShare(o, c->bld->ahm);
+    break;
+  case AHM_CMD_SET_PLACE:
+    ahm_SetPlaceValue(o, c->bld->ahm);
+    break;
+  case AHM_CMD_ADD_PLACE:
+    g = c->bld;
+    ahm_AddPlace(o, g->ahm, g);
+    break;
+  case AHM_CMD_REMOVE_PLACE:
+    g = c->bld;
+    ahm_RemovePlace(o, g->ahm, g);
+    break;
+  default:
+    return -3;
+  }
+  return 0;
+#else
   AHMORDER *o;
   AICHAR *c;
   AIBLD *g;
@@ -6689,6 +6899,7 @@ int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
   if (s != 0 && r != 0)
     s->state = 1;
   return 0;
+#endif
 }
 /* 0x4cd130, handler of message 0x65, the master change m->master (a G17MASTERMSG): the party m->master.partyId gets
    the character m->master.masterId as its host (G28REC.host); s->state 2, then 1; returns 1 when the party is gone */
