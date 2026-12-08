@@ -4929,6 +4929,7 @@ server	0x10014b40	gm_QueryNext	f3gmt	byte
 server	0x10014d10	gm_Query	f3gmt	byte	
 server	0x10014e40	gm_FindFreeObject	f3gmt	byte	
 server	0x10014e70	gm_RemoveObject	f3gmt	byte	
+server	0x10014f00	gm_FreeObjectExtra	f3gmt	byte	
 server	0x10014f10	gm_RemoveOwned	f3gmt	byte	
 server	0x10014f90	gm_FreeList	f3gmt	byte	
 server	0x10014fe0	gm_CreateObject	f3gmt	byte	
