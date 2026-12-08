@@ -5421,9 +5421,9 @@ int main_LastLoadProgress =
     0; /* 0x6f2610, the last loading progress the load callback drew */
 struct D3BGF *main_BookObject =
     0; /* 0x6f2614, the book object "Buch" loaded at the game start (d3io_LoadObjectRef; released at the end) */
-int ai_NextEventId = 0; /* 0x6f2618 */
+int ai_EventId = 0; /* 0x6f2618 */
 int he_EventTop =
-    0; /* 0x6f261c, the highest used index of he_Evts (own object: ai_NextEventId is a 4-byte int) */
+    0; /* 0x6f261c, the highest used index of he_Evts (own object: ai_EventId is a 4-byte int) */
 int he_QuickTop = 0;               /* 0x6f2620 / */
 char he_FindFirst = 0;             /* 0x6f2624, he.h */
 GAPDATA full_data_6f2625[3] = {0}; /* 0x6f2625 */

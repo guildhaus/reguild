@@ -294,3 +294,10 @@ G15TREE veg_Types[] = {{439, "TANNE", 3, 1, 4, 0},
                        {441, "EICHE", 5, 2, 8, 0},
                        {0, "", 0, 1, 0, 0}}; /* 0x602860, server:0x1002aac0 */
 int veg_NextId = 0;                          /* 0x6f0748, server:0x10031ffc, the next plant id */
+#ifdef DCP_TARGET_server
+/* the number of building sites (the exe's rdroad.c, split from rd, defines it with ai_Bauplaetze): the server's
+   common group of an object between f3gm and ls holds it, at 0x101db034 right after f3gm's ai_Goods and before
+   ls's ls_LoadedHeader; rd, whose exe copy (rd + rdroad) owns the building sites, is that object (lb has no
+   tie to them); ls reads it */
+int ai_NSites; /* server:0x101db034 */
+#endif

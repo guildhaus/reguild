@@ -77,7 +77,7 @@ extern char hst_KeyArray
 #include "hmt.h"
 #include "d3_anim.h"
 
-/* he_EventTop: view of ai_NextEventId (tools/data_views.py) */
+/* he_EventTop: view of ai_EventId (tools/data_views.py) */
 extern AIJOB he_Evts
     [0x400]; /* 0x6fab40, the 0x400 event records (ls.h cannot see AIJOB) */
 
@@ -128,7 +128,7 @@ int ls_SaveGame(char *name, char *path, unsigned flags) {
     return 0;
   }
   vfs_fwrite(&ai_NextObjectId, 4, 1, f);
-  vfs_fwrite(&ai_NextEventId, 4, 1, f);
+  vfs_fwrite(&ai_EventId, 4, 1, f);
   vfs_fwrite(&ai_Time_rec, 0xe, 1, f);
   vfs_fwrite(&ai_OwnPlayer, 1, 1, f);
   vfs_fwrite(&ai_PlayerChar->netId, 4, 1, f);
@@ -1213,7 +1213,7 @@ int ls_LoadGame(char *name, int kind) {
   init_FreeScenes();
   if (ls_ReadSaveHeader(h, &ls_LoadedHeader) == 0 ||
       ls_LoadedHeader.version > 0x1005a || ls_LoadedHeader.version < 0x10026 ||
-      !LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_NextEventId, 4) ||
+      !LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_EventId, 4) ||
       !LS_RD(&ai_Time_rec, 0xe) || !LS_RD(&ai_OwnPlayer, 1) ||
       !LS_RD(&ai_PlayerChar, 4) || !LS_RD(&ai_NextCharNumber, 4) ||
       !LS_RD(&ai_NextPlayerNumber, 4) || !LS_RD(&ai_CharCount, 4))
@@ -2539,7 +2539,7 @@ int ls_ReceiveGame(void) {
   ls_ReadSaveHeader(h, &hdr);
   if ((hdr.flags & 2) == 0 || hdr.version > 0x1005a)
     LS_LOADFAIL
-  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_NextEventId, 4) ||
+  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_EventId, 4) ||
       !LS_RD(&ai_Time_rec, 0xe) || !LS_RD(&ai_OwnPlayer, 1) ||
       !LS_RD(&ai_PlayerChar, 4) || !LS_RD(&ai_NextCharNumber, 4) ||
       !LS_RD(&ai_NextPlayerNumber, 4) || !LS_RD(&ai_CharCount, 4))

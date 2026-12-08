@@ -63,7 +63,7 @@ typedef struct
                sv_MoveToGroup / sv_CharStateIcons read it zero-extended, the kinds
                0x87 / 0x8c / 0x8f compare as bytes) */
   char pad01[3];
-  int id; /* 0x04, the event id (ai_NextEventId at its creation) */
+  int id; /* 0x04, the event id (ai_EventId at its creation) */
   unsigned short
       chr; /* 0x08, the index in ai_Chars of the character it is for (cm_ExAddCrime: of a
               kind 0x18 the witness told of the crime) */

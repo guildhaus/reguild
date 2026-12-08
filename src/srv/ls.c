@@ -625,7 +625,7 @@ int ls_ReceiveGame(void) {
       ls_LoadedHeader.version < 0x10013)
     LS_LOADFAIL
   ai_PlayerChar = 0;
-  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_NextEventId, 4) ||
+  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_EventId, 4) ||
       !LS_RD(&ai_Time_rec, 0xe) || !LS_RD(&ai_OwnPlayer, 1) ||
       !LS_RD(&ai_PlayerChar, 4) || !LS_RD(&ai_NextCharNumber, 4) ||
       !LS_RD(&ai_NextPlayerNumber, 4) || !LS_RD(&ai_CharCount, 4))
@@ -661,7 +661,8 @@ int ls_ReceiveGame(void) {
 }
 
 /* the server's own definitions of data the exe defines in files server.dll does not compile: commons of the
-   server's ls (the readers above use them; the image places them among the commons of the other units; ai_NextEventId
-   is server_main's: it lies in that object's common group, 0x101db580 .. 0x11760c78) */
-int ai_NSites;        /* server:0x101db034, the number of building sites (src/rdroad.c's in the exe) */
+   server's ls (the readers above use them; the image places them among the commons of the other units; ai_EventId
+   is server_main's: it lies in that object's common group, 0x101db580 .. 0x11760c78). ai_NSites is rd's (src/rd.c):
+   the image has it at 0x101db034, right after f3gm's ai_Goods and before this object's ls_LoadedHeader, while C1's
+   bucket order (ai_NSites 112, ls_LoadedHeader 13, ai_Bauplaetze 134) would put it last in ls's group */
 G15BK *ai_Bauplaetze; /* server:0x101db13c, the building sites (src/rdroad.c's in the exe) */

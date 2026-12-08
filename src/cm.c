@@ -3515,7 +3515,7 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
     }
     if (s == 0 && (msg.flags & 2))
       msg.flags = (msg.flags & ~2) | 4;
-    ai_NextEventId = m->nextEventId;
+    ai_EventId = m->nextEventId;
   }
   if (msg.type == 0x11 && he_IsMessageKindFiltered(msg.arg[0]) != 0)
     return 0;

@@ -682,7 +682,7 @@ int sprintf(char *buf, const char *fmt, ...);
 
 /* 0x53e040, creates the event record of the message `m`: its type needs both an alloc and a run handler (< 0xa7) and its
    receiver `to` (unless -1) must be a character; takes the first free of the 0x400 records he_Evts (raising
-   he_EventTop), copies the message into it (the character's index and netId, the new event id ai_NextEventId, the
+   he_EventTop), copies the message into it (the character's index and netId, the new event id ai_EventId, the
    words, the time, the flags, the ids and the arguments 0x58.. to 0xac..), lists it in he_QuickList when it is
    shown in the event bar (flags 8, he_QuickTop), calls the alloc handler and counts it (he_EventCnt); 0 when it
    cannot */
@@ -722,8 +722,8 @@ AIJOB *he_CreateEvent(AIMSG *msg) {
       he_QuickTop = j;
   }
   ev->kind = msg->type;
-  ev->id = ai_NextEventId;
-  ai_NextEventId++;
+  ev->id = ai_EventId;
+  ai_EventId++;
   ev->from = msg->fromId;
   for (k = 0; k < 0xc; k++)
     ev->words14[k] = (&msg->nIds)[k]; /* the message words +0x10..+0x3f */

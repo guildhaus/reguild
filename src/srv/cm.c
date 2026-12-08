@@ -317,11 +317,11 @@ int cm_CheckGroup(G17MSG *grp) {
 int cm_ResolveId(int a, int id) {
   /* the server keeps the last ids per connection: the one that sent the message a */
   if (id == -2)
-    return srv_Clients[((G17MSG *)a)->sender].lastCharId;
+    return srv_Conns[((G17MSG *)a)->sender].lastCharId;
   if (id == -3)
-    return srv_Clients[((G17MSG *)a)->sender].lastBuildingId;
+    return srv_Conns[((G17MSG *)a)->sender].lastBuildingId;
   if (id == -4)
-    id = srv_Clients[((G17MSG *)a)->sender].lastObjectId;
+    id = srv_Conns[((G17MSG *)a)->sender].lastObjectId;
   return id;
 }
 
@@ -671,7 +671,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->build.kind, k);
   if (b == 0)
     return 1;
-  srv_Clients[m->sender].lastBuildingId = b->id;
+  srv_Conns[m->sender].lastBuildingId = b->id;
   b->flags5aw = m->build.flags;
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, 0x30);
@@ -704,7 +704,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
                          m->chr.age, b, m->chr.job, m->chr.title, m->chr.a8);
   if (k == 0xffff)
     return 1;
-  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
+  srv_Conns[m->sender].lastCharId = ai_Chars[k].netId;
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -734,7 +734,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
                          0, m->named.job, 0, m->named.a8);
   if (k == 0xffff)
     return 1;
-  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
+  srv_Conns[m->sender].lastCharId = ai_Chars[k].netId;
   strncpy(ai_Chars[k].first, m->named.first, 0x10);
   c = &ai_Chars[k];
   t = gm_PlayerRecord(c);
@@ -1018,7 +1018,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
           o2->reserve = 4;
       }
     }
-    srv_Clients[m->sender].lastObjectId = o2->objId;
+    srv_Conns[m->sender].lastObjectId = o2->objId;
   price:
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
@@ -1225,7 +1225,7 @@ int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   o = gm_CreateObject(m->createObj.holder, m->createObj.item, 1);
   if (o == 0)
     return 1;
-  srv_Clients[m->sender].lastObjectId = o->objId;
+  srv_Conns[m->sender].lastObjectId = o->objId;
   memcpy(&o->lvl1c, m->createObj.block, 0x1f);
   if (s != 0)
     s->state = 1;
@@ -1542,8 +1542,8 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
 
 int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
   /* the server hands out the event ids: the clients create the event */
-  m->nextEventId = ai_NextEventId;
-  ai_NextEventId++;
+  m->nextEventId = ai_EventId;
+  ai_EventId++;
   return 0;
 }
 /* unlinked: handler of type 0x1d ("cm_ExSetHE"): sets the start, end and clock60 times, the stage and the argument
@@ -1577,9 +1577,9 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
   /* the server notes the lobby's ready (kind 1) and the sync (kind 0xe) of the sender and keeps the game speed
      (kind 18); the clients act on the rest */
   if (m->sys.kind == 1)
-    srv_Clients[m->sender].flags |= SRV_LOBBY_READY;
+    srv_Conns[m->sender].flags |= SRV_LOBBY_READY;
   if (m->sys.kind == 0xe)
-    srv_Clients[m->sender].flags |= SRV_SYNC;
+    srv_Conns[m->sender].flags |= SRV_SYNC;
   if (m->sys.kind == 18) {
     k = m->sys.arg[0];
     if (k >= 4)
@@ -1768,7 +1768,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   o = gm_CreateObject(k, 0x1b5, 1);
   if (o == 0)
     return 1;
-  srv_Clients[m->sender].lastObjectId = o->objId;
+  srv_Conns[m->sender].lastObjectId = o->objId;
   o->fill = 0x40;
   o->sermon = m->obj.value.sermon;
   o->sermon.enabled = 0;
@@ -2149,7 +2149,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   if (m->spawn.item != 0) {
     gm_CreateObject(ai_Chars[id].netId, m->spawn.item, 1);
   }
-  srv_Clients[m->sender].lastCharId = ai_Chars[id].netId;
+  srv_Conns[m->sender].lastCharId = ai_Chars[id].netId;
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -2204,7 +2204,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->geb.kind, c->id);
   if (b == 0)
     return 1;
-  srv_Clients[m->sender].lastBuildingId = b->id;
+  srv_Conns[m->sender].lastBuildingId = b->id;
   if (s != 0) {
     s->state = 1;
     s->kind = 2;
@@ -2588,7 +2588,7 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   q = gm_CreateObject(b->id, 0xca, 1);
   if (q == 0)
     return 1;
-  srv_Clients[m->sender].lastObjectId = q->objId;
+  srv_Conns[m->sender].lastObjectId = q->objId;
 found:
   r = q;
   r->report.when = m->spy.rep.when;

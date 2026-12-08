@@ -163,7 +163,7 @@ int amt_CheckOfficeMessage(struct AMTMSG *m); /* 0x4e6710 */
 extern signed char
     f3gmt_Relations_tbl[0x300][0x300]; /* 0x7e5360, relations between the characters */
 extern signed char ai_RelationMem_arr[0x300][0x300]; /* 0x889f80 */
-extern int ai_NextEventId;                          /* 0x6f2618 */
+extern int ai_EventId;                          /* 0x6f2618 */
 int he_IsMessageKindFiltered(int id);               /* 0x575640 */
 struct AIJOB *he_CreateEvent(struct AIMSG *msg);    /* 0x53e040, AIMSG * */
 struct AIJOB *he_FindEvent(int n, ...); /* 0x53e400, ai.h: AIJOB * */

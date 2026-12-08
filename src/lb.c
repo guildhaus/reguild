@@ -23,8 +23,8 @@ int lb_ExPlayerList(SRVCLIENT *c, G17MSG *m) {
   memset(list, 0, sizeof(list));
   list[0] = 0;
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      list[1 + list[0]++] = srv_Clients[i].id;
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      list[1 + list[0]++] = srv_Conns[i].id;
   memcpy(m->lobby.list, list, sizeof(list));
   return srv_PushSend(c, m) == -1 ? -1 : 0;
 }
@@ -51,12 +51,12 @@ int lb_ExPlayerReady(SRVCLIENT *c, G17MSG *m) {
   else
     c->flags &= ~SRV_JOINED;
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      if (srv_PushSend(&srv_Clients[i], m) == -1)
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
   return 0;
 }
-/* server:0x10013370, kind 2: c (new, SRV_NEW) joins with the record of m: refused and closed when srv_MaxPlayers
+/* server:0x10013370, kind 2: c (new, SRV_NEW) joins with the record of m: refused and closed when srv_MaxConns
    are in the lobby already; a coat of arms another lobby connection has gets the first index of a free connection
    slot; the record becomes c's, c is no longer new, the message goes to the lobby. The sprintf lines are debug
    output nothing prints */
@@ -76,9 +76,9 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   }
   n = 0;
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY) && !(srv_Clients[i].flags & SRV_NEW))
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && !(srv_Conns[i].flags & SRV_NEW))
       n++;
-  if (n >= srv_MaxPlayers) {
+  if (n >= srv_MaxConns) {
     m->type = 2;
     if (srv_PushSend(c, m) == -1)
       return -1;
@@ -88,8 +88,8 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   p = &m->lobby.player;
   p->ready = 0;
   for (i = 0; i < 8; i++) {
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY) && &srv_Clients[i] != c &&
-        srv_Clients[i].player.coat == p->coat) {
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
+        srv_Conns[i].player.coat == p->coat) {
       used[0] = 0;
       used[1] = 0;
       used[2] = 0;
@@ -99,8 +99,8 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
       used[6] = 0;
       used[7] = 0;
       for (i = 0; i < 8; i++)
-        if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY) && &srv_Clients[i] != c &&
-            srv_Clients[i].player.coat >= 0 && srv_Clients[i].player.coat < 8)
+        if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
+            srv_Conns[i].player.coat >= 0 && srv_Conns[i].player.coat < 8)
           used[i] = 1;
       for (i = 0; i < 8; i++)
         if (used[i] == 0) {
@@ -116,8 +116,8 @@ int lb_ExPlayerHasJoined(SRVCLIENT *c, G17MSG *m) {
   c->flags &= ~SRV_NEW;
   sprintf(buf, "lb_ExPlayerHasJoined: before <<srv_PutConnSCommand>>: %i", c->flags);
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      if (srv_PushSend(&srv_Clients[i], m) == -1)
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
   sprintf(buf, "lb_ExPlayerHasJoined: status on exit: %i", c->flags);
   return 0;
@@ -138,8 +138,8 @@ int lb_ExPlayerHasLeft(SRVCLIENT *c, G17MSG *m) {
   else
     m->lobby.state.value = 0;
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      if (srv_PushSend(&srv_Clients[i], m) == -1)
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
   return 0;
 }
@@ -159,16 +159,16 @@ int lb_ExPlayerChanged(SRVCLIENT *c, G17MSG *m) {
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY) && &srv_Clients[i] != c &&
-        srv_Clients[i].player.coat == p->coat) {
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY) && &srv_Conns[i] != c &&
+        srv_Conns[i].player.coat == p->coat) {
       p->coat = c->player.coat;
       break;
     }
   p->ready = c->player.ready;
   memcpy(&c->player, p, sizeof(CMLOBBYPLAYER));
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      if (srv_PushSend(&srv_Clients[i], m) == -1)
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
   return 0;
 }
@@ -184,8 +184,8 @@ int lb_ExPlayerRequest(SRVCLIENT *c, G17MSG *m) {
   }
   p = &m->lobby.player;
   for (i = 0; i < 8; i++)
-    if (srv_Clients[i].id == p->id) {
-      memcpy(p, &srv_Clients[i].player, sizeof(CMLOBBYPLAYER));
+    if (srv_Conns[i].id == p->id) {
+      memcpy(p, &srv_Conns[i].player, sizeof(CMLOBBYPLAYER));
       return srv_PushSend(c, m) == -1 ? -1 : 0;
     }
   m->type = 2;
@@ -202,10 +202,10 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
   }
   if (m->lobby.chat.to != 0) {
     for (i = 0; i < 8; i++)
-      if (srv_Clients[i].id == m->lobby.chat.to) {
-        if (srv_PushSend(&srv_Clients[i], m) == -1)
+      if (srv_Conns[i].id == m->lobby.chat.to) {
+        if (srv_PushSend(&srv_Conns[i], m) == -1)
           return -1;
-        if (srv_Clients[i].id != c->id)
+        if (srv_Conns[i].id != c->id)
           if (srv_PushSend(c, m) == -1)
             return -1;
         return 0;
@@ -214,8 +214,8 @@ int lb_ExChat(SRVCLIENT *c, G17MSG *m) {
     return srv_PushSend(c, m) == -1 ? -1 : 0;
   }
   for (i = 0; i < 8; i++)
-    if ((srv_Clients[i].flags & SRV_USED) && (srv_Clients[i].flags & SRV_LOBBY))
-      if (srv_PushSend(&srv_Clients[i], m) == -1)
+    if ((srv_Conns[i].flags & SRV_USED) && (srv_Conns[i].flags & SRV_LOBBY))
+      if (srv_PushSend(&srv_Conns[i], m) == -1)
         return -1;
   return 0;
 }
