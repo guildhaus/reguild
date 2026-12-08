@@ -2873,6 +2873,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   AIOBJ **q;
   char buf[0x200];
 
+#ifdef DCP_TARGET_server
+  r2 = 0;
+#endif
   r1 = 0;
   y = 0;
   o2 = 0;
@@ -2883,7 +2886,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   x2 = 0;
   z = 0;
   o = 0;
+#ifndef DCP_TARGET_server
   r2 = 0;
+#endif
 #ifdef DCP_TARGET_server
   m->sell.objectId = ai_NextObjectId; /* the server hands out the ids */
 #else
@@ -3035,14 +3040,20 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       o2 = gm_CreateObject(m->sell.buyer, m->sell.item, m->sell.count);
       if (o2 == 0)
         return 1;
+#ifdef DCP_TARGET_server
+      if (y2 != 0) {
+        gd = &ai_Goods[m->sell.item];
+        o2->count++;
+        if ((gd->type == 0x17 || gd->type == 0x25) &&
+            (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
+            (r2->kind == 6 || r2->kind == 7))
+          o2->reserve = 4;
+      }
+#else
       if (y2 == 0) {
         /* @original: the plain object is booked here and jumps past the shared booking below; VC6 merges this
            copy into it after allocation, but its scratch pick sets the registers of everything behind it */
-#ifdef DCP_TARGET_server
-        srv_Clients[m->sender].lastObjectId = o2->objId;
-#else
         cm_LastObjectId = o2->objId;
-#endif
         goto price;
       }
       gd = &ai_Goods[m->sell.item];
@@ -3051,6 +3062,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
           (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
           (r2->kind == 6 || r2->kind == 7))
         o2->reserve = 4;
+#endif
     }
 #ifdef DCP_TARGET_server
     srv_Clients[m->sender].lastObjectId = o2->objId;
@@ -3069,6 +3081,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         r2->spent198 += m->sell.count * m->sell.price;
     }
   }
+#ifndef DCP_TARGET_server
   if (ys != 0 && (ys->type == 0x2a || ys->type == 0x116) && r1 != 0 &&
       m->sell.price != 0 && r1->id == ai_PlayerId) {
     x1 = gm_FindBuildingById(ys->ownerId);
@@ -3079,6 +3092,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
     }
   }
+#endif
   if (s != 0) {
     s->state = 1;
     if (m->sell.buyer != -1) {
@@ -5674,10 +5688,15 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   AIOBJ *t;
   int id, k;
 
+#ifdef DCP_TARGET_server
+  m->spawn.objectId = ai_NextObjectId; /* the server hands out the ids */
+  m->spawn.seed = rand();
+#else
   if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->spawn.objectId;
   else
     m->spawn.seed = timeGetTime();
+#endif
   if (s != 0) {
     s->state = 2;
     s->kind = 1;
@@ -5697,15 +5716,22 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
                           m->spawn.title, 0);
   if (id == 0xffff)
     return 1;
+#ifdef DCP_TARGET_server
+  if (m->spawn.objId != -1) /* no stage on the server */
+    gm_FindObjectInst(m->spawn.objId);
+#else
   if (m->spawn.objId != -1 && (t = gm_FindObjectInst(m->spawn.objId)) != 0)
     gm_PlaceOnStage(ai_Chars[id].netId, b->id, t->objId, 0, 0);
   else
     gm_PlaceOnStage(ai_Chars[id].netId, b->id, -1, 0, 0);
+#endif
   ai_Chars[id].bld = 0;
   ai_Chars[id].kind = 0xd;
   if (m->spawn.item != 0) {
     gm_CreateObject(ai_Chars[id].netId, m->spawn.item, 1);
+#ifndef DCP_TARGET_server
     cm_UpdateHandObject(&ai_Chars[id]);
+#endif
   }
 #ifdef DCP_TARGET_server
   srv_Clients[m->sender].lastCharId = ai_Chars[id].netId;
@@ -5790,6 +5816,25 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
    (state 1, kind 2). Returns 1 when the character or the building is missing, else 0 */
 
 int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  AIBLD *b;
+  AICHAR *c;
+
+  c = gm_FindChar(m->geb.owner);
+  if (c == 0)
+    return 1;
+  m->geb.objectId = ai_NextObjectId; /* the server hands out the ids */
+  b = gm_CreateBuilding(m->geb.kind, c->id);
+  if (b == 0)
+    return 1;
+  srv_Clients[m->sender].lastBuildingId = b->id;
+  if (s != 0) {
+    s->state = 1;
+    s->kind = 2;
+    s->ref = b;
+  }
+  return 0;
+#else
   char tmp[0x80];
   char path[MAX_PATH];
   char text[0x100];
@@ -5810,11 +5855,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->geb.kind, c->id);
   if (b == 0)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastBuildingId = b->id;
-#else
   cm_LastBuildingId = b->id;
-#endif
   {
     char name[MAX_PATH];
 
@@ -5877,6 +5918,7 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
     s->ref = b;
   }
   return 0;
+#endif
 }
 /* 0x4cbff0, message 0x4d (cm_SendCharHalt): stops the event script the character's model runs; an id
    gm_FindChar does not find returns 1 */
@@ -6192,10 +6234,15 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     }
     if (j >= 4)
       return 1;
+#ifdef DCP_TARGET_server
+    if (s != 0) /* no Stammtisch scenes on the server */
+      s->state = 1;
+#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
+#endif
     q->seats[j] = m->table.charId;
     return 0;
   }
@@ -6212,10 +6259,15 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     }
     if (j >= 4)
       return 1;
+#ifdef DCP_TARGET_server
+    if (s != 0) /* no Stammtisch scenes on the server */
+      s->state = 1;
+#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
+#endif
     q->seats[j] = -1;
     return 0;
   }
@@ -6232,10 +6284,15 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     q = gm_Query(b->objList, 2, 6, 0, 0x12d);
     if (q == 0)
       return 1;
+#ifdef DCP_TARGET_server
+    if (s != 0) /* no Stammtisch scenes on the server */
+      s->state = 1;
+#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
+#endif
     for (j = 0; j < 4; j++) {
       if (q->seats[j] == m->table.charId)
         q->seats[j] = -1;

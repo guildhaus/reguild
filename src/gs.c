@@ -92,7 +92,7 @@ AIDEC gv_Decisions[0x1d] = {  /* 0x611258 */
     { 28, 2, 0, 0, 1, 5, 12, 1, 0, 0x1b, 2, 17, 0, ai_DecideLaw28 },
 };
 /* clang-format on */
-int ai_NextCrimeId = 0; /* 0x6f1b88 .. */
+int ai_NextCrimeId = 0; /* 0x6f1b88, server:0x10031ff8 .. */
 int gs_UnreadBss =
     0; /* 0x6f1b8c, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 const int gv_RankWorth[10] = {
