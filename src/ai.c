@@ -496,7 +496,7 @@ int ai_IsLocalJob(AICHAR *c) {
     return 0;
   return 1;
 }
-/* 0x47e940, server:0x1000b030, resets the job state of a working character (kinds 1 / 2 with a job): clears the 16 bytes
+/* 0x47e940, resets the job state of a working character (kinds 1 / 2 with a job): clears the 16 bytes
    at 0x1b4 (the flags, budget, product and target) and sets the job flag bit 0 */
 
 void ai_ResetJob(AICHAR *c) {
@@ -6326,7 +6326,7 @@ int ai_NEntries_pt7;        /* 0xf86a2c */
 AISLOT ai_Slots[128];   /* 0xf86a40 */
 AIENTRY ai_arEntries[32]; /* 0xf88a40 */
 AIOBJ *ai_Carts[16];    /* 0xf89540, the master's kind- */
-AIUPDATE ai_UpdateInfo;     /* 0xf89580, server:0x101db160, the per-frame character update cycle */
+AIUPDATE ai_UpdateInfo;     /* 0xf89580, the per-frame character update cycle */
 int ai_WpnList2
     [10]; /* 0xf8a0a0, goods ids of the second weapon list (0-terminated; ends before */
 AICHAR *ai_MasterLogged; /* 0xf8a0c8, the master whose decisions are logged */

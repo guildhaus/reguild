@@ -53,7 +53,7 @@ int ahm_UsedSlots(AICHAR *c) {
   }
   return n;
 }
-/* 0x4eaad0, server:0x1000b080, 1 when the character c (flag 4 of +0x1cc) has an object (+0x16c) of the building kind 0x1e with a record at +0x65 */
+/* 0x4eaad0, 1 when the character c (flag 4 of +0x1cc) has an object (+0x16c) of the building kind 0x1e with a record at +0x65 */
 
 int ahm_HasRecord(AICHAR *c) {
   AICHAR *ch = c;

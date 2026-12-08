@@ -218,7 +218,7 @@ float
 extern char ord_RatingBytes_arr[16]; /* 0x91b460, ord.c's */
 extern AITIME ord_StatisticsClockRec; /* 0x91b470, ord.c's */
 
-/* 0x4f8890, server:0x10013c30, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
+/* 0x4f8890, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
 int ord_GetKindRecord(int i, ORDKIND *out) {
   if (i >= 0x58)
     return 0;
@@ -2658,7 +2658,7 @@ extern char d2_szGfxDir[256];
 int gm_HomeSearchStart = 0; /* 0x6f1bb4 */
 int gm_SexForTitle(int x);                 /* 0x503f50 */
 
-/* 0x4fd5c0, server:0x10013c60, creates the child (aged age) of two random parents and returns its id (0 when no parents are
+/* 0x4fd5c0, creates the child (aged age) of two random parents and returns its id (0 when no parents are
    found). A parent is a character of a kind below 6, alive and grown up (w00a not below f020), taken with the
    chance chance[its number of children] in 256; each parent gets 16 draws, the range of the draw shrinking by
    a quarter on every free slot hit */
@@ -2771,7 +2771,7 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
   }
   return pick;
 }
-/* 0x4fda10, server:0x10013e80, makes the building b the home (bld2) of the character c when b still has room for one more
+/* 0x4fda10, makes the building b the home (bld2) of the character c when b still has room for one more
    inhabitant (the kind's capacity, ord_GetKindRecord): b gains an inhabitant, the old home loses one */
 
 void gm_MoveIntoHome(AICHAR *c, AIBLD *b) {
@@ -2828,7 +2828,7 @@ found:
   ai_Chars[i].flags1c8 |= 0x2000;
   return &ai_Chars[i];
 }
-/* 0x4fdc10, server:0x10013ee0, the object of the home building b where an inhabitant is placed on stage (reasoned: the callers place characters there): by the kind (kind 1: 0x12, 2: 0x13, 0x1d: 0xfd, 0x16: 0x120), through 0x4ffe90 (its object id, 1, 0, n) */
+/* 0x4fdc10, the object of the home building b where an inhabitant is placed on stage (reasoned: the callers place characters there): by the kind (kind 1: 0x12, 2: 0x13, 0x1d: 0xfd, 0x16: 0x120), through 0x4ffe90 (its object id, 1, 0, n) */
 
 AIOBJ *gm_HomeObject(AIBLD *bld) {
   AIOBJ *o = 0;
@@ -2879,7 +2879,7 @@ AIBLD *gm_CharacterHome(AICHAR *c, int *out2, int *out3) {
   }
   return 0;
 }
-/* 0x4fddb0, server:0x10013f80, creates a character: flags bit 0 = gm_CreateRandomChild(age), else gm_CreateCharacter(type, -1, -1, age, 0, job, title, 2); bit 1 (random child only): sets its jobId / title; bit 2: places it on the stage of the building bld at its gm_HomeObject. Returns the character or 0 */
+/* 0x4fddb0, creates a character: flags bit 0 = gm_CreateRandomChild(age), else gm_CreateCharacter(type, -1, -1, age, 0, job, title, 2); bit 1 (random child only): sets its jobId / title; bit 2: places it on the stage of the building bld at its gm_HomeObject. Returns the character or 0 */
 
 AICHAR *gm_SpawnCharacter(unsigned char flags, int type, int age,
                           unsigned char job, unsigned char title, AIBLD *bld) {
@@ -2901,13 +2901,11 @@ AICHAR *gm_SpawnCharacter(unsigned char flags, int type, int age,
   if (id == 0xffff)
     return 0;
   c = &ai_Chars[id];
-#ifndef DCP_TARGET_server /* the server puts nobody on a stage */
   if (flags & 4) {
     if (bld != 0 && (o = gm_HomeObject(bld)) != 0)
       gm_PlaceOnStage(c->netId, bld->id, o->objId, 0, 0);
     return c;
   }
-#endif
   return c;
 }
 /* 0x4fde90, loads the icon names: counts the 0x80-byte records of "<root>Character_Names.dat" (0x6f1b90 of them), allocates 0x30 bytes per name (0x6f1b94) and copies each name; resets the three flag bytes at 0x6f0454 */
@@ -3325,7 +3323,7 @@ ORDKIND ord_KindTable[0x58] = {
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
-    {{0, 0, 0, 0}}}; /* 0x617468, server:0x1002abd8, the kind records ord.c reads (ord_GetKindRecord, ord_ComputeStatistics): f3gm's by place, in its .data block between gm_SpyHeads and gm_RichestYear (the name keeps the users' prefix) */
+    {{0, 0, 0, 0}}}; /* 0x617468, the kind records ord.c reads (ord_GetKindRecord, ord_ComputeStatistics): f3gm's by place, in its .data block between gm_SpyHeads and gm_RichestYear (the name keeps the users' prefix) */
 int gm_Unk617728 =
     1; /* 0x617728, the int after ord_KindTable (no reader in the build) */
 int gm_RichestYear =
@@ -3335,7 +3333,7 @@ int gm_RichestWorth =
 float gm_BirthChance[6] = {
     0.240015402f,  0.222200006f, 0.125f, 0.0555500016f,
     0.0138499998f, 0.0f}; /* 0x617734, a float per number of children / relatives */
-AIBLD *ai_lpBuildings;                          /* 0x889f74, server:0x1014a4a0, the buildings ( */
-signed char ai_RelationMem_arr[768][768]; /* 0x889f80, server:0x1014a4c0 */
-int gm_GoodBld[732];                /* 0x919f80, server:0x101da4c0 */
-AIGOOD *ai_Goods;                        /* 0x91aaf0, server:0x101db030, the object prototypes ( */
+AIBLD *ai_lpBuildings;                          /* 0x889f74, the buildings ( */
+signed char ai_RelationMem_arr[768][768]; /* 0x889f80 */
+int gm_GoodBld[732];                /* 0x919f80 */
+AIGOOD *ai_Goods;                        /* 0x91aaf0, the object prototypes ( */
