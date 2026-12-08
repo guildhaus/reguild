@@ -4806,6 +4806,8 @@ server	0x1000c230	cm_CheckOfficeMessage	cm	byte	readable
 server	0x1000c250	cm_CheckDarkCorner	cm	byte	readable	
 server	0x1000c300	cm_CheckTableRequest	cm	byte	readable	
 server	0x1000c450	cm_CheckCutsceneReady	cm	byte	readable	
+server	0x1000c4b0	cm_ExNothing	cm	byte	readable	
+server	0x1000c4f0	cm_ExAccept	cm	byte	readable	
 server	0x1000c500	cm_ExGroupPassed	cm	byte	readable	
 server	0x1000c510	cm_ExCreateBuilding	cm	byte	readable	
 server	0x1000c5f0	cm_ExCreateCharacter	cm	byte	readable	
@@ -4828,7 +4830,10 @@ server	0x1000e200	cm_ExCreateSermon	cm	byte	readable
 server	0x1000e290	cm_ExOwnership	cm	byte	readable	
 server	0x1000e330	cm_ExSetHome	cm	byte	readable	
 server	0x1000e5b0	cm_ExHire	cm	byte	readable	
+server	0x1000e7e0	cm_ExDecisionValue	cm	byte	readable	
 server	0x1000e930	cm_ExFreeObject	cm	byte	readable	
+server	0x1000e970	cm_ExChat	cm	byte	readable	
+server	0x1000ea10	cm_ExCutEntry	cm	byte	readable	
 server	0x1000ea30	cm_ExDarkCorner	cm	byte	readable	
 server	0x1000eec0	cm_ExAddSkill	cm	byte	readable	
 server	0x1000ef70	cm_ExSpyReport	cm	byte	readable	
