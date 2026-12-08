@@ -1,4 +1,4 @@
-# gildegold: rules for agents
+# gildegold: rules for Claude
 
 ## Reconstructing code the original removed
 
