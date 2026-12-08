@@ -1,6 +1,10 @@
 /* ahm.c (server.dll) -- the server's trimmed view of src/ahm.c: only the functions and data server.dll
    holds of the file, in src/ahm.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/ahm.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/ahm.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>
@@ -17,6 +21,33 @@
 #include "mem.h"
 #include "tr.h"
 
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4eaa50): the character the alchemist object p (building kind 0x1e) belongs to: the character with the id of the record at +0x65; 0 when p is another kind or has no record */
+AICHAR *ahm_OwnerChar(AIBLD *p) {
+  AIBLD *o = p;
+
+  if (ai_BTypesPtr[o->type].kind == 0x1e && o->ahm != 0)
+    return gm_FindChar(o->ahm->id);
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4eaa90): the number of the places in use (the six AHMSLOT at +0xc of the record) of the object of the character c (0x4eaad0), 0 when it has none */
+
+int ahm_UsedSlots(AICHAR *c) {
+  int n, i;
+  AHMSLOT *p;
+
+  if (ahm_HasRecord(c) == 0)
+    return 0;
+  n = 0;
+  p = c->bld->ahm->slots;
+  for (i = 6; i != 0; i--) {
+    if (p->id != 0)
+      n++;
+    p++;
+  }
+  return n;
+}
 
 /* server:0x1000b080, 1 when the character c (flag 4 of +0x1cc) has an object (+0x16c) of the building kind 0x1e with a record at +0x65 */
 
@@ -57,3 +88,38 @@ float ahm_Share(AICHAR *c, int i) {
   }
   return -1.0f;
 }
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4eabd0): the place of c's record with the id (a forwarding function to 0x4eabe0) */
+
+AHMSLOT *ahm_SlotOf(AICHAR *c, int id) { return ahm_FindSlot(c, id); }
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4eabe0): the place of the record of the character c with the good id; 0 when there is none */
+
+AHMSLOT *ahm_FindSlot(AICHAR *c, int id) {
+  int i;
+
+  if (ahm_HasRecord(c) != 0) {
+    for (i = 0; i < 6; i++) {
+      if (c->bld->ahm->slots[i].id == id)
+        return c->bld->ahm->slots + i;
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4eb130): the factor of the place with the good id of the character c: 1.0 + share 1 * the value of the place; 1.0 when it has no place */
+
+float ahm_PlaceFactor(AICHAR *c, int id) {
+  AHMSLOT *slot;
+
+  slot = ahm_FindSlot(c, id);
+  if (ahm_HasRecord(c) == 0)
+    return 1.0f;
+  if (slot == 0)
+    return 1.0f;
+  return ahm_Share(c, 1) * slot->v + 1.0f;
+}
+
+/* removed by /OPT:REF, reinstated from src/ahm.c (the exe's 0x4ebf50): the object id of the name without its "ob_" prefix (0x4fe900; the tail call) */
+
+int ahm_ObjectId(char *name) { return gm_FindObjectProto(name + 3); }

@@ -1,6 +1,10 @@
 /* ls.c (server.dll) -- the server's trimmed view of src/ls.c: only the functions and data server.dll
    holds of the file, in src/ls.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/ls.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/ls.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,6 +70,10 @@ extern int f3gm_ObjectCount;     /* 0x6f1bdc */
 #include "hmt.h"
 #include "d3_anim.h"
 
+
+/* removed by /OPT:REF, reinstated from src/ls.c (the exe's 0x51bdb0): the save game step that writes the avatar table (gv_WriteAvatars) */
+
+int ls_WriteAvatars(void *f) { return gv_WriteAvatars(f); }
 
 /* server:0x10011170, reads count items of size bytes into buf (vfs_fread, 0x430bd0, the counterpart of vfs_fwrite):
    true when the read returned a positive count */
@@ -175,6 +183,13 @@ int ls_ReadObjects(VFSFILE *f) {
     LS_R(r + 0x1c, 0x1f)
   }
   f3gm_ObjectCount = n;
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/ls.c (the exe's 0x51d530): scene callback: clears the flag 4 of the object's flags (D3OBJECT 0x213); returns 1 */
+
+char ls_ClearObjectFlag(D3OBJECT *o) {
+  o->flags &= ~4;
   return 1;
 }
 
@@ -527,6 +542,32 @@ int ls_ReadPlayerSlots(VFSFILE *f) {
   }
   return 1;
 }
+
+/* removed by /OPT:REF, reinstated from src/ls.c (the exe's 0x51f650): reads the two relation maps f3gmt_Relations_tbl / ai_RelationMem_arr (n x n bytes, a row of 0x300: n = 0x100 below 0x1003a, 0x100 below 0x10042 else 0x300; the second map from 0x10036). Returns 1 */
+
+int ls_ReadRelations(VFSFILE *f) {
+  int n, i, j;
+
+  if (ls_Version < 0x1003a)
+    n = 0x100;
+  else if (ls_Version < 0x10042)
+    n = 0x200;
+  else
+    n = 0x300;
+  for (i = 0; i < n; i++)
+    for (j = 0; j < n; j++)
+      LS_R(&f3gmt_Relations_tbl[i][j], 1)
+  if (ls_Version >= 0x10036) {
+    for (i = 0; i < n; i++)
+      for (j = 0; j < n; j++)
+        LS_R(&ai_RelationMem_arr[i][j], 1)
+  }
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/ls.c (the exe's 0x51fb80): the save game's reader of the avatar table: forwards to gv_ReadAvatars (0x4ed270) */
+
+int ls_ReadAvatars(void *f) { return gv_ReadAvatars(f); }
 
 
 /* server:0x10012d60, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Evts in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_aRunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecords and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */

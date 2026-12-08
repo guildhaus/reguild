@@ -1,6 +1,10 @@
 /* gv.c (server.dll) -- the server's trimmed view of src/gv.c: only the functions and data server.dll
    holds of the file, in src/gv.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/gv.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/gv.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>
@@ -65,6 +69,193 @@ GVAVATAR *gv_AllocAvatar(void) {
     n--;
     i = (i + 1) & 0x1f;
   } while (n != 0);
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4ed1e0): writes the avatar table to the file f: the count 0x20, then per record the id (+0) and the used byte (+0xf2); 1 when all was written */
+
+int gv_WriteAvatars(struct VFSFILE *f) {
+  unsigned n, i;
+
+  n = 0x20;
+  if (f == 0)
+    return 0;
+  if (vfs_fwrite(&n, 4, 1, f) == 0)
+    return 0;
+  for (i = 0; i < n; i++) {
+    if (vfs_fwrite(&gv_Avatars[i].id, 4, 1, f) == 0)
+      return 0;
+    if (vfs_fwrite(&gv_Avatars[i].used, 1, 1, f) == 0)
+      return 0;
+  }
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4ed270): reads the avatar table of 0x4ed1e0 from the file f: the used bytes are first all 0xff, then each saved (id, used) pair sets the record of that id; an unknown id and a record without a pair
+   are reported (0x5de652, "Avatar >%s< not found in savegame, initializing to >unused<") and the count must be 0x20 ("Inconsisten Avatar count"); 1 when all was read. The reports are only
+   formatted into a local buffer, never shown. */
+
+int gv_ReadAvatars(struct VFSFILE *f) {
+  unsigned n, i, j;
+  unsigned id;
+  unsigned char used;
+  char buf[256];
+
+  if (f == 0)
+    return 0;
+  if (ls_Read(&n, 4, 1, f) == 0)
+    return 0;
+  if (n != 0x20)
+    sprintf(buf, "Inconsisten Avatar count: <Expected: %i> <Found: %i>", 0x20,
+            n);
+  for (i = 0; i < 0x20; i++)
+    gv_Avatars[i].used = 0xff;
+  for (i = 0; i < n; i++) {
+    if (ls_Read(&id, 4, 1, f) == 0)
+      return 0;
+    if (ls_Read(&used, 1, 1, f) == 0)
+      return 0;
+    for (j = 0; j < 0x20; j++) {
+      if (gv_Avatars[j].id == id) {
+        gv_Avatars[j].used = used;
+        goto next;
+      }
+    }
+    {
+      char name[5] = {0};
+
+      name[3] = (char)id;
+      name[2] = (char)(id >> 8);
+      name[4] = 0;
+      name[1] = (char)(id >> 16);
+      name[0] = (char)(id >> 24);
+      sprintf(buf,
+              "Avatar >%s< not found in savegame, initializing to >unused<",
+              name);
+    }
+  next:;
+  }
+  for (i = 0; i < 0x20; i++) {
+    if (gv_Avatars[i].used == 0xff) {
+      sprintf(buf,
+              "Avatar >%s< not found in savegame, initializing to >unused<",
+              gv_Avatars[i].name);
+      gv_Avatars[i].used = 0;
+    }
+  }
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4eded0): the effect slot (gv_Effects) whose id (+0) is id, 0 when none; -1 never matches */
+
+GVEFFECT *gv_FindEffect(int id) {
+  int *p;
+  int i;
+
+  if (id != -1) {
+    i = 0;
+    p = (int *)gv_Effects;
+    do {
+      if (*p == id)
+        return &gv_Effects[i];
+      p += 0x5c;
+      i++;
+    } while ((intptr_t)p < (intptr_t)&gv_Effects[8]);
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4edf10): releases the effect slot of the id: marks it (flags 4) and frees it (id -1, flags 0) unless one of its 3
+   parts is still in use (part flags 2) */
+
+void gv_ReleaseEffect(int id) {
+  int i, n;
+
+  if (id != -1) {
+    for (i = 0; i < 8; i++) {
+      if (gv_Effects[i].id == id)
+        goto found;
+    }
+    return;
+  found:
+    gv_Effects[i].flags |= 4;
+    for (n = 0; n < 3; n++) {
+      if ((gv_Effects[i].parts[n].state & 2) != 0)
+        return;
+    }
+    gv_Effects[i].id = -1;
+    gv_Effects[i].flags = 0;
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4eeaa0): reserves the effect slot of the id: 1 when it has one already or a free one (id -1) is found (the first free one is taken);
+   0 for id -1. The original tests first >= -1, so with no free slot it writes the id before slot 0 and returns 1 as well; the slots
+   are walked as ints compared signed (the original's jl) */
+
+int gv_ReserveEffect(int id) {
+  int *p;
+  int first, i;
+
+  first = -1;
+  if (id != -1) {
+    i = 0;
+    p = (int *)gv_Effects;
+    do {
+      if (*p == -1) {
+        if (first == -1)
+          first = i;
+      } else if (*p == id)
+        return 1;
+      p += 0x5c;
+      i++;
+    } while ((intptr_t)p < (intptr_t)&gv_Effects[8]);
+    if (first >= -1) {
+      p = (int *)gv_Effects;
+      p[first * 0x5c] = id;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4eeb00): stops the effect slot of the id (a server message, cm.c): sets its flags to 4 (to be released) and frees it (id -1,
+   flags 0) when none of its 3 parts is active (state 0); 1 when the slot exists, 0 otherwise */
+
+int gv_StopEffect(int id) {
+  int i, n;
+
+  if (id != -1) {
+    for (i = 0; i < 8; i++) {
+      if (gv_Effects[i].id == id)
+        goto found;
+    }
+  }
+  return 0;
+found:
+  gv_Effects[i].flags = 4;
+  for (n = 0; n < 3; n++) {
+    if (gv_Effects[i].parts[n].state != 0)
+      return 1;
+  }
+  gv_Effects[i].id = -1;
+  gv_Effects[i].flags = 0;
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/gv.c (the exe's 0x4eedd0): the effect slot of the id or 0 */
+
+GVEFFECT *gv_GetEffect(int id) {
+  GVEFFECT *p;
+  int i;
+
+  i = 0;
+  p = gv_Effects;
+  do {
+    if (p->id == id)
+      return &gv_Effects[i];
+    p++;
+    i++;
+  } while ((intptr_t)p < (intptr_t)&gv_Effects[8]);
   return 0;
 }
 

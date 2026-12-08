@@ -1,6 +1,10 @@
 /* grave.c (server.dll) -- the server's trimmed view of src/grave.c: only the functions and data server.dll
    holds of the file, in src/grave.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/grave.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/grave.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>
@@ -48,6 +52,61 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 extern const float gv_SaleShares[];
 extern const float gv_GraveWear[];
 
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef3c0): the number of small (0x44-byte) graves of the graveyard building o by its type's level (AIBTYPE +0x247) and the
+   sizes in use (GVYARD.open): level 1: 8, 16 with open[1]; level 2: 12 / 24 with open[1], + 8 with open[2]; else 16 / 32 with
+   open[1], + 16 with open[2], + 8 with open[3] */
+
+int gv_GraveCount(AIBLD *bld) {
+  AIBTYPE *bt;
+  GVYARD *g;
+  int n;
+
+  bt = &ai_BTypesPtr[bld->type];
+  g = bld->yard;
+  if (bt->level == 1) {
+    n = 8;
+    if (g->open[1] == 1)
+      return 0x10;
+  } else if (bt->level == 2) {
+    n = 0xc;
+    if (g->open[1] == 1)
+      n = 0x18;
+    if (g->open[2] == 1)
+      n = n + 8;
+  } else {
+    n = 0x10;
+    if (g->open[1] == 1)
+      n = 0x20;
+    if (g->open[2] == 1)
+      n = n + 0x10;
+    if (g->open[3] == 1)
+      n = n + 8;
+  }
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef440): how many of the graves of gv_GraveCount are in use (GVYARD.graves, GVGRAVE.id not -1) */
+
+int gv_GravesInUse(AIBLD *bld) {
+  GVGRAVE *g;
+  int n, cnt;
+
+  n = gv_GraveCount(bld);
+  cnt = 0;
+  if (n == 0)
+    return 0;
+  if (n > 0) {
+    g = bld->yard->graves;
+    do {
+      if (g->id != -1)
+        cnt++;
+      g++;
+      n--;
+    } while (n != 0);
+  }
+  return cnt;
+}
 
 /* server:0x1000f2d0, the number of grave entries (GVYARD.entries, 0x14 bytes each) the graveyard building o has in use, as gv_GraveCount
    by its type's level and GVYARD.open: level 1: 8, 12 with open[1]; level 2: 12 / 18 with open[1], + 2 with open[2]; else
@@ -157,10 +216,64 @@ GVENTRY *gv_ListEntry(GVYARD *r, int i, unsigned char n) {
   return 0;
 }
 
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef6b0): the index of the entry e (GVENTRY, its size the list 0 .. 3) within its list of the graveyard record r (GVYARD.lists); -1 for another list */
+
+int gv_EntryIndex(GVYARD *g, GVENTRY *e) {
+  if (e->size == 0)
+    return e - g->lists[0];
+  if (e->size == 1)
+    return e - g->lists[1];
+  if (e->size == 2)
+    return e - g->lists[2];
+  if (e->size == 3)
+    return e - g->lists[3];
+  return -1;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef710): 1 when the entry b is held by the character a (GVENTRY.w08 == AICHAR.w050) and the holder is not 0x7fff */
+
+int gv_EntryHeldBy(AICHAR *a, GVENTRY *e) {
+  AICHAR *ch = a;
+  unsigned short v;
+
+  v = ch->w050;
+  if (e->w08 == v && v != 0x7fff)
+    return 1;
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef740): 1 when the +4 words of a and b are equal */
+
+int gv_EntrySameId(int *a, int *b) { return b[1] == a[1]; }
+
 
 /* server:0x1000f510, 1 when the +4 word of b is -1 */
 
 int gv_EntryIsFree(int *a, int *b) { return b[1] == -1; }
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef770): 1 when the +4 word of b is not -1 */
+
+int gv_EntryIsUsed(int *a, int *b) { return b[1] != -1; }
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef780): 1 when the id a[0] is in the table (+0x10, 0x44 bytes per entry, gv_EntryCounts[b[0]] of them) of the entry b */
+
+int gv_EntryHasId(int *a, int *b) {
+  int i, n;
+  int *p;
+
+  i = 0;
+  n = gv_EntryCounts[b[0]];
+  if (n > 0) {
+    p = (int *)b[4];
+    do {
+      if (*p == a[0])
+        return 1;
+      i++;
+      p += 0x11;
+    } while (i < n);
+  }
+  return 0;
+}
 
 
 /* server:0x1000f520, the first entry (GVENTRY) of the list l (the grave size 0 .. 3; 0xff: all entries, GVYARD.entries) of the
@@ -205,6 +318,40 @@ GVENTRY *gv_FindEntry(void *a, AIBLD *bld, GVENTRY *after, int (*cb)(), int l) {
   for (; after < end; after++) {
     if (cb == 0 || cb(a, after) != 0)
       return after;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef900): the first entry of the list 0xff of the object o whose +4 word is the callback's (0x4ef780) match for the entry e; 0 when e is 0 or e[0] is -1 */
+
+GVENTRY *gv_LoadGraveyard(AIBLD *o, int *e) {
+  if (e != 0 && e[0] != -1)
+    return gv_FindEntry(e, o, 0, gv_EntryHasId, 0xff);
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4ef930): a random used grave (GVYARD.graves, first word not -1) of the graveyard building o, searched cyclically from a
+   random start among its gv_GraveCount small graves; 0 when none or o is no graveyard (kind 0x1d) of level 1 .. 3 */
+
+GVGRAVE *gv_RandomGrave(AIBLD *bld) {
+  AIBTYPE *bt;
+  GVYARD *g;
+  int n, k, i;
+
+  bt = &ai_BTypesPtr[bld->type];
+  g = bld->yard;
+  if (bt->kind == 0x1d && bt->cap247 >= 1 && bt->cap247 <= 3) {
+    n = gv_GraveCount(bld);
+    i = util_Random(n);
+    k = n;
+    if (n != 0) {
+      do {
+        if (g->graves[i].id != -1)
+          return &g->graves[i];
+        k--;
+        i = (i + 1) % n;
+      } while (k != 0);
+    }
   }
   return 0;
 }
@@ -974,6 +1121,82 @@ unsigned gv_RaiseDead(GVRAISE *m) {
   return 0xffff;
 }
 
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4f17f0): writes the graveyard record of the object o to the file f: +0, +4 (4 each), the four flag bytes +0x18 .. +0x1b, the zombie records (0x44 bytes: 4, 0x10, 0x10, 5, then six ints) of the
+   kind's table 0x5ee074, then the graves (+0 +4 +8 short +10 short +0xc byte, and the index of the zombie record at +0x10) of the table 0x5ee064; 1 when all was written */
+
+int gv_WriteGraveyard(void *f, AIBLD *bld) {
+  GVYARD *g;
+  GVGRAVE *z;
+  GVENTRY *e;
+  int i, n, idx;
+
+  g = bld->yard;
+  if (g == 0)
+    return 0;
+  if (vfs_fwrite(&g->id, 4, 1, f) == 0)
+    return 0;
+  if (vfs_fwrite(&g->kind, 4, 1, f) == 0)
+    return 0;
+  if (vfs_fwrite(&g->open[0], 1, 1, f) == 0)
+    return 0;
+  if (vfs_fwrite(&g->open[1], 1, 1, f) == 0)
+    return 0;
+  if (vfs_fwrite(&g->open[2], 1, 1, f) == 0)
+    return 0;
+  if (vfs_fwrite(&g->open[3], 1, 1, f) == 0)
+    return 0;
+  z = g->graves;
+  i = 0;
+  if (gv_GraveTotals[g->kind] > 0) {
+    do {
+      if (vfs_fwrite(&z->id, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(z->first, 0x10, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(z->family, 0x10, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(z->traits, 5, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->v2c, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->v30, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->nameId, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->sex, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->icon, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&z->year, 4, 1, f) == 0)
+        return 0;
+      i++;
+      z++;
+    } while (i < gv_GraveTotals[g->kind]);
+  }
+  e = g->entries;
+  i = 0;
+  if (gv_EntryTotals[g->kind] > 0) {
+    do {
+      if (vfs_fwrite(&e->size, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&e->id, 4, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&e->w08, 2, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&e->until, 2, 1, f) == 0)
+        return 0;
+      if (vfs_fwrite(&e->b0c, 1, 1, f) == 0)
+        return 0;
+      idx = e->grave - g->graves;
+      if (vfs_fwrite(&idx, 4, 1, f) == 0)
+        return 0;
+      i++;
+      e++;
+    } while (i < gv_EntryTotals[g->kind]);
+  }
+  return 1;
+}
+
 
 /* server:0x10010d70, reads the graveyard record of 0x4f17f0 from the file f for the object o (allocated by 0x4efc10): the same fields in the same order; the graves' zombie pointers are rebuilt from the saved indexes; 1 when all was read */
 
@@ -1048,6 +1271,98 @@ int gv_ReadGraveyard(void *f, AIBLD *o) {
     } while (i < gv_EntryTotals[g->kind]);
   }
   return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4f1d50): counts the raised dead persons of the graveyard building o (kind 0x14 characters whose bld is o) into *n
+   (n may be 0); returns 1 while they are fewer than the building type's places k231 + k232, 0 when it is full, -1 for
+   a building that is no graveyard (kind 0x1d) or has no GVYARD */
+
+int gv_RoomForRaised(AIBLD *bld, int *n) {
+  AIBTYPE *t;
+  AICHAR *c;
+  int places;
+  int cnt;
+
+  t = &ai_BTypesPtr[bld->type];
+  if (t->kind != 0x1d)
+    return -1;
+  if (bld->yard == 0)
+    return -1;
+  places = t->k232 + t->k231;
+  cnt = 0;
+  for (c = ai_Chars; (intptr_t)&c->bld < (intptr_t)&ai_Chars[768].bld; c++) {
+    if (c->id != 0xffff && c->kind == 0x14 && c->bld == bld)
+      cnt++;
+  }
+  if (n != 0)
+    *n = cnt;
+  return cnt < places;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4f22a0): the entry of the list 0xff of the object o (0x4ef7c0 with 0x4ef770) whose byte +0xc is below m and the smallest of them; 0 when the owner is the player or has no item 0x1f8 (list 2, key 4) or none qualifies */
+
+GVENTRY *gv_FindWornEntry(AIBLD *bld, unsigned char m) {
+  GVENTRY *best;
+  GVENTRY *e;
+
+  best = 0;
+  if (bld->owner != 0xffff && bld->owner != ai_PlayerChar->id &&
+      gm_Query(bld->objList, 2, 4, 0x1f8, 6) != 0) {
+    for (e = gv_FindEntry(0, bld, 0, gv_EntryIsUsed, 0xff); e != 0;
+         e = gv_FindEntry(0, bld, e, gv_EntryIsUsed, 0xff)) {
+      if (e->b0c < m && (best == 0 || e->b0c < best->b0c))
+        best = e;
+    }
+    return best;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4f2540): finds the grave entry held by the character a (gv_EntryHeldBy, any size) in the first graveyard building
+   (kind 0x1d) of the 256 that has one: *o = the building, *e = the entry, 1; 0 (both 0) when none has */
+
+int gv_FindHeldEntry(void *a, AIBLD **o, GVENTRY **e) {
+  int i;
+  GVENTRY *r;
+  AIBLD *b;
+
+  *o = 0;
+  *e = 0;
+  for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 0x1d) {
+      r = gv_FindEntry(a, b, 0, gv_EntryHeldBy, 0xff);
+      if (r != 0) {
+        *o = b;
+        *e = r;
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/grave.c (the exe's 0x4f25d0): finds the grave entry reserved for the character a (gv_EntrySameId: its id is a's netId, any size) in the
+   first graveyard building (kind 0x1d) of the 256 that has one: *o = the building, *e = the entry, 1; 0 (both 0) when none
+   has */
+
+int gv_FindReservedEntry(void *a, AIBLD **o, GVENTRY **e) {
+  int i;
+  GVENTRY *r;
+  AIBLD *b;
+
+  *o = 0;
+  *e = 0;
+  for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 0x1d) {
+      r = gv_FindEntry(a, b, 0, gv_EntrySameId, 0xff);
+      if (r != 0) {
+        *o = b;
+        *e = r;
+        return 1;
+      }
+    }
+  }
+  return 0;
 }
 
 

@@ -1,6 +1,10 @@
 /* cm.c (server.dll) -- the server's trimmed view of src/cm.c: only the functions and data server.dll
    holds of the file, in src/cm.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/cm.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/cm.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>
@@ -285,6 +289,10 @@ int cm_MessageSize(G17MSG *m) {
   }
   return 0x91;
 }
+
+/* removed by /OPT:REF, reinstated from src/cm.c (the exe's 0x4c3f80): returns the speed level cm_SpeedLevel (unsigned: he_MoveReaper converts it as one) */
+
+unsigned int cm_GetSpeedLevel(void) { return cm_SpeedLevel; }
 
 
 /* server:0x1000bcc0, checks the messages of the group grp (5 .. 6): all pass: 1 at both ends, else 2 for all */

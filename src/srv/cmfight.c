@@ -1,6 +1,10 @@
 /* cmfight.c (server.dll) -- the server's trimmed view of src/cmfight.c: only the functions and data server.dll
    holds of the file, in src/cmfight.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/cmfight.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/cmfight.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>
@@ -104,6 +108,20 @@ AIWEAPON *ai_FindWeaponRecord(int id) {
   return 0;
 }
 
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4cda00): the first weapon record (ai_FindWeaponRecord) of the kind 5 items of the character c's inventory */
+
+AIWEAPON *cm_CharWeaponAny(AICHAR *c) {
+  AIOBJ *q;
+  AIWEAPON *r;
+
+  for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
+    r = ai_FindWeaponRecord(q->id);
+    if (r != 0)
+      return r;
+  }
+  return ai_FindWeaponRecord(0);
+}
+
 
 /* server:0x1000b960, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.usesLeft) is not taken */
 
@@ -120,6 +138,100 @@ AIWEAPON *cm_CharWeapon(AICHAR *c) {
     }
   }
   return ai_FindWeaponRecord(0);
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4cdac0): the inventory entry (AIOBJ, not its weapon record) of the search cm_CharWeapon does, 0: none */
+
+AIOBJ *cm_CharWeaponItem(AICHAR *c) {
+  AIOBJ *q;
+  AIWEAPON *r;
+
+  for (q = gm_Query(c->inventory, 1, 5); q != 0; q = gm_QueryNext()) {
+    r = ai_FindWeaponRecord(q->id);
+    if (r != 0) {
+      if ((r->kind == 1 || r->kind == 2) && q->usesLeft <= 0)
+        return 0;
+      return q;
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4cdf00): the record of the character c in the 16 records (0x2c bytes, id at +0) of rec + 0x94, else a free one
+   (id -1), 0: none */
+
+CMCUTENTRY *cm_CutEntrySlot(CMCUTINFO *rec, AICHAR *c) {
+  CMCUTINFO *r = rec;
+  int id = c->netId;
+  int i;
+
+  for (i = 0; i < 16; i++) {
+    if (r->entries[i].charId == id)
+      return &r->entries[i];
+  }
+  for (i = 0; i < 16; i++) {
+    if (r->entries[i].charId == -1) {
+      memset(&r->entries[i], 0, sizeof(CMCUTENTRY));
+      r->entries[i].charId = c->netId;
+      r->entries[i].state = 0;
+      return &r->entries[i];
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4ce1b0): the distance of the character c's model to the object o (x / z) */
+
+float cm_CharObjDistXZ(AICHAR *c, D3OBJECT *o) {
+  D3VECTOR4 v, d;
+
+  v.x = o->pos.x;
+  v.z = o->pos.z;
+  d.x = c->scene->obj->pos.x;
+  d.z = c->scene->obj->pos.z;
+  d.x = v.x - d.x;
+  d.z = v.z - d.z;
+  return (float)sqrt(d.z * d.z + d.x * d.x);
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4ce270): 1 when the two characters are not in the same building (+0x16c) */
+
+int cm_OtherBuilding(AICHAR *a, AICHAR *b) { return a->bld != b->bld; }
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4ceb70): the game record the object c stands for (its owner) */
+
+void *cm_ObjectOwner(D3OBJECT *c) { return c->owner; }
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4d0cd0): the first free (-1) netId slot of the 16 of a fight party's defenders (G28REC.fight), else -1 */
+
+int cm_FreeNetIdSlot(int *a) {
+  int i;
+
+  for (i = 0; i < 16; i++) {
+    if (a[i] == -1)
+      return i;
+  }
+  return -1;
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4d0f80): the object walk's callback: an object of kind 3 gets its mask (D3OBJECT.mask) cleared; returns 1 */
+
+char cm_ClearKind3MaskCB(D3OBJECT *o) {
+  if (o->kind == 3)
+    o->mask = 0;
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4d4050): the fight role of a building kind (first byte of its 0x24d-byte record): 0x13 -> 0, 0x10 -> 1, 4 -> 2, else 0 */
+
+int cm_FightRole(AIBLD *b) {
+  AIBTYPE *t = &ai_BTypesPtr[b->type];
+
+  if (t->kind == 0x13)
+    return 0;
+  if (t->kind == 0x10)
+    return 1;
+  return t->kind == 4 ? 2 : 0;
 }
 
 

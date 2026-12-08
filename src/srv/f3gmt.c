@@ -1,6 +1,10 @@
 /* f3gmt.c (server.dll) -- the server's trimmed view of src/f3gmt.c: only the functions and data server.dll
    holds of the file, in src/f3gmt.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/f3gmt.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/f3gmt.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 /* the declaration set: four unused typedefs stand for the symbols the dropped exe-only functions of src/f3gmt.c
    counted before gm_RefreshGoodsLists, whose register tie-break follows the front end's symbol count (dcp grade:
    byte under a declaration set of 4 unused typedefs at the unit's start) */
@@ -125,6 +129,58 @@ void gm_SetTime(AITIME *c, unsigned char hour, unsigned char min,
   c->hour = hour;
   c->min = min;
 }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe210): compares two clocks: -1 when a is earlier, 1 when later, 0 when equal */
+
+int gm_CompareTime(AITIME *a, AITIME *b) {
+  int x, y;
+
+  if (a->year < b->year)
+    return -1;
+  if (a->year > b->year)
+    return 1;
+  x = a->sec + (a->min + a->hour * 60) * 60;
+  y = b->sec + (b->min + b->hour * 60) * 60;
+  if (x < y)
+    return -1;
+  return x > y;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe280): the minutes from clock a to clock b (days, hours and minutes; the seconds are not used) */
+
+int gm_MinutesBetween(AITIME *a, AITIME *b) {
+  return ((((b->year - a->year) * 0x18 - a->hour) + b->hour) * 0x3c - a->min) +
+         b->min;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe2c0): converts the clock c into the calendar record d: the season's first month (the day % 4 * 3 + 1),
+   the year (day + 0x578), the hour, the minute and the seconds */
+
+void gm_ClockToDate(AITIME *c, GMDATE *d) {
+  int r;
+
+  d->year = (short)c->year + 0x578;
+  r = c->year % 4;
+  d->day = 1;
+  d->month = (char)r * 3 + 1;
+  d->hour = (char)c->hour;
+  d->min = (char)c->min;
+  d->sec = c->sec;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe310): a forward to 0x4fe140 with the first two arguments left out (the second is unused) */
+
+void gm_AddTime2(AITIME *c, int unused, int hours, int mins, int secs) {
+  gm_AddTime(c, hours, mins, secs);
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe330): the season (word at +2 modulo 4) of a calendar record */
+
+int gm_Season(GMDATE *d) { return d->year % 4; }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe350): the season of the clock c (day % 4) */
+
+int gm_ClockSeason(AITIME *c) { return c->year % 4; }
 
 
 /* server:0x100140f0, builds the building lookup tables: gm_ClassBuildingTbl (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBld (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
@@ -291,6 +347,30 @@ void gm_ClearObjects(void) {
     }
   }
   memset(ai_Objects, 0, 0x14f218);
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe900): the number of the object prototype with the given name (case-insensitive; the name is at +1 of each 0x41-byte record), 0 when none */
+
+int gm_FindObjectProto(char *name) {
+  int n;
+
+  for (n = 0; n < 0x2dc; n++) {
+    if (stricmp(name, (&ai_Goods[n])->name) == 0)
+      return n;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4fe940): 1 when the object prototype n is a building part of the kinds 1, 3, 4, 0xb, 0x1a, 0x1b, 0x1c */
+
+int gm_IsBuildingKind(int n) {
+  char *g;
+
+  g = (char *)ai_Goods + n * 0x41;
+  if (*g == 1 || *g == 0x1a || *g == 0x0b || *g == 0x1c || *g == 0x1b ||
+      *g == 3 || *g == 4)
+    return 1;
+  return 0;
 }
 
 
@@ -463,6 +543,36 @@ void gm_RefreshGoodsLists(unsigned p) {
         o->lvl1c = (unsigned char)cnt;
     }
   }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x4ff950): the stock of the goods record i of the player p: 0.5 times the sum over its four production groups
+   of the group's factor taken once per building of the group (gm_BuildQuery(1, 5, group) / gm_BuildNext), scaled
+   by mean / demand when the mean is not 0; 0 when the record's first group is unset */
+
+int gm_GoodsStock(int p, int i) {
+  int sum;
+  GMSTOCK *g;
+  GMSTOCKGROUP *s;
+  int k;
+  AIBLD *o;
+
+  sum = 0;
+  g = &gm_StockBlocks_abu7[p].goods[i];
+  s = g->groups;
+  if (s->group == 0)
+    return 0;
+  for (k = 4; k != 0; k--, s++) {
+    if (s->group != 0 && (o = gm_BuildQuery(1, 5, s->group)) != 0) {
+      do {
+        sum = (int)((float)sum + s->factor);
+        o = gm_BuildNext();
+      } while (o != 0);
+    }
+  }
+  sum = (int)(sum * 0.5);
+  if (g->mean != 0.0f)
+    sum = (int)(g->mean / g->demand * sum);
+  return sum;
 }
 
 
@@ -1002,6 +1112,44 @@ int gm_AddNegative(int id, int proto, int n) {
   return 1;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x500ec0): the market object of the town market building (0x6f1bc5's market 0x6f1bc8) that holds the goods id: looks through its objects 0x92 .. 0x97 / 0x2db for one with the goods id (query (2, 6, 0, id)) and returns its 0x116 object, 0 when none */
+
+AIOBJ *gm_FindMarketObject(int id) {
+  AIOBJ *l[8];
+  AIOBJ *o;
+  int i;
+
+  if (ai_MarketBuilding != 0) {
+    l[0] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x92);
+    l[1] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x93);
+    l[2] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x94);
+    l[3] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x95);
+    l[4] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x96);
+    l[5] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x97);
+    l[6] = gm_Query(ai_MarketBuilding->objList, 1, 0, 0x2db);
+    l[7] = 0;
+    for (i = 0; l[i] != 0; i++) {
+      if (gm_Query(l[i]->list, 2, 6, 0, id) != 0)
+        return gm_Query(l[i]->list, 1, 0, 0x116);
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x501000): the building of the type 0x47 (group (1, 0, 0x47)) whose int at +0x65 is the player p, 0 when none */
+
+AIBLD *gm_FindPlayerBuilding(int p) {
+  AIBLD *b;
+
+  b = gm_BuildQuery(1, 0, 0x47);
+  while (b != 0) {
+    if (b->playerSlot == p)
+      return b;
+    b = gm_BuildNext();
+  }
+  return 0;
+}
+
 
 /* server:0x10015710, the next building of the query gm_BuildQuery (0x501190) started: walks the cursor gm_BQCursor over the used records of ai_lpBuildings and returns the first that matches every set criterion (type, id, master, owner, the class of its type; gm_BQStopFirst takes any); 0 when the table ends (the cursor is cleared) or more than 0x100 records were tested */
 
@@ -1381,6 +1529,55 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   return b;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x501b50): the main object of the building b, chosen by its building class (gm_BuildingClass): the classes 1 / 7 / 8 look by kind for the object 0x205 (kind 0x1d), 0x12e (0x16), 0x54 (4) or 0xfd (0x1f); class 4 takes the object 0xf7, a home (gm_IsHomeType) the 0xfd; otherwise (or when that object is missing) the first room of the kind's prototype list (an object of goods class 2 other than 0xfd). Returns the object, 0 when there is none */
+AIOBJ *gm_BuildingMainObject(AIBLD *b) {
+  AIBTYPE *bt;
+  AIGOOD *g;
+  AIOBJ *o;
+  int cls, i;
+  unsigned id;
+
+  o = 0;
+  cls = gm_BuildingClass(b->type);
+  bt = &ai_BTypesPtr[b->type];
+  if (cls != 1 && cls != 7 && cls != 8) {
+    if (cls == 4)
+      o = gm_Query(b->objList, 1, 0, 0xf7);
+    else if (gm_IsHomeType(b) != 0)
+      o = gm_Query(b->objList, 1, 0, 0xfd);
+    else {
+      for (i = 0; i < 0x40; i++) {
+        if (bt->objs[i] != 0xffff) {
+          id = bt->objs[i] & 0x7fff;
+          g = (&ai_Goods[id]);
+          if (g->type == 2 && id != 0xfd)
+            return gm_Query(b->objList, 1, 0, id);
+        }
+      }
+    }
+  } else {
+    if (bt->kind == 0x1d)
+      o = gm_Query(b->objList, 1, 0, 0x205);
+    else if (bt->kind == 0x16)
+      o = gm_Query(b->objList, 1, 0, 0x12e);
+    else if (bt->kind == 4)
+      o = gm_Query(b->objList, 1, 0, 0x54);
+    else if (bt->kind == 0x1f)
+      o = gm_Query(b->objList, 1, 0, 0xfd);
+    if (o == 0) {
+      for (i = 0; i < 0x40; i++) {
+        if (bt->objs[i] != 0xffff) {
+          id = bt->objs[i] & 0x7fff;
+          g = (&ai_Goods[id]);
+          if (g->type == 2 && id != 0xfd)
+            return gm_Query(b->objList, 1, 0, id);
+        }
+      }
+    }
+  }
+  return o;
+}
+
 
 /* server:0x10016040, the main room of the building b ("gm_GetGebaeudeHauptraum", ai.c's error texts): the object 0xfd of a home (gm_IsHomeType), the 0x54 of a kind-type 4 building, else the first object of the goods class 2 in its list that is not the 0xfd; 0 when there is none */
 
@@ -1444,6 +1641,34 @@ int gm_BuildingClass(int kind) {
   return 0;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x501f60): the building of the kind kind nearest to the building b (by the scene positions of their objects) among those without an owner, as gm_NearestBuilding (0x501e40) but owner 0xffff only: of the query (1, 6), not a home (gm_IsHomeType), not of type 10 (gm_IsType10), with a scene object, not b itself. Returns it, 0 when there is none */
+
+AIBLD *gm_NearestFreeBuilding(AIBLD *p, unsigned kind) {
+  AIBLD *b = p;
+  float best, d, dx, dy, dz;
+  AIBLD *r, *q;
+  struct D3OBJECT *o;
+
+  best = 1e+08f;
+  r = 0;
+  q = gm_BuildQuery(1, 6);
+  while (q != 0) {
+    if (gm_IsHomeType(q) == 0 && gm_IsType10(q) == 0 && (o = q->object) != 0 &&
+        q != b && q->type == kind && q->owner == 0xffff) {
+      dx = o->pos.x - b->object->pos.x;
+      dy = o->pos.y - b->object->pos.y;
+      dz = o->pos.z - b->object->pos.z;
+      d = (float)sqrt(dx * dx + dy * dy + dz * dz);
+      if (d < best) {
+        r = q;
+        best = d;
+      }
+    }
+    q = gm_BuildNext();
+  }
+  return r;
+}
+
 
 /* server:0x100161a0, the building with the id (+1) in the building table, 0 when none */
 
@@ -1462,6 +1687,37 @@ struct AIBLD *gm_FindBuildingById(int id) {
   return &ai_lpBuildings[i];
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x502060): the number of the building kind with the name (case-insensitive; the name is at +1 of each 0x24d-byte record), 0 when none */
+
+int gm_FindBuildingKind(char *name) {
+  int n;
+
+  for (n = 0; n < 0x58; n++) {
+    if (stricmp(name, ai_BTypesPtr[n].name) == 0)
+      return n;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5020a0): writes the numbers of all building kinds with the type byte t into out and returns their count */
+
+int gm_ListBuildingsOfType(unsigned t, int *out) {
+  int k, n;
+
+  n = 0;
+  for (k = 0; k < 0x58; k++) {
+    if (ai_BTypesPtr[k].kind == t) {
+      out[n] = k;
+      n++;
+    }
+  }
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5024f0): 1 when the building b is of the type 10 (the town market) */
+
+int gm_IsType10(AIBLD *b) { return ai_BTypesPtr[b->type].kind == 10; }
+
 
 /* server:0x100161e0, 1 when the building b is a home (the types 0xb, 0xc, 0xd, 0x10, 0x1c, 0x1d, 0x1f) */
 
@@ -1475,6 +1731,35 @@ int gm_IsHomeType(AIBLD *b) {
       *k == 0x1d || *k == 0x1f)
     return 1;
   return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x502570): the string-table number (0x60e + n) of the picture of the good o (an object of the kinds 2 / 6): the pairs (prototype number, n) of a local table (0x13 -> 1, 0x54 -> 2, 0x15 -> 4 ..), searched for the object's prototype number up to the 0 entry; -1 when it is not in it or the object is of another kind */
+int gm_GoodPicture(AIOBJ *o) {
+  int t[55][2] = {
+      {0x13, 0x1},   {0x54, 0x2},   {0x15, 0x4},   {0x18, 0xd},   {0x14, 0x9},
+      {0x16, 0x18},  {0x17, 0xf},   {0x37, 0x0},   {0x12, 0x19},  {0x9, 0x1},
+      {0xcf, 0x20},  {0xd6, 0x1b},  {0xdd, 0x1f},  {0x120, 0xa},  {0x12e, 0x1c},
+      {0x10e, 0x1d}, {0x110, 0x1},  {0x114, 0x1e}, {0x139, 0x1e}, {0x138, 0x1},
+      {0x137, 0x1d}, {0xf2, 0xe},   {0xe6, 0x21},  {0xe5, 0x21},  {0xf0, 0xb},
+      {0xf7, 0x1c},  {0xb7, 0x15},  {0xba, 0x1a},  {0xbb, 0x5},   {0x4d, 0x7},
+      {0x5c, 0x14},  {0x60, 0x12},  {0x65, 0x1a},  {0x145, 0x2},  {0x146, 0x15},
+      {0x14c, 0x16}, {0x74, 0x20},  {0x85, 0x20},  {0x118, 0x20}, {0x9b, 0x20},
+      {0xa5, 0x1c},  {0xf3, 0x22},  {0x205, 0x23}, {0x21b, 0x24}, {0x211, 0x25},
+      {0x276, 0x26}, {0x28a, 0x27}, {0x27f, 0x28}, {0x24b, 0x29}, {0x256, 0x2a},
+      {0x266, 0x9},  {0x2c, 0x20},  {0x2d, 0x20},  {0x33, 0x20},  {0x0, -1}};
+  char *g;
+  int i;
+
+  g = (char *)ai_Goods + o->type * 0x41;
+  if (*g == 2 || *g == 6) {
+    i = 0;
+    do {
+      if (t[i][0] == o->type)
+        return t[i][1] + 0x60e;
+      i++;
+    } while (t[i][0] != 0);
+  }
+  return -1;
 }
 
 extern int ai_CharCount, ai_NextCharNumber,
@@ -1529,6 +1814,41 @@ void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
       cnt--;
     } while (cnt != 0);
   }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x502eb0): lists the characters working in the building b (their building, bld, is b) into out and returns their number (also out[0]): out[1 ..] (0xc) those with the title of the kind's first job rank (+0x22f), out[0xd ..] (0xc) of the second (+0x230), out[0x19 ..] (0xc) the others, out[0x25] the one whose job is one of the kind's two jobs (+0x223 / +0x224, both set); the lists are filled with 0xffff */
+int gm_ListWorkers(AIBLD *b, int *out) {
+  int i, n, j;
+  int n1, n2, n3;
+  unsigned char *k;
+
+  k = (unsigned char *)ai_BTypesPtr + b->type * 0x24d;
+  out[0] = 0;
+  for (j = 0; j < 0x18; j++)
+    out[1 + j] = 0xffff;
+  for (j = 0; j < 0xc; j++)
+    out[0x19 + j] = 0xffff;
+  out[0x25] = 0xffff;
+  n = 0;
+  n1 = 0;
+  n2 = 0;
+  n3 = 0;
+  for (i = 0; i < 0x300; i++) {
+    if (ai_Chars[i].bld == b) {
+      if (k[0x22f] == (unsigned char)ai_Chars[i].title)
+        out[1 + n1++] = ai_Chars[i].id;
+      else if (k[0x230] == (unsigned char)ai_Chars[i].title)
+        out[0xd + n2++] = ai_Chars[i].id;
+      else if (k[0x223] != 0 && k[0x224] != 0 &&
+               (k[0x223] == ai_Chars[i].jobId || k[0x224] == ai_Chars[i].jobId))
+        out[0x25] = i;
+      else
+        out[0x19 + n3++] = ai_Chars[i].id;
+      n++;
+    }
+  }
+  out[0] = n;
+  return n;
 }
 
 
@@ -1698,6 +2018,7 @@ void gm_ResetCharacters(void) {
   ai_NextCharNumber = 0;
   ai_NextPlayerNumber = 0;
 }
+
 extern JOBTALENTS gm_JobTalents[0x60]; /* 0x61a688 */
 
 
@@ -1750,6 +2071,269 @@ int gm_SexForTitle(int x) {
   return 2;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x503fa0): the building type of the job of the title x (gm_TitleGroup maps x to its job group first): the same
+   table as gm_JobBuildingType, written out here (1 -> 0x12, 2 -> 0x14, 3 -> 0x15, 4 -> 0x16, 5 -> 0xe, 6 -> 8,
+   7 -> 7, 8 -> 9, 9 -> 5, 10 -> 0x13, 0xb -> 4, 0xc -> 0x10, 0xd -> 0x1d; the groups 0xe .. 0x10 and none: 0) */
+int gm_BuildingTypeOfJob(int x) {
+  int k;
+
+  k = gm_TitleGroup(x);
+  if (k != 0) {
+    switch (k) {
+    case 0xb:
+      return 4;
+    case 9:
+      return 5;
+    case 7:
+      return 7;
+    case 6:
+      return 8;
+    case 8:
+      return 9;
+    case 5:
+      return 0xe;
+    case 0xc:
+      return 0x10;
+    case 1:
+      return 0x12;
+    case 10:
+      return 0x13;
+    case 2:
+      return 0x14;
+    case 3:
+      return 0x15;
+    case 4:
+      return 0x16;
+    case 0xd:
+      return 0x1d;
+    case 0xe:
+    case 0xf:
+    case 0x10:
+      return 0;
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504050): the building type of the job group x (1 -> 0x12, 2 -> 0x14, 3 -> 0x15, 4 -> 0x16, 5 -> 0xe, 6 -> 8,
+   7 -> 7, 8 -> 9, 9 -> 5, 10 -> 0x13, 0xb -> 4, 0xc -> 0x10, 0xd -> 0x1d; the groups 0xe .. 0x10 and any other: 0);
+   the cases are listed by building type */
+int gm_JobBuildingType(int x) {
+  switch (x) {
+  case 0xb:
+    return 4;
+  case 9:
+    return 5;
+  case 7:
+    return 7;
+  case 6:
+    return 8;
+  case 8:
+    return 9;
+  case 5:
+    return 0xe;
+  case 0xc:
+    return 0x10;
+  case 1:
+    return 0x12;
+  case 10:
+    return 0x13;
+  case 2:
+    return 0x14;
+  case 3:
+    return 0x15;
+  case 4:
+    return 0x16;
+  case 0xd:
+    return 0x1d;
+  case 0xe:
+  case 0xf:
+  case 0x10:
+    return 0;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504100): the two small numbers a / b of the job group job (the job tables of the characters; reasoned guess: two
+   staff counts of its building, the cases are listed by the building type as in gm_JobBuildingType): 2 -> 1, 0;
+   4 -> 1, 2; 5 -> 1, 0; 6 -> 0, 1; 7 -> 4, 1; 8 -> 0, 3; 9 -> 0, 4; 10 -> 3, 2; 11 -> 2, 3; 12 -> 3, 2; 13 -> 2, 0;
+   1, 3, 0xe .. 0x10 and any other 1, 0. Returns 1. Every listed group has a case body of its own, in
+   building-type order with 0xe .. 0x10 after 8; VC6 cross-jumps the equal 1, 0 bodies into the default */
+int gm_JobSlots(int job, int *a, int *b) {
+  switch (job) {
+  case 0xb:
+    *a = 2;
+    *b = 3;
+    break;
+  case 9:
+    *a = 0;
+    *b = 4;
+    break;
+  case 7:
+    *a = 4;
+    *b = 1;
+    break;
+  case 6:
+    *a = 0;
+    *b = 1;
+    break;
+  case 8:
+    *a = 0;
+    *b = 3;
+    break;
+  case 0xe:
+  case 0xf:
+  case 0x10:
+    *a = 1;
+    *b = 0;
+    break;
+  case 5:
+    *a = 1;
+    *b = 0;
+    break;
+  case 0xc:
+    *a = 3;
+    *b = 2;
+    break;
+  case 1:
+    *a = 1;
+    *b = 0;
+    break;
+  case 0xa:
+    *a = 3;
+    *b = 2;
+    break;
+  case 2:
+    *a = 1;
+    *b = 0;
+    break;
+  case 3:
+    *a = 1;
+    *b = 0;
+    break;
+  case 4:
+    *a = 1;
+    *b = 2;
+    break;
+  case 0xd:
+    *a = 2;
+    *b = 0;
+    break;
+  default:
+    *a = 1;
+    *b = 0;
+    break;
+  }
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504290): the first title number of the job group that 0x504ad0 gives for x (1 -> 0x29, 2 -> 0x2f, 3 -> 0x32 .. 0xf -> 0x51), 0 for none */
+
+int gm_FirstTitleNumber(int x) {
+  int k;
+
+  k = gm_TitleGroup(x);
+  if (k != 0) {
+    switch (k) {
+    case 0xb:
+      return 0xb;
+    case 9:
+      return 0xe;
+    case 7:
+      return 0x14;
+    case 6:
+      return 0x17;
+    case 8:
+      return 0x1a;
+    case 5:
+      return 0x21;
+    case 0xc:
+      return 0x27;
+    case 1:
+      return 0x29;
+    case 0xa:
+      return 0x2c;
+    case 2:
+      return 0x2f;
+    case 3:
+      return 0x32;
+    case 4:
+      return 0x35;
+    case 0xd:
+      return 0x48;
+    case 0xf:
+      return 0x51;
+    case 0xe:
+      return 0x4e;
+    }
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504350): the group of the title number n (1 .. 6 and 0x28 .. 0x2d: 7; 0x23 .. 0x27: 2; 0x2e .. 0x33: 3; 0x3a .. 0x3f: 4; 0x40 .. 0x45: 5), 0 else */
+
+int gm_TitleNumberGroup(int n) {
+  if (n >= 1 && n <= 6)
+    return 7;
+  if (n >= 0x28 && n <= 0x2d)
+    return 7;
+  if (n >= 0x23 && n <= 0x27)
+    return 2;
+  if (n >= 0x2e && n <= 0x33)
+    return 3;
+  if (n >= 0x3a && n <= 0x3f)
+    return 4;
+  if (n >= 0x40 && n <= 0x45)
+    return 5;
+  if (n >= 0xd && n <= 6) /* never true: the original's range is empty */
+    return 6;
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5043d0): the title number of the rank r in the job group a: the last title number of the group (1 -> 0x33, 2 -> 0x3f, 3 -> 0x45 .. 0xf -> 0x5e) minus (r - 1); 0 for group 0 or an unknown one */
+
+int gm_TitleNumber(int a, int r) {
+  /* the cases are in the order of their title numbers (the original's case bodies lie so) */
+  if (a != 0) {
+    r = r - 1;
+    switch (a) {
+    case 0xb:
+      return 6 - r;
+    case 9:
+      return 0xc - r;
+    case 7:
+      return 0x12 - r;
+    case 6:
+      return 0x18 - r;
+    case 8:
+      return 0x1e - r;
+    case 5:
+      return 0x27 - r;
+    case 0xc:
+      return 0x2d - r;
+    case 1:
+      return 0x33 - r;
+    case 0xa:
+      return 0x39 - r;
+    case 2:
+      return 0x3f - r;
+    case 3:
+      return 0x45 - r;
+    case 4:
+      return 0x4b - r;
+    case 0xd:
+      return 0x51 - r;
+    case 0xf:
+      return 0x5e - r;
+    case 0xe:
+      return 0x58 - r;
+    case 0x10:
+      return 0;
+    }
+  }
+  return 0;
+}
+
 
 /* server:0x100168b0, the job byte (+0x164) of the character i when its group (0x504ad0) is p, else the byte of the job record of the character (0x506430, +0x74 + p) or 0 */
 
@@ -1762,6 +2346,59 @@ int gm_TitleJob(int i, int p) {
   if (rec == 0)
     return 0;
   return rec->jobByGroup[p];
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5048e0): the job group of a building type (the inverse of 0x504050; 4 -> 0xb, 5 -> 9, 7 -> 7, 8 -> 6, 9 -> 8, 0xe -> 5, 0x10 -> 0xc, 0x12 -> 1, 0x13 -> 10, 0x14 -> 2, 0x15 -> 3, 0x16 -> 4, 0x1d -> 0xd, 0x1f -> 0xe, 0x20 -> 0xf, else 0) */
+
+int gm_BuildingJob(int t) {
+  switch (t) {
+  case 4:
+    return 0xb;
+  case 5:
+    return 9;
+  case 7:
+    return 7;
+  case 8:
+    return 6;
+  case 9:
+    return 8;
+  case 0xe:
+    return 5;
+  case 0x10:
+    return 0xc;
+  case 0x12:
+    return 1;
+  case 0x13:
+    return 0xa;
+  case 0x14:
+    return 2;
+  case 0x15:
+    return 3;
+  case 0x16:
+    return 4;
+  case 0x1d:
+    return 0xd;
+  case 0x1f:
+    return 0xe;
+  case 0x20:
+    return 0xf;
+  default:
+    return 0;
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5049c0): 1 when the player p has a building (0x50b010 (p) is not 0) */
+
+int gm_HasBuilding(int p) { return gm_FirstBuilding(p) != 0; }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504a80): the object 0x115 (player 1) or 0x142 (the others) of the building of the player p */
+
+struct AIOBJ *gm_PlayerSeat(int p) {
+  AIBLD *b = gm_FirstBuilding(p);
+
+  if (p == 1)
+    return gm_Query(b->objList, 2, 6, 0, 0x115);
+  return gm_Query(b->objList, 2, 6, 0, 0x142);
 }
 
 
@@ -1884,6 +2521,58 @@ int gm_TitleGroup(int n) {
   return 0;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x504c00): the job group of a job-pair number n (two numbers per group: 1 .. 2 -> 0xb, 3 .. 4 -> 7, ..) */
+
+int gm_TitleJobGroup(int n) {
+  switch (n) {
+  case 0:
+    return 0;
+  case 1:
+  case 2:
+    return 0xb;
+  case 3:
+  case 4:
+    return 7;
+  case 5:
+  case 6:
+    return 6;
+  case 7:
+  case 8:
+    return 8;
+  case 0xd:
+  case 0xe:
+    return 5;
+  case 0xf:
+  case 0x10:
+    return 0xc;
+  case 0x11:
+  case 0x12:
+    return 1;
+  case 0x13:
+  case 0x14:
+    return 10;
+  case 0x15:
+  case 0x16:
+    return 2;
+  case 0x17:
+  case 0x18:
+    return 3;
+  case 0x19:
+  case 0x1a:
+    return 4;
+  case 0x1b:
+  case 0x1c:
+    return 0xd;
+  case 0x1f:
+  case 0x20:
+    return 0xe;
+  case 0x21:
+  case 0x22:
+    return 0xf;
+  }
+  return 0;
+}
+
 
 /* server:0x10016a40, the number of titles left in the group of the title number n: the end of its group of six minus n (n in 1 .. 6: 7 - n, 7 .. 12: 13 - n, ..), 0 for others */
 
@@ -1924,6 +2613,96 @@ int gm_TitlesLeft(int n) {
   return r;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5051d0): the record n (3 ints; kinds above 9: the first one) of the table 0x617850 into out; 1 for n <= 9, else 0 */
+
+int gm_GetDisease(int n, GMDISEASE *out) {
+  if (n >= 10) {
+    *out = gm_Diseases[0];
+    return 0;
+  }
+  *out = gm_Diseases[n];
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505be0): fills the bytes out[0 .. n-1] with 0 .. n-1 and shuffles them (as 0x505ca0 for bytes) */
+
+void gm_ShuffledBytes(unsigned char n, unsigned char *out) {
+  unsigned char i, swaps, cnt, a, b, t;
+  int m;
+
+  for (i = 0; i < n; i++)
+    out[i] = i;
+  if (n >= 2) {
+    if ((n & 0xfc) > 4)
+      m = n >> 2;
+    else
+      m = 1;
+    swaps = 0;
+    cnt = (n >> 1) + m;
+    while (swaps < cnt) {
+      a = (unsigned char)util_Random(n);
+      b = (unsigned char)util_Random(n);
+      if (a != b) {
+        t = out[a];
+        out[a] = out[b];
+        swaps++;
+        out[b] = t;
+      }
+    }
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505ca0): fills out[0 .. n-1] with 0 .. n-1 and shuffles it with (n / 2 + max (1, n / 4)) random swaps of different places (n > 1) */
+
+void gm_Shuffled(unsigned char n, int *out) {
+  int i, cnt, swaps;
+  int a, b;
+  int t;
+
+  for (i = 0; i < n; i++)
+    out[i] = i;
+  if (n >= 2) {
+    cnt = n / 2 + (n / 4 > 1 ? n / 4 : 1);
+    for (swaps = 0; swaps < cnt;) {
+      a = util_Random(n);
+      b = util_Random(n);
+      if (a != b) {
+        t = out[a];
+        out[a] = out[b];
+        out[b] = t;
+        swaps++;
+      }
+    }
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505d30): shuffles the n ints at out in place (n / 2 + max (1, n / 4) swaps of different places) */
+
+void gm_Shuffle(unsigned n, int *out) {
+  unsigned m, a, b;
+  int cnt, swaps, t;
+
+  if (n >= 2) {
+    m = n >> 2;
+    if (m <= 1)
+      m = 1;
+    swaps = 0;
+    cnt = (n >> 1) + m;
+    if (0 < cnt) {
+      do {
+        a = util_Random(n);
+        b = util_Random(n);
+        if (a != b) {
+          t = out[a];
+          out[a] = out[b];
+          out[b] = t;
+          swaps++;
+        }
+      } while (swaps < cnt);
+    }
+  }
+}
+
 
 /* server:0x10016b60, a random age for the value n: for 0 a value of 0x15 .. 0x3e, below 42 n + (0 .. 5), else n + (0 .. 10) */
 
@@ -1956,6 +2735,106 @@ struct AICHAR *gm_FindChar(int id) {
   return 0;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505e30): the age (its w00a word) of the character with the number id as a float */
+
+float gm_CharAge(unsigned short id) { return (float)ai_Chars[id].age; }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505e60): the level of the character id: 0 for a free slot or a dead one, 1 when its job has no kind record
+   (amt_GetKind), else the kind's level + 1; below the top level 10 and unless again is set, the level of its
+   parent (relatives[1]) when that is not lower */
+
+int gm_CharLevel(unsigned short id, int again) {
+  AMTKIND kind;
+  AICHAR *parent;
+  int level;
+
+  if (ai_Chars[id].netId == -1 || ai_Chars[id].health <= 0)
+    return 0;
+  if (amt_GetKind(ai_Chars[id].officeKind, &kind) == 0)
+    return 1;
+  level = kind.level + 1;
+  if (kind.level == 10)
+    return level;
+  if (again != 0)
+    return level;
+  parent = gm_FindChar(ai_Chars[id].relatives[1]);
+  if (parent != 0) {
+    if (level > gm_CharLevel(parent->id, 1))
+      return level;
+    return gm_CharLevel(parent->id, 1);
+  }
+  return level;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x505f30): gm_CharLevel for the character's previous office (prevOffice +0x167): 0 for a free slot or a dead one,
+   1 when the office has no kind record, else its level + 1, raised to the parent's (relatives[1]) when that is not
+   lower (below the top level 10, unless again is set) */
+
+int gm_CharPrevLevel(unsigned short id, int again) {
+  AMTKIND kind;
+  AICHAR *parent;
+  int level;
+
+  if (ai_Chars[id].netId == -1 || ai_Chars[id].health <= 0)
+    return 0;
+  if (amt_GetKind(ai_Chars[id].prevOffice, &kind) == 0)
+    return 1;
+  level = kind.level + 1;
+  if (kind.level == 10)
+    return level;
+  if (again != 0)
+    return level;
+  parent = gm_FindChar(ai_Chars[id].relatives[1]);
+  if (parent != 0) {
+    if (level > gm_CharPrevLevel(parent->id, 1))
+      return level;
+    return gm_CharPrevLevel(parent->id, 1);
+  }
+  return level;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x506000): the birthday of the character c as a calendar record in out: the birth year is the clock's year (a dead
+   character's: w028) minus the age w00a, the month ((x >> 3) % 13 + year % 11) % 12 + 1 and the day (x >> 5) % 28 + 1
+   with x = the first name's first four bytes xor the calendar year, so it stays the same from year to year */
+
+void gm_BirthDate(AICHAR *c, GMDATE *out) {
+  AITIME clk;
+  GMDATE d;
+  unsigned x;
+
+  clk = ai_Time_rec;
+  if (c->health == 0)
+    clk.year = c->w028;
+  clk.year -= c->age;
+  gm_ClockToDate(&clk, &d);
+  x = c->nameKey ^ d.year;
+  d.month = (char)(((x >> 3) % 13 + clk.year % 11) % 12) + 1;
+  d.day = (unsigned char)((x >> 5) % 28) + 1;
+  *out = d;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5060d0): the day of death of the character c as a calendar record in out: 0 for a living one, else 1 with the
+   year w028 and a month ((x >> 3) % 7 + year % 19) % 12 + 1 and day (x >> 5) % 28 + 1 from x = the first name's first
+   four bytes xor the calendar year (gm_BirthDate's scheme) */
+
+int gm_DeathDate(AICHAR *c, GMDATE *out) {
+  AITIME clk;
+  GMDATE d;
+  int year;
+  unsigned x;
+
+  if (c->health != 0)
+    return 0;
+  clk.year = c->w028;
+  year = clk.year;
+  gm_ClockToDate(&clk, &d);
+  x = c->nameKey ^ d.year;
+  d.month = (char)(((x >> 3) % 7 + year % 19) % 12) + 1;
+  d.day = (unsigned char)((x >> 5) % 28) + 1;
+  *out = d;
+  return 1;
+}
+
 
 /* server:0x10016bf0, the player record (gm_PlayerRecsArr, AIFIN) of the character c: for the kinds 5 / 6 / 7 whose
    w050 has the top bit set its low 4 bits are the slot; 0 for any other character */
@@ -1971,6 +2850,28 @@ AIFIN *gm_PlayerRecord(AICHAR *c) {
   if (slot >= 0 && slot < 0x10)
     return &gm_PlayerRecsArr[slot];
   return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x506480): counts the character c's five active relatives (relatives[3] .. relatives[7] at +0x68: gm_FindChar
+   finds each id, its health at +8 set) into *n and returns 1 when one of them is older than 0xb (its age at +0xa) */
+
+int gm_HasAdultRelative(AICHAR *c, int *n) {
+  AICHAR *ch = c;
+  AICHAR *rel;
+  int r, cnt, k;
+  int *q;
+
+  r = 0;
+  cnt = 0;
+  q = &ch->relatives[3];
+  for (k = 5; k != 0; k--, q++) {
+    rel = gm_FindChar(*q);
+    if (rel != 0 && rel->health > 0 && (cnt++, 0xb < rel->age))
+      r = 1;
+  }
+  if (n != 0)
+    *n = cnt;
+  return r;
 }
 
 
@@ -2435,6 +3336,27 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   return (unsigned short)idx;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5085b0): a / the divisor of the player slot k, rounded */
+
+int gm_ConvertMoney(int a, unsigned char k) {
+  return (int)((double)a / gm_CurrencyRates[PLW54(k) - 0x3d] + 0.5);
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5085f0): a * the factor of the player slot k */
+
+int gm_PlayerFactor(int a, unsigned char k) {
+  return gm_CurrencyRates[PLW54(k) - 0x3d] * a;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x508620): the amount a scaled by the rate of the currency object i (gm_CurrencyRates; a
+   player slot's currency is the Waehrung object's prototype id at its +0x54) */
+
+int gm_CurrencyFactor(int a, int i) { return gm_CurrencyRates[i - 0x3d] * a; }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x508640): the amount a divided by the rate of the currency object i (the inverse of gm_CurrencyFactor) */
+
+int gm_CurrencyDivide(int a, int i) { return a / gm_CurrencyRates[i - 0x3d]; }
+
 
 /* server:0x10017d30, the sum of the amounts of the objects of the list (prototype kind 9, group 1) whose prototype word is
    the currency object the player slot p carries at +0x54 */
@@ -2520,6 +3442,148 @@ float gm_ItemPrice(int item, unsigned char n) {
   return f * 2.2f;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5089c0): the price of the goods id for the player slot p: the stored price of its stock record (GMSTOCK.price)
+   or the base price (gm_ItemPrice at 100) when the block has no record for it */
+
+float gm_GoodsPrice(unsigned id, unsigned char p) {
+  int i;
+  GMSTOCK *r;
+
+  i = 0;
+  r = gm_StockBlocks_abu7[p].goods;
+  do {
+    if (r->item == id)
+      return gm_StockBlocks_abu7[p].goods[i].price;
+    i++;
+    r++;
+  } while (i < 0x55);
+  return gm_ItemPrice(id, 100);
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x508cc0): the goods a building b (of the type b[0]) lists after the goods *proto in the goods words of its type
+   record (+0x23, the low 15 bits; +0x22 of them searched, 0x40 at most): counts the following ones up to a 0 word or
+   one of type 2 / 6 (type 0x21 not counted) and stores their ids at out[1 ..] (out may be 0); 0 when *proto is not
+   listed */
+int gm_ListObjectsAfter(AIBLD *b, AIOBJ *proto, int *out) {
+  AIBTYPE *bt;
+  AIGOOD *g;
+  int n, i;
+  unsigned id;
+
+  n = 0;
+  bt = &ai_BTypesPtr[b->type];
+  for (i = 0; i < bt->nslots; i++)
+    if ((unsigned short)(bt->objs[i] & 0x7fff) == proto->type)
+      break;
+  if (i >= bt->nslots)
+    return 0;
+  for (i++; i < 0x40; i++) {
+    if (bt->objs[i] == 0)
+      break;
+    id = bt->objs[i] & 0x7fff;
+    g = (&ai_Goods[id]);
+    if (g->type == 2 || g->type == 6)
+      break;
+    if (g->type != 0x21)
+      n++;
+    if (out != 0)
+      out[n] = id;
+  }
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x508d70): the building's level (its byte at +0x5c) */
+
+int gm_BuildingLevel(AIBLD *b) { return b->level; }
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509060): up to three carts of the building b: the instance table's objects of the goods kind 0x1d whose cartBld (+0x1c) is the building's id; returns the count and stores the objects in out */
+
+int gm_BuildingCarts(AIBLD *b, AIOBJ **out) {
+  int n;
+  AIOBJ *o;
+
+  n = 0;
+  o = gm_Query(0, 2, 7, 4, 0x1d);
+  while (o && n < 3) {
+    if (o->bldId == b->id) {
+      if (out)
+        out[n] = o;
+      n++;
+    }
+    o = gm_QueryNext();
+  }
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5090b0): the rank byte (+0x247) of the building b's kind record. The original switches on the kind's class
+   (the record's first byte) into case bodies listed by their first class, 2, 4 / 0xb .. 0xd / 0x10 / 0x13, 5 / 7
+   and the default, that all return the same byte (VC6 cross-jumps the equal bodies into two: 2 / 5 / 7 and the
+   rest) */
+
+int gm_BuildingRank(AIBLD *b) {
+  AIBTYPE *bt;
+
+  bt = &ai_BTypesPtr[b->type];
+  switch (bt->kind) {
+  case 2:
+    return bt->level;
+  case 4:
+  case 0xb:
+  case 0xc:
+  case 0xd:
+  case 0x10:
+  case 0x13:
+    return bt->level;
+  case 5:
+  case 7:
+    return bt->level;
+  default:
+    return bt->level;
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509120): 1 when the rank of the building c (gm_BuildingRank) fits the limit that the kind rank of the
+   building b (+0x247) sets: 1 allows c's rank below 2, 2 below 3, 3 up to 7, anything else only 0; the
+   gate of the burglary window (ai_BurglaryWindow on the player's building) */
+
+int gm_BuildingRankGate(AIBLD *b, AIBLD *c) {
+  char *p;
+  int r, lim;
+
+  lim = 0;
+  p = (char *)ai_BTypesPtr + (unsigned)b->type * 0x24d;
+  r = gm_BuildingRank(c);
+  if (p[0x247] == 1)
+    lim = 1;
+  else if (p[0x247] == 2)
+    lim = 2;
+  else if (p[0x247] == 3)
+    lim = 7;
+  return lim >= r;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x5093a0): the sum over the building kind `kind` alone (the same as gm_BuildingSkill's, without the query for
+   the instance): of the kind record's 0x40 object slots (+0x23) those whose skill byte (+0x1a3) is k add
+   their value (+0x1e3) */
+
+int gm_BuildingKindSkill(int kind, unsigned k) {
+  AIBTYPE *p;
+  int i, s;
+  unsigned short *slot;
+
+  i = 0;
+  p = &ai_BTypesPtr[kind];
+  s = 0;
+  slot = p->objs;
+  do {
+    if ((*slot & 0x7fff) != 0 && p->objClass[s] == k)
+      i += p->objValue[s];
+    s++;
+    slot++;
+  } while (s < 0x40);
+  return i;
+}
+
 
 /* server:0x10017f10, the value of the building b at the level (percent): its type's base value x 0xf00 plus the price (gm_ItemPrice) of its equipment: each object of the type's list of the kinds 2 / 6 that the building holds, and the objects listed after it (up to the next kind 2 / 6) held inside that one; the sum times level / 100 */
 
@@ -2566,6 +3630,70 @@ int gm_EquipmentValue(AIBLD *b, int level) {
   return (int)(value * (level * 0.01f));
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509c80): the worth of the building b's owner: the value of the owning character's goods (gm_GetGoodsValue) when it is a person (kind below 10), plus with flag the prices (gm_GoodsPrice for the own player) of the goods in the building's stall (its first object 0x2a) */
+
+int gm_OwnerWorth(AIBLD *b, int flag) {
+  AIBLD *bld = b;
+  unsigned short id;
+  int v;
+  AIOBJ *stall, *o;
+
+  v = 0;
+  id = bld->owner;
+  if (id != 0xffff && ai_Chars[id].kind < 10)
+    v = gm_GetGoodsValue(&ai_Chars[id]);
+  if (flag != 0 && (stall = gm_Query(bld->objList, 2, 6, 0, 0x2a)) != 0) {
+    o = gm_Query(stall->list, 1, 5);
+    while (o != 0) {
+      v += gm_GoodsPrice(o->type, ai_OwnPlayer);
+      o = gm_QueryNext();
+    }
+  }
+  return v;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509d30): the value of a new building of the kind: its type's base value x 0xf00 plus the price (gm_ItemPrice, 100) of each object of the type's list that is flagged (bit 15); the first argument is the goods' type byte, as the original passes it */
+
+int gm_BuildingKindValue(int kind) {
+  unsigned short w;
+  unsigned short *p;
+  int i;
+  AIBTYPE *t;
+  AIGOOD *g;
+  int value;
+
+  t = &ai_BTypesPtr[kind];
+  value = t->baseValue * 0xf00;
+  p = t->objs;
+  i = 0;
+  do {
+    w = *p;
+    if (w == 0)
+      break;
+    g = (&ai_Goods[w & 0x7fff]);
+    if (w & 0x8000)
+      value += gm_ItemPrice((unsigned char)g->type, 100);
+    i++;
+    p++;
+  } while (i < 0x40);
+  return value;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509e30): the sum of the amounts of the objects in the list (prototype kind 9, group 1) */
+
+int gm_SumListAmounts(void *list, unsigned char p) {
+  int s;
+  AIOBJ *o;
+
+  s = 0;
+  o = gm_Query(list, 1, 4, 9);
+  while (o) {
+    s += o->count;
+    o = gm_QueryNext();
+  }
+  return s;
+}
+
 
 /* server:0x10018080, the amount of the character c's objects of the prototype word of the player 0x6f1bc5 */
 
@@ -2575,6 +3703,54 @@ int gm_GetGoodsValue(AICHAR *c) {
 
   s = 0;
   o = gm_Query(c->inventory, 1, 0, PLW54(ai_OwnPlayer));
+  while (o) {
+    s += o->count;
+    o = gm_QueryNext();
+  }
+  return s;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509eb0): the character c's money: the sum of the amounts (count +0x0e) of its inventory's objects of the prototype kind 9 */
+
+int gm_CharSumAmounts(AICHAR *c) {
+  int s;
+  AIOBJ *o;
+
+  s = 0;
+  o = gm_Query(c->inventory, 1, 4, 9);
+  while (o) {
+    s += o->count;
+    o = gm_QueryNext();
+  }
+  return s;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509ee0): the amount (count) of the character c's currency: the object of its inventory whose prototype is the city id of the player p (each city has its own money) */
+
+int gm_CharCurrency(AICHAR *c, signed char p) {
+  AIOBJ *o;
+  int v;
+
+  v = 0;
+  o = gm_Query(c->inventory, 1, 0, ai_PlayerSlotsArr[p].moneyGood);
+  if (o)
+    v = o->count;
+  return v;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509f20): the money of the character record at slot c: the sum of the amounts (count +0x0e) of the inventory's
+   objects of the prototype kind 9, the record found by its netId (+0x4) through gm_FindChar; -1 when there is none */
+
+int gm_CharMoney(int c) {
+  AICHAR *p;
+  int s;
+  AIOBJ *o;
+
+  p = gm_FindChar(ai_Chars[c].netId);
+  if (p == 0)
+    return -1;
+  s = 0;
+  o = gm_Query(p->inventory, 1, 4, 9);
   while (o) {
     s += o->count;
     o = gm_QueryNext();
@@ -2599,6 +3775,22 @@ int gm_StallValue(AIBLD *b) {
     }
   }
   return v;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x509ff0): the character that owns the object o: the character of its holderId (+0x0a), else the master
+   (+0x25) of the building holding it, else 0 (VC6 packs the found character c into o's dead argument slot) */
+
+AICHAR *gm_ObjectOwnerChar(AIOBJ *o) {
+  AIBLD *b;
+  AICHAR *c;
+
+  gm_FindById(&b, 0, &c, o->holderId);
+  if (c == 0) {
+    if (b != 0 && b->masterId != 0xffff)
+      return &ai_Chars[b->masterId];
+    c = 0;
+  }
+  return c;
 }
 
 
@@ -2693,6 +3885,35 @@ struct AICHAR *gm_FindCharacterByMaster(AIBLD *m) {
   return found;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50aa00): the goods list of the stall object 0x1dd held by the object c, in gm_BuildingGoodsList's out record:
+   out[0] the stall's capacity (lvl1c), out[1] the number of entries, per entry its stock (gm_ListStock) at
+   out[2 + n], its item at the shorts from out[0x12], its count at out[0x1a + n]; out[0x2a] / [0x2b] the stock and
+   count sums, out[0x2c] the goods' value (gm_ItemPrice at 100 times the count), out[0x2d] the stall; 0 when c
+   holds no stall */
+
+int gm_StallGoodsList(AIOBJ *c, AIRECIPE *out) {
+  AIOBJ *stall, *o;
+
+  memset(out, 0, sizeof(*out));
+  stall = gm_Query(c->list, 1, 0, 0x1dd);
+  if (stall == 0)
+    return 0;
+  o = gm_Query(stall->list, 1, 5);
+  out->n = stall->lvl1c;
+  while (o) {
+    out->amount[out->count] = o->count;
+    out->max[out->count] = gm_ListStock(stall, o->type);
+    out->stockSum += out->max[out->count];
+    out->amountSum += o->count;
+    out->item[out->count] = o->type;
+    out->count++;
+    out->value = (int)(gm_ItemPrice(o->type, 100) * o->count + out->value);
+    o = gm_QueryNext();
+  }
+  out->stall = stall;
+  return 1;
+}
+
 
 /* server:0x10018330, the amount of the object o in the list object l: minus one for the stall objects 0x2a / 0x116 / 0x1db / 0x1dc (the stall itself) */
 
@@ -2703,6 +3924,17 @@ int gm_ListAmount(AIOBJ *l, AIOBJ *o) {
   if (k != 0x2a && k != 0x116 && k != 0x1db && k != 0x1dc)
     return o->count;
   return o->count - 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50ab20): the amount (0x50aaf0) of the object id in the list of l */
+
+int gm_ListAmountById(AIOBJ *l, int id) {
+  AIOBJ *o;
+
+  o = gm_Query(l->list, 1, 0, id);
+  if (o == 0)
+    return 0;
+  return gm_ListAmount(l, o);
 }
 
 
@@ -2779,6 +4011,38 @@ int gm_FreeCapacity(AIOBJ *s, int id, int n) {
   return n;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50acf0): how many of the goods id the stall object l can still take, at most n, as gm_FreeCapacity without the
+   goods groups: the room left on its stock (gm_ListStock less the held object's count) when it holds the goods
+   already; else none when its goods fill cap[0], else the stock */
+
+int gm_FreeStallCapacity(AIOBJ *s, int id, int n) {
+  AIOBJ *o;
+  AIGOOD *g;
+  int stock, cnt;
+
+  stock = gm_ListStock(s, id);
+  o = gm_Query(s->list, 1, 0, id);
+  if (o != 0) {
+    if (stock - o->count > n)
+      return n;
+    return stock - o->count;
+  }
+  cnt = 0;
+  for (o = gm_Query(s->list, 1, 5); o != 0; o = gm_QueryNext()) {
+    /* @original: an unused goods record per object (gm_FreeCapacity's group count without its tests); the
+       dead g leaves no code but makes cnt outrank stock for the callee-saved registers; no plain spelling
+       found (for-init / while / else-block like gm_FreeCapacity's: shape 32; cap <= cnt, cap - cnt <= 0,
+       an early return in the loop, a ternary tail, held in cnt or stock -= count: all further) */
+    g = &ai_Goods[o->type];
+    cnt++;
+  }
+  if (cnt >= s->cap[0])
+    return 0;
+  if (stock < n)
+    return stock;
+  return n;
+}
+
 
 /* server:0x10018500, how many of the object id the character c may take (n wanted, at most 3 of one kind, at most 5 kinds); only the kinds 8 0xc 0x12 0x19 0x22 0x20 0x27 count (kind 9: n), none of the 0x179 / 0x17a and none that the town forbids (0x4cd9d0) for the kinds 6 / 7 */
 
@@ -2829,6 +4093,127 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
   return v < 0 ? 0 : v;
 }
 
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50b010): the first building of the class n (1 .. 5: the types 0xf, 0x17 .. 0x1a); 0 for 6 / 7 */
+
+AIBLD *gm_FirstBuilding(int n) {
+  AIBLD *r;
+
+  r = 0;
+  switch (n) {
+  case 1:
+    r = gm_BuildQuery(1, 5, 0xf);
+    break;
+  case 6:
+  case 7:
+    return 0;
+  case 2:
+    r = gm_BuildQuery(1, 5, 0x17);
+    break;
+  case 3:
+    r = gm_BuildQuery(1, 5, 0x18);
+    break;
+  case 4:
+    r = gm_BuildQuery(1, 5, 0x19);
+    break;
+  case 5:
+    r = gm_BuildQuery(1, 5, 0x1a);
+    break;
+  }
+  return r;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50b090): the class number (out) of the building kind k: 1 for 0xf, 2 .. 5 for 0x17 .. 0x1a (returns 1), 6 / 7 / 7 for 7 / 4 / 0x10 (returns 0) */
+
+int gm_ResearchClass(int k, int *out) {
+  int r;
+
+  r = 1;
+  switch ((unsigned char)ai_BTypesPtr[k].kind) {
+  case 0xf:
+    *out = 1;
+    break;
+  case 0x17:
+    *out = 2;
+    break;
+  case 0x18:
+    *out = 3;
+    break;
+  case 0x19:
+    *out = 4;
+    break;
+  case 0x1a:
+    *out = 5;
+    break;
+  case 7:
+    *out = 6;
+    r = 0;
+    break;
+  case 4:
+    *out = 7;
+    r = 0;
+    break;
+  case 0x10:
+    *out = 7;
+    r = 0;
+    break;
+  default:
+    r = 0;
+  }
+  return r;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50b170): the rank (1 = best) of the character c by the sum given to the church (plus d) among the living persons (kind below 10); 0 for a c out of range */
+
+int gm_DonationRank(int c, int d) {
+  int r, i, s;
+
+  r = 1;
+  if (c >= 0 && c < 0x300) {
+    s = ai_Chars[c].donated + d;
+    for (i = 0; i < 0x300; i++) {
+      if (s <= ai_Chars[i].donated && ai_Chars[i].id != 0xffff &&
+          ai_Chars[i].kind < 10 && i != c)
+        r++;
+    }
+    return r;
+  }
+  return 0;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50b1e0): the five characters (in use, kind below 10) who gave the church the most: ids[0 .. 4] (0xffff = none) and their sums sc[0 .. 4], best first */
+
+void gm_DonationTop5(unsigned *ids, int *sc) {
+  int i, j;
+
+  for (i = 0; i < 5; i++) {
+    ids[i] = 0xffff;
+    sc[i] = 0;
+  }
+  for (i = 0; i < 0x300; i++) {
+    if (ai_Chars[i].netId != 0xffffffff && ai_Chars[i].kind < 10 &&
+        ai_Chars[i].donated > sc[4]) {
+      sc[4] = ai_Chars[i].donated;
+      ids[4] = ai_Chars[i].id;
+      for (j = 3; j > -1; j--) {
+        if (ai_Chars[i].donated <= sc[j] || ai_Chars[i].kind >= 10)
+          break;
+        sc[j + 1] = sc[j];
+        ids[j + 1] = ids[j];
+        sc[j] = ai_Chars[i].donated;
+        ids[j] = ai_Chars[i].id;
+      }
+    }
+  }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50c520): the opinion of the character a of the character b (0x7f for oneself) */
+
+int gm_Opinion(int a, int b) {
+  if (a == b)
+    return 0x7f;
+  return f3gmt_Relations_tbl[a][b];
+}
+
 
 extern GMBLOCK gm_StockBlocks_abu7[5];
 
@@ -2852,6 +4237,93 @@ void gm_ResetStock(void) {
     }
     b = gm_BuildNext();
   }
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50ccd0): 1 when the character c (flag b1b1 set) owns no home: none of the 0x100 buildings has a type of
+   the class 4 and the owner's netId (+0x65) equal to c's netId */
+
+int gm_Homeless(AICHAR *c) {
+  int i;
+  AIBLD *b;
+
+  if (c->heldRounds == 0)
+    return 0;
+  b = ai_lpBuildings;
+  for (i = 0; i < 0x100; i++) {
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 4 &&
+        b->ownerNetId == (int)c->netId)
+      return 0;
+    b++;
+  }
+  return 1;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50cf60): the number of the kitchen / bath objects (0x27a, 0x27b, 0x292) the building b has: 1 plus one
+   per prototype found in its object list */
+
+int gm_BathObjectCount(AIBLD *b) {
+  int n;
+  AIBLD *bld;
+
+  bld = b;
+  n = 1;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x27a) != 0)
+    n = 2;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x27b) != 0)
+    n = n + 1;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x292) != 0)
+    n = n + 1;
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50cfd0): the number of the curse objects (0x274, 0x27e, 0x28e, 0x291) the building b has: 2 plus one per
+   prototype found in its object list (the count gm_BathObjectCount keeps for the kitchen / bath) */
+
+int gm_CurseObjectCount(AIBLD *b) {
+  int n;
+  AIBLD *bld;
+
+  bld = b;
+  n = 2;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x274) != 0)
+    n = 3;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x27e) != 0)
+    n = n + 1;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x28e) != 0)
+    n = n + 1;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x291) != 0)
+    n = n + 1;
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50d060): the trial building's kind (the trial of the event 0xa0, 0x5741f0): 1, plus one for each of the
+   trial objects it holds (the 0x285 gives 2, the 0x288 one more, so 3 with both) */
+
+int gm_TrialBuildingKind(AIBLD *b) {
+  AIBLD *bld;
+  int n;
+
+  bld = b;
+  n = 1;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x285) != 0)
+    n = 2;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x288) != 0)
+    n = n + 1;
+  return n;
+}
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x50d0b0): the number of curse victims the building b offers (the range of the strength slider of the curse
+   target window, 0x5d90e0): 4, 7 with the curse object 0x284, plus 3 with the 0x289 */
+
+int gm_CurseTargetCount(AIBLD *bld) {
+  int n;
+
+  n = 4;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x284) != 0)
+    n = 7;
+  if (gm_Query(bld->objList, 2, 6, 0, 0x289) != 0)
+    n = n + 3;
+  return n;
 }
 
 
@@ -3305,3 +4777,11 @@ AIFIN gm_PlayerRecsArr[16];         /* server:0x10097880, the 16 player records 
 int gm_ClassBuildingTbl[32];           /* server:0x10136400 */
 GMPLAYERSLOT ai_PlayerSlotsArr
     [4]; /* server:0x100a5820, the player slots: per player the town it plays in */
+
+/* removed by /OPT:REF, reinstated from src/f3gmt.c (the exe's 0x503ee0): the talents record of the job, by value (the hidden result pointer; jobs 0x5f and above: the first record) */
+
+JOBTALENTS gm_GetJobTalents(int job) {
+  if (job >= 0x5f)
+    return gm_JobTalents[0];
+  return gm_JobTalents[job];
+}

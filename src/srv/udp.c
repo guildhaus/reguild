@@ -1,6 +1,10 @@
 /* udp.c (server.dll) -- the server's trimmed view of src/udp.c: only the functions and data server.dll
    holds of the file, in src/udp.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/udp.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/udp.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +38,15 @@ void udp_Announce(u_short port, void *hdr) {
   to.sin_port = htons(port);
   sendto(s, hdr, 0x6a, 0, (struct sockaddr *)&to, sizeof(to));
   closesocket(s);
+}
+
+/* removed by /OPT:REF, reinstated from src/udp.c (the exe's 0x401e50): closes udp_Socket if it is open and marks it closed again (INVALID_SOCKET) */
+
+void udp_Exit(void) {
+  if (udp_Socket != INVALID_SOCKET) {
+    closesocket(udp_Socket);
+    udp_Socket = INVALID_SOCKET;
+  }
 }
 
 /* removed by /OPT:REF: the LAN server scan of src/udp.c (the exe's udp_FindServers, 0x401ea0), in the server's

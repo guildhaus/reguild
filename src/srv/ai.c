@@ -1,6 +1,10 @@
 /* ai.c (server.dll) -- the server's trimmed view of src/ai.c: only the functions and data server.dll
    holds of the file, in src/ai.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/ai.c, which describes the file; the address comments here carry the server's addresses only. */
+   compiles src/ai.c, which describes the file; the address comments here carry the server's addresses only.
+   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
+   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
+   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
+   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,6 +38,19 @@
 #include "f3snd.h" /* ai_PlayerBuilding, ai_MarketBuilding, ai_FallbackBuilding, util_RandomF */
 #include "mem.h"
 
+
+/* removed by /OPT:REF, reinstated from src/ai.c (the exe's 0x47da80): updates the needs of every character in use */
+
+void ai_UpdateNeeds(void) {
+  AICHAR *c;
+
+  c = ai_Chars;
+  do {
+    if (c->id != 0xffff)
+      ai_GrowNeeds(c);
+    c++;
+  } while ((int)c < (int)(ai_Chars + 768));
+}
 
 /* removed by /OPT:REF (no server code calls it). The image proves ai's literal pool: right after amt's named
    constants (amt_Pay ends at server:0x100246a8) and before ahm_net's literals the .rdata holds 1000.0f
@@ -98,6 +115,17 @@ void ai_GrowNeeds(AICHAR *c) {
     c->sel = (unsigned char)bi;
     c->mood[13][2] = 0;
   }
+}
+
+/* removed by /OPT:REF, reinstated from src/ai.c (the exe's 0x47dd70): a character kind that works for a master (2..5) */
+
+int ai_WorksForMaster(AICHAR *c) {
+  char k;
+
+  k = c->kind;
+  if (k != 2 && k != 5 && k != 4 && k != 3)
+    return 0;
+  return 1;
 }
 
 
