@@ -1,11 +1,14 @@
 /* icfs.c: searches over the /OPT:ICF candidate array that `python tools/icf/icfsim.py --dump FILE` writes
    (one line per COMDAT: raw size, relocations, object index, fold group, wanted survivor, name, object).
-   Build: zig cc -O2 -o icfs.exe tools/icf/icfs.c   (any C compiler)
+   Build: uv run python tools/icf/build.py   (VC6 CL of the toolchain into build/icf/icfs.exe; any C compiler works)
 
      icfs FILE base                       the survivors of the array as it is
      icfs FILE rand K N SEED              N trials of K random COMDATs inserted among the game objects: how often
                                           every wanted survivor comes out (the survivors' information content)
      icfs FILE ins1 MAXSIZE SHARD NSHARDS every single inserted COMDAT (position x key class), the full hits
+     icfs FILE ins2 MAXSIZE PLO PHI QLO QHI   every pair of inserted COMDATs, the first before array element
+                                          P in PLO..PHI, the second before Q in QLO..QHI (Q >= P), each with every
+                                          key class up to MAXSIZE: the full hits (two removed functions at once)
      icfs FILE mod2 DSLO DSHI DRLO DRHI NAME...   every pair of the named functions with other keys
                                           (raw size + 16 * ds, relocations + dr), the full hits
      icfs FILE modk K N SEED MAXHITS DSLO DSHI DRLO DRHI NAME...   N random trials: K of the named functions get
@@ -136,6 +139,23 @@ int main(int argc, char **argv) {
                 if (sc == ngrp) printf("hit before=%s size=%u relocs=%u\n", p < N0 ? NAME[p] : "END", CK[c] >> 16, CK[c] & 0xffff);
             }
         }
+        for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
+    } else if (!strcmp(mode, "ins2") && argc > 7) {
+        int plo = atoi(argv[4]), phi = atoi(argv[5]), qlo = atoi(argv[6]), qhi = atoi(argv[7]), p, q, a, b;
+        long hist[NG] = {0}; Ins in[2];
+        candkeys(atoi(argv[3]));
+        if (phi > NGAME) phi = NGAME;
+        if (qhi > NGAME) qhi = NGAME;
+        printf("key classes=%d\n", nck);
+        for (p = plo; p <= phi; p++) for (q = qlo > p ? qlo : p; q <= qhi; q++)
+            for (a = 0; a < nck; a++) for (b = 0; b < nck; b++) {
+                int sc;
+                in[0].pos = p; in[0].key = CK[a]; in[1].pos = q; in[1].key = CK[b];
+                sc = eval(in, 2); hist[sc]++;
+                if (sc == ngrp) printf("hit before=%s size=%u relocs=%u ; before=%s size=%u relocs=%u\n",
+                                       p < N0 ? NAME[p] : "END", CK[a] >> 16, CK[a] & 0xffff,
+                                       q < N0 ? NAME[q] : "END", CK[b] >> 16, CK[b] & 0xffff);
+            }
         for (i = 0; i <= ngrp; i++) printf("right=%d trials=%ld\n", i, hist[i]);
     } else if (!strcmp(mode, "mod2") && argc > 8) {
         int dsl = atoi(argv[3]), dsh = atoi(argv[4]), drl = atoi(argv[5]), drh = atoi(argv[6]), np = argc - 7, a, b, x, y;

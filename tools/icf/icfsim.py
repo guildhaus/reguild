@@ -1,18 +1,33 @@
-"""icfsim.py: LINK 6.00.8447 /OPT:ICF survivors, predicted from the link's inputs (run from the project root).
+"""icfsim.py: LINK 6.00.8447 /OPT:ICF survivors, predicted from the link's inputs.
 
-    python tools/icf/icfsim.py                 predict the fold groups of build/link/exe and compare with link.log
-    python tools/icf/icfsim.py --dump FILE     also write the candidate array for icfs.c (the search tool)
+    uv run python tools/icf/icfsim.py [--target server]   predict the fold groups of build/link/<target>, compare
+                                          the survivors with the wanted ones and the groups with link.log
+    ... --dump FILE                       also write the candidate array for icfs.c (the search tool, README.md)
+    ... --save FILE                       write the groups and their predicted survivors as a reference (JSON)
+    ... --ref FILE                        the wanted survivors from such a reference (default for a target:
+                                          tools/icf/<target>_survivors.json if it exists, else the ledger)
 
 The model (notes/vc6-data.md, "Whole-exe: ICF survivors (s18)"): every executable COMDAT with raw data (not `_$E..`)
 goes into one array in load order (command-line objects, each in section order, then the library members as
-/VERBOSE lists them). LINK sorts it with qsort by (raw size, relocation count) and folds every later identical
-copy of a run of equal keys into the first one. The patched LINK uses VC6 LIBC's qsort (tools/toolchain), which
-`vc6_qsort_perm` ports; the order of equal keys, so the survivor, is a function of the whole key sequence.
-The wanted survivor of a group is its member with an address in ledger/grades.tsv (a folded copy has none).
+/VERBOSE lists them in LINK's first pass). LINK sorts it with qsort by (raw size, relocation count) and folds every
+later identical copy (same bytes, same relocation targets; a static target is its object's own) into the first one
+of the sorted run. The patched LINK uses VC6 LIBC's qsort (tools/toolchain), which `vc6_qsort_perm` ports; the order
+of equal keys, so the survivor, is a function of the whole key sequence.
+
+The wanted survivor of a group: for the exe its member with an address in ledger/grades.tsv (a folded copy has
+none; LIBC's strncnt: a_map's). For the server the ledger does not tell (its rows carry the names the sources give
+the survivors' addresses), so tools/icf/server_survivors.json holds the image's survivors: `--save` at commit
+75c84a92 (the 8 groups; there every function and the .text around each survivor are the image's). A reference
+group is found again in the current array by its survivor's name, so groups that gain members still compare.
+Output per group: its members, the predicted survivor, the wanted one, `same` / `differs` / `new` (no reference).
 """
 import csv, os, re, struct, sys
 
-LINKDIR = 'build/link/exe'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import target                                           # noqa: E402
+
+LINKDIR = os.path.join(ROOT, 'build', 'link', 'exe')
 BS = chr(92)
 
 
@@ -119,13 +134,13 @@ def build_array(linkdir=LINKDIR):
     for l in open(os.path.join(linkdir, 'link.rsp')):
         l = l.strip()
         if l.endswith('.obj'):
-            for c in code_comdats(open(l, 'rb').read()):
+            for c in code_comdats(open(os.path.join(ROOT, l), 'rb').read()):
                 c['obj'] = os.path.basename(l)
                 c['game'] = True
                 A.append(c)
     cur = found = None
     used = set()
-    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+    for l in link_pass(linkdir):
         m = re.match(r'\s*Searching (.+):\s*$', l)
         if m:
             cur = m.group(1).strip()
@@ -230,20 +245,72 @@ def actual_groups(linkdir=LINKDIR):
     return G
 
 
+def link_pass(linkdir):
+    """link.log's lines of LINK's first pass (up to "Start Generating .exp file": a /DLL link runs LIB and passes
+    again, loading the same members in another order)"""
+    out = []
+    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+        if l.startswith('Start Generating .exp file'):
+            break
+        out.append(l)
+    return out
+
+
+def label(c, units):
+    """a stable name of a candidate: a game function by its name (a static one with its unit), a library
+    member's as MEMBER:name"""
+    if not c['game']:
+        return c['obj'].split('(')[-1].rstrip(')') + ':' + c['name']
+    return c['name'] + ('@' + units.get(c['obj'], c['obj']) if c['static'] else '')
+
+
+def unit_names(linkdir, name):
+    """{object file: unit} from the target's units (decompanion.toml, link.rsp order); {} without a units list"""
+    units = target.table(name).get('units', [])
+    objs = [os.path.basename(l.strip()) for l in open(os.path.join(linkdir, 'link.rsp')) if l.strip().endswith('.obj')]
+    return dict(zip(objs, [os.path.splitext(os.path.basename(u))[0] for u in units])) if len(units) == len(objs) else {}
+
+
 def wanted(A):
     """Mark the member the original kept: the one the ledger has an address for (a_map's strncnt in LIBC:
     the original's only copy lies behind __crtLCMapStringA, 0x5e63a1)."""
-    addr = {'_' + r['name'] for r in csv.DictReader(open('ledger/grades.tsv'), delimiter='\t') if r.get('address')}
+    addr = {'_' + r['name'] for r in csv.DictReader(open(os.path.join(ROOT, 'ledger', 'grades.tsv')), delimiter='\t')
+            if r.get('address') and r.get('target', 'exe') == 'exe'}
     for c in A:
         c['want'] = (c['game'] and c['name'] in addr) or (c['name'] == '_strncnt' and 'a_map' in c['obj'])
 
 
+def wanted_ref(A, G, ref, units):
+    """Mark the wanted survivors from a reference: per reference group the member named as its survivor"""
+    for c in A:
+        c['want'] = False
+    want = {r['survivor'] for r in ref}
+    for g in G:
+        for c in g:
+            c['want'] = label(c, units) in want
+
+
 def main():
-    A = build_array()
-    wanted(A)
-    act = [' '.join(a) for a in actual_groups()]
+    import argparse, json
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    target.option(ap)
+    ap.add_argument('--dir', help='the link directory (default build/link/<target>)')
+    ap.add_argument('--dump', metavar='FILE', help='write the candidate array for icfs.c')
+    ap.add_argument('--save', metavar='FILE', help='write the predicted groups and survivors as a reference')
+    ap.add_argument('--ref', metavar='FILE', help='the wanted survivors from a reference written by --save')
+    a = ap.parse_args()
+    linkdir = a.dir or target.linkdir(a.target)
+    units = unit_names(linkdir, a.target)
+    A = build_array(linkdir)
     G = groups(A)
-    ok = 0
+    ref = a.ref or os.path.join(ROOT, 'tools', 'icf', '%s_survivors.json' % a.target)
+    ref = json.load(open(ref)) if os.path.exists(ref) else None
+    if ref is not None:
+        wanted_ref(A, G, ref, units)
+    else:
+        wanted(A)
+    act = [' '.join(x) for x in actual_groups(linkdir)]
+    ok = same = 0
     gid = {}
     free = set()
     for n, g in enumerate(G, 1):
@@ -253,16 +320,27 @@ def main():
         objs = {c['obj'] for c in g}
         w = [c for c in g if c['want']]
         # two wanted members, or twins that are neighbours in one object, cannot be told apart in the image
-        state = 'same' if g[0]['want'] else 'free' if len(objs) == 1 and len(g) == 2 else 'differs'
+        state = 'same' if g[0]['want'] else 'free' if len(objs) == 1 and len(g) == 2 and ref is None else \
+            'differs' if w or ref is None else 'new'
+        same += state == 'same'
         if len(objs) == 1 and len(g) == 2:
             free.add(n)
-        print('group=%d members=%d survivor=%s wanted=%s %s%s' % (
-            n, len(g), g[0]['name'], ','.join(c['name'] for c in w) or '-', state,
-            '' if s in act else '  (link.log disagrees with the model)'))
-    print('array=%d predicted=%d link.log=%d exact=%d' % (len(A), len(G), len(act), ok))
-    if '--dump' in sys.argv:
+        print('group=%d members=%d key=%d,%d survivor=%s wanted=%s %s%s' % (
+            n, len(g), g[0]['size'], g[0]['nrel'], label(g[0], units), ','.join(label(c, units) for c in w) or '-',
+            state, '' if s in act or ref is not None else '  (link.log disagrees with the model)'))
+    if ref is not None:
+        for r in ref:
+            if not any(c['want'] for g in G for c in g if label(c, units) == r['survivor']):
+                print('reference group of %s: no longer a fold group' % r['survivor'])
+                G and None
+    print('array=%d predicted=%d link.log=%d exact=%d survivors_wanted=%d/%d' % (
+        len(A), len(G), len(act), ok, same, len(ref) if ref is not None else len(G)))
+    if a.save:
+        json.dump([{'survivor': label(g[0], units), 'members': sorted(label(c, units) for c in g)} for g in G],
+                  open(a.save, 'w'), indent=1)
+    if a.dump:
         objs = []
-        with open(sys.argv[sys.argv.index('--dump') + 1], 'w') as f:
+        with open(a.dump, 'w') as f:
             for c in A:
                 if c['obj'] not in objs:
                     objs.append(c['obj'])

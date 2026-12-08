@@ -1,0 +1,93 @@
+[
+ {
+  "survivor": "initcoll.obj:___init_collate",
+  "members": [
+   "initcoll.obj:___init_collate",
+   "setlocal.obj:___init_dummy"
+  ]
+ },
+ {
+  "survivor": "_cm_ExUpdateSmoke",
+  "members": [
+   "_cm_CheckNothing",
+   "_cm_ExAddPartyMember",
+   "_cm_ExAllocCutscene",
+   "_cm_ExCancelParty",
+   "_cm_ExCartState",
+   "_cm_ExChangePlayerHe",
+   "_cm_ExCharModel",
+   "_cm_ExChrAnim",
+   "_cm_ExChrGotoBuilding",
+   "_cm_ExChrMoveToUniverse",
+   "_cm_ExChrSetPos",
+   "_cm_ExChrStop",
+   "_cm_ExChrUseGates",
+   "_cm_ExChrWalkTo",
+   "_cm_ExChrWalkToDummy",
+   "_cm_ExClearRoute",
+   "_cm_ExDecisionValue",
+   "_cm_ExDropEvidence",
+   "_cm_ExEffect",
+   "_cm_ExGameOver",
+   "_cm_ExGoodsDelta",
+   "_cm_ExGoodsRecord",
+   "_cm_ExHandOverCrimes",
+   "_cm_ExLeaveParty",
+   "_cm_ExLoadStatistics",
+   "_cm_ExLobbyMessage",
+   "_cm_ExMasterChange",
+   "_cm_ExPlaceOnStage",
+   "_cm_ExProofExecuted",
+   "_cm_ExRetireCrime",
+   "_cm_ExSendCutInfo",
+   "_cm_ExSetHE",
+   "_cm_ExSetJob",
+   "_cm_ExSetRoute",
+   "_cm_ExShots",
+   "_cm_ExSkillsChanged",
+   "_cm_ExTime",
+   "_cm_ExUpdateSmoke"
+  ]
+ },
+ {
+  "survivor": "_cm_ExLoadBlock",
+  "members": [
+   "_cm_ExGroupPassed",
+   "_cm_ExLoadBlock",
+   "_cm_ExLoadSize",
+   "_cm_ExNetFlags"
+  ]
+ },
+ {
+  "survivor": "_cm_ExChat",
+  "members": [
+   "_cm_ExCharHalt",
+   "_cm_ExChat",
+   "_cm_ExObjCell",
+   "_cm_ExWalkPath"
+  ]
+ },
+ {
+  "survivor": "_cm_ExCutEntryUpdate",
+  "members": [
+   "_cm_ExCutEntry",
+   "_cm_ExCutEntryUpdate",
+   "_cm_ExDamage",
+   "_cm_ExFightCommand"
+  ]
+ },
+ {
+  "survivor": "a_map.obj:_strncnt",
+  "members": [
+   "a_cmp.obj:_strncnt",
+   "a_map.obj:_strncnt"
+  ]
+ },
+ {
+  "survivor": "initmon.obj:_fix_grouping",
+  "members": [
+   "initmon.obj:_fix_grouping",
+   "initnum.obj:_fix_grouping"
+  ]
+ }
+]

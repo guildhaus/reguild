@@ -462,8 +462,21 @@ Section names are those of `notes/vc6-matching.md`.
   src/server_main.c srv_Main --target server`. They pass it on to dcp, compile a unit with that target's cflags and
   `/DDCP_TARGET_<name>` from decompanion.toml (no `CL=/MT ...` needed), read the target's `NAME:0xADDR` addresses and
   ledger rows, and keep their caches apart (build/climb/server/, build/orig-asm/server/, orig_server_FUNC.txt).
-  tools/target.py is the shared helper. tools/exe, tools/iat, tools/icf, tools/toolchain, tools/run and the
-  stand-alone probe tools (c2dag/pv.py, c2watch.py, c2fuzz.py) are the exe's only.
+  tools/target.py is the shared helper. tools/exe, tools/toolchain, tools/run and the stand-alone probe tools
+  (c2dag/pv.py, c2watch.py, c2fuzz.py) are the exe's only.
+- **Whole-link tools** (`--target`, default exe; READMEs beside them): `bash tools/link/guard.sh server` is the
+  guard after a server change (its build and grades, Rich / IAT / header, the differing bytes per section and the
+  .reloc estimate, the ICF survivors, the IAT prediction, then the exe's build, cmp and gates).
+  `uv run python tools/link/imgcmp.py --target server [--runs N]`: sections side by side, differing bytes per
+  section (= `cmp -l | wc -l`), .reloc vsize (LINK's estimate counts the relocations of removed code: ours
+  smaller than the image's = removed code still missing). `tools/link/rdiff.py LO HI --target server`: a dword
+  diff of a VA range (a block the image has and ours lacks = data / literals of removed code).
+  `uv run python tools/iat/iatsim.py --target server [--seq] [--drop N --insert N:DLL@AFTER]`: the IAT order
+  predicted against ours and the image's (what-if edits for an import of a removed function).
+  `uv run python tools/icf/icfsim.py --target server [--dump F]`: the /OPT:ICF groups and survivors against the
+  image's (tools/icf/server_survivors.json); `tools/icf/build.py` builds `build/icf/icfs.exe` (searches over the
+  dump: `ins1` / `ins2` inserted functions, `scan1` / `mod2` / `modk` other keys of named functions);
+  `tools/icf/comdatkey.py --target server F.c`: the ICF key of a candidate body.
 - `python tools/exe/exemeasure.py`: the whole exe against the original (sections, functions at their address,
   the first size mismatches and link-order pairs). `--queue` / `--unit U`: the size queue, functions whose padded
   size (distance to the next function, 16-byte alignment) differs, lowest address first. A size fix lines up

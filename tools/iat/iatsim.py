@@ -1,9 +1,21 @@
-"""iatsim.py: LINK 6.00.8447's import address table order, predicted from the link's inputs (run from the project root).
+"""iatsim.py: LINK 6.00.8447's import address table order, predicted from the link's inputs.
 
-    python tools/iat/iatsim.py                 predict the IAT of build/link/exe and compare with the linked exe
-    python tools/iat/iatsim.py --orig          compare the prediction with the original image instead
-    python tools/iat/iatsim.py --dump FILE     write the array (one line per .idata$5 contribution, in load order)
-    python tools/iat/iatsim.py --dir DIR       another link directory (link.log, GildeGold.exe)
+    uv run python tools/iat/iatsim.py [--target server]   predict the IAT of build/link/<target> and compare the
+                                               prediction with our linked image and with the original image
+    ... --orig                                 compare with the original image only
+    ... --dump FILE                            write the array (one line per .idata$5 contribution, in load order)
+    ... --seq                                  print the array in load order, each entry marked REMOVED when the
+                                               original image does not import it (/OPT:REF dropped its thunk)
+    ... --drop NAME  /  --insert NAME:DLL@AFTER    what-if edits of the array before the sort (repeatable): take
+                                               an import out, or add one (the import NAME of member DLL, e.g.
+                                               WSAStartup:WS2_32.dll) right after the first contribution of the
+                                               import AFTER (`^` = at the front); prints the IATs they predict
+    ... --dir DIR                              another link directory (link.log, the image named like the target's)
+
+Inputs: build/link/<target>/link.log (LINK /VERBOSE: Searching / Found / Loaded), the import libraries it names,
+the linked image and the original (decompanion.toml). For a /DLL link only LINK's first pass counts: the log's
+part before "Start Generating .exp file" (the rest is the .exp's LIB run and LINK's later passes, which load the
+same members in another order). WS2_32's imports are ordinals: the members give them (`#10` ioctlsocket, ..).
 
 The model (notes/vc6-data.md, "Whole-exe: s28 (IAT order)"): LINK.EXE 0x40f580 collects the contributions of the
 group `.idata$5` (and, in a second call, `.idata$4`) in list order = the order the import members were loaded
@@ -48,7 +60,7 @@ def build_array(linkdir=LINKDIR):
     """[(dll member name, kind, found symbol, import name)] in load order."""
     A = []
     cur = found = None
-    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+    for l in link_pass(linkdir):
         m = re.match(r'\s*Searching (.+):\s*$', l)
         if m:
             cur = m.group(1).strip()
@@ -83,6 +95,17 @@ def build_array(linkdir=LINKDIR):
                     A.append((mem, k[0], found, name))
             found = None
     return A
+
+
+def link_pass(linkdir):
+    """the lines of link.log that belong to LINK's first pass: up to "Start Generating .exp file" (a /DLL link
+    with a .def runs LIB for the .exp and passes again; those load the same members in another order)"""
+    out = []
+    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+        if l.startswith('Start Generating .exp file'):
+            break
+        out.append(l)
+    return out
 
 
 def long_name(data):
@@ -175,33 +198,68 @@ def pe_imports(path):
     return [(dll, e) for iat, dll, e in sorted(res)]
 
 
-def main():
-    global LINKDIR
-    if '--dir' in sys.argv:
-        LINKDIR = sys.argv[sys.argv.index('--dir') + 1]
-    A = build_array(LINKDIR)
-    if '--dump' in sys.argv:
-        with open(sys.argv[sys.argv.index('--dump') + 1], 'w') as f:
-            for a in A:
-                f.write('%s %s %s %s\n' % a)
-    P = predict(A)
-    if '--orig' in sys.argv:
-        import tomllib
-        t = tomllib.load(open('decompanion.toml', 'rb'))
-        exe = t['target']['path'].replace('{game}', t['paths']['game'])
-    else:
-        exe = os.path.join(LINKDIR, 'GildeGold.exe')
-    act = pe_imports(exe)
+def edit(A, drops, inserts):
+    """the array after the what-if edits: imports taken out, imports added after another's first contribution"""
+    A = [a for a in A if a[1] == 'null' or a[3] not in drops]
+    for spec in inserts:
+        m = re.match(r'([^:@]+):([^@]+)@(.+)$', spec)
+        if not m:
+            raise SystemExit('--insert NAME:DLL@AFTER, not %s' % spec)
+        name, dll, after = m.groups()
+        k = 0 if after == '^' else 1 + next((i for i, a in enumerate(A) if a[3] == after), None)
+        A.insert(k, (dll, 'short', None, name))
+    return A
+
+
+def compare(P, path, label):
+    """print the prediction against one image's IAT; the number of entries at their index"""
+    act = pe_imports(path)
     ok = tot = 0
     for dll, ents in act:
         pred = [n for n in P.get(dll, []) if n in set(ents)]
         at = sum(1 for a, b in zip(pred, ents) if a == b)
         ok += at
         tot += len(ents)
-        print('%-13s array=%-3d image=%-3d at_index=%d/%d %s' % (dll, len(P.get(dll, [])), len(ents), at, len(ents),
-                                                              'exact' if pred == ents else 'DIFFERS'))
-    print('array=%d blocks_in_order=%s at_index=%d/%d' % (
-        len(A), [d for d, e in act] == sorted([d for d, e in act], key=lambda s: s.encode()), ok, tot))
+        print('%-6s %-13s array=%-3d image=%-3d at_index=%d/%d %s' % (
+            label, dll, len(P.get(dll, [])), len(ents), at, len(ents), 'exact' if pred == ents else 'DIFFERS'))
+        if pred != ents:
+            for k, (a, b) in enumerate(zip(pred, ents)):
+                if a != b:
+                    print('       %s[%d] predicted %s, image %s' % (dll, k, a, b))
+    print('%-6s blocks_in_order=%s at_index=%d/%d' % (
+        label, [d for d, e in act] == sorted([d for d, e in act], key=lambda s: s.encode()), ok, tot))
+    return ok
+
+
+def main():
+    import argparse
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    import target
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    target.option(ap)
+    ap.add_argument('--dir', help='the link directory (default build/link/<target>)')
+    ap.add_argument('--orig', action='store_true', help='compare with the original image only')
+    ap.add_argument('--dump', metavar='FILE', help='write the array in load order')
+    ap.add_argument('--seq', action='store_true', help='print the array, the imports the original lacks marked')
+    ap.add_argument('--drop', action='append', default=[], metavar='NAME')
+    ap.add_argument('--insert', action='append', default=[], metavar='NAME:DLL@AFTER')
+    a = ap.parse_args()
+    linkdir = a.dir or target.linkdir(a.target)
+    A = edit(build_array(linkdir), set(a.drop), a.insert)
+    if a.dump:
+        with open(a.dump, 'w') as f:
+            for x in A:
+                f.write('%s %s %s %s\n' % x)
+    orig = target.original(a.target)
+    if a.seq:
+        final = {(dll, n) for dll, ents in pe_imports(orig) for n in ents}
+        for i, x in enumerate(A):
+            print(i, x[0], x[1], x[3] or '', '' if x[1] == 'null' or (x[0], x[3]) in final else 'REMOVED')
+    P = predict(A)
+    print('array=%d' % len(A))
+    if not a.orig:
+        compare(P, os.path.join(linkdir, os.path.basename(target.linked(a.target))), 'built')
+    compare(P, orig, 'image')
 
 
 if __name__ == '__main__':

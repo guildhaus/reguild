@@ -8,6 +8,8 @@ the address its functions carry, and where its caches go.
     target.cflags(a.target)                         # the target's cflags and /DDCP_TARGET_<name>, as dcp compiles
     target.addresses("/* 0x4616d0, server:0x10001000, ...")   # {"exe": 0x4616d0, "server": 0x10001000}
     target.cache(os.path.join(ROOT, "build", "climb"), a.target)   # the default target's path, else PATH/NAME
+    target.original(a.target), target.linked(a.target)   # the original image, ours (build/link/NAME/..)
+    target.linkdir(a.target), target.toolchain_root()     # build/link/NAME; the VC6 install ([paths] expanded)
 
 The defaults keep every tool as it was for the default target: no --target passed to dcp, the caches where they
 were. A unit is compiled per target with DCP_TARGET_<name> defined (decompanion README, "Several binaries from
@@ -111,3 +113,45 @@ def cache(path, name=None):
 def tag(name=None):
     """a file name prefix of the target: "" for the default target, NAME_ otherwise"""
     return "" if not name or name == default() else name + "_"
+
+
+_paths = None
+
+
+def paths():
+    """decompanion.toml's [paths], with decompanion.local.toml's [paths] over them (another machine's directories)"""
+    global _paths
+    if _paths is None:
+        with open(os.path.join(ROOT, "decompanion.toml"), "rb") as f:
+            _paths = dict(tomllib.load(f).get("paths", {}))
+        local = os.path.join(ROOT, "decompanion.local.toml")
+        if os.path.exists(local):
+            with open(local, "rb") as f:
+                _paths.update(tomllib.load(f).get("paths", {}))
+    return _paths
+
+
+def expand(s):
+    """a decompanion.toml path with its `{name}` placeholders replaced from [paths]"""
+    return re.sub(r"\{([A-Za-z0-9_]+)\}", lambda m: paths().get(m.group(1), m.group(0)), s)
+
+
+def original(name=None):
+    """the original image of the target (its [[target]] path)"""
+    return expand(table(name)["path"])
+
+
+def linkdir(name=None):
+    """the directory dcp links the target in: build/link/NAME (link.rsp, link.log, NAME.map, the image)"""
+    return os.path.join(ROOT, "build", "link", table(name)["name"])
+
+
+def linked(name=None):
+    """our linked image of the target: build/link/NAME/<the original's file name>"""
+    return os.path.join(linkdir(name), os.path.basename(original(name)))
+
+
+def toolchain_root():
+    """[toolchain] root (the VC6 install: VC98/Bin/CL.EXE, LINK.EXE; LINK patched to LIBC's qsort)"""
+    with open(os.path.join(ROOT, "decompanion.toml"), "rb") as f:
+        return expand(tomllib.load(f)["toolchain"]["root"])
