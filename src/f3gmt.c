@@ -132,7 +132,7 @@ void util_Randomize();                /* 0x42ec80 */
 /* dcp unit split: the definitions of f3gm the functions of f3gmt use */
 void gm_ShiftLoyalty(void);
 
-/* 0x4fe140, server:0x10014020, adds hours / minutes / seconds (any sign for the hours) to the clock c, carrying into the days (the minutes and seconds only upward) */
+/* 0x4fe140, adds hours / minutes / seconds (any sign for the hours) to the clock c, carrying into the days (the minutes and seconds only upward) */
 void gm_AddTime(AITIME *c, int hours, int mins, int secs) {
   int h;
 
@@ -153,7 +153,7 @@ void gm_AddTime(AITIME *c, int hours, int mins, int secs) {
   }
   c->hour = h;
 }
-/* 0x4fe1e0, server:0x100140c0, sets the time of day of the clock c (hour, minute, second) */
+/* 0x4fe1e0, sets the time of day of the clock c (hour, minute, second) */
 
 void gm_SetTime(AITIME *c, unsigned char hour, unsigned char min,
                 unsigned char sec) {
@@ -207,7 +207,7 @@ int gm_Season(GMDATE *d) { return d->year % 4; }
 /* 0x4fe350, the season of the clock c (day % 4) */
 
 int gm_ClockSeason(AITIME *c) { return c->year % 4; }
-/* 0x4fe370, server:0x100140f0, builds the building lookup tables: gm_ClassBuildingTbl (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBld (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
+/* 0x4fe370, builds the building lookup tables: gm_ClassBuildingTbl (the first building type of the goods classes 6 .. 16, fixed numbers) and gm_GoodBld (for every good in a building type's slot list: the first building type of its class plus the class run length * the position of this building type in its run of equal kinds / that run's length, the smallest such); goods in no slot list get the first building type of their class */
 
 void gm_InitBuildingTables(void) {
   int run, len, i, k, u, base, cnt;
@@ -263,7 +263,7 @@ void gm_InitBuildingTables(void) {
       gm_GoodBld[i] = gm_ClassBuildingTbl[ai_Goods[i].cls];
   }
 }
-/* 0x4fe570, server:0x100142f0, loads the building and object tables of the data path root: resets the player records at 0x7d6a64 (stride 0xaa4 ints, each gets the 0xaa0 ints 0x6178c8), allocates the building prototypes (0xca78 = 0x58 * 0x24d, "f3_gm:lpGebaeudePROT") and instances (0xa900, "..INST"), reads "<root>A_Geb.dat" (0x58 records of 0x24d bytes), the object prototypes (0xb9dc = 0x2dc * 0x41, "..PROT"), instances (0x14f218) and "<root>A_Obj.dat"; builds the lookup tables (0x4fe370, 0x503e80) and adds the count of the flagged (bit 15) objects of the kinds 2 / 6 (except 0xfd) to each building type's extensions. Returns 0, or -1 .. -6 for the failed step. */
+/* 0x4fe570, loads the building and object tables of the data path root: resets the player records at 0x7d6a64 (stride 0xaa4 ints, each gets the 0xaa0 ints 0x6178c8), allocates the building prototypes (0xca78 = 0x58 * 0x24d, "f3_gm:lpGebaeudePROT") and instances (0xa900, "..INST"), reads "<root>A_Geb.dat" (0x58 records of 0x24d bytes), the object prototypes (0xb9dc = 0x2dc * 0x41, "..PROT"), instances (0x14f218) and "<root>A_Obj.dat"; builds the lookup tables (0x4fe370, 0x503e80) and adds the count of the flagged (bit 15) objects of the kinds 2 / 6 (except 0xfd) to each building type's extensions. Returns 0, or -1 .. -6 for the failed step. */
 
 int gm_LoadTables(char *root) {
   char path[512];
@@ -330,7 +330,7 @@ extern int f3gm_ObjectCount; /* 0x6f1bdc */
 int gm_GoodsStock(int p, int i);               /* 0x4ff950 */
 int gm_GoodsDemand(int p, int i);              /* 0x4ff8c0 */
 
-/* 0x4fe7f0, server:0x10014570, frees every building of the instance table (0x5012e0) and clears the table (0x100 records of 0xa9 bytes) */
+/* 0x4fe7f0, frees every building of the instance table (0x5012e0) and clears the table (0x100 records of 0xa9 bytes) */
 void gm_ClearBuildings(void) {
   int i;
 
@@ -342,7 +342,7 @@ void gm_ClearBuildings(void) {
   } while (i < 0xa900);
   memset(ai_lpBuildings, 0, 0xa900);
 }
-/* 0x4fe830, server:0x100145b0, runs through the object instances (0x5008 records of 0x43 bytes: word +0 the prototype, int +6 the owner id): the owner (found by 0x4fea50 as a building / object / character) gets the instance back (0x4ffff0 on its list at +0x5d / +0x14 / +0x178), an instance without a live owner is freed (0x500080); then the table is cleared */
+/* 0x4fe830, runs through the object instances (0x5008 records of 0x43 bytes: word +0 the prototype, int +6 the owner id): the owner (found by 0x4fea50 as a building / object / character) gets the instance back (0x4ffff0 on its list at +0x5d / +0x14 / +0x178), an instance without a live owner is freed (0x500080); then the table is cleared */
 
 void gm_ClearObjects(void) {
   int i;
@@ -395,7 +395,7 @@ int gm_IsBuildingKind(int n) {
     return 1;
   return 0;
 }
-/* 0x4fe980, server:0x10014680, the object instance with the id (int at +2) in the instance table, 0 when none */
+/* 0x4fe980, the object instance with the id (int at +2) in the instance table, 0 when none */
 
 AIOBJ *gm_FindObjectInst(int id) {
   int i;
@@ -411,7 +411,7 @@ AIOBJ *gm_FindObjectInst(int id) {
   }
   return &ai_Objects[i];
 }
-/* 0x4fe9c0, server:0x100146c0, frees the buildings of the group (1, 6) and the four tables (building prototypes, building instances, object prototypes, object instances) */
+/* 0x4fe9c0, frees the buildings of the group (1, 6) and the four tables (building prototypes, building instances, object prototypes, object instances) */
 
 void gm_Free(void) {
   AIBLD *o;
@@ -438,7 +438,7 @@ void gm_Free(void) {
     ai_Objects = 0;
   }
 }
-/* 0x4fea50, server:0x10014750, finds what has the id: a character (0x300 records, int +4; stored in *chr, returns 3), a building (*bld, returns 1) or an object instance (*obj, returns 2); each result pointer is cleared first; 0 when nothing (or the prototype table is not loaded) */
+/* 0x4fea50, finds what has the id: a character (0x300 records, int +4; stored in *chr, returns 3), a building (*bld, returns 1) or an object instance (*obj, returns 2); each result pointer is cleared first; 0 when nothing (or the prototype table is not loaded) */
 
 int gm_FindById(AIBLD **bld, AIOBJ **obj, AICHAR **chr, int id) {
   AICHAR *c;
@@ -668,7 +668,7 @@ void gm_SyncMarket(unsigned p) {
       sv_PumpNet();
   }
 }
-/* 0x4ff190, server:0x10014830, refreshes the goods lists of the own player p (as the first part of gm_SyncMarket): clears the amount flag of the 0x55 goods records, flags the goods a building of the town (group (1, 6), not kind 10) holds in its store (its 0xff object) and the goods those need (the four words at +0x2e of the ai_Goods record), creates the flagged goods missing in the store of their market object (marketKind) there (gm_CreateObject), and sets the level byte +0x1c of the kind 0x11 object of the market objects 0x92 .. 0x97 / 0x2db to their goods count */
+/* 0x4ff190, refreshes the goods lists of the own player p (as the first part of gm_SyncMarket): clears the amount flag of the 0x55 goods records, flags the goods a building of the town (group (1, 6), not kind 10) holds in its store (its 0xff object) and the goods those need (the four words at +0x2e of the ai_Goods record), creates the flagged goods missing in the store of their market object (marketKind) there (gm_CreateObject), and sets the level byte +0x1c of the kind 0x11 object of the market objects 0x92 .. 0x97 / 0x2db to their goods count */
 void gm_RefreshGoodsLists(unsigned p) {
   int list[8];
   GMSTOCK *stock, *g, *g2;
@@ -947,7 +947,7 @@ float gm_GoodsValue(int p, unsigned id) {
   } while (i < 0x55);
   return -1.0f;
 }
-/* 0x4ffc40, server:0x10014af0, the goods record of the player p with the word at +0 equal to id, 0 when none */
+/* 0x4ffc40, the goods record of the player p with the word at +0 equal to id, 0 when none */
 
 GMSTOCK *gm_FindGoods(int p, unsigned id) {
   int i;
@@ -983,7 +983,7 @@ extern AIOBJ *gm_QueryCursor;
 extern int gm_QueryDepth_gxu7;
 extern AIOBJ *f3gmt_QueryChildStack[20488];
 
-/* 0x4ffcc0, server:0x10014b40, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on f3gmt_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none */
+/* 0x4ffcc0, the next match of the object query gm_Query set up: from the cursor record it walks the whole instance table (gm_QueryScanAll, skipping empty records, counting them in gm_QueryScanned) or the next pointers of the list (with gm_QueryChildren the child lists go on f3gmt_QueryChildStack and are walked when a list ends), tests each record against the set criteria (prototype, owner id, the owner's character number gm_ObjectOwnerNo, the prototype kind) and returns the last record that matched before the first match ends the walk (or, with gm_QueryStopFirst, the first record looked at); 0 when none */
 
 struct AIOBJ *gm_QueryNext(void) {
   AIOBJ *res;
@@ -1053,7 +1053,7 @@ struct AIOBJ *gm_QueryNext(void) {
   }
   return res;
 }
-/* 0x4ffe90, server:0x10014d10, starts an object query over the list (or, with the flag 7, over the whole instance table) and returns the first match (gm_QueryNext): n criteria follow as (kind, value) pairs: kind 0 = prototype, 1 = owner id, 3 = the owner's character number (gm_ObjectOwnerNo), 4 = the prototype kind (each with a value), 5 = stop at the first match, 6 = descend into the children, 7 = scan the whole table (without value). Not set criteria match everything; 0 without the goods table or a list, and for 6 together with 7. Used as gm_Query (list, 2, 6, 0, 0x115) .. all over the exe */
+/* 0x4ffe90, starts an object query over the list (or, with the flag 7, over the whole instance table) and returns the first match (gm_QueryNext): n criteria follow as (kind, value) pairs: kind 0 = prototype, 1 = owner id, 3 = the owner's character number (gm_ObjectOwnerNo), 4 = the prototype kind (each with a value), 5 = stop at the first match, 6 = descend into the children, 7 = scan the whole table (without value). Not set criteria match everything; 0 without the goods table or a list, and for 6 together with 7. Used as gm_Query (list, 2, 6, 0, 0x115) .. all over the exe */
 struct AIOBJ *gm_Query(void *list, int n, ...) {
   va_list ap;
   char scan, kids;
@@ -1144,7 +1144,7 @@ extern AIBLD *gm_BQCursor;
 void rt_FreePoints(struct RTPOINT *p); /* 0x4bd9e0 */
 /* 0x500190 */
 
-/* 0x4fffc0, server:0x10014e40, the first free record (prototype 0) of the object instance table ai_Objects (0x5008 records of 0x43 bytes), 0 when it is full */
+/* 0x4fffc0, the first free record (prototype 0) of the object instance table ai_Objects (0x5008 records of 0x43 bytes), 0 when it is full */
 
 AIOBJ *gm_FindFreeObject(void) {
   int i;
@@ -1162,7 +1162,7 @@ AIOBJ *gm_FindFreeObject(void) {
   }
   return res;
 }
-/* 0x4ffff0, server:0x10014e70, removes the object instance with the prototype id from the singly linked list whose head pointer is *list (the next pointer sits at +0x3f of each node): frees its extra part (0x500140 of the pointer at +0x14), the node itself (0x500080), relinks, marks the record free and decrements the count 0x6f1bdc. Returns 0, -1 for an empty list, -2 when not found */
+/* 0x4ffff0, removes the object instance with the prototype id from the singly linked list whose head pointer is *list (the next pointer sits at +0x3f of each node): frees its extra part (0x500140 of the pointer at +0x14), the node itself (0x500080), relinks, marks the record free and decrements the count 0x6f1bdc. Returns 0, -1 for an empty list, -2 when not found */
 
 int gm_RemoveObject(AIOBJ **list, unsigned id) {
   AIOBJ *prev, *cur;
@@ -1203,7 +1203,7 @@ void gm_FreeObjectExtra(AIOBJ *obj) {
     obj->route = 0;
   }
 }
-/* 0x5000c0, server:0x10014f10, removes the object instance whose own id (objId, +2) is id from the singly linked list *list (the next pointer sits at +0x3f of each node): like 0x4ffff0 but compared by objId instead of the prototype id; frees the node's extra list and part, relinks, marks the record free and decrements the count 0x6f1bdc. Returns 0, -1 for an empty list, -2 when not found */
+/* 0x5000c0, removes the object instance whose own id (objId, +2) is id from the singly linked list *list (the next pointer sits at +0x3f of each node): like 0x4ffff0 but compared by objId instead of the prototype id; frees the node's extra list and part, relinks, marks the record free and decrements the count 0x6f1bdc. Returns 0, -1 for an empty list, -2 when not found */
 
 int gm_RemoveOwned(AIOBJ **list, int id) {
   AIOBJ *prev, *cur;
@@ -1233,7 +1233,7 @@ int gm_RemoveOwned(AIOBJ **list, int id) {
   } while (cur != 0);
   return -2;
 }
-/* 0x500140, server:0x10014f90, frees a whole list of object instances (and, recursively, the lists they hold at +0x14): walks the next pointers from *list */
+/* 0x500140, frees a whole list of object instances (and, recursively, the lists they hold at +0x14): walks the next pointers from *list */
 
 int gm_FreeList(AIOBJ **list) {
   AIOBJ *o;
@@ -1252,7 +1252,7 @@ int gm_FreeList(AIOBJ **list) {
   }
   return 0;
 }
-/* 0x500190, server:0x10014fe0, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure */
+/* 0x500190, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure */
 AIOBJ *gm_CreateObject(int id, int proto, int n) {
   AIBLD *b;
   AIOBJ *o;
@@ -1283,7 +1283,6 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   c = 0;
   last = 0;
   r = 0;
-#ifndef DCP_TARGET_server
   pos.x = 0;
   pos.y = 0;
   pos.z = 0;
@@ -1291,7 +1290,6 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   rot.x = 0;
   rot.y = 0;
   rot.z = 0;
-#endif
   if (ai_Goods == 0 || id == -1 || gm_FindById(&b, &o, &c, id) == 0)
     return 0;
   if (b != 0)
@@ -1376,9 +1374,6 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       r->bldId = -1;
     load = gm_CreateObject(r->objId, 0x1dd, 1);
     load->count = r->type - 0x133;
-#ifdef DCP_TARGET_server
-    load->lvl1c = (unsigned char)r->type - 0x33; /* the server keeps no carts */
-#else
     scene = 0;
     load->lvl1c = (unsigned char)r->type - 0x33;
     home = gm_BuildQuery(1, 1, id);
@@ -1456,7 +1451,6 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     }
     r->job24 = 0;
     d3if_SelectScene(saved, 1);
-#endif
     break;
   case 0x15e:
   case 0x160:
@@ -1477,7 +1471,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     r->reserve = 0;
   return r;
 }
-/* 0x500970, server:0x100154f0, adds the amount n of the object prototype proto to the owner id (a building / object / character found by 0x4fea50): an existing instance gets +n (+0xe), else 0x500190 creates one; an unknown owner writes the message "gm_AddObjekt(): Parent not found. ObjProt:%i Menge:%i" (the buffer is not shown). Returns the instance or 0 */
+/* 0x500970, adds the amount n of the object prototype proto to the owner id (a building / object / character found by 0x4fea50): an existing instance gets +n (+0xe), else 0x500190 creates one; an unknown owner writes the message "gm_AddObjekt(): Parent not found. ObjProt:%i Menge:%i" (the buffer is not shown). Returns the instance or 0 */
 
 int gm_AddObjekt(int id, int proto, int n) {
   AIBLD *b;
@@ -1508,7 +1502,7 @@ int gm_AddObjekt(int id, int proto, int n) {
   r->count += n;
   return (int)r;
 }
-/* 0x500a40, server:0x100155c0, takes the amount n of the prototype proto from the owner id: 1 when it had enough (the instance is removed when it drops to 0 or below), else 0 */
+/* 0x500a40, takes the amount n of the prototype proto from the owner id: 1 when it had enough (the instance is removed when it drops to 0 or below), else 0 */
 
 int gm_TakeObjekt(int id, int proto, int n) {
   AIBLD *b;
@@ -1535,7 +1529,7 @@ int gm_TakeObjekt(int id, int proto, int n) {
     gm_RemoveObject(list, proto);
   return 1;
 }
-/* 0x500ae0, server:0x10015660, like 0x500a40 but creates a missing instance with 0 first and removes it when the amount is exactly 0 (a negative stock is possible) */
+/* 0x500ae0, like 0x500a40 but creates a missing instance with 0 first and removes it when the amount is exactly 0 (a negative stock is possible) */
 
 int gm_AddNegative(int id, int proto, int n) {
   AIBLD *b;
@@ -1697,7 +1691,7 @@ AIBLD *gm_FindPlayerBuilding(int p) {
   }
   return 0;
 }
-/* 0x501030, server:0x10015710, the next building of the query gm_BuildQuery (0x501190) started: walks the cursor gm_BQCursor over the used records of ai_lpBuildings and returns the first that matches every set criterion (type, id, master, owner, the class of its type; gm_BQStopFirst takes any); 0 when the table ends (the cursor is cleared) or more than 0x100 records were tested */
+/* 0x501030, the next building of the query gm_BuildQuery (0x501190) started: walks the cursor gm_BQCursor over the used records of ai_lpBuildings and returns the first that matches every set criterion (type, id, master, owner, the class of its type; gm_BQStopFirst takes any); 0 when the table ends (the cursor is cleared) or more than 0x100 records were tested */
 
 struct AIBLD *gm_BuildNext(void) {
   char m;
@@ -1771,7 +1765,7 @@ struct AIBLD *gm_BuildNext(void) {
   }
   return gm_BQCursor;
 }
-/* 0x501190, server:0x10015870, starts a building query and returns its first match (gm_BuildNext): resets the criteria, then reads n (kind, value) pairs: 0 the type, 1 the id, 2 a name (copied to gm_BQName, never tested), 3 the master id, 4 the owner, 5 the class of the type, 6 stop at the first (no value); the cursor starts at ai_lpBuildings. Used all over the exe (gm_BuildQuery(1, 5, 10) ..) */
+/* 0x501190, starts a building query and returns its first match (gm_BuildNext): resets the criteria, then reads n (kind, value) pairs: 0 the type, 1 the id, 2 a name (copied to gm_BQName, never tested), 3 the master id, 4 the owner, 5 the class of the type, 6 stop at the first (no value); the cursor starts at ai_lpBuildings. Used all over the exe (gm_BuildQuery(1, 5, 10) ..) */
 
 struct AIBLD *gm_BuildQuery(int n, ...) {
   va_list ap;
@@ -1820,7 +1814,7 @@ struct AIBLD *gm_BuildQuery(int n, ...) {
   gm_BQCursor = ai_lpBuildings;
   return gm_BuildNext();
 }
-/* 0x5012b0, server:0x10015990, the first free record of the building table (0x100 records of 0xa9 bytes), 0 when it is full */
+/* 0x5012b0, the first free record of the building table (0x100 records of 0xa9 bytes), 0 when it is full */
 
 AIBLD *gm_FindFreeBuilding(void) {
   AIBLD *end, *b;
@@ -1834,7 +1828,7 @@ AIBLD *gm_FindFreeBuilding(void) {
     return 0;
   return b;
 }
-/* 0x5012e0, server:0x100159c0, frees the building b: a player's building (its owner a character of kind 6) frees its production setting (ai_FreeProdSetting); by type, 0x1e frees its plant records, 0x48 .. 0x4a its graveyard record, 0x4b .. 0x4d its heap block; every character living or working in it loses it, its object list is freed and the type set to 0 (free). Returns 0, -1 for no building, -2 for one already free */
+/* 0x5012e0, frees the building b: a player's building (its owner a character of kind 6) frees its production setting (ai_FreeProdSetting); by type, 0x1e frees its plant records, 0x48 .. 0x4a its graveyard record, 0x4b .. 0x4d its heap block; every character living or working in it loses it, its object list is freed and the type set to 0 (free). Returns 0, -1 for no building, -2 for one already free */
 
 int gm_FreeBuilding(AIBLD *b) {
   int i;
@@ -1843,10 +1837,8 @@ int gm_FreeBuilding(AIBLD *b) {
     return -1;
   if (b->type == 0)
     return -2;
-#ifndef DCP_TARGET_server /* the server keeps no production settings */
   if (b->owner != 0xffff && ai_Chars[b->owner].kind == 6)
     ai_FreeProdSetting(b->id);
-#endif
   switch (b->type) {
   case 0x1e:
     if (b->plants != 0) {
@@ -1880,7 +1872,7 @@ int gm_FreeBuilding(AIBLD *b) {
   return 0;
 }
 
-/* 0x501400, server:0x10015ab0, stocks a new building b with the objects its building kind needs (gm_BuildingItemGroups: the kind byte and ten object prototypes): the container object 0xff (query (2, 6, 0, 0xff), created by gm_CreateObject when missing) gets each listed object with the amount 2 when it has none */
+/* 0x501400, stocks a new building b with the objects its building kind needs (gm_BuildingItemGroups: the kind byte and ten object prototypes): the container object 0xff (query (2, 6, 0, 0xff), created by gm_CreateObject when missing) gets each listed object with the amount 2 when it has none */
 void gm_StockBuildingObjects(AIBLD *b) {
   AIOBJ *o;
   int i, k;
@@ -1898,7 +1890,7 @@ void gm_StockBuildingObjects(AIBLD *b) {
     }
   }
 }
-/* 0x5014b0, server:0x10015b60, sets the capacities of the objects of building b from its kind record (bytes +0x23d / +0x23e / +0x23f): the object 0x2a gets cap[0] = the first, cap[1] = the second (each at least 2), or cap[0] = the third when the first two are 0; the object 0x116 gets the third in cap[0] in that case */
+/* 0x5014b0, sets the capacities of the objects of building b from its kind record (bytes +0x23d / +0x23e / +0x23f): the object 0x2a gets cap[0] = the first, cap[1] = the second (each at least 2), or cap[0] = the third when the first two are 0; the object 0x116 gets the third in cap[0] in that case */
 
 void gm_SetCapacities(AIBLD *b) {
   AIBTYPE *k;
@@ -1919,166 +1911,8 @@ void gm_SetCapacities(AIBLD *b) {
     o->cap[0] = k->roomCapOnly;
 }
 
-/* 0x501580, server:0x10015c30, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
+/* 0x501580, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
 AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
-#ifdef DCP_TARGET_server
-  AIBLD *b;
-  AIBTYPE *base;
-  AIBTYPE *bt;
-  AHMREC *info;
-  char buf[0x400];
-  int i, any, id;
-  AIGOOD *g;
-  unsigned short u;
-  AIOBJ *s;
-  AIOBJ *o;
-
-  base = ai_BTypesPtr;
-  if (base == 0)
-    return 0;
-  any = 0;
-  b = gm_FindFreeBuilding();
-  if (b == 0)
-    return 0;
-  bt = base + k;
-  b->type = k;
-  sprintf(buf, "----->GebID= %i GebProt= %i", ai_NextObjectId, k);
-  b->id = ai_NextObjectId;
-  ai_NextObjectId++;
-  b->masterId = own;
-  b->owner = own;
-  b->mainRoom = 0;
-  b->saved2b = 0;
-  b->saved2f = 0;
-  b->objList = 0;
-  b->object = 0;
-  b->travel30 = 0;
-  b->budget = 0x7d00;
-  b->wageRate = 100;
-  b->workRate = 2;
-  b->priceRate = 100;
-  b->priceFactor = 1.0f;
-  b->level = 100;
-  b->smokeEffect = -1;
-  memset(&b->workSet, 0, 0x10);
-  b->workSet.target = -1;
-  b->workSet.flags |= 1;
-  AI_ZERO(b->kindData, 0x30);
-  for (i = 0; i < 0x40; i++) {
-    u = bt->objs[i];
-    if (u == 0)
-      break;
-    if (u != 0xffff) {
-      id = u & 0x7fff;
-      g = (&ai_Goods[id]);
-      /* @original: two arms (cross-jumped later): with the 0x1e case's own stores
-         below they give 100 basic blocks, so VC6 runs the bulk split in regions
-         (any in edi, the zero in ebx and the objs pointer in n's slot) */
-      if (g->type == 2)
-        any = 1;
-      else if (g->type == 6)
-        any = 1;
-      if (u & 0x8000) {
-        if (g->type == 2 || g->type == 6) {
-          any = 1;
-          gm_AllocRaum(b, id);
-        } else if (any == 0)
-          gm_CreateObject(b->id, id, 1);
-      }
-    }
-  }
-  s = gm_Query(b->objList, 1, 4, 2);
-  while (s != 0) {
-    if (s->type != 0xfd) {
-      b->mainRoom = s->type;
-      break;
-    }
-    s = gm_QueryNext();
-  }
-  s = gm_GetGebaeudeHauptraum(b);
-  if (s != 0)
-    b->mainRoom = s->type;
-  if (gm_IsHomeType(b) != 0)
-    b->travel30 = 0x1388;
-  switch (k) {
-  case 4:
-  case 5:
-  case 6:
-  case 7:
-    b->created = ai_Time_rec;
-    if (own != 0xffff)
-      b->ownerNetId = ai_Chars[own].netId;
-    else
-      b->ownerNetId = -1;
-    break;
-  case 0x14:
-  case 0x15:
-  case 0x16:
-    o = gm_CreateObject(b->id, 0x1b5, 1);
-    if (o != 0) {
-      o->sermon.enabled = 0;
-      o->sermon.text1 = -1;
-      o->sermon.text2 = -1;
-      o->sermon.priest = -1;
-    }
-    break;
-  case 0x47:
-    b->travel30 = 0x13880;
-    break;
-  case 0x1e:
-    b->plants = (struct G15PLANT *)mem_Alloc(0x600, "f3_gm:PlantMap");
-    for (i = 0; i < 0x40; i++) {
-      b->plants[i].state = -1;
-      b->plants[i].obj = 0;
-    }
-    b->travel30 = 100;
-    b->priceFactor = 0.8f;
-    break;
-  case 0x1f:
-  case 0x20:
-    b->travel30 = 100;
-    b->priceFactor = 0.8f;
-    break;
-  case 0x35:
-  case 0x36:
-  case 0x37:
-    b->inn.takings = 0;
-    b->inn.guests = 0;
-    b->inn.served = 0;
-    b->inn.lastTakings = 0;
-    break;
-  case 0xb:
-  case 0xc:
-  case 0xd:
-    b->hostage = -1;
-    break;
-  case 0xe:
-  case 0xf:
-  case 0x10:
-    b->interest = 10;
-    b->messengerFee = 3;
-    b->exchangeFee = 5;
-    break;
-  case 0x48:
-  case 0x49:
-  case 0x4a:
-    b->yard = gv_AllocGraveyard(b);
-    gv_BuryNewDead(b, 3);
-    break;
-  case 0x4b:
-  case 0x4c:
-  case 0x4d:
-    info = mem_Alloc(0x3c, "AHM_INFO");
-    b->ahm = info;
-    info->id = -1;
-  }
-  if (b->type == 0x26)
-    b->mainRoom = 0x10e;
-  gm_SetCapacities(b);
-  gm_BuildingClass(b->type);
-  gm_StockBuildingObjects(b);
-  return b;
-#else
   AIBLD *b;
   AIBTYPE *base;
   AIBTYPE *bt;
@@ -2274,7 +2108,6 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   gm_BuildingClass(b->type);
   gm_StockBuildingObjects(b);
   return b;
-#endif
 }
 /* 0x501b50, the main object of the building b, chosen by its building class (gm_BuildingClass): the classes 1 / 7 / 8 look by kind for the object 0x205 (kind 0x1d), 0x12e (0x16), 0x54 (4) or 0xfd (0x1f); class 4 takes the object 0xf7, a home (gm_IsHomeType) the 0xfd; otherwise (or when that object is missing) the first room of the kind's prototype list (an object of goods class 2 other than 0xfd). Returns the object, 0 when there is none */
 AIOBJ *gm_BuildingMainObject(AIBLD *b) {
@@ -2324,7 +2157,7 @@ AIOBJ *gm_BuildingMainObject(AIBLD *b) {
   }
   return o;
 }
-/* 0x501ce0, server:0x10016040, the main room of the building b ("gm_GetGebaeudeHauptraum", ai.c's error texts): the object 0xfd of a home (gm_IsHomeType), the 0x54 of a kind-type 4 building, else the first object of the goods class 2 in its list that is not the 0xfd; 0 when there is none */
+/* 0x501ce0, the main room of the building b ("gm_GetGebaeudeHauptraum", ai.c's error texts): the object 0xfd of a home (gm_IsHomeType), the 0x54 of a kind-type 4 building, else the first object of the goods class 2 in its list that is not the 0xfd; 0 when there is none */
 
 AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
   unsigned char *k;
@@ -2341,7 +2174,7 @@ AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
     o = gm_QueryNext();
   return o;
 }
-/* 0x501d80, server:0x100160e0, the class of a building kind (the type byte of the kind record): 3 for 1 / 3 / 6 / 0xf, 6 for 2 / 0x1e, 8 for 4 / 5 / 9, 4 for 7, 1 for 8 / 0xe / 0x12 / 0x14 .. 0x16 / 0x1d / 0x1f / 0x20, 2 for 0xb .. 0xd, 7 for 0x13, 5 for 0x17 .. 0x1a, 9 for 0x21, else 0 */
+/* 0x501d80, the class of a building kind (the type byte of the kind record): 3 for 1 / 3 / 6 / 0xf, 6 for 2 / 0x1e, 8 for 4 / 5 / 9, 4 for 7, 1 for 8 / 0xe / 0x12 / 0x14 .. 0x16 / 0x1d / 0x1f / 0x20, 2 for 0xb .. 0xd, 7 for 0x13, 5 for 0x17 .. 0x1a, 9 for 0x21, else 0 */
 
 int gm_BuildingClass(int kind) {
   switch (ai_BTypesPtr[kind].kind) {
@@ -2446,7 +2279,7 @@ AIBLD *gm_NearestFreeBuilding(AIBLD *p, unsigned kind) {
   }
   return r;
 }
-/* 0x502020, server:0x100161a0, the building with the id (+1) in the building table, 0 when none */
+/* 0x502020, the building with the id (+1) in the building table, 0 when none */
 
 struct AIBLD *gm_FindBuildingById(int id) {
   int i;
@@ -2584,7 +2417,7 @@ int gm_MayTakeJob(int k, int c) {
 /* 0x5024f0, 1 when the building b is of the type 10 (the town market) */
 
 int gm_IsType10(AIBLD *b) { return ai_BTypesPtr[b->type].kind == 10; }
-/* 0x502520, server:0x100161e0, 1 when the building b is a home (the types 0xb, 0xc, 0xd, 0x10, 0x1c, 0x1d, 0x1f) */
+/* 0x502520, 1 when the building b is a home (the types 0xb, 0xc, 0xd, 0x10, 0x1c, 0x1d, 0x1f) */
 
 int gm_IsHomeType(AIBLD *b) {
   char *k;
@@ -2692,56 +2525,8 @@ extern char ai_Unk770ce4
     []; /* 0x770ce4: the field +0x164 of the character records (stride 0x21c) */
 double _CIfmod();            /* 0x5de73a: a CRT call */
 
-/* 0x502b60, server:0x10016230, hands the building b to the owner own (a character slot, 0xffff: only the master is set) with the master character master: a player owner (kind 6) loses the building's production setting (ai_FreeProdSetting), a player new owner gets one (ai_ProdSetting); the old owner's home (bld2) link is cleared; a home (type 2) shows its objects (gm_ShowBuildingObjects) and becomes the new owner's home unless it has one of a higher type; for a person owner (kind 6 / 7) the character working there under the master (gm_FindCharacterByMaster) loses title and flag, and its building for the types 5 / 9; every cart (goods kind 0x1d) of the building gets the owner's netId and its model the owner's texture set (v054 - 0x599 for the kinds 5 / 6 / 7); last the banners are removed in scene 0 (sv_RemoveBanners) and, for another character of kind 5 / 6 / 7 than the player's with a model, made again (sv_CreateBanners) */
+/* 0x502b60, hands the building b to the owner own (a character slot, 0xffff: only the master is set) with the master character master: a player owner (kind 6) loses the building's production setting (ai_FreeProdSetting), a player new owner gets one (ai_ProdSetting); the old owner's home (bld2) link is cleared; a home (type 2) shows its objects (gm_ShowBuildingObjects) and becomes the new owner's home unless it has one of a higher type; for a person owner (kind 6 / 7) the character working there under the master (gm_FindCharacterByMaster) loses title and flag, and its building for the types 5 / 9; every cart (goods kind 0x1d) of the building gets the owner's netId and its model the owner's texture set (v054 - 0x599 for the kinds 5 / 6 / 7); last the banners are removed in scene 0 (sv_RemoveBanners) and, for another character of kind 5 / 6 / 7 than the player's with a model, made again (sv_CreateBanners) */
 void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
-#ifdef DCP_TARGET_server
-  AIBLD *bd;
-  unsigned char *p;
-  unsigned short o;
-  AIBLD *home;
-  AICHAR *per;
-  AIOBJ *w;
-  int cnt;
-  char t;
-
-  /* the server keeps no production settings, objects shown, models, texture sets or banners */
-  bd = b;
-  p = (unsigned char *)ai_BTypesPtr + bd->type * 0x24d;
-  bd->masterId = master;
-  if (own != 0xffff) {
-    o = bd->owner;
-    if (o != 0xffff && ai_Chars[o].bld2 == bd)
-      ai_Chars[o].bld2 = 0;
-    bd->owner = own;
-    if (*p == 2) {
-      home = ai_Chars[bd->owner].bld2;
-      if (home == 0 || home->type <= bd->type)
-        ai_Chars[bd->owner].bld2 = bd;
-    }
-    t = ai_Chars[own].kind;
-    if (t == 6 || t == 7) {
-      per = gm_FindCharacterByMaster(b);
-      if (per != 0) {
-        per->title = 0;
-        per->flags1b4 &= ~1u;
-        if (*p == 5 || *p == 9)
-          per->bld = 0;
-      }
-    }
-    cnt = 0x5008;
-    w = ai_Objects;
-    do {
-      if (w->type != 0 && ai_Goods[w->type].type == 0x1d &&
-          w->bldId == bd->id) {
-        w->holderId = ai_Chars[own].netId;
-        if (w->list != 0)
-          w->list->holderId = ai_Chars[own].netId;
-      }
-      w++;
-      cnt--;
-    } while (cnt != 0);
-  }
-#else
   AIBLD *bd;
   unsigned char *p;
   unsigned short o;
@@ -2826,7 +2611,6 @@ void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
     sv_RemoveBanners(b);
     d3if_SelectScene(scn, 1);
   }
-#endif
 }
 /* 0x502e30, for a building of the type 2: runs 0x502a60 for every object of the kind 2 in its list (up to 32), with the building's owner (+0x27) */
 
@@ -2917,7 +2701,7 @@ void gm_SellBuilding(int id, int buyer, int price, AIJOB *job, int boss) {
   cm_SendSetField(bl->id, 0x5a, 2, 0, 2);
   cm_EndGroup("buy_building");
 }
-/* 0x5031b0, server:0x10016370, "gm_AllocRaum": creates the room object n of the building b with its sub-objects: the object list of the building kind (the words at +0x23, 0x40 of them) after n, up to the next room (goods kind 2 / 6) or the 0 end, the words with the top bit set; the room's first object 0x2a gets the count 2, the building as owner and the capacities +0x23d / +0x23e of the kind (at least 2; the kind's +0x23f alone when only it is set), its object 0x116 (kind 6) the same with the room as owner and at least 6; a market stall (0x92 .. 0x97, 0x2db) also makes its store room ob_LAGERFLAECHE_ALLGEMEIN (capacity 0xc, count 3) and an object 0xff holding up to 0x10 goods of the template gm_DefaultStock that the own player's stock records give to this stall kind. Returns the room, 0 without tables or room for 0x40 more objects */
+/* 0x5031b0, "gm_AllocRaum": creates the room object n of the building b with its sub-objects: the object list of the building kind (the words at +0x23, 0x40 of them) after n, up to the next room (goods kind 2 / 6) or the 0 end, the words with the top bit set; the room's first object 0x2a gets the count 2, the building as owner and the capacities +0x23d / +0x23e of the kind (at least 2; the kind's +0x23f alone when only it is set), its object 0x116 (kind 6) the same with the room as owner and at least 6; a market stall (0x92 .. 0x97, 0x2db) also makes its store room ob_LAGERFLAECHE_ALLGEMEIN (capacity 0xc, count 3) and an object 0xff holding up to 0x10 goods of the template gm_DefaultStock that the own player's stock records give to this stall kind. Returns the room, 0 without tables or room for 0x40 more objects */
 AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
   AIOBJ *o, *g;
   AIOBJ *bi;
@@ -2991,7 +2775,7 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
   }
   return o;
 }
-/* 0x503480, server:0x10016640, removes the object instance with the id from the list of the building b (0x4ffff0): 0 when it was there, -3 otherwise */
+/* 0x503480, removes the object instance with the id from the list of the building b (0x4ffff0): 0 when it was there, -3 otherwise */
 
 int gm_RemoveObjectFromBuilding(AIBLD *b, int id) {
   int r;
@@ -2999,18 +2783,11 @@ int gm_RemoveObjectFromBuilding(AIBLD *b, int id) {
   r = gm_RemoveObject(&b->objList, id);
   return (r != -2) ? 0 : -3;
 }
-/* 0x5034b0, server:0x10016670, frees the object o: its job is posted again and the new slot kept when the job's option 2 is set
+/* 0x5034b0, frees the object o: its job is posted again and the new slot kept when the job's option 2 is set
    (0x4c4c60), its model character is deleted in its own scene (0x4028a0), and its record is removed from the
    list of the building that holds it (0x50a0f0 finds the building, 0x5000c0 frees the record by its objId) */
 
 void gm_FreeObject(AIOBJ *obj) {
-#ifdef DCP_TARGET_server
-  AIBLD *bld;
-
-  bld = gm_ObjectBuilding(obj); /* the server keeps no jobs or models */
-  if (bld != 0)
-    gm_RemoveOwned(&bld->objList, obj->objId);
-#else
   AIJOB *job;
   AIBLD *bld;
   struct CHARACTER *model;
@@ -3029,7 +2806,6 @@ void gm_FreeObject(AIOBJ *obj) {
   bld = gm_ObjectBuilding(obj);
   if (bld != 0)
     gm_RemoveOwned(&bld->objList, obj->objId);
-#endif
 }
 
 /* 0x503530, the permission bits of the character p in the building b (or, without a building, for the object obj or the character c): what he may do there, by the class byte of the building's type record (a case per class: the master (+0x25) and the owner (+0x27) compared with p, the six job bytes at +0x223 of the type record searched for the job of p in the type (gm_TitleJob); class 0x1d is ai_PermissionBits1d). Bits seen: 0x1 enter, 0x800 led by p (c's building is owned by p), 0x4000 / 0x5000 / 0x2200 granted per object and job; the exact meaning of each bit is open. With gm_AllowAll everything is allowed (-1, -2 for the classes 3 / 0x21); a building without owner (0xffff) allows nothing */
@@ -3275,20 +3051,18 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
     v = 0;
   return v;
 }
-/* 0x503c20, server:0x100166a0, releases what hangs on the character c before it dies or its slot is freed (nothing for a free slot, id 0xffff): moves it out of its group (sv_MoveToGroup), ends the events it takes part in (he_EndPersonEvents, he_EndKind23Events), the empty callback 0x44ee40 and gives up its offices (amt_ClearOffices) */
+/* 0x503c20, releases what hangs on the character c before it dies or its slot is freed (nothing for a free slot, id 0xffff): moves it out of its group (sv_MoveToGroup), ends the events it takes part in (he_EndPersonEvents, he_EndKind23Events), the empty callback 0x44ee40 and gives up its offices (amt_ClearOffices) */
 
 void gm_ReleaseCharacter(AICHAR *c) {
   if (c != 0 && c->id != 0xffff) {
-#ifndef DCP_TARGET_server /* the server keeps no groups or events: the offices only */
     sv_MoveToGroup(0, 0, c->id, 0);
     he_EndPersonEvents(c);
     he_EndKind23Events(c);
     d3io_NoopCallback(c);
-#endif
     amt_ClearOffices(c);
   }
 }
-/* 0x503c60, server:0x100166c0, "gm_KillSpieler": kills the character c. Unless it is dead already (kind 0xf): its health is cleared,
+/* 0x503c60, "gm_KillSpieler": kills the character c. Unless it is dead already (kind 0xf): its health is cleared,
    the day stamped at +0x28, what hangs on it released (gm_ReleaseCharacter), its kind set to 0xf, and every crime
    record it is the culprit of is freed together with the evidence pairs of that crime (when the player's character
    held some, ai_ShowEvidenceVoidNews tells him). Then always: its inventory is freed, its model deleted, a home of
@@ -3312,7 +3086,6 @@ void gm_KillSpieler(int c, int mode) {
     ch->w028 = (short)ai_Time_rec.year;
     gm_ReleaseCharacter(ch);
     ch->kind = 0xf;
-#ifndef DCP_TARGET_server /* the server keeps no crimes, models or building links */
     peer = 0;
     cnt = 0;
     for (i = 0; i < 0x300; i++) {
@@ -3339,10 +3112,8 @@ void gm_KillSpieler(int c, int mode) {
     }
     if (cnt != 0 && peer != 0 && peer != ch)
       ai_ShowEvidenceVoidNews(peer, ch);
-#endif
   }
   gm_FreeList(&ch->inventory);
-#ifndef DCP_TARGET_server
   if (ch->scene != 0) {
     ch_Delete(ch->scene);
     ch->scene = 0;
@@ -3353,7 +3124,6 @@ void gm_KillSpieler(int c, int mode) {
     ch->bld2 = 0;
   }
   ch->bld = 0;
-#endif
   if (mode != 0) {
     if (ch->id != 0xffff)
       ai_CharCount--;
@@ -3376,7 +3146,7 @@ void gm_KillSpieler(int c, int mode) {
             netId);
   }
 }
-/* 0x503e80, server:0x100167e0, resets the character state: kills every one of the 0x300 characters for good (gm_KillSpieler mode 2), clears the 16 player records gm_PlayerRecsArr (AIFIN, the first word 0xffff: free) and the three counters ai_CharCount / ai_NextCharNumber / ai_NextPlayerNumber */
+/* 0x503e80, resets the character state: kills every one of the 0x300 characters for good (gm_KillSpieler mode 2), clears the 16 player records gm_PlayerRecsArr (AIFIN, the first word 0xffff: free) and the three counters ai_CharCount / ai_NextCharNumber / ai_NextPlayerNumber */
 void gm_ResetCharacters(void) {
   int i;
   AIFIN *rec;
@@ -3401,7 +3171,7 @@ JOBTALENTS gm_GetJobTalents(int job) {
     return gm_JobTalents[0];
   return gm_JobTalents[job];
 }
-/* 0x503f30, server:0x10016840, the sex the job x needs: 0 when its group (gm_TitleGroup) is 10 .. 14, else 2 = either (reasoned
+/* 0x503f30, the sex the job x needs: 0 when its group (gm_TitleGroup) is 10 .. 14, else 2 = either (reasoned
    guess: 0 men only; gm_FindApplicant compares it with the sex byte) */
 
 int gm_SexForJob(int x) {
@@ -3412,7 +3182,7 @@ int gm_SexForJob(int x) {
     return 0;
   return 2;
 }
-/* 0x503f50, server:0x10016860, the sex the title x needs: 0 for the titles 1 .. 4, 7 .. 0xc and 0xf .. 0x18, 2 = either for the
+/* 0x503f50, the sex the title x needs: 0 for the titles 1 .. 4, 7 .. 0xc and 0xf .. 0x18, 2 = either for the
    titles 5, 6, 0xd, 0xe, 0x19, 0x1a (named in the switch: its table runs to 0x1a) and any other (reasoned guess:
    0 men only, as gm_SexForJob) */
 
@@ -3709,7 +3479,7 @@ int gm_TitleNumber(int a, int r) {
   }
   return 0;
 }
-/* 0x5044b0, server:0x100168b0, the job byte (+0x164) of the character i when its group (0x504ad0) is p, else the byte of the job record of the character (0x506430, +0x74 + p) or 0 */
+/* 0x5044b0, the job byte (+0x164) of the character i when its group (0x504ad0) is p, else the byte of the job record of the character (0x506430, +0x74 + p) or 0 */
 
 int gm_TitleJob(int i, int p) {
   AIFIN *rec; /* the job record: a job byte per group (jobByGroup) */
@@ -3894,7 +3664,7 @@ struct AIOBJ *gm_PlayerSeat(int p) {
     return gm_Query(b->objList, 2, 6, 0, 0x115);
   return gm_Query(b->objList, 2, 6, 0, 0x142);
 }
-/* 0x504ad0, server:0x10016910, the job group (0 .. 0x10) of a title number n (six numbers per group: 1 .. 6 -> 0xb, 7 .. 12 -> 9, 13 .. 18 -> 7, 19 .. 24 -> 6, 25 .. 30 -> 8, 31 .. 33 -> 0x10, 34 .. 39 -> 5, 40 .. 45 -> 0xc, 46 .. 51 -> 1, 52 .. 57 -> 10, 58 .. 63 -> 2, 64 .. 69 -> 3, 70 .. 75 -> 4, 76 .. 81 -> 0xd, 83 .. 88 -> 0xe, 89 .. 94 -> 0xf), 0 for others */
+/* 0x504ad0, the job group (0 .. 0x10) of a title number n (six numbers per group: 1 .. 6 -> 0xb, 7 .. 12 -> 9, 13 .. 18 -> 7, 19 .. 24 -> 6, 25 .. 30 -> 8, 31 .. 33 -> 0x10, 34 .. 39 -> 5, 40 .. 45 -> 0xc, 46 .. 51 -> 1, 52 .. 57 -> 10, 58 .. 63 -> 2, 64 .. 69 -> 3, 70 .. 75 -> 4, 76 .. 81 -> 0xd, 83 .. 88 -> 0xe, 89 .. 94 -> 0xf), 0 for others */
 
 int gm_TitleGroup(int n) {
   switch (n) {
@@ -4063,7 +3833,7 @@ int gm_TitleJobGroup(int n) {
   }
   return 0;
 }
-/* 0x504ce0, server:0x10016a40, the number of titles left in the group of the title number n: the end of its group of six minus n (n in 1 .. 6: 7 - n, 7 .. 12: 13 - n, ..), 0 for others */
+/* 0x504ce0, the number of titles left in the group of the title number n: the end of its group of six minus n (n in 1 .. 6: 7 - n, 7 .. 12: 13 - n, ..), 0 for others */
 
 int gm_TitlesLeft(int n) {
   int r;
@@ -4723,7 +4493,7 @@ void gm_Shuffle(unsigned n, int *out) {
     }
   }
 }
-/* 0x505da0, server:0x10016b60, a random age for the value n: for 0 a value of 0x15 .. 0x3e, below 42 n + (0 .. 5), else n + (0 .. 10) */
+/* 0x505da0, a random age for the value n: for 0 a value of 0x15 .. 0x3e, below 42 n + (0 .. 5), else n + (0 .. 10) */
 
 char gm_RandomAge(unsigned char n) {
   char r;
@@ -4743,7 +4513,7 @@ char gm_RandomAge(unsigned char n) {
   n += r;
   return n;
 }
-/* 0x505df0, server:0x10016bb0, the character in use whose netId is id, 0 when none */
+/* 0x505df0, the character in use whose netId is id, 0 when none */
 
 struct AICHAR *gm_FindChar(int id) {
   int i;
@@ -4918,7 +4688,7 @@ void gm_RankPlayers(int *count, GMRANK *out) {
             (double)r->reputation, (double)r->talents, (double)r->office);
   }
 }
-/* 0x506430, server:0x10016bf0, the player record (gm_PlayerRecsArr, AIFIN) of the character c: for the kinds 5 / 6 / 7 whose
+/* 0x506430, the player record (gm_PlayerRecsArr, AIFIN) of the character c: for the kinds 5 / 6 / 7 whose
    w050 has the top bit set its low 4 bits are the slot; 0 for any other character */
 
 AIFIN *gm_PlayerRecord(AICHAR *c) {
@@ -4954,7 +4724,7 @@ int gm_HasAdultRelative(AICHAR *c, int *n) {
     *n = cnt;
   return r;
 }
-/* 0x5064d0, server:0x10016c40, the character a (netId) takes over the character b: a's buildings of class 2 go to the player's
+/* 0x5064d0, the character a (netId) takes over the character b: a's buildings of class 2 go to the player's
    character, a's events are rechecked and ended (he_RecheckPersonEvents, he_EndPersonEvents for both) and its offices are given up; a's slot gets
    b's record under a's id, netId, kind, level and home (the title kept when b's title group has room, else a's; the
    head name and picture copied from a when the sex is the same, else looked up for b's sex and title), b's slot
@@ -4978,9 +4748,7 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   ca = (AICHAR *)(gm_FindChar(a));
   if (ca == 0)
     return -1;
-#ifndef DCP_TARGET_server /* no missions on the server */
   ai_RestartMission(ca);
-#endif
   for (j = 0; j < 0x100; j++) {
     bl = &ai_lpBuildings[j];
     if (bl->type != 0 && gm_BuildingClass(bl->type) == 2 && bl->owner == ca->id)
@@ -4991,11 +4759,9 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   cb = (AICHAR *)(gm_FindChar(b));
   if (cb == 0)
     return -2;
-#ifndef DCP_TARGET_server /* no events on the server */
   he_RecheckPersonEvents(&ca->id);
   he_EndPersonEvents(ca);
   he_EndPersonEvents(cb);
-#endif
   sb = cb->id;
   if (ca->w050 != cb->w050)
     cb->w050 = ca->w050;
@@ -5023,7 +4789,6 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   } else {
     newA.jobId = ca->jobId;
   }
-#ifndef DCP_TARGET_server /* no head names and pictures on the server */
   if (ca->sex == newA.sex) {
     strcpy(newA.ownName, ca->ownName);
     newA.picture = ca->picture;
@@ -5035,7 +4800,6 @@ unsigned gm_TakeOverCharacter(int a, int b) {
       newA.picture = head->heads[0] + 0x639;
     }
   }
-#endif
   oldA = *ca;
   oldA.netId = cb->netId;
   oldA.id = cb->id;
@@ -5425,7 +5189,7 @@ int sprintf(char *buf, const char *fmt, ...); /* 0x5de652 */
 
 extern JOBTALENTS gm_TitleTalents[0x24]; /* 0x61a8c8 */
 
-/* 0x507690, server:0x10016f60, creates a character of the kind type in the first free slot (id 0xffff; with none, the first of kind 0xf
+/* 0x507690, creates a character of the kind type in the first free slot (id 0xffff; with none, the first of kind 0xf
    is reused) and returns its slot, 0xffff when there is none (or no player number is left for a player kind 5 / 6 /
    7). The record is cleared and gets its id, netId (ai_NextObjectId), kind, job a6, title a7, age a4, health 100,
    level 1 (2 for the kinds 3 / 0x10 / 0x13). Kind 0x10 takes a free avatar record (gv_AllocAvatar: names, skills,
@@ -5505,9 +5269,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->kind = 3;
     if (av != 0) {
       r = util_Random(8);
-#ifndef DCP_TARGET_server
       c->ref54 = 0x59a;
-#endif
       c->v1f0 = av->id;
       c->jobId = av->jobId;
       c->sex = av->sex;
@@ -5518,9 +5280,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       memcpy(c->skills, av->skills, sizeof(c->skills));
       memcpy(c->mood, av->mood, sizeof(c->mood));
       c->loyalty = util_RandomF() * 0.5f + 0.25f;
-#ifndef DCP_TARGET_server
       c->picture = gm_HeadIconNumber(av->ownName) + 0x639;
-#endif
       c->f01c = 1000.0f;
       c->w050 = (unsigned short)ai_NextCharNumber++;
       c->f014 = util_RandomSq() * 7.0f + 30.0f;
@@ -5581,13 +5341,11 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     if (w != 2)
       c->sex = (unsigned char)w;
   }
-#ifndef DCP_TARGET_server
   c->ref54 = 0x59a;
   if (gm_AllowAll != 0) {
     c->money = 10;
     c->v190 = 10;
   }
-#endif
   p1 = gm_FindChar(a2);
   p2 = gm_FindChar(a3);
   if (p1 != 0 && p2 != 0) {
@@ -5690,12 +5448,10 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     f3gmt_Relations_tbl[p1->id][c->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[c->id][p2->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[p2->id][c->id] = 0x7f - util_Random(0x20);
-#ifndef DCP_TARGET_server /* the server keeps no names */
     if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5)
       strcpy(c->family, p2->family);
     else
       strcpy(c->family, p1->family);
-#endif
   } else {
     c->jobId = (unsigned char)a6;
     c->officeKind = 0;
@@ -5768,7 +5524,6 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       if (ai_NextPlayerNumber >= 0x10)
         return 0xffff;
       c->w050 = (unsigned short)ai_NextPlayerNumber | 0x8000;
-#ifndef DCP_TARGET_server
       rec = gm_PlayerRecord(c);
       if (rec != 0) {
         rec->camAngle = -1.0f;
@@ -5790,7 +5545,6 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
           }
         }
       }
-#endif
       ai_NextPlayerNumber++;
     }
     c->f01c = 1000.0f;
@@ -5799,11 +5553,6 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->f010 =
         util_Random((int)(c->f01c * 0.2)) + c->f01c * 0.33f - c->f01c * 0.1f;
     c->f018 = c->f01c;
-#ifdef DCP_TARGET_server
-    util_Random(0x10); /* the server keeps no names */
-  }
-  util_Random(0x10);
-#else
     strncpy(c->family, txt_Ptrs[TXT_NACHNAMEN_DEUTSCH + util_Random(0x95)],
             0xf);
   }
@@ -5813,7 +5562,6 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   else
     strncpy(c->first, txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)],
             0xf);
-#endif
   a = (float)c->age;
   if (a > c->f020) {
     l = c->f01c;
@@ -5826,9 +5574,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       l = 1.0f;
     c->f01c = l;
   }
-#ifndef DCP_TARGET_server
   gm_ChooseHeadIcon(c);
-#endif
   memset(&c->flags1b4, 0, 0x10);
   ai_ResetJob(c);
   if (c->kind == 3 || c->kind == 4 || c->kind == 2 || c->kind == 0x13)
@@ -5853,7 +5599,7 @@ int gm_CurrencyFactor(int a, int i) { return gm_CurrencyRates[i - 0x3d] * a; }
 /* 0x508640, the amount a divided by the rate of the currency object i (the inverse of gm_CurrencyFactor) */
 
 int gm_CurrencyDivide(int a, int i) { return a / gm_CurrencyRates[i - 0x3d]; }
-/* 0x508660, server:0x10017d30, the sum of the amounts of the objects of the list (prototype kind 9, group 1) whose prototype word is
+/* 0x508660, the sum of the amounts of the objects of the list (prototype kind 9, group 1) whose prototype word is
    the currency object the player slot p carries at +0x54 */
 
 int gm_SumSlotAmounts(void *list, unsigned char p) {
@@ -5903,7 +5649,7 @@ float gm_JobWage(AICHAR *c, int k, int a, int b) {
     f = (1.0 - (2 - ai_Difficulty) * 0.25) * f;
   return f;
 }
-/* 0x5087f0, server:0x10017d80, the price of n pieces of the goods item: cached in the prototype (price, the price / 32 of 100 pieces;
+/* 0x5087f0, the price of n pieces of the goods item: cached in the prototype (price, the price / 32 of 100 pieces;
    x 1.5 for the class 3). Else computed and cached: the base value (4.0 without a building type that makes it, else
    the two values of its type record +0x233, as gm_ObjectValue) times half its production time per unit
    (workTime / batch); the goods of type 0x17 return that x 2.2 uncached; else the prices of the goods it is made of
@@ -5914,9 +5660,7 @@ float gm_ItemPrice(int item, unsigned char n) {
   float s, f, rate;
   int i;
   unsigned char *t;
-#ifndef DCP_TARGET_server
   char buf[0x100];
-#endif
 
   g = (&ai_Goods[item]);
   if (g->price != 0) {
@@ -5942,13 +5686,11 @@ float gm_ItemPrice(int item, unsigned char n) {
       break;
     if (g->in[i] != 0xffff)
       s = gm_ItemPrice(g->in[i], n) * g->need[i] / g->batch + s;
-#ifndef DCP_TARGET_server /* the server reports nothing */
     else
       sprintf(
           buf,
           "eval_ObjektPreis2Credits:Unterobjekt f\xfcr '%s' nicht vorhanden!!!",
           txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * item]);
-#endif
   }
   g->price = (int)(s * 0.06875f);
   f = n * s * 0.01f;
@@ -6484,7 +6226,7 @@ int gm_BuildingGoodsList17(AIBLD *b, AIRECIPE *out, int kind) {
   out->stall = stall;
   return 1;
 }
-/* 0x509b10, server:0x10017f10, the value of the building b at the level (percent): its type's base value x 0xf00 plus the price (gm_ItemPrice) of its equipment: each object of the type's list of the kinds 2 / 6 that the building holds, and the objects listed after it (up to the next kind 2 / 6) held inside that one; the sum times level / 100 */
+/* 0x509b10, the value of the building b at the level (percent): its type's base value x 0xf00 plus the price (gm_ItemPrice) of its equipment: each object of the type's list of the kinds 2 / 6 that the building holds, and the objects listed after it (up to the next kind 2 / 6) held inside that one; the sum times level / 100 */
 
 int gm_EquipmentValue(AIBLD *b, int level) {
   char k, found;
@@ -6619,7 +6361,7 @@ int gm_SumListMoney(void *list) {
   }
   return s;
 }
-/* 0x509e60, server:0x10018080, the amount of the character c's objects of the prototype word of the player 0x6f1bc5 */
+/* 0x509e60, the amount of the character c's objects of the prototype word of the player 0x6f1bc5 */
 
 int gm_GetGoodsValue(AICHAR *c) {
   int s;
@@ -6681,7 +6423,7 @@ int gm_CharMoney(int c) {
   }
   return s;
 }
-/* 0x509f80, server:0x100180d0, the value of the goods in the building b's stall (its first object 0x2a): the sum of their prices (gm_ItemPrice of the prototype and fill) */
+/* 0x509f80, the value of the goods in the building b's stall (its first object 0x2a): the sum of their prices (gm_ItemPrice of the prototype and fill) */
 
 int gm_StallValue(AIBLD *b) {
   int v;
@@ -6713,7 +6455,7 @@ AICHAR *gm_ObjectOwnerChar(AIOBJ *o) {
   }
   return c;
 }
-/* 0x50a050, server:0x10018140, the same with the owner word (+0x27) */
+/* 0x50a050, the same with the owner word (+0x27) */
 
 AICHAR *gm_ObjectBuildingOwner(AIOBJ *o) {
   AIBLD *b;
@@ -6727,7 +6469,7 @@ AICHAR *gm_ObjectBuildingOwner(AIOBJ *o) {
   }
   return c;
 }
-/* 0x50a0b0, server:0x100181a0, the character number of the owner of the object o: the id (+0x00) of the character holding
+/* 0x50a0b0, the character number of the owner of the object o: the id (+0x00) of the character holding
    it (holderId +0x0a), else the owner word (+0x27) of the building holding it, else 0xffff */
 
 unsigned short gm_ObjectOwnerNo(AIOBJ *o) {
@@ -6740,7 +6482,7 @@ unsigned short gm_ObjectOwnerNo(AIOBJ *o) {
     return b->owner;
   return 0xffff;
 }
-/* 0x50a0f0, server:0x100181e0, the building that holds the object o, through any objects holding it in turn: its holder's id (ownerId) is looked up (gm_FindById) until a building is found; 0 when a character holds it or an id is unknown */
+/* 0x50a0f0, the building that holds the object o, through any objects holding it in turn: its holder's id (ownerId) is looked up (gm_FindById) until a building is found; 0 when a character holds it or an id is unknown */
 
 AIBLD *gm_ObjectBuilding(AIOBJ *o) {
   int id;
@@ -6887,7 +6629,7 @@ int gm_GetCreditOffers(AIBLD *b, AICHAR *p, unsigned cnt, ORDCREDIT *out) {
   }
   return 3;
 }
-/* 0x50a640, server:0x10018240, the worth of the character id: its objects (0x509e60) plus the buildings it owns (query kind 3 of the owner): 0x509b10 and 0x509f80 per building; -1 for a free slot */
+/* 0x50a640, the worth of the character id: its objects (0x509e60) plus the buildings it owns (query kind 3 of the owner): 0x509b10 and 0x509f80 per building; -1 for a free slot */
 
 int gm_GetWorth(unsigned short id) {
   int v;
@@ -6935,7 +6677,7 @@ int gm_IsBankrupt(AICHAR *p, int n) {
   he_ShowNews(c->netId, c->netId, msg, 1, 0x5ff, "_NACHRICHTEN_HS_69");
   return got <= share / 2;
 }
-/* 0x50a810, server:0x100182c0, the first character of the kinds 6 / 7 / 1 / 2 with a job (jobId) whose building (bld) is m; 0 when none
+/* 0x50a810, the first character of the kinds 6 / 7 / 1 / 2 with a job (jobId) whose building (bld) is m; 0 when none
    or m is 0 */
 
 struct AICHAR *gm_FindCharacterByMaster(AIBLD *m) {
@@ -7024,7 +6766,7 @@ int gm_StallGoodsList(AIOBJ *c, AIRECIPE *out) {
   out->stall = stall;
   return 1;
 }
-/* 0x50aaf0, server:0x10018330, the amount of the object o in the list object l: minus one for the stall objects 0x2a / 0x116 / 0x1db / 0x1dc (the stall itself) */
+/* 0x50aaf0, the amount of the object o in the list object l: minus one for the stall objects 0x2a / 0x116 / 0x1db / 0x1dc (the stall itself) */
 
 int gm_ListAmount(AIOBJ *l, AIOBJ *o) {
   short k;
@@ -7044,7 +6786,7 @@ int gm_ListAmountById(AIOBJ *l, int id) {
     return 0;
   return gm_ListAmount(l, o);
 }
-/* 0x50ab50, server:0x10018360, the stock a list object l holds: (amount + 2) * 5 for the stall 0x1dd, 0x50 for 3, else 0x14 per amount */
+/* 0x50ab50, the stock a list object l holds: (amount + 2) * 5 for the stall 0x1dd, 0x50 for 3, else 0x14 per amount */
 
 int gm_ListStock(AIOBJ *l, int id) {
   if (l->type == 0x1dd)
@@ -7053,7 +6795,7 @@ int gm_ListStock(AIOBJ *l, int id) {
     return 0x50;
   return l->count * 0x14;
 }
-/* 0x50ab80, server:0x10018390, how many of the goods id the stall object l can still take, at most n: the room left on its stock
+/* 0x50ab80, how many of the goods id the stall object l can still take, at most n: the room left on its stock
    (gm_ListStock less the amount it holds) when it holds the goods already; else none when its places are full,
    counting in a stall 0x2a only the goods of the same group (the goods of the type 0x17 / 0x25 against cap[0], the
    others against cap[1]; in a building of the class 2 only the type 0x17 is that group), in another stall all
@@ -7147,7 +6889,7 @@ int gm_FreeStallCapacity(AIOBJ *s, int id, int n) {
     return stock;
   return n;
 }
-/* 0x50ad70, server:0x10018500, how many of the object id the character c may take (n wanted, at most 3 of one kind, at most 5 kinds); only the kinds 8 0xc 0x12 0x19 0x22 0x20 0x27 count (kind 9: n), none of the 0x179 / 0x17a and none that the town forbids (0x4cd9d0) for the kinds 6 / 7 */
+/* 0x50ad70, how many of the object id the character c may take (n wanted, at most 3 of one kind, at most 5 kinds); only the kinds 8 0xc 0x12 0x19 0x22 0x20 0x27 count (kind 9: n), none of the 0x179 / 0x17a and none that the town forbids (0x4cd9d0) for the kinds 6 / 7 */
 
 int gm_TakeableCount(AICHAR *c, int proto, int n) {
   AICHAR *ch;
@@ -8019,7 +7761,7 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
 /* 0x50cc50, forwards to 0x4c5f60 */
 
 void gm_SendMoneyDelta(int a, int b) { cm_SendMoneyDelta(a, b); }
-/* 0x50cc60, server:0x10018690, sets the amount of every object in the first object (0xff) of the buildings of the type 0x1e to 2 */
+/* 0x50cc60, sets the amount of every object in the first object (0xff) of the buildings of the type 0x1e to 2 */
 
 void gm_ResetStock(void) {
   AIBLD *b;
@@ -8195,7 +7937,7 @@ GMDISEASE gm_Diseases[10] = {{0, 0.0f, 1},   {1, 40.0f, 16}, {2, 15.0f, 16},
                              {6, 8.0f, 8},   {7, 5.0f, 8},   {8, 3.0f, 4},
                              {9, 12.0f, 16}}; /* 0x617850, the disease kinds */
 /* clang-format off */
-GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, server:0x1002af38, the template of the 0x55 goods records (gm_InitPlayerRecord, gm_AllocRaum) */
+GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, the template of the 0x55 goods records (gm_InitPlayerRecord, gm_AllocRaum) */
     { 468, { 0 }, 0, 5.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, 146, { 0 }, { { { 18, { 0 }, 12.0f }, { 21, { 0 }, 12.0f }, { 7, { 0 }, 6.0f } } } },
     { 341, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, 146 },
     { 342, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, 146 },
@@ -8322,8 +8064,8 @@ G7GRP gm_BuildingItemGroups[37] = {
     {30, {458, 459, 460, 0, 0, 0, 0, 0, 0, 0}},
     {0,
      {0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0}}}; /* 0x61a348, server:0x1002d9b8, 37 item groups: a building kind and up to ten object prototypes */
-int ai_NextObjectId = 1; /* 0x61a654, server:0x1002dcc4, the next object id */
+      0}}}; /* 0x61a348, 37 item groups: a building kind and up to ten object prototypes */
+int ai_NextObjectId = 1; /* 0x61a654, the next object id */
 int ai_NextPartyId =
     1; /* 0x61a658, the next party id (ls.c saves and loads it): in this unit's .data block right after ai_NextObjectId */
 unsigned char gm_UnreadData[16] = {
@@ -8333,19 +8075,19 @@ code reads (no instruction operand or image dword points into it: data of functi
 ai_NextPartyId and gm_BQType in the plain block; the original's bytes */
 unsigned char gm_BQType =
     0xff; /* 0x61a66c, the building query: the building type (AIBLD.type, 0xff = any) */
-int gm_BQId = -1; /* 0x61a670, server:0x1002dce0, the query: id (-1 = any) */
+int gm_BQId = -1; /* 0x61a670, the query: id (-1 = any) */
 unsigned short gm_BQMaster =
-    32767; /* 0x61a674, server:0x1002dce4, the query: the master id (AIBLD.masterId, 0x7fff = any) */
+    32767; /* 0x61a674, the query: the master id (AIBLD.masterId, 0x7fff = any) */
 unsigned short gm_BQOwner =
-    32767; /* 0x61a676, server:0x1002dce6, the query: the owner (AIBLD.owner, 0x7fff = any) */
+    32767; /* 0x61a676, the query: the owner (AIBLD.owner, 0x7fff = any) */
 unsigned char gm_BQClass =
-    0xff; /* 0x61a678, server:0x1002dce8, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
-int gm_QueryType = 32767; /* 0x61a67c, server:0x1002dcec, the query: object prototype ( */
-int gm_QueryOwner = -1;   /* 0x61a680, server:0x1002dcf0, the query: owner id (-1 = any) */
+    0xff; /* 0x61a678, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
+int gm_QueryType = 32767; /* 0x61a67c, the query: object prototype ( */
+int gm_QueryOwner = -1;   /* 0x61a680, the query: owner id (-1 = any) */
 unsigned short gm_QueryOwnerNo =
-    0xffff; /* 0x61a684, server:0x1002dcf4, the query: the owner character number gm_ObjectOwnerNo must give (0xffff = any) */
+    0xffff; /* 0x61a684, the query: the owner character number gm_ObjectOwnerNo must give (0xffff = any) */
 unsigned char gm_QueryKind =
-    0xff; /* 0x61a686, server:0x1002dcf6, the query: prototype kind (AIGOOD.type, 0xff = any) */
+    0xff; /* 0x61a686, the query: prototype kind (AIGOOD.type, 0xff = any) */
 JOBTALENTS gm_JobTalents[0x60] = {
     {{0, 0, 0, 0, 0}, 0},
     {{105, 105, 231, 231, 105}, 4},
@@ -8443,7 +8185,7 @@ JOBTALENTS gm_JobTalents[0x60] = {
     {{84, 84, 42, 21, 42}, 1},
     {{84, 84, 21, 21, 42}, 1},
     {{0, 0, 0, 0, 0},
-     0}}; /* 0x61a688, server:0x1002dcf8, the talents record per job (gm_GetJobTalents: jobs 0 .. 0x5e; the last record is zero) */
+     0}}; /* 0x61a688, the talents record per job (gm_GetJobTalents: jobs 0 .. 0x5e; the last record is zero) */
 JOBTALENTS gm_TitleTalents[0x24] = {
     {{0, 0, 0, 0, 0}, 0},
     {{42, 0, 126, 126, 21}, 0},
@@ -8481,7 +8223,7 @@ JOBTALENTS gm_TitleTalents[0x24] = {
     {{0, 0, 0, 0, 0}, 0},
     {{0, 0, 0, 0, 0}, 0},
     {{0, 0, 0, 0, 0},
-     0}}; /* 0x61a8c8, server:0x1002df38, the talents record per title (AICHAR.title, gm_CreateCharacter); the records from 0x21 on are zero (the count is a reasoned guess: the table tiles the bytes up to gm_CurrencyRates) */
+     0}}; /* 0x61a8c8, the talents record per title (AICHAR.title, gm_CreateCharacter); the records from 0x21 on are zero (the count is a reasoned guess: the table tiles the bytes up to gm_CurrencyRates) */
 int gm_CurrencyRates[16] = {
     32, 32, 32, 32, 32, 32, 32, 32, 32,
     32, 32, 32, 32, 32, 32, 32}; /* 0x61a9a0, the rate per currency object, indexed by its prototype id - 0x3d (the code indexes from 0x61a8ac: VC6 folds the base; gm_PlayerFactor ..) */
@@ -8581,33 +8323,33 @@ const float gm_MoodRanges[476] = {
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
-    0.0f}; /* 0x5ee160, server:0x10024838, per title group (gm_TitleGroup) the (low, high) range of each of the 14 moods of a new character */
-int ai_NextCharNumber = 0;   /* 0x6f1bb8, server:0x1003201c */
-int ai_NextPlayerNumber = 0; /* 0x6f1bbc, server:0x10032020 */
-int ai_CharCount = 0;        /* 0x6f1bc0, server:0x10032024 */
+    0.0f}; /* 0x5ee160, per title group (gm_TitleGroup) the (low, high) range of each of the 14 moods of a new character */
+int ai_NextCharNumber = 0;   /* 0x6f1bb8 */
+int ai_NextPlayerNumber = 0; /* 0x6f1bbc */
+int ai_CharCount = 0;        /* 0x6f1bc0 */
 unsigned char gm_UnreadByte =
     0; /* 0x6f1bc4, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 unsigned char ai_OwnPlayer =
-    0; /* 0x6f1bc5, server:0x10032029, the local player (f3gmt's by place: its .bss block runs 0x6f1bb8 .. 0x6f1bf8) */
+    0; /* 0x6f1bc5, the local player (f3gmt's by place: its .bss block runs 0x6f1bb8 .. 0x6f1bf8) */
 AIBLD *ai_MarketBuilding =
-    0; /* 0x6f1bc8, server:0x1003202c, the market building (gm_BuildQuery(1, 5, 10)) */
-int ls_SpareInt = 0;       /* 0x6f1bcc, server:0x10032030 */
-char *gm_BQName = 0;       /* 0x6f1bd0, server:0x10032034 */
-char gm_BQStopFirst = 0;   /* 0x6f1bd4, server:0x10032038 */
-char gm_BQFirstCall = 0;   /* 0x6f1bd5, server:0x10032039, stop at the first, first call */
-int gm_BQTested = 0;       /* 0x6f1bd8, server:0x1003203c, the number of records tested */
-int f3gm_ObjectCount = 0;  /* 0x6f1bdc, server:0x10032040, the number of object instances in use */
-char gm_QueryFirst = 0;    /* 0x6f1be0, server:0x10032044 */
-int gm_QueryScanned = 0;   /* 0x6f1be4, server:0x10032048, the number of records scanned */
-char gm_QueryScanAll = 0;  /* 0x6f1be8, server:0x1003204c */
-char gm_QueryChildren = 0; /* 0x6f1be9, server:0x1003204d */
+    0; /* 0x6f1bc8, the market building (gm_BuildQuery(1, 5, 10)) */
+int ls_SpareInt = 0;       /* 0x6f1bcc */
+char *gm_BQName = 0;       /* 0x6f1bd0 */
+char gm_BQStopFirst = 0;   /* 0x6f1bd4 */
+char gm_BQFirstCall = 0;   /* 0x6f1bd5, stop at the first, first call */
+int gm_BQTested = 0;       /* 0x6f1bd8, the number of records tested */
+int f3gm_ObjectCount = 0;  /* 0x6f1bdc, the number of object instances in use */
+char gm_QueryFirst = 0;    /* 0x6f1be0 */
+int gm_QueryScanned = 0;   /* 0x6f1be4, the number of records scanned */
+char gm_QueryScanAll = 0;  /* 0x6f1be8 */
+char gm_QueryChildren = 0; /* 0x6f1be9 */
 char gm_QueryStopFirst =
-    0; /* 0x6f1bea, server:0x1003204e, first-step flag, scan all, descend into children, stop at the first */
+    0; /* 0x6f1bea, first-step flag, scan all, descend into children, stop at the first */
 int gm_QueryUnreadBss =
     0; /* 0x6f1bec, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, server:0x10032054, the current building of the query */
-AIOBJ *gm_QueryCursor = 0; /* 0x6f1bf4, server:0x10032058, the current record */
-AICHAR *ai_PlayerChar = 0; /* 0x6f1bf8, server:0x1003205c, the player's character */
+AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, the current building of the query */
+AIOBJ *gm_QueryCursor = 0; /* 0x6f1bf4, the current record */
+AICHAR *ai_PlayerChar = 0; /* 0x6f1bf8, the player's character */
 unsigned short
     gm_KindObjNum; /* 0x76fdc4, common: tentative as in the original (the common block past LIBC's
                         .bss; gm_BuildKindObjects keeps it in a word register only when VC6 does not
@@ -8618,21 +8360,21 @@ int gm_TechTreeView; /* 0x770af0, the view of the tech tree form (gm_TechTreeWin
 unsigned short gm_aStartRankTree[64]; /* 0x770b00 */
 int gm_CntNodeTree; /* 0x7d6a40, the number of family records */
 GMBLOCK gm_StockBlocks_abu7
-    [5]; /* 0x7d6a60, server:0x10098340, the five stock blocks (four header ints, then 0x55 goods records of 0x80 bytes) */
-struct AIOBJ *ai_Objects; /* 0x7e3f34, server:0x100a5814, the object instances (AIOBJ, ai.h) */
-int gm_QueryDepth_gxu7;        /* 0x7e3f38, server:0x100a5818, the depth of the child stack */
+    [5]; /* 0x7d6a60, the five stock blocks (four header ints, then 0x55 goods records of 0x80 bytes) */
+struct AIOBJ *ai_Objects; /* 0x7e3f34, the object instances (AIOBJ, ai.h) */
+int gm_QueryDepth_gxu7;        /* 0x7e3f38, the depth of the child stack */
 int f3gmt_NOffers_cnt;           /* 0x7e3f3c, the number of offers */
 AISTORE gm_Offers_xx7
     [88]; /* 0x7e4b20, the offers (ai.h's AISTORE rows of 6 ints: building, market, goods object, supply, price float, flag) */
 AIOBJ *f3gmt_QueryChildStack
-    [20488]; /* 0x8753e0, server:0x10136480, the child stack of gm_QueryNext (the child lists still to walk) */
+    [20488]; /* 0x8753e0, the child stack of gm_QueryNext (the child lists still to walk) */
 unsigned gm_KindObjs[732];          /* 0x889400 */
 int f3gmt_TreeRanks;                   /* 0x889f70 */
-AITIME ai_Time_rec;                     /* 0x770ae0, server:0x10032470, the game clock */
-AICHAR ai_Chars[768];               /* 0x770b80, server:0x10032480, the characters */
-AIBTYPE *ai_BTypesPtr;                 /* 0x7e3f30, server:0x100a5810 */
-signed char f3gmt_Relations_tbl[768][768]; /* 0x7e5360, server:0x100a6400 */
-AIFIN gm_PlayerRecsArr[16];         /* 0x7d5f80, server:0x10097880, the 16 player records */
-int gm_ClassBuildingTbl[32];           /* 0x875360, server:0x10136400 */
+AITIME ai_Time_rec;                     /* 0x770ae0, the game clock */
+AICHAR ai_Chars[768];               /* 0x770b80, the characters */
+AIBTYPE *ai_BTypesPtr;                 /* 0x7e3f30 */
+signed char f3gmt_Relations_tbl[768][768]; /* 0x7e5360 */
+AIFIN gm_PlayerRecsArr[16];         /* 0x7d5f80, the 16 player records */
+int gm_ClassBuildingTbl[32];           /* 0x875360 */
 GMPLAYERSLOT ai_PlayerSlotsArr
-    [4]; /* 0x7e3f40, server:0x100a5820, the player slots: per player the town it plays in */
+    [4]; /* 0x7e3f40, the player slots: per player the town it plays in */

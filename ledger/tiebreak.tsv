@@ -4687,6 +4687,9 @@ server	0x10013370	lb_ExPlayerHasJoined	lb	a6d92ed087334bd9	no	draft	sweep contro
 server	0x100135b0	lb_ExPlayerHasLeft	lb	527e3a4b7b4ba655	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=379	cb0f909beaff0336
 server	0x10013640	lb_ExPlayerChanged	lb	b4e958ce918e3089	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=379	cb0f909beaff0336
 server	0x100137a0	lb_ExChat	lb	48e5c0fc44ab15e4	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	3a1d7b9de2ea13b5
+server	0x10014830	gm_RefreshGoodsLists	f3gmt	a71bfecfabb96583	yes	draft	sweep control=draft best=draft by the build's declarations; codegens=2 compiled=253	0eefb7b85aee5e40
 server	0x10014f10	gm_RemoveOwned	f3gmt	480c4e90b8c6259c	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	0b1d783b06413b88
 server	0x10014f90	gm_FreeList	f3gmt	3bd583dbb77192bc	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	0b1d783b06413b88
 server	0x10015c30	gm_CreateBuilding	f3gmt	419d1c83e7ccee97	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	8f1a65d7d22c4187
+server	0x10016370	gm_AllocRaum	f3gmt	68e8c9b5ffa57cf0	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=253	0eefb7b85aee5e40
+server	0x10018080	gm_GetGoodsValue	f3gmt	e53103442f59b2a4	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=253	0eefb7b85aee5e40

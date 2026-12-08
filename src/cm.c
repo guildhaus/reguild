@@ -106,9 +106,6 @@ extern GAPDATA full_data_602568[];
 #include "gv.h"
 #include "poker.h"
 #include "gfx.h"
-#ifdef DCP_TARGET_server
-#include "server_main.h" /* srv_Clients: the last ids per connection */
-#endif
 #define CM_KEEPER_FLAG                                                                               \
   0x800000 /* flags1c8 bit 23 (he.c HE_LOVER_FLAG: has a keeper; f3gm.c ORD_F1C8_ANEW): message 0x19 \
               may not set it on a character that has it */
@@ -130,7 +127,7 @@ typedef struct
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
 } CMGRENADE;
-/* 0x4c3180, server:0x1000b9d0, the size in bytes of the game message m by its type: fixed per type, the lists 0x16 / 0x17 a 0x15-byte
+/* 0x4c3180, the size in bytes of the game message m by its type: fixed per type, the lists 0x16 / 0x17 a 0x15-byte
    head and data[4] records of w * h + 4 bytes, 0x18 a head and data[4] records of 5, 0x20 by its kind byte data[0];
    0x91 (the whole G17MSG body) for any other type. One return per type, as the original: its jump table has an
    entry per type (0x67 direct entries), which VC6 builds only when the cases are distinct statements */
@@ -285,11 +282,7 @@ int cm_MessageSize(G17MSG *m) {
   case 0x30:
     return 0x3c;
   case 0x32:
-#ifdef DCP_TARGET_server
-    return 0x34; /* the server's message 0x32 is 4 bytes longer */
-#else
     return 0x30;
-#endif
   case 0x35:
     return 0x5d;
   case 0x37:
@@ -1042,7 +1035,7 @@ int cm_ExecCommands(void) {
   }
   return 0;
 }
-/* 0x4c43c0, server:0x1000bcc0, checks the messages of the group grp (5 .. 6): all pass: 1 at both ends, else 2 for all */
+/* 0x4c43c0, checks the messages of the group grp (5 .. 6): all pass: 1 at both ends, else 2 for all */
 
 int cm_CheckGroup(G17MSG *grp) {
   G17MSG *p;
@@ -1067,25 +1060,15 @@ int cm_CheckGroup(G17MSG *grp) {
   p->type = 2;
   return 1;
 }
-/* 0x4c4450, server:0x1000bd50, resolves the ids -2 / -3 / -4 (the last character, building and object a message created) */
+/* 0x4c4450, resolves the ids -2 / -3 / -4 (the last character, building and object a message created) */
 
 int cm_ResolveId(int a, int id) {
-#ifdef DCP_TARGET_server
-  /* the server keeps the last ids per connection: the one that sent the message a */
-  if (id == -2)
-    return srv_Clients[((G17MSG *)a)->sender].lastCharId;
-  if (id == -3)
-    return srv_Clients[((G17MSG *)a)->sender].lastBuildingId;
-  if (id == -4)
-    id = srv_Clients[((G17MSG *)a)->sender].lastObjectId;
-#else
   if (id == -2)
     return cm_LastCharId;
   if (id == -3)
     return cm_LastBuildingId;
   if (id == -4)
     id = cm_LastObjectId;
-#endif
   return id;
 }
 /* 0x4c4480, sets the long message (sent as parts with the next message); 0: one is pending or too long */
@@ -2260,7 +2243,7 @@ void cm_SendClearRoute(AIOBJ *o) {
   m.route.objId = o->objId;
   cm_QueueSend(&m);
 }
-/* 0x4c6350, server:0x1000bde0, check of message 0xf: 1 when the holder of its to id has less money (the currency of player
+/* 0x4c6350, check of message 0xf: 1 when the holder of its to id has less money (the currency of player
    m->moveGoods.player) than the amount it moves */
 
 int cm_CheckMoveGoods(G17MSG *m) {
@@ -2284,7 +2267,7 @@ int cm_CheckMoveGoods(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c63e0, server:0x1000be70, check of message 0x11 (trade): 1 if the seller lacks the goods or the money, the buyer lacks room or
+/* 0x4c63e0, check of message 0x11 (trade): 1 if the seller lacks the goods or the money, the buyer lacks room or
    cannot pay */
 
 int cm_CheckSellObject(G17MSG *m) {
@@ -2341,7 +2324,7 @@ int cm_CheckSellObject(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c65b0, server:0x1000c040, check of message 0x16 (field deltas): 1 when a field of the object is its id or its partner (+0x5c) and
+/* 0x4c65b0, check of message 0x16 (field deltas): 1 when a field of the object is its id or its partner (+0x5c) and
    that partner's own partner is another character */
 
 int cm_CheckFieldDeltas(G17MSG *m) {
@@ -2402,7 +2385,7 @@ int cm_CheckFieldDeltas(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c66c0, server:0x1000c150, check of message 0x19: 1 when it sets flag 0x800000 of field 0x1c8 of a character that has it */
+/* 0x4c66c0, check of message 0x19: 1 when it sets flag 0x800000 of field 0x1c8 of a character that has it */
 
 int cm_CheckSetField(G17MSG *m) {
   AIBLD *b;
@@ -2424,7 +2407,7 @@ int cm_CheckSetField(G17MSG *m) {
     return 1;
   return 0;
 }
-/* 0x4c6750, server:0x1000c1e0, check of message 0x38 (ownership): 1 (rejected) unless the building it hands over has the
+/* 0x4c6750, check of message 0x38 (ownership): 1 (rejected) unless the building it hands over has the
    flags5a bit 2, the mark the sale sets around cm_SendOwnership (he.c 0x55af70's theft mark too) */
 
 int cm_CheckOwnership(G17MSG *m) {
@@ -2435,17 +2418,17 @@ int cm_CheckOwnership(G17MSG *m) {
     return 0;
   return 1;
 }
-/* 0x4c6780, server:0x1000c210, check of message 0x44 (office application): 1 when amt_CheckApplication accepts it */
+/* 0x4c6780, check of message 0x44 (office application): 1 when amt_CheckApplication accepts it */
 
 int cm_CheckApplication(G17MSG *m) {
   return amt_CheckApplication(&m->app) == 0;
 }
-/* 0x4c67a0, server:0x1000c230, check of message 0x45 (office record): 1 when amt_CheckOfficeMessage accepts it */
+/* 0x4c67a0, check of message 0x45 (office record): 1 when amt_CheckOfficeMessage accepts it */
 
 int cm_CheckOfficeMessage(G17MSG *m) {
   return amt_CheckOfficeMessage(&m->office) == 0;
 }
-/* 0x4c67c0, server:0x1000c250, check of message 0x53 for a tavern's dark corner (the kind 0x12c object of building data[8]): 1
+/* 0x4c67c0, check of message 0x53 for a tavern's dark corner (the kind 0x12c object of building data[8]): 1
    (rejected) when 'cler' comes within a year of the corner's last reset, or when 'buy ' names none of its three
    offers; 0 when it may go through; 1 for any other sub-command */
 
@@ -2474,7 +2457,7 @@ int cm_CheckDarkCorner(G17MSG *m) {
   }
   return 1;
 }
-/* 0x4c6870, server:0x1000c300, check of message 0x54 on the table (object kind 0x12d) of the building bldId: 0 when 'join' finds a free
+/* 0x4c6870, check of message 0x54 on the table (object kind 0x12d) of the building bldId: 0 when 'join' finds a free
    seat and the character not seated yet, when 'leav' finds the character seated, when 'cler' finds no table or the
    building's owner gone (dead, the player, or kind 0xf); else 1 */
 
@@ -2518,7 +2501,7 @@ int cm_CheckTableRequest(G17MSG *m) {
   }
   return 1;
 }
-/* 0x4c69c0, server:0x1000c450, check of message 0x59 (the party may start its cutscene): 1 (rejected) when one of its 16 members
+/* 0x4c69c0, check of message 0x59 (the party may start its cutscene): 1 (rejected) when one of its 16 members
    is a player character (kind 6 / 7) already in another scene party; 1 when the party id is -1, else 0 */
 
 int cm_CheckCutsceneReady(G17MSG *m) {
@@ -2535,26 +2518,18 @@ int cm_CheckCutsceneReady(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c6a20, server:0x1000c4b0, the handler of the message types that carry no command (0 the empty slot, 3 hello, 5 group begin, 6
+/* 0x4c6a20, the handler of the message types that carry no command (0 the empty slot, 3 hello, 5 group begin, 6
    group end, 7 a part of a split message): nothing to do, s->state = 1; 1 for any other type */
 
 int cm_ExNothing(G17MSG *m, G17STAT *s) {
   if (m->type != 0 && m->type != 5 && m->type != 6 && m->type != 7) {
-#ifdef DCP_TARGET_server
-    printf("Invalid Commandtype in Execution");
-#endif
     return 1;
   }
   if (s != 0)
     s->state = 1;
   return 0;
 }
-#ifdef DCP_TARGET_server
-/* server:0x1000c4f0, the handler of message type 2, which returns 1: the server's lies here, between cm_ExNothing
-   and cm_ExGroupPassed (the exe's is defined at the end of the unit: its place there decides LINK's /OPT:ICF order) */
-int cm_ExAccept(G17MSG *m, G17STAT *s) { return 1; }
-#endif
-/* 0x4c6a50, server:0x1000c500, the handler of message type 1 (the mark cm_CheckGroup puts on a group whose checks all passed):
+/* 0x4c6a50, the handler of message type 1 (the mark cm_CheckGroup puts on a group whose checks all passed):
    nothing to do, s->state = 1 */
 
 int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
@@ -2565,52 +2540,31 @@ int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
 /* 0x4c6a60, the handler of message type 4: ORs its first byte into cm_NetFlags (the flags of the session) */
 
 int cm_ExNetFlags(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0)
-    s->state = 1;
-  return 0;
-#else
   cm_NetFlags |= m->data[0];
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c6a90, handler of type 8: allocates the load buffer */
 
 int cm_ExLoadSize(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0)
-    s->state = 1;
-  return 0;
-#else
   cm_dwLoadSize = m->load.size;
   cm_LoadBuf = mem_Alloc(cm_dwLoadSize, "cm_LoadBuf");
   cm_LoadReceived = 0;
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c6ad0, handler of type 9: appends 0x80 bytes to the load buffer */
 
 int cm_ExLoadBlock(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0)
-    s->state = 1;
-  return 0;
-#else
   memcpy(cm_LoadBuf + cm_LoadReceived, m->data, 0x80);
   cm_LoadReceived += 0x80;
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4c6b20, server:0x1000c510, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
+/* 0x4c6b20, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
    block), the owner character resolved by id */
 
 int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
@@ -2618,12 +2572,8 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   unsigned short k;
   int id;
 
-#ifdef DCP_TARGET_server
-  m->build.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->build.objectId;
-#endif
   if (m->build.owner == -1) {
     k = 0xffff;
   } else {
@@ -2638,11 +2588,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->build.kind, k);
   if (b == 0)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastBuildingId = b->id;
-#else
   cm_LastBuildingId = b->id;
-#endif
   b->flags5aw = m->build.flags;
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, 0x30);
@@ -2653,22 +2599,17 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6bf0, server:0x1000c5f0, handler of type 0xb: creates the character of the message (gm_CreateCharacter) in the building bldId,
+/* 0x4c6bf0, handler of type 0xb: creates the character of the message (gm_CreateCharacter) in the building bldId,
    the random generator seeded with its seed; the new character is cm_LastCharId and s's value */
 
 int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
   struct AIBLD *b;
   unsigned int k;
 
-#ifdef DCP_TARGET_server
-  m->chr.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
-  m->chr.seed = rand();
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->chr.objectId;
   else
     m->chr.seed = rand();
-#endif
   util_Seed(m->chr.seed);
   if (m->chr.bldId == -1) {
     b = 0;
@@ -2682,11 +2623,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
                          m->chr.age, b, m->chr.job, m->chr.title, m->chr.a8);
   if (k == 0xffff)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
-#else
   cm_LastCharId = ai_Chars[k].netId;
-#endif
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -2694,7 +2631,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6cd0, server:0x1000c6d0, handler of type 0xc: creates a named character (gm_CreateCharacter, type 6 with s, else 7) with its first
+/* 0x4c6cd0, handler of type 0xc: creates a named character (gm_CreateCharacter, type 6 with s, else 7) with its first
    and family name; a player character's record and its relatives[1] get the family name too. The generator is
    seeded with the message's dword at 0x12 (inside age / job / ref54), not with its seed: as the original does */
 
@@ -2705,15 +2642,10 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   unsigned int k;
   int type;
 
-#ifdef DCP_TARGET_server
-  m->named.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
-  m->named.seed = rand();
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->named.objectId;
   else
     m->named.seed = rand();
-#endif
   util_Seed(m->named.seedRead);
   if (s != 0)
     type = 6;
@@ -2723,11 +2655,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
                          0, m->named.job, 0, m->named.a8);
   if (k == 0xffff)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
-#else
   cm_LastCharId = ai_Chars[k].netId;
-#endif
   strncpy(ai_Chars[k].first, m->named.first, 0x10);
   c = &ai_Chars[k];
   t = gm_PlayerRecord(c);
@@ -2738,9 +2666,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
     r = gm_FindChar(ai_Chars[k].relatives[1]);
     if (r != 0)
       strncpy(r->family, m->named.family, 0x10);
-#ifndef DCP_TARGET_server
     t->camAngle = -1.0f; /* the server has no camera */
-#endif
   }
   ai_Chars[k].ref54 = m->named.ref54;
   ai_Chars[k].faith = m->named.b00c;
@@ -2751,7 +2677,7 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6e10, server:0x1000c810, handler of type 0xd: the character taker takes over the character taken (gm_TakeOverCharacter); with s,
+/* 0x4c6e10, handler of type 0xd: the character taker takes over the character taken (gm_TakeOverCharacter); with s,
    a grave entry the taken one holds (gv_FindHeldEntry) is ordered buried, and s's value is the taker's record */
 
 int cm_ExTakeOverCharacter(G17MSG *m, G17STAT *s) {
@@ -2759,7 +2685,6 @@ int cm_ExTakeOverCharacter(G17MSG *m, G17STAT *s) {
   int k;
 
   k = gm_TakeOverCharacter(m->takeover.taker, m->takeover.taken);
-#ifndef DCP_TARGET_server /* the server's handler reports no state and orders no burial */
   if (s != 0) {
     s->state = 1;
     if (k >= 0) {
@@ -2777,10 +2702,9 @@ int cm_ExTakeOverCharacter(G17MSG *m, G17STAT *s) {
       s->ref = 0;
     }
   }
-#endif
   return 0;
 }
-/* 0x4c6ec0, server:0x1000c830, handler of type 0xe: removes what the message's object id names (its building freed, its character
+/* 0x4c6ec0, handler of type 0xe: removes what the message's object id names (its building freed, its character
    killed) */
 
 int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
@@ -2803,16 +2727,12 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c6f60, server:0x1000c8d0, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
+/* 0x4c6f60, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
    cm_CheckMoveGoods checks) and adds it to the from holder, -1: none */
 
 int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  m->moveGoods.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
-#endif
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     if (gm_TakeObjekt(m->moveGoods.to,
@@ -2831,16 +2751,12 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7010, server:0x1000c980, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
+/* 0x4c7010, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
    it to the from holder) but unchecked: gm_AddNegative / gm_AddObjekt, no failure */
 
 int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  m->moveGoods.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
-#endif
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     gm_AddNegative(m->moveGoods.to,
@@ -2857,7 +2773,7 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c70b0, server:0x1000ca10, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
+/* 0x4c70b0, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
    an object's or a character's list, gm_FindById) to the buyer; with a price, the buyer pays count * price in the
    money good of the player slot to the seller (gm_TakeObjekt / gm_AddObjekt) and both book it. A store (an object of
    kind 0x2a / 0x116) of the own player character gives the status text of its building and a sound */
@@ -2877,9 +2793,6 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   AIOBJ **q;
   char buf[0x200];
 
-#ifdef DCP_TARGET_server
-  r2 = 0;
-#endif
   r1 = 0;
   y = 0;
   o2 = 0;
@@ -2890,15 +2803,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   x2 = 0;
   z = 0;
   o = 0;
-#ifndef DCP_TARGET_server
   r2 = 0;
-#endif
-#ifdef DCP_TARGET_server
-  m->sell.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->sell.objectId;
-#endif
   if (m->sell.seller != -1) {
     m->sell.seller = cm_ResolveId((int)m, m->sell.seller);
     if (gm_FindById(&x1, &y, &z, m->sell.seller) == 0)
@@ -3044,16 +2951,6 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       o2 = gm_CreateObject(m->sell.buyer, m->sell.item, m->sell.count);
       if (o2 == 0)
         return 1;
-#ifdef DCP_TARGET_server
-      if (y2 != 0) {
-        gd = &ai_Goods[m->sell.item];
-        o2->count++;
-        if ((gd->type == 0x17 || gd->type == 0x25) &&
-            (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
-            (r2->kind == 6 || r2->kind == 7))
-          o2->reserve = 4;
-      }
-#else
       if (y2 == 0) {
         /* @original: the plain object is booked here and jumps past the shared booking below; VC6 merges this
            copy into it after allocation, but its scratch pick sets the registers of everything behind it */
@@ -3066,13 +2963,8 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
           (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
           (r2->kind == 6 || r2->kind == 7))
         o2->reserve = 4;
-#endif
     }
-#ifdef DCP_TARGET_server
-    srv_Clients[m->sender].lastObjectId = o2->objId;
-#else
     cm_LastObjectId = o2->objId;
-#endif
   price:
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
@@ -3085,7 +2977,6 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         r2->spent198 += m->sell.count * m->sell.price;
     }
   }
-#ifndef DCP_TARGET_server
   if (ys != 0 && (ys->type == 0x2a || ys->type == 0x116) && r1 != 0 &&
       m->sell.price != 0 && r1->id == ai_PlayerId) {
     x1 = gm_FindBuildingById(ys->ownerId);
@@ -3096,7 +2987,6 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       sb_PlaySample(0, "RollenKurz_s_01", 1, 0x3f, 0x7f, 0, 0);
     }
   }
-#endif
   if (s != 0) {
     s->state = 1;
     if (m->sell.buyer != -1) {
@@ -3106,7 +2996,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c78c0, server:0x1000d1b0, handler of type 0x12: the workshop object y (kind 0x2a / 0x116, its building's owner r) makes up to
+/* 0x4c78c0, handler of type 0x12: the workshop object y (kind 0x2a / 0x116, its building's owner r) makes up to
    m->make.runs runs of the item: as many as each input (AIGOOD.in, AIGOOD.need of it per run) in y's list and the
    room for the output allow (state kind 8: none); the inputs leave y's list (an emptied one is removed) and are
    booked as used (GMSTOCK.daily[1]), the output joins it (a new object: kind 6 of the state when that fails; one
@@ -3125,12 +3015,8 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   AIFIN *f;
   int i, v;
 
-#ifdef DCP_TARGET_server
-  m->make.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->make.objectId;
-#endif
   m->make.objId = cm_ResolveId((int)m, m->make.objId);
   if (gm_FindById(0, &y, 0, m->make.objId) == 0)
     return 1;
@@ -3212,7 +3098,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c7c30, server:0x1000d520, handler of type 0x13: moves the object m->move.objId from the list of the holder m->move.from (a
+/* 0x4c7c30, handler of type 0x13: moves the object m->move.objId from the list of the holder m->move.from (a
    building's, an object's or a character's, gm_FindById) to the front of the list of m->move.to and makes that its
    owner; 1 when a holder or the object is not found */
 
@@ -3263,7 +3149,7 @@ int cm_ExMoveObject(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7d80, server:0x1000d670, handler of type 0x14: removes the message's item from the workshop object's list when the list
+/* 0x4c7d80, handler of type 0x14: removes the message's item from the workshop object's list when the list
    holds exactly one of it */
 
 int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
@@ -3285,33 +3171,25 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7e20, server:0x1000d710, handler of type 0x15: creates an object of the message's item in the holder and copies its 0x1f-byte
+/* 0x4c7e20, handler of type 0x15: creates an object of the message's item in the holder and copies its 0x1f-byte
    kind data into it */
 
 int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
 
-#ifdef DCP_TARGET_server
-  m->createObj.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->createObj.objectId;
-#endif
   m->createObj.holder = cm_ResolveId((int)m, m->createObj.holder);
   o = gm_CreateObject(m->createObj.holder, m->createObj.item, 1);
   if (o == 0)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastObjectId = o->objId;
-#else
   cm_LastObjectId = o->objId;
-#endif
   memcpy(&o->lvl1c, m->createObj.block, 0x1f);
   if (s != 0)
     s->state = 1;
   return 0;
 }
-/* 0x4c7e90, server:0x1000d790, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
+/* 0x4c7e90, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
    building, an object or a character, gm_FindById): per field (its head: a signed size byte, a count byte, an unsigned short offset) its count of byte,
    short or int values onto the object's bytes at the offset (another size is skipped) */
 
@@ -3369,7 +3247,7 @@ int cm_ExFieldDeltas(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7f70, server:0x1000d870, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
+/* 0x4c7f70, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
    building, an object or a character, gm_FindById): per field (its head: a signed size byte, a count byte, an unsigned
    short offset) its count of byte, short or int values over the object's bytes at the offset (another size is skipped) */
 
@@ -3425,7 +3303,7 @@ int cm_ExFieldValues(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8050, server:0x1000d950, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
+/* 0x4c8050, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
    character m->fields.id's mood[k] values, each kept in 0..1000 */
 
 int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
@@ -3449,7 +3327,7 @@ int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8110, server:0x1000da10, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
+/* 0x4c8110, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
    objId, then sets the bits set; the message's state goes 1 */
 
 int cm_ExSetField(G17MSG *m, G17STAT *s) {
@@ -3491,7 +3369,7 @@ int cm_ExSetField(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c81d0, server:0x1000dad0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
+/* 0x4c81d0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
    building, an object or a character, gm_FindById); the message's state goes 1 */
 
 int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
@@ -3518,7 +3396,7 @@ int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8240, server:0x1000db40, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
+/* 0x4c8240, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
    the characters m->rel.from and m->rel.to (netIds); kind 4 drifts every relation towards 0 by the level (the
    higher, the narrower the band left alone), 3 scales everyone's memory towards `to` (but its partner's) by scale,
    0..2 add delta to from's relation to `to` (1 half of it, a positive one, to the memory as well, 2 clears the
@@ -3617,16 +3495,10 @@ int cm_ExRelations(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c85c0, server:0x1000dec0, handler of type 0x1c: creates the job / message box of the long message (AIMSG, 0xf8 bytes copied
+/* 0x4c85c0, handler of type 0x1c: creates the job / message box of the long message (AIMSG, 0xf8 bytes copied
    from cm_LongMessage_arr) and its texts (after it in cm_LongMessage_arr), and adopts the message's next event id */
 
 int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server hands out the event ids: the clients create the event */
-  m->nextEventId = ai_NextEventId;
-  ai_NextEventId++;
-  return 0;
-#else
   AIMSG msg;
   AICHAR *c;
   AIJOB *ev;
@@ -3670,15 +3542,11 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
     s->ref = ev;
   }
   return 0;
-#endif
 }
 /* 0x4c87a0, handler of type 0x1d ("cm_ExSetHE"): sets the start, end and clock60 times, the stage and the argument
    block of the event whose id the message names */
 
 int cm_ExSetHE(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x100];
   AIJOB *ev;
 
@@ -3704,15 +3572,11 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
     s->ref = ev;
   }
   return 0;
-#endif
 }
 /* 0x4c88a0, handler of type 0x1e: the server's game time (an AITIME); when it is later than ours, the clock moves
    on and the world's steps run (events, the rating base, the characters, the goods reserves, the master carts) */
 
 int cm_ExTime(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AICHAR *c;
 
   if (gm_CompareTime(&ai_Time_rec, &m->time) < 0) {
@@ -3741,22 +3605,17 @@ int cm_ExTime(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c8990, handler of type 0x1f: the game is over, back to the main loop (reasoned: the server's end-of-game
    message, the same pop as ai_QuitGame and the closed connection) */
 
 int cm_ExGameOver(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   sv_PopTo(main_GameLoop);
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4c89b0, server:0x1000dee0, handler of type 0x20, the system message, on a copy of it by its kind: 0 seeds the random numbers and
+/* 0x4c89b0, handler of type 0x20, the system message, on a copy of it by its kind: 0 seeds the random numbers and
    sets up the weather, 2 the day end request (and the net flags 8 / 0x10), 3 sets the game clock (with the clock
    update off), 4 shows a building's scene, 5 seeds, 6 the number of players, 7 the net player, 8 / 10 take / end
    the mission partner (2 in the state when it is not ours), 9 the mission mode, 12 rebuilds the default scene's
@@ -3764,24 +3623,6 @@ int cm_ExGameOver(G17MSG *m, G17STAT *s) {
    the game speed (0..4), 19 the player who left, 20 a pending election; the state 1 (2: refused) */
 
 int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  int k;
-
-  /* the server notes the lobby's ready (kind 1) and the sync (kind 0xe) of the sender and keeps the game speed
-     (kind 18); the clients act on the rest */
-  if (m->sys.kind == 1)
-    srv_Clients[m->sender].flags |= SRV_LOBBY_READY;
-  if (m->sys.kind == 0xe)
-    srv_Clients[m->sender].flags |= SRV_SYNC;
-  if (m->sys.kind == 18) {
-    k = m->sys.arg[0];
-    if (k >= 4)
-      k = 4;
-    cm_SpeedLevel = k;
-    cm_SpeedTick = cm_SpeedTicks[k];
-  }
-  return 0;
-#else
   int ret = 1;
   unsigned char kind;
   int i, k, save;
@@ -3926,21 +3767,11 @@ int cm_ExSysMessage(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4c8de0, server:0x1000df60, handler of type 0x21: kills the character the message names (its netId) with its mode
+/* 0x4c8de0, handler of type 0x21: kills the character the message names (its netId) with its mode
    (cm_SendKillCharacter), after stopping the event script it runs */
 
 int cm_ExKillCharacter(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AICHAR *c;
-
-  /* the server kills the character in its tables only (no scene, no script) and reports no state */
-  c = gm_FindChar(m->kill.netId);
-  if (c != 0)
-    gm_KillSpieler(c->id, m->kill.mode);
-  return 0;
-#else
   int ok = 0;
   AICHAR *c;
 
@@ -3957,21 +3788,14 @@ int cm_ExKillCharacter(G17MSG *m, G17STAT *s) {
   if (s != 0 && ok)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4c8e70, server:0x1000df90, handler of type 0x22, "cm_ExAddStraftat": stores the crime m->crime in a free slot of ai_Crimes under a
+/* 0x4c8e70, handler of type 0x22, "cm_ExAddStraftat": stores the crime m->crime in a free slot of ai_Crimes under a
    new id (the sender's when connected, else the next of ai_NextCrimeId); a culprit of kind 6 counts mission event
    0x17; without a place the victim's building (bld2, else bld) is it; the culprit's grid cells around the place get
    an amount (ord_AddGridAmount); every job 0x18 about the culprit gets the evidence, its character told (with a
    state); the state 1, kind 6, the record; -1 when ai_Crimes is full */
 
 int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server hands out the crime ids: the clients record the crime */
-  m->crime.id = ai_NextCrimeId;
-  ai_NextCrimeId++;
-  return 0;
-#else
   char buf[0x200];
   CRIME *rec;
   AICHAR *c;
@@ -4038,15 +3862,11 @@ int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
     return 0;
   }
   return -1;
-#endif
 }
 /* 0x4c9090, handler of type 0x23: retires the crime the message names (cm_SendRetireCrime), force: even while it
    counts down; gv_RetireCrime's result 1 / 2 / 3 (it stays / is handed over / no such record) is returned as is */
 
 int cm_ExRetireCrime(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   switch (gv_RetireCrime(m->retireCrime.id, m->retireCrime.force)) {
   case 1:
     return 1;
@@ -4058,14 +3878,10 @@ int cm_ExRetireCrime(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c90d0, message 0x24: stores the proof pair (the crime id, the character's netId) in ai_Evidence */
 
 int cm_ExProofExecuted(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   int i;
 
   i = gv_EvidenceSlot(m->proof.netId, m->proof.id);
@@ -4076,14 +3892,10 @@ int cm_ExProofExecuted(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c9110, message 0x25: drops the proof pair (the crime id, the character's netId) from ai_Evidence */
 
 int cm_ExDropEvidence(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   int i;
 
   for (i = 0; i < 0x800; i++) {
@@ -4097,15 +3909,11 @@ int cm_ExDropEvidence(G17MSG *m, G17STAT *s) {
     }
   }
   return 1;
-#endif
 }
 /* 0x4c9170, handler of type 0x26, "cm_ExSendCutInfo": the joined long message (a CMCUTINFO) becomes the cutscene
    record of the player m->cut.playerId when it belongs to the current fight; 1 when the player has no record */
 
 int cm_ExSendCutInfo(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x100];
   int i;
 
@@ -4136,22 +3944,11 @@ int cm_ExSendCutInfo(G17MSG *m, G17STAT *s) {
     s->ref = &cm_CutInfos[i];
   }
   return 0;
-#endif
 }
-/* 0x4c9280, server:0x1000dfb0, message 0x27: adds the joined party record (cm_LongMessage_arr, 0x114 bytes) as a new scene party, with the
+/* 0x4c9280, message 0x27: adds the joined party record (cm_LongMessage_arr, 0x114 bytes) as a new scene party, with the
    party id and the random seed the message carries */
 
 int cm_ExNewParty(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  CMNEWPARTYMSG *d;
-
-  /* the server hands out the party ids and the seeds: the clients make the party */
-  d = &m->newParty;
-  d->partyId = ai_NextPartyId;
-  d->seed = timeGetTime();
-  ai_NextPartyId++;
-  return 0;
-#else
   char buf[0x114];
   G28REC *o;
   CMNEWPARTYMSG *d;
@@ -4181,14 +3978,10 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
   }
   ai_NextPartyId++;
   return ret;
-#endif
 }
 /* 0x4c9340, handler of type 0x28: allocates a cutscene ("cm_ExAllocCutscene") */
 
 int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x114];
   G28REC *o;
 
@@ -4206,14 +3999,10 @@ int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
     s->ref = o;
   }
   return 0;
-#endif
 }
 /* 0x4c93b0, message 0x29: adds the member netId (data[4]) to the scene party data[0] */
 
 int cm_ExAddPartyMember(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   CMJOINPARTYMSG *d;
 
   d = &m->joinParty;
@@ -4224,14 +4013,10 @@ int cm_ExAddPartyMember(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4c9400, message 0x2a: removes the member netId (data[4]) from the scene party data[0] */
 
 int cm_ExLeaveParty(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   if (cm_PartyById(m->leaveParty.partyId) == 0)
     return 1;
   if (cm_RemovePartyMember(m->leaveParty.partyId, m->leaveParty.member) == 0)
@@ -4239,9 +4024,8 @@ int cm_ExLeaveParty(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4c9450, server:0x1000dfe0, handler of type 0x2b: removes from the holder data[0] (gm_FindById: a building, a character or an
+/* 0x4c9450, handler of type 0x2b: removes from the holder data[0] (gm_FindById: a building, a character or an
    object) the entry m->remove.entry (gm_RemoveOwned) - from a building's object list, or with an objId from the
    list of its object of that id; -2 when the building has no such object, -1 when the holder is unknown, else
    gm_RemoveOwned's non-0 result; 0 and the state 1 when removed (the state 2 before) */
@@ -4281,59 +4065,13 @@ int cm_ExRemoveOwned(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c9520, server:0x1000e0b0, handler of type 0x2c: sets the plant m->plant at its cell of the building's vegetation map (in the
+/* 0x4c9520, handler of type 0x2c: sets the plant m->plant at its cell of the building's vegetation map (in the
    building's scene, veg_SetPlant) when the type fits there (with fall always), stamping the building and the
    fallId; with fall a plant already felled by another (fallId != -1) refuses (1); without fall and with a fallId
    the plant felled with that id is put back (its object rebuilt, fallId -1). The state 1 (2: nothing set), kind
    5, the plant */
 
 int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  char r = 2;
-  G15PLANT *o = 0;
-  int fits = 0;
-  AIBLD *b;
-  G15TREE *t;
-
-  m->plant.id = veg_NextId; /* the server hands out the ids */
-  b = gm_BuildQuery(1, 1, m->plant.bldId);
-  if (b != 0) {
-    t = veg_FindType(m->plant.type);
-    if (t != 0 && m->plant.fall == 0) {
-      if (veg_Fits(b->plants, m->plant.x, m->plant.z, t->size) != 0)
-        fits = 1;
-    } else
-      fits = 1;
-    if (m->plant.fall != 0) {
-      o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
-      if (o != 0 && o->fallId != -1)
-        return 1;
-    } else if (m->plant.fallId != -1) {
-      o = veg_FindPlantAt(b->plants, m->plant.x, m->plant.z);
-      if (s != 0) {
-        s->ref = o;
-        s->state = 1;
-        s->kind = 5;
-      }
-      return 0;
-    }
-    if (fits != 0)
-      o = veg_SetPlant(b->plants, m->plant.x, m->plant.z, m->plant.type,
-                       m->plant.fall);
-    if (o != 0) {
-      r = 1;
-      o->bldId = b->id;
-      if (m->plant.fall != 0)
-        o->fallId = m->plant.fallId;
-    }
-  }
-  if (s != 0) {
-    s->state = r;
-    s->kind = 5;
-    s->ref = o;
-  }
-  return 0;
-#else
   char r = 2;
   int fits = 0;
   int save = d3_CurrentScene;
@@ -4393,31 +4131,22 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
     s->ref = o;
   }
   return 0;
-#endif
 }
-/* 0x4c9740, server:0x1000e200, message 0x2d: creates the church's sermon object (kind 0x1b5) in the building owner (data[4], resolved
+/* 0x4c9740, message 0x2d: creates the church's sermon object (kind 0x1b5) in the building owner (data[4], resolved
    by cm_ResolveId), copies the sermon settings (data[8], AISERMON) into it and sets it 0x40 percent full */
 
 int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
   int k;
 
-#ifdef DCP_TARGET_server
-  m->obj.objectId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->obj.objectId;
-#endif
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
   o = gm_CreateObject(k, 0x1b5, 1);
   if (o == 0)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastObjectId = o->objId;
-#else
   cm_LastObjectId = o->objId;
-#endif
   o->fill = 0x40;
   o->sermon = m->obj.value.sermon;
   o->sermon.enabled = 0;
@@ -4432,9 +4161,6 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
    scene (data[4], data[8], data[0xc]) */
 
 int cm_ExChrWalkTo(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
 
@@ -4449,15 +4175,11 @@ int cm_ExChrWalkTo(G17MSG *m, G17STAT *s) {
     }
   }
   return 0;
-#endif
 }
 /* 0x4c9830, handler of message 0x2f (cm_RequestChrMove): the character "sp_<netId>" walks to the object `name`
    (objId: the object instance, -1: none) of the building bldId and sits down, or gets the action 0x39 */
 
 int cm_ExChrWalkToDummy(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
   D3OBJECT *o;
@@ -4506,15 +4228,11 @@ int cm_ExChrWalkToDummy(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4c99b0, handler of message 0x30 (cm_RequestChrMoveToUniverse): the character "sp_<netId>" is sent to the
    building bldId / room objId with the action 0x33 (a move to the object `name`, or to the building's door) */
 
 int cm_ExChrMoveToUniverse(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
   AIBLD *b = 0;
@@ -4584,14 +4302,10 @@ int cm_ExChrMoveToUniverse(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4c9c10, handler of message 0x31 (cm_SendChrStop): stops the actions of the character "sp_<charId>" */
 
 int cm_ExChrStop(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
 
@@ -4606,14 +4320,10 @@ int cm_ExChrStop(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4c9c80, handler of message 0x32: puts the character "sp_<charId>" at the position pos */
 
 int cm_ExChrSetPos(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
   CMPOSMSG *d;
@@ -4630,14 +4340,10 @@ int cm_ExChrSetPos(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4c9d00, handler of message 0x33 (cm_SendCartState): the cart "sp_<cartId>" gets the action 0x38 with state */
 
 int cm_ExCartState(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
 
@@ -4652,15 +4358,11 @@ int cm_ExCartState(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4c9d80, handler of message 0x34 (cm_SendPlaceOnStage): places the character charId on the stage of the
    building bldId / room objId (gm_PlaceOnStage) */
 
 int cm_ExPlaceOnStage(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   CHARACTER *o;
 
   o = gm_PlaceOnStage(m->stage.charId, m->stage.bldId, m->stage.objId, 0, 0);
@@ -4672,7 +4374,6 @@ int cm_ExPlaceOnStage(G17MSG *m, G17STAT *s) {
     s->ref = o;
   }
   return 0;
-#endif
 }
 
 /* 0x4c9dc0, handler of message 0x35 ("cm_ExChrGotoBuilding"): sends the character "sp_<charId>" from the building
@@ -4681,9 +4382,6 @@ int cm_ExPlaceOnStage(G17MSG *m, G17STAT *s) {
    door ("dummy_EINGANG"), a walk (0x2d) to the door ("dummy_TUER") of the target, the scene change 0x33 between
    two 0x38 actions, then the room's gate or the sit-down 0x39. Each action gets the message's reason. */
 int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   char gate[0x80];
   D3VECTOR4
@@ -4943,15 +4641,11 @@ int cm_ExChrGotoBuilding(G17MSG *m, G17STAT *s) {
     s->ref = p;
   }
   return 0;
-#endif
 }
 /* 0x4ca8a0, handler of message 0x36 (cm_SendChrUseGates): the character "sp_<charId>" goes from the room it is in
    (scriptGroup, else the building's main room 0xfd) through the gates "dummy_gate_ob_<goods name>" to the room objId
    of building bldId, through "dummy_gate_ob_AUSSEN_RAUM" when that is the main room */
 int cm_ExChrUseGates(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   char gate[0x80];
   char gate2[0x80];
@@ -4989,15 +4683,11 @@ int cm_ExChrUseGates(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4caa20, handler of message 0x37 (cm_SendChrAnim): queues the animation name on the character "sp_<charId>"
    count times */
 
 int cm_ExChrAnim(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x80];
   CHARACTER *p;
 
@@ -5012,9 +4702,8 @@ int cm_ExChrAnim(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4caaa0, server:0x1000e290, handler of message 0x38 (cm_SendOwnership): hands the building bldId to the owner ownerId with the
+/* 0x4caaa0, handler of message 0x38 (cm_SendOwnership): hands the building bldId to the owner ownerId with the
    master masterId (gm_AssignBuilding) */
 
 int cm_ExOwnership(G17MSG *m, G17STAT *s) {
@@ -5038,7 +4727,7 @@ int cm_ExOwnership(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cab40, server:0x1000e330, handler of message 0x39 (cm_SendBoss): the building bldId becomes the home (bld2) of the character
+/* 0x4cab40, handler of message 0x39 (cm_SendBoss): the building bldId becomes the home (bld2) of the character
    charId (-1: none); a home building (AIBTYPE.kind 1) counts its residents up to the capacity of its ord kind record
    (fails when full), the former home counts one down */
 int cm_ExSetHome(G17MSG *m, G17STAT *s) {
@@ -5071,39 +4760,12 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cac40, server:0x1000e430, handler of message 0x3a ("cm_ExGebUpgrade"): the building bldId goes one level up (its type is the next of
+/* 0x4cac40, handler of message 0x3a ("cm_ExGebUpgrade"): the building bldId goes one level up (its type is the next of
    its line, refused at the line's maxLevel) and half way to a level of 100; capacities and stock follow its new type,
    a graveyard grows. Its model "<data>gebaeude/*gb_<NAME>[_A.._C].ogr" (_A / _B by the owner's sex for type 0x21)
    is loaded in the town scene and replaces the old object at its place and heading, with the upgrade effect
    script, the hooks, banners, the season's textures, torches, lights and a restarted chimney smoke. */
 int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AIBLD *b;
-  AIBTYPE *t;
-
-  m->upgrade.nextObjId = ai_NextObjectId; /* the server hands out the ids */
-  b = gm_BuildQuery(1, 1, m->upgrade.bldId);
-  if (b == 0)
-    return 1;
-  t = &ai_BTypesPtr[b->type];
-  if (t->cap247 >= t->maxLevel) {
-    err_Message("cm_ExSetGebUpgrade(): already highest level");
-    return 1;
-  }
-  b->type++;
-  b->level = b->level + (100 - b->level) / 2;
-  gm_SetCapacities(b);
-  gm_StockBuildingObjects(b);
-  if (t->kind == 0x1d)
-    gv_GrowGraveyard(b);
-  gm_RefreshGoodsLists(ai_OwnPlayer);
-  if (s != 0) {
-    s->state = 2;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   char name[0x80];
   char path[0x104];
   char found[0x100];
@@ -5222,39 +4884,12 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cb100, server:0x1000e510, message 0x3b (cm_SendBuildingDestroyed): destroys the building m->destroy.bldId - frees its carts,
+/* 0x4cb100, message 0x3b (cm_SendBuildingDestroyed): destroys the building m->destroy.bldId - frees its carts,
    drops it from every character whose bld it is, deletes its scene object, stops its chimney smoke effect, then
    frees the building record */
 
 int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AIBLD *b;
-  AIOBJ *o;
-  AIBLD **bld;
-
-  b = gm_BuildQuery(1, 1, m->destroy.bldId);
-  if (b == 0)
-    return 1;
-  for (o = gm_Query(0, 2, 7, 4, 0x1d); o != 0; o = gm_QueryNext()) {
-    if (o->bldId == b->id)
-      gm_FreeObject(o);
-  }
-  /* the bld of every character record (the end is the field of the record after the table) */
-  for (bld = &ai_Chars[0].bld; (intptr_t)bld < (intptr_t)&ai_Chars[0x300].bld;
-       bld = (AIBLD **)((char *)bld + sizeof(AICHAR))) {
-    if (*bld == b)
-      *bld = 0;
-  }
-  gm_FreeBuilding(b);
-  if (s != 0) {
-    s->state = 2;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   int save = d3_CurrentScene;
   AIBLD *b;
   AIOBJ *o;
@@ -5294,15 +4929,11 @@ int cm_ExBuildingDestroyed(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb210, message 0x3c (cm_SendHandOverCrimes): hands the crimes over (or reopens them); the state is 2 unless
    gv_HandOverCrimes reports crimes, then 1 */
 
 int cm_ExHandOverCrimes(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char r = 2;
 
   if (gv_HandOverCrimes(m->handOver.owner, m->handOver.culprit,
@@ -5314,9 +4945,8 @@ int cm_ExHandOverCrimes(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cb250, server:0x1000e5b0, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
+/* 0x4cb250, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
    (a new one of the kind, title and job when it has none or already works), placed in its home's (homeId, else the
    applicant's own) or the building's main room; a worker of the titles 1 / 2 / 0xf / 0x10 / 0x13 / 0x14 gets the
    item 0x154 when it holds no weapon, the others drop the weapon they hold; it works in the building from now,
@@ -5328,15 +4958,10 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   AIWEAPON *w;
   unsigned char title;
 
-#ifdef DCP_TARGET_server
-  m->hire.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
-  m->hire.seed = rand();
-#else
   if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->hire.objectId;
   else
     m->hire.seed = rand();
-#endif
   util_Seed(m->hire.seed);
   b = gm_BuildQuery(1, 1, m->hire.bldId);
   if (b == 0)
@@ -5366,11 +4991,6 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   else
     c->jobId = 0;
   c->kind = m->hire.kind;
-#ifdef DCP_TARGET_server
-  /* the server puts nobody on a stage: only the home's object is looked up, its result unused */
-  if (c->scene == 0 && home != 0)
-    t = gm_HomeObject(home);
-#else
   if (c->scene == 0) {
     if (home != 0) {
       t = gm_HomeObject(home);
@@ -5382,24 +5002,19 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
         gm_PlaceOnStage(c->netId, b->id, t->objId, 0, 0);
     }
   }
-#endif
   title = m->hire.title;
   if (title != 2 && title != 1 && title != 0x10 && title != 0xf &&
       title != 0x14 && title != 0x13) {
     w = cm_CharWeapon(c);
     if (w->id != 0) {
       gm_TakeObjekt(c->netId, w->id, 1);
-#ifndef DCP_TARGET_server
       cm_UpdateHandObject(c);
-#endif
     }
   } else {
     w = cm_CharWeapon(c);
     if (w->id == 0) {
       gm_CreateObject(c->netId, 0x154, 1);
-#ifndef DCP_TARGET_server
       cm_UpdateHandObject(c);
-#endif
     }
   }
   c->bld = b;
@@ -5425,9 +5040,6 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
    name (an empty body name without a '_'; the second strrchr searches past the last '_' and finds none) */
 
 int cm_ExCharModel(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   char buf[0x100];
   D3VECTOR rot;
   D3VECTOR4
@@ -5485,15 +5097,11 @@ int cm_ExCharModel(G17MSG *m, G17STAT *s) {
   }
   d3if_SelectScene(save, 1);
   return 1;
-#endif
 }
 /* 0x4cb6e0, message 0x3f (cm_SendGoodsRecord): replaces the goods record of the message's player and item
    (gm_FindGoods) by the 0x80-byte record that follows the player byte */
 
 int cm_ExGoodsRecord(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   GMSTOCK *r;
 
   r = gm_FindGoods(m->goods.player, m->goods.item);
@@ -5506,15 +5114,11 @@ int cm_ExGoodsRecord(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb730, message 0x40 (cm_SendGoodsDelta): adds the three daily counters and the four floats of the message to
    the goods record (gm_FindGoods) of its player and item */
 
 int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   GMSTOCK *g;
 
   g = gm_FindGoods(m->goods.player, m->goods.item);
@@ -5533,14 +5137,10 @@ int cm_ExGoodsDelta(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb7c0, message 0x41 (cm_SendMessage41): restores the statistics record from the message's 0x3a-byte payload */
 
 int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   ord_LoadStatistics(&m->data[0]);
   if (s != 0) {
     s->state = 1;
@@ -5548,15 +5148,11 @@ int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb7f0, message 0x42 (cm_SendUpdateSmoke): restarts the chimney smoke of the building m->smoke.bldId when it
    is no home and has a scene object */
 
 int cm_ExUpdateSmoke(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AIBLD *b;
 
   b = gm_BuildQuery(1, 1, m->smoke.bldId);
@@ -5568,15 +5164,11 @@ int cm_ExUpdateSmoke(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb850, message 0x43 (cm_SendSkillsChanged): shows the objects of the building (bld2) of the character whose
    skills were raised */
 
 int cm_ExSkillsChanged(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AICHAR *c;
 
   c = gm_FindChar(m->skills.charId);
@@ -5588,47 +5180,39 @@ int cm_ExSkillsChanged(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cb890, server:0x1000e7a0, message 0x44 (cm_SendApplication): accepts the office application (amt_AcceptApplication); the state
+/* 0x4cb890, message 0x44 (cm_SendApplication): accepts the office application (amt_AcceptApplication); the state
    is 2 when it failed, 1 when it was accepted, and the handler returns 1 on a failure */
 
 int cm_ExApplication(G17MSG *m, G17STAT *s) {
   int r;
 
   r = amt_AcceptApplication(&m->app);
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->kind = 0;
     s->state = (r == 0) + 1;
     s->ref = 0;
   }
-#endif
   return r == 0;
 }
-/* 0x4cb8d0, server:0x1000e7c0, message 0x45 (cm_SendOfficeRecord): executes the office message (amt_ExecuteOfficeMessage); the state is 2
+/* 0x4cb8d0, message 0x45 (cm_SendOfficeRecord): executes the office message (amt_ExecuteOfficeMessage); the state is 2
    when it failed, 1 when it went through, and the handler returns 1 on a failure */
 
 int cm_ExOfficeMessage(G17MSG *m, G17STAT *s) {
   int r;
 
   r = amt_ExecuteOfficeMessage(&m->office);
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->kind = 0;
     s->state = (r == 0) + 1;
     s->ref = 0;
   }
-#endif
   return r == 0;
 }
-/* 0x4cb910, server:0x1000e7e0, message 0x46 (cm_SendDecisionValue): stores the decision record's new value (gv_OnDecisionValue); the
+/* 0x4cb910, message 0x46 (cm_SendDecisionValue): stores the decision record's new value (gv_OnDecisionValue); the
    state is 2 when the record was bad, 1 when it was stored, and the handler returns 0 */
 
 int cm_ExDecisionValue(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   int r;
 
   r = gv_OnDecisionValue(&m->decision);
@@ -5638,15 +5222,11 @@ int cm_ExDecisionValue(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb940, message 0x47 (cm_SendCharClear): moves the character out of its group (sv_MoveToGroup) to the
    message's room, unless its id is 0xffff; an id gm_FindChar does not find is an error */
 
 int cm_ExChangePlayerHe(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AICHAR *c;
 
   c = gm_FindChar(m->clear.charId);
@@ -5660,15 +5240,11 @@ int cm_ExChangePlayerHe(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cb9b0, message 0x48 (cm_SendSetJob): gives the character the job (gm_SetJob) and chooses its head icon;
    an id gm_FindChar does not find returns 1 */
 
 int cm_ExSetJob(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AICHAR *c;
 
   c = gm_FindChar(m->setJob.charId);
@@ -5682,9 +5258,8 @@ int cm_ExSetJob(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cba10, server:0x1000e7f0, handler of message 0x49 (sent by 0x4c59f0, he.c's spy "SPIONAGE"): creates a character of the kind with
+/* 0x4cba10, handler of message 0x49 (sent by 0x4c59f0, he.c's spy "SPIONAGE"): creates a character of the kind with
    job and title (gm_CreateCharacter) at the building bldId (an id cm_ResolveId maps; -1: none), in its room objId
    (-1: none), without a workplace, as kind 0xd, holding the item; cm_LastCharId is its id */
 int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
@@ -5692,15 +5267,10 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   AIOBJ *t;
   int id, k;
 
-#ifdef DCP_TARGET_server
-  m->spawn.objectId = ai_NextObjectId; /* the server hands out the ids */
-  m->spawn.seed = rand();
-#else
   if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->spawn.objectId;
   else
     m->spawn.seed = timeGetTime();
-#endif
   if (s != 0) {
     s->state = 2;
     s->kind = 1;
@@ -5720,28 +5290,17 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
                           m->spawn.title, 0);
   if (id == 0xffff)
     return 1;
-#ifdef DCP_TARGET_server
-  if (m->spawn.objId != -1) /* no stage on the server */
-    gm_FindObjectInst(m->spawn.objId);
-#else
   if (m->spawn.objId != -1 && (t = gm_FindObjectInst(m->spawn.objId)) != 0)
     gm_PlaceOnStage(ai_Chars[id].netId, b->id, t->objId, 0, 0);
   else
     gm_PlaceOnStage(ai_Chars[id].netId, b->id, -1, 0, 0);
-#endif
   ai_Chars[id].bld = 0;
   ai_Chars[id].kind = 0xd;
   if (m->spawn.item != 0) {
     gm_CreateObject(ai_Chars[id].netId, m->spawn.item, 1);
-#ifndef DCP_TARGET_server
     cm_UpdateHandObject(&ai_Chars[id]);
-#endif
   }
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastCharId = ai_Chars[id].netId;
-#else
   cm_LastCharId = ai_Chars[id].netId;
-#endif
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -5749,7 +5308,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cbb90, server:0x1000e930, message 0x4a (cm_SendFreeObject): frees the object gm_FindObjectInst finds; an object it does not
+/* 0x4cbb90, message 0x4a (cm_SendFreeObject): frees the object gm_FindObjectInst finds; an object it does not
    find returns 1 */
 
 int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
@@ -5766,19 +5325,10 @@ int cm_ExFreeObject(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cbbd0, server:0x1000e970, handler of message 0x4b (cm_SendChat): the chat text is appended to cm_ChatLogList (cleared first once it
+/* 0x4cbbd0, handler of message 0x4b (cm_SendChat): the chat text is appended to cm_ChatLogList (cleared first once it
    holds more than 5 "$A" line breaks) when the player's character is among the 8 receivers or the message is our
    own (s != 0); sv_ChatTime notes when */
 int cm_ExChat(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   char *p;
   int n = 0;
   int found = 0;
@@ -5810,9 +5360,8 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
     }
   }
   return 0;
-#endif
 }
-/* 0x4cbca0, server:0x1000e990, handler of message 0x4c, "cm_ExCreateGeb": creates a building of kind m->geb.kind for the character
+/* 0x4cbca0, handler of message 0x4c, "cm_ExCreateGeb": creates a building of kind m->geb.kind for the character
    m->geb.owner (gm_CreateBuilding), finds its model "<data>gebaeude/*<NAME>.ogr" or "*<NAME>_A .. _C.ogr" in the
    VFS, loads it into scene 0 at m->geb.pos / m->geb.rot, drops it onto the ground, hooks it to the building record
    and removes the "vg_" objects (d3_ForEachObject over the default scene with ai_VgFilter) under the building's
@@ -5820,25 +5369,6 @@ int cm_ExChat(G17MSG *m, G17STAT *s) {
    (state 1, kind 2). Returns 1 when the character or the building is missing, else 0 */
 
 int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AIBLD *b;
-  AICHAR *c;
-
-  c = gm_FindChar(m->geb.owner);
-  if (c == 0)
-    return 1;
-  m->geb.objectId = ai_NextObjectId; /* the server hands out the ids */
-  b = gm_CreateBuilding(m->geb.kind, c->id);
-  if (b == 0)
-    return 1;
-  srv_Clients[m->sender].lastBuildingId = b->id;
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 2;
-    s->ref = b;
-  }
-  return 0;
-#else
   char tmp[0x80];
   char path[MAX_PATH];
   char text[0x100];
@@ -5922,21 +5452,11 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
     s->ref = b;
   }
   return 0;
-#endif
 }
 /* 0x4cbff0, message 0x4d (cm_SendCharHalt): stops the event script the character's model runs; an id
    gm_FindChar does not find returns 1 */
 
 int cm_ExCharHalt(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   AICHAR *c;
   CHARACTER *g;
 
@@ -5952,22 +5472,12 @@ int cm_ExCharHalt(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cc050, message 0x4e (cm_SendObjCell): walks the character name (data[0]) to the cell x / z and, when the
    message names a second object, targets it by name; with a stat record the walk (0x2d) is queued, else the
    action 0x3a */
 
 int cm_ExObjCell(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   CHARACTER *p, *q = 0;
   CHACTION *r;
 
@@ -5992,22 +5502,12 @@ int cm_ExObjCell(G17MSG *m, G17STAT *s) {
   }
   ch_AddAction(p, 0x3a, m->objCell.x, m->objCell.z, d3t_SceneIndex(p->scene));
   return 0;
-#endif
 }
 /* 0x4cc110, message 0x4f (no sender in the sources; reasoned: the path cells of a walk): writes up to two cells
    of the named character's walk action 0x3a into its path, from the cell "from" up to "to"; 1 when the name is
    not found, 2 when the character runs no 0x3a action */
 
 int cm_ExWalkPath(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 0;
-    s->ref = 0;
-  }
-  return 0;
-#else
   CHARACTER *p;
   CHACTION *a;
   int idx, i;
@@ -6033,23 +5533,13 @@ int cm_ExWalkPath(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cc1b0, server:0x1000ea10, handler of message 0x50: when the message's fight is our player's party, the entry m->cutEntry.entry is
+/* 0x4cc1b0, handler of message 0x50: when the message's fight is our player's party, the entry m->cutEntry.entry is
    stored into the cutscene record of player m->cutEntry.playerId, in the slot of its character (a fighter or any
    character; cm_CutEntrySlot finds or takes the slot); an entry of state 0 frees the slot again (charId -1). Returns 1
    for a message of another fight, else 0 */
 
 int cm_ExCutEntry(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on (a fight message, kind 8) */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 8;
-    s->ref = 0;
-  }
-  return 0;
-#else
   CMCUTINFO *rec;
   CMCUTENTRY *r;
   AICHAR *c;
@@ -6078,22 +5568,12 @@ int cm_ExCutEntry(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cc270, handler of message 0x51: as cm_ExCutEntry (0x50), but the entry of the character (a fighter) in the
    cutscene record of player m->cutEntry.playerId is overwritten only when it is in the message's state (and, in
    state 2, has its stateArg). Returns 1 for a message of another fight, else 0 */
 
 int cm_ExCutEntryUpdate(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on (a fight message, kind 8) */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 8;
-    s->ref = 0;
-  }
-  return 0;
-#else
   CMCUTENTRY *r;
   int i;
 
@@ -6116,21 +5596,11 @@ int cm_ExCutEntryUpdate(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
 /* 0x4cc330, handler of message 0x52 (cm_SendDamage): shows the damage on the fighter and takes it from its v024
    (the decaying value sent as field 0x24), then sets its health to the message's */
 
 int cm_ExDamage(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on (a fight message, kind 8) */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 8;
-    s->ref = 0;
-  }
-  return 0;
-#else
   AICHAR *r;
 
   r = cm_FindFighter(m->damage.netId);
@@ -6145,9 +5615,8 @@ int cm_ExDamage(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cc390, server:0x1000ea30, handler of message 0x53 for a tavern's dark corner (the execute side of cm_CheckDarkCorner): 'cler'
+/* 0x4cc390, handler of message 0x53 for a tavern's dark corner (the execute side of cm_CheckDarkCorner): 'cler'
    resets the three evidence offers and the year of the corner's kind 0x12c object in building m->script.bldId,
    'buy ' clears the offer m->script.offer (and tells the owner, ai_ShowPurchaseNews); s->state is 1 when done,
    2 (refused) when the command is, and 1 is returned then */
@@ -6195,16 +5664,14 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     if (i >= 3)
       return 1;
     q->recs[i] = -1;
-#ifndef DCP_TARGET_server /* no news on the server */
     if (ai_PlayerId == b->owner)
       ai_ShowPurchaseNews(c, &ai_Chars[ai_PlayerId], b, m->script.price);
-#endif
   }
   if (s != 0)
     s->state = 1;
   return 0;
 }
-/* 0x4cc510, server:0x1000eb70, handler of message 0x54 (cm_SendTableRequest): the seats of the table (object kind 0x12d) in the
+/* 0x4cc510, handler of message 0x54 (cm_SendTableRequest): the seats of the table (object kind 0x12d) in the
    building m->table.bldId: 'join' seats the character m->table.charId in the first free seat (not twice), 'leav'
    frees its seat, 'cler' frees it everywhere (refused while the building's owner is another living character not of
    kind 0xf); the inn meeting script he_StammtischCommand hears of it when s is given. s->state is 2 (refused) unless the
@@ -6238,15 +5705,10 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     }
     if (j >= 4)
       return 1;
-#ifdef DCP_TARGET_server
-    if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
-#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
-#endif
     q->seats[j] = m->table.charId;
     return 0;
   }
@@ -6263,15 +5725,10 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     }
     if (j >= 4)
       return 1;
-#ifdef DCP_TARGET_server
-    if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
-#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
-#endif
     q->seats[j] = -1;
     return 0;
   }
@@ -6288,15 +5745,10 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     q = gm_Query(b->objList, 2, 6, 0, 0x12d);
     if (q == 0)
       return 1;
-#ifdef DCP_TARGET_server
-    if (s != 0) /* no Stammtisch scenes on the server */
-      s->state = 1;
-#else
     if (s != 0) {
       s->state = 1;
       he_StammtischCommand(m->table.op, b, q, m->table.charId);
     }
-#endif
     for (j = 0; j < 4; j++) {
       if (q->seats[j] == m->table.charId)
         q->seats[j] = -1;
@@ -6322,15 +5774,6 @@ void cm_PlaceFighter(AICHAR *c, D3VECTOR *pos, D3VECTOR *rot, int v) {
    health the message carries */
 
 int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  /* the server only passes it on (a fight message, kind 8) */
-  if (s != 0) {
-    s->state = 1;
-    s->kind = 8;
-    s->ref = 0;
-  }
-  return 0;
-#else
   AICHAR *c;
 
   if (cm_CurrentFight == 0 || cm_CurrentFight->id != m->fight.fight)
@@ -6377,9 +5820,8 @@ int cm_ExFightCommand(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cc8e0, server:0x1000ed30, handler of message 0x56 (cm_SendMessage56): hands the message record to ord_HandleMessageRecord
+/* 0x4cc8e0, handler of message 0x56 (cm_SendMessage56): hands the message record to ord_HandleMessageRecord
    ('init' / 'set ' copy it into ord_MessageRecord, 'dsbl' / 'enbl' toggle its enabled flag); 1 when refused */
 
 int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
@@ -6388,15 +5830,13 @@ int cm_ExMessageRecord(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-#ifndef DCP_TARGET_server /* the clients keep the message records */
   if (ord_HandleMessageRecord(&m->record) == 0)
     return 1;
-#endif
   if (s != 0)
     s->state = 1;
   return 0;
 }
-/* 0x4cc920, server:0x1000ed50, handler of message 0x57 (cm_SendChrDelete): deletes the scene character of the character
+/* 0x4cc920, handler of message 0x57 (cm_SendChrDelete): deletes the scene character of the character
    m->chrDelete.charId and clears its AICHAR.scene; s->state is 1 when deleted, 2 (refused) and 1 returned when
    the character or its scene character is missing */
 
@@ -6409,10 +5849,6 @@ int cm_ExChrDelete(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   c = gm_FindChar(m->chrDelete.charId);
-#ifdef DCP_TARGET_server
-  if (c != 0) /* the server has no scene characters */
-    return 0;
-#else
   if (c != 0 && c->scene != 0) {
     ch_Delete(c->scene);
     c->scene = 0;
@@ -6420,16 +5856,12 @@ int cm_ExChrDelete(G17MSG *m, G17STAT *s) {
       s->state = 1;
     return 0;
   }
-#endif
   return 1;
 }
 /* 0x4cc980, handler of message 0x58 (cm_SendCancelParty): ends the party m->cancelParty.partyId: clears the
    AICHAR.partyId of each of its members (the link back to the record's id) and clears the record; s->state is 1 */
 
 int cm_ExCancelParty(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   G28REC *q;
   AICHAR *c;
   int i, id;
@@ -6452,28 +5884,11 @@ int cm_ExCancelParty(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4cca10, server:0x1000ed80, handler of message 0x59 (cm_SendCutsceneReady): marks the party m->ready.partyId ready (G28REC.state)
+/* 0x4cca10, handler of message 0x59 (cm_SendCutsceneReady): marks the party m->ready.partyId ready (G28REC.state)
    and sets its 16 members' AICHAR.partyId to it; s->state is 2 (refused) when the check refuses, 1 when done */
 
 int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AICHAR *c;
-  int i;
-
-  if (cm_CheckCutsceneReady(m) != 0) {
-    if (s != 0)
-      s->state = 2;
-    return 1;
-  }
-  for (i = 0; i < 16; i++) {
-    c = gm_FindChar(m->ready.members[i]);
-    if (c != 0)
-      c->partyId = m->ready.partyId;
-  }
-  return 0;
-#else
   G28REC *q;
   AICHAR *c;
   int i;
@@ -6499,26 +5914,11 @@ int cm_ExCutsceneReady(G17MSG *m, G17STAT *s) {
     s->ref = 0;
   }
   return 0;
-#endif
 }
-/* 0x4ccaa0, server:0x1000ede0, handler of message 0x5a (cm_SendMoneyDelta): adds m->money.delta to the AICHAR.money of the character
+/* 0x4ccaa0, handler of message 0x5a (cm_SendMoneyDelta): adds m->money.delta to the AICHAR.money of the character
    m->money.charId, kept in 0 .. 0x32; s->state is 1 when done, 2 (refused) and 1 returned when it is missing */
 
 int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AICHAR *c;
-  int v;
-
-  c = gm_FindChar(m->money.charId);
-  if (c == 0)
-    return 1;
-  v = m->money.delta + c->money;
-  v = v < 0 ? 0 : v;
-  if (v >= 0x32)
-    v = 0x32;
-  c->money = v;
-  return 0;
-#else
   AICHAR *c;
   int v;
 
@@ -6538,27 +5938,12 @@ int cm_ExMoneyDelta(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4ccb10, server:0x1000ee30, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
+/* 0x4ccb10, handler of message 0x5b (cm_SendMessage5b): adds m->heldRounds.delta to the AICHAR.heldRounds of the
    character m->heldRounds.charId, kept in 0 .. 0xff; for our own character in a running game it pops to the game
    frame, and m->heldRounds.all goes to amt_ClearOfficesIfAll */
 
 int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AICHAR *c;
-  int v;
-
-  c = gm_FindChar(m->heldRounds.charId);
-  if (c == 0)
-    return 1;
-  v = c->heldRounds + m->heldRounds.delta;
-  v = v < 0 ? 0 : v;
-  c->heldRounds = v >= 0xff ? 0xff : v;
-  c->heldRounds = c->heldRounds > 0 ? c->heldRounds : 0;
-  amt_ClearOfficesIfAll(c, m->heldRounds.all);
-  return 0;
-#else
   AICHAR *c;
   int v;
 
@@ -6580,32 +5965,27 @@ int cm_ExHeldRounds(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
-/* 0x4ccbd0, server:0x1000eea0, handler of message 0x5c, the office-swap request m->trade (an AMTTRADE, sent by amt_SendOfficeSwap): sets
+/* 0x4ccbd0, handler of message 0x5c, the office-swap request m->trade (an AMTTRADE, sent by amt_SendOfficeSwap): sets
    s->state 2 and executes the swap with amt_ExecuteSwapMessage, s->state 1 when it went through; returns 1 when the
    swap was refused (no such character, office or money), else 0 */
 
 int cm_ExOfficeSwap(G17MSG *m, G17STAT *s) {
   int r;
 
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
   r = amt_ExecuteSwapMessage(&m->trade);
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0 && r != 0)
     s->state = 1;
-#endif
   if (r != 0)
     return 0;
   return 1;
 }
-/* 0x4ccc20, server:0x1000eec0, handler of message 0x5d: adds data[8] to the skill data[4] (0 .. 4, AICHAR.skills) of the character
+/* 0x4ccc20, handler of message 0x5d: adds data[8] to the skill data[4] (0 .. 4, AICHAR.skills) of the character
    data[0], clamped to 0 .. 252. s->state is 2 (refused) for an unknown character or skill (returns 1), else 1 */
 
 int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
@@ -6613,13 +5993,11 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   int k;
   float f;
 
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
   c = gm_FindChar(m->skill.charId);
   if (c == 0)
     return 1;
@@ -6631,14 +6009,12 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   /* MAX(MIN(f, 252), 0) as macros expand it: the MIN is evaluated again for the result */
   f = (f < 252.0f ? f : 252.0f) > 0.0f ? (f < 252.0f ? f : 252.0f) : 0.0f;
   c->skills[m->skill.skill] = (unsigned char)f;
-#ifndef DCP_TARGET_server
   if (s != 0)
     s->state = 1;
-#endif
   return 0;
 }
 
-/* 0x4ccce0, server:0x1000ef70, handler of message 0x5e, the spy report m->spy (a HESPYREPORT, sent by cm_SendSpyReport) on the building
+/* 0x4ccce0, handler of message 0x5e, the spy report m->spy (a HESPYREPORT, sent by cm_SendSpyReport) on the building
    m->spy.bldId: stores it in the report object 0xca of that building (a new one when it has none yet, m->spy.objId
    being the server's ai_NextObjectId), the building it reports on being m->spy.rep.bld; s->state 2, then 1; returns 1
    when either building is missing, else 0 */
@@ -6649,19 +6025,13 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   AIOBJ *r;
   int v;
 
-#ifdef DCP_TARGET_server
-  m->spy.objId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->spy.objId;
-#endif
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
   a = gm_FindBuildingById(m->spy.rep.bld);
   if (a == 0)
     return 1;
@@ -6677,11 +6047,7 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   q = gm_CreateObject(b->id, 0xca, 1);
   if (q == 0)
     return 1;
-#ifdef DCP_TARGET_server
-  srv_Clients[m->sender].lastObjectId = q->objId;
-#else
   cm_LastObjectId = q->objId;
-#endif
 found:
   r = q;
   r->report.when = m->spy.rep.when;
@@ -6694,49 +6060,21 @@ found:
   else
     v = r->report.know;
   r->report.know = v;
-#ifndef DCP_TARGET_server
   if (s != 0)
     s->state = 1;
-#endif
   return 0;
 }
 /* 0x4cce00, the handler table's entry for message 0x5f, the network lobby: the body is cm_ExLobby (0x4cd870), which
    VC6 reaches with a tail jump */
 
 int cm_ExLobbyMessage(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the lobby is lb_ExLobbyServerCommand's */
-#else
   return cm_ExLobby(m, s);
-#endif
 }
-/* 0x4cce10, server:0x1000f090, handler of message 0x60, the grave order m->data (a GVORDER): in a net game its objId is the server's
+/* 0x4cce10, handler of message 0x60, the grave order m->data (a GVORDER): in a net game its objId is the server's
    ai_NextObjectId, otherwise its seed is filled with rand(); the order's type 0 .. 6 picks gv_BuryCharacter ..
    gv_AddNewDead (gv.h); returns their result, -1 for an unknown type; s->state 2, then 1 when the order succeeded */
 
 int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  m->graveOrder.objId = ai_NextObjectId; /* the server hands out the ids */
-  m->graveOrder.seed = rand();
-  switch (m->graveOrder.type) {
-  case 0:
-    return gv_BuryCharacter((int *)m->data);
-  case 1:
-    return gv_ReserveGrave(&m->graveOrder);
-  case 2:
-    return gv_ExtendGrave(&m->graveOrder);
-  case 3:
-    return gv_SetGraveHolder(&m->graveOrder);
-  case 4:
-    return gv_OpenSize(&m->graveOrder);
-  case 5:
-    return gv_AdjustEntry(&m->graveOrder);
-  case 6:
-    return gv_AddNewDead(&m->graveOrder);
-  default:
-    return -1;
-  }
-#else
   int r;
 
   if (s != 0) {
@@ -6776,29 +6114,24 @@ int cm_ExGraveOrder(G17MSG *m, G17STAT *s) {
   if (s != 0 && r == 0)
     s->state = 1;
   return r;
-#endif
 }
-/* 0x4cced0, server:0x1000f120, handler of message 0x61, the grave move m->data (a GVMOVE): moves the dead of one grave size to another
+/* 0x4cced0, handler of message 0x61, the grave move m->data (a GVMOVE): moves the dead of one grave size to another
    with gv_MoveGrave; s->state 2, then 1 when the move went through; returns gv_MoveGrave's result */
 
 int cm_ExGraveMove(G17MSG *m, G17STAT *s) {
   int r;
 
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
   r = gv_MoveGrave(&m->graveMove);
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0 && r == 0)
     s->state = 1;
-#endif
   return r;
 }
-/* 0x4ccf10, server:0x1000f140, handler of message 0x62, the raising of a dead person m->data (a GVRAISE): in a net game its objId is the
+/* 0x4ccf10, handler of message 0x62, the raising of a dead person m->data (a GVRAISE): in a net game its objId is the
    server's ai_NextObjectId, otherwise its seed is filled with rand() and seeds util_Random; gv_RaiseDead raises the
    character, whose AICHAR pointer goes to s->value (s->state 2, then 1; kind 1); returns -1 when gv_RaiseDead found
    no grave or free slot (0xffff), else 0 */
@@ -6806,36 +6139,27 @@ int cm_ExGraveMove(G17MSG *m, G17STAT *s) {
 int cm_ExRaiseDead(G17MSG *m, G17STAT *s) {
   int id;
 
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
-#ifdef DCP_TARGET_server
-  m->raiseDead.objId = ai_NextObjectId; /* the server hands out the ids and the seeds */
-  m->raiseDead.seed = rand();
-#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->raiseDead.objId;
   else
     m->raiseDead.seed = rand();
-#endif
   util_Seed(m->raiseDead.seed);
   id = gv_RaiseDead(&m->raiseDead);
   if (id == 0xffff)
     return -1;
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
-#endif
   return 0;
 }
-/* 0x4ccf90, server:0x1000f180, handler of message 99, the alchemist creation m->data (an AHMCREATEMSG): in a net game its charId is the
+/* 0x4ccf90, handler of message 99, the alchemist creation m->data (an AHMCREATEMSG): in a net game its charId is the
    server's ai_NextObjectId, otherwise its seed is filled with rand() and seeds util_Random; ahm_CreateAlchemist makes
    the alchemist, whose AICHAR pointer goes to s->value (s->state 2, then 1; kind 1); returns -1 when no character was
    made (0xffff), else 0 */
@@ -6843,79 +6167,32 @@ int cm_ExRaiseDead(G17MSG *m, G17STAT *s) {
 int cm_ExCreateAlchemist(G17MSG *m, G17STAT *s) {
   int id;
 
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
-#endif
-#ifdef DCP_TARGET_server
-  m->ahmCreate.charId = ai_NextObjectId; /* the server hands out the ids and the seeds */
-  m->ahmCreate.seed = rand();
-#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->ahmCreate.charId;
   else
     m->ahmCreate.seed = rand();
-#endif
   util_Seed(m->ahmCreate.seed);
   id = ahm_CreateAlchemist(&m->ahmCreate);
   if (id == 0xffff)
     return -1;
-#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
     s->ref = &ai_Chars[id];
   }
-#endif
   return 0;
 }
-/* 0x4cd010, server:0x1000f1c0, handler of message 0x64 (the alchemist orders, AHMORDER): the command o->tag ('SmSa' add value,
+/* 0x4cd010, handler of message 0x64 (the alchemist orders, AHMORDER): the command o->tag ('SmSa' add value,
    'ErFi' delete, 'SsCa' set share, 'cRSa' set a place's value, 'Rdaa' add a place, 'Rdsa' remove a place) is applied
    to the alchemist record of the character o->charId's building. Returns -1 for an unknown character, -2 when it has
    no alchemist record, -3 for an unknown command, else 0; s->state is 1 when the command succeeded, else 2 */
 
 int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  AHMORDER *o;
-  AICHAR *c;
-  AIBLD *g;
-
-  c = gm_FindChar(m->ahmOrder.charId);
-  if (c == 0)
-    return -1;
-  if (ahm_HasRecord(c) == 0)
-    return -2;
-  o = &m->ahmOrder;
-  switch ((unsigned int)o->tag) {
-  case AHM_CMD_ADD_VALUE:
-    ahm_AddValue(o, c->bld->ahm);
-    break;
-  case AHM_CMD_DELETE:
-    g = c->bld;
-    ahm_DeleteAlchemist(o, g->ahm, g);
-    break;
-  case AHM_CMD_SET_SHARE:
-    ahm_SetShare(o, c->bld->ahm);
-    break;
-  case AHM_CMD_SET_PLACE:
-    ahm_SetPlaceValue(o, c->bld->ahm);
-    break;
-  case AHM_CMD_ADD_PLACE:
-    g = c->bld;
-    ahm_AddPlace(o, g->ahm, g);
-    break;
-  case AHM_CMD_REMOVE_PLACE:
-    g = c->bld;
-    ahm_RemovePlace(o, g->ahm, g);
-    break;
-  default:
-    return -3;
-  }
-  return 0;
-#else
   AHMORDER *o;
   AICHAR *c;
   AIBLD *g;
@@ -6960,15 +6237,11 @@ int cm_ExAlchemistOrder(G17MSG *m, G17STAT *s) {
   if (s != 0 && r != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4cd130, handler of message 0x65, the master change m->master (a G17MASTERMSG): the party m->master.partyId gets
    the character m->master.masterId as its host (G28REC.host); s->state 2, then 1; returns 1 when the party is gone */
 
 int cm_ExMasterChange(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   G28REC *q;
 
   if (s != 0) {
@@ -6983,15 +6256,11 @@ int cm_ExMasterChange(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4cd180, handler of message 0x66: 'nCTa' reserves the effect m->effect.effectId, 'nCTd' stops it;
    s->state 2, then 1 when the effect call succeeds; returns -1 on a failed or unknown tag */
 
 int cm_ExEffect(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   int r;
 
   if (s != 0) {
@@ -7010,15 +6279,11 @@ int cm_ExEffect(G17MSG *m, G17STAT *s) {
   if (r != 0)
     return 0;
   return -1;
-#endif
 }
 /* 0x4cd1e0, handler of message 0x67: starts the received cannon ball (GVSHOTMSG, the message data) in its effect
    slot; s->state 2, then 1 when the shot started; returns -1 without a slot or a free part */
 
 int cm_ExShots(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   int r;
 
   if (s != 0) {
@@ -7032,15 +6297,11 @@ int cm_ExShots(G17MSG *m, G17STAT *s) {
   if (r != 0)
     return 0;
   return -1;
-#endif
 }
 /* 0x4cd220, handler of type 0x68: the route points (RTPOINT, m->route.count of them) of the joined message become
    the route of the cart m->route.objId (its old route is freed): linked in a local copy, then rt_CopyPoints */
 
 int cm_ExSetRoute(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   RTPOINT pts[9];
   AIOBJ *cart;
   RTPOINT *prev;
@@ -7071,15 +6332,11 @@ int cm_ExSetRoute(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 /* 0x4cd2f0, handler of message 0x69 (cm_SendClearRoute): frees the route of the cart m->route.objId (its
    route list, AIOBJ.route); s->state 2, then 1; returns -1 when the object is gone */
 
 int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
-#ifdef DCP_TARGET_server
-  return 0; /* the server ignores it: the clients act on it */
-#else
   AIOBJ *q;
 
   if (s != 0) {
@@ -7097,7 +6354,6 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
   if (s != 0)
     s->state = 1;
   return 0;
-#endif
 }
 
 /* dcp unit split: the declarations that moved to cmfight (copies: drop what cm does not use) */
@@ -7113,13 +6369,9 @@ extern AICHAR cm_FightersTbl[32];
 extern int cm_CharInfoWindows[32];
 extern unsigned int cm_LobbyLst[9];
 extern unsigned char cm_LongMessage_arr[1024];
-#ifdef DCP_TARGET_server
-const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385}; /* server:0x10024738, the five speeds: grave's gv_SaleShares follows */
-#else
 const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10 */
-#endif
-int cm_SpeedTick = 770;                                    /* 0x60bd80, server:0x1002a528 */
-unsigned int cm_SpeedLevel = 2; /* 0x60bd84, server:0x1002a52c, = 2 (0..4) */
+int cm_SpeedTick = 770;                                    /* 0x60bd80 */
+unsigned int cm_SpeedLevel = 2; /* 0x60bd84, = 2 (0..4) */
 int cm_LastCharId = -1;         /* 0x60bd88, = -1 */
 int cm_LastBuildingId = -1;     /* 0x60bd8c, = -1 */
 int cm_LastObjectId = -1;       /* 0x60bd90, = -1 */
@@ -7303,20 +6555,14 @@ G17MSG *cm_SendFifo_ptr;           /* 0xf81160, the messages to send */
 unsigned int cm_LongMsgLenVar;     /* 0xf81164, length of cm_LongMessage_arr */
 G17MSG cm_RecvMsg;              /* 0xf81180, the message being received */
 unsigned int cm_FirstSeqGroup;  /* 0xf8121c */
-#ifndef DCP_TARGET_server /* the server's are fields of srv_Load (cm.h) */
 unsigned
     cm_dwLoadSize; /* 0xa68d28, the received bytes and the expected length (compared unsigned */
-#endif
 int cm_TailSeqNo;           /* 0xf81168 .. */
-#ifndef DCP_TARGET_server
 unsigned cm_LoadReceived; /* 0xf81220 */
-#endif
 
-#ifndef DCP_TARGET_server
 /* unlinked: the handler of message type 2, which returns 1; LINK folds it (/OPT:ICF) into
    ai_AlwaysTrue, 0x4a8c10, where the original's cm_Handlers[2] points */
 int cm_ExAccept(G17MSG *m, G17STAT *s) { return 1; }
-#endif
 
 /* unlinked: the check of the message types without one, which returns 0; LINK folds it (/OPT:ICF) into
    sv_ReturnZero, 0x52a040, where the original's cm_Checks entries point */

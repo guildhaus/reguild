@@ -231,6 +231,8 @@ ORDKIND ord_KindTable[0x58] = {
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}}}; /* server:0x1002abd8, the kind records ord.c reads (ord_GetKindRecord, ord_ComputeStatistics): f3gm's by place, in its .data block between gm_SpyHeads and gm_RichestYear (the name keeps the users' prefix) */
+int gm_Unk617728 =
+    1; /* server:0x1002ae98, the int after ord_KindTable (no reader in the build) */
 
 
 AIBLD *ai_lpBuildings;                          /* server:0x1014a4a0, the buildings ( */

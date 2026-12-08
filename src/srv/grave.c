@@ -46,6 +46,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 /* clang-format on */
 
 extern const float gv_SaleShares[];
+extern const float gv_GraveWear[];
 
 
 /* server:0x1000f2d0, the number of grave entries (GVYARD.entries, 0x14 bytes each) the graveyard building o has in use, as gv_GraveCount
@@ -1054,7 +1055,9 @@ int gv_ReadGraveyard(void *f, AIBLD *o) {
 const float gv_SaleShares[] = {
     0.800000012f, 0.699999988f, 0.600000024f,
     0.5f}; /* server:0x1002474c, the owner's share of a grave sale per size */
-
+const float gv_GraveWear[] = {
+    15.0f, 12.5f, 10.0f,
+    7.5f}; /* server:0x1002475c, the care a grave entry of each size loses per step (gv_GraveyardTurn: times (random + 1) / 2 and the care / 255) */
 const int gv_EntryCounts[] = {1, 2, 4, 8};    /* server:0x1002476c, entries per kind */
 const int gv_EntryTotals[] = {0, 12, 20, 30}; /* server:0x1002477c */
 const int gv_GraveTotals[] = {0, 16, 32, 64}; /* server:0x1002478c */

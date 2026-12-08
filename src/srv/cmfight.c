@@ -85,6 +85,8 @@ AIWEAPON ai_WeaponRecords[10] = {  /* server:0x1002a188, the ten records ai_Find
     { 0x0, 150, 2, 8, 0, 1, 5, 1, 0, 80.0f, 2, "kampf/schlagen1", TXT_K_EINHEITEN, 0 }
 };
 /* clang-format on */
+float cm_DefenseFactor = 1.0f;     /* server:0x1002a520 */
+int cm_FightOwner = -1;            /* server:0x1002a524 */
 
 
 /* server:0x1000b930, the weapon record (AIWEAPON) of the ten at ai_WeaponRecords with the goods item id id, 0: none */

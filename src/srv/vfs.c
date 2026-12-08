@@ -17,7 +17,7 @@ static int gz_magic[2] = {
 
 
 struct MPOOL *vfs_FilePool = 0;  /* server:0x10031260 */
-
+char vfs_IgnoreCase = 0;         /* server:0x10031264 */
 int vfs_OpenCount = 0;           /* server:0x10031268 */
 
 
