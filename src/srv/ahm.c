@@ -30,6 +30,13 @@ int ahm_HasRecord(AICHAR *c) {
   }
   return 0;
 }
+/* removed by /OPT:REF: the image defines 252.0f at server:0x100246c8, after ai's literal pool (ai_GrowNeeds' 0.0 at
+   0x100246c0) and before ahm_Share's 1 / 252 (0x100246cc): an object between ai and ahm_net emitted it first (ahm_net's
+   ahm_SetShare emits it after its 0.5f .. 7.0f), and no function of the exe's ai.c or ahm.c does with literals the
+   image holds. The share scale 252 is the alchemist's (ahm_Share / ahm_SetShare): a function of ahm before ahm_Share.
+   Name and body are ours, the minimum the evidence asks for (a share 0 .. 1 as its byte) */
+
+float ahm_ShareToByte(float v) { return v * 252.0f; }
 /* removed by /OPT:REF (no server code calls it): src/ahm.c's ahm_Share (the exe's 0x4eab20), the share (byte /
    252) number i (0 .. 3) of the record of the character c's object (+8 .. +0xb); -1.0 when it has none. The image
    defines 0.003968254f (= 1 / 252) at server:0x100246cc, before ahm_net's literals (0.5f at 0x100246d0 ..), while

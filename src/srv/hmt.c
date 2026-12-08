@@ -77,4 +77,9 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   c->kind = 3;
 }
 
+/* removed by /OPT:REF: the image holds the double 0.2 at server:0x10024830, right after hmt's 210.0f (hmt_Create's,
+   0x10024828) and before f3gmt's const gm_MoodRanges: hmt's pool (or that of ls, lb, rd or f3gm, between hmt
+   and f3gmt); no function of the exe's hmt.c, ls.c, lb.c, rd.c or f3gm.c that emits it fits. Name and body are
+   ours, the minimum the evidence asks for */
 
+double hmt_Fifth(double v) { return v * 0.2; }

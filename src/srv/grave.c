@@ -1068,3 +1068,12 @@ const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* server:0x1002479c */
 const int gv_ListEntries1[4] = {0, 4, 6, 8};   /* server:0x100247ac */
 const int gv_ListEntries2[4] = {0, 0, 2, 4};   /* server:0x100247bc */
 const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* server:0x100247cc */
+
+/* removed by /OPT:REF: the image holds the doubles 0.5 (server:0x100247f0) and 1.0 (0x100247f8) right after grave's
+   literals (42.0f .. 4.0f, 0x100247dc .. 0x100247e8) and before gs's const gv_RankWorth (0x10024800): grave's (gs's
+   literals would follow its const data; no object lies between them), and no function of the exe's grave.c or gs
+   emits them with literals the image holds (gv_Accuse emits 0.5 alone but reads gv_Decisions, which the server
+   lacks). Name and body are ours, the minimum the evidence asks for (VC6 lists a function's literals in the reverse
+   of their use: 1.0 used first puts 0.5 first) */
+
+double gv_HalfOfNext(double v) { return (v + 1.0) * 0.5; }

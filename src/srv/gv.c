@@ -887,3 +887,10 @@ GVAVATAR gv_Avatars[0x20] = {
 AITIME gv_LastTime = {0};           /* server:0x100312a8 */
 GVEFFARG gv_EffectArgs[8] = {0};    /* server:0x100312b8 */
 GVEFFECT gv_Effects[8] = {0};       /* server:0x10031478 */
+
+/* removed by /OPT:REF: the image's gv pool is the float 0.25f at server:0x10024734, right after gv's const
+   ai_CannonBalls (0x100246f8 .. 0x10024734) and before cm_SpeedTicks (0x10024738); the server's
+   surviving gv code emits no 0.25f (f3gmt's users come later), and no function of the exe's gv.c that emits it fits
+   (ExplodeShot / SalvoCharge need literals the image lacks). Name and body are ours, the minimum the evidence asks for */
+
+float gv_Quarter(float v) { return v * 0.25f; }

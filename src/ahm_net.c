@@ -462,3 +462,12 @@ int ahm_ReadRecord(void *f, AIBLD *o) {
   *obj->ahm = rec;
   return 1;
 }
+
+#ifdef DCP_TARGET_server
+/* removed by /OPT:REF: the image defines the double 0.001 at server:0x100246f0, after ahm_net's literals (7.0f at
+   0x100246e8) and before gv's ai_CannonBalls (0x100246f8): gv's own use (gv_AllocAvatar) comes after gv's const
+   .rdata, so an object before gv defined it, after ahm_net's pool: removed code of ahm_net (no function of the exe's
+   ahm_net.c, nor of amt / ai / ahm, uses 0.001). Name and body are ours, the minimum the evidence asks for */
+
+double ahm_PerMille(double v) { return v * 0.001; }
+#endif
