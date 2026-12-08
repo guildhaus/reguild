@@ -79,7 +79,6 @@ void srv_Main(void *arg) {
   int done;
   int wait;
   int first;
-  SRVCLIENT *c;
   unsigned int count;
   unsigned long last;
   unsigned long now;
@@ -188,24 +187,26 @@ found:
     while (!done) {
       done = 1;
       for (i = 0; i < 8; i++) {
-        c = &srv_Clients[i];
-        if (c->flags & SRV_SENDGAME) {
-          m.next7 = 0;
-          m.idx = -1;
-          m.sender = 0xff;
+        if (srv_Clients[i].flags & SRV_SENDGAME) {
           if (srv_Load.sendPos[i] == (unsigned int)-1) {
             m.type = 8;
+            m.sender = 0xff;
+            m.idx = -1;
+            m.next7 = 0;
             m.load.size = srv_Load.size;
-            if (srv_PushSend(c, &m) == -1)
+            if (srv_PushSend(&srv_Clients[i], &m) == -1)
               goto fail;
             srv_Load.sendPos[i] = 0;
           } else {
             m.type = 9;
+            m.sender = 0xff;
+            m.idx = -1;
+            m.next7 = 0;
             memcpy(m.data, srv_Load.buf + srv_Load.sendPos[i], 0x80);
-            if (srv_PushSend(c, &m) != -1)
+            if (srv_PushSend(&srv_Clients[i], &m) != -1)
               srv_Load.sendPos[i] += 0x80;
             if (srv_Load.sendPos[i] >= srv_Load.size)
-              c->flags &= ~SRV_SENDGAME;
+              srv_Clients[i].flags &= ~SRV_SENDGAME;
           }
           done = 0;
         }
