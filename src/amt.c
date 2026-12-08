@@ -495,7 +495,7 @@ int amt_CheckOfficeMessage(AMTMSG *m) {
   }
   return 1;
 }
-/* 0x4e67a0, executes the office message p (AMTMSG: +0 the office, +1 the new owner or -1, +5 the new state, +7 the second
+/* 0x4e67a0, server:0x1000a900, executes the office message p (AMTMSG: +0 the office, +1 the new owner or -1, +5 the new state, +7 the second
    character; message 0x45, the only caller is cm.c's handler of the type 0x45): the old owner loses the rank / the status
    bit of the office, the new owner takes it (officeKind +0x166, prevOffice +0x167, secondOffice +0x169, status bits
    +0x1cc), the applicants' counts are settled; 0 when a character does not exist
@@ -679,7 +679,7 @@ int amt_SendOfficeSwap(AICHAR *requester, AICHAR *b, AICHAR *c) {
   }
   return -1;
 }
-/* 0x4e6c50, executes the swap message m (AMTTRADE: +0 the requester, +4 the first / +5 the second office index, +6 the
+/* 0x4e6c50, server:0x1000aca0, executes the swap message m (AMTTRADE: +0 the requester, +4 the first / +5 the second office index, +6 the
    price; message 0x5c, the only caller is cm.c's handler of the type 0x5c): the owners of the two offices exchange their
    office kinds and the office owners, the price is taken off the requester's money (+0x194); 0 when anything is missing */
 

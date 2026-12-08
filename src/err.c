@@ -42,13 +42,24 @@ typedef struct ERRWALK {
   unsigned int repeat; /* 0x18 */
 } ERRWALK;
 
-int err_Channels[12] = {1,    2,    4,     8,     0x10,  0x20,
-                        0x40, 0x80, 0x100, 0x200, 0x400, 0x800}; /* 0x5f6d48 */
+#ifdef DCP_TARGET_server
+/* the server's three log channels: the server log, the game log and the debug log */
+#define ERR_NCHANNELS 3
+#define ERR_DEFAULT_LOG "__server.log"
+int err_Channels[ERR_NCHANNELS] = {1, 2, 8}; /* server:0x10026040 */
+/* server:0x10026050 */
+char err_Names[ERR_NCHANNELS][32] = {"__server.log", "gilde_server.log", "__dbg.log"};
+#else
+#define ERR_NCHANNELS 12
+#define ERR_DEFAULT_LOG "_error.log"
+int err_Channels[ERR_NCHANNELS] = {1,    2,    4,     8,     0x10,  0x20,
+                                   0x40, 0x80, 0x100, 0x200, 0x400, 0x800}; /* 0x5f6d48 */
 /* 0x5f6d78 */
-char err_Names[12][32] = {"_error.log",   "_ai.log",        "_sim.log",
-                          "_dbg.log",     "_script.log",    "_cutscene.log",
-                          "_meister.log", "_d3.log",        "_stats.log",
-                          "_msx.log",     "___tracker.log", "_meister2.log"};
+char err_Names[ERR_NCHANNELS][32] = {"_error.log",   "_ai.log",        "_sim.log",
+                                     "_dbg.log",     "_script.log",    "_cutscene.log",
+                                     "_meister.log", "_d3.log",        "_stats.log",
+                                     "_msx.log",     "___tracker.log", "_meister2.log"};
+#endif
 
 void (*err_Started)(void) =
     0; /* 0x632368, the exit function err_Init is given (main_Exit; never called here): nonzero while the handler is started */
@@ -69,7 +80,7 @@ char err_WriteSymbol(ERRWALK *w);
 char err_IsCodeProtect(unsigned char prot);
 unsigned char err_CheckCall(char *p, int n, int base, int *target);
 
-/* 0x4214a0, writes a line to the channel's log file, the debugger and the console as the ERR_ flags say */
+/* 0x4214a0, server:0x10002620, writes a line to the channel's log file, the debugger and the console as the ERR_ flags say */
 void err_Write(char *text, unsigned int flags, int channel) {
   char path[260];
   DWORD n;
@@ -77,7 +88,7 @@ void err_Write(char *text, unsigned int flags, int channel) {
   int i;
 
   if (flags & ERR_LOG) {
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < ERR_NCHANNELS; i++) {
       if (channel == err_Channels[i]) {
         sprintf(path, "%s\\%s", err_Dir, err_Names[i]);
         f = fopen(path, "at");
@@ -86,7 +97,7 @@ void err_Write(char *text, unsigned int flags, int channel) {
         break;
       }
     }
-    sprintf(path, "%s\\%s", err_Dir, "_error.log");
+    sprintf(path, "%s\\%s", err_Dir, ERR_DEFAULT_LOG);
     f = fopen(path, "at");
     if (f) {
     write:

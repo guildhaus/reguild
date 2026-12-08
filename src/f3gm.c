@@ -2879,7 +2879,7 @@ AIBLD *gm_CharacterHome(AICHAR *c, int *out2, int *out3) {
   }
   return 0;
 }
-/* 0x4fddb0, creates a character: flags bit 0 = gm_CreateRandomChild(age), else gm_CreateCharacter(type, -1, -1, age, 0, job, title, 2); bit 1 (random child only): sets its jobId / title; bit 2: places it on the stage of the building bld at its gm_HomeObject. Returns the character or 0 */
+/* 0x4fddb0, server:0x10013f80, creates a character: flags bit 0 = gm_CreateRandomChild(age), else gm_CreateCharacter(type, -1, -1, age, 0, job, title, 2); bit 1 (random child only): sets its jobId / title; bit 2: places it on the stage of the building bld at its gm_HomeObject. Returns the character or 0 */
 
 AICHAR *gm_SpawnCharacter(unsigned char flags, int type, int age,
                           unsigned char job, unsigned char title, AIBLD *bld) {

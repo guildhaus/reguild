@@ -254,7 +254,7 @@ void _tr_init(s) deflate_state *s;
 /* ===========================================================================
  * Initialize the various 'constant' tables.
  */
-/* unlinked: empty (STDC, no GEN_TREES_H); LINK folds it (/OPT:ICF) into ai_MsgNoOp, 0x4b70f0, where the
+/* server:0x100069a0, the server keeps it (its call in _tr_init points here); in the exe unlinked: empty (STDC, no GEN_TREES_H); LINK folds it (/OPT:ICF) into ai_MsgNoOp, 0x4b70f0, where the
    original's call in _tr_init points. local as in zlib: LINK 6 folds a static COMDAT only with static ones (rmsg's
    ai_MsgNoOp and f3init's two empty calls are static too); defined below _tr_init, which VC6 would otherwise compile
    without the call to the empty body */

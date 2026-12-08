@@ -221,7 +221,7 @@ int ahm_SendAddPlace(AICHAR *c, int id) {
   m.value.i = g->w[2];
   return cm_SendCommand(&m);
 }
-/* 0x4ecb30, puts the order m (+8 the id, +0x10 the value) into the first free place of the record rec (6 pairs at +0xc) of the object o (+0x5d the list); 0 when all are in use */
+/* 0x4ecb30, server:0x1000b540, puts the order m (+8 the id, +0x10 the value) into the first free place of the record rec (6 pairs at +0xc) of the object o (+0x5d the list); 0 when all are in use */
 
 int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   AIBLD *obj = o;

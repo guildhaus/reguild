@@ -1252,7 +1252,7 @@ int gm_FreeList(AIOBJ **list) {
   }
   return 0;
 }
-/* 0x500190, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure */
+/* 0x500190, server:0x10014fe0, creates an object instance of the prototype proto with the amount n in the list of the holder id (a building, an object or a character, gm_FindById): takes a free record (gm_FindFreeObject) and appends it to the holder's list (AIBLD.objList, AIOBJ.list or the character's list at +0x178), fills it (the prototype, a new object id ai_NextObjectId, the holder id, the holder's own id, the amount, fill 100) and counts it (f3gm_ObjectCount); a few prototypes get their own start values (0xb8, 300, 0x12d, 0x15e / 0x160, 0x174 / 0x176, 0x24b / 0x256 / 0x266), the goods kinds 0x17 / 0x20 / 0x25 clear +0x1c, and the three carts 0x134 / 0x135 / 0x136 get the id of their building, a load object (prototype 0x1dd), a model (a cart man or the horse, ch_Create at the building's "dummy_TRANSPORTER") pulling the cart object ob_KARREN_klein / _mittel / _GROSS (textured by the owner character's v054). Returns the instance, 0 on failure */
 AIOBJ *gm_CreateObject(int id, int proto, int n) {
   AIBLD *b;
   AIOBJ *o;
@@ -1828,7 +1828,7 @@ AIBLD *gm_FindFreeBuilding(void) {
     return 0;
   return b;
 }
-/* 0x5012e0, frees the building b: a player's building (its owner a character of kind 6) frees its production setting (ai_FreeProdSetting); by type, 0x1e frees its plant records, 0x48 .. 0x4a its graveyard record, 0x4b .. 0x4d its heap block; every character living or working in it loses it, its object list is freed and the type set to 0 (free). Returns 0, -1 for no building, -2 for one already free */
+/* 0x5012e0, server:0x100159c0, frees the building b: a player's building (its owner a character of kind 6) frees its production setting (ai_FreeProdSetting); by type, 0x1e frees its plant records, 0x48 .. 0x4a its graveyard record, 0x4b .. 0x4d its heap block; every character living or working in it loses it, its object list is freed and the type set to 0 (free). Returns 0, -1 for no building, -2 for one already free */
 
 int gm_FreeBuilding(AIBLD *b) {
   int i;
@@ -1911,7 +1911,7 @@ void gm_SetCapacities(AIBLD *b) {
     o->cap[0] = k->roomCapOnly;
 }
 
-/* 0x501580, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
+/* 0x501580, server:0x10015c30, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
 AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   AIBLD *b;
   AIBTYPE *base;
@@ -4513,7 +4513,7 @@ char gm_RandomAge(unsigned char n) {
   n += r;
   return n;
 }
-/* 0x505df0, the character in use whose netId is id, 0 when none */
+/* 0x505df0, server:0x10016bb0, the character in use whose netId is id, 0 when none */
 
 struct AICHAR *gm_FindChar(int id) {
   int i;
@@ -4724,7 +4724,7 @@ int gm_HasAdultRelative(AICHAR *c, int *n) {
     *n = cnt;
   return r;
 }
-/* 0x5064d0, the character a (netId) takes over the character b: a's buildings of class 2 go to the player's
+/* 0x5064d0, server:0x10016c40, the character a (netId) takes over the character b: a's buildings of class 2 go to the player's
    character, a's events are rechecked and ended (he_RecheckPersonEvents, he_EndPersonEvents for both) and its offices are given up; a's slot gets
    b's record under a's id, netId, kind, level and home (the title kept when b's title group has room, else a's; the
    head name and picture copied from a when the sex is the same, else looked up for b's sex and title), b's slot
@@ -5189,7 +5189,7 @@ int sprintf(char *buf, const char *fmt, ...); /* 0x5de652 */
 
 extern JOBTALENTS gm_TitleTalents[0x24]; /* 0x61a8c8 */
 
-/* 0x507690, creates a character of the kind type in the first free slot (id 0xffff; with none, the first of kind 0xf
+/* 0x507690, server:0x10016f60, creates a character of the kind type in the first free slot (id 0xffff; with none, the first of kind 0xf
    is reused) and returns its slot, 0xffff when there is none (or no player number is left for a player kind 5 / 6 /
    7). The record is cleared and gets its id, netId (ai_NextObjectId), kind, job a6, title a7, age a4, health 100,
    level 1 (2 for the kinds 3 / 0x10 / 0x13). Kind 0x10 takes a free avatar record (gv_AllocAvatar: names, skills,
@@ -5649,7 +5649,7 @@ float gm_JobWage(AICHAR *c, int k, int a, int b) {
     f = (1.0 - (2 - ai_Difficulty) * 0.25) * f;
   return f;
 }
-/* 0x5087f0, the price of n pieces of the goods item: cached in the prototype (price, the price / 32 of 100 pieces;
+/* 0x5087f0, server:0x10017d80, the price of n pieces of the goods item: cached in the prototype (price, the price / 32 of 100 pieces;
    x 1.5 for the class 3). Else computed and cached: the base value (4.0 without a building type that makes it, else
    the two values of its type record +0x233, as gm_ObjectValue) times half its production time per unit
    (workTime / batch); the goods of type 0x17 return that x 2.2 uncached; else the prices of the goods it is made of

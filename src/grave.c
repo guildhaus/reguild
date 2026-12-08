@@ -344,7 +344,7 @@ GVGRAVE *gv_RandomGrave(AIBLD *bld) {
   }
   return 0;
 }
-/* 0x4ef9c0, buries up to n new dead persons in the free entries of the smallest graves (list 0, gv_EntryIsFree) of the
+/* 0x4ef9c0, server:0x1000f660, buries up to n new dead persons in the free entries of the smallest graves (list 0, gv_EntryIsFree) of the
    graveyard building o (kind 0x1d, level 1 .. 3): each grave gets a new object id, random traits, values and year, a random
    family and first name by sex and an icon from its gm_NameRecord; returns how many were buried (0 for no graveyard) */
 
@@ -722,7 +722,7 @@ int gv_OrderReserveGrave(AICHAR *c, AIBLD *o, int size, short years,
   }
   return -1;
 }
-/* 0x4f0490, graveyard order type 1 (GVORDER m, sent by gv_OrderReserveGrave): reserves the first free entry of the size
+/* 0x4f0490, server:0x1000ff90, graveyard order type 1 (GVORDER m, sent by gv_OrderReserveGrave): reserves the first free entry of the size
    m->size of the graveyard building m->bld for the living character m->chr: the entry gets the character's netId and w050,
    runs until ai_Time_rec.year + m->years, its graves are freed; with a price the buyer pays it (gm_AddNegative), the owner gets
    the size's share of it (gv_SaleShares, gm_AddObjekt) and an owner that is a player character (kind 6) other than the
@@ -1045,7 +1045,7 @@ int gv_OrderMoveGrave(AICHAR *c, int to, AIBLD *o, int from, int entry,
   m.price = price;
   return cm_SendGraveMove(&m);
 }
-/* 0x4f0ed0, runs a grave move (GVMOVE m, message 0x61, sent by gv_OrderMoveGrave): the entry m->entry of the size m->from
+/* 0x4f0ed0, server:0x10010710, runs a grave move (GVMOVE m, message 0x61, sent by gv_OrderMoveGrave): the entry m->entry of the size m->from
    of the graveyard building m->bld, held by the character m->chr (GVENTRY.w08 == AICHAR.w050), moves to the first free
    entry of the size m->to (gv_FindEntry, gv_EntryIsFree): its dead (GVGRAVE records in use) are packed into the free
    records of the new entry and cleared at the old one; the holder goes over, the new lease runs to ai_Time_rec.year + 10.
@@ -1142,7 +1142,7 @@ int gv_OrderRaiseDead(AIBLD *o, int size, int entry, int grave, int kind) {
   }
   return -1;
 }
-/* 0x4f1200, runs a raising of a dead person (GVRAISE m, message 0x62, sent by gv_OrderRaiseDead): the dead GVGRAVE m->grave
+/* 0x4f1200, server:0x100109b0, runs a raising of a dead person (GVRAISE m, message 0x62, sent by gv_OrderRaiseDead): the dead GVGRAVE m->grave
    of the entry m->entry of the size m->size of the graveyard building m->bld becomes a living character of kind 0x14 in
    the first free ai_Chars slot (or one of kind 0xf, as ahm_CreateAlchemist): the building is its home, its title m->kind,
    its skills half the grave's traits, its names and sex the grave's, f014 = 1000 / (random * 4 + 8), its relations to

@@ -78,9 +78,9 @@ float util_RandomF2(void) {
 
   return x * x;
 }
-/* 0x42ec80, seeds the C runtime random generator with the current time (timeGetTime, ms) */
+/* 0x42ec80, server:0x100086b0, seeds the C runtime random generator with the current time (timeGetTime, ms) */
 
 void util_Randomize(void) { srand(timeGetTime()); }
-/* 0x42ec90, seeds the C run-time random generator */
+/* 0x42ec90, server:0x100086c0, seeds the C run-time random generator */
 
 void util_Seed(unsigned int seed) { srand(seed); }

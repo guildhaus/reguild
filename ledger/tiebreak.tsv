@@ -4664,6 +4664,7 @@ exe	0x005dd090	ai_NormalizeEffectScale	unk_5d33b0	f4fb3ee3506f24fa	no	draft	cont
 exe	0x005dd100	ai_SolveCannonAim	shot	8930e184118329bb	no	draft	sweep control=shape best=shape by the build's declarations; codegens=1 compiled=127	696159226777dbd9
 exe	0x005de460	MSS_auto_cleanup	mss32lib	c42d3dca4fab99e2	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
 exe	0x005de470	mss_AutoCleanupExit	mss32lib	47db3aa67c7b30ae	no	byte	control=byte p1=byte p2=byte p3=byte p4=byte	
+server	0x10002620	err_Write	err	d7e93be84a28242b	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	14445a58257fd08d
 server	0x10009590	srv_Start	server_main	7d1ea3ab1e941a14	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
 server	0x10009840	srv_Accept	server_main	f44fedf41a176655	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
 server	0x10009ac0	srv_RecvPacket	server_main	dbb69876a7c2d892	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9

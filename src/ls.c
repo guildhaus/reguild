@@ -1302,7 +1302,7 @@ close:
   vfs_fclose(h);
   return 0;
 }
-/* 0x51cee0, reads the header of a save game into h (an LSHDR), each field from the version it came in
+/* 0x51cee0, server:0x100111a0, reads the header of a save game into h (an LSHDR), each field from the version it came in
    with (the version itself goes to ls_Version); the 160 x 120 screen shot (24 bit, 0xe100 bytes) is converted
    into ai_ScrImage_arr. Returns 1, 0 when a read fails or the version is below 0x10025 */
 
@@ -1588,7 +1588,7 @@ int ls_ReadPlayerRecords(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x51de70, reads the characters (the counterpart of the header writer 0x5194c0 and the character writer 0x51a4b0): ai_PlayerId, ai_CharCount, the two judge pointers ai_JudgeCatholic / ai_JudgeProtestant and the eight slots of ai_KindBChars (from 0x10016), then ai_CharCount records of the 0x21c bytes of ai_Chars (the id word first, it picks the record): each field from its version (the reference fields +0x54 / +0x18c get their base 0x59a / 0x639 added, +0x174 is 2 instead of 4 below 0x10020), some fields with their defaults for older versions (+0x20c = -1 and +0x190 = 4 below 0x1003e, +0x1cc = 0 below 0x10049); the last chunk +0x210 .. +0x218 from 0x10036. Returns 1, 0 when a read fails. */
+/* 0x51de70, server:0x10011f40, reads the characters (the counterpart of the header writer 0x5194c0 and the character writer 0x51a4b0): ai_PlayerId, ai_CharCount, the two judge pointers ai_JudgeCatholic / ai_JudgeProtestant and the eight slots of ai_KindBChars (from 0x10016), then ai_CharCount records of the 0x21c bytes of ai_Chars (the id word first, it picks the record): each field from its version (the reference fields +0x54 / +0x18c get their base 0x59a / 0x639 added, +0x174 is 2 instead of 4 below 0x10020), some fields with their defaults for older versions (+0x20c = -1 and +0x190 = 4 below 0x1003e, +0x1cc = 0 below 0x10049); the last chunk +0x210 .. +0x218 from 0x10036. Returns 1, 0 when a read fails. */
 
 int ls_ReadCharacters(VFSFILE *f) {
   int cnt;
@@ -1950,7 +1950,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   } while (i < CH_QUEUE);
   return 1;
 }
-/* 0x51f080, reads what ls_WritePlayerSlots writes: the record count of the stock blocks (from version 0x10048, else
+/* 0x51f080, server:0x10012810, reads what ls_WritePlayerSlots writes: the record count of the stock blocks (from version 0x10048, else
    0x3e), the five blocks of gm_StockBlocks_abu7 (four header words, then that many goods records with the fields +0 (2
    bytes), +4, +8, +0xc, +0x20, +0x24, +0x30, +0x34, +0x38, +0x3c (2 bytes), +0x2c), then the four player slots of
    ai_PlayerSlotsArr field by field (the map offset +0x2ec from version 0x10037). Finally the town text of the first
@@ -2512,7 +2512,7 @@ int ls_SendGame(char *name) {
   vfs_fclose(fh);
   return 1;
 }
-/* 0x520b80, takes the save game that arrived over the network: waits (pumping messages and the network) until
+/* 0x520b80, server:0x10012f20, takes the save game that arrived over the network: waits (pumping messages and the network) until
    cm_LoadBuf holds all cm_dwLoadSize bytes, opens it as a memory file, reads its header and, only for a network start
    (header flag bit 1) of a version up to 0x1005a, the globals as ls_LoadGame does (the id counters, the clock and
    its copy ai_TimeCopyRec, the own player and its character, the counters, the update block, the party / crime ids

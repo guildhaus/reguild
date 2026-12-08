@@ -2418,12 +2418,12 @@ int cm_CheckOwnership(G17MSG *m) {
     return 0;
   return 1;
 }
-/* 0x4c6780, check of message 0x44 (office application): 1 when amt_CheckApplication accepts it */
+/* 0x4c6780, server:0x1000c210, check of message 0x44 (office application): 1 when amt_CheckApplication accepts it */
 
 int cm_CheckApplication(G17MSG *m) {
   return amt_CheckApplication(&m->app) == 0;
 }
-/* 0x4c67a0, check of message 0x45 (office record): 1 when amt_CheckOfficeMessage accepts it */
+/* 0x4c67a0, server:0x1000c230, check of message 0x45 (office record): 1 when amt_CheckOfficeMessage accepts it */
 
 int cm_CheckOfficeMessage(G17MSG *m) {
   return amt_CheckOfficeMessage(&m->office) == 0;
@@ -2528,7 +2528,7 @@ int cm_ExNothing(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c6a50, the handler of message type 1 (the mark cm_CheckGroup puts on a group whose checks all passed):
+/* 0x4c6a50, server:0x1000c500, the handler of message type 1 (the mark cm_CheckGroup puts on a group whose checks all passed):
    nothing to do, s->state = 1 */
 
 int cm_ExGroupPassed(G17MSG *m, G17STAT *s) {
@@ -2563,7 +2563,7 @@ int cm_ExLoadBlock(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c6b20, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
+/* 0x4c6b20, server:0x1000c510, handler of type 10: creates the building the message names (its kind, owner, flags and 0x30-byte
    block), the owner character resolved by id */
 
 int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
@@ -2598,7 +2598,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6bf0, handler of type 0xb: creates the character of the message (gm_CreateCharacter) in the building bldId,
+/* 0x4c6bf0, server:0x1000c5f0, handler of type 0xb: creates the character of the message (gm_CreateCharacter) in the building bldId,
    the random generator seeded with its seed; the new character is cm_LastCharId and s's value */
 
 int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
@@ -2630,7 +2630,7 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6cd0, handler of type 0xc: creates a named character (gm_CreateCharacter, type 6 with s, else 7) with its first
+/* 0x4c6cd0, server:0x1000c6d0, handler of type 0xc: creates a named character (gm_CreateCharacter, type 6 with s, else 7) with its first
    and family name; a player character's record and its relatives[1] get the family name too. The generator is
    seeded with the message's dword at 0x12 (inside age / job / ref54), not with its seed: as the original does */
 
@@ -2703,7 +2703,7 @@ int cm_ExTakeOverCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c6ec0, handler of type 0xe: removes what the message's object id names (its building freed, its character
+/* 0x4c6ec0, server:0x1000c830, handler of type 0xe: removes what the message's object id names (its building freed, its character
    killed) */
 
 int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
@@ -2726,7 +2726,7 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c6f60, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
+/* 0x4c6f60, server:0x1000c8d0, handler of type 0xf: takes the amount of the player's money good from the to holder (the payer
    cm_CheckMoveGoods checks) and adds it to the from holder, -1: none */
 
 int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
@@ -2750,7 +2750,7 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7010, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
+/* 0x4c7010, server:0x1000c980, handler of type 0x10: as cm_ExMoveGoods (takes the player's money good from the to holder and adds
    it to the from holder) but unchecked: gm_AddNegative / gm_AddObjekt, no failure */
 
 int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
@@ -2772,7 +2772,7 @@ int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c70b0, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
+/* 0x4c70b0, server:0x1000ca10, handler of type 0x11, "cm_ExSellObjekt": moves count of the goods item from the seller (a building's,
    an object's or a character's list, gm_FindById) to the buyer; with a price, the buyer pays count * price in the
    money good of the player slot to the seller (gm_TakeObjekt / gm_AddObjekt) and both book it. A store (an object of
    kind 0x2a / 0x116) of the own player character gives the status text of its building and a sound */
@@ -2995,7 +2995,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c78c0, handler of type 0x12: the workshop object y (kind 0x2a / 0x116, its building's owner r) makes up to
+/* 0x4c78c0, server:0x1000d1b0, handler of type 0x12: the workshop object y (kind 0x2a / 0x116, its building's owner r) makes up to
    m->make.runs runs of the item: as many as each input (AIGOOD.in, AIGOOD.need of it per run) in y's list and the
    room for the output allow (state kind 8: none); the inputs leave y's list (an emptied one is removed) and are
    booked as used (GMSTOCK.daily[1]), the output joins it (a new object: kind 6 of the state when that fails; one
@@ -4131,7 +4131,7 @@ int cm_ExSetPlant(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c9740, message 0x2d: creates the church's sermon object (kind 0x1b5) in the building owner (data[4], resolved
+/* 0x4c9740, server:0x1000e200, message 0x2d: creates the church's sermon object (kind 0x1b5) in the building owner (data[4], resolved
    by cm_ResolveId), copies the sermon settings (data[8], AISERMON) into it and sets it 0x40 percent full */
 
 int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
@@ -4945,7 +4945,7 @@ int cm_ExHandOverCrimes(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cb250, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
+/* 0x4cb250, server:0x1000e5b0, handler of message 0x3d (cm_SendMessage3d): hires a character for the building bldId: the applicant charId
    (a new one of the kind, title and job when it has none or already works), placed in its home's (homeId, else the
    applicant's own) or the building's main room; a worker of the titles 1 / 2 / 0xf / 0x10 / 0x13 / 0x14 gets the
    item 0x154 when it holds no weapon, the others drop the weapon they hold; it works in the building from now,
@@ -5615,7 +5615,7 @@ int cm_ExDamage(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cc390, handler of message 0x53 for a tavern's dark corner (the execute side of cm_CheckDarkCorner): 'cler'
+/* 0x4cc390, server:0x1000ea30, handler of message 0x53 for a tavern's dark corner (the execute side of cm_CheckDarkCorner): 'cler'
    resets the three evidence offers and the year of the corner's kind 0x12c object in building m->script.bldId,
    'buy ' clears the offer m->script.offer (and tells the owner, ai_ShowPurchaseNews); s->state is 1 when done,
    2 (refused) when the command is, and 1 is returned then */
@@ -5984,7 +5984,7 @@ int cm_ExOfficeSwap(G17MSG *m, G17STAT *s) {
     return 0;
   return 1;
 }
-/* 0x4ccc20, handler of message 0x5d: adds data[8] to the skill data[4] (0 .. 4, AICHAR.skills) of the character
+/* 0x4ccc20, server:0x1000eec0, handler of message 0x5d: adds data[8] to the skill data[4] (0 .. 4, AICHAR.skills) of the character
    data[0], clamped to 0 .. 252. s->state is 2 (refused) for an unknown character or skill (returns 1), else 1 */
 
 int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
@@ -6013,7 +6013,7 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   return 0;
 }
 
-/* 0x4ccce0, handler of message 0x5e, the spy report m->spy (a HESPYREPORT, sent by cm_SendSpyReport) on the building
+/* 0x4ccce0, server:0x1000ef70, handler of message 0x5e, the spy report m->spy (a HESPYREPORT, sent by cm_SendSpyReport) on the building
    m->spy.bldId: stores it in the report object 0xca of that building (a new one when it has none yet, m->spy.objId
    being the server's ai_NextObjectId), the building it reports on being m->spy.rep.bld; s->state 2, then 1; returns 1
    when either building is missing, else 0 */
