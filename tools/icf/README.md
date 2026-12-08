@@ -9,9 +9,10 @@ function can move a survivor. notes/vc6-data.md ("Whole-exe: ICF survivors (s18)
 | file | what |
 |---|---|
 | `icfsim.py` | the model: the array from build/link/<target>/link.rsp + link.log, the groups, each predicted survivor against the wanted one (`same` / `differs` / `new`); `--dump FILE` writes the array for icfs.c, `--save FILE` a reference of the groups and survivors |
-| `server_survivors.json` | the server image's survivors, the reference `icfsim.py --target server` compares with: `icfsim.py --target server --save tools/icf/server_survivors.json` at commit 75c84a92, where every function and the code around each survivor are the image's. The exe's wanted survivors come from ledger/grades.tsv (the folded copies have no address) |
-| `icfs.c` | the same sort in C for searches over a dumped array: `base`, `rand`, `ins1` (one inserted COMDAT), `ins2` (two), `mod2` / `modk` / `scan1` (other keys of named functions); modes in its head comment |
+| `server_survivors.json` | the server image's survivors, the reference `icfsim.py --target server` compares with: `icfsim.py --target server --save tools/icf/server_survivors.json` at commit 75c84a92, group 2 (cm's 38 `return 0` handlers) corrected later from `_cm_ExUpdateSmoke` to `_cm_ExDecisionValue`: the ledger has cm_ExDecisionValue at 0x1000e7e0, and the image's 16-byte `xor eax,eax; ret` lies there, after cm_ExApplication and cm_ExOfficeMessage (a link with ExUpdateSmoke surviving puts it before them: 0x46 .text bytes and 135 cm_Handlers pointers differ). The exe's wanted survivors come from ledger/grades.tsv (the folded copies have no address) |
+| `icfs.c` | the same sort in C for searches over a dumped array: `base`, `rand`, `ins1` (one inserted COMDAT), `ins2` (two), `mod2` / `modk` / `scan1` (other keys of named functions), `anneal` (simulated annealing over the keys and places of named removed functions, a DIR32 pool's sum kept); modes in its head comment |
 | `build.py` | builds icfs.c with the toolchain's VC6 CL into build/icf/icfs.exe |
+| `minfn.py` | writes the server's 12 minimal removed functions of the .reloc gap (`*GoodBldSum`, one per trimmed file: N reads of gm_GoodBld, key (16 * ceil(8 N / 16), N)) with the counts and places an `icfs anneal` fit gave; `--show` prints the sources' counts and places as the command line that writes them |
 | `comdatkey.py` | the ICF key (raw size, relocations) of each COMDAT of a C file compiled as the target's units are: sizes a candidate body for a key icfs found |
 
 A server session:
@@ -23,6 +24,18 @@ A server session:
     build/icf/icfs.exe build/icf/server.txt scan1 -4 4 -2 2 srv_NetShares gm_SrvCountKinds gm_QueryReset
     build/icf/icfs.exe build/icf/server.txt ins1 256 0 1             # one more removed function: where, which key
     uv run python tools/icf/comdatkey.py --target server candidate.c
+
+The final fit (anneal over the 12 GoodBldSum functions, sum of reads 474, places within their files):
+
+    build/icf/icfs.exe build/icf/server.txt anneal tools/icf/server_anneal.spec 3000000 52 300 1 1   # on dc4e04a5's array
+    uv run python tools/icf/minfn.py ai=147 cmfight=101@cm_CharWeaponAny f3gmt=51 f3gm=32 ahm=25 gs=24 ls=25 cm=22 \
+        amt=19 hmt=18 gv=2 grave=8                              # the committed fit: server.dll byte-identical
+
+server_anneal.spec (format in the head of the anneal code in icfs.c): `cost 10`, `cmax 0`, `pmax 0` and one line
+`NAME pool move` per GoodBldSum function; seed 52 on the array of dc4e04a5 prints the committed fit as its last `hit`. `cost W` charges W per read moved and 8 W per new place, so among the 7/7 fits the search
+keeps the nearest to the proportional shares; `cmax` / `pmax` allow REL32 calls / pad units (16 bytes of
+non-relocating code), which minfn.py does not write. Without places (`pool` alone) or without moving reads (`fix
+move`) our runs stopped at 6/7: group 2's survivor needed both.
 
 The server has 7 fold groups (cm's four handler groups, LIBCMT's init_collate / init_dummy, strncnt of a_map /
 a_cmp, fix_grouping of initmon / initnum). An earlier scratch model also folded tr_static_init (static, trees)

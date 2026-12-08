@@ -7,7 +7,7 @@
   ]
  },
  {
-  "survivor": "_cm_ExUpdateSmoke",
+  "survivor": "_cm_ExDecisionValue",
   "members": [
    "_cm_CheckNothing",
    "_cm_ExAddPartyMember",

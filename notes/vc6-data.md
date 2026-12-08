@@ -1607,3 +1607,26 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   to it. Report: decompanion improvement-reports/import-defs-decorated-long.md.
 - **State at s30's end**: the whole file 0 differing bytes (headers 0, .text 0, .rdata 0, .data 0, .rsrc 0); Rich
   15/15, order yes; IAT 212/212; gate=ok, functions below byte 0, survivor_differs=0, commons gaps 0.
+
+### Whole-server: the /OPT:ICF fit (server.dll byte-identical)
+
+- **Result**: the linked server.dll is the original file byte for byte (`cmp` silent; dc4e04a5: 1701 differing
+  bytes, all from /OPT:ICF survivors). Header the image's, Rich 9/9 differ=0, IAT 101/101, .reloc estimate 0xef34
+  (raw 0xf000), every section 0, 314/314 functions byte, the exe byte-identical, gate=ok for both targets.
+- **How**: the knobs are the 12 minimal removed `*GoodBldSum` functions of the .reloc gap (one per trimmed file,
+  N reads of gm_GoodBld = N DIR32, key (16 * ceil(8 N / 16), N), sum 474 fixed by the estimate). `icfs anneal`
+  (tools/icf/icfs.c, spec tools/icf/server_anneal.spec) moves reads between them and their places within their
+  files; tools/icf/minfn.py writes the result:
+  `ai=147 cmfight=101@cm_CharWeaponAny f3gmt=51 f3gm=32 ahm=25 gs=24 ls=25 cm=22 amt=19 hmt=18 gv=2 grave=8`
+  (dc4e04a5's proportional shares: cmfight at its file's end, f3gmt 48, f3gm 25, ls 23, cm 21, gv 16, grave 7).
+- **The reference was wrong for group 2**: server_survivors.json named cm_ExUpdateSmoke as the survivor of cm's 38
+  `return 0` handlers (key 16,0); the image's survivor is cm_ExDecisionValue (ledger 0x1000e7e0; the 16-byte
+  `xor eax,eax; ret` lies after cm_ExApplication / cm_ExOfficeMessage). A first fit for the old reference matched
+  the model 7/7 but left 205 bytes (.text 0x46 at 0x1000e7a0, 135 cm_Handlers pointers): with the reference
+  corrected, the next fit is the image.
+- **Why group 2 is hard**: its key (16,0) is next to the smallest of the array (only LIBCMT's 3,0 / 8,0 / 13,1
+  sort below it), so the 52 elements of the (16,0) run sit in the low part of nearly every partition and their
+  relative order is the product of the swaps of every recursion level. A knob changes it mainly when its key falls
+  among those partitions or its place shifts the cm handlers' range (array 296 .. 413): the best 7/7 fits all have gv's
+  function at (16,2) (2 reads), right above the run, and cmfight's function moved forward in its file (the object before cm). Reads
+  alone, or places and pads alone (no read moved), stopped at 6/7 in our runs (groups 1 / 2 / 5 trade).

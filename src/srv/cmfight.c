@@ -108,6 +108,37 @@ AIWEAPON *ai_FindWeaponRecord(int id) {
   return 0;
 }
 
+extern int gm_GoodBld[732]; /* f3gm's */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds, spread over the files about in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 101). The count and the place are the /OPT:ICF fit's: keys and places that keep
+   the image's fold survivors (tools/icf/minfn.py, icfs anneal). What the code did is unknown: name, body and
+   place are ours, the minimum the evidence asks for (101 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int cm_FightGoodBldSum(void) {
+  return gm_GoodBld[147] + gm_GoodBld[148] + gm_GoodBld[149] + gm_GoodBld[150] + gm_GoodBld[151] +
+         gm_GoodBld[152] + gm_GoodBld[153] + gm_GoodBld[154] + gm_GoodBld[155] + gm_GoodBld[156] +
+         gm_GoodBld[157] + gm_GoodBld[158] + gm_GoodBld[159] + gm_GoodBld[160] + gm_GoodBld[161] +
+         gm_GoodBld[162] + gm_GoodBld[163] + gm_GoodBld[164] + gm_GoodBld[165] + gm_GoodBld[166] +
+         gm_GoodBld[167] + gm_GoodBld[168] + gm_GoodBld[169] + gm_GoodBld[170] + gm_GoodBld[171] +
+         gm_GoodBld[172] + gm_GoodBld[173] + gm_GoodBld[174] + gm_GoodBld[175] + gm_GoodBld[176] +
+         gm_GoodBld[177] + gm_GoodBld[178] + gm_GoodBld[179] + gm_GoodBld[180] + gm_GoodBld[181] +
+         gm_GoodBld[182] + gm_GoodBld[183] + gm_GoodBld[184] + gm_GoodBld[185] + gm_GoodBld[186] +
+         gm_GoodBld[187] + gm_GoodBld[188] + gm_GoodBld[189] + gm_GoodBld[190] + gm_GoodBld[191] +
+         gm_GoodBld[192] + gm_GoodBld[193] + gm_GoodBld[194] + gm_GoodBld[195] + gm_GoodBld[196] +
+         gm_GoodBld[197] + gm_GoodBld[198] + gm_GoodBld[199] + gm_GoodBld[200] + gm_GoodBld[201] +
+         gm_GoodBld[202] + gm_GoodBld[203] + gm_GoodBld[204] + gm_GoodBld[205] + gm_GoodBld[206] +
+         gm_GoodBld[207] + gm_GoodBld[208] + gm_GoodBld[209] + gm_GoodBld[210] + gm_GoodBld[211] +
+         gm_GoodBld[212] + gm_GoodBld[213] + gm_GoodBld[214] + gm_GoodBld[215] + gm_GoodBld[216] +
+         gm_GoodBld[217] + gm_GoodBld[218] + gm_GoodBld[219] + gm_GoodBld[220] + gm_GoodBld[221] +
+         gm_GoodBld[222] + gm_GoodBld[223] + gm_GoodBld[224] + gm_GoodBld[225] + gm_GoodBld[226] +
+         gm_GoodBld[227] + gm_GoodBld[228] + gm_GoodBld[229] + gm_GoodBld[230] + gm_GoodBld[231] +
+         gm_GoodBld[232] + gm_GoodBld[233] + gm_GoodBld[234] + gm_GoodBld[235] + gm_GoodBld[236] +
+         gm_GoodBld[237] + gm_GoodBld[238] + gm_GoodBld[239] + gm_GoodBld[240] + gm_GoodBld[241] +
+         gm_GoodBld[242] + gm_GoodBld[243] + gm_GoodBld[244] + gm_GoodBld[245] + gm_GoodBld[246] + gm_GoodBld[247];
+}
+
 /* removed by /OPT:REF, reinstated from src/cmfight.c (the exe's 0x4cda00): the first weapon record (ai_FindWeaponRecord) of the kind 5 items of the character c's inventory */
 
 AIWEAPON *cm_CharWeaponAny(AICHAR *c) {
@@ -234,32 +265,3 @@ int cm_FightRole(AIBLD *b) {
   return t->kind == 4 ? 2 : 0;
 }
 
-extern int gm_GoodBld[732]; /* f3gm's */
-
-/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
-   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
-   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
-   server's copies lack (this file: 101). What the code did is unknown: name and body are ours, the minimum the
-   evidence asks for (101 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
-int cm_FightGoodBldSum(void) {
-  return gm_GoodBld[150] + gm_GoodBld[151] + gm_GoodBld[152] + gm_GoodBld[153] + gm_GoodBld[154] +
-         gm_GoodBld[155] + gm_GoodBld[156] + gm_GoodBld[157] + gm_GoodBld[158] + gm_GoodBld[159] +
-         gm_GoodBld[160] + gm_GoodBld[161] + gm_GoodBld[162] + gm_GoodBld[163] + gm_GoodBld[164] +
-         gm_GoodBld[165] + gm_GoodBld[166] + gm_GoodBld[167] + gm_GoodBld[168] + gm_GoodBld[169] +
-         gm_GoodBld[170] + gm_GoodBld[171] + gm_GoodBld[172] + gm_GoodBld[173] + gm_GoodBld[174] +
-         gm_GoodBld[175] + gm_GoodBld[176] + gm_GoodBld[177] + gm_GoodBld[178] + gm_GoodBld[179] +
-         gm_GoodBld[180] + gm_GoodBld[181] + gm_GoodBld[182] + gm_GoodBld[183] + gm_GoodBld[184] +
-         gm_GoodBld[185] + gm_GoodBld[186] + gm_GoodBld[187] + gm_GoodBld[188] + gm_GoodBld[189] +
-         gm_GoodBld[190] + gm_GoodBld[191] + gm_GoodBld[192] + gm_GoodBld[193] + gm_GoodBld[194] +
-         gm_GoodBld[195] + gm_GoodBld[196] + gm_GoodBld[197] + gm_GoodBld[198] + gm_GoodBld[199] +
-         gm_GoodBld[200] + gm_GoodBld[201] + gm_GoodBld[202] + gm_GoodBld[203] + gm_GoodBld[204] +
-         gm_GoodBld[205] + gm_GoodBld[206] + gm_GoodBld[207] + gm_GoodBld[208] + gm_GoodBld[209] +
-         gm_GoodBld[210] + gm_GoodBld[211] + gm_GoodBld[212] + gm_GoodBld[213] + gm_GoodBld[214] +
-         gm_GoodBld[215] + gm_GoodBld[216] + gm_GoodBld[217] + gm_GoodBld[218] + gm_GoodBld[219] +
-         gm_GoodBld[220] + gm_GoodBld[221] + gm_GoodBld[222] + gm_GoodBld[223] + gm_GoodBld[224] +
-         gm_GoodBld[225] + gm_GoodBld[226] + gm_GoodBld[227] + gm_GoodBld[228] + gm_GoodBld[229] +
-         gm_GoodBld[230] + gm_GoodBld[231] + gm_GoodBld[232] + gm_GoodBld[233] + gm_GoodBld[234] +
-         gm_GoodBld[235] + gm_GoodBld[236] + gm_GoodBld[237] + gm_GoodBld[238] + gm_GoodBld[239] +
-         gm_GoodBld[240] + gm_GoodBld[241] + gm_GoodBld[242] + gm_GoodBld[243] + gm_GoodBld[244] +
-         gm_GoodBld[245] + gm_GoodBld[246] + gm_GoodBld[247] + gm_GoodBld[248] + gm_GoodBld[249] + gm_GoodBld[250];
-}

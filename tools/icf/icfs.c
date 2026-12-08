@@ -16,17 +16,21 @@
      icfs FILE scan1 DSLO DSHI DRLO DRHI [NAME=S,R...] NAME...  every single named function with every other key
                                           in the ranges (after the NAME=S,R keys are set): the groups right after
                                           it (mask, one digit per group)
+     icfs FILE anneal SPEC N SEED T0 T1 RESTARTS   simulated annealing over the keys and places of the knob functions
+                                          SPEC names (format above anneal()): N steps per restart, temperature T0 -> T1;
+                                          prints each new best state (`hit` when every survivor is the wanted one)
 
    The sort is VC6 LIBC's qsort.c (middle pivot, CUTOFF 8, shortsort by maximum selection) on the key
    (raw size, relocation count); the first member of a fold group in sorted order survives. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #define MAXN 8192
 #define NG 64
 typedef unsigned int u32;
 static u32 K0[MAXN], KM[MAXN], K[MAXN];
-static int GRP[MAXN], WANT[MAXN], ID[MAXN], N0, NGAME, ngrp, surv[NG];
+static int GRP[MAXN], WANT[MAXN], ID[MAXN], OBJ[MAXN], N0, NGAME, ngrp, surv[NG];
 static char NAME[MAXN][64];
 
 static void vc6sort(int n) {
@@ -107,11 +111,125 @@ static int find(const char *name) {
     fprintf(stderr, "no COMDAT %s\n", name); exit(1);
 }
 
+
+/* anneal: simulated annealing over the keys and places of named knob functions (removed code whose body is ours).
+   SPEC lines:  NAME pool [move]   a DIR32 pool member: its key is (16 * ceil((8 d + 6 c) / 16) + 16 p, d + c) with
+                                   d reads of a data array (one DIR32 each, ~8 bytes each), c REL32 calls (~6 bytes
+                                   each) and p extra 16-byte units of non-relocating code; the pool's sum of d is
+                                   kept (LINK's .reloc estimate counts every DIR32 of every loaded COMDAT)
+                NAME fix [move]    a function with its DIR32 relocations fixed: key (size + 16 p, relocs + c)
+                move: the function may take any place in its object (another place in its source file)
+   The objective: 1000 per group with the wanted survivor, minus, per other group, the number of its members that
+   sort before the wanted one; with `cost W` in SPEC, minus W per unit of distance from the start (a read moved,
+   4 per call, a pad unit, 8 per new place). Moves: a few reads from one pool member to another, c +-1, p +-1, a new place. */
+#define MAXKN 64
+typedef struct { int e, pool, move, d, c, p, s0, r0, pos; } Knob;
+static Knob KN[MAXKN], KB[MAXKN], K00[MAXKN]; static int nkn, ORD[MAXN], ORDB[MAXN], CMAX = 2, PMAX = 4, WCOST = 0;
+static u32 knkey(const Knob *k) {
+    if (k->pool) return ((u32)(((8 * k->d + 6 * k->c + 15) / 16 + k->p) * 16) << 16) | (u32)(k->d + k->c);
+    return ((u32)(k->s0 + 16 * k->p) << 16) | (u32)(k->r0 + k->c);
+}
+static int score(int *nright) {
+    int i, g, sc = 0, n = 0, before[NG], seen[NG];
+    for (i = 0; i < nkn; i++) KM[KN[i].e] = knkey(&KN[i]);
+    for (i = 0; i < N0; i++) { K[i] = KM[ORD[i]]; ID[i] = ORD[i]; }
+    vc6sort(N0);
+    for (g = 0; g <= ngrp; g++) { surv[g] = -1; before[g] = 0; seen[g] = 0; }
+    for (i = 0; i < N0; i++) {
+        int e = ID[i], gg = GRP[e];
+        if (!gg) continue;
+        if (surv[gg] < 0) surv[gg] = e;
+        if (WANT[e]) seen[gg] = 1; else if (!seen[gg]) before[gg]++;
+    }
+    for (g = 1; g <= ngrp; g++) if (WANT[surv[g]]) { sc += 1000; n++; } else sc -= before[g];
+    if (nright) *nright = n;
+    if (WCOST) for (i = 0; i < nkn; i++)        /* the distance from the start: reads moved, calls, pads, places */
+        sc -= WCOST * (abs(KN[i].d - K00[i].d) + 4 * KN[i].c + abs(KN[i].p - K00[i].p) + 8 * (KN[i].pos != KN[i].e));
+    return sc;
+}
+static void place(int k, int to) {    /* move knob k's element to array place `to` (within its object) */
+    int from = KN[k].pos, i, e = KN[k].e;
+    if (to == from) return;
+    if (to > from) for (i = from; i < to; i++) ORD[i] = ORD[i + 1];
+    else for (i = from; i > to; i--) ORD[i] = ORD[i - 1];
+    ORD[to] = e;
+    for (i = 0; i < nkn; i++) { int lo = from < to ? from : to, hi = from < to ? to : from, j;
+        for (j = lo; j <= hi; j++) if (ORD[j] == KN[i].e) KN[i].pos = j; }
+}
+static void showstate(const char *tag, int sc, int nr) {
+    int i;
+    printf("%s score=%d right=%d mask=", tag, sc, nr);
+    for (i = 1; i <= ngrp; i++) putchar(surv[i] >= 0 && WANT[surv[i]] ? '1' : '0');
+    for (i = 0; i < nkn; i++) {
+        u32 k = knkey(&KN[i]); int nx = KN[i].pos + 1;
+        printf(" | %s %u,%u d=%d c=%d p=%d", NAME[KN[i].e], k >> 16, k & 0xffff, KN[i].pool ? KN[i].d : 0, KN[i].c, KN[i].p);
+        if (KN[i].move) printf(" before=%s", nx < N0 && OBJ[ORD[nx]] == OBJ[KN[i].e] ? NAME[ORD[nx]] : "END");
+    }
+    printf("\n"); fflush(stdout);
+}
+static void anneal(const char *spec, long iters, int seed, double t0, double t1, int restarts) {
+    FILE *f = fopen(spec, "r"); char nm[256], kind[32], line[512]; int i, r, best = -1000000;
+    if (!f) { fprintf(stderr, "no spec %s\n", spec); exit(1); }
+    while (fgets(line, sizeof line, f)) {
+        Knob *k = &KN[nkn]; int nf;
+        if (line[0] == '#' || sscanf(line, "%255s %31s", nm, kind) < 2) continue;
+        if (!strcmp(nm, "cmax")) { CMAX = atoi(kind); continue; }
+        if (!strcmp(nm, "pmax")) { PMAX = atoi(kind); continue; }
+        if (!strcmp(nm, "cost")) { WCOST = atoi(kind); continue; }
+        memset(k, 0, sizeof *k); k->e = find(nm); k->pool = !strcmp(kind, "pool"); k->move = strstr(line, " move") != 0;
+        k->s0 = K0[k->e] >> 16; k->r0 = K0[k->e] & 0xffff;
+        if (k->pool) { k->d = k->r0; k->p = (k->s0 - ((8 * k->d + 15) / 16) * 16) / 16; if (k->p < 0) k->p = 0; }
+        nf = nkn++; (void)nf;
+    }
+    fclose(f);
+    rs = seed * 2654435761u + 1;
+    for (r = 0; r < restarts; r++) {
+        int cur, nr, it;
+        for (i = 0; i < N0; i++) ORD[i] = i;
+        for (i = 0; i < nkn; i++) { KN[i].pos = KN[i].e; if (KN[i].pool) KN[i].d = KN[i].r0; KN[i].c = 0;
+            KN[i].p = KN[i].pool ? (KN[i].s0 - ((8 * KN[i].d + 15) / 16) * 16) / 16 : 0; if (KN[i].p < 0) KN[i].p = 0; }
+        memcpy(K00, KN, sizeof(Knob) * nkn);
+        cur = score(&nr);
+        for (it = 0; it < iters; it++) {
+            double t = t0 * pow(t1 / t0, (double)it / iters);
+            int a = rnd() % nkn, m = rnd() % 4, ns, nr2, ok = 1;
+            memcpy(KB, KN, sizeof(Knob) * nkn); memcpy(ORDB, ORD, sizeof(int) * N0);
+            if (m == 0) {                           /* reads from pool member a to b */
+                int b = rnd() % nkn, q = 1 + rnd() % 8;
+                if (!KN[a].pool || !KN[b].pool || a == b || KN[a].d - q < 1) ok = 0;
+                else { KN[a].d -= q; KN[b].d += q; }
+            } else if (m == 1) {
+                int c = KN[a].c + (rnd() & 1 ? 1 : -1); if (c < 0 || c > CMAX) ok = 0; else KN[a].c = c;
+            } else if (m == 2) {
+                int p = KN[a].p + (rnd() & 1 ? 1 : -1); if (p < 0 || p > PMAX) ok = 0; else KN[a].p = p;
+            } else {
+                int lo = KN[a].pos, hi = KN[a].pos, o = OBJ[KN[a].e];
+                if (!KN[a].move) ok = 0;
+                else {
+                    while (lo > 0 && OBJ[ORD[lo - 1]] == o) lo--;
+                    while (hi < N0 - 1 && OBJ[ORD[hi + 1]] == o) hi++;
+                    place(a, lo + rnd() % (hi - lo + 1));
+                }
+            }
+            if (!ok) continue;
+            ns = score(&nr2);
+            if (ns >= cur || exp((ns - cur) / t) * 4294967296.0 > rnd()) {
+                cur = ns; nr = nr2;
+                if (cur > best) { best = cur; showstate(nr == ngrp ? "hit" : "best", cur, nr); }
+            } else { memcpy(KN, KB, sizeof(Knob) * nkn); memcpy(ORD, ORDB, sizeof(int) * N0); }
+        }
+        score(0);
+        printf("restart %d end score=%d right=%d mask=", r, cur, nr);
+        for (i = 1; i <= ngrp; i++) putchar(surv[i] >= 0 && WANT[surv[i]] ? '1' : '0');
+        printf("\n"); fflush(stdout);
+    }
+}
+
 int main(int argc, char **argv) {
     FILE *f = argc > 2 ? fopen(argv[1], "r") : 0; char obj[512], nm[256]; const char *mode; int s, r, o, g, w, i;
     if (!f) { fprintf(stderr, "usage: icfs FILE base|rand|ins1|mod2 ...\n"); return 1; }
     while (fscanf(f, "%d %d %d %d %d %255s %511[^\n]", &s, &r, &o, &g, &w, nm, obj) == 7) {
-        K0[N0] = ((u32)s << 16) | r; GRP[N0] = g; WANT[N0] = w; strncpy(NAME[N0], nm, 63);
+        K0[N0] = ((u32)s << 16) | r; GRP[N0] = g; OBJ[N0] = o; WANT[N0] = w; strncpy(NAME[N0], nm, 63);
         if (g > ngrp) ngrp = g;
         if (!strchr(obj, '(')) NGAME = N0 + 1;
         N0++;
@@ -231,6 +349,8 @@ int main(int argc, char **argv) {
             }
             KM[p] = K0[p];
         }
+    } else if (!strcmp(mode, "anneal") && argc > 8) {
+        anneal(argv[3], atol(argv[4]), atoi(argv[5]), atof(argv[6]), atof(argv[7]), atoi(argv[8]));
     } else { fprintf(stderr, "bad mode or arguments (see the head of icfs.c)\n"); return 1; }
     return 0;
 }

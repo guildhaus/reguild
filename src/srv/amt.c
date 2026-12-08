@@ -1316,12 +1316,13 @@ extern int gm_GoodBld[732]; /* f3gm's */
 
 /* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
    every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
-   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
-   server's copies lack (this file: 19). What the code did is unknown: name and body are ours, the minimum the
-   evidence asks for (19 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+   code holds, spread over the files about in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 19). The count and the place are the /OPT:ICF fit's: keys and places that keep
+   the image's fold survivors (tools/icf/minfn.py, icfs anneal). What the code did is unknown: name, body and
+   place are ours, the minimum the evidence asks for (19 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
 int amt_GoodBldSum(void) {
-  return gm_GoodBld[460] + gm_GoodBld[461] + gm_GoodBld[462] + gm_GoodBld[463] + gm_GoodBld[464] +
-         gm_GoodBld[465] + gm_GoodBld[466] + gm_GoodBld[467] + gm_GoodBld[468] + gm_GoodBld[469] +
-         gm_GoodBld[470] + gm_GoodBld[471] + gm_GoodBld[472] + gm_GoodBld[473] + gm_GoodBld[474] +
-         gm_GoodBld[475] + gm_GoodBld[476] + gm_GoodBld[477] + gm_GoodBld[478];
+  return gm_GoodBld[427] + gm_GoodBld[428] + gm_GoodBld[429] + gm_GoodBld[430] + gm_GoodBld[431] +
+         gm_GoodBld[432] + gm_GoodBld[433] + gm_GoodBld[434] + gm_GoodBld[435] + gm_GoodBld[436] +
+         gm_GoodBld[437] + gm_GoodBld[438] + gm_GoodBld[439] + gm_GoodBld[440] + gm_GoodBld[441] +
+         gm_GoodBld[442] + gm_GoodBld[443] + gm_GoodBld[444] + gm_GoodBld[445];
 }

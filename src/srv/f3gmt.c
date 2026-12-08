@@ -4788,18 +4788,19 @@ JOBTALENTS gm_GetJobTalents(int job) {
 
 /* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
    every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
-   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
-   server's copies lack (this file: 48). What the code did is unknown: name and body are ours, the minimum the
-   evidence asks for (48 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+   code holds, spread over the files about in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 48). The count and the place are the /OPT:ICF fit's: keys and places that keep
+   the image's fold survivors (tools/icf/minfn.py, icfs anneal). What the code did is unknown: name, body and
+   place are ours, the minimum the evidence asks for (51 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
 int gm_GoodBldSum(void) {
-  return gm_GoodBld[260] + gm_GoodBld[261] + gm_GoodBld[262] + gm_GoodBld[263] + gm_GoodBld[264] +
-         gm_GoodBld[265] + gm_GoodBld[266] + gm_GoodBld[267] + gm_GoodBld[268] + gm_GoodBld[269] +
-         gm_GoodBld[270] + gm_GoodBld[271] + gm_GoodBld[272] + gm_GoodBld[273] + gm_GoodBld[274] +
-         gm_GoodBld[275] + gm_GoodBld[276] + gm_GoodBld[277] + gm_GoodBld[278] + gm_GoodBld[279] +
-         gm_GoodBld[280] + gm_GoodBld[281] + gm_GoodBld[282] + gm_GoodBld[283] + gm_GoodBld[284] +
-         gm_GoodBld[285] + gm_GoodBld[286] + gm_GoodBld[287] + gm_GoodBld[288] + gm_GoodBld[289] +
-         gm_GoodBld[290] + gm_GoodBld[291] + gm_GoodBld[292] + gm_GoodBld[293] + gm_GoodBld[294] +
-         gm_GoodBld[295] + gm_GoodBld[296] + gm_GoodBld[297] + gm_GoodBld[298] + gm_GoodBld[299] +
-         gm_GoodBld[300] + gm_GoodBld[301] + gm_GoodBld[302] + gm_GoodBld[303] + gm_GoodBld[304] +
-         gm_GoodBld[305] + gm_GoodBld[306] + gm_GoodBld[307];
+  return gm_GoodBld[248] + gm_GoodBld[249] + gm_GoodBld[250] + gm_GoodBld[251] + gm_GoodBld[252] +
+         gm_GoodBld[253] + gm_GoodBld[254] + gm_GoodBld[255] + gm_GoodBld[256] + gm_GoodBld[257] +
+         gm_GoodBld[258] + gm_GoodBld[259] + gm_GoodBld[260] + gm_GoodBld[261] + gm_GoodBld[262] +
+         gm_GoodBld[263] + gm_GoodBld[264] + gm_GoodBld[265] + gm_GoodBld[266] + gm_GoodBld[267] +
+         gm_GoodBld[268] + gm_GoodBld[269] + gm_GoodBld[270] + gm_GoodBld[271] + gm_GoodBld[272] +
+         gm_GoodBld[273] + gm_GoodBld[274] + gm_GoodBld[275] + gm_GoodBld[276] + gm_GoodBld[277] +
+         gm_GoodBld[278] + gm_GoodBld[279] + gm_GoodBld[280] + gm_GoodBld[281] + gm_GoodBld[282] +
+         gm_GoodBld[283] + gm_GoodBld[284] + gm_GoodBld[285] + gm_GoodBld[286] + gm_GoodBld[287] +
+         gm_GoodBld[288] + gm_GoodBld[289] + gm_GoodBld[290] + gm_GoodBld[291] + gm_GoodBld[292] +
+         gm_GoodBld[293] + gm_GoodBld[294] + gm_GoodBld[295] + gm_GoodBld[296] + gm_GoodBld[297] + gm_GoodBld[298];
 }

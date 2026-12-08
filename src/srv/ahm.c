@@ -128,13 +128,14 @@ extern int gm_GoodBld[732]; /* f3gm's */
 
 /* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
    every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
-   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
-   server's copies lack (this file: 25). What the code did is unknown: name and body are ours, the minimum the
-   evidence asks for (25 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+   code holds, spread over the files about in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 25). The count and the place are the /OPT:ICF fit's: keys and places that keep
+   the image's fold survivors (tools/icf/minfn.py, icfs anneal). What the code did is unknown: name, body and
+   place are ours, the minimum the evidence asks for (25 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
 int ahm_GoodBldSum(void) {
-  return gm_GoodBld[340] + gm_GoodBld[341] + gm_GoodBld[342] + gm_GoodBld[343] + gm_GoodBld[344] +
-         gm_GoodBld[345] + gm_GoodBld[346] + gm_GoodBld[347] + gm_GoodBld[348] + gm_GoodBld[349] +
-         gm_GoodBld[350] + gm_GoodBld[351] + gm_GoodBld[352] + gm_GoodBld[353] + gm_GoodBld[354] +
-         gm_GoodBld[355] + gm_GoodBld[356] + gm_GoodBld[357] + gm_GoodBld[358] + gm_GoodBld[359] +
-         gm_GoodBld[360] + gm_GoodBld[361] + gm_GoodBld[362] + gm_GoodBld[363] + gm_GoodBld[364];
+  return gm_GoodBld[331] + gm_GoodBld[332] + gm_GoodBld[333] + gm_GoodBld[334] + gm_GoodBld[335] +
+         gm_GoodBld[336] + gm_GoodBld[337] + gm_GoodBld[338] + gm_GoodBld[339] + gm_GoodBld[340] +
+         gm_GoodBld[341] + gm_GoodBld[342] + gm_GoodBld[343] + gm_GoodBld[344] + gm_GoodBld[345] +
+         gm_GoodBld[346] + gm_GoodBld[347] + gm_GoodBld[348] + gm_GoodBld[349] + gm_GoodBld[350] +
+         gm_GoodBld[351] + gm_GoodBld[352] + gm_GoodBld[353] + gm_GoodBld[354] + gm_GoodBld[355];
 }
