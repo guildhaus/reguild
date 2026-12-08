@@ -47,3 +47,10 @@
 int ai_NextCrimeId = 0; /* server:0x10031ff8 */
 
 
+/* the worth each rank needs (src/gs.c's table, the exe's 0x5ee0f8): the image's .rdata holds the exe's ten values
+   at server:0x10024800, after grave's literals (and the doubles 0.5 / 1.0 at 0x100247f0, whose object is not known)
+   and before hmt's 210.0f; no surviving server code reads it (gv_CheckRankUp and hmt's council founders, its readers
+   in the exe, are not in the DLL) */
+const int gv_RankWorth[10] = {
+    0,       160000,  320000,   640000,  1600000, 3200000,
+    6400000, 8000000, 16000000, 32000000}; /* server:0x10024800 */
