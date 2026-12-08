@@ -16,12 +16,12 @@
 #include "err.h"
 
 static int gz_magic[2] = {
-    0x1f, 0x8b};      /* 0x5f9004, the first data of this file (as in gzio.c) */
-VFSDIR *vfs_Root = 0; /* 0x6333fc, the root of the VFS directory tree */
-struct MPOOL *vfs_EntryPool = 0; /* 0x633400 */
-struct MPOOL *vfs_FilePool = 0;  /* 0x633404 */
-char vfs_IgnoreCase = 0;         /* 0x633408 */
-int vfs_OpenCount = 0;           /* 0x63340c */
+    0x1f, 0x8b};      /* 0x5f9004, server:0x100279ac, the first data of this file (as in gzio.c) */
+VFSDIR *vfs_Root = 0; /* 0x6333fc, server:0x10031258, the root of the VFS directory tree */
+struct MPOOL *vfs_EntryPool = 0; /* 0x633400, server:0x1003125c */
+struct MPOOL *vfs_FilePool = 0;  /* 0x633404, server:0x10031260 */
+char vfs_IgnoreCase = 0;         /* 0x633408, server:0x10031264 */
+int vfs_OpenCount = 0;           /* 0x63340c, server:0x10031268 */
 const char vfs_Ext[][6] = {
     ".BIN5", ".BIN4", ".BIN3", ".BIN2",
     ".BIN1", ".BIN0", ".BIN"}; /* 0x5eba40, ".BIN5", ".BIN4", ... */
@@ -669,6 +669,8 @@ int vfs_RemoveFile(char *path) {
 char *vfs_LowerCase(char *path) {
   return strlwr(path);
 }
+#ifndef DCP_TARGET_server /* server.dll's Rich header has room for one alias member beyond the code's five
+   (strnicmp, stricmp, strupr, mkdir, getcwd: AliasObj60 x6): strlwr (vfs_LowerCase) stays, filelength / fileno do not */
 /* unlinked, removed by /OPT:REF: Rich header (the old names filelength and fileno, see vfs_LowerCase): the size of an
    open real file and what is left behind its position. The body is ours; its size class (raw 144 or 160) belongs
    to the /OPT:ICF survivor fit (notes/vc6-data.md, s28) */
@@ -695,6 +697,7 @@ long vfs_RealFileSize(FILE *fp, long *left) {
   }
   return size;
 }
+#endif
 /* 0x430470, opens a file of the directory tree. mode: R read (default), W write, B binary (default), T text,
    Z gzip (default), N plain. Files inside zip archives can only be read, and only in binary mode. Every step that can fail
    leaves f at 0 and what follows stands under if (f) / if (!f): the name and flags of an opened file, the
@@ -863,7 +866,7 @@ VFSFILE *vfs_Tfopen(char *name, char *mode, VFSDIR *dir) {
   }
   return f;
 }
-/* 0x430aa0, returns the size of a written memory file. */
+/* 0x430aa0, server:0x100086d0, returns the size of a written memory file. */
 
 int vfs_fclose(VFSFILE *f) {
   int ret = 0;
@@ -915,7 +918,7 @@ int vfs_fclose(VFSFILE *f) {
   }
   return ret;
 }
-/* 0x430bd0, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
+/* 0x430bd0, server:0x10008800, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
    archive (unzReadCurrentFile), inflated (gzread) or plain (fread); returns the number of bytes read (0 at
    the end of a memory image), (unsigned)-1 for a closed or write-only file */
 
@@ -1124,7 +1127,7 @@ long vfs_ftell(VFSFILE *f) {
   }
   return r;
 }
-/* 0x4311d0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
+/* 0x4311d0, server:0x100089c0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
    without Z or N a read buffer is deflated if it starts with the gzip magic. */
 
 VFSFILE *vfs_MemOpen(unsigned char *buf, unsigned int size, char *mode) {

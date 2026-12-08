@@ -525,8 +525,6 @@ int len;
   return b == buf && len > 0 ? Z_NULL : b;
 }
 
-#ifndef DCP_TARGET_server /* gzwrite: /OPT:REF removed it from the server's link: nothing of server.dll writes a .gz file;
-   gzprintf / gzputc / gzputs (unlinked everywhere) go with it, they are its other callers */
 /* ===========================================================================
      Writes the given number of uncompressed bytes into the compressed file.
    gzwrite returns the number of bytes actually written (0 in case of error).
@@ -618,7 +616,6 @@ const char *s;
 {
   return gzwrite(file, (char *)s, (unsigned)strlen(s));
 }
-#endif
 
 /* ===========================================================================
      Flushes all pending output into the compressed file. The parameter
@@ -682,7 +679,6 @@ int flush;
   return s->z_err == Z_STREAM_END ? Z_OK : s->z_err;
 }
 
-#ifndef DCP_TARGET_server /* gzseek / gzrewind / gztell: /OPT:REF removed them from the server's link: nothing of server.dll reads or writes a .gz file at an offset */
 /* ===========================================================================
       Sets the starting position for the next gzread or gzwrite on the given
    compressed file. The offset represents a number of bytes in the
@@ -815,7 +811,6 @@ gzFile file;
 {
   return gzseek(file, 0L, SEEK_CUR);
 }
-#endif
 
 /* ===========================================================================
      Returns 1 when EOF has previously been detected reading the given

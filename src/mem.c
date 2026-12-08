@@ -311,7 +311,6 @@ void pool_Free(MPOOL **pool, void *ptr) {
   }
 }
 
-#ifndef DCP_TARGET_server /* server.dll has no pool iteration and no pool_Destroy */
 /* 0x422ba0, returns the next used slot (the record after its in-use flag) of the pool chain walked by it, 0 at
    the end: it resumes at it->index, scans for a used slot, and moves to the next block when the pool's used slots
    are spent. The scan is `while (1) { if (*slot) break; ... }`: a plain while would be rotated by VC6. */
@@ -370,7 +369,6 @@ void pool_Destroy(MPOOL **pool) {
     *pool = NULL;
   }
 }
-#endif
 
 int mem_Max = 0;         /* 0x632384, server:0x10031214, entries in mem_Table */
 int mem_Bytes = 0;       /* 0x632388, server:0x10031218 */
