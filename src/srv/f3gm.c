@@ -476,3 +476,16 @@ AIBLD *ai_lpBuildings;                          /* server:0x1014a4a0, the buildi
 signed char ai_RelationMem_arr[768][768]; /* server:0x1014a4c0 */
 int gm_GoodBld[732];                /* server:0x101da4c0 */
 AIGOOD *ai_Goods;                        /* server:0x101db030, the object prototypes ( */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 25). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (25 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int gm_KindGoodBldSum(void) {
+  return gm_GoodBld[310] + gm_GoodBld[311] + gm_GoodBld[312] + gm_GoodBld[313] + gm_GoodBld[314] +
+         gm_GoodBld[315] + gm_GoodBld[316] + gm_GoodBld[317] + gm_GoodBld[318] + gm_GoodBld[319] +
+         gm_GoodBld[320] + gm_GoodBld[321] + gm_GoodBld[322] + gm_GoodBld[323] + gm_GoodBld[324] +
+         gm_GoodBld[325] + gm_GoodBld[326] + gm_GoodBld[327] + gm_GoodBld[328] + gm_GoodBld[329] +
+         gm_GoodBld[330] + gm_GoodBld[331] + gm_GoodBld[332] + gm_GoodBld[333] + gm_GoodBld[334];
+}

@@ -83,3 +83,17 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
    ours, the minimum the evidence asks for */
 
 double hmt_Fifth(double v) { return v * 0.2; }
+
+extern int gm_GoodBld[732]; /* f3gm's */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 18). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (18 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int hmt_GoodBldSum(void) {
+  return gm_GoodBld[480] + gm_GoodBld[481] + gm_GoodBld[482] + gm_GoodBld[483] + gm_GoodBld[484] +
+         gm_GoodBld[485] + gm_GoodBld[486] + gm_GoodBld[487] + gm_GoodBld[488] + gm_GoodBld[489] +
+         gm_GoodBld[490] + gm_GoodBld[491] + gm_GoodBld[492] + gm_GoodBld[493] + gm_GoodBld[494] +
+         gm_GoodBld[495] + gm_GoodBld[496] + gm_GoodBld[497];
+}

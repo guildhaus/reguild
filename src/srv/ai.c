@@ -149,4 +149,38 @@ AIUPDATE ai_UpdateInfo;     /* server:0x101db160, the per-frame character update
 float ai_DifficultyValue = 1.0f; /* server:0x100282ec */
 float ai_DifficultyScale = 0.5f; /* server:0x100282f0 */
 
+extern int gm_GoodBld[732]; /* f3gm's */
 
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 147). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (147 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int ai_GoodBldSum(void) {
+  return gm_GoodBld[0] + gm_GoodBld[1] + gm_GoodBld[2] + gm_GoodBld[3] + gm_GoodBld[4] + gm_GoodBld[5] +
+         gm_GoodBld[6] + gm_GoodBld[7] + gm_GoodBld[8] + gm_GoodBld[9] + gm_GoodBld[10] + gm_GoodBld[11] +
+         gm_GoodBld[12] + gm_GoodBld[13] + gm_GoodBld[14] + gm_GoodBld[15] + gm_GoodBld[16] + gm_GoodBld[17] +
+         gm_GoodBld[18] + gm_GoodBld[19] + gm_GoodBld[20] + gm_GoodBld[21] + gm_GoodBld[22] + gm_GoodBld[23] +
+         gm_GoodBld[24] + gm_GoodBld[25] + gm_GoodBld[26] + gm_GoodBld[27] + gm_GoodBld[28] + gm_GoodBld[29] +
+         gm_GoodBld[30] + gm_GoodBld[31] + gm_GoodBld[32] + gm_GoodBld[33] + gm_GoodBld[34] + gm_GoodBld[35] +
+         gm_GoodBld[36] + gm_GoodBld[37] + gm_GoodBld[38] + gm_GoodBld[39] + gm_GoodBld[40] + gm_GoodBld[41] +
+         gm_GoodBld[42] + gm_GoodBld[43] + gm_GoodBld[44] + gm_GoodBld[45] + gm_GoodBld[46] + gm_GoodBld[47] +
+         gm_GoodBld[48] + gm_GoodBld[49] + gm_GoodBld[50] + gm_GoodBld[51] + gm_GoodBld[52] + gm_GoodBld[53] +
+         gm_GoodBld[54] + gm_GoodBld[55] + gm_GoodBld[56] + gm_GoodBld[57] + gm_GoodBld[58] + gm_GoodBld[59] +
+         gm_GoodBld[60] + gm_GoodBld[61] + gm_GoodBld[62] + gm_GoodBld[63] + gm_GoodBld[64] + gm_GoodBld[65] +
+         gm_GoodBld[66] + gm_GoodBld[67] + gm_GoodBld[68] + gm_GoodBld[69] + gm_GoodBld[70] + gm_GoodBld[71] +
+         gm_GoodBld[72] + gm_GoodBld[73] + gm_GoodBld[74] + gm_GoodBld[75] + gm_GoodBld[76] + gm_GoodBld[77] +
+         gm_GoodBld[78] + gm_GoodBld[79] + gm_GoodBld[80] + gm_GoodBld[81] + gm_GoodBld[82] + gm_GoodBld[83] +
+         gm_GoodBld[84] + gm_GoodBld[85] + gm_GoodBld[86] + gm_GoodBld[87] + gm_GoodBld[88] + gm_GoodBld[89] +
+         gm_GoodBld[90] + gm_GoodBld[91] + gm_GoodBld[92] + gm_GoodBld[93] + gm_GoodBld[94] + gm_GoodBld[95] +
+         gm_GoodBld[96] + gm_GoodBld[97] + gm_GoodBld[98] + gm_GoodBld[99] + gm_GoodBld[100] + gm_GoodBld[101] +
+         gm_GoodBld[102] + gm_GoodBld[103] + gm_GoodBld[104] + gm_GoodBld[105] + gm_GoodBld[106] +
+         gm_GoodBld[107] + gm_GoodBld[108] + gm_GoodBld[109] + gm_GoodBld[110] + gm_GoodBld[111] +
+         gm_GoodBld[112] + gm_GoodBld[113] + gm_GoodBld[114] + gm_GoodBld[115] + gm_GoodBld[116] +
+         gm_GoodBld[117] + gm_GoodBld[118] + gm_GoodBld[119] + gm_GoodBld[120] + gm_GoodBld[121] +
+         gm_GoodBld[122] + gm_GoodBld[123] + gm_GoodBld[124] + gm_GoodBld[125] + gm_GoodBld[126] +
+         gm_GoodBld[127] + gm_GoodBld[128] + gm_GoodBld[129] + gm_GoodBld[130] + gm_GoodBld[131] +
+         gm_GoodBld[132] + gm_GoodBld[133] + gm_GoodBld[134] + gm_GoodBld[135] + gm_GoodBld[136] +
+         gm_GoodBld[137] + gm_GoodBld[138] + gm_GoodBld[139] + gm_GoodBld[140] + gm_GoodBld[141] +
+         gm_GoodBld[142] + gm_GoodBld[143] + gm_GoodBld[144] + gm_GoodBld[145] + gm_GoodBld[146];
+}

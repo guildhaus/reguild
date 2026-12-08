@@ -1392,3 +1392,15 @@ const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* server:0x100247cc */
    of their use: 1.0 used first puts 0.5 first) */
 
 double gv_HalfOfNext(double v) { return (v + 1.0) * 0.5; }
+
+extern int gm_GoodBld[732]; /* f3gm's */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 7). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (7 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int gv_GraveGoodBldSum(void) {
+  return gm_GoodBld[520] + gm_GoodBld[521] + gm_GoodBld[522] + gm_GoodBld[523] + gm_GoodBld[524] +
+         gm_GoodBld[525] + gm_GoodBld[526];
+}

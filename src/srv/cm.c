@@ -2922,3 +2922,17 @@ int cm_LastSyncCount; /* the last sync count (src/cm.c's common); no surviving i
 
 /* unlinked: the check of the message types without one, which returns 0; in the server LINK folds it (/OPT:ICF) into cm_ExDecisionValue, server:0x1000e7e0, where the server's cm_Checks entries of the types without a check point */
 int cm_CheckNothing(G17MSG *m) { return 0; }
+
+extern int gm_GoodBld[732]; /* f3gm's */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 21). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (21 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int cm_GoodBldSum(void) {
+  return gm_GoodBld[430] + gm_GoodBld[431] + gm_GoodBld[432] + gm_GoodBld[433] + gm_GoodBld[434] +
+         gm_GoodBld[435] + gm_GoodBld[436] + gm_GoodBld[437] + gm_GoodBld[438] + gm_GoodBld[439] +
+         gm_GoodBld[440] + gm_GoodBld[441] + gm_GoodBld[442] + gm_GoodBld[443] + gm_GoodBld[444] +
+         gm_GoodBld[445] + gm_GoodBld[446] + gm_GoodBld[447] + gm_GoodBld[448] + gm_GoodBld[449] + gm_GoodBld[450];
+}

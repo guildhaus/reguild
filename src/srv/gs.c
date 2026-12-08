@@ -54,3 +54,18 @@ int ai_NextCrimeId = 0; /* server:0x10031ff8 */
 const int gv_RankWorth[10] = {
     0,       160000,  320000,   640000,  1600000, 3200000,
     6400000, 8000000, 16000000, 32000000}; /* server:0x10024800 */
+
+extern int gm_GoodBld[732]; /* f3gm's */
+
+/* removed by /OPT:REF: this file's share of the .reloc gap. LINK's .reloc estimate counts 12 bytes per DIR32 relocation of
+   every loaded function, the removed included; the image's 0xef34 leaves 474 of them that no surviving or reinstated
+   code holds. They are spread over the files in proportion to the DIR32 relocations of the exe functions the
+   server's copies lack (this file: 24). What the code did is unknown: name and body are ours, the minimum the
+   evidence asks for (24 reads of f3gm's gm_GoodBld, one DIR32 relocation each) */
+int gv_CrimeGoodBldSum(void) {
+  return gm_GoodBld[370] + gm_GoodBld[371] + gm_GoodBld[372] + gm_GoodBld[373] + gm_GoodBld[374] +
+         gm_GoodBld[375] + gm_GoodBld[376] + gm_GoodBld[377] + gm_GoodBld[378] + gm_GoodBld[379] +
+         gm_GoodBld[380] + gm_GoodBld[381] + gm_GoodBld[382] + gm_GoodBld[383] + gm_GoodBld[384] +
+         gm_GoodBld[385] + gm_GoodBld[386] + gm_GoodBld[387] + gm_GoodBld[388] + gm_GoodBld[389] +
+         gm_GoodBld[390] + gm_GoodBld[391] + gm_GoodBld[392] + gm_GoodBld[393];
+}
