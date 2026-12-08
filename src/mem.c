@@ -91,6 +91,7 @@ void *mem_Alloc(int size, char *tag) {
   }
   return p;
 }
+#ifndef DCP_TARGET_server /* server.dll has no mem_IsValid */
 /* 0x4225e0, 1 when p is NULL or a table-listed allocation, 0 for an untracked pointer */
 
 int mem_IsValid(void *p) {
@@ -105,6 +106,7 @@ int mem_IsValid(void *p) {
   }
   return 1;
 }
+#endif
 /* 0x422620, server:0x100063b0, frees the block p and takes it out of the debug table and its group's counters */
 void mem_Free(void *p) {
   int i, size;
@@ -309,6 +311,7 @@ void pool_Free(MPOOL **pool, void *ptr) {
   }
 }
 
+#ifndef DCP_TARGET_server /* server.dll has no pool iteration and no pool_Destroy */
 /* 0x422ba0, returns the next used slot (the record after its in-use flag) of the pool chain walked by it, 0 at
    the end: it resumes at it->index, scans for a used slot, and moves to the next block when the pool's used slots
    are spent. The scan is `while (1) { if (*slot) break; ... }`: a plain while would be rotated by VC6. */
@@ -367,6 +370,7 @@ void pool_Destroy(MPOOL **pool) {
     *pool = NULL;
   }
 }
+#endif
 
 int mem_Max = 0;         /* 0x632384, server:0x10031214, entries in mem_Table */
 int mem_Bytes = 0;       /* 0x632388, server:0x10031218 */
@@ -375,5 +379,5 @@ int mem_MaxBytes = 0;    /* 0x632390, server:0x10031220 */
 int mem_MaxBlocks = 0;   /* 0x632394, server:0x10031224 */
 int mem_Count = 0;       /* 0x632398, server:0x10031228, allocations minus frees */
 int mem_Verbose = 0;     /* 0x63239c, server:0x1003122c, dump the groups at exit */
-MEMENTRY *mem_Table = 0; /* 0x6323a0 */
+MEMENTRY *mem_Table = 0; /* 0x6323a0, server:0x10031230 */
 MEMGROUP mem_Main;       /* 0x1461400, server:0x11760c80, "_main_:", head of the group list */

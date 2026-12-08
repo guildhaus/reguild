@@ -62,13 +62,15 @@ char err_Names[ERR_NCHANNELS][32] = {"_error.log",   "_ai.log",        "_sim.log
 #endif
 
 void (*err_Started)(void) =
-    0; /* 0x632368, the exit function err_Init is given (main_Exit; never called here): nonzero while the handler is started */
+    0; /* 0x632368, server:0x10031200, the exit function err_Init is given (main_Exit; never called here): nonzero while the handler is started */
 void (*err_CrashCB)(HANDLE) =
-    0; /* 0x63236c, set by err_Init, called by the crash filter with the log handle (or -1 when no log was written) */
+    0; /* 0x63236c, server:0x10031204, set by err_Init, called by the crash filter with the log handle (or -1 when no log was written) */
 unsigned int err_Flags = 0; /* 0x632370, server:0x10031208 */
 char err_ShowUnknown = 0;   /* 0x632374, server:0x1003120c */
+#ifndef DCP_TARGET_server /* the server's .bss has no room for it: mem_Max follows err_ShowUnknown 8 bytes on */
 int err_UnreadBss[3] = {
     0}; /* 0x632378, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+#endif
 char err_Buffer[8192]; /* 0x1461440, server:0x11760cc0 */
 HWND err_Hwnd;      /* 0x1463440, server:0x11762cc0 */
 char err_Dir[260];  /* 0x1463460, server:0x11762ce0 */
@@ -483,6 +485,7 @@ void err_Message(char *text) {
       MessageBox(NULL, text, "Message:", 0x1030);
   }
 }
+#ifndef DCP_TARGET_server /* server.dll has no err_Log (net.c's net_Error expands it to nothing there) */
 /* 0x422330, writes a "Module '<file>': Line:<line>: <text>" line (with the time when ERR_TIME is
    set) to one channel log; nothing unless the error handler is started and logging is on */
 
@@ -501,3 +504,4 @@ void err_Log(char *file, int line, char *text, int channel) {
     err_Write(err_Buffer, err_Flags, channel);
   }
 }
+#endif
