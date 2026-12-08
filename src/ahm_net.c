@@ -235,9 +235,13 @@ int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   do {
     if (q->id == 0) {
       sp = gm_Query(obj->objList, 2, 6, 0, 0xff);
+#ifdef DCP_TARGET_server
+      m->nextObjectId = ai_NextObjectId; /* the server hands out the ids */
+#else
       if (net_Conn_rec.s !=
           INVALID_SOCKET) /* a network game: the server's id counter wins */
         ai_NextObjectId = m->nextObjectId;
+#endif
       r->slots[i].id = m->id;
       r->slots[i].v = m->value.f;
       if (sp != 0)

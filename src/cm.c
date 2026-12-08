@@ -106,6 +106,9 @@ extern GAPDATA full_data_602568[];
 #include "gv.h"
 #include "poker.h"
 #include "gfx.h"
+#ifdef DCP_TARGET_server
+#include "server_main.h" /* srv_Clients: the last ids per connection */
+#endif
 #define CM_KEEPER_FLAG                                                                               \
   0x800000 /* flags1c8 bit 23 (he.c HE_LOVER_FLAG: has a keeper; f3gm.c ORD_F1C8_ANEW): message 0x19 \
               may not set it on a character that has it */
@@ -1060,15 +1063,25 @@ int cm_CheckGroup(G17MSG *grp) {
   p->type = 2;
   return 1;
 }
-/* 0x4c4450, resolves the ids -2 / -3 / -4 */
+/* 0x4c4450, server:0x1000bd50, resolves the ids -2 / -3 / -4 (the last character, building and object a message created) */
 
 int cm_ResolveId(int a, int id) {
+#ifdef DCP_TARGET_server
+  /* the server keeps the last ids per connection: the one that sent the message a */
+  if (id == -2)
+    return srv_Clients[((G17MSG *)a)->sender].lastCharId;
+  if (id == -3)
+    return srv_Clients[((G17MSG *)a)->sender].lastBuildingId;
+  if (id == -4)
+    id = srv_Clients[((G17MSG *)a)->sender].lastObjectId;
+#else
   if (id == -2)
     return cm_LastCharId;
   if (id == -3)
     return cm_LastBuildingId;
   if (id == -4)
     id = cm_LastObjectId;
+#endif
   return id;
 }
 /* 0x4c4480, sets the long message (sent as parts with the next message); 0: one is pending or too long */
@@ -2571,8 +2584,12 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   unsigned short k;
   int id;
 
+#ifdef DCP_TARGET_server
+  m->build.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->build.objectId;
+#endif
   if (m->build.owner == -1) {
     k = 0xffff;
   } else {
@@ -2587,7 +2604,11 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->build.kind, k);
   if (b == 0)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastBuildingId = b->id;
+#else
   cm_LastBuildingId = b->id;
+#endif
   b->flags5aw = m->build.flags;
   if (m->build.hasBlock != 0)
     memcpy(b->kindData, m->build.block, 0x30);
@@ -2605,10 +2626,15 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
   struct AIBLD *b;
   unsigned int k;
 
+#ifdef DCP_TARGET_server
+  m->chr.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
+  m->chr.seed = rand();
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->chr.objectId;
   else
     m->chr.seed = rand();
+#endif
   util_Seed(m->chr.seed);
   if (m->chr.bldId == -1) {
     b = 0;
@@ -2622,7 +2648,11 @@ int cm_ExCreateCharacter(G17MSG *m, G17STAT *s) {
                          m->chr.age, b, m->chr.job, m->chr.title, m->chr.a8);
   if (k == 0xffff)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
+#else
   cm_LastCharId = ai_Chars[k].netId;
+#endif
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -2641,10 +2671,15 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   unsigned int k;
   int type;
 
+#ifdef DCP_TARGET_server
+  m->named.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
+  m->named.seed = rand();
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->named.objectId;
   else
     m->named.seed = rand();
+#endif
   util_Seed(m->named.seedRead);
   if (s != 0)
     type = 6;
@@ -2654,7 +2689,11 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
                          0, m->named.job, 0, m->named.a8);
   if (k == 0xffff)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastCharId = ai_Chars[k].netId;
+#else
   cm_LastCharId = ai_Chars[k].netId;
+#endif
   strncpy(ai_Chars[k].first, m->named.first, 0x10);
   c = &ai_Chars[k];
   t = gm_PlayerRecord(c);
@@ -2665,7 +2704,9 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
     r = gm_FindChar(ai_Chars[k].relatives[1]);
     if (r != 0)
       strncpy(r->family, m->named.family, 0x10);
-    t->camAngle = -1.0f;
+#ifndef DCP_TARGET_server
+    t->camAngle = -1.0f; /* the server has no camera */
+#endif
   }
   ai_Chars[k].ref54 = m->named.ref54;
   ai_Chars[k].faith = m->named.b00c;
@@ -2730,8 +2771,12 @@ int cm_ExDeleteObject(G17MSG *m, G17STAT *s) {
    cm_CheckMoveGoods checks) and adds it to the from holder, -1: none */
 
 int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  m->moveGoods.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
+#endif
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     if (gm_TakeObjekt(m->moveGoods.to,
@@ -2754,8 +2799,12 @@ int cm_ExMoveGoods(G17MSG *m, G17STAT *s) {
    it to the from holder) but unchecked: gm_AddNegative / gm_AddObjekt, no failure */
 
 int cm_ExMoveGoodsUnchecked(G17MSG *m, G17STAT *s) {
+#ifdef DCP_TARGET_server
+  m->moveGoods.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->moveGoods.objectId;
+#endif
   if (m->moveGoods.to != -1) {
     m->moveGoods.to = cm_ResolveId((int)m, m->moveGoods.to);
     gm_AddNegative(m->moveGoods.to,
@@ -2803,8 +2852,12 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   z = 0;
   o = 0;
   r2 = 0;
+#ifdef DCP_TARGET_server
+  m->sell.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->sell.objectId;
+#endif
   if (m->sell.seller != -1) {
     m->sell.seller = cm_ResolveId((int)m, m->sell.seller);
     if (gm_FindById(&x1, &y, &z, m->sell.seller) == 0)
@@ -2953,7 +3006,11 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       if (y2 == 0) {
         /* @original: the plain object is booked here and jumps past the shared booking below; VC6 merges this
            copy into it after allocation, but its scratch pick sets the registers of everything behind it */
+#ifdef DCP_TARGET_server
+        srv_Clients[m->sender].lastObjectId = o2->objId;
+#else
         cm_LastObjectId = o2->objId;
+#endif
         goto price;
       }
       gd = &ai_Goods[m->sell.item];
@@ -2963,7 +3020,11 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
           (r2->kind == 6 || r2->kind == 7))
         o2->reserve = 4;
     }
+#ifdef DCP_TARGET_server
+    srv_Clients[m->sender].lastObjectId = o2->objId;
+#else
     cm_LastObjectId = o2->objId;
+#endif
   price:
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
@@ -3014,8 +3075,12 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   AIFIN *f;
   int i, v;
 
+#ifdef DCP_TARGET_server
+  m->make.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->make.objectId;
+#endif
   m->make.objId = cm_ResolveId((int)m, m->make.objId);
   if (gm_FindById(0, &y, 0, m->make.objId) == 0)
     return 1;
@@ -3176,13 +3241,21 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
 int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
 
+#ifdef DCP_TARGET_server
+  m->createObj.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->createObj.objectId;
+#endif
   m->createObj.holder = cm_ResolveId((int)m, m->createObj.holder);
   o = gm_CreateObject(m->createObj.holder, m->createObj.item, 1);
   if (o == 0)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastObjectId = o->objId;
+#else
   cm_LastObjectId = o->objId;
+#endif
   memcpy(&o->lvl1c, m->createObj.block, 0x1f);
   if (s != 0)
     s->state = 1;
@@ -4138,14 +4211,22 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   AIOBJ *o;
   int k;
 
+#ifdef DCP_TARGET_server
+  m->obj.objectId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->obj.objectId;
+#endif
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
   o = gm_CreateObject(k, 0x1b5, 1);
   if (o == 0)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastObjectId = o->objId;
+#else
   cm_LastObjectId = o->objId;
+#endif
   o->fill = 0x40;
   o->sermon = m->obj.value.sermon;
   o->sermon.enabled = 0;
@@ -4957,10 +5038,15 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   AIWEAPON *w;
   unsigned char title;
 
+#ifdef DCP_TARGET_server
+  m->hire.objectId = ai_NextObjectId; /* the server hands out the ids and the seeds */
+  m->hire.seed = rand();
+#else
   if (net_Conn_rec.s != (unsigned int)-1)
     ai_NextObjectId = m->hire.objectId;
   else
     m->hire.seed = rand();
+#endif
   util_Seed(m->hire.seed);
   b = gm_BuildQuery(1, 1, m->hire.bldId);
   if (b == 0)
@@ -4990,6 +5076,11 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   else
     c->jobId = 0;
   c->kind = m->hire.kind;
+#ifdef DCP_TARGET_server
+  /* the server puts nobody on a stage: only the home's object is looked up, its result unused */
+  if (c->scene == 0 && home != 0)
+    t = gm_HomeObject(home);
+#else
   if (c->scene == 0) {
     if (home != 0) {
       t = gm_HomeObject(home);
@@ -5001,19 +5092,24 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
         gm_PlaceOnStage(c->netId, b->id, t->objId, 0, 0);
     }
   }
+#endif
   title = m->hire.title;
   if (title != 2 && title != 1 && title != 0x10 && title != 0xf &&
       title != 0x14 && title != 0x13) {
     w = cm_CharWeapon(c);
     if (w->id != 0) {
       gm_TakeObjekt(c->netId, w->id, 1);
+#ifndef DCP_TARGET_server
       cm_UpdateHandObject(c);
+#endif
     }
   } else {
     w = cm_CharWeapon(c);
     if (w->id == 0) {
       gm_CreateObject(c->netId, 0x154, 1);
+#ifndef DCP_TARGET_server
       cm_UpdateHandObject(c);
+#endif
     }
   }
   c->bld = b;
@@ -5299,7 +5395,11 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
     gm_CreateObject(ai_Chars[id].netId, m->spawn.item, 1);
     cm_UpdateHandObject(&ai_Chars[id]);
   }
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastCharId = ai_Chars[id].netId;
+#else
   cm_LastCharId = ai_Chars[id].netId;
+#endif
   if (s != 0) {
     s->state = 1;
     s->kind = 1;
@@ -5388,7 +5488,11 @@ int cm_ExCreateGeb(G17MSG *m, G17STAT *s) {
   b = gm_CreateBuilding(m->geb.kind, c->id);
   if (b == 0)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastBuildingId = b->id;
+#else
   cm_LastBuildingId = b->id;
+#endif
   {
     char name[MAX_PATH];
 
@@ -5663,8 +5767,10 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     if (i >= 3)
       return 1;
     q->recs[i] = -1;
+#ifndef DCP_TARGET_server /* no news on the server */
     if (ai_PlayerId == b->owner)
       ai_ShowPurchaseNews(c, &ai_Chars[ai_PlayerId], b, m->script.price);
+#endif
   }
   if (s != 0)
     s->state = 1;
@@ -5992,11 +6098,13 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   int k;
   float f;
 
+#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
+#endif
   c = gm_FindChar(m->skill.charId);
   if (c == 0)
     return 1;
@@ -6008,8 +6116,10 @@ int cm_ExAddSkill(G17MSG *m, G17STAT *s) {
   /* MAX(MIN(f, 252), 0) as macros expand it: the MIN is evaluated again for the result */
   f = (f < 252.0f ? f : 252.0f) > 0.0f ? (f < 252.0f ? f : 252.0f) : 0.0f;
   c->skills[m->skill.skill] = (unsigned char)f;
+#ifndef DCP_TARGET_server
   if (s != 0)
     s->state = 1;
+#endif
   return 0;
 }
 
@@ -6024,13 +6134,19 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   AIOBJ *r;
   int v;
 
+#ifdef DCP_TARGET_server
+  m->spy.objId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != -1)
     ai_NextObjectId = m->spy.objId;
+#endif
+#ifndef DCP_TARGET_server /* the server's handler reports no state */
   if (s != 0) {
     s->state = 2;
     s->kind = 0;
     s->ref = 0;
   }
+#endif
   a = gm_FindBuildingById(m->spy.rep.bld);
   if (a == 0)
     return 1;
@@ -6046,7 +6162,11 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   q = gm_CreateObject(b->id, 0xca, 1);
   if (q == 0)
     return 1;
+#ifdef DCP_TARGET_server
+  srv_Clients[m->sender].lastObjectId = q->objId;
+#else
   cm_LastObjectId = q->objId;
+#endif
 found:
   r = q;
   r->report.when = m->spy.rep.when;
@@ -6059,8 +6179,10 @@ found:
   else
     v = r->report.know;
   r->report.know = v;
+#ifndef DCP_TARGET_server
   if (s != 0)
     s->state = 1;
+#endif
   return 0;
 }
 /* 0x4cce00, the handler table's entry for message 0x5f, the network lobby: the body is cm_ExLobby (0x4cd870), which

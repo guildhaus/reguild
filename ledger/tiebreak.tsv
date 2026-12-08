@@ -4670,6 +4670,9 @@ server	0x10009840	srv_Accept	server_main	f44fedf41a176655	no	draft	sweep control
 server	0x10009ac0	srv_RecvPacket	server_main	dbb69876a7c2d892	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
 server	0x10009ca0	srv_Receive	server_main	0c66014e317ae0bb	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	28fe70f65cd6fce3
 server	0x10009f70	srv_Send	server_main	beedbe3efc717cb6	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
+server	0x1000a900	amt_ExecuteOfficeMessage	amt	bcae11d749d77d9b	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	cdd9e8db850bd3f9
+server	0x1000c510	cm_ExCreateBuilding	cm	bc16f0a844266425	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	8c3be05072a84963
+server	0x1000e200	cm_ExCreateSermon	cm	41bd1cb32b46fab0	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	1b4d3b0d7204e044
 server	0x10013220	lb_ExPlayerList	lb	b9222c61fe41d51c	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=379	cb0f909beaff0336
 server	0x100132c0	lb_ExPlayerReady	lb	ed8bdd4bc6d9663d	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	3a1d7b9de2ea13b5
 server	0x10013370	lb_ExPlayerHasJoined	lb	a6d92ed087334bd9	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	dda1e0d8c73d7686

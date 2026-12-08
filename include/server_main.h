@@ -42,7 +42,9 @@ typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Cl
   G17MSG *txq;           /* 0x2641f4, the messages to send */
   G17MSG *rxFree;        /* 0x2641f8, the free receive records */
   G17MSG *txFree;        /* 0x2641fc, the free send records */
-  int pad264200[3];      /* 0x264200 */
+  int lastCharId;        /* 0x264200, the game's cm_LastCharId per connection: the character its last message created */
+  int lastBuildingId;    /* 0x264204, cm_LastBuildingId per connection */
+  int lastObjectId;      /* 0x264208, cm_LastObjectId per connection */
   CMLOBBYPLAYER player;  /* 0x26420c, its lobby record */
 } SRVCLIENT;
 typedef char srv_AssertSRVCLIENT[sizeof(SRVCLIENT) == 0x264264 ? 1 : -1];

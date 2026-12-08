@@ -374,6 +374,13 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       e->grave->nameId = util_Random(0x5e) + 1;
       e->grave->year = ai_Time_rec.year - util_Random(4) - 1;
       e->grave->sex = util_Random(2);
+#ifdef DCP_TARGET_server
+      /* the server has no name texts and no icons: three numbers of 0 .. 0xf are drawn where the game draws the
+         family name, the icon and the first name, and none is kept */
+      util_Random(0x10);
+      util_Random(0x10);
+      util_Random(0x10);
+#else
       strncpy(e->grave->family,
               txt_Ptrs[TXT_NACHNAMEN_DEUTSCH + util_Random(0x95)], 0xf);
       rec = gm_NameRecord(e->grave->sex, e->grave->nameId);
@@ -394,6 +401,7 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       else
         strncpy(e->grave->first,
                 txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)], 0xf);
+#endif
     }
     return i;
   }
@@ -764,10 +772,12 @@ int gv_ReserveGrave(GVORDER *m) {
       gm_AddObjekt(ai_Chars[bld->owner].netId,
                    ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood,
                    (int)(m->price * gv_SaleShares[m->size]));
+#ifndef DCP_TARGET_server /* no news on the server */
       owner = &ai_Chars[bld->owner];
       if (c != owner && ai_Chars[bld->owner].kind == 6)
         ai_NotifySale(owner, c, (int)bld, m->size, m->price,
                       (int)(m->price * gv_SaleShares[m->size]));
+#endif
     }
     return 0;
   }
@@ -1111,8 +1121,12 @@ moved:
   dst->until = (unsigned short)(ai_Time_rec.year + 10);
   dst->b0c = 0xff;
   src->until = 0xff;
+#ifdef DCP_TARGET_server
+  m->objId = ai_NextObjectId; /* the server hands out the ids */
+#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->objId;
+#endif
   if (m->price > 0) {
     gm_AddNegative(c->netId, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood, m->price);
     gm_AddObjekt(ai_Chars[bld->owner].netId,
@@ -1248,8 +1262,10 @@ unsigned gv_RaiseDead(GVRAISE *m) {
         f3gmt_Relations_tbl[c->id][j] = (signed char)util_Random(0x40) - 0x20;
         ai_RelationMem_arr[c->id][j] = 0;
       }
+#ifndef DCP_TARGET_server /* no stage and no head icon on the server */
       gm_PlaceOnStage(c->netId, bld->id, -1, 0, 0);
       gm_ChooseHeadIcon(c);
+#endif
       if (q->id == e->id) {
         n = 0;
         if (gv_EntryCounts[m->size] > 0) {

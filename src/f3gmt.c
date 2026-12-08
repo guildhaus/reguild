@@ -1837,8 +1837,10 @@ int gm_FreeBuilding(AIBLD *b) {
     return -1;
   if (b->type == 0)
     return -2;
+#ifndef DCP_TARGET_server /* the server keeps no production settings */
   if (b->owner != 0xffff && ai_Chars[b->owner].kind == 6)
     ai_FreeProdSetting(b->id);
+#endif
   switch (b->type) {
   case 0x1e:
     if (b->plants != 0) {
@@ -4748,7 +4750,9 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   ca = (AICHAR *)(gm_FindChar(a));
   if (ca == 0)
     return -1;
+#ifndef DCP_TARGET_server /* no missions on the server */
   ai_RestartMission(ca);
+#endif
   for (j = 0; j < 0x100; j++) {
     bl = &ai_lpBuildings[j];
     if (bl->type != 0 && gm_BuildingClass(bl->type) == 2 && bl->owner == ca->id)
@@ -4759,9 +4763,11 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   cb = (AICHAR *)(gm_FindChar(b));
   if (cb == 0)
     return -2;
+#ifndef DCP_TARGET_server /* no events on the server */
   he_RecheckPersonEvents(&ca->id);
   he_EndPersonEvents(ca);
   he_EndPersonEvents(cb);
+#endif
   sb = cb->id;
   if (ca->w050 != cb->w050)
     cb->w050 = ca->w050;
@@ -4789,6 +4795,7 @@ unsigned gm_TakeOverCharacter(int a, int b) {
   } else {
     newA.jobId = ca->jobId;
   }
+#ifndef DCP_TARGET_server /* no head names and pictures on the server */
   if (ca->sex == newA.sex) {
     strcpy(newA.ownName, ca->ownName);
     newA.picture = ca->picture;
@@ -4800,6 +4807,7 @@ unsigned gm_TakeOverCharacter(int a, int b) {
       newA.picture = head->heads[0] + 0x639;
     }
   }
+#endif
   oldA = *ca;
   oldA.netId = cb->netId;
   oldA.id = cb->id;
@@ -5660,7 +5668,9 @@ float gm_ItemPrice(int item, unsigned char n) {
   float s, f, rate;
   int i;
   unsigned char *t;
+#ifndef DCP_TARGET_server
   char buf[0x100];
+#endif
 
   g = (&ai_Goods[item]);
   if (g->price != 0) {
@@ -5686,11 +5696,13 @@ float gm_ItemPrice(int item, unsigned char n) {
       break;
     if (g->in[i] != 0xffff)
       s = gm_ItemPrice(g->in[i], n) * g->need[i] / g->batch + s;
+#ifndef DCP_TARGET_server /* the server reports nothing */
     else
       sprintf(
           buf,
           "eval_ObjektPreis2Credits:Unterobjekt f\xfcr '%s' nicht vorhanden!!!",
           txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * item]);
+#endif
   }
   g->price = (int)(s * 0.06875f);
   f = n * s * 0.01f;

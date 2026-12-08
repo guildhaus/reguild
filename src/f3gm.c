@@ -2901,11 +2901,13 @@ AICHAR *gm_SpawnCharacter(unsigned char flags, int type, int age,
   if (id == 0xffff)
     return 0;
   c = &ai_Chars[id];
+#ifndef DCP_TARGET_server /* the server puts nobody on a stage */
   if (flags & 4) {
     if (bld != 0 && (o = gm_HomeObject(bld)) != 0)
       gm_PlaceOnStage(c->netId, bld->id, o->objId, 0, 0);
     return c;
   }
+#endif
   return c;
 }
 /* 0x4fde90, loads the icon names: counts the 0x80-byte records of "<root>Character_Names.dat" (0x6f1b90 of them), allocates 0x30 bytes per name (0x6f1b94) and copies each name; resets the three flag bytes at 0x6f0454 */

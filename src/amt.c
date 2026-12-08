@@ -509,7 +509,9 @@ int amt_ExecuteOfficeMessage(AMTMSG *p) {
   unsigned char k;
   AMTREC *q;
 
+#ifndef DCP_TARGET_server
   i = 0;
+#endif
   owner = -1;
   x = 0;
   if (p->second != -1) {
@@ -524,6 +526,9 @@ int amt_ExecuteOfficeMessage(AMTMSG *p) {
       return 0;
     owner = c->netId;
   }
+#ifdef DCP_TARGET_server
+  i = 0;
+#endif
   q = amt_Table_tbl;
   do {
     if (q->idx == p->office)
@@ -623,8 +628,10 @@ done:
   amt_Table_tbl[i].state = p->state;
   if (p->state == 3)
     amt_Table_tbl[i].cnt = 0;
+#ifndef DCP_TARGET_server /* no news on the server */
   if (x != 0 && c != 0 && ai_Chars[ai_PlayerId].netId == c->netId)
     ai_ShowOfficeNews(x, c);
+#endif
   return 1;
 }
 /* 0x4e6b40, server:0x1000ac40, the office of the kind 0x26 (the historical event's office) gets the owner id */
@@ -725,7 +732,9 @@ int amt_ExecuteSwapMessage(AMTTRADE *m) {
   o2 = gm_FindChar(p2->owner);
   if (o2 == 0)
     return 0;
+#ifndef DCP_TARGET_server /* the server tells nobody */
   ai_SendSwapText(c, o1, o2);
+#endif
   o1->officeKind = p2->kind;
   o2->officeKind = p1->kind;
   t = p1->owner;
