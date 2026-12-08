@@ -4691,6 +4691,8 @@ server	0x10003230	err_Init	err	byte	readable
 server	0x100033d0	err_Exit	err	byte	readable	
 server	0x10003430	err_Message	err	byte	readable	
 server	0x100034b0	check_header	gzio	byte	readable	
+server	0x100035e0	get_byte	gzio	byte	readable	
+server	0x10003660	destroy	gzio	byte	readable	
 server	0x10003720	gzread	gzio	byte	readable	
 server	0x10003950	do_flush	gzio	byte	readable	
 server	0x10003a10	getLong	gzio	byte	readable	
