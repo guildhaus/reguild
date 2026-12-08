@@ -2692,8 +2692,56 @@ extern char ai_Unk770ce4
     []; /* 0x770ce4: the field +0x164 of the character records (stride 0x21c) */
 double _CIfmod();            /* 0x5de73a: a CRT call */
 
-/* 0x502b60, hands the building b to the owner own (a character slot, 0xffff: only the master is set) with the master character master: a player owner (kind 6) loses the building's production setting (ai_FreeProdSetting), a player new owner gets one (ai_ProdSetting); the old owner's home (bld2) link is cleared; a home (type 2) shows its objects (gm_ShowBuildingObjects) and becomes the new owner's home unless it has one of a higher type; for a person owner (kind 6 / 7) the character working there under the master (gm_FindCharacterByMaster) loses title and flag, and its building for the types 5 / 9; every cart (goods kind 0x1d) of the building gets the owner's netId and its model the owner's texture set (v054 - 0x599 for the kinds 5 / 6 / 7); last the banners are removed in scene 0 (sv_RemoveBanners) and, for another character of kind 5 / 6 / 7 than the player's with a model, made again (sv_CreateBanners) */
+/* 0x502b60, server:0x10016230, hands the building b to the owner own (a character slot, 0xffff: only the master is set) with the master character master: a player owner (kind 6) loses the building's production setting (ai_FreeProdSetting), a player new owner gets one (ai_ProdSetting); the old owner's home (bld2) link is cleared; a home (type 2) shows its objects (gm_ShowBuildingObjects) and becomes the new owner's home unless it has one of a higher type; for a person owner (kind 6 / 7) the character working there under the master (gm_FindCharacterByMaster) loses title and flag, and its building for the types 5 / 9; every cart (goods kind 0x1d) of the building gets the owner's netId and its model the owner's texture set (v054 - 0x599 for the kinds 5 / 6 / 7); last the banners are removed in scene 0 (sv_RemoveBanners) and, for another character of kind 5 / 6 / 7 than the player's with a model, made again (sv_CreateBanners) */
 void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
+#ifdef DCP_TARGET_server
+  AIBLD *bd;
+  unsigned char *p;
+  unsigned short o;
+  AIBLD *home;
+  AICHAR *per;
+  AIOBJ *w;
+  int cnt;
+  char t;
+
+  /* the server keeps no production settings, objects shown, models, texture sets or banners */
+  bd = b;
+  p = (unsigned char *)ai_BTypesPtr + bd->type * 0x24d;
+  bd->masterId = master;
+  if (own != 0xffff) {
+    o = bd->owner;
+    if (o != 0xffff && ai_Chars[o].bld2 == bd)
+      ai_Chars[o].bld2 = 0;
+    bd->owner = own;
+    if (*p == 2) {
+      home = ai_Chars[bd->owner].bld2;
+      if (home == 0 || home->type <= bd->type)
+        ai_Chars[bd->owner].bld2 = bd;
+    }
+    t = ai_Chars[own].kind;
+    if (t == 6 || t == 7) {
+      per = gm_FindCharacterByMaster(b);
+      if (per != 0) {
+        per->title = 0;
+        per->flags1b4 &= ~1u;
+        if (*p == 5 || *p == 9)
+          per->bld = 0;
+      }
+    }
+    cnt = 0x5008;
+    w = ai_Objects;
+    do {
+      if (w->type != 0 && ai_Goods[w->type].type == 0x1d &&
+          w->bldId == bd->id) {
+        w->holderId = ai_Chars[own].netId;
+        if (w->list != 0)
+          w->list->holderId = ai_Chars[own].netId;
+      }
+      w++;
+      cnt--;
+    } while (cnt != 0);
+  }
+#else
   AIBLD *bd;
   unsigned char *p;
   unsigned short o;
@@ -2778,6 +2826,7 @@ void gm_AssignBuilding(AIBLD *b, unsigned master, unsigned own) {
     sv_RemoveBanners(b);
     d3if_SelectScene(scn, 1);
   }
+#endif
 }
 /* 0x502e30, for a building of the type 2: runs 0x502a60 for every object of the kind 2 in its list (up to 32), with the building's owner (+0x27) */
 
@@ -2950,11 +2999,18 @@ int gm_RemoveObjectFromBuilding(AIBLD *b, int id) {
   r = gm_RemoveObject(&b->objList, id);
   return (r != -2) ? 0 : -3;
 }
-/* 0x5034b0, frees the object o: its job is posted again and the new slot kept when the job's option 2 is set
+/* 0x5034b0, server:0x10016670, frees the object o: its job is posted again and the new slot kept when the job's option 2 is set
    (0x4c4c60), its model character is deleted in its own scene (0x4028a0), and its record is removed from the
    list of the building that holds it (0x50a0f0 finds the building, 0x5000c0 frees the record by its objId) */
 
 void gm_FreeObject(AIOBJ *obj) {
+#ifdef DCP_TARGET_server
+  AIBLD *bld;
+
+  bld = gm_ObjectBuilding(obj); /* the server keeps no jobs or models */
+  if (bld != 0)
+    gm_RemoveOwned(&bld->objList, obj->objId);
+#else
   AIJOB *job;
   AIBLD *bld;
   struct CHARACTER *model;
@@ -2973,6 +3029,7 @@ void gm_FreeObject(AIOBJ *obj) {
   bld = gm_ObjectBuilding(obj);
   if (bld != 0)
     gm_RemoveOwned(&bld->objList, obj->objId);
+#endif
 }
 
 /* 0x503530, the permission bits of the character p in the building b (or, without a building, for the object obj or the character c): what he may do there, by the class byte of the building's type record (a case per class: the master (+0x25) and the owner (+0x27) compared with p, the six job bytes at +0x223 of the type record searched for the job of p in the type (gm_TitleJob); class 0x1d is ai_PermissionBits1d). Bits seen: 0x1 enter, 0x800 led by p (c's building is owned by p), 0x4000 / 0x5000 / 0x2200 granted per object and job; the exact meaning of each bit is open. With gm_AllowAll everything is allowed (-1, -2 for the classes 3 / 0x21); a building without owner (0xffff) allows nothing */
@@ -3218,18 +3275,20 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
     v = 0;
   return v;
 }
-/* 0x503c20, releases what hangs on the character c before it dies or its slot is freed (nothing for a free slot, id 0xffff): moves it out of its group (sv_MoveToGroup), ends the events it takes part in (he_EndPersonEvents, he_EndKind23Events), the empty callback 0x44ee40 and gives up its offices (amt_ClearOffices) */
+/* 0x503c20, server:0x100166a0, releases what hangs on the character c before it dies or its slot is freed (nothing for a free slot, id 0xffff): moves it out of its group (sv_MoveToGroup), ends the events it takes part in (he_EndPersonEvents, he_EndKind23Events), the empty callback 0x44ee40 and gives up its offices (amt_ClearOffices) */
 
 void gm_ReleaseCharacter(AICHAR *c) {
   if (c != 0 && c->id != 0xffff) {
+#ifndef DCP_TARGET_server /* the server keeps no groups or events: the offices only */
     sv_MoveToGroup(0, 0, c->id, 0);
     he_EndPersonEvents(c);
     he_EndKind23Events(c);
     d3io_NoopCallback(c);
+#endif
     amt_ClearOffices(c);
   }
 }
-/* 0x503c60, "gm_KillSpieler": kills the character c. Unless it is dead already (kind 0xf): its health is cleared,
+/* 0x503c60, server:0x100166c0, "gm_KillSpieler": kills the character c. Unless it is dead already (kind 0xf): its health is cleared,
    the day stamped at +0x28, what hangs on it released (gm_ReleaseCharacter), its kind set to 0xf, and every crime
    record it is the culprit of is freed together with the evidence pairs of that crime (when the player's character
    held some, ai_ShowEvidenceVoidNews tells him). Then always: its inventory is freed, its model deleted, a home of
@@ -3253,6 +3312,7 @@ void gm_KillSpieler(int c, int mode) {
     ch->w028 = (short)ai_Time_rec.year;
     gm_ReleaseCharacter(ch);
     ch->kind = 0xf;
+#ifndef DCP_TARGET_server /* the server keeps no crimes, models or building links */
     peer = 0;
     cnt = 0;
     for (i = 0; i < 0x300; i++) {
@@ -3279,8 +3339,10 @@ void gm_KillSpieler(int c, int mode) {
     }
     if (cnt != 0 && peer != 0 && peer != ch)
       ai_ShowEvidenceVoidNews(peer, ch);
+#endif
   }
   gm_FreeList(&ch->inventory);
+#ifndef DCP_TARGET_server
   if (ch->scene != 0) {
     ch_Delete(ch->scene);
     ch->scene = 0;
@@ -3291,6 +3353,7 @@ void gm_KillSpieler(int c, int mode) {
     ch->bld2 = 0;
   }
   ch->bld = 0;
+#endif
   if (mode != 0) {
     if (ch->id != 0xffff)
       ai_CharCount--;
