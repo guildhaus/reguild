@@ -51,5 +51,12 @@ extern SRVCLIENT srv_Clients[8]; /* server:0x101db6e0 */
 extern SRVCLIENT srv_Refused;    /* server:0x114fca00, a connection beyond the eight, refused */
 extern unsigned int srv_Listen;  /* server:0x101db6cc, the listening SOCKET */
 extern int srv_Quit;             /* server:0x10031270, 1: Exit asks the thread to end, it sets 0 when it has */
+extern int srv_MaxPlayers;       /* server:0x11760c64 */
+
+int srv_Close(SRVCLIENT *c);                 /* server:0x10009a70 */
+int srv_PushSend(SRVCLIENT *c, G17MSG *src); /* server:0x1000a0a0 */
+
+/* lb.c, the lobby */
+int lb_ExLobbyServerCommand(SRVCLIENT *c, G17MSG *m); /* server:0x10013880, the lobby message 0x5f of c */
 
 #endif

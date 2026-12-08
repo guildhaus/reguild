@@ -10,5 +10,8 @@ void udp_Exit(void);                /* 0x401e50 */
 void udp_Send(char *buf, int len);  /* 0x401e70 */
 int udp_FindServers(unsigned short port, unsigned long timeout,
                     struct UDPSERVER *list, int max); /* 0x401ea0 */
+#ifdef DCP_TARGET_server
+void udp_Announce(unsigned short port, void *hdr); /* server:0x10001130 */
+#endif
 
 #endif

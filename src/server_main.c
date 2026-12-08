@@ -18,30 +18,24 @@
 #include "ai.h" /* gm_SetTime */
 #include "amt.h"
 #include "server_main.h"
+#include "udp.h" /* udp_Announce */
 
 void srv_Main(void *arg);
 void srv_Start(void);
 unsigned int srv_Open(int port);
 void srv_Shutdown(void);
 int srv_Accept(void);
-int srv_Close(SRVCLIENT *c);
 int srv_RecvPacket(SRVCLIENT *c);
 int srv_SendPacket(SRVCLIENT *c);
 int srv_Receive(void);
 int srv_Send(void);
 int srv_PushRecv(SRVCLIENT *c, G17MSG *src);
-int srv_PushSend(SRVCLIENT *c, G17MSG *src);
 void srv_FreeSent(SRVCLIENT *c, G17MSG *m);
 int srv_Exec(void);
 
-/* outside this unit, in server.dll only */
-void udp_Announce(unsigned short port, NETHDR *hdr); /* server:0x10001130, broadcasts hdr (0x6a bytes) by UDP */
-int lb_ExLobbyServerCommand(SRVCLIENT *c, G17MSG *m); /* server:0x10013880, the lobby message 0x5f of c ("lb_ExLobbyServerCommand") */
-
 extern char srv_IniPath[0x104];  /* server:0x101db580 */
 extern char srv_GamePath[0x104]; /* server:0x10027ad8 */
-extern int srv_MaxPlayers;       /* server:0x11760c64 */
-extern int srv_Port;             /* server:0x11760c68 */
+extern int srv_Port;            /* server:0x11760c68 */
 extern int srv_Ready;            /* server:0x11760c70 */
 extern unsigned long srv_Thread; /* server:0x11760c74 */
 extern int srv_NextId;           /* server:0x1003126c */
