@@ -40,10 +40,40 @@ extern int srv_Ready;            /* server:0x11760c70 */
 extern unsigned long srv_Thread; /* server:0x11760c74 */
 extern int srv_NextId;           /* server:0x1003126c */
 extern unsigned long srv_NextTick;  /* server:0x101db6d0 */
+extern char srv_TalkText[40];       /* server:0x10027ab0 */
 
 /* server:0x10008cb0, the DLL entry (LIBCMT's _DllMainCRTStartup calls it): nothing to do */
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) { return TRUE; }
+
+/* unlinked, removed by /OPT:REF: the connection test that sent srv_TalkText to every connection as a chat line
+   (message 0x4b). Evidence: LIBCMT's memmove.obj, which nothing surviving calls, sits in the image right after
+   toupper.obj (vfs) and before thread.obj (Init's _beginthread): .text 0x100197c0, and its empty 16-aligned .data
+   puts dllcrt0's _aexit_rtn at 0x1002e3e0, 12 bytes after fpinit's .data. vfs.c and zutil.c cannot hold that call
+   (the exe would pull memmove.obj early too), so a server function defined before Init did. The body is ours; its
+   COMDAT key (raw 160, 6 relocations) keeps /OPT:ICF's survivors: a_map.obj's static strncnt (0x1001df35) stays,
+   a_cmp's folds (raw 112 / 144 bodies keep a_cmp's and shift LIBCMT's .text from isctype on by -0x2b) */
+
+int srv_Talk(void) {
+  G17MSG m;
+  int i;
+
+  m.type = 0x4b;
+  m.sender = 0xff;
+  m.idx = -1;
+  m.next7 = 0;
+  memset(m.chat.to, 0, sizeof(m.chat.to));
+  memmove(m.chat.text, srv_TalkText, sizeof(srv_TalkText));
+  for (i = 0; i < 8; i++) {
+    if (srv_Clients[i].flags != 0) {
+      m.chat.to[0] = srv_Clients[i].id;
+      if (srv_PushSend(&srv_Clients[i], &m) == -1)
+        return -1;
+      srv_Clients[i].timeout = GetTickCount() + 10000;
+    }
+  }
+  return 0;
+}
 
 /* server:0x10008cc0, export Init: starts the server thread srv_Main on the network game record hdr; 1: started */
 
@@ -832,7 +862,7 @@ int srv_Exec(void) {
 }
 
 /* server_main's plain .data block opens with a 40-byte text no instruction or pointer of the image refers to (a
-   function /OPT:REF removed sent it, by its words a connection test): 0x10027ab0, right after zutil's last literal
+   function /OPT:REF removed sent it, by its words a connection test: srv_Talk): 0x10027ab0, right after zutil's last literal
    (the 4 zero bytes before it are the block's 8-alignment: it holds the >= 64-byte path buffers) */
 char srv_TalkText[40] = "This is Gilde talking, can you hear me?"; /* server:0x10027ab0 */
 char srv_GamePath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027ad8, game.ini's General/GamePath */
