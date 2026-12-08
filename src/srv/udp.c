@@ -45,7 +45,9 @@ void udp_Announce(u_short port, void *hdr) {
    x127 counts those two (125 without). udp_FindServers has exactly that shape (recvfrom and inet_ntoa the two).
    Reconstruction: the exe's body without its "WSAStartup failed" fprintf (the server's .data holds no literal of
    udp.obj: udp_Socket is followed by compress's "1.1.3") and without WSAGetLastError (pulled here it would put
-   WSAGetLastError before net's and break WS2_32's order) */
+   WSAGetLastError before net's and break WS2_32's order), and without its ioctlsocket(FIONBIO) (the same: an
+   ioctlsocket of udp.obj comes before net's WSAGetLastError and the IAT is not the image's), so this scan blocks in
+   recvfrom: what the server's udp.c did instead is unknown */
 int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   WSADATA wsa;
   UDPPACKET pkt;
@@ -53,7 +55,6 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   struct sockaddr_in addr;
   DWORD start;
   int fromlen;
-  u_long nonblock = 1;
   SOCKET s;
   int n, i;
 
@@ -75,10 +76,6 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
     return -1;
   }
   if (bind(s, (struct sockaddr *)&addr, sizeof(addr)) == SOCKET_ERROR) {
-    WSACleanup();
-    return -1;
-  }
-  if (ioctlsocket(s, FIONBIO, &nonblock) == SOCKET_ERROR) {
     WSACleanup();
     return -1;
   }
