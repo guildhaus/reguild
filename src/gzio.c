@@ -66,8 +66,9 @@ local int destroy OF((gz_stream * s));
 local void putLong OF((FILE * file, uLong x));
 local uLong getLong OF((gz_stream * s));
 
-#ifndef DCP_TARGET_server /* gz_open / gzopen: /OPT:REF removed them from the server's link: nothing of server.dll reads or writes a .gz
-   file by name; gzdopen (unlinked everywhere) goes with them, it is gz_open's only other caller */
+/* server.dll compiles gz_open / gzopen too, and its link removed them (/OPT:REF; dcp counts them unaddressed for
+   the server, as it has no per-target removed-by-/OPT:REF form for a function the exe holds): without them cl
+   emits gzread before check_header / get_byte / destroy, against the image's order (0x100034b0 ..) */
 /* ===========================================================================
      Opens a gzip (.gz) file for reading or writing. The mode parameter
    is as in fopen ("rb" or "wb"). The file is given either by file descriptor
@@ -221,7 +222,6 @@ const char *mode;
 
   return gz_open(name, mode, fd);
 }
-#endif
 
 /* ===========================================================================
  * Update the compression level and strategy
