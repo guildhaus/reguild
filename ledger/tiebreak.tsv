@@ -4671,6 +4671,7 @@ server	0x10009ac0	srv_RecvPacket	server_main	dbb69876a7c2d892	no	draft	sweep con
 server	0x10009ca0	srv_Receive	server_main	0c66014e317ae0bb	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	28fe70f65cd6fce3
 server	0x10009f70	srv_Send	server_main	beedbe3efc717cb6	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
 server	0x1000a900	amt_ExecuteOfficeMessage	amt	bcae11d749d77d9b	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	cdd9e8db850bd3f9
+server	0x1000b0d0	ahm_CreateAlchemist	ahm_net	6e21c6086e2f8548	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	871ac5fe4753cfb1
 server	0x1000c510	cm_ExCreateBuilding	cm	bc16f0a844266425	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	8c3be05072a84963
 server	0x1000ca10	cm_ExSellObjekt	cm	d685842f74d1ffc7	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	802beb00dc7cbe94
 server	0x1000e0b0	cm_ExSetPlant	cm	b51bd14a8e938b8e	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	8374c6d048d0da7a

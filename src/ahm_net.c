@@ -60,7 +60,7 @@ int ahm_SendCreateAlchemist(AIBLD *o, AHMSTEP *s) {
 
 #define AHM_ZERO6(m) memset(m, 0, 24)
 
-/* 0x4ec500, creates the alchemist character for the alchemist building m->building (kind 0x1e) from the creation message m: the first free slot
+/* 0x4ec500, server:0x1000b0d0, creates the alchemist character for the alchemist building m->building (kind 0x1e) from the creation message m: the first free slot
    of ai_Chars (or one of kind 0xf), its start values, the age and the four skills of the player prototype, the names m->x / m->y, the relations
    to all others random -0x20 .. 0x1f; the building's record ("ahm_AllocAhmInfo") gets the character, the shares and the first place with its
    value, and the building's place object (kind 6) is emptied and gets the place's good. Returns the character id or 0xffff. */
@@ -95,10 +95,17 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   ai_Chars[n].id = 0xffff;
   for (i = 0; i < 8; i++)
     ai_Chars[n].relatives[i] = -1;
+#ifdef DCP_TARGET_server
+  ai_CharCount++;
+  c->id = (unsigned short)n;
+  c->bld2 = o;
+  c->bld = o;
+#else
   c->bld2 = o;
   c->bld = o;
   ai_CharCount++;
   c->id = (unsigned short)n;
+#endif
   c->netId = ai_NextObjectId;
   c->kind = 0;
   c->v1f0 = 0;
@@ -124,8 +131,10 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   for (i = 0; i < 5; i++)
     c->skills[i] = (unsigned char)(util_Random(0x40) + 0x54);
   c->sex = 0;
+#ifndef DCP_TARGET_server /* the server keeps no names */
   strcpy(c->first, txt_Ptrs[TXT_AHM_VN_BEGIN + m->x]);
   strcpy(c->family, txt_Ptrs[TXT_AHM_NN_BEGIN + m->y]);
+#endif
   c->f01c = 1000.0f;
   v = util_RandomSq();
   c->f020 = 12.0f;
@@ -139,9 +148,11 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
     f3gmt_Relations_tbl[c->id][j] = (signed char)util_Random(0x40) - 0x20;
     ai_RelationMem_arr[c->id][j] = 0;
   }
+#ifndef DCP_TARGET_server /* no stage or head on the server */
   g = gm_Query(o->objList, 1, 0, 0x24b);
   gm_PlaceOnStage(c->netId, o->id, g != 0 ? g->objId : -1, 0, 0);
   gm_ChooseHeadIcon(c);
+#endif
   if (o->ahm == 0)
     o->ahm = mem_Alloc(sizeof(AHMREC), "ahm_AllocAhmInfo");
   memset(o->ahm, 0, sizeof(AHMREC));

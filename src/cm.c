@@ -130,7 +130,7 @@ typedef struct
   D3PATH *anim;  /* 0x04, its flight path (d3anim_CreatePath) */
   int x, y;      /* 0x08, the target cell */
 } CMGRENADE;
-/* 0x4c3180, the size in bytes of the game message m by its type: fixed per type, the lists 0x16 / 0x17 a 0x15-byte
+/* 0x4c3180, server:0x1000b9d0, the size in bytes of the game message m by its type: fixed per type, the lists 0x16 / 0x17 a 0x15-byte
    head and data[4] records of w * h + 4 bytes, 0x18 a head and data[4] records of 5, 0x20 by its kind byte data[0];
    0x91 (the whole G17MSG body) for any other type. One return per type, as the original: its jump table has an
    entry per type (0x67 direct entries), which VC6 builds only when the cases are distinct statements */
@@ -285,7 +285,11 @@ int cm_MessageSize(G17MSG *m) {
   case 0x30:
     return 0x3c;
   case 0x32:
+#ifdef DCP_TARGET_server
+    return 0x34; /* the server's message 0x32 is 4 bytes longer */
+#else
     return 0x30;
+#endif
   case 0x35:
     return 0x5d;
   case 0x37:
