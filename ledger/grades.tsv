@@ -4941,8 +4941,12 @@ server	0x10016040	gm_GetGebaeudeHauptraum	f3gmt	byte	readable
 server	0x100160e0	gm_BuildingClass	f3gmt	byte	readable	
 server	0x100161a0	gm_FindBuildingById	f3gmt	byte	readable	
 server	0x100161e0	gm_IsHomeType	f3gmt	byte	readable	
+server	0x10016230	gm_AssignBuilding	f3gmt	byte	readable	
 server	0x10016370	gm_AllocRaum	f3gmt	byte	readable	
 server	0x10016640	gm_RemoveObjectFromBuilding	f3gmt	byte	readable	
+server	0x10016670	gm_FreeObject	f3gmt	byte	readable	
+server	0x100166a0	gm_ReleaseCharacter	f3gmt	byte	readable	
+server	0x100166c0	gm_KillSpieler	f3gmt	byte	readable	
 server	0x100167e0	gm_ResetCharacters	f3gmt	byte	readable	
 server	0x10016840	gm_SexForJob	f3gmt	byte	readable	
 server	0x10016860	gm_SexForTitle	f3gmt	byte	readable	
