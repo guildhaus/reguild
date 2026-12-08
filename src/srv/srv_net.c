@@ -111,6 +111,33 @@ void srv_NetError(int err) {
 
 
 
+extern int srv_NetUnreadBss[12];
+
+/* removed by /OPT:REF: a reader of srv_NetUnreadBss (0x30 unread .bss bytes, see below: data of functions the link
+   removed). What it did is not in the image: the name and body (the shares of three packet kinds' received / sent
+   packets and bytes, as the exe's net_Stats) are ours, the minimum the evidence asks for. Its size is evidence too: see
+   gm_SrvCountKinds (src/srv/f3gm.c) */
+
+void srv_NetShares(unsigned int *out, int clear) {
+  unsigned int tot[4];
+  int i, k;
+
+  for (k = 0; k < 4; k++)
+    tot[k] = 0;
+  for (i = 0; i < 3; i++)
+    for (k = 0; k < 4; k++)
+      tot[k] += srv_NetUnreadBss[i * 4 + k];
+  for (i = 0; i < 3; i++)
+    for (k = 0; k < 4; k++)
+      out[i * 4 + k] = tot[k] ? srv_NetUnreadBss[i * 4 + k] * 100 / tot[k] : 0;
+  out[12] = tot[0] + tot[2];
+  out[13] = tot[1] + tot[3];
+  out[14] = tot[0] > tot[2] ? tot[0] - tot[2] : tot[2] - tot[0];
+  if (clear)
+    for (k = 0; k < 12; k++)
+      srv_NetUnreadBss[k] = 0;
+}
+
 /* the image's .bss holds 0x30 unread bytes between server_main's srv_Quit (0x10031270) and gv's 8-aligned block
    (0x100312a8, 4 bytes of it its alignment): no instruction or pointer refers to them, so they are .bss of
    functions /OPT:REF removed in one of the objects between (this one, amt, ai, ahm, ahm_net; none of their exe

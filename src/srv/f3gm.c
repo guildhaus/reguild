@@ -171,6 +171,53 @@ AIOBJ *gm_HomeObject(AIBLD *bld) {
 }
 
 
+extern int gm_SrvUnreadBss[7];
+
+/* removed by /OPT:REF: a reader of gm_SrvUnreadBss (f3gm's 0x1c unread .bss bytes, server:0x10032000: data of functions
+   the link removed, so such a function existed). What it did is not in the image: the name and body are ours, the
+   minimum the evidence asks for (it fills the seven ints from a kind list). Its size is evidence too: /OPT:ICF keeps the image's survivor of every fold group (cm's handler groups, a_map's strncnt, initmon's
+   fix_grouping, ...) only with three such removed functions of these sizes: srv_net's after srv_NetError (raw 208, 4
+   relocations), f3gm's between gm_HomeObject and gm_SpawnCharacter (raw 272, 4) and f3gmt's after gm_Query (raw 64,
+   6), LINK's VC6 qsort of all COMDATs by (size, relocations) putting equal bodies in that order (simulated) */
+
+void gm_SrvCountKinds(unsigned char *kinds, int n, int scale) {
+  int t[7];
+  int i, k, sum, lo, hi;
+
+  for (k = 0; k < 7; k++)
+    t[k] = 0;
+  lo = 0x7fffffff;
+  hi = 0;
+  for (i = 0; i < n; i++) {
+    k = kinds[i];
+    if (k > 6)
+      k = 6;
+    t[k] += scale + k * scale / 7;
+    if (kinds[i] < lo)
+      lo = kinds[i];
+    if (kinds[i] > hi)
+      hi = kinds[i];
+  }
+  for (k = 0; k < 6; k++)
+    if (t[k] > t[k + 1]) {
+      i = t[k];
+      t[k] = t[k + 1];
+      t[k + 1] = i;
+    }
+  sum = 0;
+  for (k = 0; k < 7; k++) {
+    sum += t[k];
+    t[k] = sum;
+  }
+  for (k = 0; k < 7; k++)
+    gm_SrvUnreadBss[k] = sum > 0 ? t[k] * 100 / sum : 0;
+  if (n > 0) {
+    gm_SrvUnreadBss[0] = lo;
+    gm_SrvUnreadBss[6] = hi;
+    gm_SrvUnreadBss[3] = (lo + hi) / 2;
+  }
+}
+
 /* server:0x10013f80, creates a character: flags bit 0 = gm_CreateRandomChild(age), else gm_CreateCharacter(type, -1, -1, age, 0, job, title, 2); bit 1 (random child only): sets its jobId / title; bit 2: places it on the stage of the building bld at its gm_HomeObject. Returns the character or 0 */
 
 AICHAR *gm_SpawnCharacter(unsigned char flags, int type, int age,

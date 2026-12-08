@@ -46,6 +46,21 @@ extern char srv_TalkText[40];       /* server:0x10027ab0 */
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) { return TRUE; }
 
+/* removed by /OPT:REF: a function of this file before srv_Talk that called Sleep. Evidence: the IAT order (LINK's VC6
+   qsort of the loaded import thunks) is the image's for KERNEL32 only when server_main.obj lists Sleep before
+   srv_Talk's GetTickCount among its externals (the compiler lists them function by function in source order);
+   no earlier object references Sleep. Its name, purpose and body are ours, the minimum the evidence asks for */
+
+void srv_WaitReady(void) {
+  int i;
+
+  for (i = 0; i < 200; i++) {
+    if (srv_Ready != 0)
+      return;
+    Sleep(15);
+  }
+}
+
 /* unlinked, removed by /OPT:REF: the connection test that sent srv_TalkText to every connection as a chat line
    (message 0x4b). Evidence: LIBCMT's memmove.obj, which nothing surviving calls, sits in the image right after
    toupper.obj (vfs) and before thread.obj (Init's _beginthread): .text 0x100197c0, and its empty 16-aligned .data

@@ -656,6 +656,21 @@ extern AIBLD *gm_BQCursor;
 void rt_FreePoints(struct RTPOINT *p); /* 0x4bd9e0 */
 /* 0x500190 */
 
+extern int gm_QueryUnreadBss; /* server:0x10032050 */
+
+/* removed by /OPT:REF: a reader of gm_QueryUnreadBss (server:0x10032050, an unread int among gm_Query's state between
+   gm_QueryStopFirst and gm_BQCursor: data of a function the link removed). What it did is not in the image: the name
+   and body (a reset of the query state) are ours, the minimum the evidence asks for. Its size is evidence too: see
+   gm_SrvCountKinds (src/srv/f3gm.c) */
+
+void gm_QueryReset(char all, char children) {
+  gm_QueryFirst = 1;
+  gm_QueryScanned = 0;
+  gm_QueryScanAll = all;
+  gm_QueryChildren = children;
+  gm_QueryUnreadBss = all ? -1 : children * 4;
+}
+
 /* server:0x10014e40, the first free record (prototype 0) of the object instance table ai_Objects (0x5008 records of 0x43 bytes), 0 when it is full */
 
 AIOBJ *gm_FindFreeObject(void) {
