@@ -572,6 +572,40 @@ AMTKIND amt_Kinds[40] = {{0, 0, 0, "", 0, 0, 5.0f},
                          {37, 8, 11, "", 30000, 0, 5.0f},
                          {38, 8, 12, "", 50000, 0, 5.0f},
                          {39, 8, 12, "", 50000, 0, 5.0f}}; /* server:0x10027ef8 */
+/* amt's named constants: the image's .rdata holds them (0x10024368 .. 0x100246a8, the exe's bytes) before amt's
+   literals; no surviving instruction of server.dll reads them (amt_Rating is not in the DLL) */
+const AMTRATEROW amt_TabA[15] = {
+    {11, {0.0f, -3.0f, -5.0f, -3.0f, -8.0f, -8.0f, -12.0f, 0.0f, -15.0f}},
+    {12, {0.0f, -3.0f, -5.0f, -3.0f, -8.0f, -8.0f, -12.0f, 0.0f, -15.0f}},
+    {13, {0.0f, -3.0f, -3.0f, -3.0f, -5.0f, -10.0f, -10.0f, 0.0f, -15.0f}},
+    {14, {0.0f, -5.0f, -5.0f, -5.0f, -8.0f, -12.0f, -12.0f, 0.0f, -15.0f}},
+    {1, {0.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 0.0f, 0.0f, -15.0f}},
+    {2, {0.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 0.0f, 0.0f, -15.0f}},
+    {3, {0.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 0.0f, 0.0f, -15.0f}},
+    {15, {0.0f, 5.0f, 5.0f, 5.0f, 5.0f, 3.0f, 0.0f, 0.0f, -15.0f}},
+    {7, {0.0f, 3.0f, 3.0f, -5.0f, -8.0f, 10.0f, 0.0f, 0.0f, -15.0f}},
+    {4, {0.0f, 3.0f, 5.0f, 5.0f, 0.0f, -5.0f, -5.0f, 0.0f, -15.0f}},
+    {8, {0.0f, 5.0f, -5.0f, 5.0f, 5.0f, -5.0f, -5.0f, 0.0f, -15.0f}},
+    {6, {0.0f, 5.0f, 0.0f, -5.0f, 0.0f, -12.0f, -5.0f, 0.0f, -15.0f}},
+    {5, {0.0f, 5.0f, 0.0f, 0.0f, 0.0f, -10.0f, -5.0f, 0.0f, -15.0f}},
+    {9, {0.0f, 5.0f, 5.0f, 5.0f, 0.0f, -10.0f, -10.0f, 0.0f, -15.0f}},
+    {10,
+     {0.0f, 5.0f, 10.0f, 5.0f, 5.0f, 5.0f, 5.0f, 0.0f,
+      -15.0f}}}; /* server:0x10024368, the 15 rows of amt_Rating's rank columns by job title group */
+const int amt_TabARows =
+    15; /* server:0x100245c0, the row count; no reader (the loops count to 15 themselves) */
+const AMTRATEROW amt_TabB[5] = {
+    {35, {-15.0f, -10.0f, -10.0f, -10.0f, 0.0f, -5.0f, 0.0f, 0.0f, 0.0f}},
+    {36, {-15.0f, -10.0f, -10.0f, -10.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f}},
+    {37, {-15.0f, -10.0f, -10.0f, -10.0f, -5.0f, -5.0f, 0.0f, 0.0f, 0.0f}},
+    {39, {-20.0f, -15.0f, -15.0f, -15.0f, -10.0f, -5.0f, -5.0f, 0.0f, 0.0f}},
+    {38,
+     {-20.0f, -15.0f, -15.0f, -15.0f, -5.0f, -10.0f, -5.0f, 0.0f,
+      0.0f}}}; /* server:0x100245c8, the 5 rows of amt_Rating's status keys 0x23 .. 0x27 */
+const int amt_TabBRows =
+    5; /* server:0x10024690, the row count; no reader (the loops count to 5 themselves) */
+const float amt_Pay[5] = {1.10000002f, 1.04999995f, 1.0f, 0.949999988f,
+                          0.899999976f}; /* server:0x10024694 */
 
 
 AMTREC amt_Table_tbl[42]; /* server:0x101db180 */
