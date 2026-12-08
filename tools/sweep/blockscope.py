@@ -5,6 +5,7 @@
     python tools/sweep/blockscope.py --unit main     # one unit's functions
     python tools/sweep/blockscope.py --scalars       # scalars too (default: arrays and struct / typedef'd records)
     python tools/sweep/blockscope.py NAME --scalars --locals a,b   # only these locals
+    python tools/sweep/blockscope.py --target server # another target's functions
 
 Why: VC6 packs block locals with disjoint scopes into one stack slot, so the frame size and the instructions do
 not tell whether `AIMSG msg;` stood at the top of the function or in each block that fills it. Two other things
@@ -22,12 +23,15 @@ check the result reads well (the script inserts the declaration and a blank line
 import argparse, os, re, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py)
+TARGET = None  # --target: the binary dcp measures against (None: the default target)
 DECL = re.compile(r"^    ((?:struct |union |unsigned |signed |const )*[A-Za-z_]\w*(?: \*+| +\*+|\s+))(\w+)((?:\[[^\]]*\])*);[ \t]*(/\*.*\*/)?[ \t]*$")
 SCALARS = {"int", "char", "short", "long", "float", "double", "unsigned", "signed"}
 
 
 def dcp(*args):
-    r = subprocess.run(["dcp"] + list(args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(target.dcp(TARGET, *args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout + r.stderr
 
 
@@ -173,6 +177,7 @@ def apply(lines, plans):
 def run(name, vs):
     # one file per function under build/ (ignored), overwritten on the next run: nothing piles up in %TEMP%
     d = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "blockscope")
+    d = target.cache(d, TARGET)
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, name + ".txt")
     with open(path, "w", encoding="latin-1", newline="\n") as f:
@@ -193,7 +198,10 @@ def main():
     ap.add_argument("--scalars", action="store_true")
     ap.add_argument("--lists", action="store_true", help="split `T a, b;` declaration lists first (one line per name in the variants)")
     ap.add_argument("--locals", help="comma list: only these locals (frame sweep s21: the escaped ones framescan.py names)")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
     todo = a.names or queue(a.unit)
     tried = moved = 0
     for name in todo:
@@ -218,7 +226,8 @@ def main():
         if better:
             moved += 1
             _, lab, r = better[0]
-            print("%-34s %s %d ins -> %s: %s %d ins   (dcp try %s %s --apply %s)" % (name, ctl[0], ctl[1], lab, r[0], r[1], name, path, lab))
+            print("%-34s %s %d ins -> %s: %s %d ins   (%s)" % (name, ctl[0], ctl[1], lab, r[0], r[1],
+                                                            " ".join(target.dcp(TARGET, "try", name, path, "--apply", lab))))
         else:
             os.unlink(path)
         sys.stdout.flush()

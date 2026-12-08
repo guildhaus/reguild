@@ -1,7 +1,7 @@
 """Compile a file with a c2.dll in which chosen call sites are skipped, and print one function's listing
 (or a unified diff against the unpatched back end).
 
-  c2pass.py SRC FUNC [--skip 0xVA[,0xVA..]] [--diff] [--blocks] [--flags "/I.. .."]
+  c2pass.py SRC FUNC [--skip 0xVA[,0xVA..]] [--diff] [--blocks] [--flags "/I.. .."] [--target NAME]
   c2pass.py --list         the call sites known to switch one back-end step off
 """
 import os, re, shutil, subprocess, sys, difflib, argparse, hashlib
@@ -14,6 +14,9 @@ ROOT = r"C:\Users\andre\Documents\gildegold"
 ENV = dict(os.environ)
 ENV["INCLUDE"] = VC + r"\VC98\Include"
 ENV["PATH"] = VC + r"\Common\MSDev98\Bin;" + ENV["PATH"]
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py)
+TARGET = None   # --target (None: the default target): the unit compiles with its cflags and DCP_TARGET_<name>
 
 
 # call sites of C2 13.00.9044 whose skip leaves a valid listing without one step (address: what is switched off)
@@ -48,9 +51,9 @@ def bindir(skips):
 
 def listing(src, fn, skips, blocks=False, flags=()):
     d = bindir(skips)
-    tag = os.path.splitext(os.path.basename(src))[0]
+    tag = target.tag(TARGET) + os.path.splitext(os.path.basename(src))[0]
     asm = os.path.join(d, tag + ".asm")
-    cmd = [os.path.join(d, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy"] + (["/d2FAF"] if blocks else []) + list(flags) + \
+    cmd = [os.path.join(d, "CL.EXE"), "/nologo", "/c"] + target.cflags(TARGET) + (["/d2FAF"] if blocks else []) + list(flags) + \
           ["/I" + ROOT + r"\include", "/I" + ROOT + r"\src", r"/IC:\Tools\DXSDK61\include", "/Fa" + asm,
            "/Fo" + os.path.join(d, tag + ".obj"), os.path.abspath(src)]
     r = subprocess.run(cmd, env=ENV, cwd=ROOT, capture_output=True, text=True, timeout=120)
@@ -78,7 +81,9 @@ if __name__ == "__main__":
     ap.add_argument("--diff", action="store_true")
     ap.add_argument("--blocks", action="store_true")
     ap.add_argument("--flags", default="")
+    target.option(ap)
     a = ap.parse_args()
+    TARGET = a.target
     if a.list or not a.func:
         for va, what in PASSES:
             print("0x%x  %s" % (va, what))

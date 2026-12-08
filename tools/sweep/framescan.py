@@ -1,17 +1,21 @@
 """framescan.py: the frame-sweep candidate list (frame sweep s21).
 
-    uv run python tools/sweep/framescan.py [--out FILE] [NAME ..]
+    uv run python tools/sweep/framescan.py [--out FILE] [--target NAME] [NAME ..]
 
 For every function below byte (ledger/grades.tsv) runs `dcp frame NAME` and keeps those whose frame size differs
 from the original's or that have `shared in the original:` lines, AND whose source has a function-scope local whose
 address escapes (`&x` anywhere, or an array / record local named as a call argument). Those locals are the lever of
 vc6-matching "Size queue s20": an escaped function-scope local gets a slot that conflicts with everything; block
 locals with disjoint scopes share one. Ranked: in the size queue first, then shape before draft, then fewest
-differing instructions (from `dcp grade NAME`).
+differing instructions (from `dcp grade NAME`). The size queue (tools/exe/exemeasure.py) is the default target's
+only; for another target the ranking starts at the grade.
 """
 import argparse, os, re, subprocess, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py)
+TARGET = target.default()
 DECL = re.compile(r"^    ((?:struct |union |unsigned |signed |const )*[A-Za-z_]\w*(?:\s*\*+\s*|\s+))(\w+)((?:\[[^\]]*\])*)\s*(?:=[^;]*)?;")
 
 
@@ -24,13 +28,15 @@ def below_byte():
     out = []
     for l in open(os.path.join(ROOT, "ledger", "grades.tsv"), encoding="utf-8"):
         p = l.rstrip("\n").split("\t")
-        if len(p) > 4 and p[0] == "exe" and p[4] != "byte":
+        if len(p) > 4 and p[0] == TARGET and p[4] != "byte":
             out.append((p[2], p[3], p[4]))
     return out
 
 
 def size_queue():
     q = set()
+    if TARGET != target.default():
+        return q
     for l in run(["uv", "run", "python", "tools/exe/exemeasure.py", "--queue", "-n", "400"]).splitlines():
         for m in re.finditer(r"\b([a-z0-9]+_\w+)\b", l):
             q.add(m.group(1))
@@ -38,7 +44,7 @@ def size_queue():
 
 
 def escaped_locals(name):
-    head = run(["dcp", "fn", name]).splitlines()
+    head = run(target.dcp(TARGET, "fn", name)).splitlines()
     if not head:
         return []
     m = re.search(r"at=(\S+):(\d+)-(\d+)", head[0])
@@ -75,7 +81,7 @@ def escaped_locals(name):
 
 
 def vector_locals(name):
-    head = run(["dcp", "fn", name]).splitlines()
+    head = run(target.dcp(TARGET, "fn", name)).splitlines()
     m = re.search(r"at=(\S+):(\d+)-(\d+)", head[0]) if head else None
     if not m:
         return []
@@ -89,7 +95,7 @@ def vector_locals(name):
 
 
 def ins_of(name):
-    o = run(["dcp", "grade", name])
+    o = run(target.dcp(TARGET, "grade", name))
     m = re.search(r"dist='(\d+) ins", o)
     return int(m.group(1)) if m else 9999
 
@@ -99,14 +105,17 @@ def main():
     ap.add_argument("names", nargs="*")
     ap.add_argument("--out")
     ap.add_argument("--vec", action="store_true", help="instead: ours smaller than the original's with a function-scope D3VECTOR local (the original's D3VECTOR4, 4 bytes more per vector)")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
     fns = below_byte()
     if a.names:
         fns = [f for f in fns if f[0] in a.names]
     sq = size_queue()
     rows = []
     for name, unit, grade in fns:
-        fr = run(["dcp", "frame", name])
+        fr = run(target.dcp(TARGET, "frame", name))
         m = re.search(r"frame: ours (0x[0-9a-f]+) bytes.*?the original (0x[0-9a-f]+)", fr)
         if not m:
             continue

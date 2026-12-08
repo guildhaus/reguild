@@ -2,6 +2,7 @@
 
     python tools/c2dag/flip.py src/d3_int_io.c d3io_AttachStock --want "lea esi, DWORD PTR \\[ecx\\+edx\\]"
     python tools/c2dag/flip.py SRC FUNC --want REGEX [--avoid REGEX] [--try OUT.txt] [--base VARIANTS.txt LABEL]
+    python tools/c2dag/flip.py SRC FUNC --want REGEX --target server   # compiled as for another target
 
 Every statement line of FUNC is deleted, duplicated, swapped with the next one, and its tokens are replaced
 (constants, comparison and logic operators, int types); each mutant is compiled with the project's flags and the
@@ -21,6 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 VC = os.environ.get("C2DAG_VC", r"C:\Tools\MSVC600-SP5PP")
 DX = os.environ.get("C2DAG_DX", r"C:\Tools\DXSDK61\include")
 OUT = os.path.join(ROOT, "build", "c2dag", "flip")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py: the target's cflags)
+TARGET = None   # --target (None: the default target)
 TOKENS = ((r"\b0\b", ["1"]), (r"\b1\b", ["0", "2"]), (r"\b2\b", ["3"]), (r"\b3\b", ["2"]), (r"0x[0-9a-fA-F]+", ["0x7"]),
           (r"<=", ["<"]), (r">=", [">"]), (r"==", ["!="]), (r"!=", ["=="]), (r" < ", [" <= "]), (r" > ", [" >= "]),
           (r"&&", ["||"]), (r"\|\|", ["&&"]), (r"\bint\b", ["unsigned", "short", "char"]),
@@ -42,7 +46,7 @@ def listing(tag, text, fn):
     c, a, o = (os.path.join(OUT, tag + x) for x in (".c", ".asm", ".obj"))
     with open(c, "w", encoding="latin-1", newline="\n") as f:
         f.write(text)
-    r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c"] + target.cflags(TARGET) + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fo" + o, "/Fa" + a, c],
                        env=env(), capture_output=True, text=True, cwd=ROOT)
     out = None
@@ -76,7 +80,10 @@ def main():
     ap.add_argument("--scope", choices=("func", "file"), default="func",
                     help="file: mutate every line of the unit OUTSIDE the function too (declarations, macros, the "
                          "functions defined above it); --try is then not written")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET, OUT
+    TARGET, OUT = a.target, target.cache(OUT, a.target)
     os.makedirs(OUT, exist_ok=True)
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
     lines = text.split("\n")

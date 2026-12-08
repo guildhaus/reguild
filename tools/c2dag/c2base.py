@@ -5,6 +5,7 @@ of a strength-reduced pointer").
     python tools/c2dag/c2base.py src/d2.c d2_OpenForm                       # the tree
     python tools/c2dag/c2base.py src/d2.c d2_OpenForm --variants FILE --label L
     python tools/c2dag/c2base.py src/d2.c d2_OpenForm --temps               # + every optimizer temporary made
+    python tools/c2dag/c2base.py SRC FUNC --target server                   # compiled as for another target
 
 Output, per loop (inner loops first): `PASS start`, then `LEADER tID init=.. n=USES uses[op@line ..]` for the list
 head and `  CAND tID .. n=USES (leader count now N)` for each later temporary of the same family. uses(CAND) <
@@ -50,6 +51,7 @@ def setup():
 
 def main():
     a = sys.argv[1:]
+    c2trace.TARGET = c2trace.target.pop(a)   # --target NAME: that target's cflags and DCP_TARGET_<name>
     temps = "--temps" in a
     vf = a[a.index("--variants") + 1] if "--variants" in a else None
     lb = a[a.index("--label") + 1] if "--label" in a else None
@@ -61,7 +63,7 @@ def main():
     if vf:
         text, _ = c2trace.variant_text(text, fn, vf, lb, src=src)
     setup()
-    c = os.path.join(WORK, os.path.basename(src))
+    c = os.path.join(WORK, c2trace.target.tag(c2trace.TARGET) + os.path.basename(src))
     open(c, "w", encoding="latin-1", newline=chr(10)).write(text)
     out = os.path.splitext(c)[0] + ".base"
     if os.path.exists(out):
@@ -71,7 +73,7 @@ def main():
     e["C2BASE_FUNC"] = fn
     if temps:
         e["C2BASE_TEMPS"] = "1"
-    r = subprocess.run([os.path.join(BIN, "cl.exe"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([os.path.join(BIN, "cl.exe"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fo" + os.path.splitext(c)[0] + ".obj", c],
                        env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:

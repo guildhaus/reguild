@@ -4,12 +4,16 @@ traced to the constants' types (dd_SetMode: unsigned trees keep constants zero-e
 divide and the products stay apart). Proxy: c2tree.c (C2TREE_OUT, C2TREE_FUNC).
 
     python tools/c2dag/c2tree.py FILE.c [FUNC] [--flags "/DX ..."]   # a small test file, or a copied unit
+    python tools/c2dag/c2tree.py FILE.c FUNC --target server         # a unit of another target
 
-The file is compiled with /O2 /Gy (plus --flags) through the proxy; prints the tree dump, then FUNC's listing.
+The file is compiled with the target's cflags and /DDCP_TARGET_<name> (decompanion.toml; plus --flags) through the
+proxy; prints the tree dump, then FUNC's listing.
 """
 import argparse, os, re, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py: the target's cflags)
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WORK = os.path.join(ROOT, "build", "c2dag", "tree")
 BIN = os.path.join(WORK, "bin")
@@ -48,6 +52,7 @@ def main():
     ap.add_argument("file")
     ap.add_argument("func", nargs="?")
     ap.add_argument("--flags", default="")
+    target.option(ap)
     a = ap.parse_args()
     setup()
     c = os.path.join(WORK, "p.c")
@@ -59,7 +64,7 @@ def main():
     e["C2TREE_OUT"] = out
     if a.func:
         e["C2TREE_FUNC"] = a.func
-    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + target.cflags(a.target) + ["/I" + os.path.join(ROOT, "include"),
            "/I" + os.path.join(ROOT, "src")] + a.flags.split() + ["/Fa" + os.path.join(WORK, "p.asm"),
                                                                   "/Fo" + os.path.join(WORK, "p.obj"), c]
     r = subprocess.run(cmd, env=e, cwd=WORK, capture_output=True, text=True)

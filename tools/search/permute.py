@@ -1,8 +1,8 @@
 """permute: a dcp try variants file with every order of a run of statements (store fills, clears, inits, initialised
 declarations), so nobody has to write the generator again.
 
-    python tools/search/permute.py NAME A B [-o FILE] [--max N] [--sample S]
-    dcp try NAME FILE
+    python tools/search/permute.py NAME A B [-o FILE] [--max N] [--sample S] [--target NAME]
+    dcp [--target NAME] try NAME FILE
 
 A and B are file lines (as `dcp fn NAME` prints them, at=src/unit.c:FIRST-LAST) of the run, inclusive; each line is one
 statement and they are permuted as whole lines (a multi-line statement: join it first, or permute around it). The
@@ -14,6 +14,8 @@ move/swap check is stricter, permute.py does not check).
 import argparse, itertools, math, os, random, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py)
 
 
 def main():
@@ -25,8 +27,9 @@ def main():
     ap.add_argument("--max", type=int, default=5040)
     ap.add_argument("--sample", type=int, default=0)
     ap.add_argument("--seed", type=int, default=1)
+    target.option(ap)
     a = ap.parse_args()
-    r = subprocess.run(["dcp", "fn", a.name], cwd=ROOT, capture_output=True, text=True, encoding="latin-1")
+    r = subprocess.run(target.dcp(a.target, "fn", a.name), cwd=ROOT, capture_output=True, text=True, encoding="latin-1")
     m = re.search(r"at=(\S+):(\d+)-(\d+)", r.stdout)
     if not m:
         sys.exit("permute: dcp fn %s gave no location" % a.name)
@@ -54,7 +57,7 @@ def main():
             if p != list(range(n)) and tuple(p) not in seen:
                 seen.add(tuple(p))
                 orders.append(p)
-    out = a.out or os.path.join(ROOT, "build", "climb", "%s.perm%d-%d.txt" % (a.name, a.a, a.b))
+    out = a.out or os.path.join(target.cache(os.path.join(ROOT, "build", "climb"), a.target), "%s.perm%d-%d.txt" % (a.name, a.a, a.b))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="latin-1", newline="\n") as f:
         for p in orders:
@@ -62,7 +65,7 @@ def main():
             f.write("### p%s\n%s\n\n" % ("-".join(map(str, p)), "\n".join(body)))
     # messages go to stderr: `permute.py ... > FILE` must not mix them into a variants file
     sys.stderr.write("%d variants (%d lines) -> %s\n" % (len(orders), n, os.path.relpath(out, ROOT)))
-    sys.stderr.write("then: dcp try %s %s\n" % (a.name, out.replace("\\", "/")))
+    sys.stderr.write("then: %s\n" % " ".join(target.dcp(a.target, "try", a.name, out.replace("\\", "/"))))
 
 
 if __name__ == "__main__":

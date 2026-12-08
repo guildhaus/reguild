@@ -5,6 +5,7 @@
     python tools/search/climb.py NAME --base FILE           # start from another whole-function text
     python tools/search/climb.py NAME --ops swap,move,local  # only these operators (see OPS)
     python tools/search/climb.py NAME --resume              # go on from the last run's beam (build/climb/NAME.json)
+    python tools/search/climb.py NAME --target server       # a function of another target (build/climb/server/NAME.*)
 
 Why: a worker tries a few hundred variants of a function by hand; the last hunks of a hard function need the
 right COMBINATION of two or three ordinary changes (a named local here, one statement moved there), and no single
@@ -33,10 +34,14 @@ works on lines and tokens, and a mutant that does not compile costs one row.
 """
 import argparse, difflib, hashlib, json, os, random, re, subprocess, sys, tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import target  # noqa: E402  (tools/target.py: --target, dcp's command line, the caches)
+
 ROOT = os.getcwd()
 while not os.path.exists(os.path.join(ROOT, "decompanion.toml")) and os.path.dirname(ROOT) != ROOT:
     ROOT = os.path.dirname(ROOT)
 OUT = os.path.join(ROOT, "build", "climb")
+TARGET = None   # --target: the binary dcp measures against (None: the default target)
 KEYWORD = re.compile(r"^\s*(if|else|for|while|do|switch|case|default|return|goto|break|continue|\}|\{|#)")
 MEMBER = re.compile(r"(?<![\w\.>\]])([A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*|\[[A-Za-z_0-9]\w*(?: [+\-] \d+)?\])+)(?!\s*\()")
 IDENT = re.compile(r"[A-Za-z_]\w*")
@@ -46,7 +51,7 @@ TYPES = ["int", "float"]
 
 
 def dcp(*args, timeout=3600):
-    r = subprocess.run(["dcp"] + list(args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    r = subprocess.run(target.dcp(TARGET, *args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     return r.stdout + r.stderr
 
 
@@ -529,9 +534,12 @@ def main():
     ap.add_argument("--unsafe", action="store_true", help="move and swap without the meaning check (a statement may then cross a call, an exit or a statement it depends on)")
     ap.add_argument("--types", help="the local operator's types, comma separated (default int,float; e.g. int,float,unsigned int,short,char *)")
     ap.add_argument("--resume", action="store_true")
+    target.option(ap)
     a = ap.parse_args()
-    global UNSAFE
+    global UNSAFE, TARGET, OUT
     UNSAFE = a.unsafe
+    TARGET = a.target
+    OUT = target.cache(OUT, a.target)   # NAME.json / NAME.best.c of one target must not resume another's
     if a.types:
         TYPES[:] = [t.strip() for t in a.types.split(",") if t.strip()]
     os.makedirs(OUT, exist_ok=True)

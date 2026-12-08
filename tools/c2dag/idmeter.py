@@ -2,6 +2,7 @@
 operands (see c2ids.py for the rule) and whether the variant's code is otherwise the tree's.
 
     python tools/c2dag/idmeter.py src/f3init.c init_OpenTown --stmt "b = &ai_Blds[k];" --nth 3 --variants FILE [LABEL ..]
+    ... [--target NAME]   (compiled as for another target)
 
 --stmt TEXT / --nth N: the statement, as the N-th line of the function that contains TEXT (default the last), found
 again in every variant (a line number would move). Without --variants: the tree alone.
@@ -72,10 +73,12 @@ def main():
     ap.add_argument("src"); ap.add_argument("func")
     ap.add_argument("--stmt", required=True); ap.add_argument("--nth", type=int, default=0)
     ap.add_argument("--variants"); ap.add_argument("labels", nargs="*")
+    c2trace.target.option(ap)
     a = ap.parse_args()
+    c2trace.TARGET = a.target   # c2ids.run compiles with its cflags
     os.makedirs(c2ids.WORK, exist_ok=True)
     tree = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = c2trace.target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # another target's: NAME_unit.*
     row, base = measure(tree, a.func, a.stmt, a.nth, tag)
     print("%-16s %s" % ("(tree)", row))
     if not a.variants:

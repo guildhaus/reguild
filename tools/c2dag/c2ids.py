@@ -6,6 +6,7 @@ symbol ids C2 sorts by, for one source line of one function (C2 13.00.9044).
     python tools/c2dag/c2ids.py src/f3init.c init_OpenTown --acct               # where the function's ids go
     python tools/c2dag/c2ids.py src/d2.c d2_DrawSlider --line 1217 --keys      # C2's own keys and hashes
     python tools/c2dag/c2ids.py src/d2.c d2_DrawSlider --vn                    # the expression table in order
+    python tools/c2dag/c2ids.py SRC FUNC --vn --target server                  # compiled as for another target
 
 The rule (optimize.c, FUN_1071f5e8 -> FUN_10725527 with the comparator FUN_10724175): the operands of a
 commutative tuple (add 26e, mul 270, and / or / xor 273..275, 27f, 280) are merge-sorted, stable, by DESCENDING key:
@@ -87,7 +88,7 @@ def run(c, func, lo, hi, acct=False, keys=False, vn=False):
         e["C2IDS_KEYS"] = "1"
     if vn:
         e["C2IDS_VN"] = "1"
-    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.splitext(c)[0] + ".asm",
                         "/Fo" + os.path.splitext(c)[0] + ".obj", c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
@@ -175,12 +176,14 @@ def main():
                     "opcode, the operands numbered (a symbol's name and id, #constant)")
     ap.add_argument("--raw", action="store_true", help="the proxy's raw tuples per phase")
     ap.add_argument("--acct", action="store_true", help="where the function's ids go")
+    c2trace.target.option(ap)
     a = ap.parse_args()
+    c2trace.TARGET = a.target
     if a.line is None and not a.acct and not a.vn:
         raise SystemExit("give --line N, --acct or --vn")
     os.makedirs(WORK, exist_ok=True)
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = c2trace.target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # another target's: NAME_unit.*
     if a.variants:
         text, lab = c2trace.variant_text(text, a.func, a.variants, a.label, src=a.src)
         tag += "_" + re.sub(r"\W", "_", lab)

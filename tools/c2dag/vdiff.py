@@ -2,6 +2,7 @@
 
     uv run --with capstone python tools/c2dag/vdiff.py src/main.c main_RoundReport VARIANTS.txt LABEL
     uv run --with capstone python tools/c2dag/vdiff.py src/main.c main_RoundReport          # the tree's text
+    uv run --with capstone python tools/c2dag/vdiff.py --target server src/server_main.c srv_Main   # another target
 
 Compiles the unit with the variant applied (a scratch copy under build/c2dag/vdiff, nothing in the tree is
 written), disassembles the function from the object file and diffs it against `dcp asmdiff --side original`
@@ -24,12 +25,12 @@ def build(vfile, label):
     text = open(SRC, encoding="latin-1", newline="").read().replace("\r\n", "\n")
     if vfile:
         text, _ = c2trace.variant_text(text, FN, vfile, label, src=SRC)
-    tag = re.sub(r"\W", "_", FN + "_" + (label or "control"))
+    tag = c2trace.target.tag(c2trace.TARGET) + re.sub(r"\W", "_", FN + "_" + (label or "control"))
     c = os.path.join(HERE, "w_" + tag + ".c"); o = c[:-2] + ".obj"
     open(c, "w", encoding="latin-1", newline="\n").write(text)
     e = dict(os.environ); e["INCLUDE"] = VC + r"\VC98\Include"
     e["PATH"] = VC + r"\VC98\Bin;" + VC + r"\Common\MSDev98\Bin;" + e["PATH"]
-    r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fo" + o, c], env=e, capture_output=True, text=True, cwd=ROOT)
     if r.returncode: raise SystemExit(r.stdout + r.stderr)
     return o
@@ -89,7 +90,7 @@ def x87(s):
         a = ["st(1)"]
     return op + (" " + ", ".join(a) if a else "")
 def orig():
-    r = subprocess.run(["dcp", "asmdiff", FN, "--side", "original"], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run(c2trace.target.dcp(c2trace.TARGET, "asmdiff", FN, "--side", "original"), capture_output=True, text=True, cwd=ROOT)
     out = []
     for l in r.stdout.splitlines():
         m = re.match(r"\s+0x([0-9a-f]{8})  (.*)", l)
@@ -99,6 +100,7 @@ def orig():
             out.append((m.group(1), s))
     return out
 if __name__ == "__main__":
+    c2trace.TARGET = c2trace.target.pop(sys.argv)   # --target NAME: its cflags, DCP_TARGET_<name> and original
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     SRC, FN = os.path.abspath(sys.argv[1]), sys.argv[2]

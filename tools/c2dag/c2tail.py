@@ -5,6 +5,7 @@
     python tools/c2dag/c2tail.py SRC FUNC --tries     # also every pair the mergers compared
     python tools/c2dag/c2tail.py SRC FUNC --asm       # also the function's listing
     python tools/c2dag/c2tail.py SRC FUNC --il merge  # the IL the mergers start from (pre / merge / post / all)
+    python tools/c2dag/c2tail.py SRC FUNC --target server   # compiled as for another target
     C2DAG_TRYDUMP=1 python tools/c2dag/c2tail.py ..   # per `pair` try the compared instructions, the equal
                                                       # count and the size; raw lines in build/c2dag/UNIT.dag
 
@@ -39,7 +40,7 @@ import argparse, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import c2dag, c2trace  # noqa: E402
+import c2dag, c2trace, target  # noqa: E402  (target: tools/target.py, on the path through c2dag)
 
 WORK = os.path.join(c2dag.ROOT, "build", "c2dag", "tail")
 
@@ -60,10 +61,12 @@ def main():
                     help="the IL (labels, jumps, instructions with source lines) before the first flow pass after "
                          "allocation (pre), before the merging pass (merge), after it (post)")
     ap.add_argument("--flags", default="", help="extra cl flags")
+    target.option(ap)
     a = ap.parse_args()
+    c2trace.TARGET = a.target
     os.environ["C2DAG_IL"] = a.func if a.il else ""
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]
     if a.variants:
         text, lab = c2trace.variant_text(text, a.func, a.variants, a.label, src=a.src)
         tag += "_" + re.sub(r"\W", "_", lab)
@@ -73,7 +76,7 @@ def main():
         f.write(text)
     lines = text.split("\n")
     _, s, _ = c2trace.function_span(lines, a.func)
-    dag, asm = c2dag.run(c, a.flags.split())
+    dag, asm = c2dag.run(c, a.flags.split(), tgt=a.target)
 
     def src(ln):
         ln = int(ln)

@@ -4,6 +4,7 @@
     python tools/sweep/twin.py --tagged           # every function below byte with a journal entry that has a byte twin
     python tools/sweep/twin.py NAME --min 0.4     # a lower similarity bound (default 0.5)
     python tools/sweep/twin.py NAME --all         # twins of any grade, not only byte ones
+    python tools/sweep/twin.py NAME --target server   # a function of another target, among that target's functions
 
 Why: the game has many copied functions (main_ChoosePlayer / lobby_ChoosePlayer, the sv_ / sv_t pairs, the
 per-profession ai_ handlers). When one copy reaches byte the lever that did it (one array reused, a block local, a
@@ -19,7 +20,12 @@ the twin's real text for the lines only it has.
 import argparse, csv, difflib, glob, os, re, sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-START = re.compile(r"^/\* (0x[0-9a-f]+)[,: ]")  # the space: comments like "/* 0x5483f0 (the Ghidra ..."
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py: a comment's address per target)
+# a function's comment starts with its addresses: `0x..` (the default target's) or `NAME:0x..`; the space: comments
+# like "/* 0x5483f0 (the Ghidra ..."
+START = re.compile(r"^/\* (?:[A-Za-z][A-Za-z0-9_-]*:)?0x[0-9a-f]+[,: ]")
+TARGET = target.default()   # --target: the functions and grades of this binary
 KEYWORDS = set("if else for while do return break continue switch case default goto sizeof int char short long "
                "unsigned signed float double void struct union const static".split())
 
@@ -28,7 +34,8 @@ def grades():
     g = {}
     with open(os.path.join(ROOT, "ledger", "grades.tsv"), encoding="utf-8") as f:
         for row in csv.DictReader(f, delimiter="\t"):
-            g[int(row["address"], 16)] = (row["name"], row["unit"], row["code"])
+            if row["target"] == TARGET:
+                g[int(row["address"], 16)] = (row["name"], row["unit"], row["code"])
     return g
 
 
@@ -38,11 +45,13 @@ def journaled():
     if not os.path.exists(path):
         return set()
     with open(path, encoding="utf-8") as f:
-        return {int(row["address"], 16) for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)}
+        return {int(row["address"], 16) for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
+                if row["target"] == TARGET}
 
 
 def functions():
-    """address -> (file, first line, the body's lines, the comment's text)"""
+    """the target's address -> (file, first line, the body's lines, the comment's text); a function without an
+    address of the target is left out"""
     out = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "src", "*.c"))):
         lines = open(path, encoding="latin-1").read().split("\n")
@@ -60,8 +69,9 @@ def functions():
                 if START.match(lines[k]):
                     break
                 k += 1
-            if k < len(lines) and lines[k].rstrip("\r") == "}":
-                out[int(m.group(1), 16)] = (os.path.relpath(path, ROOT), i + 1,
+            ad = target.address(lines[i], TARGET)
+            if k < len(lines) and lines[k].rstrip("\r") == "}" and ad is not None:
+                out[ad] = (os.path.relpath(path, ROOT), i + 1,
                                             [l.rstrip("\r") for l in lines[j + 1:k + 1]], "\n".join(lines[i:j + 1]))
                 i = k + 1
             else:
@@ -128,7 +138,10 @@ def main():
     ap.add_argument("--min", type=float, default=0.5)
     ap.add_argument("--all", action="store_true", help="twins of any grade")
     ap.add_argument("--brief", action="store_true", help="no diff, one line per twin")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
     g = grades()
     fns = functions()
     by_name = {g[ad][0]: ad for ad in fns if ad in g}
@@ -140,7 +153,7 @@ def main():
         targets += [g[ad][0] for ad, f in sorted(fns.items()) if ad in g and g[ad][2] != "byte" and ad in noted]
     for name in targets:
         if name not in by_name:
-            print("%s: not found in src/" % name)
+            print("%s: not found in src/ (no function with an address of target %s; --target?)" % (name, TARGET))
             continue
         ad = by_name[name]
         mine = sets[ad]

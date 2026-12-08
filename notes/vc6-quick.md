@@ -456,6 +456,14 @@ Section names are those of `notes/vc6-matching.md`.
 | "byte under a declaration set" (two constants' registers swapped in one block) | re-sweep the quirks first: a `goto next; .. next:;` skip written as the plain `if (x != -1) { .. }` was byte under the build's set (ai_TransportWindow) | Stores VC6 merges, drops or keeps |
 
 ## 5. Tools
+- **Another target** (server.dll: `dcp --target server ...`): the function tools of tools/search, tools/sweep and
+  tools/c2dag take `--target NAME` (default: the first `[[target]]`, exe), e.g. `python tools/sweep/twin.py srv_Main
+  --target server`, `python tools/search/climb.py NAME --target server`, `python tools/c2dag/hkdiff.py
+  src/server_main.c srv_Main --target server`. They pass it on to dcp, compile a unit with that target's cflags and
+  `/DDCP_TARGET_<name>` from decompanion.toml (no `CL=/MT ...` needed), read the target's `NAME:0xADDR` addresses and
+  ledger rows, and keep their caches apart (build/climb/server/, build/orig-asm/server/, orig_server_FUNC.txt).
+  tools/target.py is the shared helper. tools/exe, tools/iat, tools/icf, tools/toolchain, tools/run and the
+  stand-alone probe tools (c2dag/pv.py, c2watch.py, c2fuzz.py) are the exe's only.
 - `python tools/exe/exemeasure.py`: the whole exe against the original (sections, functions at their address,
   the first size mismatches and link-order pairs). `--queue` / `--unit U`: the size queue, functions whose padded
   size (distance to the next function, 16-byte alignment) differs, lowest address first. A size fix lines up

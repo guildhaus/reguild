@@ -4,6 +4,7 @@ r"""How VC6 lays out one function's stack frame, and why (C2 13.00.9044, stack.c
     python tools/c2dag/c2frame.py src/main.c main_ChooseCity --refs   # plus every counted reference, in walk order
     python tools/c2dag/c2frame.py src/main.c FUNC --variants FILE [--label L]   # one dcp try variant
     python tools/c2dag/c2frame.py src/f3gm.c gm_CreateCharacter --names     # source names, conflicts, the packing
+    python tools/c2dag/c2frame.py src/f3gmt.c gm_CreateCharacter --target server   # compiled as for another target
 
 --variants reads dcp try's format exactly (c2trace.parse_variants): `<<<` old `===` new `>>>` blocks (markers may
 be indented) replace text inside the function only; a body without blocks is the function's whole new text.
@@ -54,6 +55,7 @@ WORK = os.path.join(ROOT, "build", "c2dag", "frame")
 BIN = os.path.join(WORK, "bin")
 sys.path.insert(0, HERE)
 from c2trace import variant_text, function_span  # the same variants reader (dcp try's format)
+import c2trace  # noqa: E402  (TARGET, cflags: --target)
 
 
 def env():
@@ -91,10 +93,12 @@ def main():
     ap.add_argument("--label", help="the variant (default: the first)")
     ap.add_argument("--names", action="store_true", help="name every local and temporary by the source (tmp@LINE: the "
                     "first line that uses it) and print the lifetime conflicts (X) and the packing replayed (P)")
+    c2trace.target.option(ap)
     a = ap.parse_args()
+    c2trace.TARGET = a.target
     setup()
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = c2trace.target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # another target's: NAME_unit.*
     if a.variants:
         text, lab = variant_text(text, a.func, a.variants, a.label, src=a.src)
         tag += "_" + re.sub(r"\W", "_", lab)
@@ -108,7 +112,7 @@ def main():
     e["C2FRM_TUP"] = "1"
     if a.names:
         e["C2FRM_IDS"] = "1"
-    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.join(WORK, tag + ".asm"),
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:

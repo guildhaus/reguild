@@ -8,6 +8,8 @@
   unitprobe.py UNIT --unknown FUNC                  one variant per same-unit callee of FUNC defined above it: FUNC
       calls a renamed external prototype instead (what VC6 knows of that callee is gone), and one with all.
   unitprobe.py UNIT base                            refresh the unpatched compile after the unit changed.
+  unitprobe.py --target NAME UNIT ...               the same for another target: its cflags (instead of /O2 /Gy)
+      and DCP_TARGET_<name>, its original (dcp --target NAME disasm), its own unpatched compile.
 Nothing in the tree is written; the work files go to build/c2dag/unitprobe (ignored)."""
 import os, re, subprocess, sys, pickle, struct, difflib
 
@@ -20,6 +22,9 @@ ENV["INCLUDE"] = VC + r"\VC98\Include"
 ENV["PATH"] = VC + r"\Common\MSDev98\Bin;" + ENV["PATH"]
 W = os.path.normpath(os.path.join(HERE, "..", "..", "build", "c2dag", "unitprobe"))
 os.makedirs(W, exist_ok=True)
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py)
+TARGET = None   # --target (None: the default target): the cflags and the original; bprobe.py sets it too
 
 
 def coff(path):
@@ -72,7 +77,7 @@ def compile_(text, label, flags=()):
     open(src, "w", encoding="latin-1", newline="").write(text)
     asm = os.path.join(W, label + ".asm")
     obj = os.path.join(W, label + ".obj")
-    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/FAc"] + list(flags) + \
+    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + target.cflags(TARGET) + ["/FAc"] + list(flags) + \
           ["/I" + ROOT + r"\include", "/I" + ROOT + r"\src", r"/IC:\Tools\DXSDK61\include", "/Fa" + asm,
            "/Fo" + obj, src]
     r = subprocess.run(cmd, env=ENV, cwd=ROOT, capture_output=True, text=True, timeout=300)
@@ -112,7 +117,7 @@ def compile_(text, label, flags=()):
 
 
 def original(name):
-    r = subprocess.run(["dcp", "disasm", name], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(target.dcp(TARGET, "disasm", name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     ins = []
     for l in r.stdout.splitlines():
         m = re.match(r"\s+0x[0-9a-f]{8}\s+([0-9a-f]+)\s", l)
@@ -157,6 +162,7 @@ def unknown_variants(text, fn):
 
 
 if __name__ == "__main__":
+    TARGET = target.pop(sys.argv)
     if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
         print(__doc__ or "usage: unitprobe.py UNIT (base | FILE | --unknown FUNC ...)")
         sys.exit(0 if len(sys.argv) > 1 else 2)
@@ -165,9 +171,9 @@ if __name__ == "__main__":
     if not os.path.exists(os.path.join(ROOT, "src", UNIT + ".c")):
         sys.exit("unitprobe: no unit src/%s.c" % UNIT)
     base_text = open(os.path.join(ROOT, "src", UNIT + ".c"), encoding="latin-1", newline="").read()
-    bp = os.path.join(W, "base_%s.pkl" % UNIT)
+    bp = os.path.join(W, "base_%s%s.pkl" % (target.tag(TARGET), UNIT))   # one unpatched compile per target
     if args[0] == "base" or not os.path.exists(bp):
-        base = compile_(base_text, "base_" + UNIT)
+        base = compile_(base_text, "base_" + target.tag(TARGET) + UNIT)
         pickle.dump(base, open(bp, "wb"))
         print("base: %d functions" % len(base))
         if args[0] == "base":

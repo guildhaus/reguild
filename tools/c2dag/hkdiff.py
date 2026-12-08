@@ -3,11 +3,14 @@ the listing (mnemonic + registers, jumps as jmp/jcc) with the original's (C2 13.
 
     python tools/c2dag/hkdiff.py src/sv.c sv_HandleSelectionMouse                     # the source as it is
     python tools/c2dag/hkdiff.py src/sv.c sv_HandleSelectionMouse --variants V --label L
+    python tools/c2dag/hkdiff.py src/server_main.c srv_Main --target server   # a function of another target
     C2HACK='k#41a:28,_cell:-38' python tools/c2dag/hkdiff.py src/sv.c FUNC [-q] [--names 'b|t|k#41a']
 
 Prints `LABEL ours N orig M diff D` (D: instructions in the non-equal opcodes of a difflib match), then (without -q)
 each differing hunk and, with --names (a regex of the summary's source names: b, t, k#41a; C2HACK uses the proxy's _b, _t), the c2trace summary rows of
-those names. The original comes from `dcp asmdiff FUNC --side original` (cached under build/c2dag/trace).
+those names. The original comes from `dcp asmdiff FUNC --side original` (cached under build/c2dag/trace:
+orig_FUNC.txt, orig_TARGET_FUNC.txt for another target than the default); with --target the unit is compiled with
+that target's cflags and DCP_TARGET_<name> (c2trace.py --target).
 
 The proxy (c2trace.c) reads these environment variables (all inert when unset); names are the proxy's candidate
 names as `c2trace.py --raw` prints them in `T QUEUE` lines: a local is `_name`, a temporary `k#ID`, `temp#ID`,
@@ -59,6 +62,8 @@ import argparse, os, re, subprocess, sys, difflib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 WORK = os.path.join(ROOT, "build", "c2dag", "trace")
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py)
 REG = r"\b(e[abcd]x|e[sd]i|ebp|esp|[abcd]l|[abcd]x|si|di)\b"
 
 
@@ -68,11 +73,11 @@ def sk(mn, ops):
     return mn + " " + " ".join(re.findall(REG, ops))
 
 
-def original(func):
+def original(func, tgt=None):
     os.makedirs(WORK, exist_ok=True)
-    cache = os.path.join(WORK, "orig_" + func + ".txt")
+    cache = os.path.join(WORK, "orig_" + target.tag(tgt) + func + ".txt")   # one original per target
     if not os.path.exists(cache):
-        r = subprocess.run(["dcp", "asmdiff", func, "--side", "original"], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(target.dcp(tgt, "asmdiff", func, "--side", "original"), cwd=ROOT, capture_output=True, text=True)
         if r.returncode:
             sys.exit("dcp asmdiff failed: " + r.stderr[-1000:])
         open(cache, "w").write(r.stdout)
@@ -109,9 +114,10 @@ def main():
     ap.add_argument("--label")
     ap.add_argument("--names", help="regex of piece names whose summary rows to print")
     ap.add_argument("-q", action="store_true", help="only the score line")
+    target.option(ap)
     a = ap.parse_args()
-    cmd = [sys.executable, os.path.join(HERE, "c2trace.py"), a.src, a.func]
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    cmd = [sys.executable, os.path.join(HERE, "c2trace.py"), a.src, a.func, "--target", a.target]
+    tag = target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # c2trace.py's file names
     if a.variants:
         cmd += ["--variants", os.path.abspath(a.variants)]
         if a.label:
@@ -122,7 +128,7 @@ def main():
         mine = ours(os.path.join(WORK, tag + ".asm"), a.func)
     except Exception:
         sys.exit(r.stdout[-2000:] + r.stderr[-2000:])
-    orig = original(a.func)
+    orig = original(a.func, a.target)
     sm = difflib.SequenceMatcher(None, mine, orig, autojunk=False)
     ops = [o for o in sm.get_opcodes() if o[0] != "equal"]
     print(a.label or "-", "ours", len(mine), "orig", len(orig), "diff", sum(max(i2 - i1, j2 - j1) for _, i1, i2, j1, j2 in ops))

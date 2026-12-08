@@ -2,16 +2,20 @@
 mode `single`: all sites, each site alone, all but one; mode `mask 0+2,1+3`: the listed site sets (sites numbered
 in source order, printed to stderr). VC6 lays out a switch exit differently for return and break, so the
 original's per-case choice decides size and tails (size queue s13). Prints the variant file to stdout:
-  python tools/search/retgen.py he_RunPlague single > build/v.txt && dcp try he_RunPlague build/v.txt"""
-import subprocess, sys, re, itertools
+  python tools/search/retgen.py he_RunPlague single > build/v.txt && dcp try he_RunPlague build/v.txt
+  python tools/search/retgen.py --target server FUNC single     # a function of another target"""
+import os, subprocess, sys, re, itertools
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import target  # noqa: E402  (tools/target.py)
+tgt = target.pop(sys.argv)
 name = sys.argv[1]; mode = sys.argv[2]
-out = subprocess.run(["dcp", "fn", name], capture_output=True, text=True).stdout.splitlines()
+out = subprocess.run(target.dcp(tgt, "fn", name), capture_output=True, text=True).stdout.splitlines()
 at = re.search(r"at=(\S+):(\d+)-(\d+)", out[0])
 path, a, b = at.group(1), int(at.group(2)), int(at.group(3))
 lines = open(path, encoding="utf-8").read().split("\n")[a-1:b]
 # drop comment: start at the line after the comment end
 i0 = next(i for i, l in enumerate(lines) if l.strip().endswith("*/"))
-head = "/* %s */" % out[0].split()[0].split("=")[1]
+head = "/* %s%s */" % ("" if tgt == target.default() else tgt + ":", out[0].split()[0].split("=")[1])
 body = lines[i0+1:]
 sw = next(i for i, l in enumerate(body) if "switch (" in l)
 sites = [i for i, l in enumerate(body) if i > sw and l.strip() == "return;"]

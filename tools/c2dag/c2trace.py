@@ -5,6 +5,7 @@
     python tools/c2dag/c2trace.py src/am.c ai_DecideUpgradeGuild --prio 'o1|money'   # priority per block
     python tools/c2dag/c2trace.py src/am.c ai_FillNearRing --split g        # how g was split, the regions
     python tools/c2dag/c2trace.py src/main.c FUNC --seq / --raw             # the event sequence / every trace line
+    python tools/c2dag/c2trace.py src/server_main.c srv_Main --target server   # compiled as for another target
 
 Summary (the default): one header line (basic blocks, allocation passes, whether the bulk split ran and why
 (not)), then per source name (variables and globals first, then temporaries temp#N / k#N / const#N with the
@@ -79,6 +80,16 @@ VC = os.environ.get("C2DAG_VC", r"C:\Tools\MSVC600-SP5PP")
 DX = os.environ.get("C2DAG_DX", r"C:\Tools\DXSDK61\include")
 WORK = os.path.join(ROOT, "build", "c2dag", "trace")
 BIN = os.path.join(WORK, "bin")
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py: --target, the target's cflags)
+# the target a run works on (None: the default target): `dcp fn` locates the function in it and its units compile
+# with its cflags and DCP_TARGET_<name>; the tools that import this module set it from their own --target
+TARGET = None
+
+
+def cflags():
+    """the flags dcp compiles a unit of TARGET with (decompanion.toml: the target's cflags, /DDCP_TARGET_<name>)"""
+    return target.cflags(TARGET)
 
 
 def env():
@@ -213,7 +224,7 @@ def dcp_span(src, func):
     """(comment start, end) of the function in src as dcp itself delimits it (`dcp fn`: at=FILE:A-B, 1-based), or
     None when dcp does not know the function in this file (a scratch copy)"""
     try:
-        r = subprocess.run(["dcp", "fn", func], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+        r = subprocess.run(target.dcp(TARGET, "fn", func), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     except (OSError, subprocess.SubprocessError):
         return None
     m = re.search(r"\bat=(\S+):(\d+)-(\d+)", r.stdout)
@@ -677,10 +688,13 @@ def main():
                     "whose name matches (map, ^map$, ^_map$, map#1 all work)")
     ap.add_argument("--split", metavar="REGEX", help="how the candidates whose name matches were split: queue, "
                     "growth, cuts, restrictions, the pieces' registers, the bulk split's calls and regions")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
     setup()
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # another target's files: NAME_unit.*
     if a.variants:
         text, lab = variant_text(text, a.func, a.variants, a.label, src=a.src)
         tag += "_" + re.sub(r"\W", "_", lab)
@@ -697,7 +711,7 @@ def main():
     e["C2TRACE_ALLPASS"] = "1"  # every pass's references: the pieces' source lines and the pass boundaries
     if a.prio:
         e["C2TRACE_PRIO"] = "1"
-    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.join(WORK, tag + ".asm"),
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:

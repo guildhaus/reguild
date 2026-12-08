@@ -5,6 +5,7 @@ instructions of each basic block.
     python tools/c2dag/c2dag.py src/d3_snd.c d3sndw_Update --ops e,2d  # only blocks with a call and an add
     python tools/c2dag/c2dag.py src/d3_snd.c d3sndw_Update --blocks    # VC6's own block listing (/d2FAF)
     python tools/c2dag/c2dag.py src/di_input.c di_UpdateButtons --alloc  # the register allocator's priorities
+    python tools/c2dag/c2dag.py src/server_main.c srv_Main --target server  # compiled as for another target
 
 --alloc (what rea's c2prio printed, without Frida): per allocator block its weight `P blk N = count x loop
 weight` and each counted reference (`ref use|def blk N line L candidate cost C`), then the candidates by priority.
@@ -34,6 +35,8 @@ VC = os.environ.get("C2DAG_VC", r"C:\Tools\MSVC600-SP5PP")
 DX = os.environ.get("C2DAG_DX", r"C:\Tools\DXSDK61\include")
 WORK = os.path.join(ROOT, "build", "c2dag")
 BIN = os.path.join(WORK, "bin")
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py: the target's cflags)
 # opcode numbers: partly from rea's c2prio (1 mov, d push, e call, f jcc, 10 jmp, 12 lea, 2f cmp, 2a0 return)
 OPS = {0x1: "mov", 0xd: "push", 0xe: "call", 0xf: "jcc", 0x10: "jmp", 0x12: "lea", 0x2d: "add", 0x2f: "cmp",
        0x33: "test", 0x34: "xor", 0x1a0: "exit", 0x2a0: "ret", 0x2b0: "(end)", 0xffff: "(edge)"}
@@ -66,16 +69,17 @@ def setup():
     shutil.copy2(os.path.join(WORK, "c2.dll"), dll)
 
 
-def run(src, extra=(), blocks=False):
+def run(src, extra=(), blocks=False, tgt=None):
+    """compile SRC through the proxy with the cflags of target tgt (None: the default target)"""
     setup()
-    tag = os.path.splitext(os.path.basename(src))[0]
+    tag = target.tag(tgt) + os.path.splitext(os.path.basename(src))[0]
     dag = os.path.join(WORK, tag + ".dag")
     asm = os.path.join(WORK, tag + ".asm")
     if os.path.exists(dag):
         os.remove(dag)
     e = env()
     e["C2DAG_OUT"] = dag
-    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy"] + (["/d2FAF"] if blocks else []) + list(extra) + \
+    cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + target.cflags(tgt) + (["/d2FAF"] if blocks else []) + list(extra) + \
           ["/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + asm,
            "/Fo" + os.path.join(WORK, tag + ".obj"), os.path.abspath(src)]
     r = subprocess.run(cmd, env=e, cwd=ROOT, capture_output=True, text=True)
@@ -96,19 +100,21 @@ def main():
                          "every candidate's priority (highest first gets a callee-saved register; ties: created later)")
     ap.add_argument("--variants", help="a dcp try variants file: the graph of one variant (applied to a copy of SRC)")
     ap.add_argument("--label", help="the variant's label (default: the file's first)")
+    target.option(ap)
     a = ap.parse_args()
     if a.variants:
         if not a.func:
             raise SystemExit("--variants needs FUNC")
         import c2trace
+        c2trace.TARGET = a.target
         text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
         text, lab = c2trace.variant_text(text, a.func, a.variants, a.label, src=a.src)
         os.makedirs(WORK, exist_ok=True)
-        copy = os.path.join(WORK, "%s_%s.c" % (os.path.splitext(os.path.basename(a.src))[0], re.sub(r"\W", "_", lab)))
+        copy = os.path.join(WORK, "%s%s_%s.c" % (target.tag(a.target), os.path.splitext(os.path.basename(a.src))[0], re.sub(r"\W", "_", lab)))
         with open(copy, "w", encoding="latin-1", newline="\n") as f:
             f.write(text)
         a.src = copy
-    dag, asm = run(a.src, a.flags.split(), a.blocks)
+    dag, asm = run(a.src, a.flags.split(), a.blocks, a.target)
     if a.blocks:
         on = False
         for l in open(asm, encoding="latin-1"):

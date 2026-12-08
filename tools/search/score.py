@@ -4,6 +4,7 @@
     python tools/search/score.py NAME VARIANTS --show LABEL       # that variant's body and score
     python tools/search/score.py NAME VARIANTS --role out='mov\\s+(\\w+), DWORD PTR _out\\$'   # name a register role
     python tools/search/score.py NAME VARIANTS -j 16              # parallel compiles (default 10)
+    python tools/search/score.py NAME VARIANTS --target server    # a function of another target
 
 Why: `dcp try` counts differing instructions, and on a register-allocation hunk that count misleads: the variant
 one step from byte (the right values in the right registers, one init in the wrong place) can stand at 90-100
@@ -14,9 +15,10 @@ try's count pointed the wrong way.
 
 VARIANTS is a `dcp try` file: `### label` then either the function's whole new text (starting with its address
 comment) or `<<<` / `===` / `>>>` blocks (each old text must occur once in the function). Each variant is compiled
-on its own with the project's compiler and /O2 /Gy (a unit's extra cflags from decompanion.toml are not applied),
-the function's ENDP-bounded listing is cut out and compared with build/orig-asm/NAME.asm (written by
-tools/search/grep_orig.py on its first run). Nothing in the tree changes.
+on its own with the project's compiler and the target's cflags from decompanion.toml and /DDCP_TARGET_<name> (as dcp
+compiles the unit), the function's ENDP-bounded listing is cut out and compared with build/orig-asm/NAME.asm
+(build/orig-asm/TARGET/NAME.asm for another target than the default; written by tools/search/grep_orig.py on its
+first run). Nothing in the tree changes.
 
 --role NAME=REGEX (repeatable) prints the first capture group of REGEX in each variant's listing, e.g. which
 register holds a pointer, so rows can be read by register roles as well as by the score.
@@ -30,6 +32,9 @@ ROOT = os.getcwd()
 while not os.path.exists(os.path.join(ROOT, "decompanion.toml")) and os.path.dirname(ROOT) != ROOT:
     ROOT = os.path.dirname(ROOT)
 VC = r"C:\Tools\MSVC600-SP5PP"; DX = r"C:\Tools\DXSDK61\include"
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py: --target, the target's cflags)
+TARGET = None   # --target (None: the default target)
 REG = r"\b(e[abcd]x|e[sd]i|ebp|esp|[abcd]l|[abcd]h|[abcd]x|si|di)\b"
 
 
@@ -50,7 +55,7 @@ def skeleton(line):
 
 def function_text(name):
     """(text before the function, the function's text, text after it) of its source file"""
-    r = subprocess.run(["dcp", "fn", name], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(target.dcp(TARGET, "fn", name), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     m = re.search(r"\bat=(\S+):(\d+)-(\d+)", r.stdout.split("\n")[0])
     if not m:
         sys.exit("dcp fn %s: no location (%s)" % (name, r.stdout.strip()[:200] or r.stderr.strip()[:200]))
@@ -88,11 +93,15 @@ def main():
     ap.add_argument("-j", type=int, default=10)
     ap.add_argument("--show")
     ap.add_argument("--role", action="append", default=[], help="NAME=REGEX, the first group is printed")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
 
-    orig_path = os.path.join(ROOT, "build", "orig-asm", a.name + ".asm")
+    orig_path = os.path.join(target.cache(os.path.join(ROOT, "build", "orig-asm"), a.target), a.name + ".asm")
     if not os.path.exists(orig_path):
-        sys.exit("%s missing: run `python tools/search/grep_orig.py .` once to disassemble the original" % orig_path)
+        sys.exit("%s missing: run `python tools/search/grep_orig.py .%s` once to disassemble the original" % (
+            orig_path, "" if a.target == target.default() else " --target " + a.target))
     orig = [s for s in (skeleton(l) for l in open(orig_path, encoding="latin-1")) if s]
     pre, base, post = function_text(a.name)
     roles = [r.split("=", 1) for r in a.role]
@@ -110,7 +119,7 @@ def main():
         idx, lab, text = job
         c = os.path.join(work, "w%d.c" % idx); asm = c[:-2] + ".asm"; obj = c[:-2] + ".obj"
         open(c, "w", encoding="latin-1", newline="\n").write(pre + text + post)
-        r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c", "/O2", "/Gy", "/Fa" + asm,
+        r = subprocess.run([VC + r"\VC98\Bin\cl.exe", "/nologo", "/c"] + target.cflags(a.target) + ["/Fa" + asm,
                             "/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"), "/I" + DX,
                             "/Fo" + obj, c], env=env, capture_output=True, text=True, cwd=ROOT)
         if r.returncode:

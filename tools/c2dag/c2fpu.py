@@ -6,6 +6,7 @@ memory, and the stack at every x87 instruction with the pops.
     python tools/c2dag/c2fpu.py src/am.c ai_FireCannon --lines 11133-11150  # the code view of these lines only
     python tools/c2dag/c2fpu.py SRC FUNC --cands / --code                   # one of the two parts
     python tools/c2dag/c2fpu.py SRC FUNC --il                               # the proxy's raw dump (every stage)
+    python tools/c2dag/c2fpu.py SRC FUNC --target server                    # compiled as for another target
 
 Candidates: every float value the FP allocator (c2.dll FUN_1076697d, class 1) considered: a scalar local or a
 field of a local aggregate (NAME+OFFSET, one per definition web), an unnamed CSE / expression temporary
@@ -389,10 +390,12 @@ def main():
     ap.add_argument("--code", action="store_true", help="only the code view")
     ap.add_argument("--lines", help="A-B: the code view of these file lines only")
     ap.add_argument("--il", action="store_true", help="print the proxy's raw output (the IL at every stage)")
+    c2trace.target.option(ap)
     a = ap.parse_args()
+    c2trace.TARGET = a.target
     setup()
     text = open(a.src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(a.src))[0]
+    tag = c2trace.target.tag(a.target) + os.path.splitext(os.path.basename(a.src))[0]   # another target's: NAME_unit.*
     if a.variants:
         text, lab = c2trace.variant_text(text, a.func, a.variants, a.label, src=a.src)
         tag += "_" + re.sub(r"\W", "_", lab)
@@ -409,7 +412,7 @@ def main():
     e = c2trace.env()
     e["C2FPU_OUT"] = out
     e["C2FPU_FUNC"] = a.func
-    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/FAs",
+    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/FAs",
                         "/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"),
                         "/I" + os.path.dirname(os.path.abspath(a.src)), "/I" + DX, "/Fa" + asm,
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)

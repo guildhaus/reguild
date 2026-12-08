@@ -4,18 +4,21 @@ unit as it was before a split)   (Pi = hex address of the first function of the 
 For each Pi: before Pi's definition, every function defined above becomes an external (`#define f f_x` + extern
 prototype), so every function from Pi on sees none of the earlier ones (as after a split; data definitions stay).
 Lists functions whose code changes vs the merged compile, with distance to the original merged -> split.
-'ALL' as P compiles nothing extra (base only), printing the base distances of functions in a range with --range."""
+'ALL' as P compiles nothing extra (base only), printing the base distances of functions in a range with --range.
+`--target NAME` anywhere: the addresses (Pi, list:) and the original of another target, compiled with its cflags."""
 import os, re, sys, pickle, subprocess
 sys.path.insert(0, r"C:\Users\andre\Documents\gildegold\tools\c2dag")
 import unitprobe as up
 
+up.TARGET = up.target.pop(sys.argv)   # --target NAME: that target's addresses, cflags and original
 tree, unit = os.path.abspath(sys.argv[1]), sys.argv[2]
 LST = [a for a in sys.argv[3:] if a.startswith("list:")]
 Ps = [int(x, 16) for x in sys.argv[3:] if not x.startswith("list:")]
 src = open(os.path.join(tree, "src", unit + ".c"), encoding="latin-1", newline="").read().replace("\r\n", "\n")
 L = src.split("\n")
 
-# function definitions: header lines up to a line "{" ; address from the nearest preceding "/* 0x" comment
+# function definitions: header lines up to a line "{" ; address (the target's) from the nearest preceding address
+# comment ("/* 0x..", "/* server:0x..")
 defs = []  # (start_line, name, protolines, addr)
 i = 0
 while i < len(L):
@@ -29,9 +32,8 @@ while i < len(L):
             k = i - 1
             addr = None
             while k >= 0 and i - k < 40:
-                mm = re.match(r"^/\* (0x[0-9a-f]+)", L[k])
-                if mm:
-                    addr = int(mm.group(1), 16)
+                if L[k].startswith("/* ") and up.target.addresses(L[k]):
+                    addr = up.target.address(L[k], up.TARGET)   # None: a function of another target only
                     break
                 if L[k] == "}":
                     break
@@ -48,7 +50,7 @@ def compile_t(text, label):
     s = os.path.join(W, label + ".c")
     open(s, "w", encoding="latin-1", newline="").write(text.replace("\n", "\r\n"))
     asm, obj = os.path.join(W, label + ".asm"), os.path.join(W, label + ".obj")
-    cmd = [os.path.join(up.BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/FAc", "/I" + os.path.join(tree, "include"),
+    cmd = [os.path.join(up.BIN, "CL.EXE"), "/nologo", "/c"] + up.target.cflags(up.TARGET) + ["/FAc", "/I" + os.path.join(tree, "include"),
            "/I" + os.path.join(tree, "src"), r"/IC:\Tools\DXSDK61\include", "/Fa" + asm, "/Fo" + obj, s]
     r = subprocess.run(cmd, env=up.ENV, cwd=tree, capture_output=True, text=True, timeout=600)
     if r.returncode:
@@ -88,7 +90,7 @@ def compile_t(text, label):
 
 
 # the original never changes: its disassembly per address is cached under build/ (ignored), not next to the tool
-CACHE = os.path.join(up.W, "orig_cache.pkl")
+CACHE = os.path.join(up.W, "orig_cache%s.pkl" % ("_" + up.TARGET if up.target.tag(up.TARGET) else ""))
 oc = pickle.load(open(CACHE, "rb")) if os.path.exists(CACHE) else {}
 
 
@@ -109,7 +111,7 @@ if LST and not Ps:
     raise SystemExit(0)
 import hashlib
 # keyed by the unit's text: an edited unit compiles a new base instead of comparing against stale code
-tag = os.path.basename(tree.rstrip("/\\")) + "_" + unit + "_" + hashlib.sha1(src.encode("latin-1")).hexdigest()[:12]
+tag = up.target.tag(up.TARGET) + os.path.basename(tree.rstrip("/\\")) + "_" + unit + "_" + hashlib.sha1(src.encode("latin-1")).hexdigest()[:12]
 bp = os.path.join(up.W, "bp_base_%s.pkl" % tag)
 if os.path.exists(bp):
     base = pickle.load(open(bp, "rb"))

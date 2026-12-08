@@ -5,6 +5,7 @@ the original.
     python tools/c2dag/hksweep.py src/sv.c FUNC --names '_b,_t,k#41a,_cell' --pairs   # every pair of names
     python tools/c2dag/hksweep.py src/sv.c FUNC --names '_b,_t' --climb          # coordinate descent
     ... [--variants V --label L] [--deltas=-100,-40,-15,15,40,100]  (write --deltas= : the value starts with -) [--top 20]
+    ... [--target NAME]   (a function of another target: hkdiff.py --target)
 
 Prints the best specs, lowest diff first (the control, no hack, is listed as `-`). Names are the proxy's candidate
 names (`T QUEUE` lines of c2trace.py --raw); #ids hit only the first insert of that id per function.
@@ -12,10 +13,12 @@ names (`T QUEUE` lines of c2trace.py --raw); #ids hit only the first insert of t
 import argparse, os, re, subprocess, sys, itertools
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402  (tools/target.py)
 
 
 def score(a, spec):
-    cmd = [sys.executable, os.path.join(HERE, "hkdiff.py"), a.src, a.func, "-q"]
+    cmd = [sys.executable, os.path.join(HERE, "hkdiff.py"), a.src, a.func, "-q", "--target", a.target]
     if a.variants:
         cmd += ["--variants", a.variants] + (["--label", a.label] if a.label else [])
     env = dict(os.environ)
@@ -39,6 +42,7 @@ def main():
     ap.add_argument("--climb", action="store_true", help="coordinate descent over the names' deltas")
     ap.add_argument("--deltas", default="-100,-40,-15,15,40,100")
     ap.add_argument("--top", type=int, default=20)
+    target.option(ap)
     a = ap.parse_args()
     ds = [int(d) for d in a.deltas.split(",")]
     keys = []

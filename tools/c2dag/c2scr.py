@@ -6,6 +6,7 @@ the order VC6 decides them, and why (its preferred register, the rover, the list
     python tools/c2dag/c2scr.py probe.c probe --uses                          # every tuple with its operands too
     python tools/c2dag/c2scr.py src/hst.c FUNC --lines 1350-1362              # only these file lines
     python tools/c2dag/c2scr.py src/am.c "*" --uses                           # every function (labels carry the name)
+    python tools/c2dag/c2scr.py src/server_main.c srv_Main --target server    # compiled as for another target
 
 The rule (FUN_1070a291 -> FUN_1070a404 / FUN_1070a4ab -> FUN_1070c32b; lowering, after the global allocator and
 before the scheduler, so no scheduler hack can change it):
@@ -65,11 +66,13 @@ def setup():
     shutil.copy2(os.path.join(WORK, "c2.dll"), dll)
 
 
-def picks(src, func, variants=None, label=None, uses=False, flags=("/O2", "/Gy")):
-    """the trace lines of one function's lowering, and the path of the traced text"""
+def picks(src, func, variants=None, label=None, uses=False, flags=None):
+    """the trace lines of one function's lowering, and the path of the traced text; flags: the cl flags (default:
+    c2trace.TARGET's cflags and DCP_TARGET_<name>, as dcp compiles the unit)"""
     setup()
+    flags = c2trace.cflags() if flags is None else flags
     text = open(src, encoding="latin-1", newline="").read().replace("\r\n", "\n")
-    tag = os.path.splitext(os.path.basename(src))[0]
+    tag = c2trace.target.tag(c2trace.TARGET) + os.path.splitext(os.path.basename(src))[0]
     if variants:
         text, lab = c2trace.variant_text(text, func, variants, label, src=src)
         tag += "_" + re.sub(r"\W", "_", lab)
@@ -104,9 +107,11 @@ def main():
     ap.add_argument("--label")
     ap.add_argument("--uses", action="store_true", help="every tuple with its operands (U lines)")
     ap.add_argument("--lines", metavar="A-B", help="only the rows of these file lines")
-    ap.add_argument("--flags", default="/O2 /Gy")
+    ap.add_argument("--flags", help="the cl flags instead of the target's (decompanion.toml cflags, /DDCP_TARGET_<name>)")
+    c2trace.target.option(ap)
     a = ap.parse_args()
-    lines, c = picks(a.src, a.func, a.variants, a.label, a.uses, a.flags.split())
+    c2trace.TARGET = a.target
+    lines, c = picks(a.src, a.func, a.variants, a.label, a.uses, a.flags.split() if a.flags else None)
     lo, hi = (int(x) for x in a.lines.split("-")) if a.lines else (0, 1 << 30)
     for l in lines:
         m = re.match(r"\w line (-?\d+)", l)

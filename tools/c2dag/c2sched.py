@@ -8,6 +8,7 @@
     python tools/c2dag/c2sched.py wall SPEC [UNIT ..]
         every unit (or the named ones) compiled with and without the weight override SPEC (C2DAG_W): the functions
         whose listing changes, with their grade from ledger/grades.tsv
+    ... --target NAME   (any command: the units compiled with that target's cflags and DCP_TARGET_<name>, its grades)
 
 A hack SPEC is parts joined by `+`: `81,5` region lengths (C2DAG_CUT), `hR:I:D` priority of node I of region R
 plus D (C2DAG_HACK), `lR:I:J:D` latency of the edge I -> J plus D (C2DAG_LAT), `gN` processor model (C2DAG_CPU),
@@ -58,7 +59,7 @@ def compile_(c, tag, extra):
     for k in [k for k in e if k.startswith("C2DAG_")]:
         del e[k]
     e.update(extra)
-    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c", "/O2", "/Gy", "/I" + os.path.join(ROOT, "include"),
+    r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
                         "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + asm, "/Fo" + os.path.join(WORK, tag + ".obj"), c],
                        env=e, cwd=ROOT, capture_output=True, text=True)
     return r.returncode == 0, asm, dag
@@ -161,7 +162,7 @@ def wall(a):
     grades = {}
     for l in open(os.path.join(ROOT, "ledger", "grades.tsv"), encoding="utf-8"):
         p = l.rstrip("\n").split("\t")
-        if len(p) > 4:
+        if len(p) > 4 and p[0] == c2trace.TARGET:   # main: --target, else the default target
             grades[p[2]] = p[4]
     nf, tot = 0, {}
     for u in units:
@@ -183,6 +184,7 @@ def wall(a):
 
 def main():
     a = sys.argv[1:]
+    c2trace.TARGET = c2trace.target.pop(a)
     if len(a) < 2 or a[0] not in ("trace", "hack", "wall") or (a[0] != "wall" and len(a) < 3):
         raise SystemExit(__doc__)
     os.makedirs(WORK, exist_ok=True)

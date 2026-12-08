@@ -6,6 +6,7 @@
     python tools/search/sweep.py --unit main        # one unit
     python tools/search/sweep.py --apply            # write each byte hit into the source at once (see below)
     python tools/search/sweep.py --report           # the results so far: byte hits, gains
+    python tools/search/sweep.py --target server    # another target's functions (results in build/climb/server/)
 
 Results go to build/climb/sweep.jsonl (one line per function: start and best distance, the mutation path) and the
 best text of each function to build/climb/NAME.best.c. Without --apply nothing is written into the sources: a
@@ -22,15 +23,18 @@ results.
 import argparse, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import target  # noqa: E402
 ROOT = os.getcwd()
 while not os.path.exists(os.path.join(ROOT, "decompanion.toml")) and os.path.dirname(ROOT) != ROOT:
     ROOT = os.path.dirname(ROOT)
 OUT = os.path.join(ROOT, "build", "climb")
 LOG = os.path.join(OUT, "sweep.jsonl")
+TARGET = None
 
 
 def dcp(*args):
-    r = subprocess.run(["dcp"] + list(args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(target.dcp(TARGET, *args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout + r.stderr
 
 
@@ -63,7 +67,11 @@ def main():
     ap.add_argument("--unit")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--apply", action="store_true", help="write each byte hit into the source")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET, OUT, LOG
+    TARGET, OUT = a.target, target.cache(OUT, a.target)   # climb.py --target writes there too
+    LOG = os.path.join(OUT, "sweep.jsonl")
     os.makedirs(OUT, exist_ok=True)
     res = results()
     if a.report:
@@ -81,7 +89,7 @@ def main():
     for n, (name, unit, ins, by) in enumerate(todo, 1):
         text = ""
         for attempt in range(40):
-            r = subprocess.run([sys.executable, os.path.join(HERE, "climb.py"), name, "--rounds", str(a.rounds), "--beam", str(a.beam), "--width", str(a.width)],
+            r = subprocess.run([sys.executable, os.path.join(HERE, "climb.py"), name, "--rounds", str(a.rounds), "--beam", str(a.beam), "--width", str(a.width), "--target", a.target],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
             text = r.stdout + r.stderr
             if "\nbest: " in text or "does not compile" in text:

@@ -4,6 +4,7 @@
     python tools/sweep/fillloop.py --zero          # the zero fills too (many more functions)
     python tools/sweep/fillloop.py NAME [NAME ..]  # only these functions
     python tools/sweep/fillloop.py --apply         # write the byte hits into the sources (probe spelling, see below)
+    python tools/sweep/fillloop.py --target server # another target's functions
 
 Why: VC6 /O2 compiles `for (i = 0; i < 8; i++) a[i] = -1;` to the same `rep stosd` as `memset(a, 0xff, 32)`,
 but not to the same code around it: for the loop it computes the address into a scratch temp and copies it to
@@ -21,11 +22,14 @@ function's own index variable, the array's own element type and count) and check
 import argparse, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import target  # noqa: E402  (tools/target.py)
+TARGET = None  # --target: the binary dcp measures against (None: the default target)
 MEMSET = re.compile(r"^([ \t]*)memset\((.*),\s*(0xff|-1|0xffffffff|0)\s*,\s*([^;]*)\);[ \t]*(/\*.*\*/)?[ \t]*$", re.M)
 
 
 def dcp(*args):
-    r = subprocess.run(["dcp"] + list(args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+    r = subprocess.run(target.dcp(TARGET, *args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                        errors="replace")
     return r.stdout + r.stderr
 
@@ -97,7 +101,10 @@ def main():
     ap.add_argument("--zero", action="store_true", help="the zero fills too")
     ap.add_argument("--widths", default="int", help="element types to try, comma separated (int,short,char)")
     ap.add_argument("--apply", action="store_true", help="write each byte hit into the source (probe spelling)")
+    target.option(ap)
     a = ap.parse_args()
+    global TARGET
+    TARGET = a.target
     values = {"0xff", "-1", "0xffffffff"} | ({"0"} if a.zero else set())
     todo = [q for q in queue() if not a.names or q[0] in a.names]
     tried = moved = 0
@@ -121,8 +128,8 @@ def main():
             continue
         if best and (best[1][0] == "byte" or best[1][1] < ctl[1]):
             moved += 1
-            print("%-34s %s %d ins -> %s: %s %d ins   (dcp try %s %s --apply %s)" % (
-                name, ctl[0], ctl[1], best[0], best[1][0], best[1][1], name, path, best[0]))
+            print("%-34s %s %d ins -> %s: %s %d ins   (%s)" % (
+                name, ctl[0], ctl[1], best[0], best[1][0], best[1][1], " ".join(target.dcp(TARGET, "try", name, path, "--apply", best[0]))))
             if a.apply and best[1][0] == "byte":
                 dcp("try", name, path, "--apply", best[0])
         else:
