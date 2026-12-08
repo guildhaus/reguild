@@ -184,7 +184,8 @@ found:
   ls_ReceiveGame();
   n = 0;
   if ((ls_LoadedHeader.flags & 4) == 0) {
-    do {
+    done = 0;
+    while (!done) {
       done = 1;
       for (i = 0; i < 8; i++) {
         c = &srv_Clients[i];
@@ -213,7 +214,7 @@ found:
         goto fail;
       if (n++ % 16 == 0)
         Sleep(15);
-    } while (!done);
+    }
   } else {
     for (i = 0; i < 8; i++)
       if (srv_Clients[i].flags & SRV_SENDGAME)
