@@ -7303,10 +7303,14 @@ G17MSG *cm_SendFifo_ptr;           /* 0xf81160, the messages to send */
 unsigned int cm_LongMsgLenVar;     /* 0xf81164, length of cm_LongMessage_arr */
 G17MSG cm_RecvMsg;              /* 0xf81180, the message being received */
 unsigned int cm_FirstSeqGroup;  /* 0xf8121c */
+#ifndef DCP_TARGET_server /* the server's are fields of srv_Load (cm.h) */
 unsigned
     cm_dwLoadSize; /* 0xa68d28, the received bytes and the expected length (compared unsigned */
+#endif
 int cm_TailSeqNo;           /* 0xf81168 .. */
-unsigned cm_LoadReceived; /* 0xf81220, server:0x101db6a4 / */
+#ifndef DCP_TARGET_server
+unsigned cm_LoadReceived; /* 0xf81220 */
+#endif
 
 #ifndef DCP_TARGET_server
 /* unlinked: the handler of message type 2, which returns 1; LINK folds it (/OPT:ICF) into

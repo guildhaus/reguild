@@ -83,8 +83,12 @@ extern int he_QuickTop;   /* 0x6f2620 */
 extern int he_EventCnt; /* 0x7585e4 */
 #ifndef DATA_VIEWS_H
 #endif
+#ifndef DCP_TARGET_server /* the server's are fields of srv_Load (cm.h) */
 extern unsigned cm_dwLoadSize;     /* 0xa68d28 */
+#endif
 extern int cm_TailSeqNo;           /* 0xf81168 */
+#ifndef DCP_TARGET_server
 extern unsigned cm_LoadReceived; /* 0xf81220 */
+#endif
 
 #endif

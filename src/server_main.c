@@ -39,7 +39,6 @@ extern int srv_Port;            /* server:0x11760c68 */
 extern int srv_Ready;            /* server:0x11760c70 */
 extern unsigned long srv_Thread; /* server:0x11760c74 */
 extern int srv_NextId;           /* server:0x1003126c */
-extern unsigned int srv_SendPos[8]; /* server:0x101db6a8 */
 extern unsigned long srv_NextTick;  /* server:0x101db6d0 */
 
 /* server:0x10008cb0, the DLL entry (LIBCMT's _DllMainCRTStartup calls it): nothing to do */
@@ -193,18 +192,18 @@ found:
           m.next7 = 0;
           m.idx = -1;
           m.sender = 0xff;
-          if (srv_SendPos[i] == (unsigned int)-1) {
+          if (srv_Load.sendPos[i] == (unsigned int)-1) {
             m.type = 8;
-            m.load.size = cm_dwLoadSize;
+            m.load.size = srv_Load.size;
             if (srv_PushSend(c, &m) == -1)
               goto fail;
-            srv_SendPos[i] = 0;
+            srv_Load.sendPos[i] = 0;
           } else {
             m.type = 9;
-            memcpy(m.data, cm_LoadBuf + srv_SendPos[i], 0x80);
+            memcpy(m.data, srv_Load.buf + srv_Load.sendPos[i], 0x80);
             if (srv_PushSend(c, &m) != -1)
-              srv_SendPos[i] += 0x80;
-            if (srv_SendPos[i] >= cm_dwLoadSize)
+              srv_Load.sendPos[i] += 0x80;
+            if (srv_Load.sendPos[i] >= srv_Load.size)
               c->flags &= ~SRV_SENDGAME;
           }
           done = 0;
@@ -220,9 +219,9 @@ found:
       if (srv_Clients[i].flags & SRV_SENDGAME)
         srv_Clients[i].flags &= ~SRV_SENDGAME;
   }
-  mem_Free(cm_LoadBuf);
-  cm_LoadBuf = 0;
-  cm_dwLoadSize = 0;
+  mem_Free(srv_Load.buf);
+  srv_Load.buf = 0;
+  srv_Load.size = 0;
   if ((ls_LoadedHeader.flags & 4) == 0) {
     for (i = 0; i < 8; i++)
       if (srv_Clients[i].flags & SRV_USED)
@@ -598,7 +597,7 @@ int srv_SendPacket(SRVCLIENT *c) {
 }
 
 /* server:0x10009ca0, receives the connections' messages: the hello (3) is answered with the client's id, the lobby
-   (0x5f) goes to lb_ExLobbyServerCommand, the host's save game (8 / 9) into cm_LoadBuf, the rest into the
+   (0x5f) goes to lb_ExLobbyServerCommand, the host's save game (8 / 9) into srv_Load, the rest into the
    connection's receive queue; srv_Refused gets message 2 and is closed. -1: a connection failed */
 
 int srv_Receive(void) {
@@ -634,15 +633,15 @@ int srv_Receive(void) {
           sprintf(buf, "leaving lobby branch: %i", srv_Clients[i].flags);
         } else if (srv_Clients[i].flags & SRV_LOADER) {
           if (srv_Clients[i].rx.type == 8) {
-            cm_dwLoadSize = srv_Clients[i].rx.load.size;
-            cm_LoadReceived = 0;
-            memset(srv_SendPos, 0xff, sizeof(srv_SendPos));
-            cm_LoadBuf = mem_Alloc(cm_dwLoadSize, "srv_LoadBuf");
+            srv_Load.size = srv_Clients[i].rx.load.size;
+            srv_Load.received = 0;
+            memset(srv_Load.sendPos, 0xff, sizeof(srv_Load.sendPos));
+            srv_Load.buf = mem_Alloc(srv_Clients[i].rx.load.size, "srv_LoadBuf");
           } else if (srv_Clients[i].rx.type == 9) {
-            memcpy(cm_LoadBuf + cm_LoadReceived, srv_Clients[i].rx.data, 0x80);
-            cm_LoadReceived += 0x80;
+            memcpy(srv_Load.buf + srv_Load.received, srv_Clients[i].rx.data, 0x80);
+            srv_Load.received += 0x80;
           }
-          if (cm_LoadReceived >= cm_dwLoadSize)
+          if (srv_Load.received >= srv_Load.size)
             srv_Clients[i].flags &= ~SRV_LOADER;
           srv_Clients[i].flags &= ~SRV_RXDONE;
         } else if (srv_Clients[i].flags & SRV_SENDGAME) {
@@ -834,7 +833,7 @@ char srv_GamePath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027
 int srv_NextId = 0;               /* server:0x1003126c, the id of the last connection */
 int srv_Quit = 0;                 /* server:0x10031270 */
 char srv_IniPath[0x104];          /* server:0x101db580, <dll dir>\game.ini */
-unsigned int srv_SendPos[8];      /* server:0x101db6a8, per connection: bytes of cm_LoadBuf sent, -1: not started */
+SRVLOAD srv_Load;                 /* server:0x101db6a0, the save game passed on (cm.h) */
 unsigned int srv_Listen;          /* server:0x101db6cc */
 unsigned long srv_NextTick;       /* server:0x101db6d0, GetTickCount() of the clock's next minute */
 SRVCLIENT srv_Clients[8];         /* server:0x101db6e0 */

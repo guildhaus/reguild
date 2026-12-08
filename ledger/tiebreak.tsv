@@ -4676,6 +4676,7 @@ server	0x1000c510	cm_ExCreateBuilding	cm	bc16f0a844266425	no	draft	sweep control
 server	0x1000ca10	cm_ExSellObjekt	cm	d685842f74d1ffc7	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	802beb00dc7cbe94
 server	0x1000e0b0	cm_ExSetPlant	cm	b51bd14a8e938b8e	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	8374c6d048d0da7a
 server	0x1000e200	cm_ExCreateSermon	cm	41bd1cb32b46fab0	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	1b4d3b0d7204e044
+server	0x10012f20	ls_ReceiveGame	ls	ae029cf9ba309ddb	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	d1b12136e0591eb5
 server	0x10013220	lb_ExPlayerList	lb	b9222c61fe41d51c	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=379	cb0f909beaff0336
 server	0x100132c0	lb_ExPlayerReady	lb	ed8bdd4bc6d9663d	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	3a1d7b9de2ea13b5
 server	0x10013370	lb_ExPlayerHasJoined	lb	a6d92ed087334bd9	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=190	dda1e0d8c73d7686
