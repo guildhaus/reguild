@@ -1283,6 +1283,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   c = 0;
   last = 0;
   r = 0;
+#ifndef DCP_TARGET_server
   pos.x = 0;
   pos.y = 0;
   pos.z = 0;
@@ -1290,6 +1291,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   rot.x = 0;
   rot.y = 0;
   rot.z = 0;
+#endif
   if (ai_Goods == 0 || id == -1 || gm_FindById(&b, &o, &c, id) == 0)
     return 0;
   if (b != 0)
@@ -1374,6 +1376,9 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       r->bldId = -1;
     load = gm_CreateObject(r->objId, 0x1dd, 1);
     load->count = r->type - 0x133;
+#ifdef DCP_TARGET_server
+    load->lvl1c = (unsigned char)r->type - 0x33; /* the server keeps no carts */
+#else
     scene = 0;
     load->lvl1c = (unsigned char)r->type - 0x33;
     home = gm_BuildQuery(1, 1, id);
@@ -1451,6 +1456,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     }
     r->job24 = 0;
     d3if_SelectScene(saved, 1);
+#endif
     break;
   case 0x15e:
   case 0x160:
@@ -1915,6 +1921,164 @@ void gm_SetCapacities(AIBLD *b) {
 
 /* 0x501580, server:0x10015c30, creates a building of the kind k for the owner own (a character slot, 0xffff none) in the next free instance (gm_FindFreeBuilding): a new id (ai_NextObjectId), the owner and master words, the start values (budget 0x7d00, wage rate 100, level 100, price factor 1.0, no smoke effect), a player's production setting (ai_ProdSetting), a name picked at random from the up to 12 names of its kind that no building has yet (the kind's own name when none is free; "Building name too long: %s" is the unused error text), the objects of its prototype (the rooms of the kinds 2 / 6 by gm_AllocRaum, the others while no room came before), its main room and the per-kind extras: the creation time and the owner's netId for the kinds 4 .. 7, -1 for 0xb .. 0xd, 10 / 3 / 5 for 0xe .. 0x10, the object 0x1b5 for 0x14 .. 0x16, the "f3_gm:PlantMap" of 0x1e, the price factor 0.8 of 0x1e .. 0x20, the graveyard of 0x48 .. 0x4a, the "AHM_INFO" block of 0x4b .. 0x4d; then the capacities and the kind's stock (gm_SetCapacities, gm_StockBuildingObjects). Returns the building, 0 when there are no tables or no free instance */
 AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
+#ifdef DCP_TARGET_server
+  AIBLD *b;
+  AIBTYPE *base;
+  AIBTYPE *bt;
+  AHMREC *info;
+  char buf[0x400];
+  int i, any, id;
+  AIGOOD *g;
+  unsigned short u;
+  AIOBJ *s;
+  AIOBJ *o;
+
+  base = ai_BTypesPtr;
+  if (base == 0)
+    return 0;
+  any = 0;
+  b = gm_FindFreeBuilding();
+  if (b == 0)
+    return 0;
+  bt = base + k;
+  b->type = k;
+  sprintf(buf, "----->GebID= %i GebProt= %i", ai_NextObjectId, k);
+  b->id = ai_NextObjectId;
+  ai_NextObjectId++;
+  b->masterId = own;
+  b->owner = own;
+  b->mainRoom = 0;
+  b->saved2b = 0;
+  b->saved2f = 0;
+  b->objList = 0;
+  b->object = 0;
+  b->travel30 = 0;
+  b->budget = 0x7d00;
+  b->wageRate = 100;
+  b->workRate = 2;
+  b->priceRate = 100;
+  b->priceFactor = 1.0f;
+  b->level = 100;
+  b->smokeEffect = -1;
+  memset(&b->workSet, 0, 0x10);
+  b->workSet.target = -1;
+  b->workSet.flags |= 1;
+  AI_ZERO(b->kindData, 0x30);
+  for (i = 0; i < 0x40; i++) {
+    u = bt->objs[i];
+    if (u == 0)
+      break;
+    if (u != 0xffff) {
+      id = u & 0x7fff;
+      g = (&ai_Goods[id]);
+      /* @original: two arms (cross-jumped later): with the 0x1e case's own stores
+         below they give 100 basic blocks, so VC6 runs the bulk split in regions
+         (any in edi, the zero in ebx and the objs pointer in n's slot) */
+      if (g->type == 2)
+        any = 1;
+      else if (g->type == 6)
+        any = 1;
+      if (u & 0x8000) {
+        if (g->type == 2 || g->type == 6) {
+          any = 1;
+          gm_AllocRaum(b, id);
+        } else if (any == 0)
+          gm_CreateObject(b->id, id, 1);
+      }
+    }
+  }
+  s = gm_Query(b->objList, 1, 4, 2);
+  while (s != 0) {
+    if (s->type != 0xfd) {
+      b->mainRoom = s->type;
+      break;
+    }
+    s = gm_QueryNext();
+  }
+  s = gm_GetGebaeudeHauptraum(b);
+  if (s != 0)
+    b->mainRoom = s->type;
+  if (gm_IsHomeType(b) != 0)
+    b->travel30 = 0x1388;
+  switch (k) {
+  case 4:
+  case 5:
+  case 6:
+  case 7:
+    b->created = ai_Time_rec;
+    if (own != 0xffff)
+      b->ownerNetId = ai_Chars[own].netId;
+    else
+      b->ownerNetId = -1;
+    break;
+  case 0x14:
+  case 0x15:
+  case 0x16:
+    o = gm_CreateObject(b->id, 0x1b5, 1);
+    if (o != 0) {
+      o->sermon.enabled = 0;
+      o->sermon.text1 = -1;
+      o->sermon.text2 = -1;
+      o->sermon.priest = -1;
+    }
+    break;
+  case 0x47:
+    b->travel30 = 0x13880;
+    break;
+  case 0x1e:
+    b->plants = (struct G15PLANT *)mem_Alloc(0x600, "f3_gm:PlantMap");
+    for (i = 0; i < 0x40; i++) {
+      b->plants[i].state = -1;
+      b->plants[i].obj = 0;
+    }
+    b->travel30 = 100;
+    b->priceFactor = 0.8f;
+    break;
+  case 0x1f:
+  case 0x20:
+    b->travel30 = 100;
+    b->priceFactor = 0.8f;
+    break;
+  case 0x35:
+  case 0x36:
+  case 0x37:
+    b->inn.takings = 0;
+    b->inn.guests = 0;
+    b->inn.served = 0;
+    b->inn.lastTakings = 0;
+    break;
+  case 0xb:
+  case 0xc:
+  case 0xd:
+    b->hostage = -1;
+    break;
+  case 0xe:
+  case 0xf:
+  case 0x10:
+    b->interest = 10;
+    b->messengerFee = 3;
+    b->exchangeFee = 5;
+    break;
+  case 0x48:
+  case 0x49:
+  case 0x4a:
+    b->yard = gv_AllocGraveyard(b);
+    gv_BuryNewDead(b, 3);
+    break;
+  case 0x4b:
+  case 0x4c:
+  case 0x4d:
+    info = mem_Alloc(0x3c, "AHM_INFO");
+    b->ahm = info;
+    info->id = -1;
+  }
+  if (b->type == 0x26)
+    b->mainRoom = 0x10e;
+  gm_SetCapacities(b);
+  gm_BuildingClass(b->type);
+  gm_StockBuildingObjects(b);
+  return b;
+#else
   AIBLD *b;
   AIBTYPE *base;
   AIBTYPE *bt;
@@ -2110,6 +2274,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   gm_BuildingClass(b->type);
   gm_StockBuildingObjects(b);
   return b;
+#endif
 }
 /* 0x501b50, the main object of the building b, chosen by its building class (gm_BuildingClass): the classes 1 / 7 / 8 look by kind for the object 0x205 (kind 0x1d), 0x12e (0x16), 0x54 (4) or 0xfd (0x1f); class 4 takes the object 0xf7, a home (gm_IsHomeType) the 0xfd; otherwise (or when that object is missing) the first room of the kind's prototype list (an object of goods class 2 other than 0xfd). Returns the object, 0 when there is none */
 AIOBJ *gm_BuildingMainObject(AIBLD *b) {
@@ -5277,7 +5442,9 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->kind = 3;
     if (av != 0) {
       r = util_Random(8);
+#ifndef DCP_TARGET_server
       c->ref54 = 0x59a;
+#endif
       c->v1f0 = av->id;
       c->jobId = av->jobId;
       c->sex = av->sex;
@@ -5288,7 +5455,9 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       memcpy(c->skills, av->skills, sizeof(c->skills));
       memcpy(c->mood, av->mood, sizeof(c->mood));
       c->loyalty = util_RandomF() * 0.5f + 0.25f;
+#ifndef DCP_TARGET_server
       c->picture = gm_HeadIconNumber(av->ownName) + 0x639;
+#endif
       c->f01c = 1000.0f;
       c->w050 = (unsigned short)ai_NextCharNumber++;
       c->f014 = util_RandomSq() * 7.0f + 30.0f;
@@ -5349,11 +5518,13 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     if (w != 2)
       c->sex = (unsigned char)w;
   }
+#ifndef DCP_TARGET_server
   c->ref54 = 0x59a;
   if (gm_AllowAll != 0) {
     c->money = 10;
     c->v190 = 10;
   }
+#endif
   p1 = gm_FindChar(a2);
   p2 = gm_FindChar(a3);
   if (p1 != 0 && p2 != 0) {
@@ -5532,6 +5703,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       if (ai_NextPlayerNumber >= 0x10)
         return 0xffff;
       c->w050 = (unsigned short)ai_NextPlayerNumber | 0x8000;
+#ifndef DCP_TARGET_server
       rec = gm_PlayerRecord(c);
       if (rec != 0) {
         rec->camAngle = -1.0f;
@@ -5553,6 +5725,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
           }
         }
       }
+#endif
       ai_NextPlayerNumber++;
     }
     c->f01c = 1000.0f;
@@ -5561,6 +5734,11 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     c->f010 =
         util_Random((int)(c->f01c * 0.2)) + c->f01c * 0.33f - c->f01c * 0.1f;
     c->f018 = c->f01c;
+#ifdef DCP_TARGET_server
+    util_Random(0x10); /* the server keeps no names */
+  }
+  util_Random(0x10);
+#else
     strncpy(c->family, txt_Ptrs[TXT_NACHNAMEN_DEUTSCH + util_Random(0x95)],
             0xf);
   }
@@ -5570,6 +5748,7 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
   else
     strncpy(c->first, txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)],
             0xf);
+#endif
   a = (float)c->age;
   if (a > c->f020) {
     l = c->f01c;
@@ -5582,7 +5761,9 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
       l = 1.0f;
     c->f01c = l;
   }
+#ifndef DCP_TARGET_server
   gm_ChooseHeadIcon(c);
+#endif
   memset(&c->flags1b4, 0, 0x10);
   ai_ResetJob(c);
   if (c->kind == 3 || c->kind == 4 || c->kind == 2 || c->kind == 0x13)

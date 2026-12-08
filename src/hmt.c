@@ -767,7 +767,7 @@ int hmt_Save(VFSFILE *f) {
 #define HMT_START_MONEY                                                        \
   16000000 /* the money a historical character starts with (0xf42400, pushed as an immediate) */
 
-/* 0x4adbb0, makes c the historical event (type 0x15, bit 0x1000) or person (bit 0x2000) hmt_Event / hmt_Person:
+/* 0x4adbb0, server:0x10011020, makes c the historical event (type 0x15, bit 0x1000) or person (bit 0x2000) hmt_Event / hmt_Person:
    new relations to everybody, default values, skills 210..251, age 9, the names of the record; tells the first
    human player and moves on to the next record */
 void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
@@ -809,6 +809,9 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
   c->level = 9;
   gm_AddObjekt(c->netId, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood,
                HMT_START_MONEY);
+#ifdef DCP_TARGET_server
+  util_Random(2); /* the server keeps no records, names, news or heads */
+#else
   pl = 0xffff;
   for (i = 0; i < 768; i++) {
     if (pl != 0xffff)
@@ -839,6 +842,7 @@ void hmt_Create(int type, int unk, unsigned short v, AICHAR *c) {
     c->picture = hmt_RandomHeadIcon();
     hmt_NextPerson();
   }
+#endif
   c->kind = 3;
 }
 /* 0x4ade60, hmt_Event becomes the previous one (hmt_CurrentEvent), the next event record the current one */
