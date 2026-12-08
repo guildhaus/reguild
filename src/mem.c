@@ -368,12 +368,12 @@ void pool_Destroy(MPOOL **pool) {
   }
 }
 
-int mem_Max = 0;         /* 0x632384, entries in mem_Table */
-int mem_Bytes = 0;       /* 0x632388 */
-int mem_Blocks = 0;      /* 0x63238c */
-int mem_MaxBytes = 0;    /* 0x632390 */
-int mem_MaxBlocks = 0;   /* 0x632394 */
-int mem_Count = 0;       /* 0x632398, allocations minus frees */
-int mem_Verbose = 0;     /* 0x63239c, dump the groups at exit */
+int mem_Max = 0;         /* 0x632384, server:0x10031214, entries in mem_Table */
+int mem_Bytes = 0;       /* 0x632388, server:0x10031218 */
+int mem_Blocks = 0;      /* 0x63238c, server:0x1003121c */
+int mem_MaxBytes = 0;    /* 0x632390, server:0x10031220 */
+int mem_MaxBlocks = 0;   /* 0x632394, server:0x10031224 */
+int mem_Count = 0;       /* 0x632398, server:0x10031228, allocations minus frees */
+int mem_Verbose = 0;     /* 0x63239c, server:0x1003122c, dump the groups at exit */
 MEMENTRY *mem_Table = 0; /* 0x6323a0 */
-MEMGROUP mem_Main;       /* 0x1461400, "_main_:", head of the group list */
+MEMGROUP mem_Main;       /* 0x1461400, server:0x11760c80, "_main_:", head of the group list */

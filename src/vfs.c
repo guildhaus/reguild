@@ -19,9 +19,9 @@ static int gz_magic[2] = {
     0x1f, 0x8b};      /* 0x5f9004, the first data of this file (as in gzio.c) */
 VFSDIR *vfs_Root = 0; /* 0x6333fc, the root of the VFS directory tree */
 struct MPOOL *vfs_EntryPool = 0; /* 0x633400 */
-struct MPOOL *vfs_FilePool = 0;  /* 0x633404 */
+struct MPOOL *vfs_FilePool = 0;  /* 0x633404, server:0x10031260 */
 char vfs_IgnoreCase = 0;         /* 0x633408 */
-int vfs_OpenCount = 0;           /* 0x63340c */
+int vfs_OpenCount = 0;           /* 0x63340c, server:0x10031268 */
 const char vfs_Ext[][6] = {
     ".BIN5", ".BIN4", ".BIN3", ".BIN2",
     ".BIN1", ".BIN0", ".BIN"}; /* 0x5eba40, ".BIN5", ".BIN4", ... */

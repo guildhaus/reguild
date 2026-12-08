@@ -7113,9 +7113,9 @@ extern AICHAR cm_FightersTbl[32];
 extern int cm_CharInfoWindows[32];
 extern unsigned int cm_LobbyLst[9];
 extern unsigned char cm_LongMessage_arr[1024];
-const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10 */
-int cm_SpeedTick = 770;                                    /* 0x60bd80 */
-unsigned int cm_SpeedLevel = 2; /* 0x60bd84, = 2 (0..4) */
+const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10, server:0x10024738 */
+int cm_SpeedTick = 770;                                    /* 0x60bd80, server:0x1002a528 */
+unsigned int cm_SpeedLevel = 2; /* 0x60bd84, server:0x1002a52c, = 2 (0..4) */
 int cm_LastCharId = -1;         /* 0x60bd88, = -1 */
 int cm_LastBuildingId = -1;     /* 0x60bd8c, = -1 */
 int cm_LastObjectId = -1;       /* 0x60bd90, = -1 */
@@ -7302,7 +7302,7 @@ unsigned int cm_FirstSeqGroup;  /* 0xf8121c */
 unsigned
     cm_dwLoadSize; /* 0xa68d28, the received bytes and the expected length (compared unsigned */
 int cm_TailSeqNo;           /* 0xf81168 .. */
-unsigned cm_LoadReceived; /* 0xf81220 / */
+unsigned cm_LoadReceived; /* 0xf81220, server:0x101db6a4 / */
 
 #ifndef DCP_TARGET_server
 /* unlinked: the handler of message type 2, which returns 1; LINK folds it (/OPT:ICF) into

@@ -25,7 +25,7 @@ extern int gm_QueryDepth_gxu7;
 
 #include "cm.h"
 int ls_Language = 65535; /* 0x62364c, the language number ( */
-int ls_Version = 65626;  /* 0x623650 */
+int ls_Version = 65626;  /* 0x623650, server:0x1002a9b0 */
 const char ls_LanguageNames[][0x40] = {
     "GERMAN", "ENGLISH", "FRENCH", "ITALIAN",
     "SPANISH"};                /* 0x5ee978, the language names (5 of */
@@ -1180,7 +1180,7 @@ int ls_Read(void *buf, int size, int count, VFSFILE *f) {
 
 unsigned short ai_ScrImage_arr[19200]; /* 0x766320, the */
 LSHDR
-ls_LoadedHeader; /* 0x76f920, the 0x100-byte header of the loaded save game (id, flag byte, name, ..; ls_ReadSaveHeader fills it up to +0xfc) */
+ls_LoadedHeader; /* 0x76f920, server:0x101db040, the 0x100-byte header of the loaded save game (id, flag byte, name, ..; ls_ReadSaveHeader fills it up to +0xfc) */
 int cm_SaveAcks[8][2];   /* 0x76fa20 */
 #define LS_RD(p, sz) ls_Read((p), (sz), 1, h)
 #define LS_CLOSEFAIL                                                           \

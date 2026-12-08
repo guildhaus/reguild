@@ -1258,7 +1258,7 @@ int ai_Evidence[0x800][2];               /* 0x91b6e0 */
 CRIME ai_Crimes
     [0x200]; /* 0x91f700, the crime records (0x2d bytes each) up to 0x925100 */
 GVCANNON gv_Cannon;   /* 0x925100, the cannon scene state */
-AMTREC amt_Table_tbl[42]; /* 0x925120 */
+AMTREC amt_Table_tbl[42]; /* 0x925120, server:0x101db180 */
 
 /* 0x4e78a0, the highest office kind <= k (at most 0x1b) that is open for applications (state 3) and has at most one
    applicant, so that another one can still apply; 0 when there is none. The two-person event 0x552920 asks it for the office

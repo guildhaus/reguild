@@ -252,7 +252,7 @@ int strategy;
    for end of file.
    IN assertion: the stream s has been sucessfully opened for reading.
 */
-/* 0x462fe0, returns the next byte of the gzip stream, refilling inbuf from
+/* 0x462fe0, server:0x100035e0, returns the next byte of the gzip stream, refilling inbuf from
    the file when it is empty; EOF once the input is exhausted or the read
    failed (z_err Z_ERRNO then) */
 local int get_byte(s)
@@ -345,7 +345,7 @@ local void check_header(s) gz_stream *s;
 * Cleanup then free the given gz_stream. Return a zlib error code.
   Try freeing in the reverse order of allocations.
 */
-/* 0x463060, closes a gz_stream: frees its message, ends the deflate or
+/* 0x463060, server:0x10003660, closes a gz_stream: frees its message, ends the deflate or
    inflate side, closes the file, frees the buffers, path and stream, and
    returns the first error seen (Z_OK when clean) */
 local int destroy(s)

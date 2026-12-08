@@ -65,14 +65,14 @@ void (*err_Started)(void) =
     0; /* 0x632368, the exit function err_Init is given (main_Exit; never called here): nonzero while the handler is started */
 void (*err_CrashCB)(HANDLE) =
     0; /* 0x63236c, set by err_Init, called by the crash filter with the log handle (or -1 when no log was written) */
-unsigned int err_Flags = 0; /* 0x632370 */
-char err_ShowUnknown = 0;   /* 0x632374 */
+unsigned int err_Flags = 0; /* 0x632370, server:0x10031208 */
+char err_ShowUnknown = 0;   /* 0x632374, server:0x1003120c */
 int err_UnreadBss[3] = {
     0}; /* 0x632378, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-char err_Buffer[8192]; /* 0x1461440 */
-HWND err_Hwnd;      /* 0x1463440 */
-char err_Dir[260];  /* 0x1463460 */
-HANDLE err_Console; /* 0x1463564 */
+char err_Buffer[8192]; /* 0x1461440, server:0x11760cc0 */
+HWND err_Hwnd;      /* 0x1463440, server:0x11762cc0 */
+char err_Dir[260];  /* 0x1463460, server:0x11762ce0 */
+HANDLE err_Console; /* 0x1463564, server:0x11762de4 */
 
 LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep);
 ERRSTR *err_GetString(ERRMAP *map, unsigned int i);

@@ -381,10 +381,10 @@ z_streamp z;             /* for messages */
 local int fixed_built = 0;
 #define FIXEDH 544 /* number of hufts used by fixed tables */
 local inflate_huft fixed_mem[FIXEDH];
-local uInt fixed_bl;          /* 0x5fd2f8 */
-local uInt fixed_bd;          /* 0x5fd2fc */
-local inflate_huft *fixed_tl; /* 0x5fd300 */
-local inflate_huft *fixed_td; /* 0x5fe300 */
+local uInt fixed_bl;          /* 0x5fd2f8, server:0x10026490 */
+local uInt fixed_bd;          /* 0x5fd2fc, server:0x10026494 */
+local inflate_huft *fixed_tl; /* 0x5fd300, server:0x10026498 */
+local inflate_huft *fixed_td; /* 0x5fe300, server:0x10027498 */
 #else
 #include "inffixed.h"
 #endif

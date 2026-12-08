@@ -8193,7 +8193,7 @@ GMDISEASE gm_Diseases[10] = {{0, 0.0f, 1},   {1, 40.0f, 16}, {2, 15.0f, 16},
                              {6, 8.0f, 8},   {7, 5.0f, 8},   {8, 3.0f, 4},
                              {9, 12.0f, 16}}; /* 0x617850, the disease kinds */
 /* clang-format off */
-GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, the template of the 0x55 goods records (gm_InitPlayerRecord, gm_AllocRaum) */
+GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, server:0x1002af38, the template of the 0x55 goods records (gm_InitPlayerRecord, gm_AllocRaum) */
     { 468, { 0 }, 0, 5.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, 146, { 0 }, { { { 18, { 0 }, 12.0f }, { 21, { 0 }, 12.0f }, { 7, { 0 }, 6.0f } } } },
     { 341, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, 146 },
     { 342, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, 146 },
@@ -8321,7 +8321,7 @@ G7GRP gm_BuildingItemGroups[37] = {
     {0,
      {0, 0, 0, 0, 0, 0, 0, 0, 0,
       0}}}; /* 0x61a348, 37 item groups: a building kind and up to ten object prototypes */
-int ai_NextObjectId = 1; /* 0x61a654, the next object id */
+int ai_NextObjectId = 1; /* 0x61a654, server:0x1002dcc4, the next object id */
 int ai_NextPartyId =
     1; /* 0x61a658, the next party id (ls.c saves and loads it): in this unit's .data block right after ai_NextObjectId */
 unsigned char gm_UnreadData[16] = {
@@ -8331,15 +8331,15 @@ code reads (no instruction operand or image dword points into it: data of functi
 ai_NextPartyId and gm_BQType in the plain block; the original's bytes */
 unsigned char gm_BQType =
     0xff; /* 0x61a66c, the building query: the building type (AIBLD.type, 0xff = any) */
-int gm_BQId = -1; /* 0x61a670, the query: id (-1 = any) */
+int gm_BQId = -1; /* 0x61a670, server:0x1002dce0, the query: id (-1 = any) */
 unsigned short gm_BQMaster =
     32767; /* 0x61a674, the query: the master id (AIBLD.masterId, 0x7fff = any) */
 unsigned short gm_BQOwner =
     32767; /* 0x61a676, the query: the owner (AIBLD.owner, 0x7fff = any) */
 unsigned char gm_BQClass =
     0xff; /* 0x61a678, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
-int gm_QueryType = 32767; /* 0x61a67c, the query: object prototype ( */
-int gm_QueryOwner = -1;   /* 0x61a680, the query: owner id (-1 = any) */
+int gm_QueryType = 32767; /* 0x61a67c, server:0x1002dcec, the query: object prototype ( */
+int gm_QueryOwner = -1;   /* 0x61a680, server:0x1002dcf0, the query: owner id (-1 = any) */
 unsigned short gm_QueryOwnerNo =
     0xffff; /* 0x61a684, the query: the owner character number gm_ObjectOwnerNo must give (0xffff = any) */
 unsigned char gm_QueryKind =
@@ -8580,32 +8580,32 @@ const float gm_MoodRanges[476] = {
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f}; /* 0x5ee160, per title group (gm_TitleGroup) the (low, high) range of each of the 14 moods of a new character */
-int ai_NextCharNumber = 0;   /* 0x6f1bb8 */
-int ai_NextPlayerNumber = 0; /* 0x6f1bbc */
-int ai_CharCount = 0;        /* 0x6f1bc0 */
+int ai_NextCharNumber = 0;   /* 0x6f1bb8, server:0x1003201c */
+int ai_NextPlayerNumber = 0; /* 0x6f1bbc, server:0x10032020 */
+int ai_CharCount = 0;        /* 0x6f1bc0, server:0x10032024 */
 unsigned char gm_UnreadByte =
     0; /* 0x6f1bc4, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 unsigned char ai_OwnPlayer =
     0; /* 0x6f1bc5, the local player (f3gmt's by place: its .bss block runs 0x6f1bb8 .. 0x6f1bf8) */
 AIBLD *ai_MarketBuilding =
     0; /* 0x6f1bc8, the market building (gm_BuildQuery(1, 5, 10)) */
-int ls_SpareInt = 0;       /* 0x6f1bcc */
-char *gm_BQName = 0;       /* 0x6f1bd0 */
-char gm_BQStopFirst = 0;   /* 0x6f1bd4 */
-char gm_BQFirstCall = 0;   /* 0x6f1bd5, stop at the first, first call */
-int gm_BQTested = 0;       /* 0x6f1bd8, the number of records tested */
-int f3gm_ObjectCount = 0;  /* 0x6f1bdc, the number of object instances in use */
-char gm_QueryFirst = 0;    /* 0x6f1be0 */
-int gm_QueryScanned = 0;   /* 0x6f1be4, the number of records scanned */
-char gm_QueryScanAll = 0;  /* 0x6f1be8 */
-char gm_QueryChildren = 0; /* 0x6f1be9 */
+int ls_SpareInt = 0;       /* 0x6f1bcc, server:0x10032030 */
+char *gm_BQName = 0;       /* 0x6f1bd0, server:0x10032034 */
+char gm_BQStopFirst = 0;   /* 0x6f1bd4, server:0x10032038 */
+char gm_BQFirstCall = 0;   /* 0x6f1bd5, server:0x10032039, stop at the first, first call */
+int gm_BQTested = 0;       /* 0x6f1bd8, server:0x1003203c, the number of records tested */
+int f3gm_ObjectCount = 0;  /* 0x6f1bdc, server:0x10032040, the number of object instances in use */
+char gm_QueryFirst = 0;    /* 0x6f1be0, server:0x10032044 */
+int gm_QueryScanned = 0;   /* 0x6f1be4, server:0x10032048, the number of records scanned */
+char gm_QueryScanAll = 0;  /* 0x6f1be8, server:0x1003204c */
+char gm_QueryChildren = 0; /* 0x6f1be9, server:0x1003204d */
 char gm_QueryStopFirst =
     0; /* 0x6f1bea, first-step flag, scan all, descend into children, stop at the first */
 int gm_QueryUnreadBss =
     0; /* 0x6f1bec, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, the current building of the query */
-AIOBJ *gm_QueryCursor = 0; /* 0x6f1bf4, the current record */
-AICHAR *ai_PlayerChar = 0; /* 0x6f1bf8, the player's character */
+AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, server:0x10032054, the current building of the query */
+AIOBJ *gm_QueryCursor = 0; /* 0x6f1bf4, server:0x10032058, the current record */
+AICHAR *ai_PlayerChar = 0; /* 0x6f1bf8, server:0x1003205c, the player's character */
 unsigned short
     gm_KindObjNum; /* 0x76fdc4, common: tentative as in the original (the common block past LIBC's
                         .bss; gm_BuildKindObjects keeps it in a word register only when VC6 does not
@@ -8616,21 +8616,21 @@ int gm_TechTreeView; /* 0x770af0, the view of the tech tree form (gm_TechTreeWin
 unsigned short gm_aStartRankTree[64]; /* 0x770b00 */
 int gm_CntNodeTree; /* 0x7d6a40, the number of family records */
 GMBLOCK gm_StockBlocks_abu7
-    [5]; /* 0x7d6a60, the five stock blocks (four header ints, then 0x55 goods records of 0x80 bytes) */
-struct AIOBJ *ai_Objects; /* 0x7e3f34, the object instances (AIOBJ, ai.h) */
-int gm_QueryDepth_gxu7;        /* 0x7e3f38, the depth of the child stack */
+    [5]; /* 0x7d6a60, server:0x10098340, the five stock blocks (four header ints, then 0x55 goods records of 0x80 bytes) */
+struct AIOBJ *ai_Objects; /* 0x7e3f34, server:0x100a5814, the object instances (AIOBJ, ai.h) */
+int gm_QueryDepth_gxu7;        /* 0x7e3f38, server:0x100a5818, the depth of the child stack */
 int f3gmt_NOffers_cnt;           /* 0x7e3f3c, the number of offers */
 AISTORE gm_Offers_xx7
     [88]; /* 0x7e4b20, the offers (ai.h's AISTORE rows of 6 ints: building, market, goods object, supply, price float, flag) */
 AIOBJ *f3gmt_QueryChildStack
-    [20488]; /* 0x8753e0, the child stack of gm_QueryNext (the child lists still to walk) */
+    [20488]; /* 0x8753e0, server:0x10136480, the child stack of gm_QueryNext (the child lists still to walk) */
 unsigned gm_KindObjs[732];          /* 0x889400 */
 int f3gmt_TreeRanks;                   /* 0x889f70 */
-AITIME ai_Time_rec;                     /* 0x770ae0, the game clock */
-AICHAR ai_Chars[768];               /* 0x770b80, the characters */
-AIBTYPE *ai_BTypesPtr;                 /* 0x7e3f30 */
-signed char f3gmt_Relations_tbl[768][768]; /* 0x7e5360 */
-AIFIN gm_PlayerRecsArr[16];         /* 0x7d5f80, the 16 player records */
-int gm_ClassBuildingTbl[32];           /* 0x875360 */
+AITIME ai_Time_rec;                     /* 0x770ae0, server:0x10032470, the game clock */
+AICHAR ai_Chars[768];               /* 0x770b80, server:0x10032480, the characters */
+AIBTYPE *ai_BTypesPtr;                 /* 0x7e3f30, server:0x100a5810 */
+signed char f3gmt_Relations_tbl[768][768]; /* 0x7e5360, server:0x100a6400 */
+AIFIN gm_PlayerRecsArr[16];         /* 0x7d5f80, server:0x10097880, the 16 player records */
+int gm_ClassBuildingTbl[32];           /* 0x875360, server:0x10136400 */
 GMPLAYERSLOT ai_PlayerSlotsArr
-    [4]; /* 0x7e3f40, the player slots: per player the town it plays in */
+    [4]; /* 0x7e3f40, server:0x100a5820, the player slots: per player the town it plays in */

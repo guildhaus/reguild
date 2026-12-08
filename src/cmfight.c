@@ -113,7 +113,7 @@ typedef struct
 /* dcp unit split: the declarations of cm before the moved functions */
 
 /* clang-format off */
-AIWEAPON ai_WeaponRecords[10] = {  /* 0x60c7c0, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */
+AIWEAPON ai_WeaponRecords[10] = {  /* 0x60c7c0, server:0x1002a188, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */
     { 0x154, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
     { 0x156, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
     { 0x158, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },

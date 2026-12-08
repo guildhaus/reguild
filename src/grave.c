@@ -1792,13 +1792,13 @@ const float gv_SaleShares[] = {
 const float gv_GraveWear[] = {
     15.0f, 12.5f, 10.0f,
     7.5f}; /* 0x5ee044, the care a grave entry of each size loses per step (gv_GraveyardTurn: times (random + 1) / 2 and the care / 255) */
-const int gv_EntryCounts[] = {1, 2, 4, 8};    /* 0x5ee054, entries per kind */
-const int gv_EntryTotals[] = {0, 12, 20, 30}; /* 0x5ee064 */
-const int gv_GraveTotals[] = {0, 16, 32, 64}; /* 0x5ee074 */
+const int gv_EntryCounts[] = {1, 2, 4, 8};    /* 0x5ee054, server:0x1002476c, entries per kind */
+const int gv_EntryTotals[] = {0, 12, 20, 30}; /* 0x5ee064, server:0x1002477c */
+const int gv_GraveTotals[] = {0, 16, 32, 64}; /* 0x5ee074, server:0x1002478c */
 /* the entries of the lists l = 0 .. 3 (the grave sizes) by the building's level (AIBTYPE.cap247): four arrays, not one
    int[4][4]: VC6 gives a const object of 64 bytes or more 8-byte alignment (and its section), and the original's
    section of these constants starts at 0x5ee034 (4 mod 8), so no object in it is that large */
-const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* 0x5ee084 */
-const int gv_ListEntries1[4] = {0, 4, 6, 8};   /* 0x5ee094 */
-const int gv_ListEntries2[4] = {0, 0, 2, 4};   /* 0x5ee0a4 */
-const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* 0x5ee0b4 */
+const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* 0x5ee084, server:0x1002479c */
+const int gv_ListEntries1[4] = {0, 4, 6, 8};   /* 0x5ee094, server:0x100247ac */
+const int gv_ListEntries2[4] = {0, 0, 2, 4};   /* 0x5ee0a4, server:0x100247bc */
+const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* 0x5ee0b4, server:0x100247cc */

@@ -3335,7 +3335,7 @@ int gm_RichestWorth =
 float gm_BirthChance[6] = {
     0.240015402f,  0.222200006f, 0.125f, 0.0555500016f,
     0.0138499998f, 0.0f}; /* 0x617734, a float per number of children / relatives */
-AIBLD *ai_lpBuildings;                          /* 0x889f74, the buildings ( */
-signed char ai_RelationMem_arr[768][768]; /* 0x889f80 */
-int gm_GoodBld[732];                /* 0x919f80 */
-AIGOOD *ai_Goods;                        /* 0x91aaf0, the object prototypes ( */
+AIBLD *ai_lpBuildings;                          /* 0x889f74, server:0x1014a4a0, the buildings ( */
+signed char ai_RelationMem_arr[768][768]; /* 0x889f80, server:0x1014a4c0 */
+int gm_GoodBld[732];                /* 0x919f80, server:0x101da4c0 */
+AIGOOD *ai_Goods;                        /* 0x91aaf0, server:0x101db030, the object prototypes ( */
