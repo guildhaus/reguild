@@ -69,6 +69,15 @@ GVAVATAR *gv_AllocAvatar(void) {
 }
 
 
+/* the cannon kinds' balls (src/gv.c's table, the exe's 0x5edfe0): the image's .rdata holds its 0x3c bytes at
+   server:0x100246f8, the exe's values, between the double 0.001 (0x100246f0) and the literal 0.25f (0x10024734);
+   nothing of the server reads it (am.c / sv_t.c, its readers in the exe, are not in the DLL) */
+const G9BALL ai_CannonBalls[5] = {
+    {2000.0f, 3000.0f, 0.0599999987f},
+    {2450.0f, 3850.0f, 0.0649999976f},
+    {3600.0f, 5950.0f, 0.075000003f},
+    {4200.0f, 7200.0f, 0.0799999982f},
+    {4800.0f, 8600.0f, 0.0850000009f}}; /* server:0x100246f8 */
 GVAVATAR gv_Avatars[0x20] = {
     {0x6d56656e,
      "Maven",
