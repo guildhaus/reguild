@@ -4784,6 +4784,7 @@ server	0x1000ae50	amt_ClearOfficesIfAll	amt	byte	readable
 server	0x1000aef0	amt_LoadAemter	amt	byte	readable	
 server	0x1000b030	ai_ResetJob	ai	byte	readable	
 server	0x1000b080	ahm_HasRecord	ahm	byte	readable	
+server	0x1000b0d0	ahm_CreateAlchemist	ahm_net	byte	readable	
 server	0x1000b4a0	ahm_SetShare	ahm_net	byte	readable	
 server	0x1000b540	ahm_AddPlace	ahm_net	byte	readable	
 server	0x1000b5d0	ahm_RemovePlace	ahm_net	byte	readable	
@@ -4794,6 +4795,7 @@ server	0x1000b790	ahm_ReadRecord	ahm_net	byte	readable
 server	0x1000b8c0	gv_AllocAvatar	gv	byte	readable	
 server	0x1000b930	ai_FindWeaponRecord	cmfight	byte	readable	
 server	0x1000b960	cm_CharWeapon	cmfight	byte	readable	
+server	0x1000b9d0	cm_MessageSize	cm	byte	readable	
 server	0x1000bcc0	cm_CheckGroup	cm	byte	readable	
 server	0x1000bd50	cm_ResolveId	cm	byte	readable	
 server	0x1000bde0	cm_CheckMoveGoods	cm	byte	readable	
