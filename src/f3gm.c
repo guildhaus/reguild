@@ -3325,7 +3325,7 @@ ORDKIND ord_KindTable[0x58] = {
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
     {{0, 0, 0, 0}},    {{0, 0, 0, 0}},     {{0, 0, 0, 0}},
-    {{0, 0, 0, 0}}}; /* 0x617468, the kind records ord.c reads (ord_GetKindRecord, ord_ComputeStatistics): f3gm's by place, in its .data block between gm_SpyHeads and gm_RichestYear (the name keeps the users' prefix) */
+    {{0, 0, 0, 0}}}; /* 0x617468, server:0x1002abd8, the kind records ord.c reads (ord_GetKindRecord, ord_ComputeStatistics): f3gm's by place, in its .data block between gm_SpyHeads and gm_RichestYear (the name keeps the users' prefix) */
 int gm_Unk617728 =
     1; /* 0x617728, the int after ord_KindTable (no reader in the build) */
 int gm_RichestYear =

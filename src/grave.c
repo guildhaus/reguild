@@ -1788,7 +1788,7 @@ float gv_SeanceChance(AIBLD *o) {
 /* the graveyard's named constants, this unit's first .rdata (0x5ee034..) */
 const float gv_SaleShares[] = {
     0.800000012f, 0.699999988f, 0.600000024f,
-    0.5f}; /* 0x5ee034, the owner's share of a grave sale per size */
+    0.5f}; /* 0x5ee034, server:0x1002474c, the owner's share of a grave sale per size */
 const float gv_GraveWear[] = {
     15.0f, 12.5f, 10.0f,
     7.5f}; /* 0x5ee044, the care a grave entry of each size loses per step (gv_GraveyardTurn: times (random + 1) / 2 and the care / 255) */

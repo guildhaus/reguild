@@ -8320,7 +8320,7 @@ G7GRP gm_BuildingItemGroups[37] = {
     {30, {458, 459, 460, 0, 0, 0, 0, 0, 0, 0}},
     {0,
      {0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0}}}; /* 0x61a348, 37 item groups: a building kind and up to ten object prototypes */
+      0}}}; /* 0x61a348, server:0x1002d9b8, 37 item groups: a building kind and up to ten object prototypes */
 int ai_NextObjectId = 1; /* 0x61a654, server:0x1002dcc4, the next object id */
 int ai_NextPartyId =
     1; /* 0x61a658, the next party id (ls.c saves and loads it): in this unit's .data block right after ai_NextObjectId */
@@ -8333,17 +8333,17 @@ unsigned char gm_BQType =
     0xff; /* 0x61a66c, the building query: the building type (AIBLD.type, 0xff = any) */
 int gm_BQId = -1; /* 0x61a670, server:0x1002dce0, the query: id (-1 = any) */
 unsigned short gm_BQMaster =
-    32767; /* 0x61a674, the query: the master id (AIBLD.masterId, 0x7fff = any) */
+    32767; /* 0x61a674, server:0x1002dce4, the query: the master id (AIBLD.masterId, 0x7fff = any) */
 unsigned short gm_BQOwner =
-    32767; /* 0x61a676, the query: the owner (AIBLD.owner, 0x7fff = any) */
+    32767; /* 0x61a676, server:0x1002dce6, the query: the owner (AIBLD.owner, 0x7fff = any) */
 unsigned char gm_BQClass =
-    0xff; /* 0x61a678, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
+    0xff; /* 0x61a678, server:0x1002dce8, the query: the class of the type (the first byte of its ai_BTypesPtr record, 0xff = any) */
 int gm_QueryType = 32767; /* 0x61a67c, server:0x1002dcec, the query: object prototype ( */
 int gm_QueryOwner = -1;   /* 0x61a680, server:0x1002dcf0, the query: owner id (-1 = any) */
 unsigned short gm_QueryOwnerNo =
-    0xffff; /* 0x61a684, the query: the owner character number gm_ObjectOwnerNo must give (0xffff = any) */
+    0xffff; /* 0x61a684, server:0x1002dcf4, the query: the owner character number gm_ObjectOwnerNo must give (0xffff = any) */
 unsigned char gm_QueryKind =
-    0xff; /* 0x61a686, the query: prototype kind (AIGOOD.type, 0xff = any) */
+    0xff; /* 0x61a686, server:0x1002dcf6, the query: prototype kind (AIGOOD.type, 0xff = any) */
 JOBTALENTS gm_JobTalents[0x60] = {
     {{0, 0, 0, 0, 0}, 0},
     {{105, 105, 231, 231, 105}, 4},
@@ -8441,7 +8441,7 @@ JOBTALENTS gm_JobTalents[0x60] = {
     {{84, 84, 42, 21, 42}, 1},
     {{84, 84, 21, 21, 42}, 1},
     {{0, 0, 0, 0, 0},
-     0}}; /* 0x61a688, the talents record per job (gm_GetJobTalents: jobs 0 .. 0x5e; the last record is zero) */
+     0}}; /* 0x61a688, server:0x1002dcf8, the talents record per job (gm_GetJobTalents: jobs 0 .. 0x5e; the last record is zero) */
 JOBTALENTS gm_TitleTalents[0x24] = {
     {{0, 0, 0, 0, 0}, 0},
     {{42, 0, 126, 126, 21}, 0},
@@ -8479,7 +8479,7 @@ JOBTALENTS gm_TitleTalents[0x24] = {
     {{0, 0, 0, 0, 0}, 0},
     {{0, 0, 0, 0, 0}, 0},
     {{0, 0, 0, 0, 0},
-     0}}; /* 0x61a8c8, the talents record per title (AICHAR.title, gm_CreateCharacter); the records from 0x21 on are zero (the count is a reasoned guess: the table tiles the bytes up to gm_CurrencyRates) */
+     0}}; /* 0x61a8c8, server:0x1002df38, the talents record per title (AICHAR.title, gm_CreateCharacter); the records from 0x21 on are zero (the count is a reasoned guess: the table tiles the bytes up to gm_CurrencyRates) */
 int gm_CurrencyRates[16] = {
     32, 32, 32, 32, 32, 32, 32, 32, 32,
     32, 32, 32, 32, 32, 32, 32}; /* 0x61a9a0, the rate per currency object, indexed by its prototype id - 0x3d (the code indexes from 0x61a8ac: VC6 folds the base; gm_PlayerFactor ..) */
@@ -8579,16 +8579,16 @@ const float gm_MoodRanges[476] = {
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
     0.0f,        0.0f,        0.0f,        0.0f,        0.0f,
-    0.0f}; /* 0x5ee160, per title group (gm_TitleGroup) the (low, high) range of each of the 14 moods of a new character */
+    0.0f}; /* 0x5ee160, server:0x10024838, per title group (gm_TitleGroup) the (low, high) range of each of the 14 moods of a new character */
 int ai_NextCharNumber = 0;   /* 0x6f1bb8, server:0x1003201c */
 int ai_NextPlayerNumber = 0; /* 0x6f1bbc, server:0x10032020 */
 int ai_CharCount = 0;        /* 0x6f1bc0, server:0x10032024 */
 unsigned char gm_UnreadByte =
     0; /* 0x6f1bc4, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 unsigned char ai_OwnPlayer =
-    0; /* 0x6f1bc5, the local player (f3gmt's by place: its .bss block runs 0x6f1bb8 .. 0x6f1bf8) */
+    0; /* 0x6f1bc5, server:0x10032029, the local player (f3gmt's by place: its .bss block runs 0x6f1bb8 .. 0x6f1bf8) */
 AIBLD *ai_MarketBuilding =
-    0; /* 0x6f1bc8, the market building (gm_BuildQuery(1, 5, 10)) */
+    0; /* 0x6f1bc8, server:0x1003202c, the market building (gm_BuildQuery(1, 5, 10)) */
 int ls_SpareInt = 0;       /* 0x6f1bcc, server:0x10032030 */
 char *gm_BQName = 0;       /* 0x6f1bd0, server:0x10032034 */
 char gm_BQStopFirst = 0;   /* 0x6f1bd4, server:0x10032038 */
@@ -8600,7 +8600,7 @@ int gm_QueryScanned = 0;   /* 0x6f1be4, server:0x10032048, the number of records
 char gm_QueryScanAll = 0;  /* 0x6f1be8, server:0x1003204c */
 char gm_QueryChildren = 0; /* 0x6f1be9, server:0x1003204d */
 char gm_QueryStopFirst =
-    0; /* 0x6f1bea, first-step flag, scan all, descend into children, stop at the first */
+    0; /* 0x6f1bea, server:0x1003204e, first-step flag, scan all, descend into children, stop at the first */
 int gm_QueryUnreadBss =
     0; /* 0x6f1bec, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 AIBLD *gm_BQCursor = 0;    /* 0x6f1bf0, server:0x10032054, the current building of the query */

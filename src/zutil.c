@@ -16,7 +16,7 @@ struct internal_state {
 extern void exit OF((int));
 #endif
 
-/* 0x5fe570 */
+/* 0x5fe570, server:0x10027a14 */
 const char *z_errmsg[10] = {"need dictionary",      /* Z_NEED_DICT       2  */
                             "stream end",           /* Z_STREAM_END      1  */
                             "",           /* Z_OK              0  */

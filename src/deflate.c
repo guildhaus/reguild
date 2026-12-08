@@ -137,7 +137,7 @@ local const config configuration_table[10] = {
     /* 7 */ {8, 32, 128, 256, deflate_slow},
     /* 8 */ {32, 128, 258, 1024, deflate_slow},
     /* 9 */
-    {32, 258, 258, 4096, deflate_slow}}; /* 0x5ec0c8, maximum compression */
+    {32, 258, 258, 4096, deflate_slow}}; /* 0x5ec0c8, server:0x100235e0, maximum compression */
 
 /* Note: the deflate() code requires max_lazy >= MIN_MATCH and max_chain >= 4
  * For deflate_fast() (levels <= 3) good is ignored and lazy has a different

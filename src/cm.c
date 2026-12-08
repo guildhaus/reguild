@@ -7113,7 +7113,11 @@ extern AICHAR cm_FightersTbl[32];
 extern int cm_CharInfoWindows[32];
 extern unsigned int cm_LobbyLst[9];
 extern unsigned char cm_LongMessage_arr[1024];
-const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10, server:0x10024738 */
+#ifdef DCP_TARGET_server
+const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385}; /* server:0x10024738, the five speeds: grave's gv_SaleShares follows */
+#else
+const int cm_SpeedTicks[] = {1155, 937, 770, 577, 385, 0}; /* 0x5edc10 */
+#endif
 int cm_SpeedTick = 770;                                    /* 0x60bd80, server:0x1002a528 */
 unsigned int cm_SpeedLevel = 2; /* 0x60bd84, server:0x1002a52c, = 2 (0..4) */
 int cm_LastCharId = -1;         /* 0x60bd88, = -1 */

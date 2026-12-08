@@ -288,5 +288,5 @@ int rd_IsBauplatz(struct D3OBJECT *obj) {
 G15TREE veg_Types[] = {{439, "TANNE", 3, 1, 4, 0},
                        {440, "BUCHE", 5, 1, 4, 0},
                        {441, "EICHE", 5, 2, 8, 0},
-                       {0, "", 0, 1, 0, 0}}; /* 0x602860 */
+                       {0, "", 0, 1, 0, 0}}; /* 0x602860, server:0x1002aac0 */
 int veg_NextId = 0;                          /* 0x6f0748, server:0x10031ffc, the next plant id */
