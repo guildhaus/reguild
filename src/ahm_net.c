@@ -38,6 +38,7 @@ static __inline double ahm_ClampShare(char *s) {
   return ahm_min(ahm_max(atof(s) * 0.01, 0.0), 1.0);
 }
 
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ec490, posts the type 99 message (0x4c6170) that makes the alchemist building o (kind 0x1e) create its owner character from the walk step s: o's id, the
    step's prototype entry, the step's name indexes x / y and the +8 of the recipe entry whose id is the prototype's place id (ahm_FindRecipe); -1 when there is no
    such recipe entry. The prototype is copied with its union assignment: that is what makes VC6 hold the entry's address in a register (lea [s+4]). */
@@ -57,6 +58,7 @@ int ahm_SendCreateAlchemist(AIBLD *o, AHMSTEP *s) {
   m.value = g->rcp.b;
   return cm_SendCreateAlchemist(&m);
 }
+#endif
 
 #define AHM_ZERO6(m) memset(m, 0, 24)
 
@@ -175,6 +177,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   c->flags1cc |= 4;
   return c->id;
 }
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ec940, the message 'SsCa' (cm_SendCommand) of the character c with the id and the value v clamped to 0 .. 1; -1 when c has no object (0x4eaad0) */
 
 int ahm_SendSetShare(AICHAR *c, int id, float v) {
@@ -189,6 +192,7 @@ int ahm_SendSetShare(AICHAR *c, int id, float v) {
   m.value.f = min(max(v, 0.0f), 1.0f);
   return cm_SendCommand(&m);
 }
+#endif
 /* 0x4eca00, server:0x1000b4a0, the 'SsCa' handler: sets the share m->id (0 .. 3) of the record rec (+8 .. +0xb) to the value m->value.f times 252 (the inverse of 0x4eab20); 0 for
    another number */
 
@@ -212,6 +216,7 @@ int ahm_SetShare(AHMORDER *m, AHMREC *rec) {
     return 0;
   }
 }
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ecaa0, the message 'Rdaa' (cm_SendCommand) of the character c with the table entry of id: its id and +8; -1 when c has no object or no free place (0x4eac20) or the entry does not exist */
 
 int ahm_SendAddPlace(AICHAR *c, int id) {
@@ -232,6 +237,7 @@ int ahm_SendAddPlace(AICHAR *c, int id) {
   m.value.i = g->w[2];
   return cm_SendCommand(&m);
 }
+#endif
 /* 0x4ecb30, server:0x1000b540, puts the order m (+8 the id, +0x10 the value) into the first free place of the record rec (6 pairs at +0xc) of the object o (+0x5d the list); 0 when all are in use */
 
 int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
@@ -290,6 +296,7 @@ int ahm_RemovePlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   } while (i < 6);
   return 0;
 }
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ecc30, the message 'cRSa' (0x4c61b0) of the character c for the place id with the value v clamped to 0 .. 1; -1 when c has no object or no such place (0x4eabe0) */
 
 int ahm_SendSetPlaceValue(AICHAR *c, int id, float v) {
@@ -306,6 +313,7 @@ int ahm_SendSetPlaceValue(AICHAR *c, int id, float v) {
   m.value.f = min(max(v, 0.0f), 1.0f);
   return cm_SendCommand(&m);
 }
+#endif
 /* 0x4ecd10, server:0x1000b640, the 'cRSa' handler: sets the value of the place m->id in the record rec to m->value.f; 0 when there is none */
 
 int ahm_SetPlaceValue(AHMORDER *m, AHMREC *rec) {
@@ -320,6 +328,7 @@ int ahm_SetPlaceValue(AHMORDER *m, AHMREC *rec) {
   }
   return 0;
 }
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ecd50, the message 'SmSa' (0x4c61b0) of the character c with the value v; -1 when c has no object */
 
 int ahm_SendAddValue(AICHAR *c, float v) {
@@ -333,6 +342,7 @@ int ahm_SendAddValue(AICHAR *c, float v) {
   m.value.f = v;
   return cm_SendCommand(&m);
 }
+#endif
 /* 0x4ecdb0, server:0x1000b680, the 'SmSa' handler: adds m->value.f to the value at +4 of the record rec, clamped to 0 .. 1 (the windows.h min / max macros on the sum in a local; the 0.0f / 1.0f are the pooled literals ai_FloatZero / ai_FloatOne) */
 
 int ahm_AddValue(AHMORDER *m, AHMREC *rec) {
@@ -344,6 +354,7 @@ int ahm_AddValue(AHMORDER *m, AHMREC *rec) {
   r->value = f;
   return 1;
 }
+#ifndef DCP_TARGET_server /* server.dll sends no alchemist message: the clients do (the server has the handlers) */
 /* 0x4ece10, the message 'ErFi' (cm_SendCommand) of the character c; -1 when c has no object */
 
 int ahm_SendDelete(AICHAR *c) {
@@ -356,6 +367,7 @@ int ahm_SendDelete(AICHAR *c) {
   m.charId = c->netId;
   return cm_SendCommand(&m);
 }
+#endif
 /* 0x4ece60, server:0x1000b6e0, the 'ErFi' handler (the order m unread): deletes the alchemist of the record rec (+0 the character id): clears its object pointers, removes the places from the list of the object o, zeroes the record; 0 when the character is gone */
 
 int ahm_DeleteAlchemist(AHMORDER *m, AHMREC *rec, AIBLD *o) {
@@ -385,6 +397,7 @@ int ahm_DeleteAlchemist(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   }
   return 0;
 }
+#ifndef DCP_TARGET_server /* server.dll writes no alchemist record */
 /* 0x4ecf10, writes the record of the object o (+0x65; a blank one with id -1 when it has none) to the file f: id (4), float (4), 4 shares (1 each), 6 places (2 x 4); 1 when all was written */
 
 int ahm_WriteRecord(void *f, AIBLD *o) {
@@ -418,6 +431,7 @@ int ahm_WriteRecord(void *f, AIBLD *o) {
   }
   return 1;
 }
+#endif
 /* 0x4ed040, server:0x1000b790, reads the record of 0x4ecf10 from the file f into the object o (+0x65, allocated when missing); 1 when all was read */
 
 int ahm_ReadRecord(void *f, AIBLD *o) {

@@ -47,6 +47,7 @@ G15PLANT *veg_FindPlantAt(G15PLANT *p, int x, int z) {
   }
   return 0;
 }
+#ifndef DCP_TARGET_server /* server.dll has no lookup of a plant by its 3D object or id */
 /* 0x4bc640, the plant with 3D object obj, 0 if none */
 
 G15PLANT *veg_FindPlantObject(G15PLANT *p, D3OBJECT *obj) {
@@ -69,6 +70,7 @@ G15PLANT *veg_FindPlantId(G15PLANT *p, int id) {
   }
   return 0;
 }
+#endif
 /* 0x4bc6a0, server:0x10013a40, the plant whose area (size cells around it) covers cell x / z, 0 if none */
 
 G15PLANT *veg_FindPlantArea(G15PLANT *p, int x, int z) {
@@ -171,6 +173,7 @@ found:
     q->size = 0;
   return q;
 }
+#ifndef DCP_TARGET_server /* server.dll grows, loads, shows and hides no plant models */
 /* 0x4bc8d0, the plants grow one state (their objects are rebuilt by 0x4bcb90) */
 
 void veg_GrowPlants(G15PLANT *p) {
@@ -277,6 +280,7 @@ void veg_HidePlants(G15PLANT *p) {
       d3if_ShowTree(p[i].obj, 0);
   }
 }
+#endif
 /* unlinked, removed by /OPT:REF: the first user of "!bk_" and "bk_" (rd's strings after the vegetation's
    "pfl_%s_0%i.ogr", before rd_BuildRoad's; their first surviving user is f3init's site scan): 1 when obj is a
    building site, its name "bk_..." or "!bk_..." */

@@ -66,6 +66,8 @@ local int destroy OF((gz_stream * s));
 local void putLong OF((FILE * file, uLong x));
 local uLong getLong OF((gz_stream * s));
 
+#ifndef DCP_TARGET_server /* gz_open / gzopen: /OPT:REF removed them from the server's link: nothing of server.dll reads or writes a .gz
+   file by name; gzdopen (unlinked everywhere) goes with them, it is gz_open's only other caller */
 /* ===========================================================================
      Opens a gzip (.gz) file for reading or writing. The mode parameter
    is as in fopen ("rb" or "wb"). The file is given either by file descriptor
@@ -219,6 +221,7 @@ const char *mode;
 
   return gz_open(name, mode, fd);
 }
+#endif
 
 /* ===========================================================================
  * Update the compression level and strategy
@@ -522,6 +525,7 @@ int len;
   return b == buf && len > 0 ? Z_NULL : b;
 }
 
+#ifndef DCP_TARGET_server /* gzwrite: /OPT:REF removed it from the server's link: nothing of server.dll writes a .gz file */
 /* ===========================================================================
      Writes the given number of uncompressed bytes into the compressed file.
    gzwrite returns the number of bytes actually written (0 in case of error).
@@ -559,6 +563,7 @@ unsigned len;
 
   return (int)(len - s->stream.avail_in);
 }
+#endif
 
 /* ===========================================================================
      Converts, formats, and writes the args to the compressed file under
@@ -676,6 +681,7 @@ int flush;
   return s->z_err == Z_STREAM_END ? Z_OK : s->z_err;
 }
 
+#ifndef DCP_TARGET_server /* gzseek / gzrewind / gztell: /OPT:REF removed them from the server's link: nothing of server.dll reads or writes a .gz file at an offset */
 /* ===========================================================================
       Sets the starting position for the next gzread or gzwrite on the given
    compressed file. The offset represents a number of bytes in the
@@ -808,6 +814,7 @@ gzFile file;
 {
   return gzseek(file, 0L, SEEK_CUR);
 }
+#endif
 
 /* ===========================================================================
      Returns 1 when EOF has previously been detected reading the given
