@@ -2541,8 +2541,9 @@ int ls_ReceiveGame(void) {
   VFSFILE *h;
   int i;
 
-  /* the server: the game is all there when it is read, its header goes to ls_LoadedHeader, no scene */
-  h = vfs_MemOpen(cm_LoadBuf, cm_dwLoadSize, "rb");
+  /* the server: the game is all there when it is read, its header goes to ls_LoadedHeader, no scene. It opens the
+     upload's buffer srv_Load.buf, but a failure and the end free cm_LoadBuf, the game's own (never set here) */
+  h = vfs_MemOpen(srv_Load.buf, cm_dwLoadSize, "rb");
   if (h == 0) {
     mem_Free(cm_LoadBuf);
     cm_LoadBuf = 0;

@@ -415,7 +415,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
           "*\n[%s], Date: %s",
           title, ctime(&t));
   if (err_Flags & ERR_LOG) {
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < ERR_NCHANNELS; i++) {
       sprintf(path, "%s\\%s", err_Dir, err_Names[i]);
       f = fopen(path, "at");
       if (f) {
@@ -433,7 +433,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
     AllocConsole();
     err_Console = GetStdHandle(STD_OUTPUT_HANDLE);
   }
-  for (i = 0; i < 12; i++)
+  for (i = 0; i < ERR_NCHANNELS; i++)
     err_Write(err_Buffer, err_Flags, err_Channels[i]);
 }
 /* 0x422250, server:0x100033d0, closes the error handling: reports it in every channel's log, frees the console and
@@ -442,7 +442,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
 void err_Exit(void) {
   int i;
 
-  for (i = 0; i < 12; i++)
+  for (i = 0; i < ERR_NCHANNELS; i++)
     err_Write("Error-Handler closed.\n", err_Flags, err_Channels[i]);
   if (err_Flags & ERR_CONSOLE) {
     FreeConsole();
