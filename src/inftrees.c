@@ -97,7 +97,7 @@ local const uInt cpdext[30] = {/* Extra bits for distance codes */
 /* If BMAX needs to be larger than 16, then h and x[] should be uLong. */
 #define BMAX 15 /* maximum bit length of any code */
 
-/* 0x465650, builds the Huffman decoding tables for the code set of the n code lengths b (at most BMAX
+/* 0x465650, server:0x100059e0, builds the Huffman decoding tables for the code set of the n code lengths b (at most BMAX
    bits) and a maximum table size in *m, filling hp / hn; returns Z_OK, Z_BUF_ERROR for an incomplete set
    (the tables are still built), Z_DATA_ERROR for an oversubscribed one and Z_MEM_ERROR when hp has no
    room */
@@ -287,7 +287,7 @@ uIntf *v;               /* working area: values in order of bit length */
   /* Return Z_BUF_ERROR if we were given an incomplete table */
   return y != 0 && g != 1 ? Z_BUF_ERROR : Z_OK;
 }
-/* 0x4655a0, builds the code-length (bit length) tree from the 19 code lengths c into tb, its depth in
+/* 0x4655a0, server:0x10005930, builds the code-length (bit length) tree from the 19 code lengths c into tb, its depth in
  * *bb; returns the huft_build status, an oversubscribed or incomplete tree as Z_DATA_ERROR with z->msg */
 
 int inflate_trees_bits(c, bb, tb, hp, z)
@@ -314,7 +314,7 @@ z_streamp z;             /* for messages */
   ZFREE(z, v);
   return r;
 }
-/* 0x465b00, builds the literal/length tree (nl codes from c) and the distance tree (nd codes after them)
+/* 0x465b00, server:0x10005e90, builds the literal/length tree (nl codes from c) and the distance tree (nd codes after them)
  * into tl / td with their depths in *bl / *bd; an oversubscribed or incomplete tree comes back as
  * Z_DATA_ERROR with z->msg, Z_MEM_ERROR when the work area cannot be allocated */
 
@@ -389,7 +389,7 @@ local inflate_huft *fixed_td; /* 0x5fe300 */
 #include "inffixed.h"
 #endif
 
-/* 0x465c90, hands out the static fixed literal/length and distance trees (and their depths) that a fixed
+/* 0x465c90, server:0x10006020, hands out the static fixed literal/length and distance trees (and their depths) that a fixed
  * huffman block decodes with; returns Z_OK */
 int inflate_trees_fixed(bl, bd, tl, td, z)
 uIntf *bl;               /* literal desired/actual bit depth */

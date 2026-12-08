@@ -55,7 +55,7 @@ struct inflate_codes_state {
   inflate_huft *dtree; /* distance tree */
 };
 
-/* 0x464500, allocates the code-decode state for the literal/length table tl (bl bits) and the distance
+/* 0x464500, server:0x10004890, allocates the code-decode state for the literal/length table tl (bl bits) and the distance
  * table td (bd bits); returns NULL when the allocation fails */
 inflate_codes_statef *inflate_codes_new(bl, bd, tl, td, z)
 uInt bl, bd;
@@ -76,7 +76,7 @@ z_streamp z;
   }
   return c;
 }
-/* 0x464540, decodes the literal/length/distance symbols of one block from s->sub.decode.codes into the
+/* 0x464540, server:0x100048d0, decodes the literal/length/distance symbols of one block from s->sub.decode.codes into the
  * output window (state machine START..END, flushed through inflate_flush); returns Z_OK, Z_STREAM_END,
  * Z_DATA_ERROR or Z_STREAM_ERROR */
 
@@ -245,7 +245,7 @@ int r;
   return Z_STREAM_ERROR; /* Some dumb compilers complain without this */
 #endif
 }
-/* 0x464c40, frees the code-decode state inflate_codes_new allocated */
+/* 0x464c40, server:0x10004fd0, frees the code-decode state inflate_codes_new allocated */
 
 void inflate_codes_free(c, z) inflate_codes_statef *c;
 z_streamp z;

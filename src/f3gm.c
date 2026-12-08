@@ -218,7 +218,7 @@ float
 extern char ord_RatingBytes_arr[16]; /* 0x91b460, ord.c's */
 extern AITIME ord_StatisticsClockRec; /* 0x91b470, ord.c's */
 
-/* 0x4f8890, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
+/* 0x4f8890, server:0x10013c30, copies the kind record i (below 0x58) of ord_KindTable to out; 0 for a bad i */
 int ord_GetKindRecord(int i, ORDKIND *out) {
   if (i >= 0x58)
     return 0;
@@ -2658,7 +2658,7 @@ extern char d2_szGfxDir[256];
 int gm_HomeSearchStart = 0; /* 0x6f1bb4 */
 int gm_SexForTitle(int x);                 /* 0x503f50 */
 
-/* 0x4fd5c0, creates the child (aged age) of two random parents and returns its id (0 when no parents are
+/* 0x4fd5c0, server:0x10013c60, creates the child (aged age) of two random parents and returns its id (0 when no parents are
    found). A parent is a character of a kind below 6, alive and grown up (w00a not below f020), taken with the
    chance chance[its number of children] in 256; each parent gets 16 draws, the range of the draw shrinking by
    a quarter on every free slot hit */
@@ -2771,7 +2771,7 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
   }
   return pick;
 }
-/* 0x4fda10, makes the building b the home (bld2) of the character c when b still has room for one more
+/* 0x4fda10, server:0x10013e80, makes the building b the home (bld2) of the character c when b still has room for one more
    inhabitant (the kind's capacity, ord_GetKindRecord): b gains an inhabitant, the old home loses one */
 
 void gm_MoveIntoHome(AICHAR *c, AIBLD *b) {
@@ -2828,7 +2828,7 @@ found:
   ai_Chars[i].flags1c8 |= 0x2000;
   return &ai_Chars[i];
 }
-/* 0x4fdc10, the object of the home building b where an inhabitant is placed on stage (reasoned: the callers place characters there): by the kind (kind 1: 0x12, 2: 0x13, 0x1d: 0xfd, 0x16: 0x120), through 0x4ffe90 (its object id, 1, 0, n) */
+/* 0x4fdc10, server:0x10013ee0, the object of the home building b where an inhabitant is placed on stage (reasoned: the callers place characters there): by the kind (kind 1: 0x12, 2: 0x13, 0x1d: 0xfd, 0x16: 0x120), through 0x4ffe90 (its object id, 1, 0, n) */
 
 AIOBJ *gm_HomeObject(AIBLD *bld) {
   AIOBJ *o = 0;

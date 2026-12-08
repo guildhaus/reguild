@@ -50,7 +50,7 @@ struct internal_state {
   inflate_blocks_statef *blocks; /* current inflate_blocks state */
 };
 
-/* 0x464fc0, resets the decompressor to the head of a new stream (counters, message, block state)
+/* 0x464fc0, server:0x10005350, resets the decompressor to the head of a new stream (counters, message, block state)
    without freeing the state; Z_OK, or Z_STREAM_ERROR for a NULL stream. */
 int ZEXPORT inflateReset(z)
 z_streamp z;
@@ -64,7 +64,7 @@ z_streamp z;
   Tracev((stderr, "inflate: reset\n"));
   return Z_OK;
 }
-/* 0x465010, frees the block state and the internal_state of the stream; Z_OK, or
+/* 0x465010, server:0x100053a0, frees the block state and the internal_state of the stream; Z_OK, or
    Z_STREAM_ERROR when z, its state or zfree is missing. */
 
 int ZEXPORT inflateEnd(z)
@@ -79,7 +79,7 @@ z_streamp z;
   Tracev((stderr, "inflate: end\n"));
   return Z_OK;
 }
-/* 0x465060, allocates internal_state and the block state of a stream for a window of w bits;
+/* 0x465060, server:0x100053f0, allocates internal_state and the block state of a stream for a window of w bits;
    w < 0 selects the raw (headerless) mode. Z_OK, Z_VERSION_ERROR on a zlib version mismatch,
    Z_MEM_ERROR, or Z_STREAM_ERROR for a window outside 8..15. */
 
@@ -152,7 +152,7 @@ int stream_size;
   }
 #define NEXTBYTE (z->avail_in--, z->total_in++, *z->next_in++)
 
-/* 0x465170, decompresses input into z->next_out until the output buffer is full or the input ends;
+/* 0x465170, server:0x10005500, decompresses input into z->next_out until the output buffer is full or the input ends;
    returns Z_OK, Z_STREAM_END at the end of the stream, or an error code (also sets z->msg). */
 int ZEXPORT inflate(z, f)
 z_streamp z;

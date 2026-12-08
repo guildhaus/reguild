@@ -202,7 +202,7 @@ int stream_size;
 }
 
 /* ========================================================================= */
-/* 0x461940, allocates a stream state for the given level, window bits,
+/* 0x461940, server:0x10001310, allocates a stream state for the given level, window bits,
  * memLevel and strategy, then resets it; returns a zlib status code */
 int ZEXPORT deflateInit2_(strm, level, method, windowBits, memLevel, strategy,
                           version, stream_size)
@@ -342,7 +342,7 @@ uInt dictLength;
 }
 
 /* ========================================================================= */
-/* 0x461b40, clears a stream to its initial state (counters, pending
+/* 0x461b40, server:0x10001510, clears a stream to its initial state (counters, pending
  * output, checksum, hash heads) and returns Z_OK */
 int ZEXPORT deflateReset(strm)
 z_streamp strm;
@@ -417,7 +417,7 @@ int strategy;
  * IN assertion: the stream state is correct and there is enough room in
  * pending_buf.
  */
-/* 0x461e70, appends a 16-bit value to the pending output high byte first */
+/* 0x461e70, server:0x10001840, appends a 16-bit value to the pending output high byte first */
 local void putShortMSB(s, b) deflate_state *s;
 uInt b;
 {
@@ -431,7 +431,7 @@ uInt b;
  * to avoid allocating a large strm->next_out buffer and copying into it.
  * (See also read_buf()).
  */
-/* 0x461ea0, copies the buffered pending output to next_out, stopping at
+/* 0x461ea0, server:0x10001870, copies the buffered pending output to next_out, stopping at
  * avail_out, and updates the stream counters */
 local void flush_pending(strm) z_streamp strm;
 {
@@ -454,7 +454,7 @@ local void flush_pending(strm) z_streamp strm;
 }
 
 /* ========================================================================= */
-/* 0x461bc0, compresses as much input as the output buffer allows at the
+/* 0x461bc0, server:0x10001590, compresses as much input as the output buffer allows at the
  * given flush level, writes the zlib header/trailer and returns a zlib status */
 int ZEXPORT deflate(strm, flush)
 z_streamp strm;
@@ -594,7 +594,7 @@ int flush;
 }
 
 /* ========================================================================= */
-/* 0x461f20, frees a stream state's buffers in reverse allocation order and
+/* 0x461f20, server:0x100018f0, frees a stream state's buffers in reverse allocation order and
  * returns Z_DATA_ERROR when the stream was left mid-block */
 int ZEXPORT deflateEnd(strm)
 z_streamp strm;
@@ -689,7 +689,7 @@ z_streamp source;
  * allocating a large strm->next_in buffer and copying from it.
  * (See also flush_pending()).
  */
-/* 0x4622f0, reads the next input buffer from the stream into buf, feeding
+/* 0x4622f0, server:0x10001cc0, reads the next input buffer from the stream into buf, feeding
    it through adler32 and counting it in total_in; returns the bytes read */
 local int read_buf(strm, buf, size)
 z_streamp strm;
@@ -718,7 +718,7 @@ unsigned size;
 /* ===========================================================================
  * Initialize the "longest match" routines for a new zlib stream
  */
-/* 0x461fd0, sets the window size, clears the hash heads and loads the
+/* 0x461fd0, server:0x100019a0, sets the window size, clears the hash heads and loads the
  * level's match parameters, resetting the match state */
 local void lm_init(s) deflate_state *s;
 {
@@ -756,7 +756,7 @@ local void lm_init(s) deflate_state *s;
 /* For 80x86 and 680x0, an optimized version will be provided in match.asm or
  * match.S. The code will be functionally equivalent.
  */
-/* 0x4626b0, length of the longest match for the string at s->strstart, found walking the hash
+/* 0x4626b0, server:0x10002080, length of the longest match for the string at s->strstart, found walking the hash
  * chain from cur_match; a match longer than s->prev_length sets s->match_start, and the result
  * never exceeds s->lookahead */
 local uInt longest_match(s, cur_match)
@@ -863,7 +863,7 @@ IPos cur_match; /* current match */
  *    performed for at least two bytes (required for the zip translate_eol
  *    option -- not supported here).
  */
-/* 0x4621c0, reads more input into the window, sliding half of it down (and
+/* 0x4621c0, server:0x10001b90, reads more input into the window, sliding half of it down (and
    the hash chains with it) when the upper half is used up, until the
    lookahead reaches MIN_LOOKAHEAD or the input runs out */
 local void fill_window(s) deflate_state *s;
@@ -989,7 +989,7 @@ local void fill_window(s) deflate_state *s;
  * NOTE: this function should be optimized to avoid extra copying from
  * window to pending_buf.
  */
-/* 0x462070, copies input to output in stored blocks, flushing when the
+/* 0x462070, server:0x10001a40, copies input to output in stored blocks, flushing when the
  * pending buffer fills or the window is about to slide */
 local block_state deflate_stored(s, flush)
 deflate_state *s;
@@ -1052,7 +1052,7 @@ int flush;
  * new strings in the dictionary only for unmatched strings or for short
  * matches. It is used only for the fast compression options.
  */
-/* 0x462370, compresses the input without lazy match evaluation: emits a
+/* 0x462370, server:0x10001d40, compresses the input without lazy match evaluation: emits a
    found match at once, inserting only unmatched or short-match strings into
    the dictionary; returns the block state reached for this flush */
 local block_state deflate_fast(s, flush)
@@ -1153,7 +1153,7 @@ int flush;
  * evaluation for matches: a match is finally adopted only if there is
  * no better match at the next window position.
  */
-/* 0x462820, compresses the input with lazy match evaluation: the longest
+/* 0x462820, server:0x100021f0, compresses the input with lazy match evaluation: the longest
    match found for the current string is kept pending, and the previous match
    is emitted (or a literal, when the new match is longer) on the next step;
    returns the block state reached for this flush */

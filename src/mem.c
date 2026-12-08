@@ -16,7 +16,7 @@
 #include "err.h"
 #include "mem.h"
 
-/* 0x4223c0, allocates size bytes and records them under the group of the tag ("group:..."), NULL when it fails or the debug table is not open */
+/* 0x4223c0, server:0x10006190, allocates size bytes and records them under the group of the tag ("group:..."), NULL when it fails or the debug table is not open */
 void *mem_Alloc(int size, char *tag) {
   char buf[256];
   char group[16];
@@ -105,7 +105,7 @@ int mem_IsValid(void *p) {
   }
   return 1;
 }
-/* 0x422620, frees the block p and takes it out of the debug table and its group's counters */
+/* 0x422620, server:0x100063b0, frees the block p and takes it out of the debug table and its group's counters */
 void mem_Free(void *p) {
   int i, size;
   MEMENTRY *e;
@@ -126,7 +126,7 @@ void mem_Free(void *p) {
     }
   }
 }
-/* 0x4226a0, allocate and zero the max-entry MEMENTRY table, reset the counters and the main group */
+/* 0x4226a0, server:0x10006430, allocate and zero the max-entry MEMENTRY table, reset the counters and the main group */
 
 void mem_Init(int max) {
   int size;
@@ -147,7 +147,7 @@ void mem_Init(int max) {
   mem_Main.next = NULL;
   strcpy(mem_Main.name, "_main_:");
 }
-/* 0x422750, format the memory statistics (per group: max / current blocks and bytes, the filtered blocks) into a local buffer; the original has no output call */
+/* 0x422750, server:0x100064e0, format the memory statistics (per group: max / current blocks and bytes, the filtered blocks) into a local buffer; the original has no output call */
 
 void mem_Dump(char *filter) {
   char name[16];
@@ -200,7 +200,7 @@ void mem_Dump(char *filter) {
     g = g->next;
   } while (g);
 }
-/* 0x422910, report and free the blocks still allocated, dump the groups when verbose, free the group list and the table, reset the counters */
+/* 0x422910, server:0x100066a0, report and free the blocks still allocated, dump the groups when verbose, free the group list and the table, reset the counters */
 
 void mem_Exit(void) {
   char buf[1024];
@@ -238,7 +238,7 @@ void mem_Exit(void) {
   free(mem_Table);
   mem_Table = NULL;
 }
-/* 0x422a20, a zeroed slot of size bytes from the pool *pool: the first block with a free slot of that (dword
+/* 0x422a20, server:0x100067b0, a zeroed slot of size bytes from the pool *pool: the first block with a free slot of that (dword
    rounded, +4 for the owner) size, else a new block of count slots at the head of the list; NULL for bad arguments */
 
 void *pool_Alloc(MPOOL **pool, unsigned int size, int count) {
@@ -285,7 +285,7 @@ void *pool_Alloc(MPOOL **pool, unsigned int size, int count) {
   }
   return NULL;
 }
-/* 0x422b30, returns ptr to its pool block (the block pointer in the dword before it): clears the slot, and frees
+/* 0x422b30, server:0x100068c0, returns ptr to its pool block (the block pointer in the dword before it): clears the slot, and frees
    the block and unlinks it from *pool when its last slot goes; a pointer outside the block is ignored */
 
 void pool_Free(MPOOL **pool, void *ptr) {

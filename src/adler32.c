@@ -30,7 +30,7 @@
   DO8(buf, 8);
 
 /* ========================================================================= */
-/* 0x4616d0, computes the Adler-32 checksum of a buffer */
+/* 0x4616d0, server:0x10001000, computes the Adler-32 checksum of a buffer */
 uLong ZEXPORT adler32(adler, buf, len)
 uLong adler;
 const Bytef *buf;

@@ -284,7 +284,7 @@ gz_stream *s;
        s->stream.avail_in is zero for the first time, but may be non-zero
        for concatenated .gz files.
 */
-/* 0x462eb0, checks the gzip header at the start of a read stream: on a bad
+/* 0x462eb0, server:0x100034b0, checks the gzip header at the start of a read stream: on a bad
    magic makes the stream transparent (pass the bytes through), and skips the
    method, flags, time, extra field, name, comment and header crc; sets z_err */
 local void check_header(s) gz_stream *s;
@@ -618,7 +618,7 @@ const char *s;
      Flushes all pending output into the compressed file. The parameter
    flush is as in the deflate() function.
 */
-/* 0x4633e0, flushes a gzip stream's pending output to its file */
+/* 0x4633e0, server:0x10003950, flushes a gzip stream's pending output to its file */
 local int do_flush(file, flush)
 gzFile file;
 int flush;
@@ -825,7 +825,7 @@ gzFile file;
 /* ===========================================================================
    Outputs a long in LSB order to the given file
 */
-/* 0x463720, writes a 32-bit value to the file, low byte first */
+/* 0x463720, server:0x10003ab0, writes a 32-bit value to the file, low byte first */
 local void putLong(file, x) FILE *file;
 uLong x;
 {
@@ -840,7 +840,7 @@ uLong x;
    Reads a long in LSB order from the given gz_stream. Sets z_err in case
    of error.
 */
-/* 0x463680, reads a 32-bit little-endian value from a gzip stream */
+/* 0x463680, server:0x10003a10, reads a 32-bit little-endian value from a gzip stream */
 local uLong getLong(s)
 gz_stream *s;
 {
@@ -860,7 +860,7 @@ gz_stream *s;
      Flushes all pending output if necessary, closes the compressed file
    and deallocates all the (de)compression state.
 */
-/* 0x4636d0, flushes and closes a gzip file, writing its trailer when writing */
+/* 0x4636d0, server:0x10003a60, flushes and closes a gzip file, writing its trailer when writing */
 int ZEXPORT gzclose(file)
 gzFile file;
 {

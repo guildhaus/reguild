@@ -225,7 +225,7 @@ local void gen_trees_header OF((void));
 /* ===========================================================================
  * Initialize the tree data structures for a new zlib stream.
  */
-/* 0x465e00, initializes the tree data of a new deflate stream: the tree descriptors, the bit buffer and the
+/* 0x465e00, server:0x10006930, initializes the tree data of a new deflate stream: the tree descriptors, the bit buffer and the
    first block */
 void _tr_init(s) deflate_state *s;
 {
@@ -346,7 +346,7 @@ local void tr_static_init() {
 /* ===========================================================================
  * Initialize a new block.
  */
-/* 0x465e70, clears the dynamic trees of a deflate stream and starts a new block (one end-of-block literal) */
+/* 0x465e70, server:0x100069b0, clears the dynamic trees of a deflate stream and starts a new block (one end-of-block literal) */
 local void init_block(s) deflate_state *s;
 {
   int n; /* iterates over tree elements */
@@ -392,7 +392,7 @@ local void init_block(s) deflate_state *s;
  * when the heap property is re-established (each father smaller than its
  * two sons).
  */
-/* 0x4665a0, sifts heap node k down to its place, swapping it with the smaller son while it is larger */
+/* 0x4665a0, server:0x100070e0, sifts heap node k down to its place, swapping it with the smaller son while it is larger */
 local void pqdownheap(s, tree, k) deflate_state *s;
 ct_data *tree; /* the tree to restore */
 int k;         /* node to move down */
@@ -429,7 +429,7 @@ int k;         /* node to move down */
  *     The length opt_len is updated; static_len is also updated if stree is
  *     not null.
  */
-/* 0x466680, computes the bit lengths of a tree in frequency order, clamps them at max_length, fixes an overflow by moving leaves and recounts opt_len / static_len */
+/* 0x466680, server:0x100071c0, computes the bit lengths of a tree in frequency order, clamps them at max_length, fixes an overflow by moving leaves and recounts opt_len / static_len */
 local void gen_bitlen(s, desc) deflate_state *s;
 tree_desc *desc; /* the tree descriptor */
 {
@@ -523,7 +523,7 @@ tree_desc *desc; /* the tree descriptor */
  * OUT assertion: the field code is set for all tree elements of non
  *     zero code length.
  */
-/* 0x466890, turns the bit lengths of a tree into the reversed Huffman codes: the per-length code sequence, then one reversed code per leaf */
+/* 0x466890, server:0x100073d0, turns the bit lengths of a tree into the reversed Huffman codes: the per-length code sequence, then one reversed code per leaf */
 local void gen_codes(tree, max_code,
                      bl_count) ct_data *tree; /* the tree to decorate */
 int max_code;   /* largest code with non zero frequency */
@@ -568,7 +568,7 @@ ushf *bl_count; /* number of codes at each bit length */
  *     and corresponding code. The length opt_len is updated; static_len is
  *     also updated if stree is not null. The field max_code is set.
  */
-/* 0x466380, builds the Huffman tree of a descriptor: the heap of nonzero frequencies, forced codes, the merge loop, then the bit lengths and codes */
+/* 0x466380, server:0x10006ec0, builds the Huffman tree of a descriptor: the heap of nonzero frequencies, forced codes, the merge loop, then the bit lengths and codes */
 local void build_tree(s, desc) deflate_state *s;
 tree_desc *desc; /* the tree descriptor */
 {
@@ -658,7 +658,7 @@ tree_desc *desc; /* the tree descriptor */
  * Scan a literal or distance tree to determine the frequencies of the codes
  * in the bit length tree.
  */
-/* 0x466980, adds one tree's bit length frequencies to bl_tree: runs of a length and the repeat codes (3-6, 3-10 zeros, 11-138 zeros) */
+/* 0x466980, server:0x100074c0, adds one tree's bit length frequencies to bl_tree: runs of a length and the repeat codes (3-6, 3-10 zeros, 11-138 zeros) */
 local void scan_tree(s, tree, max_code) deflate_state *s;
 ct_data *tree; /* the tree to be scanned */
 int max_code;  /* and its largest code of non zero frequency */
@@ -707,7 +707,7 @@ int max_code;  /* and its largest code of non zero frequency */
  * Send a literal or distance tree in compressed form, using the codes in
  * bl_tree.
  */
-/* 0x466cc0, writes a literal or distance tree in compressed form with the codes in bl_tree: runs of a
+/* 0x466cc0, server:0x10007800, writes a literal or distance tree in compressed form with the codes in bl_tree: runs of a
    length and the repeat codes (3-6, 3-10 zeros, 11-138 zeros) */
 local void send_tree(s, tree, max_code) deflate_state *s;
 ct_data *tree; /* the tree to be scanned */
@@ -768,7 +768,7 @@ int max_code;  /* and its largest code of non zero frequency */
  * Construct the Huffman tree for the bit lengths and return the index in
  * bl_order of the last bit length code to send.
  */
-/* 0x466910, builds the bit length tree for the literal and distance trees, counts its cost into opt_len and returns the index of its last nonzero code */
+/* 0x466910, server:0x10007450, builds the bit length tree for the literal and distance trees, counts its cost into opt_len and returns the index of its last nonzero code */
 local int build_bl_tree(s)
 deflate_state *s;
 {
@@ -804,7 +804,7 @@ deflate_state *s;
  * lengths of the bit length codes, the literal tree and the distance tree.
  * IN assertion: lcodes >= 257, dcodes >= 1, blcodes >= 4.
  */
-/* 0x466a70, writes a dynamic block's tree header: the three code counts, the bit length tree in bl_order, then the literal and distance trees */
+/* 0x466a70, server:0x100075b0, writes a dynamic block's tree header: the three code counts, the bit length tree in bl_order, then the literal and distance trees */
 local void send_all_trees(s, lcodes, dcodes, blcodes) deflate_state *s;
 int lcodes, dcodes, blcodes; /* number of codes for each tree */
 {
@@ -833,7 +833,7 @@ int lcodes, dcodes, blcodes; /* number of codes for each tree */
 /* ===========================================================================
  * Send a stored block
  */
-/* 0x465ee0, writes a stored (uncompressed) block: the 3-bit block header, then the bytes with their length */
+/* 0x465ee0, server:0x10006a20, writes a stored (uncompressed) block: the 3-bit block header, then the bytes with their length */
 void _tr_stored_block(s, buf, stored_len, eof) deflate_state *s;
 charf *buf;     /* input block */
 ulg stored_len; /* length of input block */
@@ -858,7 +858,7 @@ int eof;        /* true if this is the last block for a file */
  * To simplify the code, we assume the worst case of last real code encoded
  * on one bit only.
  */
-/* 0x465f80, sends an empty static block (10 bits) so inflate has enough lookahead, and sets last_eob_len */
+/* 0x465f80, server:0x10006ac0, sends an empty static block (10 bits) so inflate has enough lookahead, and sets last_eob_len */
 void _tr_align(s) deflate_state *s;
 {
   send_bits(s, STATIC_TREES << 1, 3);
@@ -887,7 +887,7 @@ void _tr_align(s) deflate_state *s;
  * Determine the best encoding for the current block: dynamic trees, static
  * trees or store, and output the encoded block to the zip file.
  */
-/* 0x466190, picks the cheapest encoding of the current block (stored, static or dynamic), writes its header and data, then starts a new block */
+/* 0x466190, server:0x10006cd0, picks the cheapest encoding of the current block (stored, static or dynamic), writes its header and data, then starts a new block */
 void _tr_flush_block(s, buf, stored_len, eof) deflate_state *s;
 charf *buf;     /* input block, or NULL if too old */
 ulg stored_len; /* length of input block */
@@ -1031,7 +1031,7 @@ unsigned lc;   /* match length-MIN_MATCH or unmatched char (if dist==0) */
 /* ===========================================================================
  * Send the block data compressed using the given Huffman trees
  */
-/* 0x4671e0, writes the block data compressed with the given literal and distance trees: one literal or
+/* 0x4671e0, server:0x10007d20, writes the block data compressed with the given literal and distance trees: one literal or
    length/distance pair per buffered symbol, then the end-of-block code */
 local void compress_block(s, ltree, dtree) deflate_state *s;
 ct_data *ltree; /* literal tree */
@@ -1086,7 +1086,7 @@ ct_data *dtree; /* distance tree */
  * IN assertion: the fields freq of dyn_ltree are set and the total of all
  * frequencies does not exceed 64K (to fit in an int on 16 bit machines).
  */
-/* 0x4675f0, sets data_type to Z_BINARY or Z_ASCII: binary when the literal frequencies outside 7..127 outweigh a quarter of those inside */
+/* 0x4675f0, server:0x10008130, sets data_type to Z_BINARY or Z_ASCII: binary when the literal frequencies outside 7..127 outweigh a quarter of those inside */
 local void set_data_type(s) deflate_state *s;
 {
   int n = 0;
@@ -1106,7 +1106,7 @@ local void set_data_type(s) deflate_state *s;
  * method would use a table)
  * IN assertion: 1 <= len <= 15
  */
-/* 0x467670, reverses the first len bits of a code */
+/* 0x467670, server:0x100081b0, reverses the first len bits of a code */
 local unsigned bi_reverse(code, len)
 unsigned code; /* the value to invert */
 int len;       /* its bit length */
@@ -1122,7 +1122,7 @@ int len;       /* its bit length */
 /* ===========================================================================
  * Flush the bit buffer, keeping at most 7 bits in it.
  */
-/* 0x467690, flushes the bit buffer, keeping at most 7 bits in it */
+/* 0x467690, server:0x100081d0, flushes the bit buffer, keeping at most 7 bits in it */
 local void bi_flush(s) deflate_state *s;
 {
   if (s->bi_valid == 16) {
@@ -1139,7 +1139,7 @@ local void bi_flush(s) deflate_state *s;
 /* ===========================================================================
  * Flush the bit buffer and align the output on a byte boundary
  */
-/* 0x467720, flushes the last bits and aligns the output on a byte boundary */
+/* 0x467720, server:0x10008260, flushes the last bits and aligns the output on a byte boundary */
 local void bi_windup(s) deflate_state *s;
 {
   if (s->bi_valid > 8) {
@@ -1158,7 +1158,7 @@ local void bi_windup(s) deflate_state *s;
  * Copy a stored block, storing first the length and its
  * one's complement if requested.
  */
-/* 0x4677a0, copies a stored block to the output, writing its length and one's complement when header is set */
+/* 0x4677a0, server:0x100082e0, copies a stored block to the output, writing its length and one's complement when header is set */
 local void copy_block(s, buf, len, header) deflate_state *s;
 charf *buf;   /* the input data */
 unsigned len; /* its length */

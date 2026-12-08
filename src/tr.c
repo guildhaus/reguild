@@ -52,17 +52,17 @@ void tr_shutdown(void) {
     __asm int 3
   /* clang-format on */
 }
-/* 0x42ec00; returns int, but the units that call it see unsigned short util_Random(unsigned short n) in their headers (ai.h, cm.h ..: they read 16 bits); tr.c includes none of them */
+/* 0x42ec00, server:0x10008640; returns int, but the units that call it see unsigned short util_Random(unsigned short n) in their headers (ai.h, cm.h ..: they read 16 bits); tr.c includes none of them */
 
 int util_Random(unsigned short n) {
   if (n)
     return rand() % n;
   return 0;
 }
-/* 0x42ec20 */
+/* 0x42ec20, server:0x10008660 */
 
 float util_RandomF(void) { return (float)rand() / RAND_MAX; }
-/* 0x42ec40 */
+/* 0x42ec40, server:0x10008680 */
 
 float util_RandomSq(void) {
   float x = util_RandomF() * 2.0f - 1.0f;

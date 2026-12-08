@@ -496,7 +496,7 @@ int ai_IsLocalJob(AICHAR *c) {
     return 0;
   return 1;
 }
-/* 0x47e940, resets the job state of a working character (kinds 1 / 2 with a job): clears the 16 bytes
+/* 0x47e940, server:0x1000b030, resets the job state of a working character (kinds 1 / 2 with a job): clears the 16 bytes
    at 0x1b4 (the flags, budget, product and target) and sets the job flag bit 0 */
 
 void ai_ResetJob(AICHAR *c) {

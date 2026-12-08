@@ -25,7 +25,7 @@
 #include "lc.h"
 #include "ch.h"
 
-/* 0x4bc5a0, the vegetation type with id type, 0 if none */
+/* 0x4bc5a0, server:0x100139a0, the vegetation type with id type, 0 if none */
 
 G15TREE *veg_FindType(int type) {
   int i;
@@ -36,7 +36,7 @@ G15TREE *veg_FindType(int type) {
   }
   return 0;
 }
-/* 0x4bc5f0, the plant at cell x / z, 0 if none */
+/* 0x4bc5f0, server:0x100139f0, the plant at cell x / z, 0 if none */
 
 G15PLANT *veg_FindPlantAt(G15PLANT *p, int x, int z) {
   int i;
@@ -69,7 +69,7 @@ G15PLANT *veg_FindPlantId(G15PLANT *p, int id) {
   }
   return 0;
 }
-/* 0x4bc6a0, the plant whose area (size cells around it) covers cell x / z, 0 if none */
+/* 0x4bc6a0, server:0x10013a40, the plant whose area (size cells around it) covers cell x / z, 0 if none */
 
 G15PLANT *veg_FindPlantArea(G15PLANT *p, int x, int z) {
   int i;
@@ -85,7 +85,7 @@ G15PLANT *veg_FindPlantArea(G15PLANT *p, int x, int z) {
   }
   return 0;
 }
-/* 0x4bc710, 1 if a plant of size cells fits at x / z (a free record, no plant there or in the area) */
+/* 0x4bc710, server:0x10013ab0, 1 if a plant of size cells fits at x / z (a free record, no plant there or in the area) */
 
 int veg_Fits(G15PLANT *p, int x, int z, int size) {
   int free;

@@ -179,7 +179,7 @@ struct D3BGF *cm_BootsObject = 0;           /* 0x6f0d5c */
 int cm_PointCount = 0;                      /* 0x6f0d60 */
 int cm_FightForm = 0;                       /* 0x6f0d64 */
 
-/* 0x4cd9d0, the weapon record (AIWEAPON) of the ten at ai_WeaponRecords with the goods item id id, 0: none */
+/* 0x4cd9d0, server:0x1000b930, the weapon record (AIWEAPON) of the ten at ai_WeaponRecords with the goods item id id, 0: none */
 
 AIWEAPON *ai_FindWeaponRecord(int id) {
   int i = 0;
@@ -206,7 +206,7 @@ AIWEAPON *cm_CharWeaponAny(AICHAR *c) {
   }
   return ai_FindWeaponRecord(0);
 }
-/* 0x4cda50, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.usesLeft) is not taken */
+/* 0x4cda50, server:0x1000b960, as cm_CharWeaponAny; a record of kind 1 / 2 whose item has nothing left (AIOBJ.usesLeft) is not taken */
 
 AIWEAPON *cm_CharWeapon(AICHAR *c) {
   AIOBJ *q;

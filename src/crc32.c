@@ -92,7 +92,7 @@ const uLongf *ZEXPORT get_crc_table() {
   DO4(buf);
 
 /* ========================================================================= */
-/* 0x461800, computes the CRC-32 of a buffer */
+/* 0x461800, server:0x100011d0, computes the CRC-32 of a buffer */
 uLong ZEXPORT crc32(crc, buf, len)
 uLong crc;
 const Bytef *buf;

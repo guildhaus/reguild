@@ -1035,7 +1035,7 @@ int cm_ExecCommands(void) {
   }
   return 0;
 }
-/* 0x4c43c0, checks the messages of the group grp (5 .. 6): all pass: 1 at both ends, else 2 for all */
+/* 0x4c43c0, server:0x1000bcc0, checks the messages of the group grp (5 .. 6): all pass: 1 at both ends, else 2 for all */
 
 int cm_CheckGroup(G17MSG *grp) {
   G17MSG *p;
@@ -2243,7 +2243,7 @@ void cm_SendClearRoute(AIOBJ *o) {
   m.route.objId = o->objId;
   cm_QueueSend(&m);
 }
-/* 0x4c6350, check of message 0xf: 1 when the holder of its to id has less money (the currency of player
+/* 0x4c6350, server:0x1000bde0, check of message 0xf: 1 when the holder of its to id has less money (the currency of player
    m->moveGoods.player) than the amount it moves */
 
 int cm_CheckMoveGoods(G17MSG *m) {
@@ -2267,7 +2267,7 @@ int cm_CheckMoveGoods(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c63e0, check of message 0x11 (trade): 1 if the seller lacks the goods or the money, the buyer lacks room or
+/* 0x4c63e0, server:0x1000be70, check of message 0x11 (trade): 1 if the seller lacks the goods or the money, the buyer lacks room or
    cannot pay */
 
 int cm_CheckSellObject(G17MSG *m) {
@@ -2324,7 +2324,7 @@ int cm_CheckSellObject(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c65b0, check of message 0x16 (field deltas): 1 when a field of the object is its id or its partner (+0x5c) and
+/* 0x4c65b0, server:0x1000c040, check of message 0x16 (field deltas): 1 when a field of the object is its id or its partner (+0x5c) and
    that partner's own partner is another character */
 
 int cm_CheckFieldDeltas(G17MSG *m) {
@@ -2385,7 +2385,7 @@ int cm_CheckFieldDeltas(G17MSG *m) {
   }
   return 0;
 }
-/* 0x4c66c0, check of message 0x19: 1 when it sets flag 0x800000 of field 0x1c8 of a character that has it */
+/* 0x4c66c0, server:0x1000c150, check of message 0x19: 1 when it sets flag 0x800000 of field 0x1c8 of a character that has it */
 
 int cm_CheckSetField(G17MSG *m) {
   AIBLD *b;
@@ -2407,7 +2407,7 @@ int cm_CheckSetField(G17MSG *m) {
     return 1;
   return 0;
 }
-/* 0x4c6750, check of message 0x38 (ownership): 1 (rejected) unless the building it hands over has the
+/* 0x4c6750, server:0x1000c1e0, check of message 0x38 (ownership): 1 (rejected) unless the building it hands over has the
    flags5a bit 2, the mark the sale sets around cm_SendOwnership (he.c 0x55af70's theft mark too) */
 
 int cm_CheckOwnership(G17MSG *m) {
@@ -2428,7 +2428,7 @@ int cm_CheckApplication(G17MSG *m) {
 int cm_CheckOfficeMessage(G17MSG *m) {
   return amt_CheckOfficeMessage(&m->office) == 0;
 }
-/* 0x4c67c0, check of message 0x53 for a tavern's dark corner (the kind 0x12c object of building data[8]): 1
+/* 0x4c67c0, server:0x1000c250, check of message 0x53 for a tavern's dark corner (the kind 0x12c object of building data[8]): 1
    (rejected) when 'cler' comes within a year of the corner's last reset, or when 'buy ' names none of its three
    offers; 0 when it may go through; 1 for any other sub-command */
 
@@ -2457,7 +2457,7 @@ int cm_CheckDarkCorner(G17MSG *m) {
   }
   return 1;
 }
-/* 0x4c6870, check of message 0x54 on the table (object kind 0x12d) of the building bldId: 0 when 'join' finds a free
+/* 0x4c6870, server:0x1000c300, check of message 0x54 on the table (object kind 0x12d) of the building bldId: 0 when 'join' finds a free
    seat and the character not seated yet, when 'leav' finds the character seated, when 'cler' finds no table or the
    building's owner gone (dead, the player, or kind 0xf); else 1 */
 
@@ -2501,7 +2501,7 @@ int cm_CheckTableRequest(G17MSG *m) {
   }
   return 1;
 }
-/* 0x4c69c0, check of message 0x59 (the party may start its cutscene): 1 (rejected) when one of its 16 members
+/* 0x4c69c0, server:0x1000c450, check of message 0x59 (the party may start its cutscene): 1 (rejected) when one of its 16 members
    is a player character (kind 6 / 7) already in another scene party; 1 when the party id is -1, else 0 */
 
 int cm_CheckCutsceneReady(G17MSG *m) {
@@ -3097,7 +3097,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4c7c30, handler of type 0x13: moves the object m->move.objId from the list of the holder m->move.from (a
+/* 0x4c7c30, server:0x1000d520, handler of type 0x13: moves the object m->move.objId from the list of the holder m->move.from (a
    building's, an object's or a character's, gm_FindById) to the front of the list of m->move.to and makes that its
    owner; 1 when a holder or the object is not found */
 
@@ -3148,7 +3148,7 @@ int cm_ExMoveObject(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7d80, handler of type 0x14: removes the message's item from the workshop object's list when the list
+/* 0x4c7d80, server:0x1000d670, handler of type 0x14: removes the message's item from the workshop object's list when the list
    holds exactly one of it */
 
 int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
@@ -3188,7 +3188,7 @@ int cm_ExCreateObject(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7e90, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
+/* 0x4c7e90, server:0x1000d790, handler of type 0x16 (cm_SendFieldDeltas): adds the field block's deltas to the object m->fields.id (a
    building, an object or a character, gm_FindById): per field (its head: a signed size byte, a count byte, an unsigned short offset) its count of byte,
    short or int values onto the object's bytes at the offset (another size is skipped) */
 
@@ -3246,7 +3246,7 @@ int cm_ExFieldDeltas(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c7f70, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
+/* 0x4c7f70, server:0x1000d870, handler of type 0x17 (cm_SendFieldValues): writes the field block's values to the object m->fields.id (a
    building, an object or a character, gm_FindById): per field (its head: a signed size byte, a count byte, an unsigned
    short offset) its count of byte, short or int values over the object's bytes at the offset (another size is skipped) */
 
@@ -3302,7 +3302,7 @@ int cm_ExFieldValues(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8050, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
+/* 0x4c8050, server:0x1000d950, handler of type 0x18: adds the (k, value) pairs of the field block (a k byte, a float each) to the
    character m->fields.id's mood[k] values, each kept in 0..1000 */
 
 int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
@@ -3326,7 +3326,7 @@ int cm_ExMoodDeltas(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8110, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
+/* 0x4c8110, server:0x1000da10, handler of type 0x19: clears the bits clear of the field at offset (size bytes: 1, 2 or 4) of the object
    objId, then sets the bits set; the message's state goes 1 */
 
 int cm_ExSetField(G17MSG *m, G17STAT *s) {
@@ -3368,7 +3368,7 @@ int cm_ExSetField(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c81d0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
+/* 0x4c81d0, server:0x1000dad0, handler of type 0x1a: adds the message's delta to the float field at offset of the object id (a
    building, an object or a character, gm_FindById); the message's state goes 1 */
 
 int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
@@ -3395,7 +3395,7 @@ int cm_ExFloatDelta(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c8240, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
+/* 0x4c8240, server:0x1000db40, handler of type 0x1b (cm_SendRelations): changes the relations f3gmt_Relations_tbl / ai_RelationMem_arr between
    the characters m->rel.from and m->rel.to (netIds); kind 4 drifts every relation towards 0 by the level (the
    higher, the narrower the band left alone), 3 scales everyone's memory towards `to` (but its partner's) by scale,
    0..2 add delta to from's relation to `to` (1 half of it, a positive one, to the memory as well, 2 clears the
@@ -4024,7 +4024,7 @@ int cm_ExLeaveParty(G17MSG *m, G17STAT *s) {
     s->state = 1;
   return 0;
 }
-/* 0x4c9450, handler of type 0x2b: removes from the holder data[0] (gm_FindById: a building, a character or an
+/* 0x4c9450, server:0x1000dfe0, handler of type 0x2b: removes from the holder data[0] (gm_FindById: a building, a character or an
    object) the entry m->remove.entry (gm_RemoveOwned) - from a building's object list, or with an objId from the
    list of its object of that id; -2 when the building has no such object, -1 when the holder is unknown, else
    gm_RemoveOwned's non-0 result; 0 and the state 1 when removed (the state 2 before) */
@@ -4702,7 +4702,7 @@ int cm_ExChrAnim(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4caaa0, handler of message 0x38 (cm_SendOwnership): hands the building bldId to the owner ownerId with the
+/* 0x4caaa0, server:0x1000e290, handler of message 0x38 (cm_SendOwnership): hands the building bldId to the owner ownerId with the
    master masterId (gm_AssignBuilding) */
 
 int cm_ExOwnership(G17MSG *m, G17STAT *s) {
@@ -4726,7 +4726,7 @@ int cm_ExOwnership(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cab40, handler of message 0x39 (cm_SendBoss): the building bldId becomes the home (bld2) of the character
+/* 0x4cab40, server:0x1000e330, handler of message 0x39 (cm_SendBoss): the building bldId becomes the home (bld2) of the character
    charId (-1: none); a home building (AIBTYPE.kind 1) counts its residents up to the capacity of its ord kind record
    (fails when full), the former home counts one down */
 int cm_ExSetHome(G17MSG *m, G17STAT *s) {
@@ -5307,7 +5307,7 @@ int cm_ExSpawnCharacter(G17MSG *m, G17STAT *s) {
   }
   return 0;
 }
-/* 0x4cbb90, message 0x4a (cm_SendFreeObject): frees the object gm_FindObjectInst finds; an object it does not
+/* 0x4cbb90, server:0x1000e930, message 0x4a (cm_SendFreeObject): frees the object gm_FindObjectInst finds; an object it does not
    find returns 1 */
 
 int cm_ExFreeObject(G17MSG *m, G17STAT *s) {

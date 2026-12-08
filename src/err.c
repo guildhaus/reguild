@@ -104,7 +104,14 @@ void err_Write(char *text, unsigned int flags, int channel) {
     WriteConsole(err_Console, "\n", 1, &n, NULL);
   }
 }
-/* 0x4215c0, unhandled exception filter: writes <exe>.dbg-symbolized crash info to _crashdump.log */
+/* the crash log's name: the server DLL's starts with two underscores, so it does not overwrite the game's */
+#ifdef DCP_TARGET_server
+#define ERR_CRASHDUMP_LOG "__crashdump.log"
+#else
+#define ERR_CRASHDUMP_LOG "_crashdump.log"
+#endif
+
+/* 0x4215c0, server:0x10002740, unhandled exception filter: writes <exe>.dbg-symbolized crash info to ERR_CRASHDUMP_LOG */
 
 LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   char handled = 0;
@@ -142,7 +149,7 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
         if (map) {
           ReadFile(mapfile, map, size, &got, NULL);
           if (size == got) {
-            log = CreateFile("_crashdump.log", GENERIC_WRITE, 0, NULL,
+            log = CreateFile(ERR_CRASHDUMP_LOG, GENERIC_WRITE, 0, NULL,
                              OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
             key = map->cryptKey;
             p = (unsigned int *)(map + 1);
@@ -261,7 +268,7 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
   UnhandledExceptionFilter(ep);
   return EXCEPTION_EXECUTE_HANDLER;
 }
-/* 0x421d50, writes the symbol (and its file) that contains w->addr to the crash log; 0 when nothing
+/* 0x421d50, server:0x10002ed0, writes the symbol (and its file) that contains w->addr to the crash log; 0 when nothing
    matched or the walk is over (w->last / w->repeat / w->count fold repeated frames) */
 
 char err_WriteSymbol(ERRWALK *w) {
@@ -311,7 +318,7 @@ char err_WriteSymbol(ERRWALK *w) {
   }
   return 0;
 }
-/* 0x421ed0, the i-th string record of the symbol map (walking the length-prefixed records), NULL past
+/* 0x421ed0, server:0x10003050, the i-th string record of the symbol map (walking the length-prefixed records), NULL past
    the end */
 
 ERRSTR *err_GetString(ERRMAP *map, unsigned int i) {
@@ -325,7 +332,7 @@ ERRSTR *err_GetString(ERRMAP *map, unsigned int i) {
   }
   return NULL;
 }
-/* 0x421f00, whether prot marks memory the stack walk may scan as code: executable pages always; a
+/* 0x421f00, server:0x10003080, whether prot marks memory the stack walk may scan as code: executable pages always; a
    read-only or read-write page only while the exe's own code page is read-only or read-write too */
 
 char err_IsCodeProtect(unsigned char prot) {
@@ -344,7 +351,7 @@ char err_IsCodeProtect(unsigned char prot) {
   }
   return 0;
 }
-/* 0x421ff0, x86 call at the end of the n-byte window p (code bytes): 1 = a direct near call E8, its
+/* 0x421ff0, server:0x10003170, x86 call at the end of the n-byte window p (code bytes): 1 = a direct near call E8, its
    32-bit relative target plus base stored to *target; 2 = an indirect FF /2 call (register or memory,
    including the FF 15 disp32 IAT form); 0 = no call */
 
@@ -371,7 +378,7 @@ unsigned char err_CheckCall(char *p, int n, int base, int *target) {
     return 2;
   return 0;
 }
-/* 0x4220b0, starts the error handling: stores the flags, the window and the crash callback, installs
+/* 0x4220b0, server:0x10003230, starts the error handling: stores the flags, the window and the crash callback, installs
    err_ExceptionFilter and opens the log files of the enabled channels */
 
 void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
@@ -418,7 +425,7 @@ void err_Init(void (*started)(void), void (*crashCB)(HANDLE), HWND hwnd,
   for (i = 0; i < 12; i++)
     err_Write(err_Buffer, err_Flags, err_Channels[i]);
 }
-/* 0x422250, closes the error handling: reports it in every channel's log, frees the console and
+/* 0x422250, server:0x100033d0, closes the error handling: reports it in every channel's log, frees the console and
    clears the state */
 
 void err_Exit(void) {
@@ -447,7 +454,7 @@ int err_CheckStarted(void) {
   }
   return 1;
 }
-/* 0x4222b0, reports a plain message: logs it in the on channels and shows it in a message box when
+/* 0x4222b0, server:0x10003430, reports a plain message: logs it in the on channels and shows it in a message box when
    ERR_MSGBOX is set; warns when the error handler has not been started */
 
 void err_Message(char *text) {

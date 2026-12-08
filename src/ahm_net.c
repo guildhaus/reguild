@@ -178,7 +178,7 @@ int ahm_SendSetShare(AICHAR *c, int id, float v) {
   m.value.f = min(max(v, 0.0f), 1.0f);
   return cm_SendCommand(&m);
 }
-/* 0x4eca00, the 'SsCa' handler: sets the share m->id (0 .. 3) of the record rec (+8 .. +0xb) to the value m->value.f times 252 (the inverse of 0x4eab20); 0 for
+/* 0x4eca00, server:0x1000b4a0, the 'SsCa' handler: sets the share m->id (0 .. 3) of the record rec (+8 .. +0xb) to the value m->value.f times 252 (the inverse of 0x4eab20); 0 for
    another number */
 
 int ahm_SetShare(AHMORDER *m, AHMREC *rec) {
@@ -250,7 +250,7 @@ int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   } while (i < 6);
   return 0;
 }
-/* 0x4ecbc0, removes the place of the id m->id from the record rec and from the list of the object o; 0 when there is none */
+/* 0x4ecbc0, server:0x1000b5d0, removes the place of the id m->id from the record rec and from the list of the object o; 0 when there is none */
 
 int ahm_RemovePlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   AIBLD *obj = o;
@@ -291,7 +291,7 @@ int ahm_SendSetPlaceValue(AICHAR *c, int id, float v) {
   m.value.f = min(max(v, 0.0f), 1.0f);
   return cm_SendCommand(&m);
 }
-/* 0x4ecd10, the 'cRSa' handler: sets the value of the place m->id in the record rec to m->value.f; 0 when there is none */
+/* 0x4ecd10, server:0x1000b640, the 'cRSa' handler: sets the value of the place m->id in the record rec to m->value.f; 0 when there is none */
 
 int ahm_SetPlaceValue(AHMORDER *m, AHMREC *rec) {
   AHMREC *r = rec;
@@ -318,7 +318,7 @@ int ahm_SendAddValue(AICHAR *c, float v) {
   m.value.f = v;
   return cm_SendCommand(&m);
 }
-/* 0x4ecdb0, the 'SmSa' handler: adds m->value.f to the value at +4 of the record rec, clamped to 0 .. 1 (the windows.h min / max macros on the sum in a local; the 0.0f / 1.0f are the pooled literals ai_FloatZero / ai_FloatOne) */
+/* 0x4ecdb0, server:0x1000b680, the 'SmSa' handler: adds m->value.f to the value at +4 of the record rec, clamped to 0 .. 1 (the windows.h min / max macros on the sum in a local; the 0.0f / 1.0f are the pooled literals ai_FloatZero / ai_FloatOne) */
 
 int ahm_AddValue(AHMORDER *m, AHMREC *rec) {
   AHMREC *r = rec;
@@ -341,7 +341,7 @@ int ahm_SendDelete(AICHAR *c) {
   m.charId = c->netId;
   return cm_SendCommand(&m);
 }
-/* 0x4ece60, the 'ErFi' handler (the order m unread): deletes the alchemist of the record rec (+0 the character id): clears its object pointers, removes the places from the list of the object o, zeroes the record; 0 when the character is gone */
+/* 0x4ece60, server:0x1000b6e0, the 'ErFi' handler (the order m unread): deletes the alchemist of the record rec (+0 the character id): clears its object pointers, removes the places from the list of the object o, zeroes the record; 0 when the character is gone */
 
 int ahm_DeleteAlchemist(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   AICHAR *c;
@@ -403,7 +403,7 @@ int ahm_WriteRecord(void *f, AIBLD *o) {
   }
   return 1;
 }
-/* 0x4ed040, reads the record of 0x4ecf10 from the file f into the object o (+0x65, allocated when missing); 1 when all was read */
+/* 0x4ed040, server:0x1000b790, reads the record of 0x4ecf10 from the file f into the object o (+0x65, allocated when missing); 1 when all was read */
 
 int ahm_ReadRecord(void *f, AIBLD *o) {
   AIBLD *obj = o;

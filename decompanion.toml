@@ -7,7 +7,7 @@
 # The declarations land here with their reasons (reason.<key> = "...").
 
 # The binary built from this codebase: its path and sha256, its toolchain declaration and library archives.
-[target]
+[[target]]
 name = "exe"
 path = "{game}/GildeGold.exe"
 sha256 = "d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074"
@@ -27,6 +27,25 @@ kind = "gui"
 reason.kind = "the original's optional header Subsystem is 2 (IMAGE_SUBSYSTEM_WINDOWS_GUI) and its entry is LIBC's WinMainCRTStartup, which calls the sources' WinMain; declared so the link line does not depend on LINK picking the subsystem from the entry it finds. Its ImageBase 0x400000 is LINK's default, so no base is declared; it exports nothing, so no exports_def"
 resources = ["res/exe.rc"]
 reason.resources = "the image's .rsrc holds one icon group, GROUP_ICON 101 (ICON 1 32x32 and ICON 2 16x16, 16 colours), language 1031, resource directory time stamp 0; VC6 RC (Common/MSDev98/Bin) and the CVTRES LINK runs rebuild the 1288-byte block byte for byte, with the original's Rich CVTRES entry (tool 6, build 1735)"
+
+[[target]]
+name = "server"
+path = "{game}/server/server.dll"
+sha256 = "b341730ba273255fb0099975f30a7b1a950e322be3a491bfd8e137781ac97f06"
+compiler = "cl 12.00.9044"
+linker = "link 6.00.8447"
+cflags = ["/O2", "/Gy", "/MT"]
+reason.compiler = "the Rich header carries the exe's toolchain: Utc12_2_C 9044 x37 (the game's objects; only MSVC600-SP5PP makes it), Linker600 8447 x1, Utc12_C 8047 x125 (VC6's shipped CRT objects); built 2003-10-01 with the exe (0x3f7a8411); /O2 /Gy as the exe's, which byte-matches every function of it under this install"
+reason.linker = "the Rich header carries the exe's toolchain: Utc12_2_C 9044 x37 (the game's objects; only MSVC600-SP5PP makes it), Linker600 8447 x1, Utc12_C 8047 x125 (VC6's shipped CRT objects); built 2003-10-01 with the exe (0x3f7a8411); /O2 /Gy as the exe's, which byte-matches every function of it under this install"
+reason.cflags = "/O2 /Gy as the exe's, which byte-matches every function of it under this install (201 of the DLL's functions byte with them: dcp layout shared); /MT because the image links LIBCMT (TlsAlloc imported, no MSVCRT): without it the objects' /DEFAULTLIB:LIBC pulls LIBC beside LIBCMT and the link fails with LNK2005"
+archives = ["{toolchain.root}/VC98/Lib/LIBCMT.LIB"]
+reason.archives = "the multithreaded static CRT: the image imports TlsAlloc / TlsFree / TlsGetValue / TlsSetValue and no MSVCRT; LIBCMT.LIB places 109 members (32896 bytes) against LIBC's 76"
+kind = "dll"
+reason.kind = "the original's file header Characteristics 0x210e carry IMAGE_FILE_DLL, its entry 0x1001a0b0 is LIBCMT's _DllMainCRTStartup: LINK /DLL. Its ImageBase 0x10000000 is LINK's /DLL default, so no base is declared"
+exports_def = "src/server.def"
+reason.exports_def = "the image's export table: Exit @1 (0x10008cf0) and Init @2 (0x10008cc0), both by name, export directory name server.dll (dcp exports def)"
+link_time = "0x3f7a8411"
+reason.link_time = "the original's file header TimeDateStamp 0x3f7a8411 (2003-10-01 07:36:49 UTC, eleven minutes before the exe's); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)"
 
 [sources]
 roots = ["src"]

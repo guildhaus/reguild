@@ -48,7 +48,7 @@ typedef struct
 } AMTRANGEW;
 #pragma pack(pop)
 
-/* 0x4e5cd0, clears the office table (42 records of 0x18 bytes at 0x925120) and numbers them: +0 the index, +4 and +0x14 -1, +8 the kind of the office
+/* 0x4e5cd0, server:0x1000a470, clears the office table (42 records of 0x18 bytes at 0x925120) and numbers them: +0 the index, +4 and +0x14 -1, +8 the kind of the office
    (0 .. 1 the first two, then 2, 3, 4, 4, 5, 6, 7, 7, and i - 2 for the records 10 .. 41); the table loader 0x4ea7a0 calls it first */
 
 void amt_InitTable(void) {
@@ -281,7 +281,7 @@ int amt_ApplyForOffice(AICHAR *c, unsigned int kind) {
   cm_EndGroup("Amtsbewerbung");
   return i;
 }
-/* 0x4e6360, checks the application m (AMTAPP: +0 the character, +4 the first office, +5 the second or 0xff, +6 the kind): the character exists
+/* 0x4e6360, server:0x1000a5f0, checks the application m (AMTAPP: +0 the character, +4 the first office, +5 the second or 0xff, +6 the kind): the character exists
    and has not applied yet, the office m.o1 (and m.o2, when not 0xff) is one of the first 30 records, open (owner -1, state 3, fewer than 4
    applicants) and of that kind; 1 when it may be executed (amt_AcceptApplication) */
 
@@ -338,7 +338,7 @@ int amt_CheckApplication(AMTAPP *m) {
   }
   return 0;
 }
-/* 0x4e6430, executes the application m (AMTAPP, see amt_CheckApplication): the character takes the kind in its +0x168 and the office
+/* 0x4e6430, server:0x1000a6c0, executes the application m (AMTAPP, see amt_CheckApplication): the character takes the kind in its +0x168 and the office
    (the two offices of a two-person kind) counts one applicant more; 0 when the character is unknown / 0xffff / has already applied, the
    office record or its kind record contradicts the message (kind id, two-person flag) or an office is not open */
 
@@ -459,7 +459,7 @@ int amt_SendOfficeMessage(unsigned char a, AICHAR *b, AICHAR *c, int d,
   m.second = netIdC;
   return cm_SendOfficeRecord(&m);
 }
-/* 0x4e6710, checks the office message m (AMTMSG: +0 the office, +1 / +7 two character ids or -1, +6 the code): with a code (not 0xff) the
+/* 0x4e6710, server:0x1000a870, checks the office message m (AMTMSG: +0 the office, +1 / +7 two character ids or -1, +6 the code): with a code (not 0xff) the
    office is one of the 42 records, in the state 1 and without a second candidate (+0x14), and both characters exist; 1 when it may be
    executed (amt_ExecuteOfficeMessage) */
 
@@ -627,7 +627,7 @@ done:
     ai_ShowOfficeNews(x, c);
   return 1;
 }
-/* 0x4e6b40, the office of the kind 0x26 (the historical event's office) gets the owner id */
+/* 0x4e6b40, server:0x1000ac40, the office of the kind 0x26 (the historical event's office) gets the owner id */
 
 void amt_SetEventOwner(int id) {
   int i;
@@ -641,7 +641,7 @@ void amt_SetEventOwner(int id) {
     i--;
   } while (i != 0);
 }
-/* 0x4e6b70, the same for the kind 0x27 (the person's office) */
+/* 0x4e6b70, server:0x1000ac70, the same for the kind 0x27 (the person's office) */
 
 void amt_SetPersonOwner(int id) {
   int i;
@@ -734,7 +734,7 @@ int amt_ExecuteSwapMessage(AMTTRADE *m) {
   c->money -= m->v;
   return 1;
 }
-/* 0x4e6d80, takes the character c out of the offices (owner or second character of any of the 42: the owner's office
+/* 0x4e6d80, server:0x1000adb0, takes the character c out of the offices (owner or second character of any of the 42: the owner's office
    becomes free (state 3, or 4 after the 12th hour of the game clock), a second office returns to state 1), takes back its
    application (the applicant counts of its kind) and clears its ranks (officeKind / secondOffice / appliedOffice);
    1 when it held an office or an application */
@@ -768,7 +768,7 @@ int amt_ClearOffices(AICHAR *c) {
   c->appliedOffice = 0;
   return r;
 }
-/* 0x4e6e20, amt_ClearOffices without the result: the owner's office is released only when `all` is set (the second
+/* 0x4e6e20, server:0x1000ae50, amt_ClearOffices without the result: the owner's office is released only when `all` is set (the second
    office always returns to state 1), the application is always taken back, the ranks (officeKind / secondOffice) are
    cleared only when `all` is set */
 
@@ -2842,7 +2842,7 @@ int amt_SaveAemter(void *f) {
   }
   return 1;
 }
-/* 0x4ea7a0, reads the office table from the file f (amt_InitTable first); the saves up to the version 0x10050 hold 0x25
+/* 0x4ea7a0, server:0x1000aef0, reads the office table from the file f (amt_InitTable first); the saves up to the version 0x10050 hold 0x25
    records, later ones 0x2a ("amt_fio_LoadAemter(): count read is %i, expected %i" when the count does not fit); 1 when
    all was read */
 

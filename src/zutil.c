@@ -46,7 +46,7 @@ extern voidp calloc OF((uInt items, uInt size));
 extern void free OF((voidpf ptr));
 #endif
 
-/* 0x468770, zlib's default allocation hook (zalloc): items*size bytes, uninitialised - this build uses
+/* 0x468770, server:0x10008c80, zlib's default allocation hook (zalloc): items*size bytes, uninitialised - this build uses
  * malloc where upstream uses calloc */
 voidpf zcalloc(opaque, items, size)
 voidpf opaque;
@@ -58,7 +58,7 @@ unsigned size;
   /* GildeGold: malloc instead of upstream calloc (0x468770) */
   return (voidpf)malloc(items * size);
 }
-/* 0x468790, zlib's default free hook (zfree): frees what zcalloc returned */
+/* 0x468790, server:0x10008ca0, zlib's default free hook (zfree): frees what zcalloc returned */
 
 void zcfree(opaque, ptr) voidpf opaque;
 voidpf ptr;

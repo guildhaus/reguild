@@ -430,7 +430,7 @@ extern unzFile ZEXPORT unzOpen(path) const char *path;
   If there is files inside the .Zip opened with unzipOpenCurrentFile (see later),
     these files MUST be closed with unzipCloseCurrentFile before call unzipClose.
   return UNZ_OK if there is no problem. */
-/* 0x467c20, closes the open entry of the archive and frees the archive handle (UNZ_PARAMERROR for NULL) */
+/* 0x467c20, server:0x10008380, closes the open entry of the archive and frees the archive handle (UNZ_PARAMERROR for NULL) */
 extern int ZEXPORT unzClose(file)
 unzFile file;
 {
@@ -966,7 +966,7 @@ unzFile file;
   return <0 with error code if there is an error
     (UNZ_ERRNO for IO error, or zLib error for uncompress error)
 */
-/* 0x468430, reads up to len uncompressed bytes of the current file into buf */
+/* 0x468430, server:0x100083c0, reads up to len uncompressed bytes of the current file into buf */
 extern int ZEXPORT unzReadCurrentFile(file, buf, len)
 unzFile file;
 voidp buf;
@@ -1187,7 +1187,7 @@ unsigned len;
   Close the file in zip opened with unzipOpenCurrentFile
   Return UNZ_CRCERROR if all the file was read but the CRC is not good
 */
-/* 0x468640, ends reading of the current file: checks the CRC, frees the read state */
+/* 0x468640, server:0x100085b0, ends reading of the current file: checks the CRC, frees the read state */
 extern int ZEXPORT unzCloseCurrentFile(file)
 unzFile file;
 {

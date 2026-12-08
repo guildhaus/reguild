@@ -1169,7 +1169,7 @@ int ls_WriteEnvironment(VFSFILE *f) {
     return 0;
   return 1;
 }
-/* 0x51c920, reads count items of size bytes into buf (vfs_fread, 0x430bd0, the counterpart of vfs_fwrite):
+/* 0x51c920, server:0x10011170, reads count items of size bytes into buf (vfs_fread, 0x430bd0, the counterpart of vfs_fwrite):
    true when the read returned a positive count */
 
 int ls_Read(void *buf, int size, int count, VFSFILE *f) {
@@ -1398,7 +1398,7 @@ int ls_LoadScene(VFSFILE *f) {
   d3if_SelectScene(saved, 0);
   return 1;
 }
-/* 0x51d3d0, reads the object list 0x7e3f34 (after 0x4fe830 cleared it): the count, then each record in the pieces of the writer 0x519bf0; the count is kept in 0x6f1bdc. Returns 1 */
+/* 0x51d3d0, server:0x10011500, reads the object list 0x7e3f34 (after 0x4fe830 cleared it): the count, then each record in the pieces of the writer 0x519bf0; the count is kept in 0x6f1bdc. Returns 1 */
 
 int ls_ReadObjects(VFSFILE *f) {
   int n, i;
@@ -1440,7 +1440,7 @@ char ls_ClearObjectFlag(D3OBJECT *o) {
   o->flags &= ~4;
   return 1;
 }
-/* 0x51d550, reads the buildings ai_lpBuildings from the save file f (the counterpart of ls_WriteBuildings): for each of n
+/* 0x51d550, server:0x10011620, reads the buildings ai_lpBuildings from the save file f (the counterpart of ls_WriteBuildings): for each of n
    AIBLD records the fields (workRate above 4 is reset to 2; priceFactor from 0x10028, the round sums from 0x10057, a
    dropped int below 0x10032), for the type 0x1e a new vegetation map ("f3g:PlantMap", 64 records, their objects 0),
    for the types 0x48 .. 0x4a / 0x4b .. 0x4d their graveyard / alchemist record (gv_ReadGraveyard / ahm_ReadRecord; below
@@ -1538,7 +1538,7 @@ int ls_ReadBuildings(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x51db00, reads the 16 player records gm_PlayerRecsArr (AIFIN, 0xac bytes each; the counterpart of the writer 0x51a1a0): the fields, each version gated (spyPaid from 0x1002c, buildPaid .. officeSentences from 0x10014, pokerChance = 1.0 below 0x10056, the 0x11 (0x0e below 0x10046) jobByGroup bytes from 0x10015, saved70 from 0x10018). Returns 1, 0 when a read fails. */
+/* 0x51db00, server:0x10011bd0, reads the 16 player records gm_PlayerRecsArr (AIFIN, 0xac bytes each; the counterpart of the writer 0x51a1a0): the fields, each version gated (spyPaid from 0x1002c, buildPaid .. officeSentences from 0x10014, pokerChance = 1.0 below 0x10056, the 0x11 (0x0e below 0x10046) jobByGroup bytes from 0x10015, saved70 from 0x10018). Returns 1, 0 when a read fails. */
 
 int ls_ReadPlayerRecords(VFSFILE *f) {
   int k, i, n;

@@ -68,7 +68,7 @@ local const uInt border[] = {/* Order of the bit length code lengths */
       the two sets of lengths.
  */
 
-/* 0x463750, resets a block state, optionally returning its running check value */
+/* 0x463750, server:0x10003ae0, resets a block state, optionally returning its running check value */
 void inflate_blocks_reset(s, z, c) inflate_blocks_statef *s;
 z_streamp z;
 uLongf *c;
@@ -87,7 +87,7 @@ uLongf *c;
     z->adler = s->check = (*s->checkfn)(0L, (const Bytef *)Z_NULL, 0);
   Tracev((stderr, "inflate:   blocks reset\n"));
 }
-/* 0x4637d0, allocates the block-decode state, its huffman table and its window w bytes wide, then
+/* 0x4637d0, server:0x10003b60, allocates the block-decode state, its huffman table and its window w bytes wide, then
  * resets it to TYPE mode; returns NULL (freeing what was allocated) when an allocation fails */
 
 inflate_blocks_statef *inflate_blocks_new(z, c, w)
@@ -117,7 +117,7 @@ uInt w;
   inflate_blocks_reset(s, z, Z_NULL);
   return s;
 }
-/* 0x463870, decodes the block state machine of an inflate stream: takes in up to r input bytes and writes
+/* 0x463870, server:0x10003c00, decodes the block state machine of an inflate stream: takes in up to r input bytes and writes
  * to the output window, Z_STREAM_END after the last block; returns Z_OK, Z_STREAM_END, Z_MEM_ERROR,
  * Z_DATA_ERROR (z->msg says why) or Z_BUF_ERROR when the input runs out */
 
@@ -356,7 +356,7 @@ int r;
     LEAVE
   }
 }
-/* 0x4644c0, frees the block-decode state with its huffman table and window; returns Z_OK */
+/* 0x4644c0, server:0x10004850, frees the block-decode state with its huffman table and window; returns Z_OK */
 
 int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;

@@ -1,0 +1,8 @@
+; server.dll: the module definition of the image's export table (dcp exports def), declared as exports_def in
+; decompanion.toml. The link passes it to LINK as /DEF.
+; An entry NAME exports the function or datum the sources name NAME; NAME=SYMBOL one they name SYMBOL; @N is the
+; ordinal, NONAME an export by ordinal only, DATA a datum.
+LIBRARY server
+EXPORTS
+    Exit @1 ; 0x10008cf0, no source yet
+    Init @2 ; 0x10008cc0, no source yet

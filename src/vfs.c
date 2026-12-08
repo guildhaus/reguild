@@ -863,7 +863,7 @@ VFSFILE *vfs_Tfopen(char *name, char *mode, VFSDIR *dir) {
   }
   return f;
 }
-/* 0x430aa0, returns the size of a written memory file. */
+/* 0x430aa0, server:0x100086d0, returns the size of a written memory file. */
 
 int vfs_fclose(VFSFILE *f) {
   int ret = 0;
@@ -915,7 +915,7 @@ int vfs_fclose(VFSFILE *f) {
   }
   return ret;
 }
-/* 0x430bd0, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
+/* 0x430bd0, server:0x10008800, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
    archive (unzReadCurrentFile), inflated (gzread) or plain (fread); returns the number of bytes read (0 at
    the end of a memory image), (unsigned)-1 for a closed or write-only file */
 
@@ -1124,7 +1124,7 @@ long vfs_ftell(VFSFILE *f) {
   }
   return r;
 }
-/* 0x4311d0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
+/* 0x4311d0, server:0x100089c0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
    without Z or N a read buffer is deflated if it starts with the gzip magic. */
 
 VFSFILE *vfs_MemOpen(unsigned char *buf, unsigned int size, char *mode) {
