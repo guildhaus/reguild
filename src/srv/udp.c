@@ -35,3 +35,78 @@ void udp_Announce(u_short port, void *hdr) {
   sendto(s, hdr, 0x6a, 0, (struct sockaddr *)&to, sizeof(to));
   closesocket(s);
 }
+
+/* removed by /OPT:REF: the LAN server scan of src/udp.c (the exe's udp_FindServers, 0x401ea0), in the server's
+   build: the image proves a function of udp.obj after udp_Announce that references WSAStartup before WSACleanup and
+   two WS2_32 imports no surviving code calls. Evidence: the IAT order (LINK sorts the loaded import thunks with
+   VC6's unstable qsort and drops the removed ones afterwards): KERNEL32 and WS2_32 come out in the image's order
+   only with WSACleanup, WSAStartup (in that order of udp.obj's externals, i.e. used first WSAStartup, then
+   WSACleanup) after udp_Announce's thunks and before net's, and two more WS2_32 thunks; the Rich header's Import0
+   x127 counts those two (125 without). udp_FindServers has exactly that shape (recvfrom and inet_ntoa the two).
+   Reconstruction: the exe's body without its "WSAStartup failed" fprintf (the server's .data holds no literal of
+   udp.obj: udp_Socket is followed by compress's "1.1.3") and without WSAGetLastError (pulled here it would put
+   WSAGetLastError before net's and break WS2_32's order) */
+int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
+  WSADATA wsa;
+  UDPPACKET pkt;
+  struct sockaddr_in from;
+  struct sockaddr_in addr;
+  DWORD start;
+  int fromlen;
+  u_long nonblock = 1;
+  SOCKET s;
+  int n, i;
+
+  start = timeGetTime();
+  n = 0;
+  if (max <= 0)
+    return -2;
+  memset(list, 0, max * sizeof(UDPSERVER));
+  if (WSAStartup(2, &wsa) == SOCKET_ERROR) {
+    WSACleanup();
+    return -1;
+  }
+  addr.sin_family = AF_INET;
+  addr.sin_addr.s_addr = 0;
+  addr.sin_port = htons(port);
+  s = socket(AF_INET, SOCK_DGRAM, 0);
+  if (s == INVALID_SOCKET) {
+    WSACleanup();
+    return -1;
+  }
+  if (bind(s, (struct sockaddr *)&addr, sizeof(addr)) == SOCKET_ERROR) {
+    WSACleanup();
+    return -1;
+  }
+  if (ioctlsocket(s, FIONBIO, &nonblock) == SOCKET_ERROR) {
+    WSACleanup();
+    return -1;
+  }
+  while (timeGetTime() - start < timeout && n < max) {
+    fromlen = sizeof(from);
+    if ((unsigned)recvfrom(s, (char *)&pkt, sizeof(pkt), 0, (struct sockaddr *)&from, &fromlen) >= 6 &&
+        pkt.magic == 0x6a && (pkt.version == 1 || pkt.version == 4) && pkt.type == 1) {
+      int found = 0;
+      for (i = 0; i < n; i++) {
+        if (!strcmp(list[i].ip, inet_ntoa(from.sin_addr))) {
+          found = 1;
+          break;
+        }
+      }
+      if (!found) {
+        strcpy(list[n].ip, inet_ntoa(from.sin_addr));
+        if (pkt.version == 1) {
+          list[n].info.v1 = pkt.v1;
+          list[n].flags = 0x3f;
+        } else {
+          list[n].info.v4 = pkt.v4;
+          list[n].flags = 0x7f;
+        }
+        n++;
+      }
+    }
+  }
+  closesocket(s);
+  WSACleanup();
+  return n;
+}
