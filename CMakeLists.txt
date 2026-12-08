@@ -1,0 +1,161 @@
+# gildegold without dcp: GildeGold.exe and server.dll built by VC6 through CMake + Ninja.
+#
+#   cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake
+#   cmake --build build-cmake
+#
+# Each declaration here is a declaration of decompanion.toml. Its reason stays there: compiler/linker, cflags,
+# archives, library_order, link_time, kind, exports_def, resources, units. The external directories are
+# decompanion.toml's [paths]. Each machine gives its own with -D (or a CMakeUserPresets.json).
+cmake_minimum_required(VERSION 3.25)
+project(gildegold C)
+
+if(NOT CMAKE_C_COMPILER_ID STREQUAL "VC6")
+  message(FATAL_ERROR "configure with --toolchain cmake/vc6.cmake")
+endif()
+# every flag is declared per target below; none comes from the environment (CFLAGS, LDFLAGS) or a build type
+foreach(v CMAKE_C_FLAGS CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS CMAKE_C_STANDARD_LIBRARIES)
+  if(NOT "${${v}}" STREQUAL "")
+    message(FATAL_ERROR "${v} is '${${v}}': the build declares its flags per target")
+  endif()
+endforeach()
+set(CMAKE_BUILD_TYPE "" CACHE STRING "" FORCE)
+
+set(GAME_DIR  "C:/Program Files/GOG Galaxy/Games/The Guild Gold" CACHE PATH "the GOG install of The Guild Gold (the originals; read only)")
+set(DXSDK6    "C:/Tools/DXSDK61"   CACHE PATH "DirectX 6.1 SDK")
+set(DXSDK7    "C:/Tools/DXSDK7A"   CACHE PATH "DirectX 7.0a SDK dinput.lib")
+set(DXSDK81   "C:/Tools/DXSDK81"   CACHE PATH "DirectX 8.1 SDK libs")
+set(MSS       "C:/Tools/MSS61C"    CACHE PATH "mss32.lib made again from Mss32.dll (tools/toolchain/mss_lib.py)")
+set(VC6SP5CRT "C:/Tools/VC6SP5CRT" CACHE PATH "VC6 SP5 LIBCMT.LIB")
+set(PSDK      "C:/Tools/PSDK3672"  CACHE PATH "Platform SDK 5.2.3672.1 x86 import libs")
+option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log dcp reads: members loaded, ICF groups, /OPT:REF removals)" OFF)
+
+find_program(PYTHON NAMES python3 python REQUIRED)
+
+# [toolchain] include_dirs, then VC98/Include: INCLUDE, after the units' /Iinclude
+set(VC6_SYSTEM_INCLUDE "${DXSDK6}/include" "${VC6_ROOT}/VC98/Include")
+# [toolchain] lib_dirs, then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
+set(VC6_LIBPATH "${PSDK}/Lib" "${DXSDK81}/lib" "${MSS}/lib-long" "${VC6_ROOT}/VC98/Lib")
+
+# --- the compiler launcher: cwd = the source dir, paths relative (VC6 spells __FILE__ as the command line does)
+set(launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}")
+foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
+  list(APPEND launcher --sysinclude "${d}")
+endforeach()
+list(APPEND launcher --)
+set(CMAKE_C_COMPILER_LAUNCHER ${launcher})
+
+# --- the tools' environment for LINK, LIB, RC: VC98/Bin and MSDev98/Bin (MSPDB60.DLL) first on PATH, no LIB or
+# INCLUDE from the caller (/LIBPATH says where the libraries are), LNKCRT_TIME only as declared
+file(TO_NATIVE_PATH "${VC6_ROOT}/VC98/Bin" vc6_bin)
+file(TO_NATIVE_PATH "${VC6_ROOT}/Common/MSDev98/Bin" msdev_bin)
+set(vc6_env "${CMAKE_COMMAND}" -E env --unset=LIB --unset=INCLUDE --unset=LNKCRT_TIME
+    --modify "PATH=path_list_prepend:${msdev_bin}" --modify "PATH=path_list_prepend:${vc6_bin}")
+foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
+  file(TO_NATIVE_PATH "${d}" nd)
+  list(APPEND vc6_include_env --modify "INCLUDE=path_list_append:${nd}")
+endforeach()
+
+set(link_common /OPT:REF /OPT:ICF /MACHINE:IX86)
+if(VC6_LINK_VERBOSE)
+  list(APPEND link_common /VERBOSE)
+endif()
+foreach(d IN LISTS VC6_LIBPATH)
+  file(TO_NATIVE_PATH "${d}" nd)
+  list(APPEND link_common "/LIBPATH:${nd}")
+endforeach()
+
+# =================================================================================================== GildeGold.exe
+# [target exe]: the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
+# The object order is the link order dcp derived from the image's addresses (decompanion.toml declares no units for
+# the exe; this list is build/link/exe/link.rsp's, mapped to its units).
+set(EXE_SHA256 d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074)
+set(EXE_UNITS
+  bio bio_rw bmp udp ch chwalk evtc chc ecmd sndc reg di_input d3_tools d3_snd dd_vesa dd_color surf qnt err mem mov
+  msx msx_amb net path sblib evt evt_glue sfx txt tb tr vfs d3_anim d3_d3d d3_scene d3_engine d3_event d3_fl
+  d3_interface d3_wr_io d3_int_io d3_io_t d3_io_a agi_geom d3_io_b d3_bganim d3_io_fl d3_light d3_shade d3_vec d3_mat
+  d3_mir d3_par d3_quad d3_pose d3_vtx d3s d3_sky d3_sm ts_texture tex_alias adler32 crc32 deflate gzio infblock
+  infcodes inffast inflate inftrees infutil trees unzip zutil d2 gfx surface shp shp_asm ai am am_grave am_law amr
+  amr_b amt_ai aicannon poker aip hmt hst mission mission_io rmsg anm rdpoint rd rdroad rt rt_cargo f3snd sndclick cm
+  cmlobby cmfight cmorders cmscene cmdump amt ahm ahm_net gv gvcannon grave gs ord ordgrid f3gm f3gmt f3init io_text
+  ls sv main he he_person he_c he_b he_recipe he_secret he_grave he_council he_gypsy sv_t tutchap alchwin svcannon
+  cabinet svgrave svtip lobby lc townwin crimewin lcmap domizmsg lcdom lcamt trialwin usegood menu options contacts2
+  pokerwin shot)
+list(TRANSFORM EXE_UNITS PREPEND "src/")
+list(TRANSFORM EXE_UNITS APPEND ".c")
+
+# the library unit (decl/text.dcl libunit lib=mss32.lib tu=mss32lib): its object goes into mss32.lib, not the link
+add_library(exe_mss32lib OBJECT src/mss32lib.c)
+set(exe_lib_dir "${CMAKE_BINARY_DIR}/lib/exe")
+add_custom_command(
+  OUTPUT "${exe_lib_dir}/mss32.lib"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${exe_lib_dir}"
+  COMMAND "${CMAKE_COMMAND}" -E copy "${MSS}/lib-long/mss32.lib" "${exe_lib_dir}/mss32.lib"
+  # LIB stamps its members with time(): LNKCRT_TIME makes the archive reproducible (LINK copies no member stamp)
+  COMMAND ${vc6_env} LNKCRT_TIME=0x3f7a867a "${CMAKE_AR}" /NOLOGO /OUT:mss32.lib mss32.lib $<TARGET_OBJECTS:exe_mss32lib>
+  WORKING_DIRECTORY "${exe_lib_dir}"
+  DEPENDS "${MSS}/lib-long/mss32.lib" $<TARGET_OBJECTS:exe_mss32lib>
+  COMMENT "mss32.lib with the library unit mss32lib"
+  VERBATIM)
+
+# resources: res/exe.rc names icon_101.ico, extracted from the user's original (sha256 checked) into the build dir
+set(exe_res_dir "${CMAKE_BINARY_DIR}/res/exe")
+add_custom_command(
+  OUTPUT "${exe_res_dir}/icon_101.ico"
+  COMMAND "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py" --image "${GAME_DIR}/GildeGold.exe"
+          --sha256 ${EXE_SHA256} --out "${exe_res_dir}" icon_101.ico
+  DEPENDS "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py"
+  COMMENT "assets of the original GildeGold.exe"
+  VERBATIM)
+file(TO_NATIVE_PATH "${exe_res_dir}" n_res_dir)
+file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/res" n_rc_dir)
+file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/res/exe.rc" n_rc)
+add_custom_command(
+  OUTPUT "${exe_res_dir}/exe.res"
+  # RC /r /fo<res> /i<assets> /i<script dir> <script>, in the assets dir (resources.rs compile_scripts)
+  COMMAND ${vc6_env} ${vc6_include_env} "${VC6_RC}" /r "/fo${n_res_dir}\\exe.res" "/i${n_res_dir}" "/i${n_rc_dir}" "${n_rc}"
+  WORKING_DIRECTORY "${exe_res_dir}"
+  DEPENDS "${CMAKE_SOURCE_DIR}/res/exe.rc" "${exe_res_dir}/icon_101.ico"
+  COMMENT "RC res/exe.rc"
+  VERBATIM)
+# the generated link inputs as sources that are not compiled: CMake writes their rules into this target's build
+set_source_files_properties("${exe_res_dir}/exe.res" "${exe_lib_dir}/mss32.lib" PROPERTIES HEADER_FILE_ONLY TRUE)
+
+add_executable(exe WIN32 ${EXE_UNITS} "${exe_res_dir}/exe.res" "${exe_lib_dir}/mss32.lib")
+set_target_properties(exe PROPERTIES OUTPUT_NAME GildeGold
+  C_LINKER_LAUNCHER "${vc6_env};LNKCRT_TIME=0x3f7a867a")
+target_compile_options(exe PRIVATE /O2 /Gy)
+target_compile_definitions(exe PRIVATE DCP_TARGET_exe)
+target_include_directories(exe PRIVATE include)
+target_compile_options(exe_mss32lib PRIVATE /O2 /Gy)
+target_compile_definitions(exe_mss32lib PRIVATE DCP_TARGET_exe)
+target_include_directories(exe_mss32lib PRIVATE include)
+target_link_options(exe PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold.map")
+# after the objects the .res (LINK runs CVTRES on it; dcp put it last of the objects: as an EXTERNAL_OBJECT source
+# CMake would list it first), then library_order, each the declared archive or the first of its name in lib_dirs
+target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
+  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
+  "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${DXSDK7}/lib/dinput.lib"
+  "${exe_lib_dir}/mss32.lib" "${DXSDK81}/lib/dxguid.lib" "${DXSDK81}/lib/ddraw.lib" "${DXSDK81}/lib/strmiids.lib"
+  "${VC6_ROOT}/VC98/Lib/LIBC.LIB")
+
+# ====================================================================================================== server.dll
+# [target server]: cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
+# units = the declared object order.
+set(SERVER_UNITS
+  src/adler32.c src/srv/udp.c src/srv/compress.c src/crc32.c src/deflate.c src/err.c src/gzio.c src/infblock.c
+  src/infcodes.c src/inffast.c src/inflate.c src/inftrees.c src/infutil.c src/mem.c src/net.c src/trees.c src/unzip.c
+  src/tr.c src/vfs.c src/zutil.c src/server_main.c src/srv/srv_net.c src/srv/amt.c src/srv/ai.c src/srv/ahm.c
+  src/ahm_net.c src/srv/gv.c src/srv/cmfight.c src/srv/cm.c src/srv/grave.c src/srv/gs.c src/srv/hmt.c src/srv/ls.c
+  src/lb.c src/rd.c src/srv/f3gm.c src/srv/f3gmt.c)
+add_library(server SHARED ${SERVER_UNITS})
+set_target_properties(server PROPERTIES OUTPUT_NAME server DEFINE_SYMBOL ""   # no server_EXPORTS
+  C_LINKER_LAUNCHER "${vc6_env};LNKCRT_TIME=0x3f7a8411"
+  LINK_DEPENDS "${CMAKE_SOURCE_DIR}/src/server.def")
+target_compile_options(server PRIVATE /O2 /Gy /MT)
+target_compile_definitions(server PRIVATE DCP_TARGET_server)
+target_include_directories(server PRIVATE include)
+file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/src/server.def" n_def)
+target_link_options(server PRIVATE ${link_common} "/DEF:${n_def}" "/MAP:server.map")
+target_link_libraries(server PRIVATE
+  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/winmm.lib"
+  "${VC6SP5CRT}/LIBCMT.LIB")
