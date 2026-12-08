@@ -15,13 +15,7 @@
 
 extern NETCONN net_Conn_rec;
 
-#ifdef DCP_TARGET_server
-/* the server's net_Error logs nothing: its switch stays (the 16 codes jump to the return), but no explanation
-   string and no call is left of the err_Log lines, only the default's sprintf into buf; so err_Log expands to
-   nothing here (server.dll has no err_Log) */
-#define err_Log(file, line, msg, level)
-#endif
-/* 0x424510, server:0x1000a3c0, logs the Winsock error err as a fatal error (err_Log level 1) with the error's English explanation, or "Unknown winsock error <n>" for a code the switch does not know */
+/* 0x424510, logs the Winsock error err as a fatal error (err_Log level 1) with the error's English explanation, or "Unknown winsock error <n>" for a code the switch does not know */
 void net_Error(int err) {
   char buf[256];
 
@@ -131,9 +125,6 @@ void net_Error(int err) {
     break;
   }
 }
-#ifdef DCP_TARGET_server
-#undef err_Log
-#endif
 /* 0x4247e0, clears the network statistics: the per-packet-type table net_Stats and the received / sent packet and byte totals */
 
 void net_ClearStats(void) {

@@ -3243,6 +3243,11 @@ int gm_QueryUnreadBss =
 AIBLD *gm_BQCursor = 0;    /* server:0x10032054, the current building of the query */
 AIOBJ *gm_QueryCursor = 0; /* server:0x10032058, the current record */
 AICHAR *ai_PlayerChar = 0; /* server:0x1003205c, the player's character */
+/* the judges and the characters of the kind 0xb: src/f3init.c's in the exe, whose .bss follows f3gmt's there too;
+   server.dll has no f3init, and these three are its .bss after f3gmt's (the CRT's follows), read by ls_ReadCharacters */
+struct AICHAR *ai_JudgeCatholic = 0;   /* server:0x10032060 */
+struct AICHAR *ai_JudgeProtestant = 0; /* server:0x10032064 */
+AICHAR *ai_KindBChars[8] = {0};        /* server:0x10032068 */
 
 
 GMBLOCK gm_StockBlocks_abu7

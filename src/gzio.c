@@ -525,7 +525,8 @@ int len;
   return b == buf && len > 0 ? Z_NULL : b;
 }
 
-#ifndef DCP_TARGET_server /* gzwrite: /OPT:REF removed it from the server's link: nothing of server.dll writes a .gz file */
+#ifndef DCP_TARGET_server /* gzwrite: /OPT:REF removed it from the server's link: nothing of server.dll writes a .gz file;
+   gzprintf / gzputc / gzputs (unlinked everywhere) go with it, they are its other callers */
 /* ===========================================================================
      Writes the given number of uncompressed bytes into the compressed file.
    gzwrite returns the number of bytes actually written (0 in case of error).
@@ -563,7 +564,6 @@ unsigned len;
 
   return (int)(len - s->stream.avail_in);
 }
-#endif
 
 /* ===========================================================================
      Converts, formats, and writes the args to the compressed file under
@@ -618,6 +618,7 @@ const char *s;
 {
   return gzwrite(file, (char *)s, (unsigned)strlen(s));
 }
+#endif
 
 /* ===========================================================================
      Flushes all pending output into the compressed file. The parameter

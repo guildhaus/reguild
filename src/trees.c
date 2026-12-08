@@ -58,21 +58,21 @@
 #define REPZ_11_138 18
 /* repeat a zero length 11-138 times  (7 bits of repeat count) */
 
-/* 0x5ec3b0 */
+/* 0x5ec3b0, server:0x100238c8 */
 local const int extra_lbits[LENGTH_CODES] /* extra bits for each length code */
     = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2,
        2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
 
-/* 0x5ec428 */
+/* 0x5ec428, server:0x10023940 */
 local const int extra_dbits[D_CODES] /* extra bits for each distance code */
     = {0, 0, 0, 0, 1, 1, 2, 2,  3,  3,  4,  4,  5,  5,  6,
        6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
 
-/* 0x5ec4a0 */
+/* 0x5ec4a0, server:0x100239b8 */
 local const int extra_blbits[BL_CODES] /* extra bits for each bit length code */
     = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7};
 
-/* 0x5ec4ec */
+/* 0x5ec4ec, server:0x10023a04 */
 local const uch bl_order[BL_CODES] = {16, 17, 18, 0, 8,  7, 9,  6, 10, 5,
                                       11, 4,  12, 3, 13, 2, 14, 1, 15};
 /* The lengths of the bit length codes are sent in order of decreasing
@@ -132,15 +132,15 @@ struct static_tree_desc_s {
   int max_length;             /* max bit length for the codes */
 };
 
-/* 0x5fe534 */
+/* 0x5fe534, server:0x1002796c */
 local static_tree_desc static_l_desc = {static_ltree, extra_lbits, LITERALS + 1,
                                         L_CODES, MAX_BITS};
 
-/* 0x5fe548 */
+/* 0x5fe548, server:0x10027980 */
 local static_tree_desc static_d_desc = {static_dtree, extra_dbits, 0, D_CODES,
                                         MAX_BITS};
 
-/* 0x5fe55c */
+/* 0x5fe55c, server:0x10027994 */
 local static_tree_desc static_bl_desc = {(const ct_data *)0, extra_blbits, 0,
                                          BL_CODES, MAX_BL_BITS};
 

@@ -51,7 +51,7 @@
 
 #include "deflate.h"
 
-/* 0x5ec090 */
+/* 0x5ec090, server:0x100235a8 */
 const char deflate_copyright[] =
     " deflate 1.1.3 Copyright 1995-1998 Jean-loup Gailly ";
 /*

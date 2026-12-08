@@ -10,7 +10,7 @@
 #define BUILDFIXED /* non ANSI compilers may not accept inffixed.h */
 #endif
 
-/* 0x5ec190 */
+/* 0x5ec190, server:0x100236a8 */
 const char inflate_copyright[] =
     " inflate 1.1.3 Copyright 1995-1998 Mark Adler ";
 /*
@@ -40,7 +40,7 @@ local int
                    uIntf *));      /* space for values */
 
 /* Tables for deflate from PKZIP's appnote.txt. */
-/* 0x5ec1c0 */
+/* 0x5ec1c0, server:0x100236d8 */
 local const uInt cplens[31] = {/* Copy lengths for literal codes 257..285 */
                                3,  4,   5,   6,   7,   8,   9,   10, 11, 13, 15,
                                17, 19,  23,  27,  31,  35,  43,  51, 59, 67, 83,
@@ -49,14 +49,14 @@ local const uInt cplens[31] = {/* Copy lengths for literal codes 257..285 */
 local const uInt cplext[31] = {
     /* Extra bits for literal codes 257..285 */
     0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2,   2,  2,
-    3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 112, 112}; /* 0x5ec240, 112==invalid */
-/* 0x5ec2c0 */
+    3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 112, 112}; /* 0x5ec240, server:0x10023758, 112==invalid */
+/* 0x5ec2c0, server:0x100237d8 */
 local const uInt cpdist[30] = {/* Copy offsets for distance codes 0..29 */
                                1,    2,    3,    4,     5,     7,    9,    13,
                                17,   25,   33,   49,    65,    97,   129,  193,
                                257,  385,  513,  769,   1025,  1537, 2049, 3073,
                                4097, 6145, 8193, 12289, 16385, 24577};
-/* 0x5ec338 */
+/* 0x5ec338, server:0x10023850 */
 local const uInt cpdext[30] = {/* Extra bits for distance codes */
                                0, 0, 0,  0,  1,  1,  2,  2,  3,  3,
                                4, 4, 5,  5,  6,  6,  7,  7,  8,  8,
