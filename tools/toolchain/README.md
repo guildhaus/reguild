@@ -67,7 +67,7 @@ Other DLLs that LINK loads use their own `MSVCRT.dll` import, which isn't redire
 
 ## Use
 
-Point `msvc6` in decompanion.toml (or decompanion.local.toml) at `C:/Tools/MSVC600-SP5PP-qsort`. The compilers are
+The build uses `C:/Tools/MSVC600-SP5PP-qsort` (cmake/vc6.cmake's `VC6_ROOT`; another machine gives `-DVC6_ROOT=...`). The compilers are
 the same files, so object files don't change. Only the link result does: the ICF survivors, the IAT order and the
 map's order of symbols that share an address. `Common\MSDev98\Bin` (MSPDB60.DLL) must be on PATH, as for the
 stock install. LNKCRT.dll is found because it sits beside LINK.EXE.
@@ -75,8 +75,8 @@ stock install. LNKCRT.dll is found because it sits beside LINK.EXE.
 # SDK import libraries: Platform SDK 5.2.3672.1 and DirectX 8.1 (`sdk_libs.py`)
 
 The original's Rich header names the libraries it was linked with. These are their Microsoft originals, installed
-unchanged. decompanion.toml points at them through `[paths] psdk` / `dxsdk81`, `[toolchain] lib_dirs` and
-`[target] archives`. Setup:
+unchanged. CMakeLists.txt points at them through `PSDK` / `DXSDK81` (decompanion.toml's `[paths]` the same), its
+library search path and each target's archives. Setup:
 
     python tools/toolchain/sdk_libs.py --7z C:/Tools/7za/x64/7za.exe [--dl C:/Tools/_dl] [--dx7 C:/Tools/DXSDK7A]
 
@@ -139,12 +139,12 @@ Authenticode Valid, signed by Microsoft. `DXF\lib\dinput.lib` sha256 ede4f49490d
 (the same bytes as `DXF/lib/dinput.lib` on the DirectX 7.0 SDK disc, archive.org ms-dx70-sdk). It is the original's
 dinput.lib: long-format members with 19.9049 (x3 in a link: DirectInputCreateA, descriptor and thunk) and data
 objects without a comp id (0.0 x2). Linked, its DirectInputCreateA thunk COMDAT joins LINK's /OPT:ICF qsort array and
-moves survivors; since s29 it is linked (decompanion.toml archives `{dxsdk7}/lib/dinput.lib`) and the removed
+moves survivors; since s29 it is linked (CMakeLists.txt, the exe's archives: `${DXSDK7}/lib/dinput.lib`) and the removed
 functions are refitted for it (notes/vc6-data.md s27, s29).
 
 ## Visual C++ 6.0 SP5 LIBCMT.LIB (`--vc6sp5crt`; `[paths] vc6sp5crt`): `C:\Tools\VC6SP5CRT\LIBCMT.LIB`
 
-The server target's CRT (decompanion.toml, target server, `archives = ["{vc6sp5crt}/LIBCMT.LIB"]`).
+The server target's CRT (CMakeLists.txt, the server's link: `${VC6SP5CRT}/LIBCMT.LIB`).
 
     python tools/toolchain/sdk_libs.py --7z C:/Tools/7za/x64/7za.exe --vc6sp5crt C:/Tools/VC6SP5CRT
 
@@ -186,6 +186,6 @@ Outputs:
   null thunk). Used until s28, while dcp took no long-format import libraries.
 * `<out>/lib-long/mss32.lib`: the same library after `LIB /CONVERT` (LINK /LIB /CONVERT): every import member becomes
   a long-format COFF object with @comp.id 4.8447, a 6-byte `.text` COMDAT thunk and `.idata$5/$4/$6`. This is the
-  format of the original's library; decompanion.toml's `lib_dirs` names `{mss}/lib-long` (s29: Rich 4.8447 x53).
+  format of the original's library; CMakeLists.txt's library search path names `${MSS}/lib-long` (s29: Rich 4.8447 x53).
 
 The members carry LINK's time stamps, so the libraries' hashes differ from run to run; the image does not depend on them.

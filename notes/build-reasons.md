@@ -1,0 +1,131 @@
+# Build settings: the evidence for each
+
+The build settings were declared in decompanion.toml until dcp's Phase B (dcp 3d66b22). Since then they live in
+CMakeLists.txt, and dcp reads the build from build-cmake/. These are the declarations' reasons, word for word as they
+stood in decompanion.toml at b36b41f1, with the value each one justified. CMakeLists.txt points here.
+
+## Target exe
+
+### compiler
+
+Value: `cl 12.00.9044`
+
+157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)
+
+### linker
+
+Value: `link 6.00.8447`
+
+157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)
+
+### cflags
+
+Value: `['/O2', '/Gy']`
+
+157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)
+
+### archives
+
+Value: `['{dxsdk7}/lib/dinput.lib', '{dxsdk81}/lib/dxguid.lib', '{dxsdk81}/lib/strmiids.lib', '{toolchain.root}/VC98/Lib/LIBC.LIB']`
+
+no MSVCRT import, single-threaded CRT: LIBC.LIB places 157 members against LIBCMT's 109; {dxsdk7}/lib/dinput.lib is the original's (DirectX 7.0a SDK, archive.org dx7adxf, Microsoft-signed; tools/toolchain/sdk_libs.py --dx7): Rich 19.9049 x3 (its long-format DirectInputCreateA + descriptor + null thunk) and 0.0 x2 (dilib2.obj / dilib1.obj without a comp id, at 0x5dd3e0..0x5de3e0 / ..0x5de450) exactly, VC98's 19.8034 x2 gone; its thunk COMDAT joins LINK's /OPT:ICF array, the survivor fit is refitted for it (notes/vc6-data.md s27, s29); the GUIDs come from the DirectX 8.1 SDK (archive.org dx81sdk_full, Microsoft-signed dx81sdk_full.exe, tools/toolchain/sdk_libs.py), the original's own (Rich 29.9178 dxguid, 28.9178 strmiids): its dxguid.lib reproduces the 9 DirectX GUIDs at 0x5eee50..0x5eeee0, its strmiids.lib the 7 GUIDs at 0x5eeee0..0x5eef50: both link unchanged, LINK places a member's COMDAT data in the member's section order, and strmiids.obj's is the image's when src/mov.c names CLSID_FilterGraph (the same bytes as CLSID_FilgraphManager, whose section comes later; dcp's link note 'data of strmiids.lib': the image's 7 at the image's addresses; DX 6.1's dxguid holds all 391 in one section, VC98's STRMIIDS.LIB another order). The GUID block lands before LIBC as at 0x5eee50; library_order puts dxguid.lib before ddraw.lib (improvement-reports/library-order-thunk-pass.md: the image-derived order is cyclic because LIBC pulls the KERNEL32 RtlUnwind thunk).
+
+### library_order
+
+Value: `['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'ole32.lib', 'winmm.lib', 'ws2_32.lib', 'dinput.lib', 'mss32.lib', 'dxguid.lib', 'ddraw.lib', 'strmiids.lib', 'LIBC.LIB']`
+
+every library of the link, searched in this order (dcp orders unnamed libraries by file name). The import libraries follow the image's import directory: LINK pulls the descriptors in the order it searches the import libraries, and the directory holds kernel32 < user32 < gdi32 < advapi32 < ole32 < winmm < ws2_32 < dinput < mss32 < ddraw. The archives follow the sections: .rdata holds dxguid.lib < strmiids.lib < libc.lib, and .text holds ddraw.lib < libc.lib. The image's Rich header, read backwards as LINK's load order, lists 29.9178 (dxguid.lib) after 25.9210 (ddraw.lib), so the original searched dxguid.lib before ddraw.lib. Nothing else in the image decides that pair: dxguid.lib holds GUID data only, ddraw.lib imports only, and a link with the two swapped changes no byte of the sections (notes/vc6-data.md s29, s30)
+
+### link_time
+
+Value: `0x3f7a867a`
+
+the original's file header TimeDateStamp 0x3f7a867a (2003-10-01 07:47:06 UTC); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+
+### kind
+
+Value: `gui`
+
+the original's optional header Subsystem is 2 (IMAGE_SUBSYSTEM_WINDOWS_GUI) and its entry is LIBC's WinMainCRTStartup, which calls the sources' WinMain; declared so the link line does not depend on LINK picking the subsystem from the entry it finds. Its ImageBase 0x400000 is LINK's default, so no base is declared; it exports nothing, so no exports_def
+
+### resources
+
+Value: `['res/exe.rc']`
+
+the image's .rsrc holds one icon group, GROUP_ICON 101 (ICON 1 32x32 and ICON 2 16x16, 16 colours), language 1031, resource directory time stamp 0; VC6 RC (Common/MSDev98/Bin) and the CVTRES LINK runs rebuild the 1288-byte block byte for byte, with the original's Rich CVTRES entry (tool 6, build 1735)
+
+## Target server
+
+### compiler
+
+Value: `cl 12.00.9044`
+
+the Rich header carries the exe's toolchain: Utc12_2_C 9044 x37 (the game's objects; only MSVC600-SP5PP makes it), Linker600 8447 x1, Utc12_C 8047 x125 (VC6's shipped CRT objects); built 2003-10-01 with the exe (0x3f7a8411); /O2 /Gy as the exe's, which byte-matches every function of it under this install
+
+### linker
+
+Value: `link 6.00.8447`
+
+the Rich header carries the exe's toolchain: Utc12_2_C 9044 x37 (the game's objects; only MSVC600-SP5PP makes it), Linker600 8447 x1, Utc12_C 8047 x125 (VC6's shipped CRT objects); built 2003-10-01 with the exe (0x3f7a8411); /O2 /Gy as the exe's, which byte-matches every function of it under this install
+
+### cflags
+
+Value: `['/O2', '/Gy', '/MT']`
+
+/O2 /Gy as the exe's, which byte-matches every function of it under this install (201 of the DLL's functions byte with them: dcp layout shared); /MT because the image links LIBCMT (TlsAlloc imported, no MSVCRT): without it the objects' /DEFAULTLIB:LIBC pulls LIBC beside LIBCMT and the link fails with LNK2005
+
+### archives
+
+Value: `['{vc6sp5crt}/LIBCMT.LIB']`
+
+the multithreaded static CRT: the image imports TlsAlloc / TlsFree / TlsGetValue / TlsSetValue and no MSVCRT; LIBCMT.LIB places 109 members (32896 bytes) against LIBC's 76. {vc6sp5crt}/LIBCMT.LIB is Visual C++ 6.0 SP5's (vc98\lib\libcmt.lib of VS6sp51.cab in vs6sp5.exe, archive.org item vs6sp5: 136410832 bytes, sha256 10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604, Authenticode Valid, signed by Microsoft Corporation; tools/toolchain/sdk_libs.py --vc6sp5crt): 936402 bytes, sha256 28b9f04962378ec4668072f37d7fd2835cd6cacc17b40cf22002c57bd8e76714, @comp.id 10.8047 x503 / 11.8047 x22 (12.7291 x40, 14.7299 x73), the same 638 members in the same order as the toolchain's. The toolchain's own LIBCMT.LIB is SP6's rebuild (10.9782 x503 / 11.9782 x22), but the image's Rich header carries Utc12_C 8047 x125 and Utc12_CPP 8047 x1 and no 9782: the original was linked with a pre-SP6 LIBCMT, as the exe with SP5's LIBC.LIB (the same cab, the same 8047 build)
+
+### library_order
+
+Value: `['kernel32.lib', 'user32.lib', 'ws2_32.lib', 'winmm.lib', 'LIBCMT.LIB']`
+
+every library of the link: the import libraries in the image's import directory order (kernel32 < user32 < ws2_32 < winmm; the same PSDK 3672 libraries as the exe: Rich Implib710 2179 x7 and 2067 x2), then the CRT archive. The .text chain ws2_32 < libcmt < kernel32 contradicts the import directory; as for the exe, the import directory decides until the link shows otherwise
+
+### link_time
+
+Value: `0x3f7a8411`
+
+the original's file header TimeDateStamp 0x3f7a8411 (2003-10-01 07:36:49 UTC, eleven minutes before the exe's); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+
+### kind
+
+Value: `dll`
+
+the original's file header Characteristics 0x210e carry IMAGE_FILE_DLL, its entry 0x1001a0b0 is LIBCMT's _DllMainCRTStartup: LINK /DLL. Its ImageBase 0x10000000 is LINK's /DLL default, so no base is declared
+
+### exports_def
+
+Value: `src/server.def`
+
+the image's export table: Exit @1 (0x10008cf0) and Init @2 (0x10008cc0), both by name, export directory name server.dll (dcp exports def)
+
+### units
+
+Value: `['src/adler32.c', 'src/srv/udp.c', 'src/srv/compress.c', 'src/crc32.c', 'src/deflate.c', 'src/err.c', 'src/gzio.c', 'src/infblock.c', 'src/infcodes.c', 'src/inffast.c', 'src/inflate.c', 'src/inftrees.c', 'src/infutil.c', 'src/mem.c', 'src/net.c', 'src/trees.c', 'src/unzip.c', 'src/tr.c', 'src/vfs.c', 'src/zutil.c', 'src/server_main.c', 'src/srv/srv_net.c', 'src/srv/amt.c', 'src/srv/ai.c', 'src/srv/ahm.c', 'src/ahm_net.c', 'src/srv/gv.c', 'src/srv/cmfight.c', 'src/srv/cm.c', 'src/srv/grave.c', 'src/srv/gs.c', 'src/srv/hmt.c', 'src/srv/ls.c', 'src/lb.c', 'src/rd.c', 'src/srv/f3gm.c', 'src/srv/f3gmt.c']`
+
+the server's 37 objects (Rich Utc12_2_C 9044 x37) in link order: each unit at its first function in .text (adler32 0x10001000 .. f3gmt 0x10014020); the units without surviving code placed by their data: net (src/net.c whole, all code removed by /OPT:REF) between mem and trees: its literal 'Unknown winsock error %u!!!' 0x10027950 between mem's and trees' .data, its .bss 0x10031234..0x10031258 (the exe's 0x24-byte block) between mem's and vfs's; compress (src/srv/compress.c, zlib 1.1.3's file, its code removed) between udp and crc32: deflateInit's literal '1.1.3' 0x10026034 follows udp's udp_Socket and precedes deflate's my_version pointer to it (0x1002603c), so an object between udp and deflate defined it first, and compress sorts there by name; gs between gv and rd by .bss (ai_NextCrimeId 0x10031ff8 right after gv's .bss block, before rd's veg_NextId 0x10031ffc), after grave as in the exe (grave < gs; cmfight, cm, grave hold no .bss, nothing else orders it). The server's net_Error copy at 0x1000a3c0 is srv_net's srv_NetError (follows server_main in .text; net.obj defines net_Error). unzip is src/unzip.c whole: the image holds unz_copyright (0x10024300) and unzOpen's 'rb' (0x100279a8 between trees' and vfs's .data). .bss is each object's block in this order (vfs_Root / vfs_EntryPool, gv's 0xd50 bytes, an unread 0x30 after server_main, f3gm's unread 0x1c), then LIBCMT's, then the commons in reverse link order (f3gmt .. amt, server_main up to 0x11760c78 with ai_EventId, mem, err). Mixed by ratio of server functions to the file's: where the server uses little of a file, its unit is a trimmed copy src/srv/<unit>.c holding only the server's functions and data and what they need, in the file's order, with server addresses (udp 1/4, amt 11/64 with its named constants amt_TabA .. amt_Pay (.rdata 0x10024368, no reader), ai 1/55, ahm 1/31, gv 1/20, cmfight 2/103, cm 70/240, grave 19/50, hmt 1/30, ls 9/48, f3gm 5/63, f3gmt 65/207, gs data only); where it uses most of a file, the game's file compiled with DCP_TARGET_server keeps what the server lacks under #ifndef DCP_TARGET_server (err 9/10 with err_Log compiled for net.obj and removed by /OPT:REF, tr 5/8, ahm_net 8/15, rd 5/11, mem 7/11 with mem_IsValid out (its pool functions compiled for vfs.c and removed)); zlib's other files with gzio (8/14: gz_open / gzopen / gzwrite / gzseek .. compiled and removed by /OPT:REF), net (0/8), unzip (3/18), vfs (3/33, but for vfs_RealFileSize: the Rich header's AliasObj60 x6 = strnicmp (rd) + stricmp / strupr / mkdir / getcwd (vfs's code) + one, strlwr (vfs_LowerCase); vfs.c whole also gives Import0 125 of the image's 127 against 115 with the trimmed copy, and its .bss vfs_Root / vfs_EntryPool sit in the image), server_main and lb whole; srv_net is a server object of its own (name ours); server_main's plain .data opens with the readerless srv_TalkText 'This is Gilde talking, can you hear me?' (0x10027ab0, the block 8-aligned by its path buffers). dcp's L3 still reports net's literal against srv_net's code (bug report l3-literal-slot-apart-from-code): it does not see net.obj, which has no code, as the literal's first definer
+
+## Toolchain
+
+### root
+
+Value: `{msvc6}`
+
+157 game objects carry C2 9044 (only MSVC600-SP5PP makes it), linker 8447 x53; rea byte-matched zlib 1.1.3 and 2664 functions with /O2 /Gy under this install (SP6 c2 9782 does not match)
+
+### include_dirs
+
+Value: `['{dxsdk6}/include']`
+
+the game includes ddraw.h / dinput.h of the DirectX 6.1 SDK (rea config/build.toml dxsdk_root; dinput.lib tables at 0x5dd3e0 byte-equal its lib)
+
+### lib_dirs
+
+Value: `['{psdk}/Lib', '{dxsdk81}/lib', '{mss}/lib-long']`
+
+the import libraries are the original's, found by name: {psdk}/Lib = the Platform SDK 5.2.3672.1 (Aug 2002, download.microsoft.com, Microsoft-signed cabs) x86 libs kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32: the image's 178 imports of these 7 DLLs carry exactly the libraries' hints (WS2_32: ordinals), and they carry the original's Rich entries exactly (LIB 7.10.2179 x13, user32 alone 7.10.2067 x2; the Feb 2003 PSDK 3790.0 and Nov 2002 3718.1 are all 2179 and miss 43 kernel32/user32 hints by 1..3); {dxsdk81}/lib = the DirectX 8.1 SDK's ddraw.lib (short, LIB 7.00.9210 x2 as the original, hints 7 / 11). They replace VC98's import libraries (19.8034 x17) and the hint-patched copies; LIB lists them first, so LIBC's /DEFAULTLIB:kernel32.lib opens the same file. tools/toolchain/sdk_libs.py fetches and checks them (README.md beside it: sources and sha256); {mss}/lib = mss32.lib built again from the game's own Mss32.dll (Miles 6.1c, 351 exports; tools/toolchain/mss_lib.py: a stub DLL with the same export table linked by VC6 LINK /IMPLIB, so the hints are the DLL's = the image's 31): the 20 AIL_ imports of the functions /OPT:REF removed (the import address table's order, notes/vc6-data.md s28) are not in the image, so a library made from the image's import directory cannot resolve them; {mss}/lib-long is that library after VC6 `LIB /CONVERT` (long-format members, @comp.id 4.8447): the original's format, Rich 4.8447 x53 and 1.0 x191 exactly with it (s29), the IAT stays 212/212 (LINK sorts .idata$5 by member name in either format); not import_defs: VC6 LIB /DEF writes short members only (1.0, no 4.8447), and for a decorated export it cannot make the symbol _AIL_x@4 importing _AIL_x@4 (an entry _AIL_x@4 gives the symbol __AIL_x@4, AIL_x@4 imports AIL_x@4: dcp libs def's draft resolves none of the 31, s30); the stub DLL's LINK /IMPLIB (name type NAME) and LIB /CONVERT are VC6's way to the original's library

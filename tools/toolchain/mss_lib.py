@@ -16,7 +16,7 @@ made again from the game's own Mss32.dll (6.1c) the way such a library is made:
    the member name stays `mss32.dll`.
 
 It writes both: {out}/lib/mss32.lib after step 1 (short members) and {out}/lib-long/mss32.lib after step 2 (the
-original's format; the one decompanion.toml's lib_dirs names since s29). The order of the import address table is the same with either (LINK sorts the .idata$5
+original's format; the one the build's library search path names since s29, CMakeLists.txt). The order of the import address table is the same with either (LINK sorts the .idata$5
 contributions by member name, tools/iat/iatsim.py); the long members add their thunk COMDATs to the /OPT:ICF array
 and the Rich count 4.8447.
 

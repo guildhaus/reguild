@@ -129,21 +129,20 @@ def lib_members(path, cache={}):
 
 
 def build_array(linkdir=LINKDIR):
-    """The candidate array of the last link: the objects of link.rsp, then the members link.log loaded."""
+    """The candidate array of the last link: the objects of dcp's replay (link.cmd), then the members link.log
+    loaded."""
     A = []
-    for l in open(os.path.join(linkdir, 'link.rsp')):
-        l = l.strip()
-        if l.endswith('.obj'):
-            for c in code_comdats(open(os.path.join(ROOT, l), 'rb').read()):
-                c['obj'] = os.path.basename(l)
-                c['game'] = True
-                A.append(c)
+    for l in link_objects(linkdir):
+        for c in code_comdats(open(l, 'rb').read()):
+            c['obj'] = os.path.basename(l)
+            c['game'] = True
+            A.append(c)
     cur = found = None
     used = set()
     for l in link_pass(linkdir):
         m = re.match(r'\s*Searching (.+):\s*$', l)
         if m:
-            cur = m.group(1).strip()
+            cur = link_lib(linkdir, m.group(1).strip())
             continue
         m = re.match(r'\s*Found (\S+)', l)
         if m:
@@ -264,10 +263,22 @@ def label(c, units):
     return c['name'] + ('@' + units.get(c['obj'], c['obj']) if c['static'] else '')
 
 
+def link_objects(linkdir):
+    """the objects of the link in linkdir (dcp's link.cmd: its working directory, then the command line), absolute"""
+    cwd, line = open(os.path.join(linkdir, 'link.cmd'), encoding='utf-8').read().splitlines()[:2]
+    return [os.path.normpath(os.path.join(cwd, w)) for w in line.split() if w.lower().endswith('.obj')]
+
+
+def link_lib(linkdir, path):
+    """a library path of link.log (`Searching X:`, relative to the link's working directory) made absolute"""
+    cwd = open(os.path.join(linkdir, 'link.cmd'), encoding='utf-8').readline().strip()
+    return os.path.normpath(os.path.join(cwd, path))
+
+
 def unit_names(linkdir, name):
-    """{object file: unit} from the target's units (decompanion.toml, link.rsp order); {} without a units list"""
-    units = target.table(name).get('units', [])
-    objs = [os.path.basename(l.strip()) for l in open(os.path.join(linkdir, 'link.rsp')) if l.strip().endswith('.obj')]
+    """{object file: unit} from the target's units (the build's link order); {} if they differ"""
+    units = target.units(name)
+    objs = [os.path.basename(l) for l in link_objects(linkdir)]
     return dict(zip(objs, [os.path.splitext(os.path.basename(u))[0] for u in units])) if len(units) == len(objs) else {}
 
 

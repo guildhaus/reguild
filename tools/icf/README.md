@@ -8,7 +8,7 @@ function can move a survivor. notes/vc6-data.md ("Whole-exe: ICF survivors (s18)
 
 | file | what |
 |---|---|
-| `icfsim.py` | the model: the array from build/link/<target>/link.rsp + link.log, the groups, each predicted survivor against the wanted one (`same` / `differs` / `new`); `--dump FILE` writes the array for icfs.c, `--save FILE` a reference of the groups and survivors |
+| `icfsim.py` | the model: the array from build/link/<target>/link.cmd (dcp's replay of the build's link) + link.log, the groups, each predicted survivor against the wanted one (`same` / `differs` / `new`); `--dump FILE` writes the array for icfs.c, `--save FILE` a reference of the groups and survivors |
 | `server_survivors.json` | the server image's survivors, the reference `icfsim.py --target server` compares with: `icfsim.py --target server --save tools/icf/server_survivors.json` at commit 75c84a92, group 2 (cm's 38 `return 0` handlers) corrected later from `_cm_ExUpdateSmoke` to `_cm_ExDecisionValue`: the ledger has cm_ExDecisionValue at 0x1000e7e0, and the image's 16-byte `xor eax,eax; ret` lies there, after cm_ExApplication and cm_ExOfficeMessage (a link with ExUpdateSmoke surviving puts it before them: 0x46 .text bytes and 135 cm_Handlers pointers differ). The exe's wanted survivors come from ledger/grades.tsv (the folded copies have no address) |
 | `icfs.c` | the same sort in C for searches over a dumped array: `base`, `rand`, `ins1` (one inserted COMDAT), `ins2` (two), `mod2` / `modk` / `scan1` (other keys of named functions), `anneal` (simulated annealing over the keys and places of named removed functions, a DIR32 pool's sum kept); modes in its head comment |
 | `build.py` | builds icfs.c with the toolchain's VC6 CL into build/icf/icfs.exe |

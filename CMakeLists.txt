@@ -3,9 +3,11 @@
 #   cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake
 #   cmake --build build-cmake
 #
-# Each declaration here is a declaration of decompanion.toml. Its reason stays there: compiler/linker, cflags,
-# archives, library_order, link_time, kind, exports_def, resources, units. The external directories are
-# decompanion.toml's [paths]. Each machine gives its own with -D (or a CMakeUserPresets.json).
+# This file is the build: dcp reads it from build-cmake/ (decompanion.toml [build]) and declares none of it. The
+# evidence for each setting (compiler/linker, cflags, archives, library_order, link_time, kind, exports_def,
+# resources, units, include and library dirs) is in notes/build-reasons.md, word for word as decompanion.toml held it
+# up to b36b41f1: change a setting here, change its reason there. The external directories mirror decompanion.toml's
+# [paths]; each machine gives its own with -D (or a CMakeUserPresets.json).
 cmake_minimum_required(VERSION 3.25)
 project(gildegold C)
 
@@ -31,9 +33,9 @@ option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log dcp reads: members loaded, ICF g
 
 find_program(PYTHON NAMES python3 python REQUIRED)
 
-# [toolchain] include_dirs, then VC98/Include: INCLUDE, after the units' /Iinclude
+# include_dirs (notes/build-reasons.md, Toolchain), then VC98/Include: INCLUDE, after the units' /Iinclude
 set(VC6_SYSTEM_INCLUDE "${DXSDK6}/include" "${VC6_ROOT}/VC98/Include")
-# [toolchain] lib_dirs, then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
+# lib_dirs (notes/build-reasons.md, Toolchain: the original's import libraries by name), then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
 set(VC6_LIBPATH "${PSDK}/Lib" "${DXSDK81}/lib" "${MSS}/lib-long" "${VC6_ROOT}/VC98/Lib")
 
 # --- the compiler launcher: cwd = the source dir, paths relative (VC6 spells __FILE__ as the command line does)
@@ -65,8 +67,8 @@ foreach(d IN LISTS VC6_LIBPATH)
 endforeach()
 
 # =================================================================================================== GildeGold.exe
-# [target exe]: the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
-# The object order is the link order dcp derived from the image's addresses (decompanion.toml declares no units for
+# The exe (reasons: notes/build-reasons.md, Target exe): the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
+# The object order is the link order dcp derived from the image's addresses (no units were declared for
 # the exe; this list is build/link/exe/link.rsp's, mapped to its units).
 set(EXE_SHA256 d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074)
 set(EXE_UNITS
@@ -139,8 +141,8 @@ target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
   "${VC6_ROOT}/VC98/Lib/LIBC.LIB")
 
 # ====================================================================================================== server.dll
-# [target server]: cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
-# units = the declared object order.
+# The server (reasons: notes/build-reasons.md, Target server; the units order's evidence is there): cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
+# units = the object order.
 set(SERVER_UNITS
   src/adler32.c src/srv/udp.c src/srv/compress.c src/crc32.c src/deflate.c src/err.c src/gzio.c src/infblock.c
   src/infcodes.c src/inffast.c src/inflate.c src/inftrees.c src/infutil.c src/mem.c src/net.c src/trees.c src/unzip.c
