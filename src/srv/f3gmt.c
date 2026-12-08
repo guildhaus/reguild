@@ -2456,6 +2456,28 @@ int gm_SumSlotAmounts(void *list, unsigned char p) {
 }
 
 
+/* removed by /OPT:REF (no server code calls it): src/f3gmt.c's gm_ObjectValue (the exe's 0x5086b0), the value of
+   the goods n: the two base values of the building type that makes it (gm_GoodBld; the bytes +0x233 / +0x234 of its
+   type record) times 896 / 720, times its production time per unit of a run (workTime / batch). The image's f3gmt
+   pool holds 1/720 (double, 0x10024fc0) and 896.0f (0x10024fc8) right after gm_CreateCharacter's 900.0 and before
+   gm_ItemPrice's 0.06875f / 2.2f, where gm_ItemPrice alone would emit them after its own: the exe's function between
+   the two, gm_ObjectValue, emits exactly 1/720 and 896.0f (the next one, gm_JobWage, needs 0.25 (double), which the
+   image lacks) */
+
+float gm_ObjectValue(int n) {
+  float f;
+  int i;
+  unsigned char *t;
+
+  f = 0.0f;
+  i = 0;
+  t = (unsigned char *)ai_BTypesPtr + gm_GoodBld[n] * 0x24d + 0x233;
+  for (; i < 2; i++)
+    f += t[i] * 896.0f * 0.0013888888888888887;
+  return f * (&ai_Goods[n])->workTime / (&ai_Goods[n])->batch;
+}
+
+
 /* server:0x10017d80, the price of n pieces of the goods item: cached in the prototype (price, the price / 32 of 100 pieces;
    x 1.5 for the class 3). Else computed and cached: the base value (4.0 without a building type that makes it, else
    the two values of its type record +0x233, as gm_ObjectValue) times half its production time per unit
