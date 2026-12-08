@@ -4,5 +4,5 @@
 ; ordinal, NONAME an export by ordinal only, DATA a datum.
 LIBRARY server
 EXPORTS
-    Exit @1 ; 0x10008cf0, no source yet
-    Init @2 ; 0x10008cc0, no source yet
+    Exit @1 ; 0x10008cf0, src/server_main.c
+    Init @2 ; 0x10008cc0, src/server_main.c

@@ -1,0 +1,55 @@
+/* server_main.c -- server.dll's own code (original file name unknown): DllMain, the exports Init / Exit, the
+   server thread and its connections. Every address is server.dll's (server:0x...); GildeGold.exe has none of
+   it. Names are ours, the srv_ prefix after the tag "srv_LoadBuf". */
+#ifndef SERVER_MAIN_H
+#define SERVER_MAIN_H
+
+#include "cm_types.h" /* G17MSG, CMLOBBYPLAYER */
+#include "ls_types.h" /* NETHDR */
+
+/* flags of a connection (SRVCLIENT.flags) */
+#define SRV_USED 0x1     /* the slot holds a connection */
+#define SRV_HELLO 0x2    /* waits for the hello (message 3) */
+#define SRV_SENDGAME 0x4 /* the save game goes to it (messages 8 / 9) */
+#define SRV_LOADER 0x8   /* the host: it uploads the save game (messages 8 / 9) */
+#define SRV_LOADING 0x10 /* loads the game; the server waits until it sends a message */
+#define SRV_LOBBY_READY 0x20 /* reasoned guess: the lobby says it is ready to start the clock */
+#define SRV_SYNC 0x40        /* sent the sync (message 0x20 kind 0xe), SRVCLIENT.sync holds it */
+#define SRV_RXDONE 0x80      /* SRVCLIENT.rx holds a whole message */
+#define SRV_TXFREE 0x100     /* SRVCLIENT.tx is sent: the next one can go */
+#define SRV_LOBBY 0x200      /* in the lobby (message 0x5f) */
+#define SRV_HOST 0x400       /* the first connection */
+#define SRV_JOINED 0x800     /* reasoned guess: in the lobby and done with it (set by the lobby command) */
+#define SRV_CLOSING 0x1000   /* reasoned guess: to be closed by the waiting loop */
+#define SRV_NEW 0x2000       /* set when it connects; no reader seen in this unit */
+#define SRV_GAME 0x4000      /* the game started */
+
+typedef struct SRVCLIENT { /* 0x264264 bytes, a connection of the server (srv_Clients) */
+  unsigned int flags;    /* 0x00, SRV_* */
+  int id;                /* 0x04, srv_NextId when it connected */
+  int pad08[3];          /* 0x08 */
+  unsigned int s;        /* 0x14, its SOCKET, ~0 when closed */
+  G17MSG rx;             /* 0x18, the message being received */
+  G17MSG tx;             /* 0xb1, the message being sent */
+  unsigned short rxlen;  /* 0x14a, bytes of rx received */
+  unsigned short txlen;  /* 0x14c, bytes of tx sent */
+  unsigned short u14e;   /* 0x14e, 0x19 when it connects; no reader seen */
+  unsigned long timeout; /* 0x150, GetTickCount() after which a silent connection is closed */
+  G17MSG rxPool[0x2000]; /* 0x154, the receive records */
+  G17MSG txPool[0x2000]; /* 0x132154, the send records */
+  G17MSG sync;           /* 0x264154, its last sync message (0x20 kind 0xe) */
+  G17MSG *rxq;           /* 0x2641f0, the received messages */
+  G17MSG *txq;           /* 0x2641f4, the messages to send */
+  G17MSG *rxFree;        /* 0x2641f8, the free receive records */
+  G17MSG *txFree;        /* 0x2641fc, the free send records */
+  int pad264200[3];      /* 0x264200 */
+  CMLOBBYPLAYER player;  /* 0x26420c, its lobby record */
+} SRVCLIENT;
+typedef char srv_AssertSRVCLIENT[sizeof(SRVCLIENT) == 0x264264 ? 1 : -1];
+
+extern SRVCLIENT srv_Clients[8]; /* server:0x101db6e0 */
+extern SRVCLIENT srv_Refused;    /* server:0x114fca00, a connection beyond the eight, refused */
+extern unsigned int srv_Listen;  /* server:0x101db6cc, the listening SOCKET */
+extern int srv_Quit;             /* server:0x10031270, 1: Exit asks the thread to end, it sets 0 when it has */
+
+#endif

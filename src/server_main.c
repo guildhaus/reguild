@@ -1,0 +1,851 @@
+/* server_main.c -- original file name unknown.
+   server.dll's own code: DllMain, the exports Init (starts the server thread) and Exit (ends it), the thread that
+   announces the game by UDP, accepts up to eight TCP connections, passes the host's save game to the others and
+   then runs the game clock and relays the clients' messages (cm.c's records G17MSG, its handlers cm_Handlers).
+   Extent in server.dll: 0x10008cb0..0x1000a3c0; GildeGold.exe has none of it.
+   Functions are kept in their original order. Names are ours (srv_ after the tag "srv_LoadBuf").
+   boundaries in decl/text.dcl */
+#include <stdio.h>
+#include <string.h>
+#include <process.h>
+#include <winsock2.h>
+#include "err.h"
+#include "mem.h"
+#include "net.h"
+#include "cm.h"
+#include "ls.h"
+#include "f3gm.h"
+#include "ai.h" /* gm_SetTime */
+#include "amt.h"
+#include "server_main.h"
+
+void srv_Main(void *arg);
+void srv_Start(void);
+unsigned int srv_Open(int port);
+void srv_Shutdown(void);
+int srv_Accept(void);
+int srv_Close(SRVCLIENT *c);
+int srv_RecvPacket(SRVCLIENT *c);
+int srv_SendPacket(SRVCLIENT *c);
+int srv_Receive(void);
+int srv_Send(void);
+int srv_PushRecv(SRVCLIENT *c, G17MSG *src);
+int srv_PushSend(SRVCLIENT *c, G17MSG *src);
+void srv_FreeSent(SRVCLIENT *c, G17MSG *m);
+int srv_Exec(void);
+
+/* outside this unit, in server.dll only */
+void udp_Announce(unsigned short port, NETHDR *hdr); /* server:0x10001130, broadcasts hdr (0x6a bytes) by UDP */
+int lb_ExLobbyServerCommand(SRVCLIENT *c, G17MSG *m); /* server:0x10013880, the lobby message 0x5f of c ("lb_ExLobbyServerCommand") */
+
+extern char srv_IniPath[0x104];  /* server:0x101db580 */
+extern char srv_GamePath[0x104]; /* server:0x10027ad8 */
+extern int srv_MaxPlayers;       /* server:0x11760c64 */
+extern int srv_Port;             /* server:0x11760c68 */
+extern int srv_Ready;            /* server:0x11760c70 */
+extern unsigned long srv_Thread; /* server:0x11760c74 */
+extern int srv_NextId;           /* server:0x1003126c */
+extern unsigned int srv_SendPos[8]; /* server:0x101db6a8 */
+extern unsigned long srv_NextTick;  /* server:0x101db6d0 */
+
+/* server:0x10008cb0, the DLL entry (LIBCMT's _DllMainCRTStartup calls it): nothing to do */
+
+BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) { return TRUE; }
+
+/* server:0x10008cc0, export Init: starts the server thread srv_Main on the network game record hdr; 1: started */
+
+int Init(NETHDR *hdr) {
+  srv_Thread = _beginthread(srv_Main, 0, hdr);
+  return srv_Thread != (unsigned long)-1;
+}
+
+/* server:0x10008cf0, export Exit: asks the server thread to end and waits until it has */
+
+void Exit(void) {
+  if (srv_Thread != 0) {
+    srv_Quit = 1;
+    do
+      Sleep(10);
+    while (srv_Quit != 0);
+  }
+}
+
+/* server:0x10008d20, the server thread: reads the port from game.ini, starts the game data and the listening socket,
+   announces the game every 3 s until all players are connected and joined, has the host upload the save game and
+   passes it on, then runs the game clock (a minute per cm_SpeedTick) and relays the messages until Exit */
+
+void srv_Main(void *arg) {
+  NETHDR *game;
+  NETHDR hdr;
+  G17MSG m;
+  G17MSG m2;
+  char buf[0x40];
+  int n;
+  int i;
+  int j;
+  int done;
+  int wait;
+  int first;
+  SRVCLIENT *c;
+  unsigned int count;
+  unsigned long last;
+  unsigned long now;
+
+  last = 0;
+  n = 0;
+  GetModuleFileNameA(0, srv_IniPath, 0x104);
+  strcpy(strrchr(srv_IniPath, '\\'), "\\game.ini");
+  srv_Port = GetPrivateProfileIntA("Config", "Port", 0x1d6b, srv_IniPath);
+  srv_MaxPlayers = 2;
+  GetPrivateProfileStringA("General", "GamePath", "\\project\\diegildeaddon\\game\\", srv_GamePath, 0x104,
+                           srv_IniPath);
+  game = arg;
+  hdr = *game;
+  if (hdr.b == 1) {
+    hdr.joined = 0;
+    srv_MaxPlayers = hdr.players;
+  } else if (hdr.b == 4) {
+    hdr.joined = 0;
+    srv_MaxPlayers = hdr.players;
+  }
+  srv_Start();
+  sprintf(buf, "Waiting for %li Connection(s)\n", srv_MaxPlayers);
+  srand(timeGetTime());
+  done = 0;
+  do {
+    if (srv_Quit != 0)
+      break;
+    count = 0;
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags != 0)
+        count++;
+    srv_Accept();
+    if (count == (unsigned int)srv_MaxPlayers) {
+      done = 1;
+      for (i = 0; i < 8; i++)
+        if (srv_Clients[i].flags != 0 && (srv_Clients[i].flags & SRV_JOINED) == 0) {
+          done = 0;
+          break;
+        }
+    }
+    if (timeGetTime() - last > 3000 || done) {
+      hdr.joined = (unsigned char)count;
+      udp_Announce(12345, &hdr);
+      last = timeGetTime();
+    }
+    if (srv_Receive() == -1 || srv_Send() == -1)
+      goto fail;
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags & SRV_CLOSING) {
+        if (srv_Clients[i].flags & SRV_HOST)
+          goto fail;
+        srv_Close(&srv_Clients[i]);
+      }
+    Sleep(15);
+  } while (!done);
+  for (i = 0; i < 8; i++)
+    if (srv_Clients[i].flags & SRV_USED)
+      srv_Clients[i].flags = (srv_Clients[i].flags & ~SRV_LOBBY) | SRV_GAME | SRV_SENDGAME;
+  for (i = 0; i < 8; i++)
+    if (srv_Clients[i].flags & SRV_HOST) {
+      srv_Clients[i].flags |= SRV_LOADER;
+      goto found;
+    }
+  srv_Shutdown();
+found:
+  Sleep(2000);
+  j = 0;
+  for (i = 0; i < 8; i++) {
+    if (srv_Clients[i].flags != 0) {
+      m.type = 4;
+      m.sender = 0xff;
+      m.idx = -1;
+      m.next7 = 0;
+      m.data[0] = (srv_Clients[i].flags & SRV_LOADER) ? 9 : 2;
+      if (srv_PushSend(&srv_Clients[i], &m) == -1)
+        goto fail;
+      m.type = 0x20;
+      m.sender = 0xff;
+      m.idx = -1;
+      m.next7 = 0;
+      m.sys.kind = 7;
+      m.sys.arg[0] = j++;
+      if (srv_PushSend(&srv_Clients[i], &m) == -1)
+        goto fail;
+    }
+  }
+  do {
+    if (srv_Quit != 0)
+      break;
+    done = 1;
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags & SRV_LOADER) {
+        done = 0;
+        break;
+      }
+    if (srv_Receive() == -1 || srv_Send() == -1)
+      goto fail;
+    if (n++ % 16 == 0)
+      Sleep(15);
+  } while (!done);
+  ls_ReceiveGame();
+  n = 0;
+  if ((ls_LoadedHeader.flags & 4) == 0) {
+    do {
+      done = 1;
+      for (i = 0; i < 8; i++) {
+        c = &srv_Clients[i];
+        if (c->flags & SRV_SENDGAME) {
+          m.next7 = 0;
+          m.idx = -1;
+          m.sender = 0xff;
+          if (srv_SendPos[i] == (unsigned int)-1) {
+            m.type = 8;
+            m.load.size = cm_dwLoadSize;
+            if (srv_PushSend(c, &m) == -1)
+              goto fail;
+            srv_SendPos[i] = 0;
+          } else {
+            m.type = 9;
+            memcpy(m.data, cm_LoadBuf + srv_SendPos[i], 0x80);
+            if (srv_PushSend(c, &m) != -1)
+              srv_SendPos[i] += 0x80;
+            if (srv_SendPos[i] >= cm_dwLoadSize)
+              c->flags &= ~SRV_SENDGAME;
+          }
+          done = 0;
+        }
+      }
+      if (srv_Receive() == -1 || srv_Send() == -1)
+        goto fail;
+      if (n++ % 16 == 0)
+        Sleep(15);
+    } while (!done);
+  } else {
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags & SRV_SENDGAME)
+        srv_Clients[i].flags &= ~SRV_SENDGAME;
+  }
+  mem_Free(cm_LoadBuf);
+  cm_LoadBuf = 0;
+  cm_dwLoadSize = 0;
+  if ((ls_LoadedHeader.flags & 4) == 0) {
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags & SRV_USED)
+        srv_Clients[i].flags |= SRV_LOADING;
+    do {
+      done = 1;
+      for (i = 0; done && i < 8; i++)
+        if (srv_Clients[i].flags & SRV_LOADING)
+          done = 0;
+      if (srv_Receive() == -1 || srv_Send() == -1)
+        goto fail;
+      if (n++ % 16 == 0)
+        Sleep(15);
+    } while (!done);
+  }
+  for (i = 0; i < 8; i++)
+    if (srv_Clients[i].flags & SRV_USED) {
+      m2.type = 4;
+      m2.sender = 0xff;
+      m2.idx = -1;
+      m2.next7 = 0;
+      m2.data[0] = 4;
+      if (srv_PushSend(&srv_Clients[i], &m2) == -1)
+        goto fail;
+    }
+  while (srv_Quit == 0) {
+    Sleep(15);
+    now = GetTickCount();
+    wait = 0;
+    for (i = 0; i < 8; i++)
+      if (srv_Clients[i].flags != 0 && (srv_Clients[i].flags & SRV_SYNC)) {
+        wait = 1;
+        break;
+      }
+    if (wait) {
+      wait = 0;
+      for (i = 0; i < 8; i++)
+        if (srv_Clients[i].flags != 0 && (srv_Clients[i].flags & SRV_SYNC) == 0) {
+          wait = 1;
+          break;
+        }
+    }
+    if (!wait)
+      for (i = 0; i < 8; i++)
+        if (srv_Clients[i].flags != 0 && (srv_Clients[i].flags & SRV_SYNC)) {
+          srv_Clients[i].flags &= ~SRV_SYNC;
+          if (srv_PushSend(&srv_Clients[i], &srv_Clients[i].sync) == -1)
+            goto fail;
+        }
+    if (srv_Ready == 0) {
+      if (wait == 0) {
+        srv_Ready = 1;
+        for (i = 0; i < 8; i++)
+          if (srv_Clients[i].flags != 0 && (srv_Clients[i].flags & SRV_LOBBY_READY) == 0)
+            srv_Ready = 0;
+        if (srv_Ready != 0) {
+          for (i = 0; i < 8; i++)
+            if (srv_Clients[i].flags != 0)
+              srv_Clients[i].flags &= ~SRV_LOBBY_READY;
+          srv_NextTick = now;
+          goto tick;
+        }
+      }
+    } else if (wait == 0 && srv_NextTick <= now) {
+    tick:
+      gm_AddTime(&ai_Time_rec, 0, 1, 0);
+      for (i = 0; i < 8; i++)
+        if (srv_Clients[i].flags != 0) {
+          m.type = 0x1e;
+          m.sender = 0xff;
+          m.idx = -1;
+          m.next7 = 0;
+          m.time = ai_Time_rec;
+          if (srv_PushSend(&srv_Clients[i], &m) == -1)
+            goto fail;
+        }
+      if (ai_Time_rec.hour >= 0x17) {
+        first = 1;
+        for (i = 0; i < 8; i++)
+          if (srv_Clients[i].flags != 0) {
+            m2.type = 0x20;
+            m2.sender = 0xff;
+            m2.idx = -1;
+            m2.next7 = 0;
+            m2.sys.kind = 2;
+            if (first) {
+              m2.sys.arg[0] = 1;
+              first = 0;
+            } else
+              m2.sys.arg[0] = 0;
+            if (srv_PushSend(&srv_Clients[i], &m2) == -1)
+              goto fail;
+            srv_Ready = 0;
+          }
+        ai_Time_rec.year++;
+        gm_SetTime(&ai_Time_rec, 6, 0, 0);
+      }
+      srv_NextTick += cm_SpeedTick;
+    }
+    if (srv_Receive() == -1 || srv_Send() == -1 || srv_Exec() == -1)
+      goto fail;
+  }
+  srv_Quit = 0;
+  return;
+fail:
+  srv_Shutdown();
+}
+
+/* server:0x10009590, starts the server: the thread's priority, the error handler (srv_Shutdown on a crash), the
+   memory, the game tables from srv_GamePath\data\, the characters and offices, and the listening socket on srv_Port */
+
+void srv_Start(void) {
+  char path[0x104];
+  char buf[0x400];
+  HANDLE h;
+
+  h = GetCurrentThread();
+  SetThreadPriority(h, 2);
+  err_Init(srv_Shutdown, 0, 0, 3);
+  mem_Init(0x7fa6);
+  strcpy(path, srv_GamePath);
+  strcat(path, "data\\");
+  if (gm_LoadTables(path) < 0) {
+    sprintf(buf, "Could not open gamefiles path:%s", path);
+    return;
+  }
+  gm_ResetCharacters();
+  amt_InitTable();
+  srv_Listen = srv_Open(srv_Port);
+  if (srv_Listen != (unsigned int)-1)
+    srv_Ready = 0;
+}
+
+/* server:0x10009660, empties the eight connections and opens the non-blocking listening TCP socket on port; the
+   SOCKET, -1 on failure */
+
+unsigned int srv_Open(int port) {
+  int opt;
+  struct sockaddr_in addr;
+  WSADATA wsa;
+  unsigned int s;
+  int i;
+
+  for (i = 0; i < 8; i++) {
+    srv_Clients[i].flags = 0;
+    srv_Clients[i].s = (unsigned int)-1;
+  }
+  WSAStartup(0x101, &wsa);
+  s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+  if (s == (unsigned int)-1)
+    goto cleanup;
+  opt = 1;
+  if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&opt, 4) == -1)
+    goto close;
+  opt = 1;
+  if (setsockopt(s, SOL_SOCKET, SO_DONTLINGER, (char *)&opt, 4) == -1)
+    goto close;
+  opt = 0x20000;
+  if (setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, 4) == -1)
+    goto close;
+  opt = 0x20000;
+  if (setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, 4) == -1)
+    goto close;
+  opt = 1;
+  if (ioctlsocket(s, FIONBIO, (unsigned long *)&opt) == -1)
+    goto close;
+  addr.sin_family = AF_INET;
+  addr.sin_addr.s_addr = 0;
+  addr.sin_port = htons((unsigned short)port);
+  if (bind(s, (struct sockaddr *)&addr, sizeof(addr)) == -1)
+    goto close;
+  if (listen(s, 5) == -1)
+    goto close;
+  return s;
+close:
+  shutdown(s, 2);
+  closesocket(s);
+cleanup:
+  WSACleanup();
+  return (unsigned int)-1;
+}
+
+/* server:0x100097d0, closes the connections and the listening socket and frees the game (the thread's end on an
+   error, err_Init's callback) */
+
+void srv_Shutdown(void) {
+  int i;
+
+  for (i = 0; i < 8; i++)
+    if (srv_Clients[i].flags != 0) {
+      shutdown(srv_Clients[i].s, 2);
+      closesocket(srv_Clients[i].s);
+    }
+  shutdown(srv_Listen, 2);
+  closesocket(srv_Listen);
+  WSACleanup();
+  gm_ResetCharacters();
+  gm_ClearBuildings();
+  gm_ClearObjects();
+  gm_Free();
+  mem_Exit();
+  err_Exit();
+}
+
+/* server:0x10009840, accepts a waiting connection into the first free slot (the first slot is the host), else into
+   srv_Refused; its SOCKET, -1: none */
+
+int srv_Accept(void) {
+  int opt;
+  int len;
+  struct sockaddr_in addr;
+  char buf[0x100];
+  SRVCLIENT *c;
+  unsigned int s;
+  int i, j;
+
+  if (srv_Listen == (unsigned int)-1)
+    return -1;
+  c = 0;
+  for (i = 0; i < 8; i++)
+    if (srv_Clients[i].flags == 0) {
+      c = &srv_Clients[i];
+      break;
+    }
+  if (c == 0 && srv_Refused.flags == 0)
+    c = &srv_Refused;
+  if (c == 0)
+    return -1;
+  len = sizeof(addr);
+  s = accept(srv_Listen, (struct sockaddr *)&addr, &len);
+  if (s == (unsigned int)-1)
+    return -1;
+  opt = 0x10000;
+  setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, 4);
+  opt = 0x10000;
+  setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, 4);
+  c->flags = SRV_NEW | SRV_TXFREE | SRV_HELLO | SRV_USED;
+  c->id = ++srv_NextId;
+  memset(&c->player, 0, sizeof(c->player));
+  c->player.id = c->id;
+  if (i == 0)
+    c->flags |= SRV_HOST;
+  c->s = s;
+  c->rxlen = 0;
+  c->txlen = 0;
+  c->u14e = 0x19;
+  c->timeout = GetTickCount() + 300000;
+  for (j = 0; j < 0x2000; j++) {
+    c->rxPool[j].type = 0;
+    c->txPool[j].type = 0;
+    if (j == 0) {
+      c->rxPool[j].prev = 0;
+      c->txPool[j].prev = 0;
+    } else {
+      c->rxPool[j].prev = &c->rxPool[j - 1];
+      c->txPool[j].prev = &c->txPool[j - 1];
+    }
+    if (j < 0x1fff) {
+      c->rxPool[j].next = &c->rxPool[j + 1];
+      c->txPool[j].next = &c->txPool[j + 1];
+    } else {
+      c->rxPool[j].next = 0;
+      c->txPool[j].next = 0;
+    }
+  }
+  c->rxFree = c->rxPool;
+  c->txFree = c->txPool;
+  c->rxq = 0;
+  c->txq = 0;
+  sprintf(buf, "New Connection from %li.%li.%li.%li\n", addr.sin_addr.S_un.S_un_b.s_b1,
+          addr.sin_addr.S_un.S_un_b.s_b2, addr.sin_addr.S_un.S_un_b.s_b3, addr.sin_addr.S_un.S_un_b.s_b4);
+  return s;
+}
+
+/* server:0x10009a70, closes the connection c and empties its slot */
+
+int srv_Close(SRVCLIENT *c) {
+  shutdown(c->s, 2);
+  closesocket(c->s);
+  c->flags = 0;
+  c->s = (unsigned int)-1;
+  c->id = 0;
+  memset(&c->player, 0, sizeof(c->player));
+  return 0;
+}
+
+/* server:0x10009ac0, receives what is there of c's message rx (its 3-byte head, then the rest up to its size); a
+   whole message sets SRV_RXDONE. -1: the connection failed or timed out (closed) */
+
+int srv_RecvPacket(SRVCLIENT *c) {
+  int n;
+  int err;
+
+  if (c->flags & SRV_RXDONE)
+    return 0;
+  if (c->rxlen < 3) {
+    n = recv(c->s, (char *)&c->rx + c->rxlen, 3 - c->rxlen, 0);
+    if (n == 0) {
+      if (c->timeout < GetTickCount()) {
+        srv_Close(c);
+        return -1;
+      }
+      return 0;
+    }
+    if (n == -1) {
+      err = WSAGetLastError();
+      if (err == WSAEWOULDBLOCK)
+        return 0;
+      net_Error(err);
+      srv_Close(c);
+      return -1;
+    }
+  }
+  c->rxlen += n;
+  if (c->rxlen < 3)
+    return 0;
+  n = recv(c->s, (char *)&c->rx + c->rxlen, c->rx.size - c->rxlen, 0);
+  if (n == 0) {
+    if (c->timeout < GetTickCount()) {
+      srv_Close(c);
+      return -1;
+    }
+    return 0;
+  }
+  if (n == -1) {
+    err = WSAGetLastError();
+    if (err == WSAEWOULDBLOCK)
+      return 0;
+    net_Error(err);
+    srv_Close(c);
+    return -1;
+  }
+  c->rxlen += n;
+  c->timeout = GetTickCount() + 300000;
+  if (c->rxlen == c->rx.size) {
+    c->rxlen = 0;
+    c->flags |= SRV_RXDONE;
+  }
+  return 0;
+}
+
+/* server:0x10009be0, sends what it can of c's message tx; all of it sent sets SRV_TXFREE. -1: the connection failed
+   or timed out (closed) */
+
+int srv_SendPacket(SRVCLIENT *c) {
+  int n;
+
+  if (c->flags & SRV_TXFREE)
+    return 0;
+  n = send(c->s, (char *)&c->tx + c->txlen, c->tx.size - c->txlen, 0);
+  if (n == 0) {
+    if (c->timeout < GetTickCount()) {
+      srv_Close(c);
+      return -1;
+    }
+    return 0;
+  }
+  if (n == -1) {
+    if (WSAGetLastError() == WSAEWOULDBLOCK)
+      return 0;
+    srv_Close(c);
+    return -1;
+  }
+  if (n > 0) {
+    c->txlen += n;
+    c->timeout = GetTickCount() + 300000;
+    if (c->txlen == c->tx.size) {
+      c->txlen = 0;
+      c->flags |= SRV_TXFREE;
+    }
+  }
+  return 0;
+}
+
+/* server:0x10009ca0, receives the connections' messages: the hello (3) is answered with the client's id, the lobby
+   (0x5f) goes to lb_ExLobbyServerCommand, the host's save game (8 / 9) into cm_LoadBuf, the rest into the
+   connection's receive queue; srv_Refused gets message 2 and is closed. -1: a connection failed */
+
+int srv_Receive(void) {
+  int i, n;
+  G17MSG m;
+  char buf[0x100];
+  char buf2[0x100];
+
+  for (i = 0; i < 8; i++) {
+    if (srv_Clients[i].flags & SRV_USED) {
+      while (srv_Clients[i].flags & SRV_USED) {
+        n = srv_RecvPacket(&srv_Clients[i]);
+        if (n == -1 || (srv_Clients[i].flags & SRV_RXDONE) == 0)
+          break;
+        if (srv_Clients[i].flags & SRV_HELLO) {
+          if (srv_Clients[i].rx.type == 3) {
+            srv_Clients[i].rx.hello.lobbyId = srv_Clients[i].id;
+            if (srv_Clients[i].flags & SRV_HOST)
+              srv_Clients[i].rx.hello.value = 1;
+            else
+              srv_Clients[i].rx.hello.value = 2;
+            if (srv_PushSend(&srv_Clients[i], &srv_Clients[i].rx) == -1)
+              return -1;
+          }
+          srv_Clients[i].flags = (srv_Clients[i].flags & ~(SRV_RXDONE | SRV_HELLO)) | SRV_LOBBY;
+        } else if (srv_Clients[i].flags & SRV_LOBBY) {
+          if (srv_Clients[i].rx.type == 0x5f) {
+            if (lb_ExLobbyServerCommand(&srv_Clients[i], &srv_Clients[i].rx) == -1)
+              return -1;
+            sprintf(buf, "status after lb_ExLobbyServerCommand: %i", srv_Clients[i].flags);
+          }
+          srv_Clients[i].flags &= ~SRV_RXDONE;
+          sprintf(buf, "leaving lobby branch: %i", srv_Clients[i].flags);
+        } else if (srv_Clients[i].flags & SRV_LOADER) {
+          if (srv_Clients[i].rx.type == 8) {
+            cm_dwLoadSize = srv_Clients[i].rx.load.size;
+            cm_LoadReceived = 0;
+            memset(srv_SendPos, 0xff, sizeof(srv_SendPos));
+            cm_LoadBuf = mem_Alloc(cm_dwLoadSize, "srv_LoadBuf");
+          } else if (srv_Clients[i].rx.type == 9) {
+            memcpy(cm_LoadBuf + cm_LoadReceived, srv_Clients[i].rx.data, 0x80);
+            cm_LoadReceived += 0x80;
+          }
+          if (cm_LoadReceived >= cm_dwLoadSize)
+            srv_Clients[i].flags &= ~SRV_LOADER;
+          srv_Clients[i].flags &= ~SRV_RXDONE;
+        } else if (srv_Clients[i].flags & SRV_SENDGAME) {
+          sprintf(buf2, "Unexpected Request from connection nr %i", i);
+          srv_Clients[i].flags &= ~SRV_RXDONE;
+          m.type = 2;
+          if (srv_PushSend(&srv_Clients[i], &m) == -1)
+            return -1;
+        } else if (srv_Clients[i].flags & SRV_LOADING) {
+          srv_Clients[i].rx.sender = (unsigned char)i;
+          if (srv_PushRecv(&srv_Clients[i], &srv_Clients[i].rx) != 0)
+            return -1;
+          srv_Clients[i].flags &= ~(SRV_RXDONE | SRV_LOADING);
+        } else {
+          srv_Clients[i].rx.sender = (unsigned char)i;
+          if (srv_PushRecv(&srv_Clients[i], &srv_Clients[i].rx) != 0)
+            return -1;
+          srv_Clients[i].flags &= ~SRV_RXDONE;
+        }
+      }
+      if (n == -1)
+        return -1;
+    }
+  }
+  while (srv_Refused.flags & SRV_USED) {
+    if (srv_RecvPacket(&srv_Refused) == -1)
+      break;
+    if (srv_Refused.flags & SRV_RXDONE) {
+      m.type = 2;
+      srv_PushSend(&srv_Refused, &m);
+      srv_Close(&srv_Refused);
+      break;
+    }
+  }
+  return 0;
+}
+
+/* server:0x10009f70, sends the connections' messages: the next of the send queue into tx whenever tx is sent. -1: a
+   connection failed */
+
+int srv_Send(void) {
+  int i, n;
+  G17MSG *m;
+
+  for (i = 0; i < 8; i++) {
+    if (srv_Clients[i].flags & SRV_USED) {
+      n = srv_SendPacket(&srv_Clients[i]);
+      while (n != -1 && srv_Clients[i].txq != 0 && (srv_Clients[i].flags & SRV_TXFREE)) {
+        m = srv_Clients[i].txq;
+        srv_Clients[i].tx = *m;
+        srv_FreeSent(&srv_Clients[i], m);
+        srv_Clients[i].flags &= ~SRV_TXFREE;
+        n = srv_SendPacket(&srv_Clients[i]);
+      }
+      if (n == -1)
+        return -1;
+    }
+  }
+  return 0;
+}
+
+/* server:0x1000a000, appends a copy of src to c's receive queue (cm_EnqueueReceived's twin); -1: no free record */
+
+int srv_PushRecv(SRVCLIENT *c, G17MSG *src) {
+  G17MSG *m, *p;
+
+  m = c->rxFree;
+  if (m == 0)
+    return -1;
+  c->rxFree = m->next;
+  *m = *src;
+  m->size = cm_MessageSize(m);
+  if (c->rxq != 0) {
+    for (p = c->rxq; p->next != 0; p = p->next)
+      ;
+    m->prev = p;
+    m->next = 0;
+    p->next = m;
+  } else {
+    m->prev = 0;
+    m->next = 0;
+    c->rxq = m;
+  }
+  return 0;
+}
+
+/* server:0x1000a0a0, appends a copy of src to c's send queue; -1: no free record */
+
+int srv_PushSend(SRVCLIENT *c, G17MSG *src) {
+  G17MSG *m, *p;
+
+  m = c->txFree;
+  if (m == 0)
+    return -1;
+  c->txFree = m->next;
+  *m = *src;
+  m->size = cm_MessageSize(m);
+  if (c->txq != 0) {
+    for (p = c->txq; p->next != 0; p = p->next)
+      ;
+    m->prev = p;
+    m->next = 0;
+    p->next = m;
+  } else {
+    m->prev = 0;
+    m->next = 0;
+    c->txq = m;
+  }
+  return 0;
+}
+
+/* server:0x1000a140, takes m out of c's send queue and frees it (cm_FreeReceived's twin) */
+
+void srv_FreeSent(SRVCLIENT *c, G17MSG *m) {
+  if (m->prev != 0)
+    m->prev->next = m->next;
+  else
+    c->txq = m->next;
+  if (m->next != 0)
+    m->next->prev = m->prev;
+  m->prev = 0;
+  m->next = c->txFree;
+  c->txFree = m;
+}
+
+/* server:0x1000a1b0, runs the received messages of each connection (cm_ExecCommands' twin; groups 5..6 checked by
+   cm_CheckGroup): a message its handler rejects goes back to its sender as type 2, a sync (0x20 kind 0xe) is kept
+   in the sender's sync, any other goes to every connection. -1: a send queue is full */
+
+int srv_Exec(void) {
+  G17MSG *m, *t, *next, *grp;
+  int ok, i, j;
+
+  for (i = 0; i < 8; i++) {
+    grp = 0;
+    for (m = srv_Clients[i].rxq; m != 0; m = next) {
+      t = m;
+      next = m->next;
+      ok = 1;
+      if (grp == 0) {
+        if (m->type == 5)
+          grp = m;
+      } else if (m->type == 6) {
+        if (cm_CheckGroup(grp) == 0)
+          ok = 0;
+        t = grp;
+        next = grp->next;
+        grp = 0;
+      }
+      if (grp != 0)
+        ok = 0;
+      if (ok) {
+        if (t == srv_Clients[i].rxq) {
+          srv_Clients[i].rxq = next;
+        } else {
+          t->prev->next = t->next;
+          t->next->prev = t->prev;
+        }
+        t->prev = 0;
+        t->next = srv_Clients[i].rxFree;
+        srv_Clients[i].rxFree = t;
+        if (t->type < 0x6a) {
+          if (cm_Handlers[t->type](t, 0) == 0) {
+            if (t->type == 0x20 && t->data[0] == 0xe) {
+              srv_Clients[t->sender].sync = *t;
+            } else {
+              if (srv_Clients[t->sender].flags & SRV_USED)
+                if (srv_PushSend(&srv_Clients[t->sender], t) == -1)
+                  return -1;
+              t->idx = -1;
+              for (j = 0; j < 8; j++)
+                if (j != t->sender && (srv_Clients[j].flags & SRV_USED))
+                  if (srv_PushSend(&srv_Clients[j], t) == -1)
+                    return -1;
+            }
+          } else if (srv_Clients[t->sender].flags & SRV_USED) {
+            t->type = 2;
+            if (srv_PushSend(&srv_Clients[t->sender], t) == -1)
+              return -1;
+          }
+        }
+      }
+    }
+  }
+  return 0;
+}
+
+char srv_GamePath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027ad8, game.ini's General/GamePath */
+int srv_NextId = 0;               /* server:0x1003126c, the id of the last connection */
+int srv_Quit = 0;                 /* server:0x10031270 */
+char srv_IniPath[0x104];          /* server:0x101db580, <dll dir>\game.ini */
+unsigned int srv_SendPos[8];      /* server:0x101db6a8, per connection: bytes of cm_LoadBuf sent, -1: not started */
+unsigned int srv_Listen;          /* server:0x101db6cc */
+unsigned long srv_NextTick;       /* server:0x101db6d0, GetTickCount() of the clock's next minute */
+SRVCLIENT srv_Clients[8];         /* server:0x101db6e0 */
+SRVCLIENT srv_Refused;            /* server:0x114fca00 */
+int srv_MaxPlayers;               /* server:0x11760c64, the connections to wait for (NETHDR.players, else 2) */
+int srv_Port;                     /* server:0x11760c68, game.ini's Config/Port, 0x1d6b */
+int srv_Ready;                    /* server:0x11760c70, 1: the clock runs */
+unsigned long srv_Thread;         /* server:0x11760c74, the thread's handle (_beginthread) */
