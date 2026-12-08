@@ -4766,7 +4766,7 @@ server	0x10009840	srv_Accept	server_main	byte	readable
 server	0x10009a70	srv_Close	server_main	byte	readable	
 server	0x10009ac0	srv_RecvPacket	server_main	byte	readable	
 server	0x10009be0	srv_SendPacket	server_main	byte	readable	
-server	0x10009ca0	srv_Receive	server_main	draft	readable	
+server	0x10009ca0	srv_Receive	server_main	byte	readable	
 server	0x10009f70	srv_Send	server_main	byte	readable	
 server	0x1000a000	srv_PushRecv	server_main	byte	readable	
 server	0x1000a0a0	srv_PushSend	server_main	byte	readable	
