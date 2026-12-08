@@ -4882,6 +4882,7 @@ server	0x10010660	gv_AddNewDead	grave	byte	readable
 server	0x10010710	gv_MoveGrave	grave	byte	readable	
 server	0x100109b0	gv_RaiseDead	grave	byte	readable	
 server	0x10010d70	gv_ReadGraveyard	grave	byte	readable	
+server	0x10011020	hmt_Create	hmt	byte	readable	
 server	0x10011170	ls_Read	ls	byte	readable	
 server	0x100111a0	ls_ReadSaveHeader	ls	draft	readable	
 server	0x10011500	ls_ReadObjects	ls	byte	readable	
@@ -4925,7 +4926,7 @@ server	0x10014e40	gm_FindFreeObject	f3gmt	byte	readable
 server	0x10014e70	gm_RemoveObject	f3gmt	byte	readable	
 server	0x10014f10	gm_RemoveOwned	f3gmt	byte	readable	
 server	0x10014f90	gm_FreeList	f3gmt	byte	readable	
-server	0x10014fe0	gm_CreateObject	f3gmt	draft	readable	
+server	0x10014fe0	gm_CreateObject	f3gmt	byte	readable	
 server	0x100154f0	gm_AddObjekt	f3gmt	byte	readable	
 server	0x100155c0	gm_TakeObjekt	f3gmt	byte	readable	
 server	0x10015660	gm_AddNegative	f3gmt	byte	readable	
@@ -4935,7 +4936,7 @@ server	0x10015990	gm_FindFreeBuilding	f3gmt	byte	readable
 server	0x100159c0	gm_FreeBuilding	f3gmt	byte	readable	
 server	0x10015ab0	gm_StockBuildingObjects	f3gmt	byte	readable	
 server	0x10015b60	gm_SetCapacities	f3gmt	byte	readable	
-server	0x10015c30	gm_CreateBuilding	f3gmt	draft	readable	
+server	0x10015c30	gm_CreateBuilding	f3gmt	byte	readable	
 server	0x10016040	gm_GetGebaeudeHauptraum	f3gmt	byte	readable	
 server	0x100160e0	gm_BuildingClass	f3gmt	byte	readable	
 server	0x100161a0	gm_FindBuildingById	f3gmt	byte	readable	
