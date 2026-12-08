@@ -5690,10 +5690,12 @@ unsigned short gm_CreateCharacter(int type, int a2, int a3, unsigned short a4,
     f3gmt_Relations_tbl[p1->id][c->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[c->id][p2->id] = 0x7f - util_Random(0x20);
     f3gmt_Relations_tbl[p2->id][c->id] = 0x7f - util_Random(0x20);
+#ifndef DCP_TARGET_server /* the server keeps no names */
     if (p2->kind == 6 || p2->kind == 7 || p2->kind == 5)
       strcpy(c->family, p2->family);
     else
       strcpy(c->family, p1->family);
+#endif
   } else {
     c->jobId = (unsigned char)a6;
     c->officeKind = 0;
