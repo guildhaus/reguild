@@ -2909,6 +2909,7 @@ int (*cm_Checks[0x6a])(G17MSG *m) = {
 
 
 char *cm_LoadBuf;               /* server:0x101db140, the load buffer ("cm_LoadBuf") */
+int cm_LastSyncCount; /* the last sync count (src/cm.c's common); no surviving instruction of server.dll reads it: only net.c's net_Recv, which /OPT:REF removed, refers to it, so LINK drops the common */
 
 
 /* unlinked: the check of the message types without one, which returns 0; in the server LINK folds it (/OPT:ICF) into cm_ExDecisionValue, server:0x1000e7e0, where the server's cm_Checks entries of the types without a check point */

@@ -532,7 +532,7 @@ int srv_RecvPacket(SRVCLIENT *c) {
       err = WSAGetLastError();
       if (err == WSAEWOULDBLOCK)
         return 0;
-      net_Error(err);
+      srv_NetError(err);
       srv_Close(c);
       return -1;
     }
@@ -552,7 +552,7 @@ int srv_RecvPacket(SRVCLIENT *c) {
     err = WSAGetLastError();
     if (err == WSAEWOULDBLOCK)
       return 0;
-    net_Error(err);
+    srv_NetError(err);
     srv_Close(c);
     return -1;
   }
@@ -832,6 +832,10 @@ int srv_Exec(void) {
 }
 
 char srv_GamePath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027ad8, game.ini's General/GamePath */
+/* the rest of this file's plain .data block before its literals (0x10027ce8 ..): a second path buffer with the same
+   default and an int 1; no surviving instruction or pointer refers to them: data of functions /OPT:REF removed */
+char srv_UnreadPath[0x104] = "\\project\\DieGildeAddon\\game\\"; /* server:0x10027be0, 8-aligned (>= 64 bytes) */
+int srv_UnreadOne = 1;                                             /* server:0x10027ce4 */
 int srv_NextId = 0;               /* server:0x1003126c, the id of the last connection */
 int srv_Quit = 0;                 /* server:0x10031270 */
 char srv_IniPath[0x104];          /* server:0x101db580, <dll dir>\game.ini */
@@ -844,3 +848,4 @@ int srv_MaxPlayers;               /* server:0x11760c64, the connections to wait 
 int srv_Port;                     /* server:0x11760c68, game.ini's Config/Port, 0x1d6b */
 int srv_Ready;                    /* server:0x11760c70, 1: the clock runs */
 unsigned long srv_Thread;         /* server:0x11760c74, the thread's handle (_beginthread) */
+int ai_NextEventId;               /* server:0x11760c6c, the next event id (src/main.c's in the exe, initialised there); a common of this object: between srv_Port and srv_Ready in its group (srv_IniPath 0x101db580 .. srv_Thread 0x11760c78), which follows the f3gmt .. amt groups and precedes mem's (mem_Main 0x11760c80) in the reverse link order; ls (cm.h's extern) reads it */

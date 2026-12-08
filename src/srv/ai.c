@@ -50,5 +50,9 @@ void ai_ResetJob(AICHAR *c) {
 
 
 AIUPDATE ai_UpdateInfo;     /* server:0x101db160, the per-frame character update cycle */
+/* src/ai.c's plain .data (1.0f and 0.5f), between amt's literal and ahm_net's in the image: ai's object holds them;
+   no surviving instruction of server.dll reads them (src/ai.c's per-frame loop 0x47e560 writes them; the DLL has not got it) */
+float ai_DifficultyValue = 1.0f; /* server:0x100282ec */
+float ai_DifficultyScale = 0.5f; /* server:0x100282f0 */
 
 

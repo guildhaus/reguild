@@ -16,6 +16,10 @@ static int gz_magic[2] = {
     0x1f, 0x8b};      /* server:0x100279ac, the first data of this file (as in gzio.c) */
 
 
+/* vfs_Root and vfs_EntryPool (src/vfs.c's directory tree) open vfs's .bss as in the exe (0x6333fc / 0x633400); no
+   surviving instruction of server.dll reads them, but the image keeps their 8 bytes before vfs_FilePool */
+VFSDIR *vfs_Root = 0;            /* server:0x10031258 */
+struct MPOOL *vfs_EntryPool = 0; /* server:0x1003125c */
 struct MPOOL *vfs_FilePool = 0;  /* server:0x10031260 */
 char vfs_IgnoreCase = 0;         /* server:0x10031264 */
 int vfs_OpenCount = 0;           /* server:0x10031268 */

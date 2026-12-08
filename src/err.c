@@ -485,9 +485,9 @@ void err_Message(char *text) {
       MessageBox(NULL, text, "Message:", 0x1030);
   }
 }
-#ifndef DCP_TARGET_server /* server.dll has no err_Log (net.c's net_Error expands it to nothing there) */
 /* 0x422330, writes a "Module '<file>': Line:<line>: <text>" line (with the time when ERR_TIME is
-   set) to one channel log; nothing unless the error handler is started and logging is on */
+   set) to one channel log; nothing unless the error handler is started and logging is on. server.dll compiles it
+   too: only net.c's functions call it there, and /OPT:REF removes them and it */
 
 void err_Log(char *file, int line, char *text, int channel) {
   if (!err_Started) {
@@ -504,4 +504,3 @@ void err_Log(char *file, int line, char *text, int channel) {
     err_Write(err_Buffer, err_Flags, channel);
   }
 }
-#endif

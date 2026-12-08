@@ -4772,7 +4772,7 @@ server	0x1000a000	srv_PushRecv	server_main	byte
 server	0x1000a0a0	srv_PushSend	server_main	byte	
 server	0x1000a140	srv_FreeSent	server_main	byte	
 server	0x1000a1b0	srv_Exec	server_main	byte	
-server	0x1000a3c0	net_Error	net	byte	
+server	0x1000a3c0	srv_NetError	srv_net	byte	
 server	0x1000a470	amt_InitTable	amt	byte	
 server	0x1000a5f0	amt_CheckApplication	amt	byte	
 server	0x1000a6c0	amt_AcceptApplication	amt	byte	

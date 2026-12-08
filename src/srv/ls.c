@@ -661,7 +661,7 @@ int ls_ReceiveGame(void) {
 }
 
 /* the server's own definitions of data the exe defines in files server.dll does not compile: commons of the
-   server's ls (the readers above use them; the image places them among the commons of the other units) */
+   server's ls (the readers above use them; the image places them among the commons of the other units; ai_NextEventId
+   is server_main's: it lies in that object's common group, 0x101db580 .. 0x11760c78) */
 int ai_NSites;        /* server:0x101db034, the number of building sites (src/rdroad.c's in the exe) */
 G15BK *ai_Bauplaetze; /* server:0x101db13c, the building sites (src/rdroad.c's in the exe) */
-int ai_NextEventId;   /* server:0x11760c6c, the next event id (src/main.c's in the exe, initialised there) */

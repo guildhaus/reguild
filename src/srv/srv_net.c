@@ -1,7 +1,8 @@
-/* net.c (server.dll) -- the server's trimmed view of src/net.c: only the functions and data server.dll
-   holds of the file, in src/net.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/net.c, which describes the file; the address comments here carry the server's addresses only. The
-   exe's #line directives (its __FILE__ / __LINE__ in err_Log) are left out: err_Log expands to nothing here. */
+/* srv_net.c (server.dll) -- the server object after server_main whose one surviving function, srv_NetError, is
+   src/net.c's net_Error with err_Log defined away (the file and the function name are ours). The game's net.c is
+   linked as well (between mem and trees, all its code removed by /OPT:REF): its literal "Unknown winsock error
+   %u!!!" lies between mem's and trees' .data and its .bss (0x10031234 ..) between mem's and vfs's, while this code
+   follows server_main in .text. Two objects need two names (LNK2005 otherwise): server_main calls this copy. */
 #include <stdio.h>
 #include <winsock2.h>
 #include "err.h"
@@ -9,12 +10,12 @@
 #include "cm.h"
 
 
-/* the server's net_Error logs nothing: its switch stays (the 16 codes jump to the return), but no explanation
+/* the server's copy of net_Error logs nothing: its switch stays (the 16 codes jump to the return), but no explanation
    string and no call is left of the err_Log lines, only the default's sprintf into buf; so err_Log expands to
-   nothing here (server.dll has no err_Log) */
+   nothing here (the server's err_Log, compiled in err.c, is called only by net.obj's removed functions) */
 #define err_Log(file, line, msg, level)
 /* server:0x1000a3c0, logs the Winsock error err as a fatal error (err_Log level 1) with the error's English explanation, or "Unknown winsock error <n>" for a code the switch does not know */
-void net_Error(int err) {
+void srv_NetError(int err) {
   char buf[256];
 
   switch (err) {
@@ -109,3 +110,9 @@ void net_Error(int err) {
 #undef err_Log
 
 
+
+/* the image's .bss holds 0x30 unread bytes between server_main's srv_Quit (0x10031270) and gv's 8-aligned block
+   (0x100312a8, 4 bytes of it its alignment): no instruction or pointer refers to them, so they are .bss of
+   functions /OPT:REF removed in one of the objects between (this one, amt, ai, ahm, ahm_net; none of their exe
+   counterparts has a .bss block of this size); declared here, in the object after server_main, as one unread block */
+int srv_NetUnreadBss[12] = {0}; /* server:0x10031274, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */

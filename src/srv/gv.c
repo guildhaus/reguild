@@ -872,3 +872,9 @@ GVAVATAR gv_Avatars[0x20] = {
      0}}; /* server:0x10028308 */
 
 
+/* gv's .bss as in the exe (0x6f0e38 .. 0x6f1b88, 0xd50 bytes): the image's unread block 0x100312a8 .. 0x10031ff8
+   right before gs's ai_NextCrimeId has its size, as the exe's gv block sits right before gs's there; no surviving
+   instruction of server.dll reads them (the effect slots' functions are not in the DLL) */
+AITIME gv_LastTime = {0};           /* server:0x100312a8 */
+GVEFFARG gv_EffectArgs[8] = {0};    /* server:0x100312b8 */
+GVEFFECT gv_Effects[8] = {0};       /* server:0x10031478 */

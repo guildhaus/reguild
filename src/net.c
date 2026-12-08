@@ -372,13 +372,13 @@ int net_Send(void) {
 
 extern int net_SequenceVar;
 extern NETSTAT net_Stats[NET_TYPES];
-int net_WSAStarted = 0; /* 0x633160 */
+int net_WSAStarted = 0; /* 0x633160, server:0x10031234 */
 int net_UnreadBss[4] = {
-    0}; /* 0x633164, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-unsigned int net_RecvBytes = 0;   /* 0x633174 */
-unsigned int net_RecvPackets = 0; /* 0x633178 */
-unsigned int net_SentBytes = 0;   /* 0x63317c */
-unsigned int net_SentPackets = 0; /* 0x633180 */
+    0}; /* 0x633164, server:0x10031238, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+unsigned int net_RecvBytes = 0;   /* 0x633174, server:0x10031248 */
+unsigned int net_RecvPackets = 0; /* 0x633178, server:0x1003124c */
+unsigned int net_SentBytes = 0;   /* 0x63317c, server:0x10031250 */
+unsigned int net_SentPackets = 0; /* 0x633180, server:0x10031254 */
 int net_SequenceVar;                      /* 0x1460ac4, last received sequence number */
 /* 0x1460ae0, the network connection (net.h's NETCONN, 0x14 bytes); the game code tests net_Conn_rec.s != -1 for "a
    network game is running" */

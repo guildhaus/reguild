@@ -234,6 +234,11 @@ ORDKIND ord_KindTable[0x58] = {
 int gm_Unk617728 =
     1; /* server:0x1002ae98, the int after ord_KindTable (no reader in the build) */
 
+/* f3gm's .bss: 0x1c unread bytes between rd's veg_NextId (0x10031ffc) and f3gmt's ai_NextCharNumber (0x1003201c);
+   no instruction or pointer refers to them (the exe's f3gm block 0x6f1b90 .. 0x6f1bb8 is 0x28 bytes, its readers
+   are not in the DLL): .bss of functions /OPT:REF removed, f3gm's by place (rd's exe block is veg_NextId alone) */
+int gm_SrvUnreadBss[7] = {0}; /* server:0x10032000, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+
 
 AIBLD *ai_lpBuildings;                          /* server:0x1014a4a0, the buildings ( */
 signed char ai_RelationMem_arr[768][768]; /* server:0x1014a4c0 */

@@ -57,6 +57,7 @@ extern int srv_MaxPlayers;       /* server:0x11760c64 */
 
 int srv_Close(SRVCLIENT *c);                 /* server:0x10009a70 */
 int srv_PushSend(SRVCLIENT *c, G17MSG *src); /* server:0x1000a0a0 */
+void srv_NetError(int err);                  /* server:0x1000a3c0, src/srv/srv_net.c */
 
 /* lb.c, the lobby */
 int lb_ExLobbyServerCommand(SRVCLIENT *c, G17MSG *m); /* server:0x10013880, the lobby message 0x5f of c */
