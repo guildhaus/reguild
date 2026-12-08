@@ -4962,7 +4962,7 @@ server	0x10016b60	gm_RandomAge	f3gmt	byte	readable
 server	0x10016bb0	gm_FindChar	f3gmt	byte	readable	
 server	0x10016bf0	gm_PlayerRecord	f3gmt	byte	readable	
 server	0x10016c40	gm_TakeOverCharacter	f3gmt	byte	readable	
-server	0x10016f60	gm_CreateCharacter	f3gmt	draft	readable	
+server	0x10016f60	gm_CreateCharacter	f3gmt	byte	readable	
 server	0x10017d30	gm_SumSlotAmounts	f3gmt	byte	readable	
 server	0x10017d80	gm_ItemPrice	f3gmt	byte	readable	
 server	0x10017f10	gm_EquipmentValue	f3gmt	byte	readable	
