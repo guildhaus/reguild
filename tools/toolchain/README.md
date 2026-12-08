@@ -142,6 +142,33 @@ objects without a comp id (0.0 x2). Linked, its DirectInputCreateA thunk COMDAT 
 moves survivors; since s29 it is linked (decompanion.toml archives `{dxsdk7}/lib/dinput.lib`) and the removed
 functions are refitted for it (notes/vc6-data.md s27, s29).
 
+## Visual C++ 6.0 SP5 LIBCMT.LIB (`--vc6sp5crt`; `[paths] vc6sp5crt`): `C:\Tools\VC6SP5CRT\LIBCMT.LIB`
+
+The server target's CRT (decompanion.toml, target server, `archives = ["{vc6sp5crt}/LIBCMT.LIB"]`).
+
+    python tools/toolchain/sdk_libs.py --7z C:/Tools/7za/x64/7za.exe --vc6sp5crt C:/Tools/VC6SP5CRT
+
+Source: `https://archive.org/download/vs6sp5/vs6sp5.exe` (archive.org item vs6sp5, "Visual Studio 6.0 Service Pack 5",
+uploaded 2020-04-17), 136410832 bytes, sha256 10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604 (md5
+971e5b1791ee90e6f397ec7fae520ba9 and sha1 6af12fb3e2c7c271be67c9c9833c63b82bb7b9bf, as archive.org lists them; the
+same package MSVC600-SP5PP's LIBC.LIB and compilers come from). Authenticode Valid, signed by Microsoft Corporation
+(VeriSign "Microsoft Software Validation v2" certificate 2000-04-04..2001-04-18, thumbprint
+B159A52E3DD8CECD3A9A4A7A7392AA8DA7E7D67F, VeriSign time stamp). The package holds one multi-volume cab chain,
+VS6sp51.cab .. VS6sp510.cab (not signed themselves; VS6sp51.cab 11065344 bytes, sha256
+75d61a63d38334e3a212c18e80928d03c8119924a36ae08b52826ffeddf579da); `vc98\lib\libcmt.lib` (2000-08-23) spans volumes,
+so all ten are extracted and 7-Zip opens the chain from the first.
+
+| installed | member | size | sha256 | @comp.id |
+|---|---|---:|---|---|
+| LIBCMT.LIB | vc98\lib\libcmt.lib | 936402 | 28b9f04962378ec4668072f37d7fd2835cd6cacc17b40cf22002c57bd8e76714 | 10.8047 x503, 11.8047 x22, 12.7291 x40, 14.7299 x73 |
+
+Why this release: server.dll's Rich header lists Utc12_C 8047 x125 and Utc12_CPP 8047 x1 for its CRT objects and no
+9782. The toolchain's own `VC98\Lib\LIBCMT.LIB` (934378 bytes, sha256 a541c95e5ffdd6d5...; the MSVC600 base is SP6)
+is SP6's rebuild: 10.9782 x503, 11.9782 x22. SP5's LIBCMT.LIB is still 8047, as SP5's LIBC.LIB (the exe's CRT, same
+cab, 886594 bytes, sha256 9bfe3af117de0d67..., 10.8047 x503 / 11.8047 x22), so SP6 is the service pack that moved
+the static CRTs to 9782. Both LIBCMT.LIBs hold the same 638 members in the same order. Linked, the server's Rich
+entries become the original's apart from Utc12_C 8047 126 / 125 and Import0 125 / 127 (`dcp --target server rich`).
+
 # mss32.lib made again from the game's Mss32.dll (`mss_lib.py`)
 
 The original's mss32.lib is not on any SDK we have; the Rich header says what it was: 4.8447 x53 = members written

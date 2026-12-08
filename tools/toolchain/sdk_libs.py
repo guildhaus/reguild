@@ -2,6 +2,7 @@
 
     python tools/toolchain/sdk_libs.py --7z C:/Tools/7za/x64/7za.exe [--dl C:/Tools/_dl] [--psdk C:/Tools/PSDK3672]
                                        [--dxsdk81 C:/Tools/DXSDK81] [--dx7 C:/Tools/DXSDK7A]
+                                       [--vc6sp5crt C:/Tools/VC6SP5CRT]
 
 What it installs (decompanion.toml [paths] psdk / dxsdk81; see README.md beside this script and notes/vc6-data.md,
 "Whole-exe: s27"):
@@ -13,6 +14,9 @@ What it installs (decompanion.toml [paths] psdk / dxsdk81; see README.md beside 
 * with --dx7 only: {dx7}/lib/dinput.lib of the DirectX 7.0a SDK (dx7adxf.exe, archive.org item dx7adxf, signed by
   Microsoft). The original was linked with it, but the project does not use it (its long-format DirectInputCreateA
   thunk changes the /OPT:ICF survivors).
+* with --vc6sp5crt only: {vc6sp5crt}/LIBCMT.LIB of Visual C++ 6.0 SP5 (vs6sp5.exe, archive.org item vs6sp5, signed by
+  Microsoft; vc98/lib/libcmt.lib in the VS6sp51..10.cab chain): the server's CRT, Utc12_C 8047 as the server.dll's Rich
+  header (the toolchain's own LIBCMT.LIB is SP6's 9782 rebuild).
 
 Every download and every installed library is checked against the sha256 below; on Windows the Authenticode
 signature of each download is checked too (PowerShell Get-AuthenticodeSignature: Valid, signer Microsoft). No
@@ -52,6 +56,10 @@ DX81_LIBS = {
 DX7A = ("https://archive.org/download/dx7adxf/dx7adxf.exe", "dx7adxf.exe", 128089312,
         "c0b2bb400322a12e66d0c724825be7146583315fc08e54f3a287cfb30c363540")
 DX7A_LIBS = {"dinput.lib": ("DXF\\lib\\dinput.lib", "ede4f49490d0b3569fb70be3efc967e82b71ad3e03548649f41792cde82c3332")}
+VS6SP5 = ("https://archive.org/download/vs6sp5/vs6sp5.exe", "vs6sp5.exe", 136410832,
+          "10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604")
+VS6SP5_CABS = ["VS6sp5{}.cab".format(k) for k in range(1, 11)]  # one multi-volume chain; LIBCMT.LIB spans volumes
+VS6SP5_LIBS = {"LIBCMT.LIB": ("vc98\\lib\\libcmt.lib", "28b9f04962378ec4668072f37d7fd2835cd6cacc17b40cf22002c57bd8e76714")}
 
 
 def sha256(path):
@@ -120,6 +128,7 @@ def main():
     ap.add_argument("--psdk", default="C:/Tools/PSDK3672")
     ap.add_argument("--dxsdk81", default="C:/Tools/DXSDK81")
     ap.add_argument("--dx7", default=None, help="also install the DirectX 7.0a dinput.lib here (not used by the build)")
+    ap.add_argument("--vc6sp5crt", default=None, help="also install VC6 SP5's LIBCMT.LIB here (the server's CRT)")
     a = ap.parse_args()
 
     print("Platform SDK 5.2.3672.1")
@@ -150,6 +159,18 @@ def main():
         with tempfile.TemporaryDirectory(prefix="dxsdk-") as t:
             extract(a.sevenzip, p, [m for m, _ in table.values()], t)
             install(t, table, os.path.join(dest, "lib"))
+
+    if a.vc6sp5crt is not None:
+        print("Visual C++ 6.0 SP5 LIBCMT.LIB")
+        url, name, size, digest = VS6SP5
+        p = os.path.join(a.dl, os.path.splitext(name)[0], name)
+        fetch(url, p, size, digest)
+        check_signature(p)  # the cabs inside are not signed themselves; the signed package covers them
+        with tempfile.TemporaryDirectory(prefix="vs6sp5-") as t:
+            extract(a.sevenzip, p, VS6SP5_CABS, t)
+            libs = os.path.join(t, "libs")
+            extract(a.sevenzip, os.path.join(t, VS6SP5_CABS[0]), [m for m, _ in VS6SP5_LIBS.values()], libs)
+            install(libs, VS6SP5_LIBS, a.vc6sp5crt)
 
 
 if __name__ == "__main__":
