@@ -4666,6 +4666,7 @@ exe	0x005dd100	ai_SolveCannonAim	shot	byte	readable
 exe	0x005de460	MSS_auto_cleanup	mss32lib	byte	readable	
 exe	0x005de470	mss_AutoCleanupExit	mss32lib	byte	readable	
 server	0x10001000	adler32	adler32	byte	readable	
+server	0x10001130	udp_Announce	udp	byte	draft	
 server	0x100011d0	crc32	crc32	byte	readable	
 server	0x10001310	deflateInit2_	deflate	byte	readable	
 server	0x10001510	deflateReset	deflate	byte	readable	
@@ -4764,6 +4765,7 @@ server	0x1000a000	srv_PushRecv	server_main	byte	readable
 server	0x1000a0a0	srv_PushSend	server_main	byte	readable	
 server	0x1000a140	srv_FreeSent	server_main	byte	readable	
 server	0x1000a1b0	srv_Exec	server_main	byte	readable	
+server	0x1000a3c0	net_Error	net	byte	readable	
 server	0x1000a470	amt_InitTable	amt	byte	readable	
 server	0x1000a5f0	amt_CheckApplication	amt	byte	readable	
 server	0x1000a6c0	amt_AcceptApplication	amt	byte	readable	
@@ -4824,6 +4826,14 @@ server	0x10011170	ls_Read	ls	byte	readable
 server	0x10011500	ls_ReadObjects	ls	byte	readable	
 server	0x10011620	ls_ReadBuildings	ls	byte	readable	
 server	0x10011bd0	ls_ReadPlayerRecords	ls	byte	readable	
+server	0x10013220	lb_ExPlayerList	lb	byte	readable	
+server	0x100132c0	lb_ExPlayerReady	lb	byte	readable	
+server	0x10013370	lb_ExPlayerHasJoined	lb	byte	readable	
+server	0x100135b0	lb_ExPlayerHasLeft	lb	byte	readable	
+server	0x10013640	lb_ExPlayerChanged	lb	byte	readable	
+server	0x10013720	lb_ExPlayerRequest	lb	byte	readable	
+server	0x100137a0	lb_ExChat	lb	byte	readable	
+server	0x10013880	lb_ExLobbyServerCommand	lb	byte	readable	
 server	0x100139a0	veg_FindType	rd	byte	readable	
 server	0x100139f0	veg_FindPlantAt	rd	byte	readable	
 server	0x10013a40	veg_FindPlantArea	rd	byte	readable	
