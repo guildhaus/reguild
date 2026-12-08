@@ -1345,6 +1345,7 @@ int ls_ReadSaveHeader(VFSFILE *f, LSHDR *hd) {
         LS_R(&hd->party[i], 4)
     }
     LS_R(shot, 0xe100)
+#ifndef DCP_TARGET_server /* the server shows no screen shot */
     for (j = 0x78; j != 0;
          j--) { /* the 160 x 120 screen shot, 24 bit, into the 16-bit image */
       for (i = 0xa0; i != 0; i--) {
@@ -1353,6 +1354,7 @@ int ls_ReadSaveHeader(VFSFILE *f, LSHDR *hd) {
         k++;
       }
     }
+#endif
   }
   if (shot != 0)
     mem_Free(shot);
@@ -1598,7 +1600,11 @@ int ls_ReadCharacters(VFSFILE *f) {
   int model; /* the model record's id (+0x184), resolved after the load */
   AICHAR *c;
 
+#ifdef DCP_TARGET_server
+  LS_R(&id, 2) /* the server has no player of its own */
+#else
   LS_R(&ai_PlayerId, 2)
+#endif
   LS_R(&cnt, 4)
   ai_CharCount = cnt;
   LS_R(&ai_JudgeCatholic, 4)
@@ -1638,7 +1644,9 @@ int ls_ReadCharacters(VFSFILE *f) {
       LS_R(c->family, 0x10)
     LS_R(&c->w050, 2)
     LS_R(&c->ref54, 4)
+#ifndef DCP_TARGET_server /* the server keeps the texture set and the picture as read */
     c->ref54 += 0x59a;
+#endif
     LS_R(&c->generation, 1)
     LS_R(c->relatives, 0x20)
     if (ls_Version >= 0x10024)
@@ -1664,7 +1672,9 @@ int ls_ReadCharacters(VFSFILE *f) {
     LS_R(&c->job, 4)
     LS_R(&c->jobKind, 1)
     LS_R(&c->picture, 4)
+#ifndef DCP_TARGET_server
     c->picture += 0x639;
+#endif
     LS_R(&c->v190, 4)
     if (ls_Version < 0x1003e)
       c->v190 = 4;
@@ -2028,6 +2038,7 @@ int ls_ReadPlayerSlots(VFSFILE *f) {
     if (ls_Version >= 0x10037)
       LS_R(slot + 0x2ec, 8)
   }
+#ifndef DCP_TARGET_server /* the server keeps no town name */
   sprintf(buf, "_STADTAUSWAHL_%s_INFO+0", ai_PlayerSlotsArr[0].name);
   strupr(buf);
   k = txt_FindKey(buf);
@@ -2035,6 +2046,7 @@ int ls_ReadPlayerSlots(VFSFILE *f) {
     strcpy(ai_PlayerSlotsArr[0].townName, txt_Ptrs[k]);
   else
     strcpy(ai_PlayerSlotsArr[0].townName, ai_PlayerSlotsArr[0].name);
+#endif
   return 1;
 }
 /* 0x51f650, reads the two relation maps f3gmt_Relations_tbl / ai_RelationMem_arr (n x n bytes, a row of 0x300: n = 0x100 below 0x1003a, 0x100 below 0x10042 else 0x300; the second map from 0x10036). Returns 1 */
@@ -2335,7 +2347,7 @@ int ls_ReadEnvironment(VFSFILE *f) {
     return 1;
   return 0;
 }
-/* 0x5206b0, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Evts in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_aRunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecords and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
+/* 0x5206b0, server:0x10012d60, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Evts in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_aRunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecords and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
 
 int ls_FixupAfterLoad(void) {
   int i, saved, v;
@@ -2362,11 +2374,13 @@ int ls_FixupAfterLoad(void) {
         c->bld2 = 0;
       else
         gm_FindById(&c->bld2, 0, 0, (int)c->bld2);
+#ifndef DCP_TARGET_server /* the server keeps no events or models */
       if ((int)c->job == -1)
         c->job = 0;
       else
         c->job = he_FindEvent(1, 1, (int)c->job);
       c->scene = 0;
+#endif
     }
   }
   for (i = 0; i < f3gm_ObjectCount; i++) {
@@ -2406,6 +2420,7 @@ int ls_FixupAfterLoad(void) {
       }
     }
   }
+#ifndef DCP_TARGET_server /* nor events, carried goods or sent states */
   saved = d3_CurrentScene;
   d3if_SelectScene(0, 0);
   for (j = he_Evts; (intptr_t)j < (intptr_t)&he_Evts[0x400]; j++) {
@@ -2464,6 +2479,7 @@ int ls_FixupAfterLoad(void) {
         cm_TxStates_tbl[i].ref = cm_PartyById(cm_TxStates_tbl[i].value);
     }
   }
+#endif
   gm_ResetStock();
   return 1;
 }
@@ -2521,6 +2537,56 @@ int ls_SendGame(char *name) {
    file and frees the buffer; returns 1, 0 when a step fails. */
 
 int ls_ReceiveGame(void) {
+#ifdef DCP_TARGET_server
+  VFSFILE *h;
+  int i;
+
+  /* the server: the game is all there when it is read, its header goes to ls_LoadedHeader, no scene */
+  h = vfs_MemOpen(cm_LoadBuf, cm_dwLoadSize, "rb");
+  if (h == 0) {
+    mem_Free(cm_LoadBuf);
+    cm_LoadBuf = 0;
+    return 0;
+  }
+  ls_ReadSaveHeader(h, &ls_LoadedHeader);
+  if ((ls_LoadedHeader.flags & 2) == 0 || ls_LoadedHeader.version > 0x1005a ||
+      ls_LoadedHeader.version < 0x10013)
+    LS_LOADFAIL
+  ai_PlayerChar = 0;
+  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_NextEventId, 4) ||
+      !LS_RD(&ai_Time_rec, 0xe) || !LS_RD(&ai_OwnPlayer, 1) ||
+      !LS_RD(&ai_PlayerChar, 4) || !LS_RD(&ai_NextCharNumber, 4) ||
+      !LS_RD(&ai_NextPlayerNumber, 4) || !LS_RD(&ai_CharCount, 4))
+    LS_LOADFAIL
+  LS_RD(&ls_SpareInt, 4);
+  LS_RD(&ai_UpdateInfo, sizeof(AIUPDATE)); /* 0xf89580 */
+  if (ls_Version >= 0x10030)
+    LS_RD(&ai_NextPartyId, 4);
+  if (ls_Version >= 0x1003d)
+    LS_RD(&ai_NextCrimeId, 4);
+  else
+    ai_NextCrimeId = 1000000;
+  if (ls_ReadObjects(h) == 0)
+    LS_LOADFAIL
+  if (ls_ReadBuildings(h) == 0)
+    LS_LOADFAIL
+  if (ls_ReadPlayerRecords(h) == 0)
+    LS_LOADFAIL
+  if (ls_ReadCharacters(h) == 0)
+    LS_LOADFAIL
+  for (i = 0; i < 768; i++) {
+    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 6)
+      ai_Chars[i].kind = 5;
+  }
+  if (ls_ReadPlayerSlots(h) == 0)
+    LS_LOADFAIL
+  if (ls_Version >= 0x10045 && amt_LoadAemter(h, ls_Version) == 0)
+    LS_CLOSEFAIL
+  if (ls_FixupAfterLoad() == 0)
+    LS_LOADFAIL
+  vfs_fclose(h);
+  return 1;
+#else
   VFSFILE *h;
   LSHDR hdr;
   int i;
@@ -2577,5 +2643,6 @@ int ls_ReceiveGame(void) {
   mem_Free(cm_LoadBuf);
   cm_LoadBuf = 0;
   return 1;
+#endif
 }
 
