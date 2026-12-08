@@ -4758,7 +4758,7 @@ server	0x10008ca0	zcfree	zutil	byte	readable
 server	0x10008cb0	DllMain	server_main	byte	readable	
 server	0x10008cc0	Init	server_main	byte	readable	
 server	0x10008cf0	Exit	server_main	byte	readable	
-server	0x10008d20	srv_Main	server_main	draft	readable	
+server	0x10008d20	srv_Main	server_main	byte	readable	
 server	0x10009590	srv_Start	server_main	byte	readable	
 server	0x10009660	srv_Open	server_main	byte	readable	
 server	0x100097d0	srv_Shutdown	server_main	byte	readable	
