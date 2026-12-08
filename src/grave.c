@@ -108,7 +108,7 @@ int gv_GravesInUse(AIBLD *bld) {
   }
   return cnt;
 }
-/* 0x4ef470, server:0x1000f2d0, the number of grave entries (GVYARD.entries, 0x14 bytes each) the graveyard building o has in use, as gv_GraveCount
+/* 0x4ef470, the number of grave entries (GVYARD.entries, 0x14 bytes each) the graveyard building o has in use, as gv_GraveCount
    by its type's level and GVYARD.open: level 1: 8, 12 with open[1]; level 2: 12 / 18 with open[1], + 2 with open[2]; else
    16 / 24 with open[1], + 4 with open[2], + 2 with open[3] (each open size adds its entries, gv_AllocGraveyard) */
 
@@ -140,7 +140,7 @@ int gv_EntryCount(AIBLD *bld) {
   }
   return n;
 }
-/* 0x4ef4f0, server:0x1000f350, 1 unless the part i (0 .. 3) of the record r is missing (the pointer at +8 + 4 * i is 0 or the flag byte at +0x18 + i is 0) */
+/* 0x4ef4f0, 1 unless the part i (0 .. 3) of the record r is missing (the pointer at +8 + 4 * i is 0 or the flag byte at +0x18 + i is 0) */
 
 int gv_SizeOpen(GVYARD *g, int i) {
 
@@ -157,7 +157,7 @@ int gv_SizeOpen(GVYARD *g, int i) {
     return 0;
   return 1;
 }
-/* 0x4ef570, server:0x1000f3d0, the entry n (0x14 bytes) of the list i (0 .. 3, the grave size) of the graveyard record r, when that size is open
+/* 0x4ef570, the entry n (0x14 bytes) of the list i (0 .. 3, the grave size) of the graveyard record r, when that size is open
    (gv_SizeOpen) and n is below the size's entry count for the record's kind (list 0: 8 / 12 / 16, list 1: 4 / 6 / 8,
    list 2: - / 2 / 4, list 3: - / - / 2 for kind 1 / 2 / 3); 0 when r->kind is not 1 .. 3 or n is out of range */
 
@@ -242,7 +242,7 @@ int gv_EntryHeldBy(AICHAR *a, GVENTRY *e) {
 /* 0x4ef740, 1 when the +4 words of a and b are equal */
 
 int gv_EntrySameId(int *a, int *b) { return b[1] == a[1]; }
-/* 0x4ef760, server:0x1000f510, 1 when the +4 word of b is -1 */
+/* 0x4ef760, 1 when the +4 word of b is -1 */
 
 int gv_EntryIsFree(int *a, int *b) { return b[1] == -1; }
 /* 0x4ef770, 1 when the +4 word of b is not -1 */
@@ -267,7 +267,7 @@ int gv_EntryHasId(int *a, int *b) {
   }
   return 0;
 }
-/* 0x4ef7c0, server:0x1000f520, the first entry (GVENTRY) of the list l (the grave size 0 .. 3; 0xff: all entries, GVYARD.entries) of the
+/* 0x4ef7c0, the first entry (GVENTRY) of the list l (the grave size 0 .. 3; 0xff: all entries, GVYARD.entries) of the
    graveyard building o after the entry `after` (0: from the start) for which cb (a, entry) is true (no cb: any); the list
    ends after gv_ListEntries<l>[level] entries (0xff: gv_EntryCount); 0 when none or the size is not open (gv_SizeOpen).
    after walks as the cursor (the original keeps the two in one register) */
@@ -344,7 +344,7 @@ GVGRAVE *gv_RandomGrave(AIBLD *bld) {
   }
   return 0;
 }
-/* 0x4ef9c0, server:0x1000f660, buries up to n new dead persons in the free entries of the smallest graves (list 0, gv_EntryIsFree) of the
+/* 0x4ef9c0, buries up to n new dead persons in the free entries of the smallest graves (list 0, gv_EntryIsFree) of the
    graveyard building o (kind 0x1d, level 1 .. 3): each grave gets a new object id, random traits, values and year, a random
    family and first name by sex and an icon from its gm_NameRecord; returns how many were buried (0 for no graveyard) */
 
@@ -374,13 +374,6 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       e->grave->nameId = util_Random(0x5e) + 1;
       e->grave->year = ai_Time_rec.year - util_Random(4) - 1;
       e->grave->sex = util_Random(2);
-#ifdef DCP_TARGET_server
-      /* the server has no name texts and no icons: three numbers of 0 .. 0xf are drawn where the game draws the
-         family name, the icon and the first name, and none is kept */
-      util_Random(0x10);
-      util_Random(0x10);
-      util_Random(0x10);
-#else
       strncpy(e->grave->family,
               txt_Ptrs[TXT_NACHNAMEN_DEUTSCH + util_Random(0x95)], 0xf);
       rec = gm_NameRecord(e->grave->sex, e->grave->nameId);
@@ -401,13 +394,12 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
       else
         strncpy(e->grave->first,
                 txt_Ptrs[TXT_FRAUENNAMEN_DEUTSCH + util_Random(0x70)], 0xf);
-#endif
     }
     return i;
   }
   return 0;
 }
-/* 0x4efc10, server:0x1000f7e0, allocates the graveyard record (GVYARD, "gv_AllocGraveyardField") of the graveyard building o (kind 0x1d, level
+/* 0x4efc10, allocates the graveyard record (GVYARD, "gv_AllocGraveyardField") of the graveyard building o (kind 0x1d, level
    1 .. 3) with its entries (gv_EntryTotals, "gv_Alloc:_all_graves") and graves (gv_GraveTotals, all free,
    "gv_Alloc:_all_zombies"); only the smallest size is open. The entries are laid out size by size, each pointing at its
    grave (0x44 << size bytes): level 1: 8 / 4, level 2: 12 / 6 / 2, level 3: 16 / 8 / 4 / 2 graves of the sizes 0 .. 3.
@@ -537,7 +529,7 @@ GVYARD *gv_AllocGraveyard(AIBLD *bld) {
   }
   return 0;
 }
-/* 0x4eff50, server:0x1000fb20, moves the graveyard building o to the record of its new level (the type's level one above GVYARD.kind, which
+/* 0x4eff50, moves the graveyard building o to the record of its new level (the type's level one above GVYARD.kind, which
    is below 3): allocates the larger record (gv_AllocGraveyard), copies the graves of the old sizes and the entries' state
    (all but their grave pointers) over, takes the open flags and frees the old record (gv_FreeGraveyard); returns the new
    record, or 0 (the old one stays) when o does not qualify or there is no memory */
@@ -610,7 +602,7 @@ GVYARD *gv_GrowGraveyard(AIBLD *bld) {
   }
   return 0;
 }
-/* 0x4f0180, server:0x1000fd50, frees a graveyard record g: its graves (+0x1c), zombies (+0x20) and itself */
+/* 0x4f0180, frees a graveyard record g: its graves (+0x1c), zombies (+0x20) and itself */
 
 void gv_FreeGraveyard(int *g) {
   if (g != 0) {
@@ -642,7 +634,7 @@ int gv_OrderBury(AICHAR *ch, AIBLD *bld, int v, int b) {
   }
   return -1;
 }
-/* 0x4f0240, server:0x1000fda0, graveyard order (p: +4 the character, +8 the graveyard building, +0xc the grave size, +0x10 the entry): buries
+/* 0x4f0240, graveyard order (p: +4 the character, +8 the graveyard building, +0xc the grave size, +0x10 the entry): buries
    the dead character in the graves of that entry, in the first free grave or else the one buried longest ago (GVGRAVE.year):
    its id, names, skills, offices, sex and portrait and the burial year (ai_Time_rec); returns 0, or a negative reason: -1 no
    building or one without owner or the player's own, -2 no graveyard, -3 no graveyard record, -4 the size is not open,
@@ -730,7 +722,7 @@ int gv_OrderReserveGrave(AICHAR *c, AIBLD *o, int size, short years,
   }
   return -1;
 }
-/* 0x4f0490, server:0x1000ff90, graveyard order type 1 (GVORDER m, sent by gv_OrderReserveGrave): reserves the first free entry of the size
+/* 0x4f0490, graveyard order type 1 (GVORDER m, sent by gv_OrderReserveGrave): reserves the first free entry of the size
    m->size of the graveyard building m->bld for the living character m->chr: the entry gets the character's netId and w050,
    runs until ai_Time_rec.year + m->years, its graves are freed; with a price the buyer pays it (gm_AddNegative), the owner gets
    the size's share of it (gv_SaleShares, gm_AddObjekt) and an owner that is a player character (kind 6) other than the
@@ -772,12 +764,10 @@ int gv_ReserveGrave(GVORDER *m) {
       gm_AddObjekt(ai_Chars[bld->owner].netId,
                    ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood,
                    (int)(m->price * gv_SaleShares[m->size]));
-#ifndef DCP_TARGET_server /* no news on the server */
       owner = &ai_Chars[bld->owner];
       if (c != owner && ai_Chars[bld->owner].kind == 6)
         ai_NotifySale(owner, c, (int)bld, m->size, m->price,
                       (int)(m->price * gv_SaleShares[m->size]));
-#endif
     }
     return 0;
   }
@@ -800,7 +790,7 @@ int gv_OrderExtendGrave(AICHAR *ch, AIBLD *bld, int v, int b, short s, int x) {
   }
   return -1;
 }
-/* 0x4f0770, server:0x10010190, graveyard order type 2 (GVORDER m): extends the lease of the entry m->entry of the size m->size of the graveyard
+/* 0x4f0770, graveyard order type 2 (GVORDER m): extends the lease of the entry m->entry of the size m->size of the graveyard
    building m->bld by m->years (GVENTRY.until); with a price the character m->chr pays it (gm_AddNegative) and the owner
    gets the size's share of it (gv_SaleShares, gm_AddObjekt). Returns 0, or a negative reason as gv_BuryCharacter (-7 no
    such entry) */
@@ -858,7 +848,7 @@ int gv_OrderSetGraveHolder(AICHAR *c, AIBLD *o, int size, int entry) {
   }
   return -1;
 }
-/* 0x4f0970, server:0x10010320, graveyard order type 3 (GVORDER m, sent by gv_OrderSetGraveHolder): makes the character m->chr the holder of
+/* 0x4f0970, graveyard order type 3 (GVORDER m, sent by gv_OrderSetGraveHolder): makes the character m->chr the holder of
    the entry m->entry of the size m->size of the graveyard building m->bld (GVENTRY.id its netId, GVENTRY.w08 its
    AICHAR.w050), or frees the entry when m->chr is -1 (-1 / 0xffff). Returns 0, or a negative reason as gv_BuryCharacter
    (-6 no such character, -7 no such entry) */
@@ -917,7 +907,7 @@ int gv_OrderOpenSize(AICHAR *c, AIBLD *o, int size) {
   m.price = 0;
   return cm_SendGraveOrder(&m);
 }
-/* 0x4f0af0, server:0x10010440, graveyard order type 4 (GVORDER m, sent by gv_OrderOpenSize): opens the grave sizes 1 .. m->size (GVYARD.open)
+/* 0x4f0af0, graveyard order type 4 (GVORDER m, sent by gv_OrderOpenSize): opens the grave sizes 1 .. m->size (GVYARD.open)
    of the graveyard building m->bld, when that size's list exists and the yard's level (GVYARD.kind) reaches it. Returns 0,
    -8 for a size other than 1 .. 3, -7 when the size cannot be opened, otherwise a negative reason as gv_BuryCharacter */
 
@@ -978,7 +968,7 @@ int gv_OrderAdjustEntry(AIBLD *bld, int v, int b, int x) {
   }
   return -1;
 }
-/* 0x4f0c80, server:0x10010570, graveyard order type 5 (GVORDER m, sent by gv_OrderAdjustEntry): adds m->price (here a signed delta) to the
+/* 0x4f0c80, graveyard order type 5 (GVORDER m, sent by gv_OrderAdjustEntry): adds m->price (here a signed delta) to the
    byte GVENTRY.b0c of the entry m->entry of the size m->size of the graveyard building m->bld, clamped to 0 .. 0xff.
    Returns 0, or a negative reason as gv_BuryCharacter (-7 no such entry) */
 
@@ -1023,7 +1013,7 @@ int gv_OrderNewDead(AIBLD *bld, int x) {
   m.price = x;
   return cm_SendGraveOrder(&m);
 }
-/* 0x4f0dd0, server:0x10010660, graveyard order type 6 (p: +8 the object id, +0x13 the number): makes that many new dead (0x4ef9c0); 0 when some were made, else -4 */
+/* 0x4f0dd0, graveyard order type 6 (p: +8 the object id, +0x13 the number): makes that many new dead (0x4ef9c0); 0 when some were made, else -4 */
 
 int gv_AddNewDead(GVORDER *m) {
   AIBLD *bld;
@@ -1055,7 +1045,7 @@ int gv_OrderMoveGrave(AICHAR *c, int to, AIBLD *o, int from, int entry,
   m.price = price;
   return cm_SendGraveMove(&m);
 }
-/* 0x4f0ed0, server:0x10010710, runs a grave move (GVMOVE m, message 0x61, sent by gv_OrderMoveGrave): the entry m->entry of the size m->from
+/* 0x4f0ed0, runs a grave move (GVMOVE m, message 0x61, sent by gv_OrderMoveGrave): the entry m->entry of the size m->from
    of the graveyard building m->bld, held by the character m->chr (GVENTRY.w08 == AICHAR.w050), moves to the first free
    entry of the size m->to (gv_FindEntry, gv_EntryIsFree): its dead (GVGRAVE records in use) are packed into the free
    records of the new entry and cleared at the old one; the holder goes over, the new lease runs to ai_Time_rec.year + 10.
@@ -1121,12 +1111,8 @@ moved:
   dst->until = (unsigned short)(ai_Time_rec.year + 10);
   dst->b0c = 0xff;
   src->until = 0xff;
-#ifdef DCP_TARGET_server
-  m->objId = ai_NextObjectId; /* the server hands out the ids */
-#else
   if (net_Conn_rec.s != INVALID_SOCKET)
     ai_NextObjectId = m->objId;
-#endif
   if (m->price > 0) {
     gm_AddNegative(c->netId, ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood, m->price);
     gm_AddObjekt(ai_Chars[bld->owner].netId,
@@ -1156,7 +1142,7 @@ int gv_OrderRaiseDead(AIBLD *o, int size, int entry, int grave, int kind) {
   }
   return -1;
 }
-/* 0x4f1200, server:0x100109b0, runs a raising of a dead person (GVRAISE m, message 0x62, sent by gv_OrderRaiseDead): the dead GVGRAVE m->grave
+/* 0x4f1200, runs a raising of a dead person (GVRAISE m, message 0x62, sent by gv_OrderRaiseDead): the dead GVGRAVE m->grave
    of the entry m->entry of the size m->size of the graveyard building m->bld becomes a living character of kind 0x14 in
    the first free ai_Chars slot (or one of kind 0xf, as ahm_CreateAlchemist): the building is its home, its title m->kind,
    its skills half the grave's traits, its names and sex the grave's, f014 = 1000 / (random * 4 + 8), its relations to
@@ -1262,10 +1248,8 @@ unsigned gv_RaiseDead(GVRAISE *m) {
         f3gmt_Relations_tbl[c->id][j] = (signed char)util_Random(0x40) - 0x20;
         ai_RelationMem_arr[c->id][j] = 0;
       }
-#ifndef DCP_TARGET_server /* no stage and no head icon on the server */
       gm_PlaceOnStage(c->netId, bld->id, -1, 0, 0);
       gm_ChooseHeadIcon(c);
-#endif
       if (q->id == e->id) {
         n = 0;
         if (gv_EntryCounts[m->size] > 0) {
@@ -1432,7 +1416,7 @@ int gv_WriteGraveyard(void *f, AIBLD *bld) {
   }
   return 1;
 }
-/* 0x4f1aa0, server:0x10010d70, reads the graveyard record of 0x4f17f0 from the file f for the object o (allocated by 0x4efc10): the same fields in the same order; the graves' zombie pointers are rebuilt from the saved indexes; 1 when all was read */
+/* 0x4f1aa0, reads the graveyard record of 0x4f17f0 from the file f for the object o (allocated by 0x4efc10): the same fields in the same order; the graves' zombie pointers are rebuilt from the saved indexes; 1 when all was read */
 
 int gv_ReadGraveyard(void *f, AIBLD *o) {
   GVYARD *g;
@@ -1788,17 +1772,17 @@ float gv_SeanceChance(AIBLD *o) {
 /* the graveyard's named constants, this unit's first .rdata (0x5ee034..) */
 const float gv_SaleShares[] = {
     0.800000012f, 0.699999988f, 0.600000024f,
-    0.5f}; /* 0x5ee034, server:0x1002474c, the owner's share of a grave sale per size */
+    0.5f}; /* 0x5ee034, the owner's share of a grave sale per size */
 const float gv_GraveWear[] = {
     15.0f, 12.5f, 10.0f,
     7.5f}; /* 0x5ee044, the care a grave entry of each size loses per step (gv_GraveyardTurn: times (random + 1) / 2 and the care / 255) */
-const int gv_EntryCounts[] = {1, 2, 4, 8};    /* 0x5ee054, server:0x1002476c, entries per kind */
-const int gv_EntryTotals[] = {0, 12, 20, 30}; /* 0x5ee064, server:0x1002477c */
-const int gv_GraveTotals[] = {0, 16, 32, 64}; /* 0x5ee074, server:0x1002478c */
+const int gv_EntryCounts[] = {1, 2, 4, 8};    /* 0x5ee054, entries per kind */
+const int gv_EntryTotals[] = {0, 12, 20, 30}; /* 0x5ee064 */
+const int gv_GraveTotals[] = {0, 16, 32, 64}; /* 0x5ee074 */
 /* the entries of the lists l = 0 .. 3 (the grave sizes) by the building's level (AIBTYPE.cap247): four arrays, not one
    int[4][4]: VC6 gives a const object of 64 bytes or more 8-byte alignment (and its section), and the original's
    section of these constants starts at 0x5ee034 (4 mod 8), so no object in it is that large */
-const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* 0x5ee084, server:0x1002479c */
-const int gv_ListEntries1[4] = {0, 4, 6, 8};   /* 0x5ee094, server:0x100247ac */
-const int gv_ListEntries2[4] = {0, 0, 2, 4};   /* 0x5ee0a4, server:0x100247bc */
-const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* 0x5ee0b4, server:0x100247cc */
+const int gv_ListEntries0[4] = {0, 8, 12, 16}; /* 0x5ee084 */
+const int gv_ListEntries1[4] = {0, 4, 6, 8};   /* 0x5ee094 */
+const int gv_ListEntries2[4] = {0, 0, 2, 4};   /* 0x5ee0a4 */
+const int gv_ListEntries3[4] = {0, 0, 0, 2};   /* 0x5ee0b4 */

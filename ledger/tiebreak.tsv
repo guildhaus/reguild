@@ -4667,6 +4667,7 @@ exe	0x005de470	mss_AutoCleanupExit	mss32lib	47db3aa67c7b30ae	no	byte	control=byt
 server	0x10002620	err_Write	err	d7e93be84a28242b	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	14445a58257fd08d
 server	0x10003230	err_Init	err	e1cab4d0eb55fd6f	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	487529edf423d3cd
 server	0x100033d0	err_Exit	err	6c26235bde6e3f7c	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	487529edf423d3cd
+server	0x100034b0	check_header	gzio	43a3619d1480c49a	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	398a844ffe0ea80e
 server	0x10008d20	srv_Main	server_main	a42f39f3b431ab40	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=127	4d4d9f0519b1bb76
 server	0x10009590	srv_Start	server_main	7d1ea3ab1e941a14	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9
 server	0x10009840	srv_Accept	server_main	f44fedf41a176655	no	draft	sweep control=draft best=draft by the build's declarations; codegens=1 compiled=316	217db6e2e21c0dd9

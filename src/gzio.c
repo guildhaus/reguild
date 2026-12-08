@@ -33,7 +33,7 @@ struct internal_state {
       free(p);                                                                 \
   }
 
-static int gz_magic[2] = {0x1f, 0x8b}; /* 0x5fd1bc, gzip magic header */
+static int gz_magic[2] = {0x1f, 0x8b}; /* 0x5fd1bc, server:0x1002636c, gzip magic header */
 
 /* gzip flag byte */
 #define ASCII_FLAG 0x01  /* bit 0 set: file probably ascii text */

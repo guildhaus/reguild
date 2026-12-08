@@ -19,9 +19,9 @@ static int gz_magic[2] = {
     0x1f, 0x8b};      /* 0x5f9004, the first data of this file (as in gzio.c) */
 VFSDIR *vfs_Root = 0; /* 0x6333fc, the root of the VFS directory tree */
 struct MPOOL *vfs_EntryPool = 0; /* 0x633400 */
-struct MPOOL *vfs_FilePool = 0;  /* 0x633404, server:0x10031260 */
+struct MPOOL *vfs_FilePool = 0;  /* 0x633404 */
 char vfs_IgnoreCase = 0;         /* 0x633408 */
-int vfs_OpenCount = 0;           /* 0x63340c, server:0x10031268 */
+int vfs_OpenCount = 0;           /* 0x63340c */
 const char vfs_Ext[][6] = {
     ".BIN5", ".BIN4", ".BIN3", ".BIN2",
     ".BIN1", ".BIN0", ".BIN"}; /* 0x5eba40, ".BIN5", ".BIN4", ... */
@@ -863,7 +863,7 @@ VFSFILE *vfs_Tfopen(char *name, char *mode, VFSDIR *dir) {
   }
   return f;
 }
-/* 0x430aa0, server:0x100086d0, returns the size of a written memory file. */
+/* 0x430aa0, returns the size of a written memory file. */
 
 int vfs_fclose(VFSFILE *f) {
   int ret = 0;
@@ -915,7 +915,7 @@ int vfs_fclose(VFSFILE *f) {
   }
   return ret;
 }
-/* 0x430bd0, server:0x10008800, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
+/* 0x430bd0, reads size * n bytes of an open VFS file into buf: from the memory image, from inside a zip
    archive (unzReadCurrentFile), inflated (gzread) or plain (fread); returns the number of bytes read (0 at
    the end of a memory image), (unsigned)-1 for a closed or write-only file */
 
@@ -1124,7 +1124,7 @@ long vfs_ftell(VFSFILE *f) {
   }
   return r;
 }
-/* 0x4311d0, server:0x100089c0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
+/* 0x4311d0, opens a memory buffer as a file. mode: R read (default), W write, Z deflated, N not deflated;
    without Z or N a read buffer is deflated if it starts with the gzip magic. */
 
 VFSFILE *vfs_MemOpen(unsigned char *buf, unsigned int size, char *mode) {

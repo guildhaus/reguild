@@ -25,7 +25,7 @@ extern int gm_QueryDepth_gxu7;
 
 #include "cm.h"
 int ls_Language = 65535; /* 0x62364c, the language number ( */
-int ls_Version = 65626;  /* 0x623650, server:0x1002a9b0 */
+int ls_Version = 65626;  /* 0x623650 */
 const char ls_LanguageNames[][0x40] = {
     "GERMAN", "ENGLISH", "FRENCH", "ITALIAN",
     "SPANISH"};                /* 0x5ee978, the language names (5 of */
@@ -1169,7 +1169,7 @@ int ls_WriteEnvironment(VFSFILE *f) {
     return 0;
   return 1;
 }
-/* 0x51c920, server:0x10011170, reads count items of size bytes into buf (vfs_fread, 0x430bd0, the counterpart of vfs_fwrite):
+/* 0x51c920, reads count items of size bytes into buf (vfs_fread, 0x430bd0, the counterpart of vfs_fwrite):
    true when the read returned a positive count */
 
 int ls_Read(void *buf, int size, int count, VFSFILE *f) {
@@ -1180,7 +1180,7 @@ int ls_Read(void *buf, int size, int count, VFSFILE *f) {
 
 unsigned short ai_ScrImage_arr[19200]; /* 0x766320, the */
 LSHDR
-ls_LoadedHeader; /* 0x76f920, server:0x101db040, the 0x100-byte header of the loaded save game (id, flag byte, name, ..; ls_ReadSaveHeader fills it up to +0xfc) */
+ls_LoadedHeader; /* 0x76f920, the 0x100-byte header of the loaded save game (id, flag byte, name, ..; ls_ReadSaveHeader fills it up to +0xfc) */
 int cm_SaveAcks[8][2];   /* 0x76fa20 */
 #define LS_RD(p, sz) ls_Read((p), (sz), 1, h)
 #define LS_CLOSEFAIL                                                           \
@@ -1302,7 +1302,7 @@ close:
   vfs_fclose(h);
   return 0;
 }
-/* 0x51cee0, server:0x100111a0, reads the header of a save game into h (an LSHDR), each field from the version it came in
+/* 0x51cee0, reads the header of a save game into h (an LSHDR), each field from the version it came in
    with (the version itself goes to ls_Version); the 160 x 120 screen shot (24 bit, 0xe100 bytes) is converted
    into ai_ScrImage_arr. Returns 1, 0 when a read fails or the version is below 0x10025 */
 
@@ -1345,7 +1345,6 @@ int ls_ReadSaveHeader(VFSFILE *f, LSHDR *hd) {
         LS_R(&hd->party[i], 4)
     }
     LS_R(shot, 0xe100)
-#ifndef DCP_TARGET_server /* the server shows no screen shot */
     for (j = 0x78; j != 0;
          j--) { /* the 160 x 120 screen shot, 24 bit, into the 16-bit image */
       for (i = 0xa0; i != 0; i--) {
@@ -1354,7 +1353,6 @@ int ls_ReadSaveHeader(VFSFILE *f, LSHDR *hd) {
         k++;
       }
     }
-#endif
   }
   if (shot != 0)
     mem_Free(shot);
@@ -1400,7 +1398,7 @@ int ls_LoadScene(VFSFILE *f) {
   d3if_SelectScene(saved, 0);
   return 1;
 }
-/* 0x51d3d0, server:0x10011500, reads the object list 0x7e3f34 (after 0x4fe830 cleared it): the count, then each record in the pieces of the writer 0x519bf0; the count is kept in 0x6f1bdc. Returns 1 */
+/* 0x51d3d0, reads the object list 0x7e3f34 (after 0x4fe830 cleared it): the count, then each record in the pieces of the writer 0x519bf0; the count is kept in 0x6f1bdc. Returns 1 */
 
 int ls_ReadObjects(VFSFILE *f) {
   int n, i;
@@ -1442,7 +1440,7 @@ char ls_ClearObjectFlag(D3OBJECT *o) {
   o->flags &= ~4;
   return 1;
 }
-/* 0x51d550, server:0x10011620, reads the buildings ai_lpBuildings from the save file f (the counterpart of ls_WriteBuildings): for each of n
+/* 0x51d550, reads the buildings ai_lpBuildings from the save file f (the counterpart of ls_WriteBuildings): for each of n
    AIBLD records the fields (workRate above 4 is reset to 2; priceFactor from 0x10028, the round sums from 0x10057, a
    dropped int below 0x10032), for the type 0x1e a new vegetation map ("f3g:PlantMap", 64 records, their objects 0),
    for the types 0x48 .. 0x4a / 0x4b .. 0x4d their graveyard / alchemist record (gv_ReadGraveyard / ahm_ReadRecord; below
@@ -1540,7 +1538,7 @@ int ls_ReadBuildings(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x51db00, server:0x10011bd0, reads the 16 player records gm_PlayerRecsArr (AIFIN, 0xac bytes each; the counterpart of the writer 0x51a1a0): the fields, each version gated (spyPaid from 0x1002c, buildPaid .. officeSentences from 0x10014, pokerChance = 1.0 below 0x10056, the 0x11 (0x0e below 0x10046) jobByGroup bytes from 0x10015, saved70 from 0x10018). Returns 1, 0 when a read fails. */
+/* 0x51db00, reads the 16 player records gm_PlayerRecsArr (AIFIN, 0xac bytes each; the counterpart of the writer 0x51a1a0): the fields, each version gated (spyPaid from 0x1002c, buildPaid .. officeSentences from 0x10014, pokerChance = 1.0 below 0x10056, the 0x11 (0x0e below 0x10046) jobByGroup bytes from 0x10015, saved70 from 0x10018). Returns 1, 0 when a read fails. */
 
 int ls_ReadPlayerRecords(VFSFILE *f) {
   int k, i, n;
@@ -1590,7 +1588,7 @@ int ls_ReadPlayerRecords(VFSFILE *f) {
   }
   return 1;
 }
-/* 0x51de70, server:0x10011f40, reads the characters (the counterpart of the header writer 0x5194c0 and the character writer 0x51a4b0): ai_PlayerId, ai_CharCount, the two judge pointers ai_JudgeCatholic / ai_JudgeProtestant and the eight slots of ai_KindBChars (from 0x10016), then ai_CharCount records of the 0x21c bytes of ai_Chars (the id word first, it picks the record): each field from its version (the reference fields +0x54 / +0x18c get their base 0x59a / 0x639 added, +0x174 is 2 instead of 4 below 0x10020), some fields with their defaults for older versions (+0x20c = -1 and +0x190 = 4 below 0x1003e, +0x1cc = 0 below 0x10049); the last chunk +0x210 .. +0x218 from 0x10036. Returns 1, 0 when a read fails. */
+/* 0x51de70, reads the characters (the counterpart of the header writer 0x5194c0 and the character writer 0x51a4b0): ai_PlayerId, ai_CharCount, the two judge pointers ai_JudgeCatholic / ai_JudgeProtestant and the eight slots of ai_KindBChars (from 0x10016), then ai_CharCount records of the 0x21c bytes of ai_Chars (the id word first, it picks the record): each field from its version (the reference fields +0x54 / +0x18c get their base 0x59a / 0x639 added, +0x174 is 2 instead of 4 below 0x10020), some fields with their defaults for older versions (+0x20c = -1 and +0x190 = 4 below 0x1003e, +0x1cc = 0 below 0x10049); the last chunk +0x210 .. +0x218 from 0x10036. Returns 1, 0 when a read fails. */
 
 int ls_ReadCharacters(VFSFILE *f) {
   int cnt;
@@ -1600,11 +1598,7 @@ int ls_ReadCharacters(VFSFILE *f) {
   int model; /* the model record's id (+0x184), resolved after the load */
   AICHAR *c;
 
-#ifdef DCP_TARGET_server
-  LS_R(&id, 2) /* the server has no player of its own */
-#else
   LS_R(&ai_PlayerId, 2)
-#endif
   LS_R(&cnt, 4)
   ai_CharCount = cnt;
   LS_R(&ai_JudgeCatholic, 4)
@@ -1644,9 +1638,7 @@ int ls_ReadCharacters(VFSFILE *f) {
       LS_R(c->family, 0x10)
     LS_R(&c->w050, 2)
     LS_R(&c->ref54, 4)
-#ifndef DCP_TARGET_server /* the server keeps the texture set and the picture as read */
     c->ref54 += 0x59a;
-#endif
     LS_R(&c->generation, 1)
     LS_R(c->relatives, 0x20)
     if (ls_Version >= 0x10024)
@@ -1672,9 +1664,7 @@ int ls_ReadCharacters(VFSFILE *f) {
     LS_R(&c->job, 4)
     LS_R(&c->jobKind, 1)
     LS_R(&c->picture, 4)
-#ifndef DCP_TARGET_server
     c->picture += 0x639;
-#endif
     LS_R(&c->v190, 4)
     if (ls_Version < 0x1003e)
       c->v190 = 4;
@@ -1960,7 +1950,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
   } while (i < CH_QUEUE);
   return 1;
 }
-/* 0x51f080, server:0x10012810, reads what ls_WritePlayerSlots writes: the record count of the stock blocks (from version 0x10048, else
+/* 0x51f080, reads what ls_WritePlayerSlots writes: the record count of the stock blocks (from version 0x10048, else
    0x3e), the five blocks of gm_StockBlocks_abu7 (four header words, then that many goods records with the fields +0 (2
    bytes), +4, +8, +0xc, +0x20, +0x24, +0x30, +0x34, +0x38, +0x3c (2 bytes), +0x2c), then the four player slots of
    ai_PlayerSlotsArr field by field (the map offset +0x2ec from version 0x10037). Finally the town text of the first
@@ -2038,7 +2028,6 @@ int ls_ReadPlayerSlots(VFSFILE *f) {
     if (ls_Version >= 0x10037)
       LS_R(slot + 0x2ec, 8)
   }
-#ifndef DCP_TARGET_server /* the server keeps no town name */
   sprintf(buf, "_STADTAUSWAHL_%s_INFO+0", ai_PlayerSlotsArr[0].name);
   strupr(buf);
   k = txt_FindKey(buf);
@@ -2046,7 +2035,6 @@ int ls_ReadPlayerSlots(VFSFILE *f) {
     strcpy(ai_PlayerSlotsArr[0].townName, txt_Ptrs[k]);
   else
     strcpy(ai_PlayerSlotsArr[0].townName, ai_PlayerSlotsArr[0].name);
-#endif
   return 1;
 }
 /* 0x51f650, reads the two relation maps f3gmt_Relations_tbl / ai_RelationMem_arr (n x n bytes, a row of 0x300: n = 0x100 below 0x1003a, 0x100 below 0x10042 else 0x300; the second map from 0x10036). Returns 1 */
@@ -2347,7 +2335,7 @@ int ls_ReadEnvironment(VFSFILE *f) {
     return 1;
   return 0;
 }
-/* 0x5206b0, server:0x10012d60, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Evts in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_aRunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecords and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
+/* 0x5206b0, the fix-up after a load, the counterpart of ls_RefsToIds 0x519a00 before a save: it turns the loaded ids back into pointers: the player's character (ai_PlayerChar = gm_FindChar, 0 = fail), the market building (ai_MarketBuilding = gm_BuildQuery (1, 5, 10)), the eight kind 0xb characters (ai_KindBChars, from version 0x10017), the reference fields of the used ai_Chars records (bld / bld2 by gm_FindById, job by he_FindEvent, model cleared), the objects of ai_Objects (an object with an owner is appended to the owner's list: AIBLD.objList, AIOBJ.list or AICHAR.inventory, linked by AIOBJ.next; a cart of goods type 0x1d loses its job24), the events of he_Evts in scene 0 (the kinds 0x29 0x2d 0x2f 0x11 0x25 5 10 0x26 or those in the event bar re-run their handler he_aRunHandlers[kind] with ai_GameState = 2 and the stage cleared, the stage put back after; the kinds 0xd / 0xf / 0x78 / 0x76 / 0x14 get their own fixes), the events of the carried-goods records gm_CarryRecords and the values of cm_TxStates_tbl by kind (1 gm_FindChar, 3 gm_FindObjectInst, 2 gm_FindBuildingById, 9 cm_PartyById); it closes with gm_ResetStock. Returns 1, 0 when the player's character is gone */
 
 int ls_FixupAfterLoad(void) {
   int i, saved, v;
@@ -2374,13 +2362,11 @@ int ls_FixupAfterLoad(void) {
         c->bld2 = 0;
       else
         gm_FindById(&c->bld2, 0, 0, (int)c->bld2);
-#ifndef DCP_TARGET_server /* the server keeps no events or models */
       if ((int)c->job == -1)
         c->job = 0;
       else
         c->job = he_FindEvent(1, 1, (int)c->job);
       c->scene = 0;
-#endif
     }
   }
   for (i = 0; i < f3gm_ObjectCount; i++) {
@@ -2420,7 +2406,6 @@ int ls_FixupAfterLoad(void) {
       }
     }
   }
-#ifndef DCP_TARGET_server /* nor events, carried goods or sent states */
   saved = d3_CurrentScene;
   d3if_SelectScene(0, 0);
   for (j = he_Evts; (intptr_t)j < (intptr_t)&he_Evts[0x400]; j++) {
@@ -2479,7 +2464,6 @@ int ls_FixupAfterLoad(void) {
         cm_TxStates_tbl[i].ref = cm_PartyById(cm_TxStates_tbl[i].value);
     }
   }
-#endif
   gm_ResetStock();
   return 1;
 }
@@ -2528,7 +2512,7 @@ int ls_SendGame(char *name) {
   vfs_fclose(fh);
   return 1;
 }
-/* 0x520b80, server:0x10012f20, takes the save game that arrived over the network: waits (pumping messages and the network) until
+/* 0x520b80, takes the save game that arrived over the network: waits (pumping messages and the network) until
    cm_LoadBuf holds all cm_dwLoadSize bytes, opens it as a memory file, reads its header and, only for a network start
    (header flag bit 1) of a version up to 0x1005a, the globals as ls_LoadGame does (the id counters, the clock and
    its copy ai_TimeCopyRec, the own player and its character, the counters, the update block, the party / crime ids
@@ -2537,57 +2521,6 @@ int ls_SendGame(char *name) {
    file and frees the buffer; returns 1, 0 when a step fails. */
 
 int ls_ReceiveGame(void) {
-#ifdef DCP_TARGET_server
-  VFSFILE *h;
-  int i;
-
-  /* the server: the game is all there when it is read, its header goes to ls_LoadedHeader, no scene. It opens the
-     upload's buffer srv_Load.buf, but a failure and the end free cm_LoadBuf, the game's own (never set here) */
-  h = vfs_MemOpen(srv_Load.buf, cm_dwLoadSize, "rb");
-  if (h == 0) {
-    mem_Free(cm_LoadBuf);
-    cm_LoadBuf = 0;
-    return 0;
-  }
-  ls_ReadSaveHeader(h, &ls_LoadedHeader);
-  if ((ls_LoadedHeader.flags & 2) == 0 || ls_LoadedHeader.version > 0x1005a ||
-      ls_LoadedHeader.version < 0x10013)
-    LS_LOADFAIL
-  ai_PlayerChar = 0;
-  if (!LS_RD(&ai_NextObjectId, 4) || !LS_RD(&ai_NextEventId, 4) ||
-      !LS_RD(&ai_Time_rec, 0xe) || !LS_RD(&ai_OwnPlayer, 1) ||
-      !LS_RD(&ai_PlayerChar, 4) || !LS_RD(&ai_NextCharNumber, 4) ||
-      !LS_RD(&ai_NextPlayerNumber, 4) || !LS_RD(&ai_CharCount, 4))
-    LS_LOADFAIL
-  LS_RD(&ls_SpareInt, 4);
-  LS_RD(&ai_UpdateInfo, sizeof(AIUPDATE)); /* 0xf89580 */
-  if (ls_Version >= 0x10030)
-    LS_RD(&ai_NextPartyId, 4);
-  if (ls_Version >= 0x1003d)
-    LS_RD(&ai_NextCrimeId, 4);
-  else
-    ai_NextCrimeId = 1000000;
-  if (ls_ReadObjects(h) == 0)
-    LS_LOADFAIL
-  if (ls_ReadBuildings(h) == 0)
-    LS_LOADFAIL
-  if (ls_ReadPlayerRecords(h) == 0)
-    LS_LOADFAIL
-  if (ls_ReadCharacters(h) == 0)
-    LS_LOADFAIL
-  for (i = 0; i < 768; i++) {
-    if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 6)
-      ai_Chars[i].kind = 5;
-  }
-  if (ls_ReadPlayerSlots(h) == 0)
-    LS_LOADFAIL
-  if (ls_Version >= 0x10045 && amt_LoadAemter(h, ls_Version) == 0)
-    LS_CLOSEFAIL
-  if (ls_FixupAfterLoad() == 0)
-    LS_LOADFAIL
-  vfs_fclose(h);
-  return 1;
-#else
   VFSFILE *h;
   LSHDR hdr;
   int i;
@@ -2644,6 +2577,5 @@ int ls_ReceiveGame(void) {
   mem_Free(cm_LoadBuf);
   cm_LoadBuf = 0;
   return 1;
-#endif
 }
 
