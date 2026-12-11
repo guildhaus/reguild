@@ -28,3 +28,16 @@ tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` 
 The survivors of these groups move with every change of which functions our link keeps (/OPT:REF, the TL's
 guarded code): the items above fall and come back from commit to commit (ch_CreateLowPolyBody's group was byte
 at 4777a5d6, not before or after). They are judged in the final layout phase only.
+
+## Declaration-set casualties (fitted once, with the final headers)
+
+The code of a few functions depends on their literals' C1 ordinals mod 64 (notes/vc6-matching.md, "Declaration
+set"), so a header change elsewhere can flip them without any change of their own. While the TL's headers are still
+changing, a header change whose net declaration count no plausible form can steer is accepted, and the functions it
+flips are listed here instead of steering the count with invented declarations. Once the headers are final, the
+declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
+
+| item | TL address | fell in | what differs |
+|---|---|---|---|
+| he_RunBurglary | 0x550030 | b708a618 (D2SURF, net k = +9) | 4 bytes from +0xc8d: constant reload order |
+| cm_RunTrial | 0x4c9a20 | b708a618 (D2SURF, net k = +9) | 9 bytes from +0x16ad: constant reload order |
