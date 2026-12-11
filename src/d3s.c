@@ -1259,7 +1259,11 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
       slot->tex = tex_Load("Schatten", f, 0, 0);
 #ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (slot->tex && !slot->tex->surf)
+#ifdef DCP_TARGET_tl
+        tex_Reload(slot->tex);
+#else
         tex_Reload(slot->tex, 0);
+#endif
 #endif
     } else {
       size = d3s_TextureSizeVar;

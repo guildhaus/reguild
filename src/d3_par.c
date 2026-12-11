@@ -111,7 +111,11 @@ D3PARTSYS *par_Create(int count, char *tex, D3TEXFLAGS flags, float size,
   if (size > 0.0 && (unsigned)count > 0) {
     h = tex_Load(tex, flags, 0, 0);
     if (h) {
+#ifdef DCP_TARGET_tl
+      tex_Reload(h);
+#else
       tex_Reload(h, 0);
+#endif
       ps = mem_Alloc(0x31c, "d3_par:ParticleSystem");
       ps->tex = h;
       ps->texindex = ((char *)h - (char *)tst_Textures) >> 7;

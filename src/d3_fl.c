@@ -983,7 +983,11 @@ void d3fl_PrepareWater(D3FLMAP *map) {
             f.all = 0;
             f.b[0] = 0xac;
             if (tex = tex_Load("EF_WASS_06A_2T_W_AN0", f, 0, 0))
+#ifdef DCP_TARGET_tl
+              tex_Reload(tex);
+#else
               tex_Reload(tex, 0);
+#endif
           }
           for (j = first; j < map->nregions; j++) {
             regs[j].tex = regs[j].tex2 = tex;

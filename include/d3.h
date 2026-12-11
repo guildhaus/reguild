@@ -1086,7 +1086,11 @@ struct TSTEXTURE *tex_Load(
 void d3_SetObjectAlpha(D3OBJECT *obj, struct D3SURF *info,
                        D3TEXFLAGS f); /* 0x43d430, f.b[0] = alpha */
 struct TSTEXTURE;
+#ifdef DCP_TARGET_tl
+void tex_Reload(struct TSTEXTURE *tex); /* tl:0x451e40, the TL's has no keep */
+#else
 void tex_Reload(struct TSTEXTURE *tex, char keep); /* 0x460e50 */
+#endif
 struct TSTEXTURE;
 void tex_Release(struct TSTEXTURE *tex); /* 0x45fbc0 */
 struct TSTEXTURE;

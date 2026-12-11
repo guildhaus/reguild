@@ -298,6 +298,7 @@
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
 0x00413b10 d3t_UpdateRain
+0x00414460 d3t_CreateSnow
 0x004146c0 d3t_FreeSnow
 0x00414700 d3t_SetSnow
 0x00414940 d3t_UpdateSnow
@@ -685,6 +686,7 @@
 0x00437900 d3fl_LightCB
 0x00439030 d3fl_UpdateWater
 0x0043a910 d3fl_FarDist
+0x0043ad60 d3_CreateObject
 0x0043b030 d3if_Delete
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
@@ -709,6 +711,7 @@
 0x0043de50 d3_SetFogSet
 0x0043dfa0 d3_WriteObject
 0x0043e6c0 d3_SceneVersion
+0x0043e890 rd_object
 0x00440060 d3_LoadGroup
 0x00440180 d3io_SetStockDir
 0x004401a0 d3io_StockFile
@@ -1078,6 +1081,7 @@
 0x0046e660 ai_EvaluateProductionCategory2
 0x0046f2e0 ai_CalcMeisterWache
 0x0046fc10 ai_CalcAngriff
+0x00470360 ai_CalcMeisterDiebe
 0x00471b10 ai_CalcMeisterBank
 0x004721a0 ai_StartBuildingWork
 0x00472350 ai_EndWorkerPose
@@ -2095,6 +2099,7 @@
 0x004c90c0 cm_SessionAskPlayer
 0x004c91b0 cm_SessionAskAI
 0x004c92a0 cm_CheckTrial
+0x004c9a20 cm_RunTrial
 0x004cc670 cm_TrialAskAI
 0x004cc7e0 cm_SinkDownAction
 0x004cc860 cm_DuelSinkDown
@@ -3558,7 +3563,6 @@
 0x005793a0 lobby_ChoosePlayer
 0x00579ca0 lobby_ShowChat
 0x00579e00 ai_InitProductionTables
-0x00579f90 ai_ProductionWindow
 0x0057b8e0 ai_UpdateProdGoodsList
 0x0057c2d0 ai_UpdateMarketGoodsList
 0x0057cfa0 ai_UpdateStoreGoods

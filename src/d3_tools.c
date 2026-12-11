@@ -1439,7 +1439,11 @@ D3TSNOW *d3t_CreateSnow(int count) {
   flags.b[2] |= 2;
   snow->Texture = tex_Load("Schneeflocke", flags, 0, 0);
   if (snow->Texture)
+#ifdef DCP_TARGET_tl
+    tex_Reload(snow->Texture);
+#else
     tex_Reload(snow->Texture, 0);
+#endif
   return snow;
 }
 /* 0x414b50, frees the snow system: the flake list and texture, then resets the "DC_" textures'
@@ -2278,7 +2282,11 @@ void d3t_CreateSnowMipmaps(void) {
                          not placed yet */
     tex_SetHiColor(snow_tex, 1);
 #endif
+#ifdef DCP_TARGET_tl
+    tex_Reload(snow_tex);
+#else
     tex_Reload(snow_tex, 0);
+#endif
 #ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
     if (snow_tex->surf) {
       D3_ZERO(&snow_ddsd, sizeof(snow_ddsd));

@@ -351,7 +351,11 @@ D3OBJECT *rd_object(void *f, D3OBJECT *parent, unsigned int version,
             cnt = ops->ntex;
             for (n = 0; n < cnt; n++)
               if (tex[n])
+#ifdef DCP_TARGET_tl
+                tex_Reload(tex[n]);
+#else
                 tex_Reload(tex[n], 0);
+#endif
           }
         }
       }
@@ -401,7 +405,11 @@ D3FLMAP *d3io_ReadFloor(void *f, unsigned int version) {
               fl.s.b0 = 0x7f;
               tex = tex_Load(name, fl.f, (c2 & 0xf) << 2 | c3 & 1, 0);
               if (tex)
+#ifdef DCP_TARGET_tl
+                tex_Reload(tex);
+#else
                 tex_Reload(tex, 0);
+#endif
             }
             fl.all = 0;
             bio_rd_c(f, &c);

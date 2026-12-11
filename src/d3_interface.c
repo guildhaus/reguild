@@ -81,7 +81,11 @@ D3OBJECT *d3_CreateObject(D3OBJECT *a, const D3VECTOR *pos, const D3VECTOR *rot,
           tex = (struct TSTEXTURE **)obj->material->surf[i].texHandles;
           for (; n > 0; n--, tex++)
             if (*tex)
+#ifdef DCP_TARGET_tl
+              tex_Reload(*tex);
+#else
               tex_Reload(*tex, 0);
+#endif
         }
       }
       d3_SetObjectPos(obj, pos);
@@ -138,7 +142,11 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
 
           replaced = 0;
           if (reload)
+#ifdef DCP_TARGET_tl
+            tex_Reload(tex);
+#else
             tex_Reload(tex, 0);
+#endif
           ((struct TSTEXTURE **)surf->texHandles)[i] = tex;
           t = surf->tris;
           for (j = 0; j < surf->ntris; j++, t++)
@@ -680,7 +688,11 @@ struct TSTEXTURE *d3if_LoadSprite(char *name, char glow) {
   if (d3d_Device && (d3d_UsedCard.info.alphablend)) {
     t = tex_Load(name, f.raw, 0, 0);
     if (t)
+#ifdef DCP_TARGET_tl
+      tex_Reload(t);
+#else
       tex_Reload(t, 0);
+#endif
     return t;
   }
   return 0;
