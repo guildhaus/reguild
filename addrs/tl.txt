@@ -6358,7 +6358,9 @@
 0x0064cfc0 sv_SkyKeysWinter
 0x0064d030 sv_SkyKeysWinterAlt
 0x0064d0a0 sv_LevelAmbientWinter
+0x0064d110 sv_LampPhase
 0x0064d118 sv_PanelEnabled
+0x0064d124 sv_DayPhaseFrac
 0x0064d128 sv_PickX
 0x0064d12c sv_PickY
 0x0064d130 sv_ScrollForm
@@ -6851,6 +6853,8 @@
 0x0071d814 sv_ResearchClass
 0x0071d818 sv_LampSwitches
 0x0071d830 sv_ScreenDirty
+0x0071d844 sv_DayPhase
+0x0071d848 sv_ThunderFog
 0x0071d84c sv_CameraHeightStep
 0x0071d850 sv_BorderMoved
 0x0071d860 sv_ScrollVelX
@@ -7042,6 +7046,7 @@
 0x0078a800 ls_stPathSave
 0x0078aa80 sv_QuickJump
 0x0078aae0 sv_SelectionFlagsTab
+0x0078ade0 sv_SkyWorld_ptr
 0x0078ae00 sv_MessageTbl
 0x0078ae1c sv_SelectedItemObj
 0x0078ae20 sv_PickedObject
@@ -7052,6 +7057,7 @@
 0x0078bd50 sv_ViewRotEntries
 0x0078bd60 cm_ChatLogList
 0x0078c560 ai_SceneCharsEntries
+0x0078c5e0 sv_SkyScaleVar
 0x0078c600 sv_StripEntries
 0x0078c618 sv_ClickedBuildingObj
 0x0078c61c sv_ClickedItemCurrent

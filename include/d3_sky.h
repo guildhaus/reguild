@@ -34,13 +34,20 @@ typedef struct D3SKYLAYER { /* 0x2c bytes */
   float voffset;            /* 0x14 */
   float vscale;             /* 0x18 */
   struct TSTEXTURE *t;      /* 0x1c */
+#ifdef DCP_TARGET_tl /* tl: next before flags (d3sky_DeleteLayer tl:0x44efb0 links through tl:0x20,
+                        d3sky_SetLayerTex tl:0x44f190 reads the flags at tl:0x24, d3sky_FadeLayer tl:0x44f140 the
+                        alpha bytes at tl:0x28..0x2a) */
+  struct D3SKYLAYER *next; /* tl:0x20 */
+#endif
   D3TEXFLAGS
   flags; /* 0x20, b[0] initial alpha, b[2] 1: modulate with the sky colour alpha, 2: ? */
   unsigned char alpha0; /* 0x24 */
   unsigned char alpha1; /* 0x25 */
   unsigned char alpha;  /* 0x26 */
   char pad27;
+#ifndef DCP_TARGET_tl
   struct D3SKYLAYER *next; /* 0x28 */
+#endif
 } D3SKYLAYER;
 
 typedef struct D3SKY {                         /* 0xacc bytes */
