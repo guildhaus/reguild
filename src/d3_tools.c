@@ -1522,7 +1522,12 @@ void d3t_UpdateRain(D3TRAIN *rain, float dt) {
 }
 /* 0x414590, per frame: eases count and wind toward their targets over time30..time34 / time38..time3c,
    advances the drops (d3t_UpdateRain) and draws every fully visible drop as a line from head to tail
-   (D3DPT_LINELIST, at most 128 vertices per batch) tinted by a count-based fade; no-op without drops. */
+   (D3DPT_LINELIST, at most 128 vertices per batch) tinted by a count-based fade; no-op without drops. 
+   tl:0x414170, open (the TL's form is not written): the TL's draws through a vertex buffer of its own (tl:0x65efd4,
+   created by tl:0x416480 / released by tl:0x416440 around the device reset, main_WindowProc tl:0x51fbfc /
+   tl:0x51fc24; the snow's at tl:0x65efd8): no viewport test, SetVertexShader(XYZRHW | DIFFUSE), Lock(DISCARD),
+   x / y / depth / rhw 1 / colour per point, DrawPrimitive(LINELIST, 0, n / 2) per 128 points. It needs <d3d8.h>
+   in this unit, which includes <d3d.h> through dd_vesa.h and ts_texture.h (a TL copy of the unit would do). */
 
 void d3t_DrawRain(D3TRAIN *rain) {
   D3DTLVERTEX VertBuff[128];

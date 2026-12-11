@@ -646,6 +646,7 @@
 0x0042eb90 d3anim_PauseAnim
 0x0042ebf0 d3anim_PlayAnim
 0x0042ec80 d3anim_GetMainSlot
+0x0042ecd0 d3anim_BlendWeights
 0x0042ff20 d3anim_SetFrame
 0x0042ffc0 d3d_SetConfig
 0x00430310 d3d_SetViewport
@@ -733,12 +734,16 @@
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
 0x0043b1a0 d3if_ShowTree
+0x0043b1e0 d3if_Reload
 0x0043b480 d3if_InitScene
 0x0043bbf0 d3if_ClearScene
+0x0043bd00 d3if_MoveCB
+0x0043bd50 d3if_MoveObject
 0x0043bf50 d3if_PickCB
 0x0043c040 d3if_Pick
 0x0043c0f0 d3if_ScreenBox
 0x0043c320 d3if_CreateCameras
+0x0043c460 d3if_ClearView
 0x0043c490 d3_YawTo
 0x0043d2f0 d3_FindObjectCB
 0x0043d390 d3_FindObject
@@ -920,6 +925,7 @@
 0x0044f380 d3sky_Free
 0x0044f3a0 d3sm_GetGround
 0x0044f460 d3sm_Sample
+0x0044f9d0 d3sm_BoundsCB
 0x00450290 d3sm_Replace
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
@@ -1124,6 +1130,7 @@
 0x004692f0 d2_SetClipRect
 0x004694b0 d2_StartAnim
 0x00469530 d2_FreeAnim
+0x0046bdd0 d3if_LoadSprite
 0x0046be20 d3if_FreeSprite
 0x0046be50 ai_Init
 0x0046bef0 ai_UpdateNeeds
@@ -1654,7 +1661,6 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
-0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f

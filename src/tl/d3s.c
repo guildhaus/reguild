@@ -1,5 +1,7 @@
 /* d3s.c (GildeGold_TL.exe) -- the TL's d3s (tl:0x44bcf0..0x44e5c0, between d3_quad and d3_sky): src/d3s.c with the
-   shadows rendered by Direct3D 8. None of the exe's span and triangle rasterizer is in the image: the TL renders an
+   shadows rendered by Direct3D 8. Of the exe's span and triangle rasterizer only the shadow map's part is in the image,
+   before this unit's start (tl:0x44b450..0x44bcf0, seven functions after d3_GetBoxVerts; d3s_ShadowTriangle's TL form
+   tl:0x44b840 is called by d3sm_ShadowCB tl:0x44fa90; not written yet): the TL renders an
    object's D3DX mesh, flattened onto the ground plane by D3DXMatrixShadow, into a cached shadow texture through an
    ID3DXRenderToSurface per texture size (d3s_RenderSurf), and each shadow slot (D3MESHSUB) keeps its own vertex and
    index buffer for the quad or terrain patch the texture lies on. The lights come from d3_light's shadow light

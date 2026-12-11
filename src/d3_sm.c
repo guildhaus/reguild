@@ -146,6 +146,23 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
   D3VERTEX *v;
   int i, k;
 
+#ifdef DCP_TARGET_tl
+  /* tl:0x44f9d0, the TL's: the eight corners of the stock object's box (GetBox, world space); a transient object
+     counts when blocked or 8 is set */
+  if (obj->material && (m = obj->info) &&
+      (!(obj->stateFlags & D3OF_TRANSIENT) || (obj->stateFlags & (D3OF_BLOCKED | D3OF_S5)))) {
+    if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+      d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+    v = m->mesh->GetBox(obj, m, &obj->material->worldMatrix);
+    for (i = 0; i < 8; i++, v++) {
+      for (k = 0; k < 3; k++) {
+        (&box[0].x)[k] = min((&box[0].x)[k], (&v->x)[k]);
+        (&box[1].x)[k] = max((&box[1].x)[k], (&v->x)[k]);
+      }
+    }
+  }
+  return 1;
+#else
   if (m && (!(obj->stateFlags & D3OF_TRANSIENT) || (obj->stateFlags & D3OF_BLOCKED))) {
     for (i = 0, v = m->keys; i < obj->info->nkeys; i++, v++) {
       for (k = 0; k < 3; k++) {
@@ -155,9 +172,14 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
     }
   }
   return 1;
+#endif
 }
 /* 0x45e210, d3_ForEachObject callback: maps the object's vertices into the height map and queues its
-   shadow casting triangles
+   shadow casting triangles.
+   tl:0x44fa90, open (the exe's form is placed): the TL's transforms the stock object's points by the world matrix
+   into a temporary vertex array (mem_Alloc nkeys * 0x50), works out the radius itself and rasterizes each shadow
+   casting triangle at once (the exe's d3sm_Build loop body, indices from D3BGF tl:0x280) through the rasterizer at
+   tl:0x44b840 (d3s_ShadowTriangle's TL form, not written: src/tl/d3s.c); no sort, no tri flags.
    @original the cross term's parenthesized (b->gx) of the second product: the original loads b before c
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
@@ -239,7 +261,10 @@ void d3sm_Replace(D3SM *h, int from, int to) {
     }
   }
 }
-/* 0x45e620, (re)builds the map from the terrain and the objects of the default scene */
+/* 0x45e620, (re)builds the map from the terrain and the objects of the default scene.
+   tl:0x450350: the TL's does not move the camera, transforms nothing and leaves the triangles to d3sm_ShadowCB.
+   Draft (tl): the three corner[3] sums load corner[2] first (the image: ax / ay / az), and the callback is the exe's
+   d3sm_ShadowCB. */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;
@@ -255,6 +280,7 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
 
   if (!h || h->size <= 0 || !h->data || !d3_pCamera)
     return;
+#ifndef DCP_TARGET_tl /* the TL's (tl:0x450350): world space, nothing transformed here, no busy count */
   d3_Busy++;
   pos.x = d3_pCamera->pos.x;
   pos.y = d3_pCamera->pos.y;
@@ -265,6 +291,7 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   d3_SetObjectPosXYZ(d3_pCamera, 0, 0, 0);
   d3_SetObjectRotXYZ(d3_pCamera, 0, 0, 0);
   d3_TransformMeshes();
+#endif
   box[0].x = 1e10f;
   box[0].y = 1e10f;
   box[0].z = 1e10f;
@@ -347,15 +374,21 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   h->cell.x = (box[1].x - box[0].x) / ((float)h->size - 1.75f);
   h->cell.y = (box[1].y - box[0].y) * (1.0f / 253.0f);
   h->cell.z = (box[0].z - box[1].z) / ((float)h->size - 1.75f);
+#ifndef DCP_TARGET_tl /* the TL's d3sm_ShadowCB works out the radius */
   radius = (int)(50.0f / h->cell.x + 0.5f) / 4;
   if (radius < 1)
     radius = 1;
   else if (radius > 4)
     radius = 4;
+#endif
   if (t)
     d3sm_Sample(t, h);
   else
     D3_ZERO(h->data, h->size * h->size);
+#ifdef DCP_TARGET_tl
+  /* the TL's d3sm_ShadowCB (tl:0x44fa90) rasterizes each object's triangles itself: no sort */
+  d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
+#else
   d3_SortCount_cnt = 0;
   d3_SortPtr = d3_SortBuffer;
   d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
@@ -417,6 +450,7 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   }
   d3_SortCount_cnt = 0;
   d3_SortPtr = d3_SortBuffer;
+#endif
   if (h->entries) {
     d3sm_Replace(h, 0xb, 0xc);
     for (i = 0; i < h->size; i++) {
@@ -426,9 +460,11 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
       h->entries[h->size * (i + 1) - 1].type = 0xd;
     }
   }
+#ifndef DCP_TARGET_tl
   d3_SetObjectPos(d3_pCamera, &pos.v);
   d3_SetObjectRot(d3_pCamera, &rot);
   d3_Busy--;
+#endif
 }
 /* 0x45eeb0, size < 0: shadow map (no ground types) */
 

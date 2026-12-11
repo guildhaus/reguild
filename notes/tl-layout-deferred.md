@@ -80,6 +80,11 @@ d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_Infla
 ai_MsgPayPct1to3Type0c are byte again (ICF, their rows stay); ai_DecideLeisureAction and he_ReleaseEvents fell again
 (their rows); ai_CalcMeisterRaeuber and rt_EditPointDialog are byte again (the former's row removed); ai_CalcAngriff and
 ai_TutorialInitChapter2 fell (rows above).
+With the TL's d3sm_BoundsCB / d3sm_Build (src/d3_sm.c, the stock object's box in world space) ai_MsgPayPct1to3Type0c
+fell again (ICF, its row); gm_LoadTables is byte. Removing the exe's d3_TransformSurf / d3_TransformMeshes from
+src/tl/d3_engine.c (not in the image, now unreferenced) moves the empty group's survivor again (d3t_InflateObjectTree,
+main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, d3_Shutdown fall): they stay in the copy for now
+(/OPT:REF drops them).
 
 ## Callers not reconstructed yet
 

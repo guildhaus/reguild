@@ -785,6 +785,7 @@
 0x0043b680 d3if_Prerender
 0x0043b720 d3if_SelectScene
 0x0043bbf0 d3if_ClearScene
+0x0043bd00 d3if_MoveCB
 0x0043bd50 d3if_MoveObject
 0x0043bf50 d3if_PickCB
 0x0043c040 d3if_Pick
@@ -998,6 +999,8 @@
 0x0044f380 d3sky_Free
 0x0044f3a0 d3sm_GetGround
 0x0044f460 d3sm_Sample
+0x0044f9d0 d3sm_BoundsCB
+0x0044fa90 d3sm_ShadowCB
 0x00450290 d3sm_Replace
 0x00450350 d3sm_Build
 0x004507c0 d3sm_Create

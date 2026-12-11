@@ -415,7 +415,7 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
 #ifdef DCP_TARGET_tl
 /* tl:0x44b0d0, the TL's: the box's corners go to the surf's box (D3SURF tl:0x000, d3_DrawObjectCB reads them); a
    running animation's box covers both key frames of each slot (frame and nextFrame), else the stock object's box
-   (D3BGF.box, d3iot_Finish) 
+   (D3BGF.box, d3iot_Finish).
    Draft: the image pushes esi after the nkeys test (one byte later), the rest follows. */
 D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 #define XFORM(d, s, m)                                                         \
