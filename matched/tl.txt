@@ -3969,6 +3969,7 @@
 0x005aafc0 ai_RightAlignedText
 0x005ab020 ai_LeftAlignedText
 0x005ab080 ai_ShowWindowRow
+0x005ab2b0 ai_ShowBuildingRows
 0x005ab430 ai_ShowAmountRows
 0x005ab9a0 ai_ShowOfficeRows
 0x005abff0 ai_AmountRowStatus
