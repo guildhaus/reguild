@@ -747,7 +747,7 @@ char d3_DrawObject(D3OBJECT *obj, void *unused) {
         rec->scale = scale;
         rec->subset = i;
         rec->flags = obj->objectFlags & D3OF_ALPHAALIAS ? s->flags.f : tex->flags;
-        rec->color = tex->colorkey | s->unk324;
+        rec->color = tex->colorkey | s->color;
         rec->next = prev;
         if (prev) {
           rec->nextGroup = prev->nextGroup;
@@ -763,7 +763,7 @@ char d3_DrawObject(D3OBJECT *obj, void *unused) {
           lit = 1;
         }
         d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)tex->d3dtex);
-        d3_SetBlendState(tex->flags.b[0], (tex->bits & 1) * 2 | (tex->flags.b[2] & 1), tex->colorkey | s->unk324,
+        d3_SetBlendState(tex->flags.b[0], (tex->bits & 1) * 2 | (tex->flags.b[2] & 1), tex->colorkey | s->color,
                          (tex->flags.b[2] >> 1) & 1, (tex->bits >> 3) & 1);
         mesh->lpVtbl->DrawSubset(mesh, i);
       }
@@ -1589,7 +1589,7 @@ void d3_FreeMesh(D3OBJECT *obj) {
 }
 /* 0x43ce10, tl:0x432d20, initializes one surface: flags (alpha 0xff, the modulation bit clear), empty geometry
    and the owner object; the three animation slots are reset (play flag off, no data, no frame). The TL clears
-   unk324 where the exe clears keys, and has no keys / tris to clear. */
+   color where the exe clears keys, and has no keys / tris to clear. */
 
 void d3_InitSurf(D3SURF *s, D3OBJECT *owner) {
   int i;
@@ -1597,7 +1597,7 @@ void d3_InitSurf(D3SURF *s, D3OBJECT *owner) {
 
   s->flags.i = 0;
   s->flags.f.b[0] = 0xff;
-  s->unk324 = 0;
+  s->color = 0;
   s->nkeys = 0;
   s->ntris = 0;
   s->mesh = 0;

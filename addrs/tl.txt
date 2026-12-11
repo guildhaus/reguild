@@ -303,8 +303,10 @@
 0x00411e20 d3t_GetTriRange
 0x004121f0 d3t_GetQuadRange
 0x004122c0 d3t_GetMeanHeight
+0x004123b0 d3t_InTriBox
 0x00412560 d3t_QueryHeight
 0x00412960 d3t_DropObject
+0x00412de0 d3t_GetBounds
 0x00412f10 d3t_GetObjectBounds
 0x00413060 d3t_GetMeshBounds
 0x00413190 d3t_SetColor

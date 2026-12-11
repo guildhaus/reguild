@@ -280,11 +280,48 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
   D3VECTOR4 v;
   float mn[4];
   float mx[4];
+#ifdef DCP_TARGET_tl
+  D3BGF *m;
+  D3VECTOR *p;
+#else
   D3VERTEX *k;
+#endif
   int i, j;
 
   if (obj->type != 4)
     return 1;
+#ifdef DCP_TARGET_tl
+  /* tl:0x411a4b, the TL's: the stock object's points (D3BGF tl:0x27c) whose world height (the world matrix's
+     second column) is up to t. Draft: obj stays in ebx (the image: edi), the image multiplies y*_22 first (any
+     order written gives z*_32 first), and the image's j loop indexes the stack arrays by j*4 */
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+  m = obj->info->mesh;
+  p = m->points;
+  for (i = 0; i < m->nverts; p++, i++) {
+    if (p->y * obj->material->worldMatrix._22 + p->z * obj->material->worldMatrix._32 +
+            p->x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
+        t) {
+      mn[0] = m->points[i].x;
+      mn[1] = m->points[i].y;
+      mn[2] = m->points[i].z;
+      mx[0] = m->points[i].x;
+      mx[1] = m->points[i].y;
+      mx[2] = m->points[i].z;
+      break;
+    }
+  }
+  for (p = &m->points[i]; i < m->nverts; i++, p++) {
+    if (p->y * obj->material->worldMatrix._22 + p->z * obj->material->worldMatrix._32 +
+            p->x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
+        t) {
+      for (j = 0; j < 3; j++) {
+        mn[j] = min(mn[j], p->e[j]);
+        mx[j] = max(mx[j], p->e[j]);
+      }
+    }
+  }
+#else
   d3_TransformSurf(obj);
   k = obj->info->keys;
   for (i = 0; i < obj->info->nkeys; k++, i++) {
@@ -306,6 +343,7 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
       }
     }
   }
+#endif
   v.x = mn[0];
   v.y = mn[1];
   v.z = mn[2];
@@ -547,6 +585,19 @@ float d3t_GetMeanHeight(D3VECTOR *pos) {
 }
 /* 0x412640, does the triangle's bounding box overlap the box a..b in x/z and reach below b.y? */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x4123b0, the TL's: the three points given (the stock object's points, transformed by d3t_QueryHeight) */
+
+int d3t_InTriBox(D3VECTOR *p0, D3VECTOR *p1, D3VECTOR *p2, D3VECTOR *a, D3VECTOR *b) {
+  D3VECTOR4 mn, mx;
+
+  mn.x = min(min(p0->x, p1->x), p2->x);
+  mn.y = min(min(p0->y, p1->y), p2->y);
+  mn.z = min(min(p0->z, p1->z), p2->z);
+  mx.x = max(max(p0->x, p1->x), p2->x);
+  mx.y = max(max(p0->y, p1->y), p2->y);
+  mx.z = max(max(p0->z, p1->z), p2->z);
+#else
 int d3t_InTriBox(D3VERTEX **tri, D3VECTOR *a, D3VECTOR *b) {
   D3VECTOR4 mn, mx;
 
@@ -556,6 +607,7 @@ int d3t_InTriBox(D3VERTEX **tri, D3VECTOR *a, D3VECTOR *b) {
   mx.x = max(max(tri[0]->x, tri[1]->x), tri[2]->x);
   mx.y = max(max(tri[0]->y, tri[1]->y), tri[2]->y);
   mx.z = max(max(tri[0]->z, tri[1]->z), tri[2]->z);
+#endif
   if (mx.x < a->x || mn.x > b->x || mn.y > b->y || mx.z < a->z || mn.z > b->z)
     return 0;
   return 1;
@@ -574,6 +626,74 @@ typedef struct D3HQUERY {   /* height query over a box */
   char pad74[0x4];
 } D3HQUERY;
 
+#ifdef DCP_TARGET_tl
+/* tl:0x412560, the TL's: the box from the stock object's GetBox, the triangles from its points (transformed by the
+   world matrix into "!d3t:Vertices") and indices. The image allocates nverts bytes and walks nverts triangles
+   (D3BGF tl:0x44 both times, tl:0x4126f6 / tl:0x4127ac); kept. Draft: 5 bytes, base and index of the index loads
+   in the lo / hi updates in the other order. */
+int d3t_QueryHeight(D3HQUERY *q, D3OBJECT *obj) {
+  D3VECTOR4 mx, mn;
+  D3VERTEX *v;
+  D3BGF *m;
+  D3VECTOR *pts;
+  D3OBJECT *child;
+  int i, r = 1;
+
+  if (obj->type == 4) {
+    if (!obj->info)
+      return r;
+    if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+      d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+    v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->worldMatrix);
+    mn.x = v->x;
+    mn.y = v->y;
+    mn.z = v->z;
+    mx.x = v->x;
+    mx.y = v->y;
+    mx.z = v->z;
+    for (i = 1, v++; i < 8; i++, v++) {
+      mn.x = min(mn.x, v->x);
+      mn.y = min(mn.y, v->y);
+      mn.z = min(mn.z, v->z);
+      mx.x = max(mx.x, v->x);
+      mx.y = max(mx.y, v->y);
+      mx.z = max(mx.z, v->z);
+    }
+    if (mn.x < q->b.x && q->a.x < mx.x && q->b.y > mn.y && q->b.z > mn.z &&
+        q->a.z < mx.z) {
+      m = obj->info->mesh;
+      pts = mem_Alloc(m->nverts, "!d3t:Vertices");
+      for (i = 0; i < m->nverts; i++) {
+        pts[i].x = m->points[i].z * obj->material->worldMatrix._31 +
+                   m->points[i].y * obj->material->worldMatrix._21 +
+                   obj->material->worldMatrix._11 * m->points[i].x + obj->material->worldMatrix._41;
+        pts[i].y = m->points[i].z * obj->material->worldMatrix._32 +
+                   m->points[i].y * obj->material->worldMatrix._22 +
+                   obj->material->worldMatrix._12 * m->points[i].x + obj->material->worldMatrix._42;
+        pts[i].z = m->points[i].z * obj->material->worldMatrix._33 +
+                   m->points[i].y * obj->material->worldMatrix._23 +
+                   obj->material->worldMatrix._13 * m->points[i].x + obj->material->worldMatrix._43;
+      }
+      for (i = 0; i < m->nverts; i++) {
+        if (d3t_InTriBox(&pts[m->indices[i * 3]], &pts[m->indices[i * 3 + 1]], &pts[m->indices[i * 3 + 2]], &q->a,
+                         &q->b)) {
+          q->lo = min(q->lo, pts[m->indices[i * 3]].y);
+          q->lo = min(q->lo, pts[m->indices[i * 3 + 1]].y);
+          q->lo = min(q->lo, pts[m->indices[i * 3 + 2]].y);
+          q->hi = max(q->hi, pts[m->indices[i * 3]].y);
+          q->hi = max(q->hi, pts[m->indices[i * 3 + 1]].y);
+          q->hi = max(q->hi, pts[m->indices[i * 3 + 2]].y);
+        }
+      }
+      mem_Free(pts);
+    }
+    r = 0;
+  }
+  for (child = obj->child; child; child = child->next)
+    r &= d3t_QueryHeight(q, child);
+  return r;
+}
+#else
 /* 0x412800, widens q->lo/hi by the triangles of obj and its children that lie in the box;
    returns 0 if any mesh was examined */
 int d3t_QueryHeight(D3HQUERY *q, D3OBJECT *obj) {
@@ -623,6 +743,7 @@ int d3t_QueryHeight(D3HQUERY *q, D3OBJECT *obj) {
     r &= d3t_QueryHeight(q, child);
   return r;
 }
+#endif
 
 /* inlined into d3t_DropObject; written out there, the walk keeps o in a different register */
 static __inline D3OBJECT *d3t_FirstSibling(D3OBJECT *o) {
@@ -632,11 +753,14 @@ static __inline D3OBJECT *d3t_FirstSibling(D3OBJECT *o) {
 }
 
 /* 0x412a70, sets obj on the ground (the terrain map and all other meshes under its footprint);
-   top picks the highest instead of the lowest height found. Returns 0 if obj was moved. */
+   top picks the highest instead of the lowest height found. Returns 0 if obj was moved.
+   tl:0x412960, the TL's: the camera is not moved to the origin (the TL's bounds are in world space). */
 int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
   D3HQUERY q;
+#ifndef DCP_TARGET_tl
   D3VECTOR rot;
   D3VECTOR4 pos;
+#endif
   D3OBJECT *parent;
 
   if (parent = obj->parent) {
@@ -650,6 +774,7 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
     return 1;
   }
   q.obj = obj;
+#ifndef DCP_TARGET_tl
   pos.x = d3_pCamera->pos.x;
   pos.y = d3_pCamera->pos.y;
   pos.z = d3_pCamera->pos.z;
@@ -658,23 +783,30 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
   rot.z = d3_pCamera->rotation.z;
   d3_SetObjectPosXYZ(d3_pCamera, 0, 0, 0);
   d3_SetObjectRotXYZ(d3_pCamera, 0, 0, 0);
+#endif
   if (d3t_GetHeightRange(obj, &q.lo0, &q.hi0)) {
+#ifndef DCP_TARGET_tl
     d3_SetObjectPos(d3_pCamera, &pos.v);
     d3_SetObjectRot(d3_pCamera, &rot);
+#endif
     if (parent)
       d3_SetParent(obj, parent);
     return 1;
   }
   q.t = (q.hi0 - q.lo0) * 0.1f + q.lo0;
   if (d3t_GetFootprint(obj, q.t, &q.c0.v, &q.c1.v, &q.c2.v, &q.c3.v)) {
+#ifndef DCP_TARGET_tl
     d3_SetObjectPos(d3_pCamera, &pos.v);
     d3_SetObjectRot(d3_pCamera, &rot);
+#endif
     if (parent)
       d3_SetParent(obj, parent);
     return 1;
   }
+#ifndef DCP_TARGET_tl
   d3_SetObjectPos(d3_pCamera, &pos.v);
   d3_SetObjectRot(d3_pCamera, &rot);
+#endif
   if (d3_Terrain) {
     if (d3t_GetQuadRange(d3_Terrain, &q.lo, &q.hi, &q.c0.v, &q.c1.v, &q.c2.v,
                          &q.c3.v)) {
@@ -705,6 +837,7 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
   q.b.x = max(max(max(q.c0.x, q.c1.x), q.c2.x), q.c3.x);
   q.b.y = q.hi0;
   q.b.z = max(max(max(q.c0.z, q.c1.z), q.c2.z), q.c3.z);
+#ifndef DCP_TARGET_tl
   pos.x = d3_pCamera->pos.x;
   pos.y = d3_pCamera->pos.y;
   pos.z = d3_pCamera->pos.z;
@@ -713,6 +846,7 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
   rot.z = d3_pCamera->rotation.z;
   d3_SetObjectPosXYZ(d3_pCamera, 0, 0, 0);
   d3_SetObjectRotXYZ(d3_pCamera, 0, 0, 0);
+#endif
   {
     D3OBJECT *o;
     int r = 1;
@@ -722,8 +856,10 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
         r &= d3t_QueryHeight(&q, o);
       o = o->next;
     } while (o);
+#ifndef DCP_TARGET_tl
     d3_SetObjectPos(d3_pCamera, &pos.v);
     d3_SetObjectRot(d3_pCamera, &rot);
+#endif
     if (!r || d3_Terrain)
       goto found;
   }
@@ -731,6 +867,93 @@ int d3t_DropObject(D3OBJECT *obj, int maponly, int top) {
     d3_SetParent(obj, parent);
   return 1;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x412de0, the TL's: the box's corners from the stock object's GetBox (d3_GetBoxVerts) after the world matrix;
+   the camera is not moved (no software transform) */
+
+void d3t_GetBounds(D3VECTOR *mn, D3VECTOR *mx, D3OBJECT *obj) {
+  D3VERTEX *v;
+  D3OBJECT *child;
+  int i;
+
+  if (!obj->info)
+    return;
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+  v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->worldMatrix);
+  if (v) {
+    for (i = 0; i < 8; i++, v++) {
+      mn->x = min(mn->x, v->x);
+      mn->y = min(mn->y, v->y);
+      mn->z = min(mn->z, v->z);
+      mx->x = max(mx->x, v->x);
+      mx->y = max(mx->y, v->y);
+      mx->z = max(mx->z, v->z);
+    }
+  }
+  for (child = obj->child; child; child = child->next)
+    d3t_GetBounds(mn, mx, child);
+}
+/* tl:0x412f10, bounding box of obj and its children (the TL's: the world box, no camera at the origin) */
+
+void d3t_GetObjectBounds(D3VECTOR *mn, D3VECTOR *mx, D3OBJECT *obj) {
+  D3VERTEX *v;
+  D3OBJECT *child;
+  int i;
+
+  if (!obj->info)
+    return;
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+  v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->worldMatrix);
+  if (v) {
+    mn->x = v->x;
+    mn->y = v->y;
+    mn->z = v->z;
+    mx->x = v->x;
+    mx->y = v->y;
+    mx->z = v->z;
+    for (i = 1, v++; i < 8; i++, v++) {
+      mn->x = min(mn->x, v->x);
+      mn->y = min(mn->y, v->y);
+      mn->z = min(mn->z, v->z);
+      mx->x = max(mx->x, v->x);
+      mx->y = max(mx->y, v->y);
+      mx->z = max(mx->z, v->z);
+    }
+  }
+  for (child = obj->child; child; child = child->next)
+    d3t_GetBounds(mn, mx, child);
+}
+/* tl:0x413060, bounding box of obj alone (the TL's: the world box) */
+
+void d3t_GetMeshBounds(D3VECTOR *mn, D3VECTOR *mx, D3OBJECT *obj) {
+  D3VERTEX *v;
+  int i;
+
+  if (!obj->info)
+    return;
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+  v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->worldMatrix);
+  if (v) {
+    mn->x = v->x;
+    mn->y = v->y;
+    mn->z = v->z;
+    mx->x = v->x;
+    mx->y = v->y;
+    mx->z = v->z;
+    for (i = 1, v++; i < 8; i++, v++) {
+      mn->x = min(mn->x, v->x);
+      mn->y = min(mn->y, v->y);
+      mn->z = min(mn->z, v->z);
+      mx->x = max(mx->x, v->x);
+      mx->y = max(mx->y, v->y);
+      mx->z = max(mx->z, v->z);
+    }
+  }
+}
+#else
 /* 0x413040, widens mn/mx by the bounding boxes of obj and its children */
 
 void d3t_GetBounds(D3VECTOR *mn, D3VECTOR *mx, D3OBJECT *obj) {
@@ -834,6 +1057,25 @@ void d3t_GetMeshBounds(D3VECTOR *mn, D3VECTOR *mx, D3OBJECT *obj) {
   d3_SetObjectPos(d3_pCamera, &pos.v);
   d3_SetObjectRot(d3_pCamera, &rot);
 }
+#endif
+#ifdef DCP_TARGET_tl
+/* tl:0x413190, the TL's: the colour goes to the surf (D3SURF.color, ARGB with full alpha), the vertices are not
+   touched; black means lit (d3t_SetGrey's off). */
+
+void d3t_SetColor(D3OBJECT *obj, unsigned char r, unsigned char g,
+                  unsigned char b) {
+  if (obj && obj->info)
+    obj->info->color = 0xff000000 | (r << 16) | (g << 8) | b;
+}
+/* tl:0x4131e0 (after d3t_SetColor in the TL), grey (0x80) or lit */
+
+void d3t_SetGrey(D3OBJECT *obj, int on) {
+  if (on)
+    d3t_SetColor(obj, 0x80, 0x80, 0x80);
+  else
+    d3t_SetColor(obj, 0, 0, 0);
+}
+#else
 /* 0x4134a0, on: sets every vertex color of obj to grey, off: lets 0x453280 restore them */
 
 void d3t_SetGrey(D3OBJECT *obj, int on) {
@@ -885,6 +1127,7 @@ void d3t_SetColor(D3OBJECT *obj, unsigned char r, unsigned char g,
     }
   }
 }
+#endif
 /* 0x413620, object walk callback: d3t_SetColor with an r/g/b triple */
 
 char d3t_SetColorCB(D3OBJECT *obj, void *rgb) {

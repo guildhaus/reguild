@@ -128,7 +128,7 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MATRIX *reflect) {
           rec->scale = scale;
           rec->subset = i | 0x80000000;
           rec->flags = obj->objectFlags & D3OF_ALPHAALIAS ? s->flags.f : tex->flags;
-          rec->color = s->unk324 | tex->colorkey;
+          rec->color = s->color | tex->colorkey;
           rec->next = prev;
           if (prev) {
             rec->nextGroup = prev->nextGroup;

@@ -289,6 +289,13 @@
 0x00411e20 d3t_GetTriRange
 0x004121f0 d3t_GetQuadRange
 0x004122c0 d3t_GetMeanHeight
+0x004123b0 d3t_InTriBox
+0x00412960 d3t_DropObject
+0x00412de0 d3t_GetBounds
+0x00412f10 d3t_GetObjectBounds
+0x00413060 d3t_GetMeshBounds
+0x00413190 d3t_SetColor
+0x004131e0 d3t_SetGrey
 0x00413220 d3t_SetColorCB
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
@@ -2613,6 +2620,7 @@
 0x004ec510 gm_Season
 0x004ec530 gm_ClockSeason
 0x004ec550 gm_InitBuildingTables
+0x004ec750 gm_LoadTables
 0x004ec9c0 gm_ClearBuildings
 0x004eca00 gm_ClearObjects
 0x004ecad0 gm_FindObjectProto

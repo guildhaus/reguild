@@ -918,7 +918,7 @@ struct
 #ifdef DCP_TARGET_tl
   /* tl: the TL's D3SURF is 0x4a4 bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x4a4): nkeys tl:0x310, ntris
      tl:0x314, mesh tl:0x318, texHandles tl:0x31c, owner tl:0x320 (d3_FreeSurf tl:0x432ba0, d3_InitSurf tl:0x432d20),
-     tl324, slots tl:0x328, flags tl:0x49c. Before nkeys: the box's eight corners as the stock object's GetBox leaves
+     color tl:0x324, slots tl:0x328, flags tl:0x49c. Before nkeys: the box's eight corners as the stock object's GetBox leaves
      them (camera space, 0x50 bytes each) and pts, their positions and centre (d3_DrawObjectCB tl:0x4316a0 copies
      and averages them; d3_LightSetup tl:0x446a70 ranks the lights by them, d3_Render tl:0x433d3e). keys / tris are
      ours (the exe's sources still use them): no TL code read so far touches them (d3_InitSurf / d3_FreeSurf neither
@@ -944,7 +944,8 @@ struct
   D3OBJECT *
       owner; /* 0x18, the object whose mesh this surf belongs to (set by d3_InitSurf) */
 #ifdef DCP_TARGET_tl
-  int unk324; /* tl:0x324, cleared first by d3_InitSurf tl:0x432d20; its use is open */
+  unsigned long color; /* tl:0x324, the surf's vertex colour (ARGB, d3t_SetColor tl:0x413190; 0 = lit), cleared
+                         first by d3_InitSurf tl:0x432d20 */
 #endif
   D3ANIMSLOT
   slots[3]; /* 0x1c, the three vertex animation slots (d3anim_StartAnim) */

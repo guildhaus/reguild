@@ -131,10 +131,15 @@ int d3t_GetQuadRange(
 float d3t_GetMeanHeight(
     struct D3VECTOR
         *pos); /* 0x412550, mean terrain height over the 8x8 cells around pos */
+#ifdef DCP_TARGET_tl
+int d3t_InTriBox(struct D3VECTOR *p0, struct D3VECTOR *p1, struct D3VECTOR *p2, struct D3VECTOR *a,
+                 struct D3VECTOR *b); /* tl:0x4123b0, the TL's takes the three points (d3t_QueryHeight) */
+#else
 int d3t_InTriBox(
     struct D3VERTEX **tri, struct D3VECTOR *a,
     struct D3VECTOR *
         b); /* 0x412640, does the triangle's bounding box overlap the box a..b in x/z and */
+#endif
 int d3t_QueryHeight(
     struct D3HQUERY *q,
     struct D3OBJECT *
