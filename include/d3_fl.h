@@ -79,7 +79,11 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   D3FLPOLY *polys;    /* 0x28 */
   D3FLPOLY *wpolys;   /* 0x2c */
   void *split;        /* 0x30 */
+#ifndef DCP_TARGET_tl
   D3FLWREG *wregions; /* 0x34 */
+#else
+  void *unk34; /* tl: wregions is at tl:0x1b8 */
+#endif
   unsigned int nsplit; /* 0x38, D3FLSPLIT records in split (the extra edge vertices, d3fl_Draw) */
   struct D3FLTRIUV *bp; /* 0x3c, the uv triples of the split triangles */
   int nbpUsed; /* 0x40, uv triples of bp in use (the split triangles, d3fl_Draw) */
@@ -93,9 +97,13 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   unsigned char
       hmin; /* 0x5c, height range of the tile (d3sm_Build's bounding box) */
   unsigned char hmax; /* 0x5d */
+#ifndef DCP_TARGET_tl
   unsigned char
       lodLevel; /* 0x5e, detail level chosen this frame (0: culled; d3fl_UpdateTiles) */
   signed char lod;     /* 0x5f, level the current mesh was built at */
+#else
+  char unk5e[2]; /* tl: lodLevel / lod are at tl:0x1ee / 0x1ef */
+#endif
   signed char water;   /* 0x60 */
   signed char nextLod; /* 0x61, level to switch to once lodDelay runs out */
   union {
@@ -108,8 +116,14 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   /* tl: the TL's tile is 0x1f4 bytes (the TL's d3_fl loops step by 0x1f4; regions tl:0x7da0 = 0xa0 + 64 * 0x1f4)
      and its own: d3fl_FreeTiles tl:0x4346a0 releases two COM objects in each of 8 records of 0x34 bytes from
      tile+0x14 and one at tile+0x1a4 (flag byte tile+0x1bc). Ours: the exe's fields above stay as the placeholder
-     the exe's d3_fl code compiles against, padded to the TL's size; the TL's tile layout is open. */
-  unsigned char tlrest[0x1f4 - 0x64];
+     the exe's d3_fl code compiles against, padded to the TL's size, but for wregions, lodLevel and lod, which the
+     TL's code reads at their places below; the rest of the TL's tile layout is open. */
+  unsigned char tlrest[0x1b8 - 0x64];
+  D3FLWREG *wregions; /* tl:0x1b8 (map_Region tl:0x43a8ce reads map + 0x258 = tiles tl:0xa0 + 0x1b8) */
+  unsigned char tl1bc[0x1ee - 0x1bc];
+  unsigned char lodLevel; /* tl:0x1ee (map_Pick tl:0x43a199 reads map + 0x28e) */
+  signed char lod;        /* tl:0x1ef (d3fl_Invalidate tl:0x434bf8 sets map + 0x28f of each tile to -1) */
+  char tl1f0[4];
 #endif
 } D3FLTILE;
 

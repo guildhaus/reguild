@@ -66,7 +66,7 @@ Struct field clusters still visible in the function-specific drafts (TL offset =
 | d3_anim | 0x40 -> 0x27c, 0x48 -> 0x280, 0x208 -> 0x2a0 (open) | d3_anim |
 | D3SCENE array step | done (50879530) | |
 | D3LIGHTINFO | done with the TL's src/tl/d3_light.c: flicker tl:0x198, interval tl:0x19c, the flicker level tl:0x1a0 (d3_LightFlicker writes it, d3_LightSet reads it), phase tl:0x1a4, no list; D3OBJECT tl:0x1f0 is nextLight (d3_LightCollectCB) | d3_engine, d3_wr_io |
-| D3FLMAP regions | map_Pick 0xfe -> 0x28e, map_Region 0xd4 -> 0x258, d3fl_Invalidate (open) | d3_fl |
+| D3FLMAP regions | done: the TL tile's wregions tl:0x1b8, lodLevel tl:0x1ee, lod tl:0x1ef (include/d3_fl.h); map_Pick, map_Region, d3fl_Invalidate byte | d3_fl |
 | d3_CloneObject | copy 0x18 -> 0x14 and `and 0xe7` -> `0xef` (the TL clears shadowFake only) (open) | d3_engine |
 | d2 local records | 6 -> 2, 0x2e -> 8, 0x2c -> 6; d2_SetLabel / d2_SetList 0xac / 0xec -> 0xa8 / 0xe8 | d2 |
 | pokerwin | 0x60 -> 0x3c | pokerwin |
