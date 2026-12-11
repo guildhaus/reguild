@@ -722,10 +722,18 @@ struct
   D3BGF *prev;    /* 0x200, towards the head sentinel d3engine_ListStockStart */
   char *texnames; /* 0x204, ntex names of 0x40 bytes */
 #ifdef DCP_TARGET_tl
-  /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200): d3iot_Finish tl:0x440d50 takes the address of tl:0x208 and
-     tl:0x26c, writes tl:0x264 / tl:0x268 / tl:0x284 / tl:0x288 / tl:0x28c, d3io_AttachStock tl:0x440280 reads
-     tl:0x284; how these bytes divide into fields is open (one gap here) */
-  unsigned char unk204[0x9c];
+  /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200), cut where d3iot_Finish tl:0x440d50 shows a field starts;
+     what the fields mean is open */
+  unsigned char unk204[4];   /* tl:0x204 */
+  unsigned char unk208[0x5c]; /* tl:0x208, its address taken by d3iot_Finish's loop over the points */
+  void *unk264;              /* tl:0x264, d3iot_Finish stores the result of tl:0x4414a0(m) */
+  int unk268;                /* tl:0x268, cleared by d3iot_Finish */
+  float unk26c[4];           /* tl:0x26c, a plane: D3DXPlaneNormalize(tl:0x26c, tl:0x26c) in d3iot_Finish */
+  unsigned char unk27c[8];   /* tl:0x27c */
+  void *unk284;              /* tl:0x284, d3iot_Finish: mem_Alloc(ntex * 4), d3io_AttachStock tl:0x440280 reads it */
+  void *unk288;              /* tl:0x288, d3iot_Finish: mem_Alloc(.. * 4) */
+  void *unk28c;              /* tl:0x28c, d3iot_Finish: mem_Alloc(npolys * 0x18) */
+  unsigned char unk290[0x10]; /* tl:0x290 */
 #endif
   unsigned char
       nattach; /* 0x208 (tl: 0x2a0, d3_FindBGF tl:0x444e70), the attachment points in use (d3_FindBGF stores the

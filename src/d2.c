@@ -976,7 +976,9 @@ int d2_OpenSlider(int x, int y, int len, int p4, int p5, int pic,
   d2_Objs_ptr[obj].u.s.len = len;
   d2_Objs_ptr[obj].u.s.value2 = p5 / 2;
   d2_Objs_ptr[obj].u.s.firstPic = pic;
+#ifndef DCP_TARGET_tl /* the TL's D2OBJ has no scale (include/d2_types.h) */
   d2_Objs_ptr[obj].scale = 1;
+#endif
   d2_Objs_ptr[obj].clipy0 = 0;
   d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
   d2_Objs_ptr[obj].clipx0 = 0;
@@ -1161,12 +1163,19 @@ void d2_DrawSlider(int id, D2SURF *surf) {
           d2_SetFont(d2_DefaultFont + 1);
         x2 = (int)((float)spr0->w + w->x + pos1 - spr3->w / 2);
         y2 = spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 2;
+#ifndef DCP_TARGET_tl
         if (flags & 0x1000)
           sprintf(buf, "%i%%", w->scale * value);
         else if (flags & 0x800)
           sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
         else
           sprintf(buf, "%i", w->scale * value);
+#else /* the TL's D2OBJ has no scale (include/d2_types.h); what the TL shows here is open */
+        if (flags & 0x800)
+          sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
+        else
+          sprintf(buf, "%i", value);
+#endif
         d2_DrawTextBox(x2, y2, spr3->w, spr3->h, surf, buf, 8);
         d2_AddDirty(x2, y2, d2_TextDrawnW, d2_TextDrawnH);
       }
@@ -1179,7 +1188,11 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       else
         d2_SetFont(d2_DefaultFont + 1);
       if (w->dirty) {
+#ifndef DCP_TARGET_tl
         itoa(w->scale * value, buf2, 10);
+#else /* no scale in the TL's D2OBJ (include/d2_types.h); open */
+        itoa(value, buf2, 10);
+#endif
         d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
         d2_DrawText((int)(w->x + pos1), w->y - 0x10, surf, buf2, 0);
         d2_AddDirty((int)(w->x + pos1), w->y - 0x10, d2_TextDrawnW,
@@ -2911,6 +2924,7 @@ void d2_ScrollWindow(int win) {
     w->scrollX += w->scrollStep;
     w->scrollRemX -= w->scrollStep;
   }
+#ifndef DCP_TARGET_tl /* the TL's D2WIN has no scrollBar, cornerObj, extraObj (include/d2_types.h) */
   if (w->scrollBar != -1) {
     v = d2_GetObjValue(w->scrollBar);
     if (d2_Objs_ptr[w->scrollBar].u.s.flags & 1)
@@ -2921,6 +2935,7 @@ void d2_ScrollWindow(int win) {
       d2_EnableObject(w->scrollBar, 1);
     w->scrollY = w->scrollY < 0 ? 0 : w->scrollY;
   }
+#endif
   if (w->scrollY != w->appliedScrollY || w->scrollX != w->appliedScrollX) {
     f = w->flags;
     if ((signed char)f & 8)
@@ -3697,7 +3712,9 @@ D2SURF *surf;
       pic = d2_GetPic(w->frame);
       p = w->frame;
       if (p == d2_WinBorderPic || p == d2_WinBorderPergaPic) {
+#ifndef DCP_TARGET_tl /* no cornerObj in the TL's D2WIN (include/d2_types.h) */
         if (w->cornerObj == -1)
+#endif
           d2_DrawShape(w->x, w->y, surf, pic, 0);
         d2_DrawShape(w->w - 8 + w->x, w->y, surf, pic, 1);
         d2_DrawShape(w->x, w->h - 8 + w->y, surf, pic, 2);
@@ -3741,7 +3758,9 @@ D2SURF *surf;
                        pic, 7);
         }
         d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
+#ifndef DCP_TARGET_tl /* no cornerObj in the TL's D2WIN (include/d2_types.h) */
         if (w->cornerObj == -1)
+#endif
           d2_DrawShape(w->x, w->y, surf, pic, 0);
         d2_DrawShape(w->w + w->x - (unsigned)pw, w->y, surf, pic, 1);
         d2_DrawShape(w->x, w->h + w->y - ph, surf, pic, 2);
@@ -3896,9 +3915,11 @@ unsigned int flags;
   win->drawFrames = 2;
   win->bgpic = -1;
   win->font = d2_DefaultFont;
+#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
   win->scrollBar = -1;
   win->cornerObj = -1;
   win->extraObj = -1;
+#endif
   win->spareObj = -1;
   win->active = 1;
   win->btndown = -1;
@@ -4137,12 +4158,14 @@ int d2_CloseWindow(int win) {
     mem_Free(w->text);
     w->text = 0;
   }
+#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
   if (w->scrollBar != -1)
     d2_RemoveObj(w->scrollBar);
   if (w->cornerObj != -1)
     d2_RemoveObj(w->cornerObj);
   if (w->extraObj != -1)
     d2_RemoveObj(w->extraObj);
+#endif
   memset(w, 0, sizeof(D2WIN));
   w->id = win;
   w->bar = -1;
@@ -5245,12 +5268,14 @@ void d2_EnableObject(int obj, int on) {
     w = &d2_WinsTbl[o->input];
     for (i = 0; i < w->nobjs; i++)
       d2_EnableObject(w->objs[i], on);
+#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
     if (w->scrollBar != -1)
       d2_EnableObject(w->scrollBar, on);
     if (w->cornerObj != -1)
       d2_EnableObject(w->cornerObj, on);
     if (w->extraObj != -1)
       d2_EnableObject(w->extraObj, on);
+#endif
   }
 }
 /* 0x475b80, k-th object of window idx (of a view if view != -1); -1 if there is none */
