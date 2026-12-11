@@ -4410,7 +4410,11 @@ void ai_CharInfoPanel(AICHAR *chr, int other) {
     row++;
     y += 0x18;
     txt_Format(text, TXT_TALENTE + i);
+#ifdef DCP_TARGET_tl /* tl:0x5b3472: from y (lea ecx, [ebx - 1]) */
+    d2_CreateWinText(10, y - 1, text, d2_LastWindow);
+#else
     d2_CreateWinText(10, row * 0x18 + 1, text, d2_LastWindow);
+#endif
     sv_DrawBalanceBar(0xaf, y, chr, i, 0x4e5);
   }
   row++;
