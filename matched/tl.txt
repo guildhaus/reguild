@@ -3835,8 +3835,10 @@
 0x00594ad0 ai_FormatCityName
 0x00594af0 ai_MapCellToScreen
 0x00594bc0 ai_PlaceMapControls
+0x005957d0 ai_OpenTownMap
 0x00595900 ai_DragTownMap
 0x00595ae0 ai_ScrollTownMap
+0x005962c0 ai_CloseMapWindow
 0x00596310 ai_SettingRandom
 0x00596360 ai_FreeSettingChain
 0x00596380 ai_FillSettingWeights

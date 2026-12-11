@@ -192,8 +192,9 @@ typedef struct D2WIN { /* 0x3c4 bytes (tl: 0x3cc, d2_CreateWindow tl:0x461f70 st
 #else
   /* tl: btnup / btndown / bar tl:0x3b8..0x3c0 (d2_CreateWindow tl:0x461f70 sets the three to -1), sizedObjCount
      tl:0x3c4 (d2_RemoveObj tl:0x45e930 clears it), then one dword to the end (0x3cc): the TL's D2WIN has no room for
-     scrollBar, cornerObj and extraObj, and no TL code of the 2D layer (tl:0x459000..0x46c000) reads tl:0x3c8 */
-  int unk3c8;
+     scrollBar, cornerObj and extraObj, and no TL code of the 2D layer (tl:0x459000..0x46c000) reads tl:0x3c8:
+     ai_OpenTownMap stores the town map picture rt_MapSurface there (tl:0x595826; the name is ours) */
+  void *bgImage;
 #endif
 } D2WIN;
 

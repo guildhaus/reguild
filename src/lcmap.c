@@ -555,6 +555,14 @@ void ai_BuildTownMap(LCMAPWIN *m) {
    the control bar ai_PlaceMapControls the request's own base id or by the flags 0x727 (4), 0x72b (2), 0x723 (1 or 8
    with a title) or 0x71f; form 1 shows the title, flag 0x10 form 2. Returns the view */
 int ai_OpenTownMap(LCMAPWIN *m) {
+#ifdef DCP_TARGET_tl /* the TL keeps the background tile: the map picture goes to the map window (tl:0x595826) */
+  m->view = d2_OpenForm(0, 0, "Misc\\Landkarte2");
+  d2_PlaceMainWindow(m->view, 3);
+  d2_SetForm(m->view, 0);
+  m->screen = d2_CreateChildWindow(0x4a, 0x4c, 0x206, 0x164, 0, d2_LastWindow);
+  d2_LastWindow = m->screen;
+  d2_LastWindowPtr->bgImage = rt_MapSurface;
+#else
   m->tile = d2_BackgroundTile;
   d2_BackgroundTile = rt_MapSurface;
   m->view = d2_OpenForm(0, 0, "Misc\\Landkarte2");
@@ -563,6 +571,7 @@ int ai_OpenTownMap(LCMAPWIN *m) {
   m->screen = d2_CreateChildWindow(0x4a, 0x4c, 0x206, 0x164, 0, d2_LastWindow);
   d2_LastWindow = m->screen;
   d2_LastWindowPtr->tileBackground = 1;
+#endif
   d2_SetForm(m->view, 0);
   if (m->req.option4c == 0) {
     if (m->flags & 4)
@@ -833,7 +842,9 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
 void ai_CloseMapWindow(LCMAPWIN *m) {
   int i;
 
+#ifndef DCP_TARGET_tl /* the TL's ai_OpenTownMap keeps the background tile (tl:0x5962c7) */
   d2_BackgroundTile = m->tile;
+#endif
   d2_CloseView(m->view);
   for (i = 0; i < 0x300; i++) {
     if (m->controls[i] != -1) {
