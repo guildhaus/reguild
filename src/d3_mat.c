@@ -49,6 +49,7 @@ int d3_VecEqual(const D3VECTOR *a, const D3VECTOR *b, float eps) {
     return 1;
   return 0;
 }
+#ifndef DCP_TARGET_tl /* the TL has none of these three: its callers call D3DX8 (include/d3_vec.h) */
 /* 0x453ee0, out = a * b for 4x3 affine matrices (row vectors) */
 
 void d3_MatMul43(D3MATRIX *a, D3MATRIX *b, D3MATRIX *out) {
@@ -155,6 +156,7 @@ void d3_MatInverse(D3MATRIX *src, D3MATRIX *dst) {
 #undef DET2
 #undef DET3
 }
+#endif
 /* 0x454510, identity */
 
 #ifndef DCP_TARGET_tl /* the TL's d3_MatIdentity is inline (include/d3_vec.h) */

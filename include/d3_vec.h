@@ -26,10 +26,27 @@ float d3_Hermite(float p0, float p1, float m0, float m1,
                  float t); /* 0x453e20 */
 int d3_VecEqual(const struct D3VECTOR *a, const struct D3VECTOR *b,
                 float eps);                                /* 0x453e80 */
+#ifndef DCP_TARGET_tl
 void d3_MatMul43(D3MATRIX *a, D3MATRIX *b, D3MATRIX *out); /* 0x453ee0 */
 
 void d3_MatTranspose(D3MATRIX *src, D3MATRIX *dst); /* 0x454040, transpose */
 void d3_MatInverse(D3MATRIX *src, D3MATRIX *dst);   /* 0x454070, inverse */
+#else
+/* The TL has no d3_MatMul43 / d3_MatTranspose / d3_MatInverse (d3_mat's code tl:0x4473c0..0x4476a0): its callers
+   call D3DX8's D3DXMatrixMultiply / Transpose / Inverse (d3_WorldToParent tl: Inverse with a null determinant, then
+   Transpose and Multiply; their dispatchers in addrs/tl.txt). The prototypes as the DirectX 8.1 SDK's d3dx8math.h
+   has them, with D3MATRIX for D3DXMATRIX (the SDK header does not compile beside the DX 6.1 d3d.h, see
+   d3_MatIdentity below). Ours: the exe's names stay at the call sites as macros with the exe's argument order.
+   Declarations: these three stand for the exe's three (17 each way, k = 0: D3DXMatrixTranspose's parameters are
+   unnamed for that; declscan here held everything byte only at k = 0 of -6 .. +11, he_ReleaseEvents aside, an ICF
+   item); d3_pose.h drops its redeclaration of d3_MatMul43. */
+D3MATRIX *__stdcall D3DXMatrixMultiply(D3MATRIX *pOut, const D3MATRIX *pM1, const D3MATRIX *pM2);
+D3MATRIX *__stdcall D3DXMatrixTranspose(D3MATRIX *, const D3MATRIX *);
+D3MATRIX *__stdcall D3DXMatrixInverse(D3MATRIX *pOut, float *pDeterminant, const D3MATRIX *pM);
+#define d3_MatMul43(a, b, out) D3DXMatrixMultiply(out, a, b)
+#define d3_MatTranspose(src, dst) D3DXMatrixTranspose(dst, src)
+#define d3_MatInverse(src, dst) D3DXMatrixInverse(dst, 0, src)
+#endif
 #ifndef DCP_TARGET_tl
 void d3_MatIdentity(D3MATRIX *m);                   /* 0x454510, identity */
 #else

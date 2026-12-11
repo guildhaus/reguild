@@ -276,6 +276,7 @@
 0x00416b40 d3snd_Update
 0x00416c90 d3snd_DetachAll
 0x00416cd0 d3snd_Free
+0x00416cf0 d3snd_UpdatePan
 0x00416e10 d3snd_UpdateVolume
 0x00416ff0 d3snd_Play
 0x004170b0 d3snd_Stop
@@ -286,6 +287,7 @@
 0x004171c0 d3sndw_Init
 0x00417330 d3sndw_Exit
 0x00417380 d3sndw_GetSound
+0x004176d0 d3sndw_Update
 0x00417fe0 d8_FreeAdapters
 0x00418000 d8_RemoveAdapter
 0x00418610 d8_CompareModes
@@ -571,6 +573,7 @@
 0x00430bf0 d3_ForEachObject
 0x00430d10 d3_ForEachObject2
 0x00431130 d3_ClipBox
+0x00431350 d3_UpdateWorldMatrix
 0x00431a90 d3_SetFogRange
 0x00431c60 d3_MarkDirtyCB
 0x00431ca0 d3_UpdateObject
@@ -619,6 +622,7 @@
 0x0043d2f0 d3_FindObjectCB
 0x0043d390 d3_FindObject
 0x0043d470 d3_FindObjectNoCase
+0x0043d4f0 d3_WorldToParent
 0x0043d630 d3_SetWorldPosRot
 0x0043d670 d3_SetParent
 0x0043d830 d3_SetLightKey
@@ -734,6 +738,8 @@
 0x0044ac00 d3_PointToWorld
 0x0044ad00 d3_PointToRef
 0x0044adf0 d3_LocalToWorld
+0x0044aec0 d3_MatToWorld
+0x0044af80 d3_WorldMatrix
 0x0044bcf0 d3s_CacheInit
 0x0044bd20 d3s_CacheFree
 0x0044bdf0 d3s_CacheTexture
@@ -796,6 +802,7 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
+0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -1906,6 +1913,7 @@
 0x004c90c0 cm_SessionAskPlayer
 0x004c91b0 cm_SessionAskAI
 0x004c92a0 cm_CheckTrial
+0x004c9a20 cm_RunTrial
 0x004cc670 cm_TrialAskAI
 0x004cc7e0 cm_SinkDownAction
 0x004cc860 cm_DuelSinkDown
@@ -2664,6 +2672,9 @@
 0x00513e70 sv_PlaceCamera
 0x00513f80 sv_EaseCameraHeight
 0x00514090 sv_BorderCameraView
+0x00514440 sv_ScrollCamera
+0x00514d80 sv_MouseCamera
+0x00515f10 sv_FlyCameraToModel
 0x005161b0 sv_MoveCameraToView
 0x00516360 sv_CreateBanners
 0x00516400 sv_ColourBanners
@@ -2749,7 +2760,6 @@
 0x0052afe0 main_PlayIntroMovies
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052bfe0 he_CloseEventSlots
@@ -3235,6 +3245,7 @@
 0x0056c4c0 ai_AlchemistFundWindow
 0x0056c740 ai_AlchemistRescheduleWindow
 0x0056c890 ai_ShotTableStore
+0x0056d710 ai_CannonCamera
 0x0056dc00 ai_CannonAxes
 0x0056dc50 ai_CannonFireCheck
 0x0056dcc0 ai_CannonShotResults
@@ -3928,6 +3939,7 @@
 0x005d1f3e ?BValid@?$GXTri3Mesh@I$0A@$0?0@@EAE_NPAV?$GXTri3Face@I@@@Z
 0x005d2117 ?BValidAttributeGroups@?$GXTri3Mesh@I$0A@$0?0@@AAE_NPAV?$GXTri3Face@I@@@Z
 0x005d2171 ?DrawSubset@?$GXTri3Mesh@G$00$0PPPP@@@UAGJK@Z
+0x005d2297 ?GetDeclaration@?$GXTri3Mesh@I$0A@$0?0@@UAGJQAK@Z
 0x005d22aa ?ConvertPointRepsToAdjacency@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPBKPAK@Z
 0x005d26e4 ?Resize@?$GXTri3Mesh@G$00$0PPPP@@@QAEJII@Z
 0x005d2b98 ?BValid@?$GXTri3Mesh@G$00$0PPPP@@@EAE_NPAV?$GXTri3Face@G@@@Z
@@ -4145,6 +4157,8 @@
 0x005ee230 ?sse_D3DXVec2Transform@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR2@@PBUD3DXMATRIX@@@Z
 0x005ee270 ?sse_D3DXVec2TransformCoord@@YGPAUD3DXVECTOR2@@PAU1@PBU1@PBUD3DXMATRIX@@@Z
 0x005ee2d0 ?sse_D3DXVec2TransformNormal@@YGPAUD3DXVECTOR2@@PAU1@PBU1@PBUD3DXMATRIX@@@Z
+0x005ee310 ?sse_D3DXVec3TransformNormal@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z
+0x005ee31e ?sse_D3DXVec3TransformNormal$$1@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z
 0x005ee3d0 ?sse_D3DXVec3Transform@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z
 0x005ee3de ?sse_D3DXVec3Transform$$1@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z
 0x005ee490 ?sse_D3DXVec4Transform@@YGPAUD3DXVECTOR4@@PAU1@PBU1@PBUD3DXMATRIX@@@Z
@@ -5179,6 +5193,9 @@
 0x00618d44 he_FounderOdds
 0x00618dec ai_CannonPitchMax
 0x00618df0 ai_CannonPitchMin
+0x00618df4 ai_CameraPitchMin
+0x00618df8 ai_CameraPitchMax
+0x00618dfc ai_CameraPitchZero
 0x00618e00 ai_WimpelPos
 0x00618e14 ai_CannonSwitchMs
 0x00618e18 ai_CannonSwitchDist
@@ -5271,6 +5288,8 @@
 0x00622230 di_Absolute
 0x0062244c d3t_SunFadeStart
 0x00622570 d3snd_Max
+0x00622574 d3sndw_Range
+0x0062258c d3sndw_Vol
 0x006225a8 d3sndw_Names
 0x00622698 d8_LastAdapter
 0x0062269c dd_NumLineVerts
@@ -5423,6 +5442,7 @@
 0x0064ca98 sv_CameraHeightFar
 0x0064ca9c sv_CameraAngleFar
 0x0064caa4 ai_CameraStep
+0x0064caa8 sv_ScrollSpeed
 0x0064cab0 sv_ButtonFamilyTree
 0x0064cab4 sv_ButtonCompare
 0x0064cab8 sv_ButtonCityStats
@@ -5881,8 +5901,19 @@
 0x0071d0f8 d3_QuadTree
 0x0071d104 init_TownSoundCount
 0x0071d108 ls_SaveSlot
+0x0071d110 sv_SavedMaxY
+0x0071d114 sv_ScrollVelYPrev
+0x0071d118 sv_DragLastY
 0x0071d11c sv_HoverLast
+0x0071d120 sv_SavedMaxX
+0x0071d134 sv_DragLastPos
+0x0071d144 sv_ScrollLastMove
+0x0071d154 sv_SavedMinX
+0x0071d158 sv_DragLastX
+0x0071d15c sv_ZoomStartY
+0x0071d760 sv_ZoomStartX
 0x0071d764 sv_ShownModel
+0x0071d768 sv_SavedMinY
 0x0071d76c sv_FrameDepth
 0x0071d770 sv_PopRequest
 0x0071d774 sv_FrameBase
@@ -5917,6 +5948,19 @@
 0x0071d830 sv_ScreenDirty
 0x0071d84c sv_CameraHeightStep
 0x0071d850 sv_BorderMoved
+0x0071d860 sv_ScrollVelX
+0x0071d864 sv_ScrollVelXPrev
+0x0071d868 sv_ScrollVelY
+0x0071d86c sv_ScrollTime
+0x0071d870 sv_DragStartX
+0x0071d874 sv_DragStartY
+0x0071d878 sv_ZoomTurnOn
+0x0071d87c sv_MouseCamActive
+0x0071d880 sv_ZoomStartHeight
+0x0071d884 sv_ZoomStartAngle
+0x0071d888 sv_ZoomStartTurn
+0x0071d88c sv_ZoomBaseY
+0x0071d890 sv_MouseDragOn
 0x0071d894 sv_ShownBuilding
 0x0071d898 sv_ShownFallback
 0x0071d89c sv_ShownObject

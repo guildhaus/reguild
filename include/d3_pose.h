@@ -5,7 +5,9 @@
 struct D3SURF;
 
 struct D3ANIMSLOT *d3anim_GetMainSlot(struct D3SURF *ctl); /* 0x435900 */
+#ifndef DCP_TARGET_tl
 void d3_MatMul43(D3MATRIX *a, D3MATRIX *b, D3MATRIX *out); /* 0x453ee0 */
+#endif
 void d3_MatToAngles(const D3MATRIX *m, D3VECTOR *angles);  /* 0x454690 */
 
 void d3_DirToWorld(struct D3OBJECT *obj, const struct D3VECTOR *in,
