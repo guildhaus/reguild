@@ -849,10 +849,11 @@ struct
   };
   float diagonal; /* 0x1d8 */
 #ifdef DCP_TARGET_tl
-  /* tl: the TL's D3BGF is 0x2a4 bytes (d3_AddFLChunk tl:0x445890 allocates 0x2a4): a dword here (refs tl:0x1e0 in
+  /* tl: the TL's D3BGF is 0x2a4 bytes (d3_AddFLChunk tl:0x445890 allocates 0x2a4): a float here (refs tl:0x1e0 in
      d3io_ReleaseObject tl:0x4428e0, ntex tl:0x1e4 / nsets tl:0x1e8 in d3iot_LoadBGF tl:0x441920 and d3_FindBGF
-     tl:0x444e70); its use is open */
-  int unk1dc;
+     tl:0x444e70), added to the radius d3anim_GetMesh gives (d3_DrawObject tl:0x4318a9, d3_MirDrawObject
+     tl:0x447948): the radius of the box the lights are ranked for */
+  float radiusAdd;
 #endif
   int refs;       /* 0x1dc */
   int ntex;       /* 0x1e0 */
@@ -882,9 +883,12 @@ struct
      what the fields mean is open */
   unsigned char unk204[4];   /* tl:0x204 */
   unsigned char unk208[0x5c]; /* tl:0x208, its address taken by d3iot_Finish's loop over the points */
-  void *unk264;              /* tl:0x264, d3iot_Finish stores the result of tl:0x4414a0(m) */
-  int unk268;                /* tl:0x268, cleared by d3iot_Finish */
-  float unk26c[4];           /* tl:0x26c, a plane: D3DXPlaneNormalize(tl:0x26c, tl:0x26c) in d3iot_Finish */
+  struct ID3DXMesh *dxMesh;   /* tl:0x264, the D3DX mesh (d3iot_Finish stores the result of tl:0x4414a0(m));
+                                d3_DrawObject draws its subsets, one per texture */
+  struct ID3DXMesh *animMesh; /* tl:0x268, cleared by d3iot_Finish: the copy an animated surf's points are written
+                                into (d3anim_GetMesh tl:0x42fe50 makes it, flag 2) */
+  float plane[4];            /* tl:0x26c, the mirror's plane (flag 4): D3DXPlaneNormalize(tl:0x26c, tl:0x26c) in
+                                d3iot_Finish, reflected by d3_MirRender tl:0x4476a0 */
   unsigned char unk27c[8];   /* tl:0x27c */
   void *unk284;              /* tl:0x284, d3iot_Finish: mem_Alloc(ntex * 4), d3io_AttachStock tl:0x440280 reads it */
   void *unk288;              /* tl:0x288, d3iot_Finish: mem_Alloc(.. * 4) */
@@ -898,22 +902,33 @@ struct
   char pad209[3];
 #else
   unsigned char tlflags; /* tl:0x2a1, flag bits (d3iot_Finish tl:0x440d50 sets 4, d3iot_LoadBGF tl:0x441920 reads
-                            and writes it); their meaning is open */
+                            and writes it): 2 animated points (d3anim_GetMesh), 4 a mirror (d3_DrawObject tl:0x431885,
+                            d3_MirRender tl:0x4476d2) */
   char pad2a2[2];
 #endif
 };
 
 struct
     D3SURF { /* 0x198 bytes (tl: 0x4a4), a surface of a mesh (one level of detail) with its own geometry */
-  D3VERTEX *keys; /* 0x00, the points, followed by the 8 bounding box corners */
-  D3TRI *tris;    /* 0x04 */
 #ifdef DCP_TARGET_tl
   /* tl: the TL's D3SURF is 0x4a4 bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x4a4): nkeys tl:0x310, ntris
      tl:0x314, mesh tl:0x318, texHandles tl:0x31c, owner tl:0x320 (d3_FreeSurf tl:0x432ba0, d3_InitSurf tl:0x432d20),
-     tl324, slots tl:0x328, flags tl:0x49c. What the 0x310 bytes before nkeys hold is open. keys / tris are ours there
-     (the exe's sources still use them): no TL code read so far touches them (d3_InitSurf / d3_FreeSurf neither clear
-     nor free them, the TL's d3sm_ShadowCB tl:0x44fa90 reads the points through mesh). */
-  unsigned char unk008[0x308];
+     tl324, slots tl:0x328, flags tl:0x49c. Before nkeys: the box's eight corners as the stock object's GetBox leaves
+     them (camera space, 0x50 bytes each) and pts, their positions and centre (d3_DrawObjectCB tl:0x4316a0 copies
+     and averages them; d3_LightSetup tl:0x446a70 ranks the lights by them, d3_Render tl:0x433d3e). keys / tris are
+     ours (the exe's sources still use them): no TL code read so far touches them (d3_InitSurf / d3_FreeSurf neither
+     clear nor free them, the TL's d3sm_ShadowCB tl:0x44fa90 reads the points through mesh). */
+  union {
+    struct {
+      D3VERTEX *keys;
+      D3TRI *tris;
+    };
+    D3VERTEX box[8]; /* tl:0x000 */
+  };
+  D3VECTOR4 pts[9]; /* tl:0x280, the box's corners and (pts[8]) its centre */
+#else
+  D3VERTEX *keys; /* 0x00, the points, followed by the 8 bounding box corners */
+  D3TRI *tris;    /* 0x04 */
 #endif
   int nkeys;      /* 0x08 */
   int ntris;      /* 0x0c */

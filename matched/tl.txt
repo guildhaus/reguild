@@ -293,6 +293,7 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
+0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -393,6 +394,7 @@
 0x0041be40 pool_Next
 0x0041bed0 pool_First
 0x0041bf00 pool_Destroy
+0x0041bf30 pool_Clear
 0x0041bf80 mov_WndProc
 0x0041c050 mov_Init
 0x0041c080 mov_Exit
@@ -645,6 +647,7 @@
 0x00430e10 d3_SetupFrustum
 0x00431130 d3_ClipBox
 0x00431350 d3_UpdateWorldMatrix
+0x004314c0 d3_ClipObject
 0x00431530 d3_SelectSurf
 0x00431a90 d3_SetFogRange
 0x00431b70 d3_SetFog
@@ -656,6 +659,7 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
+0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -673,11 +677,14 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
+0x00433780 d3_DeflateScene
+0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
 0x00433aa0 d3_SetRLights
 0x00433ad0 d3_EndFrame
+0x00433ae0 d3_Render
 0x00433f30 d3_Animate
 0x004342a0 d3e_DefaultResolve
 0x004342b0 d3e_EventId
@@ -692,7 +699,6 @@
 0x00434d90 d3fl_Ramp
 0x00434e00 d3fl_SameType
 0x00437900 d3fl_LightCB
-0x00439030 d3fl_UpdateWater
 0x0043a0a0 map_Pick
 0x0043a890 map_Region
 0x0043a910 d3fl_FarDist
@@ -800,12 +806,17 @@
 0x00445400 d3_CalcNormals
 0x00445500 d3_CalcBounds
 0x004457c0 d3_FLChunkSize
+0x00445890 d3_AddFLChunk
 0x004464c0 d3_LightFlicker
 0x004465e0 d3_LightUpdate
 0x00446620 d3_LightInvalidate
 0x00446650 d3_ShadeInit
 0x004466f0 d3_ShadeReset
 0x00446740 d3_SetMaterial
+0x00446890 d3_LightCollect
+0x00446920 d3_LightCollectCB
+0x00446d00 d3l_CompareKeys
+0x00446d30 d3_LightSet
 0x00446f20 d3_Lerp3
 0x00446f60 d3_VecAngle
 0x004470b0 d3_VecAngle2
@@ -817,6 +828,7 @@
 0x004474e0 d3_MatFromAngles
 0x004475b0 d3_MatToAngles
 0x00447620 d3_TriNormal
+0x004476a0 d3_MirRender
 0x00447c50 par_Unlink
 0x00447cd0 par_Delete
 0x00447f80 par_SetPos
@@ -845,7 +857,6 @@
 0x0044af80 d3_WorldMatrix
 0x0044bcf0 d3s_CacheInit
 0x0044bd20 d3s_CacheFree
-0x0044bdf0 d3s_CacheTexture
 0x0044c340 d3s_FreeShadows
 0x0044c510 d3s_FreeLightCB
 0x0044c5b0 d3s_ResetShadows
@@ -868,7 +879,6 @@
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
 0x00450a50 d3_GetHeightAt
-0x00450e60 ts_CreateSurface
 0x00450ea0 tex_Find
 0x00450f00 tex_FindFile
 0x00450f90 tex_Init
@@ -937,7 +947,6 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
-0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -1090,7 +1099,7 @@
 0x0046d220 ai_EvaluateProduction
 0x0046db70 ai_EvaluateProductionFlags
 0x0046e660 ai_EvaluateProductionCategory2
-0x0046f2e0 ai_CalcMeisterWache
+0x00471370 ai_CalcMeisterRaeuber
 0x00471b10 ai_CalcMeisterBank
 0x004721a0 ai_StartBuildingWork
 0x00472350 ai_EndWorkerPose
@@ -1599,6 +1608,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2625,6 +2635,7 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
+0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2843,6 +2854,7 @@
 0x0050ab10 ls_WriteEnvironment
 0x0050abc0 ls_Read
 0x0050abf0 ls_LoadGame
+0x0050b180 ls_ReadSaveHeader
 0x0050b660 ls_ReadObjects
 0x0050b780 ls_HookBuildingCB
 0x0050b7c0 ls_ClearObjectFlag
@@ -2971,6 +2983,7 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
+0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x00520aa0 main_StartCityGame
 0x00520e00 main_JoinNetworkGame
@@ -3254,6 +3267,7 @@
 0x0054f7a0 he_RunRansom
 0x0054fa80 he_AllocEvent39_3e
 0x0054ffb0 he_AllocBurglary
+0x00550030 he_RunBurglary
 0x00550ef0 he_RunBuildingSpying
 0x00551680 he_AllocAmbush
 0x00551700 he_RunAmbush
@@ -6282,6 +6296,8 @@
 0x00661364 d3_StatDrawnVerts
 0x00661368 d3_Fps60
 0x0066136c d3_Fps10
+0x00661370 d3_ObjectsTested
+0x00661374 d3_ObjectsDrawn
 0x00661378 d3_SceneFlags
 0x0066137c d3_fog_color
 0x00661380 d3_FogOn
@@ -6953,7 +6969,10 @@
 0x00fe5a20 d3sky_Colors
 0x00fe5a80 d3_ParEnd
 0x00fe5da0 d3if_ParLst
+0x00fe60c0 d3_MirDirMatrix
+0x00fe6100 d3_MirPosMatrix
 0x00fe6140 d3fl_Shade
+0x00fe7140 d3l_Culled
 0x00fe7144 d3l_Lights
 0x00fe7148 d3io_StockDirectory
 0x00fe7160 d3if_Fog
@@ -6966,6 +6985,9 @@
 0x00fe7888 d3_FogFactor
 0x00fe78a0 d3engine_Frustum
 0x00fe78fc d3_FogBegin1
+0x00fe7900 d3_TextureBytes_az7
+0x00fe7904 d3_VertexCount
+0x00fe7908 d3_SortCount_cnt
 0x00fe7910 d3_flInvFarZ
 0x00fe7914 d3_flEndFog
 0x00fe7918 d3e_Aspect
@@ -6977,6 +6999,7 @@
 0x00fe7c00 d3_LstEndStock
 0x00fe7ea4 d3e_FovYVar
 0x00fe7ec0 d3_stStateClip
+0x00fe7f28 d3_MirrorObject
 0x00fe7f60 d3e_TopHead_rec
 0x00fe8188 d3_ViewY_fz7
 0x00fe818c d3e_FogBegin2
@@ -6984,6 +7007,7 @@
 0x00fe819c d3_FogEnd2_ay6
 0x00fe81a0 d3_MinZ_val
 0x00fe81a4 d3_ScaleXVal
+0x00fe81a8 d3_TriCnt_val
 0x00fe81c0 d3_Scenes_afa5
 0x00ff78c4 d3_ViewX_py9
 0x00ff78c8 d3_fZNear
@@ -6991,6 +7015,8 @@
 0x00ff78d4 d3_ViewHeight
 0x00ff78d8 d3_ViewW_afi5
 0x00ff7940 d3anim_Last
+0x00ff7aac d3_DrawnVerts_ari3
+0x00ff7ab0 d3_TexSwitches_val
 0x00ff7ab4 d3_HalfH_val
 0x00ff7abc d3_WHalf
 0x00ff7ac0 d3_XCenter

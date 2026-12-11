@@ -46,12 +46,10 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 
 | item | TL address | fell in | what differs |
 |---|---|---|---|
-| d3_AddFLChunk | 0x445890 | the TL's D3LIGHTINFO (include/d3.h: no list, the flicker level added; net k = -1, as list's `struct D3LREC` was the tag's first declaration) | 4 bytes at +0x4f4: `mov esi, [ebp + 8]` / `mov ebx, [ebp - 4]` in the other order; declscan before D3LIGHTINFO: k = 0 keeps it (and brings back cm_RunTrial), only with a forward declaration of D3LREC that nothing in the TL's d3.h uses |
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcAngriff | 0x46fc10 | the TL's D3FLTILE (include/d3_fl.h: wregions, lodLevel, lod at their TL places, net k = +4) | 5 bytes from +0x89: `mov [esp + 0x2c], edi` after `mov esi, ai_Grid+2` in the image; declscan before D3FLREGION: k = 0 / +1 / +3 keep both fallen, +2 adds ai_CalcMeisterWache |
-| ls_ReadSaveHeader | 0x50b180 | the same D3FLTILE | 4 bytes at +0x2c2: `mov esi, [esp + 0x10]` one instruction later in the image |
-| he_RunBurglary | 0x550030 | the TL's d3d_SetViewport prototype (include/d3_engine.h: 8 parameters; it was byte between e4f9c9ca and this) | 4 bytes from +0xc8d: constant reload order |
 | ai_TutorialInitChapter2 | 0x567460 | the same d3d_SetViewport prototype | 6 bytes from +0x5e0: the constants 1 / 0x429 swapped between ecx and eax |
+| ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
@@ -64,3 +62,17 @@ rows above); _tr_init and ai_RegisterGraveActions are byte again.
 With the TL's d3d_SetViewport prototype ai_ProductionWindow is byte again (its row removed).
 With the TL's d3_Shutdown (an empty d3fl_Exit and d3d_Exit in the TL) ai_RegisterGraveActions fell again (its row).
 With the TL's D3FLTILE cm_RunTrial and ai_ChangeProfessionWindow are byte again (cm_RunTrial's row removed).
+With the TL's d3_Render (src/tl/d3_engine.c, D3SURF's box / pts) d3_AddFLChunk, ls_ReadSaveHeader and he_RunBurglary
+are byte again (rows removed); d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, d3_DeflateScene,
+d3_InflateScene and ai_MsgPayPct1to3Type0c are byte again (ICF, their rows stay); _tr_init fell again (its row).
+
+## Callers not reconstructed yet
+
+Items that are missing only because the TL functions that call them are still stubs in src/tl/d8_vesa.c (the TL's
+d3_Render calls the stubs, the exe's callers in our sources are no longer reached, so /OPT:REF drops them):
+
+| item | TL address | its TL caller (stubbed) |
+|---|---|---|
+| d3fl_UpdateWater | 0x439030 | d3fl_DrawWaters tl:0x439930 |
+| d3s_CacheTexture | 0x44bdf0 | the TL's d3s shadow update (tl:0x44ca50, under d3s_UpdateShadows tl:0x44c610) |
+| ts_CreateSurface | 0x450e60 | tex_Create tl:0x452080 (its TL callers: the TL's d3s) |

@@ -29,10 +29,15 @@
 #define d3_UpdateObject d3_UpdateObject_int
 /* and d3_UpdateWorldMatrix's third parameter as int; it is a char. */
 #define d3_UpdateWorldMatrix d3_UpdateWorldMatrix_int
+/* and d3_BeginScene / d3_SetBlendState with the exe's parameters (the TL's: below) */
+#define d3_BeginScene d3_BeginScene_int
+#define d3_SetBlendState d3_SetBlendState_int
 #include "d3.h"
 #undef d3_ForEachObject
 #undef d3_UpdateObject
 #undef d3_UpdateWorldMatrix
+#undef d3_BeginScene
+#undef d3_SetBlendState
 #include "d3_sky.h"
 #include "d3_vec.h"
 #include "d3_engine.h"
@@ -75,6 +80,46 @@ void dd_Clear(D3RECT *rect, unsigned char r, unsigned char g, unsigned char b); 
    separate COMMON pointer the linker would not keep it adjacent, so the loader would link the first object
    into one address while the readers start from another. */
 void d3fl_FreeMap(struct D3FLMAP *map); /* 0x43ff90, d3_fl.c */
+/* tl: the frame's draw records (pool_Alloc(&d3_RenderPool, 0x2c, 0x10)): d3_DrawObject (tl:0x431830) and the mirror
+   pass d3_MirDrawObject (tl:0x447830, its own copy) keep each translucent subset of a mesh here, d3_Render draws them
+   after all objects (tl:0x433d02), group by group (one per record: next is always 0 as both fill it), each group with
+   its own world transform and lights. The fields' places are the image's; the names are ours. */
+typedef struct D3RENDERREC {
+  D3OBJECT *obj;             /* 0x00, its info's pts rank the lights */
+  D3MATRIX *matrix;          /* 0x04, the world transform: the mesh's camera matrix (the mirror's: tl:0x15fc) */
+  ID3DXMesh *mesh;           /* 0x08 */
+  TSTEXTURE *tex;            /* 0x0c */
+  float radius;              /* 0x10, d3_LightSetup's */
+  float scale;               /* 0x14 */
+  unsigned int subset;       /* 0x18, the subset; bit 31 a mirror image (the mirror's light matrices), bit 27 the
+                                other winding (D3DCULL_CW) */
+  D3TEXFLAGS flags;          /* 0x1c, the texture's (the surf's for an alpha alias) */
+  DWORD color;               /* 0x20, the texture's colour key and the surf's colour */
+  struct D3RENDERREC *next;  /* 0x24, the group's next record */
+  struct D3RENDERREC *nextGroup; /* 0x28 */
+} D3RENDERREC;
+/* the TL's other units (their prototypes on the exe's headers differ or are not there) */
+void d3_BeginScene(unsigned char fog, DWORD fogcol, unsigned char zbuffer); /* tl:0x430660, d3_scene */
+void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
+                      unsigned char twosided); /* tl:0x4307d0, d3_scene */
+void d3_LightCollect(D3OBJECT *camera, unsigned char types); /* tl:0x446890, d3_light */
+void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRIX *dirm); /* tl:0x446a70 */
+extern D3OBJECT *d3l_Visible;                     /* tl:0x661a0c, d3_light */
+ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius); /* tl:0x42fe50, d3_anim */
+void d3fl_Prepare(struct D3FLMAP *map);           /* tl:0x439a10, d3_fl */
+void d3fl_DrawTiles(struct D3FLMAP *map);         /* tl:0x439dc0, d3_fl */
+void d3fl_DrawWaters(struct D3FLMAP *map, char water); /* tl:0x439930, d3_fl */
+void d3s_UpdateShadows(void);                     /* tl:0x44c610, d3s */
+void d3s_DrawShadows(D3OBJECT *camera);           /* tl:0x44e3b0, d3s */
+void d3_MirRender(D3OBJECT *obj);                 /* tl:0x4476a0, d3_mir */
+extern D3MATRIX d3_MirPosMatrix;                  /* tl:0xfe6100, d3_mir */
+extern D3MATRIX d3_MirDirMatrix;                  /* tl:0xfe60c0, d3_mir */
+void par_DrawAll(void);                           /* tl:0x448470, d3_par */
+int pool_Clear(MPOOL **pool);                     /* tl:0x41bf30, mem */
+extern MPOOL *d3_RenderPool;                      /* tl:0x661384, below */
+extern D3RENDERREC *d3_RenderList;                /* tl:0x661388, below */
+extern unsigned char d3d_TwoSided;                /* tl:0x66131e, d3_d3d */
+extern D3DXMATRIX d3d_Projection;                 /* tl:0xff7b00, d3_d3d */
 /* 0x438c30, the next sibling that starts a new group (state bit 0), for top-level objects. */
 D3OBJECT *d3_NextGroup(D3OBJECT *obj) {
   D3OBJECT *parent = obj->parent;
@@ -412,25 +457,27 @@ void d3_UpdateWorldMatrix(D3OBJECT *obj, D3OBJECT *camera, char force) {
     obj->D3OF_CAMCURRENT_B |= D3OF_CAMCURRENT;
   }
 }
-/* 0x4399e0, the object's clip code: clips its bounding box against the view frustum (0x40 = outside)
-   and stores the box's z range in the mesh (zMin / zMax). */
+/* tl:0x4314c0 (0x4399e0), the object's clip code: clips its bounding box (the stock object's GetBox, put into camera
+   space by m) against the view frustum (0x40 = outside) and stores the box's z range in the mesh (zMin / zMax). The
+   TL's takes the matrix: its callers update the world matrix themselves (d3_DrawObjectCB, the mirror pass
+   d3_MirDrawObject with its reflected matrix). The bit it tests is objectFlags 0x10 (the exe tests its shadowFake
+   bit here). */
 
-unsigned char d3_ClipObject(D3OBJECT *obj, D3SURF *info, D3OBJECT *camera) {
-  unsigned char clip;
+unsigned char d3_ClipObject(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
+  D3CLIP clip;
   void *box;
 
-  d3_UpdateWorldMatrix(obj, camera, 0);
-  if (obj->objectFlags & D3OF_SHADOWFAKE) {
-    clip &= ~0x40;
-    clip |= 0x3f;
-    return clip;
+  if (obj->objectFlags & D3OF_MIRRORED) {
+    clip.raw &= ~0x40;
+    clip.raw |= 0x3f;
+    return clip.raw;
   }
   box = 0;
   if (info && info->mesh)
-    box = info->mesh->GetBox(obj, info, &obj->material->cameraMatrix);
+    box = info->mesh->GetBox(obj, info, m);
   if (!box) {
-    clip |= 0x40;
-    return clip;
+    clip.raw |= 0x40;
+    return clip.raw;
   }
   return d3_ClipBox(box, &obj->material->zMin, &obj->material->zMax);
 }
@@ -604,137 +651,123 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
   }
   return s;
 }
-/* 0x43a160, d3_ForEachObject callback: draws a visible mesh object. Counts it, picks its surf (d3_SelectSurf),
-   takes over its dirty bit and clips its box anew when it changed (a mesh already clipped this frame counts as
-   culled). A culled object only updates its shadow and is relit within the culled key budget. A visible one is
-   transformed (through its stock driver or d3_TransformVerts), clipped and projected when it changed, has a
-   shadow or is always drawn, is relit within the visible key budget, opens the mirror pass, and puts its visible
-   triangles into the sort buffer: keyed by texture with Direct3D (alpha / shadow / flagged surfs after the
-   opaque ones), by the far depth in software. Returns 1. */
+/* tl:0x4316a0 (0x43a160), d3_ForEachObject callback of d3_LightCollect (d3_LightCollectCB): counts the object, picks
+   its surf (d3_SelectSurf), takes over its dirty bit and, when it changed or must be clipped anew, updates its
+   matrices, clips its box (d3_ClipObject) and keeps the box's corners and centre in the surf for the lights. A mesh
+   already clipped this frame counts as culled. Returns the mesh's clip code (0x40 culled). The TL draws nothing
+   here: d3_DrawObject draws the visible ones. The centre's zeros are stored from the register that holds 0
+   (tl:0x43177d, as int stores; float stores of 0 take an immediate). Open (draft): the image pushes ebp after the
+   surf test (tl:0x4316e0), ours at the entry (tried: m in the block, its assignment moved, declaration orders). */
 
 char d3_DrawObjectCB(D3OBJECT *obj) {
   D3SURF *s;
   D3MESH *m;
-  unsigned char dirty;
   D3CLIP clip;
-  int base;
-  int n;
-  D3TRI *t;
-  TSTEXTURE *tex;
-  float z;
+  unsigned char dirty;
+  int i;
 
+  clip.out = 1;
   d3_ObjectsTested++;
   s = d3_SelectSurf(obj);
   if (s) {
     m = obj->material;
     d3_TriCnt_val += s->ntris;
     d3_VertexCount += s->nkeys;
-    /* tl: no b4 in the TL (include/d3.h D3OBJBITS); d3_DrawObjectCB is not in the TL image */
-    dirty = (obj->bits.dirty);
+    obj->info = s;
+    dirty = obj->bits.dirty;
     obj->bits.drawDirty = dirty;
     obj->bits.dirty = 0;
-    if (m->frameStamp == d3_FrameCount)
+    if (m->frameStamp == d3_FrameCount) {
       m->flags |= 0x40;
-    else if (dirty || obj->bits.reclip)
-      m->flags = d3_ClipObject(obj, s, d3_pCamera);
-    clip.raw = (m->flags);
-    if (!(clip.raw & 0x40)) {
-      d3_DrawnVerts_ari3 += s->nkeys;
-      d3_ObjectsDrawn++;
-      base = 1;
-      if (obj->bits.reclip) {
-        obj->info = s;
-        dirty = 1;
-        obj->bits.dirty = dirty;
-        /* tl: the TL's D3MESH has no lightGeneration (d3.h); ours drops its test here and below, the TL's
-           relight decision is open */
-        if (obj->type == 4 && obj != d3s_Object && d3_LightsChanged)
-          d3_RelightObject(obj);
-        obj->bits.reclip = 0;
-      } else if (!obj->bits.dirty) {
-        if (!(m->zMin > d3_MinZ_val))
-          d3_MinZ_val = (m->zMin);
-        if (!(m->zMax < d3_fZMax))
-          d3_fZMax = (m->zMax);
+      return m->flags;
+    }
+    if (dirty || obj->bits.reclip) {
+      d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+      m->flags = d3_ClipObject(obj, s, &obj->material->cameraMatrix);
+      *(int *)&s->pts[8].x = 0;
+      *(int *)&s->pts[8].y = 0;
+      *(int *)&s->pts[8].z = 0;
+      for (i = 0; i < 8; i++) {
+        s->pts[i].x = s->box[i].x;
+        s->pts[i].y = s->box[i].y;
+        s->pts[i].z = s->box[i].z;
+        s->pts[8].x += s->pts[i].x;
+        s->pts[8].y += s->pts[i].y;
+        s->pts[8].z += s->pts[i].z;
       }
-      if (obj->objectFlags >> D3OF_SHADOWCASTER_SH & d3_Hardware & d3d_Cfg.shadows & 1) {
-        d3s_Count = 0;
-        d3s_UpdateObject(obj);
-        if (d3s_Count > 0)
-          goto draw;
-      }
-      if (dirty || s->active) {
-      draw:
-        /* tl: the TL's D3BGF has no Transform (include/d3.h); ours keeps the exe's fallback, the TL's transform
-           path here is open */
-        d3_TransformVerts(obj, s, &m->cameraMatrix);
-        d3_ClipMesh(clip, s->keys, s->nkeys, s->tris, s->ntris);
-        d3_ProjectMesh(obj);
-      }
-      if (obj != d3s_Object && obj->type == 4 &&
-          d3_LightKeysVisible < d3_LightKeyBudgetVisible) {
-        d3_LightKeysVisible += s->nkeys;
-        d3_RelightObject(obj);
-      }
-      d3_MirBeginFrame(obj, &d3_Mirror);
-      if (obj == d3s_Object || s->flags.f.b[0] < 0xff || (s->flags.f.b[2] & 1))
-        base = 0x4000;
-      n = min(s->ntris, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
-      if (d3_Hardware) {
-        for (t = s->tris; n > 0; n--, t++) {
-          if (t->flags & 0x80) {
-            tex = (t->tex);
-            d3_SortPtr->item = t;
-            if (tex) {
-              d3_SortPtr->key = (tex - tst_Textures) + base;
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
-              tex->stamp = d3_FrameCount;
-#endif
-            } else
-              d3_SortPtr->key = 0;
-            t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
-            d3_SortPtr++;
-            d3_SortCount_cnt++;
-          }
+      s->pts[8].x *= 0.125f;
+      s->pts[8].y *= 0.125f;
+      s->pts[8].z *= 0.125f;
+    }
+    return m->flags;
+  }
+  return clip.raw;
+}
+/* tl:0x431830, draws a visible mesh (d3_Render's pass over d3l_Visible): its D3DX mesh (d3anim_GetMesh, the
+   animated copy where it has one) subset by subset with the surf's textures. An opaque texture of the stock mesh
+   itself is drawn at once (the lights set up for the box once, the world transform the camera matrix); any other
+   subset becomes a draw record, drawn after all objects by d3_Render. Marks the object as the frame's mirror when
+   its stock object is a mirror. Counts the points and triangles. Returns 1. Names are ours. Open (draft, 6 bytes):
+   the image keeps s->mesh in eax and obj->material in edx from tl:0x431899 and so reads s->mesh once for the loop;
+   ours swaps the two and reloads it (tried: the radius / scale statements swapped, a mesh or material local, the
+   loop's start, declaration orders). */
+
+char d3_DrawObject(D3OBJECT *obj, void *unused) {
+  D3SURF *s = obj->info;
+  ID3DXMesh *mesh;
+  float r, scale;
+  D3RENDERREC *rec, *prev;
+  TSTEXTURE *tex;
+  char lit;
+  int i;
+
+  if (s->mesh && s->mesh->dxMesh && obj->material) {
+    mesh = d3anim_GetMesh(s, &r);
+    prev = 0;
+    lit = 0;
+    if (s->mesh->tlflags & 4)
+      d3_MirrorObject = (int)obj;
+    r += s->mesh->radiusAdd;
+    scale = obj->material->lightScale;
+    if (obj->kind == 1)
+      scale = -scale;
+    for (i = 0; i < s->mesh->ntex; i++) {
+      tex = s->texHandles[s->mesh->ntex + i];
+      if (mesh != s->mesh->animMesh && (tex->flags.b[0] < 0xff || tex->flags.b[2] & 1)) {
+        rec = pool_Alloc(&d3_RenderPool, sizeof(D3RENDERREC), 0x10);
+        rec->obj = obj;
+        rec->matrix = &obj->material->cameraMatrix;
+        rec->mesh = mesh;
+        rec->tex = tex;
+        rec->radius = r;
+        rec->scale = scale;
+        rec->subset = i;
+        rec->flags = obj->objectFlags & D3OF_ALPHAALIAS ? s->flags.f : tex->flags;
+        rec->color = tex->colorkey | s->unk324;
+        rec->next = prev;
+        if (prev) {
+          rec->nextGroup = prev->nextGroup;
+          prev = rec;
+        } else {
+          rec->nextGroup = d3_RenderList;
+          d3_RenderList = rec;
         }
       } else {
-        for (t = s->tris; n > 0; n--, t++) {
-          if (t->flags & 0x80) {
-            d3_SortPtr->item = t;
-            z = (t->v[0]->z);
-            if (z < t->v[1]->z)
-              z = (t->v[1]->z);
-            if (z < t->v[2]->z)
-              z = (t->v[2]->z);
-            d3_FtoI((int *)&d3_SortPtr->key,
-                    (d3_flInvFarZ * 16777216.0f) * z * 3.0f);
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
-            if (t->tex)
-              t->tex->stamp = d3_FrameCount;
-#endif
-            t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
-            d3_SortPtr++;
-            d3_SortCount_cnt++;
-          }
+        if (!lit) {
+          d3_LightSetup(r, scale, s->pts, 0, 0);
+          d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, (D3DMATRIX *)&obj->material->cameraMatrix);
+          lit = 1;
         }
-      }
-    } else {
-      if ((obj->D3OF_SHADOWVISIBLE_B >> D3OF_SHADOWVISIBLE_SH | dirty) & obj->objectFlags >> D3OF_SHADOWCASTER_SH &
-          d3d_Cfg.shadows & d3_Hardware & 1) {
-        d3s_Count = 0;
-        if (dirty)
-          d3s_UpdateObjectAt(obj);
-        else
-          d3s_UpdateObject(obj);
-      }
-      if (obj != d3s_Object && obj->type == 4 &&
-          d3_LightKeysCulled < d3_LightKeyBudgetCulled) {
-        d3_LightKeysCulled += s->nkeys;
-        obj->bits.dirty = 1;
-        d3_RelightObject(obj);
+        d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)tex->d3dtex);
+        d3_SetBlendState(tex->flags.b[0], (tex->bits & 1) * 2 | (tex->flags.b[2] & 1), tex->colorkey | s->unk324,
+                         (tex->flags.b[2] >> 1) & 1, (tex->bits >> 3) & 1);
+        mesh->lpVtbl->DrawSubset(mesh, i);
       }
     }
   }
+  d3_DrawnVerts_ari3 += s->nkeys;
+  d3_SortCount_cnt += s->ntris;
+  d3_ObjectsDrawn++;
   return 1;
 }
 /* 0x43a610, sets the fog range: the fog scale (255 / (end - start)), the squared start, and when the
@@ -1217,7 +1250,6 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
    sky and event lists, then the two global lists (the mesh drivers from d3_StockListHead, the animations from d3engine_First), the
    sort buffers, the mirror planes, the sky, the shadows, the textures and finally Direct3D. */
 
-extern MPOOL *d3_RenderPool; /* tl:0x661384, below */
 
 void d3_Shutdown(void) { /* tl:0x4323a0: no shadow object, mirror or sort buffers; the draw records' pool */
   int cur;
@@ -2144,67 +2176,96 @@ void d3_EndFrame(char tick) {
   if (tick)
     d3_FrameCount++;
 }
-/* 0x43e200, draws the default scene: clears the view, the terrain (with the fog range by distance), the
-   objects, the shadow object, the particle systems, the sky, the lights and the mirror, then sorts and draws
-   the polygons and keeps the frame's counters in the d3_Stat... statistics (write-only) */
+/* tl:0x433ae0 (0x43e200), draws the default scene through the Direct3D 8 device: clears the view, prepares the
+   terrain's tiles, sorts the objects and lights for the frame (d3_LightCollect: clips the meshes), updates the
+   lights' flicker and the shadows, sets the fog range by the terrain's far distance, then in one scene the sky, the
+   terrain, the visible meshes with the device's lights (d3_DrawObject, then the mirror and the draw records they
+   left), the shadows, the water and the particle systems; keeps the frame's counters in the d3_Stat... statistics
+   (write-only). mask is unused in the TL. */
 
 void d3_Render(unsigned int mask, char flag) {
   float d;
-  D3PARTSYS *ps, *next;
+  DWORD cull;
+  D3OBJECT *o;
+  D3RENDERREC *g, *r;
+  TSTEXTURE *tex;
 
   if (d3_Busy < 0)
     d3_Busy = 0;
   if (d3_EngineReady && !d3_Busy && d3_pCamera) {
     d3_Busy = 1;
-    if (d3_Hardware)
-      d3d_Clear(&d3engine_ViewportInfo);
-    else
-      dd_Clear(&d3engine_ViewportInfo, GetBValue(d3_fog_color.col),
-               GetGValue(d3_fog_color.col), GetRValue(d3_fog_color.col));
-    d3_LightKeysCulled = 0;
-    d3_LightKeysVisible = 0;
+    cull = D3DCULL_CCW;
+    d8_Device->lpVtbl->Clear(d8_Device, 1, (D3DRECT *)&d3engine_ViewportInfo, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER,
+                             d3_fog_color.col, 1.0f, 0);
     d3_fZMax = 0.0f;
     d3_MinZ_val = 1e10f;
-    d3s_Object->material->surf[0].ntris = 0;
-    d3s_Object->material->surf[0].nkeys = 0;
+    if (d3_Terrain)
+      d3fl_Prepare(d3_Terrain);
+    d3_MirrorObject = 0;
+    d3_LightCollect(d3_pCamera, d3d_Cfg.shadows != 0);
+    if (flag)
+      d3_LightUpdate();
+    if (d3d_Cfg.shadows)
+      d3s_UpdateShadows();
     if (d3_Terrain) {
       if (d3_FogOn && d3_FogByDistance) {
         d = d3fl_FarDist(d3_Terrain, &d3_pCamera->pos, &d3_pCamera->matrix);
         if (d < d3_FogEnd2_ay6)
-          d3_SetFogRange((1.0f - (d3_FogEnd2_ay6 - d) / d3_FogEnd2_ay6) * d3_FogBegin1,
-                         d);
+          d3_SetFogRange((1.0f - (d3_FogEnd2_ay6 - d) / d3_FogEnd2_ay6) * d3_FogBegin1, d);
         else
           d3_SetFogRange(d3_FogBegin1, d3_FogEnd2_ay6);
       }
-      d3fl_Draw(d3_Terrain, flag);
+      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGSTART, *(DWORD *)&d3_FogBegin_val);
+      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGEND, *(DWORD *)&d3_flEndFog);
     }
-    d3_MirrorObject = 0;
-    d3s_CollectLights();
-    d3_ObjectsDrawn = 0;
-    d3_ObjectsTested = 0;
-    d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_DrawObjectCB, 0);
-    if (d3s_Object->material->surf[0].ntris > 0 && d3d_Cfg.shadows)
-      ((D3OBJECTCB)d3_DrawObjectCB)(d3s_Object, 0);
-    for (ps = d3_ParHead; ps != &d3_ParEnd; ps = next) {
-      next = ps->next;
-      par_Draw(ps);
-    }
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_AMBIENT, 0xffffffff);
+    d3_BeginScene(d3_FogOn, d3_fog_color.col, 1);
     if (d3_Sky)
       d3sky_Draw(d3_Sky);
-    if (flag)
-      d3_LightUpdate();
-    if (d3_MirrorObject && d3_Mirror.info &&
-        d3_Mirror.planes && d3_Mirror.flags.visible)
-      d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_MirDrawObject,
-                       &d3_Mirror.obj);
+    if (d3_Terrain)
+      d3fl_DrawTiles(d3_Terrain);
+    d3_ObjectsDrawn = 0;
+    d3_ObjectsTested = 0;
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, TRUE);
+    for (o = d3l_Visible; o; o = o->nextLight)
+      d3_DrawObject(o, 0);
+    if (d3_MirrorObject)
+      d3_MirRender((D3OBJECT *)d3_MirrorObject);
+    for (g = d3_RenderList; g; g = g->nextGroup) {
+      d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, (D3DMATRIX *)g->matrix);
+      if (g->subset & 0x80000000)
+        d3_LightSetup(g->radius, g->scale, g->obj->info->pts, &d3_MirPosMatrix, &d3_MirDirMatrix);
+      else
+        d3_LightSetup(g->radius, g->scale, g->obj->info->pts, 0, 0);
+      for (r = g; r; r = r->next) {
+        tex = r->tex;
+        d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)tex->d3dtex);
+        d3_SetBlendState(r->flags.b[0], (tex->bits & 1) * 2 | (r->flags.b[2] & 1), r->color,
+                         (r->flags.b[2] >> 1) & 1, (tex->bits >> 3) & 1);
+        if (!(tex->bits & 8) && ((r->subset >> 27) & 1) != (cull == D3DCULL_CW)) {
+          cull = (~r->subset & 0x8000000 | 0x10000000) >> 27;
+          d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CULLMODE, cull);
+        }
+        r->mesh->lpVtbl->DrawSubset(r->mesh, r->subset & 0x7ffffff);
+      }
+    }
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CULLMODE, d3d_TwoSided ? D3DCULL_NONE : D3DCULL_CCW);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, FALSE);
+    if (d3d_Cfg.shadows)
+      d3s_DrawShadows(d3_pCamera);
+    if (d3_Terrain)
+      d3fl_DrawWaters(d3_Terrain, flag);
+    pool_Clear(&d3_RenderPool);
+    d3_RenderList = 0;
+    par_DrawAll();
+    d3_EndScene();
     if (d3_MinZ_val == 1e10f)
       d3_MinZ_val = 0.0f;
     d3_StatPolys = d3_SortCount_cnt;
     d3_StatDrawnVerts = d3_DrawnVerts_ari3;
     d3_StatTris = d3_TriCnt_val;
     d3_StatVerts = d3_VertexCount;
-    d3_StatShadowTris = d3s_Object->info->ntris;
-    d3_DrawSorted();
+    d3_StatShadowTris = 0;
     d3_StatTexBytes = d3_TextureBytes_az7;
     d3_StatTexSwitches = d3_TexSwitches_val;
     d3_Busy--;

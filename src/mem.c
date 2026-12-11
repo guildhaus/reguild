@@ -369,6 +369,28 @@ void pool_Destroy(MPOOL **pool) {
     *pool = NULL;
   }
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x41bf30, empties a pool for reuse: every slot free, every block kept; returns the slots that were in use.
+   The TL's d3_Render clears its draw records with it each frame (tl:0x433e94). The exe has no such function (not in
+   its image: /OPT:REF, or the TL's own); its name is ours. */
+
+int pool_Clear(MPOOL **pool) {
+  MPOOL *p;
+  int *slot;
+  int i, n = 0;
+
+  if (pool && (p = *pool)) {
+    do {
+      n += p->used;
+      p->used = 0;
+      for (i = 0, slot = (int *)(p + 1); i < p->count; i++, slot = (int *)((char *)slot + p->size))
+        *slot = 0;
+      p = p->next;
+    } while (p);
+  }
+  return n;
+}
+#endif
 
 int mem_Max = 0;         /* 0x632384, server:0x10031214, entries in mem_Table */
 int mem_Bytes = 0;       /* 0x632388, server:0x10031218 */

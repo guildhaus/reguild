@@ -754,6 +754,17 @@ void d3_RelightObjectFrame(void *obj, void *frame) { d8_StubCalls = 63; }
 char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
 void d3_SetVertexColors(void *obj, void *s, char on, DWORD fl) { d8_StubCalls = 65; }
 
+/* STUB, in the image but not reconstructed yet: TL-only functions of d3_anim, d3_fl, d3s and d3_par that the TL's
+   d3_Render (src/tl/d3_engine.c) and d3_MirDrawObject (src/tl/d3_mir.c) call; addrs/tl.txt names them at their
+   places, so the callers' calls compare by name */
+void *d3anim_GetMesh(void *s, float *radius) { return (void *)(d8_StubCalls = 66); } /* tl:0x42fe50 */
+void d3fl_Prepare(void *map) { d8_StubCalls = 67; }                                 /* tl:0x439a10 */
+void d3fl_DrawTiles(void *map) { d8_StubCalls = 68; }                               /* tl:0x439dc0 */
+void d3fl_DrawWaters(void *map, char water) { d8_StubCalls = 69; }                  /* tl:0x439930 */
+void d3s_UpdateShadows(void) { d8_StubCalls = 70; }                                 /* tl:0x44c610 */
+void d3s_DrawShadows(void *camera) { d8_StubCalls = 71; }                           /* tl:0x44e3b0 */
+void par_DrawAll(void) { d8_StubCalls = 72; }                                       /* tl:0x448470 */
+
 
 
 

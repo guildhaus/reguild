@@ -183,13 +183,13 @@ void d3_LightCollect(D3OBJECT *camera, unsigned char types) {
 
 char d3_LightCollectCB(D3OBJECT *obj, D3OBJECT *camera) {
   if (obj->type == 4) {
-    if (d3_DrawObjectCB(obj) & 0x40) {
-      obj->nextLight = d3l_Culled;
-      d3l_Culled = obj;
+    if (!(d3_DrawObjectCB(obj) & 0x40)) {
+      obj->nextLight = d3l_Visible;
+      d3l_Visible = obj;
       return 1;
     }
-    obj->nextLight = d3l_Visible;
-    d3l_Visible = obj;
+    obj->nextLight = d3l_Culled;
+    d3l_Culled = obj;
     return 1;
   }
   if (obj->type == 8) {
@@ -223,7 +223,9 @@ char d3_LightSet(int index, D3OBJECT *obj, float scale, D3MATRIX *dirm, D3MATRIX
 /* tl:0x446a70, the device's lights for a box of radius r (pts: its eight corners and its centre, in camera space):
    every directional light first, then each point light by what it gives the nine points, the strongest
    d3l_MaxActive set (d3_LightSet, scale: their power; negative: the directional lights partly ambient) and the
-   rest switched off */
+   rest switched off. Open (draft, one instruction): the image divides 1 by d * atten and multiplies by the power
+   (tl:0x446bd1), our compile folds the two into power / (d * atten) (tried: parentheses, the reciprocal in d, the
+   operands' order) */
 
 void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRIX *dirm) {
   int sign;
@@ -232,7 +234,7 @@ void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRI
   float sum, d, dx, dy, dz;
 
   sign = scale < 0 ? 0x80000000 : 0;
-  if (-scale > scale)
+  if (!(scale > -scale))
     scale = -scale;
   if (d3l_Enabled) {
     d3l_NumLights = 0;
@@ -251,7 +253,7 @@ void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRI
         d = (float)sqrt(dz * dz + dy * dy + dx * dx);
         if (i == 8)
           d -= r * 0.5f;
-        if (d < 1.0f)
+        if (1.0f > d)
           d = 1.0f;
         if (d <= o->range)
           sum += 1.0f / (d * o->atten) * o->power * d3l_PointScale * scale *
@@ -299,25 +301,25 @@ char d3_LightSet(int index, D3OBJECT *obj, float scale, D3MATRIX *posm, D3MATRIX
   l.Ambient.r = 0;
   l.Ambient.a = 1.0f;
   if (obj->type == 7) {
+    l.Type = D3DLIGHT_DIRECTIONAL;
     l.Direction.x = obj->cam.x;
     l.Direction.y = obj->cam.y;
     l.Direction.z = obj->cam.z;
-    l.Type = D3DLIGHT_DIRECTIONAL;
     if (dirm)
       D3DXVec3TransformNormal((D3DXVECTOR3 *)&l.Direction, (D3DXVECTOR3 *)&l.Direction, (D3DXMATRIX *)dirm);
     l.Range = (float)sqrt(FLT_MAX);
     f = d3l_DirScale * obj->power * scale;
-    if (index < 0) {
+    if (index & 0x80000000) {
       l.Ambient.r = f * obj->lightColor.x * 0.6f;
       l.Ambient.g = f * obj->lightColor.y * 0.6f;
       l.Ambient.b = f * obj->lightColor.z * 0.6f;
       f *= 0.4f;
     }
   } else {
+    l.Type = D3DLIGHT_POINT;
     l.Position.x = obj->cam.x;
     l.Position.y = obj->cam.y;
     l.Position.z = obj->cam.z;
-    l.Type = D3DLIGHT_POINT;
     if (posm)
       D3DXVec3TransformCoord((D3DXVECTOR3 *)&l.Position, (D3DXVECTOR3 *)&l.Position, (D3DXMATRIX *)posm);
     l.Range = obj->range;

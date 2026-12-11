@@ -419,6 +419,7 @@
 0x0041be40 pool_Next
 0x0041bed0 pool_First
 0x0041bf00 pool_Destroy
+0x0041bf30 pool_Clear
 0x0041bf80 mov_WndProc
 0x0041c050 mov_Init
 0x0041c080 mov_Exit
@@ -663,6 +664,7 @@
 0x0042eb90 d3anim_PauseAnim
 0x0042ebf0 d3anim_PlayAnim
 0x0042ec80 d3anim_GetMainSlot
+0x0042fe50 d3anim_GetMesh
 0x0042ff20 d3anim_SetFrame
 0x0042ffc0 d3d_SetConfig
 0x00430310 d3d_SetViewport
@@ -680,7 +682,10 @@
 0x00430e10 d3_SetupFrustum
 0x00431130 d3_ClipBox
 0x00431350 d3_UpdateWorldMatrix
+0x004314c0 d3_ClipObject
 0x00431530 d3_SelectSurf
+0x004316a0 d3_DrawObjectCB
+0x00431830 d3_DrawObject
 0x00431a90 d3_SetFogRange
 0x00431b70 d3_SetFog
 0x00431c60 d3_MarkDirtyCB
@@ -745,6 +750,9 @@
 0x00437af0 d3fl_MakeLight
 0x00438540 d3fl_ReplaceTexture
 0x00439030 d3fl_UpdateWater
+0x00439930 d3fl_DrawWaters
+0x00439a10 d3fl_Prepare
+0x00439dc0 d3fl_DrawTiles
 0x0043a0a0 map_Pick
 0x0043a430 map_PickScreen
 0x0043a890 map_Region
@@ -896,12 +904,15 @@
 0x004474e0 d3_MatFromAngles
 0x004475b0 d3_MatToAngles
 0x00447620 d3_TriNormal
+0x004476a0 d3_MirRender
+0x00447830 d3_MirDrawObject
 0x00447bb0 par_DeleteAll
 0x00447c50 par_Unlink
 0x00447cd0 par_Delete
 0x00447d90 par_Create
 0x00447f80 par_SetPos
 0x00447fa0 par_SetDir
+0x00448470 par_DrawAll
 0x00448510 par_EmitterCB0
 0x00448d20 par_EmitterCB1
 0x00449630 par_EmitterCB2
@@ -935,6 +946,8 @@
 0x0044c4b0 d3_ExitShadows
 0x0044c510 d3s_FreeLightCB
 0x0044c5b0 d3s_ResetShadows
+0x0044c610 d3s_UpdateShadows
+0x0044e3b0 d3s_DrawShadows
 0x0044e5c0 d3sky_DrawLayer
 0x0044e810 d3sky_Build
 0x0044ecf0 d3sky_Draw
@@ -6719,6 +6732,8 @@
 0x00661364 d3_StatDrawnVerts
 0x00661368 d3_Fps60
 0x0066136c d3_Fps10
+0x00661370 d3_ObjectsTested
+0x00661374 d3_ObjectsDrawn
 0x00661378 d3_SceneFlags
 0x0066137c d3_fog_color
 0x00661380 d3_FogOn
@@ -7390,6 +7405,8 @@
 0x00fe5a20 d3sky_Colors
 0x00fe5a80 d3_ParEnd
 0x00fe5da0 d3if_ParLst
+0x00fe60c0 d3_MirDirMatrix
+0x00fe6100 d3_MirPosMatrix
 0x00fe6140 d3fl_Shade
 0x00fe7140 d3l_Culled
 0x00fe7144 d3l_Lights
@@ -7404,6 +7421,9 @@
 0x00fe7888 d3_FogFactor
 0x00fe78a0 d3engine_Frustum
 0x00fe78fc d3_FogBegin1
+0x00fe7900 d3_TextureBytes_az7
+0x00fe7904 d3_VertexCount
+0x00fe7908 d3_SortCount_cnt
 0x00fe7910 d3_flInvFarZ
 0x00fe7914 d3_flEndFog
 0x00fe7918 d3e_Aspect
@@ -7415,6 +7435,7 @@
 0x00fe7c00 d3_LstEndStock
 0x00fe7ea4 d3e_FovYVar
 0x00fe7ec0 d3_stStateClip
+0x00fe7f28 d3_MirrorObject
 0x00fe7f60 d3e_TopHead_rec
 0x00fe8188 d3_ViewY_fz7
 0x00fe818c d3e_FogBegin2
@@ -7422,6 +7443,7 @@
 0x00fe819c d3_FogEnd2_ay6
 0x00fe81a0 d3_MinZ_val
 0x00fe81a4 d3_ScaleXVal
+0x00fe81a8 d3_TriCnt_val
 0x00fe81c0 d3_Scenes_afa5
 0x00ff78c4 d3_ViewX_py9
 0x00ff78c8 d3_fZNear
@@ -7429,6 +7451,8 @@
 0x00ff78d4 d3_ViewHeight
 0x00ff78d8 d3_ViewW_afi5
 0x00ff7940 d3anim_Last
+0x00ff7aac d3_DrawnVerts_ari3
+0x00ff7ab0 d3_TexSwitches_val
 0x00ff7ab4 d3_HalfH_val
 0x00ff7abc d3_WHalf
 0x00ff7ac0 d3_XCenter
