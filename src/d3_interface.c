@@ -273,7 +273,11 @@ char d3if_Reload(D3OBJECT *obj, char *name) {
     d3_FreeMesh(obj);
     d3io_LoadObject(name, name);
     d3_AttachMesh(obj, 0, name);
+#ifdef DCP_TARGET_tl
+    tex_ReloadAll(0);
+#else
     tex_ReloadAll(0, 0);
+#endif
     if (obj->material && obj->material->surf[0].mesh) {
       d3_RelightObject(obj);
       return 1;

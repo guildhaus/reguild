@@ -44,9 +44,11 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 
 | item | TL address | fell in | what differs |
 |---|---|---|---|
-| he_RunBurglary | 0x550030 | b708a618 (D2SURF, net k = +9) | 4 bytes from +0xc8d: constant reload order |
 | d3_AddFLChunk | 0x445890 | the TL's D3LIGHTINFO (include/d3.h: no list, the flicker level added; net k = -1, as list's `struct D3LREC` was the tag's first declaration) | 4 bytes at +0x4f4: `mov esi, [ebp + 8]` / `mov ebx, [ebp - 4]` in the other order; declscan before D3LIGHTINFO: k = 0 keeps it (and brings back cm_RunTrial), only with a forward declaration of D3LREC that nothing in the TL's d3.h uses |
+| ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
+| cm_RunTrial | 0x4c9a20 | the same tex_ReloadAll prototype | 7 bytes at +0x16ac: `mov ebp, [esp + 0x1c]` one instruction later in the image |
 | ai_ProductionWindow | 0x579f90 | the TL's tex_Reload without keep (include/d3.h, net k = -1: one parameter) | 7 bytes at +0x89e: `mov esi, [esp + 0x30]` after `mov ebp, [esp + 0x13c]` in the image |
-| ai_TutorialInitChapter2 | 0x567460 | the TL's D3SKY (include/d3_sky.h, net k = +4: 2 members, 2 tags) | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3SKY: k = 0 and +2 keep it, +1 / +3 / +4 drop it; +2 only with untyped buffer pointers (`void *vb, *ib`), not the original's form |
 
-cm_RunTrial (b708a618) is byte again since the TL's tex_Reload (net k = -1 there).
+cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
+prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
+D3SKY) are byte again; their rows are removed.

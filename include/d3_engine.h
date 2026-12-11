@@ -77,11 +77,15 @@ void d3fl_SetMips(
 void d3fl_SetDetail(
     unsigned int
         n); /* 0x43f8a0, d3_fl.c (takes unsigned int; the 0x43c4e0 caller pushes an int) */
+#ifdef DCP_TARGET_tl
+void tex_ReloadAll(void (*cb)(int, int, int)); /* tl:0x451f50, the TL's has no keep */
+#else
 void tex_ReloadAll(
     char keep,
     void (*cb)(
         int, int,
         int)); /* 0x461090, ts_texture.c: void tex_ReloadAll(char, void (*)(int, int, int)) */
+#endif
 void d3fl_FreeTiles(struct D3FLMAP *map); /* 0x441db0, d3_fl.c */
 
 /* d3_engine.c functions referenced before their definition */

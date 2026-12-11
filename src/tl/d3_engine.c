@@ -1312,7 +1312,7 @@ void d3_SetHardwareMode(int on) {
     d3_Hardware = 0;
   if (old != d3_Hardware && d3_EngineReady) {
     d3_UpdateAll(0);
-    tex_ReloadAll(1, 0);
+    tex_ReloadAll(0);
     d3_LightInvalidate(1);
   }
 }
@@ -1526,7 +1526,7 @@ void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c,
   if (d3_MipSkip != c) {
     d3fl_Flush();
     d3_MipSkip = c;
-    tex_ReloadAll(1, progress);
+    tex_ReloadAll(progress);
   }
 }
 /* unlinked, removed by /OPT:REF: the first user of the D3DCHECK text of EvictManagedTextures (d3_engine's string
@@ -2220,19 +2220,20 @@ void d3_DeflateObject(D3OBJECT *obj) {
                        (D3OBJECTCB)d3_LightRemoveRecords, obj);
   }
 }
-/* 0x43db30, unloads the scene data and sets d3_SceneFlags to flags: flag 2 frees the terrain tiles
-   (d3fl_FreeTiles), flag 1 deflates every object's geometry (d3_DeflateObject). The inverse of
-   d3_InflateScene. The sprintf target is a debug trace left over from the original. */
+/* tl:0x433780, unloads the scene data and sets d3_SceneFlags to flags: the terrain's tiles are freed
+   (d3fl_FreeTiles), with flag 2 after d3t_InflateObjectTree (tl:0x413700) on it; the TL deflates no object
+   (no d3_ForEachObject2 call, tl:0x4337b8..0x4337e0). The inverse of d3_InflateScene. The sprintf target is a debug trace left over from the original. */
 
 char d3_DeflateScene(unsigned int flags) {
   char msg[0x100];
 
   sprintf(msg, "du %i %s (%i df: %i) -> %i", d3_FrameCount, d3_DefaultScene,
           d3_CurrentScene, d3_SceneFlags, flags);
-  if ((flags & 2) && d3_Terrain)
+  if (d3_Terrain) { /* tl:0x4337b8: the terrain only, the objects keep their geometry (Direct3D 8 buffers) */
+    if (flags & 2)
+      d3t_InflateObjectTree(d3_Terrain);
     d3fl_FreeTiles(d3_Terrain);
-  if (flags & 1)
-    d3_ForEachObject2(d3_DefaultScene, 0, 0x1ff, d3_DeflateObject);
+  }
   d3_SceneFlags = flags;
   return 1;
 }
@@ -2326,9 +2327,9 @@ void d3_InflateObject(D3OBJECT *obj) {
     }
   }
 }
-/* 0x43deb0, loads the scene data and sets d3_SceneFlags to ~flags & 3: flag 2 inflates the terrain tiles
-   (d3fl_Inflate), flag 1 inflates every object's geometry (d3_InflateObject). The inverse of
-   d3_DeflateScene; when the load leaves no scene flag set and the default scene is not the terrain scene,
+/* tl:0x4337f0, loads the scene data and sets d3_SceneFlags to ~flags & 3: the terrain's tiles are inflated
+   (d3fl_Inflate), with flag 2 followed by d3t_InflateObjectTree; the TL inflates no object here. The inverse
+   of d3_DeflateScene; when the load leaves no scene flag set and the default scene is not the terrain scene,
    the scene's map is released. */
 
 char d3_InflateScene(unsigned int flags) {
@@ -2336,10 +2337,11 @@ char d3_InflateScene(unsigned int flags) {
 
   sprintf(msg, "iu %i %s (%i df: %i) -> %i", d3_FrameCount, d3_DefaultScene,
           d3_CurrentScene, d3_SceneFlags, flags);
-  if ((flags & 2) && d3_Terrain)
+  if (d3_Terrain) { /* tl:0x433828: the terrain only, as d3_DeflateScene */
     d3fl_Inflate(d3_Terrain);
-  if (flags & 1)
-    d3_ForEachObject2(d3_DefaultScene, 0, 0x1ff, d3_InflateObject);
+    if (flags & 2)
+      d3t_InflateObjectTree(d3_Terrain);
+  }
   d3_SceneFlags = ~flags & 3;
   if (!d3_SceneFlags && d3sm_Shadow && !d3_Terrain)
     d3sm_Build(d3sm_Shadow, 0);
@@ -2388,7 +2390,7 @@ void d3_ReloadMeshes(unsigned int mask, int type,
   d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_ReloadMeshCB, &ctx);
   ctx.count = 0;
   d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_ReloadMeshCB, &ctx);
-  tex_ReloadAll(0, progress);
+  tex_ReloadAll(progress);
   d3_LightInvalidate(1);
 }
 /* 0x43e110, d3_ForEachObject callback (Ghidra missed it): switches the type 5 lights named "r..." to type 6
@@ -2404,8 +2406,7 @@ char d3_ToggleRLightCB(D3OBJECT *obj, char on) {
     }
   } else if (obj->type == 6) {
     obj->type = 5;
-    d3_LightRemoveRecords(obj, 0);
-    d3_UpdateObject(obj, 0);
+    d3_UpdateObject(obj, 0); /* tl: no light records to drop (tl:0x433a85) */
   }
   return 1;
 }
@@ -2417,16 +2418,11 @@ void d3_SetRLights(unsigned char on) {
                    (void *)on);
   d3_LightInvalidate(1);
 }
-/* 0x43e1b0, end of a frame */
+/* tl:0x433ad0, end of a frame: counts it (the TL keeps no lights-changed flag and no shadow object buffers) */
 
 void d3_EndFrame(char tick) {
   if (tick)
     d3_FrameCount++;
-  d3_LightsChanged = 0;
-  d3s_Object->material->surf[0].ntris = 0;
-  d3s_Object->material->surf[0].nkeys = 0;
-  d3s_NumUVs = 0;
-  d3s_CntVerts = 0;
 }
 /* 0x43e200, draws the default scene: clears the view, the terrain (with the fog range by distance), the
    objects, the shadow object, the particle systems, the sky, the lights and the mirror, then sorts and draws

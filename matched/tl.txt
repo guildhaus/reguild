@@ -669,8 +669,13 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
+0x00433780 d3_DeflateScene
+0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
+0x004339c0 d3_ReloadMeshes
+0x00433a40 d3_ToggleRLightCB
 0x00433aa0 d3_SetRLights
+0x00433ad0 d3_EndFrame
 0x00433f30 d3_Animate
 0x004342a0 d3e_DefaultResolve
 0x004342b0 d3e_EventId
@@ -1081,7 +1086,6 @@
 0x0046e660 ai_EvaluateProductionCategory2
 0x0046f2e0 ai_CalcMeisterWache
 0x0046fc10 ai_CalcAngriff
-0x00470360 ai_CalcMeisterDiebe
 0x00471b10 ai_CalcMeisterBank
 0x004721a0 ai_StartBuildingWork
 0x00472350 ai_EndWorkerPose
@@ -1590,6 +1594,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2099,7 +2104,6 @@
 0x004c90c0 cm_SessionAskPlayer
 0x004c91b0 cm_SessionAskAI
 0x004c92a0 cm_CheckTrial
-0x004c9a20 cm_RunTrial
 0x004cc670 cm_TrialAskAI
 0x004cc7e0 cm_SinkDownAction
 0x004cc860 cm_DuelSinkDown
@@ -3248,6 +3252,7 @@
 0x0054f7a0 he_RunRansom
 0x0054fa80 he_AllocEvent39_3e
 0x0054ffb0 he_AllocBurglary
+0x00550030 he_RunBurglary
 0x00550ef0 he_RunBuildingSpying
 0x00551680 he_AllocAmbush
 0x00551700 he_RunAmbush
@@ -3472,6 +3477,7 @@
 0x00566a60 ai_TutorialFreeRuns
 0x00566ac0 ai_TutorialInitMainIntro
 0x00566b90 ai_TutorialInitChapter1
+0x00567460 ai_TutorialInitChapter2
 0x005690a0 ai_TutorialInitChapter4
 0x005694d0 ai_TutorialInitChapter5
 0x00569d80 ai_TutorialInitMainOutro
@@ -4691,6 +4697,8 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
+0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
+0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z
