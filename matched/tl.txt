@@ -856,6 +856,8 @@
 0x00451dd0 ts_SyncAliases
 0x00451e40 tex_Reload
 0x00451f50 tex_ReloadAll
+0x00451ff0 tex_Unload
+0x00452040 tex_SetFormat
 0x00452190 tex_CreateAlias
 0x004522d0 tex_ReleaseAlias
 0x00452360 tex_AliasForFlags
@@ -982,6 +984,8 @@
 0x004634f0 d2_ReplaceInputText
 0x00463d10 d2_RaiseViewWindows
 0x004647d0 d2_SetViewTextures
+0x00464840 d2_ClearViewTextures
+0x004648b0 d2_FillViewTextures
 0x00464f30 d2_EnableViewObjects
 0x00465060 d2_CentreViewWindows
 0x00465100 d2_PlaceWindow
@@ -1025,6 +1029,7 @@
 0x004684d0 d2_BlitPartD3D
 0x00468790 d2_BlitPartMode
 0x004689d0 d2_BlitPart
+0x00468a10 d2_BlitPartFromDD
 0x00468b90 d2_ClearSurface
 0x00468c20 d2_GetPixelColour
 0x00468ce0 d2_PutPixelRGB

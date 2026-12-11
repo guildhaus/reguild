@@ -4902,6 +4902,64 @@ int d2_SetViewTextures(int view, char *tex1, char *tex2) {
   }
   return 1;
 }
+#ifdef DCP_TARGET_tl
+/* d8_vesa.h's D3DDISPLAYMODE d8_DisplayMode (tl:0x1473760): d2.c cannot include <d3d8.h> beside the exe's <d3d.h>
+   (ts_texture.h) */
+extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
+/* tl:0x464840, the TL's: copies each view texture's Direct3D texture back into its view surface (viewTex into
+   viewSurf, texTex into texSurf) and forgets the two texture names (the walk is the image's: one pointer over viewTex /
+   texTex, the view surface two slots before it) */
+
+void d2_ClearViewTextures(int view) {
+  D2VIEW *v = &d2_Views_jzo5[view];
+  D2SURF **t;
+  int i;
+
+  for (i = 0, t = &v->viewTex; i < 2; i++, t++)
+    d2_BlitPartFromDD(0, 0, (*t)->w, (*t)->h, (*t)->tex, 0, 0, t[-2]);
+  v->tex1[0] = 0;
+  v->tex2[0] = 0;
+}
+/* tl:0x4648b0, the TL's: copies the textures named tex1 / tex2 (in the display's format) into the view's texture
+   surfaces, tex1 into viewTex, tex2 into texTex below tex1's height */
+
+void d2_FillViewTextures(int view, char *tex1, char *tex2) {
+  D2VIEW *v = &d2_Views_jzo5[view];
+  TSTEXTURE *t1 = 0;
+  TSTEXTURE *t2;
+  char *s, *d;
+  char c;
+
+  if (tex1 != 0) {
+    s = tex1;
+    d = v->tex1;
+    do {
+      c = *s;
+      d[s - tex1] = c;
+      s++;
+    } while (c != 0);
+    t1 = tex_Find(tex1);
+    if (t1 != 0) {
+      tex_SetFormat(t1, d8_DisplayMode.Format);
+      d2_BlitPartFromDD(0, 0, t1->size, t1->size, t1->d3dtex, 0, 0, v->viewTex);
+    }
+  }
+  if (tex2 != 0) {
+    s = tex2;
+    d = v->tex2;
+    do {
+      c = *s;
+      d[s - tex2] = c;
+      s++;
+    } while (c != 0);
+    t2 = tex_Find(tex2);
+    if (t2 != 0) {
+      tex_SetFormat(t2, d8_DisplayMode.Format);
+      d2_BlitPartFromDD(0, 0, t2->size, v->texTex->h, t2->d3dtex, 0, t1->size, v->texTex);
+    }
+  }
+}
+#else
 /* 0x474d10, forgets the two textures of a view: their images are cleared */
 
 void d2_ClearViewTextures(int view) {
@@ -4981,6 +5039,7 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
   d2_BlitPart(0, 0, v->viewSurf->w, v->viewSurf->h, v->texSurf, 0, 0,
               v->viewSurf);
 }
+#endif
 /* 0x474e80, draws the windows of a view onto its image and copies the image onto the textures */
 
 void d2_RedrawView(int view) {

@@ -405,10 +405,15 @@ void d2_RaiseViewWindows(int view); /* 0x4741a0, raises the windows of a view */
 /* 0x4741f0..0x476c00 (round 18) */
 int d2_BlitPartToDD(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
                     struct IDirectDrawSurface4 *dst); /* 0x4794c0 */
+#ifdef DCP_TARGET_tl
+int d2_BlitPartFromDD(int sx, int sy, int w, int h, struct IDirect3DTexture8 *src, int x, int y,
+                      D2SURF *dst); /* tl:0x468a10, the TL's: a part of a Direct3D texture onto a D2SURF */
+#else
 int d2_BlitPartFromDD(
     int sx, int sy, int w, int h, struct IDirectDrawSurface4 *src, int x, int y,
     D2SURF *
         dst); /* 0x479610, blits a part of a DirectDraw surface onto a D2SURF */
+#endif
 struct VFSDIR;
 struct VFSFILE *vfs_Tfopen(char *name, char *mode,
                            struct VFSDIR *dir); /* 0x430470 */
