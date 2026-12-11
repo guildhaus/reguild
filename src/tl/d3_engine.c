@@ -1176,15 +1176,8 @@ void d3_UpdateAll(unsigned char full) {
   if (d3_Sky)
     d3sky_Init(d3_Sky, 0);
   if (d3_Terrain)
-    d3_Terrain->dirty = 1;
-  if (d3s_Object && d3s_Object->material) {
-    d3s_Object->material->surf[0].ntris = 0;
-    d3s_Object->material->surf[0].nkeys = 0;
-    d3s_Object->state |= 4;
-    d3s_Object->flags &= 0xfe;
-    d3s_NumUVs = 0;
-    d3s_CntVerts = 0;
-  }
+    d3_Terrain->dirty = 1; /* tl: byte 0x8036 of the TL's D3FLMAP (open: d3_fl.h is the exe's) */
+  /* tl:0x431cd0 ends here: the TL does not reset the shadow object (d3s_Object) */
 }
 /* 0x43b790, moves an object to pos, redoing its transform (the whole scene for the camera) and its shadows */
 

@@ -773,6 +773,7 @@
 0x0044bd20 d3s_CacheFree
 0x0044bd50 d3s_CacheBind
 0x0044bdf0 d3s_CacheTexture
+0x0044eed0 d3sky_Init
 0x0044f100 d3sky_SetLayerSpeed
 0x0044f380 d3sky_Free
 0x00450290 d3sm_Replace
