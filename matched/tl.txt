@@ -293,7 +293,6 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
-0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -669,8 +668,6 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
-0x00433780 d3_DeflateScene
-0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
@@ -932,6 +929,7 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
+0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -1150,6 +1148,7 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
+0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1594,7 +1593,6 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
-0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2620,7 +2618,6 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
-0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2968,7 +2965,6 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
-0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x00520aa0 main_StartCityGame
 0x00520e00 main_JoinNetworkGame
@@ -4697,8 +4693,6 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
-0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
-0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z

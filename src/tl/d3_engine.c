@@ -17,7 +17,9 @@
 #include <math.h>
 #include <string.h>
 #include <windows.h>
-#include <d3d.h>
+#include <d3d8.h>
+#include <d3dx8.h>
+#include "d8_vesa.h"
 /* d3_fl.c defines these with char / unsigned int parameters; the 0x43c4e0 caller pushes ints. */
 #define d3fl_SetMips d3fl_SetMips
 #define d3fl_SetDetail d3fl_SetDetail
@@ -46,7 +48,6 @@ extern unsigned char
 #include "d3_light.h"
 #include "data_views.h"
 #include "d3_d3d.h"
-#include "dd_vesa_types.h"
 #include "d3_fl.h"
 #include "d3_int_io.h"
 #include "d3_interface.h"
@@ -226,7 +227,7 @@ void d3_ProjectMesh(D3OBJECT *obj) {
       if (obj->type == 8)
         col = 0x1f1fff;
       else
-        col = RGB_MAKE((unsigned char)obj->lightColor.x,
+        col = D3DCOLOR_XRGB((unsigned char)obj->lightColor.x,
                        (unsigned char)obj->lightColor.y,
                        (unsigned char)obj->lightColor.z);
       for (i = 0, v = obj->info->keys; i < n; i++, v++)
@@ -817,192 +818,26 @@ void d3_SetFogRange(float start, float end) {
    restores the viewport when the fog was on), then stores the fog range, the on flag and the colour
    */
 
-void d3_SetFog(float start, float end, D3COLOR color) {
+void d3_SetFog(float start, float end, D3COLOR color) { /* tl:0x431b70: on every device, the range as render states */
   char on;
 
-  if (d3_Hardware && d3d_UsedCard.info.fogvertex) {
-    if (start < end) {
-      on = 1;
-      d3_SetFogRange(start, end);
-      d3_FogBegin1 = start;
-      d3_FogEnd2_ay6 = end;
-    } else {
-      on = 0;
-      if (d3_FogOn)
-        d3_SetViewport(d3_ViewW_afi5, d3_ViewHeight, d3_ViewX_py9, d3_ViewY_fz7, d3_fZNear,
-                       d3e_ZSavedFar, d3_ScaleXVal, d3_ScreenW_ey6, d3engine_ScreenH_val);
-      d3_FogBegin1 = start;
-      d3_FogEnd2_ay6 = end;
-    }
-    d3_FogOn = on;
-    d3_fog_color.c = color;
+  if (start < end) {
+    on = 1;
+    d3_SetFogRange(start, end);
+    d3_FogBegin1 = start;
+    d3_FogEnd2_ay6 = end;
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGSTART, *(DWORD *)&d3_FogBegin_val);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGEND, *(DWORD *)&d3_flEndFog);
+  } else {
+    on = 0;
+    if (d3_FogOn)
+      d3_SetViewport(d3_ViewW_afi5, d3_ViewHeight, d3_ViewX_py9, d3_ViewY_fz7, d3_fZNear,
+                     d3e_ZSavedFar, d3_ScaleXVal, d3_ScreenW_ey6, d3engine_ScreenH_val);
+    d3_FogBegin1 = start;
+    d3_FogEnd2_ay6 = end;
   }
-}
-/* 0x43a7d0, Direct3D rendering: draws the sorted triangles in texture order through the vertex buffer,
-   clipping the ones that cross a frustum plane into fans.
-   */
-
-void d3_DrawSortedD3D(void) {
-  char wrap;
-  int max;
-  D3DTLVERTEX *vb;
-  unsigned int n;
-  D3DTLVERTEX *p;
-  TSTEXTURE *cur;
-  float *uv;
-  int h;
-  float zmin;
-  D3TRI *t;
-  int i;
-  struct IDirect3DTexture2 *oldtext;
-  D3CLIPINFO *clip;
-  D3VERTEX **vl;
-  D3VERTEX *q;
-  unsigned int k;
-  /* @original: the dead = 0.0f gives rhw an early local id, so it sorts last in
-     d3_ScaleXVal * q->x * rhw (the original multiplies ScaleX by x first) */
-  float rhw = 0.0f;
-  D3DTLVERTEX *a, *b;
-
-  wrap = 0;
-  oldtext = 0;
-  cur = 0;
-  d3_TextureBytes_az7 = 0;
-  d3_TexSwitches_val = 0;
-  if (d3_MinZ_val > 0.0f)
-    zmin = d3_MinZ_val;
-  else
-    zmin = 0.0f;
-  d3_ZScale_jsu7 = 1.0f / (d3_fZMax + 50.0f - zmin);
-  d3_BeginScene(d3_FogOn, d3_fog_color.col, 1);
-  h = d3d_GetVertexBuffer(&vb, &max);
-  max -= 0x80;
-  p = vb;
-  n = 0;
-  for (i = 0; i < (int)d3_SortCount_cnt; i++) {
-    t = d3_SortBuffer[i].item;
-    clip = t->clip;
-    uv = t->uv;
-    if (cur != t->tex) {
-      d3d_DrawTriangles(h, vb, n);
-      h = d3d_GetVertexBuffer(&vb, &max);
-      max -= 0x80;
-      p = vb;
-      n = 0;
-      cur = t->tex;
-      if (!d3_NoTextures && cur && cur->d3dtex != oldtext) {
-        oldtext = cur->d3dtex;
-        /* clang-format off */
-#line 1219 "D:\\develop\\Units\\d3\\d3_engine.c"
-        D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, oldtext));
-        /* clang-format on */
-        d3_TexSwitches_val++;
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no bpp (include/ts_texture.h); this function's TL form is not placed yet */
-        if (cur->nomip)
-          d3_TextureBytes_az7 += (cur->bpp * cur->size * cur->size) >> 3;
-        else
-          d3_TextureBytes_az7 +=
-              (int)(cur->bpp * cur->size * cur->size * 0.16666667f);
-#endif
-      }
-      if (cur) {
-        wrap = cur->wrap;
-        d3_SetBlendState(cur->flags.b[0] < 0xff, cur->flags.b[2] & 1,
-                         (cur->flags.b[2] >> 1) & 1);
-      }
-    }
-    if (cur) {
-      d3_UOfs_ati5 = ts_ScrollV[cur->f69] + t->uofs;
-      d3engine_VOfsVar = ts_ScrollUTbl[cur->f6a] + t->vofs;
-    } else {
-      d3engine_VOfsVar = 0.0f;
-      d3_UOfs_ati5 = 0.0f;
-    }
-    d3_ZOffsetVal = t->zofs - zmin;
-    if (((t->v[0]->clip.raw | t->v[1]->clip.raw | t->v[2]->clip.raw) & 0x3f) +
-            clip->mirror ==
-        0) {
-      if (wrap) {
-        D3E_TLV(p++, t->v[0], &t->v[0]->tu);
-        D3E_TLV(p++, t->v[1], &t->v[1]->tu);
-        D3E_TLV(p++, t->v[2], &t->v[2]->tu);
-      } else {
-        D3E_TLVU(p++, t->v[0], uv);
-        D3E_TLV(p++, t->v[1], uv + 2);
-        D3E_TLV(p++, t->v[2], uv + 4);
-      }
-      n += 3;
-    } else {
-      d3_ClipLstArr[0][0] = t->v[0];
-      d3_ClipLstArr[0][1] = t->v[1];
-      d3_ClipLstArr[0][2] = t->v[2];
-      if (wrap) {
-        q = t->v[0];
-        q->u = d3_UOfs_ati5 + q->tu;
-        q->v = d3engine_VOfsVar + q->tv;
-        q = t->v[1];
-        q->u = d3_UOfs_ati5 + q->tu;
-        q->v = d3engine_VOfsVar + q->tv;
-        q = t->v[2];
-        q->u = d3_UOfs_ati5 + q->tu;
-        q->v = d3engine_VOfsVar + q->tv;
-      } else {
-        q = t->v[0];
-        q->u = d3_UOfs_ati5 + uv[0];
-        q->v = d3engine_VOfsVar + uv[1];
-        q = t->v[1];
-        q->u = d3_UOfs_ati5 + uv[2];
-        q->v = d3engine_VOfsVar + uv[3];
-        q = t->v[2];
-        q->u = d3_UOfs_ati5 + uv[4];
-        q->v = d3engine_VOfsVar + uv[5];
-      }
-      d3_ClipIn = 3;
-      vl = d3_ClipPoly(clip);
-      if (d3_ClipOut >= 3) {
-        D3DTLVERTEX tmp;
-
-        d3_ClipExtraTris += d3_ClipOut - 3;
-        for (k = 0; k < d3_ClipOut; k++) {
-          q = vl[k];
-          if (!(q->flags & 0x80)) {
-            rhw = 1.0f / q->z;
-            q->sx = d3_ScaleXVal * q->x * rhw + d3_XCenter;
-            q->sy = d3e_ScaleY * q->y * rhw + d3_flCentreY;
-          }
-        }
-        q = vl[0];
-        D3E_TLV2(&tmp, q, &q->u, &q->v);
-        for (k = 1; k < d3_ClipOut - 1; k++) {
-          D3E_COPY3(p++, &tmp, sizeof(tmp));
-          q = vl[k];
-          a = p;
-          D3E_TLV2(p++, q, &q->u, &q->v);
-          q = vl[k + 1];
-          b = p;
-          D3E_TLV2(p++, q, &q->u, &q->v);
-          n += 3;
-          if (((t->flags >> 6) & 1) - ((t->drawFlags >> 2) & 1) -
-                      clip->mirror ==
-                  1 &&
-              (tmp.sy - b->sy) * (tmp.sx - a->sx) <
-                  (tmp.sy - a->sy) * (tmp.sx - b->sx)) {
-            p -= 3;
-            n -= 3;
-          }
-        }
-      }
-    }
-    if (n >= (unsigned int)max) {
-      d3d_DrawTriangles(h, vb, n);
-      h = d3d_GetVertexBuffer(&vb, &max);
-      max -= 0x80;
-      p = vb;
-      n = 0;
-    }
-  }
-  d3d_DrawTriangles(h, vb, n);
-  d3_EndScene();
+  d3_FogOn = on;
+  d3_fog_color.c = color;
 }
 /* 0x43b080, software rendering: draws the sorted triangles back to front, clipping the ones that cross
    a frustum plane into fans; a triangle whose clip info is the mirror outline's (D3CLIPINFO.mirror) always
@@ -1144,7 +979,6 @@ void d3_DrawSorted(void) {
   d3_ClipExtraTris = 0;
   if (d3_Hardware) {
     d3_RadixSort(d3_SortCount_cnt, 1);
-    d3_DrawSortedD3D();
   } else {
     d3_RadixSort(d3_SortCount_cnt, 0);
     d3_DrawSortedSW();
@@ -1528,14 +1362,6 @@ void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c,
     d3_MipSkip = c;
     tex_ReloadAll(progress);
   }
-}
-/* unlinked, removed by /OPT:REF: the first user of the D3DCHECK text of EvictManagedTextures (d3_engine's string
-   between d3_Init's and d3_SpawnObject's; its first surviving user is d3if_SelectScene): drops the managed textures
-   from video memory */
-
-void d3_EvictTextures(void) {
-  if (d3_Hardware && d3d_D3D)
-    D3DCHECK(d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D));
 }
 /* 0x43c570, allocates an object; types >= 5 are lights, the kind taken from the name's first letter. d3_EditorMode
    (0x633438) is a reasoned guess: its only uses are editor-like (the ortho Oben/Vorne/Seite cameras, type-6 "r"
@@ -2221,7 +2047,8 @@ void d3_DeflateObject(D3OBJECT *obj) {
   }
 }
 /* tl:0x433780, unloads the scene data and sets d3_SceneFlags to flags: the terrain's tiles are freed
-   (d3fl_FreeTiles), with flag 2 after d3t_InflateObjectTree (tl:0x413700) on it; the TL deflates no object
+   (d3fl_FreeTiles), with flag 2 after a call of the image's survivor of the empty functions (tl:0x413700, named
+   d3t_InflateObjectTree in addrs/tl.txt; which empty function the source called is not known); the TL deflates no object
    (no d3_ForEachObject2 call, tl:0x4337b8..0x4337e0). The inverse of d3_InflateScene. The sprintf target is a debug trace left over from the original. */
 
 char d3_DeflateScene(unsigned int flags) {
@@ -2473,7 +2300,7 @@ void d3_Render(unsigned int mask, char flag) {
       d3sky_Draw(d3_Sky);
     if (flag)
       d3_LightUpdate();
-    if (d3d_Cfg.mirrors == 1 && d3_MirrorObject && d3_Mirror.info &&
+    if (d3_MirrorObject && d3_Mirror.info &&
         d3_Mirror.planes && d3_Mirror.flags.visible)
       d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_MirDrawObject,
                        &d3_Mirror.obj);
@@ -2554,8 +2381,7 @@ const int d3_TriEdge[3][2] = {{1, 2}, {2, 0}, {0, 1}};
 D3SCENE *d3_DefaultScene = d3_Scenes_afa5; /* 0x5fb5b0, the current scene (d3.h) */
 /* the initial render options (d3_Init hands them to d3d_SetConfig): filter, dither, perspective,
    subpixel and mirrors on, object shadows (main_OpenScreen sets them again), fill mode 3, mip filter 2 */
-D3DCONFIG d3_DefaultD3DConfig = {0, 1, 1, 1,   1, 0,
-                                 1, 0, 1, {0}, 3, 2}; /* 0x5fb5b4 */
+D3DCONFIG d3_DefaultD3DConfig = {1, 1, 1, 0, {0}, 3}; /* tl:0x624f54: 07 00 00 00 03 00 00 00 */
 int d3if_SceneState0 =
     4; /* 0x5fb5c0, the scene pair's first dword: d3_interface's scene select saves and restores it */
 int d3if_SceneState1 =

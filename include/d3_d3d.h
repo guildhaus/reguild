@@ -6,6 +6,22 @@
 #include "d3.h"       /* D3RECT and the D3 records */
 #include "d3_types.h" /* D3COLOR */
 #include <windows.h>  /* Win32 types */
+#if defined(DCP_TARGET_tl) && defined(_D3D8_H_)
+/* a TL unit on <d3d8.h> (src/tl/d3_d3d.c, src/tl/d3_engine.c): the TL's render options only */
+
+typedef struct D3DCONFIG { /* 8 bytes (d3d_SetConfig copies 8 into d3d_Cfg) */
+  unsigned char antialias : 1;
+  unsigned char filter : 1; /* bit 1, bilinear (d3d_SetConfig) */
+  unsigned char shadows
+      : 3; /* bits 2 .. 4: object shadows on (d3_Render tests 0x1c, tl:0x433b9e; d3_ApplyGraphicsOptions
+              stores the count's > 0 there, tl:0x4325f9) */
+  unsigned char unk5 : 3;
+  char pad01[3];
+  int fillmode; /* 0x04 */
+} D3DCONFIG;
+
+extern D3DCONFIG d3d_Cfg; /* tl:0xff7ad0 */
+#else
 #include <d3d.h>      /* Direct3D / DirectDraw types */
 
 /* D3_COPY (src named directly in the asm) and D3_COPY_LABEL are in d3.h; these are its other operand shapes. */
@@ -197,5 +213,6 @@ void d3d_SetWBuffer(char w);    /* 0x437060 */
 void d3d_BuildMipmaps(LPDIRECTDRAWSURFACE4 tex,
                       DDSURFACEDESC2 *ddsd);    /* 0x4371d0 */
 void d3d_PrecacheTexture(LPDIRECT3DTEXTURE2 t); /* 0x4360e0 */
+#endif /* DCP_TARGET_tl && _D3D8_H_ */
 
 #endif

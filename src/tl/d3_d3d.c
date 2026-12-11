@@ -10,6 +10,7 @@
 #include <windows.h>
 #include "d8_vesa.h"
 #include "d3.h"
+#include "d3_d3d.h" /* the TL's D3DCONFIG */
 #include "mem.h"
 #include "vfs.h"
 
@@ -34,22 +35,6 @@
     __asm rep movsb                                                 \
 }
 /* clang-format on */
-
-/* the TL's render options, 8 bytes (d3d_SetConfig copies 8 into d3d_Cfg); the exe's first byte (bit 1: bilinear
-   filtering, the one bit read here) */
-typedef struct D3DCONFIG {
-  unsigned char antialias : 1;
-  unsigned char filter : 1;
-  unsigned char dither : 1;
-  unsigned char perspective : 1;
-  unsigned char subpixel : 1;
-  unsigned char unk5 : 1;
-  unsigned char mirrors : 1;
-  unsigned char unk7 : 1;
-  unsigned char shadows : 3;
-  char pad02[2];
-  int fillmode; /* 0x04 */
-} D3DCONFIG;
 
 DWORD d3d_MinMipSize = 4; /* tl:0x624eec, the exe's datum; no instruction of the TL reads it */
 float d3d_ViewW = -1.0f;  /* tl:0x624ef0, the last viewport set, -1 = none */

@@ -17,6 +17,8 @@ function count when a change is judged; differences that come only from these ca
 | ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: ours reaches another copy (it flips as ai_DecideLeisureAction) |
 | ch_CreateLowPolyBody | 0x402da0 | ICF survivor | the image's survivor of the `return 0` group; since the D3BGF change (the set of functions our link keeps changed) ours keeps sv.c's copy (0x52ae00), so the item is unplaced |
 | ch_SetLowPoly | 0x402860 | ICF survivor | +0x74 `call ch_CreateLowPolyBody`: ours calls the surviving copy (0x52ae00) |
+| d3_DeflateScene / d3_InflateScene | 0x433780 / 0x4337f0 | ICF survivor | the call of the empty functions' survivor (as gm_ReleaseCharacter); byte when d3t_InflateObjectTree is placed |
+| D3DX self_destruct / jinit_memory_mgr | 0x5f7bc6 / 0x5f7bf6 | ICF survivor | the call at +0x25 / +0x24 of an empty function: ours reaches _fpclear, the image _matherr+0x3; they flip with the empty functions' survivor |
 | ai_RegisterGraveActions | 0x47f080 | ICF survivor | +0x1c6 / +0x1cd store ch_CreateLowPolyBody: ours stores the surviving copy (0x52ae00) |
 | _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810); byte again since the D3DX matrix change, a draft again since the TL's D2VIEW (ours reaches 0x4ad540) |
 | he_ReleaseEvents | 0x52bc00 | ICF survivor | +0x5 / +0x14 / +0x23 calls into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy since the D3DX matrix change (d3_mat.c's three functions left the TL link); byte with the TL's texture manager (925bc33d .. 2f656f09), a draft again since the TL's D2VIEW (the group's survivor moved from sv.c's copy to amr.c's) |
@@ -52,3 +54,8 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
 D3SKY) are byte again; their rows are removed.
+
+With src/tl/d3_engine.c on <d3d8.h> (the exe's d3_DrawSortedD3D and d3_EvictTextures dropped from the copy, the TL
+has neither) our link keeps lobby.c's empty function instead of d3_tools.c's: d3t_InflateObjectTree, main_Init,
+gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, ai_MsgPayPct1to3Type0c and two D3DX jpeg members fell (their
+rows above); _tr_init and ai_RegisterGraveActions are byte again.
