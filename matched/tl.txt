@@ -23,6 +23,8 @@
 0x00402060 ch_GetSceneHMap
 0x00402120 ch_UpdateFades
 0x004023b0 ch_PlaceAtObject
+0x00402430 ch_Count
+0x00402490 ch_CountAt
 0x00402520 ch_SyncObjectOffsets
 0x00402570 ch_UpdatePositions
 0x00402610 ch_Delete
@@ -45,6 +47,7 @@
 0x004044d0 ch_RemoveAction
 0x00404540 ch_ClearActions
 0x00404590 ch_CheckQueue
+0x004045e0 ch_InsertAction
 0x004047b0 ch_PlaceOnGround
 0x004048c0 ch_UpdateAction
 0x00404950 ch_PauseAnim
@@ -54,6 +57,7 @@
 0x00404b70 ch_Random
 0x00404b90 ch_SaveGround
 0x00404c00 ch_RestoreGround
+0x00404cf0 ch_SetGroundDiamond
 0x00404ea0 ch_RandomNear
 0x00404fa0 ch_FindNear
 0x00405050 ch_Update
@@ -66,6 +70,7 @@
 0x004056b0 ch_SitDown
 0x00405760 ch_ActStandUp
 0x00405810 ch_StandUp
+0x00405870 ch_ActUsingGate
 0x004059f0 ch_UseGate
 0x00405a80 ch_ActTakingObject
 0x00405bb0 ch_TakeObject
@@ -77,6 +82,7 @@
 0x00406010 ch_ActPlayOnce
 0x00406080 ch_FindDummyCB
 0x004064d0 ch_FindDummy
+0x00406530 ch_ActMove2Universe
 0x004067b0 ch_FollowGround
 0x00406900 ch_ThinPath
 0x00406b70 ch_ActAnimOnce
@@ -89,6 +95,7 @@
 0x00407410 ch_PosToCell
 0x00407470 ch_CellToCell
 0x004074c0 ch_GetWaypoints
+0x004076e0 ch_GetNewPath
 0x004081c0 ch_PathToTarget
 0x004083c0 ch_InitWalk
 0x004087e0 ch_WalkSound
@@ -248,6 +255,8 @@
 0x00411620 d3t_FindObject
 0x00411680 d3t_PlayAnim
 0x00411890 d3t_ReleaseObjectTextures
+0x004118d0 d3t_FindFreeScene
+0x00411900 d3t_SceneIndex
 0x00411930 d3t_UpdateCamera
 0x00411990 d3t_GetHeightRange
 0x00411c30 d3t_GetBoundingSphere
@@ -598,6 +607,7 @@
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
 0x00433aa0 d3_SetRLights
+0x00433f30 d3_Animate
 0x004342a0 d3e_DefaultResolve
 0x00434300 d3e_EventName
 0x00434330 d3e_RegisterEvent
@@ -614,6 +624,8 @@
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
 0x0043b1a0 d3if_ShowTree
+0x0043b480 d3if_InitScene
+0x0043bbf0 d3if_ClearScene
 0x0043bf50 d3if_PickCB
 0x0043c040 d3if_Pick
 0x0043c0f0 d3if_ScreenBox
@@ -914,6 +926,7 @@
 0x0046d1d0 ai_SendRemoveEmptyGoods
 0x0046d220 ai_EvaluateProduction
 0x0046db70 ai_EvaluateProductionFlags
+0x0046e660 ai_EvaluateProductionCategory2
 0x0046f2e0 ai_CalcMeisterWache
 0x0046fc10 ai_CalcAngriff
 0x00471b10 ai_CalcMeisterBank
@@ -1735,6 +1748,7 @@
 0x004b78a0 cm_ExSetPlant
 0x004b7ac0 cm_ExCreateSermon
 0x004b7b40 cm_ExChrWalkTo
+0x004b7bb0 cm_ExChrWalkToDummy
 0x004b7d40 cm_ExChrMoveToUniverse
 0x004b7fa0 cm_ExChrStop
 0x004b8010 cm_ExChrSetPos
@@ -1859,6 +1873,8 @@
 0x004bf010 cm_FreeNetIdSlot
 0x004bf030 ai_ArmGateGuards
 0x004bf2c0 cm_ClearKind3MaskCB
+0x004bf2e0 cm_SetupFightScene
+0x004bfd50 cm_EndFightScene
 0x004bff70 cm_PlaceFighters
 0x004c0150 cm_FightIntro
 0x004c0200 cm_FightOutro
@@ -2551,6 +2567,7 @@
 0x004fb4c0 init_SceneObjectDestroyCB
 0x004fb4f0 init_HookObject
 0x004fb5d0 init_ResetSceneUniverses
+0x004fb600 init_FreeScenes
 0x004fb810 init_InheritOwner
 0x004fb840 init_LoadTownScene
 0x004fb8a0 init_AdjustSceneLights
@@ -2581,6 +2598,8 @@
 0x004ffcc0 init_LocalData
 0x004ffdb0 init_FillMarkets
 0x004ffe60 init_GiveFirstPlayerBuildings
+0x004fffb0 init_ObjectSceneUniverse
+0x00500050 init_BuildingSceneUniverse
 0x005006b0 init_LoadTypeBScene
 0x005006d0 init_LoadShopScript
 0x00500880 init_SoundObjectHook
@@ -2652,6 +2671,7 @@
 0x0050f2d0 sv_CheckGoodAmount
 0x0050f330 sv_CheckStock
 0x0050fb80 sv_OpenMessageBox
+0x0050fbe0 sv_SelectPanelObject
 0x005102b0 sv_PanelImage
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
@@ -2660,12 +2680,14 @@
 0x00512270 sv_RemoveGroupMember
 0x005122c0 sv_UsedGroupSlots
 0x005122e0 sv_CountGroupMembers
+0x00512370 sv_MoveToGroup
 0x00512880 sv_IsAtDoor
 0x00512920 sv_IsCartAtDoor
 0x00512a10 sv_CharStateIcons
 0x005134e0 sv_ClosePlayerBar
 0x00513520 sv_ClockSeason
 0x00513530 sv_SetSkyLightColors
+0x005135b0 sv_SetupWeather
 0x005139e0 sv_UpdateSkyColors
 0x00513aa0 sv_FillDayPhases
 0x00513b20 sv_SetLampRamp
@@ -2946,6 +2968,7 @@
 0x00543980 he_TransportFromHome
 0x00543cc0 he_TransportToHome
 0x00544190 he_TransportStadtStadt
+0x005446b0 he_TransportHomeHome
 0x00544c40 he_RunTransport
 0x00545400 he_AllocCartRepair
 0x00545510 he_RunCartRepair
@@ -3399,6 +3422,8 @@
 0x0058c030 ai_SwitchRoom
 0x0058c100 ai_IsBuildingOpen
 0x0058c1a0 ai_MayEnterBuilding
+0x0058c3b0 ai_EnterBuilding
+0x0058d3a0 ai_RunObjectRoom
 0x0058d930 ai_BuyBuildingWindow
 0x0058db80 ai_GuildCashWindow
 0x0058dc30 ai_TownCashContact
@@ -5443,6 +5468,7 @@
 0x0064ca9c sv_CameraAngleFar
 0x0064caa4 ai_CameraStep
 0x0064caa8 sv_ScrollSpeed
+0x0064caac sv_CameraEaseOn
 0x0064cab0 sv_ButtonFamilyTree
 0x0064cab4 sv_ButtonCompare
 0x0064cab8 sv_ButtonCityStats
@@ -5708,9 +5734,15 @@
 0x00661330 d3_CurrentScene
 0x00661334 d3_pCamera
 0x00661339 d3_NoTextures
+0x00661368 d3_Fps60
+0x0066136c d3_Fps10
 0x00661378 d3_SceneFlags
 0x00661380 d3_FogOn
 0x00661381 d3_FogByDistance
+0x0066138c d3_Fps60Time
+0x00661390 d3_Fps60Frames
+0x00661394 d3_Fps10Time
+0x00661398 d3_Fps10Frames
 0x00661620 d3_Terrain
 0x00661628 d3fl_LightMargin
 0x00661798 d3if_CamOben
@@ -5720,6 +5752,7 @@
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
+0x006619f4 d3_Busy
 0x00661a40 d3_QBox
 0x00661cc0 d3_QNodePool
 0x00661cc4 d3_QItemPool
@@ -5810,11 +5843,14 @@
 0x0071c1b4 cm_FightPaused
 0x0071c1b8 cm_FightDefender
 0x0071c1bc cm_FightAttacker
+0x0071c1c0 cm_PickMarker
 0x0071c1c4 cm_FightWinner
 0x0071c1c8 cm_FightSettled
 0x0071c1cc cm_FightLootValue
 0x0071c1d4 cm_FightRecord
 0x0071c1d8 cm_SelectedCount
+0x0071c1dc cm_FightSounds
+0x0071c1e0 cm_CrossbowSounds
 0x0071c1e4 cm_BombSounds
 0x0071c1e8 cm_DaggerSounds
 0x0071c1ec cm_PistolSounds
@@ -5825,10 +5861,15 @@
 0x0071c200 cm_DefenderAttackVoices
 0x0071c204 cm_AttackerOrderVoices
 0x0071c208 cm_DefenderOrderVoices
+0x0071c20c cm_AttackerTauntVoices
+0x0071c210 cm_DefenderTauntVoices
 0x0071c214 cm_AttackerPainVoices
 0x0071c218 cm_DefenderPainVoices
 0x0071c21c cm_FightAmbient
+0x0071c220 cm_AttackerRole
+0x0071c224 cm_DefenderRole
 0x0071c228 cm_FlagObjectCount
+0x0071c22c cm_BootsObject
 0x0071c230 cm_PointCount
 0x0071c234 cm_FightForm
 0x0071c244 cm_CutChar
@@ -5919,6 +5960,7 @@
 0x0071d774 sv_FrameBase
 0x0071d778 sv_FocusDepth
 0x0071d77c sv_Advancing
+0x0071d78c ai_FrameWait
 0x0071d7a4 sv_BorderViewX
 0x0071d7a8 sv_BorderViewY
 0x0071d7ac sv_CameraHeightFactor
@@ -5936,6 +5978,7 @@
 0x0071d7e0 ai_PlayerBuilding
 0x0071d7e4 ai_FallbackBuilding
 0x0071d7e8 sv_PanelShown
+0x0071d7ec sv_LastRoom
 0x0071d7f0 ai_PermsDirty
 0x0071d7f4 ai_BuildingPerms
 0x0071d7f8 sv_PanelPerms
@@ -5945,6 +5988,7 @@
 0x0071d80c ai_SelectedCount
 0x0071d810 sv_OtherSelected
 0x0071d814 sv_ResearchClass
+0x0071d818 sv_LampSwitches
 0x0071d830 sv_ScreenDirty
 0x0071d84c sv_CameraHeightStep
 0x0071d850 sv_BorderMoved
@@ -6151,6 +6195,7 @@
 0x0078c618 sv_ClickedBuildingObj
 0x0078c61c sv_ClickedItemCurrent
 0x0078c620 sv_ClickedCharCurrent
+0x0078c624 sv_SkyStepValue
 0x0078c640 sv_ClimateArr
 0x0078c7d0 sv_WinterWx_idx
 0x0078c7d4 sv_WeatherHourState
@@ -6224,9 +6269,11 @@
 0x0095c5c0 cm_arPortraits
 0x0095c680 cm_DamagePops_arr
 0x0095c7c0 cm_FightersTbl
+0x00960b40 cm_ScratchFight
 0x00961b40 cm_FlagObjects
 0x00961bc0 cm_GrenadesArr
 0x00961dc0 cm_Bombs
+0x00961ec0 cm_CellFightScale
 0x00961ee0 cm_CharInfoWindows
 0x00961f60 cm_LobbyChat
 0x009625b4 cm_ChatNxtLobby
@@ -6353,6 +6400,7 @@
 0x00fe8194 d3_fZMax
 0x00fe81a0 d3_MinZ_val
 0x00fe81a4 d3_ScaleXVal
+0x00fe81c0 d3_Scenes_afa5
 0x00ff78c4 d3_ViewX_py9
 0x00ff78c8 d3_fZNear
 0x00ff78d0 d3e_ZSavedFar

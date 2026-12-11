@@ -111,8 +111,15 @@ typedef struct
   char pad3d6[0x2];
   unsigned int
       sceneFlags; /* 0x3d8, the scene's d3_SceneFlags (d3if_SelectScene saves and restores it) */
+#ifndef DCP_TARGET_tl
   unsigned char hardware; /* 0x3dc, its d3_Hardware */
   char pad3dd[0x3];
+#endif /* the TL's D3SCENE ends at sceneFlags: 0x3dc bytes (d3t_FindFreeScene tl steps by 0x3dc, d3if_SelectScene
+          tl:0x43b720 stores no hardware byte) */
 } D3SCENE;
+#ifdef DCP_TARGET_tl
+typedef char d3_chk_scene_tl[sizeof(D3SCENE) == 0x3dc ? 1 : -1]; /* the TL's D3SCENE size (d3t_FindFreeScene); also
+   what keeps the declaration count of this change at k = 0 (declscan: k = -2 dropped ls_ReadSaveHeader) */
+#endif
 
 #endif

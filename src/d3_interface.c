@@ -356,7 +356,9 @@ char d3if_InitScene(D3SCENE *s) {
     s->first = s->last = s->cam = cam;
     s->parHead = &d3_ParEnd;
     s->parTail = &d3if_ParLst;
+#ifndef DCP_TARGET_tl /* no hardware in the TL's D3SCENE (include/d3_types.h) */
     s->hardware = d3_Hardware;
+#endif
     s->sceneFlags = 0;
     s->amb.x = 200.0f;
     s->amb.y = 200.0f;
@@ -469,7 +471,9 @@ char d3if_SelectScene(int index, char keep) {
             sizeof(d3_Scenes_afa5[d3_CurrentScene].fogs));
     d3_Scenes_afa5[d3_CurrentScene].state0 = d3if_SceneState0;
     d3_Scenes_afa5[d3_CurrentScene].state1 = d3if_SceneState1;
+#ifndef DCP_TARGET_tl
     d3_Scenes_afa5[d3_CurrentScene].hardware = d3_Hardware;
+#endif
     cam = d3if_MegaCam;
     d3_Scenes_afa5[d3_CurrentScene].cam = cam;
     if (cam) {

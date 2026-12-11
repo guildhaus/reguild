@@ -2899,6 +2899,7 @@
 0x004ffe60 init_GiveFirstPlayerBuildings
 0x004fffb0 init_ObjectSceneUniverse
 0x00500050 init_BuildingSceneUniverse
+0x00500110 init_SyncSceneObjects
 0x005006b0 init_LoadTypeBScene
 0x005006d0 init_LoadShopScript
 0x00500880 init_SoundObjectHook
@@ -6297,6 +6298,7 @@
 0x0064ca9c sv_CameraAngleFar
 0x0064caa4 ai_CameraStep
 0x0064caa8 sv_ScrollSpeed
+0x0064caac sv_CameraEaseOn
 0x0064cab0 sv_ButtonFamilyTree
 0x0064cab4 sv_ButtonCompare
 0x0064cab8 sv_ButtonCityStats
@@ -6566,10 +6568,17 @@
 0x00661324 d3_EditorMode
 0x00661330 d3_CurrentScene
 0x00661334 d3_pCamera
+0x00661338 d3_EngineReady
 0x00661339 d3_NoTextures
+0x00661368 d3_Fps60
+0x0066136c d3_Fps10
 0x00661378 d3_SceneFlags
 0x00661380 d3_FogOn
 0x00661381 d3_FogByDistance
+0x0066138c d3_Fps60Time
+0x00661390 d3_Fps60Frames
+0x00661394 d3_Fps10Time
+0x00661398 d3_Fps10Frames
 0x00661620 d3_Terrain
 0x00661628 d3fl_LightMargin
 0x00661798 d3if_CamOben
@@ -6579,6 +6588,7 @@
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
+0x006619f4 d3_Busy
 0x006619f8 d3_LightKeyBudgetVisible
 0x006619fc d3_LightKeyBudgetCulled
 0x00661a40 d3_QBox
@@ -6671,11 +6681,14 @@
 0x0071c1b4 cm_FightPaused
 0x0071c1b8 cm_FightDefender
 0x0071c1bc cm_FightAttacker
+0x0071c1c0 cm_PickMarker
 0x0071c1c4 cm_FightWinner
 0x0071c1c8 cm_FightSettled
 0x0071c1cc cm_FightLootValue
 0x0071c1d4 cm_FightRecord
 0x0071c1d8 cm_SelectedCount
+0x0071c1dc cm_FightSounds
+0x0071c1e0 cm_CrossbowSounds
 0x0071c1e4 cm_BombSounds
 0x0071c1e8 cm_DaggerSounds
 0x0071c1ec cm_PistolSounds
@@ -6686,10 +6699,15 @@
 0x0071c200 cm_DefenderAttackVoices
 0x0071c204 cm_AttackerOrderVoices
 0x0071c208 cm_DefenderOrderVoices
+0x0071c20c cm_AttackerTauntVoices
+0x0071c210 cm_DefenderTauntVoices
 0x0071c214 cm_AttackerPainVoices
 0x0071c218 cm_DefenderPainVoices
 0x0071c21c cm_FightAmbient
+0x0071c220 cm_AttackerRole
+0x0071c224 cm_DefenderRole
 0x0071c228 cm_FlagObjectCount
+0x0071c22c cm_BootsObject
 0x0071c230 cm_PointCount
 0x0071c234 cm_FightForm
 0x0071c244 cm_CutChar
@@ -6780,6 +6798,7 @@
 0x0071d774 sv_FrameBase
 0x0071d778 sv_FocusDepth
 0x0071d77c sv_Advancing
+0x0071d78c ai_FrameWait
 0x0071d7a4 sv_BorderViewX
 0x0071d7a8 sv_BorderViewY
 0x0071d7ac sv_CameraHeightFactor
@@ -6797,6 +6816,7 @@
 0x0071d7e0 ai_PlayerBuilding
 0x0071d7e4 ai_FallbackBuilding
 0x0071d7e8 sv_PanelShown
+0x0071d7ec sv_LastRoom
 0x0071d7f0 ai_PermsDirty
 0x0071d7f4 ai_BuildingPerms
 0x0071d7f8 sv_PanelPerms
@@ -6806,6 +6826,7 @@
 0x0071d80c ai_SelectedCount
 0x0071d810 sv_OtherSelected
 0x0071d814 sv_ResearchClass
+0x0071d818 sv_LampSwitches
 0x0071d830 sv_ScreenDirty
 0x0071d84c sv_CameraHeightStep
 0x0071d850 sv_BorderMoved
@@ -7012,6 +7033,7 @@
 0x0078c618 sv_ClickedBuildingObj
 0x0078c61c sv_ClickedItemCurrent
 0x0078c620 sv_ClickedCharCurrent
+0x0078c624 sv_SkyStepValue
 0x0078c640 sv_ClimateArr
 0x0078c7d0 sv_WinterWx_idx
 0x0078c7d4 sv_WeatherHourState
@@ -7085,9 +7107,11 @@
 0x0095c5c0 cm_arPortraits
 0x0095c680 cm_DamagePops_arr
 0x0095c7c0 cm_FightersTbl
+0x00960b40 cm_ScratchFight
 0x00961b40 cm_FlagObjects
 0x00961bc0 cm_GrenadesArr
 0x00961dc0 cm_Bombs
+0x00961ec0 cm_CellFightScale
 0x00961ee0 cm_CharInfoWindows
 0x00961f60 cm_LobbyChat
 0x009625b4 cm_ChatNxtLobby
