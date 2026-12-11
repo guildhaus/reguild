@@ -1,5 +1,6 @@
 """comdatkey.py: the /OPT:ICF sort key (raw size, relocation count) of every executable COMDAT of a C file, compiled
-as dcp compiles a unit of the target (its cflags and /DDCP_TARGET_<name>, /c, include/ and src/ on the path).
+as the build compiles a unit of the target (its cflags and /DDCP_TARGET_<name>, /c, its /I dirs and src/ on the
+path, its toolchain include dirs as INCLUDE: tools/target.py reads them from `ninja -t commands`).
 
     uv run python tools/icf/comdatkey.py FILE.c [FILE.c ...] [--target server]
 
@@ -24,9 +25,11 @@ def keys(path, name):
     out = os.path.join(ROOT, 'build', 'icf', 'comdatkey')
     os.makedirs(out, exist_ok=True)
     obj = os.path.join(out, os.path.splitext(os.path.basename(path))[0] + '.obj')
-    inc = [os.path.join(ROOT, 'include'), os.path.join(ROOT, 'src')]
-    r = subprocess.run([cl(), '/nologo', '/c'] + target.cflags(name) + ['/I' + d for d in inc] +
-                       ['/Fo' + obj, os.path.abspath(path)], env=env(), capture_output=True, text=True, cwd=ROOT)
+    inc = target.include_dirs(name) + [os.path.join(ROOT, 'include'), os.path.join(ROOT, 'src')]
+    e = env()
+    e['INCLUDE'] = ';'.join(os.path.normpath(d) for d in target.sysinclude(name))   # the build's (DX8 for the TL)
+    r = subprocess.run([cl(), '/nologo', '/c'] + target.cflags(name) + ['/I' + d for d in dict.fromkeys(inc)] +
+                       ['/Fo' + obj, os.path.abspath(path)], env=e, capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
         sys.exit(r.stdout + r.stderr)
     return [(c['size'], c['nrel'], c['name']) for c in code_comdats(open(obj, 'rb').read())]

@@ -1,6 +1,6 @@
 """tl_addrs: the address table of GildeGold_TL.exe (addrs/tl.txt), by finding our TL link's code in the original.
 
-    python tools/tl/tl_addrs.py [--write] [--json FILE]
+    python tools/tl/tl_addrs.py [--write | --replace] [--json FILE]
 
 Our TL link (build-cmake: GildeGold_TL.exe, its /MAP, its objects, the archives it loaded members from) holds the
 exe's sources compiled for the TL, the library members the TL links and, later, the TL's own sources. For each code
@@ -20,8 +20,14 @@ with every relocated field wildcarded; it is searched in the original's .text:
 5. imports: each import address table entry by its import name, each import thunk by its `jmp [IAT]` in .text.
 
 Names are those of addrs/<target>.txt: the map's name without C decoration (`_f`, `_f@8`, `@f@8` -> `f`, a C++
-name stays decorated); a static defined in two units is `unit:name`. --write writes addrs/tl.txt; --json the
-findings for notes/tl-inventory.md (tools/tl/tl_inventory.py). The exe's table counts the exe's functions found.
+name stays decorated); a static defined in two units is `unit:name`.
+
+--write merges the findings into addrs/tl.txt: its entries whose names our link still has stay where they are
+(entries added by hand, functions placed by a worker, library labels, ICF survivors), new findings are added, and
+findings that disagree with the table (a name at another address, another name at a taken address) are reported,
+not applied; entries whose names our link no longer has are dropped (and listed). --replace writes the table from
+the findings alone (the old behaviour). --json writes the findings for notes/tl-inventory.md
+(tools/tl/tl_inventory.py). The exe's table counts the exe's functions found.
 Needs no dcp: tools/tl/coff.py reads the objects, the archives, the images and the map. Build the TL first.
 """
 import argparse, bisect, collections, difflib, json, os, re, struct, sys
@@ -139,6 +145,48 @@ def table_names(tl_map):
     return out
 
 
+def merge(old, found, link_names, extent):
+    """addrs/tl.txt's entries OLD [(addr, name)] with the findings FOUND [(addr, name, kind)]: every old entry whose
+    name our link still has stays where it is (entries added by hand: library labels, ICF survivors, functions a
+    worker placed); a finding is added when neither its name nor its address is in the table. A finding that
+    disagrees (its name at another address, another name at its address, or an address inside the entry before it,
+    by that entry's EXTENT in our link) is reported, not applied."""
+    kept, gone = [], []
+    for addr, n in old:
+        (kept if n in link_names or n.split(":", 1)[-1] in link_names else gone).append((addr, n))
+    by_name = {n: addr for addr, n in kept}
+    by_addr = collections.defaultdict(list)
+    for addr, n in kept:
+        by_addr[addr].append(n)
+    added, moved, shared = [], [], []
+    starts = sorted(by_addr)
+    for addr, n, kind in found:
+        i = bisect.bisect_right(starts, addr) - 1
+        prev = by_addr[starts[i]][0] if i >= 0 else None
+        if n in by_name:
+            if by_name[n] != addr:
+                moved.append((n, by_name[n], addr, kind))
+        elif addr in by_addr:
+            shared.append((addr, n, by_addr[addr], kind))
+        elif prev and addr < starts[i] + (extent(prev) or 0):
+            shared.append((addr, n, ["%s (inside it, from 0x%08x)" % (prev, starts[i])], kind))
+        else:
+            added.append((addr, n))
+            by_name[n] = addr
+            by_addr[addr].append(n)
+    print("merge: kept %d, added %d, dropped %d (names our link no longer has); conflicts not applied: "
+          "%d at another address, %d at a taken address (or inside an entry)" % (len(kept), len(added), len(gone), len(moved), len(shared)))
+    for addr, n in added:
+        print("  added    0x%08x %s" % (addr, n))
+    for addr, n in gone:
+        print("  dropped  0x%08x %s" % (addr, n))
+    for n, have, new, kind in moved:
+        print("  moved    %s: table 0x%08x, found 0x%08x (%s)" % (n, have, new, kind))
+    for addr, n, have, kind in shared:
+        print("  taken    0x%08x %s: the table has %s there (%s)" % (addr, n, ", ".join(have), kind))
+    return sorted(kept + added)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tl", default=os.path.join(GAME, "GildeGold_TL.exe"), help="the original")
@@ -147,7 +195,9 @@ def main():
     ap.add_argument("--objs", default=os.path.join(BUILD, "CMakeFiles", "tl.dir"), help="our TL objects")
     ap.add_argument("--exe-table", default=os.path.join(ROOT, "addrs", "exe.txt"))
     ap.add_argument("--json", help="write the findings as JSON")
-    ap.add_argument("--write", action="store_true", help="write addrs/tl.txt")
+    ap.add_argument("--write", action="store_true",
+                    help="merge the findings into addrs/tl.txt (keeps its entries, adds new ones, reports conflicts)")
+    ap.add_argument("--replace", action="store_true", help="write addrs/tl.txt from the findings alone")
     a = ap.parse_args()
 
     tl = coff.Image(a.tl)
@@ -183,6 +233,7 @@ def main():
                 src_objs[f.lower()] = os.path.join(root, f)
 
     codes = []
+    obj_names = set()
     for obj in objs_used:
         lib = None
         if obj.endswith(".c.obj") and ":" not in obj:
@@ -200,6 +251,9 @@ def main():
             o = coff.Obj(body)
         else:
             continue
+        for sym in o.symbols:   # every name the object defines (statics and labels the map leaves out)
+            if sym and sym[2] > 0 and sym[4] in (2, 3, 6) and not sym[0].startswith((".", "$")):
+                obj_names.add(coff.undecorate(sym[0]))
         for s in o.sections:
             if not s.chars & coff.IMAGE_SCN_CNT_CODE or not s.size:
                 continue
@@ -519,11 +573,24 @@ def main():
     print("libraries: %d code sections placed of %d" % (sum(bool(c.tl) for c in lib_codes), len(lib_codes)))
     print("table: %d entries %s; data vote conflicts %d" % (len(final), dict(sorted(kinds.items())), len(conflicts)))
 
-    if a.write:
-        with open(os.path.join(ROOT, "addrs", "tl.txt"), "w", newline="\n") as f:
+    if a.write or a.replace:
+        path = os.path.join(ROOT, "addrs", "tl.txt")
+        if a.replace or not os.path.exists(path):
+            rows = [(addr, t) for addr, t, _kind in final]
+        else:
+            # a name our link has: the map's (as the table names it), or one an object or member of the link defines
+            # (`unit:name` for a name two of them define, as dcp writes it)
+            ext = {}   # a name's extent in our link: to the next symbol of our map
+            for i, (va, n, obj) in enumerate(map_sorted):
+                nxt = next((v for v, _n, _o in map_sorted[i + 1:] if v > va), None)
+                if nxt is not None:
+                    ext.setdefault(tname.get((n, obj)), nxt - va)
+            rows = merge(load_table(path), final, set(tname.values()) | obj_names,
+                         lambda n: ext.get(n, ext.get(n.split(":", 1)[-1])))
+        with open(path, "w", newline="\n") as f:
             f.write("# tl: the original's address of each function and datum, by our link's name\n")
             f.write("# written by tools/tl/tl_addrs.py: our TL link's code found in the original (see its doc)\n")
-            for addr, t, kind in final:
+            for addr, t in rows:
                 f.write("0x%08x %s\n" % (addr, t))
     if a.json:
         json.dump({

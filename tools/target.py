@@ -9,6 +9,7 @@ VC6 install from the build's CMakeCache.txt.
     target.dcp(a.target, "try", name, path)         # ["dcp", "--target", NAME, ...] (no --target for the default)
     target.cflags(a.target)                         # the target's CL flags with /DDCP_TARGET_<name>, as the build's
     target.units(a.target)                          # the target's sources in link order ("src/srv/cm.c", ...)
+    target.sysinclude(a.target)                     # the toolchain include dirs (INCLUDE) of its compiles
     target.addresses("/* 0x4616d0, server:0x10001000, ...")   # {"exe": 0x4616d0, "server": 0x10001000}
     target.cache(os.path.join(ROOT, "build", "climb"), a.target)   # the default target's path, else PATH/NAME
     target.original(a.target), target.linked(a.target)   # the original image, ours (build/link/NAME/..)
@@ -104,6 +105,25 @@ def cflags(name=None):
         if "/D" + define(name) not in out:
             out.append("/D" + define(name))
         return out
+    raise SystemExit("no compile command for target %s in the build" % table(name)["name"])
+
+
+def sysinclude(name=None):
+    """the toolchain include dirs the build compiles a unit of the target with (the launcher's --sysinclude, which
+    tools/build/vc6cl.py puts into INCLUDE after the command line's /I), in order"""
+    for line in commands(name):
+        if "CL.EXE " not in line.upper() or " /c " not in line:
+            continue
+        return re.findall(r"--sysinclude\s+(\S+)", line.split(" -- ", 1)[0])
+    raise SystemExit("no compile command for target %s in the build" % table(name)["name"])
+
+
+def include_dirs(name=None):
+    """the /I dirs of the target's first compile command (absolute, as CMake gives them)"""
+    for line in commands(name):
+        if "CL.EXE " not in line.upper() or " /c " not in line:
+            continue
+        return [x[2:] for x in line.split(" -- ", 1)[-1].split()[1:] if x.startswith("/I")]
     raise SystemExit("no compile command for target %s in the build" % table(name)["name"])
 
 

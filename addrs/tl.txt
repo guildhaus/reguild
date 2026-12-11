@@ -3951,8 +3951,16 @@
 0x005cf1f7 ?GetNumVertices@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ
 0x005cf201 ?GetFVF@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ
 0x005cf20b ?GetOptions@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ
+0x005cf215 ?CloneMesh@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z
+0x005cf24f ??1?$GXTri3Mesh@G$00$0PPPP@@@QAE@XZ
+0x005cf2d9 ?LockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAE@Z
+0x005cf2fc ?UnlockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ
+0x005cf33c ?QueryInterface@?$GXTri3Mesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z
+0x005cf3aa ?GetVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z
 0x005cf3d0 ?GetIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z
+0x005cf3f6 ?GetAttributeTable@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z
 0x005cf458 ?LockVB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z
+0x005cf477 ?LockIB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z
 0x005cf499 ??0?$CFaceListIter@G$00$0PPPP@@@QAE@PAV?$GXTri3Mesh@G$00$0PPPP@@@@Z
 0x005cf4be ?FindWedge@?$GXTri3Mesh@I$0A@$0?0@@ABEIPAII@Z
 0x005cf4e7 ?FindWedge@?$GXTri3Mesh@G$00$0PPPP@@@ABEIPAGI@Z
@@ -3972,6 +3980,7 @@
 0x005cfdeb ?RemapFace@?$GXTri3Mesh@I$0A@$0?0@@AAEXIPAI0@Z
 0x005cfe42 ?SwapVertex@?$GXTri3Mesh@I$0A@$0?0@@AAEXIIPAE@Z
 0x005cfedc ?SwapFace@?$GXTri3Mesh@I$0A@$0?0@@AAEXII@Z
+0x005cffaf ?AddToDynamicArray@@YAHPAPAIABIPAI2@Z
 0x005d004d ??0?$CMeshStatus@I$0A@$0?0@@QAE@PAV?$GXTri3Mesh@I$0A@$0?0@@PAV?$NeighborInfo@I@@I@Z
 0x005d006e ??1?$CMeshStatus@I$0A@$0?0@@QAE@XZ
 0x005d0085 ?RemapVertex@?$GXTri3Mesh@G$00$0PPPP@@@AAEXIPAI@Z
@@ -4268,6 +4277,7 @@
 0x005e9ed7 ?reset_marker_reader@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005e9f01 ?jinit_marker_reader@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005e9f7e ?error_exit@D3DX@@YAXPAUjpeg_common_struct@1@@Z
+0x005e9f99 ?output_message@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005e9fb6 ?emit_message@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
 0x005e9fe7 ?format_message@D3DX@@YAXPAUjpeg_common_struct@1@PAD@Z
 0x005ea07e ?reset_error_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
@@ -5493,6 +5503,8 @@
 0x00618f98 ai_AimErrLow
 0x00619040 ??_7?$GXTri3Mesh@I$0A@$0?0@@6B@
 0x006190b0 ??_7?$GXTri3Mesh@G$00$0PPPP@@@6B@
+0x00619938 IID_ID3DXMesh
+0x00619948 IID_ID3DXBaseMesh
 0x00619998 IID_IDirect3DVolumeTexture8
 0x006199a8 IID_IDirect3DTexture8
 0x006199b8 IID_IDirect3DBaseTexture8
@@ -5550,6 +5562,7 @@
 0x0061d0c4 c_dfDIMouse
 0x0061d308 __lookuptable
 0x0061dbcc __dnames
+0x0061dd40 IID_IUnknown
 0x00620000 __xc_a
 0x00620004 __xc_z
 0x00620008 __xi_a
@@ -5666,6 +5679,7 @@
 0x00635030 cm_Handlers
 0x006351d8 cm_Checks
 0x00635a50 ai_WeaponRecords
+0x00635de8 cm_DefenseFactor
 0x00635dec cm_FightOwner
 0x00635df0 cm_FightView
 0x00635df4 cm_FightTimeBar
@@ -6070,6 +6084,8 @@
 0x0071c1e8 cm_DaggerSounds
 0x0071c1ec cm_PistolSounds
 0x0071c1f0 cm_SwordSounds
+0x0071c1f4 cm_AttackerClickVoices
+0x0071c1f8 cm_DefenderClickVoices
 0x0071c1fc cm_AttackerAttackVoices
 0x0071c200 cm_DefenderAttackVoices
 0x0071c214 cm_AttackerPainVoices
@@ -6396,6 +6412,7 @@
 0x00957e60 cm_DuelRightPtr
 0x00957e64 cm_DuelLeftPtr
 0x00957e80 cm_VariantsDuel
+0x00958080 cm_OrderTicksVal
 0x009586a0 cut_RandomState
 0x009586c0 cm_KindsArr
 0x00958c40 cm_SceneChars
@@ -6405,6 +6422,7 @@
 0x0095c5c0 cm_arPortraits
 0x0095c680 cm_DamagePops_arr
 0x0095c7c0 cm_FightersTbl
+0x00961b40 cm_FlagObjects
 0x00961bc0 cm_GrenadesArr
 0x00961dc0 cm_Bombs
 0x00961ee0 cm_CharInfoWindows
@@ -6492,11 +6510,14 @@
 0x00fe5980 ts_ScrollV
 0x00fe5a08 ts_LastClock
 0x00fe5a0c tst_Pal
+0x00fe5a80 d3_ParEnd
+0x00fe5da0 d3if_ParLst
 0x00fe7148 d3io_StockDirectory
 0x00fe7160 d3if_Fog
 0x00fe71c0 d3i_Levels_arr
 0x00fe74a0 d3_flFarZ
 0x00fe74c0 d3engine_First
+0x00fe7640 d3engine_ObjEnd
 0x00fe7870 d3engine_ViewportInfo
 0x00fe7888 d3_FogFactor
 0x00fe7914 d3_flEndFog
@@ -6504,6 +6525,7 @@
 0x00fe7928 d3_ScreenW_ey6
 0x00fe7be4 d3_FogBegin_val
 0x00fe7ec0 d3_stStateClip
+0x00fe7f60 d3e_TopHead_rec
 0x00fe8188 d3_ViewY_fz7
 0x00fe818c d3e_FogBegin2
 0x00fe8194 d3_fZMax
