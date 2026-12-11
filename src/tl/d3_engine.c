@@ -1085,28 +1085,35 @@ void d3_SetObjectRotXYZ(D3OBJECT *obj, float x, float y, float z) {
    d3_SetFogRange / d3_SetFog pass them back unchanged. d3_ViewBottomEffect_val is the bottom edge as 16.16 fixed, d3_flViewZScale a scale
    set to 1 (a reasoned guess: neither has a reader). */
 
+extern float d3e_Aspect; /* tl:0xfe7918, below */
+
 void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
-                    float scale, int a, int b) {
+                    float scale, int a, int b) { /* tl:0x431ee0, no d3_ViewBottomEffect_val / d3_flViewZScale / cleared flags; the
+                                    projection goes to the device (d3d_SetViewport) after the frustum. Open: the image
+                                    stores d3e_Aspect and loads it again (fstp / fld at +0x13f), ours keeps it (fst);
+                                    tried: a cast, a chained assignment, double constants, the factors swapped */
   int left, top, right, bottom;
   float hw, hh;
 
   if (d3_ViewW_afi5 != w || d3_ViewHeight != h || d3engine_ViewportInfo.left != x ||
       d3engine_ViewportInfo.top != y || d3_ScaleXVal != scale || d3_fZNear != zn ||
       d3_flFarZ != zf || d3_ScreenW_ey6 != a || d3engine_ScreenH_val != b) {
-    if (d3_D3DActive)
-      d3d_SetViewport(w, h, x, y, zn, zf);
     d3_WHalf = hw = w * 0.5f;
     d3_ScreenW_ey6 = a;
     d3engine_ScreenH_val = b;
     d3_ViewW_afi5 = w;
     d3_XCenter = hw + x;
     d3_ViewHeight = h;
-    d3_ViewBottomEffect_val = (int)(65536.0f * (h + y));
-    d3_HalfH_val = hh = h * 0.5f;
     d3_fZNear = zn;
     d3_flFarZ = zf;
+    d3_HalfH_val = hh = h * 0.5f;
+    d3_ViewX_py9 = x;
+    d3_ViewY_fz7 = y;
+    d3_ScaleXVal = scale;
     d3_flCentreY = hh + y;
     d3_flInvFarZ = 1.0f / zf;
+    d3e_Aspect = b * 4.0f / (a * 3.0f);
+    d3e_ScaleY = d3e_Aspect * scale * -1.0f;
     left = (int)(x + 0.5f);
     top = (int)(y + 0.5f);
     right = (int)(w + x);
@@ -1117,15 +1124,9 @@ void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
       d3engine_ViewportInfo.top = top;
       d3engine_ViewportInfo.right = right;
       d3engine_ViewportInfo.bottom = bottom;
-      dd_Cleared = 0;
-      dd_ZCleared = 0;
     }
-    d3e_ScaleY = scale * -1.0f;
-    d3_ViewX_py9 = x;
-    d3_ViewY_fz7 = y;
-    d3_flViewZScale = 1.0f;
-    d3_ScaleXVal = scale;
     d3_SetupFrustum();
+    d3d_SetViewport(d3e_FovYVar * 2, w / h, w, h, x, y, zn, zf);
     d3_UpdateAll(0);
   }
 }
@@ -2439,6 +2440,7 @@ float d3engine_VOfsVar;      /* 0xfc26ec */
 D3OBJECT d3engine_ObjEnd; /* 0xfc2700, list end marker */
 /* d3_TopLast is d3engine_ObjEnd.prev (0xfc28f4 = 0xfc2700 + 0x1f4): a macro in d3_engine.h */
 float d3e_ScaleY;   /* 0xfc2944 */
+float d3e_Aspect;   /* tl:0xfe7918, the screen's height / width against 3 / 4 (d3_SetViewport; ours) */
 float d3_FogFactor; /* 0xfc2948 */
 float d3_Dist2;    /* 0xfc294c */
 D3VECTOR4

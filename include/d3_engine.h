@@ -161,8 +161,13 @@ extern float
     d3_flViewZScale; /* 0xfc2ddc, 1.0 from d3_SetViewport (reasoned guess: a z scale; no reader) */
 extern char dd_Cleared;  /* 0x631222, dd_vesa.c */
 extern char dd_ZCleared; /* 0x631223, dd_vesa.c */
+#ifdef DCP_TARGET_tl
+void d3d_SetViewport(float fov, float aspect, float w, float h, float x, float y, float zn,
+                     float zf); /* tl:0x430310, the TL's sets the projection too */
+#else
 void d3d_SetViewport(float w, float h, float x, float y, float zn,
                      float zf); /* 0x436de0 */
+#endif
 void d3_SetupFrustum(
     void); /* 0x4391d0, sets d3_Planes / d3engine_Frustum / d3engine_ClipInfo_tbl from the viewport */
 
