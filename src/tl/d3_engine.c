@@ -1752,7 +1752,7 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
     if (src->light)
       D3E_COPY3(obj->light, src->light, 0x188);
     D3E_COPY3(obj->views, src->views, 0xf0);
-    D3E_COPY3(&obj->state, &src->state, 0x18);
+    D3E_COPY3(&obj->state, &src->state, 0x14); /* tl:0x433214: the flags up to the views' end, no mirBits */
     if (src->material) {
       d3_AddObjectDrawData(obj);
       obj->material->groundOffset = src->material->groundOffset;
@@ -1760,7 +1760,7 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
       if (src->material->nsurf > 0)
         d3_AttachMesh(obj, 0, src->material->surf[0].mesh->name);
     }
-    obj->objectFlags &= ~(D3OF_SHADOWFAKE | D3OF_MIRRORED);
+    obj->objectFlags &= ~D3OF_MIRRORED; /* tl:0x4332d0: the shadow fake bit is copied */
     obj->state = obj->state & 0xfc | 4;
     d3_SetObjectPos(obj, &obj->pos);
     d3_SetObjectRot(obj, &obj->rotation);

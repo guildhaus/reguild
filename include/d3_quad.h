@@ -13,7 +13,11 @@ typedef struct D3QNODE {    /* 0x48 bytes, pool 0x633db0 (64 per block) */
   struct D3QNODE *child[4]; /* 0x00, x / z quadrants */
   D3VECTOR4 min;            /* 0x10, bounds of the objects in the node */
   D3VECTOR4 max;            /* 0x20 */
+#ifdef DCP_TARGET_tl
+  unsigned int count; /* 0x30, number of items (tl: unsigned, d3q_Build tl:0x44a115 tests it with jbe) */
+#else
   int count;                /* 0x30, number of items */
+#endif
   int minitems;             /* 0x34 */
   int maxdepth;             /* 0x38 */
   D3QITEM *first;           /* 0x3c */

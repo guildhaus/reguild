@@ -2839,7 +2839,11 @@ void d3t_UpdateSunRays(D3OBJECT *obj) {
       d3t_SunFade = 0;
   } else if (d3t_SunFade == -1) {
     fade = 1.0f - ((float)d3_Time - d3t_SunFadeStart) * 0.002f;
+#ifdef DCP_TARGET_tl
+    if (fade <= 0.0) { /* tl:0x416865: compared with a double */
+#else
     if (fade <= 0.0f) {
+#endif
       d3t_SunFade = 0;
       d3t_RemoveSunRays(obj);
       d3t_SunRays = 0;

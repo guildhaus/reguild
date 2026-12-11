@@ -323,6 +323,7 @@
 0x004164f0 d3t_FadeInSunRays
 0x00416510 d3t_CreateSunRays
 0x004165f0 d3t_SmoothStep
+0x00416660 d3t_UpdateSunRays
 0x004168e0 d3t_RemoveSunRays
 0x00416950 d3snd_Init
 0x004169f0 d3snd_Exit
@@ -687,6 +688,7 @@
 0x00432d20 d3_InitSurf
 0x00432eb0 d3_AddObjectDrawData
 0x00432fb0 d3_Unlink
+0x00433050 d3_CloneObject
 0x00433450 d3_SetAlphaCB
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
@@ -879,6 +881,7 @@
 0x00449e70 d3q_AddObject
 0x00449ee0 d3q_MakeChild
 0x00449f90 d3q_GetBounds
+0x0044a100 d3q_Build
 0x0044a4b0 d3q_Create
 0x0044a540 d3q_BoxCorners
 0x0044a830 d3q_Mark
