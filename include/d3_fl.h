@@ -104,6 +104,13 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
     clipCode; /* 0x62, the same byte as the D3CLIP code d3_ClipMesh takes (d3_engine.h) */
   };
   char pad63;
+#ifdef DCP_TARGET_tl
+  /* tl: the TL's tile is 0x1f4 bytes (the TL's d3_fl loops step by 0x1f4; regions tl:0x7da0 = 0xa0 + 64 * 0x1f4)
+     and its own: d3fl_FreeTiles tl:0x4346a0 releases two COM objects in each of 8 records of 0x34 bytes from
+     tile+0x14 and one at tile+0x1a4 (flag byte tile+0x1bc). Ours: the exe's fields above stay as the placeholder
+     the exe's d3_fl code compiles against, padded to the TL's size; the TL's tile layout is open. */
+  unsigned char tlrest[0x1f4 - 0x64];
+#endif
 } D3FLTILE;
 
 typedef struct D3FLREGION { /* 0x158 bytes, a water region */
@@ -149,7 +156,13 @@ typedef struct D3FLMAP {
   unsigned char *light;  /* 0x1c */
   void *lightofs;        /* 0x20, "d3_fl:LightOffset", 4 bytes per map point */
   unsigned char *divide[3]; /* 0x24 */
+#ifndef DCP_TARGET_tl
   D3FLSRC src[3];           /* 0x30 */
+#else
+  D3FLSRC src[1]; /* tl:0x30, room for one level only: every later field is 0x40 bytes nearer in the TL (orgx
+                     tl:0x50, scale tl:0x60, hscale tl:0x84 in the TL's rd / d3_tools / d3_fl code); what the TL keeps
+                     in these 0x20 bytes is open (ours: one level of the exe's sources) */
+#endif
   /* 0x90..0xcc: the map transform, three axis vectors + origin (D3MATRIX rows; LoadMap writes the fields
      one by one): xAxis = map x in world space, zAxis = map y, yAxis = height */
   float orgx, orgy,
@@ -180,17 +193,27 @@ typedef struct D3FLMAP {
   char typenames[8][0x40]; /* 0x1a64, texture names of the tile types */
   float lodDist2; /* 0x1c64, 20: distance above which a tile gets level 2 */
   float lodDist4; /* 0x1c68, 40: distance above which a tile gets level 4 */
+#ifdef DCP_TARGET_tl
+  float unk802c[2]; /* tl:0x802c / 0x8030, set to 0.05 / 0.25 by tl:0x4351d1, read by the TL's d3_fl draw code
+                       (tl:0x435a0d ..); their meaning is open (one gap here) */
+#endif
   unsigned char
-      watertype; /* 0x1c6c, tile type of water ("WASSER"), 0xff = none */
+      watertype; /* 0x1c6c (tl: 0x8034), tile type of water ("WASSER"), 0xff = none */
   unsigned char nregions; /* 0x1c6d */
+#ifndef DCP_TARGET_tl
   char pad1c6e[0x2];
+#endif
   unsigned char dirty : 1; /* 0x1c70 */
   unsigned char nolight : 1;
   unsigned char lod : 3;
   unsigned char : 3;
-  unsigned char shift : 4; /* 0x1c71 */
+  unsigned char shift : 4; /* 0x1c71 (tl: 0x8037) */
   unsigned char : 4;
+#ifndef DCP_TARGET_tl
   char pad1c72[0x6];
+#endif
+  /* tl: 0x8038 bytes (the TL's d3fl_LoadMap allocates 0x8038, tl:0x438591): the flag bytes tl:0x8036 / 0x8037
+     follow nregions directly */
 } D3FLMAP;
 
 extern float

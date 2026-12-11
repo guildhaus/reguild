@@ -29,8 +29,6 @@
 0x00402730 ch_Alloc
 0x004027a0 ch_AllocAt
 0x00402830 ch_FindByObject
-0x00402860 ch_SetLowPoly
-0x00402da0 ch_CreateLowPolyBody
 0x004030c0 ch_Create
 0x00403320 ch_DetachTransport
 0x00403350 ch_PlaceTransport
@@ -251,6 +249,7 @@
 0x00411990 d3t_GetHeightRange
 0x00411c30 d3t_GetBoundingSphere
 0x00411d90 d3t_GetRowRange
+0x00411e20 d3t_GetTriRange
 0x004121f0 d3t_GetQuadRange
 0x004122c0 d3t_GetMeanHeight
 0x00413220 d3t_SetColorCB
@@ -571,6 +570,7 @@
 0x00431a90 d3_SetFogRange
 0x00431c60 d3_MarkDirtyCB
 0x00431ca0 d3_UpdateObject
+0x00431cd0 d3_UpdateAll
 0x00431d80 d3_SetObjectPosXYZ
 0x00431eb0 d3_SetObjectRotXYZ
 0x004329b0 d3_LinkTop
@@ -952,7 +952,6 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
-0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1388,7 +1387,6 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
-0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -1472,6 +1470,7 @@
 0x004ab760 rd_PathToRoad
 0x004ab8c0 rd_AddBauplaetze
 0x004ab920 rd_AllBauplatzToSupermap
+0x004abb30 rd_WorldToCell
 0x004abb80 rd_FillQuad
 0x004abd70 rt_AddPoint
 0x004abdd0 rt_RemovePoint
@@ -2548,6 +2547,7 @@
 0x005009d0 init_PlayTownSound
 0x00500a20 init_PlayGraveyardSound
 0x00500a70 init_StopTownSounds
+0x00500ab0 init_SetSeasonTextures
 0x00500fc0 init_PlantTextureSetHook
 0x00501020 init_TextureSetHook
 0x00501060 init_BuildingTextureSetHook
@@ -3350,7 +3350,6 @@
 0x0058db80 ai_GuildCashWindow
 0x0058dc30 ai_TownCashContact
 0x0058dcc0 ai_TownHallContact
-0x0058e1b0 ai_OfficeApplicantsWindow
 0x0058e520 ai_OfficeApplicationWindow
 0x0058e760 ai_LawBookContact
 0x0058e8e0 ai_GuildCashPayWindow
@@ -3546,7 +3545,6 @@
 0x005b1140 ai_PassesPartnerFilter
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
-0x005b1e70 ai_LawSelectionEntry
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest

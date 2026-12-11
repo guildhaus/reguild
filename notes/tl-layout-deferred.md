@@ -13,6 +13,8 @@ function count when a change is judged; differences that come only from these ca
 | gm_ReleaseCharacter | 0x4f1df0 | ICF survivor | +0x30 `call d3t_InflateObjectTree`: ours calls the surviving empty function |
 | ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy (0x52ae00 since the D3BGF change) |
 | ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (it flips with each change of the functions our link keeps; byte at commit dff445d6, a draft again since the D2 structs) |
+| ai_OfficeApplicantsWindow | 0x58e1b0 | ICF survivor | +0x2e4 `push ch_CreateLowPolyBody`: ours pushes the surviving copy of the `return 0` group |
+| ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: ours reaches another copy (it flips as ai_DecideLeisureAction) |
 | ch_CreateLowPolyBody | 0x402da0 | ICF survivor | the image's survivor of the `return 0` group; since the D3BGF change (the set of functions our link keeps changed) ours keeps sv.c's copy (0x52ae00), so the item is unplaced |
 | ch_SetLowPoly | 0x402860 | ICF survivor | +0x74 `call ch_CreateLowPolyBody`: ours calls the surviving copy (0x52ae00) |
 | ai_RegisterGraveActions | 0x47f080 | ICF survivor | +0x1c6 / +0x1cd store ch_CreateLowPolyBody: ours stores the surviving copy (0x52ae00) |
@@ -22,5 +24,6 @@ Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
 tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` if survivors still differ.
 
-Byte again since the D3BGF change (the survivors moved back): ai_MsgPayPct1to3Type0c tl:0x4a5430; it flips with
-every change of which functions the TL's units define, as ai_DecideLeisureAction above.
+The survivors of these groups move with every change of which functions our link keeps (/OPT:REF, the TL's
+guarded code): the items above fall and come back from commit to commit (ch_CreateLowPolyBody's group was byte
+at 4777a5d6, not before or after). They are judged in the final layout phase only.
