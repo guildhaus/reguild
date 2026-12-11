@@ -3757,6 +3757,7 @@
 0x005898c0 ai_CreditReleaseWindow
 0x00589b10 ai_CreditGiverWindow
 0x0058a150 ai_FillExchangeRows
+0x0058a470 ai_ShowExchangeRows
 0x0058a690 ai_ClickedExchangeRecord
 0x0058a6c0 ai_UsedRecordCount
 0x0058a6e0 ai_ExchangeWindow

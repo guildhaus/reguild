@@ -8117,6 +8117,49 @@ int ai_FillExchangeRows(AIOBJ *list, LCEXCHROW *rows, int view, int form,
 /* 0x59c450, shows the rows of the money lender's exchange window that hold a good (594 B), at most 16, 0x4c apart in
    the form view / form: the good's icon (an input icon 0x82 with input, else a clickable picture), below it a centred
    text with the good's name ("%S") and under that one with the name of the row's player slot */
+#ifdef DCP_TARGET_tl /* the TL places every row at y (tl:0x58a4d4, 0x58a53f) */
+void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
+  char text[0x80];
+  int i;
+  int y;
+
+  i = 0;
+  for (y = 0; y < 0x4c0; y += 0x4c) {
+    if (rows[i].good == 0)
+      return;
+    d2_SetForm(view, form);
+    if (input != 0) {
+      rows[i].icon =
+          d2_WinOpenInputIcon((d2_LastWindowPtr->w - 0x30) >> 1, y,
+                              rows[i].good + 0xdf, 0x82, d2_LastWindow);
+    } else {
+      rows[i].icon = d2_WinOpenPic((d2_LastWindowPtr->w - 0x30) >> 1, y,
+                                   rows[i].good + 0xdf, d2_LastWindow);
+      d2_Objs_ptr[rows[i].icon].interactive = 1;
+    }
+    d2_Objs_ptr[rows[i].icon].textShadow = 1;
+    rows[i].text =
+        d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, y + 0x30,
+                         "", d2_LastWindow);
+    txt_Format(text, (intptr_t)"%S",
+               txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * rows[i].good]);
+    d2_SetObjText(rows[i].text, text);
+    d2_SetObjFont(rows[i].icon, 0x54);
+    d2_SetObjFont(rows[i].text, 0x54);
+    d2_Objs_ptr[rows[i].text].centred = 1;
+    d2_Objs_ptr[rows[i].text].w = 0xbe;
+    rows[i].name =
+        d2_CreateWinText((d2_LastWindowPtr->w - 0xbe) >> 1, y + 0x3f,
+                         "", d2_LastWindow);
+    txt_Format(text, (intptr_t)"%s", ai_PlayerSlotsArr[rows[i].player].name);
+    d2_SetObjText(rows[i].name, text);
+    d2_SetObjFont(rows[i].name, 0x54);
+    d2_Objs_ptr[rows[i].name].centred = 1;
+    d2_Objs_ptr[rows[i].name].w = 0xbe;
+    i++;
+  }
+}
+#else
 void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
   char text[0x80];
   int i;
@@ -8158,6 +8201,7 @@ void ai_ShowExchangeRows(LCEXCHROW *rows, int view, int form, int input) {
     i++;
   }
 }
+#endif
 /* 0x59c6b0, the index of the clicked record of the money lender's exchange list: while the latched left click
    (dm_L.lclick) is down it returns the first of the 16 records (7 ints each) whose control (+0) is the clicked
    control d2_PointerObj, else -1 */
