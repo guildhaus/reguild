@@ -753,7 +753,7 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (d2_ClickId == -1)
       continue;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       for (pp = ai_SceneCharsEntries;
            (intptr_t)pp < (intptr_t)&ai_SceneCharsEntries[32] && n < 6;
            pp++) { /* signed compares (jl) */

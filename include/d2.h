@@ -177,6 +177,14 @@ extern int
     d2_PointerWinVisible; /* 0x5fe730, visible window under the pointer (d2_HitTest object scan) */
 extern int d2_PointerMoved;      /* 0x5fe75c */
 extern int d2_ClickId;         /* 0xf8a668 */
+/* the id d2_MenuNavigate gives a plain text link (a style 0x10 one is 1): the TL's is 2 (tl:0x45d164 `neg cl; sbb;
+   add 2`), and its windows compare with 2 where the exe's do with 0 (ai_CreditGiverWindow tl:0x589e2b); the name
+   is ours */
+#ifdef DCP_TARGET_tl
+#define D2CLICK_TEXT 2
+#else
+#define D2CLICK_TEXT 0
+#endif
 extern D2SEG d2_TextSegs_tbl[];      /* 0xf8abe0 */
 extern char d2_szNamePointerTex[]; /* 0xf8ef00 */
 extern D2VIEW d2_Views_jzo5[0x30];    /* 0xfb1020 */

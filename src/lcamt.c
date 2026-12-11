@@ -4766,7 +4766,7 @@ int ai_CourtshipConfirm(AICHAR *ch) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         memset(&msg, 0, sizeof(msg));
         msg.type = 0x41;
         msg.flags = 2;
@@ -5771,7 +5771,7 @@ int ai_DivorceDialog(AICHAR *ch, ORDMSG *m) {
   d2_ClickId = -1;
   do {
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         if (sv_CheckMoney(ch, 8) != 0 &&
             sv_CheckGoodAmount(ch, price, ai_OwnPlayer) != 0) {
           cm_SendMoneyDelta(ch->netId, -8);
@@ -5843,7 +5843,7 @@ int ai_BlackmailWindow(AICHAR *me, AICHAR *victim) {
   ret = 0;
   do {
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         if (held >= (int)(util_Random(8))) {
           due = ai_Time_rec;
           gm_AddTime(&due, 0x60, 0, 0);
@@ -6048,7 +6048,7 @@ int ai_BlackmailContactWindow(AICHAR *ch, int n) {
   d2_ClickId = -1;
   do {
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], 2) != 0) {
           text2 = util_Random(9) + 0x1d76;
           text1 = util_Random(9) + TXT_PA_BELEIDIGUNG_GELEGENHEIT;
@@ -6156,7 +6156,7 @@ int ai_IntimidateWindow(AICHAR *ch, int n) {
   d2_ClickId = -1;
   do {
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], 2) != 0) {
           cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -2);
           memset(&msg, 0, sizeof(msg));
@@ -6336,7 +6336,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
       if (dm_L.rup)
         sv_PopRequest = 1;
       if (d2_ClickId != -1) {
-        if (d2_ClickId == 0) {
+        if (d2_ClickId == D2CLICK_TEXT) {
           if (sv_CheckMoney(me, 2) != 0) {
             if (rec.valueText == 2) {
               v = 1;
@@ -6505,7 +6505,7 @@ int ai_MisappropriationWindow(AICHAR *me, ORDMSG *m) {
     d2_ClickId = -1;
     do {
       if (d2_ClickId != -1) {
-        if (d2_ClickId == 0) {
+        if (d2_ClickId == D2CLICK_TEXT) {
           if (sv_CheckMoney(me, 4) != 0) {
             cm_SendMoveGoodsUnchecked(me->netId, -1, 0, sum);
             cm_SendMoneyDelta(me->netId, -4);
@@ -6565,7 +6565,7 @@ int ai_BewitchWindow(AICHAR *ch, int n) {
   d2_ClickId = -1;
   do {
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         amount = d2_GetObjValue(slider);
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], amount) != 0) {
           gain = ai_RelationGain(&ai_Chars[ai_PlayerId], ch, amount);
@@ -7680,7 +7680,7 @@ int ai_MiracleWindow(void *chp, ORDMSG *m) {
     d2_ClickId = -1;
     do {
       if (d2_ClickId != -1) {
-        if (d2_ClickId == 0) {
+        if (d2_ClickId == D2CLICK_TEXT) {
           if (sv_CheckMoney(ch, 4) != 0) {
             cm_SendMoneyDelta(ch->netId, 0xfffffffc);
             ai_Miracle(ch, util_Random(6));

@@ -465,7 +465,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0 &&
+      if (d2_ClickId == D2CLICK_TEXT &&
           sv_CheckGoodAmount(me, 16000, ai_OwnPlayer) != 0) {
         AIMSG msg;
         char text[0x200];
@@ -1060,7 +1060,7 @@ int ai_GuildLevel3RequestCB(AICHAR *pick, int n) {
   for (;;) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       req.kind = 1;
       req.a = pick->netId;
       amt_ExecuteMayorPowerMessage(&ai_Chars[ai_PlayerId], &req);
@@ -1103,7 +1103,7 @@ void ai_GuildLevel2RequestCB(int column) {
   for (;;) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       req.kind = 4;
       req.a = column;
       amt_ExecuteMayorPowerMessage(&ai_Chars[ai_PlayerId], &req);
@@ -1145,7 +1145,7 @@ void ai_GuildLevel3PowerCB(int column) {
   for (;;) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       req.kind = 4;
       req.a = column;
       amt_ExecuteMayorPowerMessage(&ai_Chars[ai_PlayerId], &req);

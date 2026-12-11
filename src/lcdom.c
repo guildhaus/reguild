@@ -336,7 +336,7 @@ int ai_AskBonusAmount(void) {
   d2_SetObjValue(ctrl, 10, v / 32, 10);
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskBonusAmount, mask) != 0) {
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       if (d2_ClickId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
@@ -1585,7 +1585,7 @@ int ai_AskHelperBonus(void) {
   d2_SetObjValue(ctrl, 10, v / 32, 10);
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskHelperBonus, mask) != 0) {
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       if (d2_ClickId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
@@ -2069,7 +2069,7 @@ void ai_BuyCartWindow(AIBLD *bld) {
       for (k = 0; k < 3; k++)
         if (d2_PointerObj == ids[k])
           kind = k;
-    } else if (d2_ClickId == 0 && d2_PointerObj == buyButton) {
+    } else if (d2_ClickId == D2CLICK_TEXT && d2_PointerObj == buyButton) {
       item = kind + 0x134;
       price = (int)gm_ItemPrice(item, 100);
       if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) !=
@@ -3359,7 +3359,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       }
     }
 
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       /* 0x527 empties the picked goods back */
       if (d2_ClickId == 0x527 &&
           sv_MessageBox((intptr_t)txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MB_WEGWERFEN],
@@ -4172,7 +4172,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
     }
     if (dm_L.rup != 0 && d2_FocusedInput == 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (canTrain) {
         cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -(int)price);
         msg.flags = 1;
@@ -4296,7 +4296,7 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
   while (sv_RunFrame(ai_SabotageCallback, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0 && ok != -1 && d2_PointerObj == ok) {
+    if (d2_ClickId == D2CLICK_TEXT && ok != -1 && d2_PointerObj == ok) {
       buf.msg.type = 0x19;
       buf.msg.to = ai_Chars[ai_PlayerId].netId;
       buf.msg.fromId = ai_PlayerBuilding->id;
@@ -4496,7 +4496,7 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
   while (sv_RunFrame(ai_BeatingCallback, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0 && ok != -1 && d2_PointerObj == ok) {
+    if (d2_ClickId == D2CLICK_TEXT && ok != -1 && d2_PointerObj == ok) {
       buf.msg.type = 0x1a;
       buf.msg.to = ai_Chars[ai_PlayerId].netId;
       buf.msg.fromId = ai_PlayerBuilding->id;
@@ -5018,7 +5018,7 @@ int ai_PamphletAmountCB(AICHAR *ch, int unused) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         gm_BuildQuery(1, 5, 10);
         msg.type = 0x35;
         msg.to = ai_Chars[ai_PlayerId].netId;
@@ -5218,7 +5218,7 @@ void ai_BardWindow(void) {
     if (dm_L.rup != 0) {
       sv_PopRequest = 1;
     } else if (d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         hmt_ApplyRecord(&ai_Chars[ai_PlayerId], price, ev->bardRec);
         bought = 1;
         sv_PopRequest = 1;
@@ -5614,7 +5614,7 @@ void ai_SellBuildingWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       memset(&msg, 0, sizeof(msg));
       msg.type = 0x1b;
       msg.fromId = -1;
@@ -5776,7 +5776,7 @@ void ai_WithdrawSaleWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == withdraw) {
         cm_SendSetField(bld->id, 0x5a, 2, 0, 2);
         he_FreeEvent(ev);
@@ -6124,7 +6124,7 @@ void ai_BuyBuildingOfferWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (sv_CheckGoodAmount(
               &ai_Chars[ai_PlayerId],
               gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer),
@@ -6294,7 +6294,7 @@ void ai_FireFightingWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       cost = 1;
       if (d2_PointerObj == low) {
         chance = 0.2f;
@@ -7179,7 +7179,7 @@ void ai_GelageWindow(AIBLD *bld) {
                                 ai_OwnPlayer)),
       100);
   while (sv_RunFrame(ai_GelageWindow, 0x677c7) != 0) {
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (ok != -1 && d2_PointerObj == ok) {
         cost = gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer);
         memset(&msg, 0, sizeof(msg));
@@ -7478,7 +7478,7 @@ int ai_UseGoodWindow(AIOBJ *o) {
         used = 0;
       }
       if (d2_ClickId != -1) {
-        if (d2_ClickId == 0) {
+        if (d2_ClickId == D2CLICK_TEXT) {
           used = 1;
           sv_PopRequest = 1;
         } else if (d2_ClickId == 1 && !(ai_GameFlags & 0x80)) {
@@ -8259,7 +8259,7 @@ void ai_ChooseCoatOfArms(void) {
       d2_SetObjEnabled(ok, 1);
     else
       d2_SetObjEnabled(ok, 0);
-    if (d2_ClickId == 0 && d2_arRadios[group].sel != -1) {
+    if (d2_ClickId == D2CLICK_TEXT && d2_arRadios[group].sel != -1) {
       ch = &ai_Chars[ai_PlayerId];
       value = d2_arRadios[group].sel + 0x59a;
       taken = 0;

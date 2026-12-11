@@ -5665,7 +5665,7 @@ void ai_MasterExamWindow(AIBLD *bld) {
   }
   while (sv_RunFrame(ai_MasterExamWindow, 0x677c7) != 0) {
     if (d2_ClickId != -1 && served >= 1.0) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         if (ch->money < 4) {
           txt_Format(text, TXT_FEEDBACK_KEINE_AP, 4);
           sv_MessageBox((intptr_t)text, 4);
@@ -5736,7 +5736,7 @@ void ai_SuicideWindow(AIBLD *bld) {
   while (sv_RunFrame(ai_SuicideWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0 || kb_Down[1] != 0)
       sv_PopRequest = 1;
-    else if (d2_ClickId == 0) {
+    else if (d2_ClickId == D2CLICK_TEXT) {
       relatives = d2_ClickId;
       if (gm_HasAdultRelative(ch, &relatives) != 0)
         gm_AddHealth(ch->id, -0x7d0);
@@ -6270,11 +6270,7 @@ void ai_TavernDiceWindow(AIBLD *bld) {
   io_PrintText(TXT_WS_CONTINUE);
   d2_ClickId = -1;
   do {
-#ifdef DCP_TARGET_tl /* tl:0x586634 compares with 2 */
-    if (d2_ClickId == 2)
-#else
-    if (d2_ClickId == 0)
-#endif
+    if (d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   } while (sv_RunFrame(ai_TavernDiceWindow, 0x777c7) != 0);
   if (ai_Chars[ai_PlayerId].health == 0)
@@ -6585,7 +6581,7 @@ void ai_StammtischJoinWindow(AIBLD *bld, AIOBJ *table) {
     } else if (d2_ClickId != -1 && d2_PointerObj == ctl && mode == 3) {
       char text[0x200] = "";
 
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         msg.op = 0x6a6f696e; /* 'join' */
         msg.charId = ai_Chars[ai_PlayerId].netId;
         msg.bldId = bld->id;
@@ -7415,7 +7411,7 @@ void ai_WineCellarWindow(void) {
   while (sv_RunFrame(ai_WineCellarWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       slider = gm_PlayerFactor(d2_GetObjValue(ctl), ai_OwnPlayer);
       if (cellar < slider)
         cm_SendMoveGoods(sv_PanelShown->objId, ai_Chars[ai_PlayerId].netId,
@@ -7498,7 +7494,7 @@ void ai_NewCreditWindow(AIBLD *bank) {
   while (sv_RunFrame(ai_NewCreditWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       for (i = 0; i < 3; i++) {
         if (rows[i].offer.amount != 0 && d2_PointerObj == rows[i].obj) {
           memset(&msg, 0, sizeof(msg));
@@ -7705,7 +7701,7 @@ void ai_CreditListWindow(AIBLD *bank) {
       else
         d2_SetObjEnabled(repayCtl, 0);
     }
-    if (d2_ClickId != -1 && d2_ClickId == 0) {
+    if (d2_ClickId != -1 && d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == newCtl && newCtl != -1) {
         d2_SetViewEnabled(win, 0);
         ai_NewCreditWindow(bank);
@@ -7831,7 +7827,7 @@ void ai_CreditReleaseWindow(AIBLD *bank) {
       sv_PopRequest = 1;
     sv_PendingMoney =
         stock - gm_PlayerFactor(d2_GetObjValue(moneyCtl), ai_OwnPlayer);
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       value = gm_PlayerFactor(d2_GetObjValue(moneyCtl), ai_OwnPlayer);
       if (stock < value)
         cm_SendMoveGoods(bank->id, ai_Chars[bank->owner].netId, ai_OwnPlayer,
@@ -7951,7 +7947,7 @@ void ai_CreditGiverWindow(AIBLD *bank) {
       }
       rebuild = 0;
     }
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == release) {
         ai_CreditReleaseWindow(bank);
       } else {
@@ -8494,7 +8490,7 @@ void ai_ExchangeFeesWindow(AIBLD *bank) {
     }
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       int fee = d2_GetObjValue(feeCtl);
       int exchange = d2_GetObjValue(exchangeCtl);
       cm_BeginFieldBlock(bank, bank->id);
@@ -8530,7 +8526,7 @@ int ai_MoneyMessengerWindow(AIBLD *bank, int good, int amount,
   while (sv_RunFrame(ai_MoneyMessengerWindow, 0x677c7) != 0) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       value = gm_CurrencyFactor(amount, good);
       fee = value * 0.03;
       fee = __max(fee, gm_CurrencyFactor(1, good));
@@ -8718,7 +8714,7 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
         d2_ScrollWindowBy(0, 0x4c, d2_LastWindow);
       }
     }
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == feesButton)
         ai_ExchangeFeesWindow(bank);
       else if (d2_PointerObj == exchangeButton)
@@ -9352,6 +9348,12 @@ void ai_EnterOwnBuilding(AIBLD *b) {
     d3if_SelectScene(universe, 0);
     d3_InflateScene(3);
     if (d3_Terrain != 0) {
+#ifdef DCP_TARGET_tl /* tl:0x58cf65: the TL keeps no floor cache, no d3fl_SetDetail */
+      if (ai_GfxFloorLod == 2)
+        d3_Terrain->lod = 1;
+      else
+        d3_Terrain->lod = 2;
+#else
       if (ai_GfxFloorLod == 2) {
         d3_Terrain->lod = 1;
         d3fl_SetDetail(0x40);
@@ -9359,6 +9361,7 @@ void ai_EnterOwnBuilding(AIBLD *b) {
         d3_Terrain->lod = 2;
         d3fl_SetDetail(0x40);
       }
+#endif
     }
     init_ShowBuildingScene(ai_FallbackBuilding, room->type);
     init_FinishBuildingScene(ai_FallbackBuilding, room);
