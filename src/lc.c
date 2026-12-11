@@ -6270,7 +6270,11 @@ void ai_TavernDiceWindow(AIBLD *bld) {
   io_PrintText(TXT_WS_CONTINUE);
   d2_ClickId = -1;
   do {
+#ifdef DCP_TARGET_tl /* tl:0x586634 compares with 2 */
+    if (d2_ClickId == 2)
+#else
     if (d2_ClickId == 0)
+#endif
       sv_PopRequest = 1;
   } while (sv_RunFrame(ai_TavernDiceWindow, 0x777c7) != 0);
   if (ai_Chars[ai_PlayerId].health == 0)

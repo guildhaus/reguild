@@ -2957,6 +2957,7 @@
 0x00512880 sv_IsAtDoor
 0x00512920 sv_IsCartAtDoor
 0x00512a10 sv_CharStateIcons
+0x00512aa0 sv_UpdateMemberList
 0x005132d0 sv_OpenPlayerBar
 0x005134e0 sv_ClosePlayerBar
 0x00513520 sv_ClockSeason
@@ -2988,6 +2989,7 @@
 0x00516de0 sv_OpenCartPanel
 0x00516f30 sv_OpenDefaultPanel
 0x00517140 sv_OpenPersonPanel
+0x005173c0 sv_RefreshPanel
 0x005180a0 sv_ClosePanel
 0x00518130 sv_UpdatePanel
 0x00518760 sv_HoverPick
@@ -3660,6 +3662,7 @@
 0x00579ca0 lobby_ShowChat
 0x00579e00 ai_InitProductionTables
 0x00579f90 ai_ProductionWindow
+0x0057a8a0 ai_UpdateResourceColumns
 0x0057b8e0 ai_UpdateProdGoodsList
 0x0057beb0 ai_LayoutProdGoodsList
 0x0057c2d0 ai_UpdateMarketGoodsList
@@ -3734,6 +3737,7 @@
 0x00585a60 ai_DrawDuelThrow
 0x00585b50 ai_DuelDiceAnimation
 0x00585fb0 ai_DrawDuelEnd
+0x005862b0 ai_TavernDiceWindow
 0x00586cc0 ai_StammtischWindow
 0x00587380 ai_OpenStammtisch
 0x00587400 ai_DarkCornerMenu

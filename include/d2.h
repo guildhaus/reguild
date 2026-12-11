@@ -338,11 +338,12 @@ int d2_RadioGetSel(int g);              /* 0x46c6a0 */
 void d2_MenuNavigate(
     int g); /* 0x46c6c0, keyboard / pointer navigation in a radio group */
 /* The TL's d2 takes the coordinates of d2_OpenPic, d2_CreatePicObj, d2_CreateChildWindow, d2_WinOpenPic,
-   d2_CreateWinText, d2_CreateScreenText, d2_OpenForm and d2_MoveObj as ints (its D2OBJ / D2WIN keep dwords): the
+   d2_WinOpenPicStyled, d2_CreateWinText, d2_CreateScreenText, d2_OpenForm and d2_MoveObj as ints (its D2OBJ / D2WIN keep dwords): the
    definitions read them as dwords (d2_CreateWinText tl:0x4630ef, d2_CreateScreenText tl:0x4632a3,
    d2_CreateChildWindow tl:0x4626b5, d2_MoveObj tl:0x45d564, d2_WinOpenPic tl:0x462ce3, d2_OpenForm's test
    tl:0x464616), d2_CreatePicObj (tl:0x45d550) passes them on to d2_OpenPic (tl:0x45d2e0) by a jump, and
-   d2_WinOpenPicStyled (tl:0x462da1) sign-extends its 16-bit sums for it; the callers push ints */
+   d2_WinOpenPicStyled (y a dword at tl:0x462d91) sign-extends its 16-bit sums for it (tl:0x462da1); the callers
+   push ints (ai_UpdateProdColumns tl:0x57afba: a 32-bit induction variable) */
 #ifdef DCP_TARGET_tl
 int d2_OpenPic(int x, int y,
                int pic); /* tl:0x45d2e0, opens a picture object */
@@ -411,8 +412,13 @@ int d2_WinOpenPic(
     int win); /* 0x4731d0, picture object on a window (defined with
                 int x, y; callers above it pass shorts) */
 #endif
+#ifdef DCP_TARGET_tl
+int d2_WinOpenPicStyled(int x, int y, int pic, int win,
+                        int a); /* 0x473350 */
+#else
 int d2_WinOpenPicStyled(short x, short y, int pic, int win,
                         int a); /* 0x473350 */
+#endif
 void d2_SetObjText(int obj,
                    char *text); /* 0x4734d0, sets the text of a text object */
 #ifdef DCP_TARGET_tl

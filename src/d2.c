@@ -4355,7 +4355,11 @@ int d2_WinOpenPic(short x, short y, int pic, int win) {
 }
 /* 0x473350, the same without the horizontal scroll, and with a style */
 
+#ifdef DCP_TARGET_tl
+int d2_WinOpenPicStyled(int x, int y, int pic, int win, int a) {
+#else
 int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
+#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj, bw, bh;
 
@@ -4365,7 +4369,11 @@ int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
     err_Message("Too many objects on window!");
     return -1;
   }
+#ifdef DCP_TARGET_tl /* tl:0x462d84..0x462da4: both sums in 16 bits, sign-extended */
+  w->objs[w->nobjs] = d2_CreatePicObj((short)(w->x + x), (short)(w->y - w->scrolly + y), pic);
+#else
   w->objs[w->nobjs] = d2_CreatePicObj(w->x + x, w->y - w->scrolly + y, pic);
+#endif
   obj = w->objs[w->nobjs];
   if (obj != -1) {
     d2_AddToDrawOrder(obj, w);
