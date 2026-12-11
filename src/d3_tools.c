@@ -1028,12 +1028,20 @@ D3PATH *d3t_MoveObjectPath(D3OBJECT *obj, int time, int n, D3OBJECT **path) {
 
 /* 0x413b00, inflates obj's geometry (d3_InflateObject) and then every object of its child chain
    (obj->child and the child's siblings), recursively; used after a model is loaded. */
+#ifndef DCP_TARGET_tl
 void d3t_InflateObjectTree(D3OBJECT *obj) {
   D3OBJECT *c;
   d3_InflateObject(obj);
   for (c = obj->child; c; c = c->next)
     d3t_InflateObjectTree(c);
 }
+#else
+/* The TL's is empty: tl:0x413700 is a lone `ret` at its place (d3t_MoveObjectPath ends tl:0x4136ff, d3t_CreateRain
+   starts tl:0x413710), the /OPT:ICF survivor that main_Init's callback, gm_ReleaseCharacter and the TL's other empty
+   functions reach (17 calls); the TL builds no software geometry (no d3_InflateObject in its d3_engine). */
+void d3t_InflateObjectTree(D3OBJECT *obj) {
+}
+#endif
 /* 0x413b30, allocates and initialises the rain system for count drops: the D3TRAIN and its drop
    list, the counts, wind vectors and times from d3_Time, the saved camera pose, and per drop a random
    position in [-1,1], tail length 0.25..0.5 and wind / fall scales 0.25..0.3; 0 on allocation failure. */

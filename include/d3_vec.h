@@ -30,7 +30,20 @@ void d3_MatMul43(D3MATRIX *a, D3MATRIX *b, D3MATRIX *out); /* 0x453ee0 */
 
 void d3_MatTranspose(D3MATRIX *src, D3MATRIX *dst); /* 0x454040, transpose */
 void d3_MatInverse(D3MATRIX *src, D3MATRIX *dst);   /* 0x454070, inverse */
+#ifndef DCP_TARGET_tl
 void d3_MatIdentity(D3MATRIX *m);                   /* 0x454510, identity */
+#else
+/* The TL has no d3_MatIdentity function (d3_mat's code tl:0x4473c0..0x4476a0 lacks it, as d3_MatMul43,
+   d3_MatTranspose and d3_MatInverse): its callers write the identity inline in D3DXMatrixIdentity's order
+   (d3_MakeBasis tl:0x4470e0 +0x187: _43 .. _12 = 0 right to left, then _44, _33, _22, _11 = 1), the DirectX 8.1
+   SDK's d3dx8math.inl inline. The SDK header does not compile beside the DX 6.1 d3d.h, hence its body here. */
+static __inline D3MATRIX *d3_MatIdentity(D3MATRIX *pOut) {
+  pOut->_12 = pOut->_13 = pOut->_14 = pOut->_21 = pOut->_23 = pOut->_24 = pOut->_31 = pOut->_32 = pOut->_34 =
+      pOut->_41 = pOut->_42 = pOut->_43 = 0.0f;
+  pOut->_11 = pOut->_22 = pOut->_33 = pOut->_44 = 1.0f;
+  return pOut;
+}
+#endif
 void d3_MatFromAngles(const D3VECTOR *v,
                       D3MATRIX *m); /* 0x4545c0, angles to matrix */
 void d3_MatToAngles(const D3MATRIX *m,

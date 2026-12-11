@@ -16,6 +16,10 @@
      icfs FILE scan1 DSLO DSHI DRLO DRHI [NAME=S,R...] NAME...  every single named function with every other key
                                           in the ranges (after the NAME=S,R keys are set): the groups right after
                                           it (mask, one digit per group)
+     icfs FILE pads P K N SEED            K new COMDATs inserted before element P (stub functions of a source the
+                                          image lacks, e.g. the TL's src/tl/d8_vesa.c), keys (16 a, r <= a), N random
+                                          restarts of a hill climb: prints each better set, `hit` when every
+                                          survivor is the wanted one
      icfs FILE anneal SPEC N SEED T0 T1 RESTARTS   simulated annealing over the keys and places of the knob functions
                                           SPEC names (format above anneal()): N steps per restart, temperature T0 -> T1;
                                           prints each new best state (`hit` when every survivor is the wanted one)
@@ -348,6 +352,30 @@ int main(int argc, char **argv) {
                 putchar('\n');
             }
             KM[p] = K0[p];
+        }
+    } else if (!strcmp(mode, "pads") && argc > 6) {
+        /* K pads inserted before element P (in order), keys (16*a, r): random restarts + hill climb */
+        int P = atoi(argv[3]), k = atoi(argv[4]), j, best = -1, sc, it, rr; long n = atol(argv[5]); Ins in[16], bin[16];
+        rs = atoi(argv[6]) * 2654435761u + 1;
+        if (k > 16) k = 16;
+        for (rr = 0; rr < n; rr++) {
+            int cur;
+            for (j = 0; j < k; j++) { int a = 1 + rnd() % 24; in[j].pos = P; in[j].key = ((u32)(16 * a) << 16) | (rnd() % (a + 1)); }
+            cur = eval(in, k);
+            for (it = 0; it < 4000; it++) {
+                Ins sv = in[j = rnd() % k]; int a = 1 + rnd() % 24;
+                in[j].key = ((u32)(16 * a) << 16) | (rnd() % (a + 1));
+                sc = eval(in, k);
+                if (sc >= cur) cur = sc; else in[j] = sv;
+                if (cur == ngrp) break;
+            }
+            if (cur > best || cur == ngrp) {
+                best = cur; memcpy(bin, in, sizeof in);
+                printf("%s right=%d of %d:", cur == ngrp ? "hit" : "best", cur, ngrp);
+                for (j = 0; j < k; j++) printf(" %u,%u", in[j].key >> 16, in[j].key & 0xffff);
+                printf("\n"); fflush(stdout);
+                if (cur == ngrp) break;
+            }
         }
     } else if (!strcmp(mode, "anneal") && argc > 8) {
         anneal(argv[3], atol(argv[4]), atoi(argv[5]), atof(argv[6]), atof(argv[7]), atoi(argv[8]));

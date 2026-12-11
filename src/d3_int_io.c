@@ -130,7 +130,9 @@ D3OBJECT *rd_object(void *f, D3OBJECT *parent, unsigned int version,
           }
         }
         bio_rd_i(f, &n);
+#ifndef DCP_TARGET_tl /* the TL's D3OBJECT has no meshMode (include/d3.h) */
         obj->meshMode = n;
+#endif
         bio_rd_i(f, &n);
         if (version >= 0x3a6c00a4) {
           if (n > 0) {

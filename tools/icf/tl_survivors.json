@@ -1,0 +1,1292 @@
+[
+ {
+  "survivor": "cd3dxcodec.obj:?QuantizeColorKey@CD3DXCodecYUV@@MAEXXZ",
+  "members": [
+   "cd3dxcodec.obj:?QuantizeColorKey@CD3DXCodecYUV@@MAEXXZ",
+   "fpinit.obj:__fpclear",
+   "jmemnobs.obj:?jpeg_mem_term@D3DX@@YAXPAUjpeg_common_struct@1@@Z",
+   "png.obj:?png_check_version@D3DX@@YAXPAUpng_struct_def@1@@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dximage.obj:?d3dx_png_warning_fn@@YAXPAUpng_struct_def@D3DX@@PBD@Z",
+  "members": [
+   "cd3dximage.obj:?d3dx_jpeg_ignore_message@@YAXPAUjpeg_common_struct@D3DX@@@Z",
+   "cd3dximage.obj:?d3dx_jpeg_init_source@@YAXPAUjpeg_decompress_struct@D3DX@@@Z",
+   "cd3dximage.obj:?d3dx_jpeg_term_source@@YAXPAUjpeg_decompress_struct@D3DX@@@Z",
+   "cd3dximage.obj:?d3dx_png_warning_fn@@YAXPAUpng_struct_def@D3DX@@PBD@Z",
+   "jdcolor.obj:?start_pass_dcolor@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z",
+   "jquant1.obj:?finish_pass_1_quant@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z",
+   "jquant2.obj:?finish_pass2@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z",
+   "pngerror.obj:?png_default_warning@D3DX@@YAXPAUpng_struct_def@1@PBD@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:??0D3DXVECTOR3@@QAE@XZ",
+  "members": [
+   "cd3dxbuffer.obj:??0ID3DXBuffer@@QAE@XZ",
+   "cd3dxfont.obj:??0ID3DXFont@@QAE@XZ",
+   "cd3dxrendertoenvmap.obj:??0ID3DXRenderToEnvMap@@QAE@XZ",
+   "cd3dxrendertosurface.obj:??0ID3DXRenderToSurface@@QAE@XZ",
+   "cd3dxsprite.obj:??0ID3DXSprite@@QAE@XZ",
+   "cd3dxsprite.obj:??0SPRITE_TLVERTEX@@QAE@XZ",
+   "cd3dxsprite.obj:??0SPRITE_VERTEX@@QAE@XZ",
+   "cd3dxsprite.obj:??BD3DXMATRIX@@QAEPAMXZ",
+   "createmesh.obj:??0?$CEdgeInfo@G@@QAE@XZ",
+   "createmesh.obj:??0?$CEdgeInfo@I@@QAE@XZ",
+   "createmesh.obj:??0?$NeighborInfo@G@@QAE@XZ",
+   "createmesh.obj:??0?$NeighborInfo@I@@QAE@XZ",
+   "createmesh.obj:??0CQuadric@@QAE@XZ",
+   "createmesh.obj:??0ID3DXBaseMesh@@QAE@XZ",
+   "createmesh.obj:??0ID3DXMesh@@QAE@XZ",
+   "createmesh.obj:??0ID3DXPMesh@@QAE@XZ",
+   "createmesh.obj:??0ID3DXSPMesh@@QAE@XZ",
+   "createmesh.obj:??0ID3DXSkinMesh@@QAE@XZ",
+   "createmesh.obj:??0IUnknown@@QAE@XZ",
+   "createmesh.obj:??0SVertexHashEntry@@QAE@XZ",
+   "d3dx8tex.obj:??0D3DXCOLOR@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXMATRIX@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXPLANE@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXQUATERNION@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXVECTOR2@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXVECTOR3@@QAE@XZ",
+   "d3dxmath.obj:??0D3DXVECTOR4@@QAE@XZ",
+   "d3dxmath.obj:??0_D3DXMATRIXA16@@QAE@XZ",
+   "loadutil.obj:??0SCorner@@QAE@XZ",
+   "loadutil.obj:??0SLoadVertex@@QAE@XZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:?Decode@CD3DXCodec@@UAEXIIPAUD3DXCOLOR@@@Z",
+  "members": [
+   "cd3dxcodec.obj:?Decode@CD3DXCodec@@UAEXIIPAUD3DXCOLOR@@@Z",
+   "cd3dxcodec.obj:?Encode@CD3DXCodec@@UAEXIIPAUD3DXCOLOR@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?TryStartingEarlier@?$GXTri3Mesh@I$0A@$0?0@@AAEXAAUSFaceCorner@@PAV?$CMeshStatus@I$0A@$0?0@@@Z",
+  "members": [
+   "createmesh.obj:?TryStartingEarlier@?$GXTri3Mesh@G$00$0PPPP@@@AAEXAAUSFaceCorner@@PAV?$CMeshStatus@G$00$0PPPP@@@@Z",
+   "createmesh.obj:?TryStartingEarlier@?$GXTri3Mesh@I$0A@$0?0@@AAEXAAUSFaceCorner@@PAV?$CMeshStatus@I$0A@$0?0@@@Z"
+  ]
+ },
+ {
+  "survivor": "matherr.obj:__matherr",
+  "members": [
+   "initcoll.obj:___init_collate",
+   "jmemnobs.obj:?jpeg_mem_init@D3DX@@YAJPAUjpeg_common_struct@1@@Z",
+   "matherr.obj:__matherr",
+   "setlocal.obj:___init_dummy"
+  ]
+ },
+ {
+  "survivor": "cd3dxsprite.obj:?OnResetDevice@CD3DXSprite@@UAGJXZ",
+  "members": [
+   "cd3dxrendertoenvmap.obj:?OnResetDevice@CD3DXRenderToEnvMap@@UAGJXZ",
+   "cd3dxrendertosurface.obj:?OnResetDevice@CD3DXRenderToSurface@@UAGJXZ",
+   "cd3dxsprite.obj:?OnResetDevice@CD3DXSprite@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockAttributeBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockAttributeBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockAttributeBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:??1CD3DXCodec_D3DX_A16R16G16B16@@UAE@XZ",
+  "members": [
+   "cd3dxcodec.obj:??1CD3DXCodec_A1R5G5B5@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A2B10G10R10@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A2W10V10U10@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A4L4@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A4R4G4B4@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A8L8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A8P8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A8R3G3B2@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_A8R8G8B8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_D16_LOCKABLE@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_D3DX_A16L16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_D3DX_A16R16G16B16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_D3DX_L16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_D3DX_R16G16B16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_G16R16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_L6V5U5@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_L8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_P8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_Q8W8V8U8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_R3G3B2@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_R5G6B5@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_R8G8B8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_V16U16@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_V8U8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_W11V11U10@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_X1R5G5B5@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_X4R4G4B4@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_X8L8V8U8@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_X8R8G8B8@@UAE@XZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:??1CD3DXCodec_UYVY@@UAE@XZ",
+  "members": [
+   "cd3dxcodec.obj:??1CD3DXCodec_UYVY@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_YUY2@@UAE@XZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:??1CD3DXCodec_DXT4@@UAE@XZ",
+  "members": [
+   "cd3dxcodec.obj:??1CD3DXCodec_DXT1@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_DXT2@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_DXT3@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_DXT4@@UAE@XZ",
+   "cd3dxcodec.obj:??1CD3DXCodec_DXT5@@UAE@XZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxblt.obj:?BltBox2D_A8P8@CD3DXBlt@@IAEJXZ",
+  "members": [
+   "cd3dxblt.obj:?BltBox2D_A8P8@CD3DXBlt@@IAEJXZ",
+   "cd3dxblt.obj:?BltBox2D_P8@CD3DXBlt@@IAEJXZ",
+   "cd3dxblt.obj:?BltBox2D_R8G8B8@CD3DXBlt@@IAEJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BHasPointRepData@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BHasPointRepData@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BHasPointRepData@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BHasPerFaceAttributeIndex@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BHasPerFaceAttributeIndex@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BHasPerFaceAttributeIndex@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BHasNeighborData@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BHasNeighborData@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BHasNeighborData@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BHasAttributeTable@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BHasAttributeTable@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BHasAttributeTable@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BSharedVB@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BSharedVB@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BSharedVB@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "trnsctrl.obj:?_CallMemberFunction1@@YGXPAX00@Z",
+  "members": [
+   "trnsctrl.obj:?_CallMemberFunction0@@YGXPAX0@Z",
+   "trnsctrl.obj:?_CallMemberFunction1@@YGXPAX00@Z",
+   "trnsctrl.obj:?_CallMemberFunction2@@YGXPAX00H@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BHasPerFaceAttributeId@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+  "members": [
+   "createmesh.obj:?BHasPerFaceAttributeId@?$GXTri3Mesh@G$00$0PPPP@@@ABEIXZ",
+   "createmesh.obj:?BHasPerFaceAttributeId@?$GXTri3Mesh@I$0A@$0?0@@ABEIXZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxstack.obj:?GetLastError@CD3DXDwStack@@QAEJXZ",
+  "members": [
+   "cd3dxstack.obj:?GetLastError@CD3DXDwStack@@QAEJXZ",
+   "cd3dxstack.obj:?GetLastError@CD3DXSzStack@@QAEJXZ"
+  ]
+ },
+ {
+  "survivor": "pngrtran.obj:?png_set_gray_1_2_4_to_8@D3DX@@YAXPAUpng_struct_def@1@@Z",
+  "members": [
+   "pngrtran.obj:?png_set_expand@D3DX@@YAXPAUpng_struct_def@1@@Z",
+   "pngrtran.obj:?png_set_gray_1_2_4_to_8@D3DX@@YAXPAUpng_struct_def@1@@Z",
+   "pngrtran.obj:?png_set_palette_to_rgb@D3DX@@YAXPAUpng_struct_def@1@@Z",
+   "pngrtran.obj:?png_set_tRNS_to_alpha@D3DX@@YAXPAUpng_struct_def@1@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockVB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJXZ",
+  "members": [
+   "createmesh.obj:?UnlockVB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJXZ",
+   "createmesh.obj:?UnlockVB@?$GXTri3Mesh@I$0A@$0?0@@QAEJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockIB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJXZ",
+  "members": [
+   "createmesh.obj:?UnlockIB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJXZ",
+   "createmesh.obj:?UnlockIB@?$GXTri3Mesh@I$0A@$0?0@@QAEJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumVertices@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumVertices@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumVertices@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumFaces@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumFaces@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumFaces@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumBones@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumBones@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumBones@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ",
+   "createmesh.obj:?GetOptions@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetOptions@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BEndOfList@?$CFaceListIter@I$0A@$0?0@@QAE_NXZ",
+  "members": [
+   "cleanmesh.obj:?BEndOfList@COrbitVertexIter@@QAEHXZ",
+   "createmesh.obj:?BEndOfList@?$CFaceListIter@I$0A@$0?0@@QAE_NXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetFVF@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetFVF@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetFVF@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:??0?$CSimplificationHeap@I@@QAE@XZ",
+  "members": [
+   "createmesh.obj:??0?$CSimplificationHeap@G@@QAE@XZ",
+   "createmesh.obj:??0?$CSimplificationHeap@I@@QAE@XZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:??1?$CSimVertexCache@I$0?0@@QAE@XZ",
+  "members": [
+   "createmesh.obj:??1?$CIndexQueue@G$0PPPP@@@QAE@XZ",
+   "createmesh.obj:??1?$CIndexQueue@I$0?0@@QAE@XZ",
+   "createmesh.obj:??1?$CSimVertexCache@G$0PPPP@@@QAE@XZ",
+   "createmesh.obj:??1?$CSimVertexCache@I$0?0@@QAE@XZ"
+  ]
+ },
+ {
+  "survivor": "jmemnobs.obj:?jpeg_free_large@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z",
+  "members": [
+   "jmemnobs.obj:?jpeg_free_large@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z",
+   "jmemnobs.obj:?jpeg_free_small@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z",
+   "zutil.obj:?zcfree@D3DX@@YAXPAX0@Z"
+  ]
+ },
+ {
+  "survivor": "jmemnobs.obj:?jpeg_get_large@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z",
+  "members": [
+   "jmemnobs.obj:?jpeg_get_large@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z",
+   "jmemnobs.obj:?jpeg_get_small@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z"
+  ]
+ },
+ {
+  "survivor": "pngerror.obj:?png_default_error@D3DX@@YAXPAUpng_struct_def@1@PBD@Z",
+  "members": [
+   "cd3dximage.obj:?d3dx_png_error_fn@@YAXPAUpng_struct_def@D3DX@@PBD@Z",
+   "pngerror.obj:?png_default_error@D3DX@@YAXPAUpng_struct_def@1@PBD@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMaxFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMaxFaces@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMaxFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMaxVertices@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMaxVertices@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMaxVertices@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMinFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMinFaces@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMinFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMaxVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMaxVertices@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMaxVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMaxFaces@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMaxFaces@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMaxFaces@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumFaces@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumFaces@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumFaces@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMinVertices@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetMinVertices@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetMinVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?AddRef@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?AddRef@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?AddRef@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+   "createmesh.obj:?AddRef@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?AddRef@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumVertices@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumVertices@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumVertices@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumVertices@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumFaces@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumFaces@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:??0CBone@@QAE@XZ",
+  "members": [
+   "cd3dxresource.obj:??0CD3DXResource@@QAE@XZ",
+   "createmesh.obj:??0CBone@@QAE@XZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxsprite.obj:?AddRef@CD3DXSprite@@UAGKXZ",
+  "members": [
+   "cd3dxbuffer.obj:?AddRef@CD3DXBuffer@@UAGKXZ",
+   "cd3dxfont.obj:?AddRef@CD3DXFont@@UAGKXZ",
+   "cd3dxrendertoenvmap.obj:?AddRef@CD3DXRenderToEnvMap@@UAGKXZ",
+   "cd3dxrendertosurface.obj:?AddRef@CD3DXRenderToSurface@@UAGKXZ",
+   "cd3dxsprite.obj:?AddRef@CD3DXSprite@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?AddRef@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?AddRef@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?AddRef@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CreateEmptyMesh@?$GXTri3Mesh@G$00$0PPPP@@@AAEJXZ",
+  "members": [
+   "createmesh.obj:?CreateEmptyMesh@?$GXTri3Mesh@G$00$0PPPP@@@AAEJXZ",
+   "createmesh.obj:?CreateEmptyMesh@?$GXTri3Mesh@I$0A@$0?0@@AAEJXZ"
+  ]
+ },
+ {
+  "survivor": "cd3dxblt.obj:?F2I@@YAHM@Z",
+  "members": [
+   "cd3dxblt.obj:?F2I@@YAHM@Z",
+   "cd3dxcodec.obj:?F2I@@YAHM@Z",
+   "dxtn.obj:?F2I@@YAHM@Z"
+  ]
+ },
+ {
+  "survivor": "_ai_AlwaysTrue",
+  "members": [
+   "_ai_AlwaysTrue",
+   "_ai_DummyHealthExec",
+   "_ai_UseGoodNoEffect",
+   "_cm_ExAccept",
+   "_d3e_NoHandler",
+   "_evtc_Dummy"
+  ]
+ },
+ {
+  "survivor": "cd3dxlock.obj:??0CD3DXLockSurface@@QAE@XZ",
+  "members": [
+   "cd3dxlock.obj:??0CD3DXLockSurface@@QAE@XZ",
+   "cd3dxstack.obj:??0CD3DXDwStack@@QAE@XZ"
+  ]
+ },
+ {
+  "survivor": "_ai_MsgNoOp@rmsg",
+  "members": [
+   "_ai_MsgNoOp@rmsg",
+   "_init_NoRoomNoOp@f3init",
+   "_init_RoomNoOp@f3init",
+   "_tr_static_init@trees"
+  ]
+ },
+ {
+  "survivor": "_ai_ResearchSelectionEntry",
+  "members": [
+   "_ai_BuyObjectApDecide",
+   "_ai_BuyObjectApExec",
+   "_ai_MayorUpgradeExec",
+   "_ai_MsgNothingType2d",
+   "_ai_PickNothing",
+   "_ai_ResearchSelectionEntry",
+   "_ai_SeanceDecide",
+   "_ai_SeanceExec",
+   "_ai_UpgradeBusinessApDecide",
+   "_ai_UpgradeBusinessApExec",
+   "_ai_UpgradeBusinessExec",
+   "_ai_UpgradeResidenceExec",
+   "_ch_CreateLowPolyBody",
+   "_chc_PreloadSitMesh",
+   "_cm_CheckNothing",
+   "_evtc_Print",
+   "_evtc_PrintFloat",
+   "_evtc_PrintInt",
+   "_sv_PickNothing",
+   "_sv_ReturnZero"
+  ]
+ },
+ {
+  "survivor": "_d3t_InflateObjectTree",
+  "members": [
+   "_cm_SceneNothing",
+   "_d2_DrawNothing",
+   "_d2_ScrolledNotify",
+   "_d3io_NoopCallback",
+   "_d3t_InflateObjectTree",
+   "_he_NoHandler",
+   "_he_NoHandlerB",
+   "_lobby_Nothing",
+   "_main_Nothing"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockIndexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockIndexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockIndexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetFVF@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetFVF@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetFVF@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetOptions@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetOptions@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetOptions@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockIndexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockVertexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockVertexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockVertexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockVertexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumVertices@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumVertices@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumVertices@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumFaces@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetNumFaces@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetNumFaces@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockVertexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetOptions@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetOptions@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetOptions@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetFVF@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetFVF@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetFVF@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UnlockAttributeBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJXZ",
+  "members": [
+   "createmesh.obj:?UnlockAttributeBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJXZ",
+   "createmesh.obj:?UnlockAttributeBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:??0?$CSimVertexCache@I$0?0@@QAE@I@Z",
+  "members": [
+   "createmesh.obj:??0?$CIndexQueue@G$0PPPP@@@QAE@I@Z",
+   "createmesh.obj:??0?$CIndexQueue@I$0?0@@QAE@I@Z",
+   "createmesh.obj:??0?$CSimVertexCache@G$0PPPP@@@QAE@I@Z",
+   "createmesh.obj:??0?$CSimVertexCache@I$0?0@@QAE@I@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetOptions@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetOptions@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetOptions@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetFVF@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?GetFVF@?$GXSimplifyMesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?GetFVF@?$GXSimplifyMesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:??0SFaceCorner@@QAE@KK@Z",
+  "members": [
+   "createmesh.obj:??0SFaceCorner@@QAE@KK@Z",
+   "d3dxmath.obj:??0D3DXVECTOR2@@QAE@MM@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDeclaration@?$GXTri3Mesh@I$0A@$0?0@@UAGJQAK@Z",
+  "members": [
+   "createmesh.obj:?GetDeclaration@?$GXTri3Mesh@G$00$0PPPP@@@UAGJQAK@Z",
+   "createmesh.obj:?GetDeclaration@?$GXTri3Mesh@I$0A@$0?0@@UAGJQAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+   "createmesh.obj:?GetIndexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetIndexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetIndexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+   "createmesh.obj:?GetIndexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDeclaration@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJQAK@Z",
+  "members": [
+   "createmesh.obj:?GetDeclaration@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJQAK@Z",
+   "createmesh.obj:?GetDeclaration@?$GXSimplifyMesh@I$0A@$0?0@@UAGJQAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+   "createmesh.obj:?GetVertexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDevice@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+  "members": [
+   "createmesh.obj:?GetDevice@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "createmesh.obj:?GetDevice@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DDevice8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDeclaration@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJQAK@Z",
+  "members": [
+   "createmesh.obj:?GetDeclaration@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJQAK@Z",
+   "createmesh.obj:?GetDeclaration@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJQAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDevice@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+  "members": [
+   "createmesh.obj:?GetDevice@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "createmesh.obj:?GetDevice@?$GXSimplifyMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DDevice8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDevice@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+  "members": [
+   "createmesh.obj:?GetDevice@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "createmesh.obj:?GetDevice@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DDevice8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetVertexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetVertexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+   "createmesh.obj:?GetVertexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDeclaration@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJQAK@Z",
+  "members": [
+   "createmesh.obj:?GetDeclaration@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJQAK@Z",
+   "createmesh.obj:?GetDeclaration@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJQAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?DrawSubset@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJK@Z",
+  "members": [
+   "createmesh.obj:?DrawSubset@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJK@Z",
+   "createmesh.obj:?DrawSubset@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?FindEdge@@YAIPBKK@Z",
+  "members": [
+   "createmesh.obj:?FindEdge@@YAIPAII@Z",
+   "createmesh.obj:?FindEdge@@YAIPBKK@Z"
+  ]
+ },
+ {
+  "survivor": "frame.obj:?FrameUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z",
+  "members": [
+   "ehvecdtr.obj:?ArrayUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z",
+   "frame.obj:?FrameUnwindFilter@@YAHPAU_EXCEPTION_POINTERS@@@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dxbuffer.obj:_IsEqualGUID",
+  "members": [
+   "cd3dxbuffer.obj:_==",
+   "cd3dxbuffer.obj:_IsEqualGUID"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockAttributeBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAPAK@Z",
+  "members": [
+   "createmesh.obj:?LockAttributeBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAPAK@Z",
+   "createmesh.obj:?LockAttributeBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAPAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockVertexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockVertexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockVertexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetAttributeTable@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z",
+  "members": [
+   "createmesh.obj:?GetAttributeTable@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z",
+   "createmesh.obj:?GetAttributeTable@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ConvertPointRepsToAdjacency@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPBKPAK@Z",
+  "members": [
+   "createmesh.obj:?ConvertPointRepsToAdjacency@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPBKPAK@Z",
+   "createmesh.obj:?ConvertPointRepsToAdjacency@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPBKPAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockVertexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockVertexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ConvertAdjacencyToPointReps@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPBKPAK@Z",
+  "members": [
+   "createmesh.obj:?ConvertAdjacencyToPointReps@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJPBKPAK@Z",
+   "createmesh.obj:?ConvertAdjacencyToPointReps@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJPBKPAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?AddRef@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ",
+  "members": [
+   "createmesh.obj:?AddRef@?$GXTri3Mesh@G$00$0PPPP@@@UAGKXZ",
+   "createmesh.obj:?AddRef@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GenerateAdjacency@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJMPAK@Z",
+  "members": [
+   "createmesh.obj:?GenerateAdjacency@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJMPAK@Z",
+   "createmesh.obj:?GenerateAdjacency@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJMPAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetNumBoneInfluences@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKK@Z",
+  "members": [
+   "createmesh.obj:?GetNumBoneInfluences@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGKK@Z",
+   "createmesh.obj:?GetNumBoneInfluences@?$CD3DXSkinMesh@I$0A@$0?0@@UAGKK@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:?D3DXPlaneDotNormal@@YAMPBUD3DXPLANE@@PBUD3DXVECTOR3@@@Z",
+  "members": [
+   "d3dxmath.obj:?D3DXPlaneDotNormal@@YAMPBUD3DXPLANE@@PBUD3DXVECTOR3@@@Z",
+   "d3dxmath.obj:?D3DXVec3Dot@@YAMPBUD3DXVECTOR3@@0@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetOriginalMesh@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?GetOriginalMesh@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?GetOriginalMesh@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "jerror.obj:?output_message@D3DX@@YAXPAUjpeg_common_struct@1@@Z",
+  "members": [
+   "cd3dximage.obj:?d3dx_jpeg_output_message@@YAXPAUjpeg_common_struct@D3DX@@@Z",
+   "jerror.obj:?output_message@D3DX@@YAXPAUjpeg_common_struct@1@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockVB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z",
+  "members": [
+   "createmesh.obj:?LockVB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z",
+   "createmesh.obj:?LockVB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockIB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z",
+  "members": [
+   "createmesh.obj:?LockIB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z",
+   "createmesh.obj:?LockIB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CcwFaceCorner@?$GXTri3Mesh@G$00$0PPPP@@@AAE?AUSFaceCorner@@AAU2@@Z",
+  "members": [
+   "createmesh.obj:?CcwFaceCorner@?$GXTri3Mesh@G$00$0PPPP@@@AAE?AUSFaceCorner@@AAU2@@Z",
+   "createmesh.obj:?CcwFaceCorner@?$GXTri3Mesh@I$0A@$0?0@@AAE?AUSFaceCorner@@AAU2@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ClwFaceCorner@?$GXTri3Mesh@G$00$0PPPP@@@AAE?AUSFaceCorner@@AAU2@@Z",
+  "members": [
+   "createmesh.obj:?ClwFaceCorner@?$GXTri3Mesh@G$00$0PPPP@@@AAE?AUSFaceCorner@@AAU2@@Z",
+   "createmesh.obj:?ClwFaceCorner@?$GXTri3Mesh@I$0A@$0?0@@AAE?AUSFaceCorner@@AAU2@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:??0D3DXPLANE@@QAE@MMMM@Z",
+  "members": [
+   "cd3dxblt.obj:??0D3DXCOLOR@@QAE@MMMM@Z",
+   "d3dxmath.obj:??0D3DXPLANE@@QAE@MMMM@Z",
+   "d3dxmath.obj:??0D3DXQUATERNION@@QAE@MMMM@Z",
+   "d3dxmath.obj:??0D3DXVECTOR4@@QAE@MMMM@Z"
+  ]
+ },
+ {
+  "survivor": "_bio_wr_f",
+  "members": [
+   "_bio_wr_f",
+   "_bio_wr_i"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockVertexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockIndexBuffer@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockIndexBuffer@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:??GD3DXQUATERNION@@QBE?AU0@XZ",
+  "members": [
+   "d3dxmath.obj:??GD3DXPLANE@@QBE?AU0@XZ",
+   "d3dxmath.obj:??GD3DXQUATERNION@@QBE?AU0@XZ"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:?D3DXPlaneDot@@YAMPBUD3DXPLANE@@PBUD3DXVECTOR4@@@Z",
+  "members": [
+   "d3dxmath.obj:?D3DXPlaneDot@@YAMPBUD3DXPLANE@@PBUD3DXVECTOR4@@@Z",
+   "d3dxmath.obj:?D3DXQuaternionDot@@YAMPBUD3DXQUATERNION@@0@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dxsprite.obj:?GetDevice@CD3DXSprite@@UAGJPAPAUIDirect3DDevice8@@@Z",
+  "members": [
+   "cd3dxrendertoenvmap.obj:?GetDevice@CD3DXRenderToEnvMap@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "cd3dxrendertosurface.obj:?GetDevice@CD3DXRenderToSurface@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "cd3dxsprite.obj:?GetDevice@CD3DXSprite@@UAGJPAPAUIDirect3DDevice8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetVertexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z",
+   "createmesh.obj:?GetVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockIndexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPAPAE@Z",
+  "members": [
+   "createmesh.obj:?LockIndexBuffer@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPAPAE@Z",
+   "createmesh.obj:?LockIndexBuffer@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPAPAE@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+  "members": [
+   "createmesh.obj:?GetIndexBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z",
+   "createmesh.obj:?GetIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetVertexAttributeWeights@?$GXSimplifyMesh@I$0A@$0?0@@UAGJPAU_D3DXATTRIBUTEWEIGHTS@@@Z",
+  "members": [
+   "createmesh.obj:?GetVertexAttributeWeights@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJPAU_D3DXATTRIBUTEWEIGHTS@@@Z",
+   "createmesh.obj:?GetVertexAttributeWeights@?$GXSimplifyMesh@I$0A@$0?0@@UAGJPAU_D3DXATTRIBUTEWEIGHTS@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetDevice@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+  "members": [
+   "createmesh.obj:?GetDevice@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAPAUIDirect3DDevice8@@@Z",
+   "createmesh.obj:?GetDevice@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DDevice8@@@Z"
+  ]
+ },
+ {
+  "survivor": "a_map.obj:_strncnt",
+  "members": [
+   "a_cmp.obj:_strncnt",
+   "a_map.obj:_strncnt"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:??GD3DXCOLOR@@QBE?AU0@ABU0@@Z",
+  "members": [
+   "cd3dxcodec.obj:??GD3DXCOLOR@@QBE?AU0@ABU0@@Z",
+   "d3dxmath.obj:??GD3DXQUATERNION@@QBE?AU0@ABU0@@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dxblt.obj:??DD3DXCOLOR@@QBE?AU0@M@Z",
+  "members": [
+   "cd3dxblt.obj:??DD3DXCOLOR@@QBE?AU0@M@Z",
+   "d3dxmath.obj:??DD3DXQUATERNION@@QBE?AU0@M@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:??HD3DXQUATERNION@@QBE?AU0@ABU0@@Z",
+  "members": [
+   "cd3dxblt.obj:??HD3DXCOLOR@@QBE?AU0@ABU0@@Z",
+   "d3dxmath.obj:??HD3DXQUATERNION@@QBE?AU0@ABU0@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:??KD3DXVECTOR4@@QBE?AU0@M@Z",
+  "members": [
+   "d3dxmath.obj:??KD3DXQUATERNION@@QBE?AU0@M@Z",
+   "d3dxmath.obj:??KD3DXVECTOR4@@QBE?AU0@M@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:?D3DXQuaternionLengthSq@@YAMPBUD3DXQUATERNION@@@Z",
+  "members": [
+   "d3dxmath.obj:?D3DXQuaternionLengthSq@@YAMPBUD3DXQUATERNION@@@Z",
+   "d3dxmath.obj:?D3DXVec4LengthSq@@YAMPBUD3DXVECTOR4@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?LockAttributeBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAK@Z",
+  "members": [
+   "createmesh.obj:?LockAttributeBuffer@?$GXTri3Mesh@G$00$0PPPP@@@UAGJKPAPAK@Z",
+   "createmesh.obj:?LockAttributeBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAK@Z"
+  ]
+ },
+ {
+  "survivor": "_gm_SumListAmounts",
+  "members": [
+   "_gm_SumListAmounts",
+   "_gm_SumListMoney"
+  ]
+ },
+ {
+  "survivor": "cd3dxstack.obj:?Pop@CD3DXSzStack@@QAEJPAPAD@Z",
+  "members": [
+   "cd3dxstack.obj:?Pop@CD3DXDwStack@@QAEJPAK@Z",
+   "cd3dxstack.obj:?Pop@CD3DXSzStack@@QAEJPAPAD@Z"
+  ]
+ },
+ {
+  "survivor": "initnum.obj:_fix_grouping",
+  "members": [
+   "initmon.obj:_fix_grouping",
+   "initnum.obj:_fix_grouping"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetVertexWeights@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJPAM@Z",
+  "members": [
+   "createmesh.obj:?GetVertexWeights@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJPAM@Z",
+   "createmesh.obj:?GetVertexWeights@?$GXSimplifyMesh@I$0A@$0?0@@UAGJPAM@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ClonePMesh@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXPMesh@@@Z",
+  "members": [
+   "createmesh.obj:?ClonePMesh@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXPMesh@@@Z",
+   "createmesh.obj:?ClonePMesh@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXPMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CloneMesh@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?CloneMesh@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?CloneMesh@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CloneMesh@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?CloneMesh@?$GXTri3Mesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?CloneMesh@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?Init@?$CSimplificationHeap@I@@QAEJI@Z",
+  "members": [
+   "createmesh.obj:?Init@?$CSimplificationHeap@G@@QAEJI@Z",
+   "createmesh.obj:?Init@?$CSimplificationHeap@I@@QAEJI@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ClonePMesh@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAKPAPAUID3DXPMesh@@@Z",
+  "members": [
+   "createmesh.obj:?ClonePMesh@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAKPAPAUID3DXPMesh@@@Z",
+   "createmesh.obj:?ClonePMesh@?$GXSimplifyMesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAKPAPAUID3DXPMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetAttributeTable@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z",
+  "members": [
+   "createmesh.obj:?GetAttributeTable@?$GXTri3Mesh@G$00$0PPPP@@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z",
+   "createmesh.obj:?GetAttributeTable@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAU_D3DXATTRIBUTERANGE@@PAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CloneMesh@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAK2PAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?CloneMesh@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJKPBKPAUIDirect3DDevice8@@PAK2PAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?CloneMesh@?$GXSimplifyMesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAK2PAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?RemapVSplitRecords@?$GXSimplifyMesh@I$0A@$0?0@@AAEJPAI@Z",
+  "members": [
+   "createmesh.obj:?RemapVSplitRecords@?$GXSimplifyMesh@G$00$0PPPP@@@AAEJPAI@Z",
+   "createmesh.obj:?RemapVSplitRecords@?$GXSimplifyMesh@I$0A@$0?0@@AAEJPAI@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?QueryInterface@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJABU_GUID@@PAPAX@Z",
+  "members": [
+   "createmesh.obj:?QueryInterface@?$GXSimplifyMesh@G$00$0PPPP@@@UAGJABU_GUID@@PAPAX@Z",
+   "createmesh.obj:?QueryInterface@?$GXSimplifyMesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?QueryInterface@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z",
+  "members": [
+   "createmesh.obj:?QueryInterface@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJABU_GUID@@PAPAX@Z",
+   "createmesh.obj:?QueryInterface@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?QueryInterface@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z",
+  "members": [
+   "createmesh.obj:?QueryInterface@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJABU_GUID@@PAPAX@Z",
+   "createmesh.obj:?QueryInterface@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?BValidAttributeGroups@?$GXTri3Mesh@G$00$0PPPP@@@AAE_NPAV?$GXTri3Face@G@@@Z",
+  "members": [
+   "createmesh.obj:?BValidAttributeGroups@?$GXTri3Mesh@G$00$0PPPP@@@AAE_NPAV?$GXTri3Face@G@@@Z",
+   "createmesh.obj:?BValidAttributeGroups@?$GXTri3Mesh@I$0A@$0?0@@AAE_NPAV?$GXTri3Face@I@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?Optimize@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPAK0PAPAUID3DXBuffer@@PAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?Optimize@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKPAK0PAPAUID3DXBuffer@@PAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?Optimize@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKPAK0PAPAUID3DXBuffer@@PAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetBoneInfluence@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAKPAM@Z",
+  "members": [
+   "createmesh.obj:?GetBoneInfluence@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKPAKPAM@Z",
+   "createmesh.obj:?GetBoneInfluence@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKPAKPAM@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?QueryInterface@?$GXTri3Mesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z",
+  "members": [
+   "createmesh.obj:?QueryInterface@?$GXTri3Mesh@G$00$0PPPP@@@UAGJABU_GUID@@PAPAX@Z",
+   "createmesh.obj:?QueryInterface@?$GXTri3Mesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:?Decode@CD3DXCodec_D16_LOCKABLE@@UAEXIIPAUD3DXCOLOR@@@Z",
+  "members": [
+   "cd3dxcodec.obj:?Decode@CD3DXCodec_D16_LOCKABLE@@UAEXIIPAUD3DXCOLOR@@@Z",
+   "cd3dxcodec.obj:?Decode@CD3DXCodec_D3DX_L16@@UAEXIIPAUD3DXCOLOR@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CloneMeshFVF@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?CloneMeshFVF@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z",
+   "createmesh.obj:?CloneMeshFVF@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?ResizeDynamicArray@@YAHPAPAIIIPAI@Z",
+  "members": [
+   "createmesh.obj:?ResizeDynamicArray@@YAHPAPAIIIPAI@Z",
+   "createmesh.obj:?ResizeDynamicArray@@YAHPAPAKIIPAI@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?GetMaxVertexInfluences@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAK@Z",
+  "members": [
+   "createmesh.obj:?GetMaxVertexInfluences@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPAK@Z",
+   "createmesh.obj:?GetMaxVertexInfluences@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPAK@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?AddToDynamicArray@@YAHPAPAIABIPAI2@Z",
+  "members": [
+   "createmesh.obj:?AddToDynamicArray@@YAHPAPAIABIPAI2@Z",
+   "createmesh.obj:?AddToDynamicArray@@YAHPAPAKABKPAI2@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXVec2Normalize@@YGPAUD3DXVECTOR2@@PAU1@PBU1@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec2Normalize@@YGPAUD3DXVECTOR2@@PAU1@PBU1@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec2Normalize@@YGPAUD3DXVECTOR2@@PAU1@PBU1@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXVec4Cross@@YGPAUD3DXVECTOR4@@PAU1@PBU1@11@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec4Cross@@YGPAUD3DXVECTOR4@@PAU1@PBU1@11@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec4Cross@@YGPAUD3DXVECTOR4@@PAU1@PBU1@11@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmath.obj:?c_D3DXVec4Normalize@@YGPAUD3DXVECTOR4@@PAU1@PBU1@@Z",
+  "members": [
+   "d3dxmath.obj:?c_D3DXQuaternionNormalize@@YGPAUD3DXQUATERNION@@PAU1@PBU1@@Z",
+   "d3dxmath.obj:?c_D3DXVec4Normalize@@YGPAUD3DXVECTOR4@@PAU1@PBU1@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse2.obj:?sse2_D3DXVec3Transform@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec3Transform@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec3Transform@@YGPAUD3DXVECTOR4@@PAU1@PBUD3DXVECTOR3@@PBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXVec4Transform@@YGPAUD3DXVECTOR4@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec4Transform@@YGPAUD3DXVECTOR4@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec4Transform@@YGPAUD3DXVECTOR4@@PAU1@PBU1@PBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse2.obj:?sse2_D3DXVec3TransformNormal@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec3TransformNormal@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec3TransformNormal@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?SetBoneInfluence@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKKPBKPBM@Z",
+  "members": [
+   "createmesh.obj:?SetBoneInfluence@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJKKPBKPBM@Z",
+   "createmesh.obj:?SetBoneInfluence@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJKKPBKPBM@Z"
+  ]
+ },
+ {
+  "survivor": "cd3dxcodec.obj:?Encode@CD3DXCodec_D16_LOCKABLE@@UAEXIIPAUD3DXCOLOR@@@Z",
+  "members": [
+   "cd3dxcodec.obj:?Encode@CD3DXCodec_D16_LOCKABLE@@UAEXIIPAUD3DXCOLOR@@@Z",
+   "cd3dxcodec.obj:?Encode@CD3DXCodec_D3DX_L16@@UAEXIIPAUD3DXCOLOR@@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXMatrixDeterminant@@YGMPBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXMatrixDeterminant@@YGMPBUD3DXMATRIX@@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXMatrixDeterminant@@YGMPBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXVec3Normalize@@YGPAUD3DXVECTOR3@@PAU1@PBU1@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec3Normalize@@YGPAUD3DXVECTOR3@@PAU1@PBU1@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec3Normalize@@YGPAUD3DXVECTOR3@@PAU1@PBU1@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse2.obj:?sse2_D3DXPlaneNormalize@@YGPAUD3DXPLANE@@PAU1@PBU1@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXPlaneNormalize@@YGPAUD3DXPLANE@@PAU1@PBU1@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXPlaneNormalize@@YGPAUD3DXPLANE@@PAU1@PBU1@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?TrimByVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKKPAK0@Z",
+  "members": [
+   "createmesh.obj:?TrimByVertices@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKKPAK0@Z",
+   "createmesh.obj:?TrimByVertices@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKKPAK0@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?TrimByFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKKPAK0@Z",
+  "members": [
+   "createmesh.obj:?TrimByFaces@?$GXHalfEdgePMesh@G$00$0PPPP@@@UAGJKKPAK0@Z",
+   "createmesh.obj:?TrimByFaces@?$GXHalfEdgePMesh@I$0A@$0?0@@UAGJKKPAK0@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXVec3TransformCoord@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXVec3TransformCoord@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXVec3TransformCoord@@YGPAUD3DXVECTOR3@@PAU1@PBU1@PBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxquatsse2.obj:?sse2_D3DXQuaternionRotationMatrix@@YGPAUD3DXQUATERNION@@PAU1@PBUD3DXMATRIX@@@Z",
+  "members": [
+   "d3dxquatsse.obj:?sse_D3DXQuaternionRotationMatrix@@YGPAUD3DXQUATERNION@@PAU1@PBUD3DXMATRIX@@@Z",
+   "d3dxquatsse2.obj:?sse2_D3DXQuaternionRotationMatrix@@YGPAUD3DXQUATERNION@@PAU1@PBUD3DXMATRIX@@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CreateEmptyMesh@?$GXSimplifyMesh@I$0A@$0?0@@AAEJXZ",
+  "members": [
+   "createmesh.obj:?CreateEmptyMesh@?$GXSimplifyMesh@G$00$0PPPP@@@AAEJXZ",
+   "createmesh.obj:?CreateEmptyMesh@?$GXSimplifyMesh@I$0A@$0?0@@AAEJXZ"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXMatrixMultiply@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXMatrixMultiply@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXMatrixMultiply@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse.obj:?sse_D3DXMatrixMultiplyTranspose@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXMatrixMultiplyTranspose@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXMatrixMultiplyTranspose@@YGPAUD3DXMATRIX@@PAU1@PBU1@1@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?CalcVertexSkinData@?$CD3DXSkinMesh@I$0A@$0?0@@QAEJXZ",
+  "members": [
+   "createmesh.obj:?CalcVertexSkinData@?$CD3DXSkinMesh@G$00$0PPPP@@@QAEJXZ",
+   "createmesh.obj:?CalcVertexSkinData@?$CD3DXSkinMesh@I$0A@$0?0@@QAEJXZ"
+  ]
+ },
+ {
+  "survivor": "d3dxmathsse2.obj:?sse2_D3DXMatrixInverse@@YGPAUD3DXMATRIX@@PAU1@PAMPBU1@@Z",
+  "members": [
+   "d3dxmathsse.obj:?sse_D3DXMatrixInverse@@YGPAUD3DXMATRIX@@PAU1@PAMPBU1@@Z",
+   "d3dxmathsse2.obj:?sse2_D3DXMatrixInverse@@YGPAUD3DXMATRIX@@PAU1@PAMPBU1@@Z"
+  ]
+ },
+ {
+  "survivor": "createmesh.obj:?UpdateSkinnedMesh@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPBUD3DXMATRIX@@0PAUID3DXMesh@@@Z",
+  "members": [
+   "createmesh.obj:?UpdateSkinnedMesh@?$CD3DXSkinMesh@G$00$0PPPP@@@UAGJPBUD3DXMATRIX@@0PAUID3DXMesh@@@Z",
+   "createmesh.obj:?UpdateSkinnedMesh@?$CD3DXSkinMesh@I$0A@$0?0@@UAGJPBUD3DXMATRIX@@0PAUID3DXMesh@@@Z"
+  ]
+ }
+]

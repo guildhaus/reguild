@@ -143,7 +143,9 @@ void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
     mesh = obj->material;
     if (surf != &mesh->surf[3]) {
       mesh->nsurf++;
+#ifndef DCP_TARGET_tl /* the TL's D3OBJECT has no meshMode (include/d3.h) */
       obj->meshMode = 4;
+#endif
       if (!obj->info) {
         obj->info = d3_SelectSurf(obj);
         if (!obj->info) {

@@ -100,7 +100,11 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
       bio_wr_c(f, obj->stateFlags >> 4 & 1);
       bio_wr_c(f, obj->stateFlags >> 5 & 1);
       bio_wr_c(f, obj->stateFlags >> 6 & 1);
+#ifndef DCP_TARGET_tl
       bio_wr_i(f, obj->meshMode);
+#else
+      bio_wr_i(f, 0); /* ours: the TL's D3OBJECT has no meshMode (include/d3.h); d3_WriteObject is not matched */
+#endif
       if (obj->material) {
         bio_wr_i(f, obj->material->nsurf);
         if (obj->material->nsurf > 0) {

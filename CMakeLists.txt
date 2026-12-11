@@ -173,9 +173,13 @@ target_link_libraries(server PRIVATE
 set(TL_SHA256 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0)
 set(TL_UNITS ${EXE_UNITS})
 list(TRANSFORM TL_UNITS REPLACE "^src/dd_vesa\\.c$" "src/tl/d8_vesa.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_engine\\.c$" "src/tl/d3_engine.c")
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
-# objects the TL lacks (notes/build-reasons.md, Target tl, units)
+# objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)
+# surf and shp_asm, DirectDraw surface scaling and the 8-bit software shape blitters, have no code, data or caller in
+# the TL: the other two objects the TL lacks (notes/build-reasons.md, Target tl, units)
+list(REMOVE_ITEM TL_UNITS src/surf.c src/shp_asm.c)
 
 # the compiler launcher of the TL: the DirectX 8.1 SDK's headers (d3d8.h, d3dx8.h, dinput.h 8) before the exe's
 set(tl_launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}"

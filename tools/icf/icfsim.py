@@ -165,7 +165,17 @@ def build_array(linkdir=LINKDIR):
                     c['obj'] = os.path.basename(cur) + '(' + mem + ')'
                     c['game'] = False
                     A.append(c)
-    return A
+    # LINK keeps the first definition of a COMDAT symbol and discards the later ones before /OPT:ICF (C++ members:
+    # the TL's d3dx8.lib defines inline functions in many members; the exe and the server have no duplicates)
+    seen = set()
+    out = []
+    for c in A:
+        if not c['static'] and c['name'] != '?':
+            if c['name'] in seen:
+                continue
+            seen.add(c['name'])
+        out.append(c)
+    return out
 
 
 def vc6_qsort_perm(keys):

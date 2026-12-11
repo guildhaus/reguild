@@ -170,6 +170,10 @@ struct D3OBJECT {
   D3LIGHTINFO *light; /* 0x1e8, the light record of the object types >= 5 */
   struct D3MESH *
       material; /* 0x1ec, the mesh: its surfaces (levels of detail) and their animations */
+#ifdef DCP_TARGET_tl
+  void *tl1f0; /* tl: 0x1f0, a field the TL inserts here (every later field is 4 bytes further in the TL: next
+                  tl:0x1f4 in d3_NextGroup tl:0x430ae0, state tl:0x214, owner tl:0x204); its use is open */
+#endif
   D3OBJECT *next;   /* 0x1f0, sibling list */
   D3OBJECT *prev;   /* 0x1f4 */
   D3OBJECT *parent; /* 0x1f8, set with d3_SetParent */
@@ -232,10 +236,13 @@ struct D3OBJECT {
     } stateBits;
   };
   unsigned char flags; /* 0x213 */
+#ifndef DCP_TARGET_tl
   int meshMode; /* 0x214, reasoned guess at the meaning: 0 from d3_InitObject, 3 for the
                    shadow_fake object (d3_Init), 4 once d3io_AttachStock adds a level-of-detail
                    surface, else the scene file's value for the mesh types 1 / 4 (rd_object /
                    d3_WriteObject); no reader in the original's code besides the writer */
+#endif /* the TL has no meshMode: tl:0x218 is type (ch_FindNear, d3_SetLightKey), d3_InitObject tl:0x432d80 clears
+          no field between flags and type */
   int type; /* 0x218, 4 = mesh */
   int type0; /* 0x21c, the object's real type: d3if_Show saves it there while it hides
                 the object as type 1, and the spawn sets it */

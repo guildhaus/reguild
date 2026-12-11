@@ -115,8 +115,8 @@ the server's 37 objects (Rich Utc12_2_C 9044 x37) in link order: each unit at it
 GildeGold_TL.exe, the Direct3D 8 ("TL", transform and lighting) build of the game: sha256
 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0, 2494464 bytes. These reasons were written with
 the target (not carried over from decompanion.toml). The Rich header of our link equals the original's entry for
-entry and in the same order but for the two counts the sources still decide (Import0 1.0 x232 against x224,
-Utc12_C 48.9044 x157 against x154); every library entry below is confirmed by it.
+entry and in the same order but for Import0 1.0 x225 against x224 (units, below); every library entry below is
+confirmed by it.
 
 ### compiler, linker
 
@@ -168,8 +168,7 @@ names a DirectDraw function in code /OPT:REF removed. The TL's own code calls no
 Direct3D 8 throughout; d8_vesa keeps dd_vesa's dd_GuidToString / dd_StringToGuid at 0x418f20 / 0x4190e0). Our link
 without a DirectDraw reference loads Implib700 x4; src/tl/d8_vesa.c's dd_EnumDrivers (unlinked, ours) names
 DirectDrawEnumerateA and makes it x6 (LINK warns LNK4089: DDRAW.dll discarded, as the image has no DDRAW import).
-Import0 is then 225 against the image's 224, Utc12_C 156 against 154: the exe units the TL lacks (open) import one
-function the TL does not. d3d8.lib and dinput8.lib are the DirectX 8.1 SDK's (Implib700 9210; Direct3DCreate8 and
+Import0 is then 225 against the image's 224 (units, below). d3d8.lib and dinput8.lib are the DirectX 8.1 SDK's (Implib700 9210; Direct3DCreate8 and
 DirectInput8Create by name, hint 0 as the image's)
 
 ### link_time
@@ -208,19 +207,36 @@ it. The units that include ddraw.h (DX 6.1) and not d3d8.h compile as in the exe
 
 ### units
 
-Value: the exe's units in the exe's order, src/dd_vesa.c replaced by src/tl/d8_vesa.c
+Value: the exe's units in the exe's order, src/dd_vesa.c replaced by src/tl/d8_vesa.c, without src/dd_color.c,
+src/surf.c and src/shp_asm.c
 
 the game code of the image keeps the exe's unit order (tools/tl/tl_addrs.py: 3506 of the exe's functions placed
 by exact or contextual match lie in the exe's order, bio at 0x401000 .. shot ending 0x5cb2c7, followed directly by
 mss32.lib's code member at 0x5cb2d0 as in the exe), and the .data order with it. dd_vesa is d8_vesa in the TL (the
 image's own name, its strings where dd_vesa's were, its code between d3_snd and qnt). The Rich header counts 154
-game objects against the exe's 157 (mss32lib among them in both): three of the exe's units are not in the TL. Not
-one function of dd_color, surf, d3_d3d, d3_scene, d3_light, d3_shade, d3_mir, tex_alias or shp_asm is found
-unchanged; which three are gone is open (notes/tl-inventory.md). src/tl/d8_vesa.c is the image's d8_vesa
-(tl:0x417fe0..0x419969), followed by stubs, not in the image, for what the exe's other units still name of dd_vesa.
-src/dd_color.c is not a unit of the TL: it is our split of Dd_vesa.c (notes/vc6-data.md), and its dd_RGB, dd_SplitRGB
-and dd_Line are d8_vesa's in the TL (tl:0x419760, 0x419810, 0x419290; dd_Line's message names "d8_vesa.c"), so
-it is one of the three (the Rich header's game objects: ours 156, the image's 154)
+game objects (Utc12_C 48.9044) against the exe's 157 (mss32lib among them in both): three of the exe's units are not
+in the TL, and with these three gone our link's count is the image's:
+- src/dd_color.c is our split of Dd_vesa.c (notes/vc6-data.md), and its dd_RGB, dd_SplitRGB and dd_Line are
+  d8_vesa's in the TL (tl:0x419760, 0x419810, 0x419290; dd_Line's message names "d8_vesa.c");
+- surf (DirectDraw surface scaling and format conversion on DDSURFACEDESC2): in the exe its code follows Dd_vesa.c
+  (0x41ebc0..0x4206d0, before qnt); in the TL d8_vesa ends at tl:0x419969 and qnt_Quantize starts at tl:0x419970.
+  No function of it is found, none is the counterpart of an unplaced TL function, it has no data, and its callers
+  (d3_d3d's texture loader, d3t_CreateSnowMipmaps, ai_Screenshot) are not in the TL either (D3DX8 loads, filters
+  and saves the TL's surfaces: D3DXLoadSurfaceFromSurface, D3DXFilterTexture, D3DXSaveSurfaceToFileA);
+- shp_asm (the inline-assembly 8-bit shape blitters d2_ShpBlit8 / d2_ShpBlit8To16 / d2_ShpDarken16 and their
+  d2_ShpDataOfs): no function found, d2_ShpDataOfs (exe 0x5fef00) gets no vote from the TL's code, and its callers
+  d2_ShpBlit / d2_FillRect and the 16-bit blitters of shp around them are not in the TL (only d2_SetClipRect and
+  shp's data are; the TL draws shapes through Direct3D: the 42 TL functions between shp and ai).
+The other units without an unchanged function are present: d3_d3d and d3_scene (Direct3D 8 render states, viewport
+and texture loading at tl:0x42ffc0..0x430b0c between d3_anim and d3_engine, "d3d:LoadTexture"; d3_BeginScene /
+d3_EndScene / d3_SetBlendState at tl:0x430660 / 0x430770 / 0x4307d0 by their IDirect3DDevice8 BeginScene / EndScene
+calls), d3_mir (its two TL functions at tl:0x4476a0 / 0x447830 between d3_mat and d3_par: clip planes and the
+mirrored draw, D3DXMatrixTranslation; the exe's outline code and its "d3_mir:" tags are gone), d3_vtx (between d3_pose
+and d3s), tex_alias (between ts_texture and adler32). src/tl/d8_vesa.c is the image's d8_vesa
+(tl:0x417fe0..0x419969), followed by stubs, not in the image, for what the exe's other units still name of dd_vesa,
+surf and shp_asm. Import0 is 225 against the image's 224: one of the six imports our objects name and /OPT:REF drops
+(BeginPaint, EndPaint, FillRect, TextOutA in main, gethostname in udp, DirectDrawEnumerateA in d8_vesa) is not named
+by the TL's objects (open, outside the d3 units)
 
 ## Toolchain
 
