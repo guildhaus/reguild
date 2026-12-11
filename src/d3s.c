@@ -1196,6 +1196,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
       v->shadowU = (v->x - x0) * sx;
       v->shadowV = (v->z - z0) * sz;
     }
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf / bpp (include/ts_texture.h); this function's TL form is not placed yet */
     if (!tex->surf && d3_Hardware)
       ts_CacheFetch(tex, 2, d3s_Palette);
     if (tex->surf) {
@@ -1208,6 +1209,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
       if (slot->cache->flag)
         d3d_BuildMipmaps(tex->surf, 0);
     }
+#endif
   }
 }
 /* 0x45c620, updates the shadow of obj cast by light */
@@ -1255,8 +1257,10 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
       f.b[0] = 0x7f;
       f.b[2] |= 2;
       slot->tex = tex_Load("Schatten", f, 0, 0);
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (slot->tex && !slot->tex->surf)
         tex_Reload(slot->tex, 0);
+#endif
     } else {
       size = d3s_TextureSizeVar;
       if (obj->info->mesh && d3s_LodTexSize) {

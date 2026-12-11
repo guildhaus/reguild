@@ -111,6 +111,9 @@ TSTEXTURE *tex_CreateAlias(TSTEXTURE *src, TSFLAGS flags, char group) {
     a->flags = flags;
     a->refs = 1;
     a->src = src;
+#ifdef DCP_TARGET_tl /* tl:0x452190: the TL's slot carries the colour key of the flags (include/ts_texture.h) */
+    a->colorkey = flags.b[1] << 16 | flags.b[1] << 8 | flags.b[1];
+#endif
     a->alias = 1;
     if (src->alias)
       a->mask = src->mask;
@@ -155,7 +158,12 @@ TSTEXTURE *tex_ReleaseAlias(TSTEXTURE *tex, char group) {
    not from the back) gets its own alias when the request names a place, else tex itself */
 
 TSTEXTURE *tex_AliasForFlags(TSTEXTURE *tex, TSFLAGS flags, char group) {
+#ifdef DCP_TARGET_tl /* tl:0x452360: the TL also gives an alias to a request for the back of the table */
+  if (tex->flags.b[0] >= 0xff && !(tex->flags.b[2] & 1) &&
+      (flags.b[0] != 0xff || flags.b[2] & 1))
+#else
   if (tex->flags.b[0] >= 0xff && !(tex->flags.b[2] & 1) && flags.b[0] != 0xff)
+#endif
     return tex_CreateAlias(tex, flags, group);
   return tex;
 }

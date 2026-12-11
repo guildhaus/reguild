@@ -309,7 +309,9 @@ void par_Draw(D3PARTSYS *ps) {
           d3_SortPtr->item = t;
           if (tt) {
             d3_SortPtr->key = (tt - tst_Textures) + 0x8000;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
             tt->stamp = d3_FrameCount;
+#endif
           } else
             d3_SortPtr->key = 0;
           t->clip = &d3_ClipNone;

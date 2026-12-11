@@ -404,11 +404,13 @@ void d3if_PrecacheCB(D3OBJECT *obj) {
   if (info && info->mesh) {
     n = info->mesh->ntex;
     tex = info->texHandles;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no precached (include/ts_texture.h); this function's TL form is not placed yet */
     for (i = 0; i < n; i++)
       if (tex[i] && tex[i]->d3dtex && !tex[i]->precached) {
         d3d_PrecacheTexture(tex[i]->d3dtex);
         tex[i]->precached = 1;
       }
+#endif
   }
 }
 /* 0x447860, precaches the textures of all objects (inside Begin/EndScene) and prerenders the map */
@@ -710,8 +712,13 @@ char d3if_DrawSprite(TSTEXTURE *t, int x, int y, float angle, float sx,
   d3_BeginScene(0, 0, 0);
   D3_ZERO(TurboBuffer, sizeof TurboBuffer);
   /* clang-format off */
+#ifdef DCP_TARGET_tl /* the TL's TSTEXTURE has no surftext (include/ts_texture.h); this function's TL form is not placed yet */
+#line 973
+  D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, (void *)t->d3dtex));
+#else
 #line 973
   D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, t->surftext));
+#endif
   /* clang-format on */
   d3_SetBlendState(t->flags.b[0] < 0xff, t->flags.b[2] & 1,
                    (t->flags.b[2] >> 1) & 1);

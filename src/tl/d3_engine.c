@@ -739,7 +739,9 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
             d3_SortPtr->item = t;
             if (tex) {
               d3_SortPtr->key = (tex - tst_Textures) + base;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
               tex->stamp = d3_FrameCount;
+#endif
             } else
               d3_SortPtr->key = 0;
             t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
@@ -758,8 +760,10 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
               z = (t->v[2]->z);
             d3_FtoI((int *)&d3_SortPtr->key,
                     (d3_flInvFarZ * 16777216.0f) * z * 3.0f);
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
             if (t->tex)
               t->tex->stamp = d3_FrameCount;
+#endif
             t->clip = &d3engine_ClipInfo_tbl[t->flags & 0x3f];
             d3_SortPtr++;
             d3_SortCount_cnt++;
@@ -893,11 +897,13 @@ void d3_DrawSortedD3D(void) {
         D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, oldtext));
         /* clang-format on */
         d3_TexSwitches_val++;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no bpp (include/ts_texture.h); this function's TL form is not placed yet */
         if (cur->nomip)
           d3_TextureBytes_az7 += (cur->bpp * cur->size * cur->size) >> 3;
         else
           d3_TextureBytes_az7 +=
               (int)(cur->bpp * cur->size * cur->size * 0.16666667f);
+#endif
       }
       if (cur) {
         wrap = cur->wrap;

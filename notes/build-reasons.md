@@ -227,6 +227,7 @@ in the TL, and with these three gone our link's count is the image's:
   d2_ShpDataOfs): no function found, d2_ShpDataOfs (exe 0x5fef00) gets no vote from the TL's code, and its callers
   d2_ShpBlit / d2_FillRect and the 16-bit blitters of shp around them are not in the TL (only d2_SetClipRect and
   shp's data are; the TL draws shapes through Direct3D: the 42 TL functions between shp and ai).
+src/ts_texture.c is src/tl/ts_texture.c in the TL (the units' place unchanged, tl:0x450e60..0x452190 between d3_sm and tex_alias): the TL's texture manager keeps one Direct3D 8 texture per slot (TSTEXTURE of 0x70 bytes, tex_Init tl:0x450f90 allocates count * 0x70), has no surface cache, no colour tables and no software loader (none of the exe's ts_InitCache .. ts_CacheFetch, ts_GetHiColTab, ts_LoadSoft is in the image), and tex_Load / tex_Reload / tex_Free / tex_Create are rewritten; most of the unit changed, so a copy (the src/tl/d3_engine.c rule) rather than guards.
 The other units without an unchanged function are present: d3_d3d and d3_scene (Direct3D 8 render states, viewport
 and texture loading at tl:0x42ffc0..0x430b0c between d3_anim and d3_engine, "d3d:LoadTexture"; d3_BeginScene /
 d3_EndScene / d3_SetBlendState at tl:0x430660 / 0x430770 / 0x4307d0 by their IDirect3DDevice8 BeginScene / EndScene

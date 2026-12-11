@@ -289,6 +289,7 @@
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
 0x00413b10 d3t_UpdateRain
+0x004146c0 d3t_FreeSnow
 0x00414700 d3t_SetSnow
 0x00414940 d3t_UpdateSnow
 0x00415150 d3t_EmitterCB
@@ -299,6 +300,7 @@
 0x00415b00 d3t_CreateExplosion
 0x00415d00 d3t_SmokeCB
 0x00415e00 d3t_CreateSmoke
+0x00416010 d3t_EarthCB
 0x004163a0 d3t_CreateEarth
 0x004164d0 d3t_FadeOutSunRays
 0x004164f0 d3t_FadeInSunRays
@@ -647,6 +649,7 @@
 0x00434d90 d3fl_Ramp
 0x00434e00 d3fl_SameType
 0x00437900 d3fl_LightCB
+0x00439030 d3fl_UpdateWater
 0x0043a910 d3fl_FarDist
 0x0043b030 d3if_Delete
 0x0043b050 d3if_Show
@@ -763,6 +766,10 @@
 0x00447cd0 par_Delete
 0x00447f80 par_SetPos
 0x00447fa0 par_SetDir
+0x00448510 par_EmitterCB0
+0x00448d20 par_EmitterCB1
+0x00449630 par_EmitterCB2
+0x00449d10 par_CreateEmitter
 0x00449e10 d3q_FreeNode
 0x00449e70 d3q_AddObject
 0x00449ee0 d3q_MakeChild
@@ -796,8 +803,22 @@
 0x004509e0 d3sm_GetVertex
 0x00450a50 d3_GetHeightAt
 0x00450f00 tex_FindFile
+0x00450f90 tex_Init
 0x00451010 tex_SetPalette
+0x00451030 tex_Free
+0x00451070 tex_Release
+0x004511d0 tex_Exit
+0x00451240 ts_AllocSlot
+0x004512c0 tex_AddRef
+0x00451a60 tex_GetParams
+0x00451ac0 tex_GetFrame
+0x00451b90 tex_Animate
 0x00451ca0 ts_UpdateScroll
+0x00451dd0 ts_SyncAliases
+0x00451f50 tex_ReloadAll
+0x00452190 tex_CreateAlias
+0x004522d0 tex_ReleaseAlias
+0x00452360 tex_AliasForFlags
 0x004523a0 adler32
 0x004524d0 crc32
 0x00452610 deflateInit2_
@@ -5386,6 +5407,7 @@
 0x00625700 d3io_Lod
 0x00625708 d3_AnimDir
 0x00626494 d3_AmbientColor
+0x006265e4 ts_Mips
 0x00627958 inflate_mask
 0x006279d8 z_errmsg
 0x00627b70 d2_ScreenScale
@@ -5796,6 +5818,7 @@
 0x00661ce4 d3sm_Ground
 0x00661d08 d3sm_Last
 0x00661d10 ts_PathBuf
+0x00661e10 ts_ReloadDone
 0x0071b820 d2_Pics
 0x0071b82c d2_ScreenSurf
 0x0071b830 d2_PicBase
@@ -6407,9 +6430,11 @@
 0x00fe58f0 d2_ScreenHVar
 0x00fe58f4 d2_ScreenWidth
 0x00fe58f8 tst_Textures
+0x00fe58fc d3_TexCount
 0x00fe5900 ts_ScrollUTbl
 0x00fe5980 ts_ScrollV
 0x00fe5a00 ts_NextGroup
+0x00fe5a04 ts_TexUsedVar
 0x00fe5a08 ts_LastClock
 0x00fe5a0c tst_Pal
 0x00fe5a80 d3_ParEnd

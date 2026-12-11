@@ -1457,6 +1457,8 @@ void d3t_FreeSnow(D3TSNOW *snow) {
       mem_Free(snow->flakes);
       snow->flakes = 0;
     }
+#ifndef DCP_TARGET_tl /* the TL's d3t_FreeSnow (tl:0x4146c0) frees the flakes and the record only: no "DC_"
+                         texture reset, no texture flush, no tile-map reload (its slot has no filebpp / reserved) */
     tex = tst_Textures;
     for (i = 0; i < d3_TexCount; tex++, i++) {
       if (tex->refs > 0 && strnicmp("DC_", tex->name, 3) == 0 &&
@@ -1474,6 +1476,7 @@ void d3t_FreeSnow(D3TSNOW *snow) {
     }
     if (d3_Terrain)
       d3fl_ReloadTextures(d3_Terrain);
+#endif
     mem_Free(snow);
   }
 }
@@ -1674,8 +1677,13 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   d3_BeginScene(0, 0, 1);
   d3_SetBlendState(1, 1, 0);
   /* clang-format off */
+#ifdef DCP_TARGET_tl /* the TL's TSTEXTURE has no surftext (include/ts_texture.h); this function's TL form is not placed yet */
+#line 2942
+  D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, (void *)Snow->Texture->d3dtex));
+#else
 #line 2942
   D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, Snow->Texture->surftext));
+#endif
   /* clang-format on */
 
   n = 0;
@@ -2266,8 +2274,12 @@ void d3t_CreateSnowMipmaps(void) {
   snow_tex = tex_Load("snow_256_ns", flags, 0, 0);
   lppal = 0;
   if (snow_tex) {
+#ifndef DCP_TARGET_tl /* the TL's texture manager has no tex_SetHiColor (src/tl/ts_texture.c); this function's TL form is
+                         not placed yet */
     tex_SetHiColor(snow_tex, 1);
+#endif
     tex_Reload(snow_tex, 0);
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
     if (snow_tex->surf) {
       D3_ZERO(&snow_ddsd, sizeof(snow_ddsd));
       snow_ddsd.dwSize = sizeof(snow_ddsd);
@@ -2303,6 +2315,7 @@ void d3t_CreateSnowMipmaps(void) {
       tex_Release(snow_tex);
       snow_tex = 0;
     }
+#endif
   }
   if (!snow_tex) {
     snow_ddsd.dwSize = sizeof(snow_ddsd);
@@ -2403,10 +2416,12 @@ void d3t_CreateSnowMipmaps(void) {
   }
 
   if (snow_tex) {
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
     /* clang-format off */
 #line 3894
     D3DCHECK(snow_tex->surf->lpVtbl->Unlock(snow_tex->surf, NULL));
     /* clang-format on */
+#endif
     tex_Release(snow_tex);
   } else {
     mem_Free(snow_ddsd.lpSurface);

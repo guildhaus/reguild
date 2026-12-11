@@ -174,6 +174,8 @@ set(TL_SHA256 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0)
 set(TL_UNITS ${EXE_UNITS})
 list(TRANSFORM TL_UNITS REPLACE "^src/dd_vesa\\.c$" "src/tl/d8_vesa.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_engine\\.c$" "src/tl/d3_engine.c")
+# the TL's texture manager (Direct3D 8, 0x70-byte slots): notes/build-reasons.md, Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/ts_texture\\.c$" "src/tl/ts_texture.c")
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)

@@ -563,8 +563,10 @@ D3FLCACHE *d3fl_Alloc(void) {
   }
   if (best) {
     best->stamp = d3_FrameCount;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no reserved (include/ts_texture.h); this function's TL form is not placed yet */
     if (best->tex)
       best->tex->reserved = 0;
+#endif
   }
   return best;
 }
@@ -627,8 +629,11 @@ TSTEXTURE *d3fl_GetTexture(unsigned char *map, int mapsize, int x, int y,
                          d3fl_DetailScale << d3fl_DetailSizeShift);
       u.i = 0;
       u.f.b[0] = 0xff;
+#ifndef DCP_TARGET_tl /* the TL's texture manager has no tex_CreateHi and its TSTEXTURE no reserved (src/tl/ts_texture.c);
+                         this function's TL form is not placed yet */
       c->tex = tex_CreateHi(names[size], c->t.texsize, u.f, 0, 0, d3fl_Mips);
       c->tex->reserved = 0;
+#endif
     } else
       strcpy(c->tex->name, names[size]);
     c->tex->cache = c;
@@ -2114,7 +2119,9 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
         d3_SortPtr->item = poly;
         if (tex) {
           d3_SortPtr->key = (tex - tst_Textures) + 1;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
           tex->stamp = d3_FrameCount;
+#endif
         } else
           d3_SortPtr->key = 0;
         poly->tex = tex;
@@ -2909,6 +2916,7 @@ void d3fl_Draw(D3FLMAP *map, char water) {
             if (poly->flags & 0x80) {
               if ((tex = poly->tex) && tex->name[0] == '*' &&
                   !(c = tex->cache)->flag) {
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no reserved / surf (include/ts_texture.h); this function's TL form is not placed yet */
                 tex->reserved = 0;
                 if (!tex->surf)
                   tex_Prepare(tex);
@@ -2919,11 +2927,14 @@ void d3fl_Draw(D3FLMAP *map, char water) {
                     d3d_BuildMipmaps(tex->surf, 0);
                   c->flag = 1;
                 }
+#endif
               }
               d3_SortPtr->item = poly;
               if (tex) {
                 d3_SortPtr->key = (tex - tst_Textures) + 1;
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
                 tex->stamp = d3_FrameCount;
+#endif
               } else
                 d3_SortPtr->key = 0;
               poly->clip = clip;
@@ -2994,6 +3005,7 @@ int d3fl_Prerender(D3FLMAP *map) {
               if (tex && tex->name[0] == '*') {
                 c = tex->cache;
                 if (!c->flag) {
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no reserved / surf (include/ts_texture.h); this function's TL form is not placed yet */
                   tex->reserved = 0;
                   if (!tex->surf)
                     tex_Prepare(tex);
@@ -3005,6 +3017,7 @@ int d3fl_Prerender(D3FLMAP *map) {
                     c->flag = 1;
                     count++;
                   }
+#endif
                 }
                 if (!(tex->bits & 0x80)) {
                   d3d_PrecacheTexture(tex->d3dtex);

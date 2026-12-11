@@ -4879,10 +4879,12 @@ void d2_ClearViewTextures(int view) {
       if (t != 0) {
         unsigned int sz = t->size;
 
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
         if (i == 0)
           d2_BlitPartToDD(0, i, sz, sz, v->texSurf, 0, 0, t->surf);
         else
           d2_BlitPartToDD(0, sz, sz, sz, v->texSurf, 0, 0, t->surf);
+#endif
       }
     }
   }
@@ -4909,8 +4911,10 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
     } while (c != 0);
     t1 = tex_Find(tex1);
     if (t1 != 0) {
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       tex_SetHiColor(t1, 1);
       d2_BlitPartFromDD(0, 0, t1->size, t1->size, t1->surf, 0, 0, v->texSurf);
+#endif
     }
   }
   if (tex2 != 0) {
@@ -4923,9 +4927,11 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
     } while (c != 0);
     t2 = tex_Find(tex2);
     if (t2 != 0) {
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       tex_SetHiColor(t2, 1);
       d2_BlitPartFromDD(0, 0, t2->size, v->texSurf->h - t1->size, t2->surf, 0,
                         t1->size, v->texSurf);
+#endif
     }
   }
   d2_BlitPart(0, 0, v->viewSurf->w, v->viewSurf->h, v->texSurf, 0, 0,
@@ -5067,17 +5073,21 @@ void d2_RedrawView(int view) {
       return;
     if (v->tex1[0] != 0) {
       t = tex_Find(v->tex1);
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (t != 0)
         d2_BlitPartToDD(0, 0, t->size, t->size, v->viewSurf, 0, 0, t->surf);
+#endif
     }
     if (v->tex2[0] != 0) {
       TSTEXTURE *t2 = tex_Find(v->tex2);
 
       /* @original reads t->size even when tex1 is empty or not found: t is then
          uninitialized / 0 (the original reloads t's stale stack slot) */
+#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (t2 != 0)
         d2_BlitPartToDD(0, t->size, t2->size, v->viewSurf->h - t->size,
                         v->viewSurf, 0, 0, t2->surf);
+#endif
     }
   }
 }
