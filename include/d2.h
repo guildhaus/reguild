@@ -190,6 +190,13 @@ extern int d2_ClickId;         /* 0xf8a668 */
 #else
 #define D2CLICK_TEXT 0
 #endif
+/* the picture of a caption-only object (d2_WinOpenPic, the caption set after it): the TL's is 2 where the exe's is 0
+   (ai_TechEffectsWindow tl:0x5a5e3d, ai_CityStatsPanel tl:0x5b5d71); the name is ours */
+#ifdef DCP_TARGET_tl
+#define D2PIC_BLANK 2
+#else
+#define D2PIC_BLANK 0
+#endif
 extern D2SEG d2_TextSegs_tbl[];      /* 0xf8abe0 */
 extern char d2_szNamePointerTex[]; /* 0xf8ef00 */
 extern D2VIEW d2_Views_jzo5[0x30];    /* 0xfb1020 */

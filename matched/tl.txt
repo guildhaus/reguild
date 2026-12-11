@@ -4003,6 +4003,7 @@
 0x005afba0 ai_AgendaOfficeList
 0x005afef0 ai_OpenLawBook
 0x005b01a0 ai_LawBookInfoWindow
+0x005b0220 ai_ShowWorkSettingsPage
 0x005b0430 ai_MasterLetterNoticeWindow
 0x005b04c0 ai_MasterLetterKindWindow
 0x005b0540 ai_MasterHireWindow
@@ -4026,6 +4027,7 @@
 0x005b51e0 ai_PlotNoFirstChart
 0x005b5330 ai_PlotNoSecondChart
 0x005b5480 ai_PlotCombinedChart
+0x005b5b40 ai_CityStatsPanel
 0x005b5f30 ai_PlayerComparePanel
 0x005b6280 ai_PrivilegesPanel
 0x005b6800 ai_MedicusHandler

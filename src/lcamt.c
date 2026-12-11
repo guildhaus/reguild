@@ -2895,7 +2895,7 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
   d2_SetForm(win, 2);
   io_PrintText((intptr_t)"$C$A");
   on = set.flags & 1;
-  text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_AKTIV, 0, charId,
+  text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_AKTIV, D2CLICK_TEXT, charId,
                       on + TXT_MN_MEISTERBRIEF_MENU_AKTIV_FREIGABE);
   ctrl = d2_GetWinObj(win, 2, text);
   checks[0] = ctrl;
@@ -2906,19 +2906,19 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
   type = &ai_BTypesPtr[bld->type];
   if (type->kind != 5) {
     on = (set.flags >> 1) & 1;
-    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_PERSONAL, 0, charId,
+    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_PERSONAL, D2CLICK_TEXT, charId,
                         on + (TXT_MN_MEISTERBRIEF_MENU_PERSONAL + 1));
     ctrl = d2_GetWinObj(win, 2, text);
     checks[1] = ctrl;
     d2_SetObjValue(ctrl, on);
     on = (set.flags >> 2) & 1;
-    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_KARREN, 0, charId,
+    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_KARREN, D2CLICK_TEXT, charId,
                         on + (TXT_MN_MEISTERBRIEF_MENU_KARREN + 1));
     ctrl = d2_GetWinObj(win, 2, text);
     checks[2] = ctrl;
     d2_SetObjValue(ctrl, on);
     on = (set.flags >> 3) & 1;
-    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_UPGRADES, 0, charId,
+    text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_UPGRADES, D2CLICK_TEXT, charId,
                         on + (TXT_MN_MEISTERBRIEF_MENU_UPGRADES + 1));
     ctrl = d2_GetWinObj(win, 2, text);
     checks[3] = ctrl;
@@ -5398,7 +5398,7 @@ void ai_CityStatsPanel(void) {
   d2_SetForm(win, 4);
   for (i = 0; i < 5; i++) {
     checked = (ai_StatsChartFlags & (1 << i)) != 0;
-    obj = d2_WinOpenPic(5, i * 30 + 5, 0, d2_LastWindow);
+    obj = d2_WinOpenPic(5, i * 30 + 5, D2PIC_BLANK, d2_LastWindow);
     ids[i] = obj;
     txt_Format(buf, i + TXT_STADTINFOS_REICHTUM_INFOS_CONTROLS);
     d2_CreateWinText(0x19, i * 30 + 4, buf, d2_LastWindow);
