@@ -865,7 +865,6 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
-0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -940,13 +939,22 @@
 0x00462bb0 d2_AddToDrawOrder
 0x00462ea0 d2_SetObjText
 0x004634f0 d2_ReplaceInputText
+0x00463d10 d2_RaiseViewWindows
+0x004647d0 d2_SetViewTextures
+0x00464f30 d2_EnableViewObjects
+0x00465060 d2_CentreViewWindows
 0x00465100 d2_PlaceWindow
 0x00465180 d2_PlaceWindowScaled
+0x00465280 d2_PlaceMainWindow
+0x004652b0 d2_PlaceViewWindows
 0x004653e0 d2_GetObjValue
 0x00465500 d2_EnableObject
+0x00465570 d2_GetWinObj
 0x004655e0 d2_InputStep
 0x00465830 d2_SetObjEnabled
 0x00465930 d2_SetObjMax
+0x00465960 d2_SetForm
+0x004659f0 d2_GetViewWin
 0x00465b20 d2_Plot
 0x00465df0 d2_PlotLine
 0x00466010 d2_ClearPaintbox
@@ -1491,6 +1499,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2802,6 +2811,7 @@
 0x0051c190 sv_ReleaseNamePlates
 0x0051c1c0 sv_RegisterNamePlate
 0x0051c330 sv_SetStatusText
+0x0051c5e0 sv_DisableVisibleWidgets
 0x0051c6b0 sv_OpenWindowFrame
 0x0051c830 sv_CreateScrollButtons
 0x0051c9e0 sv_FitForm
@@ -2858,7 +2868,6 @@
 0x0052b170 main_PlayOutro
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052bf60 he_CreateEventBar
@@ -3491,6 +3500,7 @@
 0x00587c30 ai_TavernContact
 0x00587df0 ai_BreweryContact
 0x00587f40 ai_DrawGoodsCell
+0x00588030 ai_CityInfoWindow
 0x005885a0 ai_MapTableContact
 0x00588750 ai_MarketStandWindow
 0x00588d40 ai_WineCellarContact
@@ -6482,6 +6492,7 @@
 0x00fd2480 cm_iXCellPick
 0x00fd2484 cm_CellZPick
 0x00fd25a0 d2_Inputs_arr
+0x00fdd5a0 d2_Views_jzo5
 0x00fe58e0 d2_rRectDirty
 0x00fe58f0 d2_ScreenHVar
 0x00fe58f4 d2_ScreenWidth

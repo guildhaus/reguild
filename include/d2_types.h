@@ -219,9 +219,24 @@ typedef struct
   D2SURF *
       texSurf; /* 0x1a8, the two view textures stacked on one surface, the surface the shapes
                   were drawn on */
-  char tex1[0x40]; /* 0x1ac */
-  char tex2[0x40]; /* 0x1ec */
+#ifdef DCP_TARGET_tl
+  /* tl:0x1ac / 0x1b0, 0x2bc bytes in all (d2_GetViewWin tl:0x4659f0 steps 0x2bc from tl:0xfdd5a0): the TL
+     keeps a texture surface for each of the two view surfaces; d2_ClearViewTextures tl:0x464840 copies
+     each one's Direct3D texture (D2SURF tl:0x20) into viewSurf / texSurf, d2_FillViewTextures tl:0x4648b0
+     copies the named textures into them (names ours) */
+  D2SURF *viewTex;
+  D2SURF *texTex;
+#endif
+  char tex1[0x40]; /* 0x1ac (tl: 0x1b4) */
+  char tex2[0x40]; /* 0x1ec (tl: 0x1f4) */
+#ifdef DCP_TARGET_tl
+  char pad22c[0x80]; /* tl:0x234 (d2_OpenForm's strcpy, tl:0x4645e4) */
+  /* tl:0x2b4 / 0x2b8, the Direct3D textures of the top and bottom page sv_OpenBook (tl:0x51d6e6 /
+     0x51d749) gives the view (names ours) */
+  struct IDirect3DTexture8 *pageTex[2];
+#else
   char pad22c[0x80];
+#endif
 } D2VIEW;
 
 typedef struct
@@ -353,17 +368,14 @@ typedef struct
   /* tl:0xa8, 0x128 bytes up to style (tl:0x1d0): label tl:0xa8 (d2_SetLabel tl:0x45c500), list tl:0xe8
      (d2_SetList tl:0x45c530); caption / insertedLen / capfont where the exe has them plus 0x10 (tl:0xcc / 0xd0 /
      0x1cc: d2_ReplaceInputText, ai_ConstructionWindow): the TL has a dword more between label and caption
-     (tl:0xc8, no reader found in d2); written as a member of its own (an added field), which also keeps the
-     declaration count of the exe's form: as one longer pad (k = -1) ls_ReadSaveHeader and
-     ai_TutorialInitChapter2 fall (declscan N = 0; N = 1 and 4 hold all) */
+     (tl:0xc8, no reader found in d2), here in the pad */
   union {
     struct {
       char label[0x40];
       char list[0xe8];
     };
     struct {
-      char pad9c[0x20];
-      int unkc8;
+      char pad9c[0x24];
       char caption[0x100];
       int capfont;
     };
