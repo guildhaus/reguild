@@ -3614,6 +3614,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
    flags 0xb, d2_ConvertRgbTo16), ai_MapSz / ai_HMap take the size and ai_MapCellScale the pixels per
    map cell: 7.5, 5.33 for a map narrower than 0x780; the bitmap is freed */
 
+/* Open (tl): the TL's form is not written: it frees the old map picture first (tl:0x59ffd2: the TL-only
+   tl:0x469c50 (picture, 0), unnamed), then makes rt_MapSurface a shape of the whole bitmap (tl:0x5a0038,
+   d2_GrabShape tl:0x46a630 (0, 0, w, h, bmp, 0x100): one dword where ours passes two chars) instead of a 16-bit
+   surface; it waits for the TL's d2 shape functions (shp, the renderer). */
 void ai_LoadTownMap(void) {
   char path[0x104];
   D2SURF *bmp;
@@ -8223,6 +8227,8 @@ void ai_TrainingWindow(AIBLD *bld) {
 }
 /* 0x5bc0f0, the release of the picture 0x6f26ac (32 B): 0x478fc0 frees it, the id is reset */
 
+/* Open (tl): the TL frees the map picture with the TL-only tl:0x469c50 (picture, 0) (tl:0x5a9f3c), not
+   d2_FreeSurface; waits for that function (see ai_LoadTownMap). */
 void ai_FreePicture(void) {
   if (rt_MapSurface != 0)
     d2_FreeSurface(rt_MapSurface);
