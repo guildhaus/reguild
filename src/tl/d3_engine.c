@@ -263,24 +263,21 @@ void d3_ProjectMesh(D3OBJECT *obj) {
    plane lists of the 64 clip codes (d3engine_ClipInfo_tbl).
    */
 
-void d3_SetupFrustum(void) {
+void d3_SetupFrustum(void) { /* tl:0x430e10: no clip code table (the TL clips through the device) */
   D3MATRIX m;
   D3VECTOR rot;
   float a, b, na, nb;
   double ta, tb, s, c;
-  unsigned int i, bits;
-  int n, k;
-  D3CLIPINFO *info;
 
   /* */
   d3_Planes[0].y = 0.0f;
-  d3_Planes[0].w = -2e-6f;
+  d3_Planes[0].w = -1e-7f;
   d3_Planes[1].y = 0.0f;
-  d3_Planes[1].w = 2e-6f;
+  d3_Planes[1].w = 1e-7f;
   d3_Planes[2].x = 0.0f;
-  d3_Planes[2].w = 2e-6f;
+  d3_Planes[2].w = 1e-7f;
   d3_Planes[3].x = 0.0f;
-  d3_Planes[3].w = -2e-6f;
+  d3_Planes[3].w = -1e-7f;
   rot.z = 0.0f;
   d3_FovX_apu7 = a = (float)(ta = atan2(d3_WHalf, d3_ScaleXVal));
   /* @original: the casts stand in parentheses, ((float)c): each keeps its own x87 copy (fld st(0) / fstp
@@ -338,58 +335,6 @@ void d3_SetupFrustum(void) {
   d3_Planes[5].y = 0.0f;
   d3_Planes[5].z = -1.0f;
   d3_Planes[5].w = ((float)-d3_flFarZ);
-  for (i = 0; i < 64; i++) {
-    info = &d3engine_ClipInfo_tbl[i];
-    n = 0;
-    for (bits = i; bits > 0; bits >>= 1)
-      if (bits & 1)
-        n++;
-    info->n = n;
-    info->mirror = 0;
-    k = 0;
-    if (i & 1) {
-      info->plane[k].x = d3_Planes[0].x;
-      info->plane[k].y = d3_Planes[0].y;
-      info->plane[k].z = d3_Planes[0].z;
-      info->plane[k].w = d3_Planes[0].w;
-      k++;
-    }
-    if (i & 2) {
-      info->plane[k].x = d3_Planes[1].x;
-      info->plane[k].y = d3_Planes[1].y;
-      info->plane[k].z = d3_Planes[1].z;
-      info->plane[k].w = d3_Planes[1].w;
-      k++;
-    }
-    if (i & 4) {
-      info->plane[k].x = d3_Planes[2].x;
-      info->plane[k].y = d3_Planes[2].y;
-      info->plane[k].z = d3_Planes[2].z;
-      info->plane[k].w = d3_Planes[2].w;
-      k++;
-    }
-    if (i & 8) {
-      info->plane[k].x = d3_Planes[3].x;
-      info->plane[k].y = d3_Planes[3].y;
-      info->plane[k].z = d3_Planes[3].z;
-      info->plane[k].w = d3_Planes[3].w;
-      k++;
-    }
-    if (i & 0x10) {
-      info->plane[k].x = 0.0f;
-      info->plane[k].y = 0.0f;
-      info->plane[k].z = 1.0f;
-      info->plane[k].w = d3_fZNear;
-      k++;
-    }
-    if (i & 0x20) {
-      info->plane[k].x = 0.0f;
-      info->plane[k].y = 0.0f;
-      info->plane[k].z = -1.0f;
-      info->plane[k].w = d3_Planes[5].w;
-      k++;
-    }
-  }
 }
 /* 0x439650, clips the 8 corners of a box (camera space) against the view frustum; returns the
    combined clip code and the box's z range. */
