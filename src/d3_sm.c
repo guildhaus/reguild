@@ -410,8 +410,10 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
         hs[i] = tri->v[i]->hmHeight;
       }
     }
+#ifndef DCP_TARGET_tl /* the TL's d3sm_Build (tl:0x450350) calls no rasterizer: the TL's d3s has none (src/tl/d3s.c) */
     d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, tri->v[0]->hmFlags,
                        h->entries, radius);
+#endif
   }
   d3_SortCount_cnt = 0;
   d3_SortPtr = d3_SortBuffer;

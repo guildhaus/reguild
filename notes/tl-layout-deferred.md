@@ -21,6 +21,7 @@ function count when a change is judged; differences that come only from these ca
 | D3DX self_destruct / jinit_memory_mgr | 0x5f7bc6 / 0x5f7bf6 | ICF survivor | the call at +0x25 / +0x24 of an empty function: ours reaches _fpclear, the image _matherr+0x3; they flip with the empty functions' survivor |
 | ai_RegisterGraveActions | 0x47f080 | ICF survivor | +0x1c6 / +0x1cd store ch_CreateLowPolyBody: ours stores the surviving copy (0x52ae00) |
 | _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810); byte again since the D3DX matrix change, a draft again since the TL's D2VIEW (ours reaches 0x4ad540) |
+| d3_Shutdown | 0x4323a0 | ICF survivor | +0x1dc `call d3fl_Exit` into the empty group (the image's d3t_InflateObjectTree): ours calls the surviving copy (d8_vesa.c's 0x41a670 since the TL's d3s) |
 | he_ReleaseEvents | 0x52bc00 | ICF survivor | +0x5 / +0x14 / +0x23 calls into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy since the D3DX matrix change (d3_mat.c's three functions left the TL link); byte with the TL's texture manager (925bc33d .. 2f656f09), a draft again since the TL's D2VIEW (the group's survivor moved from sv.c's copy to amr.c's) |
 
 Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
@@ -48,8 +49,9 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 |---|---|---|---|
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcAngriff | 0x46fc10 | the TL's D3FLTILE (include/d3_fl.h: wregions, lodLevel, lod at their TL places, net k = +4) | 5 bytes from +0x89: `mov [esp + 0x2c], edi` after `mov esi, ai_Grid+2` in the image; declscan before D3FLREGION: k = 0 / +1 / +3 keep both fallen, +2 adds ai_CalcMeisterWache |
-| ai_TutorialInitChapter2 | 0x567460 | the same d3d_SetViewport prototype | 6 bytes from +0x5e0: the constants 1 / 0x429 swapped between ecx and eax |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
+| ai_CalcMeisterRaeuber | 0x471370 | the TL's D3MESHSUB (include/d3.h: the shadow slot's colour, vertex and index buffer; two new struct tags, net k = +2) | 5 bytes from +0x29b: `mov [esp + 0x28], edi` after `mov esi, ai_Grid+2` in the image |
+| ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
 
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
@@ -65,6 +67,11 @@ With the TL's D3FLTILE cm_RunTrial and ai_ChangeProfessionWindow are byte again 
 With the TL's d3_Render (src/tl/d3_engine.c, D3SURF's box / pts) d3_AddFLChunk, ls_ReadSaveHeader and he_RunBurglary
 are byte again (rows removed); d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, d3_DeflateScene,
 d3_InflateScene and ai_MsgPayPct1to3Type0c are byte again (ICF, their rows stay); _tr_init fell again (its row).
+With the TL's d3s (src/tl/d3s.c, the exe's d3s.c no longer in the TL link) our link keeps d8_vesa.c's empty
+function (0x41a670) as the empty group's survivor: d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter,
+d3_DeflateScene, d3_InflateScene and d3_Shutdown (its call of d3fl_Exit at +0x1dc, row below) fell; _tr_init and
+ai_TutorialInitChapter2 are byte again (the latter's row removed). ai_CalcMeisterRaeuber and ai_ChangeProfessionWindow
+fell with the D3MESHSUB change (rows above).
 
 ## Callers not reconstructed yet
 
@@ -74,8 +81,9 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
 | d3fl_UpdateWater | 0x439030 | d3fl_DrawWaters tl:0x439930 |
-| d3s_CacheTexture | 0x44bdf0 | the TL's d3s shadow update (tl:0x44ca50, under d3s_UpdateShadows tl:0x44c610) |
-| ts_CreateSurface | 0x450e60 | tex_Create tl:0x452080 (its TL callers: the TL's d3s) |
 | par_FreeBuffers / par_CreateBuffers | 0x447bf0 / 0x447c10 | the TL's device reset tl:0x434120 (d3_engine), called by main_WindowProc tl:0x51fc10 (a draft whose TL form is not written: it calls neither) |
+| d3s_ReleaseTargets / d3s_FreeAll | 0x44c3d0 / 0x44c420 | the same device reset (tl:0x4341db / 0x434185); written in src/tl/d3s.c, dropped by /OPT:REF |
 
 ai_MsgPayPct1to3Type0c fell again with the TL's d3_par (its ICF row: ours reaches f3init.c's empty function).
+With the TL's d3s d3s_CacheBind, d3s_CacheTexture, tex_Create's callee ts_CreateSurface and d3d_BuildMipmaps are placed
+(byte); their rows are removed.

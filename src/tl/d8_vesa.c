@@ -761,8 +761,6 @@ void *d3anim_GetMesh(void *s, float *radius) { return (void *)(d8_StubCalls = 66
 void d3fl_Prepare(void *map) { d8_StubCalls = 67; }                                 /* tl:0x439a10 */
 void d3fl_DrawTiles(void *map) { d8_StubCalls = 68; }                               /* tl:0x439dc0 */
 void d3fl_DrawWaters(void *map, char water) { d8_StubCalls = 69; }                  /* tl:0x439930 */
-void d3s_UpdateShadows(void) { d8_StubCalls = 70; }                                 /* tl:0x44c610 */
-void d3s_DrawShadows(void *camera) { d8_StubCalls = 71; }                           /* tl:0x44e3b0 */
 
 
 

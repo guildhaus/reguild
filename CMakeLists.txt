@@ -191,6 +191,8 @@ list(TRANSFORM TL_UNITS REPLACE "^src/d3_light\\.c$" "src/tl/d3_light.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_mir\\.c$" "src/tl/d3_mir.c")
 # the TL's particles (Direct3D 8 point sprites): notes/build-reasons.md, Target tl, units
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_par\\.c$" "src/tl/d3_par.c")
+# the TL's shadows (Direct3D 8 render to texture): notes/build-reasons.md, Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/d3s\\.c$" "src/tl/d3s.c")
 list(REMOVE_ITEM TL_UNITS src/d3_shade.c)
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)

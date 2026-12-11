@@ -959,10 +959,9 @@ typedef struct
     D3MESHSUB { /* 0x80 bytes (tl: 0x9c), the shadow of one light (d3s.c), 4 per mesh */
   struct TSTEXTURE *tex; /* 0x00 */
 #ifdef DCP_TARGET_tl
-  /* tl: the TL's D3MESHSUB is 0x9c bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x9c and clears tex tl:0x00,
-     light tl:0x08, dir tl:0x1c..0x24; d3s_CacheBind stores cache at tl:0x0c): a dword before light and 0x18 more
-     bytes after dir, where is open (ours: after simple, one gap with its padding) */
-  void *unk04;
+  /* tl: the TL's D3MESHSUB is 0x9c bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x9c): the shadow's colour
+     before light, its vertex and index buffers and counts before simple (the TL's d3s tl:0x44bd50..0x44e5c0) */
+  unsigned long color; /* tl:0x04, the vertex colour of the shadow (d3s_AddShadow tl:0x44cecc) */
 #endif
   D3OBJECT *light;       /* 0x04 */
   struct D3SCENT *cache; /* 0x08, the cached shadow texture (d3s.h) */
@@ -979,11 +978,16 @@ typedef struct
   float y;                /* 0x58, ground height */
   int ix0, ix1, iz0, iz1; /* 0x5c, in map cells */
   int bz0, bx0, bz1, bx1; /* 0x6c, in 8x8 blocks; bz0 -1 = none */
-  unsigned char simple;   /* 0x7c */
 #ifndef DCP_TARGET_tl
+  unsigned char simple;   /* 0x7c */
   char pad7d[0x3];
 #else
-  unsigned char unk81[0x1b];
+  struct IDirect3DVertexBuffer8 *vb; /* tl:0x80, the shadow's quad or terrain patch (d3s_AddShadow tl:0x44cdf0) */
+  struct IDirect3DIndexBuffer8 *ib;  /* tl:0x84 */
+  int maxVerts, maxTris;             /* tl:0x88, what the buffers hold */
+  int ntris, nverts;                 /* tl:0x90, what d3s_DrawObject (tl:0x44e4e0) draws */
+  unsigned char simple;              /* tl:0x98 */
+  char pad99[0x3];
 #endif
 } D3MESHSUB;
 

@@ -1,0 +1,1082 @@
+/* d3s.c (GildeGold_TL.exe) -- the TL's d3s (tl:0x44bcf0..0x44e5c0, between d3_quad and d3_sky): src/d3s.c with the
+   shadows rendered by Direct3D 8. None of the exe's span and triangle rasterizer is in the image: the TL renders an
+   object's D3DX mesh, flattened onto the ground plane by D3DXMatrixShadow, into a cached shadow texture through an
+   ID3DXRenderToSurface per texture size (d3s_RenderSurf), and each shadow slot (D3MESHSUB) keeps its own vertex and
+   index buffer for the quad or terrain patch the texture lies on. The lights come from d3_light's shadow light
+   list (d3l_ShadowLights), the objects from its visible and culled lists. The texture cache, the shadow slots'
+   bookkeeping and the projection of the bounds are the exe's. Names are ours. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+#include <windows.h>
+#include "d8_vesa.h"
+/* d3.h declares it with the exe's parameters */
+#define d3_SetBlendState d3_SetBlendState_exe
+#include "d3.h"
+#undef d3_SetBlendState
+#include "d3_fl.h"
+#include "d3_sm.h"
+/* d3s.h and d3_engine.h declare it with the exe's parameters */
+#define d3_InitShadows d3_InitShadows_exe
+#include "d3s.h"
+#include "d3_engine.h"
+#undef d3_InitShadows
+#include "d3_vec.h"
+#include "mem.h"
+#include "ts_texture.h"
+
+void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
+                      unsigned char twosided);             /* tl:0x4307d0, d3_scene */
+HRESULT d3d_BuildMipmaps(LPDIRECT3DTEXTURE8 tex);          /* tl:0x4304d0, d3_d3d */
+ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius);       /* tl:0x42fe50, d3_anim */
+extern D3OBJECT *d3l_ShadowLights;                         /* tl:0x661a00, d3_light */
+extern D3OBJECT *d3l_Visible;                              /* tl:0x661a0c, d3_light */
+extern D3OBJECT *d3l_Culled;                               /* tl:0xfe7140, d3_light */
+extern D3DMATRIX d3d_Projection;                           /* tl:0xff7b00, d3_d3d */
+extern int d3_DrawnVerts_ari3;                             /* tl:0xff7aac, d3_engine */
+extern char d3d_ZEnabled;                                  /* tl:0x661319, d3_d3d */
+extern unsigned int d3_SortCount_cnt;                      /* tl:0xfe7908, d3_engine */
+
+/* a vertex of a shadow quad or patch (D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1) */
+typedef struct D3SVERTEX {
+  float x, y, z;
+  DWORD color;
+  float u, v;
+} D3SVERTEX;
+#define D3S_FVF (D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1)
+
+unsigned int d3s_CacheCount = 0; /* tl:0x661cc8 */
+unsigned int d3s_CacheAge = 0;   /* tl:0x661ccc */
+int d3s_ShadowMapSize = 0;       /* tl:0x661cd0, d3_InitShadows' last argument; nothing in the image reads it */
+D3SCENT *d3s_Cache = 0;          /* tl:0x661cd4 */
+D3DFORMAT d3s_Format = 0;        /* tl:0x661cd8, the shadow textures' format (d3_InitShadows) */
+char d3s_HasAlpha = 0;           /* tl:0x661cdc, the format has alpha: the shadows are blended by it, else
+                                    multiplied (d3s_DrawShadows) */
+char d3s_RenderTarget = 0;       /* tl:0x661cdd, the format can be a render target (d3s_CacheBind's usage) */
+const float d3s_Dist[2] = {60.0f, 200.0f}; /* tl:0x615ca0, the diagonals above which the texture size doubles */
+
+char d3s_LodTexSize;               /* tl:0xfe5a38, 1: the shadow texture size follows the mesh size */
+unsigned int d3s_MaxTextureSz;     /* tl:0xfe5a3c */
+char d3s_Enabled;                  /* tl:0xfe5a40 */
+unsigned char d3s_ShadowMips;      /* tl:0xfe5a41, mip flag of the cached shadow textures */
+ID3DXRenderToSurface *d3s_RenderSurf[3]; /* tl:0xfe5a50, one per texture size (d3s_TextureSizeVar times 1, 2, 4) */
+unsigned int d3s_TextureSizeVar;   /* tl:0xfe5a5c */
+
+/* tl:0x44bcf0, allocates n shadow texture cache entries */
+
+void d3s_CacheInit(int n, int age) {
+  d3s_CacheCount = n;
+  d3s_CacheAge = age;
+  d3s_Cache = mem_Alloc(n * 0x14, "d3s:Cache");
+}
+/* tl:0x44bd20, frees the shadow texture cache */
+
+void d3s_CacheFree(void) {
+  d3s_CacheAge = 0;
+  d3s_CacheCount = 0;
+  mem_Free(d3s_Cache);
+  d3s_Cache = 0;
+}
+/* tl:0x44bd50, gives the cache entry c to slot, (re)creating its texture (in d3s_Format, a render target where the
+   format allows it) if size or flag differ */
+
+struct TSTEXTURE *d3s_CacheBind(D3SCENT *c, D3MESHSUB *slot, signed char flag,
+                                int size, unsigned int time) {
+  TSFLAGS f;
+
+  c->time = time;
+  slot->cache = c;
+  if (c->size > 0 && c->owner)
+    *c->owner = 0;
+  c->owner = (void **)slot;
+  if (c->size != size || c->flag != flag) {
+    if (c->tex)
+      tex_Release(c->tex);
+    c->size = size;
+    c->flag = flag;
+    memset(&f, 0, sizeof(f));
+    f.b[0] = 0x7f;
+    f.b[2] |= 2;
+    c->tex = tex_Create("*shadow", size, d3s_Format, d3s_RenderTarget ? D3DUSAGE_RENDERTARGET : 0, f, 0, 0,
+                        flag);
+  }
+  return c->tex;
+}
+/* tl:0x44bdf0, a texture of size for slot: a free entry, the oldest of the same kind, or any other of the flag */
+
+struct TSTEXTURE *d3s_CacheTexture(D3MESHSUB *slot, signed char flag, int size,
+                                   unsigned int time, D3SCENT **unused) {
+  D3SCENT *c, *best;
+  unsigned int i, oldest;
+
+  best = 0;
+  oldest = time;
+  for (i = 0, c = d3s_Cache; i < d3s_CacheCount; i++, c++) {
+    if (c->size == size && c->flag == flag && c->time < oldest) {
+      oldest = c->time;
+      best = c;
+    }
+    if (c->size == 0)
+      return d3s_CacheBind(c, slot, flag, size, time);
+  }
+  if (best && time - oldest > d3s_CacheAge)
+    return d3s_CacheBind(best, slot, flag, size, time);
+  best = 0;
+  oldest = time;
+  for (i = 0, c = d3s_Cache; i < d3s_CacheCount; i++, c++) {
+    if (c->size > 0 && c->flag == flag && c->time < oldest) {
+      oldest = c->time;
+      best = c;
+    }
+  }
+  if (best && time - oldest > 1)
+    return d3s_CacheBind(best, slot, flag, size, time);
+  return 0;
+}
+
+void d3s_CreateTargets(void);
+
+/* the first of the formats the adapter offers for a render target texture in the display's format */
+#define D3S_TRYFORMAT(fmt)                                                                                   \
+  if (!d3s_Format && d8_D3D->lpVtbl->CheckDeviceFormat(d8_D3D, d8_D3DCaps.AdapterOrdinal, d8_DevType,      \
+                                                        d8_DisplayMode.Format, D3DUSAGE_RENDERTARGET,       \
+                                                        D3DRTYPE_TEXTURE, fmt) >= 0)                        \
+    d3s_Format = fmt;
+
+/* tl:0x44bf10, sets up the shadow system: the texture sizes, the cache, the texture format (with alpha when alpha
+   asks for it and the adapter has one, else one without, else the display's) and the render-to-surface objects
+   (d3s_CreateTargets) */
+
+void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache, int age, char mips, char alpha,
+                    int mapsize) {
+  if (maxsize >= d8_D3DCaps.MaxTextureWidth)
+    maxsize = d8_D3DCaps.MaxTextureWidth;
+  d3s_MaxTextureSz = maxsize;
+  d3s_TextureSizeVar = size;
+  if (size >= maxsize)
+    d3s_TextureSizeVar = maxsize;
+  d3s_ShadowMapSize = mapsize;
+  d3s_Enabled = 1;
+  d3s_ShadowMips = mips;
+  d3s_LodTexSize = 1;
+  d3s_CacheInit(ncache, age);
+  d3s_Format = 0;
+  if (alpha) {
+    D3S_TRYFORMAT(D3DFMT_A8)
+    D3S_TRYFORMAT(D3DFMT_A1R5G5B5)
+    D3S_TRYFORMAT(D3DFMT_A4R4G4B4)
+    D3S_TRYFORMAT(D3DFMT_A8R3G3B2)
+    D3S_TRYFORMAT(D3DFMT_A8R8G8B8)
+    D3S_TRYFORMAT(D3DFMT_A2B10G10R10)
+  }
+  d3s_HasAlpha = d3s_Format != 0;
+  if (!d3s_Format) {
+    D3S_TRYFORMAT(D3DFMT_R3G3B2)
+    D3S_TRYFORMAT(D3DFMT_R5G6B5)
+    D3S_TRYFORMAT(D3DFMT_X1R5G5B5)
+    D3S_TRYFORMAT(D3DFMT_X4R4G4B4)
+    D3S_TRYFORMAT(D3DFMT_R8G8B8)
+    D3S_TRYFORMAT(D3DFMT_X8R8G8B8)
+    if (!d3s_Format)
+      d3s_Format = d8_DisplayMode.Format;
+  }
+  d3s_RenderTarget = d8_D3D->lpVtbl->CheckDeviceFormat(d8_D3D, d8_D3DCaps.AdapterOrdinal, d8_DevType,
+                                                       d8_DisplayMode.Format, D3DUSAGE_RENDERTARGET,
+                                                       D3DRTYPE_TEXTURE, d3s_Format) >= 0;
+  d3s_CreateTargets();
+}
+/* tl:0x44c2d0, frees the texture of slot and clears the cache entry that owned it, and its buffers */
+
+void d3s_FreeSlot(D3MESHSUB *slot) {
+  D3SCENT *c;
+
+  if (slot->tex) {
+    if (c = slot->cache) {
+      c->owner = 0;
+      c->tex = 0;
+      c->size = 0;
+    }
+    tex_Release(slot->tex);
+    slot->tex = 0;
+    slot->cache = 0;
+  }
+  if (slot->vb) {
+    d8_RefCount = slot->vb->lpVtbl->Release(slot->vb);
+    slot->vb = 0;
+  }
+  if (slot->ib) {
+    d8_RefCount = slot->ib->lpVtbl->Release(slot->ib);
+    slot->ib = 0;
+  }
+  slot->maxTris = 0;
+  slot->maxVerts = 0;
+}
+/* tl:0x44c340, frees the four shadow slots of obj and forgets their lights and directions */
+
+void d3s_FreeShadows(D3OBJECT *obj) {
+  int i;
+
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
+    for (i = 0; i < 4; i++) {
+      if (obj->material->sub[i].tex) {
+        d3s_FreeSlot(&obj->material->sub[i]);
+        obj->material->sub[i].light = 0;
+        obj->material->sub[i].dir.x = 0;
+        obj->material->sub[i].dir.y = 0;
+        obj->material->sub[i].dir.z = 0;
+      }
+    }
+  }
+}
+/* tl:0x44c3d0, releases the render-to-surface objects (before a device reset, tl:0x4341db) */
+
+void d3s_ReleaseTargets(void) {
+  unsigned int size;
+  int i;
+
+  for (i = 0, size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz && i <= 2; i++, size *= 2) {
+    if (d3s_RenderSurf[i]) {
+      d8_RefCount = d3s_RenderSurf[i]->lpVtbl->Release(d3s_RenderSurf[i]);
+      d3s_RenderSurf[i] = 0;
+    }
+  }
+}
+/* tl:0x44c420, frees the shadows of every object of the current scene (before a device reset, tl:0x434185) */
+
+void d3s_FreeAll(void) {
+  d3_ForEachObject2(d3_DefaultScene, 0, 0xc0, (void (*)(D3OBJECT *))d3s_FreeShadows);
+}
+/* tl:0x44c440, creates a render-to-surface object for each texture size from d3s_TextureSizeVar up to
+   d3s_MaxTextureSz (at most three), the others none */
+
+void d3s_CreateTargets(void) {
+  unsigned int size;
+  int i = 0;
+
+  if (d3s_TextureSizeVar > 0 && d3s_MaxTextureSz > 0) {
+    for (size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz; size *= 2, i++) {
+      if (i > 2)
+        return;
+      D3DXCreateRenderToSurface(d8_Device, size, size, d3s_Format, FALSE, D3DFMT_UNKNOWN, &d3s_RenderSurf[i]);
+    }
+  }
+  if (i <= 2)
+    memset(&d3s_RenderSurf[i], 0, (3 - i) * 4);
+}
+/* tl:0x44c4b0, shuts the shadow system down */
+
+void d3_ExitShadows(void) {
+  int i;
+
+  for (i = 0; i <= 2; i++) {
+    if (d3s_RenderSurf[i]) {
+      d8_RefCount = d3s_RenderSurf[i]->lpVtbl->Release(d3s_RenderSurf[i]);
+      d3s_RenderSurf[i] = 0;
+    }
+  }
+  d3s_MaxTextureSz = 0;
+  d3s_TextureSizeVar = 0;
+  d3s_CacheFree();
+  if (d3sm_Shadow) {
+    d3sm_Destroy(d3sm_Shadow);
+    d3sm_Shadow = 0;
+  }
+}
+/* tl:0x44c510, d3_ForEachObject callback: frees the shadows of obj cast by light */
+
+char d3s_FreeLightCB(D3OBJECT *obj, D3OBJECT *light) {
+  int i;
+
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
+    for (i = 0; i < 4; i++) {
+      if (obj->material->sub[i].tex && obj->material->sub[i].light == light) {
+        d3s_FreeSlot(&obj->material->sub[i]);
+        obj->material->sub[i].light = 0;
+        obj->material->sub[i].dir.x = 0;
+        obj->material->sub[i].dir.y = 0;
+        obj->material->sub[i].dir.z = 0;
+      }
+    }
+  }
+  return 1;
+}
+/* tl:0x44c5b0, drops the light direction of every shadow slot of obj, so its shadows are made again */
+
+void d3s_ResetShadows(D3OBJECT *obj) {
+  int i;
+
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
+    for (i = 0; i < 4; i++) {
+      if (obj->material->sub[i].tex) {
+        obj->material->sub[i].dir.x = 0;
+        obj->material->sub[i].dir.y = 0;
+        obj->material->sub[i].dir.z = 0;
+      }
+    }
+  }
+}
+
+void d3s_UpdateObjectAt(D3OBJECT *obj);
+
+/* tl:0x44c610, makes the shadows of the visible and the culled meshes (d3_Render's, before the scene): no
+   blending, no z buffer, no texture; the projection back to the camera's afterwards */
+
+void d3s_UpdateShadows(void) {
+  D3OBJECT *obj;
+
+  d3_SetBlendState(0xff, 0, 0, 0, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
+  d8_Device->lpVtbl->SetTexture(d8_Device, 0, 0);
+  if (d3s_Enabled) {
+    for (obj = d3l_Visible; obj; obj = obj->nextLight)
+      d3s_UpdateObjectAt(obj);
+    for (obj = d3l_Culled; obj; obj = obj->nextLight)
+      d3s_UpdateObjectAt(obj);
+  }
+  d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &d3d_Projection);
+}
+
+float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light);
+char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t, float y);
+
+/* tl:0x44c6b0, makes the shadows of obj: projects its box along each shadow light onto the ground, and updates
+   the shadow of every light whose projected box is on screen */
+
+void d3s_UpdateObjectAt(D3OBJECT *obj) {
+  D3OBJECT *light;
+  D3SURF *info;
+  D3VERTEX *verts, *box;
+  D3VECTOR4
+  d; /* the light's ray through a corner, then the point relative to the camera */
+  D3VECTOR4 lpos, ldir;
+  D3VECTOR4 p; /* the corner projected onto the ground */
+  float y, f;
+  int k;
+
+  obj->D3OF_SHADOWVISIBLE_B &= ~D3OF_SHADOWVISIBLE;
+  if (!(obj->objectFlags & D3OF_SHADOWCASTER) || !obj->material)
+    return;
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, obj->state & D3OF_NOCAMERA ? 0 : d3_pCamera, 0);
+  for (light = d3l_ShadowLights; light; light = light->nextLight) {
+    info = obj->info;
+    if (!info)
+      return;
+    d3_PointToWorld(light, &light->pos, &lpos.v);
+    d3_DirToWorld(light, &d3_ZAxis.v, &ldir.v);
+    y = d3s_GetGround(obj, info, light);
+    verts = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
+    for (k = 8, box = verts; k; k--, box++) {
+      if (light->objectFlags & D3OF_KEEPDIR) {
+        f = -((box->y - y) / ldir.y);
+        p.x = ldir.x * f + box->x;
+        p.y = ldir.y * f + box->y;
+        p.z = ldir.z * f + box->z;
+      } else {
+        d.x = lpos.x - box->x;
+        d.y = lpos.y - box->y;
+        d.z = lpos.z - box->z;
+        f = -((lpos.y - y) / d.y);
+        p.x = d.x * f + lpos.x;
+        p.y = d.y * f + lpos.y;
+        p.z = d.z * f + lpos.z;
+      }
+      d.x = p.x - d3_pCamera->pos.x;
+      d.y = p.y - d3_pCamera->pos.y;
+      d.z = p.z - d3_pCamera->pos.z;
+      box->x = d.x * d3_pCamera->matrix._11 + d.y * d3_pCamera->matrix._21 +
+               d.z * d3_pCamera->matrix._31 + d3_pCamera->matrix._41;
+      box->y = d.x * d3_pCamera->matrix._12 + d.y * d3_pCamera->matrix._22 +
+               d.z * d3_pCamera->matrix._32 + d3_pCamera->matrix._42;
+      box->z = d.x * d3_pCamera->matrix._13 + d.y * d3_pCamera->matrix._23 +
+               d.z * d3_pCamera->matrix._33 + d3_pCamera->matrix._43;
+    }
+    if (!(d3_ClipBox(verts, 0, 0) & 0x40)) {
+      obj->D3OF_SHADOWVISIBLE_B |= D3OF_SHADOWVISIBLE;
+      d3s_Update(obj, light, d3_Terrain, y);
+    }
+  }
+}
+/* tl:0x44c900, height of the ground below obj (a shadow of a parent, or the bottom of its box) */
+
+float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light) {
+  float y;
+  D3VECTOR4 pos;
+  D3OBJECT *p;
+  D3VERTEX *box;
+  int i;
+  char found;
+
+  y = 0.0f;
+  found = 0;
+  d3_PointToWorld(obj, &obj->pos, &pos.v);
+  if (obj->parent) {
+    p = obj->parent;
+    while (p) {
+      if ((p->objectFlags & D3OF_SHADOWCASTER) && p->material) {
+        for (i = 0; i < 4 && !found; i++) {
+          if (p->material->sub[i].tex &&
+              p->material->sub[i].dir.x * p->material->sub[i].dir.x +
+                      p->material->sub[i].dir.y * p->material->sub[i].dir.y +
+                      p->material->sub[i].dir.z * p->material->sub[i].dir.z >
+                  0.0f) {
+            y = p->material->sub[i].y;
+            found = 1;
+          }
+        }
+      }
+      p = p->parent;
+    }
+  }
+  if (!found && obj->material) {
+    if (obj->objectFlags & 0x10) /* tl:0x44c9c6: the exe's fake-shadow test on bit 0x10, the bit d3_ClipObject
+                                    reads as mirrored (include/d3.h); its name here is open */
+      return pos.y - info->mesh->radius + obj->material->groundOffset;
+    box = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
+    y = 1e10f;
+    for (i = 8; i; i--, box++)
+      y = min(y, box->y);
+    y += obj->material->groundOffset;
+  }
+  return y;
+}
+
+void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR *ldir, D3VECTOR *lpos,
+                 D3OBJECT *light, D3MESHSUB *slot, float y);
+char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid);
+
+/* tl:0x44ca50, updates the shadow of obj cast by light on the ground at height y */
+
+char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t, float y) {
+  D3MESHSUB *slot = 0;
+  D3SURF *info, *mesh;
+  D3VECTOR4 ldir, lpos, opos;
+  TSFLAGS f;
+  unsigned int size, n;
+  int i, j, k;
+  float eps, dist;
+  char redo;
+  unsigned char mh;
+
+  if (!d3s_TextureSizeVar || obj->type >= 5 || !(obj->objectFlags & D3OF_SHADOWCASTER) ||
+      !obj->material || !(light->objectFlags & D3OF_SHADOWCASTER) || light->lightParams.y == 0.0)
+    return 0;
+  for (k = 0; k < 4; k++) {
+    if (obj->material->sub[k].tex && obj->material->sub[k].light == light) {
+      slot = &obj->material->sub[k];
+      break;
+    }
+  }
+  if (k == 4) {
+    for (k = 0; k < 4; k++)
+      if (!obj->material->sub[k].tex)
+        goto found;
+    return 0;
+  found:
+    slot = &obj->material->sub[k];
+    slot->light = light;
+    slot->map = 0;
+    slot->size = 0;
+    slot->maxh = 0;
+    slot->bz0 = -1;
+    slot->simple = obj->objectFlags >> D3OF_SIMPLESHADOW_SH & 1;
+    slot->dir.x = 0;
+    slot->dir.y = 0;
+    slot->dir.z = 0;
+    if (slot->simple) {
+      f.all = 0;
+      f.b[0] = 0x7f;
+      f.b[2] |= 2;
+      slot->tex = tex_Load("Schatten", f, 0, 0);
+      if (slot->tex && !slot->tex->d3dtex)
+        tex_Reload(slot->tex);
+    } else {
+      size = d3s_TextureSizeVar;
+      if (obj->info->mesh && d3s_LodTexSize) {
+        dist = obj->info->mesh->diagonal;
+        for (n = 0; n < 2 && !(dist < d3s_Dist[n]); n++)
+          size *= 2;
+        size = min(size, d3s_MaxTextureSz);
+      }
+      slot->tex = d3s_CacheTexture(slot, d3s_ShadowMips, size, d3_FrameCount, &slot->cache);
+    }
+  }
+  if (!slot || !slot->tex || !slot->tex->d3dtex)
+    return 0;
+  if (slot->cache)
+    slot->cache->time = d3_FrameCount;
+  mesh = obj->info;
+  info = mesh;
+  if (obj->material->surf[3].ntris > 0 && obj->material->surf[3].nkeys > 0)
+    mesh = &obj->material->surf[3];
+  d3_PointToWorld(light, &light->pos, &lpos.v);
+  if (light->objectFlags & D3OF_KEEPDIR) {
+    eps = 0.01f;
+    d3_DirToWorld(light, &d3_ZAxis.v, &ldir.v);
+  } else {
+    eps = 1.0f;
+    d3_PointToWorld(obj, &obj->pos, &opos.v);
+    ldir.x = opos.x - lpos.x;
+    ldir.y = opos.y - lpos.y;
+    ldir.z = opos.z - lpos.z;
+  }
+  redo = !d3_VecEqual(&ldir.v, &slot->dir, eps) || info->active ? 1 : 0;
+  if (t) {
+    if (!redo) {
+      j = slot->bz0;
+      if (j == -1 || slot->simple)
+        return 0;
+      mh = 0;
+      for (; j <= slot->bz1; j++)
+        for (i = slot->bx0; i <= slot->bx1; i++)
+          mh = max(mh, t->tiles[j][i].lodLevel);
+      if (!mh || mh == slot->maxh)
+        return 0;
+    }
+  } else if (!redo)
+    return 0;
+  d3s_Project(obj, info, mesh, t, &ldir.v, &lpos.v, light, slot, y);
+  d3s_AddShadow(slot, d3_Terrain);
+  return 0;
+}
+
+int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
+                          int *rect, float *uv, unsigned long color);
+int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
+                    unsigned char *map, float *origin, float *cell, float *uv, unsigned long color);
+
+/* tl:0x44cdf0, fills the buffers of slot with the ground under its shadow texture: the terrain patch (or the shadow
+   map's) under the texture's rectangle, or a plain quad for a simple shadow; the colour is the light's (dimmed by
+   its power where the texture has no alpha). Returns whether there are triangles. */
+
+char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
+  D3OBJECT *light;
+  D3SVERTEX *v = 0;
+  WORD *idx = 0;
+  float u0, v0, du, dv, fw, fh, half, a;
+  float uv[4];
+  int rect[4];
+  int x0, x1, z0, z1, w, h;
+  union {
+    unsigned long d;
+    D3COLOR c;
+  } col;
+
+  if (grid && !slot->maxh && !slot->simple)
+    return 0;
+  light = slot->light;
+  if (!d3s_HasAlpha) {
+    a = light->power * 0.5f * (1.0f / 255.0f);
+    col.c.r = (unsigned char)((255.0f - light->lightColor.x) * a);
+    col.c.g = (unsigned char)((255.0f - light->lightColor.y) * a);
+    col.c.b = (unsigned char)((255.0f - light->lightColor.z) * a);
+    col.c.a = 0xff;
+  } else {
+    col.c.r = (unsigned char)light->lightColor.x;
+    col.c.g = (unsigned char)light->lightColor.y;
+    col.c.b = (unsigned char)light->lightColor.z;
+    col.c.a = (unsigned char)(light->power * 0.5f);
+  }
+  slot->nverts = 0;
+  slot->color = col.d;
+  slot->ntris = 0;
+  if (d3s_Enabled && slot->map && slot->size && !slot->simple) {
+    if (slot->ix0 >= slot->size || slot->ix1 < 0 || slot->iz0 >= slot->size || slot->iz1 < 0 ||
+        slot->ix1 - slot->ix0 <= 0 || slot->iz1 - slot->iz0 <= 0)
+      return 0;
+    x0 = slot->ix0;
+    x1 = slot->ix1;
+    z0 = slot->iz0;
+    z1 = slot->iz1;
+    half = 0.5f / slot->tex->size;
+    u0 = half;
+    v0 = 1.0f - half;
+    fw = (float)(x1 - x0);
+    du = (1.0f - (half + half)) / fw;
+    fh = (float)(z1 - z0);
+    dv = -((1.0f - (half + half)) / fh);
+    if (x0 < 0) {
+      u0 = -x0 / fw;
+      x0 = 0;
+    }
+    if (x1 >= slot->size)
+      x1 = slot->size - 1;
+    if (z0 < 0) {
+      v0 = z0 / fh;
+      z0 = 0;
+    }
+    if (z1 >= slot->size)
+      z1 = slot->size - 1;
+    w = x1 - x0;
+    h = z1 - z0;
+    if (slot->ib && (slot->maxVerts < (h + 1) * (w + 1) || slot->maxTris < h * w * 2)) {
+      d8_RefCount = slot->ib->lpVtbl->Release(slot->ib);
+      slot->ib = 0;
+      d8_RefCount = slot->vb->lpVtbl->Release(slot->vb);
+      slot->vb = 0;
+    }
+    if (!slot->ib) {
+      slot->maxVerts = (h + 1) * (w + 1);
+      slot->maxTris = h * w * 2;
+      d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, slot->maxVerts * sizeof(D3SVERTEX),
+                                            D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3S_FVF, D3DPOOL_DEFAULT,
+                                            &slot->vb);
+      d8_Device->lpVtbl->CreateIndexBuffer(d8_Device, slot->maxTris * 3 * sizeof(WORD),
+                                           D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFMT_INDEX16,
+                                           D3DPOOL_DEFAULT, &slot->ib);
+    }
+    if (slot->ib) {
+      uv[0] = u0;
+      uv[1] = du;
+      uv[2] = v0;
+      uv[3] = dv;
+      rect[0] = x0;
+      rect[1] = x1;
+      rect[2] = z0;
+      rect[3] = z1;
+      slot->nverts = (h + 1) * (w + 1);
+      if (grid)
+        slot->ntris = d3s_TerrainShadowMesh(slot->vb, slot->ib, grid, slot->maxh, rect, uv, col.d);
+      else
+        slot->ntris = d3s_MeshFromMap(slot->vb, slot->ib, rect, slot->size, slot->map, &slot->origin.x,
+                                      &slot->cell.x, uv, col.d);
+    }
+    return slot->ntris > 0;
+  }
+  if (slot->ib && (slot->maxVerts < 4 || slot->maxTris < 2)) {
+    d8_RefCount = slot->ib->lpVtbl->Release(slot->ib);
+    slot->ib = 0;
+    d8_RefCount = slot->vb->lpVtbl->Release(slot->vb);
+    slot->vb = 0;
+  }
+  if (!slot->ib) {
+    slot->maxVerts = 4;
+    slot->maxTris = 2;
+    d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 4 * sizeof(D3SVERTEX), D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC,
+                                          D3S_FVF, D3DPOOL_DEFAULT, &slot->vb);
+    d8_Device->lpVtbl->CreateIndexBuffer(d8_Device, slot->maxTris * 3 * sizeof(WORD),
+                                         D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC, D3DFMT_INDEX16, D3DPOOL_DEFAULT,
+                                         &slot->ib);
+  }
+  slot->nverts = 4;
+  slot->ntris = 2;
+  slot->vb->lpVtbl->Lock(slot->vb, 0, 4 * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
+  slot->ib->lpVtbl->Lock(slot->ib, 0, slot->ntris * 3 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
+  v[0].x = slot->x0;
+  v[0].y = slot->y;
+  v[0].z = slot->z1;
+  v[0].color = col.d;
+  v[0].u = 0;
+  v[0].v = 1.0f;
+  v[1].x = slot->x1;
+  v[1].y = slot->y;
+  v[1].z = slot->z1;
+  v[1].color = col.d;
+  v[1].u = 1.0f;
+  v[1].v = 1.0f;
+  v[2].x = slot->x0;
+  v[2].y = slot->y;
+  v[2].z = slot->z0;
+  v[2].color = col.d;
+  v[2].u = 0;
+  v[2].v = 0;
+  v[3].x = slot->x1;
+  v[3].y = slot->y;
+  v[3].z = slot->z0;
+  v[3].color = col.d;
+  v[3].u = 1.0f;
+  v[3].v = 0;
+  idx[0] = 0;
+  idx[1] = 1;
+  idx[2] = 2;
+  idx[3] = 1;
+  idx[4] = 3;
+  idx[5] = 2;
+  if (v)
+    slot->vb->lpVtbl->Unlock(slot->vb);
+  if (idx)
+    slot->ib->lpVtbl->Unlock(slot->ib);
+  return slot->ntris > 0;
+}
+/* tl:0x44d3d0, the terrain patch under rect (map points, every step-th: the coarsest level of detail of its
+   tiles) as vertices of the terrain's height and an index list; the triangles of a cell split along the diagonal
+   the terrain's division map (divide) gives. Returns the triangles. */
+
+int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
+                          int *rect, float *uv, unsigned long color) {
+  D3SVERTEX *v = 0;
+  WORD *idx = 0;
+  unsigned char *row;
+  float fs, dx, dz, hs, x, y0, z, u, w;
+  int nx, nz, i, k, xi, zi, a, b, ntris = 0;
+
+  nx = (rect[1] - rect[0]) / step;
+  nz = (rect[3] - rect[2]) / step;
+  vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
+  ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
+  if (v && idx) {
+    fs = (float)step;
+    dx = fs * g->scale;
+    hs = g->hscale;
+    dz = fs * g->negScale;
+    uv[1] *= fs;
+    uv[3] *= fs;
+    x = rect[0] * dx + g->orgx;
+    y0 = g->orgy + 0.5f;
+    z = rect[2] * dz + g->orgz;
+    w = uv[2];
+    for (zi = rect[2]; zi <= rect[3]; zi += step) {
+      float xc = x;
+      u = uv[0];
+      for (xi = rect[0]; xi <= rect[1]; xi += step) {
+        v->x = xc;
+        v->y = g->height[g->size * zi + xi] * hs + y0;
+        v->z = z;
+        v->color = color;
+        v->u = u;
+        v->v = w;
+        xc += dx;
+        u += uv[1];
+        v++;
+      }
+      z += dz;
+      w += uv[3];
+    }
+    vb->lpVtbl->Unlock(vb);
+    row = g->divide[step >> 1] + rect[2] / step * g->size / step + rect[0] / step;
+    for (k = 0; k < nz; k++) {
+      for (i = 0; i < nx; i++) {
+        a = k * (nx + 1);
+        b = (k + 1) * (nx + 1);
+        if (row[i] & 0x80) {
+          idx[0] = i + a;
+          idx[1] = i + a + 1;
+          idx[2] = i + b;
+          idx[3] = i + b;
+          idx[4] = i + a + 1;
+          idx[5] = i + b + 1;
+        } else {
+          idx[0] = i + b;
+          idx[1] = i + a;
+          idx[2] = i + b + 1;
+          idx[3] = i + b + 1;
+          idx[4] = i + a;
+          idx[5] = i + a + 1;
+        }
+        ntris += 2;
+        idx += 6;
+      }
+      row += g->size / step;
+    }
+    ib->lpVtbl->Unlock(ib);
+    idx = 0;
+  }
+  if (v)
+    vb->lpVtbl->Unlock(vb);
+  if (idx)
+    ib->lpVtbl->Unlock(ib);
+  return ntris;
+}
+/* tl:0x44d700, the patch of a height map (the shadow map's, d3sm) under rect as vertices and an index list,
+   leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles. */
+
+int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
+                    unsigned char *map, float *origin, float *cell, float *uv, unsigned long color) {
+  D3SVERTEX *v = 0;
+  WORD *idx = 0;
+  float x, y0, z, u, w;
+  int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris = 0;
+
+  nx = rect[1] - rect[0];
+  nz = rect[3] - rect[2];
+  vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
+  ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
+  if (v && idx) {
+    x = rect[0] * cell[0] + origin[0];
+    y0 = (d3d_ZEnabled ? 2.5f : 1.5f) + origin[1];
+    z = rect[2] * cell[2] + origin[2];
+    w = uv[2];
+    for (zi = rect[2]; zi <= rect[3]; zi++) {
+      float xc = x;
+      u = uv[0];
+      for (i = rect[0]; i <= rect[1]; i++) {
+        v->x = xc;
+        v->y = map[zi * stride + i] * cell[1] + y0;
+        v->z = z;
+        v->color = color;
+        v->u = u;
+        v->v = w;
+        xc += cell[0];
+        u += uv[1];
+        v++;
+      }
+      z += cell[2];
+      w += uv[3];
+    }
+    vb->lpVtbl->Unlock(vb);
+    v = 0;
+    lim = (int)(25.0f / cell[1]);
+    for (k = 0; k < nz; k++) {
+      for (i = 0; i < nx; i++) {
+        ha = map[(rect[2] + k) * stride + rect[0] + i];
+        hb = map[(rect[2] + k) * stride + rect[0] + i + 1];
+        hc = map[(rect[2] + k + 1) * stride + rect[0] + i];
+        if (abs(ha - hb) <= lim && abs(ha - hc) <= lim && abs(hb - hc) <= lim) {
+          idx[0] = k * (nx + 1) + i;
+          idx[1] = k * (nx + 1) + i + 1;
+          idx[2] = (k + 1) * (nx + 1) + i;
+          idx += 3;
+          ntris++;
+        }
+        hd = map[(rect[2] + k + 1) * stride + rect[0] + i + 1];
+        if (abs(hd - hb) <= lim && abs(hd - hc) <= lim && abs(hb - hc) <= lim) {
+          idx[0] = k * (nx + 1) + i + 1;
+          idx[1] = (k + 1) * (nx + 1) + i + 1;
+          idx[2] = (k + 1) * (nx + 1) + i;
+          idx += 3;
+          ntris++;
+        }
+      }
+    }
+    ib->lpVtbl->Unlock(ib);
+    idx = 0;
+  }
+  if (v)
+    vb->lpVtbl->Unlock(vb);
+  if (idx)
+    ib->lpVtbl->Unlock(ib);
+  return ntris;
+}
+/* tl:0x44da90, projects the mesh's box along the light onto the ground at height y, fits the shadow's rectangle to
+   the terrain (or the shadow map) and renders the mesh, flattened by D3DXMatrixShadow and seen from above, into the
+   slot's texture */
+
+void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR *ldir, D3VECTOR *lpos,
+                 D3OBJECT *light, D3MESHSUB *slot, float y) {
+  struct TSTEXTURE *tex = slot->tex;
+  D3VECTOR4 pos; /* the object's position, then the light-to-corner vector */
+  D3VERTEX *v;
+  D3DXVECTOR4 lv;
+  D3DXVECTOR3 point, normal;
+  D3DXPLANE plane;
+  D3DXMATRIX ms, mt;
+  D3DVIEWPORT8 vp;
+  IDirect3DSurface8 *surf;
+  ID3DXMesh *dx;
+  float f, x0, x1, z0, z1, fsize;
+  int i, k, size, mh, m, level;
+  unsigned int s;
+  int cx0, cx1, cz0, cz1;
+
+  slot->dir.x = ldir->x;
+  slot->dir.y = ldir->y;
+  slot->dir.z = ldir->z;
+  x0 = z0 = 1e10f;
+  x1 = z1 = -1e10f;
+  if (slot->simple) {
+    d3_PointToWorld(obj, &obj->pos, &pos.v);
+    y += 5.0f;
+    x0 = pos.x - 16.0f;
+    x1 = pos.x + 16.0f;
+    z0 = pos.z - 16.0f;
+    z1 = pos.z + 16.0f;
+  } else {
+    v = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
+    for (k = 8; k; k--, v++) {
+      if (light->objectFlags & D3OF_KEEPDIR) {
+        f = -((v->y - y) / ldir->y);
+        v->x = f * ldir->x + v->x;
+        v->y = f * ldir->y + v->y;
+        v->z = f * ldir->z + v->z;
+      } else {
+        pos.x = lpos->x - v->x;
+        pos.y = lpos->y - v->y;
+        pos.z = lpos->z - v->z;
+        f = -((lpos->y - y) / pos.y);
+        v->x = pos.x * f + lpos->x;
+        v->y = pos.y * f + lpos->y;
+        v->z = f * pos.z + lpos->z;
+      }
+      if (!(z0 < v->z)) z0 = v->z;
+      if (!(z1 > v->z)) z1 = v->z;
+      if (!(x0 < v->x)) x0 = v->x;
+      if (!(x1 > v->x)) x1 = v->x;
+    }
+  }
+  if (fabs(x1) > 16384.0f || fabs(x0) > 16384.0f || fabs(z1) > 16384.0f ||
+      fabs(z0) > 16384.0f || fabs(x1 - x0) > 16384.0f ||
+      fabs(z1 - z0) > 16384.0f)
+    return;
+  slot->bz0 = -1;
+  slot->map = 0;
+  slot->size = 0;
+  if (d3s_Enabled) {
+    if (t && !slot->simple) {
+      slot->ix0 = (int)((x0 - t->orgx) / t->scale);
+      slot->ix1 = (int)((x1 - t->orgx) / t->scale + 1.0);
+      slot->iz0 = (int)((z1 - t->orgz) / t->negScale);
+      slot->iz1 = (int)((z0 - t->orgz) / t->negScale + 1.0);
+      size = t->size;
+      if (slot->ix0 < size && slot->ix1 > 0 && slot->iz0 < size &&
+          slot->iz1 > 0) {
+        mh = 0;
+        cx0 = max(0, slot->ix0);
+        cx1 = min(size - 1, slot->ix1);
+        cz0 = max(0, slot->iz0);
+        cz1 = min(size - 1, slot->iz1);
+        slot->bx0 = cx0 / t->n;
+        slot->bx1 = cx1 / t->n;
+        slot->bz0 = cz0 / t->n;
+        slot->bz1 = cz1 / t->n;
+        for (k = slot->bz0; k <= slot->bz1; k++)
+          for (i = slot->bx0; i <= slot->bx1; i++)
+            mh = max(mh, t->tiles[k][i].lodLevel);
+        slot->maxh = mh;
+        if (mh > 1) {
+          m = ~(mh - 1);
+          slot->ix0 &= m;
+          slot->ix1 = slot->ix1 & mh - 1u ? slot->ix1 + mh & m : slot->ix1;
+          slot->iz0 &= m;
+          slot->iz1 = slot->iz1 & mh - 1u ? slot->iz1 + mh & m : slot->iz1;
+        }
+        slot->map = t->height;
+        slot->size = t->size - 1;
+        slot->cell.x = t->scale;
+        slot->cell.y = t->hscale;
+        slot->cell.z = t->negScale;
+        slot->origin.x = t->orgx;
+        slot->origin.y = t->orgy;
+        slot->origin.z = t->orgz;
+        x0 = slot->ix0 * t->scale + t->orgx;
+        x1 = slot->ix1 * t->scale + t->orgx;
+        z0 = slot->iz0 * t->negScale + t->orgz;
+        z1 = slot->iz1 * t->negScale + t->orgz;
+      }
+    } else if (d3sm_Shadow && !slot->simple) {
+      slot->ix0 = (int)((x0 - d3sm_Shadow->origin.x) / d3sm_Shadow->cell.x);
+      slot->ix1 =
+          (int)((x1 - d3sm_Shadow->origin.x) / d3sm_Shadow->cell.x + 1.0);
+      slot->iz0 = (int)((z1 - d3sm_Shadow->origin.z) / d3sm_Shadow->cell.z);
+      slot->iz1 =
+          (int)((z0 - d3sm_Shadow->origin.z) / d3sm_Shadow->cell.z + 1.0);
+      if (slot->ix0 < d3sm_Shadow->size && slot->ix1 > 0 &&
+          slot->iz0 < d3sm_Shadow->size && slot->iz1 > 0) {
+        slot->map = d3sm_Shadow->data;
+        slot->size = d3sm_Shadow->size;
+        slot->cell.x = d3sm_Shadow->cell.x;
+        slot->cell.y = d3sm_Shadow->cell.y;
+        slot->cell.z = d3sm_Shadow->cell.z;
+        slot->origin.x = d3sm_Shadow->origin.x;
+        slot->origin.y = d3sm_Shadow->origin.y;
+        slot->origin.z = d3sm_Shadow->origin.z;
+        x0 = slot->ix0 * d3sm_Shadow->cell.x + d3sm_Shadow->origin.x;
+        x1 = slot->ix1 * d3sm_Shadow->cell.x + d3sm_Shadow->origin.x;
+        z0 = slot->iz0 * d3sm_Shadow->cell.z + d3sm_Shadow->origin.z;
+        z1 = slot->iz1 * d3sm_Shadow->cell.z + d3sm_Shadow->origin.z;
+      }
+    }
+  }
+  slot->x0 = x0;
+  slot->x1 = x1;
+  slot->z0 = z0;
+  slot->z1 = z1;
+  slot->y = y;
+  if (slot->simple)
+    return;
+  fsize = (float)tex->size;
+  point.x = 0;
+  point.y = y;
+  point.z = 0;
+  normal.x = 0;
+  normal.y = 1.0f;
+  normal.z = 0;
+  D3DXPlaneFromPointNormal(&plane, &point, &normal);
+  if (light->objectFlags & D3OF_KEEPDIR) {
+    lv.x = -ldir->x;
+    lv.y = -ldir->y;
+    lv.z = -ldir->z;
+    lv.w = 0;
+  } else {
+    lv.x = lpos->x;
+    lv.y = lpos->y;
+    lv.z = lpos->z;
+    lv.w = 1.0f;
+  }
+  D3DXMatrixShadow(&ms, &lv, &plane);
+  D3DXMatrixMultiply(&ms, (D3DXMATRIX *)&obj->material->worldMatrix, &ms);
+  D3DXMatrixTranslation(&mt, 0, -y - 1.0f, 0);
+  D3DXMatrixMultiply(&ms, &ms, &mt);
+  D3DXMatrixRotationX(&mt, -1.57079637f);
+  D3DXMatrixMultiply(&ms, &ms, &mt);
+  vp.X = 0;
+  vp.Y = 0;
+  vp.Width = vp.Height = (DWORD)fsize;
+  vp.MinZ = 0;
+  vp.MaxZ = 1.0f;
+  tex->d3dtex->lpVtbl->GetSurfaceLevel(tex->d3dtex, 0, &surf);
+  level = 0;
+  for (s = d3s_TextureSizeVar; s != tex->size; s *= 2)
+    level++;
+  if (d3s_RenderSurf[level]->lpVtbl->BeginScene(d3s_RenderSurf[level], surf, &vp) >= 0) {
+    d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, &ms);
+    D3DXMatrixOrthoOffCenterLH(&mt, x0, x1, z0, z1, 0.5f, 1.5f);
+    d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &mt);
+    d8_Device->lpVtbl->Clear(d8_Device, 0, 0, D3DCLEAR_TARGET, 0, 1.0f, 0);
+    dx = d3anim_GetMesh(mesh, 0);
+    for (i = 0; i < mesh->mesh->ntex; i++)
+      dx->lpVtbl->DrawSubset(dx, i);
+    d3s_RenderSurf[level]->lpVtbl->EndScene(d3s_RenderSurf[level]);
+  }
+  d8_RefCount = surf->lpVtbl->Release(surf);
+  surf = 0;
+  if (slot->cache->flag)
+    d3d_BuildMipmaps(tex->d3dtex);
+}
+void d3s_DrawObject(D3OBJECT *obj);
+
+/* tl:0x44e3b0, draws the shadows of the visible and the culled meshes in camera space (d3_Render's, in the scene):
+   multiplied onto the ground where the shadow textures have no alpha */
+
+void d3s_DrawShadows(D3OBJECT *camera) {
+  D3DXMATRIX m;
+  D3OBJECT *obj;
+
+  D3DXMatrixTranslation(&m, -camera->pos.x, -camera->pos.y, -camera->pos.z);
+  D3DXMatrixMultiply(&m, &m, (D3DXMATRIX *)&camera->matrix);
+  d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, &m);
+  d8_Device->lpVtbl->SetVertexShader(d8_Device, D3S_FVF);
+  d3_SetBlendState(0x7f, 0, 0, 1, 0);
+  if (!d3s_HasAlpha) {
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_SRCBLEND, D3DBLEND_ZERO);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_DESTBLEND, D3DBLEND_INVSRCCOLOR);
+  }
+  for (obj = d3l_Visible; obj; obj = obj->nextLight)
+    if (obj->D3OF_SHADOWVISIBLE_B & D3OF_SHADOWVISIBLE)
+      d3s_DrawObject(obj);
+  for (obj = d3l_Culled; obj; obj = obj->nextLight)
+    if (obj->D3OF_SHADOWVISIBLE_B & D3OF_SHADOWVISIBLE)
+      d3s_DrawObject(obj);
+  if (!d3s_HasAlpha) {
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+  }
+}
+/* tl:0x44e4e0, draws the four shadows of obj from their buffers */
+
+void d3s_DrawObject(D3OBJECT *obj) {
+  D3MESHSUB *slot;
+  int i;
+
+  for (i = 0; i < 4; i++) {
+    slot = &obj->material->sub[i];
+    if (obj->material->sub[i].tex && slot->ntris > 0) {
+      d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, slot->vb, sizeof(D3SVERTEX));
+      d8_Device->lpVtbl->SetIndices(d8_Device, slot->ib, 0);
+      d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)slot->tex->d3dtex);
+      d8_Device->lpVtbl->DrawIndexedPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, slot->nverts, 0, slot->ntris);
+      d3_DrawnVerts_ari3 += slot->nverts;
+      d3_SortCount_cnt += slot->ntris;
+    }
+  }
+}

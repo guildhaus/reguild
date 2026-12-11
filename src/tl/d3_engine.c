@@ -1208,19 +1208,10 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
     }
   }
   d3fl_Init(0x400, 0x40 >> d3engine_CfgInfo.flShift, d3engine_CfgInfo.flArg, d3engine_CfgInfo.flFlag);
-  d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x40, 0x20, 0, 0x40, 0x20);
+  /* the TL's shadows (src/tl/d3s.c): 0x100 cache entries, the texture format with alpha (tl:0x4322c8); no
+     shadow object follows (tl:0x4322df) */
+  d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x100, 0x20, 0, 1, 0x20);
   d3sky_InitColors();
-  d3s_Object = d3_SpawnObject(4, "shadow_fake");
-  d3s_Object->objectFlags |= D3OF_SHADOWFAKE;
-  d3_AddObjectDrawData(d3s_Object);
-  d3s_Object->material->nsurf = 1;
-  d3s_Object->info = &d3s_Object->material->surf[0];
-  d3s_Object->info->mesh = 0;
-  d3s_Object->info->nkeys = (d3s_MaxPolys >> 4) * 25;
-  d3s_Object->info->ntris = d3s_MaxPolys * 2;
-  d3_AllocObjectPolys(d3s_Object->info);
-  d3s_Object->info->nkeys = 0;
-  d3s_Object->info->ntris = 0;
   d3_SetHardwareMode(d3_D3DActive);
   d3_EngineReady = 1;
   d3_SetViewport(d3engine_CfgInfo.viewW, d3engine_CfgInfo.viewH, d3engine_CfgInfo.viewX, d3engine_CfgInfo.viewY,
