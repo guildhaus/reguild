@@ -85,7 +85,9 @@ set(EXE_UNITS
 list(TRANSFORM EXE_UNITS PREPEND "src/")
 list(TRANSFORM EXE_UNITS APPEND ".c")
 
-# the library unit (decl/text.dcl libunit lib=mss32.lib tu=mss32lib): its object goes into mss32.lib, not the link
+# the library unit: src/mss32lib.c is the code member of the Miles import library (MSS_auto_cleanup 0x5de460 and its
+# exit callback 0x5de470, after the DINPUT stubs and before the AIL_shutdown thunk at 0x5de480). No installation has
+# mss32.lib, so its object goes into the mss32.lib the build makes, not the link.
 add_library(exe_mss32lib OBJECT src/mss32lib.c)
 set(exe_lib_dir "${CMAKE_BINARY_DIR}/lib/exe")
 add_custom_command(

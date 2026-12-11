@@ -1,3 +1,5 @@
+The dcp commands named here are the Rust dcp's (until 2026-12-11); the Zig dcp's are in CLAUDE.md.
+
 # VC6 SP5+PP /O2: matching notes by symptom
 
 The cases behind `notes/vc6-quick.md` (read that first). One bullet per rule: **what the original shows where

@@ -1,13 +1,8 @@
-# decompanion target project: gildegold
-# Everything here is typed state; `dcp` derives the rest into build/ (ignored).
-#
-# The build settings (compiler, flags, libraries, object order, link time, ...) are not declared here: they are
-# CMakeLists.txt's, and their evidence is notes/build-reasons.md. The analyzer is still declared here with its
-# reason (`dcp analyzer declare ... --why "..."`).
+# decompanion project: gildegold. The build is the client's: CMakeLists.txt + Ninja in build-cmake/
+# (cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake). dcp reads it through Ninja and compares the images
+# with the originals item by item: addrs/<target>.txt says what is where in the original, matched/<target>.txt
+# is the regression guard (dcp check).
 
-# The binaries built from this codebase: each target's original (path, sha256) and the build's output for it.
-# The build is the client's: CMakeLists.txt + Ninja in build-cmake/ (cmake -G Ninja -B build-cmake --toolchain
-# cmake/vc6.cmake). dcp reads it (ninja -t compdb / -t commands) and replays single commands; it defines none.
 [build]
 dir = "build-cmake"
 ninja = "{ninja}"
@@ -24,68 +19,14 @@ path = "{game}/server/server.dll"
 sha256 = "b341730ba273255fb0099975f30a7b1a950e322be3a491bfd8e137781ac97f06"
 output = "server.dll"
 
-[sources]
-roots = ["src"]
-include = ["include"]
-
-[analyzer]
-# Ghidra, which `dcp setup` runs headless for a draft of every function (root, java_home, timeout = seconds per
-# function). Its function starts are declarations.
-# Written by `dcp init` from what this machine has; an obligation until `dcp analyzer declare` confirms it.
-root = "{ghidra}"
-java_home = "{java}"
-reason = "Ghidra 12.1.4 headless drafts for the functions rea left without a source; rea's own sources stay ahead of the drafts"
-
-[toolchain]
-# The system headers dcp's C front end reads (lint, the scan); the build's own are the client's (CMakeLists.txt).
-include_dirs = ["{dxsdk6}/include"]
-
-# Running a build (decompanion docs/run.md): `dcp run play`.
-[[variant]]
-name = "debug"
-reason = "manual testing (rea's play): 16-bit back buffer in a window and frame dumps"
-  [[variant.unit]]
-  glob = "dd_vesa"
-  cflags = ["/DREA_FIX_16BPP", "/DREA_FRAME_DUMP"]
-  [[variant.unit]]
-  glob = ["d3_d3d", "shp", "gfx", "d2"]
-  cflags = ["/DREA_FRAME_DUMP"]
-
-[[setup]]
-name = "game"
-reason = "the GOG install's folders linked, its ini/dll/asi files copied; the install itself is never written"
-  [[setup.stage]]
-  from = "{target.dir}"
-  link = ["*/"]
-  copy = ["*.ini", "*.dll", "*.asi", "*.as6", "*.def", "*.sdb", "*.info"]
-  [[setup.step]]
-  run = ["uv", "run", "python", "tools/run/compat_shim.py"]
-  [[setup.step]]
-  run = ["uv", "run", "python", "tools/run/game_ini.py"]
-
-[[run]]
-name = "play"
-variant = "debug"
-setup = "game"
-debug = true
-args = ["DIRECTWINDOW"]
-
-[[run]]
-name = "plain"
-setup = "game"
-args = ["DIRECTWINDOW"]
-
 [paths]
 # The directories outside the project, by name: `{name}` in this file stands for one. These are one machine's;
 # another machine gives its own in decompanion.local.toml (not committed: [paths] only, same names).
 game = "C:/Program Files/GOG Galaxy/Games/The Guild Gold"   # the GOG install of The Guild Gold (GildeGold.exe)
 msvc6 = "C:/Tools/MSVC600-SP5PP-qsort"                      # Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044); LINK patched to VC6 LIBC qsort (tools/toolchain/README.md)
-dxsdk6 = "C:/Tools/DXSDK61"                                 # DirectX 6.1 SDK
 dxsdk7 = "C:/Tools/DXSDK7A"                                  # DirectX 7.0a SDK dinput.lib (archive.org dx7adxf; tools/toolchain/sdk_libs.py --dx7)
 dxsdk81 = "C:/Tools/DXSDK81"                                # DirectX 8.1 SDK libs (ddraw, dxguid, strmiids; tools/toolchain/sdk_libs.py)
 mss = "C:/Tools/MSS61C"                                     # mss32.lib made again from the game's Mss32.dll 6.1c by VC6 LINK / LIB (tools/toolchain/mss_lib.py)
 vc6sp5crt = "C:/Tools/VC6SP5CRT"                           # VC6 SP5 LIBCMT.LIB (Utc12_C 8047; vs6sp5.exe, archive.org vs6sp5, Microsoft-signed; tools/toolchain/sdk_libs.py --vc6sp5crt)
 psdk = "C:/Tools/PSDK3672"                                  # Platform SDK 5.2.3672.1 (Aug 2002) x86 import libs (tools/toolchain/sdk_libs.py)
-ghidra = "C:/Tools/ghidra_12.1.4_PUBLIC"                    # optional: drafts (dcp setup)
-java = "C:/Program Files/Eclipse Adoptium/jdk-21.0.12.101-hotspot"  # optional: Ghidra's JDK 21
 ninja = "C:/Users/andre/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ninja.exe"

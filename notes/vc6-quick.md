@@ -1,3 +1,5 @@
+The dcp commands named here are the Rust dcp's (until 2026-12-11); the Zig dcp's are in CLAUDE.md.
+
 # VC6 SP5+PP /O2: the deep worker's guide
 
 Read this file whole before the first item; it is the method. The cases behind it (about 1000 rules, each "what
