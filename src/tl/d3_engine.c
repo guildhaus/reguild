@@ -1796,57 +1796,38 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
 /* 0x43d430, sets the alpha of a surface: textures are swapped for alpha aliases (or back). */
 
 void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
+  /* tl:0x433300: the TL swaps the surf's texture set (texHandles, mesh->ntex of them, the second half keeping
+     the same) instead of each triangle's texture, and sets no vertex colours. Open: register choice in the loops
+     (the image keeps the texture in eax and the mesh in edx / ecx); tried a chained store in both orders and a
+     temporary */
   D3SURF *s = info;
-  D3TEXMAP *map;
+  int i;
   TSTEXTURE *t;
-  int i, j, k, n;
 
   if (obj && s && s->mesh->ntex >= 0) {
     if (f.b[0] >= 0xff && !(f.b[2] & 1)) {
-      map = mem_Alloc(s->mesh->ntex * 8, "!d3:ChangeObjectTransparency()");
       obj->objectFlags &= ~D3OF_ALPHAALIAS;
       s->flags.i = 0;
       s->flags.f.b[2] &= 0xfe;
       s->flags.f.b[0] = 0xff;
-      n = 0;
-      for (i = 0; i < s->ntris; i++) {
-        if (t = s->tris[i].tex) {
-          for (j = 0; j < n; j++)
-            if (map[j].from == t)
-              break;
-          if (j == n) {
-            map[j].from = t;
-            map[j].to = tex_ReleaseAlias(t, 1);
-            n++;
-          }
-          s->tris[i].tex = map[j].to;
-        }
+      for (i = 0; i < s->mesh->ntex; i++)
+      {
+        t = tex_ReleaseAlias(s->texHandles[i], 1);
+        s->texHandles[s->mesh->ntex + i] = t;
+        s->texHandles[i] = t;
       }
-      mem_Free(map);
-      d3_SetVertexColors(obj, s, 0, f);
       return;
     }
     if (s->flags.f.b[0] == 0xff && !(s->flags.f.b[2] & 1)) {
       obj->objectFlags |= D3OF_ALPHAALIAS;
-      map = mem_Alloc(s->mesh->ntex << 3, "!d3:ChangeObjectTransparency()");
-      n = 0;
-      for (i = 0; i < s->ntris; i++) {
-        if (t = s->tris[i].tex) {
-          for (k = 0; k < n; k++)
-            if (map[k].from == t)
-              break;
-          if (k == n) {
-            map[k].from = t;
-            map[k].to = tex_AliasForFlags(t, f, 1);
-            n++;
-          }
-          s->tris[i].tex = map[k].to;
-        }
+      for (i = 0; i < s->mesh->ntex; i++)
+      {
+        t = tex_AliasForFlags(s->texHandles[i], f, 1);
+        s->texHandles[s->mesh->ntex + i] = t;
+        s->texHandles[i] = t;
       }
-      mem_Free(map);
     }
     s->flags.f = f;
-    d3_SetVertexColors(obj, s, 1, f);
   }
 }
 /* 0x43d630, d3_ForEachObject callback: sets the alpha of all surfaces. */
