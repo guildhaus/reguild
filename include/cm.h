@@ -695,8 +695,13 @@ extern const struct D3VECTOR4 d3_Origin; /* 0x5ebba4, (0, 0, 0), d3_vec.c */
 extern float d2_ScreenScale;             /* 0x5fe708 */
 extern struct D2SURF
     *d2_ScreenSurf;      /* 0x6ed924, the screen surface (d2.c defines it) */
+#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+extern int d2_ScreenHVar; /* 0xfb9070 */
+extern int d2_ScreenWidth; /* 0xfb9072 */
+#else
 extern short d2_ScreenHVar; /* 0xfb9070 */
 extern short d2_ScreenWidth; /* 0xfb9072 */
+#endif
 
 struct D3OBJECT *d3if_Pick(float x, float y, int mask, int one); /* 0x448630 */
 struct D3SM;

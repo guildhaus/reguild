@@ -189,10 +189,15 @@ int d2_PtrYVal;         /* 0xfa5f0c, pointer y */
 char d2_GraphicsPathname[256];    /* 0xfa5f20 */
 D2INPUT d2_Inputs_arr[0x80]; /* 0xfa6020 */
 D2VIEW d2_Views_jzo5[0x30];   /* 0xfb1020 */
+#ifdef DCP_TARGET_tl
+int d2_ScreenHVar;  /* tl:0xfe58f0, a dword in the TL (read with mov / fild dword) */
+int d2_ScreenWidth; /* tl:0xfe58f4 */
+#else
 short
     d2_ScreenHVar; /* 0xfb9070, common: tentative as in the original (the common block past LIBC's .bss; VC6 keeps
                   d2_ResizeWindow's arithmetic on it in a word register only when it does not know its place) */
 short d2_ScreenWidth;    /* 0xfb9072, common */
+#endif
 char d2_szGfxDir[256]; /* 0xf8ef80, the game root path */
 int cm_iXCellPick;    /* 0xfa5f00 */
 int cm_CellZPick;    /* 0xfa5f04 */
@@ -1458,7 +1463,11 @@ void d2_CenterObj(int obj) {
 }
 /* 0x46c260, sets the width of an object and centres it again */
 
+#ifdef DCP_TARGET_tl
+void d2_SetObjWidth(int obj, int w) {
+#else
 void d2_SetObjWidth(int obj, short w) {
+#endif
   d2_Objs_ptr[obj].w = w;
   d2_CenterObj(obj);
 }
@@ -5745,7 +5754,12 @@ void d2_ReleaseFade(D2FADE *f) {
   for (i = 0; i < 0x20; i++) {
     if (d2_FadingsArray[i] == f) {
       d2_FadingsArray[i] = 0;
+#ifdef DCP_TARGET_tl /* tl:0x466183: only a fade with a sprite frees it */
+      if (f->sprite)
+        d3if_FreeSprite(f->sprite);
+#else
       d3if_FreeSprite(f->sprite);
+#endif
       mem_Free(f);
       return;
     }

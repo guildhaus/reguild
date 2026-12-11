@@ -908,15 +908,20 @@
 0x00459580 d2_FindPic
 0x00459ae0 d2_AddToWin
 0x00459d10 d2_GetPic
+0x0045a830 d2_OpenInputIcon
 0x0045aa60 d2_WinOpenInputIcon
 0x0045ab60 d2_InputSetString
 0x0045ac80 d2_OpenInput
 0x0045aec0 d2_WinOpenInput
+0x0045b020 d2_OpenSlider
 0x0045b210 d2_WinOpenSlider
 0x0045c500 d2_SetLabel
 0x0045c530 d2_SetList
 0x0045c650 d2_SetSliderFlags
+0x0045c670 d2_CreateSlider
 0x0045c770 d2_WinCreateSlider
+0x0045ca10 d2_CenterObj
+0x0045ca90 d2_SetObjWidth
 0x0045cd30 d2_CreateRadioGroup
 0x0045cdf0 d2_RadioAdd
 0x0045ce90 d2_RadioClear
@@ -936,6 +941,7 @@
 0x00462ea0 d2_SetObjText
 0x004634f0 d2_ReplaceInputText
 0x00465100 d2_PlaceWindow
+0x00465180 d2_PlaceWindowScaled
 0x004653e0 d2_GetObjValue
 0x00465500 d2_EnableObject
 0x004655e0 d2_InputStep
@@ -945,6 +951,7 @@
 0x00465df0 d2_PlotLine
 0x00466010 d2_ClearPaintbox
 0x004660d0 d2_StartFade
+0x00466160 d2_ReleaseFade
 0x004662d0 d2_DrawFades
 0x00466300 d2_FreeFades
 0x004663c0 d2_ClearInput
@@ -1910,6 +1917,7 @@
 0x004bd300 cm_ClearDamagePops
 0x004bd340 cm_CloseFightView
 0x004bd360 cm_UpdateSceneChars
+0x004bd9c0 cm_UpdatePointer
 0x004bdd10 cm_UpdatePortraits
 0x004be1b0 cm_ClosePortraits
 0x004be1f0 cm_ClickSceneChar
@@ -2021,6 +2029,7 @@
 0x004d1000 cm_StopScript
 0x004d1030 cm_StopGroupScripts
 0x004d1070 cm_WaitGroupScripts
+0x004d1250 cm_FadeToBlack
 0x004d12b0 cm_LeaveEventScene
 0x004d1400 cm_SceneTick
 0x004d1420 cm_CreateChar
@@ -2722,6 +2731,7 @@
 0x0050f150 sv_UpdateFramesPerTick
 0x0050f170 sv_InitTick
 0x0050f1a0 sv_UnregisterTick
+0x0050f1b0 sv_ResetScreenClip
 0x0050f220 sv_CheckMoney
 0x0050f270 sv_CheckCharacterFlag
 0x0050f2d0 sv_CheckGoodAmount
@@ -2740,6 +2750,7 @@
 0x00512880 sv_IsAtDoor
 0x00512920 sv_IsCartAtDoor
 0x00512a10 sv_CharStateIcons
+0x005132d0 sv_OpenPlayerBar
 0x005134e0 sv_ClosePlayerBar
 0x00513520 sv_ClockSeason
 0x00513530 sv_SetSkyLightColors
@@ -2753,6 +2764,7 @@
 0x00514090 sv_BorderCameraView
 0x00514440 sv_ScrollCamera
 0x00514d80 sv_MouseCamera
+0x005156d0 sv_UpdateCamera
 0x00515f10 sv_FlyCameraToModel
 0x005161b0 sv_MoveCameraToView
 0x00516360 sv_CreateBanners
@@ -2762,6 +2774,11 @@
 0x00516710 sv_RemoveBanners
 0x005167e0 sv_RefreshBanners
 0x00516870 sv_AddPanelButton
+0x005168d0 sv_OpenBuildingPanel
+0x00516be0 sv_OpenItemPanel
+0x00516de0 sv_OpenCartPanel
+0x00516f30 sv_OpenDefaultPanel
+0x00517140 sv_OpenPersonPanel
 0x005180a0 sv_ClosePanel
 0x00518130 sv_UpdatePanel
 0x00518e90 sv_ResetSelection
@@ -2806,6 +2823,7 @@
 0x0051e4d0 sv_UpdateQuickChat
 0x0051ea40 sv_WeatherFrame
 0x0051ebc0 sv_AdvanceGame
+0x0051ecd0 sv_SetScreenCenter
 0x0051f960 sv_UpdateClock
 0x0051fa10 main_DestroyWindow
 0x0051fa70 main_ShutdownModules
@@ -2837,12 +2855,15 @@
 0x00529e60 main_CheckCD
 0x00529e70 main_CreateStartCouple
 0x0052afe0 main_PlayIntroMovies
+0x0052b170 main_PlayOutro
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
 0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
+0x0052bf60 he_CreateEventBar
 0x0052bfe0 he_CloseEventSlots
+0x0052c020 he_ShowEventBar
 0x0052c100 he_SetBarEnabled
 0x0052c120 he_PickActiveEvent
 0x0052c2d0 he_ActivateSlot
@@ -3315,6 +3336,7 @@
 0x00566b90 ai_TutorialInitChapter1
 0x00567460 ai_TutorialInitChapter2
 0x005690a0 ai_TutorialInitChapter4
+0x005694d0 ai_TutorialInitChapter5
 0x00569d80 ai_TutorialInitMainOutro
 0x00569e40 ai_TutorialBezier
 0x0056a2a0 ai_SetupTutorialPlayer
@@ -3629,6 +3651,7 @@
 0x005a84f0 ai_InventoryHas
 0x005a8540 ai_BuildingHasItem
 0x005a8590 lc_UpdateGoodsReserves
+0x005a8a50 ai_InventoryPanel
 0x005a8c50 ai_EquipRowsInit
 0x005a8c90 ai_UpdateEquipRows
 0x005a9110 ai_GoodFitsBuilding
@@ -3766,10 +3789,12 @@
 0x005c46a0 ai_OptionsSfxScreen
 0x005c4a70 ai_OptionsGameScreen
 0x005c5060 ai_MenuButton
+0x005c5190 ai_ResumeGameScreen
 0x005c53b0 ai_LoadScreenImage
 0x005c5470 ai_HasQuicksavePlayer
 0x005c54c0 ai_Quicksave
 0x005c55c0 ai_SaveNetworkGame
+0x005c5c30 ai_CreditsScreen
 0x005c5f10 ai_PauseGame
 0x005c6110 ai_TailorChatWindow
 0x005c63f0 ai_TailorContact

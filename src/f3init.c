@@ -100,8 +100,13 @@ unsigned gm_PermissionBits(
 
 struct D3SCENE;
 extern int sv_FrameMask; /* 0x760638 */
+#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+extern int d2_ScreenWidth; /* 0xfb9072 */
+extern int d2_ScreenHVar; /* 0xfb9070 */
+#else
 extern short d2_ScreenWidth; /* 0xfb9072 */
 extern short d2_ScreenHVar; /* 0xfb9070 */
+#endif
 struct D2FADE;
 struct D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
                             unsigned int flags);

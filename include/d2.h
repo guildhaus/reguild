@@ -116,8 +116,13 @@ extern D2WIN d2_WinsTbl[0x60];     /* 0xf8f120 */
 extern D2INPUT d2_Inputs_arr[0x80]; /* 0xfa6020 */
 extern D2RADIO d2_arRadios[8];    /* 0xfa5aa0 */
 
+#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfe58f0 / 0xfe58f4, read with mov / fild dword) */
+extern int d2_ScreenHVar;    /* 0xfb9070 */
+extern int d2_ScreenWidth;    /* 0xfb9072 */
+#else
 extern short d2_ScreenHVar;    /* 0xfb9070 */
 extern short d2_ScreenWidth;    /* 0xfb9072 */
+#endif
 extern int d2_PalDepth; /* 0xf8a64c */
 extern short d2_iMouseX;     /* 0xf8a674, mouse x */
 extern short gfx_MouseY_val;     /* 0xf8a676, mouse y */
@@ -316,7 +321,11 @@ int d2_WinCreateSlider(int x, int y, int pic, char *caption,
                        int win);          /* 0x46bf10 */
 void d2_DrawButton(int id, D2SURF *surf); /* 0x46bf60, draws a button */
 void d2_CenterObj(int obj);               /* 0x46c1d0 */
+#ifdef DCP_TARGET_tl
+void d2_SetObjWidth(int obj, int w); /* tl:0x45ca90, the width a dword (D2OBJ.w is one in the TL) */
+#else
 void d2_SetObjWidth(int obj, short w);    /* 0x46c260 */
+#endif
 int d2_OpenRaw(int x, int y, int w, int h, void *src); /* 0x46c290 */
 int d2_WinOpenRaw(int x, int y, int w, int h, void *src,
                   int win);             /* 0x46c390 */
