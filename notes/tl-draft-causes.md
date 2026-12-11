@@ -65,7 +65,7 @@ Struct field clusters still visible in the function-specific drafts (TL offset =
 | d3_sky | done: D3SKYLAYER (1d165cf1); D3SKY 0x390 bytes with the TL's src/tl/d3_sky.c (vertex / index buffer at tl:0x00 / 0x04, color .. dt tl:0x08..0x2c, visible / fog tl:0x30 / 0x60, dir tl:0x90). Open: d3sky_DrawLayer / d3sky_Build (register / induction variables, see the functions) | d3_sky |
 | d3_anim | 0x40 -> 0x27c, 0x48 -> 0x280, 0x208 -> 0x2a0 (open) | d3_anim |
 | D3SCENE array step | done (50879530) | |
-| D3LIGHTINFO | TL: flicker 0x198, interval 0x19c, a float set to 1.0 at 0x1a0 by d3_SpawnObject tl:0x432697, phase 0x1a4 (d3_InitObject tl:0x432d80, d3_WriteObject); the exe's list (0x198) is not there. Open: list has uses in d3_light.c's software-light functions, which the TL image does not show (d3_light has only d3_LightInvalidate placed) | d3_engine, d3_wr_io |
+| D3LIGHTINFO | done with the TL's src/tl/d3_light.c: flicker tl:0x198, interval tl:0x19c, the flicker level tl:0x1a0 (d3_LightFlicker writes it, d3_LightSet reads it), phase tl:0x1a4, no list; D3OBJECT tl:0x1f0 is nextLight (d3_LightCollectCB) | d3_engine, d3_wr_io |
 | D3FLMAP regions | map_Pick 0xfe -> 0x28e, map_Region 0xd4 -> 0x258, d3fl_Invalidate (open) | d3_fl |
 | d3_CloneObject | copy 0x18 -> 0x14 and `and 0xe7` -> `0xef` (the TL clears shadowFake only) (open) | d3_engine |
 | d2 local records | 6 -> 2, 0x2e -> 8, 0x2c -> 6; d2_SetLabel / d2_SetList 0xac / 0xec -> 0xa8 / 0xe8 | d2 |

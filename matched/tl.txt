@@ -653,6 +653,7 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
+0x00432660 d3_SpawnObject
 0x004329b0 d3_LinkTop
 0x00432a40 d3_UnlinkTop
 0x00432ab0 d3_AppendSibling
@@ -706,6 +707,7 @@
 0x0043da90 d3_ScaleLightCB
 0x0043dab0 d3_SetLightKeyCB
 0x0043de50 d3_SetFogSet
+0x0043dfa0 d3_WriteObject
 0x0043e6c0 d3_SceneVersion
 0x00440060 d3_LoadGroup
 0x00440180 d3io_SetStockDir
@@ -785,7 +787,11 @@
 0x00445400 d3_CalcNormals
 0x00445500 d3_CalcBounds
 0x004457c0 d3_FLChunkSize
-0x00445890 d3_AddFLChunk
+0x004464c0 d3_LightFlicker
+0x004465e0 d3_LightUpdate
+0x00446620 d3_LightInvalidate
+0x00446650 d3_ShadeInit
+0x004466f0 d3_ShadeReset
 0x00446740 d3_SetMaterial
 0x00446f20 d3_Lerp3
 0x00446f60 d3_VecAngle
@@ -1396,7 +1402,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -2985,7 +2990,6 @@
 0x0052b170 main_PlayOutro
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052bf60 he_CreateEventBar
@@ -5829,6 +5833,11 @@
 0x00625708 d3_AnimDir
 0x00626494 d3_AmbientColor
 0x006264a4 d3_DiffuseColor
+0x006264b4 d3l_AttenConst
+0x006264c4 d3l_AttenScale
+0x006264d4 d3l_DirScale
+0x006264d8 d3l_PointScale
+0x006264dc d3l_Enabled
 0x006265e4 ts_Mips
 0x00627958 inflate_mask
 0x006279d8 z_errmsg
@@ -6270,6 +6279,20 @@
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
 0x006619f4 d3_Busy
+0x006619f8 d3_LightKeyBudgetVisible
+0x006619fc d3_LightKeyBudgetCulled
+0x00661a00 d3l_ShadowLights
+0x00661a04 d3l_DirLights
+0x00661a08 d3l_PointLights
+0x00661a0c d3l_Visible
+0x00661a10 d3l_NumDir
+0x00661a14 d3l_NumPoint
+0x00661a18 d3l_NumShadow
+0x00661a1c d3l_MaxActive
+0x00661a20 d3l_NumActive
+0x00661a24 d3l_MaxLights
+0x00661a28 d3l_NumLights
+0x00661a2c d3l_Active
 0x00661a40 d3_QBox
 0x00661cc0 d3_QNodePool
 0x00661cc4 d3_QItemPool
@@ -6906,6 +6929,8 @@
 0x00fe5a20 d3sky_Colors
 0x00fe5a80 d3_ParEnd
 0x00fe5da0 d3if_ParLst
+0x00fe6140 d3fl_Shade
+0x00fe7144 d3l_Lights
 0x00fe7148 d3io_StockDirectory
 0x00fe7160 d3if_Fog
 0x00fe71c0 d3i_Levels_arr

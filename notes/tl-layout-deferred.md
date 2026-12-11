@@ -23,7 +23,8 @@ function count when a change is judged; differences that come only from these ca
 
 Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
 d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, ai_DecideLeisureAction, he_ReleaseEvents (back in
-matched/tl.txt; their rows stay, as they move with the next such change).
+matched/tl.txt; their rows stay, as they move with the next such change). With the TL's d3_light
+(src/tl/d3_light.c) ai_DecideLeisureAction and he_ReleaseEvents fell again (the same calls as in their rows).
 
 Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
@@ -45,4 +46,5 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 |---|---|---|---|
 | he_RunBurglary | 0x550030 | b708a618 (D2SURF, net k = +9) | 4 bytes from +0xc8d: constant reload order |
 | cm_RunTrial | 0x4c9a20 | b708a618 (D2SURF, net k = +9) | 9 bytes from +0x16ad: constant reload order |
+| d3_AddFLChunk | 0x445890 | the TL's D3LIGHTINFO (include/d3.h: no list, the flicker level added; net k = -1, as list's `struct D3LREC` was the tag's first declaration) | 4 bytes at +0x4f4: `mov esi, [ebp + 8]` / `mov ebx, [ebp - 4]` in the other order; declscan before D3LIGHTINFO: k = 0 keeps it (and brings back cm_RunTrial), only with a forward declaration of D3LREC that nothing in the TL's d3.h uses |
 | ai_TutorialInitChapter2 | 0x567460 | the TL's D3SKY (include/d3_sky.h, net k = +4: 2 members, 2 tags) | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3SKY: k = 0 and +2 keep it, +1 / +3 / +4 drop it; +2 only with untyped buffer pointers (`void *vb, *ib`), not the original's form |

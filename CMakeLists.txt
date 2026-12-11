@@ -184,6 +184,10 @@ list(TRANSFORM TL_UNITS REPLACE "^src/d3_d3d\\.c$" "src/tl/d3_d3d.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_scene\\.c$" "src/tl/d3_scene.c")
 # the TL's sky (Direct3D 8 vertex / index buffers, 0x390-byte D3SKY): notes/build-reasons.md, Target tl, units
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_sky\\.c$" "src/tl/d3_sky.c")
+# the TL's lights (Direct3D 8 device lights; d3_ShadeInit / d3_ShadeReset in their place): notes/build-reasons.md,
+# Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_light\\.c$" "src/tl/d3_light.c")
+list(REMOVE_ITEM TL_UNITS src/d3_shade.c)
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)

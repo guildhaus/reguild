@@ -1545,8 +1545,10 @@ void d3_EvictTextures(void) {
 D3OBJECT *d3_SpawnObject(int type, char *name) {
   D3OBJECT *obj = mem_Alloc(0x228, "d3:SpawnObject");
 
-  if (type >= 5)
+  if (type >= 5) {
     obj->light = mem_Alloc(0x1ac, "d3:SpawnObject(lightinfo)");
+    obj->light->level = 1.0f;
+  }
   d3_InitObject(obj);
   if (type >= 5) {
     switch (name[0]) {
@@ -1884,7 +1886,6 @@ void d3_InitObject(D3OBJECT *obj) {
   obj->events = 0;
   obj->lightTime = 0;
   if (obj->light) {
-    obj->light->list = 0;
     obj->light->interval = 15;
     obj->light->flicker = 0.3f;
     obj->light->phase = 0;

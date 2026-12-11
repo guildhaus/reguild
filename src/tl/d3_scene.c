@@ -1,6 +1,6 @@
 /* d3_scene (GildeGold_TL.exe) -- the TL's d3_BeginScene / d3_EndScene / d3_SetBlendState, tl:0x430660..0x430ae0,
    the end of the TL's d3_d3d.c (our split, as in the exe; src/tl/d3_d3d.c holds the rest): Direct3D 8 render
-   states and the material of the alpha and colour drawn next (d3_SetMaterial, d3_light). */
+   states and the material of the alpha and colour drawn next (d3_SetMaterial, src/tl/d3_light.c). */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
 /* clang-format on */
@@ -21,7 +21,7 @@ extern float d3d_MatAlpha;
 extern DWORD d3d_MatColour;
 extern D3VECTOR4 d3_AmbientColor; /* tl:0x626494, d3_light */
 
-void d3_SetMaterial(float alpha, D3VECTOR4 *amb, DWORD col, unsigned char glow);
+void d3_SetMaterial(float alpha, D3VECTOR4 *amb, DWORD col, unsigned char glow); /* tl:0x446740, d3_light */
 
 /* tl:0x430660, begins the scene: no texture, the full material, fog (fogcol) and the z buffer as given */
 
@@ -123,35 +123,4 @@ void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsig
     d8_Device->lpVtbl->SetTextureStageState(d8_Device, 0, D3DTSS_TEXTURETRANSFORMFLAGS,
                                             d3d_EnvMap ? D3DTTFF_COUNT2 : D3DTTFF_DISABLE);
   }
-}
-extern D3VECTOR4 d3_DiffuseColor; /* tl:0x6264a4, d3_light (src/d3_light.c) */
-/* tl:0x446740, the TL's: sets the Direct3D 8 material of what is drawn next: diffuse d3_DiffuseColor (times alpha
-   for additive drawing) with alpha, ambient amb and emissive col (0xrrggbb), both 0..255 scaled by alpha; called
-   by d3_BeginScene / d3_SetBlendState (name ours). Its place is d3_light's (after d3_LightInvalidate tl:0x446620);
-   it is here until the TL's d3_light is written, as the exe's d3_light.c, compiled for the TL, includes <d3d.h>
-   (through ts_texture.h), which cannot stand beside <d3d8.h> */
-
-void d3_SetMaterial(float alpha, D3VECTOR4 *amb, DWORD col, unsigned char glow) {
-  D3DMATERIAL8 m;
-
-  m.Diffuse.r = d3_DiffuseColor.x;
-  m.Diffuse.g = d3_DiffuseColor.y;
-  m.Diffuse.b = d3_DiffuseColor.z;
-  m.Diffuse.a = alpha;
-  m.Ambient.r = alpha * amb->x * (1.0f / 255.0f);
-  m.Ambient.g = alpha * amb->y * (1.0f / 255.0f);
-  m.Ambient.b = alpha * amb->z * (1.0f / 255.0f);
-  if (glow) {
-    m.Diffuse.r *= alpha;
-    m.Diffuse.g *= alpha;
-    m.Diffuse.b *= alpha;
-  }
-  m.Ambient.a = 1.0f;
-  m.Emissive.a = 0.0f;
-  m.Specular.r = m.Specular.g = m.Specular.b = m.Specular.a = 0.0f;
-  m.Emissive.r = ((col >> 16) & 0xff) * alpha * (1.0f / 255.0f);
-  m.Emissive.g = ((col >> 8) & 0xff) * alpha * (1.0f / 255.0f);
-  m.Emissive.b = (col & 0xff) * alpha * (1.0f / 255.0f);
-  m.Power = 0.0f;
-  d8_Device->lpVtbl->SetMaterial(d8_Device, &m);
 }

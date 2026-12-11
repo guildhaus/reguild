@@ -741,6 +741,19 @@ void d2_ShpBlit8To16(int x, int y, void *bits, void *s) { d8_StubCalls = 22; }
 void d2_ShpDarken16(void *dst, int w, int h) { d8_StubCalls = 23; }
 int d2_ShpDataOfs = 0;
 
+/* STUB, not in the image: the exe's software lighting (d3_light.c; the TL lights through Direct3D 8, src/tl/d3_light.c)
+   that the exe's sources of d3_engine, d3_interface, d3_fl, d3_anim, d3_int_io, d3_wr_io, d3_tools and the game units
+   still name until the TL's versions of their callers are reconstructed */
+float d3if_Gray = 0;
+float d3_SunColor[3] = {0};
+char d3_LightsChanged = 0;
+unsigned int d3_LightKeysCulled = 0, d3_LightKeysVisible = 0;
+char d3_RelightObject(void *obj) { return d8_StubCalls = 61; }
+void d3_RelightObjects(void *obj) { d8_StubCalls = 62; }
+void d3_RelightObjectFrame(void *obj, void *frame) { d8_StubCalls = 63; }
+char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
+void d3_SetVertexColors(void *obj, void *s, char on, DWORD fl) { d8_StubCalls = 65; }
+
 
 
 
@@ -866,11 +879,11 @@ void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void
 /* STUB, not in the image: the exe's surface functions the TL's surface unit (src/tl/surface.c) has not; the exe's
    sources of shp, lcdom, svtip, rt and d2 still name them until the TL's versions of their callers are
    reconstructed */
-void d2_SetColour(unsigned char *c, unsigned char r, unsigned char g, unsigned char b) { d8_StubCalls = 24; }
-void d2_ConvertRgbTo16(int a, int b, unsigned int w, unsigned int h, unsigned char *src, int c, int d, void *s) { d8_StubCalls = 25; }
-void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h, unsigned short *src, int c, int d, unsigned char *dst) { d8_StubCalls = 26; }
+void d2_SetColour(unsigned char *c, unsigned char r, unsigned char g, unsigned char b) { d8_StubCalls = 41; }
+void d2_ConvertRgbTo16(int a, int b, unsigned int w, unsigned int h, unsigned char *src, int c, int d, void *s) { d8_StubCalls = 42; }
+void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h, unsigned short *src, int c, int d, unsigned char *dst) { d8_StubCalls = 43; }
 void *d2_CopySurface(void *surf) { return (void *)(d8_StubCalls = 27); }
-int d2_PutPixel(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 28; }
+int d2_PutPixel(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 45; }
 int d2_PutPixelClipped(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 29; }
 void d2_DrawRectOutline(int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b, void *surf) { d8_StubCalls = 30; }
 int d2_BlitPartToDD(int sx, int sy, int w, int h, void *src, int x, int y, void *dst) { return d8_StubCalls = 31; }

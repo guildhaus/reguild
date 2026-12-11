@@ -120,14 +120,20 @@ typedef struct
   D3LIGHTKEY keys[7]; /* 0x000 */
   D3VECTOR dir;       /* 0x188, direction in camera space (type 7) */
   unsigned long time; /* 0x194, last flicker step (d3_Time) */
+#ifndef DCP_TARGET_tl /* tl: no list (the TL lights through Direct3D 8: d3_LightSet tl:0x446d30) */
   struct D3LREC *
       list; /* 0x198, the lit vertex records (d3_light.h); cleared in d3_InitObject */
+#endif
   union {
-    float flicker; /* 0x19c, 0.3 from d3_InitObject, else the scene file's */
+    float flicker; /* 0x19c (tl:0x198), 0.3 from d3_InitObject, else the scene file's */
     int flickerBits; /* the same bits as an int (the scene file's bio_wr_i, d3_WriteObject) */
   };
   unsigned int
-      interval; /* 0x1a0, 15 from d3_InitObject, else the scene file's */
+      interval; /* 0x1a0 (tl:0x19c), 15 from d3_InitObject, else the scene file's */
+#ifdef DCP_TARGET_tl
+  float level; /* tl:0x1a0, the current flicker factor (d3_LightFlicker tl:0x4464c0), 1.0 from d3_SpawnObject
+                  tl:0x432697; d3_LightSet tl:0x446d30 scales a point light by it */
+#endif
   float
       phase; /* 0x1a4, added to the day time by d3_SetLightKey: the random -0.9 .. 0.9 a lamp
                 gets from sv_SetLampRamp */
@@ -223,8 +229,10 @@ struct D3OBJECT {
   struct D3MESH *
       material; /* 0x1ec, the mesh: its surfaces (levels of detail) and their animations */
 #ifdef DCP_TARGET_tl
-  void *tl1f0; /* tl: 0x1f0, a field the TL inserts here (every later field is 4 bytes further in the TL: next
-                  tl:0x1f4 in d3_NextGroup tl:0x430ae0, state tl:0x214, owner tl:0x204); its use is open */
+  struct D3OBJECT *nextLight; /* tl: 0x1f0, a field the TL inserts here (every later field is 4 bytes further in
+                                 the TL: next tl:0x1f4 in d3_NextGroup tl:0x430ae0, state tl:0x214, owner tl:0x204):
+                                 the link of the lists d3_LightCollectCB tl:0x446920 sorts the frame's objects and
+                                 lights into */
 #endif
   D3OBJECT *next;   /* 0x1f0, sibling list */
   D3OBJECT *prev;   /* 0x1f4 */
