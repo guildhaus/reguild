@@ -337,11 +337,26 @@ void d2_RadioSelect(int g, int sel);    /* 0x46c630 */
 int d2_RadioGetSel(int g);              /* 0x46c6a0 */
 void d2_MenuNavigate(
     int g); /* 0x46c6c0, keyboard / pointer navigation in a radio group */
+/* The TL's d2 takes the coordinates of d2_OpenPic, d2_CreatePicObj, d2_CreateChildWindow, d2_WinOpenPic,
+   d2_CreateWinText, d2_CreateScreenText, d2_OpenForm and d2_MoveObj as ints (its D2OBJ / D2WIN keep dwords): the
+   definitions read them as dwords (d2_CreateWinText tl:0x4630ef, d2_CreateScreenText tl:0x4632a3,
+   d2_CreateChildWindow tl:0x4626b5, d2_MoveObj tl:0x45d564, d2_WinOpenPic tl:0x462ce3, d2_OpenForm's test
+   tl:0x464616), d2_CreatePicObj (tl:0x45d550) passes them on to d2_OpenPic (tl:0x45d2e0) by a jump, and
+   d2_WinOpenPicStyled (tl:0x462da1) sign-extends its 16-bit sums for it; the callers push ints */
+#ifdef DCP_TARGET_tl
+int d2_OpenPic(int x, int y,
+               int pic); /* tl:0x45d2e0, opens a picture object */
+#else
 int d2_OpenPic(short x, short y,
                int pic); /* 0x46cb20, opens a picture object */
+#endif
+#ifdef DCP_TARGET_tl
+int d2_CreatePicObj(int x, int y, int pic); /* tl:0x45d550, d2_OpenPic */
+#else
 int d2_CreatePicObj(
     short x, short y,
     int pic); /* 0x46cd80, d2_OpenPic (short x, y: callers add in 16 bits and push unextended) */
+#endif
 void d2_ShowPicture(int pic); /* 0x46cfd0 */
 void d2_DrawPic(int x, int y, int pic,
                 D2SURF *surf);         /* 0x46d040, draws a picture */
@@ -375,26 +390,45 @@ void d2_ScrollWindowBy(int a, int b, int win); /* 0x472760, scrolls a window */
 void d2_ResizeWindow(short w, short h,
                      int win); /* 0x472800, resizes a window */
 void d2_FinishFades(void);     /* 0x472a60 */
+#ifdef DCP_TARGET_tl
+int d2_CreateChildWindow(int x, int y, int w, int h, unsigned int flags,
+                         int win); /* 0x472aa0, window in a window */
+#else
 int d2_CreateChildWindow(short x, short y, short w, short h, unsigned int flags,
                          int win); /* 0x472aa0, window in a window */
+#endif
 void d2_GetFrameSize(D2WIN *win, int *w,
                      int *h); /* 0x472c80, size of the frame pieces */
 int d2_RemoveWindowObjects(
     int win, int all);        /* 0x472d20, removes the objects of a window */
 void d2_RaiseObject(int obj); /* 0x472f50 */
 void d2_RaiseWindow(int win); /* 0x472fd0 */
+#ifdef DCP_TARGET_tl
+int d2_WinOpenPic(int x, int y, int pic, int win); /* tl:0x462ca0, picture object on a window */
+#else
 int d2_WinOpenPic(
     short x, short y, int pic,
     int win); /* 0x4731d0, picture object on a window (defined with
                 int x, y; callers above it pass shorts) */
+#endif
 int d2_WinOpenPicStyled(short x, short y, int pic, int win,
                         int a); /* 0x473350 */
 void d2_SetObjText(int obj,
                    char *text); /* 0x4734d0, sets the text of a text object */
+#ifdef DCP_TARGET_tl
+int d2_CreateWinText(int x, int y, char *text,
+                     int win); /* 0x473650, text label on a window */
+#else
 int d2_CreateWinText(short x, short y, char *text,
                      int win); /* 0x473650, text label on a window */
+#endif
+#ifdef DCP_TARGET_tl
+int d2_CreateScreenText(int x, int y,
+                        char *text); /* 0x473860, text label on the screen */
+#else
 int d2_CreateScreenText(short x, short y,
                         char *text); /* 0x473860, text label on the screen */
+#endif
 int d2_CreateWinCaption(short x, short y, char *text,
                         int win); /* 0x473980, caption object on a window */
 void d2_ReplaceInputText(int obj, char *text); /* 0x473b30 */
@@ -428,7 +462,11 @@ extern int
     d2_FullFormPath; /* 0x6ed984, nonzero: the name given to d2_OpenForm is a full path (no d2_FormsDir prefix, no .form suffix); cleared after each load, nothing in the binary sets it */
 extern D2FORM0 d2_Forms0[];                    /* 0x633f18 */
 extern D2FORM2 d2_Forms2[];                    /* 0x68ce98 */
+#ifdef DCP_TARGET_tl
+int d2_OpenForm(int x, int y, char *name); /* 0x4741f0, loads a view */
+#else
 int d2_OpenForm(short x, short y, char *name); /* 0x4741f0, loads a view */
+#endif
 int d2_LoadView(int x, int y, char *name);     /* 0x474b30 */
 int d2_SetViewTextures(int view, char *tex1, char *tex2);   /* 0x474ca0 */
 void d2_ClearViewTextures(int view);                        /* 0x474d10 */

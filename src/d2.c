@@ -1708,7 +1708,11 @@ void d2_SubRefcount(int pic) {
 }
 /* 0x46cb20, creates an object showing a picture at x, y */
 
+#ifdef DCP_TARGET_tl
+int d2_OpenPic(int x, int y, int pic) {
+#else
 int d2_OpenPic(short x, short y, int pic) {
+#endif
   int n;
   D2OBJ *o;
   void *data = 0;
@@ -1778,14 +1782,26 @@ int d2_OpenPic(short x, short y, int pic) {
 }
 /* 0x46cd80, thunk */
 
+#ifdef DCP_TARGET_tl
+int d2_CreatePicObj(int x, int y, int pic) { return d2_OpenPic(x, y, pic); }
+#else
 int d2_CreatePicObj(short x, short y, int pic) { return d2_OpenPic(x, y, pic); }
+#endif
 
+#ifdef DCP_TARGET_tl
+void d2_MoveObj(int x, int y, int obj);
+#else
 void d2_MoveObj(short x, short y, int obj);
+#endif
 
 /* 0x46cda0, moves an object (and, for a window, the objects on it) to x, y and recomputes its clip rectangle. d2.h
    does not declare it (d2_CenterObj above calls it unprototyped under VC6, gfx.c with int parameters, both pushing
    ints); cm.h does, for the game units */
+#ifdef DCP_TARGET_tl
+void d2_MoveObj(int x, int y, int obj) {
+#else
 void d2_MoveObj(short x, short y, int obj) {
+#endif
   D2OBJ *o;
   D2WIN *win, *w;
   int type, n, i, id;
@@ -4080,8 +4096,13 @@ void d2_FinishFades(void) {
 }
 /* 0x472aa0, creates a window inside another one (relative to its scroll position) */
 
+#ifdef DCP_TARGET_tl
+int d2_CreateChildWindow(int x, int y, int pw, int h,
+                         unsigned int flags, int win) {
+#else
 int d2_CreateChildWindow(short x, short y, short pw, short h,
                          unsigned int flags, int win) {
+#endif
   D2WIN *w = &d2_WinsTbl[win];
   int n;
   int ww, hh;
@@ -4298,7 +4319,11 @@ void d2_AddToDrawOrder(int obj, D2WIN *win) {
 }
 
 /* 0x4731d0, creates a picture object on a window (position scrolled in both directions) */
+#ifdef DCP_TARGET_tl
+int d2_WinOpenPic(int x, int y, int pic, int win) {
+#else
 int d2_WinOpenPic(short x, short y, int pic, int win) {
+#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj, bw, bh;
 
@@ -4395,7 +4420,11 @@ void d2_SetCaption(int obj, char *text) {
 }
 /* 0x473650, creates a text label on a window */
 
+#ifdef DCP_TARGET_tl
+int d2_CreateWinText(int x, int y, char *text, int win) {
+#else
 int d2_CreateWinText(short x, short y, char *text, int win) {
+#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj;
 
@@ -4435,7 +4464,11 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
 }
 /* 0x473860, creates a text label on the screen */
 
+#ifdef DCP_TARGET_tl
+int d2_CreateScreenText(int x, int y, char *text) {
+#else
 int d2_CreateScreenText(short x, short y, char *text) {
+#endif
   int obj;
   short tw;
 
@@ -4656,7 +4689,11 @@ void d2_RaiseViewWindows(int v) {
 /* 0x4741f0, loads the form file x (forms\x.form) as a view: one window per record, the items (pictures, texts,
    inputs, sliders) become objects; the view is moved to (x, y) unless one of them is 0 and kept inside the screen;
    returns the number of the view, or -1 */
+#ifdef DCP_TARGET_tl
+int d2_OpenForm(int x, int y, char *name) {
+#else
 int d2_OpenForm(short x, short y, char *name) {
+#endif
   char buf[0x100] = "";
   char msg[0x100];
   char hdr[5];

@@ -666,7 +666,11 @@ void cm_UpdateCharInfoWins(struct CMCUTINFO *a);                /* 0x4ced80 */
 struct D3OBJECT;
 struct D3RECT;
 char d3if_ScreenBox(struct D3OBJECT *obj, struct D3RECT *r); /* 0x4486e0 */
+#ifdef DCP_TARGET_tl
+int d2_WinOpenPic(int x, int y, int pic, int win);       /* 0x4731d0 */
+#else
 int d2_WinOpenPic(short x, short y, int pic, int win);       /* 0x4731d0 */
+#endif
 void d2_SetObjValue(int obj, ...);                           /* 0x475cb0 */
 extern int d2_LastWindow;                                    /* 0x6ed938 */
 extern int cm_SkipEvents;                                    /* 0x6f0d8c */
@@ -676,8 +680,16 @@ void cm_ShowDamage(struct AICHAR *c, int v, int kind); /* 0x4cedc0 */
 void cm_UpdateDamagePops(void);                        /* 0x4cee20 */
 void cm_InitDamagePops(void);                          /* 0x4cef80 */
 void cm_ClearDamagePops(void);                         /* 0x4cefa0 */
+#ifdef DCP_TARGET_tl
+void d2_MoveObj(int x, int y, int obj);            /* 0x46cda0 */
+#else
 void d2_MoveObj(short x, short y, int obj);            /* 0x46cda0 */
+#endif
+#ifdef DCP_TARGET_tl
+int d2_CreateScreenText(int x, int y, char *text); /* 0x473860 */
+#else
 int d2_CreateScreenText(short x, short y, char *text); /* 0x473860 */
+#endif
 void d2_CloseView(int view);                           /* 0x4758f0 */
 extern int cm_FightView;                               /* 0x60cb60 */
 extern G18POP cm_DamagePops_arr[16];                       /* 0x9304c0 */
@@ -721,7 +733,11 @@ extern int d2_ClickId;                    /* 0xf8a668 */
 extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
 extern D2OBJ *d2_Objs_ptr; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 
+#ifdef DCP_TARGET_tl
+int d2_CreateWinText(int x, int y, char *text, int win); /* 0x473650 */
+#else
 int d2_CreateWinText(short x, short y, char *text, int win); /* 0x473650 */
+#endif
 
 struct SBSAMPLE *snd_QueueVoice(int id, struct SBBANK *bank, char *text,
                                 int var, unsigned int delay); /* 0x4c27d0 */
@@ -910,7 +926,11 @@ void cm_SendPartyNote(struct AICHAR *a, G28REC *b, char *text,
 
 void gm_ChangeBuildingState(struct AIBLD *b, int d); /* 0x50cad0 */
 
+#ifdef DCP_TARGET_tl
+int d2_OpenForm(int x, int y, char *name); /* 0x4741f0 */
+#else
 int d2_OpenForm(short x, short y, char *name); /* 0x4741f0 */
+#endif
 int d2_SetForm(int view, int n);               /* 0x475f70 */
 int d2_GetWinObj(int view, int idx, int k);    /* 0x475b80 */
 int io_PrintText(intptr_t fmt, ...);           /* 0x515960 */
