@@ -620,7 +620,9 @@ char d3_RelightObject(D3OBJECT *obj) {
     d3_LightRadiusMargin = 0.0f;
     obj->state |= 4;
     obj->lightTime = d3_Time;
+#ifndef DCP_TARGET_tl /* the TL's D3MESH has no lightGeneration (d3.h) */
     obj->material->lightGeneration = d3_LightGeneration;
+#endif
     d3_Busy--;
     return 1;
   }
@@ -715,7 +717,9 @@ void d3_RelightObjectFrame(D3OBJECT *obj, struct D3ANIMFRAME *frame) {
       }
     }
     obj->lightTime = d3_Time;
+#ifndef DCP_TARGET_tl /* the TL's D3MESH has no lightGeneration (d3.h) */
     obj->material->lightGeneration = d3_LightGeneration;
+#endif
     d3_Busy--;
   }
 }

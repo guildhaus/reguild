@@ -33,6 +33,7 @@
 0x004027e0 ch_FindByName
 0x00402830 ch_FindByObject
 0x00402860 ch_SetLowPoly
+0x00402da0 ch_CreateLowPolyBody
 0x004030c0 ch_Create
 0x00403320 ch_DetachTransport
 0x00403350 ch_PlaceTransport
@@ -77,6 +78,8 @@
 0x00405870 ch_ActUsingGate
 0x004059f0 ch_UseGate
 0x00405a80 ch_ActTakingObject
+0x00405bb0 ch_TakeObject
+0x00405c50 ch_TakeObject1
 0x00405cf0 ch_ActDroppingObject
 0x00405e10 ch_DropObject
 0x00405eb0 ch_DropObject1
@@ -148,6 +151,9 @@
 0x0040bf00 chc_AniScriptIntCB
 0x0040bf40 chc_PlayAnimationScriptInt
 0x0040c060 chc_GetCharacterHandle
+0x0040c0c0 chc_TakeObject
+0x0040c170 chc_TakeObjectLeft
+0x0040c220 chc_TakeObjectScript
 0x0040c360 chc_GiveObject
 0x0040c390 chc_DropObject
 0x0040c450 chc_DropObjectLeft
@@ -257,6 +263,8 @@
 0x004115f0 d3t_FindObjectCB
 0x00411620 d3t_FindObject
 0x00411680 d3t_PlayAnim
+0x00411820 d3t_ReleaseObjectTexture
+0x00411890 d3t_ReleaseObjectTextures
 0x00411930 d3t_UpdateCamera
 0x00411990 d3t_GetHeightRange
 0x00411d90 d3t_GetRowRange
@@ -584,6 +592,8 @@
 0x0042a800 vfs_Exit
 0x0042a8b0 d3anim_ApplyRootMotion
 0x0042aa40 d3anim_ApplyMotionTo
+0x0042acd0 d3anim_MapBones
+0x0042add0 d3anim_PoseBones
 0x0042b480 d3anim_RootPosAt
 0x0042b7d0 d3anim_NextFrame
 0x0042b820 d3path_Tangents
@@ -596,6 +606,10 @@
 0x0042dcb0 d3anim_GetSize
 0x0042dd20 d3anim_Release
 0x0042e970 d3anim_MaxRadius
+0x0042eac0 d3_ReleaseTexture
+0x0042eb90 d3anim_PauseAnim
+0x0042ebf0 d3anim_PlayAnim
+0x0042ec80 d3anim_GetMainSlot
 0x0042ff20 d3anim_SetFrame
 0x00430ae0 d3_NextGroup
 0x00430b10 d3_TypeInMask
@@ -624,6 +638,7 @@
 0x00432b70 d3_SetCamera
 0x00432ba0 d3_FreeSurf
 0x00432c90 d3_FreeMesh
+0x00432d20 d3_InitSurf
 0x00432d80 d3_InitObject
 0x00432eb0 d3_AddObjectDrawData
 0x00432fb0 d3_Unlink
@@ -654,6 +669,7 @@
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
 0x0043b1a0 d3if_ShowTree
+0x0043bf50 d3if_PickCB
 0x0043c040 d3if_Pick
 0x0043c490 d3_YawTo
 0x0043c5f0 d3_ScreenToUV
@@ -674,7 +690,11 @@
 0x00440180 d3io_SetStockDir
 0x004401a0 d3io_StockFile
 0x00440490 d3io_LodName
+0x00440670 d3_AttachMesh
 0x004417e0 d3iot_LoadTexSet
+0x00441920 d3iot_LoadBGF
+0x00442560 d3iot_GetRadius
+0x00442580 d3io_LoadObjectFile
 0x004426a0 d3io_LoadObject
 0x00442900 d3_LoadObjectAnim
 0x00442ac0 d3_LoadAnimStream
@@ -2979,6 +2999,10 @@
 0x0053e340 he_RunEffectEvent
 0x0053e4e0 he_StartSendHomeEvent
 0x0053e580 he_RunSendHomeEvent
+0x0053e6d0 he_CreateReaper
+0x0053e9e0 he_MoveReaper
+0x0053ed30 he_AimReaper
+0x0053eed0 he_TurnReaper
 0x0053f070 he_StartReaper
 0x0053f1e0 he_RunReaper
 0x0053f520 he_StartRanking
@@ -3953,8 +3977,10 @@
 0x005cf20b ?GetOptions@?$GXTri3Mesh@I$0A@$0?0@@UAGKXZ
 0x005cf215 ?CloneMesh@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPBKPAUIDirect3DDevice8@@PAPAUID3DXMesh@@@Z
 0x005cf24f ??1?$GXTri3Mesh@G$00$0PPPP@@@QAE@XZ
+0x005cf2c9 ?UnlockVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ
 0x005cf2d9 ?LockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAE@Z
 0x005cf2fc ?UnlockIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJXZ
+0x005cf30c ?LockAttributeBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJKPAPAK@Z
 0x005cf33c ?QueryInterface@?$GXTri3Mesh@I$0A@$0?0@@UAGJABU_GUID@@PAPAX@Z
 0x005cf3aa ?GetVertexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DVertexBuffer8@@@Z
 0x005cf3d0 ?GetIndexBuffer@?$GXTri3Mesh@I$0A@$0?0@@UAGJPAPAUIDirect3DIndexBuffer8@@@Z
@@ -4410,6 +4436,8 @@
 0x005efdde ?sse2_D3DXMatrixRotationX$$1@@YGPAUD3DXMATRIX@@PAU1@M@Z
 0x005efe50 ?sse2_D3DXMatrixRotationY@@YGPAUD3DXMATRIX@@PAU1@M@Z
 0x005efe5e ?sse2_D3DXMatrixRotationY$$1@@YGPAUD3DXMATRIX@@PAU1@M@Z
+0x005efee0 ?sse2_D3DXMatrixDeterminant@@YGMPBUD3DXMATRIX@@@Z
+0x005efeee ?sse2_D3DXMatrixDeterminant$$1@@YGMPBUD3DXMATRIX@@@Z
 0x005effb0 ?sse2_D3DXPlaneFromPoints@@YGPAUD3DXPLANE@@PAU1@PBUD3DXVECTOR3@@11@Z
 0x005effbe ?sse2_D3DXPlaneFromPoints$$1@@YGPAUD3DXPLANE@@PAU1@PBUD3DXVECTOR3@@11@Z
 0x005f00a0 ?sse2_D3DXMatrixShadow@@YGPAU_D3DMATRIX@@PAU1@PBUD3DXVECTOR4@@PBUD3DXPLANE@@@Z
@@ -5576,7 +5604,9 @@
 0x00620280 cm_SpeedFactor
 0x00620284 ch_CurrentGroup
 0x00620288 ch_CurrentScriptGroup
+0x0062028c ch_MorphTimeout
 0x00620290 ch_MotionTimeout
+0x00620294 ch_Enabled
 0x00620298 ch_DirtyX0
 0x0062029c ch_DirtyZ0
 0x006220f8 snd_W2
@@ -6036,6 +6066,8 @@
 0x0071bc00 ai_RandomSeed
 0x0071bc04 anm_NAnimals
 0x0071bc08 anm_Animals
+0x0071bc0c anm_NextAnimal
+0x0071bc10 anm_LastSpawn
 0x0071bc18 veg_NextId
 0x0071bc20 rt_MarkCount
 0x0071bc28 rt_EditRoute
@@ -6519,6 +6551,7 @@
 0x00fe74c0 d3engine_First
 0x00fe7640 d3engine_ObjEnd
 0x00fe7870 d3engine_ViewportInfo
+0x00fe7884 d3e_ScaleY
 0x00fe7888 d3_FogFactor
 0x00fe7914 d3_flEndFog
 0x00fe7924 d3engine_ScreenH_val

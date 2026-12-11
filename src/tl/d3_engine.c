@@ -698,9 +698,9 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         obj->info = s;
         dirty = 1;
         obj->bits.dirty = dirty;
-        if (obj->type == 4 && obj != d3s_Object &&
-            (obj->material->lightGeneration < d3_LightGeneration ||
-             d3_LightsChanged))
+        /* tl: the TL's D3MESH has no lightGeneration (d3.h); ours drops its test here and below, the TL's
+           relight decision is open */
+        if (obj->type == 4 && obj != d3s_Object && d3_LightsChanged)
           d3_RelightObject(obj);
         obj->bits.reclip = 0;
       } else if (!obj->bits.dirty) {
@@ -725,7 +725,6 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         d3_ProjectMesh(obj);
       }
       if (obj != d3s_Object && obj->type == 4 &&
-          m->lightGeneration < d3_LightGeneration &&
           d3_LightKeysVisible < d3_LightKeyBudgetVisible) {
         d3_LightKeysVisible += s->nkeys;
         d3_RelightObject(obj);
@@ -778,7 +777,6 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
           d3s_UpdateObject(obj);
       }
       if (obj != d3s_Object && obj->type == 4 &&
-          m->lightGeneration < d3_LightGeneration &&
           d3_LightKeysCulled < d3_LightKeyBudgetCulled) {
         d3_LightKeysCulled += s->nkeys;
         obj->bits.dirty = 1;
@@ -1595,16 +1593,7 @@ void d3_FreeObjectData(D3OBJECT *obj) {
     }
     if (obj->type == 1 && obj->type0 != 1)
       obj->type = obj->type0;
-    if (obj->material && obj->material->mirrorSource) {
-      if (obj->material->mirrorPoints) {
-        mem_Free(obj->material->mirrorPoints);
-        obj->material->mirrorPoints = 0;
-      }
-      if (obj->material->mirrorPolys) {
-        mem_Free(obj->material->mirrorPolys);
-        obj->material->mirrorPolys = 0;
-      }
-    }
+    /* tl: no mirror copy to free (the TL's D3MESH has none: d3_DisposeObject tl:0x4327e0) */
     if (obj->type == 6 || (obj->type == 5 && obj->name[0] == 'r'))
       d3_LightRemoveRecords(obj, 0);
     d3_ForEachObject(scene, 0, 7, (D3OBJECTCB)d3_LightRemoveRecords, obj);
@@ -1658,16 +1647,7 @@ void d3_DisposeObject(D3OBJECT *obj) {
       d3anim_FreePath(obj);
     if (obj->state & 2)
       d3_UnlinkTop(obj);
-    if (obj->material && obj->material->mirrorSource) {
-      if (obj->material->mirrorPoints) {
-        mem_Free(obj->material->mirrorPoints);
-        obj->material->mirrorPoints = 0;
-      }
-      if (obj->material->mirrorPolys) {
-        mem_Free(obj->material->mirrorPolys);
-        obj->material->mirrorPolys = 0;
-      }
-    }
+    /* tl: no mirror copy to free (the TL's D3MESH has none: d3_DisposeObject tl:0x4327e0) */
     if (obj->type == 6 || (obj->type == 5 && obj->name[0] == 'r'))
       d3_LightRemoveRecords(obj, 0);
     d3_ForEachObject(scene, 0, 0x87, (D3OBJECTCB)d3_LightRemoveRecords, obj);
@@ -1780,7 +1760,7 @@ void d3_AllocObjectPolys(D3SURF *info) {
     info->keys = mem_Alloc((info->nkeys + 8) * 0x50, "d3:AllocObjectPoints");
   }
 }
-/* 0x43cc90, frees one surface of a mesh: fades the surface out through d3_SetObjectAlpha (alpha 0xff, not
+/* 0x43cc90, tl:0x432ba0, frees one surface of a mesh: fades the surface out through d3_SetObjectAlpha (alpha 0xff, not
    modulated) while it is still visible, then frees the keys, the triangles, the texture handles and the
    three texture names. */
 
@@ -1798,16 +1778,8 @@ void d3_FreeSurf(D3SURF *s) {
     flags.f.b[0] = 0xff;
     d3_SetObjectAlpha(s->owner, s, flags.f);
   }
-  if (s->nkeys > 0 && s->keys) {
-    mem_Free(s->keys);
-    s->keys = 0;
-    s->nkeys = 0;
-  }
-  if (s->ntris > 0 && s->tris) {
-    mem_Free(s->tris);
-    s->tris = 0;
-    s->ntris = 0;
-  }
+  s->nkeys = 0; /* tl: no point or triangle array to free (tl:0x432be3) */
+  s->ntris = 0;
   if (s->texHandles) {
     if (s->mesh)
       for (i = 0; i < s->mesh->ntex; i++)
@@ -1843,8 +1815,9 @@ void d3_FreeMesh(D3OBJECT *obj) {
   }
   obj->info = 0;
 }
-/* 0x43ce10, initializes one surface: flags (alpha 0xff, the modulation bit clear), empty geometry and the
-   owner object; the three animation slots are reset (play flag off, no data, no frame). */
+/* 0x43ce10, tl:0x432d20, initializes one surface: flags (alpha 0xff, the modulation bit clear), empty geometry
+   and the owner object; the three animation slots are reset (play flag off, no data, no frame). The TL clears
+   unk324 where the exe clears keys, and has no keys / tris to clear. */
 
 void d3_InitSurf(D3SURF *s, D3OBJECT *owner) {
   int i;
@@ -1852,9 +1825,8 @@ void d3_InitSurf(D3SURF *s, D3OBJECT *owner) {
 
   s->flags.i = 0;
   s->flags.f.b[0] = 0xff;
-  s->keys = 0;
+  s->unk324 = 0;
   s->nkeys = 0;
-  s->tris = 0;
   s->ntris = 0;
   s->mesh = 0;
   s->owner = owner;
@@ -1923,15 +1895,16 @@ void d3_InitObject(D3OBJECT *obj) {
   d3_SetObjectRotXYZ(obj, 0, 0, 0);
   d3_SetObjectPosXYZ(obj, 0, 0, 0);
 }
-/* 0x43cfb0, gives obj an empty mesh block (D3MESH, 0x970 bytes, "d3:AddObjectDrawData") when it has none:
-   the four surfaces and four shadow slots are initialized, the counters, mirror pointers and the copy
-   pointers are cleared, frameStamp is -1 (never transformed) and flags gets 0x40 (no vertex animation). */
+/* 0x43cfb0, tl:0x432eb0, gives obj an empty mesh block (D3MESH, the TL's 0x1640 bytes, "d3:AddObjectDrawData")
+   when it has none: the four surfaces and four shadow slots are initialized, the counters cleared, frameStamp is -1
+   (never transformed) and flags gets 0x40 (no vertex animation). The TL's mesh has no mirror copy and no light
+   generation to clear. */
 
 void d3_AddObjectDrawData(D3OBJECT *obj) {
   int i;
 
   if (!obj->material) {
-    obj->material = mem_Alloc(0x970, "d3:AddObjectDrawData");
+    obj->material = mem_Alloc(0x1640, "d3:AddObjectDrawData");
     for (i = 0; i <= 3; i++)
       d3_InitSurf(&obj->material->surf[i], obj);
     for (i = 0; i < 4; i++) {
@@ -1943,12 +1916,8 @@ void d3_AddObjectDrawData(D3OBJECT *obj) {
     }
     obj->material->nsurf = 0;
     obj->material->freeCallback = 0;
-    obj->material->mirrorPoints = 0;
-    obj->material->mirrorPolys = 0;
-    obj->material->mirrorSource = 0;
     obj->material->groundOffset = 0;
     obj->material->lightScale = 1.0f;
-    obj->material->lightGeneration = 0;
     obj->material->frameStamp = -1;
     obj->material->flags |= 0x40;
   }

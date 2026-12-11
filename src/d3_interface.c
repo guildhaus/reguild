@@ -114,6 +114,7 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
   if (set == surf->texSet)
     return 1;
   obj->state |= 4;
+#ifndef DCP_TARGET_tl /* the TL's D3MESH has no mirror copy (d3.h; d3if_SelectTextureSet tl:0x43ae80) */
   obj->material->mirrorSource = 0;
   if (obj->material->mirrorPoints) {
     mem_Free(obj->material->mirrorPoints);
@@ -123,6 +124,7 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
     mem_Free(obj->material->mirrorPolys);
     obj->material->mirrorPolys = 0;
   }
+#endif
   ops = surf->mesh;
   if (set < ops->nsets) {
     for (i = 0; i < ops->ntex; i++) {

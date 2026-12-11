@@ -716,9 +716,17 @@ struct
 };
 
 struct
-    D3SURF { /* 0x198 bytes, a surface of a mesh (one level of detail) with its own geometry */
+    D3SURF { /* 0x198 bytes (tl: 0x4a4), a surface of a mesh (one level of detail) with its own geometry */
   D3VERTEX *keys; /* 0x00, the points, followed by the 8 bounding box corners */
   D3TRI *tris;    /* 0x04 */
+#ifdef DCP_TARGET_tl
+  /* tl: the TL's D3SURF is 0x4a4 bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x4a4): nkeys tl:0x310, ntris
+     tl:0x314, mesh tl:0x318, texHandles tl:0x31c, owner tl:0x320 (d3_FreeSurf tl:0x432ba0, d3_InitSurf tl:0x432d20),
+     tl324, slots tl:0x328, flags tl:0x49c. What the 0x310 bytes before nkeys hold is open. keys / tris are ours there
+     (the exe's sources still use them): no TL code read so far touches them (d3_InitSurf / d3_FreeSurf neither clear
+     nor free them, the TL's d3sm_ShadowCB tl:0x44fa90 reads the points through mesh). */
+  unsigned char unk008[0x308];
+#endif
   int nkeys;      /* 0x08 */
   int ntris;      /* 0x0c */
   struct D3BGF *
@@ -727,6 +735,9 @@ struct
       *texHandles; /* 0x14, the surf's textures (mesh->ntex of them) */
   D3OBJECT *
       owner; /* 0x18, the object whose mesh this surf belongs to (set by d3_InitSurf) */
+#ifdef DCP_TARGET_tl
+  int unk324; /* tl:0x324, cleared first by d3_InitSurf tl:0x432d20; its use is open */
+#endif
   D3ANIMSLOT
   slots[3]; /* 0x1c, the three vertex animation slots (d3anim_StartAnim) */
   union {
@@ -742,8 +753,14 @@ struct
 };
 
 typedef struct
-    D3MESHSUB { /* 0x80 bytes, the shadow of one light (d3s.c), 4 per mesh */
+    D3MESHSUB { /* 0x80 bytes (tl: 0x9c), the shadow of one light (d3s.c), 4 per mesh */
   struct TSTEXTURE *tex; /* 0x00 */
+#ifdef DCP_TARGET_tl
+  /* tl: the TL's D3MESHSUB is 0x9c bytes (d3_AddObjectDrawData tl:0x432eb0 steps by 0x9c and clears tex tl:0x00,
+     light tl:0x08, dir tl:0x1c..0x24; d3s_CacheBind stores cache at tl:0x0c): a dword before light and 0x18 more
+     bytes after dir, where is open (ours: after simple, one gap with its padding) */
+  void *unk04;
+#endif
   D3OBJECT *light;       /* 0x04 */
   struct D3SCENT *cache; /* 0x08, the cached shadow texture (d3s.h) */
   unsigned char *map;    /* 0x0c, height map data */
@@ -760,11 +777,15 @@ typedef struct
   int ix0, ix1, iz0, iz1; /* 0x5c, in map cells */
   int bz0, bx0, bz1, bx1; /* 0x6c, in 8x8 blocks; bz0 -1 = none */
   unsigned char simple;   /* 0x7c */
+#ifndef DCP_TARGET_tl
   char pad7d[0x3];
+#else
+  unsigned char unk81[0x1b];
+#endif
 } D3MESHSUB;
 
 typedef struct
-    D3MESH { /* 0x970 bytes, what D3OBJECT::material points to ("d3:AddObjectDrawData") */
+    D3MESH { /* 0x970 bytes (tl: 0x1640), what D3OBJECT::material points to ("d3:AddObjectDrawData") */
   void (*freeCallback)(
       D3OBJECT *
           obj); /* 0x000, optional object callback, called before the mesh is freed
@@ -795,12 +816,21 @@ typedef struct
       groundOffset; /* 0x954, offset added to the mesh's ground height (d3s_GetGround) */
   float
       lightScale; /* 0x958, light brightness scale (ch.c: 1.8 for characters) */
+#ifndef DCP_TARGET_tl
   unsigned int lightGeneration; /* 0x95c */
   struct D3VERTEX
       *mirrorPoints; /* 0x960, mirrored point array ("d3_mir:MirroredPoints") */
   struct D3TRI
       *mirrorPolys; /* 0x964, mirrored polygon array ("d3_mir:MirroredPolys") */
   D3SURF *mirrorSource; /* 0x968, the surf the mirror copy was made from */
+#else
+  /* tl: the TL's D3MESH is 0x1640 bytes ("d3:AddObjectDrawData" tl:0x432eb0): surf tl:0xf4, sub tl:0x1384,
+     groundOffset tl:0x15f4, lightScale tl:0x15f8, nsurf tl:0x163c, flags tl:0x163d. The 0x40 bytes between are a
+     matrix (tl:0x447830 builds it with D3DXMatrixMultiply from worldMatrix): no room for lightGeneration and the
+     mirror copy, which the TL does not have (d3_AddObjectDrawData, d3_DisposeObject tl:0x4327e0 and
+     d3if_SelectTextureSet tl:0x43ae80 neither clear nor free them; the image has no "d3_mir:" string). */
+  D3MATRIX unk15fc; /* tl:0x15fc, its meaning open */
+#endif
   unsigned char nsurf;  /* 0x96c */
   unsigned char
       flags; /* 0x96d, 0x40 = no vertex animation (d3anim_StepObject) */

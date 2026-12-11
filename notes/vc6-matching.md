@@ -54,7 +54,8 @@ measure` marks two observations that disagree: try both. Some notes name scripts
 - **Copies, fills, strings** (42 rules): Inline string copies, compares and lengths; Constant fills: memset against
   element loops; Zero stores and clears; Generic inline memset and asm macros (D3_ZERO, AI_ZERO, copy twins); Struct
   assignment against field copies
-- **Declaration set, headers, unit order** (24 rules): Tie-break sensitive functions (sv_t's tutorial chapters);
+- **Declaration set, headers, unit order** (30 rules): Declaration counts: symbol ordinals mod 64 (the law and
+  the rule for a header change); Tie-break sensitive functions (sv_t's tutorial chapters);
   Callees defined above the caller (same-TU register knowledge); A missing call: side-effect-free body above the
   caller; Shared struct member lists (d3.h, d3_engine.h, ai.h); Declarations and includes in shared headers;
   Prototype order and lint errors
@@ -7976,6 +7977,62 @@ the stack at every instruction.
 
 ## Declaration set, headers, unit order
 Effects from outside the function's text: headers, a struct or extern that moves another function, callees defined above or below, unit boundaries.
+
+### Declaration counts: symbol ordinals mod 64 (the law, measured 2026-12)
+- **The mechanism**: C1 gives every symbol it enters a running ordinal per translation unit; C2's register allocator
+  frees the function's unreferenced constant candidates in a walk over 64 buckets, keyed by `value & 0x3f` for an
+  integer constant and by `ordinal & 0x3f` for a string literal or a global whose address the function uses (see
+  "Tie-break sensitive, mechanically" under Register allocation). That walk sets the initial candidate ids, and
+  where a function reloads two or more split pieces at one edge, the reloads come out in id order. So such a
+  function's code depends on the ordinals of its literals **mod 64**. Every declaration in front of the function
+  moves them all by its count: a struct with N members anywhere in an included header is N + 1 symbols, and the
+  victim can be in any unit that includes it.
+- **Isolated outside the tree** (ls_ReadSaveHeader alone with a stand-in LSHDR and N dummies in front, 0 .. 129):
+  the code has two forms with **period 64**, the other form at N mod 64 in 4..9 and 46..55. Only the ordinal of its
+  first literal `"ls:tmp"` counts. Block-scope externs after that literal change nothing; in front of it they shift
+  the pattern; declarations after the function change nothing. In the real build the same function flips at
+  N = 2..7 and 44..53 (period 64), and ai_CalcAngriff at 11..20, 34..43, 47..48.
+- **What counts, measured one form at a time** (each shifts the pattern by exactly this many): `extern int x;` 1;
+  `typedef int t;` 1; `struct S;` 1; `typedef struct S S;` 2; `typedef struct { int a; } T;` 3 (the anonymous
+  tag counts); a struct, union or bitfield member 1 each, plus 1 for the tag; nested anonymous struct / union
+  1 for its tag plus its members; enum: tag + 1 per constant; a prototype: 1 + 1 per parameter, +1 more per
+  *named* parameter (`int f(int, int, int);` 4, `int f(int a, int b, int c);` 7, `int f(void);` 2, `int f();` 1);
+  each distinct `#include`d file 1 (the same file twice: 1); a local at function scope 1; a string literal 1. Not
+  counted: macros (`#define`), comments, blank lines, identifier length, type complexity (`int (*f)(int, char *,
+  double, struct q *, long[3])` is 7: 1 + 5 parameters + the new tag `q`), and redeclaring a name already
+  declared. A function definition costs more than its prototype (a static two-parameter function: 6): measure it.
+- **Not heap layout**: the length of an environment variable (0 .. 4000 bytes) and of identifiers (1 .. 1000
+  characters) never moved the code; only the count does.
+- **Were the exe's headers lucky?** No: most functions have no such reload edge, and the sensitive ones keep their
+  form for most residues (ls_ReadSaveHeader for 48 of 64). The exe's sensitive functions were kept by choice (the
+  sv_t tutorial chapters, ai_CalcMeisterWache below: declarations moved or added until they held) and by
+  `headers sample` rounds. The original's headers had their own counts. Ours only need to match them mod 64 in
+  front of each sensitive function. Both readings agree.
+- **The rule for a header change** (the TL's D3SURF / D3MESH were the case):
+  1. Count the change's net declarations k by the table above (members + tags + typedef names + parameters
+     ..; a removed member is -1). Renames and type changes are 0.
+  2. Know which k are safe: `python tools/tl/declscan.py --target tl --header include/d3.h --before "<a file-scope
+     line after the change>"` puts N dummies there for N = 0..63 and lists what falls per N. The run on the TL
+     (5495 byte, layout effects set aside) found everything byte for k mod 64 in {0, 63, 62, 56, 55}, i.e. k in
+     {0, -1, -2, -8, -9}. The victims elsewhere: ls_ReadSaveHeader, ai_CalcAngriff, ai_CalcMeisterWache (it
+     holds only at k = 0, 1, 6, 7), he_RunBurglary, gm_RefreshGoodsLists, ai_FillEnemiesTab. gm_LoadTables and
+     ai_RunMasterEvaluation became byte at some k: they are sensitive too.
+  3. Steer k only with freedoms the evidence leaves open, and say so in the comment: how an unknown gap is cut (one
+     `unk_XXXX[n]` or several), where unknown bytes sit when the code does not place them (in a gap with the
+     struct's padding, or as their own gap), which exe-only members a target lacks (drop them when the target's
+     code shows they are gone), which header carries a declaration. Do not add a member the evidence does not
+     give.
+  4. Judge with the whole build (`dcp build` / `dcp check <target>`), not the unit. Count only instruction or
+     encoding changes inside functions, not call targets or data addresses that moved with /OPT:ICF or the
+     commons (notes/tl-layout-deferred.md).
+- **Applied (TL D3SURF / D3MESHSUB / D3MESH, include/d3.h)**: the previous worker's layout added 5 members (k = 5:
+  ls_ReadSaveHeader, ai_CalcAngriff and he_RunBurglary fell; with 24 or 32 ai_CalcMeisterWache fell). The image's
+  own evidence then removed 5. The TL's D3MESH has a matrix in its 0x40 bytes after lightScale (tl:0x447830,
+  D3DXMatrixMultiply into mesh+0x15fc), so there is no room for lightGeneration and the three mirror-copy
+  pointers. No TL function clears or frees them, and the image has no "d3_mir:" string. D3MESHSUB's 0x18 unknown
+  bytes share one gap with its trailing padding. Net k = 0. Nothing fell; d3_InitSurf, d3_AddObjectDrawData and
+  d3_FreeMesh are byte, and many d3 / ch / gm drafts improved by hundreds of bytes (ch_CheckAniMorph 667 -> 32,
+  gm_ChooseHeadIcon 651 -> 9, init_LoadSiteScene 655 -> 9, d3_GetBounds 303 -> 5, d3_FreeSurf 211 -> 11).
 
 ### Tie-break sensitive functions (sv_t's tutorial chapters)
 - **ai_TutorialInitChapter2 / 3 (unk_575860, sv_t) flip on the unit's declaration set alone** (byte in 17 of 32

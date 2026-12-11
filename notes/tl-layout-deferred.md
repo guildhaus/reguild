@@ -13,7 +13,8 @@ function count when a change is judged; differences that come only from these ca
 | gm_ReleaseCharacter | 0x4f1df0 | ICF survivor | +0x30 `call d3t_InflateObjectTree`: ours calls the surviving empty function |
 | ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (0x40ba10) |
 | ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group: ours reaches another copy (0x40ba20) |
+| ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: since the TL's minimal d3_MirDrawObject (`return 1`, src/d3_mir.c) joined the group, ours reaches another copy (0x45fb00) |
 
-Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit after 43a26bca), which steered
+Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
 tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` if survivors still differ.
