@@ -483,12 +483,17 @@ D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
       h->entries = 0;
     if (h->data)
       d3sm_Build(h, t);
+#ifdef DCP_TARGET_tl /* the TL's (tl:0x4507c0) prints nothing. Draft: the image pushes esi first (ours after
+                        the size test) */
+    ret = h;
+#else
     if (size < 0) {
       OutputDebugString("d3sm_Create(shadow)\n");
       return h;
     }
     OutputDebugString("d3sm_Create\n");
     ret = h;
+#endif
   }
   return ret;
 }
@@ -497,10 +502,12 @@ D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
 
 void d3sm_Destroy(D3SM *h) {
   if (h) {
+#ifndef DCP_TARGET_tl /* the TL's (tl:0x450850) prints nothing */
     if (h == d3sm_Shadow)
       OutputDebugString("d3sm_Destroy(shadow)\n");
     else
       OutputDebugString("d3sm_Destroy\n");
+#endif
     if (h->entries) {
       mem_Free(h->entries);
       h->entries = 0;

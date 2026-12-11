@@ -930,6 +930,7 @@
 0x0044f460 d3sm_Sample
 0x0044f9d0 d3sm_BoundsCB
 0x00450290 d3sm_Replace
+0x00450850 d3sm_Destroy
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
 0x00450a50 d3_GetHeightAt
