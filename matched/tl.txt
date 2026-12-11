@@ -3894,10 +3894,13 @@
 0x00597ee0 ai_DomizilGoodInRange
 0x00597f50 ai_AskBonusAmount
 0x005980a0 ai_CreatePersonnelRow
+0x005981c0 ai_FillPersonnelRow
 0x00598470 ai_DomizilFreeRow
 0x005984e0 ai_FillVacantPersonnelRow
 0x00598930 ai_UpdateBldCarts
+0x00598b00 ai_PersonnelBook
 0x0059af60 ai_AskHelperBonus
+0x0059b0b0 ai_HelperBook
 0x0059c180 ai_BuyCartWindow
 0x0059c4b0 ai_SellCarts
 0x0059c5f0 ai_SendTransportOrder

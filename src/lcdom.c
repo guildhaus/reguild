@@ -425,8 +425,12 @@ void ai_FillPersonnelRow(AICHAR *ch, G9DOMIZILROW *row, int bars) {
 
   bt = &ai_BTypesPtr[ch->bld->type];
   d2_SetForm(row->view, 3);
+#ifdef DCP_TARGET_tl /* the TL passes the row's dwords */
+  row->icon = d2_WinOpenPic(row->x + 2, row->y, ch->picture, d2_LastWindow);
+#else
   row->icon = d2_WinOpenPic((short)row->x + 2, (short)row->y, ch->picture,
                             d2_LastWindow);
+#endif
   io_CharacterName(ch->id, 1, 1, text);
   d2_SetObjText(row->text, text);
   d2_Objs_ptr[row->text].centred = 1;
@@ -753,7 +757,9 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
   if (bt->kind != 5 && bt->kind != 9) {
     d2_SetForm(book->views[0], 3);
     ai_CreatePersonnelRow(d2_LastWindowPtr->w / 2 - 0x18, 0x20, &masterRow);
-    i = d2_CreateWinText(masterRow.x - 0x38, masterRow.y - 0x20,
+    /* the casts: tl:0x598d92 (x read as a word) / 0x598d9a (the sum sign-extended); no-ops under the exe's short
+       parameters */
+    i = d2_CreateWinText((short)masterRow.x - 0x38, (short)(masterRow.y - 0x20),
                          txt_Ptrs[TXT_MN_PERSONALBUCH_STATISTIK + 3],
                          d2_LastWindow);
     d2_Objs_ptr[i].centred = 1;
@@ -1401,9 +1407,13 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       if (c != 0) {
         if (rows[i].icon == -1) {
           d2_SetForm(rows[i].view, 3);
+#ifdef DCP_TARGET_tl /* the TL passes the row's dwords (tl:0x59a783 / 0x59a786) */
+          rows[i].icon = d2_WinOpenPic(rows[i].x + 0x1a, rows[i].y, c->picture, d2_LastWindow);
+#else
           rows[i].icon =
               d2_WinOpenPic((short)rows[i].x + 0x1a, (short)rows[i].y,
                             c->picture, d2_LastWindow);
+#endif
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
           d2_Objs_ptr[rows[i].text].centred = 1;
@@ -1925,9 +1935,13 @@ void ai_HelperBook(AIBLD *bld, char *model) {
       if (c != 0) {
         if (rows[i].icon == -1) {
           d2_SetForm(rows[i].view, 3);
+#ifdef DCP_TARGET_tl /* the TL passes the row's dwords (tl:0x59a783 / 0x59a786) */
+          rows[i].icon = d2_WinOpenPic(rows[i].x + 0x1a, rows[i].y, c->picture, d2_LastWindow);
+#else
           rows[i].icon =
               d2_WinOpenPic((short)rows[i].x + 0x1a, (short)rows[i].y,
                             c->picture, d2_LastWindow);
+#endif
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
           d2_Objs_ptr[rows[i].text].centred = 1;
