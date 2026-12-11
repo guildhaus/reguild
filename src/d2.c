@@ -4602,14 +4602,18 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   memset(&desc, 0, sizeof desc);
   desc.w = dd_WVar;
   desc.h = dd_HVal;
+#ifndef DCP_TARGET_tl /* the TL's D2SURF has no DirectDraw surface (its d2_Open is not written) */
   desc.DDSurface = dd_BackBuffer;
+#endif
   d2_ScreenSurf = d2_MakeSurface(&desc, 4);
   if (!d2_ScreenSurf)
     return 0;
   memset(&desc, 0, sizeof desc);
   desc.w = dd_WVar;
   desc.h = dd_HVal;
+#ifndef DCP_TARGET_tl /* the TL's D2SURF has no DirectDraw surface (its d2_Open is not written) */
   desc.DDSurface = dd_FrontBuffer;
+#endif
   d2_FrontSurf = d2_MakeSurface(&desc, 6);
   if (!d2_FrontSurf)
     return 0;

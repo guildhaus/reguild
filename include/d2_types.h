@@ -22,6 +22,40 @@ typedef struct
   struct TSTEXTURE *sprite; /* 0x60 */
 } D2FADE;
 
+#ifdef DCP_TARGET_tl
+struct IDirect3DTexture8; /* <d3d8.h> */
+struct IDirect3DSurface8;
+typedef struct D2SURF { /* tl: 0x5c bytes (d2_MakeSurface tl:0x468e70 allocates 0x5c and copies 0x17 dwords), a
+                           Direct3D 8 texture or image surface (src/tl/surface.c) */
+  int makeFlags;     /* 0x00, d2_MakeSurface's flags (0x10: a render target, d2_BlitPartD3D tl:0x4684e0) */
+  int w;             /* 0x04 */
+  int h;             /* 0x08 */
+  int rowbytes;      /* 0x0c, the pitch in bytes while locked (d2_LockSurface tl:0x4683ef) */
+  int pitch;         /* 0x10, in pixels */
+  unsigned char bpp; /* 0x14, 16 or 32 (d2_MakeSurface) */
+  char pad15[3];
+  int unk18;
+  union {
+    unsigned short *bits; /* 0x1c, the pixels while locked */
+    unsigned char *bytes;
+  };
+  struct IDirect3DTexture8 *tex;  /* 0x20 */
+  struct IDirect3DSurface8 *surf; /* 0x24, the texture's level 0, or an image surface */
+  int format;                     /* 0x28, its D3DFORMAT */
+  int left;                       /* 0x2c, clip rectangle */
+  int top;                        /* 0x30 */
+  int right;                      /* 0x34 */
+  int bottom;                     /* 0x38 */
+  int locked;                     /* 0x3c */
+  int external;                   /* 0x40, 1: wraps a texture / surface made elsewhere */
+  int manualBlit;                 /* 0x44, 1: copy by hand (d2_BlitPartMode tl:0x4688aa) */
+  int unk48;
+  int memSize; /* 0x4c, the texture's bytes + 0x5c (d2_UpdateSurfaceMem tl:0x468490) */
+  int valid;   /* 0x50, d2_LockSurface refuses a surface without (d2_MakeSurface: 0 for a wrapped surface) */
+  int texW;    /* 0x54, the texture's size (a power of two where the card needs one) */
+  int texH;    /* 0x58 */
+} D2SURF;
+#else
 typedef struct
     D2SURF { /* 0x40 bytes, a GFX.C surface (made by d2_MakeSurface): system memory pixels or a
                 DirectDraw surface; the widgets are drawn on one */
@@ -49,6 +83,7 @@ typedef struct
                      DirectDraw's, nothing allocated or freed here) */
   int manualBlit; /* 0x3c, 1: blit by hand (hardware blit failed) */
 } D2SURF;
+#endif
 
 typedef struct D2WIN { /* 0x3c4 bytes (tl: 0x3cc, d2_CreateWindow tl:0x461f70 steps by 0x3cc), d2_WinsTbl[0..0x60] */
   int id;              /* 0x00, own index */

@@ -862,3 +862,15 @@ void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void
                          (void *)dd_Exit, (void *)dd_BeginLines, (void *)dd_Line, (void *)dd_EndLines,
                          (void *)d8_InvalidateObjects, (void *)d8_Reset, (void *)d8_SetGamma,
                          (void *)d8_TestCooperativeLevel, (void *)dd_Flip, 0};
+
+/* STUB, not in the image: the exe's surface functions the TL's surface unit (src/tl/surface.c) has not; the exe's
+   sources of shp, lcdom, svtip, rt and d2 still name them until the TL's versions of their callers are
+   reconstructed */
+void d2_SetColour(unsigned char *c, unsigned char r, unsigned char g, unsigned char b) { d8_StubCalls = 24; }
+void d2_ConvertRgbTo16(int a, int b, unsigned int w, unsigned int h, unsigned char *src, int c, int d, void *s) { d8_StubCalls = 25; }
+void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h, unsigned short *src, int c, int d, unsigned char *dst) { d8_StubCalls = 26; }
+void *d2_CopySurface(void *surf) { return (void *)(d8_StubCalls = 27); }
+int d2_PutPixel(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 28; }
+int d2_PutPixelClipped(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 29; }
+void d2_DrawRectOutline(int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b, void *surf) { d8_StubCalls = 30; }
+int d2_BlitPartToDD(int sx, int sy, int w, int h, void *src, int x, int y, void *dst) { return d8_StubCalls = 31; }
