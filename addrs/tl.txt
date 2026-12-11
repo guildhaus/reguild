@@ -4191,6 +4191,8 @@
 0x005a2ed0 ai_DenounceWindow
 0x005a31d0 ai_PamphletAmountCB
 0x005a34d0 ai_PamphletWindow
+0x005a3550 ai_NoticeBoardWindow
+0x005a38d0 ai_BardWindow
 0x005a3d20 ai_FeastWindow
 0x005a47f0 ai_SellBuildingWindow
 0x005a49c0 ai_RenovationWindow
