@@ -49,8 +49,9 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 |---|---|---|---|
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
-| ai_CalcMeisterRaeuber | 0x471370 | the TL's D3MESHSUB (include/d3.h: the shadow slot's colour, vertex and index buffer; two new struct tags, net k = +2) | 5 bytes from +0x29b: `mov [esp + 0x28], edi` after `mov esi, ai_Grid+2` in the image |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
+| ai_CalcAngriff | 0x46fc10 | the TL's D3BGF (include/d3.h: the box, the D3DX mesh arrays and the expanded points d3iot_Finish builds, tl:0x204..0x2a0; net k = +3) | 5 bytes from +0x89: `mov [esp + 0x2c], edi` after `mov esi, ai_Grid+2` in the image; declscan before D3BGF: N = 0 .. 7 (net +3 .. +10) keep it fallen |
+| ai_TutorialInitChapter2 | 0x567460 | the same D3BGF change | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3BGF: N = 1 and 3 (net +4 / +6) keep it, no plausible form of the members gives those counts |
 
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
@@ -74,6 +75,11 @@ fell with the D3MESHSUB change (rows above).
 With the TL's d3_fl (src/tl/d3_fl.c, the TL's D3FLTILE / D3FLMAP in include/d3_fl.h) ai_CalcAngriff is byte again
 (its row removed), ai_DecideLeisureAction and he_ReleaseEvents are byte again (ICF, their rows stay); _tr_init fell
 again (its row).
+With the TL's d3_anim (src/tl/d3_anim.c) and the TL's d3_io_t stock objects (D3BGF tl:0x204..0x2a0)
+d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, d3_Shutdown and
+ai_MsgPayPct1to3Type0c are byte again (ICF, their rows stay); ai_DecideLeisureAction and he_ReleaseEvents fell again
+(their rows); ai_CalcMeisterRaeuber and rt_EditPointDialog are byte again (the former's row removed); ai_CalcAngriff and
+ai_TutorialInitChapter2 fell (rows above).
 
 ## Callers not reconstructed yet
 

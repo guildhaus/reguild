@@ -187,6 +187,8 @@ list(TRANSFORM TL_UNITS REPLACE "^src/d3_sky\\.c$" "src/tl/d3_sky.c")
 # the TL's lights (Direct3D 8 device lights; d3_ShadeInit / d3_ShadeReset in their place): notes/build-reasons.md,
 # Target tl, units
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_light\\.c$" "src/tl/d3_light.c")
+# the TL's d3_anim (animated points written into a D3DX mesh): notes/build-reasons.md, Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_anim\\.c$" "src/tl/d3_anim.c")
 # the TL's ground (Direct3D 8 meshes per tile type, water vertex / index buffers): notes/build-reasons.md, Target tl,
 # units
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_fl\\.c$" "src/tl/d3_fl.c")

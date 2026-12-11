@@ -851,8 +851,9 @@ struct
 #ifdef DCP_TARGET_tl
   /* tl: the TL's D3BGF is 0x2a4 bytes (d3_AddFLChunk tl:0x445890 allocates 0x2a4): a float here (refs tl:0x1e0 in
      d3io_ReleaseObject tl:0x4428e0, ntex tl:0x1e4 / nsets tl:0x1e8 in d3iot_LoadBGF tl:0x441920 and d3_FindBGF
-     tl:0x444e70), added to the radius d3anim_GetMesh gives (d3_DrawObject tl:0x4318a9, d3_MirDrawObject
-     tl:0x447948): the radius of the box the lights are ranked for */
+     tl:0x444e70): the radius around the box's centre (d3iot_CalcBounds tl:0x440d3f), added to the radius
+     d3anim_GetMesh gives (d3_DrawObject tl:0x4318a9, d3_MirDrawObject tl:0x447948): the radius of the box the
+     lights are ranked for */
   float radiusAdd;
 #endif
   int refs;       /* 0x1dc */
@@ -879,21 +880,25 @@ struct
   D3BGF *prev;    /* 0x200, towards the head sentinel d3engine_ListStockStart */
   char *texnames; /* 0x204, ntex names of 0x40 bytes */
 #ifdef DCP_TARGET_tl
-  /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200), cut where d3iot_Finish tl:0x440d50 shows a field starts;
-     what the fields mean is open */
-  unsigned char unk204[4];   /* tl:0x204 */
-  unsigned char unk208[0x5c]; /* tl:0x208, its address taken by d3iot_Finish's loop over the points */
-  struct ID3DXMesh *dxMesh;   /* tl:0x264, the D3DX mesh (d3iot_Finish stores the result of tl:0x4414a0(m));
-                                d3_DrawObject draws its subsets, one per texture */
+  /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200): what d3iot_Finish tl:0x440d50 and its callees tl:0x440fd0 /
+     tl:0x4414a0 build, named from their allocation tags ("d3io:StockObject..") */
+  D3VECTOR box[8]; /* tl:0x204, the box's corners (d3iot_Finish copies them from behind the points) */
+  struct ID3DXMesh *dxMesh;   /* tl:0x264, the D3DX mesh (d3iot_Finish stores the result of d3iot_CreateMesh
+                                tl:0x4414a0); d3_DrawObject draws its subsets, one per texture */
   struct ID3DXMesh *animMesh; /* tl:0x268, cleared by d3iot_Finish: the copy an animated surf's points are written
                                 into (d3anim_GetMesh tl:0x42fe50 makes it, flag 2) */
   float plane[4];            /* tl:0x26c, the mirror's plane (flag 4): D3DXPlaneNormalize(tl:0x26c, tl:0x26c) in
                                 d3iot_Finish, reflected by d3_MirRender tl:0x4476a0 */
-  unsigned char unk27c[8];   /* tl:0x27c */
-  void *unk284;              /* tl:0x284, d3iot_Finish: mem_Alloc(ntex * 4), d3io_AttachStock tl:0x440280 reads it */
-  void *unk288;              /* tl:0x288, d3iot_Finish: mem_Alloc(.. * 4) */
-  void *unk28c;              /* tl:0x28c, d3iot_Finish: mem_Alloc(npolys * 0x18) */
-  unsigned char unk290[0x10]; /* tl:0x290 */
+  D3VECTOR *points;          /* tl:0x27c, "d3io:StockObjectVertices": the points' positions (d3iot_CreateMesh) */
+  unsigned short *indices;   /* tl:0x280, "d3io:Indices": the polys' point indices */
+  struct TSTEXTURE **textures; /* tl:0x284, "d3io:StockObjectTextures": per texture the first poly's (d3iot_Finish),
+                                  d3io_AttachStock tl:0x440280 reads it */
+  unsigned long *materials;  /* tl:0x288, "d3io:StockObjectMaterials": the polys' mat (the attribute buffer) */
+  float *uvs;                /* tl:0x28c, "d3io:StockObjectUVs": the polys' uv (6 floats each) */
+  int nexpVerts;             /* tl:0x290, the points with one copy per uv (d3iot_ExpandVerts tl:0x440fd0, flag 2) */
+  float *expUV;              /* tl:0x294, "d3io:StockObjectUV": their uv (2 floats each) */
+  unsigned short *expIndices; /* tl:0x298, "d3io:StockObjectIndices": the polys' indices into them */
+  int *repeat;               /* tl:0x29c, "d3io:StockObjectVertexRepeat": the copies of each point */
 #endif
   unsigned char
       nattach; /* 0x208 (tl: 0x2a0, d3_FindBGF tl:0x444e70), the attachment points in use (d3_FindBGF stores the

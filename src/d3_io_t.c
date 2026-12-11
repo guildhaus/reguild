@@ -9,7 +9,11 @@
 #include <string.h>
 #include <math.h>
 #include <windows.h>
+#ifndef DCP_TARGET_tl
 #include <d3d.h>
+#else
+#include "d8_vesa.h" /* the TL's stock objects build D3DX meshes (d3iot_Finish) */
+#endif
 #include "d3.h"
 #include "d3_engine.h"
 #include "d3_fl.h"
@@ -55,6 +59,83 @@ D3BGF *d3io_FindStock(char *name) {
 /* 0x44c610, builds surf from the stock object `name`: vertices and triangles, vertex colours from the colour
    key, the texture set; counts the surface (unless it is the shadow surface 3) */
 
+#ifdef DCP_TARGET_tl
+/* the copy of d3io_AttachStock: size, src and dst through temps (d3_d3d.h's D3_COPY3) */
+/* clang-format off */
+#define D3IOT_COPY3(dst, src, size) {                           \
+    int _cn = (size); void *_cs = (src); void *_cd = (dst);     \
+    __asm mov edi, _cd                                          \
+    __asm mov esi, _cs                                          \
+    __asm mov ebx, _cn                                          \
+    __asm lea ecx, [edi+edi*2]                                  \
+    __asm and ecx, 3                                            \
+    __asm sub ebx, ecx                                          \
+    __asm jle D3_COPY_LABEL(__LINE__)                           \
+    __asm rep movsb                                             \
+    __asm mov ecx, ebx                                          \
+    __asm and ebx, 3                                            \
+    __asm shr ecx, 2                                            \
+    __asm rep movsd                                             \
+    __asm D3_COPY_LABEL(__LINE__): add ecx, ebx                 \
+    __asm rep movsb                                             \
+}
+/* clang-format on */
+
+/* tl:0x440280, the TL's: no points or triangles of its own (the stock object's D3DX mesh is drawn); the surf's
+   texture set is the stock object's texture list (textures, d3iot_Finish), referenced, followed by a copy of it
+   (texHandles holds 2 * ntex, "d3_io:CurTexSet") 
+   Draft: 6 bytes, the copy's dst and src temps computed in the other order (registers). */
+void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
+  D3BGF *stock;
+  D3SURF *s;
+  D3MESH *mesh;
+  char buf[0x100];
+  int i, k;
+
+  stock = d3io_FindStock(name);
+  if (stock) {
+    s = surf;
+    s->nkeys = stock->nverts;
+    s->ntris = stock->npolys;
+    s->mesh = stock;
+    s->active = 0;
+    s->texSet = 0;
+    s->texHandles = mem_Alloc(stock->ntex * 2 * sizeof(*s->texHandles), "d3_io:CurTexSet");
+    for (i = 0; i < stock->ntex; i++) {
+      s->texHandles[i] = stock->textures[i];
+      if (s->texHandles[i])
+        tex_AddRef(s->texHandles[i], 1);
+    }
+    D3IOT_COPY3(s->texHandles + stock->ntex, s->texHandles, stock->ntex * sizeof(*s->texHandles));
+    for (i = 0; i < stock->ntex; i++)
+      if (!s->texHandles[i]) {
+        strcpy(buf, "Error attaching Stock-Object \"");
+        strcat(buf, stock->name);
+        strcat(buf, "\": Not all Textures used/found!");
+        break;
+      }
+    mesh = obj->material;
+    if (surf != &mesh->surf[3]) {
+      mesh->nsurf++;
+      if (!obj->info) {
+        obj->info = d3_SelectSurf(obj);
+        if (!obj->info) {
+          k = 0;
+          do {
+            if (k >= 3)
+              break;
+            if (obj->material->surf[k].ntris > 0 &&
+                obj->material->surf[k].nkeys > 0 && obj->material->surf[k].mesh)
+              obj->info = &obj->material->surf[k];
+            k++;
+          } while (!obj->info);
+        }
+      }
+    }
+    stock->refs++;
+  }
+}
+#else
 void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
   D3COLORU col;
   D3BGF *stock;
@@ -164,6 +245,7 @@ void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
     stock->refs++;
   }
 }
+#endif
 /* 0x44c9d0, the file name(s) of a stock object's LOD: lod < 0 the "_s" variant, lod 0 the best one found
    (mode 2) or the base name, else "name_<lod - 1>" */
 
@@ -243,6 +325,52 @@ void d3_AttachMesh(D3OBJECT *obj, D3SURF *surf, char *name) {
   }
 }
 /* 0x44cd40, drops a reference to a mesh and frees it with its textures when the last one is gone */
+#ifdef DCP_TARGET_tl
+/* tl:0x440800, the TL's: releases the textures by the stock object's texture list (textures, d3iot_Finish), its
+   D3DX meshes and the arrays d3iot_Finish / d3iot_CreateMesh / d3iot_ExpandVerts made (the points and polys are
+   already gone) */
+void d3iot_DeleteStockObject(D3BGF *m) {
+  int i;
+  int z = 0;
+
+  if (--m->refs <= z) {
+    m->next->prev = m->prev;
+    m->prev->next = m->next;
+    for (i = z; i < m->ntex; i++)
+      if (m->textures[i])
+        tex_Release(m->textures[i]);
+    mem_Free(m->texnames);
+    m->texnames = 0;
+    mem_Free(m->textures);
+    m->textures = 0;
+    if (m->dxMesh) {
+      d8_RefCount = m->dxMesh->lpVtbl->Release(m->dxMesh);
+      m->dxMesh = 0;
+    }
+    mem_Free(m->points);
+    m->points = 0;
+    mem_Free(m->indices);
+    m->indices = 0;
+    mem_Free(m->materials);
+    m->materials = 0;
+    mem_Free(m->uvs);
+    m->uvs = 0;
+    if (m->tlflags & 2) {
+      if (m->animMesh) {
+        d8_RefCount = m->animMesh->lpVtbl->Release(m->animMesh);
+        m->animMesh = 0;
+      }
+      mem_Free(m->expUV);
+      m->expUV = 0;
+      mem_Free(m->expIndices);
+      m->expIndices = 0;
+      mem_Free(m->repeat);
+      m->repeat = 0;
+    }
+    mem_Free(m);
+  }
+}
+#else
 void d3iot_DeleteStockObject(D3BGF *m) {
   int i, t, max;
   char *used;
@@ -273,8 +401,109 @@ void d3iot_DeleteStockObject(D3BGF *m) {
     mem_Free(m);
   }
 }
+#endif
 /* 0x44ce40, radius and bounding box (8 corners appended to the vertices) of a mesh */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x440970, the TL's: the radius from the largest squared length (one sqrt), and at the end the radius around
+   the box's centre (radiusAdd tl:0x1dc) 
+   Draft: the sum of squares' x87 order in the first loop (the image accumulates in place) and a register after it. */
+void d3iot_CalcBounds(D3BGF *m) {
+  float r, d, dz, z1;
+  float *v, *v0;
+  int i, n;
+  D3VECTOR4 mn, mx;
+
+  r = 0.0f;
+  n = m->nverts;
+  if (n > 0) {
+    v = m->verts;
+    for (i = n; i; i--) {
+      d = v[2] * v[2] + v[0] * v[0] + v[1] * v[1];
+      if (d > r)
+        r = d;
+      v += 6;
+    }
+  }
+  m->radius = m->diagonal = (float)sqrt(r);
+  m->cx = 0.0f;
+  m->cy = 0.0f;
+  m->cz = 0.0f;
+  if (n > 0) {
+    mx.x = -1e10f;
+    z1 = -1e10f;
+    mx.y = -1e10f;
+    mn.x = 1e10f;
+    mn.y = 1e10f;
+    mn.z = 1e10f;
+    v0 = m->verts;
+    v = m->verts;
+    for (i = n; i; i--) {
+      if (!(mn.x < v[0]))
+        mn.x = v[0];
+      mn.y = min(mn.y, v[1]);
+      mn.z = min(mn.z, v[2]);
+      if (!(mx.x > v[0]))
+        mx.x = v[0];
+      mx.y = max(mx.y, v[1]);
+      z1 = max(z1, v[2]);
+      v += 6;
+    }
+    v0[n * 6] = mn.x;
+    D3BGF_CORNER(m, 0)->y = mn.y;
+    D3BGF_CORNER(m, 0)->z = mn.z;
+    m->verts[(m->nverts + 1) * 6] = mx.x;
+    D3BGF_CORNER(m, 1)->y = mn.y;
+    D3BGF_CORNER(m, 1)->z = mn.z;
+    m->verts[(m->nverts + 2) * 6] = mn.x;
+    D3BGF_CORNER(m, 2)->y = mx.y;
+    D3BGF_CORNER(m, 2)->z = mn.z;
+    m->verts[(m->nverts + 3) * 6] = mx.x;
+    D3BGF_CORNER(m, 3)->y = mx.y;
+    D3BGF_CORNER(m, 3)->z = mn.z;
+    m->verts[(m->nverts + 4) * 6] = mn.x;
+    D3BGF_CORNER(m, 4)->y = mn.y;
+    D3BGF_CORNER(m, 4)->z = z1;
+    m->verts[(m->nverts + 5) * 6] = mx.x;
+    D3BGF_CORNER(m, 5)->y = mn.y;
+    D3BGF_CORNER(m, 5)->z = z1;
+    m->verts[(m->nverts + 6) * 6] = mn.x;
+    D3BGF_CORNER(m, 6)->y = mx.y;
+    D3BGF_CORNER(m, 6)->z = z1;
+    m->verts[(m->nverts + 7) * 6] = mx.x;
+    D3BGF_CORNER(m, 7)->y = mx.y;
+    D3BGF_CORNER(m, 7)->z = z1;
+    v = m->verts + m->nverts * 6;
+    mx.x -= mn.x;
+    mx.y -= mn.y;
+    dz = z1 - mn.z;
+    d = (float)sqrt(dz * dz + mx.y * mx.y + mx.x * mx.x);
+    m->diagonal = d;
+    mn.x = 0.0f;
+    mn.y = 0.0f;
+    mn.z = 0.0f;
+    for (i = 8; i; i--) {
+      mn.x += v[0];
+      mn.y += v[1];
+      mn.z += v[2];
+      v += 6;
+    }
+    m->cx = mn.x * 0.125f;
+    m->cy = mn.y * 0.125f;
+    m->cz = mn.z * 0.125f;
+  }
+  r = 0.0f;
+  for (i = n, v = m->verts; i; i--, v += 6) {
+    mx.x = v[0] - m->cx;
+    mx.y = v[1] - m->cy;
+    dz = v[2] - m->cz;
+    d = dz * dz + mx.y * mx.y + mx.x * mx.x;
+    if (d > r)
+      r = d;
+  }
+  m->radiusAdd = (float)sqrt(r);
+}
+#else
 void d3iot_CalcBounds(D3BGF *m) {
   float r, d, dz, z1;
   float *v, *v0;
@@ -360,14 +589,227 @@ void d3iot_CalcBounds(D3BGF *m) {
     m->cz = mn.z * 0.125f;
   }
 }
+#endif
 /* 0x44d1c0, finishes a loaded mesh: always computes its bounds (radius, diagonal, centre, box corners),
    and its normals when bounds is set; returns nothing */
 
+#ifndef DCP_TARGET_tl
 void d3iot_Finish(D3BGF *m, char bounds) {
   d3iot_CalcBounds(m);
   if (bounds)
     d3_CalcNormals(m);
 }
+#else
+void d3iot_ExpandVerts(D3BGF *m);         /* tl:0x440fd0 */
+ID3DXMesh *d3iot_CreateMesh(D3BGF *m);    /* tl:0x4414a0 */
+
+/* tl:0x440d50, the TL's: after the bounds (and normals) it keeps the box's corners (box), builds the D3DX mesh
+   (dxMesh, d3iot_CreateMesh) and for an animated mesh (flag 2) the points repeated per uv (d3iot_ExpandVerts); the
+   first poly with a mirror texture gives the mirror's plane (flag 4); then per texture the first poly's texture
+   (textures), the polys' materials and uv, and the points and polys are freed */
+void d3iot_Finish(D3BGF *m, char bounds) {
+  D3VECTOR p[3];
+  int i, k;
+
+  d3iot_CalcBounds(m);
+  if (bounds)
+    d3_CalcNormals(m);
+  for (i = 0; i < 8; i++) {
+    m->box[i].x = m->vtx[m->nverts + i].x;
+    m->box[i].y = m->vtx[m->nverts + i].y;
+    m->box[i].z = m->vtx[m->nverts + i].z;
+  }
+  m->dxMesh = d3iot_CreateMesh(m);
+  m->animMesh = 0;
+  if (m->tlflags & 2)
+    d3iot_ExpandVerts(m);
+  m->tlflags &= ~4;
+  for (i = 0; i < m->npolys; i++) {
+    if (m->polys[i].tex >= 0 && tst_Textures[m->polys[i].tex].mirror) {
+      for (k = 0; k < 3; k++) {
+        p[k].x = m->vtx[m->polys[i].v[k]].x;
+        p[k].y = m->vtx[m->polys[i].v[k]].y;
+        p[k].z = m->vtx[m->polys[i].v[k]].z;
+      }
+      D3DXPlaneFromPoints((D3DXPLANE *)m->plane, (D3DXVECTOR3 *)&p[0], (D3DXVECTOR3 *)&p[1],
+                          (D3DXVECTOR3 *)&p[2]);
+      D3DXPlaneNormalize((D3DXPLANE *)m->plane, (D3DXPLANE *)m->plane);
+      m->tlflags |= 4;
+      break;
+    }
+  }
+  m->textures = mem_Alloc(m->ntex * 4, "d3io:StockObjectTextures");
+  for (i = 0; i < m->ntex; i++)
+    for (k = 0; k < m->npolys; k++)
+      if (m->polys[k].mat == i && m->polys[k].tex >= 0) {
+        m->textures[i] = &tst_Textures[m->polys[k].tex];
+        break;
+      }
+  m->materials = mem_Alloc(m->npolys * 4, "d3io:StockObjectMaterials");
+  m->uvs = mem_Alloc(m->npolys * 0x18, "d3io:StockObjectUVs");
+  for (i = 0; i < m->npolys; i++) {
+    m->materials[i] = m->polys[i].mat;
+    for (k = 0; k < 6; k++)
+      m->uvs[i * 6 + k] = m->polys[i].uv[0][k];
+  }
+  mem_Free(m->verts);
+  m->verts = 0;
+  mem_Free(m->polys);
+  m->polys = 0;
+}
+/* tl:0x440fd0, an animated mesh's points repeated per distinct uv ("d3io:GenerateVertexExpandedMesh(PointRef)"):
+   per point the poly corners that use it (corner | 0x40000000; a corner whose uv equals an earlier one's within
+   0.0001 loses the bit), then per point one copy per kept corner: its uv (expUV), the copies (repeat) and the polys'
+   indices moved to them (expIndices); nexpVerts the copies in all (at least nverts) 
+   Draft: 0x10 longer, stack slots and registers in the corner loops. */
+void d3iot_ExpandVerts(D3BGF *m) {
+  int *cnt, *refs, *r;
+  int max, nexp, n, i, j, b, k, e, p, c, p2, c2;
+  unsigned short *idx;
+
+  cnt = mem_Alloc(m->nverts * 4, "d3io:GenerateVertexExpandedMesh(PointRef)");
+  m->expIndices = mem_Alloc(m->npolys * 6, "d3io:StockObjectIndices");
+  for (i = 0; i < m->npolys; i++)
+    for (k = 0; k < 3; k++)
+      m->expIndices[i * 3 + k] = m->polys[i].v[k];
+  for (i = 0; i < m->npolys; i++)
+    for (k = 0; k < 3; k++)
+      cnt[m->polys[i].v[k]]++;
+  max = 0;
+  for (i = 0; i < m->nverts; i++)
+    if (max <= cnt[i])
+      max = cnt[i];
+  max++;
+  mem_Free(cnt);
+  refs = mem_Alloc(m->nverts * max * 4, "d3io:GenerateVertexExpandedMesh(PointRef)");
+  for (i = 0, n = 0; i < m->npolys; i++)
+    for (k = 0; k < 3; k++, n++) {
+      refs[m->polys[i].v[k] * max + refs[m->polys[i].v[k] * max] + 1] = n | 0x40000000;
+      refs[m->polys[i].v[k] * max]++;
+    }
+  nexp = 0;
+  for (i = 0, r = refs; i < m->nverts; i++, r += max) {
+    nexp += r[0];
+    for (j = 0; j < r[0]; j++) {
+      p = (r[j + 1] & 0x3ffffff) / 3;
+      c = (r[j + 1] & 0x3ffffff) % 3;
+      if (r[j + 1] & 0x40000000)
+        for (b = j + 1; b < r[0]; b++) {
+          e = r[b + 1];
+          if (e & 0x40000000) {
+            p2 = (e & 0x3ffffff) / 3;
+            c2 = (e & 0x3ffffff) % 3;
+            if (fabs(m->polys[p].uv[c][0] - m->polys[p2].uv[c2][0]) <= 0.0001f &&
+                fabs(m->polys[p].uv[c][1] - m->polys[p2].uv[c2][1]) <= 0.0001f) {
+              r[b + 1] = e & 0x3fffffff;
+              nexp--;
+            }
+          }
+        }
+    }
+  }
+  if (nexp <= m->nverts)
+    nexp = m->nverts;
+  m->expUV = mem_Alloc(nexp * 8, "d3io:StockObjectUV");
+  m->repeat = mem_Alloc(m->nverts * 4, "d3io:StockObjectVertexRepeat");
+  n = 0;
+  for (i = 0, r = refs; i < m->nverts; i++, r += max)
+    for (j = 0; j < r[0]; j++) {
+      p = (r[j + 1] & 0x3ffffff) / 3;
+      c = (r[j + 1] & 0x3ffffff) % 3;
+      if (r[j + 1] & 0x40000000) {
+        ((int *)m->expUV)[n * 2] = *(int *)&m->polys[p].uv[c][0];
+        ((int *)m->expUV)[n * 2 + 1] = *(int *)&m->polys[p].uv[c][1];
+        if (m->repeat[i] > 0)
+          for (k = 0; k < m->npolys * 3; k++) {
+            idx = &m->expIndices[k];
+            if (*idx >= n)
+              (*idx)++;
+            else if (*idx == n - m->repeat[i] &&
+                     fabs(m->polys[k / 3].uv[k % 3][0] - m->expUV[n * 2]) <= 0.0001f &&
+                     fabs(m->polys[k / 3].uv[k % 3][1] - m->expUV[n * 2 + 1]) <= 0.0001f)
+              *idx = n;
+          }
+        m->repeat[i]++;
+        n++;
+      }
+    }
+  m->nexpVerts = nexp;
+  mem_Free(refs);
+}
+
+/* a stock object's mesh vertex (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1) */
+typedef struct D3IOVERT {
+  float x, y, z;
+  float nx, ny, nz;
+  float u, v;
+} D3IOVERT;
+
+/* tl:0x4414a0, the stock object's D3DX mesh: the points' positions (points) and indices (indices) kept, a system
+   memory mesh of three vertices per poly (position, normal, the poly's uv) with the materials as attributes,
+   welded, optimized in place by attribute and vertex cache (D3DXMESHOPT_ATTRSORT | D3DXMESHOPT_VERTEXCACHE) and
+   cloned into a managed write-only mesh 
+   Draft: esi / edi swapped and one stack slot fewer than the image (0x48 against 0x4c). */
+ID3DXMesh *d3iot_CreateMesh(D3BGF *m) {
+  ID3DXMesh *mesh, *out;
+  DWORD *attr;
+  D3IOVERT *v;
+  WORD *ib;
+  DWORD *adj;
+  D3DXWELDEPSILONS eps;
+  int i, k;
+
+  out = 0;
+  if (D3DXCreateMeshFVF(m->npolys, m->npolys * 3, D3DXMESH_SYSTEMMEM,
+                        D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, d8_Device, &mesh) < 0)
+    return out;
+  m->points = mem_Alloc(m->nverts * 12, "d3io:StockObjectVertices");
+  for (i = 0; i < m->nverts; i++) {
+    m->points[i].x = m->vtx[i].x;
+    m->points[i].y = m->vtx[i].y;
+    m->points[i].z = m->vtx[i].z;
+  }
+  m->indices = mem_Alloc(m->npolys * 6, "d3io:Indices");
+  if (mesh->lpVtbl->LockAttributeBuffer(mesh, 0, &attr) >= 0) {
+    for (i = 0; i < m->npolys; i++) {
+      attr[i] = m->polys[i].mat;
+      for (k = 0; k < 3; k++)
+        m->indices[i * 3 + k] = m->polys[i].v[k];
+    }
+    mesh->lpVtbl->UnlockAttributeBuffer(mesh);
+  }
+  if (mesh->lpVtbl->LockVertexBuffer(mesh, 0, (BYTE **)&v) >= 0) {
+    for (i = 0; i < m->npolys; i++)
+      for (k = 0; k < 3; k++) {
+        v[i * 3 + k].x = m->vtx[m->polys[i].v[k]].x;
+        v[i * 3 + k].y = m->vtx[m->polys[i].v[k]].y;
+        v[i * 3 + k].z = m->vtx[m->polys[i].v[k]].z;
+        v[i * 3 + k].nx = m->vtx[m->polys[i].v[k]].nx;
+        v[i * 3 + k].ny = m->vtx[m->polys[i].v[k]].ny;
+        v[i * 3 + k].nz = m->vtx[m->polys[i].v[k]].nz;
+        v[i * 3 + k].u = m->polys[i].uv[k][0];
+        v[i * 3 + k].v = m->polys[i].uv[k][1];
+      }
+    mesh->lpVtbl->UnlockVertexBuffer(mesh);
+  }
+  if (mesh->lpVtbl->LockIndexBuffer(mesh, 0, (BYTE **)&ib) >= 0) {
+    for (i = 0; i < m->npolys; i++)
+      for (k = 0; k < 3; k++)
+        ib[i * 3 + k] = i * 3 + k;
+    mesh->lpVtbl->UnlockIndexBuffer(mesh);
+  }
+  adj = mem_Alloc(m->npolys * 12, "d3io:Adjacency");
+  D3_ZERO(&eps, sizeof(eps));
+  D3DXWeldVertices(mesh, &eps, 0, adj, 0, 0);
+  mesh->lpVtbl->OptimizeInplace(mesh, D3DXMESHOPT_ATTRSORT | D3DXMESHOPT_VERTEXCACHE, adj, 0, 0, 0);
+  mem_Free(adj);
+  adj = 0;
+  mesh->lpVtbl->CloneMeshFVF(mesh, D3DXMESH_MANAGED | D3DXMESH_WRITEONLY, D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1,
+                             d8_Device, &out);
+  d8_RefCount = mesh->lpVtbl->Release(mesh);
+  return out;
+}
+#endif
 /* unlinked, removed by /OPT:REF: the first user of ".TXS" and ".BGF" (d3_io_t's strings after
    d3iot_DeleteStockObject's tag, before d3iot_LoadTexSet's; d3iot_LoadTexSet / d3iot_LoadBGF alone put them behind
    their own tags) and the game's perror call (LIBC's perror.obj, whose text /OPT:REF drops: it loads syserr.obj,

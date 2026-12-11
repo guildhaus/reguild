@@ -657,13 +657,17 @@
 0x0042d1a0 d3anim_CreateMorphAnim
 0x0042dcb0 d3anim_GetSize
 0x0042dd20 d3anim_Release
+0x0042deb0 d3anim_Purge
 0x0042df30 d3anim_StartAnim
 0x0042e160 d3anim_CalculateAnimNormals
 0x0042e970 d3anim_MaxRadius
+0x0042e9d0 d3anim_CreateAnimMesh
 0x0042eac0 d3_ReleaseTexture
 0x0042eb90 d3anim_PauseAnim
 0x0042ebf0 d3anim_PlayAnim
 0x0042ec80 d3anim_GetMainSlot
+0x0042ecd0 d3anim_BlendWeights
+0x0042ee30 d3anim_WriteVerts
 0x0042fe50 d3anim_GetMesh
 0x0042ff20 d3anim_SetFrame
 0x0042ffc0 d3d_SetConfig
@@ -816,6 +820,8 @@
 0x00440800 d3iot_DeleteStockObject
 0x00440970 d3iot_CalcBounds
 0x00440d50 d3iot_Finish
+0x00440fd0 d3iot_ExpandVerts
+0x004414a0 d3iot_CreateMesh
 0x004417e0 d3iot_LoadTexSet
 0x00441920 d3iot_LoadBGF
 0x00442560 d3iot_GetRadius

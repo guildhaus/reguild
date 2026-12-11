@@ -293,6 +293,7 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
+0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -628,7 +629,10 @@
 0x0042d160 d3_FindAnim
 0x0042dcb0 d3anim_GetSize
 0x0042dd20 d3anim_Release
+0x0042deb0 d3anim_Purge
+0x0042df30 d3anim_StartAnim
 0x0042e970 d3anim_MaxRadius
+0x0042e9d0 d3anim_CreateAnimMesh
 0x0042eac0 d3_ReleaseTexture
 0x0042eb90 d3anim_PauseAnim
 0x0042ebf0 d3anim_PlayAnim
@@ -659,6 +663,7 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
+0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -676,6 +681,8 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
+0x00433780 d3_DeflateScene
+0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
@@ -745,6 +752,8 @@
 0x00440240 d3io_FindStock
 0x00440490 d3io_LodName
 0x00440670 d3_AttachMesh
+0x00440800 d3iot_DeleteStockObject
+0x00440d50 d3iot_Finish
 0x004417e0 d3iot_LoadTexSet
 0x00442560 d3iot_GetRadius
 0x00442580 d3io_LoadObjectFile
@@ -1127,7 +1136,7 @@
 0x0046d220 ai_EvaluateProduction
 0x0046db70 ai_EvaluateProductionFlags
 0x0046e660 ai_EvaluateProductionCategory2
-0x0046fc10 ai_CalcAngriff
+0x00471370 ai_CalcMeisterRaeuber
 0x00471b10 ai_CalcMeisterBank
 0x004721a0 ai_StartBuildingWork
 0x00472350 ai_EndWorkerPose
@@ -1452,7 +1461,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -1637,6 +1645,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -1742,6 +1751,7 @@
 0x004acb80 rt_OpenSlotControls
 0x004accd0 rt_RemoveControls
 0x004acd20 rt_InitControls
+0x004acd30 rt_EditPointDialog
 0x004ad460 rt_CartSettingsDialog
 0x004ad740 rt_SetMarkPic
 0x004ad790 rt_UpdateMarkPics
@@ -2663,6 +2673,7 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
+0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -3010,6 +3021,7 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
+0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x00520aa0 main_StartCityGame
 0x00520e00 main_JoinNetworkGame
@@ -3040,7 +3052,6 @@
 0x0052b170 main_PlayOutro
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052bf60 he_CreateEventBar
@@ -3519,7 +3530,6 @@
 0x00566a60 ai_TutorialFreeRuns
 0x00566ac0 ai_TutorialInitMainIntro
 0x00566b90 ai_TutorialInitChapter1
-0x00567460 ai_TutorialInitChapter2
 0x005690a0 ai_TutorialInitChapter4
 0x005694d0 ai_TutorialInitChapter5
 0x00569d80 ai_TutorialInitMainOutro

@@ -763,10 +763,6 @@ void d3fl_SetDetail(unsigned int n) { d8_StubCalls = 67; }
 void d3fl_Flush(void) { d8_StubCalls = 68; }
 int d3fl_Prerender(void *map) { return d8_StubCalls = 69; }
 
-/* STUB, in the image but not reconstructed yet: the TL-only d3anim_GetMesh that the TL's d3_Render
-   (src/tl/d3_engine.c) and d3_MirDrawObject (src/tl/d3_mir.c) call; addrs/tl.txt names it at its place, so the
-   callers' calls compare by name */
-void *d3anim_GetMesh(void *s, float *radius) { return (void *)(d8_StubCalls = 66); } /* tl:0x42fe50 */
 
 
 
