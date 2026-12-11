@@ -179,6 +179,9 @@ list(TRANSFORM TL_UNITS REPLACE "^src/ts_texture\\.c$" "src/tl/ts_texture.c")
 # the TL's surfaces (Direct3D 8 textures, 0x5c-byte D2SURF) and shapes: notes/build-reasons.md, Target tl, units
 list(TRANSFORM TL_UNITS REPLACE "^src/surface\\.c$" "src/tl/surface.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/shp\\.c$" "src/tl/shp.c")
+# the TL's d3_d3d / d3_scene (Direct3D 8 render states, viewport, textures): notes/build-reasons.md, Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_d3d\\.c$" "src/tl/d3_d3d.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_scene\\.c$" "src/tl/d3_scene.c")
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)

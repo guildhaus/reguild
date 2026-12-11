@@ -26,9 +26,9 @@ typedef struct D2VERTEX { /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x1c 
 } D2VERTEX;
 int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v); /* tl:0x46a8a0 */
 extern LPDIRECT3DVERTEXBUFFER8 d2_ShapeVB;               /* tl:0x71b934 */
-/* d3_scene's TL form (tl:0x4307d0; not reconstructed yet) */
-void d3_SetBlendState(unsigned char alpha, unsigned char flags, unsigned char a2, unsigned char a3,
-                      unsigned char a4);
+/* d3_scene's TL form (tl:0x4307d0, src/tl/d3_scene.c) */
+void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
+                      unsigned char twosided);
 
 D2SURF *d2_MakeSurface(D2SURF *desc, int flags);
 int d2_UnlockSurface(D2SURF *s);

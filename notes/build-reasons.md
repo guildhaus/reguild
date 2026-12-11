@@ -232,7 +232,7 @@ src/surface.c is src/tl/surface.c in the TL (tl:0x467fd0..0x469280, between gfx 
 The other units without an unchanged function are present: d3_d3d and d3_scene (Direct3D 8 render states, viewport
 and texture loading at tl:0x42ffc0..0x430b0c between d3_anim and d3_engine, "d3d:LoadTexture"; d3_BeginScene /
 d3_EndScene / d3_SetBlendState at tl:0x430660 / 0x430770 / 0x4307d0 by their IDirect3DDevice8 BeginScene / EndScene
-calls), d3_mir (its two TL functions at tl:0x4476a0 / 0x447830 between d3_mat and d3_par: clip planes and the
+calls; src/d3_d3d.c and src/d3_scene.c are src/tl/d3_d3d.c and src/tl/d3_scene.c in the TL: none of the exe's Direct3D 6 functions is in the image, the nine TL functions set Direct3D 8 states, viewport / projection (D3DXMatrixPerspectiveFovLH) and textures (D3DXCreateTexture, D3DXCreateTextureFromFileInMemoryEx), so copies holding only them, and src/tl/d8_vesa.c stubs what the exe's other units still name of the exe's), d3_mir (its two TL functions at tl:0x4476a0 / 0x447830 between d3_mat and d3_par: clip planes and the
 mirrored draw, D3DXMatrixTranslation; the exe's outline code and its "d3_mir:" tags are gone), d3_vtx (between d3_pose
 and d3s), tex_alias (between ts_texture and adler32). src/tl/d8_vesa.c is the image's d8_vesa
 (tl:0x417fe0..0x419969), followed by stubs, not in the image, for what the exe's other units still name of dd_vesa,

@@ -697,8 +697,8 @@ int dd_EnumDrivers(void) {
 }
 
 /* STUB, not in the image (it goes when the TL's other units are reconstructed): the exe's DirectDraw layer that
-   the exe's sources of the other units still name (d3_d3d, d3_engine, d3_interface, d3_fl, d3s, d3_sky, d3_tools,
-   d3_scene, ts_texture, surface, d2, svtip), so that the TL links. Defined here, after the real code and data, so
+   the exe's sources of the other units still name (d3_engine, d3_interface, d3_fl, d3s, d3_sky, d3_tools,
+   ts_texture, surface, d2, svtip), so that the TL links. Defined here, after the real code and data, so
    that nothing of d8_vesa moves: each datum = 0 (.bss, no common), each function the minimum. The TL's own code
    calls none of it (tl:0x417fe0..0x419969 is above). */
 char d3d_DevsTbl[8 * 0x338] = {0};
@@ -874,3 +874,19 @@ int d2_PutPixel(int x, int y, unsigned short color, void *surf) { return d8_Stub
 int d2_PutPixelClipped(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 29; }
 void d2_DrawRectOutline(int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b, void *surf) { d8_StubCalls = 30; }
 int d2_BlitPartToDD(int sx, int sy, int w, int h, void *src, int x, int y, void *dst) { return d8_StubCalls = 31; }
+
+/* STUB, not in the image: the exe's Direct3D 6 part of d3_d3d that the TL's d3_d3d (src/tl/d3_d3d.c) has not (the
+   TL's device is d8_vesa's); the exe's sources of d3_engine, d3_interface, d3_fl, d3_tools, d3_sky, d3s, tex_alias
+   and main still name them until the TL's versions of their callers are reconstructed */
+char d3d_UsedCard[0x340] = {0};
+char d3d_UsedTexFormat[0x50] = {0};
+void *d3d_D3D = 0, *d3d_Device = 0;
+char d3d_Init(int bitplanes, HWND wnd, int unk) { return d8_StubCalls = 32; }
+char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) { return d8_StubCalls = 33; }
+void d3d_Clear(void *r) { d8_StubCalls = 34; }
+int d3d_GetVertexBuffer(void **buf, int *n) { return d8_StubCalls = 35; }
+void d3d_DrawTriangles(int vbh, void *buf, DWORD num) { d8_StubCalls = 36; }
+void d3d_Exit(void) { d8_StubCalls = 37; }
+void d3d_PrecacheTexture(void *t) { d8_StubCalls = 38; }
+void d3d_SetSurfacePalette(void *desc, void *surf, int n, void *pal) { d8_StubCalls = 39; }
+char d3d_Restore(void) { return d8_StubCalls = 40; }
