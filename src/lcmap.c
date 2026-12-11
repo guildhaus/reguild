@@ -774,6 +774,44 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
       py = (int)((float)(ai_HMap / 2) + originY + edgeY);
       if (m->controls[i] == -1) {
         if (ch->obj->type != 1 || ch->transport != 0) {
+#ifdef DCP_TARGET_tl /* the TL creates the mark in each branch (tl:0x595f31 / 0x596050), no shared pic.
+   Open (tl): our compile cross-jumps the two branches' tails into one (ours +0x331 jmp); the TL's second branch
+   schedules its first clip store differently (tl:0x59605f), so the tails stay apart. Also m in ebp, not edi (prologue
+   tl:0x595c0d). Tried: the combined condition, gotos in the second branch. */
+          if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
+            bld = owner->bld;
+            if (bld == 0 || bld->owner == 0xffff)
+              goto removed;
+            kind = ai_Chars[bld->owner].kind;
+            if (kind != 6 && kind != 7 && kind != 5)
+              goto removed;
+            m->controls[i] = d2_CreatePicObj(d2_LastWindowPtr->x + px, d2_LastWindowPtr->y + py,
+                                             ai_Chars[bld->owner].ref54 - 0x53);
+            if (m->controls[i] == -1)
+              continue;
+            d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
+            d2_Objs_ptr[m->controls[i]].clipx1 = d2_LastWindowPtr->w + d2_LastWindowPtr->x;
+            d2_Objs_ptr[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
+            d2_Objs_ptr[m->controls[i]].clipy1 = d2_LastWindowPtr->h + d2_LastWindowPtr->y;
+            d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
+          } else if (ch->obj->owner != 0 && ch->transport != 0) {
+            rec = gm_ObjectBuildingOwner(ch->obj->owner);
+            if (rec == 0)
+              goto removed;
+            kind = rec->kind;
+            if (kind != 6 && kind != 7 && kind != 5)
+              goto removed;
+            m->controls[i] = d2_CreatePicObj(d2_LastWindowPtr->x + px, d2_LastWindowPtr->y + py, rec->ref54 - 0x53);
+            if (m->controls[i] == -1)
+              continue;
+            d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
+            d2_Objs_ptr[m->controls[i]].clipx1 = d2_LastWindowPtr->w + d2_LastWindowPtr->x;
+            d2_Objs_ptr[m->controls[i]].clipy0 = d2_LastWindowPtr->y;
+            d2_Objs_ptr[m->controls[i]].clipy1 = d2_LastWindowPtr->h + d2_LastWindowPtr->y;
+            d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
+          }
+        }
+#else
           if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
             bld = owner->bld;
             if (bld == 0 || bld->owner == 0xffff)
@@ -800,6 +838,7 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
               d2_LastWindowPtr->h + d2_LastWindowPtr->y;
           d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
         }
+#endif
       } else if (ch->obj->type != 1 || ch->transport != 0) {
         d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollx + px,
                    d2_LastWindowPtr->y - win->scrolly + py, m->controls[i]);
