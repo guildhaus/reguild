@@ -4014,12 +4014,19 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
         for (i = 0; i < 2; i++) {
           if (row[i].id == 0xffff)
             break;
+#ifdef DCP_TARGET_tl /* the TL passes the dword (tl:0x5b25ca) */
+          row[i].ctrl = d2_WinOpenPic(siblingX[i], 0x96, 0x5db, d2_LastWindow);
+          row[i].x = w / 2 + siblingX[i];
+          row[i].y = 0x96;
+          d2_WinOpenPic(siblingX[i] + 2, row[i].y + 2, ai_Chars[row[i].id].picture, d2_LastWindow);
+#else
           t = siblingX[i];
           row[i].ctrl = d2_WinOpenPic(t, 0x96, 0x5db, d2_LastWindow);
           row[i].x = w / 2 + t;
           row[i].y = 0x96;
           d2_WinOpenPic(t + 2, row[i].y + 2, ai_Chars[row[i].id].picture,
                         d2_LastWindow);
+#endif
           d2_Objs_ptr[row[i].ctrl].style = 3;
           d2_Objs_ptr[row[i].ctrl].user = &ai_Chars[row[i].id];
         }
@@ -4075,12 +4082,19 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
           for (i = 0; i < 5; i++) {
             if (children[i].id == 0xffff)
               break;
+#ifdef DCP_TARGET_tl /* the TL passes the dword (tl:0x5b25ca) */
+            children[i].ctrl = d2_WinOpenPic(oddX[i], 0x122, 0x5db, d2_LastWindow);
+            children[i].x = w / 2 + oddX[i];
+            children[i].y = 0x122;
+            d2_WinOpenPic(oddX[i] + 2, children[i].y + 2, ai_Chars[children[i].id].picture, d2_LastWindow);
+#else
             t = oddX[i];
             children[i].ctrl = d2_WinOpenPic(t, 0x122, 0x5db, d2_LastWindow);
             children[i].x = w / 2 + t;
             children[i].y = 0x122;
             d2_WinOpenPic(t + 2, children[i].y + 2, ai_Chars[children[i].id].picture,
                           d2_LastWindow);
+#endif
             d2_Objs_ptr[children[i].ctrl].style = 3;
             d2_Objs_ptr[children[i].ctrl].user = &ai_Chars[children[i].id];
           }
@@ -4092,12 +4106,19 @@ void ai_FamilyTreeWindow(int netId, unsigned char flags, intptr_t caption,
           for (i = 0; i < 4; i++) {
             if (children[i].id == 0xffff)
               break;
+#ifdef DCP_TARGET_tl /* the TL passes the dword (tl:0x5b25ca) */
+            children[i].ctrl = d2_WinOpenPic(evenX[i], 0x122, 0x5db, d2_LastWindow);
+            children[i].x = w / 2 + evenX[i];
+            children[i].y = 0x122;
+            d2_WinOpenPic(evenX[i] + 2, children[i].y + 2, ai_Chars[children[i].id].picture, d2_LastWindow);
+#else
             t = evenX[i];
             children[i].ctrl = d2_WinOpenPic(t, 0x122, 0x5db, d2_LastWindow);
             children[i].x = w / 2 + t;
             children[i].y = 0x122;
             d2_WinOpenPic(t + 2, children[i].y + 2, ai_Chars[children[i].id].picture,
                           d2_LastWindow);
+#endif
             d2_Objs_ptr[children[i].ctrl].style = 3;
             d2_Objs_ptr[children[i].ctrl].user = &ai_Chars[children[i].id];
           }

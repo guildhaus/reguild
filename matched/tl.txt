@@ -4013,6 +4013,7 @@
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
 0x005b1930 ai_PickBuildingChar
+0x005b1ec0 ai_FamilyTreeWindow
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest
