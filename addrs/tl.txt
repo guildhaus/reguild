@@ -4037,6 +4037,9 @@
 0x0058ec30 ai_GuildGiftCallback
 0x0058eea0 ai_GuildGiftEntry
 0x0058ef90 ai_GuildLevel1Window
+0x0058f370 ai_GuildLevel3RequestCB
+0x0058f4b0 ai_GuildLevel2RequestCB
+0x0058f5f0 ai_GuildLevel3PowerCB
 0x0058f730 ai_GuildLevel3Entry
 0x0058f850 ai_GuildLevel2Listener
 0x0058f8e0 ai_GuildLevel3Listener
@@ -4088,6 +4091,7 @@
 0x00594af0 ai_MapCellToScreen
 0x00594bc0 ai_PlaceMapControls
 0x00594c30 ai_BuildTownMap
+0x005957d0 ai_OpenTownMap
 0x00595900 ai_DragTownMap
 0x00595ae0 ai_ScrollTownMap
 0x00595bf0 ai_UpdateTownMap
@@ -4158,6 +4162,7 @@
 0x0059a080 ai_MercenaryBook
 0x0059af60 ai_AskHelperBonus
 0x0059b0b0 ai_HelperBook
+0x0059c180 ai_BuyCartWindow
 0x0059c4b0 ai_SellCarts
 0x0059c5f0 ai_SendTransportOrder
 0x0059c7b0 ai_TransportOrderDue
@@ -4173,6 +4178,9 @@
 0x005a0420 ai_NewStorageSlotWindow
 0x005a05a0 ai_StorageWindow
 0x005a1020 ai_TalentWindow
+0x005a1510 ai_SabotageCallback
+0x005a19c0 ai_EspionageAmountCB
+0x005a1e20 ai_BeatingCallback
 0x005a2230 ai_EvidenceDetailsWindow
 0x005a2460 ai_EvidenceBookWindow
 0x005a26e0 ai_BribeAmountCB
@@ -4275,6 +4283,7 @@
 0x005b1930 ai_PickBuildingChar
 0x005b1e70 ai_LawSelectionEntry
 0x005b1ec0 ai_FamilyTreeWindow
+0x005b2ff0 ai_CharInfoPanel
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest
@@ -4287,6 +4296,8 @@
 0x005b51e0 ai_PlotNoFirstChart
 0x005b5330 ai_PlotNoSecondChart
 0x005b5480 ai_PlotCombinedChart
+0x005b55f0 ai_DrawStatisticsCharts
+0x005b5b40 ai_CityStatsPanel
 0x005b5f30 ai_PlayerComparePanel
 0x005b6280 ai_PrivilegesPanel
 0x005b6800 ai_MedicusHandler
@@ -4300,6 +4311,7 @@
 0x005b7da0 ai_LawPrivilegeWindow
 0x005b81b0 ai_DismissOfficeAsk
 0x005b84b0 ai_MisappropriationWindow
+0x005b8700 ai_BewitchWindow
 0x005b8920 ai_BewitchOrder
 0x005b8a50 ai_CounterEspionage
 0x005b8e30 ai_SwapSeats

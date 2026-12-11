@@ -2301,7 +2301,9 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
           d3_SetObjectPos(model, &pos.v);
           d3t_DropObject(model, 1, 0);
         }
+#ifndef DCP_TARGET_tl /* the TL's (tl:0x57e8fe) does not relight the model (the hardware lights) */
         d3_RelightObject(model);
+#endif
         v.x = model->rotation.x;
         v.y = model->rotation.y;
         v.z = model->rotation.z;

@@ -3720,11 +3720,13 @@
 0x005841c0 ai_AquariumContact
 0x00584260 ai_MixingContact
 0x005843f0 ai_StonecutterContact
+0x00584540 ai_RobberContact
 0x00584730 ai_RhetoricContact
 0x00584830 ai_FeastContact
 0x00584900 ai_MistressAffairWindow
 0x00584ce0 ai_MistressWindow
 0x005850d0 ai_MistressContact
+0x005854b0 ai_EspionageAmountMenu
 0x00585640 ai_StudyContact
 0x005857e0 ai_TavernRulesWindow
 0x005858c0 ai_DrawDice
@@ -3767,6 +3769,7 @@
 0x0058e8e0 ai_GuildCashPayWindow
 0x0058ec30 ai_GuildGiftCallback
 0x0058eea0 ai_GuildGiftEntry
+0x0058f730 ai_GuildLevel3Entry
 0x0058f850 ai_GuildLevel2Listener
 0x0058f8e0 ai_GuildLevel3Listener
 0x0058f9e0 ai_GuildLevel1Listener
@@ -3884,6 +3887,7 @@
 0x0059d0e0 ai_OpenTransport
 0x0059d0f0 ai_OpenTransportSell
 0x0059d100 ai_OpenTransportBuy
+0x005a0090 ai_MapPick
 0x005a0420 ai_NewStorageSlotWindow
 0x005a05a0 ai_StorageWindow
 0x005a2230 ai_EvidenceDetailsWindow
@@ -3990,6 +3994,7 @@
 0x005b7890 ai_BlackmailContact
 0x005b7c40 ai_IntimidateContact
 0x005b81b0 ai_DismissOfficeAsk
+0x005b8920 ai_BewitchOrder
 0x005b8a50 ai_CounterEspionage
 0x005b8e30 ai_SwapSeats
 0x005b8ea0 ai_SeatSwapWindow
