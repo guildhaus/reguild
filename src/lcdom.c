@@ -6210,7 +6210,11 @@ void ai_TechEffectsWindow(AIBLD *bld) {
   for (i = 0; order[i] != 0; i++) {
     skill = order[i];
     if (gm_BuildingKindSkill(bld->type, skill) != 0) {
+#ifdef DCP_TARGET_tl /* tl:0x5a5e3d: the picture 2 */
+      pic = d2_WinOpenPic(0, n * step + top, 2, d2_LastWindow);
+#else
       pic = d2_WinOpenPic(0, n * step + top, 0, d2_LastWindow);
+#endif
       pics[i] = pic;
       d2_Objs_ptr[pic].style = 3;
       d2_Objs_ptr[pic].font = 0x55;

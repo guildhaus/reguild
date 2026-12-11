@@ -3933,6 +3933,7 @@
 0x005a4e80 ai_RoomUpgradeWindow
 0x005a5520 ai_UpgradeBuilding
 0x005a5a10 ai_BuyBuildingOfferWindow
+0x005a5c60 ai_TechEffectsWindow
 0x005a6100 ai_FireFightingWindow
 0x005a6350 ai_BuildingWindow
 0x005a6e20 ai_ManagedBuildingWindow
