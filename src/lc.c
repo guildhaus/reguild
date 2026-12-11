@@ -5737,7 +5737,7 @@ void ai_SuicideWindow(AIBLD *bld) {
     if (dm_L.rup != 0 || kb_Down[1] != 0)
       sv_PopRequest = 1;
     else if (d2_ClickId == D2CLICK_TEXT) {
-      relatives = d2_ClickId;
+      relatives = 0;
       if (gm_HasAdultRelative(ch, &relatives) != 0)
         gm_AddHealth(ch->id, -0x7d0);
       else {

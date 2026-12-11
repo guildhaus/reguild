@@ -3728,6 +3728,7 @@
 0x005850d0 ai_MistressContact
 0x00585130 ai_MasterExamWindow
 0x005854b0 ai_EspionageAmountMenu
+0x00585520 ai_SuicideWindow
 0x00585640 ai_StudyContact
 0x005857e0 ai_TavernRulesWindow
 0x005858c0 ai_DrawDice
