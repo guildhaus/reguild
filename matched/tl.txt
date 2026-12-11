@@ -3782,6 +3782,7 @@
 0x0058e8e0 ai_GuildCashPayWindow
 0x0058ec30 ai_GuildGiftCallback
 0x0058eea0 ai_GuildGiftEntry
+0x0058ef90 ai_GuildLevel1Window
 0x0058f370 ai_GuildLevel3RequestCB
 0x0058f4b0 ai_GuildLevel2RequestCB
 0x0058f5f0 ai_GuildLevel3PowerCB

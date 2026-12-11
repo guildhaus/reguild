@@ -973,8 +973,12 @@ void ai_GuildLevel1Window(AIBLD *building) {
   io_PrintText(TXT_ZM_PREIS_UEBERSCHRIFT);
   d2_SetForm(win, 2);
   for (i = 0; i < 7; i++) {
+#ifdef DCP_TARGET_tl /* the TL's int coordinates (tl:0x58f0c1) */
+    icons[i] = d2_WinOpenPic(pos[i].x - 0x28, pos[i].y - 0x46, i + 0x5a2, d2_LastWindow);
+#else
     icons[i] = d2_WinOpenPic((short)(pos[i].x - 0x28), (short)(pos[i].y - 0x46),
                              i + 0x5a2, d2_LastWindow);
+#endif
     d2_Objs_ptr[icons[i]].interactive = 1;
   }
   job = 0;
