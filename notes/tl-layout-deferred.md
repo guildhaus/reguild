@@ -100,3 +100,6 @@ ai_MsgPayPct1to3Type0c fell again with the TL's d3_par (its ICF row: ours reache
 With the TL's d3s d3s_CacheBind, d3s_CacheTexture, tex_Create's callee ts_CreateSurface and d3d_BuildMipmaps are placed
 (byte); their rows are removed.
 With the TL's d3_fl d3fl_UpdateWater is placed (byte); its row is removed.
+With the TL's ai_CreateCityPoint in main.c (tl:0x5252c0; lc.c's copy no longer in the TL link) d3t_InflateObjectTree,
+main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene and d3_Shutdown fell again (ICF, their rows);
+_tr_init and the two D3DX jpeg members are byte again.

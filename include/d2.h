@@ -124,8 +124,13 @@ extern short d2_ScreenHVar;    /* 0xfb9070 */
 extern short d2_ScreenWidth;    /* 0xfb9072 */
 #endif
 extern int d2_PalDepth; /* 0xf8a64c */
+#ifdef DCP_TARGET_tl /* dwords in the TL (tl:0xfb66e0 / 0xfb66e4, read with mov dword: ai_GameFrame tl:0x57fb9e) */
+extern int d2_iMouseX;     /* 0xf8a674, mouse x */
+extern int gfx_MouseY_val;     /* 0xf8a676, mouse y */
+#else
 extern short d2_iMouseX;     /* 0xf8a674, mouse x */
 extern short gfx_MouseY_val;     /* 0xf8a676, mouse y */
+#endif
 extern char d2_GraphicsPathname[];   /* 0xfa5f20 */
 extern int d2_PointerXVal;     /* 0xfa5f08, pointer x */
 extern int d2_PtrYVal;     /* 0xfa5f0c, pointer y */

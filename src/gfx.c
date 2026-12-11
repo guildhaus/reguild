@@ -967,8 +967,13 @@ int d2_DragValueInput;        /* 0xf8ab60 */
 int d2_HoverPrevObj;          /* 0xf8ab64 */
 int d2_ReleasedDragInput;     /* 0xf8ab68 */
 int d2_ClickId;             /* 0xf8a668 */
+#ifdef DCP_TARGET_tl /* dwords in the TL (include/d2.h) */
+int d2_iMouseX;              /* 0xf8a674, mouse x */
+int gfx_MouseY_val;              /* 0xf8a676, mouse y */
+#else
 short d2_iMouseX;              /* 0xf8a674, mouse x */
 short gfx_MouseY_val;              /* 0xf8a676, mouse y */
+#endif
 int d2_HitWindow;             /* 0xf8aad0 */
 char d2_TitleCopyArr
     [0x80]; /* 0xf8aae0, the d2 caption / status text buffer (gfx.h's d2_TitleCopyArr, 0x80 bytes up to d2_DragValueInput at 0xf8ab60) */

@@ -300,7 +300,6 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
-0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -674,7 +673,6 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
-0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -693,8 +691,6 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
-0x00433780 d3_DeflateScene
-0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
@@ -1003,6 +999,7 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
+0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -2694,7 +2691,6 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
-0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -3048,7 +3044,6 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
-0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x00520aa0 main_StartCityGame
 0x00520e00 main_JoinNetworkGame
@@ -3061,6 +3056,7 @@
 0x00522890 main_PlaceFamilyModel
 0x00524540 lobby_ChooseProfession
 0x00524730 main_ChoosePlayer
+0x005252c0 ai_CreateCityPoint
 0x00525f80 main_NewSinglePlayerGame
 0x00525fd0 main_LoadingScreen
 0x00526140 main_SetLoadProgress
@@ -3689,6 +3685,7 @@
 0x0057f2b0 ai_HandleMapKey
 0x0057f400 ai_TradeContactChecks
 0x0057f5c0 ai_CampaignKey1
+0x0057f660 ai_GameFrame
 0x0057fc10 lc_PlayerInJail
 0x0057fd30 ai_TechTreeWindow
 0x00580370 ai_UpgradeContact
@@ -3749,6 +3746,7 @@
 0x00587df0 ai_BreweryContact
 0x00587f40 ai_DrawGoodsCell
 0x00588030 ai_CityInfoWindow
+0x00588400 ai_MapTableScreen
 0x005885a0 ai_MapTableContact
 0x00588750 ai_MarketStandWindow
 0x00588b20 ai_WineCellarWindow
@@ -3837,6 +3835,7 @@
 0x00594ad0 ai_FormatCityName
 0x00594af0 ai_MapCellToScreen
 0x00594bc0 ai_PlaceMapControls
+0x00595900 ai_DragTownMap
 0x00595ae0 ai_ScrollTownMap
 0x00596310 ai_SettingRandom
 0x00596360 ai_FreeSettingChain
@@ -4860,6 +4859,8 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
+0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
+0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z

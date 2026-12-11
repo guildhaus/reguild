@@ -7115,6 +7115,7 @@ void ai_CityInfoWindow(AIBLD *city, int unused) {
     d3t_PlaceAtObject(table, ai_CameraStep);
 }
 
+#ifndef DCP_TARGET_tl /* the TL defines it in main.c (tl:0x5252c0, between main_ChooseHistory and main_CharacterIntro) */
 /* 0x59a2c0, creates the city point object of a town (256 B): the name "dummy_<CITY>" (the uppercase city via
    _strupr, sprintf 0x5de652) looked up by 0x449690 (0, 0x140, 0); its position (obj->pos) copied by 0x458a20
    into the vector v and the object "sp_STADTPUNKT_K" created there (0x446e10, the origin 0x5ebba4); kind 4,
@@ -7142,6 +7143,7 @@ D3OBJECT *ai_CreateCityPoint(char *city) {
   d3t_PlayAnim(obj, "sonstiges\\STADTPUNKT_ANM_K.baf", 1);
   return obj;
 }
+#endif
 /* 0x59a3c0, the city map screen of the market hall's map table (416 B): creates the city point objects of the
    other players (the player slots 1 .. 3, each slot's name at +0, 0x59a2c0) and names them "stadt_%s" over
    the object name (registered by 0x52e1c0); the frame pump 0x5309a0 (0x59a3c0, 0x677d7) refreshes the plates,

@@ -2421,6 +2421,32 @@ int main_ShowTableCity(int win, D3VECTOR *pos, char *name) {
   d3t_PlayAnim(o, "sonstiges\\wimpel_STADTTURM.baf", 1);
   return d2_GetWinObj(win, 0, io_PrintText((intptr_t)"%ia[%s]", name));
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x5252c0, ai_CreateCityPoint as the TL has it (247 B): in main's code between main_ChooseHistory and
+   main_CharacterIntro (the exe's is lc's, 0x59a2c0); the TL's ai_MapTableScreen (tl:0x588423) and main_ChooseCity
+   call it here. As lc's but without relighting the object (the hardware lights) */
+D3OBJECT *ai_CreateCityPoint(char *city) {
+  char upper[0x100];
+  char name[0x100];
+  D3VECTOR4 v = {0, 0, 0, 0};
+  D3OBJECT *obj;
+
+  strcpy(upper, city);
+  strupr(upper);
+  sprintf(name, "dummy_%s", upper);
+  obj = d3_FindObject(0, 0x140, 0, name);
+  if (obj == 0)
+    return 0;
+  d3_PointToWorld(obj, &obj->pos, &v.v);
+  obj = d3_CreateObject(0, &v.v, &d3_Origin.v, "sp_STADTPUNKT_K");
+  obj->kind = 4;
+  obj->mask = 1;
+  obj->objectFlags |= D3OF_SHADOWCASTER;
+  obj->stateFlags = (obj->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
+  d3t_PlayAnim(obj, "sonstiges\\STADTPUNKT_ANM_K.baf", 1);
+  return obj;
+}
+#endif
 /* 0x536d80, the "menu\choosecharacter_intro" dialog with two buttons (texts 0x1adf .. 0x1ae1, 0x1ae0 only in a mission): returns 1 for the first button
    (create a character), -1 when cancelled, else 0 (quick start); unused: main_ChooseHistory passes 0 */
 
