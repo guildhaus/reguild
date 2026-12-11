@@ -3,13 +3,16 @@
 #ifndef TS_TEXTURE_H
 #define TS_TEXTURE_H
 #include <windows.h> /* Win32 types */
+#if !defined(DCP_TARGET_tl) || !defined(_D3D8_H_) /* tl: a unit on <d3d8.h> takes only the texture slot */
 #include <d3d.h>     /* Direct3D / DirectDraw types */
+#endif
 
 #include "d3_types.h"
 typedef D3TEXFLAGS
     TSFLAGS; /* tex_Load flags, passed by value: b[0] 0xff: slot from the front; b[2] 1: from
                 the back, 4: animation frame */
 
+#if !defined(DCP_TARGET_tl) || !defined(_D3D8_H_)
 /* Hardware surface cache entry: surfaces of released textures are kept for reuse. */
 typedef struct TSCACHE { /* 0x14 bytes, ts_CacheSize of them at ts_Cache */
   IDirectDrawSurface4 *surf;
@@ -20,6 +23,7 @@ typedef struct TSCACHE { /* 0x14 bytes, ts_CacheSize of them at ts_Cache */
   unsigned char nomip;       /* 0x11, TSTEXTURE.nomip */
   char pad12[0x2];
 } TSCACHE;
+#endif
 
 #ifdef DCP_TARGET_tl
 /* One texture slot of the TL (the Direct3D 8 build): 0x70 bytes (tex_Init tl:0x450f90 allocates count * 0x70,

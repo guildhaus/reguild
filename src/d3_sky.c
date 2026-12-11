@@ -48,13 +48,8 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   if (!l->alpha)
     return 1;
   /* clang-format off */
-#ifdef DCP_TARGET_tl /* the TL's TSTEXTURE has no surftext (include/ts_texture.h); this function's TL form is not placed yet */
-#line 38 "D:\\develop\\Units\\d3\\d3_sky.c"
-  D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, (void *)l->t->d3dtex));
-#else
 #line 38 "D:\\develop\\Units\\d3\\d3_sky.c"
   D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, l->t->surftext));
-#endif
   /* clang-format on */
   d3_SetBlendState(l->alpha < 0xff, l->flags.b[2] & 1,
                    (l->flags.b[2] >> 1) & 1);

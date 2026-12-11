@@ -40,12 +40,18 @@ void d3_MatInverse(D3MATRIX *src, D3MATRIX *dst);   /* 0x454070, inverse */
    Declarations: these three stand for the exe's three (17 each way, k = 0: D3DXMatrixTranspose's parameters are
    unnamed for that; declscan here held everything byte only at k = 0 of -6 .. +11, he_ReleaseEvents aside, an ICF
    item); d3_pose.h drops its redeclaration of d3_MatMul43. */
+#ifndef __D3DX8MATH_H__ /* a unit on <d3dx8.h> has the SDK's */
 D3MATRIX *__stdcall D3DXMatrixMultiply(D3MATRIX *pOut, const D3MATRIX *pM1, const D3MATRIX *pM2);
 D3MATRIX *__stdcall D3DXMatrixTranspose(D3MATRIX *, const D3MATRIX *);
 D3MATRIX *__stdcall D3DXMatrixInverse(D3MATRIX *pOut, float *pDeterminant, const D3MATRIX *pM);
 #define d3_MatMul43(a, b, out) D3DXMatrixMultiply(out, a, b)
 #define d3_MatTranspose(src, dst) D3DXMatrixTranspose(dst, src)
 #define d3_MatInverse(src, dst) D3DXMatrixInverse(dst, 0, src)
+#else
+#define d3_MatMul43(a, b, out) D3DXMatrixMultiply((D3DXMATRIX *)(out), (D3DXMATRIX *)(a), (D3DXMATRIX *)(b))
+#define d3_MatTranspose(src, dst) D3DXMatrixTranspose((D3DXMATRIX *)(dst), (D3DXMATRIX *)(src))
+#define d3_MatInverse(src, dst) D3DXMatrixInverse((D3DXMATRIX *)(dst), 0, (D3DXMATRIX *)(src))
+#endif
 #endif
 #ifndef DCP_TARGET_tl
 void d3_MatIdentity(D3MATRIX *m);                   /* 0x454510, identity */

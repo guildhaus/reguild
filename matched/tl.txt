@@ -293,6 +293,7 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
+0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -829,8 +830,18 @@
 0x0044c340 d3s_FreeShadows
 0x0044c510 d3s_FreeLightCB
 0x0044c5b0 d3s_ResetShadows
+0x0044ecf0 d3sky_Draw
+0x0044eed0 d3sky_Init
+0x0044efb0 d3sky_DeleteLayer
+0x0044f030 d3sky_CreateLayer
 0x0044f100 d3sky_SetLayerSpeed
 0x0044f140 d3sky_FadeLayer
+0x0044f190 d3sky_SetLayerTex
+0x0044f1d0 d3sky_CreateBuffers
+0x0044f250 d3sky_FreeBuffers
+0x0044f2a0 d3sky_Create
+0x0044f300 d3sky_Destroy
+0x0044f340 d3sky_InitColors
 0x0044f380 d3sky_Free
 0x0044f3a0 d3sm_GetGround
 0x0044f460 d3sm_Sample
@@ -1570,7 +1581,6 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
-0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2596,6 +2606,7 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
+0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2943,6 +2954,7 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
+0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x00520aa0 main_StartCityGame
 0x00520e00 main_JoinNetworkGame
@@ -2973,6 +2985,7 @@
 0x0052b170 main_PlayOutro
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
+0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052bf60 he_CreateEventBar
@@ -3450,7 +3463,6 @@
 0x00566a60 ai_TutorialFreeRuns
 0x00566ac0 ai_TutorialInitMainIntro
 0x00566b90 ai_TutorialInitChapter1
-0x00567460 ai_TutorialInitChapter2
 0x005690a0 ai_TutorialInitChapter4
 0x005694d0 ai_TutorialInitChapter5
 0x00569d80 ai_TutorialInitMainOutro
@@ -3542,6 +3554,7 @@
 0x005793a0 lobby_ChoosePlayer
 0x00579ca0 lobby_ShowChat
 0x00579e00 ai_InitProductionTables
+0x00579f90 ai_ProductionWindow
 0x0057b8e0 ai_UpdateProdGoodsList
 0x0057c2d0 ai_UpdateMarketGoodsList
 0x0057cfa0 ai_UpdateStoreGoods
@@ -6890,6 +6903,7 @@
 0x00fe5a04 ts_TexUsedVar
 0x00fe5a08 ts_LastClock
 0x00fe5a0c tst_Pal
+0x00fe5a20 d3sky_Colors
 0x00fe5a80 d3_ParEnd
 0x00fe5da0 d3if_ParLst
 0x00fe7148 d3io_StockDirectory

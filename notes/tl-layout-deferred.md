@@ -21,6 +21,10 @@ function count when a change is judged; differences that come only from these ca
 | _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810); byte again since the D3DX matrix change, a draft again since the TL's D2VIEW (ours reaches 0x4ad540) |
 | he_ReleaseEvents | 0x52bc00 | ICF survivor | +0x5 / +0x14 / +0x23 calls into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy since the D3DX matrix change (d3_mat.c's three functions left the TL link); byte with the TL's texture manager (925bc33d .. 2f656f09), a draft again since the TL's D2VIEW (the group's survivor moved from sv.c's copy to amr.c's) |
 
+Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
+d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, ai_DecideLeisureAction, he_ReleaseEvents (back in
+matched/tl.txt; their rows stay, as they move with the next such change).
+
 Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
 tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` if survivors still differ.
@@ -41,3 +45,4 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 |---|---|---|---|
 | he_RunBurglary | 0x550030 | b708a618 (D2SURF, net k = +9) | 4 bytes from +0xc8d: constant reload order |
 | cm_RunTrial | 0x4c9a20 | b708a618 (D2SURF, net k = +9) | 9 bytes from +0x16ad: constant reload order |
+| ai_TutorialInitChapter2 | 0x567460 | the TL's D3SKY (include/d3_sky.h, net k = +4: 2 members, 2 tags) | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3SKY: k = 0 and +2 keep it, +1 / +3 / +4 drop it; +2 only with untyped buffer pointers (`void *vb, *ib`), not the original's form |
