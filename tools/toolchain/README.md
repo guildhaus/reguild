@@ -111,6 +111,7 @@ Source: `https://download.microsoft.com/download/platformsdk/sdk/update/win98mex
 | Ole32.Lib | Ole32_Lib.E720EA89_D136_4D53_90D8_CBD30115B841 | 73416 | 83795e2baf174b00420286efeed81cc775f0305dabbf51f591c43ebcdd420301 | 93.2179 |
 | WinMM.Lib | WinMM_Lib.95CE7E01_A68D_11D2_A852_00C04FC2A854 | 46562 | fcee69d2bdcb20e77a88ad30fb73eeda4c08982ca8b3ba857313ec77a1000044 | 93.2179 |
 | WS2_32.Lib | WS2_32_Lib.95CE7E07_A68D_11D2_A852_00C04FC2A854 | 40366 | cc8b3c9a60650011c037a38fdafed1d42e52d87e6bf7b53e7ffb78ac6bb77650 | 93.2179 |
+| Uuid.Lib | Uuid_Lib.95CE7DFA_A68D_11D2_A852_00C04FC2A854 | 1389824 | ba80f212696d4cc4db453b02e64ff31c38fa8cf3b622833e7b1ee91657afa0cb | 95.2179 (Utc1310_C; the TL's IID_IUnknown member, x1) |
 
 Why this release: the image's 178 imports of these 7 DLLs carry exactly these libraries' hints (WS2_32 imports by
 ordinal), and the Rich entries are the original's: 93.2179 x13 (6 libraries x 2 + kernel32's
@@ -130,6 +131,15 @@ Source: `https://archive.org/download/dx81sdk_full/dx81sdk_full.exe`, 173778784 
 | ddraw.lib | DXF\DXSDK\lib\ddraw.lib | 6e9e94271645a16f5dee111cf380eaea1dd03bafcfab676d4198cfd7900de036 | 25.9210 (short; hints DirectDrawCreate 7, DirectDrawEnumerateExA 11 = the image's) |
 | dxguid.lib | DXF\DXSDK\lib\dxguid.lib | 73a147b9ff6e4527e543e9a436cb244adcdae4ad89b89df51a0634f9a8c13682 | 29.9178 |
 | strmiids.lib | DXF\DXSDK\lib\strmiids.lib | 7026a267078cf2a4b98f6b0abaff33cb9a0f2a65a65f98dcbc829dcd2dc74e55 | 28.9178 |
+| d3d8.lib | DXF\DXSDK\lib\d3d8.lib | 5f410143bdc4fd43a2de62f03837aae135009952c08a1dfef19dcf2d898e75f7 | 25.9210 (the TL's; Direct3DCreate8, hint 0 = the image's) |
+| dinput8.lib | DXF\DXSDK\lib\dinput8.lib | 1aefd62d9df8a26aa312817bd98b2fc3340477b238c918fc9edc04f7498a5b34 | 25.9210, dilib1..5 28.9178 (the TL's; DirectInput8Create, hint 0) |
+| d3dx8.lib | DXF\DXSDK\lib\d3dx8.lib | 39a8e21889a7c1f0b966f04a9e7d392de14ddebb3e091dfa1e5ce3e19564fc28 | 29.9178 x134, 28.9178, 18.8444 (math.obj), 8 SSE members without comp id (the TL's) |
+
+The TL's headers go to `C:\Tools\DXSDK81\include` (`DXF\DXSDK\include\<name>`, each checked by sha256 in
+`DX81_INCLUDE`): d3d8.h, d3d8caps.h, d3d8types.h, d3dx8.h, d3dx8core.h, d3dx8effect.h, d3dx8math.h, d3dx8math.inl,
+d3dx8mesh.h, d3dx8shape.h, d3dx8tex.h, dinput.h, dxfile.h. Only these: ddraw.h and d3d.h stay the DirectX 6.1
+SDK's for every target. Why these libraries are the TL's: notes/build-reasons.md, Target tl (our link's Rich header
+equals the image's library entries with them).
 
 ## DirectX 7.0a SDK dinput.lib (`--dx7`; `[paths] dxsdk7`)
 

@@ -163,3 +163,71 @@ target_link_options(server PRIVATE ${link_common} "/DEF:${n_def}" "/MAP:server.m
 target_link_libraries(server PRIVATE
   "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/winmm.lib"
   "${VC6SP5CRT}/LIBCMT.LIB")
+
+# =============================================================================================== GildeGold_TL.exe
+# The TL, the Direct3D 8 build of the game (reasons: notes/build-reasons.md, Target tl): cflags /O2 /Gy /MT,
+# DCP_TARGET_tl, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a87ac, the exe's resources, the libraries of the image's
+# Rich header and import directory. The units are the exe's in the exe's order, but for dd_vesa, which the TL
+# replaces by d8_vesa (src/tl/d8_vesa.c, the image's own name for it); which three of the exe's units the TL lacks
+# (Rich Utc12_C 9044 x154 against the exe's x157) is open.
+set(TL_SHA256 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0)
+set(TL_UNITS ${EXE_UNITS})
+list(TRANSFORM TL_UNITS REPLACE "^src/dd_vesa\\.c$" "src/tl/d8_vesa.c")
+
+# the compiler launcher of the TL: the DirectX 8.1 SDK's headers (d3d8.h, d3dx8.h, dinput.h 8) before the exe's
+set(tl_launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}"
+    --sysinclude "${DXSDK81}/include")
+foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
+  list(APPEND tl_launcher --sysinclude "${d}")
+endforeach()
+list(APPEND tl_launcher --)
+
+# mss32.lib with the library unit mss32lib compiled for the TL (the same member: Rich Linker600 8447 x53 as the exe)
+add_library(tl_mss32lib OBJECT src/mss32lib.c)
+set(tl_lib_dir "${CMAKE_BINARY_DIR}/lib/tl")
+add_custom_command(
+  OUTPUT "${tl_lib_dir}/mss32.lib"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${tl_lib_dir}"
+  COMMAND "${CMAKE_COMMAND}" -E copy "${MSS}/lib-long/mss32.lib" "${tl_lib_dir}/mss32.lib"
+  COMMAND ${vc6_env} LNKCRT_TIME=0x3f7a87ac "${CMAKE_AR}" /NOLOGO /OUT:mss32.lib mss32.lib $<TARGET_OBJECTS:tl_mss32lib>
+  WORKING_DIRECTORY "${tl_lib_dir}"
+  DEPENDS "${MSS}/lib-long/mss32.lib" $<TARGET_OBJECTS:tl_mss32lib>
+  COMMENT "mss32.lib with the library unit mss32lib (TL)"
+  VERBATIM)
+
+# resources: the TL's .rsrc is the exe's (the same 1288 bytes but for the three data entries' RVAs): res/exe.rc
+set(tl_res_dir "${CMAKE_BINARY_DIR}/res/tl")
+add_custom_command(
+  OUTPUT "${tl_res_dir}/icon_101.ico"
+  COMMAND "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py" --image "${GAME_DIR}/GildeGold_TL.exe"
+          --sha256 ${TL_SHA256} --out "${tl_res_dir}" icon_101.ico
+  DEPENDS "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py"
+  COMMENT "assets of the original GildeGold_TL.exe"
+  VERBATIM)
+file(TO_NATIVE_PATH "${tl_res_dir}" n_tl_res_dir)
+add_custom_command(
+  OUTPUT "${tl_res_dir}/exe.res"
+  COMMAND ${vc6_env} ${vc6_include_env} "${VC6_RC}" /r "/fo${n_tl_res_dir}\\exe.res" "/i${n_tl_res_dir}" "/i${n_rc_dir}" "${n_rc}"
+  WORKING_DIRECTORY "${tl_res_dir}"
+  DEPENDS "${CMAKE_SOURCE_DIR}/res/exe.rc" "${tl_res_dir}/icon_101.ico"
+  COMMENT "RC res/exe.rc (TL)"
+  VERBATIM)
+set_source_files_properties("${tl_res_dir}/exe.res" "${tl_lib_dir}/mss32.lib" PROPERTIES HEADER_FILE_ONLY TRUE)
+
+add_executable(tl WIN32 ${TL_UNITS} "${tl_res_dir}/exe.res" "${tl_lib_dir}/mss32.lib")
+set_target_properties(tl PROPERTIES OUTPUT_NAME GildeGold_TL
+  C_COMPILER_LAUNCHER "${tl_launcher}"
+  C_LINKER_LAUNCHER "${vc6_env};LNKCRT_TIME=0x3f7a87ac")
+set_target_properties(tl_mss32lib PROPERTIES C_COMPILER_LAUNCHER "${tl_launcher}")
+foreach(t tl tl_mss32lib)
+  target_compile_options(${t} PRIVATE /O2 /Gy /MT)
+  target_compile_definitions(${t} PRIVATE DCP_TARGET_tl)
+  target_include_directories(${t} PRIVATE include)
+endforeach()
+target_link_options(tl PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold_TL.map")
+# the .res after the objects as the exe's; library_order (notes/build-reasons.md, Target tl)
+target_link_libraries(tl PRIVATE "${tl_res_dir}/exe.res"
+  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
+  "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/uuid.lib"
+  "${tl_lib_dir}/mss32.lib" "${DXSDK81}/lib/d3d8.lib" "${DXSDK81}/lib/dxguid.lib" "${DXSDK81}/lib/ddraw.lib"
+  "${DXSDK81}/lib/d3dx8.lib" "${DXSDK81}/lib/dinput8.lib" "${DXSDK81}/lib/strmiids.lib" "${VC6SP5CRT}/LIBCMT.LIB")

@@ -19,13 +19,19 @@ path = "{game}/server/server.dll"
 sha256 = "b341730ba273255fb0099975f30a7b1a950e322be3a491bfd8e137781ac97f06"
 output = "server.dll"
 
+[[target]]
+name = "tl"
+path = "{game}/GildeGold_TL.exe"
+sha256 = "cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0"
+output = "GildeGold_TL.exe"
+
 [paths]
 # The directories outside the project, by name: `{name}` in this file stands for one. These are one machine's;
 # another machine gives its own in decompanion.local.toml (not committed: [paths] only, same names).
 game = "C:/Program Files/GOG Galaxy/Games/The Guild Gold"   # the GOG install of The Guild Gold (GildeGold.exe)
 msvc6 = "C:/Tools/MSVC600-SP5PP-qsort"                      # Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044); LINK patched to VC6 LIBC qsort (tools/toolchain/README.md)
 dxsdk7 = "C:/Tools/DXSDK7A"                                  # DirectX 7.0a SDK dinput.lib (archive.org dx7adxf; tools/toolchain/sdk_libs.py --dx7)
-dxsdk81 = "C:/Tools/DXSDK81"                                # DirectX 8.1 SDK libs (ddraw, dxguid, strmiids; tools/toolchain/sdk_libs.py)
+dxsdk81 = "C:/Tools/DXSDK81"                                # DirectX 8.1 SDK libs (ddraw, dxguid, strmiids; the TL's d3d8, d3dx8, dinput8 and headers; tools/toolchain/sdk_libs.py)
 mss = "C:/Tools/MSS61C"                                     # mss32.lib made again from the game's Mss32.dll 6.1c by VC6 LINK / LIB (tools/toolchain/mss_lib.py)
 vc6sp5crt = "C:/Tools/VC6SP5CRT"                           # VC6 SP5 LIBCMT.LIB (Utc12_C 8047; vs6sp5.exe, archive.org vs6sp5, Microsoft-signed; tools/toolchain/sdk_libs.py --vc6sp5crt)
 psdk = "C:/Tools/PSDK3672"                                  # Platform SDK 5.2.3672.1 (Aug 2002) x86 import libs (tools/toolchain/sdk_libs.py)

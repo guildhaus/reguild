@@ -1,11 +1,20 @@
 /* di_input.c -- original file name unknown: see include/di_input.h. Names are ours.
    unit of rea 8cef7d5b (src/game/di_input.c); boundaries in decl/text.dcl */
+#ifdef DCP_TARGET_tl
+/* the TL creates DirectInput 8 (DirectInput8Create, version 0x800 at 0x4104a4) */
+#define DIRECTINPUT_VERSION 0x0800
+#endif
 #include <stdio.h>
 #include <stdarg.h>
 #include <windows.h>
 #include <dinput.h>
 #include "di_input.h"
 #include "tb.h"
+#ifdef DCP_TARGET_tl
+/* the device methods the unit calls sit at the same vtable slots in IDirectInputDevice8 */
+#define LPDIRECTINPUT LPDIRECTINPUT8
+#define LPDIRECTINPUTDEVICE LPDIRECTINPUTDEVICE8
+#endif
 
 int kb_Base = 0x200; /* 0x5f3234 */
 int di_MaxX = 790;   /* 0x5f3238 mouse limits (as in the exe image) */
@@ -205,7 +214,12 @@ int di_Init(HWND hwnd, HINSTANCE hinst, unsigned int flags) {
   di_InstData = hinst;
   di_Flags = flags;
   di_Hwnd = hwnd;
+#ifdef DCP_TARGET_tl
+  /* tl:0x4104b6, through the DINPUT8 import thunk 0x605590 */
+  hr = DirectInput8Create(hinst, 0x800, &IID_IDirectInput8, (void **)&di_Main_hz6, NULL);
+#else
   hr = DirectInputCreate(hinst, 0x700, &di_Main_hz6, NULL);
+#endif
   if (hr < 0) {
     if (hr == 0x80070481) {
       di_Error(0, hr, "DirectInputCreate-BetadiVersion");

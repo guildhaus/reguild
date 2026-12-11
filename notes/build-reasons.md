@@ -110,6 +110,107 @@ Value: `['src/adler32.c', 'src/srv/udp.c', 'src/srv/compress.c', 'src/crc32.c', 
 
 the server's 37 objects (Rich Utc12_2_C 9044 x37) in link order: each unit at its first function in .text (adler32 0x10001000 .. f3gmt 0x10014020); the units without surviving code placed by their data: net (src/net.c whole, all code removed by /OPT:REF) between mem and trees: its literal 'Unknown winsock error %u!!!' 0x10027950 between mem's and trees' .data, its .bss 0x10031234..0x10031258 (the exe's 0x24-byte block) between mem's and vfs's; compress (src/srv/compress.c, zlib 1.1.3's file, its code removed) between udp and crc32: deflateInit's literal '1.1.3' 0x10026034 follows udp's udp_Socket and precedes deflate's my_version pointer to it (0x1002603c), so an object between udp and deflate defined it first, and compress sorts there by name; gs between gv and rd by .bss (ai_NextCrimeId 0x10031ff8 right after gv's .bss block, before rd's veg_NextId 0x10031ffc), after grave as in the exe (grave < gs; cmfight, cm, grave hold no .bss, nothing else orders it). The server's net_Error copy at 0x1000a3c0 is srv_net's srv_NetError (follows server_main in .text; net.obj defines net_Error). unzip is src/unzip.c whole: the image holds unz_copyright (0x10024300) and unzOpen's 'rb' (0x100279a8 between trees' and vfs's .data). .bss is each object's block in this order (vfs_Root / vfs_EntryPool, gv's 0xd50 bytes, an unread 0x30 after server_main, f3gm's unread 0x1c), then LIBCMT's, then the commons in reverse link order (f3gmt .. amt, server_main up to 0x11760c78 with ai_EventId, mem, err). Mixed by ratio of server functions to the file's: where the server uses little of a file, its unit is a trimmed copy src/srv/<unit>.c holding only the server's functions and data and what they need, in the file's order, with server addresses (udp 1/4, amt 11/64 with its named constants amt_TabA .. amt_Pay (.rdata 0x10024368, no reader), ai 1/55, ahm 1/31, gv 1/20, cmfight 2/103, cm 70/240, grave 19/50, hmt 1/30, ls 9/48, f3gm 5/63, f3gmt 65/207, gs data only); where it uses most of a file, the game's file compiled with DCP_TARGET_server keeps what the server lacks under #ifndef DCP_TARGET_server (err 9/10 with err_Log compiled for net.obj and removed by /OPT:REF, tr 5/8, ahm_net 8/15, rd 5/11, mem 7/11 with mem_IsValid out (its pool functions compiled for vfs.c and removed)); zlib's other files with gzio (8/14: gz_open / gzopen / gzwrite / gzseek .. compiled and removed by /OPT:REF), net (0/8), unzip (3/18), vfs (3/33, but for vfs_RealFileSize: the Rich header's AliasObj60 x6 = strnicmp (rd) + stricmp / strupr / mkdir / getcwd (vfs's code) + one, strlwr (vfs_LowerCase); vfs.c whole also gives Import0 125 of the image's 127 against 115 with the trimmed copy, and its .bss vfs_Root / vfs_EntryPool sit in the image), server_main and lb whole; srv_net is a server object of its own (name ours); server_main's plain .data opens with the readerless srv_TalkText 'This is Gilde talking, can you hear me?' (0x10027ab0, the block 8-aligned by its path buffers). dcp's L3 still reports net's literal against srv_net's code (bug report l3-literal-slot-apart-from-code): it does not see net.obj, which has no code, as the literal's first definer
 
+## Target tl
+
+GildeGold_TL.exe, the Direct3D 8 ("TL", transform and lighting) build of the game: sha256
+cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0, 2494464 bytes. These reasons were written with
+the target (not carried over from decompanion.toml). The Rich header of our link equals the original's entry for
+entry and in the same order but for the two counts the sources still decide (Import0 1.0 x232 against x224,
+Utc12_C 48.9044 x157 against x154); every library entry below is confirmed by it.
+
+### compiler, linker
+
+Value: `cl 12.00.9044`, `link 6.00.8447`
+
+the exe's toolchain: Rich Utc12_C 48.9044 x154 (the game's objects; only MSVC600-SP5PP makes it), Linker600 8447
+x53 (mss32.lib's long-format members, as the exe), Cvtres 6.1735 x1; linked 2003-10-01 five minutes after the exe.
+3405 of the exe's 4664 game functions are in the TL byte for byte but for their relocated fields (tools/tl/tl_addrs.py)
+
+### cflags
+
+Value: `['/O2', '/Gy', '/MT']`
+
+/O2 /Gy as the exe's (the shared functions are the exe's code byte for byte); /MT because the image links the
+multithreaded CRT: its WinMainCRTStartup (0x6082a3) calls _mtinit between _heap_init and _ioinit (`call 0x609dfb`,
+failing with _RT_THREAD 0x10), it imports TlsAlloc / TlsGetValue / TlsSetValue, and the Rich header counts the
+CRT objects of LIBCMT (below). As for the server, the objects' /DEFAULTLIB:LIBC would otherwise pull LIBC beside it
+
+### archives
+
+Value: `['{vc6sp5crt}/LIBCMT.LIB', '{dxsdk81}/lib/d3dx8.lib', '{dxsdk81}/lib/dxguid.lib', '{dxsdk81}/lib/strmiids.lib']`
+
+LIBCMT.LIB is the server's, Visual C++ 6.0 SP5's (Utc12_C 8047): Rich Utc12_C 10.8047 x158, Utc12_CPP 11.8047 x10
+(D3DX8's C++ runtime: new / delete, EH, RTTI), Masm613 14.7299 x39, 12.7291 x10, all equal with our link.
+d3dx8.lib is the DirectX 8.1 SDK's (dx81sdk_full.exe, archive.org, Microsoft-signed; tools/toolchain/sdk_libs.py):
+the image holds D3DX8 (strings of the X file templates, IJG libjpeg, libpng, DXTn), and the SDK's d3dx8.lib alone
+carries the image's library entries: Utc13_CPP 29.9178 x81 (80 C++ members and dxguid's), Masm614 18.8444 x1 (its
+`.\Release\math.obj`, AMD's math, the only 18.8444 member anywhere in the toolchain), 0.0 x8 (its eight
+`objf\i386\*sse*.obj` members, Intel's SSE / SSE2 math, without a comp id), Utc13_C 28.9178 x4 (its init.obj,
+dinput8.lib's c_dfDIMouse / c_dfDIKeyboard members, strmiids.lib); 1272 of its and LIBCMT's functions are found
+once each in the image's .text with their relocated fields wildcarded (D3DX8 0x5cb300..0x604514 and
+0x614293..0x6146b5, LIBCMT 0x6055a0..0x6141e9). dxguid.lib and strmiids.lib are the exe's (IID_IDirectInput8A is
+dxguid's)
+
+### library_order
+
+Value: `['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'ole32.lib', 'winmm.lib', 'ws2_32.lib', 'uuid.lib', 'mss32.lib', 'd3d8.lib', 'dxguid.lib', 'ddraw.lib', 'd3dx8.lib', 'dinput8.lib', 'strmiids.lib', 'LIBCMT.LIB']`
+
+the import libraries in the image's import directory order (KERNEL32 < USER32 < GDI32 < ADVAPI32 < ole32 < WINMM <
+WS2_32 < mss32 < d3d8 < DINPUT8), the exe's archives in the exe's order (dxguid before ddraw), the CRT last. The
+Rich header read backwards as LINK's load order puts Utc1310_C 95.2179 (uuid.lib) right after the Platform SDK's
+import libraries and before mss32.lib's Linker600 8447: uuid.lib is named on the command line (VC6's default
+project libraries name it) and searched after ws2_32.lib; with this order our link's Rich header has the
+original's order. It is the Platform SDK 3672's Uuid.Lib (its members are Utc1310_C 2179; VC98's UUID.LIB members
+carry no comp id): one member is loaded (IID_IUnknown's unknwn_i.obj, for D3DX8). ddraw.lib stays in the link
+though the image imports nothing from DDRAW.dll: Implib700 25.9210 x6 counts the descriptor and thunk members of
+three DirectX import libraries (d3d8, dinput8 and ddraw, two each, as the exe's ddraw.lib x2), so the TL's code still
+names DirectDraw functions in code /OPT:REF removed (d8_vesa keeps dd_vesa's dd_GuidToString unchanged at
+0x418f20). d3d8.lib and dinput8.lib are the DirectX 8.1 SDK's (Implib700 9210; Direct3DCreate8 and
+DirectInput8Create by name, hint 0 as the image's)
+
+### link_time
+
+Value: `0x3f7a87ac`
+
+the original's file header TimeDateStamp 0x3f7a87ac (2003-10-01 07:52:12 UTC, five minutes after the exe's);
+LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+
+### kind
+
+Value: `gui`
+
+the original's optional header Subsystem is 2 (IMAGE_SUBSYSTEM_WINDOWS_GUI), ImageBase 0x400000 (LINK's default),
+no exports; its entry 0x6082a3 is LIBCMT's WinMainCRTStartup
+
+### resources
+
+Value: `['res/exe.rc']`
+
+the image's .rsrc is the exe's 1288 bytes but for the three data entries' RVAs (the section's address differs):
+GROUP_ICON 101 with the same two icons; the icon is extracted from the TL's own original (sha256 checked)
+
+### include_dirs
+
+Value: `['{dxsdk81}/include', '{dxsdk6}/include']`
+
+the TL calls Direct3DCreate8, D3DX8 and DirectInput8Create (DIRECTINPUT_VERSION 0x800 at 0x4104a4,
+IID_IDirectInput8A), which only the DirectX 8.1 SDK's d3d8.h / d3dx8*.h / dinput.h declare; tools/toolchain/sdk_libs.py
+installs those headers alone into {dxsdk81}/include, so ddraw.h and d3d.h stay the DirectX 6.1 SDK's as for the
+exe. Provisional: dinput.h 8 changes DIDEVICEOBJECTDATA (uAppData) for every unit that includes it
+
+### units
+
+Value: the exe's units in the exe's order, src/dd_vesa.c replaced by src/tl/d8_vesa.c
+
+the game code of the image keeps the exe's unit order (tools/tl/tl_addrs.py: 3506 of the exe's functions placed
+by exact or contextual match lie in the exe's order, bio at 0x401000 .. shot ending 0x5cb2c7, followed directly by
+mss32.lib's code member at 0x5cb2d0 as in the exe), and the .data order with it. dd_vesa is d8_vesa in the TL (the
+image's own name, its strings where dd_vesa's were, its code between d3_snd and qnt). The Rich header counts 154
+game objects against the exe's 157 (mss32lib among them in both): three of the exe's units are not in the TL. Not
+one function of dd_color, surf, d3_d3d, d3_scene, d3_light, d3_shade, d3_mir, tex_alias or shp_asm is found
+unchanged; which three are gone is open (notes/tl-inventory.md). src/tl/d8_vesa.c is a stub for now (see its
+comment): dd_vesa.c compiled as it is, plus a table that keeps the D3DX8 functions the TL calls in the link
+
 ## Toolchain
 
 ### root
