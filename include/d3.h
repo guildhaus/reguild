@@ -1158,6 +1158,13 @@ struct D3PARTSYS { /* 0x31c bytes */
         lasttime; /* an emitter's d3_Time of its last callback; a repeated time is skipped */
   };
   D3PARTICLE *particles; /* 0x28 */
+#ifdef DCP_TARGET_tl /* tl: points / polys right after particles, the emitter's bytes and count / tex / texindex 8
+                        further (par_Delete tl:0x447cd0 frees tl:0x2c / 0x30 and reads tex at tl:0xdc,
+                        par_CreateEmitter tl:0x449d10 copies the template from tl:0x34 and reads tl:0xd5), size and
+                        obj where the exe has them */
+  D3VERTEX *points; /* tl:0x2c */
+  D3TRI *polys;     /* tl:0x30 */
+#endif
   union {                /* 0x2c..0xd0 */
     D3EMITTERCFG
     cfg; /* an emitter's parameters: the template par_CreateEmitter copies in */
@@ -1200,9 +1207,11 @@ struct D3PARTSYS { /* 0x31c bytes */
   int count;             /* 0xd0 */
   struct TSTEXTURE *tex; /* 0xd4 */
   int texindex;          /* 0xd8, index into tst_Textures */
+#ifndef DCP_TARGET_tl
   D3VERTEX
   *points;      /* 0xdc, 4 D3VERTEX per particle ("d3_par:ParticlePoints") */
   D3TRI *polys; /* 0xe0, 2 D3TRI per particle ("d3_par:ParticlePolys") */
+#endif
   float size;   /* 0xe4, initial particle size */
   D3OBJECT
   obj; /* 0xe8, the embedded object (0x228 bytes, up to 0x310): par_Create sets its
