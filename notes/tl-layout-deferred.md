@@ -76,3 +76,6 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 | d3fl_UpdateWater | 0x439030 | d3fl_DrawWaters tl:0x439930 |
 | d3s_CacheTexture | 0x44bdf0 | the TL's d3s shadow update (tl:0x44ca50, under d3s_UpdateShadows tl:0x44c610) |
 | ts_CreateSurface | 0x450e60 | tex_Create tl:0x452080 (its TL callers: the TL's d3s) |
+| par_FreeBuffers / par_CreateBuffers | 0x447bf0 / 0x447c10 | the TL's device reset tl:0x434120 (d3_engine), called by main_WindowProc tl:0x51fc10 (a draft whose TL form is not written: it calls neither) |
+
+ai_MsgPayPct1to3Type0c fell again with the TL's d3_par (its ICF row: ours reaches f3init.c's empty function).

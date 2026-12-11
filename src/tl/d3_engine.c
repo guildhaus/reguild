@@ -2322,10 +2322,15 @@ void d3_Animate(unsigned int mask, char anim, char tick, char all) {
     d3_Busy--;
   }
 }
-/* 0x43e680, one frame: renders, then animates, the objects the mask selects */
+/* tl:0x4340e0 (0x43e680), one frame: renders, then animates, the objects the mask selects; the TL clears the
+   frame's drawing counters in between (tl:0x4340f5..) */
 
 void d3_Frame(unsigned int mask, char flag, char tick) {
   d3_Render(mask, flag);
+  d3_SortCount_cnt = 0;
+  d3_TriCnt_val = 0;
+  d3_VertexCount = 0;
+  d3_DrawnVerts_ari3 = 0;
   d3_Animate(mask, flag, tick, 1);
 }
 /* 0x5eba80, per triangle vertex i: [i][0] the next vertex, [i][1] the previous one (the edge opposite i);

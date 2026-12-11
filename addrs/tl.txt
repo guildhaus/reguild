@@ -727,6 +727,7 @@
 0x00433ad0 d3_EndFrame
 0x00433ae0 d3_Render
 0x00433f30 d3_Animate
+0x004340e0 d3_Frame
 0x004342a0 d3e_DefaultResolve
 0x004342b0 d3e_EventId
 0x00434300 d3e_EventName
@@ -906,12 +907,16 @@
 0x00447620 d3_TriNormal
 0x004476a0 d3_MirRender
 0x00447830 d3_MirDrawObject
+0x00447b30 par_Init
 0x00447bb0 par_DeleteAll
+0x00447bf0 par_FreeBuffers
+0x00447c10 par_CreateBuffers
 0x00447c50 par_Unlink
 0x00447cd0 par_Delete
 0x00447d90 par_Create
 0x00447f80 par_SetPos
 0x00447fa0 par_SetDir
+0x00447ff0 par_Draw
 0x00448470 par_DrawAll
 0x00448510 par_EmitterCB0
 0x00448d20 par_EmitterCB1
@@ -6297,6 +6302,7 @@
 0x006264d4 d3l_DirScale
 0x006264d8 d3l_PointScale
 0x006264dc d3l_Enabled
+0x00626504 d3_ParMax
 0x006265e4 ts_Mips
 0x00627958 inflate_mask
 0x006279d8 z_errmsg
@@ -6768,6 +6774,9 @@
 0x00661a24 d3l_MaxLights
 0x00661a28 d3l_NumLights
 0x00661a2c d3l_Active
+0x00661a30 d3_ParFVF
+0x00661a34 d3_ParStride
+0x00661a38 d3_ParUsed
 0x00661a40 d3_QBox
 0x00661cc0 d3_QNodePool
 0x00661cc4 d3_QItemPool
@@ -7404,6 +7413,7 @@
 0x00fe5a0c tst_Pal
 0x00fe5a20 d3sky_Colors
 0x00fe5a80 d3_ParEnd
+0x00fe5d9c d3_ParVB
 0x00fe5da0 d3if_ParLst
 0x00fe60c0 d3_MirDirMatrix
 0x00fe6100 d3_MirPosMatrix

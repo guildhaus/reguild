@@ -1189,8 +1189,8 @@ struct D3PARTSYS { /* 0x31c bytes */
                         further (par_Delete tl:0x447cd0 frees tl:0x2c / 0x30 and reads tex at tl:0xdc,
                         par_CreateEmitter tl:0x449d10 copies the template from tl:0x34 and reads tl:0xd5), size and
                         obj where the exe has them */
-  D3VERTEX *points; /* tl:0x2c */
-  D3TRI *polys;     /* tl:0x30 */
+  struct TSTEXTURE **texs; /* tl:0x2c, "d3_par:TexIndices": each live particle's texture (par_Draw tl:0x447ff0) */
+  D3PARTICLE **live;        /* tl:0x30, "d3_par:PartIndices": the live particles */
 #endif
   union {                /* 0x2c..0xd0 */
     D3EMITTERCFG
