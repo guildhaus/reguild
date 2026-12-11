@@ -52,8 +52,12 @@ extern struct D3OBJECT *d3s_Lights[4];
 char d2_FormsDir[256] =
     "forms\\"; /* 0x5fe608, "forms\\", prefix of a form file name (a 256-byte path buffer: main_OpenScreen sprintfs into it) */
 float d2_ScreenScale = 1.0f; /* 0x5fe708, screen width / 800 */
+#ifdef DCP_TARGET_tl
+unsigned int d2_PicLimit = 10000000; /* tl:0x627b74 */
+#else
 unsigned int d2_PicLimit =
     8000000;             /* 0x5fe70c, bytes of pictures kept in memory */
+#endif
 int d2_PointerObj = -1;  /* 0x5fe710, focused object */
 int d2_HitObjId = -1;    /* 0x5fe714 */
 int d2_CurrentFont = -1; /* 0x5fe718 */
@@ -61,8 +65,10 @@ char d2_NoBackgroundRestore =
     1; /* 0x5fe71c, 1: the alternate background path - captions are drawn without saving / restoring the background underneath (d2_DrawWindowBackground, d2_DrawObjects); it is only compared to 1, no writer is drafted */
 char d2_Unk5fe71d =
     2; /* 0x5fe71d, a second 1-byte flag in the original's slot next to d2_NoBackgroundRestore: the value 2, never referenced by the code (no absolute address operand; the pad after d2_NoBackgroundRestore in our object would be zero) */
+#ifndef DCP_TARGET_tl /* the TL's .data has no slot between d2_Unk5fe71d and d2_SpaceWidth (tl:0x627b84 / 0x627b88) */
 int d2_PixelFormat =
     655; /* 0x5fe720, display colour format code copied from dd_PixelFormat (888 / 565 / 555) */
+#endif
 int d2_SpaceWidth = 8; /* 0x5fe724, width of a space */
 int d2_LetterGap = 2;  /* 0x5fe728, gap between letters */
 int d2_PointerWin =
@@ -80,6 +86,12 @@ int d2_MiscPic =
 int d2_PointerPicIndex = -1; /* 0x5fe750, "_MOUSE_CURSOR" */
 int d2_ExtraSymbolsPic = -1; /* 0x5fe754, "_EXTRA_SYMBOLS" */
 int d2_TextCursorPic = -1;   /* 0x5fe758, "_TEXT_CURSOR" */
+#ifdef DCP_TARGET_tl
+/* tl:0x627bc0, the picture scale factors of the scales -2 .. 2 (the TL's d2_DrawObjects tl:0x45dc13 reads
+   [picScale * 4 + tl:0x627bc8] for a scale other than 0 / 1 / -1) */
+float d2_ScaleFactors[5] = {0.5f, 1.0f, 1.0f, 1.0f, 1.5f};
+int d2_BackgroundPic = -1; /* tl:0x627bd4, the picture d2_ShowPicture tl:0x45d750 shows as the background */
+#endif
 int d2_PointerMoved = 1;     /* 0x5fe75c */
 
 int d2_LastPointerX = 0;     /* 0x633f10, last pointer x */
@@ -712,7 +724,11 @@ void d2_DrawInput(int idx, D2SURF *surf) {
   }
   if (d2_HitObjId != -1) {
     o = &d2_Objs_ptr[in->obj];
+#ifdef DCP_TARGET_tl /* tl:0x45a7e6 reads the caption (tl:0xcc), 0x24 past the label in the TL's D2OBJ */
+    if (d2_Objs_ptr[in->obj].caption[0] && d2_Objs_ptr + d2_HitObjId == o &&
+#else
     if (d2_Objs_ptr[in->obj].label[0x20] && d2_Objs_ptr + d2_HitObjId == o &&
+#endif
         d2_FocusedInput == 0) {
       d2_PendingCaptionObj = o;
       d2_PendingCaptionWin = o->win;
@@ -983,6 +999,10 @@ int d2_OpenSlider(int x, int y, int len, int p4, int p5, int pic,
   d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
   d2_Objs_ptr[obj].clipx0 = 0;
   d2_Objs_ptr[obj].clipx1 = d2_ScreenWidth;
+#ifdef DCP_TARGET_tl /* tl:0x45b1f2: the TL keeps no track image; the data is the slider's picture */
+  d2_Objs_ptr[obj].data = d2_GetPic(pic);
+  return obj;
+#else
   memset(&desc, 0, sizeof desc);
   desc.w = mw * 3;
   desc.h = mh * 3;
@@ -1008,6 +1028,7 @@ int d2_OpenSlider(int x, int y, int len, int p4, int p5, int pic,
   }
   d2_UnlockSurface(d2_Objs_ptr[obj].u.s.img);
   return obj;
+#endif
 }
 /* 0x46a960, the same on a window */
 
@@ -1068,11 +1089,14 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   if (pos2 > 0.0f && pos2 < 1.0f)
     pos2 = 1.0f;
   if (flags & 2) {
+#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
     if ((d = flen - pos1) > 0.0f && !(flags & 8))
       d2_BlitPart((int)pos1, spr1->h, (int)(d + 1.0f), spr1->h, w->u.s.img,
                   (int)(w->x + spr0->w + pos1), (spr3->h - spr1->h) / 2 + w->y,
                   surf);
+#endif
     if (!(flags & 0x400)) {
+#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
       if ((flags & 0x10) && pos2 > 0.0f)
         d2_BlitPart(0, spr1->h * 2, (int)pos2, spr1->h, w->u.s.img,
                     spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y, surf);
@@ -1084,6 +1108,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
           d2_BlitPart(0, spr1->h, (int)pos1, spr1->h, w->u.s.img,
                       spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y, surf);
       }
+#endif
     } else {
       dd_RGB(0xff, 0x80, 0);
       t = (float)(pos1 / flen * 2.0);
@@ -1226,6 +1251,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       d2_AddDirty(tx, ty, d2_TextDrawnW, d2_TextDrawnH);
     }
   } else if (flags & 1) {
+#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
     if ((d = flen - pos1) > 0.0f && !(flags & 8))
       d2_BlitPart(spr1->w, 0, spr1->w, (int)(d + 1.0f + 1.5), w->u.s.img,
                   (spr3->w - spr1->w) / 2 + w->x, spr0->h + w->y, surf);
@@ -1243,6 +1269,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
                     (spr3->w - spr1->w) / 2 + w->x,
                     (int)(w->h + w->y - pos1 - spr0->h + 0.5), surf);
     }
+#endif
     if (!(flags & 0x20)) {
       if (d2_PointerObj == w->id) {
         if (w->buf && w->buf->loaded)
@@ -2421,7 +2448,9 @@ void d2_RemoveObj(int obj) {
     memset(in, 0, sizeof(D2INPUT));
     break;
   case 0x45:
+#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h) */
     d2_FreeSurface(o->u.s.img);
+#endif
     break;
   case 9:
     if (o->win)
@@ -4509,7 +4538,9 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
     d2_WinsTbl[i].id = i;
   for (i = 0; i < 0x300; i++)
     d2_Objs_ptr[i].id = i;
+#ifndef DCP_TARGET_tl /* no d2_PixelFormat in the TL (its .data) */
   d2_PixelFormat = dd_PixelFormat;
+#endif
   if (d2_File)
     return 0;
   sprintf(path, "%sgfx\\%s", dir, file);
@@ -5696,7 +5727,11 @@ D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
   f->h = h;
   f->flags = flags;
   f->dur = dur;
+#ifdef DCP_TARGET_tl
+  f->sprite = d3if_LoadSprite(name, 0); /* tl:0x46610c: without glow */
+#else
   f->sprite = d3if_LoadSprite(name, 1);
+#endif
   f->start = tb_Calls;
   f->last = tb_Calls;
   d2_FadingsArray[i] = f;

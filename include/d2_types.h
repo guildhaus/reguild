@@ -309,6 +309,7 @@ typedef struct
     char *
         text; /* 0x78, of a text object (type 0x43): its 0x101-byte text (mem_Alloc, "d2:ShowTxt") */
   };
+#ifndef DCP_TARGET_tl
   union {
     char text[0x20];     /* 0x7c, button caption */
     unsigned short *raw; /* 0x7c, 16-bit pixels of a raw object (d2_OpenRaw) */
@@ -339,6 +340,39 @@ typedef struct
                           window text (d2_ReplaceInputText removes it again before the next) */
     };
   };
+#else
+  /* tl:0x8c, 0x1c bytes: the TL's slider keeps no track image (d2_OpenSlider stores value .. firstPic at
+     tl:0x8c..0xa4 and nothing at tl:0xa8); the button caption's length here is ours */
+  union {
+    char text[0x1c];
+    unsigned short *raw;
+    struct {
+      int value, min, max, flags, len, value2, firstPic;
+    } s;
+  } u;
+  /* tl:0xa8, 0x128 bytes up to style (tl:0x1d0): label tl:0xa8 (d2_SetLabel tl:0x45c500), list tl:0xe8
+     (d2_SetList tl:0x45c530); caption / insertedLen / capfont where the exe has them plus 0x10 (tl:0xcc / 0xd0 /
+     0x1cc: d2_ReplaceInputText, ai_ConstructionWindow): the TL has a dword more between label and caption
+     (tl:0xc8, no reader found in d2); written as a member of its own (an added field), which also keeps the
+     declaration count of the exe's form: as one longer pad (k = -1) ls_ReadSaveHeader and
+     ai_TutorialInitChapter2 fall (declscan N = 0; N = 1 and 4 hold all) */
+  union {
+    struct {
+      char label[0x40];
+      char list[0xe8];
+    };
+    struct {
+      char pad9c[0x20];
+      int unkc8;
+      char caption[0x100];
+      int capfont;
+    };
+    struct {
+      char pad9c2[0x28];
+      int insertedLen;
+    };
+  };
+#endif
   int style;    /* 0x1c0 */
   int picW;     /* 0x1c4, whole picture width (o->w / h are the frame's) */
   int picH;     /* 0x1c8, whole picture height */

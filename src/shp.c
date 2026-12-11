@@ -1645,6 +1645,19 @@ void d2_StepAnims(void) {
 int d2_StartAnim(short x, short y, D2BANK *data, unsigned char z) {
   int i;
 
+#ifdef DCP_TARGET_tl /* tl:0x4694b0: 0x30 slots, the first shape stays 0 (the TL's bank has no frame table) */
+  for (i = 0; i < 0x30; i++)
+    if (d2_Anims[i].bank == 0)
+      break;
+  if (i >= 0x30)
+    return -1;
+  d2_Anims[i].bank = data;
+  d2_Anims[i].x = x;
+  d2_Anims[i].frame = 0;
+  d2_Anims[i].timer = 0;
+  d2_Anims[i].y = y;
+  d2_Anims[i].shape = 0;
+#else
   for (i = 0; i < 16; i++)
     if (d2_Anims[i].bank == 0)
       break;
@@ -1657,6 +1670,7 @@ int d2_StartAnim(short x, short y, D2BANK *data, unsigned char z) {
   d2_Anims[i].y = y;
   d2_Anims[i].shape = 0;
   d2_Anims[i].shape = *((unsigned char *)data + (data)->pal);
+#endif
   if (z & 1)
     d2_Anims[i].shadow = 1;
   return i;
@@ -1677,7 +1691,11 @@ void d2_DrawAnim(int n, D2SURF *surf) {
 }
 /* 0x47ce30, frees animation n */
 
+#ifdef DCP_TARGET_tl
+void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, sizeof(D2ANIM)); } /* tl:0x469530 */
+#else
 void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, 0x11); }
+#endif
 /* 0x47ce60, fills a rectangle (clipped at the top and bottom) */
 
 void d2_FillRect(int x, int y, int w, int h, D2SURF *surf) {
@@ -2414,7 +2432,11 @@ int d2_ShpYVal;      /* 0xf8a10c */
 int d2_ShpRowX;   /* 0xf8a110 */
 int d2_ShpRowGap; /* 0xf8a114 */
 unsigned char d2_PaletteBuf[256][4]; /* 0xf8a120, palette */
+#ifdef DCP_TARGET_tl
+D2ANIM d2_Anims[0x30]; /* tl:0xfb62e0 */
+#else
 D2ANIM d2_Anims[16];              /* 0xf8a520 */
+#endif
 int d2_LightTableExt;        /* 0xf8a630 */
 unsigned int d2_Mode5Color;      /* 0xf8a638, colour twice, 16 bit */
 unsigned int d2_BlitHeight;            /* 0xf8a63c */
