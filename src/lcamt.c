@@ -4265,6 +4265,7 @@ void ai_ShowMissions(int owner);
    powerFlags has 0x20) and with it the profession choice for a jobless child (no event 0x5e and f020 at most the
    age + 4) or the university for one with a profession that has not studied (powerFlags 0x10000), and for the
    player's own character the missions button when it has missions. The right button closes it. */
+/* Open (tl): two swapped loads at +0xaf5 (ebp / esi from esp+0x34 / esp+0x14, tl:0x5b3ae5). */
 void ai_CharInfoPanel(AICHAR *chr, int other) {
   int win;
   int y;
@@ -5238,6 +5239,7 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
    base chart returned and its half) on the right, and along the bottom one tick per round back from the game clock
    ai_Time_rec, a longer tick and the year at each round in the first month of a year. The pen size is restored */
 
+/* Open (tl): registers: the chart's x - 0x37 in edi via lea (tl:0x5b584d), ours add ebp, -0x37. */
 void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   unsigned char old;
   int top;

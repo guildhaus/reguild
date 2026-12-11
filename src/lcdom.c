@@ -1183,6 +1183,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
    fire the message 0x31 after the question 0x1a36, promotion the message 0x32 (refused with 0x1a27 below
    four years of service). At the end the radio group is cleared, the book closed and the camera follows */
 
+/* Open (tl): one byte: the inlined strcpy's store operand order (tl:0x59a938 [eax + edx] vs ours [edx + eax]). */
 void ai_MercenaryBook(AIBLD *bld, char *model) {
   int *vp;
   int pg;
@@ -2536,6 +2537,8 @@ typedef struct
    carts (gm_ItemPrice of the cart * 0.008 per missing percent, the message 0x10), the others buy or sell
    carts; 0x527 empties the goods back. sv_PendingMoney follows the goods total (ai_TransportGoodsTotal). */
 
+/* Open (tl): stack slots and registers through the function (a local at esp+0x18 in the TL, 0x1c ours, tl:0x59d150;
+   one more stored local at +0xbba); no structural difference found. */
 int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
   AIOBJ *stall = 0;
   AIOBJ *marketObj = 0;
@@ -4342,6 +4345,7 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
    the player has the price, tells it with the text 0x42bf and closes; the second button (0x42ba), a right click or
    an empty pick close it. Returns 1 once the espionage was ordered, else 0 */
 
+/* Open (tl): registers: the TL saves ebp at the window's start (tl:0x5a1ac7) and keeps the view there, ours in edi. */
 int ai_EspionageAmountCB(AICHAR *ch, int unused) {
   int ordered;
   int running;

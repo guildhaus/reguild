@@ -722,6 +722,8 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
    fill fraction and its amount); then the amount text: without a picked input the texts 0xb8 / 0xba / 0xbb by
    mode, with one it highlights it and prints the batch (0xc1 / 0xc2 in the language's word order), the amount of
    the input a run takes (0xc3 / 0xc4) and what is missing (0xc5 / 0xc6). Removes the columns from ncols up to 16 */
+/* Open (tl): registers / scheduling only (ours one byte longer at +0x77e: lea edx, [esi + eax] vs the TL's add eax,
+   esi, and the d2_Objs_ptr loads after it). */
 void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
                           int mode) {
   AIBLD *bld;
@@ -2036,6 +2038,8 @@ struct D3OBJECT;
    ai_ObjectAngle; green 0x40c040 on a site, red 0xc04040 off it), and a left release on a site asks the
    confirmation (text 0x17ef: the cost, the name, AIBTYPE.v243); returns the chosen site object and copies the
    picked model name names[idx] to out (out = "" and 0 when none was chosen) */
+/* Open (tl): scheduling of the head: the TL loads hmap after the pushes and the kind's byte into dl before its
+   compare with 2 (tl:0x57e0ba mov dl; cmp dl, 2), ours compares memory (3 bytes shorter); the rest is that shift. */
 D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   char names[128][0x60];  /* the model files of the kind found in the vfs */
   char text[0x400];       /* the confirmation text */
@@ -7583,6 +7587,7 @@ typedef struct
    0x18cf (pay back, enabled while a row is selected); a new credit opens ai_NewCreditWindow, a payback
    ai_RepayLoan of the selected row's loan, either rebuilds the list */
 
+/* Open (tl): registers and one stack slot (win at esp+0x34 in the TL, tl:0x5891e8); logic equal. */
 void ai_CreditListWindow(AIBLD *bank) {
   int radio;
   int n;
