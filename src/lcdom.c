@@ -6969,8 +6969,13 @@ void ob_HandleBepflanzung(AIBLD *bld) {
   pick.y = 0.0f;
   pick.z = 0.0f;
   pick.w = 0;
+#ifdef DCP_TARGET_tl /* tl:0x5a75cc: x is cleared before z */
+  x = 0;
+  z = 0;
+#else
   z = 0;
   x = 0;
+#endif
   ok = 1;
   ground = 0;
   plants = bld->plants;
@@ -7029,7 +7034,9 @@ void ob_HandleBepflanzung(AIBLD *bld) {
         ok = 1;
       else
         ok = 0;
+#ifndef DCP_TARGET_tl /* the TL does not relight (the hardware lights; tl:0x5a78b5 / 0x5a7a14) */
       d3_RelightObject(model);
+#endif
     }
     if (ok)
       d3t_SetTreeColor(model, 0, 0, 0);
@@ -7054,7 +7061,9 @@ void ob_HandleBepflanzung(AIBLD *bld) {
           above.z = pos.z;
           d3_SetObjectPos(obj, &above.v);
           d3t_PlaceObjectV(obj, &pos.v, &obj->rotation, 0x32, 0x20);
+#ifndef DCP_TARGET_tl /* the TL does not relight (the hardware lights; tl:0x5a78b5 / 0x5a7a14) */
           d3_RelightObject(obj);
+#endif
         }
       }
     }
