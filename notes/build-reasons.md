@@ -164,8 +164,12 @@ original's order. It is the Platform SDK 3672's Uuid.Lib (its members are Utc131
 carry no comp id): one member is loaded (IID_IUnknown's unknwn_i.obj, for D3DX8). ddraw.lib stays in the link
 though the image imports nothing from DDRAW.dll: Implib700 25.9210 x6 counts the descriptor and thunk members of
 three DirectX import libraries (d3d8, dinput8 and ddraw, two each, as the exe's ddraw.lib x2), so the TL's code still
-names DirectDraw functions in code /OPT:REF removed (d8_vesa keeps dd_vesa's dd_GuidToString unchanged at
-0x418f20). d3d8.lib and dinput8.lib are the DirectX 8.1 SDK's (Implib700 9210; Direct3DCreate8 and
+names a DirectDraw function in code /OPT:REF removed. The TL's own code calls none (tl:0x417fe0..0x419969, d8_vesa, is
+Direct3D 8 throughout; d8_vesa keeps dd_vesa's dd_GuidToString / dd_StringToGuid at 0x418f20 / 0x4190e0). Our link
+without a DirectDraw reference loads Implib700 x4; src/tl/d8_vesa.c's dd_EnumDrivers (unlinked, ours) names
+DirectDrawEnumerateA and makes it x6 (LINK warns LNK4089: DDRAW.dll discarded, as the image has no DDRAW import).
+Import0 is then 225 against the image's 224, Utc12_C 156 against 154: the exe units the TL lacks (open) import one
+function the TL does not. d3d8.lib and dinput8.lib are the DirectX 8.1 SDK's (Implib700 9210; Direct3DCreate8 and
 DirectInput8Create by name, hint 0 as the image's)
 
 ### link_time
@@ -196,7 +200,11 @@ Value: `['{dxsdk81}/include', '{dxsdk6}/include']`
 the TL calls Direct3DCreate8, D3DX8 and DirectInput8Create (DIRECTINPUT_VERSION 0x800 at 0x4104a4,
 IID_IDirectInput8A), which only the DirectX 8.1 SDK's d3d8.h / d3dx8*.h / dinput.h declare; tools/toolchain/sdk_libs.py
 installs those headers alone into {dxsdk81}/include, so ddraw.h and d3d.h stay the DirectX 6.1 SDK's as for the
-exe. Provisional: dinput.h 8 changes DIDEVICEOBJECTDATA (uAppData) for every unit that includes it
+exe. The image settles it: d3d8.h is the 8.1 SDK's (D3D_SDK_VERSION 220, push 0xdc at tl:0x4180cc; the 8.0 SDK's is
+120), its D3DADAPTER_IDENTIFIER8 0x42c and D3DCAPS8 0xd4 give d8_vesa's adapter record of 0x508 bytes (the image's
+stride, tl:0x418000..); dinput.h is DirectInput 8's: di_PollKeyboard passes cbObjectData 0x14 to GetDeviceData
+(tl:0x411027), the DIDEVICEOBJECTDATA with uAppData (DirectInput 7's is 0x10), and all 35 di_input items are byte with
+it. The units that include ddraw.h (DX 6.1) and not d3d8.h compile as in the exe
 
 ### units
 
@@ -208,8 +216,11 @@ mss32.lib's code member at 0x5cb2d0 as in the exe), and the .data order with it.
 image's own name, its strings where dd_vesa's were, its code between d3_snd and qnt). The Rich header counts 154
 game objects against the exe's 157 (mss32lib among them in both): three of the exe's units are not in the TL. Not
 one function of dd_color, surf, d3_d3d, d3_scene, d3_light, d3_shade, d3_mir, tex_alias or shp_asm is found
-unchanged; which three are gone is open (notes/tl-inventory.md). src/tl/d8_vesa.c is a stub for now (see its
-comment): dd_vesa.c compiled as it is, plus a table that keeps the D3DX8 functions the TL calls in the link
+unchanged; which three are gone is open (notes/tl-inventory.md). src/tl/d8_vesa.c is the image's d8_vesa
+(tl:0x417fe0..0x419969), followed by stubs, not in the image, for what the exe's other units still name of dd_vesa.
+src/dd_color.c is not a unit of the TL: it is our split of Dd_vesa.c (notes/vc6-data.md), and its dd_RGB, dd_SplitRGB
+and dd_Line are d8_vesa's in the TL (tl:0x419760, 0x419810, 0x419290; dd_Line's message names "d8_vesa.c"), so
+it is one of the three (the Rich header's game objects: ours 156, the image's 154)
 
 ## Toolchain
 
