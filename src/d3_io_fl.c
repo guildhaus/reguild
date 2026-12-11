@@ -39,7 +39,7 @@ D3BGF *d3_FindBGF(char *path, char *name, char *texnames, int ntexsets,
 
   f = d3_OpenFastChunk(path);
   if (f) {
-    m = (D3BGF *)mem_Alloc(0x20c, "d3_io_fl:LoadFastChunk(obj)");
+    m = (D3BGF *)mem_Alloc(sizeof(D3BGF), "d3_io_fl:LoadFastChunk(obj)");
     strncpy(m->name, name, 0x3f);
     bio_rd_i(f, &m->ntex);
     pn = &m->nverts;
@@ -330,7 +330,7 @@ void d3_AddFLChunk(char *path, char weld) {
       vfs_fclose(f);
       return;
     }
-    m = mem_Alloc(0x20c, "d3_io_fl:AddFLChunk(obj)");
+    m = mem_Alloc(sizeof(D3BGF), "d3_io_fl:AddFLChunk(obj)");
     if (desc.flag01 == 0 && weld) {
       for (i = 0; i < desc.npts; i++) {
         for (j = 0; j < desc.npts;) {

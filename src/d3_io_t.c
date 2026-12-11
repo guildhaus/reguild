@@ -461,7 +461,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
       d3_ReadBGF(f, &desc);
       vfs_fclose(f);
       if (desc.npoly > 0 && desc.npts > 0) {
-        m = mem_Alloc(0x20c, "d3_io:LoadAGI(obj)");
+        m = mem_Alloc(sizeof(D3BGF), "d3_io:LoadAGI(obj)");
         strncpy(m->name, name, 0x3f);
         m->name[0x3f] = 0;
         if (desc.flag01 == 0) {
@@ -696,8 +696,10 @@ D3BGF *d3io_LoadObjectFile(char *name, char *file) {
       if (keep != 0 && obj->texnames != keep)
         mem_Free(keep);
       obj->Release = d3iot_DeleteStockObject;
+#ifndef DCP_TARGET_tl /* the TL's D3BGF has no TransformNormals / Transform (include/d3.h) */
       obj->TransformNormals = d3_TransformNormals;
       obj->Transform = d3_TransformVerts;
+#endif
       obj->GetBox = d3_GetBoxVerts;
       obj->GetRadius = d3iot_GetRadius;
     } else {

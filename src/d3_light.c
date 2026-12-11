@@ -454,9 +454,11 @@ void d3_LightPrepare(D3OBJECT *obj) {
   obj->radius2 = r * r;
   if (obj->state & 4)
     d3_TransformSurf(obj);
+#ifndef DCP_TARGET_tl /* the TL's D3BGF has no TransformNormals (include/d3.h); the TL's step here is open */
   if (obj->state & 0x20)
     if (obj->info->mesh)
       obj->info->mesh->TransformNormals(obj, obj->info);
+#endif
 }
 /* 0x452fa0, sets the colours (c and s) of the vertices of the triangles of surface s from the texture's
    flags: the grey of the accumulated light scaled by the texture's two flag bytes, or the alpha byte alone.

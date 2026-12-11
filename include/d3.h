@@ -692,27 +692,51 @@ struct
     int radiusBits; /* 0x1d4, the same as the fast chunk writes it (bio_wr_i, d3_AddFLChunk) */
   };
   float diagonal; /* 0x1d8 */
+#ifdef DCP_TARGET_tl
+  /* tl: the TL's D3BGF is 0x2a4 bytes (d3_AddFLChunk tl:0x445890 allocates 0x2a4): a dword here (refs tl:0x1e0 in
+     d3io_ReleaseObject tl:0x4428e0, ntex tl:0x1e4 / nsets tl:0x1e8 in d3iot_LoadBGF tl:0x441920 and d3_FindBGF
+     tl:0x444e70); its use is open */
+  int unk1dc;
+#endif
   int refs;       /* 0x1dc */
   int ntex;       /* 0x1e0 */
   int nsets;      /* 0x1e4, texture sets of the name table */
   void (*Release)(
       D3BGF *
           m); /* 0x1e8, the stock object's callbacks (d3io_LoadObjectFile): d3iot_DeleteStockObject */
+#ifndef DCP_TARGET_tl
+  /* tl: the TL's d3io_LoadObjectFile tl:0x442580 sets three callbacks only, Release tl:0x1ec (tl:0x440800),
+     GetBox tl:0x1f0 (d3_GetBoxVerts tl:0x44b0d0) and GetRadius tl:0x1f4 (d3iot_GetRadius tl:0x442560); next
+     tl:0x1f8 / prev tl:0x1fc there: the TL's D3BGF has no TransformNormals and Transform (the hardware T&L) */
   void (*TransformNormals)(
       struct D3OBJECT *obj,
       struct D3SURF
           *info); /* 0x1ec, the normals of a mesh without key frames */
   void (*Transform)(struct D3OBJECT *obj, struct D3SURF *info,
                     struct D3MATRIX *m); /* 0x1f0 */
+#endif
   struct D3VERTEX *(*GetBox)(struct D3OBJECT *obj, struct D3SURF *info,
                              struct D3MATRIX *m);                /* 0x1f4 */
   float (*GetRadius)(struct D3OBJECT *obj, struct D3SURF *info); /* 0x1f8 */
   D3BGF *next;    /* 0x1fc, the stock object list: towards d3_LstEndStock */
   D3BGF *prev;    /* 0x200, towards the head sentinel d3engine_ListStockStart */
   char *texnames; /* 0x204, ntex names of 0x40 bytes */
+#ifdef DCP_TARGET_tl
+  /* tl:0x204..0x2a0, the TL's own (texnames tl:0x200): d3iot_Finish tl:0x440d50 takes the address of tl:0x208 and
+     tl:0x26c, writes tl:0x264 / tl:0x268 / tl:0x284 / tl:0x288 / tl:0x28c, d3io_AttachStock tl:0x440280 reads
+     tl:0x284; how these bytes divide into fields is open (one gap here) */
+  unsigned char unk204[0x9c];
+#endif
   unsigned char
-      nattach; /* 0x208, the attachment points in use (d3_FindBGF stores the low byte of their count) */
+      nattach; /* 0x208 (tl: 0x2a0, d3_FindBGF tl:0x444e70), the attachment points in use (d3_FindBGF stores the
+                  low byte of their count) */
+#ifndef DCP_TARGET_tl
   char pad209[3];
+#else
+  unsigned char tlflags; /* tl:0x2a1, flag bits (d3iot_Finish tl:0x440d50 sets 4, d3iot_LoadBGF tl:0x441920 reads
+                            and writes it); their meaning is open */
+  char pad2a2[2];
+#endif
 };
 
 struct

@@ -29,8 +29,6 @@
 0x00402730 ch_Alloc
 0x004027a0 ch_AllocAt
 0x00402830 ch_FindByObject
-0x00402860 ch_SetLowPoly
-0x00402da0 ch_CreateLowPolyBody
 0x004030c0 ch_Create
 0x00403320 ch_DetachTransport
 0x00403350 ch_PlaceTransport
@@ -249,6 +247,7 @@
 0x00411890 d3t_ReleaseObjectTextures
 0x00411930 d3t_UpdateCamera
 0x00411990 d3t_GetHeightRange
+0x00411c30 d3t_GetBoundingSphere
 0x00411d90 d3t_GetRowRange
 0x004121f0 d3t_GetQuadRange
 0x004122c0 d3t_GetMeanHeight
@@ -548,6 +547,7 @@
 0x0042a8b0 d3anim_ApplyRootMotion
 0x0042aa40 d3anim_ApplyMotionTo
 0x0042acd0 d3anim_MapBones
+0x0042add0 d3anim_PoseBones
 0x0042b480 d3anim_RootPosAt
 0x0042b7d0 d3anim_NextFrame
 0x0042b820 d3path_Tangents
@@ -576,12 +576,15 @@
 0x00432ab0 d3_AppendSibling
 0x00432b10 d3_AddChild
 0x00432b70 d3_SetCamera
+0x00432ba0 d3_FreeSurf
 0x00432c90 d3_FreeMesh
 0x00432d20 d3_InitSurf
 0x00432eb0 d3_AddObjectDrawData
 0x00432fb0 d3_Unlink
 0x00433450 d3_SetAlphaCB
 0x004334b0 d3_SetAlpha
+0x004334e0 d3_AttachToBone
+0x004335e0 d3_GetBounds
 0x00433aa0 d3_SetRLights
 0x004342a0 d3e_DefaultResolve
 0x00434300 d3e_EventName
@@ -617,7 +620,10 @@
 0x00440670 d3_AttachMesh
 0x004417e0 d3iot_LoadTexSet
 0x00442560 d3iot_GetRadius
+0x00442580 d3io_LoadObjectFile
 0x004426a0 d3io_LoadObject
+0x004427b0 d3io_LoadObjectRef
+0x004428e0 d3io_ReleaseObject
 0x00442900 d3_LoadObjectAnim
 0x00442ac0 d3_LoadAnimStream
 0x00442b90 agi_IsPow2
@@ -683,6 +689,7 @@
 0x00444db0 d3_OpenFastChunk
 0x00445400 d3_CalcNormals
 0x00445500 d3_CalcBounds
+0x004457c0 d3_FLChunkSize
 0x00446f20 d3_Lerp3
 0x00446f60 d3_VecAngle
 0x004470b0 d3_VecAngle2
@@ -765,7 +772,6 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
-0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -914,7 +920,6 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
-0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1173,6 +1178,7 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
+0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -1349,6 +1355,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2234,6 +2241,7 @@
 0x004e92b0 gm_ShiftLoyalty
 0x004e9500 gm_NameRecord
 0x004e9560 gm_CharNameRecord
+0x004e9770 gm_SelectModelVariant
 0x004e9d60 gm_CreateCharModel
 0x004e9ef0 gm_PlaceOnStage
 0x004ea070 gm_DailyCharacterStep
@@ -3429,7 +3437,6 @@
 0x005b1140 ai_PassesPartnerFilter
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
-0x005b1e70 ai_LawSelectionEntry
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest
@@ -5990,7 +5997,9 @@
 0x00fe7914 d3_flEndFog
 0x00fe7924 d3engine_ScreenH_val
 0x00fe7928 d3_ScreenW_ey6
+0x00fe7940 d3engine_ListStockStart
 0x00fe7be4 d3_FogBegin_val
+0x00fe7c00 d3_LstEndStock
 0x00fe7ec0 d3_stStateClip
 0x00fe7f60 d3e_TopHead_rec
 0x00fe8188 d3_ViewY_fz7

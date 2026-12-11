@@ -392,7 +392,9 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
   int i;
 
   if (!f) {
+#ifndef DCP_TARGET_tl /* the TL's D3BGF has no TransformNormals (include/d3.h); the TL's step here is open */
     info->mesh->TransformNormals(obj, info);
+#endif
     return;
   }
   d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);

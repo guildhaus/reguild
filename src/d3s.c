@@ -1074,7 +1074,9 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
     z0 = pos.z - 16.0f;
     z1 = pos.z + 16.0f;
   } else {
+#ifndef DCP_TARGET_tl /* the TL's D3BGF has no Transform (include/d3.h); what the TL's d3s does here is open */
     mesh->mesh->Transform(obj, mesh, &obj->material->worldMatrix);
+#endif
     obj->state |= 0x10;
     if (light->objectFlags & 0x10) {
       inv = -ldir->y;

@@ -717,10 +717,9 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
       }
       if (dirty || s->active) {
       draw:
-        if (s->mesh)
-          s->mesh->Transform(obj, s, &m->cameraMatrix);
-        else
-          d3_TransformVerts(obj, s, &m->cameraMatrix);
+        /* tl: the TL's D3BGF has no Transform (include/d3.h); ours keeps the exe's fallback, the TL's transform
+           path here is open */
+        d3_TransformVerts(obj, s, &m->cameraMatrix);
         d3_ClipMesh(clip, s->keys, s->nkeys, s->tris, s->ntris);
         d3_ProjectMesh(obj);
       }
@@ -2106,7 +2105,7 @@ void d3_TransformSurf(D3OBJECT *obj) {
     if (info != obj->info)
       obj->info = info;
     d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0, &buf);
-    info->mesh->Transform(obj, info, &buf);
+    d3_TransformVerts(obj, info, &buf); /* tl: no D3BGF Transform (include/d3.h); the TL's call here is open */
     obj->state |= 4;
   }
 }

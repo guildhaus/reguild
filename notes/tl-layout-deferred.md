@@ -11,10 +11,15 @@ function count when a change is judged; differences that come only from these ca
 | d3t_InflateObjectTree | 0x413700 | ICF survivor | the image's survivor of the empty functions; in our link another empty function survives, so the item is unplaced |
 | main_Init | 0x51ff10 | ICF survivor | +0xe `push d3t_InflateObjectTree`: ours pushes the empty function that survives (0x4df5a0) |
 | gm_ReleaseCharacter | 0x4f1df0 | ICF survivor | +0x30 `call d3t_InflateObjectTree`: ours calls the surviving empty function |
-| ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (0x40ba10) |
-| ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group: ours reaches another copy (0x40ba20) |
-| ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: since the TL's minimal d3_MirDrawObject (`return 1`, src/d3_mir.c) joined the group, ours reaches another copy (0x45fb00) |
+| ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy (0x52ae00 since the D3BGF change) |
+| ch_CreateLowPolyBody | 0x402da0 | ICF survivor | the image's survivor of the `return 0` group; since the D3BGF change (the set of functions our link keeps changed) ours keeps sv.c's copy (0x52ae00), so the item is unplaced |
+| ch_SetLowPoly | 0x402860 | ICF survivor | +0x74 `call ch_CreateLowPolyBody`: ours calls the surviving copy (0x52ae00) |
+| ai_RegisterGraveActions | 0x47f080 | ICF survivor | +0x1c6 / +0x1cd store ch_CreateLowPolyBody: ours stores the surviving copy (0x52ae00) |
+| _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810) |
 
 Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
 tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` if survivors still differ.
+
+Byte again since the D3BGF change (the survivors moved back): ai_DecideLeisureAction tl:0x497e60 and
+ai_MsgPayPct1to3Type0c tl:0x4a5430; they flip with every change of which functions the TL's units define.

@@ -758,6 +758,7 @@
 0x00440280 d3io_AttachStock
 0x00440490 d3io_LodName
 0x00440670 d3_AttachMesh
+0x00440800 d3iot_DeleteStockObject
 0x00440970 d3iot_CalcBounds
 0x00440d50 d3iot_Finish
 0x004417e0 d3iot_LoadTexSet
@@ -7000,7 +7001,9 @@
 0x00fe7914 d3_flEndFog
 0x00fe7924 d3engine_ScreenH_val
 0x00fe7928 d3_ScreenW_ey6
+0x00fe7940 d3engine_ListStockStart
 0x00fe7be4 d3_FogBegin_val
+0x00fe7c00 d3_LstEndStock
 0x00fe7ec0 d3_stStateClip
 0x00fe7f60 d3e_TopHead_rec
 0x00fe8188 d3_ViewY_fz7
