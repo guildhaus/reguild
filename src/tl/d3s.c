@@ -251,18 +251,19 @@ void d3s_FreeAll(void) {
    d3s_MaxTextureSz (at most three), the others none */
 
 void d3s_CreateTargets(void) {
-  unsigned int size;
-  int i = 0;
+  unsigned int size, i;
 
   if (d3s_TextureSizeVar > 0 && d3s_MaxTextureSz > 0) {
+    i = 0;
     for (size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz; size *= 2, i++) {
       if (i > 2)
         return;
       D3DXCreateRenderToSurface(d8_Device, size, size, d3s_Format, FALSE, D3DFMT_UNKNOWN, &d3s_RenderSurf[i]);
     }
-  }
-  if (i <= 2)
-    memset(&d3s_RenderSurf[i], 0, (3 - i) * 4);
+  } else
+    i = 0;
+  for (; i <= 2; i++)
+    d3s_RenderSurf[i] = 0;
 }
 /* tl:0x44c4b0, shuts the shadow system down */
 
@@ -525,19 +526,22 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t, float y) {
   if (t) {
     if (!redo) {
       j = slot->bz0;
-      if (j == -1 || slot->simple)
-        return 0;
-      mh = 0;
-      for (; j <= slot->bz1; j++)
-        for (i = slot->bx0; i <= slot->bx1; i++)
-          mh = max(mh, t->tiles[j][i].lodLevel);
-      if (!mh || mh == slot->maxh)
-        return 0;
+      if (j != -1 && !slot->simple) {
+        mh = 0;
+        for (; j <= slot->bz1; j++)
+          for (i = slot->bx0; i <= slot->bx1; i++)
+            mh = max(mh, t->tiles[j][i].lodLevel);
+        if (!mh)
+          return 0;
+        if (mh != slot->maxh)
+          redo = 1;
+      }
     }
-  } else if (!redo)
-    return 0;
-  d3s_Project(obj, info, mesh, t, &ldir.v, &lpos.v, light, slot, y);
-  d3s_AddShadow(slot, d3_Terrain);
+  }
+  if (redo) {
+    d3s_Project(obj, info, mesh, t, &ldir.v, &lpos.v, light, slot, y);
+    d3s_AddShadow(slot, d3_Terrain);
+  }
   return 0;
 }
 
@@ -548,7 +552,10 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
 
 /* tl:0x44cdf0, fills the buffers of slot with the ground under its shadow texture: the terrain patch (or the shadow
    map's) under the texture's rectangle, or a plain quad for a simple shadow; the colour is the light's (dimmed by
-   its power where the texture has no alpha). Returns whether there are triangles. */
+   its power where the texture has no alpha). Returns whether there are triangles. Open (draft, 1333 bytes):
+   the image keeps the colour in slot's argument slot and slot in esi from the start, and builds the texture's
+   half texel from tex->size as an unsigned 64-bit fild; the code paths are the image's, the register and stack
+   assignment is not yet. */
 
 char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
   D3OBJECT *light;
@@ -701,7 +708,9 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
 }
 /* tl:0x44d3d0, the terrain patch under rect (map points, every step-th: the coarsest level of detail of its
    tiles) as vertices of the terrain's height and an index list; the triangles of a cell split along the diagonal
-   the terrain's division map (divide) gives. Returns the triangles. */
+   the terrain's division map (divide) gives. Returns the triangles. Open (draft, 593 bytes):
+   the image keeps step in edi, the index pointer in rect's argument slot and the running x / u / z / v in the FPU
+   (0x30 bytes of locals to our 0x28). */
 
 int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
                           int *rect, float *uv, unsigned long color) {
@@ -779,7 +788,9 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
   return ntris;
 }
 /* tl:0x44d700, the patch of a height map (the shadow map's, d3sm) under rect as vertices and an index list,
-   leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles. */
+   leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles. Open
+   (draft, 436 bytes): the triangles' tests are the image's, the register and stack assignment is not yet (the image
+   keeps the limit in cell's argument slot). */
 
 int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
                     unsigned char *map, float *origin, float *cell, float *uv, unsigned long color) {
@@ -850,7 +861,10 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
 }
 /* tl:0x44da90, projects the mesh's box along the light onto the ground at height y, fits the shadow's rectangle to
    the terrain (or the shadow map) and renders the mesh, flattened by D3DXMatrixShadow and seen from above, into the
-   slot's texture */
+   slot's texture. Open (draft):
+   ours has 4 bytes more of locals (0x108 to the image's 0x104: x0 / x1 / z0 / z1, surf, level, fsize, pos, lv,
+   tex, point, normal, vp, plane, ms, mt at tl:0x10..0x114) and keeps ldir in ebx where the image has ebp; without
+   the size local, without s, or with the clamps inline it stays the same. */
 
 void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR *ldir, D3VECTOR *lpos,
                  D3OBJECT *light, D3MESHSUB *slot, float y) {
