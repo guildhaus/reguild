@@ -654,6 +654,8 @@
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
 0x00432660 d3_SpawnObject
+0x00432770 d3_FreeObjectData
+0x004327e0 d3_DisposeObject
 0x004329b0 d3_LinkTop
 0x00432a40 d3_UnlinkTop
 0x00432ab0 d3_AppendSibling
@@ -1148,7 +1150,6 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
-0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion

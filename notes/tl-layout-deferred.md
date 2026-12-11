@@ -61,3 +61,4 @@ has neither) our link keeps lobby.c's empty function instead of d3_tools.c's: d3
 gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, ai_MsgPayPct1to3Type0c and two D3DX jpeg members fell (their
 rows above); _tr_init and ai_RegisterGraveActions are byte again.
 With the TL's d3d_SetViewport prototype ai_ProductionWindow is byte again (its row removed).
+With the TL's d3_Shutdown (an empty d3fl_Exit and d3d_Exit in the TL) ai_RegisterGraveActions fell again (its row).

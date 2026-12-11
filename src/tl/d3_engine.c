@@ -1270,17 +1270,15 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
    sky and event lists, then the two global lists (the mesh drivers from d3_StockListHead, the animations from d3engine_First), the
    sort buffers, the mirror planes, the sky, the shadows, the textures and finally Direct3D. */
 
-void d3_Shutdown(void) {
+extern MPOOL *d3_RenderPool; /* tl:0x661384, below */
+
+void d3_Shutdown(void) { /* tl:0x4323a0: no shadow object, mirror or sort buffers; the draw records' pool */
   int cur;
   int i;
 
   if (d3_EngineReady) {
     d3_EngineReady = 0;
     cur = d3_CurrentScene;
-    d3s_Object->material->surf[0].nkeys = (d3s_MaxPolys >> 4) * 25;
-    d3s_Object->material->surf[0].ntris = d3s_MaxPolys * 2;
-    d3_DisposeObject(d3s_Object);
-    d3s_Object = 0;
     for (i = 0; i < D3_MAX_SCENES; i++) {
       if (i != cur && d3_Scenes_afa5[i].first) {
         d3if_SelectScene(i, 1);
@@ -1324,25 +1322,14 @@ void d3_Shutdown(void) {
       d3engine_ListStockStart.next->Release(d3engine_ListStockStart.next);
     while (d3engine_First.next != &d3anim_Last)
       d3anim_Release(d3engine_First.next, 1);
-    if (d3_Mirror.obj && d3_Mirror.planes) {
-      mem_Free(d3_Mirror.planes);
-      d3_Mirror.planes = 0;
-      d3_Mirror.obj = 0;
-      d3_Mirror.info = 0;
-    }
-    mem_Free(d3_SortBuffer);
-    d3_SortBuffer = 0;
-    mem_Free(d3engine_SortTmpPtr);
-    d3engine_SortTmpPtr = 0;
+    pool_Destroy(&d3_RenderPool);
     d3sky_Free();
     d3_ExitShadows();
     d3fl_Exit();
     tex_Exit();
     d3_ShadeReset();
     d3io_StockDirectory = 0;
-    if (d3_D3DActive)
-      d3d_Exit();
-    dd_Exit();
+    d3d_Exit();
   }
 }
 /* 0x43c4e0, applies the graphics options: the mip mode (a), the texture detail (b), the texture shift (c)
@@ -1412,25 +1399,13 @@ D3OBJECT *d3_SpawnObject(int type, char *name) {
 /* 0x43c670, frees the drawable data of an object (the mirror state when obj is the mirror, its mirror
    mesh, light records, shadows and mesh) before the object is reloaded. */
 
-void d3_FreeObjectData(D3OBJECT *obj) {
+void d3_FreeObjectData(D3OBJECT *obj) { /* tl:0x432770: no mirror and no light records */
   D3SCENE *scene;
 
   if (obj) {
     scene = obj->scene;
-    if (d3_Mirror.obj == obj) {
-      if (d3_Mirror.planes) {
-        mem_Free(d3_Mirror.planes);
-        d3_Mirror.planes = 0;
-      }
-      d3_Mirror.obj = 0;
-      d3_Mirror.info = 0;
-    }
     if (obj->type == 1 && obj->type0 != 1)
       obj->type = obj->type0;
-    /* tl: no mirror copy to free (the TL's D3MESH has none: d3_DisposeObject tl:0x4327e0) */
-    if (obj->type == 6 || (obj->type == 5 && obj->name[0] == 'r'))
-      d3_LightRemoveRecords(obj, 0);
-    d3_ForEachObject(scene, 0, 7, (D3OBJECTCB)d3_LightRemoveRecords, obj);
     if (obj->type == 8)
       d3_ForEachObject(scene, 0, 0x40, (D3OBJECTCB)d3s_FreeLightCB, obj);
     if (obj->objectFlags & D3OF_SHADOWCASTER)
@@ -1464,14 +1439,6 @@ void d3_DisposeObject(D3OBJECT *obj) {
     }
     if (obj->type == 1 && obj->type0 != 1)
       obj->type = obj->type0;
-    if (d3_Mirror.obj == obj) {
-      if (d3_Mirror.planes) {
-        mem_Free(d3_Mirror.planes);
-        d3_Mirror.planes = 0;
-      }
-      d3_Mirror.obj = 0;
-      d3_Mirror.info = 0;
-    }
     for (ps = scene->parHead; ps != &d3_ParEnd; ps = next) {
       next = ps->next;
       if (ps->obj.parent == obj)
@@ -1481,10 +1448,7 @@ void d3_DisposeObject(D3OBJECT *obj) {
       d3anim_FreePath(obj);
     if (obj->state & 2)
       d3_UnlinkTop(obj);
-    /* tl: no mirror copy to free (the TL's D3MESH has none: d3_DisposeObject tl:0x4327e0) */
-    if (obj->type == 6 || (obj->type == 5 && obj->name[0] == 'r'))
-      d3_LightRemoveRecords(obj, 0);
-    d3_ForEachObject(scene, 0, 0x87, (D3OBJECTCB)d3_LightRemoveRecords, obj);
+    /* tl:0x4327e0: no mirror, no mirror copy of the mesh and no light records to free */
     if (obj->type == 8)
       d3_ForEachObject(scene, 0, 0xc0, (D3OBJECTCB)d3s_FreeLightCB, obj);
     if (obj->objectFlags & D3OF_SHADOWCASTER)
@@ -2426,6 +2390,8 @@ char d3_FogOn = 0; /* 0x6334a4 */
 unsigned char d3_FogByDistance =
     0; /* 0x6334a5, the byte right after d3_FogOn: when set, d3_Render clamps the fog end to the
           terrain's far distance (0x43e200); the scene setups of f3init.c / cm.c switch it off / on */
+MPOOL *d3_RenderPool = 0; /* tl:0x661384, the frame's draw records (d3_Render, d3_Shutdown; ours) */
+struct D3RENDERREC *d3_RenderList = 0; /* tl:0x661388, their first group (d3_Render; ours) */
 unsigned int d3_Fps60Time = 0;   /* 0x6334a8 */
 unsigned int d3_Fps60Frames = 0; /* 0x6334ac */
 unsigned int d3_Fps10Time = 0;   /* 0x6334b0 */

@@ -932,6 +932,7 @@
 0x0044bdf0 d3s_CacheTexture
 0x0044c2d0 d3s_FreeSlot
 0x0044c340 d3s_FreeShadows
+0x0044c4b0 d3_ExitShadows
 0x0044c510 d3s_FreeLightCB
 0x0044c5b0 d3s_ResetShadows
 0x0044e5c0 d3sky_DrawLayer

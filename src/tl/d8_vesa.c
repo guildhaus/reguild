@@ -899,7 +899,8 @@ char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) { r
 void d3d_Clear(void *r) { d8_StubCalls = 34; }
 int d3d_GetVertexBuffer(void **buf, int *n) { return d8_StubCalls = 35; }
 void d3d_DrawTriangles(int vbh, void *buf, DWORD num) { d8_StubCalls = 36; }
-void d3d_Exit(void) { d8_StubCalls = 37; }
+/* d3d_Exit: empty in the TL (d3_Shutdown's tail call reaches the empty functions' survivor, tl:0x432592) */
+void d3d_Exit(void) {}
 void d3d_PrecacheTexture(void *t) { d8_StubCalls = 38; }
 void d3d_SetSurfacePalette(void *desc, void *surf, int n, void *pal) { d8_StubCalls = 39; }
 char d3d_Restore(void) { return d8_StubCalls = 40; }

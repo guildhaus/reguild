@@ -669,8 +669,10 @@ void d3fl_Init(unsigned int n, unsigned int detail, char mips, char b) {
 /* 0x43fed0, frees the texture cache and resets the detail scale */
 
 void d3fl_Exit(void) {
+#ifndef DCP_TARGET_tl /* the TL's is empty: d3_Shutdown calls the empty functions' survivor in its place (tl:0x43257c) */
   d3fl_FreeCache();
   d3fl_DetailScale = 0;
+#endif
 }
 /* 0x43fee0, detail level (1, 2 or 4) of a tile, by its distance */
 
