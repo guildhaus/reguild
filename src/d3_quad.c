@@ -31,7 +31,7 @@ void d3q_FreeNode(D3QNODE *n) {
 char d3q_AddObject(D3OBJECT *obj, D3QNODE *n) {
   D3QITEM *it;
 
-  if (!obj->material || !obj->material->surf[0].mesh || !(obj->flags & 4))
+  if (!obj->material || !obj->material->surf[0].mesh || !(obj->flags & D3OF_INQUAD))
     return 1;
   n->count++;
   it = pool_Alloc(&d3_QItemPool, 8, 0x80);
@@ -71,7 +71,7 @@ char d3q_GetBounds(D3OBJECT *obj, float *min, float *max) {
   D3VERTEX *v;
   int i;
 
-  if (!(obj->stateFlags & 0x80))
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
     d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
   v = d3_GetBoxVerts(obj, &obj->material->surf[0], &obj->material->worldMatrix);
   if (v) {
@@ -308,7 +308,7 @@ char d3q_Remove(D3OBJECT *obj, D3QNODE *n) {
       }
       i++;
     } while (i < 4);
-    obj->flags &= ~4;
+    obj->flags &= ~D3OF_INQUAD;
   }
   return 1;
 }

@@ -212,7 +212,7 @@ void ai_ApplyGfxOptions(void) {
     c = ch_List[i];
     if (c != 0 && c->scene == d3_Scenes_afa5)
       c->obj->objectFlags =
-          ((ch_ShadowEnabled << 3 ^ c->obj->objectFlags) & 8) ^
+          ((ch_ShadowEnabled << D3OF_SIMPLESHADOW_SH ^ c->obj->objectFlags) & D3OF_SIMPLESHADOW) ^
           c->obj->objectFlags;
   }
   ch_SetLowPoly(ai_GfxCharDetail);

@@ -146,7 +146,7 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
   D3VERTEX *v;
   int i, k;
 
-  if (m && (!(obj->stateFlags & 0xc) || (obj->stateFlags & 0x10))) {
+  if (m && (!(obj->stateFlags & D3OF_TRANSIENT) || (obj->stateFlags & D3OF_BLOCKED))) {
     for (i = 0, v = m->keys; i < obj->info->nkeys; i++, v++) {
       for (k = 0; k < 3; k++) {
         (&box[0].x)[k] = min((&box[0].x)[k], (&v->x)[k]);
@@ -170,7 +170,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   int i, n, hmax;
 
   if (obj->info &&
-      !((h->mask & (obj->stateFlags >> 2 & 3)) && !(obj->stateFlags & 0x10))) {
+      !((h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) && !(obj->stateFlags & D3OF_BLOCKED))) {
     for (i = 0; i < 3; i++)
       inv[i] = 1.0f / (&h->cell.x)[i];
     for (i = 0, v = obj->info->keys; i < obj->info->nkeys; i++, v++) {
@@ -178,10 +178,10 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       v->gz = (v->z - h->origin.z) * inv[2] + 0.875f;
       v->hmHeight =
           (unsigned char)min(254.0f, max(1.0f, (v->y - h->origin.y) * inv[1]));
-      v->hmFlags = (!(h->mask & (obj->stateFlags >> 2 & 3)) |
-                    ((obj->stateFlags & 0x20) == 0x20) << 1)
+      v->hmFlags = (!(h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) |
+                    ((obj->stateFlags & D3OF_S5) == D3OF_S5) << 1)
                        << 1 |
-                   (obj->stateFlags & 0x10) == 0x10;
+                   (obj->stateFlags & D3OF_BLOCKED) == D3OF_BLOCKED;
     }
     m = obj->info;
     n = min(m->ntris, d3engine_CfgInfo.maxpolys - (int)d3_SortCount_cnt);
@@ -192,7 +192,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       b = tri->v[1];
       c = tri->v[2];
       d3_TriNormal(&a->pos, &b->pos, &c->pos, &nrm.v);
-      if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & 0x40)) {
+      if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & D3OF_S6)) {
         tri->hmSolid = 1;
         tri->hmCast = 1;
       } else {

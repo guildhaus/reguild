@@ -30,6 +30,7 @@
 0x004027a0 ch_AllocAt
 0x00402830 ch_FindByObject
 0x004030c0 ch_Create
+0x00403210 ch_AttachTransport
 0x00403320 ch_DetachTransport
 0x00403350 ch_PlaceTransport
 0x00403680 ch_AttachMotion
@@ -204,6 +205,8 @@
 0x0040eb20 ocmd_SetCameraToDummy
 0x0040ebb0 ocmd_StopCameraFlight
 0x0040ebd0 ocmd_RenameObject
+0x0040ec00 ocmd_SetBlocked
+0x0040ec50 ocmd_SetTransient
 0x0040eca0 ocmd_CreateEmitter
 0x0040edd0 ocmd_KillEmitter
 0x0040f600 ocmd_SetParticlePos
@@ -262,6 +265,7 @@
 0x00414940 d3t_UpdateSnow
 0x004164d0 d3t_FadeOutSunRays
 0x004164f0 d3t_FadeInSunRays
+0x00416510 d3t_CreateSunRays
 0x004165f0 d3t_SmoothStep
 0x004168e0 d3t_RemoveSunRays
 0x00416950 d3snd_Init
@@ -571,7 +575,10 @@
 0x00431c60 d3_MarkDirtyCB
 0x00431ca0 d3_UpdateObject
 0x00431cd0 d3_UpdateAll
+0x00431d20 d3_SetObjectPos
 0x00431d80 d3_SetObjectPosXYZ
+0x00431db0 d3_SetObject078
+0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
 0x004329b0 d3_LinkTop
 0x00432a40 d3_UnlinkTop
@@ -598,12 +605,16 @@
 0x00434c20 d3fl_Fill
 0x00434d90 d3fl_Ramp
 0x00434e00 d3fl_SameType
+0x00437900 d3fl_LightCB
+0x0043a910 d3fl_FarDist
 0x0043b030 d3if_Delete
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
 0x0043b1a0 d3if_ShowTree
 0x0043bf50 d3if_PickCB
 0x0043c040 d3if_Pick
+0x0043c0f0 d3if_ScreenBox
+0x0043c320 d3if_CreateCameras
 0x0043c490 d3_YawTo
 0x0043d2f0 d3_FindObjectCB
 0x0043d390 d3_FindObject
@@ -708,20 +719,30 @@
 0x00447f80 par_SetPos
 0x00447fa0 par_SetDir
 0x00449e10 d3q_FreeNode
+0x00449e70 d3q_AddObject
 0x00449ee0 d3q_MakeChild
+0x00449f90 d3q_GetBounds
 0x0044a4b0 d3q_Create
 0x0044a540 d3q_BoxCorners
 0x0044a830 d3q_Mark
+0x0044a8b0 d3q_Remove
 0x0044a960 d3q_RemoveObject
 0x0044a990 d3q_Rebuild
 0x0044a9f0 d3_DirToWorld
+0x0044aaf0 d3_WorldAngles
+0x0044ab30 d3_DirToRef
 0x0044ac00 d3_PointToWorld
+0x0044ad00 d3_PointToRef
 0x0044adf0 d3_LocalToWorld
 0x0044bcf0 d3s_CacheInit
 0x0044bd20 d3s_CacheFree
 0x0044bdf0 d3s_CacheTexture
+0x0044c340 d3s_FreeShadows
+0x0044c510 d3s_FreeLightCB
+0x0044c5b0 d3s_ResetShadows
 0x0044f100 d3sky_SetLayerSpeed
 0x0044f380 d3sky_Free
+0x0044f460 d3sm_Sample
 0x00450290 d3sm_Replace
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
@@ -1799,6 +1820,7 @@
 0x004bc5d0 cm_OtherBuilding
 0x004bc5f0 cm_LayBomb
 0x004bc660 cm_UpdateBombs
+0x004bc930 cm_ThrowGrenade
 0x004bcb90 cm_UpdateGrenades
 0x004bced0 cm_ObjectOwner
 0x004bcee0 cm_WaitEventStop
@@ -1810,6 +1832,7 @@
 0x004bd2e0 cm_InitDamagePops
 0x004bd300 cm_ClearDamagePops
 0x004bd340 cm_CloseFightView
+0x004bd360 cm_UpdateSceneChars
 0x004bdd10 cm_UpdatePortraits
 0x004be1b0 cm_ClosePortraits
 0x004be1f0 cm_ClickSceneChar
@@ -1820,8 +1843,11 @@
 0x004be7a0 cm_OrderToBestCell
 0x004be860 cm_OrderWait
 0x004be8b0 cm_OrderClick
+0x004bea80 cm_FightMouse
+0x004bec00 cm_ClearMarks
 0x004bec60 cm_AddFighter
 0x004bed70 cm_CollectSceneChars
+0x004bedc0 cm_CreateDummyFlag
 0x004befe0 cm_PlaceFlagObjects
 0x004bf010 cm_FreeNetIdSlot
 0x004bf030 ai_ArmGateGuards
@@ -1868,6 +1894,7 @@
 0x004c5350 cm_FightSlotPickUp
 0x004c53f0 cm_FightSlotPutDown
 0x004c54a0 cm_FightSlotWinner
+0x004c54e0 cm_PlantEscapeFlag
 0x004c56b0 cm_Attack
 0x004c59f0 cm_RunCutOrders
 0x004c6c10 cm_FightLoop
@@ -2085,6 +2112,7 @@
 0x004dc040 gv_FreeEffectObjects
 0x004dc0a0 gv_FindEffect
 0x004dc0e0 gv_ReleaseEffect
+0x004dc150 gv_UpdateEffects
 0x004dc530 gv_ExplodeShot
 0x004dcc40 gv_RequestEffectLoad
 0x004dcc70 gv_ReserveEffect
@@ -2348,6 +2376,7 @@
 0x004ee250 gm_FreeObjectExtra
 0x004ee290 gm_RemoveOwned
 0x004ee310 gm_FreeList
+0x004ee360 gm_CreateObject
 0x004eeb40 gm_AddObjekt
 0x004eec10 gm_TakeObjekt
 0x004eecb0 gm_AddNegative
@@ -2536,6 +2565,10 @@
 0x004ff7a0 init_CollectTorchObject
 0x004ff7f0 init_StripTorches
 0x004ff8a0 init_RebuildQuadTree
+0x004ff8f0 init_TownBuildingHook
+0x004ff980 init_PrepareTownScene
+0x004ffa00 init_FlagTreeObject
+0x004ffa30 init_RecreateQuadTree
 0x004ffa80 init_NameBuildings
 0x004ffcc0 init_LocalData
 0x004ffdb0 init_FillMarkets
@@ -2543,6 +2576,7 @@
 0x005006b0 init_LoadTypeBScene
 0x005006d0 init_LoadShopScript
 0x00500880 init_SoundObjectHook
+0x00500960 init_GateObjectHook
 0x005009a0 init_SoundObjectFreeHook
 0x005009d0 init_PlayTownSound
 0x00500a20 init_PlayGraveyardSound
@@ -2587,6 +2621,7 @@
 0x0050b180 ls_ReadSaveHeader
 0x0050b660 ls_ReadObjects
 0x0050b780 ls_HookBuildingCB
+0x0050b7c0 ls_ClearObjectFlag
 0x0050b7e0 ls_ReadBuildings
 0x0050bd90 ls_ReadPlayerRecords
 0x0050c100 ls_ReadCharacters
@@ -2622,6 +2657,8 @@
 0x00512a10 sv_CharStateIcons
 0x005134e0 sv_ClosePlayerBar
 0x00513520 sv_ClockSeason
+0x00513530 sv_SetSkyLightColors
+0x005139e0 sv_UpdateSkyColors
 0x00513aa0 sv_FillDayPhases
 0x00513b20 sv_SetLampRamp
 0x00513e70 sv_PlaceCamera
@@ -2639,6 +2676,7 @@
 0x00518130 sv_UpdatePanel
 0x00518e90 sv_ResetSelection
 0x00518f20 sv_ClearSelection
+0x00518f50 sv_HandleObjects
 0x00519380 sv_CollectGroupCharacters
 0x00519430 sv_RegisterActivity
 0x005194a0 sv_ActivityName
@@ -2723,6 +2761,7 @@
 0x0052c920 he_NextEvent
 0x0052ca20 he_FindEvent
 0x0052cb00 he_SpreadGfxInfos
+0x0052cc10 he_CreateGfxObject
 0x0052cda0 he_CreateGfxInfo
 0x0052ce60 he_FreeGfxInfo
 0x0052ced0 he_AddEventGfxInfo
@@ -2853,6 +2892,7 @@
 0x0053e340 he_RunEffectEvent
 0x0053e4e0 he_StartSendHomeEvent
 0x0053e580 he_RunSendHomeEvent
+0x0053e6d0 he_CreateReaper
 0x0053e9e0 he_MoveReaper
 0x0053ed30 he_AimReaper
 0x0053eed0 he_TurnReaper
@@ -3009,6 +3049,7 @@
 0x00559b80 he_AllocGebaeudeBauen
 0x00559d10 he_PlaceGebaeudeObject
 0x00559d60 he_CollectChild
+0x00559d90 he_ShowConstruction
 0x0055a0d0 he_ConstructionStage
 0x0055b3d0 he_AllocMissionCheck
 0x0055b440 he_RunMissionCheck
@@ -3181,6 +3222,7 @@
 0x00566a60 ai_TutorialFreeRuns
 0x00566ac0 ai_TutorialInitMainIntro
 0x00566b90 ai_TutorialInitChapter1
+0x00567460 ai_TutorialInitChapter2
 0x005690a0 ai_TutorialInitChapter4
 0x00569d80 ai_TutorialInitMainOutro
 0x00569e40 ai_TutorialBezier
@@ -5100,6 +5142,8 @@
 0x00615c50 d3_XAxis
 0x00615c60 d3_YAxis
 0x00615c70 d3_Origin
+0x00615c80 d3_ZeroRot
+0x00615cc8 d3sm_GroundNames
 0x00615d70 d3_ScrollSpeed
 0x00616b40 _dist_code
 0x00616d40 _length_code
@@ -5203,6 +5247,7 @@
 0x0062002c __xt_a
 0x00620034 __xt_z
 0x00620214 ch_LastUpdate
+0x0062021c ch_ShadowEnabled
 0x00620220 ch_StepSample
 0x00620280 cm_SpeedFactor
 0x00620284 ch_CurrentGroup
@@ -5268,6 +5313,7 @@
 0x00626494 d3_AmbientColor
 0x00627958 inflate_mask
 0x006279d8 z_errmsg
+0x00627b70 d2_ScreenScale
 0x00627b78 d2_PointerObj
 0x00628080 d2_PointerSprite
 0x00628088 d2_HitUnderPointer
@@ -5407,7 +5453,11 @@
 0x0064cc68 sv_SkyMedium
 0x0064cd50 sv_SkyHeavy
 0x0064ce34 sv_DayPhases
+0x0064ce70 sv_SkyKeys
+0x0064cee0 sv_SkyKeysAlt
 0x0064cf50 sv_LevelAmbient
+0x0064cfc0 sv_SkyKeysWinter
+0x0064d030 sv_SkyKeysWinterAlt
 0x0064d0a0 sv_LevelAmbientWinter
 0x0064d118 sv_PanelEnabled
 0x0064d128 sv_PickX
@@ -5439,6 +5489,7 @@
 0x0064e9e0 ai_AmbushSpots
 0x0064eae0 cm_EventNames
 0x0065244c ai_TutorialChapterOn
+0x00652460 ai_TutorialChapterInit
 0x006537f8 ai_GraveChatterAt
 0x00653d34 lobby_Buttons
 0x00653d3c lobby_LeaveButton
@@ -5511,6 +5562,7 @@
 0x0065ef50 ch_StepSounds
 0x0065ef54 ch_LowPoly
 0x0065ef58 ch_PathOffset
+0x0065ef68 sv_PanelCartChar
 0x0065ef6c ch_DirtyX1
 0x0065ef70 ch_DirtyZ1
 0x0065ef74 ch_Saved0
@@ -5632,6 +5684,7 @@
 0x00661304 vfs_FilePool
 0x00661308 vfs_IgnoreCase
 0x0066130c vfs_OpenCount
+0x00661324 d3_EditorMode
 0x00661330 d3_CurrentScene
 0x00661334 d3_pCamera
 0x00661339 d3_NoTextures
@@ -5639,6 +5692,11 @@
 0x00661380 d3_FogOn
 0x00661381 d3_FogByDistance
 0x00661620 d3_Terrain
+0x00661628 d3fl_LightMargin
+0x00661798 d3if_CamOben
+0x0066179c d3if_CamVorne
+0x006617a0 d3if_CamSeite
+0x006617a4 d3if_MegaCam
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
@@ -5649,6 +5707,8 @@
 0x00661ccc d3s_CacheAge
 0x00661cd4 d3s_Cache
 0x00661ce0 d3_Sky
+0x00661ce4 d3sm_Ground
+0x00661d08 d3sm_Last
 0x00661d10 ts_PathBuf
 0x0071b820 d2_Pics
 0x0071b82c d2_ScreenSurf
@@ -5743,6 +5803,8 @@
 0x0071c1f8 cm_DefenderClickVoices
 0x0071c1fc cm_AttackerAttackVoices
 0x0071c200 cm_DefenderAttackVoices
+0x0071c204 cm_AttackerOrderVoices
+0x0071c208 cm_DefenderOrderVoices
 0x0071c214 cm_AttackerPainVoices
 0x0071c218 cm_DefenderPainVoices
 0x0071c21c cm_FightAmbient
@@ -5864,6 +5926,7 @@
 0x0071d8ac sv_ShownOther
 0x0071d8b0 sv_ShownCount
 0x0071d8b4 sv_PointerSpriteFor
+0x0071d8b8 sv_LastPicked
 0x0071d8bc sv_PermsBuilding
 0x0071d8c0 sv_PermsRoom
 0x0071d8c8 sv_BookPhase
@@ -6232,6 +6295,7 @@
 0x00fe7870 d3engine_ViewportInfo
 0x00fe7884 d3e_ScaleY
 0x00fe7888 d3_FogFactor
+0x00fe78a0 d3engine_Frustum
 0x00fe7914 d3_flEndFog
 0x00fe7924 d3engine_ScreenH_val
 0x00fe7928 d3_ScreenW_ey6

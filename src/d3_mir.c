@@ -290,9 +290,11 @@ char d3_MirBoxInPlanes(D3OBJECT *obj, D3MIRROR *m) {
   unsigned int j, k;
 
   if (obj && (info = obj->info) && info->mesh && m && (pl = m->planes)) {
-    if (obj->state & 0x10)
+#ifndef DCP_TARGET_tl /* ours: the TL has no b4 bit (include/d3.h D3OBJBITS); this code is not in the TL image */
+    if (obj->state & D3OF_B4)
       box = info->mesh->GetBox(obj, info, &obj->material->cameraMatrix);
     else
+#endif
       box = &info->keys[info->nkeys];
     for (i = 0; i < 8; i++, box++) {
       d = (box->x * m->plane.x + box->y * (m->plane.y) +
@@ -366,9 +368,9 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
       }
       redo = 1;
     }
-    if ((obj->state & 0x10) || (obj->material->flags & 0x40)) {
+    if ((obj->state & D3OF_B4) || (obj->material->flags & 0x40)) {
       s->mesh->Transform(obj, s, &obj->material->cameraMatrix);
-      obj->state &= 0xef;
+      obj->state &= ~D3OF_B4;
       redo = 1;
     }
     if (redo) {

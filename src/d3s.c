@@ -1016,7 +1016,7 @@ float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light) {
   if (obj->parent) {
     p = obj->parent;
     while (p) {
-      if ((p->objectFlags & 4) && p->material) {
+      if ((p->objectFlags & D3OF_SHADOWCASTER) && p->material) {
         for (i = 0; i < 4 && !found; i++) {
           if (p->material->sub[i].tex &&
               p->material->sub[i].dir.x * p->material->sub[i].dir.x +
@@ -1032,7 +1032,7 @@ float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light) {
     }
   }
   if (!found && obj->material) {
-    if (obj->objectFlags & 0x20)
+    if (obj->objectFlags & D3OF_SHADOWFAKE)
       return pos.y - info->mesh->radius + obj->material->groundOffset;
     box = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
     y = 1e10f;
@@ -1077,8 +1077,10 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t,
 #ifndef DCP_TARGET_tl /* the TL's D3BGF has no Transform (include/d3.h); what the TL's d3s does here is open */
     mesh->mesh->Transform(obj, mesh, &obj->material->worldMatrix);
 #endif
-    obj->state |= 0x10;
-    if (light->objectFlags & 0x10) {
+#ifndef DCP_TARGET_tl /* ours: the TL has no b4 / normals bit (include/d3.h D3OBJBITS); this code is not in the TL image */
+    obj->state |= D3OF_B4;
+#endif
+    if (light->objectFlags & D3OF_KEEPDIR) {
       inv = -ldir->y;
       v = mesh->keys;
       for (i = 0; i < mesh->nkeys; i++, v++) {
@@ -1221,8 +1223,8 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
   char redo;
   unsigned char mh;
 
-  if (!d3s_TextureSizeVar || obj->type >= 5 || !(obj->objectFlags & 4) ||
-      !obj->material || !(light->objectFlags & 4) ||
+  if (!d3s_TextureSizeVar || obj->type >= 5 || !(obj->objectFlags & D3OF_SHADOWCASTER) ||
+      !obj->material || !(light->objectFlags & D3OF_SHADOWCASTER) ||
       d3s_Object->material->surf[0].ntris >= d3s_MaxPolys * 2 - 2 ||
       light->lightParams.y == 0.0)
     return 0;
@@ -1244,7 +1246,7 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
     slot->size = 0;
     slot->maxh = 0;
     slot->bz0 = -1;
-    slot->simple = obj->objectFlags >> 3 & 1;
+    slot->simple = obj->objectFlags >> D3OF_SIMPLESHADOW_SH & 1;
     slot->dir.x = 0;
     slot->dir.y = 0;
     slot->dir.z = 0;
@@ -1276,7 +1278,7 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
   if (obj->material->surf[3].ntris > 0 && obj->material->surf[3].nkeys > 0)
     mesh = &obj->material->surf[3];
   d3_PointToWorld(light, &light->pos, &lpos.v);
-  if (light->objectFlags & 0x10) {
+  if (light->objectFlags & D3OF_KEEPDIR) {
     eps = 0.01f;
     d3_DirToWorld(light, &d3_ZAxis.v, &ldir.v);
   } else {
@@ -1311,7 +1313,7 @@ char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t) {
 /* 0x45c9c0, d3_ForEachObject callback: collects up to 4 shadow casting lights */
 
 char d3s_LightCB(D3OBJECT *obj, void *ctx) {
-  if (obj->objectFlags & 4)
+  if (obj->objectFlags & D3OF_SHADOWCASTER)
     d3s_Lights[d3s_nNumLights++] = obj;
   return d3s_nNumLights < 4;
 }
@@ -1327,7 +1329,7 @@ void d3s_CollectLights(void) {
 void d3s_UpdateObject(D3OBJECT *obj) {
   unsigned int i;
 
-  if (obj->objectFlags & 4) {
+  if (obj->objectFlags & D3OF_SHADOWCASTER) {
     for (i = 0; i < d3s_nNumLights; i++)
       d3s_Update(obj, d3s_Lights[i], d3_Terrain);
   }
@@ -1347,9 +1349,9 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
   unsigned int i;
   int k;
 
-  obj->flags &= ~2;
-  if (!(obj->stateFlags & 0x80))
-    d3_UpdateWorldMatrix(obj, obj->state & 0x80 ? 0 : d3_pCamera, 0);
+  obj->D3OF_SHADOWVISIBLE_B &= ~D3OF_SHADOWVISIBLE;
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT))
+    d3_UpdateWorldMatrix(obj, obj->state & D3OF_NOCAMERA ? 0 : d3_pCamera, 0);
   for (i = 0; i < d3s_nNumLights; i++) {
     info = obj->info;
     light = d3s_Lights[i];
@@ -1360,7 +1362,7 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
     y = d3s_GetGround(obj, info, light);
     verts = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
     for (k = 8, box = verts; k; k--, box++) {
-      if (light->objectFlags & 0x10) {
+      if (light->objectFlags & D3OF_KEEPDIR) {
         f = -((box->y - y) / ldir.y);
         p.x = ldir.x * f + box->x;
         p.y = ldir.y * f + box->y;
@@ -1385,7 +1387,7 @@ void d3s_UpdateObjectAt(D3OBJECT *obj) {
                d.z * d3_pCamera->matrix._33 + d3_pCamera->matrix._43;
     }
     if (!(d3_ClipBox(verts, 0, 0) & 0x40)) {
-      obj->flags |= 2;
+      obj->D3OF_SHADOWVISIBLE_B |= D3OF_SHADOWVISIBLE;
       d3s_Update(obj, light, d3_Terrain);
     }
   }
@@ -1411,7 +1413,7 @@ void d3s_FreeSlot(D3MESHSUB *slot) {
 void d3s_FreeShadows(D3OBJECT *obj) {
   int i;
 
-  if ((obj->objectFlags & 4) && obj->material) {
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
     for (i = 0; i < 4; i++) {
       if (obj->material->sub[i].tex) {
         d3s_FreeSlot(&obj->material->sub[i]);
@@ -1428,7 +1430,7 @@ void d3s_FreeShadows(D3OBJECT *obj) {
 char d3s_FreeLightCB(D3OBJECT *obj, D3OBJECT *light) {
   int i;
 
-  if ((obj->objectFlags & 4) && obj->material) {
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
     for (i = 0; i < 4; i++) {
       if (obj->material->sub[i].tex && obj->material->sub[i].light == light) {
         d3s_FreeSlot(&obj->material->sub[i]);
@@ -1447,7 +1449,7 @@ char d3s_FreeLightCB(D3OBJECT *obj, D3OBJECT *light) {
 void d3s_ResetShadows(D3OBJECT *obj) {
   int i;
 
-  if ((obj->objectFlags & 4) && obj->material) {
+  if ((obj->objectFlags & D3OF_SHADOWCASTER) && obj->material) {
     for (i = 0; i < 4; i++) {
       if (obj->material->sub[i].tex) {
         obj->material->sub[i].dir.x = 0;

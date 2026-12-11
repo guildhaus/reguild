@@ -5073,7 +5073,7 @@ int cm_ExCharModel(G17MSG *m, G17STAT *s) {
     c->scene->obj->owner = owner;
     c->scene->obj->pickId = 0x3000000;
     d3_RelightObject(c->scene->obj);
-    c->scene->obj->stateFlags = (c->scene->obj->stateFlags & 0xf7) | 4;
+    c->scene->obj->stateFlags = (c->scene->obj->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     c->scene->obj->kind = 2;
     strcpy(buf, m->model.name);
     p = strrchr(buf, '_');

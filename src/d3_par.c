@@ -151,7 +151,7 @@ D3PARTSYS *par_Create(int count, char *tex, D3TEXFLAGS flags, float size,
           j += sizeof(D3PARTICLE);
         } while (i < ps->count);
       }
-      ps->obj.flags |= 8;
+      ps->obj.flags |= D3OF_F3;
       d3_InitObject(&ps->obj);
       ps->obj.parent = parent;
       ps->obj.scene = d3_DefaultScene;
@@ -201,7 +201,7 @@ void par_Draw(D3PARTSYS *ps) {
   if (ps->callback && ps->callback(ps, d3_Time)) {
     d3_TriCnt_val += ps->count * 2;
     d3_VertexCount += ps->count * 4;
-    d3_WorldMatrix(&ps->obj, (ps->obj.state & 0x80) ? 0 : d3_pCamera, 0, &m);
+    d3_WorldMatrix(&ps->obj, (ps->obj.state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 0, &m);
     for (i = 0; i < ps->count; i++) {
       p = &ps->particles[i];
       vis = 0;

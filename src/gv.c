@@ -542,9 +542,9 @@ void gv_UpdateEffects(void) {
           if (gv_Effects[i].objs[j] == 0) {
             gv_Effects[i].objs[j] =
                 d3_CreateObject(0, &d3_Origin.v, &d3_ZeroRot, "kugel");
-            gv_Effects[i].objs[j]->objectFlags |= 4;
-            gv_Effects[i].objs[j]->stateFlags |= 0xc;
-            gv_Effects[i].objs[j]->objectFlags &= ~8;
+            gv_Effects[i].objs[j]->objectFlags |= D3OF_SHADOWCASTER;
+            gv_Effects[i].objs[j]->stateFlags |= D3OF_TRANSIENT;
+            gv_Effects[i].objs[j]->objectFlags &= ~D3OF_SIMPLESHADOW;
           }
           d3_SetObjectPos(gv_Effects[i].objs[j], &gv_Effects[i].parts[j].pos);
         }

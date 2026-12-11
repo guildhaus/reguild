@@ -1843,7 +1843,7 @@ int main_ChooseModel(int job) {
         obj = ch_Create(cur, &pos.v);
         ch_PlaceAtObject(obj, dummy);
         ch_SetVisible(obj, 0);
-        obj->obj->objectFlags &= ~4;
+        obj->obj->objectFlags &= ~D3OF_SHADOWCASTER;
         obj->flags.all |= 8;
         ch_AddAction(obj, 0x38, 1);
         shown = idx;
@@ -2417,7 +2417,7 @@ int main_ShowTableCity(int win, D3VECTOR *pos, char *name) {
   if (o != 0)
     d3_PointToWorld(o, &o->pos, pos);
   o = d3_CreateObject(0, pos, &rot, "sp_STADTTURM");
-  o->objectFlags |= 4;
+  o->objectFlags |= D3OF_SHADOWCASTER;
   d3t_PlayAnim(o, "sonstiges\\wimpel_STADTTURM.baf", 1);
   return d2_GetWinObj(win, 0, io_PrintText((intptr_t)"%ia[%s]", name));
 }
@@ -2615,8 +2615,8 @@ int main_ChooseCity(int unused, int host) {
     rot.z = 0;
     pos.z = sel->pos.z;
     tower = d3_CreateObject(0, &pos.v, &rot, "sp_STADTTURM");
-    tower->objectFlags |= 4;
-    tower->stateFlags = (tower->stateFlags & 0xf7) | 4;
+    tower->objectFlags |= D3OF_SHADOWCASTER;
+    tower->stateFlags = (tower->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     d3_RelightObject(tower);
     d3t_PlayAnim(tower, "sonstiges\\wimpel_STADTTURM.baf", 1);
   }

@@ -615,7 +615,7 @@ CMGRENADE *cm_ThrowGrenade(D3VECTOR *p, int x, int y) {
     pos.y = p->y + 60.0;
     pos.z = p->z;
     cm_GrenadesArr[i].obj = d3_CreateObject(0, &pos.v, &rot, "ob_BOMBE");
-    cm_GrenadesArr[i].obj->objectFlags |= 4;
+    cm_GrenadesArr[i].obj->objectFlags |= D3OF_SHADOWCASTER;
     d3sm_GetVertex(g, x, y, &d.v);
     d.x -= p->x;
     d.y -= p->y;
@@ -969,9 +969,9 @@ void cm_UpdateSceneChars() {
         col.b[2] = 0;
         col.b[0] = 0x80;
         d3if_ShowTree(c->scene->obj, 1);
-        c->scene->obj->stateFlags &= 0xfd;
+        c->scene->obj->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
         d3_SetObjectAlpha(c->scene->obj, c->scene->obj->info, col);
-        c->scene->obj->stateFlags |= 2;
+        c->scene->obj->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
       } else {
         best = 999999.0f;
         found = 0;
@@ -991,9 +991,9 @@ void cm_UpdateSceneChars() {
           col.all = 0;
           col.b[2] = 0;
           col.b[0] = (unsigned char)(int)(255.0f - 255.0f * (best * 0.01f));
-          c->scene->obj->stateFlags &= 0xfd;
+          c->scene->obj->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
           d3_SetObjectAlpha(c->scene->obj, c->scene->obj->info, col);
-          c->scene->obj->stateFlags |= 2;
+          c->scene->obj->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
         }
       }
     }
@@ -1623,9 +1623,9 @@ void cm_FightMouse(CMCUTINFO *rec) {
     c = *pp;
     if (c != 0 && !(c->scene->flags.bytes.lo & 0x40)) {
       if (c->selected) {
-        if (!(c->scene->obj->stateFlags & 2))
+        if (!(c->scene->obj->D3OF_VERTEXCOLORS_B & D3OF_VERTEXCOLORS))
           d3t_SetGrey(c->scene->obj, 1);
-      } else if ((c->scene->obj->stateFlags & 2) == 2)
+      } else if ((c->scene->obj->D3OF_VERTEXCOLORS_B & D3OF_VERTEXCOLORS) == D3OF_VERTEXCOLORS)
         d3t_SetGrey(c->scene->obj, 0);
     }
   }
@@ -1646,7 +1646,7 @@ void cm_ClearMarks(void) {
       r->selected = 0;
     if (r->scene != 0) {
       body = r->scene->obj;
-      if ((body->stateFlags & 2) == 2)
+      if ((body->D3OF_VERTEXCOLORS_B & D3OF_VERTEXCOLORS) == D3OF_VERTEXCOLORS)
         d3t_SetColor(body, 0, 0, 0);
     }
   }
@@ -1727,8 +1727,8 @@ char cm_CreateDummyFlag(D3OBJECT *obj, void *ctx) {
     cm_FlagObjects[cm_FlagObjectCount]->kind = 4;
     cm_FlagObjects[cm_FlagObjectCount]->mask = 1;
     cm_FlagObjects[cm_FlagObjectCount]->stateFlags =
-        (cm_FlagObjects[cm_FlagObjectCount]->stateFlags & 0xf7) | 4;
-    cm_FlagObjects[cm_FlagObjectCount]->stateFlags |= 0x40;
+        (cm_FlagObjects[cm_FlagObjectCount]->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
+    cm_FlagObjects[cm_FlagObjectCount]->stateFlags |= D3OF_S6;
     d3t_PlayAnim(cm_FlagObjects[cm_FlagObjectCount],
                  "sonstiges/anim_FLUCHTFLAGGE.baf", 1);
     cm_FlagObjectCount++;
@@ -1748,7 +1748,7 @@ char cm_CreateDummyFlag(D3OBJECT *obj, void *ctx) {
     cm_FlagObjects[cm_FlagObjectCount]->kind = 4;
     cm_FlagObjects[cm_FlagObjectCount]->mask = 1;
     cm_FlagObjects[cm_FlagObjectCount]->stateFlags =
-        (cm_FlagObjects[cm_FlagObjectCount]->stateFlags & 0xf7) | 4;
+        (cm_FlagObjects[cm_FlagObjectCount]->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     cm_FlagObjectCount++;
   }
   return 1;
@@ -4500,7 +4500,7 @@ void cm_PlantEscapeFlag(CMCUTENTRY *f) {
         r->owner = 0;
         r->kind = 4;
         r->mask = 1;
-        r->stateFlags = (r->stateFlags & 0xf7) | 0x44;
+        r->stateFlags = (r->stateFlags & ~D3OF_TRANSIENT2) | D3OF_S6 | D3OF_TRANSIENT1;
         o->flagObj = r;
       } else
         o->flagObj = 0;

@@ -619,17 +619,17 @@ int ch_CreateMesh(CHARACTER *ch, char *name, D3VECTOR *pos) {
   } else
     strcpy(ch->body, "");
   ch->scene = d3_DefaultScene;
-  ch->obj->stateFlags |= 0xc;
-  ch->obj->objectFlags &= ~2;
+  ch->obj->stateFlags |= D3OF_TRANSIENT;
+  ch->obj->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   ch->obj->kind = 2;
   ch->obj->mask = 1;
-  ch->obj->flags &= ~4;
+  ch->obj->flags &= ~D3OF_INQUAD;
   ch->obj->material->lightScale = 1.8f;
   ch->walkSpeed = 1.0f;
   ch->group = -1;
   ch->scriptGroup = -1;
   strcpy(ch->name, name);
-  ch->obj->objectFlags |= 4;
+  ch->obj->objectFlags |= D3OF_SHADOWCASTER;
   if (!d3t_SceneIndex(ch->scene))
     ch->obj->flagBits.simpleShadow = ch_ShadowEnabled;
   else
@@ -644,7 +644,7 @@ int ch_CreateMesh(CHARACTER *ch, char *name, D3VECTOR *pos) {
     ch->kind = 2;
     if (strstr(ch->name, "RATTE")) {
       ch->obj->flagBits.simpleShadow = 0;
-      ch->obj->objectFlags &= ~4;
+      ch->obj->objectFlags &= ~D3OF_SHADOWCASTER;
     }
     if (strstr(ch->name, "PFERD")) {
       ch->kind |= 8;
@@ -711,9 +711,9 @@ CHTRANSPORT *ch_AttachTransport(CHARACTER *ch, D3OBJECT *obj) {
           70.0f * ch->obj->matrix._33 + ch->obj->matrix._43;
   d3_SetObjectPos(obj, &pos.v);
   d3_SetObjectRot(obj, &ch->obj->rotation);
-  obj->flags &= ~4;
-  obj->stateFlags = obj->stateFlags & ~8 | 4;
-  obj->objectFlags &= ~2;
+  obj->flags &= ~D3OF_INQUAD;
+  obj->stateFlags = obj->stateFlags & ~D3OF_TRANSIENT2 | D3OF_TRANSIENT1;
+  obj->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   ch->transport = t;
   t->reserved14 = 0;
   t->obj = obj;
@@ -2383,9 +2383,9 @@ void ch_SetHandObject(CHARACTER *ch, int hand, char *name) {
       d3if_SelectScene(cur, 1);
       return;
     }
-    (*slot)->stateFlags |= 0xc;
-    (*slot)->objectFlags &= ~2;
-    (*slot)->flags &= ~4;
+    (*slot)->stateFlags |= D3OF_TRANSIENT;
+    (*slot)->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
+    (*slot)->flags &= ~D3OF_INQUAD;
     (*slot)->kind = 5;
     d3_RelightObject(*slot);
     if (hand == 1)

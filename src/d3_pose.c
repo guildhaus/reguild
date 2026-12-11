@@ -40,7 +40,7 @@ void d3_DirToWorld(D3OBJECT *obj, const D3VECTOR *in, D3VECTOR *out) {
 void d3_WorldAngles(D3OBJECT *obj, D3VECTOR *angles) {
   D3MATRIX m;
 
-  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
+  d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 1, &m);
   d3_MatToAngles(&m, angles);
 }
 /* 0x458950, a direction in the object's space, relative to ref unless the object is in world space */
@@ -49,7 +49,7 @@ void d3_DirToRef(D3OBJECT *obj, D3OBJECT *ref, const D3VECTOR *in,
                  D3VECTOR *out) {
   D3VECTOR4 t;
 
-  if (!(obj->state & 0x80) && ref) {
+  if (!(obj->state & D3OF_NOCAMERA) && ref) {
     d3_DirToWorld(obj, in, &t.v);
     out->x =
         t.x * ref->matrix._11 + t.y * ref->matrix._21 + t.z * ref->matrix._31;
@@ -93,7 +93,7 @@ void d3_PointToWorld(D3OBJECT *obj, D3VECTOR *in, D3VECTOR *out) {
 void d3_PointToRef(D3OBJECT *obj, D3OBJECT *ref, D3VECTOR *in, D3VECTOR *out) {
   D3VECTOR4 t;
 
-  if (!(obj->state & 0x80) && ref) {
+  if (!(obj->state & D3OF_NOCAMERA) && ref) {
     d3_PointToWorld(obj, in, &t.v);
     t.x = t.x - ref->pos.x;
     t.y = t.y - ref->pos.y;

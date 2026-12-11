@@ -79,8 +79,8 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
   D3OBJECT *c;
   int type, i;
 
-  bio_wr_c(f, obj->objectFlags >> 1 & 1);
-  if (obj->objectFlags & 2) {
+  bio_wr_c(f, obj->flagBits.sceneSaved);
+  if (obj->flagBits.sceneSaved) {
     type = obj->type;
     if (type == 1 && (type = obj->type0, obj->name[0] == '!'))
       bio_wr_s(f, obj->name + 1);
@@ -93,13 +93,17 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
     switch (type) {
     case 1:
     case 4:
-      bio_wr_c(f, obj->state >> 7);
-      bio_wr_c(f, obj->state >> 5 & 1);
-      bio_wr_c(f, obj->objectFlags >> 2 & 1);
-      bio_wr_c(f, obj->stateFlags >> 2 & 3);
-      bio_wr_c(f, obj->stateFlags >> 4 & 1);
-      bio_wr_c(f, obj->stateFlags >> 5 & 1);
-      bio_wr_c(f, obj->stateFlags >> 6 & 1);
+      bio_wr_c(f, obj->bits.b7);
+#ifndef DCP_TARGET_tl
+      bio_wr_c(f, obj->bits.b5);
+#else
+      bio_wr_c(f, 1); /* the TL has no b5 (normals) bit: d3_WriteObject tl:0x43e059 writes 1 */
+#endif
+      bio_wr_c(f, obj->flagBits.shadowCaster);
+      bio_wr_c(f, obj->stateBits.transient);
+      bio_wr_c(f, obj->stateBits.blocked);
+      bio_wr_c(f, obj->stateBits.s5);
+      bio_wr_c(f, obj->stateBits.s6);
 #ifndef DCP_TARGET_tl
       bio_wr_i(f, obj->meshMode);
 #else
@@ -120,8 +124,8 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
     case 3:
       bio_wr_v3(f, &obj->pos);
       bio_wr_v3(f, &obj->rotation);
-      bio_wr_c(f, obj->objectFlags & 1);
-      if (obj->objectFlags & 1) {
+      bio_wr_c(f, obj->flagBits.savedPose);
+      if (obj->flagBits.savedPose) {
         bio_wr_v3(f, &obj->savedPos);
         bio_wr_v3(f, &obj->savedRot);
       }
@@ -131,7 +135,7 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
       }
       break;
     case 0:
-      bio_wr_c(f, obj->objectFlags & 1);
+      bio_wr_c(f, obj->flagBits.savedPose);
       bio_wr_i(f, obj->radiusBits);
       bio_wr_v3(f, &obj->pos);
       bio_wr_v3(f, &obj->savedPos);
@@ -141,8 +145,12 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
     case 6:
     case 7:
     case 8:
-      bio_wr_c(f, obj->state >> 5 & 1);
-      bio_wr_c(f, obj->objectFlags >> 4 & 1);
+#ifndef DCP_TARGET_tl
+      bio_wr_c(f, obj->bits.b5);
+#else
+      bio_wr_c(f, 1); /* no b5 in the TL (above) */
+#endif
+      bio_wr_c(f, obj->flagBits.keepDir);
       bio_wr_i(f, obj->rangeBits);
       bio_wr_i(f, obj->powerBits);
       bio_wr_i(f, obj->attenBits);
@@ -167,13 +175,13 @@ void d3_WriteObject(VFSFILE *f, D3OBJECT *obj) {
     }
   }
   for (c = obj->child; c; c = c->next)
-    if (c->objectFlags & 2)
+    if (c->D3OF_SCENESAVED_B & D3OF_SCENESAVED)
       break;
   bio_wr_c(f, c != 0);
   if (c)
     d3_WriteObject(f, c);
   for (c = obj->next; c; c = c->next)
-    if ((c->state & 1) != 1 && (c->objectFlags & 2))
+    if ((c->state & 1) != 1 && (c->D3OF_SCENESAVED_B & D3OF_SCENESAVED))
       break;
   bio_wr_c(f, c != 0);
   if (c)

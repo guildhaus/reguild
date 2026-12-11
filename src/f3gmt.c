@@ -1419,8 +1419,8 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     else
       cart = 0;
     if (cart != 0) {
-      cart->stateFlags = cart->stateFlags & 0xf7 | 4;
-      cart->objectFlags = cart->objectFlags & 0xfd;
+      cart->stateFlags = cart->stateFlags & ~D3OF_TRANSIENT2 | D3OF_TRANSIENT1;
+      cart->D3OF_SCENESAVED_B = cart->D3OF_SCENESAVED_B & ~D3OF_SCENESAVED;
       ch_AttachTransport(model, cart);
       owner = c;
       if (owner == 0 && b != 0 && b->owner != 0xffff)

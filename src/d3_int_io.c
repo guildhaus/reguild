@@ -108,7 +108,9 @@ D3OBJECT *rd_object(void *f, D3OBJECT *parent, unsigned int version,
         bio_rd_c(f, &c);
         obj->bits.b7 = c;
         bio_rd_c(f, &c);
+#ifndef DCP_TARGET_tl /* the TL has no b5 (normals) bit: it reads the byte and drops it (include/d3.h D3OBJBITS) */
         obj->bits.b5 = c;
+#endif
         if (version >= 0x3a6c000d) {
           bio_rd_c(f, &c);
           obj->flagBits.shadowCaster = c;
@@ -199,7 +201,9 @@ D3OBJECT *rd_object(void *f, D3OBJECT *parent, unsigned int version,
       case 7:
       case 8:
         bio_rd_c(f, &c);
+#ifndef DCP_TARGET_tl /* the TL has no b5 (normals) bit: it reads the byte and drops it (include/d3.h D3OBJBITS) */
         obj->bits.b5 = c;
+#endif
         if (version >= 0x3a6c00a8) {
           cnt = d3_SceneVersion(version);
           if (version >= 0x3a6c00a9) {
@@ -299,8 +303,10 @@ D3OBJECT *rd_object(void *f, D3OBJECT *parent, unsigned int version,
       }
       d3_SetObjectRot(obj, &obj->rotation);
       d3_SetObjectPos(obj, &obj->pos);
+#ifndef DCP_TARGET_tl /* the TL has no b5 bit; rd_object tl:0x43f31a sets sceneSaved right after d3_SetObjectPos */
       if (obj->kind == 1)
         obj->bits.b5 = 0;
+#endif
       obj->flagBits.sceneSaved = 1;
       if (bang) {
         d3if_Show(obj, 0);
@@ -582,7 +588,7 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
         for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = o->next)
           if (o->type == 3 && !strcmpi(cam, o->name)) {
             d3if_MegaCam = o;
-            if (o->objectFlags & 1) {
+            if (o->D3OF_SAVEDPOSE_B & D3OF_SAVEDPOSE) {
               d3_SetObjectPos(o, &o->savedPos);
               d3_SetObjectRot(o, &o->savedRot);
             }
@@ -599,7 +605,7 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
         for (o = d3_TopFirst; o != &d3engine_ObjEnd; o = d3_NextGroup(o))
           if (o->type == 7) {
             b = d3_CloneObject(o);
-            b->objectFlags |= 0x10;
+            b->objectFlags |= D3OF_KEEPDIR;
             strcat(b->name, "boden");
             d3_LinkTop(b);
             break;

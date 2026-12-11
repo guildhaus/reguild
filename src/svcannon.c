@@ -383,9 +383,9 @@ void ai_CannonScene(AIBLD *rec) {
   sc.obj9c = d3_CreateObject(sc.obj98, &ai_WimpelPos.v, &d3_ZeroRot,
                              "AO_KANONE_WIMPEL_Aa");
   d3t_PlayAnim(sc.obj9c, "_ADDON\\AO_KANONE_WIMPEL_Aa.baf", 1);
-  sc.obj9c->stateFlags = (sc.obj9c->stateFlags & 0xf7) | 4;
-  sc.obj9c->stateFlags |= 0x40;
-  sc.obj9c->objectFlags &= 0xfd;
+  sc.obj9c->stateFlags = (sc.obj9c->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
+  sc.obj9c->stateFlags |= D3OF_S6;
+  sc.obj9c->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   d2_ClearSurface(d2_ScreenSurf);
   sv_RunFrame(0, 0x86);
   d2_ClearSurface(d2_ScreenSurf);

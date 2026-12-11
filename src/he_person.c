@@ -6190,9 +6190,9 @@ int he_CreateReaper(AIJOB *e) {
         e->reaperPos.x = obj->pos.x;
         e->reaperPos.y = obj->pos.y;
         e->reaperPos.z = obj->pos.z;
-        obj->objectFlags &= ~2;
-        e->reaper->stateFlags |= 0xc;
-        e->reaper->flags &= ~4;
+        obj->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
+        e->reaper->stateFlags |= D3OF_TRANSIENT;
+        e->reaper->flags &= ~D3OF_INQUAD;
         d3t_PlayAnim(e->reaper, "*sensenmann.baf", 1);
         e->reaperClock = d3_Time;
         d3if_SelectScene(scene, 1);

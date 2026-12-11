@@ -1453,7 +1453,7 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
   int x, y, n, n2, xx, yy, x0, x1, y0, y1, k;
 
   if (obj->type == 7) {
-    if ((obj->objectFlags & 0x10) && !((D3FLLIGHTCTX *)ctx)->light) {
+    if ((obj->objectFlags & D3OF_KEEPDIR) && !((D3FLLIGHTCTX *)ctx)->light) {
       ((D3FLLIGHTCTX *)ctx)->light = obj;
       return 1;
     }

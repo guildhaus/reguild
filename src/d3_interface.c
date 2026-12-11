@@ -831,7 +831,7 @@ char d3if_ScreenBox(D3OBJECT *obj, D3RECT *r) {
     }
     if (obj->material && !(obj->material->flags & 0x40) && (info = obj->info) &&
         info->mesh) {
-      d3_UpdateWorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0);
+      d3_UpdateWorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 0);
       b = info->mesh->GetBox(obj, info, &obj->material->cameraMatrix);
       r->top = 0x10000;
       r->left = 0x10000;
@@ -868,17 +868,17 @@ void d3if_CreateCameras(void) {
     d3_SetObjectPosXYZ(d3if_CamOben, 0, 256.0f, 0);
     d3_SetObjectRotXYZ(d3if_CamOben, -1.57079637f, 0, 0);
     d3_LinkTop(d3if_CamOben);
-    d3if_CamOben->objectFlags &= 0xfd;
+    d3if_CamOben->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
     d3if_CamVorne = d3_SpawnObject(3, "Vorne");
     d3_SetObjectPosXYZ(d3if_CamVorne, 0, 0, -256.0f);
     d3_SetObjectRotXYZ(d3if_CamVorne, 0, 0, 0);
     d3_LinkTop(d3if_CamVorne);
-    d3if_CamVorne->objectFlags &= 0xfd;
+    d3if_CamVorne->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
     d3if_CamSeite = d3_SpawnObject(3, "Seite");
     d3_SetObjectPosXYZ(d3if_CamSeite, 256.0f, 0, 0);
     d3_SetObjectRotXYZ(d3if_CamSeite, 0, 1.57079637f, 0);
     d3_LinkTop(d3if_CamSeite);
-    d3if_CamSeite->objectFlags &= 0xfd;
+    d3if_CamSeite->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   }
 }
 /* 0x448a50, clears the viewport (and refreshes the screen) when the scene wants it: with the fog colour

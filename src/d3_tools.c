@@ -850,10 +850,10 @@ void d3t_SetGrey(D3OBJECT *obj, int on) {
           tri->v[j]->base.b = 0x80;
         }
       }
-      obj->stateFlags |= 2;
+      obj->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
       obj->state |= 4;
     } else {
-      obj->stateFlags &= ~2;
+      obj->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
       d3_RelightObject(obj);
       obj->state |= 4;
     }
@@ -868,7 +868,7 @@ void d3t_SetColor(D3OBJECT *obj, unsigned char r, unsigned char g,
 
   if (obj && obj->info) {
     if (!r && !g && !b) {
-      obj->stateFlags &= ~2;
+      obj->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
       d3_RelightObject(obj);
       obj->state |= 4;
     } else {
@@ -880,7 +880,7 @@ void d3t_SetColor(D3OBJECT *obj, unsigned char r, unsigned char g,
           tri->v[j]->base.b = b;
         }
       }
-      obj->stateFlags |= 2;
+      obj->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
       obj->state |= 4;
     }
   }
@@ -957,7 +957,7 @@ int d3t_MoveCameraPath(int time, int n, ...) {
   k = 1;
   for (i = 0; i < count; i++) {
     if (o = objs[i]) {
-      if (o->objectFlags & 1) {
+      if (o->D3OF_SAVEDPOSE_B & D3OF_SAVEDPOSE) {
         keys[k].pos.x = o->savedPos.x;
         keys[k].pos.y = o->savedPos.y;
         keys[k].pos.z = o->savedPos.z;
@@ -2512,11 +2512,11 @@ D3OBJECT *d3t_CreateSunRays(void) {
   d3t_SunRays = d3_CreateObject(
       0, D3T_VSET(pos.v, d3_pCamera->pos.x, d3_pCamera->pos.y, d3_pCamera->pos.z),
       D3T_VSET(rot, 0.0f, light->rotation.y, 0.0f), "sonnenstrahlen");
-  d3t_SunRays->stateFlags |= 0xc;
-  d3t_SunRays->objectFlags &= ~2;
+  d3t_SunRays->stateFlags |= D3OF_TRANSIENT;
+  d3t_SunRays->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   d3t_SunRays->kind = 5;
   d3t_SunRays->mask = 1;
-  d3t_SunRays->flags &= ~4;
+  d3t_SunRays->flags &= ~D3OF_INQUAD;
   d3t_FadeInSunRays(d3t_SunRays);
   d3t_UpdateSunRays(d3t_SunRays);
   return d3t_SunRays;

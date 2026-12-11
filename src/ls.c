@@ -1437,7 +1437,7 @@ char ls_HookBuildingCB(D3OBJECT *o) {
 /* 0x51d530, scene callback: clears the flag 4 of the object's flags (D3OBJECT 0x213); returns 1 */
 
 char ls_ClearObjectFlag(D3OBJECT *o) {
-  o->flags &= ~4;
+  o->flags &= ~D3OF_INQUAD;
   return 1;
 }
 /* 0x51d550, reads the buildings ai_lpBuildings from the save file f (the counterpart of ls_WriteBuildings): for each of n

@@ -3121,14 +3121,14 @@ char init_TownBuildingHook(D3OBJECT *o, void *ctx) {
   if (p == 0) {
     if (strstr(o->name, "_TOR_") != 0)
       return 1;
-    o->stateFlags = (o->stateFlags & 0xf7) | 4;
+    o->stateFlags = (o->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     return 1;
   }
   if (*p != 0x1f) {
-    o->stateFlags = (o->stateFlags & 0xf7) | 4;
+    o->stateFlags = (o->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     return 1;
   }
-  o->stateFlags = o->stateFlags | 0xc;
+  o->stateFlags = o->stateFlags | D3OF_TRANSIENT;
   return 1;
 }
 /* 0x511790, prepares the town scene: the flag 4 on every building scene object of the class 6, the hook 0x511700 on all "gb_" objects, the torches (0x5116b0), and the scene's tree is rebuilt */
@@ -3141,7 +3141,7 @@ void init_PrepareTownScene(void) {
   while (b != 0) {
     o = b->object;
     if (o != 0) {
-      o->stateFlags = (o->stateFlags & 0xf7) | 4;
+      o->stateFlags = (o->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
       sv_UpdateChimneySmoke(b);
     }
     b = gm_BuildNext();
@@ -3158,7 +3158,7 @@ int init_FlagTreeObject(D3OBJECT *o) {
 
   t = o->kind;
   if (t == 3 || t == 4 || t == 1 || t == 0)
-    o->flags |= 4;
+    o->flags |= D3OF_INQUAD;
   return t;
 }
 /* 0x511840, frees and re-creates the quad tree 0x6f1c28 from the scene's objects (0x511810) */
@@ -3648,7 +3648,7 @@ void init_SoundObjectHook(D3OBJECT *o) {
 void init_GateObjectHook(D3OBJECT *o) {
   if (strstr(o->name, "gate") != 0) {
     o->mask = 1;
-    o->objectFlags &= 0xfe;
+    o->D3OF_SAVEDPOSE_B &= ~D3OF_SAVEDPOSE;
     return;
   }
   o->mask = 0;

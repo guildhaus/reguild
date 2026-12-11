@@ -936,9 +936,9 @@ D3OBJECT *he_CreateGfxObject(HEGFXINFO *e, char *name, D3OBJECT *obj) {
   e->obj = o;
   e->parent = obj;
   if (o != 0) {
-    o->objectFlags &= ~2;
-    o->stateFlags |= 0xc;
-    o->flags &= ~4;
+    o->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
+    o->stateFlags |= D3OF_TRANSIENT;
+    o->flags &= ~D3OF_INQUAD;
     o->kind = 5;
     alpha.all = 0;
     alpha.b[2] = 1;

@@ -445,12 +445,12 @@ unsigned char d3_ClipBox(void *box, float *zmin, float *zmax) {
 void d3_UpdateWorldMatrix(D3OBJECT *obj, D3OBJECT *camera, char force) {
   D3MATRIX m;
 
-  if (!(obj->stateFlags & 0x80) || force) {
+  if (!(obj->stateFlags & D3OF_WORLDCURRENT) || force) {
     d3_WorldMatrix(obj, 0, 0, &obj->material->worldMatrix);
-    obj->stateFlags |= 0x80;
+    obj->stateFlags |= D3OF_WORLDCURRENT;
   }
-  if (!(obj->flags & 1) || force || obj->material->camera != camera) {
-    if (camera && !(obj->state & 0x80)) {
+  if (!(obj->D3OF_CAMCURRENT_B & D3OF_CAMCURRENT) || force || obj->material->camera != camera) {
+    if (camera && !(obj->state & D3OF_NOCAMERA)) {
       D3E_COPY3(&m, &obj->material->worldMatrix, 0x40);
       m._41 -= camera->pos.x;
       m._42 -= camera->pos.y;
@@ -463,7 +463,7 @@ void d3_UpdateWorldMatrix(D3OBJECT *obj, D3OBJECT *camera, char force) {
       D3E_COPY3(&obj->material->cameraMatrix, &obj->material->worldMatrix,
                 0x40);
     obj->material->camera = camera;
-    obj->flags |= 1;
+    obj->D3OF_CAMCURRENT_B |= D3OF_CAMCURRENT;
   }
 }
 /* 0x4399e0, the object's clip code: clips its bounding box against the view frustum (0x40 = outside)
@@ -474,7 +474,7 @@ unsigned char d3_ClipObject(D3OBJECT *obj, D3SURF *info, D3OBJECT *camera) {
   void *box;
 
   d3_UpdateWorldMatrix(obj, camera, 0);
-  if (obj->objectFlags & 0x20) {
+  if (obj->objectFlags & D3OF_SHADOWFAKE) {
     clip &= ~0x40;
     clip |= 0x3f;
     return clip;
@@ -630,7 +630,7 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
   int n, lod;
 
   if (m && m->nsurf > 0) {
-    if (!(obj->flags & 0x30) && d3_pCamera) {
+    if (!(obj->flags & D3OF_LOD) && d3_pCamera) {
       d.x = obj->pos.x;
       d.y = obj->pos.y;
       d.z = obj->pos.z;
@@ -646,13 +646,13 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
         f = 0.0f;
       s = &m->surf[(int)f];
     } else {
-      lod = ((obj->flags & 0x30) >> 4) - 1;
+      lod = ((obj->flags & D3OF_LOD) >> D3OF_LOD_SH) - 1;
       s = &m->surf[max(0, min(m->nsurf - 1, lod))];
     }
     if (!s->nkeys || !s->ntris)
       s = 0;
     else if (s != obj->info || d3_LightsChanged)
-      obj->state |= 0x40;
+      obj->state |= D3OF_RECLIP;
   }
   return s;
 }
@@ -681,7 +681,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
     m = obj->material;
     d3_TriCnt_val += s->ntris;
     d3_VertexCount += s->nkeys;
-    obj->bits.b4 = 0;
+    /* tl: no b4 in the TL (include/d3.h D3OBJBITS); d3_DrawObjectCB is not in the TL image */
     dirty = (obj->bits.dirty);
     obj->bits.drawDirty = dirty;
     obj->bits.dirty = 0;
@@ -709,7 +709,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         if (!(m->zMax < d3_fZMax))
           d3_fZMax = (m->zMax);
       }
-      if (obj->objectFlags >> 2 & d3_Hardware & d3d_Cfg.shadows & 1) {
+      if (obj->objectFlags >> D3OF_SHADOWCASTER_SH & d3_Hardware & d3d_Cfg.shadows & 1) {
         d3s_Count = 0;
         d3s_UpdateObject(obj);
         if (d3s_Count > 0)
@@ -767,7 +767,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         }
       }
     } else {
-      if ((obj->flags >> 1 | dirty) & obj->objectFlags >> 2 &
+      if ((obj->D3OF_SHADOWVISIBLE_B >> D3OF_SHADOWVISIBLE_SH | dirty) & obj->objectFlags >> D3OF_SHADOWCASTER_SH &
           d3d_Cfg.shadows & d3_Hardware & 1) {
         d3s_Count = 0;
         if (dirty)
@@ -1154,8 +1154,8 @@ void d3_DrawSorted(void) {
 char d3_MarkDirtyCB(D3OBJECT *obj, unsigned char full) { /* tl:0x431c60, the TL's flag bits */
   obj->state |= 4;
   if (full)
-    obj->stateFlags &= 0xdf;
-  obj->stateFlags &= 0xbf;
+    obj->stateFlags &= ~D3OF_WORLDCURRENT;
+  obj->D3OF_CAMCURRENT_B &= ~D3OF_CAMCURRENT;
   return 1;
 }
 /* 0x43b6b0, marks obj and its group in the default scene for an update (d3_MarkDirtyCB: state
@@ -1356,8 +1356,8 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3engine_SortTmpPtr = mem_Alloc(d3engine_CfgInfo.maxpolys * sizeof(D3SORTENT), "d3:PolyList2");
   d3_SortPtr = d3_SortBuffer;
   d3_SortCount_cnt = 0;
-  d3engine_ObjEnd.flags |= 8;
-  d3e_TopHead_rec.flags |= 8;
+  d3engine_ObjEnd.flags |= D3OF_F3;
+  d3e_TopHead_rec.flags |= D3OF_F3;
   d3_InitObject(&d3e_TopHead_rec);
   d3_InitObject(&d3engine_ObjEnd);
   d3_TopFirst = &d3engine_ObjEnd;
@@ -1390,7 +1390,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x40, 0x20, 0, 0x40, 0x20);
   d3sky_InitColors();
   d3s_Object = d3_SpawnObject(4, "shadow_fake");
-  d3s_Object->objectFlags |= 0x20;
+  d3s_Object->objectFlags |= D3OF_SHADOWFAKE;
   d3_AddObjectDrawData(d3s_Object);
   d3s_Object->material->nsurf = 1;
   d3s_Object->info = &d3s_Object->material->surf[0];
@@ -1566,7 +1566,7 @@ D3OBJECT *d3_SpawnObject(int type, char *name) {
     obj->light->time = 0;
     break;
   case 8:
-    obj->objectFlags |= 4;
+    obj->objectFlags |= D3OF_SHADOWCASTER;
     break;
   }
   obj->type0 = obj->type;
@@ -1598,7 +1598,7 @@ void d3_FreeObjectData(D3OBJECT *obj) {
     d3_ForEachObject(scene, 0, 7, (D3OBJECTCB)d3_LightRemoveRecords, obj);
     if (obj->type == 8)
       d3_ForEachObject(scene, 0, 0x40, (D3OBJECTCB)d3s_FreeLightCB, obj);
-    if (obj->objectFlags & 4)
+    if (obj->objectFlags & D3OF_SHADOWCASTER)
       d3s_FreeShadows(obj);
     d3_FreeMesh(obj);
   }
@@ -1652,7 +1652,7 @@ void d3_DisposeObject(D3OBJECT *obj) {
     d3_ForEachObject(scene, 0, 0x87, (D3OBJECTCB)d3_LightRemoveRecords, obj);
     if (obj->type == 8)
       d3_ForEachObject(scene, 0, 0xc0, (D3OBJECTCB)d3s_FreeLightCB, obj);
-    if (obj->objectFlags & 4)
+    if (obj->objectFlags & D3OF_SHADOWCASTER)
       d3s_FreeShadows(obj);
     if (obj->light) {
       mem_Free(obj->light);
@@ -1861,13 +1861,15 @@ void d3_InitObject(D3OBJECT *obj) {
   obj->child = 0;
   obj->parent = 0;
   obj->sound = 0;
+  /* tl: d3_InitObject tl:0x432d80 keeps mirrored (objectFlags & 0x78) and sets no b5 (the TL has none); the
+     objectFlags mask first gives the TL's load order (state, stateFlags, objectFlags) */
+  obj->objectFlags &= D3OF_SHADOWFAKE | D3OF_MIRRORED | D3OF_ALPHAALIAS | D3OF_S0;
   obj->stateBits.vertexColors = 0;
   obj->stateBits.transient = 0;
   obj->stateBits.blocked = 0;
   obj->stateBits.s5 = 0;
-  obj->objectFlags = obj->objectFlags & 0xa2 | 2;
-  obj->state = obj->state & 0x18 | 0x65;
-  obj->flags &= 0xcf;
+  obj->state = obj->state & 8 | D3OF_SCENESAVED | D3OF_RECLIP | 5;
+  obj->flags &= ~D3OF_LOD;
   obj->type = 1;
   obj->kind = 0;
   obj->mask = 0;
@@ -1986,7 +1988,7 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
       if (src->material->nsurf > 0)
         d3_AttachMesh(obj, 0, src->material->surf[0].mesh->name);
     }
-    obj->objectFlags &= 0x9f;
+    obj->objectFlags &= ~(D3OF_SHADOWFAKE | D3OF_MIRRORED);
     obj->state = obj->state & 0xfc | 4;
     d3_SetObjectPos(obj, &obj->pos);
     d3_SetObjectRot(obj, &obj->rotation);
@@ -2004,7 +2006,7 @@ void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
   if (obj && s && s->mesh->ntex >= 0) {
     if (f.b[0] >= 0xff && !(f.b[2] & 1)) {
       map = mem_Alloc(s->mesh->ntex * 8, "!d3:ChangeObjectTransparency()");
-      obj->objectFlags &= 0x7f;
+      obj->objectFlags &= ~D3OF_ALPHAALIAS;
       s->flags.i = 0;
       s->flags.f.b[2] &= 0xfe;
       s->flags.f.b[0] = 0xff;
@@ -2027,7 +2029,7 @@ void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
       return;
     }
     if (s->flags.f.b[0] == 0xff && !(s->flags.f.b[2] & 1)) {
-      obj->objectFlags |= 0x80;
+      obj->objectFlags |= D3OF_ALPHAALIAS;
       map = mem_Alloc(s->mesh->ntex << 3, "!d3:ChangeObjectTransparency()");
       n = 0;
       for (i = 0; i < s->ntris; i++) {
@@ -2104,7 +2106,7 @@ void d3_TransformSurf(D3OBJECT *obj) {
   if (info) {
     if (info != obj->info)
       obj->info = info;
-    d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0, &buf);
+    d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 0, &buf);
     d3_TransformVerts(obj, info, &buf); /* tl: no D3BGF Transform (include/d3.h); the TL's call here is open */
     obj->state |= 4;
   }

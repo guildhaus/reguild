@@ -25,6 +25,57 @@ struct D3OBJECT;
 struct D3OBJECT;
 
 typedef struct D3OBJECT D3OBJECT;
+#ifdef DCP_TARGET_tl
+typedef struct D3OBJBITS { /* tl: D3OBJECT's four flag bytes tl:0x214..0x217 (state, objectFlags, stateFlags,
+                              flags) as one run of bits (D3OBJECT.bits / flagBits / stateBits). The TL has no
+                              b4 / b5 (normals) of the exe's state, so every later bit sits two places lower
+                              and crosses into the byte before where the exe's byte had it: the exe's
+                              objectFlags 1 / 2 are the TL's state 0x40 / 0x80, stateFlags 1 / 2 its
+                              objectFlags 0x40 / 0x80, flags 1 / 2 its stateFlags 0x40 / 0x80. Evidence: the
+                              scene reader rd_object tl:0x43e890 stores b7 as state 0x20, reads the exe's b5
+                              and drops it, stores shadowCaster as objectFlags 1, transient as stateFlags 3,
+                              blocked / s5 / s6 as 4 / 8 / 0x10; d3_InitObject tl:0x432d80 (state & 8 | 0x95:
+                              top, dirty, reclip, sceneSaved set), d3_UpdateWorldMatrix tl:0x431350 (state 0x20,
+                              stateFlags 0x20 / 0x40), d3_MarkDirtyCB tl:0x431c60. That VC6 packs unsigned char
+                              bitfields this way (a 1-bit field fills the byte before it starts the next) suggests
+                              the original's one bitfield struct over the four bytes; ours gives every bit of the four bytes a
+                              member (the two-bit transient and lod one each), the unknown ones f4..f7; the
+                              mask-form sites use the D3OF_ names below. Declarations: 30 members, the tags and
+                              the union's three views net k = -2 against the exe's views; declscan (N dummies
+                              behind D3OBJECT) held everything byte at k = -2 / -1 only (notes/vc6-matching.md,
+                              "Declaration counts"); how the unknown flags bits are cut is the freedom used. */
+  unsigned char top : 1;          /* state 1 */
+  unsigned char linked : 1;       /* 2 */
+  unsigned char dirty : 1;        /* 4 */
+  unsigned char drawDirty : 1;    /* 8 */
+  unsigned char reclip : 1;       /* 0x10, the exe's state 0x40 */
+  unsigned char b7 : 1;           /* 0x20, the exe's state 0x80: no camera transform */
+  unsigned char savedPose : 1;    /* 0x40, the exe's objectFlags 1 */
+  unsigned char sceneSaved : 1;   /* 0x80, the exe's objectFlags 2 */
+  unsigned char shadowCaster : 1; /* objectFlags 1 (exe 4) */
+  unsigned char simpleShadow : 1; /* 2 (exe 8) */
+  unsigned char keepDir : 1;      /* 4 (exe 0x10) */
+  unsigned char shadowFake : 1;   /* 8 (exe 0x20) */
+  unsigned char mirrored : 1;     /* 0x10 (exe 0x40) */
+  unsigned char alphaAlias : 1;   /* 0x20 (exe 0x80) */
+  unsigned char s0 : 1;           /* 0x40, the exe's stateFlags 1 */
+  unsigned char vertexColors : 1; /* 0x80, the exe's stateFlags 2 */
+  unsigned char transient : 2;    /* stateFlags 3 (exe 0xc) */
+  unsigned char blocked : 1;      /* 4 (exe 0x10) */
+  unsigned char s5 : 1;           /* 8 (exe 0x20) */
+  unsigned char s6 : 1;           /* 0x10 (exe 0x40) */
+  unsigned char worldCurrent : 1; /* 0x20 (exe 0x80) */
+  unsigned char camCurrent : 1;   /* 0x40, the exe's flags 1 */
+  unsigned char shadowVisible : 1; /* 0x80, the exe's flags 2 */
+  unsigned char inQuad : 1;       /* flags 1 (exe 4) */
+  unsigned char f3 : 1;           /* 2 (exe 8) */
+  unsigned char lod : 2;          /* 0xc (exe 0x30) */
+  unsigned char f4 : 1;           /* 0x10 (exe 0x40), no reader known */
+  unsigned char f5 : 1;           /* 0x20 (exe 0x80), no reader known */
+  unsigned char f6 : 1;           /* 0x40, the two bits the shift frees, no reader known */
+  unsigned char f7 : 1;           /* 0x80 */
+} D3OBJBITS;
+#else
 typedef struct D3OBJBITS { /* D3OBJECT::state as bitfields (D3OBJECT.bits) */
   unsigned char top : 1;   /* starts a group in a top-level list */
   unsigned char linked : 1;
@@ -37,6 +88,7 @@ typedef struct D3OBJBITS { /* D3OBJECT::state as bitfields (D3OBJECT.bits) */
       : 1; /* 0x40, d3_DrawObjectCB clips the object anew and sets its info */
   unsigned char b7 : 1;
 } D3OBJBITS;
+#endif
 typedef struct
     D3LIGHTKEY { /* 0x38 bytes, one of the 7 day-time keys of a light (d3_SetLightKey blends two) */
   D3VECTOR pos;  /* 0x00, relative to the light's parent */
@@ -184,6 +236,20 @@ struct D3OBJECT {
       flagObj; /* 0x204, the flag put up at the object (cm.c: the escape flag at a fight's dummy) */
   D3SCENE *scene;        /* 0x208 */
   struct D3SOUND *sound; /* 0x20c, set by d3snd_Attach */
+#ifdef DCP_TARGET_tl
+  union { /* tl: 0x214, the four flag bytes and their bits as one run (D3OBJBITS); no mirBits (the TL has no
+             d3_MirDrawObject) */
+    struct {
+      unsigned char state;       /* tl:0x214 */
+      unsigned char objectFlags; /* tl:0x215 */
+      unsigned char stateFlags;  /* tl:0x216 */
+      unsigned char flags;       /* tl:0x217 */
+    };
+    struct D3OBJBITS bits;
+    struct D3OBJBITS flagBits;
+    struct D3OBJBITS stateBits;
+  };
+#else
   union {
     unsigned char
         state; /* 0x210, object state bits: 1 = starts an object group, 2 = linked, 4 = dirty,
@@ -236,6 +302,7 @@ struct D3OBJECT {
     } stateBits;
   };
   unsigned char flags; /* 0x213 */
+#endif
 #ifndef DCP_TARGET_tl
   int meshMode; /* 0x214, reasoned guess at the meaning: 0 from d3_InitObject, 3 for the
                    shadow_fake object (d3_Init), 4 once d3io_AttachStock adds a level-of-detail
@@ -251,6 +318,87 @@ struct D3OBJECT {
                (d3if_PickCB: p->mask && !(obj->mask & p->mask)); 1 for the sun rays,
                -1 / 0 from the loader */
 };
+
+/* D3OBJECT's flag bits by name for the sites that use masks on the four bytes (state, objectFlags, stateFlags,
+   flags): D3OF_x is the bit's mask in its byte. Six bits sit in another byte in the TL (D3OBJBITS above): for
+   them D3OF_x_B names the byte. D3OF_x_SH is a bit's shift in its byte where a site shifts it. Macros only: the
+   exe's and the server's sites compile as before. */
+#ifdef DCP_TARGET_tl
+#define D3OF_RECLIP 0x10        /* state */
+#define D3OF_NOCAMERA 0x20      /* state: no camera transform (bits.b7) */
+#define D3OF_SAVEDPOSE 0x40     /* state */
+#define D3OF_SAVEDPOSE_B state
+#define D3OF_SCENESAVED 0x80    /* state */
+#define D3OF_SCENESAVED_B state
+#define D3OF_SHADOWCASTER 1     /* objectFlags */
+#define D3OF_SHADOWCASTER_SH 0
+#define D3OF_SIMPLESHADOW 2     /* objectFlags */
+#define D3OF_SIMPLESHADOW_SH 1
+#define D3OF_KEEPDIR 4          /* objectFlags */
+#define D3OF_SHADOWFAKE 8       /* objectFlags */
+#define D3OF_MIRRORED 0x10      /* objectFlags */
+#define D3OF_ALPHAALIAS 0x20    /* objectFlags */
+#define D3OF_S0 0x40            /* objectFlags */
+#define D3OF_S0_B objectFlags
+#define D3OF_VERTEXCOLORS 0x80  /* objectFlags */
+#define D3OF_VERTEXCOLORS_B objectFlags
+#define D3OF_TRANSIENT 3        /* stateFlags, two bits */
+#define D3OF_TRANSIENT_SH 0
+#define D3OF_TRANSIENT1 1       /* stateFlags, transient's low bit */
+#define D3OF_TRANSIENT2 2       /* stateFlags, transient's high bit */
+#define D3OF_BLOCKED 4          /* stateFlags */
+#define D3OF_S5 8               /* stateFlags */
+#define D3OF_S6 0x10            /* stateFlags */
+#define D3OF_WORLDCURRENT 0x20  /* stateFlags */
+#define D3OF_CAMCURRENT 0x40    /* stateFlags */
+#define D3OF_CAMCURRENT_B stateFlags
+#define D3OF_SHADOWVISIBLE 0x80 /* stateFlags */
+#define D3OF_SHADOWVISIBLE_B stateFlags
+#define D3OF_SHADOWVISIBLE_SH 7
+#define D3OF_INQUAD 1           /* flags */
+#define D3OF_F3 2               /* flags */
+#define D3OF_LOD 0xc            /* flags, two bits */
+#define D3OF_LOD_SH 2
+#else
+#define D3OF_B4 0x10            /* state */
+#define D3OF_NORMALS 0x20       /* state: vertex normals (bits.b5) */
+#define D3OF_NORMALS_SH 5
+#define D3OF_RECLIP 0x40        /* state */
+#define D3OF_NOCAMERA 0x80      /* state: no camera transform (bits.b7) */
+#define D3OF_SAVEDPOSE 1        /* objectFlags */
+#define D3OF_SAVEDPOSE_B objectFlags
+#define D3OF_SCENESAVED 2       /* objectFlags */
+#define D3OF_SCENESAVED_B objectFlags
+#define D3OF_SHADOWCASTER 4     /* objectFlags */
+#define D3OF_SHADOWCASTER_SH 2
+#define D3OF_SIMPLESHADOW 8     /* objectFlags */
+#define D3OF_SIMPLESHADOW_SH 3
+#define D3OF_KEEPDIR 0x10       /* objectFlags */
+#define D3OF_SHADOWFAKE 0x20    /* objectFlags */
+#define D3OF_MIRRORED 0x40      /* objectFlags */
+#define D3OF_ALPHAALIAS 0x80    /* objectFlags */
+#define D3OF_S0 1               /* stateFlags */
+#define D3OF_S0_B stateFlags
+#define D3OF_VERTEXCOLORS 2     /* stateFlags */
+#define D3OF_VERTEXCOLORS_B stateFlags
+#define D3OF_TRANSIENT 0xc      /* stateFlags, two bits */
+#define D3OF_TRANSIENT_SH 2
+#define D3OF_TRANSIENT1 4       /* stateFlags, transient's low bit */
+#define D3OF_TRANSIENT2 8       /* stateFlags, transient's high bit */
+#define D3OF_BLOCKED 0x10       /* stateFlags */
+#define D3OF_S5 0x20            /* stateFlags */
+#define D3OF_S6 0x40            /* stateFlags */
+#define D3OF_WORLDCURRENT 0x80  /* stateFlags */
+#define D3OF_CAMCURRENT 1       /* flags */
+#define D3OF_CAMCURRENT_B flags
+#define D3OF_SHADOWVISIBLE 2    /* flags */
+#define D3OF_SHADOWVISIBLE_B flags
+#define D3OF_SHADOWVISIBLE_SH 1
+#define D3OF_INQUAD 4           /* flags */
+#define D3OF_F3 8               /* flags */
+#define D3OF_LOD 0x30           /* flags, two bits */
+#define D3OF_LOD_SH 4
+#endif
 
 typedef union D3CLIP { /* clip code of a point or a box */
   unsigned char raw; /* the code as a whole: cleared, and | / & of two codes */

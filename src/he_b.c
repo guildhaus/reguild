@@ -1428,11 +1428,11 @@ void he_ShowConstruction(AIJOB *ev) {
                      &list);
     for (i = 0; i < list.count; i++) {
       o = list.items[i];
-      if (o->kind != 5 || (o->flags & 4)) {
+      if (o->kind != 5 || (o->flags & D3OF_INQUAD)) {
         o->kind = 5;
-        if ((list.items[i]->flags & 4) && d3_QuadTree != 0)
+        if ((list.items[i]->flags & D3OF_INQUAD) && d3_QuadTree != 0)
           d3q_RemoveObject(list.items[i], d3_QuadTree);
-        list.items[i]->flags &= ~4;
+        list.items[i]->flags &= ~D3OF_INQUAD;
       }
     }
     d3if_ShowTree(obj, 0);
@@ -1443,11 +1443,11 @@ void he_ShowConstruction(AIJOB *ev) {
                      &list);
     for (i = 0; i < list.count; i++) {
       o = list.items[i];
-      if (o->kind != 5 || (o->flags & 4)) {
-        if ((o->flags & 4) && d3_QuadTree != 0)
+      if (o->kind != 5 || (o->flags & D3OF_INQUAD)) {
+        if ((o->flags & D3OF_INQUAD) && d3_QuadTree != 0)
           d3q_RemoveObject(o, d3_QuadTree);
         list.items[i]->kind = 5;
-        list.items[i]->flags &= ~4;
+        list.items[i]->flags &= ~D3OF_INQUAD;
       }
       n = 0;
       list.items[i]->mask = 0;
@@ -1607,7 +1607,8 @@ D3OBJECT *he_CreateConstruction(D3VECTOR *rot, D3VECTOR *pos,
   }
   d3_SetObjectPos(obj, pos);
   d3_SetObjectRot(obj, rot);
-  obj->objectFlags = obj->objectFlags & ~4 | 2;
+  obj->flagBits.shadowCaster = 0;
+  obj->flagBits.sceneSaved = 1;
   sprintf(obj->name, "he_%i", ev->id);
   obj = d3_LoadGroup(model, 0, 0);
   if (obj == 0) {
@@ -1932,7 +1933,7 @@ void he_RunConstruction(AIJOB *e) {
       }
       if (scene != 0) {
         d3t_InflateObjectTree(bld->object);
-        bld->object->flags |= 4;
+        bld->object->flags |= D3OF_INQUAD;
       }
       he_ShowConstruction(e);
       if (bld->object != 0) {

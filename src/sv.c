@@ -2091,9 +2091,9 @@ char sv_SetSkyLightColors(D3OBJECT *o, void *ctx) {
   int i;
 
   if (sv_WinterWx_idx == 0)
-    t = (o->objectFlags & 0x10) ? sv_SkyKeysAlt : sv_SkyKeys;
+    t = (o->objectFlags & D3OF_KEEPDIR) ? sv_SkyKeysAlt : sv_SkyKeys;
   else
-    t = (o->objectFlags & 0x10) ? sv_SkyKeysWinterAlt : sv_SkyKeysWinter;
+    t = (o->objectFlags & D3OF_KEEPDIR) ? sv_SkyKeysWinterAlt : sv_SkyKeysWinter;
   for (i = 0; i < 6; i++) {
     o->light->keys[i].color.x = t[i].rgb[0];
     o->light->keys[i].color.y = t[i].rgb[1];
@@ -3257,8 +3257,8 @@ char sv_CreateBannerCB(D3OBJECT *part, AIBLD *b) {
       o->kind = 4;
     }
     d3t_PlayAnim(o, "sonstiges\\sp_WIMPEL.baf", 1);
-    o->stateFlags = (o->stateFlags & 0xf7) | 0x44;
-    o->objectFlags &= 0xfd;
+    o->stateFlags = (o->stateFlags & ~D3OF_TRANSIENT2) | D3OF_S6 | D3OF_TRANSIENT1;
+    o->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
   }
   return 1;
 }
@@ -4514,7 +4514,7 @@ void sv_HandleObjects(void) {
       if (strcmp(ai_PickedObject->name, "tp_TUER") == 0 ||
           (cls != 0 && cls->type == 6) || sv_HoverContact != 0)
         door = 1;
-      if ((ai_PickedObject->objectFlags & 1) != 0 && door == 0) {
+      if ((ai_PickedObject->D3OF_SAVEDPOSE_B & D3OF_SAVEDPOSE) != 0 && door == 0) {
         d3t_PlaceAtObject(ai_PickedObject, ai_CameraStep);
         sv_FocusObject = ai_PickedObject;
         if (ai_PickedObject != 0 && ai_PickedObject->events != 0 &&
@@ -6441,7 +6441,9 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   } else {
     bk->hidden = 0;
   }
-  bk->obj->state &= ~0x20;
+#ifndef DCP_TARGET_tl /* the TL has no normals bit (include/d3.h D3OBJBITS); sv_OpenBook tl:0x51d530 differs here */
+  bk->obj->state &= ~D3OF_NORMALS;
+#endif
   d3_RelightObject(bk->obj);
   bk->npages = n;
   bk->page = 0;

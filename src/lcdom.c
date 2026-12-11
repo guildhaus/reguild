@@ -7081,9 +7081,9 @@ void ob_HandleBepflanzung(AIBLD *bld) {
         tf.all = 0;
         tf.b[2] = 1;
         tf.b[0] = 0xdc;
-        model->stateFlags &= ~2;
+        model->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
         d3_SetAlpha(model, &tf);
-        model->stateFlags |= 2;
+        model->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
       }
       last = sel;
     }

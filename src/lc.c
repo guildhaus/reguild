@@ -2144,7 +2144,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       flags[i] = d3_LoadGroup(flagPath, 0, 0);
       d3t_InflateObjectTree(flags[i]);
       d3_SetObjectPos(flags[i], &pos.v);
-      flags[i]->objectFlags &= ~2;
+      flags[i]->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
       tf.all = 0;
       tf.b[2] = 1;
       tf.b[0] = 0x80;
@@ -2194,7 +2194,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
           } while (i < count);
           return 0;
         }
-        model->objectFlags &= ~2;
+        model->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
         d3_SetObjectPos(model, &pos.v);
         d3t_DropObject(model, 1, 0);
         cur = ai_FindNearestObject((float *)&pos, sites);
@@ -2271,19 +2271,19 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       if (model != 0 && f < 90.0f) {
         D3TEXFLAGS tf; /* the model half transparent, once per model */
 
-        model->stateFlags &= ~2;
+        model->D3OF_VERTEXCOLORS_B &= ~D3OF_VERTEXCOLORS;
         tf.all = 0;
         tf.b[2] = 1;
         tf.b[0] = 0xdd;
         d3_SetObjectAlpha(model, model->info, tf);
         if (ok) {
-          model->stateFlags |= 2;
+          model->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
           if (color != 1) {
             d3t_SetTreeColor(model, 0x40, 0xc0, 0x40);
             color = 1;
           }
         } else {
-          model->stateFlags |= 2;
+          model->D3OF_VERTEXCOLORS_B |= D3OF_VERTEXCOLORS;
           if (color != 2) {
             d3t_SetTreeColor(model, 0xc0, 0x40, 0x40);
             color = 2;
@@ -7134,8 +7134,8 @@ D3OBJECT *ai_CreateCityPoint(char *city) {
   obj = d3_CreateObject(0, &v.v, &d3_Origin.v, "sp_STADTPUNKT_K");
   obj->kind = 4;
   obj->mask = 1;
-  obj->objectFlags |= 4;
-  obj->stateFlags = (obj->stateFlags & 0xf7) | 4;
+  obj->objectFlags |= D3OF_SHADOWCASTER;
+  obj->stateFlags = (obj->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
   d3_RelightObject(obj);
   d3t_PlayAnim(obj, "sonstiges\\STADTPUNKT_ANM_K.baf", 1);
   return obj;

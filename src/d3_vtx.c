@@ -36,7 +36,7 @@ void d3_EnvMapCoords(D3OBJECT *obj, D3SURF *part) {
         break;
     }
     if (i < n) {
-      d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
+      d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 1, &m);
       slot = d3anim_GetMainSlot(part);
       if (slot && (fr = &slot->data->frames[slot->frame]) != 0) {
         v = part->keys;
@@ -166,7 +166,7 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
     float w;
 
     if (ctl->active) {
-      if (obj->objectFlags & 0x20) {
+      if (obj->objectFlags & D3OF_SHADOWFAKE) {
         for (t = info->keys; t < info->keys + info->nkeys; t++) {
           w = (t->src->x + t->x) * m->_14 + (t->src->y + t->y) * m->_24 +
               (t->src->z + t->z) * m->_34 + m->_44;
@@ -197,7 +197,7 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
           t->y /= w;
         }
       }
-    } else if (obj->objectFlags & 0x20) {
+    } else if (obj->objectFlags & D3OF_SHADOWFAKE) {
       for (t = info->keys; t < info->keys + info->nkeys; t++) {
         w = t->src->x * m->_14 + t->src->y * m->_24 + t->src->z * m->_34 + m->_44;
         t->x = t->src->x * m->_11 + t->src->y * m->_21 + t->src->z * m->_31 + m->_41;
@@ -290,7 +290,7 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
       }
     }
     i = 0;
-    if (obj->objectFlags & 0x20) {
+    if (obj->objectFlags & D3OF_SHADOWFAKE) {
       v = info->keys;
       if (0 < info->nkeys) {
         do {
@@ -333,7 +333,7 @@ void d3_TransformVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
   } else {
     v = info->keys;
     i = 0;
-    if (obj->objectFlags & 0x20) {
+    if (obj->objectFlags & D3OF_SHADOWFAKE) {
       if (0 < info->nkeys) {
         do {
           sp = v->src;
@@ -373,7 +373,7 @@ void d3_TransformNormals(D3OBJECT *obj, D3SURF *info) {
   D3BGFVERT *n;
   int i;
 
-  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 0, &m);
+  d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 0, &m);
   v = info->keys;
   for (i = 0; i < info->nkeys; i++, v++) {
     n = v->src;
@@ -397,7 +397,7 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
 #endif
     return;
   }
-  d3_WorldMatrix(obj, (obj->state & 0x80) ? 0 : d3_pCamera, 1, &m);
+  d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 1, &m);
   v = info->keys;
   for (i = 0; i < info->nkeys; i++, v++) {
     x = (f->normals[i * 3] - 128.0f) * 0.007843138f;
