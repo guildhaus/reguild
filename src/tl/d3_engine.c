@@ -23,6 +23,8 @@
 /* d3_fl.c defines these with char / unsigned int parameters; the 0x43c4e0 caller pushes ints. */
 #define d3fl_SetMips d3fl_SetMips
 #define d3fl_SetDetail d3fl_SetDetail
+/* d3_engine.h and d3_fl.h declare the exe's d3fl_Init (4 parameters); the TL's: below */
+#define d3fl_Init d3fl_Init_exe
 /* d3.h declares d3_ForEachObject as void; it returns a char. */
 #define d3_ForEachObject d3_ForEachObject_void
 /* and d3_UpdateObject's second parameter as int; it is a byte. */
@@ -54,6 +56,7 @@ extern unsigned char
 #include "data_views.h"
 #include "d3_d3d.h"
 #include "d3_fl.h"
+#undef d3fl_Init
 #include "d3_int_io.h"
 #include "d3_interface.h"
 #include "d3_io_a.h"
@@ -106,7 +109,8 @@ void d3_LightCollect(D3OBJECT *camera, unsigned char types); /* tl:0x446890, d3_
 void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRIX *dirm); /* tl:0x446a70 */
 extern D3OBJECT *d3l_Visible;                     /* tl:0x661a0c, d3_light */
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius); /* tl:0x42fe50, d3_anim */
-void d3fl_Prepare(struct D3FLMAP *map);           /* tl:0x439a10, d3_fl */
+void d3fl_Init(char mips, char shift);           /* tl:0x434990, d3_fl */
+int d3fl_Prepare(struct D3FLMAP *map);            /* tl:0x439a10, d3_fl */
 void d3fl_DrawTiles(struct D3FLMAP *map);         /* tl:0x439dc0, d3_fl */
 void d3fl_DrawWaters(struct D3FLMAP *map, char water); /* tl:0x439930, d3_fl */
 void d3s_UpdateShadows(void);                     /* tl:0x44c610, d3s */
@@ -1207,7 +1211,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
       d3_MipSkip = d3engine_CfgInfo.texShift;
     }
   }
-  d3fl_Init(0x400, 0x40 >> d3engine_CfgInfo.flShift, d3engine_CfgInfo.flArg, d3engine_CfgInfo.flFlag);
+  d3fl_Init(d3engine_CfgInfo.flArg, d3engine_CfgInfo.flFlag);
   /* the TL's shadows (src/tl/d3s.c): 0x100 cache entries, the texture format with alpha (tl:0x4322c8); no
      shadow object follows (tl:0x4322df) */
   d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x100, 0x20, 0, 1, 0x20);

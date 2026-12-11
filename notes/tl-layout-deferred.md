@@ -48,7 +48,6 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | item | TL address | fell in | what differs |
 |---|---|---|---|
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
-| ai_CalcAngriff | 0x46fc10 | the TL's D3FLTILE (include/d3_fl.h: wregions, lodLevel, lod at their TL places, net k = +4) | 5 bytes from +0x89: `mov [esp + 0x2c], edi` after `mov esi, ai_Grid+2` in the image; declscan before D3FLREGION: k = 0 / +1 / +3 keep both fallen, +2 adds ai_CalcMeisterWache |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_CalcMeisterRaeuber | 0x471370 | the TL's D3MESHSUB (include/d3.h: the shadow slot's colour, vertex and index buffer; two new struct tags, net k = +2) | 5 bytes from +0x29b: `mov [esp + 0x28], edi` after `mov esi, ai_Grid+2` in the image |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
@@ -72,6 +71,9 @@ function (0x41a670) as the empty group's survivor: d3t_InflateObjectTree, main_I
 d3_DeflateScene, d3_InflateScene and d3_Shutdown (its call of d3fl_Exit at +0x1dc, row below) fell; _tr_init and
 ai_TutorialInitChapter2 are byte again (the latter's row removed). ai_CalcMeisterRaeuber and ai_ChangeProfessionWindow
 fell with the D3MESHSUB change (rows above).
+With the TL's d3_fl (src/tl/d3_fl.c, the TL's D3FLTILE / D3FLMAP in include/d3_fl.h) ai_CalcAngriff is byte again
+(its row removed), ai_DecideLeisureAction and he_ReleaseEvents are byte again (ICF, their rows stay); _tr_init fell
+again (its row).
 
 ## Callers not reconstructed yet
 
@@ -80,10 +82,10 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
-| d3fl_UpdateWater | 0x439030 | d3fl_DrawWaters tl:0x439930 |
 | par_FreeBuffers / par_CreateBuffers | 0x447bf0 / 0x447c10 | the TL's device reset tl:0x434120 (d3_engine), called by main_WindowProc tl:0x51fc10 (a draft whose TL form is not written: it calls neither) |
 | d3s_ReleaseTargets / d3s_FreeAll | 0x44c3d0 / 0x44c420 | the same device reset (tl:0x4341db / 0x434185); written in src/tl/d3s.c, dropped by /OPT:REF |
 
 ai_MsgPayPct1to3Type0c fell again with the TL's d3_par (its ICF row: ours reaches f3init.c's empty function).
 With the TL's d3s d3s_CacheBind, d3s_CacheTexture, tex_Create's callee ts_CreateSurface and d3d_BuildMipmaps are placed
 (byte); their rows are removed.
+With the TL's d3_fl d3fl_UpdateWater is placed (byte); its row is removed.

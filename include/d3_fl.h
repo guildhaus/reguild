@@ -68,6 +68,7 @@ typedef struct
   char pad11[0x3];
 } D3FLWREG;
 
+#ifndef DCP_TARGET_tl
 typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   D3VECTOR4 center;       /* 0x00, of the world bounding box */
   int npoints; /* 0x10, points of this tile used by d3fl_Draw (nwpoints: water) */
@@ -79,11 +80,7 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   D3FLPOLY *polys;    /* 0x28 */
   D3FLPOLY *wpolys;   /* 0x2c */
   void *split;        /* 0x30 */
-#ifndef DCP_TARGET_tl
   D3FLWREG *wregions; /* 0x34 */
-#else
-  void *unk34; /* tl: wregions is at tl:0x1b8 */
-#endif
   unsigned int nsplit; /* 0x38, D3FLSPLIT records in split (the extra edge vertices, d3fl_Draw) */
   struct D3FLTRIUV *bp; /* 0x3c, the uv triples of the split triangles */
   int nbpUsed; /* 0x40, uv triples of bp in use (the split triangles, d3fl_Draw) */
@@ -97,13 +94,9 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
   unsigned char
       hmin; /* 0x5c, height range of the tile (d3sm_Build's bounding box) */
   unsigned char hmax; /* 0x5d */
-#ifndef DCP_TARGET_tl
   unsigned char
       lodLevel; /* 0x5e, detail level chosen this frame (0: culled; d3fl_UpdateTiles) */
   signed char lod;     /* 0x5f, level the current mesh was built at */
-#else
-  char unk5e[2]; /* tl: lodLevel / lod are at tl:0x1ee / 0x1ef */
-#endif
   signed char water;   /* 0x60 */
   signed char nextLod; /* 0x61, level to switch to once lodDelay runs out */
   union {
@@ -112,20 +105,65 @@ typedef struct D3FLTILE { /* 0x64 bytes, 8 x 8 of them in D3FLMAP */
     clipCode; /* 0x62, the same byte as the D3CLIP code d3_ClipMesh takes (d3_engine.h) */
   };
   char pad63;
-#ifdef DCP_TARGET_tl
-  /* tl: the TL's tile is 0x1f4 bytes (the TL's d3_fl loops step by 0x1f4; regions tl:0x7da0 = 0xa0 + 64 * 0x1f4)
-     and its own: d3fl_FreeTiles tl:0x4346a0 releases two COM objects in each of 8 records of 0x34 bytes from
-     tile+0x14 and one at tile+0x1a4 (flag byte tile+0x1bc). Ours: the exe's fields above stay as the placeholder
-     the exe's d3_fl code compiles against, padded to the TL's size, but for wregions, lodLevel and lod, which the
-     TL's code reads at their places below; the rest of the TL's tile layout is open. */
-  unsigned char tlrest[0x1b8 - 0x64];
-  D3FLWREG *wregions; /* tl:0x1b8 (map_Region tl:0x43a8ce reads map + 0x258 = tiles tl:0xa0 + 0x1b8) */
-  unsigned char tl1bc[0x1ee - 0x1bc];
-  unsigned char lodLevel; /* tl:0x1ee (map_Pick tl:0x43a199 reads map + 0x28e) */
-  signed char lod;        /* tl:0x1ef (d3fl_Invalidate tl:0x434bf8 sets map + 0x28f of each tile to -1) */
-  char tl1f0[4];
-#endif
 } D3FLTILE;
+#else
+/* tl: the TL's tile (0x1f4 bytes; the TL's d3_fl loops step by 0x1f4, regions tl:0x7da0 = 0xa0 + 64 * 0x1f4) draws
+   its ground as D3DX meshes, one pair per tile type (src/tl/d3_fl.c, d3fl_BuildLayers), and its water from a vertex
+   and an index buffer of its own (d3fl_PrepareWater, d3fl_DrawWater). Names are ours. */
+typedef struct D3FLLAYER { /* 0x34 bytes, the meshes of one tile type in a tile */
+  DWORD *blendAttr;  /* 0x00, "d3fl:BlendAttributes": a blend triangle's subset (1: drawn once more, added) */
+  DWORD *uniqueVerts; /* 0x04, "d3fl:UniqueVertexIndices": per vertex its map index, alpha in the top byte */
+  DWORD *blendVerts;  /* 0x08, "d3fl:BlendVertexIndices" */
+  WORD *uniqueIdx;    /* 0x0c, "d3fl:UniqueIndices": the cells of this type alone */
+  WORD *blendIdx;     /* 0x10, "d3fl:BlendIndices": the cells this type shares with others */
+  struct ID3DXMesh *unique; /* 0x14, drawn opaque (d3fl_DrawTiles) */
+  struct ID3DXMesh *blend;  /* 0x18, drawn blended by the vertices' alpha */
+  int mode;           /* 0x1c, 1: the tile's base layer (its blend cells drawn opaque), 2: blended */
+  unsigned int nUniqueVerts; /* 0x20 */
+  unsigned int nBlendVerts;  /* 0x24 */
+  unsigned int blendAdd;     /* 0x28, 1: blendAttr marks triangles of subset 1 (drawn added) */
+  unsigned int nUniqueFaces; /* 0x2c */
+  unsigned int nBlendFaces;  /* 0x30 */
+} D3FLLAYER;
+
+typedef struct D3FLTREG { /* 0x14 bytes, the water triangles of one region in a tile's index buffer */
+  int vmin;   /* lowest vertex index */
+  int nverts; /* vertex index range */
+  int start;  /* first index */
+  int nprims;
+  struct D3FLREGION *region;
+} D3FLTREG;
+
+typedef struct D3FLTILE {
+  D3FLLAYER layers[8];                /* 0x000, by tile type */
+  struct IDirect3DIndexBuffer8 *wib;  /* 0x1a0, the water triangles */
+  struct IDirect3DVertexBuffer8 *wvb; /* 0x1a4, the water points (dynamic, filled by d3fl_DrawWater) */
+  int nwtregs;        /* 0x1a8 */
+  int nwpoints;       /* 0x1ac */
+  int nwpolys;        /* 0x1b0 */
+  D3FLTREG *wtregs;   /* 0x1b4, "d3fl:TileRegions" */
+  D3FLWREG *wregions; /* 0x1b8 (map_Region tl:0x43a8ce reads map + 0x258) */
+  signed char water;  /* 0x1bc */
+  char pad1bd[0x3];
+  D3VECTOR4 center;   /* 0x1c0 */
+  int npoints;        /* 0x1d0 */
+  int npolys;         /* 0x1d4 */
+  float lodDistBias;  /* 0x1d8 */
+  float centerDist;   /* 0x1dc */
+  float zmin, zmax;   /* 0x1e0 */
+  int lodDelay;       /* 0x1e8 */
+  unsigned char hmin; /* 0x1ec */
+  unsigned char hmax; /* 0x1ed */
+  unsigned char lodLevel; /* 0x1ee (map_Pick tl:0x43a199 reads map + 0x28e) */
+  signed char lod;        /* 0x1ef (d3fl_Invalidate tl:0x434bf8 sets map + 0x28f of each tile to -1) */
+  signed char nextLod;    /* 0x1f0 */
+  union {
+    unsigned char clip; /* 0x1f1 */
+    D3CLIP clipCode;
+  };
+  char pad1f2[0x2];
+} D3FLTILE;
+#endif
 
 typedef struct D3FLREGION { /* 0x158 bytes, a water region */
   struct TSTEXTURE *tex;
@@ -168,14 +206,14 @@ typedef struct D3FLMAP {
   unsigned char *types;  /* 0x14, tile type per map point */
   unsigned char *water;  /* 0x18 */
   unsigned char *light;  /* 0x1c */
-  void *lightofs;        /* 0x20, "d3_fl:LightOffset", 4 bytes per map point */
+  void *lightofs;        /* 0x20, "d3_fl:LightOffset", 4 bytes per map point (tl: "d3fl:TexUVs", the texture
+                            coordinates, 8 bytes per map point) */
   unsigned char *divide[3]; /* 0x24 */
 #ifndef DCP_TARGET_tl
   D3FLSRC src[3];           /* 0x30 */
 #else
-  D3FLSRC src[1]; /* tl:0x30, room for one level only: every later field is 0x40 bytes nearer in the TL (orgx
-                     tl:0x50, scale tl:0x60, hscale tl:0x84 in the TL's rd / d3_tools / d3_fl code); what the TL keeps
-                     in these 0x20 bytes is open (ours: one level of the exe's sources) */
+  struct TSTEXTURE *tex[8]; /* tl:0x30, the tile types' textures (d3fl_LoadTexture, d3fl_DrawTiles); every later
+                               field is 0x40 bytes nearer in the TL (orgx tl:0x50, scale tl:0x60, hscale tl:0x84) */
 #endif
   /* 0x90..0xcc: the map transform, three axis vectors + origin (D3MATRIX rows; LoadMap writes the fields
      one by one): xAxis = map x in world space, zAxis = map y, yAxis = height */
@@ -208,8 +246,8 @@ typedef struct D3FLMAP {
   float lodDist2; /* 0x1c64, 20: distance above which a tile gets level 2 */
   float lodDist4; /* 0x1c68, 40: distance above which a tile gets level 4 */
 #ifdef DCP_TARGET_tl
-  float unk802c[2]; /* tl:0x802c / 0x8030, set to 0.05 / 0.25 by tl:0x4351d1, read by the TL's d3_fl draw code
-                       (tl:0x435a0d ..); their meaning is open (one gap here) */
+  float jitter;  /* tl:0x802c, 0.05 (d3fl_MakeDivide): the texture coordinates' random offset inside a tile */
+  float uvScale; /* tl:0x8030, 0.25: texture coordinates per map point */
 #endif
   unsigned char
       watertype; /* 0x1c6c (tl: 0x8034), tile type of water ("WASSER"), 0xff = none */

@@ -754,13 +754,19 @@ void d3_RelightObjectFrame(void *obj, void *frame) { d8_StubCalls = 63; }
 char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
 void d3_SetVertexColors(void *obj, void *s, char on, DWORD fl) { d8_StubCalls = 65; }
 
-/* STUB, in the image but not reconstructed yet: TL-only functions of d3_anim, d3_fl and d3s that the TL's
-   d3_Render (src/tl/d3_engine.c) and d3_MirDrawObject (src/tl/d3_mir.c) call; addrs/tl.txt names them at their
-   places, so the callers' calls compare by name */
+/* STUB, not in the image: the exe's floor texture cache (d3_fl.c; the TL draws the ground as meshes, src/tl/d3_fl.c)
+   that the exe's sources of d3_engine, d3_interface and the game units still name until the TL's versions of their
+   callers are reconstructed (init_SetDetailLevel tl:0x501850 calls d3fl_SetShift only) */
+unsigned int d3fl_DetailScale = 0;
+unsigned char d3fl_DetailSizeShift = 0;
+void d3fl_SetDetail(unsigned int n) { d8_StubCalls = 67; }
+void d3fl_Flush(void) { d8_StubCalls = 68; }
+int d3fl_Prerender(void *map) { return d8_StubCalls = 69; }
+
+/* STUB, in the image but not reconstructed yet: the TL-only d3anim_GetMesh that the TL's d3_Render
+   (src/tl/d3_engine.c) and d3_MirDrawObject (src/tl/d3_mir.c) call; addrs/tl.txt names it at its place, so the
+   callers' calls compare by name */
 void *d3anim_GetMesh(void *s, float *radius) { return (void *)(d8_StubCalls = 66); } /* tl:0x42fe50 */
-void d3fl_Prepare(void *map) { d8_StubCalls = 67; }                                 /* tl:0x439a10 */
-void d3fl_DrawTiles(void *map) { d8_StubCalls = 68; }                               /* tl:0x439dc0 */
-void d3fl_DrawWaters(void *map, char water) { d8_StubCalls = 69; }                  /* tl:0x439930 */
 
 
 
