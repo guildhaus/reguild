@@ -631,7 +631,9 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
   int n, lod;
 
   if (m && m->nsurf > 0) {
-    if (!(obj->flags & D3OF_LOD) && d3_pCamera) {
+    if (m->nsurf == 1) /* tl:0x431557: one surf needs no distance */
+      s = &m->surf[0];
+    else if (!(obj->flags & D3OF_LOD) && d3_pCamera) {
       d.x = obj->pos.x;
       d.y = obj->pos.y;
       d.z = obj->pos.z;
@@ -652,7 +654,7 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
     }
     if (!s->nkeys || !s->ntris)
       s = 0;
-    else if (s != obj->info || d3_LightsChanged)
+    else if (s != obj->info) /* tl: no lights-changed flag */
       obj->state |= D3OF_RECLIP;
   }
   return s;
