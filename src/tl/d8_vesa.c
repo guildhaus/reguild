@@ -824,23 +824,6 @@ int d2_ShpDataOfs = 0;
 
 
 
-/* STUB, not in the image: LINK's /OPT:ICF keeps, of a set of equal COMDATs, the one its qsort over all code
-   COMDATs (by size, relocation count) puts first, so the whole set of COMDATs decides it. The image's survivor of
-   the empty functions is d3_tools' d3t_InflateObjectTree tl:0x413700 (main_Init +0xf and gm_ReleaseCharacter +0x31
-   reach it). This function and d8_StubPad1.. (their keys found by a search over LINK's sort: tools/icf/icfs.c on
-   the array of a /VERBOSE link, LINK's duplicate COMDATs dropped first) restore it; any change of the TL's code
-   COMDATs can move a survivor again, so the keys are refitted with such changes. They go with the stubs. */
-void d8_StubPad0(void) { d8_StubCalls = (int)&d8_StubCalls + 100; }
-/* STUB, not in the image: more /OPT:ICF keys (raw size, relocations) after d8_StubPad0, found by a search over
-   LINK's sort (tools/icf/icfs.c on the link's array) so that the image's survivors come first: the empty functions'
-   d3t_InflateObjectTree (tl:0x413700), the `return 0` and `return 1` groups (ai_LawSelectionEntry +0x2d,
-   ai_DecideLeisureAction +0x2ef). Each body: R stores (10 bytes, one DIR32 each) and nop fill to its size. They
-   go with the stubs once the TL's own empty functions (ch tl:0x402da0, usegood tl:0x5be140) are sources. */
-void d8_StubPad1(void) { __asm mov dword ptr d8_StubCalls, 216 __asm mov dword ptr d8_StubCalls, 217 __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop }
-void d8_StubPad2(void) { __asm mov dword ptr d8_StubCalls, 232 __asm nop __asm nop __asm nop __asm nop __asm nop }
-void d8_StubPad3(void) { __asm mov dword ptr d8_StubCalls, 248 __asm mov dword ptr d8_StubCalls, 249 __asm mov dword ptr d8_StubCalls, 250 __asm mov dword ptr d8_StubCalls, 251 __asm mov dword ptr d8_StubCalls, 252 __asm mov dword ptr d8_StubCalls, 253 __asm mov dword ptr d8_StubCalls, 254 __asm mov dword ptr d8_StubCalls, 255 __asm mov dword ptr d8_StubCalls, 256 __asm mov dword ptr d8_StubCalls, 257 __asm mov dword ptr d8_StubCalls, 258 __asm mov dword ptr d8_StubCalls, 259 __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop __asm nop }
-void d8_StubPad4(void) { __asm mov dword ptr d8_StubCalls, 264 __asm nop __asm nop __asm nop __asm nop __asm nop }
-/* end of the ICF keys */
 
 /* STUB, not in the image: keeps the D3DX8 functions the TL's other units call (each found at its call in the
    image) in the link until their sources do, so that LINK loads the D3DX8 and CRT members the TL holds
@@ -878,4 +861,4 @@ void *d8_LibraryRefs[] = {D8_REFS(D8_PTR) 0};
 void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void *)d8_CreateDevice,
                          (void *)dd_Exit, (void *)dd_BeginLines, (void *)dd_Line, (void *)dd_EndLines,
                          (void *)d8_InvalidateObjects, (void *)d8_Reset, (void *)d8_SetGamma,
-                         (void *)d8_TestCooperativeLevel, (void *)dd_Flip, (void *)d8_StubPad0, 0};
+                         (void *)d8_TestCooperativeLevel, (void *)dd_Flip, 0};

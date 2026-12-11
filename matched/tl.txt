@@ -196,7 +196,6 @@
 0x004121f0 d3t_GetQuadRange
 0x004122c0 d3t_GetMeanHeight
 0x00413240 d3t_SetTreeColor
-0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -1077,7 +1076,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -2149,7 +2147,6 @@
 0x004f1380 gm_AllocRaum
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1700 gm_PermissionBits
-0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2403,7 +2400,6 @@
 0x0051faf0 main_Exit
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
-0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x005223e0 main_GiveStartBuildings
 0x00522890 main_PlaceFamilyModel
@@ -2968,7 +2964,6 @@
 0x005b1140 ai_PassesPartnerFilter
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
-0x005b1e70 ai_LawSelectionEntry
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest
 0x005b42a0 ai_CourtshipRounds
