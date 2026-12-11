@@ -499,17 +499,17 @@ void d3_RelightObjectFrame(
 
 /* tl:0x42ba40, the per-object animation step (d3_ForEachObject callback, ctx = d3_Time, | 0x80000000 in the
    second pass): steps the three vertex animation slots of every active control of the mesh material, then
-   the object's path animation (hermite through the keys). */
+   the object's path animation (hermite through the keys). The TL's has no relighting at the end (the exe's
+   d3_RelightObjectFrame of the shown frame when a slot or the path ran past the light time). */
 char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
   unsigned int now = (unsigned int)ctx & 0x7fffffff;
   char second = ((unsigned int)ctx >> 31) & 1;
   unsigned int dt = now - obj->animTime;
   D3ANIMSLOT *s;
   D3ANIMDATA *data;
-  D3ANIMFRAME *shown;
   D3PATH *P;
   int i, j, n, last, limit, nframes, nk, half, endFrame;
-  char done, over, over2, released;
+  char done, released;
   float acc, t, u;
   D3VECTOR4 v;
   unsigned char f1;
@@ -517,18 +517,14 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
   obj->animTime = now;
   if (dt == 0)
     return 1;
-  over = 0;
-  over2 = 0;
-  shown = 0;
   if (obj->material) {
     if (!second && obj->info && !(obj->material->flags & 0x40) &&
         obj->type == 4)
       tex_Animate(obj, now);
     for (i = 0; i < obj->material->nsurf; i++) {
       /* @original: the test written twice is ours, not the original's text (one test is emitted). The
-         second copy adds one value number before s->data's, so that temporary's id & 3 sorts the sum in
-         `shown = &s->data->frames[s->frame]` data first and the frame index can reuse esi (mov esi,[esi])
-         as in the original. No plain spelling with that effect was found. */
+         second copy adds one value number before s->data's (in the exe it sorts the sum in
+         `shown = &s->data->frames[s->frame]`; the TL keeps the copy, the function is byte with it). */
       if (!obj->material->surf[i].active && !obj->material->surf[i].active)
         continue;
       for (j = 0; j < 3; j++) {
@@ -536,8 +532,6 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         data = s->data;
         /* @original: the play bit tested as an unsigned "> 0" (jbe, not je) */
         if (data && (s->flags.b[8] & 2u) > 0) {
-          if (now - obj->lightTime > (unsigned int)s->timeout)
-            over = 1;
           last = data->first;
           if (s->flags.b[1] & 0x10) {
             limit = data->nframes - 1;
@@ -725,8 +719,6 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
             } else
               s->flags.b[1] |= 0x20;
           }
-          if (over && !released)
-            shown = &s->data->frames[s->frame];
         }
       }
     }
@@ -860,8 +852,6 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
       P->keys[P->nkeys - 2].rotout.y = 0;
       P->keys[P->nkeys - 2].rotout.z = 0;
     }
-    if (now - obj->lightTime > (unsigned int)P->maxStep)
-      over2 = 1;
     acc = ((P->flags.b[8] >> 1) & 1) * P->fadeEnd * dt + P->frameTime;
     P->frameTime = acc;
     if (P->flags.b[1] & 2)
@@ -976,20 +966,6 @@ char d3anim_StepObject(D3OBJECT *obj, void *ctx) {
         break;
     }
   }
-  if (over2 || over) {
-    if (!second && obj->type == 4 && obj->material && obj->info &&
-        !(obj->material->flags & 0x40)) {
-      D3ANIMFRAME *f = shown;
-
-      if (f) {
-        D3ANIMSLOT *main = d3anim_GetMainSlot(obj->info);
-
-        if (main)
-          f = &main->data->frames[main->frame];
-      }
-      d3_RelightObjectFrame(obj, f);
-    }
-  }
   return 1;
 }
 /* tl:0x42cd40, frees the object's path animation (its keys, then the D3PATH) and clears obj->path */
@@ -1077,7 +1053,8 @@ void d3path_Init(D3PATH *p) {
     }
   }
 }
-/* tl:0x42cfa0, gives the object a path animation through nkeys keys (copied; times in frames). */
+/* tl:0x42cfa0, gives the object a path animation through nkeys keys (copied; times in frames). The TL's does not
+   test the saved type0 (d3if_Show). */
 
 D3PATH *d3anim_CreatePath(D3OBJECT *obj, D3ANIMFLAGS f, int nkeys,
                           D3ANIMKEY *keys) {
@@ -1086,7 +1063,7 @@ D3PATH *d3anim_CreatePath(D3OBJECT *obj, D3ANIMFLAGS f, int nkeys,
 
   if (obj->path)
     d3anim_FreePath(obj);
-  if (obj->type == 4 || obj->type == 3 || obj->type0 == 4) {
+  if (obj->type == 4 || obj->type == 3) {
     p = mem_Alloc(sizeof(D3PATH), "d3_int:CreateObjAnim");
     p->nkeys = nkeys;
     p->flags = f;
@@ -1158,7 +1135,9 @@ static __inline void d3anim_Copy3(void *dst, void *src, int len) {
 /* tl:0x42d1a0, creates a two-frame morph animation from frame (of mesh) to dframe, or to the shape of dmesh;
    bone transforms are matched by name. For a target mesh the packed (byte) positions are rebuilt: the per-vertex
    differences go to a temporary array, their bounding box (mn / mx, D3VECTOR4 as in the original's frame) gives
-   base and scale, and each difference is quantised as (v * 255) / extent. */
+   base and scale, and each difference is quantised as (v * 255) / extent. 
+   The TL's reads the stock objects' points (D3BGF tl:0x27c). Draft: 16 bytes, four parameter loads one instruction
+   later in the image.*/
 
 D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
                                    D3ANIMFRAME *frame, D3ANIMDATA *dst,
@@ -1258,9 +1237,9 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
       a->frames[1].turn.z = dmesh->rot.z - mesh->rot.z;
       if (frame->pos) {
         for (i = 0; i < a->nverts; i++) {
-          a->frames[1].pos[i].x = dmesh->vtx[i].x - mesh->vtx[i].x;
-          a->frames[1].pos[i].y = dmesh->vtx[i].y - mesh->vtx[i].y;
-          a->frames[1].pos[i].z = dmesh->vtx[i].z - mesh->vtx[i].z;
+          a->frames[1].pos[i].x = dmesh->points[i].x - mesh->points[i].x;
+          a->frames[1].pos[i].y = dmesh->points[i].y - mesh->points[i].y;
+          a->frames[1].pos[i].z = dmesh->points[i].z - mesh->points[i].z;
         }
       }
       if (frame->packed) {
@@ -1276,9 +1255,9 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
         mx.x = -1e10f;
         mx.y = -1e10f;
         for (i = 0; i < a->nverts; i++) {
-          tmp[i].x = dmesh->vtx[i].x - mesh->vtx[i].x;
-          tmp[i].y = dmesh->vtx[i].y - mesh->vtx[i].y;
-          tmp[i].z = dmesh->vtx[i].z - mesh->vtx[i].z;
+          tmp[i].x = dmesh->points[i].x - mesh->points[i].x;
+          tmp[i].y = dmesh->points[i].y - mesh->points[i].y;
+          tmp[i].z = dmesh->points[i].z - mesh->points[i].z;
           mn.x = min(mn.x, tmp[i].x);
           mn.y = min(mn.y, tmp[i].y);
           mn.z = min(mn.z, tmp[i].z);
@@ -1501,7 +1480,10 @@ typedef struct D3ANIMBOX {
 } D3ANIMBOX;
 
 /* tl:0x42e160, per key frame: vertex normals (3 bytes, 0..255), radius and bounding box; the boxes are
-   then widened to cover the neighbouring frames. */
+   then widened to cover the neighbouring frames. 
+   The TL's reads the stock object's points and indices (D3BGF tl:0x27c / 0x280, d3iot_CreateMesh): d3iot_Finish has
+   freed its vtx and polys. 
+   Draft: 6 bytes, base and index of the frames' loads in the first box loop in the other order.*/
 void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
   D3VECTOR4 *points;
   D3VECTOR4 *normals;
@@ -1519,25 +1501,25 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
     fr->normals = mem_Alloc(mesh->nverts * 3, "d3_anim:CalculateAnimNormals");
     if (fr->pos) {
       for (i = 0; i < a->nverts; i++) {
-        points[i].x = mesh->vtx[i].x + fr->pos[i].x;
-        points[i].y = mesh->vtx[i].y + fr->pos[i].y;
-        points[i].z = mesh->vtx[i].z + fr->pos[i].z;
+        points[i].x = mesh->points[i].x + fr->pos[i].x;
+        points[i].y = mesh->points[i].y + fr->pos[i].y;
+        points[i].z = mesh->points[i].z + fr->pos[i].z;
       }
     } else {
       for (i = 0; i < a->nverts; i++) {
         n.x = (float)fr->packed[i * 3] * fr->scale.x + fr->base.x;
         n.y = (float)fr->packed[i * 3 + 1] * fr->scale.y + fr->base.y;
         n.z = (float)fr->packed[i * 3 + 2] * fr->scale.z + fr->base.z;
-        points[i].x = n.x + mesh->vtx[i].x;
-        points[i].y = n.y + mesh->vtx[i].y;
-        points[i].z = n.z + mesh->vtx[i].z;
+        points[i].x = n.x + mesh->points[i].x;
+        points[i].y = n.y + mesh->points[i].y;
+        points[i].z = n.z + mesh->points[i].z;
       }
     }
     fr->radius = mesh->radius - d3anim_MaxRadius(points, mesh->nverts);
     for (i = 0; i < mesh->npolys; i++)
-      d3_TriNormal(&points[mesh->polys[i].v[0]].v,
-                   &points[mesh->polys[i].v[1]].v,
-                   &points[mesh->polys[i].v[2]].v, &normals[i].v);
+      d3_TriNormal(&points[mesh->indices[i * 3 + 0]].v,
+                   &points[mesh->indices[i * 3 + 1]].v,
+                   &points[mesh->indices[i * 3 + 2]].v, &normals[i].v);
     mn.z = mn.y = mn.x = 1e10f;
     mx.z = mx.y = mx.x = -1e10f;
     for (i = 0; i < a->nverts; i++) {
@@ -1549,8 +1531,8 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
       mx.z = max(mx.z, points[i].z);
       n.z = n.y = n.x = 0.0f;
       for (k = 0; k < mesh->npolys; k++) {
-        if (mesh->polys[k].v[0] == i || mesh->polys[k].v[1] == i ||
-            mesh->polys[k].v[2] == i) {
+        if (mesh->indices[k * 3 + 0] == i || mesh->indices[k * 3 + 1] == i ||
+            mesh->indices[k * 3 + 2] == i) {
           n.x += normals[k].x;
           n.y += normals[k].y;
           n.z += normals[k].z;

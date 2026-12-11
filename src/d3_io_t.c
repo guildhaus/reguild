@@ -868,7 +868,9 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
   }
 }
 
-/* 0x44d330, loads a BGF mesh (or finds it among the loaded ones) */
+/* 0x44d330, loads a BGF mesh (or finds it among the loaded ones).
+   tl:0x441920: the TL's sets the animated flag (D3BGF.tlflags 2) from the weld test or the file's flag01. Draft
+   (tl): the same size and calls; registers differ from +0x84 (the weld byte in the parameter slot, ebx / edi). */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -880,10 +882,14 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
   float s1, c1, s2, c2, t1, t2, a, b;
   char *used;
   char *tmp;
+#ifdef DCP_TARGET_tl
+  char weld;
+#endif
 
   strcpy(buf, path);
   strupr(buf);
   if (strstr(buf, ".BGF")) {
+#ifndef DCP_TARGET_tl
     m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
     if (m) {
       d3iot_Finish(m, 0);
@@ -895,6 +901,20 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
       d3iot_Finish(m, 0);
       return m;
     }
+#else
+    /* the TL's (tl:0x441970): a mesh whose points are not welded is animated (D3BGF.tlflags 2, d3iot_Finish) */
+    weld = d3_BGFCanWeld(buf);
+    m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
+    if (!m) {
+      d3_AddFLChunk(buf, weld);
+      m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
+    }
+    if (m) {
+      m->tlflags ^= ((!weld << 1) ^ m->tlflags) & 2;
+      d3iot_Finish(m, 0);
+      return m;
+    }
+#endif
     D3_ZERO(&desc, sizeof desc);
     f = vfs_Tfopen(buf, "rb", vfs_Root);
     if (f) {
@@ -906,6 +926,9 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
         m = mem_Alloc(sizeof(D3BGF), "d3_io:LoadAGI(obj)");
         strncpy(m->name, name, 0x3f);
         m->name[0x3f] = 0;
+#ifdef DCP_TARGET_tl
+        m->tlflags ^= ((desc.flag01 << 1) ^ m->tlflags) & 2;
+#endif
         if (desc.flag01 == 0) {
           for (i = 0; i < desc.npts; i++) {
             for (j = 0; j < desc.npts;) {

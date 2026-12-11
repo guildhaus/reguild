@@ -624,8 +624,10 @@
 0x0042b480 d3anim_RootPosAt
 0x0042b7d0 d3anim_NextFrame
 0x0042b820 d3path_Tangents
+0x0042ba40 d3anim_StepObject
 0x0042cd40 d3anim_FreePath
 0x0042cd80 d3path_Init
+0x0042cfa0 d3anim_CreatePath
 0x0042d160 d3_FindAnim
 0x0042dcb0 d3anim_GetSize
 0x0042dd20 d3anim_Release
