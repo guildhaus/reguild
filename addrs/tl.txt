@@ -3230,6 +3230,7 @@
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
 0x00510630 sv_DestroyScreen
+0x00510750 sv_LoadGroundplan
 0x00510c00 sv_UpdateGroundplan
 0x00511120 sv_SetResearchClass
 0x00511170 sv_UpdateCityPanel
@@ -3296,6 +3297,7 @@
 0x0051a5c0 sv_ShowBubble
 0x0051a6a0 sv_SpeakPicked
 0x0051afd0 sv_DrawBubbles
+0x0051b0d0 sv_DrawGateName
 0x0051b280 sv_DrawNamePlates
 0x0051b320 sv_DrawItemNames
 0x0051b4c0 sv_DrawBorderArrows

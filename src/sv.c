@@ -980,7 +980,10 @@ extern float gm_DayStartHours[], gm_DayEndHours[];    /* 0x617830 / 0x617840 */
    geldleihe / lagerhaus / kirche / stadtwache / the name / handwerksbetrieb); copies it into sv_GroundplanView,
    then reads the cell map <name>_C.bmp: a white pixel marks a cell, the pixel right of it one of the 15
    sv_GroundplanColours, the n-th colour the n-th good of the building's type (kinds 2 / 6, its slot list) or
-   the n-th offered object (type kind 2); one picture button per cell into sv_GroundplanButtonsData */
+   the n-th offered object (type kind 2); one picture button per cell into sv_GroundplanButtonsData.
+   tl:0x510750, the TL's: frees and reloads sv_GroundplanView from the picture's file in place of the pixel copy,
+   unlocks only the cell map, and casts the button's position to short (movsx at tl:0x510bb9). Draft: the frame
+   slots of b, x, y, rgb and white differ (b at esp+0x20 in the image, ours 0x14; x / y swapped), noted. */
 void sv_LoadGroundplan(void) {
   AIBLD *b;
   AIBTYPE *bt;
@@ -1003,6 +1006,12 @@ void sv_LoadGroundplan(void) {
     d2_FreeSurface(sv_GroundplanSurf);
     sv_GroundplanSurf = 0;
   }
+#ifdef DCP_TARGET_tl /* tl:0x51079e, the TL loads the view from the picture's file (below) */
+  if (sv_GroundplanView != 0) {
+    d2_FreeSurface(sv_GroundplanView);
+    sv_GroundplanView = 0;
+  }
+#endif
   bt = &ai_BTypesPtr[b->type];
   sprintf(name, "%sbmp\\groundplans\\riss_%s.bmp", d2_szGfxDir, bt->name);
   sv_GroundplanSurf = d2_LoadBmpSurface(name);
@@ -1054,6 +1063,9 @@ void sv_LoadGroundplan(void) {
   }
 loaded:
   d2_LockSurface(sv_GroundplanSurf);
+#ifdef DCP_TARGET_tl /* tl:0x5109a9, the view is the picture loaded again, no pixel copy */
+  sv_GroundplanView = d2_LoadBmpSurface(name);
+#else
   d2_LockSurface(sv_GroundplanView);
   for (y = 0; y < sv_GroundplanSurf->h; y++)
     for (x = 0; x < sv_GroundplanSurf->w; x++) {
@@ -1061,6 +1073,7 @@ loaded:
       d2_PutPixelRGB(x, y, rgb[0], rgb[1], rgb[2], sv_GroundplanView);
     }
   d2_UnlockSurface(sv_GroundplanView);
+#endif
   if (sv_GroundplanSurf != 0) {
     d2_FreeSurface(sv_GroundplanSurf);
     sv_GroundplanSurf = 0;
@@ -1108,13 +1121,15 @@ loaded:
       }
       if (obj != 0 && (pic = gm_GoodPicture(obj)) != -1) {
         sv_GroundplanButtonsData[n] =
-            d2_CreatePicObj(d2_ScreenWidth + x - 0x7e, y + 0x4c, pic);
+            d2_CreatePicObj((short)(d2_ScreenWidth + x - 0x7e), (short)(y + 0x4c), pic);
         n++;
       }
     }
   }
+#ifndef DCP_TARGET_tl /* tl:0x510bdf, the TL unlocks only the cell map */
   if (sv_GroundplanView != 0)
     d2_UnlockSurface(sv_GroundplanView);
+#endif
   if (sv_GroundplanSurf != 0)
     d2_UnlockSurface(sv_GroundplanSurf);
 }

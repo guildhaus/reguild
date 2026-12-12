@@ -3192,6 +3192,7 @@
 0x0051a5c0 sv_ShowBubble
 0x0051a6a0 sv_SpeakPicked
 0x0051afd0 sv_DrawBubbles
+0x0051b0d0 sv_DrawGateName
 0x0051b280 sv_DrawNamePlates
 0x0051b320 sv_DrawItemNames
 0x0051b4c0 sv_DrawBorderArrows
