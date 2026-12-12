@@ -1186,6 +1186,8 @@ int d2_RemoveWindowObjects();
    "Host" option) and its record into cm_GameNet and, for a saved game, the city, the save name and the joined
    character cm_JoinChar from the save's header (as main_JoinNetworkGame); btn[2] opens main_EnterHostAddress.
    Returns 1 when a game was chosen. */
+/* tl:0x521130, draft: register allocation (ebx / ebp / edi rotated) and the server list rows indexed by the row
+   (esp + eax + ..) where ours walks pointers; the calls and constants are the image's */
 int main_SearchNetworkGame(int saved) {
   LSHDR joined; /* the header of the chosen saved game */
   char name[0x80];
@@ -1853,6 +1855,8 @@ CHARACTER *main_PlaceFamilyModel(char *dummy, char *model, int k) {
    126). The ok button (enabled with the pool spent) stores the five values as bytes in the profile
    (init_PlayerProfileData.talents), the start tools of the parents' groups (init_PlayerProfileData tool1 / tool2) and the
    family record; returns 1 when confirmed. */
+/* tl:0x5229b0, draft: the image indexes the talent and button arrays by i (esp + esi*4 / esi*8), ours walks
+   pointers (strength reduction; ebx / ebp swapped for the 1 and the form) */
 int main_ChooseTalents(void) {
   MAINFAMILY fam;
   /* clang-format off */
@@ -1893,12 +1897,20 @@ int main_ChooseTalents(void) {
         do {
           io_PrintText((intptr_t)"%s:$N", i + TXT_TALENTE);
           sv_ValueBar(0xd2, w, fam.talent[i], 0x4d9);
+#ifdef DCP_TARGET_tl /* tl:0x522b12: the row's y is w */
+          btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c, w, 0x519, d2_LastWindow);
+#else
           btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c,
                                      i * 0x25 + 0x1c, 0x519, d2_LastWindow);
+#endif
           d2_Objs_ptr[btn[i * 2]].interactive = 1;
           d2_Objs_ptr[btn[i * 2]].style = 3;
+#ifdef DCP_TARGET_tl
+          btn[i * 2 + 1] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x18, w, 0x51a, d2_LastWindow);
+#else
           btn[i * 2 + 1] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x18,
                                          i * 0x25 + 0x1c, 0x51a, d2_LastWindow);
+#endif
           d2_Objs_ptr[btn[i * 2 + 1]].interactive = 1;
           d2_Objs_ptr[btn[i * 2 + 1]].style = 3;
           w += 0x25;
@@ -1933,7 +1945,7 @@ int main_ChooseTalents(void) {
         d2_SetObjEnabled(sel, 1);
       id = d2_ClickId;
       if (id != -1) {
-        if (id == 0 || dii_Last == 0x1c) {
+        if (id == D2CLICK_TEXT || dii_Last == 0x1c) {
           r = 1;
           for (i = 0; i < 5; i++)
             init_PlayerProfileData.talents[i] = (unsigned char)fam.talent[i];
@@ -2929,7 +2941,9 @@ int main_ChooseCity(int unused, int host) {
     tower = d3_CreateObject(0, &pos.v, &rot, "sp_STADTTURM");
     tower->objectFlags |= D3OF_SHADOWCASTER;
     tower->stateFlags = (tower->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
+#ifndef DCP_TARGET_tl /* the TL has no software relighting (the hardware lights) */
     d3_RelightObject(tower);
+#endif
     d3t_PlayAnim(tower, "sonstiges\\wimpel_STADTTURM.baf", 1);
   }
   d3if_Show(sel, 0);
@@ -2941,10 +2955,15 @@ int main_ChooseCity(int unused, int host) {
   d2_PlaceViewWindows(f1, 1);
   d2_SetForm(f1, 0);
   io_PrintText(TXT_M0_STADT);
+#ifdef DCP_TARGET_tl /* tl:0x525b94: the screen size read from the globals at each use */
+  d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
+                 d2_ScreenWidth, d2_ScreenHVar);
+#else
   ht = d2_ScreenHVar;
   w = d2_ScreenWidth;
   d3_SetViewport((float)w, (float)ht, 0.0f, 0.0f, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
                  w, ht);
+#endif
   f2 = d2_OpenForm(0, 0, "Menu\\CHOOSECITY");
   d2_PlaceMainWindow(f2, 3);
   d2_PlaceViewWindows(f2, 1);

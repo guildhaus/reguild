@@ -3098,6 +3098,7 @@
 0x005253c0 main_CharacterIntro
 0x005254c0 main_ChooseDifficulty
 0x00525680 main_ChooseOpponents
+0x00525880 main_ChooseCity
 0x00525f80 main_NewSinglePlayerGame
 0x00525fd0 main_LoadingScreen
 0x00526140 main_SetLoadProgress
