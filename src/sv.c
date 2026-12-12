@@ -541,6 +541,9 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
 /* 0x521ba0, draws the mouse pointer for the panel layout d2_PointerLook: the scroll arrows 3 / 6 show it at (-0x28, 0),
    8 at (-0x28, -0x30), the bar layouts 1 / 7 at (0, -0x30) and every other layout at (0, 0) */
 
+#ifdef DCP_TARGET_tl
+extern int d2_PointerOffX, d2_PointerOffY;
+#endif
 void sv_DrawPanelPointer(void) {
   int x, y;
 
@@ -557,7 +560,12 @@ void sv_DrawPanelPointer(void) {
     y = -0x30;
   } else if (d2_PointerLook == 7)
     y = -0x30;
+#ifdef DCP_TARGET_tl /* tl:0x50fe1b: the TL's d2_DrawObjects draws the pointer at the offset */
+  d2_PointerOffX = x;
+  d2_PointerOffY = y;
+#else
   d2_DrawMousePointer(x, y);
+#endif
 }
 
 /* 0x521c10, the progress callback of the scene load (a Ghidra miss inside the span of 0x521ba0): kind is the load
@@ -565,6 +573,49 @@ void sv_DrawPanelPointer(void) {
    just below the screen centre) and blits the back surface onto the screen; kind 0 sets it to cur * 200 / total,
    kind 1 to 200 + cur * 200 / total and at the last step removes it and rebuilds the city panel; every 10th frame
    (sv_LoadFrame) the slider and the panel pointer are drawn and the screen is flipped. */
+#ifdef DCP_TARGET_tl
+/* tl:0x50fea0: the panel widgets are switched off and the screen cleared (the device's Clear) while the slider
+   shows; at the last step a fade from black, the widgets back on, the city panel; every 10th frame the objects are
+   drawn (d2_DrawObjects) and the frame shown */
+void sv_SceneLoadProgress(int kind, int cur, int total) {
+  int h;
+
+  if (sv_LoadSlider == -1) {
+    d2_CutsceneActive = 1;
+    sv_SetPanelEnabled(0);
+    sv_DisableVisibleWidgets(1);
+    d8_Device->lpVtbl->Clear(d8_Device, 0, 0, 1, 0, 1.0f, 0);
+    sv_LoadFrame = 0;
+    h = d2_OpenSlider(d2_ScreenWidth / 2 - 0xcd, d2_ScreenHVar - 0x40, 0x190, 0, 0x190, 0x83, 0x42);
+    sv_LoadSlider = h;
+    d2_SetObjValue(h, 0, 0x190, 0);
+    if (sv_LoadSlider == -1)
+      goto lend;
+  }
+  if (kind == 0) {
+    d2_SetObjValue(sv_LoadSlider, 0, 0x190, cur * 200 / total);
+  } else if (kind == 1) {
+    d2_SetObjValue(sv_LoadSlider, 0, 0x190, cur * 200 / total + 200);
+    if (cur >= total - 1) {
+      d2_RemoveObj(sv_LoadSlider);
+      sv_LoadSlider = -1;
+      d2_CutsceneActive = 0;
+      d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 2);
+      sv_SetPanelEnabled(1);
+      sv_DisableVisibleWidgets(0);
+      if (sv_PanelPic != -1)
+        sv_UpdateCityPanel(1, 0);
+      ai_FrameWait = 1;
+    }
+  }
+  if (sv_LoadFrame % 10 == 0 && sv_LoadSlider != -1) {
+    d2_DrawObjects(1);
+    dd_Flip();
+  }
+lend:
+  sv_LoadFrame = sv_LoadFrame + 1;
+}
+#else
 void sv_SceneLoadProgress(int kind, int cur, int total) {
   int h;
 
@@ -613,6 +664,7 @@ void sv_SceneLoadProgress(int kind, int cur, int total) {
 lend:
   sv_LoadFrame = sv_LoadFrame + 1;
 }
+#endif
 /* 0x521e70, builds the main screen layout for the scene s: clears the clip and the 0x10 groundplan buttons, creates
    the player bar window sv_BarWindow (0x288 x 0x30) and its toggle button sv_BarToggle (a picture object the bar
    collapses with), redraws the background bitmap over the view rectangle sv_ViewRect* into d2_BackSurf, grabs that

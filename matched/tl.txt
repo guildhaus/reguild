@@ -3072,6 +3072,8 @@
 0x0050f920 sv_MessageBoxYesNo
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
+0x0050fe20 sv_DrawPanelPointer
+0x0050fea0 sv_SceneLoadProgress
 0x00510060 sv_BuildScreenLayout
 0x005102b0 sv_PanelImage
 0x00510370 sv_SetPanelEnabled
@@ -6768,6 +6770,8 @@
 0x0071b884 d2_File
 0x0071b888 d2_PicShift
 0x0071b88c d2_BackgroundTile
+0x0071b890 d2_PointerOffX
+0x0071b894 d2_PointerOffY
 0x0071b89c d2_Dirty
 0x0071b8a4 d2_RedrawInfo2
 0x0071b8a8 d2_Shapes

@@ -119,6 +119,10 @@ void *d2_FrontSurf = 0;      /* 0x6ed928 */
 D2SURF *d2_BackSurf =
     0; /* 0x6ed92c, offscreen surface the layer draws into; blitted to d2_ScreenSurf */
 D2SURF *d2_BackgroundTile = 0; /* 0x6ed930 */
+#ifdef DCP_TARGET_tl
+int d2_PointerOffX = 0; /* tl:0x71b890, the mouse pointer's offset for the panel layout (sv_DrawPanelPointer sets */
+int d2_PointerOffY = 0; /* tl:0x71b894, it, the TL's d2_DrawObjects draws the pointer with it, tl:0x45e358) */
+#endif
 signed char d2_PicBase = 0;    /* 0x6ed934 */
 int d2_LastWindow = 0;         /* 0x6ed938, window created last */
 int d2_UnreadBss1 =
