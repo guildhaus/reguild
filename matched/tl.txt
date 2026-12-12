@@ -907,6 +907,7 @@
 0x00446740 d3_SetMaterial
 0x00446890 d3_LightCollect
 0x00446920 d3_LightCollectCB
+0x00446a70 d3_LightSetup
 0x00446d00 d3l_CompareKeys
 0x00446d30 d3_LightSet
 0x00446f20 d3_Lerp3

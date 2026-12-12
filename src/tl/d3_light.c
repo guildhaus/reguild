@@ -225,9 +225,10 @@ char d3_LightSet(int index, D3OBJECT *obj, float scale, D3MATRIX *dirm, D3MATRIX
 /* tl:0x446a70, the device's lights for a box of radius r (pts: its eight corners and its centre, in camera space):
    every directional light first, then each point light by what it gives the nine points, the strongest
    d3l_MaxActive set (d3_LightSet, scale: their power; negative: the directional lights partly ambient) and the
-   rest switched off. Open (draft, one instruction): the image divides 1 by d * atten and multiplies by the power
-   (tl:0x446bd1), our compile folds the two into power / (d * atten) (tried: parentheses, the reciprocal in d, the
-   operands' order) */
+   rest switched off. The image divides 1 by d * atten and multiplies by the power (tl:0x446bd1 fdivr 1.0 / fmul
+   [power]), then the scales before the colour sum: the reciprocal stands in its own parentheses (without them VC6
+   folds 1 / x * power into power / x) and the light's factor is parenthesized before the colour sum (without that
+   VC6 multiplies the colour sum in first). */
 
 void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRIX *dirm) {
   int sign;
@@ -258,7 +259,7 @@ void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRI
         if (1.0f > d)
           d = 1.0f;
         if (d <= o->range)
-          sum += 1.0f / (d * o->atten) * o->power * d3l_PointScale * scale *
+          sum += ((1.0f / (d * o->atten)) * o->power * d3l_PointScale * scale) *
                  (o->lightColor.z + o->lightColor.y + o->lightColor.x) * 0.0013071896f;
       }
       if (sum > 0) {
