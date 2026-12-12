@@ -391,11 +391,7 @@ char d3_LightAttach(D3OBJECT *light, D3OBJECT *obj) {
   D3LCTX2 ctx;
 
   ctx.light = light;
-#ifndef DCP_TARGET_tl
   ctx.normals = (obj->state >> D3OF_NORMALS_SH) & 1;
-#else
-  ctx.normals = 0; /* ours: the TL has no b4 / normals bit (include/d3.h D3OBJBITS); this code is not in the TL image */
-#endif
   d3_LightRemoveRecords(light, obj);
   if (light->power != 0.0) {
     d3_PointToRef(light, d3_pCamera, &light->pos, &light->cam);
@@ -458,11 +454,9 @@ void d3_LightPrepare(D3OBJECT *obj) {
   obj->radius2 = r * r;
   if (obj->state & 4)
     d3_TransformSurf(obj);
-#ifndef DCP_TARGET_tl /* the TL's D3BGF has no TransformNormals (include/d3.h); the TL's step here is open */
   if (obj->state & D3OF_NORMALS)
     if (obj->info->mesh)
       obj->info->mesh->TransformNormals(obj, obj->info);
-#endif
 }
 /* 0x452fa0, sets the colours (c and s) of the vertices of the triangles of surface s from the texture's
    flags: the grey of the accumulated light scaled by the texture's two flag bytes, or the alpha byte alone.
@@ -575,11 +569,7 @@ char d3_RelightObject(D3OBJECT *obj) {
     ctx.count = 0;
     ctx.list = 0;
     ctx.obj = obj;
-#ifndef DCP_TARGET_tl
     ctx.normals = (obj->state >> D3OF_NORMALS_SH) & 1;
-#else
-    ctx.normals = 0; /* ours: the TL has no b4 / normals bit (include/d3.h D3OBJBITS); this code is not in the TL image */
-#endif
     d3_ForEachObject(obj->scene, 0, 10, (D3OBJECTCB)d3_LightCollectCB, &ctx);
     if (ctx.count > 0) {
       ctx.list = (D3OBJECT **)mem_Alloc(ctx.count << 2, "d3_light:cache");
@@ -630,9 +620,7 @@ char d3_RelightObject(D3OBJECT *obj) {
     d3_LightRadiusMargin = 0.0f;
     obj->state |= 4;
     obj->lightTime = d3_Time;
-#ifndef DCP_TARGET_tl /* the TL's D3MESH has no lightGeneration (d3.h) */
     obj->material->lightGeneration = d3_LightGeneration;
-#endif
     d3_Busy--;
     return 1;
   }
@@ -682,11 +670,7 @@ void d3_RelightObjectFrame(D3OBJECT *obj, struct D3ANIMFRAME *frame) {
     ctx.count = 0;
     ctx.list = 0;
     ctx.obj = obj;
-#ifndef DCP_TARGET_tl
     ctx.normals = (obj->state >> D3OF_NORMALS_SH) & 1;
-#else
-    ctx.normals = 0; /* ours: the TL has no b4 / normals bit (include/d3.h D3OBJBITS); this code is not in the TL image */
-#endif
     d3_ForEachObject(obj->scene, 0, 0xe, (D3OBJECTCB)d3_LightCollectCB, &ctx);
     if (ctx.count > 0) {
       ctx.list = (D3OBJECT **)mem_Alloc(ctx.count << 2, "d3_light:cache");
@@ -731,9 +715,7 @@ void d3_RelightObjectFrame(D3OBJECT *obj, struct D3ANIMFRAME *frame) {
       }
     }
     obj->lightTime = d3_Time;
-#ifndef DCP_TARGET_tl /* the TL's D3MESH has no lightGeneration (d3.h) */
     obj->material->lightGeneration = d3_LightGeneration;
-#endif
     d3_Busy--;
   }
 }
@@ -769,10 +751,6 @@ float d3if_Gray =
 D3VECTOR4 d3_AmbientColor = {
     200.0f, 200.0f, 200.0f, 0.0f}; /* 0x5fcc78, the ambient colour (r, g, b; the engine's 16-byte vector: its
                                       zero w is the 4 bytes before d3_light's strings) */
-#ifdef DCP_TARGET_tl
-D3VECTOR4 d3_DiffuseColor = {1.0f, 1.0f, 1.0f, 0.0f}; /* tl:0x6264a4, the material's diffuse colour (d3_SetMaterial;
-                                                        init_ShowBuildingScene sets it), name ours */
-#endif
 int d3_Busy = 0; /* 0x633b04, nesting guard of d3_Render/d3_Animate */
 unsigned int d3_LightKeysCulled =
     0; /* 0x633b08, light keys this frame spent on culled lights */

@@ -111,11 +111,7 @@ D3PARTSYS *par_Create(int count, char *tex, D3TEXFLAGS flags, float size,
   if (size > 0.0 && (unsigned)count > 0) {
     h = tex_Load(tex, flags, 0, 0);
     if (h) {
-#ifdef DCP_TARGET_tl
-      tex_Reload(h);
-#else
       tex_Reload(h, 0);
-#endif
       ps = mem_Alloc(0x31c, "d3_par:ParticleSystem");
       ps->tex = h;
       ps->texindex = ((char *)h - (char *)tst_Textures) >> 7;
@@ -313,9 +309,7 @@ void par_Draw(D3PARTSYS *ps) {
           d3_SortPtr->item = t;
           if (tt) {
             d3_SortPtr->key = (tt - tst_Textures) + 0x8000;
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no stamp (include/ts_texture.h); this function's TL form is not placed yet */
             tt->stamp = d3_FrameCount;
-#endif
           } else
             d3_SortPtr->key = 0;
           t->clip = &d3_ClipNone;

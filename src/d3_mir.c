@@ -290,11 +290,9 @@ char d3_MirBoxInPlanes(D3OBJECT *obj, D3MIRROR *m) {
   unsigned int j, k;
 
   if (obj && (info = obj->info) && info->mesh && m && (pl = m->planes)) {
-#ifndef DCP_TARGET_tl /* ours: the TL has no b4 bit (include/d3.h D3OBJBITS); this code is not in the TL image */
     if (obj->state & D3OF_B4)
       box = info->mesh->GetBox(obj, info, &obj->material->cameraMatrix);
     else
-#endif
       box = &info->keys[info->nkeys];
     for (i = 0; i < 8; i++, box++) {
       d = (box->x * m->plane.x + box->y * (m->plane.y) +
@@ -323,7 +321,6 @@ char d3_MirBoxInPlanes(D3OBJECT *obj, D3MIRROR *m) {
 }
 /* 0x4550e0, d3_ForEachObject callback (ctx = &d3_Mirror): draws the mirror image of obj */
 
-#ifndef DCP_TARGET_tl
 char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
   D3SURF *s;
   D3MESH *mesh;
@@ -409,12 +406,6 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) {
   }
   return 1;
 }
-#else
-/* tl: the exe's mirror image draws a mirrored copy of each surface kept in the mesh (mirrorPoints / mirrorPolys);
-   the TL's D3MESH has none (d3.h) and the image has no "d3_mir:" string. The TL's mirror drawing is open (tl:0x447830
-   builds a matrix in the mesh instead); ours, minimal, draws nothing. */
-char d3_MirDrawObject(D3OBJECT *obj, D3MIRROR *m) { return 1; }
-#endif
 /* 0x4554b0 (from d3_DrawObjectCB, m = &d3_Mirror): if obj has a polygon with a mirror texture, makes it the
    frame's mirror and builds the clipping planes */
 
