@@ -4230,6 +4230,7 @@
 0x0059d0e0 ai_OpenTransport
 0x0059d0f0 ai_OpenTransportSell
 0x0059d100 ai_OpenTransportBuy
+0x0059d110 ai_TransportWindow
 0x0059ffc0 ai_LoadTownMap
 0x005a0090 ai_MapPick
 0x005a0420 ai_NewStorageSlotWindow

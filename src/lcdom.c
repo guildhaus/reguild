@@ -2835,7 +2835,9 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           if (k < 16 && ev == 0) {
             rows[k].cart = cart;
             y = (d2_Pics[0x5e2].h + 0x16) * k;
+#ifndef DCP_TARGET_tl /* the TL places the slider from y (tl:0x59de40 lea ecx,[edi+0x59]) */
             rowH = d2_Pics[0x5e2].h + 0x16;
+#endif
             rows[k].pic =
                 d2_WinOpenPic(0x10, y + 0x16, cart->id + 0x4ae, d2_LastWindow);
             rows[k].escortPic =
@@ -2851,8 +2853,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                    txt_Ptrs[TXT_ROUTING_TITLE]);
             d2_SetObjFont(rows[k].label, 0x54);
             rows[k].slider =
+#ifdef DCP_TARGET_tl
+                d2_WinOpenSlider(0x4b, y + 0x59, 0x50, 0, 0x64,
+                                 0x65, 0x2a, d2_LastWindow);
+#else
                 d2_WinOpenSlider(0x4b, rowH * k + 0x59, 0x50, 0, 0x64,
                                  0x65, 0x2a, d2_LastWindow);
+#endif
             rows[k].win = d2_CreateChildWindow(0x10, y + 0x26, 0xc8, 0x40,
                                                      0x10, d2_LastWindow);
             d2_SetObjFont(d2_WinsTbl[rows[k].win].parent, 0x53);
@@ -3370,11 +3377,19 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       }
     }
 
+#ifdef DCP_TARGET_tl /* the TL switches on the click id (tl:0x59f59f sub eax,2; sub eax,0x525) */
+    switch (d2_ClickId) {
+    case 0x527:
+      /* 0x527 empties the picked goods back */
+      if (sv_MessageBox((intptr_t)txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MB_WEGWERFEN],
+                        0x101) != 0) {
+#else
     if (d2_ClickId != D2CLICK_TEXT) {
       /* 0x527 empties the picked goods back */
       if (d2_ClickId == 0x527 &&
           sv_MessageBox((intptr_t)txt_Ptrs[TXT_M_HANDEL_TRANSPORT_MB_WEGWERFEN],
                         0x101) != 0) {
+#endif
         if (listShown != 0) {
           if (priced == 0) {
             for (k = 0; k < 8; k++) {
@@ -3423,7 +3438,13 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           }
         }
       }
+#ifdef DCP_TARGET_tl
+      break;
+    case D2CLICK_TEXT:
+      if (d2_PointerObj == btn0) {
+#else
     } else if (d2_PointerObj == btn0) {
+#endif
       /* send: pick the destination on the map and order the selected carts there */
       memset(&cfg, 0, sizeof(cfg));
       cfg.mode = 0x400;
@@ -3565,6 +3586,10 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           sellCarts[n++] = rows[i].cart;
       }
       ai_SellCarts(n, sellCarts);
+#ifdef DCP_TARGET_tl
+      }
+      break;
+#endif
     }
 
     if (b->owner != ai_PlayerId) {
