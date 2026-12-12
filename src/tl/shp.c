@@ -794,83 +794,84 @@ void d2_SetQuadAlpha(D2VERTEX *v, unsigned char a) {
 }
 
 /* tl:0x46aa10, queues a shape of one texture at (x, y), scaled, clipped (the texture's part at coords[0]); the
-   quad or 0 */
+   quad or 0. One final return of q (0 for a null shape: tl:0x46aa27 jumps to tl:0x46adb6 mov eax, esi), the
+   texture width an int (tl:0x46ac48, through a frame slot to fild), coords[0] read anew per vertex.
+   Draft: the image converts tw once into a float slot and divides by it three times (tl:0x46ac50 / 0x46acb9 /
+   0x46acf0), ours shares 1 / tw; the SetQuad failure joins the first return 0 (tl:0x46ac2c), ours has a copy */
 D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
   D2QUAD *q;
-  float du, dv, tw, uw, vh, wf, hf, z, rhw;
-  int w, h;
-  D2SHPCOORD *c;
+  float du, dv, uw, vh, wf, hf, z, rhw;
+  int w, h, tw;
 
   q = 0;
   du = 0;
   dv = 0;
-  if (s == 0)
-    return q;
-  w = s->w;
-  h = s->h;
-  if (d2_QuadCount >= 0x400) {
-    d2_FlushQuads(0, 0, 0);
-    if (d2_QuadCount >= 0x400)
+  if (s != 0) {
+    w = s->w;
+    h = s->h;
+    if (d2_QuadCount >= 0x400) {
+      d2_FlushQuads(0, 0, 0);
+      if (d2_QuadCount >= 0x400)
+        return 0;
+    }
+    q = &d2_Quads[d2_QuadCount];
+    if (w * scale + x < d2_ClipLeft || x > d2_ClipRight || h * scale + y < d2_ClipTop || y > d2_ClipBottom)
       return 0;
+    if (x < d2_ClipLeft) {
+      du = d2_ClipLeft - x;
+      x = d2_ClipLeft;
+      w = (int)(s->w - du);
+    }
+    if (y < d2_ClipTop) {
+      dv = d2_ClipTop - y;
+      y = d2_ClipTop;
+      h = (int)(s->h - dv);
+    }
+    if (w * scale + x > d2_ClipRight)
+      w = d2_ClipRight - x;
+    if (h * scale + y > d2_ClipBottom)
+      h = (int)((d2_ClipBottom - y) / scale);
+    if (w <= 0 || h <= 0)
+      return 0;
+    hf = (float)h;
+    wf = (float)w;
+    if (d2_SetQuad(x, y, (int)(wf * scale + 0.5f), (int)(hf * scale + 0.5f), q->v) == 0)
+      return 0;
+    q->tex = s->tex[0]->tex;
+    tw = s->tex[0]->w;
+    du *= 1.0f / tw;
+    dv *= 1.0f / tw;
+    z = d2_QuadZ * 0.001f;
+      q->v[0].z = 1.0f - z;
+    q->v[0].rhw = z + 0.01f;
+    q->v[0].u = du + s->coords->u;
+    q->v[0].v = dv + s->coords->v;
+    q->v[1].z = 1.0f - z;
+    q->v[1].rhw = z + 0.01f;
+    uw = wf / tw;
+    q->v[1].u = uw + s->coords->u + du;
+    q->v[1].v = s->coords->v + dv;
+    q->v[2].z = 1.0f - z;
+    q->v[2].rhw = z + 0.01f;
+    q->v[2].u = du + s->coords->u;
+    vh = hf / tw;
+    q->v[2].v = vh + s->coords->v + dv;
+    q->v[3].z = 1.0f - z;
+    q->v[3].rhw = z + 0.01f;
+    q->v[3].u = uw + s->coords->u + du;
+    q->v[3].v = s->coords->v + dv;
+    q->v[4].z = 1.0f - z;
+    q->v[4].rhw = z + 0.01f;
+    q->v[4].u = uw + s->coords->u + du;
+    q->v[4].v = vh + s->coords->v + dv;
+    q->v[5].z = 1.0f - z;
+    q->v[5].rhw = z + 0.01f;
+    q->v[5].u = du + s->coords->u;
+    q->v[5].v = vh + s->coords->v + dv;
+    d2_SetQuadColour(q, 200, 200, 200);
+    d2_QuadCount++;
+    d2_QuadZ++;
   }
-  q = &d2_Quads[d2_QuadCount];
-  if (w * scale + x < d2_ClipLeft || x > d2_ClipRight || h * scale + y < d2_ClipTop || y > d2_ClipBottom)
-    return 0;
-  if (x < d2_ClipLeft) {
-    du = d2_ClipLeft - x;
-    x = d2_ClipLeft;
-    w = (int)(s->w - du);
-  }
-  if (y < d2_ClipTop) {
-    dv = d2_ClipTop - y;
-    y = d2_ClipTop;
-    h = (int)(s->h - dv);
-  }
-  if (w * scale + x > d2_ClipRight)
-    w = d2_ClipRight - x;
-  if (h * scale + y > d2_ClipBottom)
-    h = (int)((d2_ClipBottom - y) / scale);
-  if (w <= 0 || h <= 0)
-    return 0;
-  hf = (float)h;
-  wf = (float)w;
-  if (d2_SetQuad(x, y, (int)(wf * scale + 0.5f), (int)(hf * scale + 0.5f), q->v) == 0)
-    return 0;
-  q->tex = s->tex[0]->tex;
-  tw = (float)s->tex[0]->w;
-  du *= 1.0f / tw;
-  dv *= 1.0f / tw;
-  z = d2_QuadZ * 0.001f;
-  c = s->coords;
-  q->v[0].z = 1.0f - z;
-  q->v[0].rhw = z + 0.01f;
-  q->v[0].u = du + c->u;
-  q->v[0].v = dv + c->v;
-  q->v[1].z = 1.0f - z;
-  q->v[1].rhw = z + 0.01f;
-  uw = wf / tw;
-  q->v[1].u = uw + c->u + du;
-  q->v[1].v = c->v + dv;
-  q->v[2].z = 1.0f - z;
-  q->v[2].rhw = z + 0.01f;
-  q->v[2].u = du + c->u;
-  vh = hf / tw;
-  q->v[2].v = vh + c->v + dv;
-  q->v[3].z = 1.0f - z;
-  q->v[3].rhw = z + 0.01f;
-  q->v[3].u = uw + c->u + du;
-  q->v[3].v = c->v + dv;
-  q->v[4].z = 1.0f - z;
-  q->v[4].rhw = z + 0.01f;
-  q->v[4].u = uw + c->u + du;
-  q->v[4].v = vh + c->v + dv;
-  q->v[5].z = 1.0f - z;
-  q->v[5].rhw = z + 0.01f;
-  q->v[5].u = du + c->u;
-  q->v[5].v = vh + c->v + dv;
-  d2_SetQuadColour(q, 200, 200, 200);
-  d2_QuadCount++;
-  d2_QuadZ++;
   return q;
 }
 
