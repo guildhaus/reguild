@@ -792,10 +792,9 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
 
 /* tl:0x44cdf0, fills the buffers of slot with the ground under its shadow texture: the terrain patch (or the shadow
    map's) under the texture's rectangle, or a plain quad for a simple shadow; the colour is the light's (dimmed by
-   its power where the texture has no alpha). Returns whether there are triangles. Open (draft, 1333 bytes):
-   the image keeps the colour in slot's argument slot and slot in esi from the start, and builds the texture's
-   half texel from tex->size as an unsigned 64-bit fild; the code paths are the image's, the register and stack
-   assignment is not yet. */
+   its power where the texture has no alpha). Returns whether there are triangles. The clamped corners divide in
+   double (tl:0x44cfcd / 0x44cfef fdiv dword [fw] / [fh]): with both float divisions VC6 shares one reciprocal 1 / fw
+   (1 / fh) between them; 1 - 2 half is a (lifted) local. */
 
 char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
   D3OBJECT *light;
@@ -840,18 +839,19 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
     half = 0.5f / slot->tex->size;
     u0 = half;
     v0 = 1.0f - half;
+    a = 1.0f - (half + half);
     fw = (float)(x1 - x0);
-    du = (1.0f - (half + half)) / fw;
+    du = a / fw;
     fh = (float)(z1 - z0);
-    dv = -((1.0f - (half + half)) / fh);
+    dv = -(a / fh);
     if (x0 < 0) {
-      u0 = -x0 / fw;
+      u0 = (double)-x0 / fw;
       x0 = 0;
     }
     if (x1 >= slot->size)
       x1 = slot->size - 1;
     if (z0 < 0) {
-      v0 = z0 / fh;
+      v0 = (double)z0 / fh;
       z0 = 0;
     }
     if (z1 >= slot->size)
