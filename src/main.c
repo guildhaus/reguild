@@ -2940,9 +2940,7 @@ int main_ChooseCity(int unused, int host) {
     tower = d3_CreateObject(0, &pos.v, &rot, "sp_STADTTURM");
     tower->objectFlags |= D3OF_SHADOWCASTER;
     tower->stateFlags = (tower->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
-#ifndef DCP_TARGET_tl /* the TL has no software relighting (the hardware lights) */
     d3_RelightObject(tower);
-#endif
     d3t_PlayAnim(tower, "sonstiges\\wimpel_STADTTURM.baf", 1);
   }
   d3if_Show(sel, 0);

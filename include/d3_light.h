@@ -84,4 +84,13 @@ void d3fl_MakeLight(struct D3FLMAP *map); /* 0x441860 (d3_fl.c) */
 void d3_LightInvalidate(
     unsigned char on); /* 0x4538a0 (d3_engine.h: d3_LightInvalidate(int)) */
 
+#ifdef DCP_TARGET_tl
+/* The TL has no software relighting (Direct3D 8's lights light its objects; its d3_light has neither function): the
+   game's relight calls compile to nothing there (ch, cm, ecmd, he_b, lc, lcdom, main, rd, d3_interface: no call in
+   the TL image), and an `if (obj)` left around one to nothing too. Ours: how the TL's engine header made the game
+   sources compile unchanged; after the prototypes (macros count no declaration). */
+#define d3_RelightObject(obj)
+#define d3_RelightObjects(obj)
+#endif
+
 #endif

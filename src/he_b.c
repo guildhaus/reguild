@@ -1625,9 +1625,7 @@ D3OBJECT *he_CreateConstruction(D3VECTOR *rot, D3VECTOR *pos,
     obj->pos.z = pos->z;
   }
   d3if_ShowTree(obj, 0);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   d3_RelightObjects(obj);
-#endif
   ev->constructStage = -1;
   ev->constructScript = -1;
   he_ShowConstruction(ev);

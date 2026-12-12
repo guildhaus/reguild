@@ -303,9 +303,7 @@ char d3if_Reload(D3OBJECT *obj, char *name) {
     tex_ReloadAll(0, 0);
 #endif
     if (obj->material && obj->material->surf[0].mesh) {
-#ifndef DCP_TARGET_tl /* the TL's (tl:0x43b1e0) does not relight (the hardware lights) */
       d3_RelightObject(obj);
-#endif
       return 1;
     }
   }

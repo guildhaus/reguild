@@ -4865,9 +4865,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
           key = (float)sv_DayPhase + sv_DayPhaseFrac;
           d3_ForEachObject(d3_DefaultScene, b->object, 0x21e,
                            (D3OBJECTCB)d3_SetLightKeyCB, &key);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
           d3_RelightObjects(b->object);
-#endif
           if (b->smokeEffect != -1) {
             sc = evt_FindById(b->smokeEffect);
             if (sc != 0)
@@ -5076,9 +5074,7 @@ int cm_ExCharModel(G17MSG *m, G17STAT *s) {
     c->scene->obj = t;
     c->scene->obj->owner = owner;
     c->scene->obj->pickId = 0x3000000;
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
     d3_RelightObject(c->scene->obj);
-#endif
     c->scene->obj->stateFlags = (c->scene->obj->stateFlags & ~D3OF_TRANSIENT2) | D3OF_TRANSIENT1;
     c->scene->obj->kind = 2;
     strcpy(buf, m->model.name);

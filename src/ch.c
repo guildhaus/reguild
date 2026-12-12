@@ -214,16 +214,12 @@ void ch_SetVisible(CHARACTER *ch, int show) {
     d3if_ShowTree(ch->obj, show);
     if (ch->rightHand)
       d3if_Show(ch->rightHand, show);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
     if (show)
       d3_RelightObject(ch->obj);
-#endif
     if (ch->transport) {
       d3if_ShowTree(ch->transport->obj, show);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
       if (show)
         d3_RelightObject(ch->transport->obj);
-#endif
     }
     if (ch->lowPolyBody)
       d3if_Show(ch->lowPolyBody, show);
@@ -267,17 +263,13 @@ void ch_InflateModel(CHARACTER *ch) {
 
 void ch_SetPos(CHARACTER *ch, D3VECTOR *pos, int relight) {
   d3_SetObjectPos(ch->obj, pos);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   if (relight)
     d3_RelightObject(ch->obj);
-#endif
   ch_PlaceOnGround(ch, 0);
   if (ch->transport) {
     ch_PlaceTransport(ch, 0);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
     if (relight)
       d3_RelightObject(ch->transport->obj);
-#endif
   }
   if (ch->lowPolyBody)
     ch_UpdateLowPoly(ch);
@@ -522,9 +514,7 @@ void ch_UpdateLowPoly(CHARACTER *ch) {
         d3if_Show(ch->obj, 0);
       if (ch->lowPolyBody->type == 1) {
         d3if_Show(ch->lowPolyBody, 1);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
         d3_RelightObject(ch->lowPolyBody);
-#endif
       }
       return;
     }
@@ -545,9 +535,7 @@ void ch_UpdateLowPoly(CHARACTER *ch) {
             !ch->scriptGroup) {
           if (ch->lowPolyBody->type == 1 && !ch->flags.hidden) {
             d3if_Show(ch->lowPolyBody, 1);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
             d3_RelightObject(ch->lowPolyBody);
-#endif
           }
         } else if (ch->lowPolyBody->type != 1)
           d3if_Show(ch->lowPolyBody, 0);
@@ -560,9 +548,7 @@ void ch_UpdateLowPoly(CHARACTER *ch) {
       } else {
         if (ch->obj->type == 1 && !ch->flags.hidden) {
           d3if_Show(ch->obj, 1);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
           d3_RelightObject(ch->obj);
-#endif
         }
         if (ch->lowPolyBody->type != 1)
           d3if_Show(ch->lowPolyBody, 0);
@@ -611,17 +597,13 @@ void ch_UpdateLowPoly(CHARACTER *ch) {
         !ch->scriptGroup) {
       if (ch->obj->type == 1 && !ch->flags.hidden) {
         d3if_Show(ch->obj, 1);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
         d3_RelightObject(ch->obj);
-#endif
       }
     } else if (ch->obj->type != 1)
       d3if_Show(ch->obj, 0);
   } else if (ch->obj->type == 1 && !ch->flags.hidden) {
     d3if_Show(ch->obj, 1);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
     d3_RelightObject(ch->obj);
-#endif
   }
   if (ch->lowPolyBody->type != 1)
     d3if_Show(ch->lowPolyBody, 0);
@@ -670,9 +652,7 @@ int ch_CreateMesh(CHARACTER *ch, char *name, D3VECTOR *pos) {
     ch->obj->flagBits.simpleShadow = 0;
   ch->obj->pickId = 0x3000000;
   ch_PlaceOnGround(ch, 0);
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   d3_RelightObject(ch->obj);
-#endif
   d3_UpdateObject(ch->obj, 1);
   ch->kind = 1;
   if (strstr(ch->name, "RATTE") || strstr(ch->name, "HUND") ||
@@ -2423,9 +2403,7 @@ void ch_SetHandObject(CHARACTER *ch, int hand, char *name) {
     (*slot)->D3OF_SCENESAVED_B &= ~D3OF_SCENESAVED;
     (*slot)->flags &= ~D3OF_INQUAD;
     (*slot)->kind = 5;
-#ifndef DCP_TARGET_tl /* no software relighting in the TL */
     d3_RelightObject(*slot);
-#endif
     if (hand == 1)
       d3_AttachToBone(*slot, "d3_LeftHand");
     else if (hand == 2)
