@@ -1157,6 +1157,7 @@
 0x0045d1b0 d2_NewObject
 0x0045d220 d2_AddRefcount
 0x0045d280 d2_SubRefcount
+0x0045d2e0 d2_OpenPic
 0x0045d550 d2_CreatePicObj
 0x0045d560 d2_MoveObj
 0x0045d750 d2_ShowPicture

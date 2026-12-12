@@ -1756,7 +1756,9 @@ void d2_SubRefcount(int pic) {
 }
 /* 0x46cb20, creates an object showing a picture at x, y */
 
-/* tl:0x45d2e0, draft: the image holds pic in ebx and the new object in ebp, ours the reverse */
+/* tl:0x45d2e0. Each case returns n itself (the exe's case 5 / 8 breaks to the final return): the reference in that
+   block lifts n's priority from 51 to 74, above set's 56, so n takes ebp before set does and pic ebx (c2trace
+   --prio; with the break ours had pic in ebp and n in ebx; the exe's n has a third use in its record index) */
 int d2_OpenPic(int x, int y, int pic) {
   int n;
   D2OBJ *o;
@@ -1824,7 +1826,7 @@ int d2_OpenPic(int x, int y, int pic) {
     o->picH = set->h;
     d2_Objs_ptr[n].shadowX = 8;
     d2_Objs_ptr[n].shadowY = 8;
-    break;
+    return n;
   }
   return n;
 }

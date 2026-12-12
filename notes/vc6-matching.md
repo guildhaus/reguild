@@ -4349,6 +4349,17 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
   extra 4-byte temp was a CSE temp that did not nest.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
+- **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,
+  TL, 23 -> byte): the case's own `return n;` puts a use of n in the case's block (`+refcost * P`: P = 7 there,
+  +14) and drops the `-P` of living through it unreferenced (+7): n 51 -> 74, above set's 56 (the exe's n has a
+  third use in its record index `n * 0xa8`, the TL's `n * 0x2f4` two). The returns merge into one tail, so the code
+  is the same but the registers. `c2trace --prio '^n$'` shows the block whose term is negative; a statement there
+  that names the candidate without code (a return of it, a store of it the original repeats) is the lever.
+- **Two candidates of equal priority: the one whose LAST definition stands in the later block goes first**
+  (d2_MakeSurface, TL, open): the tie key (`T QUEUE .. tie K`) is set at every def by C2's walk over the blocks in
+  layout order, each from its last tuple back (`C2TRACE_KEY=1 c2trace --raw`, `T KEY` lines), so the key of the
+  last def in layout order wins: `if (tw <= th) tw = th; th = tw;` gives th the key (0x69 > 0x68) and th the
+  first pick (esi). Self-copies (`tw = tw`) fold before the walk and do not move it.
 - **ebx / ebp swapped over a whole long loop (19 allocation passes, bulk split in regions), a search counter in ebx
   where the original has it in edx, an array address recomputed (`lea eax,[k+k*2]; shl; add`) where the original
   reuses `lea ebp,[labels+k*196]`**: check the meaning first. The decompiled arm reused the counter (`if (k == 0) {
