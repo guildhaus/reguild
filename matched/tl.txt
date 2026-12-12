@@ -1568,6 +1568,7 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
+0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -3158,6 +3159,9 @@
 0x0051cb00 sv_DrawBalanceBar
 0x0051ce10 sv_StartBand
 0x0051ce90 sv_EndBand
+0x0051cea0 sv_UpdateBand
+0x0051d190 sv_UpdateBandLed
+0x0051d480 sv_DrawRubberBand
 0x0051d510 sv_BookKeys
 0x0051d9c0 sv_UpdateBook
 0x0051dad0 sv_TurnBook

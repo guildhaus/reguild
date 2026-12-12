@@ -6426,6 +6426,76 @@ void sv_EndBand(void) { sv_BandActive = 0; }
    - the equal-valued `?:` on the object pointer against c keep that pointer (eax) live past the handle load,
      so the handle takes ecx, and give c the references that keep it in esi against sx. */
 
+#ifdef DCP_TARGET_tl
+/* <d3dx8math.h>'s D3DXVec3Project (the SDK header does not compile beside the exe's <d3d.h>) and the TL's projection
+   (src/tl/d3_d3d.c) */
+D3VECTOR *__stdcall D3DXVec3Project(D3VECTOR *out, const D3VECTOR *v, const void *viewport, const D3MATRIX *proj,
+                                    const D3MATRIX *view, const D3MATRIX *world);
+extern D3MATRIX d3d_Projection;
+void dd_BeginLines(void);
+void dd_EndLines(void);
+
+/* tl:0x51cea0: the character's box (its mesh's GetBox with the camera matrix, after d3_UpdateWorldMatrix) is averaged and projected
+   through the viewport (D3DXVec3Project, the identity as view and world); in front of the camera and inside the
+   band it is selected. The sum adds the first corner eight times (the image's loop does not advance, tl:0x51d091) */
+void sv_UpdateBand(void) {
+  int left, right, top, bottom;
+  D3VECTOR p;
+  D3VECTOR4 sum;
+  D3MATRIX ident;
+  int i;
+  AICHAR *c;
+  D3OBJECT *obj;
+  D3VERTEX *v;
+  int n;
+  unsigned bits;
+
+  if (sv_BandActive == 0)
+    return;
+  sv_StripEntries.x1 = min(max(d3engine_ViewportInfo.left, dm_L.x), d3engine_ViewportInfo.right - 1);
+  sv_StripEntries.y1 = min(max(d3engine_ViewportInfo.top, dm_L.y), d3engine_ViewportInfo.bottom - 1);
+  left = min(sv_StripEntries.x0, sv_StripEntries.x1);
+  top = min(sv_StripEntries.y0, sv_StripEntries.y1);
+  right = max(sv_StripEntries.x0, sv_StripEntries.x1);
+  bottom = max(sv_StripEntries.y0, sv_StripEntries.y1);
+  for (i = 0; i < 0x20; i++) {
+    c = ai_SceneCharsEntries[i];
+    if (c == 0 || c->health == 0)
+      continue;
+    bits = gm_PermissionBits(ai_PlayerId, 0, 0, c);
+    c->selected = 0;
+    if ((bits & 0x800) == 0 || c->scene == 0 || c->scene->scene != d3_DefaultScene)
+      continue;
+    obj = c->scene->obj;
+    if (obj->info == 0)
+      continue;
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+    v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->cameraMatrix);
+    if (v == 0)
+      continue;
+    sum.x = 0.0f;
+    sum.y = 0.0f;
+    sum.z = 0.0f;
+    d3_MatIdentity(&ident);
+    for (n = 8; n != 0; n--) {
+      sum.x += v->x;
+      sum.y += v->y;
+      sum.z += v->z;
+    }
+    sum.x *= 0.125f;
+    sum.y *= 0.125f;
+    sum.z *= 0.125f;
+    p.x = sum.x;
+    p.y = sum.y;
+    p.z = sum.z;
+    if (p.z >= 0.0f) {
+      D3DXVec3Project(&p, &p, &d3d_Viewport, &d3d_Projection, &ident, &ident);
+      if (p.z >= 0.0f && p.z <= 1.0f && left <= p.x && right >= p.x && top <= p.y && bottom >= p.y)
+        c->selected = 1;
+    }
+  }
+}
+#else
 void sv_UpdateBand(void) {
   int left, right, top, bottom, i, n, iz, sx, sy;
   unsigned bits;
@@ -6475,9 +6545,70 @@ void sv_UpdateBand(void) {
       c->selected = 1;
   }
 }
+#endif
 /* 0x52f0d0, sv_UpdateBand for the 0x8000 mode of sv_RunFrame: the same band and projection, but a character is
    selectable when ai_LedSelectBits gives 0x800 (led by the player's character) instead of gm_PermissionBits. */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x51d190: sv_UpdateBand with ai_LedSelectBits */
+void sv_UpdateBandLed(void) {
+  int left, right, top, bottom;
+  D3VECTOR p;
+  D3VECTOR4 sum;
+  D3MATRIX ident;
+  int i;
+  AICHAR *c;
+  D3OBJECT *obj;
+  D3VERTEX *v;
+  int n;
+  unsigned bits;
+
+  if (sv_BandActive == 0)
+    return;
+  sv_StripEntries.x1 = min(max(d3engine_ViewportInfo.left, dm_L.x), d3engine_ViewportInfo.right - 1);
+  sv_StripEntries.y1 = min(max(d3engine_ViewportInfo.top, dm_L.y), d3engine_ViewportInfo.bottom - 1);
+  left = min(sv_StripEntries.x0, sv_StripEntries.x1);
+  top = min(sv_StripEntries.y0, sv_StripEntries.y1);
+  right = max(sv_StripEntries.x0, sv_StripEntries.x1);
+  bottom = max(sv_StripEntries.y0, sv_StripEntries.y1);
+  for (i = 0; i < 0x20; i++) {
+    c = ai_SceneCharsEntries[i];
+    if (c == 0 || c->health == 0)
+      continue;
+    bits = ai_LedSelectBits(ai_PlayerId, c);
+    c->selected = 0;
+    if ((bits & 0x800) == 0 || c->scene == 0 || c->scene->scene != d3_DefaultScene)
+      continue;
+    obj = c->scene->obj;
+    if (obj->info == 0)
+      continue;
+    d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+    v = obj->info->mesh->GetBox(obj, obj->info, &obj->material->cameraMatrix);
+    if (v == 0)
+      continue;
+    sum.x = 0.0f;
+    sum.y = 0.0f;
+    sum.z = 0.0f;
+    d3_MatIdentity(&ident);
+    for (n = 8; n != 0; n--) {
+      sum.x += v->x;
+      sum.y += v->y;
+      sum.z += v->z;
+    }
+    sum.x *= 0.125f;
+    sum.y *= 0.125f;
+    sum.z *= 0.125f;
+    p.x = sum.x;
+    p.y = sum.y;
+    p.z = sum.z;
+    if (p.z >= 0.0f) {
+      D3DXVec3Project(&p, &p, &d3d_Viewport, &d3d_Projection, &ident, &ident);
+      if (p.z >= 0.0f && p.z <= 1.0f && left <= p.x && right >= p.x && top <= p.y && bottom >= p.y)
+        c->selected = 1;
+    }
+  }
+}
+#else
 void sv_UpdateBandLed(void) {
   int left, right, top, bottom, i, n, iz, sx, sy;
   unsigned bits;
@@ -6528,15 +6659,22 @@ void sv_UpdateBandLed(void) {
       c->selected = 1;
   }
 }
+#endif
 
 /* 0x52f2c0, draws the rubber band rectangle (four dd_Line in colour -1) between the corners of sv_StripEntries while
    sv_BandActive is set */
 void sv_DrawRubberBand(void) {
   if (sv_BandActive != 0) {
+#ifdef DCP_TARGET_tl /* tl:0x51d489: one batch of lines */
+    dd_BeginLines();
+#endif
     dd_Line(sv_StripEntries.x0, sv_StripEntries.y0, sv_StripEntries.x1, sv_StripEntries.y0, -1);
     dd_Line(sv_StripEntries.x1, sv_StripEntries.y0, sv_StripEntries.x1, sv_StripEntries.y1 + 1, -1);
     dd_Line(sv_StripEntries.x1, sv_StripEntries.y1, sv_StripEntries.x0, sv_StripEntries.y1, -1);
     dd_Line(sv_StripEntries.x0, sv_StripEntries.y1, sv_StripEntries.x0, sv_StripEntries.y0, -1);
+#ifdef DCP_TARGET_tl
+    dd_EndLines();
+#endif
   }
 }
 /* 0x52f340, the page keys of the book: the button 0x767 turns forward (sv_BookForward), 0x768 backward (sv_BookBack) */
