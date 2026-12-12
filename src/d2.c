@@ -4622,6 +4622,85 @@ int win;
 }
 /* 0x472800, resizes a window (grows in height so that all objects fit) */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x4623d0, the TL's: no dirty rectangle; a framed window (flag 4) is snapped to whole frame pieces (the frame's
+   corner pictures twice plus whole edge pieces, d2_Pics[frame + 4] across and [frame + 10] down), once after
+   the resize and again after the screen clamp. Draft: in the second snap the original loads the corner width into
+   edx (tl:0x4625f5), ours into eax (7 bytes); the order of the four loads tried (this one is closest) */
+void d2_ResizeWindow(int w, int h, int win) {
+  D2WIN *wn = &d2_WinsTbl[win];
+  int delta, dw, i;
+  D2SURF desc;
+  D2OBJ *o;
+  D2PIC *p;
+  int fw, fh, ew, eh;
+  void *ns;
+  D2SURF *old;
+
+  if (wn->active) {
+    dw = w - wn->w;
+    delta = h - wn->h;
+    for (i = 0; i < wn->nobjs; i++) {
+      o = &d2_Objs_ptr[wn->objs[i]];
+      if (wn->y + wn->h + delta < o->y + o->h)
+        delta = o->y - wn->y - wn->h + 8 + o->h;
+    }
+    if (wn->surf0) {
+      mem_Free(wn->surf0);
+      wn->surf0 = 0;
+    }
+    if (wn->surf1) {
+      mem_Free(wn->surf1);
+      wn->surf1 = 0;
+    }
+    if (wn->surf2) {
+      memset(&desc, 0, sizeof desc);
+      desc.w = w;
+      desc.h = h;
+      ns = d2_MakeSurface(&desc, 0xb);
+      old = wn->surf2;
+      d2_BlitPart(0, 0, old->w, old->h, old, 0, 0, ns);
+      d2_FreeSurface(wn->surf2);
+      wn->surf2 = ns;
+    }
+    wn->w += dw;
+    wn->h += delta;
+    if (wn->flags & 4) {
+      p = &d2_Pics[wn->frame];
+      fw = p[0].w;
+      ew = p[4].w;
+      fh = p[0].h;
+      eh = p[10].h;
+      wn->w = (wn->w - fw * 2) / ew * ew + fw * 2;
+      wn->h = (wn->h - fh * 2) / eh * eh + fh * 2;
+    }
+    o = &d2_Objs_ptr[wn->parent];
+    o->clipy1 = wn->y + wn->h;
+    o->clipx1 = wn->w + wn->x;
+    if (wn->y + wn->h > d2_ScreenHVar)
+      wn->h = d2_ScreenHVar - wn->y;
+    if (wn->w + wn->x > d2_ScreenWidth)
+      wn->w = d2_ScreenWidth - wn->x;
+    if (wn->flags & 4) {
+      p = &d2_Pics[wn->frame];
+      fh = p[0].h;
+      ew = p[4].w;
+      eh = p[10].h;
+      fw = p[0].w;
+      wn->w = (wn->w - fw * 2) / ew * ew + fw * 2;
+      wn->h = (wn->h - fh * 2) / eh * eh + fh * 2;
+    }
+    for (i = 0; i < wn->nobjs; i++) {
+      o = &d2_Objs_ptr[wn->objs[i]];
+      o->clipy1 = wn->y + wn->h;
+      o->clipx1 = wn->w + wn->x;
+    }
+    o = &d2_Objs_ptr[wn->parent];
+    o->w = wn->w;
+    o->h = wn->h;
+  }
+}
+#else
 void d2_ResizeWindow(short w, short h, int win) {
   D2WIN *wn = &d2_WinsTbl[win];
   int delta, dw, i;
@@ -4676,6 +4755,7 @@ void d2_ResizeWindow(short w, short h, int win) {
     o->h = wn->h;
   }
 }
+#endif
 /* 0x472a60, ends every live fade: frees the ones flagged remove-when-done (8), marks the others done (4) */
 
 void d2_FinishFades(void) {
@@ -4802,8 +4882,10 @@ int d2_CloseWindow(int win) {
     mem_Free(w->objs);
     w->objs = 0;
   }
+#ifndef DCP_TARGET_tl /* tl:0x462920: no saved background */
   if (w->flags & 0x1000)
     d2_BlitPart(0, 0, w->w, w->h, w->surf0, 0, 0, d2_BackSurf);
+#endif
   if (w->surf0)
     d2_FreeSurface(w->surf0);
   if (w->surf1)
@@ -4812,6 +4894,10 @@ int d2_CloseWindow(int win) {
     d2_FreeSurface(w->surf2);
   if (w->spr)
     d3if_FreeSprite(w->spr);
+#ifdef DCP_TARGET_tl /* tl:0x4629c5: the tiled picture's reference */
+  if (w->bgpic != -1)
+    d2_SubRefcount(w->bgpic);
+#endif
   if (w->text) {
     mem_Free(w->text);
     w->text = 0;

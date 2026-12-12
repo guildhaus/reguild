@@ -1128,6 +1128,7 @@
 0x00461dd0 d2_SetBackgroundTexture
 0x00462330 d2_ScrollWindowBy
 0x00462810 d2_RemoveWindow
+0x00462920 d2_CloseWindow
 0x00462a20 d2_RaiseObject
 0x00462aa0 d2_RaiseWindow
 0x00462bb0 d2_AddToDrawOrder

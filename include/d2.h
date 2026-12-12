@@ -418,8 +418,12 @@ void d2_CreateScrollButtons(int x, int y, int win, int obj,
 int d2_CreateWindow();  /* 0x472390, creates a window, its index; -1 none free, 0 no surface. @original why: d2.c defines it K&R style (short x, y, w; int h; unsigned int flags); every caller, d2.c's own after the definition too, pushes promoted ints (movsx; byte-matched d2_CreateChildWindow) */
 /* clang-format on */
 void d2_ScrollWindowBy(int a, int b, int win); /* 0x472760, scrolls a window */
+#ifdef DCP_TARGET_tl
+void d2_ResizeWindow(int w, int h, int win); /* tl:0x4623d0, the size as dwords */
+#else
 void d2_ResizeWindow(short w, short h,
                      int win); /* 0x472800, resizes a window */
+#endif
 void d2_FinishFades(void);     /* 0x472a60 */
 #ifdef DCP_TARGET_tl
 int d2_CreateChildWindow(int x, int y, int w, int h, unsigned int flags,
