@@ -1103,6 +1103,7 @@
 0x0045c650 d2_SetSliderFlags
 0x0045c670 d2_CreateSlider
 0x0045c770 d2_WinCreateSlider
+0x0045c7c0 d2_DrawButton
 0x0045ca10 d2_CenterObj
 0x0045ca90 d2_SetObjWidth
 0x0045cc40 d2_WinOpenRaw

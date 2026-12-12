@@ -1603,7 +1603,11 @@ void d2_DrawButton(int id, D2SURF *surf) {
   void *sprites;
   int len, i;
   int frame = 0;
+#ifdef DCP_TARGET_tl /* tl:0x45c7e1: a byte */
+  unsigned char color = 8;
+#else
   int color = 8;
+#endif
 
   w = &d2_Objs_ptr[id];
   style = w->style;
