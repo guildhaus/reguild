@@ -5006,9 +5006,23 @@ void d2_AddToDrawOrder(int obj, D2WIN *win) {
 /* 0x4731d0, creates a picture object on a window (position scrolled in both directions) */
 #ifdef DCP_TARGET_tl
 int d2_WinOpenPic(int x, int y, int pic, int win) {
+  D2WIN *w = &d2_WinsTbl[win];
+  int obj;
+
+  if (!w->active)
+    return -1;
+  if (w->nobjs >= 0x180) {
+    err_Message("Too many objects on window!");
+    return -1;
+  }
+  w->objs[w->nobjs] = d2_CreatePicObj(w->x - w->scrollX + x, w->y - w->scrollY + y, pic);
+  obj = w->objs[w->nobjs];
+  if (obj != -1)
+    d2_AddToWin(obj, win); /* tl:0x462d2b: the window and clip set up there */
+  return obj;
+}
 #else
 int d2_WinOpenPic(short x, short y, int pic, int win) {
-#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj, bw, bh;
 
@@ -5038,6 +5052,7 @@ int d2_WinOpenPic(short x, short y, int pic, int win) {
   }
   return obj;
 }
+#endif
 /* 0x473350, the same without the horizontal scroll, and with a style */
 
 #ifdef DCP_TARGET_tl

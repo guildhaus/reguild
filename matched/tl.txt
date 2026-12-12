@@ -1132,6 +1132,7 @@
 0x00462a20 d2_RaiseObject
 0x00462aa0 d2_RaiseWindow
 0x00462bb0 d2_AddToDrawOrder
+0x00462ca0 d2_WinOpenPic
 0x00462d40 d2_WinOpenPicStyled
 0x00462ea0 d2_SetObjText
 0x00462f10 d2_SetCaption
