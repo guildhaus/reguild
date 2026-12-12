@@ -441,7 +441,11 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
 /* tl:0x469ce0, the bank of a shape file's bank (f): shapes of about one size that fit share atlases (each
    texture holds a grid of bank-sized cells, compressed to DXT5 when the bank has alpha); a bank of big or mixed
    shapes gets each shape its own tiles (a texture of a power of two per tile, several tiles a texture when they
-   are small) */
+   are small). The size tests set mixed too, and the tile branch runs under `if (mixed != 0)`: the image lays the
+   tile branch first and jumps to the atlas branch (tl:0x469e4a je); a tile copy runs under `if (n != cnt)`, the
+   whole-tile copy in the else (tl:0x46a098 je to tl:0x46a192). Draft (at the image's size): registers, f in edi
+   and b in esi (the image: esi / ebp), mixed in ebp (the image: its slot) and f->n cached in a slot (the image
+   reloads it in the min / max loop, frame 0x238) */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
   D2FILESHP *fs;
@@ -486,7 +490,9 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
     if ((float)maxw / minw > 2.0f || (float)maxh / minh > 2.0f)
       mixed = 1;
   }
-  if ((int)b->w > d2_ShapeMaxTile || b->w > 0x200 || mixed != 0) {
+  if ((int)b->w > d2_ShapeMaxTile || b->w > 0x200)
+    mixed = 1;
+  if (mixed != 0) {
     for (k = 0; k < f->n; k++) {
       fs = d2_GetFileShape(f, k);
       tile = d2_NextPow2(fs->w < fs->h ? fs->w : fs->h);
@@ -535,12 +541,7 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
         src.top = i / nx * tile;
         src.right = src.left + tile;
         src.bottom = src.top + tile;
-        if (n == cnt) {
-          D3DXLoadSurfaceFromSurface(t->surf, 0, 0, tmp->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
-          s->coords[i].u = 0;
-          s->coords[i].v = 0;
-          s->coords[i].surf = t;
-        } else {
+        if (n != cnt) {
           per = size / tile;
           cells = per * per;
           for (m = 0; m < cells && pos < n; m++) {
@@ -560,6 +561,11 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
             s->coords[pos].surf = t;
             pos++;
           }
+        } else {
+          D3DXLoadSurfaceFromSurface(t->surf, 0, 0, tmp->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
+          s->coords[i].u = 0;
+          s->coords[i].v = 0;
+          s->coords[i].surf = t;
         }
         s->tex[i] = t;
         d2_UpdateSurfaceMem(t);
