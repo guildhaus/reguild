@@ -1162,8 +1162,10 @@
 0x0045d1b0 d2_NewObject
 0x0045d220 d2_AddRefcount
 0x0045d280 d2_SubRefcount
+0x0045d550 d2_CreatePicObj
 0x0045d560 d2_MoveObj
 0x0045d750 d2_ShowPicture
+0x0045d790 d2_HidePicture
 0x0045e420 d2_DrawAll
 0x0045e930 d2_RemoveObj
 0x0045eb70 d2_ClearScreen
@@ -4394,6 +4396,7 @@
 0x005c0de0 ai_UseGoodSkillBonus
 0x005c0e90 ai_UseGoodDistrust
 0x005c0fd0 ai_ListFiles
+0x005c10d0 ai_FilePickWindow
 0x005c1410 ai_MessageBox
 0x005c15f0 ai_RegisterSaveSlot
 0x005c16a0 ai_FillSaveSlots
@@ -6871,6 +6874,7 @@
 0x0071b878 d2_PenSize
 0x0071b87c d2_LastWindowPtr
 0x0071b888 d2_PicShift
+0x0071b8c8 d2_BackgroundTex
 0x0071b8dc d2_HoverBlocked
 0x0071b8e4 d2_PointerLook
 0x0071b8e8 d2_CutsceneActive
@@ -7271,6 +7275,7 @@
 0x0078a2f0 ai_TimeCopyRec
 0x0078a300 main_pInstance
 0x0078a320 ai_Rivals
+0x0078a340 main_Family_gw7
 0x0078a380 main_NetHost
 0x0078a400 main_AppDir
 0x0078a520 main_NetSaveName_str
@@ -7294,6 +7299,7 @@
 0x0078c560 ai_SceneCharsEntries
 0x0078c5e0 sv_SkyScaleVar
 0x0078c600 sv_StripEntries
+0x0078c614 sv_SeasonState
 0x0078c618 sv_ClickedBuildingObj
 0x0078c61c sv_ClickedItemCurrent
 0x0078c620 sv_ClickedCharCurrent

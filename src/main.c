@@ -213,6 +213,9 @@ void main_ShutdownScreen(void) {
   d3if_SelectScene(0, 1);
   d3t_FreeSnowMipmaps();
   d3_Shutdown();
+#ifdef DCP_TARGET_tl /* tl:0x51fa66: the TL closes the display here (d8_vesa) */
+  dd_Exit();
+#endif
   di_Exit();
 }
 /* 0x5316d0, shuts the game modules down in reverse order of their start (0x520f10 unregisters the tick callback of the sv screens) */
@@ -270,6 +273,7 @@ void d2_LostRenderTarget(void);     /* tl:0x469260 */
 void d2_ResetRenderTarget(void);    /* tl:0x469270 */
 int d2_ExitShapes(void);            /* tl:0x46b4a0 */
 int d2_ResetShapes(void);           /* tl:0x46be40 */
+void d2_HidePicture(void);          /* tl:0x45d790 */
 /* tl:0x51fb20, the TL's: WM_SYSCOLORCHANGE clears the screen surface; on activation a lost device (neither E_FAIL nor
    D3D_OK from TestCooperativeLevel) is waited for until it can be reset (D3DERR_DEVICENOTRESET, 250 ms steps), then
    everything in the default pool is released, the device reset (d3_ResetDevice) and the buffers made again */
@@ -436,7 +440,11 @@ void main_BuildVersionString(char *out) {
     if (strcmp(tok[0], months[i]) == 0)
       break;
   }
+#ifdef DCP_TARGET_tl
+  sprintf(out, "Die Gilde - Gold Edition - 2.06"); /* tl:0x51fe85 */
+#else
   sprintf(out, "Europa 1400 - Gold Edition - 2.06");
+#endif
 }
 /* 0x531b50, creates the single instance mutex "Die Gilde" (the handle stored in *mutex); returns 1 when it already existed (ERROR_ALREADY_EXISTS), 0 when new, -1 on failure */
 
@@ -852,7 +860,11 @@ int main_HostNetworkGame(void) {
   char c;
 
   if (main_PlayerCountDialog() != 0) {
+#ifdef DCP_TARGET_tl
+    d2_HidePicture(); /* tl: the background picture (d2.c) */
+#else
     main_Nothing();
+#endif
     if (main_ChooseCity(1, 1) != 0) {
       sprintf(main_NetSaveName_str, "%s/%s.net", main_CitiesDir, ai_CityName);
       strcpy(main_NetHost, "127.0.0.1");
@@ -1382,7 +1394,11 @@ void main_Menue(void) {
     if (dm_L.lclick != 0 && d2_PointerObj != -1) {
       if (d2_PointerObj == bnew) {
         d2_EnableObject(win, 0);
+#ifdef DCP_TARGET_tl
+        d2_HidePicture(); /* tl: the background picture (d2.c) */
+#else
         main_Nothing();
+#endif
         hmt_Reset();
         if (main_NewSinglePlayerGame() != 0) {
           sv_PopRequest = 1;
@@ -2932,7 +2948,11 @@ void main_CloseLoadingScreen(void) {
   while ((fade->flags & 4) == 0)
     sv_RunFrame(0, mask);
   d2_CloseView(init_StatusForm);
+#ifdef DCP_TARGET_tl
+  d2_HidePicture(); /* tl: the background picture (d2.c) */
+#else
   main_Nothing();
+#endif
   d2_ClearSurface(d2_ScreenSurf);
   d2_CutsceneActive = 0;
   d2_ReleaseFade(fade);
@@ -3395,7 +3415,11 @@ void main_EndRound(void) {
     while ((fade->flags & 4) == 0)
       sv_RunFrame(0, sv_FrameMask | 0x80);
     sv_DestroyScrollForm();
+#ifdef DCP_TARGET_tl
+    d2_HidePicture(); /* tl: the background picture (d2.c) */
+#else
     main_Nothing();
+#endif
   }
   cm_SendMoveGoodsUnchecked(-1, ai_Chars[ai_PlayerId].netId, ai_OwnPlayer,
                             -he_SumApEventCosts(ai_PlayerId));
@@ -3864,7 +3888,7 @@ void main_RoundReport(void) {
     t = sv_RunFrame(main_RoundReport, 0x24087);
     while (t != 0) {
       sv_ScrollFormAnimate();
-      if (d2_ClickId == 0 || dii_Last == 0x1c)
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c)
         sv_PopRequest = 1;
       t = sv_RunFrame(main_RoundReport, 0x24087);
     }

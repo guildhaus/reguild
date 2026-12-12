@@ -98,6 +98,7 @@ int d2_TextCursorPic = -1;   /* 0x5fe758, "_TEXT_CURSOR" */
    [picScale * 4 + tl:0x627bc8] for a scale other than 0 / 1 / -1) */
 float d2_ScaleFactors[5] = {0.5f, 1.0f, 1.0f, 1.0f, 1.5f};
 int d2_BackgroundPic = -1; /* tl:0x627bd4, the picture d2_ShowPicture tl:0x45d750 shows as the background */
+void *d2_BackgroundTex = 0; /* tl:0x71b8c8, its texture (d2_ShowPicture tl:0x45d750, d2_HidePicture tl:0x45d790) */
 #endif
 int d2_PointerMoved = 1;     /* 0x5fe75c */
 
@@ -1883,6 +1884,18 @@ void d2_ShowPicture(int pic) {
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x45d790 (TL only), takes the background picture away: releases its reference and forgets it and its
+   texture (main_CloseLoadingScreen, main_Menue, main_HostNetworkGame, main_EndRound, lobby, cm's cutscenes, the TL's
+   d2_ShowPicture before a new one). The name is ours */
+
+void d2_HidePicture(void) {
+  if (d2_BackgroundPic != -1)
+    d2_SubRefcount(d2_BackgroundPic);
+  d2_BackgroundPic = -1;
+  d2_BackgroundTex = 0;
+}
+#endif
 /* 0x46d040, draws a picture (or a frame of one) at x, y on a surface */
 
 void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
