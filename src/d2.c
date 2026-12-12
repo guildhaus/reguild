@@ -51,6 +51,7 @@ extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
 extern int d2_ShapeFormat;         /* tl:0x628108, shp.c */
 extern int d2_ShapeMaxTile;        /* tl:0x628110, shp.c */
 extern int d2_QuadZ;               /* tl:0x71b928, shp.c */
+extern struct ID3DXRenderToSurface *d2_RenderTarget; /* tl:0x71b90c, surface.c */
 extern char d2_TexPow2;            /* tl:0x6280d0, surface.c */
 extern char d2_TexSquare;          /* tl:0x6280d1, surface.c */
 extern int d2_MaxTexSize;          /* tl:0x6280d4, surface.c */
@@ -6403,6 +6404,145 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
 #endif
 /* 0x474e80, draws the windows of a view onto its image and copies the image onto the textures */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x464990, the TL's: the view is drawn in two 256-pixel halves, each onto its render target (viewSurf, then
+   texSurf, each first filled from its texture), the windows and objects moved up by 256 for the second; no shape
+   rectangles; the quads queued since the call are flushed into each target. Draft: stack slots and registers (the
+   image's frame keeps yoff at [esp + 0x14] and the window pointer in esi); the clip rectangle's forms tried */
+void d2_RedrawView(int view) {
+  D2VIEW *v;
+  D2OBJ *o;
+  D2WIN *w;
+  D2SURF *surf;
+  D2SURF **pp;
+  int i, j, x, y, tw, th, first, yoff, wx, wy;
+  unsigned int mode;
+
+  first = d2_QuadCount;
+  v = &d2_Views_jzo5[view];
+  if (v->active != 0 && v->loaded != 0) {
+    d2_RestoreShapes(v);
+    yoff = 0;
+    pp = &v->viewTex;
+    do {
+      surf = pp[-2];
+      if (!(surf->makeFlags & 0x10)) {
+        err_Message("Invalid form surface flags nicht da.... blah");
+        return;
+      }
+      d2_BlitPartFromDD(0, 0, (*pp)->w, (*pp)->h, (*pp)->tex, 0, 0, surf);
+      for (i = 0; i < v->nwins; i++) {
+        int win = v->wins[i];
+
+        w = &d2_WinsTbl[win];
+        wy = w->y;
+        wx = w->x;
+        w->y = yoff + wy;
+        d2_DrawWindow(win, surf);
+        w->x = wx;
+        w->y = wy;
+        for (j = 0; j < w->nobjs; j++) {
+          o = &d2_Objs_ptr[w->objs[j]];
+          x = o->x - v->viewX;
+          y = yoff - v->viewY + o->y;
+          if (o->used != 0) {
+            d2_SetClipRect(max(o->clipx0, 0), max(o->clipy0 + yoff, 0), min(o->clipx1, 0x100),
+                           min(o->clipy1 + yoff, 0x100));
+            switch (o->type) {
+            case 1:
+              if (o->highlighted != 0)
+                d2_DrawShapeMode3(x, y, surf, o->data, 0);
+              else
+                d2_DrawShape(x, y, surf, o->data, 0);
+              break;
+            case 4:
+              d2_DrawAnim(o->input, surf);
+              break;
+            case 5:
+            case 8:
+              if (o->style & 2) {
+                if (&d2_Objs_ptr[d2_PointerObj] == o || o->checked != 0) {
+                  if (o->style & 1)
+                    o->highlighted = 1;
+                } else if (o->style & 1)
+                  o->highlighted = 0;
+              }
+              if (o->highlighted != 0)
+                d2_DrawShapeMode3(x, y, surf, o->data, o->input);
+              else
+                d2_DrawShape(x, y, surf, o->data, o->input);
+              if (o->u.text[0] != 0) {
+                int ex, ey, ew;
+
+                if (o->font != 0)
+                  d2_SetFont(o->font);
+                mode = 0;
+                if (o->highlighted)
+                  mode = 2;
+                else if (o->greyed)
+                  mode = 1;
+                if (o->centred != 0)
+                  mode |= 8;
+                if (o->rightAligned != 0)
+                  mode |= 0x10;
+                d2_GetObjPicSize(o->id, &tw, &th);
+                if (o->captionX != -1) {
+                  ex = o->captionX - v->viewX;
+                  ew = o->w;
+                } else {
+                  ex = tw - v->viewX + o->x + 6;
+                  ew = tw * 3 + o->w;
+                }
+                if (o->captionY != -1)
+                  ey = yoff - v->viewY + o->captionY;
+                else
+                  ey = yoff - v->viewY + o->y - 1;
+                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, mode);
+              }
+              break;
+            case 0x41:
+              d2_DrawInput(o->input, surf);
+              break;
+            case 0x43:
+              if (o->drawFrames > 0) {
+                int font;
+
+                d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+                font = d2_CurrentFont;
+                d2_SetFont(o->font);
+                mode = 0;
+                if (o->highlighted)
+                  mode = 2;
+                else if (o->greyed)
+                  mode = 1;
+                if (o->centred != 0)
+                  mode |= 8;
+                d2_DrawTextBox(x, y, o->w, o->h, surf, o->text, mode);
+                d2_SetFont(font);
+              }
+              break;
+            case 0x45: {
+              int sx = o->x, sy = o->y;
+
+              o->x = sx - v->viewX;
+              o->y = yoff - v->viewY + sy;
+              d2_DrawSlider(o->id, surf);
+              o->x = sx;
+              o->y = sy;
+              break;
+            }
+            }
+          }
+          d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+        }
+      }
+      d2_FlushQuads(first, d2_RenderTarget, surf);
+      yoff -= 0x100;
+      pp++;
+    } while (yoff > -0x200);
+  }
+}
+#else
 void d2_RedrawView(int view) {
   D2VIEW *v = &d2_Views_jzo5[view];
   D2OBJ *o;
@@ -6555,6 +6695,7 @@ void d2_RedrawView(int view) {
     }
   }
 }
+#endif
 /* 0x4754d0, sets D2OBJ::clickDisabled of every object on the windows of a view */
 
 void d2_EnableViewObjects(int view, int on) {
