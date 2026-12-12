@@ -5212,7 +5212,10 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
    base chart returned and its half) on the right, and along the bottom one tick per round back from the game clock
    ai_Time_rec, a longer tick and the year at each round in the first month of a year. The pen size is restored */
 
-/* Open (tl): registers: the chart's x - 0x37 in edi via lea (tl:0x5b584d), ours add ebp, -0x37. */
+/* Open (tl): registers: the chart's x - 0x37 in edi via lea (tl:0x5b584d), ours add ebp, -0x37 (the CSE takes the
+   dying width's register; the exe recomputes it with lea at each use). Tried (polish round 4): mid / textW in y, x, i,
+   round; a named x for width - 0x37 / width - 0x3c; mid first in the block; mid + 8 folded; scale from
+   d2_WinsTbl[win].w; height read first; width - 1 named. */
 void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   unsigned char old;
   int top;

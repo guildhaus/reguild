@@ -6218,7 +6218,9 @@ void sv_SetStatusText(char *s) {
 /* tl:0x51c350, draft: the TL keeps wmax in ecx across the width step (ours reloads it from the frame); the code
    is otherwise the exe's. Tried (polish pass): wmax = 0 before or after win / va_start or in the for's init, the
    declaration order, step = 8 + wmax, the centring through one difference (abs, negation), x -= wmax / 2 before
-   the loop, out[i] for id, d2_WinsTbl[f] for win; not declaration-set sensitive (0..63 externs). */
+   the loop, out[i] for id, d2_WinsTbl[f] for win; not declaration-set sensitive (0..63 externs). The image's entry
+   stores the 0 through ecx (xor ecx, ecx; mov [wmax], ecx, tl:0x51c37c); wmax = w = 0, = x = 0, = step = 0, row = 0
+   or id = 0 beside it change nothing (polish round 4). */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6783,7 +6785,9 @@ void sv_BookKeys(SVBOOK *bk) {
    close; no relighting; with more than two pages every page view is disabled (the image tests n, tl:0x51d7ab).
    Draft: the original keeps i in a frame slot and i + 1 in ebx for both sprintf (a frame 4 bytes larger) and a 0 in
    ebx before the loop; ours strength-reduces i + 1 into ebx. Tried: the orders of the locals, the view through a
-   pointer, i + 1 in a named local, i as short / signed char, the bound as n or bk->npages */
+   pointer, i + 1 in a named local, i as short / signed char, the bound as n or bk->npages; (polish round 4) the
+   loop as while / do, j declared first, i++ before the two sprintf (503, 16 bytes short). c2trace: the original's
+   ebx is the constant 0 in the entry (cmp esi, ebx ..) and i + 1 in the loop; ours gives ebx to i (prio 85). */
 SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   SVBOOK *bk;
   int i, j, count;

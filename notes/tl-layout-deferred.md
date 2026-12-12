@@ -59,9 +59,25 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CharInfoPanel | 0x5b2ff0 | never byte in the TL (polish pass: byte with 3..5, 12..15, 18, 19, 38 or 57 dummy externs right before it, mod 64) | +0xaf1: the three reloads at the join, `mov ebx, [esp + 0x10]` last in the image, first in ours |
 | d3anim_CreateMorphAnim | 0x42d1a0 | never byte in the TL (d3 polish pass: byte with 37..39, 42..58 or 60 dummy externs right before it, mod 64) | +0x399 / +0xa16: two parameter reloads one instruction later in the image (`mov edi, [ebp + 8]` after `mov ebx, [ebp + 0x1c]`) |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL (polish pass: byte with 41, 43, 51 or 59 dummy externs right before it; sv_t's known sensitive chapter, vc6-matching.md) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
-| cm_RunCouncilSession | 0x4c7160 | never byte in the TL (polish round 2: 4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
+| cm_RunCouncilSession | 0x4c7160 | never byte in the TL (4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64; re-measured 2026-12-12, with cm_RandomCitizenModel's local in front) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
 
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).
+Fit attempt (2026-12-12), counts re-measured with N dummy externs right in front of each item (`dcp try`, N mod 64):
+ai_CalcMeisterWache 15, 18..37, 42, 43; ai_CalcMeisterDiebe 3..5, 29, 30, 50, 51, 56 (both in ai.c, Diebe behind
+Wache: one block in front of Wache needs 29 or 30); ai_CharInfoPanel 3..5, 12..15, 18, 19, 38, 57 and
+ai_ChangeProfessionWindow 34..43 (lcamt, ChangeProfessionWindow behind: one block needs 38); gm_LoadTables 3, 5, 7,
+12, 14, 16; ai_TutorialInitChapter3 41, 43, 51, 59; d3anim_CreateMorphAnim 37..39, 42..58, 60; cm_RunCouncilSession
+4 bytes at 6, 7, 10..16, 21..53, else 5569. A shift in a shared header is no route: the TL's own d3_anim
+declarations in d3_anim.h (D3ANIMVERT, which d3_interface.c and d3_anim.c both hold, and the prototypes of
+d3anim_CreateAnimMesh / BlendWeights / WriteVerts / GetMesh, 35 symbols; d3_anim.h reaches every casualty unit
+through ch.h) made Wache, cm_RunTrial and ChangeProfessionWindow byte but dropped ai_CalcAngriff,
+ai_CalcMeisterRaeuber, main_RoundReport, ai_TutorialInitChapter2, ai_PersonnelBook and ai_HelperBook; a declscan at
+its end (N = 0..29) and behind D3INITCFG in d3_engine.h (N = 1, 2, 62, 63) found no N that gains without a fall
+(best +1 at N = 4, 5). The byte sensitive functions of the exe's fit hold only at the current counts, so each
+casualty needs a declaration local to its unit, and lcamt.c, ai.c, f3gmt.c and tutchap.c have no TL-only text (no
+TL call, prototype or record) that would give one; src/tl/d3_anim.c's TL declarations (the D3ANIMVERT record, the
+new functions' prototypes) count 22..31 in front of d3anim_CreateMorphAnim, none of its counts. Left as listed.
+
 cm_RunTrial is byte with one more symbol in front of it in cmscene: cm_RandomCitizenModel (unlinked, its body ours)
 spells the model through a local (its row removed). The TL's d2_HidePicture prototype moved from cmscene.c / lobby.c
 into d2.h (beside d2_ShowPicture): no item moved.
