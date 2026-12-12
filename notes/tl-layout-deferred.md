@@ -12,6 +12,7 @@ function count when a change is judged; differences that come only from these ca
 | main_Init | 0x51ff10 | ICF survivor | +0xe `push d3t_InflateObjectTree`: ours pushes the empty function that survives (0x4df5a0) |
 | gm_ReleaseCharacter | 0x4f1df0 | ICF survivor | +0x30 `call d3t_InflateObjectTree`: ours calls the surviving empty function |
 | ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy (0x52ae00 since the D3BGF change) |
+| ai_RegisterBaseActions | 0x48fb60 | ICF survivor | +0x74 stores the `return 1` group's survivor (the image's usegood copy tl:0x5be140, ai_UseGoodWeakenSkills+0x210): ours stores the copy our link keeps |
 | ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (it flips with each change of the functions our link keeps; byte at commit dff445d6, a draft again since the D2 structs) |
 | ai_OfficeApplicantsWindow | 0x58e1b0 | ICF survivor | +0x2e4 `push ch_CreateLowPolyBody`: ours pushes the surviving copy of the `return 0` group |
 | ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: ours reaches another copy (it flips as ai_DecideLeisureAction) |
@@ -56,11 +57,11 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
-| ai_CalcAngriff | 0x46fc10 | the TL's D3BGF (include/d3.h: the box, the D3DX mesh arrays and the expanded points d3iot_Finish builds, tl:0x204..0x2a0; net k = +3) | 5 bytes from +0x89: `mov [esp + 0x2c], edi` after `mov esi, ai_Grid+2` in the image; declscan before D3BGF: N = 0 .. 7 (net +3 .. +10) keep it fallen |
 | gm_LoadTables | 0x4ec750 | the TL's D3INITCFG (include/d3_engine.h: no triple, no maxhicol; net k = -2) | from +0x1ce: esi / edi swapped for the two table pointers of its loops (the image: edi the index, esi the pointer) |
 | main_RoundReport | 0x527eb0 | the same D3INITCFG change and main.c's TL declarations of the same commit (main_GetScreenSaver, main_PickMode with its MAINMODE, the d8 prototypes) | +0x5dc / +0x5e0: the two reloads of [esp + 0x34] / [esp + 0x38] in the other order |
 | ai_TutorialInitChapter2 | 0x567460 | the same D3BGF change | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3BGF: N = 1 and 3 (net +4 / +6) keep it, no plausible form of the members gives those counts |
 
+ai_CalcAngriff is byte again (matched at 34664923; its row removed).
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
 D3SKY) are byte again; their rows are removed.
