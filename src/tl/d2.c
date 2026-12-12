@@ -3633,15 +3633,21 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
 /* 0x471a90, draws a window: its objects, scroll buttons, background and frame */
 /* tl:0x461670, the TL's: the queued quads flushed before a transparent or textured background; a frame other than
    the window borders is drawn corners first, then its top and bottom pieces (frames 4..7 in turn, 10 pixels in)
-   and its sides (8 first, 9 last, 10..13 between). Draft: stack slots and registers (the image keeps the corner
-   width and the piece count in the dead parameter slots, tl:0x46197f / 0x461a27, and 4 in bl from tl:0x461733) */
+   and its sides (8 first, 9 last, 10..13 between). The top / bottom pieces' shape number is no local (a k = i % 4
+   + 4 local took a register and moved every slot; the image computes it per piece into its push temp,
+   tl:0x461a35..0x461a59), the x offset is sw * i (strength-reduced into the slot tl:0x461aa9 stores), and the side
+   loop has its own counter (k): one i for both loops ranks i ahead of n and pw in the frame packer's list and
+   takes the dead parameter slots from them. Draft (1840 -> 1856 of 1888, differing 1499 -> 618): the packer
+   still gives win's / surf's dead slots to n / k (the image: n / pw, tl:0x461a27 / 0x46197f, the counters with
+   saved in [esp+0x10]); the side pieces' y adds sh * k to ph before w->y, so the last two arms cross-jump (the
+   image: w->y + t + ph, tl:0x461b53..0x461bf7); 4 in bl from tl:0x461733 */
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
   int saved;
   D2WIN *w = &d2_WinsTbl[win];
   D2WIN *w2;
-  int i, ob, in, v, n, p, pw, ph, sw, sh, xx, k;
+  int i, ob, in, v, n, p, pw, ph, sw, sh, k;
   char buf[32];
   void *pic;
 
@@ -3720,24 +3726,23 @@ D2SURF *surf;
         sw = d2_Pics[w->frame + 4].w;
         sh = d2_Pics[w->frame + 4].h;
         n = (w->w - pw * 2) / sw;
-        for (i = 0, xx = 0; i < n; i++, xx += sw) {
-          k = i % 4 + 4;
-          d2_DrawShape(w->x + xx + pw, w->y + 10, surf, pic, k);
-          d2_DrawShape(w->x + xx + pw, w->y - sh + w->h - 11, surf, pic, k);
+        for (i = 0; i < n; i++) {
+          d2_DrawShape(w->x + sw * i + pw, w->y + 10, surf, pic, i % 4 + 4);
+          d2_DrawShape(w->x + sw * i + pw, w->y - sh + w->h - 11, surf, pic, i % 4 + 4);
         }
         sw = d2_Pics[w->frame + 10].w;
         sh = d2_Pics[w->frame + 10].h;
         n = (w->h - ph * 2) / sh;
-        for (i = 0; i < n; i++) {
-          if (i == 0) {
+        for (k = 0; k < n; k++) {
+          if (k == 0) {
             d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
             d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
-          } else if (i == n - 1) {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, 9);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, 9);
+          } else if (k == n - 1) {
+            d2_DrawShape(w->x + 10, w->y + sh * k + ph, surf, pic, 9);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * k + ph, surf, pic, 9);
           } else {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, i % 4 + 10);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, (i - 1) % 4 + 10);
+            d2_DrawShape(w->x + 10, w->y + sh * k + ph, surf, pic, k % 4 + 10);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * k + ph, surf, pic, (k - 1) % 4 + 10);
           }
         }
       } else {
