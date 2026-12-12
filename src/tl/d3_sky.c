@@ -35,7 +35,7 @@ D3COLORU d3sky_Colors
    in the vertex buffer, then draws the indices d3sky_Build left. Open (draft): the image keeps s in edi and the
    vertex offset / direction pointer running over both loops (set once at tl:0x44e700); ours gives s esi and
    restarts them from i at each row (tried: a y loop, i set before or with it, a do-while row loop, a down-counting
-   x, y * D3SKY_COLS + x indices, a direction pointer) */
+   x, y * D3SKY_COLS + x indices, a direction pointer). sx stored last: a move-one-statement round, 280 -> 208 */
 char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   union {
     unsigned long d;
@@ -66,7 +66,6 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
     sx = (float)d3engine_ViewportInfo.left;
     for (x = 0; x < D3SKY_COLS; x++, i++) {
       if (s->visible[i]) {
-        v[i].sx = sx;
         v[i].sy = sy;
         v[i].sz = 1.0f;
         v[i].rhw = 1.0f;
@@ -74,6 +73,7 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
         v[i].fog = s->fog[i];
         v[i].tu = (s->dir[i].w + s->rot) * scale + l->offset;
         v[i].tv = (-(l->vscale * s->dir[i].y)) + l->voffset;
+        v[i].sx = sx;
       }
       sx += dx;
     }

@@ -209,7 +209,8 @@ UINT d8_FormatBits(D3DFORMAT fmt) {
    vertex processing (pure) if the HAL has 8 lights, else hardware, else software; with triple buffering each
    creation is tried twice (D3D corrects BackBufferCount when it fails). Draft: the image keeps wnd in ebx, pick in
    edi, &d8_Adapters[adapter] in edi and sel in memory (frame 0x1c); ours puts wnd in edi and spills (frame 0x20).
-   The gotos give the image's jumps to the copy (tl:0x418a08) and its size */
+   The gotos give the image's jumps to the copy (tl:0x418a08) and its size. The order of the d8_PresParams stores
+   is the one five move-one-statement rounds found (804 -> 517) */
 char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsigned char windowed, unsigned char triple) {
   D3DDISPLAYMODE mode;
   int adapter;
@@ -219,8 +220,8 @@ char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsig
 
   d8_DevWindow = wnd;
   if (d8_D3D && d8_NumAdapters > 0) {
-    d8_ModeByCaller = pick != NULL;
     adapter = -1;
+    d8_ModeByCaller = pick != NULL;
     if (!d8_LoadSettings(&adapter, &mode))
       while (d8_DeviceDialog(0, wnd) && !d8_LoadSettings(&adapter, &mode))
         ;
@@ -248,16 +249,16 @@ char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsig
     }
     mode = d8_Adapters[adapter].modes[sel];
     d8_PresParams.BackBufferWidth = mode.Width;
-    d8_PresParams.BackBufferHeight = mode.Height;
-    d8_PresParams.BackBufferFormat = mode.Format;
-    d8_PresParams.BackBufferCount = triple + 1;
     d8_PresParams.MultiSampleType = D3DMULTISAMPLE_NONE;
-    d8_PresParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
     d8_PresParams.hDeviceWindow = wnd;
     d8_PresParams.Windowed = windowed;
     d8_PresParams.EnableAutoDepthStencil = mode.RefreshRate != 0;
+    d8_PresParams.BackBufferHeight = mode.Height;
     d8_PresParams.AutoDepthStencilFormat = mode.RefreshRate;
+    d8_PresParams.BackBufferCount = triple + 1;
     d8_PresParams.Flags = 0;
+    d8_PresParams.BackBufferFormat = mode.Format;
+    d8_PresParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
     d8_PresParams.FullScreen_RefreshRateInHz = 0;
     d8_PresParams.FullScreen_PresentationInterval = 0;
     hw = d8_Adapters[adapter].caps.MaxActiveLights >= 8 &&
