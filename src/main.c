@@ -5387,11 +5387,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   if (strcmp(bm, "DIRECTWINDOW") == 0)
     mode = 1;
   else
-    mode = 3;
+    mode = MAIN_MODE_FULLSCREEN;
   if (strstr(cmd, "DIRECTWINDOW") != 0)
     mode = 1;
   if (strstr(cmd, "FULLSCREEN") != 0)
-    mode = 3;
+    mode = MAIN_MODE_FULLSCREEN;
   GetPrivateProfileStringA("General", "GfxPath", "\\project\\gfx\\",
                            main_GfxPath, 0x104, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "GamePath", "\\project\\game\\",

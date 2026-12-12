@@ -7138,6 +7138,7 @@
 0x0071d8f4 main_Movie
 0x0071d904 main_TextureDivider
 0x0071d908 main_StartHouseCheat
+0x0071d90c main_DirectStart
 0x0071d910 cm_TutorialActive
 0x0071d918 init_BonusStart
 0x0071d91c main_MoneyCheat
@@ -7145,6 +7146,8 @@
 0x0071d924 cm_FightFixedLight
 0x0071d928 ai_DebugHotkeys
 0x0071d93c ai_WriteActionTable
+0x0071d948 main_JobName
+0x0071da4c main_MoviesOpen
 0x0071da50 snd_MusicEnabled
 0x0071da54 snd_SfxEnabled
 0x0071da5c main_Inactive
@@ -7155,6 +7158,7 @@
 0x0071da70 main_Round
 0x0071da74 ai_GameOver
 0x0071da78 ai_LeaveGame
+0x0071da7c main_ScreenRestart
 0x0071da84 ai_GameState
 0x0071da85 main_GameEnded
 0x0071da86 sv_MenuOpen
