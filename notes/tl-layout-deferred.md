@@ -27,7 +27,9 @@ function count when a change is judged; differences that come only from these ca
 Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
 d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, ai_DecideLeisureAction, he_ReleaseEvents (back in
 matched/tl.txt; their rows stay, as they move with the next such change). With the TL's d3_light
-(src/tl/d3_light.c) ai_DecideLeisureAction and he_ReleaseEvents fell again (the same calls as in their rows).
+(src/tl/d3_light.c) ai_DecideLeisureAction and he_ReleaseEvents fell again (the same calls as in their rows). With sv_RedrawScreen's TL
+form (tl:0x5121e0, no fade or back surface copy) main_Init and gm_ReleaseCharacter fell again (the empty group's
+survivor moved from agi_geom.c's copy 0x443f50 to d2.c's 0x466830) and he_ReleaseEvents is byte again.
 
 Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
 the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch

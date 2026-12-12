@@ -1441,6 +1441,17 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
 }
 /* 0x524010, redraws the whole screen: the background view 0x6ed924 is filled (0x46d040), the panel 0x522f10 (1, 0) built into it, the view blitted (0x479480) to 0x6ed92c, a black clip rectangle ("BLACK") over the
    whole screen shown for one message round (0x5309a0 (0, 0x1c6)), the strip 0x623840 shown (0x4756b0) and the background copied back */
+#ifdef DCP_TARGET_tl
+void sv_SetScreenCenter(unsigned fl);
+/* tl:0x5121e0, the TL's form: the screen is cleared and the city panel drawn, one frame is pumped through
+   sv_SetScreenCenter(0x140) and the bar window placed; no panel picture, back surface copy or fade. */
+void sv_RedrawScreen(void) {
+  d2_ClearSurface(d2_ScreenSurf);
+  sv_UpdateCityPanel(1, 0);
+  sv_SetScreenCenter(0x140);
+  d2_PlaceWindow(sv_BarWindow, 1);
+}
+#else
 void sv_RedrawScreen(void) {
   D2FADE *r;
 
@@ -1459,6 +1470,7 @@ void sv_RedrawScreen(void) {
   d2_BlitPart(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
+#endif
 /* 0x524100, enters the character c (index) into the first free (-1) of the 8 member slots of the group record
    g, unless he is a member already; a member slot holds the character's AICHAR.netId */
 
