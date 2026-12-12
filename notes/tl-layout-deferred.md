@@ -6,24 +6,40 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
-## /OPT:ICF survivors (state after the final layout phase's first steps, a53e125e)
+## /OPT:ICF survivors (measured 2026-12-12, after 67d42d39)
 
-Every item of the former table (d3t_InflateObjectTree, ch_CreateLowPolyBody, ai_MsgNoOp and their callers: main_Init,
-gm_ReleaseCharacter, ai_LawSelectionEntry, ai_RegisterBaseActions, ai_DecideLeisureAction, ai_OfficeApplicantsWindow,
-ai_MsgPayPct1to3Type0c, ch_SetLowPoly, d3_DeflateScene / d3_InflateScene, D3DX self_destruct / jinit_memory_mgr,
-ai_RegisterGraveActions, _tr_init, d3_Shutdown, he_ReleaseEvents, cm_InitScenes, he_RegisterEventTypes22, the callers
-of ch_InflateModel) is byte for dcp and in matched/tl.txt; the rows are removed. dcp compares a relocation by the
-name it reaches, and a folded group's names all reach the survivor, so it does not see which copy our link keeps.
-The raw image does: tools/icf/icfsim.py (after tools/icf/tl_link.py) gives our survivors against the image's as
+dcp compares a relocation by the name it reaches, and a folded group's names all reach the survivor, so it does not
+see which copy our link keeps (every caller of the groups below is byte for dcp and in matched/tl.txt). The raw
+image does. tools/icf/tl_image.py reads the image's survivors from its bytes (a walk of our link's library
+contributions in link order over the original's .text, relocations masked; the game's from addrs/tl.txt) and saves
+them as tools/icf/tl_survivors.json; `icfsim.py --target tl --dir build/link/tl` (after tl_link.py) compares LINK's
+prediction with it. The game's groups, our link (map) against the image:
 
-| group | image's survivor | ours |
+| group (members) | image's survivor | our link's |
 |---|---|---|
-| empty (14 members) | d3t_InflateObjectTree (tl:0x413700) | lobby_Nothing |
-| `return 0` (20) | ch_CreateLowPolyBody (tl:0x402da0) | ai_ResearchSelectionEntry |
-| rmsg's empty pair | ai_MsgNoOp (tl:0x4a5550) | tr_static_init (trees) |
-| `return 1` (6) | ai_UseGoodNoEffect (tl:0x5be140) | the same |
+| empty (11) | d3t_InflateObjectTree (tl:0x413700) | d2_FlushDirty |
+| `return 0` (20) | ch_CreateLowPolyBody (tl:0x402da0) | ai_MsgNothingType2d (rmsg) |
+| `return 1` (6) | ai_UseGoodNoEffect (tl:0x5be140) | cm_ExAccept |
+| rmsg's empty pair (with tr_static_init) | ai_MsgNoOp (tl:0x4a5550) | the same |
+| NextMat pair | agi_NextMat (tl:0x442d10) | bgi_NextMat |
+| bio_wr_i / bio_wr_f | bio_wr_f (tl:0x401320) | bio_wr_i |
+| gm_SumListAmounts / Money | gm_SumListAmounts | the same |
 
-These three remain for image=equal (with the code pointers they put into .data and the calls into them).
+Before 67d42d39 the empty group was right and the rmsg pair was not; agi_NextMat (the image's, one COMDAT more in the
+array) moved the sort. Of the 57 library groups (d3dx8 and LIBCMT, 7 game groups besides) 27 keep another copy than
+the image: createmesh's GXTri3Mesh<I> / <G> twins (13), cd3dxcodec's destructors and deleting destructors (4), sse /
+sse2 (4), jpeg (3: ignore_message, output_message, jpeg_mem_term / fpclear), OnResetDevice (sprite / render to
+surface), Frame / ArrayUnwindFilter, strncnt (a_cmp / a_map). They come from the same sort, so one fit has to take
+all of them (about 35 constraints) with the game's keys.
+Why no fit now: game COMDAT sizes are 16-aligned and 76 drafts still have other sizes than the image's (setting 26
+of them to the image's extents changed the model's hits from 34 to 33 of 64), and every source change moves the sort
+(VC6's qsort is not stable). A pads hill climb over 10 free keys reached 49 of 64 at best. The fit is left for the
+end, once the drafts are byte: then the array's keys are the image's, and the order of the TL-only COMDATs (the
+exe's survivors must not move: exe-only COMDATs in shared units are 14, so the exe's array is nearly fixed) is the
+only free part.
+Model fixes made for this: a COMDAT /OPT:REF discards keeps its place in the sort but joins no group (icfsim reads
+`Discarded ..` from link.log; this is why the old model named lobby_Nothing the empty group's survivor, and why the
+server's log has 5 groups, not the 7 server_survivors.json listed); icfs.c holds 256 groups (the TL has 66).
 
 ## Import address table (mss32's order)
 
@@ -41,6 +57,30 @@ between allocate_sample_handle and set_named_sample_file and two between set_nam
 release_sample_handle, none before startup. Taking one means moving sfx.c's unlinked wrappers in both targets, and
 they are part of the exe's /OPT:ICF fit (sfx_ActiveSamples, sfx_GetSamplePos, sfx_GetStreamPan): left for a step
 that refits the exe's survivors with them.
+Evaluated 2026-12-12: the nearest joint placement needs 8 of sfx's unlinked wrappers moved (sfx_SetRedistDir and
+sfx_MsCount from before startup, sfx_ActiveSamples, three of the seven after the 17th visible import, two of the
+three after the 20th) to after sfx_AllocSample (1), sfx_SetSampleFile (2), sfx_SetSamplePan (1) and the 21st (1).
+Moving them changes the exe's COMDAT array order, and the exe's 7 fold groups (the model, scratch exeicf.py, checked
+against the exe relinked with /VERBOSE: same image) then keep other copies: 0 of 398 natural arrangements keep all
+7, and 0 of 60000 random arrangements with the keys of the four bodies we do not know (udp_LocalAddresses,
+sfx_GetSamplePos, sfx_ActiveSamples, sfx_GetStreamPan, sizes 64..128, 3..4 relocations) varied. An exe ICF survivor
+that moves changes the exe's image, so the TL's mss32 row stays at 12/31 until a wider refit of the exe's fit
+(other wrappers' bodies, or the order of other sfx wrappers) finds one that holds both.
+
+## The raw image (measured 2026-12-12, after 67d42d39)
+
+Headers: entry 0x6081a3 (image 0x6082a3), .text vsize 0x2135b5 (0x2136b5), .data vsize 0xf03344 (0xf03304);
+image size, .rdata, .data1 and .rsrc sizes equal. Differing raw bytes: .text 2081989 of 2179072 (everything behind
+bio_rd_v3 is shifted), .rdata 719 of 45056 (mss32's IAT, code pointers), .data 1404 of 258048 (code pointers
+into the shifted .text), .data1 and .rsrc 0.
+.text -256: the game's code ends -288 (the 76 drafts' sizes; the non-draft shifts cancel: bio_wr_i / f, the ICF
+survivors above each 16 apart, d3if_Prerender's order), and the library part adds +32 (its ICF survivors and the
+alignment behind them, the createmesh / cd3dxcodec / sse runs). The entry (mainCRTStartup) moves with it (-256).
+.data +0x40: the commons. The image puts d2_Quads (shp's 0x2b000-byte quad queue) last among the game's commons
+(tl:0x14f6f40, after udp's group, before d3dx8's rsqrt_nr statics); ours in shp's group (0xfb62e0): by LINK's
+common rule (notes/vc6-data.md) the image's owner is an object before udp in link order (bio, bio_rw, bmp) or a
+library member, none of which plausibly has a tentative definition of it. With the in-group name order (the COMM
+bumps behind huge commons depend on the names) the extent differs by 0x40. Open: who defined d2_Quads.
 
 ## Declaration-set casualties (fitted once, with the final headers)
 
