@@ -1173,6 +1173,7 @@
 0x004664e0 d2_CountPointerItems
 0x00466710 d2_DrawMousePointer
 0x00466790 d2_SetPointerSprite
+0x00466810 d2_UpdateHoverScroll
 0x00466bd0 d2_FreeItemListSurfaces
 0x00466c50 d2_DragInputValue
 0x00466ce0 d2_EndInputEdit
@@ -6814,6 +6815,7 @@
 0x0071b8e4 d2_PointerLook
 0x0071b8e8 d2_CutsceneActive
 0x0071b8f0 d2_FocusedInput
+0x0071b8f8 d2_RightHolding
 0x0071b90c d2_RenderTarget
 0x0071b910 d2_ShpW
 0x0071b912 d2_ShpH
@@ -7423,6 +7425,8 @@
 0x00fb66ac d2_Mode5Color
 0x00fb66b0 d2_Mode5Colour
 0x00fb66b4 d2_PalDepth
+0x00fb66b8 d2_TailXMouse
+0x00fb66bc d2_YLastMouse
 0x00fb66c0 gfx_TickHover
 0x00fb66c4 gfx_FocusObjIdx
 0x00fb66cc d2_InputDragOffsetY

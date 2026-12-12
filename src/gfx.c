@@ -272,9 +272,15 @@ void d2_UpdateHoverScroll(void) {
       gfx_MouseY_val > d2_HoverY + 5 || dm_L.ldown != 0) {
     d2_RightHeldObjectVal = -1;
     gfx_TickHover = tb_AnimTick;
+#ifdef DCP_TARGET_tl /* tl:0x466880: after the position */
+    d2_HoverX = d2_iMouseX;
+    d2_HoverY = gfx_MouseY_val;
+    d2_RightHolding = 0;
+#else
     d2_RightHolding = 0;
     d2_HoverX = d2_iMouseX;
     d2_HoverY = gfx_MouseY_val;
+#endif
   }
   if (d2_RightHeldObjectVal == -1) {
     if (d2_HoverObj != -1 && dm_L.rhold != 0) {
@@ -1040,8 +1046,13 @@ void d2_RemoveHitRect(int i) {
 /* dcp unit split: the declarations that moved to surface (copies: drop what gfx does not use) */
 #line 1 "D:\\develop\\Units\\d2.v1\\GFX.C"
 
+#ifdef DCP_TARGET_tl
+int d2_TailXMouse; /* tl:0xfb66b8 */
+int d2_YLastMouse; /* tl:0xfb66bc */
+#else
 short d2_TailXMouse;     /* 0xf8a650 */
 short d2_YLastMouse;     /* 0xf8a652 */
+#endif
 int gfx_TickHover;        /* 0xf8a654 */
 int gfx_FocusObjIdx;    /* 0xf8a658 */
 int d2_ClickSlot;      /* 0xf8a65c */

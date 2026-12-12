@@ -33,8 +33,13 @@ extern int d2_DragStartX;            /* 0x6ed9e8 */
 extern int d2_DragStartY;            /* 0x6ed9ec */
 extern int d2_ClickUsed;             /* 0x6ed9f0 */
 extern int d2_DragActive;            /* 0x6ed9f4 */
+#ifdef DCP_TARGET_tl
+extern int d2_TailXMouse; /* tl:0xfb66b8, a dword (d2_UpdateHoverScroll tl:0x46691b) */
+extern int d2_YLastMouse; /* tl:0xfb66bc */
+#else
 extern short d2_TailXMouse;          /* 0xf8a650 */
 extern short d2_YLastMouse;          /* 0xf8a652 */
+#endif
 extern int gfx_TickHover;             /* 0xf8a654 */
 extern int gfx_FocusObjIdx;         /* 0xf8a658 */
 extern int d2_InputDragOffsetY;      /* 0xf8a660 */
