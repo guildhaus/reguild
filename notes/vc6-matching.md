@@ -869,6 +869,13 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     cm_FightLoop (byte). A tail jmp with a param store = a callee of the caller's arity defined above:
     ai_LawSelectionEntry calls a 4-argument stub (cls, filter, text, cb) that /OPT:ICF folds into
     sv_ReturnZero (an `unlinked` definition above the caller; exemeasure unchanged) (byte).
+    The tail jump is made after register allocation and needs the argument in a scratch register or memory at
+    the call: the epilogue's pops come before the `jmp`, so an argument the allocator left in ebx / ebp / esi /
+    edi (a split piece reloaded into a callee-saved register for the push) keeps `push ebx; call; add esp, 4;
+    ret`. d3iot_ExpandVerts (TL): the image ends `mov ecx, [esp+0x18]; .. pop ..; mov [esp+0x2c], ecx; jmp
+    mem_Free` (refs from its slot, stored over the parameter m; mem_Free is not defined above, so the store
+    form does not need the callee's body); ours reloads refs into ebx / ebp and calls; a probe variant whose
+    refs ended in ecx got the jmp (round 7).
   - **A header prototype's parameters count in the declaration set**: giving two cm.h prototypes one parameter
     more (named or not) moved main_RoundReport, ai_TutorialInitChapter2/3 and sv_LoadGroundplan; keep the
     count (one prototype gains a parameter, the other is declared unprototyped `f();` with a comment).
@@ -5818,6 +5825,35 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Local kept in memory
 
+- **Register or frame slot: what decides (round 7, read with c2trace on the TL drafts)**. A named scalar local
+  lives in memory for exactly one of these reasons; find which before trying spellings:
+  1. it is no candidate at all: its address is taken anywhere in the function (`&x` to a call, even in one arm),
+     or it is `volatile`. Every definition is then a store and every use a load, in every block.
+  2. it is a candidate whose first piece found no register: `avail` empty at its turn (c2trace `no register
+     left where X took R`) because every register it may use was taken by an interfering candidate served first.
+     A value live across a call may only use ebx / ebp / esi / edi, so four longer-lived candidates of higher
+     priority that overlap it are enough. It is then split, and a piece with savings < 1 (c2trace `memory:
+     savings S < 1`) lives in the slot: the stores sit at the definitions (`mov [esp+0x14], 0` / `, 2` / `, 1`)
+     and a read-modify-write goes through a scratch register (`mov eax, [slot]; or al, 8; mov [slot], eax`,
+     d2_RedrawView's caption mode, tl:0x464c4b). A fresh unsplit candidate never has savings < 1 (savings sum
+     2 * (1 << depth) per reference), so a local wholly in memory without its address taken was always cut
+     first: the lever is the priority or the INTERFERENCE of the candidates around it, not its own spelling.
+     `C2SAVQ=N:-200` on its queue insert (N from `c2trace --raw | grep -n QUEUE`) shows the code the original
+     has: d2_RedrawView's mode in memory takes the masked hunks 123 -> 115 (hkdiff with the cache below).
+  3. a CSE temporary (an expression written twice, `sh * k` in both calls of d2_DrawWindow's side arms) that
+     lives across a call with no callee-saved register free: the image stores it once (`mov [esp+0x4c], eax`)
+     and reloads it after the call.
+- **Interference is decided by statement order at a copy**: `for (i = first, p = q; ..)` makes i live while q
+  is still live (q is copied after i is set), so q and i interfere and cannot share a register; `for (p = q,
+  i = first; ..)` lets q die where i is born, both take edi (`mov ebx, edi; mov edi, ebp`), q keeps edi from
+  the copy loop to the draw loop and the constant 0 loses its register outside the one block that needs it
+  (d2_FlushQuads 442 -> byte with three order fixes; tools/tl/swaps.py generates these swaps).
+- **hkdiff.py without the Rust dcp**: hkdiff reads the original from the cache build/c2dag/trace/
+  orig_tl_FUNC.txt (`  0xADDR  mnemonic operands` per line); write it from `dcp disasm IMAGE 0xADDR N` cut at
+  the function's room (a switch's jump table then counts as junk lines, the same in every variant). The
+  C2HACK priority deltas had no effect on d2_RedrawView's mode (`_mode`, `#19`); C2SAVQ / C2AVAILQ by queue
+  index work.
+
 - **A local memory-homed in the whole original** (stored at every definition, dead final loop values stored,
   reloaded after byte stores through pointers): it is address-taken - find the one small-frame `lea` and pass that
   local there (txt_OpenText: `i = txt_Count - first; fwrite(&i, 4, 1, f)`, not `&lineno`: 1085 -> 424).
@@ -10365,13 +10401,20 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 - **d2_DrawWindow (TL, -31 at 1856 / 1888)**: the side loop's last two arms; the image's arm for k == n - 1 saves
   sh * k in a frame slot across the first call (tl:0x461b53..0x461bf7) and is not cross-jumped. Sum orders of
   `w->y + sh * k + ph` (five spellings) change nothing; `v = sh * k` in both arms makes it 16 longer.
+  Round 7: the image's k == n - 1 arm draws the left piece first like ours (x + 10 pushed first,
+  tl:0x461b6a); the swap sweep's room hits drew the right first (invalid). The y-sum orders of all four side
+  calls (16 combinations) change nothing; `d2_WinsTbl[win].flags & 0x4000` for `w->flags` reaches room (1888)
+  but takes ebp for the table offset in the prologue (masked 80 -> 72, not the image's ebx = 0x4000 / ebp = 0x40).
 - **ai_ShowBldCarts (TL, +4)**: the image zeroes ai_stBldCartList through ebx = 0 (pushed early, counter in
   ebx); `i = 0` before the init loop gives a zero register (differing 616 -> 533) but in edi; 120 declaration
   orders no lever.
 - **d3iot_ExpandVerts (TL, +12)**: the image ends with `jmp mem_Free` (refs freed last as a tail call; ours `call;
   add esp; ret`), but VC6 makes the tail jump only when the parameter counts match (one each here, and a toy
-  `mem_Free(m->repeat)` and one with a store before it both give it); why the full function does not is open
-  (the image loads refs from a frame slot before the pops, ours keeps it in ebx).
+  `mem_Free(m->repeat)` and one with a store before it both give it); why the full function does not: the
+  tail jump needs the argument out of the callee-saved registers (round 7: a probe without the second pass's
+  repeat loop ended refs in ecx and got the jmp; the full function reloads refs into ebx, refs#6 in pass 9).
+  So the size follows the allocation (977 bytes differ): max kept in memory in its then-block and reloaded at
+  the join (tl:0x4410a2..0x4410a6), refs / r / nexp in slots, e in edi.
 - **ls.c writers**: n in a slot (`inc DWORD PTR [esp+0x10]`), handle / record pointer swapped (0x519d20), base
   pointer eax not esi (0x51a1a0), a global reloaded after a store (0x519a00); rename / slot work.
 - **d2_Unk471a90**: two stack slots swapped (120 orders).
