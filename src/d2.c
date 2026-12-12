@@ -75,7 +75,7 @@ char d2_FormsDir[256] =
     "forms\\"; /* 0x5fe608, "forms\\", prefix of a form file name (a 256-byte path buffer: main_OpenScreen sprintfs into it) */
 float d2_ScreenScale = 1.0f; /* 0x5fe708, screen width / 800 */
 #ifdef DCP_TARGET_tl
-unsigned int d2_PicLimit = 10000000; /* tl:0x627b74 */
+int d2_PicLimit = 10000000; /* tl:0x627b74, signed in the TL (d2_LoadPic tl:0x459634 jle) */
 #else
 unsigned int d2_PicLimit =
     8000000;             /* 0x5fe70c, bytes of pictures kept in memory */
@@ -1751,8 +1751,8 @@ void d2_DrawRaw(int obj, D2SURF *surf) {
   struct D2QUAD *q;
 
   r.left = 0;
-  r.top = 0;
   r.right = ((D2SURF *)o->u.raw)->texW;
+  r.top = 0;
   r.bottom = ((D2SURF *)o->u.raw)->texH;
   q = d2_QueueQuad(o->x, o->y, o->w, o->h, ((D2SURF *)o->u.raw)->tex, &r);
   if (q != 0)

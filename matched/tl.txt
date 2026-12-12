@@ -1081,6 +1081,7 @@
 0x00459480 d2_FreeOldest
 0x00459550 d2_FindFreeObj
 0x00459580 d2_FindPic
+0x004595f0 d2_LoadPic
 0x004597d0 d2_LoadPicData
 0x00459890 d2_Exit
 0x00459a90 d2_RestoreShapes
@@ -1105,6 +1106,7 @@
 0x0045ca10 d2_CenterObj
 0x0045ca90 d2_SetObjWidth
 0x0045cc40 d2_WinOpenRaw
+0x0045cca0 d2_DrawRaw
 0x0045cd30 d2_CreateRadioGroup
 0x0045cdf0 d2_RadioAdd
 0x0045ce90 d2_RadioClear
