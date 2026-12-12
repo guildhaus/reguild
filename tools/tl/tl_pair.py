@@ -196,7 +196,7 @@ def search(link, table, accepted, text, tva, verbose, tl_img=None):
     ours = coff.Image(os.path.join(BUILD, "GildeGold_TL.exe"))
     datasecs = []
     for nm in (".rdata", ".data"):
-        datasecs.append(tl_img.bytes_of(nm))
+        datasecs.append((nm, tl_img.bytes_of(nm)))
 
     def gap_ok(h, size_, tname):
         i = bisect.bisect_right(starts, h) - 1
@@ -220,7 +220,7 @@ def search(link, table, accepted, text, tva, verbose, tl_img=None):
         if ":" not in obj or obj.lower().endswith(".dll"):
             continue
         if not f:
-            if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1 or LITERAL.match(tname):
+            if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1:
                 continue
             d = data_pattern(link, tname, va, ours)
             if d is None:
@@ -228,9 +228,16 @@ def search(link, table, accepted, text, tva, verbose, tl_img=None):
             data, wild = d
             if anchor(data, wild) is None:
                 continue
+            # in the original's section of the same name as ours (.rdata or .data)
+            sname = next((n_ for n_, sva_, vsz, _r, _rs in ours.sections if sva_ <= va < sva_ + vsz), None)
             hits = []
-            for sva, sdata in datasecs:
-                hits += find_all(sdata, sva, data, wild, 4, limit=4)
+            for nm, (sva, sdata) in datasecs:
+                if nm == sname:
+                    hits += find_all(sdata, sva, data, wild, 4, limit=4)
+            if len(hits) > 1 and tname.startswith("??_C@"):
+                # several: the one where a string starts (a 0 before it), not another string's tail
+                hits = [h for nm, (sva, sdata) in datasecs if nm == sname for h in hits
+                        if sva <= h < sva + len(sdata) and (h == sva or sdata[h - sva - 1] == 0)]
             if len(hits) != 1:
                 if verbose:
                     print("  search %s: %d hits (data)" % (tname, len(hits)))
