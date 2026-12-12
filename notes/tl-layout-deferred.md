@@ -6,43 +6,24 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
-| item | TL address | cause | what differs |
-|---|---|---|---|
-| d3t_InflateObjectTree | 0x413700 | ICF survivor | the image's survivor of the empty functions; in our link another empty function survives, so the item is unplaced |
-| main_Init | 0x51ff10 | ICF survivor | +0xe `push d3t_InflateObjectTree`: ours pushes the empty function that survives (0x4df5a0) |
-| gm_ReleaseCharacter | 0x4f1df0 | ICF survivor | +0x30 `call d3t_InflateObjectTree`: ours calls the surviving empty function |
-| ai_LawSelectionEntry | 0x5b1e70 | ICF survivor | +0x2c jmp into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy (0x52ae00 since the D3BGF change) |
-| ai_RegisterBaseActions | 0x48fb60 | ICF survivor | +0x74 stores the `return 1` group's survivor (the image's usegood copy tl:0x5be140, ai_UseGoodWeakenSkills+0x210): ours stores the copy our link keeps |
-| ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (it flips with each change of the functions our link keeps; byte at commit dff445d6, a draft again since the D2 structs) |
-| ai_OfficeApplicantsWindow | 0x58e1b0 | ICF survivor | +0x2e4 `push ch_CreateLowPolyBody`: ours pushes the surviving copy of the `return 0` group |
-| ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: ours reaches another copy (it flips as ai_DecideLeisureAction) |
-| ai_MsgNoOp | 0x4a5550 | ICF survivor | rmsg's static empty function, the image's survivor of its group (ai_MsgPayPct1to3Type0c calls it at +0x58); our link keeps another copy, so the item is unplaced |
-| ch_CreateLowPolyBody | 0x402da0 | ICF survivor | the image's survivor of the `return 0` group; since the D3BGF change (the set of functions our link keeps changed) ours keeps sv.c's copy (0x52ae00), so the item is unplaced |
-| ch_SetLowPoly | 0x402860 | ICF survivor | +0x74 `call ch_CreateLowPolyBody`: ours calls the surviving copy (0x52ae00) |
-| d3_DeflateScene / d3_InflateScene | 0x433780 / 0x4337f0 | ICF survivor | the call of the empty functions' survivor (as gm_ReleaseCharacter); byte when d3t_InflateObjectTree is placed |
-| D3DX self_destruct / jinit_memory_mgr | 0x5f7bc6 / 0x5f7bf6 | ICF survivor | the call at +0x25 / +0x24 of an empty function: ours reaches _fpclear, the image _matherr+0x3; they flip with the empty functions' survivor |
-| ai_RegisterGraveActions | 0x47f080 | ICF survivor | +0x1c6 / +0x1cd store ch_CreateLowPolyBody: ours stores the surviving copy (0x52ae00) |
-| _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810); byte again since the D3DX matrix change, a draft again since the TL's D2VIEW (ours reaches 0x4ad540) |
-| d3_Shutdown | 0x4323a0 | ICF survivor | +0x1dc `call d3fl_Exit` into the empty group (the image's d3t_InflateObjectTree): ours calls the surviving copy (d8_vesa.c's 0x41a670 since the TL's d3s) |
-| he_ReleaseEvents | 0x52bc00 | ICF survivor | +0x5 / +0x14 / +0x23 calls into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy since the D3DX matrix change (d3_mat.c's three functions left the TL link); byte with the TL's texture manager (925bc33d .. 2f656f09), a draft again since the TL's D2VIEW (the group's survivor moved from sv.c's copy to amr.c's) |
-| cm_InitScenes | 0x4d3940 | ICF survivor | +0x2d push the empty group's survivor (cmscene's registration of main_Nothing's copy, the image's d3t_InflateObjectTree): ours pushes the copy our link keeps |
-| he_RegisterEventTypes22 | 0x541690 | ICF survivor | +0x0 / +0x5 push the empty group's survivor (the image's d3t_InflateObjectTree): ours pushes the copy our link keeps |
-| ch_ReleaseSit, ch_MoveToScene, ch_StartWalkAnim, ch_ActWalkCells, gm_AssignBuilding, init_AfterTownLoad, he_RunConstruction | 0x405700, 0x4030f0, 0x4089e0, 0x409900, 0x4f0d30, 0x5019d0, 0x55a440 | ICF survivor | the call of ch_InflateModel (empty in the TL, ch.c), the image's d3t_InflateObjectTree: ours calls the copy our link keeps |
+## /OPT:ICF survivors (state after the final layout phase's first steps, a53e125e)
 
-Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
-d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, ai_DecideLeisureAction, he_ReleaseEvents (back in
-matched/tl.txt; their rows stay, as they move with the next such change). With the TL's d3_light
-(src/tl/d3_light.c) ai_DecideLeisureAction and he_ReleaseEvents fell again (the same calls as in their rows). With sv_RedrawScreen's TL
-form (tl:0x5121e0, no fade or back surface copy) main_Init and gm_ReleaseCharacter fell again (the empty group's
-survivor moved from agi_geom.c's copy 0x443f50 to d2.c's 0x466830) and he_ReleaseEvents is byte again.
+Every item of the former table (d3t_InflateObjectTree, ch_CreateLowPolyBody, ai_MsgNoOp and their callers: main_Init,
+gm_ReleaseCharacter, ai_LawSelectionEntry, ai_RegisterBaseActions, ai_DecideLeisureAction, ai_OfficeApplicantsWindow,
+ai_MsgPayPct1to3Type0c, ch_SetLowPoly, d3_DeflateScene / d3_InflateScene, D3DX self_destruct / jinit_memory_mgr,
+ai_RegisterGraveActions, _tr_init, d3_Shutdown, he_ReleaseEvents, cm_InitScenes, he_RegisterEventTypes22, the callers
+of ch_InflateModel) is byte for dcp and in matched/tl.txt; the rows are removed. dcp compares a relocation by the
+name it reaches, and a folded group's names all reach the survivor, so it does not see which copy our link keeps.
+The raw image does: tools/icf/icfsim.py (after tools/icf/tl_link.py) gives our survivors against the image's as
 
-Removed for this phase: the stub keys d8_StubPad0..4 of src/tl/d8_vesa.c (commit 3075e2df), which steered
-the survivors above while the TL's sources are incomplete. In the final phase: the TL's own empty functions (ch
-tl:0x402da0, usegood tl:0x5be140) as sources first, then a fit with `icfs pads` if survivors still differ.
+| group | image's survivor | ours |
+|---|---|---|
+| empty (14 members) | d3t_InflateObjectTree (tl:0x413700) | lobby_Nothing |
+| `return 0` (20) | ch_CreateLowPolyBody (tl:0x402da0) | ai_ResearchSelectionEntry |
+| rmsg's empty pair | ai_MsgNoOp (tl:0x4a5550) | tr_static_init (trees) |
+| `return 1` (6) | ai_UseGoodNoEffect (tl:0x5be140) | the same |
 
-The survivors of these groups move with every change of which functions our link keeps (/OPT:REF, the TL's
-guarded code): the items above fall and come back from commit to commit (ch_CreateLowPolyBody's group was byte
-at 4777a5d6, not before or after). They are judged in the final layout phase only.
+These three remain for image=equal (with the code pointers they put into .data and the calls into them).
 
 ## Import address table (mss32's order)
 
