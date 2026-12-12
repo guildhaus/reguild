@@ -616,6 +616,64 @@ lend:
    rectangle as sv_ViewShape (so the city panel can restore it), points the dirty rectangle at the view and creates
    the groundplan surface sv_GroundplanView (d2_MakeSurface, 0x68 x 0x6e). */
 
+#ifdef DCP_TARGET_tl
+/* d2.c's / shp's (src/tl/shp.c), d8_vesa.h's D3DDISPLAYMODE (sv.c includes the exe's <d3d.h>) */
+void *d2_LoadPicData(int idx, char *path);
+int d2_DecodeShape32(int x, int y, void *s, D2SURF *surf);
+extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
+extern struct D2SHP *sv_CornerShape, *sv_BarShape;
+extern int sv_BarX[3];
+extern OPTIONBYTES ai_GfxResolution;
+
+/* tl:0x510060: the panel picture s is decoded into a 32-bit surface of the display's size and three shapes are
+   grabbed from it, the right strip sv_ViewShape, the bottom right corner sv_CornerShape and the player bar
+   sv_BarShape (its x by the resolution, sv_BarX); the groundplan surface as in the exe. Draft: the original reads
+   ai_GfxResolution as a byte (xor ecx, ecx; mov cl, tl:0x5101a4), through sv.c's OPTIONBYTES VC6 loads the dword
+   and masks it; and it orders the d2_rRectDirty stores differently (tried: the 120 orders of the five stores) */
+void sv_BuildScreenLayout(int s) {
+  D2SURF view;
+  D2SURF desc;
+  unsigned char *t;
+  D2SURF *surf;
+
+  d2_SetClipRect(0, 0, (int)d2_ScreenWidth, (int)d2_ScreenHVar);
+  sv_AdvanceHit = d2_AddHitRect(d2_ScreenWidth - 0x50, 0x11, 0x30, 0x30, 0);
+  sv_BarWindow = d2_CreateWindow(4, 10, 0x288, 0x30, 0);
+  d2_PlaceWindowScaled(sv_BarWindow, 1);
+  t = d2_LoadPicData(s, 0);
+  D3_ZERO(&desc, sizeof(desc));
+  desc.w = d8_DisplayMode.Width;
+  desc.h = d8_DisplayMode.Height;
+  desc.format = 0x15; /* D3DFMT_A8R8G8B8 */
+  surf = d2_MakeSurface(&desc, 0x20);
+  if (surf != 0) {
+    if (d2_LockSurface(surf) != 0) {
+      d2_DecodeShape32(0, 0, t + *(int *)(t + 0x45), surf);
+      d2_UnlockSurface(surf);
+    }
+    sv_ViewShape = d2_GrabShape(surf->w - 0x80, 0, 0x80, surf->h - 0x80, surf, 0);
+    sv_CornerShape = d2_GrabShape(surf->w - 0x100, surf->h - 0x80, 0x100, 0x80, surf, 0);
+    sv_BarShape = d2_GrabShape(sv_BarX[*(unsigned char *)&ai_GfxResolution], 0, 0x288, 0x40, surf, 0);
+    d2_FreeSurface(surf);
+  }
+  mem_Free(t);
+  memset(sv_GroundplanButtonsData, 0xff, 0xf * sizeof(int));
+  d2_rRectDirty.right = sv_ViewRectRight;
+  d2_rRectDirty.left = sv_ViewRectLeft;
+  d2_rRectDirty.top = sv_ViewRectTop;
+  d2_rRectDirty.bottom = sv_ViewRectBottom;
+  sv_PanelPic = s;
+  memset(&view, 0, sizeof(view));
+  view.w = 0x68;
+  view.h = 0x6e;
+  view.format = 0x15;
+  sv_GroundplanView = d2_MakeSurface(&view, 3);
+  d2_ClearSurface(sv_GroundplanView);
+  sv_BarToggle = d2_CreatePicObj(0x286, 0x23c, 0x544);
+  d2_Objs_ptr[sv_BarToggle].interactive = 1;
+  d2_EnableObject(sv_BarToggle, 0);
+}
+#else
 void sv_BuildScreenLayout(int s) {
   void *t;
   int i;
@@ -661,6 +719,7 @@ void sv_BuildScreenLayout(int s) {
   d2_Objs_ptr[sv_BarToggle].interactive = 1;
   d2_EnableObject(sv_BarToggle, 0);
 }
+#endif
 /* 0x522040, the image number of the panel for the player's group (0x6f3668, or when 0: the kind number 0x504ad0 of the first player character): 0x534 (1, 2, 10), 0x538 (3, 4), 0x53c (0xb, 0xc, 6), 0x540 (5, 7, 8, 9); 0x534 else */
 
 int sv_PanelImage(void) {
@@ -798,8 +857,6 @@ void sv_ClosePanelWidgets(void) {
 /* 0x5223c0, destroys the screen: the widgets of the table 0x7662e0, the groundplan views 0x6f22c4 / 0x6f22c8 (0x478fc0), the background 0x6f22c0, the button 0x6238a4, the strips 0x623850 / 0x623840, the panel
    widgets (0x522280), 0x529fb0, and sets the flag 0x6237cc */
 
-/* tl:0x510630: the TL form is not written: it frees sv_ViewShape and two more shapes (tl:0x71d790 .. 0x71d798)
-   through shp's TL shape release tl:0x469c50 (unplaced, with shp's other TL shape functions). */
 void sv_DestroyScreen(void) {
   int *q;
 
@@ -819,10 +876,25 @@ void sv_DestroyScreen(void) {
     d2_FreeSurface(sv_GroundplanView);
     sv_GroundplanView = 0;
   }
+#ifdef DCP_TARGET_tl /* tl:0x510689: the three shapes of sv_BuildScreenLayout */
+  if (sv_ViewShape != 0) {
+    d2_FreeShape(sv_ViewShape, 0);
+    sv_ViewShape = 0;
+  }
+  if (sv_CornerShape != 0) {
+    d2_FreeShape(sv_CornerShape, 0);
+    sv_CornerShape = 0;
+  }
+  if (sv_BarShape != 0) {
+    d2_FreeShape(sv_BarShape, 0);
+    sv_BarShape = 0;
+  }
+#else
   if (sv_ViewShape != 0) {
     mem_Free(sv_ViewShape);
     sv_ViewShape = 0;
   }
+#endif
   if (sv_BarToggle != -1) {
     d2_RemoveObj(sv_BarToggle);
     sv_BarToggle = -1;
@@ -7410,10 +7482,11 @@ void sv_UpdateClock(void) {
   gm_AddTime(&ai_TimeCopyRec, h, m, t - (m + h * 60) * 60);
 }
 
-int sv_UnreadData[3] = {
+int sv_BarX[3] = {
     10, 124,
-    190}; /* 0x623780, sv's first plain datum (after ls's last string "rbn"): no
-surviving instruction or image dword reads it (tools/exe/holes.py --section data); the original's values */
+    190}; /* 0x623780, sv's first plain datum (after ls's last string "rbn"): no surviving instruction or image
+dword of the exe reads it (tools/exe/holes.py --section data); the TL's (tl:0x64ca10) is the x of the player bar
+in the panel picture by ai_GfxResolution (sv_BuildScreenLayout tl:0x5101b4, sv_UpdateCityPanel tl:0x511220) */
 float sv_FramesPerTick = 30.0f; /* 0x62378c */
 int sv_TickFrames =
     30; /* 0x623790, the frames drawn since the last timer tick (counted by the frame loop) */
@@ -7598,7 +7671,11 @@ int sv_CameraScrolled = 0; /* 0x6f22b4 */
 int sv_UnreadBss3 =
     0; /* 0x6f22b8, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 int ai_FrameWait = 0;           /* 0x6f22bc */
-struct D2SHP *sv_ViewShape = 0; /* 0x6f22c0 */
+struct D2SHP *sv_ViewShape = 0; /* 0x6f22c0 (tl:0x71d790, the panel's right strip) */
+#ifdef DCP_TARGET_tl
+struct D2SHP *sv_CornerShape = 0; /* tl:0x71d794, the panel's bottom right corner (sv_BuildScreenLayout) */
+struct D2SHP *sv_BarShape = 0;    /* tl:0x71d798, the player bar's background */
+#endif
 struct D2SURF *sv_GroundplanSurf =
     0; /* 0x6f22c4, the groundplan bitmap while sv_LoadGroundplan reads it */
 struct D2SURF *sv_GroundplanView =

@@ -5865,7 +5865,7 @@
 0x0061ae08 init_ClassAnims
 0x0062364c ls_Language
 0x00623650 ls_Version
-0x00623780 sv_UnreadData
+0x00623780 sv_BarX
 0x0062378c sv_FramesPerTick
 0x00623790 sv_TickFrames
 0x00623794 sv_GroundplanColours

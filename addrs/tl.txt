@@ -1146,6 +1146,7 @@
 0x00459550 d2_FindFreeObj
 0x00459580 d2_FindPic
 0x004595f0 d2_LoadPic
+0x004597d0 d2_LoadPicData
 0x00459890 d2_Exit
 0x00459ae0 d2_AddToWin
 0x00459c10 d2_AddShape
@@ -6586,6 +6587,7 @@
 0x00644098 init_ClassAnims
 0x0064c8dc ls_Language
 0x0064c8e0 ls_Version
+0x0064ca10 sv_BarX
 0x0064ca1c sv_FramesPerTick
 0x0064ca20 sv_TickFrames
 0x0064ca54 sv_StatusTime
@@ -6965,6 +6967,7 @@
 0x0071b870 d2_TextTop
 0x0071b878 d2_PenSize
 0x0071b87c d2_LastWindowPtr
+0x0071b884 d2_File
 0x0071b888 d2_PicShift
 0x0071b88c d2_BackgroundTile
 0x0071b89c d2_Dirty
@@ -7174,6 +7177,11 @@
 0x0071d778 sv_FocusDepth
 0x0071d77c sv_Advancing
 0x0071d78c ai_FrameWait
+0x0071d790 sv_ViewShape
+0x0071d794 sv_CornerShape
+0x0071d798 sv_BarShape
+0x0071d79c sv_GroundplanSurf
+0x0071d7a0 sv_GroundplanView
 0x0071d7a4 sv_BorderViewX
 0x0071d7a8 sv_BorderViewY
 0x0071d7ac sv_CameraHeightFactor

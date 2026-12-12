@@ -315,6 +315,29 @@ int d2_LoadPic(int idx, char *path) {
   fclose(d2_File);
   return 1;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x4597d0, the TL's: reads the picture idx's bytes from the file path (default: the archive) into a new block
+   the caller frees, without keeping them in d2_Pics (sv_BuildScreenLayout's panel picture); 0 if the file does
+   not open. The name is ours */
+
+void *d2_LoadPicData(int idx, char *path) {
+  void *data;
+
+  if (d2_Pics[idx].flags & 2)
+    idx += d2_PicBase;
+  data = mem_Alloc(d2_Pics[idx].size, "d2:d2_LoadObj");
+  if (path)
+    d2_File = fopen(path, "rb");
+  else
+    d2_File = fopen(d2_GraphicsPathname, "rb");
+  if (!d2_File)
+    return 0;
+  fseek(d2_File, d2_Pics[idx].offset, 0);
+  fread(data, d2_Pics[idx].size, 1, d2_File);
+  fclose(d2_File);
+  return data;
+}
+#endif
 /* 0x468a90, frees everything of the layer: removes the open windows (d2_WinsTbl, 0x60) and the objects, frees the
    loaded picture data (d2_Pics, 0x800; the base reread after each free, the offset kept as an int as the original
    addresses [offset + base]) and the surfaces, the light table, the caption sprite, the archive file and the tables */
@@ -1586,9 +1609,7 @@ void d2_SetObjWidth(int obj, short w) {
 /* 0x46c290, opens an object with w x h 16-bit pixels of its own, copied from src if given */
 
 #ifdef DCP_TARGET_tl
-/* tl:0x45cac0: the pixels go into a 16-bit (R5G6B5) texture of their own, row by row. Draft: the original
-   keeps an ebp frame and clears desc with a generic byte/dword fill of a size it stores in the x slot (0x5c,
-   tl:0x45cae0), as an inline memset of a variable count does; ours is a plain esp frame with rep stosd */
+/* tl:0x45cac0: the pixels go into a 16-bit (R5G6B5) texture of their own, row by row */
 int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   int obj, i;
   D2SURF desc;
@@ -1605,7 +1626,7 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
   d2_Objs_ptr[obj].clipx0 = 0;
   d2_Objs_ptr[obj].clipx1 = d2_ScreenWidth;
-  memset(&desc, 0, sizeof(desc));
+  D3_ZERO(&desc, sizeof(desc));
   desc.w = w;
   desc.h = h;
   desc.format = 0x17; /* D3DFMT_R5G6B5 */
