@@ -696,157 +696,36 @@ int dd_EnumDrivers(void) {
   return DirectDrawEnumerateA(NULL, NULL) == 0;
 }
 
-/* STUB, not in the image (it goes when the TL's other units are reconstructed): the exe's DirectDraw layer that
-   the exe's sources of the other units still name (d3_engine, d3_interface, d3_fl, d3s, d3_sky, d3_tools,
-   ts_texture, surface, d2, svtip), so that the TL links. Defined here, after the real code and data, so
-   that nothing of d8_vesa moves: each datum = 0 (.bss, no common), each function the minimum. The TL's own code
-   calls none of it (tl:0x417fe0..0x419969 is above). */
-char d3d_DevsTbl[8 * 0x338] = {0};
-int d3d_NumDevs_cnt = 0;
+/* STUB, not in the image (it goes when the TL's other units are reconstructed): what the exe's code still left in
+   the TL's sources names of the exe's DirectDraw layer, so that the TL links: src/tl/d3_engine.c (dd_Init,
+   dd_SetMode, dd_SetClipRect, dd_LockNoWait, dd_Unlock, the colour bit counts), d3_interface (d3d_Error,
+   d3d_hr_ayu7, dd_WVar / dd_HVal), d2 (dd_Page, dd_StridePixelsVal) and svtip (dd_Lock, dd_Unlock, dd_lpSurface).
+   Defined here, after the real code and data, so that nothing of d8_vesa moves: each datum = 0 (.bss, no common),
+   each function the minimum. The TL's own code calls none of it (tl:0x417fe0..0x419969 is above). */
 long d3d_hr_ayu7 = 0;
-int dd_BBitsVal = 0, dd_BMaskVar = 0, dd_BitPlanes = 0, dd_BitsR = 0, dd_cGBits = 0, dd_dwRMask = 0;
-void *dd_BackBuffer = 0, *dd_FrontBuffer = 0, *dd_DD = 0, *dd_lpSurface = 0;
-char dd_Cleared = 0, dd_ZCleared = 0, dd_HasMMX = 0, dd_Has800x600 = 0, dd_Has1024x768 = 0, dd_Has1152x864 = 0;
-int dd_WVar = 0, dd_HVal = 0, dd_Page = 0, dd_PixelFormat = 0, dd_StridePixelsVal = 0, ddv_Pitch = 0;
-unsigned char dd_GLoss_abi2 = 0, dd_RLoss_apu7 = 0, dd_ShiftR = 0, dd_bGShift = 0, dd_bShiftB = 0, ddv_BLoss = 0;
-int ddvesa_MaskG = 0, ddvesa_Mode_val = 0;
-ULONG ddvesa_RefCount = 0;
+int dd_BBitsVal = 0, dd_BitsR = 0, dd_cGBits = 0;
+void *dd_lpSurface = 0;
+int dd_WVar = 0, dd_HVal = 0, dd_Page = 0, dd_StridePixelsVal = 0;
 int d8_StubCalls = 0; /* each stub stores its own number, so that /OPT:ICF folds none with the image's functions */
 void d3d_Error(char *file, int line, char *call) { d8_StubCalls = 1; }
-HRESULT WINAPI d3d_EnumDeviceCallback(GUID *guid, LPSTR desc, LPSTR name, void *hw, void *hel, LPVOID ctx) { return d8_StubCalls = 2; }
-char dd_CheckModes(int mode, int bpp, HWND parent, int c) { return d8_StubCalls = 3; }
-void dd_Clear(RECT *rect, int r, int g, int b) { d8_StubCalls = 4; }
-void dd_DeviceDialog(int bpp, int unused, HWND parent, char flag, void *d3d3) { d8_StubCalls = 5; }
-char dd_FillSurface(void *surf, RECT *rect, DWORD color) { return d8_StubCalls = 6; }
 char dd_Init(int mode, int bpp, HWND parent, int unk) { return d8_StubCalls = 7; }
 char dd_Lock(void) { return d8_StubCalls = 8; }
 char dd_LockNoWait(void) { return d8_StubCalls = 9; }
-void *dd_LockSurfaceFlags(void *surf, DWORD flags) { return (void *)(d8_StubCalls = 10); }
-void dd_MakeColorTables(DWORD rmask, DWORD gmask, DWORD bmask, DWORD *tab) { d8_StubCalls = 11; }
-void dd_ReleaseSurface(void *surf) { d8_StubCalls = 12; }
-char dd_Restore(void) { return d8_StubCalls = 13; }
 void dd_SetClipRect(int left, int top, int right, int bottom) { d8_StubCalls = 14; }
 char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused, char triple) { return d8_StubCalls = 15; }
-char dd_SetSurfaceName(void *surf, char *data, char unk) { return d8_StubCalls = 16; }
 void dd_Unlock(void) { d8_StubCalls = 17; }
-void dd_UnlockSurface(void *surf) { d8_StubCalls = 18; }
-
-/* STUB, not in the image: surf (DirectDraw surface scaling) and shp_asm (the 8-bit shape blitters) are not TL
-   objects (notes/build-reasons.md, Target tl, units); the exe's sources of d3_d3d, d3_tools, options and shp
-   still name these until the TL's versions of their callers are reconstructed (none of the callers is in the image) */
-void surf_ScaleBlit(void *dst, void *src) { d8_StubCalls = 19; }
-void surf_Blit(void *dst, void *dstpal, void *src, void *srcpal) { d8_StubCalls = 20; }
-void d2_ShpBlit8(int x, int y, void *bits, void *s) { d8_StubCalls = 21; }
-void d2_ShpBlit8To16(int x, int y, void *bits, void *s) { d8_StubCalls = 22; }
-void d2_ShpDarken16(void *dst, int w, int h) { d8_StubCalls = 23; }
-int d2_ShpDataOfs = 0;
 
 /* STUB, not in the image: the exe's software lighting (d3_light.c; the TL lights through Direct3D 8, src/tl/d3_light.c)
-   that the exe's sources of d3_engine, d3_interface, d3_fl, d3_anim, d3_int_io, d3_wr_io, d3_tools and the game units
-   still name until the TL's versions of their callers are reconstructed */
+   that the exe's code left in d3_engine, d3_interface, d3_fl, d3_int_io and d3_wr_io still names until the TL's
+   versions of their callers are reconstructed */
 float d3if_Gray = 0;
 float d3_SunColor[3] = {0};
-char d3_LightsChanged = 0;
-unsigned int d3_LightKeysCulled = 0, d3_LightKeysVisible = 0;
-char d3_RelightObject(void *obj) { return d8_StubCalls = 61; }
-void d3_RelightObjects(void *obj) { d8_StubCalls = 62; }
-void d3_RelightObjectFrame(void *obj, void *frame) { d8_StubCalls = 63; }
 char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
-void d3_SetVertexColors(void *obj, void *s, char on, DWORD fl) { d8_StubCalls = 65; }
 
 /* STUB, not in the image: the exe's floor texture cache (d3_fl.c; the TL draws the ground as meshes, src/tl/d3_fl.c)
-   that the exe's sources of d3_engine, d3_interface and the game units still name until the TL's versions of their
-   callers are reconstructed (init_SetDetailLevel tl:0x501850 calls d3fl_SetShift only) */
-unsigned int d3fl_DetailScale = 0;
-unsigned char d3fl_DetailSizeShift = 0;
-void d3fl_SetDetail(unsigned int n) { d8_StubCalls = 67; }
+   that the exe's code left in src/tl/d3_engine.c still names (init_SetDetailLevel tl:0x501850 calls d3fl_SetShift
+   only) */
 void d3fl_Flush(void) { d8_StubCalls = 68; }
-int d3fl_Prerender(void *map) { return d8_StubCalls = 69; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* STUB, not in the image: keeps the D3DX8 functions the TL's other units call (each found at its call in the
    image) in the link until their sources do, so that LINK loads the D3DX8 and CRT members the TL holds
@@ -886,31 +765,15 @@ void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void
                          (void *)d8_InvalidateObjects, (void *)d8_Reset, (void *)d8_SetGamma,
                          (void *)d8_TestCooperativeLevel, (void *)dd_Flip, 0};
 
-/* STUB, not in the image: the exe's surface functions the TL's surface unit (src/tl/surface.c) has not; the exe's
-   sources of shp, lcdom, svtip, rt and d2 still name them until the TL's versions of their callers are
-   reconstructed */
-void d2_SetColour(unsigned char *c, unsigned char r, unsigned char g, unsigned char b) { d8_StubCalls = 41; }
-void d2_ConvertRgbTo16(int a, int b, unsigned int w, unsigned int h, unsigned char *src, int c, int d, void *s) { d8_StubCalls = 42; }
+/* STUB, not in the image: the exe's surface function the TL's surface unit (src/tl/surface.c) has not; the exe's
+   code of svtip still names it until the TL's version of its caller is reconstructed */
 void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h, unsigned short *src, int c, int d, unsigned char *dst) { d8_StubCalls = 43; }
-void *d2_CopySurface(void *surf) { return (void *)(d8_StubCalls = 27); }
-int d2_PutPixel(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 45; }
-int d2_PutPixelClipped(int x, int y, unsigned short color, void *surf) { return d8_StubCalls = 29; }
-void d2_DrawRectOutline(int x, int y, int w, int h, unsigned char r, unsigned char g, unsigned char b, void *surf) { d8_StubCalls = 30; }
-int d2_BlitPartToDD(int sx, int sy, int w, int h, void *src, int x, int y, void *dst) { return d8_StubCalls = 31; }
 
 /* STUB, not in the image: the exe's Direct3D 6 part of d3_d3d that the TL's d3_d3d (src/tl/d3_d3d.c) has not (the
-   TL's device is d8_vesa's); the exe's sources of d3_engine, d3_interface, d3_fl, d3_tools, d3_sky, d3s, tex_alias
-   and main still name them until the TL's versions of their callers are reconstructed */
-char d3d_UsedCard[0x340] = {0};
-char d3d_UsedTexFormat[0x50] = {0};
+   TL's device is d8_vesa's); the exe's code left in src/tl/d3_engine.c (d3d_Init, d3d_CreateDevice) and
+   d3_interface (d3d_D3D, d3d_Device) still names them until the TL's versions of their callers are reconstructed */
 void *d3d_D3D = 0, *d3d_Device = 0;
 char d3d_Init(int bitplanes, HWND wnd, int unk) { return d8_StubCalls = 32; }
 char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) { return d8_StubCalls = 33; }
-void d3d_Clear(void *r) { d8_StubCalls = 34; }
-int d3d_GetVertexBuffer(void **buf, int *n) { return d8_StubCalls = 35; }
-void d3d_DrawTriangles(int vbh, void *buf, DWORD num) { d8_StubCalls = 36; }
 /* d3d_Exit: empty in the TL (d3_Shutdown's tail call reaches the empty functions' survivor, tl:0x432592) */
 void d3d_Exit(void) {}
-void d3d_PrecacheTexture(void *t) { d8_StubCalls = 38; }
-void d3d_SetSurfacePalette(void *desc, void *surf, int n, void *pal) { d8_StubCalls = 39; }
-char d3d_Restore(void) { return d8_StubCalls = 40; }

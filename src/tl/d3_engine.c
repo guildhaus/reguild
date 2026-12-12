@@ -1864,28 +1864,6 @@ char d3_AttachToBone(D3OBJECT *obj, char *name) {
   }
   return 0;
 }
-/* 0x43d7c0, switches the object to the surface of its current level of detail, transforms it with the
-   mesh driver and marks the object dirty. */
-
-void d3_TransformSurf(D3OBJECT *obj) {
-  D3SURF *info;
-  D3MATRIX buf;
-
-  info = d3_SelectSurf(obj);
-  if (info) {
-    if (info != obj->info)
-      obj->info = info;
-    d3_WorldMatrix(obj, (obj->state & D3OF_NOCAMERA) ? 0 : d3_pCamera, 0, &buf);
-    d3_TransformVerts(obj, info, &buf); /* tl: no D3BGF Transform (include/d3.h); the TL's call here is open */
-    obj->state |= 4;
-  }
-}
-/* 0x43d840, transforms every mesh object (type 4, the 0x40 type mask) of the default scene through
-   d3_TransformSurf. */
-
-void d3_TransformMeshes(void) {
-  d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3_TransformSurf);
-}
 /* 0x43d860, bounding sphere of an object relative to camera. */
 
 char d3_GetBounds(D3OBJECT *obj, D3OBJECT *camera, D3VECTOR *center,
