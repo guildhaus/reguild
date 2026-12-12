@@ -343,7 +343,7 @@ tools/tl/tl_pair.py placed the library items that addrs/tl.txt lacked (run with 
 against the member's bytes where it has any: the drafts' differing relocated fields (callees, vtables); the DIR32
 and REL32 fields of the library code with entries (literals, callbacks, statics two members define as
 `unit:name`); a unique find of the member's bytes in a gap of the table (or next to an entry, for small or
-repeated ones); a placed symbol of the same non-COMDAT member section. 625 entries, 618 byte items; the drafts
+repeated ones); a placed symbol of the same non-COMDAT member section. 561 new entries (one moved), 580 new byte items; the drafts
 ai_OpenMasterListPage, ai_Tutorial, d3d_LoadTexture, _iob and __decimal_point_length (0x65c0c0 was "acos", the
 datum is at 0x65c0b8) are byte too.
 
