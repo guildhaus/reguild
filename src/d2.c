@@ -5138,9 +5138,15 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x43;
   d2_Objs_ptr[obj].x = w->x + x;
+#ifdef DCP_TARGET_tl /* tl:0x463020: the dword scroll offset; the height is the font bank's (tl:0x463156) */
+  d2_Objs_ptr[obj].y = (w->y - w->scrollY) + y;
+  d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
+  d2_Objs_ptr[obj].h = ((D2BANK *)d2_GetPic(d2_Objs_ptr[obj].font))->h;
+#else
   d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
+#endif
   d2_Objs_ptr[obj].drawFrames = 2;
   d2_Objs_ptr[obj].win = w;
   d2_Objs_ptr[obj].data = w;
@@ -5149,11 +5155,19 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
   d2_Objs_ptr[obj].clipx0 = w->x;
   d2_Objs_ptr[obj].clipx1 = w->w + w->x;
   d2_Objs_ptr[obj].buf = d2_Objs_ptr[w->parent].buf;
+#ifndef DCP_TARGET_tl
   d2_Objs_ptr[obj].u.text[0] = 0;
+#endif
   if (y + d2_Objs_ptr[obj].h > w->contentHeight)
     w->contentHeight = y + d2_Objs_ptr[obj].h;
   d2_AddToDrawOrder(obj, w);
+#ifdef DCP_TARGET_tl
+  w->objs[w->nobjs] = obj;
+  w->nobjs++;
+  return obj;
+#else
   return w->objs[w->nobjs++] = obj;
+#endif
 }
 /* 0x473860, creates a text label on the screen */
 
@@ -5163,7 +5177,11 @@ int d2_CreateScreenText(int x, int y, char *text) {
 int d2_CreateScreenText(short x, short y, char *text) {
 #endif
   int obj;
+#ifdef DCP_TARGET_tl /* tl:0x4632d5: the width is not cut to 16 bits */
+  int tw;
+#else
   short tw;
+#endif
 
   obj = d2_NewObject();
   d2_Objs_ptr[obj].text = mem_Alloc(0x101, "d2:ShowTxt");
