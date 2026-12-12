@@ -63,6 +63,9 @@ typedef struct {
   LONG x1, y1, x2, y2;
 } D2RECT8;                      /* <d3d8.h>'s D3DRECT */
 extern D2VIEWPORT8 d3d_Viewport; /* tl:0xff7ae0, src/tl/d3_d3d.c */
+/* d8_vesa.h's D3DDISPLAYMODE d8_DisplayMode (tl:0x1473760): d2.c cannot include <d3d8.h> beside the exe's <d3d.h>
+   (ts_texture.h) */
+extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
 #endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
@@ -666,7 +669,11 @@ void d2_AddDirty(int x, int y, int w, int h) {
 void d2_AddShape(int x, int y, int w, int h, D2VIEW *buf) {
   int i;
 
+#ifdef DCP_TARGET_tl /* tl:0x459c16: the test is of viewTex's address (never 0) */
+  if (buf->active && &buf->viewTex) {
+#else
   if (buf->active && buf->texSurf) {
+#endif
     if (x > d2_ClipRight)
       x = d2_ClipRight;
     if (x & 1) {
@@ -5724,6 +5731,21 @@ int d2_LoadView(int x, int y, char *name) {
         d2_Objs_ptr[w->objs[j]].disabled = 1;
     }
     v->loaded = 1;
+#ifdef DCP_TARGET_tl /* tl:0x464740: two 256 x 256 render targets in the display format for each view surface and
+                        its texture */
+    for (i = 0; i < 2; i++) {
+      memset(&desc, 0, sizeof(desc));
+      desc.w = 0x100;
+      desc.h = 0x100;
+      desc.format = d8_DisplayMode.Format;
+      (&v->viewSurf)[i] = d2_MakeSurface(&desc, 0x10);
+      memset(&desc, 0, sizeof(desc));
+      desc.w = 0x100;
+      desc.h = 0x100;
+      desc.format = d8_DisplayMode.Format;
+      (&v->viewTex)[i] = d2_MakeSurface(&desc, 0x10);
+    }
+#else
     w = &d2_WinsTbl[v->wins[0]];
     memset(&desc, 0, sizeof(desc));
     desc.w = w->w;
@@ -5733,6 +5755,7 @@ int d2_LoadView(int x, int y, char *name) {
     desc.w = w->w;
     desc.h = w->h;
     v->texSurf = d2_MakeSurface(&desc, 3);
+#endif
     return view;
   }
   return 0;
@@ -5755,9 +5778,6 @@ int d2_SetViewTextures(int view, char *tex1, char *tex2) {
   return 1;
 }
 #ifdef DCP_TARGET_tl
-/* d8_vesa.h's D3DDISPLAYMODE d8_DisplayMode (tl:0x1473760): d2.c cannot include <d3d8.h> beside the exe's <d3d.h>
-   (ts_texture.h) */
-extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
 /* tl:0x464840, the TL's: copies each view texture's Direct3D texture back into its view surface (viewTex into
    viewSurf, texTex into texSurf) and forgets the two texture names (the walk is the image's: one pointer over viewTex /
    texTex, the view surface two slots before it) */

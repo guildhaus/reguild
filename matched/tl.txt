@@ -1085,6 +1085,7 @@
 0x00459890 d2_Exit
 0x00459a90 d2_RestoreShapes
 0x00459ae0 d2_AddToWin
+0x00459c10 d2_AddShape
 0x00459d10 d2_GetPic
 0x00459eb0 d2_SetObjPic
 0x00459f60 d2_DrawFrame
@@ -1147,6 +1148,7 @@
 0x00463350 d2_CreateWinCaption
 0x004634f0 d2_ReplaceInputText
 0x00463d10 d2_RaiseViewWindows
+0x00464670 d2_LoadView
 0x004647d0 d2_SetViewTextures
 0x00464840 d2_ClearViewTextures
 0x004648b0 d2_FillViewTextures
