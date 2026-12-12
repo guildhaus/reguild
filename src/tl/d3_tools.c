@@ -299,8 +299,10 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
   if (obj->type != 4)
     return 1;
   /* tl:0x411a4b, the TL's: the stock object's points (D3BGF tl:0x27c) whose world height (the world matrix's
-     second column) is up to t. Draft: obj stays in ebx (the image: edi), the image multiplies y*_22 first (any
-     order written gives z*_32 first), and the image's j loop indexes the stack arrays by j*4 */
+     second column) is up to t. The bounds loop reads m->points[i].e[j]: the j loop then indexes the stack arrays
+     by j*4 (tl:0x411b32 [esp + ecx + 0x20]) and the frame is the image's 0x30 (p->e[j] made mn / mx relative to p,
+     0x38, 16 bytes over the room). Draft: obj stays in ebp (the image: edi, reloaded at tl:0x411ae9 after the
+     material took it), the image multiplies y*_22 first (any order or parenthesis written gives z*_32 first) */
   if (!(obj->stateFlags & D3OF_WORLDCURRENT))
     d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
   m = obj->info->mesh;
@@ -323,8 +325,8 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
             p->x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
         t) {
       for (j = 0; j < 3; j++) {
-        mn[j] = min(mn[j], p->e[j]);
-        mx[j] = max(mx[j], p->e[j]);
+        mn[j] = min(mn[j], m->points[i].e[j]);
+        mx[j] = max(mx[j], m->points[i].e[j]);
       }
     }
   }

@@ -507,16 +507,16 @@ typedef struct D3IOVERT {
 /* tl:0x4414a0, the stock object's D3DX mesh: the points' positions (points) and indices (indices) kept, a system
    memory mesh of three vertices per poly (position, normal, the poly's uv) with the materials as attributes,
    welded, optimized in place by attribute and vertex cache (D3DXMESHOPT_ATTRSORT | D3DXMESHOPT_VERTEXCACHE) and
-   cloned into a managed write-only mesh 
-   Draft: esi / edi swapped and one stack slot fewer than the image (0x48 against 0x4c). */
+   cloned into a managed write-only mesh. The vertex loop reads the poly's vertex index once (j; tl:0x441622), and
+   the adjacency buffer goes through attr, the attribute buffer's pointer (its slot, tl:0x44172e, and the dead
+   `= 0` after the free, tl:0x4417a4). */
 ID3DXMesh *d3iot_CreateMesh(D3BGF *m) {
   ID3DXMesh *mesh, *out;
   DWORD *attr;
   D3IOVERT *v;
   WORD *ib;
-  DWORD *adj;
   D3DXWELDEPSILONS eps;
-  int i, k;
+  int i, k, j;
 
   out = 0;
   if (D3DXCreateMeshFVF(m->npolys, m->npolys * 3, D3DXMESH_SYSTEMMEM,
@@ -540,12 +540,13 @@ ID3DXMesh *d3iot_CreateMesh(D3BGF *m) {
   if (mesh->lpVtbl->LockVertexBuffer(mesh, 0, (BYTE **)&v) >= 0) {
     for (i = 0; i < m->npolys; i++)
       for (k = 0; k < 3; k++) {
-        v[i * 3 + k].x = m->vtx[m->polys[i].v[k]].x;
-        v[i * 3 + k].y = m->vtx[m->polys[i].v[k]].y;
-        v[i * 3 + k].z = m->vtx[m->polys[i].v[k]].z;
-        v[i * 3 + k].nx = m->vtx[m->polys[i].v[k]].nx;
-        v[i * 3 + k].ny = m->vtx[m->polys[i].v[k]].ny;
-        v[i * 3 + k].nz = m->vtx[m->polys[i].v[k]].nz;
+        j = m->polys[i].v[k];
+        v[i * 3 + k].x = m->vtx[j].x;
+        v[i * 3 + k].y = m->vtx[j].y;
+        v[i * 3 + k].z = m->vtx[j].z;
+        v[i * 3 + k].nx = m->vtx[j].nx;
+        v[i * 3 + k].ny = m->vtx[j].ny;
+        v[i * 3 + k].nz = m->vtx[j].nz;
         v[i * 3 + k].u = m->polys[i].uv[k][0];
         v[i * 3 + k].v = m->polys[i].uv[k][1];
       }
@@ -557,12 +558,12 @@ ID3DXMesh *d3iot_CreateMesh(D3BGF *m) {
         ib[i * 3 + k] = i * 3 + k;
     mesh->lpVtbl->UnlockIndexBuffer(mesh);
   }
-  adj = mem_Alloc(m->npolys * 12, "d3io:Adjacency");
+  attr = mem_Alloc(m->npolys * 12, "d3io:Adjacency");
   D3_ZERO(&eps, sizeof(eps));
-  D3DXWeldVertices(mesh, &eps, 0, adj, 0, 0);
-  mesh->lpVtbl->OptimizeInplace(mesh, D3DXMESHOPT_ATTRSORT | D3DXMESHOPT_VERTEXCACHE, adj, 0, 0, 0);
-  mem_Free(adj);
-  adj = 0;
+  D3DXWeldVertices(mesh, &eps, 0, attr, 0, 0);
+  mesh->lpVtbl->OptimizeInplace(mesh, D3DXMESHOPT_ATTRSORT | D3DXMESHOPT_VERTEXCACHE, attr, 0, 0, 0);
+  mem_Free(attr);
+  attr = 0;
   mesh->lpVtbl->CloneMeshFVF(mesh, D3DXMESH_MANAGED | D3DXMESH_WRITEONLY, D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1,
                              d8_Device, &out);
   d8_RefCount = mesh->lpVtbl->Release(mesh);
