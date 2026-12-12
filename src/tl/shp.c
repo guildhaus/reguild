@@ -1077,9 +1077,14 @@ void d2_EndShapes(void) {
 }
 
 /* tl:0x46b530, draws the queued quads from first on, a DrawPrimitive per run of one texture, into the back buffer
-   or (rts) into target's texture; leaves first queued */
+   or (rts) into target's texture; leaves first queued. The second render state is D3DRS_CLIPPING (tl:0x46b5ef /
+   0x46b756 push 0x88; a meaning fix, it read LIGHTING). The copy goes through its own pointer d (frame 0x1c, the
+   vb pointer in edx), and the run count tests the end at the top and the texture at the bottom (tl:0x46b6ac /
+   0x46b6bd: a do / while).
+   Draft (18 masked hunks): the image keeps q in edi across the copy loop (spilled at tl:0x46b599) and 0 only in
+   the rts block (tl:0x46b623 xor ebx), ours 0 in edi from tl:0x46b5d6 on and q in memory */
 int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
-  BYTE *vb;
+  BYTE *vb, *d;
   D2QUAD *q, *p;
   D3DVIEWPORT8 vp;
   LPDIRECT3DTEXTURE8 tex;
@@ -1087,15 +1092,17 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
 
   if (d2_ShapeVB->lpVtbl->Lock(d2_ShapeVB, 0, d2_QuadCount * 0x18 - first * 0x18, &vb, D3DLOCK_DISCARD) < 0)
     return 0;
-  q = &d2_Quads[first];
-  for (i = first, p = q; i < d2_QuadCount; i++, p++) {
-    memcpy(vb, p->v, sizeof(p->v));
-    vb += sizeof(p->v);
+  d = vb;
+  p = q = &d2_Quads[first];
+  for (i = first; i < d2_QuadCount; i++) {
+    memcpy(d, p->v, sizeof(p->v));
+    d += sizeof(p->v);
+    p++;
   }
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
   d3_SetBlendState(0xff, 0, 0, 1, 1);
   if (d2_QuadCount != 0) {
     if (rts != 0) {
@@ -1114,12 +1121,13 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
     for (i = first, p = q; i < d2_QuadCount; i += n, p += n) {
       tex = p->tex;
       n = 0;
-      for (j = i; j < d2_QuadCount;) {
+      j = i;
+      do {
+        if (j >= d2_QuadCount)
+          break;
         n++;
         j++;
-        if (p[n].tex != tex)
-          break;
-      }
+      } while (tex == p[n].tex);
       d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)tex);
       d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, i * 6, n * 2);
     }
@@ -1133,7 +1141,7 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
 out:
   d2_QuadCount = first;
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
   d2_EndShapes();
   return 1;
 }
