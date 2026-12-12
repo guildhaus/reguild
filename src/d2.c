@@ -1999,6 +1999,7 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   int obj, i;
   D2SURF desc;
   D2SURF *s;
+  char *p;
 
   obj = d2_NewObject();
   d2_Objs_ptr[obj].type = 0x47;
@@ -2019,8 +2020,8 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   s = (D2SURF *)d2_Objs_ptr[obj].u.raw;
   if (d2_LockSurface(s) != 0) {
     for (i = 0; i < h; i++) {
-      memcpy(s->bits + s->pitch * i, src, w * 2);
-      src = (char *)src + w * 2;
+      p = (char *)src + w * 2 * i;
+      memcpy(s->bits + s->pitch * i, p, w * 2);
     }
     d2_UnlockSurface((D2SURF *)d2_Objs_ptr[obj].u.raw);
   }

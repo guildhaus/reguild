@@ -4132,7 +4132,9 @@ void init_FinishBuildingScene(AIBLD *b, AIOBJ *o) {
 #ifdef DCP_TARGET_tl
 /* the TL's (tl:0x501850): no floor cache, so no d3fl_SetDetail and no cache size (a) to compare. Open: the image
    lays out the set-2 block first (the size / map test jumps straight to it, ai_GfxFloorLod 2 joins it); a ternary,
-   a switch, the set-2 test first and the tests without set did not give that order */
+   a switch, the set-2 test first and the tests without set did not give that order; nor (polish pass) two
+   copies of the set-2 arm (the size test's own and the last test's), the size test negated, `set` assigned first,
+   `set` as int (89 bytes: the tests become dword compares) */
 void init_SetDetailLevel(D3FLMAP *s, char f) {
   int lvl, oldlvl;
   char set;

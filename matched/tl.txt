@@ -1119,6 +1119,7 @@
 0x0045c7c0 d2_DrawButton
 0x0045ca10 d2_CenterObj
 0x0045ca90 d2_SetObjWidth
+0x0045cac0 d2_OpenRaw
 0x0045cc40 d2_WinOpenRaw
 0x0045cca0 d2_DrawRaw
 0x0045cd30 d2_CreateRadioGroup
