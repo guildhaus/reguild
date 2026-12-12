@@ -4165,8 +4165,10 @@
 0x005c0de0 ai_UseGoodSkillBonus
 0x005c0e90 ai_UseGoodDistrust
 0x005c0fd0 ai_ListFiles
+0x005c10d0 ai_FilePickWindow
 0x005c1410 ai_MessageBox
 0x005c15f0 ai_RegisterSaveSlot
+0x005c16a0 ai_FillSaveSlots
 0x005c1c60 ai_LoadGameWindow
 0x005c1e90 ai_JoinGameWindow
 0x005c20a0 ai_EditText
