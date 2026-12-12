@@ -336,12 +336,16 @@
 0x00415e00 d3t_CreateSmoke
 0x00416010 d3t_EarthCB
 0x004163a0 d3t_CreateEarth
+0x00416440 d3t_ReleaseWeatherBuffers
+0x00416480 d3t_CreateWeatherBuffers
+0x004164c0 d3t_CreateSnowMipmaps
 0x004164d0 d3t_FadeOutSunRays
 0x004164f0 d3t_FadeInSunRays
 0x00416510 d3t_CreateSunRays
 0x004165f0 d3t_SmoothStep
 0x00416660 d3t_UpdateSunRays
 0x004168e0 d3t_RemoveSunRays
+0x00416940 d3t_FreeSnowMipmaps
 0x00416950 d3snd_Init
 0x004169f0 d3snd_Exit
 0x00416a10 d3snd_Attach
@@ -734,6 +738,7 @@
 0x00433ae0 d3_Render
 0x00433f30 d3_Animate
 0x004340e0 d3_Frame
+0x00434120 d3_ResetDevice
 0x004342a0 d3e_DefaultResolve
 0x004342b0 d3e_EventId
 0x00434300 d3e_EventName
@@ -1222,6 +1227,8 @@
 0x004661a0 d2_DrawFade
 0x004662d0 d2_DrawFades
 0x00466300 d2_FreeFades
+0x00466370 d2_LostScreenSurface
+0x004663a0 d2_ResetScreenSurface
 0x004663c0 d2_ClearInput
 0x004663e0 d2_AddPointerItem
 0x00466450 d2_SetPointerItem
@@ -1265,8 +1272,13 @@
 0x0046a610 d2_GetFrame
 0x0046a630 d2_GrabShape
 0x0046a8a0 d2_SetQuad
+0x0046b440 d2_CreateShapeVB
+0x0046b470 d2_ReleaseShapeVB
+0x0046b490 d2_InitShapes
+0x0046b4a0 d2_ExitShapes
 0x0046bdd0 d3if_LoadSprite
 0x0046be20 d3if_FreeSprite
+0x0046be40 d2_ResetShapes
 0x0046be50 ai_Init
 0x0046bef0 ai_UpdateNeeds
 0x0046bf20 ai_GrowNeeds
@@ -6657,6 +6669,8 @@
 0x0065efc8 di_PressY
 0x0065efcc di_LClickTime
 0x0065efd0 kb_RepeatKey
+0x0065efd4 d3t_RainVB
+0x0065efd8 d3t_SnowVB
 0x0065efdc d3t_CamMoving
 0x0065efe0 d3t_CamMove
 0x0065f018 d3t_SunRays
@@ -7121,7 +7135,9 @@
 0x0071d93c ai_WriteActionTable
 0x0071da50 snd_MusicEnabled
 0x0071da54 snd_SfxEnabled
+0x0071da5c main_Inactive
 0x0071da60 main_Window
+0x0071da64 main_ScreenOpen
 0x0071da68 ai_CurrentPlayer
 0x0071da6c cm_NetFlags
 0x0071da70 main_Round

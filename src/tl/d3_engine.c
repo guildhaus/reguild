@@ -2328,6 +2328,79 @@ void d3_Frame(unsigned int mask, char flag, char tick) {
   d3_DrawnVerts_ari3 = 0;
   d3_Animate(mask, flag, tick, 1);
 }
+
+void par_FreeBuffers(void);         /* tl:0x447bf0, d3_par.c */
+void par_CreateBuffers(void);       /* tl:0x447c10, d3_par.c */
+void d3s_ReleaseTargets(void);      /* tl:0x44c3d0, d3s.c */
+void d3s_FreeAll(void);             /* tl:0x44c420, d3s.c */
+void d3s_CreateTargets(void);       /* tl:0x44c440, d3s.c */
+void d3sky_FreeBuffers(D3SKY *s);   /* tl:0x44f250, d3_sky.c */
+void d3sky_CreateBuffers(D3SKY *s); /* tl:0x44f1d0, d3_sky.c */
+/* tl:0x434120 (TL only), the device reset (main_WindowProc tl:0x51fc10, after the device was lost): releases what
+   lives in D3DPOOL_DEFAULT (the particles' vertex buffer, the stock objects' animated meshes, every scene's
+   terrain tiles, sky buffers and shadows, the shadow targets), resets the device (d8_Reset) and creates them again,
+   relighting each scene's terrain; returns 0 when the device is still not usable. The name is ours
+   Draft: the image keeps 0 in ebx (cmp eax, ebx for the pointer tests, mov [esi + 0x268], ebx, push ebx for
+   d3d_SetConfig, mov al, bl for the 0 returned), ours tests with test eax, eax (tried: a local 0 for the store,
+   a char result variable) */
+
+char d3_ResetDevice(void) {
+  D3BGF *m;
+  int cur;
+  int i;
+
+  par_FreeBuffers();
+  for (m = d3engine_ListStockStart.next; m != &d3_LstEndStock; m = m->next) {
+    if (m->animMesh != 0) {
+      d8_RefCount = m->animMesh->lpVtbl->Release(m->animMesh);
+      m->animMesh = 0;
+    }
+  }
+  if (d3_Terrain != 0)
+    d3fl_FreeTiles(d3_Terrain);
+  if (d3_Sky != 0)
+    d3sky_FreeBuffers(d3_Sky);
+  d3s_FreeAll();
+  cur = d3_CurrentScene;
+  for (i = 0; i < D3_MAX_SCENES; i++) {
+    if (i != cur) {
+      d3if_SelectScene(i, 1);
+      if (d3_Terrain != 0)
+        d3fl_FreeTiles(d3_Terrain);
+      if (d3_Sky != 0)
+        d3sky_FreeBuffers(d3_Sky);
+      d3s_FreeAll();
+    }
+  }
+  d3if_SelectScene(cur, 1);
+  d3s_ReleaseTargets();
+  d8_InvalidateObjects();
+  d8_Reset();
+  if (d8_TestCooperativeLevel() != 0)
+    return 0;
+  d8_RestoreObjects();
+  d3d_SetConfig(0);
+  par_CreateBuffers();
+  if (d3_Terrain != 0)
+    d3fl_Inflate(d3_Terrain);
+  if (d3_Sky != 0)
+    d3sky_CreateBuffers(d3_Sky);
+  d3s_CreateTargets();
+  for (i = 0; i < D3_MAX_SCENES; i++) {
+    if (i != cur) {
+      d3if_SelectScene(i, 1);
+      if (d3_Terrain != 0) {
+        d3fl_Inflate(d3_Terrain);
+        d3_LightInvalidate(1);
+      }
+      if (d3_Sky != 0)
+        d3sky_CreateBuffers(d3_Sky);
+    }
+  }
+  d3if_SelectScene(cur, 1);
+  d3_LightInvalidate(1);
+  return 1;
+}
 /* 0x5eba80, per triangle vertex i: [i][0] the next vertex, [i][1] the previous one (the edge opposite i);
    d3s.c and d3_sm.c read it, its .rdata lies between vfs.c's and d3_fl.c's, among this unit's constants */
 const int d3_TriEdge[3][2] = {{1, 2}, {2, 0}, {0, 1}};

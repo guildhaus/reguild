@@ -234,10 +234,12 @@ void d3s_FreeShadows(D3OBJECT *obj) {
 /* tl:0x44c3d0, releases the render-to-surface objects (before a device reset, tl:0x4341db) */
 
 void d3s_ReleaseTargets(void) {
-  unsigned int size;
-  int i;
+  unsigned int size, i;
 
-  for (i = 0, size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz && i <= 2; i++, size *= 2) {
+  i = 0;
+  for (size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz; size *= 2, i++) {
+    if (i > 2)
+      return;
     if (d3s_RenderSurf[i]) {
       d8_RefCount = d3s_RenderSurf[i]->lpVtbl->Release(d3s_RenderSurf[i]);
       d3s_RenderSurf[i] = 0;

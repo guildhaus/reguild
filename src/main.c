@@ -258,6 +258,89 @@ void main_Exit(void) {
    (d2_BlitPart copies the back surface 0x6ed92c onto the screen surface 0x6ed924) when both surfaces are set, WM_ACTIVATEAPP restores the screen and reacquires the sound on activation (after
    the flip waits) and releases everything on deactivation (window to the bottom of the z order), 0x218 with wparam 0 answers the magic 0x424d5144 ("DQMB"), 0x7e7 reacquires the sound;
    everything else goes to DefWindowProc. The surfaces are read from their globals at every use, like the original */
+#ifdef DCP_TARGET_tl
+/* the TL's device reset path (d8_vesa.h, d3_engine.c, d2.c, shp.c, d3_tools.c: main.c is on the exe's <d3d.h>) */
+long d8_TestCooperativeLevel(void); /* tl:0x419740 (HRESULT) */
+char d3_ResetDevice(void);          /* tl:0x434120 */
+void d3t_ReleaseWeatherBuffers(void); /* tl:0x416440 */
+void d3t_CreateWeatherBuffers(void);  /* tl:0x416480 */
+void d2_LostScreenSurface(void);    /* tl:0x466370 */
+void d2_ResetScreenSurface(void);   /* tl:0x4663a0 */
+void d2_LostRenderTarget(void);     /* tl:0x469260 */
+void d2_ResetRenderTarget(void);    /* tl:0x469270 */
+int d2_ExitShapes(void);            /* tl:0x46b4a0 */
+int d2_ResetShapes(void);           /* tl:0x46be40 */
+/* tl:0x51fb20, the TL's: WM_SYSCOLORCHANGE clears the screen surface; on activation a lost device (neither E_FAIL nor
+   D3D_OK from TestCooperativeLevel) is waited for until it can be reset (D3DERR_DEVICENOTRESET, 250 ms steps), then
+   everything in the default pool is released, the device reset (d3_ResetDevice) and the buffers made again */
+LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
+                                 LPARAM lparam) {
+  switch (msg) {
+  case 0x2:
+  case 0x10:
+    PostQuitMessage(0);
+    return 0;
+  case 0xf:
+    ValidateRect(hwnd, 0);
+    return 0;
+  case 0x14:
+    ValidateRect(hwnd, 0);
+    if (d2_ScreenSurf != 0)
+      d2_ClearSurface(d2_ScreenSurf);
+    return 1;
+  case 0x1c:
+    if (wparam != 0) {
+      if (main_Inactive != 0) {
+        if (main_ScreenOpen != 0) {
+          if (d8_TestCooperativeLevel() != E_FAIL && d8_TestCooperativeLevel() != 0) {
+            while (d8_TestCooperativeLevel() != (long)0x88760869) /* D3DERR_DEVICENOTRESET */
+              Sleep(250);
+            d3t_ReleaseWeatherBuffers();
+            d2_LostScreenSurface();
+            d2_LostRenderTarget();
+            d2_ExitShapes();
+            d3_ResetDevice();
+            d2_ResetShapes();
+            d2_ResetRenderTarget();
+            d2_ResetScreenSurface();
+            d3t_CreateWeatherBuffers();
+          }
+          tb_Paused = 0;
+          sfx_ReacquireAll(hwnd, 0x7e7);
+          di_AcquireMouse(1);
+          di_AcquireKeyboard(1);
+        }
+        main_Inactive = 0;
+        return 0;
+      }
+    } else {
+      if (main_Inactive != 1) {
+        main_Inactive = 1;
+        if (main_ScreenOpen != 0) {
+          di_AcquireMouse(0);
+          di_AcquireKeyboard(0);
+          sfx_ReleaseAll();
+          tb_Paused = 1;
+        }
+        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 3);
+        return 0;
+      }
+    }
+    return 0;
+  case 0x20a:
+    ValidateRect(hwnd, 0);
+    return 1;
+  case 0x218:
+    if (wparam == 0)
+      return 0x424d5144;
+    break;
+  case 0x7e7:
+    sfx_Reacquire((SFXDRIVER *)wparam, hwnd, 0x7e7);
+    return 0;
+  }
+  return DefWindowProcA(hwnd, msg, wparam, lparam);
+}
+#else
 LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
   switch (msg) {
@@ -327,6 +410,7 @@ LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
   }
   return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
+#endif
 
 /* 0x531a00, the version string: the build date literal "Oct  1 2003" is split at the blanks (strtok) into up to three tokens and the month token is looked up in the month table (Jan .. Dec); the
    index is not used afterwards. Writes "Europa 1400 - Gold Edition - 2.06" to out. The original reserves 0x164 bytes of locals, the month index is dead (date is a 0x100 byte buffer, reasoned from the frame) */

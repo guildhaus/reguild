@@ -93,9 +93,12 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
-| par_FreeBuffers / par_CreateBuffers | 0x447bf0 / 0x447c10 | the TL's device reset tl:0x434120 (d3_engine), called by main_WindowProc tl:0x51fc10 (a draft whose TL form is not written: it calls neither) |
-| d3s_ReleaseTargets / d3s_FreeAll | 0x44c3d0 / 0x44c420 | the same device reset (tl:0x4341db / 0x434185); written in src/tl/d3s.c, dropped by /OPT:REF |
+| d2_UpdateSurfaceMem / d2_NextPow2 | 0x468490 / 0x4691e0 | shp's TL shape functions (tl:0x469e97, 0x46a1e0, 0x46a558; d2_GrabShape tl:0x46a850), whose TL forms are not written |
 
+With the TL's device reset (d3_ResetDevice tl:0x434120, main_WindowProc's TL form, d3_tools' weather vertex
+buffers, d2's screen surface pair, shp's vertex buffer group, d2_Open / d2_Exit's TL calls) par_FreeBuffers,
+par_CreateBuffers, d3s_ReleaseTargets, d3s_FreeAll and d2's four render-target functions are placed (their rows are
+removed); the two D3DX jpeg members fell (ICF, their row above).
 ai_MsgPayPct1to3Type0c fell again with the TL's d3_par (its ICF row: ours reaches f3init.c's empty function).
 With the TL's d3s d3s_CacheBind, d3s_CacheTexture, tex_Create's callee ts_CreateSurface and d3d_BuildMipmaps are placed
 (byte); their rows are removed.

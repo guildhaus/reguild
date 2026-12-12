@@ -45,6 +45,13 @@ void d2_DrawNothing(
 #include "ts_texture.h"
 #include "vfs.h"
 #include "shp.h"
+#ifdef DCP_TARGET_tl
+#include "d8_com.h"
+int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
+int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
+int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
+void d2_ReleaseRenderTarget(void); /* tl:0x469240, surface.c */
+#endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 extern struct D3OBJECT *d3s_Lights[4];
@@ -373,6 +380,11 @@ void d2_Exit(void) {
     mem_Free(d2_Shapes);
     d2_Shapes = 0;
   }
+#ifdef DCP_TARGET_tl /* tl:0x459a77: the shapes' vertex buffer and the render target (tl:0x459a5f before them, a
+                        free of tl:0x71b8cc through tl:0x41b8c0, is not written) */
+  d2_ExitShapes();
+  d2_ReleaseRenderTarget();
+#endif
 }
 /* 0x468c70, draws the saved background back for the shapes of a buffer and removes them */
 
@@ -4575,6 +4587,10 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   d2_Dirty[1] = mem_Alloc(0x3000, "d2:d2_RedrawInfo1");
   d2_RedrawInfo2 = mem_Alloc(0x3000, "d2:d2_RedrawInfo2");
   d2_Shapes = mem_Alloc(0x3c00, "d2:RedrawInfoVirtual");
+#ifdef DCP_TARGET_tl /* tl:0x4636ce (the device caps' settings before them, tl:0x463679..0x4636c8, are not written) */
+  d2_InitRenderTarget();
+  d2_InitShapes();
+#endif
   memset(d2_WinsTbl, 0, 0x60 * sizeof(D2WIN));
   d2_Objs_ptr[0].id = 0;
   memset(d2_Pics, 0,
@@ -5949,6 +5965,21 @@ void d2_FreeFades(void) {
       d2_FadingsArray[i] = 0;
     }
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x466370 (TL only), releases the screen surface's Direct3D surface (the back buffer; before a device reset,
+   main_WindowProc tl:0x51fc01). The names of the pair are ours */
+
+void d2_LostScreenSurface(void) {
+  d8_RefCount = ((D8COM *)d2_ScreenSurf->surf)->lpVtbl->Release((D8COM *)d2_ScreenSurf->surf);
+  d2_ScreenSurf->surf = 0;
+}
+/* tl:0x4663a0 (TL only), takes the device's back buffer as the screen surface's again (after a device reset,
+   main_WindowProc tl:0x51fc1f) */
+
+void d2_ResetScreenSurface(void) {
+  d8_Device->lpVtbl->GetBackBuffer(d8_Device, 0, 0, &d2_ScreenSurf->surf);
+}
+#endif
 /* 0x476b70, clears the pending input state */
 
 void d2_ClearInput(void) {

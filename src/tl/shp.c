@@ -2467,7 +2467,8 @@ typedef struct D2VERTEX {
   float u, v;
 } D2VERTEX;
 
-struct IDirect3DVertexBuffer8 *d2_ShapeVB; /* tl:0x71b934 */
+#include "d8_com.h"
+D8COM *d2_ShapeVB; /* tl:0x71b934 (surface.c: LPDIRECT3DVERTEXBUFFER8) */
 
 /* tl:0x46a8a0, the two triangles of the w x h rectangle at (x, y) (pixel centres: - 0.5), the whole texture on it */
 int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v) {
@@ -2521,3 +2522,20 @@ int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v) {
   v[5].v = 1.0f;
   return 1;
 }
+
+/* tl:0x46b440, creates the shapes' vertex buffer: 0x2a000 bytes of D2VERTEX (write only, dynamic, unclipped, the
+   default pool); 1 when it was made. The names of this group are ours */
+int d2_CreateShapeVB(void) {
+  return d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x2a000, 0x228, 0x144, 0, &d2_ShapeVB) >= 0;
+}
+/* tl:0x46b470, releases it; 1 when it is gone */
+int d2_ReleaseShapeVB(void) { return d2_ShapeVB->lpVtbl->Release(d2_ShapeVB) == 0; }
+/* tl:0x46b490, d2_Open tl:0x4636d3 */
+int d2_InitShapes(void) {
+  d2_CreateShapeVB();
+  return 1;
+}
+/* tl:0x46b4a0, d2_Exit tl:0x459a77 and before a device reset (main_WindowProc tl:0x51fc0b) */
+int d2_ExitShapes(void) { return d2_ReleaseShapeVB(); }
+/* tl:0x46be40, after a device reset (main_WindowProc tl:0x51fc15) */
+int d2_ResetShapes(void) { return d2_CreateShapeVB(); }

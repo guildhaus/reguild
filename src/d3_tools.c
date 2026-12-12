@@ -39,6 +39,13 @@ struct D3OBJECT;
 #include "d3_pose.h"
 #include "d3_vtx.h"
 #include "ch.h"
+#ifdef DCP_TARGET_tl
+#include "d8_com.h"
+
+/* tl:0x65efd4 / 0x65efd8, the vertex buffers rain and snow are drawn through (d3t_CreateWeatherBuffers; ours) */
+D8COM *d3t_RainVB = 0;
+D8COM *d3t_SnowVB = 0;
+#endif
 
 int d3t_CamMoving = 0;                /* 0x6310e4 */
 D3PATH *d3t_CamMove = 0;              /* 0x6310e8, running camera animation */
@@ -2506,6 +2513,29 @@ DDSURFACEDESC2 d3t_SnowMipMap32[9];  /* 0x1466f00 */
 
 #define D3_MASK_RED                                                            \
   0xff0000u /* red channel of the X8R8G8B8 snow surfaces below */
+#ifdef DCP_TARGET_tl
+/* tl:0x416440 (TL only), releases the rain's and the snow's vertex buffers (before a device reset, main_WindowProc
+   tl:0x51fbfc; d3t_FreeSnowMipmaps). The name is ours */
+void d3t_ReleaseWeatherBuffers(void) {
+  if (d3t_RainVB != 0) {
+    d8_RefCount = d3t_RainVB->lpVtbl->Release(d3t_RainVB);
+    d3t_RainVB = 0;
+  }
+  if (d3t_SnowVB != 0) {
+    d8_RefCount = d3t_SnowVB->lpVtbl->Release(d3t_SnowVB);
+    d3t_SnowVB = 0;
+  }
+}
+/* tl:0x416480 (TL only), creates them: 0xa00 bytes of XYZRHW | DIFFUSE points for the rain's lines, 0x1500 bytes of
+   XYZRHW | DIFFUSE | TEX1 for the snow (write only, dynamic, the default pool; after a device reset, main_WindowProc
+   tl:0x51fc24; d3t_CreateSnowMipmaps). The name is ours */
+void d3t_CreateWeatherBuffers(void) {
+  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0xa00, 0x208, 0x44, 0, &d3t_RainVB);
+  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x1500, 0x208, 0x144, 0, &d3t_SnowVB);
+}
+/* tl:0x4164c0, the TL's: no software mipmaps, the weather's vertex buffers (main_OpenEngine tl:0x520793) */
+void d3t_CreateSnowMipmaps(void) { d3t_CreateWeatherBuffers(); }
+#else
 /* 0x416980. Level 8 of each chain is converted from the texture "snow_256_ns" (or from an empty
    256x256 image if it can't be locked), the smaller levels are scaled down from it.
    Each level's lPitch is read back from dwWidth and its allocation from lPitch * dwHeight: those field
@@ -2748,6 +2778,7 @@ void d3t_CreateSnowMipmaps(void) {
   }
   mem_Free(tmp);
 }
+#endif
 
 /* Sun rays ("sonnenstrahlen"): a camera-attached object pointing at the light "pLicht", faded in
    and out over 500 ms. */
@@ -2875,6 +2906,10 @@ void d3t_RemoveSunRays(D3OBJECT *obj) {
 /* 0x4175c0, frees the surfaces of the four software snow mipmap chains (8/16/32-bit and the dither noise,
    levels 1x1..256x256) and clears their pointers */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x416940, the TL's: releases the weather's vertex buffers (main_ShutdownScreen tl:0x51fa5c) */
+void d3t_FreeSnowMipmaps(void) { d3t_ReleaseWeatherBuffers(); }
+#else
 void d3t_FreeSnowMipmaps(void) {
   int i;
   for (i = 0; i < 9; i++) {
@@ -2894,3 +2929,4 @@ void d3t_FreeSnowMipmaps(void) {
     d3t_SnowDither[i].lpSurface = 0;
   }
 }
+#endif
