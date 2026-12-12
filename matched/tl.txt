@@ -1124,6 +1124,7 @@
 0x0045f380 d2_SetTextColour
 0x0045f990 d2_ScrollWindow
 0x0045fb60 d2_LayoutButtons
+0x004613e0 d2_DrawWindowBackground
 0x00461dd0 d2_SetBackgroundTexture
 0x00462330 d2_ScrollWindowBy
 0x00462810 d2_RemoveWindow
@@ -6774,6 +6775,7 @@
 0x0071b844 d2_FontPic
 0x0071b848 d2_HighestObj
 0x0071b854 d2_CurrentView
+0x0071b85c d2_CaptionTex
 0x0071b860 d2_DrawOrder
 0x0071b864 d2_TextDrawnW
 0x0071b868 d2_TextDrawnH

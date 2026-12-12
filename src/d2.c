@@ -4133,6 +4133,53 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
    d2_NoBackgroundRestore (char, role from its six tests: 1 draws the caption texture without the
    saved-background path; nothing in the sources writes it) forces the alternate path. */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x4613e0, the TL's: flag 0x400 a black quad of the background tile's texture, the background texture
+   (d2_CaptionTex with flag 1, else the window's sprite) drawn at once, else the town map picture bgImage; the tiled
+   picture without the frame inset, the overlay surface as a quad; no saved background, no outline */
+void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
+  int x0, y0, ww, hh;
+  void *pic;
+  D2PIC *p;
+  struct D2QUAD *q;
+  int c0, c1, c2, c3;
+  int i, j, yy;
+
+  if (w->flags & 0x400) {
+    q = d2_QueueQuad(w->x, w->y, w->w, w->h, d2_BackgroundTile->tex, 0);
+    if (q)
+      d2_SetQuadColour(q, 0, 0, 0);
+  }
+  x0 = w->padl + w->x;
+  y0 = w->padt + w->y;
+  ww = w->w - w->padr - w->padl;
+  hh = w->h - w->padb - w->padt;
+  if (w->flags & 1)
+    d2_DrawTexNow(x0, y0, ww, hh, d2_CaptionTex->d3dtex, w->alpha);
+  else if (w->spr)
+    d2_DrawTexNow(x0, y0, ww, hh, w->spr->d3dtex, w->alpha);
+  else if (w->bgImage)
+    d2_ShpBlit(w->x - w->scrollX, w->y - w->scrollY, surf, w->bgImage);
+  if (w->bgpic != -1 && (pic = d2_GetPic(w->bgpic)) != 0) {
+    c0 = d2_ClipLeft;
+    c1 = d2_ClipTop;
+    c2 = d2_ClipRight;
+    c3 = d2_ClipBottom;
+    d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
+    p = &d2_Pics[w->bgpic];
+    if (w->scrollY >= 0)
+      yy = w->y - w->scrollY % p->h;
+    else
+      yy = w->y - w->scrollY % p->h - p->h;
+    for (j = 0; j < w->h / p->h + 1.5; j++)
+      for (i = 0; i < w->w / p->w; i++)
+        d2_DrawShape(w->x + p->w * i, p->h * j + yy, surf, pic, 0);
+    d2_SetClipRect(c0, c1, c2, c3);
+  }
+  if (w->surf2)
+    d2_DrawQuadNow(w->x, w->y, w->surf2->w, w->surf2->h, w->surf2->tex, 1.0f);
+}
+#else
 void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
   int x0, y0, ww, hh;
   void *pic, *fp;
@@ -4162,10 +4209,8 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
                       (float)hh / (float)d2_CaptionTex->size, w->alpha);
       d2_LockSurface(d2_ScreenSurf);
     }
-#ifndef DCP_TARGET_tl /* the TL has no d2_FillRect (src/tl/shp.c); this function is not in its image */
     else
       d2_FillRect(w->x, w->y, w->w, w->h, surf);
-#endif
     if (w->flags & 0x1000)
       d2_BlitPart(w->x, w->y, w->w, w->h, surf, 0, 0, w->surf1);
   }
@@ -4177,10 +4222,8 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
                       (float)hh / (float)d2_CaptionTex->size, w->alpha);
       d2_LockSurface(d2_ScreenSurf);
     }
-#ifndef DCP_TARGET_tl
     else
       d2_FillRect(w->x, w->y, w->w, w->h, surf);
-#endif
   }
   if (w->spr && surf == d2_ScreenSurf) {
     d2_UnlockSurface(d2_ScreenSurf);
@@ -4240,6 +4283,7 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
     d2_BlitPartMode(0, 0, w->surf2->w, w->surf2->h, w->surf2, w->x, w->y, surf,
                     1);
 }
+#endif
 
 /* @original why: d2_CreateScrollButtons computes the window's byte offset once, before its first test, and
    addresses every field as [o + d2_WinsTbl.field]; the index form d2_WinsTbl[win] sinks the offset into the branch and
