@@ -81,8 +81,12 @@ void d2_SliderInput(void);                                     /* 0x477ba0 */
 int d2_UpdateInput(void);                                      /* 0x477ed0 */
 
 /* 0x478320..0x479610 (unk_478320.h until round 20) */
-typedef struct D2HIT { /* 0x10 bytes, a mouse hit rectangle, d2_RectsPressed[] */
+typedef struct D2HIT { /* 0x10 bytes (tl: 0x18), a mouse hit rectangle, d2_RectsPressed[] */
+#ifdef DCP_TARGET_tl
+  int x, y, w, h; /* tl:0x00, dwords (d2_AddHitRect tl:0x467f40) */
+#else
   short x, y, w, h;    /* 0x00 */
+#endif
   int user;            /* 0x08 */
   int used;            /* 0x0c */
 } D2HIT;

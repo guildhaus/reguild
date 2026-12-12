@@ -7657,6 +7657,8 @@
 0x00fb66dc d2_ClickObj
 0x00fb66e0 d2_iMouseX
 0x00fb66e4 gfx_MouseY_val
+0x00fb6700 d2_RectsPressed
+0x00fb6d00 d2_PointerSlotObj
 0x00fb6d04 d2_HitNum_cnt
 0x00fb6d10 d2_ItemListSurf256Data
 0x00fb6d20 d2_ItemListSurf128

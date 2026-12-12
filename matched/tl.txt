@@ -1184,6 +1184,8 @@
 0x004675b0 d2_UpdateInput
 0x004679f0 d2_FocusInput
 0x00467f20 d2_CopyCaption
+0x00467f40 d2_AddHitRect
+0x00467f90 d2_RemoveHitRect
 0x00467fd0 d2_CompareColour
 0x00468000 d2_GetBmpSize
 0x00468290 d2_LoadBmpSurface
@@ -1587,6 +1589,7 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
+0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -7438,6 +7441,8 @@
 0x00fb66dc d2_ClickObj
 0x00fb66e0 d2_iMouseX
 0x00fb66e4 gfx_MouseY_val
+0x00fb6700 d2_RectsPressed
+0x00fb6d00 d2_PointerSlotObj
 0x00fb6d04 d2_HitNum_cnt
 0x00fb6d10 d2_ItemListSurf256Data
 0x00fb6d20 d2_ItemListSurf128
