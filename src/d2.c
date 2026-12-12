@@ -48,6 +48,8 @@ void d2_DrawNothing(
 #ifdef DCP_TARGET_tl
 #include "d8_com.h"
 extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
+struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
+void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */
 int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
 int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
 int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
@@ -1583,6 +1585,42 @@ void d2_SetObjWidth(int obj, short w) {
 }
 /* 0x46c290, opens an object with w x h 16-bit pixels of its own, copied from src if given */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45cac0: the pixels go into a 16-bit (R5G6B5) texture of their own, row by row. Draft: the original
+   keeps an ebp frame and clears desc with a generic byte/dword fill of a size it stores in the x slot (0x5c,
+   tl:0x45cae0), as an inline memset of a variable count does; ours is a plain esp frame with rep stosd */
+int d2_OpenRaw(int x, int y, int w, int h, void *src) {
+  int obj, i;
+  D2SURF desc;
+  D2SURF *s;
+
+  obj = d2_NewObject();
+  d2_Objs_ptr[obj].type = 0x47;
+  d2_Objs_ptr[obj].x = x;
+  d2_Objs_ptr[obj].y = y;
+  d2_Objs_ptr[obj].h = h;
+  d2_Objs_ptr[obj].w = w;
+  d2_Objs_ptr[obj].pic = -1;
+  d2_Objs_ptr[obj].clipy0 = 0;
+  d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
+  d2_Objs_ptr[obj].clipx0 = 0;
+  d2_Objs_ptr[obj].clipx1 = d2_ScreenWidth;
+  memset(&desc, 0, sizeof(desc));
+  desc.w = w;
+  desc.h = h;
+  desc.format = 0x17; /* D3DFMT_R5G6B5 */
+  d2_Objs_ptr[obj].u.raw = (unsigned short *)d2_MakeSurface(&desc, 0);
+  s = (D2SURF *)d2_Objs_ptr[obj].u.raw;
+  if (d2_LockSurface(s) != 0) {
+    for (i = 0; i < h; i++) {
+      memcpy(s->bits + s->pitch * i, src, w * 2);
+      src = (char *)src + w * 2;
+    }
+    d2_UnlockSurface((D2SURF *)d2_Objs_ptr[obj].u.raw);
+  }
+  return obj;
+}
+#else
 int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   int obj;
   int n;
@@ -1604,6 +1642,7 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
     memcpy(d2_Objs_ptr[obj].u.raw, src, n);
   return obj;
 }
+#endif
 /* 0x46c390, the same on a window */
 
 int d2_WinOpenRaw(int x, int y, int w, int h, void *src, int win) {
@@ -1615,6 +1654,22 @@ int d2_WinOpenRaw(int x, int y, int w, int h, void *src, int win) {
 }
 /* 0x46c3f0, copies the pixels of a raw object to the surface (clipped at the top and bottom) */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45cca0: the object's texture as a quad, at full brightness */
+void d2_DrawRaw(int obj, D2SURF *surf) {
+  D2OBJ *o = &d2_Objs_ptr[obj];
+  RECT r;
+  struct D2QUAD *q;
+
+  r.left = 0;
+  r.top = 0;
+  r.right = ((D2SURF *)o->u.raw)->texW;
+  r.bottom = ((D2SURF *)o->u.raw)->texH;
+  q = d2_QueueQuad(o->x, o->y, o->w, o->h, ((D2SURF *)o->u.raw)->tex, &r);
+  if (q != 0)
+    d2_SetQuadColour(q, 0xff, 0xff, 0xff);
+}
+#else
 void d2_DrawRaw(int obj, D2SURF *surf) {
   D2OBJ *o = &d2_Objs_ptr[obj];
   int i;
@@ -1629,6 +1684,7 @@ void d2_DrawRaw(int obj, D2SURF *surf) {
     memcpy(surf->bits + (o->y + i) * surf->pitch + o->x, o->u.raw + o->w * i,
            o->w * 2);
 }
+#endif
 /* 0x46c490, makes a radio button group of the n objects given; -1 if there is no free group */
 
 int d2_CreateRadioGroup(int n, ...) {
@@ -1842,6 +1898,16 @@ int d2_OpenPic(short x, short y, int pic) {
   p = real;
   o->pic = p;
   o->type = d2_Pics[p].type;
+#ifdef DCP_TARGET_tl /* tl:0x45d36d: dwords, and the default font (tl:0x45d39c) */
+  o->x = x;
+  o->y = y;
+  o->clipx0 = d2_ClipLeft;
+  o->clipx1 = d2_ClipRight;
+  o->clipy0 = d2_ClipTop;
+  o->clipy1 = d2_ClipBottom;
+  o->drawFrames = 2;
+  o->font = d2_DefaultFont;
+#else
   o->x = (short)x;
   o->y = (short)y;
   o->clipx0 = (short)d2_ClipLeft;
@@ -1849,6 +1915,7 @@ int d2_OpenPic(short x, short y, int pic) {
   o->clipy0 = (short)d2_ClipTop;
   o->clipy1 = (short)d2_ClipBottom;
   o->drawFrames = 2;
+#endif
   d2_AddRefcount(p);
   if (o->type == 8)
     o->interactive = 1;
@@ -1869,15 +1936,24 @@ int d2_OpenPic(short x, short y, int pic) {
     return n;
   case 0x11:
     set17 = (D2PICHDR11 *)d2_Objs_ptr[n].data;
+#ifdef DCP_TARGET_tl /* tl:0x45d46f: signed */
+    d2_Objs_ptr[n].w = (short)set17->w;
+    d2_Objs_ptr[n].h = (short)set17->h;
+#else
     d2_Objs_ptr[n].w = set17->w;
     d2_Objs_ptr[n].h = set17->h;
+#endif
     d2_Objs_ptr[n].input = 2;
     return n;
   case 5:
   case 8:
     o->input = d2_PicShift;
     set = (D2BANK *)d2_Objs_ptr[n].data;
+#ifdef DCP_TARGET_tl
+    spr = d2_GetFrame(set, d2_Objs_ptr[n].input);
+#else
     spr = d2_GetFrame(set, (short)d2_Objs_ptr[n].input);
+#endif
     o->w = spr->w;
     o->h = spr->h;
     o->captionX = -1;

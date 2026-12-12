@@ -1080,6 +1080,7 @@
 0x00459470 zcfree
 0x00459550 d2_FindFreeObj
 0x00459580 d2_FindPic
+0x00459890 d2_Exit
 0x00459ae0 d2_AddToWin
 0x00459d10 d2_GetPic
 0x0045a830 d2_OpenInputIcon
@@ -1097,6 +1098,7 @@
 0x0045c770 d2_WinCreateSlider
 0x0045ca10 d2_CenterObj
 0x0045ca90 d2_SetObjWidth
+0x0045cc40 d2_WinOpenRaw
 0x0045cd30 d2_CreateRadioGroup
 0x0045cdf0 d2_RadioAdd
 0x0045ce90 d2_RadioClear
@@ -1106,6 +1108,7 @@
 0x0045d1b0 d2_NewObject
 0x0045d220 d2_AddRefcount
 0x0045d280 d2_SubRefcount
+0x0045d550 d2_CreatePicObj
 0x0045d790 d2_HidePicture
 0x0045eba0 d2_TextWidth
 0x0045f380 d2_SetTextColour
@@ -6738,6 +6741,10 @@
 0x0071b878 d2_PenSize
 0x0071b87c d2_LastWindowPtr
 0x0071b888 d2_PicShift
+0x0071b88c d2_BackgroundTile
+0x0071b89c d2_Dirty
+0x0071b8a4 d2_RedrawInfo2
+0x0071b8a8 d2_Shapes
 0x0071b8c8 d2_BackgroundTex
 0x0071b8cc d2_NoDxtNames
 0x0071b8d0 d2_NoDxtCount
@@ -7371,6 +7378,7 @@
 0x00fd2020 d2_arRadios
 0x00fd2480 cm_iXCellPick
 0x00fd2484 cm_CellZPick
+0x00fd24a0 d2_GraphicsPathname
 0x00fd25a0 d2_Inputs_arr
 0x00fdd5a0 d2_Views_jzo5
 0x00fe58e0 d2_rRectDirty

@@ -766,12 +766,12 @@ int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v) {
 }
 
 /* tl:0x46a990, gives a quad's six vertices the colour (r, g, b), opaque */
-void d2_SetQuadColour(D2VERTEX *v, unsigned char r, unsigned char g, unsigned char b) {
+void d2_SetQuadColour(D2QUAD *q, unsigned char r, unsigned char g, unsigned char b) {
   int i;
   DWORD c = D3DCOLOR_XRGB(r, g, b);
 
   for (i = 0; i < 6; i++)
-    v[i].color = c;
+    q->v[i].color = c;
 }
 
 /* tl:0x46a9e0, sets the alpha of a quad's six vertices */
@@ -859,7 +859,7 @@ D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
   q->v[5].rhw = z + 0.01f;
   q->v[5].u = du + c->u;
   q->v[5].v = vh + c->v + dv;
-  d2_SetQuadColour(q->v, 200, 200, 200);
+  d2_SetQuadColour(q, 200, 200, 200);
   d2_QuadCount++;
   d2_QuadZ++;
   return q;
@@ -875,7 +875,7 @@ D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigne
   if (s->ntex == 1 && s->ncoords == 1) {
     q = d2_QueueShape(x, y, s, scale);
     if (q != 0)
-      d2_SetQuadColour(q->v, r, g, b);
+      d2_SetQuadColour(q, r, g, b);
     return q;
   }
   tile = s->tile;
@@ -885,7 +885,7 @@ D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigne
     for (i = 0; i < s->ntex; i++) {
       q = d2_QueueQuad(i % nx * tile + x, i / nx * tile + y, tile, tile, s->tex[i]->tex, 0);
       if (q != 0)
-        d2_SetQuadColour(q->v, r, g, b);
+        d2_SetQuadColour(q, r, g, b);
     }
     return q;
   }
@@ -893,7 +893,7 @@ D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigne
   for (i = 0, c = s->coords; i < s->ncoords; i++, c++) {
     q = d2_QueueAtlasQuad(c->u, c->v, tile, tile, c->surf, i % nx * tile + x, i / nx * s->tile + y);
     if (q != 0)
-      d2_SetQuadColour(q->v, r, g, b);
+      d2_SetQuadColour(q, r, g, b);
   }
   return q;
 }
@@ -965,7 +965,7 @@ D2QUAD *d2_QueueQuad(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, RECT *s
   }
   d2_QuadCount++;
   d2_QuadZ++;
-  d2_SetQuadColour(q->v, 200, 200, 200);
+  d2_SetQuadColour(q, 200, 200, 200);
   return q;
 }
 
@@ -1027,7 +1027,7 @@ D2QUAD *d2_QueueAtlasQuad(float u, float v, int w, int h, D2SURF *surf, int x, i
   }
   d2_QuadCount++;
   d2_QuadZ++;
-  d2_SetQuadColour(q->v, 200, 200, 200);
+  d2_SetQuadColour(q, 200, 200, 200);
   return q;
 }
 
@@ -1239,7 +1239,7 @@ int d2_DrawShapeScaledLit(int x, int y, D2SURF *surf, D2BANK *bank, int i, float
 
   q = d2_DrawShapeScaled(x, y, surf, bank, i, scale);
   if (lit != 0)
-    d2_SetQuadColour(q->v, 0xff, 0xff, 0xff);
+    d2_SetQuadColour(q, 0xff, 0xff, 0xff);
   return 1;
 }
 
