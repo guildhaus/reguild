@@ -237,7 +237,7 @@ int d2_HalfScreenW;          /* 0xf8f08c, half the screen width */
 D2FADE *d2_FadingsArray[32];        /* 0xf8f0a0, fades (d2_StartFade) */
 D2WIN d2_WinsTbl[0x60];         /* 0xf8f120, 96 windows: 0xfa5aa0 is d2_arRadios */
 D2RADIO d2_arRadios[8];        /* 0xfa5aa0 */
-int d2_PointerXVal; /* 0xfa5f08, pointer x (own object: cm_CellZPick is a 4-byte int) */
+int d2_PointerXVal; /* 0xfa5f08, pointer x (own object: d2_HelpY is a 4-byte int) */
 int d2_PtrYVal;         /* 0xfa5f0c, pointer y */
 char d2_GraphicsPathname[256];    /* 0xfa5f20 */
 D2INPUT d2_Inputs_arr[0x80]; /* 0xfa6020 */
@@ -252,8 +252,8 @@ short
 short d2_ScreenWidth;    /* 0xfb9072, common */
 #endif
 char d2_szGfxDir[256]; /* 0xf8ef80, the game root path */
-int cm_iXCellPick;    /* 0xfa5f00 */
-int cm_CellZPick;    /* 0xfa5f04 */
+int d2_HelpX;    /* 0xfa5f00 */
+int d2_HelpY;    /* 0xfa5f04 */
 D3RECT
 d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against (one memset clears it) */
 
@@ -1293,6 +1293,292 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
 }
 /* 0x46aa00, draws a slider (flags 2: horizontal, 1: vertical): track, filled part, thumb, arrows, value */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45b2a0, the TL's: the track drawn as shape tiles (frame 1 the track, 4 the second value, 2 / 1 the filled
+   part; greyed with mode 2 while clickDisabled), the tile counts in d2_HelpX (horizontal) / d2_HelpY (vertical);
+   flags 0x400 fills with two quads of the background tile in the value's colour (d2_SetMode5Colour); the arrows
+   take frame 6's size when the bank has one, else the thumb's (3); no dirty rectangles; the vertical slider draws
+   only its track. Draft (tails, noted): VC6 hoists spr0->h and the frame 0 (`push ecx`) above the greyed test where
+   the image pushes 0 and loads spr0->h in each arm (+0x942); operand / load order in the arrows' x sums and in the
+   vertical loops' y (fild / imul order, +0x10de); every spelling of the sums tried compiles the same */
+void d2_DrawSlider(int id, D2SURF *surf) {
+  D2OBJ *w;
+  D2SHP *spr0, *spr1, *spr3, *spr6;
+  void *sprites;
+  unsigned int flags;
+  int len, value, max, min, range;
+  float flen, pos1, pos2, t;
+  int hilo = 0, hihi = 0;
+  int k, n, mx, ip, dy, tx, ty, tw, x1, y1;
+  unsigned char color;
+  struct D2QUAD *q;
+  unsigned char rgb[3];
+  char buf2[32];
+  char buf[512];
+
+  sprites = d2_Objs_ptr[id].data;
+  w = &d2_Objs_ptr[id];
+  spr1 = d2_GetFrame(sprites, 1);
+  spr0 = d2_GetFrame(sprites, 0);
+  spr3 = d2_GetFrame(sprites, 3);
+  spr6 = d2_GetFrame(sprites, 6);
+  value = w->u.s.value;
+  max = w->u.s.max;
+  flags = w->u.s.flags;
+  min = w->u.s.min;
+  len = w->u.s.len;
+  range = max - min;
+  if (range == 0) {
+    pos1 = pos2 = (float)min;
+  } else {
+    float scale = (float)len / range;
+    pos1 = (value - min) * scale;
+    pos2 = (w->u.s.value2 - min) * scale;
+  }
+  if (pos1 > 0.0f && pos1 < 1.0f)
+    pos1 = 1.0f;
+  if (pos2 > 0.0f && pos2 < 1.0f)
+    pos2 = 1.0f;
+  if (flags & 2) {
+    d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+    flen = (float)len;
+    if (flen - pos1 > 0.0f && !(flags & 8)) {
+      d2_HelpX = (int)(flen / spr1->w + 1.0f);
+      if (max == min)
+        d2_HelpX = 1;
+      if (w->clickDisabled) {
+        for (k = 0; k < d2_HelpX; k++)
+          d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
+                            (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
+      } else {
+        for (k = 0; k < d2_HelpX; k++)
+          d2_DrawShape(spr1->w * k + spr0->w + w->x,
+                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
+      }
+    }
+    if (!(flags & 0x400)) {
+      if ((flags & 0x10) && pos2 > 0.0f) {
+        d2_SetClipRect(w->x, surf->top, (int)(spr0->w + w->x + pos2),
+                       surf->bottom);
+        d2_HelpX = (int)(pos2 / spr1->w + 1.0f);
+        for (k = 0; k < d2_HelpX; k++)
+          d2_DrawShape(spr1->w * k + spr0->w + w->x,
+                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 4);
+        d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+      }
+      if (pos1 > 0.0f) {
+        if (!(flags & 8)) {
+          d2_SetClipRect(spr0->w + w->x, surf->top,
+                         (int)(spr0->w + w->x + pos1), surf->bottom);
+          d2_HelpX = (int)(pos1 / spr1->w + 1.0f);
+          if (w->clickDisabled) {
+            for (k = 0; k < d2_HelpX; k++)
+              d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
+                                (spr3->h - spr1->h) / 2 + w->y, surf, sprites,
+                                2);
+          } else {
+            for (k = 0; k < d2_HelpX; k++)
+              d2_DrawShape(spr1->w * k + spr0->w + w->x,
+                           (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 2);
+          }
+          d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+        } else {
+          d2_SetClipRect(spr0->w + w->x, surf->top,
+                         (int)(spr0->w + w->x + pos1), surf->bottom);
+          d2_HelpX = (int)(pos1 / spr1->w + 1.0f);
+          if (w->clickDisabled) {
+            for (k = 0; k < d2_HelpX; k++)
+              d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
+                                (spr3->h - spr1->h) / 2 + w->y, surf, sprites,
+                                1);
+          } else {
+            for (k = 0; k < d2_HelpX; k++)
+              d2_DrawShape(spr1->w * k + spr0->w + w->x,
+                           (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
+          }
+        }
+      }
+      d2_SetClipRect(w->x, surf->top, w->x + spr0->w * 2 + len, surf->bottom);
+    } else {
+      dd_RGB(0xff, 0x80, 0);
+      t = (float)(pos1 / flen * 2.0);
+      if (t < 1.0) {
+        rgb[0] = 0xc4 - (int)(-24.0f * t);
+        rgb[1] = (int)(220.0f * t);
+        rgb[2] = (int)(t * 0.0f);
+      } else {
+        t -= 1.0;
+        rgb[0] = 0xdc - (int)(194.0 * t);
+        rgb[1] = 0xdc - (int)(135.0 * t);
+        rgb[2] = (int)(t * 0.0);
+      }
+      d2_SetMode5Colour(rgb[0], rgb[1], rgb[2]);
+      q = d2_QueueQuad(w->x, (spr3->h - spr1->h) / 2 + w->y, w->w, w->h,
+                       d2_BackgroundTile->tex, 0);
+      if (q)
+        d2_SetQuadColour(q, 1, 1, 1);
+      d2_SetClipRect(spr0->w + w->x, surf->top, (int)(spr0->w + w->x + pos1),
+                     surf->bottom);
+      q = d2_QueueQuad(spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y,
+                       (int)pos1, w->h, d2_BackgroundTile->tex, 0);
+      if (q)
+        d2_SetQuadColour(q, rgb[0], rgb[1], rgb[2]);
+      d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+      if (!(flags & 8)) {
+        n = (int)(flen / spr1->w + 1.0f);
+        for (k = 0; k < n; k++)
+          d2_DrawShape(spr1->w * k + spr0->w + w->x,
+                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
+      }
+      d2_SetClipRect(w->clipx0, w->clipy0, w->clipx1, w->clipy1);
+    }
+    if (!(flags & 0x20)) {
+      if (d2_PointerObj == w->id && !(flags & 0x40)) {
+        if (w->buf && w->buf->loaded)
+          mx = d2_PointerXVal;
+        else
+          mx = d2_iMouseX;
+        if (spr6) {
+          if (mx >= w->x && mx < spr6->w + w->x)
+            hilo = 1;
+          else if (mx >= w->w - spr6->w + w->x && mx < w->w + w->x)
+            hihi = 1;
+        } else {
+          if (mx >= w->x && mx < spr3->w + w->x)
+            hilo = 1;
+          else if (mx >= w->w - spr3->w + w->x && mx < w->w + w->x)
+            hihi = 1;
+        }
+      }
+      w->hilo = hilo;
+      w->hihi = hihi;
+      if (w->greyed) {
+        d2_DrawShapeMode2(w->x, (spr3->h - spr0->h) / 2 + w->y, surf, sprites,
+                          0);
+        if (!d2_DrawShapeMode2(spr0->w + w->x + len,
+                               (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 5))
+          d2_DrawShapeMode2(spr0->w + w->x + len,
+                            (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 0);
+      } else {
+        d2_DrawShape(w->x, (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 0);
+        if (!d2_DrawShape(spr0->w + w->x + len, (spr3->h - spr0->h) / 2 + w->y,
+                          surf, sprites, 5))
+          d2_DrawShape(spr0->w + w->x + len, (spr3->h - spr0->h) / 2 + w->y,
+                       surf, sprites, 0);
+      }
+      if (hilo) {
+        if (spr6)
+          d2_DrawShapeMode3(w->x, (spr3->h - spr0->h) / 2 + w->y, surf,
+                            sprites, 6);
+        else
+          d2_DrawShapeMode3(w->x, (spr3->h - spr0->h) / 2 + w->y, surf,
+                            sprites, 3);
+      } else if (hihi) {
+        d2_SetClipRect(w->clipx0, w->clipy0, w->clipx1, w->clipy1);
+        if (spr6)
+          d2_DrawShapeMode3(w->w - spr6->w + w->x,
+                            (spr6->h - spr0->h) / 2 + w->y, surf, sprites, 7);
+        else
+          d2_DrawShapeMode3(w->w - spr3->w + w->x,
+                            (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 3);
+      }
+    }
+    if (!(flags & 0x48)) {
+      ip = (int)pos1;
+      d2_DrawShape(spr0->w - spr3->w / 2 + ip + w->x, w->y, surf, sprites, 3);
+      if (w->list[0]) {
+        d2_ListCopyItem(id, value, buf);
+        if (w->font)
+          d2_SetFont(w->font);
+        else
+          d2_SetFont(d2_DefaultFont + 1);
+        d2_DrawTextBox(spr0->w - spr3->w / 2 + ip + w->x,
+                       spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 1, spr3->w,
+                       spr3->h, surf, buf, 8);
+      } else {
+        if (w->font)
+          d2_SetFont(w->font);
+        else
+          d2_SetFont(d2_DefaultFont + 1);
+        x1 = spr0->w - spr3->w / 2 + ip + w->x;
+        y1 = spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 2;
+        if (flags & 0x1000)
+          sprintf(buf, "%i%%", value);
+        else if (flags & 0x800)
+          sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
+        else
+          sprintf(buf, "%i", value);
+        d2_DrawTextBox(x1, y1, spr3->w, spr3->h, surf, buf, 8);
+      }
+    }
+    if (flags & 4) {
+      d2_SetClipRect(0, 0, surf->w, surf->h);
+      if (w->font)
+        d2_SetFont(w->font);
+      else if (w->win)
+        d2_SetFont(w->win->font);
+      else
+        d2_SetFont(d2_DefaultFont + 1);
+      if (w->dirty) {
+        itoa(value, buf2, 10);
+        d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+        d2_DrawText((int)pos1 + w->x, w->y - 0x10, surf, buf2, 0);
+      }
+      sprintf(buf2, "%i", min);
+      dy = (d2_FontHeight_val - spr0->h) / 2 - 1;
+      d2_DrawText(w->x - d2_TextWidth(buf2, d2_CurrentFont) - 4, w->y - dy,
+                  surf, buf2, 0);
+      sprintf(buf2, "%i", max);
+      d2_DrawText(w->w + w->x + 4, w->y - dy, surf, buf2, 0);
+    }
+    if (w->label[0]) {
+      color = 8;
+      d2_SetClipRect(0, 0, surf->w, surf->h);
+      if (w->font)
+        d2_SetFont(w->font);
+      else
+        d2_SetFont(d2_DefaultFont + 1);
+      tx = w->x;
+      ty = w->y - 0xd;
+      tw = w->w;
+      if (flags & 0x80) {
+        tw = d2_TextWidth(w->label, d2_DefaultFont);
+        ty = w->y;
+        tx = w->x - tw - 0x18;
+        color = 0x10;
+      }
+      d2_DrawTextBox(tx, ty, tw, 0x20, surf, w->label, color);
+    }
+  } else if (flags & 1) {
+    flen = (float)len;
+    if (flen - pos1 > 0.0f && !(flags & 8)) {
+      d2_HelpY = (int)(flen / spr1->h + 1.0f);
+      for (k = 0; k < d2_HelpY; k++)
+        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
+                     (k - 1) * spr1->h + spr0->h + w->y, surf, sprites, 1);
+    }
+    if ((flags & 0x10) && pos2 > 0.0f) {
+      d2_SetClipRect(w->x, spr0->h + w->y, w->w + w->x,
+                     w->y - spr0->h + w->h);
+      d2_HelpY = (int)(pos2 / spr1->h + 1.0f);
+      for (k = 0; k < d2_HelpY; k++)
+        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
+                     (int)(w->h - pos2 - spr0->h + (spr1->h * k + w->y)), surf,
+                     sprites, 4);
+    }
+    if (pos1 > 0.0f) {
+      d2_SetClipRect(w->x, (int)(w->h - spr0->h + w->y - pos1), w->w + w->x,
+                     w->h - spr0->h + w->y);
+      d2_HelpY = (int)(pos1 / spr1->h + 1.0f);
+      for (k = 0; k < d2_HelpY; k++)
+        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
+                     (int)(w->h - pos1 - spr0->h + (spr1->h * k + w->y)), surf,
+                     sprites, 1);
+    }
+  }
+  w->dirty = 0;
+}
+#else
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -1331,14 +1617,11 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   if (pos2 > 0.0f && pos2 < 1.0f)
     pos2 = 1.0f;
   if (flags & 2) {
-#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
     if ((d = flen - pos1) > 0.0f && !(flags & 8))
       d2_BlitPart((int)pos1, spr1->h, (int)(d + 1.0f), spr1->h, w->u.s.img,
                   (int)(w->x + spr0->w + pos1), (spr3->h - spr1->h) / 2 + w->y,
                   surf);
-#endif
     if (!(flags & 0x400)) {
-#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
       if ((flags & 0x10) && pos2 > 0.0f)
         d2_BlitPart(0, spr1->h * 2, (int)pos2, spr1->h, w->u.s.img,
                     spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y, surf);
@@ -1350,7 +1633,6 @@ void d2_DrawSlider(int id, D2SURF *surf) {
           d2_BlitPart(0, spr1->h, (int)pos1, spr1->h, w->u.s.img,
                       spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y, surf);
       }
-#endif
     } else {
       dd_RGB(0xff, 0x80, 0);
       t = (float)(pos1 / flen * 2.0);
@@ -1430,19 +1712,12 @@ void d2_DrawSlider(int id, D2SURF *surf) {
           d2_SetFont(d2_DefaultFont + 1);
         x2 = (int)((float)spr0->w + w->x + pos1 - spr3->w / 2);
         y2 = spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 2;
-#ifndef DCP_TARGET_tl
         if (flags & 0x1000)
           sprintf(buf, "%i%%", w->scale * value);
         else if (flags & 0x800)
           sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
         else
           sprintf(buf, "%i", w->scale * value);
-#else /* the TL's D2OBJ has no scale (include/d2_types.h); what the TL shows here is open */
-        if (flags & 0x800)
-          sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
-        else
-          sprintf(buf, "%i", value);
-#endif
         d2_DrawTextBox(x2, y2, spr3->w, spr3->h, surf, buf, 8);
         d2_AddDirty(x2, y2, d2_TextDrawnW, d2_TextDrawnH);
       }
@@ -1455,11 +1730,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       else
         d2_SetFont(d2_DefaultFont + 1);
       if (w->dirty) {
-#ifndef DCP_TARGET_tl
         itoa(w->scale * value, buf2, 10);
-#else /* no scale in the TL's D2OBJ (include/d2_types.h); open */
-        itoa(value, buf2, 10);
-#endif
         d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
         d2_DrawText((int)(w->x + pos1), w->y - 0x10, surf, buf2, 0);
         d2_AddDirty((int)(w->x + pos1), w->y - 0x10, d2_TextDrawnW,
@@ -1493,7 +1764,6 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       d2_AddDirty(tx, ty, d2_TextDrawnW, d2_TextDrawnH);
     }
   } else if (flags & 1) {
-#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h); its d2_DrawSlider (tl:0x45b2a0) draws the shapes, not written yet */
     if ((d = flen - pos1) > 0.0f && !(flags & 8))
       d2_BlitPart(spr1->w, 0, spr1->w, (int)(d + 1.0f + 1.5), w->u.s.img,
                   (spr3->w - spr1->w) / 2 + w->x, spr0->h + w->y, surf);
@@ -1511,7 +1781,6 @@ void d2_DrawSlider(int id, D2SURF *surf) {
                     (spr3->w - spr1->w) / 2 + w->x,
                     (int)(w->h + w->y - pos1 - spr0->h + 0.5), surf);
     }
-#endif
     if (!(flags & 0x20)) {
       if (d2_PointerObj == w->id) {
         if (w->buf && w->buf->loaded)
@@ -1552,6 +1821,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   }
   w->dirty = 0;
 }
+#endif
 /* 0x46bc70, sets the widget's label (label, 0x3f bytes) */
 
 void d2_SetLabel(int id, char *s) { strncpy(d2_Objs_ptr[id].label, s, 0x3f); }
@@ -3995,8 +4265,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     c1 = d2_ClipTop;
     c2 = d2_ClipRight;
     c3 = d2_ClipBottom;
-    cm_CellZPick = top - w->scrollY;
-    cm_iXCellPick = left;
+    d2_HelpY = top - w->scrollY;
+    d2_HelpX = left;
     d2_FontHeight_val = d2_FontPic->h;
     d2_TextSegCount = 0;
     len = strlen(w->text);
@@ -4015,7 +4285,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
           text = w->text;
           switch (text[pos]) {
           case 'A':
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
             k = w->text[pos - 1] - '0';
             if (k > 0 && k < 9)
@@ -4026,8 +4296,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               h = extra;
               extra = 0;
             }
-            cm_iXCellPick = left;
-            cm_CellZPick += h;
+            d2_HelpX = left;
+            d2_HelpY += h;
             d2_TextSegFlags = 0;
             pos++;
             nlines++;
@@ -4035,31 +4305,31 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
           case 'N':
             if (text[pos - 1] != '$')
               break;
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
-            cm_iXCellPick = left;
+            d2_HelpX = left;
             h = d2_FontHeight_val * 3 / 2;
             if (extra) {
               h = extra;
               extra = 0;
             }
             d2_TextSegFlags = 0;
-            cm_CellZPick += h;
+            d2_HelpY += h;
             pos++;
             nlines++;
             break;
           case 'Y':
             if (text[pos - 1] != '$')
               break;
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
-            cm_iXCellPick = left;
+            d2_HelpX = left;
             h = d2_FontHeight_val / 2;
             if (extra) {
               h = extra;
               extra = 0;
             }
-            cm_CellZPick += h;
+            d2_HelpY += h;
             pos++;
             nlines++;
             break;
@@ -4069,7 +4339,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               if (w->args[argi] == -1) {
                 k = d2_FindPic("_BUTTON_RED");
                 id =
-                    d2_WinCreateSlider(cm_iXCellPick - w->x, cm_CellZPick - w->y,
+                    d2_WinCreateSlider(d2_HelpX - w->x, d2_HelpY - w->y,
                                        k, "", win);
                 if (w->text[pos + 2] == '[') {
                   char buf512[512];
@@ -4090,7 +4360,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 if (w->text[pos + 1] == 'n')
                   d2_Objs_ptr[id].style |= 0x10;
                 w->args[argi] = -1;
-                cm_iXCellPick += d2_Objs_ptr[id].w;
+                d2_HelpX += d2_Objs_ptr[id].w;
                 w->args[argi] = id;
                 extra = d2_Objs_ptr[id].h + 7;
               } else
@@ -4098,17 +4368,17 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             } else {
               arg = w->args[argi];
               if (arg != -1) {
-                yy = w->scrollY + cm_CellZPick;
-                xx = cm_iXCellPick;
+                yy = w->scrollY + d2_HelpY;
+                xx = d2_HelpX;
                 if (arg == 0 || arg == d2_MiscPic || arg == d2_MiscPic + 1)
                   yy += 2;
                 pw = d2_Pics[arg].w;
-                if (pw + cm_iXCellPick > right) {
+                if (pw + d2_HelpX > right) {
                   xx = left;
                   yy += d2_FontHeight_val;
                 }
                 if (pw <= w->w) {
-                if (cm_iXCellPick > left)
+                if (d2_HelpX > left)
                   xx += 6;
                 id = d2_WinOpenPic(xx - w->x, yy - w->y, arg, win);
                 if (id != -1) {
@@ -4144,7 +4414,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                   }
                 }
                 w->args[argi] = -1;
-                cm_iXCellPick += d2_Objs_ptr[id].w;
+                d2_HelpX += d2_Objs_ptr[id].w;
                 } else {
                   pos++;
                   break;
@@ -4156,8 +4426,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             break;
           case 'C':
             memmove(text, text + pos + 1, strlen(text + pos + 1) + 1);
-            cm_CellZPick = top - w->scrollY;
-            cm_iXCellPick = left;
+            d2_HelpY = top - w->scrollY;
+            d2_HelpX = left;
             pos = 0;
             w->textReset = 0;
             break;
@@ -4165,20 +4435,20 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             if (text[pos + 1] != 't') {
               pos++;
               if (w->args[argi] == -1) {
-                xx = cm_iXCellPick;
+                xx = d2_HelpX;
                 if (xx > left)
                   xx += 6;
-                id = d2_WinOpenInput(xx - w->x, cm_CellZPick - w->y, 0x10,
+                id = d2_WinOpenInput(xx - w->x, d2_HelpY - w->y, 0x10,
                                      d2_FontHeight_val, 0x82, win);
                 k = d2_Objs_ptr[id].input;
                 w->args[argi] = k;
-                cm_iXCellPick = cm_iXCellPick + 6 + d2_Inputs_arr[k].w;
+                d2_HelpX = d2_HelpX + 6 + d2_Inputs_arr[k].w;
               }
               argi++;
             } else {
               pos += 2;
               if (w->args[argi] != -1) {
-                id = d2_WinOpenInput(cm_iXCellPick - w->x, cm_CellZPick - w->y,
+                id = d2_WinOpenInput(d2_HelpX - w->x, d2_HelpY - w->y,
                                      8, d2_FontHeight_val, 0x10, win);
                 d2_Objs_ptr[id].hidden = 1;
                 k = d2_Objs_ptr[id].input;
@@ -4192,7 +4462,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 len = strlen(w->text);
               }
               d2_Inputs_arr[w->args[argi + 1]].buf = w->text + pos;
-              d2_MoveObj((short)cm_iXCellPick, (short)cm_CellZPick,
+              d2_MoveObj((short)d2_HelpX, (short)d2_HelpY,
                          d2_Inputs_arr[w->args[argi + 1]].obj);
               argi += 2;
             }
@@ -4200,7 +4470,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
           case 'l':
             pos++;
             if (w->args[argi] != -1) {
-              id = d2_CreateWinCaption(cm_iXCellPick - w->x, cm_CellZPick - w->y,
+              id = d2_CreateWinCaption(d2_HelpX - w->x, d2_HelpY - w->y,
                                        (char *)w->args[argi], win);
               d2_Objs_ptr[id].hidden = 1;
               d2_Objs_ptr[id].u.raw = (unsigned short *)(w->text + pos);
@@ -4218,10 +4488,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
           case 't':
             if (w->args[argi] != -1 && ((text[pos - 1] == '%' && num == -1) ||
                                         (text[pos - 2] == '%' && num != -1))) {
-              xx = cm_iXCellPick;
+              xx = d2_HelpX;
               if (xx > left)
                 xx += 6;
-              id = d2_WinOpenInput(xx - w->x, cm_CellZPick - w->y, 0,
+              id = d2_WinOpenInput(xx - w->x, d2_HelpY - w->y, 0,
                                    d2_FontHeight_val, 1, win);
               in = &d2_Inputs_arr[d2_Objs_ptr[id].input];
               arg = w->args[argi];
@@ -4240,13 +4510,13 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             if (num == -1)
               num = 1;
             xx = left + d2_TextWidth("M", w->font) * num * 3;
-            if (xx > cm_iXCellPick) {
-              cm_iXCellPick = xx;
+            if (xx > d2_HelpX) {
+              d2_HelpX = xx;
               if (xx > right) {
-                d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+                d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                                 left, right);
-                cm_CellZPick += d2_FontHeight_val;
-                cm_iXCellPick = left;
+                d2_HelpY += d2_FontHeight_val;
+                d2_HelpX = left;
               }
               strcpy(d2_TextSegs_tbl[d2_TextSegCount].text, "$T");
               d2_TextSegs_tbl[d2_TextSegCount].w = xx;
@@ -4257,16 +4527,16 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
           case '>':
             if (num == -1)
               num = 0;
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
             xx = d2_TextWidth("M", w->font) * num * 2;
-            cm_iXCellPick = left = xx + w->ml + w->x;
+            d2_HelpX = left = xx + w->ml + w->x;
             pos++;
             break;
           case '<':
             if (num == -1)
               num = 0;
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
             xx = d2_TextWidth("M", w->font) * num * 2;
             right = w->x - w->mr - xx + w->w;
@@ -4287,7 +4557,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             pos++;
             break;
           case 'R':
-            d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align,
+            d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align,
                             left, right);
             align = 0x40;
             pos++;
@@ -4298,7 +4568,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             break;
           case 'L':
             align = 0;
-            cm_iXCellPick = left;
+            d2_HelpX = left;
             pos++;
             break;
           case 'F':
@@ -4356,16 +4626,16 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               word[wl + 1] = 0;
             }
             width = d2_TextWidth(word, w->font);
-            if (width + cm_iXCellPick > right) {
+            if (width + d2_HelpX > right) {
               if (w->flags & 0x2000) {
-                if (width + cm_iXCellPick < d2_ScreenWidth)
+                if (width + d2_HelpX < d2_ScreenWidth)
                   d2_ResizeWindow(w->w + width, w->h, win);
                 else {
                   d2_ResizeWindow(d2_ScreenWidth - w->x, w->h, win);
-                  d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 0,
+                  d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 0,
                                   align, left, right);
-                  cm_iXCellPick = left;
-                  cm_CellZPick += d2_FontHeight_val;
+                  d2_HelpX = left;
+                  d2_HelpY += d2_FontHeight_val;
                   w->lines[w->firstline + nlines] = pos;
                   nlines++;
                 }
@@ -4382,7 +4652,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                       t = 1;
                     word[k] = '-';
                     word[k + 1] = 0;
-                    if (d2_TextWidth(word, w->font) + cm_iXCellPick <= right)
+                    if (d2_TextWidth(word, w->font) + d2_HelpX <= right)
                       break;
                   }
                 }
@@ -4395,10 +4665,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                   pos += t + wl - 1;
                 } else
                   strcpy(word, tmp2);
-                d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 0, align,
+                d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 0, align,
                                 left, right);
-                cm_iXCellPick = left;
-                cm_CellZPick += d2_FontHeight_val;
+                d2_HelpX = left;
+                d2_HelpY += d2_FontHeight_val;
                 w->lines[w->firstline + nlines] = pos;
                 nlines++;
                 if (k > 0) {
@@ -4415,27 +4685,27 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               i = 0;
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];
-              while (!o->hidden && width + cm_iXCellPick > (id = o->x)) {
+              while (!o->hidden && width + d2_HelpX > (id = o->x)) {
                 id += o->w;
-                if (cm_iXCellPick >= id ||
-                    d2_FontHeight_val + cm_CellZPick <= o->y ||
-                    cm_CellZPick >= o->h + o->y)
+                if (d2_HelpX >= id ||
+                    d2_FontHeight_val + d2_HelpY <= o->y ||
+                    d2_HelpY >= o->h + o->y)
                   break;
-                cm_iXCellPick = id + 6;
-                if (width + cm_iXCellPick > right) {
-                  d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 0,
+                d2_HelpX = id + 6;
+                if (width + d2_HelpX > right) {
+                  d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 0,
                                   align, left, right);
-                  cm_iXCellPick = left;
-                  cm_CellZPick += d2_FontHeight_val;
+                  d2_HelpX = left;
+                  d2_HelpY += d2_FontHeight_val;
                   w->lines[w->firstline + nlines] = pos;
                   nlines++;
                 }
               }
             }
-            if (d2_SpaceWidth - w->x + width + cm_iXCellPick > maxw)
-              maxw = d2_SpaceWidth - w->x + width + cm_iXCellPick;
+            if (d2_SpaceWidth - w->x + width + d2_HelpX > maxw)
+              maxw = d2_SpaceWidth - w->x + width + d2_HelpX;
             if (wl)
-              cm_iXCellPick += d2_SpaceWidth + width;
+              d2_HelpX += d2_SpaceWidth + width;
             memcpy(d2_TextSegs_tbl[d2_TextSegCount].text, word, wl + 1);
             d2_TextSegs_tbl[d2_TextSegCount].w = width;
             d2_TextSegs_tbl[d2_TextSegCount].flags = d2_TextSegFlags;
@@ -4448,29 +4718,29 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
         }
       }
     }
-    d2_DrawTextLine(cm_iXCellPick, cm_CellZPick, surf, win, 1, align, left,
+    d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 1, align, left,
                     right);
     if (w->flags & 0x4000) {
-      if (d2_FontHeight_val + cm_CellZPick - 8 > d2_ScreenHVar) {
+      if (d2_FontHeight_val + d2_HelpY - 8 > d2_ScreenHVar) {
         D2WIN *pw2 = d2_Objs_ptr[w->parent].win;
         if (pw2)
           d2_MoveObj(
               pw2->x,
-              (short)(pw2->y - d2_FontHeight_val - cm_CellZPick + d2_ScreenHVar + 8),
+              (short)(pw2->y - d2_FontHeight_val - d2_HelpY + d2_ScreenHVar + 8),
               pw2->parent);
         else
           d2_MoveObj(
               w->x,
-              (short)(d2_ScreenHVar - d2_FontHeight_val - cm_CellZPick + w->y - 8),
+              (short)(d2_ScreenHVar - d2_FontHeight_val - d2_HelpY + w->y - 8),
               w->parent);
       }
-      d2_ResizeWindow(w->w, d2_FontHeight_val - w->y + cm_CellZPick, win);
+      d2_ResizeWindow(w->w, d2_FontHeight_val - w->y + d2_HelpY, win);
     }
-    cm_CellZPick += d2_FontHeight_val;
+    d2_HelpY += d2_FontHeight_val;
     if (w->flags & 0x2000)
       d2_ResizeWindow(maxw, w->h, win);
-    if (cm_CellZPick - w->y > w->contentHeight)
-      w->contentHeight = cm_CellZPick - w->y;
+    if (d2_HelpY - w->y > w->contentHeight)
+      w->contentHeight = d2_HelpY - w->y;
     d2_SetClipRect(c0, c1, c2, c3);
     if (w->flags & 0x20) {
       yy = (bottom - top - 0x10) / w->contentHeight + top;

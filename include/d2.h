@@ -215,10 +215,12 @@ extern D2WIN *d2_LastWindowPtr;   /* 0x6ed980, window created last */
 extern int d2_WindowsOpen;        /* 0x6ed9b4, windows open */
 extern int d2_TextSegFlags;       /* 0x6ed9c0, flags of the next text piece */
 extern D2FADE *d2_FadingsArray[32];      /* 0xf8f0a0, fades (d2_StartFade) */
-extern int
-    cm_iXCellPick; /* 0xfa5f00, text layout x, running x of the piece being laid out */
-extern int
-    cm_CellZPick; /* 0xfa5f04, text layout y, top of the line being laid out */
+/* d2's two helper ints (tentative in d2.c, among d2's commons; the names are ours, chosen for their place in the
+   common order): the window text layout's running x / line top (d2_DrawWindowText), the TL slider's tile counts
+   (horizontal / vertical, d2_DrawSlider tl:0x45b2a0), the fight orders' cell pick (cmfight / cmorders pass their
+   addresses to d3_GetHeightAt) */
+extern int d2_HelpX; /* 0xfa5f00 (tl:0xfd2480) */
+extern int d2_HelpY; /* 0xfa5f04 (tl:0xfd2484) */
 extern float d2_ScreenScale; /* 0x5fe708, screen width / 800 */
 extern int
     d2_PixelFormat; /* 0x5fe720, display colour format code copied from dd_PixelFormat (888 / 565 / 555) */

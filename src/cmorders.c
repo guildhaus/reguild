@@ -339,10 +339,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
             cm_SendFightCommand(c, 2, p);
             m.charId = c->netId;
             m.state = 0;
-            if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick,
-                                &cm_CellZPick, &py))
+            if (!d3_GetHeightAt(h, &c->scene->obj->pos, &d2_HelpX,
+                                &d2_HelpY, &py))
               break;
-            if (cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 0xc, &ix, &iz) !=
+            if (cm_BestCellNear(c, d2_HelpX, d2_HelpY, 0xc, &ix, &iz) !=
                 0)
               p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
             p->orderSlot = cm_SendCutEntry(rec->playerId, &m);
@@ -353,10 +353,10 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         }
       }
       if ((k->id == 0x16e || k->id == 0x172) && p->kill != 0) {
-        if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick,
-                            &cm_CellZPick, &py))
+        if (!d3_GetHeightAt(h, &c->scene->obj->pos, &d2_HelpX,
+                            &d2_HelpY, &py))
           break;
-        if (cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 0xc, &ix, &iz) != 0)
+        if (cm_BestCellNear(c, d2_HelpX, d2_HelpY, 0xc, &ix, &iz) != 0)
           p->orderSlot = cm_SendObjCell(c->scene->obj->name, ix, iz, 0);
         m.charId = c->netId;
         m.state = 0;

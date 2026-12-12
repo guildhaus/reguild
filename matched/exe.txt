@@ -7072,8 +7072,8 @@
 0x00f8f0a0 d2_FadingsArray
 0x00f8f120 d2_WinsTbl
 0x00fa5aa0 d2_arRadios
-0x00fa5f00 cm_iXCellPick
-0x00fa5f04 cm_CellZPick
+0x00fa5f00 d2_HelpX
+0x00fa5f04 d2_HelpY
 0x00fa5f08 d2_PointerXVal
 0x00fa5f0c d2_PtrYVal
 0x00fa5f20 d2_GraphicsPathname

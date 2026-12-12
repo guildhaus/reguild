@@ -4350,10 +4350,10 @@ void cm_FighterAct(CMCUTENTRY *f) {
     ev->pot.y = f->z;
     strcpy(ev->u.name, "spezial/einhaendig_vom_boden_nehmen");
     if (cm_CutChar->netId == cm_FightOwner) {
-      if (!d3_GetHeightAt(h, &c->scene->obj->pos, &cm_iXCellPick, &cm_CellZPick,
+      if (!d3_GetHeightAt(h, &c->scene->obj->pos, &d2_HelpX, &d2_HelpY,
                           &py))
         return;
-      cm_BestCellNear(c, cm_iXCellPick, cm_CellZPick, 8, &ox, &oy);
+      cm_BestCellNear(c, d2_HelpX, d2_HelpY, 8, &ox, &oy);
       cm_SendObjCell(c->scene->obj->name, ox, oy, 0);
       f->charId = -1;
       f->state = 0;
