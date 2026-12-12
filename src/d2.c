@@ -47,6 +47,7 @@ void d2_DrawNothing(
 #include "shp.h"
 #ifdef DCP_TARGET_tl
 #include "d8_com.h"
+extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
 int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
 int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
 int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
@@ -99,6 +100,8 @@ int d2_TextCursorPic = -1;   /* 0x5fe758, "_TEXT_CURSOR" */
 float d2_ScaleFactors[5] = {0.5f, 1.0f, 1.0f, 1.0f, 1.5f};
 int d2_BackgroundPic = -1; /* tl:0x627bd4, the picture d2_ShowPicture tl:0x45d750 shows as the background */
 void *d2_BackgroundTex = 0; /* tl:0x71b8c8, its texture (d2_ShowPicture tl:0x45d750, d2_HidePicture tl:0x45d790) */
+char (*d2_NoDxtNames)[0x30] = 0; /* tl:0x71b8cc, the banks d2_LoadPic keeps uncompressed (d2_Open reads them) */
+int d2_NoDxtCount = 0;           /* tl:0x71b8d0 */
 #endif
 int d2_PointerMoved = 1;     /* 0x5fe75c */
 
@@ -263,6 +266,9 @@ int d2_FindPic(char *name) {
 int d2_LoadPic(int idx, char *path) {
   char buf[128];
   void *data;
+#ifdef DCP_TARGET_tl
+  int i, dxt;
+#endif
 
   if (!d2_Pics[idx].data) {
     while (d2_Pics[idx].size + d2_PicBytes > d2_PicLimit)
@@ -283,10 +289,24 @@ int d2_LoadPic(int idx, char *path) {
     fseek(d2_File, d2_Pics[idx].offset, 0);
     fread(d2_Pics[idx].data, d2_Pics[idx].size, 1, d2_File);
     if (d2_Pics[idx].type < 0x10) {
+#ifdef DCP_TARGET_tl /* tl:0x45971a: the file's bank becomes a TL bank of textures, uncompressed for the banks
+                        d2_Open listed */
+      dxt = d2_ShapeDXT5;
+      for (i = 0; i < d2_NoDxtCount; i++)
+        if (stricmp(d2_NoDxtNames[i], d2_Pics[idx].name) == 0) {
+          d2_ShapeDXT5 = 0;
+          break;
+        }
+      data = d2_Pics[idx].data;
+      d2_Pics[idx].data = d2_LoadBank(data);
+      mem_Free(data);
+      d2_ShapeDXT5 = dxt;
+#else
       data = d2_Pics[idx].data;
       if (d2_PalDepth != ((D2BANK *)data)->kind &&
           ((D2BANK *)data)->kind != 0)
         d2_Pics[idx].data = d2_BankConvertTo16(data, d2_PalDepth, 0);
+#endif
     }
     d2_PicBytes += d2_Pics[idx].size;
   }
@@ -297,6 +317,87 @@ int d2_LoadPic(int idx, char *path) {
    loaded picture data (d2_Pics, 0x800; the base reread after each free, the offset kept as an int as the original
    addresses [offset + base]) and the surfaces, the light table, the caption sprite, the archive file and the tables */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x459890: a picture below type 0x10 is a TL bank (d2_FreeBank); the screen surface wraps the back buffer (its
+   surface released first); no back / front surface; the list of banks kept uncompressed (d2_NoDxtNames) */
+void d2_Exit(void) {
+  int i;
+  D2PIC *p;
+
+  d2_FreeFades();
+  for (i = 0; i < 0x60; i++)
+    if (d2_WinsTbl[i].active == 1)
+      d2_RemoveWindow(i);
+  for (i = 0; i < 0x2ff; i++)
+    d2_RemoveObj(i);
+  for (i = 0; i < 0x800; i++) {
+    p = &d2_Pics[i];
+    if (p->data != 0 && p->size != 0) {
+      if (p->type < 0x10) {
+        d2_FreeBank(p->data);
+      } else {
+        mem_Free(p->data);
+        p->data = 0;
+      }
+      d2_PicBytes -= p->size;
+      p->data = 0;
+    }
+  }
+  if (d2_ScreenSurf != 0) {
+    d8_RefCount = ((D8COM *)d2_ScreenSurf->surf)->lpVtbl->Release((D8COM *)d2_ScreenSurf->surf);
+    d2_ScreenSurf->surf = 0;
+    d2_FreeSurface(d2_ScreenSurf);
+    d2_ScreenSurf = 0;
+  }
+  if (d2_BackgroundTile != 0) {
+    d2_FreeSurface(d2_BackgroundTile);
+    d2_BackgroundTile = 0;
+  }
+  d2_FreeLightTable();
+  if (d2_CaptionTex != 0) {
+    d3if_FreeSprite(d2_CaptionTex);
+    d2_CaptionTex = 0;
+  }
+  if (d2_File != 0)
+    fclose(d2_File);
+  d2_FontPic = 0;
+  d2_File = 0;
+  if (d2_DrawOrder != 0) {
+    mem_Free(d2_DrawOrder);
+    d2_DrawOrder = 0;
+  }
+  if (d2_Objs_ptr != 0) {
+    mem_Free(d2_Objs_ptr);
+    d2_Objs_ptr = 0;
+  }
+  if (d2_Pics != 0) {
+    mem_Free(d2_Pics);
+    d2_Pics = 0;
+  }
+  if (d2_Dirty[0] != 0) {
+    mem_Free(d2_Dirty[0]);
+    d2_Dirty[0] = 0;
+  }
+  if (d2_Dirty[1] != 0) {
+    mem_Free(d2_Dirty[1]);
+    d2_Dirty[1] = 0;
+  }
+  if (d2_RedrawInfo2 != 0) {
+    mem_Free(d2_RedrawInfo2);
+    d2_RedrawInfo2 = 0;
+  }
+  if (d2_Shapes != 0) {
+    mem_Free(d2_Shapes);
+    d2_Shapes = 0;
+  }
+  if (d2_NoDxtNames != 0) {
+    mem_Free(d2_NoDxtNames);
+    d2_NoDxtNames = 0;
+  }
+  d2_ExitShapes();
+  d2_ReleaseRenderTarget();
+}
+#else
 void d2_Exit(void) {
   int i, base, t;
   int *w;
@@ -381,12 +482,8 @@ void d2_Exit(void) {
     mem_Free(d2_Shapes);
     d2_Shapes = 0;
   }
-#ifdef DCP_TARGET_tl /* tl:0x459a77: the shapes' vertex buffer and the render target (tl:0x459a5f before them, a
-                        free of tl:0x71b8cc through tl:0x41b8c0, is not written) */
-  d2_ExitShapes();
-  d2_ReleaseRenderTarget();
-#endif
 }
+#endif
 /* 0x468c70, draws the saved background back for the shapes of a buffer and removes them */
 
 void d2_RestoreShapes(D2VIEW *buf) {
@@ -2077,8 +2174,11 @@ void d2_DrawObjects(void) {
             d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
           if (o->highlighted)
             d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, 0);
+#ifndef DCP_TARGET_tl /* the TL has no half-dark shape (src/tl/shp.c); its d2_DrawObjects (in tl:0x45d7c0..0x45e420)
+                        is not written */
           else if (o->darkened)
             d2_DrawShapeHalfDark(x, y, d2_ScreenSurf, o->data, 0);
+#endif
           else if (o->greyed)
             d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, 0);
         }
@@ -2136,8 +2236,11 @@ void d2_DrawObjects(void) {
               d2_DrawShape(x, y, d2_ScreenSurf, o->data, (char)(o->input + 1));
             else
               d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, (char)o->input);
-          } else if (o->darkened)
+          }
+#ifndef DCP_TARGET_tl /* no half-dark shape in the TL (see above) */
+          else if (o->darkened)
             d2_DrawShapeHalfDark(x, y, d2_ScreenSurf, o->data, (char)o->input);
+#endif
           else if (o->greyed) {
             if (o->fillFraction == 0.0f)
               d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, (char)o->input);
@@ -3637,8 +3740,11 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
                       (float)ww / (float)d2_CaptionTex->size,
                       (float)hh / (float)d2_CaptionTex->size, w->alpha);
       d2_LockSurface(d2_ScreenSurf);
-    } else
+    }
+#ifndef DCP_TARGET_tl /* the TL has no d2_FillRect (src/tl/shp.c); this function is not in its image */
+    else
       d2_FillRect(w->x, w->y, w->w, w->h, surf);
+#endif
     if (w->flags & 0x1000)
       d2_BlitPart(w->x, w->y, w->w, w->h, surf, 0, 0, w->surf1);
   }
@@ -3649,8 +3755,11 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
                       (float)ww / (float)d2_CaptionTex->size,
                       (float)hh / (float)d2_CaptionTex->size, w->alpha);
       d2_LockSurface(d2_ScreenSurf);
-    } else
+    }
+#ifndef DCP_TARGET_tl
+    else
       d2_FillRect(w->x, w->y, w->w, w->h, surf);
+#endif
   }
   if (w->spr && surf == d2_ScreenSurf) {
     d2_UnlockSurface(d2_ScreenSurf);
@@ -5418,7 +5527,9 @@ int d2_GetObjValue(int obj) {
 int d2_GetObjPicSize(int obj, int *w, int *h) {
   D2OBJ *o;
   D2BANK *p;
+#ifndef DCP_TARGET_tl
   int *frameOffsets;
+#endif
   D2SHP *f;
 
   if (obj != -1) {
@@ -5431,8 +5542,12 @@ int d2_GetObjPicSize(int obj, int *w, int *h) {
           *h = p->h;
           return 1;
         }
+#ifdef DCP_TARGET_tl /* tl:0x4654c0: the TL bank's frame table */
+        f = p->frames[o->input];
+#else
         frameOffsets = p->offs;
         f = (D2SHP *)((char *)p + frameOffsets[o->input]);
+#endif
         if (f) {
           *w = f->w;
           *h = f->h;
@@ -5682,9 +5797,11 @@ void d2_DissolveStep(D2DISSOLVE *d) {
                     dd_StridePixelsVal));
 #endif
     if (d->step <= 0xff) {
+#ifndef DCP_TARGET_tl /* no d2_SetBlitParams in the TL (src/tl/shp.c); this function is not in its image */
       d2_SetBlitParams(d2_ScreenSurf->bits + d->y * dd_StridePixelsVal + d->x,
                        d->src, d->mask, (short)d->w, (short)d->h,
                        (short)d->step);
+#endif
     } else {
       for (i = 0; i < d->h; i++) {
         dst = d2_ScreenSurf->bits + (d->y + i) * dd_StridePixelsVal + d->x;

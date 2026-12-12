@@ -49,7 +49,7 @@ typedef struct D2SURF { /* tl: 0x5c bytes (d2_MakeSurface tl:0x468e70 allocates 
   int locked;                     /* 0x3c */
   int external;                   /* 0x40, 1: wraps a texture / surface made elsewhere */
   int manualBlit;                 /* 0x44, 1: copy by hand (d2_BlitPartMode tl:0x4688aa) */
-  int unk48;
+  int refs;    /* 0x48, the TL shapes on this texture (shp: d2_BankAddShape / d2_FreeShape) */
   int memSize; /* 0x4c, the texture's bytes + 0x5c (d2_UpdateSurfaceMem tl:0x468490) */
   int valid;   /* 0x50, d2_LockSurface refuses a surface without (d2_MakeSurface: 0 for a wrapped surface) */
   int texW;    /* 0x54, the texture's size (a power of two where the card needs one) */

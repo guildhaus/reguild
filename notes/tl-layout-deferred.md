@@ -117,7 +117,10 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
-| d2_UpdateSurfaceMem / d2_NextPow2 | 0x468490 / 0x4691e0 | shp's TL shape functions (tl:0x469e97, 0x46a1e0, 0x46a558; d2_GrabShape tl:0x46a850), whose TL forms are not written |
+| d2_DrawQuadNow | 0x46b780 | d2_LayoutButtons' TL form (tl:0x461659, in the unplaced code tl:0x45fc20..0x461670) |
+| d2_DrawTexNow / d2_SetQuadAlpha | 0x46b990 / 0x46a9e0 | d2_DrawFade, d2_DrawTextBox, d2_LayoutButtons, the TL's d2_DrawObjects (tl:0x45d894); d2_SetQuadAlpha is called only by these two |
+| d2_DrawShapeScaledLit | 0x46bc50 | the TL's d2_DrawObjects (tl:0x45dc3e, in tl:0x45d7c0..0x45e420), d2_CountPointerItems |
+| d2_EndFrame | 0x46bdc0 | sv_RunFrame's TL form (tl:0x51f3c9) |
 
 With the TL's device reset (d3_ResetDevice tl:0x434120, main_WindowProc's TL form, d3_tools' weather vertex
 buffers, d2's screen surface pair, shp's vertex buffer group, d2_Open / d2_Exit's TL calls) par_FreeBuffers,
