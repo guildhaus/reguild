@@ -1100,6 +1100,7 @@
 0x00459ae0 d2_AddToWin
 0x00459c10 d2_AddShape
 0x00459d10 d2_GetPic
+0x00459de0 d2_GetPicEx
 0x00459eb0 d2_SetObjPic
 0x00459f60 d2_DrawFrame
 0x0045a830 d2_OpenInputIcon
@@ -1235,6 +1236,7 @@
 0x00468380 d2_LockSurface
 0x00468410 d2_UnlockSurface
 0x00468470 d2_GetSurfaceDesc
+0x00468490 d2_UpdateSurfaceMem
 0x004684d0 d2_BlitPartD3D
 0x00468790 d2_BlitPartMode
 0x004689d0 d2_BlitPart

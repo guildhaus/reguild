@@ -755,11 +755,20 @@ void *d2_GetPic(int idx) {
 /* 0x469180, the same, giving the data and the index of the picture used */
 
 int d2_GetPicEx(int idx, void **pic, int *real) {
+#ifdef DCP_TARGET_tl /* tl:0x459e19: the picture used is the one after the base shift */
+  int j;
+
+  d2_PicShift = 0;
+  if (d2_Pics[idx].flags & 2)
+    idx += d2_PicBase;
+  j = idx;
+#else
   int j = idx;
 
   d2_PicShift = 0;
   if (d2_Pics[idx].flags & 2)
     idx += d2_PicBase;
+#endif
   if ((d2_Pics[idx].type == 5 || d2_Pics[idx].type == 8) &&
       d2_Pics[idx].offset == 0) {
     if (!d2_Pics[d2_Pics[idx].base].data)

@@ -226,10 +226,11 @@ int d2_GetSurfaceDesc(D2SURF *s, D3DSURFACE_DESC *desc) {
 int d2_UpdateSurfaceMem(D2SURF *s) {
   D3DSURFACE_DESC desc;
 
-  if (d2_GetSurfaceDesc(s, &desc) == 0)
-    return 0;
-  s->memSize = desc.Size + sizeof(D2SURF);
-  return 1;
+  if (d2_GetSurfaceDesc(s, &desc) != 0) {
+    s->memSize = desc.Size + sizeof(D2SURF);
+    return 1;
+  }
+  return 0;
 }
 
 /* tl:0x4684d0, the hardware blit of d2_BlitPartMode: into a render target (dst made with flags 0x10) the part

@@ -261,7 +261,7 @@ int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   ny = (int)(1.0f > ny + 0.5f ? 1.0f : ny + 0.5f);
   per = ny * nx;
   rest = n % per;
-  k = n / per >= 1 ? n / per : 1;
+  k = n / per < 1 ? 1 : n / per;
   for (i = 0; i < k; i++)
     sizes[i] = p;
   if (k >= 1 && rest != 0 && n > per && split != 0) {
