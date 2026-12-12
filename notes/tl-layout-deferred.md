@@ -102,6 +102,10 @@ With the TL's light presets init_RoomNoOp / init_NoRoomNoOp (f3init.c, tl:0x5015
 the exe) the `return 0` group's survivor moved: ch_CreateLowPolyBody, ch_SetLowPoly, ai_RegisterGraveActions,
 ai_DecideLeisureAction, he_ReleaseEvents, ai_OfficeApplicantsWindow and ai_LawSelectionEntry fell (their rows);
 ai_MsgPayPct1to3Type0c is byte again (its row stays).
+Without the relights in ecmd, cm, he_b and rd (the TL has no software relighting) the survivors moved again: the
+callers of ch_InflateModel, _tr_init, ch_CreateLowPolyBody, ch_SetLowPoly, ai_RegisterGraveActions, he_ReleaseEvents,
+ai_OfficeApplicantsWindow and ai_LawSelectionEntry are byte again (their rows stay); ai_MsgPayPct1to3Type0c and the
+two D3DX jpeg members fell (their rows).
 
 ## Callers not reconstructed yet
 

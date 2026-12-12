@@ -1625,7 +1625,9 @@ D3OBJECT *he_CreateConstruction(D3VECTOR *rot, D3VECTOR *pos,
     obj->pos.z = pos->z;
   }
   d3if_ShowTree(obj, 0);
+#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   d3_RelightObjects(obj);
+#endif
   ev->constructStage = -1;
   ev->constructScript = -1;
   he_ShowConstruction(ev);
@@ -1956,8 +1958,10 @@ void he_RunConstruction(AIJOB *e) {
           ai_Chars[bld->owner].kind == 7)
         sv_CreateBanners(bld);
       ai_CheckBuildSites();
+#ifndef DCP_TARGET_tl /* no deflated objects in the TL */
       if (bld->object->info == 0)
         d3_InflateObject(bld->object);
+#endif
       if (bld->object->material != 0 &&
           d3t_GetBoundingSphere(bld->object, d3_pCamera, &center.v, &radius) !=
               0) {

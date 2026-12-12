@@ -3516,8 +3516,10 @@ void init_SyncSceneObjects(D3OBJECT *o) {
       D3VECTOR4 center;
       float radius;
 
+#ifndef DCP_TARGET_tl /* no deflated objects in the TL (tl:0x500522) */
       if (o->info == 0)
         d3_InflateObject(o);
+#endif
       if (o->material != 0 &&
           d3t_GetBoundingSphere(o, d3_pCamera, &center.v, &radius) != 0) {
         fx = (int)(radius * 1.5);

@@ -193,6 +193,9 @@
 0x0040d460 ocmd_GetRndObjectHandle
 0x0040d4e0 ocmd_GetRndSubObjectHandle
 0x0040d590 ocmd_GetSubObjectHandle
+0x0040d600 ocmd_CreateObject
+0x0040d660 ocmd_CreateObjectAtDummy
+0x0040d6b0 ocmd_CreateObjectGroupAtDummy
 0x0040d720 ocmd_KillObject
 0x0040d760 ocmd_SetPos
 0x0040d7c0 ocmd_SetAngle

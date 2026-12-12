@@ -35,9 +35,12 @@
 0x004027a0 ch_AllocAt
 0x004027e0 ch_FindByName
 0x00402830 ch_FindByObject
+0x00402860 ch_SetLowPoly
 0x00402910 ch_UpdateLowPoly
+0x00402da0 ch_CreateLowPolyBody
 0x00402db0 ch_CreateMesh
 0x004030c0 ch_Create
+0x004030f0 ch_MoveToScene
 0x00403210 ch_AttachTransport
 0x00403320 ch_DetachTransport
 0x00403350 ch_PlaceTransport
@@ -76,6 +79,7 @@
 0x00405550 ch_QueueAnimSpeed
 0x004055b0 ch_ActSitDown
 0x004056b0 ch_SitDown
+0x00405700 ch_ReleaseSit
 0x00405760 ch_ActStandUp
 0x00405810 ch_StandUp
 0x00405870 ch_ActUsingGate
@@ -108,9 +112,11 @@
 0x004081c0 ch_PathToTarget
 0x004083c0 ch_InitWalk
 0x004087e0 ch_WalkSound
+0x004089e0 ch_StartWalkAnim
 0x00408b90 ch_NextWaypoint
 0x00409100 ch_WalkRotate
 0x00409500 ch_ActWalk
+0x00409900 ch_ActWalkCells
 0x0040a630 ch_WalkToObject
 0x0040a6f0 ch_ActWalk2RndDummy
 0x0040a820 ch_WalkToObjectTurn
@@ -186,6 +192,9 @@
 0x0040d460 ocmd_GetRndObjectHandle
 0x0040d4e0 ocmd_GetRndSubObjectHandle
 0x0040d590 ocmd_GetSubObjectHandle
+0x0040d600 ocmd_CreateObject
+0x0040d660 ocmd_CreateObjectAtDummy
+0x0040d6b0 ocmd_CreateObjectGroupAtDummy
 0x0040d720 ocmd_KillObject
 0x0040d760 ocmd_SetPos
 0x0040d7c0 ocmd_SetAngle
@@ -245,6 +254,7 @@
 0x0040f560 ocmd_SetEmitterMaxTrigger
 0x0040f5b0 ocmd_TriggerEmitter
 0x0040f600 ocmd_SetParticlePos
+0x0040f670 ocmd_Register
 0x0040fcd0 sndc_LoadSampleBank
 0x0040fcf0 sndc_KillSampleBank
 0x0040fd10 sndc_PlaySampleHandle
@@ -1012,6 +1022,7 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
+0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -1244,6 +1255,7 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
+0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1692,7 +1704,6 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
-0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -1771,6 +1782,7 @@
 0x004aab70 veg_Fits
 0x004aac20 veg_SetPlant
 0x004aad30 veg_GrowPlants
+0x004aada0 veg_LoadModel
 0x004aafd0 veg_ShowPlants
 0x004ab020 veg_HidePlants
 0x004ab760 rd_PathToRoad
@@ -2027,9 +2039,11 @@
 0x004b8db0 cm_ExChrAnim
 0x004b8e30 cm_ExOwnership
 0x004b8ed0 cm_ExSetHome
+0x004b8fd0 cm_ExGebUpgrade
 0x004b9470 cm_ExBuildingDestroyed
 0x004b9580 cm_ExHandOverCrimes
 0x004b95c0 cm_ExHire
+0x004b9810 cm_ExCharModel
 0x004b9a40 cm_ExGoodsRecord
 0x004b9a90 cm_ExGoodsDelta
 0x004b9b20 cm_ExLoadStatistics
@@ -2720,6 +2734,7 @@
 0x004f0740 gm_GoodPicture
 0x004f0bc0 gm_CollectSlotObject
 0x004f0c30 gm_ShowSlotObjects
+0x004f0d30 gm_AssignBuilding
 0x004f1000 gm_ShowBuildingObjects
 0x004f1080 gm_ListWorkers
 0x004f11a0 gm_SellBuilding
@@ -2900,6 +2915,7 @@
 0x004ffe60 init_GiveFirstPlayerBuildings
 0x004fffb0 init_ObjectSceneUniverse
 0x00500050 init_BuildingSceneUniverse
+0x00500110 init_SyncSceneObjects
 0x005006b0 init_LoadTypeBScene
 0x005006d0 init_LoadShopScript
 0x00500880 init_SoundObjectHook
@@ -2918,6 +2934,7 @@
 0x00501650 init_NoRoomNoOp
 0x005016c0 init_FinishBuildingScene
 0x00501940 init_LeaveTownScene
+0x005019d0 init_AfterTownLoad
 0x00501c10 init_ParseNumberList
 0x00501cc0 init_LoadCityINI
 0x00502580 io_TownDisplayName
@@ -3142,6 +3159,7 @@
 0x0052b320 WinMain
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
+0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052be30 he_ReleaseSlot
@@ -3866,6 +3884,7 @@
 0x0058dc30 ai_TownCashContact
 0x0058dcc0 ai_TownHallContact
 0x0058ddd0 ai_CitizenRightWindow
+0x0058e1b0 ai_OfficeApplicantsWindow
 0x0058e520 ai_OfficeApplicationWindow
 0x0058e760 ai_LawBookContact
 0x0058e8e0 ai_GuildCashPayWindow
@@ -4109,6 +4128,7 @@
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
 0x005b1930 ai_PickBuildingChar
+0x005b1e70 ai_LawSelectionEntry
 0x005b1ec0 ai_FamilyTreeWindow
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
@@ -4971,8 +4991,6 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
-0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
-0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z

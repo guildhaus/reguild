@@ -248,7 +248,9 @@ void veg_LoadModel(G15PLANT *q, int fall) {
     pos.z += (tr->height[q->z * tr->size + q->x] * tr->yAxisZ);
     d3_SetObjectPos(o, &pos.v);
   }
+#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   d3_RelightObjects(o);
+#endif
 }
 /* 0x4bcb90, shows the plants (loading missing models) */
 

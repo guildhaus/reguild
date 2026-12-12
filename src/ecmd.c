@@ -120,8 +120,10 @@ int ocmd_CreateObject(float *x, float *y, float *z, char **name) {
   pos.y = *y;
   pos.z = *z;
   obj = d3_CreateObject(0, &pos.v, &rot, *name);
+#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   if (obj)
     d3_RelightObject(obj);
+#endif
   return (int)obj;
 }
 /* 0x40d940, creates the object *name at the world position of the dummy *dummy, with the dummy's rotation, and
@@ -135,8 +137,10 @@ int ocmd_CreateObjectAtDummy(char **name, D3OBJECT **dummy) {
     return 0;
   d3_PointToWorld(*dummy, &(*dummy)->pos, &pos.v);
   obj = d3_CreateObject(0, &pos.v, &(*dummy)->rotation, *name);
+#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   if (obj)
     d3_RelightObject(obj);
+#endif
   return (int)obj;
 }
 /* 0x40d9a0, loads the group *name at the world position of the dummy *dummy with the dummy's angles and relights
@@ -154,8 +158,10 @@ int ocmd_CreateObjectGroupAtDummy(char **name, D3OBJECT **dummy) {
   d3_SetObjectPos(obj, &pos.v);
   d3_WorldAngles(*dummy, &rot);
   d3_SetObjectRot(obj, &rot);
+#ifndef DCP_TARGET_tl /* no software relighting in the TL */
   if (obj)
     d3_RelightObjects(obj);
+#endif
   return (int)obj;
 }
 /* 0x40da10, deletes *obj (d3if_Delete); a NULL object is only a script error, so 1 is returned either way */
