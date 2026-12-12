@@ -230,12 +230,20 @@ typedef struct
   int picR; /* +0xd8 */
   int maxSel; /* +0xdc, the highest selectable object: gv_BuildingCannon's balls (0 .. 2) */
   int kind; /* +0xe0, the cannon kind (gv_BuildingCannon, 0 .. 4): the top of kindSlider */
+#ifdef DCP_TARGET_tl
+  /* the TL's frame has bmin below bmax (tl:0x56cbc2 / 0x56cbca: bmin at esp+0x13c, bmax at esp+0x14c) */
+  D3VECTOR bmin; /* +0xe4, not part of the cleared 0xe4 bytes: the bounds of the cannon object (d3t_GetObjectBounds) */
+  float padf0;
+  D3VECTOR bmax; /* +0xf4 */
+  float pad100;
+#else
   D3VECTOR
   bmax; /* +0xe4, not part of the cleared 0xe4 bytes: the bounds of the cannon object (d3t_GetObjectBounds) */
   float padf0;
   D3VECTOR bmin; /* +0xf4 */
   float
       pad100; /* +0x100, bmin's fourth float: the original's frame keeps 4 bytes behind it */
+#endif
 } CANNONSCENE;
 struct GVEFFECT *gv_FindEffect(int id);
 struct D3OBJECT;
@@ -263,8 +271,8 @@ extern char ai_ShotCallbackArg[0x40];
    on the quit control sets sv_PopRequest. The teardown fades out again, closes the three windows, removes the two
    objects, deletes the 3D objects, re-enables the listed objects, restores viewport, clip rectangle, scene, sky and
    camera and releases the callback of the run record */
-/* Open (tl): 14 bytes of frame order: the TL has the saved scene below the saved rectangle and bmin below bmax.
-   A record with the scene first gives 4 bytes in the TL but breaks the exe; separate locals give 15. */
+/* The TL's frame has the saved scene below the saved rectangle and bmin below bmax (both records TL-ordered above;
+   separate locals give 15 bytes of frame order). */
 void ai_CannonScene(AIBLD *rec) {
   GVEFFECT *run;
   CANNONSCENE sc;
@@ -272,8 +280,13 @@ void ai_CannonScene(AIBLD *rec) {
   int n;
   int m;
   struct {
+#ifdef DCP_TARGET_tl
+    int scene; /* the TL's frame has the scene below the rectangle (tl:0x56c9fa) */
+    int rect[4];
+#else
     int rect[4];
     int scene;
+#endif
   } saved; /* the clip rectangle and the scene to restore: one 20-byte local in the original's frame */
   unsigned mask;
   float dt;

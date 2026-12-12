@@ -3883,6 +3883,7 @@
 0x0056c4c0 ai_AlchemistFundWindow
 0x0056c740 ai_AlchemistRescheduleWindow
 0x0056c890 ai_ShotTableStore
+0x0056c8d0 ai_CannonScene
 0x0056d710 ai_CannonCamera
 0x0056dc00 ai_CannonAxes
 0x0056dc50 ai_CannonFireCheck
