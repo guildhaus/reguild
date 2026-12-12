@@ -1092,8 +1092,11 @@ void d2_EndShapes(void) {
    0x46b756 push 0x88; a meaning fix, it read LIGHTING). The copy goes through its own pointer d (frame 0x1c, the
    vb pointer in edx), and the run count tests the end at the top and the texture at the bottom (tl:0x46b6ac /
    0x46b6bd: a do / while).
-   Draft (18 masked hunks): the image keeps q in edi across the copy loop (spilled at tl:0x46b599) and 0 only in
-   the rts block (tl:0x46b623 xor ebx), ours 0 in edi from tl:0x46b5d6 on and q in memory */
+   The image keeps q in edi from the copy loop to the draw loop and has 0 in a register only in the rts block
+   (tl:0x46b623 xor ebx): the draw loop sets p = q before i = first (q dies where i is born, both take edi,
+   tl:0x46b694 mov ebx, edi / mov edi, ebp). The copy loop steps p before d (tl:0x46b5aa), the viewport stores
+   MaxZ before MinZ (MinZ sinks to the call, tl:0x46b657), and p is its own &d2_Quads[first] (the CSE temp's
+   rover pick puts Unlock's vtable load in edx, tl:0x46b5cc). */
 int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
   BYTE *vb, *d;
   D2QUAD *q, *p;
@@ -1104,11 +1107,12 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
   if (d2_ShapeVB->lpVtbl->Lock(d2_ShapeVB, 0, d2_QuadCount * 0x18 - first * 0x18, &vb, D3DLOCK_DISCARD) < 0)
     return 0;
   d = vb;
-  p = q = &d2_Quads[first];
+  q = &d2_Quads[first];
+  p = &d2_Quads[first];
   for (i = first; i < d2_QuadCount; i++) {
     memcpy(d, p->v, sizeof(p->v));
-    d += sizeof(p->v);
     p++;
+    d += sizeof(p->v);
   }
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
@@ -1121,15 +1125,15 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
       vp.Y = 0;
       vp.Width = target->texW;
       vp.Height = target->texH;
-      vp.MinZ = 0.0f;
       vp.MaxZ = 1.0f;
+      vp.MinZ = 0.0f;
       if (rts->lpVtbl->BeginScene(rts, target->surf, &vp) < 0)
         goto out;
       d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
     } else if (d8_Device->lpVtbl->BeginScene(d8_Device) < 0) {
       goto out;
     }
-    for (i = first, p = q; i < d2_QuadCount; i += n, p += n) {
+    for (p = q, i = first; i < d2_QuadCount; i += n, p += n) {
       tex = p->tex;
       n = 0;
       j = i;
