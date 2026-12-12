@@ -1,12 +1,5 @@
 [
  {
-  "survivor": "initcoll.obj:___init_collate",
-  "members": [
-   "initcoll.obj:___init_collate",
-   "setlocal.obj:___init_dummy"
-  ]
- },
- {
   "survivor": "_cm_ExDecisionValue",
   "members": [
    "_cm_CheckNothing",
@@ -81,13 +74,6 @@
   "members": [
    "a_cmp.obj:_strncnt",
    "a_map.obj:_strncnt"
-  ]
- },
- {
-  "survivor": "initmon.obj:_fix_grouping",
-  "members": [
-   "initmon.obj:_fix_grouping",
-   "initnum.obj:_fix_grouping"
   ]
  }
 ]

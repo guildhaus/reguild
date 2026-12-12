@@ -13,7 +13,8 @@ function can move a survivor. notes/vc6-data.md ("Whole-exe: ICF survivors (s18)
 | `icfs.c` | the same sort in C for searches over a dumped array: `base`, `rand`, `ins1` (one inserted COMDAT), `ins2` (two), `mod2` / `modk` / `scan1` (other keys of named functions), `anneal` (simulated annealing over the keys and places of named removed functions, a DIR32 pool's sum kept); modes in its head comment |
 | `build.py` | builds icfs.c with the toolchain's VC6 CL into build/icf/icfs.exe |
 | `minfn.py` | writes the server's 12 minimal removed functions of the .reloc gap (`*GoodBldSum`, one per trimmed file: N reads of gm_GoodBld, key (16 * ceil(8 N / 16), N)) with the counts and places an `icfs anneal` fit gave; `--show` prints the sources' counts and places as the command line that writes them |
-| `tl_survivors.json` | the TL link's survivors when every check held (`--save` after the d8_StubPad fit), the reference `icfsim.py --target tl --dir build/link/tl` compares with |
+| `tl_survivors.json` | the original TL image's survivors (`tl_image.py --save`): the reference `icfsim.py --target tl --dir build/link/tl` compares with; a group whose members the image's bytes cannot tell apart lists each of them |
+| `tl_image.py` | the original TL image's survivors read from its bytes: a walk over our link's library contributions in link order against the original's .text (every member some consistent layout holds), the game's from addrs/tl.txt; prints each group's image / our survivor |
 | `tl_link.py` | the TL's link again with /VERBOSE into build/link/tl (link.cmd, link.log) for `icfsim.py --target tl --dir build/link/tl` |
 | `comdatkey.py` | the ICF key (raw size, relocations) of each COMDAT of a C file compiled as the target's units are: sizes a candidate body for a key icfs found |
 
@@ -39,10 +40,13 @@ keeps the nearest to the proportional shares; `cmax` / `pmax` allow REL32 calls 
 non-relocating code), which minfn.py does not write. Without places (`pool` alone) or without moving reads (`fix
 move`) our runs stopped at 6/7: group 2's survivor needed both.
 
-The server has 7 fold groups (cm's four handler groups, LIBCMT's init_collate / init_dummy, strncnt of a_map /
-a_cmp, fix_grouping of initmon / initnum). An earlier scratch model also folded tr_static_init (static, trees)
-with gm_FreeObjectExtra (external, f3gmt): LINK does not (both have their own address in the image and in our
-link); icfsim keeps a static and an external function apart.
+LINK's log names 5 fold groups for the server (cm's four handler groups, strncnt of a_map / a_cmp). LIBCMT's
+init_collate / init_dummy and the two fix_grouping copies (initmon / initnum), which an earlier model folded, are
+discarded by /OPT:REF (`Discarded ..` in link.log, logged before the folds): icfsim keeps a discarded COMDAT in the
+sorted array but out of the fold groups (the TL's lobby_Nothing sorts before d3t_InflateObjectTree in the empty
+functions' run, and LINK keeps the latter), and server_survivors.json no longer lists those two. An earlier scratch
+model also folded tr_static_init (static, trees) with gm_FreeObjectExtra (external, f3gmt): LINK does not (both
+have their own address in the image and in our link); icfsim keeps a static and an external function apart.
 
 Merged from a worker's scratch tools (2026-12): icf2.py / icfexport.py (the server's array and reference) into
 icfsim.py; icfpos.c (one inserted COMDAT in a position range) is icfs `ins1`, icfpos2.c (two) is `ins2`; icfc.c (a
@@ -51,10 +55,10 @@ grid over named functions' keys) and icfrand.c (random keys of named functions p
 
 The TL (GildeGold_TL.exe): its link loads d3dx8.lib's C++ members, which define inline functions in many members;
 LINK keeps the first definition of a COMDAT symbol and drops the others before the sort (icfsim.py drops them too).
-The stub keys d8_StubPad0.. in src/tl/d8_vesa.c keep the image's survivors (the empty d3t_InflateObjectTree
-tl:0x413700, the `return 0` / `return 1` groups ai_LawSelectionEntry / ai_DecideLeisureAction reach) while the TL's
-sources are incomplete; refit them when `dcp build` shows those callers fallen:
+The TL's survivors are not fitted (notes/tl-layout-deferred.md): `tl_image.py` measures the image's, icfsim the
+link's prediction against them (it agrees with LINK's log wherever both name the group; transitive folds, e.g.
+cd3dxcodec's deleting destructors that call folded destructors, are LINK's groups, not icfsim's):
 
     python tools/icf/tl_link.py
-    python tools/icf/icfsim.py --target tl --dir build/link/tl --dump build/icf/tl.txt   # then mark the wanted
-    build/icf/icfs.exe build/icf/tl.txt pads P 4 100000 SEED    # P: the element after d8_StubPad0
+    python tools/icf/tl_image.py [--save tools/icf/tl_survivors.json]
+    python tools/icf/icfsim.py --target tl --dir build/link/tl [--dump build/icf/tl.txt]

@@ -12,7 +12,9 @@ goes into one array in load order (command-line objects, each in section order, 
 /VERBOSE lists them in LINK's first pass). LINK sorts it with qsort by (raw size, relocation count) and folds every
 later identical copy (same bytes, same relocation targets; a static target is its object's own) into the first one
 of the sorted run. The patched LINK uses VC6 LIBC's qsort (tools/toolchain), which `vc6_qsort_perm` ports; the order
-of equal keys, so the survivor, is a function of the whole key sequence.
+of equal keys, so the survivor, is a function of the whole key sequence. A COMDAT that /OPT:REF discards (link.log's
+`Discarded NAME from OBJ`, logged before the folds) keeps its place in the sorted array but joins no fold group: the
+TL's lobby_Nothing sorts before d3t_InflateObjectTree in the empty functions' run, and LINK keeps the latter.
 
 The wanted survivor of a group: for the exe its member with an address in ledger/grades.tsv (a folded copy has
 none; LIBC's strncnt: a_map's). For the server the ledger does not tell (its rows carry the names the sources give
@@ -231,11 +233,28 @@ def vc6_qsort_perm(keys):
     return a
 
 
-def groups(A):
-    """The fold groups in sorted order (the first member survives)."""
+def discarded(linkdir):
+    """{(symbol name, object basename)} that /OPT:REF discards (link.log; a static without a name is `".text"`)"""
+    out = set()
+    for l in open(os.path.join(linkdir, 'link.log'), errors='replace'):
+        m = re.match(r'\s*Discarded (.+) from (\S+)\s*$', l)
+        if m:
+            nm = m.group(1)
+            mm = re.search(r' \((\S+)\)$', nm)              # C++: "demangled" (mangled)
+            if nm.startswith('"') and mm:
+                nm = mm.group(1)
+            out.add((nm, os.path.basename(m.group(2).replace(BS, '/')).split('(')[-1].rstrip(')').lower()))
+    return out
+
+
+def groups(A, disc=()):
+    """The fold groups in sorted order (the first member survives); discarded COMDATs sort but fold into nothing."""
     G = {}
     for i in vc6_qsort_perm([(c['size'], c['nrel']) for c in A]):
-        G.setdefault(A[i]['ident'], []).append(A[i])
+        c = A[i]
+        if (c['name'], c['obj'].split('(')[-1].rstrip(')').lower()) in disc:
+            continue
+        G.setdefault(c['ident'], []).append(c)
     return [g for g in G.values() if len(g) > 1]
 
 
@@ -323,7 +342,7 @@ def main():
     linkdir = a.dir or target.linkdir(a.target)
     units = unit_names(linkdir, a.target)
     A = build_array(linkdir)
-    G = groups(A)
+    G = groups(A, discarded(linkdir))
     ref = a.ref or os.path.join(ROOT, 'tools', 'icf', '%s_survivors.json' % a.target)
     ref = json.load(open(ref)) if os.path.exists(ref) else None
     if ref is not None:

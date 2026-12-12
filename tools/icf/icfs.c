@@ -31,7 +31,7 @@
 #include <string.h>
 #include <math.h>
 #define MAXN 8192
-#define NG 64
+#define NG 256
 typedef unsigned int u32;
 static u32 K0[MAXN], KM[MAXN], K[MAXN];
 static int GRP[MAXN], WANT[MAXN], ID[MAXN], OBJ[MAXN], N0, NGAME, ngrp, surv[NG];
