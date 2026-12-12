@@ -1,24 +1,29 @@
-"""tl_pair: places the callees and data of drafts in addrs/tl.txt by pairing dcp's differing relocated fields.
+"""tl_pair: places library code and data (and callees of drafts) in addrs/tl.txt by pairing and by bytes.
 
-    python tools/tl/tl_pair.py [--write] [--all | NAME ...] [--max-diff N] [-v]
+    python tools/tl/tl_pair.py [--all | NAME ...] [--max-diff N] [--fields] [--search] [--siblings] [--write] [-v]
 
-A draft whose only differences are relocated fields that name the original's side by the nearest item
-(`field +0xNN: ours X | the original's Y+0xK`) refers to something addrs/tl.txt has no entry for: our symbol X is
-at the original's address Y+0xK (less X's own offset when ours is `X+0xM`). For every draft (`dcp list tl --state
-draft`: the library units by default; --all every draft whose `differing` is at most --max-diff; or the names
-given), each such field votes for (X, address). X is accepted at an address when
+Votes. A draft whose differences are relocated fields that dcp names on the original's side by the nearest item
+(`field +0xNN: ours X | the original's Y+0xK`) refers to something addrs/tl.txt has no entry for. For every draft
+(`dcp list tl --state draft`: the library units by default; --all every draft whose `differing` is at most
+--max-diff; or the names given) each such field votes our symbol X at the original's target: where both sides keep
+their instruction offsets, the original's field is read (a REL32 or DIR32 by our object's relocation); in shifted
+code the hunks' instructions are paired by mnemonic and dcp's `Y+0xK` resolved through the table (such votes place
+functions only, by their bytes). --fields: every DIR32 and REL32 field of the library code that has entries votes
+its target too (a static two members define as `unit:name`). X is accepted at an address when
 
 - every vote for X names that address and no other X votes for it,
 - neither X nor the address is in the table, and the address is not inside an entry (by our extent of that entry),
 - X's bytes (its object's or archive member's section from X to its next symbol, every relocated field a wildcard)
   equal the original's at the address; for data the same over the data's initialised bytes.
 
-Ours as a raw address (a label our map does not name, e.g. an `__ehhandler$` funclet of a library member) is named
-by the object symbol at that address (the member's section placed by our map), when that symbol is unique among
-the link's objects.
+Literals our link takes from a source object get no entry (dcp compares them by their bytes); ours as a raw address
+(a `$L` label of an EH funclet, which our map does not name) cannot vote.
 
---write merges the accepted ones into addrs/tl.txt (address order). Run dcp afterwards: new entries make more
-fields resolvable, so run it again until it finds nothing. Needs dcp (the Zig dcp) on PATH and a built TL.
+--search: library functions and data without an entry found by their bytes (see search); --siblings: library
+symbols placed by a placed symbol of the same member section (see siblings).
+
+--write merges the accepted ones into addrs/tl.txt (address order). Run it again until it accepts nothing: new
+entries make more fields resolvable. Needs dcp (the Zig dcp) on PATH and a built TL.
 """
 import argparse, bisect, collections, os, re, struct, subprocess, sys
 
@@ -62,25 +67,6 @@ class Link:
             for fn in files:
                 if fn.endswith(".obj"):
                     self.src[fn.lower()] = os.path.join(root, fn)
-        # the sections of our objects placed by the map: (our va of the section start, obj, section)
-        self.placed = []
-        for obj in sorted({o for _n, _v, _f, o, _s in self.map}):
-            o = self.obj(obj)
-            if o is None:
-                continue
-            for sym in o.symbols:
-                if not sym or sym[2] <= 0 or sym[4] not in (2, 3, 6):
-                    continue
-                hit = [va for va, n, ob, f in self.by_table.get(self.tname.get((sym[0], obj), coff.undecorate(sym[0])), [])
-                       if ob == obj and n == sym[0]]
-                if hit:
-                    s = o.sections[sym[2] - 1]
-                    self.placed.append((hit[0] - sym[1], obj, s))
-        uniq = {}
-        for va, obj, s in self.placed:
-            uniq.setdefault((va, obj, s.index), (va, obj, s))
-        self.placed = sorted(uniq.values(), key=lambda x: x[0])
-        self.placed_va = [x[0] for x in self.placed]
 
     def map_extent(self, tname):
         """a name's extent in our link by the map: to the next symbol"""
@@ -147,23 +133,6 @@ class Link:
         data, wild = pattern(sec)
         return objname, o, sec, off, end, data[off:end], wild[off:end]
 
-    def label_at(self, va):
-        """the object symbol at our address VA (a label the map leaves out): its table name, or None"""
-        i = bisect.bisect_right(self.placed_va, va) - 1
-        names = set()
-        for j in range(max(0, i - 64), min(len(self.placed), i + 64)):
-            base, obj, s = self.placed[j]
-            if not (base <= va < base + s.size):
-                continue
-            o = self.obj(obj)
-            for sym in o.symbols:
-                if sym and sym[2] == s.index and base + sym[1] == va and sym[0] != s.name and sym[4] in (2, 3, 6):
-                    names.add(sym[0])
-        if len(names) != 1:
-            return None
-        n = names.pop()
-        # unique among the link's objects (a static label of one member)
-        return coff.undecorate(n) if not n.startswith("?") else n
 
 
 LIB_START = 0x005ce000   # the original's library code (d3dx8, then LIBCMT) starts after the sources' last function

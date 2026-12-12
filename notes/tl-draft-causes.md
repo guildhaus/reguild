@@ -335,3 +335,39 @@ Struct field clusters still visible in the function-specific drafts (TL offset =
 | svtip | 8 | function-specific 7, library alias name (dcp) 1 |
 | svgrave | 6 | function-specific 4, function-specific (with struct field offsets) 2 |
 | svcannon | 2 | function-specific 1, function-specific (with struct field offsets) 1 |
+
+## Libraries after tools/tl/tl_pair.py
+
+tools/tl/tl_pair.py placed the library items that addrs/tl.txt lacked (run with `--all --max-diff 100000 --fields
+--search --siblings --write` until it accepts nothing; then `dcp build`, `dcp check tl`). Four ways, each checked
+against the member's bytes where it has any: the drafts' differing relocated fields (callees, vtables); the DIR32
+and REL32 fields of the library code with entries (literals, callbacks, statics two members define as
+`unit:name`); a unique find of the member's bytes in a gap of the table (or next to an entry, for small or
+repeated ones); a placed symbol of the same non-COMDAT member section. 625 entries, 618 byte items; the drafts
+ai_OpenMasterListPage, ai_Tutorial, d3d_LoadTexture, _iob and __decimal_point_length (0x65c0c0 was "acos", the
+datum is at 0x65c0b8) are byte too.
+
+`dcp status tl`: library 1870 items (1820 byte, 50 draft) -> 2429 (2394 byte, 35 draft); libcode (library code no
+entry names, compared at its own address) 736 -> 184.
+
+What is left in the libraries:
+
+- 33 drafts, all at +0x1 (`mov eax, offset`): the EH funclet of a d3dx8 function (`__ehhandler`, a `$L` label of the
+  member's associative `.text$x` COMDAT: `mov eax, $T (FuncInfo); jmp ___CxxFrameHandler`). Our map does not name
+  it, dcp shows ours as a raw address (`ours 0x6136a5 | the original's _validdrive+0x313`) and does not take a `$L`
+  label as a table name (`cd3dxcodec:$L52733` stays missing). The funclets sit at 0x6141f4..0x6146b5 in the original
+  (the `.text other` gaps there, about 1.2 KB). A dcp matter: naming the labels of members (and the `$T` FuncInfo in
+  `.xdata$x` they load) would make these byte. Units: createmesh 15, cd3dxcodec 7, cd3dxblt 9, cd3dximage 1,
+  d3dx8tex 2 (CreateTextureFromFileInMemoryEx, SaveSurfaceToFile).
+- IID_ID3DXMesh, IID_ID3DXBaseMesh (dxguid): the original holds other values ({CCAE5C3B-4DD1-4D0F-997E-
+  4684CA64557F} at 0x619938); ours ({9D84AC46-...}) is nowhere in it. The original's dxguid (or d3dx8 headers) was
+  of another DirectX 8 SDK release; ID3DXMesh changed its IID between them. Not an addrs matter.
+- /OPT:ICF folds that differ: the original keeps apart or folds otherwise what ours folds (the GXTri3Mesh<WORD> and
+  <DWORD> members, sse_/sse2_ variants, the NeighborInfo / D3DXCOLOR / SVertexHashEntry constructors,
+  jpeg_free_large / zcfree, _CallMemberFunction0/1, the CD3DXCodec_DXT1..5 / UYVY / YUY2 constructors and vtables:
+  three constructors in the original at 0x5e661f, 0x5e6637, 0x5e6654). Their names stay without entries; the
+  tabled alias covers the address.
+- Literals and small data with no unique bytes and no placed reference (4-byte floats, the `_real` names our map
+  truncates, LIBCMT's ambiguous strings): about 60 literals and 20 data (`_amblksiz`, `__lc_time_c` ..).
+- Three small LIBCMT gaps (`.text other`): 0x606b50 (3 bytes before strchr), 0x60bd6c (int 3 fill), 0x60d75c
+  ("VC20XC00", the EH magic in .text).
