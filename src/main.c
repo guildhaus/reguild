@@ -836,7 +836,7 @@ int main_PlayerCountDialog(void) {
       sv_PopRequest = 1;
     if (d2_ClickId == 1) {
       sv_PopRequest = 1;
-    } else if (d2_ClickId == 0) {
+    } else if (d2_ClickId == D2CLICK_TEXT) {
       ai_NumPlayers = d2_GetObjValue(slider);
       d2_SetViewEnabled(form, 0);
       ok = 1;
@@ -2417,7 +2417,7 @@ int main_ChooseHistory(void) {
       d2_MenuNavigate(grp);
       if (dm_L.rup != 0 || dii_Last == 1)
         sv_PopRequest = 1;
-      if (d2_ClickId != 0 && dii_Last != 0x1c && !again && !back) {
+      if (d2_ClickId != D2CLICK_TEXT && dii_Last != 0x1c && !again && !back) {
         if (d2_ClickId == 1)
           sv_PopRequest = 1;
         continue;
@@ -2570,7 +2570,7 @@ int main_CharacterIntro(int unused) {
         r = -1;
         sv_PopRequest = 1;
       }
-      if (d2_ClickId == 0 || dii_Last == 0x1c) {
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c) {
         r = 1;
         sv_PopRequest = 1;
       } else if (d2_ClickId == 1)
@@ -2606,7 +2606,7 @@ int main_ChooseDifficulty(void) {
         r = 0;
         sv_PopRequest = 1;
       }
-      if (d2_ClickId == 0 || dii_Last == 0x1c) {
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c) {
         if (d2_PointerObj == b0)
           ai_Difficulty = 0;
         else if (d2_PointerObj == b1)
@@ -2661,7 +2661,7 @@ void main_ChooseOpponents(int n) {
   ok = d2_GetWinObj(f, 2, io_PrintText(TXT_BUTTON_WEITER));
   while (sv_RunFrame(main_ChooseOpponents, 0xc6) != 0) {
     if (dm_L.rup != 0 || dii_Last == 1 ||
-        (d2_ClickId == 0 && d2_PointerObj == ok))
+        (d2_ClickId == D2CLICK_TEXT && d2_PointerObj == ok))
       sv_PopRequest = 1;
   }
   for (i = 0; i < n; i++)
@@ -2821,14 +2821,14 @@ int main_ChooseCity(int unused, int host) {
         }
         last = sel;
       }
-      if (d2_ClickId == 0 && d2_PointerObj == opp) {
+      if (d2_ClickId == D2CLICK_TEXT && d2_PointerObj == opp) {
         d2_SetViewEnabled(f2, 0);
         d2_SetViewEnabled(f1, 0);
         main_ChooseOpponents(cap);
         d2_SetViewEnabled(f2, 1);
         d2_SetViewEnabled(f1, 1);
       }
-      if ((d2_ClickId == 0 && d2_PointerObj == ok) || dii_Last == 0x1c) {
+      if ((d2_ClickId == D2CLICK_TEXT && d2_PointerObj == ok) || dii_Last == 0x1c) {
         d2_SetViewEnabled(f2, 0);
         d2_SetViewEnabled(f1, 0);
         if (host != 0) {
@@ -3407,7 +3407,7 @@ void main_EndRound(void) {
     io_PrintText(TXT_PANEL_AP + 1, ai_Chars[ai_PlayerId].money);
     r = sv_RunFrame(main_EndRound, 0x24087);
     while (r != 0) {
-      if (d2_ClickId == 0 || dii_Last == 0x1c)
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c)
         sv_PopRequest = 1;
       r = sv_RunFrame(main_EndRound, 0x24087);
     }
@@ -4515,7 +4515,7 @@ void main_BeginPlayerRound(void) {
       snd_QueueVoice(-7, 0, "FanfarePositivHeldenhaftLang", -1, 0);
       i = sv_RunFrame(main_BeginPlayerRound, 0x66087);
       while (i != 0) {
-        if (d2_ClickId == 0)
+        if (d2_ClickId == D2CLICK_TEXT)
           sv_PopRequest = 1;
         i = sv_RunFrame(main_BeginPlayerRound, 0x66087);
       }

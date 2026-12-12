@@ -2960,6 +2960,7 @@
 0x0050f270 sv_CheckCharacterFlag
 0x0050f2d0 sv_CheckGoodAmount
 0x0050f330 sv_CheckStock
+0x0050f3e0 sv_MessageBox
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
 0x005102b0 sv_PanelImage
@@ -3071,6 +3072,7 @@
 0x0051ff90 main_ShutdownEngine
 0x00520500 main_OpenEngine
 0x00520aa0 main_StartCityGame
+0x00520b80 main_PlayerCountDialog
 0x00520c90 main_HostNetworkGame
 0x00520e00 main_JoinNetworkGame
 0x00520fc0 main_EnterHostAddress
@@ -3086,6 +3088,8 @@
 0x00524540 lobby_ChooseProfession
 0x00524730 main_ChoosePlayer
 0x005252c0 ai_CreateCityPoint
+0x005254c0 main_ChooseDifficulty
+0x00525680 main_ChooseOpponents
 0x00525f80 main_NewSinglePlayerGame
 0x00525fd0 main_LoadingScreen
 0x00526140 main_SetLoadProgress
@@ -3096,11 +3100,13 @@
 0x00526430 main_StartGame
 0x00526590 main_EndGame
 0x00526790 main_RundenBeginn
+0x00526b30 main_EndRound
 0x00527c60 main_ReplaceFigure
 0x00527eb0 main_RoundReport
 0x00528880 main_UpdateFigure
 0x00528a80 main_UpdateFigures
 0x00528b50 main_SettleRound
+0x00529910 main_BeginPlayerRound
 0x00529e60 main_CheckCD
 0x00529e70 main_CreateStartCouple
 0x0052a150 main_GameLoop
@@ -4150,6 +4156,7 @@
 0x005c0de0 ai_UseGoodSkillBonus
 0x005c0e90 ai_UseGoodDistrust
 0x005c0fd0 ai_ListFiles
+0x005c1410 ai_MessageBox
 0x005c15f0 ai_RegisterSaveSlot
 0x005c1c60 ai_LoadGameWindow
 0x005c1e90 ai_JoinGameWindow

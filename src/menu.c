@@ -131,6 +131,11 @@ int d2_CreateWinText(short x, short y, char *text, int win);
 void d2_SetObjText(int obj, char *text);
 char *itoa(int, char *, int); /* 0x5e56c4, the library's integer to text (base 10 here) */
 void d2_SetObjFont(int obj, int font); /* 0x4760b0 */
+#ifdef DCP_TARGET_tl /* d2.h's D2CLICK_TEXT (this unit does not include d2.h): the id of a plain text link */
+#define D2CLICK_TEXT 2
+#else
+#define D2CLICK_TEXT 0
+#endif
 
 /* 0x5d34b0, the file selector window "menu\fileselector": lists the files of dir with the extension ext
    (ai_ListFiles, up to 32) under the caption, with their count. With bit 0 of flags a click on a file writes
@@ -268,7 +273,7 @@ int ai_MessageBox(intptr_t text, int flags) {
     d2_MenuNavigate(list);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(win);
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       if (d2_ClickId == 1) {
         sv_PopRequest = 1;
         ret = 0;

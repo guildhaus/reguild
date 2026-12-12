@@ -287,7 +287,7 @@ int sv_MessageBox(intptr_t text, unsigned flags) {
     d2_MenuNavigate(idx);
     if (flags & 0x40)
       d2_RaiseViewWindows(form);
-    if (d2_ClickId == 0 && d2_HitWindow == scene) {
+    if (d2_ClickId == D2CLICK_TEXT && d2_HitWindow == scene) {
       ret = d2_arRadios[idx].sel + 1;
       sv_PopRequest = 1;
     } else if ((d2_ClickId == 1 && d2_HitWindow == scene) || dii_Last == 1) {
@@ -353,7 +353,7 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
     d2_MenuNavigate(idx);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       if (d2_ClickId == 1 || dii_Last == 1) {
         sv_PopRequest = 1;
         ret = 0;
@@ -424,7 +424,7 @@ int sv_MessageBoxYesNo(intptr_t text, unsigned flags) {
     d2_MenuNavigate(idx);
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
-    if (d2_ClickId != 0) {
+    if (d2_ClickId != D2CLICK_TEXT) {
       if (d2_ClickId == 1) {
         sv_PopRequest = 1;
         ret = 0;
