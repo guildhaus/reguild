@@ -4647,6 +4647,145 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
 #define D2WOP(o) ((D2WIN *)((char *)d2_WinsTbl + (o)))
 
 /* 0x471a90, draws a window: its objects, scroll buttons, background and frame */
+#ifdef DCP_TARGET_tl
+/* tl:0x461670, the TL's: the queued quads flushed before a transparent or textured background; a frame other than
+   the window borders is drawn corners first, then its top and bottom pieces (frames 4..7 in turn, 10 pixels in)
+   and its sides (8 first, 9 last, 10..13 between). Draft: stack slots and registers (the image keeps the corner
+   width and the piece count in the dead parameter slots, tl:0x46197f / 0x461a27, and 4 in bl from tl:0x461733) */
+void d2_DrawWindow(win, surf) int win;
+D2SURF *surf;
+{
+  int saved;
+  D2WIN *w = &d2_WinsTbl[win];
+  D2WIN *w2;
+  int i, ob, in, v, n, p, pw, ph, sw, sh, xx, k;
+  char buf[32];
+  void *pic;
+
+  if (w->active) {
+    saved = d2_LayoutMode;
+    i = 0;
+    d2_LayoutMode = 1;
+    if (w->nobjs > 0) {
+      do {
+        ob = w->objs[i];
+        if (d2_Objs_ptr[ob].type == 0x40) {
+          in = d2_Objs_ptr[ob].input;
+          if (d2_WinsTbl[in].flags & 0x4000)
+            d2_DrawWindowText(0, in);
+        }
+        i++;
+      } while (i < w->nobjs);
+    }
+    if (w->flags & 0x4000)
+      d2_DrawWindowText(0, win);
+    v = w->visible;
+    d2_LayoutMode = saved;
+    if (v != 0) {
+      if (v % 8 == 0)
+        w->scrollStep = 8;
+      else if (v % 6 == 0)
+        w->scrollStep = 6;
+      else if (v % 4 == 0)
+        w->scrollStep = 4;
+      else if (v % 2 == 0)
+        w->scrollStep = 2;
+    }
+    if (w->btnup != -1 || w->btndown != -1) {
+      ob = w->btndown;
+      w2 = &d2_WinsTbl[d2_Objs_ptr[ob].winIndex];
+      if (ob != -1) {
+        if (w2->contentHeight < w2->h + w2->visible)
+          d2_SetObjEnabled(ob, 0);
+        else
+          d2_SetObjEnabled(ob, 1);
+        if (w2->scrollRemY + w2->scrollY + w2->h < w2->contentHeight)
+          d2_SetObjEnabled(w->btndown, 1);
+        else
+          d2_SetObjEnabled(w->btndown, 0);
+      }
+      if (w->btnup != -1) {
+        if (w2->scrollY == 0)
+          d2_SetObjEnabled(w->btnup, 0);
+        else
+          d2_SetObjEnabled(w->btnup, 1);
+      }
+      if (w->bar != -1) {
+        itoa((int)((float)w2->contentHeight / w2->visible + 0.5f), buf, 10);
+        d2_SetObjText(w->bar, buf);
+      }
+    }
+    d2_ScrollWindow(win);
+    if (d2_LayoutMode == 0) {
+      if ((w->flags & 1) || w->spr)
+        d2_FlushQuads(0, 0, 0);
+      d2_DrawWindowBackground(w, surf);
+    }
+    if (w->flags & 0x10)
+      d2_DrawWindowText(surf, win);
+    d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
+    if ((w->flags & 4) && d2_LayoutMode == 0) {
+      pic = d2_GetPic(w->frame);
+      p = w->frame;
+      if (p != d2_WinBorderPic && p != d2_WinBorderPergaPic) {
+        pw = d2_Pics[p].w;
+        ph = d2_Pics[p].h;
+        d2_DrawShape(w->x, w->y, surf, pic, 0);
+        d2_DrawShape(w->x - pw + w->w, w->y, surf, pic, 1);
+        d2_DrawShape(w->x, w->y - ph + w->h, surf, pic, 2);
+        d2_DrawShape(w->x - pw + w->w, w->y - ph + w->h, surf, pic, 3);
+        sw = d2_Pics[w->frame + 4].w;
+        sh = d2_Pics[w->frame + 4].h;
+        n = (w->w - pw * 2) / sw;
+        for (i = 0, xx = 0; i < n; i++, xx += sw) {
+          k = i % 4 + 4;
+          d2_DrawShape(w->x + xx + pw, w->y + 10, surf, pic, k);
+          d2_DrawShape(w->x + xx + pw, w->y - sh + w->h - 11, surf, pic, k);
+        }
+        sw = d2_Pics[w->frame + 10].w;
+        sh = d2_Pics[w->frame + 10].h;
+        n = (w->h - ph * 2) / sh;
+        for (i = 0; i < n; i++) {
+          if (i == 0) {
+            d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
+          } else if (i == n - 1) {
+            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, 9);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, 9);
+          } else {
+            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, i % 4 + 10);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, (i - 1) % 4 + 10);
+          }
+        }
+      } else {
+        d2_DrawShape(w->x, w->y, surf, pic, 0);
+        d2_DrawShape(w->w - 8 + w->x, w->y, surf, pic, 1);
+        d2_DrawShape(w->x, w->h - 8 + w->y, surf, pic, 2);
+        d2_DrawShape(w->w - 8 + w->x, w->h - 8 + w->y, surf, pic, 3);
+        n = (w->w - 0x10) >> 3;
+        for (i = 0; i < n; i++) {
+          d2_DrawShape(w->x + 8 + i * 8, w->y, surf, pic, 5);
+          d2_DrawShape(w->x + 8 + i * 8, w->h - 8 + w->y, surf, pic, 8);
+        }
+        n = (w->h - 0x10) >> 3;
+        for (i = 0; i < n; i++) {
+          d2_DrawShape(w->x, w->y + 8 + i * 8, surf, pic, 0xb);
+          d2_DrawShape(w->w - 8 + w->x, w->y + 8 + i * 8, surf, pic, 0xd);
+        }
+        if (w->flags & 0x8000) {
+          d2_DrawShape(w->x - 2, w->y - 2, surf, pic, 0x10);
+          d2_DrawShape(w->w - 6 + w->x, w->y - 2, surf, pic, 0x10);
+          d2_DrawShape(w->x - 2, w->h - 6 + w->y, surf, pic, 0x10);
+          d2_DrawShape(w->w - 6 + w->x, w->h - 6 + w->y, surf, pic, 0x10);
+        }
+      }
+    }
+    if (w->backgroundState)
+      w->backgroundState--;
+    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+  }
+}
+#else
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
@@ -4781,6 +4920,7 @@ D2SURF *surf;
     d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
   }
 }
+#endif
 /* 0x4721e0, d2_SetBackgroundTexture (error string): sets (or removes) the background texture of a window */
 
 void d2_SetBackgroundTexture(name, win) char *name;
