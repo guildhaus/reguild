@@ -4226,8 +4226,11 @@ void d2_LayoutButtons(int win) {
    or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args.
    The TL's (tl:0x45fc20): no frame inset, 12 pixels kept for a scroll bar, no '$' case, the headline glyph's width
    for $[ / $], colour 2 0x60 0x60 0xdc, the scroll bar's buttons skipped in the object walk, the int d2_MoveObj.
-   Draft (tl:0x460f98): the image loads w->flags once as a dword (`movsx ecx, al` for the signed byte test, `test
-   al, 0x20`), ours reads the byte twice; the test's spellings tried (a local, ?:, != 0, a shift) compile worse */
+   Draft (tl:0x460f98): 8 bytes. The image loads w->flags once as a dword (`movsx ecx, al` for the signed byte
+   test, `test al, 0x20`); with both tests on (signed char)w->flags ours loads the byte once (mov al), not the
+   dword; the test's spellings tried (a local, ?:, != 0, a shift, int / unsigned char casts) compile worse or the
+   same. A copy of the flags in the int k gets the dword load (7 bytes) but is ours alone, not kept. Left besides:
+   ecx / edx swapped in the object walk's first compare (tl:0x460fef). */
 
 void d2_DrawWindowText(D2SURF *surf, int win) {
   char tmp1[256];
@@ -4729,13 +4732,17 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             else
               i = 0;
 #ifdef DCP_TARGET_tl /* tl:0x460fac: the scroll bar's two buttons are skipped too */
-            if (w->flags & 0x20)
+            if ((signed char)w->flags & 0x20)
               i += 2;
 #endif
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];
               while (!o->hidden && width + d2_HelpX > (id = o->x)) {
+#ifdef DCP_TARGET_tl /* tl:0x460fff: the TL adds o->w to the o->x it compared (mov edx, [o + 0x18] / add) */
+                id = o->x + o->w;
+#else
                 id += o->w;
+#endif
                 if (d2_HelpX >= id ||
                     d2_FontHeight_val + d2_HelpY <= o->y ||
                     d2_HelpY >= o->h + o->y)
