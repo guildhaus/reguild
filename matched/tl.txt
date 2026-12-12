@@ -1129,6 +1129,7 @@
 0x0045e6d0 d2_HitTest
 0x0045eb70 d2_ClearScreen
 0x0045eba0 d2_TextWidth
+0x0045f240 d2_DrawText
 0x0045f380 d2_SetTextColour
 0x0045f990 d2_ScrollWindow
 0x0045fb60 d2_LayoutButtons

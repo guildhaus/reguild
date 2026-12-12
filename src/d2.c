@@ -3333,6 +3333,41 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
 /* 0x46f000, draws text at (x, y) in the font "_FONT"; flags 4: shadow, 2 and 1: extra passes; '~' is skipped;
    stops at the right screen edge; leaves the size drawn in d2_TextDrawnW / d2_TextDrawnH */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45f240, the TL's: no shadow pass, one draw per letter (mode 3, mode 2 or plain); i is signed */
+void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
+  D2SHP *g;
+  int i;
+  int x0;
+  unsigned char c;
+
+  x0 = x;
+  if (d2_FontPic == 0)
+    d2_FontPic = d2_GetPic(d2_FindPic("_FONT"));
+  d2_FontHeight_val = d2_FontPic->h;
+  for (i = 0; i < (int)strlen(text); i++) {
+    c = text[i];
+    g = d2_GetFrame(d2_FontPic, c);
+    x -= g->kern;
+    if (c != '~') {
+      if (c != ' ') {
+        if (flags & 2)
+          d2_DrawShapeMode3(x, y, surf, d2_FontPic, c);
+        else if (flags & 1)
+          d2_DrawShapeMode2(x, y, surf, d2_FontPic, c);
+        else
+          d2_DrawShape(x, y, surf, d2_FontPic, c);
+        x += g->adv + d2_LetterGap;
+      } else
+        x += d2_SpaceWidth;
+    }
+    if (x >= d2_ScreenWidth)
+      break;
+  }
+  d2_TextDrawnH = d2_FontHeight_val;
+  d2_TextDrawnW = x - x0;
+}
+#else
 void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
   D2SHP *g;
   unsigned int i;
@@ -3366,6 +3401,7 @@ void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
   d2_TextDrawnH = d2_FontHeight_val;
   d2_TextDrawnW = x - x0;
 }
+#endif
 /* 0x46f180, sets the text colour (a, b, c) of the 5-bit modes */
 
 void d2_SetTextColour(unsigned char a, unsigned char b, unsigned char c) {
