@@ -692,6 +692,7 @@
 0x00430610 d3d_CreateTexture
 0x00430660 d3_BeginScene
 0x00430770 d3_EndScene
+0x004307d0 d3_SetBlendState
 0x00430ae0 d3_NextGroup
 0x00430b10 d3_TypeInMask
 0x00430bf0 d3_ForEachObject

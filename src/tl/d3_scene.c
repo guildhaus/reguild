@@ -55,10 +55,11 @@ void d3_EndScene(void) {
   d8_Device->lpVtbl->EndScene(d8_Device);
 }
 /* tl:0x4307d0, the states of what is drawn next: alpha (0xff opaque), flags bit 0 additive (glow), bit 1 the
-   reflection texture coordinates, the material colour col, the colour key and two-sided drawing. Open (draft): the image keeps
-   alpha / 255 twice, in alpha's slot (compared and stored) and in a local of its own at esp+4 (passed to
-   d3_SetMaterial); a second variable (a = m = ..., m = a, either one compared) is merged by our compile, which keeps
-   one copy in alpha's slot and so has no frame dword (push ecx) */
+   reflection texture coordinates, the material colour col, the colour key and two-sided drawing. The image keeps
+   alpha / 255 twice, in alpha's slot (a: compared and stored) and in a frame dword of its own (tl:0x4307e5 fst
+   [esp+4], passed to d3_SetMaterial): the call writes the product out again, a common subexpression VC6 gives its
+   own temporary (a second variable, a = m = ... or m = a, is merged into a); d3d_MatAlpha is stored before
+   d3d_MatFlags (tl:0x4309b3). */
 
 void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
                       unsigned char twosided) {
@@ -98,9 +99,9 @@ void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsig
     d3d_glow = 0;
   }
   if (a != d3d_MatAlpha || col != d3d_MatColour) {
-    d3_SetMaterial(a, &d3_AmbientColor, col, flags & 1);
-    d3d_MatFlags = flags;
+    d3_SetMaterial(alpha * (1.0f / 255.0f), &d3_AmbientColor, col, flags & 1);
     d3d_MatAlpha = a;
+    d3d_MatFlags = flags;
     d3d_MatColour = col;
   }
   if (colorkey != d3d_colorkey) {
