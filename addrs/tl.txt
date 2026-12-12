@@ -1193,6 +1193,7 @@
 0x0045e930 d2_RemoveObj
 0x0045eb70 d2_ClearScreen
 0x0045eba0 d2_TextWidth
+0x0045f240 d2_DrawText
 0x0045f380 d2_SetTextColour
 0x0045f3a0 d2_DrawTextBox
 0x0045f990 d2_ScrollWindow
@@ -3209,6 +3210,7 @@
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
 0x00510630 sv_DestroyScreen
+0x00510c00 sv_UpdateGroundplan
 0x00511120 sv_SetResearchClass
 0x00511170 sv_UpdateCityPanel
 0x005121e0 sv_RedrawScreen

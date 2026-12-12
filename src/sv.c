@@ -626,13 +626,11 @@ int d2_DecodeShape32(int x, int y, void *s, D2SURF *surf);
 extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
 extern struct D2SHP *sv_CornerShape, *sv_BarShape;
 extern int sv_BarX[3];
-extern OPTIONBYTES ai_GfxResolution;
+extern unsigned char ai_GfxResolution; /* tl:0x71e46c, read as a byte object (as main.c's) */
 
 /* tl:0x510060: the panel picture s is decoded into a 32-bit surface of the display's size and three shapes are
    grabbed from it, the right strip sv_ViewShape, the bottom right corner sv_CornerShape and the player bar
-   sv_BarShape (its x by the resolution, sv_BarX); the groundplan surface as in the exe. Draft: the original reads
-   ai_GfxResolution as a byte (xor ecx, ecx; mov cl, tl:0x5101a4), through sv.c's OPTIONBYTES VC6 loads the dword
-   and masks it; and it orders the d2_rRectDirty stores differently (tried: the 120 orders of the five stores) */
+   sv_BarShape (its x by the resolution, sv_BarX); the groundplan surface as in the exe */
 void sv_BuildScreenLayout(int s) {
   D2SURF view;
   D2SURF desc;
@@ -656,16 +654,16 @@ void sv_BuildScreenLayout(int s) {
     }
     sv_ViewShape = d2_GrabShape(surf->w - 0x80, 0, 0x80, surf->h - 0x80, surf, 0);
     sv_CornerShape = d2_GrabShape(surf->w - 0x100, surf->h - 0x80, 0x100, 0x80, surf, 0);
-    sv_BarShape = d2_GrabShape(sv_BarX[*(unsigned char *)&ai_GfxResolution], 0, 0x288, 0x40, surf, 0);
+    sv_BarShape = d2_GrabShape(sv_BarX[ai_GfxResolution], 0, 0x288, 0x40, surf, 0);
     d2_FreeSurface(surf);
   }
   mem_Free(t);
   memset(sv_GroundplanButtonsData, 0xff, 0xf * sizeof(int));
+  sv_PanelPic = s;
   d2_rRectDirty.right = sv_ViewRectRight;
   d2_rRectDirty.left = sv_ViewRectLeft;
   d2_rRectDirty.top = sv_ViewRectTop;
   d2_rRectDirty.bottom = sv_ViewRectBottom;
-  sv_PanelPic = s;
   memset(&view, 0, sizeof(view));
   view.w = 0x68;
   view.h = 0x6e;
@@ -1252,8 +1250,18 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
      d2_ShpBlit(0, 0, 0), so the shape was whatever the stack held (a click on "Weiter" then crashed in
      d2_ShpBlit with esi = 1); the original pushes sv_ViewRectLeft, sv_ViewRectTop, d2_ScreenSurf,
      sv_ViewShape. */
+#ifdef DCP_TARGET_tl /* tl:0x511199: the panel's three shapes (sv_BuildScreenLayout) at the screen's edges */
+  d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+  if (sv_ViewShape != 0)
+    d2_ShpBlit(d8_DisplayMode.Width - 0x80, 0, d2_ScreenSurf, sv_ViewShape);
+  if (sv_CornerShape != 0)
+    d2_ShpBlit(d8_DisplayMode.Width - 0x100, d8_DisplayMode.Height - 0x80, d2_ScreenSurf, sv_CornerShape);
+  if (sv_BarShape != 0)
+    d2_ShpBlit(sv_BarX[ai_GfxResolution], 0, d2_ScreenSurf, sv_BarShape);
+#else
   if (sv_ViewShape != 0)
     d2_ShpBlit(sv_ViewRectLeft, sv_ViewRectTop, d2_ScreenSurf, sv_ViewShape);
+#endif
   if (a & 1) {
     if (sv_ButtonFamilyTree != -1) {
       d2_RemoveObj(sv_ButtonFamilyTree);
@@ -1308,26 +1316,26 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     d2_Objs_ptr[sv_ButtonPrivileges].interactive = 1;
     d2_Objs_ptr[sv_ButtonPrivileges].font = 0x55;
     sv_ButtonPlayerStats =
-        d2_CreatePicObj(d2_ScreenWidth - 0x8d, d2_ScreenHVar - 0x73, 0x583);
+        d2_CreatePicObj((short)(d2_ScreenWidth - 0x8d), (short)(d2_ScreenHVar - 0x73), 0x583);
     d2_Objs_ptr[sv_ButtonPlayerStats].style = 0x43;
     d2_Objs_ptr[sv_ButtonPlayerStats].interactive = 1;
     sv_ButtonMessages =
-        d2_CreatePicObj(d2_ScreenWidth - 0x57, d2_ScreenHVar - 0x4f, 0x7d9);
+        d2_CreatePicObj((short)(d2_ScreenWidth - 0x57), (short)(d2_ScreenHVar - 0x4f), 0x7d9);
     d2_Objs_ptr[sv_ButtonMessages].style = 3;
     d2_Objs_ptr[sv_ButtonMessages].interactive = 1;
     sv_ButtonInventory =
-        d2_CreatePicObj(d2_ScreenWidth - 0x2a, d2_ScreenHVar - 0x66, 0x584);
+        d2_CreatePicObj((short)(d2_ScreenWidth - 0x2a), (short)(d2_ScreenHVar - 0x66), 0x584);
     d2_Objs_ptr[sv_ButtonInventory].style = 0x43;
     d2_Objs_ptr[sv_ButtonInventory].interactive = 1;
-    sv_PanelBuildingIcon = d2_CreatePicObj(d2_ScreenWidth - 0x4a, 0xd6, 0x585);
+    sv_PanelBuildingIcon = d2_CreatePicObj((short)(d2_ScreenWidth - 0x4a), 0xd6, 0x585);
     d2_Objs_ptr[sv_PanelBuildingIcon].style = 0x43;
     d2_Objs_ptr[sv_PanelBuildingIcon].interactive = 1;
-    sv_PanelCompass = d2_CreatePicObj(d2_ScreenWidth - 0x48, 0xd7, 0x551);
+    sv_PanelCompass = d2_CreatePicObj((short)(d2_ScreenWidth - 0x48), 0xd7, 0x551);
     d2_Objs_ptr[sv_PanelCompass].style = 0x43;
     d2_Objs_ptr[sv_PanelCompass].interactive = 1;
     d2_Objs_ptr[sv_PanelCompass].type = 8;
     sv_PanelMoneyText =
-        d2_CreateScreenText(d2_ScreenWidth - 0x6a, d2_ScreenHVar - 0x7e, "");
+        d2_CreateScreenText((short)(d2_ScreenWidth - 0x6a), (short)(d2_ScreenHVar - 0x7e), "");
     d2_Objs_ptr[sv_PanelMoneyText].centred = 1;
     d2_Objs_ptr[sv_PanelMoneyText].font = 0x54;
     d2_Objs_ptr[sv_PanelMoneyText].w = 0x6b;
@@ -1382,17 +1390,23 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     h = (int)((ai_Time_rec.min % 0x3c) * 0.8);
     shape = d2_GetPic(0x581);
     d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
+#endif
     h = (int)((float)((ai_Time_rec.hour * 0x3c + ai_Time_rec.min) * 4.0) / 60.0) % 0x30;
     shape = d2_GetPic(0x582);
     d2_DrawShape(d2_ScreenWidth - 0x50, 0x11, d2_ScreenSurf, shape, h);
+#ifndef DCP_TARGET_tl
     d2_AddDirty(d2_ScreenWidth - 0x50, 0x11, d2_ShpW, d2_ShpH);
+#endif
     if (d2_HitUnderPointer == sv_AdvanceHit) {
       sprintf(buf, "%02i:%02i", ai_Time_rec.hour, ai_Time_rec.min);
       d2_SetFont(0x54);
       d2_DrawTextBox(d2_ScreenWidth - 0x50, 2, 0x2e, 0x14, d2_ScreenSurf, buf,
                      0x28);
+#ifndef DCP_TARGET_tl
       d2_AddDirty(d2_ScreenWidth - 0x50, 2, d2_TextDrawnW, d2_TextDrawnH);
+#endif
       d2_SetFont(0x55);
     }
     if (ai_FallbackBuilding == 0 && ai_PlayerBuilding == 0 &&
@@ -1419,7 +1433,11 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     sprintf(buf, "%i", ai_Chars[ai_PlayerId].money);
     d2_DrawText(d2_WinsTbl[sv_BarWindow].x + 0x23a, 0x17, d2_ScreenSurf, buf, 0);
     if (sv_ButtonCompare != -1)
+#ifdef DCP_TARGET_tl
+      d2_MoveObj(d2_WinsTbl[sv_BarWindow].x + d2_TextDrawnW + 0x23d, 0x18,
+#else
       d2_MoveObj(d2_WinsTbl[sv_BarWindow].x + (short)d2_TextDrawnW + 0x23d, 0x18,
+#endif
                  sv_ButtonCompare);
     if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0) {
       if (sv_ButtonCityStats == -1) {
@@ -1428,9 +1446,9 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
         sprintf(arms, "_STADTWAPPEN_%s", name);
         pic = d2_FindPic(arms);
         if (pic != -1)
-          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenWidth - 0x6e, 0x5b, pic);
+          sv_ButtonCityStats = d2_CreatePicObj((short)(d2_ScreenWidth - 0x6e), 0x5b, pic);
         else
-          sv_ButtonCityStats = d2_CreatePicObj(d2_ScreenWidth - 0x6e, 0x5b, 0x5b1);
+          sv_ButtonCityStats = d2_CreatePicObj((short)(d2_ScreenWidth - 0x6e), 0x5b, 0x5b1);
         d2_Objs_ptr[sv_ButtonCityStats].style = 0x43;
         d2_Objs_ptr[sv_ButtonCityStats].interactive = 1;
       }
@@ -1444,7 +1462,9 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
       strcpy(name, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
       d2_DrawTextBox(d2_ScreenWidth - 0x70, 0x5d, 0x68, 0x14, d2_ScreenSurf, name,
                      8);
+#ifndef DCP_TARGET_tl
       d2_AddDirty(d2_ScreenWidth - 0x70, 0x5d, d2_TextDrawnW, d2_TextDrawnH);
+#endif
     } else if (sv_ButtonCityStats != -1) {
       d2_RemoveObj(sv_ButtonCityStats);
       sv_ButtonCityStats = -1;
@@ -2086,7 +2106,9 @@ void sv_UpdateMemberList(AIBLD *g) {
     sv_SelectedChrPtr = 0;
 }
 
+#ifndef DCP_TARGET_tl
 extern OPTIONBYTES ai_GfxResolution; /* 0x6f2f94, the player bar variant */
+#endif
 /* ai_MapRefs: view of d3_Scenes_afa5 (tools/data_views.py) */
 const int sv_PhaseMinutes[24] = {
     390, 510, 630,  1050, 1170, 1290, 300, 420, 540, 1140, 1260, 1380, 420,
@@ -2114,7 +2136,11 @@ void sv_OpenPlayerBar(AIBLD *a, char k) {
   if (sv_PlayerBarForm != -1)
     return;
   sv_PlayerBarKind = k;
+#ifdef DCP_TARGET_tl
+  if (ai_GfxResolution == 0)
+#else
   if (ai_GfxResolution.byte[0] == 0)
+#endif
     sv_PlayerBarForm = d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "Misc\\PlayerBar");
   else
     sv_PlayerBarForm =

@@ -3071,11 +3071,13 @@
 0x0050f920 sv_MessageBoxYesNo
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
+0x00510060 sv_BuildScreenLayout
 0x005102b0 sv_PanelImage
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
 0x00510630 sv_DestroyScreen
 0x00511120 sv_SetResearchClass
+0x00511170 sv_UpdateCityPanel
 0x005121e0 sv_RedrawScreen
 0x00512210 sv_AddGroupMember
 0x00512270 sv_RemoveGroupMember
