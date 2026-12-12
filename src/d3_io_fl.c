@@ -129,7 +129,9 @@ D3BGF *d3_FindBGF(char *path, char *name, char *texnames, int ntexsets,
           if (!kept)
             strcpy(m->texnames + off2, mt.name[1]);
         }
-        idx = tex ? (int)(((char *)tex - (char *)tst_Textures) >> 7) : -1;
+        /* the slot index as a pointer difference: the exe's 0x80-byte slots give sar 7, the TL's 0x70-byte ones a
+           division (tl:0x445319); the cast keeps d3_AddFLChunk's schedule (declaration set) */
+        idx = tex ? (int)(tex - (struct TSTEXTURE *)tst_Textures) : -1;
         for (j = 0; j < m->npolys; j++)
           if (m->polys[j].mat == cnt)
             m->polys[j].tex = idx;

@@ -899,6 +899,7 @@
 0x00443ed0 d3_LoadBinaryAnimStream
 0x00444d00 d3_BGFCanWeld
 0x00444db0 d3_OpenFastChunk
+0x00444e70 d3_FindBGF
 0x00445400 d3_CalcNormals
 0x00445500 d3_CalcBounds
 0x004457c0 d3_FLChunkSize
