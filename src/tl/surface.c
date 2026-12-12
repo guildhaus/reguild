@@ -68,7 +68,10 @@ unsigned int d2_GetBmpSize(char *name) {
 
 /* tl:0x468080, reads the pixels of a 24 bit bmp into a buffer ("tmp", bottom-up files flipped, bgr turned to rgb)
    and from there into the locked 32-bit surface s (a black pixel transparent).
-   Open: the image computes w * h into eax before buf + 2 (ours edi; the swap loop forms tried) */
+   The swap loop as a do-while under its own guard (the image's buf + 2 after the w * h test, tl:0x4681bb; a for
+   inside the if tests twice). Open (15 bytes): the second loop's sum loads p[2] first in ours, p[0] in the image
+   (tl:0x46820e); every order / grouping of the three terms, p's spellings, RGBTRIPLE fields and the stores of
+   d in the other order were tried */
 int d2_ReadBmpPixels(char *name, D2SURF *s) {
   FILE *f;
   BITMAPINFOHEADER bi;
@@ -95,11 +98,16 @@ int d2_ReadBmpPixels(char *name, D2SURF *s) {
           fseek(f, 4 - (w3 & 3), 1);
       }
       fclose(f);
-      p = buf + 2;
-      for (i = 0; i < bi.biWidth * bi.biHeight; i++, p += 3) {
-        t = p[-2];
-        p[-2] = *p;
-        *p = t;
+      i = 0;
+      if (bi.biWidth * bi.biHeight > 0) {
+        p = buf + 2;
+        do {
+          t = p[-2];
+          p[-2] = *p;
+          *p = t;
+          i++;
+          p += 3;
+        } while (i < bi.biWidth * bi.biHeight);
       }
       if (s->format == D3DFMT_A8R8G8B8 || s->format == D3DFMT_X8R8G8B8) {
         for (y = 0; y < bi.biHeight; y++) {
@@ -517,7 +525,10 @@ void d2_SetSurfaceClip(int x, int y, int w, int h, D2SURF *surf) {
 /* tl:0x468e70, creates a surface of the description desc; flags 1: the screen's format, 4: wraps desc->surf,
    0x10: a render target, 0x20: an image surface (else a managed texture). Its texture is a power of two (and
    square) where the card needs it (d2_TexPow2 / d2_TexSquare), a render target always square.
-   Open: tw / th are esi / edi in the image, swapped in ours (declaration orders, loop and square forms tried) */
+   Open: tw / th are esi / edi in the image, swapped in ours (declaration orders, loop and square forms tried).
+   The d3 polish pass: `tw = th = max(tw, th)` (and every ternary of it) gives the image's registers with the
+   test the other way (3 bytes: jle / mov th, tw where the image has jg / mov tw, th, tl:0x468f7b); the pow2
+   blocks th first with the inits swapped 11; `th = tw = max(..)`, `tw <<= 1`, k for the second loop = control */
 D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
   D2SURF *s;
   int fmt;

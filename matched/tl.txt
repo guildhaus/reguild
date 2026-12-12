@@ -756,6 +756,7 @@
 0x004349b0 d3fl_FreeMap
 0x00434be0 d3fl_Invalidate
 0x00434c20 d3fl_Fill
+0x00434d30 d3fl_WaterPoint
 0x00434d90 d3fl_Ramp
 0x00434e00 d3fl_SameType
 0x00437900 d3fl_LightCB

@@ -60,6 +60,7 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | gm_LoadTables | 0x4ec750 | the TL's D3INITCFG (include/d3_engine.h: no triple, no maxhicol; net k = -2) | from +0x1ce: esi / edi swapped for the two table pointers of its loops (the image: edi the index, esi the pointer) |
 | cm_RunTrial | 0x4c9a20 | the TL's D2SEG (include/d2.h: w a dword, no padding; net k = -1) | +0x16ac: the reload of [esp + 0x1c] into ebp after the load of [esp + 0x774] in the image |
 | ai_CharInfoPanel | 0x5b2ff0 | never byte in the TL (polish pass: byte with 3..5, 12..15, 18, 19, 38 or 57 dummy externs right before it, mod 64) | +0xaf1: the three reloads at the join, `mov ebx, [esp + 0x10]` last in the image, first in ours |
+| d3anim_CreateMorphAnim | 0x42d1a0 | never byte in the TL (d3 polish pass: byte with 37..39, 42..58 or 60 dummy externs right before it, mod 64) | +0x399 / +0xa16: two parameter reloads one instruction later in the image (`mov edi, [ebp + 8]` after `mov ebx, [ebp + 0x1c]`) |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL (polish pass: byte with 41, 43, 51 or 59 dummy externs right before it; sv_t's known sensitive chapter, vc6-matching.md) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
 
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).

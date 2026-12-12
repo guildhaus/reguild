@@ -1787,7 +1787,9 @@ void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
   /* tl:0x433300: the TL swaps the surf's texture set (texHandles, mesh->ntex of them, the second half keeping
      the same) instead of each triangle's texture, and sets no vertex colours. Open: register choice in the loops
      (the image keeps the texture in eax and the mesh in edx / ecx); tried a chained store in both orders and a
-     temporary */
+     temporary. The d3 polish pass: all 49 pairs of the two loops' store forms (t, chained either way, t assigned
+     in a store, the second store from the first), unsigned i, s assigned in the test or a statement: = control;
+     the image's first loop takes eax for the handle (obj dead there), ours ecx (eax still held) */
   D3SURF *s = info;
   int i;
   TSTEXTURE *t;

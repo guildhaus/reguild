@@ -64,7 +64,12 @@ typedef struct
   int idx;     /* first point */
   int y;
   int x0, x1;
+#ifdef DCP_TARGET_tl
+  unsigned char flag; /* 0x10, the region (0xff: none yet); tl: unsigned (d3fl_WaterPoint's cmp with the -1 in al,
+                         tl:0x434d71) */
+#else
   signed char flag; /* 0x10 */
+#endif
   char pad11[0x3];
 } D3FLWREG;
 

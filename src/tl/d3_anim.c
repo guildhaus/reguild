@@ -1136,8 +1136,9 @@ static __inline void d3anim_Copy3(void *dst, void *src, int len) {
    bone transforms are matched by name. For a target mesh the packed (byte) positions are rebuilt: the per-vertex
    differences go to a temporary array, their bounding box (mn / mx, D3VECTOR4 as in the original's frame) gives
    base and scale, and each difference is quantised as (v * 255) / extent. 
-   The TL's reads the stock objects' points (D3BGF tl:0x27c). Draft: 16 bytes, four parameter loads one instruction
-   later in the image.*/
+   The TL's reads the stock objects' points (D3BGF tl:0x27c). Draft: 8 bytes, two parameter loads one instruction
+   later in the image; declaration-set sensitive (byte with 37..39, 42..58 or 60 dummy externs in front,
+   notes/tl-layout-deferred.md).*/
 
 D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
                                    D3ANIMFRAME *frame, D3ANIMDATA *dst,

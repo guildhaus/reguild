@@ -378,7 +378,9 @@ void d3sm_Replace(D3SM *h, int from, int to) {
 /* 0x45e620, (re)builds the map from the terrain and the objects of the default scene.
    tl:0x450350: the TL's does not move the camera, transforms nothing and leaves the triangles to d3sm_ShadowCB.
    Draft (tl): the three corner[3] sums load corner[2] first (the image: ax / ay / az), and the callback is the exe's
-   d3sm_ShadowCB. */
+   d3sm_ShadowCB. The d3 polish pass tried (= control): the sums' operands swapped or parenthesized, ax / ay / az
+   assigned in statements of their own or after o in corner[1]'s sums, declared first in the block or at the
+   function's top. */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;

@@ -250,8 +250,8 @@ void d3fl_Fill(unsigned char *map, int size, int x, int y, unsigned char from,
   if (y - 1 >= 0 && map[(y - 1) * size + x] == from)
     d3fl_Fill(map, size, x, y - 1, from, to);
 }
-/* tl:0x434d30, the index of a tile's water point at x, y in its vertex buffer, or -1 
-   Draft: the image compares the region's byte with al (-1 in eax), 27 bytes after it. */
+/* tl:0x434d30, the index of a tile's water point at x, y in its vertex buffer, or -1; a row's region byte still
+   0xff gets flag (unsigned: the compare takes the -1 of idx in al) */
 
 int d3fl_WaterPoint(D3FLTILE *t, int x, int y, char flag) {
   int idx = -1;
@@ -260,7 +260,7 @@ int d3fl_WaterPoint(D3FLTILE *t, int x, int y, char flag) {
   if (t && t->wregions) {
     for (r = t->wregions; r->y >= 0; r++)
       if (y == r->y && x >= r->x0 && x <= r->x1) {
-        if (r->flag == -1)
+        if (r->flag == 0xff)
           r->flag = flag;
         idx = r->idx - r->x0 + x;
         break;
@@ -299,7 +299,11 @@ char d3fl_SameType(D3FLMAP *map, int x, int y, int n) {
   return 1;
 }
 /* tl:0x434e90, the divide maps: per map quad, which diagonal splits it (bit 7) and whether all its
-   corners have the same tile type (bit 6); then the height range of each tile */
+   corners have the same tile type (bit 6); then the height range of each tile.
+   Draft (tl, 28 bytes): the level loop's divide store after d3fl_SameType (tl:0x43505a) takes its registers in
+   the other order. The d3 polish pass swept the exe's dead probe blocks below: the first block's product lines
+   70..94 and the second block's 0..40 (only the present 82 + 1 keep the layout; nothing reaches the image's
+   order); 0..63 dummy externs: no change */
 
 void d3fl_MakeDivide(D3FLMAP *map) {
   unsigned char step[3] = {1, 2, 4};
@@ -1167,7 +1171,7 @@ void d3fl_PrepareWater(D3FLMAP *map) {
             pos = 0;
             r = t->wregions;
             while (r->y != -1)
-              if (r->flag == -1) {
+              if (r->flag == 0xff) {
                 sprintf(msg,
                         "PrepareFloorWater: removed region @ %i:[%i - %i] idx "
                         "%i (hsize = %i)",
@@ -1739,7 +1743,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       p.y = map->zAxisY * fy;
       p.z = map->negScale * fy;
       f = (float)r->x0;
-      reg = &map->regions[(unsigned char)r->flag];
+      reg = &map->regions[r->flag];
       p.x = map->scale * f + p.x;
       p.y = map->xAxisY * f + p.y;
       p.z = map->xAxisZ * f + p.z;
@@ -1834,7 +1838,10 @@ void d3fl_DrawWaters(D3FLMAP *map, char animate) {
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZBIAS, 16);
 }
 /* tl:0x439a10, d3_Render's: puts the map axes into camera space, culls the tiles against the view (lodLevel 0:
-   culled, 1: visible) and counts their meshes' triangles and vertices; returns the number of visible tiles */
+   culled, 1: visible) and counts their meshes' triangles and vertices; returns the number of visible tiles. The
+   distance through a float local d (the image pops c before the store, tl:0x439cb7). Open (21 bytes): the image
+   issues the prologue's push edi and n = 0 after the first product (tl:0x439a33); n = 0 at every statement of the
+   head and the subtractions' loads parenthesized (27 rows) did not move them */
 
 int d3fl_Prepare(D3FLMAP *map) {
   D3OBJECT *cam;
@@ -1845,6 +1852,7 @@ int d3fl_Prepare(D3FLMAP *map) {
   int i, k, n = 0;
   float dx0, dy0, dz0;
   D3VECTOR4 c;
+  float d;
 
   cam = d3_pCamera;
   dx0 = map->orgx - cam->pos.x;
@@ -1885,7 +1893,8 @@ int d3fl_Prepare(D3FLMAP *map) {
         t->center.x = c.x;
         t->center.y = c.y;
         t->center.z = c.z;
-        t->centerDist = (float)sqrt(c.x * c.x + c.y * c.y + c.z * c.z);
+        d = (float)sqrt(c.x * c.x + c.y * c.y + c.z * c.z);
+        t->centerDist = d;
       }
       for (k = 0, l = t->layers; k < 8; k++, l++) {
         if (l->blend) {
@@ -2117,7 +2126,7 @@ int map_Region(D3FLMAP *map, int x, int y) {
   if (x > 0 && y > 0 && x < map->size && y < map->size)
     for (r = map->tiles[y / map->n][x / map->n].wregions; r && r->y >= 0; r++)
       if (y == r->y && x >= r->x0 && x <= r->x1)
-        return (unsigned char)r->flag;
+        return r->flag;
   return -1;
 }
 
