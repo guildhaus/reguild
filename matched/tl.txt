@@ -3274,6 +3274,7 @@
 0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x0051ffc0 main_PickMode
+0x00520050 main_OpenScreen
 0x00520500 main_OpenEngine
 0x00520890 main_CreateWindow
 0x00520aa0 main_StartCityGame

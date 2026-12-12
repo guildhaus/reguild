@@ -6203,7 +6203,9 @@ void sv_SetStatusText(char *s) {
    buttons are spread evenly over the window's width, or, when they do not fit, put side by side 8 apart and centred */
 
 /* tl:0x51c350, draft: the TL keeps wmax in ecx across the width step (ours reloads it from the frame); the code
-   is otherwise the exe's. */
+   is otherwise the exe's. Tried (polish pass): wmax = 0 before or after win / va_start or in the for's init, the
+   declaration order, step = 8 + wmax, the centring through one difference (abs, negation), x -= wmax / 2 before
+   the loop, out[i] for id, d2_WinsTbl[f] for win; not declaration-set sensitive (0..63 externs). */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6766,8 +6768,9 @@ void sv_BookKeys(SVBOOK *bk) {
 /* tl:0x51d530: the book's surface shows the pages' views: each of its textures named as a page's top / bottom
    texture gets the view's Direct3D texture (viewSurf / texSurf), the one it had kept in the view (pageTex) for the
    close; no relighting; with more than two pages every page view is disabled (the image tests n, tl:0x51d7ab).
-   Draft: the original keeps i in a frame slot and i + 1 in ebx for both sprintf (a frame 4 bytes larger); tried:
-   the orders of the locals, the view through a pointer */
+   Draft: the original keeps i in a frame slot and i + 1 in ebx for both sprintf (a frame 4 bytes larger) and a 0 in
+   ebx before the loop; ours strength-reduces i + 1 into ebx. Tried: the orders of the locals, the view through a
+   pointer, i + 1 in a named local, i as short / signed char, the bound as n or bk->npages */
 SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   SVBOOK *bk;
   int i, j, count;

@@ -558,8 +558,7 @@ int main_GetScreenSaver(void);
    video record is the TL's (no triple, no hi-colour tables; the windowed flag where the exe's has d3d); the device is
    made by d8_EnumAdapters / d8_CreateDevice (the mode main_PickMode chooses; "D3D8.1 failed!" ends the program), and
    for the full screen the screen saver is switched off.
-   Draft: scheduling of the second fill: the image stores cfg.w / cfg.d3d / texShift and the views before the pushes
-   of d8_EnumAdapters' arguments and the rest after them (ours in another order) */
+   The second fill's order is the image's store schedule (cfg.d3d first, shadowSize before texParam, zbpp last). */
 int main_OpenScreen(int m) {
   char path[260];
   RECT work;
@@ -618,21 +617,21 @@ int main_OpenScreen(int m) {
   cfg.h = ai_ScreenModeH;
   cfg.viewW = (float)ai_ScreenModeW;
   cfg.viewH = (float)ai_ScreenModeH;
-  cfg.shadowSize = 0x20;
-  cfg.zbpp = 0x20;
+  cfg.d3d = m == 1;
   cfg.texShift = main_TextureDivider;
   cfg.bpp = 0x10;
   cfg.mode = 0;
-  cfg.d3d = m == 1;
   cfg.viewX = 0.0f;
   cfg.viewY = 0.0f;
   cfg.flFlag = 1;
   cfg.flShift = 0;
   cfg.flArg = 0;
+  cfg.shadowSize = 0x20;
   cfg.texParam = 8;
   cfg.texbpp = 0x31545844;
   cfg.maxpolys = 64000;
   cfg.texcount = 0x1000;
+  cfg.zbpp = 0x20;
   cfg.zn = 4.0f;
   cfg.zf = 12000.0f;
   d3io_Lod.all = 2;

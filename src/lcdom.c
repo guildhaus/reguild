@@ -544,7 +544,8 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
 
 /* Open (tl): registers only: the TL keeps i in ebx (also the 0 of ai_BldCartCount = 0, tl:0x5986bc), the 0x78 row
    step in edi and dest in esi; ours i in esi, the step in ebx, dest in edi. Tried: i = 0 before the count's store
-   (breaks the clamp's eax reuse). */
+   (gives the 0 register but breaks the clamp's eax reuse: a jmp, i in edi), i = 0 after the init loop or before
+   d2_SetForm (the same), clamp spellings (?:, >=, the assignment in the test), the init loop indexed. */
 void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
   int heads[4];
   char text[512];

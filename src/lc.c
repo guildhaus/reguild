@@ -7587,7 +7587,9 @@ typedef struct
    0x18cf (pay back, enabled while a row is selected); a new credit opens ai_NewCreditWindow, a payback
    ai_RepayLoan of the selected row's loan, either rebuilds the list */
 
-/* Open (tl): registers and one stack slot (win at esp+0x34 in the TL, tl:0x5891e8); logic equal. */
+/* Open (tl): registers and one stack slot (win at esp+0x34 in the TL, tl:0x5891e8); logic equal. The TL has win in
+   ebp, rebuild in edi, n in ebx (ours edi, ebx, ebp). Tried (polish pass): the declaration orders, the orders of the
+   first assignments, rebuild != 0, rowH before rowW; not declaration-set sensitive (0..63 externs). */
 void ai_CreditListWindow(AIBLD *bank) {
   int radio;
   int n;
