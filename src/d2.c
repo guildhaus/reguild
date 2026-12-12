@@ -4614,11 +4614,18 @@ int pic;
 }
 /* 0x472390, creates a window; returns its index, -1 if there is no free one, 0 if a surface could not be made */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x461f70: x, y, w read as dwords. Draft: register allocation; the original keeps flags in ebx and the index
+   in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
+   win->flags in the last tests and one index variable for the scan tried */
+int d2_CreateWindow(int x, int y, int w, int h, unsigned int flags) {
+#else
 int d2_CreateWindow(x, y, w, h, flags)
 short x, y, w;
 int h; /* an int, unlike x, y, w: the window keeps it as win->h, which the code reads back */
 unsigned int flags;
 {
+#endif
   D2SURF desc;
   int i, j, ob; /* ob doubles as the index of the free-slot scan */
   D2WIN *win;
@@ -4679,7 +4686,12 @@ unsigned int flags;
     memset(&desc, 0, sizeof desc);
     desc.w = win->w;
     desc.h = win->h;
+#ifdef DCP_TARGET_tl /* tl:0x462113: an A8R8G8B8 surface (flags 0xa) */
+    desc.format = 0x15;
+    surf = d2_MakeSurface(&desc, 0xa);
+#else
     surf = d2_MakeSurface(&desc, 0xb);
+#endif
     win->surf2 = surf;
     d2_ClearSurface(surf);
     if (!win->surf2)
@@ -4723,8 +4735,13 @@ unsigned int flags;
   if (flags & 8)
     d2_WinOpenPic(3, 3, d2_ScrollMarkerPic, i);
   if (flags & 0x20) {
+#ifdef DCP_TARGET_tl /* tl:0x4622af: 16-bit positions */
+    d2_WinOpenPic((short)(win->w - 0xc), 3, d2_ScrollMarkerPic + 1, i);
+    d2_WinOpenPic((short)(win->w - 0xc), (short)(win->h - 10), d2_ScrollMarkerPic + 2, i);
+#else
     d2_WinOpenPic(win->w - 0xc, 3, d2_ScrollMarkerPic + 1, i);
     d2_WinOpenPic(win->w - 0xc, win->h - 10, d2_ScrollMarkerPic + 2, i);
+#endif
   }
   if (flags & 0x10)
     win->text = mem_Alloc(0x17d0, "d2_t:w->txt");
