@@ -770,6 +770,7 @@
 0x00439930 d3fl_DrawWaters
 0x00439dc0 d3fl_DrawTiles
 0x0043a0a0 map_Pick
+0x0043a430 map_PickScreen
 0x0043a890 map_Region
 0x0043a910 d3fl_FarDist
 0x0043ad20 d3fl_SetShift

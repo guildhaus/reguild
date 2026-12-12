@@ -2051,12 +2051,12 @@ char map_Pick(D3FLMAP *map, D3VECTOR *pos, char lod, int *px, int *py,
 }
 /* tl:0x43a430, the map point nearest to the screen position x, y within r pixels (weighted by depth), projected
    through the map's world transform: returns its map position as y << 16 | x and its screen position in out, or
-   -1 
-   Draft: 63 bytes from +0x20e (the depth weight's registers). */
+   -1. The projected point w is a block local of the inner loop (the *h load ahead of its stores: w has not
+   escaped yet, tl:0x43a63e); dy before dx, h stepped before i. */
 
 int map_PickScreen(D3FLMAP *map, int x, int y, float r, D3VECTOR *out) {
   D3DXMATRIX m, ident;
-  D3DXVECTOR3 s, w;
+  D3DXVECTOR3 s;
   D3VECTOR4 p, q;
   unsigned char *h;
   int tx, ty, i, j, ret;
@@ -2086,15 +2086,17 @@ int map_PickScreen(D3FLMAP *map, int x, int y, float r, D3VECTOR *out) {
           q.x = p.x;
           q.y = p.y;
           q.z = p.z;
-          for (i = 0; i < map->n; i++, h++) {
+          for (i = 0; i < map->n; h++, i++) {
+            D3DXVECTOR3 w;
+
             w.x = q.x;
-            w.z = q.z;
             w.y = *h * map->hscale + q.y;
+            w.z = q.z;
             D3DXVec3Project(&s, &w, &d3d_Viewport, &d3d_Projection, &ident, &m);
             if (s.x >= d3d_Viewport.X && s.x <= d3d_Viewport.X + d3d_Viewport.Width && s.y >= d3d_Viewport.Y &&
                 s.y <= d3d_Viewport.Y + d3d_Viewport.Height && s.z >= 0.0f && s.z < 1.0f) {
-              dx = x - s.x;
               dy = y - s.y;
+              dx = x - s.x;
               d = dx * dx + dy * dy;
               if (d < r2) {
                 f = (float)sqrt(d) / r * (s.z / d3_fZMax);

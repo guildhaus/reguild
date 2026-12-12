@@ -225,7 +225,8 @@ typedef struct PARPOINT {
    where the device takes one, else their mean size as the point size. The vertices used grow by the live count
    per texture. Open (draft, 15 bytes): the first loop's particle offset gets a stack slot of its own where the
    original keeps it in ps's argument slot (which the point pointer vs shares); the loop as an index, as ps->particles
-   + i, as a byte offset (PAR_AT, signed or not, which changes the code) and every order of the locals were tried. */
+   + i, as a byte offset (PAR_AT, signed or not, which changes the code) and every order of the locals were tried;
+   the d3 polish pass: a pointer of its own for the first loop (index or increment form, block local) = control */
 
 void par_Draw(D3PARTSYS *ps) {
   D3MATRIX m;
