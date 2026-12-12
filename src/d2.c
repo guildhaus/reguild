@@ -2014,6 +2014,7 @@ void d2_SubRefcount(int pic) {
 /* 0x46cb20, creates an object showing a picture at x, y */
 
 #ifdef DCP_TARGET_tl
+/* tl:0x45d2e0, draft: the image holds pic in ebx and the new object in ebp, ours the reverse */
 int d2_OpenPic(int x, int y, int pic) {
 #else
 int d2_OpenPic(short x, short y, int pic) {

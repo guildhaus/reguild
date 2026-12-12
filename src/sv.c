@@ -6229,6 +6229,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
    row in the window f at the height y, labelled with the n string arguments, as wide as the widest label + 0x20,
    spread evenly or put side by side 8 apart and centred; the ids go to out[] */
 
+/* tl:0x51c4a0, draft: as sv_ButtonRow's, the TL keeps wmax in ecx across the width step (ours reloads it from the
+   frame, 16 bytes over the room); the code is otherwise the exe's. */
 void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
