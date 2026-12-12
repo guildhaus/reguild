@@ -358,6 +358,10 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Which copy of a cross-jumped tail survives, the join position
 
+- **Two branches' calls cross-jumped in ours, kept apart in the original (the same push / call tail)**: one
+  branch's argument through a local (`pic = rec->ref54 - 0x53; m->controls[i] = f(x, y, pic);`): the local takes
+  the scratch rotation one step on, the tails' registers differ and nothing is merged (ai_UpdateTownMap TL, 1520 ->
+  byte; tl:0x59603a / 0x596065).
 - **In a switch inside a loop, `continue;` instead of `break;` at a case end changes which copy survives**
   (txt_Format 219 -> 193; also the 'i' case 97 -> 57). A `break` jmp is retargeted by threading (switch end ->
   loop test) and moves to the front of the label's reference list, so the retargeted breaks come in source
@@ -6303,6 +6307,8 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### Reloads the original keeps (and CSEs it does not)
 
+- **A member pointer reloaded per use inside a loop (`mov ecx,[esi+X]` before each component)**: no cached
+  local (`pts = m->points`), read `m->points[i].x` / `.y` / `.z` (d3anim_WriteVerts TL, tl:0x42f32a).
 - **A field the original keeps in a register across a byte store through the same pointer, ours reloads it**:
   any store through `P->` (a union byte, a bitfield alike) kills VC6's CSE of `P->next`; the original read it
   into a named local before the test (`nk = P->next; if (nk <= 0) .. else { P->flags.b[8] &= ~0x10; P->time =
@@ -6397,6 +6403,8 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### Store order in fills, records and rects
 
+- **A chain assignment stores right to left**: `a = b = c = d = 0;` stores d first; write the chain so its last
+  name is the field the original stores first (d3fl_BuildLayers TL, `.. = R->nBlendVerts = 0`, tl:0x4355eb).
 - **Constant stores emitted as fillers during a `lea` chain's stall (`lea*5; type; flags; X; lea*9`), the wrong
   filler third**: equal-priority stores fill the stall slots in list order, while a store's list position also
   decides its value's scratch register (the rotation). Keep the loaded value's statement where its register is
@@ -7228,6 +7236,10 @@ the stack at every instruction.
 
 ### Product and sum chains: association, factoring, folding
 
+- **`(f * a + A) + S` against `f * a + A + S` in two arms**: parenthesizing the sum of products and
+  globals changes the ranks; the original added A first, and the common head `f * a + A` is then hoisted above
+  the arms' branch as in the image (d3fl_MakeLight / d3fl_DrawWater TL: 1856 -> 1824 and 1808 -> 1792 = the
+  image's room; tl:0x437e40 `fadd [AmbientColor]` before the `jns`).
 - **`a*s*k*K + a*s*0.5` factored by VC6 into `(a*K + 0.5)*s*k`, the original expanded (`fild s; fild a; fmul st,st(1);
   fmul k; fmul K; fxch; fmul k; fmul 0.5; faddp`)**: nest each product, `(((float)a * s) * k) * K + ((float)s * k) *
   0.5f` (ai_BuildTownMap; casts, orders, /2 had all been factored).
@@ -7288,6 +7300,10 @@ the stack at every instruction.
 
 ### Values kept on the FPU vs stored and reloaded
 
+- **Products stored into an array AND kept in frame temporaries across a call (`fst [tmp]` beside `fstp
+  [S+k]`), reused after the call**: the source keeps them in scalar locals (`sx1 = sl->weight * f1->scale.x;
+  S[k][0] = sx1;` .. call .. `S[k][0] = w[k][0] * sx1;`); recomputing or re-reading the array after the call
+  gives no temporaries (d3anim_WriteVerts TL, 3920 -> 4128 = room, raw -208 -> -6; tl:0x42eed1).
 - **Two divisions by one float local turned into `fld 1.0; fdiv x` + `fmul st,st(1)` (a shared reciprocal), the
   original dividing twice (`fild n; fdiv [x]`)**: VC6 shares 1/x between float divisions only; one of them in double
   stops it: `1.0f - (float)(n / (double)x)` (ord_ComputeStatistics; `(float)n / x`, a temp, call between: = control).
@@ -10340,6 +10356,22 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Frame slots and register homes
 
+- **ai_AlchemistResearchWindow (TL, shared source with the exe, exe byte)**: the TL frame 0x260 against the
+  image's 0x25c, the code otherwise the same (masked diff: only sub / add esp and the slot numbers). The
+  declaration-count scan 0..63 no effect; giving the TL cm.h's d2_CreateWinText short coordinates (as the exe's)
+  no effect either. Open.
+- **d3_CornerCB (TL, +32)**: ours puts the loop counter in c's dead parameter slot ([esp+0x84]), the image at
+  [esp+0x10] with a frame of 0x6c; 27 per-loop counter combinations best 1408 (room 1392); `void *arg` worse.
+- **d2_DrawWindow (TL, -31 at 1856 / 1888)**: the side loop's last two arms; the image's arm for k == n - 1 saves
+  sh * k in a frame slot across the first call (tl:0x461b53..0x461bf7) and is not cross-jumped. Sum orders of
+  `w->y + sh * k + ph` (five spellings) change nothing; `v = sh * k` in both arms makes it 16 longer.
+- **ai_ShowBldCarts (TL, +4)**: the image zeroes ai_stBldCartList through ebx = 0 (pushed early, counter in
+  ebx); `i = 0` before the init loop gives a zero register (differing 616 -> 533) but in edi; 120 declaration
+  orders no lever.
+- **d3iot_ExpandVerts (TL, +12)**: the image ends with `jmp mem_Free` (refs freed last as a tail call; ours `call;
+  add esp; ret`), but VC6 makes the tail jump only when the parameter counts match (one each here, and a toy
+  `mem_Free(m->repeat)` and one with a store before it both give it); why the full function does not is open
+  (the image loads refs from a frame slot before the pops, ours keeps it in ebx).
 - **ls.c writers**: n in a slot (`inc DWORD PTR [esp+0x10]`), handle / record pointer swapped (0x519d20), base
   pointer eax not esi (0x51a1a0), a global reloaded after a store (0x519a00); rename / slot work.
 - **d2_Unk471a90**: two stack slots swapped (120 orders).

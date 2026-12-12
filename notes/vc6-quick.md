@@ -499,6 +499,11 @@ Section names are those of `notes/vc6-matching.md`.
 | a copy loop's destination in a register (`mov edx,[vb]`, frame one dword larger) where ours steps the locked pointer in memory | copy through its own pointer: `d = vb; .. d += sz;` (the address-taken vb cannot be a register; d2_FlushQuads 34 -> 18) | Register allocation |
 | a float test stored into a byte (`setb`/`fnstsw` -> `mov [slot],al`) before a flag is cleared, ours tests and branches at once | the test as a named byte `ccw = cross < 0.0f; solid = 0; if (!ccw) continue;` (d3sm_ShadowCB 112 -> 81); a clamp `if (r <= 4) { if (r < 1) r = 1; } else r = 4;` kept the 4 out of line there  | Floating point |
 | a constant argument that differs (`push 0x88` vs ours `0x89`) | not codegen: the source names the wrong enum (D3DRS_CLIPPING = 0x88, LIGHTING = 0x89); fix the meaning (d2_FlushQuads) | Meaning |
+| products stored into an array and also kept in frame temporaries (`fst [tmp]` beside `fstp [arr]`), reused after a call | the products in scalar locals, stored and reused after the call (`sx1 = w * s.x; S[k][0] = sx1;` .. `S[k][0] = w2 * sx1;`) (d3anim_WriteVerts TL 3920 -> 4128 = room) | Floating point (Values kept on the FPU) |
+| two branches' identical call tails cross-jumped in ours, apart in the original | one branch's argument through a local (`pic = ..; f(x, y, pic)`): the scratch rotation one step on keeps the tails apart (ai_UpdateTownMap TL byte) | Returns (Which copy of a cross-jumped tail survives) |
+| a float sum's common head computed in each arm in ours, hoisted above the branch in the original (`fadd [A]` before the jcc) | parenthesize the head: `(f * a + A) + S` (d3fl_MakeLight / d3fl_DrawWater TL at room) | Floating point (Product and sum chains) |
+| zero stores of a chain in another order | `a = b = c = d = 0` stores d first: the field stored first goes last (d3fl_BuildLayers TL) | Store order in fills |
+| every byte differs (`dcp try` saturates its `differing`) | `tools/tl/trybuild.py` (edit-build-diff-restore, also for #if / K&R / a second definition with `--nth`) and `tools/tl/normdiff.py` (a saved diff with slots and targets masked) | - |
 
 ## 5. Tools
 - **Another target** (server.dll: `dcp --target server ...`): the function tools of tools/search, tools/sweep and

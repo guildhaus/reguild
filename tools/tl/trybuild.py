@@ -36,7 +36,7 @@ def find_source(name, target):
 
 def definition_span(text, name, nth=1):
     """(start, end) of NAME's nth definition: from its first line to the closing brace at depth 0."""
-    pat = re.compile(r"^[A-Za-z_][^;{}()\n]*\b" + re.escape(name) + r"\s*\([^;]*?\)\s*(?:\n[^;{}\n]*;)*\s*\{",
+    pat = re.compile(r"^[A-Za-z_][^;{}()\n]*\b" + re.escape(name) + r"\s*\([^;]*?\)\s*(?:[^;{}()]*;\s*)*\{",
                      re.M)
     ms = list(pat.finditer(text))
     if len(ms) < nth:
