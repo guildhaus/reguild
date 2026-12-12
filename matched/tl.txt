@@ -2215,7 +2215,10 @@
 0x004c6c10 cm_FightLoop
 0x004c6e60 cm_FightMember
 0x004c6e80 cm_ClearSceneChars
+0x004c6ea0 cm_DrawFightTime
 0x004c6f70 cm_DeleteSceneChars
+0x004c6fa0 cm_StackPicture
+0x004c6fe0 cm_TallyStack
 0x004c8d00 cm_AskDeposeVote
 0x004c8e70 cm_AskElectVote
 0x004c90c0 cm_SessionAskPlayer
@@ -2253,6 +2256,7 @@
 0x004d07f0 cm_AuctionAskPlayer
 0x004d0a00 cm_AuctionAskAI
 0x004d0b90 cm_RunSale
+0x004d0c40 cm_ShowObjectScene
 0x004d0e40 cm_SetViewEnabled
 0x004d0e60 cm_StartScript
 0x004d0ea0 cm_StartEventArg
@@ -2262,6 +2266,7 @@
 0x004d1000 cm_StopScript
 0x004d1030 cm_StopGroupScripts
 0x004d1070 cm_WaitGroupScripts
+0x004d10d0 cm_LoadEventScene
 0x004d1250 cm_FadeToBlack
 0x004d12b0 cm_LeaveEventScene
 0x004d1400 cm_SceneTick
@@ -6752,6 +6757,9 @@
 0x0071c22c cm_BootsObject
 0x0071c230 cm_PointCount
 0x0071c234 cm_FightForm
+0x0071c238 cm_TallyNo
+0x0071c23c cm_TallyYes
+0x0071c240 cm_TallyAbstain
 0x0071c244 cm_CutChar
 0x0071c248 cm_PartyTurn
 0x0071c24c cm_ScenePartyRuns
@@ -7148,14 +7156,18 @@
 0x0094b8c0 ai_Crimes
 0x009512c0 gv_Cannon
 0x009512e0 amt_Table_tbl
+0x009516d0 cm_StoredScene
 0x009516e0 cm_Parties_arr
 0x00957e60 cm_DuelRightPtr
 0x00957e64 cm_DuelLeftPtr
 0x00957e80 cm_VariantsDuel
 0x00958080 cm_OrderTicksVal
+0x009580a0 cm_DisabledObjsArr
 0x009586a0 cut_RandomState
 0x009586c0 cm_KindsArr
+0x009587c0 cm_SceneState
 0x00958c40 cm_SceneChars
+0x00958c80 cmscene_SavedGroupNo
 0x00958ca0 cm_CutInfos
 0x0095c260 cm_OrderChancesTbl
 0x0095c540 cm_PointList

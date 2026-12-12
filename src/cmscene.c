@@ -26,6 +26,9 @@
 #include "d3.h"
 void cm_SceneNothing(
     void); /* unlinked, defined at the end of the unit (an empty body above its callers would let VC6 drop the calls) */
+#ifdef DCP_TARGET_tl
+void d2_HidePicture(void); /* tl:0x45d790, d2.c */
+#endif
 
 struct D3SKYLAYER;
 struct D3SKY;
@@ -195,7 +198,9 @@ void cm_DrawFightTime(void) {
           (d3_Time - cm_FightStart) * 14 / 1000 % 60,
           (d3_Time - cm_FightStart) * 14 % 1000);
   d2_DrawTextBox(0, 10, 200, 24, d2_ScreenSurf, buf, 0x30);
+#ifndef DCP_TARGET_tl /* the TL's marks no dirty rectangle (tl:0x4c6f63) */
   d2_AddDirty(0, 10, d2_TextDrawnW, d2_TextDrawnH);
+#endif
 }
 /* 0x4d8c40, frees the 16 slots of 0x92ca80 */
 
@@ -239,13 +244,13 @@ void cm_TallyStack(int a, int b, int c) {
     return;
   }
   if (c == 0) {
-    d2_WinOpenPic((cm_TallyYes * 5 + 0x28) * 2, 0x20, 0x4df, d2_LastWindow);
+    d2_WinOpenPic((short)((cm_TallyYes * 5 + 0x28) * 2), 0x20, 0x4df, d2_LastWindow);
     cm_TallyYes++;
   } else if (c == 1) {
-    d2_WinOpenPic((cm_TallyNo * 5 + 0x28) * 2, 0x3e, 0x4df, d2_LastWindow);
+    d2_WinOpenPic((short)((cm_TallyNo * 5 + 0x28) * 2), 0x3e, 0x4df, d2_LastWindow);
     cm_TallyNo++;
   } else if (c == 2) {
-    d2_WinOpenPic((cm_TallyAbstain * 5 + 0x28) * 2, 0x2f, 0x4df, d2_LastWindow);
+    d2_WinOpenPic((short)((cm_TallyAbstain * 5 + 0x28) * 2), 0x2f, 0x4df, d2_LastWindow);
     cm_TallyAbstain++;
   }
 }
@@ -3776,7 +3781,7 @@ void cm_RunSale(G28REC *m) {
 }
 
 #define G27_FRAME(a, b)                                                        \
-  d2_BlitPart(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, (a), 0, 0, (b))
+  d2_BlitPart(0, 0, d2_ScreenWidth, d2_ScreenHVar, (a), 0, 0, (b))
 /* 0x4e2910, shows the scene of the object o (a building record) for the place id: when o is the current building
    (ai_PlayerBuilding / ai_FallbackBuilding) and its main room is that id, only the frozen screen is drawn (the party's
    window flag 0x20) and the screen fades to black; else the place of the id in o's object list (gm_Query) gets its
@@ -3794,14 +3799,16 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
       (ai_FallbackBuilding == b && b->mainRoom == id)) {
     if (cm_CurrentFight->flags & 0x20) {
       d2_ClearSurface(d2_ScreenSurf);
+#ifndef DCP_TARGET_tl /* the TL's only clears the screen (tl:0x4d0c8e) */
       G27_FRAME(d2_ScreenSurf, d2_BackSurf);
       sv_RunFrame(0, 0x86);
       G27_FRAME(d2_BackSurf, d2_ScreenSurf);
+#endif
     }
     if (cm_SceneFade != 0) {
       d2_ReleaseFade(cm_SceneFade);
       cm_SceneFade = 0;
-      d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a,
+      d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a,
                    0xa);
     }
     return;
@@ -3834,14 +3841,16 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
   }
   if (cm_CurrentFight->flags & 0x20) {
     d2_ClearSurface(d2_ScreenSurf);
+#ifndef DCP_TARGET_tl /* the same (tl:0x4d0def) */
     G27_FRAME(d2_ScreenSurf, d2_BackSurf);
     sv_RunFrame(0, 0x86);
     G27_FRAME(d2_BackSurf, d2_ScreenSurf);
+#endif
   }
   if (cm_SceneFade != 0) {
     d2_ReleaseFade(cm_SceneFade);
     cm_SceneFade = 0;
-    d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a,
+    d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a,
                  0xa);
   }
 }
@@ -3986,6 +3995,15 @@ void cm_LoadEventScene(char *name) {
   d3if_SelectScene(0, 1);
   d3if_SelectScene(idx, 0);
   if (d3_Terrain != 0) {
+#ifdef DCP_TARGET_tl /* no floor cache in the TL (no d3fl_SetDetail) */
+    if (ai_GfxFloorLod == 0) {
+      sh = 2;
+      d3_Terrain->lod = 2;
+    } else {
+      sh = 1;
+      d3_Terrain->lod = 1;
+    }
+#else
     if (ai_GfxFloorLod == 0) {
       d3_Terrain->lod = 2;
       sh = 2;
@@ -3995,13 +4013,16 @@ void cm_LoadEventScene(char *name) {
       sh = 1;
       d3fl_SetDetail(0x40);
     }
+#endif
     d3fl_SetShift(d3_Terrain, sh >> 1, 1);
   }
   if (cm_CurrentFight->flags & 0x20) {
     d2_ClearSurface(d2_ScreenSurf);
+#ifndef DCP_TARGET_tl /* the TL's only clears the screen */
     G27_FRAME(d2_ScreenSurf, d2_BackSurf);
     sv_RunFrame(0, 0x86);
     G27_FRAME(d2_BackSurf, d2_ScreenSurf);
+#endif
   }
   if (gm_ClockSeason(&ai_Time_rec) == 3)
     sv_UpdateSkyColors();
@@ -4018,7 +4039,7 @@ void cm_LoadEventScene(char *name) {
     d2_ReleaseFade(cm_SceneFade);
     cm_SceneFade = 0;
   }
-  d2_StartFade(0, 0, (short)d2_ScreenWidth, (short)d2_ScreenHVar, "BLACK", 0x5a, 0xa);
+  d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x5a, 0xa);
 }
 /* 0x4e3060, fades the screen to black ("BLACK", 0x5a ticks) and waits until the fade has reached its end flag (+0 & 4) */
 
@@ -4632,6 +4653,7 @@ void cm_ExecCutscene(G28REC *m) {
     d2_ClearPointerItems();
     sv_ResetScreenClip();
     d2_TitleCopyArr[0] = 0;
+    /* tl: open (polish), the image addresses [index + d2_Objs_ptr] where ours has [d2_Objs_ptr + index] (tl:0x4d253c) */
     for (i = 0, shown = 0; i < 0x300; i++) {
       if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].disabled == 0) {
         cm_DisabledObjsArr[shown] = i;
@@ -4639,7 +4661,11 @@ void cm_ExecCutscene(G28REC *m) {
         shown++;
       }
     }
+#ifdef DCP_TARGET_tl
+    d2_HidePicture(); /* tl:0x4d2571, the background picture (d2.c) */
+#else
     cm_SceneNothing();
+#endif
     cm_ClearSceneChars();
     if (party->flags & 0x20) {
       /* the cinemascope letterbox: 75 (scaled) lines off the top and the bottom */
