@@ -28,7 +28,13 @@
 #include "d3_mir.h"
 #undef d3_MirDrawObject
 #undef d3_MirBeginFrame
+#ifdef DCP_TARGET_tl /* d3_d3d.h declares the exe's viewport object; the TL's d3d_Viewport is a D3DVIEWPORT8 (below) */
+#define d3d_Viewport d3d_Viewport_exe
+#endif
 #include "d3_d3d.h"
+#ifdef DCP_TARGET_tl
+#undef d3d_Viewport
+#endif
 #include "d3_fl.h"
 #include "d3_interface.h"
 #include "bio.h"
@@ -51,6 +57,21 @@
 #include "d3_pose.h"
 #ifdef DCP_TARGET_tl
 #include "d8_com.h" /* d3if_PrecacheCB's PreLoad */
+/* what the TL's d3_ScreenToUV / d3_CornerCB use of <d3d8.h> and <d3dx8math.h>, which do not compile beside the
+   exe's <d3d.h> (dd_vesa_types.h, ts_texture.h): d8_vesa.h's D3DDISPLAYMODE d8_DisplayMode (tl:0x1473760), the
+   TL's viewport and projection (src/tl/d3_d3d.c), D3DX's projections and d3anim_WriteVerts (src/tl/d3_anim.c) */
+extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
+extern struct { DWORD X, Y, Width, Height; float MinZ, MaxZ; } d3d_Viewport; /* tl:0xff7ae0 */
+extern D3MATRIX d3d_Projection;                                               /* tl:0xff7b00 */
+D3VECTOR *__stdcall D3DXVec3Project(D3VECTOR *out, const D3VECTOR *v, const void *viewport, const D3MATRIX *proj,
+                                    const D3MATRIX *view, const D3MATRIX *world);
+D3VECTOR *__stdcall D3DXVec3TransformCoord(D3VECTOR *out, const D3VECTOR *v, const D3MATRIX *m);
+typedef struct D3ANIMVERT { /* an animated mesh vertex (src/tl/d3_anim.c) */
+  float x, y, z;
+  float nx, ny, nz;
+  float u, v;
+} D3ANIMVERT;
+void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius); /* tl:0x42ee30 */
 #endif
 /* clang-format off */
 void dd_Clear(D3RECT *rect, unsigned char r, unsigned char g, unsigned char b);  /* 0x41e100, @original: dd_vesa.c defines it with (RECT *, int r, int g, int b) and this unit does not include dd_vesa.h; it passes the fog colour's bytes unwidened (mov cl,al / mov al,ah / mov dl,[..]; push) and its D3RECT viewport */
@@ -990,6 +1011,7 @@ float d3_YawTo(D3OBJECT *obj, const D3VECTOR *p) {
     ang = -ang;
   return ang;
 }
+#ifndef DCP_TARGET_tl /* the TL's d3_CornerCB follows d3_ScreenToUV (tl:0x43cd80) */
 /* 0x448c20, callback of d3_Unk448e60: of all polygons textured with ctx->tex it remembers the vertex nearest
    to each of the four screen corners (by the sum / difference of x and y), with its uv
    */
@@ -1069,6 +1091,9 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   }
   return 1;
 }
+#else
+char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c); /* tl:0x43cd80, below */
+#endif
 /* 0x448e60, the texture coordinates at a screen point: of the polygons of `obj` textured with `tex` it takes the
    four vertices nearest to the screen corners (d3_CornerCB), picks three of them by their (normalized) uv and
    intersects the view ray through (sx, sy) with the plane of the triangle, once for each of the two triangles
@@ -1088,6 +1113,15 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
   if (tex) {
     c.tex = tex;
     c.pt[3].x = 0;
+#ifdef DCP_TARGET_tl /* tl:0x43c608, the display mode's size */
+    c.pt[2].x = d8_DisplayMode.Width - 1;
+    c.pt[1].x = 0;
+    c.pt[0].x = d8_DisplayMode.Width - 1;
+    c.pt[3].y = 0;
+    c.pt[2].y = 0;
+    c.pt[1].y = d8_DisplayMode.Height - 1;
+    c.pt[0].y = d8_DisplayMode.Height - 1;
+#else
     c.pt[2].x = dd_WVar - 1;
     c.pt[1].x = 0;
     c.pt[0].x = dd_WVar - 1;
@@ -1095,6 +1129,7 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
     c.pt[2].y = 0;
     c.pt[1].y = dd_HVal - 1;
     c.pt[0].y = dd_HVal - 1;
+#endif
     c.found = 0;
     d3_ForEachObject(d3_DefaultScene, obj, 0x40, (D3OBJECTCB)d3_CornerCB, &c);
     if (c.found) {
@@ -1226,6 +1261,116 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
   }
   return 0;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x43cd80, the TL's d3_CornerCB (pushed by d3_ScreenToUV tl:0x43c64f; it follows d3_ScreenToUV in the image): the
+   TL keeps no transformed points of its own, so the callback makes them: with the world matrix current
+   (d3_UpdateWorldMatrix) each point of the stock object goes through the camera matrix (D3DXVec3TransformCoord) and
+   to the screen (D3DXVec3Project with the TL's viewport and projection), an animated surf's points as
+   d3anim_WriteVerts writes them, projected by d3_ScaleXVal / d3e_ScaleY; then of all polys of the texture's
+   material it keeps the points nearest to the screen's corners as the exe's (the display mode's size, compared
+   unsigned), their uv from the stock object's uvs and their camera space position. The image indexes the points by
+   the poly's index doubled (add edi, edi at tl:0x43d0c3; the camera point at 2k + 1, tl:0x43d119), hence k.
+   Draft: the image's frame is 0x10 larger (ident at esp+0x48, the counters below it), ours spills y far up (32
+   bytes longer); the projection multiplies d3_ScaleXVal first and pops w last (tl:0x43cf92); the layout and that
+   order tried by declaration order and a shared 1 / z, unchanged; noted. */
+char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
+  D3BGF *m;
+  D3MATRIX ident;
+  D3VECTOR v;
+  D3VECTOR *pts; /* two per point ("!d3:TransformedPoints"): on the screen (z unused) and in camera space */
+  D3ANIMVERT *verts;
+  int *repeat;
+  int i, j, k, t, x, y;
+  float w;
+
+  if (obj->material && obj->info && (m = obj->info->mesh) != 0) {
+    for (t = 0; t < m->ntex; t++)
+      if (m->textures[t] == c->tex)
+        break;
+    if (t < m->ntex) {
+      ident._12 = ident._13 = ident._14 = ident._21 = ident._23 = ident._24 = ident._31 = ident._32 = ident._34 =
+          ident._41 = ident._42 = ident._43 = 0.0f;
+      ident._11 = ident._22 = ident._33 = ident._44 = 1.0f;
+      d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
+      pts = mem_Alloc(m->nverts * 2 * sizeof(D3VECTOR), "!d3:TransformedPoints");
+      if (obj->info->active && (m->tlflags & 2)) {
+        verts = mem_Alloc(m->nverts * sizeof(D3ANIMVERT), "!d3int:GetTextureBBoxVertices");
+        repeat = mem_Alloc(m->nverts * sizeof(int), "!d3int:GetTextureBBoxRepeat");
+        for (i = 0; i < m->nverts; i++)
+          repeat[i] = 1;
+        d3anim_WriteVerts(obj->info, repeat, verts, 0);
+        mem_Free(repeat);
+        for (i = 0; i < m->nverts; i++) {
+          v.x = verts[i].x;
+          v.y = verts[i].y;
+          v.z = verts[i].z;
+          D3DXVec3TransformCoord(&pts[i * 2 + 1], &v, &obj->material->cameraMatrix);
+          w = 1.0f / pts[i * 2 + 1].z;
+          pts[i * 2].x = d3_ScaleXVal * w * pts[i * 2 + 1].x + d3_XCenter;
+          pts[i * 2].y = d3e_ScaleY * pts[i * 2 + 1].y * w + d3_flCentreY;
+        }
+        mem_Free(verts);
+      } else {
+        for (i = 0; i < m->nverts; i++) {
+          v = m->points[i];
+          D3DXVec3Project(&pts[i * 2], &v, &d3d_Viewport, &d3d_Projection, &ident,
+                          &obj->material->cameraMatrix);
+          D3DXVec3TransformCoord(&pts[i * 2 + 1], &v, &obj->material->cameraMatrix);
+        }
+      }
+      for (i = 0; i < m->npolys; i++) {
+        if (m->materials[i] == t) {
+          c->found = 1;
+          for (j = 0; j < 3; j++) {
+            k = m->indices[i * 3 + j] * 2;
+            x = (int)pts[k].x;
+            y = (int)pts[k].y;
+            if (y + x < c->pt[0].y + c->pt[0].x) {
+              c->pt[0].x = x;
+              c->pt[0].y = y;
+              c->uv[0][0] = m->uvs[i * 6 + j * 2];
+              c->uv[0][1] = m->uvs[i * 6 + j * 2 + 1];
+              c->v[0].x = pts[k + 1].x;
+              c->v[0].y = pts[k + 1].y;
+              c->v[0].z = pts[k + 1].z;
+            }
+            if (d8_DisplayMode.Width - x + y - 1 < c->pt[1].y - c->pt[1].x + d8_DisplayMode.Width - 1) {
+              c->pt[1].x = x;
+              c->pt[1].y = y;
+              c->uv[1][0] = m->uvs[i * 6 + j * 2];
+              c->uv[1][1] = m->uvs[i * 6 + j * 2 + 1];
+              c->v[1].x = pts[k + 1].x;
+              c->v[1].y = pts[k + 1].y;
+              c->v[1].z = pts[k + 1].z;
+            }
+            if (d8_DisplayMode.Height - y + x - 1 < c->pt[2].x - c->pt[2].y + d8_DisplayMode.Height - 1) {
+              c->pt[2].x = x;
+              c->pt[2].y = y;
+              c->uv[2][0] = m->uvs[i * 6 + j * 2];
+              c->uv[2][1] = m->uvs[i * 6 + j * 2 + 1];
+              c->v[2].x = pts[k + 1].x;
+              c->v[2].y = pts[k + 1].y;
+              c->v[2].z = pts[k + 1].z;
+            }
+            if (d8_DisplayMode.Height - y - x + d8_DisplayMode.Width - 2 <
+                d8_DisplayMode.Height - c->pt[3].y - c->pt[3].x + d8_DisplayMode.Width - 2) {
+              c->pt[3].x = x;
+              c->pt[3].y = y;
+              c->uv[3][0] = m->uvs[i * 6 + j * 2];
+              c->uv[3][1] = m->uvs[i * 6 + j * 2 + 1];
+              c->v[3].x = pts[k + 1].x;
+              c->v[3].y = pts[k + 1].y;
+              c->v[3].z = pts[k + 1].z;
+            }
+          }
+        }
+      }
+      mem_Free(pts);
+    }
+  }
+  return 1;
+}
+#endif
 /* 0x4495f0, callback of d3_FindObject: sets ctx->found to the first object that matches */
 
 char d3_FindObjectCB(D3OBJECT *obj, void *arg) {

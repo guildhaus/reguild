@@ -785,6 +785,7 @@
 0x0043c320 d3if_CreateCameras
 0x0043c460 d3if_ClearView
 0x0043c490 d3_YawTo
+0x0043c5f0 d3_ScreenToUV
 0x0043d2f0 d3_FindObjectCB
 0x0043d390 d3_FindObject
 0x0043d410 d3_FindObjectNoCaseCB
