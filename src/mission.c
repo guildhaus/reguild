@@ -338,7 +338,7 @@ int ai_ChooseMission(void) {
   o4 = d2_GetWinObj(view, 0, first + 4);
   o5 = d2_GetWinObj(view, 0, first + 5);
   if (ai_NumPlayers > 1)
-    o6 = d2_GetWinObj(view, 0, io_PrintText((intptr_t)"%it[%s]", 0, 0x1acd));
+    o6 = d2_GetWinObj(view, 0, io_PrintText((intptr_t)"%it[%s]", D2CLICK_TEXT, 0x1acd));
   g = d2_CreateRadioGroup(6, o0, o1, o2, o3, o4, o5);
   d2_RadioSelect(g, 0);
   text = io_PrintText(TXT_BUTTON_ZURUECK);

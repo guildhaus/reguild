@@ -1954,10 +1954,10 @@ void ai_TutorialMarkerUpdate(int mode) {
     if (ai_Tutorial->markerObj == -1) {
       m = &ai_Tutorial->run->marks[ai_Tutorial->markerStep];
       ai_Tutorial->markerObj =
-          d2_CreatePicObj((int)m->from[0], (int)m->from[1], 0x1d);
+          d2_CreatePicObj((short)m->from[0], (short)m->from[1], 0x1d);
     }
     m = &ai_Tutorial->run->marks[ai_Tutorial->markerStep];
-    d2_MoveObj((int)m->from[0], (int)m->from[1], ai_Tutorial->markerObj);
+    d2_MoveObj((short)m->from[0], (short)m->from[1], ai_Tutorial->markerObj);
   } else if (mode == 1) {
     if (ai_Tutorial->markerPhase == 2) {
       if ((float)ai_Tutorial->markerAt +
@@ -1972,13 +1972,13 @@ void ai_TutorialMarkerUpdate(int mode) {
       if ((float)ai_Tutorial->markerAt + m->travel > (float)(unsigned)d3_Time) {
         t = (float)(d3_Time - ai_Tutorial->markerAt) / m->travel;
         ai_TutorialBezier(m->from, m->ctrl1, m->ctrl2, m->to, t, pos);
-        d2_MoveObj((int)pos[0], (int)pos[1], ai_Tutorial->markerObj);
+        d2_MoveObj((short)pos[0], (short)pos[1], ai_Tutorial->markerObj);
         return;
       }
       ai_Tutorial->markerPhase = 4;
       ai_Tutorial->markerAt = d3_Time;
       m = &ai_Tutorial->run->marks[ai_Tutorial->markerStep];
-      d2_MoveObj((int)m->to[0], (int)m->to[1], ai_Tutorial->markerObj);
+      d2_MoveObj((short)m->to[0], (short)m->to[1], ai_Tutorial->markerObj);
     }
     if (ai_Tutorial->markerPhase == 4) {
       if ((float)ai_Tutorial->markerAt +
@@ -1988,7 +1988,7 @@ void ai_TutorialMarkerUpdate(int mode) {
       ai_Tutorial->markerPhase = 2;
       ai_Tutorial->markerAt = d3_Time;
       m = &ai_Tutorial->run->marks[ai_Tutorial->markerStep];
-      d2_MoveObj((int)m->from[0], (int)m->from[1], ai_Tutorial->markerObj);
+      d2_MoveObj((short)m->from[0], (short)m->from[1], ai_Tutorial->markerObj);
       return;
     }
   } else if (mode == 2) {

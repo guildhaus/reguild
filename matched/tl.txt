@@ -1633,7 +1633,9 @@
 0x004a1140 hst_ParseText_Real
 0x004a1330 hst_ParseDate
 0x004a16e0 hst_NextEvent
+0x004a17b0 hst_LastYearDialog
 0x004a1a40 hst_NextEventCmd
+0x004a1b30 hst_LastYearCmdDialog
 0x004a1dc0 hst_YearlyHistory
 0x004a1e50 ai_ClearMissions
 0x004a1e70 ai_MissionRandom
@@ -1649,6 +1651,7 @@
 0x004a2100 ai_NewMission
 0x004a21b0 ai_MissionOfferDialog
 0x004a22d0 ai_ChooseMissionType
+0x004a24a0 ai_ChooseMission
 0x004a26e0 ai_ChooseMissionFrom
 0x004a2940 ai_CountMissionEvent
 0x004a29b0 ai_CondMissionMoney3
@@ -3668,6 +3671,7 @@
 0x005694d0 ai_TutorialInitChapter5
 0x00569d80 ai_TutorialInitMainOutro
 0x00569e40 ai_TutorialBezier
+0x00569ed0 ai_TutorialMarkerUpdate
 0x0056a2a0 ai_SetupTutorialPlayer
 0x0056a350 ai_TutorialWindow
 0x0056abc0 ai_AlchemistHire

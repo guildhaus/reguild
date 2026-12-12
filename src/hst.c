@@ -2770,7 +2770,9 @@ void hst_LastYearDialog(void) {
   char text[0x1fb8];
   char name[0x100];
   int view, win;
+#ifndef DCP_TARGET_tl
   int *vis;
+#endif
 
   AI_ZERO(name, 0x100);
   AI_ZERO(text, 0x1fb8);
@@ -2783,8 +2785,12 @@ void hst_LastYearDialog(void) {
   d2_SetForm(view, 2);
   io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
+#ifdef DCP_TARGET_tl /* the TL indexes the window each time (tl:0x4a1895) */
+  d2_WinsTbl[win].visible = 0x18;
+#else
   vis = &d2_WinsTbl[win].visible;
   *vis = 0x18;
+#endif
   d2_SetForm(view, 1);
   io_PrintText((intptr_t)"$C%s", text);
   d2_SetForm(view, 3);
@@ -2801,7 +2807,11 @@ void hst_LastYearDialog(void) {
         d2_SetForm(view, 2);
         io_PrintText(TXT_H_CMD_WEITER);
         d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
+#ifdef DCP_TARGET_tl
+        d2_WinsTbl[win].visible = 0x18;
+#else
         *vis = 0x18;
+#endif
         d2_SetForm(view, 1);
         io_PrintText((intptr_t)"$C%s", text);
         d2_LastWindowPtr->scrollY = 0;
@@ -2852,7 +2862,9 @@ void hst_LastYearCmdDialog(int cmd) {
   char text[0x1fb8];
   char name[0x100];
   int view, win;
+#ifndef DCP_TARGET_tl
   int *vis;
+#endif
 
   AI_ZERO(name, 0x100);
   AI_ZERO(text, 0x1fb8);
@@ -2865,8 +2877,12 @@ void hst_LastYearCmdDialog(int cmd) {
   d2_SetForm(view, 2);
   io_PrintText(TXT_H_CMD_WEITER);
   d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
+#ifdef DCP_TARGET_tl /* the TL indexes the window each time (tl:0x4a1895) */
+  d2_WinsTbl[win].visible = 0x18;
+#else
   vis = &d2_WinsTbl[win].visible;
   *vis = 0x18;
+#endif
   d2_SetForm(view, 1);
   io_PrintText((intptr_t)"$C%s", text);
   d2_SetForm(view, 3);
@@ -2883,7 +2899,11 @@ void hst_LastYearCmdDialog(int cmd) {
         d2_SetForm(view, 2);
         io_PrintText(TXT_H_CMD_WEITER);
         d2_CreateScrollButtons(-1, -1, d2_LastWindow, win, 0x767);
+#ifdef DCP_TARGET_tl
+        d2_WinsTbl[win].visible = 0x18;
+#else
         *vis = 0x18;
+#endif
         d2_SetForm(view, 1);
         io_PrintText((intptr_t)"$C%s", text);
         d2_LastWindowPtr->scrollY = 0;
