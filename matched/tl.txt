@@ -4519,6 +4519,7 @@
 0x005ccb2f ?c_D3DXMatrixRotationQuaternion@@YGPAUD3DXMATRIX@@PAU1@PBUD3DXQUATERNION@@@Z
 0x005ccc11 ?init_D3DXMatrixRotationYawPitchRoll@@YGPAUD3DXMATRIX@@PAU1@MMM@Z
 0x005ccc3f ?init_D3DXMatrixTransformation@@YGPAUD3DXMATRIX@@PAU1@PBUD3DXVECTOR3@@PBUD3DXQUATERNION@@1121@Z
+0x005ccc50 D3DXMatrixTransformation
 0x005ccc56 ?init_D3DXMatrixAffineTransformation@@YGPAUD3DXMATRIX@@PAU1@MPBUD3DXVECTOR3@@PBUD3DXQUATERNION@@1@Z
 0x005ccc7d ?c_D3DXMatrixAffineTransformation@@YGPAUD3DXMATRIX@@PAU1@MPBUD3DXVECTOR3@@PBUD3DXQUATERNION@@1@Z
 0x005ccd63 D3DXMatrixPerspectiveFovLH
@@ -4847,7 +4848,9 @@
 0x005e1357 ?Unlock@CD3DXLockSurface@@QAEJXZ
 0x005e13c0 ??0CD3DXLockVolume@@QAE@XZ
 0x005e13c6 ?Unlock@CD3DXLockVolume@@QAEJXZ
+0x005e13dc ??1CD3DXLockSurface@@QAE@XZ
 0x005e13e1 ?Lock@CD3DXLockSurface@@QAEJPAUD3DX_BLT@@PAUIDirect3DSurface8@@PBUtagPALETTEENTRY@@PBUtagRECT@@KK@Z
+0x005e17f4 ??1CD3DXLockVolume@@QAE@XZ
 0x005e17f9 ?Lock@CD3DXLockVolume@@QAEJPAUD3DX_BLT@@PAUIDirect3DVolume8@@PBUtagPALETTEENTRY@@PBU_D3DBOX@@KK@Z
 0x005e1b54 ??1CD3DXCodec@@UAE@XZ
 0x005e1b6a ?Convert@CD3DXCodec@@IAEPAUD3DXCOLOR@@PAU2@@Z
@@ -4950,9 +4953,12 @@
 0x005e65c6 ??0CD3DXCodec_D3DX_A16L16@@QAE@PAUD3DX_BLT@@@Z
 0x005e65e2 ??0CD3DXCodec_D3DX_R16G16B16@@QAE@PAUD3DX_BLT@@@Z
 0x005e65fe ??0CD3DXCodec_D3DX_A16R16G16B16@@QAE@PAUD3DX_BLT@@@Z
+0x005e661a ??1CD3DXCodec_Q8W8V8U8@@UAE@XZ
+0x005e664f ??1CD3DXCodec_DXT1@@UAE@XZ
 0x005e666c ??_GCD3DXCodec_DXT1@@UAEPAXI@Z
 0x005e6e8d ??_GCD3DXCodecYUV@@UAEPAXI@Z
 0x005e6ea9 ??_GCD3DXCodec_UYVY@@UAEPAXI@Z
+0x005e6ec5 ??1CD3DXCodec_UYVY@@UAE@XZ
 0x005e6ed0 ?sse_D3DXInitFastTable@@YAXPAUD3DXFASTTABLE@@@Z
 0x005e6fe0 ?sse2_D3DXInitFastTable@@YAXPAUD3DXFASTTABLE@@@Z
 0x005e70f0 ?get_feature_flags@@YAIXZ
@@ -4979,6 +4985,7 @@
 0x005e7d45 ?DrawTextAW@CD3DXText@@QAEHPAUHFONT__@@PBXHPAUtagRECT@@KKH@Z
 0x005e8258 ?Create@CD3DXText@@SAJPAUIDirect3DDevice8@@PAPAV1@@Z
 0x005e82cd ?jpeg_CreateDecompress@D3DX@@YAXPAUjpeg_decompress_struct@1@HI@Z
+0x005e838d ?jpeg_destroy_decompress@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005e8392 ?default_decompress_parms@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005e8505 ?jpeg_consume_input@D3DX@@YAHPAUjpeg_decompress_struct@1@@Z
 0x005e859f ?jpeg_finish_decompress@D3DX@@YAEPAUjpeg_decompress_struct@1@@Z
@@ -5311,6 +5318,7 @@
 0x005fac60 a_pow
 0x005fadf8 ?jpeg_get_small@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z
 0x005fae03 ?jpeg_free_small@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z
+0x005fae0e ?jpeg_mem_available@D3DX@@YAJPAUjpeg_common_struct@1@JJJ@Z
 0x005fae13 ?jpeg_open_backing_store@D3DX@@YAXPAUjpeg_common_struct@1@PAUbacking_store_struct@1@J@Z
 0x005fae27 _matherr
 0x005fae2a _fpclear
@@ -5562,6 +5570,7 @@
 0x006085f2 ?__ArrayUnwind@@YGXPAXIHP6EX0@Z@Z
 0x00608650 ??_L@YGXPAXIHP6EX0@Z1@Z
 0x006086d2 ?_JumpToContinuation@@YGXPAXPAUEHRegistrationNode@@@Z
+0x0060870d ?_CallMemberFunction2@@YGXPAX00H@Z
 0x00608714 ?_UnwindNestedFrames@@YGXPAUEHRegistrationNode@@PAUEHExceptionRecord@@@Z
 0x00608763 __CxxFrameHandler
 0x00608799 ?_CallCatchBlock2@@YAPAXPAUEHRegistrationNode@@PBU_s_FuncInfo@@PAXHK@Z

@@ -471,7 +471,7 @@ def main():
                                 vote(votes, d, x, y, shifted=True)
 
     if a.fields:
-        # every DIR32 field of the placed library code (table entries of archive members) votes for its target's
+        # every DIR32 and REL32 field of the placed library code (table entries of archive members) votes for its target's
         # address: the original's field less the field's addend
         for addr, n in table:
             ent = link.by_table.get(n)
@@ -482,7 +482,7 @@ def main():
                 continue
             _objname, o, sec, off, end, _data, _wild = sy
             for roff, typ, si in sec.relocs:
-                if typ != coff.REL_DIR32 or not off <= roff < end:
+                if typ not in (coff.REL_DIR32, coff.REL_REL32) or not off <= roff < end:
                     continue
                 tn = coff.undecorate(o.sym_name(si) or "")
                 if tn in by_name or tn not in link.by_table or tn.startswith(("$", ".")):
@@ -491,6 +491,8 @@ def main():
                     continue   # a literal our link took from a source object: dcp compares it by its bytes
                 add = struct.unpack_from("<i", sec.data, roff)[0]
                 got = struct.unpack("<I", tl.read(addr + roff - off, 4))[0]
+                if typ == coff.REL_REL32:
+                    got += addr + roff - off + 4
                 votes[tn][(got - add) & 0xffffffff] += 1
                 voters[tn].add(n)
 
