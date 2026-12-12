@@ -2712,7 +2712,6 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
-0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2969,6 +2968,7 @@
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
 0x00511120 sv_SetResearchClass
+0x005121e0 sv_RedrawScreen
 0x00512210 sv_AddGroupMember
 0x00512270 sv_RemoveGroupMember
 0x005122c0 sv_UsedGroupSlots
@@ -3072,7 +3072,6 @@
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
 0x0051fef0 main_GetScreenSaver
-0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x0051ffc0 main_PickMode
 0x00520500 main_OpenEngine
@@ -3123,6 +3122,7 @@
 0x0052b320 WinMain
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
+0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052be30 he_ReleaseSlot

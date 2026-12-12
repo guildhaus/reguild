@@ -798,6 +798,8 @@ void sv_ClosePanelWidgets(void) {
 /* 0x5223c0, destroys the screen: the widgets of the table 0x7662e0, the groundplan views 0x6f22c4 / 0x6f22c8 (0x478fc0), the background 0x6f22c0, the button 0x6238a4, the strips 0x623850 / 0x623840, the panel
    widgets (0x522280), 0x529fb0, and sets the flag 0x6237cc */
 
+/* tl:0x510630: the TL form is not written: it frees sv_ViewShape and two more shapes (tl:0x71d790 .. 0x71d798)
+   through shp's TL shape release tl:0x469c50 (unplaced, with shp's other TL shape functions). */
 void sv_DestroyScreen(void) {
   int *q;
 
@@ -6018,6 +6020,8 @@ void sv_SetStatusText(char *s) {
    labels are the n string arguments; every button is as wide as the widest label + 0x20, the ids go to out[]. The
    buttons are spread evenly over the window's width, or, when they do not fit, put side by side 8 apart and centred */
 
+/* tl:0x51c350, draft: the TL keeps wmax in ecx across the width step (ours reloads it from the frame); the code
+   is otherwise the exe's. */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6492,6 +6496,8 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
    when it had one), clears and closes the npages page views, removes the two buttons, restores the w-buffer state
    (the zbuffer of the opening) and plays the closing sound "Zuklappen_s"; frees the record */
 
+/* tl:0x51d820: the TL form is not written: before the copy is deleted it gives each texture handle of the book's
+   surface back the texture it had (where it is a page's view texture: D2VIEW pageTex, tl:0x51d887 .. 0x51d8d6). */
 void sv_CloseBook(SVBOOK *bk) {
   int i, *p;
 
