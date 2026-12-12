@@ -1767,13 +1767,17 @@ typedef struct D3ANIMVERT {
    stock object's points; the normal blended from the main slot's frames; each point repeated (repeat, the copies
    per uv, d3iot_ExpandVerts) with its uv. One loop per count of active slots (3, 2, 1). radius gets the largest
    frame radius of the slots. d3_ScreenToUV's neighbour tl:0x43cf1f calls it too. 
-   Draft: 0xd0 shorter than the image, its frame 0x10 larger; the slot loop walks slot + 4 in the image, the
-   sums' operand order and the registers of the three point loops differ. */
+   The image keeps each weighted scale / base (weight * frame value) in a frame temporary (tl:0x42eed1 `fst [esp
+   + 0x60]` beside the store into S / B) and multiplies the blend weight by the temporary after
+   d3anim_BlendWeights (tl:0x42f02e `fld [w]; fmul [esp + 0x60]`): the twelve scalars. f2 is computed after f1's
+   six products (tl:0x42ef5d loads nextFrame there), and the point loops read m->points[i] per component
+   (tl:0x42f32a reloads m->points each time). Draft at the image's size (raw 6 bytes short; was 0xd0): the frame
+   layout, the slot loop's base (slot + 4 in the image, slot + 0x40 in ours) and the point loops' registers
+   differ. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main, *sl;
   D3ANIMFRAME *f1, *f2;
   D3BGF *m;
-  D3VECTOR *pts;
   D3ANIMVERT *first;
   float *uv;
   unsigned char *pk[3][2];
@@ -1781,6 +1785,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   float w[3][2];
   float S[3][6];
   float B[3][6];
+  float sx1, sy1, sz1, bx1, by1, bz1, sx2, sy2, sz2, bx2, by2, bz2;
   int n, k, j, i;
 
   main = d3anim_GetMainSlot(s);
@@ -1790,34 +1795,46 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   for (j = 0; j < 3; j++) {
     sl = &s->slots[j];
     if (sl->data && sl->weight != 0.0f) {
-      k = sl != main ? n : 0;
+      k = main != sl ? n : 0;
       f1 = &sl->data->frames[sl->frame];
+      sx1 = sl->weight * f1->scale.x;
+      S[k][0] = sx1;
+      sy1 = sl->weight * f1->scale.y;
+      S[k][1] = sy1;
+      sz1 = sl->weight * f1->scale.z;
+      S[k][2] = sz1;
+      bx1 = sl->weight * f1->base.x;
+      B[k][0] = bx1;
+      by1 = sl->weight * f1->base.y;
+      B[k][1] = by1;
+      bz1 = sl->weight * f1->base.z;
+      B[k][2] = bz1;
       f2 = &sl->data->frames[sl->nextFrame];
-      S[k][0] = sl->weight * f1->scale.x;
-      S[k][1] = sl->weight * f1->scale.y;
-      S[k][2] = sl->weight * f1->scale.z;
-      B[k][0] = sl->weight * f1->base.x;
-      B[k][1] = sl->weight * f1->base.y;
-      B[k][2] = sl->weight * f1->base.z;
-      S[k][3] = sl->weight * f2->scale.x;
-      S[k][4] = sl->weight * f2->scale.y;
-      S[k][5] = sl->weight * f2->scale.z;
-      B[k][3] = sl->weight * f2->base.x;
-      B[k][4] = sl->weight * f2->base.y;
-      B[k][5] = sl->weight * f2->base.z;
+      sx2 = sl->weight * f2->scale.x;
+      S[k][3] = sx2;
+      sy2 = sl->weight * f2->scale.y;
+      S[k][4] = sy2;
+      sz2 = sl->weight * f2->scale.z;
+      S[k][5] = sz2;
+      bx2 = sl->weight * f2->base.x;
+      B[k][3] = bx2;
+      by2 = sl->weight * f2->base.y;
+      B[k][4] = by2;
+      bz2 = sl->weight * f2->base.z;
+      B[k][5] = bz2;
       d3anim_BlendWeights(sl, &w[k][1], &w[k][0]);
-      S[k][0] = w[k][0] * S[k][0];
-      S[k][1] = w[k][0] * S[k][1];
-      S[k][2] = w[k][0] * S[k][2];
-      B[k][0] = w[k][0] * B[k][0];
-      B[k][1] = w[k][0] * B[k][1];
-      B[k][2] = w[k][0] * B[k][2];
-      S[k][3] = w[k][1] * S[k][3];
-      S[k][4] = w[k][1] * S[k][4];
-      S[k][5] = w[k][1] * S[k][5];
-      B[k][3] = w[k][1] * B[k][3];
-      B[k][4] = w[k][1] * B[k][4];
-      B[k][5] = w[k][1] * B[k][5];
+      S[k][0] = w[k][0] * sx1;
+      S[k][1] = w[k][0] * sy1;
+      S[k][2] = w[k][0] * sz1;
+      B[k][0] = w[k][0] * bx1;
+      B[k][1] = w[k][0] * by1;
+      B[k][2] = w[k][0] * bz1;
+      S[k][3] = w[k][1] * sx2;
+      S[k][4] = w[k][1] * sy2;
+      S[k][5] = w[k][1] * sz2;
+      B[k][3] = w[k][1] * bx2;
+      B[k][4] = w[k][1] * by2;
+      B[k][5] = w[k][1] * bz2;
       pk[k][0] = f1->packed;
       pk[k][1] = f2->packed;
       nm[k][0] = f1->normals;
@@ -1828,20 +1845,19 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
         n++;
     }
   }
-  pts = m->points;
   switch (n) {
   case 3:
     for (i = 0; i < s->nkeys; i++, repeat++) {
       first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
-             pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + pts[i].x +
+             pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] +
              pk[1][1][i * 3 + 1] * S[1][4] + pk[2][0][i * 3 + 1] * S[2][1] + pk[2][1][i * 3 + 1] * S[2][4] +
-             pts[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4] + B[2][1] + B[2][4];
+             m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4] + B[2][1] + B[2][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
              pk[1][1][i * 3 + 2] * S[1][5] + pk[2][0][i * 3 + 2] * S[2][2] + pk[2][1][i * 3 + 2] * S[2][5] +
-             pts[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
+             m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
@@ -1867,11 +1883,11 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
     for (i = 0; i < s->nkeys; i++, repeat++) {
       first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
-             pk[1][1][i * 3] * S[1][3] + pts[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
+             pk[1][1][i * 3] * S[1][3] + m->points[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] +
-             pk[1][1][i * 3 + 1] * S[1][4] + pts[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
+             pk[1][1][i * 3 + 1] * S[1][4] + m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
-             pk[1][1][i * 3 + 2] * S[1][5] + pts[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
+             pk[1][1][i * 3 + 2] * S[1][5] + m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
@@ -1896,9 +1912,9 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   case 1:
     for (i = 0; i < s->nkeys; i++, repeat++) {
       first = v;
-      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pts[i].x + B[0][0] + B[0][3];
-      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pts[i].y + B[0][1] + B[0][4];
-      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pts[i].z + B[0][2] + B[0][5];
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
