@@ -506,8 +506,13 @@ void d2_InputKey(void) {
       d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
       d2_TxtCursorY_idx = D2CUR->y;
       if (d2_TextCursorSprite == -1)
+#ifdef DCP_TARGET_tl /* tl:0x4672ed: the coordinates sign-extended */
+        d2_TextCursorSprite = d2_CreatePicObj(
+            (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
+#else
         d2_TextCursorSprite = d2_CreatePicObj(
             d2_XCursorText, d2_TxtCursorY_idx - 7, d2_ExtraSymbolsPic + 8);
+#endif
       else
         d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
     }
