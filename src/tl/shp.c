@@ -31,6 +31,8 @@ typedef struct D2VERTEX {
 
 #include "shp.h"
 #include "shp_bank.h"
+#include "d3.h"
+#include "d3_interface.h"
 
 typedef struct D2SHPCOORD { /* where a part of a shape lies in a texture (12 bytes, "shape_u_coords") */
   float u, v;               /* 0x00, the part's top left corner in the texture, 0..1 */
@@ -1279,6 +1281,26 @@ void d2_DrawAnim(int n, D2SURF *surf) {
 void d2_EndFrame(void) {
   d2_QuadZ = 0;
   d2_EndShapes();
+}
+
+/* tl:0x46bdd0, loads a sprite texture (alpha 0x7f, glow as asked). The TL keeps the two sprite functions here, after
+   d2_EndFrame (tl:0x46bdc0), the exe in d3_interface (0x448200 / 0x4481e0); the TL's asks no device or card */
+struct TSTEXTURE *d3if_LoadSprite(char *name, char glow) {
+  D3IFTEXFLAGS f;
+  struct TSTEXTURE *t;
+
+  memset(&f, 0, sizeof f);
+  f.bits.alpha = 0x7f;
+  f.bits.glow = glow;
+  t = tex_Load(name, f.raw, 0, 0);
+  if (t)
+    tex_Reload(t);
+  return t;
+}
+/* tl:0x46be20, releases a sprite texture */
+void d3if_FreeSprite(struct TSTEXTURE *t) {
+  if (t)
+    tex_Release(t);
 }
 
 /* tl:0x46be40, after a device reset (main_WindowProc tl:0x51fc15) */

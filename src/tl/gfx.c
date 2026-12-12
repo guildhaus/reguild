@@ -368,6 +368,82 @@ void d2_EndInputEdit(void) {
   }
 }
 
+/* 0x477ba0, mouse and keys on the focused slider object (the TL has it before d2_InputKey, tl:0x466d40) */
+/* tl:0x466d40, the TL's: no held slider (d2_DragSlider), the value from the pointer whenever it is between the
+   end caps (in float), the arrow keys step the same way for both orientations */
+void d2_SliderInput(void) {
+  D2OBJ *o;
+  struct D2SHP *f0, *f6;
+  void *h;
+  int px, py, v, mn, mx, len, v2, d;
+  unsigned int fl;
+
+  if (d2_PointerObj == -1)
+    return;
+  o = &d2_Objs_ptr[d2_PointerObj];
+  if (o->type != 0x45)
+    return;
+  if (o->u.s.flags & 0x40)
+    return;
+  if (o->buf == 0 || o->buf->loaded == 0) {
+    px = dm_L.x;
+    py = dm_L.y;
+  } else {
+    px = d2_PointerXVal;
+    py = d2_PtrYVal;
+  }
+  if (dm_L.ldown != 0) {
+    h = o->data;
+    f0 = d2_GetFrame(h, 0);
+    d2_GetFrame(h, 1);
+    d2_GetFrame(h, 3);
+    f6 = d2_GetFrame(h, 6);
+    o = &d2_Objs_ptr[d2_PointerObj];
+    fl = o->u.s.flags;
+    mx = o->u.s.max;
+    mn = o->u.s.min;
+    len = o->u.s.len;
+    v2 = o->u.s.value2;
+    d = mx - mn;
+    if ((fl & 0x48) == 0 && px > f6->w + o->x && px < o->w - f6->w + o->x) {
+      if (fl & 2)
+        v = (int)((px - f0->w - o->x) * ((float)d / len) + mn + 0.5f);
+      else if (fl & 1)
+        v = (int)((o->h - f0->h + o->y - py) * ((float)d / len) + mn + 0.5f);
+      if (v < mn)
+        v = mn;
+      else if ((fl & 0x10) && v > v2)
+        v = v2;
+      else if (v > mx)
+        v = mx;
+      o->dirty = 1;
+      d2_Objs_ptr[d2_PointerObj].u.s.value = v;
+    }
+  }
+  if (dm_L.lclick == 0) {
+    if (dm_L.lhold == 0)
+      return;
+    if (d2_Objs_ptr[d2_PointerObj].u.s.max < 100)
+      return;
+  }
+  o = &d2_Objs_ptr[d2_PointerObj];
+  v = o->u.s.value;
+  mx = o->u.s.max;
+  mn = o->u.s.min;
+  if (o->hilo != 0)
+    v--;
+  else if (o->hihi != 0)
+    v++;
+  if (v < mn)
+    v = mn;
+  else if ((fl & 0x10) && v > v2)
+    v = v2;
+  else if (v > mx)
+    v = mx;
+  o->dirty = 1;
+  d2_Objs_ptr[d2_PointerObj].u.s.value = v;
+}
+
 #define FOCUS_SET                                                              \
   d2_Objs_ptr[D2CUR->obj].highlighted = 1;                                         \
   d2_InputDragOffsetY = di_MaxY - y;                                           \
@@ -521,81 +597,6 @@ int d2_DragInput(void) {
     }
   }
   return 0;
-}
-/* 0x477ba0, mouse and keys on the focused slider object */
-/* tl:0x466d40, the TL's: no held slider (d2_DragSlider), the value from the pointer whenever it is between the
-   end caps (in float), the arrow keys step the same way for both orientations */
-void d2_SliderInput(void) {
-  D2OBJ *o;
-  struct D2SHP *f0, *f6;
-  void *h;
-  int px, py, v, mn, mx, len, v2, d;
-  unsigned int fl;
-
-  if (d2_PointerObj == -1)
-    return;
-  o = &d2_Objs_ptr[d2_PointerObj];
-  if (o->type != 0x45)
-    return;
-  if (o->u.s.flags & 0x40)
-    return;
-  if (o->buf == 0 || o->buf->loaded == 0) {
-    px = dm_L.x;
-    py = dm_L.y;
-  } else {
-    px = d2_PointerXVal;
-    py = d2_PtrYVal;
-  }
-  if (dm_L.ldown != 0) {
-    h = o->data;
-    f0 = d2_GetFrame(h, 0);
-    d2_GetFrame(h, 1);
-    d2_GetFrame(h, 3);
-    f6 = d2_GetFrame(h, 6);
-    o = &d2_Objs_ptr[d2_PointerObj];
-    fl = o->u.s.flags;
-    mx = o->u.s.max;
-    mn = o->u.s.min;
-    len = o->u.s.len;
-    v2 = o->u.s.value2;
-    d = mx - mn;
-    if ((fl & 0x48) == 0 && px > f6->w + o->x && px < o->w - f6->w + o->x) {
-      if (fl & 2)
-        v = (int)((px - f0->w - o->x) * ((float)d / len) + mn + 0.5f);
-      else if (fl & 1)
-        v = (int)((o->h - f0->h + o->y - py) * ((float)d / len) + mn + 0.5f);
-      if (v < mn)
-        v = mn;
-      else if ((fl & 0x10) && v > v2)
-        v = v2;
-      else if (v > mx)
-        v = mx;
-      o->dirty = 1;
-      d2_Objs_ptr[d2_PointerObj].u.s.value = v;
-    }
-  }
-  if (dm_L.lclick == 0) {
-    if (dm_L.lhold == 0)
-      return;
-    if (d2_Objs_ptr[d2_PointerObj].u.s.max < 100)
-      return;
-  }
-  o = &d2_Objs_ptr[d2_PointerObj];
-  v = o->u.s.value;
-  mx = o->u.s.max;
-  mn = o->u.s.min;
-  if (o->hilo != 0)
-    v--;
-  else if (o->hihi != 0)
-    v++;
-  if (v < mn)
-    v = mn;
-  else if ((fl & 0x10) && v > v2)
-    v = v2;
-  else if (v > mx)
-    v = mx;
-  o->dirty = 1;
-  d2_Objs_ptr[d2_PointerObj].u.s.value = v;
 }
 /* 0x477ed0, per frame handling of the input fields and sliders */
 

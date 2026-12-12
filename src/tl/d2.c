@@ -4042,23 +4042,6 @@ void d2_ResizeWindow(int w, int h, int win) {
     o->h = wn->h;
   }
 }
-/* 0x472a60, ends every live fade: frees the ones flagged remove-when-done (8), marks the others done (4) */
-
-void d2_FinishFades(void) {
-  int i;
-  D2FADE *p;
-
-  for (i = 0; i < 32; i++) {
-    p = d2_FadingsArray[i];
-    if (p) {
-      if (p->flags & 8) {
-        d2_ReleaseFade(p);
-        d2_FadingsArray[i] = 0;
-      } else
-        p->flags |= 4;
-    }
-  }
-}
 /* 0x472aa0, creates a window inside another one (relative to its scroll position) */
 
 int d2_CreateChildWindow(int x, int y, int pw, int h,
@@ -5782,6 +5765,23 @@ void d2_FreeFades(void) {
       d2_ReleaseFade(d2_FadingsArray[i]);
       d2_FadingsArray[i] = 0;
     }
+}
+/* tl:0x466330 (the exe's 0x472a60, among the window functions), ends every live fade: frees the ones flagged remove-when-done (8), marks the others done (4) */
+
+void d2_FinishFades(void) {
+  int i;
+  D2FADE *p;
+
+  for (i = 0; i < 32; i++) {
+    p = d2_FadingsArray[i];
+    if (p) {
+      if (p->flags & 8) {
+        d2_ReleaseFade(p);
+        d2_FadingsArray[i] = 0;
+      } else
+        p->flags |= 4;
+    }
+  }
 }
 /* tl:0x466370 (TL only), releases the screen surface's Direct3D surface (the back buffer; before a device reset,
    main_WindowProc tl:0x51fc01). The names of the pair are ours */

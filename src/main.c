@@ -2359,6 +2359,65 @@ int main_ChooseFamily(int unused) {
     d2_ReleaseFade(fade);
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x524540, lobby.c's choose-profession window (the exe's 0x58b880): the TL keeps it here, before
+   main_ChoosePlayer, the first user of "Menu\\CHOOSEPROFESSION" */
+int lobby_ChooseProfession(int param) {
+  int ids[22];
+  int win;
+  int obj;
+  int ret;
+  int i;
+  int id;
+
+  ret = 0;
+  ids[0] = 1;
+  ids[1] = 2;
+  ids[2] = 3;
+  ids[3] = 4;
+  ids[4] = 5;
+  ids[5] = 6;
+  ids[6] = 7;
+  ids[7] = 0xb;
+  ids[8] = 0xd;
+  ids[9] = 0xe;
+  ids[10] = 0xf;
+  win = d2_OpenForm(0, 0, "Menu\\CHOOSEPROFESSION");
+  d2_CentreViewWindows(win);
+  d2_SetForm(win, 0);
+  io_PrintText(TXT_M0_PERSOENLICH_BERUF);
+  obj = d2_CreateRadioGroup(0);
+  for (i = 0; i < 0xb; i++) {
+    id = d2_WinOpenPic((i % 3) * 0x60 + 100, ((i / 3) * 5 + 5) * 0x10,
+                       ids[i] + 0x5a1, d2_LastWindow);
+    ids[i + 0xb] = id;
+    d2_Objs_ptr[id].interactive = 1;
+    d2_Objs_ptr[id].style = 3;
+    strcpy(d2_Objs_ptr[id].caption, txt_Ptrs[TXT_BERUFE_KLASSENNAME + ids[i]]);
+    d2_Objs_ptr[id].capfont = 0x56;
+    d2_RadioAdd(obj, id);
+  }
+  d2_ClickId = -1;
+  if (sv_RunFrame(lobby_ChooseProfession, param)) {
+    do {
+      d2_MenuNavigate(obj);
+      if (d2_ClickId != -1) {
+        for (i = 0; i < 0xb; i++) {
+          if (d2_PointerObj == ids[i + 0xb]) {
+            init_PlayerProfileData.job = gm_TitleNumber(ids[i], 1);
+            sv_PopRequest = 1;
+            ret = 1;
+            break;
+          }
+        }
+      }
+    } while (sv_RunFrame(lobby_ChooseProfession, param));
+  }
+  d2_RadioClear(obj);
+  d2_CloseView(win);
+  return ret;
+}
+#else
 /* unlinked, removed by /OPT:REF: the first user of "Menu\CHOOSEPROFESSION" (main's string after the family
    dummies "dummy_GROSSVATER_VAETERLICH", before "Menu\CHOOSEPLAYER"; its first surviving user is
    lobby_ChooseProfession): opens the profession form centred with its heading */
@@ -2372,6 +2431,7 @@ int main_OpenProfessionForm(void) {
   io_PrintText(TXT_M0_PERSOENLICH_BERUF);
   return win;
 }
+#endif
 /* 0x5361d0, the player setup of a network game ("Menu\CHOOSEPLAYER"; mask for the frame loop 0x5309a0, flag = quit on the first escape / enter at stage 0): reads the saved values from game.INI ([Network] Name,
    Familienname, Wappen (+ 0x59a), Geschlecht, Glauben), then six stages (stage): 0 first name edit, 1 family name edit (enter = next), 2 sex (two buttons, byte 0x75e5a8), 3 faith (two buttons, byte 0x75e5a9), 4 the coat
    of arms (eight objects 0x59a .. 0x5a1 in a list; click = next), 5 done (0x75e5a4 = the chosen coat object id, 0x75e5a2 = 0x12); the character record 0x75e5a0 holds the names at +0xa (0x75e5aa) / +0x2a (0x75e5ca).

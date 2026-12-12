@@ -735,6 +735,7 @@ char d3if_MoveObject(D3OBJECT *obj, D3SCENE *from, D3SCENE *to) {
   }
   return 1;
 }
+#ifndef DCP_TARGET_tl /* the TL defines both in shp.c (tl:0x46bdd0 / 0x46be20) */
 /* 0x4481e0, releases a sprite texture */
 
 void d3if_FreeSprite(struct TSTEXTURE *t) {
@@ -750,13 +751,6 @@ struct TSTEXTURE *d3if_LoadSprite(char *name, char glow) {
   memset(&f, 0, sizeof f);
   f.bits.alpha = 0x7f;
   f.bits.glow = glow;
-#ifdef DCP_TARGET_tl
-  /* the TL's (tl:0x46bdd0) asks no device or card */
-  t = tex_Load(name, f.raw, 0, 0);
-  if (t)
-    tex_Reload(t);
-  return t;
-#else
   if (d3d_Device && (d3d_UsedCard.info.alphablend)) {
     t = tex_Load(name, f.raw, 0, 0);
     if (t)
@@ -764,8 +758,8 @@ struct TSTEXTURE *d3if_LoadSprite(char *name, char glow) {
     return t;
   }
   return 0;
-#endif
 }
+#endif
 
 #define D3D_VERTEX_STRUCT D3DFVF_TLVERTEX
 
