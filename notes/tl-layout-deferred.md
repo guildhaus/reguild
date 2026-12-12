@@ -118,7 +118,6 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
 | d2_DrawQuadNow | 0x46b780 | d2_LayoutButtons' TL form (tl:0x461659, in the unplaced code tl:0x45fc20..0x461670) |
-| d2_DrawShapeScaledLit | 0x46bc50 | the TL's d2_DrawObjects (tl:0x45dc3e, in tl:0x45d7c0..0x45e420), d2_CountPointerItems |
 
 With the TL's device reset (d3_ResetDevice tl:0x434120, main_WindowProc's TL form, d3_tools' weather vertex
 buffers, d2's screen surface pair, shp's vertex buffer group, d2_Open / d2_Exit's TL calls) par_FreeBuffers,
@@ -136,3 +135,5 @@ byte again (ICF, their rows stay). With sv_RunFrame's TL form (byte; d2_EndFrame
 d2_FlushDirty is empty) ai_DecideLeisureAction fell again (ICF, its row).
 With d2_DrawObjCaption's TL form (byte) d2_DrawTexNow and d2_SetQuadAlpha are placed (their row removed);
 ai_DecideLeisureAction fell again with d2's TL functions (ICF, its row).
+With the TL's d2_DrawObjects (byte) and d2_DrawPointer d2_DrawShapeScaledLit and d2_DrawMousePointer are placed
+(the row removed).

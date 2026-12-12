@@ -54,6 +54,14 @@ int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
 int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
 int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
 void d2_ReleaseRenderTarget(void); /* tl:0x469240, surface.c */
+typedef struct {
+  DWORD X, Y, Width, Height;
+  float MinZ, MaxZ;
+} D2VIEWPORT8; /* <d3d8.h>'s D3DVIEWPORT8 (d2.c is on the exe's <d3d.h>) */
+typedef struct {
+  LONG x1, y1, x2, y2;
+} D2RECT8;                      /* <d3d8.h>'s D3DRECT */
+extern D2VIEWPORT8 d3d_Viewport; /* tl:0xff7ae0, src/tl/d3_d3d.c */
 #endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
@@ -2223,12 +2231,272 @@ void d2_DrawObjCaption(D2OBJ *o) {
 /* 0x46d3d0, draws all objects in drawing order, each clipped to its windows */
 
 #ifdef DCP_TARGET_tl
-/* tl:0x45d900: the TL's takes a flag (1 from d2_DrawAll and sv_SceneLoadProgress, (mask & 0x40) == 0 from
-   sv_RunFrame); its body is not written, the exe's stands in */
+/* tl:0x45d900, the TL's: full (1 from d2_DrawAll and sv_SceneLoadProgress, (mask & 0x40) == 0 from sv_RunFrame)
+   clears the whole screen, else only the bands above and below the 3D viewport; the objects go into the quad
+   queue (no dirty rectangles, no type 0x11 / 0x44 objects, no frame inset of the window clip), then the pointer at
+   d2_PointerOffX / Y, the queue flushed and the fades drawn */
 void d2_DrawObjects(int full) {
+  D2OBJ *o, *p;
+  D2WIN *win;
+  D2BANK *pic;
+  int i, x, y, x0, x1, y0, y1, yy, mode, font, tx, ty, tw, th;
+  float scale, scale5;
+  D2VIEWPORT8 vp;
+
+  i = 0;
+  d2_PendingCaptionWin = 0;
+  d2_PendingCaptionObj = 0;
+  d2_StepAnims();
+  vp.X = 0;
+  vp.Y = 0;
+  vp.Width = d2_ScreenWidth;
+  vp.Height = d2_ScreenHVar;
+  vp.MinZ = 0.0f;
+  vp.MaxZ = 1.0f;
+  d8_Device->lpVtbl->SetViewport(d8_Device, &vp);
+  if (full)
+    d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
+  else {
+    D2RECT8 rects[2];
+    DWORD n = 0;
+
+
+    if (d3d_Viewport.Y > 0) {
+      rects[0].x1 = 0;
+      rects[0].x2 = d2_ScreenWidth;
+      rects[0].y1 = 0;
+      rects[0].y2 = d3d_Viewport.Y;
+      n = 1;
+    }
+    if (d3d_Viewport.Height < d2_ScreenHVar - d3d_Viewport.Y) {
+      rects[n].x1 = 0;
+      rects[n].x2 = d2_ScreenWidth;
+      rects[n].y1 = d3d_Viewport.Y + d3d_Viewport.Height;
+      rects[n].y2 = d2_ScreenHVar;
+      n++;
+    }
+    if (n)
+      d8_Device->lpVtbl->Clear(d8_Device, n, rects, 1, 0, 1.0f, 0);
+  }
+  if (d2_BackgroundTex) {
+    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+    d2_DrawShape(0, 0, d2_ScreenSurf, d2_BackgroundTex, 0);
+  }
+  for (; d2_DrawOrder[i] && i < 0x2fe; i++) {
+    o = d2_DrawOrder[i];
+    x = o->x;
+    y = o->y;
+    if ((!o->buf || !o->buf->loaded) && o->used && !o->disabled) {
+      x0 = o->clipx0;
+      x1 = o->clipx1;
+      y0 = o->clipy0;
+      y1 = o->clipy1;
+      for (win = o->win; win; win = p->win) {
+        p = &d2_Objs_ptr[win->parent];
+        if (p->clipx0 > x0)
+          x0 = p->clipx0;
+        if (p->clipx1 < x1)
+          x1 = p->clipx1;
+        if (p->clipy0 > y0)
+          y0 = p->clipy0;
+        if (p->clipy1 < y1)
+          y1 = p->clipy1;
+      }
+      if (d2_PendingCaptionObj &&
+          (o->win != d2_PendingCaptionWin || !d2_PendingCaptionObj->win)) {
+        d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+        d2_DrawObjCaption(d2_PendingCaptionObj);
+        d2_PendingCaptionWin = o->win;
+        d2_PendingCaptionObj = 0;
+      }
+      d2_SetClipRect(x0, y0, x1, y1);
+      switch (o->type) {
+      case 1:
+        if (o->icon != -1) {
+          pic = d2_GetPic(o->icon);
+          d2_DrawShape(o->x + o->iconx, o->y + o->icony, d2_ScreenSurf, pic, d2_PicShift);
+        }
+        if (o->style & 2) {
+          if ((&d2_Objs_ptr[d2_PointerObj] == o || o->checked) && !o->clickDisabled) {
+            if (o->style & 1)
+              o->highlighted = 1;
+          } else if (o->style & 1)
+            o->highlighted = 0;
+        }
+        if (o->picScale != 0 && o->picScale != 1 && o->picScale != -1) {
+          scale = d2_ScaleFactors[o->picScale + 2];
+          if (o->highlighted)
+            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, 0, scale, 1);
+          else
+            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, 0, scale, 0);
+        } else {
+          if (!o->darkened)
+            d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
+          if (o->highlighted)
+            d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, 0);
+          else if (o->darkened)
+            d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
+          else if (o->greyed)
+            d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, 0);
+        }
+        break;
+      case 4:
+        d2_DrawAnim(o->input, d2_ScreenSurf);
+        break;
+      case 5:
+      case 8:
+        if (o->icon != -1) {
+          pic = d2_GetPic(o->icon);
+          d2_DrawShape(o->x + o->iconx, o->y + o->icony, d2_ScreenSurf, pic, d2_PicShift);
+        }
+        if (&d2_Objs_ptr[d2_PointerObj] != o && !o->checked) {
+          if (o->style & 1)
+            o->highlighted = 0;
+        } else if (o->style & 1)
+          o->highlighted = 1;
+        if (o->picScale != 0 && o->picScale != 1 && o->picScale != -1) {
+          scale5 = d2_ScaleFactors[o->picScale + 2];
+          if (o->highlighted)
+            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, o->input, scale5, 1);
+          else
+            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, o->input, scale5, 0);
+        } else {
+          if (o->highlighted)
+            d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, o->input);
+          else if (o->greyed && o->fillFraction == 0.0f)
+            d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, o->input);
+          else
+            d2_DrawShape(x, y, d2_ScreenSurf, o->data, o->input);
+          if (o->fillFraction != 0.0f) {
+            pic = o->data;
+            yy = (int)((1.0f - o->fillFraction) * o->h) + y;
+            if (y1 < yy)
+              yy = y1;
+            d2_SetClipRect(x0, y0, x1, yy);
+            d2_DrawShapeMode2(x, y, d2_ScreenSurf, pic, o->input);
+            d2_SetClipRect(x0, y0, x1, y1);
+            if (d2_PointerObj != o->id) {
+              char buf[64];
+
+              sprintf(buf, "%i%%",
+                      (int)((o->fillFraction > 1.0 ? 1.0 : o->fillFraction) * 100.0));
+              d2_SetFont(d2_DefaultFont + 1);
+              d2_DrawTextBox(o->x, o->y + o->h - 15, pic->w, o->h, d2_ScreenSurf, buf, 0x28);
+            }
+          }
+        }
+        if (o->u.text[0]) {
+          int w;
+
+          if (o->font)
+            d2_SetFont(o->font);
+          if (p)
+            d2_SetClipRect(x0, y0, x1, y1);
+          else
+            d2_SetClipRect(0, 0, 800, 600);
+          mode = 0;
+          if (o->highlighted)
+            mode = 2;
+          else if (o->greyed)
+            mode = 1;
+          if (o->centred)
+            mode |= 8;
+          if (o->rightAligned)
+            mode |= 0x10;
+          d2_GetObjPicSize(o->id, &tw, &th);
+          if (o->captionX != -1) {
+            tx = o->x + o->captionX;
+            w = o->w;
+          } else {
+            tx = o->x + tw + 6;
+            w = o->w;
+          }
+          if (o->captionY != -1)
+            ty = o->y + o->captionY;
+          else
+            ty = o->y - 1;
+          d2_DrawTextBox(tx, ty, w, o->h, d2_ScreenSurf, o->u.text, mode);
+        }
+        if (o->caption[0] && &d2_Objs_ptr[d2_PointerObj] == o && !d2_FocusedInput &&
+            !(o->style & 0x40) && !o->clickDisabled) {
+          d2_PendingCaptionObj = o;
+          d2_PendingCaptionWin = o->win;
+        }
+        break;
+      case 0x40:
+        if (o->drawFrames > 0)
+          d2_DrawWindow(o->input, d2_ScreenSurf);
+        break;
+      case 0x41:
+        d2_DrawInput(o->input, d2_ScreenSurf);
+        break;
+      case 0x43:
+        if (o->drawFrames > 0 && !o->hidden) {
+          if (o->style & 2) {
+            if (&d2_Objs_ptr[d2_PointerObj] == o || o->checked) {
+              if (o->style & 1)
+                o->highlighted = 1;
+            } else if (o->style & 1)
+              o->highlighted = 0;
+          }
+          if (o->drawFrames == 2)
+            o->drawFrames = 1;
+          font = d2_CurrentFont;
+          d2_SetFont(o->font);
+          mode = 0;
+          if (o->highlighted)
+            mode = 2;
+          else if (o->greyed)
+            mode = 1;
+          if (o->centred)
+            mode |= 8;
+          if (o->rightAligned)
+            mode |= 0x10;
+          if (o->textShadow)
+            mode |= 4;
+          d2_DrawTextBox(o->x, o->y, o->w, o->h, d2_ScreenSurf, o->text, mode);
+          o->h = d2_TextDrawnH;
+          d2_SetFont(font);
+        }
+        break;
+      case 0x45:
+        if (o->win)
+          d2_SetSurfaceClip(o->clipx0, o->clipy0, o->win->w, o->win->h, d2_ScreenSurf);
+        d2_DrawSlider(o->id, d2_ScreenSurf);
+        d2_SetSurfaceClip(0, 0, d2_ScreenWidth, d2_ScreenHVar, d2_ScreenSurf);
+        break;
+      case 9:
+        d2_DrawButton(o->id, d2_ScreenSurf);
+        break;
+      case 0x47:
+        o->clipy0 = y0;
+        o->clipy1 = y1;
+        d2_DrawRaw(o->id, d2_ScreenSurf);
+        break;
+      }
+    }
+    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+  }
+  if (d2_PendingCaptionObj) {
+    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+    d2_DrawObjCaption(d2_PendingCaptionObj);
+    d2_PendingCaptionWin = 0;
+    d2_PendingCaptionObj = 0;
+  }
+  if (d2_FocusedInput && (d2_FocusedInput->flags & 0x80) &&
+      d2_FocusedInput->value != -1 &&
+      d2_FocusedInput->maxval > d2_FocusedInput->minval && dm_L.lhold)
+    d2_DrawFrame(d2_FocusedInput, d2_ScreenSurf);
+  d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
+  d2_DrawMousePointer(d2_PointerOffX, d2_PointerOffY);
+  d2_FlushQuads(0, 0, 0);
+  d2_DrawFades();
+  d2_FontPic = d2_GetPic(d2_FindPic("_FONT"));
+  d2_FontHeight_val = 0x18;
+  d2_FrameCounter++;
+}
 #else
 void d2_DrawObjects(void) {
-#endif
   D2OBJ *o, *p;
   D2WIN *win;
   D2BANK *pic;
@@ -2309,11 +2577,8 @@ void d2_DrawObjects(void) {
             d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
           if (o->highlighted)
             d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, 0);
-#ifndef DCP_TARGET_tl /* the TL has no half-dark shape (src/tl/shp.c); its d2_DrawObjects (in tl:0x45d7c0..0x45e420)
-                        is not written */
           else if (o->darkened)
             d2_DrawShapeHalfDark(x, y, d2_ScreenSurf, o->data, 0);
-#endif
           else if (o->greyed)
             d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, 0);
         }
@@ -2372,10 +2637,8 @@ void d2_DrawObjects(void) {
             else
               d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, (char)o->input);
           }
-#ifndef DCP_TARGET_tl /* no half-dark shape in the TL (see above) */
           else if (o->darkened)
             d2_DrawShapeHalfDark(x, y, d2_ScreenSurf, o->data, (char)o->input);
-#endif
           else if (o->greyed) {
             if (o->fillFraction == 0.0f)
               d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, (char)o->input);
@@ -2541,6 +2804,7 @@ void d2_DrawObjects(void) {
   d2_FontHeight_val = 0x18;
   d2_FrameCounter++;
 }
+#endif
 /* 0x46e150, draws all objects and shows the frame */
 
 void d2_DrawAll(void) {

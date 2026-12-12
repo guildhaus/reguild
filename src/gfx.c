@@ -105,6 +105,67 @@ int d2_CountPointerItems(void) {
    one is set, moved to x, y) and the item list drawn next to it, amounts under the pictures; locks the surface
    while it draws and unlocks it again unless the caller held it locked; no effect during a cutscene */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x466500, the TL's: no surface lock and no dirty rectangle; the item pictures at half size through
+   d2_DrawShapeScaledLit */
+void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
+  int n, px, py, saved, i;
+  int c0, c1, c2, c3;
+  void *pic;
+  int amt, id;
+  D2FRCT *f;
+  char buf[0x40];
+  char *s, *d;
+
+  if (d2_CutsceneActive == 0) {
+    c0 = d2_ClipLeft;
+    c1 = d2_ClipTop;
+    c2 = d2_ClipRight;
+    c3 = d2_ClipBottom;
+    d2_SetClipRect(0, 0, surf->w, surf->h);
+    if (d2_PointerSprite == -1) {
+      /* draft: tl:0x46655d reads d2_PointerLook as a dword and masks it (and eax, 0xffff), as if this unit saw it
+         as an int; ours loads the short (xor / mov ax); & 0xffff compiles the same */
+      d2_DrawShape(x, y, surf, d2_PointerPic, (unsigned short)d2_PointerLook);
+    } else {
+      d2_Anims[d2_PointerSprite].x = (short)x;
+      d2_Anims[d2_PointerSprite].y = (short)y;
+      d2_DrawAnim(d2_PointerSprite, surf);
+    }
+    saved = d2_CurrentFont;
+    d2_SetFont(d2_DefaultFont + 1);
+    n = 0;
+    for (i = 0; i < 6; i++) {
+      f = &d2_ItemsPointer[i];
+      if (f->id != -1) {
+        px = x + d2_Pics[d2_PointerPicIndex].w + (n % 3) * 0x1a;
+        py = (d2_FontHeight_val + 0x1a) * (n / 3) + y;
+        pic = d2_GetPic(f->id);
+        if (d2_DrawShapeScaledLit(px, py, surf, pic, d2_PicShift, 0.5f, 0)) {
+          amt = f->amount;
+          id = f->id;
+          if (id >= 0xdf && id < 0x3bb) {
+            if (amt != -1) {
+              sprintf(buf, "%i", amt);
+            } else {
+              s = txt_Ptrs[TXT_M_HANDEL_TRANSPORT_OPTIONEN + 6];
+              d = buf;
+              while ((*d++ = *s++) != 0)
+                ;
+            }
+          } else {
+            sprintf(buf, "%i", amt);
+          }
+          d2_DrawTextBox(px - 8, py + 0x18, 0x28, d2_FontHeight_val, surf, buf, 8);
+        }
+        n++;
+      }
+    }
+    d2_SetFont(saved);
+    d2_SetClipRect(c0, c1, c2, c3);
+  }
+}
+#else
 void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
   int n, px, py, saved, hold, i;
   int c0, c1, c2, c3;
@@ -164,6 +225,7 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
       d2_UnlockSurface(surf);
   }
 }
+#endif
 /* 0x476f00, draws the pointer at the mouse position plus x, y */
 
 int d2_DrawMousePointer(int x, int y) {

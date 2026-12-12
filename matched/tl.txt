@@ -1115,6 +1115,7 @@
 0x0045d550 d2_CreatePicObj
 0x0045d790 d2_HidePicture
 0x0045d7c0 d2_DrawObjCaption
+0x0045d900 d2_DrawObjects
 0x0045e420 d2_DrawAll
 0x0045e430 d2_FindWindowAt
 0x0045e4e0 d2_HitTestViews
@@ -1169,6 +1170,7 @@
 0x00466450 d2_SetPointerItem
 0x004664c0 d2_ClearPointerItems
 0x004664e0 d2_CountPointerItems
+0x00466710 d2_DrawMousePointer
 0x00466790 d2_SetPointerSprite
 0x00466bd0 d2_FreeItemListSurfaces
 0x00466c50 d2_DragInputValue
@@ -1220,6 +1222,7 @@
 0x0046bb70 d2_DrawShape
 0x0046bbc0 d2_DrawShapeMode2
 0x0046bc10 d2_DrawShapeScaled
+0x0046bc50 d2_DrawShapeScaledLit
 0x0046bca0 d2_DrawShapeMode3
 0x0046bcf0 d2_DrawShapeMode5
 0x0046bd40 d2_DrawAnim
@@ -6767,6 +6770,8 @@
 0x0071b82c d2_ScreenSurf
 0x0071b830 d2_PicBase
 0x0071b834 d2_LastWindow
+0x0071b83c d2_FrameCounter
+0x0071b844 d2_FontPic
 0x0071b848 d2_HighestObj
 0x0071b854 d2_CurrentView
 0x0071b860 d2_DrawOrder
@@ -6784,10 +6789,13 @@
 0x0071b89c d2_Dirty
 0x0071b8a4 d2_RedrawInfo2
 0x0071b8a8 d2_Shapes
+0x0071b8c0 d2_PendingCaptionWin
+0x0071b8c4 d2_PendingCaptionObj
 0x0071b8c8 d2_BackgroundTex
 0x0071b8cc d2_NoDxtNames
 0x0071b8d0 d2_NoDxtCount
 0x0071b8dc d2_HoverBlocked
+0x0071b8e0 d2_PointerPic
 0x0071b8e4 d2_PointerLook
 0x0071b8e8 d2_CutsceneActive
 0x0071b8f0 d2_FocusedInput
