@@ -1174,6 +1174,7 @@
 0x0046d220 ai_EvaluateProduction
 0x0046db70 ai_EvaluateProductionFlags
 0x0046e660 ai_EvaluateProductionCategory2
+0x0046fc10 ai_CalcAngriff
 0x00471370 ai_CalcMeisterRaeuber
 0x00471b10 ai_CalcMeisterBank
 0x004721a0 ai_StartBuildingWork
@@ -2649,7 +2650,6 @@
 0x004ec510 gm_Season
 0x004ec530 gm_ClockSeason
 0x004ec550 gm_InitBuildingTables
-0x004ec750 gm_LoadTables
 0x004ec9c0 gm_ClearBuildings
 0x004eca00 gm_ClearObjects
 0x004ecad0 gm_FindObjectProto
@@ -2712,6 +2712,7 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
+0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -2961,6 +2962,7 @@
 0x0050f2d0 sv_CheckGoodAmount
 0x0050f330 sv_CheckStock
 0x0050f3e0 sv_MessageBox
+0x0050f690 sv_MessageBoxGreen
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
 0x005102b0 sv_PanelImage
@@ -3069,8 +3071,12 @@
 0x0051fd50 main_BuildVersionString
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
+0x0051fef0 main_GetScreenSaver
+0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
+0x0051ffc0 main_PickMode
 0x00520500 main_OpenEngine
+0x00520890 main_CreateWindow
 0x00520aa0 main_StartCityGame
 0x00520b80 main_PlayerCountDialog
 0x00520c90 main_HostNetworkGame
@@ -3087,7 +3093,9 @@
 0x00523d60 main_ChooseFamily
 0x00524540 lobby_ChooseProfession
 0x00524730 main_ChoosePlayer
+0x00524ec0 main_ChooseHistory
 0x005252c0 ai_CreateCityPoint
+0x005253c0 main_CharacterIntro
 0x005254c0 main_ChooseDifficulty
 0x00525680 main_ChooseOpponents
 0x00525f80 main_NewSinglePlayerGame
@@ -3102,7 +3110,6 @@
 0x00526790 main_RundenBeginn
 0x00526b30 main_EndRound
 0x00527c60 main_ReplaceFigure
-0x00527eb0 main_RoundReport
 0x00528880 main_UpdateFigure
 0x00528a80 main_UpdateFigures
 0x00528b50 main_SettleRound
@@ -4916,6 +4923,8 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
+0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
+0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z
@@ -6830,6 +6839,7 @@
 0x0071d8e8 snd_RoomBank
 0x0071d8ec snd_TransportBank
 0x0071d8f4 main_Movie
+0x0071d904 main_TextureDivider
 0x0071d908 main_StartHouseCheat
 0x0071d910 cm_TutorialActive
 0x0071d918 init_BonusStart
@@ -7165,6 +7175,7 @@
 0x00fb6d5c d2_SurfListItem64
 0x00fb6d60 d2_TitleCopyArr
 0x00fb6e00 d2_ItemsPointer
+0x00fbb160 d2_MainWindow
 0x00fbb200 d2_szGfxDir
 0x00fbb300 d2_Objs_ptr
 0x00fbb304 d2_FontHeight_val

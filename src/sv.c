@@ -315,8 +315,13 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
   D2WIN *win;
 
   t0 = d3_Time;
+#ifdef DCP_TARGET_tl /* tl:0x50f698 stores bar first */
+  bar = -1;
+  ret = 0;
+#else
   ret = 0;
   bar = -1;
+#endif
   if (sv_MessageBoxGreenOpen != 0)
     return 0;
   mask = sv_FrameMask & 0xffffffc7;

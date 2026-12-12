@@ -1161,7 +1161,7 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
       d3_D3DActive = 0;
   }
   if (!dd_SetMode(d3engine_CfgInfo.w, d3engine_CfgInfo.h, d3engine_CfgInfo.bpp, d3engine_CfgInfo.mode, wnd, unk,
-                  d3engine_CfgInfo.triple))
+                  0)) /* the TL's D3INITCFG has no triple (include/d3_engine.h); d3_Init's TL form tl:0x432100 is not written */
     return 0;
   for (i = 0; i < 128; i++)
     d3_aClipPool[i].flags &= 0x7f;
@@ -1199,7 +1199,6 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3io_StockDirectory = 0;
   d3_ShadeInit(0x200, 1);
   d3_FrameCount = 0;
-  d3engine_CfgInfo.maxhicol = 0;
   tex_Init(d3engine_CfgInfo.texcount, 0, d3engine_CfgInfo.texParam, 0x40);
   if (d3_D3DActive) {
     d3_D3DActive = d3d_CreateDevice(

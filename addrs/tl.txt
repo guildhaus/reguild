@@ -707,6 +707,7 @@
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
 0x00431ee0 d3_SetViewport
+0x00432100 d3_Init
 0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
@@ -1192,6 +1193,7 @@
 0x00463020 d2_CreateWinText
 0x00463230 d2_CreateScreenText
 0x004634f0 d2_ReplaceInputText
+0x004635e0 d2_Open
 0x00463d10 d2_RaiseViewWindows
 0x00463d60 d2_OpenForm
 0x00464670 d2_LoadView
@@ -1237,6 +1239,7 @@
 0x004664c0 d2_ClearPointerItems
 0x004664e0 d2_CountPointerItems
 0x00466790 d2_SetPointerSprite
+0x00466af0 d2_CreateItemListSurfaces
 0x00466bd0 d2_FreeItemListSurfaces
 0x00466c50 d2_DragInputValue
 0x00466ce0 d2_EndInputEdit
@@ -1768,6 +1771,7 @@
 0x004a2100 ai_NewMission
 0x004a21b0 ai_MissionOfferDialog
 0x004a22d0 ai_ChooseMissionType
+0x004a24a0 ai_ChooseMission
 0x004a26e0 ai_ChooseMissionFrom
 0x004a2940 ai_CountMissionEvent
 0x004a29b0 ai_CondMissionMoney3
@@ -3250,8 +3254,10 @@
 0x0051fd50 main_BuildVersionString
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
+0x0051fef0 main_GetScreenSaver
 0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
+0x0051ffc0 main_PickMode
 0x00520050 main_OpenScreen
 0x00520500 main_OpenEngine
 0x00520890 main_CreateWindow
@@ -3275,6 +3281,7 @@
 0x00524730 main_ChoosePlayer
 0x00524ec0 main_ChooseHistory
 0x005252c0 ai_CreateCityPoint
+0x005253c0 main_CharacterIntro
 0x005254c0 main_ChooseDifficulty
 0x00525680 main_ChooseOpponents
 0x00525880 main_ChooseCity
@@ -7129,6 +7136,7 @@
 0x0071d8e8 snd_RoomBank
 0x0071d8ec snd_TransportBank
 0x0071d8f4 main_Movie
+0x0071d904 main_TextureDivider
 0x0071d908 main_StartHouseCheat
 0x0071d910 cm_TutorialActive
 0x0071d918 init_BonusStart
@@ -7464,6 +7472,7 @@
 0x00fb6d5c d2_SurfListItem64
 0x00fb6d60 d2_TitleCopyArr
 0x00fb6e00 d2_ItemsPointer
+0x00fbb160 d2_MainWindow
 0x00fbb200 d2_szGfxDir
 0x00fbb300 d2_Objs_ptr
 0x00fbb304 d2_FontHeight_val

@@ -461,6 +461,17 @@ unsigned main_CreateMutex(void **mutex) {
 /* 0x531b80, switches the screen saver (SPI_SETSCREENSAVEACTIVE 0x11) on / off */
 
 void main_SetScreenSaver(unsigned on) { SystemParametersInfoA(0x11, on, 0, 2); }
+#ifdef DCP_TARGET_tl
+/* tl:0x51fef0 (TL only), whether the screen saver is on (SPI_GETSCREENSAVEACTIVE 0x10); main_OpenScreen keeps it in
+   main_ScreenSaverOff and switches it off for the full screen. The name is ours */
+
+int main_GetScreenSaver(void) {
+  int on = 0;
+
+  SystemParametersInfoA(0x10, 0, &on, 0);
+  return on;
+}
+#endif
 /* 0x531ba0, the first init: registers the exit handler (0x4220b0 (0x531750, 0x44ee40, the window, 0x10)), sets 0x4226a0 (48000) / 0x42ea90 (0x80), creates "<path>gamedata\Screenshots" and starts the
    project gfx path (0x431490) */
 
@@ -488,6 +499,52 @@ void main_ShutdownEngine(void) {
 }
 
 int sv_PumpMessages();
+#ifdef DCP_TARGET_tl /* the screen mode that makes a full screen window: the TL's is 0 (main_CreateWindow tl:0x520966, main_OpenScreen tl:0x5201ba) */
+#define MAIN_MODE_FULLSCREEN 0
+#else
+#define MAIN_MODE_FULLSCREEN 3
+#endif
+#ifdef DCP_TARGET_tl
+/* d8_vesa.h's (main.c is on the exe's <d3d.h>) */
+typedef struct MAINMODE { /* <d3d8.h>'s D3DDISPLAYMODE */
+  UINT Width, Height, RefreshRate;
+  int Format;
+} MAINMODE;
+void d8_FreeAdapters(void);                                                       /* tl:0x417fe0 */
+UINT d8_EnumAdapters(UINT w, UINT h, unsigned char windowed);                     /* tl:0x4180c0 */
+char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, MAINMODE *modes), unsigned char windowed,
+                     unsigned char triple);                                       /* tl:0x4186b0 */
+/* tl:0x51ffc0 (TL only), d8_CreateDevice's mode choice: of the n display modes, the first of the screen size
+   (ai_ScreenModeW x ai_ScreenModeH) in the first of the 16 bit formats R5G6B5, X1R5G5B5, A1R5G5B5, A4R4G4B4 that
+   has one, else the first of the size in any format (-1: none). The name is ours */
+
+int main_PickMode(int n, MAINMODE *modes) {
+  int fmts[5];
+  int *f;
+  int first, i;
+  MAINMODE *m;
+
+  first = -1;
+  fmts[0] = 0x17;
+  fmts[1] = 0x18;
+  fmts[2] = 0x19;
+  fmts[3] = 0x1a;
+  fmts[4] = 0;
+  f = fmts;
+  do {
+    for (i = 0, m = modes; i < n; i++, m++) {
+      if (m->Width == (UINT)ai_ScreenModeW && m->Height == (UINT)ai_ScreenModeH) {
+        if (first == -1)
+          first = i;
+        if (*f == m->Format)
+          return i;
+      }
+    }
+    f++;
+  } while (*f != 0);
+  return first;
+}
+#endif
 
 /* 0x531c50, opens the 3D / 2D screen for the display mode m (3 and 4 = full screen windows, topmost): picks a supported resolution (0 = 800x600, 1 = 1024x768, 2 = 1152x864: the chosen one is
    kept when its mode exists, else the first of the others that does), sizes and centres the window on the work area, fills the video record (the DXT1 texture format 0x31545844, the screen size,
@@ -495,6 +552,134 @@ int sv_PumpMessages();
    "groups/", "scripts/", "forms\\") and opens the 2D layer with "gilde_add_on_<language>.gfx"; returns 1 on success.
    @original w and h are only set when AdjustWindowRectEx succeeds; on its failure the original reads them unset (VC6 packed both into
    ex's stack slot, so the code loads the window exstyle twice there) */
+#ifdef DCP_TARGET_tl
+int main_GetScreenSaver(void);
+/* tl:0x520050, the TL's: no resolution check (dd_CheckModes); the window is topmost for the full screen (m 0), the
+   video record is the TL's (no triple, no hi-colour tables; the windowed flag where the exe's has d3d); the device is
+   made by d8_EnumAdapters / d8_CreateDevice (the mode main_PickMode chooses; "D3D8.1 failed!" ends the program), and
+   for the full screen the screen saver is switched off.
+   Draft: scheduling of the second fill: the image stores cfg.w / cfg.d3d / texShift and the views before the pushes
+   of d8_EnumAdapters' arguments and the rest after them (ours in another order) */
+int main_OpenScreen(int m) {
+  char path[260];
+  RECT work;
+  D3INITCFG cfg;
+  RECT rc;
+  int w, h, x, y, ex, style;
+
+  cfg.w = 0;
+  cfg.h = 0;
+  cfg.bpp = 0x10;
+  cfg.mode = 1;
+  cfg.d3d = 1;
+  cfg.maxpolys = 0x4000;
+  cfg.texcount = 0x1000;
+  cfg.texParam = 8;
+  cfg.zbpp = 0x18;
+  cfg.texbpp = 0;
+  cfg.flFlag = 0;
+  cfg.flShift = 0;
+  cfg.flArg = 0;
+  cfg.texShift = 0;
+  cfg.shadowSize = 0x20;
+  cfg.viewW = 0.0f;
+  cfg.viewH = 0.0f;
+  cfg.viewX = 0.0f;
+  cfg.viewY = 0.0f;
+  cfg.zn = 4.0f;
+  cfg.zf = 12000.0f;
+  cfg.scale = 640.0f;
+  w = 0;
+  h = 0;
+  ai_LoadOptions();
+  sv_ViewRectLeft = 0;
+  sv_ViewRectTop = 0;
+  sv_ViewRectRight = ai_ScreenModeW - 0x6a;
+  sv_ViewRectBottom = ai_ScreenModeH;
+  SystemParametersInfoA(SPI_GETWORKAREA, 0, &work, 0);
+  x = work.right - work.left;
+  y = work.bottom - work.top;
+  rc.left = 0;
+  rc.top = 0;
+  rc.right = ai_ScreenModeW;
+  rc.bottom = ai_ScreenModeH;
+  ex = GetWindowLongA(main_Window, GWL_EXSTYLE);
+  style = GetWindowLongA(main_Window, GWL_STYLE);
+  if (AdjustWindowRectEx(&rc, style, 0, ex)) {
+    w = rc.right - rc.left;
+    h = rc.bottom - rc.top;
+  }
+  if (m != MAIN_MODE_FULLSCREEN)
+    SetWindowPos(main_Window, 0, abs(x - w) / 2, abs(y - h) / 2, w, h, 0);
+  else
+    SetWindowPos(main_Window, HWND_TOPMOST, abs(x - w) / 2, abs(y - h) / 2, w, h, 0);
+  sv_PumpMessages();
+  cfg.w = ai_ScreenModeW;
+  cfg.h = ai_ScreenModeH;
+  cfg.viewW = (float)ai_ScreenModeW;
+  cfg.viewH = (float)ai_ScreenModeH;
+  cfg.shadowSize = 0x20;
+  cfg.zbpp = 0x20;
+  cfg.texShift = main_TextureDivider;
+  cfg.bpp = 0x10;
+  cfg.mode = 0;
+  cfg.d3d = m == 1;
+  cfg.viewX = 0.0f;
+  cfg.viewY = 0.0f;
+  cfg.flFlag = 1;
+  cfg.flShift = 0;
+  cfg.flArg = 0;
+  cfg.texParam = 8;
+  cfg.texbpp = 0x31545844;
+  cfg.maxpolys = 64000;
+  cfg.texcount = 0x1000;
+  cfg.zn = 4.0f;
+  cfg.zf = 12000.0f;
+  d3io_Lod.all = 2;
+  cfg.scale = (float)(512.0 / (640.0 / (double)cfg.w));
+  d8_EnumAdapters(ai_ScreenModeW, ai_ScreenModeH, m == 1);
+  if (d8_CreateDevice(main_Window, main_PickMode, m == 1, 1) == 0) {
+    err_Message("D3D8.1 failed!");
+    d8_FreeAdapters();
+    mem_Exit();
+    err_Exit();
+    return 0;
+  }
+  d8_FreeAdapters();
+  if (d3_Init(&cfg, main_Window, (int)main_pInstance) == 0)
+    return 0;
+  d3if_CreateCameras();
+  while (ShowCursor(0) > 0)
+    ;
+  if (m == MAIN_MODE_FULLSCREEN) {
+    if (main_PlatformNT_dx7 == 0) {
+      main_ScreenSaverOff = main_GetScreenSaver();
+      if (main_ScreenSaverOff != 0)
+        main_SetScreenSaver(0);
+    }
+    di_Init(main_Window, main_pInstance, 1);
+    kb_SetBase(0x50);
+  } else
+    di_Init(main_Window, main_pInstance, 6);
+  ai_ApplyOptions();
+  tex_SetPalette("textures/");
+  strcpy(d3_AnimDir, "animations/");
+  d3io_SetStockDir("objects/");
+  strcpy(ai_aDataPathname, "groups/");
+  strcpy(evt_Path, "scripts/");
+  sprintf(d2_FormsDir, "forms\\");
+  ai_ApplyGfxOptions();
+  sprintf(path, "gilde_add_on_%s.gfx", txt_Language);
+  if (d2_Open((int)main_Window, ai_ScreenModeW, ai_ScreenModeH, main_GamePath, path) == 0)
+    return 0;
+  d2_MainWindow = (int)main_Window;
+  di_MaxX = d2_ScreenWidth - 8;
+  di_MaxY = d2_ScreenHVar;
+  d2_CreateItemListSurfaces();
+  sv_PumpMessages();
+  return 1;
+}
+#else
 int main_OpenScreen(int m) {
   char path[260];
   RECT work;
@@ -627,6 +812,7 @@ int main_OpenScreen(int m) {
   }
   return 0;
 }
+#endif
 
 #define SB_MEMORY                                                              \
   10000000 /* sb_Init's buffer size in bytes (a constant of the original) */
@@ -754,7 +940,7 @@ int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
   SystemParametersInfoA(SPI_GETWORKAREA, 0, &work, 0);
   w = work.right - work.left;
   h = work.bottom - work.top;
-  if (mode == 3) {
+  if (mode == MAIN_MODE_FULLSCREEN) {
     style = WS_POPUP | WS_VISIBLE | 0x12000000;
     exs = WS_EX_TOPMOST;
     work.top = 0;
@@ -772,7 +958,7 @@ int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
   ShowWindow(main_Window, SW_SHOW);
   UpdateWindow(main_Window);
   SetFocus(main_Window);
-  if (mode != 3) {
+  if (mode != MAIN_MODE_FULLSCREEN) {
     GetClientRect(main_Window, &rc);
     nw = ai_ScreenModeW - rc.right + w;
     nh = ai_ScreenModeH - rc.bottom + h;

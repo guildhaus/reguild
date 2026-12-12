@@ -309,11 +309,16 @@ typedef struct
   unsigned int w, h; /* screen size */
   int bpp;           /* 0x08 */
   int mode;          /* 0x0c, dd mode, 0: none */
-  int d3d;           /* 0x10, use Direct3D */
+  int d3d;           /* 0x10, use Direct3D (tl: the windowed flag, main_OpenScreen tl:0x520251) */
+#ifndef DCP_TARGET_tl /* tl: 0x58 bytes, no triple and no maxhicol (main_OpenScreen tl:0x520050 fills w .. scale at
+                         esp + 0x28 .. 0x7c) */
   int triple; /* 0x14, dd_SetMode's last argument (d3_Init reads its low byte) */
+#endif
   int maxpolys; /* 0x18, sort buffer entries (the draw functions clip to it) */
   int texcount; /* 0x1c */
+#ifndef DCP_TARGET_tl
   int maxhicol; /* 0x20 */
+#endif
   int texParam; /* 0x24, tex_Init's 3rd argument */
   int zbpp;     /* 0x28 */
   int texbpp;   /* 0x2c */
