@@ -3105,10 +3105,15 @@ void d2_RemoveObj(int obj) {
       o->win->sizedObjCount = 0;
     break;
   case 0x47:
+#ifdef DCP_TARGET_tl /* tl:0x45ea06: the raw object's texture surface (d2_OpenRaw) */
+    if (o->u.raw)
+      d2_FreeSurface((D2SURF *)o->u.raw);
+#else
     if (o->u.raw) {
       mem_Free(o->u.raw);
       o->u.raw = 0;
     }
+#endif
     break;
   }
   if (o->type < 0x40)
@@ -3124,6 +3129,10 @@ void d2_RemoveObj(int obj) {
       memmove(&w->objs[i], &w->objs[i + 1], (n - i) * 4);
     w->nobjs--;
   }
+#ifdef DCP_TARGET_tl /* no dirty rectangles in the TL */
+  if (o->buf && o->buf->loaded)
+    d2_AddShape(o->x, o->y, o->w, o->h, o->buf);
+#else
   if (o->buf) {
     if (o->buf->loaded)
       d2_AddShape(o->x, o->y, o->w, o->h, o->buf);
@@ -3131,6 +3140,7 @@ void d2_RemoveObj(int obj) {
       d2_AddDirty(o->x, o->y, o->w, o->h);
   } else
     d2_AddDirty(o->x, o->y, o->w, o->h);
+#endif
   for (i = 0; i < 0x2ff; i++) {
     if (d2_DrawOrder[i] == o) {
       if (i == 0x2ff)
