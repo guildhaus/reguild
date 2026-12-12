@@ -731,6 +731,7 @@
 0x00432eb0 d3_AddObjectDrawData
 0x00432fb0 d3_Unlink
 0x00433050 d3_CloneObject
+0x00433300 d3_SetObjectAlpha
 0x00433450 d3_SetAlphaCB
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone

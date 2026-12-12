@@ -1348,11 +1348,10 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
 
 void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
   /* tl:0x433300: the TL swaps the surf's texture set (texHandles, mesh->ntex of them, the second half keeping
-     the same) instead of each triangle's texture, and sets no vertex colours. Open: register choice in the loops
-     (the image keeps the texture in eax and the mesh in edx / ecx); tried a chained store in both orders and a
-     temporary. The d3 polish pass: all 49 pairs of the two loops' store forms (t, chained either way, t assigned
-     in a store, the second store from the first), unsigned i, s assigned in the test or a statement: = control;
-     the image's first loop takes eax for the handle (obj dead there), ours ecx (eax still held) */
+     the same) instead of each triangle's texture, and sets no vertex colours. The handle goes through t before
+     the call: t is an allocation candidate that prefers eax (the call's result is copied into it), so the
+     handle's load takes eax; written as the argument it was an expression temporary the rover put in ecx
+     (c2scr.py). */
   D3SURF *s = info;
   int i;
   TSTEXTURE *t;
@@ -1365,7 +1364,8 @@ void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
       s->flags.f.b[0] = 0xff;
       for (i = 0; i < s->mesh->ntex; i++)
       {
-        t = tex_ReleaseAlias(s->texHandles[i], 1);
+        t = s->texHandles[i];
+        t = tex_ReleaseAlias(t, 1);
         s->texHandles[s->mesh->ntex + i] = t;
         s->texHandles[i] = t;
       }
@@ -1375,7 +1375,8 @@ void d3_SetObjectAlpha(D3OBJECT *obj, D3SURF *info, D3TEXFLAGS f) {
       obj->objectFlags |= D3OF_ALPHAALIAS;
       for (i = 0; i < s->mesh->ntex; i++)
       {
-        t = tex_AliasForFlags(s->texHandles[i], f, 1);
+        t = s->texHandles[i];
+        t = tex_AliasForFlags(t, f, 1);
         s->texHandles[s->mesh->ntex + i] = t;
         s->texHandles[i] = t;
       }

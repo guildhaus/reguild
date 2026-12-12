@@ -5148,6 +5148,11 @@ eax,[eax]`, SOLVED (byte, the three items above; journal sv_UpdateBand); the his
   `v = info` there (FUN_1073e1a3: the copy stays only when info's value is not available at the load).
 
 ### The eax / ecx / edx rotation out of step
+- **An argument loaded into the rover's register where the original has eax, the call's result stored into a local**
+  (d3_SetObjectAlpha, TL, 20 -> byte): `t = f(s->h[i], 1);` makes the handle an expression temporary, which the
+  rover gives ecx (eax was its pick one step before, `c2scr.py`: `t164 -> eax`, `t160 -> ecx`). Through the
+  local, `t = s->h[i]; t = f(t, 1);`, the handle is t's first value: t is an allocation candidate that prefers
+  eax (the result's copy), so the load lands in eax and `push eax` follows; the code is otherwise the same.
 
 - **A send site's `lea` one rover step off after an arm that sends by itself** (amt_ApplyForOffice: the f1 site's
   `lea eax` where the original has `lea edx`, the plain path's picks c / netId / idx out of step): the arm did not
