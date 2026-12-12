@@ -346,3 +346,43 @@ and A, B, C and I keep both targets' bytes (judged by the build) but change whic
 a target compiles. Doing them first means the fitting is done once on the final file layout. Each step is judged by
 `dcp build` and `dcp check` of all three targets, as the prototypes here were. None of it is needed for the bytes;
 it is worth it for readability and for being closer to the original's form.
+
+## 5. Done (2026-12-12, after this evaluation)
+
+Steps C, A, I and B were carried out, in that order, each judged by `dcp build` (exit 0, exe / server equal, every
+check ok) and, for A and I, by the TL image itself: the built GildeGold_TL.exe stayed the same file (sha256) after
+every step, so no TL draft changed either. Counts after: 287 switch blocks (and the 3 `#if defined(..)` forms) in
+58 files, 181 in 37 src/*.c files, 104 in 21 headers, about 4400 lines inside them (before: 555 + 3, 10846 lines).
+tl stays 8386/8486; exe gained one byte item (sv_FrameCb, below).
+
+- **C**: the 27 dead blocks (94 lines with the always-true one in src/tl/d3_fl.c) removed.
+- **A**: 19 blocks of the game units fold into one text, 105 lines. The sweep tried, for every plain
+  `#ifdef / #else` block of the shared game units (the six units B copies were left out; ch / cm and most of
+  cmscene were also tried with their else-less blocks, none folded), the TL's text for both, then the exe's. The
+  guard alone is not enough for an exe-text fold: it changes the TL's text, and a fold into a TL draft is invisible
+  to `dcp check tl` (seen in d2.c: `int d2_OpenForm(short x, ..)` "folded" into the TL's draft). Hence the TL image
+  sha256 test. 34 folds passed it; 15 were not kept because they only moved a declaration's type into the other
+  target (the local d2 prototypes `d2_CreateWinText` / `d2_CreateChildWindow` / `d2_WinOpenPic` and `extern int
+  d2_ScreenWidth / d2_ScreenHVar` in contacts2, menu, options, pokerwin, shot; he_OpenEventSlot's parameters): such
+  differences belong to the headers, and the exe would declare a type it does not have. Kept: d2_WinOpenPic /
+  d2_MoveObj calls without the exe's casts or temporaries (lcamt 3, lcdom 2, townwin, sv), main_ChooseCity's
+  viewport from the globals, MENU_SHORT as the cast for both (the identity on the exe's shorts), ai_LeaveGameScreen's
+  `int w, h`, hst's four direct `d2_WinsTbl[win].visible` stores, and three statement orders the exe compiles alike
+  (sv_MessageBoxGreen, ai_PokerWindow2, and ob_HandleBepflanzung's `x = 0; z = 0;`: point 6's ordering block is the
+  TL's order in both, the exe's bytes do not depend on it), and sv_UnreadBss6[2] + sv_FrameCb in the exe's .bss too
+  (0x6f234c, now in addrs/exe.txt and byte). Locals left unused went (hst's vis, main_ChooseCity's w / ht);
+  ai_FamilyTreeWindow's `short t` stays (ai_CharInfoPanel's declaration set falls without it).
+- **I**: `#define d3_RelightObject(obj)` / `d3_RelightObjects(obj)` (empty) under the switch at the end of
+  include/d3_light.h replace 23 blocks (ch 11, ecmd 3, cm 2, lcdom 2, d3_interface, he_b, lc, main, rd).
+  Not done: d3_InflateObject (the TL's src/tl/d3_engine.c defines it: a function-like macro breaks the definition;
+  ch_InflateModel and cm.c keep their blocks), d2_AddDirty (src/tl/d2.c defines and calls it; sv.c's 11 and
+  cmscene's 1 dirty-rectangle blocks stay), d3fl_SetDetail (cmscene's block also differs in statement order).
+- **B**: src/tl/d2.c, gfx.c, d3_tools.c, d3_io_t.c, d3_sm.c, d3_mat.c (198 blocks resolved; the TL branches'
+  directive comments kept as plain comments in the copies), six CMake swaps, reason in notes/build-reasons.md
+  (Target tl, units). The notes at the functions stay in both files (the exe files still describe the TL's forms
+  at their functions, with tl: addresses).
+- **D**: not done, and the prototype in section 3 D was wrong: after the DirectX 6.1 `<d3d.h>`, `<d3d8.h>`
+  compiles to nothing (its body is under `DIRECT3D_VERSION >= 0x0800`, and `<d3d.h>` set the version first), so
+  "builds, nothing fell" measured an empty include. With the version forced, d3d8types.h redefines _D3DVECTOR,
+  _D3DMATRIX and the render state enums (C2011). d8_com.h stays for sv.c, d3_interface.c and the two copies; a copy
+  could drop `<d3d.h>` for d8_vesa.h, but that changes its whole declaration set (left to the fitting).

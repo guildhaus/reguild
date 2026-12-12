@@ -1,5 +1,7 @@
 /* d8_com.h -- the TL's (GildeGold_TL.exe) Direct3D 8 calls for units that cannot include <d3d8.h> beside the exe's
-   <d3d.h> (dd_vesa.h, ts_texture.h): d2.c, d3_interface.c, d3_tools.c, sv.c. The vtable slots are <d3d8.h>'s (IUnknown::Release 8,
+   <d3d.h> (dd_vesa.h, ts_texture.h): src/tl/d2.c, src/tl/d3_tools.c, d3_interface.c, sv.c. Tested: after the
+   DirectX 6.1 <d3d.h> a <d3d8.h> is empty (its DIRECT3D_VERSION 0x0800 test fails on <d3d.h>'s), and with the
+   version forced its d3d8types.h redefines _D3DVECTOR, _D3DMATRIX, the render state enums (C2011). The vtable slots are <d3d8.h>'s (IUnknown::Release 8,
    IDirect3DDevice8::GetBackBuffer 0x40, CreateVertexBuffer 0x5c, Clear 0x90, SetViewport 0xa0, SetTexture 0xf4,
    DrawPrimitive 0x118, SetVertexShader 0x130, SetStreamSource 0x14c; IDirect3DResource8 / IDirect3DVertexBuffer8's
    PreLoad 0x24, Lock 0x2c, Unlock 0x30); the calls compile as through <d3d8.h>.
