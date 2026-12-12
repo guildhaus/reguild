@@ -440,6 +440,20 @@ char d3if_InitScene(D3SCENE *s) {
   return 0;
 }
 
+#ifdef DCP_TARGET_tl
+void d3if_PrecacheCB(D3OBJECT *obj);
+
+/* tl:0x43b680, the TL's d3if_Prerender: clears the slots' precached bit (0x40) and precaches; no scene, no map
+   prerender. The TL has it before d3if_PrecacheCB (tl:0x43b6c0), the exe after (0x447800 / 0x447860) */
+void d3if_Prerender(char map) {
+  unsigned int i;
+
+  for (i = 0; i < d3_TexCount; i++)
+    tst_Textures[i].bits &= 0xbf;
+  d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3if_PrecacheCB);
+}
+#endif
+
 /* 0x447800, d3_ForEachObject2 callback: precaches the textures of the object's mesh */
 void d3if_PrecacheCB(D3OBJECT *obj) {
   D3SURF *info;
@@ -466,17 +480,12 @@ void d3if_PrecacheCB(D3OBJECT *obj) {
 #endif
   }
 }
+#ifndef DCP_TARGET_tl
 /* 0x447860, precaches the textures of all objects (inside Begin/EndScene) and prerenders the map */
 
 void d3if_Prerender(char map) {
   unsigned int i;
 
-#ifdef DCP_TARGET_tl
-  /* tl:0x43b680, the TL's: clears the slots' precached bit (0x40) and precaches; no scene, no map prerender */
-  for (i = 0; i < d3_TexCount; i++)
-    tst_Textures[i].bits &= 0xbf;
-  d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3if_PrecacheCB);
-#else
   for (i = 0; i < d3_TexCount; i++)
     tst_Textures[i].bits &= 0x7f;
   d3d_Device->lpVtbl->BeginScene(d3d_Device);
@@ -484,8 +493,8 @@ void d3if_Prerender(char map) {
   if (d3_Terrain && map)
     d3fl_Prerender(d3_Terrain);
   d3d_Device->lpVtbl->EndScene(d3d_Device);
-#endif
 }
+#endif
 /* 0x4478e0, makes scene `index` the current one: saves the engine's global state into the old scene and
    loads the new scene's; with `keep` the objects, sky and map of the old state stay as they are */
 

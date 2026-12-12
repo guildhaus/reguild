@@ -25,8 +25,17 @@ const char agi_SepQuote[4] = "\""; /* 0x5ebb5c */
 /* The keyword tables of the AGI text reader: {keyword, line handler or sub table, entries of the sub table}, each
    opened by "*INIT*" and closed by "*DONE*" (the handlers run when the reader enters / leaves the block). The
    reader that walked them is not in the image (/OPT:REF removed it; .data keeps the tables, and they keep the
-   handlers): no code refers to them. The materials' "*DONE*" handler is 0x44f000 (bgi_NextMat, the one body the
-   linker kept for the identical "next material" handlers of both readers). The names are ours. */
+   handlers): no code refers to them. The materials' "*DONE*" handler is agi_NextMat, this unit's "next material"
+   handler: identical to d3_io_b.c's bgi_NextMat, so /OPT:ICF keeps one body for both, in the exe bgi_NextMat's
+   (0x44f000, the table points there), in the TL this unit's (tl:0x442d10, right after agi_CheckBitmap; the TL's
+   table points there). The names are ours. */
+#ifdef DCP_TARGET_tl
+void agi_NextMat(void *unused, AGICTX *c);
+#define AGI_NEXTMAT agi_NextMat
+#else
+#define AGI_NEXTMAT bgi_NextMat
+#endif
+
 typedef struct AGIENT { /* 12 bytes */
   char *key;            /* the keyword */
   void *fn; /* handler (unused, ctx), or the sub table when n != 0 */
@@ -35,7 +44,7 @@ typedef struct AGIENT { /* 12 bytes */
 
 /* clang-format off */
 AGIENT agi_TabMat[16] = {  /* 0x5fc2c8, the keywords of one material */
-    {"*INIT*", 0, 0}, {"*DONE*", bgi_NextMat, 0}, {"BASE_MAP", agi_Bitmap0, 0}, {"BUMP_MAP", agi_Bitmap1, 0},
+    {"*INIT*", 0, 0}, {"*DONE*", AGI_NEXTMAT, 0}, {"BASE_MAP", agi_Bitmap0, 0}, {"BUMP_MAP", agi_Bitmap1, 0},
     {"ENVIRONMENT_MAP", agi_Bitmap2, 0}, {"ALPHA_TYPE", agi_Blend, 0}, {"ALPHA_VALUE", agi_MatB1, 0},
     {"COLORKEYING", agi_MatB2, 0}, {"NO_MIPMAP", agi_MatB4, 0}, {"SCROLL_X", agi_MatB8, 0}, {"SCROLL_Y", agi_MatB8, 0},
     {"U_TILE", agi_MatF0, 0}, {"V_TILE", agi_MatF1, 0}, {"U_OFFSET", agi_MatF2, 0}, {"V_OFFSET", agi_MatF3, 0},
@@ -104,6 +113,15 @@ int agi_CheckBitmap(char *name, char report) {
   }
   return 1;
 }
+#ifdef DCP_TARGET_tl
+/* the materials' "*DONE*" handler: the next material. The TL image has it at tl:0x442d10 between agi_CheckBitmap
+   and agi_Bitmap0 (`mov eax, [esp + 8]; inc dword [eax + 8]; ret`, AGICTX.cur), the /OPT:ICF survivor that
+   agi_TabMat (tl:0x625af0 + 0x10) and d3_io_b's table reach; the name is ours. The exe's image cannot show it (its
+   table reaches bgi_NextMat, 0x44f000, where a folded copy would also land); in the exe's link it would be one more
+   COMDAT of the fitted /OPT:ICF key sequence (it moves the exe's survivors), so the exe's table keeps bgi_NextMat. */
+
+void agi_NextMat(void *unused, AGICTX *c) { c->cur++; }
+#endif
 /* 0x44e6f0, text-format line handler: stores the quoted first bitmap name of the current material
    (file extension stripped) and checks that bitmap */
 
