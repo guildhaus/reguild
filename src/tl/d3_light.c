@@ -36,6 +36,8 @@ D3VECTOR4 d3l_AttenScale = {0.0f, 0.0f, 1.0f, 0.0f}; /* tl:0x6264c4, the same pe
 float d3l_DirScale = 3.9215688e-06f;                  /* tl:0x6264d4, a directional light's power to diffuse */
 float d3l_PointScale = 0.039215688f;                  /* tl:0x6264d8, a point light's */
 char d3l_Enabled = 1;                                 /* tl:0x6264dc, d3_LightSetup sets lights */
+D3VECTOR4 d3_SunColor = {0};             /* tl:0x6619e4, the sun colour, added to the ambient colour (d3if_Reset clears
+                                            it, tl:0x43b335); 16 bytes up to d3_Busy, a D3VECTOR4 as d3_AmbientColor */
 int d3_Busy = 0;                         /* tl:0x6619f4, nesting guard of d3_Render / d3_Animate */
 unsigned int d3_LightKeyBudgetVisible = 0; /* tl:0x6619f8, set by init_LeaveTownScene, no reader in the image */
 unsigned int d3_LightKeyBudgetCulled = 0;  /* tl:0x6619fc */

@@ -750,6 +750,7 @@
 0x00434560 d3e_LoadEvents
 0x00434600 d3e_LoadSceneEvents
 0x004346a0 d3fl_FreeTiles
+0x00434740 d3fl_Inflate
 0x00434980 d3fl_SetMips
 0x00434990 d3fl_Init
 0x004349b0 d3fl_FreeMap
@@ -777,6 +778,7 @@
 0x0043b100 d3if_ShowCB
 0x0043b1a0 d3if_ShowTree
 0x0043b1e0 d3if_Reload
+0x0043b280 d3if_Reset
 0x0043b480 d3if_InitScene
 0x0043b680 d3if_Prerender
 0x0043b6c0 d3if_PrecacheCB
@@ -944,6 +946,7 @@
 0x0044b450 d3s_RightEdge
 0x0044b4f0 d3s_DrawSpans
 0x0044b620 d3s_SpanFillMark
+0x0044b720 d3s_SpanFill
 0x0044b740 d3s_SpanMark
 0x0044bbc0 d3s_LeftEdgeColor
 0x0044bcf0 d3s_CacheInit
@@ -982,6 +985,7 @@
 0x0044f460 d3sm_Sample
 0x0044f9d0 d3sm_BoundsCB
 0x00450290 d3sm_Replace
+0x004507c0 d3sm_Create
 0x00450850 d3sm_Destroy
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
@@ -7406,6 +7410,7 @@
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
+0x006619e4 d3_SunColor
 0x006619f4 d3_Busy
 0x006619f8 d3_LightKeyBudgetVisible
 0x006619fc d3_LightKeyBudgetCulled

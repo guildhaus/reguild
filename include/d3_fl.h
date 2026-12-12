@@ -482,8 +482,12 @@ typedef struct
   float uv[6];
 } D3FLTRIUV;
 extern D3VECTOR4 d3_AmbientColor; /* 0x5fcc78, ambient light color */
+#ifdef DCP_TARGET_tl
+extern D3VECTOR4 d3_SunColor; /* tl:0x6619e4 (16 bytes before d3_Busy, as the TL's other engine vectors) */
+#else
 extern D3VECTOR
     d3_SunColor; /* 0x633b1c, the sun colour, added to the ambient colour */
+#endif
 void d3fl_Draw(D3FLMAP *map, char water); /* 0x4439e0 */
 
 /* ---- 0x446990..0x446e10 (was unk_446990.h) ---- */

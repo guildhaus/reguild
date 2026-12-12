@@ -160,14 +160,18 @@ void d3s_SpanFillMark(int u, int step, int fill, int n, unsigned char *dst, D3SM
   }
 }
 
-/* tl:0x44b720, the span's value where it is the brightest */
+/* tl:0x44b720, the span's value where it is the brightest (the value in a byte local of the loop: dst in eax, the
+   value in ecx as in the image) */
 void d3s_SpanFill(int u, int step, int fill, int n, unsigned char *dst, D3SMENTRY *row, int x, int y, int w,
                   int radius) {
   int i;
+  unsigned char c;
 
-  for (i = 0; i < n; i++, dst++)
-    if ((unsigned char)(u >> 16) >= *dst)
-      *dst = (unsigned char)(u >> 16);
+  for (i = 0; i < n; i++, dst++) {
+    c = (unsigned char)(u >> 16);
+    if (c >= *dst)
+      *dst = c;
+  }
 }
 
 /* tl:0x44b740, the marks of d3s_SpanFillMark without the value */

@@ -719,7 +719,6 @@ void dd_Unlock(void) { d8_StubCalls = 17; }
    that the exe's code left in d3_engine, d3_interface, d3_fl, d3_int_io and d3_wr_io still names until the TL's
    versions of their callers are reconstructed */
 float d3if_Gray = 0;
-float d3_SunColor[3] = {0};
 char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
 
 /* STUB, not in the image: the exe's floor texture cache (d3_fl.c; the TL draws the ground as meshes, src/tl/d3_fl.c)

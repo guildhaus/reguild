@@ -583,7 +583,12 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
 /* 0x45eeb0, size < 0: shadow map (no ground types) */
 
 D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
+#ifdef DCP_TARGET_tl /* the TL's (tl:0x4507c0) prints nothing and returns h, 0 when size is 0 (esi pushed in
+                        the prologue: h is live from the start) */
+  D3SM *h = 0;
+#else
   D3SM *h, *ret = 0;
+#endif
 
   if (size) {
     h = mem_Alloc(sizeof(D3SM), "d3_sm:Create");
@@ -597,10 +602,7 @@ D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
       h->entries = 0;
     if (h->data)
       d3sm_Build(h, t);
-#ifdef DCP_TARGET_tl /* the TL's (tl:0x4507c0) prints nothing. Draft: the image pushes esi first (ours after
-                        the size test) */
-    ret = h;
-#else
+#ifndef DCP_TARGET_tl
     if (size < 0) {
       OutputDebugString("d3sm_Create(shadow)\n");
       return h;
@@ -609,7 +611,11 @@ D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
     ret = h;
 #endif
   }
+#ifdef DCP_TARGET_tl
+  return h;
+#else
   return ret;
+#endif
 }
 /* 0x45ef60, frees a height map with its entries and data; prints "d3sm_Destroy(shadow)" when it is the
    global d3sm_Shadow map */

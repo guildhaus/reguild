@@ -76,13 +76,12 @@ void d3fl_FreeTiles(D3FLMAP *map) {
     }
 }
 /* tl:0x434740, creates the tiles' D3D resources: a water tile's dynamic vertex buffer and the type meshes with
-   their index (and blend attribute) buffers, then fills the vertices (d3fl_MakeLight) 
-   Draft: two stack slots swapped (ebp-8 / -0xc), 9 bytes. */
+   their index (and blend attribute) buffers, then fills the vertices (d3fl_MakeLight). The attribute pointer a is
+   a block local (its slot below the layer pointer's, ebp-0xc, tl:0x4348d7). */
 void d3fl_Inflate(D3FLMAP *map) {
   D3FLTILE *t;
   D3FLLAYER *l;
   void *p;
-  DWORD *a;
   int i, j, k;
 
   for (j = 0; j < 8; j++)
@@ -115,6 +114,8 @@ void d3fl_Inflate(D3FLMAP *map) {
           D3FL_COPY_TO(p, l->blendIdx, l->nBlendFaces * 3 * sizeof(WORD));
           l->blend->lpVtbl->UnlockIndexBuffer(l->blend);
           if (l->blendAttr) {
+            DWORD *a;
+
             l->blend->lpVtbl->LockAttributeBuffer(l->blend, D3DLOCK_DISCARD, &a);
             D3FL_COPY_TO(a, l->blendAttr, l->nBlendFaces * sizeof(DWORD));
             l->blend->lpVtbl->UnlockAttributeBuffer(l->blend);

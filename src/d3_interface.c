@@ -1601,8 +1601,9 @@ char d3_SetLightKeyCB(D3OBJECT *obj, float *time) {
 }
 /* 0x449de0, sets the day-time light set `set` blended towards the next one by t (0..1): the lights,
    the ambient colour (times scale), the sun colour, the fog sets and the sky colour.
-   tl:0x43daf0: no grey of the ambient colour. Draft (tl): d3_SunColor is the stub in src/tl/d8_vesa.c (the image's
-   tl:0x6619e4, layout), and the sky colour's n / set take the other registers (esi / edi). */
+   tl:0x43daf0: no grey of the ambient colour. Draft (tl): the sky colour's n / set take the other registers (esi /
+   edi) and the two factors the other slots; the terms' order in the source (set * u first, u * set) changes no
+   code. */
 
 char d3_SetLightSet(unsigned int set, float t, float scale, char calc) {
   float time, u;

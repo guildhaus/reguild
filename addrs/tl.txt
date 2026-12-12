@@ -7517,6 +7517,7 @@
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
+0x006619e4 d3_SunColor
 0x006619f4 d3_Busy
 0x006619f8 d3_LightKeyBudgetVisible
 0x006619fc d3_LightKeyBudgetCulled
