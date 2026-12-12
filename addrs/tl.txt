@@ -861,6 +861,7 @@
 0x00442ac0 d3_LoadAnimStream
 0x00442b90 agi_IsPow2
 0x00442bc0 agi_CheckBitmap
+0x00442d10 agi_NextMat
 0x00442d20 agi_Bitmap0
 0x00442d90 agi_Bitmap1
 0x00442e00 agi_Bitmap2
