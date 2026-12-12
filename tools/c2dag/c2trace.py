@@ -6,6 +6,9 @@
     python tools/c2dag/c2trace.py src/am.c ai_FillNearRing --split g        # how g was split, the regions
     python tools/c2dag/c2trace.py src/main.c FUNC --seq / --raw             # the event sequence / every trace line
     python tools/c2dag/c2trace.py src/server_main.c srv_Main --target server   # compiled as for another target
+    python tools/c2dag/c2trace.py src/tl/d3_sm.c d3sm_Build --target tl       # the TL: its own copy of the unit
+                                                                              # (src/tl/ when the TL links one),
+                                                                              # its build's include dirs (DXSDK81)
 
 Summary (the default): one header line (basic blocks, allocation passes, whether the bulk split ran and why
 (not)), then per source name (variables and globals first, then temporaries temp#N / k#N / const#N with the
