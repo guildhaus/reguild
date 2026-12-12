@@ -1183,6 +1183,7 @@
 0x00467480 d2_DragInput
 0x004675b0 d2_UpdateInput
 0x004679f0 d2_FocusInput
+0x00467b80 d2_MouseUpdate
 0x00467f20 d2_CopyCaption
 0x00467f40 d2_AddHitRect
 0x00467f90 d2_RemoveHitRect
@@ -6804,6 +6805,7 @@
 0x0071b88c d2_BackgroundTile
 0x0071b890 d2_PointerOffX
 0x0071b894 d2_PointerOffY
+0x0071b898 d2_ClickBank
 0x0071b89c d2_Dirty
 0x0071b8a4 d2_RedrawInfo2
 0x0071b8a8 d2_Shapes
@@ -7434,6 +7436,7 @@
 0x00fb66bc d2_YLastMouse
 0x00fb66c0 gfx_TickHover
 0x00fb66c4 gfx_FocusObjIdx
+0x00fb66c8 d2_ClickSlot
 0x00fb66cc d2_InputDragOffsetY
 0x00fb66d0 d2_SavedMaxYVal
 0x00fb66d4 d2_ClickId
@@ -7445,6 +7448,7 @@
 0x00fb6d00 d2_PointerSlotObj
 0x00fb6d04 d2_HitNum_cnt
 0x00fb6d10 d2_ItemListSurf256Data
+0x00fb6d1c d2_LastClickedId
 0x00fb6d20 d2_ItemListSurf128
 0x00fb6d44 gfx_ClickedForm
 0x00fb6d48 d2_RightHeldObjectVal

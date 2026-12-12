@@ -983,7 +983,16 @@ void d2_MouseUpdate(void) {
   D2HIT *h;
   D2WIN *w;
   int i, j, m, found, win, line;
+#ifdef DCP_TARGET_tl
+  int mx, my;
+
+  if (di_Absolute) { /* tl:0x467b81: an absolute pointer takes the previous mouse state's position */
+    d2_iMouseX = dm_P_rec.x;
+    gfx_MouseY_val = dm_P_rec.y;
+  }
+#else
   short mx, my;
+#endif
 
   d2_HoverObj = d2_HitTest(d2_iMouseX, gfx_MouseY_val);
   d2_UpdateInput();
@@ -1054,8 +1063,13 @@ void d2_MouseUpdate(void) {
     d2_ClickObj = 0;
     d2_ClickSlot = -1;
   }
+#ifdef DCP_TARGET_tl
+  mx = d2_iMouseX;
+  my = gfx_MouseY_val;
+#else
   my = gfx_MouseY_val;
   mx = d2_iMouseX;
+#endif
   d2_HitClicked = -1;
   d2_HitUnderPointer = -1;
   for (i = 0; i < 0x20; i++) {
