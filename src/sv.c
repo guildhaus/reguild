@@ -318,13 +318,8 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
   D2WIN *win;
 
   t0 = d3_Time;
-#ifdef DCP_TARGET_tl /* tl:0x50f698 stores bar first */
   bar = -1;
   ret = 0;
-#else
-  ret = 0;
-  bar = -1;
-#endif
   if (sv_MessageBoxGreenOpen != 0)
     return 0;
   mask = sv_FrameMask & 0xffffffc7;
@@ -1500,11 +1495,7 @@ void sv_UpdateCityPanel(unsigned char a, int b) {
     sprintf(buf, "%i", ai_Chars[ai_PlayerId].money);
     d2_DrawText(d2_WinsTbl[sv_BarWindow].x + 0x23a, 0x17, d2_ScreenSurf, buf, 0);
     if (sv_ButtonCompare != -1)
-#ifdef DCP_TARGET_tl
       d2_MoveObj(d2_WinsTbl[sv_BarWindow].x + d2_TextDrawnW + 0x23d, 0x18,
-#else
-      d2_MoveObj(d2_WinsTbl[sv_BarWindow].x + (short)d2_TextDrawnW + 0x23d, 0x18,
-#endif
                  sv_ButtonCompare);
     if (ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0) {
       if (sv_ButtonCityStats == -1) {
@@ -8139,14 +8130,10 @@ unsigned char sv_OtherSelected =
     0; /* 0x6f2338, nonzero: a selection of another kind is held (reasoned: like sv_SelectedModel it keeps sv_UpdatePanel from the default panel, and it blocks the object pick 0x52adb0) */
 int sv_ResearchClass = 0; /* 0x6f233c */
 char sv_LampSwitches = 0; /* 0x6f2340 */
-#ifdef DCP_TARGET_tl
-int sv_UnreadBss6[2] = {0}; /* tl:0x71d81c */
-void (*sv_FrameCb)() = 0;    /* tl:0x71d824, the callback of the frame running (sv_RunFrame stores it, tl:0x51ee6c;
-                                no reader survives) */
-#else
-int sv_UnreadBss6[3] = {
-    0}; /* 0x6f2344, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses (the TL keeps sv_FrameCb in its last dword) */
-#endif
+int sv_UnreadBss6[2] = {0}; /* 0x6f2344, tl:0x71d81c; no surviving instruction or pointer refers to it */
+void (*sv_FrameCb)() = 0;    /* 0x6f234c, tl:0x71d824, the callback of the frame running (the TL's sv_RunFrame stores
+                                it, tl:0x51ee6c; no reader survives; nothing in the exe refers to it, its size there
+                                from the neighbours' addresses) */
 char sv_MessageBoxOpen = 0;      /* 0x6f2350 */
 char sv_MessageBoxGreenOpen = 0; /* 0x6f2351 */
 char sv_MessageBoxYesNoOpen = 0; /* 0x6f2352 (the yes / no box) */

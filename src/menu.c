@@ -139,12 +139,9 @@ void d2_SetObjFont(int obj, int font); /* 0x4760b0 */
 
 /* The file and save slot rows hand d2_CreateWinText / d2_CreateChildWindow their y and width as shorts: the TL
    computes them in 16 bits and sign-extends them for its int parameters (ai_FilePickWindow tl:0x5c1211,
-   ai_FillSaveSlots tl:0x5c17b3 and its three other rows); the exe's parameters are shorts. */
-#ifdef DCP_TARGET_tl
+   ai_FillSaveSlots tl:0x5c17b3 and its three other rows); the exe's parameters are shorts, so the cast is the
+   identity there (one text for both). */
 #define MENU_SHORT(v) ((short)(v))
-#else
-#define MENU_SHORT(v) (v)
-#endif
 /* 0x5d34b0, the file selector window "menu\fileselector": lists the files of dir with the extension ext
    (ai_ListFiles, up to 32) under the caption, with their count. With bit 0 of flags a click on a file writes
    "<dir>\<name><ext>" into out and returns 1; without it the click puts the name into the name input

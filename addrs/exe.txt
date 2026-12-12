@@ -6598,6 +6598,7 @@
 0x006f233c sv_ResearchClass
 0x006f2340 sv_LampSwitches
 0x006f2344 sv_UnreadBss6
+0x006f234c sv_FrameCb
 0x006f2350 sv_MessageBoxOpen
 0x006f2351 sv_MessageBoxGreenOpen
 0x006f2352 sv_MessageBoxYesNoOpen

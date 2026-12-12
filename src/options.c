@@ -1006,11 +1006,7 @@ int ai_MenuButton(int row, char *text, int win) {
 void ai_LeaveGameScreen(void) {
   D2FADE *fade;
   int flags;
-#ifdef DCP_TARGET_tl /* tl:0x5c510e: the TL's screen size is an int (whole dword loads) */
   int w, h;
-#else
-  short w, h;
-#endif
 
   flags = (sv_FrameMask & ~0x2000) | 0x100000;
   fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x1e, 1);

@@ -2873,7 +2873,7 @@ void main_ChooseOpponents(int n) {
    selection main_ChooseOpponents (diff of the picked city); returns 1 when a game was set up (the second parameter is the host flag, the first unused) */
 
 int main_ChooseCity(int unused, int host) {
-  int ret, cap, n, i, k, f1, f2, ok, opp, out[2], w, ht;
+  int ret, cap, n, i, k, f1, f2, ok, opp, out[2];
   VFSFILE *f;
   D3OBJECT *tower, *last, *sel, *h;
   D3OBJECT *cityobj[64];
@@ -2954,15 +2954,8 @@ int main_ChooseCity(int unused, int host) {
   d2_PlaceViewWindows(f1, 1);
   d2_SetForm(f1, 0);
   io_PrintText(TXT_M0_STADT);
-#ifdef DCP_TARGET_tl /* tl:0x525b94: the screen size read from the globals at each use */
   d3_SetViewport((float)d2_ScreenWidth, (float)d2_ScreenHVar, 0.0f, 0.0f, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
                  d2_ScreenWidth, d2_ScreenHVar);
-#else
-  ht = d2_ScreenHVar;
-  w = d2_ScreenWidth;
-  d3_SetViewport((float)w, (float)ht, 0.0f, 0.0f, d3_fZNear, d3_flFarZ, d3_ScaleXVal,
-                 w, ht);
-#endif
   f2 = d2_OpenForm(0, 0, "Menu\\CHOOSECITY");
   d2_PlaceMainWindow(f2, 3);
   d2_PlaceViewWindows(f2, 1);

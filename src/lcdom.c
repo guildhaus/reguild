@@ -425,12 +425,7 @@ void ai_FillPersonnelRow(AICHAR *ch, G9DOMIZILROW *row, int bars) {
 
   bt = &ai_BTypesPtr[ch->bld->type];
   d2_SetForm(row->view, 3);
-#ifdef DCP_TARGET_tl /* the TL passes the row's dwords */
   row->icon = d2_WinOpenPic(row->x + 2, row->y, ch->picture, d2_LastWindow);
-#else
-  row->icon = d2_WinOpenPic((short)row->x + 2, (short)row->y, ch->picture,
-                            d2_LastWindow);
-#endif
   io_CharacterName(ch->id, 1, 1, text);
   d2_SetObjText(row->text, text);
   d2_Objs_ptr[row->text].centred = 1;
@@ -1419,13 +1414,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       if (c != 0) {
         if (rows[i].icon == -1) {
           d2_SetForm(rows[i].view, 3);
-#ifdef DCP_TARGET_tl /* the TL passes the row's dwords (tl:0x59a783 / 0x59a786) */
           rows[i].icon = d2_WinOpenPic(rows[i].x + 0x1a, rows[i].y, c->picture, d2_LastWindow);
-#else
-          rows[i].icon =
-              d2_WinOpenPic((short)rows[i].x + 0x1a, (short)rows[i].y,
-                            c->picture, d2_LastWindow);
-#endif
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
           d2_Objs_ptr[rows[i].text].centred = 1;
@@ -1947,13 +1936,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
       if (c != 0) {
         if (rows[i].icon == -1) {
           d2_SetForm(rows[i].view, 3);
-#ifdef DCP_TARGET_tl /* the TL passes the row's dwords (tl:0x59a783 / 0x59a786) */
           rows[i].icon = d2_WinOpenPic(rows[i].x + 0x1a, rows[i].y, c->picture, d2_LastWindow);
-#else
-          rows[i].icon =
-              d2_WinOpenPic((short)rows[i].x + 0x1a, (short)rows[i].y,
-                            c->picture, d2_LastWindow);
-#endif
           io_CharacterName(c->id, 1, 1, nameText);
           d2_SetObjText(rows[i].text, nameText);
           d2_Objs_ptr[rows[i].text].centred = 1;
@@ -7016,13 +6999,8 @@ void ob_HandleBepflanzung(AIBLD *bld) {
   pick.y = 0.0f;
   pick.z = 0.0f;
   pick.w = 0;
-#ifdef DCP_TARGET_tl /* tl:0x5a75cc: x is cleared before z */
   x = 0;
   z = 0;
-#else
-  z = 0;
-  x = 0;
-#endif
   ok = 1;
   ground = 0;
   plants = bld->plants;
