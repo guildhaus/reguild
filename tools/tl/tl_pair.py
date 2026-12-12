@@ -343,6 +343,62 @@ def search(link, table, accepted, text, tva, verbose, tl_img=None):
     return out
 
 
+def siblings(link, table, accepted, tl, verbose):
+    """library symbols without an entry that share a member's (non-COMDAT) section with a symbol that has one: the
+    section is one contribution, so the symbol is at the placed one's address plus the difference of their offsets.
+    Every placed symbol of the section must agree; the bytes (relocations wildcarded) are checked for initialised
+    data and code, and the address must fall in a gap of the table."""
+    rows = sorted(table + accepted)
+    by_name = {n: a_ for a_, n in rows}
+    starts = [r[0] for r in rows]
+    out = []
+    for tname, ents in sorted(link.by_table.items()):
+        if tname in by_name or len(ents) != 1:
+            continue
+        va, dec, obj, f = ents[0]
+        if ":" not in obj or obj.lower().endswith(".dll"):
+            continue
+        s = link.symbol(tname)
+        if s is None:
+            continue
+        objname, o, sec, off, end, data, wild = s
+        if sec.chars & coff.IMAGE_SCN_LNK_COMDAT:
+            continue
+        unit = objname.split(":", 1)[1].rsplit(".", 1)[0]
+        guesses = set()
+        for sym in o.symbols:
+            if not sym or sym[2] != sec.index or sym[0] == sec.name or sym[0] == dec or sym[4] not in (2, 3, 6):
+                continue
+            n = coff.undecorate(sym[0])
+            for cand in (n, unit + ":" + n):
+                if cand in by_name and link.entry(cand) and any(e[2] == objname for e in link.entry(cand)):
+                    guesses.add(by_name[cand] + off - sym[1])
+        if len(guesses) != 1:
+            if verbose and guesses:
+                print("  siblings %s: %d addresses" % (tname, len(guesses)))
+            continue
+        h = guesses.pop()
+        try:
+            theirs = tl.read(h, len(data))
+        except ValueError:
+            continue
+        if sec.data.strip(b"\0") and not all(w or p_ == q for p_, q, w in zip(data, theirs, wild)):
+            if verbose:
+                print("  siblings %s: bytes differ at 0x%08x" % (tname, h))
+            continue
+        i = bisect.bisect_right(starts, h) - 1
+        if i >= 0 and (starts[i] == h or h < starts[i] + (link.map_extent(rows[i][1]) or 0)
+                       and link.entry(rows[i][1]) and link.entry(rows[i][1])[0][2] != objname):
+            if verbose:
+                print("  siblings %s: 0x%08x taken by %s" % (tname, h, rows[i][1]))
+            continue
+        out.append((h, tname))
+        bisect.insort(starts, h)
+        rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, tname))
+        by_name[tname] = h
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*")
@@ -351,6 +407,8 @@ def main():
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--search", action="store_true",
                     help="also place library functions without an entry found once by their bytes (see search)")
+    ap.add_argument("--siblings", action="store_true",
+                    help="also place library symbols by a placed symbol of the same member section (see siblings)")
     ap.add_argument("--fields", action="store_true",
                     help="also let the DIR32 fields of library code with entries vote for their targets")
     ap.add_argument("-v", action="store_true")
@@ -565,11 +623,13 @@ def main():
             accepted.append((y, x))
     if a.search:
         accepted += search(link, table, accepted, text, tva, a.v, tl)
+    if a.siblings:
+        accepted += siblings(link, table, accepted, tl, a.v)
     for y, x in sorted(accepted):
         if x in votes:
             print("accept   0x%08x %s  (%d votes: %s)" % (y, x, sum(votes[x].values()), ", ".join(sorted(voters[x]))))
         else:
-            print("accept   0x%08x %s  (found by its bytes)" % (y, x))
+            print("accept   0x%08x %s  (by its bytes or its section)" % (y, x))
     for x, why in refused:
         print("refuse   %s: %s" % (x, why))
     print("drafts %d, symbols voted %d, accepted %d, refused %d" % (len(drafts), len(votes), len(accepted), len(refused)))
