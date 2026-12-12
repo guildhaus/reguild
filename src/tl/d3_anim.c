@@ -1926,31 +1926,36 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
    object's dxMesh, or for a surf with a running vertex animation the stock object's animMesh (made here once,
    d3anim_CreateAnimMesh) with the animated points written into it (d3anim_WriteVerts). radius (if given) gets the
    largest frame radius of the running slots, 0 without.
-   Draft: the image keeps 0 in eax for the radius and the result and loads the mesh into ecx (registers). */
+   mesh = 0 and one final return: the 0 in eax for the radius and the result (tl:0x42fe56). Draft (70 bytes): the
+   image's 0 exit joins the animated mesh's return (tl:0x42ff09) and the stock mesh's return is a tail of its own,
+   ours joins the stock mesh's; the animMesh loads into eax then esi. Tried: early returns (152), the stock mesh
+   returned in the block (152 / 212), the tests merged into one `!active || !(mesh = ..)` return (166), the anim
+   mesh in a second local, `*(int *)radius = 0` */
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius) {
-  ID3DXMesh *mesh;
+  ID3DXMesh *mesh = 0;
   D3BGF *m;
   void *vb;
 
   if (radius)
     *radius = 0;
-  if (!s || !s->mesh)
-    return 0;
-  if (s->active) {
-    if (s->mesh->dxMesh && (s->mesh->tlflags & 2) && !s->mesh->animMesh)
-      s->mesh->animMesh = d3anim_CreateAnimMesh(s->mesh);
+  if (s && s->mesh) {
     if (s->active) {
-      m = s->mesh;
-      if ((mesh = m->animMesh) != 0) {
-        if (mesh->lpVtbl->LockVertexBuffer(mesh, D3DLOCK_DISCARD, (BYTE **)&vb) >= 0) {
-          d3anim_WriteVerts(s, m->repeat, vb, radius);
-          mesh->lpVtbl->UnlockVertexBuffer(mesh);
+      if (s->mesh->dxMesh && (s->mesh->tlflags & 2) && !s->mesh->animMesh)
+        s->mesh->animMesh = d3anim_CreateAnimMesh(s->mesh);
+      if (s->active) {
+        m = s->mesh;
+        if ((mesh = m->animMesh) != 0) {
+          if (mesh->lpVtbl->LockVertexBuffer(mesh, D3DLOCK_DISCARD, (BYTE **)&vb) >= 0) {
+            d3anim_WriteVerts(s, m->repeat, vb, radius);
+            mesh->lpVtbl->UnlockVertexBuffer(mesh);
+          }
+          return mesh;
         }
-        return mesh;
       }
     }
+    mesh = s->mesh->dxMesh;
   }
-  return s->mesh->dxMesh;
+  return mesh;
 }
 /* tl:0x42ff20, sets the slot's current frame (clamped to the last frame) and the sub-frame 0 or the frame's
    end, computes the next frame and marks the object for an update. */

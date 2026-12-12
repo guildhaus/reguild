@@ -1012,6 +1012,7 @@
 0x00451f50 tex_ReloadAll
 0x00451ff0 tex_Unload
 0x00452040 tex_SetFormat
+0x00452080 tex_Create
 0x00452190 tex_CreateAlias
 0x004522d0 tex_ReleaseAlias
 0x00452360 tex_AliasForFlags
