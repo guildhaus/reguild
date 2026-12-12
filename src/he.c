@@ -376,7 +376,11 @@ int he_FreeOldestSlot(void) {
    nor freed by he_FreeOldestSlot): the slot's picture object (pic, at 32 * the slot index) and its event window, the view
    form opened at (x, y); the slot is kept in the event's slot field; 0 */
 
+#ifdef DCP_TARGET_tl
+int he_OpenEventSlot(AIJOB *job, short x, short y, char *form, int pic) {
+#else
 int he_OpenEventSlot(AIJOB *job, int x, int y, char *form, int pic) {
+#endif
   int i;
 
   if ((job->opts & 8) == 0) {

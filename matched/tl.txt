@@ -1788,6 +1788,7 @@
 0x004aada0 veg_LoadModel
 0x004aafd0 veg_ShowPlants
 0x004ab020 veg_HidePlants
+0x004ab060 rd_BuildRoad
 0x004ab760 rd_PathToRoad
 0x004ab8c0 rd_AddBauplaetze
 0x004ab920 rd_AllBauplatzToSupermap
@@ -2978,6 +2979,7 @@
 0x0050abc0 ls_Read
 0x0050abf0 ls_LoadGame
 0x0050b180 ls_ReadSaveHeader
+0x0050b570 ls_LoadScene
 0x0050b660 ls_ReadObjects
 0x0050b780 ls_HookBuildingCB
 0x0050b7c0 ls_ClearObjectFlag
@@ -3171,6 +3173,7 @@
 0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
+0x0052bd20 he_OpenEventSlot
 0x0052be30 he_ReleaseSlot
 0x0052bf60 he_CreateEventBar
 0x0052bfe0 he_CloseEventSlots
@@ -3534,6 +3537,7 @@
 0x0055eda0 he_RunPlunder
 0x0055f1f0 he_PlunderTakePrice
 0x0055f270 he_PlunderFailNews
+0x0055f2c0 he_RunPlunderOffer
 0x0055f4a0 he_NoEvent88Pair
 0x0055f4f0 he_AllocMasterWork
 0x0055f600 he_RunMasterWork
@@ -3552,6 +3556,7 @@
 0x00560e60 he_AllocPlunderOfferLease
 0x00560ed0 he_AnswerGraveLease
 0x00560fc0 he_ExamCancelled
+0x00561050 he_RunGraveLease
 0x00561190 he_AllocGraveyardWorkers
 0x005611f0 he_RunGraveyardWorkers
 0x00561600 he_RunGraveyardTheft
@@ -6832,6 +6837,8 @@
 0x0071d0d4 ai_KindBChars
 0x0071d0f4 init_TextureSet
 0x0071d0f8 d3_QuadTree
+0x0071d0fc init_TerrainDivide
+0x0071d100 init_UnreadBss
 0x0071d104 init_TownSoundCount
 0x0071d108 ls_SaveSlot
 0x0071d110 sv_SavedMaxY

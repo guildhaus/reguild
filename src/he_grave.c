@@ -916,7 +916,7 @@ void he_RunPlunderOffer(AIJOB *e) {
     id = d2_ClickId;
     if (id == -1)
       return;
-    if (id == 0) {
+    if (id == D2CLICK_TEXT) {
       he_PlunderTakePrice(d->plunderDealDeal, &ai_Chars[ai_PlayerId]);
       he_ReleaseSlot(e);
       he_FreeEvent(e);
@@ -1780,7 +1780,7 @@ void he_RunGraveLease(AIJOB *ev) {
     id = d2_ClickId;
     if (id == -1)
       return;
-    if (id == 0) {
+    if (id == D2CLICK_TEXT) {
       he_AnswerGraveLease(ev);
       he_ReleaseSlot(ev);
       he_FreeEvent(ev);

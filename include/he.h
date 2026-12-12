@@ -40,7 +40,11 @@ int he_FindFigurePlace(
         scene); /* 0x55eba0, 1 with the building, object and scene where the character is, 0: none */
 int he_SetEventHandlers(int type, HEHANDLER alloc, HEHANDLER run);
 int he_FreeOldestSlot(void);
+#ifdef DCP_TARGET_tl /* the TL's x / y are shorts (he_OpenEventSlot tl:0x52bdde reads them with movsx word) */
+int he_OpenEventSlot(struct AIJOB *ev, short x, short y, char *form, int pic);
+#else
 int he_OpenEventSlot(struct AIJOB *ev, int x, int y, char *form, int pic);
+#endif
 void he_ReleaseSlot(struct AIJOB *ev);
 void he_CreateEventBar(void);
 void he_CloseEventSlots(void);

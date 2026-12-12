@@ -432,9 +432,13 @@ int ord_DismissWorkerOrder(struct AICHAR *c, ORDMSG *m);  /* 0x4f8140 */
 extern int (*ord_OrderHandlers[0x3a])(
     struct AICHAR *c,
     ORDMSG *m); /* 0x611768, the order handler of each order number */
+#ifdef DCP_TARGET_tl /* ints in the TL, as d2.h's */
+int d2_OpenForm(int x, int y, char *name); /* 0x4741f0, d2.h: loads the view, returns its number */
+#else
 int d2_OpenForm(
     short x, short y,
     char *name); /* 0x4741f0, d2.h: loads the view, returns its number */
+#endif
 void d2_CentreViewWindows(int view);          /* 0x475600 */
 int d2_SetForm(int view, int n);              /* 0x475f70 */
 void d2_CloseView(int view);                  /* 0x4758f0 */

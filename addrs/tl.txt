@@ -7069,6 +7069,8 @@
 0x0071d0d4 ai_KindBChars
 0x0071d0f4 init_TextureSet
 0x0071d0f8 d3_QuadTree
+0x0071d0fc init_TerrainDivide
+0x0071d100 init_UnreadBss
 0x0071d104 init_TownSoundCount
 0x0071d108 ls_SaveSlot
 0x0071d110 sv_SavedMaxY

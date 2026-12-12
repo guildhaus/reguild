@@ -183,7 +183,11 @@ int rd_BuildRoad(struct D3OBJECT *obj, int name) {
     }
   }
   if ((d3_Scenes_afa5[0].sceneFlags & 2) == 0)
+#ifdef DCP_TARGET_tl /* the TL leaves the division to the game frame (tl:0x4ab746; ai_GameFrame tl:0x57f686) */
+    init_TerrainDivide = 1;
+#else
     d3fl_MakeDivide(rd_Road.map);
+#endif
   return 1;
 }
 /* 0x4bd340, path_Find from cell x / z to tx / tz (both < 0: the nearest road cell, type 6 / 0xb); 1 if found */
