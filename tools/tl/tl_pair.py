@@ -24,7 +24,7 @@ import argparse, bisect, collections, os, re, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
-from tl_addrs import LITERAL, ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
+from tl_addrs import LITERAL, find_all, ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
 
 LIB_UNITS_RE = re.compile(r"^(cd3dx|createmesh|jmemmgr|dxguid|d3dx8core|nlsdata|_file|cpudetect)")
 FIELD = re.compile(r"^\s*field \+0x([0-9a-f]+): ours (\S+) \| the original's (\S+)\s*$")
@@ -156,12 +156,70 @@ class Link:
         return coff.undecorate(n) if not n.startswith("?") else n
 
 
+LIB_START = 0x005ce000   # the original's library code (d3dx8, then LIBCMT) starts after the sources' last function
+
+
+def search(link, table, accepted, text, tva, verbose):
+    """library functions of our link without an entry (and no other name at their address in the table: an /OPT:ICF
+    alias stays out) whose bytes, every relocated field a wildcard, are found exactly once in the original's library
+    code, in a gap of the table (neither at an entry's address nor inside one, by our extent, nor overlapping the next
+    one); at least 12 bytes no relocation covers, and not the only name of several at their address in our link"""
+    rows = sorted(table + accepted)
+    starts = [r[0] for r in rows]
+    names = {n for _a, n in rows}
+    va_named = collections.defaultdict(list)
+    for tname, ents in link.by_table.items():
+        for va, _dec, _obj, _f in ents:
+            va_named[va].append(tname)
+    out = []
+    for tname, ents in sorted(link.by_table.items()):
+        if tname in names or len(ents) != 1:
+            continue
+        va, _dec, obj, f = ents[0]
+        if ":" not in obj or obj.lower().endswith(".dll") or not f:
+            continue
+        if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1:
+            continue
+        s = link.symbol(tname)
+        if s is None:
+            continue
+        _objname, _o, sec, off, end, data, wild = s
+        if not sec.chars & coff.IMAGE_SCN_CNT_CODE or sum(1 for w in wild if not w) < 12:
+            continue
+        hits = [h for h in find_all(text, tva, data, wild, 1) if h >= LIB_START]
+        if len(hits) != 1:
+            if verbose:
+                print("  search %s: %d hits" % (tname, len(hits)))
+            continue
+        h = hits[0]
+        i = bisect.bisect_right(starts, h) - 1
+        if i >= 0:
+            prev = rows[i][1]
+            ps = link.symbol(prev)
+            size = ps[4] - ps[3] if ps else link.map_extent(prev)
+            if starts[i] == h or (size and h < starts[i] + size):
+                if verbose:
+                    print("  search %s: 0x%08x inside %s" % (tname, h, prev))
+                continue
+        if i + 1 < len(starts) and starts[i + 1] < h + len(data):
+            if verbose:
+                print("  search %s: 0x%08x overlaps %s" % (tname, h, rows[i + 1][1]))
+            continue
+        out.append((h, tname))
+        bisect.insort(starts, h)
+        rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, tname))
+        names.add(tname)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--all", action="store_true", help="every draft with at most --max-diff differing bytes")
     ap.add_argument("--max-diff", type=int, default=64)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--search", action="store_true",
+                    help="also place library functions without an entry found once by their bytes (see search)")
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
 
@@ -340,8 +398,13 @@ def main():
             refused.append((x, why))
         else:
             accepted.append((y, x))
+    if a.search:
+        accepted += search(link, table, accepted, text, tva, a.v)
     for y, x in sorted(accepted):
-        print("accept   0x%08x %s  (%d votes: %s)" % (y, x, sum(votes[x].values()), ", ".join(sorted(voters[x]))))
+        if x in votes:
+            print("accept   0x%08x %s  (%d votes: %s)" % (y, x, sum(votes[x].values()), ", ".join(sorted(voters[x]))))
+        else:
+            print("accept   0x%08x %s  (found by its bytes)" % (y, x))
     for x, why in refused:
         print("refuse   %s: %s" % (x, why))
     print("drafts %d, symbols voted %d, accepted %d, refused %d" % (len(drafts), len(votes), len(accepted), len(refused)))
