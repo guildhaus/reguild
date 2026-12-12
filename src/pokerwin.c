@@ -691,8 +691,13 @@ void ai_PokerWindow2(void) {
   sv_ButtonRow(d2_LastWindow, 0, ids, 1,
                txt_Ptrs[TXT_MN_KARTENSPIEL_GEWINNPLAN_BUTTON]);
   d2_SetForm(form, 2);
+#ifdef DCP_TARGET_tl /* tl:0x5c9159: the width is read before the window is kept */
+  w = d2_WinsTbl[d2_LastWindow].w - 0xd2;
+  win = d2_LastWindow;
+#else
   win = d2_LastWindow;
   w = d2_WinsTbl[d2_LastWindow].w - 0xd2;
+#endif
   d2_SetForm(form, 4);
   sv_CreateScrollButtons(0, 0, d2_LastWindow, win, 0x35, &c, &b, &a);
   d2_SetForm(form, 2);

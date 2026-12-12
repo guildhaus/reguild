@@ -4210,6 +4210,7 @@
 0x005c8090 ai_ClosePokerWindow
 0x005c80b0 ai_PokerGame
 0x005c8e20 ai_PokerSeatPanel
+0x005c90e0 ai_PokerWindow2
 0x005c9b00 ai_GetDefaultEffect
 0x005c9b10 ai_GetDefaultEffectScale
 0x005c9b20 ai_InitWind
