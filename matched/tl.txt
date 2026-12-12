@@ -1125,6 +1125,7 @@
 0x00459de0 d2_GetPicEx
 0x00459eb0 d2_SetObjPic
 0x00459f60 d2_DrawFrame
+0x0045a0d0 d2_DrawInput
 0x0045a830 d2_OpenInputIcon
 0x0045aa60 d2_WinOpenInputIcon
 0x0045ab60 d2_InputSetString

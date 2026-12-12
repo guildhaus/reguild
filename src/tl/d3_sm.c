@@ -174,9 +174,11 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
-/* tl:0x44fa90. Draft (2000 of 2048 bytes): the logic is the image's, the frame (0x60 against our 0x58), the
-   register choice and the triangle walk differ (the image steps an index pointer by 6 and keeps the three vertex
-   pointers in registers); not chased. */
+/* tl:0x44fa90. Draft (2000 of 2048 bytes): the logic is the image's. The image materializes the winding test
+   into a byte (tl:0x44fda8 mov al, 1 / xor al, al) before it clears solid (tl:0x44fdb0): ccw; the radius clamp
+   keeps 4 out of line (tl:0x44fb4d jg). Open: the frame (0x58 in the image), the image holds pts in edi (pushed
+   after the guards) and no 0 in a register, the transform loop's point index in edx (pt.z loaded first) and the
+   triangle walk (an index pointer stepped by 6). */
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *s;
   D3VERTEX *pts, *v, *a, *b, *c;
@@ -187,7 +189,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   float f, lo, hi, dx, dz, lim;
   unsigned short *idx;
   int i, k, j, last, radius;
-  unsigned char fl, solid;
+  unsigned char fl, solid, ccw;
 
   s = obj->info;
   if (s && obj->material &&
@@ -197,10 +199,11 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
              << 1 |
          (obj->stateFlags & D3OF_BLOCKED) == D3OF_BLOCKED;
     radius = (int)(50.0f / h->cell.x + 0.5f) / 4;
-    if (radius > 4)
+    if (radius <= 4) {
+      if (radius < 1)
+        radius = 1;
+    } else
       radius = 4;
-    else if (radius < 1)
-      radius = 1;
     for (i = 0; i < 3; i++)
       inv[i] = 1.0f / (&h->cell.x)[i];
     for (i = 0, v = pts; i < s->nkeys; i++, v++) {
@@ -226,8 +229,9 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & D3OF_S6))
         solid = 1;
       else {
+        ccw = c->gx * b->gz - b->gx * c->gz + b->gx * a->gz - a->gx * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f;
         solid = 0;
-        if (!(c->gx * b->gz - b->gx * c->gz + b->gx * a->gz - a->gx * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f))
+        if (!ccw)
           continue;
       }
       if (a->gx >= 0.0f && a->gx < h->size && a->gz >= 0.0f && a->gz < h->size && b->gx >= 0.0f &&

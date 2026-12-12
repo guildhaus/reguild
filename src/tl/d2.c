@@ -655,8 +655,8 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   }
 }
 /* 0x4694c0, draws an input field (and the slider-like frame around it) */
-/* tl:0x45a0d0. Draft: register choice in the pull-down frame (from tl:0x45a3e5: the clip rectangle's x and the tile
-   loop's frame pointer land in other registers, 1 byte shorter); the rest is the image's */
+/* tl:0x45a0d0. The pull-down frame's clip rectangle is passed as o->x + p0->w written out twice (tl:0x45a3e5: a
+   CSE, no named x0, keeps o->x in eax and the scratch rotation of the tile loop the image's) */
 
 void d2_DrawInput(int idx, D2SURF *surf) {
   D2INPUT *in = &d2_Inputs_arr[idx];
@@ -665,7 +665,7 @@ void d2_DrawInput(int idx, D2SURF *surf) {
   D2BANK *ip;
   D2SHP *p0, *p1, *p2;
   unsigned int flags;
-  int n, v, bw, i, hv, x0, y1, id;
+  int n, v, bw, i, hv, y1, id;
   char text[32];
   char fmt[32];
   char pct[64];
@@ -723,8 +723,7 @@ void d2_DrawInput(int idx, D2SURF *surf) {
       bw = o->w - p0->w - p1->w;
       d2_DrawShape(o->x, o->y, surf, pic, 0);
       d2_DrawShape(o->x - p1->w + o->w, o->y, surf, pic, 1);
-      x0 = o->x + (unsigned)p0->w;
-      d2_SetClipRect(x0 - 1, d2_ClipTop, x0 + bw, d2_ClipBottom);
+      d2_SetClipRect(o->x + p0->w - 1, d2_ClipTop, o->x + p0->w + bw, d2_ClipBottom);
       i = 0;
       if ((double)(bw / p2->w) + 0.5 > 0.0) {
         do {

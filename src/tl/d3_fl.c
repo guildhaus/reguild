@@ -521,8 +521,10 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    byte; random texture coordinates inside the tile, "d3fl:TexUVs") and triangles of its cells: the cells with that
    type at all four corners (unique) and those with it at one to three corners (blend). blendVerts is freed
    twice, as in the image (tl:0x43560c / 0x435628). 
-   Draft: structure as the image (allocations, rand calls and frees in order); ebx = 0 is held in the image,
-   the stack slots and the corner blocks' order differ. */
+   The corner tests index map->types per row (tl:0x4353f3 / 0x435731: the row below recomputed as (y + 1) *
+   size + x, the row's first byte a CSE in a frame slot), no cell pointer.
+   Draft: structure as the image (allocations, rand calls and frees in order); ours holds 0 in ebx (the image
+   none, R spilled and reloaded around the frees at tl:0x4355ff), the stack slots differ. */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;
@@ -562,9 +564,10 @@ void d3fl_BuildLayers(D3FLMAP *map) {
         for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
           for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++)
             for (k = 0, m = mask; k < 8; k++, m >>= 1) {
-              c = &map->types[y * map->size + x];
-              if ((c[0] == k || c[1] == k || c[map->size] == k || c[map->size + 1] == k) &&
-                  (c[0] != k || c[1] != k || c[map->size] != k || c[map->size + 1] != k)) {
+              if ((map->types[y * map->size + x] == k || map->types[y * map->size + x + 1] == k ||
+                   map->types[(y + 1) * map->size + x] == k || map->types[(y + 1) * map->size + x + 1] == k) &&
+                  (map->types[y * map->size + x] != k || map->types[y * map->size + x + 1] != k ||
+                   map->types[(y + 1) * map->size + x] != k || map->types[(y + 1) * map->size + x + 1] != k)) {
                 ovr[(y - map->n * ty) * map->n + x - map->n * tx] |= 0x10;
                 if ((m & 1) == 1)
                   ovr[(y - map->n * ty) * map->n + x - map->n * tx]++;
@@ -623,11 +626,12 @@ void d3fl_BuildLayers(D3FLMAP *map) {
         D3_ZERO_AT(mat, map->n * map->n);
         for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
           for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++) {
-            c = &map->types[y * map->size + x];
-            if (c[0] == k && c[1] == k && c[map->size] == k && c[map->size + 1] == k) {
+            if (map->types[y * map->size + x] == k && map->types[y * map->size + x + 1] == k &&
+                map->types[(y + 1) * map->size + x] == k && map->types[(y + 1) * map->size + x + 1] == k) {
               mat[(y - map->n * ty) * map->n + x - map->n * tx] = 1;
               nunique++;
-            } else if (c[0] == k || c[1] == k || c[map->size] == k || c[map->size + 1] == k) {
+            } else if (map->types[y * map->size + x] == k || map->types[y * map->size + x + 1] == k ||
+                       map->types[(y + 1) * map->size + x] == k || map->types[(y + 1) * map->size + x + 1] == k) {
               mat[(y - map->n * ty) * map->n + x - map->n * tx] = 2;
               nblend++;
             }
