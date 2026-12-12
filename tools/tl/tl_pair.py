@@ -243,60 +243,86 @@ def search(link, table, accepted, text, tva, verbose, tl_img=None):
             rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, tname))
             names.add(tname)
             continue
-        if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1:
-            continue
-        s = link.symbol(tname)
+        group = sorted(set(va_named[va]))
+        if any(n in names for n in group) or tname != group[0]:
+            continue   # an /OPT:ICF fold of ours with a name in the table, or handled with the group's first name
+        s = next((x for x in (link.symbol(n) for n in group) if x is not None), None)
         if s is None:
             continue
         _objname, _o, sec, off, end, data, wild = s
-        if not sec.chars & coff.IMAGE_SCN_CNT_CODE or sum(1 for w in wild if not w) < 12:
+        fixed = sum(1 for w in wild if not w)
+        if not sec.chars & coff.IMAGE_SCN_CNT_CODE or fixed < 2 or len(data) < 3:
             continue
-        hits = [h for h in find_all(text, tva, data, wild, 1) if h >= LIB_START]
-        if len(hits) > 1:
-            # several: the one that abuts an entry (d3dx8's COMDATs are packed: an entry ends where it starts, or
-            # the next entry starts where it ends)
-            def abuts(h):
-                j = bisect.bisect_right(starts, h) - 1
-                if j >= 0 and starts[j] < h:
-                    ps = link.symbol(rows[j][1])
-                    if ps and starts[j] + ps[4] - ps[3] == h:
-                        return True
-                return j + 1 < len(starts) and starts[j + 1] == h + len(data)
-            near = [h for h in hits if abuts(h)]
-            if len(near) != 1:
-                # the relocated fields whose targets have entries: the hit where they all agree
-                by_addr = dict((n, ad) for ad, n in rows)
+        lo = LIB_START - tva
+        hits = [lo + tva + h - tva for h in find_all(text[lo:], tva, data, wild, 1, limit=4096)] if fixed >= 6 \
+            else [tva + lo + k for k in range(len(text) - lo - len(data)) if matches_at(text, lo + k, data, wild)]
+        by_addr = dict((n, ad) for ad, n in rows)
 
-                def fields(h):
-                    ok = bad = 0
-                    for roff, typ, si in sec.relocs:
-                        if not off <= roff < end or typ not in (coff.REL_DIR32, coff.REL_REL32):
-                            continue
-                        tn = coff.undecorate(_o.sym_name(si) or "")
-                        if tn not in by_addr:
-                            continue
-                        add = struct.unpack_from("<i", sec.data, roff)[0]
-                        f = h + roff - off
-                        got = struct.unpack_from("<I", text, f - tva)[0]
-                        want = by_addr[tn] + add if typ == coff.REL_DIR32 else by_addr[tn] + add - (f + 4)
-                        ok, bad = (ok + 1, bad) if got == want & 0xffffffff else (ok, bad + 1)
-                    return ok, bad
-                sc = [(fields(h), h) for h in hits]
-                good = [(o_, h) for (o_, b_), h in sc if not b_ and o_]
-                top = max([g[0] for g in good], default=0)
-                near = [h for o_, h in good if o_ == top]
-            hits = near if len(near) == 1 else hits
-        if len(hits) != 1:
+        def neighbours(h):
+            """the entries this hit abuts: the one ending at h, the one starting at its end"""
+            out_ = []
+            j_ = bisect.bisect_right(starts, h) - 1
+            if j_ >= 0 and starts[j_] < h:
+                ps = link.symbol(rows[j_][1])
+                if ps and starts[j_] + ps[4] - ps[3] == h:
+                    out_.append(rows[j_][1])
+            if j_ + 1 < len(starts) and starts[j_ + 1] == h + len(data):
+                out_.append(rows[j_ + 1][1])
+            return out_
+
+        def fields(h):
+            ok = bad = 0
+            for roff, typ, si in sec.relocs:
+                if not off <= roff < end or typ not in (coff.REL_DIR32, coff.REL_REL32):
+                    continue
+                tn = coff.undecorate(_o.sym_name(si) or "")
+                if tn not in by_addr:
+                    continue
+                add = struct.unpack_from("<i", sec.data, roff)[0]
+                f = h + roff - off
+                got = struct.unpack_from("<I", text, f - tva)[0]
+                want = by_addr[tn] + add if typ == coff.REL_DIR32 else by_addr[tn] + add - (f + 4)
+                ok, bad = (ok + 1, bad) if got == want & 0xffffffff else (ok, bad + 1)
+            return ok, bad
+        cand = []
+        for h in hits:
+            i_ = bisect.bisect_right(starts, h) - 1
+            if i_ >= 0 and starts[i_] == h:
+                continue
+            ok, bad = fields(h)
+            if bad:
+                continue
+            cand.append((h, ok, neighbours(h)))
+        if fixed >= 12 and len(cand) == 1:
+            pick = cand
+        else:
+            # several (or few fixed bytes): the hit that abuts an entry (d3dx8's COMDATs are packed), with the
+            # most relocated fields agreeing; under 6 fixed bytes one such field at least
+            pick = [c for c in cand if c[2] and (fixed >= 6 or c[1])]
+            if len(pick) > 1:
+                top = max(c[1] for c in pick)
+                pick = [c for c in pick if c[1] == top]
+        if len(pick) != 1:
             if verbose:
-                print("  search %s: %d hits" % (tname, len(hits)))
+                print("  search %s: %d hits, %d candidates" % (tname, len(hits), len(pick)))
             continue
-        h = hits[0]
-        if not gap_ok(h, len(data), tname):
+        h, _ok, nb = pick[0]
+        name = tname
+        if len(group) > 1:
+            # an /OPT:ICF fold of ours: the name of the member the abutting entries come from
+            objs = {e[2] for n in nb for e in link.by_table.get(n, [])}
+            sel = [n for n in group if link.by_table[n][0][2] in objs]
+            if len(sel) != 1:
+                if verbose:
+                    print("  search %s: fold of %d names, none (or several) of the neighbours' member" % (tname, len(group)))
+                continue
+            name = sel[0]
+        if not gap_ok(h, len(data), name):
             continue
-        out.append((h, tname))
+        out.append((h, name))
         bisect.insort(starts, h)
-        rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, tname))
-        names.add(tname)
+        rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, name))
+        names.add(name)
     return out
 
 
