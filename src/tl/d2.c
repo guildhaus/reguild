@@ -4963,8 +4963,11 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
 
 /* tl:0x464990, the TL's: the view is drawn in two 256-pixel halves, each onto its render target (viewSurf, then
    texSurf, each first filled from its texture), the windows and objects moved up by 256 for the second; no shape
-   rectangles; the quads queued since the call are flushed into each target. Draft: stack slots and registers (the
-   image's frame keeps yoff at [esp + 0x14] and the window pointer in esi); the clip rectangle's forms tried */
+   rectangles; the quads queued since the call are flushed into each target. The clip's left edge is max(0, clipx0)
+   (tl:0x464b28 setl; the top edge max(.., 0), setle). Draft (raw 25 short): the caption mode lives in a frame slot
+   in the image (tl:0x464c4b mov [esp + 0x14], 0; or al, 8 through eax), ours in ebp, and the image holds v in ebp;
+   tried: mode as int / unsigned char / block locals per case, ex / ey / ew at function level, the declaration
+   order. Also stack slots (the image's frame keeps yoff at [esp + 0x18]). */
 void d2_RedrawView(int view) {
   D2VIEW *v;
   D2OBJ *o;
@@ -5002,7 +5005,7 @@ void d2_RedrawView(int view) {
           x = o->x - v->viewX;
           y = yoff - v->viewY + o->y;
           if (o->used != 0) {
-            d2_SetClipRect(max(o->clipx0, 0), max(o->clipy0 + yoff, 0), min(o->clipx1, 0x100),
+            d2_SetClipRect(max(0, o->clipx0), max(o->clipy0 + yoff, 0), min(o->clipx1, 0x100),
                            min(o->clipy1 + yoff, 0x100));
             switch (o->type) {
             case 1:
