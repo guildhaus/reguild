@@ -415,8 +415,12 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
 #ifdef DCP_TARGET_tl
 /* tl:0x44b0d0, the TL's: the box's corners go to the surf's box (D3SURF tl:0x000, d3_DrawObjectCB reads them); a
    running animation's box covers both key frames of each slot (frame and nextFrame), else the stock object's box
-   (D3BGF.box, d3iot_Finish).
-   Draft: the image pushes esi after the nkeys test (one byte later), the rest follows. */
+   (D3BGF.box, d3iot_Finish). One final return (the two box loops in if / else): with a return in each arm VC6
+   pushed esi in the prologue, the image pushes it after the nkeys guard (826 -> 36 bytes); writing through info
+   and mat (no copies) is the same code.
+   Draft (36 bytes): the first loop's sums take their products in another order (the image y, z, x for e[0] and
+   x, z, y for e[1] / e[2]; ours y, x, z and x, y, z; the mesh box loop matches), and the mesh box loop's
+   `xor ecx, ecx` stands one instruction later in the image. */
 D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 #define XFORM(d, s, m)                                                         \
   ((d)->x = ((s)->x) * (m)->_11 + ((s)->y) * (m)->_21 + ((s)->z) * (m)->_31 +  \
@@ -425,8 +429,6 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
             (m)->_42,                                                          \
    (d)->z = ((s)->x) * (m)->_13 + ((s)->y) * (m)->_23 + ((s)->z) * (m)->_33 +  \
             (m)->_43)
-  D3SURF *ctl = info;
-  D3MATRIX *m = mat;
   D3VECTOR4 mn, mx;
   D3VECTOR4 c[8];
   D3ANIMFRAME *fr;
@@ -434,7 +436,7 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 
   if (info->nkeys == 0)
     return 0;
-  if (ctl->active) {
+  if (info->active) {
     mn.x = 1e10f;
     mn.y = 1e10f;
     mn.z = 1e10f;
@@ -442,15 +444,15 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
     mx.y = -1e10f;
     mx.z = -1e10f;
     for (i = 0; i < 3; i++) {
-      if (ctl->slots[i].data) {
-        fr = &ctl->slots[i].data->frames[ctl->slots[i].frame];
+      if (info->slots[i].data) {
+        fr = &info->slots[i].data->frames[info->slots[i].frame];
         mn.x = min(mn.x, fr->min.x);
         mn.y = min(mn.y, fr->min.y);
         mn.z = min(mn.z, fr->min.z);
         mx.x = max(mx.x, fr->max.x);
         mx.y = max(mx.y, fr->max.y);
         mx.z = max(mx.z, fr->max.z);
-        fr = &ctl->slots[i].data->frames[ctl->slots[i].nextFrame];
+        fr = &info->slots[i].data->frames[info->slots[i].nextFrame];
         mn.x = min(mn.x, fr->min.x);
         mn.y = min(mn.y, fr->min.y);
         mn.z = min(mn.z, fr->min.z);
@@ -484,11 +486,11 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
     c[7].y = mx.y;
     c[7].z = mx.z;
     for (i = 0; i < 8; i++)
-      XFORM(&info->box[i], &c[i], m);
-    return info->box;
+      XFORM(&info->box[i], &c[i], mat);
+  } else {
+    for (i = 0; i < 8; i++)
+      XFORM(&info->box[i], &info->mesh->box[i], mat);
   }
-  for (i = 0; i < 8; i++)
-    XFORM(&info->box[i], &info->mesh->box[i], m);
   return info->box;
 #undef XFORM
 }
