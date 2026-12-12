@@ -712,6 +712,7 @@
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
 0x00431ee0 d3_SetViewport
+0x00432100 d3_Init
 0x004323a0 d3_Shutdown
 0x004325a0 d3_ApplyGraphicsOptions
 0x00432660 d3_SpawnObject
@@ -777,6 +778,7 @@
 0x0043a910 d3fl_FarDist
 0x0043ad20 d3fl_SetShift
 0x0043ad60 d3_CreateObject
+0x0043ae80 d3if_SelectTextureSet
 0x0043b030 d3if_Delete
 0x0043b050 d3if_Show
 0x0043b100 d3if_ShowCB
@@ -786,6 +788,7 @@
 0x0043b480 d3if_InitScene
 0x0043b680 d3if_Prerender
 0x0043b6c0 d3if_PrecacheCB
+0x0043b720 d3if_SelectScene
 0x0043bbf0 d3if_ClearScene
 0x0043bd00 d3if_MoveCB
 0x0043bd50 d3if_MoveObject
@@ -808,9 +811,12 @@
 0x0043dab0 d3_SetLightKeyCB
 0x0043de50 d3_SetFogSet
 0x0043dfa0 d3_WriteObject
+0x0043e440 d3_WriteMap
 0x0043e6c0 d3_SceneVersion
+0x0043e6f0 d3_SaveScene
 0x0043e890 rd_object
 0x0043f5b0 d3io_ReadFloor
+0x0043fae0 d3_LoadScene
 0x00440060 d3_LoadGroup
 0x00440180 d3io_SetStockDir
 0x004401a0 d3io_StockFile
@@ -7418,6 +7424,7 @@
 0x0066179c d3if_CamVorne
 0x006617a0 d3if_CamSeite
 0x006617a4 d3if_MegaCam
+0x006618bb d3if_TexturesEvicted
 0x006618c4 d3_LodMissing
 0x006618e0 d3io_StockPath
 0x006619e0 bgi_Depth
@@ -8204,6 +8211,7 @@
 0x00fe7140 d3l_Culled
 0x00fe7144 d3l_Lights
 0x00fe7148 d3io_StockDirectory
+0x00fe714c d3if_LastMegaCamPtr
 0x00fe7160 d3if_Fog
 0x00fe71c0 d3i_Levels_arr
 0x00fe7460 d3fl_AxisZ
@@ -8259,12 +8267,15 @@
 0x00ff78d0 d3e_ZSavedFar
 0x00ff78d4 d3_ViewHeight
 0x00ff78d8 d3_ViewW_afi5
+0x00ff78e0 d3engine_CfgInfo
 0x00ff7940 d3anim_Last
 0x00ff7aac d3_DrawnVerts_ari3
 0x00ff7ab0 d3_TexSwitches_val
 0x00ff7ab4 d3_HalfH_val
+0x00ff7ab8 d3_YAngHalf
 0x00ff7abc d3_WHalf
 0x00ff7ac0 d3_XCenter
+0x00ff7ac4 d3engine_XAngleHalf
 0x00ff7ac8 d3_flCentreY
 0x00ff7ad0 d3d_Cfg
 0x00ff7ad8 d3d_MatAlpha

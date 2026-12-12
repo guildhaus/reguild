@@ -110,6 +110,7 @@ void d3_LightSetup(float r, float scale, D3VECTOR4 *pts, D3MATRIX *posm, D3MATRI
 extern D3OBJECT *d3l_Visible;                     /* tl:0x661a0c, d3_light */
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius); /* tl:0x42fe50, d3_anim */
 void d3fl_Init(char mips, char shift);           /* tl:0x434990, d3_fl */
+void tex_Init(int count, int mips);              /* tl:0x450f90, ts_texture */
 int d3fl_Prepare(struct D3FLMAP *map);            /* tl:0x439a10, d3_fl */
 void d3fl_DrawTiles(struct D3FLMAP *map);         /* tl:0x439dc0, d3_fl */
 void d3fl_DrawWaters(struct D3FLMAP *map, char water); /* tl:0x439930, d3_fl */
@@ -1136,51 +1137,23 @@ void d3_SetHardwareMode(int on) {
     d3_LightInvalidate(1);
   }
 }
-/* 0x43bc20, starts the engine: copies the configuration, sets the display mode (and Direct3D), allocates
-   the sort buffers and the shadow object, sets the viewport and fills the noise table; clears
-   d3engine_CfgInfo.maxhicol and the write-only flags. unk is the instance, handed to dd_Init / d3d_Init / dd_SetMode. */
+/* tl:0x432100, starts the engine: copies the configuration (clipping the view to the screen), sets up the object,
+   stock and animation lists, the lights (at most 8, the device's MaxActiveLights), textures, render states, terrain,
+   shadows and sky, then the viewport, and clears the scenes. The TL's form: the device is d8_vesa's (no dd_Init /
+   d3d_Init / dd_SetMode, no sort buffers, no noise table); wnd and unk are not read. */
 
 char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
-  int i, k, n;
-  unsigned char x, y, c;
+  DWORD lights;
 
-  d3_D3DActive = 0;
   d3_EditorMode = 0;
   D3E_COPY_AT(offset d3engine_CfgInfo, cfg, sizeof(D3INITCFG));
   if (d3engine_CfgInfo.viewW + d3engine_CfgInfo.viewX > (float)d3engine_CfgInfo.w)
     d3engine_CfgInfo.viewW = (float)d3engine_CfgInfo.w - d3engine_CfgInfo.viewX;
   if (d3engine_CfgInfo.viewH + d3engine_CfgInfo.viewY > (float)d3engine_CfgInfo.h)
     d3engine_CfgInfo.viewH = (float)d3engine_CfgInfo.h - d3engine_CfgInfo.viewY;
-  if ((d3engine_CfgInfo.mode == 0 || d3engine_CfgInfo.mode == 2 || d3engine_CfgInfo.mode == 4) && d3engine_CfgInfo.d3d)
-    d3engine_CfgInfo.d3d = 0;
-  if (d3engine_CfgInfo.mode) {
-    if (!dd_Init(d3engine_CfgInfo.mode, d3engine_CfgInfo.bpp, wnd, unk))
-      return 0;
-    if (d3engine_CfgInfo.d3d)
-      d3_D3DActive = d3d_Init(d3engine_CfgInfo.bpp, wnd, unk);
-    else
-      d3_D3DActive = 0;
-  }
-  if (!dd_SetMode(d3engine_CfgInfo.w, d3engine_CfgInfo.h, d3engine_CfgInfo.bpp, d3engine_CfgInfo.mode, wnd, unk,
-                  0)) /* the TL's D3INITCFG has no triple (include/d3_engine.h); d3_Init's TL form tl:0x432100 is not written */
-    return 0;
-  for (i = 0; i < 128; i++)
-    d3_aClipPool[i].flags &= 0x7f;
   d3_ClipNone = 6;
   d3_ClipFlagA = 0;
   d3_ClipFlagB = 0;
-  dd_SetClipRect((int)d3engine_CfgInfo.viewX, (int)d3engine_CfgInfo.viewY,
-                 (int)(d3engine_CfgInfo.viewW + d3engine_CfgInfo.viewX - 1.0f),
-                 (int)(d3engine_CfgInfo.viewH + d3engine_CfgInfo.viewY - 1.0f));
-  d3_TriangleFuncs[0] = d3io_NoopCallback;
-  d3_TriangleFuncs[1] = d3io_NoopCallback;
-  d3_TriangleFuncs[3] = d3io_NoopCallback;
-  d3_TriangleFuncs[2] = d3io_NoopCallback;
-  d3_TriangleFuncs[4] = d3io_NoopCallback;
-  d3_TriangleFuncs[5] = d3io_NoopCallback;
-  d3_SortBuffer = mem_Alloc(d3engine_CfgInfo.maxpolys * sizeof(D3SORTENT), "d3:PolyList1");
-  d3engine_SortTmpPtr = mem_Alloc(d3engine_CfgInfo.maxpolys * sizeof(D3SORTENT), "d3:PolyList2");
-  d3_SortPtr = d3_SortBuffer;
   d3_SortCount_cnt = 0;
   d3engine_ObjEnd.flags |= D3OF_F3;
   d3e_TopHead_rec.flags |= D3OF_F3;
@@ -1198,25 +1171,19 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3engine_First.next = &d3anim_Last;
   d3anim_Last.prev = &d3engine_First;
   d3io_StockDirectory = 0;
-  d3_ShadeInit(0x200, 1);
+  lights = d8_D3DCaps.MaxActiveLights;
+  if (lights > 8)
+    lights = 8;
+  d3_ShadeInit(0x200, lights);
   d3_FrameCount = 0;
-  tex_Init(d3engine_CfgInfo.texcount, 0, d3engine_CfgInfo.texParam, 0x40);
-  if (d3_D3DActive) {
-    d3_D3DActive = d3d_CreateDevice(
-        8, d3engine_CfgInfo.texbpp, dd_BitsR + dd_cGBits + dd_BBitsVal, d3engine_CfgInfo.zbpp);
-    if (d3_D3DActive) {
-      d3d_SetConfig(&d3_DefaultD3DConfig);
-      d3d_SetWBuffer(1);
-      d3_fog_color.col = 0;
-      d3_MipSkip = d3engine_CfgInfo.texShift;
-    }
-  }
+  tex_Init(d3engine_CfgInfo.texcount, d3engine_CfgInfo.texParam);
+  d3d_SetConfig(&d3_DefaultD3DConfig);
+  d3d_SetWBuffer(1);
+  d3_fog_color.col = 0;
+  d3_MipSkip = d3engine_CfgInfo.texShift;
   d3fl_Init(d3engine_CfgInfo.flArg, d3engine_CfgInfo.flFlag);
-  /* the TL's shadows (src/tl/d3s.c): 0x100 cache entries, the texture format with alpha (tl:0x4322c8); no
-     shadow object follows (tl:0x4322df) */
   d3_InitShadows(d3engine_CfgInfo.shadowSize, 0x80, 0x100, 0x20, 0, 1, 0x20);
   d3sky_InitColors();
-  d3_SetHardwareMode(d3_D3DActive);
   d3_EngineReady = 1;
   d3_SetViewport(d3engine_CfgInfo.viewW, d3engine_CfgInfo.viewH, d3engine_CfgInfo.viewX, d3engine_CfgInfo.viewY,
                  d3engine_CfgInfo.zn, d3engine_CfgInfo.zf, d3engine_CfgInfo.scale, d3engine_CfgInfo.w, d3engine_CfgInfo.h);
@@ -1224,20 +1191,6 @@ char d3_Init(D3INITCFG *cfg, HWND wnd, int unk) {
   d3engine_XAngleHalf = (float)atan2(d3_WHalf, d3_ScaleXVal);
   d3_YAngHalf = (float)atan2(d3_HalfH_val, d3e_ScaleY);
   D3_ZERO_AT(offset d3_Scenes_afa5, sizeof(d3_Scenes_afa5));
-  for (i = 0; i < 256; i++)
-    for (k = 0; k < 256; k++)
-      d3_Noise_aho5[i][k] = rand() * 256 / RAND_MAX;
-  for (n = 15; n; n--) {
-    for (i = 0; i < 256; i++) {
-      for (k = 0; k < 256; k++) {
-        x = rand() * 256 / RAND_MAX;
-        y = rand() * 256 / RAND_MAX;
-        c = d3_Noise_aho5[x][y];
-        d3_Noise_aho5[x][y] = d3_Noise_aho5[i][k];
-        d3_Noise_aho5[i][k] = c;
-      }
-    }
-  }
   par_Init();
   return 1;
 }

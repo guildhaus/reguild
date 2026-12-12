@@ -529,7 +529,9 @@ char d3_LoadScene(char *name, void *f, D3IOPROGRESS progress) {
         bio_rd_s(in, cam);
         bio_rd_i(in, &t);
         bio_rd_v3(in, &v);
+#ifndef DCP_TARGET_tl /* d3_LoadScene tl:0x43fae0: the grey level is read and dropped (the TL has no software lighting) */
         d3if_Gray = t;
+#endif
         d3_AmbientColor.x = v.x;
         d3_AmbientColor.y = v.y;
         d3_AmbientColor.z = v.z;

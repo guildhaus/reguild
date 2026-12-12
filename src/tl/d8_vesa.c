@@ -699,28 +699,19 @@ int dd_EnumDrivers(void) {
 }
 
 /* STUB, not in the image (it goes when the TL's other units are reconstructed): what the exe's code still left in
-   the TL's sources names of the exe's DirectDraw layer, so that the TL links: src/tl/d3_engine.c (dd_Init,
-   dd_SetMode, dd_SetClipRect, dd_LockNoWait, dd_Unlock, the colour bit counts), d3_interface (d3d_Error,
-   d3d_hr_ayu7, dd_WVar / dd_HVal), d2 (dd_Page, dd_StridePixelsVal) and svtip (dd_Lock, dd_Unlock, dd_lpSurface).
+   the TL's sources names of the exe's DirectDraw layer, so that the TL links: src/tl/d3_engine.c (dd_LockNoWait,
+   dd_Unlock), d3_interface (d3d_Error, d3d_hr_ayu7, dd_WVar / dd_HVal) and d2 (dd_Page, dd_StridePixelsVal).
    Defined here, after the real code and data, so that nothing of d8_vesa moves: each datum = 0 (.bss, no common),
    each function the minimum. The TL's own code calls none of it (tl:0x417fe0..0x419969 is above). */
 long d3d_hr_ayu7 = 0;
-int dd_BBitsVal = 0, dd_BitsR = 0, dd_cGBits = 0;
-void *dd_lpSurface = 0;
 int dd_WVar = 0, dd_HVal = 0, dd_Page = 0, dd_StridePixelsVal = 0;
 int d8_StubCalls = 0; /* each stub stores its own number, so that /OPT:ICF folds none with the image's functions */
 void d3d_Error(char *file, int line, char *call) { d8_StubCalls = 1; }
-char dd_Init(int mode, int bpp, HWND parent, int unk) { return d8_StubCalls = 7; }
-char dd_Lock(void) { return d8_StubCalls = 8; }
 char dd_LockNoWait(void) { return d8_StubCalls = 9; }
-void dd_SetClipRect(int left, int top, int right, int bottom) { d8_StubCalls = 14; }
-char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused, char triple) { return d8_StubCalls = 15; }
 void dd_Unlock(void) { d8_StubCalls = 17; }
 
 /* STUB, not in the image: the exe's software lighting (d3_light.c; the TL lights through Direct3D 8, src/tl/d3_light.c)
-   that the exe's code left in d3_engine, d3_interface, d3_fl, d3_int_io and d3_wr_io still names until the TL's
-   versions of their callers are reconstructed */
-float d3if_Gray = 0;
+   that the exe's code left in d3_interface still names until the TL's versions of its callers are reconstructed */
 char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
 
 /* STUB, not in the image: the exe's floor texture cache (d3_fl.c; the TL draws the ground as meshes, src/tl/d3_fl.c)
@@ -729,8 +720,6 @@ char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
 void d3fl_Flush(void) { d8_StubCalls = 68; }
 
 /* STUB, not in the image: the exe's Direct3D 6 part of d3_d3d that the TL's d3_d3d (src/tl/d3_d3d.c) has not (the
-   TL's device is d8_vesa's); the exe's code left in src/tl/d3_engine.c (d3d_Init, d3d_CreateDevice) and
-   d3_interface (d3d_D3D, d3d_Device) still names them until the TL's versions of their callers are reconstructed */
+   TL's device is d8_vesa's); the exe's code left in d3_interface (d3d_D3D, d3d_Device) still names them until the
+   TL's versions of their callers are reconstructed */
 void *d3d_D3D = 0, *d3d_Device = 0;
-char d3d_Init(int bitplanes, HWND wnd, int unk) { return d8_StubCalls = 32; }
-char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) { return d8_StubCalls = 33; }

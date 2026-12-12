@@ -133,8 +133,12 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
   struct TSTEXTURE *tex;
   char *name;
   unsigned char opts, fmt;
+#ifdef DCP_TARGET_tl
+  char buf1[256];
+#else
   char buf1[256], buf2[256];
   int j, replaced;
+#endif
   D3BGF *ops;
 
   if (!obj || !obj->material || !surf)
@@ -162,15 +166,18 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
         tex_GetParams(old, &opts, &fmt);
         tex = tex_Load(name, old->flags, opts, fmt);
         if (tex) {
+#ifdef DCP_TARGET_tl /* tl:0x43ae80: the texture goes into both halves of the part's handle table, no triangle
+                        is touched (the TL draws the part's mesh with its handles) */
+          if (reload)
+            tex_Reload(tex);
+          ((struct TSTEXTURE **)surf->texHandles)[i] = tex;
+          ((struct TSTEXTURE **)surf->texHandles)[ops->ntex + i] = tex;
+#else
           D3TRI *t;
 
           replaced = 0;
           if (reload)
-#ifdef DCP_TARGET_tl
-            tex_Reload(tex);
-#else
             tex_Reload(tex, 0);
-#endif
           ((struct TSTEXTURE **)surf->texHandles)[i] = tex;
           t = surf->tris;
           for (j = 0; j < surf->ntris; j++, t++)
@@ -183,6 +190,7 @@ char d3if_SelectTextureSet(D3OBJECT *obj, D3SURF *surf, unsigned char set,
                 buf2,
                 "SelectTextureSet: no polys w/ %s found to replace w/ %s in %s",
                 old->name, name, obj->name);
+#endif
           tex_Release(old);
         } else {
           sprintf(buf1,
@@ -487,12 +495,14 @@ char d3if_SelectScene(int index, char keep) {
   if (index >= 0x40)
     return 0;
   if (index != d3_CurrentScene) {
+#ifndef DCP_TARGET_tl /* tl:0x43b720: the TL has no mirror planes */
     if (!keep && d3_Mirror.obj && d3_Mirror.planes) {
       mem_Free(d3_Mirror.planes);
       d3_Mirror.planes = 0;
       d3_Mirror.obj = 0;
       d3_Mirror.info = 0;
     }
+#endif
     d3_Scenes_afa5[d3_CurrentScene].first = d3_TopFirst;
     d3_Scenes_afa5[d3_CurrentScene].last = d3_TopLast;
     if (d3_Scenes_afa5[d3_CurrentScene].first == &d3engine_ObjEnd &&
@@ -586,19 +596,24 @@ char d3if_SelectScene(int index, char keep) {
         d3sm_Destroy(d3sm_Shadow);
         d3sm_Shadow = 0;
       }
+#ifndef DCP_TARGET_tl /* the TL has no sort buffer (tl:0x43bbb4 resets the count only) */
       d3_SortPtr = d3_SortBuffer;
+#endif
       d3_SortCount_cnt = 0;
       d3_SetFog(d3_Scenes_afa5[index].fog.start, d3_Scenes_afa5[index].fog.end,
                 d3_Scenes_afa5[index].fog.col.c);
     }
   }
   if (!keep) {
+#ifndef DCP_TARGET_tl /* tl:0x43bbc6 / 0x43bbda: the TL evicts no textures here (Direct3D 8 manages them) and
+                         only sets the flag */
     d3if_TexturesEvicted = 0;
     if (d3_Hardware && d3d_D3D && d3_Busy <= 0 &&
         (d3if_SceneSwitches++ & 0xf) == 0 &&
         (d3d_hr_ayu7 = d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D)) != 0)
       d3d_Error(__FILE__, 682,
                 "d3d_D3D->lpVtbl->EvictManagedTextures(d3d_D3D)");
+#endif
     d3if_TexturesEvicted = 1;
   }
   return 1;
