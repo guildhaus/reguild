@@ -4790,7 +4790,9 @@ int d2_CreateChildWindow(short x, short y, short pw, short h,
     return -1;
   n = d2_CreateWindow(w->x - w->scrollX + x, w->y - w->scrollY + y, pw, h,
                       flags);
+#ifndef DCP_TARGET_tl /* tl:0x462690 does not add it to the drawing order */
   d2_AddToDrawOrder(d2_WinsTbl[n].parent, w);
+#endif
   w->objs[w->nobjs] = d2_WinsTbl[n].parent;
   d2_Objs_ptr[d2_WinsTbl[n].parent].win = w;
   d2_Objs_ptr[d2_WinsTbl[n].parent].clipy0 = w->y + y;
@@ -4799,9 +4801,14 @@ int d2_CreateChildWindow(short x, short y, short pw, short h,
   d2_Objs_ptr[d2_WinsTbl[n].parent].clipx1 = w->x + x + pw;
   d2_Objs_ptr[d2_WinsTbl[n].parent].buf = d2_Objs_ptr[w->parent].buf;
   w->nobjs++;
+#ifdef DCP_TARGET_tl /* no frame border added */
+  if (d2_WinsTbl[n].h + y > w->contentHeight)
+    w->contentHeight = d2_WinsTbl[n].h + y;
+#else
   d2_GetFrameSize(w, &ww, &hh);
   if (d2_WinsTbl[n].h + y > w->contentHeight)
     w->contentHeight = d2_WinsTbl[n].h + ww * 2 + y;
+#endif
   return n;
 }
 /* 0x472c80, size of the frame pieces of a window (0 if it has no frame) */
