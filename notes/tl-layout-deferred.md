@@ -118,7 +118,6 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 | item | TL address | its TL caller (stubbed) |
 |---|---|---|
 | d2_DrawQuadNow | 0x46b780 | d2_LayoutButtons' TL form (tl:0x461659, in the unplaced code tl:0x45fc20..0x461670) |
-| d2_DrawTexNow / d2_SetQuadAlpha | 0x46b990 / 0x46a9e0 | d2_DrawFade, d2_DrawTextBox, d2_LayoutButtons, the TL's d2_DrawObjects (tl:0x45d894); d2_SetQuadAlpha is called only by these two |
 | d2_DrawShapeScaledLit | 0x46bc50 | the TL's d2_DrawObjects (tl:0x45dc3e, in tl:0x45d7c0..0x45e420), d2_CountPointerItems |
 
 With the TL's device reset (d3_ResetDevice tl:0x434120, main_WindowProc's TL form, d3_tools' weather vertex
@@ -135,3 +134,5 @@ _tr_init and the two D3DX jpeg members are byte again.
 With the TL's shape module (src/tl/shp.c) d3t_InflateObjectTree, d3_Shutdown, d3_DeflateScene and d3_InflateScene are
 byte again (ICF, their rows stay). With sv_RunFrame's TL form (byte; d2_EndFrame placed, its row removed; the TL's
 d2_FlushDirty is empty) ai_DecideLeisureAction fell again (ICF, its row).
+With d2_DrawObjCaption's TL form (byte) d2_DrawTexNow and d2_SetQuadAlpha are placed (their row removed);
+ai_DecideLeisureAction fell again with d2's TL functions (ICF, its row).

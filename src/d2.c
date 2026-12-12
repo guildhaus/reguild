@@ -523,8 +523,10 @@ void d2_RestoreShapes(D2VIEW *buf) {
     for (i = 0; i < 0x300; i++) {
       s = &d2_Shapes[i];
       if (s->owner == buf) {
+#ifndef DCP_TARGET_tl /* tl:0x459a90: the TL only forgets them */
         d2_BlitPart(s->x, s->y, s->w, s->h, buf->texSurf, s->x, s->y,
                     buf->viewSurf);
+#endif
         memset(s, 0, sizeof(D2SHAPE));
       }
     }
@@ -705,7 +707,11 @@ int d2_GetPicEx(int idx, void **pic, int *real) {
 void d2_SetObjPic(int obj, int pic) {
   D2OBJ *o = &d2_Objs_ptr[obj];
 
+#ifdef DCP_TARGET_tl /* tl:0x459eb0: also when the picture is the same */
+  {
+#else
   if (o->pic != pic) {
+#endif
     if (o->type < 0x40)
       d2_SubRefcount(o->pic);
     o->data = d2_GetPic(pic);
@@ -740,7 +746,9 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   d2_DrawShape(x, y, arg, pic, 0);
   d2_DrawShape(x, f0->h + 100 + y, arg, pic, 1);
   d2_DrawShape(x, f0->h + y, arg, pic, 2);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles (tl:0x45a020) */
   d2_AddDirty(x - 0xc, y, 0x40, f1->h + 100 + f0->h);
+#endif
   y = dm_L.y - (f3->h >> 1);
   x += (f0->w >> 1) - (f3->w >> 1);
   d2_DrawShape(x, y, arg, pic, 3);
@@ -749,7 +757,11 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   if (dlg->value < 100000 && -100000 < dlg->value) {
     d2_SetFont(d2_DefaultFont + 1);
     itoa(dlg->value, buf, 10);
+#ifdef DCP_TARGET_tl /* tl:0x45a0bb: the locals */
+    d2_DrawTextBox(x, y, f3->w, f3->h, arg, buf, 8);
+#else
     d2_DrawTextBox(d2_PointerXVal, d2_PtrYVal, f3->w, f3->h, arg, buf, 8);
+#endif
   }
 }
 /* 0x4694c0, draws an input field (and the slider-like frame around it) */
@@ -2161,7 +2173,12 @@ void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
 /* 0x46d220, draws the caption of an object (style bit 4: below it, bit 0x20: with a sprite behind) */
 
 void d2_DrawObjCaption(D2OBJ *o) {
+#ifdef DCP_TARGET_tl
+  unsigned char flags; /* tl:0x45d7ed, a byte */
+  int x, y, font;
+#else
   int flags, x, y, font;
+#endif
 
   if (o->caption[0] == 0 || (o->style & 0x40) != 0)
     return;
@@ -2184,11 +2201,16 @@ void d2_DrawObjCaption(D2OBJ *o) {
     font = d2_DefaultFont + 1;
   d2_SetFont(font);
   if (o->style & 0x20) {
+#ifdef DCP_TARGET_tl /* tl:0x45d864: the queued quads first, then the caption texture over the picture */
+    d2_FlushQuads(0, 0, 0);
+    d2_DrawTexNow(o->x, o->y, o->picW, o->picH, d2_CaptionTex->d3dtex, 0.5f);
+#else
     d2_UnlockSurface(d2_ScreenSurf);
     d3if_DrawSprite(d2_CaptionTex, o->picW / 2 + o->x, o->picH / 2 + o->y, 0,
                     (float)o->picW / (float)d2_CaptionTex->size,
                     (float)o->picH / (float)d2_CaptionTex->size, 0.5f);
     d2_LockSurface(d2_ScreenSurf);
+#endif
   }
   if (o->style & 4) {
     d2_DrawTextBox(o->x - 0x30, o->y + o->h, o->picW + 0x60, o->h,
