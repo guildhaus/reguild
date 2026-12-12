@@ -1073,9 +1073,8 @@ extern float d3e_Aspect; /* tl:0xfe7918, below */
 
 void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
                     float scale, int a, int b) { /* tl:0x431ee0, no d3_ViewBottomEffect_val / d3_flViewZScale / cleared flags; the
-                                    projection goes to the device (d3d_SetViewport) after the frustum. Open: the image
-                                    stores d3e_Aspect and loads it again (fstp / fld at +0x13f), ours keeps it (fst);
-                                    tried: a cast, a chained assignment, double constants, the factors swapped */
+                                    projection goes to the device (d3d_SetViewport) after the frustum; scale stored
+                                    after the aspect (the store between moves the whole store block) */
   int left, top, right, bottom;
   float hw, hh;
 
@@ -1093,10 +1092,10 @@ void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
     d3_HalfH_val = hh = h * 0.5f;
     d3_ViewX_py9 = x;
     d3_ViewY_fz7 = y;
-    d3_ScaleXVal = scale;
     d3_flCentreY = hh + y;
     d3_flInvFarZ = 1.0f / zf;
     d3e_Aspect = b * 4.0f / (a * 3.0f);
+    d3_ScaleXVal = scale;
     d3e_ScaleY = d3e_Aspect * scale * -1.0f;
     left = (int)(x + 0.5f);
     top = (int)(y + 0.5f);
