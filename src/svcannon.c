@@ -263,6 +263,8 @@ extern char ai_ShotCallbackArg[0x40];
    on the quit control sets sv_PopRequest. The teardown fades out again, closes the three windows, removes the two
    objects, deletes the 3D objects, re-enables the listed objects, restores viewport, clip rectangle, scene, sky and
    camera and releases the callback of the run record */
+/* Open (tl): 14 bytes of frame order: the TL has the saved scene below the saved rectangle and bmin below bmax.
+   A record with the scene first gives 4 bytes in the TL but breaks the exe; separate locals give 15. */
 void ai_CannonScene(AIBLD *rec) {
   GVEFFECT *run;
   CANNONSCENE sc;

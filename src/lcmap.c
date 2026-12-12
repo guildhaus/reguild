@@ -307,6 +307,9 @@ void ai_PlaceMapControls(int screen, int id) {
    the request filter (ai_PassesMapPickFilter) is greyed out; then the crests. With the flag 4 the ambush spots
    (picture 0x550) and with 8 the building placement sites (0x54f) are added; the window scrolls to the player's
    building (else the fallback building, else the camera), clamped to the map. */
+/* Open (tl): 1 byte, the base / index order of one store at tl:+0x972 (an optimizer temp whose id would have to
+   sort below the global's, (id & 0x3ff) < 0x17); disabled trace lines move it only in steps of 32 ids (1..39
+   lines tried); not declaration-set sensitive (0..63 externs). */
 void ai_BuildTownMap(LCMAPWIN *m) {
   struct D3SM *hm;
   int x;

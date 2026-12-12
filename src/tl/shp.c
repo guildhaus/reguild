@@ -131,6 +131,8 @@ D2FILESHP *d2_GetFileShape(D2FILEBANK *bank, int i) {
 }
 
 /* tl:0x469340, steps all animations; the TL's bank has no frame table: an animation shows its frames in order */
+/* Open: 4 bytes, eax / edx rotated in the frame step (tl:0x4693dc); tried the compare forms, +=, else if and the
+   statement orders; not declaration-set sensitive (0..63 externs). */
 void d2_StepAnims(void) {
   int i, ok;
   int step;
@@ -228,6 +230,8 @@ void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, sizeof(D2ANIM)); }
    d2_ShapeMaxTile; halved while it would stay three quarters empty and split is set), as many such textures as
    the parts fill and, for the rest (split), the plan of a smaller texture behind them; sizes gets each texture's
    size, *count their number. Always 1 */
+/* Open: 14 bytes in the smaller plan's copy (tl:0x4696cc): the image keeps n in eax for memcpy's length and
+   k += n, ours reloads it; tried a count local, k = k + n, n << 2, n >= 1. */
 int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   int big, k, area, i, p, nx, ny, per, rest;
   unsigned int t;
