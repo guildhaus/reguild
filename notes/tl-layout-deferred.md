@@ -23,8 +23,9 @@ function count when a change is judged; differences that come only from these ca
 | _tr_init | 0x456ae0 | ICF survivor | +0x0 call into the empty group (init_RoomNoOp ..): ours reaches rmsg.c's copy (0x4b0810); byte again since the D3DX matrix change, a draft again since the TL's D2VIEW (ours reaches 0x4ad540) |
 | d3_Shutdown | 0x4323a0 | ICF survivor | +0x1dc `call d3fl_Exit` into the empty group (the image's d3t_InflateObjectTree): ours calls the surviving copy (d8_vesa.c's 0x41a670 since the TL's d3s) |
 | he_ReleaseEvents | 0x52bc00 | ICF survivor | +0x5 / +0x14 / +0x23 calls into the `return 0` group (the image's ch_CreateLowPolyBody): ours reaches another copy since the D3DX matrix change (d3_mat.c's three functions left the TL link); byte with the TL's texture manager (925bc33d .. 2f656f09), a draft again since the TL's D2VIEW (the group's survivor moved from sv.c's copy to amr.c's) |
+| cm_InitScenes | 0x4d3940 | ICF survivor | +0x2d push the empty group's survivor (cmscene's registration of main_Nothing's copy, the image's d3t_InflateObjectTree): ours pushes the copy our link keeps |
 | he_RegisterEventTypes22 | 0x541690 | ICF survivor | +0x0 / +0x5 push the empty group's survivor (the image's d3t_InflateObjectTree): ours pushes the copy our link keeps |
-| ch_ReleaseSit, ch_MoveToScene, ch_StartWalkAnim, ch_ActWalkCells, gm_AssignBuilding | 0x405700, 0x4030f0, 0x4089e0, 0x409900, 0x4f0d30 | ICF survivor | the call of ch_InflateModel (empty in the TL, ch.c), the image's d3t_InflateObjectTree: ours calls the copy our link keeps |
+| ch_ReleaseSit, ch_MoveToScene, ch_StartWalkAnim, ch_ActWalkCells, gm_AssignBuilding, init_AfterTownLoad, he_RunConstruction | 0x405700, 0x4030f0, 0x4089e0, 0x409900, 0x4f0d30, 0x5019d0, 0x55a440 | ICF survivor | the call of ch_InflateModel (empty in the TL, ch.c), the image's d3t_InflateObjectTree: ours calls the copy our link keeps |
 
 Byte again with the TL's d3_sky (src/tl/d3_sky.c, the set of functions our link keeps changed once more):
 d3t_InflateObjectTree, main_Init, gm_ReleaseCharacter, ai_DecideLeisureAction, he_ReleaseEvents (back in

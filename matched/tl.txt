@@ -2867,6 +2867,7 @@
 0x004f9570 gm_LayoutTree
 0x004f9bc0 gm_UpdateTechTree
 0x004fa490 gm_TreeLine
+0x004fa4c0 gm_TechTreeWindow
 0x004fa640 gm_CloseTechTree
 0x004fa650 gm_AddToTreasury
 0x004fa690 gm_Opinion
@@ -3499,8 +3500,10 @@
 0x00559d60 he_CollectChild
 0x00559d90 he_ShowConstruction
 0x0055a0d0 he_ConstructionStage
+0x0055a260 he_CreateConstruction
 0x0055b3d0 he_AllocMissionCheck
 0x0055b440 he_RunMissionCheck
+0x0055b660 he_RegisterEventTypes03
 0x0055b830 he_RegisterEventTypes95
 0x0055b8e0 he_AllocRecipeResearch
 0x0055b9e0 he_RunRecipeResearch
@@ -7130,6 +7133,7 @@
 0x0079bf40 init_TownSounds
 0x0079bf80 ai_pSceneBldg
 0x0079bf84 gm_KindObjNum
+0x0079bf88 gm_TechTreeTimeVar
 0x0079bfa0 gm_TreeNodes
 0x0079cca0 ai_Time_rec
 0x0079ccb0 gm_TechTreeView
