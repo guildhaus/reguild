@@ -56,13 +56,15 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
 | gm_LoadTables | 0x4ec750 | the TL's D3INITCFG (include/d3_engine.h: no triple, no maxhicol; net k = -2) | from +0x1ce: esi / edi swapped for the two table pointers of its loops (the image: edi the index, esi the pointer) |
-| cm_RunTrial | 0x4c9a20 | the TL's D2SEG (include/d2.h: w a dword, no padding; net k = -1) | +0x16ac: the reload of [esp + 0x1c] into ebp after the load of [esp + 0x774] in the image |
 | ai_CharInfoPanel | 0x5b2ff0 | never byte in the TL (polish pass: byte with 3..5, 12..15, 18, 19, 38 or 57 dummy externs right before it, mod 64) | +0xaf1: the three reloads at the join, `mov ebx, [esp + 0x10]` last in the image, first in ours |
 | d3anim_CreateMorphAnim | 0x42d1a0 | never byte in the TL (d3 polish pass: byte with 37..39, 42..58 or 60 dummy externs right before it, mod 64) | +0x399 / +0xa16: two parameter reloads one instruction later in the image (`mov edi, [ebp + 8]` after `mov ebx, [ebp + 0x1c]`) |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL (polish pass: byte with 41, 43, 51 or 59 dummy externs right before it; sv_t's known sensitive chapter, vc6-matching.md) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
 | cm_RunCouncilSession | 0x4c7160 | never byte in the TL (polish round 2: 4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
 
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).
+cm_RunTrial is byte with one more symbol in front of it in cmscene: cm_RandomCitizenModel (unlinked, its body ours)
+spells the model through a local (its row removed). The TL's d2_HidePicture prototype moved from cmscene.c / lobby.c
+into d2.h (beside d2_ShowPicture): no item moved.
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
 prototype (row above). With that prototype he_RunBurglary (b708a618, D2SURF) and ai_TutorialInitChapter2 (the TL's
 D3SKY) are byte again; their rows are removed.

@@ -385,6 +385,9 @@ int d2_CreatePicObj(
     int pic); /* 0x46cd80, d2_OpenPic (short x, y: callers add in 16 bits and push unextended) */
 #endif
 void d2_ShowPicture(int pic); /* 0x46cfd0 */
+#ifdef DCP_TARGET_tl
+void d2_HidePicture(void); /* tl:0x45d790, the background picture off */
+#endif
 void d2_DrawPic(int x, int y, int pic,
                 D2SURF *surf);         /* 0x46d040, draws a picture */
 void d2_DrawObjCaption(D2OBJ *o);      /* 0x46d220, draws a caption */

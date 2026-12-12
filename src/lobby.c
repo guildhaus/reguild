@@ -28,9 +28,6 @@
 
 void lobby_Nothing(
     void); /* unlinked, defined at the end of the unit (an empty body above its callers would let VC6 drop the calls) */
-#ifdef DCP_TARGET_tl
-void d2_HidePicture(void); /* tl:0x45d790, d2.c */
-#endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 extern char ai_OptionsFileArray[288];

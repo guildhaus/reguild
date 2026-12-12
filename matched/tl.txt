@@ -2381,6 +2381,7 @@
 0x004c90c0 cm_SessionAskPlayer
 0x004c91b0 cm_SessionAskAI
 0x004c92a0 cm_CheckTrial
+0x004c9a20 cm_RunTrial
 0x004cbc80 cm_TrialAskPlayer
 0x004cc670 cm_TrialAskAI
 0x004cc7e0 cm_SinkDownAction
