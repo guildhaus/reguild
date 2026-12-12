@@ -3617,7 +3617,11 @@ void d2_SetTextColour(unsigned char a, unsigned char b, unsigned char c) {
 void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                     unsigned int flags) {
   char lines[16][0x60];
+#ifdef DCP_TARGET_tl /* the glyph passed as an int, as to d2_DrawShapeMode2 / 3 (tl:0x45f4ec pushes the same register) */
+  int (*draw)(int, int, void *, void *, int);
+#else
   int (*draw)(int, int, void *, void *, unsigned char);
+#endif
   D2SHP *g;
   char *sp, *p;
   int lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
@@ -3637,6 +3641,13 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   memset(lines, 0, sizeof(lines));
   if (surf != 0 && (flags & 0xa0)) {
     vis = 1;
+#ifdef DCP_TARGET_tl /* tl:0x45f458: the box is always measured (no flag 0x100) */
+    d2_DrawTextBox(x, y, w, h, 0, text, flags);
+    bw = d2_TextDrawnW - d2_TextLeft + x;
+    bx = d2_TextLeft;
+    bh = d2_TextDrawnH;
+    yy = d2_TextTop;
+#else
     if (!(flags & 0x100)) {
       d2_DrawTextBox(x, y, w, h, 0, text, flags);
       bw = d2_TextDrawnW - d2_TextLeft + x;
@@ -3649,6 +3660,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
       bx = x;
       yy = y;
     }
+#endif
     if (flags & 0x80) {
       sw = d2_ScreenWidth;
       if (bx + bw > sw) {
@@ -3674,6 +3686,10 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
     }
     if (yy + bh > d2_ClipBottom)
       bh = d2_ClipBottom - yy;
+#ifdef DCP_TARGET_tl /* tl:0x45f516: the black texture as a quad under the text */
+    if (vis)
+      d2_DrawTexNow(bx, yy, bw, bh, d2_CaptionTex->d3dtex, 0.7f);
+#else
     if (vis) {
       d2_UnlockSurface(surf);
       d3if_DrawSprite(d2_CaptionTex, bw / 2 + bx, bh / 2 + yy, 0,
@@ -3681,6 +3697,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                       (float)bh / (float)d2_CaptionTex->size, 0.7f);
       d2_LockSurface(surf);
     }
+#endif
     d2_TextDrawnW = bw;
     d2_TextDrawnH = bh;
   }
@@ -3756,7 +3773,11 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
           d2_TextLeft = cx;
         for (n = 0; n < ln; n++) {
           i = 0;
+#ifdef DCP_TARGET_tl /* tl:0x45f5eb: signed */
+          if (i < (int)strlen(lines[n])) {
+#else
           if (i < strlen(lines[n])) {
+#endif
             p = lines[n];
             /* @original: a test VC6 folds only after its loop optimizer; it keeps p from
                being an induction variable merged into i, so p's store lands behind the
@@ -3769,6 +3790,16 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                   if (i != 0)
                     cx -= g->kern;
                   if (c != ' ') {
+#ifdef DCP_TARGET_tl /* tl:0x45f49e: no shadow, one draw per letter; a plain one brings the next quad forward */
+                    if (surf != 0) {
+                      if (flags & 2)
+                        d2_DrawShapeMode3(cx, yy, surf, d2_FontPic, c);
+                      else if (flags & 1)
+                        d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
+                      else if (draw(cx, yy, surf, d2_FontPic, c))
+                        d2_QuadZ--;
+                    }
+#else
                     if (surf != 0) {
                       if (flags & 4)
                         d2_DrawShapeMode2(cx + 6, yy + 6, surf, d2_FontPic, c);
@@ -3778,6 +3809,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                       else if (flags & 1)
                         d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
                     }
+#endif
                     cx += g->adv + d2_LetterGap;
                   }
                 }
@@ -3787,7 +3819,11 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                 }
                 i++;
                 p++;
+#ifdef DCP_TARGET_tl
+              } while (i < (int)strlen(lines[n]));
+#else
               } while (i < strlen(lines[n]));
+#endif
           }
           if (cx - x0 > d2_TextDrawnW)
             d2_TextDrawnW = cx - x0;

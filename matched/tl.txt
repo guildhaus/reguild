@@ -1133,6 +1133,7 @@
 0x0045eba0 d2_TextWidth
 0x0045f240 d2_DrawText
 0x0045f380 d2_SetTextColour
+0x0045f3a0 d2_DrawTextBox
 0x0045f990 d2_ScrollWindow
 0x0045fb60 d2_LayoutButtons
 0x004613e0 d2_DrawWindowBackground
