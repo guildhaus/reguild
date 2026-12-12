@@ -588,6 +588,13 @@ void he_RunSale(AIJOB *e) {
   }
 }
 
+#ifdef DCP_TARGET_tl
+/* tl:0x542950, he_AllocCustomersHire at this place in the TL */
+void he_AllocCustomersHire(AIJOB *ev) {
+  ev->end = ev->start;
+  gm_AddTime(&ev->end, 0, 0xf, 0);
+}
+#endif
 /* 0x554320, the run handler of the customers event 6 (AIJOB.customers*; its alloc handler he_AllocCustomersHire): stages -2 / -1
    free it, stage 0 goes to 1. Stage 1, once due: the building AIJOB.from (gone: freed); when the job cost of its
    kind (gm_JobCost for the owner) is above the owner's goods value (gm_GetGoodsValue) the owner gets the news
@@ -716,10 +723,12 @@ void he_RunCustomers(AIJOB *e) {
 /* 0x554820, the allocation handler of the customers / hire events (6 / 7): the due clock is the start clock,
    posted 0xf minutes later */
 
+#ifndef DCP_TARGET_tl /* the TL defines it before he_RunCustomers (tl:0x542950) */
 void he_AllocCustomersHire(AIJOB *ev) {
   ev->end = ev->start;
   gm_AddTime(&ev->end, 0, 0xf, 0);
 }
+#endif
 /* 0x554860, the run handler of the hire event 7 (AIJOB.hire*; its alloc handler he_AllocCustomersHire), he_RunCustomers' frame
    with one count: stages -2 / -1 free it, stage 0 goes to 1. Stage 1, once due: the building AIJOB.from (gone:
    freed); when the job's cost (gm_JobCost for the owner) is above the owner's goods value the owner gets the news
@@ -4826,7 +4835,9 @@ void he_RunWorkerQuits(AIJOB *ev) {
 }
 /* 0x55e3a0, the allocation handler of the events 0x24, 0x34, 0x54 and 0x94: the due clock is the start clock */
 
+#ifndef DCP_TARGET_tl /* the TL defines it in he_grave, before he_RunGraveyardTheft (tl:0x5615d0) */
 void he_AllocDueIsStart(AIJOB *ev) { ev->end = ev->start; }
+#endif
 /* 0x55e3d0, the run handler of the event 0x34 (its alloc handler he_AllocDueIsStart), a worker who steals: stages -2 / -1 free
    the record, a later stage leaves it. At stage 0 the character AIJOB.ownerCh must work in a building (AICHAR.bld)
    whose owner it likes -26 or less (gm_Opinion), else the record is freed. One good of the building's store (the

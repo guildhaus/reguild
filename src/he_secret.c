@@ -604,7 +604,9 @@ void he_AllocEvent9a(AIJOB *e) {
 /* 0x56f040, frees the event record it is handed (he_FreeEvent): the alloc / run handler of the event types the
    game drops at once (5, 0x2d, 0x30, 0x4d, 0x7b) and the run handler of 0x29 / 0x9a */
 
+#ifndef DCP_TARGET_tl /* the TL defines it in he_b, before he_RegisterEventTypes03 (tl:0x55b650) */
 void he_FreeEventNow(AIJOB *r) { he_FreeEvent(r); }
+#endif
 /* 0x56f050, the alloc of the event 0x9b (not while paused, flags +0x78 & 4): due = now +0x30 hours (0x4fe140), state 0 scheduled (0x4c4c60) */
 
 void he_AllocDomizilEvent(AIJOB *e) {

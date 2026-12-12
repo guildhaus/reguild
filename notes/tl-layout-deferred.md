@@ -15,6 +15,7 @@ function count when a change is judged; differences that come only from these ca
 | ai_DecideLeisureAction | 0x497e60 | ICF survivor | +0x2ee call into the `return 1` group: ours reaches another copy (it flips with each change of the functions our link keeps; byte at commit dff445d6, a draft again since the D2 structs) |
 | ai_OfficeApplicantsWindow | 0x58e1b0 | ICF survivor | +0x2e4 `push ch_CreateLowPolyBody`: ours pushes the surviving copy of the `return 0` group |
 | ai_MsgPayPct1to3Type0c | 0x4a5430 | ICF survivor | +0x58 call into a `return 1` group: ours reaches another copy (it flips as ai_DecideLeisureAction) |
+| ai_MsgNoOp | 0x4a5550 | ICF survivor | rmsg's static empty function, the image's survivor of its group (ai_MsgPayPct1to3Type0c calls it at +0x58); our link keeps another copy, so the item is unplaced |
 | ch_CreateLowPolyBody | 0x402da0 | ICF survivor | the image's survivor of the `return 0` group; since the D3BGF change (the set of functions our link keeps changed) ours keeps sv.c's copy (0x52ae00), so the item is unplaced |
 | ch_SetLowPoly | 0x402860 | ICF survivor | +0x74 `call ch_CreateLowPolyBody`: ours calls the surviving copy (0x52ae00) |
 | d3_DeflateScene / d3_InflateScene | 0x433780 / 0x4337f0 | ICF survivor | the call of the empty functions' survivor (as gm_ReleaseCharacter); byte when d3t_InflateObjectTree is placed |

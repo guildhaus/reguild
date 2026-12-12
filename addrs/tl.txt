@@ -1832,6 +1832,7 @@
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
 0x004a5430 ai_MsgPayPct1to3Type0c
+0x004a5550 ai_MsgNoOp
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -3320,6 +3321,8 @@
 0x0052afe0 main_PlayIntroMovies
 0x0052b170 main_PlayOutro
 0x0052b320 WinMain
+0x0052ba60 he_AllocNone
+0x0052baa0 he_RunNone
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
 0x0052bc00 he_ReleaseEvents
@@ -3425,12 +3428,15 @@
 0x00536bd0 he_RunMasterExamFee
 0x00536d70 he_AllocMasterExamPay
 0x00536db0 he_RunMasterExamPay
+0x00536fd0 he_AllocNextDay
 0x00537010 he_RunPayment
 0x005371d0 he_RunStoreSale
+0x00537400 he_AllocRandomHalf
 0x00537440 he_RunBuildingDecay
 0x00537550 he_AllocRepostEvent
 0x00537590 he_RunRepostEvent
 0x00537600 he_AllocPunishment
+0x00537640 he_RunFinePayment
 0x005376e0 he_RunPilloryPunishment
 0x00537770 he_AllocOffspring
 0x00537780 he_RunOffspring
@@ -3521,6 +3527,7 @@
 0x00542440 he_AllocSale
 0x005424c0 he_RunSale
 0x00542950 he_AllocCustomersHire
+0x00542990 he_RunCustomers
 0x00542e90 he_RunHire
 0x005432e0 he_AllocTransport
 0x005437f0 he_CollectTransporter
@@ -3656,6 +3663,7 @@
 0x0055a440 he_RunConstruction
 0x0055b3d0 he_AllocMissionCheck
 0x0055b440 he_RunMissionCheck
+0x0055b650 he_FreeEventNow
 0x0055b660 he_RegisterEventTypes03
 0x0055b830 he_RegisterEventTypes95
 0x0055b8e0 he_AllocRecipeResearch
@@ -3715,6 +3723,7 @@
 0x00561050 he_RunGraveLease
 0x00561190 he_AllocGraveyardWorkers
 0x005611f0 he_RunGraveyardWorkers
+0x005615d0 he_AllocDueIsStart
 0x00561600 he_RunGraveyardTheft
 0x00561830 he_HasGraveWork
 0x00561890 he_RegisterEventTypeA2

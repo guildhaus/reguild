@@ -2690,11 +2690,13 @@ void he_RunInsultNews(AIJOB *e) {
 /* 0x5482c0, the shared alloc / start handler of the event types 0x51 and 0x56 (the payment event, he_RunPayment):
    the end clock is the game time one day (0x18 hours) ahead */
 
+#ifndef DCP_TARGET_tl /* the TL defines it before he_RunPayment (tl:0x536fd0) */
 void he_AllocNextDay(AIJOB *e) {
 
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0x18, 0, 0);
 }
+#endif
 /* 0x548300, the run handler of the countdown event 0x51 (he_AllocNextDay): while the stage is 0 it counts the
    event's byte +0xac down and returns; at 0 (or in the state -2) it frees the event */
 
@@ -2921,6 +2923,14 @@ void he_RunMasterExamPay(AIJOB *e) {
     }
   }
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x536fd0, he_AllocNextDay at this place in the TL */
+void he_AllocNextDay(AIJOB *e) {
+
+  e->end = ai_Time_rec;
+  gm_AddTime(&e->end, 0x18, 0, 0);
+}
+#endif
 /* 0x5489b0, a Ghidra miss: the run handler of the payment event 0x56: stage -2 frees it; at stage 0 it counts
    wait down, then rolls random(0x100) against the character's first skill / 2 + 64: below it the character gets
    twice the amount (the news 0x10b5), else half of it (the news 0x10b6), both by cm_SendMoveGoods from the own
@@ -2960,12 +2970,14 @@ void he_RunPayment(AIJOB *e) {
 /* 0x548b70, the alloc handler shared by the store sale event 0x57 (he_RunStoreSale) and the building decay event
    0x58 (he_RunBuildingDecay): the due clock is the start clock, and on half of the calls it frees the event at once */
 
+#ifndef DCP_TARGET_tl /* the TL defines it before he_RunBuildingDecay (tl:0x537400) */
 void he_AllocRandomHalf(AIJOB *e) {
 
   e->end = e->start;
   if ((short)util_Random(2) != 0)
     he_FreeEvent(e);
 }
+#endif
 /* 0x548bb0, a Ghidra miss: the run handler of event 0x57: stage -2 frees it; at stage 0 it collects up to 16 of
    the character's buildings (owner query, gm_BuildQuery key 4) of class 1 or of type kind 9, picks one at random
    and sells a quarter (at least 1) of every good in its store object (0x2a, else 0x116) for the own player
@@ -3031,6 +3043,15 @@ void he_RunStoreSale(AIJOB *e) {
   }
   he_FreeEvent(e);
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x537400, he_AllocRandomHalf at this place in the TL */
+void he_AllocRandomHalf(AIJOB *e) {
+
+  e->end = e->start;
+  if ((short)util_Random(2) != 0)
+    he_FreeEvent(e);
+}
+#endif
 /* 0x548de0, a Ghidra miss: the run handler of event 0x58: stage -2 frees it; at stage 0 it collects up to 16 of
    the character's buildings (gm_BuildQuery key 4) of class 6, picks one at random and lowers its state by 50
    (gm_ChangeBuildingState); a character of kind 6 gets the news 0x10b8 (the building) in a quick-jump box; then
@@ -3107,6 +3128,7 @@ void he_RunRepostEvent(AIJOB *e) {
    event's character (cm_SendMoveGoods with -1 as the destination, under the own player) and counts one payment
    down; with payments left it is posted again 0x18 hours on, else it is freed */
 
+#ifndef DCP_TARGET_tl /* the TL defines it before he_RunPilloryPunishment (tl:0x537640) */
 void he_RunFinePayment(AIJOB *e) {
   int st = e->stage;
 
@@ -3126,6 +3148,7 @@ void he_RunFinePayment(AIJOB *e) {
     he_FreeEvent(e);
   }
 }
+#endif
 /* 0x549040, the alloc handler of the trial-punishment events 0x5b and 0x5c (he_RunFinePayment,
    he_RunPilloryPunishment): the due clock +0x52 is the clock now, five minutes on */
 
@@ -3134,6 +3157,28 @@ void he_AllocPunishment(AIJOB *e) {
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 5, 0);
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x537640, he_RunFinePayment at this place in the TL */
+void he_RunFinePayment(AIJOB *e) {
+  int st = e->stage;
+
+  if (st >= -2) {
+    if (st >= 0) {
+      if (st != 0)
+        return;
+      cm_SendMoveGoods(-1, ai_Chars[e->chr].netId, ai_OwnPlayer,
+                       e->punishAmount);
+      e->punishDays = e->punishDays - 1;
+      if (e->punishDays != 0) {
+        e->end = ai_Time_rec;
+        gm_AddTime(&e->end, 0x18, 0, 0);
+        return;
+      }
+    }
+    he_FreeEvent(e);
+  }
+}
+#endif
 /* 0x549080, the run handler of the pillory-punishment event 0x5c (the trial's sentences 0 and 2, gv_PassSentence):
    a stage of -2 or below ends it, a negative one frees it, and at stage 0 it registers an AP event of the event's
    character (e->chr) named TXT_MESSAGES_PRANGER, the negated amount +0xac as its income, counts one payment down
