@@ -5541,7 +5541,9 @@ void sv_DrawBubbles(void) {
     else
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[sv_BubblesArray[i].text], 0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
   }
 }
 /* 0x52d010, the d3_ForEachObject2 callback of 0x52d1e0 (scene objects of mask 0x20): for a "gate" part of the shown
@@ -5602,7 +5604,9 @@ found:
     y = box.top;
     x = (box.right - box.left) / 2 - 0x50 + box.left;
     d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf, buf, 0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
   }
 }
 /* 0x52d1e0, draws the text of every name plate (sv_NameLabelsData) above the screen box of its object (one with mesh data
@@ -5623,7 +5627,9 @@ void sv_DrawNamePlates(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf, sv_NameLabelsData[i].text,
                      0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
     }
   }
   d3_ForEachObject2(d3_DefaultScene, 0, 0x20, sv_DrawGateName);
@@ -5659,7 +5665,9 @@ void sv_DrawItemNames(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
     }
   }
   if (sv_PanelShown != 0)
@@ -5674,7 +5682,9 @@ void sv_DrawItemNames(void) {
       x = (box.right - box.left) / 2 - 0x50 + box.left;
       d2_DrawTextBox(x, y, 0xa0, 0x60, d2_ScreenSurf,
                      txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * q->id], 0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
       d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
     }
   }
 }
@@ -6027,7 +6037,9 @@ void sv_DrawHint(void) {
     d2_SetFont(0x54);
     d2_DrawTextBox(d2_iMouseX - 0x36, gfx_MouseY_val + 0x34, 0xa0, 0x60,
                    d2_ScreenSurf, d2_TitleCopyArr, 0xa8);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(d2_TextLeft, d2_TextTop, d2_TextDrawnW, d2_TextDrawnH);
+#endif
   }
 }
 /* 0x52e0c0, draws the status line sv_StatusTextArr (font 0x53, 600 wide, centred, at y 505 (the 0x8000 frame mask) or
@@ -6046,7 +6058,9 @@ void sv_DrawStatusText(void) {
       y = (int)(d2_ScreenScale * 575.0f);
     }
     d2_DrawTextBox(x, y, 600, 0x18, d2_ScreenSurf, sv_StatusTextArr, 0x28);
+#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles */
     d2_AddDirty(x, y, d2_TextDrawnW, d2_TextDrawnH);
+#endif
     if (d3_Time >= sv_StatusTime + 0x15e)
       sv_StatusTextArr[0] = 0;
   }

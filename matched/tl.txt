@@ -3138,9 +3138,14 @@
 0x0051a580 sv_ReleaseBubble
 0x0051a5c0 sv_ShowBubble
 0x0051a6a0 sv_SpeakPicked
+0x0051afd0 sv_DrawBubbles
+0x0051b280 sv_DrawNamePlates
+0x0051b320 sv_DrawItemNames
 0x0051b4c0 sv_DrawBorderArrows
 0x0051b7e0 sv_CameraFollow
 0x0051b980 sv_HandleRightClick
+0x0051c090 sv_DrawHint
+0x0051c0e0 sv_DrawStatusText
 0x0051c170 sv_ClearNamePlates
 0x0051c190 sv_ReleaseNamePlates
 0x0051c1c0 sv_RegisterNamePlate
