@@ -1305,21 +1305,38 @@ void d3_Shutdown(void) { /* tl:0x4323a0: no shadow object, mirror or sort buffer
     d3d_Exit();
   }
 }
-/* 0x43c4e0, applies the graphics options: the mip mode (a), the texture detail (b), the texture shift (c)
-   and the shadow mode; a changed mode resets the object shadows, a changed shift flushes and reloads the
-   textures (with the progress callback, 0 from the options menu). */
+/* tl:0x4325a0 (the exe's 0x43c4e0), applies the graphics options. The TL's form: the shadow maps of every
+   scene are freed and the render targets rebuilt at the new shadow size (min(size, d3s_MaxTextureSz); size 0
+   switches the object shadows off), the mip mode (a) is set, a changed texture shift (c) reloads the textures;
+   the texture detail (b) is not used. Draft: the image walks the scenes by a byte offset (esi 0 .. 0xf700, jb),
+   ours by a pointer; the order of the pops at the end. */
 
-void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c,
-                             unsigned char mode,
+void d3s_ReleaseTargets(void); /* tl:0x44c3d0, d3s.c */
+void d3s_FreeAll(void);        /* tl:0x44c420, d3s.c */
+void d3s_CreateTargets(void);  /* tl:0x44c440, d3s.c */
+extern unsigned int d3s_TextureSizeVar; /* tl:0xfe5a5c, d3s.c */
+extern unsigned int d3s_MaxTextureSz;   /* tl:0xfe5a3c, d3s.c */
+void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c, unsigned int size,
                              void (*progress)(int, int, int)) {
-  if (d3d_Cfg.shadows != mode || d3_MipSkip != c) {
-    d3d_Cfg.shadows = mode;
-    d3_ForEachObject2(d3_DefaultScene, 0, 0xc0, d3s_ResetShadows);
+  int cur = d3_CurrentScene;
+  int i;
+
+  d3s_FreeAll();
+  for (i = 0; i < D3_MAX_SCENES; i++) {
+    if (i != cur && d3_Scenes_afa5[i].first) {
+      d3if_SelectScene(i, 1);
+      d3s_FreeAll();
+    }
   }
+  d3if_SelectScene(cur, 1);
+  d3s_ReleaseTargets();
+  d3s_TextureSizeVar = d3s_MaxTextureSz;
+  d3d_Cfg.shadows = size > 0;
+  if (size <= d3s_MaxTextureSz)
+    d3s_TextureSizeVar = size;
+  d3s_CreateTargets();
   d3fl_SetMips(a);
-  d3fl_SetDetail(b);
   if (d3_MipSkip != c) {
-    d3fl_Flush();
     d3_MipSkip = c;
     tex_ReloadAll(progress);
   }

@@ -4174,8 +4174,11 @@
 0x005c24f0 ai_SaveNameWindow
 0x005c2830 ai_SaveOptions
 0x005c3200 ai_LoadOptions
+0x005c3800 ai_ApplyGfxOptions
 0x005c3a70 ai_ApplyOptions
 0x005c3af0 ai_ApplyVolumes
+0x005c3bb0 ai_OptionsTuningScreen
+0x005c40b0 ai_OptionsGfxScreen
 0x005c46a0 ai_OptionsSfxScreen
 0x005c4a70 ai_OptionsGameScreen
 0x005c5060 ai_MenuButton

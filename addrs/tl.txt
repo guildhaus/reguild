@@ -709,6 +709,7 @@
 0x00431ee0 d3_SetViewport
 0x00432100 d3_Init
 0x004323a0 d3_Shutdown
+0x004325a0 d3_ApplyGraphicsOptions
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -4417,6 +4418,7 @@
 0x005c3800 ai_ApplyGfxOptions
 0x005c3a70 ai_ApplyOptions
 0x005c3af0 ai_ApplyVolumes
+0x005c3bb0 ai_OptionsTuningScreen
 0x005c40b0 ai_OptionsGfxScreen
 0x005c46a0 ai_OptionsSfxScreen
 0x005c4a70 ai_OptionsGameScreen
