@@ -42,8 +42,12 @@ typedef struct
   };
   char pad103;
   int flags; /* 0x104, 0x40: coloured */
+#ifdef DCP_TARGET_tl
+  int w; /* 0x108, a dword (d2_DrawTextLine tl:0x45ecdd) */
+#else
   short w;   /* 0x108, width */
   char pad10a[2];
+#endif
 } D2SEG;
 
 /* data */

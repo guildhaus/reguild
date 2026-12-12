@@ -7006,6 +7006,7 @@
 0x0071b83c d2_FrameCounter
 0x0071b844 d2_FontPic
 0x0071b848 d2_HighestObj
+0x0071b850 d2_TextSegCount
 0x0071b854 d2_CurrentView
 0x0071b85c d2_CaptionTex
 0x0071b860 d2_DrawOrder
@@ -7013,6 +7014,7 @@
 0x0071b868 d2_TextDrawnH
 0x0071b86c d2_TextLeft
 0x0071b870 d2_TextTop
+0x0071b874 d2_LayoutMode
 0x0071b878 d2_PenSize
 0x0071b87c d2_LastWindowPtr
 0x0071b880 d2_FullFormPath
@@ -7678,7 +7680,7 @@
 0x00fb6de4 d2_HoverPrevObj
 0x00fb6de8 d2_ReleasedDragInput
 0x00fb6e00 d2_ItemsPointer
-0x00fb6f68 d2_TextSegCount
+0x00fb6e60 d2_TextSegs_tbl
 0x00fbb160 d2_MainWindow
 0x00fbb180 d2_szNamePointerTex
 0x00fbb200 d2_szGfxDir

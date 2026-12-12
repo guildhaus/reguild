@@ -50,6 +50,7 @@ void d2_DrawNothing(
 extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
 extern int d2_ShapeFormat;         /* tl:0x628108, shp.c */
 extern int d2_ShapeMaxTile;        /* tl:0x628110, shp.c */
+extern int d2_QuadZ;               /* tl:0x71b928, shp.c */
 extern char d2_TexPow2;            /* tl:0x6280d0, surface.c */
 extern char d2_TexSquare;          /* tl:0x6280d1, surface.c */
 extern int d2_MaxTexSize;          /* tl:0x6280d4, surface.c */
@@ -3239,6 +3240,161 @@ int d2_TextWidth(char *text, int font) {
    ending at right: justified by the window's flags (0x80: spread, 0x40: right, 0x100: centered), pieces move
    right past the objects of the window; "$T" jumps to a position, "$H" draws with a second pass, "$[" "$]" draw
    glyph 0 */
+#ifdef DCP_TARGET_tl
+/* tl:0x45ec70, the TL's: flag 0x20 skips two more objects; "$[" and "$]" draw glyphs 0 and 1 of the headline
+   picture of the current font (d2_TextCursorPic's slot, see d2_Open); a coloured piece in font 0x55 / 0x56 is drawn
+   in 0x53 / 0x54; "$H" draws mode 3 alone; each letter drawn brings the next quad forward (d2_QuadZ). Draft: the
+   image stores -1 into the frame slot it later gives the headline picture (tl:0x45ec93) and computes the in-loop
+   start from a dword load (tl:0x45ee04); an init of gfont, glyph or c to -1 tried (the frame grows by 4) */
+void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
+                     int flags, int x, int right) {
+  D2WIN *w;
+  D2OBJ *o;
+  D2SHP *g;
+  D2BANK *gfont;
+  int (*draw)(int, int, void *, void *, unsigned char);
+  int pos, sw, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
+  char skip;
+  unsigned char
+      c; /* a glyph byte: the original zero-extends it into d2_GetFrame's index */
+
+  total = 0;
+  extra = 0;
+  hl = 0;
+  w = &d2_WinsTbl[win];
+  gap = d2_SpaceWidth;
+  savedflags = w->flags;
+  if (flags != 0)
+    w->flags = flags;
+  if (d2_LayoutMode != 1) {
+    for (i = 0; i < d2_TextSegCount; i++)
+      total += d2_TextSegs_tbl[i].w;
+    saved = w->flags;
+    if ((signed char)saved & 8)
+      start = 1;
+    else
+      start = 0;
+    if (saved & 0x20)
+      start += 2;
+    for (k = start; k < w->nobjs; k++) {
+      o = &d2_Objs_ptr[w->objs[k]];
+      if (o->hidden == 0 && d2_FontHeight_val + y > o->y && y < o->y + o->h &&
+          flags != 0x40)
+        total += 6 + o->w + d2_LetterGap;
+    }
+    pos = x;
+    if ((saved & 0x80) && d2_TextSegCount > 1 && nojustify == 0) {
+      k = right - total - x;
+      extra = k % (d2_TextSegCount - 1);
+      gap = k / (d2_TextSegCount - 1);
+    } else if (saved & 0x40)
+      pos = right - (d2_TextSegCount - 1) * gap - total;
+    else if (saved & 0x100)
+      pos = x + (right - (d2_TextSegCount - 1) * gap - total - x) / 2;
+    for (j = 0; j < d2_TextSegCount; j++) {
+      skip = 0;
+      glyph = -1;
+      if ((signed char)w->flags & 8)
+        start = 1;
+      else
+        start = 0;
+      if (w->flags & 0x20)
+        start += 2;
+      if (d2_TextSegs_tbl[j].text[0] == '$') {
+        switch (d2_TextSegs_tbl[j].text[1]) {
+        case 'T':
+          pos = d2_TextSegs_tbl[j].w;
+          skip = 1;
+          break;
+        case 'H':
+          hl = 1;
+        case 'M':
+          skip = 1;
+          break;
+        case '[':
+          gfont = d2_GetPic(d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2);
+          glyph = 0;
+          break;
+        case ']':
+          gfont = d2_GetPic(d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2);
+          glyph = 1;
+        }
+      }
+      if (d2_TextSegs_tbl[j].flags & 0x40) {
+        d2_SetTextColour(d2_TextSegs_tbl[j].r, d2_TextSegs_tbl[j].g, d2_TextSegs_tbl[j].b);
+        draw = d2_DrawShapeMode5;
+        font = d2_CurrentFont;
+        if (d2_CurrentFont == 0x55)
+          d2_SetFont(0x53);
+        else if (d2_CurrentFont == 0x56)
+          d2_SetFont(0x54);
+      } else
+        draw = d2_DrawShape;
+      if (!skip) {
+        for (k = start; k < w->nobjs; k++) {
+          o = &d2_Objs_ptr[w->objs[k]];
+          if (o->hidden == 0) {
+            while (1) {
+              if (!(d2_TextSegs_tbl[j].w + pos > o->x && pos < o->x + o->w + 6 &&
+                    d2_FontHeight_val + y > o->y && y < o->y + o->h &&
+                    flags != 0x40))
+                break;
+              pos = o->x + o->w + 6;
+            }
+          }
+        }
+        if (glyph != -1) {
+          g = d2_GetFrame(gfont, glyph);
+          if (d2_DrawShape(pos, y, surf, gfont, glyph))
+            pos += g->adv + d2_LetterGap;
+        } else {
+          if (hl) {
+            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
+              c = d2_TextSegs_tbl[j].text[i];
+              if (c != '~') {
+                g = d2_GetFrame(d2_FontPic, c);
+                if (i != 0)
+                  pos -= g->kern;
+                if (d2_DrawShapeMode3(pos, y, surf, d2_FontPic, c))
+                  pos += g->adv + d2_LetterGap;
+              }
+              if (pos > right)
+                break;
+            }
+          } else {
+            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
+              c = d2_TextSegs_tbl[j].text[i];
+              if (c != '~') {
+                g = d2_GetFrame(d2_FontPic, c);
+                if (i != 0)
+                  pos -= g->kern;
+                if (draw(pos, y, surf, d2_FontPic, c)) {
+                  pos += g->adv + d2_LetterGap;
+                  d2_QuadZ--;
+                }
+              }
+              if (pos > right)
+                break;
+            }
+          }
+          hl = 0;
+        }
+      }
+      if (c != '~' && !skip) {
+        pos += gap;
+        if (extra != 0) {
+          pos++;
+          extra--;
+        }
+      }
+      if ((d2_TextSegs_tbl[j].flags & 0x40) && d2_CurrentFont != font)
+        d2_SetFont(font);
+    }
+    d2_TextSegCount = 0;
+  }
+  w->flags = savedflags;
+}
+#else
 void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                      int flags, int x, int right) {
   D2WIN *w;
@@ -3376,6 +3532,7 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   }
   w->flags = savedflags;
 }
+#endif
 /* 0x46f000, draws text at (x, y) in the font "_FONT"; flags 4: shadow, 2 and 1: extra passes; '~' is skipped;
    stops at the right screen edge; leaves the size drawn in d2_TextDrawnW / d2_TextDrawnH */
 

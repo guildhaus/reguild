@@ -58,8 +58,7 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
 | gm_LoadTables | 0x4ec750 | the TL's D3INITCFG (include/d3_engine.h: no triple, no maxhicol; net k = -2) | from +0x1ce: esi / edi swapped for the two table pointers of its loops (the image: edi the index, esi the pointer) |
-| main_RoundReport | 0x527eb0 | the same D3INITCFG change and main.c's TL declarations of the same commit (main_GetScreenSaver, main_PickMode with its MAINMODE, the d8 prototypes) | +0x5dc / +0x5e0: the two reloads of [esp + 0x34] / [esp + 0x38] in the other order |
-| ai_TutorialInitChapter2 | 0x567460 | the same D3BGF change | 6 bytes from +0x5e0: the constants 1 / 0x429 in ecx / eax swapped; declscan before D3BGF: N = 1 and 3 (net +4 / +6) keep it, no plausible form of the members gives those counts |
+| cm_RunTrial | 0x4c9a20 | the TL's D2SEG (include/d2.h: w a dword, no padding; net k = -1) | +0x16ac: the reload of [esp + 0x1c] into ebp after the load of [esp + 0x774] in the image |
 
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).
 cm_RunTrial (b708a618) was byte again with the TL's tex_Reload (net k = -1 there) and fell with tex_ReloadAll's TL
@@ -141,3 +140,5 @@ With d2_DrawWindowBackground's TL form (byte; tl:0x4613e0, the caller of tl:0x46
 row removed); no TL item is missing now.
 With d2's TL d2_SetViewEnabled / d2_ShowPicture / d2_CloseView (byte) ai_DecideLeisureAction fell again (ICF, its
 row: the `return 1` copy ours reaches moved).
+With the TL's D2SEG (a dword width) main_RoundReport and ai_TutorialInitChapter2 are byte again (rows removed);
+cm_RunTrial fell again (its row).
