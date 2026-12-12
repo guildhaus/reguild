@@ -910,7 +910,9 @@ void rt_EditCartRoute(AIOBJ *c) {
   strcpy(m.name, txt_Ptrs[TXT_ROUTING_TITLE]);
   ai_OpenTownMap(&m);
   ai_BuildTownMap(&m);
+#ifndef DCP_TARGET_tl /* the TL's keeps no copy of the map (tl:0x4ada1e); rt_MapSaved stays, unread */
   rt_MapSaved = d2_CopySurface(rt_MapSurface);
+#endif
   rt_MarkCount = 0;
   for (i = 0; i < 8; i++) {
     rt_Marks[i].obj = -1;
@@ -994,12 +996,14 @@ void rt_EditCartRoute(AIOBJ *c) {
     cm_SendFieldValues();
   }
   ai_CloseMapWindow(&m);
+#ifndef DCP_TARGET_tl
   if (rt_MapSaved != 0) {
     d2_BlitPart(0, 0, rt_MapSurface->w, rt_MapSurface->h, rt_MapSaved, 0, 0,
                 rt_MapSurface);
     d2_FreeSurface(rt_MapSaved);
     rt_MapSaved = 0;
   }
+#endif
   if (rt_MarkGroup != -1) {
     d2_RadioClear(rt_MarkGroup);
     rt_MarkGroup = -1;

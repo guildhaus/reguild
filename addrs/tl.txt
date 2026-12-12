@@ -3222,6 +3222,7 @@
 0x0051c1c0 sv_RegisterNamePlate
 0x0051c330 sv_SetStatusText
 0x0051c350 sv_ButtonRow
+0x0051c4a0 sv_TabButtonRow
 0x0051c5e0 sv_DisableVisibleWidgets
 0x0051c6b0 sv_OpenWindowFrame
 0x0051c830 sv_CreateScrollButtons
@@ -6924,6 +6925,7 @@
 0x0071bc0c anm_NextAnimal
 0x0071bc10 anm_LastSpawn
 0x0071bc18 veg_NextId
+0x0071bc1c rt_MapSaved
 0x0071bc20 rt_MarkCount
 0x0071bc24 rt_PickedBuilding
 0x0071bc28 rt_EditRoute

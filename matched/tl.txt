@@ -1817,6 +1817,7 @@
 0x004ad7c0 rt_FindMark
 0x004ad7f0 rt_RemoveMark
 0x004ad820 rt_HighlightRoute
+0x004ad980 rt_EditCartRoute
 0x004addc0 rt_UnloadAtPoint
 0x004adfe0 rt_LoadAtPoint
 0x004ae2c0 rt_SaveRoutes
@@ -6681,6 +6682,7 @@
 0x0071bc0c anm_NextAnimal
 0x0071bc10 anm_LastSpawn
 0x0071bc18 veg_NextId
+0x0071bc1c rt_MapSaved
 0x0071bc20 rt_MarkCount
 0x0071bc24 rt_PickedBuilding
 0x0071bc28 rt_EditRoute
