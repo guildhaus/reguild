@@ -523,6 +523,7 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    twice, as in the image (tl:0x43560c / 0x435628). 
    The corner tests index map->types per row (tl:0x4353f3 / 0x435731: the row below recomputed as (y + 1) *
    size + x, the row's first byte a CSE in a frame slot), no cell pointer.
+   The layer's counts are cleared nBlendVerts first (tl:0x4355eb, the chain written from nUniqueFaces).
    Draft: structure as the image (allocations, rand calls and frees in order); ours holds 0 in ebx (the image
    none, R spilled and reloaded around the frees at tl:0x4355ff), the stack slots differ. */
 
@@ -597,7 +598,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
       for (k = 0; k < 8; k++) {
         R = &map->tiles[ty][tx].layers[k];
         nblend = nunique = 0;
-        R->nBlendVerts = R->nUniqueVerts = R->nBlendFaces = R->nUniqueFaces = 0;
+        R->nUniqueFaces = R->nBlendFaces = R->nUniqueVerts = R->nBlendVerts = 0;
         if (R->uniqueVerts) {
           mem_Free(R->uniqueVerts);
           R->uniqueVerts = 0;
@@ -1319,15 +1320,15 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
     lv = map->light[idx];                                                      \
     f = (lv & 0x7f) * 2.0f;                                                    \
     if (lv & 0x80) {                                                           \
-      d3fl_FtoI2(f * map->ambient[0] + d3_AmbientColor.x + d3_SunColor.x,     \
+      d3fl_FtoI2((f * map->ambient[0] + d3_AmbientColor.x) + d3_SunColor.x,   \
                  (int *)&rc);                                                  \
       if (rc > 0xff)                                                           \
         rc = 0xff;                                                             \
-      d3fl_FtoI2(f * map->ambient[1] + d3_AmbientColor.y + d3_SunColor.y,     \
+      d3fl_FtoI2((f * map->ambient[1] + d3_AmbientColor.y) + d3_SunColor.y,   \
                  (int *)&gc);                                                  \
       if (gc > 0xff)                                                           \
         gc = 0xff;                                                             \
-      d3fl_FtoI2(f * map->ambient[2] + d3_AmbientColor.z + d3_SunColor.z,     \
+      d3fl_FtoI2((f * map->ambient[2] + d3_AmbientColor.z) + d3_SunColor.z,   \
                  (int *)&bc);                                                  \
       if (bc > 0xff)                                                           \
         bc = 0xff;                                                             \
@@ -1346,7 +1347,11 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
 
 /* tl:0x437af0, the light map: bit 7 = lit by a point light (d3fl_LightCB), bits 0..6 = sun shade by the
    terrain normal; then the vertices of the tiles' type meshes 
-   Draft: 0x20 longer, the frame is 0x14 larger in the image; slots and the vertex loops' registers differ. */
+   The lit color sums are parenthesized (f * ambient + AmbientColor) + SunColor: the image adds AmbientColor first
+   and hoists that common head of both arms above the bit 7 test (tl:0x437e40 fadd AmbientColor before the jns); the
+   bare sum ranks SunColor first and leaves the head in the arms (0x20 longer, d3fl_DrawWater's vertex loop 0x10).
+   Draft at the image's size (raw 10 longer): the frame is 0x14 larger in the image; slots and the vertex loops'
+   registers differ. */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
@@ -1773,13 +1778,13 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
           l = map->light[idx];
           f = (l & 0x7f) * 2.0f;
           if (l & 0x80) {
-            d3fl_FtoI2(f * map->ambient[0] + d3_AmbientColor.x + d3_SunColor.x, (int *)&rc);
+            d3fl_FtoI2((f * map->ambient[0] + d3_AmbientColor.x) + d3_SunColor.x, (int *)&rc);
             if (rc > 0xff)
               rc = 0xff;
-            d3fl_FtoI2(f * map->ambient[1] + d3_AmbientColor.y + d3_SunColor.y, (int *)&gc);
+            d3fl_FtoI2((f * map->ambient[1] + d3_AmbientColor.y) + d3_SunColor.y, (int *)&gc);
             if (gc > 0xff)
               gc = 0xff;
-            d3fl_FtoI2(f * map->ambient[2] + d3_AmbientColor.z + d3_SunColor.z, (int *)&bc);
+            d3fl_FtoI2((f * map->ambient[2] + d3_AmbientColor.z) + d3_SunColor.z, (int *)&bc);
             if (bc > 0xff)
               bc = 0xff;
           } else {

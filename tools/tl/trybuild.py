@@ -8,7 +8,8 @@ definitions (try does not find them). Usage, from the project root:
 VARIANTS holds sections starting with `//-- label`, each the function's whole new definition (dcp try's format).
 The definition replaced is the first one of NAME in --file (default: the one source under src/ that defines it,
 src/tl/ preferred for the TL). Each variant is written, built, and judged with `dcp diff TARGET NAME` (its first
-line: size, room, differing); the source is restored afterwards, unless --keep N leaves variant N in place.
+line: size, room, differing; and the counts of the diff's ours-only / original-only instruction lines, which
+still move when every byte differs); the source is restored afterwards, unless --keep N leaves variant N in place.
 --diff N saves variant N's full diff to VARIANTS.N.diff. The build's exit code is shown per variant (not 0: a
 compile error, or `dcp check` failing; the guard is never updated here).
 """
@@ -95,10 +96,14 @@ def main():
             first = d.splitlines()[0] if d else "(no diff output)"
             m = re.search(r"size=(\d+) room=(\d+) differing=(\d+)", first)
             state = first.split()[0] if first else "?"
+            lines = d.splitlines()
+            ours = sum(1 for l in lines if l.startswith("- "))
+            theirs = sum(1 for l in lines if l.startswith("+ "))
             if failed:
                 print("%d %s: build exit %d: %s" % (n, label, rc, failed[0]))
             elif m:
-                print("%d %s: %s size=%s room=%s differing=%s (build exit %d)" % (n, label, state, *m.groups(), rc))
+                print("%d %s: %s size=%s room=%s differing=%s lines -%d +%d (build exit %d)"
+                      % (n, label, state, *m.groups(), ours, theirs, rc))
             else:
                 print("%d %s: %s (build exit %d)" % (n, label, first, rc))
             if a.diff == n:
