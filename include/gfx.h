@@ -67,7 +67,11 @@ void d2_FreeItemListSurfaces(void);                            /* 0x477420 */
 void d2_DragInputValue(D2INPUT *in, int val, int y0, int y1);  /* 0x4774a0 */
 void d2_EndInputEdit(void);                                    /* 0x477530 */
 void d2_InputKey(void);                                        /* 0x477590 */
+#ifdef DCP_TARGET_tl
+int d2_DragInput(void); /* tl:0x467480, 1 when it dragged (d2_UpdateInput returns then) */
+#else
 void d2_DragInput(void);                                       /* 0x477a70 */
+#endif
 void d2_SliderInput(void);                                     /* 0x477ba0 */
 int d2_UpdateInput(void);                                      /* 0x477ed0 */
 

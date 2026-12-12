@@ -546,7 +546,11 @@ void d2_InputKey(void) {
 }
 /* 0x477a70, mouse drag on a number input */
 
+#ifdef DCP_TARGET_tl
+int d2_DragInput(void) {
+#else
 void d2_DragInput(void) {
+#endif
   int step;
   char fl;
 
@@ -573,8 +577,14 @@ void d2_DragInput(void) {
             ((d2_DragStartValue - D2CUR->minval) * 4) / step + d2_DragStartY;
       }
       d2_DragInputValue(D2CUR, d2_DragStartValue, d2_DragStartY, dm_L.y);
+#ifdef DCP_TARGET_tl
+      return 1;
+#endif
     }
   }
+#ifdef DCP_TARGET_tl
+  return 0;
+#endif
 }
 /* 0x477ba0, mouse and keys on the focused slider object */
 void d2_SliderInput(void) {
@@ -738,6 +748,14 @@ int d2_UpdateInput(void) {
         if (D2CUR->flags & 1) {
           d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
           d2_TxtCursorY_idx = D2CUR->y;
+#ifdef DCP_TARGET_tl /* tl:0x4677a8: the cursor is always _EXTRA_SYMBOLS' frame 8, 7 pixels up */
+          if (d2_TextCursorSprite == -1) {
+            d2_TextCursorSprite = d2_CreatePicObj(
+                (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
+          } else {
+            d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
+          }
+#else
           if (d2_TextCursorSprite == -1) {
             d2_TextCursorSprite = d2_CreatePicObj(
                 d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
@@ -746,6 +764,7 @@ int d2_UpdateInput(void) {
             d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                        d2_TextCursorSprite);
           }
+#endif
         } else {
           if (d2_TextCursorSprite != -1) {
             d2_RemoveObj(d2_TextCursorSprite);
@@ -790,7 +809,12 @@ int d2_UpdateInput(void) {
       dm_L.lclick = 0;
     }
     d2_InputKey();
+#ifdef DCP_TARGET_tl
+    if (d2_DragInput())
+      return 1;
+#else
     d2_DragInput();
+#endif
     if (d2_FocusedInput != 0 && (D2CUR->flags & 0x10) != 0 &&
         d2_PointerObj == D2CUR->obj && dm_L.lclick != 0) {
       D2CUR->currentTextId = D2CUR->currentTextId + 1;
@@ -839,6 +863,13 @@ void d2_FocusInput(int obj) {
     if ((D2CUR->flags & 1) != 0) {
       d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
       d2_TxtCursorY_idx = D2CUR->y;
+#ifdef DCP_TARGET_tl /* the TL's cursor, as in d2_UpdateInput */
+      if (d2_TextCursorSprite == -1)
+        d2_TextCursorSprite = d2_CreatePicObj(
+            (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
+      else
+        d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
+#else
       if (d2_TextCursorSprite == -1)
         d2_TextCursorSprite = d2_CreatePicObj(
             d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
@@ -846,6 +877,7 @@ void d2_FocusInput(int obj) {
       else
         d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                    d2_TextCursorSprite);
+#endif
     } else if (d2_TextCursorSprite != -1) {
       d2_RemoveObj(d2_TextCursorSprite);
       d2_TextCursorSprite = -1;
