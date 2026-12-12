@@ -299,7 +299,10 @@ void ts_LoadAnim(TSTEXTURE *tex, TSFLAGS flags, unsigned char opts,
 /* tl:0x451560, loads a texture or adds a reference to it; a loaded texture with other parameters is
    shared through an alias slot. The TL keeps the file's format: DXT1, DXT3 for a "_NM" texture, and the
    colour key flags.b[1]. Open: the two inline strcpy of the file path store through [edx + eax] in the image
-   ([eax + edx] here and in the exe's tex_Load); the local order, ok / path declared first: no change */
+   ([eax + edx] here and in the exe's tex_Load); the local order, ok / path declared first: no change. The d3 polish
+   pass tried (= control): int / unsigned / long / short for h, w, bpp, i, ok; char / int for f69 .. f0 (char moves
+   other code, int all of it); 5..40 dead `if (0) strcpy(copy, name)`; the else arm's four stores in all orders;
+   ts_AllocSlot after the copies; 0..63 dummy externs in front (no declaration set flips it) */
 
 TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
                     unsigned char fmt) {

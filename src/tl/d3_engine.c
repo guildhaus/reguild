@@ -1651,12 +1651,10 @@ void d3_InitObject(D3OBJECT *obj) {
   obj->parent = 0;
   obj->sound = 0;
   /* tl: d3_InitObject tl:0x432d80 keeps mirrored (objectFlags & 0x78) and sets no b5 (the TL has none); the
-     objectFlags mask first gives the TL's load order (state, stateFlags, objectFlags) */
+     objectFlags mask first gives the TL's load order (state, stateFlags, objectFlags); the four bytes as masks (no
+     bitfield writes) give the keys loop's address order (tl:0x432e70, [eax + ebx - 4]) */
   obj->objectFlags &= D3OF_SHADOWFAKE | D3OF_MIRRORED | D3OF_ALPHAALIAS | D3OF_S0;
-  obj->stateBits.vertexColors = 0;
-  obj->stateBits.transient = 0;
-  obj->stateBits.blocked = 0;
-  obj->stateBits.s5 = 0;
+  obj->stateFlags &= ~(D3OF_TRANSIENT | D3OF_BLOCKED | D3OF_S5);
   obj->state = obj->state & 8 | D3OF_SCENESAVED | D3OF_RECLIP | 5;
   obj->flags &= ~D3OF_LOD;
   obj->type = 1;

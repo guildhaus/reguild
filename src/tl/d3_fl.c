@@ -140,8 +140,6 @@ void d3fl_Exit(void) {
    its water data), the height / type / water / light / uv arrays, the regions' textures and the divide arrays,
    then the map itself */
 void d3fl_FreeMap(D3FLMAP *map) {
-  D3FLTILE *t;
-  D3FLLAYER *l;
   int i, j, k;
 
   for (i = 0; i < 8; i++)
@@ -149,49 +147,48 @@ void d3fl_FreeMap(D3FLMAP *map) {
       tex_Release(map->tex[i]);
   for (j = 0; j < 8; j++)
     for (i = 0; i < 8; i++) {
-      t = &map->tiles[j][i];
-      if (t->water) {
-        mem_Free(t->wregions);
-        t->wregions = 0;
-        mem_Free(t->wtregs);
-        t->wtregs = 0;
-        if (t->wib) {
-          d8_RefCount = t->wib->lpVtbl->Release(t->wib);
-          t->wib = 0;
+      if (map->tiles[j][i].water) {
+        mem_Free(map->tiles[j][i].wregions);
+        map->tiles[j][i].wregions = 0;
+        mem_Free(map->tiles[j][i].wtregs);
+        map->tiles[j][i].wtregs = 0;
+        if (map->tiles[j][i].wib) {
+          d8_RefCount = map->tiles[j][i].wib->lpVtbl->Release(map->tiles[j][i].wib);
+          map->tiles[j][i].wib = 0;
         }
-        if (t->wvb) {
-          d8_RefCount = t->wvb->lpVtbl->Release(t->wvb);
-          t->wvb = 0;
+        if (map->tiles[j][i].wvb) {
+          d8_RefCount = map->tiles[j][i].wvb->lpVtbl->Release(map->tiles[j][i].wvb);
+          map->tiles[j][i].wvb = 0;
         }
       }
-      for (k = 0, l = t->layers; k < 8; k++, l++) {
-        if (l->unique) {
-          d8_RefCount = l->unique->lpVtbl->Release(l->unique);
-          l->unique = 0;
+      for (k = 0; k < 8; k++) {
+        if (map->tiles[j][i].layers[k].unique) {
+          d8_RefCount = map->tiles[j][i].layers[k].unique->lpVtbl->Release(map->tiles[j][i].layers[k].unique);
+          map->tiles[j][i].layers[k].unique = 0;
         }
-        if (l->blend) {
-          d8_RefCount = l->blend->lpVtbl->Release(l->blend);
-          l->blend = 0;
+        if (map->tiles[j][i].layers[k].blend) {
+          d8_RefCount = map->tiles[j][i].layers[k].blend->lpVtbl->Release(map->tiles[j][i].layers[k].blend);
+          map->tiles[j][i].layers[k].blend = 0;
         }
-        if (l->uniqueVerts) {
-          mem_Free(l->uniqueVerts);
-          l->uniqueVerts = 0;
+        if (map->tiles[j][i].layers[k].uniqueVerts) {
+          mem_Free(map->tiles[j][i].layers[k].uniqueVerts);
+          map->tiles[j][i].layers[k].uniqueVerts = 0;
         }
-        if (l->blendVerts) {
-          mem_Free(l->blendVerts);
-          l->blendVerts = 0;
+        if (map->tiles[j][i].layers[k].blendVerts) {
+          mem_Free(map->tiles[j][i].layers[k].blendVerts);
+          map->tiles[j][i].layers[k].blendVerts = 0;
         }
-        if (l->uniqueIdx) {
-          mem_Free(l->uniqueIdx);
-          l->uniqueIdx = 0;
+        if (map->tiles[j][i].layers[k].uniqueIdx) {
+          mem_Free(map->tiles[j][i].layers[k].uniqueIdx);
+          map->tiles[j][i].layers[k].uniqueIdx = 0;
         }
-        if (l->blendIdx) {
-          mem_Free(l->blendIdx);
-          l->blendIdx = 0;
+        if (map->tiles[j][i].layers[k].blendIdx) {
+          mem_Free(map->tiles[j][i].layers[k].blendIdx);
+          map->tiles[j][i].layers[k].blendIdx = 0;
         }
-        if (l->blendAttr) {
-          mem_Free(l->blendAttr);
-          l->blendAttr = 0;
+        if (map->tiles[j][i].layers[k].blendAttr) {
+          mem_Free(map->tiles[j][i].layers[k].blendAttr);
+          map->tiles[j][i].layers[k].blendAttr = 0;
         }
       }
     }
@@ -1912,12 +1909,13 @@ int d3fl_Prepare(D3FLMAP *map) {
 }
 /* tl:0x439dc0, d3_Render's: draws the visible tiles' meshes in the map's world transform, type by type: first the
    cells of one type opaque, then the blend meshes of the tiles' base types opaque with the vertices' alpha, then the
-   other blend meshes blended without z writes (subset 1 a second time) */
+   other blend meshes blended without z writes (subset 1 a second time). The third pass's own counter n gives its
+   [edi + esi] addresses (tl:0x439fe1) */
 
 void d3fl_DrawTiles(D3FLMAP *map) {
   D3DXMATRIX m;
   D3FLTILE *t;
-  unsigned int k;
+  unsigned int k, n;
   int i, j;
 
   if (d3_pCamera) {
@@ -1951,17 +1949,17 @@ void d3fl_DrawTiles(D3FLMAP *map) {
       }
     d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZWRITEENABLE, FALSE);
     d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_DESTBLEND, D3DBLEND_ONE);
-    for (k = 0; k < 8; k++)
-      if (map->tex[k]) {
-        d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)map->tex[k]->d3dtex);
+    for (n = 0; n < 8; n++)
+      if (map->tex[n]) {
+        d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)map->tex[n]->d3dtex);
         for (j = 0; j < 8; j++)
           for (i = 0; i < 8; i++) {
             t = &map->tiles[j][i];
-            if (t->lodLevel > 0 && t->layers[k].blend) {
-              if (t->layers[k].mode != 1)
-                t->layers[k].blend->lpVtbl->DrawSubset(t->layers[k].blend, 0);
-              if (t->layers[k].blendAdd > 0)
-                t->layers[k].blend->lpVtbl->DrawSubset(t->layers[k].blend, 1);
+            if (t->lodLevel > 0 && t->layers[n].blend) {
+              if (t->layers[n].mode != 1)
+                t->layers[n].blend->lpVtbl->DrawSubset(t->layers[n].blend, 0);
+              if (t->layers[n].blendAdd > 0)
+                t->layers[n].blend->lpVtbl->DrawSubset(t->layers[n].blend, 1);
             }
           }
       }

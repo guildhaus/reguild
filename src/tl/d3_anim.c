@@ -1483,7 +1483,10 @@ typedef struct D3ANIMBOX {
    then widened to cover the neighbouring frames. 
    The TL's reads the stock object's points and indices (D3BGF tl:0x27c / 0x280, d3iot_CreateMesh): d3iot_Finish has
    freed its vtx and polys. 
-   Draft: 6 bytes, base and index of the frames' loads in the first box loop in the other order.*/
+   Draft: 6 bytes, base and index of the frames' loads in the first box loop in the other order. The d3 polish pass
+   tried (= control or worse): every f / i / j / k assignment of the three box loops (64) and of the frame loop's
+   four inner loops (54); struct copies of min / max (D3VECTOR) and a frame pointer in the first / last box loop;
+   0..63 dummy externs in front (not declaration-set sensitive). */
 void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
   D3VECTOR4 *points;
   D3VECTOR4 *normals;

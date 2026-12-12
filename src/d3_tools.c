@@ -644,15 +644,15 @@ typedef struct D3HQUERY {   /* height query over a box */
 #ifdef DCP_TARGET_tl
 /* tl:0x412560, the TL's: the box from the stock object's GetBox, the triangles from its points (transformed by the
    world matrix into "!d3t:Vertices") and indices. The image allocates nverts bytes and walks nverts triangles
-   (D3BGF tl:0x44 both times, tl:0x4126f6 / tl:0x4127ac); kept. Draft: 5 bytes, base and index of the index loads
-   in the lo / hi updates in the other order. */
+   (D3BGF tl:0x44 both times, tl:0x4126f6 / tl:0x4127ac); kept. The triangle loop's own counter j gives the
+   [edx + ebx] index loads of the lo / hi updates (tl:0x412833); with i shared by all three loops they swap. */
 int d3t_QueryHeight(D3HQUERY *q, D3OBJECT *obj) {
   D3VECTOR4 mx, mn;
   D3VERTEX *v;
   D3BGF *m;
   D3VECTOR *pts;
   D3OBJECT *child;
-  int i, r = 1;
+  int i, j, r = 1;
 
   if (obj->type == 4) {
     if (!obj->info)
@@ -689,15 +689,15 @@ int d3t_QueryHeight(D3HQUERY *q, D3OBJECT *obj) {
                    m->points[i].y * obj->material->worldMatrix._23 +
                    obj->material->worldMatrix._13 * m->points[i].x + obj->material->worldMatrix._43;
       }
-      for (i = 0; i < m->nverts; i++) {
-        if (d3t_InTriBox(&pts[m->indices[i * 3]], &pts[m->indices[i * 3 + 1]], &pts[m->indices[i * 3 + 2]], &q->a,
+      for (j = 0; j < m->nverts; j++) {
+        if (d3t_InTriBox(&pts[m->indices[j * 3]], &pts[m->indices[j * 3 + 1]], &pts[m->indices[j * 3 + 2]], &q->a,
                          &q->b)) {
-          q->lo = min(q->lo, pts[m->indices[i * 3]].y);
-          q->lo = min(q->lo, pts[m->indices[i * 3 + 1]].y);
-          q->lo = min(q->lo, pts[m->indices[i * 3 + 2]].y);
-          q->hi = max(q->hi, pts[m->indices[i * 3]].y);
-          q->hi = max(q->hi, pts[m->indices[i * 3 + 1]].y);
-          q->hi = max(q->hi, pts[m->indices[i * 3 + 2]].y);
+          q->lo = min(q->lo, pts[m->indices[j * 3]].y);
+          q->lo = min(q->lo, pts[m->indices[j * 3 + 1]].y);
+          q->lo = min(q->lo, pts[m->indices[j * 3 + 2]].y);
+          q->hi = max(q->hi, pts[m->indices[j * 3]].y);
+          q->hi = max(q->hi, pts[m->indices[j * 3 + 1]].y);
+          q->hi = max(q->hi, pts[m->indices[j * 3 + 2]].y);
         }
       }
       mem_Free(pts);

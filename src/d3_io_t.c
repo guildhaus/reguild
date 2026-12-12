@@ -84,7 +84,11 @@ D3BGF *d3io_FindStock(char *name) {
 /* tl:0x440280, the TL's: no points or triangles of its own (the stock object's D3DX mesh is drawn); the surf's
    texture set is the stock object's texture list (textures, d3iot_Finish), referenced, followed by a copy of it
    (texHandles holds 2 * ntex, "d3_io:CurTexSet") 
-   Draft: 6 bytes, the copy's dst and src temps computed in the other order (registers). */
+   Draft: 6 bytes, the copy's dst and src temps computed in the other order (registers): the image adds the
+   texHandles pointer into the size register (`add edi, esi`, tl:0x44033e), ours the size into the pointer's. The d3
+   polish pass tried: the macro's three temps in every declaration order (cs, cd, cn: 5 bytes, the stores in the
+   image's order, the add still ours), dst as `p + n`, `&p[n]`, `n + p`, `(char *)p + size` (worse), the size as
+   `* sizeof`, `* 4`, `<< 2`; 0..63 dummy externs (not declaration-set sensitive). */
 void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
   D3BGF *stock;
   D3SURF *s;
