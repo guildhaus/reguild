@@ -811,6 +811,8 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   }
 }
 /* 0x4694c0, draws an input field (and the slider-like frame around it) */
+/* tl:0x45a0d0. Draft: register choice in the pull-down frame (from tl:0x45a3e5: the clip rectangle's x and the tile
+   loop's frame pointer land in other registers, 1 byte shorter); the rest is the image's */
 
 void d2_DrawInput(int idx, D2SURF *surf) {
   D2INPUT *in = &d2_Inputs_arr[idx];
@@ -892,6 +894,13 @@ void d2_DrawInput(int idx, D2SURF *surf) {
       ip = d2_GetPic(in->icon);
       d2_Objs_ptr[in->obj].picW = ip->w;
       d2_Objs_ptr[in->obj].picH = ip->h;
+#ifdef DCP_TARGET_tl /* tl:0x45a531: no shadow; a greyed empty icon drawn in mode 2 instead of plain */
+      o = &d2_Objs_ptr[in->obj];
+      if (d2_Objs_ptr[in->obj].greyed && o->fillFraction == 0.0f)
+        d2_DrawShapeMode2(in->x, in->y, surf, ip, d2_PicShift);
+      else
+        d2_DrawShape(in->x, in->y, surf, ip, d2_PicShift);
+#else
       if (d2_Objs_ptr[in->obj].textShadow)
         d2_DrawShapeMode2(in->x + 8, in->y + 8, d2_ScreenSurf, ip, d2_PicShift);
       d2_DrawShape(in->x, in->y, surf, ip, d2_PicShift);
@@ -900,6 +909,7 @@ void d2_DrawInput(int idx, D2SURF *surf) {
         if (o->fillFraction == 0.0f)
           d2_DrawShapeMode2(in->x, in->y, surf, ip, d2_PicShift);
       }
+#endif
       o = &d2_Objs_ptr[in->obj];
       if (d2_Objs_ptr[in->obj].fillFraction != 0.0f) {
         hv = d2_ClipBottom;
