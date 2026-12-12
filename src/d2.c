@@ -6818,6 +6818,34 @@ void d2_ReleaseFade(D2FADE *f) {
 }
 /* 0x4768a0, one frame of a fade: draws the sprite with the alpha of the elapsed time */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x4661a0, the TL's: the sprite's texture drawn as a quad of the fade's rectangle with the alpha, no dirty
+   rectangles */
+void d2_DrawFade(D2FADE *f, D2SURF *surf) {
+  float e, a;
+
+  e = (float)(tb_Calls - f->start);
+  if (tb_Calls - f->last > 3)
+    e = (float)(int)(f->last + 3) - (int)f->start;
+  if (f->flags & 1)
+    a = e / (float)(int)f->dur;
+  else if (f->flags & 2)
+    a = 1.0f - e / (float)(int)f->dur;
+  if (!(a > 0.0f))
+    a = 0.0f;
+  else if (!(a < 1.0f))
+    a = 1.0f;
+  if (f->sprite)
+    d2_DrawTexNow(f->x, f->y, f->w, f->h, f->sprite->d3dtex, a);
+  if ((f->flags & 4) && (f->flags & 8)) {
+    d2_ReleaseFade(f);
+    return;
+  }
+  if (((f->flags & 1) && a == 1.0f) || ((f->flags & 2) && a == 0.0f))
+    f->flags |= 4;
+  f->last = tb_Calls;
+}
+#else
 void d2_DrawFade(D2FADE *f, D2SURF *surf) {
   float e, a;
   int on, cx, cy;
@@ -6868,6 +6896,7 @@ void d2_DrawFade(D2FADE *f, D2SURF *surf) {
                 f->y + f->h - d2_rRectDirty.bottom);
   f->last = tb_Calls;
 }
+#endif
 /* 0x476b10, draws all fades */
 
 void d2_DrawFades(void) {

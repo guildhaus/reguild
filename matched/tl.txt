@@ -1186,6 +1186,7 @@
 0x00466060 d2_FillPaintbox
 0x004660d0 d2_StartFade
 0x00466160 d2_ReleaseFade
+0x004661a0 d2_DrawFade
 0x004662d0 d2_DrawFades
 0x00466300 d2_FreeFades
 0x00466330 d2_FinishFades
