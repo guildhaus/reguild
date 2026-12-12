@@ -1110,11 +1110,13 @@
 0x0045ce90 d2_RadioClear
 0x0045cec0 d2_RadioSelect
 0x0045cf30 d2_RadioGetSel
+0x0045cf50 d2_MenuNavigate
 0x0045d1a0 d2_DeleteObject
 0x0045d1b0 d2_NewObject
 0x0045d220 d2_AddRefcount
 0x0045d280 d2_SubRefcount
 0x0045d550 d2_CreatePicObj
+0x0045d560 d2_MoveObj
 0x0045d750 d2_ShowPicture
 0x0045d790 d2_HidePicture
 0x0045d7c0 d2_DrawObjCaption

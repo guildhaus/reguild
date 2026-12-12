@@ -1868,7 +1868,11 @@ void d2_MenuNavigate(menu) int menu;
     sel = sel % count;
     if (dm_L.wup != 0) {
       o = &d2_Objs_ptr[d2_arRadios[menu].objs[sel]];
+#ifdef DCP_TARGET_tl /* tl:0x45d0a1: in double */
+      di_SetMousePos((int)(o->w * 0.5 + o->x), (int)(o->h * 0.5 + o->y));
+#else
       di_SetMousePos((int)(o->w * 0.5f + o->x), (int)(o->h * 0.5f + o->y));
+#endif
     }
   } else if (dii_Last == 0xd0 ||
              (dm_L.wdown != 0 && d2_PointerWinVisible == -1)) {
@@ -1881,7 +1885,11 @@ void d2_MenuNavigate(menu) int menu;
     sel = sel % count;
     if (dm_L.wdown != 0) {
       o = &d2_Objs_ptr[d2_arRadios[menu].objs[sel]];
+#ifdef DCP_TARGET_tl /* tl:0x45d0a1: in double */
+      di_SetMousePos((int)(o->w * 0.5 + o->x), (int)(o->h * 0.5 + o->y));
+#else
       di_SetMousePos((int)(o->w * 0.5f + o->x), (int)(o->h * 0.5f + o->y));
+#endif
     }
   }
   if (sel != -1) {
@@ -1897,10 +1905,14 @@ void d2_MenuNavigate(menu) int menu;
       d2_PointerObj = id;
       o = &d2_Objs_ptr[id];
       if (o->type == 9)
+#ifdef DCP_TARGET_tl /* tl:0x45d159: 1 or 2, as d2_HitTest */
+        d2_ClickId = ((unsigned char)o->style & 0x10) ? 1 : 2;
+#else
         if ((signed char)o->style & 0x10)
           d2_ClickId = 1;
         else
           d2_ClickId = 0;
+#endif
       else
         d2_ClickId = o->pic;
     }
@@ -2118,8 +2130,13 @@ void d2_MoveObj(short x, short y, int obj) {
     w = &d2_WinsTbl[n];
     oldx = w->x;
     oldy = w->y;
+#ifdef DCP_TARGET_tl /* tl:0x45d6ae: x first */
+    w->x = x;
+    w->y = y;
+#else
     w->y = y;
     w->x = x;
+#endif
     if (o->clipx1 > d2_ScreenWidth)
       o->clipx1 = d2_ScreenWidth;
     if (o->clipy1 > d2_ScreenHVar)
@@ -2130,7 +2147,11 @@ void d2_MoveObj(short x, short y, int obj) {
     }
     break;
   case 4:
+#ifdef DCP_TARGET_tl /* tl:0x45d720: both read back from the object */
+    d2_Anims[o->input].x = o->x;
+#else
     d2_Anims[o->input].x = x;
+#endif
     d2_Anims[o->input].y = o->y;
     break;
   }
