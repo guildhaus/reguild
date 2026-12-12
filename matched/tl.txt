@@ -3146,6 +3146,7 @@
 0x00510370 sv_SetPanelEnabled
 0x005104f0 sv_ClosePanelWidgets
 0x00510630 sv_DestroyScreen
+0x00510750 sv_LoadGroundplan
 0x00511120 sv_SetResearchClass
 0x00511170 sv_UpdateCityPanel
 0x005121e0 sv_RedrawScreen
@@ -3173,6 +3174,8 @@
 0x00514440 sv_ScrollCamera
 0x00514d80 sv_MouseCamera
 0x005156d0 sv_UpdateCamera
+0x005158d0 sv_FlyCameraToObject
+0x00515c40 sv_CameraToObject
 0x00515f10 sv_FlyCameraToModel
 0x005161b0 sv_MoveCameraToView
 0x005161f0 sv_CreateBannerCB

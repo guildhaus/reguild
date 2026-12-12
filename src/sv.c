@@ -992,7 +992,7 @@ void sv_LoadGroundplan(void) {
   AIGOOD *g;
   AIOBJ *obj;
   unsigned char white[3];
-  unsigned char rgb[4];
+  unsigned char rgb[3];
   char name[0x100];
 
   white[0] = 0xff;
@@ -3238,8 +3238,8 @@ void sv_FlyCameraToObject(AIBLD *b) {
   pos.y = cen.y + back.y;
   pos.z = cen.z + back.z;
   t = d3t_GetMeanHeight(&pos.v);
-  pos.y = (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
-          sv_CameraHeightNear + t;
+  pos.y = (float)((sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
+          sv_CameraHeightNear + t);
   up.y = pos.y - cen.y;
   d3t_GetHeightRange(obj, &lo, &hi);
   h = back.y / ((hi - lo) * 0.5f + up.y);
@@ -3317,8 +3317,8 @@ void sv_CameraToObject(AIBLD *b) {
   pos.y = cen.y + back.y;
   pos.z = cen.z + back.z;
   t = d3t_GetMeanHeight(&pos.v);
-  pos.y = (sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
-          sv_CameraHeightNear + t;
+  pos.y = (float)((sv_CameraHeightFar - sv_CameraHeightNear) * sv_CameraHeightFactor +
+          sv_CameraHeightNear + t);
   up.y = pos.y - cen.y;
   d3t_GetHeightRange(obj, &lo, &hi);
   h = back.y / ((hi - lo) * 0.5f + up.y);
