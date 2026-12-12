@@ -117,9 +117,19 @@ class Link:
         self.objs[obj] = o
         return o
 
+    def entry(self, tname):
+        """the map's entries of a table name; `unit:name` picks the member or object of that stem"""
+        ent = self.by_table.get(tname)
+        if ent is None and ":" in tname:
+            unit, n = tname.split(":", 1)
+            ent = [e for e in self.by_table.get(n, [])
+                   if e[2].split(":", 1)[-1].rsplit(".", 1)[0].lower() == unit.lower()
+                   or e[2].lower() == unit.lower() + ".c.obj"] or None
+        return ent
+
     def symbol(self, tname):
         """(obj, Obj, section, offset, extent, wild-pattern) of a table name, or None"""
-        ent = self.by_table.get(tname)
+        ent = self.entry(tname)
         if not ent or len({(e[1], e[2]) for e in ent}) != 1:
             return None
         va, dec, objname, f = ent[0]
@@ -485,9 +495,15 @@ def main():
                 if typ not in (coff.REL_DIR32, coff.REL_REL32) or not off <= roff < end:
                     continue
                 tn = coff.undecorate(o.sym_name(si) or "")
-                if tn in by_name or tn not in link.by_table or tn.startswith(("$", ".")):
+                if tn in link.by_table and len({e[2] for e in link.by_table[tn]}) > 1:
+                    # a static two members define: `unit:name` (the unit: the member's stem), when this member does
+                    sym = o.symbols[si]
+                    if not sym or sym[2] <= 0:
+                        continue
+                    tn = ent[0][2].split(":", 1)[1].rsplit(".", 1)[0] + ":" + tn
+                if tn in by_name or link.entry(tn) is None or tn.startswith(("$", ".")):
                     continue
-                if LITERAL.match(tn) and any(":" not in e[2] for e in link.by_table[tn]):
+                if LITERAL.match(tn) and any(":" not in e[2] for e in link.by_table.get(tn, [])):
                     continue   # a literal our link took from a source object: dcp compares it by its bytes
                 add = struct.unpack_from("<i", sec.data, roff)[0]
                 got = struct.unpack("<I", tl.read(addr + roff - off, 4))[0]

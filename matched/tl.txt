@@ -4854,6 +4854,7 @@
 0x005e17f9 ?Lock@CD3DXLockVolume@@QAEJPAUD3DX_BLT@@PAUIDirect3DVolume8@@PBUtagPALETTEENTRY@@PBU_D3DBOX@@KK@Z
 0x005e1b54 ??1CD3DXCodec@@UAE@XZ
 0x005e1b6a ?Convert@CD3DXCodec@@IAEPAUD3DXCOLOR@@PAU2@@Z
+0x005e22fb cd3dxcodec:?F2IBegin@@YAXXZ
 0x005e231e ??0CD3DXCodec@@IAE@PAUD3DX_BLT@@IK@Z
 0x005e256a ??_GCD3DXCodec@@UAEPAXI@Z
 0x005e2601 ?QuantizeColorKey@CD3DXCodec@@MAEXXZ
@@ -5076,6 +5077,7 @@
 0x005ec676 ?Decode565@@YAXPAUD3DXCOLOR@@G@Z
 0x005ec6c2 ?DecodePremult@@YAJPAUD3DXCOLOR@@@Z
 0x005ec740 ?EncodePremult@@YAJPAUD3DXCOLOR@@PBU1@@Z
+0x005ec770 dxtn:?F2IBegin@@YAXXZ
 0x005ec793 ?Encode565@@YAGPBUD3DXCOLOR@@@Z
 0x005ec88d ?OptimizeAlpha@@YAXPAM0PBMI@Z
 0x005ecb92 ?OptimizeRGB@@YAXPAUD3DXCOLOR@@0PBU1@I@Z
@@ -5235,6 +5237,7 @@
 0x005f6d68 ?initial_setup@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005f6f23 ?per_scan_setup@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005f7099 ?latch_quant_tables@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
+0x005f712b jdinput:?start_input_pass@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005f7165 ?consume_markers@D3DX@@YAHPAUjpeg_decompress_struct@1@@Z
 0x005f71f8 ?reset_input_controller@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005f722f ?finish_input_pass@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
@@ -5332,6 +5335,7 @@
 0x005fb301 ?start_pass_main@D3DX@@YAXPAUjpeg_decompress_struct@1@W4J_BUF_MODE@1@@Z
 0x005fb369 ?jinit_d_main_controller@D3DX@@YAXPAUjpeg_decompress_struct@1@E@Z
 0x005fb43c ?start_iMCU_row@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
+0x005fb47b jdcoefct:?start_input_pass@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005fb48b ?decompress_onepass@D3DX@@YAHPAUjpeg_decompress_struct@1@PAPAPAE@Z
 0x005fb665 ?dummy_consume_data@D3DX@@YAHPAUjpeg_decompress_struct@1@@Z
 0x005fb668 ?consume_data@D3DX@@YAHPAUjpeg_decompress_struct@1@@Z
@@ -5343,9 +5347,11 @@
 0x005fc0a0 ?jpeg_make_d_derived_tbl@D3DX@@YAXPAUjpeg_decompress_struct@1@PAUJHUFF_TBL@1@PAPAUd_derived_tbl@1@@Z
 0x005fc24a ?jpeg_fill_bit_buffer@D3DX@@YAEPAUbitread_working_state@1@JHH@Z
 0x005fc334 ?jpeg_huff_decode@D3DX@@YAHPAUbitread_working_state@1@JHPAUd_derived_tbl@1@H@Z
+0x005fc41e jdhuff:?process_restart@D3DX@@YAEPAUjpeg_decompress_struct@1@@Z
 0x005fc47c ?decode_mcu@D3DX@@YAEPAUjpeg_decompress_struct@1@PAPAY0EA@F@Z
 0x005fc849 ?start_pass_huff_decoder@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005fc978 ?jinit_huff_decoder@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
+0x005fc9b2 jdphuff:?process_restart@D3DX@@YAEPAUjpeg_decompress_struct@1@@Z
 0x005fca0d ?decode_mcu_DC_first@D3DX@@YAEPAUjpeg_decompress_struct@1@PAPAY0EA@F@Z
 0x005fcc0a ?decode_mcu_AC_first@D3DX@@YAEPAUjpeg_decompress_struct@1@PAPAY0EA@F@Z
 0x005fce33 ?decode_mcu_DC_refine@D3DX@@YAEPAUjpeg_decompress_struct@1@PAPAY0EA@F@Z
@@ -5369,12 +5375,14 @@
 0x005fdced ?h2v1_fancy_upsample@D3DX@@YAXPAUjpeg_decompress_struct@1@PAUjpeg_component_info@1@PAPAEPAPAPAE@Z
 0x005fdd91 ?h2v2_fancy_upsample@D3DX@@YAXPAUjpeg_decompress_struct@1@PAUjpeg_component_info@1@PAPAEPAPAPAE@Z
 0x005fde98 ?jinit_upsampler@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
+0x005fe059 jdcolor:?build_ycc_rgb_table@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005fe109 ?null_convert@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEIPAPAEH@Z
 0x005fe174 ?grayscale_convert@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEIPAPAEH@Z
 0x005fe197 ?ycck_cmyk_convert@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEIPAPAEH@Z
 0x005fe2c9 ?MYCbCr2RGB@D3DX@@YAXHPAE000@Z
 0x005fe405 ?ycc_rgb_convert@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEIPAPAEH@Z
 0x005fe623 ?jinit_color_deconverter@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
+0x005fe744 jdmerge:?build_ycc_rgb_table@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005fe7f4 ?start_pass_merged_upsample@D3DX@@YAXPAUjpeg_decompress_struct@1@@Z
 0x005fe809 ?merged_2v_upsample@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEPAIIPAPAE2I@Z
 0x005fe8af ?merged_1v_upsample@D3DX@@YAXPAUjpeg_decompress_struct@1@PAPAPAEPAIIPAPAE2I@Z
