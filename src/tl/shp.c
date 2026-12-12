@@ -312,9 +312,9 @@ int d2_DecodeShape32(int x, int y, D2FILESHP *s, D2SURF *surf) {
         else
           line[i * 4 + 3] = 0xc0;
         q = p + i * 3;
-        line[i * 4 + 2] = (unsigned char)(q[0] * 1.25 < 16.0 ? 16.0 : q[0] * 1.25 > 255.0 ? 255.0 : q[0] * 1.25);
-        line[i * 4 + 1] = (unsigned char)(q[1] * 1.25 < 16.0 ? 16.0 : q[1] * 1.25 > 255.0 ? 255.0 : q[1] * 1.25);
-        line[i * 4] = (unsigned char)(q[2] * 1.25 < 16.0 ? 16.0 : q[2] * 1.25 > 255.0 ? 255.0 : q[2] * 1.25);
+        line[i * 4 + 2] = (unsigned char)max(min(255.0, q[0] * 1.25), 16.0);
+        line[i * 4 + 1] = (unsigned char)max(min(255.0, q[1] * 1.25), 16.0);
+        line[i * 4] = (unsigned char)max(min(255.0, q[2] * 1.25), 16.0);
       }
       memcpy(dst, line, n * 4);
       dst += r->n;

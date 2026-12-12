@@ -769,6 +769,8 @@ struct TSTEXTURE *d3if_LoadSprite(char *name, char glow) {
 
 #define D3D_VERTEX_STRUCT D3DFVF_TLVERTEX
 
+#ifndef DCP_TARGET_tl /* the TL has no d3if_DrawSprite: its d3_interface holds neither its 255.0 nor its D3DCHECK
+                         texts, and the TL's d2 does not call it */
 /* 0x448270, draws sprite `t` centred at screen position x, y, rotated by `angle`, scaled by sx, sy, with
    alpha 0..1, over the whole screen */
 char d3if_DrawSprite(TSTEXTURE *t, int x, int y, float angle, float sx,
@@ -843,6 +845,7 @@ char d3if_DrawSprite(TSTEXTURE *t, int x, int y, float angle, float sx,
   d3_Busy--;
   return 1;
 }
+#endif
 /* 0x448540, d3_ForEachObject callback of d3if_Pick: keeps, per object type, the object whose projected
    bounding sphere contains the point and whose centre is nearest to it */
 
@@ -1719,11 +1722,16 @@ int d3o_LightSet = -1; /* 0x5fbcfc, the current light set */
 int d3o_FogSet = -1;   /* 0x5fbd00, the current fog set */
 float d3o_FogScale =
     1.0f; /* 0x5fbd04, the factor d3_SetFogSet scales the fog distances by (1 - the fog option %; f3init, cm, menu set it) */
+#ifdef DCP_TARGET_tl /* tl:0x661630 (8-aligned after d3_fl's d3fl_LightMargin, tl:0x661628) up to d3if_CamOben
+                        tl:0x661798: 8 bytes more than the exe's */
+unsigned char d3if_UnreadHead[360] = {0};
+#else
 unsigned char d3if_UnreadHead[352] = {
     0}; /* 0x633758, the start of d3_interface's .bss (8-aligned after d3_fl's last byte
            0x633751) up to d3if_CamOben: no surviving instruction or pointer reads it,
            so it is data of d3_interface functions the linker removed (a unit's .bss
            outlives /OPT:REF; layout, extent and type unknown: one unread byte block) */
+#endif
 D3OBJECT *d3if_CamOben = 0;  /* 0x6338b8 */
 D3OBJECT *d3if_CamVorne = 0; /* 0x6338bc */
 D3OBJECT *d3if_CamSeite = 0; /* 0x6338c0 */

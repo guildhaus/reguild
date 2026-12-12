@@ -814,7 +814,8 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
     return 0;
   light = slot->light;
   if (!d3s_HasAlpha) {
-    a = light->power * 0.5f * (1.0f / 255.0f);
+    a = light->power * 0.5f;
+    a *= 1.0f / 255.0f;
     col.c.r = (unsigned char)((255.0f - light->lightColor.x) * a);
     col.c.g = (unsigned char)((255.0f - light->lightColor.y) * a);
     col.c.b = (unsigned char)((255.0f - light->lightColor.z) * a);

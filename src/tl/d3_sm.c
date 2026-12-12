@@ -23,11 +23,11 @@
 
 void d3_TransformMeshes(void); /* 0x43d840 */
 
-char d3sm_GroundNames[15][9] =
+const char d3sm_GroundNames[15][9] =
     {
         "_ill*",    "_unk*",  "SAND", "ERDE", "WIESE",  "MOOR",
         "PFLASTER", "KIESEL", "FELS", "EIS",  "WASSER", "WEG",
-        "WEG",      "_ill*",  ""}; /* 0x5fcfa0, "_ill*", "_unk*", "SAND", ...; TODO define here once .data is matched */
+        "WEG",      "_ill*",  ""}; /* tl:0x615cc8, in .rdata in the TL (before this unit's float constants): const */
 
 int d3sm_Ground[8] = {0}; /* 0x633dd8, ground type per terrain material */
 D3SM *d3sm_Shadow = 0;    /* 0x633df8 */
@@ -223,7 +223,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       b = &pts[idx[1]];
       c = &pts[idx[2]];
       d3_TriNormal(&a->pos, &b->pos, &c->pos, &nrm.v);
-      if (fabs(nrm.y) < 0.05 && !(obj->stateFlags & D3OF_S6))
+      if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & D3OF_S6))
         solid = 1;
       else {
         solid = 0;

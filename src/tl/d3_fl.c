@@ -2128,18 +2128,8 @@ int map_Region(D3FLMAP *map, int x, int y) {
   return -1;
 }
 
-/* unlinked, removed by /OPT:REF: the first user of 6.0f (d3_fl's literal between d3fl_UpdateTiles' 16.0f and
-   d3fl_FarDist's 1e10; its first surviving user is am): 1 when the map point under pos lies in a water region
-   and its ground is more than 6 units below level */
-
-char map_UnderWater(D3FLMAP *map, D3VECTOR *pos, float level) {
-  int x, y;
-  float h;
-
-  if (!map_Pick(map, pos, 1, &x, &y, &h))
-    return 0;
-  return map_Region(map, x, y) > 0 && h + 6.0f < level;
-}
+/* the exe's map_UnderWater (unlinked, the first user of 6.0f there) is not in the TL's unit: the TL's d3_fl literals
+   go from 16.0f to the double 1e10 (tl:0x615be0) without it; 6.0f lies at tl:0x617054, a game unit's */
 /* tl:0x43a910, distance along the view rays to the edge of the map volume (4 planes through the corners) */
 float d3fl_FarDist(D3FLMAP *map, D3VECTOR *pos, D3MATRIX *m) {
   D3VECTOR4 pl[4];

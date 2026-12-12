@@ -234,81 +234,6 @@ char d3_ForEachObject2(D3SCENE *scene, D3OBJECT *obj, unsigned int mask,
   return 1;
 }
 
-/* 0x438f60, projects the visible vertices of a mesh to the screen, sets fog and flat colors, and
-culls back faces. */
-void d3_ProjectMesh(D3OBJECT *obj) {
-  unsigned int n = obj->info->nkeys;
-  unsigned int i;
-  D3VERTEX *v;
-  D3TRI *t;
-  D3VERTEX *v0, *v1, *v2;
-  float rhw;
-  unsigned long col;
-
-  if (d3_Hardware) {
-    if (d3_FogOn) {
-      for (i = 0, v = obj->info->keys; i < n; i++, v++) {
-        if (v->flags & 0x80) {
-          rhw = 1.0f / v->z;
-          v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
-          v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
-          v->color = v->specular;
-          v->rhw = rhw;
-          d3_Dist2 = (double)v->x * v->x + v->y * v->y + (double)v->z * v->z;
-          v->fog = (unsigned char)(d3_Dist2 > d3e_FogBegin2
-                                       ? 255.0 - min(255.0, (sqrt(d3_Dist2) -
-                                                             d3_FogBegin_val) *
-                                                                d3_FogFactor)
-                                       : 255.0);
-        }
-      }
-    } else {
-      for (i = 0, v = obj->info->keys; i < n; i++, v++) {
-        if (v->flags & 0x80) {
-          rhw = 1.0f / v->z;
-          v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
-          v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
-          v->color = v->specular;
-          v->rhw = rhw;
-        }
-      }
-    }
-    if (obj->type >= 5) {
-      if (obj->type == 8)
-        col = 0x1f1fff;
-      else
-        col = D3DCOLOR_XRGB((unsigned char)obj->lightColor.x,
-                       (unsigned char)obj->lightColor.y,
-                       (unsigned char)obj->lightColor.z);
-      for (i = 0, v = obj->info->keys; i < n; i++, v++)
-        v->color = col;
-    }
-  } else {
-    for (i = 0, v = obj->info->keys; i < n; i++, v++) {
-      if (v->flags & 0x80) {
-        rhw = 1.0f / v->z;
-        v->c.r = v->s.r >> 2;
-        v->sx = d3_ScaleXVal * v->x * rhw + d3_XCenter;
-        v->sy = d3e_ScaleY * v->y * rhw + d3_flCentreY;
-        v->rhw = rhw;
-      }
-    }
-  }
-  n = obj->info->ntris;
-  for (i = 0, t = obj->info->tris; i < n; i++, t++) {
-    if (t->flags & 0x80) {
-      v0 = t->v[0];
-      v1 = t->v[1];
-      v2 = t->v[2];
-      if (t->flags & 0x10)
-        t->flags |= 0x40;
-      else if (((double)v0->sx - v1->sx) * ((double)v0->sy - v2->sy) <
-                   (v0->sx - v2->sx) * (v0->sy - v1->sy) &&
-               !(t->drawFlags & 4))
-        t->flags &= 0x7f;
-    }
-  }
-}
 /* 0x4391d0, sets up the view frustum planes (d3_Planes), the corner directions (d3engine_Frustum) and the
    plane lists of the 64 clip codes (d3engine_ClipInfo_tbl).
    */
@@ -486,137 +411,8 @@ unsigned char d3_ClipObject(D3OBJECT *obj, D3SURF *info, D3MATRIX *m) {
   }
   return d3_ClipBox(box, &obj->material->zMin, &obj->material->zMax);
 }
-/* 0x439a60, clips the vertices of a mesh against the planes selected in mask and marks the triangles
-   (and their vertices) that are not completely outside one plane as visible. */
 
-void d3_ClipMesh(D3CLIP mask, D3VERTEX *v, int nverts, D3TRI *t, int ntris) {
-  D3CLIP *c;
-  D3VERTEX *v0, *v1, *v2;
-  int i;
 
-  for (i = 0; i < nverts; i++) {
-    c = &v[i].clip;
-    c->raw = 0;
-    if (mask.left)
-      c->left =
-          d3_Planes[0].x * v[i].x + d3_Planes[0].z * v[i].z < d3_Planes[0].w;
-    if (mask.right)
-      c->right =
-          d3_Planes[1].x * v[i].x + d3_Planes[1].z * v[i].z < d3_Planes[1].w;
-    if (mask.top)
-      c->top =
-          d3_Planes[2].z * v[i].z + d3_Planes[2].y * v[i].y < d3_Planes[2].w;
-    if (mask.bottom)
-      c->bottom =
-          d3_Planes[3].z * v[i].z + d3_Planes[3].y * v[i].y < d3_Planes[3].w;
-    if (mask.znear)
-      c->znear = v[i].z < d3_fZNear;
-    if (mask.zfar)
-      c->zfar = v[i].z > d3_flFarZ;
-  }
-  for (i = 0; i < ntris; i++) {
-    t[i].flags = 0;
-    if (t[i].v[0] && !(t[i].drawFlags & 2)) {
-      v0 = t[i].v[0];
-      v1 = t[i].v[1];
-      v2 = t[i].v[2];
-      if (!((unsigned char)v0->flags & (unsigned char)v1->flags &
-            (unsigned char)v2->flags & 0x3f)) {
-        t[i].flags = ((unsigned char)v0->flags | (unsigned char)v1->flags |
-                      (unsigned char)v2->flags) &
-                         0x3f |
-                     0x80;
-        v0->rawFlags |= 0x80;
-        v1->rawFlags |= 0x80;
-        v2->rawFlags |= 0x80;
-      }
-    }
-  }
-}
-
-__inline void d3_FtoI2(float f, int *dst){
-    /* clang-format off */
-    __asm fld f
-    __asm mov edx, dst
-    __asm fistp dword ptr [edx]
-    /* clang-format on */
-}
-
-/* 0x439c90, clips the polygon in d3_ClipLstArr[0] (d3_ClipIn vertices) at the planes of info
-(Sutherland-Hodgman); returns the vertex list of the result, d3_ClipOut vertices. */
-D3VERTEX **d3_ClipPoly(D3CLIPINFO *info) {
-  D3VERTEX **in, **out;
-  D3VERTEX *a, *b;
-  D3VERTEX *pool;
-  D3VECTOR4 *p;
-  unsigned int i, j;
-  int ins, ins1;
-  float d0, d1, t;
-  D3VECTOR4 d;
-  float df;
-  int c;
-
-  d3_ClipOut = 0;
-  if (!((int)info->plane | info->n | (int)info))
-    return 0;
-  pool = d3_aClipPool;
-  for (j = 0; j < info->n; j++) {
-    d3_ClipOut = 0;
-    p = &info->plane[j];
-    in = d3_ClipLstArr[j & 1];
-    a = in[0];
-    d0 = a->z * p->z + a->y * p->y + a->x * p->x;
-    in[d3_ClipIn] = a;
-    out = d3_ClipLstArr[(j - 1) & 1];
-    ins = 1;
-    if (!(d0 >= p->w))
-      ins = 0;
-    for (i = 0; i < d3_ClipIn; i++, in++) {
-      a = in[0];
-      b = in[1];
-      d1 = (b->x * p->x) + b->y * p->y + b->z * p->z;
-      ins1 = d1 >= p->w;
-      if (ins) {
-        *out++ = a;
-        d3_ClipOut++;
-      }
-      if (ins != ins1) {
-        t = (p->w - d0) / (d1 - d0);
-        d.x = b->x - a->x;
-        d.y = b->y - a->y;
-        d.z = b->z - a->z;
-        d.w = b->u - a->u;
-        pool->x = (d.x * t) + a->x;
-        pool->y = (d.y * t) + a->y;
-        pool->z = (d.z * t) + a->z;
-        pool->u = (d.w * t) + a->u;
-        pool->v = ((b->v - a->v) * t) + a->v;
-        d.x = (float)(b->col[0] - a->col[0]);
-        d.y = (float)(b->col[1] - a->col[1]);
-        d.z = (float)(b->col[2] - a->col[2]);
-        d.w = (float)(b->col[3] - a->col[3]);
-        df = (float)(b->fog - a->fog);
-        d3_FtoI2(d.x * t + a->col[0], &c);
-        pool->col[0] = (unsigned char)c;
-        d3_FtoI2(d.y * t + a->col[1], &c);
-        pool->col[1] = (unsigned char)c;
-        d3_FtoI2(d.z * t + a->col[2], &c);
-        pool->col[2] = (unsigned char)c;
-        d3_FtoI2(d.w * t + a->col[3], &c);
-        pool->col[3] = (unsigned char)c;
-        d3_FtoI2(df * t + a->fog, &c);
-        pool->fog = (unsigned char)c;
-        *out++ = pool;
-        d3_ClipOut++;
-        pool++;
-      }
-      ins = ins1;
-      d0 = d1;
-    }
-    d3_ClipIn = d3_ClipOut;
-  }
-  return d3_ClipLstArr[j & 1];
-}
 /* 0x43a000, the surface (level of detail) to draw: from the distance to the camera, or fixed by
    flags bits 4-5. */
 
@@ -826,156 +622,6 @@ void d3_SetFog(float start, float end, D3COLOR color) { /* tl:0x431b70: on every
   d3_FogOn = on;
   d3_fog_color.c = color;
 }
-/* 0x43b080, software rendering: draws the sorted triangles back to front, clipping the ones that cross
-   a frustum plane into fans; a triangle whose clip info is the mirror outline's (D3CLIPINFO.mirror) always
-   goes through d3_ClipPoly and its winding test is flipped. */
-
-void d3_DrawSortedSW(void) {
-  int i;
-  int mode;
-  D3TRI *t;
-  D3CLIPINFO *clip;
-  float *uv;
-  TSTEXTURE *tex;
-  unsigned char wrap;
-  D3VERTEX **v;
-  unsigned int k;
-  float rhw;
-  D3TRI tri;
-  float tuv[14];
-  D3VERTEX *p;
-
-  d3_TexSwitches_val = 0;
-  dd_LockNoWait();
-  for (i = d3_SortCount_cnt - 1; i >= 0; i--) {
-    mode = 4;
-    t = d3_SortBuffer[i].item;
-    wrap = 0;
-    tex = t->tex;
-    clip = t->clip;
-    uv = t->uv;
-    if (tex) {
-      if (tex->flags.b[0] - (tex->flags.b[2] & 1) <
-          0xff) /* tex_Load's flags: b[0] the alpha */
-        mode = 3;
-      wrap = tex->wrap;
-    }
-    p = t->v[0];
-    if (!((p->flags | t->v[1]->flags | t->v[2]->flags) & 0x3f) &&
-        !clip->mirror) {
-      if (wrap) {
-        p = t->v[0];
-        uv[0] = p->tu;
-        uv[1] = p->tv;
-        p = t->v[1];
-        uv[2] = p->tu;
-        uv[3] = p->tv;
-        p = t->v[2];
-        uv[4] = p->tu;
-        uv[5] = p->tv;
-      }
-      d3_TriangleFuncs[mode](t);
-    } else {
-      d3_ClipLstArr[0][0] = t->v[0];
-      d3_ClipLstArr[0][1] = t->v[1];
-      d3_ClipLstArr[0][2] = t->v[2];
-      if (wrap) {
-        p = t->v[0];
-        p->u = p->tu;
-        p->v = p->tv;
-        p = t->v[1];
-        p->u = p->tu;
-        p->v = p->tv;
-        p = t->v[2];
-        p->u = p->tu;
-        p->v = p->tv;
-      } else {
-        p = t->v[0];
-        p->u = uv[0];
-        p->v = uv[1];
-        p = t->v[1];
-        p->u = uv[2];
-        p->v = uv[3];
-        p = t->v[2];
-        p->u = uv[4];
-        p->v = uv[5];
-      }
-      d3_ClipIn = 3;
-      v = d3_ClipPoly(clip);
-      if (d3_ClipOut >= 3) {
-        d3_ClipExtraTris += d3_ClipOut - 3;
-        for (k = 0; k < d3_ClipOut; k++) {
-          p = v[k];
-          if (!(p->flags & 0x80)) {
-            rhw = 1.0f / p->z;
-            p->sx = d3_ScaleXVal * rhw * p->x + d3_XCenter;
-            p->sy = d3e_ScaleY * p->y * rhw + d3_flCentreY;
-          }
-        }
-        D3_COPY(&tri, t, sizeof(tri));
-        p = v[0];
-        tri.v[0] = p;
-        tri.uv = tuv;
-        tuv[0] = p->u;
-        tuv[1] = p->v;
-        for (k = 0; k < d3_ClipOut - 2; k++) {
-          p = v[k + 1];
-          tri.v[1] = p;
-          tuv[2] = p->u;
-          tuv[3] = p->v;
-          p = v[k + 2];
-          tri.v[2] = p;
-          tuv[4] = p->u;
-          tuv[5] = p->v;
-          d3_TriangleFuncs[mode](&tri);
-        }
-      }
-    }
-  }
-  dd_Unlock();
-}
-/* 0x43b300, sorts the n entries of d3_SortBuffer by key (radix sort on the low two or all four bytes,
-   ping-ponging through d3engine_SortTmpPtr). */
-
-void d3_RadixSort(unsigned int n, unsigned char twobytes) {
-  if (n > 1) {
-    d3_RadixSrc_tz8 = d3_SortBuffer;
-    d3_lpDstRadix = d3engine_SortTmpPtr;
-    D3_ZERO_AT(offset d3_RadixCnt, 0x400);
-    D3E_RADIX(n, 0);
-    d3_RadixSrc_tz8 = d3engine_SortTmpPtr;
-    d3_lpDstRadix = d3_SortBuffer;
-    D3_ZERO_AT(offset d3_RadixCnt, 0x400);
-    D3E_RADIX(n, 1);
-    if (!twobytes) {
-      d3_RadixSrc_tz8 = d3_SortBuffer;
-      d3_lpDstRadix = d3engine_SortTmpPtr;
-      D3_ZERO_AT(offset d3_RadixCnt, 0x400);
-      D3E_RADIX(n, 2);
-      d3_RadixSrc_tz8 = d3engine_SortTmpPtr;
-      d3_lpDstRadix = d3_SortBuffer;
-      D3_ZERO_AT(offset d3_RadixCnt, 0x400);
-      D3E_RADIX(n, 3);
-    }
-  }
-}
-/* 0x43b600, draws the sort buffer: sorts it back to front, calls the D3D or the software draw and
-   resets the frame counters (sort buffer, triangle / vertex counts). */
-
-void d3_DrawSorted(void) {
-  d3_ClipExtraTris = 0;
-  if (d3_Hardware) {
-    d3_RadixSort(d3_SortCount_cnt, 1);
-  } else {
-    d3_RadixSort(d3_SortCount_cnt, 0);
-    d3_DrawSortedSW();
-  }
-  d3_SortCount_cnt = 0;
-  d3_TriCnt_val = 0;
-  d3_VertexCount = 0;
-  d3_DrawnVerts_ari3 = 0;
-  d3_SortPtr = d3_SortBuffer;
-}
 /* 0x43b670, d3_ForEachObject callback of d3_UpdateObject: marks an object for an update. */
 
 char d3_MarkDirtyCB(D3OBJECT *obj, unsigned char full) { /* tl:0x431c60, the TL's flag bits */
@@ -1114,27 +760,6 @@ void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
     d3_SetupFrustum();
     d3d_SetViewport(d3e_FovYVar * 2, w / h, w, h, x, y, zn, zf);
     d3_UpdateAll(0);
-  }
-}
-/* 0x43bb70, switches the hardware renderer on / off: switching on flushes the texture cache and
-   re-inits the sky; when the mode changed it updates all objects, reloads the textures and the lights. */
-
-void d3_SetHardwareMode(int on) {
-  int old = d3_Hardware;
-
-  if (d3_D3DActive && on) {
-    d3_Hardware = 1;
-    if (d3_EngineReady)
-      d3_ForEachObject2(d3_DefaultScene, 0, 0x40, d3s_FreeShadows);
-    d3fl_Flush();
-    if (d3_Sky)
-      d3sky_Init(d3_Sky, 1);
-  } else
-    d3_Hardware = 0;
-  if (old != d3_Hardware && d3_EngineReady) {
-    d3_UpdateAll(0);
-    tex_ReloadAll(0);
-    d3_LightInvalidate(1);
   }
 }
 /* tl:0x432100, starts the engine: copies the configuration (clipping the view to the screen), sets up the object,
@@ -1484,23 +1109,6 @@ void d3_SetCamera(D3OBJECT *obj) {
   if (obj != d3_pCamera && obj->type == 3) {
     d3_pCamera = obj;
     d3_UpdateAll(0);
-  }
-}
-/* 0x43cc10, (re)allocates the mesh data of info from its counts: ntris D3TRIs and nkeys + 8 D3MESHKEYs
-   (the last 8 are the bounding box corners that follow the keys); the previous blocks are freed. */
-
-void d3_AllocObjectPolys(D3SURF *info) {
-  if (info->nkeys && info->ntris) {
-    if (info->tris) {
-      mem_Free(info->tris);
-      info->tris = 0;
-    }
-    info->tris = mem_Alloc(info->ntris * 0x28, "d3:AllocObjectPolys");
-    if (info->keys) {
-      mem_Free(info->keys);
-      info->keys = 0;
-    }
-    info->keys = mem_Alloc((info->nkeys + 8) * 0x50, "d3:AllocObjectPoints");
   }
 }
 /* 0x43cc90, tl:0x432ba0, frees one surface of a mesh: fades the surface out through d3_SetObjectAlpha (alpha 0xff, not
@@ -2350,6 +1958,10 @@ char d3_ResetDevice(void) {
   d3_LightInvalidate(1);
   return 1;
 }
+/* unlinked, removed by /OPT:REF: the first user of 40.0f in the TL's d3_engine (tl:0x615b98, the unit's last
+   literal, after d3_ClipBox's 1e10f; its first surviving users are game units, tl:0x48215f). What it did is not
+   known: the function, its name and its place after d3_ResetDevice are ours, the minimal user of the literal */
+float d3_Unlinked40(void) { return 40.0f; }
 /* 0x5eba80, per triangle vertex i: [i][0] the next vertex, [i][1] the previous one (the edge opposite i);
    d3s.c and d3_sm.c read it, its .rdata lies between vfs.c's and d3_fl.c's, among this unit's constants */
 const int d3_TriEdge[3][2] = {{1, 2}, {2, 0}, {0, 1}};

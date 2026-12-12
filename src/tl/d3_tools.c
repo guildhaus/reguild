@@ -1656,18 +1656,9 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   d3_EndScene();
 }
 
-/* unlinked, removed by /OPT:REF: the first user of the doubles 255.0 and 0.002 (d3_tools' literals between
-   d3t_UpdateSnow's and d3t_EmitterCB's; their first surviving users are d3_engine / ai): the alpha 0..255 of an
-   effect fading in over 500 ms since start */
-
-unsigned char d3t_FadeInAlpha(unsigned long start) {
-  double a;
-
-  a = (int)(d3_Time - start) * 0.002;
-  if (a > 1.0)
-    a = 1.0;
-  return (unsigned char)(a * 255.0);
-}
+/* the exe's d3t_FadeInAlpha (unlinked, the first user of the doubles 255.0 and 0.002 there) is not in the TL's unit:
+   the TL's d3_tools literals go from 0.25f to 1.0f with neither double between them (they lie at tl:0x616f90 /
+   0x616fa8, a later unit's) */
 /* Random value in [-r, r]. The inner cast keeps the 1/RAND_MAX multiply ahead of (r + r). */
 #define D3T_RAND(r) ((float)((float)rand() / RAND_MAX) * ((r) + (r)) - (r))
 

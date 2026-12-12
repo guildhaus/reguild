@@ -577,3 +577,10 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 #undef XFORM
 }
 #endif
+
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: the first user of 65536.0f in the TL (tl:0x615c9c, the TL's d3_vtx's only literal
+   of its own, between d3_par's 150.0f and d3s' d3s_Dist; its first surviving users are d3s' span rasterizer,
+   tl:0x44b8b2). What it did is not known: the function and its name are ours, the minimal user (16.16 fixed point) */
+int d3_FloatToFixed(float f) { return (int)(f * 65536.0f); }
+#endif

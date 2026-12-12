@@ -462,8 +462,8 @@ void d3iot_ExpandVerts(D3BGF *m) {
           if (e & 0x40000000) {
             p2 = (e & 0x3ffffff) / 3;
             c2 = (e & 0x3ffffff) % 3;
-            if (fabs(m->polys[p].uv[c][0] - m->polys[p2].uv[c2][0]) <= 0.0001f &&
-                fabs(m->polys[p].uv[c][1] - m->polys[p2].uv[c2][1]) <= 0.0001f) {
+            if ((float)fabs(m->polys[p].uv[c][0] - m->polys[p2].uv[c2][0]) <= 0.0001f &&
+                (float)fabs(m->polys[p].uv[c][1] - m->polys[p2].uv[c2][1]) <= 0.0001f) {
               r[b + 1] = e & 0x3fffffff;
               nexp--;
             }
@@ -489,8 +489,8 @@ void d3iot_ExpandVerts(D3BGF *m) {
             if (*idx >= n)
               (*idx)++;
             else if (*idx == n - m->repeat[i] &&
-                     fabs(m->polys[k / 3].uv[k % 3][0] - m->expUV[n * 2]) <= 0.0001f &&
-                     fabs(m->polys[k / 3].uv[k % 3][1] - m->expUV[n * 2 + 1]) <= 0.0001f)
+                     (float)fabs(m->polys[k / 3].uv[k % 3][0] - m->expUV[n * 2]) <= 0.0001f &&
+                     (float)fabs(m->polys[k / 3].uv[k % 3][1] - m->expUV[n * 2 + 1]) <= 0.0001f)
               *idx = n;
           }
         m->repeat[i]++;
@@ -1056,16 +1056,8 @@ D3ANIMDATA *d3_LoadAnimStream(char *name, char *file, char unk) {
   }
   return a;
 }
-/* unlinked, removed by /OPT:REF: the first user of "FULLSCREEN" and "DIRECTWINDOW" (the last strings of d3_io_t's
-   run; their first surviving user is WinMain): the display mode a text names, 1 a window, 3 full screen, 0 none */
-
-int d3io_ScreenMode(char *s) {
-  if (strstr(s, "DIRECTWINDOW") != 0)
-    return 1;
-  if (strstr(s, "FULLSCREEN") != 0)
-    return 3;
-  return 0;
-}
+/* the exe's d3io_ScreenMode (unlinked, the first user of "FULLSCREEN" and "DIRECTWINDOW") is not in the TL's unit:
+   the TL's d3_io_t strings end with d3_LoadAnimStream's, both texts lie in main's run (tl:0x64e938, 0x64e95c) */
 
 D3IOLOD d3io_Lod = {2}; /* 0x5fbf78, which stock object LODs are loaded */
 char d3_AnimDir[256] = {

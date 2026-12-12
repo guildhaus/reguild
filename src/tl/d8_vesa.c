@@ -701,11 +701,12 @@ int dd_EnumDrivers(void) {
 /* STUB, not in the image (it goes when the TL's other units are reconstructed): what the exe's code still left in
    the TL's sources names of the exe's DirectDraw layer, so that the TL links: src/tl/d3_engine.c (dd_LockNoWait,
    dd_Unlock), d3_interface (d3d_Error, d3d_hr_ayu7, dd_WVar / dd_HVal) and d2 (dd_Page, dd_StridePixelsVal).
-   Defined here, after the real code and data, so that nothing of d8_vesa moves: each datum = 0 (.bss, no common),
+   Defined here, after the real code and data, so that nothing of d8_vesa moves: each datum tentative (a common that
+   /OPT:REF drops with the unlinked code naming it: d8_vesa's .bss ends with d8_Device's block, tl:0x65f128 is qnt's),
    each function the minimum. The TL's own code calls none of it (tl:0x417fe0..0x419969 is above). */
-long d3d_hr_ayu7 = 0;
-int dd_WVar = 0, dd_HVal = 0, dd_Page = 0, dd_StridePixelsVal = 0;
-int d8_StubCalls = 0; /* each stub stores its own number, so that /OPT:ICF folds none with the image's functions */
+long d3d_hr_ayu7;
+int dd_WVar, dd_HVal, dd_Page, dd_StridePixelsVal;
+int d8_StubCalls; /* each stub stores its own number, so that /OPT:ICF folds none with the image's functions */
 void d3d_Error(char *file, int line, char *call) { d8_StubCalls = 1; }
 char dd_LockNoWait(void) { return d8_StubCalls = 9; }
 void dd_Unlock(void) { d8_StubCalls = 17; }
@@ -722,4 +723,4 @@ void d3fl_Flush(void) { d8_StubCalls = 68; }
 /* STUB, not in the image: the exe's Direct3D 6 part of d3_d3d that the TL's d3_d3d (src/tl/d3_d3d.c) has not (the
    TL's device is d8_vesa's); the exe's code left in d3_interface (d3d_D3D, d3d_Device) still names them until the
    TL's versions of their callers are reconstructed */
-void *d3d_D3D = 0, *d3d_Device = 0;
+void *d3d_D3D, *d3d_Device;
