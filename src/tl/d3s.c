@@ -948,9 +948,10 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
 }
 /* tl:0x44d3d0, the terrain patch under rect (map points, every step-th: the coarsest level of detail of its
    tiles) as vertices of the terrain's height and an index list; the triangles of a cell split along the diagonal
-   the terrain's division map (divide) gives. Returns the triangles. Open (draft, 593 bytes):
-   the image keeps step in edi, the index pointer in rect's argument slot and the running x / u / z / v in the FPU
-   (0x30 bytes of locals to our 0x28). */
+   the terrain's division map (divide) gives. Returns the triangles. Open (draft, 517 bytes; 593 before a
+   move-one-statement round put the texture coordinates first and idx[4] second): the image keeps step in edi, the
+   index pointer in rect's argument slot and the running x / u / z / v in the FPU (0x30 bytes of locals to our
+   0x28). */
 
 int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
                           int *rect, float *uv, unsigned long color) {
@@ -979,12 +980,12 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
       float xc = x;
       u = uv[0];
       for (xi = rect[0]; xi <= rect[1]; xi += step) {
+        v->v = w;
+        v->u = u;
         v->x = xc;
         v->y = g->height[g->size * zi + xi] * hs + y0;
         v->z = z;
         v->color = color;
-        v->u = u;
-        v->v = w;
         xc += dx;
         u += uv[1];
         v++;
@@ -1000,10 +1001,10 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
         b = (k + 1) * (nx + 1);
         if (row[i] & 0x80) {
           idx[0] = i + a;
+          idx[4] = i + a + 1;
           idx[1] = i + a + 1;
           idx[2] = i + b;
           idx[3] = i + b;
-          idx[4] = i + a + 1;
           idx[5] = i + b + 1;
         } else {
           idx[0] = i + b;
@@ -1029,8 +1030,9 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
 }
 /* tl:0x44d700, the patch of a height map (the shadow map's, d3sm) under rect as vertices and an index list,
    leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles. Open
-   (draft, 436 bytes): the triangles' tests are the image's, the register and stack assignment is not yet (the image
-   keeps the limit in cell's argument slot). */
+   (draft, 166 bytes; 436 before a move-one-statement round put v->y first and idx[1] first): the triangles' tests
+   are the image's, the frame is not: the image has 0x20 bytes of locals to our 0x18 and keeps idx in rect's
+   argument slot (tl:0x44d71c) and the limit in cell's. */
 
 int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
                     unsigned char *map, float *origin, float *cell, float *uv, unsigned long color) {
@@ -1052,8 +1054,8 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
       float xc = x;
       u = uv[0];
       for (i = rect[0]; i <= rect[1]; i++) {
-        v->x = xc;
         v->y = map[zi * stride + i] * cell[1] + y0;
+        v->x = xc;
         v->z = z;
         v->color = color;
         v->u = u;
@@ -1074,8 +1076,8 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
         hb = map[(rect[2] + k) * stride + rect[0] + i + 1];
         hc = map[(rect[2] + k + 1) * stride + rect[0] + i];
         if (abs(ha - hb) <= lim && abs(ha - hc) <= lim && abs(hb - hc) <= lim) {
-          idx[0] = k * (nx + 1) + i;
           idx[1] = k * (nx + 1) + i + 1;
+          idx[0] = k * (nx + 1) + i;
           idx[2] = (k + 1) * (nx + 1) + i;
           idx += 3;
           ntris++;
