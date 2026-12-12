@@ -685,6 +685,7 @@
 0x00430310 d3d_SetViewport
 0x00430490 d3d_SetWBuffer
 0x004304d0 d3d_BuildMipmaps
+0x004304f0 d3d_LoadTexture
 0x00430610 d3d_CreateTexture
 0x00430660 d3_BeginScene
 0x00430770 d3_EndScene
@@ -4231,6 +4232,7 @@
 0x005a9f50 ai_ChooseCoatOfArms
 0x005aa510 ai_OpenBuildingListPage
 0x005aa5d0 ai_BuildingDetailWindow
+0x005aa800 ai_OpenMasterListPage
 0x005aaaa0 ai_PlayerStatsPanel
 0x005aae90 ai_AmountLimit
 0x005aaef0 ai_CentredText
@@ -4733,6 +4735,8 @@
 0x005d8b31 ?D3DXFindClosestExternalFormat@@YA?AW4_D3DFORMAT@@W41@@Z
 0x005d910e D3DXCheckTextureRequirements
 0x005d9136 D3DXCreateTexture
+0x005d919c D3DXLoadSurfaceFromSurface
+0x005d9d1f D3DXCreateTextureFromFileInMemoryEx
 0x005d9d5f ?GetD3DRegValue@@YAHKPADPAXK@Z
 0x005d9dbb ?_asm_isMMX@@YAHXZ
 0x005d9de0 ?isMMXprocessor@@YAHXZ
@@ -6176,6 +6180,7 @@
 0x00618b00 ls_LanguageNames
 0x00618c40 sv_PhaseMinutes
 0x00618d44 he_FounderOdds
+0x00618de0 ai_Tutorial
 0x00618dec ai_CannonPitchMax
 0x00618df0 ai_CannonPitchMin
 0x00618df4 ai_CameraPitchMin
@@ -6616,12 +6621,14 @@
 0x0065a888 ?z_errmsg@D3DX@@3PAPBDA
 0x0065b9b8 ?inflate_mask@D3DX@@3PAIA
 0x0065ba08 _FPinit
+0x0065ba18 _iob
 0x0065bca0 _OP_FMODjmptab
 0x0065be60 _half
 0x0065bea4 _pctype
 0x0065beac _ctype
 0x0065c0b0 __mb_cur_max
 0x0065c0b4 __decimal_point
+0x0065c0b8 __decimal_point_length
 0x0065c0d8 _aexit_rtn
 0x0065c0dc __app_type
 0x0065c0e0 _NLG_Destination
@@ -7297,6 +7304,7 @@
 0x00720260 ai_stBldCartList
 0x007202a0 ai_MasterRows
 0x00720ea0 ai_StatsBldgRows
+0x007210a0 ai_MasterBar
 0x007210a4 ai_HMap
 0x007210a8 ai_MapSz
 0x007210c0 ai_ProductionRows
@@ -7317,6 +7325,7 @@
 0x00722120 ai_TurnTable
 0x00726120 ai_ShotTable
 0x007261e0 ai_ShotCallbackArg
+0x00726220 ai_TutorialStateRec
 0x007262a0 he_OptsPathArr
 0x007263a0 he_TipOrder_gzu2
 0x00726420 he_Hints_arr
@@ -7770,4 +7779,5 @@
 0x015222d8 __onexitend
 0x015222dc __onexitbegin
 0x015222e0 __piob
+0x01522300 _bufin
 0x01523300 _nstream

@@ -24,7 +24,7 @@ import argparse, bisect, collections, os, re, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
-from tl_addrs import ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
+from tl_addrs import LITERAL, ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
 
 LIB_UNITS_RE = re.compile(r"^(cd3dx|createmesh|jmemmgr|dxguid|d3dx8core|nlsdata|_file|cpudetect)")
 FIELD = re.compile(r"^\s*field \+0x([0-9a-f]+): ours (\S+) \| the original's (\S+)\s*$")
@@ -81,6 +81,17 @@ class Link:
             uniq.setdefault((va, obj, s.index), (va, obj, s))
         self.placed = sorted(uniq.values(), key=lambda x: x[0])
         self.placed_va = [x[0] for x in self.placed]
+
+    def map_extent(self, tname):
+        """a name's extent in our link by the map: to the next symbol"""
+        ent = self.by_table.get(tname)
+        if not ent:
+            return None
+        if not hasattr(self, "_vas"):
+            self._vas = sorted({va for _n, va, _f, _o, _s in self.map})
+        va = ent[0][0]
+        i = bisect.bisect_right(self._vas, va)
+        return self._vas[i] - va if i < len(self._vas) else None
 
     def obj(self, obj):
         if obj in self.objs:
@@ -193,25 +204,90 @@ def main():
             return yk
         return by_name[yn] + yk if yn in by_name else None
 
+    REG = re.compile(r"^(e?[abcd][xlh]|e?[sd]i|e?[sb]p|[cdefgs]s|st\(?\d?\)?|xmm\d|mm\d)$")
+
+    def vote(votes, d, ours, y, shifted=False):
+        xn, xk = split_ref(ours)
+        if not xn or REG.match(xn) or xn in ("byte", "word", "dword", "qword", "tbyte", "ptr"):
+            return
+        if xn.startswith('"'):
+            return   # a string literal: dcp compares it by its bytes
+        if LITERAL.match(xn) and any(e[2].endswith(".c.obj") and ":" not in e[2] for e in link.by_table.get(xn, [])):
+            return   # a literal of the sources: dcp compares it by its bytes, it gets no entry
+        if xn is None:
+            return
+        votes[xn][y - xk] += 1
+        voters[xn].add(d)
+        if shifted:
+            weak.add(xn)
+
+    def resolve(theirs):
+        yn, yk = split_ref(theirs)
+        if yn is None:
+            return yk
+        if yn == "" or yn not in by_name:
+            return None
+        return by_name[yn] + yk
+
+    def tokens(t):
+        t = re.sub(r'"(?:[^"\\]|\\.)*"', '"STR"', t)
+        return re.findall(r"[^\s\[\],]+", t)
+
+    INSN = re.compile(r"^([-+])\s+(?:\+0x([0-9a-f]+)\s+)?(?:\+0x([0-9a-f]+)\s+)?(.*)$")
     votes = collections.defaultdict(collections.Counter)   # our table name -> {original address: n}
+    voters = collections.defaultdict(set)
+    weak = set()   # voted from shifted code (instructions paired by mnemonic): a function only, by its bytes
     for d in drafts:
-        for line in dcp("diff", "tl", d).splitlines():
-            m = FIELD.match(line)
-            if not m:
-                continue
-            ours, theirs = m.group(2), m.group(3)
-            y = original_target(d, int(m.group(1), 16), theirs)
-            if y is None:
-                continue
-            xn, xk = split_ref(ours)
-            if xn is None:
-                xn = link.label_at(xk)
-                if xn is None:
-                    if a.v:
-                        print("  %s +0x%s: ours 0x%08x has no unique label" % (d, m.group(1), xk))
+        out = dcp("diff", "tl", d).splitlines()
+        minus, plus, hunks = {}, {}, []
+        cur = None
+        for line in out:
+            if line.startswith(("- ", "+ ")):
+                m = re.match(r"^([-+]) (?:\+0x([0-9a-f]+))?\s+(?:\+0x([0-9a-f]+))?\s+(.*)$", line)
+                if not m:
                     continue
-                xk = 0
-            votes[xn][y - xk] += 1
+                side, o1, o2, ins = m.groups()
+                if cur is None:
+                    cur = ([], [])
+                    hunks.append(cur)
+                if side == "-":
+                    minus[int(o1, 16)] = ins
+                    cur[0].append(ins)
+                else:
+                    plus[int((o2 or o1), 16)] = ins
+                    cur[1].append(ins)
+            else:
+                cur = None
+        aligned = set(minus) == set(plus) and all(minus[k].split()[:1] == plus[k].split()[:1] for k in minus)
+        if aligned:
+            # the fields are at the same offsets on both sides: read the original's field
+            for line in out:
+                m = FIELD.match(line)
+                if not m:
+                    continue
+                y = original_target(d, int(m.group(1), 16), m.group(3))
+                if y is not None:
+                    vote(votes, d, m.group(2), y)
+            continue
+        # shifted code: pair the hunks' instructions by mnemonic in order, their differing operands
+        for mi, pl in hunks:
+            bym = collections.defaultdict(lambda: ([], []))
+            for ins in mi:
+                bym[ins.split()[0] if ins.split() else ""][0].append(ins)
+            for ins in pl:
+                bym[ins.split()[0] if ins.split() else ""][1].append(ins)
+            for mn, (ms, ps) in bym.items():
+                if len(ms) != len(ps) or mn.startswith("j") or mn == "nop":
+                    continue
+                for a_, b_ in zip(ms, ps):
+                    ta, tb = tokens(a_), tokens(b_)
+                    if len(ta) != len(tb):
+                        continue
+                    for x, z in zip(ta, tb):
+                        if x != z and not re.match(r"^[-+]?0x[0-9a-f]+$|^\d+$", x):
+                            y = resolve(z)
+                            if y is not None:
+                                vote(votes, d, x, y, shifted=True)
 
     target = collections.defaultdict(set)
     for x, cnt in votes.items():
@@ -234,12 +310,20 @@ def main():
             if i >= 0:
                 prev = addr_names[starts[i]]
                 ext = link.symbol(prev)
-                if ext and y < starts[i] + (ext[4] - ext[3]):
+                size = ext[4] - ext[3] if ext else link.map_extent(prev)
+                if size and y < starts[i] + size:
                     why = "inside %s (0x%08x)" % (prev, starts[i])
         if not why:
             s = link.symbol(x)
+            common = [e for e in link.by_table.get(x, []) if e[2] == "<common>"]
+            if s is None and len(common) == 1 and len(link.by_table[x]) == 1:
+                s = "common"   # a COMMON (uninitialised) datum: no bytes to compare
             if s is None:
                 why = "no unique symbol of our link"
+            elif x in weak and (s == "common" or not s[2].chars & coff.IMAGE_SCN_CNT_CODE):
+                why = "data voted from shifted code only"
+            elif s == "common":
+                pass
             else:
                 objname, o, sec, off, end, data, wild = s
                 if sec.chars & coff.IMAGE_SCN_CNT_CODE:
@@ -257,7 +341,7 @@ def main():
         else:
             accepted.append((y, x))
     for y, x in sorted(accepted):
-        print("accept   0x%08x %s" % (y, x))
+        print("accept   0x%08x %s  (%d votes: %s)" % (y, x, sum(votes[x].values()), ", ".join(sorted(voters[x]))))
     for x, why in refused:
         print("refuse   %s: %s" % (x, why))
     print("drafts %d, symbols voted %d, accepted %d, refused %d" % (len(drafts), len(votes), len(accepted), len(refused)))
