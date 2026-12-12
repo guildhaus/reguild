@@ -12,7 +12,7 @@
 0x00401270 bio_rd_v4
 0x004012b0 bio_wr_v3
 0x004012e0 bio_wr_v4
-0x00401320 bio_wr_i
+0x00401320 bio_wr_f
 0x00401340 bio_wr_array
 0x00401380 bio_rd_array_quick
 0x00401410 bmp_GetInfo
@@ -7386,6 +7386,7 @@
 0x00661328 d3_FrameCount
 0x00661330 d3_CurrentScene
 0x00661334 d3_pCamera
+0x00661338 d3_EngineReady
 0x00661339 d3_NoTextures
 0x0066134c d3_StatPolys
 0x00661350 d3_StatTris
@@ -7456,6 +7457,7 @@
 0x00661d10 ts_PathBuf
 0x00661e10 ts_ReloadDone
 0x00661e18 d2_LastPointerX
+0x00661e1c d2_LastPointerY
 0x00661e20 d2_Forms0
 0x0071b820 d2_Pics
 0x0071b82c d2_ScreenSurf

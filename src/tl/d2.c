@@ -128,9 +128,6 @@ int d2_TextCursorPic = -1;   /* 0x5fe758, "_TEXT_CURSOR" */
    [picScale * 4 + tl:0x627bc8] for a scale other than 0 / 1 / -1) */
 float d2_ScaleFactors[5] = {0.5f, 1.0f, 1.0f, 1.0f, 1.5f};
 int d2_BackgroundPic = -1; /* tl:0x627bd4, the picture d2_ShowPicture tl:0x45d750 shows as the background */
-void *d2_BackgroundTex = 0; /* tl:0x71b8c8, its texture (d2_ShowPicture tl:0x45d750, d2_HidePicture tl:0x45d790) */
-char (*d2_NoDxtNames)[0x30] = 0; /* tl:0x71b8cc, the banks d2_LoadPic keeps uncompressed (d2_Open reads them) */
-int d2_NoDxtCount = 0;           /* tl:0x71b8d0 */
 int d2_PointerMoved = 1;     /* 0x5fe75c */
 
 int d2_LastPointerX = 0;     /* 0x633f10, last pointer x */
@@ -141,12 +138,6 @@ D2PIC *d2_Pics = 0;          /* 0x6ed918 */
 int d2_NPics = 0;            /* 0x6ed91c */
 int d2_PicBytes = 0;         /* 0x6ed920 */
 D2SURF *d2_ScreenSurf = 0;   /* 0x6ed924 */
-void *d2_FrontSurf = 0;      /* 0x6ed928 */
-D2SURF *d2_BackSurf =
-    0; /* 0x6ed92c, offscreen surface the layer draws into; blitted to d2_ScreenSurf */
-D2SURF *d2_BackgroundTile = 0; /* 0x6ed930 */
-int d2_PointerOffX = 0; /* tl:0x71b890, the mouse pointer's offset for the panel layout (sv_DrawPanelPointer sets */
-int d2_PointerOffY = 0; /* tl:0x71b894, it, the TL's d2_DrawObjects draws the pointer with it, tl:0x45e358) */
 signed char d2_PicBase = 0;    /* 0x6ed934 */
 int d2_LastWindow = 0;         /* 0x6ed938, window created last */
 int d2_UnreadBss1 =
@@ -176,6 +167,9 @@ int d2_FullFormPath =
     0; /* 0x6ed984, nonzero: the name given to d2_OpenForm is a full path (no d2_FormsDir prefix, no .form suffix); cleared after each load, nothing in the binary sets it */
 FILE *d2_File = 0;               /* 0x6ed988 */
 int d2_PicShift = 0;             /* 0x6ed98c */
+D2SURF *d2_BackgroundTile = 0; /* tl:0x71b88c */
+int d2_PointerOffX = 0; /* tl:0x71b890, the mouse pointer's offset for the panel layout (sv_DrawPanelPointer sets */
+int d2_PointerOffY = 0; /* tl:0x71b894, it, the TL's d2_DrawObjects draws the pointer with it, tl:0x45e358) */
 struct SBBANK *d2_ClickBank = 0; /* 0x6ed990 */
 D2RECT *d2_Dirty[2] = {0};       /* 0x6ed994 */
 void *d2_RedrawInfo2 =
@@ -189,6 +183,9 @@ D2WIN *d2_PendingCaptionWin = 0; /* 0x6ed9b8, window of d2_PendingCaptionObj */
 D2OBJ *d2_PendingCaptionObj =
     0;                     /* 0x6ed9bc, the object whose caption is drawn last
                                 (under the pointer / hit object): d2_DrawObjCaption, then 0 */
+void *d2_BackgroundTex = 0; /* tl:0x71b8c8, its texture (d2_ShowPicture tl:0x45d750, d2_HidePicture tl:0x45d790) */
+char (*d2_NoDxtNames)[0x30] = 0; /* tl:0x71b8cc, the banks d2_LoadPic keeps uncompressed (d2_Open reads them) */
+int d2_NoDxtCount = 0;           /* tl:0x71b8d0 */
 int d2_TextSegFlags = 0;   /* 0x6ed9c0, flags of the next text piece */
 int d2_DragStartValue = 0; /* 0x6ed9c4 */
 unsigned char d2_HoverBlocked =
@@ -207,11 +204,10 @@ int d2_DragStartX = 0;   /* 0x6ed9e8 */
 int d2_DragStartY = 0;   /* 0x6ed9ec */
 int d2_ClickUsed = 0;    /* 0x6ed9f0 */
 int d2_DragActive = 0;   /* 0x6ed9f4 */
-unsigned char d2_UnreadBss[10836] = {
-    0}; /* 0x6ed9f8, d2's .bss up to shp's block (0x6f044c): no surviving instruction or
-            pointer reads any of it; a unit's .bss outlives /OPT:REF, so these are data
-            of d2 functions the linker removed (layout, extent and type unknown: one
-            unread byte block, not a padding) */
+/* the exe's d2_UnreadBss (0x6ed9f8, 10836 unread bytes up to shp's block) is not in the TL: its d2 block ends with
+   d2_DragActive at tl:0x71b908, surface's d2_RenderTarget follows at tl:0x71b90c. The exe's d2_FrontSurf / d2_BackSurf
+   (0x6ed928 / 0x6ed92c, after d2_ScreenSurf) are not in it either: d2_PicBase follows d2_ScreenSurf (tl:0x71b82c /
+   0x71b830) */
 D2FRCT
 d2_ItemsPointer[6]; /* 0xf8ab80, the item list drawn next to the pointer */
 D2DISSOLVE *d2_CurrentDissolve_idx; /* 0xf8abc8 */

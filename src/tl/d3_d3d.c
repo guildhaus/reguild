@@ -1,7 +1,7 @@
 /* d3_d3d (GildeGold_TL.exe) -- the TL's d3_d3d.c, tl:0x42ffc0..0x430660 (between d3_anim and d3_scene, which is
    our split of the same file): the Direct3D 8 render states, viewport / projection and texture creation. The exe's
-   Direct3D 6 device setup (d3d_Init, d3d_CreateDevice, the format enumeration, d3d_Clear, the vertex buffer,
-   d3d_Exit) is not here: the TL's d8_vesa holds its device (notes/build-reasons.md, Target tl, units). No call is
+   Direct3D 6 device setup (d3d_Init, d3d_CreateDevice, the format enumeration, d3d_Clear, the vertex buffer) is
+   not here, d3d_Exit is empty: the TL's d8_vesa holds its device (notes/build-reasons.md, Target tl, units). No call is
    checked (no D3DCHECK in the image's code). Names are the exe's for the same roles, else ours. */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
@@ -220,3 +220,7 @@ void d3d_CreateTexture(unsigned int size, D3DFORMAT format, DWORD usage, LPDIREC
   }
   D3DXCreateTexture(d8_Device, size, size, mips + 1, usage, format, !(usage & D3DUSAGE_RENDERTARGET), tex);
 }
+/* unlinked: d3_d3d's exit, empty in the TL (the device and its objects are d8_vesa's; the exe's d3d_Exit releases its
+   Direct3D 6 device here, at the end of its file); LINK folds it (/OPT:ICF) into the empty functions' survivor, which
+   d3_Shutdown's tail call reaches (tl:0x432592, the image's d3t_InflateObjectTree). Its place in the file is the exe's */
+void d3d_Exit(void) {}

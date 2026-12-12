@@ -79,8 +79,8 @@ D3DCAPS8 d8_D3DCaps;
 D3DPRESENT_PARAMETERS d8_PresParams;
 D3DDISPLAYMODE d8_DisplayMode;
 
-/* tl:0x417fe0, frees every adapter (also inlined into d8_EnumAdapters) */
-__inline void d8_FreeAdapters(void) {
+/* tl:0x417fe0, frees every adapter (d8_EnumAdapters runs the same loop in its own code) */
+void d8_FreeAdapters(void) {
   while (d8_NumAdapters > 0)
     d8_RemoveAdapter(0);
 }
@@ -108,7 +108,8 @@ UINT d8_EnumAdapters(UINT w, UINT h, unsigned char windowed) {
   if (!d8_D3D)
     d8_D3D = Direct3DCreate8(D3D_SDK_VERSION);
   if (d8_D3D) {
-    d8_FreeAdapters();
+    while (d8_NumAdapters > 0)
+      d8_RemoveAdapter(0);
     d8_NumAdapters = d8_D3D->lpVtbl->GetAdapterCount(d8_D3D);
     d8_Adapters = mem_Alloc(d8_NumAdapters * sizeof(D8ADAPTER), "dd:AdapterInfo");
     for (a = 0; a < d8_NumAdapters; a++) {
@@ -727,22 +728,9 @@ char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
    only) */
 void d3fl_Flush(void) { d8_StubCalls = 68; }
 
-/* STUB, not in the image: the functions of d8_vesa that the TL's other units call (main, the d3 engine, sv, ai,
-   at the image's calls), kept in the link until those units' sources call them */
-void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void *)d8_CreateDevice,
-                         (void *)dd_Exit, (void *)dd_BeginLines, (void *)dd_Line, (void *)dd_EndLines,
-                         (void *)d8_InvalidateObjects, (void *)d8_Reset, (void *)d8_SetGamma,
-                         (void *)d8_TestCooperativeLevel, (void *)dd_Flip, 0};
-
-/* STUB, not in the image: the exe's surface function the TL's surface unit (src/tl/surface.c) has not; the exe's
-   code of svtip still names it until the TL's version of its caller is reconstructed */
-void d2_Convert16ToRgb(int a, int b, unsigned int w, unsigned int h, unsigned short *src, int c, int d, unsigned char *dst) { d8_StubCalls = 43; }
-
 /* STUB, not in the image: the exe's Direct3D 6 part of d3_d3d that the TL's d3_d3d (src/tl/d3_d3d.c) has not (the
    TL's device is d8_vesa's); the exe's code left in src/tl/d3_engine.c (d3d_Init, d3d_CreateDevice) and
    d3_interface (d3d_D3D, d3d_Device) still names them until the TL's versions of their callers are reconstructed */
 void *d3d_D3D = 0, *d3d_Device = 0;
 char d3d_Init(int bitplanes, HWND wnd, int unk) { return d8_StubCalls = 32; }
 char d3d_CreateDevice(DWORD texbpp, DWORD fourcc, DWORD texbpp2, DWORD zbpp) { return d8_StubCalls = 33; }
-/* d3d_Exit: empty in the TL (d3_Shutdown's tail call reaches the empty functions' survivor, tl:0x432592) */
-void d3d_Exit(void) {}

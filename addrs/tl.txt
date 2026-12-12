@@ -13,7 +13,7 @@
 0x00401270 bio_rd_v4
 0x004012b0 bio_wr_v3
 0x004012e0 bio_wr_v4
-0x00401320 bio_wr_i
+0x00401320 bio_wr_f
 0x00401340 bio_wr_array
 0x00401380 bio_rd_array_quick
 0x00401410 bmp_GetInfo

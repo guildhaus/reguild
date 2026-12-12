@@ -2416,20 +2416,22 @@ int d3_FrameCount = 0; /* 0x63343c */
 int d3_UnreadBss1 =
     0; /* 0x633440, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 int d3_CurrentScene = 0;  /* 0x633444 */
-D3OBJECT *d3s_Object = 0; /* 0x633448, object the shadow polygons go to */
-int d3_MirrorObject =
-    0; /* 0x63344c, the object the frame's mirror was built for (0 none) */
-unsigned char d3_Hardware = 0; /* 0x633450 */
+D3OBJECT *d3_pCamera = 0; /* tl:0x661334, the camera object (the exe's is a common, 0xfc2dec) */
 unsigned char d3_EngineReady =
-    0; /* 0x633451, engine up: set at the end of d3_Init, cleared in d3_Shutdown */
-unsigned int d3_ClipOut = 0;    /* 0x633454, vertices in the clipped polygon */
-unsigned int d3_ClipIn = 0;     /* 0x633458, vertices in the polygon to clip */
-unsigned char d3_D3DActive = 0; /* 0x63345c, a Direct3D device was created */
+    0; /* tl:0x661338, engine up: set at the end of d3_Init, cleared in d3_Shutdown */
 unsigned char d3_NoTextures =
-    0; /* 0x63345d, textures off (ecmd.c's ocmd_SetNoTextures; d3_DrawSortedD3D tests the byte) */
+    0; /* tl:0x661339, textures off (ecmd.c's ocmd_SetNoTextures; the TL's d3_Render tests the byte) */
 int d3_UnreadBss2[3] = {
-    0}; /* 0x633460, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
-int d3_ClipExtraTris = 0;       /* 0x63346c */
+    0}; /* tl:0x66133c, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+int d3_ClipExtraTris = 0;       /* tl:0x661348, unread in the TL (the software clipper is the exe's) */
+/* the exe's d3s_Object, d3_Hardware, d3_ClipOut / d3_ClipIn and d3_D3DActive (0x633448 .. 0x63345c) are not in the
+   TL's block (d3_pCamera, d3_EngineReady, d3_NoTextures follow d3_CurrentScene): only this file's unlinked software
+   paths name the four, tentative here, so /OPT:REF drops them; d3_MirrorObject is a common in the TL (tl:0xfe7f28) */
+int d3_MirrorObject;
+unsigned char d3_Hardware;
+unsigned int d3_ClipOut;
+unsigned int d3_ClipIn;
+unsigned char d3_D3DActive;
 int d3_StatPolys = 0;           /* 0x633470, frame statistics */
 int d3_StatTris = 0;            /* 0x633474 */
 int d3_StatShadowTris = 0;      /* 0x633478 */
@@ -2479,7 +2481,6 @@ float d3_flInvFarZ;                /* 0xfc2dd4, 1 / d3_flFarZ */
 float d3_flEndFog;                 /* 0xfc2dd8 */
 float d3_flViewZScale;             /* 0xfc2ddc */
 D3SORTENT *d3_SortBuffer;           /* 0xfc2de0 */
-D3OBJECT *d3_pCamera;             /* 0xfc2dec, the camera object */
 int d3engine_ScreenH_val;                  /* 0xfc2df0 */
 int d3_ScreenW_ey6;                  /* 0xfc2df4 */
 D3BGF
