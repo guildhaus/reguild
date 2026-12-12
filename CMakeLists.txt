@@ -261,5 +261,5 @@ target_link_options(tl PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold
 target_link_libraries(tl PRIVATE "${tl_res_dir}/exe.res"
   "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
   "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/uuid.lib"
-  "${tl_lib_dir}/mss32.lib" "${DXSDK81}/lib/d3d8.lib" "${DXSDK81}/lib/dxguid.lib" "${DXSDK81}/lib/ddraw.lib"
-  "${DXSDK81}/lib/d3dx8.lib" "${DXSDK81}/lib/dinput8.lib" "${DXSDK81}/lib/strmiids.lib" "${VC6SP5CRT}/LIBCMT.LIB")
+  "${tl_lib_dir}/mss32.lib" "${DXSDK81}/lib/d3d8.lib" "${DXSDK81}/lib/d3dx8.lib" "${DXSDK81}/lib/dxguid.lib"
+  "${DXSDK81}/lib/ddraw.lib" "${DXSDK81}/lib/strmiids.lib" "${DXSDK81}/lib/dinput8.lib" "${VC6SP5CRT}/LIBCMT.LIB")

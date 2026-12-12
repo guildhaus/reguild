@@ -153,7 +153,20 @@ dxguid's)
 
 ### library_order
 
-Value: `['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'ole32.lib', 'winmm.lib', 'ws2_32.lib', 'uuid.lib', 'mss32.lib', 'd3d8.lib', 'dxguid.lib', 'ddraw.lib', 'd3dx8.lib', 'dinput8.lib', 'strmiids.lib', 'LIBCMT.LIB']`
+Value: `['kernel32.lib', 'user32.lib', 'gdi32.lib', 'advapi32.lib', 'ole32.lib', 'winmm.lib', 'ws2_32.lib', 'uuid.lib', 'mss32.lib', 'd3d8.lib', 'd3dx8.lib', 'dxguid.lib', 'ddraw.lib', 'strmiids.lib', 'dinput8.lib', 'LIBCMT.LIB']`
+
+d3dx8.lib before dxguid.lib, dinput8.lib after strmiids.lib: the image's .rdata holds the D3DX / Direct3D 8 IIDs
+inside D3DX8's data (IID_ID3DXMesh .. IID_IDirect3DBaseTexture8 at 0x619938..0x6199c8, d3dx8's init.obj's section
+order) and dxguid's block after it holding the DirectInput GUIDs alone (0x61cbf0..0x61cc60), then strmiids'
+(0x61cc60..0x61ccd0), then dinput8's c_dfDIKeyboard / c_dfDIMouse (0x61cebc / 0x61d0c4), then LIBCMT. The IIDs are
+selectany COMDATs both init.obj and dxguid.obj define, and the first object loaded keeps them: with dxguid.lib
+searched first ours were dxguid's, whose IID_ID3DXMesh / IID_ID3DXBaseMesh are the DirectX 8.0 values
+({9D84AC46-..}, in the 8.0 and 8.1 SDKs' dxguid.lib alike) while the 8.1 SDK's d3dx8mesh.h and d3dx8.lib's init.obj
+carry the image's ({CCAE5C3B-4DD1-4D0F-997E-4684CA64557F} at 0x619938). So the original is the DirectX 8.1 SDK's
+throughout (d3d8.h D3D_SDK_VERSION 220, d3dx8.lib's Rich 29.9178 / 28.9178 / 18.8444 entries) and only the search
+order differed. With this order both IIDs are byte (library 2427 -> 2429), the GUID, strmiids and dinput8 blocks
+follow each other as in the image, and the Rich header and the import directory are unchanged (ddraw.lib loads
+nothing, d3dx8.lib, dxguid.lib and strmiids.lib import nothing, so d3d8 < DINPUT8 stays).
 
 the import libraries in the image's import directory order (KERNEL32 < USER32 < GDI32 < ADVAPI32 < ole32 < WINMM <
 WS2_32 < mss32 < d3d8 < DINPUT8), the exe's archives in the exe's order (dxguid before ddraw), the CRT last. The

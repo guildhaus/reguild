@@ -359,14 +359,19 @@ What is left in the libraries:
   (the `.text other` gaps there, about 1.2 KB). A dcp matter: naming the labels of members (and the `$T` FuncInfo in
   `.xdata$x` they load) would make these byte. Units: createmesh 15, cd3dxcodec 7, cd3dxblt 9, cd3dximage 1,
   d3dx8tex 2 (CreateTextureFromFileInMemoryEx, SaveSurfaceToFile).
-- IID_ID3DXMesh, IID_ID3DXBaseMesh (dxguid): the original holds other values ({CCAE5C3B-4DD1-4D0F-997E-
-  4684CA64557F} at 0x619938); ours ({9D84AC46-...}) is nowhere in it. The original's dxguid (or d3dx8 headers) was
-  of another DirectX 8 SDK release; ID3DXMesh changed its IID between them. Not an addrs matter.
+- IID_ID3DXMesh, IID_ID3DXBaseMesh: byte since d3dx8.lib is searched before dxguid.lib (notes/build-reasons.md,
+  Target tl, library_order). Not another SDK release: the image's values ({CCAE5C3B-4DD1-4D0F-997E-4684CA64557F} at
+  0x619938) are the DirectX 8.1 SDK's own (d3dx8mesh.h, d3dx8.lib's init.obj); the 8.1 SDK's dxguid.lib still
+  carries the 8.0 values ({9D84AC46-...}), and the first object loaded keeps a selectany GUID.
 - /OPT:ICF folds that differ: the original keeps apart or folds otherwise what ours folds (the GXTri3Mesh<WORD> and
   <DWORD> members, sse_/sse2_ variants, the NeighborInfo / D3DXCOLOR / SVertexHashEntry constructors,
-  jpeg_free_large / zcfree, _CallMemberFunction0/1, the CD3DXCodec_DXT1..5 / UYVY / YUY2 constructors and vtables:
-  three constructors in the original at 0x5e661f, 0x5e6637, 0x5e6654). Their names stay without entries; the
-  tabled alias covers the address.
+  jpeg_free_large / zcfree, _CallMemberFunction0/1, the CD3DXCodec_DXT1..5 / UYVY / YUY2 destructors). Not another
+  d3dx8.lib either: the original holds all seven codec constructors (their `mov [esi], vtable` at 0x5e662b,
+  0x5e6643, 0x5e6660, 0x5e6694, 0x5e66ac, 0x5e670d, 0x5e6725 for the seven vtables 0x619d94..0x619df4, as ours),
+  only the folded destructor / ??_G survivors sit elsewhere among them (0x5e664f after the second constructor,
+  ours after the first): which identical copy survives is LINK's unstable qsort over the whole /OPT:ICF array
+  (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"), a matter of the final link-layout fitting.
+  Their names stay without entries; the tabled alias covers the address.
 - Literals and small data with no unique bytes and no placed reference (4-byte floats, the `_real` names our map
   truncates, LIBCMT's ambiguous strings): about 60 literals and 20 data (`_amblksiz`, `__lc_time_c` ..).
 - Three small LIBCMT gaps (`.text other`): 0x606b50 (3 bytes before strchr), 0x60bd6c (int 3 fill), 0x60d75c
