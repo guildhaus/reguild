@@ -176,14 +176,127 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
 }
 /* 0x45e210, d3_ForEachObject callback: maps the object's vertices into the height map and queues its
    shadow casting triangles.
-   tl:0x44fa90, open (the exe's form is placed): the TL's transforms the stock object's points by the world matrix
-   into a temporary vertex array (mem_Alloc nkeys * 0x50), works out the radius itself and rasterizes each shadow
-   casting triangle at once (the exe's d3sm_Build loop body, indices from D3BGF tl:0x280) through the rasterizer at
-   tl:0x44b840 (d3s_ShadowTriangle's TL form, not written: src/tl/d3s.c); no sort, no tri flags.
+   tl:0x44fa90, the TL's (below): transforms the stock object's points by the world matrix into a temporary vertex
+   array ("d3sm:Points", nkeys * 0x50), works out the radius itself and rasterizes each shadow casting triangle at
+   once (the exe's d3sm_Build loop body, indices from D3BGF tl:0x280) through d3s_ShadowTriangle (tl:0x44b840,
+   src/tl/d3s.c); no sort, no tri flags, the object's flags for every triangle.
    @original the cross term's parenthesized (b->gx) of the second product: the original loads b before c
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x44fa90. Draft (2000 of 2048 bytes): the logic is the image's, the frame (0x60 against our 0x58), the
+   register choice and the triangle walk differ (the image steps an index pointer by 6 and keeps the three vertex
+   pointers in registers); not chased. */
+char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
+  D3SURF *s;
+  D3VERTEX *pts, *v, *a, *b, *c;
+  D3VECTOR4 nrm;
+  float inv[3];
+  float uv[3][2];
+  unsigned char hs[3];
+  float f, lo, hi, dx, dz, lim;
+  unsigned short *idx;
+  int i, k, j, last, radius;
+  unsigned char fl, solid;
+
+  s = obj->info;
+  if (s && obj->material &&
+      !((h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) && !(obj->stateFlags & D3OF_BLOCKED))) {
+    pts = mem_Alloc(s->nkeys * sizeof(D3VERTEX), "d3sm:Points");
+    fl = (!(h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) | ((obj->stateFlags & D3OF_S5) == D3OF_S5) << 1)
+             << 1 |
+         (obj->stateFlags & D3OF_BLOCKED) == D3OF_BLOCKED;
+    radius = (int)(50.0f / h->cell.x + 0.5f) / 4;
+    if (radius > 4)
+      radius = 4;
+    else if (radius < 1)
+      radius = 1;
+    for (i = 0; i < 3; i++)
+      inv[i] = 1.0f / (&h->cell.x)[i];
+    for (i = 0, v = pts; i < s->nkeys; i++, v++) {
+      v->x = s->mesh->points[i].z * obj->material->worldMatrix._31 +
+             s->mesh->points[i].y * obj->material->worldMatrix._21 +
+             obj->material->worldMatrix._11 * s->mesh->points[i].x + obj->material->worldMatrix._41;
+      v->y = s->mesh->points[i].z * obj->material->worldMatrix._32 +
+             s->mesh->points[i].y * obj->material->worldMatrix._22 +
+             obj->material->worldMatrix._12 * s->mesh->points[i].x + obj->material->worldMatrix._42;
+      v->z = s->mesh->points[i].z * obj->material->worldMatrix._33 +
+             s->mesh->points[i].y * obj->material->worldMatrix._23 +
+             obj->material->worldMatrix._13 * s->mesh->points[i].x + obj->material->worldMatrix._43;
+      v->gx = (v->x - h->origin.x) * inv[0] + 0.875f;
+      v->gz = (v->z - h->origin.z) * inv[2] + 0.875f;
+      v->hmHeight = (unsigned char)min(254.0f, max(1.0f, (v->y - h->origin.y) * inv[1]));
+    }
+    for (i = 0; i < s->ntris; i++) {
+      idx = &s->mesh->indices[i * 3];
+      a = &pts[idx[0]];
+      b = &pts[idx[1]];
+      c = &pts[idx[2]];
+      d3_TriNormal(&a->pos, &b->pos, &c->pos, &nrm.v);
+      if (fabs(nrm.y) < 0.05 && !(obj->stateFlags & D3OF_S6))
+        solid = 1;
+      else {
+        solid = 0;
+        if (!(c->gx * b->gz - b->gx * c->gz + b->gx * a->gz - a->gx * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f))
+          continue;
+      }
+      if (a->gx >= 0.0f && a->gx < h->size && a->gz >= 0.0f && a->gz < h->size && b->gx >= 0.0f &&
+          b->gx < h->size && b->gz >= 0.0f && b->gz < h->size && c->gx >= 0.0f && c->gx < h->size &&
+          c->gz >= 0.0f && c->gz < h->size) {
+        if (solid) {
+          lo = 1e10f;
+          hi = -1e10f;
+          for (k = 0; k < 3; k++) {
+            v = &pts[s->mesh->indices[i * 3 + k]];
+            f = v->y;
+            uv[k][0] = v->gx;
+            uv[k][1] = v->gz;
+            hs[k] = v->hmHeight;
+            if (f > hi) {
+              hi = f;
+              last = k;
+            }
+            if (f < lo) {
+              lo = f;
+              j = k;
+            }
+          }
+          idx = &s->mesh->indices[i * 3];
+          if (fabs(pts[idx[d3_TriEdge[j][1]]].y + pts[idx[d3_TriEdge[j][0]]].y - (lo + lo)) <
+              fabs(pts[idx[d3_TriEdge[last][1]]].y + pts[idx[d3_TriEdge[last][0]]].y - (hi + hi)))
+            j = last;
+          dx = nrm.x * 0.875f;
+          uv[j][0] -= dx;
+          dz = nrm.z * 0.875f;
+          uv[j][1] -= dz;
+          uv[(j + 1) % 3][0] += dx;
+          uv[(j + 1) % 3][1] += dz;
+          uv[(j + 2) % 3][0] += dx;
+          uv[(j + 2) % 3][1] += dz;
+          for (k = 0; k < 3; k++) {
+            lim = (float)(h->size - 1);
+            uv[k][0] = max(0.0f, min(lim, uv[k][0]));
+            uv[k][1] = max(0.0f, min(lim, uv[k][1]));
+            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
+          }
+        } else {
+          for (k = 0; k < 3; k++) {
+            lim = (float)(h->size - 1);
+            v = &pts[s->mesh->indices[i * 3 + k]];
+            uv[k][0] = max(0.0f, min(lim, v->gx));
+            uv[k][1] = max(0.0f, min(lim, v->gz));
+            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
+          }
+        }
+        d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, fl, h->entries, radius);
+      }
+    }
+    mem_Free(pts);
+  }
+  return 1;
+}
+#else
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *m;
   D3TRI *tri;
@@ -243,6 +356,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   }
   return 1;
 }
+#endif
 /* 0x45e560, cells of type from enclosed by from/to on all four sides become to */
 
 void d3sm_Replace(D3SM *h, int from, int to) {
