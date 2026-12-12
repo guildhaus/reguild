@@ -34,6 +34,7 @@ int evtc_RunScript(char **name) {
 }
 /* 0x40b610, the same with two arguments */
 
+#ifndef DCP_TARGET_tl /* the TL defines it before evtc_StopScript (tl:0x40b3b0) */
 int evtc_RunScript2(char **name, int *a, int *b) {
   EVTSCRIPT *sc = evt_Load(*name);
 
@@ -45,6 +46,7 @@ int evtc_RunScript2(char **name, int *a, int *b) {
   evt_RunScriptArgs(sc, 2, *a, *b);
   return (int)sc;
 }
+#endif
 /* 0x40b680, the same with one argument */
 
 int evtc_RunScript1(char **name, int *a) {
@@ -58,6 +60,20 @@ int evtc_RunScript1(char **name, int *a) {
   evt_RunScriptArgs(sc, 1, *a);
   return (int)sc;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x40b3b0, evtc_RunScript2 at this place in the TL */
+int evtc_RunScript2(char **name, int *a, int *b) {
+  EVTSCRIPT *sc = evt_Load(*name);
+
+  if (!sc)
+    return 0;
+  sc->group = evt_Cur->group;
+  sc->ownScene = evt_Cur->ownScene;
+  sc->scene = evt_Cur->scene;
+  evt_RunScriptArgs(sc, 2, *a, *b);
+  return (int)sc;
+}
+#endif
 /* 0x40b6f0, script command StopScript: stops the script whose handle (evt_Load result) was passed; always
    returns 0 */
 
