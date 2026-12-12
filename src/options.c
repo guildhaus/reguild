@@ -1006,7 +1006,11 @@ int ai_MenuButton(int row, char *text, int win) {
 void ai_LeaveGameScreen(void) {
   D2FADE *fade;
   int flags;
+#ifdef DCP_TARGET_tl /* tl:0x5c510e: the TL's screen size is an int (whole dword loads) */
+  int w, h;
+#else
   short w, h;
+#endif
 
   flags = (sv_FrameMask & ~0x2000) | 0x100000;
   fade = d2_StartFade(0, 0, d2_ScreenWidth, d2_ScreenHVar, "BLACK", 0x1e, 1);
@@ -1068,6 +1072,57 @@ void ai_ResumeGameScreen(void) {
    source desc carries the display masks dd_dwRMask / ddvesa_MaskG / dd_BMaskVar, both descs are 16 bpp) and the
    buffer is freed. Void; when the surface does not lock it returns early. */
 
+#ifdef DCP_TARGET_tl
+struct D2SURF *d2_MakeSurface(struct D2SURF *desc, int flags); /* tl:0x468e70, surface.c */
+int d2_FreeSurface(struct D2SURF *s);                          /* tl:0x468330, d2.c */
+void d2_BlitPart(int sx, int sy, int w, int h, struct D2SURF *src, int x, int y,
+                 struct D2SURF *dst); /* tl:0x4689d0 */
+long __stdcall D3DXLoadSurfaceFromSurface(void *dst, void *dstPal, const RECT *dstRect, void *src, void *srcPal,
+                                          const RECT *srcRect, unsigned long filter,
+                                          unsigned long colorKey); /* tl:0x5d919c, d3dx8 */
+extern struct {
+  unsigned int width, height, refresh;
+  int format;
+} d8_DisplayMode; /* tl:0x1473760, a D3DDISPLAYMODE (d8_vesa.h; this unit is without <d3d8.h>) */
+/* tl:0x5c5270, the TL's form: the screen is copied into a surface of the display format, its middle (the
+   bands of 0x40 lines at the top and bottom and 0xa0 columns at the right left out) scaled into a 0xa0 x 0x78
+   R5G6B5 surface by D3DXLoadSurfaceFromSurface (triangle filter), and that copied into ai_ScrImage_arr. */
+void ai_Screenshot(void) {
+  D2SURF desc;
+  RECT src, dst;
+  D2SURF *shot, *screen;
+  int i, x, y;
+
+  memset(&desc, 0, sizeof(desc));
+  desc.w = 0xa0;
+  desc.h = 0x78;
+  desc.format = 0x17; /* D3DFMT_R5G6B5 */
+  shot = d2_MakeSurface(&desc, 0);
+  memset(&desc, 0, sizeof(desc));
+  desc.w = d2_ScreenWidth;
+  desc.h = d2_ScreenHVar;
+  desc.format = d8_DisplayMode.format;
+  screen = d2_MakeSurface(&desc, 0);
+  src.left = 0;
+  src.top = 0x40;
+  src.right = d2_ScreenWidth - 0xa0;
+  src.bottom = d2_ScreenHVar - 0x40;
+  dst.left = 0;
+  dst.right = 0xa0;
+  dst.top = 0;
+  dst.bottom = 0x78;
+  d2_BlitPart(0, 0, d2_ScreenWidth, d2_ScreenHVar, d2_ScreenSurf, 0, 0, screen);
+  D3DXLoadSurfaceFromSurface(shot->surf, 0, &dst, screen->surf, 0, &src, 4, 0xff000000);
+  d2_LockSurface(shot);
+  i = 0;
+  for (y = 0; y < 0x78; y++)
+    for (x = 0; x < 0xa0; x++)
+      ai_ScrImage_arr[i++] = shot->bits[y * shot->pitch + x];
+  d2_UnlockSurface(shot);
+  d2_FreeSurface(shot);
+  d2_FreeSurface(screen);
+}
+#else
 void ai_Screenshot(void) {
   DDSURFACEDESC2 src, dst;
   unsigned short *buf;
@@ -1112,6 +1167,7 @@ void ai_Screenshot(void) {
   surf_ScaleBlit(&dst, &src);
   mem_Free(buf);
 }
+#endif
 /* 0x5d7320, loads the loading screen image (275 B): opens path (vfs_Tfopen, "rb", vfs_Root), reads
    0xe100 bytes (ls_Read 0x51c920, 0x78 x 0xa0 RGB triples) and converts them to the 16-bit pixels of
    ai_ScrImage_arr 0x766320 (dd_RGB, the pixel index runs across both loops), then frees the buffer and

@@ -4182,7 +4182,9 @@
 0x005c46a0 ai_OptionsSfxScreen
 0x005c4a70 ai_OptionsGameScreen
 0x005c5060 ai_MenuButton
+0x005c50c0 ai_LeaveGameScreen
 0x005c5190 ai_ResumeGameScreen
+0x005c5270 ai_Screenshot
 0x005c53b0 ai_LoadScreenImage
 0x005c5470 ai_HasQuicksavePlayer
 0x005c54c0 ai_Quicksave
