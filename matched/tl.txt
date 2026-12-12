@@ -3941,6 +3941,7 @@
 0x00576300 ai_ClearTurnTable
 0x00576320 ai_HandleItemDrag
 0x00576680 ai_OpenBuildingTooltip
+0x00576830 ai_OpenItemTooltip
 0x00576e40 ai_OpenUpgradeTooltip
 0x00577090 ai_OpenHelpTooltip
 0x00577140 ai_OpenCharTooltip
@@ -3992,6 +3993,7 @@
 0x0057def0 ai_ObjectAngle
 0x0057df70 ai_FindNearestObject
 0x0057e010 ai_DropObjectAt
+0x0057e060 lc_GebaeudeAusrichten
 0x0057eb00 ai_ConstructionWindow
 0x0057f2b0 ai_HandleMapKey
 0x0057f400 ai_TradeContactChecks

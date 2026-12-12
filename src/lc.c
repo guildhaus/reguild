@@ -2081,7 +2081,9 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   int ok;
   int i;
 
+#ifndef DCP_TARGET_tl
   hmap = d3_DefaultScene->hmap;
+#endif
   model = 0;
   result = 0;
   color = 0;
@@ -2090,6 +2092,9 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   sel = 0;
   cur = 0;
   best = 1e+09f;
+#ifdef DCP_TARGET_tl /* the TL reads the height map after the defaults (tl:0x57e079, behind mov eax,1) */
+  hmap = d3_DefaultScene->hmap;
+#endif
   firstPick = 1;
   if (ai_BTypesPtr[kind].kind == 2) {
     for (b = (unsigned char *)gm_BuildQuery(2, 4, ai_PlayerId, 5, 2); b != 0;

@@ -558,6 +558,10 @@ int ai_OpenItemTooltip(int idx) {
   /* @original: the same statements in both arms of a compare on slot; VC6 merges the arms and drops the
      compare after register allocation (no code), but the extra blocks lower idx's priority below the
      in[] loop's pointer, which then gets ebp as in the original (idx esi up to here, ebp from the reload) */
+#ifdef DCP_TARGET_tl /* the TL: the plain statements (tl:0x576ae7, no store of slot behind the loop) */
+  d2_SetForm(0, 3);
+  io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
+#else
   if (slot != 1) {
     d2_SetForm(0, 3);
     io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
@@ -565,6 +569,7 @@ int ai_OpenItemTooltip(int idx) {
     d2_SetForm(0, 3);
     io_PrintText(TXT_TOOLTIP_OBJEKTE_HERSTELLER);
   }
+#endif
   slot = 0;
   for (i = 0; i < 37; i++) {
     for (k = 0; k < 10; k++) {
