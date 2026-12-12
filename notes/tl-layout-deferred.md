@@ -139,3 +139,5 @@ With the TL's d2_DrawObjects (byte) and d2_DrawPointer d2_DrawShapeScaledLit and
 (the row removed).
 With d2_DrawWindowBackground's TL form (byte; tl:0x4613e0, the caller of tl:0x461659) d2_DrawQuadNow is placed (its
 row removed); no TL item is missing now.
+With d2's TL d2_SetViewEnabled / d2_ShowPicture / d2_CloseView (byte) ai_DecideLeisureAction fell again (ICF, its
+row: the `return 1` copy ours reaches moved).

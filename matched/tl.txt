@@ -1113,6 +1113,7 @@
 0x0045d220 d2_AddRefcount
 0x0045d280 d2_SubRefcount
 0x0045d550 d2_CreatePicObj
+0x0045d750 d2_ShowPicture
 0x0045d790 d2_HidePicture
 0x0045d7c0 d2_DrawObjCaption
 0x0045d900 d2_DrawObjects
@@ -1148,11 +1149,13 @@
 0x00464840 d2_ClearViewTextures
 0x004648b0 d2_FillViewTextures
 0x00464f30 d2_EnableViewObjects
+0x00464ff0 d2_SetViewEnabled
 0x00465060 d2_CentreViewWindows
 0x00465100 d2_PlaceWindow
 0x00465180 d2_PlaceWindowScaled
 0x00465280 d2_PlaceMainWindow
 0x004652b0 d2_PlaceViewWindows
+0x00465330 d2_CloseView
 0x004653e0 d2_GetObjValue
 0x00465450 d2_GetObjPicSize
 0x00465500 d2_EnableObject
@@ -1160,10 +1163,12 @@
 0x004655e0 d2_InputStep
 0x004656a0 d2_SetObjValue
 0x00465830 d2_SetObjEnabled
+0x00465870 d2_ScaleObject
 0x00465930 d2_SetObjMax
 0x00465960 d2_SetForm
 0x004659f0 d2_GetViewWin
 0x00465a40 d2_SetFont
+0x00465ac0 d2_SetObjFont
 0x00465b20 d2_Plot
 0x00465df0 d2_PlotLine
 0x00466010 d2_ClearPaintbox
@@ -1599,7 +1604,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction

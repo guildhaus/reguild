@@ -2099,6 +2099,18 @@ void d2_MoveObj(short x, short y, int obj) {
 }
 /* 0x46cfd0, redraws a picture and flips */
 
+#ifdef DCP_TARGET_tl
+void d2_HidePicture(void);
+
+/* tl:0x45d750, the TL's: the picture becomes the background d2_DrawObjects draws first (d2_BackgroundTex, its
+   reference held in d2_BackgroundPic) */
+void d2_ShowPicture(int pic) {
+  if (d2_BackgroundTex)
+    d2_HidePicture();
+  d2_GetPicEx(pic, &d2_BackgroundTex, &d2_BackgroundPic);
+  d2_AddRefcount(d2_BackgroundPic);
+}
+#else
 void d2_ShowPicture(int pic) {
   d2_DrawPic(0, 0, pic, d2_ScreenSurf);
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_ScreenSurf, 0, 0,
@@ -2108,6 +2120,7 @@ void d2_ShowPicture(int pic) {
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
+#endif
 #ifdef DCP_TARGET_tl
 /* tl:0x45d790 (TL only), takes the background picture away: releases its reference and forgets it and its
    texture (main_CloseLoadingScreen, main_Menue, main_HostNetworkGame, main_EndRound, lobby, cm's cutscenes, the TL's
@@ -6020,7 +6033,11 @@ void d2_SetViewEnabled(int view, int on) {
   if (v->active) {
     for (i = 0; i < 0x300; i++) {
       if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].buf == v)
+#ifdef DCP_TARGET_tl /* tl:0x465031: the flag set in place */
+        d2_Objs_ptr[i].disabled = on == 0;
+#else
         d2_EnableObject(i, on);
+#endif
     }
     v->enabled = on;
   }
@@ -6107,13 +6124,26 @@ void d2_CloseView(int view) {
 
   if (view <= 0x30 || view >= 1) {
     v = &d2_Views_jzo5[view];
+#ifdef DCP_TARGET_tl /* the TL tests it through v */
+    if (v->active) {
+#else
     if (d2_Views_jzo5[view].active) {
+#endif
       for (i = d2_Views_jzo5[view].nwins - 1; i >= 0; i--)
         d2_RemoveWindow(d2_Views_jzo5[view].wins[i]);
+#ifdef DCP_TARGET_tl /* tl:0x46539c: each view surface and its texture surface */
+      for (i = 0; i < 2; i++) {
+        if ((&v->viewSurf)[i])
+          d2_FreeSurface((&v->viewSurf)[i]);
+        if ((&v->viewTex)[i])
+          d2_FreeSurface((&v->viewTex)[i]);
+      }
+#else
       if (v->viewSurf)
         d2_FreeSurface(v->viewSurf);
       if (v->texSurf)
         d2_FreeSurface(v->texSurf);
+#endif
       memset(v, 0, sizeof(D2VIEW));
     }
   }
@@ -6337,6 +6367,17 @@ void d2_ScaleObject(int obj, int a) {
       return;
     }
     d2_Objs_ptr[obj].picScale = a;
+#ifdef DCP_TARGET_tl /* tl:0x465870: dword sizes */
+    if (a > 1) {
+      d2_Objs_ptr[obj].w = w * a;
+      d2_Objs_ptr[obj].h = h * a;
+    }
+    if (a < -1) {
+      n = abs(a);
+      d2_Objs_ptr[obj].w = w / n;
+      d2_Objs_ptr[obj].h = h / n;
+    }
+#else
     if (a > 1) {
       d2_Objs_ptr[obj].w = (short)w * (short)a;
       d2_Objs_ptr[obj].h = (short)h * (short)a;
@@ -6346,6 +6387,7 @@ void d2_ScaleObject(int obj, int a) {
       d2_Objs_ptr[obj].w = (short)(w / n);
       d2_Objs_ptr[obj].h = (short)(h / n);
     }
+#endif
   }
 }
 /* 0x475f40, sets the maximum value (the range) of the input / slider object obj belongs to */
@@ -6391,10 +6433,18 @@ void *d2_SetFont(int font) {
 void d2_SetObjFont(int obj, int font) {
   D2OBJ *o = &d2_Objs_ptr[obj];
 
+#ifdef DCP_TARGET_tl /* dwords in the TL */
+  o->font = font;
+#else
   o->font = (short)font;
+#endif
   switch (o->type) {
   case 0x40:
+#ifdef DCP_TARGET_tl
+    d2_WinsTbl[o->input].font = font;
+#else
     d2_WinsTbl[o->input].font = (short)font;
+#endif
     break;
   case 0x41:
     d2_Inputs_arr[o->input].font = font;
