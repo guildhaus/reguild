@@ -49,6 +49,9 @@
 #include "mem.h"
 #include "ts_texture.h"
 #include "d3_pose.h"
+#ifdef DCP_TARGET_tl
+#include "d8_com.h" /* d3if_PrecacheCB's PreLoad */
+#endif
 /* clang-format off */
 void dd_Clear(D3RECT *rect, unsigned char r, unsigned char g, unsigned char b);  /* 0x41e100, @original: dd_vesa.c defines it with (RECT *, int r, int g, int b) and this unit does not include dd_vesa.h; it passes the fog colour's bytes unwidened (mov cl,al / mov al,ah / mov dl,[..]; push) and its D3RECT viewport */
 /* clang-format on */
@@ -420,9 +423,14 @@ void d3if_PrecacheCB(D3OBJECT *obj) {
   if (info && info->mesh) {
     n = info->mesh->ntex;
     tex = info->texHandles;
-#ifndef DCP_TARGET_tl /* tl:0x43b6c0, open: the TL's preloads each texture not yet precached (tl:0x54 bit 0x40) through
-                         IDirect3DBaseTexture8::PreLoad (vtable 0x24), which needs <d3d8.h> in this unit (it includes
-                         <d3d.h> through dd_vesa_types.h) */
+#ifdef DCP_TARGET_tl /* tl:0x43b6c0, the TL's: preloads each texture not yet precached (the slot's bit 0x40, cleared by
+                        d3if_Prerender) through IDirect3DResource8::PreLoad (include/d8_com.h) */
+    for (i = 0; i < n; i++)
+      if (tex[i] && tex[i]->d3dtex && !(tex[i]->bits & 0x40)) {
+        ((D8RES *)tex[i]->d3dtex)->lpVtbl->PreLoad((D8RES *)tex[i]->d3dtex);
+        tex[i]->bits |= 0x40;
+      }
+#else
     for (i = 0; i < n; i++)
       if (tex[i] && tex[i]->d3dtex && !tex[i]->precached) {
         d3d_PrecacheTexture(tex[i]->d3dtex);

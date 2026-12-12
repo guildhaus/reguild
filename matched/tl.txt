@@ -322,10 +322,12 @@
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
 0x00413b10 d3t_UpdateRain
+0x00414170 d3t_DrawRain
 0x00414460 d3t_CreateSnow
 0x004146c0 d3t_FreeSnow
 0x00414700 d3t_SetSnow
 0x00414940 d3t_UpdateSnow
+0x00414e20 d3t_DrawSnow
 0x00415150 d3t_EmitterCB
 0x00415580 d3t_CreateEmitter
 0x00415670 d3t_BloodCB
@@ -772,6 +774,8 @@
 0x0043b1a0 d3if_ShowTree
 0x0043b1e0 d3if_Reload
 0x0043b480 d3if_InitScene
+0x0043b680 d3if_Prerender
+0x0043b6c0 d3if_PrecacheCB
 0x0043bbf0 d3if_ClearScene
 0x0043bd00 d3if_MoveCB
 0x0043bd50 d3if_MoveObject

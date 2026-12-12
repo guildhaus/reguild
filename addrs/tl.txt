@@ -806,6 +806,7 @@
 0x0043b280 d3if_Reset
 0x0043b480 d3if_InitScene
 0x0043b680 d3if_Prerender
+0x0043b6c0 d3if_PrecacheCB
 0x0043b720 d3if_SelectScene
 0x0043bbf0 d3if_ClearScene
 0x0043bd00 d3if_MoveCB

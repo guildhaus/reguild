@@ -18,7 +18,13 @@ struct D3OBJECT;
 #include <string.h>
 #include <windows.h>
 #include <d3d.h>
+#ifdef DCP_TARGET_tl /* d3.h declares the exe's d3_SetBlendState; the TL's (src/tl/d3_scene.c) is declared below */
+#define d3_SetBlendState d3_SetBlendState_exe
+#endif
 #include "d3.h"
+#ifdef DCP_TARGET_tl
+#undef d3_SetBlendState
+#endif
 #include "d3_d3d.h"
 #include "d3_io_t.h"
 #include "surf.h"
@@ -43,8 +49,10 @@ struct D3OBJECT;
 #include "d8_com.h"
 
 /* tl:0x65efd4 / 0x65efd8, the vertex buffers rain and snow are drawn through (d3t_CreateWeatherBuffers; ours) */
-D8COM *d3t_RainVB = 0;
-D8COM *d3t_SnowVB = 0;
+D8RES *d3t_RainVB = 0;
+D8RES *d3t_SnowVB = 0;
+void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
+                      unsigned char twosided); /* tl:0x4307d0, src/tl/d3_scene.c */
 #endif
 
 int d3t_CamMoving = 0;                /* 0x6310e4 */
@@ -1530,12 +1538,91 @@ void d3t_UpdateRain(D3TRAIN *rain, float dt) {
 /* 0x414590, per frame: eases count and wind toward their targets over time30..time34 / time38..time3c,
    advances the drops (d3t_UpdateRain) and draws every fully visible drop as a line from head to tail
    (D3DPT_LINELIST, at most 128 vertices per batch) tinted by a count-based fade; no-op without drops. 
-   tl:0x414170, open (the TL's form is not written): the TL's draws through a vertex buffer of its own (tl:0x65efd4,
-   created by tl:0x416480 / released by tl:0x416440 around the device reset, main_WindowProc tl:0x51fbfc /
-   tl:0x51fc24; the snow's at tl:0x65efd8): no viewport test, SetVertexShader(XYZRHW | DIFFUSE), Lock(DISCARD),
-   x / y / depth / rhw 1 / colour per point, DrawPrimitive(LINELIST, 0, n / 2) per 128 points. It needs <d3d8.h>
-   in this unit, which includes <d3d.h> through dd_vesa.h and ts_texture.h (a TL copy of the unit would do). */
+   tl:0x414170, the TL's: draws through a vertex buffer of its own (d3t_RainVB tl:0x65efd4, created by
+   d3t_CreateWeatherBuffers / released by d3t_ReleaseWeatherBuffers around the device reset, main_WindowProc
+   tl:0x51fbfc / tl:0x51fc24): returns without it, no viewport test, the TL's d3_SetBlendState (alpha 0x80),
+   SetVertexShader(XYZRHW | DIFFUSE), Lock(DISCARD) at the start of each batch, x / y / depth / rhw 1 / colour per
+   point (the colour by <d3d8types.h>'s D3DCOLOR_RGBA: the 0xff masks at tl:0x4142f5 / 0x414305),
+   DrawPrimitive(LINELIST, 0, n / 2) per 128 points. The Direct3D 8 calls go through include/d8_com.h. */
 
+#ifdef DCP_TARGET_tl
+void d3t_DrawRain(D3TRAIN *rain) {
+  D8PTVERTEX *v;
+  int i, n, total, left, done;
+  float dt, fade, depth;
+  D3DCOLOR color;
+  D3TRAINDROP *drop;
+
+  if (!rain || !d3t_RainVB)
+    return;
+  if (rain->time30 != rain->time34) {
+    if (d3_Time >= (unsigned long)rain->time34) {
+      rain->count = rain->newcount;
+    } else {
+      total = rain->time34 - rain->time30;
+      left = rain->time34 - d3_Time;
+      rain->count = (total - left) * rain->newcount / total +
+                    rain->oldcount * left / total;
+    }
+  }
+  if (rain->time38 != rain->time3c) {
+    if (d3_Time >= (unsigned long)rain->time3c) {
+      rain->windx = rain->newwindx;
+      rain->windz = rain->newwindz;
+    } else {
+      total = rain->time3c - rain->time38;
+      left = rain->time3c - d3_Time;
+      done = total - left;
+      rain->windx =
+          done * rain->newwindx / total + left * rain->oldwindx / total;
+      rain->windz =
+          done * rain->newwindz / total + left * rain->oldwindz / total;
+    }
+  }
+  dt = (d3_Time - rain->time2c) * 0.1f;
+  rain->time2c = d3_Time;
+  if (!rain->count)
+    return;
+
+  d3t_UpdateRain(rain, dt);
+  d3_BeginScene(0, 0, 0);
+  d3_SetBlendState(0x80, 0, 0, 0, 0);
+  d8_Device->lpVtbl->SetVertexShader(d8_Device, 0x44); /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE */
+  d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, d3t_RainVB, sizeof(D8PTVERTEX));
+  fade = 1.0f - rain->count * 0.0005f;
+  color = D8COLOR_RGBA((int)(96.0f * fade), (int)(128.0f * fade), (int)(128.0f * fade), 0x80);
+
+  n = 0;
+  drop = rain->drops;
+  for (i = 0; i < rain->count; drop++, i++) {
+    if (n == 0)
+      d3t_RainVB->lpVtbl->Lock(d3t_RainVB, 0, 0, &v, 0x2000); /* D3DLOCK_DISCARD */
+    depth = (1.0f - drop->pos.z) * 0.025f;
+    v[n].x = drop->sx1;
+    v[n].y = drop->sy1;
+    v[n].z = depth;
+    v[n].rhw = 1.0f;
+    v[n].color = color;
+    n++;
+    v[n].x = drop->sx2;
+    v[n].y = drop->sy2;
+    v[n].z = depth;
+    v[n].rhw = 1.0f;
+    v[n].color = color;
+    n++;
+    if (n >= 128) {
+      d3t_RainVB->lpVtbl->Unlock(d3t_RainVB);
+      d8_Device->lpVtbl->DrawPrimitive(d8_Device, 2, 0, n / 2); /* D3DPT_LINELIST */
+      n = 0;
+    }
+  }
+  if (n) {
+    d3t_RainVB->lpVtbl->Unlock(d3t_RainVB);
+    d8_Device->lpVtbl->DrawPrimitive(d8_Device, 2, 0, n / 2);
+  }
+  d3_EndScene();
+}
+#else
 void d3t_DrawRain(D3TRAIN *rain) {
   D3DTLVERTEX VertBuff[128];
   int i, n, total, left, done;
@@ -1624,6 +1711,8 @@ void d3t_DrawRain(D3TRAIN *rain) {
   }
   d3_EndScene();
 }
+
+#endif
 
 /* 0x4148f0, allocates and initialises the snow system for count flakes: the D3TSNOW and its flake
    list, counts, wind vectors and times from d3_Time, the saved camera pose, per flake a random
@@ -1895,8 +1984,97 @@ void d3t_UpdateSnow(D3TSNOW *snow, float dt) {
 }
 /* 0x415380, per frame: eases count and wind toward their targets over time60..time64 / time68..time6c,
    advances the flakes (d3t_UpdateSnow) and draws every visible flake as a two-triangle textured quad
-   (D3DPT_TRIANGLELIST, at most 192 vertices per batch) tinted 0x50646464; no-op without a snow system. */
+   (D3DPT_TRIANGLELIST, at most 192 vertices per batch) tinted 0x50646464; no-op without a snow system.
+   tl:0x414e20, the TL's: through d3t_SnowVB (tl:0x65efd8) as the rain, every flake (no viewport test), the TL's
+   d3_SetBlendState (alpha 0x7f, glow), SetVertexShader(XYZRHW | DIFFUSE | TEX1), the texture by SetTexture; three
+   points per flake, DrawPrimitive(TRIANGLELIST, 0, n / 3) per 192 points. */
 
+#ifdef DCP_TARGET_tl
+void d3t_DrawSnow(D3TSNOW *Snow) {
+  D8TEXVERTEX *v;
+  int i, n, total, left, done;
+  float dt, depth;
+  D3TSNOWFLAKE *flake;
+
+  if (!Snow)
+    return;
+  if (Snow->time60 != Snow->time64) {
+    if (d3_Time >= (unsigned long)Snow->time64) {
+      Snow->count = Snow->newcount;
+    } else {
+      total = Snow->time64 - Snow->time60;
+      left = Snow->time64 - d3_Time;
+      Snow->count = (total - left) * Snow->newcount / total +
+                    Snow->oldcount * left / total;
+    }
+  }
+  if (Snow->time68 != Snow->time6c) {
+    if (d3_Time >= (unsigned long)Snow->time6c) {
+      Snow->windx = Snow->newwindx;
+      Snow->windz = Snow->newwindz;
+    } else {
+      total = Snow->time6c - Snow->time68;
+      left = Snow->time6c - d3_Time;
+      done = total - left;
+      Snow->windx =
+          done * Snow->newwindx / total + left * Snow->oldwindx / total;
+      Snow->windz =
+          done * Snow->newwindz / total + left * Snow->oldwindz / total;
+    }
+  }
+  dt = (d3_Time - Snow->time5c) * 0.1f;
+  Snow->time5c = d3_Time;
+
+  d3t_UpdateSnow(Snow, dt);
+  d3_BeginScene(0, 0, 0);
+  d3_SetBlendState(0x7f, 1, 0, 0, 0);
+  d8_Device->lpVtbl->SetVertexShader(d8_Device, 0x144); /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
+  d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, d3t_SnowVB, sizeof(D8TEXVERTEX));
+  d8_Device->lpVtbl->SetTexture(d8_Device, 0, Snow->Texture->d3dtex);
+
+  n = 0;
+  flake = Snow->flakes;
+  for (i = 0; i < Snow->count; flake++, i++) {
+    if (n == 0)
+      d3t_SnowVB->lpVtbl->Lock(d3t_SnowVB, 0, 0, &v, 0x2000); /* D3DLOCK_DISCARD */
+    depth = (1.0f - flake->pos.z) * 0.025f;
+    v[n].x = (flake->sx2 + flake->sx1) * 0.5f;
+    v[n].y = flake->sy1;
+    v[n].z = depth;
+    v[n].rhw = 1.0f;
+    v[n].tu = 0.5f;
+    v[n].tv = 0;
+    v[n].color = 0x50646464;
+    n++;
+    v[n].x = flake->sx2;
+    v[n].y = flake->sy2;
+    v[n].z = depth;
+    v[n].rhw = 1.0f;
+    v[n].tu = 1.0f;
+    v[n].tv = 1.0f;
+    v[n].color = 0x50646464;
+    n++;
+    v[n].x = flake->sx1;
+    v[n].y = flake->sy2;
+    v[n].z = depth;
+    v[n].rhw = 1.0f;
+    v[n].tu = 0;
+    v[n].tv = 1.0f;
+    v[n].color = 0x50646464;
+    n++;
+    if (n >= 192) {
+      d3t_SnowVB->lpVtbl->Unlock(d3t_SnowVB);
+      d8_Device->lpVtbl->DrawPrimitive(d8_Device, 4, 0, n / 3); /* D3DPT_TRIANGLELIST */
+      n = 0;
+    }
+  }
+  if (n) {
+    d3t_SnowVB->lpVtbl->Unlock(d3t_SnowVB);
+    d8_Device->lpVtbl->DrawPrimitive(d8_Device, 4, 0, n / 3);
+  }
+  d3_EndScene();
+}
+#else
 void d3t_DrawSnow(D3TSNOW *Snow) {
   D3DTLVERTEX VertBuff[192];
   int i, n, total, left, done;
@@ -1936,13 +2114,8 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   d3_BeginScene(0, 0, 1);
   d3_SetBlendState(1, 1, 0);
   /* clang-format off */
-#ifdef DCP_TARGET_tl /* the TL's TSTEXTURE has no surftext (include/ts_texture.h); this function's TL form is not placed yet */
-#line 2942
-  D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, (void *)Snow->Texture->d3dtex));
-#else
 #line 2942
   D3DCHECK(d3d_Device->lpVtbl->SetTexture(d3d_Device, 0, Snow->Texture->surftext));
-#endif
   /* clang-format on */
 
   n = 0;
@@ -1995,6 +2168,8 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   }
   d3_EndScene();
 }
+
+#endif
 
 /* unlinked, removed by /OPT:REF: the first user of the doubles 255.0 and 0.002 (d3_tools' literals between
    d3t_UpdateSnow's and d3t_EmitterCB's; their first surviving users are d3_engine / ai): the alpha 0..255 of an
