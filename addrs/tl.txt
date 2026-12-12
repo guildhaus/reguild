@@ -7402,6 +7402,7 @@
 0x00722080 ai_Bookmarks
 0x00722120 ai_TurnTable
 0x00726120 ai_ShotTable
+0x007261e0 ai_ShotCallbackArg
 0x007262a0 he_OptsPathArr
 0x007263a0 he_TipOrder_gzu2
 0x00726420 he_Hints_arr
@@ -7618,6 +7619,7 @@
 0x00fb6d10 d2_ItemListSurf256Data
 0x00fb6d20 d2_ItemListSurf128
 0x00fb6d44 gfx_ClickedForm
+0x00fb6d48 d2_RightHeldObjectVal
 0x00fb6d50 d2_HitWindow
 0x00fb6d5c d2_SurfListItem64
 0x00fb6d60 d2_TitleCopyArr
