@@ -5071,9 +5071,14 @@ int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
     d2_Objs_ptr[obj].disabled = d2_Objs_ptr[w->parent].disabled;
     d2_ScaleObject(obj, a);
     w->nobjs++;
+#ifdef DCP_TARGET_tl /* tl:0x462e65: no frame border added */
+    if (y + d2_Objs_ptr[obj].h > w->contentHeight)
+      w->contentHeight = y + d2_Objs_ptr[obj].h;
+#else
     d2_GetFrameSize(w, &bw, &bh);
     if (y + d2_Objs_ptr[obj].h > w->contentHeight)
       w->contentHeight = y + bw * 2 + d2_Objs_ptr[obj].h;
+#endif
   }
   return obj;
 }
