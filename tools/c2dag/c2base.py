@@ -74,7 +74,7 @@ def main():
     if temps:
         e["C2BASE_TEMPS"] = "1"
     r = subprocess.run([os.path.join(BIN, "cl.exe"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
-                        "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fo" + os.path.splitext(c)[0] + ".obj", c],
+                        "/I" + os.path.join(ROOT, "src"), *c2trace.dx(), "/Fo" + os.path.splitext(c)[0] + ".obj", c],
                        env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(r.stdout + r.stderr)

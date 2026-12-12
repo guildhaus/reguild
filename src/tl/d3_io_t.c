@@ -80,36 +80,32 @@ D3BGF *d3io_FindStock(char *name) {
 
 /* tl:0x440280, the TL's: no points or triangles of its own (the stock object's D3DX mesh is drawn); the surf's
    texture set is the stock object's texture list (textures, d3iot_Finish), referenced, followed by a copy of it
-   (texHandles holds 2 * ntex, "d3_io:CurTexSet") 
-   Draft: 6 bytes, the copy's dst and src temps computed in the other order (registers): the image adds the
-   texHandles pointer into the size register (`add edi, esi`, tl:0x44033e), ours the size into the pointer's. The d3
-   polish pass tried: the macro's three temps in every declaration order (cs, cd, cn: 5 bytes, the stores in the
-   image's order, the add still ours), dst as `p + n`, `&p[n]`, `n + p`, `(char *)p + size` (worse), the size as
-   `* sizeof`, `* 4`, `<< 2`; 0..63 dummy externs (not declaration-set sensitive). */
+   (texHandles holds 2 * ntex, "d3_io:CurTexSet"). The TL writes through surf itself: the exe's copy `s = surf`
+   makes C2's copy propagation rename s to surf in the second value numbering, so the texHandles load before the
+   copy got a fresh (later) value number and sorted before the size in `texHandles + ntex` (ours `add esi, edi`, the
+   image `add edi, esi` at tl:0x44033e; c2ids.py --vn). */
 void d3io_AttachStock(D3OBJECT *obj, D3SURF *surf, char *name) {
   D3BGF *stock;
-  D3SURF *s;
   D3MESH *mesh;
   char buf[0x100];
   int i, k;
 
   stock = d3io_FindStock(name);
   if (stock) {
-    s = surf;
-    s->nkeys = stock->nverts;
-    s->ntris = stock->npolys;
-    s->mesh = stock;
-    s->active = 0;
-    s->texSet = 0;
-    s->texHandles = mem_Alloc(stock->ntex * 2 * sizeof(*s->texHandles), "d3_io:CurTexSet");
+    surf->nkeys = stock->nverts;
+    surf->ntris = stock->npolys;
+    surf->mesh = stock;
+    surf->active = 0;
+    surf->texSet = 0;
+    surf->texHandles = mem_Alloc(stock->ntex * 2 * sizeof(*surf->texHandles), "d3_io:CurTexSet");
     for (i = 0; i < stock->ntex; i++) {
-      s->texHandles[i] = stock->textures[i];
-      if (s->texHandles[i])
-        tex_AddRef(s->texHandles[i], 1);
+      surf->texHandles[i] = stock->textures[i];
+      if (surf->texHandles[i])
+        tex_AddRef(surf->texHandles[i], 1);
     }
-    D3IOT_COPY3(s->texHandles + stock->ntex, s->texHandles, stock->ntex * sizeof(*s->texHandles));
+    D3IOT_COPY3(surf->texHandles + stock->ntex, surf->texHandles, stock->ntex * sizeof(*surf->texHandles));
     for (i = 0; i < stock->ntex; i++)
-      if (!s->texHandles[i]) {
+      if (!surf->texHandles[i]) {
         strcpy(buf, "Error attaching Stock-Object \"");
         strcat(buf, stock->name);
         strcat(buf, "\": Not all Textures used/found!");

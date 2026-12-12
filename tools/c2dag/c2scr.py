@@ -89,7 +89,7 @@ def picks(src, func, variants=None, label=None, uses=False, flags=None):
     if uses:
         e["C2SCR_USES"] = "1"
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + list(flags) +
-                       ["/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"), "/I" + c2trace.DX,
+                       ["/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"), *c2trace.dx(),
                         "/I" + os.path.dirname(os.path.abspath(src)),
                         "/FAs", "/Fa" + os.path.join(WORK, tag + ".asm"), "/Fo" + os.path.join(WORK, tag + ".obj"), c],
                        env=e, cwd=ROOT, capture_output=True, text=True)

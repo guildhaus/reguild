@@ -60,7 +60,7 @@ import c2trace  # noqa: E402  (TARGET, cflags: --target)
 
 def env():
     e = dict(os.environ)
-    e["INCLUDE"] = VC + r"\VC98\Include"
+    e["INCLUDE"] = c2trace.target.include_env(c2trace.TARGET, VC + r"\VC98\Include")
     e["LIB"] = VC + r"\VC98\Lib"
     e["PATH"] = VC + r"\VC98\Bin;" + VC + r"\Common\MSDev98\Bin;" + e["PATH"]
     return e
@@ -113,7 +113,7 @@ def main():
     if a.names:
         e["C2FRM_IDS"] = "1"
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
-                        "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.join(WORK, tag + ".asm"),
+                        "/I" + os.path.join(ROOT, "src"), *c2trace.dx(), "/Fa" + os.path.join(WORK, tag + ".asm"),
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("compile failed:\n" + "\n".join(l for l in r.stdout.splitlines() if "error" in l))

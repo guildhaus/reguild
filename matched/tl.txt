@@ -822,6 +822,7 @@
 0x00440180 d3io_SetStockDir
 0x004401a0 d3io_StockFile
 0x00440240 d3io_FindStock
+0x00440280 d3io_AttachStock
 0x00440490 d3io_LodName
 0x00440670 d3_AttachMesh
 0x00440800 d3iot_DeleteStockObject

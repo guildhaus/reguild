@@ -32,7 +32,7 @@ import argparse, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.dirname(os.path.abspath(__file__))
 VC = os.environ.get("C2DAG_VC", r"C:\Tools\MSVC600-SP5PP")
-DX = os.environ.get("C2DAG_DX", r"C:\Tools\DXSDK61\include")
+DX = os.environ.get("C2DAG_DX")   # unset: the DirectX headers of the target's build (INCLUDE, target.include_env)
 WORK = os.path.join(ROOT, "build", "c2dag")
 BIN = os.path.join(WORK, "bin")
 sys.path.insert(0, os.path.dirname(HERE))
@@ -78,9 +78,10 @@ def run(src, extra=(), blocks=False, tgt=None):
     if os.path.exists(dag):
         os.remove(dag)
     e = env()
+    e["INCLUDE"] = target.include_env(tgt, e["INCLUDE"])
     e["C2DAG_OUT"] = dag
     cmd = [os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + target.cflags(tgt) + (["/d2FAF"] if blocks else []) + list(extra) + \
-          ["/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + asm,
+          ["/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src")] + (["/I" + DX] if DX else []) + ["/Fa" + asm,
            "/Fo" + os.path.join(WORK, tag + ".obj"), os.path.abspath(src)]
     r = subprocess.run(cmd, env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:

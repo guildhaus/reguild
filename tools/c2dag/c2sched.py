@@ -60,7 +60,7 @@ def compile_(c, tag, extra):
         del e[k]
     e.update(extra)
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
-                        "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + asm, "/Fo" + os.path.join(WORK, tag + ".obj"), c],
+                        "/I" + os.path.join(ROOT, "src"), *c2trace.dx(), "/Fa" + asm, "/Fo" + os.path.join(WORK, tag + ".obj"), c],
                        env=e, cwd=ROOT, capture_output=True, text=True)
     return r.returncode == 0, asm, dag
 

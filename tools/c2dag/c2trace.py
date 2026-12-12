@@ -77,7 +77,10 @@ import argparse, os, re, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 VC = os.environ.get("C2DAG_VC", r"C:\Tools\MSVC600-SP5PP")
-DX = os.environ.get("C2DAG_DX", r"C:\Tools\DXSDK61\include")
+# C2DAG_DX: a DirectX include dir searched before the target's own (as /I); unset (the default), the compile finds
+# the DirectX headers through INCLUDE, which env() takes from the build (target.include_env: the TL's DXSDK81
+# first, the exe's DXSDK61), so every target compiles against the SDK its build uses
+DX = os.environ.get("C2DAG_DX")
 WORK = os.path.join(ROOT, "build", "c2dag", "trace")
 BIN = os.path.join(WORK, "bin")
 sys.path.insert(0, os.path.dirname(HERE))
@@ -92,9 +95,14 @@ def cflags():
     return target.cflags(TARGET)
 
 
+def dx():
+    """the /I option of C2DAG_DX, or none"""
+    return ["/I" + DX] if DX else []
+
+
 def env():
     e = dict(os.environ)
-    e["INCLUDE"] = VC + r"\VC98\Include"
+    e["INCLUDE"] = target.include_env(TARGET, VC + r"\VC98\Include")
     e["LIB"] = VC + r"\VC98\Lib"
     e["PATH"] = VC + r"\VC98\Bin;" + VC + r"\Common\MSDev98\Bin;" + e["PATH"]
     return e
@@ -712,7 +720,7 @@ def main():
     if a.prio:
         e["C2TRACE_PRIO"] = "1"
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + cflags() + ["/I" + os.path.join(ROOT, "include"),
-                        "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.join(WORK, tag + ".asm"),
+                        "/I" + os.path.join(ROOT, "src"), *dx(), "/Fa" + os.path.join(WORK, tag + ".asm"),
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("compile failed:\n" + "\n".join(l for l in r.stdout.splitlines() if "error" in l))

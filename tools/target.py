@@ -118,6 +118,18 @@ def sysinclude(name=None):
     raise SystemExit("no compile command for target %s in the build" % table(name)["name"])
 
 
+def include_env(name=None, fallback=None):
+    """INCLUDE for a tool's compile of the target: the build's toolchain include dirs in the build's order (the TL's
+    DXSDK81 before DXSDK61 and VC98), so a tool's compile finds the headers the build's does; fallback (a string)
+    when the build is not configured"""
+    try:
+        return ";".join(d.replace("/", "\\") for d in sysinclude(name))
+    except SystemExit:
+        if fallback is None:
+            raise
+        return fallback
+
+
 def include_dirs(name=None):
     """the /I dirs of the target's first compile command (absolute, as CMake gives them)"""
     for line in commands(name):

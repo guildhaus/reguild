@@ -414,7 +414,7 @@ def main():
     e["C2FPU_FUNC"] = a.func
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/FAs",
                         "/I" + os.path.join(ROOT, "include"), "/I" + os.path.join(ROOT, "src"),
-                        "/I" + os.path.dirname(os.path.abspath(a.src)), "/I" + DX, "/Fa" + asm,
+                        "/I" + os.path.dirname(os.path.abspath(a.src)), *c2trace.dx(), "/Fa" + asm,
                         "/Fo" + os.path.join(WORK, tag + ".obj"), c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("compile failed:\n" + "\n".join(l for l in r.stdout.splitlines() if "error" in l))

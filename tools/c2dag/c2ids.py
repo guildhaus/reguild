@@ -89,7 +89,7 @@ def run(c, func, lo, hi, acct=False, keys=False, vn=False):
     if vn:
         e["C2IDS_VN"] = "1"
     r = subprocess.run([os.path.join(BIN, "CL.EXE"), "/nologo", "/c"] + c2trace.cflags() + ["/I" + os.path.join(ROOT, "include"),
-                        "/I" + os.path.join(ROOT, "src"), "/I" + DX, "/Fa" + os.path.splitext(c)[0] + ".asm",
+                        "/I" + os.path.join(ROOT, "src"), *c2trace.dx(), "/Fa" + os.path.splitext(c)[0] + ".asm",
                         "/Fo" + os.path.splitext(c)[0] + ".obj", c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("compile failed:\n" + "\n".join(l for l in r.stdout.splitlines() if "error" in l))

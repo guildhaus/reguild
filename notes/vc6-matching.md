@@ -5007,6 +5007,13 @@ load's displacement and base, so the keys need not be worked out by hand.
   `if (!(z0 < v->z)) z0 = v->z;` (exactly the macro's meaning; `if (v->z < z0)` / `>=` forms change the x87
   compare). Combinations of the eight bound updates gave two codes only; check the whole set with a 2^n sweep
   after any later change that moves ids (a ternary added elsewhere moved them back).
+- **A copy local of a parameter (`s = surf;`, then `s->f`) gives a load a LATE value number** (d3io_AttachStock, TL,
+  6 -> byte): C2's copy propagation renames s to surf before the second value numbering, and a load through the
+  renamed pointer gets a fresh entry at the end of the table (`c2ids --vn`: `*(s + 0x31c)` was 0x11d in the first
+  numbering, `*(surf + 0x31c)` 0x18a in the second). In `texHandles + ntex * 4` the late temp outranked the size
+  (0x6280 > 0x4980) and became the add's destination (`add esi, edi` against the image's `add edi, esi`). Writing
+  through the parameter itself (no copy) keeps the first numbering's id. Check a SIB / add swap whose operand is a
+  load through a copied pointer for this first: `--vn` shows the same field load twice, once per pointer symbol.
 d2_DrawSlider (8 ins -> byte): the max-label pair `w->x + w->w + 4` at the function's end, decided by `* 2.0f` in
 the colour ramp 100 lines above. Three sessions on the sums' spelling, dead-code volume and the clip test were
 no lever because none of them changes the count.
