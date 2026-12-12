@@ -1898,9 +1898,12 @@ void d3sky_CreateBuffers(D3SKY *s); /* tl:0x44f1d0, d3_sky.c */
    lives in D3DPOOL_DEFAULT (the particles' vertex buffer, the stock objects' animated meshes, every scene's
    terrain tiles, sky buffers and shadows, the shadow targets), resets the device (d8_Reset) and creates them again,
    relighting each scene's terrain; returns 0 when the device is still not usable. The name is ours
+   The restore runs under `if (d8_TestCooperativeLevel() == 0)` with the `return 0` after it: the image's failure
+   exit is the last block (tl:0x4341f1 jne to tl:0x43428d), which gives the image's size.
    Draft: the image keeps 0 in ebx (cmp eax, ebx for the pointer tests, mov [esi + 0x268], ebx, push ebx for
-   d3d_SetConfig, mov al, bl for the 0 returned), ours tests with test eax, eax (tried: a local 0 for the store,
-   a char result variable) */
+   d3d_SetConfig, mov al, bl for the 0 returned), ours tests with test eax, eax. c2trace gives const#0 ebx (13
+   refs, savings 1), but the register never materialises in ours (tried: a local 0 for the store, a char result
+   variable, `ok = 0; if (..) { ..; ok = 1; } return ok;`) */
 
 char d3_ResetDevice(void) {
   D3BGF *m;
@@ -1934,30 +1937,31 @@ char d3_ResetDevice(void) {
   d3s_ReleaseTargets();
   d8_InvalidateObjects();
   d8_Reset();
-  if (d8_TestCooperativeLevel() != 0)
-    return 0;
-  d8_RestoreObjects();
-  d3d_SetConfig(0);
-  par_CreateBuffers();
-  if (d3_Terrain != 0)
-    d3fl_Inflate(d3_Terrain);
-  if (d3_Sky != 0)
-    d3sky_CreateBuffers(d3_Sky);
-  d3s_CreateTargets();
-  for (i = 0; i < D3_MAX_SCENES; i++) {
-    if (i != cur) {
-      d3if_SelectScene(i, 1);
-      if (d3_Terrain != 0) {
-        d3fl_Inflate(d3_Terrain);
-        d3_LightInvalidate(1);
+  if (d8_TestCooperativeLevel() == 0) {
+    d8_RestoreObjects();
+    d3d_SetConfig(0);
+    par_CreateBuffers();
+    if (d3_Terrain != 0)
+      d3fl_Inflate(d3_Terrain);
+    if (d3_Sky != 0)
+      d3sky_CreateBuffers(d3_Sky);
+    d3s_CreateTargets();
+    for (i = 0; i < D3_MAX_SCENES; i++) {
+      if (i != cur) {
+        d3if_SelectScene(i, 1);
+        if (d3_Terrain != 0) {
+          d3fl_Inflate(d3_Terrain);
+          d3_LightInvalidate(1);
+        }
+        if (d3_Sky != 0)
+          d3sky_CreateBuffers(d3_Sky);
       }
-      if (d3_Sky != 0)
-        d3sky_CreateBuffers(d3_Sky);
     }
+    d3if_SelectScene(cur, 1);
+    d3_LightInvalidate(1);
+    return 1;
   }
-  d3if_SelectScene(cur, 1);
-  d3_LightInvalidate(1);
-  return 1;
+  return 0;
 }
 /* unlinked, removed by /OPT:REF: the first user of 40.0f in the TL's d3_engine (tl:0x615b98, the unit's last
    literal, after d3_ClipBox's 1e10f; its first surviving users are game units, tl:0x48215f). What it did is not

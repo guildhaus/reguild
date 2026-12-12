@@ -531,9 +531,9 @@ char d3_GetHeightAt(D3SM *h, D3VECTOR *pos, int *px, int *pz, float *py) {
   }
   return 0;
 }
-/* 0x45f2b0, the map cell under the screen point (sx, sy): steps along the view ray. The TL's (tl:0x450b90) is a
-   draft (832): moving d3_MatTranspose ahead of s, p.z's division behind d.x's and d.z's scaling ahead of d.y's
-   gives 655 there but breaks this byte-matched exe version (the d3 polish pass did not fork it) */
+/* tl:0x450b90 (the exe's 0x45f2b0), the map cell under the screen point (sx, sy): steps along the view ray. The
+   TL's walk is shorter than the exe's: it stops at the first step off the map (no 0.75 / 1.75 margin) and takes the
+   cell by truncation, no + 0.5 (tl:0x450d51 .. 0x450e40: (int)p.z then (int)p.x for the height read) */
 
 char d3sm_Pick(D3SM *h, int sx, int sy, int *px, int *pz) {
   D3MATRIX m;
@@ -572,19 +572,13 @@ char d3sm_Pick(D3SM *h, int sx, int sy, int *px, int *pz) {
   d.x *= step;
   d.y *= step;
   d.z *= step;
-  while (p.x >= -h->size * 0.75f) {
-    /* off the map and its margin: give up */
-    if (!(p.x < h->size * 1.75f && p.z >= -h->size * 1.75f &&
-          p.z < h->size * 1.75f))
+  while (p.x >= 0.0f) {
+    if (!(p.x < h->size && p.z >= 0.0f && p.z < h->size))
       return 0;
-    if (p.x >= 0.0f && p.x < h->size && p.z >= 0.0f && p.z < h->size) {
-      iz = (int)(p.z + 0.5f);
-      ix = (int)(p.x + 0.5f);
-      if (h->data[iz * h->size + ix] >= p.y) {
-        *px = (int)(p.x + 0.5f);
-        *pz = (int)(p.z + 0.5f);
-        return 1;
-      }
+    if (h->data[(int)p.z * h->size + (int)p.x] >= p.y) {
+      *px = (int)p.x;
+      *pz = (int)p.z;
+      return 1;
     }
     p.x += d.x;
     p.y += d.y;

@@ -1006,6 +1006,7 @@
 0x004508a0 d3sm_FindGround
 0x004509e0 d3sm_GetVertex
 0x00450a50 d3_GetHeightAt
+0x00450b90 d3sm_Pick
 0x00450e60 ts_CreateSurface
 0x00450ea0 tex_Find
 0x00450f00 tex_FindFile
