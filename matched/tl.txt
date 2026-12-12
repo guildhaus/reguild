@@ -1078,6 +1078,7 @@
 0x004593f0 unzGoToFilePos
 0x00459450 zcalloc
 0x00459470 zcfree
+0x00459480 d2_FreeOldest
 0x00459550 d2_FindFreeObj
 0x00459580 d2_FindPic
 0x004597d0 d2_LoadPicData
@@ -1121,6 +1122,7 @@
 0x0045e430 d2_FindWindowAt
 0x0045e4e0 d2_HitTestViews
 0x0045e6d0 d2_HitTest
+0x0045eb70 d2_ClearScreen
 0x0045eba0 d2_TextWidth
 0x0045f380 d2_SetTextColour
 0x0045f990 d2_ScrollWindow

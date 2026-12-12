@@ -54,6 +54,7 @@ int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
 int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
 int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
 void d2_ReleaseRenderTarget(void); /* tl:0x469240, surface.c */
+void d2_HidePicture(void);         /* tl:0x45d790, below */
 typedef struct {
   DWORD X, Y, Width, Height;
   float MinZ, MaxZ;
@@ -231,6 +232,35 @@ d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against (one memset 
 
 /* 0x4687a0, drops the picture that was used longest ago (not locked, not in use); 0 if there is none */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x459480, the TL's: the times compared signed; a bank (type below 0x10) freed through d2_FreeBank */
+int d2_FreeOldest(void) {
+  int i, best;
+  int t;
+  D2PIC *p;
+
+  best = -1;
+  t = d3_Time;
+  for (i = 1; i < d2_NPics; i++) {
+    p = &d2_Pics[i];
+    if ((int)p->lastuse < t && p->refs <= 0 && !(p->flags & 1) && p->data && p->size) {
+      t = p->lastuse;
+      best = i;
+    }
+  }
+  if (best == -1)
+    return 0;
+  if (d2_Pics[best].type < 0x10)
+    d2_FreeBank(d2_Pics[best].data);
+  else {
+    mem_Free(d2_Pics[best].data);
+    d2_Pics[best].data = NULL;
+  }
+  d2_Pics[best].data = NULL;
+  d2_PicBytes -= d2_Pics[best].size;
+  return 1;
+}
+#else
 int d2_FreeOldest(void) {
   int i, best;
   unsigned int t;
@@ -255,6 +285,7 @@ int d2_FreeOldest(void) {
   d2_PicBytes -= d2_Pics[best].size;
   return 1;
 }
+#endif
 /* 0x468860, first free entry of the object list, -1 if it is full */
 
 int d2_FindFreeObj(void) {
@@ -2100,8 +2131,6 @@ void d2_MoveObj(short x, short y, int obj) {
 /* 0x46cfd0, redraws a picture and flips */
 
 #ifdef DCP_TARGET_tl
-void d2_HidePicture(void);
-
 /* tl:0x45d750, the TL's: the picture becomes the background d2_DrawObjects draws first (d2_BackgroundTex, its
    reference held in d2_BackgroundPic) */
 void d2_ShowPicture(int pic) {
@@ -3086,6 +3115,14 @@ void d2_RemoveObj(int obj) {
 }
 /* 0x46e990, clears the screen (fades drawn), flips, clears both surfaces again */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45eb70, the TL's: the device cleared, the background picture taken away */
+void d2_ClearScreen(void) {
+  d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
+  if (d2_BackgroundTex)
+    d2_HidePicture();
+}
+#else
 void d2_ClearScreen(void) {
   if (d2_LockSurface(d2_ScreenSurf)) {
     d2_ClearSurface(d2_ScreenSurf);
@@ -3099,6 +3136,7 @@ void d2_ClearScreen(void) {
   }
   d2_ClearSurface(d2_BackSurf);
 }
+#endif
 /* 0x46ea10, width in pixels of text in the font with index font ('~' is skipped) */
 
 int d2_TextWidth(char *text, int font) {
