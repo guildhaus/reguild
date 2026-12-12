@@ -1190,8 +1190,6 @@ int d2_RemoveWindowObjects();
    "Host" option) and its record into cm_GameNet and, for a saved game, the city, the save name and the joined
    character cm_JoinChar from the save's header (as main_JoinNetworkGame); btn[2] opens main_EnterHostAddress.
    Returns 1 when a game was chosen. */
-/* tl:0x521130, draft: register allocation (ebx / ebp / edi rotated) and the server list rows indexed by the row
-   (esp + eax + ..) where ours walks pointers; the calls and constants are the image's */
 int main_SearchNetworkGame(int saved) {
   LSHDR joined; /* the header of the chosen saved game */
   char name[0x80];
@@ -1272,7 +1270,11 @@ int main_SearchNetworkGame(int saved) {
           if (h == -1)
             h = d2_FindPic("_STADTWAPPEN_BERLIN");
           d2_SetForm(f, 2);
+#ifdef DCP_TARGET_tl /* the TL's y is the rows' induction variable (tl:0x521532 add esi,0x80: i * 128 is strength-reduced, i << 7 is not) */
+          y = i * 128;
+#else
           y = i << 7;
+#endif
           obj = d2_WinOpenPic(8, y, h, d2_LastWindow);
           ent[i][0] = obj;
           d2_Objs_ptr[obj].interactive = 1;
@@ -1896,30 +1898,37 @@ int main_ChooseTalents(void) {
       if (again) {
         d2_SetForm(f, 1);
         io_PrintText((intptr_t)"$C$A");
+#ifdef DCP_TARGET_tl /* the TL counts the rows with i and derives the row's y w from it (tl:0x522ad1 xor esi,esi;
+                        w strength-reduced, i the index) */
+        for (i = 0; i < 5; i++) {
+          w = i * 0x25 + 0x1c;
+          io_PrintText((intptr_t)"%s:$N", i + TXT_TALENTE);
+          sv_ValueBar(0xd2, w, fam.talent[i], 0x4d9);
+          btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c, w, 0x519, d2_LastWindow);
+          d2_Objs_ptr[btn[i * 2]].interactive = 1;
+          d2_Objs_ptr[btn[i * 2]].style = 3;
+          btn[i * 2 + 1] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x18, w, 0x51a, d2_LastWindow);
+          d2_Objs_ptr[btn[i * 2 + 1]].interactive = 1;
+          d2_Objs_ptr[btn[i * 2 + 1]].style = 3;
+        }
+#else
         i = 0;
         w = 0x1c;
         do {
           io_PrintText((intptr_t)"%s:$N", i + TXT_TALENTE);
           sv_ValueBar(0xd2, w, fam.talent[i], 0x4d9);
-#ifdef DCP_TARGET_tl /* tl:0x522b12: the row's y is w */
-          btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c, w, 0x519, d2_LastWindow);
-#else
           btn[i * 2] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x2c,
                                      i * 0x25 + 0x1c, 0x519, d2_LastWindow);
-#endif
           d2_Objs_ptr[btn[i * 2]].interactive = 1;
           d2_Objs_ptr[btn[i * 2]].style = 3;
-#ifdef DCP_TARGET_tl
-          btn[i * 2 + 1] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x18, w, 0x51a, d2_LastWindow);
-#else
           btn[i * 2 + 1] = d2_WinOpenPic(d2_LastWindowPtr->w - 0x18,
                                          i * 0x25 + 0x1c, 0x51a, d2_LastWindow);
-#endif
           d2_Objs_ptr[btn[i * 2 + 1]].interactive = 1;
           d2_Objs_ptr[btn[i * 2 + 1]].style = 3;
           w += 0x25;
           i++;
         } while (w < 0xd5);
+#endif
         io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_TALENTE + 1);
         sv_ValueBar(0xd2, 0xec, pts, 0x4d9);
         sel = d2_GetWinObj(

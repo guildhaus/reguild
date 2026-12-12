@@ -3303,6 +3303,7 @@
 0x00520c90 main_HostNetworkGame
 0x00520e00 main_JoinNetworkGame
 0x00520fc0 main_EnterHostAddress
+0x00521130 main_SearchNetworkGame
 0x00521820 main_ChooseNetworkGame
 0x00521960 main_NetworkMenu
 0x00521af0 main_MoneyDialog
@@ -3310,6 +3311,7 @@
 0x00521c00 main_Menue
 0x005223e0 main_GiveStartBuildings
 0x00522890 main_PlaceFamilyModel
+0x005229b0 main_ChooseTalents
 0x00522eb0 main_ChooseModel
 0x00523d60 main_ChooseFamily
 0x00524540 lobby_ChooseProfession
