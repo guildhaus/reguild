@@ -713,6 +713,7 @@
 0x00431eb0 d3_SetObjectRotXYZ
 0x00431ee0 d3_SetViewport
 0x004323a0 d3_Shutdown
+0x004325a0 d3_ApplyGraphicsOptions
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject

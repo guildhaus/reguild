@@ -661,7 +661,9 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
    already clipped this frame counts as culled. Returns the mesh's clip code (0x40 culled). The TL draws nothing
    here: d3_DrawObject draws the visible ones. The centre's zeros are stored from the register that holds 0
    (tl:0x43177d, as int stores; float stores of 0 take an immediate). Open (draft): the image pushes ebp after the
-   surf test (tl:0x4316e0), ours at the entry (tried: m in the block, its assignment moved, declaration orders). */
+   surf test (tl:0x4316e0), ours at the entry (tried: m in the block, its assignment moved, declaration orders, the
+   surf test as a guard around the rest (349 / 373), a move-one-statement round (80 at best), the dummy-extern sweep
+   (not declaration-set sensitive)). */
 
 char d3_DrawObjectCB(D3OBJECT *obj) {
   D3SURF *s;
@@ -1307,8 +1309,9 @@ void d3_Shutdown(void) { /* tl:0x4323a0: no shadow object, mirror or sort buffer
 /* tl:0x4325a0 (the exe's 0x43c4e0), applies the graphics options. The TL's form: the shadow maps of every
    scene are freed and the render targets rebuilt at the new shadow size (min(size, d3s_MaxTextureSz); size 0
    switches the object shadows off), the mip mode (a) is set, a changed texture shift (c) reloads the textures;
-   the texture detail (b) is not used. Draft: the image walks the scenes by a byte offset (esi 0 .. 0xf700, jb),
-   ours by a pointer; the order of the pops at the end. */
+   the texture detail (b) is not used. The scene counter is unsigned (the image walks the scenes by a byte offset,
+   esi 0 .. 0xf700, jb; a signed one gives a pointer and jl); the maximum is read before d3s_ReleaseTargets
+   (tl:0x4325e7) and the size clamped with min(max, size). */
 
 void d3s_ReleaseTargets(void); /* tl:0x44c3d0, d3s.c */
 void d3s_FreeAll(void);        /* tl:0x44c420, d3s.c */
@@ -1318,7 +1321,8 @@ extern unsigned int d3s_MaxTextureSz;   /* tl:0xfe5a3c, d3s.c */
 void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c, unsigned int size,
                              void (*progress)(int, int, int)) {
   int cur = d3_CurrentScene;
-  int i;
+  unsigned int i;
+  unsigned int max;
 
   d3s_FreeAll();
   for (i = 0; i < D3_MAX_SCENES; i++) {
@@ -1328,11 +1332,10 @@ void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c, 
     }
   }
   d3if_SelectScene(cur, 1);
+  max = d3s_MaxTextureSz;
   d3s_ReleaseTargets();
-  d3s_TextureSizeVar = d3s_MaxTextureSz;
   d3d_Cfg.shadows = size > 0;
-  if (size <= d3s_MaxTextureSz)
-    d3s_TextureSizeVar = size;
+  d3s_TextureSizeVar = min(max, size);
   d3s_CreateTargets();
   d3fl_SetMips(a);
   if (d3_MipSkip != c) {
