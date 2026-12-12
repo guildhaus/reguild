@@ -28,6 +28,9 @@
 
 void lobby_Nothing(
     void); /* unlinked, defined at the end of the unit (an empty body above its callers would let VC6 drop the calls) */
+#ifdef DCP_TARGET_tl
+void d2_HidePicture(void); /* tl:0x45d790, d2.c */
+#endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 extern char ai_OptionsFileArray[288];
@@ -323,7 +326,11 @@ int lobby_Screen(void) {
   WritePrivateProfileStringA("Network", "Glauben", text, ai_OptionsFileArray);
   sprintf(text, "%d", init_PlayerProfileData.job);
   WritePrivateProfileStringA("Network", "Beruf", text, ai_OptionsFileArray);
+#ifdef DCP_TARGET_tl
+  d2_HidePicture(); /* tl:0x578da9, the background picture (d2.c) */
+#else
   lobby_Nothing();
+#endif
   return ret;
 }
 

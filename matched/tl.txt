@@ -1152,6 +1152,7 @@
 0x00461dd0 d2_SetBackgroundTexture
 0x00461e60 d2_CreateScrollButtons
 0x00462330 d2_ScrollWindowBy
+0x004623d0 d2_ResizeWindow
 0x00462690 d2_CreateChildWindow
 0x00462810 d2_RemoveWindow
 0x00462850 d2_RemoveWindowObjects
@@ -1259,6 +1260,7 @@
 0x00469c50 d2_FreeShape
 0x0046a5c0 d2_FreeBank
 0x0046a610 d2_GetFrame
+0x0046a630 d2_GrabShape
 0x0046a990 d2_SetQuadColour
 0x0046a9e0 d2_SetQuadAlpha
 0x0046af70 d2_QueueQuad
@@ -3863,6 +3865,7 @@
 0x00570b20 ai_CannonContact
 0x00570bc0 ai_CabinetContact
 0x00570cf0 ai_GraveSizeButtons
+0x00570eb0 ai_GraveList
 0x00571100 ai_GraveDetail
 0x00571680 ai_GraveDeadName
 0x005716e0 ai_GraveDeadDescription
@@ -3925,6 +3928,7 @@
 0x00578180 ai_SpeedKeys
 0x00578290 ai_BookmarkSetBuilding
 0x005782e0 ai_BookmarksPreset
+0x005783a0 lobby_Screen
 0x00578dc0 lobby_AddButtons
 0x00578e50 lobby_AddChatScroll
 0x00578eb0 lobby_ShowCity

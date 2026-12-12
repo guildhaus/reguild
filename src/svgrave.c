@@ -348,24 +348,22 @@ void ai_GraveList(AIBLD *rec, GVWIN *w, int sel) {
   e = gv_FindEntry(0, rec, 0, 0, w->size);
   n = 0;
   if (e) {
-    row = w->rows;
     do {
-      row->entry = e;
-      row->size = e->size;
-      row->index = gv_EntryIndex(rec->yard, e);
+      w->rows[n].entry = e;
+      w->rows[n].size = e->size;
+      w->rows[n].index = gv_EntryIndex(rec->yard, e);
       if (e->id == -1)
-        row->btn =
+        w->rows[n].btn =
             d2_WinOpenPic(1, n * 0x35 + 2, ai_GravePics[w->size], w->list);
       else
-        row->btn =
+        w->rows[n].btn =
             d2_WinOpenPic(1, n * 0x35 + 2, ai_GravePicsAlt[w->size], w->list);
-      if (he_HasGraveWork(rec, e->size, row->index) != 0)
+      if (he_HasGraveWork(rec, e->size, w->rows[n].index) != 0)
         d2_WinOpenPic(0xf, n * 0x35 + 9, 0x7de, w->list);
-      d2_Objs_ptr[row->btn].interactive = 1;
-      d2_Objs_ptr[row->btn].style = 3;
+      d2_Objs_ptr[w->rows[n].btn].interactive = 1;
+      d2_Objs_ptr[w->rows[n].btn].style = 3;
       e = gv_FindEntry(0, rec, e, 0, w->size);
       n++;
-      row++;
     } while (e);
   }
   if (w->sel >= n)

@@ -5469,8 +5469,7 @@ int win;
 #ifdef DCP_TARGET_tl
 /* tl:0x4623d0, the TL's: no dirty rectangle; a framed window (flag 4) is snapped to whole frame pieces (the frame's
    corner pictures twice plus whole edge pieces, d2_Pics[frame + 4] across and [frame + 10] down), once after
-   the resize and again after the screen clamp. Draft: in the second snap the original loads the corner width into
-   edx (tl:0x4625f5), ours into eax (7 bytes); the order of the four loads tried (this one is closest) */
+   the resize and again after the screen clamp (the second snap reads the corner sizes first) */
 void d2_ResizeWindow(int w, int h, int win) {
   D2WIN *wn = &d2_WinsTbl[win];
   int delta, dw, i;
@@ -5527,10 +5526,10 @@ void d2_ResizeWindow(int w, int h, int win) {
       wn->w = d2_ScreenWidth - wn->x;
     if (wn->flags & 4) {
       p = &d2_Pics[wn->frame];
+      fw = p[0].w;
       fh = p[0].h;
       ew = p[4].w;
       eh = p[10].h;
-      fw = p[0].w;
       wn->w = (wn->w - fw * 2) / ew * ew + fw * 2;
       wn->h = (wn->h - fh * 2) / eh * eh + fh * 2;
     }

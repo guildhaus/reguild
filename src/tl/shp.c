@@ -659,7 +659,6 @@ D2SHP *d2_GrabShape(int x, int y, int w, int h, D2SURF *surf, int tile) {
   D2SURF desc;
   D2SURF *tmp, *t;
   int k, nx, ny, n, i, j, m;
-  D2COLKEY c;
 
   k = w < h ? w : h;
   if (tile != 0)
@@ -686,6 +685,8 @@ D2SHP *d2_GrabShape(int x, int y, int w, int h, D2SURF *surf, int tile) {
     d2_NumSurfs++;
     d2_BlitPart(i % nx * k + x, i / nx * k + y, k, k, surf, 0, 0, tmp);
     if (d2_TransparentColour.r != 0 || d2_TransparentColour.g != 0 || d2_TransparentColour.b != 0) {
+      D2COLKEY c;
+
       d2_LockSurface(tmp);
       for (j = 0; j < k; j++)
         for (m = 0; m < k; m++) {
