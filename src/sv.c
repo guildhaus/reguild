@@ -128,6 +128,9 @@ extern SVPLATE sv_NameLabelsData[0x20];
 #include "f3gm.h"
 #include "f3snd.h"
 #include "sblib.h"
+#ifdef DCP_TARGET_tl
+#include "d8_com.h" /* d8_Device (sv_RunFrame's SetViewport) */
+#endif
 #include "d2.h"
 #include "rt.h"
 #include "gfx.h"
@@ -7135,12 +7138,19 @@ void sv_SetScreenCenter(unsigned fl) {
    mask of the parts to run (param_2: 1 input, 4 resize, 0x10 objects, 0x20 speech, 0x40 world, 0x100 left click, 0x1000 names, 0x2000 main buttons, 0x4000 weather, 0x10000 paused, 0x100000 modal, ..); returns 1
    while the caller's screen is the top screen, 0 when it must end. The Esc key (mask 0x2000) opens the options menu with the music / sfx volumes lowered to a third
    and restores them after it. */
+#ifdef DCP_TARGET_tl
+extern void (*sv_FrameCb)();
+extern int d2_HintAllowed; /* tl:0x628090, gfx.c */
+#endif
 int sv_RunFrame(void (*cb)(), unsigned mask) {
   int r, i;
   AIBLD *c;
   G28REC *party;
   float master;
   unsigned u5;
+#ifdef DCP_TARGET_tl
+  unsigned names;
+#endif
   char name[0x104], tmp[0x104];
 
   sv_FrameMask = mask;
@@ -7160,12 +7170,22 @@ int sv_RunFrame(void (*cb)(), unsigned mask) {
       }
     }
   }
+#ifdef DCP_TARGET_tl /* tl:0x51ee30: an inactive window still runs the frame, without drawing */
+  if ((mask & 4) != 0)
+    d2_MouseUpdate();
+  if (main_Inactive != 0)
+    ai_FrameWait = 1;
+  if (sv_PopRequest == 0 && (mask & 0x100) != 0 && (mask & 0x100000) == 0)
+    sv_HandleRightClick(mask);
+  sv_FrameCb = cb;
+#else
   if (main_Inactive != 0)
     return 1;
   if ((mask & 4) != 0 && (d2_MouseUpdate(), main_Inactive != 0))
     ai_FrameWait = 1;
   if (sv_PopRequest == 0 && (mask & 0x100) != 0 && (mask & 0x100000) == 0)
     sv_HandleRightClick(mask);
+#endif
   if (cb != 0) {
     if (sv_Frames[sv_FrameDepth].cb == cb) {
       r = 1;
@@ -7243,6 +7263,17 @@ l64:
     sv_UpdateMemberList(c);
     ch_CurrentGroup = c->id;
   }
+#ifdef DCP_TARGET_tl /* tl:0x51f0ab: the characters before the wind */
+  if (sv_CharsOn != 0) {
+    ch_UpdatePositions();
+    ch_Update();
+    ch_SyncObjectOffsets();
+  }
+  if (ai_GameState != 0) {
+    ai_UpdateWind();
+    gv_UpdateEffects();
+  }
+#else
   if (ai_GameState != 0) {
     ai_UpdateWind();
     gv_UpdateEffects();
@@ -7252,6 +7283,7 @@ l64:
     ch_Update();
     ch_SyncObjectOffsets();
   }
+#endif
   if ((mask & 0x4000) != 0 && ai_Time_rec.hour != sv_WeatherHourState)
     sv_UpdateWeather();
   if (main_WeatherSound != 0)
@@ -7305,6 +7337,51 @@ l64:
 l2:
   if ((mask & 0x400) != 0)
     ai_HandleItemDrag();
+#ifdef DCP_TARGET_tl
+  /* tl:0x51f257: the frame is drawn as one Direct3D scene: the objects, the texts and the pointer go into the
+     quad queue, which is flushed before the viewport is set back and the frame ended */
+  if (ai_FrameWait == 0 && (mask & 0x80) != 0) {
+    names = mask & 0x1000;
+    if (names != 0 && dm_L.rhold == 0 && sv_CameraScrolled == 0 && d3t_CamMove == 0 && sv_BandActive == 0 &&
+        d2_CutsceneActive == 0 && he_ActiveSlot == 0 && ai_DragWindow == -1)
+      d2_HintAllowed = 1;
+    else
+      d2_HintAllowed = 0;
+    if (sv_PanelPic != -1 && (mask & 0x100) != 0 && sv_CityPanelOn != 0)
+      sv_UpdateCityPanel(2, mask);
+    d2_DrawObjects((mask & 0x40) == 0);
+    if (cm_FightStart != 0)
+      cm_DrawFightTime();
+    if (names != 0 && sv_FrameDepth == sv_FrameBase && he_ActiveSlot == 0) {
+      sv_DrawBubbles();
+      if (kb_Down[0x1d] != 0)
+        sv_DrawNamePlates();
+      else if (kb_Down[0x38] != 0)
+        sv_DrawItemNames();
+    }
+    if ((mask & 0x80000) != 0)
+      cm_DrawScrollArrows();
+    else if ((mask & 8) != 0 && (sv_PanelShown != 0 || ai_FallbackBuilding != 0))
+      sv_DrawBorderArrows();
+    if (names != 0 && dm_L.rhold == 0 && sv_CameraScrolled == 0 && d3t_CamMove == 0 && sv_BandActive == 0 &&
+        d2_CutsceneActive == 0 && he_ActiveSlot == 0)
+      sv_DrawHint();
+    sv_DrawStatusText();
+    sv_DrawPanelPointer();
+    d2_FlushQuads(0, 0, 0);
+    d8_Device->lpVtbl->SetViewport(d8_Device, (void *)&d3d_Viewport);
+    d2_EndFrame();
+  } else if (sv_QuickJump.panelFlag != 0)
+    d2_FinishFades();
+  di_PollMouse();
+  if (di_Absolute != 0) {
+    d2_iMouseX = dm_P_rec.x;
+    gfx_MouseY_val = dm_P_rec.y;
+  }
+  sv_SetScreenCenter(mask);
+  if (ai_FrameWait == 0 && (mask & 0x80) != 0)
+    dd_Flip();
+#else
   if (ai_FrameWait == 0 && (mask & 0x80) != 0 &&
       d2_LockSurface(d2_ScreenSurf) != 0) {
     if (sv_PanelPic != -1 && (mask & 0x100) != 0 && sv_CityPanelOn != 0)
@@ -7347,6 +7424,7 @@ l2:
     }
     dd_Flip();
   }
+#endif
   if (dii_Last == 1 && (mask & 0x2000) != 0) {
     master = (float)ai_SoundOptions.masterVolume * (1.0f / 127.0f);
     msx_SetVolume(
@@ -7405,10 +7483,17 @@ l2:
         ai_InventoryPanel();
       else if (d2_PointerObj == sv_ButtonPlayerStats)
         ai_PlayerStatsPanel();
+#ifdef DCP_TARGET_tl /* tl:0x51f6b7 */
+      else if (d2_PointerObj == sv_ButtonMessages)
+        ai_MessageFilterScreen();
+      else if (d2_PointerObj == sv_ButtonCityStats)
+        ai_CityStatsPanel();
+#else
       else if (d2_PointerObj == sv_ButtonCityStats)
         ai_CityStatsPanel();
       else if (d2_PointerObj == sv_ButtonMessages)
         ai_MessageFilterScreen();
+#endif
       else if (d2_PointerObj == sv_ButtonFamilyTree)
         ai_FamilyTreeWindow(ai_Chars[ai_PlayerId].netId, 0x11, 0, 0x657c7);
     }
@@ -7726,8 +7811,14 @@ unsigned char sv_OtherSelected =
     0; /* 0x6f2338, nonzero: a selection of another kind is held (reasoned: like sv_SelectedModel it keeps sv_UpdatePanel from the default panel, and it blocks the object pick 0x52adb0) */
 int sv_ResearchClass = 0; /* 0x6f233c */
 char sv_LampSwitches = 0; /* 0x6f2340 */
+#ifdef DCP_TARGET_tl
+int sv_UnreadBss6[2] = {0}; /* tl:0x71d81c */
+void (*sv_FrameCb)() = 0;    /* tl:0x71d824, the callback of the frame running (sv_RunFrame stores it, tl:0x51ee6c;
+                                no reader survives) */
+#else
 int sv_UnreadBss6[3] = {
-    0}; /* 0x6f2344, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+    0}; /* 0x6f2344, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses (the TL keeps sv_FrameCb in its last dword) */
+#endif
 char sv_MessageBoxOpen = 0;      /* 0x6f2350 */
 char sv_MessageBoxGreenOpen = 0; /* 0x6f2351 */
 char sv_MessageBoxYesNoOpen = 0; /* 0x6f2352 (the yes / no box) */

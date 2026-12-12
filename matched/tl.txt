@@ -1111,6 +1111,7 @@
 0x0045d280 d2_SubRefcount
 0x0045d550 d2_CreatePicObj
 0x0045d790 d2_HidePicture
+0x0045e420 d2_DrawAll
 0x0045eba0 d2_TextWidth
 0x0045f380 d2_SetTextColour
 0x0045f990 d2_ScrollWindow
@@ -1153,6 +1154,7 @@
 0x00466160 d2_ReleaseFade
 0x004662d0 d2_DrawFades
 0x00466300 d2_FreeFades
+0x00466330 d2_FinishFades
 0x00466370 d2_LostScreenSurface
 0x004663a0 d2_ResetScreenSurface
 0x004663c0 d2_ClearInput
@@ -1213,6 +1215,7 @@
 0x0046bca0 d2_DrawShapeMode3
 0x0046bcf0 d2_DrawShapeMode5
 0x0046bd40 d2_DrawAnim
+0x0046bdc0 d2_EndFrame
 0x0046bdd0 d3if_LoadSprite
 0x0046be20 d3if_FreeSprite
 0x0046be40 d2_ResetShapes
@@ -1565,7 +1568,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -2197,6 +2199,7 @@
 0x004bd300 cm_ClearDamagePops
 0x004bd340 cm_CloseFightView
 0x004bd360 cm_UpdateSceneChars
+0x004bd6d0 cm_DrawScrollArrows
 0x004bd9c0 cm_UpdatePointer
 0x004bdd10 cm_UpdatePortraits
 0x004bdf60 cm_BuildPortraits
@@ -3065,6 +3068,7 @@
 0x0050f330 sv_CheckStock
 0x0050f3e0 sv_MessageBox
 0x0050f690 sv_MessageBoxGreen
+0x0050f920 sv_MessageBoxYesNo
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
 0x005102b0 sv_PanelImage
@@ -3132,6 +3136,7 @@
 0x0051a580 sv_ReleaseBubble
 0x0051a5c0 sv_ShowBubble
 0x0051a6a0 sv_SpeakPicked
+0x0051b4c0 sv_DrawBorderArrows
 0x0051b7e0 sv_CameraFollow
 0x0051b980 sv_HandleRightClick
 0x0051c170 sv_ClearNamePlates
@@ -3166,6 +3171,7 @@
 0x0051ea40 sv_WeatherFrame
 0x0051ebc0 sv_AdvanceGame
 0x0051ecd0 sv_SetScreenCenter
+0x0051ed60 sv_RunFrame
 0x0051f960 sv_UpdateClock
 0x0051fa10 main_DestroyWindow
 0x0051fa30 main_ShutdownScreen
@@ -6260,6 +6266,7 @@
 0x00627bd8 d2_PointerMoved
 0x00628080 d2_PointerSprite
 0x00628088 d2_HitUnderPointer
+0x00628090 d2_HintAllowed
 0x0062809c d2_LimitsChanged
 0x006280d0 d2_TexPow2
 0x006280d1 d2_TexSquare
@@ -6450,6 +6457,9 @@
 0x0065244c ai_TutorialChapterOn
 0x00652460 ai_TutorialChapterInit
 0x006537f8 ai_GraveChatterAt
+0x00653b8c ai_DragWindow
+0x00653b90 ai_DragObj
+0x00653b94 ai_DragViewWin
 0x00653d34 lobby_Buttons
 0x00653d3c lobby_LeaveButton
 0x00653d40 lobby_Form
@@ -6987,6 +6997,8 @@
 0x0071d810 sv_OtherSelected
 0x0071d814 sv_ResearchClass
 0x0071d818 sv_LampSwitches
+0x0071d81c sv_UnreadBss6
+0x0071d824 sv_FrameCb
 0x0071d830 sv_ScreenDirty
 0x0071d844 sv_DayPhase
 0x0071d848 sv_ThunderFog

@@ -382,7 +382,11 @@ void d2_ShowPicture(int pic); /* 0x46cfd0 */
 void d2_DrawPic(int x, int y, int pic,
                 D2SURF *surf);         /* 0x46d040, draws a picture */
 void d2_DrawObjCaption(D2OBJ *o);      /* 0x46d220, draws a caption */
+#ifdef DCP_TARGET_tl
+void d2_DrawObjects(int); /* tl:0x45d900 (sv_RunFrame passes 0 for its world frames) */
+#else
 void d2_DrawObjects(void);             /* 0x46d3d0, draws all objects */
+#endif
 void d2_DrawAll(void);                 /* 0x46e150 */
 int d2_FindWindowAt(short x, short y); /* 0x46e190 */
 int d2_HitTestViews(int x, int y);     /* 0x46e260 */

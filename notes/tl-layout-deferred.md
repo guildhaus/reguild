@@ -120,7 +120,6 @@ d3_Render calls the stubs, the exe's callers in our sources are no longer reache
 | d2_DrawQuadNow | 0x46b780 | d2_LayoutButtons' TL form (tl:0x461659, in the unplaced code tl:0x45fc20..0x461670) |
 | d2_DrawTexNow / d2_SetQuadAlpha | 0x46b990 / 0x46a9e0 | d2_DrawFade, d2_DrawTextBox, d2_LayoutButtons, the TL's d2_DrawObjects (tl:0x45d894); d2_SetQuadAlpha is called only by these two |
 | d2_DrawShapeScaledLit | 0x46bc50 | the TL's d2_DrawObjects (tl:0x45dc3e, in tl:0x45d7c0..0x45e420), d2_CountPointerItems |
-| d2_EndFrame | 0x46bdc0 | sv_RunFrame's TL form (tl:0x51f3c9) |
 
 With the TL's device reset (d3_ResetDevice tl:0x434120, main_WindowProc's TL form, d3_tools' weather vertex
 buffers, d2's screen surface pair, shp's vertex buffer group, d2_Open / d2_Exit's TL calls) par_FreeBuffers,
@@ -133,3 +132,6 @@ With the TL's d3_fl d3fl_UpdateWater is placed (byte); its row is removed.
 With the TL's ai_CreateCityPoint in main.c (tl:0x5252c0; lc.c's copy no longer in the TL link) d3t_InflateObjectTree,
 main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene and d3_Shutdown fell again (ICF, their rows);
 _tr_init and the two D3DX jpeg members are byte again.
+With the TL's shape module (src/tl/shp.c) d3t_InflateObjectTree, d3_Shutdown, d3_DeflateScene and d3_InflateScene are
+byte again (ICF, their rows stay). With sv_RunFrame's TL form (byte; d2_EndFrame placed, its row removed; the TL's
+d2_FlushDirty is empty) ai_DecideLeisureAction fell again (ICF, its row).

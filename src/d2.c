@@ -559,6 +559,11 @@ int d2_AddToWin(int obj, int win) {
 }
 /* 0x468e30, draws the saved background back for all dirty rectangles of the current page */
 
+#ifdef DCP_TARGET_tl
+/* the TL's is empty: sv_RunFrame calls the empty functions' ICF survivor here (tl:0x51efea, the image's
+   d3t_InflateObjectTree) */
+void d2_FlushDirty(void) {}
+#else
 void d2_FlushDirty(void) {
   int n = d2_DirtyCount[dd_Page];
   int i;
@@ -576,6 +581,7 @@ void d2_FlushDirty(void) {
   }
   d2_DirtyCount[dd_Page] = 0;
 }
+#endif
 /* 0x468eb0, adds a rectangle (clipped, x made even) to the dirty list of the current page */
 
 void d2_AddDirty(int x, int y, int w, int h) {
@@ -2190,7 +2196,13 @@ void d2_DrawObjCaption(D2OBJ *o) {
 }
 /* 0x46d3d0, draws all objects in drawing order, each clipped to its windows */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x45d900: the TL's takes a flag (1 from d2_DrawAll and sv_SceneLoadProgress, (mask & 0x40) == 0 from
+   sv_RunFrame); its body is not written, the exe's stands in */
+void d2_DrawObjects(int full) {
+#else
 void d2_DrawObjects(void) {
+#endif
   D2OBJ *o, *p;
   D2WIN *win;
   D2BANK *pic;
@@ -2506,12 +2518,17 @@ void d2_DrawObjects(void) {
 /* 0x46e150, draws all objects and shows the frame */
 
 void d2_DrawAll(void) {
+#ifdef DCP_TARGET_tl /* tl:0x45e420 */
+  d2_DrawObjects(1);
+  dd_Flip();
+#else
   d2_FlushDirty();
   if (d2_LockSurface(d2_ScreenSurf)) {
     d2_DrawObjects();
     d2_UnlockSurface(d2_ScreenSurf);
     dd_Flip();
   }
+#endif
 }
 /* 0x46e190, window (type 0x40 object) under the point, -1 if there is none */
 

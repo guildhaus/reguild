@@ -984,6 +984,10 @@ int d2_HitUnderPointer = -1;  /* 0x5febd4 */
 int d2_UnreadData =
     -1; /* 0x5febd8, no surviving instruction or image dword reads it (holes.py --section data): data of
 functions /OPT:REF removed; the original's value */
+#ifdef DCP_TARGET_tl
+int d2_HintAllowed = 1; /* tl:0x628090: 1 while the hint may show (sv_RunFrame tl:0x51f2aa, the only writer; no
+                           reader survives) */
+#endif
 int d2_HoverX = -1;        /* 0x5febdc */
 int d2_HoverY = -1;        /* 0x5febe0 */
 int d2_LimitsChanged = -1; /* 0x5febe4 */

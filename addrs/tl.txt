@@ -1188,6 +1188,7 @@
 0x0045d560 d2_MoveObj
 0x0045d750 d2_ShowPicture
 0x0045d790 d2_HidePicture
+0x0045d900 d2_DrawObjects
 0x0045e420 d2_DrawAll
 0x0045e930 d2_RemoveObj
 0x0045eb70 d2_ClearScreen
@@ -1252,6 +1253,7 @@
 0x004661a0 d2_DrawFade
 0x004662d0 d2_DrawFades
 0x00466300 d2_FreeFades
+0x00466330 d2_FinishFades
 0x00466370 d2_LostScreenSurface
 0x004663a0 d2_ResetScreenSurface
 0x004663c0 d2_ClearInput
@@ -1265,6 +1267,7 @@
 0x00466c50 d2_DragInputValue
 0x00466ce0 d2_EndInputEdit
 0x004679f0 d2_FocusInput
+0x00467b80 d2_MouseUpdate
 0x00467f20 d2_CopyCaption
 0x00467f40 d2_AddHitRect
 0x00467f90 d2_RemoveHitRect
@@ -2322,6 +2325,7 @@
 0x004bd300 cm_ClearDamagePops
 0x004bd340 cm_CloseFightView
 0x004bd360 cm_UpdateSceneChars
+0x004bd6d0 cm_DrawScrollArrows
 0x004bd9c0 cm_UpdatePointer
 0x004bdd10 cm_UpdatePortraits
 0x004bdf60 cm_BuildPortraits
@@ -3195,6 +3199,7 @@
 0x0050f330 sv_CheckStock
 0x0050f3e0 sv_MessageBox
 0x0050f690 sv_MessageBoxGreen
+0x0050f920 sv_MessageBoxYesNo
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
 0x0050fe20 sv_DrawPanelPointer
@@ -3268,10 +3273,14 @@
 0x0051a580 sv_ReleaseBubble
 0x0051a5c0 sv_ShowBubble
 0x0051a6a0 sv_SpeakPicked
+0x0051afd0 sv_DrawBubbles
 0x0051b280 sv_DrawNamePlates
 0x0051b320 sv_DrawItemNames
+0x0051b4c0 sv_DrawBorderArrows
 0x0051b7e0 sv_CameraFollow
 0x0051b980 sv_HandleRightClick
+0x0051c090 sv_DrawHint
+0x0051c0e0 sv_DrawStatusText
 0x0051c170 sv_ClearNamePlates
 0x0051c190 sv_ReleaseNamePlates
 0x0051c1c0 sv_RegisterNamePlate
@@ -3286,6 +3295,9 @@
 0x0051cb00 sv_DrawBalanceBar
 0x0051ce10 sv_StartBand
 0x0051ce90 sv_EndBand
+0x0051cea0 sv_UpdateBand
+0x0051d190 sv_UpdateBandLed
+0x0051d480 sv_DrawRubberBand
 0x0051d510 sv_BookKeys
 0x0051d530 sv_OpenBook
 0x0051d820 sv_CloseBook
@@ -6480,6 +6492,7 @@
 0x00627bd8 d2_PointerMoved
 0x00628080 d2_PointerSprite
 0x00628088 d2_HitUnderPointer
+0x00628090 d2_HintAllowed
 0x0062809c d2_LimitsChanged
 0x006280d0 d2_TexPow2
 0x006280d1 d2_TexSquare
@@ -6670,6 +6683,9 @@
 0x0065244c ai_TutorialChapterOn
 0x00652460 ai_TutorialChapterInit
 0x006537f8 ai_GraveChatterAt
+0x00653b8c ai_DragWindow
+0x00653b90 ai_DragObj
+0x00653b94 ai_DragViewWin
 0x00653d34 lobby_Buttons
 0x00653d3c lobby_LeaveButton
 0x00653d40 lobby_Form
@@ -7210,6 +7226,8 @@
 0x0071d810 sv_OtherSelected
 0x0071d814 sv_ResearchClass
 0x0071d818 sv_LampSwitches
+0x0071d81c sv_UnreadBss6
+0x0071d824 sv_FrameCb
 0x0071d830 sv_ScreenDirty
 0x0071d844 sv_DayPhase
 0x0071d848 sv_ThunderFog
