@@ -3455,7 +3455,7 @@ int cm_FightStartDialog(G28REC *a) {
         cm_FightSettled = 1;
         res = 0;
       }
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         res = 1;
         sv_PopRequest = 1;
       } else if (d2_ClickId == 1) {
@@ -3700,7 +3700,7 @@ void cm_FightEndDialog(G28REC *a) {
     io_PrintText(TXT_K_D1_ANGREIFER_NIEDERLAGE, cm_FightAttacker->id,
                  cm_FightDefender->id);
   while (sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   }
   d2_SetForm(win, 1);
@@ -3733,7 +3733,7 @@ void cm_FightEndDialog(G28REC *a) {
                role + TXT_K_ALLGEMEIN_ORGAS);
   cm_FightPortraits(a->fight.defenders, 0, 0x12c);
   while (sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   }
   d2_SetForm(win, 1);
@@ -3979,7 +3979,7 @@ void cm_FightEndDialog(G28REC *a) {
     }
   }
   while (wait && sv_RunFrame(cm_FightEndDialog, 0x7d6c6)) {
-    if (dm_L.rup != 0 || d2_ClickId == 0)
+    if (dm_L.rup != 0 || d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   }
   di_ClearEvents(0x10);

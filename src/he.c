@@ -2473,9 +2473,11 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
                          0);
 }
 /* 0x541a50, the run handler of the event types 0x29 / 0x2f / 0x25: sets the event's end clock (AIJOB.end) to
-   ai_Time_rec, so it is due at once */
-
+   ai_Time_rec, so it is due at once. The TL defines it in he_person (tl:0x5318e0, before he_RunMasterExam; the TL's
+   he_CharIllness tl:0x52fdf0 ends at he_AllocStammtisch tl:0x530070) */
+#ifndef DCP_TARGET_tl
 void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
+#endif
 
 /* dcp unit split: the declarations that moved to he_person (copies: drop what he does not use) */
 void ai_ShowTributeDelayedNews(struct AICHAR *param_1);

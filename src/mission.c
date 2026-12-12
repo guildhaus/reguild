@@ -252,7 +252,7 @@ int ai_MissionOfferDialog(int type, int id) {
   while (sv_RunFrame(ai_MissionOfferDialog, id)) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       r = 1;
       sv_PopRequest = 1;
     }
@@ -349,7 +349,7 @@ int ai_ChooseMission(void) {
       r = 0xff;
       sv_PopRequest = 1;
     }
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == o0) {
         ai_MissionMode = -1;
         r = 0;
@@ -422,7 +422,7 @@ int ai_ChooseMissionFrom(int n) {
   d2_RadioSelect(g, sel);
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (d2_PointerObj == o6) {
         ai_MissionMode = -1;
         r = 0xff;
@@ -987,7 +987,7 @@ void ai_MissionInfoDialog(int type, int id) {
   while (sv_RunFrame(ai_MissionInfoDialog, id)) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0)
+    if (d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   }
   if (view != -1)
@@ -1084,7 +1084,7 @@ void ai_MissionEndDialog(int id) {
   while (sv_RunFrame(ai_MissionEndDialog, id)) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
-    else if (d2_ClickId == 0)
+    else if (d2_ClickId == D2CLICK_TEXT)
       sv_PopRequest = 1;
   }
   d2_CloseView(view);

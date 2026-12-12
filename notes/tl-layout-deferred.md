@@ -89,6 +89,9 @@ fell again (ICF, its row); gm_LoadTables is byte. Removing the exe's d3_Transfor
 src/tl/d3_engine.c (not in the image, now unreferenced) moves the empty group's survivor again (d3t_InflateObjectTree,
 main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, d3_Shutdown fall): they stay in the copy for now
 (/OPT:REF drops them).
+With he_RunDueNow and he_StartExam at their TL places in he_person (tl:0x5318e0 / 0x5320e0) d3t_InflateObjectTree,
+main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene and d3_Shutdown are byte again (ICF, their rows
+stay); he_ReleaseEvents and the two D3DX jpeg members fell again (their rows).
 
 ## Callers not reconstructed yet
 

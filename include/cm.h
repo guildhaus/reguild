@@ -730,6 +730,15 @@ void d2_ScaleObject(int obj, int a);        /* 0x475e80 */
 void d2_AddPointerItem(int id, int amount); /* 0x476b90 */
 void d2_ClearPointerItems(void);            /* 0x476c70 */
 extern int d2_ClickId;                    /* 0xf8a668 */
+/* d2.h's D2CLICK_TEXT (the text link click id) for the units that see d2_ClickId only here (a macro, no
+   declaration) */
+#ifndef D2CLICK_TEXT
+#ifdef DCP_TARGET_tl
+#define D2CLICK_TEXT 2
+#else
+#define D2CLICK_TEXT 0
+#endif
+#endif
 extern CMPORTRAIT cm_arPortraits[6];          /* 0x930400 */
 extern D2OBJ *d2_Objs_ptr; /* 0xf8f080, 0x2ec bytes each (d2.c) */
 

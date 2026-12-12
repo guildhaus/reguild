@@ -782,6 +782,11 @@ void he_RunQuarrel(AIJOB *e) {
     e->exSlot = cm_SendExSetHE(-1, e);
   }
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x5318e0, he.c's he_RunDueNow (exe 0x541a50) at this place in the TL: the init handler of the master exam event
+   0x2f (and of 0x29 / 0x25) */
+void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
+#endif
 /* 0x5432f0, a Ghidra miss (disassembled): the run handler of the master exam event ("Meisterpruefung") of the three
    characters who[0] (the master), who[1] (the one told) and who[2] (the candidate); gone ones end it, and a candidate
    who is no player skips to stage 2. Stage 0 opens the window "Berufe\Messagebox_Meisterpruefung" (news 0x5ec) with
@@ -828,7 +833,7 @@ void he_RunMasterExam(AIJOB *e) {
     }
     if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       txt_Format(buf, TXT_MN_ANSCHWAERZEN_EVENT_ANTWORT, r->id, p->id);
       he_ShowNews(q->netId, q->netId, buf, 0, 0x5fa, 0);
       cm_SendRelations(p->netId, r->netId, -20, 1);
@@ -974,6 +979,15 @@ void he_RunFeast(AIJOB *e) {
   }
 }
 
+#ifdef DCP_TARGET_tl
+/* tl:0x5320e0, he_StartExam (exe 0x552040) at this place in the TL */
+void he_StartExam(AIJOB *e) {
+
+  e->end = ai_Time_rec;
+  gm_AddTime(&e->end, 2, 0, 0);
+  e->stage = 0;
+}
+#endif
 /* 0x543ac0, a Ghidra miss (disassembled): the run handler of the master exam at a feast (kind 0x36). The examiner is
    the owner of the building e->from, the guests read from its feast table object (gm_Query kind 0x17), or (examAt 1)
    the host of the feast event examFeast (kind 0x37) with that event's guests; the candidate is the event's character,
@@ -1072,7 +1086,7 @@ void he_RunFeastExam(AIJOB *e) {
     none = -1;
     if (d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       if (e->examAt == 0) {
         for (i = 0; i < 4; i++)
           if (table->festGuests[i] == cand->netId)
@@ -2378,7 +2392,7 @@ void he_RunDuelChallenge(AIJOB *e) {
       return;
     if (d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0)
+    if (d2_ClickId == D2CLICK_TEXT)
       he_DuelAccepted(duel, p, q);
     else if (d2_ClickId == 1)
       he_DuelDeclined(duel, p, q);
@@ -2813,7 +2827,7 @@ void he_RunMasterExamFee(AIJOB *e) {
       return;
     }
     if (gfx_ClickedForm == e->slot->win && d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         cm_SendMoveGoods(ai_PlayerChar->netId, ai_Chars[e->chr].netId,
                          ai_OwnPlayer, (int)(gm_GetWorth(e->chr) * 0.03f));
         gm_ChangeRelationToJobs(e->chr, 8);
@@ -2883,7 +2897,7 @@ void he_RunMasterExamPay(AIJOB *e) {
       return;
     }
     if (gfx_ClickedForm == e->slot->win && d2_ClickId != -1) {
-      if (d2_ClickId == 0) {
+      if (d2_ClickId == D2CLICK_TEXT) {
         memset(&m, 0, sizeof(m));
         fee = e->examPayFee;
         cm_SendMoveGoodsUnchecked(ai_PlayerChar->netId, ai_Chars[e->chr].netId,
@@ -4029,7 +4043,7 @@ void he_RunProtectionAsk(AIJOB *e) {
       now.hour = 6;
       now.min = 0;
     }
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       e->stage = 3;
       q->protectionAnswer = 1;
       p->end = now;
@@ -4886,7 +4900,7 @@ void he_RunTitleCeremony(AIJOB *e) {
     }
     if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;
@@ -5111,7 +5125,7 @@ void he_RunSkillUp(AIJOB *e) {
     if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0 &&
         d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;
@@ -7073,14 +7087,16 @@ void he_RunSixGroupEvent(AIJOB *ev) {
   gm_AddTime(&ev->end, 1, 0, 0);
 }
 /* 0x552040, the stage-0 start handler of the exam events 0x7e (the master exam question, its run handler
-   he_RunExamQuestion) and 0x36 (the feast exam, he_RunFeastExam): the due clock is now + 2 hours and the stage 0 */
-
+   he_RunExamQuestion) and 0x36 (the feast exam, he_RunFeastExam): the due clock is now + 2 hours and the stage 0.
+   The TL defines it before he_RunFeastExam (tl:0x5320e0) */
+#ifndef DCP_TARGET_tl
 void he_StartExam(AIJOB *e) {
 
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 2, 0, 0);
   e->stage = 0;
 }
+#endif
 /* 0x552090, the run handler of the master exam question 0x7e (its alloc handler he_StartExam): the stages -1 / -2
    free it (and its slot); stage 0 opens the slot "Berufe\Messagebox_Meisterpruefung" (none: the event is freed),
    centres it and prints the question 0x10b9 (the own player's name, the character), then waits in stage 1: past
@@ -7121,7 +7137,7 @@ void he_RunExamQuestion(AIJOB *e) {
     }
     if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       he_FindEvent(2, 2, e->chr, 1, e->examBoxExamId)->examOfferAccepted = 1;
       he_ReleaseSlot(e);
       he_FreeEvent(e);
@@ -7584,7 +7600,7 @@ void he_RunOfficeAward(AIJOB *e) {
     }
     if (gfx_ClickedForm != e->slot->win && he_SlotConfirmed == 0)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       he_ReleaseSlot(e);
       he_FreeEvent(e);
       return;

@@ -300,6 +300,7 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
+0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -677,6 +678,7 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
+0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -695,6 +697,8 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
+0x00433780 d3_DeflateScene
+0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
@@ -1631,7 +1635,9 @@
 0x004a2070 ai_NewRandomMission
 0x004a20a0 ai_RandomMissionType
 0x004a2100 ai_NewMission
+0x004a21b0 ai_MissionOfferDialog
 0x004a22d0 ai_ChooseMissionType
+0x004a26e0 ai_ChooseMissionFrom
 0x004a2940 ai_CountMissionEvent
 0x004a29b0 ai_CondMissionMoney3
 0x004a29f0 ai_CondTitlesLeft
@@ -1661,7 +1667,9 @@
 0x004a3650 ai_CharBuildingShare
 0x004a36d0 ai_PlayerShare
 0x004a3770 ai_ShowMissions
+0x004a37c0 ai_MissionInfoDialog
 0x004a38c0 ai_MissionSuccessDialog
+0x004a3d10 ai_MissionEndDialog
 0x004a3db0 ai_QuitGame
 0x004a3dd0 ai_MissionCompleteDialog
 0x004a4080 ai_MissionNextDialog
@@ -2171,6 +2179,8 @@
 0x004c23a0 cm_FightRole
 0x004c23e0 cm_LootList
 0x004c2690 cm_FightPortraits
+0x004c2890 cm_FightStartDialog
+0x004c30c0 cm_FightEndDialog
 0x004c4400 cm_CheckFight
 0x004c4730 cm_RunFight
 0x004c4c80 cm_FightResult
@@ -2196,6 +2206,7 @@
 0x004c91b0 cm_SessionAskAI
 0x004c92a0 cm_CheckTrial
 0x004c9a20 cm_RunTrial
+0x004cbc80 cm_TrialAskPlayer
 0x004cc670 cm_TrialAskAI
 0x004cc7e0 cm_SinkDownAction
 0x004cc860 cm_DuelSinkDown
@@ -2206,6 +2217,7 @@
 0x004ccf10 cm_DuelOutcome
 0x004cd040 cm_RunDuel
 0x004cdd50 cm_DuelAftermath
+0x004cdfe0 cm_DuelRoundDialog
 0x004ce100 cm_DuelChooseRound
 0x004ce2b0 cm_DuelAskAI
 0x004ce320 cm_DuelAskPlayer
@@ -2222,6 +2234,7 @@
 0x004cfa30 cm_RunBankruptcy
 0x004cfcd0 cm_CheckAuction
 0x004cfdb0 cm_RunAuction
+0x004d07f0 cm_AuctionAskPlayer
 0x004d0a00 cm_AuctionAskAI
 0x004d0b90 cm_RunSale
 0x004d0e40 cm_SetViewEnabled
@@ -2279,6 +2292,7 @@
 0x004d34d0 cm_Random
 0x004d3540 cm_RandomFloat
 0x004d35c0 cm_DialogTimer
+0x004d3650 cm_MessageBox
 0x004d3900 cm_RegisterSceneKind
 0x004d3ab0 ai_DumpPersonHead
 0x004d3b50 ai_DumpPersonStats
@@ -2712,6 +2726,7 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
+0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -3072,6 +3087,7 @@
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
 0x0051fef0 main_GetScreenSaver
+0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x0051ffc0 main_PickMode
 0x00520500 main_OpenEngine
@@ -3122,7 +3138,6 @@
 0x0052b320 WinMain
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052be30 he_ReleaseSlot
@@ -3187,8 +3202,12 @@
 0x00531150 he_RunWeddingOffer
 0x00531610 he_AllocQuarrel
 0x00531770 he_RunQuarrel
+0x005318e0 he_RunDueNow
+0x00531910 he_RunMasterExam
 0x00531cc0 he_AllocFeast
 0x00531de0 he_RunFeast
+0x005320e0 he_StartExam
+0x00532130 he_RunFeastExam
 0x005326e0 he_AllocTribute
 0x005329a0 he_RunTribute
 0x00532bc0 he_DrawPairPicks
@@ -3205,6 +3224,7 @@
 0x005357e0 he_AllocDuelChallenge
 0x00535850 he_DuelAccepted
 0x00535940 he_DuelDeclined
+0x00535aa0 he_RunDuelChallenge
 0x00535db0 he_AllocInsult
 0x00536200 he_RunInsult
 0x00536540 he_AllocGeselle
@@ -3216,7 +3236,9 @@
 0x005369a0 he_RunComment
 0x005369c0 he_AllocCharPayouts
 0x00536a10 he_RunCharPayouts
+0x00536bd0 he_RunMasterExamFee
 0x00536d70 he_AllocMasterExamPay
+0x00536db0 he_RunMasterExamPay
 0x00537010 he_RunPayment
 0x005371d0 he_RunStoreSale
 0x00537440 he_RunBuildingDecay
@@ -3238,6 +3260,7 @@
 0x00538d50 he_StartGang
 0x00538e10 he_RunGang
 0x00539480 he_AllocProtectionAsk
+0x005394c0 he_RunProtectionAsk
 0x005397d0 he_StartProtection
 0x00539840 he_RunProtection
 0x0053a010 he_StartAudit
@@ -3250,10 +3273,12 @@
 0x0053aed0 he_StartAuctionEvent
 0x0053af40 he_RunAuctionEvent
 0x0053b280 he_StartTitleCeremony
+0x0053b2b0 he_RunTitleCeremony
 0x0053b7f0 he_StartInnSim
 0x0053b840 he_FindGuestInn
 0x0053b8c0 he_RunInnSim
 0x0053bdf0 he_StartSkillUp
+0x0053be30 he_RunSkillUp
 0x0053c080 he_StartBard
 0x0053c0e0 he_RunBard
 0x0053c4c0 he_StartPopulation
@@ -3286,6 +3311,7 @@
 0x005401f0 he_RunWalk
 0x00540380 he_InitSixGroupEvent
 0x005403f0 he_RunSixGroupEvent
+0x005406c0 he_RunExamQuestion
 0x00540830 he_StartExamOffer
 0x005408a0 he_RunExamOffer
 0x00540b10 he_StartDue
@@ -3298,6 +3324,8 @@
 0x005411c0 he_AllocTutorialIntro
 0x005411f0 he_RunTutorialIntro
 0x00541260 he_StartOfficeAward
+0x005412d0 he_RunOfficeAward
+0x00541690 he_RegisterEventTypes22
 0x00541ee0 he_EndPersonEvents
 0x00542110 he_DetectAttack
 0x005422f0 he_NoProtectionEvent
@@ -3320,6 +3348,7 @@
 0x00545400 he_AllocCartRepair
 0x00545510 he_RunCartRepair
 0x005457a0 he_AllocMessageBox
+0x005457d0 he_RunMessageBox
 0x00545ee0 he_RunSlotOrder
 0x00546170 he_AllocSlotOrderStore
 0x005461b0 he_RunStoreExtension
@@ -3348,10 +3377,13 @@
 0x0054a360 he_AllocDemolish
 0x0054a3c0 he_RunDemolish
 0x0054a590 he_AllocBuyBuilding
+0x0054a610 he_RunBuyBuilding
 0x0054ab80 he_AllocKredit
 0x0054ad40 he_RunKredit
 0x0054b140 he_RunEvent24
+0x0054b250 he_RunMasterExamNotice
 0x0054b440 he_AllocMasterExamPass
+0x0054b4a0 he_RunMasterExamPassed
 0x0054b950 he_AllocEvent27
 0x0054b9d0 he_RunEvent27
 0x0054bad0 he_AllocHarvest
@@ -3364,6 +3396,7 @@
 0x0054c9e0 he_RunWorkerTheft
 0x0054cbd0 he_AllocEvent38
 0x0054cc10 he_RunEvent38
+0x0054cd40 he_RunEvent39
 0x0054cfe0 he_AllocRoutine
 0x0054d070 he_FigureContact
 0x0054d1b0 he_FindFigurePlace
@@ -3376,6 +3409,7 @@
 0x0054f740 he_AllocRansom
 0x0054f7a0 he_RunRansom
 0x0054fa80 he_AllocEvent39_3e
+0x0054fad0 he_RunRansomDemand
 0x0054ffb0 he_AllocBurglary
 0x00550030 he_RunBurglary
 0x00550ef0 he_RunBuildingSpying
@@ -3422,6 +3456,7 @@
 0x00558780 he_RunSearchEvent
 0x00558970 he_AllocSearch9
 0x005589e0 he_RunSearch9
+0x00558d20 he_RunNewOccurrenceMsg
 0x00558dc0 he_AllocTrade
 0x00558f70 he_RunTrade
 0x00559990 he_AllocResearch
@@ -4933,8 +4968,6 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
-0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
-0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z

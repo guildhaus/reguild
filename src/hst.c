@@ -2792,7 +2792,7 @@ void hst_LastYearDialog(void) {
   d2_ClickId = -1;
   do {
     sv_ScrollFormAnimate();
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       AI_ZERO(text, 0x1fb8);
       AI_ZERO(name, 0x100);
       if (hst_NextEvent(name, text) != 1) {
@@ -2874,7 +2874,7 @@ void hst_LastYearCmdDialog(int cmd) {
   d2_ClickId = -1;
   do {
     sv_ScrollFormAnimate();
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       AI_ZERO(text, 0x1fb8);
       AI_ZERO(name, 0x100);
       if (hst_NextEventCmd(name, text, cmd) != 1) {

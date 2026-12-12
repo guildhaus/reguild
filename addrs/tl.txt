@@ -3377,10 +3377,12 @@
 0x00531150 he_RunWeddingOffer
 0x00531610 he_AllocQuarrel
 0x00531770 he_RunQuarrel
-0x005318e0 he_RunMasterExam
+0x005318e0 he_RunDueNow
+0x00531910 he_RunMasterExam
 0x00531cc0 he_AllocFeast
 0x00531de0 he_RunFeast
-0x005320e0 he_RunFeastExam
+0x005320e0 he_StartExam
+0x00532130 he_RunFeastExam
 0x005326e0 he_AllocTribute
 0x005329a0 he_RunTribute
 0x00532bc0 he_DrawPairPicks
@@ -3484,6 +3486,7 @@
 0x005401f0 he_RunWalk
 0x00540380 he_InitSixGroupEvent
 0x005403f0 he_RunSixGroupEvent
+0x005406c0 he_RunExamQuestion
 0x00540830 he_StartExamOffer
 0x005408a0 he_RunExamOffer
 0x00540b10 he_StartDue

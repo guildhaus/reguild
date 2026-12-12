@@ -1863,7 +1863,7 @@ void he_RunMessageBox(AIJOB *e) {
       return;
     if (d2_ClickId != -1 ||
         (he_SlotConfirmed != 0 && he_ActiveSlot == e->slot)) {
-      if (d2_ClickId != 0) {
+      if (d2_ClickId != D2CLICK_TEXT) {
         if (d2_ClickId == 1 || he_SlotConfirmed != 0) {
           if ((m->msgBoxFlags & 4) != 0 &&
               (p = cm_PartyById(m->msgBoxParty)) != 0) {
@@ -3933,7 +3933,7 @@ void he_RunBuyBuilding(AIJOB *ev) {
       return;
     buyer = gm_FindChar(p->buyBuyer);
     b = gm_FindBuildingById(ev->bldId);
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       txt_Format(text, TXT_MN_GEBAEUDE_EVENT_KAUFANGEBOT_ANGENOMMEN, b->owner,
                  b);
       he_MessageBoxQuickjump(buyer->netId, -1, text, 0, 0x5ec, b->id, -1, 0, 0);
@@ -4199,7 +4199,7 @@ void he_RunMasterExamNotice(AIJOB *ev) {
   case 1:
     if (gfx_ClickedForm != ev->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       c = gm_FindChar(ev->ownerCh);
       if (c->bld2 != 0) {
         o = gm_Query((void *)c->bld2->objList, 2, 0, 0x13, 6);
@@ -4342,7 +4342,7 @@ void he_RunMasterExamPassed(AIJOB *e) {
       return;
     if (d2_ClickId != -1 ||
         (he_SlotConfirmed != 0 && he_ActiveSlot == e->slot)) {
-      if (d2_ClickId != 0) {
+      if (d2_ClickId != D2CLICK_TEXT) {
         if (d2_ClickId == 1 || he_SlotConfirmed != 0) {
           he_ReleaseSlot(e);
           he_FreeEvent(e);
@@ -4952,7 +4952,7 @@ void he_RunEvent39(AIJOB *e) {
   case 1:
     if (gfx_ClickedForm != e->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       txt_Format(text, TXT_MN_KERKER_BESTECHEN_EVENT_ANTWORT, payer->id);
       he_ShowNews(held->netId, held->netId, text, 0, 0x5fa, 0);
       cm_SendMessage5b(held->netId, -held->heldRounds, 0);
@@ -6032,7 +6032,7 @@ void he_RunRansomDemand(AIJOB *ev) {
   case 1:
     if (gfx_ClickedForm != ev->slot->win || d2_ClickId == -1)
       return;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       int none, bld, obj;
 
       none = -1;

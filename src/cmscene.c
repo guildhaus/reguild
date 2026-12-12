@@ -1805,7 +1805,7 @@ void cm_RunTrial(G28REC *m) {
       sv_PopRequest = 1;                                                       \
       if (d2_ClickId == 1)                                                   \
         (r)->session.answer = (yes);                                           \
-      else if (d2_ClickId == 0)                                              \
+      else if (d2_ClickId == D2CLICK_TEXT)                                   \
         (r)->session.answer = (no);                                            \
     }                                                                          \
   }
@@ -1915,7 +1915,7 @@ void cm_TrialAskPlayer(CMCUTINFO *r, AIPLAN *m) {
         sv_PopRequest = 1;
         if (d2_ClickId == 1)
           r->session.answer = 0;
-        else if (d2_ClickId == 0) {
+        else if (d2_ClickId == D2CLICK_TEXT) {
           r->session.answer = 1;
           cm_SendRelations(c->netId, accused->netId, 0x23, 1);
         }
@@ -2649,7 +2649,7 @@ void cm_DuelRoundDialog(CMCUTINFO *r, G28REC *m) {
   while (sv_RunFrame(cm_DuelRoundDialog, cm_DialogFrameFlags) != 0) {
     if (cm_DialogTimer(dlg, 0, 0) == 0)
       sv_PopRequest = 1;
-    if (d2_ClickId == 0) {
+    if (d2_ClickId == D2CLICK_TEXT) {
       r->duel.round = 1;
       sv_PopRequest = 1;
     } else if (d2_ClickId == 1) {
@@ -3691,7 +3691,7 @@ void cm_AuctionAskPlayer(CMCUTINFO *r, CMAUCTION *m) {
       sv_PopRequest = 1;
       if (d2_ClickId == 1)
         ; /* passes */
-      else if (d2_ClickId == 0) {
+      else if (d2_ClickId == D2CLICK_TEXT) {
         r->session.click = 1;
         r->session.answer = gm_PlayerFactor(d2_GetObjValue(box), ai_OwnPlayer);
       }
@@ -5230,7 +5230,7 @@ int cm_MessageBox(intptr_t id, int flags) {
     d2_MenuNavigate(radio);
     if (flags & 0x40)
       d2_RaiseViewWindows(win);
-    if (d2_ClickId == 0 && d2_HitWindow == textwin) {
+    if (d2_ClickId == D2CLICK_TEXT && d2_HitWindow == textwin) {
       ret = d2_arRadios[radio].sel + 1;
       sv_PopRequest = 1;
     } else if (d2_ClickId == 1 && d2_HitWindow == textwin || dii_Last == 1) {

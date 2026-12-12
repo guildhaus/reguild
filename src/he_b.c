@@ -976,7 +976,7 @@ void he_RunNewOccurrenceMsg(AIJOB *ev) {
     return;
   case 1:
     if (gfx_ClickedForm == ev->slot->win && d2_ClickId != -1 &&
-        d2_ClickId == 0) {
+        d2_ClickId == D2CLICK_TEXT) {
       he_ReleaseSlot(ev);
       he_FreeEvent(ev);
     }
