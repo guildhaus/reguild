@@ -48,6 +48,28 @@ void d2_DrawNothing(
 #ifdef DCP_TARGET_tl
 #include "d8_com.h"
 extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
+extern int d2_ShapeFormat;         /* tl:0x628108, shp.c */
+extern int d2_ShapeMaxTile;        /* tl:0x628110, shp.c */
+extern char d2_TexPow2;            /* tl:0x6280d0, surface.c */
+extern char d2_TexSquare;          /* tl:0x6280d1, surface.c */
+extern int d2_MaxTexSize;          /* tl:0x6280d4, surface.c */
+/* d8_vesa.h's D3DCAPS8 d8_D3DCaps (tl:0x1473640), its first 0x60 bytes: d2.c cannot include <d3d8.h> (see
+   d8_DisplayMode below) */
+extern struct {
+  DWORD pad00[15];
+  DWORD TextureCaps; /* 0x3c */
+  DWORD pad40[6];
+  DWORD MaxTextureWidth, MaxTextureHeight; /* 0x58 / 0x5c */
+} d8_D3DCaps;
+/* D3DSURFACE_DESC, what the TL's d2_GetSurfaceDesc (surface.c) fills */
+typedef struct {
+  int Format, Type;
+  DWORD Usage;
+  int Pool;
+  UINT Size;
+  int MultiSampleType;
+  UINT Width, Height;
+} D2SURFDESC8;
 struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
 void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */
 int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
@@ -5471,6 +5493,166 @@ void d2_ReplaceInputText(int obj, char *text) {
 /* 0x473c10, d2_Open (error strings): allocates the lists, reads the picture table of the gfx file dir\gfx\file,
    loads the locked pictures, makes the surfaces and finds the standard pictures; 0 on failure */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x4635e0, the TL's: the texture limits from the device's caps, the list of banks kept uncompressed
+   (gfx\no_compression.ini, names in quotes), the screen surface around the device's back buffer, a white 32 x 32
+   background tile, no back or front surface; the slot of d2_TextCursorPic (tl:0x627bbc) holds "_HEADLINE_GOLD_BIG",
+   the headline font's picture (d2_DrawTextLine tl:0x45ee69 and d2_DrawWindowText tl:0x4609c6 add twice the font's
+   offset from the default font to it) */
+int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
+  D2SURF desc;
+  D2SURFDESC8 sd;
+  char path[256];
+  char line[256];
+  char name[256];
+  char msg[1024];
+  int i, x, y;
+  char *p;
+
+  d2_MainWindow = 0;
+  d2_DrawOrder = mem_Alloc(0xc00, "d2:zorder");
+  d2_Objs_ptr = mem_Alloc(0x8dc00, "d2:obj");
+  d2_Pics = mem_Alloc(0x2a000, "d2:fileobj");
+  d2_Dirty[0] = mem_Alloc(0x3000, "d2:d2_RedrawInfo0");
+  d2_Dirty[1] = mem_Alloc(0x3000, "d2:d2_RedrawInfo1");
+  d2_RedrawInfo2 = mem_Alloc(0x3000, "d2:d2_RedrawInfo2");
+  d2_Shapes = mem_Alloc(0x3c00, "d2:RedrawInfoVirtual");
+  d2_ShapeMaxTile = d8_D3DCaps.MaxTextureWidth;
+  if (d8_D3DCaps.MaxTextureWidth >= d8_D3DCaps.MaxTextureHeight)
+    d2_ShapeMaxTile = d8_D3DCaps.MaxTextureHeight;
+  d2_ShapeDXT5 = 1;
+  d2_TexPow2 = (char)(d8_D3DCaps.TextureCaps & 2);
+  d2_TexSquare = (char)(d8_D3DCaps.TextureCaps & 0x20);
+  d2_MaxTexSize = d8_D3DCaps.MaxTextureWidth;
+  if (d8_D3DCaps.MaxTextureWidth >= d8_D3DCaps.MaxTextureHeight)
+    d2_MaxTexSize = d8_D3DCaps.MaxTextureHeight;
+  d2_InitRenderTarget();
+  d2_InitShapes();
+  memset(d2_WinsTbl, 0, 0x60 * sizeof(D2WIN));
+  d2_Objs_ptr[0].id = 0;
+  memset(d2_Pics, 0, 4);
+  d2_DrawOrder[0] = 0;
+  memset(&d2_rRectDirty, 0, sizeof(d2_rRectDirty));
+  memset(d2_FadingsArray, 0, sizeof(d2_FadingsArray));
+  for (i = 0; i < 0x30; i++)
+    d2_Views_jzo5[i].id = i;
+  for (i = 0; i < 0x60; i++)
+    d2_WinsTbl[i].id = i;
+  for (i = 0; i < 0x300; i++)
+    d2_Objs_ptr[i].id = i;
+  if (d2_File)
+    return 0;
+  sprintf(path, "%sgfx\\%s", dir, file);
+  strcpy(d2_GraphicsPathname, path);
+  strcpy(d2_szGfxDir, path);
+  p = strrchr(d2_szGfxDir, '\\');
+  if (p)
+    p[1] = 0;
+  d2_File = fopen(path, "rb");
+  if (!d2_File) {
+    sprintf(msg, "Could not open graphicfile:%s", path);
+    return 0;
+  }
+  fread(&d2_NPics, 4, 1, d2_File);
+  if (d2_NPics > 0x800) {
+    fclose(d2_File);
+    err_Message("d2_Open:Too many Objects in GFX-File...");
+    return 0;
+  }
+  for (i = 0; i < d2_NPics; i++)
+    fread(&d2_Pics[i], 0x54, 1, d2_File);
+  fclose(d2_File);
+  sprintf(path, "%sgfx\\no_compression.ini", dir);
+  d2_File = fopen(path, "rt");
+  if (d2_File) {
+    d2_NoDxtCount = 0;
+    fseek(d2_File, 0, 0);
+    do {
+      memset(line, 0, 0x60);
+      fgets(line, 0x60, d2_File);
+      p = strchr(line, '"');
+      if (p) {
+        p++;
+        *strchr(p, '"') = 0;
+        strcpy(name, p);
+        d2_NoDxtCount++;
+      }
+    } while (!feof(d2_File));
+    d2_NoDxtNames = mem_Alloc(d2_NoDxtCount * 0x30, "d2:compinfo");
+    fseek(d2_File, 0, 0);
+    d2_NoDxtCount = 0;
+    do {
+      memset(line, 0, 0x60);
+      fgets(line, 0x60, d2_File);
+      p = strchr(line, '"');
+      if (p) {
+        p++;
+        *strchr(p, '"') = 0;
+        strcpy(name, p);
+        strcpy(d2_NoDxtNames[d2_NoDxtCount++], name);
+      }
+    } while (!feof(d2_File));
+    fclose(d2_File);
+  }
+  d2_SetColourFormat(0, 1);
+  for (i = 0; i < d2_NPics; i++)
+    if ((d2_Pics[i].flags & 1) && d2_Pics[i].size)
+      d2_LoadPic(i, 0);
+  d2_ScreenScale = (float)w * 0.00125f;
+  if (w == 800)
+    d2_PicBase = 0;
+  else if (w == 0x400)
+    d2_PicBase = 1;
+  else if (w == 0x480)
+    d2_PicBase = 2;
+  d2_MainWindow = hwnd;
+  d2_ScreenHVar = h;
+  d2_ScreenWidth = w;
+  d2_SetClipRect(0, 0, w, h);
+  d2_HalfScreenW = d8_DisplayMode.Width / 2;
+  d2_HalfScreenH = d8_DisplayMode.Height / 2;
+  memset(&desc, 0, sizeof desc);
+  d2_ScreenSurf = 0;
+  desc.w = d8_DisplayMode.Width;
+  desc.h = d8_DisplayMode.Height;
+  d8_Device->lpVtbl->GetBackBuffer(d8_Device, 0, 0, &desc.surf);
+  d2_ScreenSurf = d2_MakeSurface(&desc, 4);
+  if (!d2_ScreenSurf)
+    return 0;
+  d2_GetSurfaceDesc(d2_ScreenSurf, (struct _DDSURFACEDESC2 *)&sd);
+  if (d2_LockSurface(d2_ScreenSurf)) {
+    d2_ClearSurface(d2_ScreenSurf);
+    d2_UnlockSurface(d2_ScreenSurf);
+  }
+  memset(&desc, 0, sizeof desc);
+  desc.w = 0x20;
+  desc.h = 0x20;
+  desc.format = d2_ShapeFormat;
+  d2_BackgroundTile = d2_MakeSurface(&desc, 2);
+  if (!d2_BackgroundTile)
+    return 0;
+  d2_LockSurface(d2_BackgroundTile);
+  for (y = 0; y < 0x20; y++)
+    for (x = 0; x < 0x20; x++)
+      d2_PutPixelRGB(x, y, 0xff, 0xff, 0xff, d2_BackgroundTile);
+  d2_UnlockSurface(d2_BackgroundTile);
+  d2_SetFont(d2_FindPic("_FONT"));
+  d2_CaptionTex = d3if_LoadSprite("BLACK", 0);
+  if (!d2_CaptionTex)
+    err_Message("d2_Open: Could not init transparency...");
+  d2_ScrollMarkerPic = d2_FindPic("_WIN_ICONS");
+  d2_FramePic = d2_FindPic("_SLIDER_INPUT");
+  d2_DefaultFont = d2_FindPic("_FONT");
+  d2_ButtonPulldownPic = d2_FindPic("_BUTTON_PULLDOWN");
+  d2_WinBorderPic = d2_FindPic("_WIN_BORDER");
+  d2_WinBorderPergaPic = d2_FindPic("_WIN_BORDER_PERGA");
+  d2_MiscPic = d2_FindPic("_MISC");
+  d2_PointerPicIndex = d2_FindPic("_MOUSE_CURSOR");
+  d2_ExtraSymbolsPic = d2_FindPic("_EXTRA_SYMBOLS");
+  d2_TextCursorPic = d2_FindPic("_HEADLINE_GOLD_BIG");
+  return 1;
+}
+#else
 int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   D2SURF desc;
   char path[256];
@@ -5487,10 +5669,6 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   d2_Dirty[1] = mem_Alloc(0x3000, "d2:d2_RedrawInfo1");
   d2_RedrawInfo2 = mem_Alloc(0x3000, "d2:d2_RedrawInfo2");
   d2_Shapes = mem_Alloc(0x3c00, "d2:RedrawInfoVirtual");
-#ifdef DCP_TARGET_tl /* tl:0x4636ce (the device caps' settings before them, tl:0x463679..0x4636c8, are not written) */
-  d2_InitRenderTarget();
-  d2_InitShapes();
-#endif
   memset(d2_WinsTbl, 0, 0x60 * sizeof(D2WIN));
   d2_Objs_ptr[0].id = 0;
   memset(d2_Pics, 0,
@@ -5504,9 +5682,7 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
     d2_WinsTbl[i].id = i;
   for (i = 0; i < 0x300; i++)
     d2_Objs_ptr[i].id = i;
-#ifndef DCP_TARGET_tl /* no d2_PixelFormat in the TL (its .data) */
   d2_PixelFormat = dd_PixelFormat;
-#endif
   if (d2_File)
     return 0;
   sprintf(path, "%sgfx\\%s", dir, file);
@@ -5559,18 +5735,14 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   memset(&desc, 0, sizeof desc);
   desc.w = dd_WVar;
   desc.h = dd_HVal;
-#ifndef DCP_TARGET_tl /* the TL's D2SURF has no DirectDraw surface (its d2_Open is not written) */
   desc.DDSurface = dd_BackBuffer;
-#endif
   d2_ScreenSurf = d2_MakeSurface(&desc, 4);
   if (!d2_ScreenSurf)
     return 0;
   memset(&desc, 0, sizeof desc);
   desc.w = dd_WVar;
   desc.h = dd_HVal;
-#ifndef DCP_TARGET_tl /* the TL's D2SURF has no DirectDraw surface (its d2_Open is not written) */
   desc.DDSurface = dd_FrontBuffer;
-#endif
   d2_FrontSurf = d2_MakeSurface(&desc, 6);
   if (!d2_FrontSurf)
     return 0;
@@ -5599,6 +5771,7 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
     d2_TextCursorPic = i + 8;
   return 1;
 }
+#endif
 /* 0x4741a0, raises the windows of view v to the top of the draw order */
 
 void d2_RaiseViewWindows(int v) {
