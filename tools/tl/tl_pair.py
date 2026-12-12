@@ -24,7 +24,7 @@ import argparse, bisect, collections, os, re, struct, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
-from tl_addrs import LITERAL, find_all, ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
+from tl_addrs import LITERAL, anchor, find_all, ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
 
 LIB_UNITS_RE = re.compile(r"^(cd3dx|createmesh|jmemmgr|dxguid|d3dx8core|nlsdata|_file|cpudetect)")
 FIELD = re.compile(r"^\s*field \+0x([0-9a-f]+): ours (\S+) \| the original's (\S+)\s*$")
@@ -159,7 +159,28 @@ class Link:
 LIB_START = 0x005ce000   # the original's library code (d3dx8, then LIBCMT) starts after the sources' last function
 
 
-def search(link, table, accepted, text, tva, verbose):
+GUID = re.compile(r"^(IID|GUID|CLSID|LIBID)_")
+
+
+def data_pattern(link, tname, va, ours):
+    """(bytes, wildcards) of a library datum: its member's section (relocations wildcarded) from the symbol to the
+    next one, or a GUID's 16 bytes from our image (dxguid, uuid, strmiids: archives tl_addrs does not read); None
+    for uninitialised data or fewer than 8 fixed nonzero bytes"""
+    s = link.symbol(tname)
+    if s is not None:
+        _objname, _o, sec, off, end, data, wild = s
+        if sec.chars & coff.IMAGE_SCN_CNT_CODE or not sec.data.strip(b"\0"):
+            return None
+    elif GUID.match(tname):
+        data, wild = ours.read(va, 16), b"\0" * 16
+    else:
+        return None
+    if sum(1 for b, w in zip(data, wild) if not w and b) < 8:
+        return None
+    return bytes(data), bytes(wild)
+
+
+def search(link, table, accepted, text, tva, verbose, tl_img=None):
     """library functions of our link without an entry (and no other name at their address in the table: an /OPT:ICF
     alias stays out) whose bytes, every relocated field a wildcard, are found exactly once in the original's library
     code, in a gap of the table (neither at an entry's address nor inside one, by our extent, nor overlapping the next
@@ -172,11 +193,55 @@ def search(link, table, accepted, text, tva, verbose):
         for va, _dec, _obj, _f in ents:
             va_named[va].append(tname)
     out = []
+    ours = coff.Image(os.path.join(BUILD, "GildeGold_TL.exe"))
+    datasecs = []
+    for nm in (".rdata", ".data"):
+        datasecs.append(tl_img.bytes_of(nm))
+
+    def gap_ok(h, size_, tname):
+        i = bisect.bisect_right(starts, h) - 1
+        if i >= 0:
+            prev = rows[i][1]
+            ps = link.symbol(prev)
+            size = ps[4] - ps[3] if ps else link.map_extent(prev)
+            if starts[i] == h or (size and h < starts[i] + size):
+                if verbose:
+                    print("  search %s: 0x%08x inside %s" % (tname, h, prev))
+                return False
+        if i + 1 < len(starts) and starts[i + 1] < h + size_:
+            if verbose:
+                print("  search %s: 0x%08x overlaps %s" % (tname, h, rows[i + 1][1]))
+            return False
+        return True
     for tname, ents in sorted(link.by_table.items()):
         if tname in names or len(ents) != 1:
             continue
         va, _dec, obj, f = ents[0]
-        if ":" not in obj or obj.lower().endswith(".dll") or not f:
+        if ":" not in obj or obj.lower().endswith(".dll"):
+            continue
+        if not f:
+            if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1 or LITERAL.match(tname):
+                continue
+            d = data_pattern(link, tname, va, ours)
+            if d is None:
+                continue
+            data, wild = d
+            if anchor(data, wild) is None:
+                continue
+            hits = []
+            for sva, sdata in datasecs:
+                hits += find_all(sdata, sva, data, wild, 4, limit=4)
+            if len(hits) != 1:
+                if verbose:
+                    print("  search %s: %d hits (data)" % (tname, len(hits)))
+                continue
+            h = hits[0]
+            if not gap_ok(h, len(data), tname):
+                continue
+            out.append((h, tname))
+            bisect.insort(starts, h)
+            rows.insert(bisect.bisect_left([r[0] for r in rows], h), (h, tname))
+            names.add(tname)
             continue
         if any(n in names for n in va_named[va]) or len(set(va_named[va])) > 1:
             continue
@@ -187,23 +252,46 @@ def search(link, table, accepted, text, tva, verbose):
         if not sec.chars & coff.IMAGE_SCN_CNT_CODE or sum(1 for w in wild if not w) < 12:
             continue
         hits = [h for h in find_all(text, tva, data, wild, 1) if h >= LIB_START]
+        if len(hits) > 1:
+            # several: the one that abuts an entry (d3dx8's COMDATs are packed: an entry ends where it starts, or
+            # the next entry starts where it ends)
+            def abuts(h):
+                j = bisect.bisect_right(starts, h) - 1
+                if j >= 0 and starts[j] < h:
+                    ps = link.symbol(rows[j][1])
+                    if ps and starts[j] + ps[4] - ps[3] == h:
+                        return True
+                return j + 1 < len(starts) and starts[j + 1] == h + len(data)
+            near = [h for h in hits if abuts(h)]
+            if len(near) != 1:
+                # the relocated fields whose targets have entries: the hit where they all agree
+                by_addr = dict((n, ad) for ad, n in rows)
+
+                def fields(h):
+                    ok = bad = 0
+                    for roff, typ, si in sec.relocs:
+                        if not off <= roff < end or typ not in (coff.REL_DIR32, coff.REL_REL32):
+                            continue
+                        tn = coff.undecorate(_o.sym_name(si) or "")
+                        if tn not in by_addr:
+                            continue
+                        add = struct.unpack_from("<i", sec.data, roff)[0]
+                        f = h + roff - off
+                        got = struct.unpack_from("<I", text, f - tva)[0]
+                        want = by_addr[tn] + add if typ == coff.REL_DIR32 else by_addr[tn] + add - (f + 4)
+                        ok, bad = (ok + 1, bad) if got == want & 0xffffffff else (ok, bad + 1)
+                    return ok, bad
+                sc = [(fields(h), h) for h in hits]
+                good = [(o_, h) for (o_, b_), h in sc if not b_ and o_]
+                top = max([g[0] for g in good], default=0)
+                near = [h for o_, h in good if o_ == top]
+            hits = near if len(near) == 1 else hits
         if len(hits) != 1:
             if verbose:
                 print("  search %s: %d hits" % (tname, len(hits)))
             continue
         h = hits[0]
-        i = bisect.bisect_right(starts, h) - 1
-        if i >= 0:
-            prev = rows[i][1]
-            ps = link.symbol(prev)
-            size = ps[4] - ps[3] if ps else link.map_extent(prev)
-            if starts[i] == h or (size and h < starts[i] + size):
-                if verbose:
-                    print("  search %s: 0x%08x inside %s" % (tname, h, prev))
-                continue
-        if i + 1 < len(starts) and starts[i + 1] < h + len(data):
-            if verbose:
-                print("  search %s: 0x%08x overlaps %s" % (tname, h, rows[i + 1][1]))
+        if not gap_ok(h, len(data), tname):
             continue
         out.append((h, tname))
         bisect.insort(starts, h)
@@ -399,7 +487,7 @@ def main():
         else:
             accepted.append((y, x))
     if a.search:
-        accepted += search(link, table, accepted, text, tva, a.v)
+        accepted += search(link, table, accepted, text, tva, a.v, tl)
     for y, x in sorted(accepted):
         if x in votes:
             print("accept   0x%08x %s  (%d votes: %s)" % (y, x, sum(votes[x].values()), ", ".join(sorted(voters[x]))))
