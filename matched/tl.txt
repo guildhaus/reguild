@@ -23,6 +23,8 @@
 0x00401f80 ch_GetHMap
 0x00402060 ch_GetSceneHMap
 0x00402120 ch_UpdateFades
+0x004022c0 ch_SetVisible
+0x00402360 ch_SetPos
 0x004023b0 ch_PlaceAtObject
 0x00402430 ch_Count
 0x00402490 ch_CountAt
@@ -33,6 +35,10 @@
 0x004027a0 ch_AllocAt
 0x004027e0 ch_FindByName
 0x00402830 ch_FindByObject
+0x00402860 ch_SetLowPoly
+0x00402910 ch_UpdateLowPoly
+0x00402da0 ch_CreateLowPolyBody
+0x00402db0 ch_CreateMesh
 0x004030c0 ch_Create
 0x00403210 ch_AttachTransport
 0x00403320 ch_DetachTransport
@@ -89,6 +95,7 @@
 0x00406530 ch_ActMove2Universe
 0x004067b0 ch_FollowGround
 0x00406900 ch_ThinPath
+0x004069a0 ch_SetHandObject
 0x00406b70 ch_ActAnimOnce
 0x00406b90 ch_ActTurn
 0x00406f30 ch_FindNear300
@@ -300,7 +307,6 @@
 0x00413240 d3t_SetTreeColor
 0x004132d0 d3t_MoveCameraPath
 0x00413560 d3t_MoveObjectPath
-0x00413700 d3t_InflateObjectTree
 0x00413710 d3t_CreateRain
 0x004138e0 d3t_DeleteRain
 0x00413910 d3t_SetRain
@@ -678,7 +684,6 @@
 0x00431db0 d3_SetObject078
 0x00431df0 d3_SetObjectRot
 0x00431eb0 d3_SetObjectRotXYZ
-0x004323a0 d3_Shutdown
 0x00432660 d3_SpawnObject
 0x00432770 d3_FreeObjectData
 0x004327e0 d3_DisposeObject
@@ -697,8 +702,6 @@
 0x004334b0 d3_SetAlpha
 0x004334e0 d3_AttachToBone
 0x004335e0 d3_GetBounds
-0x00433780 d3_DeflateScene
-0x004337f0 d3_InflateScene
 0x00433890 d3_ReloadMeshCB
 0x004339c0 d3_ReloadMeshes
 0x00433a40 d3_ToggleRLightCB
@@ -1011,7 +1014,6 @@
 0x004567e0 inflate_trees_dynamic
 0x00456970 inflate_trees_fixed
 0x004569a0 inflate_flush
-0x00456ae0 _tr_init
 0x00456b50 init_block
 0x00456bc0 _tr_stored_block
 0x00456c60 _tr_align
@@ -1244,6 +1246,7 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
+0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1504,6 +1507,7 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
+0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -2726,7 +2730,6 @@
 0x004f1650 gm_RemoveObjectFromBuilding
 0x004f1680 gm_FreeObject
 0x004f1700 gm_PermissionBits
-0x004f1df0 gm_ReleaseCharacter
 0x004f1e30 gm_KillSpieler
 0x004f2050 gm_ResetCharacters
 0x004f20b0 gm_GetJobTalents
@@ -3087,7 +3090,6 @@
 0x0051fea0 main_CreateMutex
 0x0051fed0 main_SetScreenSaver
 0x0051fef0 main_GetScreenSaver
-0x0051ff10 main_Init
 0x0051ff90 main_ShutdownEngine
 0x0051ffc0 main_PickMode
 0x00520500 main_OpenEngine
@@ -3138,6 +3140,7 @@
 0x0052b320 WinMain
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
+0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052be30 he_ReleaseSlot
@@ -3325,7 +3328,6 @@
 0x005411f0 he_RunTutorialIntro
 0x00541260 he_StartOfficeAward
 0x005412d0 he_RunOfficeAward
-0x00541690 he_RegisterEventTypes22
 0x00541ee0 he_EndPersonEvents
 0x00542110 he_DetectAttack
 0x005422f0 he_NoProtectionEvent
@@ -3863,6 +3865,7 @@
 0x0058dc30 ai_TownCashContact
 0x0058dcc0 ai_TownHallContact
 0x0058ddd0 ai_CitizenRightWindow
+0x0058e1b0 ai_OfficeApplicantsWindow
 0x0058e520 ai_OfficeApplicationWindow
 0x0058e760 ai_LawBookContact
 0x0058e8e0 ai_GuildCashPayWindow
@@ -4106,6 +4109,7 @@
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
 0x005b1930 ai_PickBuildingChar
+0x005b1e70 ai_LawSelectionEntry
 0x005b1ec0 ai_FamilyTreeWindow
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
@@ -4968,6 +4972,8 @@
 0x005f78a4 ?access_virt_sarray@D3DX@@YAPAPAEPAUjpeg_common_struct@1@PAUjvirt_sarray_control@1@IIE@Z
 0x005f79c2 ?access_virt_barray@D3DX@@YAPAPAY0EA@FPAUjpeg_common_struct@1@PAUjvirt_barray_control@1@IIE@Z
 0x005f7ae5 ?free_pool@D3DX@@YAXPAUjpeg_common_struct@1@H@Z
+0x005f7bc6 ?self_destruct@D3DX@@YAXPAUjpeg_common_struct@1@@Z
+0x005f7bf6 ?jinit_memory_mgr@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7caa ?jpeg_abort@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ccc ?jpeg_destroy@D3DX@@YAXPAUjpeg_common_struct@1@@Z
 0x005f7ce7 ?jpeg_alloc_quant_table@D3DX@@YAPAUJQUANT_TBL@1@PAUjpeg_common_struct@1@@Z
