@@ -349,7 +349,9 @@ void d2_CreateItemListSurfaces(void) {
 
   d2_PointerPic = 0;
   d2_PointerLook = 0;
+#ifndef DCP_TARGET_tl /* the TL's text cursor is always 7 pixels up (tl:0x466af0 has no such store) */
   d2_TextCursorOffset = (d2_TextCursorPic != d2_ExtraSymbolsPic) ? 0 : -7;
+#endif
   memset(&desc, 0, sizeof desc);
   desc.w = 0x40;
   desc.h = 0x40;
@@ -598,6 +600,82 @@ void d2_DragInput(void) {
 #endif
 }
 /* 0x477ba0, mouse and keys on the focused slider object */
+#ifdef DCP_TARGET_tl
+/* tl:0x466d40, the TL's: no held slider (d2_DragSlider), the value from the pointer whenever it is between the
+   end caps (in float), the arrow keys step the same way for both orientations */
+void d2_SliderInput(void) {
+  D2OBJ *o;
+  struct D2SHP *f0, *f6;
+  void *h;
+  int px, py, v, mn, mx, len, v2, d;
+  unsigned int fl;
+
+  if (d2_PointerObj == -1)
+    return;
+  o = &d2_Objs_ptr[d2_PointerObj];
+  if (o->type != 0x45)
+    return;
+  if (o->u.s.flags & 0x40)
+    return;
+  if (o->buf == 0 || o->buf->loaded == 0) {
+    px = dm_L.x;
+    py = dm_L.y;
+  } else {
+    px = d2_PointerXVal;
+    py = d2_PtrYVal;
+  }
+  if (dm_L.ldown != 0) {
+    h = o->data;
+    f0 = d2_GetFrame(h, 0);
+    d2_GetFrame(h, 1);
+    d2_GetFrame(h, 3);
+    f6 = d2_GetFrame(h, 6);
+    o = &d2_Objs_ptr[d2_PointerObj];
+    fl = o->u.s.flags;
+    mx = o->u.s.max;
+    mn = o->u.s.min;
+    len = o->u.s.len;
+    v2 = o->u.s.value2;
+    d = mx - mn;
+    if ((fl & 0x48) == 0 && px > f6->w + o->x && px < o->w - f6->w + o->x) {
+      if (fl & 2)
+        v = (int)((px - f0->w - o->x) * ((float)d / len) + mn + 0.5f);
+      else if (fl & 1)
+        v = (int)((o->h - f0->h + o->y - py) * ((float)d / len) + mn + 0.5f);
+      if (v < mn)
+        v = mn;
+      else if ((fl & 0x10) && v > v2)
+        v = v2;
+      else if (v > mx)
+        v = mx;
+      o->dirty = 1;
+      d2_Objs_ptr[d2_PointerObj].u.s.value = v;
+    }
+  }
+  if (dm_L.lclick == 0) {
+    if (dm_L.lhold == 0)
+      return;
+    if (d2_Objs_ptr[d2_PointerObj].u.s.max < 100)
+      return;
+  }
+  o = &d2_Objs_ptr[d2_PointerObj];
+  v = o->u.s.value;
+  mx = o->u.s.max;
+  mn = o->u.s.min;
+  if (o->hilo != 0)
+    v--;
+  else if (o->hihi != 0)
+    v++;
+  if (v < mn)
+    v = mn;
+  else if ((fl & 0x10) && v > v2)
+    v = v2;
+  else if (v > mx)
+    v = mx;
+  o->dirty = 1;
+  d2_Objs_ptr[d2_PointerObj].u.s.value = v;
+}
+#else
 void d2_SliderInput(void) {
   D2OBJ *o;
   struct D2SHP *f0, *f6;
@@ -698,6 +776,7 @@ void d2_SliderInput(void) {
   o->dirty = 1;
   d2_Objs_ptr[d2_PointerObj].u.s.value = v;
 }
+#endif
 /* 0x477ed0, per frame handling of the input fields and sliders */
 
 int d2_UpdateInput(void) {
@@ -1088,7 +1167,9 @@ int d2_HitWindow;             /* 0xf8aad0 */
 char d2_TitleCopyArr
     [0x80]; /* 0xf8aae0, the d2 caption / status text buffer (gfx.h's d2_TitleCopyArr, 0x80 bytes up to d2_DragValueInput at 0xf8ab60) */
 int d2_PointerSprite = -1;    /* 0x5febc8, sprite of the pointer, -1: none */
+#ifndef DCP_TARGET_tl /* not in the TL (tl:0x628080..0x6280a4 holds the others) */
 int d2_TextCursorOffset = -7; /* 0x5febcc, -7 or 0 */
+#endif
 int d2_HitClicked = -1;       /* 0x5febd0 */
 int d2_HitUnderPointer = -1;  /* 0x5febd4 */
 int d2_UnreadData =
@@ -1103,7 +1184,9 @@ int d2_HoverY = -1;        /* 0x5febe0 */
 int d2_LimitsChanged = -1; /* 0x5febe4 */
 int d2_TextCursorSprite =
     -1;                 /* 0x5febe8, sprite of the text cursor, -1: none */
+#ifndef DCP_TARGET_tl /* the TL holds no slider (d2_SliderInput tl:0x466d40) */
 int d2_DragSlider = -1; /* 0x5febec */
+#endif
 
 /* unlinked: an empty function; LINK folds it (/OPT:ICF) into d3io_NoopCallback, 0x44ee40, where the original's call
    of it in d2_MouseUpdate (a dragged scroll bar moved the window's text: the window index pushed) points */

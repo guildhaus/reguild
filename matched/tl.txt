@@ -1174,9 +1174,11 @@
 0x00466710 d2_DrawMousePointer
 0x00466790 d2_SetPointerSprite
 0x00466810 d2_UpdateHoverScroll
+0x00466af0 d2_CreateItemListSurfaces
 0x00466bd0 d2_FreeItemListSurfaces
 0x00466c50 d2_DragInputValue
 0x00466ce0 d2_EndInputEdit
+0x00466d40 d2_SliderInput
 0x00467000 d2_InputKey
 0x00467480 d2_DragInput
 0x004675b0 d2_UpdateInput
