@@ -1304,6 +1304,8 @@
 0x00482880 ai_DecideAcquittal
 0x00482a30 ai_PlanRank
 0x00482b30 ai_DecideSentence
+0x00482c10 ai_WealthRating
+0x00482ca0 ai_WealthRatingHalf
 0x00482d30 ai_FindInstrumentRecord
 0x00482d60 ai_RollStudyOffers
 0x00482ea0 ai_MasterExamPassed
