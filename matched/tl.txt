@@ -1585,6 +1585,7 @@
 0x0048f7d0 ai_ExecuteApprenticeship
 0x0048f850 ai_DecideStudy
 0x0048fab0 ai_ExecuteStudy
+0x0048fb60 ai_RegisterBaseActions
 0x00491f00 ai_NextNearRingEntry
 0x00491f60 ai_FillNearRing
 0x00492af0 ai_GroupPrices
@@ -1652,6 +1653,7 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
+0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -4392,6 +4394,7 @@
 0x005bd810 ai_UseGoodInfectOwner
 0x005bdb80 ai_UseGoodSendHome
 0x005bdf30 ai_UseGoodWeakenSkills
+0x005be140 ai_UseGoodNoEffect
 0x005be150 ai_UseGoodWeakenSkills2
 0x005be300 ai_UseGoodCureAilment
 0x005be3a0 ai_UseGoodHalveWorkerValue

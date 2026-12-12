@@ -6801,10 +6801,10 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
     sprintf(bottom, "Buch_Seite%i_unten_ns_nm", i + 1);
     d2_FillViewTextures(bk->views[i], top, bottom);
     for (j = 0; j < bk->obj->info->mesh->ntex; j++) {
-      if (_strcmpi(bk->obj->info->texHandles[j]->name, top) == 0) {
+      if (stricmp(bk->obj->info->texHandles[j]->name, top) == 0) {
         d2_Views_jzo5[bk->views[i]].pageTex[0] = bk->obj->info->texHandles[j]->d3dtex;
         bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].viewSurf->tex;
-      } else if (_strcmpi(bk->obj->info->texHandles[j]->name, bottom) == 0) {
+      } else if (stricmp(bk->obj->info->texHandles[j]->name, bottom) == 0) {
         d2_Views_jzo5[bk->views[i]].pageTex[1] = bk->obj->info->texHandles[j]->d3dtex;
         bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].texSurf->tex;
       }

@@ -44,6 +44,23 @@ The survivors of these groups move with every change of which functions our link
 guarded code): the items above fall and come back from commit to commit (ch_CreateLowPolyBody's group was byte
 at 4777a5d6, not before or after). They are judged in the final layout phase only.
 
+## Import address table (mss32's order)
+
+The image's hint/name strings (.idata$6, LINK's pull order) equal ours, Rich equals ours entry for entry, and
+tools/iat/iatsim.py predicts our IAT 229/229 and the image's 210/229: every DLL but mss32 (12/31) at the image's
+index. The mss32 batch is sfx's, the same in both targets (31 visible imports, 20 of sfx's unlinked wrappers: the
+exe's fit, notes/vc6-data.md s28, one of many that fit the exe). With the TL's array the exe's placement of the 20
+hidden imports gives the TL's mss32 12/31; a search over the placements (the number of hidden imports between each
+pair of visible ones, both arrays sorted with VC6's qsort) finds placements that give both images exactly
+(exe 212/212 and TL 229/229 at once), the nearest to the exe's 8 imports away, e.g. per gap before visible import
+k = 0..31 (visible order: last_error, startup, shutdown, .., get_timer_highest_delay):
+`0 0 0 0 0 0 0 0 0 0 0 1 2 0 0 0 0 4 0 1 1 1 0 0 0 0 2 0 3 1 4 0` (the exe's:
+`2 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 7 0 0 3 0 0 0 0 0 2 0 1 0 4 0`). Every joint placement puts one hidden import
+between allocate_sample_handle and set_named_sample_file and two between set_named_sample_file and
+release_sample_handle, none before startup. Taking one means moving sfx.c's unlinked wrappers in both targets, and
+they are part of the exe's /OPT:ICF fit (sfx_ActiveSamples, sfx_GetSamplePos, sfx_GetStreamPan): left for a step
+that refits the exe's survivors with them.
+
 ## Declaration-set casualties (fitted once, with the final headers)
 
 The code of a few functions depends on their literals' C1 ordinals mod 64 (notes/vc6-matching.md, "Declaration

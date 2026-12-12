@@ -727,37 +727,6 @@ char d3_LightRemoveRecords(void *obj, void *src) { return d8_StubCalls = 64; }
    only) */
 void d3fl_Flush(void) { d8_StubCalls = 68; }
 
-/* STUB, not in the image: keeps the D3DX8 functions the TL's other units call (each found at its call in the
-   image) in the link until their sources do, so that LINK loads the D3DX8 and CRT members the TL holds
-   (<d3dx8.h> declares them). */
-#define D8_REFS(X)                                                                                                    \
-  X(D3DXMatrixPerspectiveFovLH, (int, int, int, int, int))        /* -> 0x5ccd63 */                                   \
-  X(D3DXMatrixOrthoOffCenterLH, (int, int, int, int, int, int, int)) /* -> 0x5ccdf7 */                                \
-  X(D3DXCreateRenderToSurface, (int, int, int, int, int, int, int)) /* -> 0x5ceb8f */                                 \
-  X(D3DXWeldVertices, (int, int, int, int, int, int))             /* -> 0x5d0ddf */                                   \
-  X(D3DXCreateMeshFVF, (int, int, int, int, int, int))            /* -> 0x5d6f62 */                                   \
-  X(D3DXCreateTexture, (int, int, int, int, int, int, int, int))  /* -> 0x5d9136 */                                   \
-  X(D3DXLoadSurfaceFromSurface, (int, int, int, int, int, int, int, int)) /* -> 0x5d919c */                           \
-  X(D3DXFilterTexture, (int, int, int, int))                      /* -> 0x5d93c8 */                                   \
-  X(D3DXCreateTextureFromFileInMemoryEx, (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int)) \
-  X(D3DXSaveSurfaceToFileA, (int, int, int, int, int))            /* -> 0x5d8cf1 (or D3DXSaveVolumeToFileA) */        \
-  X(D3DXVec3TransformCoord, (int, int, int))                      /* the fast-table thunks: g_D3DXFastTable 0x657140 */ \
-  X(D3DXVec3TransformNormal, (int, int, int))                                                                         \
-  X(D3DXVec3Project, (int, int, int, int, int, int))                                                                  \
-  X(D3DXMatrixMultiply, (int, int, int))                                                                              \
-  X(D3DXMatrixTranspose, (int, int))                                                                                  \
-  X(D3DXMatrixInverse, (int, int, int))                                                                               \
-  X(D3DXMatrixTranslation, (int, int, int, int))                                                                      \
-  X(D3DXMatrixRotationX, (int, int))                                                                                  \
-  X(D3DXMatrixShadow, (int, int, int))                                                                                \
-  X(D3DXMatrixReflect, (int, int))                                                                                    \
-  X(D3DXPlaneNormalize, (int, int))                                                                                   \
-  X(D3DXPlaneFromPointNormal, (int, int, int))                                                                        \
-  X(D3DXPlaneFromPoints, (int, int, int, int))                                                                        \
-  X(D3DXPlaneTransform, (int, int, int))
-#define D8_PTR(name, args) (void *)name,
-void *d8_LibraryRefs[] = {D8_REFS(D8_PTR) 0};
-
 /* STUB, not in the image: the functions of d8_vesa that the TL's other units call (main, the d3 engine, sv, ai,
    at the image's calls), kept in the link until those units' sources call them */
 void *d8_CallerRefs[] = {(void *)d8_FreeAdapters, (void *)d8_EnumAdapters, (void *)d8_CreateDevice,

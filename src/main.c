@@ -179,7 +179,10 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
    dd_vesa's CreateCompatibleDC, before this unit's UnregisterClassA and GetStockObject; notes/vc6-data.md, s28).
    Which six imports and the body are ours: paints text into the window's update region. The six parameters
    are part of main_RoundReport's tie-break (s21): with two to five it is 2 bytes off; its size class (raw 160..192)
-   belongs to the /OPT:ICF survivor fit (s29) */
+   belongs to the /OPT:ICF survivor fit (s29). The TL's form paints no text: the TL image's hint/name strings
+   (.idata$6, LINK's pull order) put SetTextColor and SetBkMode after LIBCMT's imports, pulled by D3DX8's font code,
+   not in the game's GDI32 batch after GetStockObject, so no game object of the TL names them; and its Rich header
+   counts one import member fewer (Import0 x224) than this function with TextOutA gives (x225) */
 void main_PaintWindow(HWND wnd, int x, int y, char *text, int len, COLORREF col) {
   PAINTSTRUCT ps;
 
@@ -189,9 +192,11 @@ void main_PaintWindow(HWND wnd, int x, int y, char *text, int len, COLORREF col)
     len = strlen(text);
   BeginPaint(wnd, &ps);
   FillRect(ps.hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
+#ifndef DCP_TARGET_tl
   SetBkMode(ps.hdc, TRANSPARENT);
   SetTextColor(ps.hdc, col);
   TextOutA(ps.hdc, x, y, text, len);
+#endif
   EndPaint(wnd, &ps);
 }
 /* 0x531670, destroys the game window and unregisters its class "Die Gilde" */

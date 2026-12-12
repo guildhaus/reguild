@@ -5824,3 +5824,19 @@ void d2_ShortenText(char *s, int max) {
   if (max > 3 && (int)strlen(s) > max)
     strcpy(s + max - 3, "...");
 }
+/* unlinked, removed by /OPT:REF: the TL's perror call. LIBCMT's perror.obj (its text dropped) loads syserr.obj, the
+   error texts the image holds with no reader (after a_str's data, before fpexcept's), and osfinfo.obj; the image's
+   LIBCMT code puts commit.obj (fflush's, first named by gzio) before osfinfo.obj, and floor.obj (amr) follows
+   them: so the first perror reference lies between gzio and amr in the link, in the TL's d2 unit or one after it.
+   Which function and its body are ours: 1 when the file opens for reading, else perror's message */
+int d2_FileReadable(char *path) {
+  FILE *f;
+
+  f = fopen(path, "rb");
+  if (f == 0) {
+    perror(path);
+    return 0;
+  }
+  fclose(f);
+  return 1;
+}

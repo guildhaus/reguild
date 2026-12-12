@@ -762,6 +762,13 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
   }
   return 0;
 }
+#ifdef DCP_TARGET_tl
+/* tl:0x5be140, the use callback of the Domizil good 0x17c, which has no effect of its own and returns 1: the TL's
+   image holds `mov eax, 1; ret` here between ai_UseGoodWeakenSkills (0x17b) and ai_UseGoodWeakenSkills2 (0x17d), the
+   survivor of the `return 1` fold group (/OPT:ICF) that ai_RegisterBaseActions stores and ai_DecideLeisureAction
+   calls. The exe folds its copy away (no address); there lcdom.c keeps it at its file's end */
+int ai_UseGoodNoEffect(AICHAR *ch, G8USE *use) { return 1; }
+#endif
 /* 0x5d0530, the use callback of the Domizil good 0x17d (reached through its table entry +0x14), the twin of
    ai_UseGoodWeakenSkills: a player (kind 6) picks the target character with the same special-amount menu (prompt
    0x9c) and sends it the skill-bonus message 0x82: skill 0 loses 1/6 and skill 4 loses 1/3 for 24 hours (flags

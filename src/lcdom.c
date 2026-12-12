@@ -8865,4 +8865,6 @@ int ai_MapSz;   /* 0x6f4ee8 */
 
 /* unlinked: the use callback of the good 0x17c, which has no effect of its own and returns 1; LINK folds it (/OPT:ICF)
    into ai_AlwaysTrue, 0x4a8c10, where the original's ai_DomizilTable entry points */
+#ifndef DCP_TARGET_tl /* the TL defines it in usegood.c (tl:0x5be140) */
 int ai_UseGoodNoEffect(AICHAR *ch, G8USE *use) { return 1; }
+#endif

@@ -29,7 +29,7 @@ whole key sequence.
 import os, re, struct, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'icf'))
-from icfsim import lib_members, vc6_qsort_perm          # noqa: E402
+from icfsim import lib_members, link_lib, vc6_qsort_perm          # noqa: E402
 
 LINKDIR = 'build/link/exe'
 BS = chr(92)
@@ -63,7 +63,7 @@ def build_array(linkdir=LINKDIR):
     for l in link_pass(linkdir):
         m = re.match(r'\s*Searching (.+):\s*$', l)
         if m:
-            cur = m.group(1).strip()
+            cur = link_lib(linkdir, m.group(1).strip())
             continue
         m = re.match(r'\s*Found (\S+)', l)
         if m:
