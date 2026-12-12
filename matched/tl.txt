@@ -1134,6 +1134,7 @@
 0x00462bb0 d2_AddToDrawOrder
 0x00462ea0 d2_SetObjText
 0x00462f10 d2_SetCaption
+0x00463350 d2_CreateWinCaption
 0x004634f0 d2_ReplaceInputText
 0x00463d10 d2_RaiseViewWindows
 0x004647d0 d2_SetViewTextures

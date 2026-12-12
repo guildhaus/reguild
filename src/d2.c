@@ -5186,7 +5186,11 @@ int d2_CreateScreenText(short x, short y, char *text) {
 }
 /* 0x473980, creates a caption object on a window */
 
+#ifdef DCP_TARGET_tl /* tl:0x463350: dword coordinates */
+int d2_CreateWinCaption(int x, int y, char *text, int win) {
+#else
 int d2_CreateWinCaption(short x, short y, char *text, int win) {
+#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj;
 
@@ -5204,7 +5208,11 @@ int d2_CreateWinCaption(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x46;
   d2_Objs_ptr[obj].x = w->x + x;
+#ifdef DCP_TARGET_tl
+  d2_Objs_ptr[obj].y = (w->y - w->scrollY) + y;
+#else
   d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
+#endif
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
   d2_Objs_ptr[obj].drawFrames = 2;

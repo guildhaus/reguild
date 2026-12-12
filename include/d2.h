@@ -469,8 +469,12 @@ int d2_CreateScreenText(int x, int y,
 int d2_CreateScreenText(short x, short y,
                         char *text); /* 0x473860, text label on the screen */
 #endif
+#ifdef DCP_TARGET_tl
+int d2_CreateWinCaption(int x, int y, char *text, int win); /* tl:0x463350 */
+#else
 int d2_CreateWinCaption(short x, short y, char *text,
                         int win); /* 0x473980, caption object on a window */
+#endif
 void d2_ReplaceInputText(int obj, char *text); /* 0x473b30 */
 int d2_Open(int unk, int w, int h, char *dir,
             char *file); /* 0x473c10, init: allocations, reads the gfx file */
