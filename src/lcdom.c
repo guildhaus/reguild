@@ -4382,7 +4382,10 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
    the player has the price, tells it with the text 0x42bf and closes; the second button (0x42ba), a right click or
    an empty pick close it. Returns 1 once the espionage was ordered, else 0 */
 
-/* Open (tl): registers: the TL saves ebp at the window's start (tl:0x5a1ac7) and keeps the view there, ours in edi. */
+/* Open (tl): registers: the TL saves ebp at the window's start (tl:0x5a1ac7) and keeps the view there, ours in edi
+   (and the price in ebp, the TL's in edi). Tried (polish pass): price block-scoped, the declaration orders, the
+   loop's continue spelled as if / else, base folded into price, the event loop's init outside the for; not
+   declaration-set sensitive (0..63 externs). */
 int ai_EspionageAmountCB(AICHAR *ch, int unused) {
   int ordered;
   int running;
