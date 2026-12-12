@@ -3614,10 +3614,34 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
    flags 0xb, d2_ConvertRgbTo16), ai_MapSz / ai_HMap take the size and ai_MapCellScale the pixels per
    map cell: 7.5, 5.33 for a map narrower than 0x780; the bitmap is freed */
 
-/* Open (tl): the TL's form is not written: it frees the old map picture first (tl:0x59ffd2: the TL-only
-   tl:0x469c50 (picture, 0), unnamed), then makes rt_MapSurface a shape of the whole bitmap (tl:0x5a0038,
-   d2_GrabShape tl:0x46a630 (0, 0, w, h, bmp, 0x100): one dword where ours passes two chars) instead of a 16-bit
-   surface; it waits for the TL's d2 shape functions (shp, the renderer). */
+#ifdef DCP_TARGET_tl
+/* shp's (src/tl/shp.c) */
+struct D2SHP *d2_GrabShape(int, int, int, int, D2SURF *, int);
+void d2_FreeShape(struct D2SHP *, void *);
+
+/* tl:0x59ffc0: the map picture is a shape of the whole bitmap (tiles of 0x100), the old one freed first */
+void ai_LoadTownMap(void) {
+  char path[0x104];
+  D2SURF *bmp;
+
+  if (rt_MapSurface != 0) {
+    d2_FreeShape((struct D2SHP *)rt_MapSurface, 0);
+    rt_MapSurface = 0;
+  }
+  sprintf(path, "%sbmp\\maps\\%s.bmp", d2_szGfxDir, ai_PlayerSlotsArr[ai_OwnPlayer].name);
+  bmp = d2_LoadBmpSurface(path);
+  if (bmp != 0) {
+    rt_MapSurface = (D2SURF *)d2_GrabShape(0, 0, bmp->w, bmp->h, bmp, 0x100);
+    ai_MapSz = bmp->w;
+    ai_HMap = bmp->h;
+    if (ai_MapSz >= 0x780)
+      ai_MapCellScale = 7.5f;
+    else
+      ai_MapCellScale = 5.33f;
+    d2_FreeSurface(bmp);
+  }
+}
+#else
 void ai_LoadTownMap(void) {
   char path[0x104];
   D2SURF *bmp;
@@ -3644,6 +3668,7 @@ void ai_LoadTownMap(void) {
     d2_FreeSurface(bmp);
   }
 }
+#endif
 /* 0x5b2180, the town map pick (936 B): opens the map window "Misc\Landkarte2" over its record (the request req
    copied in as its filter, flags, the title name or "") and runs it until the pick: flags 4 offers the
    ambush spots (a click on a spot control hands its object to cb, or ends the window without one), flags 8 the
@@ -8227,12 +8252,17 @@ void ai_TrainingWindow(AIBLD *bld) {
 }
 /* 0x5bc0f0, the release of the picture 0x6f26ac (32 B): 0x478fc0 frees it, the id is reset */
 
-/* Open (tl): the TL frees the map picture with the TL-only tl:0x469c50 (picture, 0) (tl:0x5a9f3c), not
-   d2_FreeSurface; waits for that function (see ai_LoadTownMap). */
 void ai_FreePicture(void) {
+#ifdef DCP_TARGET_tl /* tl:0x5a9f30: the map picture is a shape (ai_LoadTownMap) */
+  if (rt_MapSurface != 0) {
+    d2_FreeShape((struct D2SHP *)rt_MapSurface, 0);
+    rt_MapSurface = 0;
+  }
+#else
   if (rt_MapSurface != 0)
     d2_FreeSurface(rt_MapSurface);
   rt_MapSurface = 0;
+#endif
 }
 /* 0x5bc110, the coat of arms choice "misc\choosewappen" (ai_GameFrame, when a relative of the player took the
    player's crest): the eight crests 0x59a .. 0x5a1 as a radio group, each disabled while another player character

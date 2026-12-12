@@ -4100,6 +4100,7 @@
 0x0059d0e0 ai_OpenTransport
 0x0059d0f0 ai_OpenTransportSell
 0x0059d100 ai_OpenTransportBuy
+0x0059ffc0 ai_LoadTownMap
 0x005a0090 ai_MapPick
 0x005a0420 ai_NewStorageSlotWindow
 0x005a05a0 ai_StorageWindow
@@ -4148,6 +4149,7 @@
 0x005a9190 ai_EquipWindow
 0x005a9790 ai_OpenTrainingRow
 0x005a9840 ai_TrainingWindow
+0x005a9f30 ai_FreePicture
 0x005a9f50 ai_ChooseCoatOfArms
 0x005aa510 ai_OpenBuildingListPage
 0x005aa5d0 ai_BuildingDetailWindow
