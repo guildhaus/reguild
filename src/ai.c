@@ -2462,8 +2462,14 @@ void ai_CalcMeisterFernhaendler(AICHAR *ch) {
         return;
       ai_BuySlots(obj, ch, 0x14);
       ai_BuyCapacity(obj, ch, 0x32);
+#ifdef DCP_TARGET_tl /* the TL's frame has ok and obj the other way round (tl:0x471f28 / 0x471f52): the flag
+                        first, its references counted ahead of the walk's pointer */
+      ok = 1;
+      it = ai_Objects;
+#else
       it = ai_Objects;
       ok = 1;
+#endif
       for (i = 0; ok && i < 0x5008; it++, i++) {
         if (it->id && ai_Goods[it->id].type == 0x1d &&
             it->bldId == ch->bld->id && it->id == 0x136)

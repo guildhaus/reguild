@@ -1269,6 +1269,8 @@
 0x0046b4a0 d2_ExitShapes
 0x0046b4b0 d2_BeginShapes
 0x0046b4f0 d2_EndShapes
+0x0046b780 d2_DrawQuadNow
+0x0046b990 d2_DrawTexNow
 0x0046bb30 d2_ShpBlit
 0x0046bb70 d2_DrawShape
 0x0046bbc0 d2_DrawShapeMode2
@@ -1304,6 +1306,7 @@
 0x0046fc10 ai_CalcAngriff
 0x00471370 ai_CalcMeisterRaeuber
 0x00471b10 ai_CalcMeisterBank
+0x00471ed0 ai_CalcMeisterFernhaendler
 0x004721a0 ai_StartBuildingWork
 0x00472350 ai_EndWorkerPose
 0x00472430 ai_EvaluateProductionGraveyard
@@ -2413,6 +2416,7 @@
 0x004d1a20 cm_RunSceneParty
 0x004d21d0 cm_PauseSceneChars
 0x004d2210 cm_ResumeSceneChars
+0x004d2250 cm_ExecCutscene
 0x004d2a50 cm_IsPartyMember
 0x004d2a90 cm_SendPartyNote
 0x004d2c30 cm_CheckMaster
@@ -3070,6 +3074,7 @@
 0x00502600 io_TrailingDigits
 0x00502670 io_CharacterName
 0x00503130 io_CharacterNameMarkup
+0x00503c00 io_PrintText
 0x00505970 txt_Format
 0x005072b0 ls_LanguageOf
 0x00507340 ls_GetLanguage
@@ -4178,6 +4183,7 @@
 0x005984e0 ai_FillVacantPersonnelRow
 0x00598930 ai_UpdateBldCarts
 0x00598b00 ai_PersonnelBook
+0x0059a080 ai_MercenaryBook
 0x0059af60 ai_AskHelperBonus
 0x0059b0b0 ai_HelperBook
 0x0059c180 ai_BuyCartWindow

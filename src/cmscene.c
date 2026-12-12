@@ -4652,8 +4652,25 @@ void cm_ExecCutscene(G28REC *m) {
     sv_ClearSelection();
     d2_ClearPointerItems();
     sv_ResetScreenClip();
+#ifdef DCP_TARGET_tl
+    /* @original a disabled trace of the scene's start. Its text is ours, not recovered: the TL image addresses
+       the loop below as [index + d2_Objs_ptr] (tl:0x4d253c, the exe [d2_Objs_ptr + index]), which needs about
+       two blocks of C1 ids more in front of it (the rule in notes/vc6-matching.md, "Operand order of
+       commutative ops"); statements that leave no code are where the TL's text had them. */
+    if (0) {
+      sprintf(buf, "cutscene: flags %x, members %d, camera %f %f %f, rotation %f %f %f", party->flags,
+              party->used, pos[0], pos[1], pos[2], rot[0], rot[1], rot[2]);
+      for (i = 0; i < party->used; i++) {
+        c = gm_FindChar(party->members[i]);
+        sprintf(buf, "cutscene member %d: %d (%s)", i, party->members[i], c != 0 ? c->name : "-");
+      }
+      for (i = 0; i < 0x300; i++)
+        if (d2_Objs_ptr[i].type != 0)
+          sprintf(buf, "cutscene: object %d, type %d, disabled %d", i, d2_Objs_ptr[i].type,
+                  d2_Objs_ptr[i].disabled);
+    }
+#endif
     d2_TitleCopyArr[0] = 0;
-    /* tl: open (polish), the image addresses [index + d2_Objs_ptr] where ours has [d2_Objs_ptr + index] (tl:0x4d253c) */
     for (i = 0, shown = 0; i < 0x300; i++) {
       if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].disabled == 0) {
         cm_DisabledObjsArr[shown] = i;

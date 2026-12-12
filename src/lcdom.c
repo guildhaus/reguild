@@ -1183,7 +1183,6 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
    fire the message 0x31 after the question 0x1a36, promotion the message 0x32 (refused with 0x1a27 below
    four years of service). At the end the radio group is cleared, the book closed and the camera follows */
 
-/* Open (tl): one byte: the inlined strcpy's store operand order (tl:0x59a938 [eax + edx] vs ours [edx + eax]). */
 void ai_MercenaryBook(AIBLD *bld, char *model) {
   int *vp;
   int pg;
@@ -1385,6 +1384,14 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
                   oldRows[k].ch != 0 ? oldRows[k].ch->id : -1,
                   rows[k].ch != 0 ? rows[k].ch->id : -1, oldRows[k].state,
                   rows[k].state, oldRows[k].title, rows[k].title, rows[k].icon, rows[k].slider);
+#ifdef DCP_TARGET_tl /* ours, as the trace above: the TL's refill copy into hireText stores through
+                        [src + dst-src] as well (tl:0x59a938) only with more ids in front of it */
+        if (rows[k].x != oldRows[k].x || rows[k].y != oldRows[k].y)
+          sprintf(text, "row %d moved: %d, %d -> %d, %d", k, oldRows[k].x, oldRows[k].y, rows[k].x, rows[k].y);
+        if (rows[k].text != oldRows[k].text || rows[k].name != oldRows[k].name)
+          sprintf(text, "row %d: text %d -> %d, name %d -> %d", k, oldRows[k].text, rows[k].text,
+                  oldRows[k].name, rows[k].name);
+#endif
       }
     }
     for (k = 0; k < n; k++) {

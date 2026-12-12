@@ -783,7 +783,11 @@ int io_PrintText(intptr_t fmt, ...) {
             if (d2_WinsTbl[d2_LastWindow].font == 0x53 ||
                 d2_WinsTbl[d2_LastWindow].font == 0x55) {
               argp = D2WOP(woff)->args;
+#ifdef DCP_TARGET_tl
+              argp[D2WOP(woff)->nargs] = 2; /* tl:0x504816 */
+#else
               argp[D2WOP(woff)->nargs] = 0;
+#endif
             } else {
               argp = D2WOP(woff)->args;
               argp[D2WOP(woff)->nargs] = 5;

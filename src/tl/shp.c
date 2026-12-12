@@ -1129,76 +1129,76 @@ out:
 /* tl:0x46b780, draws the w x h quad at (x, y) of a texture at once (alpha 0..1), the texture's part of w x h */
 void d2_DrawQuadNow(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, float alpha) {
   D3DSURFACE_DESC desc;
-  D2VERTEX v[6];
+  D2QUAD q;
   BYTE *vb;
   float z, rhw, u, vv;
   int i;
 
   tex->lpVtbl->GetLevelDesc(tex, 0, &desc);
-  if (d2_SetQuad(x, y, w, h, v) == 0)
+  if (d2_SetQuad(x, y, w, h, q.v) == 0)
     return;
-  d2_SetQuadAlpha(v, (unsigned char)(int)(alpha * 255.0f));
+  d2_SetQuadAlpha(q.v, (unsigned char)(int)(alpha * 255.0f));
   z = d2_QuadZ * 0.001f;
   rhw = 1.0f - z;
   for (i = 0; i < 6; i++) {
-    v[i].z = rhw;
-    v[i].rhw = z + 0.01f;
+    q.v[i].z = rhw;
+    q.v[i].rhw = z + 0.01f;
   }
-  u = (float)w / desc.Width;
-  vv = (float)h / desc.Height;
-  v[0].u = 0;
-  v[0].v = 0;
-  v[1].u = u;
-  v[1].v = 0;
-  v[2].u = 0;
-  v[2].v = vv;
-  v[3].u = u;
-  v[3].v = 0;
-  v[4].u = u;
-  v[4].v = vv;
-  v[5].u = 0;
-  v[5].v = vv;
+  u = (float)w / (int)desc.Width;
+  q.v[0].u = 0;
+  q.v[0].v = 0;
+  q.v[1].u = u;
+  vv = (float)h / (int)desc.Height;
+  q.v[1].v = 0;
+  q.v[2].u = 0;
+  q.v[2].v = vv;
+  q.v[3].u = u;
+  q.v[3].v = 0;
+  q.v[4].u = u;
+  q.v[4].v = vv;
+  q.v[5].u = 0;
+  q.v[5].v = vv;
   if (d2_ShapeVB->lpVtbl->Lock(d2_ShapeVB, 0, 0x18, &vb, D3DLOCK_DISCARD) < 0)
     return;
-  memcpy(vb, v, sizeof(v));
+  memcpy(vb, q.v, sizeof(q.v));
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
   d3_SetBlendState(0xfe, 0, 0, 1, 1);
   if (d8_Device->lpVtbl->BeginScene(d8_Device) >= 0) {
     d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)tex);
     d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, 2);
     d8_Device->lpVtbl->EndScene(d8_Device);
   }
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
   d2_QuadZ++;
 }
 
 /* tl:0x46b990, draws a texture whole on the w x h quad at (x, y) at once (alpha 0..1) */
 void d2_DrawTexNow(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, float alpha) {
-  D2VERTEX v[6];
+  D2QUAD q;
   BYTE *vb;
   float z, rhw;
   int i;
 
-  if (d2_SetQuad(x, y, w, h, v) == 0)
+  if (d2_SetQuad(x, y, w, h, q.v) == 0)
     return;
-  d2_SetQuadAlpha(v, (unsigned char)(int)(alpha * 255.0f));
+  d2_SetQuadAlpha(q.v, (unsigned char)(int)(alpha * 255.0f));
   z = d2_QuadZ * 0.001f;
   rhw = 1.0f - z;
   for (i = 0; i < 6; i++) {
-    v[i].z = rhw;
-    v[i].rhw = z + 0.01f;
+    q.v[i].z = rhw;
+    q.v[i].rhw = z + 0.01f;
   }
   if (d2_ShapeVB->lpVtbl->Lock(d2_ShapeVB, 0, 0x18, &vb, D3DLOCK_DISCARD) < 0)
     return;
-  memcpy(vb, v, sizeof(v));
+  memcpy(vb, q.v, sizeof(q.v));
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
   d3_SetBlendState(0xfe, 0, 0, 1, 1);
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
   if (d8_Device->lpVtbl->BeginScene(d8_Device) >= 0) {
     d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)tex);
     d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, 2);
@@ -1206,7 +1206,7 @@ void d2_DrawTexNow(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, float alp
   }
   d2_QuadZ++;
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
 }
 
 /* tl:0x46bb30, draws a shape (surf: unused, the shape is queued) */
