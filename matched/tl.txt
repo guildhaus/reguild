@@ -1281,6 +1281,8 @@
 0x00469320 d2_GetFileShape
 0x004694b0 d2_StartAnim
 0x00469530 d2_FreeAnim
+0x00469700 d2_DecodeShape32
+0x00469980 d2_DecodeShape16
 0x00469bc0 d2_NewShape
 0x00469c10 d2_BankAddShape
 0x00469c50 d2_FreeShape

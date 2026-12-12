@@ -282,8 +282,9 @@ int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
 }
 
 /* tl:0x469700, writes a 24 bit run-length shape of a shape file into a locked 32 bit (A8R8G8B8) surface at
-   (x, y): the gaps transparent, the pixels opaque (the first and last pixel of a run of four or more half), each
-   colour channel scaled by 1.25 and clamped to 16..255 */
+   (x, y): the gaps transparent, the pixels opaque (the last pixel of a run half, and the first of a run of four or
+   more: tl:0x4697ca jb), each colour channel scaled by 1.25 and clamped to 16..255. The gap loop compares signed
+   (tl:0x46977d jle, the count an int), the four-or-more test unsigned (r->n) */
 int d2_DecodeShape32(int x, int y, D2FILESHP *s, D2SURF *surf) {
   unsigned char line[0x1200];
   int *runs;
@@ -292,45 +293,46 @@ int d2_DecodeShape32(int x, int y, D2FILESHP *s, D2SURF *surf) {
   unsigned char *p, *q;
   DWORD *dst;
 
-  if (s->nruns == -1)
-    return 1;
-  runs = (int *)((char *)s + 0x32);
-  r = (D2RUN *)((char *)s + 0x36);
-  for (row = 0; row < s->h; row++) {
-    dst = (DWORD *)surf->bits + (row + y) * surf->pitch + x;
-    for (run = 0; run < *runs; run++) {
-      for (i = 0; i < r->skip / 3; i++) {
-        ((unsigned char *)dst)[i * 4 + 3] = 0;
-        line[i * 4 + 2] = 0;
-        line[i * 4 + 1] = 0;
-        line[i * 4] = 0;
+  if (s->nruns != -1) {
+    runs = (int *)((char *)s + 0x32);
+    r = (D2RUN *)((char *)s + 0x36);
+    for (row = 0; row < s->h; row++) {
+      dst = (DWORD *)surf->bits + (row + y) * surf->pitch + x;
+      for (run = 0; run < *runs; run++) {
+        for (i = 0; i < (int)(r->skip / 3); i++) {
+          ((unsigned char *)dst)[i * 4 + 3] = 0;
+          line[i * 4 + 2] = 0;
+          line[i * 4 + 1] = 0;
+          line[i * 4] = 0;
+        }
+        dst += r->skip / 3;
+        n = r->n;
+        p = (unsigned char *)(r + 1);
+        for (i = 0; i < n; i++) {
+          if (r->n >= 4 && i == 0 || i == n - 1)
+            line[i * 4 + 3] = 0xc0;
+          else
+            line[i * 4 + 3] = 0xff;
+          q = p + i * 3;
+          line[i * 4 + 2] = (unsigned char)max(min(255.0, q[0] * 1.25), 16.0);
+          line[i * 4 + 1] = (unsigned char)max(min(255.0, q[1] * 1.25), 16.0);
+          line[i * 4] = (unsigned char)max(min(255.0, q[2] * 1.25), 16.0);
+        }
+        memcpy(dst, line, n * 4);
+        dst += r->n;
+        r = (D2RUN *)((char *)r + r->n * 3 + 8);
       }
-      dst += r->skip / 3;
-      n = r->n;
-      p = (unsigned char *)(r + 1);
-      for (i = 0; i < n; i++) {
-        if (n >= 4 && i != 0 && i != n - 1)
-          line[i * 4 + 3] = 0xff;
-        else
-          line[i * 4 + 3] = 0xc0;
-        q = p + i * 3;
-        line[i * 4 + 2] = (unsigned char)max(min(255.0, q[0] * 1.25), 16.0);
-        line[i * 4 + 1] = (unsigned char)max(min(255.0, q[1] * 1.25), 16.0);
-        line[i * 4] = (unsigned char)max(min(255.0, q[2] * 1.25), 16.0);
-      }
-      memcpy(dst, line, n * 4);
-      dst += r->n;
-      r = (D2RUN *)((char *)r + r->n * 3 + 8);
+      runs = (int *)r;
+      r = (D2RUN *)((char *)r + 4);
     }
-    runs = (int *)r;
-    r = (D2RUN *)((char *)r + 4);
   }
   return 1;
 }
 
 /* tl:0x469980, writes a 24 bit shape of a shape file into a locked 16 bit (A1R5G5B5) surface at (x, y): the gaps
    transparent, every pixel opaque (black as 0x0421); a shape of plain rows (nruns -1) keeps its black pixels
-   transparent */
+   transparent. Both run loops compare signed (tl:0x4699f8 jle / tl:0x469a26 jle: the counts as ints); the pixel
+   pointer is computed from i per pixel (tl:0x469a28 lea eax, [ebp + 0xa]) */
 int d2_DecodeShape16(int x, int y, D2FILESHP *s, D2SURF *surf) {
   unsigned short line[0x480];
   int *runs;
@@ -340,16 +342,16 @@ int d2_DecodeShape16(int x, int y, D2FILESHP *s, D2SURF *surf) {
   unsigned short *dst;
 
   if (s->nruns != -1) {
-    runs = (int *)((char *)s + 0x32);
     r = (D2RUN *)((char *)s + 0x36);
+    runs = (int *)((char *)s + 0x32);
     for (row = 0; row < s->h; row++) {
       dst = surf->bits + (row + y) * surf->pitch + x;
       for (run = 0; run < *runs; run++) {
-        for (i = 0; i < r->skip / 3; i++)
+        for (i = 0; i < (int)(r->skip / 3); i++)
           *dst = 0;
         dst += r->skip / 3;
-        p = (unsigned char *)(r + 1);
-        for (i = 0; i < r->n; i++, p += 3) {
+        for (i = 0; i < (int)r->n; i++) {
+          p = (unsigned char *)(r + 1) + i * 3;
           p[0] >>= 3;
           p[1] >>= 3;
           p[2] >>= 3;
@@ -873,10 +875,11 @@ D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
 }
 
 /* tl:0x46adc0, draws a shape at (x, y) in the colour (r, g, b): one quad, or a quad per tile; the last quad (or
-   y when there is none) */
+   y when there is none). The atlas loop reads s->coords[i] and s->tile anew per quad (tl:0x46aeea / 0x46aef6).
+   Draft: the image gives tile scale's dead slot and the s->w conversion s's (ours the reverse), and both empty
+   loops return y from one block (tl:0x46af5e) */
 D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigned char g, unsigned char b) {
   D2QUAD *q;
-  D2SHPCOORD *c;
   int i, nx, tile;
 
   if (s->ntex == 1 && s->ncoords == 1) {
@@ -897,8 +900,9 @@ D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigne
     return q;
   }
   nx = (int)(s->w / (float)tile + 0.99f);
-  for (i = 0, c = s->coords; i < s->ncoords; i++, c++) {
-    q = d2_QueueAtlasQuad(c->u, c->v, tile, tile, c->surf, i % nx * tile + x, i / nx * s->tile + y);
+  for (i = 0; i < s->ncoords; i++) {
+    q = d2_QueueAtlasQuad(s->coords[i].u, s->coords[i].v, s->tile, s->tile, s->coords[i].surf, i % nx * s->tile + x,
+                          i / nx * s->tile + y);
     if (q != 0)
       d2_SetQuadColour(q, r, g, b);
   }
