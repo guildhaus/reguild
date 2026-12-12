@@ -1,0 +1,274 @@
+"""tl_pair: places the callees and data of drafts in addrs/tl.txt by pairing dcp's differing relocated fields.
+
+    python tools/tl/tl_pair.py [--write] [--all | NAME ...] [--max-diff N] [-v]
+
+A draft whose only differences are relocated fields that name the original's side by the nearest item
+(`field +0xNN: ours X | the original's Y+0xK`) refers to something addrs/tl.txt has no entry for: our symbol X is
+at the original's address Y+0xK (less X's own offset when ours is `X+0xM`). For every draft (`dcp list tl --state
+draft`: the library units by default; --all every draft whose `differing` is at most --max-diff; or the names
+given), each such field votes for (X, address). X is accepted at an address when
+
+- every vote for X names that address and no other X votes for it,
+- neither X nor the address is in the table, and the address is not inside an entry (by our extent of that entry),
+- X's bytes (its object's or archive member's section from X to its next symbol, every relocated field a wildcard)
+  equal the original's at the address; for data the same over the data's initialised bytes.
+
+Ours as a raw address (a label our map does not name, e.g. an `__ehhandler$` funclet of a library member) is named
+by the object symbol at that address (the member's section placed by our map), when that symbol is unique among
+the link's objects.
+
+--write merges the accepted ones into addrs/tl.txt (address order). Run dcp afterwards: new entries make more
+fields resolvable, so run it again until it finds nothing. Needs dcp (the Zig dcp) on PATH and a built TL.
+"""
+import argparse, bisect, collections, os, re, struct, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import coff
+from tl_addrs import ARCHIVES, BUILD, GAME, MSS32LIB, ROOT, load_table, matches_at, pattern, table_names
+
+LIB_UNITS_RE = re.compile(r"^(cd3dx|createmesh|jmemmgr|dxguid|d3dx8core|nlsdata|_file|cpudetect)")
+FIELD = re.compile(r"^\s*field \+0x([0-9a-f]+): ours (\S+) \| the original's (\S+)\s*$")
+TABLE = os.path.join(ROOT, "addrs", "tl.txt")
+
+
+def dcp(*args):
+    r = subprocess.run(["dcp"] + list(args), cwd=ROOT, capture_output=True, text=True, encoding="latin1")
+    return r.stdout
+
+
+def split_ref(s):
+    """`name+0xK` -> (name, K); `0xADDR` -> (None, ADDR); `name` -> (name, 0)"""
+    if re.match(r"^0x[0-9a-f]+$", s):
+        return None, int(s, 16)
+    m = re.match(r"^(.*)\+0x([0-9a-f]+)$", s)
+    if m:
+        return m.group(1), int(m.group(2), 16)
+    return s, 0
+
+
+class Link:
+    """our TL link: its map, the objects and members it loaded, every symbol's section bytes"""
+
+    def __init__(self):
+        self.map = coff.read_map(os.path.join(BUILD, "GildeGold_TL.map"))
+        self.tname = table_names(self.map)
+        self.by_table = collections.defaultdict(list)    # table name -> [(va, decorated, obj, is_func)]
+        for n, va, f, obj, static in self.map:
+            self.by_table[self.tname[(n, obj)]].append((va, n, obj, f))
+        self.objs = {}
+        self.archives = {}
+        self.src = {}
+        for root, _d, files in os.walk(os.path.join(BUILD, "CMakeFiles", "tl.dir")):
+            for fn in files:
+                if fn.endswith(".obj"):
+                    self.src[fn.lower()] = os.path.join(root, fn)
+        # the sections of our objects placed by the map: (our va of the section start, obj, section)
+        self.placed = []
+        for obj in sorted({o for _n, _v, _f, o, _s in self.map}):
+            o = self.obj(obj)
+            if o is None:
+                continue
+            for sym in o.symbols:
+                if not sym or sym[2] <= 0 or sym[4] not in (2, 3, 6):
+                    continue
+                hit = [va for va, n, ob, f in self.by_table.get(self.tname.get((sym[0], obj), coff.undecorate(sym[0])), [])
+                       if ob == obj and n == sym[0]]
+                if hit:
+                    s = o.sections[sym[2] - 1]
+                    self.placed.append((hit[0] - sym[1], obj, s))
+        uniq = {}
+        for va, obj, s in self.placed:
+            uniq.setdefault((va, obj, s.index), (va, obj, s))
+        self.placed = sorted(uniq.values(), key=lambda x: x[0])
+        self.placed_va = [x[0] for x in self.placed]
+
+    def obj(self, obj):
+        if obj in self.objs:
+            return self.objs[obj]
+        o = None
+        try:
+            if obj.endswith(".c.obj") and ":" not in obj:
+                p = self.src.get(obj.lower())
+                o = coff.Obj(open(p, "rb").read()) if p else None
+            elif obj.startswith("mss32:"):
+                o = coff.Obj(open(MSS32LIB, "rb").read())
+            elif ":" in obj and obj.split(":", 1)[0] in ARCHIVES:
+                lib, base = obj.split(":", 1)
+                if lib not in self.archives:
+                    self.archives[lib] = {}
+                    for mname, body in coff.members(ARCHIVES[lib]):
+                        if not coff.is_short_import(body):
+                            self.archives[lib].setdefault(mname.replace("/", "\\").split("\\")[-1].lower(), body)
+                body = self.archives[lib].get(base.lower())
+                o = coff.Obj(body) if body else None
+        except (ValueError, OSError):
+            o = None
+        self.objs[obj] = o
+        return o
+
+    def symbol(self, tname):
+        """(obj, Obj, section, offset, extent, wild-pattern) of a table name, or None"""
+        ent = self.by_table.get(tname)
+        if not ent or len({(e[1], e[2]) for e in ent}) != 1:
+            return None
+        va, dec, objname, f = ent[0]
+        o = self.obj(objname)
+        if o is None:
+            return None
+        cand = [s for s in o.symbols if s and s[0] == dec and s[2] > 0]
+        if len(cand) != 1:
+            return None
+        _n, off, secnum, _t, _c = cand[0]
+        sec = o.sections[secnum - 1]
+        nxt = sorted({s[1] for s in o.symbols if s and s[2] == secnum and s[1] > off and s[4] in (2, 3, 6)
+                      and s[0] != sec.name})
+        end = nxt[0] if nxt else sec.size
+        data, wild = pattern(sec)
+        return objname, o, sec, off, end, data[off:end], wild[off:end]
+
+    def label_at(self, va):
+        """the object symbol at our address VA (a label the map leaves out): its table name, or None"""
+        i = bisect.bisect_right(self.placed_va, va) - 1
+        names = set()
+        for j in range(max(0, i - 64), min(len(self.placed), i + 64)):
+            base, obj, s = self.placed[j]
+            if not (base <= va < base + s.size):
+                continue
+            o = self.obj(obj)
+            for sym in o.symbols:
+                if sym and sym[2] == s.index and base + sym[1] == va and sym[0] != s.name and sym[4] in (2, 3, 6):
+                    names.add(sym[0])
+        if len(names) != 1:
+            return None
+        n = names.pop()
+        # unique among the link's objects (a static label of one member)
+        return coff.undecorate(n) if not n.startswith("?") else n
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("names", nargs="*")
+    ap.add_argument("--all", action="store_true", help="every draft with at most --max-diff differing bytes")
+    ap.add_argument("--max-diff", type=int, default=64)
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("-v", action="store_true")
+    a = ap.parse_args()
+
+    table = load_table(TABLE)
+    by_name = {n: addr for addr, n in table}
+    starts = sorted(by_name.values())
+    addr_names = {addr: n for addr, n in table}
+    link = Link()
+    tl = coff.Image(os.path.join(GAME, "GildeGold_TL.exe"))
+
+    drafts = []
+    for line in dcp("list", "tl", "--state", "draft").splitlines():
+        p = line.split()
+        if len(p) < 6 or p[0] != "draft":
+            continue
+        name, differing, unit = p[2], int(p[4]), p[5]
+        if a.names:
+            if name in a.names:
+                drafts.append(name)
+        elif a.all:
+            if differing <= a.max_diff or LIB_UNITS_RE.match(unit):
+                drafts.append(name)
+        elif LIB_UNITS_RE.match(unit):
+            drafts.append(name)
+
+    tva, text = tl.bytes_of(".text")
+
+    def original_target(d, off, theirs):
+        """the original's target of the draft D's relocated field at +OFF: read from the original (a REL32 by our
+        object's relocation type), else dcp's `name+0xK` through the table"""
+        s = link.symbol(d)
+        if s is not None and d in by_name:
+            _objname, _o, sec, soff, _end, _data, _wild = s
+            typ = next((t for o_, t, _si in sec.relocs if o_ == soff + off), None)
+            if typ in (coff.REL_DIR32, coff.REL_REL32):
+                v = struct.unpack("<I", tl.read(by_name[d] + off, 4))[0]
+                return (by_name[d] + off + 4 + v) & 0xffffffff if typ == coff.REL_REL32 else v
+        yn, yk = split_ref(theirs)
+        if yn is None:
+            return yk
+        return by_name[yn] + yk if yn in by_name else None
+
+    votes = collections.defaultdict(collections.Counter)   # our table name -> {original address: n}
+    for d in drafts:
+        for line in dcp("diff", "tl", d).splitlines():
+            m = FIELD.match(line)
+            if not m:
+                continue
+            ours, theirs = m.group(2), m.group(3)
+            y = original_target(d, int(m.group(1), 16), theirs)
+            if y is None:
+                continue
+            xn, xk = split_ref(ours)
+            if xn is None:
+                xn = link.label_at(xk)
+                if xn is None:
+                    if a.v:
+                        print("  %s +0x%s: ours 0x%08x has no unique label" % (d, m.group(1), xk))
+                    continue
+                xk = 0
+            votes[xn][y - xk] += 1
+
+    target = collections.defaultdict(set)
+    for x, cnt in votes.items():
+        for y in cnt:
+            target[y].add(x)
+    accepted, refused = [], []
+    for x, cnt in sorted(votes.items()):
+        why = None
+        if len(cnt) != 1:
+            why = "votes disagree: " + ", ".join("0x%08x" % y for y in cnt)
+        y = next(iter(cnt))
+        if not why and len(target[y]) != 1:
+            why = "0x%08x claimed by %s" % (y, ", ".join(sorted(target[y])))
+        if not why and x in by_name:
+            why = "in the table at 0x%08x" % by_name[x]
+        if not why and y in addr_names:
+            why = "0x%08x is %s" % (y, addr_names[y])
+        if not why:
+            i = bisect.bisect_right(starts, y) - 1
+            if i >= 0:
+                prev = addr_names[starts[i]]
+                ext = link.symbol(prev)
+                if ext and y < starts[i] + (ext[4] - ext[3]):
+                    why = "inside %s (0x%08x)" % (prev, starts[i])
+        if not why:
+            s = link.symbol(x)
+            if s is None:
+                why = "no unique symbol of our link"
+            else:
+                objname, o, sec, off, end, data, wild = s
+                if sec.chars & coff.IMAGE_SCN_CNT_CODE:
+                    ok = matches_at(text, y - tva, data, wild)
+                else:
+                    try:
+                        theirs = tl.read(y, len(data))
+                        ok = all(w or p == q for p, q, w in zip(data, theirs, wild)) if sec.data.strip(b"\0") else True
+                    except ValueError:
+                        ok = False
+                if not ok:
+                    why = "bytes differ at 0x%08x (%s)" % (y, objname)
+        if why:
+            refused.append((x, why))
+        else:
+            accepted.append((y, x))
+    for y, x in sorted(accepted):
+        print("accept   0x%08x %s" % (y, x))
+    for x, why in refused:
+        print("refuse   %s: %s" % (x, why))
+    print("drafts %d, symbols voted %d, accepted %d, refused %d" % (len(drafts), len(votes), len(accepted), len(refused)))
+    if a.write and accepted:
+        rows = sorted(table + [(y, x) for y, x in accepted])
+        head = [l for l in open(TABLE, encoding="utf-8") if l.startswith("#")]
+        with open(TABLE, "w", newline="\n", encoding="utf-8") as f:
+            f.writelines(head)
+            for addr, n in rows:
+                f.write("0x%08x %s\n" % (addr, n))
+
+
+if __name__ == "__main__":
+    main()
