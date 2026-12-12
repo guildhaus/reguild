@@ -718,16 +718,15 @@ int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v) {
   float x0, y0, x1, y1;
 
   x0 = (float)x - 0.5f;
-  y0 = (float)y - 0.5f;
-  x1 = w + x0;
-  y1 = h + y0;
   v[0].x = x0;
+  y0 = (float)y - 0.5f;
   v[0].y = y0;
   v[0].z = 0.0f;
   v[0].rhw = 1.0f;
   v[0].color = 0xffffffff;
   v[0].u = 0.0f;
   v[0].v = 0.0f;
+  x1 = w + x0;
   v[1].x = x1;
   v[1].y = y0;
   v[1].z = 0.0f;
@@ -736,6 +735,7 @@ int d2_SetQuad(int x, int y, int w, int h, D2VERTEX *v) {
   v[1].u = 1.0f;
   v[1].v = 0.0f;
   v[2].x = x0;
+  y1 = h + y0;
   v[2].y = y1;
   v[2].z = 0.0f;
   v[2].rhw = 1.0f;

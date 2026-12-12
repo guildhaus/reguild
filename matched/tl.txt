@@ -1264,6 +1264,7 @@
 0x0046a5c0 d2_FreeBank
 0x0046a610 d2_GetFrame
 0x0046a630 d2_GrabShape
+0x0046a8a0 d2_SetQuad
 0x0046a990 d2_SetQuadColour
 0x0046a9e0 d2_SetQuadAlpha
 0x0046af70 d2_QueueQuad
