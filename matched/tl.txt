@@ -1126,9 +1126,11 @@
 0x0045fb60 d2_LayoutButtons
 0x004613e0 d2_DrawWindowBackground
 0x00461dd0 d2_SetBackgroundTexture
+0x00461e60 d2_CreateScrollButtons
 0x00462330 d2_ScrollWindowBy
 0x00462690 d2_CreateChildWindow
 0x00462810 d2_RemoveWindow
+0x00462850 d2_RemoveWindowObjects
 0x00462920 d2_CloseWindow
 0x00462a20 d2_RaiseObject
 0x00462aa0 d2_RaiseWindow

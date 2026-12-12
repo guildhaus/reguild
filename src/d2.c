@@ -4464,11 +4464,19 @@ int pic;
     x = D2WOP(o)->w - 0x20;
     y = D2WOP(o)->h - 0x20;
   }
+#ifdef DCP_TARGET_tl /* tl:0x461e97: the position sign-extended from 16 bits */
+  i = d2_WinOpenPic((short)x, (short)y, pic, win);
+#else
   i = d2_WinOpenPic(x, y, pic, win);
+#endif
   D2WOP(o)->btndown = i;
   d2_Objs_ptr[i].winIndex = obj;
   d2_Objs_ptr[D2WOP(o)->btndown].style = 3;
+#ifdef DCP_TARGET_tl
+  i = d2_WinOpenPic((short)(x - 0x20), (short)y, pic + 1, win);
+#else
   i = d2_WinOpenPic(x - 0x20, y, pic + 1, win);
+#endif
   D2WOP(o)->btnup = i;
   d2_Objs_ptr[i].winIndex = obj;
   d2_Objs_ptr[D2WOP(o)->btnup].style = 3;
@@ -4866,10 +4874,16 @@ int all;
     }
     if (d2_WinsTbl[win].text)
       *d2_WinsTbl[win].text = 0;
+#ifdef DCP_TARGET_tl /* tl:0x4628fe: the applied offset set to -1, no scroll rest */
+    d2_WinsTbl[win].appliedScrollY = -1;
+    d2_WinsTbl[win].scrollY = 0;
+    d2_WinsTbl[win].contentHeight = 0;
+#else
     d2_WinsTbl[win].scrollY = 0;
     d2_WinsTbl[win].contentHeight = 0;
     d2_WinsTbl[win].scrollRemY = 0;
     d2_WinsTbl[win].appliedScrollY = 0;
+#endif
     return 1;
   }
 }
