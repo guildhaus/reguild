@@ -6745,6 +6745,71 @@ void sv_BookKeys(SVBOOK *bk) {
    first pair disabled; the w-buffer is switched off while the book is open; plays "Aufklappen_s". Returns the
    record, 0 when the model or a view is missing. */
 
+#ifdef DCP_TARGET_tl
+/* tl:0x51d530: the book's surface shows the pages' views: each of its textures named as a page's top / bottom
+   texture gets the view's Direct3D texture (viewSurf / texSurf), the one it had kept in the view (pageTex) for the
+   close; no relighting; with more than two pages every page view is disabled (the image tests n, tl:0x51d7ab).
+   Draft: the original keeps i in a frame slot and i + 1 in ebx for both sprintf (a frame 4 bytes larger); tried:
+   the orders of the locals, the view through a pointer */
+SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
+  SVBOOK *bk;
+  int i, j, count;
+  char top[0x60], bottom[0x60];
+  va_list ap;
+
+  bk = (SVBOOK *)mem_Alloc(sizeof(SVBOOK), "f3_sv:OpenBook:b");
+  if (bk == 0)
+    return 0;
+  bk->obj = d3t_FindObject(model, 1);
+  if (bk->obj == 0) {
+    mem_Free(bk);
+    return 0;
+  }
+  if (at != 0) {
+    d3if_Show(bk->obj, 0);
+    bk->hidden = bk->obj;
+    bk->obj =
+        d3_CreateObject(bk->obj->parent, &bk->obj->pos, &bk->obj->rotation, at);
+  } else {
+    bk->hidden = 0;
+  }
+  bk->obj->objectFlags &= ~D3OF_SHADOWFAKE;
+  bk->npages = n;
+  bk->page = 0;
+  bk->btnNext = -1;
+  bk->btnPrev = -1;
+  count = n;
+  va_start(ap, n);
+  for (i = 0; i < count; i++) {
+    bk->views[i] = d2_LoadView(0, 0, va_arg(ap, char *));
+    if (bk->views[i] == 0) {
+      mem_Free(bk);
+      return 0;
+    }
+    sprintf(top, "Buch_Seite%i_oben_ns_nm", i + 1);
+    sprintf(bottom, "Buch_Seite%i_unten_ns_nm", i + 1);
+    d2_FillViewTextures(bk->views[i], top, bottom);
+    for (j = 0; j < bk->obj->info->mesh->ntex; j++) {
+      if (_strcmpi(bk->obj->info->texHandles[j]->name, top) == 0) {
+        d2_Views_jzo5[bk->views[i]].pageTex[0] = bk->obj->info->texHandles[j]->d3dtex;
+        bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].viewSurf->tex;
+      } else if (_strcmpi(bk->obj->info->texHandles[j]->name, bottom) == 0) {
+        d2_Views_jzo5[bk->views[i]].pageTex[1] = bk->obj->info->texHandles[j]->d3dtex;
+        bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].texSurf->tex;
+      }
+    }
+    d2_RedrawView(bk->views[i]);
+    if (count > 2)
+      d2_EnableViewObjects(bk->views[i], 0);
+  }
+  if (d3d_ZEnabled != 0) {
+    bk->zbuffer = d3d_ZEnabled;
+    d3d_SetWBuffer(0);
+  }
+  sb_PlaySample(snd_BookBank, "Aufklappen_s", 1, 0x3f, 0x7f, 0, 0);
+  return bk;
+}
+#else
 SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   SVBOOK *bk;
   int i, count;
@@ -6797,19 +6862,32 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   sb_PlaySample(snd_BookBank, "Aufklappen_s", 1, 0x3f, 0x7f, 0, 0);
   return bk;
 }
+#endif
 /* 0x52f530, closes a book: releases the model's textures (and shows the hidden model again, which becomes the book's
    when it had one), clears and closes the npages page views, removes the two buttons, restores the w-buffer state
    (the zbuffer of the opening) and plays the closing sound "Zuklappen_s"; frees the record */
 
-/* tl:0x51d820: the TL form is not written: before the copy is deleted it gives each texture handle of the book's
-   surface back the texture it had (where it is a page's view texture: D2VIEW pageTex, tl:0x51d887 .. 0x51d8d6). */
 void sv_CloseBook(SVBOOK *bk) {
   int i, *p;
+#ifdef DCP_TARGET_tl
+  int j;
+#endif
 
   if (bk != 0) {
     d3t_ReleaseObjectTextures(bk->obj);
     if (bk->hidden != 0) {
       d3if_Show(bk->hidden, 1);
+#ifdef DCP_TARGET_tl /* tl:0x51d852: before the copy is deleted each texture of its surface that shows a page's view
+                        gets back the one it had (sv_OpenBook, D2VIEW pageTex) */
+      for (j = 0; j < bk->obj->info->mesh->ntex; j++) {
+        for (i = 0; i < bk->npages; i++) {
+          if (bk->obj->info->texHandles[j]->d3dtex == d2_Views_jzo5[bk->views[i]].viewSurf->tex)
+            bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].pageTex[0];
+          else if (bk->obj->info->texHandles[j]->d3dtex == d2_Views_jzo5[bk->views[i]].texSurf->tex)
+            bk->obj->info->texHandles[j]->d3dtex = d2_Views_jzo5[bk->views[i]].pageTex[1];
+        }
+      }
+#endif
       d3if_Delete(bk->obj);
       bk->obj = bk->hidden;
     }

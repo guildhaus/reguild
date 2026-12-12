@@ -3165,6 +3165,7 @@
 0x0051d190 sv_UpdateBandLed
 0x0051d480 sv_DrawRubberBand
 0x0051d510 sv_BookKeys
+0x0051d820 sv_CloseBook
 0x0051d9c0 sv_UpdateBook
 0x0051dad0 sv_TurnBook
 0x0051ddb0 sv_BookForward
