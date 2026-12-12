@@ -45,52 +45,6 @@ void d2_DrawNothing(
 #include "ts_texture.h"
 #include "vfs.h"
 #include "shp.h"
-#ifdef DCP_TARGET_tl
-#include "d8_com.h"
-extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
-extern int d2_ShapeFormat;         /* tl:0x628108, shp.c */
-extern int d2_ShapeMaxTile;        /* tl:0x628110, shp.c */
-extern int d2_QuadZ;               /* tl:0x71b928, shp.c */
-extern struct ID3DXRenderToSurface *d2_RenderTarget; /* tl:0x71b90c, surface.c */
-extern char d2_TexPow2;            /* tl:0x6280d0, surface.c */
-extern char d2_TexSquare;          /* tl:0x6280d1, surface.c */
-extern int d2_MaxTexSize;          /* tl:0x6280d4, surface.c */
-/* d8_vesa.h's D3DCAPS8 d8_D3DCaps (tl:0x1473640), its first 0x60 bytes: d2.c cannot include <d3d8.h> (see
-   d8_DisplayMode below) */
-extern struct {
-  DWORD pad00[15];
-  DWORD TextureCaps; /* 0x3c */
-  DWORD pad40[6];
-  DWORD MaxTextureWidth, MaxTextureHeight; /* 0x58 / 0x5c */
-} d8_D3DCaps;
-/* D3DSURFACE_DESC, what the TL's d2_GetSurfaceDesc (surface.c) fills */
-typedef struct {
-  int Format, Type;
-  DWORD Usage;
-  int Pool;
-  UINT Size;
-  int MultiSampleType;
-  UINT Width, Height;
-} D2SURFDESC8;
-struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
-void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */
-int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
-int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
-int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
-void d2_ReleaseRenderTarget(void); /* tl:0x469240, surface.c */
-void d2_HidePicture(void);         /* tl:0x45d790, below */
-typedef struct {
-  DWORD X, Y, Width, Height;
-  float MinZ, MaxZ;
-} D2VIEWPORT8; /* <d3d8.h>'s D3DVIEWPORT8 (d2.c is on the exe's <d3d.h>) */
-typedef struct {
-  LONG x1, y1, x2, y2;
-} D2RECT8;                      /* <d3d8.h>'s D3DRECT */
-extern D2VIEWPORT8 d3d_Viewport; /* tl:0xff7ae0, src/tl/d3_d3d.c */
-/* d8_vesa.h's D3DDISPLAYMODE d8_DisplayMode (tl:0x1473760): d2.c cannot include <d3d8.h> beside the exe's <d3d.h>
-   (ts_texture.h) */
-extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
-#endif
 
 /* full rebuild: the symbols whose original addresses the code above spells literally */
 extern struct D3OBJECT *d3s_Lights[4];
@@ -98,12 +52,8 @@ extern struct D3OBJECT *d3s_Lights[4];
 char d2_FormsDir[256] =
     "forms\\"; /* 0x5fe608, "forms\\", prefix of a form file name (a 256-byte path buffer: main_OpenScreen sprintfs into it) */
 float d2_ScreenScale = 1.0f; /* 0x5fe708, screen width / 800 */
-#ifdef DCP_TARGET_tl
-int d2_PicLimit = 10000000; /* tl:0x627b74, signed in the TL (d2_LoadPic tl:0x459634 jle) */
-#else
 unsigned int d2_PicLimit =
     8000000;             /* 0x5fe70c, bytes of pictures kept in memory */
-#endif
 int d2_PointerObj = -1;  /* 0x5fe710, focused object */
 int d2_HitObjId = -1;    /* 0x5fe714 */
 int d2_CurrentFont = -1; /* 0x5fe718 */
@@ -111,10 +61,8 @@ char d2_NoBackgroundRestore =
     1; /* 0x5fe71c, 1: the alternate background path - captions are drawn without saving / restoring the background underneath (d2_DrawWindowBackground, d2_DrawObjects); it is only compared to 1, no writer is drafted */
 char d2_Unk5fe71d =
     2; /* 0x5fe71d, a second 1-byte flag in the original's slot next to d2_NoBackgroundRestore: the value 2, never referenced by the code (no absolute address operand; the pad after d2_NoBackgroundRestore in our object would be zero) */
-#ifndef DCP_TARGET_tl /* the TL's .data has no slot between d2_Unk5fe71d and d2_SpaceWidth (tl:0x627b84 / 0x627b88) */
 int d2_PixelFormat =
     655; /* 0x5fe720, display colour format code copied from dd_PixelFormat (888 / 565 / 555) */
-#endif
 int d2_SpaceWidth = 8; /* 0x5fe724, width of a space */
 int d2_LetterGap = 2;  /* 0x5fe728, gap between letters */
 int d2_PointerWin =
@@ -132,15 +80,6 @@ int d2_MiscPic =
 int d2_PointerPicIndex = -1; /* 0x5fe750, "_MOUSE_CURSOR" */
 int d2_ExtraSymbolsPic = -1; /* 0x5fe754, "_EXTRA_SYMBOLS" */
 int d2_TextCursorPic = -1;   /* 0x5fe758, "_TEXT_CURSOR" */
-#ifdef DCP_TARGET_tl
-/* tl:0x627bc0, the picture scale factors of the scales -2 .. 2 (the TL's d2_DrawObjects tl:0x45dc13 reads
-   [picScale * 4 + tl:0x627bc8] for a scale other than 0 / 1 / -1) */
-float d2_ScaleFactors[5] = {0.5f, 1.0f, 1.0f, 1.0f, 1.5f};
-int d2_BackgroundPic = -1; /* tl:0x627bd4, the picture d2_ShowPicture tl:0x45d750 shows as the background */
-void *d2_BackgroundTex = 0; /* tl:0x71b8c8, its texture (d2_ShowPicture tl:0x45d750, d2_HidePicture tl:0x45d790) */
-char (*d2_NoDxtNames)[0x30] = 0; /* tl:0x71b8cc, the banks d2_LoadPic keeps uncompressed (d2_Open reads them) */
-int d2_NoDxtCount = 0;           /* tl:0x71b8d0 */
-#endif
 int d2_PointerMoved = 1;     /* 0x5fe75c */
 
 int d2_LastPointerX = 0;     /* 0x633f10, last pointer x */
@@ -155,10 +94,6 @@ void *d2_FrontSurf = 0;      /* 0x6ed928 */
 D2SURF *d2_BackSurf =
     0; /* 0x6ed92c, offscreen surface the layer draws into; blitted to d2_ScreenSurf */
 D2SURF *d2_BackgroundTile = 0; /* 0x6ed930 */
-#ifdef DCP_TARGET_tl
-int d2_PointerOffX = 0; /* tl:0x71b890, the mouse pointer's offset for the panel layout (sv_DrawPanelPointer sets */
-int d2_PointerOffY = 0; /* tl:0x71b894, it, the TL's d2_DrawObjects draws the pointer with it, tl:0x45e358) */
-#endif
 signed char d2_PicBase = 0;    /* 0x6ed934 */
 int d2_LastWindow = 0;         /* 0x6ed938, window created last */
 int d2_UnreadBss1 =
@@ -242,15 +177,10 @@ int d2_PtrYVal;         /* 0xfa5f0c, pointer y */
 char d2_GraphicsPathname[256];    /* 0xfa5f20 */
 D2INPUT d2_Inputs_arr[0x80]; /* 0xfa6020 */
 D2VIEW d2_Views_jzo5[0x30];   /* 0xfb1020 */
-#ifdef DCP_TARGET_tl
-int d2_ScreenHVar;  /* tl:0xfe58f0, a dword in the TL (read with mov / fild dword) */
-int d2_ScreenWidth; /* tl:0xfe58f4 */
-#else
 short
     d2_ScreenHVar; /* 0xfb9070, common: tentative as in the original (the common block past LIBC's .bss; VC6 keeps
                   d2_ResizeWindow's arithmetic on it in a word register only when it does not know its place) */
 short d2_ScreenWidth;    /* 0xfb9072, common */
-#endif
 char d2_szGfxDir[256]; /* 0xf8ef80, the game root path */
 int d2_HelpX;    /* 0xfa5f00 */
 int d2_HelpY;    /* 0xfa5f04 */
@@ -259,35 +189,6 @@ d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against (one memset 
 
 /* 0x4687a0, drops the picture that was used longest ago (not locked, not in use); 0 if there is none */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x459480, the TL's: the times compared signed; a bank (type below 0x10) freed through d2_FreeBank */
-int d2_FreeOldest(void) {
-  int i, best;
-  int t;
-  D2PIC *p;
-
-  best = -1;
-  t = d3_Time;
-  for (i = 1; i < d2_NPics; i++) {
-    p = &d2_Pics[i];
-    if ((int)p->lastuse < t && p->refs <= 0 && !(p->flags & 1) && p->data && p->size) {
-      t = p->lastuse;
-      best = i;
-    }
-  }
-  if (best == -1)
-    return 0;
-  if (d2_Pics[best].type < 0x10)
-    d2_FreeBank(d2_Pics[best].data);
-  else {
-    mem_Free(d2_Pics[best].data);
-    d2_Pics[best].data = NULL;
-  }
-  d2_Pics[best].data = NULL;
-  d2_PicBytes -= d2_Pics[best].size;
-  return 1;
-}
-#else
 int d2_FreeOldest(void) {
   int i, best;
   unsigned int t;
@@ -312,7 +213,6 @@ int d2_FreeOldest(void) {
   d2_PicBytes -= d2_Pics[best].size;
   return 1;
 }
-#endif
 /* 0x468860, first free entry of the object list, -1 if it is full */
 
 int d2_FindFreeObj(void) {
@@ -338,9 +238,6 @@ int d2_FindPic(char *name) {
 int d2_LoadPic(int idx, char *path) {
   char buf[128];
   void *data;
-#ifdef DCP_TARGET_tl
-  int i, dxt;
-#endif
 
   if (!d2_Pics[idx].data) {
     while (d2_Pics[idx].size + d2_PicBytes > d2_PicLimit)
@@ -361,138 +258,20 @@ int d2_LoadPic(int idx, char *path) {
     fseek(d2_File, d2_Pics[idx].offset, 0);
     fread(d2_Pics[idx].data, d2_Pics[idx].size, 1, d2_File);
     if (d2_Pics[idx].type < 0x10) {
-#ifdef DCP_TARGET_tl /* tl:0x45971a: the file's bank becomes a TL bank of textures, uncompressed for the banks
-                        d2_Open listed */
-      dxt = d2_ShapeDXT5;
-      for (i = 0; i < d2_NoDxtCount; i++)
-        if (stricmp(d2_NoDxtNames[i], d2_Pics[idx].name) == 0) {
-          d2_ShapeDXT5 = 0;
-          break;
-        }
-      data = d2_Pics[idx].data;
-      d2_Pics[idx].data = d2_LoadBank(data);
-      mem_Free(data);
-      d2_ShapeDXT5 = dxt;
-#else
       data = d2_Pics[idx].data;
       if (d2_PalDepth != ((D2BANK *)data)->kind &&
           ((D2BANK *)data)->kind != 0)
         d2_Pics[idx].data = d2_BankConvertTo16(data, d2_PalDepth, 0);
-#endif
     }
     d2_PicBytes += d2_Pics[idx].size;
   }
   fclose(d2_File);
   return 1;
 }
-#ifdef DCP_TARGET_tl
-/* tl:0x4597d0, the TL's: reads the picture idx's bytes from the file path (default: the archive) into a new block
-   the caller frees, without keeping them in d2_Pics (sv_BuildScreenLayout's panel picture); 0 if the file does
-   not open. The name is ours */
-
-void *d2_LoadPicData(int idx, char *path) {
-  void *data;
-
-  if (d2_Pics[idx].flags & 2)
-    idx += d2_PicBase;
-  data = mem_Alloc(d2_Pics[idx].size, "d2:d2_LoadObj");
-  if (path)
-    d2_File = fopen(path, "rb");
-  else
-    d2_File = fopen(d2_GraphicsPathname, "rb");
-  if (!d2_File)
-    return 0;
-  fseek(d2_File, d2_Pics[idx].offset, 0);
-  fread(data, d2_Pics[idx].size, 1, d2_File);
-  fclose(d2_File);
-  return data;
-}
-#endif
 /* 0x468a90, frees everything of the layer: removes the open windows (d2_WinsTbl, 0x60) and the objects, frees the
    loaded picture data (d2_Pics, 0x800; the base reread after each free, the offset kept as an int as the original
    addresses [offset + base]) and the surfaces, the light table, the caption sprite, the archive file and the tables */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x459890: a picture below type 0x10 is a TL bank (d2_FreeBank); the screen surface wraps the back buffer (its
-   surface released first); no back / front surface; the list of banks kept uncompressed (d2_NoDxtNames) */
-void d2_Exit(void) {
-  int i;
-  D2PIC *p;
-
-  d2_FreeFades();
-  for (i = 0; i < 0x60; i++)
-    if (d2_WinsTbl[i].active == 1)
-      d2_RemoveWindow(i);
-  for (i = 0; i < 0x2ff; i++)
-    d2_RemoveObj(i);
-  for (i = 0; i < 0x800; i++) {
-    p = &d2_Pics[i];
-    if (p->data != 0 && p->size != 0) {
-      if (p->type < 0x10) {
-        d2_FreeBank(p->data);
-      } else {
-        mem_Free(p->data);
-        p->data = 0;
-      }
-      d2_PicBytes -= p->size;
-      p->data = 0;
-    }
-  }
-  if (d2_ScreenSurf != 0) {
-    d8_RefCount = ((D8COM *)d2_ScreenSurf->surf)->lpVtbl->Release((D8COM *)d2_ScreenSurf->surf);
-    d2_ScreenSurf->surf = 0;
-    d2_FreeSurface(d2_ScreenSurf);
-    d2_ScreenSurf = 0;
-  }
-  if (d2_BackgroundTile != 0) {
-    d2_FreeSurface(d2_BackgroundTile);
-    d2_BackgroundTile = 0;
-  }
-  d2_FreeLightTable();
-  if (d2_CaptionTex != 0) {
-    d3if_FreeSprite(d2_CaptionTex);
-    d2_CaptionTex = 0;
-  }
-  if (d2_File != 0)
-    fclose(d2_File);
-  d2_FontPic = 0;
-  d2_File = 0;
-  if (d2_DrawOrder != 0) {
-    mem_Free(d2_DrawOrder);
-    d2_DrawOrder = 0;
-  }
-  if (d2_Objs_ptr != 0) {
-    mem_Free(d2_Objs_ptr);
-    d2_Objs_ptr = 0;
-  }
-  if (d2_Pics != 0) {
-    mem_Free(d2_Pics);
-    d2_Pics = 0;
-  }
-  if (d2_Dirty[0] != 0) {
-    mem_Free(d2_Dirty[0]);
-    d2_Dirty[0] = 0;
-  }
-  if (d2_Dirty[1] != 0) {
-    mem_Free(d2_Dirty[1]);
-    d2_Dirty[1] = 0;
-  }
-  if (d2_RedrawInfo2 != 0) {
-    mem_Free(d2_RedrawInfo2);
-    d2_RedrawInfo2 = 0;
-  }
-  if (d2_Shapes != 0) {
-    mem_Free(d2_Shapes);
-    d2_Shapes = 0;
-  }
-  if (d2_NoDxtNames != 0) {
-    mem_Free(d2_NoDxtNames);
-    d2_NoDxtNames = 0;
-  }
-  d2_ExitShapes();
-  d2_ReleaseRenderTarget();
-}
-#else
 void d2_Exit(void) {
   int i, base, t;
   int *w;
@@ -578,7 +357,6 @@ void d2_Exit(void) {
     d2_Shapes = 0;
   }
 }
-#endif
 /* 0x468c70, draws the saved background back for the shapes of a buffer and removes them */
 
 void d2_RestoreShapes(D2VIEW *buf) {
@@ -589,10 +367,8 @@ void d2_RestoreShapes(D2VIEW *buf) {
     for (i = 0; i < 0x300; i++) {
       s = &d2_Shapes[i];
       if (s->owner == buf) {
-#ifndef DCP_TARGET_tl /* tl:0x459a90: the TL only forgets them */
         d2_BlitPart(s->x, s->y, s->w, s->h, buf->texSurf, s->x, s->y,
                     buf->viewSurf);
-#endif
         memset(s, 0, sizeof(D2SHAPE));
       }
     }
@@ -631,11 +407,6 @@ int d2_AddToWin(int obj, int win) {
 }
 /* 0x468e30, draws the saved background back for all dirty rectangles of the current page */
 
-#ifdef DCP_TARGET_tl
-/* the TL's is empty: sv_RunFrame calls the empty functions' ICF survivor here (tl:0x51efea, the image's
-   d3t_InflateObjectTree) */
-void d2_FlushDirty(void) {}
-#else
 void d2_FlushDirty(void) {
   int n = d2_DirtyCount[dd_Page];
   int i;
@@ -653,7 +424,6 @@ void d2_FlushDirty(void) {
   }
   d2_DirtyCount[dd_Page] = 0;
 }
-#endif
 /* 0x468eb0, adds a rectangle (clipped, x made even) to the dirty list of the current page */
 
 void d2_AddDirty(int x, int y, int w, int h) {
@@ -693,11 +463,7 @@ void d2_AddDirty(int x, int y, int w, int h) {
 void d2_AddShape(int x, int y, int w, int h, D2VIEW *buf) {
   int i;
 
-#ifdef DCP_TARGET_tl /* tl:0x459c16: the test is of viewTex's address (never 0) */
-  if (buf->active && &buf->viewTex) {
-#else
   if (buf->active && buf->texSurf) {
-#endif
     if (x > d2_ClipRight)
       x = d2_ClipRight;
     if (x & 1) {
@@ -755,20 +521,11 @@ void *d2_GetPic(int idx) {
 /* 0x469180, the same, giving the data and the index of the picture used */
 
 int d2_GetPicEx(int idx, void **pic, int *real) {
-#ifdef DCP_TARGET_tl /* tl:0x459e19: the picture used is the one after the base shift */
-  int j;
-
-  d2_PicShift = 0;
-  if (d2_Pics[idx].flags & 2)
-    idx += d2_PicBase;
-  j = idx;
-#else
   int j = idx;
 
   d2_PicShift = 0;
   if (d2_Pics[idx].flags & 2)
     idx += d2_PicBase;
-#endif
   if ((d2_Pics[idx].type == 5 || d2_Pics[idx].type == 8) &&
       d2_Pics[idx].offset == 0) {
     if (!d2_Pics[d2_Pics[idx].base].data)
@@ -786,11 +543,7 @@ int d2_GetPicEx(int idx, void **pic, int *real) {
 void d2_SetObjPic(int obj, int pic) {
   D2OBJ *o = &d2_Objs_ptr[obj];
 
-#ifdef DCP_TARGET_tl /* tl:0x459eb0: also when the picture is the same */
-  {
-#else
   if (o->pic != pic) {
-#endif
     if (o->type < 0x40)
       d2_SubRefcount(o->pic);
     o->data = d2_GetPic(pic);
@@ -825,9 +578,7 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   d2_DrawShape(x, y, arg, pic, 0);
   d2_DrawShape(x, f0->h + 100 + y, arg, pic, 1);
   d2_DrawShape(x, f0->h + y, arg, pic, 2);
-#ifndef DCP_TARGET_tl /* the TL keeps no dirty rectangles (tl:0x45a020) */
   d2_AddDirty(x - 0xc, y, 0x40, f1->h + 100 + f0->h);
-#endif
   y = dm_L.y - (f3->h >> 1);
   x += (f0->w >> 1) - (f3->w >> 1);
   d2_DrawShape(x, y, arg, pic, 3);
@@ -836,11 +587,7 @@ void d2_DrawFrame(D2INPUT *dlg, void *arg) {
   if (dlg->value < 100000 && -100000 < dlg->value) {
     d2_SetFont(d2_DefaultFont + 1);
     itoa(dlg->value, buf, 10);
-#ifdef DCP_TARGET_tl /* tl:0x45a0bb: the locals */
-    d2_DrawTextBox(x, y, f3->w, f3->h, arg, buf, 8);
-#else
     d2_DrawTextBox(d2_PointerXVal, d2_PtrYVal, f3->w, f3->h, arg, buf, 8);
-#endif
   }
 }
 /* 0x4694c0, draws an input field (and the slider-like frame around it) */
@@ -927,13 +674,6 @@ void d2_DrawInput(int idx, D2SURF *surf) {
       ip = d2_GetPic(in->icon);
       d2_Objs_ptr[in->obj].picW = ip->w;
       d2_Objs_ptr[in->obj].picH = ip->h;
-#ifdef DCP_TARGET_tl /* tl:0x45a531: no shadow; a greyed empty icon drawn in mode 2 instead of plain */
-      o = &d2_Objs_ptr[in->obj];
-      if (d2_Objs_ptr[in->obj].greyed && o->fillFraction == 0.0f)
-        d2_DrawShapeMode2(in->x, in->y, surf, ip, d2_PicShift);
-      else
-        d2_DrawShape(in->x, in->y, surf, ip, d2_PicShift);
-#else
       if (d2_Objs_ptr[in->obj].textShadow)
         d2_DrawShapeMode2(in->x + 8, in->y + 8, d2_ScreenSurf, ip, d2_PicShift);
       d2_DrawShape(in->x, in->y, surf, ip, d2_PicShift);
@@ -942,7 +682,6 @@ void d2_DrawInput(int idx, D2SURF *surf) {
         if (o->fillFraction == 0.0f)
           d2_DrawShapeMode2(in->x, in->y, surf, ip, d2_PicShift);
       }
-#endif
       o = &d2_Objs_ptr[in->obj];
       if (d2_Objs_ptr[in->obj].fillFraction != 0.0f) {
         hv = d2_ClipBottom;
@@ -975,11 +714,7 @@ void d2_DrawInput(int idx, D2SURF *surf) {
   }
   if (d2_HitObjId != -1) {
     o = &d2_Objs_ptr[in->obj];
-#ifdef DCP_TARGET_tl /* tl:0x45a7e6 reads the caption (tl:0xcc), 0x24 past the label in the TL's D2OBJ */
-    if (d2_Objs_ptr[in->obj].caption[0] && d2_Objs_ptr + d2_HitObjId == o &&
-#else
     if (d2_Objs_ptr[in->obj].label[0x20] && d2_Objs_ptr + d2_HitObjId == o &&
-#endif
         d2_FocusedInput == 0) {
       d2_PendingCaptionObj = o;
       d2_PendingCaptionWin = o->win;
@@ -1243,17 +978,11 @@ int d2_OpenSlider(int x, int y, int len, int p4, int p5, int pic,
   d2_Objs_ptr[obj].u.s.len = len;
   d2_Objs_ptr[obj].u.s.value2 = p5 / 2;
   d2_Objs_ptr[obj].u.s.firstPic = pic;
-#ifndef DCP_TARGET_tl /* the TL's D2OBJ has no scale (include/d2_types.h) */
   d2_Objs_ptr[obj].scale = 1;
-#endif
   d2_Objs_ptr[obj].clipy0 = 0;
   d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
   d2_Objs_ptr[obj].clipx0 = 0;
   d2_Objs_ptr[obj].clipx1 = d2_ScreenWidth;
-#ifdef DCP_TARGET_tl /* tl:0x45b1f2: the TL keeps no track image; the data is the slider's picture */
-  d2_Objs_ptr[obj].data = d2_GetPic(pic);
-  return obj;
-#else
   memset(&desc, 0, sizeof desc);
   desc.w = mw * 3;
   desc.h = mh * 3;
@@ -1279,7 +1008,6 @@ int d2_OpenSlider(int x, int y, int len, int p4, int p5, int pic,
   }
   d2_UnlockSurface(d2_Objs_ptr[obj].u.s.img);
   return obj;
-#endif
 }
 /* 0x46a960, the same on a window */
 
@@ -1302,292 +1030,6 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
 }
 /* 0x46aa00, draws a slider (flags 2: horizontal, 1: vertical): track, filled part, thumb, arrows, value */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45b2a0, the TL's: the track drawn as shape tiles (frame 1 the track, 4 the second value, 2 / 1 the filled
-   part; greyed with mode 2 while clickDisabled), the tile counts in d2_HelpX (horizontal) / d2_HelpY (vertical);
-   flags 0x400 fills with two quads of the background tile in the value's colour (d2_SetMode5Colour); the arrows
-   take frame 6's size when the bank has one, else the thumb's (3); no dirty rectangles; the vertical slider draws
-   only its track. Draft (tails, noted): VC6 hoists spr0->h and the frame 0 (`push ecx`) above the greyed test where
-   the image pushes 0 and loads spr0->h in each arm (+0x942); operand / load order in the arrows' x sums and in the
-   vertical loops' y (fild / imul order, +0x10de); every spelling of the sums tried compiles the same */
-void d2_DrawSlider(int id, D2SURF *surf) {
-  D2OBJ *w;
-  D2SHP *spr0, *spr1, *spr3, *spr6;
-  void *sprites;
-  unsigned int flags;
-  int len, value, max, min, range;
-  float flen, pos1, pos2, t;
-  int hilo = 0, hihi = 0;
-  int k, n, mx, ip, dy, tx, ty, tw, x1, y1;
-  unsigned char color;
-  struct D2QUAD *q;
-  unsigned char rgb[3];
-  char buf2[32];
-  char buf[512];
-
-  sprites = d2_Objs_ptr[id].data;
-  w = &d2_Objs_ptr[id];
-  spr1 = d2_GetFrame(sprites, 1);
-  spr0 = d2_GetFrame(sprites, 0);
-  spr3 = d2_GetFrame(sprites, 3);
-  spr6 = d2_GetFrame(sprites, 6);
-  value = w->u.s.value;
-  max = w->u.s.max;
-  flags = w->u.s.flags;
-  min = w->u.s.min;
-  len = w->u.s.len;
-  range = max - min;
-  if (range == 0) {
-    pos1 = pos2 = (float)min;
-  } else {
-    float scale = (float)len / range;
-    pos1 = (value - min) * scale;
-    pos2 = (w->u.s.value2 - min) * scale;
-  }
-  if (pos1 > 0.0f && pos1 < 1.0f)
-    pos1 = 1.0f;
-  if (pos2 > 0.0f && pos2 < 1.0f)
-    pos2 = 1.0f;
-  if (flags & 2) {
-    d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-    flen = (float)len;
-    if (flen - pos1 > 0.0f && !(flags & 8)) {
-      d2_HelpX = (int)(flen / spr1->w + 1.0f);
-      if (max == min)
-        d2_HelpX = 1;
-      if (w->clickDisabled) {
-        for (k = 0; k < d2_HelpX; k++)
-          d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
-                            (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
-      } else {
-        for (k = 0; k < d2_HelpX; k++)
-          d2_DrawShape(spr1->w * k + spr0->w + w->x,
-                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
-      }
-    }
-    if (!(flags & 0x400)) {
-      if ((flags & 0x10) && pos2 > 0.0f) {
-        d2_SetClipRect(w->x, surf->top, (int)(spr0->w + w->x + pos2),
-                       surf->bottom);
-        d2_HelpX = (int)(pos2 / spr1->w + 1.0f);
-        for (k = 0; k < d2_HelpX; k++)
-          d2_DrawShape(spr1->w * k + spr0->w + w->x,
-                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 4);
-        d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-      }
-      if (pos1 > 0.0f) {
-        if (!(flags & 8)) {
-          d2_SetClipRect(spr0->w + w->x, surf->top,
-                         (int)(spr0->w + w->x + pos1), surf->bottom);
-          d2_HelpX = (int)(pos1 / spr1->w + 1.0f);
-          if (w->clickDisabled) {
-            for (k = 0; k < d2_HelpX; k++)
-              d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
-                                (spr3->h - spr1->h) / 2 + w->y, surf, sprites,
-                                2);
-          } else {
-            for (k = 0; k < d2_HelpX; k++)
-              d2_DrawShape(spr1->w * k + spr0->w + w->x,
-                           (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 2);
-          }
-          d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-        } else {
-          d2_SetClipRect(spr0->w + w->x, surf->top,
-                         (int)(spr0->w + w->x + pos1), surf->bottom);
-          d2_HelpX = (int)(pos1 / spr1->w + 1.0f);
-          if (w->clickDisabled) {
-            for (k = 0; k < d2_HelpX; k++)
-              d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
-                                (spr3->h - spr1->h) / 2 + w->y, surf, sprites,
-                                1);
-          } else {
-            for (k = 0; k < d2_HelpX; k++)
-              d2_DrawShape(spr1->w * k + spr0->w + w->x,
-                           (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
-          }
-        }
-      }
-      d2_SetClipRect(w->x, surf->top, w->x + spr0->w * 2 + len, surf->bottom);
-    } else {
-      dd_RGB(0xff, 0x80, 0);
-      t = (float)(pos1 / flen * 2.0);
-      if (t < 1.0) {
-        rgb[0] = 0xc4 - (int)(-24.0f * t);
-        rgb[1] = (int)(220.0f * t);
-        rgb[2] = (int)(t * 0.0f);
-      } else {
-        t -= 1.0;
-        rgb[0] = 0xdc - (int)(194.0 * t);
-        rgb[1] = 0xdc - (int)(135.0 * t);
-        rgb[2] = (int)(t * 0.0);
-      }
-      d2_SetMode5Colour(rgb[0], rgb[1], rgb[2]);
-      q = d2_QueueQuad(w->x, (spr3->h - spr1->h) / 2 + w->y, w->w, w->h,
-                       d2_BackgroundTile->tex, 0);
-      if (q)
-        d2_SetQuadColour(q, 1, 1, 1);
-      d2_SetClipRect(spr0->w + w->x, surf->top, (int)(spr0->w + w->x + pos1),
-                     surf->bottom);
-      q = d2_QueueQuad(spr0->w + w->x, (spr3->h - spr1->h) / 2 + w->y,
-                       (int)pos1, w->h, d2_BackgroundTile->tex, 0);
-      if (q)
-        d2_SetQuadColour(q, rgb[0], rgb[1], rgb[2]);
-      d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-      if (!(flags & 8)) {
-        n = (int)(flen / spr1->w + 1.0f);
-        for (k = 0; k < n; k++)
-          d2_DrawShape(spr1->w * k + spr0->w + w->x,
-                       (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);
-      }
-      d2_SetClipRect(w->clipx0, w->clipy0, w->clipx1, w->clipy1);
-    }
-    if (!(flags & 0x20)) {
-      if (d2_PointerObj == w->id && !(flags & 0x40)) {
-        if (w->buf && w->buf->loaded)
-          mx = d2_PointerXVal;
-        else
-          mx = d2_iMouseX;
-        if (spr6) {
-          if (mx >= w->x && mx < spr6->w + w->x)
-            hilo = 1;
-          else if (mx >= w->w - spr6->w + w->x && mx < w->w + w->x)
-            hihi = 1;
-        } else {
-          if (mx >= w->x && mx < spr3->w + w->x)
-            hilo = 1;
-          else if (mx >= w->w - spr3->w + w->x && mx < w->w + w->x)
-            hihi = 1;
-        }
-      }
-      w->hilo = hilo;
-      w->hihi = hihi;
-      if (w->greyed) {
-        d2_DrawShapeMode2(w->x, (spr3->h - spr0->h) / 2 + w->y, surf, sprites,
-                          0);
-        if (!d2_DrawShapeMode2(spr0->w + w->x + len,
-                               (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 5))
-          d2_DrawShapeMode2(spr0->w + w->x + len,
-                            (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 0);
-      } else {
-        d2_DrawShape(w->x, (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 0);
-        if (!d2_DrawShape(spr0->w + w->x + len, (spr3->h - spr0->h) / 2 + w->y,
-                          surf, sprites, 5))
-          d2_DrawShape(spr0->w + w->x + len, (spr3->h - spr0->h) / 2 + w->y,
-                       surf, sprites, 0);
-      }
-      if (hilo) {
-        if (spr6)
-          d2_DrawShapeMode3(w->x, (spr3->h - spr0->h) / 2 + w->y, surf,
-                            sprites, 6);
-        else
-          d2_DrawShapeMode3(w->x, (spr3->h - spr0->h) / 2 + w->y, surf,
-                            sprites, 3);
-      } else if (hihi) {
-        d2_SetClipRect(w->clipx0, w->clipy0, w->clipx1, w->clipy1);
-        if (spr6)
-          d2_DrawShapeMode3(w->w - spr6->w + w->x,
-                            (spr6->h - spr0->h) / 2 + w->y, surf, sprites, 7);
-        else
-          d2_DrawShapeMode3(w->w - spr3->w + w->x,
-                            (spr3->h - spr0->h) / 2 + w->y, surf, sprites, 3);
-      }
-    }
-    if (!(flags & 0x48)) {
-      ip = (int)pos1;
-      d2_DrawShape(spr0->w - spr3->w / 2 + ip + w->x, w->y, surf, sprites, 3);
-      if (w->list[0]) {
-        d2_ListCopyItem(id, value, buf);
-        if (w->font)
-          d2_SetFont(w->font);
-        else
-          d2_SetFont(d2_DefaultFont + 1);
-        d2_DrawTextBox(spr0->w - spr3->w / 2 + ip + w->x,
-                       spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 1, spr3->w,
-                       spr3->h, surf, buf, 8);
-      } else {
-        if (w->font)
-          d2_SetFont(w->font);
-        else
-          d2_SetFont(d2_DefaultFont + 1);
-        x1 = spr0->w - spr3->w / 2 + ip + w->x;
-        y1 = spr3->h / 2 - d2_FontHeight_val / 2 + w->y + 2;
-        if (flags & 0x1000)
-          sprintf(buf, "%i%%", value);
-        else if (flags & 0x800)
-          sprintf(buf, "%i%%", (int)(value * 100.0f / max + 0.5));
-        else
-          sprintf(buf, "%i", value);
-        d2_DrawTextBox(x1, y1, spr3->w, spr3->h, surf, buf, 8);
-      }
-    }
-    if (flags & 4) {
-      d2_SetClipRect(0, 0, surf->w, surf->h);
-      if (w->font)
-        d2_SetFont(w->font);
-      else if (w->win)
-        d2_SetFont(w->win->font);
-      else
-        d2_SetFont(d2_DefaultFont + 1);
-      if (w->dirty) {
-        itoa(value, buf2, 10);
-        d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-        d2_DrawText((int)pos1 + w->x, w->y - 0x10, surf, buf2, 0);
-      }
-      sprintf(buf2, "%i", min);
-      dy = (d2_FontHeight_val - spr0->h) / 2 - 1;
-      d2_DrawText(w->x - d2_TextWidth(buf2, d2_CurrentFont) - 4, w->y - dy,
-                  surf, buf2, 0);
-      sprintf(buf2, "%i", max);
-      d2_DrawText(w->w + w->x + 4, w->y - dy, surf, buf2, 0);
-    }
-    if (w->label[0]) {
-      color = 8;
-      d2_SetClipRect(0, 0, surf->w, surf->h);
-      if (w->font)
-        d2_SetFont(w->font);
-      else
-        d2_SetFont(d2_DefaultFont + 1);
-      tx = w->x;
-      ty = w->y - 0xd;
-      tw = w->w;
-      if (flags & 0x80) {
-        tw = d2_TextWidth(w->label, d2_DefaultFont);
-        ty = w->y;
-        tx = w->x - tw - 0x18;
-        color = 0x10;
-      }
-      d2_DrawTextBox(tx, ty, tw, 0x20, surf, w->label, color);
-    }
-  } else if (flags & 1) {
-    flen = (float)len;
-    if (flen - pos1 > 0.0f && !(flags & 8)) {
-      d2_HelpY = (int)(flen / spr1->h + 1.0f);
-      for (k = 0; k < d2_HelpY; k++)
-        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
-                     (k - 1) * spr1->h + spr0->h + w->y, surf, sprites, 1);
-    }
-    if ((flags & 0x10) && pos2 > 0.0f) {
-      d2_SetClipRect(w->x, spr0->h + w->y, w->w + w->x,
-                     w->y - spr0->h + w->h);
-      d2_HelpY = (int)(pos2 / spr1->h + 1.0f);
-      for (k = 0; k < d2_HelpY; k++)
-        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
-                     (int)(w->h - pos2 - spr0->h + (spr1->h * k + w->y)), surf,
-                     sprites, 4);
-    }
-    if (pos1 > 0.0f) {
-      d2_SetClipRect(w->x, (int)(w->h - spr0->h + w->y - pos1), w->w + w->x,
-                     w->h - spr0->h + w->y);
-      d2_HelpY = (int)(pos1 / spr1->h + 1.0f);
-      for (k = 0; k < d2_HelpY; k++)
-        d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
-                     (int)(w->h - pos1 - spr0->h + (spr1->h * k + w->y)), surf,
-                     sprites, 1);
-    }
-  }
-  w->dirty = 0;
-}
-#else
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -1830,7 +1272,6 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   }
   w->dirty = 0;
 }
-#endif
 /* 0x46bc70, sets the widget's label (label, 0x3f bytes) */
 
 void d2_SetLabel(int id, char *s) { strncpy(d2_Objs_ptr[id].label, s, 0x3f); }
@@ -1916,11 +1357,7 @@ void d2_DrawButton(int id, D2SURF *surf) {
   void *sprites;
   int len, i;
   int frame = 0;
-#ifdef DCP_TARGET_tl /* tl:0x45c7e1: a byte */
-  unsigned char color = 8;
-#else
   int color = 8;
-#endif
 
   w = &d2_Objs_ptr[id];
   style = w->style;
@@ -1983,51 +1420,12 @@ void d2_CenterObj(int obj) {
 }
 /* 0x46c260, sets the width of an object and centres it again */
 
-#ifdef DCP_TARGET_tl
-void d2_SetObjWidth(int obj, int w) {
-#else
 void d2_SetObjWidth(int obj, short w) {
-#endif
   d2_Objs_ptr[obj].w = w;
   d2_CenterObj(obj);
 }
 /* 0x46c290, opens an object with w x h 16-bit pixels of its own, copied from src if given */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45cac0: the pixels go into a 16-bit (R5G6B5) texture of their own, row by row */
-int d2_OpenRaw(int x, int y, int w, int h, void *src) {
-  int obj, i;
-  D2SURF desc;
-  D2SURF *s;
-  char *p;
-
-  obj = d2_NewObject();
-  d2_Objs_ptr[obj].type = 0x47;
-  d2_Objs_ptr[obj].x = x;
-  d2_Objs_ptr[obj].y = y;
-  d2_Objs_ptr[obj].h = h;
-  d2_Objs_ptr[obj].w = w;
-  d2_Objs_ptr[obj].pic = -1;
-  d2_Objs_ptr[obj].clipy0 = 0;
-  d2_Objs_ptr[obj].clipy1 = d2_ScreenHVar;
-  d2_Objs_ptr[obj].clipx0 = 0;
-  d2_Objs_ptr[obj].clipx1 = d2_ScreenWidth;
-  D3_ZERO(&desc, sizeof(desc));
-  desc.w = w;
-  desc.h = h;
-  desc.format = 0x17; /* D3DFMT_R5G6B5 */
-  d2_Objs_ptr[obj].u.raw = (unsigned short *)d2_MakeSurface(&desc, 0);
-  s = (D2SURF *)d2_Objs_ptr[obj].u.raw;
-  if (d2_LockSurface(s) != 0) {
-    for (i = 0; i < h; i++) {
-      p = (char *)src + w * 2 * i;
-      memcpy(s->bits + s->pitch * i, p, w * 2);
-    }
-    d2_UnlockSurface((D2SURF *)d2_Objs_ptr[obj].u.raw);
-  }
-  return obj;
-}
-#else
 int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   int obj;
   int n;
@@ -2049,7 +1447,6 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
     memcpy(d2_Objs_ptr[obj].u.raw, src, n);
   return obj;
 }
-#endif
 /* 0x46c390, the same on a window */
 
 int d2_WinOpenRaw(int x, int y, int w, int h, void *src, int win) {
@@ -2061,22 +1458,6 @@ int d2_WinOpenRaw(int x, int y, int w, int h, void *src, int win) {
 }
 /* 0x46c3f0, copies the pixels of a raw object to the surface (clipped at the top and bottom) */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45cca0: the object's texture as a quad, at full brightness */
-void d2_DrawRaw(int obj, D2SURF *surf) {
-  D2OBJ *o = &d2_Objs_ptr[obj];
-  RECT r;
-  struct D2QUAD *q;
-
-  r.left = 0;
-  r.right = ((D2SURF *)o->u.raw)->texW;
-  r.top = 0;
-  r.bottom = ((D2SURF *)o->u.raw)->texH;
-  q = d2_QueueQuad(o->x, o->y, o->w, o->h, ((D2SURF *)o->u.raw)->tex, &r);
-  if (q != 0)
-    d2_SetQuadColour(q, 0xff, 0xff, 0xff);
-}
-#else
 void d2_DrawRaw(int obj, D2SURF *surf) {
   D2OBJ *o = &d2_Objs_ptr[obj];
   int i;
@@ -2091,7 +1472,6 @@ void d2_DrawRaw(int obj, D2SURF *surf) {
     memcpy(surf->bits + (o->y + i) * surf->pitch + o->x, o->u.raw + o->w * i,
            o->w * 2);
 }
-#endif
 /* 0x46c490, makes a radio button group of the n objects given; -1 if there is no free group */
 
 int d2_CreateRadioGroup(int n, ...) {
@@ -2186,11 +1566,7 @@ void d2_MenuNavigate(menu) int menu;
     sel = sel % count;
     if (dm_L.wup != 0) {
       o = &d2_Objs_ptr[d2_arRadios[menu].objs[sel]];
-#ifdef DCP_TARGET_tl /* tl:0x45d0a1: in double */
-      di_SetMousePos((int)(o->w * 0.5 + o->x), (int)(o->h * 0.5 + o->y));
-#else
       di_SetMousePos((int)(o->w * 0.5f + o->x), (int)(o->h * 0.5f + o->y));
-#endif
     }
   } else if (dii_Last == 0xd0 ||
              (dm_L.wdown != 0 && d2_PointerWinVisible == -1)) {
@@ -2203,11 +1579,7 @@ void d2_MenuNavigate(menu) int menu;
     sel = sel % count;
     if (dm_L.wdown != 0) {
       o = &d2_Objs_ptr[d2_arRadios[menu].objs[sel]];
-#ifdef DCP_TARGET_tl /* tl:0x45d0a1: in double */
-      di_SetMousePos((int)(o->w * 0.5 + o->x), (int)(o->h * 0.5 + o->y));
-#else
       di_SetMousePos((int)(o->w * 0.5f + o->x), (int)(o->h * 0.5f + o->y));
-#endif
     }
   }
   if (sel != -1) {
@@ -2223,14 +1595,10 @@ void d2_MenuNavigate(menu) int menu;
       d2_PointerObj = id;
       o = &d2_Objs_ptr[id];
       if (o->type == 9)
-#ifdef DCP_TARGET_tl /* tl:0x45d159: 1 or 2, as d2_HitTest */
-        d2_ClickId = ((unsigned char)o->style & 0x10) ? 1 : 2;
-#else
         if ((signed char)o->style & 0x10)
           d2_ClickId = 1;
         else
           d2_ClickId = 0;
-#endif
       else
         d2_ClickId = o->pic;
     }
@@ -2293,12 +1661,7 @@ void d2_SubRefcount(int pic) {
 }
 /* 0x46cb20, creates an object showing a picture at x, y */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45d2e0, draft: the image holds pic in ebx and the new object in ebp, ours the reverse */
-int d2_OpenPic(int x, int y, int pic) {
-#else
 int d2_OpenPic(short x, short y, int pic) {
-#endif
   int n;
   D2OBJ *o;
   void *data = 0;
@@ -2318,16 +1681,6 @@ int d2_OpenPic(short x, short y, int pic) {
   p = real;
   o->pic = p;
   o->type = d2_Pics[p].type;
-#ifdef DCP_TARGET_tl /* tl:0x45d36d: dwords, and the default font (tl:0x45d39c) */
-  o->x = x;
-  o->y = y;
-  o->clipx0 = d2_ClipLeft;
-  o->clipx1 = d2_ClipRight;
-  o->clipy0 = d2_ClipTop;
-  o->clipy1 = d2_ClipBottom;
-  o->drawFrames = 2;
-  o->font = d2_DefaultFont;
-#else
   o->x = (short)x;
   o->y = (short)y;
   o->clipx0 = (short)d2_ClipLeft;
@@ -2335,7 +1688,6 @@ int d2_OpenPic(short x, short y, int pic) {
   o->clipy0 = (short)d2_ClipTop;
   o->clipy1 = (short)d2_ClipBottom;
   o->drawFrames = 2;
-#endif
   d2_AddRefcount(p);
   if (o->type == 8)
     o->interactive = 1;
@@ -2356,24 +1708,15 @@ int d2_OpenPic(short x, short y, int pic) {
     return n;
   case 0x11:
     set17 = (D2PICHDR11 *)d2_Objs_ptr[n].data;
-#ifdef DCP_TARGET_tl /* tl:0x45d46f: signed */
-    d2_Objs_ptr[n].w = (short)set17->w;
-    d2_Objs_ptr[n].h = (short)set17->h;
-#else
     d2_Objs_ptr[n].w = set17->w;
     d2_Objs_ptr[n].h = set17->h;
-#endif
     d2_Objs_ptr[n].input = 2;
     return n;
   case 5:
   case 8:
     o->input = d2_PicShift;
     set = (D2BANK *)d2_Objs_ptr[n].data;
-#ifdef DCP_TARGET_tl
-    spr = d2_GetFrame(set, d2_Objs_ptr[n].input);
-#else
     spr = d2_GetFrame(set, (short)d2_Objs_ptr[n].input);
-#endif
     o->w = spr->w;
     o->h = spr->h;
     o->captionX = -1;
@@ -2388,26 +1731,14 @@ int d2_OpenPic(short x, short y, int pic) {
 }
 /* 0x46cd80, thunk */
 
-#ifdef DCP_TARGET_tl
-int d2_CreatePicObj(int x, int y, int pic) { return d2_OpenPic(x, y, pic); }
-#else
 int d2_CreatePicObj(short x, short y, int pic) { return d2_OpenPic(x, y, pic); }
-#endif
 
-#ifdef DCP_TARGET_tl
-void d2_MoveObj(int x, int y, int obj);
-#else
 void d2_MoveObj(short x, short y, int obj);
-#endif
 
 /* 0x46cda0, moves an object (and, for a window, the objects on it) to x, y and recomputes its clip rectangle. d2.h
    does not declare it (d2_CenterObj above calls it unprototyped under VC6, gfx.c with int parameters, both pushing
    ints); cm.h does, for the game units */
-#ifdef DCP_TARGET_tl
-void d2_MoveObj(int x, int y, int obj) {
-#else
 void d2_MoveObj(short x, short y, int obj) {
-#endif
   D2OBJ *o;
   D2WIN *win, *w;
   int type, n, i, id;
@@ -2449,13 +1780,8 @@ void d2_MoveObj(short x, short y, int obj) {
     w = &d2_WinsTbl[n];
     oldx = w->x;
     oldy = w->y;
-#ifdef DCP_TARGET_tl /* tl:0x45d6ae: x first */
-    w->x = x;
-    w->y = y;
-#else
     w->y = y;
     w->x = x;
-#endif
     if (o->clipx1 > d2_ScreenWidth)
       o->clipx1 = d2_ScreenWidth;
     if (o->clipy1 > d2_ScreenHVar)
@@ -2466,27 +1792,13 @@ void d2_MoveObj(short x, short y, int obj) {
     }
     break;
   case 4:
-#ifdef DCP_TARGET_tl /* tl:0x45d720: both read back from the object */
-    d2_Anims[o->input].x = o->x;
-#else
     d2_Anims[o->input].x = x;
-#endif
     d2_Anims[o->input].y = o->y;
     break;
   }
 }
 /* 0x46cfd0, redraws a picture and flips */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45d750, the TL's: the picture becomes the background d2_DrawObjects draws first (d2_BackgroundTex, its
-   reference held in d2_BackgroundPic) */
-void d2_ShowPicture(int pic) {
-  if (d2_BackgroundTex)
-    d2_HidePicture();
-  d2_GetPicEx(pic, &d2_BackgroundTex, &d2_BackgroundPic);
-  d2_AddRefcount(d2_BackgroundPic);
-}
-#else
 void d2_ShowPicture(int pic) {
   d2_DrawPic(0, 0, pic, d2_ScreenSurf);
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_ScreenSurf, 0, 0,
@@ -2496,19 +1808,6 @@ void d2_ShowPicture(int pic) {
   d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_BackSurf, 0, 0,
               d2_ScreenSurf);
 }
-#endif
-#ifdef DCP_TARGET_tl
-/* tl:0x45d790 (TL only), takes the background picture away: releases its reference and forgets it and its
-   texture (main_CloseLoadingScreen, main_Menue, main_HostNetworkGame, main_EndRound, lobby, cm's cutscenes, the TL's
-   d2_ShowPicture before a new one). The name is ours */
-
-void d2_HidePicture(void) {
-  if (d2_BackgroundPic != -1)
-    d2_SubRefcount(d2_BackgroundPic);
-  d2_BackgroundPic = -1;
-  d2_BackgroundTex = 0;
-}
-#endif
 /* 0x46d040, draws a picture (or a frame of one) at x, y on a surface */
 
 void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
@@ -2570,12 +1869,7 @@ void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
 /* 0x46d220, draws the caption of an object (style bit 4: below it, bit 0x20: with a sprite behind) */
 
 void d2_DrawObjCaption(D2OBJ *o) {
-#ifdef DCP_TARGET_tl
-  unsigned char flags; /* tl:0x45d7ed, a byte */
-  int x, y, font;
-#else
   int flags, x, y, font;
-#endif
 
   if (o->caption[0] == 0 || (o->style & 0x40) != 0)
     return;
@@ -2598,16 +1892,11 @@ void d2_DrawObjCaption(D2OBJ *o) {
     font = d2_DefaultFont + 1;
   d2_SetFont(font);
   if (o->style & 0x20) {
-#ifdef DCP_TARGET_tl /* tl:0x45d864: the queued quads first, then the caption texture over the picture */
-    d2_FlushQuads(0, 0, 0);
-    d2_DrawTexNow(o->x, o->y, o->picW, o->picH, d2_CaptionTex->d3dtex, 0.5f);
-#else
     d2_UnlockSurface(d2_ScreenSurf);
     d3if_DrawSprite(d2_CaptionTex, o->picW / 2 + o->x, o->picH / 2 + o->y, 0,
                     (float)o->picW / (float)d2_CaptionTex->size,
                     (float)o->picH / (float)d2_CaptionTex->size, 0.5f);
     d2_LockSurface(d2_ScreenSurf);
-#endif
   }
   if (o->style & 4) {
     d2_DrawTextBox(o->x - 0x30, o->y + o->h, o->picW + 0x60, o->h,
@@ -2619,272 +1908,6 @@ void d2_DrawObjCaption(D2OBJ *o) {
 }
 /* 0x46d3d0, draws all objects in drawing order, each clipped to its windows */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45d900, the TL's: full (1 from d2_DrawAll and sv_SceneLoadProgress, (mask & 0x40) == 0 from sv_RunFrame)
-   clears the whole screen, else only the bands above and below the 3D viewport; the objects go into the quad
-   queue (no dirty rectangles, no type 0x11 / 0x44 objects, no frame inset of the window clip), then the pointer at
-   d2_PointerOffX / Y, the queue flushed and the fades drawn */
-void d2_DrawObjects(int full) {
-  D2OBJ *o, *p;
-  D2WIN *win;
-  D2BANK *pic;
-  int i, x, y, x0, x1, y0, y1, yy, mode, font, tx, ty, tw, th;
-  float scale, scale5;
-  D2VIEWPORT8 vp;
-
-  i = 0;
-  d2_PendingCaptionWin = 0;
-  d2_PendingCaptionObj = 0;
-  d2_StepAnims();
-  vp.X = 0;
-  vp.Y = 0;
-  vp.Width = d2_ScreenWidth;
-  vp.Height = d2_ScreenHVar;
-  vp.MinZ = 0.0f;
-  vp.MaxZ = 1.0f;
-  d8_Device->lpVtbl->SetViewport(d8_Device, &vp);
-  if (full)
-    d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
-  else {
-    D2RECT8 rects[2];
-    DWORD n = 0;
-
-
-    if (d3d_Viewport.Y > 0) {
-      rects[0].x1 = 0;
-      rects[0].x2 = d2_ScreenWidth;
-      rects[0].y1 = 0;
-      rects[0].y2 = d3d_Viewport.Y;
-      n = 1;
-    }
-    if (d3d_Viewport.Height < d2_ScreenHVar - d3d_Viewport.Y) {
-      rects[n].x1 = 0;
-      rects[n].x2 = d2_ScreenWidth;
-      rects[n].y1 = d3d_Viewport.Y + d3d_Viewport.Height;
-      rects[n].y2 = d2_ScreenHVar;
-      n++;
-    }
-    if (n)
-      d8_Device->lpVtbl->Clear(d8_Device, n, rects, 1, 0, 1.0f, 0);
-  }
-  if (d2_BackgroundTex) {
-    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-    d2_DrawShape(0, 0, d2_ScreenSurf, d2_BackgroundTex, 0);
-  }
-  for (; d2_DrawOrder[i] && i < 0x2fe; i++) {
-    o = d2_DrawOrder[i];
-    x = o->x;
-    y = o->y;
-    if ((!o->buf || !o->buf->loaded) && o->used && !o->disabled) {
-      x0 = o->clipx0;
-      x1 = o->clipx1;
-      y0 = o->clipy0;
-      y1 = o->clipy1;
-      for (win = o->win; win; win = p->win) {
-        p = &d2_Objs_ptr[win->parent];
-        if (p->clipx0 > x0)
-          x0 = p->clipx0;
-        if (p->clipx1 < x1)
-          x1 = p->clipx1;
-        if (p->clipy0 > y0)
-          y0 = p->clipy0;
-        if (p->clipy1 < y1)
-          y1 = p->clipy1;
-      }
-      if (d2_PendingCaptionObj &&
-          (o->win != d2_PendingCaptionWin || !d2_PendingCaptionObj->win)) {
-        d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-        d2_DrawObjCaption(d2_PendingCaptionObj);
-        d2_PendingCaptionWin = o->win;
-        d2_PendingCaptionObj = 0;
-      }
-      d2_SetClipRect(x0, y0, x1, y1);
-      switch (o->type) {
-      case 1:
-        if (o->icon != -1) {
-          pic = d2_GetPic(o->icon);
-          d2_DrawShape(o->x + o->iconx, o->y + o->icony, d2_ScreenSurf, pic, d2_PicShift);
-        }
-        if (o->style & 2) {
-          if ((&d2_Objs_ptr[d2_PointerObj] == o || o->checked) && !o->clickDisabled) {
-            if (o->style & 1)
-              o->highlighted = 1;
-          } else if (o->style & 1)
-            o->highlighted = 0;
-        }
-        if (o->picScale != 0 && o->picScale != 1 && o->picScale != -1) {
-          scale = d2_ScaleFactors[o->picScale + 2];
-          if (o->highlighted)
-            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, 0, scale, 1);
-          else
-            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, 0, scale, 0);
-        } else {
-          if (!o->darkened)
-            d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
-          if (o->highlighted)
-            d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, 0);
-          else if (o->darkened)
-            d2_DrawShape(x, y, d2_ScreenSurf, o->data, 0);
-          else if (o->greyed)
-            d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, 0);
-        }
-        break;
-      case 4:
-        d2_DrawAnim(o->input, d2_ScreenSurf);
-        break;
-      case 5:
-      case 8:
-        if (o->icon != -1) {
-          pic = d2_GetPic(o->icon);
-          d2_DrawShape(o->x + o->iconx, o->y + o->icony, d2_ScreenSurf, pic, d2_PicShift);
-        }
-        if (&d2_Objs_ptr[d2_PointerObj] != o && !o->checked) {
-          if (o->style & 1)
-            o->highlighted = 0;
-        } else if (o->style & 1)
-          o->highlighted = 1;
-        if (o->picScale != 0 && o->picScale != 1 && o->picScale != -1) {
-          scale5 = d2_ScaleFactors[o->picScale + 2];
-          if (o->highlighted)
-            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, o->input, scale5, 1);
-          else
-            d2_DrawShapeScaledLit(x, y, d2_ScreenSurf, o->data, o->input, scale5, 0);
-        } else {
-          if (o->highlighted)
-            d2_DrawShapeMode3(x, y, d2_ScreenSurf, o->data, o->input);
-          else if (o->greyed && o->fillFraction == 0.0f)
-            d2_DrawShapeMode2(x, y, d2_ScreenSurf, o->data, o->input);
-          else
-            d2_DrawShape(x, y, d2_ScreenSurf, o->data, o->input);
-          if (o->fillFraction != 0.0f) {
-            pic = o->data;
-            yy = (int)((1.0f - o->fillFraction) * o->h) + y;
-            if (y1 < yy)
-              yy = y1;
-            d2_SetClipRect(x0, y0, x1, yy);
-            d2_DrawShapeMode2(x, y, d2_ScreenSurf, pic, o->input);
-            d2_SetClipRect(x0, y0, x1, y1);
-            if (d2_PointerObj != o->id) {
-              char buf[64];
-
-              sprintf(buf, "%i%%",
-                      (int)((o->fillFraction > 1.0 ? 1.0 : o->fillFraction) * 100.0));
-              d2_SetFont(d2_DefaultFont + 1);
-              d2_DrawTextBox(o->x, o->y + o->h - 15, pic->w, o->h, d2_ScreenSurf, buf, 0x28);
-            }
-          }
-        }
-        if (o->u.text[0]) {
-          int w;
-
-          if (o->font)
-            d2_SetFont(o->font);
-          if (p)
-            d2_SetClipRect(x0, y0, x1, y1);
-          else
-            d2_SetClipRect(0, 0, 800, 600);
-          mode = 0;
-          if (o->highlighted)
-            mode = 2;
-          else if (o->greyed)
-            mode = 1;
-          if (o->centred)
-            mode |= 8;
-          if (o->rightAligned)
-            mode |= 0x10;
-          d2_GetObjPicSize(o->id, &tw, &th);
-          if (o->captionX != -1) {
-            tx = o->x + o->captionX;
-            w = o->w;
-          } else {
-            tx = o->x + tw + 6;
-            w = o->w;
-          }
-          if (o->captionY != -1)
-            ty = o->y + o->captionY;
-          else
-            ty = o->y - 1;
-          d2_DrawTextBox(tx, ty, w, o->h, d2_ScreenSurf, o->u.text, mode);
-        }
-        if (o->caption[0] && &d2_Objs_ptr[d2_PointerObj] == o && !d2_FocusedInput &&
-            !(o->style & 0x40) && !o->clickDisabled) {
-          d2_PendingCaptionObj = o;
-          d2_PendingCaptionWin = o->win;
-        }
-        break;
-      case 0x40:
-        if (o->drawFrames > 0)
-          d2_DrawWindow(o->input, d2_ScreenSurf);
-        break;
-      case 0x41:
-        d2_DrawInput(o->input, d2_ScreenSurf);
-        break;
-      case 0x43:
-        if (o->drawFrames > 0 && !o->hidden) {
-          if (o->style & 2) {
-            if (&d2_Objs_ptr[d2_PointerObj] == o || o->checked) {
-              if (o->style & 1)
-                o->highlighted = 1;
-            } else if (o->style & 1)
-              o->highlighted = 0;
-          }
-          if (o->drawFrames == 2)
-            o->drawFrames = 1;
-          font = d2_CurrentFont;
-          d2_SetFont(o->font);
-          mode = 0;
-          if (o->highlighted)
-            mode = 2;
-          else if (o->greyed)
-            mode = 1;
-          if (o->centred)
-            mode |= 8;
-          if (o->rightAligned)
-            mode |= 0x10;
-          if (o->textShadow)
-            mode |= 4;
-          d2_DrawTextBox(o->x, o->y, o->w, o->h, d2_ScreenSurf, o->text, mode);
-          o->h = d2_TextDrawnH;
-          d2_SetFont(font);
-        }
-        break;
-      case 0x45:
-        if (o->win)
-          d2_SetSurfaceClip(o->clipx0, o->clipy0, o->win->w, o->win->h, d2_ScreenSurf);
-        d2_DrawSlider(o->id, d2_ScreenSurf);
-        d2_SetSurfaceClip(0, 0, d2_ScreenWidth, d2_ScreenHVar, d2_ScreenSurf);
-        break;
-      case 9:
-        d2_DrawButton(o->id, d2_ScreenSurf);
-        break;
-      case 0x47:
-        o->clipy0 = y0;
-        o->clipy1 = y1;
-        d2_DrawRaw(o->id, d2_ScreenSurf);
-        break;
-      }
-    }
-    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-  }
-  if (d2_PendingCaptionObj) {
-    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-    d2_DrawObjCaption(d2_PendingCaptionObj);
-    d2_PendingCaptionWin = 0;
-    d2_PendingCaptionObj = 0;
-  }
-  if (d2_FocusedInput && (d2_FocusedInput->flags & 0x80) &&
-      d2_FocusedInput->value != -1 &&
-      d2_FocusedInput->maxval > d2_FocusedInput->minval && dm_L.lhold)
-    d2_DrawFrame(d2_FocusedInput, d2_ScreenSurf);
-  d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-  d2_DrawMousePointer(d2_PointerOffX, d2_PointerOffY);
-  d2_FlushQuads(0, 0, 0);
-  d2_DrawFades();
-  d2_FontPic = d2_GetPic(d2_FindPic("_FONT"));
-  d2_FontHeight_val = 0x18;
-  d2_FrameCounter++;
-}
-#else
 void d2_DrawObjects(void) {
   D2OBJ *o, *p;
   D2WIN *win;
@@ -3193,29 +2216,19 @@ void d2_DrawObjects(void) {
   d2_FontHeight_val = 0x18;
   d2_FrameCounter++;
 }
-#endif
 /* 0x46e150, draws all objects and shows the frame */
 
 void d2_DrawAll(void) {
-#ifdef DCP_TARGET_tl /* tl:0x45e420 */
-  d2_DrawObjects(1);
-  dd_Flip();
-#else
   d2_FlushDirty();
   if (d2_LockSurface(d2_ScreenSurf)) {
     d2_DrawObjects();
     d2_UnlockSurface(d2_ScreenSurf);
     dd_Flip();
   }
-#endif
 }
 /* 0x46e190, window (type 0x40 object) under the point, -1 if there is none */
 
-#ifdef DCP_TARGET_tl
-int d2_FindWindowAt(int x, int y) {
-#else
 int d2_FindWindowAt(short x, short y) {
-#endif
   int i, busy;
   D2OBJ *o;
 
@@ -3260,13 +2273,8 @@ int d2_HitTestViews(int x, int y) {
           s = v->tex2;
         else
           continue;
-#ifdef DCP_TARGET_tl /* tl:0x45e538: no 5 pixels down */
-        if (*s && (t = tex_Find(s)) != NULL &&
-            d3_ScreenToUV((float)x, (float)y, 0, t, &u, &w)) {
-#else
         if (*s && (t = tex_Find(s)) != NULL &&
             d3_ScreenToUV((float)x, (float)y + 5.0f, 0, t, &u, &w)) {
-#endif
           px = (int)(u * t->size);
           y = (int)(w * t->size);
           if (j == 1)
@@ -3300,11 +2308,7 @@ int d2_HitTestViews(int x, int y) {
 }
 /* 0x46e460, the object under the pointer: sets d2_PointerObj / 714 / 72c / 730, returns its unk08 */
 
-#ifdef DCP_TARGET_tl
-int d2_HitTest(int x, int y) {
-#else
 int d2_HitTest(short x, short y) {
-#endif
   int i, busy, ret;
   int x0, x1, y0, y1;
   D2OBJ *o, *p;
@@ -3357,13 +2361,9 @@ int d2_HitTest(short x, short y) {
             if (o->win)
               d2_PointerWin = o->win->id;
             if (o->type == 9) {
-#ifdef DCP_TARGET_tl /* tl:0x45e90f: 1 when bit 0x10 is set, else 2 */
-              return ((unsigned char)o->style & 0x10) ? 1 : 2;
-#else
               if ((signed char)o->style & 0x10)
                 return 1;
               return 0;
-#endif
             }
             return o->pic;
           }
@@ -3411,24 +2411,17 @@ void d2_RemoveObj(int obj) {
     memset(in, 0, sizeof(D2INPUT));
     break;
   case 0x45:
-#ifndef DCP_TARGET_tl /* the TL's slider has no track image (include/d2_types.h) */
     d2_FreeSurface(o->u.s.img);
-#endif
     break;
   case 9:
     if (o->win)
       o->win->sizedObjCount = 0;
     break;
   case 0x47:
-#ifdef DCP_TARGET_tl /* tl:0x45ea06: the raw object's texture surface (d2_OpenRaw) */
-    if (o->u.raw)
-      d2_FreeSurface((D2SURF *)o->u.raw);
-#else
     if (o->u.raw) {
       mem_Free(o->u.raw);
       o->u.raw = 0;
     }
-#endif
     break;
   }
   if (o->type < 0x40)
@@ -3444,10 +2437,6 @@ void d2_RemoveObj(int obj) {
       memmove(&w->objs[i], &w->objs[i + 1], (n - i) * 4);
     w->nobjs--;
   }
-#ifdef DCP_TARGET_tl /* no dirty rectangles in the TL */
-  if (o->buf && o->buf->loaded)
-    d2_AddShape(o->x, o->y, o->w, o->h, o->buf);
-#else
   if (o->buf) {
     if (o->buf->loaded)
       d2_AddShape(o->x, o->y, o->w, o->h, o->buf);
@@ -3455,7 +2444,6 @@ void d2_RemoveObj(int obj) {
       d2_AddDirty(o->x, o->y, o->w, o->h);
   } else
     d2_AddDirty(o->x, o->y, o->w, o->h);
-#endif
   for (i = 0; i < 0x2ff; i++) {
     if (d2_DrawOrder[i] == o) {
       if (i == 0x2ff)
@@ -3472,14 +2460,6 @@ void d2_RemoveObj(int obj) {
 }
 /* 0x46e990, clears the screen (fades drawn), flips, clears both surfaces again */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45eb70, the TL's: the device cleared, the background picture taken away */
-void d2_ClearScreen(void) {
-  d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
-  if (d2_BackgroundTex)
-    d2_HidePicture();
-}
-#else
 void d2_ClearScreen(void) {
   if (d2_LockSurface(d2_ScreenSurf)) {
     d2_ClearSurface(d2_ScreenSurf);
@@ -3493,7 +2473,6 @@ void d2_ClearScreen(void) {
   }
   d2_ClearSurface(d2_BackSurf);
 }
-#endif
 /* 0x46ea10, width in pixels of text in the font with index font ('~' is skipped) */
 
 int d2_TextWidth(char *text, int font) {
@@ -3522,161 +2501,6 @@ int d2_TextWidth(char *text, int font) {
    ending at right: justified by the window's flags (0x80: spread, 0x40: right, 0x100: centered), pieces move
    right past the objects of the window; "$T" jumps to a position, "$H" draws with a second pass, "$[" "$]" draw
    glyph 0 */
-#ifdef DCP_TARGET_tl
-/* tl:0x45ec70, the TL's: flag 0x20 skips two more objects; "$[" and "$]" draw glyphs 0 and 1 of the headline
-   picture of the current font (d2_TextCursorPic's slot, see d2_Open); a coloured piece in font 0x55 / 0x56 is drawn
-   in 0x53 / 0x54; "$H" draws mode 3 alone; each letter drawn brings the next quad forward (d2_QuadZ). Draft: the
-   image stores -1 into the frame slot it later gives the headline picture (tl:0x45ec93) and computes the in-loop
-   start from a dword load (tl:0x45ee04); an init of gfont, glyph or c to -1 tried (the frame grows by 4) */
-void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
-                     int flags, int x, int right) {
-  D2WIN *w;
-  D2OBJ *o;
-  D2SHP *g;
-  D2BANK *gfont;
-  int (*draw)(int, int, void *, void *, unsigned char);
-  int pos, sw, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
-  char skip;
-  unsigned char
-      c; /* a glyph byte: the original zero-extends it into d2_GetFrame's index */
-
-  total = 0;
-  extra = 0;
-  hl = 0;
-  w = &d2_WinsTbl[win];
-  gap = d2_SpaceWidth;
-  savedflags = w->flags;
-  if (flags != 0)
-    w->flags = flags;
-  if (d2_LayoutMode != 1) {
-    for (i = 0; i < d2_TextSegCount; i++)
-      total += d2_TextSegs_tbl[i].w;
-    saved = w->flags;
-    if ((signed char)saved & 8)
-      start = 1;
-    else
-      start = 0;
-    if (saved & 0x20)
-      start += 2;
-    for (k = start; k < w->nobjs; k++) {
-      o = &d2_Objs_ptr[w->objs[k]];
-      if (o->hidden == 0 && d2_FontHeight_val + y > o->y && y < o->y + o->h &&
-          flags != 0x40)
-        total += 6 + o->w + d2_LetterGap;
-    }
-    pos = x;
-    if ((saved & 0x80) && d2_TextSegCount > 1 && nojustify == 0) {
-      k = right - total - x;
-      extra = k % (d2_TextSegCount - 1);
-      gap = k / (d2_TextSegCount - 1);
-    } else if (saved & 0x40)
-      pos = right - (d2_TextSegCount - 1) * gap - total;
-    else if (saved & 0x100)
-      pos = x + (right - (d2_TextSegCount - 1) * gap - total - x) / 2;
-    for (j = 0; j < d2_TextSegCount; j++) {
-      skip = 0;
-      glyph = -1;
-      if ((signed char)w->flags & 8)
-        start = 1;
-      else
-        start = 0;
-      if (w->flags & 0x20)
-        start += 2;
-      if (d2_TextSegs_tbl[j].text[0] == '$') {
-        switch (d2_TextSegs_tbl[j].text[1]) {
-        case 'T':
-          pos = d2_TextSegs_tbl[j].w;
-          skip = 1;
-          break;
-        case 'H':
-          hl = 1;
-        case 'M':
-          skip = 1;
-          break;
-        case '[':
-          gfont = d2_GetPic(d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2);
-          glyph = 0;
-          break;
-        case ']':
-          gfont = d2_GetPic(d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2);
-          glyph = 1;
-        }
-      }
-      if (d2_TextSegs_tbl[j].flags & 0x40) {
-        d2_SetTextColour(d2_TextSegs_tbl[j].r, d2_TextSegs_tbl[j].g, d2_TextSegs_tbl[j].b);
-        draw = d2_DrawShapeMode5;
-        font = d2_CurrentFont;
-        if (d2_CurrentFont == 0x55)
-          d2_SetFont(0x53);
-        else if (d2_CurrentFont == 0x56)
-          d2_SetFont(0x54);
-      } else
-        draw = d2_DrawShape;
-      if (!skip) {
-        for (k = start; k < w->nobjs; k++) {
-          o = &d2_Objs_ptr[w->objs[k]];
-          if (o->hidden == 0) {
-            while (1) {
-              if (!(d2_TextSegs_tbl[j].w + pos > o->x && pos < o->x + o->w + 6 &&
-                    d2_FontHeight_val + y > o->y && y < o->y + o->h &&
-                    flags != 0x40))
-                break;
-              pos = o->x + o->w + 6;
-            }
-          }
-        }
-        if (glyph != -1) {
-          g = d2_GetFrame(gfont, glyph);
-          if (d2_DrawShape(pos, y, surf, gfont, glyph))
-            pos += g->adv + d2_LetterGap;
-        } else {
-          if (hl) {
-            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
-              c = d2_TextSegs_tbl[j].text[i];
-              if (c != '~') {
-                g = d2_GetFrame(d2_FontPic, c);
-                if (i != 0)
-                  pos -= g->kern;
-                if (d2_DrawShapeMode3(pos, y, surf, d2_FontPic, c))
-                  pos += g->adv + d2_LetterGap;
-              }
-              if (pos > right)
-                break;
-            }
-          } else {
-            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
-              c = d2_TextSegs_tbl[j].text[i];
-              if (c != '~') {
-                g = d2_GetFrame(d2_FontPic, c);
-                if (i != 0)
-                  pos -= g->kern;
-                if (draw(pos, y, surf, d2_FontPic, c)) {
-                  pos += g->adv + d2_LetterGap;
-                  d2_QuadZ--;
-                }
-              }
-              if (pos > right)
-                break;
-            }
-          }
-          hl = 0;
-        }
-      }
-      if (c != '~' && !skip) {
-        pos += gap;
-        if (extra != 0) {
-          pos++;
-          extra--;
-        }
-      }
-      if ((d2_TextSegs_tbl[j].flags & 0x40) && d2_CurrentFont != font)
-        d2_SetFont(font);
-    }
-    d2_TextSegCount = 0;
-  }
-  w->flags = savedflags;
-}
-#else
 void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                      int flags, int x, int right) {
   D2WIN *w;
@@ -3814,45 +2638,9 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   }
   w->flags = savedflags;
 }
-#endif
 /* 0x46f000, draws text at (x, y) in the font "_FONT"; flags 4: shadow, 2 and 1: extra passes; '~' is skipped;
    stops at the right screen edge; leaves the size drawn in d2_TextDrawnW / d2_TextDrawnH */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x45f240, the TL's: no shadow pass, one draw per letter (mode 3, mode 2 or plain); i is signed */
-void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
-  D2SHP *g;
-  int i;
-  int x0;
-  unsigned char c;
-
-  x0 = x;
-  if (d2_FontPic == 0)
-    d2_FontPic = d2_GetPic(d2_FindPic("_FONT"));
-  d2_FontHeight_val = d2_FontPic->h;
-  for (i = 0; i < (int)strlen(text); i++) {
-    c = text[i];
-    g = d2_GetFrame(d2_FontPic, c);
-    x -= g->kern;
-    if (c != '~') {
-      if (c != ' ') {
-        if (flags & 2)
-          d2_DrawShapeMode3(x, y, surf, d2_FontPic, c);
-        else if (flags & 1)
-          d2_DrawShapeMode2(x, y, surf, d2_FontPic, c);
-        else
-          d2_DrawShape(x, y, surf, d2_FontPic, c);
-        x += g->adv + d2_LetterGap;
-      } else
-        x += d2_SpaceWidth;
-    }
-    if (x >= d2_ScreenWidth)
-      break;
-  }
-  d2_TextDrawnH = d2_FontHeight_val;
-  d2_TextDrawnW = x - x0;
-}
-#else
 void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
   D2SHP *g;
   unsigned int i;
@@ -3886,7 +2674,6 @@ void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
   d2_TextDrawnH = d2_FontHeight_val;
   d2_TextDrawnW = x - x0;
 }
-#endif
 /* 0x46f180, sets the text colour (a, b, c) of the 5-bit modes */
 
 void d2_SetTextColour(unsigned char a, unsigned char b, unsigned char c) {
@@ -3899,11 +2686,7 @@ void d2_SetTextColour(unsigned char a, unsigned char b, unsigned char c) {
 void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                     unsigned int flags) {
   char lines[16][0x60];
-#ifdef DCP_TARGET_tl /* the glyph passed as an int, as to d2_DrawShapeMode2 / 3 (tl:0x45f4ec pushes the same register) */
-  int (*draw)(int, int, void *, void *, int);
-#else
   int (*draw)(int, int, void *, void *, unsigned char);
-#endif
   D2SHP *g;
   char *sp, *p;
   int lw, len, pos, ln, wd, x0, y0, bx, bw, bh, vis, sw, yy, k, wl,
@@ -3923,13 +2706,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
   memset(lines, 0, sizeof(lines));
   if (surf != 0 && (flags & 0xa0)) {
     vis = 1;
-#ifdef DCP_TARGET_tl /* tl:0x45f458: the box is always measured (no flag 0x100) */
-    d2_DrawTextBox(x, y, w, h, 0, text, flags);
-    bw = d2_TextDrawnW - d2_TextLeft + x;
-    bx = d2_TextLeft;
-    bh = d2_TextDrawnH;
-    yy = d2_TextTop;
-#else
     if (!(flags & 0x100)) {
       d2_DrawTextBox(x, y, w, h, 0, text, flags);
       bw = d2_TextDrawnW - d2_TextLeft + x;
@@ -3942,7 +2718,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
       bx = x;
       yy = y;
     }
-#endif
     if (flags & 0x80) {
       sw = d2_ScreenWidth;
       if (bx + bw > sw) {
@@ -3968,10 +2743,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
     }
     if (yy + bh > d2_ClipBottom)
       bh = d2_ClipBottom - yy;
-#ifdef DCP_TARGET_tl /* tl:0x45f516: the black texture as a quad under the text */
-    if (vis)
-      d2_DrawTexNow(bx, yy, bw, bh, d2_CaptionTex->d3dtex, 0.7f);
-#else
     if (vis) {
       d2_UnlockSurface(surf);
       d3if_DrawSprite(d2_CaptionTex, bw / 2 + bx, bh / 2 + yy, 0,
@@ -3979,7 +2750,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                       (float)bh / (float)d2_CaptionTex->size, 0.7f);
       d2_LockSurface(surf);
     }
-#endif
     d2_TextDrawnW = bw;
     d2_TextDrawnH = bh;
   }
@@ -4055,11 +2825,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
           d2_TextLeft = cx;
         for (n = 0; n < ln; n++) {
           i = 0;
-#ifdef DCP_TARGET_tl /* tl:0x45f5eb: signed */
-          if (i < (int)strlen(lines[n])) {
-#else
           if (i < strlen(lines[n])) {
-#endif
             p = lines[n];
             /* @original: a test VC6 folds only after its loop optimizer; it keeps p from
                being an induction variable merged into i, so p's store lands behind the
@@ -4072,16 +2838,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                   if (i != 0)
                     cx -= g->kern;
                   if (c != ' ') {
-#ifdef DCP_TARGET_tl /* tl:0x45f49e: no shadow, one draw per letter; a plain one brings the next quad forward */
-                    if (surf != 0) {
-                      if (flags & 2)
-                        d2_DrawShapeMode3(cx, yy, surf, d2_FontPic, c);
-                      else if (flags & 1)
-                        d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
-                      else if (draw(cx, yy, surf, d2_FontPic, c))
-                        d2_QuadZ--;
-                    }
-#else
                     if (surf != 0) {
                       if (flags & 4)
                         d2_DrawShapeMode2(cx + 6, yy + 6, surf, d2_FontPic, c);
@@ -4091,7 +2847,6 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                       else if (flags & 1)
                         d2_DrawShapeMode2(cx, yy, surf, d2_FontPic, c);
                     }
-#endif
                     cx += g->adv + d2_LetterGap;
                   }
                 }
@@ -4101,11 +2856,7 @@ void d2_DrawTextBox(int x, int y, int w, int h, D2SURF *surf, char *text,
                 }
                 i++;
                 p++;
-#ifdef DCP_TARGET_tl
-              } while (i < (int)strlen(lines[n]));
-#else
               } while (i < strlen(lines[n]));
-#endif
           }
           if (cx - x0 > d2_TextDrawnW)
             d2_TextDrawnW = cx - x0;
@@ -4163,7 +2914,6 @@ void d2_ScrollWindow(int win) {
     w->scrollX += w->scrollStep;
     w->scrollRemX -= w->scrollStep;
   }
-#ifndef DCP_TARGET_tl /* the TL's D2WIN has no scrollBar, cornerObj, extraObj (include/d2_types.h) */
   if (w->scrollBar != -1) {
     v = d2_GetObjValue(w->scrollBar);
     if (d2_Objs_ptr[w->scrollBar].u.s.flags & 1)
@@ -4174,7 +2924,6 @@ void d2_ScrollWindow(int win) {
       d2_EnableObject(w->scrollBar, 1);
     w->scrollY = w->scrollY < 0 ? 0 : w->scrollY;
   }
-#endif
   if (w->scrollY != w->appliedScrollY || w->scrollX != w->appliedScrollX) {
     f = w->flags;
     if ((signed char)f & 8)
@@ -4269,21 +3018,15 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     right = w->w - w->mr + w->x;
     top = w->mt + w->y;
     bottom = w->h - w->mb + top;
-#ifndef DCP_TARGET_tl
     if (w->flags & 4) {
       left += 3;
       right -= 3;
       top += 3;
       bottom -= 3;
     }
-#endif
     maxw = w->w;
     if (w->flags & 8)
       top = w->y + 0xc;
-#ifdef DCP_TARGET_tl /* tl:0x45fccf: the TL keeps no frame inset; a scroll bar (flag 0x20) takes 12 pixels */
-    if (w->flags & 0x20)
-      right = w->w + w->x - 0xc;
-#endif
     c0 = d2_ClipLeft;
     c1 = d2_ClipTop;
     c2 = d2_ClipRight;
@@ -4485,12 +3228,8 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 len = strlen(w->text);
               }
               d2_Inputs_arr[w->args[argi + 1]].buf = w->text + pos;
-#ifdef DCP_TARGET_tl /* the TL's d2_MoveObj takes ints (include/d2.h) */
-              d2_MoveObj(d2_HelpX, d2_HelpY, d2_Inputs_arr[w->args[argi + 1]].obj);
-#else
               d2_MoveObj((short)d2_HelpX, (short)d2_HelpY,
                          d2_Inputs_arr[w->args[argi + 1]].obj);
-#endif
               argi += 2;
             }
             break;
@@ -4572,22 +3311,12 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             break;
           case '[':
             strcpy(d2_TextSegs_tbl[d2_TextSegCount].text, "$[");
-#ifdef DCP_TARGET_tl /* tl:0x460988: the headline glyph's width (the font's picture in d2_TextCursorPic's slot) */
-            d2_TextSegs_tbl[d2_TextSegCount++].w =
-                d2_Pics[d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2].w;
-#else
             d2_TextSegs_tbl[d2_TextSegCount++].w = 0;
-#endif
             pos++;
             break;
           case ']':
             strcpy(d2_TextSegs_tbl[d2_TextSegCount].text, "$]");
-#ifdef DCP_TARGET_tl
-            d2_TextSegs_tbl[d2_TextSegCount++].w =
-                d2_Pics[d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2].w;
-#else
             d2_TextSegs_tbl[d2_TextSegCount++].w = 0;
-#endif
             pos++;
             break;
           case 'Z':
@@ -4613,17 +3342,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             if (text[pos + 1] != 'F') {
               d2_SetFont(d2_DefaultFont + num);
             } else {
-#ifdef DCP_TARGET_tl /* tl:0x460ad6: colour 2 is 0x60 0x60 0xdc in the TL */
-              unsigned char tab[27] = {0xdc, 0,    0,    0,    0xdc, 0,    0x60,
-                                       0x60, 0xdc, 0xff, 0xff, 0,    0xff, 0,
-                                       0xa8, 0xff, 0xff, 0xff, 0xa8, 0xa8, 0xa8,
-                                       0,    0xff, 0xc4, 0x96, 3,    3};
-#else
               unsigned char tab[27] = {0xdc, 0,    0,    0,    0xdc, 0,    0,
                                        0,    0xdc, 0xff, 0xff, 0,    0xff, 0,
                                        0xa8, 0xff, 0xff, 0xff, 0xa8, 0xa8, 0xa8,
                                        0,    0xff, 0xc4, 0x96, 3,    3};
-#endif
 
               if (num == 9) {
                 d2_TextSegFlags &= ~0x40;
@@ -4637,11 +3359,9 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             }
             pos++;
             break;
-#ifndef DCP_TARGET_tl /* the TL's switch has no '$' case (tl:0x45fdea: '%' .. 't'); "$$" goes to the default */
           case '$':
             pctflag = 1;
             break;
-#endif
           case '%':
             pctflag = 1;
             break;
@@ -4731,18 +3451,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               i = 1;
             else
               i = 0;
-#ifdef DCP_TARGET_tl /* tl:0x460fac: the scroll bar's two buttons are skipped too */
-            if ((signed char)w->flags & 0x20)
-              i += 2;
-#endif
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];
               while (!o->hidden && width + d2_HelpX > (id = o->x)) {
-#ifdef DCP_TARGET_tl /* tl:0x460fff: the TL adds o->w to the o->x it compared (mov edx, [o + 0x18] / add) */
-                id = o->x + o->w;
-#else
                 id += o->w;
-#endif
                 if (d2_HelpX >= id ||
                     d2_FontHeight_val + d2_HelpY <= o->y ||
                     d2_HelpY >= o->h + o->y)
@@ -4779,14 +3491,6 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     if (w->flags & 0x4000) {
       if (d2_FontHeight_val + d2_HelpY - 8 > d2_ScreenHVar) {
         D2WIN *pw2 = d2_Objs_ptr[w->parent].win;
-#ifdef DCP_TARGET_tl
-        if (pw2)
-          d2_MoveObj(pw2->x, pw2->y - d2_FontHeight_val - d2_HelpY + d2_ScreenHVar + 8,
-                     pw2->parent);
-        else
-          d2_MoveObj(w->x, d2_ScreenHVar - d2_FontHeight_val - d2_HelpY + w->y - 8,
-                     w->parent);
-#else
         if (pw2)
           d2_MoveObj(
               pw2->x,
@@ -4797,7 +3501,6 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               w->x,
               (short)(d2_ScreenHVar - d2_FontHeight_val - d2_HelpY + w->y - 8),
               w->parent);
-#endif
       }
       d2_ResizeWindow((short)w->w, (short)(d2_FontHeight_val - w->y + d2_HelpY),
                       win);
@@ -4825,53 +3528,6 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
    d2_NoBackgroundRestore (char, role from its six tests: 1 draws the caption texture without the
    saved-background path; nothing in the sources writes it) forces the alternate path. */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x4613e0, the TL's: flag 0x400 a black quad of the background tile's texture, the background texture
-   (d2_CaptionTex with flag 1, else the window's sprite) drawn at once, else the town map picture bgImage; the tiled
-   picture without the frame inset, the overlay surface as a quad; no saved background, no outline */
-void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
-  int x0, y0, ww, hh;
-  void *pic;
-  D2PIC *p;
-  struct D2QUAD *q;
-  int c0, c1, c2, c3;
-  int i, j, yy;
-
-  if (w->flags & 0x400) {
-    q = d2_QueueQuad(w->x, w->y, w->w, w->h, d2_BackgroundTile->tex, 0);
-    if (q)
-      d2_SetQuadColour(q, 0, 0, 0);
-  }
-  x0 = w->padl + w->x;
-  y0 = w->padt + w->y;
-  ww = w->w - w->padr - w->padl;
-  hh = w->h - w->padb - w->padt;
-  if (w->flags & 1)
-    d2_DrawTexNow(x0, y0, ww, hh, d2_CaptionTex->d3dtex, w->alpha);
-  else if (w->spr)
-    d2_DrawTexNow(x0, y0, ww, hh, w->spr->d3dtex, w->alpha);
-  else if (w->bgImage)
-    d2_ShpBlit(w->x - w->scrollX, w->y - w->scrollY, surf, w->bgImage);
-  if (w->bgpic != -1 && (pic = d2_GetPic(w->bgpic)) != 0) {
-    c0 = d2_ClipLeft;
-    c1 = d2_ClipTop;
-    c2 = d2_ClipRight;
-    c3 = d2_ClipBottom;
-    d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
-    p = &d2_Pics[w->bgpic];
-    if (w->scrollY >= 0)
-      yy = w->y - w->scrollY % p->h;
-    else
-      yy = w->y - w->scrollY % p->h - p->h;
-    for (j = 0; j < w->h / p->h + 1.5; j++)
-      for (i = 0; i < w->w / p->w; i++)
-        d2_DrawShape(w->x + p->w * i, p->h * j + yy, surf, pic, 0);
-    d2_SetClipRect(c0, c1, c2, c3);
-  }
-  if (w->surf2)
-    d2_DrawQuadNow(w->x, w->y, w->surf2->w, w->surf2->h, w->surf2->tex, 1.0f);
-}
-#else
 void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
   int x0, y0, ww, hh;
   void *pic, *fp;
@@ -4975,7 +3631,6 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
     d2_BlitPartMode(0, 0, w->surf2->w, w->surf2->h, w->surf2, w->x, w->y, surf,
                     1);
 }
-#endif
 
 /* @original why: d2_CreateScrollButtons computes the window's byte offset once, before its first test, and
    addresses every field as [o + d2_WinsTbl.field]; the index form d2_WinsTbl[win] sinks the offset into the branch and
@@ -4984,145 +3639,6 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
 #define D2WOP(o) ((D2WIN *)((char *)d2_WinsTbl + (o)))
 
 /* 0x471a90, draws a window: its objects, scroll buttons, background and frame */
-#ifdef DCP_TARGET_tl
-/* tl:0x461670, the TL's: the queued quads flushed before a transparent or textured background; a frame other than
-   the window borders is drawn corners first, then its top and bottom pieces (frames 4..7 in turn, 10 pixels in)
-   and its sides (8 first, 9 last, 10..13 between). Draft: stack slots and registers (the image keeps the corner
-   width and the piece count in the dead parameter slots, tl:0x46197f / 0x461a27, and 4 in bl from tl:0x461733) */
-void d2_DrawWindow(win, surf) int win;
-D2SURF *surf;
-{
-  int saved;
-  D2WIN *w = &d2_WinsTbl[win];
-  D2WIN *w2;
-  int i, ob, in, v, n, p, pw, ph, sw, sh, xx, k;
-  char buf[32];
-  void *pic;
-
-  if (w->active) {
-    saved = d2_LayoutMode;
-    i = 0;
-    d2_LayoutMode = 1;
-    if (w->nobjs > 0) {
-      do {
-        ob = w->objs[i];
-        if (d2_Objs_ptr[ob].type == 0x40) {
-          in = d2_Objs_ptr[ob].input;
-          if (d2_WinsTbl[in].flags & 0x4000)
-            d2_DrawWindowText(0, in);
-        }
-        i++;
-      } while (i < w->nobjs);
-    }
-    if (w->flags & 0x4000)
-      d2_DrawWindowText(0, win);
-    v = w->visible;
-    d2_LayoutMode = saved;
-    if (v != 0) {
-      if (v % 8 == 0)
-        w->scrollStep = 8;
-      else if (v % 6 == 0)
-        w->scrollStep = 6;
-      else if (v % 4 == 0)
-        w->scrollStep = 4;
-      else if (v % 2 == 0)
-        w->scrollStep = 2;
-    }
-    if (w->btnup != -1 || w->btndown != -1) {
-      ob = w->btndown;
-      w2 = &d2_WinsTbl[d2_Objs_ptr[ob].winIndex];
-      if (ob != -1) {
-        if (w2->contentHeight < w2->h + w2->visible)
-          d2_SetObjEnabled(ob, 0);
-        else
-          d2_SetObjEnabled(ob, 1);
-        if (w2->scrollRemY + w2->scrollY + w2->h < w2->contentHeight)
-          d2_SetObjEnabled(w->btndown, 1);
-        else
-          d2_SetObjEnabled(w->btndown, 0);
-      }
-      if (w->btnup != -1) {
-        if (w2->scrollY == 0)
-          d2_SetObjEnabled(w->btnup, 0);
-        else
-          d2_SetObjEnabled(w->btnup, 1);
-      }
-      if (w->bar != -1) {
-        itoa((int)((float)w2->contentHeight / w2->visible + 0.5f), buf, 10);
-        d2_SetObjText(w->bar, buf);
-      }
-    }
-    d2_ScrollWindow(win);
-    if (d2_LayoutMode == 0) {
-      if ((w->flags & 1) || w->spr)
-        d2_FlushQuads(0, 0, 0);
-      d2_DrawWindowBackground(w, surf);
-    }
-    if (w->flags & 0x10)
-      d2_DrawWindowText(surf, win);
-    d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
-    if ((w->flags & 4) && d2_LayoutMode == 0) {
-      pic = d2_GetPic(w->frame);
-      p = w->frame;
-      if (p != d2_WinBorderPic && p != d2_WinBorderPergaPic) {
-        pw = d2_Pics[p].w;
-        ph = d2_Pics[p].h;
-        d2_DrawShape(w->x, w->y, surf, pic, 0);
-        d2_DrawShape(w->x - pw + w->w, w->y, surf, pic, 1);
-        d2_DrawShape(w->x, w->y - ph + w->h, surf, pic, 2);
-        d2_DrawShape(w->x - pw + w->w, w->y - ph + w->h, surf, pic, 3);
-        sw = d2_Pics[w->frame + 4].w;
-        sh = d2_Pics[w->frame + 4].h;
-        n = (w->w - pw * 2) / sw;
-        for (i = 0, xx = 0; i < n; i++, xx += sw) {
-          k = i % 4 + 4;
-          d2_DrawShape(w->x + xx + pw, w->y + 10, surf, pic, k);
-          d2_DrawShape(w->x + xx + pw, w->y - sh + w->h - 11, surf, pic, k);
-        }
-        sw = d2_Pics[w->frame + 10].w;
-        sh = d2_Pics[w->frame + 10].h;
-        n = (w->h - ph * 2) / sh;
-        for (i = 0; i < n; i++) {
-          if (i == 0) {
-            d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
-          } else if (i == n - 1) {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, 9);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, 9);
-          } else {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, i % 4 + 10);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, (i - 1) % 4 + 10);
-          }
-        }
-      } else {
-        d2_DrawShape(w->x, w->y, surf, pic, 0);
-        d2_DrawShape(w->w - 8 + w->x, w->y, surf, pic, 1);
-        d2_DrawShape(w->x, w->h - 8 + w->y, surf, pic, 2);
-        d2_DrawShape(w->w - 8 + w->x, w->h - 8 + w->y, surf, pic, 3);
-        n = (w->w - 0x10) >> 3;
-        for (i = 0; i < n; i++) {
-          d2_DrawShape(w->x + 8 + i * 8, w->y, surf, pic, 5);
-          d2_DrawShape(w->x + 8 + i * 8, w->h - 8 + w->y, surf, pic, 8);
-        }
-        n = (w->h - 0x10) >> 3;
-        for (i = 0; i < n; i++) {
-          d2_DrawShape(w->x, w->y + 8 + i * 8, surf, pic, 0xb);
-          d2_DrawShape(w->w - 8 + w->x, w->y + 8 + i * 8, surf, pic, 0xd);
-        }
-        if (w->flags & 0x8000) {
-          d2_DrawShape(w->x - 2, w->y - 2, surf, pic, 0x10);
-          d2_DrawShape(w->w - 6 + w->x, w->y - 2, surf, pic, 0x10);
-          d2_DrawShape(w->x - 2, w->h - 6 + w->y, surf, pic, 0x10);
-          d2_DrawShape(w->w - 6 + w->x, w->h - 6 + w->y, surf, pic, 0x10);
-        }
-      }
-    }
-    if (w->backgroundState)
-      w->backgroundState--;
-    d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-  }
-}
-#else
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
@@ -5196,9 +3712,7 @@ D2SURF *surf;
       pic = d2_GetPic(w->frame);
       p = w->frame;
       if (p == d2_WinBorderPic || p == d2_WinBorderPergaPic) {
-#ifndef DCP_TARGET_tl /* no cornerObj in the TL's D2WIN (include/d2_types.h) */
         if (w->cornerObj == -1)
-#endif
           d2_DrawShape(w->x, w->y, surf, pic, 0);
         d2_DrawShape(w->w - 8 + w->x, w->y, surf, pic, 1);
         d2_DrawShape(w->x, w->h - 8 + w->y, surf, pic, 2);
@@ -5242,9 +3756,7 @@ D2SURF *surf;
                        pic, 7);
         }
         d2_SetClipRect(w->x, w->y, w->w + w->x, w->h + w->y);
-#ifndef DCP_TARGET_tl /* no cornerObj in the TL's D2WIN (include/d2_types.h) */
         if (w->cornerObj == -1)
-#endif
           d2_DrawShape(w->x, w->y, surf, pic, 0);
         d2_DrawShape(w->w + w->x - (unsigned)pw, w->y, surf, pic, 1);
         d2_DrawShape(w->x, w->h + w->y - ph, surf, pic, 2);
@@ -5257,7 +3769,6 @@ D2SURF *surf;
     d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
   }
 }
-#endif
 /* 0x4721e0, d2_SetBackgroundTexture (error string): sets (or removes) the background texture of a window */
 
 void d2_SetBackgroundTexture(name, win) char *name;
@@ -5296,19 +3807,11 @@ int pic;
     x = D2WOP(o)->w - 0x20;
     y = D2WOP(o)->h - 0x20;
   }
-#ifdef DCP_TARGET_tl /* tl:0x461e97: the position sign-extended from 16 bits */
-  i = d2_WinOpenPic((short)x, (short)y, pic, win);
-#else
   i = d2_WinOpenPic(x, y, pic, win);
-#endif
   D2WOP(o)->btndown = i;
   d2_Objs_ptr[i].winIndex = obj;
   d2_Objs_ptr[D2WOP(o)->btndown].style = 3;
-#ifdef DCP_TARGET_tl
-  i = d2_WinOpenPic((short)(x - 0x20), (short)y, pic + 1, win);
-#else
   i = d2_WinOpenPic(x - 0x20, y, pic + 1, win);
-#endif
   D2WOP(o)->btnup = i;
   d2_Objs_ptr[i].winIndex = obj;
   d2_Objs_ptr[D2WOP(o)->btnup].style = 3;
@@ -5317,22 +3820,11 @@ int pic;
 }
 /* 0x472390, creates a window; returns its index, -1 if there is no free one, 0 if a surface could not be made */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x461f70: x, y, w read as dwords. Draft: register allocation; the original keeps flags in ebx and the index
-   in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
-   win->flags in the last tests and one index variable for the scan tried */
-int d2_CreateWindow(x, y, w, h, flags)
-int x, y, w;
-int h;
-unsigned int flags;
-{
-#else
 int d2_CreateWindow(x, y, w, h, flags)
 short x, y, w;
 int h; /* an int, unlike x, y, w: the window keeps it as win->h, which the code reads back */
 unsigned int flags;
 {
-#endif
   D2SURF desc;
   int i, j, ob; /* ob doubles as the index of the free-slot scan */
   D2WIN *win;
@@ -5393,12 +3885,7 @@ unsigned int flags;
     memset(&desc, 0, sizeof desc);
     desc.w = win->w;
     desc.h = win->h;
-#ifdef DCP_TARGET_tl /* tl:0x462113: an A8R8G8B8 surface (flags 0xa) */
-    desc.format = 0x15;
-    surf = d2_MakeSurface(&desc, 0xa);
-#else
     surf = d2_MakeSurface(&desc, 0xb);
-#endif
     win->surf2 = surf;
     d2_ClearSurface(surf);
     if (!win->surf2)
@@ -5424,11 +3911,9 @@ unsigned int flags;
   win->drawFrames = 2;
   win->bgpic = -1;
   win->font = d2_DefaultFont;
-#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
   win->scrollBar = -1;
   win->cornerObj = -1;
   win->extraObj = -1;
-#endif
   win->spareObj = -1;
   win->active = 1;
   win->btndown = -1;
@@ -5442,13 +3927,8 @@ unsigned int flags;
   if (flags & 8)
     d2_WinOpenPic(3, 3, d2_ScrollMarkerPic, i);
   if (flags & 0x20) {
-#ifdef DCP_TARGET_tl /* tl:0x4622af: 16-bit positions */
-    d2_WinOpenPic((short)(win->w - 0xc), 3, d2_ScrollMarkerPic + 1, i);
-    d2_WinOpenPic((short)(win->w - 0xc), (short)(win->h - 10), d2_ScrollMarkerPic + 2, i);
-#else
     d2_WinOpenPic(win->w - 0xc, 3, d2_ScrollMarkerPic + 1, i);
     d2_WinOpenPic(win->w - 0xc, win->h - 10, d2_ScrollMarkerPic + 2, i);
-#endif
   }
   if (flags & 0x10)
     win->text = mem_Alloc(0x17d0, "d2_t:w->txt");
@@ -5483,84 +3963,6 @@ int win;
 }
 /* 0x472800, resizes a window (grows in height so that all objects fit) */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x4623d0, the TL's: no dirty rectangle; a framed window (flag 4) is snapped to whole frame pieces (the frame's
-   corner pictures twice plus whole edge pieces, d2_Pics[frame + 4] across and [frame + 10] down), once after
-   the resize and again after the screen clamp (the second snap reads the corner sizes first) */
-void d2_ResizeWindow(int w, int h, int win) {
-  D2WIN *wn = &d2_WinsTbl[win];
-  int delta, dw, i;
-  D2SURF desc;
-  D2OBJ *o;
-  D2PIC *p;
-  int fw, fh, ew, eh;
-  void *ns;
-  D2SURF *old;
-
-  if (wn->active) {
-    dw = w - wn->w;
-    delta = h - wn->h;
-    for (i = 0; i < wn->nobjs; i++) {
-      o = &d2_Objs_ptr[wn->objs[i]];
-      if (wn->y + wn->h + delta < o->y + o->h)
-        delta = o->y - wn->y - wn->h + 8 + o->h;
-    }
-    if (wn->surf0) {
-      mem_Free(wn->surf0);
-      wn->surf0 = 0;
-    }
-    if (wn->surf1) {
-      mem_Free(wn->surf1);
-      wn->surf1 = 0;
-    }
-    if (wn->surf2) {
-      memset(&desc, 0, sizeof desc);
-      desc.w = w;
-      desc.h = h;
-      ns = d2_MakeSurface(&desc, 0xb);
-      old = wn->surf2;
-      d2_BlitPart(0, 0, old->w, old->h, old, 0, 0, ns);
-      d2_FreeSurface(wn->surf2);
-      wn->surf2 = ns;
-    }
-    wn->w += dw;
-    wn->h += delta;
-    if (wn->flags & 4) {
-      p = &d2_Pics[wn->frame];
-      fw = p[0].w;
-      ew = p[4].w;
-      fh = p[0].h;
-      eh = p[10].h;
-      wn->w = (wn->w - fw * 2) / ew * ew + fw * 2;
-      wn->h = (wn->h - fh * 2) / eh * eh + fh * 2;
-    }
-    o = &d2_Objs_ptr[wn->parent];
-    o->clipy1 = wn->y + wn->h;
-    o->clipx1 = wn->w + wn->x;
-    if (wn->y + wn->h > d2_ScreenHVar)
-      wn->h = d2_ScreenHVar - wn->y;
-    if (wn->w + wn->x > d2_ScreenWidth)
-      wn->w = d2_ScreenWidth - wn->x;
-    if (wn->flags & 4) {
-      p = &d2_Pics[wn->frame];
-      fw = p[0].w;
-      fh = p[0].h;
-      ew = p[4].w;
-      eh = p[10].h;
-      wn->w = (wn->w - fw * 2) / ew * ew + fw * 2;
-      wn->h = (wn->h - fh * 2) / eh * eh + fh * 2;
-    }
-    for (i = 0; i < wn->nobjs; i++) {
-      o = &d2_Objs_ptr[wn->objs[i]];
-      o->clipy1 = wn->y + wn->h;
-      o->clipx1 = wn->w + wn->x;
-    }
-    o = &d2_Objs_ptr[wn->parent];
-    o->w = wn->w;
-    o->h = wn->h;
-  }
-}
-#else
 void d2_ResizeWindow(short w, short h, int win) {
   D2WIN *wn = &d2_WinsTbl[win];
   int delta, dw, i;
@@ -5615,7 +4017,6 @@ void d2_ResizeWindow(short w, short h, int win) {
     o->h = wn->h;
   }
 }
-#endif
 /* 0x472a60, ends every live fade: frees the ones flagged remove-when-done (8), marks the others done (4) */
 
 void d2_FinishFades(void) {
@@ -5635,13 +4036,8 @@ void d2_FinishFades(void) {
 }
 /* 0x472aa0, creates a window inside another one (relative to its scroll position) */
 
-#ifdef DCP_TARGET_tl
-int d2_CreateChildWindow(int x, int y, int pw, int h,
-                         unsigned int flags, int win) {
-#else
 int d2_CreateChildWindow(short x, short y, short pw, short h,
                          unsigned int flags, int win) {
-#endif
   D2WIN *w = &d2_WinsTbl[win];
   int n;
   int ww, hh;
@@ -5650,9 +4046,7 @@ int d2_CreateChildWindow(short x, short y, short pw, short h,
     return -1;
   n = d2_CreateWindow(w->x - w->scrollX + x, w->y - w->scrollY + y, pw, h,
                       flags);
-#ifndef DCP_TARGET_tl /* tl:0x462690 does not add it to the drawing order */
   d2_AddToDrawOrder(d2_WinsTbl[n].parent, w);
-#endif
   w->objs[w->nobjs] = d2_WinsTbl[n].parent;
   d2_Objs_ptr[d2_WinsTbl[n].parent].win = w;
   d2_Objs_ptr[d2_WinsTbl[n].parent].clipy0 = w->y + y;
@@ -5661,14 +4055,9 @@ int d2_CreateChildWindow(short x, short y, short pw, short h,
   d2_Objs_ptr[d2_WinsTbl[n].parent].clipx1 = w->x + x + pw;
   d2_Objs_ptr[d2_WinsTbl[n].parent].buf = d2_Objs_ptr[w->parent].buf;
   w->nobjs++;
-#ifdef DCP_TARGET_tl /* no frame border added */
-  if (d2_WinsTbl[n].h + y > w->contentHeight)
-    w->contentHeight = d2_WinsTbl[n].h + y;
-#else
   d2_GetFrameSize(w, &ww, &hh);
   if (d2_WinsTbl[n].h + y > w->contentHeight)
     w->contentHeight = d2_WinsTbl[n].h + ww * 2 + y;
-#endif
   return n;
 }
 /* 0x472c80, size of the frame pieces of a window (0 if it has no frame) */
@@ -5726,16 +4115,10 @@ int all;
     }
     if (d2_WinsTbl[win].text)
       *d2_WinsTbl[win].text = 0;
-#ifdef DCP_TARGET_tl /* tl:0x4628fe: the applied offset set to -1, no scroll rest */
-    d2_WinsTbl[win].appliedScrollY = -1;
-    d2_WinsTbl[win].scrollY = 0;
-    d2_WinsTbl[win].contentHeight = 0;
-#else
     d2_WinsTbl[win].scrollY = 0;
     d2_WinsTbl[win].contentHeight = 0;
     d2_WinsTbl[win].scrollRemY = 0;
     d2_WinsTbl[win].appliedScrollY = 0;
-#endif
     return 1;
   }
 }
@@ -5755,10 +4138,8 @@ int d2_CloseWindow(int win) {
     mem_Free(w->objs);
     w->objs = 0;
   }
-#ifndef DCP_TARGET_tl /* tl:0x462920: no saved background */
   if (w->flags & 0x1000)
     d2_BlitPart(0, 0, w->w, w->h, w->surf0, 0, 0, d2_BackSurf);
-#endif
   if (w->surf0)
     d2_FreeSurface(w->surf0);
   if (w->surf1)
@@ -5767,22 +4148,16 @@ int d2_CloseWindow(int win) {
     d2_FreeSurface(w->surf2);
   if (w->spr)
     d3if_FreeSprite(w->spr);
-#ifdef DCP_TARGET_tl /* tl:0x4629c5: the tiled picture's reference */
-  if (w->bgpic != -1)
-    d2_SubRefcount(w->bgpic);
-#endif
   if (w->text) {
     mem_Free(w->text);
     w->text = 0;
   }
-#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
   if (w->scrollBar != -1)
     d2_RemoveObj(w->scrollBar);
   if (w->cornerObj != -1)
     d2_RemoveObj(w->cornerObj);
   if (w->extraObj != -1)
     d2_RemoveObj(w->extraObj);
-#endif
   memset(w, 0, sizeof(D2WIN));
   w->id = win;
   w->bar = -1;
@@ -5877,24 +4252,6 @@ void d2_AddToDrawOrder(int obj, D2WIN *win) {
 }
 
 /* 0x4731d0, creates a picture object on a window (position scrolled in both directions) */
-#ifdef DCP_TARGET_tl
-int d2_WinOpenPic(int x, int y, int pic, int win) {
-  D2WIN *w = &d2_WinsTbl[win];
-  int obj;
-
-  if (!w->active)
-    return -1;
-  if (w->nobjs >= 0x180) {
-    err_Message("Too many objects on window!");
-    return -1;
-  }
-  w->objs[w->nobjs] = d2_CreatePicObj(w->x - w->scrollX + x, w->y - w->scrollY + y, pic);
-  obj = w->objs[w->nobjs];
-  if (obj != -1)
-    d2_AddToWin(obj, win); /* tl:0x462d2b: the window and clip set up there */
-  return obj;
-}
-#else
 int d2_WinOpenPic(short x, short y, int pic, int win) {
   D2WIN *w = &d2_WinsTbl[win];
   int obj, bw, bh;
@@ -5925,14 +4282,9 @@ int d2_WinOpenPic(short x, short y, int pic, int win) {
   }
   return obj;
 }
-#endif
 /* 0x473350, the same without the horizontal scroll, and with a style */
 
-#ifdef DCP_TARGET_tl
-int d2_WinOpenPicStyled(int x, int y, int pic, int win, int a) {
-#else
 int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
-#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj, bw, bh;
 
@@ -5942,11 +4294,7 @@ int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
     err_Message("Too many objects on window!");
     return -1;
   }
-#ifdef DCP_TARGET_tl /* tl:0x462d84..0x462da4: both sums in 16 bits, sign-extended */
-  w->objs[w->nobjs] = d2_CreatePicObj((short)(w->x + x), (short)(w->y - w->scrolly + y), pic);
-#else
   w->objs[w->nobjs] = d2_CreatePicObj(w->x + x, w->y - w->scrolly + y, pic);
-#endif
   obj = w->objs[w->nobjs];
   if (obj != -1) {
     d2_AddToDrawOrder(obj, w);
@@ -5959,14 +4307,9 @@ int d2_WinOpenPicStyled(short x, short y, int pic, int win, int a) {
     d2_Objs_ptr[obj].disabled = d2_Objs_ptr[w->parent].disabled;
     d2_ScaleObject(obj, a);
     w->nobjs++;
-#ifdef DCP_TARGET_tl /* tl:0x462e65: no frame border added */
-    if (y + d2_Objs_ptr[obj].h > w->contentHeight)
-      w->contentHeight = y + d2_Objs_ptr[obj].h;
-#else
     d2_GetFrameSize(w, &bw, &bh);
     if (y + d2_Objs_ptr[obj].h > w->contentHeight)
       w->contentHeight = y + bw * 2 + d2_Objs_ptr[obj].h;
-#endif
   }
   return obj;
 }
@@ -6006,11 +4349,7 @@ void d2_SetCaption(int obj, char *text) {
 }
 /* 0x473650, creates a text label on a window */
 
-#ifdef DCP_TARGET_tl
-int d2_CreateWinText(int x, int y, char *text, int win) {
-#else
 int d2_CreateWinText(short x, short y, char *text, int win) {
-#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj;
 
@@ -6031,15 +4370,9 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x43;
   d2_Objs_ptr[obj].x = w->x + x;
-#ifdef DCP_TARGET_tl /* tl:0x463020: the dword scroll offset; the height is the font bank's (tl:0x463156) */
-  d2_Objs_ptr[obj].y = (w->y - w->scrollY) + y;
-  d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
-  d2_Objs_ptr[obj].h = ((D2BANK *)d2_GetPic(d2_Objs_ptr[obj].font))->h;
-#else
   d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
-#endif
   d2_Objs_ptr[obj].drawFrames = 2;
   d2_Objs_ptr[obj].win = w;
   d2_Objs_ptr[obj].data = w;
@@ -6048,33 +4381,17 @@ int d2_CreateWinText(short x, short y, char *text, int win) {
   d2_Objs_ptr[obj].clipx0 = w->x;
   d2_Objs_ptr[obj].clipx1 = w->w + w->x;
   d2_Objs_ptr[obj].buf = d2_Objs_ptr[w->parent].buf;
-#ifndef DCP_TARGET_tl
   d2_Objs_ptr[obj].u.text[0] = 0;
-#endif
   if (y + d2_Objs_ptr[obj].h > w->contentHeight)
     w->contentHeight = y + d2_Objs_ptr[obj].h;
   d2_AddToDrawOrder(obj, w);
-#ifdef DCP_TARGET_tl
-  w->objs[w->nobjs] = obj;
-  w->nobjs++;
-  return obj;
-#else
   return w->objs[w->nobjs++] = obj;
-#endif
 }
 /* 0x473860, creates a text label on the screen */
 
-#ifdef DCP_TARGET_tl
-int d2_CreateScreenText(int x, int y, char *text) {
-#else
 int d2_CreateScreenText(short x, short y, char *text) {
-#endif
   int obj;
-#ifdef DCP_TARGET_tl /* tl:0x4632d5: the width is not cut to 16 bits */
-  int tw;
-#else
   short tw;
-#endif
 
   obj = d2_NewObject();
   d2_Objs_ptr[obj].text = mem_Alloc(0x101, "d2:ShowTxt");
@@ -6097,11 +4414,7 @@ int d2_CreateScreenText(short x, short y, char *text) {
 }
 /* 0x473980, creates a caption object on a window */
 
-#ifdef DCP_TARGET_tl /* tl:0x463350: dword coordinates */
-int d2_CreateWinCaption(int x, int y, char *text, int win) {
-#else
 int d2_CreateWinCaption(short x, short y, char *text, int win) {
-#endif
   D2WIN *w = &d2_WinsTbl[win];
   int obj;
 
@@ -6119,11 +4432,7 @@ int d2_CreateWinCaption(short x, short y, char *text, int win) {
     d2_Objs_ptr[obj].font = d2_DefaultFont;
   d2_Objs_ptr[obj].type = 0x46;
   d2_Objs_ptr[obj].x = w->x + x;
-#ifdef DCP_TARGET_tl
-  d2_Objs_ptr[obj].y = (w->y - w->scrollY) + y;
-#else
   d2_Objs_ptr[obj].y = (w->y - w->scrolly) + y;
-#endif
   d2_Objs_ptr[obj].w = d2_TextWidth(text, d2_Objs_ptr[obj].font) + 0x60;
   d2_Objs_ptr[obj].h = d2_FontHeight_val;
   d2_Objs_ptr[obj].drawFrames = 2;
@@ -6163,166 +4472,6 @@ void d2_ReplaceInputText(int obj, char *text) {
 /* 0x473c10, d2_Open (error strings): allocates the lists, reads the picture table of the gfx file dir\gfx\file,
    loads the locked pictures, makes the surfaces and finds the standard pictures; 0 on failure */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x4635e0, the TL's: the texture limits from the device's caps, the list of banks kept uncompressed
-   (gfx\no_compression.ini, names in quotes), the screen surface around the device's back buffer, a white 32 x 32
-   background tile, no back or front surface; the slot of d2_TextCursorPic (tl:0x627bbc) holds "_HEADLINE_GOLD_BIG",
-   the headline font's picture (d2_DrawTextLine tl:0x45ee69 and d2_DrawWindowText tl:0x4609c6 add twice the font's
-   offset from the default font to it) */
-int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
-  D2SURF desc;
-  D2SURFDESC8 sd;
-  char path[256];
-  char line[256];
-  char name[256];
-  char msg[1024];
-  int i, x, y;
-  char *p;
-
-  d2_MainWindow = 0;
-  d2_DrawOrder = mem_Alloc(0xc00, "d2:zorder");
-  d2_Objs_ptr = mem_Alloc(0x8dc00, "d2:obj");
-  d2_Pics = mem_Alloc(0x2a000, "d2:fileobj");
-  d2_Dirty[0] = mem_Alloc(0x3000, "d2:d2_RedrawInfo0");
-  d2_Dirty[1] = mem_Alloc(0x3000, "d2:d2_RedrawInfo1");
-  d2_RedrawInfo2 = mem_Alloc(0x3000, "d2:d2_RedrawInfo2");
-  d2_Shapes = mem_Alloc(0x3c00, "d2:RedrawInfoVirtual");
-  d2_ShapeMaxTile = d8_D3DCaps.MaxTextureWidth;
-  if (d8_D3DCaps.MaxTextureWidth >= d8_D3DCaps.MaxTextureHeight)
-    d2_ShapeMaxTile = d8_D3DCaps.MaxTextureHeight;
-  d2_ShapeDXT5 = 1;
-  d2_TexPow2 = (char)(d8_D3DCaps.TextureCaps & 2);
-  d2_TexSquare = (char)(d8_D3DCaps.TextureCaps & 0x20);
-  d2_MaxTexSize = d8_D3DCaps.MaxTextureWidth;
-  if (d8_D3DCaps.MaxTextureWidth >= d8_D3DCaps.MaxTextureHeight)
-    d2_MaxTexSize = d8_D3DCaps.MaxTextureHeight;
-  d2_InitRenderTarget();
-  d2_InitShapes();
-  memset(d2_WinsTbl, 0, 0x60 * sizeof(D2WIN));
-  d2_Objs_ptr[0].id = 0;
-  memset(d2_Pics, 0, 4);
-  d2_DrawOrder[0] = 0;
-  memset(&d2_rRectDirty, 0, sizeof(d2_rRectDirty));
-  memset(d2_FadingsArray, 0, sizeof(d2_FadingsArray));
-  for (i = 0; i < 0x30; i++)
-    d2_Views_jzo5[i].id = i;
-  for (i = 0; i < 0x60; i++)
-    d2_WinsTbl[i].id = i;
-  for (i = 0; i < 0x300; i++)
-    d2_Objs_ptr[i].id = i;
-  if (d2_File)
-    return 0;
-  sprintf(path, "%sgfx\\%s", dir, file);
-  strcpy(d2_GraphicsPathname, path);
-  strcpy(d2_szGfxDir, path);
-  p = strrchr(d2_szGfxDir, '\\');
-  if (p)
-    p[1] = 0;
-  d2_File = fopen(path, "rb");
-  if (!d2_File) {
-    sprintf(msg, "Could not open graphicfile:%s", path);
-    return 0;
-  }
-  fread(&d2_NPics, 4, 1, d2_File);
-  if (d2_NPics > 0x800) {
-    fclose(d2_File);
-    err_Message("d2_Open:Too many Objects in GFX-File...");
-    return 0;
-  }
-  for (i = 0; i < d2_NPics; i++)
-    fread(&d2_Pics[i], 0x54, 1, d2_File);
-  fclose(d2_File);
-  sprintf(path, "%sgfx\\no_compression.ini", dir);
-  d2_File = fopen(path, "rt");
-  if (d2_File) {
-    d2_NoDxtCount = 0;
-    fseek(d2_File, 0, 0);
-    do {
-      memset(line, 0, 0x60);
-      fgets(line, 0x60, d2_File);
-      p = strchr(line, '"');
-      if (p) {
-        p++;
-        *strchr(p, '"') = 0;
-        strcpy(name, p);
-        d2_NoDxtCount++;
-      }
-    } while (!feof(d2_File));
-    d2_NoDxtNames = mem_Alloc(d2_NoDxtCount * 0x30, "d2:compinfo");
-    fseek(d2_File, 0, 0);
-    d2_NoDxtCount = 0;
-    do {
-      memset(line, 0, 0x60);
-      fgets(line, 0x60, d2_File);
-      p = strchr(line, '"');
-      if (p) {
-        p++;
-        *strchr(p, '"') = 0;
-        strcpy(name, p);
-        strcpy(d2_NoDxtNames[d2_NoDxtCount++], name);
-      }
-    } while (!feof(d2_File));
-    fclose(d2_File);
-  }
-  d2_SetColourFormat(0, 1);
-  for (i = 0; i < d2_NPics; i++)
-    if ((d2_Pics[i].flags & 1) && d2_Pics[i].size)
-      d2_LoadPic(i, 0);
-  d2_ScreenScale = (float)w * 0.00125f;
-  if (w == 800)
-    d2_PicBase = 0;
-  else if (w == 0x400)
-    d2_PicBase = 1;
-  else if (w == 0x480)
-    d2_PicBase = 2;
-  d2_MainWindow = hwnd;
-  d2_ScreenHVar = h;
-  d2_ScreenWidth = w;
-  d2_SetClipRect(0, 0, w, h);
-  d2_HalfScreenW = d8_DisplayMode.Width / 2;
-  d2_HalfScreenH = d8_DisplayMode.Height / 2;
-  memset(&desc, 0, sizeof desc);
-  d2_ScreenSurf = 0;
-  desc.w = d8_DisplayMode.Width;
-  desc.h = d8_DisplayMode.Height;
-  d8_Device->lpVtbl->GetBackBuffer(d8_Device, 0, 0, &desc.surf);
-  d2_ScreenSurf = d2_MakeSurface(&desc, 4);
-  if (!d2_ScreenSurf)
-    return 0;
-  d2_GetSurfaceDesc(d2_ScreenSurf, (struct _DDSURFACEDESC2 *)&sd);
-  if (d2_LockSurface(d2_ScreenSurf)) {
-    d2_ClearSurface(d2_ScreenSurf);
-    d2_UnlockSurface(d2_ScreenSurf);
-  }
-  memset(&desc, 0, sizeof desc);
-  desc.w = 0x20;
-  desc.h = 0x20;
-  desc.format = d2_ShapeFormat;
-  d2_BackgroundTile = d2_MakeSurface(&desc, 2);
-  if (!d2_BackgroundTile)
-    return 0;
-  d2_LockSurface(d2_BackgroundTile);
-  for (y = 0; y < 0x20; y++)
-    for (x = 0; x < 0x20; x++)
-      d2_PutPixelRGB(x, y, 0xff, 0xff, 0xff, d2_BackgroundTile);
-  d2_UnlockSurface(d2_BackgroundTile);
-  d2_SetFont(d2_FindPic("_FONT"));
-  d2_CaptionTex = d3if_LoadSprite("BLACK", 0);
-  if (!d2_CaptionTex)
-    err_Message("d2_Open: Could not init transparency...");
-  d2_ScrollMarkerPic = d2_FindPic("_WIN_ICONS");
-  d2_FramePic = d2_FindPic("_SLIDER_INPUT");
-  d2_DefaultFont = d2_FindPic("_FONT");
-  d2_ButtonPulldownPic = d2_FindPic("_BUTTON_PULLDOWN");
-  d2_WinBorderPic = d2_FindPic("_WIN_BORDER");
-  d2_WinBorderPergaPic = d2_FindPic("_WIN_BORDER_PERGA");
-  d2_MiscPic = d2_FindPic("_MISC");
-  d2_PointerPicIndex = d2_FindPic("_MOUSE_CURSOR");
-  d2_ExtraSymbolsPic = d2_FindPic("_EXTRA_SYMBOLS");
-  d2_TextCursorPic = d2_FindPic("_HEADLINE_GOLD_BIG");
-  return 1;
-}
-#else
 int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   D2SURF desc;
   char path[256];
@@ -6441,7 +4590,6 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
     d2_TextCursorPic = i + 8;
   return 1;
 }
-#endif
 /* 0x4741a0, raises the windows of view v to the top of the draw order */
 
 void d2_RaiseViewWindows(int v) {
@@ -6456,14 +4604,7 @@ void d2_RaiseViewWindows(int v) {
 /* 0x4741f0, loads the form file x (forms\x.form) as a view: one window per record, the items (pictures, texts,
    inputs, sliders) become objects; the view is moved to (x, y) unless one of them is 0 and kept inside the screen;
    returns the number of the view, or -1 */
-#ifdef DCP_TARGET_tl
-/* tl:0x463d60. Draft: register allocation from the version-0 parent on (tl:0x463f8e: the original keeps the parent
-   in esi, ours in ecx, and the rest of the loop follows); reading the parent once for both tests tried (the frame
-   shrinks by 8) */
-int d2_OpenForm(int x, int y, char *name) {
-#else
 int d2_OpenForm(short x, short y, char *name) {
-#endif
   char buf[0x100] = "";
   char msg[0x100];
   char hdr[5];
@@ -6519,13 +4660,8 @@ int d2_OpenForm(short x, short y, char *name) {
         pww = &d2_WinsTbl[pw];
       }
       if (d2_Forms2[i].parent != 0)
-#ifdef DCP_TARGET_tl /* tl:0x463ff6: 16-bit positions (the TL's d2_CreateChildWindow takes ints) */
-        d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow((short)(r->x - pww->x), (short)(d2_Forms2[i].h.y - pww->y),
-                                   d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags, pw);
-#else
         d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow(r->x - pww->x, d2_Forms2[i].h.y - pww->y, d2_Forms2[i].h.w, d2_Forms2[i].h.h,
                                    d2_Forms2[i].h.flags, pw);
-#endif
       else
         d2_Views_jzo5[view].wins[i] = d2_CreateWindow(r->x, d2_Forms2[i].h.y, d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags);
       if (d2_Forms2[i].bg[0] != 0)
@@ -6537,14 +4673,8 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
-#ifdef DCP_TARGET_tl /* tl:0x4640ee: 16-bit positions */
-        d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow((short)(d2_Forms0[i].h.x - pww->x),
-                                   (short)(d2_Forms0[i].h.y - pww->y), d2_Forms0[i].h.w, d2_Forms0[i].h.h,
-                                   d2_Forms0[i].h.flags, pw);
-#else
         d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
                                    d2_Forms0[i].h.flags, pw);
-#endif
       else /* @original x through r, the rest by index: the original's record pointer of this loop starts at d2_Forms0
               itself (0x4743d7), which VC6 only picks when this last call does not end on d2_Forms0[i].h.x */
         d2_Views_jzo5[view].wins[i] = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
@@ -6561,17 +4691,10 @@ int d2_OpenForm(short x, short y, char *name) {
         ww->bgpic = d2_FindPic(r2->pic);
         d2_AddRefcount(ww->bgpic);
       }
-#ifdef DCP_TARGET_tl /* tl:0x4641aa: the image stores left, top, right, bottom */
-      ww->ml = r2->m[0];
-      ww->mt = r2->m[2];
-      ww->mr = r2->m[1];
-      ww->mb = r2->m[3];
-#else
       ww->ml = r2->m[0];
       ww->mr = r2->m[1];
       ww->mt = r2->m[2];
       ww->mb = r2->m[3];
-#endif
       if (ww->flags & 4) {
         idx = d2_FindPic(r2->frame);
         ww->frame = idx;
@@ -6697,21 +4820,6 @@ int d2_LoadView(int x, int y, char *name) {
         d2_Objs_ptr[w->objs[j]].disabled = 1;
     }
     v->loaded = 1;
-#ifdef DCP_TARGET_tl /* tl:0x464740: two 256 x 256 render targets in the display format for each view surface and
-                        its texture */
-    for (i = 0; i < 2; i++) {
-      memset(&desc, 0, sizeof(desc));
-      desc.w = 0x100;
-      desc.h = 0x100;
-      desc.format = d8_DisplayMode.Format;
-      (&v->viewSurf)[i] = d2_MakeSurface(&desc, 0x10);
-      memset(&desc, 0, sizeof(desc));
-      desc.w = 0x100;
-      desc.h = 0x100;
-      desc.format = d8_DisplayMode.Format;
-      (&v->viewTex)[i] = d2_MakeSurface(&desc, 0x10);
-    }
-#else
     w = &d2_WinsTbl[v->wins[0]];
     memset(&desc, 0, sizeof(desc));
     desc.w = w->w;
@@ -6721,7 +4829,6 @@ int d2_LoadView(int x, int y, char *name) {
     desc.w = w->w;
     desc.h = w->h;
     v->texSurf = d2_MakeSurface(&desc, 3);
-#endif
     return view;
   }
   return 0;
@@ -6743,61 +4850,6 @@ int d2_SetViewTextures(int view, char *tex1, char *tex2) {
   }
   return 1;
 }
-#ifdef DCP_TARGET_tl
-/* tl:0x464840, the TL's: copies each view texture's Direct3D texture back into its view surface (viewTex into
-   viewSurf, texTex into texSurf) and forgets the two texture names (the walk is the image's: one pointer over viewTex /
-   texTex, the view surface two slots before it) */
-
-void d2_ClearViewTextures(int view) {
-  D2VIEW *v = &d2_Views_jzo5[view];
-  D2SURF **t;
-  int i;
-
-  for (i = 0, t = &v->viewTex; i < 2; i++, t++)
-    d2_BlitPartFromDD(0, 0, (*t)->w, (*t)->h, (*t)->tex, 0, 0, t[-2]);
-  v->tex1[0] = 0;
-  v->tex2[0] = 0;
-}
-/* tl:0x4648b0, the TL's: copies the textures named tex1 / tex2 (in the display's format) into the view's texture
-   surfaces, tex1 into viewTex, tex2 into texTex below tex1's height */
-
-void d2_FillViewTextures(int view, char *tex1, char *tex2) {
-  D2VIEW *v = &d2_Views_jzo5[view];
-  TSTEXTURE *t1 = 0;
-  TSTEXTURE *t2;
-  char *s, *d;
-  char c;
-
-  if (tex1 != 0) {
-    s = tex1;
-    d = v->tex1;
-    do {
-      c = *s;
-      d[s - tex1] = c;
-      s++;
-    } while (c != 0);
-    t1 = tex_Find(tex1);
-    if (t1 != 0) {
-      tex_SetFormat(t1, d8_DisplayMode.Format);
-      d2_BlitPartFromDD(0, 0, t1->size, t1->size, t1->d3dtex, 0, 0, v->viewTex);
-    }
-  }
-  if (tex2 != 0) {
-    s = tex2;
-    d = v->tex2;
-    do {
-      c = *s;
-      d[s - tex2] = c;
-      s++;
-    } while (c != 0);
-    t2 = tex_Find(tex2);
-    if (t2 != 0) {
-      tex_SetFormat(t2, d8_DisplayMode.Format);
-      d2_BlitPartFromDD(0, 0, t2->size, v->texTex->h, t2->d3dtex, 0, t1->size, v->texTex);
-    }
-  }
-}
-#else
 /* 0x474d10, forgets the two textures of a view: their images are cleared */
 
 void d2_ClearViewTextures(int view) {
@@ -6819,12 +4871,10 @@ void d2_ClearViewTextures(int view) {
       if (t != 0) {
         unsigned int sz = t->size;
 
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
         if (i == 0)
           d2_BlitPartToDD(0, i, sz, sz, v->texSurf, 0, 0, t->surf);
         else
           d2_BlitPartToDD(0, sz, sz, sz, v->texSurf, 0, 0, t->surf);
-#endif
       }
     }
   }
@@ -6851,10 +4901,8 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
     } while (c != 0);
     t1 = tex_Find(tex1);
     if (t1 != 0) {
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       tex_SetHiColor(t1, 1);
       d2_BlitPartFromDD(0, 0, t1->size, t1->size, t1->surf, 0, 0, v->texSurf);
-#endif
     }
   }
   if (tex2 != 0) {
@@ -6867,158 +4915,16 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
     } while (c != 0);
     t2 = tex_Find(tex2);
     if (t2 != 0) {
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       tex_SetHiColor(t2, 1);
       d2_BlitPartFromDD(0, 0, t2->size, v->texSurf->h - t1->size, t2->surf, 0,
                         t1->size, v->texSurf);
-#endif
     }
   }
   d2_BlitPart(0, 0, v->viewSurf->w, v->viewSurf->h, v->texSurf, 0, 0,
               v->viewSurf);
 }
-#endif
 /* 0x474e80, draws the windows of a view onto its image and copies the image onto the textures */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x464990, the TL's: the view is drawn in two 256-pixel halves, each onto its render target (viewSurf, then
-   texSurf, each first filled from its texture), the windows and objects moved up by 256 for the second; no shape
-   rectangles; the quads queued since the call are flushed into each target. Draft: stack slots and registers (the
-   image's frame keeps yoff at [esp + 0x14] and the window pointer in esi); the clip rectangle's forms tried */
-void d2_RedrawView(int view) {
-  D2VIEW *v;
-  D2OBJ *o;
-  D2WIN *w;
-  D2SURF *surf;
-  D2SURF **pp;
-  int i, j, x, y, tw, th, first, yoff, wx, wy;
-  unsigned int mode;
-
-  first = d2_QuadCount;
-  v = &d2_Views_jzo5[view];
-  if (v->active != 0 && v->loaded != 0) {
-    d2_RestoreShapes(v);
-    yoff = 0;
-    pp = &v->viewTex;
-    do {
-      surf = pp[-2];
-      if (!(surf->makeFlags & 0x10)) {
-        err_Message("Invalid form surface flags nicht da.... blah");
-        return;
-      }
-      d2_BlitPartFromDD(0, 0, (*pp)->w, (*pp)->h, (*pp)->tex, 0, 0, surf);
-      for (i = 0; i < v->nwins; i++) {
-        int win = v->wins[i];
-
-        w = &d2_WinsTbl[win];
-        wy = w->y;
-        wx = w->x;
-        w->y = yoff + wy;
-        d2_DrawWindow(win, surf);
-        w->x = wx;
-        w->y = wy;
-        for (j = 0; j < w->nobjs; j++) {
-          o = &d2_Objs_ptr[w->objs[j]];
-          x = o->x - v->viewX;
-          y = yoff - v->viewY + o->y;
-          if (o->used != 0) {
-            d2_SetClipRect(max(o->clipx0, 0), max(o->clipy0 + yoff, 0), min(o->clipx1, 0x100),
-                           min(o->clipy1 + yoff, 0x100));
-            switch (o->type) {
-            case 1:
-              if (o->highlighted != 0)
-                d2_DrawShapeMode3(x, y, surf, o->data, 0);
-              else
-                d2_DrawShape(x, y, surf, o->data, 0);
-              break;
-            case 4:
-              d2_DrawAnim(o->input, surf);
-              break;
-            case 5:
-            case 8:
-              if (o->style & 2) {
-                if (&d2_Objs_ptr[d2_PointerObj] == o || o->checked != 0) {
-                  if (o->style & 1)
-                    o->highlighted = 1;
-                } else if (o->style & 1)
-                  o->highlighted = 0;
-              }
-              if (o->highlighted != 0)
-                d2_DrawShapeMode3(x, y, surf, o->data, o->input);
-              else
-                d2_DrawShape(x, y, surf, o->data, o->input);
-              if (o->u.text[0] != 0) {
-                int ex, ey, ew;
-
-                if (o->font != 0)
-                  d2_SetFont(o->font);
-                mode = 0;
-                if (o->highlighted)
-                  mode = 2;
-                else if (o->greyed)
-                  mode = 1;
-                if (o->centred != 0)
-                  mode |= 8;
-                if (o->rightAligned != 0)
-                  mode |= 0x10;
-                d2_GetObjPicSize(o->id, &tw, &th);
-                if (o->captionX != -1) {
-                  ex = o->captionX - v->viewX;
-                  ew = o->w;
-                } else {
-                  ex = tw - v->viewX + o->x + 6;
-                  ew = tw * 3 + o->w;
-                }
-                if (o->captionY != -1)
-                  ey = yoff - v->viewY + o->captionY;
-                else
-                  ey = yoff - v->viewY + o->y - 1;
-                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, mode);
-              }
-              break;
-            case 0x41:
-              d2_DrawInput(o->input, surf);
-              break;
-            case 0x43:
-              if (o->drawFrames > 0) {
-                int font;
-
-                d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-                font = d2_CurrentFont;
-                d2_SetFont(o->font);
-                mode = 0;
-                if (o->highlighted)
-                  mode = 2;
-                else if (o->greyed)
-                  mode = 1;
-                if (o->centred != 0)
-                  mode |= 8;
-                d2_DrawTextBox(x, y, o->w, o->h, surf, o->text, mode);
-                d2_SetFont(font);
-              }
-              break;
-            case 0x45: {
-              int sx = o->x, sy = o->y;
-
-              o->x = sx - v->viewX;
-              o->y = yoff - v->viewY + sy;
-              d2_DrawSlider(o->id, surf);
-              o->x = sx;
-              o->y = sy;
-              break;
-            }
-            }
-          }
-          d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
-        }
-      }
-      d2_FlushQuads(first, d2_RenderTarget, surf);
-      yoff -= 0x100;
-      pp++;
-    } while (yoff > -0x200);
-  }
-}
-#else
 void d2_RedrawView(int view) {
   D2VIEW *v = &d2_Views_jzo5[view];
   D2OBJ *o;
@@ -7153,25 +5059,20 @@ void d2_RedrawView(int view) {
       return;
     if (v->tex1[0] != 0) {
       t = tex_Find(v->tex1);
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (t != 0)
         d2_BlitPartToDD(0, 0, t->size, t->size, v->viewSurf, 0, 0, t->surf);
-#endif
     }
     if (v->tex2[0] != 0) {
       TSTEXTURE *t2 = tex_Find(v->tex2);
 
       /* @original reads t->size even when tex1 is empty or not found: t is then
          uninitialized / 0 (the original reloads t's stale stack slot) */
-#ifndef DCP_TARGET_tl /* the TL's TSTEXTURE has no surf (include/ts_texture.h); this function's TL form is not placed yet */
       if (t2 != 0)
         d2_BlitPartToDD(0, t->size, t2->size, v->viewSurf->h - t->size,
                         v->viewSurf, 0, 0, t2->surf);
-#endif
     }
   }
 }
-#endif
 /* 0x4754d0, sets D2OBJ::clickDisabled of every object on the windows of a view */
 
 void d2_EnableViewObjects(int view, int on) {
@@ -7197,11 +5098,7 @@ void d2_SetViewEnabled(int view, int on) {
   if (v->active) {
     for (i = 0; i < 0x300; i++) {
       if (d2_Objs_ptr[i].type != 0 && d2_Objs_ptr[i].buf == v)
-#ifdef DCP_TARGET_tl /* tl:0x465031: the flag set in place */
-        d2_Objs_ptr[i].disabled = on == 0;
-#else
         d2_EnableObject(i, on);
-#endif
     }
     v->enabled = on;
   }
@@ -7288,26 +5185,13 @@ void d2_CloseView(int view) {
 
   if (view <= 0x30 || view >= 1) {
     v = &d2_Views_jzo5[view];
-#ifdef DCP_TARGET_tl /* the TL tests it through v */
-    if (v->active) {
-#else
     if (d2_Views_jzo5[view].active) {
-#endif
       for (i = d2_Views_jzo5[view].nwins - 1; i >= 0; i--)
         d2_RemoveWindow(d2_Views_jzo5[view].wins[i]);
-#ifdef DCP_TARGET_tl /* tl:0x46539c: each view surface and its texture surface */
-      for (i = 0; i < 2; i++) {
-        if ((&v->viewSurf)[i])
-          d2_FreeSurface((&v->viewSurf)[i]);
-        if ((&v->viewTex)[i])
-          d2_FreeSurface((&v->viewTex)[i]);
-      }
-#else
       if (v->viewSurf)
         d2_FreeSurface(v->viewSurf);
       if (v->texSurf)
         d2_FreeSurface(v->texSurf);
-#endif
       memset(v, 0, sizeof(D2VIEW));
     }
   }
@@ -7339,9 +5223,7 @@ int d2_GetObjValue(int obj) {
 int d2_GetObjPicSize(int obj, int *w, int *h) {
   D2OBJ *o;
   D2BANK *p;
-#ifndef DCP_TARGET_tl
   int *frameOffsets;
-#endif
   D2SHP *f;
 
   if (obj != -1) {
@@ -7354,12 +5236,8 @@ int d2_GetObjPicSize(int obj, int *w, int *h) {
           *h = p->h;
           return 1;
         }
-#ifdef DCP_TARGET_tl /* tl:0x4654c0: the TL bank's frame table */
-        f = p->frames[o->input];
-#else
         frameOffsets = p->offs;
         f = (D2SHP *)((char *)p + frameOffsets[o->input]);
-#endif
         if (f) {
           *w = f->w;
           *h = f->h;
@@ -7382,14 +5260,12 @@ void d2_EnableObject(int obj, int on) {
     w = &d2_WinsTbl[o->input];
     for (i = 0; i < w->nobjs; i++)
       d2_EnableObject(w->objs[i], on);
-#ifndef DCP_TARGET_tl /* the TL's D2WIN has none of the three (include/d2_types.h) */
     if (w->scrollBar != -1)
       d2_EnableObject(w->scrollBar, on);
     if (w->cornerObj != -1)
       d2_EnableObject(w->cornerObj, on);
     if (w->extraObj != -1)
       d2_EnableObject(w->extraObj, on);
-#endif
   }
 }
 /* 0x475b80, k-th object of window idx (of a view if view != -1); -1 if there is none */
@@ -7531,17 +5407,6 @@ void d2_ScaleObject(int obj, int a) {
       return;
     }
     d2_Objs_ptr[obj].picScale = a;
-#ifdef DCP_TARGET_tl /* tl:0x465870: dword sizes */
-    if (a > 1) {
-      d2_Objs_ptr[obj].w = w * a;
-      d2_Objs_ptr[obj].h = h * a;
-    }
-    if (a < -1) {
-      n = abs(a);
-      d2_Objs_ptr[obj].w = w / n;
-      d2_Objs_ptr[obj].h = h / n;
-    }
-#else
     if (a > 1) {
       d2_Objs_ptr[obj].w = (short)w * (short)a;
       d2_Objs_ptr[obj].h = (short)h * (short)a;
@@ -7551,7 +5416,6 @@ void d2_ScaleObject(int obj, int a) {
       d2_Objs_ptr[obj].w = (short)(w / n);
       d2_Objs_ptr[obj].h = (short)(h / n);
     }
-#endif
   }
 }
 /* 0x475f40, sets the maximum value (the range) of the input / slider object obj belongs to */
@@ -7597,18 +5461,10 @@ void *d2_SetFont(int font) {
 void d2_SetObjFont(int obj, int font) {
   D2OBJ *o = &d2_Objs_ptr[obj];
 
-#ifdef DCP_TARGET_tl /* dwords in the TL */
-  o->font = font;
-#else
   o->font = (short)font;
-#endif
   switch (o->type) {
   case 0x40:
-#ifdef DCP_TARGET_tl
-    d2_WinsTbl[o->input].font = font;
-#else
     d2_WinsTbl[o->input].font = (short)font;
-#endif
     break;
   case 0x41:
     d2_Inputs_arr[o->input].font = font;
@@ -7629,11 +5485,9 @@ void d2_DissolveStep(D2DISSOLVE *d) {
                     dd_StridePixelsVal));
 #endif
     if (d->step <= 0xff) {
-#ifndef DCP_TARGET_tl /* no d2_SetBlitParams in the TL (src/tl/shp.c); this function is not in its image */
       d2_SetBlitParams(d2_ScreenSurf->bits + d->y * dd_StridePixelsVal + d->x,
                        d->src, d->mask, (short)d->w, (short)d->h,
                        (short)d->step);
-#endif
     } else {
       for (i = 0; i < d->h; i++) {
         dst = d2_ScreenSurf->bits + (d->y + i) * dd_StridePixelsVal + d->x;
@@ -7822,11 +5676,7 @@ D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
   f->h = h;
   f->flags = flags;
   f->dur = dur;
-#ifdef DCP_TARGET_tl
-  f->sprite = d3if_LoadSprite(name, 0); /* tl:0x46610c: without glow */
-#else
   f->sprite = d3if_LoadSprite(name, 1);
-#endif
   f->start = tb_Calls;
   f->last = tb_Calls;
   d2_FadingsArray[i] = f;
@@ -7840,12 +5690,7 @@ void d2_ReleaseFade(D2FADE *f) {
   for (i = 0; i < 0x20; i++) {
     if (d2_FadingsArray[i] == f) {
       d2_FadingsArray[i] = 0;
-#ifdef DCP_TARGET_tl /* tl:0x466183: only a fade with a sprite frees it */
-      if (f->sprite)
-        d3if_FreeSprite(f->sprite);
-#else
       d3if_FreeSprite(f->sprite);
-#endif
       mem_Free(f);
       return;
     }
@@ -7853,34 +5698,6 @@ void d2_ReleaseFade(D2FADE *f) {
 }
 /* 0x4768a0, one frame of a fade: draws the sprite with the alpha of the elapsed time */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x4661a0, the TL's: the sprite's texture drawn as a quad of the fade's rectangle with the alpha, no dirty
-   rectangles */
-void d2_DrawFade(D2FADE *f, D2SURF *surf) {
-  float e, a;
-
-  e = (float)(tb_Calls - f->start);
-  if (tb_Calls - f->last > 3)
-    e = (float)(int)(f->last + 3) - (int)f->start;
-  if (f->flags & 1)
-    a = e / (float)(int)f->dur;
-  else if (f->flags & 2)
-    a = 1.0f - e / (float)(int)f->dur;
-  if (!(a > 0.0f))
-    a = 0.0f;
-  else if (!(a < 1.0f))
-    a = 1.0f;
-  if (f->sprite)
-    d2_DrawTexNow(f->x, f->y, f->w, f->h, f->sprite->d3dtex, a);
-  if ((f->flags & 4) && (f->flags & 8)) {
-    d2_ReleaseFade(f);
-    return;
-  }
-  if (((f->flags & 1) && a == 1.0f) || ((f->flags & 2) && a == 0.0f))
-    f->flags |= 4;
-  f->last = tb_Calls;
-}
-#else
 void d2_DrawFade(D2FADE *f, D2SURF *surf) {
   float e, a;
   int on, cx, cy;
@@ -7931,7 +5748,6 @@ void d2_DrawFade(D2FADE *f, D2SURF *surf) {
                 f->y + f->h - d2_rRectDirty.bottom);
   f->last = tb_Calls;
 }
-#endif
 /* 0x476b10, draws all fades */
 
 void d2_DrawFades(void) {
@@ -7956,21 +5772,6 @@ void d2_FreeFades(void) {
       d2_FadingsArray[i] = 0;
     }
 }
-#ifdef DCP_TARGET_tl
-/* tl:0x466370 (TL only), releases the screen surface's Direct3D surface (the back buffer; before a device reset,
-   main_WindowProc tl:0x51fc01). The names of the pair are ours */
-
-void d2_LostScreenSurface(void) {
-  d8_RefCount = ((D8COM *)d2_ScreenSurf->surf)->lpVtbl->Release((D8COM *)d2_ScreenSurf->surf);
-  d2_ScreenSurf->surf = 0;
-}
-/* tl:0x4663a0 (TL only), takes the device's back buffer as the screen surface's again (after a device reset,
-   main_WindowProc tl:0x51fc1f) */
-
-void d2_ResetScreenSurface(void) {
-  d8_Device->lpVtbl->GetBackBuffer(d8_Device, 0, 0, &d2_ScreenSurf->surf);
-}
-#endif
 /* 0x476b70, clears the pending input state */
 
 void d2_ClearInput(void) {

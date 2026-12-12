@@ -198,6 +198,14 @@ list(TRANSFORM TL_UNITS REPLACE "^src/d3_mir\\.c$" "src/tl/d3_mir.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_par\\.c$" "src/tl/d3_par.c")
 # the TL's shadows (Direct3D 8 render to texture): notes/build-reasons.md, Target tl, units
 list(TRANSFORM TL_UNITS REPLACE "^src/d3s\\.c$" "src/tl/d3s.c")
+# the TL's 2D layer (a new version of the d2 unit, D:\develop\Units\d2.v1\: d2 and GFX.C) and its rewritten d3 tools,
+# BGF loader, shadow map and matrices: notes/build-reasons.md, Target tl, units
+list(TRANSFORM TL_UNITS REPLACE "^src/d2\\.c$" "src/tl/d2.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/gfx\\.c$" "src/tl/gfx.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_tools\\.c$" "src/tl/d3_tools.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_io_t\\.c$" "src/tl/d3_io_t.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_sm\\.c$" "src/tl/d3_sm.c")
+list(TRANSFORM TL_UNITS REPLACE "^src/d3_mat\\.c$" "src/tl/d3_mat.c")
 list(REMOVE_ITEM TL_UNITS src/d3_shade.c)
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the three
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)

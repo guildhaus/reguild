@@ -146,23 +146,6 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
   D3VERTEX *v;
   int i, k;
 
-#ifdef DCP_TARGET_tl
-  /* tl:0x44f9d0, the TL's: the eight corners of the stock object's box (GetBox, world space); a transient object
-     counts when blocked or 8 is set */
-  if (obj->material && (m = obj->info) &&
-      (!(obj->stateFlags & D3OF_TRANSIENT) || (obj->stateFlags & (D3OF_BLOCKED | D3OF_S5)))) {
-    if (!(obj->stateFlags & D3OF_WORLDCURRENT))
-      d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
-    v = m->mesh->GetBox(obj, m, &obj->material->worldMatrix);
-    for (i = 0; i < 8; i++, v++) {
-      for (k = 0; k < 3; k++) {
-        (&box[0].x)[k] = min((&box[0].x)[k], (&v->x)[k]);
-        (&box[1].x)[k] = max((&box[1].x)[k], (&v->x)[k]);
-      }
-    }
-  }
-  return 1;
-#else
   if (m && (!(obj->stateFlags & D3OF_TRANSIENT) || (obj->stateFlags & D3OF_BLOCKED))) {
     for (i = 0, v = m->keys; i < obj->info->nkeys; i++, v++) {
       for (k = 0; k < 3; k++) {
@@ -172,7 +155,6 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
     }
   }
   return 1;
-#endif
 }
 /* 0x45e210, d3_ForEachObject callback: maps the object's vertices into the height map and queues its
    shadow casting triangles.
@@ -184,119 +166,6 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x44fa90. Draft (2000 of 2048 bytes): the logic is the image's, the frame (0x60 against our 0x58), the
-   register choice and the triangle walk differ (the image steps an index pointer by 6 and keeps the three vertex
-   pointers in registers); not chased. */
-char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
-  D3SURF *s;
-  D3VERTEX *pts, *v, *a, *b, *c;
-  D3VECTOR4 nrm;
-  float inv[3];
-  float uv[3][2];
-  unsigned char hs[3];
-  float f, lo, hi, dx, dz, lim;
-  unsigned short *idx;
-  int i, k, j, last, radius;
-  unsigned char fl, solid;
-
-  s = obj->info;
-  if (s && obj->material &&
-      !((h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) && !(obj->stateFlags & D3OF_BLOCKED))) {
-    pts = mem_Alloc(s->nkeys * sizeof(D3VERTEX), "d3sm:Points");
-    fl = (!(h->mask & (obj->stateFlags >> D3OF_TRANSIENT_SH & 3)) | ((obj->stateFlags & D3OF_S5) == D3OF_S5) << 1)
-             << 1 |
-         (obj->stateFlags & D3OF_BLOCKED) == D3OF_BLOCKED;
-    radius = (int)(50.0f / h->cell.x + 0.5f) / 4;
-    if (radius > 4)
-      radius = 4;
-    else if (radius < 1)
-      radius = 1;
-    for (i = 0; i < 3; i++)
-      inv[i] = 1.0f / (&h->cell.x)[i];
-    for (i = 0, v = pts; i < s->nkeys; i++, v++) {
-      v->x = s->mesh->points[i].z * obj->material->worldMatrix._31 +
-             s->mesh->points[i].y * obj->material->worldMatrix._21 +
-             obj->material->worldMatrix._11 * s->mesh->points[i].x + obj->material->worldMatrix._41;
-      v->y = s->mesh->points[i].z * obj->material->worldMatrix._32 +
-             s->mesh->points[i].y * obj->material->worldMatrix._22 +
-             obj->material->worldMatrix._12 * s->mesh->points[i].x + obj->material->worldMatrix._42;
-      v->z = s->mesh->points[i].z * obj->material->worldMatrix._33 +
-             s->mesh->points[i].y * obj->material->worldMatrix._23 +
-             obj->material->worldMatrix._13 * s->mesh->points[i].x + obj->material->worldMatrix._43;
-      v->gx = (v->x - h->origin.x) * inv[0] + 0.875f;
-      v->gz = (v->z - h->origin.z) * inv[2] + 0.875f;
-      v->hmHeight = (unsigned char)min(254.0f, max(1.0f, (v->y - h->origin.y) * inv[1]));
-    }
-    for (i = 0; i < s->ntris; i++) {
-      idx = &s->mesh->indices[i * 3];
-      a = &pts[idx[0]];
-      b = &pts[idx[1]];
-      c = &pts[idx[2]];
-      d3_TriNormal(&a->pos, &b->pos, &c->pos, &nrm.v);
-      if (fabs(nrm.y) < 0.05 && !(obj->stateFlags & D3OF_S6))
-        solid = 1;
-      else {
-        solid = 0;
-        if (!(c->gx * b->gz - b->gx * c->gz + b->gx * a->gz - a->gx * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f))
-          continue;
-      }
-      if (a->gx >= 0.0f && a->gx < h->size && a->gz >= 0.0f && a->gz < h->size && b->gx >= 0.0f &&
-          b->gx < h->size && b->gz >= 0.0f && b->gz < h->size && c->gx >= 0.0f && c->gx < h->size &&
-          c->gz >= 0.0f && c->gz < h->size) {
-        if (solid) {
-          lo = 1e10f;
-          hi = -1e10f;
-          for (k = 0; k < 3; k++) {
-            v = &pts[s->mesh->indices[i * 3 + k]];
-            f = v->y;
-            uv[k][0] = v->gx;
-            uv[k][1] = v->gz;
-            hs[k] = v->hmHeight;
-            if (f > hi) {
-              hi = f;
-              last = k;
-            }
-            if (f < lo) {
-              lo = f;
-              j = k;
-            }
-          }
-          idx = &s->mesh->indices[i * 3];
-          if (fabs(pts[idx[d3_TriEdge[j][1]]].y + pts[idx[d3_TriEdge[j][0]]].y - (lo + lo)) <
-              fabs(pts[idx[d3_TriEdge[last][1]]].y + pts[idx[d3_TriEdge[last][0]]].y - (hi + hi)))
-            j = last;
-          dx = nrm.x * 0.875f;
-          uv[j][0] -= dx;
-          dz = nrm.z * 0.875f;
-          uv[j][1] -= dz;
-          uv[(j + 1) % 3][0] += dx;
-          uv[(j + 1) % 3][1] += dz;
-          uv[(j + 2) % 3][0] += dx;
-          uv[(j + 2) % 3][1] += dz;
-          for (k = 0; k < 3; k++) {
-            lim = (float)(h->size - 1);
-            uv[k][0] = max(0.0f, min(lim, uv[k][0]));
-            uv[k][1] = max(0.0f, min(lim, uv[k][1]));
-            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
-          }
-        } else {
-          for (k = 0; k < 3; k++) {
-            lim = (float)(h->size - 1);
-            v = &pts[s->mesh->indices[i * 3 + k]];
-            uv[k][0] = max(0.0f, min(lim, v->gx));
-            uv[k][1] = max(0.0f, min(lim, v->gz));
-            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
-          }
-        }
-        d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, fl, h->entries, radius);
-      }
-    }
-    mem_Free(pts);
-  }
-  return 1;
-}
-#else
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *m;
   D3TRI *tri;
@@ -356,7 +225,6 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   }
   return 1;
 }
-#endif
 /* 0x45e560, cells of type from enclosed by from/to on all four sides become to */
 
 void d3sm_Replace(D3SM *h, int from, int to) {
@@ -396,7 +264,6 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
 
   if (!h || h->size <= 0 || !h->data || !d3_pCamera)
     return;
-#ifndef DCP_TARGET_tl /* the TL's (tl:0x450350): world space, nothing transformed here, no busy count */
   d3_Busy++;
   pos.x = d3_pCamera->pos.x;
   pos.y = d3_pCamera->pos.y;
@@ -407,7 +274,6 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   d3_SetObjectPosXYZ(d3_pCamera, 0, 0, 0);
   d3_SetObjectRotXYZ(d3_pCamera, 0, 0, 0);
   d3_TransformMeshes();
-#endif
   box[0].x = 1e10f;
   box[0].y = 1e10f;
   box[0].z = 1e10f;
@@ -490,21 +356,15 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
   h->cell.x = (box[1].x - box[0].x) / ((float)h->size - 1.75f);
   h->cell.y = (box[1].y - box[0].y) * (1.0f / 253.0f);
   h->cell.z = (box[0].z - box[1].z) / ((float)h->size - 1.75f);
-#ifndef DCP_TARGET_tl /* the TL's d3sm_ShadowCB works out the radius */
   radius = (int)(50.0f / h->cell.x + 0.5f) / 4;
   if (radius < 1)
     radius = 1;
   else if (radius > 4)
     radius = 4;
-#endif
   if (t)
     d3sm_Sample(t, h);
   else
     D3_ZERO(h->data, h->size * h->size);
-#ifdef DCP_TARGET_tl
-  /* the TL's d3sm_ShadowCB (tl:0x44fa90) rasterizes each object's triangles itself: no sort */
-  d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
-#else
   d3_SortCount_cnt = 0;
   d3_SortPtr = d3_SortBuffer;
   d3_ForEachObject(d3_DefaultScene, 0, 0x40, (D3OBJECTCB)d3sm_ShadowCB, h);
@@ -559,14 +419,11 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
         hs[i] = tri->v[i]->hmHeight;
       }
     }
-#ifndef DCP_TARGET_tl /* the TL's d3sm_Build (tl:0x450350) calls no rasterizer: the TL's d3s has none (src/tl/d3s.c) */
     d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, tri->v[0]->hmFlags,
                        h->entries, radius);
-#endif
   }
   d3_SortCount_cnt = 0;
   d3_SortPtr = d3_SortBuffer;
-#endif
   if (h->entries) {
     d3sm_Replace(h, 0xb, 0xc);
     for (i = 0; i < h->size; i++) {
@@ -576,21 +433,14 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
       h->entries[h->size * (i + 1) - 1].type = 0xd;
     }
   }
-#ifndef DCP_TARGET_tl
   d3_SetObjectPos(d3_pCamera, &pos.v);
   d3_SetObjectRot(d3_pCamera, &rot);
   d3_Busy--;
-#endif
 }
 /* 0x45eeb0, size < 0: shadow map (no ground types) */
 
 D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
-#ifdef DCP_TARGET_tl /* the TL's (tl:0x4507c0) prints nothing and returns h, 0 when size is 0 (esi pushed in
-                        the prologue: h is live from the start) */
-  D3SM *h = 0;
-#else
   D3SM *h, *ret = 0;
-#endif
 
   if (size) {
     h = mem_Alloc(sizeof(D3SM), "d3_sm:Create");
@@ -604,32 +454,24 @@ D3SM *d3sm_Create(D3FLMAP *t, int size, int mask) {
       h->entries = 0;
     if (h->data)
       d3sm_Build(h, t);
-#ifndef DCP_TARGET_tl
     if (size < 0) {
       OutputDebugString("d3sm_Create(shadow)\n");
       return h;
     }
     OutputDebugString("d3sm_Create\n");
     ret = h;
-#endif
   }
-#ifdef DCP_TARGET_tl
-  return h;
-#else
   return ret;
-#endif
 }
 /* 0x45ef60, frees a height map with its entries and data; prints "d3sm_Destroy(shadow)" when it is the
    global d3sm_Shadow map */
 
 void d3sm_Destroy(D3SM *h) {
   if (h) {
-#ifndef DCP_TARGET_tl /* the TL's (tl:0x450850) prints nothing */
     if (h == d3sm_Shadow)
       OutputDebugString("d3sm_Destroy(shadow)\n");
     else
       OutputDebugString("d3sm_Destroy\n");
-#endif
     if (h->entries) {
       mem_Free(h->entries);
       h->entries = 0;

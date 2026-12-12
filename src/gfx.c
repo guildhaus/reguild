@@ -105,69 +105,6 @@ int d2_CountPointerItems(void) {
    one is set, moved to x, y) and the item list drawn next to it, amounts under the pictures; locks the surface
    while it draws and unlocks it again unless the caller held it locked; no effect during a cutscene */
 
-#ifdef DCP_TARGET_tl
-/* tl:0x466500, the TL's: no surface lock and no dirty rectangle; the item pictures at half size through
-   d2_DrawShapeScaledLit */
-void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
-  int n, px, py, saved, i;
-  int c0, c1, c2, c3;
-  void *pic;
-  int amt, id;
-  D2FRCT *f;
-  char buf[0x40];
-  char *s, *d;
-
-  if (d2_CutsceneActive == 0) {
-    c0 = d2_ClipLeft;
-    c1 = d2_ClipTop;
-    c2 = d2_ClipRight;
-    c3 = d2_ClipBottom;
-    d2_SetClipRect(0, 0, surf->w, surf->h);
-    if (d2_PointerSprite == -1) {
-      /* draft: tl:0x46655d reads d2_PointerLook as a dword and masks it (and eax, 0xffff), as if this unit saw it
-         as an int; ours loads the short (xor / mov ax); & 0xffff compiles the same. (unsigned)d2_PointerLook &
-         0xffff gets the and but loads the word (mov ax); casts through int, long, unsigned short, % 0x10000 and
-         shifts do not load the dword. The setter in this unit (tl:0x4667f8) stores a word. */
-      d2_DrawShape(x, y, surf, d2_PointerPic, (unsigned short)d2_PointerLook);
-    } else {
-      d2_Anims[d2_PointerSprite].x = (short)x;
-      d2_Anims[d2_PointerSprite].y = (short)y;
-      d2_DrawAnim(d2_PointerSprite, surf);
-    }
-    saved = d2_CurrentFont;
-    d2_SetFont(d2_DefaultFont + 1);
-    n = 0;
-    for (i = 0; i < 6; i++) {
-      f = &d2_ItemsPointer[i];
-      if (f->id != -1) {
-        px = x + d2_Pics[d2_PointerPicIndex].w + (n % 3) * 0x1a;
-        py = (d2_FontHeight_val + 0x1a) * (n / 3) + y;
-        pic = d2_GetPic(f->id);
-        if (d2_DrawShapeScaledLit(px, py, surf, pic, d2_PicShift, 0.5f, 0)) {
-          amt = f->amount;
-          id = f->id;
-          if (id >= 0xdf && id < 0x3bb) {
-            if (amt != -1) {
-              sprintf(buf, "%i", amt);
-            } else {
-              s = txt_Ptrs[TXT_M_HANDEL_TRANSPORT_OPTIONEN + 6];
-              d = buf;
-              while ((*d++ = *s++) != 0)
-                ;
-            }
-          } else {
-            sprintf(buf, "%i", amt);
-          }
-          d2_DrawTextBox(px - 8, py + 0x18, 0x28, d2_FontHeight_val, surf, buf, 8);
-        }
-        n++;
-      }
-    }
-    d2_SetFont(saved);
-    d2_SetClipRect(c0, c1, c2, c3);
-  }
-}
-#else
 void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
   int n, px, py, saved, hold, i;
   int c0, c1, c2, c3;
@@ -227,7 +164,6 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
       d2_UnlockSurface(surf);
   }
 }
-#endif
 /* 0x476f00, draws the pointer at the mouse position plus x, y */
 
 int d2_DrawMousePointer(int x, int y) {
@@ -274,15 +210,9 @@ void d2_UpdateHoverScroll(void) {
       gfx_MouseY_val > d2_HoverY + 5 || dm_L.ldown != 0) {
     d2_RightHeldObjectVal = -1;
     gfx_TickHover = tb_AnimTick;
-#ifdef DCP_TARGET_tl /* tl:0x466880: after the position */
-    d2_HoverX = d2_iMouseX;
-    d2_HoverY = gfx_MouseY_val;
-    d2_RightHolding = 0;
-#else
     d2_RightHolding = 0;
     d2_HoverX = d2_iMouseX;
     d2_HoverY = gfx_MouseY_val;
-#endif
   }
   if (d2_RightHeldObjectVal == -1) {
     if (d2_HoverObj != -1 && dm_L.rhold != 0) {
@@ -351,9 +281,7 @@ void d2_CreateItemListSurfaces(void) {
 
   d2_PointerPic = 0;
   d2_PointerLook = 0;
-#ifndef DCP_TARGET_tl /* the TL's text cursor is always 7 pixels up (tl:0x466af0 has no such store) */
   d2_TextCursorOffset = (d2_TextCursorPic != d2_ExtraSymbolsPic) ? 0 : -7;
-#endif
   memset(&desc, 0, sizeof desc);
   desc.w = 0x40;
   desc.h = 0x40;
@@ -516,13 +444,8 @@ void d2_InputKey(void) {
       d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
       d2_TxtCursorY_idx = D2CUR->y;
       if (d2_TextCursorSprite == -1)
-#ifdef DCP_TARGET_tl /* tl:0x4672ed: the coordinates sign-extended */
-        d2_TextCursorSprite = d2_CreatePicObj(
-            (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
-#else
         d2_TextCursorSprite = d2_CreatePicObj(
             d2_XCursorText, d2_TxtCursorY_idx - 7, d2_ExtraSymbolsPic + 8);
-#endif
       else
         d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
     }
@@ -561,11 +484,7 @@ void d2_InputKey(void) {
 }
 /* 0x477a70, mouse drag on a number input */
 
-#ifdef DCP_TARGET_tl
-int d2_DragInput(void) {
-#else
 void d2_DragInput(void) {
-#endif
   int step;
   char fl;
 
@@ -592,92 +511,10 @@ void d2_DragInput(void) {
             ((d2_DragStartValue - D2CUR->minval) * 4) / step + d2_DragStartY;
       }
       d2_DragInputValue(D2CUR, d2_DragStartValue, d2_DragStartY, dm_L.y);
-#ifdef DCP_TARGET_tl
-      return 1;
-#endif
     }
   }
-#ifdef DCP_TARGET_tl
-  return 0;
-#endif
 }
 /* 0x477ba0, mouse and keys on the focused slider object */
-#ifdef DCP_TARGET_tl
-/* tl:0x466d40, the TL's: no held slider (d2_DragSlider), the value from the pointer whenever it is between the
-   end caps (in float), the arrow keys step the same way for both orientations */
-void d2_SliderInput(void) {
-  D2OBJ *o;
-  struct D2SHP *f0, *f6;
-  void *h;
-  int px, py, v, mn, mx, len, v2, d;
-  unsigned int fl;
-
-  if (d2_PointerObj == -1)
-    return;
-  o = &d2_Objs_ptr[d2_PointerObj];
-  if (o->type != 0x45)
-    return;
-  if (o->u.s.flags & 0x40)
-    return;
-  if (o->buf == 0 || o->buf->loaded == 0) {
-    px = dm_L.x;
-    py = dm_L.y;
-  } else {
-    px = d2_PointerXVal;
-    py = d2_PtrYVal;
-  }
-  if (dm_L.ldown != 0) {
-    h = o->data;
-    f0 = d2_GetFrame(h, 0);
-    d2_GetFrame(h, 1);
-    d2_GetFrame(h, 3);
-    f6 = d2_GetFrame(h, 6);
-    o = &d2_Objs_ptr[d2_PointerObj];
-    fl = o->u.s.flags;
-    mx = o->u.s.max;
-    mn = o->u.s.min;
-    len = o->u.s.len;
-    v2 = o->u.s.value2;
-    d = mx - mn;
-    if ((fl & 0x48) == 0 && px > f6->w + o->x && px < o->w - f6->w + o->x) {
-      if (fl & 2)
-        v = (int)((px - f0->w - o->x) * ((float)d / len) + mn + 0.5f);
-      else if (fl & 1)
-        v = (int)((o->h - f0->h + o->y - py) * ((float)d / len) + mn + 0.5f);
-      if (v < mn)
-        v = mn;
-      else if ((fl & 0x10) && v > v2)
-        v = v2;
-      else if (v > mx)
-        v = mx;
-      o->dirty = 1;
-      d2_Objs_ptr[d2_PointerObj].u.s.value = v;
-    }
-  }
-  if (dm_L.lclick == 0) {
-    if (dm_L.lhold == 0)
-      return;
-    if (d2_Objs_ptr[d2_PointerObj].u.s.max < 100)
-      return;
-  }
-  o = &d2_Objs_ptr[d2_PointerObj];
-  v = o->u.s.value;
-  mx = o->u.s.max;
-  mn = o->u.s.min;
-  if (o->hilo != 0)
-    v--;
-  else if (o->hihi != 0)
-    v++;
-  if (v < mn)
-    v = mn;
-  else if ((fl & 0x10) && v > v2)
-    v = v2;
-  else if (v > mx)
-    v = mx;
-  o->dirty = 1;
-  d2_Objs_ptr[d2_PointerObj].u.s.value = v;
-}
-#else
 void d2_SliderInput(void) {
   D2OBJ *o;
   struct D2SHP *f0, *f6;
@@ -778,7 +615,6 @@ void d2_SliderInput(void) {
   o->dirty = 1;
   d2_Objs_ptr[d2_PointerObj].u.s.value = v;
 }
-#endif
 /* 0x477ed0, per frame handling of the input fields and sliders */
 
 int d2_UpdateInput(void) {
@@ -840,14 +676,6 @@ int d2_UpdateInput(void) {
         if (D2CUR->flags & 1) {
           d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
           d2_TxtCursorY_idx = D2CUR->y;
-#ifdef DCP_TARGET_tl /* tl:0x4677a8: the cursor is always _EXTRA_SYMBOLS' frame 8, 7 pixels up */
-          if (d2_TextCursorSprite == -1) {
-            d2_TextCursorSprite = d2_CreatePicObj(
-                (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
-          } else {
-            d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
-          }
-#else
           if (d2_TextCursorSprite == -1) {
             d2_TextCursorSprite = d2_CreatePicObj(
                 d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
@@ -856,7 +684,6 @@ int d2_UpdateInput(void) {
             d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                        d2_TextCursorSprite);
           }
-#endif
         } else {
           if (d2_TextCursorSprite != -1) {
             d2_RemoveObj(d2_TextCursorSprite);
@@ -901,12 +728,7 @@ int d2_UpdateInput(void) {
       dm_L.lclick = 0;
     }
     d2_InputKey();
-#ifdef DCP_TARGET_tl
-    if (d2_DragInput())
-      return 1;
-#else
     d2_DragInput();
-#endif
     if (d2_FocusedInput != 0 && (D2CUR->flags & 0x10) != 0 &&
         d2_PointerObj == D2CUR->obj && dm_L.lclick != 0) {
       D2CUR->currentTextId = D2CUR->currentTextId + 1;
@@ -955,13 +777,6 @@ void d2_FocusInput(int obj) {
     if ((D2CUR->flags & 1) != 0) {
       d2_XCursorText = d2_TextWidth(D2CUR->text, D2CUR->font) + D2CUR->x;
       d2_TxtCursorY_idx = D2CUR->y;
-#ifdef DCP_TARGET_tl /* the TL's cursor, as in d2_UpdateInput */
-      if (d2_TextCursorSprite == -1)
-        d2_TextCursorSprite = d2_CreatePicObj(
-            (short)d2_XCursorText, (short)(d2_TxtCursorY_idx - 7), d2_ExtraSymbolsPic + 8);
-      else
-        d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - 7, d2_TextCursorSprite);
-#else
       if (d2_TextCursorSprite == -1)
         d2_TextCursorSprite = d2_CreatePicObj(
             d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
@@ -969,7 +784,6 @@ void d2_FocusInput(int obj) {
       else
         d2_MoveObj(d2_XCursorText, d2_TxtCursorY_idx - d2_TextCursorOffset,
                    d2_TextCursorSprite);
-#endif
     } else if (d2_TextCursorSprite != -1) {
       d2_RemoveObj(d2_TextCursorSprite);
       d2_TextCursorSprite = -1;
@@ -985,16 +799,7 @@ void d2_MouseUpdate(void) {
   D2HIT *h;
   D2WIN *w;
   int i, j, m, found, win, line;
-#ifdef DCP_TARGET_tl
-  int mx, my;
-
-  if (di_Absolute) { /* tl:0x467b81: an absolute pointer takes the previous mouse state's position */
-    d2_iMouseX = dm_P_rec.x;
-    gfx_MouseY_val = dm_P_rec.y;
-  }
-#else
   short mx, my;
-#endif
 
   d2_HoverObj = d2_HitTest(d2_iMouseX, gfx_MouseY_val);
   d2_UpdateInput();
@@ -1065,13 +870,8 @@ void d2_MouseUpdate(void) {
     d2_ClickObj = 0;
     d2_ClickSlot = -1;
   }
-#ifdef DCP_TARGET_tl
-  mx = d2_iMouseX;
-  my = gfx_MouseY_val;
-#else
   my = gfx_MouseY_val;
   mx = d2_iMouseX;
-#endif
   d2_HitClicked = -1;
   d2_HitUnderPointer = -1;
   for (i = 0; i < 0x20; i++) {
@@ -1141,13 +941,8 @@ void d2_RemoveHitRect(int i) {
 /* dcp unit split: the declarations that moved to surface (copies: drop what gfx does not use) */
 #line 1 "D:\\develop\\Units\\d2.v1\\GFX.C"
 
-#ifdef DCP_TARGET_tl
-int d2_TailXMouse; /* tl:0xfb66b8 */
-int d2_YLastMouse; /* tl:0xfb66bc */
-#else
 short d2_TailXMouse;     /* 0xf8a650 */
 short d2_YLastMouse;     /* 0xf8a652 */
-#endif
 int gfx_TickHover;        /* 0xf8a654 */
 int gfx_FocusObjIdx;    /* 0xf8a658 */
 int d2_ClickSlot;      /* 0xf8a65c */
@@ -1172,37 +967,24 @@ int d2_DragValueInput;        /* 0xf8ab60 */
 int d2_HoverPrevObj;          /* 0xf8ab64 */
 int d2_ReleasedDragInput;     /* 0xf8ab68 */
 int d2_ClickId;             /* 0xf8a668 */
-#ifdef DCP_TARGET_tl /* dwords in the TL (include/d2.h) */
-int d2_iMouseX;              /* 0xf8a674, mouse x */
-int gfx_MouseY_val;              /* 0xf8a676, mouse y */
-#else
 short d2_iMouseX;              /* 0xf8a674, mouse x */
 short gfx_MouseY_val;              /* 0xf8a676, mouse y */
-#endif
 int d2_HitWindow;             /* 0xf8aad0 */
 char d2_TitleCopyArr
     [0x80]; /* 0xf8aae0, the d2 caption / status text buffer (gfx.h's d2_TitleCopyArr, 0x80 bytes up to d2_DragValueInput at 0xf8ab60) */
 int d2_PointerSprite = -1;    /* 0x5febc8, sprite of the pointer, -1: none */
-#ifndef DCP_TARGET_tl /* not in the TL (tl:0x628080..0x6280a4 holds the others) */
 int d2_TextCursorOffset = -7; /* 0x5febcc, -7 or 0 */
-#endif
 int d2_HitClicked = -1;       /* 0x5febd0 */
 int d2_HitUnderPointer = -1;  /* 0x5febd4 */
 int d2_UnreadData =
     -1; /* 0x5febd8, no surviving instruction or image dword reads it (holes.py --section data): data of
 functions /OPT:REF removed; the original's value */
-#ifdef DCP_TARGET_tl
-int d2_HintAllowed = 1; /* tl:0x628090: 1 while the hint may show (sv_RunFrame tl:0x51f2aa, the only writer; no
-                           reader survives) */
-#endif
 int d2_HoverX = -1;        /* 0x5febdc */
 int d2_HoverY = -1;        /* 0x5febe0 */
 int d2_LimitsChanged = -1; /* 0x5febe4 */
 int d2_TextCursorSprite =
     -1;                 /* 0x5febe8, sprite of the text cursor, -1: none */
-#ifndef DCP_TARGET_tl /* the TL holds no slider (d2_SliderInput tl:0x466d40) */
 int d2_DragSlider = -1; /* 0x5febec */
-#endif
 
 /* unlinked: an empty function; LINK folds it (/OPT:ICF) into d3io_NoopCallback, 0x44ee40, where the original's call
    of it in d2_MouseUpdate (a dragged scroll bar moved the window's text: the window index pushed) points */
