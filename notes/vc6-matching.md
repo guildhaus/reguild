@@ -283,6 +283,16 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 ### Where a return block is laid out
 
+- **The failure exit `return 0` laid out last, ours right behind its test (the function 1..3 bytes short of
+  the image's room)**: `if (ok) { body; return 1; } return 0;`, not `if (!ok) return 0; body; return 1;`. The walk
+  follows the test's jump edge (the skip past the body) first, so the `return 0` block is finished first and lands
+  in front of the exit label (d3_ResetDevice tl:0x4341f1 `jne` to tl:0x43428d: 368 -> 384 = room).
+- **An if / else whose else the image lays out last (its test `je` forward), ours the reverse**: swap the arms and
+  the condition (`if (n != cnt) { part } else { whole }`): with one condition the arm the jump edge reaches is
+  finished first and laid out last. With `a || b || flag` the swap alone changed nothing; the tests set the flag
+  first (`if (a || b) mixed = 1; if (mixed != 0) {..}`): then the flag test is the only edge (d2_LoadBank
+  2320 -> 2272 = room, the two together).
+
 - **A do-while's exit arm (`r = 2` + return r copy) laid after the earlier guards' return 3 / return 4 copies,
   the original has it right behind its test's out-of-line block**: `r = 2; continue;` instead of `r = 2;
   break;`. `break` makes the arm a loop exit block, laid after every other out-of-line block; `continue` keeps it
@@ -5524,6 +5534,14 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Frame bigger or smaller: buffers, records, temps
 
+- **A dead `= 0` store after a free and a memory slot for a buffer pointer the image never needs to keep**: the
+  buffer was another, address-taken or long-lived local reused (`attr` for the attribute buffer AND the adjacency
+  buffer of D3DXWeldVertices / OptimizeInplace: `attr = mem_Alloc(..); .. mem_Free(attr); attr = 0;`):
+  d3iot_CreateMesh byte (tl:0x441622, tl:0x44172e, tl:0x4417a4).
+- **A frame 4..0x10 bytes smaller and a `j*4` index where ours keeps a row pointer**: the inner loop indexed the
+  member through the outer record (`m->points[i].e[j]`), not a `p = &m->points[i]` row pointer (d3t_GetFootprint
+  528 -> 512 = room).
+
 - **A run of consecutive slots of window ids (form, a window, the button ids, a radio group, a picture array)
   with a low-density local AFTER the array, a window id memory-homed (stored once, ebx pieces reloaded from it)
   where ours keeps it in a register all through, and a push of a call result hoisted above stores in one copy of
@@ -5679,6 +5697,12 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   coordinate written as the same expression in two loops shares one CSE temp and counts once.
 
 ### Dead parameter slots
+
+- **The dead parameter slots taken by the wrong locals, one loop counter in both of two loops**: give the second
+  loop its own counter. One i for the piece loop and the side loop counts 9 and ranks ahead of the piece count and
+  the corner width, so i joins win's slot; with separate counters the two counters (4, 5) rank behind n and pw. A
+  local holding a per-call expression (`k = i % 4 + 4;` for the two calls' shape number) took a register and moved
+  every slot: the image computes it in each call's argument (d2_DrawWindow differing 1499 -> 618).
 
 - **Which local lands in which dead parameter slot (read from the packer FUN_1074764f)**: each parameter owns its
   slot; every other local, in list order (size, count desc), first tries the PARAMETER slots in the parameters' own
@@ -8187,6 +8211,13 @@ Effects from outside the function's text: headers, a struct or extern that moves
 Differences that looked like allocation and were a wrong field, index, constant, argument or condition; how to read the original and Ghidra's output.
 
 ### A slot or offset hunk that is a wrong field, index or variable
+
+- **A TL copy 100+ bytes larger than the image's room, the code otherwise alike**: the TL changed what the
+  function does; read the image as unknown code. d3sm_Pick's TL walk stops at the first step off the map (no 0.75 /
+  1.75 margin, `return 0` at once) and takes the cell by truncation, not `+ 0.5` (tl:0x450d51..0x450e40; 864 -> 720
+  bytes, byte). d3_FindBGF's slot index `>> 7` was the exe's 0x80-byte TSTEXTURE: as a pointer difference
+  (`tex - tst_Textures`) it gives the exe's sar 7 and the TL's 0x70-byte division (tl:0x445319, byte; the cast
+  `(struct TSTEXTURE *)tst_Textures` kept d3_AddFLChunk's schedule, the bare difference moved one load in it).
 
 - **A slots-only / "allocation only" diff**: map every store's and load's frame offset (fstp / fld to argument
   slots when locals live in dead argument slots) before trying spellings. Found: util_Random(8) stored into x's

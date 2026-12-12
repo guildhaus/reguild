@@ -3827,7 +3827,9 @@ int pic;
 
 /* tl:0x461f70: x, y, w read as dwords. Draft: register allocation; the original keeps flags in ebx and the index
    in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
-   win->flags in the last tests and one index variable for the scan tried */
+   win->flags in the last tests and one index variable for the scan tried. c2trace (round 5): `C2HACK=_j:-6` gives
+   the image's allocation (flags in ebx, the 0 in ebp, i in memory), so j's priority (42) must drop to 37 or less;
+   return -1 forms, i after j, i alone, a window pointer for j and the ANSI definition changed nothing */
 int d2_CreateWindow(x, y, w, h, flags)
 int x, y, w;
 int h;

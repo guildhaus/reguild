@@ -782,7 +782,9 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
    schedules its first clip store differently (tl:0x59605f), so the tails stay apart. Also m in ebp, not edi (prologue
    tl:0x595c0d), px in edi and py in ebx (ours ebx / ebp). Tried: the combined condition, gotos in the second branch,
    the create in the if, the clip stores under != -1; the second branch reading d2_WinsTbl[d2_LastWindow] keeps the
-   tails apart (1760 bytes) but is not the image's (tl:0x596065 reads d2_LastWindowPtr). */
+   tails apart (1760 bytes) but is not the image's (tl:0x596065 reads d2_LastWindowPtr). Round 5 (c2scr): in the
+   second branch the image's `rec->ref54 - 0x53` lands in eax, ours in edx (the scratch rover one step on); the rec /
+   kind / owner spellings of that branch compile the same. */
           if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
             bld = owner->bld;
             if (bld == 0 || bld->owner == 0xffff)

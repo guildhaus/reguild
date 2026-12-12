@@ -101,6 +101,14 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL (polish pass: byte with 41, 43, 51 or 59 dummy externs right before it; sv_t's known sensitive chapter, vc6-matching.md) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
 | cm_RunCouncilSession | 0x4c7160 | never byte in the TL (4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64; re-measured 2026-12-12, with cm_RandomCitizenModel's local in front) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
 
+Sizes (round 5 of the polish, 2026-12-12; raw = the function's bytes, al = its 16-aligned COMDAT): two of these
+casualties change the image's layout as well, so their size is part of the final fit. cm_RunCouncilSession ours 7050
+(al 7056) against the image's 7057 (al 7072), raw -7: the voters loop's 1 is the constant in edi in the image (`mov
+edi, 1`, the exe's code from the same source) and a 0 in ours, plus the +0x145e reload order. gm_LoadTables ours 625
+(al 640) against 623 (al 624), raw +2: the esi / edi swap of its loops. The other rows are at the image's size
+(ai_CharInfoPanel, d3anim_CreateMorphAnim, ai_TutorialInitChapter3, ai_CalcMeisterDiebe, ai_CalcMeisterWache,
+ai_ChangeProfessionWindow: raw +0).
+
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).
 Fit attempt (2026-12-12), counts re-measured with N dummy externs right in front of each item (`dcp try`, N mod 64):
 ai_CalcMeisterWache 15, 18..37, 42, 43; ai_CalcMeisterDiebe 3..5, 29, 30, 50, 51, 56 (both in ai.c, Diebe behind
