@@ -780,7 +780,9 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
 #ifdef DCP_TARGET_tl /* the TL creates the mark in each branch (tl:0x595f31 / 0x596050), no shared pic.
    Open (tl): our compile cross-jumps the two branches' tails into one (ours +0x331 jmp); the TL's second branch
    schedules its first clip store differently (tl:0x59605f), so the tails stay apart. Also m in ebp, not edi (prologue
-   tl:0x595c0d). Tried: the combined condition, gotos in the second branch. */
+   tl:0x595c0d), px in edi and py in ebx (ours ebx / ebp). Tried: the combined condition, gotos in the second branch,
+   the create in the if, the clip stores under != -1; the second branch reading d2_WinsTbl[d2_LastWindow] keeps the
+   tails apart (1760 bytes) but is not the image's (tl:0x596065 reads d2_LastWindowPtr). */
           if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
             bld = owner->bld;
             if (bld == 0 || bld->owner == 0xffff)
@@ -813,7 +815,6 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
             d2_Objs_ptr[m->controls[i]].clipy1 = d2_LastWindowPtr->h + d2_LastWindowPtr->y;
             d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
           }
-        }
 #else
           if ((owner = ch->obj->owner) != 0 && ch->transport == 0) {
             bld = owner->bld;
@@ -840,11 +841,16 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
           d2_Objs_ptr[m->controls[i]].clipy1 =
               d2_LastWindowPtr->h + d2_LastWindowPtr->y;
           d2_Objs_ptr[m->controls[i]].buf = &d2_Views_jzo5[m->view];
-        }
 #endif
+        }
       } else if (ch->obj->type != 1 || ch->transport != 0) {
+#ifdef DCP_TARGET_tl /* the scroll offsets as dwords (tl:0x596140 sub ecx, dword [edx+0x258]) */
+        d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollX + px,
+                   d2_LastWindowPtr->y - win->scrollY + py, m->controls[i]);
+#else
         d2_MoveObj(d2_LastWindowPtr->x - d2_LastWindowPtr->scrollx + px,
                    d2_LastWindowPtr->y - win->scrolly + py, m->controls[i]);
+#endif
         d2_Objs_ptr[m->controls[i]].clipx0 = d2_LastWindowPtr->x;
         d2_Objs_ptr[m->controls[i]].clipx1 =
             d2_LastWindowPtr->w + d2_LastWindowPtr->x;
