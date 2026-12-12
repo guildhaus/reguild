@@ -7015,6 +7015,7 @@
 0x0071b870 d2_TextTop
 0x0071b878 d2_PenSize
 0x0071b87c d2_LastWindowPtr
+0x0071b880 d2_FullFormPath
 0x0071b884 d2_File
 0x0071b888 d2_PicShift
 0x0071b88c d2_BackgroundTile

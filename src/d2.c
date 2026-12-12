@@ -4618,7 +4618,11 @@ int pic;
 /* tl:0x461f70: x, y, w read as dwords. Draft: register allocation; the original keeps flags in ebx and the index
    in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
    win->flags in the last tests and one index variable for the scan tried */
-int d2_CreateWindow(int x, int y, int w, int h, unsigned int flags) {
+int d2_CreateWindow(x, y, w, h, flags)
+int x, y, w;
+int h;
+unsigned int flags;
+{
 #else
 int d2_CreateWindow(x, y, w, h, flags)
 short x, y, w;
@@ -5600,6 +5604,9 @@ void d2_RaiseViewWindows(int v) {
    inputs, sliders) become objects; the view is moved to (x, y) unless one of them is 0 and kept inside the screen;
    returns the number of the view, or -1 */
 #ifdef DCP_TARGET_tl
+/* tl:0x463d60. Draft: register allocation from the version-0 parent on (tl:0x463f8e: the original keeps the parent
+   in esi, ours in ecx, and the rest of the loop follows); reading the parent once for both tests tried (the frame
+   shrinks by 8) */
 int d2_OpenForm(int x, int y, char *name) {
 #else
 int d2_OpenForm(short x, short y, char *name) {
@@ -5659,8 +5666,13 @@ int d2_OpenForm(short x, short y, char *name) {
         pww = &d2_WinsTbl[pw];
       }
       if (d2_Forms2[i].parent != 0)
+#ifdef DCP_TARGET_tl /* tl:0x463ff6: 16-bit positions (the TL's d2_CreateChildWindow takes ints) */
+        d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow((short)(r->x - pww->x), (short)(d2_Forms2[i].h.y - pww->y),
+                                   d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags, pw);
+#else
         d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow(r->x - pww->x, d2_Forms2[i].h.y - pww->y, d2_Forms2[i].h.w, d2_Forms2[i].h.h,
                                    d2_Forms2[i].h.flags, pw);
+#endif
       else
         d2_Views_jzo5[view].wins[i] = d2_CreateWindow(r->x, d2_Forms2[i].h.y, d2_Forms2[i].h.w, d2_Forms2[i].h.h, d2_Forms2[i].h.flags);
       if (d2_Forms2[i].bg[0] != 0)
@@ -5672,8 +5684,14 @@ int d2_OpenForm(short x, short y, char *name) {
     }
     if (ver == 0) {
       if (d2_Forms0[i].parent != 0)
+#ifdef DCP_TARGET_tl /* tl:0x4640ee: 16-bit positions */
+        d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow((short)(d2_Forms0[i].h.x - pww->x),
+                                   (short)(d2_Forms0[i].h.y - pww->y), d2_Forms0[i].h.w, d2_Forms0[i].h.h,
+                                   d2_Forms0[i].h.flags, pw);
+#else
         d2_Views_jzo5[view].wins[i] = d2_CreateChildWindow(d2_Forms0[i].h.x - pww->x, d2_Forms0[i].h.y - pww->y, d2_Forms0[i].h.w, d2_Forms0[i].h.h,
                                    d2_Forms0[i].h.flags, pw);
+#endif
       else /* @original x through r, the rest by index: the original's record pointer of this loop starts at d2_Forms0
               itself (0x4743d7), which VC6 only picks when this last call does not end on d2_Forms0[i].h.x */
         d2_Views_jzo5[view].wins[i] = d2_CreateWindow(r->x, d2_Forms0[i].h.y, d2_Forms0[i].h.w, d2_Forms0[i].h.h, d2_Forms0[i].h.flags);
@@ -5690,10 +5708,17 @@ int d2_OpenForm(short x, short y, char *name) {
         ww->bgpic = d2_FindPic(r2->pic);
         d2_AddRefcount(ww->bgpic);
       }
+#ifdef DCP_TARGET_tl /* tl:0x4641aa: the image stores left, top, right, bottom */
+      ww->ml = r2->m[0];
+      ww->mt = r2->m[2];
+      ww->mr = r2->m[1];
+      ww->mb = r2->m[3];
+#else
       ww->ml = r2->m[0];
       ww->mr = r2->m[1];
       ww->mt = r2->m[2];
       ww->mb = r2->m[3];
+#endif
       if (ww->flags & 4) {
         idx = d2_FindPic(r2->frame);
         ww->frame = idx;
