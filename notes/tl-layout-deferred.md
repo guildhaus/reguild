@@ -98,6 +98,10 @@ With the TL's empty ch_InflateModel (ch.c) the empty group's survivor moved agai
 gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, d3_Shutdown, _tr_init and he_RegisterEventTypes22 fell (their
 rows); ch_CreateLowPolyBody, ch_SetLowPoly, ai_RegisterGraveActions, ai_DecideLeisureAction, he_ReleaseEvents,
 ai_OfficeApplicantsWindow, ai_LawSelectionEntry and the two D3DX jpeg members are byte again (their rows stay).
+With the TL's light presets init_RoomNoOp / init_NoRoomNoOp (f3init.c, tl:0x5015e0 / 0x501650; empty and folded in
+the exe) the `return 0` group's survivor moved: ch_CreateLowPolyBody, ch_SetLowPoly, ai_RegisterGraveActions,
+ai_DecideLeisureAction, he_ReleaseEvents, ai_OfficeApplicantsWindow and ai_LawSelectionEntry fell (their rows);
+ai_MsgPayPct1to3Type0c is byte again (its row stays).
 
 ## Callers not reconstructed yet
 

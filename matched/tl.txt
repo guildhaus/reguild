@@ -35,9 +35,7 @@
 0x004027a0 ch_AllocAt
 0x004027e0 ch_FindByName
 0x00402830 ch_FindByObject
-0x00402860 ch_SetLowPoly
 0x00402910 ch_UpdateLowPoly
-0x00402da0 ch_CreateLowPolyBody
 0x00402db0 ch_CreateMesh
 0x004030c0 ch_Create
 0x00403210 ch_AttachTransport
@@ -1246,7 +1244,6 @@
 0x0047eca0 ai_ExecGraveyardOwner
 0x0047ed40 ai_DecideHandleGrave
 0x0047f000 ai_ExecHandleGrave
-0x0047f080 ai_RegisterGraveActions
 0x0047f270 ai_DecideLawSeverity
 0x0047f430 ai_DecideLaw1
 0x0047f670 ai_DecideStateReligion
@@ -1507,7 +1504,6 @@
 0x00497ac0 ai_DecideCloseChar
 0x00497b60 ai_DecideColumn4Officer
 0x00497ce0 ai_DecideColumn5Officer
-0x00497e60 ai_DecideLeisureAction
 0x00498400 ai_CheckLeisureAction
 0x00498580 ai_DecideVisitAction
 0x00498890 ai_CheckVisitAction
@@ -1696,6 +1692,7 @@
 0x004a5190 ai_MsgPayPct2to4
 0x004a5270 ai_MsgPayPct125
 0x004a5350 ai_MsgPayPctOver120
+0x004a5430 ai_MsgPayPct1to3Type0c
 0x004a5560 ai_MsgPayPct2to4Type0d
 0x004a5660 ai_MsgPayPct1to2Type0e
 0x004a5770 ai_MsgPayPct1to4Type0f
@@ -2871,7 +2868,9 @@
 0x004fb810 init_InheritOwner
 0x004fb840 init_LoadTownScene
 0x004fb8a0 init_AdjustSceneLights
+0x004fb960 init_LoadObjectScene
 0x004fbd10 init_BuildingKindName
+0x004fbda0 init_LoadBuildingScene
 0x004fc240 init_StartNewGame
 0x004fc4a0 init_CreateOpponents
 0x004fc710 init_PlaceOffices
@@ -2914,6 +2913,9 @@
 0x00501020 init_TextureSetHook
 0x00501060 init_BuildingTextureSetHook
 0x00501110 init_SetCharacterAnimations
+0x00501230 init_ShowBuildingScene
+0x005015e0 init_RoomNoOp
+0x00501650 init_NoRoomNoOp
 0x005016c0 init_FinishBuildingScene
 0x00501940 init_LeaveTownScene
 0x00501c10 init_ParseNumberList
@@ -3140,7 +3142,6 @@
 0x0052b320 WinMain
 0x0052bae0 he_InitEvents
 0x0052bbc0 he_FreeEvents
-0x0052bc00 he_ReleaseEvents
 0x0052bc30 he_SetEventHandlers
 0x0052bc60 he_FreeOldestSlot
 0x0052be30 he_ReleaseSlot
@@ -3865,7 +3866,6 @@
 0x0058dc30 ai_TownCashContact
 0x0058dcc0 ai_TownHallContact
 0x0058ddd0 ai_CitizenRightWindow
-0x0058e1b0 ai_OfficeApplicantsWindow
 0x0058e520 ai_OfficeApplicationWindow
 0x0058e760 ai_LawBookContact
 0x0058e8e0 ai_GuildCashPayWindow
@@ -4109,7 +4109,6 @@
 0x005b1520 ai_PassesBuildingFilter
 0x005b1720 ai_PassesMapPickFilter
 0x005b1930 ai_PickBuildingChar
-0x005b1e70 ai_LawSelectionEntry
 0x005b1ec0 ai_FamilyTreeWindow
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
@@ -6251,6 +6250,8 @@
 0x00643916 gm_QueryKind
 0x00643918 gm_JobTalents
 0x00643b58 gm_TitleTalents
+0x00643c30 gm_CurrencyRates
+0x00644088 init_Detail
 0x0064408c init_SoundVolume
 0x00644090 init_ShopScript
 0x00644098 init_ClassAnims

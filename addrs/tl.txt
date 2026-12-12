@@ -3065,6 +3065,8 @@
 0x00501060 init_BuildingTextureSetHook
 0x00501110 init_SetCharacterAnimations
 0x00501230 init_ShowBuildingScene
+0x005015e0 init_RoomNoOp
+0x00501650 init_NoRoomNoOp
 0x005016c0 init_FinishBuildingScene
 0x00501850 init_SetDetailLevel
 0x00501940 init_LeaveTownScene
@@ -3137,6 +3139,8 @@
 0x0050f690 sv_MessageBoxGreen
 0x0050fb80 sv_OpenMessageBox
 0x0050fbe0 sv_SelectPanelObject
+0x0050fe20 sv_DrawPanelPointer
+0x0050fea0 sv_SceneLoadProgress
 0x00510060 sv_BuildScreenLayout
 0x005102b0 sv_PanelImage
 0x00510370 sv_SetPanelEnabled
@@ -6501,6 +6505,8 @@
 0x00643916 gm_QueryKind
 0x00643918 gm_JobTalents
 0x00643b58 gm_TitleTalents
+0x00643c30 gm_CurrencyRates
+0x00644088 init_Detail
 0x0064408c init_SoundVolume
 0x00644090 init_ShopScript
 0x00644098 init_ClassAnims
