@@ -411,7 +411,8 @@ void d3iot_DeleteStockObject(D3BGF *m) {
 #ifdef DCP_TARGET_tl
 /* tl:0x440970, the TL's: the radius from the largest squared length (one sqrt), and at the end the radius around
    the box's centre (radiusAdd tl:0x1dc) 
-   Draft: the sum of squares' x87 order in the first loop (the image accumulates in place) and a register after it. */
+   Draft: the sum of squares' x87 order in the first loop (the image accumulates in place) and a register after it.
+   mn.y cleared before the diagonal: a move-one-statement round (845 -> 756). */
 void d3iot_CalcBounds(D3BGF *m) {
   float r, d, dz, z1;
   float *v, *v0;
@@ -481,10 +482,10 @@ void d3iot_CalcBounds(D3BGF *m) {
     mx.x -= mn.x;
     mx.y -= mn.y;
     dz = z1 - mn.z;
+    mn.y = 0.0f;
     d = (float)sqrt(dz * dz + mx.y * mx.y + mx.x * mx.x);
     m->diagonal = d;
     mn.x = 0.0f;
-    mn.y = 0.0f;
     mn.z = 0.0f;
     for (i = 8; i; i--) {
       mn.x += v[0];

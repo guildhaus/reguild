@@ -705,7 +705,9 @@ char d3_GetHeightAt(D3SM *h, D3VECTOR *pos, int *px, int *pz, float *py) {
   }
   return 0;
 }
-/* 0x45f2b0, the map cell under the screen point (sx, sy): steps along the view ray */
+/* 0x45f2b0, the map cell under the screen point (sx, sy): steps along the view ray. The TL's (tl:0x450b90) is a
+   draft (832): moving d3_MatTranspose ahead of s, p.z's division behind d.x's and d.z's scaling ahead of d.y's
+   gives 655 there but breaks this byte-matched exe version (the d3 polish pass did not fork it) */
 
 char d3sm_Pick(D3SM *h, int sx, int sy, int *px, int *pz) {
   D3MATRIX m;
