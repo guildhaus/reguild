@@ -341,6 +341,8 @@ def main():
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--search", action="store_true",
                     help="also place library functions without an entry found once by their bytes (see search)")
+    ap.add_argument("--fields", action="store_true",
+                    help="also let the DIR32 fields of library code with entries vote for their targets")
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
 
@@ -467,6 +469,30 @@ def main():
                             y = resolve(z)
                             if y is not None:
                                 vote(votes, d, x, y, shifted=True)
+
+    if a.fields:
+        # every DIR32 field of the placed library code (table entries of archive members) votes for its target's
+        # address: the original's field less the field's addend
+        for addr, n in table:
+            ent = link.by_table.get(n)
+            if not ent or ":" not in ent[0][2] or not ent[0][3]:
+                continue
+            sy = link.symbol(n)
+            if sy is None:
+                continue
+            _objname, o, sec, off, end, _data, _wild = sy
+            for roff, typ, si in sec.relocs:
+                if typ != coff.REL_DIR32 or not off <= roff < end:
+                    continue
+                tn = coff.undecorate(o.sym_name(si) or "")
+                if tn in by_name or tn not in link.by_table or tn.startswith(("$", ".")):
+                    continue
+                if LITERAL.match(tn) and any(":" not in e[2] for e in link.by_table[tn]):
+                    continue   # a literal our link took from a source object: dcp compares it by its bytes
+                add = struct.unpack_from("<i", sec.data, roff)[0]
+                got = struct.unpack("<I", tl.read(addr + roff - off, 4))[0]
+                votes[tn][(got - add) & 0xffffffff] += 1
+                voters[tn].add(n)
 
     target = collections.defaultdict(set)
     for x, cnt in votes.items():
