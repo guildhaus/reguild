@@ -3931,6 +3931,7 @@
 0x00577b50 ai_BookmarkWindow
 0x00577f90 ai_SaveBookmarks
 0x00578020 ai_LoadBookmarks
+0x005780b0 ai_SaveScreenshot
 0x00578120 ai_SlotKeys
 0x00578180 ai_SpeedKeys
 0x00578290 ai_BookmarkSetBuilding

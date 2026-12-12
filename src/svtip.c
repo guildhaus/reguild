@@ -1225,6 +1225,23 @@ void dd_Unlock();
 /* 0x589bc0, takes a screenshot (198 B): clears the status line and draws a frame (sv_RunFrame with no handler),
    then copies the screen surface (dd_Lock, d2_Convert16ToRgb) into a 24-bit image and saves it as
    gamedata/screenshots/gilde%04i.bmp with the next number of ai_ScreenshotCount; the status line text 0x42fd */
+#ifdef DCP_TARGET_tl
+HRESULT WINAPI D3DXSaveSurfaceToFileA(LPCSTR file, int format, struct IDirect3DSurface8 *surf, const void *pal,
+                                      const RECT *rect); /* <d3dx8tex.h> */
+
+/* tl:0x5780b0, the TL's: the screen surface saved by D3DX as a bmp (D3DXIFF_BMP) under the game's path */
+void ai_SaveScreenshot(void) {
+  char name[0x80];
+  int n;
+
+  sv_SetStatusText("");
+  sv_RunFrame(0, sv_FrameMask);
+  n = ai_ScreenshotCount++;
+  sprintf(name, "%sgamedata/screenshots/gilde%04i.bmp", main_GfxPath, n);
+  D3DXSaveSurfaceToFileA(name, 0, d2_ScreenSurf->surf, 0, 0);
+  sv_SetStatusText(txt_Ptrs[TXT_SCREENSHOT]);
+}
+#else
 void ai_SaveScreenshot(void) {
   char name[0x80];
   unsigned char *img;
@@ -1242,6 +1259,7 @@ void ai_SaveScreenshot(void) {
   mem_Free(img);
   sv_SetStatusText(txt_Ptrs[TXT_SCREENSHOT]);
 }
+#endif
 /* 0x589c90, the bookmark keys each frame: nothing on no key or while the panel flag is 1; F12 (0x58) opens the bookmark
    window, a bare function key selects its bookmark (ai_SelectBookmark), shift + a function key stores the current
    view in that bookmark (ai_SetBookmark) */
