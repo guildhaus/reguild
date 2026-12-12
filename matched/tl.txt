@@ -1116,6 +1116,9 @@
 0x0045d790 d2_HidePicture
 0x0045d7c0 d2_DrawObjCaption
 0x0045e420 d2_DrawAll
+0x0045e430 d2_FindWindowAt
+0x0045e4e0 d2_HitTestViews
+0x0045e6d0 d2_HitTest
 0x0045eba0 d2_TextWidth
 0x0045f380 d2_SetTextColour
 0x0045f990 d2_ScrollWindow
@@ -7413,6 +7416,7 @@
 0x00fb6d60 d2_TitleCopyArr
 0x00fb6e00 d2_ItemsPointer
 0x00fbb160 d2_MainWindow
+0x00fbb180 d2_szNamePointerTex
 0x00fbb200 d2_szGfxDir
 0x00fbb300 d2_Objs_ptr
 0x00fbb304 d2_FontHeight_val

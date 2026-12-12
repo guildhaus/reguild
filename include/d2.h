@@ -388,9 +388,15 @@ void d2_DrawObjects(int); /* tl:0x45d900 (sv_RunFrame passes 0 for its world fra
 void d2_DrawObjects(void);             /* 0x46d3d0, draws all objects */
 #endif
 void d2_DrawAll(void);                 /* 0x46e150 */
+#ifdef DCP_TARGET_tl /* tl:0x45e430 / tl:0x45e6d0 read the coordinates as dwords */
+int d2_FindWindowAt(int x, int y); /* tl:0x45e430 */
+int d2_HitTestViews(int x, int y); /* tl:0x45e4e0 */
+int d2_HitTest(int x, int y);      /* tl:0x45e6d0 */
+#else
 int d2_FindWindowAt(short x, short y); /* 0x46e190 */
 int d2_HitTestViews(int x, int y);     /* 0x46e260 */
 int d2_HitTest(short x, short y);      /* 0x46e460 */
+#endif
 void d2_ClearScreen(void);             /* 0x46e990 */
 void d2_DrawTextLine(
     int a, int y, D2SURF *surf, int win, char nojustify, int flags, int x,

@@ -2558,7 +2558,11 @@ void d2_DrawAll(void) {
 }
 /* 0x46e190, window (type 0x40 object) under the point, -1 if there is none */
 
+#ifdef DCP_TARGET_tl
+int d2_FindWindowAt(int x, int y) {
+#else
 int d2_FindWindowAt(short x, short y) {
+#endif
   int i, busy;
   D2OBJ *o;
 
@@ -2603,8 +2607,13 @@ int d2_HitTestViews(int x, int y) {
           s = v->tex2;
         else
           continue;
+#ifdef DCP_TARGET_tl /* tl:0x45e538: no 5 pixels down */
+        if (*s && (t = tex_Find(s)) != NULL &&
+            d3_ScreenToUV((float)x, (float)y, 0, t, &u, &w)) {
+#else
         if (*s && (t = tex_Find(s)) != NULL &&
             d3_ScreenToUV((float)x, (float)y + 5.0f, 0, t, &u, &w)) {
+#endif
           px = (int)(u * t->size);
           y = (int)(w * t->size);
           if (j == 1)
@@ -2638,7 +2647,11 @@ int d2_HitTestViews(int x, int y) {
 }
 /* 0x46e460, the object under the pointer: sets d2_PointerObj / 714 / 72c / 730, returns its unk08 */
 
+#ifdef DCP_TARGET_tl
+int d2_HitTest(int x, int y) {
+#else
 int d2_HitTest(short x, short y) {
+#endif
   int i, busy, ret;
   int x0, x1, y0, y1;
   D2OBJ *o, *p;
@@ -2691,9 +2704,13 @@ int d2_HitTest(short x, short y) {
             if (o->win)
               d2_PointerWin = o->win->id;
             if (o->type == 9) {
+#ifdef DCP_TARGET_tl /* tl:0x45e90f: 1 when bit 0x10 is set, else 2 */
+              return ((unsigned char)o->style & 0x10) ? 1 : 2;
+#else
               if ((signed char)o->style & 0x10)
                 return 1;
               return 0;
+#endif
             }
             return o->pic;
           }
