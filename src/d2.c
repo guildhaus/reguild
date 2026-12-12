@@ -4213,7 +4213,11 @@ void d2_LayoutButtons(int win) {
    collected in d2_TextSegs_tbl, d2_DrawTextLine draws each line. Commands start with '%' or '$' and an optional
    digit n: A (new line, n lines high), N / Y (paragraph, half line), < > (right / left margin n "M"s),
    T (tab), B Z R L (spread, centered, right, left), F (font n, FF: color n), C (clear), M, [ ], i (picture
-   or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args */
+   or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args.
+   The TL's (tl:0x45fc20): no frame inset, 12 pixels kept for a scroll bar, no '$' case, the headline glyph's width
+   for $[ / $], colour 2 0x60 0x60 0xdc, the scroll bar's buttons skipped in the object walk, the int d2_MoveObj.
+   Draft (tl:0x460f98): the image loads w->flags once as a dword (`movsx ecx, al` for the signed byte test, `test
+   al, 0x20`), ours reads the byte twice; the test's spellings tried (a local, ?:, != 0, a shift) compile worse */
 
 void d2_DrawWindowText(D2SURF *surf, int win) {
   char tmp1[256];
@@ -4252,15 +4256,21 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     right = w->w - w->mr + w->x;
     top = w->mt + w->y;
     bottom = w->h - w->mb + top;
+#ifndef DCP_TARGET_tl
     if (w->flags & 4) {
       left += 3;
       right -= 3;
       top += 3;
       bottom -= 3;
     }
+#endif
     maxw = w->w;
     if (w->flags & 8)
       top = w->y + 0xc;
+#ifdef DCP_TARGET_tl /* tl:0x45fccf: the TL keeps no frame inset; a scroll bar (flag 0x20) takes 12 pixels */
+    if (w->flags & 0x20)
+      right = w->w + w->x - 0xc;
+#endif
     c0 = d2_ClipLeft;
     c1 = d2_ClipTop;
     c2 = d2_ClipRight;
@@ -4370,7 +4380,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               if (arg != -1) {
                 yy = w->scrollY + d2_HelpY;
                 xx = d2_HelpX;
-                if (arg == 0 || arg == d2_MiscPic || arg == d2_MiscPic + 1)
+                if (arg == D2PIC_BLANK || arg == d2_MiscPic || arg == d2_MiscPic + 1)
                   yy += 2;
                 pw = d2_Pics[arg].w;
                 if (pw + d2_HelpX > right) {
@@ -4380,7 +4390,7 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 if (pw <= w->w) {
                 if (d2_HelpX > left)
                   xx += 6;
-                id = d2_WinOpenPic(xx - w->x, yy - w->y, arg, win);
+                id = d2_WinOpenPic((short)(xx - w->x), (short)(yy - w->y), arg, win);
                 if (id != -1) {
                   if (w->text[pos + 1] == 'c') {
                     d2_Objs_ptr[id].interactive = 0;
@@ -4462,15 +4472,20 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
                 len = strlen(w->text);
               }
               d2_Inputs_arr[w->args[argi + 1]].buf = w->text + pos;
+#ifdef DCP_TARGET_tl /* the TL's d2_MoveObj takes ints (include/d2.h) */
+              d2_MoveObj(d2_HelpX, d2_HelpY, d2_Inputs_arr[w->args[argi + 1]].obj);
+#else
               d2_MoveObj((short)d2_HelpX, (short)d2_HelpY,
                          d2_Inputs_arr[w->args[argi + 1]].obj);
+#endif
               argi += 2;
             }
             break;
           case 'l':
             pos++;
             if (w->args[argi] != -1) {
-              id = d2_CreateWinCaption(d2_HelpX - w->x, d2_HelpY - w->y,
+              id = d2_CreateWinCaption((short)(d2_HelpX - w->x),
+                                       (short)(d2_HelpY - w->y),
                                        (char *)w->args[argi], win);
               d2_Objs_ptr[id].hidden = 1;
               d2_Objs_ptr[id].u.raw = (unsigned short *)(w->text + pos);
@@ -4544,12 +4559,22 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             break;
           case '[':
             strcpy(d2_TextSegs_tbl[d2_TextSegCount].text, "$[");
+#ifdef DCP_TARGET_tl /* tl:0x460988: the headline glyph's width (the font's picture in d2_TextCursorPic's slot) */
+            d2_TextSegs_tbl[d2_TextSegCount++].w =
+                d2_Pics[d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2].w;
+#else
             d2_TextSegs_tbl[d2_TextSegCount++].w = 0;
+#endif
             pos++;
             break;
           case ']':
             strcpy(d2_TextSegs_tbl[d2_TextSegCount].text, "$]");
+#ifdef DCP_TARGET_tl
+            d2_TextSegs_tbl[d2_TextSegCount++].w =
+                d2_Pics[d2_TextCursorPic + (d2_CurrentFont - d2_DefaultFont) * 2].w;
+#else
             d2_TextSegs_tbl[d2_TextSegCount++].w = 0;
+#endif
             pos++;
             break;
           case 'Z':
@@ -4575,10 +4600,17 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             if (text[pos + 1] != 'F') {
               d2_SetFont(d2_DefaultFont + num);
             } else {
+#ifdef DCP_TARGET_tl /* tl:0x460ad6: colour 2 is 0x60 0x60 0xdc in the TL */
+              unsigned char tab[27] = {0xdc, 0,    0,    0,    0xdc, 0,    0x60,
+                                       0x60, 0xdc, 0xff, 0xff, 0,    0xff, 0,
+                                       0xa8, 0xff, 0xff, 0xff, 0xa8, 0xa8, 0xa8,
+                                       0,    0xff, 0xc4, 0x96, 3,    3};
+#else
               unsigned char tab[27] = {0xdc, 0,    0,    0,    0xdc, 0,    0,
                                        0,    0xdc, 0xff, 0xff, 0,    0xff, 0,
                                        0xa8, 0xff, 0xff, 0xff, 0xa8, 0xa8, 0xa8,
                                        0,    0xff, 0xc4, 0x96, 3,    3};
+#endif
 
               if (num == 9) {
                 d2_TextSegFlags &= ~0x40;
@@ -4592,9 +4624,11 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             }
             pos++;
             break;
+#ifndef DCP_TARGET_tl /* the TL's switch has no '$' case (tl:0x45fdea: '%' .. 't'); "$$" goes to the default */
           case '$':
             pctflag = 1;
             break;
+#endif
           case '%':
             pctflag = 1;
             break;
@@ -4629,9 +4663,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             if (width + d2_HelpX > right) {
               if (w->flags & 0x2000) {
                 if (width + d2_HelpX < d2_ScreenWidth)
-                  d2_ResizeWindow(w->w + width, w->h, win);
+                  d2_ResizeWindow((short)(w->w + width), (short)w->h, win);
                 else {
-                  d2_ResizeWindow(d2_ScreenWidth - w->x, w->h, win);
+                  d2_ResizeWindow((short)(d2_ScreenWidth - w->x), (short)w->h,
+                                  win);
                   d2_DrawTextLine(d2_HelpX, d2_HelpY, surf, win, 0,
                                   align, left, right);
                   d2_HelpX = left;
@@ -4683,6 +4718,10 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               i = 1;
             else
               i = 0;
+#ifdef DCP_TARGET_tl /* tl:0x460fac: the scroll bar's two buttons are skipped too */
+            if (w->flags & 0x20)
+              i += 2;
+#endif
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];
               while (!o->hidden && width + d2_HelpX > (id = o->x)) {
@@ -4723,6 +4762,14 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
     if (w->flags & 0x4000) {
       if (d2_FontHeight_val + d2_HelpY - 8 > d2_ScreenHVar) {
         D2WIN *pw2 = d2_Objs_ptr[w->parent].win;
+#ifdef DCP_TARGET_tl
+        if (pw2)
+          d2_MoveObj(pw2->x, pw2->y - d2_FontHeight_val - d2_HelpY + d2_ScreenHVar + 8,
+                     pw2->parent);
+        else
+          d2_MoveObj(w->x, d2_ScreenHVar - d2_FontHeight_val - d2_HelpY + w->y - 8,
+                     w->parent);
+#else
         if (pw2)
           d2_MoveObj(
               pw2->x,
@@ -4733,12 +4780,14 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               w->x,
               (short)(d2_ScreenHVar - d2_FontHeight_val - d2_HelpY + w->y - 8),
               w->parent);
+#endif
       }
-      d2_ResizeWindow(w->w, d2_FontHeight_val - w->y + d2_HelpY, win);
+      d2_ResizeWindow((short)w->w, (short)(d2_FontHeight_val - w->y + d2_HelpY),
+                      win);
     }
     d2_HelpY += d2_FontHeight_val;
     if (w->flags & 0x2000)
-      d2_ResizeWindow(maxw, w->h, win);
+      d2_ResizeWindow((short)maxw, (short)w->h, win);
     if (d2_HelpY - w->y > w->contentHeight)
       w->contentHeight = d2_HelpY - w->y;
     d2_SetClipRect(c0, c1, c2, c3);
