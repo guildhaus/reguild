@@ -700,8 +700,12 @@ extern struct AICHAR *
     cm_CutChar; /* 0x6f0d74, the character the player commands in the running cut scene */
 
 void cm_DrawScrollArrows(void); /* 0x4cf370 */
+#ifdef DCP_TARGET_tl
+int d2_DrawShape(int x, int y, D2SURF *surf, struct D2BANK *pic, int i); /* tl:0x46bb70 */
+#else
 int d2_DrawShape(int x, int y, D2SURF *surf, struct D2BANK *pic,
                  unsigned char i);                   /* 0x47c6f0 */
+#endif
 void d2_SetClipRect(int x0, int y0, int x1, int y1); /* 0x47cb40 */
 extern const struct D3VECTOR4 d3_Origin; /* 0x5ebba4, (0, 0, 0), d3_vec.c */
 extern float d2_ScreenScale;             /* 0x5fe708 */

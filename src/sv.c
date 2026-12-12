@@ -1128,6 +1128,9 @@ loaded:
   if (sv_GroundplanSurf != 0)
     d2_UnlockSurface(sv_GroundplanSurf);
 }
+#ifdef DCP_TARGET_tl
+struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
+#endif
 /* 0x5229b0, the per-frame groundplan of the panel: rebuilds the cell buttons (sv_LoadGroundplan) when the scene,
    the player's building or its room changed since the last build (or the screen is dirty); without a building
    draws the arms of the own city (_STADTWAPPEN_<slot name>, else _STADTWAPPEN_BERLIN), else blits the groundplan;
@@ -1146,6 +1149,9 @@ void sv_UpdateGroundplan(unsigned flags) {
   unsigned char rgb[4];
   char name[0x80];
   char path[0x80];
+#ifdef DCP_TARGET_tl
+  RECT r;
+#endif
 
   if (d3_CurrentScene != sv_GroundplanScene ||
       sv_PanelShown != sv_GroundplanRoom ||
@@ -1173,10 +1179,21 @@ void sv_UpdateGroundplan(unsigned flags) {
     d2_DrawShape(d2_ScreenWidth - 0x6e, 0x5b, d2_ScreenSurf, shape,
                  d2_PicShift + 1);
   } else {
+#ifdef DCP_TARGET_tl
+    /* the TL draws the groundplan's texture as a quad (tl:0x510d5f d2_QueueQuad) */
+    if (sv_GroundplanView != 0) {
+      r.left = 0;
+      r.top = 0;
+      r.right = sv_GroundplanView->texW;
+      r.bottom = sv_GroundplanView->texH;
+      d2_QueueQuad(d2_ScreenWidth - 0x6e, 0x5b, 0x68, 0x6e, sv_GroundplanView->tex, &r);
+    }
+#else
     if (sv_GroundplanView != 0)
       d2_BlitPartMode(0, 0, sv_GroundplanView->w, sv_GroundplanView->h,
                       sv_GroundplanView, d2_ScreenWidth - 0x6e, 0x5b, d2_ScreenSurf,
                       1);
+#endif
     if (flags & 0x2000) {
       x = dm_L.x - d2_ScreenWidth + 0x72;
       y = dm_L.y - 0x59;
@@ -1229,8 +1246,13 @@ void sv_UpdateGroundplan(unsigned flags) {
           }
           b = ai_FallbackBuilding;
           if (b != 0) {
+#ifdef DCP_TARGET_tl /* obj first (tl:0x510fd3 xor esi,esi before the type's lookup) */
+            obj = 0;
+            bt = &ai_BTypesPtr[b->type];
+#else
             bt = &ai_BTypesPtr[b->type];
             obj = 0;
+#endif
             cnt = 0;
             for (slot = 0; slot < 0x40; slot++) {
               if (bt->slot[slot] == 0xffff)
