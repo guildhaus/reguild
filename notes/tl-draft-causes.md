@@ -102,13 +102,29 @@ sharing and three allocation hunks. d3fl_PrepareWater unchanged (3328, masked 43
 allocation (t reloaded in both arms after the TileRegions alloc, the image once at the join, tl:0x4373c1). d3fl_MakeDivide (28) and
 d3fl_Prepare (21): no change (the store's association and the prologue's push edi). dcp status tl: 8429 / 64.
 
+Round 15 (2026-12-13, d3_anim's and d3_io_t's drafts; the table's differing and room columns updated for these,
+its hunk columns are round 13's): d3iot_LoadBGF 2598 -> 1: one `if (m) { flag, Finish, return m; }` per
+d3_FindBGF lookup as the exe's (the image jumps into the merged second copy, tl:0x4419a2) and bv.x's products
+s2 * t2 first; left the reorder loop's SIB order (tl:0x442030, an optimizer id window: the IV's temp hashes 0x740,
+desc.polys' 0x340). d3iot_ExpandVerts 977 -> 24 and back at the room's size: both point walks take the refs row
+by index, `r = &refs[i * max]` (r in ebx through the corner loops, tl:0x4411b0); left frame slots only (refs and
+cnt share 0x18 in the image, ours open refs' slot after three temps; spellings of the walks, the fills and the
+frees do not move it). d3iot_CalcBounds 756 -> 276: radius and diagonal are the sqrt of the last vertex's d (the
+image reloads d's home after the loop, tl:0x4409c4), `d = z * z; d += x * x + y * y` (tl:0x440993), the last
+loop's own nverts > 0 test; left the `pop ebx` placement (tl:0x440abc) and the esp offsets it shifts.
+d3anim_WriteVerts 3678 -> 3818 raw, masked hunks 55 -> 32, 4119 bytes against 4127: parenthesised weights load
+first (tl:0x42eeaf), max(*radius, ..) (tl:0x42f122), the copy loops step v and uv before j, repeat[i]
+(tl:0x42f1c5); left the slot loop's IV base (slot + 4 in the image: needs nextFrame to outrank the weight's 13
+uses), S / B frame order (equal counts) and the point sums' operand orders. d3anim_GetMesh (70): the image's
+joins need a `goto` to the final return and then put mesh in esi (84); not taken. dcp status tl: 8429 / 64.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
 | d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5392 | -32 | 5260 | | | 243 |
-| d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3678 | | | 72 |
+| d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3818 | | | 72 |
 | d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
-| d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 2598 | 27 | 20 | 7 | 7 / 3 / 10 |
+| d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
 | d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
 | d3s_Project | d3s | b 103 | 2059 | 2324 | 2336 | +0 | 2162 | 95 | 127 | 48 | 1 / 7 / 64 |
 | d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2020 | | | 60 |
@@ -119,11 +135,11 @@ d3fl_Prepare (21): no change (the store's association and the prologue's push ed
 | d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
 | d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 1428 | 63 | 46 | 38 | 5 / 0 / 10 |
 | ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1213 | 63 | 49 | 31 | 31 / 2 / 23 |
-| d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1248 | +16 | 977 | | | 28 |
+| d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 24 | | | 28 |
 | ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
 | d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
 | d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 780 | 14 | 46 | 37 | 20 / 1 / 13 |
-| d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 756 | 13 | 57 | 16 | 38 / 0 / 34 |
+| d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 276 | 13 | 57 | 16 | 38 / 0 / 34 |
 | d2_QueueShape | shp | TL-only | | 944 | 944 | +0 | 723 | | | 14 |
 | d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1408 | -32 | 687 | 84 | 40 | 20 | 0 / 1 / 18 |
 | sv_OpenBook | sv | b 29 | 452 | 741 | 752 | +0 | 681 | 18 | 43 | 26 | 12 / 8 / 14 |

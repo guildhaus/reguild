@@ -3278,6 +3278,16 @@ copied back into short predecessors only after all of this.
 
 ### Jumps into another arm, goto chains, shared tails
 
+- **A `jne` from the first lookup into the SECOND copy of a `flag; Finish; return m` block** (tl:0x4419a2): the
+  original wrote the block after each lookup, `m = find(..); if (m) {..; return m;} add(..); m = find(..); if (m)
+  {..; return m;}`, and cross-jumping kept the second; one test after both lookups is another layout
+  (d3iot_LoadBGF 2598 -> 1). Not every pair merges: three `return s->mesh->dxMesh` behind separate negated tests
+  stay three epilogues (d3anim_GetMesh +16).
+- **The 0 exit joins the success path's epilogue (`mov eax,esi` skipped), the other return has a tail of its own
+  with the load scheduled between the pops**: the success block reaches the final `return mesh` by `goto`, the
+  other path returns itself after the block; `return mesh` inside the block makes the 0 a constant with its own
+  `xor eax,eax` epilogue (d3anim_GetMesh: joins as the image at 84, mesh then in esi instead of eax + copy).
+
 - **One arm's store + return cross-jumped into the middle of another's (the target's `pop edi` after the stores,
   ours hoists it and keeps a copy)**: the jumping arm returns its failure value itself, `if (!list[1]) return -7;
   open[1] = 1; return 0;`, not `if (list[1]) { open[1] = 1; return 0; }` before a shared `return -7` (gv_OpenSize
@@ -3794,6 +3804,11 @@ d2_OpenForm, 325 -> 2 ins):
   any field-reference probe. No lever: everything in the entry above (msx_Update 104 ins -> byte).
 
 ### Row and pixel pointers
+
+- **A row pointer kept in a register (ebx) through inner loops, ours a stepped pointer in a slot**: index the row
+  in each walk, `for (i = 0; i < n; i++) { r = &refs[i * max]; ..}`, not `for (i = 0, r = refs; ..; i++, r +=
+  max)`; the original's form is strength-reduced to the same step but allocated as the walk's own IV (d3iot_
+  ExpandVerts 977 -> 24 and 16 bytes smaller, tl:0x4411b0).
 
 - **An `imul` per row behind the inner loop's `w > 0` guard, ours a running row pointer plus a pitch*n slot**:
   compute the address in the inner loop body, `for (c = 0; c < w; c++) { p = pix + ((r + y) * pitch + x + c) * 3;
@@ -7364,6 +7379,10 @@ the stack at every instruction.
 
 ### Product and sum chains: association, factoring, folding
 
+- **A sum of squares built in the first square's own register (`fld st(2); fmulp st(3),st; .. faddp st(3),st;
+  fxch st(2)`), the loads z, y, x but x * x added before y * y**: `d = z * z; d += x * x + y * y;`. One expression
+  in any order, three `+=` and parenthesised groups give 280..294 (d3iot_CalcBounds tl:0x440993).
+
 - **`(f * a + A) + S` against `f * a + A + S` in two arms**: parenthesizing the sum of products and
   globals changes the ranks; the original added A first, and the common head `f * a + A` is then hoisted above
   the arms' branch as in the image (d3fl_MakeLight / d3fl_DrawWater TL: 1856 -> 1824 and 1808 -> 1792 = the
@@ -8443,6 +8462,11 @@ Differences that looked like allocation and were a wrong field, index, constant,
   picture, the glyph and c (the frame grew); with font the first 0x188 bytes became equal.
 
 ### Conditions and jump targets
+
+- **After a max loop `fstp st(0); fld [home]; fsqrt`** (the running max on the stack dropped, the loop temp's
+  home reloaded): the original takes the root of the LAST value, `sqrt(d)`, not of the max r (d3iot_CalcBounds
+  tl:0x4409c4, the TL's radius; with no vertices d is uninitialised). Read what the reload's slot holds before
+  writing the "obvious" variable.
 
 - **One `branch` hunk plus `order` / `regs` around a macro `if (call == 0) return 0;` (LS_R) as a then-arm**: the
   else binds to the macro's if; brace the arm, grep for macro + `else`. (ls_ReadSaveHeader)

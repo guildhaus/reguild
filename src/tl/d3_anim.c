@@ -1959,7 +1959,12 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
    image's 0 exit joins the animated mesh's return (tl:0x42ff09) and the stock mesh's return is a tail of its own,
    ours joins the stock mesh's; the animMesh loads into eax then esi. Tried: early returns (152), the stock mesh
    returned in the block (152 / 212), the tests merged into one `!active || !(mesh = ..)` return (166), the anim
-   mesh in a second local, `*(int *)radius = 0` */
+   mesh in a second local, `*(int *)radius = 0`. Round 15: the image's joins come with one `return
+   s->mesh->dxMesh` after the active block and the anim block leaving by `goto` to the final `return mesh` (84:
+   joins as the image, but mesh, 0 included, sits in esi throughout; the image keeps it in eax and copies to esi,
+   tl:0x42fed5); a second local for the calls coalesces with it (84) or brings back ours (70); the anim block
+   returning itself, `return 0`, mesh = 0 set late or in an else, or one negated test: 152..215 (the 0 becomes an
+   immediate and gets its own epilogue). */
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius) {
   ID3DXMesh *mesh = 0;
   D3BGF *m;
