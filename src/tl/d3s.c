@@ -276,8 +276,8 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitc
               d3s_LeftEdgeColor(b, e);
               i = (d3s_EdgeYTbl[e] + 0xffff >> 16) - (d3s_EdgeYTbl[b] + 0xffff >> 16);
             } else {
+              d3s_RightEdge(e, b); /* before y += n (round 18, climb.py: 154 -> 126; ours) */
               y += n;
-              d3s_RightEdge(e, b);
               i = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (d3s_EdgeYTbl[e] + 0xffff >> 16);
             }
             d3s_DrawSpans(i, pitch, flags, 0, y);

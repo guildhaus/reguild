@@ -180,10 +180,10 @@ status tl: 8432 / 61.
 | d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
 | d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 1428 | 63 | 46 | 38 | 5 / 0 / 10 |
 | ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1213 | 63 | 49 | 31 | 31 / 2 / 23 |
-| d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 24 | | | 28 |
+| d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 12 | | | 28 |
 | ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
 | d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
-| d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 154 | 14 | 46 | 37 | 20 / 1 / 13 |
+| d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 126 | 14 | 46 | 37 | 20 / 1 / 13 |
 | d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 0 (byte, round 18) | 13 | 57 | 16 | 38 / 0 / 34 |
 | d2_QueueShape | shp | TL-only | | 944 | 944 | +0 | 723 | | | 14 |
 | d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1408 | -32 | 687 | 84 | 40 | 20 | 0 / 1 / 18 |

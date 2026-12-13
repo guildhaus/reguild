@@ -492,10 +492,11 @@ void d3iot_ExpandVerts(D3BGF *m) {
   n = 0;
   for (i = 0; i < m->nverts; i++) {
     r = &refs[i * max];
-    for (j = 0; j < r[0]; j++) {
-      p = (r[j + 1] & 0x3ffffff) / 3;
-      c = (r[j + 1] & 0x3ffffff) % 3;
-      if (r[j + 1] & 0x40000000) {
+    /* b counts this loop, not j (round 18, climb.py: 24 -> 12 differing bytes; ours) */
+    for (b = 0; b < r[0]; b++) {
+      p = (r[b + 1] & 0x3ffffff) / 3;
+      c = (r[b + 1] & 0x3ffffff) % 3;
+      if (r[b + 1] & 0x40000000) {
         ((int *)m->expUV)[n * 2] = *(int *)&m->polys[p].uv[c][0];
         ((int *)m->expUV)[n * 2 + 1] = *(int *)&m->polys[p].uv[c][1];
         if (m->repeat[i] > 0)
