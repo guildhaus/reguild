@@ -74,6 +74,11 @@ Value: `['/O2', '/Gy', '/MT']`
 
 /O2 /Gy as the exe's, which byte-matches every function of it under this install (201 of the DLL's functions byte with them: dcp layout shared); /MT because the image links LIBCMT (TlsAlloc imported, no MSVCRT): without it the objects' /DEFAULTLIB:LIBC pulls LIBC beside LIBCMT and the link fails with LNK2005
 
+_MT at compile level as well (round 25): the server's gzio calls LIBCMT's _errno (0x10018d74) where the exe's writes
+the global errno: get_byte `call _errno` at 0x100035f8, destroy at 0x100036bd, gzread at 0x10003792 (the exe's
+get_byte `mov dword ptr [errno], 0` at 0x462ff8); gzio sorts among err, mem, net, tr and vfs in the server's object
+order, one project. server_main's Init calls _beginthread, which VC6's process.h declares only under _MT
+
 ### archives
 
 Value: `['{vc6sp5crt}/LIBCMT.LIB']`
@@ -134,6 +139,19 @@ Value: `['/O2', '/Gy', '/MT']`
 multithreaded CRT: its WinMainCRTStartup (0x6082a3) calls _mtinit between _heap_init and _ioinit (`call 0x609dfb`,
 failing with _RT_THREAD 0x10), it imports TlsAlloc / TlsGetValue / TlsSetValue, and the Rich header counts the
 CRT objects of LIBCMT (below). As for the server, the objects' /DEFAULTLIB:LIBC would otherwise pull LIBC beside it
+
+_MT at compile level as well (round 25, 2026-12-13), not only the link: VC6's errno.h / stdlib.h / stddef.h define
+errno as `(*_errno())` under _MT (or _DLL, which the image's missing MSVCRT import rules out) and as the global
+`errno` otherwise. zlib's gzio, compiled in the game's link order between tex_alias and d2 (one project with the
+game's units, not a library appended after them), reads errno in four functions, and all four call LIBCMT's _errno
+(0x605ae8) in the image: get_byte `call _errno` at 0x453cc8, gzread at 0x453e62, gz_open at 0x453ae0, destroy at
+0x453d8d; the exe's same functions (no /MT) write the global instead (get_byte `mov dword ptr [errno], 0` at
+0x462ff8, errno 0x6f2fa4). Every TL unit compiled with the build's command line minus /MT and judged per function
+against the image (relocations masked; a scratch probe on declunit.py's compile / judge): those four fall (114, 76,
+66, 415 bytes), and of the game's units three byte functions fall (d3_AddFLChunk 4, ai_TutorialInitChapter2 6,
+ai_CharInfoPanel 4) and ai_TutorialInitChapter3 moves away (60 -> 88); nothing becomes equal (4545 equal with /MT,
+4538 without). No unit is better without /MT, so no per-unit flags. Round 24's ai.c that made ai_CalcMeisterWache
+byte took the exe's headers as well: /MT alone moves no function of ai.c
 
 ### archives
 

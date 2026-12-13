@@ -256,6 +256,8 @@ Why the others stay drafts (each a count constraint between units that share all
   (D3ANIMVERT + WriteVerts 19) with d3_light.h 16 make Wache (and Chapter3) byte but drop the three above. The exe's
   ai.c compiled with the TL's flags and the exe's headers (/MT changes the CRT headers' declarations in front of
   everything) gives Wache byte, Diebe 11: the TL original's counts were its own.
+  Round 25: /MT is the TL's at compile level (notes/build-reasons.md, Target tl, cflags: gzio's four `call _errno`);
+  ai.c without /MT alone moves none of its functions, so that gain came from the exe's headers, not from /MT.
 - cm_RunCouncilSession: no count at any candidate header's position in cmscene makes it byte (the +0x145e reload
   order, as before).
 
