@@ -702,6 +702,7 @@
 0x00431350 d3_UpdateWorldMatrix
 0x004314c0 d3_ClipObject
 0x00431530 d3_SelectSurf
+0x00431830 d3_DrawObject
 0x00431a90 d3_SetFogRange
 0x00431b70 d3_SetFog
 0x00431c60 d3_MarkDirtyCB
@@ -931,6 +932,7 @@
 0x004475b0 d3_MatToAngles
 0x00447620 d3_TriNormal
 0x004476a0 d3_MirRender
+0x00447830 d3_MirDrawObject
 0x00447b30 par_Init
 0x00447bb0 par_DeleteAll
 0x00447bf0 par_FreeBuffers

@@ -91,12 +91,13 @@ void d3_MirRender(D3OBJECT *obj) {
    keeps s->mesh in eax from the radius add to the loop guard (tl:0x447971) across the store to r; ours reloads
    because that store kills the CSE (r's address went to d3anim_GetMesh). A separate non-escaping radius local gives
    the image's instructions (437 -> 100) with one slot more (frame 0x50, the image's 0x4c holds r and the radius in
-   one slot, which an escaped r never shares); not kept. */
+   one slot, which an escaped r never shares); not kept. Byte since round 20 (climb.py): r declared in the drawing
+   block, as in d3_DrawObject. */
 
 char d3_MirDrawObject(D3OBJECT *obj, D3MATRIX *reflect) {
   D3SURF *s = obj->info;
   ID3DXMesh *mesh;
-  float r, scale;
+  float scale;
   D3RENDERREC *rec, *prev;
   TSTEXTURE *tex;
   D3DXMATRIX t;
@@ -104,6 +105,7 @@ char d3_MirDrawObject(D3OBJECT *obj, D3MATRIX *reflect) {
   int i;
 
   if (s->mesh && s->mesh->dxMesh && obj->material) {
+    float r;
     mesh = d3anim_GetMesh(s, &r);
     prev = 0;
     lit = 0;
