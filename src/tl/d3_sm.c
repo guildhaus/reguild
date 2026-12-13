@@ -174,16 +174,19 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
-/* tl:0x44fa90. Draft (2064 of 2048 bytes): the logic is the image's. The image materializes the winding test
+/* tl:0x44fa90. Draft (at its room since round 32): the logic is the image's. The image materializes the winding test
    into a byte (tl:0x44fda8 mov al, 1 / xor al, al) before it clears solid (tl:0x44fdb0): ccw; the radius clamp
    keeps 4 out of line (tl:0x44fb4d jg). nrm is the triangle loop's block local (as the exe's): it shares inv's
    slot (both at [esp+0x40], tl:0x44fd2c), the frame is the image's 0x58. The triangle walk indexes
    s->mesh->indices[i * 3 + ..] (no index pointer): i * 3 stepped by 3 for the edge lookups (tl:0x44ff4d) beside
    i * 6 for the k loops. lim is set before each k loop (its fild in front of the loop label, tl:0x450059 /
    tl:0x45012a); the plain arm reads pts[..] per field (the index loaded three times per k, tl:0x450138..).
-   Open: the registers (the image: pts in edi pushed after the guards, s in ebx and its slot, obj and h from
-   their slots in the triangle loop, s->mesh hoisted into esi over the k loops; ours keeps obj / s / h / pts in
-   ebx / edi / esi / ebp), the transform loop's point index in edx (pt.z loaded first). */
+   The k loops read the mesh through a block local m = s->mesh of each arm (the image loads s->mesh once in front
+   of each k loop, tl:0x44fed3 / tl:0x45012e mov esi, [edx + 0x318], and indexes [esi + 0x280] behind it): with
+   s->mesh written out in the loops s keeps a register through the triangle loop (its references at loop depth 2
+   rank it above c); with m, s lives in ebx and its slot as in the image, a / b / c take esi / ebp / ebx, frame
+   0x58 (round 32: 2064 -> 2048). Open: the transform loop's operand order (pt.z loaded first), and the scratch
+   registers of the flags byte and of the solid arm's edge test. */
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *s;
   D3VERTEX *pts, *v, *a, *b, *c;
@@ -242,10 +245,12 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
           b->gx < h->size && b->gz >= 0.0f && b->gz < h->size && c->gx >= 0.0f && c->gx < h->size &&
           c->gz >= 0.0f && c->gz < h->size) {
         if (solid) {
+          struct D3BGF *m = s->mesh;
+
           lo = 1e10f;
           hi = -1e10f;
           for (k = 0; k < 3; k++) {
-            v = &pts[s->mesh->indices[i * 3 + k]];
+            v = &pts[m->indices[i * 3 + k]];
             f = v->y;
             uv[k][0] = v->gx;
             uv[k][1] = v->gz;
@@ -259,10 +264,10 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
               j = k;
             }
           }
-          if (fabs(pts[s->mesh->indices[i * 3 + d3_TriEdge[j][1]]].y +
-                   pts[s->mesh->indices[i * 3 + d3_TriEdge[j][0]]].y - (lo + lo)) <
-              fabs(pts[s->mesh->indices[i * 3 + d3_TriEdge[last][1]]].y +
-                   pts[s->mesh->indices[i * 3 + d3_TriEdge[last][0]]].y - (hi + hi)))
+          if (fabs(pts[m->indices[i * 3 + d3_TriEdge[j][1]]].y +
+                   pts[m->indices[i * 3 + d3_TriEdge[j][0]]].y - (lo + lo)) <
+              fabs(pts[m->indices[i * 3 + d3_TriEdge[last][1]]].y +
+                   pts[m->indices[i * 3 + d3_TriEdge[last][0]]].y - (hi + hi)))
             j = last;
           dx = nrm.x * 0.875f;
           uv[j][0] -= dx;
@@ -276,14 +281,16 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
           for (k = 0; k < 3; k++) {
             uv[k][0] = max(0.0f, min(lim, uv[k][0]));
             uv[k][1] = max(0.0f, min(lim, uv[k][1]));
-            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
+            hs[k] = pts[m->indices[i * 3 + k]].hmHeight;
           }
         } else {
+          struct D3BGF *m = s->mesh;
+
           lim = (float)(h->size - 1);
           for (k = 0; k < 3; k++) {
-            uv[k][0] = max(0.0f, min(lim, pts[s->mesh->indices[i * 3 + k]].gx));
-            uv[k][1] = max(0.0f, min(lim, pts[s->mesh->indices[i * 3 + k]].gz));
-            hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
+            uv[k][0] = max(0.0f, min(lim, pts[m->indices[i * 3 + k]].gx));
+            uv[k][1] = max(0.0f, min(lim, pts[m->indices[i * 3 + k]].gz));
+            hs[k] = pts[m->indices[i * 3 + k]].hmHeight;
           }
         }
         d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, fl, h->entries, radius);
