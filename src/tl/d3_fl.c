@@ -1344,11 +1344,11 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
         bc = 0xff;                                                             \
     } else {                                                                   \
       d3fl_FtoI2(f * map->ambient[0] + d3_AmbientColor.x, (int *)&rc);        \
-      rc = (unsigned char)min(rc, 0xff);                                       \
+      rc = (unsigned char)min(0xff, rc);                                       \
       d3fl_FtoI2(f * map->ambient[1] + d3_AmbientColor.y, (int *)&gc);        \
-      gc = (unsigned char)min(gc, 0xff);                                       \
+      gc = (unsigned char)min(0xff, gc);                                       \
       d3fl_FtoI2(f * map->ambient[2] + d3_AmbientColor.z, (int *)&bc);        \
-      bc = (unsigned char)min(bc, 0xff);                                       \
+      bc = (unsigned char)min(0xff, bc);                                       \
     }                                                                          \
     v->color = ((vi) & 0xff000000) + ((rc << 8) + gc << 8) + bc;               \
     v->u = ((D3FLUV *)map->lightofs)[idx].u;                                   \
@@ -1360,8 +1360,11 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    The lit color sums are parenthesized (f * ambient + AmbientColor) + SunColor: the image adds AmbientColor first
    and hoists that common head of both arms above the bit 7 test (tl:0x437e40 fadd AmbientColor before the jns); the
    bare sum ranks SunColor first and leaves the head in the arms (0x20 longer, d3fl_DrawWater's vertex loop 0x10).
-   Draft at the image's size (raw 10 longer): the frame is 0x14 larger in the image; slots and the vertex loops'
-   registers differ. */
+   The unlit arm clamps with min(0xff, c) (`cmp eax, 0xff; jbe` at tl:0x437ee3; min(c, 0xff) gives jb); the layer
+   loop indexes layers[k] (the image's strength-reduced pointer starts at the first field read, nUniqueVerts:
+   `lea eax, [esi + 0xc0]` at tl:0x437d79; with l stepped by l++ it starts at +0x14).
+   Draft at the image's size (raw 10 longer): masked by registers and slots 13 hunks; ours' frame is 0x14 larger
+   (sub esp 0x84 against 0x70), the vertex loops hold v in ebx and 0 in ebx between the clamps in the image. */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
@@ -1429,7 +1432,8 @@ void d3fl_MakeLight(D3FLMAP *map) {
       /* the vertices of the type meshes: position, color from the light map, texture coordinates */
       for (ty = 0; ty < 8; ty++)
         for (tx = 0; tx < 8; tx++)
-          for (k = 0, l = map->tiles[ty][tx].layers; k < 8; k++, l++) {
+          for (k = 0; k < 8; k++) {
+            l = &map->tiles[ty][tx].layers[k];
             if (l->nUniqueVerts > 0) {
               l->unique->lpVtbl->LockVertexBuffer(l->unique, D3DLOCK_DISCARD, (BYTE **)&v);
               for (i = 0; i < l->nUniqueVerts; i++, v++)
@@ -1726,7 +1730,8 @@ void d3fl_UpdateWater(unsigned long time, unsigned int n, D3FLREGION *r) {
 }
 /* tl:0x439230, fills a tile's water vertex buffer (the points moved by the waves, lit from the light map, alpha from
    the wave height) and draws its regions' triangles with their textures 
-   Draft: 0x10 longer; the frame is 4 bytes larger in the image, the loads at the region loop's head differ. */
+   The unlit arm clamps with min(0xff, c) (`jbe` at tl:0x4396e3), as d3fl_MakeLight.
+   Draft at the image's size: the frame is 4 bytes larger in the image, the loads at the region loop's head differ. */
 
 void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
   D3VECTOR4 sun;
@@ -1799,11 +1804,11 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
               bc = 0xff;
           } else {
             d3fl_FtoI2(f * map->ambient[0] + d3_AmbientColor.x, (int *)&rc);
-            rc = (unsigned char)min(rc, 0xff);
+            rc = (unsigned char)min(0xff, rc);
             d3fl_FtoI2(f * map->ambient[1] + d3_AmbientColor.y, (int *)&gc);
-            gc = (unsigned char)min(gc, 0xff);
+            gc = (unsigned char)min(0xff, gc);
             d3fl_FtoI2(f * map->ambient[2] + d3_AmbientColor.z, (int *)&bc);
-            bc = (unsigned char)min(bc, 0xff);
+            bc = (unsigned char)min(0xff, bc);
           }
           v->color = D3DCOLOR_ARGB(a, rc, gc, bc);
           v->u = x + reg->uOfs;
