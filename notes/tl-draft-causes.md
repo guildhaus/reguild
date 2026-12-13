@@ -240,7 +240,7 @@ in the TL but takes the exe from byte to 29, and the image stores npresent's 0 w
 declaration-set case, for the final fit. dcp status tl: 8445 / 48.
 
 Round 21 (2026-12-13, per draft the first real divergence read from `dcp diff tl`, its cause from
-notes/vc6-matching.md, targeted `dcp try` batches, climb.py only from a hypothesis seed). Five byte, one closer:
+notes/vc6-matching.md, targeted `dcp try` batches, climb.py only from a hypothesis seed). Four byte, one closer:
 
 - d3_DrawObjectCB (80 -> 0): the frame-stamp case is the first arm of an if / else-if with one final `return
   m->flags`, so ebp is pushed behind the surf test as in the image (tl:0x4316e0, shrink-wrapped behind the guard);
