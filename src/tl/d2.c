@@ -3659,10 +3659,11 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
    first, tl:0x4619a4 ..; tools/c2dag/c2ids.py --keys). The side loop counts with the object loop's i and the top
    pieces' loop with k: with k for the sides sh * k ranks k first (ours `imul edx, ecx` into k's register, the
    image `mov eax, ecx` hoisted above the arm test, tl:0x461b4f) and the k == n - 1 arm's second call was
-   cross-jumped into the last arm's (32 bytes short). Draft at the room (1888): the code is the image's, the
-   small slots are permuted (the image: saved with the two frame loops' counter at [esp+0x10], tl:0x461af6 /
-   0x461a27, sw 0x14, sh 0x1c, n in win's and sh * i in surf's dead slot; ours the side counter in surf's slot
-   with pw, sh * i with k). */
+   cross-jumped into the last arm's (32 bytes short). The image keeps saved with the two frame loops' counter at
+   [esp+0x10] (tl:0x461af6 / 0x461a27): round 18 (climb.py) counts both frame loops with saved itself (its
+   value is restored to d2_LayoutMode above and dead here), the plain border's side loop with ph, and writes
+   the plain border's arm first (the condition negated): 31 -> 4 differing bytes, kept as the closer form. Left
+   (draft, 4 bytes): two loads at the side loop's head in the other order (tl:0x461b0c). */
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
@@ -3738,36 +3739,7 @@ D2SURF *surf;
     if ((w->flags & 4) && d2_LayoutMode == 0) {
       pic = d2_GetPic(w->frame);
       p = w->frame;
-      if (p != d2_WinBorderPic && p != d2_WinBorderPergaPic) {
-        pw = d2_Pics[p].w;
-        ph = d2_Pics[p].h;
-        d2_DrawShape(w->x, w->y, surf, pic, 0);
-        d2_DrawShape(w->x - pw + w->w, w->y, surf, pic, 1);
-        d2_DrawShape(w->x, w->y - ph + w->h, surf, pic, 2);
-        d2_DrawShape(w->x - pw + w->w, w->y - ph + w->h, surf, pic, 3);
-        sw = d2_Pics[w->frame + 4].w;
-        sh = d2_Pics[w->frame + 4].h;
-        n = (w->w - pw * 2) / sw;
-        for (k = 0; k < n; k++) {
-          d2_DrawShape(w->x + sw * k + pw, w->y + 10, surf, pic, k % 4 + 4);
-          d2_DrawShape(w->x + sw * k + pw, w->y - sh + w->h - 11, surf, pic, k % 4 + 4);
-        }
-        sw = d2_Pics[w->frame + 10].w;
-        sh = d2_Pics[w->frame + 10].h;
-        n = (w->h - ph * 2) / sh;
-        for (i = 0; i < n; i++) {
-          if (i == 0) {
-            d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
-          } else if (i == n - 1) {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, 9);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, 9);
-          } else {
-            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, i % 4 + 10);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, (i - 1) % 4 + 10);
-          }
-        }
-      } else {
+      if (!(p != d2_WinBorderPic && p != d2_WinBorderPergaPic)) {
         d2_DrawShape(w->x, w->y, surf, pic, 0);
         d2_DrawShape(w->w - 8 + w->x, w->y, surf, pic, 1);
         d2_DrawShape(w->x, w->h - 8 + w->y, surf, pic, 2);
@@ -3778,15 +3750,44 @@ D2SURF *surf;
           d2_DrawShape(w->x + 8 + i * 8, w->h - 8 + w->y, surf, pic, 8);
         }
         n = (w->h - 0x10) >> 3;
-        for (i = 0; i < n; i++) {
-          d2_DrawShape(w->x, w->y + 8 + i * 8, surf, pic, 0xb);
-          d2_DrawShape(w->w - 8 + w->x, w->y + 8 + i * 8, surf, pic, 0xd);
+        for (ph = 0; ph < n; ph++) {
+          d2_DrawShape(w->x, w->y + 8 + ph * 8, surf, pic, 0xb);
+          d2_DrawShape(w->w - 8 + w->x, w->y + 8 + ph * 8, surf, pic, 0xd);
         }
         if (w->flags & 0x8000) {
           d2_DrawShape(w->x - 2, w->y - 2, surf, pic, 0x10);
           d2_DrawShape(w->w - 6 + w->x, w->y - 2, surf, pic, 0x10);
           d2_DrawShape(w->x - 2, w->h - 6 + w->y, surf, pic, 0x10);
           d2_DrawShape(w->w - 6 + w->x, w->h - 6 + w->y, surf, pic, 0x10);
+        }
+      } else {
+        pw = d2_Pics[p].w;
+        ph = d2_Pics[p].h;
+        d2_DrawShape(w->x, w->y, surf, pic, 0);
+        d2_DrawShape(w->x - pw + w->w, w->y, surf, pic, 1);
+        d2_DrawShape(w->x, w->y - ph + w->h, surf, pic, 2);
+        d2_DrawShape(w->x - pw + w->w, w->y - ph + w->h, surf, pic, 3);
+        sw = d2_Pics[w->frame + 4].w;
+        sh = d2_Pics[w->frame + 4].h;
+        n = (w->w - pw * 2) / sw;
+        for (saved = 0; saved < n; saved++) {
+          d2_DrawShape(w->x + sw * saved + pw, w->y + 10, surf, pic, saved % 4 + 4);
+          d2_DrawShape(w->x + sw * saved + pw, w->y - sh + w->h - 11, surf, pic, saved % 4 + 4);
+        }
+        sw = d2_Pics[w->frame + 10].w;
+        sh = d2_Pics[w->frame + 10].h;
+        n = (w->h - ph * 2) / sh;
+        for (saved = 0; saved < n; saved++) {
+          if (saved == 0) {
+            d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
+          } else if (saved == n - 1) {
+            d2_DrawShape(w->x + 10, w->y + sh * saved + ph, surf, pic, 9);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * saved + ph, surf, pic, 9);
+          } else {
+            d2_DrawShape(w->x + 10, w->y + sh * saved + ph, surf, pic, saved % 4 + 10);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * saved + ph, surf, pic, (saved - 1) % 4 + 10);
+          }
         }
       }
     }
