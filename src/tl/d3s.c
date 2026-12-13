@@ -957,23 +957,26 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
 /* tl:0x44d3d0, the terrain patch under rect (map points, every step-th: the coarsest level of detail of its
    tiles) as vertices of the terrain's height and an index list; the triangles of a cell split along the diagonal
    the terrain's division map (divide) gives. Returns the triangles. Read from the image (round 16): v, idx and
-   ntris are cleared after nx / nz (tl:0x44d404; idx then takes rect's argument slot, tl:0x44d40a); the vertex
-   fields in struct order (tl:0x44d519..0x44d549); a and b are WORDs (the image multiplies them out per row,
-   tl:0x44d5ef, no strength-reduced row IVs, k counted up, and tests the diagonal bit with `test byte, 0x80`,
-   tl:0x44d5f5); idx[0..5] in order; `idx += 6; ntris += 2;` in both arms (ntris added in memory per cell,
-   tl:0x44d677; once after the arms VC6 folds it into 2 * nx per row). Open (draft): the frame (0x30 bytes of
-   locals in the image, ours 0x24; masked hunks 38 -> 16, raw differing 517 -> 574 by the shifted slots), the
-   image's a / b after the row's nx > 0 guard (tl:0x44d5e7: computed in the cell loop and hoisted; that form
-   here CSEs i + a + 1 from i + a and loses the byte test) and the vertex loop's height load order. */
+   ntris are cleared after nx / nz (tl:0x44d404; idx then takes rect's argument slot, tl:0x44d40a); v is cleared
+   again after the vertex buffer's Unlock (tl:0x44d59e, as in d3s_MeshFromMap); the height is converted before
+   v->x is stored (fild, then `fld st(2)` for xc, tl:0x44d511: a float temporary, ours h); the vertex fields in
+   struct order; the corner indices written out as k * (nx + 1) + i and (k + 1) * (nx + 1) + i (the image
+   multiplies them per row after the row's nx > 0 guard, tl:0x44d5dd..0x44d5f2, and tests the diagonal with
+   `test byte, 0x80`, tl:0x44d5f5); idx[0..5] in order; `idx += 6; ntris += 2;` in both arms (ntris added in
+   memory per cell, tl:0x44d677). The frame is 0x30 bytes of locals: v, ntris, nx, nz, then dx / hs / dz at
+   [esp+0x20..0x28] (tl:0x44d48d, 0x44d489, 0x44d496) with [esp+0x2c] unreferenced, and x / y at [esp+0x30] /
+   [esp+0x34] (tl:0x44d4bd, 0x44d4ca) with [esp+0x38..0x3c] unreferenced: two arrays of four floats, the same
+   cell / origin triples d3s_MeshFromMap takes as pointers. cell[4] / org[4] are ours (their names and the
+   fourth element); as plain floats the frame was 0x24. Open (draft): the head schedules &v's push after the
+   clears in the image (tl:0x44d41c), ours before them. */
 
 int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
                           int *rect, float *uv, unsigned long color) {
   D3SVERTEX *v;
   WORD *idx;
   unsigned char *row;
-  float fs, dx, dz, hs, x, y0, z, u, w;
+  float fs, cell[4], org[4], z, u, w, h;
   int nx, nz, i, k, xi, zi, ntris;
-  WORD a, b;
 
   nx = (rect[1] - rect[0]) / step;
   nz = (rect[3] - rect[2]) / step;
@@ -984,54 +987,54 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
   ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
   if (v && idx) {
     fs = (float)step;
-    dx = fs * g->scale;
-    hs = g->hscale;
-    dz = fs * g->negScale;
+    cell[0] = fs * g->scale;
+    cell[1] = g->hscale;
+    cell[2] = fs * g->negScale;
     uv[1] *= fs;
     uv[3] *= fs;
-    x = rect[0] * dx + g->orgx;
-    y0 = g->orgy + 0.5f;
-    z = rect[2] * dz + g->orgz;
+    org[0] = rect[0] * cell[0] + g->orgx;
+    org[1] = g->orgy + 0.5f;
+    z = rect[2] * cell[2] + g->orgz;
     w = uv[2];
     for (zi = rect[2]; zi <= rect[3]; zi += step) {
-      float xc = x;
+      float xc = org[0];
       u = uv[0];
       for (xi = rect[0]; xi <= rect[1]; xi += step) {
+        h = g->height[g->size * zi + xi];
         v->x = xc;
-        v->y = g->height[g->size * zi + xi] * hs + y0;
+        v->y = h * cell[1] + org[1];
         v->z = z;
         v->color = color;
         v->u = u;
         v->v = w;
-        xc += dx;
+        xc += cell[0];
         u += uv[1];
         v++;
       }
-      z += dz;
+      z += cell[2];
       w += uv[3];
     }
     vb->lpVtbl->Unlock(vb);
+    v = 0;
     row = g->divide[step >> 1] + rect[2] / step * g->size / step + rect[0] / step;
     for (k = 0; k < nz; k++) {
-      a = k * (nx + 1);
-      b = (k + 1) * (nx + 1);
       for (i = 0; i < nx; i++) {
         if (row[i] & 0x80) {
-          idx[0] = i + a;
-          idx[1] = i + a + 1;
-          idx[2] = i + b;
-          idx[3] = i + b;
-          idx[4] = i + a + 1;
-          idx[5] = i + b + 1;
+          idx[0] = k * (nx + 1) + i;
+          idx[1] = k * (nx + 1) + i + 1;
+          idx[2] = (k + 1) * (nx + 1) + i;
+          idx[3] = (k + 1) * (nx + 1) + i;
+          idx[4] = k * (nx + 1) + i + 1;
+          idx[5] = (k + 1) * (nx + 1) + i + 1;
           idx += 6;
           ntris += 2;
         } else {
-          idx[0] = i + b;
-          idx[1] = i + a;
-          idx[2] = i + b + 1;
-          idx[3] = i + b + 1;
-          idx[4] = i + a;
-          idx[5] = i + a + 1;
+          idx[0] = (k + 1) * (nx + 1) + i;
+          idx[1] = k * (nx + 1) + i;
+          idx[2] = (k + 1) * (nx + 1) + i + 1;
+          idx[3] = (k + 1) * (nx + 1) + i + 1;
+          idx[4] = k * (nx + 1) + i;
+          idx[5] = k * (nx + 1) + i + 1;
           idx += 6;
           ntris += 2;
         }
@@ -1048,33 +1051,43 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
   return ntris;
 }
 /* tl:0x44d700, the patch of a height map (the shadow map's, d3sm) under rect as vertices and an index list,
-   leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles. Open
-   (draft, 166 bytes; 436 before a move-one-statement round put v->y first and idx[1] first): the triangles' tests
-   are the image's, the frame is not: the image has 0x20 bytes of locals to our 0x18 and keeps idx in rect's
-   argument slot (tl:0x44d71c) and the limit in cell's. */
+   leaving out the triangles whose corners differ by more than 25 world units in height. Returns the triangles.
+   Read from the image (round 16): v, idx and ntris are cleared after nx / nz (tl:0x44d70b, idx then takes rect's
+   argument slot, tl:0x44d71c); the height is converted before v->x is stored (fild, then `fld st(2)` for xc,
+   tl:0x44d813: a float temporary on the FPU stack, ours h); idx[0] before idx[1] (tl:0x44d959). The frame is
+   0x20 bytes of locals: v, ntris, nx, nz, the start x (tl:0x44d7a5, [esp+0x20]) and y (tl:0x44d7c7, [esp+0x24]),
+   then two slots nothing references ([esp+0x28], [esp+0x2c]). org[4] is ours: the minimal local that gives x and y
+   that layout (as plain floats x takes origin's dead argument slot and the frame is 0x14; a dead `x = 0` at the
+   top, block-scoped x / y0, float[2] / float[3] / D3DVECTOR did not move it). Open (draft): the image loads rect[0]
+   / rect[2] into edx / ecx and clears before subtracting (tl:0x44d70b..0x44d726), and keeps nx + 1 in edx
+   with `inc` in the first triangle (tl:0x44d94a, ours `lea`, 2 bytes longer). */
 
 int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
                     unsigned char *map, float *origin, float *cell, float *uv, unsigned long color) {
-  D3SVERTEX *v = 0;
-  WORD *idx = 0;
-  float x, y0, z, u, w;
-  int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris = 0;
+  D3SVERTEX *v;
+  WORD *idx;
+  float org[4], z, u, w, h;
+  int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris;
 
   nx = rect[1] - rect[0];
   nz = rect[3] - rect[2];
+  v = 0;
+  idx = 0;
+  ntris = 0;
   vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
   ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
   if (v && idx) {
-    x = rect[0] * cell[0] + origin[0];
-    y0 = (d3d_ZEnabled ? 2.5f : 1.5f) + origin[1];
+    org[0] = rect[0] * cell[0] + origin[0];
+    org[1] = (d3d_ZEnabled ? 2.5f : 1.5f) + origin[1];
     z = rect[2] * cell[2] + origin[2];
     w = uv[2];
     for (zi = rect[2]; zi <= rect[3]; zi++) {
-      float xc = x;
+      float xc = org[0];
       u = uv[0];
       for (i = rect[0]; i <= rect[1]; i++) {
-        v->y = map[zi * stride + i] * cell[1] + y0;
+        h = map[zi * stride + i];
         v->x = xc;
+        v->y = h * cell[1] + org[1];
         v->z = z;
         v->color = color;
         v->u = u;
@@ -1095,8 +1108,8 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
         hb = map[(rect[2] + k) * stride + rect[0] + i + 1];
         hc = map[(rect[2] + k + 1) * stride + rect[0] + i];
         if (abs(ha - hb) <= lim && abs(ha - hc) <= lim && abs(hb - hc) <= lim) {
-          idx[1] = k * (nx + 1) + i + 1;
           idx[0] = k * (nx + 1) + i;
+          idx[1] = k * (nx + 1) + i + 1;
           idx[2] = (k + 1) * (nx + 1) + i;
           idx += 3;
           ntris++;
