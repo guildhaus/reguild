@@ -160,7 +160,9 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   char line[0x100];
   char msg[0x400];
   int y;
+#ifndef DCP_TARGET_tl
   int py;
+#endif
   int j;
   int hire;
   int back;
@@ -205,9 +207,15 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   w.group = d2_CreateRadioGroup(0);
   for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++) {
     y = i * 0x64 + 0x31;
+#ifdef DCP_TARGET_tl /* the TL computes both picture ys from y (lea ecx, [esi - 0x19] / lea edx, [esi - 0x17],
+                        tl:0x56a6c8 / 0x56a6f2); the exe keeps py in ebx */
+    *pp = d2_WinOpenPic(5, y - 0x19, 0x6c7, w.win2);
+    *pp = d2_WinOpenPic(7, y - 0x17, rec->heads[i % 2] + 0x639, w.win2);
+#else
     py = y - 0x19;
     *pp = d2_WinOpenPic(5, py, 0x6c7, w.win2);
     *pp = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
+#endif
     d2_Objs_ptr[*pp].interactive = 1;
     d2_RadioAdd(w.group, *pp);
     step = *sp;
