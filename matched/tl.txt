@@ -1244,6 +1244,7 @@
 0x00466450 d2_SetPointerItem
 0x004664c0 d2_ClearPointerItems
 0x004664e0 d2_CountPointerItems
+0x00466500 d2_DrawPointer
 0x00466710 d2_DrawMousePointer
 0x00466790 d2_SetPointerSprite
 0x00466810 d2_UpdateHoverScroll

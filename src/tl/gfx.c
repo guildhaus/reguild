@@ -125,11 +125,11 @@ void d2_DrawPointer(D2SURF *surf, int x, int y, int a, int b) {
     c3 = d2_ClipBottom;
     d2_SetClipRect(0, 0, surf->w, surf->h);
     if (d2_PointerSprite == -1) {
-      /* draft: tl:0x46655d reads d2_PointerLook as a dword and masks it (and eax, 0xffff), as if this unit saw it
-         as an int; ours loads the short (xor / mov ax); & 0xffff compiles the same. (unsigned)d2_PointerLook &
-         0xffff gets the and but loads the word (mov ax); casts through int, long, unsigned short, % 0x10000 and
-         shifts do not load the dword. The setter in this unit (tl:0x4667f8) stores a word. */
-      d2_DrawShape(x, y, surf, d2_PointerPic, (unsigned short)d2_PointerLook);
+      /* tl:0x46655d reads d2_PointerLook as a dword and masks it (mov eax, [d2_PointerLook]; and eax, 0xffff),
+         though the setter in this unit (tl:0x4667f8) stores a word: the look read through an int pointer. Every
+         spelling on the short itself (casts through int, long, unsigned, unsigned short, & 0xffff, % 0x10000,
+         shifts, *(unsigned short *)&) loads the word (xor / mov ax); this one is byte (round 17). */
+      d2_DrawShape(x, y, surf, d2_PointerPic, *(int *)&d2_PointerLook & 0xffff);
     } else {
       d2_Anims[d2_PointerSprite].x = (short)x;
       d2_Anims[d2_PointerSprite].y = (short)y;

@@ -7863,6 +7863,11 @@ the stack at every instruction.
 
 ### 16-bit values, 0xffff and -1
 
+- **A short global read as `mov eax, dword [g]; and eax, 0xffff`** (the store elsewhere in the unit a `mov word`):
+  `*(int *)&g & 0xffff`. Every spelling on the short itself (casts through int / unsigned / unsigned short,
+  `& 0xffff`, `% 0x10000`, `*(unsigned short *)&g`) loads the word with `xor eax, eax; mov ax, [g]` (TL
+  d2_DrawPointer, tl:0x46655d, round 17).
+
 - **`and eax,0xffff; cmp eax,0xffff` vs `cmp ax,0xffff`**: on an `unsigned short *`, `if (*w != -1)` gives the
   first, `if (*w != 0xffff)` the second with the zero extension deferred to the argument push (0x50f62b /
   0x50f6cd).
