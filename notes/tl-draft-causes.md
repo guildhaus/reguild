@@ -211,7 +211,7 @@ status tl: 8432 / 61.
 | d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
 | ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 (declaration set: byte at count 41; padding reverted, round 18) | 14 | 10 | 5 | 2 / 0 / 5 |
 | d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 31 | 112 | 24 | 1 | 1 / 1 / 21 |
-| d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 28 | 3 | 4 | 5 | 4 / 0 / 0 |
+| d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 0 (byte, round 18) | 3 | 4 | 5 | 4 / 0 / 0 |
 | d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
 | d3sm_Build | d3_sm | b 56 | 2184 | 1136 | 1136 | +0 | 24 | 49 | 3 | 0 | 0 / 0 / 3 |
 | d2_MakeSurface | surface | b 24 | 754 | 565 | 576 | +0 | 23 | 32 | 12 | 0 | 0 / 1 / 3 |

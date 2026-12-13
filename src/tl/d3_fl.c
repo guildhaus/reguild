@@ -300,8 +300,8 @@ char d3fl_SameType(D3FLMAP *map, int x, int y, int n) {
 }
 /* tl:0x434e90, the divide maps: per map quad, which diagonal splits it (bit 7) and whether all its
    corners have the same tile type (bit 6); then the height range of each tile.
-   Draft (tl, 28 bytes): the level loop's divide store after d3fl_SameType (tl:0x43505a) takes its registers in
-   the other order. The d3 polish pass swept the exe's dead probe blocks below: the first block's product lines
+   The level loop's divide store after d3fl_SameType (tl:0x43505a) takes the image's registers once the level-0
+   pass counts its columns with j (round 18; with x: the other order, 28 bytes). The d3 polish pass had swept the exe's dead probe blocks below: the first block's product lines
    70..94 and the second block's 0..40 (only the present 82 + 1 keep the layout; nothing reaches the image's
    order); 0..63 dummy externs: no change */
 
@@ -447,13 +447,15 @@ void d3fl_MakeDivide(D3FLMAP *map) {
       }
   }
   n = size;
+  /* the level-0 pass counts its columns with j, not x (round 18, climb.py: ours; with x 28 bytes of the level
+     loop's registers differ) */
   for (y = 0; y < n; y++) {
-    for (x = 0; x < n; x++) {
-      map->divide[0][y * n + x] =
-          ((abs(map->height[y * n + x] - map->height[((y + 1) & mask) * n + ((x + 1) & mask)]) <=
-            abs(map->height[y * n + ((x + 1) & mask)] - map->height[((y + 1) & mask) * n + x]))
+    for (j = 0; j < n; j++) {
+      map->divide[0][y * n + j] =
+          ((abs(map->height[y * n + j] - map->height[((y + 1) & mask) * n + ((j + 1) & mask)]) <=
+            abs(map->height[y * n + ((j + 1) & mask)] - map->height[((y + 1) & mask) * n + j]))
                << 1 |
-           d3fl_SameType(map, x, y, 1))
+           d3fl_SameType(map, j, y, 1))
           << 6;
     }
   }
