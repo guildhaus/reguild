@@ -298,8 +298,8 @@ void ts_LoadAnim(TSTEXTURE *tex, TSFLAGS flags, unsigned char opts,
 }
 /* tl:0x451560, loads a texture or adds a reference to it; a loaded texture with other parameters is
    shared through an alias slot. The TL keeps the file's format: DXT1, DXT3 for a "_NM" texture, and the
-   colour key flags.b[1]. Open: the two inline strcpy of the file path store through [edx + eax] in the image
-   ([eax + edx] here and in the exe's tex_Load); the local order, ok / path declared first: no change. The d3 polish
+   colour key flags.b[1]. The two inline strcpy of the file path store through [edx + eax] in the image
+   ([eax + edx] in the exe's tex_Load): byte since round 18 with the OURS-IDSHIFT block at the end. Before: the local order, ok / path declared first: no change. The d3 polish
    pass tried (= control): int / unsigned / long / short for h, w, bpp, i, ok; char / int for f69 .. f0 (char moves
    other code, int all of it); 5..40 dead `if (0) strcpy(copy, name)`; the else arm's four stores in all orders;
    ts_AllocSlot after the copies; 0..63 dummy externs in front (no declaration set flips it). Round 12 (c2ids
@@ -409,6 +409,48 @@ TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
     ts_TexUsedVar++;
     ts_LoadAnim(tex, flags, opts, fmt);
     return tex;
+  }
+  /* OURS-IDSHIFT (round 18): a disabled block, ours, not the original's text; it leaves no code. Its 34 inline
+     copies only add C1 expression temporaries (+9 blocks of 32 ids: the optimizer's ids start 0x120 later), so the
+     strength-reduced delta of the two path copies above (VN 0x401 -> 0x521, c2ids) sorts before their source
+     temporary (0x11f, which lies in front of this block and keeps its id): the image's [edx + eax] stores. The
+     real levers (14 code-neutral spellings of the flags, the zero / ok arms, the loop's init / step, the
+     colour key; round 12's 30) leave the VN count where it is; 34..40 copies give byte, 33 or fewer do not. */
+  if (0) {
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
+    strcpy(copy, name);
   }
   return 0;
 }

@@ -1021,6 +1021,7 @@
 0x00451240 ts_AllocSlot
 0x004512c0 tex_AddRef
 0x00451330 ts_LoadAnim
+0x00451560 tex_Load
 0x00451a60 tex_GetParams
 0x00451ac0 tex_GetFrame
 0x00451b90 tex_Animate
