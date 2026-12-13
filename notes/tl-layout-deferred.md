@@ -6,6 +6,68 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 27 (2026-12-13, at 4a2349ff): the exe's functions missing from the TL's units, as removed COMDATs
+
+Hypothesis tested: the TL was built from the exe's code base, so functions of the exe's units that the TL image lacks
+were in the TL's units and /OPT:REF removed them. Their COMDATs would belong in row 5's array. Result: nothing applied.
+The inventory gives no signal in the model (chance level), and the few candidates with evidence for them cannot be
+written in the TL's form without inventing bodies and globals. Raw image unchanged (1933682 bytes differ).
+
+Inventory (scratch: icfsim's `build_array` of both links, `tools/icf/tl_link.py` and `tl_link.py exe`; per unit the
+exe object's COMDATs whose name the TL object lacks). 127 found. 6 of them are moves, not losses: he_RunDueNow to
+he_person, he_AllocDueIsStart to he_grave, he_FreeEventNow to he_b, lobby_ChooseProfession and ai_CreateCityPoint to
+main, ai_UseGoodNoEffect to usegood. That leaves 121 candidates in 15 units: d3_d3d 11, d3_engine 13, d3_fl 19,
+d3_light 10, d3_mat 4, d3_mir 6, d3s 7, ts_texture 12, d2 3 (d2_AddDirty, d2_DrawPic, d2_DissolveStep), surface 8,
+shp 22, d3_interface 3, d3_tools 1 (d3t_FadeInAlpha), d3_io_t 1 (d3io_ScreenMode), main 1 (main_OpenProfessionForm,
+whose TL counterpart is main.c's lobby_ChooseProfession). The shared units compiled for the TL already hold every exe
+function (surf.obj's 12, sfx's wrappers and the rest are in the array, discarded). Evidence per candidate:
+- Against, literals (15). The exe body reads a `__real@` / `??_C@` literal whose first surviving TL reader is a later
+  object, so the literal would move into this unit (notes/vc6-data.md, literal order). The 15: d3t_FadeInAlpha,
+  d3_ProjectMesh, d3_DrawSortedD3D, d3fl_MakeJitter / TileLod / UpdateTiles / Draw, map_UnderWater, d3if_DrawSprite,
+  d3io_ScreenMode, d3_LightApply / LightAddObject / SetVertexColors / RelightObject / RelightObjectFrame.
+- Against, link (24). The body names symbols only objects the TL lacks define: dd_vesa's DirectDraw layer (dd_Page,
+  dd_DD, dd_StridePixelsVal, dd_LockSurfaceFlags ..), shp_asm's d2_ShpDataOfs / d2_ShpDarken16, the exe's Direct3D 7
+  device. The 24: d3_d3d's 8 D3D7 functions, d3_DrawSortedSW, d3_EvictTextures, d3fl_Render / InitCache / Prerender,
+  d3s_FillRows / ShadowPoly, ts_FreeCache / CacheStore / CacheRelease, d2_AddDirty, d2_DissolveStep,
+  d2_Convert16ToRgb, d2_FillRect, d2_ShpBlit16ClipY / ClipXY.
+- For, data the TL image holds that no surviving TL code reads (scratch unread.py: TL-defined, non-common data with no
+  relocation from a kept section):
+  - d2_AddDirty: d2_DirtyCount is never accessed, d2_rRectDirty is only cleared (memset), d2_Dirty is only
+    allocated and freed. But the body needs the exe's dd_Page, which no TL object defines (src/tl/d2.c's note).
+  - d3_DrawSorted / DrawSortedD3D / DrawSortedSW: d3_ClipExtraTris (tl:0x661348). Their closure needs the D3D7
+    draw (literal-against) or dd_vesa's locks.
+  - d3d_CreateDevice: d3d_MinMipSize (tl:0x624eec). It is D3D7 and dd_vesa code.
+  - shp's grabbers d2_GrabShape24Runs / 24NoRuns / 8Runs: the marker colours (tl:0x6280f4 / 0x6280f8).
+  - shp's blitters d2_ShpBlit16Rows / ClipY / ClipXY: d2_ShpW / d2_ShpH (tl:0x71b910).
+  - d2_DrawShapeHalfDark / d2_FillRect / ClipY / ClipXY: d2_SurfPitch (tl:0x628104).
+  The shp functions work on the exe's D2SHP / D2BANK, which the TL keeps only as file records (D2FILESHP /
+  D2FILEBANK), and on the exe's D2SURF, where the TL has a 0x5c-byte Direct3D 8 one. A TL form of them would be ours
+  throughout, its key unknown.
+- Neither (80, the 56 whose link closure the TL already satisfies among them): e.g. d3_mat's MatMul43 / Transpose /
+  Inverse / Identity (the TL's callers call D3DX; include/d3_vec.h's macros are ours, so their existence is open),
+  d3_mir's 6, surface's 7 software helpers, d3_engine's d3_TransformSurf / TransformMeshes / DeflateObject.
+
+Model (scratch model.py / ev.c: icfsim's TL array with each candidate inserted as a discarded COMDAT right after the
+nearest preceding exe neighbour the TL object holds, with the exe's key). Metric: groups whose survivor is
+tl_survivors.json's, with groups the image does not constrain counted right. At HEAD: 38 of 66 (game 3 of 7, library
+35 of 59; the same array as round 26's 48, which counted with icfs's own scoring).
+- All 121: 35. The 80 not ruled out: 40. Each unit alone: 32..43.
+- All 32768 subsets of the 15 units: median 37..38, best 51 (3 subsets).
+- 30000 trials of 60 random game-keyed COMDATs at random game positions: the same distribution (median 37..38,
+  best 53). The inventory is at chance.
+- Sensitivity: one inserted COMDAT with a key nothing ties with (60000, 0) gives 30..41 depending on its place (41 at
+  the front, 30 at the game's end), changing up to 8 groups, library ones included. So every survivor depends on the
+  count and places of all removed COMDATs, not only on keys that tie. The library groups follow from the game part's
+  composition, but not decomposably: no partial inventory can show a signal. Only the complete composition (every
+  removed function of every TL unit, at its place, with its TL-compiled key) could be checked against the 66 groups.
+  The exe's composition fits (7/7) because almost all of it is known.
+Not applied: no candidate has both evidence for it and a TL form that compiles and links without invented code. A
+selection among the 80 by the model would fit invented keys, as rounds 10 and 26 refused. The game survivors stay as
+listed in round 26 (row 3).
+
+d2_Quads (row 7): no unit of the inventory defines it. Of the objects before udp, bio / bio_rw / bmp include no d2 /
+shp header. surf.c (code-less in the TL, place free) includes only windows.h, ddraw.h, d3.h and surf.h. Still open.
+
 ## Round 26 (2026-12-13, at ebc66a43): every difference of the raw image, its cause, what it waits for
 
 Measured with our TL against the original (scratch rawcmp / shift scripts: each addrs/tl.txt name's address in our
