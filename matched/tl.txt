@@ -748,6 +748,7 @@
 0x00433ae0 d3_Render
 0x00433f30 d3_Animate
 0x004340e0 d3_Frame
+0x00434120 d3_ResetDevice
 0x004342a0 d3e_DefaultResolve
 0x004342b0 d3e_EventId
 0x00434300 d3e_EventName

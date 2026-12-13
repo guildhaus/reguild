@@ -1866,15 +1866,16 @@ void d3sky_CreateBuffers(D3SKY *s); /* tl:0x44f1d0, d3_sky.c */
    relighting each scene's terrain; returns 0 when the device is still not usable. The name is ours
    The restore runs under `if (d8_TestCooperativeLevel() == 0)` with the `return 0` after it: the image's failure
    exit is the last block (tl:0x4341f1 jne to tl:0x43428d), which gives the image's size.
-   Draft: the image keeps 0 in ebx (cmp eax, ebx for the pointer tests, mov [esi + 0x268], ebx, push ebx for
-   d3d_SetConfig, mov al, bl for the 0 returned), ours tests with test eax, eax. c2trace gives const#0 ebx (13
-   refs, savings 1), but the register never materialises in ours (tried: a local 0 for the store, a char result
-   variable, `ok = 0; if (..) { ..; ok = 1; } return ok;`) */
+   The result is a char local set to 0 at the top and to 1 at the end of the restore (round 21): its 0 web is the
+   image's ebx from the entry (tl:0x434123 xor ebx, ebx before the first call), which the pointer tests (cmp eax,
+   ebx), the animMesh store, d3d_SetConfig's push and the failure return (mov al, bl, tl:0x43428e) share; with
+   `return 0` / `return 1` the 0 is a plain constant and every test is test eax, eax. */
 
 char d3_ResetDevice(void) {
   D3BGF *m;
   int cur;
   int i;
+  char ret = 0;
 
   par_FreeBuffers();
   for (m = d3engine_ListStockStart.next; m != &d3_LstEndStock; m = m->next) {
@@ -1925,9 +1926,9 @@ char d3_ResetDevice(void) {
     }
     d3if_SelectScene(cur, 1);
     d3_LightInvalidate(1);
-    return 1;
+    ret = 1;
   }
-  return 0;
+  return ret;
 }
 /* unlinked, removed by /OPT:REF: the first user of 40.0f in the TL's d3_engine (tl:0x615b98, the unit's last
    literal, after d3_ClipBox's 1e10f; its first surviving users are game units, tl:0x48215f). What it did is not
