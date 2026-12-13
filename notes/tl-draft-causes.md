@@ -280,7 +280,6 @@ Diagnoses of the drafts that stay (first real divergence -> cause class):
 | d3anim_GetMesh | 70 | the 0 exits join the anim return's pops with eax = mesh's 0 web; the anim mesh loaded to eax and copied to esi (mesh split) | return-web shape: v1 (`return s->mesh->dxMesh` after the if) gives the stock tail but its own xor-eax epilogue (152, +16); a goto / shared return gives 84 |
 | init_SetDetailLevel | 154 | block layout: the image places the set-2 arm right after the size / map test (tl:0x50188b) and the `ai_GfxFloorLod == 2` test jumps back to it | block order; the earlier rounds' list of forms (ternary, switch, set-2 first, duplicated arms, goto, int / unsigned set) all compile to the same graph |
 | ai_CreditListWindow | 151 | ebp / ebx and edi swapped from the prologue (the window pointer in ebp, the 1 in edi) | register allocation from the first web (ids or the declaration set) |
-| d2_DrawShp | 283 | frame slot [esp + 0x1c] vs [esp + 0x20] at +0x5c, the image 0x12 bytes shorter | frame layout + a shorter body (earlier rounds) |
 | cm_RunCouncilSession | 5597 | tl:0x4c75ec mov edi, 1 (the holders loop's constant register) | declaration set (list; `--declset` 4) |
 
 The larger drafts not listed (d3anim_WriteVerts, d3fl_PrepareWater, d3fl_BuildLayers, d2_DrawSlider, d2_LoadBank,
@@ -290,16 +289,56 @@ d3s_ShadowTriangle, ai_TutorialInitChapter3, d3anim_CreateMorphAnim, ai_CalcMeis
 diagnoses: climb's best rows there are meaning changes, the rest are on the declaration-set list. dcp status tl:
 8449 / 44 (exe 7377 / 7377 image=equal, server image=equal).
 
+Round 22 (2026-12-13, the large drafts walked block by block against the image, the small ones by targeted `dcp
+try` batches). One byte, two closer (dcp's `differing` counts the shifted bytes; the non-jump changed lines of
+`dcp diff` measure the structure):
+
+- d2_DrawShp (283 -> 0): one final `return q` for the three cases, and the texture-tile arm counts with its own w
+  (tl:0x46af5e, 0x46ae1c / 0x46ae37); the image's 0x12 bytes less were the second epilogue.
+- d3fl_BuildLayers (non-jump lines 1015 -> 160): the image's frame says which values are separate variables
+  (the unique / blend counts n / nb, the vertex index per pass nv / nbv, the blend pass's bidx / bxlim / bylim,
+  the overdraw loop's own counter i in k's slot, tl:0x4353cc); stepping i before m wins the count tie for i.
+  Left: mask in memory with the back edge's reload (tl:0x43531f), m / bestmask and two row temporaries in other
+  slots, the vertex sums' operand order.
+- d2_LoadBank (non-jump lines 448 -> 241): the min / max loop reloads f->n after every d2_GetFileShape call
+  (tl:0x469de6). VC6 hoists the load for a same-unit callee it knows writes nothing, so the original's
+  d2_GetFileShape counts as writing through bank: a dead `if (0) bank->n = 0;` there (ours, @original, the
+  vc6-matching precedent of the callee summary) gives the reload, d2_GetFileShape stays byte. Natural spellings
+  (ternary, a local, byte pointer, if / else, array form) keep the hoist. Left: mixed in its slot [esp + 0x18]
+  (the image only ever stores 1 there, tl:0x469e20; dropping or moving `mixed = 0` is worse: 325 / 383), the 0
+  in edi and maxw in ebx, the frame 4 bytes larger.
+
+Tried without a move:
+
+- d2_QueueShape: the image divides wf / tw and hf / tw by the float slot (tl:0x46ac50); ours turns the two
+  divisions by one value into a reciprocal multiply. A float tw, a copy, a reciprocal local and `/=` all keep it.
+- ai_AlchemistCandidates: the image's y walk is based on y itself (esi, win2 in edi); ours on y - 0x17 (edi, win2
+  in esi). c2trace: win2 2377 against the walk's 2366; y forms, unfolded offsets, a py pointer, valueY and the i & 1
+  test do nothing; a win2 local makes 1600 bytes.
+- d3anim_WriteVerts: the image's strength-reduced base is nextFrame (+0x32c), ours weight (+0x368, 14 uses);
+  inlining f1 / f2 moves the base to data, not to nextFrame.
+- sv_TabButtonRow: c2trace wants wmax's piece in ecx; earlier rounds' forms stand.
+- d2_DrawSlider: in the greyed arrow block (tl:0x45bbe2..) the image loads the two heights in the other order
+  and swaps w->x ([esi + 0x10]) with a stack value between the sums; d2_CreateWindow: the index in [esp + 0x10] and flags in ebx (round 13's c2trace
+  diagnosis stands); not attempted further.
+- d3iot_LoadBGF (1): the inner loop as braces, `n == ..`, pointer arithmetic, used[n] set after, desc.npoly as
+  the bound: 1 or worse. d2_MakeSurface (23): dead `if (0) tw = 0;` defs anywhere are removed before the
+  priority tie and change nothing; th before tw neither.
+- d3fl_PrepareWater (grow +16): the image packs 13 slots differently (c2frame: vmin / vmax share with the h0 /
+  h1 temporaries); not attempted.
+
+dcp status tl: 8450 / 43 (exe and server image=equal).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
-| d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5392 | -32 | 2621 (round 20) | | | 243 |
+| d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5424 | +0 | 4667 (round 22: non-jump lines 1015 -> 160, a 2-byte shift) | | | 243 |
 | d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3818 | | | 72 |
 | d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
 | d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
 | d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
 | d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 0 (byte, round 20) | 95 | 127 | 48 | 1 / 7 / 64 |
-| d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2020 | | | 60 |
+| d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2042 (round 22: non-jump lines 448 -> 241) | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 0 (byte, round 18) | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
 | d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2064 | +16 | 1685 | 39 | 118 | 84 | 11 / 2 / 40 |
@@ -329,7 +368,7 @@ diagnoses: climb's best rows there are meaning changes, the rest are on the decl
 | d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 0 (byte, round 21) | 32 | 57 | 14 | 15 / 11 / 30 |
 | sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
-| d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 283 | | | 2 |
+| d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 0 (byte, round 22) | | | 2 |
 | d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 10 (round 21) | 37 | 33 | 9 | 3 / 0 / 21 |
 | d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 253 | 13 | 69 | 12 | 3 / 2 / 52 |
 | init_SetDetailLevel | f3init | b 20 | 275 | 230 | 240 | +0 | 154 | 12 | 2 | 2 | 1 / 1 / 0 |
