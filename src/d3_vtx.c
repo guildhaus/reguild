@@ -418,9 +418,11 @@ void d3_FrameNormals(D3OBJECT *obj, D3SURF *info, D3ANIMFRAME *f) {
    (D3BGF.box, d3iot_Finish). One final return (the two box loops in if / else): with a return in each arm VC6
    pushed esi in the prologue, the image pushes it after the nkeys guard (826 -> 36 bytes); writing through info
    and mat (no copies) is the same code.
-   Draft (36 bytes): the first loop's sums take their products in another order (the image y, z, x for e[0] and
-   x, z, y for e[1] / e[2]; ours y, x, z and x, y, z; the mesh box loop matches), and the mesh box loop's
-   `xor ecx, ecx` stands one instruction later in the image. */
+   Draft (15 bytes; 36 with XFORM in the first loop): the first loop's sums take their products in another order
+   (the image y, z, x for e[0] and x, z, y for e[1] / e[2]); with the corners written out and parenthesised e[0]
+   and e[2] match, e[1] comes out z, x, y under every term order and parenthesis of its row and of e[2]'s (2304
+   variants, round 9); the corner pointer's `lea ecx` and the mesh box loop's `xor ecx, ecx` stand one
+   instruction later in the image. */
 D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
 #define XFORM(d, s, m)                                                         \
   ((d)->x = ((s)->x) * (m)->_11 + ((s)->y) * (m)->_21 + ((s)->z) * (m)->_31 +  \
@@ -485,8 +487,13 @@ D3VERTEX *d3_GetBoxVerts(D3OBJECT *obj, D3SURF *info, D3MATRIX *mat) {
     c[7].x = mx.x;
     c[7].y = mx.y;
     c[7].z = mx.z;
-    for (i = 0; i < 8; i++)
-      XFORM(&info->box[i], &c[i], mat);
+    for (i = 0; i < 8; i++) {
+      /* the corners written out: the parentheses give the image's operand order of e[0] (y, z, x; matching
+         trick, not the original's spelling); e[1] stays one product off (see above) */
+      info->box[i].x = c[i].x * mat->_11 + (c[i].y) * mat->_21 + c[i].z * mat->_31 + mat->_41;
+      info->box[i].y = c[i].x * mat->_12 + c[i].y * mat->_22 + (c[i].z) * mat->_32 + mat->_42;
+      info->box[i].z = c[i].x * mat->_13 + c[i].y * mat->_23 + c[i].z * mat->_33 + mat->_43;
+    }
   } else {
     for (i = 0; i < 8; i++)
       XFORM(&info->box[i], &info->mesh->box[i], mat);

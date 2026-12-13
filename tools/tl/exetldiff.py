@@ -263,7 +263,7 @@ def main():
             continue
         print("%-34s %-12s (%-2s)%-5s exe %5d tl %5d (room %5d) ours %5d grow %+d differing %d%s" % (
             n, unit, c, "" if c == "a" else " %d" % len(hs), esize, tsize, te - ts, dsz, grow, ddiff, " layout-hunks %d" % lh if c == "b" else ""))
-        for tag, i1, i2, j1, j2 in (hs[:show] if c == "b" or "--all-hunks" in args else []):
+        for tag, i1, i2, j1, j2 in (hs[:show] if (c == "b" or "--all-hunks" in args) and (not ours or "--exe" in args) else []):
             print("    @exe+0x%x / tl+0x%x %s" % (eins[i1].address - es if i1 < len(eins) else esize,
                                                   tins[j1].address - ts if j1 < len(tins) else tsize, tag))
             for k in range(i1, i2):
