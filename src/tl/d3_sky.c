@@ -91,9 +91,11 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
 }
 /* tl:0x44e810, rebuilds the directions, visibility, fog and the index buffer from the camera. Open (draft): the
    image walks the index loop's visible / fog tests through one pointer into fog (ebx, the visible - fog distance
-   kept at esp+0x1c since the first loop) with s in edi; ours indexes s + 0x31 by x (s in ebx). The first loop's
-   local i is what gave the image's pointer walk there (308 differing bytes from 855); i in the index loop too
-   gives the registers but not the walk */
+   kept at esp+0x1c since the first loop) with s in edi. The first loop's local i is what gave the image's pointer
+   walk there (308 differing bytes from 855); the index loop's tests read the same i = y * 8 + x (round 21; the
+   indices pushed stay x + .. + y * 8): fog[i] then shares the first loop's walk and distance (tl:0x44ec35). i is
+   unsigned (climb.py): with an int i the fog walk and the distance sort the other way in [ebx + edx]
+   (tl:0x44ec3d). */
 
 void d3sky_Build(D3SKY *s) {
   D3MATRIX m;
@@ -101,7 +103,8 @@ void d3sky_Build(D3SKY *s) {
   D3VECTOR4 corner[4];
   D3VECTOR4 edge[2];
   unsigned short *indices;
-  int x, y, n, i;
+  int x, y, n;
+  unsigned int i;
 
   if (!s)
     return;
@@ -160,10 +163,11 @@ void d3sky_Build(D3SKY *s) {
   for (y = 0; y < D3SKY_ROWS - 1; y++) {
     for (x = 0; x < D3SKY_COLS - 1; x++) {
       /* the last fog test reads visible[.. + 9] (tl:0x44ec71 tests the byte loaded for the visibility test) */
-      if (s->visible[y * 8 + x] && s->visible[y * 8 + x + 1] &&
-          s->visible[y * 8 + x + 8] && s->visible[y * 8 + x + 9] &&
-          (s->fog[y * 8 + x] > 0 || s->fog[y * 8 + x + 1] > 0 ||
-           s->fog[y * 8 + x + 8] > 0 || s->visible[y * 8 + x + 9] > 0)) {
+      i = y * 8 + x;
+      if (s->visible[i] && s->visible[i + 1] &&
+          s->visible[i + 8] && s->visible[i + 9] &&
+          (s->fog[i] > 0 || s->fog[i + 1] > 0 ||
+           s->fog[i + 8] > 0 || s->visible[i + 9] > 0)) {
         indices[n++] = x + y * 8;
         indices[n++] = x + 1 + y * 8;
         indices[n++] = x + 8 + y * 8;
