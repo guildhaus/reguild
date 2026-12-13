@@ -1368,13 +1368,14 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    rc, gc and bc are the vertex macro's block locals: their slots (addresses passed to d3fl_FtoI2) are shared
    with the sun loop's locals (tl:0x437b27 size in [ebp-4], rc's slot in the vertex loops); function-scope
    address-taken locals keep slots of their own (the frame was 0x84, the image's 0x70).
-   Draft at the image's size: masked by registers and slots 9 hunks; ours' frame is 4 bytes larger (0x74; the
-   image keeps the D3_ZERO count and the sun loop's row offset in map's slot [ebp+8], tl:0x437b2a / 0x437c1b),
-   the vertex loops hold v in ebx and 0 in ebx between the clamps in the image. */
+   The normal n is a D3VECTOR (only x, y, z are written): with D3VECTOR4 the frame is 4 bytes larger than the
+   image's sub esp, 0x70.
+   Draft at the image's size and frame: masked by registers and slots 8 hunks, all in the two vertex loops: the
+   image holds v in ebx (add ebx, 0x18 / mov [ebp+8], ebx, tl:0x437f93) and reloads 0 into ebx after it. */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
-  D3VECTOR4 n;
+  D3VECTOR n;
   int size, mask, x, y, dx, dz;
   unsigned char *h, *lp;
   float kx, ky, kz, ky2, half, fx, fz, inv, d, f;
