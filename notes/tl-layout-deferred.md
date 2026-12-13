@@ -6,6 +6,25 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 32 (2026-12-14): d3sm_ShadowCB at its room
+
+d3sm_ShadowCB 2064 -> 2048 (= room; block local m = s->mesh in the k loops, bf7d6033; notes/tl-draft-causes.md,
+round 32). The other 7 rows of round 29's table stand:
+
+| draft | ours / room before | ours / room now | image raw | differing |
+|---|---|---|---|---|
+| d3fl_PrepareWater | 4560 / 4544 | 4560 / 4544 | 4535 | 3328 |
+| d3sm_ShadowCB | 2064 / 2048 | 2048 / 2048 | 2040 | 1685 -> 1704 |
+| d2_DrawSlider | 4688 / 4704 | 4688 / 4704 | 4699 | 2259 |
+| d2_DrawTextLine | 1536 / 1488 | 1536 / 1488 | 1483 | 1109 |
+| d2_CreateWindow | 944 / 960 | 944 / 960 | 950 | 842 |
+| d2_RedrawView | 1408 / 1440 | 1408 / 1440 | 1433 | 687 |
+| sv_TabButtonRow | 336 / 320 | 336 / 320 | 319 | 300 |
+| ai_ShowBldCarts | 656 / 640 | 656 / 640 | 640 | 616 |
+
+Game .text net at the game's end: +48 -> +32. Raw image 1953155 -> 1458249 bytes differ. /OPT:ICF 60 of 64
+(unchanged, nothing refitted).
+
 ## Round 31 (2026-12-14): the off-size table unchanged
 
 No draft changed size (notes/tl-draft-causes.md, round 31: the probe's exact windows for ai_ShowBldCarts and

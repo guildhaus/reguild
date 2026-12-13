@@ -440,6 +440,44 @@ another task): no source change, sizes unchanged (round 29's table stands), dcp 
 
 Raw image unchanged (1953155 bytes differ); /OPT:ICF 60 of 64 (icfsim unchanged, nothing refitted).
 
+Round 32 (2026-12-14, the four off-size drafts round 31 did not reach; register probe hkdiff / hksweep / C2SAVQ /
+C2CNTADD on the cached originals). One to its room, none byte:
+
+- d3sm_ShadowCB (2064 -> 2048 = room, differing 1685 -> 1704 (shift), probe 240 -> 53; bf7d6033): the k loops of the
+  triangle loop read the mesh through a block local `struct D3BGF *m = s->mesh;` of each arm (solid: the first k
+  loop, the TriEdge test and the clamp loop; plain: its k loop). The image loads s->mesh once in front of each k
+  loop (tl:0x44fed3 / tl:0x45012e `mov esi, [edx + 0x318]`) and indexes [esi + 0x280] behind it. Found with the
+  probe: `C2HACK=_s:-90` (s below c, 302 -> < 222) gave 240 -> 94; c2trace --prio showed s's priority came from its
+  references in the k loops (loop depth 2, +40..+64 per block); m takes them. With m, s lives in ebx and its slot
+  (frame 0x58 as the image), a / b / c in esi / ebp / ebx. m in the plain arm alone: 87, in the solid arm's first loop
+  only: 226 / size 2080; the whole solid arm needs m (60), both arms 53 and the size. Left: the transform loop's
+  operand order (pt.z first), the flags byte's scratch registers (cl / dl), the solid edge test's lea order.
+  Lesson for the other drafts: a candidate that is too high because of loop references, where the image loads the
+  field once in front of the loop, was a block local copy of the field (the opposite of round 29's "s->mesh
+  written out").
+- d2_RedrawView (no change): `C2SAVQ=23:-200` (mode#1 savings < 1, the caption mode in memory as the image) 123 ->
+  115; one more pressure unit at the ey lines or the DrawTextBox call (`C2CNTADD=*@85-85:0:1`, IL lines 85 / 86 /
+  88) cuts mode the same way (112), the rest is v#4 in edi (the image: ebp) with captionY's CSE in edi and yoff loaded
+  first (the head merge of the two ey arms). hksweep --ids 1-90 on top of the pressure: best 110, no priority gives
+  the rest. Source forms measured (hkdiff, all control 123 or worse): ey as a ternary (189), as `ey = yoff - viewY;
+  ey += ..` (168), captionY first (123), ey before ex (193), the call in both ey arms (206), mode after
+  d2_GetObjPicSize (155), ew at function level, the ex / ew sum orders (123), named vx / vy (133), oy = yoff - viewY
+  (192), cx / cy / txt / a block D2VIEW copy / mode and tw / th block locals (123), hh = o->h (144).
+- d2_DrawTextLine (no change): `C2SAVQ=178:+10` (k#338's pass-7 piece, savings 0 -> 10: the segment offset in edi as
+  the image) 220 -> 109; with the plain loop's text-address piece temp#33b#8 removed too (`111:-200`) 96. Ours keeps
+  &d2_TextSegs_tbl[j].text of the second (draw) loop as a CSE piece in edx and the glyph slot ([esp + 0x60]); the
+  image recomputes it from k's slot in both loops (`mov edx, [esp + 0x54]; lea eax, [edx + tbl]`), so the two arms'
+  heads differ in ours and VC6 cannot merge the strlen setup above the `hl` test. The head merge is a consequence of
+  the allocation, not a hoisted statement of the original. No source form tried beyond the probe.
+- d3fl_PrepareWater, d2_DrawSlider, ai_ShowBldCarts: read, not reworked. PrepareWater's strip loop (tl:0x43718b):
+  the map->n CSE flows around the x loop's back edge (reloaded after the r-> stores at the latch, used by the next
+  iteration's instrip test); the image keeps it in one slot ([ebp - 0x1c]), ours in two pieces ([ebp - 0x10] /
+  [ebp - 0x14]). DrawSlider's greyed arm: the image loads spr0->h into eax and copies it to ecx (tl:0x45bbfd), ours
+  in ecx in both arms (hoisted), and the `spr0->w + w->x + len` sums add w->x from memory where ours adds len.
+
+Raw image 1953155 -> 1458249 bytes differ (the shift behind tl:0x44fa90 cancels the earlier drafts' net again).
+/OPT:ICF 60 of 64 (tl_link.py + icfsim, nothing refitted). dcp status tl 8452 / 41 (exe, server image=equal).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -452,7 +490,7 @@ Raw image unchanged (1953155 bytes differ); /OPT:ICF 60 of 64 (icfsim unchanged,
 | d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2042 (round 22: non-jump lines 448 -> 241) | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 0 (byte, round 18) | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
-| d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2064 | +16 | 1685 | 39 | 118 | 84 | 11 / 2 / 40 |
+| d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2048 | +0 | 1704 (round 32: at its room) | 39 | 118 | 84 | 11 / 2 / 40 |
 | d2_OpenForm | d2 | b 90 | 2358 | 2307 | 2320 | +0 | 1648 | 84 | 50 | 21 | 3 / 10 / 23 |
 | d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
 | d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 0 (byte, round 18) | 63 | 46 | 38 | 5 / 0 / 10 |
