@@ -624,8 +624,14 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
 }
 
 /* 0x44d330, loads a BGF mesh (or finds it among the loaded ones).
-   tl:0x441920: the TL's sets the animated flag (D3BGF.tlflags 2) from the weld test or the file's flag01. Draft
-   (tl): the same size and calls; registers differ from +0x84 (the weld byte in the parameter slot, ebx / edi). */
+   tl:0x441920: the TL's sets the animated flag (D3BGF.tlflags 2) from the weld test or the file's flag01. The two
+   d3_FindBGF lookups each return through their own `if (m)` block as in the exe's (tl:0x4419a2 `jne` into the
+   second copy behind its `mov [ebp - 0xc], edi`: VC6 merged the equal tails). bv.x's products are written
+   s2 * t2 first (tl:0x441c7d `fld [ebp + 0xc]; fmul st, st(1)`; the exe's spelling gives the other order with
+   the TL's ids). Draft, 1 byte: the reorder loop's `cmp [ebx + edx + 0x28], ecx` (tl:0x442030, desc.polys + the
+   strength-reduced offset), ours [edx + ebx]: the offset's optimizer temporary (id 0x81d, hash 0x740) sorts
+   above desc.polys (id 0x1a, 0x340); the image's order needs it at 0x800..0x80c, 17..29 value numbers fewer
+   (c2ids). Not it: the exe's `t2 = (s1 * ..) + (c1 * ..)`, `* -1.0`, the flag as a bit field. */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -645,10 +651,13 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
     /* the TL's (tl:0x441970): a mesh whose points are not welded is animated (D3BGF.tlflags 2, d3iot_Finish) */
     weld = d3_BGFCanWeld(buf);
     m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
-    if (!m) {
-      d3_AddFLChunk(buf, weld);
-      m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
+    if (m) {
+      m->tlflags ^= ((!weld << 1) ^ m->tlflags) & 2;
+      d3iot_Finish(m, 0);
+      return m;
     }
+    d3_AddFLChunk(buf, weld);
+    m = d3_FindBGF(buf, name, texnames, ntexsets, ntex);
     if (m) {
       m->tlflags ^= ((!weld << 1) ^ m->tlflags) & 2;
       d3iot_Finish(m, 0);
@@ -702,7 +711,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
           t1 = (c1 * desc.pts[k * 6 + 1]) - (s1 * desc.pts[k * 6 + 2]);
           t2 = c1 * desc.pts[k * 6 + 2];
           t2 += s1 * desc.pts[k * 6 + 1];
-          bv.x = v.x * c2 + s2 * t2;
+          bv.x = s2 * t2 + v.x * c2;
           bv.z = (t2 * c2) - (v.x * s2);
           bv.x = bv.x * -1.0f;
           m->verts[k * 6] = c2 * bv.x + bv.z * s2;
