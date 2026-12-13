@@ -457,10 +457,12 @@ D3SURF *d3_SelectSurf(D3OBJECT *obj) {
    matrices, clips its box (d3_ClipObject) and keeps the box's corners and centre in the surf for the lights. A mesh
    already clipped this frame counts as culled. Returns the mesh's clip code (0x40 culled). The TL draws nothing
    here: d3_DrawObject draws the visible ones. The centre's zeros are stored from the register that holds 0
-   (tl:0x43177d, as int stores; float stores of 0 take an immediate). Open (draft): the image pushes ebp after the
-   surf test (tl:0x4316e0), ours at the entry (tried: m in the block, its assignment moved, declaration orders, the
-   surf test as a guard around the rest (349 / 373), a move-one-statement round (80 at best), the dummy-extern sweep
-   (not declaration-set sensitive)). */
+   (tl:0x43177d, as int stores; float stores of 0 take an immediate). The frame-stamp case is the first arm of an
+   if / else-if, not a return of its own: the function has the surf test's return and one final return, so ebp
+   (first used behind the surf test) is pushed there (tl:0x4316e0) and VC6 duplicates the short final return into
+   the stamp arm (tl:0x43173b). The y sum's member read is parenthesised (round 21, climb.py): the z sum's two loads
+   tie on their address temporaries' keys (both id & 3 == 3) and the image loads pts[8].z first (tl:0x4317cf);
+   the paren moves the strength-reduced pts[i].z address temporary 0x20f -> 0x216 (c2ids --keys), below pts[8].z. */
 
 char d3_DrawObjectCB(D3OBJECT *obj) {
   D3SURF *s;
@@ -482,9 +484,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
     obj->bits.dirty = 0;
     if (m->frameStamp == d3_FrameCount) {
       m->flags |= 0x40;
-      return m->flags;
-    }
-    if (dirty || obj->bits.reclip) {
+    } else if (dirty || obj->bits.reclip) {
       d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
       m->flags = d3_ClipObject(obj, s, &obj->material->cameraMatrix);
       *(int *)&s->pts[8].x = 0;
@@ -495,7 +495,7 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
         s->pts[i].y = s->box[i].y;
         s->pts[i].z = s->box[i].z;
         s->pts[8].x += s->pts[i].x;
-        s->pts[8].y += s->pts[i].y;
+        s->pts[8].y += (s->pts[i].y);
         s->pts[8].z += s->pts[i].z;
       }
       s->pts[8].x *= 0.125f;

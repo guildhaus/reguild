@@ -702,6 +702,7 @@
 0x00431350 d3_UpdateWorldMatrix
 0x004314c0 d3_ClipObject
 0x00431530 d3_SelectSurf
+0x004316a0 d3_DrawObjectCB
 0x00431830 d3_DrawObject
 0x00431a90 d3_SetFogRange
 0x00431b70 d3_SetFog
