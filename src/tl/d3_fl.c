@@ -1373,8 +1373,8 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    0x437c1b / 0x437da4). As function-scope locals (address-taken: d3fl_FtoI2, LockVertexBuffer), they keep slots
    of their own (the frame was 0x84; the image's is 0x70). The vertex loops step v++ before i++: the image holds v
    in ebx (add ebx, 0x18 / mov [ebp+8], ebx, tl:0x437f93).
-   Draft: 2 instructions. The height load map->height[idx] is `[ecx+eax]` (idx first) in the image
-   (tl:0x437df3 / 0x43800c) and `[eax+ecx]` in ours: that is the order of the operation's operands (optimizer ids). */
+   The height load map->height[idx] is `[ecx+eax]` (idx first) in the image (tl:0x437df3 / 0x43800c): it follows
+   the order of h = map->height and mask = size - 1 in the sun loop's setup (optimizer ids). */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
@@ -1405,10 +1405,11 @@ void d3fl_MakeLight(D3FLMAP *map) {
         map->ambient[1] = ctx.light->lightColor.y * (1.0f / 255.0f);
         map->ambient[2] = ctx.light->lightColor.z * (1.0f / 255.0f);
         d3_DirToWorld(ctx.light, &d3_ZAxis.v, &dir.v);
-        /* @original: the mask is a local set here, in front of the pointers: the reference of size
-           reloads it (ecx) first; h is read before lp (tl:0x437bd7 / 0x437bda) */
-        mask = size - 1;
+        /* @original: h is read first, then the mask is set, then lp (tl:0x437bd7 / 0x437bda): with h after the
+           mask the height loads of the vertex loops below took [eax + ecx] (round 18, climb.py: this order alone
+           gives the image's [ecx + eax] at tl:0x437df3 / 0x43800c, the operand order of map->height + idx) */
         h = map->height;
+        mask = size - 1;
         lp = map->light;
         kx = map->negScale * map->hscale * 2.0f;
         ky = map->negScale * map->scale * -4.0f;

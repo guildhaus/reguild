@@ -765,6 +765,7 @@
 0x00434d90 d3fl_Ramp
 0x00434e00 d3fl_SameType
 0x00437900 d3fl_LightCB
+0x00437af0 d3fl_MakeLight
 0x00438210 d3fl_InitTile
 0x00438260 d3fl_InitMap
 0x00438390 d3fl_LoadTexture
