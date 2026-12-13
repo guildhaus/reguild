@@ -3,7 +3,10 @@
 LINK 6.00.8447 (`/OPT:ICF`) puts every executable COMDAT with raw data into one array in load order (the
 command-line objects in section order, then the library members in LINK's first pass), sorts it by (raw size,
 relocation count) with VC6 LIBC's qsort (the patched toolchain's LINK) and folds each identical copy into the first
-of its sorted run. Which member survives is a function of the whole key sequence: adding, removing or resizing any
+of its sorted run; identical means equal bytes and relocations reaching the same external symbol or the same fold
+class (the folds are transitive: cd3dxcodec's deleting destructors fold once their destructors have), and a COMDAT
+with a relocation against a local symbol folds with nothing (round 28, notes/tl-layout-deferred.md: with these two
+rules icfsim's survivors equal our TL link's in all 64 groups). Which member survives is a function of the whole key sequence: adding, removing or resizing any
 function can move a survivor. notes/vc6-data.md ("Whole-exe: ICF survivors (s18)", s27-s29) has the model's history.
 
 | file | what |

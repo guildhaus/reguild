@@ -33,8 +33,10 @@ LINKDIR = os.path.join(ROOT, 'build', 'link', 'exe')
 BS = chr(92)
 
 
-def code_comdats(d):
-    """The ICF candidates of one COFF object, in section order: dict(size, nrel, raw, relocs, name, static)."""
+def code_comdats(d, oid=0):
+    """The ICF candidates of one COFF object (load index oid), in section order: dict(size, nrel, name, static, sec,
+    oid, base, rel). A relocation target is ('X', name) for an external symbol, ('S', oid, section, value) for a local
+    one (its object's own: two objects' statics of one name are different targets)."""
     mach, ns, _, symoff, nsym, opt, _ = struct.unpack_from('<HHIIIHH', d, 0)
     if mach != 0x14c:
         return []
@@ -76,12 +78,13 @@ def code_comdats(d):
             for r in range(nr):
                 va, si, t = struct.unpack_from('<IIH', d, relp + 10 * r)
                 ts = byidx.get(si)
-                rel.append((va, t, ts[1] if ts and ts[5] == 2 else ('static', ts[1], ts[3]) if ts else None))
+                tg = None if ts is None else ('X', ts[1]) if ts[5] == 2 else ('S', oid, ts[3], ts[2])
+                rel.append((va, t, tg))
             fn, fcls = names.get(sec, ('?', 0))
             if fn.startswith('_$E'):
                 continue
-            out.append(dict(size=rs, nrel=nr, name=fn, static=fcls == 3,
-                            ident=(fcls == 3, rs, nr, sel, ch, d[rp:rp + rs], tuple(rel))))
+            out.append(dict(size=rs, nrel=nr, name=fn, static=fcls == 3, sec=sec, oid=oid,
+                            base=(fcls == 3, rs, nr, sel, ch, d[rp:rp + rs]), rel=rel))
     return out
 
 
@@ -134,11 +137,13 @@ def build_array(linkdir=LINKDIR):
     """The candidate array of the last link: the objects of dcp's replay (link.cmd), then the members link.log
     loaded."""
     A = []
+    oid = 0
     for l in link_objects(linkdir):
-        for c in code_comdats(open(l, 'rb').read()):
+        for c in code_comdats(open(l, 'rb').read(), oid):
             c['obj'] = os.path.basename(l)
             c['game'] = True
             A.append(c)
+        oid += 1
     cur = found = None
     used = set()
     for l in link_pass(linkdir):
@@ -163,10 +168,11 @@ def build_array(linkdir=LINKDIR):
                 if (cur, i) in used:
                     continue
                 used.add((cur, i))
-                for c in code_comdats(dd):
+                for c in code_comdats(dd, oid):
                     c['obj'] = os.path.basename(cur) + '(' + mem + ')'
                     c['game'] = False
                     A.append(c)
+                oid += 1
     # LINK keeps the first definition of a COMDAT symbol and discards the later ones before /OPT:ICF (C++ members:
     # the TL's d3dx8.lib defines inline functions in many members; the exe and the server have no duplicates)
     seen = set()
@@ -248,14 +254,43 @@ def discarded(linkdir):
 
 
 def groups(A, disc=()):
-    """The fold groups in sorted order (the first member survives); discarded COMDATs sort but fold into nothing."""
-    G = {}
-    for i in vc6_qsort_perm([(c['size'], c['nrel']) for c in A]):
-        c = A[i]
-        if (c['name'], c['obj'].split('(')[-1].rstrip(')').lower()) in disc:
-            continue
-        G.setdefault(c['ident'], []).append(c)
-    return [g for g in G.values() if len(g) > 1]
+    """The fold groups in sorted order (the first member survives); discarded COMDATs sort but fold into nothing.
+    Two COMDATs fold when their bytes, relocation offsets and types are equal and each relocation reaches the same
+    external symbol or the same fold class (LINK's transitive folds: cd3dxcodec's deleting destructors fold once
+    the destructors they call have). A COMDAT with a relocation against a local symbol folds with nothing (the TL's
+    link.log: d3dxmath's c_D3DXVec4Normalize / c_D3DXQuaternionNormalize, which call the static WithinEpsilon, and
+    cd3dxcodec's Encode pair stay apart). Sets c['ident'] to the class (the survivor's index in A)."""
+    perm = vc6_qsort_perm([(c['size'], c['nrel']) for c in A])
+    ext = {c['name']: i for i, c in enumerate(A) if not c['static']}
+    st = {(c['oid'], c['sec']): i for i, c in enumerate(A)}
+    sig0, tg = [], []
+    for i, c in enumerate(A):
+        t = []
+        for va, ty, x in c['rel']:
+            j = ext.get(x[1]) if x and x[0] == 'X' else st.get((x[1], x[2])) if x and x[3] == 0 else None
+            t.append(('E', j) if j is not None else ('O', x))
+        tg.append(t)
+        local = any(x is None or x[0] == 'S' for _, _, x in c['rel'])
+        sig0.append(('unique', i) if local else (c['base'], tuple((va, ty) for va, ty, _ in c['rel'])))
+    live = [i for i in perm if (A[i]['name'], A[i]['obj'].split('(')[-1].rstrip(')').lower()) not in disc]
+    rep = list(range(len(A)))
+    while True:
+        G = {}
+        for i in live:
+            G.setdefault((sig0[i], tuple(('E', rep[x[1]]) if x[0] == 'E' else x for x in tg[i])), []).append(i)
+        new = list(range(len(A)))
+        for g in G.values():
+            for i in g:
+                new[i] = g[0]
+        if new == rep:
+            break
+        rep = new
+    for i, c in enumerate(A):
+        c['ident'] = rep[i]
+    out = {}
+    for i in live:
+        out.setdefault(rep[i], []).append(A[i])
+    return [g for g in out.values() if len(g) > 1]
 
 
 def actual_groups(linkdir=LINKDIR):
