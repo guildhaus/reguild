@@ -174,20 +174,23 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
-/* tl:0x44fa90. Draft (2000 of 2048 bytes): the logic is the image's. The image materializes the winding test
+/* tl:0x44fa90. Draft (2064 of 2048 bytes): the logic is the image's. The image materializes the winding test
    into a byte (tl:0x44fda8 mov al, 1 / xor al, al) before it clears solid (tl:0x44fdb0): ccw; the radius clamp
-   keeps 4 out of line (tl:0x44fb4d jg). Open: the frame (0x58 in the image), the image holds pts in edi (pushed
-   after the guards) and no 0 in a register, the transform loop's point index in edx (pt.z loaded first) and the
-   triangle walk (an index pointer stepped by 6). */
+   keeps 4 out of line (tl:0x44fb4d jg). nrm is the triangle loop's block local (as the exe's): it shares inv's
+   slot (both at [esp+0x40], tl:0x44fd2c), the frame is the image's 0x58. The triangle walk indexes
+   s->mesh->indices[i * 3 + ..] (no index pointer): i * 3 stepped by 3 for the edge lookups (tl:0x44ff4d) beside
+   i * 6 for the k loops. lim is set before each k loop (its fild in front of the loop label, tl:0x450059 /
+   tl:0x45012a); the plain arm reads pts[..] per field (the index loaded three times per k, tl:0x450138..).
+   Open: the registers (the image: pts in edi pushed after the guards, s in ebx and its slot, obj and h from
+   their slots in the triangle loop, s->mesh hoisted into esi over the k loops; ours keeps obj / s / h / pts in
+   ebx / edi / esi / ebp), the transform loop's point index in edx (pt.z loaded first). */
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *s;
   D3VERTEX *pts, *v, *a, *b, *c;
-  D3VECTOR4 nrm;
   float inv[3];
   float uv[3][2];
   unsigned char hs[3];
   float f, lo, hi, dx, dz, lim;
-  unsigned short *idx;
   int i, k, j, last, radius;
   unsigned char fl, solid, ccw;
 
@@ -221,10 +224,11 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       v->hmHeight = (unsigned char)min(254.0f, max(1.0f, (v->y - h->origin.y) * inv[1]));
     }
     for (i = 0; i < s->ntris; i++) {
-      idx = &s->mesh->indices[i * 3];
-      a = &pts[idx[0]];
-      b = &pts[idx[1]];
-      c = &pts[idx[2]];
+      D3VECTOR4 nrm;
+
+      a = &pts[s->mesh->indices[i * 3]];
+      b = &pts[s->mesh->indices[i * 3 + 1]];
+      c = &pts[s->mesh->indices[i * 3 + 2]];
       d3_TriNormal(&a->pos, &b->pos, &c->pos, &nrm.v);
       if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & D3OF_S6))
         solid = 1;
@@ -255,9 +259,10 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
               j = k;
             }
           }
-          idx = &s->mesh->indices[i * 3];
-          if (fabs(pts[idx[d3_TriEdge[j][1]]].y + pts[idx[d3_TriEdge[j][0]]].y - (lo + lo)) <
-              fabs(pts[idx[d3_TriEdge[last][1]]].y + pts[idx[d3_TriEdge[last][0]]].y - (hi + hi)))
+          if (fabs(pts[s->mesh->indices[i * 3 + d3_TriEdge[j][1]]].y +
+                   pts[s->mesh->indices[i * 3 + d3_TriEdge[j][0]]].y - (lo + lo)) <
+              fabs(pts[s->mesh->indices[i * 3 + d3_TriEdge[last][1]]].y +
+                   pts[s->mesh->indices[i * 3 + d3_TriEdge[last][0]]].y - (hi + hi)))
             j = last;
           dx = nrm.x * 0.875f;
           uv[j][0] -= dx;
@@ -267,18 +272,17 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
           uv[(j + 1) % 3][1] += dz;
           uv[(j + 2) % 3][0] += dx;
           uv[(j + 2) % 3][1] += dz;
+          lim = (float)(h->size - 1);
           for (k = 0; k < 3; k++) {
-            lim = (float)(h->size - 1);
             uv[k][0] = max(0.0f, min(lim, uv[k][0]));
             uv[k][1] = max(0.0f, min(lim, uv[k][1]));
             hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
           }
         } else {
+          lim = (float)(h->size - 1);
           for (k = 0; k < 3; k++) {
-            lim = (float)(h->size - 1);
-            v = &pts[s->mesh->indices[i * 3 + k]];
-            uv[k][0] = max(0.0f, min(lim, v->gx));
-            uv[k][1] = max(0.0f, min(lim, v->gz));
+            uv[k][0] = max(0.0f, min(lim, pts[s->mesh->indices[i * 3 + k]].gx));
+            uv[k][1] = max(0.0f, min(lim, pts[s->mesh->indices[i * 3 + k]].gz));
             hs[k] = pts[s->mesh->indices[i * 3 + k]].hmHeight;
           }
         }
