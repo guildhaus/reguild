@@ -1076,7 +1076,11 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    take frame 6's size when the bank has one, else the thumb's (3); no dirty rectangles; the vertical slider draws
    only its track. Draft (tails, noted): VC6 hoists spr0->h and the frame 0 (`push ecx`) above the greyed test where
    the image pushes 0 and loads spr0->h in each arm (+0x942); operand / load order in the arrows' x sums and in the
-   vertical loops' y (fild / imul order, +0x10de); every spelling of the sums tried compiles the same */
+   vertical loops' y (fild / imul order, +0x10de); every spelling of the sums tried compiles the same. Round 13:
+   the image's greyed arm takes spr0->h in eax and copies it to ecx (tl:0x45bbfd mov ecx, eax), its plain arm in
+   ecx: the arms start differently, so no head merge; ours picks ecx in both (the scratch rover one step apart)
+   and VC6 hoists the common head. The masked compare shows no statement of the image's missing: the 11 bytes
+   are such copies (also tl:0x45c2e3) and load orders */
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -3844,7 +3848,10 @@ int pic;
    in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
    win->flags in the last tests and one index variable for the scan tried. c2trace (round 5): `C2HACK=_j:-6` gives
    the image's allocation (flags in ebx, the 0 in ebp, i in memory), so j's priority (42) must drop to 37 or less;
-   return -1 forms, i after j, i alone, a window pointer for j and the ANSI definition changed nothing */
+   return -1 forms, i after j, i alone, a window pointer for j and the ANSI definition changed nothing; round 13
+   (c2trace: i folds into j, {ebx ebp esi} go to win 957, j 42, const 0 41, flags 38 lost): the window and the
+   tests through i, d2_LastWindow / input through j, int flags, win->flags & 1 for the alpha test and surf2 without
+   the surf local all compile the same */
 int d2_CreateWindow(x, y, w, h, flags)
 int x, y, w;
 int h;

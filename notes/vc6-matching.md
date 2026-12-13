@@ -5076,6 +5076,17 @@ no lever because none of them changes the count.
   the TL needs too (here 0x800, ours 0x807), and `--acct` of both names the class of temporaries that differs
   (value numbers equal, 7 more strength-reduction / copy temporaries in the TL's).
 
+- **Two commutative orders of one function can need C1 block counts that exclude each other** (d2_OpenForm, TL, 4
+  bytes open): the version-0 parent sum needs (P & 0x3ff) <= 8 (P the view offset temporary against the named
+  idx's hash 0x220) and the d2_Objs_ptr[o] SIB stores (Q & 0x3ff) <= 0x17 (against the global's 0x5e0); Q - P is
+  fixed by the value-number walk (0xb7), so no shift by 32 meets both. Compute every needed window with c2ids
+  before a dead-code sweep; a sweep of one disabled sum of N terms (one statement: C1 temps are recycled per
+  statement, so N, not the statement count, sets the blocks) then finds the shared range (N 9..11 for P).
+- **Field stores whose order "no statement order changes"** (d2_OpenForm's version-2 margins): with the ids out of
+  the window all 24 orders of the four statements compiled alike; once the dead sum moved the ids, the statement
+  order decided again (the exe's ml, mr, mt, mb gives the image's left, top, right, bottom). Rerun an order round
+  after any id shift.
+
 ### Register-to-register copies VC6 keeps
 
 A `mov A,B` between scratch registers where B is dead afterwards (`mov A,B; mov B,<new>`) is never an unforwarded
@@ -8396,6 +8407,13 @@ Differences that looked like allocation and were a wrong field, index, constant,
   pad[0x78]; int input; }` makes `d2_Objs[id]` scale by 0x7c, not 0x2ec, silently. Document it as type debt.
   (D2OBJ; d2.h's vfs_Root / vfs_Tfopen clash with vfs.h)
 
+- **A constant stored at the top into a slot "a later variable gets" (round 13, d2_DrawTextLine)**: recompute the
+  slot's frame offset with the pushes pending at EACH of the two instructions before naming the variable. tl:0x45ec93
+  `mov [esp + 0x2c], -1` stands behind two pushes (frame 0x24), the headline picture's later `[esp + 0x2c]` behind
+  four (frame 0x1c): the -1 is `font = -1;` (font's slot, stored at tl:0x45eef1 `[esp + 0x34]` with four pushed),
+  the init of a local the loop's end reads on paths that never set it. An earlier round tried -1 inits of the
+  picture, the glyph and c (the frame grew); with font the first 0x188 bytes became equal.
+
 ### Conditions and jump targets
 
 - **One `branch` hunk plus `order` / `regs` around a macro `if (call == 0) return 0;` (LS_R) as a then-arm**: the
@@ -8408,6 +8426,13 @@ Differences that looked like allocation and were a wrong field, index, constant,
   separate ifs (`bad = 0; if (res == 0 && !has800) bad = 1; if (..) bad = 1; .. if (bad) {..}`). (main_OpenScreen)
 - **`inc ecx` + `shr eax,cl`**: `(*run >> 1 + acc) % n` and `acc++; acc = (*run >> acc) % n` compile alike; the
   precedence trap is harmless. (0x47b350, 0x47b640)
+
+- **`test eax,eax; jne CALL; test ecx,ecx; je SKIP; CALL:` is `if (x || y)`, not `&&`** (d2_OpenForm, TL): read the
+  first jcc's target before taking a two-test guard for the exe's `&&`; the TL changed the final move's guard.
+- **A call's result pushed straight into the next call where the exe tests it** (d2_OpenForm, TL: d2_FindPic into
+  d2_WinOpenPic, no `cmp eax,-1`): the TL dropped the test; a `drift` hunk of exetldiff.py (both originals agree,
+  ours differs) is such a meaning difference, not allocation. One arm of an if laid first (`je L; movsx eax,ax;
+  jmp; L: push "_FONT"`) is the if's own arm: `if (fnt != 0) .. else ..`.
 
 ### Types, constants, strings and arguments
 

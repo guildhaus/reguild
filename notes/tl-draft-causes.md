@@ -73,6 +73,21 @@ load; `id += o->w` the registers but a folded load), ai_DrawStatisticsCharts (no
 shares vs / ps's slot in the image). d3_GetBoxVerts not retried (2304 variants of round 9). d3anim_CreateMorphAnim
 is class (ii), already in tl-layout-deferred.md (byte only at some declaration counts mod 64); not worked.
 
+Round 13 (2026-12-13, d2's off-size drafts): meaning first, read from the image instruction by instruction.
+d2_OpenForm 1648 -> 4 differing: the TL opens a picture item with d2_FindPic's result untested, lays the version-0
+font's fnt != 0 arm first and moves the form when x OR y is set (exetldiff's `drift` / `port` hunks were these);
+then the version-0 parent read twice, the margins in the exe's order and one disabled sum of 10 terms (ours, C1
+blocks) for two commutative orders; the four d2_Objs_ptr[o] SIB stores stay (their id window excludes the parent
+sum's). d2_DrawTextLine 1444 -> 1109 (first 0x188 bytes equal): `font = -1` at the top (the -1 store read through
+its pending pushes is font's slot, not the headline picture's) and the in-loop start from `saved = w->flags`; left:
+the segment offset in edi (ours y). d2_RedrawView, d2_CreateWindow, d2_DrawSlider: every instruction of the image
+is accounted for modulo allocation; their size differences are allocation, not meaning: RedrawView's caption mode
+spilled in the image (8-byte stores, `mov eax,[slot]; or al,8; mov [slot],eax`, the 25 bytes), CreateWindow's
+index in a slot (frame 0x60 against 0x5c; c2trace: j 42 / const 0 41 / flags 38 for {ebx ebp esi}, the image
+serves flags before j), DrawSlider's spr0->h hoisted above the greyed test by head merging (the image's greyed arm
+picks eax for it, one rover step apart) and the arrows' sums' operand orders. d2_DrawWindow: slot permutation only.
+dcp status tl: 8429 / 64.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
