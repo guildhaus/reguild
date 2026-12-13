@@ -2852,6 +2852,7 @@
 0x004ec510 gm_Season
 0x004ec530 gm_ClockSeason
 0x004ec550 gm_InitBuildingTables
+0x004ec750 gm_LoadTables
 0x004ec9c0 gm_ClearBuildings
 0x004eca00 gm_ClearObjects
 0x004ecad0 gm_FindObjectProto
