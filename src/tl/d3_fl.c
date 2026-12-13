@@ -1323,8 +1323,6 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    (bit 7: lit by the sun as well) and the texture coordinates */
 #define D3FL_VERTEX(v, vi)                                                     \
   {                                                                            \
-    unsigned int rc, gc, bc;                                                   \
-                                                                               \
     idx = (vi) & 0xffffff;                                                     \
     v->x = (float)(idx % map->size) * map->scale;                             \
     v->y = map->height[idx] * map->hscale;                                     \
@@ -1365,22 +1363,22 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    The unlit arm clamps with min(0xff, c) (`cmp eax, 0xff; jbe` at tl:0x437ee3; min(c, 0xff) gives jb); the layer
    loop indexes layers[k] (the image's strength-reduced pointer starts at the first field read, nUniqueVerts:
    `lea eax, [esi + 0xc0]` at tl:0x437d79; with l stepped by l++ it starts at +0x14).
-   rc, gc and bc are the vertex macro's block locals: their slots (addresses passed to d3fl_FtoI2) are shared
-   with the sun loop's locals (tl:0x437b27 size in [ebp-4], rc's slot in the vertex loops); function-scope
-   address-taken locals keep slots of their own (the frame was 0x84, the image's 0x70).
-   The normal n is a D3VECTOR (only x, y, z are written): with D3VECTOR4 the frame is 4 bytes larger than the
-   image's sub esp, 0x70.
-   Draft at the image's size and frame: masked by registers and slots 8 hunks, all in the two vertex loops: the
-   image holds v in ebx (add ebx, 0x18 / mov [ebp+8], ebx, tl:0x437f93) and reloads 0 into ebx after it. */
+   v, rc, gc and bc are block locals of the layer loop: the image's slots show it. Both vertex loops' rc, gc and
+   bc share one slot each, and that slot also holds the sun loop's locals (size and rc in [ebp-4], tl:0x437b27 /
+   0x437e52). v shares map's slot [ebp+8] with the D3_ZERO count and the sun loop's row offset (tl:0x437b2a /
+   0x437c1b / 0x437da4). As function-scope locals (address-taken: d3fl_FtoI2, LockVertexBuffer), they keep slots
+   of their own (the frame was 0x84; the image's is 0x70). The vertex loops step v++ before i++: the image holds v
+   in ebx (add ebx, 0x18 / mov [ebp+8], ebx, tl:0x437f93).
+   Draft: 2 instructions. The height load map->height[idx] is `[ecx+eax]` (idx first) in the image
+   (tl:0x437df3 / 0x43800c) and `[eax+ecx]` in ours: that is the order of the operation's operands (optimizer ids). */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
-  D3VECTOR n;
+  D3VECTOR4 n;
   int size, mask, x, y, dx, dz;
   unsigned char *h, *lp;
   float kx, ky, kz, ky2, half, fx, fz, inv, d, f;
   D3FLLAYER *l;
-  D3FLVERT *v;
   unsigned int i, idx;
   int tx, ty, k;
   unsigned char lv;
@@ -1440,16 +1438,19 @@ void d3fl_MakeLight(D3FLMAP *map) {
       for (ty = 0; ty < 8; ty++)
         for (tx = 0; tx < 8; tx++)
           for (k = 0; k < 8; k++) {
+            D3FLVERT *v;
+            unsigned int rc, gc, bc;
+
             l = &map->tiles[ty][tx].layers[k];
             if (l->nUniqueVerts > 0) {
               l->unique->lpVtbl->LockVertexBuffer(l->unique, D3DLOCK_DISCARD, (BYTE **)&v);
-              for (i = 0; i < l->nUniqueVerts; i++, v++)
+              for (i = 0; i < l->nUniqueVerts; v++, i++)
                 D3FL_VERTEX(v, l->uniqueVerts[i])
               l->unique->lpVtbl->UnlockVertexBuffer(l->unique);
             }
             if (l->nBlendVerts > 0) {
               l->blend->lpVtbl->LockVertexBuffer(l->blend, D3DLOCK_DISCARD, (BYTE **)&v);
-              for (i = 0; i < l->nBlendVerts; i++, v++)
+              for (i = 0; i < l->nBlendVerts; v++, i++)
                 D3FL_VERTEX(v, l->blendVerts[i])
               l->blend->lpVtbl->UnlockVertexBuffer(l->blend);
             }
