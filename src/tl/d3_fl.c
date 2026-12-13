@@ -1738,8 +1738,13 @@ void d3fl_UpdateWater(unsigned long time, unsigned int n, D3FLREGION *r) {
 }
 /* tl:0x439230, fills a tile's water vertex buffer (the points moved by the waves, lit from the light map, alpha from
    the wave height) and draws its regions' triangles with their textures 
-   The unlit arm clamps with min(0xff, c) (`jbe` at tl:0x4396e3), as d3fl_MakeLight.
-   Draft at the image's size: the frame is 4 bytes larger in the image, the loads at the region loop's head differ. */
+   The unlit arm clamps with min(0xff, c) (`jbe` at tl:0x4396e3), as d3fl_MakeLight. The region's f is assigned
+   inside the p.x sum (`fst [esp+0x1c]` kept on the stack, tl:0x439381; a statement of its own gives fstp / fld),
+   before reg. The vertex loops step v++ before x++ (add ebx, 0x18 before inc ebp, tl:0x4394ff). The draw loop
+   reads the texture into a local at the loop's head (`mov ebp, [ecx+4]` before the blend state, tl:0x4398a7).
+   Draft at the image's size: masked by registers and slots 14 hunks: the loads of mask / water / size (the image's
+   order is the source's, tl:0x4392c2), the region loop's head (r->x0 loaded with r->y, tl:0x439335), the
+   DrawIndexedPrimitive arguments (nprims through [edx+esi+0xc] before tr, tl:0x4398f5). */
 
 void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
   D3VECTOR4 sun;
@@ -1753,6 +1758,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
   int size, row, ym, x, idx, a, i;
   unsigned char *water;
   unsigned char l;
+  struct TSTEXTURE *tex;
 
   if (map && t && t->lodLevel && t->water && t->wib && t->wvb) {
     sun.x = d3fl_DirY.x;
@@ -1770,15 +1776,14 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       p.x = map->zAxisX * fy;
       p.y = map->zAxisY * fy;
       p.z = map->negScale * fy;
-      f = (float)r->x0;
+      p.x = map->scale * (f = (float)r->x0) + p.x;
       reg = &map->regions[r->flag];
-      p.x = map->scale * f + p.x;
       p.y = map->xAxisY * f + p.y;
       p.z = map->xAxisZ * f + p.z;
       h = k * reg->f14 + reg->flags.b[0];
       ym = r->y & 3;
       if (reg->flags.b[2] & 1)
-        for (x = r->x0; x <= r->x1; x++, v++) {
+        for (x = r->x0; x <= r->x1; v++, x++) {
           idx = (x & mask) + row;
           f = water[idx];
           v->x = p.x + reg->wave[ym][x & 3][0];
@@ -1791,7 +1796,7 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
           p.x += map->scale;
         }
       else
-        for (x = r->x0; x <= r->x1; x++, v++) {
+        for (x = r->x0; x <= r->x1; v++, x++) {
           idx = (x & mask) + row;
           f = water[idx];
           v->x = p.x + reg->wave[ym][x & 3][0];
@@ -1834,9 +1839,10 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     d8_Device->lpVtbl->SetIndices(d8_Device, t->wib, 0);
     for (i = 0; i < t->nwtregs; i++) {
       reg = t->wtregs[i].region;
+      tex = reg->tex2;
       d3_SetBlendState(reg->flags.b[0], reg->flags.b[2] & 1, 0, (reg->flags.b[2] >> 1) & 1, 0);
       d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZBIAS, 0);
-      d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)reg->tex2->d3dtex);
+      d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)tex->d3dtex);
       tr = &t->wtregs[i];
       d8_Device->lpVtbl->DrawIndexedPrimitive(d8_Device, D3DPT_TRIANGLELIST, tr->vmin, tr->nverts, tr->start,
                                               tr->nprims);
