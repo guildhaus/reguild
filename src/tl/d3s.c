@@ -1142,11 +1142,12 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
    render part re-reads slot->tex (tl:0x44df71, 0x44e23d, 0x44e269), only the mipmap call uses the tex read at the
    top (tl:0x44e389); vp's Width before Height, X / Y stored after MaxZ, Y first (tl:0x44e235..0x44e256); the
    subsets counted unsigned (jb, tl:0x44e357: s reused); surf a block local of the render part (it shares
-   tl:0x20 with slot->iz0's spill, tl:0x44ddbc; frame 0x104, was 0x108). Open (draft): the t arm's allocation:
+   tl:0x20 with slot->iz0's spill, tl:0x44ddbc; frame 0x104, was 0x108). Was open: the t arm's allocation:
    the image spills slot->iz0's CSE to 0x20 with a piece in ebx (zero re-made at tl:0x44df34) and keeps cz0 in
    memory (tl:0x44ddf9), ours re-reads slot->iz0 and keeps cz0 in ebp; then the scheduling of the slot->x0..y
    stores and of lv's copy. Earlier: ldir in ebx where the image has ebp; without the size local, without s, or
-   with the clamps inline it stayed the same. */
+   with the clamps inline it stayed the same. Byte since round 20 (climb.py): the box loop counts with m, the
+   mask's local (one slot / register web for both), not k; the t arm's allocation above follows from that. */
 
 void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR *ldir, D3VECTOR *lpos,
                  D3OBJECT *light, D3MESHSUB *slot, float y) {
@@ -1178,7 +1179,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
     z1 = pos.z + 16.0f;
   } else {
     v = info->mesh->GetBox(obj, info, &obj->material->worldMatrix);
-    for (k = 8; k; k--, v++) {
+    for (m = 8; m; m--, v++) {
       if (light->objectFlags & D3OF_KEEPDIR) {
         f = -((v->y - y) / ldir->y);
         v->x = f * ldir->x + v->x;
