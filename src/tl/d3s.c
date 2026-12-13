@@ -956,21 +956,30 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
 }
 /* tl:0x44d3d0, the terrain patch under rect (map points, every step-th: the coarsest level of detail of its
    tiles) as vertices of the terrain's height and an index list; the triangles of a cell split along the diagonal
-   the terrain's division map (divide) gives. Returns the triangles. Open (draft, 517 bytes; 593 before a
-   move-one-statement round put the texture coordinates first and idx[4] second): the image keeps step in edi, the
-   index pointer in rect's argument slot and the running x / u / z / v in the FPU (0x30 bytes of locals to our
-   0x28). */
+   the terrain's division map (divide) gives. Returns the triangles. Read from the image (round 16): v, idx and
+   ntris are cleared after nx / nz (tl:0x44d404; idx then takes rect's argument slot, tl:0x44d40a); the vertex
+   fields in struct order (tl:0x44d519..0x44d549); a and b are WORDs (the image multiplies them out per row,
+   tl:0x44d5ef, no strength-reduced row IVs, k counted up, and tests the diagonal bit with `test byte, 0x80`,
+   tl:0x44d5f5); idx[0..5] in order; `idx += 6; ntris += 2;` in both arms (ntris added in memory per cell,
+   tl:0x44d677; once after the arms VC6 folds it into 2 * nx per row). Open (draft): the frame (0x30 bytes of
+   locals in the image, ours 0x24; masked hunks 38 -> 16, raw differing 517 -> 574 by the shifted slots), the
+   image's a / b after the row's nx > 0 guard (tl:0x44d5e7: computed in the cell loop and hoisted; that form
+   here CSEs i + a + 1 from i + a and loses the byte test) and the vertex loop's height load order. */
 
 int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
                           int *rect, float *uv, unsigned long color) {
-  D3SVERTEX *v = 0;
-  WORD *idx = 0;
+  D3SVERTEX *v;
+  WORD *idx;
   unsigned char *row;
   float fs, dx, dz, hs, x, y0, z, u, w;
-  int nx, nz, i, k, xi, zi, a, b, ntris = 0;
+  int nx, nz, i, k, xi, zi, ntris;
+  WORD a, b;
 
   nx = (rect[1] - rect[0]) / step;
   nz = (rect[3] - rect[2]) / step;
+  v = 0;
+  idx = 0;
+  ntris = 0;
   vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
   ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
   if (v && idx) {
@@ -988,12 +997,12 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
       float xc = x;
       u = uv[0];
       for (xi = rect[0]; xi <= rect[1]; xi += step) {
-        v->v = w;
-        v->u = u;
         v->x = xc;
         v->y = g->height[g->size * zi + xi] * hs + y0;
         v->z = z;
         v->color = color;
+        v->u = u;
+        v->v = w;
         xc += dx;
         u += uv[1];
         v++;
@@ -1004,16 +1013,18 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
     vb->lpVtbl->Unlock(vb);
     row = g->divide[step >> 1] + rect[2] / step * g->size / step + rect[0] / step;
     for (k = 0; k < nz; k++) {
+      a = k * (nx + 1);
+      b = (k + 1) * (nx + 1);
       for (i = 0; i < nx; i++) {
-        a = k * (nx + 1);
-        b = (k + 1) * (nx + 1);
         if (row[i] & 0x80) {
           idx[0] = i + a;
-          idx[4] = i + a + 1;
           idx[1] = i + a + 1;
           idx[2] = i + b;
           idx[3] = i + b;
+          idx[4] = i + a + 1;
           idx[5] = i + b + 1;
+          idx += 6;
+          ntris += 2;
         } else {
           idx[0] = i + b;
           idx[1] = i + a;
@@ -1021,9 +1032,9 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
           idx[3] = i + b + 1;
           idx[4] = i + a;
           idx[5] = i + a + 1;
+          idx += 6;
+          ntris += 2;
         }
-        ntris += 2;
-        idx += 6;
       }
       row += g->size / step;
     }
