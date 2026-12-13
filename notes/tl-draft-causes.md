@@ -118,6 +118,28 @@ first (tl:0x42eeaf), max(*radius, ..) (tl:0x42f122), the copy loops step v and u
 uses), S / B frame order (equal counts) and the point sums' operand orders. d3anim_GetMesh (70): the image's
 joins need a `goto` to the final return and then put mesh in esi (84); not taken. dcp status tl: 8429 / 64.
 
+Round 16 (2026-12-13, d3s's and d3_sm's drafts; differing and room columns updated for these, hunk columns are
+round 13's): d3s_Project 2162 -> 1454 (masked hunks 48 -> 20, frame 0x104 as the image's): z0 / z1 through the
+min / max macros (fld / fstp copies, tl:0x44dc12; x0 / x1 stay `if (!(..))` copies), the render part re-reads
+slot->tex (tl:0x44df71), `vp.Height = vp.Width = ..` and `vp.X = vp.Y = 0` after MaxZ (store order tl:0x44e235),
+the subset loop unsigned (jb), surf a block local of `if (!slot->simple)`; left the t arm's allocation (slot->iz0's
+CSE spilled with a piece in ebx, cz0 in memory, tl:0x44ddf9). d3s_ShadowTriangle 780 -> 154 (masked 36 -> 7): the
+exe's @original spellings of the top row and the `y += n` arms; left t kept in eax over the corner lookups
+(tl:0x44b9bb) and the second count in ebx. d3s_TerrainShadowMesh 517 -> 53 (masked 38 -> 4, frame 0x30 as the
+image's): dx / hs / dz and the start x / y are two four-float arrays (cell[4] / org[4]: the image's
+[esp+0x20..0x3c], each fourth element and org[2..3] unreferenced), the height as a float temporary converted
+before v->x (tl:0x44d511), v cleared after the vertex Unlock, the corner indices written out (k * (nx + 1) + i:
+hoisted after the row's nx > 0 guard, tl:0x44d5dd; named a / b they are computed before it, or CSE'd inside the
+loop), `idx += 6; ntris += 2;` in both arms (after the arms VC6 folds ntris into 2 * nx per row); left &v's push
+scheduled before the clears (tl:0x44d41c). d3s_MeshFromMap 166 -> 374 raw at masked 11 -> 5 (frame 0x20 as the
+image's): the same org[4] for the start x / y, the height temporary, the clears after nx / nz, idx[0] first; the
+earlier 166 was a move-one-statement optimum on the wrong frame. Left two register choices (rect[0] / rect[2]
+in edx / ecx at the head; nx + 1 by `inc` in the first triangle, ours `lea`, 2 bytes longer; `(WORD)` casts and
+operand orders did not move it). d3sm_ShadowCB (1685): allocation only (s spilled to its own slot, frame 0x58 to
+ours 0x54; radius before fl worse); not changed. d3sm_Build (24): the corner[3] sums load ax / ay / az first in the
+image; a VN-zero index on corner[2], `(&corner[2])->x`, ax first, and `corner[3].x = ax; corner[3].x +=
+corner[2].x` are all one code (a D3VECTOR a: 104). dcp status tl: 8429 / 64.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -126,7 +148,7 @@ joins need a `goto` to the final return and then put mesh in esi (84); not taken
 | d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
 | d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
 | d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
-| d3s_Project | d3s | b 103 | 2059 | 2324 | 2336 | +0 | 2162 | 95 | 127 | 48 | 1 / 7 / 64 |
+| d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 1454 | 95 | 127 | 48 | 1 / 7 / 64 |
 | d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2020 | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 1772 | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
@@ -138,14 +160,14 @@ joins need a `goto` to the final return and then put mesh in esi (84); not taken
 | d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 24 | | | 28 |
 | ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
 | d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
-| d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 780 | 14 | 46 | 37 | 20 / 1 / 13 |
+| d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 154 | 14 | 46 | 37 | 20 / 1 / 13 |
 | d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 276 | 13 | 57 | 16 | 38 / 0 / 34 |
 | d2_QueueShape | shp | TL-only | | 944 | 944 | +0 | 723 | | | 14 |
 | d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1408 | -32 | 687 | 84 | 40 | 20 | 0 / 1 / 18 |
 | sv_OpenBook | sv | b 29 | 452 | 741 | 752 | +0 | 681 | 18 | 43 | 26 | 12 / 8 / 14 |
 | ai_ShowBldCarts | lcdom | b 41 | 657 | 640 | 656 | +16 | 616 | 26 | 30 | 3 | 3 / 11 / 23 |
 | d8_CreateDevice | d8_vesa | TL-only | | 1031 | 1040 | +0 | 517 | | | 30 |
-| d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 517 | 22 | 52 | 37 | 1 / 2 / 24 |
+| d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 53 | 22 | 52 | 37 | 1 / 2 / 24 |
 | d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 437 | 21 | 4 | 3 | 0 / 0 / 2 |
 | d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 435 | | | 3 |
 | d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 423 | 14 | 2 | 2 | 0 / 0 / 0 |
@@ -159,7 +181,7 @@ joins need a `goto` to the final return and then put mesh in esi (84); not taken
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
 | d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 283 | | | 2 |
 | d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 208 | 37 | 33 | 9 | 3 / 0 / 21 |
-| d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 166 | 13 | 69 | 12 | 3 / 2 / 52 |
+| d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 374 | 13 | 69 | 12 | 3 / 2 / 52 |
 | init_SetDetailLevel | f3init | b 20 | 275 | 230 | 240 | +0 | 154 | 12 | 2 | 2 | 1 / 1 / 0 |
 | ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
 | d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |

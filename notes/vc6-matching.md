@@ -3440,6 +3440,10 @@ copied back into short predecessors only after all of this.
 
 ### min / max and clamps
 
+- **A running float min / max whose update is `fld v; fcomp acc; and ah / test 0x41; je` then fld / fstp copies,
+  where ours copies by integer `mov`**: the macros, `z0 = min(z0, v->z); z1 = max(z1, v->z);` (the ternary's
+  value goes through the FPU); `if (!(z0 < v->z)) z0 = v->z;` copies with mov. The same function can mix both
+  (d3s_Project TL: x0 / x1 by if, z0 / z1 by the macros, tl:0x44dc12).
 - **Unsigned clamp `cmp eax, 0xff; jbe` against `jb`**: `rc = (unsigned char)min(0xff, rc)` gives jbe,
   `min(rc, 0xff)` jb (d3fl_MakeLight / d3fl_DrawWater, tl:0x437ee3 / 0x4396e3).
 - **Operand order shows in the jcc**: `max(1, n)` / `if (n < 1) n = 1` `jge`, `max(n, 1)` `jg`; `max(5, v / 4)`
@@ -5605,6 +5609,11 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   `int w[4], d[4]`; `float pos[4]` with only [0] / [2] set (separate `float x, z` let `best` take the dead
   parameter slot, `float x[3]` put the holes elsewhere; 0x58fe10). Four scalar floats instead of `float[4]` moved
   a 16-byte block.
+- **x / y of a mesh start in their own slots with 8 unreferenced bytes after them, ours with x in a dead parameter
+  slot (frame 12 bytes short)**: `float org[4]` with only [0] / [1] set, the scale triple `float cell[4]` (dx, hs,
+  dz; [3] unreferenced) the same way: the TL's d3s_TerrainShadowMesh (574 -> 53, frame 0x24 -> 0x30) and
+  d3s_MeshFromMap (0x14 -> 0x20), whose sibling takes origin / cell as `float *`. A dead `x = 0` at the top,
+  block-scoped floats, float[2] / float[3] and a D3VECTOR did not move x out of the dead slot.
 - **Three 16-byte locals in another order, equal code**: two extra real reads of one move them. One `D3VECTOR4
   p[3]` gives ascending order (88 -> 50) but is address-taken, which reorders a copy's loads into it. No lever:
   declaration order, names, block scope, pointer views, struct copies (ch_FindFreeCell, open).
@@ -6538,6 +6547,8 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### Store order in fills, records and rects
 
+- **D3DVIEWPORT8 fills**: `vp.Height = vp.Width = n;` stores Width first, `vp.X = vp.Y = 0;` stores Y first (d3s_Project
+  TL, tl:0x44e235).
 - **A chain assignment stores right to left**: `a = b = c = d = 0;` stores d first; write the chain so its last
   name is the field the original stores first (d3fl_BuildLayers TL, `.. = R->nBlendVerts = 0`, tl:0x4355eb).
 - **Constant stores emitted as fillers during a `lea` chain's stall (`lea*5; type; flags; X; lea*9`), the wrong
@@ -10377,6 +10388,20 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Hoisting, scheduling and strength reduction
 
+- **Row products computed after an inner loop's `n > 0` guard (`xor eax,eax; test edx,edx; jle; lea; imul`),
+  ours before it**: the original wrote the invariant expressions out in the body (`idx[0] = k * (nx + 1) + i;`),
+  so VC6 hoists them into the preheader below the rotated guard. Named row locals `a = k * (nx + 1)` before the
+  loop are computed above the guard; assigned inside the loop they CSE `i + a + 1` and change the body
+  (d3s_TerrainShadowMesh TL, tl:0x44d5dd).
+- **A per-cell `ntris += 2` added in memory every cell, ours folded into `2 * nx` per row**: the counter steps
+  in both arms of the cell's if / else (`idx += 6; ntris += 2;` twice), not once after it; once after the join
+  VC6 accumulates it as an induction variable (d3s_TerrainShadowMesh TL, tl:0x44d677).
+- **`fild [tmp]; fld st(2); fstp [v]` (a converted height on the stack while an earlier field is stored),
+  ours storing v->x before the conversion**: a float temporary assigned first, `h = map[..]; v->x = xc; v->y =
+  h * s + y0;` (d3s_MeshFromMap / d3s_TerrainShadowMesh TL, tl:0x44d813). Moving the v->y statement first
+  instead only matched by accident on a wrong frame.
+- **TL copies of exe functions**: port the exe's `@original` spellings (src/d3s.c etc.) to the src/tl copy
+  first; d3s_ShadowTriangle's top-row count and `y += n` arms took it 780 -> 154 at once.
 - **The latch's IV update order is the for-increment order** (d3fl_Draw edge loops, 1565 -> 1547 ins): the body's
   own steps come first, then the for header's increments left to right, each followed by the IVs strength-reduced
   from it (`j++` then its `j * s` / `idx` families). A pointer step the original makes after `j++` and its IVs goes

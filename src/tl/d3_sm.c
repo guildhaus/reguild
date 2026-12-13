@@ -316,7 +316,8 @@ void d3sm_Replace(D3SM *h, int from, int to) {
    Draft (tl): the three corner[3] sums load corner[2] first (the image: ax / ay / az), and the callback is the exe's
    d3sm_ShadowCB. The d3 polish pass tried (= control): the sums' operands swapped or parenthesized, ax / ay / az
    assigned in statements of their own or after o in corner[1]'s sums, declared first in the block or at the
-   function's top. */
+   function's top; round 16: a zero index on corner[2] (`corner[i - i + 2]`), `(&corner[2])->x`, and
+   `corner[3].x = ax; corner[3].x += corner[2].x` (all one code), a D3VECTOR for ax / ay / az (104). */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;
