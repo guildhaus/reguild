@@ -419,8 +419,12 @@ void d3iot_Finish(D3BGF *m, char bounds) {
 /* tl:0x440fd0, an animated mesh's points repeated per distinct uv ("d3io:GenerateVertexExpandedMesh(PointRef)"):
    per point the poly corners that use it (corner | 0x40000000; a corner whose uv equals an earlier one's within
    0.0001 loses the bit), then per point one copy per kept corner: its uv (expUV), the copies (repeat) and the polys'
-   indices moved to them (expIndices); nexpVerts the copies in all (at least nverts) 
-   Draft: 0x10 longer, stack slots and registers in the corner loops. */
+   indices moved to them (expIndices); nexpVerts the copies in all (at least nverts).
+   Both walks over the points take each point's refs row by index, r = &refs[i * max] (the image keeps r in ebx
+   through the corner loops and reloads r[0] from it, tl:0x4411b0 `mov ecx, [ebx]`; a pointer stepped by max
+   spills and puts the function 0x10 over its room). Draft (24 bytes, the image's size): frame slots only; the
+   image gives refs the slot after max (tl:0x4410da `mov [esp + 0x18], ebx`) and cnt shares it (tl:0x440ff6, three arguments pushed),
+   ours puts refs above the corner loops' pointers. */
 void d3iot_ExpandVerts(D3BGF *m) {
   int *cnt, *refs, *r;
   int max, nexp, n, i, j, b, k, e, p, c, p2, c2;
@@ -447,7 +451,8 @@ void d3iot_ExpandVerts(D3BGF *m) {
       refs[m->polys[i].v[k] * max]++;
     }
   nexp = 0;
-  for (i = 0, r = refs; i < m->nverts; i++, r += max) {
+  for (i = 0; i < m->nverts; i++) {
+    r = &refs[i * max];
     nexp += r[0];
     for (j = 0; j < r[0]; j++) {
       p = (r[j + 1] & 0x3ffffff) / 3;
@@ -472,7 +477,8 @@ void d3iot_ExpandVerts(D3BGF *m) {
   m->expUV = mem_Alloc(nexp * 8, "d3io:StockObjectUV");
   m->repeat = mem_Alloc(m->nverts * 4, "d3io:StockObjectVertexRepeat");
   n = 0;
-  for (i = 0, r = refs; i < m->nverts; i++, r += max)
+  for (i = 0; i < m->nverts; i++) {
+    r = &refs[i * max];
     for (j = 0; j < r[0]; j++) {
       p = (r[j + 1] & 0x3ffffff) / 3;
       c = (r[j + 1] & 0x3ffffff) % 3;
@@ -493,6 +499,7 @@ void d3iot_ExpandVerts(D3BGF *m) {
         n++;
       }
     }
+  }
   m->nexpVerts = nexp;
   mem_Free(refs);
 }
