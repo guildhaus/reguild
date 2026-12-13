@@ -2555,9 +2555,14 @@ int d2_TextWidth(char *text, int font) {
    glyph 0 */
 /* tl:0x45ec70, the TL's: flag 0x20 skips two more objects; "$[" and "$]" draw glyphs 0 and 1 of the headline
    picture of the current font (d2_TextCursorPic's slot, see d2_Open); a coloured piece in font 0x55 / 0x56 is drawn
-   in 0x53 / 0x54; "$H" draws mode 3 alone; each letter drawn brings the next quad forward (d2_QuadZ). Draft: the
-   image stores -1 into the frame slot it later gives the headline picture (tl:0x45ec93) and computes the in-loop
-   start from a dword load (tl:0x45ee04); an init of gfont, glyph or c to -1 tried (the frame grows by 4) */
+   in 0x53 / 0x54; "$H" draws mode 3 alone; each letter drawn brings the next quad forward (d2_QuadZ). The image
+   stores -1 at tl:0x45ec93 into [esp + 0x2c] with two pushes pending: frame offset 0x24, font's slot (tl:0x45eef1
+   stores d2_CurrentFont at [esp + 0x34] with four pushed), so font = -1 at the top; the in-loop start reads
+   w->flags as a dword (tl:0x45ee04 mov eax, [ebp + 0x14]; movsx esi, al): saved = w->flags again. Draft (round 13:
+   1444 -> 1109, the first 0x188 bytes equal, raw 1536 vs 1483): the image keeps the segment offset j * 0x10c in edi
+   through the segment loop's head (k#338 in c2trace, ours in memory with sav 0) and y in memory, ours y in edi
+   (y#6, lines of the obstacle test and the glyph draw); y + d2_FontHeight_val operand orders and the obstacle loop
+   as a plain while tried */
 void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                      int flags, int x, int right) {
   D2WIN *w;
@@ -2573,6 +2578,7 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   total = 0;
   extra = 0;
   hl = 0;
+  font = -1;
   w = &d2_WinsTbl[win];
   gap = d2_SpaceWidth;
   savedflags = w->flags;
@@ -2606,11 +2612,12 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
     for (j = 0; j < d2_TextSegCount; j++) {
       skip = 0;
       glyph = -1;
-      if ((signed char)w->flags & 8)
+      saved = w->flags;
+      if ((signed char)saved & 8)
         start = 1;
       else
         start = 0;
-      if (w->flags & 0x20)
+      if (saved & 0x20)
         start += 2;
       if (d2_TextSegs_tbl[j].text[0] == '$') {
         switch (d2_TextSegs_tbl[j].text[1]) {
