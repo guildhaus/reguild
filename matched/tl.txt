@@ -937,6 +937,7 @@
 0x00447d90 par_Create
 0x00447f80 par_SetPos
 0x00447fa0 par_SetDir
+0x00447ff0 par_Draw
 0x00448470 par_DrawAll
 0x00448510 par_EmitterCB0
 0x00448d20 par_EmitterCB1

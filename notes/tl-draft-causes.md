@@ -216,7 +216,7 @@ status tl: 8432 / 61.
 | d3sm_Build | d3_sm | b 56 | 2184 | 1136 | 1136 | +0 | 24 | 49 | 3 | 0 | 0 / 0 / 3 |
 | d2_MakeSurface | surface | b 24 | 754 | 565 | 576 | +0 | 23 | 32 | 12 | 0 | 0 / 1 / 3 |
 | d3fl_Prepare | d3_fl | TL-only | | 931 | 944 | +0 | 21 | | | 2 |
-| par_Draw | d3_par | b 24 | 2239 | 1139 | 1152 | +0 | 15 | 36 | 15 | 0 | 0 / 0 / 15 |
+| par_Draw | d3_par | b 24 | 2239 | 1139 | 1152 | +0 | 0 (byte, round 18) | 36 | 15 | 0 | 0 / 0 / 15 |
 | d3_GetBoxVerts | d3_vtx | b 37 | 711 | 892 | 896 | +0 | 15 | 23 | 6 | 6 | 0 / 1 / 0 |
 | d2_ReadBmpPixels | surface | b 27 | 325 | 521 | 528 | +0 | 15 | 18 | 3 | 3 | 0 / 0 / 0 |
 | d2_PlanTiles | shp | TL-only | | 410 | 416 | +0 | 14 | | | 3 |

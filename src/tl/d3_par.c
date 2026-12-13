@@ -223,19 +223,15 @@ typedef struct PARPOINT {
    return deletes the system), lists the live particles with their textures (the animation frame's), then draws
    them texture by texture as point lists from d3_ParVB in the system's world transform: each particle's own size
    where the device takes one, else their mean size as the point size. The vertices used grow by the live count
-   per texture. Open (draft, 15 bytes): the first loop's particle offset gets a stack slot of its own where the
-   original keeps it in ps's argument slot (which the point pointer vs shares); the loop as an index, as ps->particles
-   + i, as a byte offset (PAR_AT, signed or not, which changes the code) and every order of the locals were tried;
-   the d3 polish pass: a pointer of its own for the first loop (index or increment form, block local) = control.
-   Round 12 (c2frame --names): the offset is tmp@243, conflicting with vs, v and m only; it joins size's slot (the
-   first compatible one from the back). In the image it shares vs / ps's slot (esp+0x74), which c2frame's
-   conflict sets forbid (vs is live there for the packer): the original's vs lifetime or count differs. */
+   per texture. The point pointer vs is a block local of the per-particle-size branch (round 18, climb.py):
+   then the first loop's particle offset shares vs / ps's argument slot (esp+0x74) as in the image; as a
+   function-scope local vs was live for the frame packer across the first loop and the offset took a slot of its
+   own (15 bytes; round 12's c2frame finding). */
 
 void par_Draw(D3PARTSYS *ps) {
   D3MATRIX m;
   D3PARTICLE *p;
   TSTEXTURE *tex;
-  PARPOINTS *vs;
   PARPOINT *v;
   float size;
   int i, k, n, cnt;
@@ -264,6 +260,7 @@ void par_Draw(D3PARTSYS *ps) {
           d3_ParUsed = 0;
         cnt = 0;
         if (d3_ParFVF & D3DFVF_PSIZE) {
+          PARPOINTS *vs; /* a block local: its slot is ps's argument slot (esp+0x74) */
           d3_ParVB->lpVtbl->Lock(d3_ParVB, d3_ParUsed * d3_ParStride, (n - i) * d3_ParStride, (BYTE **)&vs,
                                  d3_ParUsed ? D3DLOCK_NOOVERWRITE : D3DLOCK_DISCARD);
           for (k = i; k < n; k++) {
