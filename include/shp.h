@@ -253,7 +253,7 @@ struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8
 void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */
 int d2_InitShapes(void);                                    /* tl:0x46b490 */
 int d2_ExitShapes(void);                                    /* tl:0x46b4a0 */
-int d2_DecodeShape32(int x, int y, void *s, D2SURF *surf); /* tl:0x469700 */
+int d2_DecodeShape32(int x, int y, D2FILESHP *s, D2SURF *surf); /* tl:0x469700 */
 #endif
 void d2_SetBlitParams(void *dst, void *src, void *mask, short w, short h,
                       short n); /* 0x47ced0 */

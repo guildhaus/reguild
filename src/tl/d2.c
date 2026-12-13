@@ -24,6 +24,8 @@
 #include "txt.h"
 #include "dd_vesa.h"
 #include "d2.h"
+extern struct ID3DXRenderToSurface *d2_RenderTarget; /* tl:0x71b90c, surface.c; before shp.h (through shp_bank.h), so
+                                                     that d2_FlushQuads' parameter names this file-scope tag */
 #include "shp_bank.h"
 void d2_DrawNothing(
     int x, int y, D2SURF *surf,
@@ -48,7 +50,6 @@ extern int d2_ShapeDXT5;           /* tl:0x62810c, shp.c */
 extern int d2_ShapeFormat;         /* tl:0x628108, shp.c */
 extern int d2_ShapeMaxTile;        /* tl:0x628110, shp.c */
 extern int d2_QuadZ;               /* tl:0x71b928, shp.c */
-extern struct ID3DXRenderToSurface *d2_RenderTarget; /* tl:0x71b90c, surface.c */
 extern char d2_TexPow2;            /* tl:0x6280d0, surface.c */
 extern char d2_TexSquare;          /* tl:0x6280d1, surface.c */
 extern int d2_MaxTexSize;          /* tl:0x6280d4, surface.c */

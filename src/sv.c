@@ -695,7 +695,7 @@ void sv_BuildScreenLayout(int s) {
   surf = d2_MakeSurface(&desc, 0x20);
   if (surf != 0) {
     if (d2_LockSurface(surf) != 0) {
-      d2_DecodeShape32(0, 0, t + *(int *)(t + 0x45), surf);
+      d2_DecodeShape32(0, 0, (D2FILESHP *)(t + *(int *)(t + 0x45)), surf);
       d2_UnlockSurface(surf);
     }
     sv_ViewShape = d2_GrabShape(surf->w - 0x80, 0, 0x80, surf->h - 0x80, surf, 0);
