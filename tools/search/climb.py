@@ -180,6 +180,10 @@ def measure_try(f, variants):
                 fh.write("//-- %d\n%s\n" % (k, text))
         rc, text = run(["dcp", "try", TARGET, f.name, path])
         if "variants=" not in text:
+            if "by a plain scan" in text:              # dcp try does not find the definition: the fallback
+                f.fallback = True
+                out.update(measure_fallback(f, variants[at:]))
+                return out
             sys.stderr.write(text[:2000] + "\n")
             raise SystemExit("dcp try failed")
         for l in text.splitlines():

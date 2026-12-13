@@ -1749,16 +1749,15 @@ void d3fl_UpdateWater(unsigned long time, unsigned int n, D3FLREGION *r) {
    inside the p.x sum (`fst [esp+0x1c]` kept on the stack, tl:0x439381; a statement of its own gives fstp / fld),
    before reg. The vertex loops step v++ before x++ (add ebx, 0x18 before inc ebp, tl:0x4394ff). The draw loop
    reads the texture into a local at the loop's head (`mov ebp, [ecx+4]` before the blend state, tl:0x4398a7).
-   Draft at the image's size: masked by registers and slots 14 hunks: the loads of mask / water / size (the image's
-   order is the source's, tl:0x4392c2), the region loop's head (r->x0 loaded with r->y, tl:0x439335), the
-   DrawIndexedPrimitive arguments (nprims through [edx+esi+0xc] before tr, tl:0x4398f5). */
+   Round 18 (climb.py, three moves; ours): size read before mask and water, row = (r->y & mask) * size after the
+   first x position, and the DrawIndexedPrimitive arguments read through t->wtregs[i] with no tr local give the
+   image's registers and slots at tl:0x4392c2, tl:0x439335 and tl:0x4398f5 (141 bytes before). */
 
 void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
   D3VECTOR4 sun;
   D3VECTOR4 p;
   D3FLWREG *r;
   D3FLREGION *reg;
-  D3FLTREG *tr;
   D3FLVERT *v;
   float k, fy, h, f;
   unsigned int mask, rc, gc, bc;
@@ -1772,18 +1771,20 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
     sun.y = d3fl_DirY.y;
     sun.z = d3fl_DirY.z;
     d3_Normalize(&sun.v);
+    /* round 18 (climb.py): size read before mask and water, the row offset computed after the first x,
+       the draw call's fields read through t->wtregs[i] (no tr): the image's register and slot choices */
+    size = map->size;
     mask = map->mask;
     water = map->water;
-    size = map->size;
     k = 0.5f - (float)fabs(d3_ZAxis.x * sun.x + d3_ZAxis.y * sun.y + d3_ZAxis.z * sun.z);
     t->wvb->lpVtbl->Lock(t->wvb, 0, 0, (BYTE **)&v, D3DLOCK_DISCARD);
     for (r = t->wregions; r->y >= 0; r++) {
-      row = (r->y & mask) * size;
       fy = (float)r->y;
       p.x = map->zAxisX * fy;
       p.y = map->zAxisY * fy;
       p.z = map->negScale * fy;
       p.x = map->scale * (f = (float)r->x0) + p.x;
+      row = (r->y & mask) * size;
       reg = &map->regions[r->flag];
       p.y = map->xAxisY * f + p.y;
       p.z = map->xAxisZ * f + p.z;
@@ -1850,9 +1851,8 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
       d3_SetBlendState(reg->flags.b[0], reg->flags.b[2] & 1, 0, (reg->flags.b[2] >> 1) & 1, 0);
       d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZBIAS, 0);
       d8_Device->lpVtbl->SetTexture(d8_Device, 0, (IDirect3DBaseTexture8 *)tex->d3dtex);
-      tr = &t->wtregs[i];
-      d8_Device->lpVtbl->DrawIndexedPrimitive(d8_Device, D3DPT_TRIANGLELIST, tr->vmin, tr->nverts, tr->start,
-                                              tr->nprims);
+      d8_Device->lpVtbl->DrawIndexedPrimitive(d8_Device, D3DPT_TRIANGLELIST, t->wtregs[i].vmin,
+                                              t->wtregs[i].nverts, t->wtregs[i].start, t->wtregs[i].nprims);
     }
   }
 }
