@@ -18,3 +18,13 @@ library's ordinals (`#10` ioctlsocket, `#11` inet_addr, `#12` inet_ntoa, `#115` 
 Merged from a worker's scratch tools (2026-12): sim.py / iat2.py / iatlist.py / t1.py (the prediction against ours
 and the image, the hand-kept ordinal table) are the default output; seq.py is `--seq`; t2.py (arbitrary edits of
 the sequence) is `--drop` / `--insert`; t3.py (one DLL's full predicted list) is dropped (`--seq`).
+
+The mss32 batch of both games (round 26, notes/tl-layout-deferred.md, IAT): `mss32joint.py` lists the placements of
+sfx's 20 removed imports that give the exe's and the TL's mss32 order at once (2700), `sfxfit.c` (any C compiler;
+`sfx_imports.txt` is its list of sfx's surviving functions with the imports each pulls) searches arrangements of
+sfx's removed wrappers under those placements for the exe's 7 /OPT:ICF survivors:
+
+    python tools/icf/icfsim.py --target exe --dir build/link/exe_r26 --dump build/icf/exe.txt   # then make column 5 strict
+    python tools/iat/mss32joint.py
+    gcc -O2 -o build/iat/sfxfit.exe tools/iat/sfxfit.c
+    build/iat/sfxfit.exe build/icf/exe_strict.txt tools/iat/sfx_imports.txt build/iat/mss32joint.txt 2000000 1 32

@@ -314,8 +314,13 @@ def unit_names(linkdir, name):
 def wanted(A):
     """Mark the member the original kept: the one the ledger has an address for (a_map's strncnt in LIBC:
     the original's only copy lies behind __crtLCMapStringA, 0x5e63a1)."""
-    addr = {'_' + r['name'] for r in csv.DictReader(open(os.path.join(ROOT, 'ledger', 'grades.tsv')), delimiter='\t')
-            if r.get('address') and r.get('target', 'exe') == 'exe'}
+    ledger = os.path.join(ROOT, 'ledger', 'grades.tsv')
+    if os.path.exists(ledger):
+        addr = {'_' + r['name'] for r in csv.DictReader(open(ledger), delimiter='\t')
+                if r.get('address') and r.get('target', 'exe') == 'exe'}
+    else:                                               # the ledger is gone: addrs/exe.txt lists the survivors only
+        addr = {'_' + l.split()[1] for l in open(os.path.join(ROOT, 'addrs', 'exe.txt'))
+                if l.strip() and not l.startswith('#')}
     for c in A:
         c['want'] = (c['game'] and c['name'] in addr) or (c['name'] == '_strncnt' and 'a_map' in c['obj'])
 
@@ -350,6 +355,12 @@ def main():
     else:
         wanted(A)
     act = [' '.join(x) for x in actual_groups(linkdir)]
+    pos = {id(c): i for i, c in enumerate(A)}
+
+    def twins(g):
+        """two copies the image cannot tell apart: one object, neighbours in it (a COMDAT between them moves the
+        survivor's address: the exe's bio_wr_i / bio_wr_f are not neighbours, gm_SumListAmounts / Money are)"""
+        return len(g) == 2 and len({c['obj'] for c in g}) == 1 and abs(pos[id(g[0])] - pos[id(g[1])]) == 1
     ok = same = 0
     gid = {}
     free = set()
@@ -360,10 +371,10 @@ def main():
         objs = {c['obj'] for c in g}
         w = [c for c in g if c['want']]
         # two wanted members, or twins that are neighbours in one object, cannot be told apart in the image
-        state = 'same' if g[0]['want'] else 'free' if len(objs) == 1 and len(g) == 2 and ref is None else \
+        state = 'same' if g[0]['want'] else 'free' if twins(g) and ref is None else \
             'differs' if w or ref is None else 'new'
         same += state == 'same'
-        if len(objs) == 1 and len(g) == 2:
+        if twins(g):
             free.add(n)
         print('group=%d members=%d key=%d,%d survivor=%s wanted=%s %s%s' % (
             n, len(g), g[0]['size'], g[0]['nrel'], label(g[0], units), ','.join(label(c, units) for c in w) or '-',

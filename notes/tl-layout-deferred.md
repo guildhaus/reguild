@@ -6,6 +6,72 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 26 (2026-12-13, at ebc66a43): every difference of the raw image, its cause, what it waits for
+
+Measured with our TL against the original (scratch rawcmp / shift scripts: each addrs/tl.txt name's address in our
+map minus the image's, printed where the difference changes). PE file: 2494464 bytes both, 1933682 bytes differ
+(.text 1932178, .rdata 574, .data 927, headers 3, .data1 / .rsrc 0). Every one of them follows from the rows below.
+
+| # | difference | size | cause | waits for |
+|---|---|---|---|---|
+| 1 | headers: entry point (+0x40), .text virtual size 0x2136f5 / 0x2136b5 (+0x40), .data virtual size 0xf03344 / 0xf03304 (+0x40) | 3 bytes | rows 2..4 and 7 | them |
+| 2 | game .text, the drafts' sizes: d3fl_PrepareWater 4560 / room 4544, d3_CornerCB 1376 / 1392, d3sm_ShadowCB 2064 / 2048, d2_DrawSlider 4688 / 4704, d2_DrawTextLine 1536 / 1488, d2_CreateWindow 944 / 960, d2_RedrawView 1408 / 1440, sv_TabButtonRow 336 / 320, ai_ShowBldCarts 656 / 640 (16-aligned COMDATs; the other 32 drafts are at the image's size) | net +32 at the game's end | the draft bodies | these 9 drafts at their room |
+| 3 | game .text, /OPT:ICF game survivors: empty (image d3t_InflateObjectTree, ours d3io_NoopCallback / lobby's), `return 0` (ch_CreateLowPolyBody / evtc's), `return 1` (ai_UseGoodNoEffect / evtc_Dummy), NextMat (agi_NextMat / bgi_NextMat); rmsg's pair, bio_wr_i / f and gm_SumListAmounts are the image's | 16-byte local shifts, net 0 | LINK's sort of the whole COMDAT array (below) | the TL's array (row 5) |
+| 4 | library .text: the d3dx8 / LIBCMT survivors of 14 more groups (createmesh's GXTri3Mesh twins, cd3dxcodec's destructors, sse / sse2, jpeg's ignore / output_message and jpeg_mem_term, OnResetDevice, AddRef, zcfree, strncnt) and the alignment behind them | net +32 | the same sort | row 5 |
+| 5 | the /OPT:ICF array itself | 48 of 66 model groups right (icfs, unconstrained groups free; icfsim: 32 same, 28 differs, 6 new) | the array's composition: the COMDATs of the TL's own unit versions that /OPT:REF removed are not known | a fit with invented COMDATs, independent of the drafts (below) |
+| 6 | .rdata: mss32's IAT / INT, 19 of 31 entries (12/31 at the image's index; every other DLL exact, 210/229) | 38 dwords | the places of sfx's 20 removed wrappers (shared with the exe) | a joint refit with the exe (below) |
+| 7 | .data: d2_Quads (0x2b000 bytes) in shp's common group (ours 0xfb62e0..) instead of last of the game's commons (image 0x14f6f40, after udp's group); the in-group name order then pads +0x40 | 1 pointer + the commons' extent | the owner of d2_Quads' tentative definition | open (below) |
+| 8 | .rdata / .data / .text: code pointers and relocated operands into the shifted .text, the commons' end | the rest | rows 2..4, 7 | them |
+
+Independent of the drafts (checked this round on icfsim's array): setting the 9 off-size drafts to their room, alone or
+all together, and d3_CornerCB's +1 / d2_RedrawView's -1 relocation, moves no TL survivor (round 10's sv_TabButtonRow
+lever is gone with the array changes since). So rows 3..5 wait only for the array's composition, row 6 for the exe, row 7
+for its owner; row 2 alone waits for draft work.
+
+What the drafts must reach for the layout (row 2): the 9 sizes above (16-aligned COMDAT = the room in addrs/tl.txt);
+their relocation counts do not move any survivor (tested for the two known deltas). With them, the game part ends at
+the image's address once the four game survivors (row 3) are right; the library part then needs row 4.
+
+### Row 5: the TL's /OPT:ICF fit, this round
+
+`icfs pads` (8 invented COMDATs before one element, keys 16a / r <= a, hill climb, 15 restarts) at d8_vesa's end
+(element 416), d3_fl (827) and shp (1439): best 58, 59, 59 of 66. A fit needs more invented code at more places than
+any single TL-only unit plausibly lost, so none is applied (as round 10).
+
+### Row 6: mss32 jointly with the exe, this round
+
+`tools/iat/mss32joint.py`: all mss32 contributions share one sort key, so per target LINK permutes the batch's 51
+positions in a fixed way; 2700 placements of the 20 hidden imports give both images' mss32 order (both 31/31), none
+with a hidden import before AIL_startup (the exe's has sfx_SetRedistDir and sfx_MsCount there). `tools/iat/sfxfit.c`
+then judges the exe's 7 /OPT:ICF groups for arrangements of sfx's wrappers in those placements (array from a /VERBOSE
+relink of the exe, `tools/icf/tl_link.py exe`; the model gives the exe link's survivors 7/7):
+- the wrappers' current bodies, any of the 2700 placements, random places / key permutations (4.5 million trials): no
+  arrangement keeps the exe's survivors; group 4 (rmsg's `return` pair, 16,0) never comes out right;
+- only the moves a placement forces (the 19 placements within 8 moves, the 505 within 10), the movers' keys varied
+  (16-byte ones to 16..64 x 1..3 relocations, or every mover +-16 / +-1): 5 hits in 6 million trials, each with a
+  wrapper at (16, 4), which no 16-byte function reaches (four DIR32 / REL32 operands need 20+ bytes);
+- the two wrappers before sfx_Startup kept there without an mss32 call and two new wrappers placed: no hit (group 1,
+  sv_ReturnZero's 20 copies, is right in 1 of 100000);
+- TL-only levers (the TL's own hidden imports in other DLL batches, Rich Import0 x224 kept): no single or double swap
+  of main_PaintWindow's three hidden USER32 imports against an import anywhere in the game's batches gives the TL's
+  full table; any single extra import leaves mss32 at 12/31.
+Applied and reverted: a placement that kept 7/7 under icfsim's old rule (sfx_SetRedistDir / sfx_MsCount at 32,1,
+8 wrappers moved) changed the exe's image (.text 424 bytes): the exe's bio_wr_i / bio_wr_f are not neighbours in
+bio_rw.obj (bio_wr_v3 / v4 between them), so the image tells them apart; icfsim marked every same-object pair free.
+Fixed: icfsim marks a pair free only when the two COMDATs are neighbours (the exe's gm_SumListAmounts / Money are).
+So row 6 needs other levers in the exe as well (the exe's other invented knobs: chc_ArgFloat, udp_LocalAddresses,
+ch_SlowDown, vfs_RealFileSize, sfx's sized wrappers), one search over the exe's whole fit with the joint placement as
+a constraint.
+
+### Row 7: d2_Quads, this round
+
+LINK experiments (scratch, the toolchain's CL / LINK, /OPT:REF): a common that a later command-line object or a library
+member defines larger stays with the object of its first complete tentative definition; `T a[];` (incomplete, no
+extern) does not make its object the owner. So the image's place (after udp's group, before the d3dx8 members' .bss)
+needs the first owner in link order before udp (bio, bio_rw, bmp: none includes a d2 / shp header) or an object first in
+link order whose code is all removed (the place of surf.obj, the TL's code-less 154th object, is free: the image does
+not fix it). No source form with evidence found; open.
+
 ## /OPT:ICF survivors (measured 2026-12-12, after 67d42d39)
 
 dcp compares a relocation by the name it reaches, and a folded group's names all reach the survivor, so it does not
@@ -65,6 +131,7 @@ server's log has 5 groups, not the 7 server_survivors.json listed); icfs.c holds
 
 ## Import address table (mss32's order)
 
+Round 26 (top): the 2700 joint placements and the search of the exe's /OPT:ICF fit over them.
 The image's hint/name strings (.idata$6, LINK's pull order) equal ours, Rich equals ours entry for entry, and
 tools/iat/iatsim.py predicts our IAT 229/229 and the image's 210/229: every DLL but mss32 (12/31) at the image's
 index. The mss32 batch is sfx's, the same in both targets (31 visible imports, 20 of sfx's unlinked wrappers: the
@@ -91,6 +158,7 @@ that moves changes the exe's image, so the TL's mss32 row stays at 12/31 until a
 
 ## The raw image (measured 2026-12-12, after 67d42d39)
 
+Superseded by round 26's table at the top (2026-12-13: .text +0x40, the drafts' net +32 and the library's +32).
 Headers: entry 0x6081a3 (image 0x6082a3), .text vsize 0x2135b5 (0x2136b5), .data vsize 0xf03344 (0xf03304);
 image size, .rdata, .data1 and .rsrc sizes equal. Differing raw bytes: .text 2081989 of 2179072 (everything behind
 bio_rd_v3 is shifted), .rdata 719 of 45056 (mss32's IAT, code pointers), .data 1404 of 258048 (code pointers
