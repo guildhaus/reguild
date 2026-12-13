@@ -346,6 +346,49 @@ shape functions main.c, sv.c and d2.c declared (k 11 in lcamt). ChangeProfession
 cm_RunCouncilSession stay: their constraints conflict with lcdom's, svtip's, f3gmt's and d3_anim's byte functions
 (the reasons there). dcp status tl: 8452 / 41.
 
+Round 29 (2026-12-13, the 9 drafts whose size differs from their room: each read against the image for a structural
+difference, the relocation counts measured; climb.py (2 rounds) on d2_RedrawView, d2_DrawTextLine, d2_CreateWindow,
+ai_ShowBldCarts, sv_TabButtonRow, 3 rounds on d3_CornerCB). One to its room, none byte:
+
+- d3_CornerCB (1376 -> 1392 = room, raw 1379 as the image's; differing 312 -> 56; relocations 32 -> 33 = the
+  image's): the fourth corner's test goes through `p = &c->pt[3]` as in the exe's d3_CornerCB (0x448dbb). The image
+  reads d8_DisplayMode.Width twice there (tl:0x43d20d / 0x43d223, the +1 relocation) and loads every operand into
+  a register before the sub; with c->pt[3] written out VC6 folds the two Width loads and subtracts from memory. It
+  also gives the image's slots of t, x, y (0x24 / 0x1c / 0x20). p for pt[0] too (the exe's other p) is worse (1274,
+  +48). Left: the anim loop's load order (tl:0x43cf4d) and SIB base / index orders; climb's best is 54 (the repeat
+  loop counted with k).
+- Relocation counts (DIR32 / REL32 fields: absolute operands, calls, jump-table entries, counted over each code
+  range): after d3_CornerCB all 9 equal the image's. d2_RedrawView's -1 (round 10's count) is not there any more:
+  46 / 46 with the jump table.
+- Ruled out as structure, so the other 8 stay off-size by allocation: d2_DrawTextLine reaches its room with a
+  segment pointer `D2SEG *t = &d2_TextSegs_tbl[j]` (climb, 1536 -> 1488, differing 978), but the image's
+  relocations are the indexed form's (74: `[edi + d2_TextSegs_tbl + k]` at each access, edi the offset j * 0x10c
+  from `xor edi, edi`, tl:0x45edfe; the pointer form has 60): not taken. sv_TabButtonRow reaches its room with
+  unsigned wmax / step (climb, differing 195): the divisions are signed (round 20). ai_ShowBldCarts reaches its
+  room by moving txt_Format into the 'D' arm (climb, 42): a meaning change (round 20); `twocalls` / `!=` forms of
+  the same arm stay at 656 (283 / 296). d2_CreateWindow: d2_LastWindow stored before d2_LastWindowPtr (the image's
+  store order, tl:0x462310) and `return d2_LastWindow` change nothing (842); climb's best caches win->flags (round
+  20's meaning change). d2_RedrawView: climb's best (514) keeps o->highlighted in a float local across the shape
+  calls (the image rereads [esi + 0x3c] for mode). d3sm_ShadowCB: the radius computed before fl (the image's fld /
+  fdiv stands right after mem_Alloc, tl:0x44faf0) grows it to 2080; f = 50.0f / h->cell.x first 1667 at 2064.
+- Three of the drafts need the same thing: a candidate c2trace rejects with `memory: savings 0 < 1` is in a
+  register in the image: ai_ShowBldCarts' const 0 (lines count = 0 / for (i = 0)) in ebx, sv_TabButtonRow's wmax
+  piece in ecx, d2_DrawTextLine's segment offset k#338 in edi. Not a compiler difference: byte TL functions have
+  such pieces left in memory with registers free (d2_DrawTextBox: 10). So the original has one more reference to
+  each (or a piece boundary less); none found in the image's code (every use there is one of ours).
+- d2_DrawSlider (-16): head merging of spr0->h (`xor ecx, ecx; mov cx, [ebp + 6]` above the greyed test; the image
+  loads it in each arm, tl:0x45bbf8 / 0x45bd23), and w->x read from the frame instead of [esi + 0x10]: allocation
+  and block order over 13 sites of 3..12 bytes; d3fl_PrepareWater (+16, raw +20): 5..10 bytes each in the
+  diagonals loop (tl:0x436bcf, round 14's id window), the strip loop's map->n (tl:0x43718b, ours stores it in
+  two slots) and the tile part; d3sm_ShadowCB (+16): the image keeps a / b / c in esi / ebp / ebx and s / h / obj
+  in slots in the triangle loop (s split: ebx and [esp + 0x20], frame 0x58; ours 0x54 now, against the source comment's "the frame is the
+  image's 0x58", s in edi throughout).
+
+Raw image after d3_CornerCB: 1458650 -> 1953155 bytes differ (everything behind 0x43cd80 moved by 16 against the
+other drafts' errors; the metric only falls once the remaining 8 are at their room). /OPT:ICF (icfsim on the real
+link, tl_link.py): 60 of 64 groups right, unchanged (the same 4 wrong: `return 0`, empty, cd3dxcodec's destructors
+and deleting destructors). dcp status tl: 8452 / 41.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -380,7 +423,7 @@ cm_RunCouncilSession stay: their constraints conflict with lcdom's, svtip's, f3g
 | d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 0 (byte, round 21) | 19 | 32 | 18 | 7 / 1 / 10 |
 | d8_EnumAdapters | d8_vesa | TL-only | | 1359 | 1360 | +0 | 388 | | | 32 |
 | d3_ResetDevice | d3_engine | TL-only | | 371 | 384 | +0 | 0 (byte, round 21) | | | 13 |
-| d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1376 | -16 | 312 | 45 | 28 | 15 | 0 / 0 / 16 |
+| d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1392 | +0 | 56 (round 29) | 45 | 28 | 15 | 0 / 0 / 16 |
 | ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 0 (byte, round 17) | 5 | 18 | 3 | 15 / 0 / 11 |
 | d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 0 (byte, round 21) | 32 | 57 | 14 | 15 / 11 / 30 |
 | sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |

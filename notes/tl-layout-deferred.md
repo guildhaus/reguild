@@ -6,6 +6,29 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 29 (2026-12-13): the off-size drafts (row 2 of round 26)
+
+d3_CornerCB is at its room; the other 8 stay off (allocation; notes/tl-draft-causes.md, round 29). Relocation counts
+(absolute operands, calls and jump-table entries over the code range) now equal the image's for all 9; round 10's
+d3_CornerCB +1 is fixed and d2_RedrawView's -1 no longer measures.
+
+| draft | ours / room before | ours / room now | image raw | relocations ours / image | differing |
+|---|---|---|---|---|---|
+| d3fl_PrepareWater | 4560 / 4544 | 4560 / 4544 | 4535 | 71 / 71 | 3328 |
+| d3_CornerCB | 1376 / 1392 | 1392 / 1392 | 1379 | 33 / 33 (was 32) | 312 -> 56 |
+| d3sm_ShadowCB | 2064 / 2048 | 2064 / 2048 | 2040 | 41 / 41 | 1685 |
+| d2_DrawSlider | 4688 / 4704 | 4688 / 4704 | 4699 | 158 / 158 | 2259 |
+| d2_DrawTextLine | 1536 / 1488 | 1536 / 1488 | 1483 | 74 / 74 | 1109 |
+| d2_CreateWindow | 944 / 960 | 944 / 960 | 950 | 39 / 39 | 842 |
+| d2_RedrawView | 1408 / 1440 | 1408 / 1440 | 1433 | 46 / 46 | 687 |
+| sv_TabButtonRow | 336 / 320 | 336 / 320 | 319 | 5 / 5 | 300 |
+| ai_ShowBldCarts | 656 / 640 | 656 / 640 | 640 | 50 / 50 | 616 |
+
+Game .text net: +32 -> +48 at the game's end (d3_CornerCB's +16 no longer cancels the others). Raw image 1458650 ->
+1953155 bytes differ: everything behind tl:0x43cd80 moved by 16 against the remaining drafts; the metric falls only
+once all 9 are at their room. The real link keeps 60 of 64 /OPT:ICF groups (icfsim on tl_link.py's link: unchanged,
+the round 28 functions not refitted).
+
 ## Round 28 (2026-12-13, after ebd9afda): the model validated, a partial /OPT:ICF fit with 10 minimal functions
 
 **Model.** icfsim had two errors, both found against our TL link's link.log: (1) a static relocation target was
