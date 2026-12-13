@@ -239,6 +239,57 @@ in the TL but takes the exe from byte to 29, and the image stores npresent's 0 w
 (tl:0x4c74a8, after the test of a->used): not taken. `--declset` gives 4 at five extra declarations: a
 declaration-set case, for the final fit. dcp status tl: 8445 / 48.
 
+Round 21 (2026-12-13, per draft the first real divergence read from `dcp diff tl`, its cause from
+notes/vc6-matching.md, targeted `dcp try` batches, climb.py only from a hypothesis seed). Five byte, one closer:
+
+- d3_DrawObjectCB (80 -> 0): the frame-stamp case is the first arm of an if / else-if with one final `return
+  m->flags`, so ebp is pushed behind the surf test as in the image (tl:0x4316e0, shrink-wrapped behind the guard);
+  the y sum's member read parenthesised (climb.py) to tie the z sum's address temporaries (tl:0x4317cf).
+- d3_ResetDevice (357 -> 0): the result is a char local, 0 at the top (xor ebx, tl:0x434123), 1 after the restore,
+  one `return ret` (mov al, bl, tl:0x43428e); the early `return 1` gave its own epilogue.
+- d3t_GetFootprint (396 -> 0): both height loops index m->points[i] instead of walking a pointer p; the
+  strength-reduced pointer then starts in the preheader behind the guard as in the image. Parens on the second
+  sum's first product are ours, an id lever.
+- d3sky_Build (308 -> 0): the index loop's tests read i = y * 8 + x (the pushed indices stay x + .. + y * 8), so
+  fog[i] shares the first loop's walk and distance ([esp + 0x1c], tl:0x44ec35, s in edi); i unsigned (climb.py)
+  sorts the walk before the distance in [ebx + edx] (tl:0x44ec3d).
+- d3sky_DrawLayer (208 -> 10): rows counted with y, i = y * D3SKY_COLS + x, the fields stored in order (sx first).
+  Left: the image stores (right - left) before loading top for dy (tl:0x44e6b3); 24 dx / dy spellings and all 24
+  orders of the four statements before the loop leave it (scheduling).
+
+Diagnoses of the drafts that stay (first real divergence -> cause class):
+
+| draft | diff | first real divergence | cause class |
+|---|---|---|---|
+| d3iot_LoadBGF | 1 | `cmp [ebx + edx + 0x28]`, tl:0x442030: SIB order | ids: the SR offset temp (0x81d) must land in 0x800..0x80c; `if (0)` shifts by 32 cannot change its residue |
+| d2_DrawWindow | 4 | reload order `mov eax, [esp + 0x48]` vs edx at +0x49c | ids / reload order |
+| d2_OpenForm | 4 | d2_Objs_ptr SIB order | ids |
+| ai_CharInfoPanel | 4 | reload order esi / ebx | declaration set (list) |
+| d3anim_CalculateAnimNormals | 6 | `[esi + eax + ..]` SIB order (0x807 vs 0x800) | ids |
+| d2_DrawWindowText | 7 | object-walk sum at +0x13cf: the image adds o->w (loaded unfolded into edx) to the o->x CSE | the sort puts a load before a leaf, so o->w is a leaf (CSE / variable) or a non-folding `+=` in the original; 26 forms (+=, holders, casts) give 7 or the fold (893); FontHeight / HelpY follow |
+| ai_ChangeProfessionWindow | 9 | ebx / edi reload order at a loop head | declaration set (list) |
+| d3sky_DrawLayer | 10 | `mov [esp + 0x10], edx` (right - left) before `mov esi, [ViewportInfo + 4]`, tl:0x44e6b3 | scheduling |
+| d3iot_ExpandVerts | 12 | frame slot [esp + 0x38] vs [esp + 0x24] | frame slot sharing (refs / cnt) |
+| d2_PlanTiles | 14 | `rep movsd` count register (ecx vs eax) | register allocation |
+| d2_ReadBmpPixels | 15 | test sum p[0] + p[1] + p[2], the image's sorted order p1, p0, p2 | ids: C1 canonicalises the terms (all 12 orders the same VNs); p + 2 / p + 1 are made 4 apart and tie, the tie keeps p2 first; the original makes p + 1 or p + 2 elsewhere (an earlier statement) |
+| d3_GetBoxVerts | 15 | lea order and fmul product order at +0x25a | ids |
+| d3fl_Prepare | 21 | `push edi; mov [esp + 0x10], ecx` before the fld st(2) block | scheduling / prologue push placement |
+| d2_MakeSurface | 23 | tw / th in esi / edi swapped | register priority tie |
+| d3sm_Build | 24 | corner sum operand order (fld [ebp + 0xc] first) | ids |
+| d3s_TerrainShadowMesh | 53 | head: rect[0] in edx and rect[2] in ecx (ours ecx / ebp); the image clears v / idx / ntris before &v's push (tl:0x44d404) | scheduling of the head; all 120 orders of the five head statements and three spellings give 53 or worse |
+| d3anim_GetMesh | 70 | the 0 exits join the anim return's pops with eax = mesh's 0 web; the anim mesh loaded to eax and copied to esi (mesh split) | return-web shape: v1 (`return s->mesh->dxMesh` after the if) gives the stock tail but its own xor-eax epilogue (152, +16); a goto / shared return gives 84 |
+| init_SetDetailLevel | 154 | block layout: the image places the set-2 arm right after the size / map test (tl:0x50188b) and the `ai_GfxFloorLod == 2` test jumps back to it | block order; the earlier rounds' list of forms (ternary, switch, set-2 first, duplicated arms, goto, int / unsigned set) all compile to the same graph |
+| ai_CreditListWindow | 151 | ebp / ebx and edi swapped from the prologue (the window pointer in ebp, the 1 in edi) | register allocation from the first web (ids or the declaration set) |
+| d2_DrawShp | 283 | frame slot [esp + 0x1c] vs [esp + 0x20] at +0x5c, the image 0x12 bytes shorter | frame layout + a shorter body (earlier rounds) |
+| cm_RunCouncilSession | 5597 | tl:0x4c75ec mov edi, 1 (the holders loop's constant register) | declaration set (list; `--declset` 4) |
+
+The larger drafts not listed (d3anim_WriteVerts, d3fl_PrepareWater, d3fl_BuildLayers, d2_DrawSlider, d2_LoadBank,
+d3sm_ShadowCB, ai_AlchemistCandidates, d2_DrawTextLine, d2_CreateWindow, d2_QueueShape, d2_RedrawView,
+ai_ShowBldCarts, d8_CreateDevice, d8_EnumAdapters, sv_TabButtonRow, d3_CornerCB, sv_ButtonRow, d3s_MeshFromMap,
+d3s_ShadowTriangle, ai_TutorialInitChapter3, d3anim_CreateMorphAnim, ai_CalcMeisterWache, ai_CalcMeisterDiebe) keep round 20's
+diagnoses: climb's best rows there are meaning changes, the rest are on the declaration-set list. dcp status tl:
+8449 / 44 (exe 7377 / 7377 image=equal, server image=equal).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -270,20 +321,20 @@ declaration-set case, for the final fit. dcp status tl: 8445 / 48.
 | d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 0 (byte, round 20) | 21 | 4 | 3 | 0 / 0 / 2 |
 | d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 0 (byte, round 20) | | | 3 |
 | d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 0 (byte, round 17) | 14 | 2 | 2 | 0 / 0 / 0 |
-| d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 396 | 19 | 32 | 18 | 7 / 1 / 10 |
+| d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 0 (byte, round 21) | 19 | 32 | 18 | 7 / 1 / 10 |
 | d8_EnumAdapters | d8_vesa | TL-only | | 1359 | 1360 | +0 | 388 | | | 32 |
-| d3_ResetDevice | d3_engine | TL-only | | 371 | 384 | +0 | 357 | | | 13 |
+| d3_ResetDevice | d3_engine | TL-only | | 371 | 384 | +0 | 0 (byte, round 21) | | | 13 |
 | d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1376 | -16 | 312 | 45 | 28 | 15 | 0 / 0 / 16 |
 | ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 0 (byte, round 17) | 5 | 18 | 3 | 15 / 0 / 11 |
-| d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 308 | 32 | 57 | 14 | 15 / 11 / 30 |
+| d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 0 (byte, round 21) | 32 | 57 | 14 | 15 / 11 / 30 |
 | sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
 | d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 283 | | | 2 |
-| d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 208 | 37 | 33 | 9 | 3 / 0 / 21 |
+| d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 10 (round 21) | 37 | 33 | 9 | 3 / 0 / 21 |
 | d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 253 | 13 | 69 | 12 | 3 / 2 / 52 |
 | init_SetDetailLevel | f3init | b 20 | 275 | 230 | 240 | +0 | 154 | 12 | 2 | 2 | 1 / 1 / 0 |
 | ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
-| d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
+| d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 0 (byte, round 21) | 17 | 11 | 2 | 2 / 1 / 1 |
 | d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
 | ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 (declaration set: byte at count 41; padding reverted, round 18) | 14 | 10 | 5 | 2 / 0 / 5 |
 | d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 4 | 112 | 24 | 1 | 1 / 1 / 21 |
