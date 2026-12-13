@@ -513,18 +513,19 @@ char d3_DrawObjectCB(D3OBJECT *obj) {
    its stock object is a mirror. Counts the points and triangles. Returns 1. Names are ours. Open (draft, 6 bytes):
    the image keeps s->mesh in eax and obj->material in edx from tl:0x431899 and so reads s->mesh once for the loop;
    ours swaps the two and reloads it (tried: the radius / scale statements swapped, a mesh or material local, the
-   loop's start, declaration orders). */
+   loop's start, declaration orders). Byte since round 20 (climb.py): r declared in the drawing block. */
 
 char d3_DrawObject(D3OBJECT *obj, void *unused) {
   D3SURF *s = obj->info;
   ID3DXMesh *mesh;
-  float r, scale;
+  float scale;
   D3RENDERREC *rec, *prev;
   TSTEXTURE *tex;
   char lit;
   int i;
 
   if (s->mesh && s->mesh->dxMesh && obj->material) {
+    float r;
     mesh = d3anim_GetMesh(s, &r);
     prev = 0;
     lit = 0;
