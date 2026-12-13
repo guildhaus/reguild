@@ -8688,6 +8688,13 @@ the bytes no portable form gives.
   `char *itoa(int value, char *buf, int radix)`), or give an unprototyped `f();` its true prototype when the
   calls push the same (he.c's amt_ChangeDistrictOpinion(char *c, int d, int v)). `dcp grade NAME` names a
   shift that works; probe with typedefs only to learn the range, never commit them.
+- **Casts added for a stricter compiler are not a plain shift either** (2026-12-13): casting lcamt.c's five
+  pointer-returning sv_RunFrame callbacks (`(void (*)())f` and `(void *)f` alike) dropped the exe's
+  ai_CharInfoPanel and made the TL's byte; with N = 1..6 dummy externs added above them no N kept the exe's (alone,
+  N = 1, 4, 5 keep it), so the casts do not act as k extra declarations. Left uncast (clang rejects the five
+  calls); lc.c's and lcdom.c's one cast each were neutral. A conflicting prototype whose fix changes the count
+  (the TL's 2-parameter tex_Init for d3_engine.h's 4-parameter one, k = -4) can keep the count with the rename
+  idiom (`#define f f_exe` around the old declaration, include/d3_engine.h).
   Probe the whole period, both directions: d3anim_CreateMorphAnim (2 ins, its if (0) block tuned for one
   count) fell to 4 after a rewrite of d3anim_StepObject above it; typedefs before it gave 2 at +6..8, +23..33,
   +36..40 and +56..60 (= -8..-4), so deleting StepObject's four dead locals (`D3SURF *c`, `keys, k0, k1`;
