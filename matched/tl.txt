@@ -4385,6 +4385,7 @@
 0x005b51e0 ai_PlotNoFirstChart
 0x005b5330 ai_PlotNoSecondChart
 0x005b5480 ai_PlotCombinedChart
+0x005b55f0 ai_DrawStatisticsCharts
 0x005b5b40 ai_CityStatsPanel
 0x005b5f30 ai_PlayerComparePanel
 0x005b6280 ai_PrivilegesPanel

@@ -220,7 +220,7 @@ status tl: 8432 / 61.
 | d3_GetBoxVerts | d3_vtx | b 37 | 711 | 892 | 896 | +0 | 15 | 23 | 6 | 6 | 0 / 1 / 0 |
 | d2_ReadBmpPixels | surface | b 27 | 325 | 521 | 528 | +0 | 15 | 18 | 3 | 3 | 0 / 0 / 0 |
 | d2_PlanTiles | shp | TL-only | | 410 | 416 | +0 | 14 | | | 3 |
-| ai_DrawStatisticsCharts | lcamt | b 79 | 1422 | 1353 | 1360 | +0 | 13 | 63 | 12 | 2 | 1 / 4 / 10 |
+| ai_DrawStatisticsCharts | lcamt | b 79 | 1422 | 1353 | 1360 | +0 | 0 (byte, round 18) | 63 | 12 | 2 | 1 / 4 / 10 |
 | ai_CalcMeisterWache | ai | a | 2340 | 2340 | 2352 | +0 | 10 | 0 | 8 | 0 | 8 / 0 / 4 |
 | ai_CalcMeisterDiebe | ai | a | 4100 | 4100 | 4112 | +0 | 10 | 0 | 11 | 3 | 11 / 0 / 4 |
 | ai_ChangeProfessionWindow | lcamt | b 23 | 1211 | 1200 | 1200 | +0 | 9 | 19 | 2 | 0 | 1 / 0 / 0 |

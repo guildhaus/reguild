@@ -5212,12 +5212,10 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
    base chart returned and its half) on the right, and along the bottom one tick per round back from the game clock
    ai_Time_rec, a longer tick and the year at each round in the first month of a year. The pen size is restored */
 
-/* Open (tl): registers: the chart's x - 0x37 in edi via lea (tl:0x5b584d), ours add ebp, -0x37 (the CSE takes the
-   dying width's register; the exe recomputes it with lea at each use). Tried (polish round 4): mid / textW in y, x, i,
-   round; a named x for width - 0x37 / width - 0x3c; mid first in the block; mid + 8 folded; scale from
-   d2_WinsTbl[win].w; height read first; width - 1 named. Round 12: 0..63 dummy externs in front: all 13 bytes
-   (not declaration-set sensitive). exetldiff --ours: the exe's original keeps mid in edi as ours; the TL's has a
-   CSE of width - 0x37 in its own register (lea) and mid in ebp. */
+/* The middle row's y, (height - 0x1e) / 2, written at its three uses (no named local): the TL's image then keeps
+   the CSE of width - 0x37 in edi via lea (tl:0x5b584d) and the half height in ebp, as its original; the exe's stays
+   byte with the same text (its original keeps the half height in edi). Found by climb.py (round 18); with a named
+   mid the CSE took the dying width's register (add ebp, -0x37), 13 bytes. */
 void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   unsigned char old;
   int top;
@@ -5229,7 +5227,6 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   int pct;
   int y;
   int x;
-  int mid;
   int obj;
   int textW;
   float range;
@@ -5277,15 +5274,14 @@ void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   if (top != 0) {
     d2_PlotLine(width - 0x3c, 8, width - 0x3c, height - 0x13, 0x10, 0x10, 0x10);
     d2_PlotLine(width - 0x37, 8, width - 0x3c, 8, 0x10, 0x10, 0x10);
-    mid = (height - 0x1e) / 2;
-    d2_PlotLine(width - 0x37, mid + 8, width - 0x3c, mid + 8, 0x10, 0x10, 0x10);
+    d2_PlotLine(width - 0x37, (height - 0x1e) / 2 + 8, width - 0x3c, (height - 0x1e) / 2 + 8, 0x10, 0x10, 0x10);
     txt_Format(buf, (intptr_t)"%i", top);
     textW = d2_TextWidth(buf, 0x55) + 2;
     obj = d2_CreateWinText(width - 0x3c, 5, buf, d2_LastWindow);
     d2_Objs_ptr[obj].w = textW;
     d2_Objs_ptr[obj].rightAligned = 1;
     txt_Format(buf, (intptr_t)"%i", top / 2);
-    obj = d2_CreateWinText(width - 0x3c, mid + 5, buf, d2_LastWindow);
+    obj = d2_CreateWinText(width - 0x3c, (height - 0x1e) / 2 + 5, buf, d2_LastWindow);
     d2_Objs_ptr[obj].w = textW;
     d2_Objs_ptr[obj].rightAligned = 1;
   }
