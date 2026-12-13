@@ -10434,7 +10434,17 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 - **ai_AlchemistResearchWindow (TL, shared source with the exe, exe byte)**: the TL frame 0x260 against the
   image's 0x25c, the code otherwise the same (masked diff: only sub / add esp and the slot numbers). The
   declaration-count scan 0..63 no effect; giving the TL cm.h's d2_CreateWinText short coordinates (as the exe's)
-  no effect either. Open.
+  no effect either. Round 10: byte with `int x; int y;` block locals of each of the two place loops (both
+  targets byte; x alone is enough for the frame, x and y kept as one pair). Found by mapping the slots: a
+  CFG walk over both images that tracks esp per instruction and names each `[esp + d]` by its frame offset
+  (scratch slots.py), paired instruction by instruction (the code is equal masked). Ours gave the TL's spill
+  of slot->id (the `&ai_Goods[slot->id]` address, id << 6 + id, read twice) a slot of its own, the image
+  shares it with the spilled x + 0x3c of the same loop: a function-scope x lives across both loops and the
+  do-while between them, and the packing of the short temps around it came out one slot wider. Lever: when
+  only the frame size differs and the extra slot holds a compiler temp, give the loop's own variables block
+  scope (the declaration order of the function-scope locals, 42 moves, and unused locals do nothing). `dcp
+  try` shows a frame-only change as `first=+0x2` in every variant; read the frame from `dcp replay tl UNIT FILE`
+  plus `dcp disasm-obj` instead.
 - **d3_CornerCB (TL, +32)**: ours puts the loop counter in c's dead parameter slot ([esp+0x84]), the image at
   [esp+0x10] with a frame of 0x6c; 27 per-loop counter combinations best 1408 (room 1392); `void *arg` worse.
 - **d2_DrawWindow (TL, -31 at 1856 / 1888)**: the side loop's last two arms; the image's arm for k == n - 1 saves

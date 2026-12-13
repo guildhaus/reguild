@@ -37,6 +37,28 @@ of them to the image's extents changed the model's hits from 34 to 33 of 64), an
 end, once the drafts are byte: then the array's keys are the image's, and the order of the TL-only COMDATs (the
 exe's survivors must not move: exe-only COMDATs in shared units are 14, so the exe's array is nearly fixed) is the
 only free part.
+Round 10 (2026-12-13, after ai_AlchemistResearchWindow byte): does the fit wait for the off-size drafts? No.
+The model (icfsim's array of our link, checked against our link.log: all 60 primary fold groups with LINK's
+survivor; the 4 others are transitive) scores 31 of the 60 groups the image's survivors constrain (game 2 of 7,
+library 29 of 53). With every draft's key set to the image's (size = room for the 12 off-size drafts; relocation
+counts from a DIR32 / REL32 count of both images' code: d3_CornerCB +1, d2_RedrawView -1, the others equal) it
+scores 30: chance level (one random COMDAT inserted among the game objects: median 32, 5000 trials; every single
+deletion of one of the 7274 COMDATs: median 32, best 43). Only one off-size draft moves any survivor at all:
+sv_TabButtonRow (ours 336, the image's 320) decides group 58 (sse_ / sse2_D3DXMatrixMultiply, key 336: our
+key joins its run); the other 11 change nothing alone or together, nor do the two relocation counts. So the
+sizes matter for one group, and the rest is decided by the array's composition: COMDATs the image cannot show
+(functions /OPT:REF removed from the TL's own versions of the units, whose number, keys and places are not
+known) and their positions. Tried and ruled out as the decider: surf.obj's place in the link order (its 12
+COMDATs are all discarded, so the image does not fix it; every one of the 153 object boundaries: 23..40 of 60,
+no outlier), VC7's qsort (median-of-three, as a later msvcrt.dll could have given LINK; a scratch port of VC7's
+qsort.c written from memory, not checked against a binary): 25 of 60, worse than
+VC6's. A fit therefore needs about 60 bits from invented COMDATs; the exe's 5 constraints took two invented
+bodies, and a pads hill climb here stopped at 49 of 64. No fit applied: any one found now would be a fit of
+invented keys with no evidence for them, and it would have to be redone after sv_TabButtonRow reaches 320.
+What the fit needs: sv_TabButtonRow at the image's size (the one draft that counts), then a search over removed
+functions in the TL's own units (src/tl/*.c and the shared units' TL versions) with the room-sized array
+(scratch: icfsim's array dumped with `room` keys for the drafts; icfs.c `base` / `rand` / `pads` on it).
+
 Model fixes made for this: a COMDAT /OPT:REF discards keeps its place in the sort but joins no group (icfsim reads
 `Discarded ..` from link.log; this is why the old model named lobby_Nothing the empty group's survivor, and why the
 server's log has 5 groups, not the 7 server_survivors.json listed); icfs.c holds 256 groups (the TL has 66).
@@ -107,6 +129,10 @@ edi, 1`, the exe's code from the same source) and a 0 in ours, plus the +0x145e 
 since round 8 (a pointer to the extensions field under DCP_TARGET_tl, f3gmt.c). The other rows are at the image's size
 (ai_CharInfoPanel, d3anim_CreateMorphAnim, ai_TutorialInitChapter3, ai_CalcMeisterDiebe, ai_CalcMeisterWache,
 ai_ChangeProfessionWindow: raw +0).
+
+Drafts off the image's 16-aligned size (round 10, 2026-12-13): as round 9's list below without
+ai_AlchemistResearchWindow (byte: x / y block locals of its two place loops, notes/vc6-matching.md, "Frame slots
+and register homes"): net -16. Of these only sv_TabButtonRow moves an /OPT:ICF survivor (above).
 
 Drafts off the image's 16-aligned size (round 9, 2026-12-13; ours - room, al; `exetldiff.py --table` lists them):
 d2_DrawTextLine +32, d3fl_PrepareWater +16, d3iot_ExpandVerts +16, d3sm_ShadowCB +16, sv_TabButtonRow +16,
