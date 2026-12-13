@@ -308,9 +308,13 @@ extern int
    same slots to its own menu buttons). */
 
 /* The callees of the options menu whose units have no header (type debt, the prototype belongs there). */
+#ifdef DCP_TARGET_tl /* ints in the TL, as d2.h's */
+int d2_OpenForm(int x, int y, char *name); /* 0x4741f0, d2.h: loads the view, returns its number */
+#else
 int d2_OpenForm(
     short x, short y,
     char *name); /* 0x4741f0, d2.h: loads the view, returns its number */
+#endif
 void d2_SetObjEnabled(
     int obj, int on); /* 0x475e40, d2.h: enables / disables one control */
 void d2_SetViewEnabled(

@@ -16,8 +16,13 @@ typedef struct
 
 /* declared in other units' headers before (moved to the owner) */
 void d3_ExitShadows(void); /* 0x45aee0 */
+#ifdef DCP_TARGET_tl /* the TL's sixth is the alpha wish (src/tl/d3s.c) */
+void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache,
+                    int age, char mips, char alpha, int mapsize); /* tl:0x44bf10 */
+#else
 void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache,
                     int age, char mips, int polys, int mapsize); /* 0x45ad80 */
+#endif
 void d3s_CollectLights(void);                                    /* 0x45c9f0 */
 void d3s_ShadowTriangle(
     float *p, unsigned char *c, unsigned char *dst, int pitch,

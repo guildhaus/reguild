@@ -207,8 +207,13 @@ void d3d_DrawTriangles(int vbh, D3DTLVERTEX *buf, DWORD num); /* 0x436510 */
 void d3d_Exit(void);                                          /* 0x4370e0 */
 int d3d_GetVertexBuffer(D3DTLVERTEX **buf, int *n);           /* 0x4364f0 */
 char d3d_Init(int bitplanes, HWND wnd, int unk);              /* 0x435d70 */
+#ifdef DCP_TARGET_tl /* the TL's sets the projection too (d3_engine.h) */
+void d3d_SetViewport(float fov, float aspect, float w, float h, float x, float y, float zn,
+                     float zf); /* tl:0x430310 */
+#else
 void d3d_SetViewport(float w, float h, float x, float y, float zn,
                      float zf); /* 0x436de0 */
+#endif
 void d3d_SetWBuffer(char w);    /* 0x437060 */
 void d3d_BuildMipmaps(LPDIRECTDRAWSURFACE4 tex,
                       DDSURFACEDESC2 *ddsd);    /* 0x4371d0 */
