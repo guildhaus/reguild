@@ -1323,6 +1323,8 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    (bit 7: lit by the sun as well) and the texture coordinates */
 #define D3FL_VERTEX(v, vi)                                                     \
   {                                                                            \
+    unsigned int rc, gc, bc;                                                   \
+                                                                               \
     idx = (vi) & 0xffffff;                                                     \
     v->x = (float)(idx % map->size) * map->scale;                             \
     v->y = map->height[idx] * map->hscale;                                     \
@@ -1363,8 +1365,12 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    The unlit arm clamps with min(0xff, c) (`cmp eax, 0xff; jbe` at tl:0x437ee3; min(c, 0xff) gives jb); the layer
    loop indexes layers[k] (the image's strength-reduced pointer starts at the first field read, nUniqueVerts:
    `lea eax, [esi + 0xc0]` at tl:0x437d79; with l stepped by l++ it starts at +0x14).
-   Draft at the image's size (raw 10 longer): masked by registers and slots 10 hunks; ours' frame is 0x14 larger
-   (sub esp 0x84 against 0x70), the vertex loops hold v in ebx and 0 in ebx between the clamps in the image. */
+   rc, gc and bc are the vertex macro's block locals: their slots (addresses passed to d3fl_FtoI2) are shared
+   with the sun loop's locals (tl:0x437b27 size in [ebp-4], rc's slot in the vertex loops); function-scope
+   address-taken locals keep slots of their own (the frame was 0x84, the image's 0x70).
+   Draft at the image's size: masked by registers and slots 9 hunks; ours' frame is 4 bytes larger (0x74; the
+   image keeps the D3_ZERO count and the sun loop's row offset in map's slot [ebp+8], tl:0x437b2a / 0x437c1b),
+   the vertex loops hold v in ebx and 0 in ebx between the clamps in the image. */
 
 void d3fl_MakeLight(D3FLMAP *map) {
   D3FLLIGHTCTX ctx;
@@ -1374,7 +1380,7 @@ void d3fl_MakeLight(D3FLMAP *map) {
   float kx, ky, kz, ky2, half, fx, fz, inv, d, f;
   D3FLLAYER *l;
   D3FLVERT *v;
-  unsigned int i, idx, rc, gc, bc;
+  unsigned int i, idx;
   int tx, ty, k;
   unsigned char lv;
 
