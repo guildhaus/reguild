@@ -32,10 +32,13 @@ D3SKY *d3_Sky = 0; /* tl:0x661ce0 */
 D3COLORU d3sky_Colors
     [6]; /* tl:0xfe5a20, the sky colour of each day-time light set (d3_SetLightSet blends [set] and [(set + 1) % 7]: set 6 reads the dword after the array) */
 /* tl:0x44e5c0, draws one sky layer: sets its texture and blend, places, tints and maps the dome's visible vertices
-   in the vertex buffer, then draws the indices d3sky_Build left. Open (draft): the image keeps s in edi and the
-   vertex offset / direction pointer running over both loops (set once at tl:0x44e700); ours gives s esi and
-   restarts them from i at each row (tried: a y loop, i set before or with it, a do-while row loop, a down-counting
-   x, y * D3SKY_COLS + x indices, a direction pointer). sx stored last: a move-one-statement round, 280 -> 208 */
+   in the vertex buffer, then draws the indices d3sky_Build left. The rows count with y and the vertex index is
+   i = y * D3SKY_COLS + x in the column loop (round 21): the vertex offset and the direction pointer are then
+   strength-reduced over both loops (set once at tl:0x44e700, s in edi); with i counted along (x++, i++) they
+   restart from i at each row. The vertex fields are stored in their order, sx first (tl:0x44e729; round 18's sx
+   last was a local optimum of the other loop form). Draft (10 bytes): the image stores (right - left) for its fild
+   before loading top for dy (tl:0x44e6b3), ours loads top first (dx / dy spellings, casts and the order of the
+   statements in front of the loop tried). */
 char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   union {
     unsigned long d;
@@ -43,7 +46,7 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   } col;
   D3SKYVERTEX *v;
   float scale, sx, sy, dx, dy;
-  int i, x;
+  int i, x, y;
 
   if (!s || s->num_buffer <= 0 || !l || !l->t)
     return 0;
@@ -62,10 +65,12 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   dy = (d3engine_ViewportInfo.bottom - d3engine_ViewportInfo.top) * 0.2f;
   s->vb->lpVtbl->Lock(s->vb, 0, s->num_buffer * sizeof(D3SKYVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
   sy = (float)d3engine_ViewportInfo.top;
-  for (i = 0; i < D3SKY_ROWS * D3SKY_COLS;) {
+  for (y = 0; y < D3SKY_ROWS; y++) {
     sx = (float)d3engine_ViewportInfo.left;
-    for (x = 0; x < D3SKY_COLS; x++, i++) {
+    for (x = 0; x < D3SKY_COLS; x++) {
+      i = y * D3SKY_COLS + x;
       if (s->visible[i]) {
+        v[i].sx = sx;
         v[i].sy = sy;
         v[i].sz = 1.0f;
         v[i].rhw = 1.0f;
@@ -73,7 +78,6 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
         v[i].fog = s->fog[i];
         v[i].tu = (s->dir[i].w + s->rot) * scale + l->offset;
         v[i].tv = (-(l->vscale * s->dir[i].y)) + l->voffset;
-        v[i].sx = sx;
       }
       sx += dx;
     }
