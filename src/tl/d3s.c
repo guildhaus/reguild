@@ -190,8 +190,13 @@ void d3s_SpanMark(int u, int step, int fill, int n, unsigned char *dst, D3SMENTR
 void d3s_LeftEdgeColor(int a, int b);
 
 /* tl:0x44b840, a shadow triangle (the exe's, tl:0x45a2e0): edges from the three points p (x, y pairs), colours c;
-   the span buffer is the whole map (the spans get the row). Draft (896 bytes, the room): ebx and ebp hold minY
-   and the point pointer the other way round, and the frame slots of the second run differ; not chased. */
+   the span buffer is the whole map (the spans get the row). The exe's @original spellings (src/d3s.c) hold here
+   too: the top row written out again in the left n and as DrawSpans' argument (y computed in minY's ebp,
+   tl:0x44bab2) and `y += n;` at the head of both arms. Draft (round 16, 780 -> 154): t stays in eax over the
+   corner lookups in the image (tl:0x44b9bb mov ecx,eax; d = t stored per arm, tl:0x44b9d6 / 0x44b9e2), ours
+   reloads t and VC6 merges the two `d = t` stores into one in front of the test; the second count lands in ebx
+   (tl:0x44bb4e), ours eax. Ruled out: the order of the arms' statements, `d = l = t`, another variable for the
+   second count, DrawSpans in both arms. */
 void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitch, unsigned char flags,
                         D3SMENTRY *base, int radius) {
   int i, t, b, d, e, y, n, l;
@@ -260,14 +265,18 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitc
           d3s_SpanRow_asu2 = base;
           d3s_ShadowRadVar = radius;
           left = d3s_EdgeYTbl[b] < d3s_EdgeYTbl[e];
-          n = ((left ? d3s_EdgeYTbl[b] + 0xffff : d3s_EdgeYTbl[e] + 0xffff) >> 16) - y;
-          d3s_DrawSpans(n, pitch, flags, 1, y);
+          if (left)
+            n = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (minY + 0xffff >> 16);
+          else
+            n = (d3s_EdgeYTbl[e] + 0xffff >> 16) - y;
+          d3s_DrawSpans(n, pitch, flags, 1, minY + 0xffff >> 16);
           if (d3s_EdgeYTbl[b] != d3s_EdgeYTbl[e]) {
-            y += n;
             if (left) {
+              y += n;
               d3s_LeftEdgeColor(b, e);
               i = (d3s_EdgeYTbl[e] + 0xffff >> 16) - (d3s_EdgeYTbl[b] + 0xffff >> 16);
             } else {
+              y += n;
               d3s_RightEdge(e, b);
               i = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (d3s_EdgeYTbl[e] + 0xffff >> 16);
             }
