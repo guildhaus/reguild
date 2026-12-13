@@ -1363,7 +1363,7 @@ char d3fl_LightCB(D3OBJECT *obj, void *ctx) {
    The unlit arm clamps with min(0xff, c) (`cmp eax, 0xff; jbe` at tl:0x437ee3; min(c, 0xff) gives jb); the layer
    loop indexes layers[k] (the image's strength-reduced pointer starts at the first field read, nUniqueVerts:
    `lea eax, [esi + 0xc0]` at tl:0x437d79; with l stepped by l++ it starts at +0x14).
-   Draft at the image's size (raw 10 longer): masked by registers and slots 13 hunks; ours' frame is 0x14 larger
+   Draft at the image's size (raw 10 longer): masked by registers and slots 10 hunks; ours' frame is 0x14 larger
    (sub esp 0x84 against 0x70), the vertex loops hold v in ebx and 0 in ebx between the clamps in the image. */
 
 void d3fl_MakeLight(D3FLMAP *map) {
@@ -1396,11 +1396,11 @@ void d3fl_MakeLight(D3FLMAP *map) {
         map->ambient[1] = ctx.light->lightColor.y * (1.0f / 255.0f);
         map->ambient[2] = ctx.light->lightColor.z * (1.0f / 255.0f);
         d3_DirToWorld(ctx.light, &d3_ZAxis.v, &dir.v);
-        /* @original: the mask is a local set here, in front of lp: the reference of size
-           reloads it (eax) before the lp load, which then takes ecx */
+        /* @original: the mask is a local set here, in front of the pointers: the reference of size
+           reloads it (ecx) first; h is read before lp (tl:0x437bd7 / 0x437bda) */
         mask = size - 1;
-        lp = map->light;
         h = map->height;
+        lp = map->light;
         kx = map->negScale * map->hscale * 2.0f;
         ky = map->negScale * map->scale * -4.0f;
         kz = map->hscale * map->scale * 2.0f;
