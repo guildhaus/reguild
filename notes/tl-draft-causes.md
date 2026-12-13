@@ -338,6 +338,14 @@ The other count cases (ai_CalcMeisterWache / Diebe, ai_CharInfoPanel, ai_ChangeP
 ai_TutorialInitChapter3, cm_RunCouncilSession) have no plausible lever in their shared units, and the shared headers
 are locked by the sensitive byte functions of their other includers. dcp status tl: 8451 / 42.
 
+Round 24 (2026-12-13, the TL's final headers): the TL-only prototypes local to their callers inventoried, a model of
+each count-sensitive unit's keep set per include position, and a search over every subset / spelling of the moves
+(notes/tl-layout-deferred.md, "Declaration-set casualties", round 24; tools/tl/declfit.py judges a combination over
+every unit it reaches). ai_CharInfoPanel (4 -> 0): d2.h, d3_tools.h and shp.h now declare the TL's d2 / weather /
+shape functions main.c, sv.c and d2.c declared (k 11 in lcamt). ChangeProfessionWindow, Chapter3, Wache / Diebe and
+cm_RunCouncilSession stay: their constraints conflict with lcdom's, svtip's, f3gmt's and d3_anim's byte functions
+(the reasons there). dcp status tl: 8452 / 41.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -403,7 +411,7 @@ are locked by the sensitive byte functions of their other includers. dcp status 
 | d2_DrawWindowText | d2 | b 268 | 6174 | 6073 | 6080 | +0 | 7 | 262 | 4 | 1 | 1 / 0 / 3 |
 | d3anim_CalculateAnimNormals | d3_anim | b 81 | 2023 | 2053 | 2064 | +0 | 6 | 29 | 6 | 0 | 6 / 0 / 6 |
 | d2_StepAnims | shp | b 35 | 389 | 360 | 368 | +0 | 0 (byte, round 18) | 35 | 1 | 0 | 0 / 0 / 1 |
-| ai_CharInfoPanel | lcamt | b 108 | 3385 | 3295 | 3296 | +0 | 4 | 68 | 2 | 0 | 1 / 1 / 0 |
+| ai_CharInfoPanel | lcamt | b 108 | 3385 | 3295 | 3296 | +0 | 0 (byte, round 24) | 68 | 2 | 0 | 1 / 1 / 0 |
 | tex_Load | ts_texture | b 53 | 1246 | 1276 | 1280 | +0 | 0 (byte, round 18, OURS-IDSHIFT) | 85 | 3 | 1 | 0 / 2 / 2 |
 | ai_AlchemistWindow | alchwin | b 143 | 3264 | 3288 | 3296 | +0 | 0 (byte, round 20, #ifdef, OURS-IDSHIFT) | 119 | 2 | 0 | 0 / 0 / 2 |
 | ai_BuildTownMap | lcmap | b 97 | 3049 | 2962 | 2976 | +0 | 1 | 78 | 1 | 0 | 0 / 1 / 1 |

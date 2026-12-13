@@ -245,6 +245,10 @@ void d3t_RemoveSunRays(
 void d3t_FreeSnowMipmaps(
     void); /* 0x4175c0, frees the surfaces of the four software snow mipmap chains */
 
+#ifdef DCP_TARGET_tl /* the weather's Direct3D 8 buffers (main.c's device reset path; moved here in round 24) */
+void d3t_ReleaseWeatherBuffers(void); /* tl:0x416440 */
+void d3t_CreateWeatherBuffers(void);  /* tl:0x416480 */
+#endif
 extern int d3t_SunFadeStart;         /* 0x5f345c */
 extern int d3t_CamMoving;            /* 0x6310e4 */
 extern struct D3PATH *d3t_CamMove;   /* 0x6310e8 */

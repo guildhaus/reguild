@@ -267,13 +267,10 @@ void main_Exit(void) {
    the flip waits) and releases everything on deactivation (window to the bottom of the z order), 0x218 with wparam 0 answers the magic 0x424d5144 ("DQMB"), 0x7e7 reacquires the sound;
    everything else goes to DefWindowProc. The surfaces are read from their globals at every use, like the original */
 #ifdef DCP_TARGET_tl
-/* the TL's device reset path (d8_vesa.h, d3_engine.c, d2.c, shp.c, d3_tools.c: main.c is on the exe's <d3d.h>) */
+/* the TL's device reset path (d8_vesa.h, d3_engine.c, surface.c, shp.c: main.c is on the exe's <d3d.h> and does not
+   include shp.h; d2.h / d3_tools.h declare the screen surface's and the weather's) */
 long d8_TestCooperativeLevel(void); /* tl:0x419740 (HRESULT) */
 char d3_ResetDevice(void);          /* tl:0x434120 */
-void d3t_ReleaseWeatherBuffers(void); /* tl:0x416440 */
-void d3t_CreateWeatherBuffers(void);  /* tl:0x416480 */
-void d2_LostScreenSurface(void);    /* tl:0x466370 */
-void d2_ResetScreenSurface(void);   /* tl:0x4663a0 */
 void d2_LostRenderTarget(void);     /* tl:0x469260 */
 void d2_ResetRenderTarget(void);    /* tl:0x469270 */
 int d2_ExitShapes(void);            /* tl:0x46b4a0 */

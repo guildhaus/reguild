@@ -4389,6 +4389,7 @@
 0x005b1930 ai_PickBuildingChar
 0x005b1e70 ai_LawSelectionEntry
 0x005b1ec0 ai_FamilyTreeWindow
+0x005b2ff0 ai_CharInfoPanel
 0x005b3cd0 ai_GiftWindow
 0x005b4140 ai_FindCandidateIds
 0x005b41b0 ai_MarriageTest

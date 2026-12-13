@@ -69,10 +69,6 @@ typedef struct {
   int MultiSampleType;
   UINT Width, Height;
 } D2SURFDESC8;
-struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
-void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */
-int d2_InitShapes(void);           /* tl:0x46b490, shp.c */
-int d2_ExitShapes(void);           /* tl:0x46b4a0, shp.c */
 int d2_InitRenderTarget(void);     /* tl:0x469210, surface.c */
 void d2_ReleaseRenderTarget(void); /* tl:0x469240, surface.c */
 void d2_HidePicture(void);         /* tl:0x45d790, below */

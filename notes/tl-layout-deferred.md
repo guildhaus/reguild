@@ -117,7 +117,6 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
-| ai_CharInfoPanel | 0x5b2ff0 | never byte in the TL (polish pass: byte with 3..5, 12..15, 18, 19, 38 or 57 dummy externs right before it, mod 64) | +0xaf1: the three reloads at the join, `mov ebx, [esp + 0x10]` last in the image, first in ours |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL: an open declaration-set case (polish pass and round 17, at the current headers: byte with 41, 43, 51 or 59 dummy externs right before it, mod 64; sv_t's known sensitive chapter, vc6-matching.md). Round 17's padding (41 in front, 23 behind under DCP_TARGET_tl) was reverted in round 18: no dummy padding, the set is fitted once at the end with the final headers (tools/tl/declscan.py) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
 | cm_RunCouncilSession | 0x4c7160 | never byte in the TL (4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64; re-measured 2026-12-12, with cm_RandomCitizenModel's local in front) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
 
@@ -206,6 +205,59 @@ count: the +0x145e reload order stays; cmscene.c's TL text is code only). climb'
 round 1) moves nothing in ai_CalcMeisterWache, ai_CalcMeisterDiebe or ai_ChangeProfessionWindow: they are count cases
 only. They wait for a fit over several headers at once (the final TL headers: the TL-only prototypes and records now
 declared in their callers, moved to their owners' headers together), judged with the whole build.
+
+Round 24 (2026-12-13, the TL's final headers fitted as one; report tools: tools/tl/declfit.py, which compiles every
+TL unit a combination of header / source edits reaches in a copy of include/ and src/ under build/declfit/ and judges
+each function against the image, relocations masked, cached per unit text; and per-unit N-dummy sweeps at each
+include line). Inventory of the TL-only declarations local to their callers whose owner header reaches a
+count-sensitive unit (other TL locals: in units no sensitive function sees, or on D3D8 types the shared headers
+cannot name): d3s.h: d3s_UpdateShadows / d3s_DrawShadows (k 5, d3_engine.c), d3s_ReleaseTargets / FreeAll /
+CreateTargets (6, twice in d3_engine.c), d3s_TextureSizeVar / d3s_MaxTextureSz (2); d3_sky.h: d3sky_FreeBuffers /
+CreateBuffers (6, d3_engine.c); d3_tools.h: d3t_Release / CreateWeatherBuffers (4, main.c); d2.h: d2_Lost /
+ResetScreenSurface (4, main.c), d2_LoadPicData (5 named / 3, sv.c); gfx.h (surface.c's owner header in the exe):
+d2_Lost / ResetRenderTarget (4, main.c), d2_Init / ReleaseRenderTarget (4, d2.c); shp.h: d2_QueueQuad /
+d2_SetQuadColour (22 / 12, d2.c and sv.c), d2_Init / ExitShapes (4, d2.c), d2_DecodeShape32 (9 / 5, sv.c);
+d3_engine.h: d3_ResetDevice (2, main.c), d3_ClipObject (7 / 4, d3_mir.c); d3_fl.h: d3fl_Prepare / DrawTiles /
+DrawWaters (11 / 7); mem.h: pool_Clear (3 / 2); d3_light.h: d3_LightCollect (5 / 3), d3_LightSetup (11 / 6),
+d3l_Visible (1); d3.h: the TL's five-parameter d3_SetBlendState for the exe's three (+4 / -1, six callers);
+d3_anim.h: D3ANIMVERT (10, d3_interface.c and d3_anim.c), d3anim_WriteVerts (9 / 5), d3anim_GetMesh (5 / 3).
+d3_d3d.h, d3_mir.h, d3_par.h, ts_texture.h, d8_vesa.h reach no count-sensitive unit.
+
+The model: within a unit only the count in front matters, per regime; the regimes are bounded by the globals the
+sensitive functions address. Sweeping N = 0..63 at the include line through which each candidate header enters every
+sensitive unit, the keep sets are position-free in most units; the exceptions: ai (ai.h's globals up to ai_Chars:
+every candidate header lies after them), lcamt (before L125 keep 0..26, 30..63, after all), f3gmt (in the header
+region 0..4, 6..7, 9..13, 48, 50..63, after f3gmt.h 0..4, 6..7, 9..63), d3_anim (before d3_light.h 0, 46..56, 60..63,
+after 0, 36..38, 41..43, 46..56, 60..63), main (d2.h's region 0..29, 31..43, 57..63, from gfx.h on 0..18, 32..43,
+57..63), d3_int_io (mem.h). The search over every subset and spelling of the inventory (keep sets at the headers'
+positions, both regimes required where a unit sees two): 352 combinations keep every byte function, each gains
+ai_CharInfoPanel only (lcamt total in 4..6, 10, 11). Applied (judged with the whole build, nothing fell):
+d2.h d2_Lost / ResetScreenSurface and d2_LoadPicData(int, char *) (named, lcdom's ai_TransportWindow falls),
+d3_tools.h d3t_Release / CreateWeatherBuffers, shp.h d2_QueueQuad, d2_SetQuadColour, d2_Init / ExitShapes and
+d2_DecodeShape32 (the shape functions d2.c and sv.c declared; cmscene, which only shp.h separates, keeps cm_RunTrial).
+lcamt's total 11. The rest of the inventory stays in its callers.
+
+Why the others stay drafts (each a count constraint between units that share all of the candidate headers):
+- ai_ChangeProfessionWindow: needs lcamt's total in 33..42. lc, lcamt, lcdom and trialwin include every candidate
+  header (they differ only by lcamt.h / lcdom.h, which hold no TL text), so their totals are equal; lcdom's
+  ai_PersonnelBook keeps 0..29, 44..63 and trialwin's ai_AccuseWindow 0..36, 49..63. No total serves both.
+- ai_TutorialInitChapter3: needs tutchap's total 43 or 55 (after tutchap.h). svtip includes the same candidate headers
+  as tutchap (bmp.h, dd_vesa.h, evtc.h, tutchap.h hold no TL text), and its ai_BookmarkWindow keeps 0..46, 59..63, so
+  43. Then the lc group (+ d3_light.h, d3_fl.h) must sit in its keep set and ai, f3gmt, d3_io_fl, main, ls, rt and
+  he_c in theirs: the inventory's counts reach this only together with ai's 19..21 (below), and every such
+  combination judged with the whole build dropped cm_RunTrial, gm_LoadTables and d3anim_CreateMorphAnim (f3gmt in
+  its header regime; d3_anim, where d3_anim.h's D3ANIMVERT / WriteVerts lie before d3_light.h's regime boundary).
+  With free counts per header (no evidence) the model finds forms (d3_pose.h 13, d3_light.h 23, gfx.h 15, d3_sky.h
+  15): not taken, no TL declarations exist for them.
+- ai_CalcMeisterWache / Diebe: after ai.h only the total counts (every include line from L23 on gives the same
+  profile): Wache 19..21, Diebe 56, never both; both need a shift in front of ai.h's globals as well (from ai.h's
+  top up to ai_Chars: 4..8 with total 56, or 25..30 with total 83..88; a 64 x 64 sweep), where the TL has no text.
+  Wache alone needs ai's headers (d3.h, d3_engine.h, d3_fl.h, d3_anim.h, mem.h) at 19..21: the d3_anim.h forms
+  (D3ANIMVERT + WriteVerts 19) with d3_light.h 16 make Wache (and Chapter3) byte but drop the three above. The exe's
+  ai.c compiled with the TL's flags and the exe's headers (/MT changes the CRT headers' declarations in front of
+  everything) gives Wache byte, Diebe 11: the TL original's counts were its own.
+- cm_RunCouncilSession: no count at any candidate header's position in cmscene makes it byte (the +0x145e reload
+  order, as before).
 
 Sizes (round 5 of the polish, 2026-12-12; raw = the function's bytes, al = its 16-aligned COMDAT): two of these
 casualties change the image's layout as well, so their size is part of the final fit. cm_RunCouncilSession ours 7050

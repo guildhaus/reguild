@@ -562,6 +562,15 @@ D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
 void d2_DrawFade(D2FADE *f, D2SURF *surf); /* 0x4768a0 */
 void d2_ClearInput(void);                  /* 0x476b70 */
 
+#ifdef DCP_TARGET_tl
+/* the TL's own d2 functions other units call (round 24, the TL's final headers: moved here from main.c's reset
+   path and sv.c's panel decoder, notes/tl-layout-deferred.md, "Declaration-set casualties"). LoadPicData's
+   parameters unnamed (sv.c named them idx, path): ours, the form the TL's declaration set fits (ai_CharInfoPanel
+   byte; named, lcdom's ai_TransportWindow falls) */
+void d2_LostScreenSurface(void);   /* tl:0x466370 */
+void d2_ResetScreenSurface(void);  /* tl:0x4663a0 */
+void *d2_LoadPicData(int, char *); /* tl:0x4597d0, a picture file's data (idx, path) */
+#endif
 /* declared in other units' headers before (moved to the owner) */
 extern char *txt_Ptrs[0x4800];        /* 0x143a1c0 */
 extern unsigned char d2_HoverBlocked; /* 0x6ed9c8 */

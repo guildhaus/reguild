@@ -667,9 +667,8 @@ lend:
    the groundplan surface sv_GroundplanView (d2_MakeSurface, 0x68 x 0x6e). */
 
 #ifdef DCP_TARGET_tl
-/* d2.c's / shp's (src/tl/shp.c), d8_vesa.h's D3DDISPLAYMODE (sv.c includes the exe's <d3d.h>) */
-void *d2_LoadPicData(int idx, char *path);
-int d2_DecodeShape32(int x, int y, void *s, D2SURF *surf);
+/* d8_vesa.h's D3DDISPLAYMODE (sv.c includes the exe's <d3d.h>); d2_LoadPicData / d2_DecodeShape32 / d2_QueueQuad
+   are d2.h's / shp.h's */
 extern struct { UINT Width, Height, RefreshRate; int Format; } d8_DisplayMode;
 extern struct D2SHP *sv_CornerShape, *sv_BarShape;
 extern int sv_BarX[3];
@@ -1128,9 +1127,6 @@ loaded:
   if (sv_GroundplanSurf != 0)
     d2_UnlockSurface(sv_GroundplanSurf);
 }
-#ifdef DCP_TARGET_tl
-struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex, RECT *src); /* tl:0x46af70 */
-#endif
 /* 0x5229b0, the per-frame groundplan of the panel: rebuilds the cell buttons (sv_LoadGroundplan) when the scene,
    the player's building or its room changed since the last build (or the screen is dirty); without a building
    draws the arms of the own city (_STADTWAPPEN_<slot name>, else _STADTWAPPEN_BERLIN), else blits the groundplan;
