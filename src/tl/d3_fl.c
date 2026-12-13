@@ -607,12 +607,12 @@ void d3fl_BuildLayers(D3FLMAP *map) {
           map->tiles[ty][tx].layers[k].mode = (m & 1) == 1 ? 1 : 2;
       for (k = 0; k < 8; k++) {
         R = &map->tiles[ty][tx].layers[k];
-        nblend = nunique = 0;
         R->nUniqueFaces = R->nBlendFaces = R->nUniqueVerts = R->nBlendVerts = 0;
         if (R->uniqueVerts) {
           mem_Free(R->uniqueVerts);
           R->uniqueVerts = 0;
         }
+        nblend = nunique = 0;
         if (R->blendVerts) {
           mem_Free(R->blendVerts);
           R->blendVerts = 0;
