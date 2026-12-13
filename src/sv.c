@@ -6782,12 +6782,11 @@ void sv_BookKeys(SVBOOK *bk) {
 #ifdef DCP_TARGET_tl
 /* tl:0x51d530: the book's surface shows the pages' views: each of its textures named as a page's top / bottom
    texture gets the view's Direct3D texture (viewSurf / texSurf), the one it had kept in the view (pageTex) for the
-   close; no relighting; with more than two pages every page view is disabled (the image tests n, tl:0x51d7ab).
-   Draft: the original keeps i in a frame slot and i + 1 in ebx for both sprintf (a frame 4 bytes larger) and a 0 in
-   ebx before the loop; ours strength-reduces i + 1 into ebx. Tried: the orders of the locals, the view through a
-   pointer, i + 1 in a named local, i as short / signed char, the bound as n or bk->npages; (polish round 4) the
-   loop as while / do, j declared first, i++ before the two sprintf (503, 16 bytes short). c2trace: the original's
-   ebx is the constant 0 in the entry (cmp esi, ebx ..) and i + 1 in the loop; ours gives ebx to i (prio 85). */
+   close; no relighting; as in the exe, the page views after the third have their objects disabled (`i > 2`: the
+   image reads i's slot with the RedrawView argument still pushed, mov eax, [esp + 0x14] at tl:0x51d7a4). The plain
+   use of i there keeps it the loop's basic IV: i lives in a frame slot, i + 1 is one CSE temp in ebx for both
+   sprintf and the latch, and the constant 0 gets ebx in the entry (with `count > 2` VC6 strength-reduces i + 1 into
+   an IV that takes ebx, and the frame is 4 bytes smaller). */
 SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
   SVBOOK *bk;
   int i, j, count;
@@ -6836,7 +6835,7 @@ SVBOOK *sv_OpenBook(char *model, char *at, signed char n, ...) {
       }
     }
     d2_RedrawView(bk->views[i]);
-    if (count > 2)
+    if (i > 2)
       d2_EnableViewObjects(bk->views[i], 0);
   }
   if (d3d_ZEnabled != 0) {

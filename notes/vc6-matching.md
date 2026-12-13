@@ -3906,6 +3906,15 @@ d2_OpenForm, 325 -> 2 ins):
 
 ### Counters, countdowns and increment order
 
+- **The counter in a frame slot, `i + 1` in a callee-saved register for the body's calls and the latch (`mov
+  edx,[i]; lea ebx,[edx+1]` .. `cmp ebx,eax; mov [i],ebx; jl`), the frame one slot larger; ours `mov ebx,1` before
+  the loop, `inc ebx; lea edx,[ebx-1]; cmp edx,..`**: i had a plain use in the loop besides `i + 1` and the test.
+  With none, VC6 strength-reduces `i + 1` into its own IV and drops i (frame -4, and that IV takes the register the
+  original's constant 0 had in the entry); one plain use keeps i the basic IV and `i + 1` a CSE temp. Look for the
+  use in the image before inventing one: a load `mov eax,[esp+N]` right after a call and BEFORE its `add esp`
+  reads a slot N - 4 of the frame, not N (TL sv_OpenBook's `if (i > 2)`, the exe's test, had been read as `count >
+  2` from tl:0x51d7a4's `[esp+0x14]`: 681 -> byte). Probes that showed it: any extra test of i (`i >= 0 &&`) gave
+  the image's whole frame and entry; tests c1 folds (`i == i`, `(unsigned)i >= 0`) and dead stores of i do nothing.
 - **A function-scope result count kept in a register only inside a row loop (`xor ebp,ebp` before the loop, `mov
   [n],ebp` at its exit), ours the count in its slot all through**: the loop counts in its own local and the result
   takes it after the loop (`for (j = 0, k = 0; ..; j++) { .. rows[k] .. k++; } n = k;`); the loop's `j = 0` and `k = 0`
