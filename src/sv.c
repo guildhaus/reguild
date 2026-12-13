@@ -6220,7 +6220,18 @@ void sv_SetStatusText(char *s) {
    declaration order, step = 8 + wmax, the centring through one difference (abs, negation), x -= wmax / 2 before
    the loop, out[i] for id, d2_WinsTbl[f] for win; not declaration-set sensitive (0..63 externs). The image's entry
    stores the 0 through ecx (xor ecx, ecx; mov [wmax], ecx, tl:0x51c37c); wmax = w = 0, = x = 0, = step = 0, row = 0
-   or id = 0 beside it change nothing (polish round 4). */
+   or id = 0 beside it change nothing (polish round 4). What the image needs (c2trace, round 11, the same for
+   sv_TabButtonRow): its wmax piece of the entry and the width step (lines wmax = 0, the two tests, step, wmax / 2)
+   in ecx, row in edx, n in edi. Ours gives row ecx (prio 56, popped before that piece, prio 29, and before n,
+   38), so the piece is cut and n takes edi; row avoids ecx only when an unprocessed neighbour has ecx as its ONLY
+   register with savings > 0 (the exe: f's piece, 2 refs more in the 0x3c4-stride win address) or the piece is
+   served first. Round 11 ruled out (all = control or worse): win = .. before wmax = 0 (the image's order: the win
+   lea uses ecx before the zero), row inline / n * step / operand and arm orders / else first / x < wmax, a d or x
+   temp for the centring, abs, k = n + 1, step = w / (n + 1) with x = step in the else, x -= wmax / 2 anywhere,
+   labels + i / &labels[i][0] / s = labels[i] / a char *p walk in either loop, a countdown k in the label loop,
+   a separate j per loop, va_end dropped or late, register / declaration order, dead stores (id = f, x = 0, ..),
+   a plain use of any one local at any statement (d2_ClickId = v probes: none gives the image's allocation),
+   a (short) cast on the width (wmax then gets ecx, row still ecx). */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6262,7 +6273,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
    spread evenly or put side by side 8 apart and centred; the ids go to out[] */
 
 /* tl:0x51c4a0, draft: as sv_ButtonRow's, the TL keeps wmax in ecx across the width step (ours reloads it from the
-   frame, 16 bytes over the room); the code is otherwise the exe's. */
+   frame, 16 bytes over the room: raw 323 against 319, the immediate zero store and the reload are the 4 bytes);
+   the code is otherwise the exe's. The allocation it needs and what round 11 ruled out: sv_ButtonRow's note. */
 void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;

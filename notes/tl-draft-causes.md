@@ -51,6 +51,13 @@ operand order, which the masked compare locates (a `sub esp` hunk = a frame slot
 Made with it: d3_CornerCB 1356 -> 312 differing and +32 -> -16 (the image's frame 0x78: x and y out of the dead
 parameter slots), d3_GetBoxVerts 36 -> 15 (the corners' sums parenthesised). dcp status tl: 8426 / 67.
 
+Round 11 (2026-12-13, sv): sv_OpenBook byte. Its `count > 2` was a misread, not a TL change: the image's
+`mov eax, [esp + 0x14]` at tl:0x51d7a4 stands before the RedrawView call's `add esp, 4` and reads i's slot (0x10),
+so the TL tests `i > 2` as the exe does; the frame slot and ebx hunks followed from it (vc6-matching, Counters).
+Before calling a hunk an allocation difference, recompute every `[esp + N]` against the pushes pending at it.
+sv_TabButtonRow / sv_ButtonRow stay drafts (the allocation they need and the variants ruled out: src/sv.c,
+sv_ButtonRow's note); sv_TabButtonRow is still 336 (raw 323, the image's 319).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
