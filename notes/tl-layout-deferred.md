@@ -59,7 +59,9 @@ Applied and reverted: a placement that kept 7/7 under icfsim's old rule (sfx_Set
 8 wrappers moved) changed the exe's image (.text 424 bytes): the exe's bio_wr_i / bio_wr_f are not neighbours in
 bio_rw.obj (bio_wr_v3 / v4 between them), so the image tells them apart; icfsim marked every same-object pair free.
 Fixed: icfsim marks a pair free only when the two COMDATs are neighbours (the exe's gm_SumListAmounts / Money are).
-So row 6 needs other levers in the exe as well (the exe's other invented knobs: chc_ArgFloat, udp_LocalAddresses,
+`icfs anneal` over the exe's 9 invented bodies (udp_LocalAddresses, ch_SlowDown, chc_ArgFloat, vfs_RealFileSize,
+sfx_GetSamplePos / GetStreamPan / ActiveSamples / SetRedistDir / MsCount; `fix` keys, +16 / +1 steps) on that
+8-move arrangement, 3 x 3 restarts: 6 of 7 at best, group 5 (bio_wr_i, 32,1) never. So row 6 needs other levers in the exe as well (the exe's other invented knobs: chc_ArgFloat, udp_LocalAddresses,
 ch_SlowDown, vfs_RealFileSize, sfx's sized wrappers), one search over the exe's whole fit with the joint placement as
 a constraint.
 
