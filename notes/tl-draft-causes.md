@@ -99,7 +99,7 @@ and load order at the head and the draw call's arguments. d3fl_BuildLayers 5260 
 ((float)rand() / RAND_MAX), loop init / step orders, nv before blendAdd, attr[0] before attr[1]; left: slot
 sharing and three allocation hunks. d3fl_PrepareWater unchanged (3328, masked 43): the diagonals loop's `(j + 1)
 & map->mask` needs one C1 block more (first id 0x7c0), which breaks the mask loop (51 hunks); the rest is
-allocation (t reloaded in both arms after the TileRegions alloc, tl:0x4373bb). d3fl_MakeDivide (28) and
+allocation (t reloaded in both arms after the TileRegions alloc, the image once at the join, tl:0x4373c1). d3fl_MakeDivide (28) and
 d3fl_Prepare (21): no change (the store's association and the prologue's push edi). dcp status tl: 8429 / 64.
 
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
