@@ -293,7 +293,7 @@ int sv_MessageBox(intptr_t text, unsigned flags) {
     if (d2_ClickId == D2CLICK_TEXT && d2_HitWindow == scene) {
       ret = d2_arRadios[idx].sel + 1;
       sv_PopRequest = 1;
-    } else if ((d2_ClickId == 1 && d2_HitWindow == scene) || dii_Last == 1) {
+    } else if ((d2_ClickId == 1 && d2_HitWindow == scene) || dii_Last == DIK_ESCAPE) {
       ret = 0;
       sv_PopRequest = 1;
     }
@@ -357,7 +357,7 @@ int sv_MessageBoxGreen(intptr_t a, intptr_t b, unsigned flags) {
     if ((flags & 0x40) != 0)
       d2_RaiseViewWindows(form);
     if (d2_ClickId != D2CLICK_TEXT) {
-      if (d2_ClickId == 1 || dii_Last == 1) {
+      if (d2_ClickId == 1 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -2822,28 +2822,28 @@ int sv_ScrollCamera(void) {
     d2_PointerLook = 7;
     xmoved = 1;
     ymoved = 1;
-  } else if (dm_L.x == di_MinX || kb_Down[0xcb] != 0) {
+  } else if (dm_L.x == di_MinX || kb_Down[DIK_LEFT] != 0) {
     if (sv_ScrollVelX == 0.0f)
       sv_ScrollVelX = -10.0f;
     if (-50.0 < sv_ScrollVelX)
       sv_ScrollVelX -= f;
     d2_PointerLook = 4;
     xmoved = 1;
-  } else if (dm_L.x == di_MaxX || kb_Down[0xcd] != 0) {
+  } else if (dm_L.x == di_MaxX || kb_Down[DIK_RIGHT] != 0) {
     if (sv_ScrollVelX == 0.0f)
       sv_ScrollVelX = 10.0f;
     if (sv_ScrollVelX < 50.0)
       sv_ScrollVelX += f;
     d2_PointerLook = 3;
     xmoved = 1;
-  } else if (my == di_MaxY || kb_Down[0xd0] != 0) {
+  } else if (my == di_MaxY || kb_Down[DIK_DOWN] != 0) {
     if (sv_ScrollVelY == 0.0f)
       sv_ScrollVelY = -10.0f;
     if (-50.0 < sv_ScrollVelY)
       sv_ScrollVelY -= f;
     ymoved = 1;
     d2_PointerLook = 1;
-  } else if (my == di_MinY || kb_Down[0xc8] != 0) {
+  } else if (my == di_MinY || kb_Down[DIK_UP] != 0) {
     if (sv_ScrollVelY == 0.0f)
       sv_ScrollVelY = 10.0f;
     if (sv_ScrollVelY < 50.0)
@@ -3170,7 +3170,7 @@ int sv_MouseCamera(void) {
 }
 /* 0x527640, the per-frame camera update: with a camera, not paused, no rubber band and no item drag: the keyboard / border
    scroll (sv_ScrollCamera, unless the right button is held; its result is sv_CameraScrolled), the mouse control (unless bit
-   0x8000 of sv_FrameMask), the height easing (sv_CameraEaseOn and key 0xf up) and, when the camera scrolled at the base frame
+   0x8000 of sv_FrameMask), the height easing (sv_CameraEaseOn and DIK_TAB up) and, when the camera scrolled at the base frame
    without a selected building, the player's camera record (position, rotation, angle factor); then the camera's rotation and
    position become the view (sv_ViewRotEntries / sv_CamPos_arr). Returns sv_CameraScrolled. Without a camera it puts the mouse back to
    the absolute screen window once and returns 0 */
@@ -3183,7 +3183,7 @@ int sv_UpdateCamera(void) {
         sv_CameraScrolled = sv_ScrollCamera();
       if ((sv_FrameMask & 0x8000) == 0)
         sv_MouseCamera();
-      if (sv_CameraEaseOn != 0 && kb_Down[0xf] == 0)
+      if (sv_CameraEaseOn != 0 && kb_Down[DIK_TAB] == 0)
         sv_EaseCameraHeight();
       if (sv_CameraScrolled != 0 && sv_FrameDepth == sv_FrameBase &&
           ai_PlayerBuilding == 0 && ai_FallbackBuilding == 0 &&
@@ -5919,7 +5919,7 @@ void sv_HandleRightClick(unsigned fl) {
        sv_SelectedItemObj != 0 || sv_SelectedChrPtr != 0 || sv_PickedObject != 0))
     sb_PlaySample(snd_SystemBank, "MausclickRechts_s_01", 1, 0x3f, 0x7f, 0, 0);
   if (he_ActiveSlot != 0) {
-    if (dm_L.rup == 0 && dii_Last != 0x1c)
+    if (dm_L.rup == 0 && dii_Last != DIK_RETURN)
       return;
     job = he_ActiveSlot->ev;
     if (job != 0 &&
@@ -5930,7 +5930,7 @@ void sv_HandleRightClick(unsigned fl) {
     else
       he_ActivateSlot(0);
     di_ClearEvents(0x10);
-    if (dii_Last == 0x1c)
+    if (dii_Last == DIK_RETURN)
       dii_Last = 0;
     return;
   }
@@ -7248,11 +7248,11 @@ void sv_ChatConsole(void) {
     d2_SetForm(f, 1);
     io_PrintText((intptr_t)"$C");
     io_PrintText((intptr_t)cm_ChatLogList);
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     d2_FocusInput(ed);
-    if ((d2_ClickId != -1 || dii_Last == 0x1c) &&
-        (d2_PointerObj == w || dii_Last == 0x1c)) {
+    if ((d2_ClickId != -1 || dii_Last == DIK_RETURN) &&
+        (d2_PointerObj == w || dii_Last == DIK_RETURN)) {
       for (i = 0; i < 8; i++) {
         if (ids[i] != -1 && d2_GetObjValue(ids[i]) != 0)
           msg.to[i] = ((AICHAR *)d2_Objs_ptr[ids[i]].user)->netId;
@@ -7706,9 +7706,9 @@ l2:
       cm_DrawFightTime();
     if (names != 0 && sv_FrameDepth == sv_FrameBase && he_ActiveSlot == 0) {
       sv_DrawBubbles();
-      if (kb_Down[0x1d] != 0)
+      if (kb_Down[DIK_LCONTROL] != 0)
         sv_DrawNamePlates();
-      else if (kb_Down[0x38] != 0)
+      else if (kb_Down[DIK_LMENU] != 0)
         sv_DrawItemNames();
     }
     if ((mask & 0x80000) != 0)
@@ -7757,9 +7757,9 @@ l2:
       if ((mask & 0x1000) != 0 && sv_FrameDepth == sv_FrameBase &&
           he_ActiveSlot == 0) {
         sv_DrawBubbles();
-        if (kb_Down[0x1d] != 0)
+        if (kb_Down[DIK_LCONTROL] != 0)
           sv_DrawNamePlates();
-        else if (kb_Down[0x38] != 0)
+        else if (kb_Down[DIK_LMENU] != 0)
           sv_DrawItemNames();
       }
       if ((mask & 0x80000) != 0)
@@ -7777,7 +7777,7 @@ l2:
     dd_Flip();
   }
 #endif
-  if (dii_Last == 1 && (mask & 0x2000) != 0) {
+  if (dii_Last == DIK_ESCAPE && (mask & 0x2000) != 0) {
     master = (float)ai_SoundOptions.masterVolume * (1.0f / 127.0f);
     msx_SetVolume(
         (int)((float)ai_SoundOptions.msxVolume * master * (1.0f / 3.0f)));
@@ -7790,11 +7790,11 @@ l2:
   }
   sv_UpdateQuickChat();
   if (ai_GameState != 0) {
-    if ((ai_GameFlags & 4) != 0 && d2_FocusedInput == 0 && dii_Last == 0x1c &&
+    if ((ai_GameFlags & 4) != 0 && d2_FocusedInput == 0 && dii_Last == DIK_RETURN &&
         (mask & 0x2000) != 0)
       sv_ChatConsole();
     if (ai_GameState != 0) {
-      if ((dii_Last == 0xcf ||
+      if ((dii_Last == DIK_END ||
            (dm_L.lup != 0 && d2_HitUnderPointer == sv_AdvanceHit)) &&
           (mask & 0x10000) == 0 && sv_Advancing == 0 &&
           (ai_GameFlags & 4) == 0) {
@@ -7807,7 +7807,7 @@ l2:
       }
       if (ai_GameState != 0) {
         if (sv_MenuOpen == 0 && (ai_GameFlags & 4) == 0 && u5 == 0 &&
-            dii_Last == '9')
+            dii_Last == DIK_SPACE)
           ai_PauseGame();
         if (ai_GameState != 0 && (mask & 0x300000) == 0)
           ai_SpeedKeys();

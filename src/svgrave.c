@@ -2179,8 +2179,8 @@ void ai_GraveyardSchlag(AIBLD *unused) {
    (ai_GraveyardChatter); with the building permission 0x200 the contacts ALTERN_LASSEN, HEIMSUCHUNG,
    ZUTATEN_SUCHEN, GRAEBER_PFLEGEN, GEHILFEN_ERSCHAFFEN, VERSICHERUNG, LIEGEPLAN and TRANSPORT, always GRAB_MIETEN.
    A clicked contact: with 0x200 the "Schlag" script (ai_GraveyardSchlag) first, then that contact's handler;
-   GRAB_MIETEN needs the permission bit 0x80. No click: with gm_AllowAll the keys 0x1e / 0x2f / 0x22 / 0x23 /
-   0x19 / 0x16 / 0x11 open the handlers directly (a cheat path, a reasoned guess) */
+   GRAB_MIETEN needs the permission bit 0x80. No click: with gm_AllowAll the keys DIK_A / V / G / H /
+   P / U / W open the handlers directly (a cheat path, a reasoned guess) */
 void ai_GraveyardContact(AIBLD *rec) {
   D3OBJECT *c_altern, *c_heim, *c_zut, *c_graeber, *c_gehilfen, *c_vers,
       *c_liege, *c_trans, *c_mieten;
@@ -2244,19 +2244,19 @@ void ai_GraveyardContact(AIBLD *rec) {
       if ((ai_BuildingPerms & 0x80) && ai_ClickedObject == c_mieten)
         ai_GraveRentContact(rec);
     } else if (gm_AllowAll != 0) {
-      if (dii_Last == 0x1e)
+      if (dii_Last == DIK_A)
         ai_GraveAgeContact(rec);
-      else if (dii_Last == 0x2f)
+      else if (dii_Last == DIK_V)
         ai_GraveInsuranceContact(rec);
-      else if (dii_Last == 0x22)
+      else if (dii_Last == DIK_G)
         ai_GraveFogWindow(rec);
-      else if (dii_Last == 0x23)
+      else if (dii_Last == DIK_H)
         ai_GraveHauntContact(rec);
-      else if (dii_Last == 0x19)
+      else if (dii_Last == DIK_P)
         ai_GraveCareContact(rec);
-      else if (dii_Last == 0x16)
+      else if (dii_Last == DIK_U)
         ai_GraveRentContact(rec);
-      else if (dii_Last == 0x11)
+      else if (dii_Last == DIK_W)
         ai_GraveHelperContact(rec);
     }
     ai_TradeContactChecks();

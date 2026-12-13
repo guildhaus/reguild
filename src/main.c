@@ -1145,10 +1145,10 @@ int main_EnterHostAddress(void) {
   ok = d2_GetWinObj(f, 1, io_PrintText(TXT_OPTIONEN_NETZWERK_JOINEN + 2));
   run = sv_RunFrame(main_EnterHostAddress, 0x24087);
   while (run != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
-    if ((d2_ClickId != -1 || dii_Last == 0x1c) &&
-        (d2_PointerObj == ok || dii_Last == 0x1c)) {
+    if ((d2_ClickId != -1 || dii_Last == DIK_RETURN) &&
+        (d2_PointerObj == ok || dii_Last == DIK_RETURN)) {
       r = 1;
       s = (char *)d2_GetObjValue(ed);
       strcpy(buf, s);
@@ -1289,7 +1289,7 @@ int main_SearchNetworkGame(int saved) {
         redraw = 0;
         ts = d3_Time;
       }
-      if (dm_L.rup != 0 || dii_Last == 1)
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
         sv_PopRequest = 1;
       if (d2_ClickId != -1) {
         if (d2_PointerObj == btn[0]) {
@@ -1348,7 +1348,7 @@ int main_SearchNetworkGame(int saved) {
 }
 /* 0x533470, the client side network dialog "Menu\CHOOSENETWORK": two buttons in a radio group (keyboard
    navigation), b1 joins the saved game main_NetSaveName_str (main_JoinNetworkGame), b2 searches the LAN for a saved
-   game (main_SearchNetworkGame (1)); the right mouse button / Escape (dii_Last 1) closes it. Returns 1 when a
+   game (main_SearchNetworkGame (1)); the right mouse button / Escape (DIK_ESCAPE) closes it. Returns 1 when a
    game was chosen. */
 
 int main_ChooseNetworkGame(void) {
@@ -1365,7 +1365,7 @@ int main_ChooseNetworkGame(void) {
   if (sv_RunFrame(main_ChooseNetworkGame, 0x24087) != 0) {
     do {
       d2_MenuNavigate(g);
-      if (dm_L.rup != 0 || dii_Last == 1) {
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
         r = 0;
       }
@@ -1395,7 +1395,7 @@ int main_ChooseNetworkGame(void) {
 /* 0x5335b0, the network main menu "Menu\CHOOSENETWORK": three buttons in a radio group (keyboard navigation),
    b1 hosts a new game (ai_GameFlags 5, main_HostNetworkGame), b2 searches the LAN for a new game (ai_GameFlags 5,
    main_SearchNetworkGame (0)), b3 opens the client dialog (ai_GameFlags 4, main_ChooseNetworkGame); the mission
-   mode is set to 0xfe first, the right mouse button / Escape (dii_Last 1) closes it. Returns 1 when a game was
+   mode is set to 0xfe first, the right mouse button / Escape (DIK_ESCAPE) closes it. Returns 1 when a game was
    started. */
 
 int main_NetworkMenu(void) {
@@ -1414,7 +1414,7 @@ int main_NetworkMenu(void) {
   if (sv_RunFrame(main_NetworkMenu, 0x24087) != 0) {
     do {
       d2_MenuNavigate(g);
-      if (dm_L.rup != 0 || dii_Last == 1) {
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
         r = 0;
       }
@@ -1465,7 +1465,7 @@ void main_MoneyDialog(void) {
   d2_SetObjValue(ed, 0, 10000, 0);
   run = sv_RunFrame(main_MoneyDialog, 0x24087);
   while (run != 0) {
-    if (dii_Last == 1)
+    if (dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     run = sv_RunFrame(main_MoneyDialog, 0x24087);
   }
@@ -1676,7 +1676,7 @@ void main_Menue(void) {
         }
       }
     }
-    if (dii_Last == 1) {
+    if (dii_Last == DIK_ESCAPE) {
       main_QuitProgram = 1;
       sv_PopRequest = 1;
     }
@@ -1955,7 +1955,7 @@ int main_ChooseTalents(void) {
         d2_SetObjEnabled(sel, 1);
       id = d2_ClickId;
       if (id != -1) {
-        if (id == D2CLICK_TEXT || dii_Last == 0x1c) {
+        if (id == D2CLICK_TEXT || dii_Last == DIK_RETURN) {
           r = 1;
           for (i = 0; i < 5; i++)
             init_PlayerProfileData.talents[i] = (unsigned char)fam.talent[i];
@@ -2113,11 +2113,11 @@ int main_ChooseModel(int job) {
         sv_PopRequest = 1;
         result = 0;
       }
-      if (dii_Last == 'N' || (d2_ClickId != -1 && d2_PointerObj == bnext))
+      if (dii_Last == DIK_ADD || (d2_ClickId != -1 && d2_PointerObj == bnext))
         idx++;
-      else if (dii_Last == 'J' || (d2_ClickId != -1 && d2_PointerObj == bprev))
+      else if (dii_Last == DIK_SUBTRACT || (d2_ClickId != -1 && d2_PointerObj == bprev))
         idx--;
-      else if (dii_Last == 0x1c ||
+      else if (dii_Last == DIK_RETURN ||
                (d2_ClickId != -1 && d2_PointerObj == bok)) {
         sv_PopRequest = 1;
         result = 1;
@@ -2524,7 +2524,7 @@ int main_ChoosePlayer(int mask, int flag) {
   dii_Last = 0;
   do {
     if (dm_L.rup != 0 || (d2_ClickId != -1 && d2_PointerObj == ok) ||
-        dii_Last == 1) {
+        dii_Last == DIK_ESCAPE) {
       if (stage == 0 && flag == 0)
         sv_PopRequest = 1;
       else {
@@ -2547,14 +2547,14 @@ int main_ChoosePlayer(int mask, int flag) {
       redraw = 0;
     }
     if (stage == 0) {
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         strcpy(init_PlayerProfileData.firstName, (char *)d2_GetObjValue(e1));
         stage = 1;
         dii_Last = 0;
         redraw = 1;
       }
     } else if (stage == 1) {
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         strcpy(init_PlayerProfileData.familyName, (char *)d2_GetObjValue(e2));
         stage = 2;
         redraw = 1;
@@ -2588,7 +2588,7 @@ int main_ChoosePlayer(int mask, int flag) {
       }
     } else if (stage == 4) {
       d2_MenuNavigate(list);
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         stage = 5;
         redraw = 1;
       }
@@ -2683,9 +2683,9 @@ int main_ChooseHistory(void) {
   {
     while (sv_RunFrame(main_ChooseHistory, 0xc6) != 0) {
       d2_MenuNavigate(grp);
-      if (dm_L.rup != 0 || dii_Last == 1)
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
         sv_PopRequest = 1;
-      if (d2_ClickId != D2CLICK_TEXT && dii_Last != 0x1c && !again && !back) {
+      if (d2_ClickId != D2CLICK_TEXT && dii_Last != DIK_RETURN && !again && !back) {
         if (d2_ClickId == 1)
           sv_PopRequest = 1;
         continue;
@@ -2695,7 +2695,7 @@ int main_ChooseHistory(void) {
           hst_SetTextsOn(1);
         else if (d2_PointerObj == b1)
           hst_SetTextsOn(2);
-        else if (d2_PointerObj == b2 || dii_Last == 0x1c)
+        else if (d2_PointerObj == b2 || dii_Last == DIK_RETURN)
           hst_SetTextsOn(0);
         ai_OptionHistorie = hst_TextsOn;
         if (ai_OptionHistorie == 0)
@@ -2834,11 +2834,11 @@ int main_CharacterIntro(int unused) {
   if (sv_RunFrame(main_CharacterIntro, 0xc6) != 0) {
     do {
       d2_MenuNavigate(g);
-      if (dm_L.rup != 0 || dii_Last == 1) {
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
         r = -1;
         sv_PopRequest = 1;
       }
-      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c) {
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == DIK_RETURN) {
         r = 1;
         sv_PopRequest = 1;
       } else if (d2_ClickId == 1)
@@ -2870,11 +2870,11 @@ int main_ChooseDifficulty(void) {
   if (sv_RunFrame(main_ChooseDifficulty, 0xc6) != 0) {
     do {
       d2_MenuNavigate(g);
-      if (dm_L.rup != 0 || dii_Last == 1) {
+      if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
         r = 0;
         sv_PopRequest = 1;
       }
-      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c) {
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == DIK_RETURN) {
         if (d2_PointerObj == b0)
           ai_Difficulty = 0;
         else if (d2_PointerObj == b1)
@@ -2928,7 +2928,7 @@ void main_ChooseOpponents(int n) {
   d2_SetForm(f, 2);
   ok = d2_GetWinObj(f, 2, io_PrintText(TXT_BUTTON_WEITER));
   while (sv_RunFrame(main_ChooseOpponents, 0xc6) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1 ||
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE ||
         (d2_ClickId == D2CLICK_TEXT && d2_PointerObj == ok))
       sv_PopRequest = 1;
   }
@@ -3040,7 +3040,7 @@ int main_ChooseCity(int unused, int host) {
       ai_PickedObject = h;
       if (dm_L.lup != 0) {
         ai_ClickedObject = h;
-      } else if (dm_L.rup != 0 || dii_Last == 1) {
+      } else if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
       }
       if (ai_ClickedObject != 0 &&
@@ -3094,7 +3094,7 @@ int main_ChooseCity(int unused, int host) {
         d2_SetViewEnabled(f2, 1);
         d2_SetViewEnabled(f1, 1);
       }
-      if ((d2_ClickId == D2CLICK_TEXT && d2_PointerObj == ok) || dii_Last == 0x1c) {
+      if ((d2_ClickId == D2CLICK_TEXT && d2_PointerObj == ok) || dii_Last == DIK_RETURN) {
         d2_SetViewEnabled(f2, 0);
         d2_SetViewEnabled(f1, 0);
         if (host != 0) {
@@ -3673,7 +3673,7 @@ void main_EndRound(void) {
     io_PrintText(TXT_PANEL_AP + 1, ai_Chars[ai_PlayerId].money);
     r = sv_RunFrame(main_EndRound, 0x24087);
     while (r != 0) {
-      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c)
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == DIK_RETURN)
         sv_PopRequest = 1;
       r = sv_RunFrame(main_EndRound, 0x24087);
     }
@@ -4154,7 +4154,7 @@ void main_RoundReport(void) {
     t = sv_RunFrame(main_RoundReport, 0x24087);
     while (t != 0) {
       sv_ScrollFormAnimate();
-      if (d2_ClickId == D2CLICK_TEXT || dii_Last == 0x1c)
+      if (d2_ClickId == D2CLICK_TEXT || dii_Last == DIK_RETURN)
         sv_PopRequest = 1;
       t = sv_RunFrame(main_RoundReport, 0x24087);
     }

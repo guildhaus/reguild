@@ -300,7 +300,7 @@ int ai_ChooseMissionType(int kind) {
   }
   while (sv_RunFrame(ai_ChooseMissionType, 0x1c6)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickId == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE || d2_ClickId == 1)
       sv_PopRequest = 1;
     if (d2_ClickId != -1 && d2_arRadios[g].sel != -1 &&
         d2_PointerObj == d2_arRadios[g].objs[d2_arRadios[g].sel]) {
@@ -345,7 +345,7 @@ int ai_ChooseMission(void) {
   d2_RadioAdd(g, d2_GetWinObj(view, 0, text));
   while (sv_RunFrame(ai_ChooseMission, sv_FrameMask)) {
     d2_MenuNavigate(g);
-    if (dm_L.rup != 0 || dii_Last == 1 || d2_ClickId == 1) {
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE || d2_ClickId == 1) {
       r = 0xff;
       sv_PopRequest = 1;
     }

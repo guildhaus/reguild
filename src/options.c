@@ -430,7 +430,7 @@ void ai_OptionsTuningScreen(void) {
   d2_SetObjValue(contrast[3], 0, 150, (int)(ai_ScreenTuning[7] * 100.0f));
   d2_SetObjValue(gamma[3], 0, 150, (int)(ai_ScreenTuning[11] * 100.0f));
   while (sv_RunFrame(ai_OptionsTuningScreen, mask) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
@@ -569,7 +569,7 @@ void ai_OptionsGfxScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
@@ -702,7 +702,7 @@ void ai_OptionsGfxScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
@@ -797,7 +797,7 @@ void ai_OptionsSfxScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsSfxScreen, mask) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
@@ -929,7 +929,7 @@ void ai_OptionsGameScreen(void) {
   okId = ids[0];
   cancelId = ids[1];
   while (sv_RunFrame(ai_OptionsGameScreen, mask) != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == okId) {
@@ -1402,7 +1402,7 @@ void ai_OptionsMenu(void) {
   pump = sv_RunFrame(ai_OptionsMenu, 0x24087);
   while (pump != 0) {
     d2_MenuNavigate(group);
-    if (dm_L.rup != 0 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (dm_L.lclick != 0 && (click = d2_PointerObj) != -1) {
       if (click == id0) {
@@ -1544,7 +1544,7 @@ void ai_CreditsScreen(void) {
 }
 /* 0x5d7e90, the pause loop (120 B): sets tb_Paused, shows the "Pause" text (sv_SetStatusText) and
    clears ai_GameState; the pump sv_RunFrame (frame flags sv_FrameMask & ~0x2000 | 0x100000) runs
-   while it returns nonzero and the last key (dii_Last) is not '9'. Then the status text is reset
+   while it returns nonzero and the last key (dii_Last) is not DIK_SPACE. Then the status text is reset
    (""), tb_Paused cleared and ai_GameState set. */
 
 void ai_PauseGame(void) {
@@ -1556,7 +1556,7 @@ void ai_PauseGame(void) {
   sv_SetStatusText("Pause");
   ai_GameState = 0;
   r = sv_RunFrame(0, flags);
-  while (r != 0 && dii_Last != '9')
+  while (r != 0 && dii_Last != DIK_SPACE)
     r = sv_RunFrame(0, flags);
   sv_SetStatusText("");
   tb_Paused = 0;
@@ -1603,7 +1603,7 @@ void ai_MessageFilterScreen(void) {
   } while (i < 9);
   pump = sv_RunFrame(ai_MessageFilterScreen, 0x677c7);
   while (pump != 0) {
-    if (dm_L.rup != 0 || dii_Last == 1) {
+    if (dm_L.rup != 0 || dii_Last == DIK_ESCAPE) {
       sv_PopRequest = 1;
       i = 0;
       do {

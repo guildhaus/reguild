@@ -2036,7 +2036,7 @@ struct D3OBJECT;
    holds go to names[]; the "bk_" sites of the building name (ai_FindBauplaetze) become ai_PlacementSites and get a
    banner each (sp_BAU_WIMPEL, coloured 0xc0a080, animated); the banner nearest to the camera starts the loop:
    a random model of names[] follows the mouse over the height map (d3sm_Pick) or the map window's pick
-   (dii_Last '2', the building icon or the compass), snaps to the nearest site (ai_FindNearestObject, turned by
+   (DIK_M, the building icon or the compass), snaps to the nearest site (ai_FindNearestObject, turned by
    ai_ObjectAngle; green 0x40c040 on a site, red 0xc04040 off it), and a left release on a site asks the
    confirmation (text 0x17ef: the cost, the name, AIBTYPE.v243); returns the chosen site object and copies the
    picked model name names[idx] to out (out = "" and 0 when none was chosen) */
@@ -2175,7 +2175,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
   if (sel != 0) {
     d3_LightInvalidate(1);
     di_ClearEvents(2);
-    dii_Last = '2';
+    dii_Last = DIK_M;
     do {
       if (reload) {
         /* a new model of names[] at the old one's place */
@@ -2238,7 +2238,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
         model->rotation = rot;
         reload = 0;
       }
-      if (dii_Last == '2' ||
+      if (dii_Last == DIK_M ||
           (dm_L.lclick != 0 && (d2_PointerObj == sv_PanelBuildingIcon ||
                                 d2_PointerObj == sv_PanelCompass))) {
         /* the map window picks the place */
@@ -2545,7 +2545,7 @@ void gm_CloseTechTree(void);
 
 void lc_PlayerInJail(void);
 
-/* 0x591170, the jail / building-question helper (323 B): in the '2' state or when the two window ids match
+/* 0x591170, the jail / building-question helper (323 B): on the key DIK_M or when the two window ids match
    (0x5fe710 against 0x623838 / 0x62383c), the record 0x5b2180 (1, the 0x50-byte message local zeroed with
    +0x13 = 0x71f, 0, 0, 0) is resolved: the pending contact 0x6f230c (when set) gets 0x521960 (text 0xfd / -1);
    else 0x502520 and the 'G' kind get 0x521960 (0xfd), the other kinds 0x527840 (the plain open) or 0x521960
@@ -2556,7 +2556,7 @@ void ai_HandleMapKey(void) {
   int r;
   int u;
 
-  if (dii_Last == '2' ||
+  if (dii_Last == DIK_M ||
       (dm_L.lclick != 0 && (d2_PointerObj == sv_PanelBuildingIcon ||
                             d2_PointerObj == sv_PanelCompass))) {
     memset(&msg, 0, sizeof(msg));
@@ -2643,7 +2643,7 @@ void ai_TradeContactChecks(void) {
     ai_MarketContact(b);
 }
 
-/* 0x591480, the '1' key of the game frame (called every frame by ai_GameFrame 0x591520; 150 B): when no
+/* 0x591480, the DIK_N key of the game frame (called every frame by ai_GameFrame 0x591520; 150 B): when no
    other screen runs on top (the frame stack's entry is ai_GameFrame) and the camera exists, the tutorial
    event 0x16 runs and the camera is levelled: its rotation (x, 0, z) is compared with 0.1 and, when it still
    pitches, 0x411860 places the camera there. @original the parenthesized rotation copies give VC6's fld/fstp
@@ -2651,7 +2651,7 @@ void ai_TradeContactChecks(void) {
    is read through the typed SVFRAME view (Q2/Q4), d3_VecEqual takes v first and the camera rotation second. */
 
 void ai_CampaignKey1(void) {
-  if (dii_Last == '1' && d3_pCamera != 0 &&
+  if (dii_Last == DIK_N && d3_pCamera != 0 &&
       sv_Frames[sv_FrameDepth].cb == ai_GameFrame) {
     D3VECTOR v;
 
@@ -5298,9 +5298,9 @@ void ai_RhetoricContact(AIBLD *bld, AIOBJ *room) {
     rhetorik = sv_RegisterNamePlate("contact_RHETORIK",
                                     txt_Ptrs[TXT_MN_TALENT_INFOZEILE], 0xc);
     if (gm_AllowAll != 0) {
-      if (dii_Last == 0x19)
+      if (dii_Last == DIK_P)
         ai_PamphletWindow(bld);
-      if (dii_Last == ' ')
+      if (dii_Last == DIK_D)
         ai_DrohbriefWindow(bld);
     }
     if (ai_ClickedObject != 0) {
@@ -5743,7 +5743,7 @@ void ai_SuicideWindow(AIBLD *bld) {
   d2_SetForm(win, 2);
   io_PrintText(TXT_SELBSTMORD_MENUE);
   while (sv_RunFrame(ai_SuicideWindow, 0x677c7) != 0) {
-    if (dm_L.rup != 0 || kb_Down[1] != 0)
+    if (dm_L.rup != 0 || kb_Down[DIK_ESCAPE] != 0)
       sv_PopRequest = 1;
     else if (d2_ClickId == D2CLICK_TEXT) {
       relatives = 0;
@@ -5821,7 +5821,7 @@ void ai_StudyContact(AIBLD *bld, AIOBJ *room) {
         ai_EspionageAmountMenu(bld);
       else if (ai_ClickedObject == selbstmord)
         ai_SuicideWindow(bld);
-    } else if (ai_DebugHotkeys != 0 && dii_Last == '-') {
+    } else if (ai_DebugHotkeys != 0 && dii_Last == DIK_X) {
       ai_MistressWindow(bld);
     }
     r = sv_RunFrame(ai_StudyContact, 0x67fff);
@@ -6899,8 +6899,8 @@ void ai_NoticeBoardWindow(void);
 /* 0x599af0, the tavern room's contact listener: it releases the name plates, then per frame (sv_RunFrame, this,
    mask 0x67fff) runs ai_MarketContact and registers the plates contact_WUERFELSPIEL, contact_STAMMTISCH and
    ob_DUNKLE_ECKE; a clicked plate opens the dice game (ai_TavernDiceWindow), the regulars' table
-   (ai_OpenStammtisch) or the dark corner (ai_DarkCornerTable). With ai_DebugHotkeys set, the key 0x12 sends the
-   dark-corner order 0x74 at once (as ai_DarkCornerMenu's, from no building: fromId -1) and the key 0x17 opens the
+   (ai_OpenStammtisch) or the dark corner (ai_DarkCornerTable). With ai_DebugHotkeys set, the key DIK_E sends the
+   dark-corner order 0x74 at once (as ai_DarkCornerMenu's, from no building: fromId -1) and the key DIK_I opens the
    dark corner */
 
 void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
@@ -6927,7 +6927,7 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
         ai_DarkCornerTable(bld, room);
     }
     if (ai_DebugHotkeys != 0) {
-      if (dii_Last == 0x12) {
+      if (dii_Last == DIK_E) {
         D3_ZERO(&msg, sizeof(msg));
         msg.type = 0x74;
         msg.to = ai_Chars[ai_PlayerId].netId;
@@ -6937,7 +6937,7 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
         msg.arg[1] = bld->id;
         msg.arg[2] = room->objId;
         cm_SendLongMessage(&msg);
-      } else if (dii_Last == 0x17) {
+      } else if (dii_Last == DIK_I) {
         ai_DarkCornerTable(bld, room);
       }
     }

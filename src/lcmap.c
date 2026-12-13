@@ -694,13 +694,13 @@ int ai_ScrollTownMap(D2WIN *win) {
     y -= 10;
   else if (dm_L.y >= di_MaxY)
     y += 10;
-  if (kb_Down[0xc8])
+  if (kb_Down[DIK_UP])
     y -= 10;
-  else if (kb_Down[0xd0])
+  else if (kb_Down[DIK_DOWN])
     y += 10;
-  else if (kb_Down[0xcb])
+  else if (kb_Down[DIK_LEFT])
     ai_MapScrollX -= 10;
-  else if (kb_Down[0xcd])
+  else if (kb_Down[DIK_RIGHT])
     ai_MapScrollX += 10;
   ai_MapScrollX = ai_MapScrollX < 0 ? 0 : ai_MapScrollX;
   if (ai_MapSz - 0x200 < ai_MapScrollX)
@@ -884,19 +884,19 @@ void ai_UpdateTownMap(LCMAPWIN *m) {
       m->controls[i] = -1;
     }
   }
-  if (kb_Down[0xc8] != 0) { /* DIK_UP */
+  if (kb_Down[DIK_UP] != 0) {
     d2_ScrollWindowBy(0, -4, d2_LastWindow);
     return;
   }
-  if (kb_Down[0xd0] != 0) { /* DIK_DOWN */
+  if (kb_Down[DIK_DOWN] != 0) {
     d2_ScrollWindowBy(0, 4, d2_LastWindow);
     return;
   }
-  if (kb_Down[0xcb] != 0) { /* DIK_LEFT */
+  if (kb_Down[DIK_LEFT] != 0) {
     d2_ScrollWindowBy(-4, 0, d2_LastWindow);
     return;
   }
-  if (kb_Down[0xcd] != 0) /* DIK_RIGHT */
+  if (kb_Down[DIK_RIGHT] != 0)
     d2_ScrollWindowBy(4, 0, d2_LastWindow);
 }
 

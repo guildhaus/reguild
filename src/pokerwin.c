@@ -301,7 +301,7 @@ int ai_PokerGame(void) {
   if (util_RandomF() < rec->pokerChance && ai_Time_rec.hour > 11 &&
       worth >= 10000) {
     rec->pokerChance = rec->pokerChance * 0.66f - 0.1f;
-    kb_Down[0x1e] = 0;
+    kb_Down[DIK_A] = 0;
     if (ai_OpenPokerWindow() == 0)
       return 0;
     if (ai_PokerStart(&ai_Chars[ai_PlayerId], &ai_PokerState) == 0) {
@@ -598,7 +598,7 @@ int ai_PokerGame(void) {
                TXT_MN_KARTENSPIEL_INTRO);
     io_PrintText((intptr_t)text);
     while (sv_RunFrame(ai_PokerGame, 0x777c7) != 0) {
-      if (dm_L.rup != 0 || kb_Down[1] != 0)
+      if (dm_L.rup != 0 || kb_Down[DIK_ESCAPE] != 0)
         sv_PopRequest = 1;
     }
     d2_CloseView(form);

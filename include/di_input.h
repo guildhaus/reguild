@@ -38,6 +38,8 @@ extern DIMOUSEST dm_L;                /* 0x1467380 */
 extern DIMOUSEST dm_rS;                /* 0x14673e0 */
 extern DIMOUSEST dm_P_rec;                /* 0x14683c0 */
 extern DIMOUSEST diinput_Q_arr[32];            /* 0x1467440 */
+/* The game's key codes are DirectInput keyboard scan codes (the DIK_* macros of <dinput.h>, included above):
+   kb_Down / kb_Hit_str are indexed by them and dii_Last holds the last one pressed. */
 extern unsigned char kb_Down[512];    /* 0x14681c0 */
 extern unsigned char kb_Hit_str[512]; /* 0x1468420 */
 extern volatile int tb_Calls;         /* 0x6333d8, timer callbacks */
@@ -67,7 +69,7 @@ void di_ClearEvents(unsigned char mask); /* 0x4115b0 */
 
 /* declared in other units' headers before (moved to the owner) */
 extern int di_Absolute;       /* 0x5f3240 */
-extern unsigned char dii_Last; /* 0x1468410 */
+extern unsigned char dii_Last; /* 0x1468410, the DIK_* code of the last key pressed (0: none) */
 extern int di_GuiClick;       /* 0x6310bc */
 extern int di_MaxY;           /* 0x5f323c */
 extern int di_MinY;           /* 0x6310b4 */

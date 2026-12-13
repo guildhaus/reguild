@@ -524,7 +524,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
 
 
 /* 0x4d88c0, the fight loop: starts one of two fight tracks, then runs until the fight ends (cm_FightWinner / cm_FightSettled): the pause
-   toggle (key 0x39 = space) with the character animations and the "pause" text, the frame of the UI, and every 0x15e timer calls
+   toggle (DIK_SPACE) with the character animations and the "pause" text, the frame of the UI, and every 0x15e timer calls
    the characters' fight-AI (0x4d2f80) and the fighters' commands (0x4d76a0). Ends with the end-of-fight code 0x4d6b70. */
 
 void cm_FightLoop(CMCUTINFO *a, int ctx) {
@@ -543,7 +543,7 @@ void cm_FightLoop(CMCUTINFO *a, int ctx) {
     cm_FightAmbient = msx_PlayAmbient("Athmos\\Kampfathmo_2.mp3", 0xb);
   cm_FightPaused = 0;
   while (sv_RunFrame(cm_FightLoop, 0xfd6c6) != 0 && cm_FightSettled == 0) {
-    if ((ai_GameFlags & 4) == 0 && dii_Last == 0x39) {
+    if ((ai_GameFlags & 4) == 0 && dii_Last == DIK_SPACE) {
       cm_FightPaused = cm_FightPaused == 0;
       for (i = 0; i < 32; i++) {
         o = ai_SceneCharsEntries[i];

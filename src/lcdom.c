@@ -337,7 +337,7 @@ int ai_AskBonusAmount(void) {
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskBonusAmount, mask) != 0) {
     if (d2_ClickId != D2CLICK_TEXT) {
-      if (d2_ClickId == 1 || dii_Last == 1) {
+      if (d2_ClickId == 1 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -827,9 +827,9 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
     ai_UpdateBldCarts(book, bld);
     sv_UpdateBook(book);
     sv_BookKeys(book);
-    if (dii_Last == 0xcd)
+    if (dii_Last == DIK_RIGHT)
       sv_BookForward(book);
-    if (dii_Last == 0xcb)
+    if (dii_Last == DIK_LEFT)
       sv_BookBack(book);
     if (book->page == 0) {
       if (wageSlider != -1 &&
@@ -1318,9 +1318,9 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       sv_PopRequest = 1;
     sv_UpdateBook(book);
     sv_BookKeys(book);
-    if (dii_Last == 0xcd)
+    if (dii_Last == DIK_RIGHT)
       sv_BookForward(book);
-    if (dii_Last == 0xcb)
+    if (dii_Last == DIK_LEFT)
       sv_BookBack(book);
     if (book->page == 0 && d2_ClickId != -1 && d2_PointerObj == bonusButton &&
         nWorkers != 0) {
@@ -1597,7 +1597,7 @@ int ai_AskHelperBonus(void) {
   d2_CentreViewWindows(win);
   while (sv_RunFrame(ai_AskHelperBonus, mask) != 0) {
     if (d2_ClickId != D2CLICK_TEXT) {
-      if (d2_ClickId == 1 || dii_Last == 1) {
+      if (d2_ClickId == 1 || dii_Last == DIK_ESCAPE) {
         sv_PopRequest = 1;
         ret = 0;
       }
@@ -1775,9 +1775,9 @@ void ai_HelperBook(AIBLD *bld, char *model) {
     sv_UpdateBook(book);
     sv_BookKeys(book);
     ai_UpdateBldCarts(book, bld);
-    if (dii_Last == 0xcd)
+    if (dii_Last == DIK_RIGHT)
       sv_BookForward(book);
-    if (dii_Last == 0xcb)
+    if (dii_Last == DIK_LEFT)
       sv_BookBack(book);
     if (book->page == 0) {
       if (d2_ClickId != -1 && d2_PointerObj == bonusButton && nWorkers != 0) {
@@ -7129,11 +7129,11 @@ void ob_HandleBepflanzung(AIBLD *bld) {
         }
       }
     }
-    if (dii_Last == 'N') {
+    if (dii_Last == DIK_ADD) {
       if (++sel > count - 1)
         sel = 0;
       d2_RadioSelect(radio, sel);
-    } else if (dii_Last == 'J') {
+    } else if (dii_Last == DIK_SUBTRACT) {
       if (--sel < 0)
         sel = count - 1;
       d2_RadioSelect(radio, sel);

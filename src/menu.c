@@ -693,7 +693,7 @@ int ai_JoinGameWindow(void) {
 }
 /* 0x5d44c0, an edit field dialog (261 B): opens an input at (x, y) with the font height, font 0x53,
    the text and the focus; the width / max width of its D2INPUT become 0x80 / 0x110 and its maximum
-   value 0x1f. The pump runs with this function; Enter (dii_Last 0x1c) copies the edited text
+   value 0x1f. The pump runs with this function; Enter (DIK_RETURN) copies the edited text
    (d2_GetObjValue) into text, the mouse event or a lost focus (d2_FocusedInput == 0) only closes the
    dialog; sv_PopRequest asks MASTER to pop the screen. d2_RemoveObj destroys the control at the end.
    Returns 1 when the text was taken over, else 0. */
@@ -713,7 +713,7 @@ int ai_EditText(int x, int y, char *text) {
   d2_Inputs_arr[*input].maxw = 0x110;
   d2_SetObjMax(id, 0x1f);
   while (sv_RunFrame(ai_EditText, sv_FrameMask) != 0) {
-    if (dii_Last == 0x1c) {
+    if (dii_Last == DIK_RETURN) {
       strcpy(text, (char *)d2_GetObjValue(id));
       sv_PopRequest = 1;
       ret = 1;

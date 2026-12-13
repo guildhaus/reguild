@@ -294,7 +294,7 @@ void ai_CannonScene(AIBLD *rec) {
   D3VECTOR4 cam3;
   D3VECTOR4 save3;
 
-  kb_Down[0x2f] = 0;
+  kb_Down[DIK_V] = 0;
   memset(&sc, 0, 0xe4);
   sc.last = d3_Time;
   mask = sv_FrameMask | 0x80;
@@ -502,11 +502,11 @@ double _CIfmod();
 #define FMIN(a, b) ((a) > (b) ? (b) : (a))
 #define FMAX(a, b) ((a) > (b) ? (a) : (b))
 /* 0x57ec40, the cannon aiming update (1169 B): sc = the scene, dt = the frame time. Does nothing while the shot
-   runs (sc->fired). The zoom moves by +dt * 0.8 (with the key kb_Down[0x18]) or -dt * 1.6 and is clamped to 0 .. 1.
+   runs (sc->fired). The zoom moves by +dt * 0.8 (with the key DIK_O held) or -dt * 1.6 and is clamped to 0 .. 1.
    The mouse pitches and yaws the cannon: with the left button held (dm_L.ldown) inside the middle of the screen
    (0x50 from the top and bottom) the first step only remembers the mouse (dragState 0 -> 1, speeds cleared) and
    the next ones turn the pitch by 0.008333334 and the yaw by 0.011111111 per mouse pixel; outside that zone the
-   drag ends. Without a drag (or after the button is let go) the keys kb_Down[0xc8 / 0xd0 / 0xcb / 0xcd] or the
+   drag ends. Without a drag (or after the button is let go) the arrow keys (DIK_UP / DOWN / LEFT / RIGHT) or the
    mouse at the screen edges (5 pixels) give the directions a (vertical) and b (horizontal) in -1 .. 1; each
    speed (pitchSpeed, yawSpeed) falls toward 0 without a direction and otherwise grows by dt * 0.8 (or * 0.25
    when it runs against the direction) up to +-1, the frame deltas are speed * dt * 0.8 (pitch) and * 1.5 (yaw).
@@ -520,7 +520,7 @@ void ai_CannonAim(CANNONSCENE *sc, float dt) {
 
   if (sc->fired)
     return;
-  if (kb_Down[0x18] != 0)
+  if (kb_Down[DIK_O] != 0)
     sc->zoom = dt * 0.8f + sc->zoom;
   else
     sc->zoom = sc->zoom - dt * 1.6f;
@@ -546,13 +546,13 @@ void ai_CannonAim(CANNONSCENE *sc, float dt) {
     sc->rot.x = sc->rot.x - dy * 0.008333334f;
     sc->rot.y = sc->rot.y - dx * 0.011111111f;
   } else {
-    if (kb_Down[0xc8] != 0 || y <= 5)
+    if (kb_Down[DIK_UP] != 0 || y <= 5)
       a = 1;
-    if (kb_Down[0xd0] != 0 || y >= d2_ScreenHVar - 5)
+    if (kb_Down[DIK_DOWN] != 0 || y >= d2_ScreenHVar - 5)
       a--;
-    if (kb_Down[0xcb] != 0 || dm_L.x <= 5)
+    if (kb_Down[DIK_LEFT] != 0 || dm_L.x <= 5)
       b = 1;
-    if (kb_Down[0xcd] != 0 || dm_L.x >= d2_ScreenWidth - 10)
+    if (kb_Down[DIK_RIGHT] != 0 || dm_L.x >= d2_ScreenWidth - 10)
       b--;
     if (sc->yawSpeed != 0.0f && b == 0) {
       if (sc->yawSpeed < 0.0f) {
@@ -785,20 +785,20 @@ void ai_CannonAxes(CANNONSCENE *sc) {
   d3_DirToWorld(sc->obj8c[0], &d3_XAxis.v, &sc->side);
 }
 /* 0x57f620, the fire check: nothing (0) while a shot runs (sc->fired) or the zoom is above 0.01; a click on the
-   fire button (sc->fireBtn) or the key kb_Down[0x32] (DIK_M) fires: the key is cleared, the recoil clock starts
+   fire button (sc->fireBtn) or the key DIK_M fires: the key is cleared, the recoil clock starts
    (sc->recoilStart = sc->now) and sc->fired is set; 1 */
 
 int ai_CannonFireCheck(CANNONSCENE *sc) {
   if (sc->fired != 0 || sc->zoom > 0.01f)
     return 0;
   if (d2_ClickId != -1 && d2_PointerObj == sc->fireBtn) {
-    kb_Down[0x32] = 0;
+    kb_Down[DIK_M] = 0;
     sc->recoilStart = sc->now;
     sc->fired = 1;
     return 1;
   }
-  if (kb_Down[0x32] != 0) {
-    kb_Down[0x32] = 0;
+  if (kb_Down[DIK_M] != 0) {
+    kb_Down[DIK_M] = 0;
     sc->recoilStart = sc->now;
     sc->fired = 1;
     return 1;

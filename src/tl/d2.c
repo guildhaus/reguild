@@ -1616,7 +1616,7 @@ void d2_MenuNavigate(menu) int menu;
         d2_PointerMoved = 0;
     }
   }
-  if (dii_Last == 0xc8 || (dm_L.wup != 0 && d2_PointerWinVisible == -1)) {
+  if (dii_Last == DIK_UP || (dm_L.wup != 0 && d2_PointerWinVisible == -1)) {
     sel--;
     d2_PointerMoved = 0;
     d2_LastPointerX = dm_L.x;
@@ -1629,7 +1629,7 @@ void d2_MenuNavigate(menu) int menu;
 /* tl:0x45d0a1: in double */
       di_SetMousePos((int)(o->w * 0.5 + o->x), (int)(o->h * 0.5 + o->y));
     }
-  } else if (dii_Last == 0xd0 ||
+  } else if (dii_Last == DIK_DOWN ||
              (dm_L.wdown != 0 && d2_PointerWinVisible == -1)) {
     sel++;
     d2_PointerMoved = 0;
@@ -1650,7 +1650,7 @@ void d2_MenuNavigate(menu) int menu;
     sel = sel % d2_arRadios[menu].n;
     if (sel != d2_arRadios[menu].sel || d2_PointerMoved == 0)
       d2_RadioSelect(menu, sel);
-    if (dii_Last == 0x1c) {
+    if (dii_Last == DIK_RETURN) {
       dm_L.lclick = 1;
       dii_Last = 0;
       id = d2_arRadios[menu].objs[sel];

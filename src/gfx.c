@@ -375,13 +375,13 @@ void d2_InputKey(void) {
   if (dii_Last == 0)
     return;
   switch (dii_Last) {
-  case 0xe:
+  case DIK_BACK:
     len = strlen(D2CUR->text);
     if (len > 0)
       D2CUR->text[len - 1] = 0;
     dii_Last = 0;
     break;
-  case 0x1c:
+  case DIK_RETURN:
     d2_Objs_ptr[D2CUR->obj].highlighted = 0;
     d2_FocusedInput = 0;
     d2_ClickUsed = 0;
@@ -390,23 +390,23 @@ void d2_InputKey(void) {
       d2_TextCursorSprite = -1;
     }
     break;
-  case 1:
-  case 0x3b:
-  case 0x3c:
-  case 0x3d:
-  case 0x3e:
-  case 0x3f:
-  case 0x40:
-  case 0x41:
-  case 0x42:
-  case 0x43:
-  case 0x44:
-  case 0x57:
-  case 0x58:
+  case DIK_ESCAPE:
+  case DIK_F1:
+  case DIK_F2:
+  case DIK_F3:
+  case DIK_F4:
+  case DIK_F5:
+  case DIK_F6:
+  case DIK_F7:
+  case DIK_F8:
+  case DIK_F9:
+  case DIK_F10:
+  case DIK_F11:
+  case DIK_F12:
     break;
-  case 0xf:
+  case DIK_TAB:
     w = d2_Objs_ptr[D2CUR->obj].win;
-    if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0) {
+    if (kb_Down[DIK_RSHIFT] == 0 && kb_Down[DIK_LSHIFT] == 0) {
       if (gfx_FocusObjIdx >= w->nobjs - 1)
         gfx_FocusObjIdx = -1;
       for (i = gfx_FocusObjIdx + 1; i < w->nobjs; i++) {
@@ -450,8 +450,8 @@ void d2_InputKey(void) {
     break;
   default:
     if (D2CUR->flags & 2) {
-      if (dii_Last < 2 || dii_Last > 0xb || kb_Down[0x36] != 0 ||
-          kb_Down[0x2a] != 0)
+      if (dii_Last < DIK_1 || dii_Last > DIK_0 || kb_Down[DIK_RSHIFT] != 0 ||
+          kb_Down[DIK_LSHIFT] != 0)
         break;
       itoa(D2CUR->value, D2CUR->text, 10);
     }
@@ -462,7 +462,7 @@ void d2_InputKey(void) {
       max = D2CUR->ndigits;
     if (len < max &&
         (D2CUR->maxw == 0 || d2_XCursorText <= D2CUR->x + D2CUR->maxw)) {
-      if (kb_Down[0x36] == 0 && kb_Down[0x2a] == 0)
+      if (kb_Down[DIK_RSHIFT] == 0 && kb_Down[DIK_LSHIFT] == 0)
         D2CUR->text[len] = kb_FindKey(0, 0, 0, dii_Last);
       else
         D2CUR->text[len] = kb_FindKey(1, 0, 0, dii_Last);

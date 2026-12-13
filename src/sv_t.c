@@ -1465,7 +1465,7 @@ int ai_TutorialShowRunText(void) {
 }
 /* 0x577a00, asks whether the player answered the tutorial's intro message: -4 without the host's event slot; 0
    while the active event window does not show an event of the kind 0x87 (the intro) or it is not answered yet;
-   answered by a click on its continue object (continueObj) or, without a click, by the key 0x1c (Return) - then
+   answered by a click on its continue object (continueObj) or, without a click, by the key DIK_RETURN - then
    the voice still playing is stopped and 1 answers (the answer code is written in each arm, as the
    original: VC6 cross-jumps the two copies) */
 
@@ -1484,7 +1484,7 @@ int ai_TutorialIntroAnswered(void) {
         }
         return 1;
       }
-    } else if (dii_Last == 0x1c) {
+    } else if (dii_Last == DIK_RETURN) {
       if (ai_Tutorial->voice) {
         if (sb_IsPlaying(ai_Tutorial->voice))
           sb_Stop(ai_Tutorial->voice, 0);

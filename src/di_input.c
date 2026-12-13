@@ -80,36 +80,36 @@ int kb_BuildMap(void) {
   }
   return 1;
 }
-/* 0x410560, keyboard scan code of a character with the shift / ctrl / alt modifiers; the numpad scan codes map to the main row ('0'..'9', '-' 0x2d, '+' 0x2b), 0 when no key matches */
+/* 0x410560, keyboard scan code of a character with the shift / ctrl / alt modifiers; the numpad keys (DIK_NUMPAD0 .. DIK_NUMPAD9, DIK_SUBTRACT, DIK_ADD) give '0'..'9', '-' and '+', 0 when no key matches */
 
 unsigned char kb_FindKey(int shift, int ctrl, int alt, signed char code) {
   unsigned int v = code;
   int i;
 
-  if (v == 0x52)
-    return 0x30;
-  if (v == 0x4f)
-    return 0x31;
-  if (v == 0x50)
-    return 0x32;
-  if (v == 0x51)
-    return 0x33;
-  if (v == 0x4b)
-    return 0x34;
-  if (v == 0x4c)
-    return 0x35;
-  if (v == 0x4d)
-    return 0x36;
-  if (v == 0x47)
-    return 0x37;
-  if (v == 0x48)
-    return 0x38;
-  if (v == 0x49)
-    return 0x39;
-  if (v == 0x4a)
-    return 0x2d;
-  if (v == 0x4e)
-    return 0x2b;
+  if (v == DIK_NUMPAD0)
+    return '0';
+  if (v == DIK_NUMPAD1)
+    return '1';
+  if (v == DIK_NUMPAD2)
+    return '2';
+  if (v == DIK_NUMPAD3)
+    return '3';
+  if (v == DIK_NUMPAD4)
+    return '4';
+  if (v == DIK_NUMPAD5)
+    return '5';
+  if (v == DIK_NUMPAD6)
+    return '6';
+  if (v == DIK_NUMPAD7)
+    return '7';
+  if (v == DIK_NUMPAD8)
+    return '8';
+  if (v == DIK_NUMPAD9)
+    return '9';
+  if (v == DIK_SUBTRACT)
+    return '-';
+  if (v == DIK_ADD)
+    return '+';
   if (shift)
     v |= 0x100;
   if (ctrl)

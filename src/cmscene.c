@@ -3160,7 +3160,7 @@ void cm_RunBirth(G28REC *m) {
   d2_SetObjMax(box, 0xf);
   d2_FocusInput(box);
   do {
-    if (dii_Last == 0x1c || d2_FocusedInput == 0) {
+    if (dii_Last == DIK_RETURN || d2_FocusedInput == 0) {
       strcpy(name, (char *)d2_GetObjValue(box));
       if (name[0] != 0)
         break;
@@ -5278,7 +5278,7 @@ int cm_MessageBox(intptr_t id, int flags) {
     if (d2_ClickId == D2CLICK_TEXT && d2_HitWindow == textwin) {
       ret = d2_arRadios[radio].sel + 1;
       sv_PopRequest = 1;
-    } else if (d2_ClickId == 1 && d2_HitWindow == textwin || dii_Last == 1) {
+    } else if (d2_ClickId == 1 && d2_HitWindow == textwin || dii_Last == DIK_ESCAPE) {
       ret = 0;
       sv_PopRequest = 1;
     }

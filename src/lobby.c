@@ -114,7 +114,7 @@ int lobby_Screen(void) {
     d2_CentreViewWindows(win);
     io_PrintText(TXT_NET_ERROR);
     d2_ClickId = -1;
-    while (dm_L.rup == 0 && dii_Last != 1) {
+    while (dm_L.rup == 0 && dii_Last != DIK_ESCAPE) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
         continue;
       d2_CloseView(win);
@@ -176,7 +176,7 @@ int lobby_Screen(void) {
     d2_CentreViewWindows(win);
     io_PrintText(TXT_NET_ERROR);
     d2_ClickId = -1;
-    while (dm_L.rup == 0 && dii_Last != 1) {
+    while (dm_L.rup == 0 && dii_Last != DIK_ESCAPE) {
       if (sv_RunFrame(lobby_Screen, 0x24087) != 0)
         continue;
       d2_CloseView(win);
@@ -208,11 +208,11 @@ int lobby_Screen(void) {
     if (state == 0) {
       if (d2_FocusedInput != 0)
         state = 1;
-      else if (dii_Last == 0x1c) {
+      else if (dii_Last == DIK_RETURN) {
         d2_FocusInput(input);
         state = 1;
       }
-    } else if (d2_FocusedInput == 0 || dii_Last == 0x1c) {
+    } else if (d2_FocusedInput == 0 || dii_Last == DIK_RETURN) {
       state = 0;
       strcpy(name, (char *)d2_GetObjValue(input));
       d2_SetObjValue(input, "");
@@ -643,7 +643,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       }
     }
     if (dm_L.rup != 0 || (d2_ClickId != -1 && d2_PointerObj == exitBtn) ||
-        dii_Last == 1) {
+        dii_Last == DIK_ESCAPE) {
       /* back one step, or leave from the first */
       if (state == 0) {
         sv_PopRequest = 1;
@@ -667,14 +667,14 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       redraw = 0;
     }
     if (state == 0) {
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         strcpy(init_PlayerProfileData.firstName, (char *)d2_GetObjValue(firstIn));
         state = 1;
         redraw = 1;
         dii_Last = 0;
       }
     } else if (state == 1) {
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         strcpy(init_PlayerProfileData.familyName, (char *)d2_GetObjValue(familyIn));
         state = 2;
         redraw = 1;
@@ -708,7 +708,7 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
       }
     } else if (state == 4) {
       d2_MenuNavigate(coatGroup);
-      if (dii_Last == 0x1c) {
+      if (dii_Last == DIK_RETURN) {
         state = 5;
         redraw = 1;
       }

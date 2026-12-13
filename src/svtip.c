@@ -965,16 +965,16 @@ void ai_ClearBookmark(AIBOOKMARK *b) {
   b->object = -1;
 }
 /* 0x589410, the init of the bookmark table ai_Bookmarks (0xb slots of 12 bytes, up to 0x6f5f44): cleared, then
-   each slot's key = i + 0x3b (0x3b .. 0x44: F1 .. F10) or 0x57 (F11) and the slot cleared by 0x589400 */
+   each slot's key = DIK_F1 + i (F1 .. F10) or DIK_F11 and the slot cleared by 0x589400 */
 
 void ai_InitBookmarks(void) {
   int i;
 
   memset(ai_Bookmarks, 0, sizeof(ai_Bookmarks));
   for (i = 0; i < 0xb; i++) {
-    ai_Bookmarks[i].key = (unsigned char)(i + 0x3b);
+    ai_Bookmarks[i].key = (unsigned char)(i + DIK_F1);
     if (i == 0xa)
-      ai_Bookmarks[10].key = 0x57;
+      ai_Bookmarks[10].key = DIK_F11;
     ai_ClearBookmark(&ai_Bookmarks[i]);
   }
 }
@@ -1006,7 +1006,7 @@ void ai_ValidateBookmarks(void) {
   }
 }
 
-/* 0x5894d0, the bookmark keys (151 B): on a key (dii_Last) without the left shift held (kb_Down[0x2a]), the
+/* 0x5894d0, the bookmark keys (151 B): on a key (dii_Last) without the left shift held (DIK_LSHIFT), the
    first bookmark of that key still set after ai_ValidateBookmarks selects its building and object (or -1) in
    the panel (sv_SelectPanelObject) */
 void ai_SelectBookmark(void) {
@@ -1014,10 +1014,10 @@ void ai_SelectBookmark(void) {
   AIOBJ *o;
   int i;
 
-  if (dii_Last == 0 || kb_Down[0x2a] != 0)
+  if (dii_Last == 0 || kb_Down[DIK_LSHIFT] != 0)
     return;
   for (i = 0; i < 11; i++) {
-    if (ai_Bookmarks[i].key == dii_Last && kb_Down[0x2a] == 0) {
+    if (ai_Bookmarks[i].key == dii_Last && kb_Down[DIK_LSHIFT] == 0) {
       ai_ValidateBookmarks();
       if (ai_Bookmarks[i].building != -1) {
         b = gm_FindBuildingById(ai_Bookmarks[i].building);
@@ -1079,7 +1079,7 @@ void ai_SetBookmark(int idx) {
    text 0x205b, the scroll buttons of section 1 and the button row of section 3 (texts 0x206b / 0x206a: set,
    clear); section 1 is rebuilt whenever a bookmark changed: a radio group of the 11 key pictures (0x769 + i),
    each bookmark's building (its picture 0x427 + type, "%2N8~ %1G" with its owner) or the text 0x205d, and its
-   room (picture 0xdf + id, its name) unless none or 0xfd. The right button, F12 (0x58) or escape close it; the
+   room (picture 0xdf + id, its name) unless none or 0xfd. The right button, F12 or escape close it; the
    set button stores the current building in the selected bookmark (ai_SetBookmark), the clear button clears it;
    the bookmark keys work while it is open (ai_SelectBookmark) */
 void ai_BookmarkWindow(void) {
@@ -1157,7 +1157,7 @@ void ai_BookmarkWindow(void) {
       d2_RadioSelect(group, sel);
       rebuild = 0;
     }
-    if (dm_L.rup != 0 || dii_Last == 0x58 || dii_Last == 1)
+    if (dm_L.rup != 0 || dii_Last == DIK_F12 || dii_Last == DIK_ESCAPE)
       sv_PopRequest = 1;
     if (d2_ClickId != -1) {
       if (d2_PointerObj == buttons[1] && d2_arRadios[group].sel != -1) {
@@ -1265,7 +1265,7 @@ void ai_SaveScreenshot(void) {
   sv_SetStatusText(txt_Ptrs[TXT_SCREENSHOT]);
 }
 #endif
-/* 0x589c90, the bookmark keys each frame: nothing on no key or while the panel flag is 1; F12 (0x58) opens the bookmark
+/* 0x589c90, the bookmark keys each frame: nothing on no key or while the panel flag is 1; F12 opens the bookmark
    window, a bare function key selects its bookmark (ai_SelectBookmark), shift + a function key stores the current
    view in that bookmark (ai_SetBookmark) */
 
@@ -1276,11 +1276,11 @@ void ai_SlotKeys(void) {
     return;
   if (sv_QuickJump.panelFlag == 1)
     return;
-  if (dii_Last == 0x58)
+  if (dii_Last == DIK_F12)
     ai_BookmarkWindow();
   ai_SelectBookmark();
   for (i = 0; i < 11; i++) {
-    if (ai_Bookmarks[i].key == dii_Last && kb_Down[0x2a] != 0)
+    if (ai_Bookmarks[i].key == dii_Last && kb_Down[DIK_LSHIFT] != 0)
       ai_SetBookmark(i);
   }
 }
@@ -1289,9 +1289,9 @@ void ai_Quicksave(void);
 void ai_ApplyOptions();
 
 /* 0x589cf0, the speed keys each frame (264 B): the game speed ai_OptionSpeed in steps of 40, v = (int)(speed / 40 +
-   0.5f); dii_Last 0 = none and the panel flag sv_QuickJump.panelFlag == 1 return at once; the key 0x1f takes a screenshot
-   (0x589bc0), the key 0x10 runs ai_Quicksave while d2_FocusedInput is 0 and sv_FrameMask has no 0x10000; then the
-   ai_GameFlags byte: bit 2 (the network game) - with bit 0x10 (the host) the keys 0x4e / 0x4a only raise / lower
+   0.5f); dii_Last 0 = none and the panel flag sv_QuickJump.panelFlag == 1 return at once; the key DIK_S takes a screenshot
+   (0x589bc0), the key DIK_Q runs ai_Quicksave while d2_FocusedInput is 0 and sv_FrameMask has no 0x10000; then the
+   ai_GameFlags byte: bit 2 (the network game) - with bit 0x10 (the host) the keys DIK_ADD / DIK_SUBTRACT only raise / lower
    cm_SpeedLevel (cm_RaiseSpeedLevel / cm_LowerSpeedLevel), without it they show the status text TXT_NET_GAME_SPEED;
    without bit 2 they raise / lower and step the speed between 0 and 4 * 40 by 40, then ai_ApplyOptions applies it
    (dii_Last is read once more after each call) */
@@ -1306,17 +1306,17 @@ void ai_SpeedKeys(void) {
     return;
   if (sv_QuickJump.panelFlag == 1)
     return;
-  if (key == 0x1f) {
+  if (key == DIK_S) {
     ai_SaveScreenshot();
     key = dii_Last;
   }
-  if (key == 0x10 && d2_FocusedInput == 0 && (sv_FrameMask & 0x10000) == 0) {
+  if (key == DIK_Q && d2_FocusedInput == 0 && (sv_FrameMask & 0x10000) == 0) {
     ai_Quicksave();
     key = dii_Last;
   }
   fl = ai_GameFlags;
   if ((fl & 4) == 0) {
-    if (key == 0x4e) {
+    if (key == DIK_ADD) {
       cm_RaiseSpeedLevel();
       if (v < 4) {
         v++;
@@ -1325,7 +1325,7 @@ void ai_SpeedKeys(void) {
       }
       key = dii_Last;
     }
-    if (key == 0x4a) {
+    if (key == DIK_SUBTRACT) {
       cm_LowerSpeedLevel();
       if (0 < v) {
         ai_OptionSpeed = v * 40 - 40;
@@ -1334,16 +1334,16 @@ void ai_SpeedKeys(void) {
       }
     }
   } else if ((fl & 0x10) != 0) {
-    if (key == 0x4e) {
+    if (key == DIK_ADD) {
       cm_RaiseSpeedLevel();
       return;
     }
-    if (key == 0x4a) {
+    if (key == DIK_SUBTRACT) {
       cm_LowerSpeedLevel();
       return;
     }
   } else {
-    if (key == 0x4e || key == 0x4a)
+    if (key == DIK_ADD || key == DIK_SUBTRACT)
       sv_SetStatusText(txt_Ptrs[TXT_NET_GAME_SPEED]);
   }
 }

@@ -1082,7 +1082,7 @@ void cm_DrawScrollArrows(void) {
 /* 0x4cf670, the mouse pick: the object under the cursor (ai_PickedObject; with characters selected and nothing picked,
    the ground cell under the cursor is looked up, else the pick marker is hidden) and the cursor look d2_PointerLook:
    by the weapon of the selected characters cm_CutChar sees (0x160 -> 0x18 .. 0x176 -> 0x25; more than one: 0x23) over
-   a character it does not see (or with key 0x36 down), "sp_ESCAPE" 0x1c, "sp_CONQUER" 0x1b, "WARE" 0xe;
+   a character it does not see (or with DIK_RSHIFT down), "sp_ESCAPE" 0x1c, "sp_CONQUER" 0x1b, "WARE" 0xe;
    cm_HoverObject keeps the object the look was decided for */
 
 void cm_UpdatePointer() {
@@ -1119,7 +1119,7 @@ void cm_UpdatePointer() {
     c = ai_SceneCharsEntries[i];
     if (c != 0 && c->selected != 0) {
       if (ai_LedSelectBits(cm_CutChar->id, c) & 0x800) {
-        if (kb_Down[0x36] == 0) {
+        if (kb_Down[DIK_RSHIFT] == 0) {
           w = cm_CharWeapon(c);
           if (w != 0) {
             if (w->id == 0x160)
@@ -1155,7 +1155,7 @@ void cm_UpdatePointer() {
       d2_PointerLook = 0xe;
     else if (ai_PickedObject->kind == 2 && n != 0) {
       if (!(ai_LedSelectBits(cm_CutChar->id, ai_PickedObject->owner) & 0x800) ||
-          kb_Down[0x36] != 0)
+          kb_Down[DIK_RSHIFT] != 0)
         d2_PointerLook = cur;
     } else
       d2_PointerLook = 0;
@@ -1323,7 +1323,7 @@ void cm_ClickSceneChar() {
     sel = ai_PickedObject;
     if (sel != 0 && sel->kind == 2) {
       o = sel->owner;
-      if ((ai_LedSelectBits(t->id, o) & 0x800) && kb_Down[0x36] == 0 &&
+      if ((ai_LedSelectBits(t->id, o) & 0x800) && kb_Down[DIK_RSHIFT] == 0 &&
           (c == 0 || cm_OtherBuilding(c, o) == 0)) {
         cm_ClearMarks();
         o->selected = 1;
