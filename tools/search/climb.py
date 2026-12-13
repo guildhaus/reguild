@@ -1,74 +1,252 @@
 """Climb: an unattended search for the source form of one function (a beam search over source mutations).
 
-    python tools/search/climb.py NAME                       # from the tree's text, until byte or --rounds
-    python tools/search/climb.py NAME --rounds 40 --beam 8 --width 160
-    python tools/search/climb.py NAME --base FILE           # start from another whole-function text
-    python tools/search/climb.py NAME --ops swap,move,local  # only these operators (see OPS)
-    python tools/search/climb.py NAME --resume              # go on from the last run's beam (build/climb/NAME.json)
-    python tools/search/climb.py NAME --target server       # a function of another target (build/climb/server/NAME.*)
+    python tools/search/climb.py NAME --target tl                 # from the tree's text, until byte or --rounds
+    python tools/search/climb.py NAME --target tl --rounds 6 --beam 6 --width 150
+    python tools/search/climb.py NAME --target tl --ops swap,move,declin   # only these operators (see OPS)
+    python tools/search/climb.py NAME --target tl --last-resort    # also the `if (0)` id-shift block (OURS-IDSHIFT)
+    python tools/search/climb.py NAME --target tl --declset        # only REPORT the declaration counts that give byte
+    python tools/search/climb.py NAME --target tl --base FILE      # start from another whole-definition text
+    python tools/search/climb.py NAME --target tl --apply          # a byte result written into the source
 
-Why: a worker tries a few hundred variants of a function by hand; the last hunks of a hard function need the
-right COMBINATION of two or three ordinary changes (a named local here, one statement moved there), and no single
-change shows a gain. This tool mutates the function's text, measures every mutant with `dcp try` (distance in
-differing instructions, then bytes), keeps the best few and mutates those again, for as many rounds as it is
-given.
+The Zig dcp's `dcp try [TARGET] NAME FILE` measures the mutants: FILE holds sections `//-- label`, each the whole
+definition (the comment above it stays the unit's). The variants of one round go to dcp try in chunks (dcp compiles
+a chunk in parallel, each variant in build/dcp/try/TARGET/K/); dcp try runs are never started concurrently (two runs
+share those directories). A definition dcp try cannot find (K&R parameters) or that holds `#if` lines is judged by
+the fallback: the unit copied to the scratch directory with the variant spliced in, compiled with the build's own
+command (`ninja -t commands`), the function's COMDAT bytes compared with the original's at addrs/TARGET.txt's
+address, relocation fields masked.
 
-The frame size counts: when a mutant's frame differs in size from the original's, dcp try aligns the stack
-offsets before counting (its row says `frame 0x428 vs 0x424 (stack offsets aligned)`), so the distance looks far
-smaller than it is. From a start whose frame has the original's size such mutants are dropped (each round prints
-how many); from a start with another size they rank after every mutant that reaches the original's size, and a
-best text that still has another size is marked `frame OURS vs ORIGINAL (offsets aligned: not comparable)`.
+The score of a mutant: (size off the image's, frame off the image's, differing bytes). The frame is read from the
+compiled object (`sub esp, N` / `mov eax, N; call __chkstk` at the entry). The beam keeps --beam texts (the best,
+and a few random others of the next ranks: the distance is not monotone). Round 1 tries every single mutation;
+later rounds --width mutants of each beam text. Nothing is written into the tree unless --apply and byte. The best
+text and its diff against the tree go to the cache dir (--out, default the session scratch or build/climb/TARGET).
 
-It is sound for one reason: a mutant that compiles to the original's bytes HAS the original's meaning. The
-mutations on the way need not keep the meaning, and many do not (a statement moved past one it depends on); they
-only have to lead somewhere. So nothing here is applied to the tree. The result is a text (build/climb/NAME.best.c)
-and its diff against the tree's function; a byte result is then written into the source by hand, as the plain
-code it suggests (a mutant can reach byte through an ugly route: an unused declaration, a redundant parenthesis -
-drop what is not needed with a last `dcp try` round).
-
-The operators are the levers that matched functions before (notes/vc6-quick.md): statement order, a named local
-for a value read twice, a local written out at its uses, an assignment moved into the expression that uses it, a
-statement after an if / else written in both arms and back, if / else arms swapped, a ternary as if / else and
-back, operand order, parentheses around a member read, an initialiser as a statement. It does not know C: it
-works on lines and tokens, and a mutant that does not compile costs one row.
+A mutant need not keep the meaning: a byte result HAS the original's meaning (it compiles to the original's bytes).
+Read the result anyway and apply it as the plain code it suggests.
 """
-import argparse, difflib, hashlib, json, os, random, re, subprocess, sys, tempfile
+import argparse, concurrent.futures, difflib, hashlib, json, os, random, re, shutil, struct, subprocess, sys, tempfile
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import target  # noqa: E402  (tools/target.py: --target, dcp's command line, the caches)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tl"))
+import target  # noqa: E402  (tools/target.py: decompanion.toml, the build's command lines)
+import coff    # noqa: E402  (tools/tl/coff.py: COFF objects, PE images)
 
-ROOT = os.getcwd()
-while not os.path.exists(os.path.join(ROOT, "decompanion.toml")) and os.path.dirname(ROOT) != ROOT:
-    ROOT = os.path.dirname(ROOT)
-OUT = os.path.join(ROOT, "build", "climb")
-TARGET = None   # --target: the binary dcp measures against (None: the default target)
+ROOT = target.ROOT
+TARGET = "exe"
+OUT = None
 KEYWORD = re.compile(r"^\s*(if|else|for|while|do|switch|case|default|return|goto|break|continue|\}|\{|#)")
 MEMBER = re.compile(r"(?<![\w\.>\]])([A-Za-z_]\w*(?:(?:->|\.)[A-Za-z_]\w*|\[[A-Za-z_0-9]\w*(?: [+\-] \d+)?\])+)(?!\s*\()")
 IDENT = re.compile(r"[A-Za-z_]\w*")
-# a local's type: int and float keep the meaning of nearly every member read; narrower or unsigned types change
-# comparisons and truncate, so they are only tried with --types (and a hit then needs reading against the original)
 TYPES = ["int", "float"]
+CHUNK = 160
 
 
-def dcp(*args, timeout=3600):
-    r = subprocess.run(target.dcp(TARGET, *args), cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
-    return r.stdout + r.stderr
+def run(cmd, cwd=ROOT, timeout=3600):
+    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
+    return r.returncode, r.stdout + r.stderr
 
 
-def function_of(name):
-    """(the comment's lines, the definition's lines) of the tree's function"""
-    out = dcp("fn", name).split("\n")
-    lines = [l.rstrip("\r") for l in out[1:]]
-    m = re.search(r"\bat=(\S+):(\d+)-(\d+)", out[0])
-    if m:   # the file's own Latin-1 bytes (dcp's output decodes a byte >= 0x80 of a string as U+FFFD)
-        flines = open(os.path.join(ROOT, m.group(1)), encoding="latin-1").read().split("\n")
-        lines = [l.rstrip("\r") for l in flines[int(m.group(2)) - 1:int(m.group(3))]]
-    while lines and not lines[-1].strip():
-        lines.pop()
-    k = 0
-    while k < len(lines) and "*/" not in lines[k]:
-        k += 1
-    return lines[:k + 1], lines[k + 1:]
+# --- the function: where it is, its text --------------------------------------------------------------------
+
+class Fn:
+    pass
+
+
+def item(name):
+    """the item's facts from `dcp diff TARGET NAME`'s first line"""
+    rc, out = run(["dcp", "diff", TARGET, name, "--context", "0"])
+    first = out.splitlines()[0] if out else ""
+    m = re.match(r"^(\w+) 0x([0-9a-f]{8}) (\S+)\s+ours=0x([0-9a-f]+) size=(\d+) room=(\d+) differing=(\d+).*\bunit=(\S+)", first)
+    if not m:
+        raise SystemExit("dcp diff %s %s: %s" % (TARGET, name, first or out[:400]))
+    f = Fn()
+    f.state, f.addr, f.name, f.size, f.room, f.diff, f.unit = m.group(1), int(m.group(2), 16), m.group(3), int(m.group(5)), int(m.group(6)), int(m.group(7)), m.group(8)
+    return f
+
+
+def compile_command(unit):
+    """(the build's compile command line of the unit for TARGET, its source path)"""
+    for line in target.commands(TARGET):
+        if "CL.EXE " not in line.upper() or " /c " not in line:
+            continue
+        src = line.split()[-1]
+        if os.path.splitext(os.path.basename(src))[0] == unit:
+            return line, src
+    raise SystemExit("no compile command of unit %s for %s" % (unit, TARGET))
+
+
+def definition_span(text, name, nth=1):
+    """(start, end) of NAME's nth definition (ANSI or K&R): from its first line to the closing brace at depth 0"""
+    pat = re.compile(r"^[A-Za-z_][^;{}()\n]*\b" + re.escape(name) + r"\s*\([^;{}]*?\)\s*(?:[^;{}()]*;\s*)*\{", re.M)
+    ms = list(pat.finditer(text))
+    if len(ms) < nth:
+        return None
+    m = ms[nth - 1]
+    i, depth, cm = m.end() - 1, 0, False
+    while i < len(text):
+        c = text[i]
+        if cm:
+            if text.startswith("*/", i):
+                cm = False
+                i += 1
+        elif text.startswith("/*", i):
+            cm = True
+            i += 1
+        elif text.startswith("//", i):
+            i = text.index("\n", i)
+        elif c in "\"'":
+            j = i + 1
+            while text[j] != c:
+                j += 2 if text[j] == "\\" else 1
+            i = j
+        elif c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                return m.start(), i + 1
+        i += 1
+    return None
+
+
+def load(name, nth=1):
+    f = item(name)
+    f.cmd, src = compile_command(f.unit)
+    f.path = src.replace("\\", "/")
+    f.text = open(f.path, encoding="latin-1", newline="").read()   # latin-1: the bytes round-trip unchanged
+    span = definition_span(f.text, name, nth)
+    if not span:
+        raise SystemExit("no definition of %s in %s" % (name, f.path))
+    f.span = span
+    f.lines = f.text[span[0]:span[1]].replace("\r\n", "\n").split("\n")
+    head = f.text[span[0]:f.text.index("{", span[0])]
+    f.knr = not re.search(r"\(\s*(void\s*)?\)\s*$", head.strip()) and bool(re.search(r"\)\s*[A-Za-z_][^;{}]*;\s*$", head.strip()))
+    f.fallback = f.knr or any(l.lstrip().startswith("#") for l in f.lines)
+    img = coff.Image(target.original(TARGET))
+    f.orig = img.read(f.addr, f.room)
+    f.oframe = frame_of(f.orig)
+    raw = f.orig[:f.size]
+    while raw and raw[-1] in (0xcc, 0x90):
+        raw = raw[:-1]
+    f.oraw = len(raw)
+    return f
+
+
+def frame_of(b):
+    """the frame size an entry allocates: sub esp, N (after pushes / push ebp; mov ebp, esp) or mov eax, N; call"""
+    i = 0
+    while i < 8 and i < len(b):
+        if b[i] in (0x50, 0x51, 0x52, 0x53, 0x55, 0x56, 0x57):
+            i += 1
+        elif b[i:i + 2] in (b"\x8b\xec",):
+            i += 2
+        elif b[i:i + 2] == b"\x83\xec":
+            return b[i + 2]
+        elif b[i:i + 2] == b"\x81\xec":
+            return struct.unpack_from("<I", b, i + 2)[0]
+        elif b[i] == 0xb8 and i + 5 < len(b) and b[i + 5] == 0xe8:
+            return struct.unpack_from("<I", b, i + 1)[0]
+        else:
+            break
+    return 0
+
+
+def obj_function(path, name):
+    """(bytes, relocation offsets) of the function's COMDAT in an object"""
+    o = coff.Obj(open(path, "rb").read())
+    for s in o.symbols:
+        if s and coff.undecorate(s[0]) == name and s[2] > 0 and s[4] in (2, 3):
+            sec = o.sections[s[2] - 1]
+            if sec.chars & coff.IMAGE_SCN_CNT_CODE:
+                return sec.data[s[1]:], [r[0] - s[1] for r in sec.relocs]
+    return None, None
+
+
+# --- measuring ----------------------------------------------------------------------------------------------
+
+ROW = re.compile(r"^(\d+) (.*?): (byte|draft|missing) differing=(\d+) size=(\d+)(?: first=\+0x[0-9a-f]+)?(?: grow=([+-]\d+))?")
+
+
+def measure_try(f, variants):
+    """[(label, text)] -> {label: (grow, frame, differing)} through dcp try (chunks, serially)"""
+    out = {}
+    for at in range(0, len(variants), CHUNK):
+        chunk = variants[at:at + CHUNK]
+        path = os.path.join(OUT, "%s.try.txt" % f.name)
+        with open(path, "w", encoding="latin-1", newline="\n") as fh:
+            for k, (label, text) in enumerate(chunk):
+                fh.write("//-- %d\n%s\n" % (k, text))
+        rc, text = run(["dcp", "try", TARGET, f.name, path])
+        if "variants=" not in text:
+            sys.stderr.write(text[:2000] + "\n")
+            raise SystemExit("dcp try failed")
+        for l in text.splitlines():
+            m = ROW.match(l)
+            if not m:
+                continue
+            k = int(m.group(1)) - 1
+            fr = None
+            obj = os.path.join(ROOT, "build", "dcp", "try", TARGET, str(k + 1), f.unit + ".obj")
+            if os.path.exists(obj):
+                code, _ = obj_function(obj, f.name)
+                if code is not None:
+                    fr = frame_of(code)
+            out[chunk[k][0]] = (abs(int(m.group(6) or 0)), 0 if fr is None or fr == f.oframe else 1, int(m.group(4)))
+    return out
+
+
+def fallback_one(f, k, text):
+    d = os.path.join(OUT, "fb", str(k))
+    os.makedirs(d, exist_ok=True)
+    src = os.path.join(d, os.path.basename(f.path))
+    with open(src, "w", encoding="latin-1", newline="") as fh:
+        fh.write(f.text[:f.span[0]] + text + f.text[f.span[1]:])
+    obj = os.path.join(d, f.unit + ".obj")
+    if os.path.exists(obj):
+        os.unlink(obj)
+    cmd = f.cmd.split()
+    srcdir = os.path.dirname(os.path.join(ROOT, f.path)).replace("/", "\\")
+    new = []
+    for x in cmd[:-1]:
+        if x.startswith("/Fo"):
+            x = "/Fo" + obj
+        elif x.startswith("--vc6-depfile="):
+            x = "--vc6-depfile=" + obj + ".d"
+        new.append(x)
+    i = new.index("/c")
+    new.insert(i + 1, "/I" + srcdir)
+    new.append(src)
+    rc, log = run(new, cwd=target.build_dir())
+    if not os.path.exists(obj):
+        return None
+    code, rel = obj_function(obj, f.name)
+    if code is None:
+        return None
+    mask = set()
+    for r in rel:
+        mask.update(range(r, r + 4))
+    n = min(len(code), len(f.orig))
+    diff = sum(1 for i in range(n) if i not in mask and code[i] != f.orig[i]) + abs(len(code) - f.oraw)
+    grow = 0 if (len(code) + 15) // 16 == (f.oraw + 15) // 16 else abs(len(code) - f.oraw)
+    fr = frame_of(code)
+    return (grow, 0 if fr == f.oframe else 1, diff)
+
+
+def measure_fallback(f, variants):
+    out = {}
+    with concurrent.futures.ThreadPoolExecutor(max(2, (os.cpu_count() or 4) - 1)) as ex:
+        futs = {ex.submit(fallback_one, f, k, text): label for k, (label, text) in enumerate(variants)}
+        for fu in futs:
+            r = fu.result()
+            if r is not None:
+                out[futs[fu]] = r
+    return out
+
+
+def measure(f, variants):
+    return measure_fallback(f, variants) if f.fallback else measure_try(f, variants)
 
 
 def indent(l):
@@ -90,7 +268,11 @@ def body_start(lines):
     """index of the first line after the function's opening brace and its top declarations"""
     k = 0
     # the opening brace on its own line, or (clang-format LLVM style) at the end of the signature's last line
-    while k < len(lines) and lines[k].strip() != "{" and not (not lines[k].startswith((" ", "\t")) and lines[k].rstrip().endswith("{")):
+    depth = 0
+    while k < len(lines):
+        depth += lines[k].count("(") - lines[k].count(")")
+        if depth == 0 and lines[k].rstrip().endswith("{"):
+            break
         k += 1
     k += 1
     first = k
@@ -102,14 +284,14 @@ def body_start(lines):
 UNSAFE = False                                            # --unsafe: moves and swaps without the check below
 WORD = re.compile(r"\b[A-Za-z_]\w*")
 EXIT = re.compile(r"\b(return|break|continue|goto|case|default)\b|^\s*[A-Za-z_]\w*:\s*$")
-TARGET = re.compile(r"(\*?\s*[A-Za-z_][\w\.]*(?:->[\w\.]+|\[[^\]=]*\])*)\s*(?:[-+*/|&^%]|<<|>>)?=(?!=)")
+ASSIGN_T = re.compile(r"(\*?\s*[A-Za-z_][\w\.]*(?:->[\w\.]+|\[[^\]=]*\])*)\s*(?:[-+*/|&^%]|<<|>>)?=(?!=)")
 
 
 def _targets(l):
     """what a statement writes, as access paths: `m.time`, `*o2`, `p->x`; an element write is its array (`q[`), a
     ++ / -- operand its name"""
     out = set()
-    for m in TARGET.finditer(l):
+    for m in ASSIGN_T.finditer(l):
         t = re.sub(r"\s+", "", m.group(1))
         out.add(re.sub(r"\[.*", "[", t))
     for m in re.finditer(r"(?:\+\+|--)\s*([A-Za-z_][\w\.]*(?:->[\w\.]+)*)|([A-Za-z_][\w\.]*(?:->[\w\.]+)*)\s*(?:\+\+|--)", l):
@@ -329,14 +511,19 @@ def op_assign_in_expr(lines, rng):
 
 
 def block_end(lines, i):
-    """the index of the line that closes the block opened on line i (a line ending with `{`)"""
+    """the index of the line that closes the block opened at the end of line i (a line ending with `{`); a
+    `} else {` line closes it"""
+    if not lines[i].rstrip().endswith("{"):
+        return None
     depth = 0
     for k in range(i, len(lines)):
-        depth += lines[k].count("{") - lines[k].count("}")
-        if depth == 0 and k > i:
-            return k
-        if depth == 0 and k == i and not lines[k].rstrip().endswith("{"):
-            return None
+        s = re.sub(r"/\*.*?\*/|\"(?:\\.|[^\"])*\"|'(?:\\.|[^'])*'", "", lines[k])
+        if k == i:
+            s = s[s.rstrip().rfind("{"):]
+        for ch in s:
+            depth += (ch == "{") - (ch == "}")
+            if depth == 0:
+                return k
     return None
 
 
@@ -411,14 +598,417 @@ OPS = {"swap": op_swap, "move": op_move, "local": op_local, "inline": op_inline,
        "init": op_init}
 
 
+
+# --- the operators of rounds 11..17 (declarations, loops, conditions, sums) -----------------------------------
+
+DECL = re.compile(r"^(\s*)((?:(?:struct|union|unsigned|signed|const|register)\s+)*[A-Za-z_]\w*)\s+([^;=()]+);\s*$")
+
+
+def declarators(l):
+    """(indent, base type, [(stars, name, suffix)]) of a plain declaration line without initialisers, else None"""
+    m = DECL.match(l)
+    if not m or re.match(r"^\s*(return|goto|else|break|continue)\b", l):
+        return None
+    out = []
+    for d in m.group(3).split(","):
+        dm = re.match(r"^\s*(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]*\])*)\s*$", d)
+        if not dm:
+            return None
+        out.append(dm.groups())
+    return m.group(1), m.group(2), out
+
+
+def decl_line(ind, base, ds):
+    return "%s%s %s;" % (ind, base, ", ".join("%s%s%s" % d for d in ds))
+
+
+def blocks_at(lines, lo):
+    """per line from lo: the stack of open block lines (each a line ending with `{`) the line is inside"""
+    st, out = [], []
+    for k in range(len(lines)):
+        out.append(tuple(st))
+        if k < lo:
+            continue
+        s = re.sub(r"/\*.*?\*/", "", lines[k])
+        for ch in s:
+            if ch == "{":
+                st.append(k)
+            elif ch == "}" and st:
+                st.pop()
+    return out
+
+
+def op_declin(lines, rng):
+    """a top declaration moved into the innermost block that holds all its uses (frame slot sharing)"""
+    first, start = body_start(lines)
+    stacks = blocks_at(lines, first)
+    for i in range(first, start):
+        dd = declarators(lines[i])
+        if not dd:
+            continue
+        ind, base, ds = dd
+        for j, (stars, name, suf) in enumerate(ds):
+            pat = re.compile(r"(?<![\w\.>])%s\b" % re.escape(name))
+            uses = [k for k in range(start, len(lines)) if pat.search(lines[k])]
+            if not uses:
+                continue
+            common = None
+            for k in uses:
+                s = list(stacks[k])
+                if common is None:
+                    common = s
+                    continue
+                n = 0
+                while n < min(len(common), len(s)) and common[n] == s[n]:
+                    n += 1
+                common = common[:n]
+            if not common:
+                continue
+            for b in common[::-1][:2]:
+                if b < start:
+                    continue
+                rest = [x for x in ds if x[1] != name]
+                new = list(lines)
+                new.insert(b + 1, " " * (indent(lines[b + 1]) if b + 1 < len(lines) and lines[b + 1].strip() else indent(lines[b]) + 2) + "%s %s%s%s;" % (base, stars, name, suf))
+                if rest:
+                    new[i] = decl_line(ind, base, rest)
+                else:
+                    del new[i]
+                yield "declin:%s@%d" % (name, b), new
+
+
+def op_declout(lines, rng):
+    """a block's declaration moved to the function's top"""
+    first, start = body_start(lines)
+    top = set()
+    for i in range(first, start):
+        dd = declarators(lines[i])
+        if dd:
+            top.update(x[1] for x in dd[2])
+    for i in range(start, len(lines)):
+        dd = declarators(lines[i])
+        if not dd or not (lines[i - 1].rstrip().endswith("{") or declarators(lines[i - 1])):
+            continue
+        ind, base, ds = dd
+        if any(x[1] in top for x in ds):
+            continue
+        new = list(lines)
+        del new[i]
+        new.insert(start, "%s%s %s;" % (" " * indent(lines[first]) if first < start else "  ", base, ", ".join("%s%s%s" % x for x in ds)))
+        yield "declout@%d" % i, new
+
+
+def op_declorder(lines, rng):
+    """two top declarations swapped, or one declarator moved to the front of its line"""
+    first, start = body_start(lines)
+    for i in range(first, start - 1):
+        if declarators(lines[i]) and declarators(lines[i + 1]):
+            yield "declswap@%d" % i, lines[:i] + [lines[i + 1], lines[i]] + lines[i + 2:]
+    for i in range(first, start):
+        dd = declarators(lines[i])
+        if dd and len(dd[2]) > 1:
+            ind, base, ds = dd
+            for j in range(1, len(ds)):
+                yield "declfront@%d:%d" % (i, j), lines[:i] + [decl_line(ind, base, [ds[j]] + ds[:j] + ds[j + 1:])] + lines[i + 1:]
+            for j in range(len(ds)):
+                rest = ds[:j] + ds[j + 1:]
+                yield "declsplit@%d:%d" % (i, j), lines[:i] + [decl_line(ind, base, rest), decl_line(ind, base, [ds[j]])] + lines[i + 1:]
+
+
+def op_unsigned(lines, rng):
+    """an int local declared unsigned int (and back)"""
+    first, start = body_start(lines)
+    for i in range(first, start):
+        dd = declarators(lines[i])
+        if not dd or dd[1] not in ("int", "unsigned int", "unsigned"):
+            continue
+        ind, base, ds = dd
+        other = "int" if base.startswith("unsigned") else "unsigned int"
+        for j, d in enumerate(ds):
+            if d[0] or d[2]:
+                continue
+            rest = ds[:j] + ds[j + 1:]
+            new = lines[:i] + ([decl_line(ind, base, rest)] if rest else []) + [decl_line(ind, other, [d])] + lines[i + 1:]
+            yield "unsigned:%s" % d[1], new
+
+
+FOR = re.compile(r"^(\s*)for \(([^;]*); ([^;]*); ([^)]*)\)(.*)$")
+
+
+def op_loops(lines, rng):
+    """for step order swapped; a loop's counter renamed to another int local not used inside the loop"""
+    first, start = body_start(lines)
+    ints = []
+    for i in range(first, start):
+        dd = declarators(lines[i])
+        if dd and dd[1] in ("int", "unsigned int", "short", "unsigned"):
+            ints += [d[1] for d in dd[2] if not d[0] and not d[2]]
+    for i, l in enumerate(lines):
+        m = FOR.match(l)
+        if not m:
+            continue
+        p, init, cond, step, tail = m.groups()
+        parts = [s.strip() for s in step.split(",")]
+        if len(parts) == 2:
+            yield "forstep@%d" % i, lines[:i] + ["%sfor (%s; %s; %s, %s)%s" % (p, init, cond, parts[1], parts[0], tail)] + lines[i + 1:]
+        ip = [s.strip() for s in init.split(",")]
+        if len(ip) == 2:
+            yield "forinit@%d" % i, lines[:i] + ["%sfor (%s, %s; %s; %s)%s" % (p, ip[1], ip[0], cond, step, tail)] + lines[i + 1:]
+        cm = re.match(r"^([A-Za-z_]\w*) = ", init)
+        if not cm:
+            continue
+        v = cm.group(1)
+        end = block_end(lines, i) if l.rstrip().endswith("{") else i + 1
+        if end is None:
+            continue
+        region = "\n".join(lines[i:end + 1])
+        for w in ints:
+            if w == v or re.search(r"\b%s\b" % w, region):
+                continue
+            pat = re.compile(r"(?<![\w\.>])%s\b" % re.escape(v))
+            new = lines[:i] + [pat.sub(w, x) for x in lines[i:end + 1]] + lines[end + 1:]
+            yield "counter:%s>%s@%d" % (v, w, i), new
+
+
+def elem_type(lines, name, unit_text):
+    """the element type of an array or pointer NAME: its declaration in the function, the unit or include/*.h"""
+    pat = re.compile(r"(?:^|[;{(,]\s*|\bextern\s+|\bstatic\s+)((?:struct\s+|unsigned\s+)?[A-Za-z_]\w*)\s+(\*?)\s*%s\s*(\[|;|,|\)|=)" % re.escape(name), re.M)
+    texts = ["\n".join(lines), unit_text]
+    inc = os.path.join(ROOT, "include")
+    for root, _d, files in os.walk(inc):
+        for fn in files:
+            if fn.endswith(".h"):
+                texts.append(open(os.path.join(root, fn), encoding="latin-1").read())
+    for t in texts:
+        m = pat.search(t)
+        if m and m.group(1) not in ("return", "else", "sizeof"):
+            if m.group(2) == "*" and m.group(3) == "[":
+                continue
+            return m.group(1)
+    return None
+
+
+UNIT_TEXT = ""
+
+
+def op_ptr(lines, rng):
+    """a[i].f in a loop body as p = &a[i] at the body's head and p->f"""
+    first, start = body_start(lines)
+    for i, l in enumerate(lines):
+        if not (l.lstrip().startswith(("for (", "while (")) and l.rstrip().endswith("{")):
+            continue
+        end = block_end(lines, i)
+        if end is None:
+            continue
+        body = "\n".join(lines[i + 1:end])
+        found = {}
+        for m in re.finditer(r"(?<![\w\.>])([A-Za-z_]\w*)\[([A-Za-z_]\w*)\]\.", body):
+            found.setdefault((m.group(1), m.group(2)), 0)
+            found[(m.group(1), m.group(2))] += 1
+        for (a, ix), n in found.items():
+            if re.search(r"(?<![\w\.>])%s\s*(=[^=]|\+=|-=|\+\+|--)|(\+\+|--)\s*%s\b" % (ix, ix), body):
+                continue
+            ty = elem_type(lines, a, UNIT_TEXT)
+            if not ty:
+                continue
+            p = fresh(lines)
+            new = list(lines)
+            for k in range(i + 1, end):
+                new[k] = re.sub(r"(?<![\w\.>])%s\[%s\]\." % (re.escape(a), re.escape(ix)), p + "->", new[k])
+            new.insert(i + 1, " " * (indent(l) + 2) + "%s = &%s[%s];" % (p, a, ix))
+            new.insert(first, " " * (indent(lines[first]) if first < start else 2) + "%s *%s;" % (ty, p))
+            yield "ptr:%s[%s]@%d" % (a, ix, i), new
+
+
+def op_bracearms(lines, rng):
+    """if (c) { A } else { B } -> if (!(c)) { B } else { A }"""
+    for i, l in enumerate(lines):
+        m = re.match(r"^(\s*)(\}? ?else )?if \((.*)\) \{$", l)
+        if not m:
+            continue
+        e = block_end(lines, i)
+        if e is None or not re.match(r"^\s*\} else \{$", lines[e]):
+            continue
+        f2 = block_end(lines, e)
+        if f2 is None or lines[f2].strip() != "}":
+            continue
+        c = m.group(3)
+        neg = c[2:-1] if c.startswith("!(") and c.endswith(")") else "!(%s)" % c
+        head = "%s%sif (%s) {" % (m.group(1), m.group(2) or "", neg)
+        yield "bracearms@%d" % i, lines[:i] + [head] + lines[e + 1:f2] + [lines[e]] + lines[i + 1:e] + [lines[f2]] + lines[f2 + 1:]
+
+
+def split_top(s, op):
+    """s split at the top-level occurrences of op (outside parentheses)"""
+    out, d, cur, i = [], 0, "", 0
+    while i < len(s):
+        ch = s[i]
+        if ch in "([":
+            d += 1
+        elif ch in ")]":
+            d -= 1
+        if d == 0 and s.startswith(op, i):
+            out.append(cur)
+            cur = ""
+            i += len(op)
+            continue
+        cur += ch
+        i += 1
+    out.append(cur)
+    return [x.strip() for x in out]
+
+
+def op_andor(lines, rng):
+    """an `&&` / `||` chain of an if / while condition reordered (adjacent terms swapped)"""
+    for i, l in enumerate(lines):
+        m = re.match(r"^(\s*(?:\} else )?(?:if|while) \()(.*)(\)(?: \{)?)$", l)
+        if not m:
+            continue
+        for op in (" && ", " || "):
+            terms = split_top(m.group(2), op.strip())
+            if len(terms) < 2 or len(terms) > 5:
+                continue
+            for j in range(len(terms) - 1):
+                t = terms[:j] + [terms[j + 1], terms[j]] + terms[j + 2:]
+                yield "andor@%d:%d" % (i, j), lines[:i] + [m.group(1) + op.join(t) + m.group(3)] + lines[i + 1:]
+
+
+def op_minmax(lines, rng):
+    """if (a < b) a = b;  <->  a = a < b ? b : a;  and  max / min macros"""
+    for i in range(len(lines) - 1):
+        m = re.match(r"^(\s*)if \(([^()]+?) (<|>|<=|>=) ([^()]+?)\)$", lines[i])
+        a = re.match(r"^\s*([\w\.\->\[\]]+) = ([^;]+);$", lines[i + 1])
+        if not (m and a):
+            continue
+        p, x, op, y = m.groups()
+        lhs, rhs = a.groups()
+        if {x, y} != {lhs, rhs}:
+            continue
+        yield "ternary2@%d" % i, lines[:i] + ["%s%s = %s %s %s ? %s : %s;" % (p, lhs, x, op, y, rhs, lhs)] + lines[i + 2:]
+        flip = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}[op]
+        yield "notif@%d" % i, lines[:i] + ["%sif (!(%s %s %s))" % (p, y, {"<": ">=", ">": "<=", "<=": ">", ">=": "<"}[flip], x), lines[i + 1]] + lines[i + 2:]
+        big = (op in ("<", "<=")) == (x == lhs)      # lhs takes the larger value
+        yield "minmax@%d" % i, lines[:i] + ["%s%s = %s(%s, %s);" % (p, lhs, "max" if big else "min", lhs, rhs)] + lines[i + 2:]
+    for i, l in enumerate(lines):
+        m = re.match(r"^(\s*)([\w\.\->\[\]]+) = (max|min)\(([^,()]+), ([^()]+)\);$", l)
+        if m:
+            p, v, f2, a1, a2 = m.groups()
+            if a1.strip() == v:
+                op = "<" if f2 == "max" else ">"
+                yield "unminmax@%d" % i, lines[:i] + ["%sif (%s %s %s)" % (p, v, op, a2), "%s  %s = %s;" % (p, v, a2)] + lines[i + 1:]
+
+
+def op_chain(lines, rng):
+    """a = b = x;  <->  b = x; a = b;  (and a = x; b = x; -> a = b = x;)"""
+    for i, l in enumerate(lines):
+        m = re.match(r"^(\s*)([\w\.\->\[\]]+) = ([\w\.\->\[\]]+) = ([^;]+);$", l)
+        if m:
+            p, a, b, x = m.groups()
+            yield "unchain@%d" % i, lines[:i] + ["%s%s = %s;" % (p, b, x), "%s%s = %s;" % (p, a, b)] + lines[i + 1:]
+            yield "unchain2@%d" % i, lines[:i] + ["%s%s = %s;" % (p, b, x), "%s%s = %s;" % (p, a, x)] + lines[i + 1:]
+    for i in range(len(lines) - 1):
+        a = re.match(r"^(\s*)([\w\.\->\[\]]+) = ([^;=]+);$", lines[i])
+        b = re.match(r"^(\s*)([\w\.\->\[\]]+) = ([^;=]+);$", lines[i + 1])
+        if a and b and a.group(1) == b.group(1):
+            if b.group(3).strip() == a.group(2):
+                yield "chain@%d" % i, lines[:i] + ["%s%s = %s = %s;" % (a.group(1), b.group(2), a.group(2), a.group(3))] + lines[i + 2:]
+            elif b.group(3).strip() == a.group(3).strip() and re.match(r"^[\w\.\->\[\]]+$", a.group(3).strip()):
+                yield "chain2@%d" % i, lines[:i] + ["%s%s = %s = %s;" % (a.group(1), a.group(2), b.group(2), a.group(3))] + lines[i + 2:]
+                yield "chain3@%d" % i, lines[:i] + ["%s%s = %s = %s;" % (a.group(1), b.group(2), a.group(2), a.group(3))] + lines[i + 2:]
+
+
+ATOM = r"(?:[A-Za-z_][\w]*(?:(?:->|\.)\w+|\[[^\[\]]*\])*|\d+(?:\.\d+)?f?|0x[0-9a-fA-F]+)"
+
+
+def op_assoc(lines, rng):
+    """a 3-term sum / product: the other orders and groupings of its terms"""
+    import itertools
+    pat = re.compile(r"(?<![\w\.>\)\]])(\(?)(%s) ([+*]) (%s)(\)?) \3 (\(?)(%s)(\)?)(?![\w\.\[(])" % (ATOM, ATOM, ATOM))
+    for i, l in enumerate(lines):
+        if is_decl(l):
+            continue
+        for m in pat.finditer(l):
+            p1, a, op, b, q1, p2, c, q2 = m.groups()
+            if (p1 and not q1) or (q1 and not p1) or (p2 and not q2) or (q2 and not p2) or (p1 and p2):
+                continue
+            before, after = l[:m.start()].rstrip(), l[m.end():].lstrip()
+            if before.endswith(("-", "/", "*", "%", "<<", ">>", "&", "!", "~")) or after.startswith(("*", "/", "%", "[", ".", "->")):
+                continue
+            if op == "+" and (before.endswith("*") or after.startswith("*")):
+                continue
+            seen = set()
+            for x, y, z in itertools.permutations((a, b, c)):
+                for form in ("%s %s %s %s %s", "%s %s (%s %s %s)"):
+                    s = form % (x, op, y, op, z)
+                    if s == m.group(0) or s in seen:
+                        continue
+                    seen.add(s)
+                    yield "assoc@%d:%d:%s" % (i, m.start(), s), lines[:i] + [l[:m.start()] + s + l[m.end():]] + lines[i + 1:]
+
+
+def op_twice(lines, rng):
+    """a local holding a simple read written out at its uses is op_inline; here the reverse for a read that occurs
+    twice in ONE statement: `x = a->b * a->b` -> `t = a->b; x = t * t` is op_local; this one keeps a value read
+    twice by repeating the read (a local used exactly twice, the assignment directly before)"""
+    first, start = body_start(lines)
+    for i in range(start, len(lines) - 1):
+        m = re.match(r"^\s+([A-Za-z_]\w*) = ([\w\.\->\[\]]+);$", lines[i])
+        if not m:
+            continue
+        v, e = m.groups()
+        pat = re.compile(r"(?<![\w\.>])%s\b" % re.escape(v))
+        rest = [k for k in range(i + 1, len(lines)) if pat.search(lines[k])]
+        if len(rest) == 1 and len(pat.findall(lines[rest[0]])) >= 1:
+            k = rest[0]
+            new = list(lines)
+            new[k] = pat.sub(lambda _: e, new[k])
+            yield "readtwice:%s@%d" % (v, i), new
+
+
+def op_stepjoin(lines, rng):
+    """a counter step `v++;` / `v += k;` after an if / else written in both arms, and the reverse: the braceless
+    form of op_arms (`if (c) A; else B; v++;`)"""
+    for i in range(len(lines) - 4):
+        m = re.match(r"^(\s+)if \((.*)\)$", lines[i])
+        if not (m and simple(lines[i + 1]) and lines[i + 2].strip() == "else" and simple(lines[i + 3])):
+            continue
+        s = lines[i + 4]
+        if simple(s) and indent(s) == len(m.group(1)) and re.match(r"^\s*([\w\.\->\[\]]+)(\+\+|--| [+-]= \w+);$", s):
+            p = m.group(1)
+            yield "stepboth@%d" % i, lines[:i] + ["%sif (%s) {" % (p, m.group(2)), lines[i + 1], "%s  %s" % (p, s.strip()),
+                                                  "%s} else {" % p, lines[i + 3], "%s  %s" % (p, s.strip()), "%s}" % p] + lines[i + 5:]
+
+
+def op_idshift(lines, rng):
+    """LAST RESORT (--last-resort): an `if (0) { .. }` block of k copies of the function's own simple statements
+    at its top (moves the optimizer's ids; OURS-IDSHIFT when applied)"""
+    first, start = body_start(lines)
+    pool = [l.strip() for l in lines[start:] if simple(l) and not is_decl(l) and "return" not in l]
+    if not pool:
+        return
+    ind = " " * (indent(lines[start]) if start < len(lines) else 2)
+    for k in range(1, 41):
+        body = [ind + "  " + pool[j % len(pool)] for j in range(k)]
+        yield "idshift:%d" % k, lines[:start] + [ind + "if (0) {"] + body + [ind + "}"] + lines[start:]
+
+
+
+OPS = {"swap": op_swap, "move": op_move, "local": op_local, "inline": op_inline, "inexpr": op_assign_in_expr,
+       "arms": op_arms, "ifelse": op_ifelse, "commute": op_commute, "compound": op_compound, "paren": op_paren,
+       "init": op_init, "declin": op_declin, "declout": op_declout, "declorder": op_declorder,
+       "unsigned": op_unsigned, "loops": op_loops, "ptr": op_ptr, "bracearms": op_bracearms, "andor": op_andor,
+       "minmax": op_minmax, "chain": op_chain, "assoc": op_assoc, "readtwice": op_twice, "stepjoin": op_stepjoin}
+LAST = {"idshift": op_idshift}
+
+
 def mutants(lines, ops, rng, width):
-    """up to `width` mutants of one text, the operators taking turns so that a prolific one (move) does not crowd
-    out the others"""
+    """up to `width` mutants of one text, the operators taking turns so that a prolific one does not crowd out
+    the others"""
     pools = []
     for n in ops:
         try:
-            pool = list(OPS[n](lines, rng))
-        except Exception as e:                            # a line model that does not fit this text: skip the operator
+            pool = list((OPS.get(n) or LAST[n])(lines, rng))
+        except Exception:                                  # a line model that does not fit this text
             pool = []
         rng.shuffle(pool)
         if pool:
@@ -434,198 +1024,127 @@ def mutants(lines, ops, rng, width):
     return out
 
 
-ROW = re.compile(r"^\s+(\S+)\s+(byte|shape|draft|far)\s+(\d+)\s+(\d+)\s+([0-9a-f]{8})\s")
-
-
-# dcp try's note on a row whose frame size differs from the original's: the distance is then counted with the stack
-# offsets aligned (every [esp+X] shifted), so it is far smaller than the real difference and not comparable
-FRAME = re.compile(r"; frame (-?0x[0-9a-f]+) vs (-?0x[0-9a-f]+) \(stack offsets aligned\)")
-
-
-def measure(name, comment, variants):
-    """[(label, lines)] -> {label: (ins, bytes, code, frame)}; frame is "" when the variant's frame has the
-    original's size, else "OURS vs ORIGINAL"; a variant that does not compile is left out. A `= label` row (the
-    same code as another row) carries no note: it takes the note of that code's row."""
-    out = {}
-    for at in range(0, len(variants), 400):
-        chunk = variants[at:at + 400]
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="latin-1", newline="\n", dir=OUT) as f:
-            for label, lines in chunk:
-                f.write("### %s\n%s\n%s\n\n" % (label, "\n".join(comment), "\n".join(lines)))
-            path = f.name
-        text = dcp("try", name, path)
-        os.unlink(path)
-        if "variants=" not in text:
-            sys.stderr.write(text[:2000] + "\n")
-            raise SystemExit("dcp try failed")
-        rows = [(ROW.match(l), FRAME.search(l)) for l in text.split("\n")]
-        bycode = {m.group(5): "%s vs %s" % f.groups() for m, f in rows if m and f}   # one code, one frame
-        for m, f in rows:
-            if m:
-                out[m.group(1)] = (int(m.group(3)), int(m.group(4)), m.group(5), bycode.get(m.group(5), ""))
-    return out
-
-
 def key(b):
-    """the rank of a text: a frame of another size than the original's last (its distance does not count the
-    shifted stack offsets), then instructions, bytes, the path's length"""
-    return (1 if b["score"][3] else 0, b["score"][0], b["score"][1], len(b["path"]))
+    s = b["score"]
+    return (s[0], s[1], s[2], len(b["path"]))
 
 
-def base_text(spec, tree):
-    """--base FILE or FILE:LABEL -> the start lines. FILE is either the whole function's text or a dcp try variants
-    file: then LABEL (default: its only variant) is taken, its <<< old === new >>> blocks applied to the tree's text,
-    or its body used as the whole function. A leading comment line of a whole-function body is dropped."""
-    m = re.match(r"^/([a-zA-Z])/", spec)                      # a Git-Bash path /c/... for Windows Python
-    if m:
-        spec = m.group(1) + ":/" + spec[3:]
-    path, label = spec, None
-    if not os.path.exists(path) and ":" in spec[2:]:
-        path, label = spec.rsplit(":", 1)
-    text = open(path, encoding="latin-1").read().replace("\r\n", "\n")
-    if not text.strip():
-        raise SystemExit("--base %s is empty" % path)
-    if re.search(r"^### ", text, re.M):
-        parts = re.split(r"^### +(\S+)[^\n]*\n", text, flags=re.M)[1:]
-        found = dict(zip(parts[0::2], parts[1::2]))
-        if label is None:
-            if len(found) != 1:
-                raise SystemExit("--base %s has %d variants (%s): name one as FILE:LABEL" % (path, len(found), ", ".join(found)))
-            label = next(iter(found))
-        if label not in found:
-            raise SystemExit("--base: no variant %r in %s (%s)" % (label, path, ", ".join(found)))
-        text = found[label]
-        blocks = re.findall(r"^\s*<<<(\d+|\*)?\s*\n(.*?)\n\s*===\s*\n(.*?)\n?\s*>>>\s*$", text, re.M | re.S)
-        if blocks:
-            body = "\n".join(tree)
-            for which, old, new in blocks:   # `<<<N`: the N-th occurrence, `<<<*`: every one (as dcp try)
-                n = body.count(old)
-                if which == "*" and n:
-                    body = body.replace(old, new)
-                elif which and 1 <= int(which) <= n:
-                    at, start = -1, 0
-                    for _ in range(int(which)):
-                        at = body.index(old, start)
-                        start = at + len(old)
-                    body = body[:at] + new + body[at + len(old):]
-                elif not which and n == 1:
-                    body = body.replace(old, new)
-                else:
-                    raise SystemExit("--base: the old text of a block of %r occurs %d times in the function (<<<%s)" % (
-                        label, n, which))
-            return body.split("\n")
-    lines = [l.rstrip("\r") for l in text.strip("\n").split("\n")]
-    if lines and lines[0].lstrip().startswith("/*") and lines[0].rstrip().endswith("*/"):
-        lines = lines[1:]
-    if not any(l.strip() for l in lines):
-        raise SystemExit("--base %s gives an empty text" % spec)
-    return lines
+def declset(f, lines):
+    """--declset: the declaration counts N (1..63 dummy externs in front) under which the text is byte. Only a
+    report: the declaration set is fitted at the end with the final headers (tools/tl/declscan.py)"""
+    text = "\n".join(lines)
+    vs = [("n%d" % n, "".join("extern int climb_declset_%d;\n" % k for k in range(n)) + text) for n in range(0, 64)]
+    res = measure(f, vs)
+    byte = [n for n in range(64) if res.get("n%d" % n, (1, 1, 1)) == (0, 0, 0)]
+    best = min(res.items(), key=lambda kv: kv[1]) if res else None
+    print("declset %s: byte at N = %s; best %s" % (f.name, ",".join(map(str, byte)) or "none", best))
+    return byte
 
 
 def main():
+    global TARGET, OUT, UNIT_TEXT
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("name")
-    ap.add_argument("--rounds", type=int, default=30)
-    ap.add_argument("--beam", type=int, default=8, help="texts kept per round")
-    ap.add_argument("--width", type=int, default=120, help="mutants per kept text and round")
+    ap.add_argument("--target", default=target.default(), choices=target.names())
+    ap.add_argument("--rounds", type=int, default=6)
+    ap.add_argument("--beam", type=int, default=6, help="texts kept per round")
+    ap.add_argument("--width", type=int, default=150, help="mutants per kept text and round (round 1: all)")
     ap.add_argument("--ops", default=",".join(OPS))
-    ap.add_argument("--base", help="the start text: a file with the whole function, or a dcp try variants file as FILE:LABEL (blocks applied to the tree)")
+    ap.add_argument("--skip", default="", help="operators left out")
+    ap.add_argument("--last-resort", action="store_true", help="also the if (0) id-shift block (k = 1..40)")
+    ap.add_argument("--declset", action="store_true", help="only report the dummy-extern counts that give byte")
+    ap.add_argument("--base", help="the start text: a file holding the whole definition")
+    ap.add_argument("--nth", type=int, default=1, help="the nth definition of NAME in its file")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--unsafe", action="store_true", help="move and swap without the meaning check (a statement may then cross a call, an exit or a statement it depends on)")
-    ap.add_argument("--types", help="the local operator's types, comma separated (default int,float; e.g. int,float,unsigned int,short,char *)")
-    ap.add_argument("--resume", action="store_true")
-    target.option(ap)
+    ap.add_argument("--unsafe", action="store_true", help="move and swap without the meaning check")
+    ap.add_argument("--out", default=os.environ.get("CLIMB_OUT") or os.path.join(ROOT, "build", "climb"))
+    ap.add_argument("--apply", action="store_true", help="write a byte result into the source")
     a = ap.parse_args()
-    global UNSAFE, TARGET, OUT
+    global UNSAFE
     UNSAFE = a.unsafe
     TARGET = a.target
-    OUT = target.cache(OUT, a.target)   # NAME.json / NAME.best.c of one target must not resume another's
-    if a.types:
-        TYPES[:] = [t.strip() for t in a.types.split(",") if t.strip()]
+    OUT = os.path.join(a.out, TARGET)
     os.makedirs(OUT, exist_ok=True)
     rng = random.Random(a.seed)
-    ops = [o for o in a.ops.split(",") if o in OPS]
-    comment, tree = function_of(a.name)
-    while tree and not tree[0].strip():
-        tree.pop(0)
-    start = tree
+    f = load(a.name, a.nth)
+    UNIT_TEXT = f.text
+    start = f.lines
     if a.base:
-        start = base_text(a.base, tree)
-    state = os.path.join(OUT, a.name + ".json")
-    beam = [dict(lines=start, path=[], score=None)]
-    seen_text = set()
-    if a.resume and os.path.exists(state):
-        beam = json.load(open(state))["beam"]
-    # a resumed beam is measured again (its scores may predate the frame column)
-    base = measure(a.name, comment, [("b0", start)] + [("k%d" % i, b["lines"]) for i, b in enumerate(beam) if b["score"] is not None])
+        start = open(a.base, encoding="latin-1").read().replace("\r\n", "\n").strip("\n").split("\n")
+    if a.declset:
+        declset(f, start)
+        return
+    skip = set(a.skip.split(","))
+    ops = [o for o in a.ops.split(",") if o in OPS and o not in skip]
+    base = measure(f, [("b0", "\n".join(start))])
     if "b0" not in base:
-        raise SystemExit("the start text does not compile")
-    kept = []
-    for i, b in enumerate(beam):
-        if b["score"] is None or "k%d" % i in base:
-            b["score"] = list(base["b0"] if b["score"] is None else base["k%d" % i])
-            kept.append(b)
-    beam = kept
-    # a start whose frame has the original's size keeps it: a mutant with another frame size is dropped (its
-    # aligned distance looks closer than it is); from a start with another size such mutants rank after every
-    # mutant that reaches the original's size (key)
-    keep_frame = not base["b0"][3]
-    print("%s: start %d ins / %d bytes%s (the tree: %s), ops %s" % (a.name, base["b0"][0], base["b0"][1],
-          "" if keep_frame else ", frame %s (offsets aligned: not comparable)" % base["b0"][3],
-          "%d ins / %d bytes" % base["control"][:2] if "control" in base else "?", ",".join(ops)))
-    beam = [b for b in beam if not (keep_frame and b["score"][3])] or [dict(lines=start, path=[], score=list(base["b0"]))]
-    best = min(beam, key=key)
+        raise SystemExit("the start text does not compile (%s)" % ("fallback" if f.fallback else "dcp try"))
+    s0 = base["b0"]
+    if a.last_resort and s0[2] <= 30 and not s0[0]:
+        ops.append("idshift")
+    print("%s %s: %s, start grow %d frame %s differing %d, ops %s" % (TARGET, a.name, "fallback compile" if f.fallback else "dcp try",
+          s0[0], "ok" if not s0[1] else "OFF", s0[2], ",".join(ops)))
+    sys.stdout.flush()
+    beam = [dict(lines=start, path=[], score=list(s0))]
+    seen = {hashlib.md5("\n".join(start).encode("latin-1")).hexdigest()}
+    best = beam[0]
+    gains = {}
     for rnd in range(1, a.rounds + 1):
-        if best["score"][0] == 0 and best["score"][1] == 0:
+        if best["score"] == [0, 0, 0]:
             break
         cand = []
         for bi, b in enumerate(beam):
-            for label, lines in mutants(b["lines"], ops, rng, a.width if rnd > 1 else 100000):   # round 1: every single mutation
-                h = hashlib.md5("\n".join(lines).encode()).hexdigest()
-                if h in seen_text:
+            for label, lines in mutants(b["lines"], ops, rng, a.width if rnd > 1 else 100000):
+                h = hashlib.md5("\n".join(lines).encode("latin-1", "replace")).hexdigest()
+                if h in seen:
                     continue
-                seen_text.add(h)
+                seen.add(h)
                 cand.append(("r%db%dm%d" % (rnd, bi, len(cand)), lines, b["path"] + [label]))
         if not cand:
             print("round %d: no new mutants" % rnd)
             break
-        res = measure(a.name, comment, [(l, t) for l, t, _ in cand])
+        res = measure(f, [(l, "\n".join(t)) for l, t, _ in cand])
         scored = [dict(lines=t, path=p, score=list(res[l])) for l, t, p in cand if l in res]
-        framed = sum(1 for b in scored if b["score"][3])
-        if keep_frame:
-            scored = [b for b in scored if not b["score"][3]]
-        pool = beam + scored
-        pool.sort(key=key)
-        # one text per compiled code, the best first; a few of the rest for breadth
-        new, codes = [], set()
-        for b in pool:
-            if b["score"][2] in codes:
+        parent = {tuple(b["path"]): b["score"] for b in beam}
+        for b in scored:                                  # which operator class gained over its parent
+            op = re.split(r"[:@]", b["path"][-1])[0]
+            ps = parent.get(tuple(b["path"][:-1]))
+            if ps is not None and b["score"] < ps:
+                gains[op] = gains.get(op, 0) + 1
+        pool = sorted(beam + scored, key=key)
+        new, codes = [], {}
+        for b in pool:                                    # at most two texts per score, the best first
+            k = tuple(b["score"])
+            if codes.get(k, 0) >= 2:
                 continue
-            codes.add(b["score"][2])
+            codes[k] = codes.get(k, 0) + 1
             new.append(b)
         keep = new[:max(1, a.beam - 2)]
-        rest = new[len(keep):len(keep) + 40]
+        rest = new[len(keep):len(keep) + 30]
         rng.shuffle(rest)
         beam = keep + rest[:a.beam - len(keep)]
         best = beam[0]
-        print("round %d: %d mutants, %d compiled, %d codes, %d with another frame size%s; best %d ins / %d bytes%s via %s" % (
-            rnd, len(cand), len([l for l, _, _ in cand if l in res]), len(codes), framed, " (dropped)" if keep_frame else "",
-            best["score"][0], best["score"][1], " frame " + best["score"][3] if best["score"][3] else "",
+        print("round %d: %d mutants, %d compiled; best grow %d frame %s differing %d via %s" % (
+            rnd, len(cand), len(scored), best["score"][0], "ok" if not best["score"][1] else "OFF", best["score"][2],
             " > ".join(best["path"][-4:]) or "(start)"))
         sys.stdout.flush()
-        json.dump(dict(beam=beam), open(state, "w"))
-        open(os.path.join(OUT, a.name + ".best.c"), "w", encoding="latin-1", newline="\n").write("\n".join(comment + best["lines"]) + "\n")   # with the comment: usable as a whole-function variant
-    print("\nbest: %d ins / %d bytes%s%s, path: %s" % (best["score"][0], best["score"][1], "  BYTE" if best["score"][:2] == [0, 0] else "",
-          "  frame %s (offsets aligned: not comparable)" % best["score"][3] if best["score"][3] else "", " > ".join(best["path"]) or "(start)"))
-    print("text: %s" % os.path.relpath(os.path.join(OUT, a.name + ".best.c"), ROOT))
-    # the diff against the start text (the --base variant, else the tree): printed when short, always in NAME.diff
-    diff = list(difflib.unified_diff(start, best["lines"], "base" if a.base else "tree", "best", lineterm="", n=1))
+        with open(os.path.join(OUT, a.name + ".best.c"), "w", encoding="latin-1", newline="\n") as fh:
+            fh.write("\n".join(best["lines"]) + "\n")
+        json.dump(dict(beam=beam), open(os.path.join(OUT, a.name + ".json"), "w"))
+    s = best["score"]
+    print("\nbest: grow %d frame %s differing %d%s, path: %s" % (s[0], "ok" if not s[1] else "OFF", s[2],
+          "  BYTE" if s == [0, 0, 0] else "", " > ".join(best["path"]) or "(start)"))
+    print("gains by operator: %s" % (", ".join("%s %d" % kv for kv in sorted(gains.items(), key=lambda kv: -kv[1])) or "none"))
+    diff = list(difflib.unified_diff(f.lines, best["lines"], "tree", "best", lineterm="", n=1))
     dpath = os.path.join(OUT, a.name + ".diff")
     open(dpath, "w", encoding="latin-1", newline="\n").write("\n".join(diff) + "\n")
-    if len(diff) <= 40:
-        print("\n".join(diff))
-    else:
-        print("diff: %d lines against the %s in %s" % (len(diff), "base" if a.base else "tree", os.path.relpath(dpath, ROOT)))
+    print("\n".join(diff) if len(diff) <= 60 else "diff: %d lines in %s" % (len(diff), dpath))
+    print("text: %s" % os.path.join(OUT, a.name + ".best.c"))
+    if a.apply and s == [0, 0, 0] and best["path"]:
+        text = open(f.path, encoding="latin-1", newline="").read()
+        sp = definition_span(text, a.name, a.nth)
+        open(f.path, "w", encoding="latin-1", newline="").write(text[:sp[0]] + "\n".join(best["lines"]) + text[sp[1]:])
+        print("applied to %s" % f.path)
 
 
 if __name__ == "__main__":

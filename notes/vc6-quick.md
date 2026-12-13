@@ -637,20 +637,24 @@ Section names are those of `notes/vc6-matching.md`.
   the three tail mergers, add esp merging).
 - `python tools/c2dag/c2tail.py SRC FUNC [--tries] [--il merge] [--variants FILE --label L]`: which tails were
   merged into which copy (with source lines), what was compared, the IL with the block in front of the exit.
-- `python tools/search/climb.py NAME [--rounds N --beam K --width W --ops a,b]`: a beam search over source
-  mutations, each mutant measured with `dcp try`; round 1 is exhaustive (every single mutation), later rounds
-  mutate the best texts again. It prints the best text's diff against the start (kept in build/climb/NAME.diff)
-  and writes nothing into the sources. move and swap never cross an exit, a label, a statement sharing a written
-  access path, a call against a call or a store through memory, nor land in a braceless `if` (`--unsafe` drops
-  the check). Other operators can still change the meaning, and a pointer alias the check cannot see can too:
-  check a lead against
-  the original (`dcp disasm`) before applying it, and apply it as the plain code it suggests. A mutant whose
-  frame size differs from the original's (`frame X vs Y (stack offsets aligned)`: its distance is not
-  comparable) never wins: dropped when the start's frame size is right, ranked last otherwise.
-  A short run of stores (a message or record fill, the inits at the top) left at a few instructions:
-  `--ops move,swap --rounds 4` (the move-one-statement round, repeated); it matched several record fills that
-  round 1 left at 2-8 instructions. `--base FILE:LABEL` starts from one of your `dcp try` variants.
-  `python tools/search/sweep.py` runs it over every function below byte (results: `sweep.py --report`).
+- `python tools/search/climb.py NAME --target tl [--rounds N --beam K --width W --ops a,b --skip a,b]`
+  (round 18, ported to the Zig dcp): a beam search over source mutations of one definition, read from its source
+  file (the unit's compile command from `ninja -t commands`). Each round's mutants go to `dcp try TARGET NAME FILE`
+  in `//-- label` chunks of 160 (about 35 ms a variant); a K&R definition or one holding `#if` lines is judged by
+  the fallback (the unit copied to the cache dir, compiled with the build's command, the COMDAT compared with the
+  image at addrs/TARGET.txt's address, relocation fields masked; its count is a little above dcp's). Score: size
+  off the image's, frame off (the entry's `sub esp`), differing bytes; beam 6, round 1 exhaustive. Never run two
+  `dcp try` at once (they share build/dcp/try/TARGET/K). Cache and best text: `--out` or `$CLIMB_OUT`
+  (default build/climb/TARGET); `--apply` writes a byte result into the source. Operators: the old ones (swap,
+  move, local, inline, inexpr, arms, ifelse, commute, compound, paren, init) and declin / declout (a local into
+  the block of its uses and back), declorder, unsigned, loops (for step / init order, the counter renamed to
+  another int local), ptr (`a[i].f` -> `p = &a[i]` at a loop head), bracearms, andor, minmax (if / ternary /
+  min / max), chain (`a = b = x`), assoc (3-term sums and products), readtwice, stepjoin. `--last-resort` adds
+  idshift (an `if (0)` block of k = 1..40 of the function's own statements; applied only with the tag
+  `OURS-IDSHIFT`, after the real id levers failed); `--declset` only reports the dummy-extern counts that give byte
+  (no padding is applied: the declaration set is fitted at the end, tools/tl/declscan.py). Runtime: 1..3 minutes
+  per function and 3 rounds (round 1 = every single mutation, a few hundred). The other search tools
+  (permute.py, sweep.py, flip.py, blockscope.py, twin.py) still call the Rust dcp and do not work.
 - Generators are script files (`python gen.py > v.txt`); `python -` with a PowerShell here-string hangs.
 - Store / clear / init orders: `python tools/search/permute.py NAME A B` writes every order of file lines A..B
   (whole-function variants, up to 5040; `--sample S` beyond), then `dcp try NAME FILE`. It does not check
