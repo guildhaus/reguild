@@ -2330,7 +2330,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
           result = 0;
         }
       }
-    } while (sv_RunFrame(lc_GebaeudeAusrichten, 0x657c7) != 0);
+    } while (sv_RunFrame((void (*)())lc_GebaeudeAusrichten, 0x657c7) != 0);
     if (result == 0) {
       d3if_Delete(model);
       strcpy(out, "");

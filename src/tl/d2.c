@@ -1485,7 +1485,7 @@ void d2_CenterObj(int obj) {
      o->y as a word (`mov dx,word`) however the argument is spelled (a cast, an int local). */
 /* clang-format on */
 #else
-  void d2_MoveObj(short x, short y, int obj);
+  void d2_MoveObj(int x, int y, int obj); /* the TL's takes ints (defined below) */
 #endif
   D2OBJ *o = &d2_Objs_ptr[obj];
   int x, y;
@@ -2564,7 +2564,7 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   D2OBJ *o;
   D2SHP *g;
   D2BANK *gfont;
-  int (*draw)(int, int, void *, void *, unsigned char);
+  int (*draw)(int, int, void *, void *, unsigned char); /* unsigned char: an int glyph grows the draft by 16 bytes; the int shape functions cast at the assignments */
   int pos, sw, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
   char skip;
   unsigned char
@@ -2634,14 +2634,14 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
       }
       if (d2_TextSegs_tbl[j].flags & 0x40) {
         d2_SetTextColour(d2_TextSegs_tbl[j].r, d2_TextSegs_tbl[j].g, d2_TextSegs_tbl[j].b);
-        draw = d2_DrawShapeMode5;
+        draw = (int (*)(int, int, void *, void *, unsigned char))d2_DrawShapeMode5;
         font = d2_CurrentFont;
         if (d2_CurrentFont == 0x55)
           d2_SetFont(0x53);
         else if (d2_CurrentFont == 0x56)
           d2_SetFont(0x54);
       } else
-        draw = d2_DrawShape;
+        draw = (int (*)(int, int, void *, void *, unsigned char))d2_DrawShape;
       if (!skip) {
         for (k = start; k < w->nobjs; k++) {
           o = &d2_Objs_ptr[w->objs[k]];

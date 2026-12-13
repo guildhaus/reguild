@@ -19,11 +19,8 @@
 #undef d3_SetBlendState
 #include "d3_fl.h"
 #include "d3_sm.h"
-/* d3s.h and d3_engine.h declare it with the exe's parameters */
-#define d3_InitShadows d3_InitShadows_exe
 #include "d3s.h"
 #include "d3_engine.h"
-#undef d3_InitShadows
 #include "d3_vec.h"
 #include "mem.h"
 #include "ts_texture.h"
@@ -581,6 +578,7 @@ void d3s_UpdateShadows(void) {
 float d3s_GetGround(D3OBJECT *obj, D3SURF *info, D3OBJECT *light);
 char d3s_Update(D3OBJECT *obj, D3OBJECT *light, D3FLMAP *t, float y);
 
+void d3_DirToWorld(D3OBJECT *obj, const D3VECTOR *in, D3VECTOR *out); /* tl:0x44a9f0, d3_pose.h */
 /* tl:0x44c6b0, makes the shadows of obj: projects its box along each shadow light onto the ground, and updates
    the shadow of every light whose projected box is on screen */
 

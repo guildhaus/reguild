@@ -29,7 +29,10 @@ typedef struct D2VERTEX {
   float u, v;
 } D2VERTEX;
 
+/* d3.h (through shp.h) declares it with the exe's parameters */
+#define d3_SetBlendState d3_SetBlendState_exe
 #include "shp.h"
+#undef d3_SetBlendState
 #include "shp_bank.h"
 #include "d3.h"
 #include "d3_interface.h"

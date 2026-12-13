@@ -1536,7 +1536,7 @@ char d3_DeflateScene(unsigned int flags) {
           d3_CurrentScene, d3_SceneFlags, flags);
   if (d3_Terrain) { /* tl:0x4337b8: the terrain only, the objects keep their geometry (Direct3D 8 buffers) */
     if (flags & 2)
-      d3t_InflateObjectTree(d3_Terrain);
+      d3t_InflateObjectTree((D3OBJECT *)d3_Terrain);
     d3fl_FreeTiles(d3_Terrain);
   }
   d3_SceneFlags = flags;
@@ -1645,7 +1645,7 @@ char d3_InflateScene(unsigned int flags) {
   if (d3_Terrain) { /* tl:0x433828: the terrain only, as d3_DeflateScene */
     d3fl_Inflate(d3_Terrain);
     if (flags & 2)
-      d3t_InflateObjectTree(d3_Terrain);
+      d3t_InflateObjectTree((D3OBJECT *)d3_Terrain);
   }
   d3_SceneFlags = ~flags & 3;
   if (!d3_SceneFlags && d3sm_Shadow && !d3_Terrain)

@@ -3714,7 +3714,7 @@ void *ai_MapPick(unsigned int flags, AMOUNTCFG *req, char *name, void (*cb)(),
     strcpy(map.name, "");
   ai_OpenTownMap(&map);
   ai_BuildTownMap(&map);
-  while (sv_RunFrame(ai_MapPick, 0x677c7) != 0) {
+  while (sv_RunFrame((void (*)())ai_MapPick, 0x677c7) != 0) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
     ai_MapScrollEnabled = d2_FocusedInput == 0;

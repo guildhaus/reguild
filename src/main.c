@@ -510,14 +510,14 @@ int sv_PumpMessages();
 #define MAIN_MODE_FULLSCREEN 3
 #endif
 #ifdef DCP_TARGET_tl
-/* d8_vesa.h's (main.c is on the exe's <d3d.h>) */
+/* d8_vesa.h's (main.c is on the exe's <d3d.h>); pick's n is an int here as main_PickMode's (d8_vesa.h: UINT) */
 typedef struct MAINMODE { /* <d3d8.h>'s D3DDISPLAYMODE */
   UINT Width, Height, RefreshRate;
   int Format;
 } MAINMODE;
 void d8_FreeAdapters(void);                                                       /* tl:0x417fe0 */
 UINT d8_EnumAdapters(UINT w, UINT h, unsigned char windowed);                     /* tl:0x4180c0 */
-char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, MAINMODE *modes), unsigned char windowed,
+char d8_CreateDevice(HWND wnd, int (*pick)(int n, MAINMODE *modes), unsigned char windowed,
                      unsigned char triple);                                       /* tl:0x4186b0 */
 /* tl:0x51ffc0 (TL only), d8_CreateDevice's mode choice: of the n display modes, the first of the screen size
    (ai_ScreenModeW x ai_ScreenModeH) in the first of the 16 bit formats R5G6B5, X1R5G5B5, A1R5G5B5, A4R4G4B4 that

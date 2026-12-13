@@ -133,6 +133,7 @@ int d2_ReadBmpPixels(char *name, D2SURF *s) {
   return 0;
 }
 
+int d2_LockSurface(D2SURF *s); /* tl:0x468380, below */
 /* tl:0x468290, makes a surface of a bmp (an image surface when it is larger than the card's textures), 0 on
    failure */
 D2SURF *d2_LoadBmpSurface(char *name) {
