@@ -293,7 +293,6 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
   float mn[4];
   float mx[4];
   D3BGF *m;
-  D3VECTOR *p;
   int i, j;
 
   if (obj->type != 4)
@@ -301,15 +300,17 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
   /* tl:0x411a4b, the TL's: the stock object's points (D3BGF tl:0x27c) whose world height (the world matrix's
      second column) is up to t. The bounds loop reads m->points[i].e[j]: the j loop then indexes the stack arrays
      by j*4 (tl:0x411b32 [esp + ecx + 0x20]) and the frame is the image's 0x30 (p->e[j] made mn / mx relative to p,
-     0x38, 16 bytes over the room). Draft: obj stays in ebp (the image: edi, reloaded at tl:0x411ae9 after the
-     material took it), the image multiplies y*_22 first (any order or parenthesis written gives z*_32 first) */
+     0x38, 16 bytes over the room). Both loops index m->points[i] (round 21): m->points is then first read in each
+     loop's preheader, behind its guard (tl:0x411a7d, tl:0x411af5 reloads it), obj's register goes to the material
+     in the first loop (edi, obj reloaded at tl:0x411ae9) and the second loop counts down (dec ebx). The second
+     test's first factors in parentheses are ours (code-neutral, an optimizer-id lever): without them its products
+     sort z*_32 first and _12*x (tl:0x411b0b); found by a parenthesis sweep over the seven operands. */
   if (!(obj->stateFlags & D3OF_WORLDCURRENT))
     d3_UpdateWorldMatrix(obj, d3_pCamera, 0);
   m = obj->info->mesh;
-  p = m->points;
-  for (i = 0; i < m->nverts; p++, i++) {
-    if (p->y * obj->material->worldMatrix._22 + p->z * obj->material->worldMatrix._32 +
-            p->x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
+  for (i = 0; i < m->nverts; i++) {
+    if (m->points[i].y * obj->material->worldMatrix._22 + m->points[i].z * obj->material->worldMatrix._32 +
+            m->points[i].x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
         t) {
       mn[0] = m->points[i].x;
       mn[1] = m->points[i].y;
@@ -320,9 +321,9 @@ int d3t_GetFootprint(D3OBJECT *obj, float t, D3VECTOR *c0, D3VECTOR *c1,
       break;
     }
   }
-  for (p = &m->points[i]; i < m->nverts; i++, p++) {
-    if (p->y * obj->material->worldMatrix._22 + p->z * obj->material->worldMatrix._32 +
-            p->x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
+  for (; i < m->nverts; i++) {
+    if ((m->points[i].y) * (obj->material->worldMatrix._22) + m->points[i].z * obj->material->worldMatrix._32 +
+            m->points[i].x * obj->material->worldMatrix._12 + obj->material->worldMatrix._42 <=
         t) {
       for (j = 0; j < 3; j++) {
         mn[j] = min(mn[j], m->points[i].e[j]);

@@ -301,6 +301,7 @@
 0x00411900 d3t_SceneIndex
 0x00411930 d3t_UpdateCamera
 0x00411990 d3t_GetHeightRange
+0x00411a30 d3t_GetFootprint
 0x00411c30 d3t_GetBoundingSphere
 0x00411d90 d3t_GetRowRange
 0x00411e20 d3t_GetTriRange
