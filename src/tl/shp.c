@@ -893,37 +893,38 @@ D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
   return q;
 }
 
-/* tl:0x46adc0, draws a shape at (x, y) in the colour (r, g, b): one quad, or a quad per tile; the last quad (or
-   y when there is none). The atlas loop reads s->coords[i] and s->tile anew per quad (tl:0x46aeea / 0x46aef6).
-   Draft: the image gives tile scale's dead slot and the s->w conversion s's (ours the reverse), and both empty
-   loops return y from one block (tl:0x46af5e) */
+/* tl:0x46adc0, draws a shape at (x, y) in the colour (r, g, b): one quad, or a quad per tile; the last quad (q is
+   unset when a loop runs no pass: the image then returns y's slot, tl:0x46af5e). The atlas loop reads
+   s->coords[i] and s->tile anew per quad (tl:0x46aeea / 0x46aef6). One final return for all three cases (both
+   empty loops reach the same y-return block), and the texture-tile arm counts with its own w (s->tex[0]->w):
+   tile keeps scale's dead slot, the s->w conversion and nx s's (tl:0x46ae1c / 0x46ae37). */
 D2QUAD *d2_DrawShp(int x, int y, D2SHP *s, float scale, unsigned char r, unsigned char g, unsigned char b) {
   D2QUAD *q;
-  int i, nx, tile;
+  int i, nx, tile, w;
 
   if (s->ntex == 1 && s->ncoords == 1) {
     q = d2_QueueShape(x, y, s, scale);
     if (q != 0)
       d2_SetQuadColour(q, r, g, b);
-    return q;
-  }
-  tile = s->tile;
-  if (tile >= s->tex[0]->w) {
-    tile = s->tex[0]->w;
-    nx = (int)(s->w / (float)tile + 0.99f);
-    for (i = 0; i < s->ntex; i++) {
-      q = d2_QueueQuad(i % nx * tile + x, i / nx * tile + y, tile, tile, s->tex[i]->tex, 0);
-      if (q != 0)
-        d2_SetQuadColour(q, r, g, b);
+  } else {
+    tile = s->tile;
+    if (tile >= s->tex[0]->w) {
+      w = s->tex[0]->w;
+      nx = (int)(s->w / (float)w + 0.99f);
+      for (i = 0; i < s->ntex; i++) {
+        q = d2_QueueQuad(i % nx * w + x, i / nx * w + y, w, w, s->tex[i]->tex, 0);
+        if (q != 0)
+          d2_SetQuadColour(q, r, g, b);
+      }
+    } else {
+      nx = (int)(s->w / (float)tile + 0.99f);
+      for (i = 0; i < s->ncoords; i++) {
+        q = d2_QueueAtlasQuad(s->coords[i].u, s->coords[i].v, s->tile, s->tile, s->coords[i].surf, i % nx * s->tile + x,
+                              i / nx * s->tile + y);
+        if (q != 0)
+          d2_SetQuadColour(q, r, g, b);
+      }
     }
-    return q;
-  }
-  nx = (int)(s->w / (float)tile + 0.99f);
-  for (i = 0; i < s->ncoords; i++) {
-    q = d2_QueueAtlasQuad(s->coords[i].u, s->coords[i].v, s->tile, s->tile, s->coords[i].surf, i % nx * s->tile + x,
-                          i / nx * s->tile + y);
-    if (q != 0)
-      d2_SetQuadColour(q, r, g, b);
   }
   return q;
 }
