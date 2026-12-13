@@ -265,9 +265,10 @@ void d3iot_DeleteStockObject(D3BGF *m) {
    and adds x * x before y * y (tl:0x440993 `fld st(2); fmulp st(3), st`): only `d = z * z; d += x * x + y * y;`
    gives it (one expression in any order, three `+=`, parentheses: 280..294). The last loop has its own
    nverts > 0 test on a reload of nverts (tl:0x440c5a, tl:0x440cf4 `jle`). mn.y cleared with mn.x and mn.z.
-   Draft (756 -> 276, size equal): `pop ebx` right after the box loop in the image (tl:0x440abc), after corner 5's
-   stores in ours, and the esp offsets between them. Not moved by: v0[n * 6] / D3BGF_CORNER(m, 0)->x /
-   m->verts[n * 6] for the first corner, a block around the loop, n reread for the last loop. */
+   The vertex test is written `0 < n` (round 18, climb.py: ours, the only spelling found): with `n > 0` the
+   `pop ebx` after the box loop (tl:0x440abc) came after corner 5's stores and the esp offsets between them
+   differed (276 bytes); v0[n * 6] / D3BGF_CORNER(m, 0)->x / m->verts[n * 6] for the first corner, a block around
+   the loop and n reread for the last loop had not moved it. */
 void d3iot_CalcBounds(D3BGF *m) {
   float r, d, dz, z1;
   float *v, *v0;
@@ -290,7 +291,7 @@ void d3iot_CalcBounds(D3BGF *m) {
   m->cx = 0.0f;
   m->cy = 0.0f;
   m->cz = 0.0f;
-  if (n > 0) {
+  if (0 < n) { /* the constant first (round 18, climb.py): see above */
     mx.x = -1e10f;
     z1 = -1e10f;
     mx.y = -1e10f;
