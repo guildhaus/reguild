@@ -545,7 +545,7 @@ int ai_AlchemistSendResearchStart(AIBLD *obj, AHMREC *rec) {
    bars opens the skill window ai_AlchemistTrainShareWindow (obj, record, the bar), the extra button ai_AlchemistFundWindow and the button
    with the text 0x4049 ai_AlchemistRescheduleWindow (whose answer closes the window); the form is disabled meanwhile. The right
    mouse button closes the window; the camera follows again at the end */
-/* Open (tl): 2 bytes, the base / index order of the research text's two d2_Objs_ptr[t] stores (tl:0x56bc69,
+/* Byte (tl) since round 20 with the TL form below (idwalk locals + OURS-IDSHIFT tail). Before: 2 bytes, the base / index order of the research text's two d2_Objs_ptr[t] stores (tl:0x56bc69,
    [ecx + eax] / [edx + eax] where ours has [eax + ecx] / [eax + edx]): its loop temp (c2ids: temp#3c2, key 1f080)
    sorts after d2_Objs_ptr. Longer disabled traces (1..39 lines) move it only together with the rebuilt panel's and
    the first panel's stores (from 22 lines the rebuilt panel's flips, from 33 the first panel's); t block-scoped
@@ -556,6 +556,258 @@ int ai_AlchemistSendResearchStart(AIBLD *obj, AHMREC *rec) {
    which puts u on the wrong side), so a code-neutral VN shift of +0x11..0x1c before t (with +2 blocks) or
    -4..-0xf (with +3 blocks) is needed; 15 spellings of the panel and state code left the VN count unchanged
    (a switch for the state chain changes it, and the code). */
+#ifdef DCP_TARGET_tl /* the TL's original differs from the exe's here (exetldiff: b 143, the frame 4 bytes larger,
+   tl:0x56b5ec); the TL form below is byte, the exe's copy goes to 3 with it */
+void ai_AlchemistWindow(AIBLD *obj) {
+  int n;
+  int k;
+  int v;
+  char msg[0x100];
+  char line[0x100];
+  struct
+  { /* the window's nine object ids, all -1 at the start (one record in the original's frame) */
+    int form;
+    int win2;    /* section 2's window */
+    int slider;  /* the panel's value slider */
+    int back;    /* the button with the text 0x4049 */
+    int extra;   /* the fund button */
+    int bars[4]; /* the four share bars */
+  } w;
+  AHMREC *rec;
+  AICHAR *owner;
+  int state;
+  int lastState;
+  unsigned lastClock;
+  int a;
+  float f;
+  int t; /* the research text */
+  int u; /* the first character panel's texts */
+  int j;
+  int r; /* the rebuilt panel's texts: its own slot (tl:0x56bdb7 stores it at esp+0x3c, the research text at esp+0x14) */
+
+  int *pb;
+
+  owner = ahm_OwnerChar(obj);
+  rec = obj->ahm;
+  lastState = ahm_ResearchState(obj, &a, &f, 0);
+  lastClock = d3_Time;
+  /* @original a disabled trace of the record and the research state. Its text is ours, not recovered: the
+     original function holds statements that leave no code. Their IL is counted in C2's symbol ids (C1's
+     expression temporaries and one id per string literal or global met before d2_Objs_ptr), and those ids order
+     the base and index of the first panel's d2_Objs_ptr[u] stores (the rule in notes/vc6-matching.md, "Operand
+     order of commutative ops"). Without about this much disabled text the stores compile to [u*0x5c +
+     d2_Objs_ptr]; the original has [d2_Objs_ptr + u*0x5c] there and the loop's panel keeps [t*0x5c + d2_Objs_ptr]. */
+  /* OURS-IDSHIFT (round 20): a disabled block, ours, not the original's text; it leaves no code. Together with
+     the locals n, k and v above (ours, code-neutral copies of w.win2, found by tools/search/idwalk.py) it moves
+     the research text's loop temp (c2ids temp#3c2) below d2_Objs_ptr's symbol id, so the two d2_Objs_ptr[t] stores
+     take the image's [ecx + eax] / [edx + eax] (tl:0x56bc69). The tail alone (1..40 lines) gives 6..8, the
+     locals alone 2. */
+  if (0) {
+    io_PrintText((intptr_t)"alchemist %d", rec->id);
+    io_PrintText((intptr_t)"owner %d", owner != 0 ? owner->id : -1);
+    io_PrintText((intptr_t)"value %d", (int)(rec->value * 100.0f));
+    for (j = 0; j < 4; j++)
+      io_PrintText((intptr_t)"share %d: %d", j, rec->share[j]);
+    io_PrintText((intptr_t)"state %d", lastState);
+    io_PrintText((intptr_t)"recipe %d", a);
+    io_PrintText((intptr_t)"progress %d", (int)(f * 100.0f));
+    io_PrintText((intptr_t)"clock %u", lastClock);
+    io_PrintText((intptr_t)"form %d", w.form);
+    io_PrintText((intptr_t)"pointer %d", d2_PointerObj);
+    io_PrintText((intptr_t)"%s",
+                 txt_Ptrs[TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT]);
+  }
+  d2_ClickId = -1;
+  memset(&w, 0xff, sizeof(w));
+  w.form = d2_OpenForm(0, 0, "Locations\\Domizil\\Alchemistry3");
+  d2_SetPointerSprite(0, 0);
+  d2_CentreViewWindows(w.form);
+  d2_SetForm(w.form, 0);
+  sv_FitForm(d2_LastWindow);
+  d2_SetForm(w.form, 2);
+  w.win2 = d2_LastWindow;
+  d2_SetForm(w.form, 1);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
+  if (owner == 0) {
+    d2_SetForm(w.form, 2);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
+    do {
+      if (dm_L.rup != 0)
+        sv_PopRequest = 1;
+    } while (sv_RunFrame(ai_AlchemistResearchWindow, 0x677c7));
+    d2_CloseView(w.form);
+    return;
+  }
+  d2_SetForm(w.form, 2);
+  d2_WinOpenPic(d2_LastWindowPtr->w / 2 - 0x18, 0x1e, 0x6c7, w.win2);
+  d2_WinOpenPic(d2_LastWindowPtr->w / 2 - 0x16, 0x20, owner->picture, w.win2);
+  w.slider = d2_WinOpenSlider((d2_LastWindowPtr->w - 0x32) / 2, 0x55, 0x32, 0,
+                              100, 0x75, 0x42, d2_LastWindow);
+  d2_SetObjValue(w.slider, 0, 100, (int)(rec->value * 100.0f));
+  txt_Format(line, (intptr_t)"%s %s", owner->first, owner->family);
+  u = d2_CreateWinText(0, 0, line, w.win2);
+  n = w.win2;
+  d2_Objs_ptr[u].w = d2_WinsTbl[n].w;
+  d2_Objs_ptr[u].centred = 1;
+  d2_SetObjFont(u, 0x53);
+  txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
+  u = d2_CreateWinText(0x12c, 0x64, line, n);
+  d2_SetObjFont(u, 0x53);
+  d2_Objs_ptr[u].centred = 1;
+  d2_Objs_ptr[u].w = 0xc8;
+  txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_ObjectValue(obj));
+  u = d2_CreateWinText(0x12c, 0x82, line, n);
+  d2_SetObjFont(u, 0x53);
+  d2_Objs_ptr[u].centred = 1;
+  d2_Objs_ptr[u].w = 0xc8;
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+  v = w.win2;
+  w.extra = d2_WinCreateSlider(0x14a, 0xbe, 0xc5,
+                               txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], v);
+  d2_SetObjWidth(w.extra, d2_WinsTbl[v].w / 3 - 0x14);
+  d2_SetObjFont(w.extra, 0x54);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+  w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, w.win2);
+  d2_SetObjWidth(w.bars[0], d2_WinsTbl[w.win2].w / 3 - 0x14);
+  d2_SetObjFont(w.bars[0], 0x54);
+  k = w.win2;
+  sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0x68, rec->share[0], 0x4df);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
+  w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, k);
+  d2_SetObjWidth(w.bars[1], d2_WinsTbl[k].w / 3 - 0x14);
+  d2_SetObjFont(w.bars[1], 0x54);
+  sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0x86, rec->share[1], 0x4df);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
+  w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, k);
+  d2_SetObjWidth(w.bars[2], d2_WinsTbl[k].w / 3 - 0x14);
+  d2_SetObjFont(w.bars[2], 0x54);
+  sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
+  txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
+  w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, k);
+  d2_SetObjWidth(w.bars[3], d2_WinsTbl[k].w / 3 - 0x14);
+  d2_SetObjFont(w.bars[3], 0x54);
+  sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
+  d2_SetForm(w.form, 3);
+  w.back =
+      d2_GetWinObj(w.form, 3, io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_CMD_FIRE));
+  do {
+    state = ahm_ResearchState(obj, &a, &f, 0);
+    d2_SetForm(w.form, 4);
+    io_PrintText((intptr_t)"$C");
+    if (state != 0) {
+      int prog;
+
+      prog = d2_WinOpenSlider((d2_LastWindowPtr->w - 300) / 2, 0x12, 300, 0,
+                              100, 0x75, 0x42, d2_LastWindow);
+      if (state == 1)
+        txt_Format(msg, TXT_AHM_STATUS);
+      else if (state == 2)
+        txt_Format(msg, TXT_AHM_STATUS + 1, a * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+      else if (state == 3)
+        txt_Format(msg, TXT_AHM_STATUS + 2, a + TXT_AHM_ATTRIBNAME);
+      t = d2_CreateWinText(0, 0, msg, d2_LastWindow);
+      d2_Objs_ptr[t].w = d2_LastWindowPtr->w;
+      d2_Objs_ptr[t].centred = 1;
+      d2_SetObjFont(t, 0x54);
+      d2_SetObjValue(prog, 0, 100, (int)(f * 100.0f));
+    }
+    if (state != lastState || d3_Time > lastClock + 0x32) {
+      owner = ahm_OwnerChar(obj);
+      if (owner == 0) {
+        sv_PopRequest = 1;
+        sv_RunFrame(ai_AlchemistWindow, 0x20007);
+        d2_CloseView(w.form);
+        return;
+      }
+      d2_SetForm(w.form, 2);
+      io_PrintText((intptr_t)"$C");
+      d2_WinOpenPic(d2_LastWindowPtr->w / 2 - 0x18, 0x1e, 0x6c7, k);
+      d2_WinOpenPic(d2_LastWindowPtr->w / 2 - 0x16, 0x20, owner->picture,
+                    k);
+      w.slider = d2_WinOpenSlider((d2_LastWindowPtr->w - 0x32) / 2, 0x55, 0x32,
+                                  0, 100, 0x75, 0x42, d2_LastWindow);
+      d2_SetObjValue(w.slider, 0, 100, (int)(rec->value * 100.0f));
+      txt_Format(line, (intptr_t)"%s %s", owner->first, owner->family);
+      r = d2_CreateWinText(0, 0, line, k);
+      d2_Objs_ptr[r].w = d2_WinsTbl[k].w;
+      d2_Objs_ptr[r].centred = 1;
+      d2_SetObjFont(r, 0x53);
+      txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, owner->age);
+      r = d2_CreateWinText(0x12c, 0x64, line, k);
+      d2_SetObjFont(r, 0x53);
+      d2_Objs_ptr[r].centred = 1;
+      d2_Objs_ptr[r].w = 0xc8;
+      txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1,
+                 ahm_ObjectValue(obj));
+      r = d2_CreateWinText(0x12c, 0x82, line, k);
+      d2_SetObjFont(r, 0x53);
+      d2_Objs_ptr[r].centred = 1;
+      d2_Objs_ptr[r].w = 0xc8;
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+      w.extra = d2_WinCreateSlider(
+          0x14a, 0xbe, 0xc5, txt_Ptrs[TXT_DOMIZIL_PRAEMIE_ZAHLEN], k);
+      d2_SetObjWidth(w.extra, d2_WinsTbl[k].w / 3 - 0x14);
+      d2_SetObjFont(w.extra, 0x54);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+      w.bars[0] = d2_WinCreateSlider(10, 0x64, 0xc5, line, k);
+      d2_SetObjWidth(w.bars[0], d2_WinsTbl[k].w / 3 - 0x14);
+      d2_SetObjFont(w.bars[0], 0x54);
+      sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0x68, rec->share[0], 0x4df);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
+      w.bars[1] = d2_WinCreateSlider(10, 0x82, 0xc5, line, k);
+      d2_SetObjWidth(w.bars[1], d2_WinsTbl[k].w / 3 - 0x14);
+      d2_SetObjFont(w.bars[1], 0x54);
+      sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0x86, rec->share[1], 0x4df);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
+      w.bars[2] = d2_WinCreateSlider(10, 0xa0, 0xc5, line, k);
+      d2_SetObjWidth(w.bars[2], d2_WinsTbl[k].w / 3 - 0x14);
+      d2_SetObjFont(w.bars[2], 0x54);
+      sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0xa4, rec->share[2], 0x4df);
+      txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
+      w.bars[3] = d2_WinCreateSlider(10, 0xbe, 0xc5, line, k);
+      d2_SetObjWidth(w.bars[3], d2_WinsTbl[k].w / 3 - 0x14);
+      d2_SetObjFont(w.bars[3], 0x54);
+      sv_ValueBar(d2_WinsTbl[k].w / 3 + 10, 0xc2, rec->share[3], 0x4df);
+    }
+    if (dm_L.rup != 0) {
+      sv_PopRequest = 1;
+    } else if (d2_ClickId != -1) {
+      for (j = 0, pb = w.bars; j < 4; j++, pb++) {
+        if (*pb == d2_PointerObj) {
+          d2_SetViewEnabled(w.form, 0);
+          ai_AlchemistTrainShareWindow(obj, rec, j);
+          d2_SetViewEnabled(w.form, 1);
+          d2_PointerObj = -1;
+        }
+      }
+      if (d2_PointerObj == w.extra) {
+        d2_SetViewEnabled(w.form, 0);
+        ai_AlchemistFundWindow(obj, rec);
+        d2_SetViewEnabled(w.form, 1);
+      } else if (d2_PointerObj == w.back) {
+        d2_SetViewEnabled(w.form, 0);
+        if (ai_AlchemistRescheduleWindow(obj, rec))
+          sv_PopRequest = 1;
+        d2_SetViewEnabled(w.form, 1);
+      }
+    }
+  } while (sv_RunFrame(ai_AlchemistWindow, 0x677c7));
+  d2_CloseView(w.form);
+  sv_CameraFollow();
+  /* OURS-IDSHIFT (round 20): a disabled block, ours, not the original's text; it leaves no code. Together with
+     the locals n, k and v above (ours, code-neutral copies of w.win2, found by tools/search/idwalk.py) it moves
+     the research text's loop temp (c2ids temp#3c2) below d2_Objs_ptr's symbol id, so the two d2_Objs_ptr[t] stores
+     take the image's [ecx + eax] / [edx + eax] (tl:0x56bc69). The tail alone (1..40 lines) gives 6..8, the
+     locals alone 2. */
+  if (0) {
+    strcpy(msg, line);
+    strcpy(msg, line);
+    strcpy(msg, line);
+    strcpy(msg, line);
+    strcpy(msg, line);
+  }
+}
+#else
 void ai_AlchemistWindow(AIBLD *obj) {
   char msg[0x100];
   char line[0x100];
@@ -782,6 +1034,7 @@ void ai_AlchemistWindow(AIBLD *obj) {
   d2_CloseView(w.form);
   sv_CameraFollow();
 }
+#endif
 /* 0x57dc50, the share research window of the alchemist object obj (record rec) for the share idx ("Locations\Domizil\skill"):
    the share's name (text idx + 0x4172) and description (idx + 0x4176) and, while no research runs (ahm_ResearchState)
    and the share is not the fourth, the question 0x4046; the first answer posts the message 0x97 (cm_SendLongMessage:

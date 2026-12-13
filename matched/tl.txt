@@ -3899,6 +3899,7 @@
 0x0056acf0 ai_AlchemistResearchWindow
 0x0056b420 ai_AlchemistSendRecipeResearch
 0x0056b510 ai_AlchemistSendResearchStart
+0x0056b5d0 ai_AlchemistWindow
 0x0056c2b0 ai_AlchemistTrainShareWindow
 0x0056c4c0 ai_AlchemistFundWindow
 0x0056c740 ai_AlchemistRescheduleWindow
