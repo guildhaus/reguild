@@ -3635,12 +3635,16 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
    the window borders is drawn corners first, then its top and bottom pieces (frames 4..7 in turn, 10 pixels in)
    and its sides (8 first, 9 last, 10..13 between). The top / bottom pieces' shape number is no local (a k = i % 4
    + 4 local took a register and moved every slot; the image computes it per piece into its push temp,
-   tl:0x461a35..0x461a59), the x offset is sw * i (strength-reduced into the slot tl:0x461aa9 stores), and the side
-   loop has its own counter (k): one i for both loops ranks i ahead of n and pw in the frame packer's list and
-   takes the dead parameter slots from them. Draft (1840 -> 1856 of 1888, differing 1499 -> 618): the packer
-   still gives win's / surf's dead slots to n / k (the image: n / pw, tl:0x461a27 / 0x46197f, the counters with
-   saved in [esp+0x10]); the side pieces' y adds sh * k to ph before w->y, so the last two arms cross-jump (the
-   image: w->y + t + ph, tl:0x461b53..0x461bf7); 4 in bl from tl:0x461733 */
+   tl:0x461a35..0x461a59), the x offset is sw * k (strength-reduced into the slot tl:0x461aa9 stores). The scroll
+   window w2 is reached through w->btndown read again (the same load as ob's, no code of its own): with ob instead
+   the optimizer temporaries' ids of the later code differ and every `w->h + w->y` sum loads h first (the image y
+   first, tl:0x4619a4 ..; tools/c2dag/c2ids.py --keys). The side loop counts with the object loop's i and the top
+   pieces' loop with k: with k for the sides sh * k ranks k first (ours `imul edx, ecx` into k's register, the
+   image `mov eax, ecx` hoisted above the arm test, tl:0x461b4f) and the k == n - 1 arm's second call was
+   cross-jumped into the last arm's (32 bytes short). Draft at the room (1888): the code is the image's, the
+   small slots are permuted (the image: saved with the two frame loops' counter at [esp+0x10], tl:0x461af6 /
+   0x461a27, sw 0x14, sh 0x1c, n in win's and sh * i in surf's dead slot; ours the side counter in surf's slot
+   with pw, sh * i with k). */
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
@@ -3682,7 +3686,7 @@ D2SURF *surf;
     }
     if (w->btnup != -1 || w->btndown != -1) {
       ob = w->btndown;
-      w2 = &d2_WinsTbl[d2_Objs_ptr[ob].winIndex];
+      w2 = &d2_WinsTbl[d2_Objs_ptr[w->btndown].winIndex];
       if (ob != -1) {
         if (w2->contentHeight < w2->h + w2->visible)
           d2_SetObjEnabled(ob, 0);
@@ -3726,23 +3730,23 @@ D2SURF *surf;
         sw = d2_Pics[w->frame + 4].w;
         sh = d2_Pics[w->frame + 4].h;
         n = (w->w - pw * 2) / sw;
-        for (i = 0; i < n; i++) {
-          d2_DrawShape(w->x + sw * i + pw, w->y + 10, surf, pic, i % 4 + 4);
-          d2_DrawShape(w->x + sw * i + pw, w->y - sh + w->h - 11, surf, pic, i % 4 + 4);
+        for (k = 0; k < n; k++) {
+          d2_DrawShape(w->x + sw * k + pw, w->y + 10, surf, pic, k % 4 + 4);
+          d2_DrawShape(w->x + sw * k + pw, w->y - sh + w->h - 11, surf, pic, k % 4 + 4);
         }
         sw = d2_Pics[w->frame + 10].w;
         sh = d2_Pics[w->frame + 10].h;
         n = (w->h - ph * 2) / sh;
-        for (k = 0; k < n; k++) {
-          if (k == 0) {
+        for (i = 0; i < n; i++) {
+          if (i == 0) {
             d2_DrawShape(w->x + 10, w->y + ph, surf, pic, 8);
             d2_DrawShape(w->x - sw + w->w - 10, w->y + ph, surf, pic, 8);
-          } else if (k == n - 1) {
-            d2_DrawShape(w->x + 10, w->y + sh * k + ph, surf, pic, 9);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * k + ph, surf, pic, 9);
+          } else if (i == n - 1) {
+            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, 9);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, 9);
           } else {
-            d2_DrawShape(w->x + 10, w->y + sh * k + ph, surf, pic, k % 4 + 10);
-            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * k + ph, surf, pic, (k - 1) % 4 + 10);
+            d2_DrawShape(w->x + 10, w->y + sh * i + ph, surf, pic, i % 4 + 10);
+            d2_DrawShape(w->x - sw + w->w - 10, w->y + sh * i + ph, surf, pic, (i - 1) % 4 + 10);
           }
         }
       } else {
