@@ -307,9 +307,6 @@ void ai_PlaceMapControls(int screen, int id) {
    the request filter (ai_PassesMapPickFilter) is greyed out; then the crests. With the flag 4 the ambush spots
    (picture 0x550) and with 8 the building placement sites (0x54f) are added; the window scrolls to the player's
    building (else the fallback building, else the camera), clamped to the map. */
-/* Open (tl): 1 byte, the base / index order of one store at tl:+0x972 (an optimizer temp whose id would have to
-   sort below the global's, (id & 0x3ff) < 0x17); disabled trace lines move it only in steps of 32 ids (1..39
-   lines tried); not declaration-set sensitive (0..63 externs). */
 void ai_BuildTownMap(LCMAPWIN *m) {
   struct D3SM *hm;
   int x;
@@ -336,9 +333,9 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   hm = d3_Scenes_afa5[0].hmap;
   originX = ai_PlayerSlotsArr[ai_OwnPlayer].townX;
   originY = ai_PlayerSlotsArr[ai_OwnPlayer].townY;
-  for (i = 0; i < 0x100; i++) {
-    m->marks[i].ctrl = -1;
-    m->marks[i].bld = 0;
+  for (j = 0; j < 0x100; j++) {
+    m->marks[j].ctrl = -1;
+    m->marks[j].bld = 0;
   }
   for (i = 0; i < 0x80; i++)
     m->siteCtrls[i] = -1;
@@ -505,6 +502,27 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     d3if_SelectScene(saved, 1);
   }
 
+  /* @original a disabled trace of the map record. Its text is ours, not recovered: it leaves no code, but its
+     C1 expression temporaries (one more block of 32 ids) with the marks loop on j above put the placement loop's
+     strength-reduced offset at optimizer id 0xc00 (c2ids: 0xb7c without both), whose sort hash ((id & 0x3ff) <<
+     6 = 0) falls below ai_PlacementSites' (0x5c0): the load is [ai_PlacementSites + offset] as at tl:0x5955a0
+     (`mov eax, [edx + ecx]`); the exe's [offset + ai_PlacementSites] keeps the plain text (notes/vc6-matching.md,
+     "The hash in a commutative operand's sort key"). */
+  if (0) {
+    io_PrintText((intptr_t)"map %d: flags %x screen %d marks %d", m->view, m->flags,
+                 m->screen, m->nMarks);
+    io_PrintText((intptr_t)"origin %d %d", originX, originY);
+    io_PrintText((intptr_t)"scroll %d %d", win->scrollX, win->scrollY);
+    for (i = 0; i < m->nMarks; i++)
+      io_PrintText((intptr_t)"mark %d: ctrl %d type %d owner %d at %d %d (%d %d)", i,
+                   m->marks[i].ctrl, m->marks[i].bld->type, m->marks[i].bld->owner,
+                   m->marks[i].cellX, m->marks[i].cellZ, (int)m->marks[i].x,
+                   (int)m->marks[i].y);
+    for (i = 0; i < 0x10; i++)
+      io_PrintText((intptr_t)"spot %d: ctrl %d", i, m->spotCtrls[i]);
+    for (i = 0; i < 0x80; i++)
+      io_PrintText((intptr_t)"site %d: ctrl %d", i, m->siteCtrls[i]);
+  }
   /* the sites of the running building placement */
   if (m->flags & 8) {
     d2_LastWindow = m->screen;

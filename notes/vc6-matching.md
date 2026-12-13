@@ -5059,6 +5059,13 @@ d2_DrawSlider (8 ins -> byte): the max-label pair `w->x + w->w + 4` at the funct
 the colour ramp 100 lines above. Three sessions on the sums' spelling, dead-code volume and the clip test were
 no lever because none of them changes the count.
 
+- **A SIB `[global + iv]` (ours `[iv + global]`) where the iv is a strength-reduced offset and disabled lines only
+  move its id by 32** (ai_BuildTownMap, TL, 1 -> byte): the needed window ((id & 0x3ff) < global id << 5 >> 6) lay
+  between two block steps; a code-neutral VN shift closed the gap: an earlier init loop counted on another variable
+  (`for (j ..) m->marks[j].. = ..` instead of i: +4 optimizer ids; the other init loops +1 each), then one block
+  of disabled trace. Measure the iv's id per variant with c2ids `--line N --keys` (phase `before 27dc5`) before
+  any dcp try; code-neutral VN levers are those that keep `dcp try` at the same differing count.
+
 ### Register-to-register copies VC6 keeps
 
 A `mov A,B` between scratch registers where B is dead afterwards (`mov A,B; mov B,<new>`) is never an unforwarded
