@@ -1630,9 +1630,9 @@ char d3_SetLightKeyCB(D3OBJECT *obj, float *time) {
 }
 /* 0x449de0, sets the day-time light set `set` blended towards the next one by t (0..1): the lights,
    the ambient colour (times scale), the sun colour, the fog sets and the sky colour.
-   tl:0x43daf0: no grey of the ambient colour. Draft (tl): the sky colour's n / set take the other registers (esi /
-   edi) and the two factors the other slots; the terms' order in the source (set * u first, u * set) changes no
-   code. */
+   tl:0x43daf0: no grey of the ambient colour. Byte (tl) since round 20 with n assigned inside the first index
+   (before: the sky colour's n / set took the other registers, esi / edi, and the two factors the other slots; the
+   terms' order in the source, set * u first or u * set, changes no code). */
 
 char d3_SetLightSet(unsigned int set, float t, float scale, char calc) {
   float time, u;
@@ -1648,8 +1648,13 @@ char d3_SetLightSet(unsigned int set, float t, float scale, char calc) {
     if (scale != 1.0f)
       d3_ForEachObject(d3_DefaultScene, 0, 8, (D3OBJECTCB)d3_ScaleLightCB,
                        &scale);
+#ifdef DCP_TARGET_tl /* the TL's original differs here (exetldiff b 17, no grey); its n is assigned inside the
+                        first index (climb.py, round 20: the sky colour's n / set registers) */
+    d.x = d3i_Levels_arr[n = (set + 1) % 7].amb.x - d3i_Levels_arr[set].amb.x;
+#else
     n = (set + 1) % 7;
     d.x = d3i_Levels_arr[n].amb.x - d3i_Levels_arr[set].amb.x;
+#endif
     d.y = d3i_Levels_arr[n].amb.y - d3i_Levels_arr[set].amb.y;
     d.z = d3i_Levels_arr[n].amb.z - d3i_Levels_arr[set].amb.z;
     d3_AmbientColor.x = d.x * t + d3i_Levels_arr[set].amb.x;

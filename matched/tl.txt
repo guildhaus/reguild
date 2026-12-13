@@ -815,6 +815,7 @@
 0x0043d830 d3_SetLightKey
 0x0043da90 d3_ScaleLightCB
 0x0043dab0 d3_SetLightKeyCB
+0x0043daf0 d3_SetLightSet
 0x0043de50 d3_SetFogSet
 0x0043dfa0 d3_WriteObject
 0x0043e440 d3_WriteMap
