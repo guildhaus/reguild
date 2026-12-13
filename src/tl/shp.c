@@ -136,17 +136,15 @@ D2FILESHP *d2_GetFileShape(D2FILEBANK *bank, int i) {
 }
 
 /* tl:0x469340, steps all animations; the TL's bank has no frame table: an animation shows its frames in order */
-/* Open: 4 bytes, eax / edx rotated in the frame step (tl:0x4693dc); tried the compare forms, +=, else if and the
-   statement orders; not declaration-set sensitive (0..63 externs). c2scr (round 4): the movsx of a->frame and the
-   zero-extended b->n are rover picks (edx, eax); the image's eax, edx with the later picks equal means b->n's
-   extension was picked first (one rover step), not another rover position. Round 12 (c2scr --uses): ours picks
-   ecx for step's byte (line 19), then the movsx at rover edx; the image's movsx takes eax, so one more rover pick
-   (edx) or one fewer lies before it. Tried (= control): the 0x19 test's five spellings x eleven compare forms, the
-   step computation's forms (s0..s8, the outer test != 0 / !=), the timer add's eight forms, a->bank->n. */
+/* The frame step's movsx of a->frame takes eax and b->n's extension edx (tl:0x4693dc), as the image, only with the
+   timer read through a float local t for its byte test (and a->back read at both tests): ours, found by climb.py
+   (round 18); every int / char / short type for t, or t with the back local kept, leaves eax / edx rotated (4
+   bytes). The conversions leave no code (the test is the image's movsx / cmp). Round 4..12 had tried the compare
+   forms, +=, else if, the statement orders, the 0x19 test's and the step computation's spellings. */
 void d2_StepAnims(void) {
   int i, ok;
   int step;
-  char back;
+  float t;
   D2ANIM *a;
   D2BANK *b;
 
@@ -162,16 +160,16 @@ void d2_StepAnims(void) {
       b = a->bank;
       if (b != 0 && a->frame >= 0) {
         a->timer = a->timer + step;
-        if ((unsigned char)a->timer > 1) {
-          back = a->back;
-          if (back == 0)
+        t = a->timer;
+        if ((unsigned char)t > 1) {
+          if (a->back == 0)
             a->frame++;
           if (a->back == 1)
             a->frame--;
           a->timer = 0;
           if (a->frame == 0x19)
             a->frame = 0x19;
-          if (a->frame >= b->n && back == 0) {
+          if (a->frame >= b->n && a->back == 0) {
             if (b->loop == 0) {
               a->frame = 0;
               a->shape = 0;

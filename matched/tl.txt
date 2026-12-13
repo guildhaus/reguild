@@ -1288,6 +1288,7 @@
 0x004692b0 d2_SetMode5Colour
 0x004692f0 d2_SetClipRect
 0x00469320 d2_GetFileShape
+0x00469340 d2_StepAnims
 0x004694b0 d2_StartAnim
 0x00469530 d2_FreeAnim
 0x00469700 d2_DecodeShape32
