@@ -1102,10 +1102,16 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
 }
 /* tl:0x44da90, projects the mesh's box along the light onto the ground at height y, fits the shadow's rectangle to
    the terrain (or the shadow map) and renders the mesh, flattened by D3DXMatrixShadow and seen from above, into the
-   slot's texture. Open (draft):
-   ours has 4 bytes more of locals (0x108 to the image's 0x104: x0 / x1 / z0 / z1, surf, level, fsize, pos, lv,
-   tex, point, normal, vp, plane, ms, mt at tl:0x10..0x114) and keeps ldir in ebx where the image has ebp; without
-   the size local, without s, or with the clamps inline it stays the same. */
+   slot's texture. Read from the image (round 16): z0 / z1 through min / max (the fld / fstp copies after `fld
+   [v+8]; fcomp z0; and eax,0x4100; je`, tl:0x44dc12), x0 / x1 as `if (!(..))` (mov copies, tl:0x44dc3e); the
+   render part re-reads slot->tex (tl:0x44df71, 0x44e23d, 0x44e269), only the mipmap call uses the tex read at the
+   top (tl:0x44e389); vp's Width before Height, X / Y stored after MaxZ, Y first (tl:0x44e235..0x44e256); the
+   subsets counted unsigned (jb, tl:0x44e357: s reused); surf a block local of the render part (it shares
+   tl:0x20 with slot->iz0's spill, tl:0x44ddbc; frame 0x104, was 0x108). Open (draft): the t arm's allocation:
+   the image spills slot->iz0's CSE to 0x20 with a piece in ebx (zero re-made at tl:0x44df34) and keeps cz0 in
+   memory (tl:0x44ddf9), ours re-reads slot->iz0 and keeps cz0 in ebp; then the scheduling of the slot->x0..y
+   stores and of lv's copy. Earlier: ldir in ebx where the image has ebp; without the size local, without s, or
+   with the clamps inline it stayed the same. */
 
 void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR *ldir, D3VECTOR *lpos,
                  D3OBJECT *light, D3MESHSUB *slot, float y) {
@@ -1117,7 +1123,6 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
   D3DXPLANE plane;
   D3DXMATRIX ms, mt;
   D3DVIEWPORT8 vp;
-  IDirect3DSurface8 *surf;
   ID3DXMesh *dx;
   float f, x0, x1, z0, z1, fsize;
   int i, k, size, mh, m, level;
@@ -1153,8 +1158,8 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
         v->y = pos.y * f + lpos->y;
         v->z = f * pos.z + lpos->z;
       }
-      if (!(z0 < v->z)) z0 = v->z;
-      if (!(z1 > v->z)) z1 = v->z;
+      z0 = min(z0, v->z);
+      z1 = max(z1, v->z);
       if (!(x0 < v->x)) x0 = v->x;
       if (!(x1 > v->x)) x1 = v->x;
     }
@@ -1237,56 +1242,56 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
   slot->z0 = z0;
   slot->z1 = z1;
   slot->y = y;
-  if (slot->simple)
-    return;
-  fsize = (float)tex->size;
-  point.x = 0;
-  point.y = y;
-  point.z = 0;
-  normal.x = 0;
-  normal.y = 1.0f;
-  normal.z = 0;
-  D3DXPlaneFromPointNormal(&plane, &point, &normal);
-  if (light->objectFlags & D3OF_KEEPDIR) {
-    lv.x = -ldir->x;
-    lv.y = -ldir->y;
-    lv.z = -ldir->z;
-    lv.w = 0;
-  } else {
-    lv.x = lpos->x;
-    lv.y = lpos->y;
-    lv.z = lpos->z;
-    lv.w = 1.0f;
+  if (!slot->simple) {
+    IDirect3DSurface8 *surf;
+    fsize = (float)slot->tex->size;
+    point.x = 0;
+    point.y = y;
+    point.z = 0;
+    normal.x = 0;
+    normal.y = 1.0f;
+    normal.z = 0;
+    D3DXPlaneFromPointNormal(&plane, &point, &normal);
+    if (light->objectFlags & D3OF_KEEPDIR) {
+      lv.x = -ldir->x;
+      lv.y = -ldir->y;
+      lv.z = -ldir->z;
+      lv.w = 0;
+    } else {
+      lv.x = lpos->x;
+      lv.y = lpos->y;
+      lv.z = lpos->z;
+      lv.w = 1.0f;
+    }
+    D3DXMatrixShadow(&ms, &lv, &plane);
+    D3DXMatrixMultiply(&ms, (D3DXMATRIX *)&obj->material->worldMatrix, &ms);
+    D3DXMatrixTranslation(&mt, 0, -y - 1.0f, 0);
+    D3DXMatrixMultiply(&ms, &ms, &mt);
+    D3DXMatrixRotationX(&mt, -1.57079637f);
+    D3DXMatrixMultiply(&ms, &ms, &mt);
+    vp.Height = vp.Width = (DWORD)fsize;
+    vp.MinZ = 0;
+    vp.MaxZ = 1.0f;
+    vp.X = vp.Y = 0;
+    slot->tex->d3dtex->lpVtbl->GetSurfaceLevel(slot->tex->d3dtex, 0, &surf);
+    level = 0;
+    for (s = d3s_TextureSizeVar; s != slot->tex->size; s *= 2)
+      level++;
+    if (d3s_RenderSurf[level]->lpVtbl->BeginScene(d3s_RenderSurf[level], surf, &vp) >= 0) {
+      d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, &ms);
+      D3DXMatrixOrthoOffCenterLH(&mt, x0, x1, z0, z1, 0.5f, 1.5f);
+      d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &mt);
+      d8_Device->lpVtbl->Clear(d8_Device, 0, 0, D3DCLEAR_TARGET, 0, 1.0f, 0);
+      dx = d3anim_GetMesh(mesh, 0);
+      for (s = 0; s < mesh->mesh->ntex; s++)
+        dx->lpVtbl->DrawSubset(dx, s);
+      d3s_RenderSurf[level]->lpVtbl->EndScene(d3s_RenderSurf[level]);
+    }
+    d8_RefCount = surf->lpVtbl->Release(surf);
+    surf = 0;
+    if (slot->cache->flag)
+      d3d_BuildMipmaps(tex->d3dtex);
   }
-  D3DXMatrixShadow(&ms, &lv, &plane);
-  D3DXMatrixMultiply(&ms, (D3DXMATRIX *)&obj->material->worldMatrix, &ms);
-  D3DXMatrixTranslation(&mt, 0, -y - 1.0f, 0);
-  D3DXMatrixMultiply(&ms, &ms, &mt);
-  D3DXMatrixRotationX(&mt, -1.57079637f);
-  D3DXMatrixMultiply(&ms, &ms, &mt);
-  vp.X = 0;
-  vp.Y = 0;
-  vp.Width = vp.Height = (DWORD)fsize;
-  vp.MinZ = 0;
-  vp.MaxZ = 1.0f;
-  tex->d3dtex->lpVtbl->GetSurfaceLevel(tex->d3dtex, 0, &surf);
-  level = 0;
-  for (s = d3s_TextureSizeVar; s != tex->size; s *= 2)
-    level++;
-  if (d3s_RenderSurf[level]->lpVtbl->BeginScene(d3s_RenderSurf[level], surf, &vp) >= 0) {
-    d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, &ms);
-    D3DXMatrixOrthoOffCenterLH(&mt, x0, x1, z0, z1, 0.5f, 1.5f);
-    d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &mt);
-    d8_Device->lpVtbl->Clear(d8_Device, 0, 0, D3DCLEAR_TARGET, 0, 1.0f, 0);
-    dx = d3anim_GetMesh(mesh, 0);
-    for (i = 0; i < mesh->mesh->ntex; i++)
-      dx->lpVtbl->DrawSubset(dx, i);
-    d3s_RenderSurf[level]->lpVtbl->EndScene(d3s_RenderSurf[level]);
-  }
-  d8_RefCount = surf->lpVtbl->Release(surf);
-  surf = 0;
-  if (slot->cache->flag)
-    d3d_BuildMipmaps(tex->d3dtex);
 }
 void d3s_DrawObject(D3OBJECT *obj);
 
