@@ -530,17 +530,18 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    byte ptr [..], 0; jns` at tl:0x435e2a / 0x43660a, a signed `< 0` gives jge); the texture coordinates are
    stored through map->lightofs read again per store (`mov reg, [esi + 0x20]` at tl:0x435a6f), no local; the
    jitter term is ((float)rand() / RAND_MAX) * ju * 2 (fmul 1/32767, fmul ju, fadd st(0), st at tl:0x435a4f; without
-   the parentheses VC6 folds 2 / RAND_MAX into one constant); the overdraw loop sets m before k and steps m
-   before k (tl:0x4353c9 / 0x435491); the mode loop indexes layers[k] like the loop before it (the image keeps
+   the parentheses VC6 folds 2 / RAND_MAX into one constant); the overdraw loop's m is stored before its counter
+   (tl:0x4353c9, either init order); the mode loop indexes layers[k] like the loop before it (the image keeps
    the first loop's start address for it: `mov eax, ecx` at tl:0x435582); the blend part sets nv before
    blendAdd (tl:0x435f02); a base type's added cell sets attr[0] before attr[1] (tl:0x4365d6).
    The image's frame (round 22) says which values are separate variables: the unique and the blend vertex
    counts (n, nb: tl:0x43581d at [ebp - 0x20] with v00, tl:0x435f09 at [ebp - 0x3c]), the vertex index of each
    pass (nv, nbv), the overdraw loop's type counter (i, k's slot [ebp - 0x34], tl:0x4353cc: k then has fewer
-   references than the jitter locals and follows them), and the blend pass's own idx / xlim / ylim (bidx, bxlim,
+   references than the jitter locals and follows them; i is stepped first, so it reaches its count before m and
+   takes k's slot ahead of it), and the blend pass's own idx / xlim / ylim (bidx, bxlim,
    bylim); nunique / nblend are cleared beside the count chain (tl:0x4355e5).
    Draft: the mask loop's head (the image keeps mask in memory and reloads it into eax at the back edge,
-   tl:0x43531f; ours holds a piece in edi: 2 bytes), i / m / bestmask in other slots, the vertex sums' operand
+   tl:0x43531f; ours holds a piece in edi: 2 bytes), m / bestmask and two row temporaries in other slots, the vertex sums' operand
    order (tl:0x4359a9 / 0x4360b7). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
@@ -579,7 +580,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
         D3_ZERO_AT(ovr, map->n * map->n);
         for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
           for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++)
-            for (m = mask, i = 0; i < 8; m >>= 1, i++) {
+            for (i = 0, m = mask; i < 8; i++, m >>= 1) {
               if ((map->types[y * map->size + x] == i || map->types[y * map->size + x + 1] == i ||
                    map->types[(y + 1) * map->size + x] == i || map->types[(y + 1) * map->size + x + 1] == i) &&
                   (map->types[y * map->size + x] != i || map->types[y * map->size + x + 1] != i ||
