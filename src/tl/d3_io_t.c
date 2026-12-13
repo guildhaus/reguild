@@ -258,9 +258,16 @@ void d3iot_DeleteStockObject(D3BGF *m) {
 /* 0x44ce40, radius and bounding box (8 corners appended to the vertices) of a mesh */
 
 /* tl:0x440970, the TL's: the radius from the largest squared length (one sqrt), and at the end the radius around
-   the box's centre (radiusAdd tl:0x1dc) 
-   Draft: the sum of squares' x87 order in the first loop (the image accumulates in place) and a register after it.
-   mn.y cleared before the diagonal: a move-one-statement round (845 -> 756). */
+   the box's centre (radiusAdd tl:0x1dc).
+   Read from the image (round 15): radius and diagonal are the sqrt of the LAST vertex's squared length d, not of
+   the maximum r (tl:0x4409c4: `fstp st(0); fld [esp + 0x2c]; fsqrt`, r on the stack is dropped, d's home
+   reloaded; with no vertices d is read uninitialised). The first loop's sum starts with z * z in z's own register
+   and adds x * x before y * y (tl:0x440993 `fld st(2); fmulp st(3), st`): only `d = z * z; d += x * x + y * y;`
+   gives it (one expression in any order, three `+=`, parentheses: 280..294). The last loop has its own
+   nverts > 0 test on a reload of nverts (tl:0x440c5a, tl:0x440cf4 `jle`). mn.y cleared with mn.x and mn.z.
+   Draft (756 -> 276, size equal): `pop ebx` right after the box loop in the image (tl:0x440abc), after corner 5's
+   stores in ours, and the esp offsets between them. Not moved by: v0[n * 6] / D3BGF_CORNER(m, 0)->x /
+   m->verts[n * 6] for the first corner, a block around the loop, n reread for the last loop. */
 void d3iot_CalcBounds(D3BGF *m) {
   float r, d, dz, z1;
   float *v, *v0;
@@ -272,13 +279,14 @@ void d3iot_CalcBounds(D3BGF *m) {
   if (n > 0) {
     v = m->verts;
     for (i = n; i; i--) {
-      d = v[2] * v[2] + v[0] * v[0] + v[1] * v[1];
+      d = v[2] * v[2];
+      d += v[0] * v[0] + v[1] * v[1];
       if (d > r)
         r = d;
       v += 6;
     }
   }
-  m->radius = m->diagonal = (float)sqrt(r);
+  m->radius = m->diagonal = (float)sqrt(d);
   m->cx = 0.0f;
   m->cy = 0.0f;
   m->cz = 0.0f;
@@ -330,10 +338,10 @@ void d3iot_CalcBounds(D3BGF *m) {
     mx.x -= mn.x;
     mx.y -= mn.y;
     dz = z1 - mn.z;
-    mn.y = 0.0f;
     d = (float)sqrt(dz * dz + mx.y * mx.y + mx.x * mx.x);
     m->diagonal = d;
     mn.x = 0.0f;
+    mn.y = 0.0f;
     mn.z = 0.0f;
     for (i = 8; i; i--) {
       mn.x += v[0];
@@ -346,13 +354,17 @@ void d3iot_CalcBounds(D3BGF *m) {
     m->cz = mn.z * 0.125f;
   }
   r = 0.0f;
-  for (i = n, v = m->verts; i; i--, v += 6) {
-    mx.x = v[0] - m->cx;
-    mx.y = v[1] - m->cy;
-    dz = v[2] - m->cz;
-    d = dz * dz + mx.y * mx.y + mx.x * mx.x;
-    if (d > r)
-      r = d;
+  if (m->nverts > 0) {
+    v = m->verts;
+    for (i = m->nverts; i; i--) {
+      mx.x = v[0] - m->cx;
+      mx.y = v[1] - m->cy;
+      dz = v[2] - m->cz;
+      d = dz * dz + mx.y * mx.y + mx.x * mx.x;
+      if (d > r)
+        r = d;
+      v += 6;
+    }
   }
   m->radiusAdd = (float)sqrt(r);
 }
