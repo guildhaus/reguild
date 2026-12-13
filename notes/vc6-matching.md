@@ -4124,6 +4124,29 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
 
 ### How the allocator decides
 
+- **Which references the priority / savings count: only those that survive to the allocator (round 30, TL
+  ai_ShowBldCarts / sv_TabButtonRow, measured with `c2trace --prio` per variant)**. Code that the optimizer removes
+  BEFORE allocation leaves no reference at all: a dead store (`dest = bld;` overwritten on every path), a use under
+  `if (0)`, a self-assignment, `(void)x;`, a dead block-local copy (`{ T *t = x; }`), the same test twice
+  (`a && a`, `a || a`, `p->f == 'D' && p->f == 'D'`: value numbering merges them), a second identical store to a
+  global (`g = 0; g = 0;`), a ternary that rewrites the same assignment: all 11 forms gave dest's priority / savings
+  unchanged (164 / 36) and the same bytes. So "the original had one more reference that left no code" can NOT be
+  dead or redundant code. What does count and leaves (almost) no code is what the code generator merges AFTER
+  allocation: (1) a statement written in both arms of an if / else that is cross-jumped back into one tail
+  (sv_TabButtonRow: `x = (row - w) / 2 + step / 2;` in both arms against `x = ..; x += step / 2;` once: step
+  sav 14 against 12, prio 86 against 68; the image's shared tail is the jmp back into the first arm); (2) separate
+  bit tests of one word `(f & 0x800) || (f & 0x1000)` that the code generator folds into one `test` (main_SettleRound);
+  (3) a `lea`-cheap named local whose definition-only piece is deleted after allocation (d3fl_MakeLight); in the
+  other direction (4) a short block reached by goto that VC6 duplicates after allocation counts once
+  (main_ChooseHistory). `if (0)` id-shift blocks (k = 1..40 at the body top) move no priority, only C1 ids / tie
+  keys. Find the needed delta first with the priority probe: `C2HACK='_i:-40' python tools/c2dag/hkdiff.py SRC
+  FUNC --target tl -q` / `hksweep.py --pairs` (the Zig dcp has no `asmdiff`: write the cached original
+  build/c2dag/trace/orig_tl_FUNC.txt from `dcp disasm <TL image> ADDR N`, one `  0xADDR  insn` line each). For TL
+  ai_ShowBldCarts the probe gives the image's whole register skeleton (diff 0, the zero in ebx included, by
+  preference) with i lowered 15..40 below the row IV k#1bf (i = k#1bf + 20: the latch counts i twice, i's
+  def block +6 against +4); no form found that does it without code (`i = 0` at the top: -19 but jump threading
+  past the guard; a named y / y2 row counter: unchanged).
+
 - **Priority (read from c2.dll)**: callee-saved registers go out in priority order, summed per basic block:
   P(block) = distinct allocation candidates referenced in it (variables, CSE temps, webs of a scalar global
   between kills, and constants used more than once, one web per value whatever the spelling); +2*P per

@@ -6,6 +6,10 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 30 (2026-12-14): the off-size table unchanged
+
+No draft changed size (notes/tl-draft-causes.md, round 30): the 8 rows of round 29's table stand as they are.
+
 ## Round 29 (2026-12-13): the off-size drafts (row 2 of round 26)
 
 d3_CornerCB is at its room; the other 8 stay off (allocation; notes/tl-draft-causes.md, round 29). Relocation counts

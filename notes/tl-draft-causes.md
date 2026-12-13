@@ -389,6 +389,20 @@ other drafts' errors; the metric only falls once the remaining 8 are at their ro
 link, tl_link.py): 60 of 64 groups right, unchanged (the same 4 wrong: `return 0`, empty, cd3dxcodec's destructors
 and deleting destructors). dcp status tl: 8452 / 41.
 
+Round 30 (2026-12-14, the off-size drafts' "one reference more" lead, notes/vc6-matching.md "Which references
+the priority / savings count"): the lead is refuted for invisible code. Dead stores, `if (0)` uses, self
+assignments, `(void)x`, duplicated identical tests / stores and dead locals are removed before allocation and move
+no priority (11 forms on ai_ShowBldCarts' dest: 164 / 36 each, bytes unchanged); `if (0)` id shifts k = 1..40 change
+nothing there. Only forms merged after allocation count (both-arm statements cross-jumped: sv_TabButtonRow's
+`+ step / 2` is counted twice, sav 12 -> 14). Measured per draft: ai_ShowBldCarts' image skeleton (diff 0 in
+hkdiff, the zero in ebx included) needs only i below the row IV k#1bf (C2HACK `_i:-15,k#1bf:15` or `_i:-40`;
+i = k#1bf + 20 now); `i = 0` at the top gives -19 (145 / 144) but VC6 then threads the clamp's arm past the loop
+guard (a jmp, 656); a named row counter (y, y2), clamp spellings (>= 3, >= 4, 3 <), guards and probes left it at
+656. d2_CreateWindow (round 5's `_j:-6`): j's terms are -39 through the surface blocks, +44 / +28 / +8 at its uses;
+flags 38, const 0 41: no form tried. The other six not reached this round. No source change, no commit of code:
+sizes unchanged (table of round 29 stands), dcp status tl 8452 / 41, raw image 1953155 bytes differ, /OPT:ICF 60 of
+64 (icfsim unchanged, nothing refitted).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
