@@ -87,7 +87,11 @@ void d3_MirRender(D3OBJECT *obj) {
    matrix (tl:0x15fc) is its world matrix reflected, then moved and turned into camera space; a mesh it leaves
    outside the view is skipped. The subsets' draw records carry bit 31 (the mirror's lights); a subset drawn at once
    takes the texture's colour key alone. Returns 1. Open (draft): as d3_DrawObject, the image keeps s->mesh and
-   obj->material in other registers at tl:0x447938 (and stores the scale after the kind's compare). */
+   obj->material in other registers at tl:0x447938 (and stores the scale after the kind's compare). Round 17: the image
+   keeps s->mesh in eax from the radius add to the loop guard (tl:0x447971) across the store to r; ours reloads
+   because that store kills the CSE (r's address went to d3anim_GetMesh). A separate non-escaping radius local gives
+   the image's instructions (437 -> 100) with one slot more (frame 0x50, the image's 0x4c holds r and the radius in
+   one slot, which an escaped r never shares); not kept. */
 
 char d3_MirDrawObject(D3OBJECT *obj, D3MATRIX *reflect) {
   D3SURF *s = obj->info;

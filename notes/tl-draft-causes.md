@@ -140,6 +140,27 @@ ours 0x54; radius before fl worse); not changed. d3sm_Build (24): the corner[3] 
 image; a VN-zero index on corner[2], `(&corner[2])->x`, ax first, and `corner[3].x = ax; corner[3].x +=
 corner[2].x` are all one code (a D3VECTOR a: 104). dcp status tl: 8429 / 64.
 
+Round 17 (2026-12-13, the game / UI drafts with few masked hunks; differing column updated for these): three byte.
+d2_DrawPointer: the pointer look read as a dword and masked (`*(int *)&d2_PointerLook & 0xffff`, tl:0x46655d; every
+spelling on the short loads the word). ai_EspionageAmountCB: the click id through a local and the close button's
+test repeating it (`click != -1 &&`, threaded away), its reference puts win in ebp and price in edi (tl:0x5a1caf
+loads d2_ClickId into eax); the exe stays byte with the same text. ai_TutorialInitChapter3: 41 unused declarations
+in front of it under DCP_TARGET_tl (the declaration-count tie-break of notes/tl-layout-deferred.md; 23 behind it keep
+the rest of tutchap at its count), ours and code-neutral. Not changed: d3_MirDrawObject (437) and d3_DrawObject: the
+image keeps s->mesh in eax from `r += s->mesh->radiusAdd` to the loop guard, across the store to r; in ours that
+store kills the CSE (r's address went to d3anim_GetMesh: `r += 1.0f` alone kills it, no store keeps it), so the
+reload at tl:0x447971 stays. A separate non-escaping `radius = r + ..` gives the image's instructions (437 -> 100,
+DrawObject 435 -> 60) but one slot more (frame 0x50 / 0x14 against 0x4c / 0x10): an escaped local conflicts with
+every other local in the packer, block-scoped or not, and the image has r and the radius in one slot; nor
+`#pragma optimize("a")`, a block-local copy, the scale statements moved, the arm's spellings. init_SetDetailLevel
+(154): the TL's set-2 arm survives as the size test's copy (the last test jumps back, tl:0x50188b); without set,
+separate ifs, a switch, nested forms all compile to ours (the later copy kept). ai_CreditListWindow (151) and
+ai_ShowBldCarts (616): allocation only, the masked hunks are scheduling of the same instructions; CreditListWindow's
+click-local and branch spellings do nothing; ShowBldCarts needs the const 0 (ai_BldCartCount = 0) in ebx coalesced
+with i after the clamp: i = 0 written early gives the zero register but threads the clamp's guard (533), the init
+loop indexed does nothing. cm_RunCouncilSession, ai_UpdateProdColumns, ai_AlchemistCandidates: not reached. dcp
+status tl: 8432 / 61.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -170,12 +191,12 @@ corner[2].x` are all one code (a D3VECTOR a: 104). dcp status tl: 8429 / 64.
 | d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 53 | 22 | 52 | 37 | 1 / 2 / 24 |
 | d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 437 | 21 | 4 | 3 | 0 / 0 / 2 |
 | d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 435 | | | 3 |
-| d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 423 | 14 | 2 | 2 | 0 / 0 / 0 |
+| d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 0 (byte, round 17) | 14 | 2 | 2 | 0 / 0 / 0 |
 | d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 396 | 19 | 32 | 18 | 7 / 1 / 10 |
 | d8_EnumAdapters | d8_vesa | TL-only | | 1359 | 1360 | +0 | 388 | | | 32 |
 | d3_ResetDevice | d3_engine | TL-only | | 371 | 384 | +0 | 357 | | | 13 |
 | d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1376 | -16 | 312 | 45 | 28 | 15 | 0 / 0 / 16 |
-| ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 309 | 5 | 18 | 3 | 15 / 0 / 11 |
+| ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 0 (byte, round 17) | 5 | 18 | 3 | 15 / 0 / 11 |
 | d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 308 | 32 | 57 | 14 | 15 / 11 / 30 |
 | sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
@@ -186,7 +207,7 @@ corner[2].x` are all one code (a D3VECTOR a: 104). dcp status tl: 8429 / 64.
 | ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
 | d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
 | d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
-| ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 | 14 | 10 | 5 | 2 / 0 / 5 |
+| ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 0 (byte, round 17) | 14 | 10 | 5 | 2 / 0 / 5 |
 | d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 31 | 112 | 24 | 1 | 1 / 1 / 21 |
 | d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 28 | 3 | 4 | 5 | 4 / 0 / 0 |
 | d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
