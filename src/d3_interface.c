@@ -1289,9 +1289,14 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
    material it keeps the points nearest to the screen's corners as the exe's (the display mode's size, compared
    unsigned), their uv from the stock object's uvs and their camera space position. The image indexes the points by
    the poly's index doubled (add edi, edi at tl:0x43d0c3; the camera point at 2k + 1, tl:0x43d119), hence k.
-   Draft: the image's frame is 0x10 larger (ident at esp+0x48, the counters below it), ours spills y far up (32
-   bytes longer); the projection multiplies d3_ScaleXVal first and pops w last (tl:0x43cf92); the layout and that
-   order tried by declaration order and a shared 1 / z, unchanged; noted. */
+   Draft (312 bytes, raw 3 short of the image's 1379; round 9 from 1356 / +32): the image's frame 0x78 holds x and y
+   in slots of their own (tl:0x43d0d6 / 0x43d0eb); with `x = y = 0` at the top (dead, no code) they no longer
+   share the dead parameter slots of obj and c. The projection's parentheses give the image's products
+   (ScaleXVal * w first, w popped last, tl:0x43cfbd); the stock points' copy reads x through the indexed
+   point and y, z through its address (tl:0x43cfec mov ecx, [edx + ebx]; lea eax, [edx + ebx]): a matching
+   trick, the plain struct copy and the three indexed fields give other code. Open: the slots of t, x, y (the
+   image 0x24 / 0x1c / 0x20, ours 0x20 / 0x24 / 0x1c; declaration order is no lever), the first test's loads,
+   the base / index order of the uv reads. */
 char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   D3BGF *m;
   D3MATRIX ident;
@@ -1302,6 +1307,7 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   int i, j, k, t, x, y;
   float w;
 
+  x = y = 0;
   if (obj->material && obj->info && (m = obj->info->mesh) != 0) {
     for (t = 0; t < m->ntex; t++)
       if (m->textures[t] == c->tex)
@@ -1325,13 +1331,17 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
           v.z = verts[i].z;
           D3DXVec3TransformCoord(&pts[i * 2 + 1], &v, &obj->material->cameraMatrix);
           w = 1.0f / pts[i * 2 + 1].z;
-          pts[i * 2].x = d3_ScaleXVal * w * pts[i * 2 + 1].x + d3_XCenter;
-          pts[i * 2].y = d3e_ScaleY * pts[i * 2 + 1].y * w + d3_flCentreY;
+          pts[i * 2].x = (d3_ScaleXVal * w) * pts[i * 2 + 1].x + d3_XCenter;
+          pts[i * 2].y = (d3e_ScaleY * pts[i * 2 + 1].y) * w + d3_flCentreY;
         }
         mem_Free(verts);
       } else {
         for (i = 0; i < m->nverts; i++) {
-          v = m->points[i];
+          D3VECTOR *p = &m->points[i];
+
+          v.x = m->points[i].x;
+          v.y = p->y;
+          v.z = p->z;
           D3DXVec3Project(&pts[i * 2], &v, &d3d_Viewport, &d3d_Projection, &ident,
                           &obj->material->cameraMatrix);
           D3DXVec3TransformCoord(&pts[i * 2 + 1], &v, &obj->material->cameraMatrix);
