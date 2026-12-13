@@ -3512,12 +3512,15 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
               }
             }
             w->nlines = w->firstline + nlines;
-            if ((signed char)w->flags & 8)
+            /* the flags through the int k: the image loads them once as a dword (tl:0x460f98, movsx ecx, al
+               / test al, 0x20); ours (round 18, kept as the closer form: 8 -> 7 bytes) */
+            k = w->flags;
+            if ((signed char)k & 8)
               i = 1;
             else
               i = 0;
 /* tl:0x460fac: the scroll bar's two buttons are skipped too */
-            if ((signed char)w->flags & 0x20)
+            if ((signed char)k & 0x20)
               i += 2;
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];

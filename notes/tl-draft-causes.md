@@ -225,7 +225,7 @@ status tl: 8432 / 61.
 | ai_CalcMeisterDiebe | ai | a | 4100 | 4100 | 4112 | +0 | 10 | 0 | 11 | 3 | 11 / 0 / 4 |
 | ai_ChangeProfessionWindow | lcamt | b 23 | 1211 | 1200 | 1200 | +0 | 9 | 19 | 2 | 0 | 1 / 0 / 0 |
 | d3anim_CreateMorphAnim | d3_anim | b 26 | 2814 | 2824 | 2832 | +0 | 8 | 24 | 4 | 4 | 4 / 0 / 0 |
-| d2_DrawWindowText | d2 | b 268 | 6174 | 6073 | 6080 | +0 | 8 | 262 | 4 | 1 | 1 / 0 / 3 |
+| d2_DrawWindowText | d2 | b 268 | 6174 | 6073 | 6080 | +0 | 7 | 262 | 4 | 1 | 1 / 0 / 3 |
 | d3anim_CalculateAnimNormals | d3_anim | b 81 | 2023 | 2053 | 2064 | +0 | 6 | 29 | 6 | 0 | 6 / 0 / 6 |
 | d2_StepAnims | shp | b 35 | 389 | 360 | 368 | +0 | 0 (byte, round 18) | 35 | 1 | 0 | 0 / 0 / 1 |
 | ai_CharInfoPanel | lcamt | b 108 | 3385 | 3295 | 3296 | +0 | 4 | 68 | 2 | 0 | 1 / 1 / 0 |
