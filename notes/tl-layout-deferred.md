@@ -6,6 +6,60 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 28 (2026-12-13, after ebd9afda): the model validated, a partial /OPT:ICF fit with 10 minimal functions
+
+**Model.** icfsim had two errors, both found against our TL link's link.log: (1) a static relocation target was
+compared by (name, section number), so two objects' statics of one name were "the same" (the sse / sse2 copies
+that read their own object's `.data`); (2) folds are transitive (cd3dxcodec's deleting destructors fold once the
+destructors they call have) and icfsim did not iterate. A third rule came out of the log: a COMDAT with a
+relocation against a local symbol folds with nothing (d3dxmath's c_D3DXVec4Normalize / c_D3DXQuaternionNormalize
+call the static WithinEpsilon and stay apart; so do cd3dxcodec's Encode_D16_LOCKABLE / Encode_D3DX_L16). Fixed in
+tools/icf/icfsim.py (6f0db0f5). Now the model's survivor equals our link's in every one of the 64 fold groups (57
+library groups as tl_image.py walks our image, 7 game groups as link.log selects them); the exe's and the
+server's predictions are unchanged. Checked again on a modified array: with this round's 10 functions applied the
+real link keeps exactly the predicted survivors (60 right, the same 4 wrong).
+
+**Scoring.** The image constrains 64 groups: tl_image.py's 57 library groups (4 of them transitive) and the 7 game
+groups; the reference is tools/icf/tl_survivors.json (77 lines: twins the image cannot tell apart are listed with
+each member). Round 26's 48 of 66 and round 27's 38 of 66 counted icfsim's 6 false groups (no folds at all) as
+right and missed the 4 transitive ones. At ebd9afda the link has 34 of 64 right (library 31 of 57, game 3 of 7);
+that is the baseline.
+
+**Fit.** tools/icf/tlfit.c (`tlfit.py dump` writes its array: icfsim's groups without the round's `icf_*`
+functions) searches inserted COMDATs that /OPT:REF removes, at unit ends (154 places) or anywhere inside a unit
+(`mid`, 4742 places), keys (16 a, r), a <= 24 (r <= 16 a / 6, the range the minimal bodies reach). Runs (12 cores,
+several hours): simulated annealing with 3..20 inserts, coordinate descent, iterated local search from the best
+states, and an exhaustive single extra insert (every place x key, ends and mid) on the best state. Best: 60 of 64,
+reached by several runs with 10, 12 and 20 inserts (ends) and 59 with 8..16 (mid). No run passed 60; from a 60
+state no single extra insert anywhere (2.6 million tried) gives more than 60, and every one of its 10 functions is
+needed (dropping any one gives 31..41). The 4 groups left are always among the large ones: the `return 0` group
+(20 members, the image keeps ch_CreateLowPolyBody), the empty functions (11, d3t_InflateObjectTree), cd3dxcodec's
+30 destructors (D3DX_A16R16G16B16's) and their 30 deleting destructors (R8G8B8's); every one of them is right in
+some run's best state, never all with the rest. Why the search stops: a group's order is decided deep in the
+recursion (the (16, 0) run of 105 COMDATs is peeled off one pivot at a time below a 128-element subarray), and
+every insert changes the pivots on its whole path, so no insert fixes one group without moving others. A full fit
+needs either a solver that routes inserts down the recursion without changing the pivots above their target
+subarray (pivot-preserving places and keys exist: an element equal to a partition's pivot, or one on its own side
+of the crossing, is no stop there), or the original's composition.
+
+**Inventory.** Round 27's candidates were not used: their TL keys are unknown (their bodies do not compile in the
+TL without invented code, round 27), and at their exe keys they score at chance. The 10 functions are all
+minimal and ours.
+
+**Applied** (strict improvement in the real link): 10 functions `void icf_UNIT_N(int *p, int a)`, each at its
+unit's end (a shared unit's in `#ifdef DCP_TARGET_tl`), body n stores through p and r stores into f3gm's
+gm_GoodBld (keys measured with comdatkey.py: `tlfit.py keys`), state in tools/icf/tl_fit_state.txt
+(`tlfit.py apply build/icf/tl_fit.txt tools/icf/tl_fit_state.txt --write` writes them):
+d3_snd (208, 29) and (208, 28), unzip (336, 22), gfx (176, 17), am (304, 17), cmlobby (176, 13), f3gmt (352, 20),
+he_c (320, 17), townwin (112, 14), lcmap (32, 3). No item fell (dcp build: exe / server image=equal, tl 8452 byte,
+check ok). Real link: 60 of 64 groups right (library 55 of 57, game 5 of 7: agi_NextMat, ai_UseGoodNoEffect,
+rmsg's pair, bio_wr_f, gm_SumListAmounts; wrong: `return 0` keeps ai_SeanceExec, empty keeps d2_ScrolledNotify,
+cd3dxcodec's destructors / deleting destructors). Raw image: 1933682 -> 1458650 bytes differ (.text 1932178 ->
+1457420, .rdata 574 -> 534, .data 927 -> 693). With the 9 off-size drafts at their room (and d3_CornerCB +1,
+d2_RedrawView -1 relocation) the same functions keep 59 of 64 (scratch tl_room array, `FIT2`), so the fit has to
+be redone when they reach it: remove the `icf_*` functions or rerun `tlfit.py dump` (it leaves them out) and search
+again.
+
 ## Round 27 (2026-12-13, at 4a2349ff): the exe's functions missing from the TL's units, as removed COMDATs
 
 Hypothesis tested: the TL was built from the exe's code base, so functions of the exe's units that the TL image lacks

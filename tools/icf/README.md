@@ -19,6 +19,7 @@ function can move a survivor. notes/vc6-data.md ("Whole-exe: ICF survivors (s18)
 | `tl_survivors.json` | the original TL image's survivors (`tl_image.py --save`): the reference `icfsim.py --target tl --dir build/link/tl` compares with; a group whose members the image's bytes cannot tell apart lists each of them |
 | `tl_image.py` | the original TL image's survivors read from its bytes: a walk over our link's library contributions in link order against the original's .text (every member some consistent layout holds), the game's from addrs/tl.txt; prints each group's image / our survivor |
 | `tl_link.py` | the TL's link again with /VERBOSE into build/link/tl (link.cmd, link.log) for `icfsim.py --target tl --dir build/link/tl` |
+| `tlfit.c` / `tlfit.py` | the TL's fit with minimal removed functions (round 28): `tlfit.py dump` writes the array (icfsim's groups, the round's `icf_*` functions left out), `tlfit.c` searches inserted keys and places (`sa`, `ils`, `cd`, `add`), `tlfit.py keys` measures the minimal bodies' keys, `tlfit.py apply ARRAY STATE --write` writes a state into the units; `tl_fit_state.txt` is the applied state (60 of 64 groups) |
 | `comdatkey.py` | the ICF key (raw size, relocations) of each COMDAT of a C file compiled as the target's units are: sizes a candidate body for a key icfs found |
 
 A server session:
