@@ -21,6 +21,12 @@ are only classified here: they are the per-unit workers' starting list.
 | 164c5b36 | D3PARTSYS: points / polys after particles, the emitter bytes 8 further (include/d3.h) | 6555 / 829 |
 | 1d165cf1 | D3SKYLAYER: next before flags (include/d3_sky.h) | 6563 / 827 |
 
+Round 8 (2026-12-13, the off-size drafts): gm_LoadTables byte (the TL's extensions update through a pointer, found
+by diffing the exe's and the TL's originals); d2_DrawWindow and d3sm_ShadowCB to or toward the image's size;
+d3fl_PrepareWater's region walk fixed in meaning (reg < 0xff, unsigned test). dcp status tl: 8426 / 67. The open
+off-size drafts and their causes: notes/tl-layout-deferred.md (round 8 paragraph), notes/vc6-matching.md
+("Frame slots and register homes").
+
 ## Remaining drafts (827) by cause
 
 | cause | items | differing bytes | units |

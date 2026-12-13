@@ -95,7 +95,6 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterDiebe | 0x470360 | the TL's tex_ReloadAll without keep (include/d3_engine.h, one parameter) | 11 bytes from +0x366: `mov [esp + 0x30], edi` after `mov esi, ai_Grid+2` in the image (twice) |
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
-| gm_LoadTables | 0x4ec750 | the TL's D3INITCFG (include/d3_engine.h: no triple, no maxhicol; net k = -2) | from +0x1ce: esi / edi swapped for the two table pointers of its loops (the image: edi the index, esi the pointer) |
 | ai_CharInfoPanel | 0x5b2ff0 | never byte in the TL (polish pass: byte with 3..5, 12..15, 18, 19, 38 or 57 dummy externs right before it, mod 64) | +0xaf1: the three reloads at the join, `mov ebx, [esp + 0x10]` last in the image, first in ours |
 | d3anim_CreateMorphAnim | 0x42d1a0 | never byte in the TL (d3 polish pass: byte with 37..39, 42..58 or 60 dummy externs right before it, mod 64) | +0x399 / +0xa16: two parameter reloads one instruction later in the image (`mov edi, [ebp + 8]` after `mov ebx, [ebp + 0x1c]`) |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL (polish pass: byte with 41, 43, 51 or 59 dummy externs right before it; sv_t's known sensitive chapter, vc6-matching.md) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
@@ -104,10 +103,18 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 Sizes (round 5 of the polish, 2026-12-12; raw = the function's bytes, al = its 16-aligned COMDAT): two of these
 casualties change the image's layout as well, so their size is part of the final fit. cm_RunCouncilSession ours 7050
 (al 7056) against the image's 7057 (al 7072), raw -7: the voters loop's 1 is the constant in edi in the image (`mov
-edi, 1`, the exe's code from the same source) and a 0 in ours, plus the +0x145e reload order. gm_LoadTables ours 625
-(al 640) against 623 (al 624), raw +2: the esi / edi swap of its loops. The other rows are at the image's size
+edi, 1`, the exe's code from the same source) and a 0 in ours, plus the +0x145e reload order. gm_LoadTables is byte
+since round 8 (a pointer to the extensions field under DCP_TARGET_tl, f3gmt.c). The other rows are at the image's size
 (ai_CharInfoPanel, d3anim_CreateMorphAnim, ai_TutorialInitChapter3, ai_CalcMeisterDiebe, ai_CalcMeisterWache,
 ai_ChangeProfessionWindow: raw +0).
+
+Drafts off the image's 16-aligned size (round 8, 2026-12-13; ours - room, al): d3_CornerCB +32, d2_DrawTextLine
++32, d3fl_PrepareWater +16, d3iot_ExpandVerts +16, d3sm_ShadowCB +16 (was +48), sv_TabButtonRow +16,
+ai_AlchemistResearchWindow +16, ai_ShowBldCarts +16, d2_RedrawView -32, d3fl_BuildLayers -32,
+cm_RunCouncilSession -16, d2_CreateWindow -16, d2_DrawSlider -16: net +48 (round 8's start: -32 with 15 rows).
+At the image's size now: d2_DrawWindow (was -32, 31 bytes of slots differ); byte: gm_LoadTables (was +16). The
+causes are allocation and frame (notes/vc6-matching.md, "Frame slots and register homes"), cm_RunCouncilSession's
+the declaration count (row above; at room with 5, 6, 9..15 or 20..39 dummy externs in front).
 
 ai_CalcAngriff is byte again (matched at 34664923; its row removed).
 Fit attempt (2026-12-12), counts re-measured with N dummy externs right in front of each item (`dcp try`, N mod 64):

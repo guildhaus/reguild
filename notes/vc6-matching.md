@@ -5825,6 +5825,23 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Local kept in memory
 
+- **A shared function whose TL draft is off: diff the two originals first (round 8)**. Normalize the exe's and
+  the TL's disassembly of the function (addresses masked) and diff them. Where the two images agree except one
+  spot, the TL's source differs exactly there: gm_LoadTables' only difference is the extensions update, `lea eax,
+  [edi + edx + 0x21]` loaded and stored through one register in the TL, addressed twice in the exe; a pointer
+  local under DCP_TARGET_tl (`ext = &t[i].extensions; *ext += cnt;`) is byte at 11 of 13 declaration counts,
+  the plain `+=` at 3 of 64. cm_RunCouncilSession's two images agree up to +0x2b5 where ours (the same source)
+  already differs: there the cause is the declaration count, not the source.
+- **A field read again instead of a local shifts every later operand order (round 8, d2_DrawWindow)**. The image
+  loaded y first in each `w->h + w->y` of the side loop; ours h first. `w2 = &d2_WinsTbl[d2_Objs_ptr[
+  w->btndown].winIndex]` (the source's own expression, without the ob local) flipped all of them at once: the
+  local's symbol and its temps moved the later temp ids, and the commutative sort keys are hashes of those ids.
+  The same function's `sh * i` keeps sh first only with the early declared i (a counter re-used from the first
+  loop), and the k == n - 1 arm stops cross-jumping with it.
+- **A block-local array takes a dead array's slot (round 8, d3sm_ShadowCB)**: `D3VECTOR4 nrm;` declared in the
+  triangle loop body instead of the function's head shares inv's (dead after the transform loop) slot: the frame
+  became the image's 0x58. And the image's per-pass `s->mesh->indices[i * 3 + ..]` reads (no index pointer local)
+  keep the image's i * 3 / i * 6 induction variables.
 - **Register or frame slot: what decides (round 7, read with c2trace on the TL drafts)**. A named scalar local
   lives in memory for exactly one of these reasons; find which before trying spellings:
   1. it is no candidate at all: its address is taken anywhere in the function (`&x` to a call, even in one arm),
@@ -10405,6 +10422,17 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   tl:0x461b6a); the swap sweep's room hits drew the right first (invalid). The y-sum orders of all four side
   calls (16 combinations) change nothing; `d2_WinsTbl[win].flags & 0x4000` for `w->flags` reaches room (1888)
   but takes ebp for the table offset in the prologue (masked 80 -> 72, not the image's ebx = 0x4000 / ebp = 0x40).
+  Round 8: at room (1888, 31 bytes differ, slots only) with `w2 = &d2_WinsTbl[d2_Objs_ptr[w->btndown].winIndex]`
+  (the field read again, no ob local: every later `w->h + w->y` loads y first as the image) and the counters
+  re-used (the objects' i for the side loop, k for the top pieces): `sh * i` keeps sh first and the k == n - 1
+  arm is no longer cross-jumped. Left: the frame slots (the image's two frame loops count in [esp+0x10]).
+- **cm_RunCouncilSession (TL, -16)**: a declaration-count casualty (notes/tl-layout-deferred.md). Round 8: with
+  5, 6, 9..15 or 20..39 dummy externs in front of it the function is at room and only the +0x145e reload pair
+  differs; unused locals inside it (1..11) do nothing (the count that matters is before the definition).
+- **d3fl_PrepareWater (TL, +16)**: round 8 fixed the meaning of the tile-region walk (reg < 0xff: the row offset
+  ends at 0x156a8 = 0xff * 0x158; the region test unsigned, jae). Left: the diagonals loop's commutative operand
+  orders (`(j + 1) & mask`: the image's mask second; six spellings, all one code: temp-id keys) and the tile
+  pointer t in ebx with another slot in ours (tl:0x4373b5 reloads it from [ebp-0x38] in both arms).
 - **ai_ShowBldCarts (TL, +4)**: the image zeroes ai_stBldCartList through ebx = 0 (pushed early, counter in
   ebx); `i = 0` before the init loop gives a zero register (differing 616 -> 533) but in edi; 120 declaration
   orders no lever.
