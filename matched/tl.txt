@@ -4006,6 +4006,7 @@
 0x00579e00 ai_InitProductionTables
 0x00579f90 ai_ProductionWindow
 0x0057a8a0 ai_UpdateResourceColumns
+0x0057adf0 ai_UpdateProdColumns
 0x0057b8e0 ai_UpdateProdGoodsList
 0x0057beb0 ai_LayoutProdGoodsList
 0x0057c2d0 ai_UpdateMarketGoodsList

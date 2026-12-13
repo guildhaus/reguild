@@ -722,10 +722,11 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
    fill fraction and its amount); then the amount text: without a picked input the texts 0xb8 / 0xba / 0xbb by
    mode, with one it highlights it and prints the batch (0xc1 / 0xc2 in the language's word order), the amount of
    the input a run takes (0xc3 / 0xc4) and what is missing (0xc5 / 0xc6). Removes the columns from ncols up to 16 */
-/* Open (tl): registers / scheduling only (ours one byte longer at +0x77e: lea edx, [esi + eax] vs the TL's add eax,
-   esi, and the d2_Objs_ptr loads after it). */
+/* The first loop marks the picked input through a column pointer t (round 20, climb.py): byte in the TL (before,
+   ours was one byte longer at tl:0x57b56e, lea edx, [esi + eax] for the TL's add eax, esi) and still in the exe. */
 void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
                           int mode) {
+  LCPRODCOL *t;
   AIBLD *bld;
   AIJOB *job;
   int c;
@@ -751,11 +752,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
   d2_SetForm(win, part);
   gm_BuildingGoodsList(bld, &list, 1);
   for (c = 0; c < ncols; c++) {
-    ai_ProdColumns_arr[c].selected = -1;
+    t = &ai_ProdColumns_arr[c];
+    t->selected = -1;
     if (ai_ProductionSelectedInput_val != 0)
       for (k = 0; k < 4; k++)
-        if (ai_ProdColumns_arr[c].in[k] == ai_ProductionSelectedInput_val)
-          ai_ProdColumns_arr[c].selected = k;
+        if (t->in[k] == ai_ProductionSelectedInput_val)
+          t->selected = k;
   }
   for (c = 0; c < ncols; c++) {
     missing = 0;
