@@ -4663,16 +4663,20 @@ void d2_RaiseViewWindows(int v) {
 /* 0x4741f0, loads the form file x (forms\x.form) as a view: one window per record, the items (pictures, texts,
    inputs, sliders) become objects; the view is moved to (x, y) unless one of them is 0 and kept inside the screen;
    returns the number of the view, or -1 */
-/* tl:0x463d60. Draft: register allocation from the version-0 parent on (tl:0x463f8e: the original keeps the parent
-   in esi, ours in ecx, and the rest of the loop follows); reading the parent once for both tests tried (the frame
-   shrinks by 8) */
+/* tl:0x463d60, the TL's: a picture item is opened with whatever d2_FindPic returns (tl:0x46426a..0x46428f: no -1
+   test between the call and d2_WinOpenPic, the exe's has one); the version-0 font: the image tests fnt and lays the
+   movsx arm first (tl:0x46453c je / movsx eax, ax / jmp), so fnt != 0 is the if; the move at the end runs when x
+   OR y is set (tl:0x464618 jne past the y test into the d2_MoveObj call). Draft (round 13: raw 1 byte short of
+   the image's 2307): the version-0 parent's index sum (tl:0x463faa lea edx, [esi + ecx]: idx first, kept in esi;
+   ours add ecx, esi) and the version-2 margins' load order (tl:0x4641b1 m[2] before m[1]); the four margin
+   statements in all 24 orders and idx's place in the declaration compile the same */
 int d2_OpenForm(int x, int y, char *name) {
   char buf[0x100] = "";
   char msg[0x100];
   char hdr[5];
   unsigned char fl;
   void *f;
-  int n, ver, view, i, k, win, pw, o, pic, idx;
+  int n, ver, view, i, k, win, pw, o, idx;
   D2WIN *ww, *pww;
   D2FORMH *r;
 
@@ -4772,8 +4776,8 @@ int d2_OpenForm(int x, int y, char *name) {
     win = d2_Views_jzo5[view].wins[i];
     d2_Views_jzo5[view].nwins++;
     for (k = 0; k < r->n; k++) {
-      if (r->type[k] < 0x40 && (pic = d2_FindPic(r->name[k])) != -1) {
-        o = d2_WinOpenPic(r->ix[k], r->iy[k], pic, win);
+      if (r->type[k] < 0x40) {
+        o = d2_WinOpenPic(r->ix[k], r->iy[k], d2_FindPic(r->name[k]), win);
         if (r->kind[k] == 0x12) {
           d2_Objs_ptr[o].checkable = 1;
           d2_Objs_ptr[o].interactive = 0;
@@ -4824,10 +4828,10 @@ int d2_OpenForm(int x, int y, char *name) {
       ww->mt = r0->m[2];
       ww->mb = r0->m[3];
       fnt = (short)r0->font;
-      if (fnt == 0)
-        ww->font = d2_FindPic("_FONT");
-      else
+      if (fnt != 0)
         ww->font = fnt;
+      else
+        ww->font = d2_FindPic("_FONT");
       if (r0->bgpic > 0)
         ww->bgpic = r0->bgpic;
     }
@@ -4840,7 +4844,7 @@ int d2_OpenForm(int x, int y, char *name) {
   d2_FullFormPath = 0;
   strcpy(d2_Views_jzo5[view].pad22c, name);
   ww = &d2_WinsTbl[d2_Views_jzo5[view].wins[0]];
-  if (x != 0 && y != 0)
+  if (x != 0 || y != 0)
     d2_MoveObj(x, y, ww->parent);
   if (ww->x + ww->w > d2_ScreenWidth)
     d2_MoveObj(d2_ScreenWidth - ww->w, ww->y, ww->parent);
