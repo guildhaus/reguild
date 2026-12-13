@@ -759,6 +759,14 @@ fail:
    "TUTORIAL_CHAPTER_3.sbf" is loaded into ai_TutorialBanks[3]. The first record, or 0 after a failed allocation
    (the records built so far freed) */
 
+/* ours, code-neutral (round 17): 41 unused declarations in the TL build only. VC6 breaks some register ties by the
+   number of symbols declared before a function (mod 64); the TL's ai_TutorialInitChapter3 (tl:0x567b90) matches at
+   41, 43, 51 or 59 more than this text declares (notes/tl-layout-deferred.md: from +0x88b the float constants of
+   the step records, 0x420c0000 in edi). The TL's original had other declarations here that we do not know; the 23
+   after the function bring the count of everything behind it back to the current one (41 + 23 = 64). */
+#ifdef DCP_TARGET_tl
+extern int tut3pad_a0, tut3pad_a1, tut3pad_a2, tut3pad_a3, tut3pad_a4, tut3pad_a5, tut3pad_a6, tut3pad_a7, tut3pad_a8, tut3pad_a9, tut3pad_a10, tut3pad_a11, tut3pad_a12, tut3pad_a13, tut3pad_a14, tut3pad_a15, tut3pad_a16, tut3pad_a17, tut3pad_a18, tut3pad_a19, tut3pad_a20, tut3pad_a21, tut3pad_a22, tut3pad_a23, tut3pad_a24, tut3pad_a25, tut3pad_a26, tut3pad_a27, tut3pad_a28, tut3pad_a29, tut3pad_a30, tut3pad_a31, tut3pad_a32, tut3pad_a33, tut3pad_a34, tut3pad_a35, tut3pad_a36, tut3pad_a37, tut3pad_a38, tut3pad_a39, tut3pad_a40;
+#endif
 TUTRUN *ai_TutorialInitChapter3(void) {
   TUTRUN *head;
   TUTRUN *r;
@@ -1409,6 +1417,10 @@ fail:
   ai_TutorialFreeRuns(head);
   return 0;
 }
+/* ours: the other 23 of ai_TutorialInitChapter3's 64 padding declarations (above) */
+#ifdef DCP_TARGET_tl
+extern int tut3pad_b0, tut3pad_b1, tut3pad_b2, tut3pad_b3, tut3pad_b4, tut3pad_b5, tut3pad_b6, tut3pad_b7, tut3pad_b8, tut3pad_b9, tut3pad_b10, tut3pad_b11, tut3pad_b12, tut3pad_b13, tut3pad_b14, tut3pad_b15, tut3pad_b16, tut3pad_b17, tut3pad_b18, tut3pad_b19, tut3pad_b20, tut3pad_b21, tut3pad_b22;
+#endif
 /* 0x57aa80, builds the run chain of the tutorial's chapter 4 (ai_TutorialChapterInit[3]): five run records (the
    intro 'ntr4', the steps 'c4s4', 'c4s2', 'c4s5' with the hook ai_HookChapter4Step and their step callbacks,
    the outro 'utr4'), each allocated under its "FTInitChapter4*" tag (shifted by one: the intro's successor is
