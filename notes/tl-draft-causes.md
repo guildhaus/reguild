@@ -27,6 +27,100 @@ d3fl_PrepareWater's region walk fixed in meaning (reg < 0xff, unsigned test). dc
 off-size drafts and their causes: notes/tl-layout-deferred.md (round 8 paragraph), notes/vc6-matching.md
 ("Frame slots and register homes").
 
+Round 9 (2026-12-13, the exe-vs-TL original diff): tools/tl/exetldiff.py disassembles each TL draft in both
+originals (GildeGold.exe at addrs/exe.txt's address, GildeGold_TL.exe at addrs/tl.txt's, each to its next entry),
+names every address through the target's own table (a literal no entry starts at by its bytes, a branch inside the
+function as `L`) and compares the two instruction lists; with --ours it compares our TL build with the TL original
+the same way and tags each hunk `drift` (the exe's original agrees with the TL's there), `port` (ours is the exe's
+code there and the TL's differs: a TL change not reconstructed), `tl` or `/reg` (registers or frame slots only);
+--table prints the counts once more with registers, frame slots and callee-saved pushes / pops masked ("alloc
+masked": what allocation cannot explain). `python tools/tl/exetldiff.py --table` (capstone; dcp on PATH).
+
+Classes of the 67 drafts (after round 9): (a) the two originals equal modulo addresses: 2 (ai_CalcMeisterWache,
+ai_CalcMeisterDiebe, the declaration-set casualties of notes/tl-layout-deferred.md: our TL differs by its C1
+ordinals, not its source); (a1) equal modulo registers / frame slots, (a2) modulo those and displacements: 0;
+(b) the originals differ: 52 (every one by the TL's own layouts at least: D2OBJ / D2WIN records, the TL's
+D3FLMAP, D3DX calls); TL-only (no exe counterpart, out of scope): 13 (d3fl_BuildLayers, d3anim_WriteVerts,
+d2_LoadBank, d3iot_ExpandVerts, d2_QueueShape, d8_CreateDevice, d3_DrawObject, d8_EnumAdapters, d3_ResetDevice,
+d2_DrawShp, d3anim_GetMesh, d3fl_Prepare, d2_PlanTiles). No class (b) draft has an unported TL change left that
+the masked compare shows as code: ours against the TL with allocation masked is 0..3 hunks for 23 of the 52 (frame
+sizes, one load's place, push order), and every `port` hunk read was a register choice (ours keeps the exe's
+register where the TL's allocation moved). The exe-vs-TL diff is the lever for drafts whose TL source is still
+the exe's in a spot; for these 52 the TL source is already ported and what is left is allocation, frame slots and
+operand order, which the masked compare locates (a `sub esp` hunk = a frame slot; a product order = parentheses).
+Made with it: d3_CornerCB 1356 -> 312 differing and +32 -> -16 (the image's frame 0x78: x and y out of the dead
+parameter slots), d3_GetBoxVerts 36 -> 15 (the corners' sums parenthesised). dcp status tl: 8426 / 67.
+
+| function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
+| d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5392 | -32 | 5260 | | | 243 |
+| d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3678 | | | 72 |
+| d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
+| d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 2598 | 27 | 20 | 7 | 7 / 3 / 10 |
+| d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
+| d3s_Project | d3s | b 103 | 2059 | 2324 | 2336 | +0 | 2162 | 95 | 127 | 48 | 1 / 7 / 64 |
+| d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2020 | | | 60 |
+| d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 1772 | 49 | 122 | 74 | 3 / 1 / 55 |
+| ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
+| d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2064 | +16 | 1685 | 39 | 118 | 84 | 11 / 2 / 40 |
+| d2_OpenForm | d2 | b 90 | 2358 | 2307 | 2320 | +0 | 1648 | 84 | 50 | 21 | 3 / 10 / 23 |
+| d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
+| d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 1428 | 63 | 46 | 38 | 5 / 0 / 10 |
+| ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1213 | 63 | 49 | 31 | 31 / 2 / 23 |
+| d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1248 | +16 | 977 | | | 28 |
+| ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
+| d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
+| d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 780 | 14 | 46 | 37 | 20 / 1 / 13 |
+| d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 756 | 13 | 57 | 16 | 38 / 0 / 34 |
+| d2_QueueShape | shp | TL-only | | 944 | 944 | +0 | 723 | | | 14 |
+| d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1408 | -32 | 687 | 84 | 40 | 20 | 0 / 1 / 18 |
+| sv_OpenBook | sv | b 29 | 452 | 741 | 752 | +0 | 681 | 18 | 43 | 26 | 12 / 8 / 14 |
+| ai_ShowBldCarts | lcdom | b 41 | 657 | 640 | 656 | +16 | 616 | 26 | 30 | 3 | 3 / 11 / 23 |
+| d8_CreateDevice | d8_vesa | TL-only | | 1031 | 1040 | +0 | 517 | | | 30 |
+| d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 517 | 22 | 52 | 37 | 1 / 2 / 24 |
+| d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 437 | 21 | 4 | 3 | 0 / 0 / 2 |
+| d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 435 | | | 3 |
+| d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 423 | 14 | 2 | 2 | 0 / 0 / 0 |
+| d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 396 | 19 | 32 | 18 | 7 / 1 / 10 |
+| d8_EnumAdapters | d8_vesa | TL-only | | 1359 | 1360 | +0 | 388 | | | 32 |
+| d3_ResetDevice | d3_engine | TL-only | | 371 | 384 | +0 | 357 | | | 13 |
+| d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1376 | -16 | 312 | 45 | 28 | 15 | 0 / 0 / 16 |
+| ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 309 | 5 | 18 | 3 | 15 / 0 / 11 |
+| d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 308 | 32 | 57 | 14 | 15 / 11 / 30 |
+| sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |
+| sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
+| d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 283 | | | 2 |
+| d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 208 | 37 | 33 | 9 | 3 / 0 / 21 |
+| d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 166 | 13 | 69 | 12 | 3 / 2 / 52 |
+| init_SetDetailLevel | f3init | b 20 | 275 | 230 | 240 | +0 | 154 | 12 | 2 | 2 | 1 / 1 / 0 |
+| ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
+| d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
+| d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
+| ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 | 14 | 10 | 5 | 2 / 0 / 5 |
+| d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 31 | 112 | 24 | 1 | 1 / 1 / 21 |
+| d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 28 | 3 | 4 | 5 | 4 / 0 / 0 |
+| d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
+| d3sm_Build | d3_sm | b 56 | 2184 | 1136 | 1136 | +0 | 24 | 49 | 3 | 0 | 0 / 0 / 3 |
+| d2_MakeSurface | surface | b 24 | 754 | 565 | 576 | +0 | 23 | 32 | 12 | 0 | 0 / 1 / 3 |
+| d3fl_Prepare | d3_fl | TL-only | | 931 | 944 | +0 | 21 | | | 2 |
+| par_Draw | d3_par | b 24 | 2239 | 1139 | 1152 | +0 | 15 | 36 | 15 | 0 | 0 / 0 / 15 |
+| d3_GetBoxVerts | d3_vtx | b 37 | 711 | 892 | 896 | +0 | 15 | 23 | 6 | 6 | 0 / 1 / 0 |
+| d2_ReadBmpPixels | surface | b 27 | 325 | 521 | 528 | +0 | 15 | 18 | 3 | 3 | 0 / 0 / 0 |
+| d2_PlanTiles | shp | TL-only | | 410 | 416 | +0 | 14 | | | 3 |
+| ai_DrawStatisticsCharts | lcamt | b 79 | 1422 | 1353 | 1360 | +0 | 13 | 63 | 12 | 2 | 1 / 4 / 10 |
+| ai_CalcMeisterWache | ai | a | 2340 | 2340 | 2352 | +0 | 10 | 0 | 8 | 0 | 8 / 0 / 4 |
+| ai_CalcMeisterDiebe | ai | a | 4100 | 4100 | 4112 | +0 | 10 | 0 | 11 | 3 | 11 / 0 / 4 |
+| ai_ChangeProfessionWindow | lcamt | b 23 | 1211 | 1200 | 1200 | +0 | 9 | 19 | 2 | 0 | 1 / 0 / 0 |
+| d3anim_CreateMorphAnim | d3_anim | b 26 | 2814 | 2824 | 2832 | +0 | 8 | 24 | 4 | 4 | 4 / 0 / 0 |
+| d2_DrawWindowText | d2 | b 268 | 6174 | 6073 | 6080 | +0 | 8 | 262 | 4 | 1 | 1 / 0 / 3 |
+| d3anim_CalculateAnimNormals | d3_anim | b 81 | 2023 | 2053 | 2064 | +0 | 6 | 29 | 6 | 0 | 6 / 0 / 6 |
+| d2_StepAnims | shp | b 35 | 389 | 360 | 368 | +0 | 4 | 35 | 1 | 0 | 0 / 0 / 1 |
+| ai_CharInfoPanel | lcamt | b 108 | 3385 | 3295 | 3296 | +0 | 4 | 68 | 2 | 0 | 1 / 1 / 0 |
+| tex_Load | ts_texture | b 53 | 1246 | 1276 | 1280 | +0 | 2 | 85 | 3 | 1 | 0 / 2 / 2 |
+| ai_AlchemistWindow | alchwin | b 143 | 3264 | 3288 | 3296 | +0 | 2 | 119 | 2 | 0 | 0 / 0 / 2 |
+| ai_BuildTownMap | lcmap | b 97 | 3049 | 2962 | 2976 | +0 | 1 | 78 | 1 | 0 | 0 / 1 / 1 |
+
 ## Remaining drafts (827) by cause
 
 | cause | items | differing bytes | units |

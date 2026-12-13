@@ -218,7 +218,7 @@ def main():
         names = sorted(d, key=lambda n: -d[n][1])
     cls = {"a": [], "a1": [], "a2": [], "b": [], "tl-only": []}
     if table:
-        print("| function | unit | exe vs TL original | exe | TL | ours | grow | differing | exe vs TL (alloc masked) "
+        print("| function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) "
               "| ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |")
         print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for n in names:
@@ -234,7 +234,8 @@ def main():
                 os_, oe = ours.extent(n)
                 oins, _ = ours.code(os_, oe)
                 sh = len(hunks(sem([ours.norm(i, os_, oe) for i in oins]), sem([tl.norm(i, ts, te) for i in tins])))
-                print("| %s | %s | TL-only | | %d | %d | %+d | %d | | | %d |" % (n, unit, tsize, dsz, grow, ddiff, sh))
+                print("| %s | %s | TL-only | | %d | %d | %+d | %d | | | %d |" % (n, unit, tsize, dsz, dsz - (te - ts), ddiff,
+                                                                             sh))
                 continue
             print("%-34s %-12s tl-only     tl %5d (room %5d) ours %5d grow %+d differing %d" % (
                 n, unit, tsize, te - ts, dsz, grow, ddiff))
@@ -258,7 +259,7 @@ def main():
             r = threeway(n, [ours.norm(i, *ours.extent(n)) for i in ours.code(*ours.extent(n))[0]], None, 0, a, b,
                          tins, ts, 0, quiet=True)
             print("| %s | %s | %s | %d | %d | %d | %+d | %d | %d | %d | %d | %d / %d / %d |" % (
-                n, unit, c if c == "a" else "%s %d" % (c, len(hs)), esize, tsize, dsz, grow, ddiff,
+                n, unit, c if c == "a" else "%s %d" % (c, len(hs)), esize, tsize, dsz, dsz - (te - ts), ddiff,
                 len(hunks(sem(a), sem(b))), r["hunks"], r["sem_ours"], r["drift"], r["port"], r["reg"]))
             continue
         print("%-34s %-12s (%-2s)%-5s exe %5d tl %5d (room %5d) ours %5d grow %+d differing %d%s" % (

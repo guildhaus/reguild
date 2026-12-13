@@ -108,6 +108,13 @@ since round 8 (a pointer to the extensions field under DCP_TARGET_tl, f3gmt.c). 
 (ai_CharInfoPanel, d3anim_CreateMorphAnim, ai_TutorialInitChapter3, ai_CalcMeisterDiebe, ai_CalcMeisterWache,
 ai_ChangeProfessionWindow: raw +0).
 
+Drafts off the image's 16-aligned size (round 9, 2026-12-13; ours - room, al; `exetldiff.py --table` lists them):
+d2_DrawTextLine +32, d3fl_PrepareWater +16, d3iot_ExpandVerts +16, d3sm_ShadowCB +16, sv_TabButtonRow +16,
+ai_AlchemistResearchWindow +16 (frame 0x260 against the image's and the exe's 0x25c, the code otherwise equal with
+registers masked), ai_ShowBldCarts +16, d2_RedrawView -32, d3fl_BuildLayers -32, d3_CornerCB -16 (was +32; raw 3
+bytes short of the image's 1379), cm_RunCouncilSession -16, d2_CreateWindow -16, d2_DrawSlider -16: net 0 (round
+8's end +48). Round 8's list follows.
+
 Drafts off the image's 16-aligned size (round 8, 2026-12-13; ours - room, al): d3_CornerCB +32, d2_DrawTextLine
 +32, d3fl_PrepareWater +16, d3iot_ExpandVerts +16, d3sm_ShadowCB +16 (was +48), sv_TabButtonRow +16,
 ai_AlchemistResearchWindow +16, ai_ShowBldCarts +16, d2_RedrawView -32, d3fl_BuildLayers -32,

@@ -5750,6 +5750,13 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
   f(&t); }`, `int neg = -1`, a variable whose address a callee gets, address-passed locals (`unsigned char r, g,
   b`; `f(w, &x, &win)`), a one-block char. Block-scope locals are memory-resident: `sent` in its `if` spilled
   to [esp+0x18] and freed ebx; a block-scope initializer is placed after the branch.
+- **Two locals in the dead parameter slots where the original's frame holds them (frame 8..12 bytes smaller, the
+  image's ftol results stored at own slots)**: a dead `x = y = 0;` at the very top, before the first test of the
+  parameters (VC6 drops the stores, but x and y are then live from the entry and interfere with obj and c, so
+  they take frame slots of their own). TL d3_CornerCB 0x6c -> 0x78, the whole function realigned (1356 -> 819
+  differing at once); `i = 0`, `y = 0` alone, the inits after the first test, separate loop counters and block
+  locals changed nothing. The slot ORDER among them (t, x, y) did not follow the declaration order (720
+  permutations, one code).
 - **One slot smaller, the local in a dead slot where the original gives it its own** (zeroed early, `xor
   edi,edi; mov [esp+8],edi`): init it before the parameter's last use (ord_LoadStatistics `n = 0; w = 0;` at the
   top, 0x18 -> 0x1c; `i = 0;` for 0x5d44c0 / 0x5d33b0, 0x24 vs 0x28, with `if (i < n) { out = ...; do { ...;
@@ -7085,6 +7092,14 @@ the stack at every instruction.
   bottom preludes keep the plain product: there the original loads the member). The changed ids can flip a far
   float product of the same function (`k * v->y * d3_ScaleY` -> `ScaleY * k` first): parenthesise that one.
 
+- **`fld [g]; fmul st,st(1); fmul [p.x]` and `fld [h]; fmul [p.y]; fmul st,st(1)` with the shared factor w
+  kept on the stack and popped by a final `fstp st(0)`, ours `fld st(0); fmul [p.x]; fmul [g]` (w consumed by
+  its last product)**: parenthesise each product as the image groups it: `(g * w) * p.x`, `(h * p.y) * w` (TL
+  d3_CornerCB's projection, tl:0x43cf92). A transform `s.x * m._1k + s.y * m._2k + s.z * m._3k + m._4k` whose
+  products come in another order: parentheses around single operands per row (`(s.y) * m._21`) steer the ranks
+  row by row; search the 8 patterns per row jointly (TL d3_GetBoxVerts 36 -> 15: rows 0 and 2 match, row 1 stays
+  z, x, y against the image's x, z, y under all 2304 term orders and parentheses of rows 1 and 2).
+
 - **The counters of a loop that leaves no counter in the code decide where `x + 1` is first value-numbered**
   (d3fl_PrepareWater 300 -> 88 -> byte): a clear loop `for (j..) for (i..) map->tiles[j][i].water = 0;` is
   strength-reduced to two `dec` counters, so its names are free; written `for (y..) for (x..)` it creates the
@@ -7900,6 +7915,13 @@ the stack at every instruction.
 - **Functions defined earlier in the same file** change register allocation of later callers.
 
 ### Indexing and address precomputation
+
+- **A 12-byte copy from an indexed array read as `mov ecx, [edx + ebx]; lea eax, [edx + ebx]; mov [v.x], ecx;
+  mov edx, [eax + 4]; .. [eax + 8]` (the first field through the folded address, the rest through a
+  register), ours `add edx, ebx; mov eax, [edx]` (the struct copy `v = m->points[i]`) or a bigger frame (three
+  indexed fields)**: the first field indexed, the others through a pointer to the element: `D3VECTOR *p =
+  &m->points[i]; v.x = m->points[i].x; v.y = p->y; v.z = p->z;` (TL d3_CornerCB 772 -> 312; `v = *p`,
+  `memcpy`, `p = m->points + i` with p->x and `v.x = (p = ..)->x` give ours). A matching trick: mark it so.
 
 - **`lea eax,[base+idx*4]; lea edi,[eax+0x23]` where ours has `lea r,[base+idx*4+disp]`**: a named record pointer,
   `bt = &ai_BTypesT[b->type]; ... bt->slot[j]`. No lever: `w = bt->slot; w++`, `ai_BTypesT[b->type].slot[j]`
