@@ -1289,14 +1289,17 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
    material it keeps the points nearest to the screen's corners as the exe's (the display mode's size, compared
    unsigned), their uv from the stock object's uvs and their camera space position. The image indexes the points by
    the poly's index doubled (add edi, edi at tl:0x43d0c3; the camera point at 2k + 1, tl:0x43d119), hence k.
-   Draft (312 bytes, raw 3 short of the image's 1379; round 9 from 1356 / +32): the image's frame 0x78 holds x and y
-   in slots of their own (tl:0x43d0d6 / 0x43d0eb); with `x = y = 0` at the top (dead, no code) they no longer
-   share the dead parameter slots of obj and c. The projection's parentheses give the image's products
+   Draft (56 bytes, at the image's size 1379 and relocation set; round 9 from 1356 / +32): the image's frame 0x78
+   holds x and y in slots of their own (tl:0x43d0d6 / 0x43d0eb); with `x = y = 0` at the top (dead, no code) they
+   no longer share the dead parameter slots of obj and c. The projection's parentheses give the image's products
    (ScaleXVal * w first, w popped last, tl:0x43cfbd); the stock points' copy reads x through the indexed
    point and y, z through its address (tl:0x43cfec mov ecx, [edx + ebx]; lea eax, [edx + ebx]): a matching
-   trick, the plain struct copy and the three indexed fields give other code. Open: the slots of t, x, y (the
-   image 0x24 / 0x1c / 0x20, ours 0x20 / 0x24 / 0x1c; declaration order is no lever), the first test's loads,
-   the base / index order of the uv reads. */
+   trick, the plain struct copy and the three indexed fields give other code. The fourth corner's test goes
+   through p = &c->pt[3] as in the exe's d3_CornerCB (round 29): the image reads the display width twice there
+   (tl:0x43d20d / 0x43d223, one relocation more than c->pt[3] written out gives) and loads each operand before
+   the sub, as the exe's at 0x448dbb; that also gives the slots of t, x, y (0x24 / 0x1c / 0x20) and the image's
+   size. Open: the anim loop's load order (tl:0x43cf4d), the first test's loads, the base / index order of the
+   uv reads (ids). */
 char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   D3BGF *m;
   D3MATRIX ident;
@@ -1305,6 +1308,7 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   D3ANIMVERT *verts;
   int *repeat;
   int i, j, k, t, x, y;
+  D3CORNERPT *p;
   float w;
 
   x = y = 0;
@@ -1381,10 +1385,11 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
               c->v[2].y = pts[k + 1].y;
               c->v[2].z = pts[k + 1].z;
             }
+            p = &c->pt[3];
             if (d8_DisplayMode.Height - y - x + d8_DisplayMode.Width - 2 <
-                d8_DisplayMode.Height - c->pt[3].y - c->pt[3].x + d8_DisplayMode.Width - 2) {
-              c->pt[3].x = x;
-              c->pt[3].y = y;
+                d8_DisplayMode.Height - p->y - p->x + d8_DisplayMode.Width - 2) {
+              p->x = x;
+              p->y = y;
               c->uv[3][0] = m->uvs[i * 6 + j * 2];
               c->uv[3][1] = m->uvs[i * 6 + j * 2 + 1];
               c->v[3].x = pts[k + 1].x;
