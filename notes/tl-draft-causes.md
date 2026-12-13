@@ -204,15 +204,45 @@ image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is l
 (the Rich header's import-library count). All three targets unchanged: exe 7377/7377, server 1116/1117, tl
 8439/8493, nothing fell. No other link stub of this kind in src / include.
 
+Round 20 (2026-12-13, climb.py over the drafts not searched in round 18, the shared-source forms of round 18
+revisited; the `if (0)` id-shift block allowed again for a function's own ids, tag OURS-IDSHIFT). Seven byte.
+d3s_Project (1454 -> 0: the box loop counts with m, not k), d3_DrawObject / d3_MirDrawObject (435 / 437 -> 0: `float
+r` declared in the drawing block; round 17's escape explanation was wrong), ai_UpdateProdColumns (844 -> 0: the
+first loop through a column pointer t; the exe stays byte with the same text), all by climb.py with dcp try;
+d3_SetLightSet (26 -> 0: `d3i_Levels_arr[n = (set + 1) % 7]`, by the fallback climb; the exe falls with it and an
+exe climb from that text finds nothing, so the TL form is under DCP_TARGET_tl, exetldiff b 17);
+ai_AlchemistWindow (2 -> 0: round 18's idwalk text, three code-neutral w.win2 copies and a five-line OURS-IDSHIFT
+tail, under DCP_TARGET_tl: the exe goes to 3 with it, exetldiff b 143; the tail alone gives 6..8). Closer, kept:
+d3fl_BuildLayers 4730 -> 2621 (nblend / nunique cleared after the frees), ai_AlchemistCandidates 1213 -> 1194
+(the portrait ys from y under DCP_TARGET_tl: the image's lea [esi - 0x19] / [esi - 0x17], the exe keeps py).
+Ruled out: sv_ButtonRow / sv_TabButtonRow's unsigned locals (round 18's 296 -> 171 / 300 -> 178) are a meaning
+change, the TL's divisions are signed (cdq / sar, tl:0x51c401); without unsigned no move (285 / 206 only with
+meaning breaks); the TL keeps wmax in memory in the label loop and in ecx after it (the exe: ebx), the counter in
+edi. ai_CalcMeisterDiebe / Wache left for the declaration-set fit. Climb's other best rows were meaning changes and
+not taken: d2_RedrawView 505 (float locals for int fields), d2_CreateWindow 661 (win->flags cached across
+d2_MakeSurface, the image rereads it at tl:0x4620e8), d2_DrawSlider 1009 (w->x cached across calls, the image
+rereads [esi + 0x10]), d2_DrawTextLine 912, d3anim_WriteVerts 2214 (float reassociation), d2_LoadBank 1287 (`if (1
+!= 0)`), d3t_GetFootprint 280 (the first loop's counter renamed leaves the second loop's i unset),
+ai_ShowBldCarts 42 (txt_Format moved into the 'D' arm), d2_QueueShape 608 (two moves alone 613 -> 579 by the
+fallback, an FP reassociation for the rest), d3sm_ShadowCB, d3fl_PrepareWater, d8_CreateDevice, d8_EnumAdapters.
+No move (3 rounds, and a second fallback batch with seed 7, beam 8, 5 rounds): d3sky_Build, d3sky_DrawLayer,
+d3_CornerCB, d3s_TerrainShadowMesh, d3sm_Build, d2_MakeSurface, d3fl_Prepare, d3_GetBoxVerts, d2_ReadBmpPixels,
+d2_PlanTiles, d3iot_ExpandVerts, d2_DrawWindowText, d3anim_CalculateAnimNormals, d2_OpenForm, d3_DrawObjectCB,
+d3anim_GetMesh, d3s_ShadowTriangle, d3s_MeshFromMap, init_SetDetailLevel, ai_CreditListWindow, d2_DrawShp. An
+id-shift sweep (an `if (0)` block of 1..40 copies of one of four of the function's statements, at the top or the
+end; d3iot_LoadBGF up to 160) found no byte for d3iot_LoadBGF, d2_OpenForm, d3anim_CalculateAnimNormals,
+d2_DrawWindowText, d3iot_ExpandVerts, d2_PlanTiles, d2_ReadBmpPixels, d3_GetBoxVerts, d3fl_Prepare,
+d2_MakeSurface, d3sm_Build. dcp status tl: 8445 / 48.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
-| d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5392 | -32 | 5260 | | | 243 |
+| d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5392 | -32 | 2621 (round 20) | | | 243 |
 | d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3818 | | | 72 |
 | d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
 | d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
 | d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
-| d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 1454 | 95 | 127 | 48 | 1 / 7 / 64 |
+| d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 0 (byte, round 20) | 95 | 127 | 48 | 1 / 7 / 64 |
 | d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2020 | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 0 (byte, round 18) | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
@@ -220,9 +250,9 @@ image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is l
 | d2_OpenForm | d2 | b 90 | 2358 | 2307 | 2320 | +0 | 1648 | 84 | 50 | 21 | 3 / 10 / 23 |
 | d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
 | d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 0 (byte, round 18) | 63 | 46 | 38 | 5 / 0 / 10 |
-| ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1213 | 63 | 49 | 31 | 31 / 2 / 23 |
+| ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1194 (round 20) | 63 | 49 | 31 | 31 / 2 / 23 |
 | d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 12 | | | 28 |
-| ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
+| ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 0 (byte, round 20) | 79 | 9 | 9 | 1 / 2 / 1 |
 | d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
 | d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 126 | 14 | 46 | 37 | 20 / 1 / 13 |
 | d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 0 (byte, round 18) | 13 | 57 | 16 | 38 / 0 / 34 |
@@ -232,8 +262,8 @@ image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is l
 | ai_ShowBldCarts | lcdom | b 41 | 657 | 640 | 656 | +16 | 616 | 26 | 30 | 3 | 3 / 11 / 23 |
 | d8_CreateDevice | d8_vesa | TL-only | | 1031 | 1040 | +0 | 517 | | | 30 |
 | d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 53 | 22 | 52 | 37 | 1 / 2 / 24 |
-| d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 437 | 21 | 4 | 3 | 0 / 0 / 2 |
-| d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 435 | | | 3 |
+| d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 0 (byte, round 20) | 21 | 4 | 3 | 0 / 0 / 2 |
+| d3_DrawObject | d3_engine | TL-only | | 600 | 608 | +0 | 0 (byte, round 20) | | | 3 |
 | d2_DrawPointer | gfx | b 35 | 588 | 525 | 528 | +0 | 0 (byte, round 17) | 14 | 2 | 2 | 0 / 0 / 0 |
 | d3t_GetFootprint | d3_tools | b 24 | 406 | 504 | 512 | +0 | 396 | 19 | 32 | 18 | 7 / 1 / 10 |
 | d8_EnumAdapters | d8_vesa | TL-only | | 1359 | 1360 | +0 | 388 | | | 32 |
@@ -253,7 +283,7 @@ image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is l
 | ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 (declaration set: byte at count 41; padding reverted, round 18) | 14 | 10 | 5 | 2 / 0 / 5 |
 | d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 4 | 112 | 24 | 1 | 1 / 1 / 21 |
 | d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 0 (byte, round 18) | 3 | 4 | 5 | 4 / 0 / 0 |
-| d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
+| d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 0 (byte, round 20, #ifdef) | 9 | 13 | 6 | 4 / 6 / 3 |
 | d3sm_Build | d3_sm | b 56 | 2184 | 1136 | 1136 | +0 | 24 | 49 | 3 | 0 | 0 / 0 / 3 |
 | d2_MakeSurface | surface | b 24 | 754 | 565 | 576 | +0 | 23 | 32 | 12 | 0 | 0 / 1 / 3 |
 | d3fl_Prepare | d3_fl | TL-only | | 931 | 944 | +0 | 21 | | | 2 |
@@ -271,7 +301,7 @@ image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is l
 | d2_StepAnims | shp | b 35 | 389 | 360 | 368 | +0 | 0 (byte, round 18) | 35 | 1 | 0 | 0 / 0 / 1 |
 | ai_CharInfoPanel | lcamt | b 108 | 3385 | 3295 | 3296 | +0 | 4 | 68 | 2 | 0 | 1 / 1 / 0 |
 | tex_Load | ts_texture | b 53 | 1246 | 1276 | 1280 | +0 | 0 (byte, round 18, OURS-IDSHIFT) | 85 | 3 | 1 | 0 / 2 / 2 |
-| ai_AlchemistWindow | alchwin | b 143 | 3264 | 3288 | 3296 | +0 | 2 | 119 | 2 | 0 | 0 / 0 / 2 |
+| ai_AlchemistWindow | alchwin | b 143 | 3264 | 3288 | 3296 | +0 | 0 (byte, round 20, #ifdef, OURS-IDSHIFT) | 119 | 2 | 0 | 0 / 0 / 2 |
 | ai_BuildTownMap | lcmap | b 97 | 3049 | 2962 | 2976 | +0 | 1 | 78 | 1 | 0 | 0 / 1 / 1 |
 
 ## Remaining drafts (827) by cause

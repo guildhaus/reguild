@@ -5354,6 +5354,18 @@ eax,[eax]`, SOLVED (byte, the three items above; journal sv_UpdateBand); the his
   shape (d3fl_MakeDivide j for x, d2_DrawWindow's frame loops with saved, d3iot_ExpandVerts with b). Other real
   levers found the same way: a test written `0 < n` (d3iot_CalcBounds, the box loop's `pop ebx` placement), a
   pointer made a block local (par_Draw: the slot sharing), a float local for a byte test (d2_StepAnims).
+- **Round 20's levers of the same kind** (climb.py): a box loop counting with another dead int local (d3s_Project:
+  m for k, 1454 -> 0: the spill of slot->iz0 and cz0's slot far below follow); an escaped local (its address passed
+  to a callee) declared in the block of its uses (d3_DrawObject / d3_MirDrawObject: `float r` inside the drawing
+  `if`, 437 -> 0: the radius add then keeps s->mesh in eax, which round 17 had blamed on the escape itself); an
+  index assigned inside its first use (`a[n = (set + 1) % 7].x`, d3_SetLightSet 26 -> 0); a zeroing statement
+  moved below the frees that precede it (d3fl_BuildLayers 4730 -> 2621). Read climb's best rows before applying:
+  it also proposes meaning changes (a global's store inlined into a later test, `x += x` for `x += step`, a field
+  cached in a local across a call that may write it, a statement moved into an expression, unsigned for
+  signed divisions): check each against the image's loads before taking it.
+- **A shared unit whose TL original differs** (exetldiff class b): when no text is byte in both targets, the TL's
+  form goes under `#ifdef DCP_TARGET_tl` (ai_AlchemistWindow, d3_SetLightSet, ai_AlchemistCandidates' portrait ys);
+  the exe's copy stays as it was.
 
 ### Frames and stack slots
 
