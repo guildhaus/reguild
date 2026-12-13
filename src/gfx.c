@@ -22,9 +22,6 @@
 #include "dd_vesa.h"
 #include "gfx.h"
 #include "shp_bank.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRACE */
-#endif
 #include "data_views.h"
 #include "d3_io_a.h"
 #include "f3init.h"

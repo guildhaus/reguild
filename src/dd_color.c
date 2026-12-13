@@ -18,10 +18,6 @@
 #include "d3.h"
 #include "dd_vesa.h"
 #include "dd_color.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRIGGER / REA_DUMP_BACKBUFFER */
-
-#endif
 #include "data_views.h"
 #include "ahm.h"
 #include "di_input.h"

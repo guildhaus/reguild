@@ -25,9 +25,6 @@
 extern D3DTEXFMTCTX d3d_UsedTexFormat;
 #include "surf.h"
 #include "di_input.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h"           /* debug build: REA_DUMP_TRIGGER / REA_DUMP_BACKBUFFER */
-#endif
 #include "data_views.h"
 #include "bmp.h"
 #include "d3_tools.h"
@@ -70,19 +67,10 @@ void d3_BeginScene(unsigned char fog, DWORD fogcol, unsigned char zbuffer) {
 /* 0x438780, d3.h: d3_EndScene */
 
 void d3_EndScene(void) {
-#ifdef REA_FRAME_DUMP
-  int rd_n;
-#endif
   /* clang-format off */
 #line 1264
   D3DCHECK(d3d_Device->lpVtbl->EndScene(d3d_Device));
 /* clang-format on */
-#ifdef REA_FRAME_DUMP
-  /* debug build (dd_vesa.h): while dump.trigger holds a count > 0, dump the back buffer after every scene */
-  REA_DUMP_TRIGGER(rd_n);
-  if (rd_n > 0)
-    REA_DUMP_BACKBUFFER("scene");
-#endif
 }
 /* 0x4387b0, d3.h: d3_SetBlendState; alpha blending (balpha), additive blending (glow), color key. */
 

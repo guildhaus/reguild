@@ -28,10 +28,6 @@ void d2_DrawNothing(
     void *
         data); /* unlinked, defined at the end of the unit (an empty body above its callers would let VC6 drop the calls) */
 
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRACE */
-
-#endif
 #include "data_views.h"
 #include "ch.h"
 #include "d3_interface.h"
@@ -1837,11 +1833,6 @@ void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
     type = d2_Pics[sel].type;
   if (d2_LockSurface(surf) == 0)
     return;
-#ifdef REA_FRAME_DUMP
-  REA_DUMP_TRACE((rd_f, "%u DrawPic %d type=%d at %d,%d %dx%d sel=%d\n",
-                  GetTickCount(), pic, type, x, y, d2_Pics[pic].w,
-                  d2_Pics[pic].h, sel));
-#endif
   switch (type) {
   case 1:
   case 4:
@@ -5479,11 +5470,6 @@ void d2_DissolveStep(D2DISSOLVE *d) {
 
   if (d != 0 && d->mask != 0) {
     d->step += 8;
-#ifdef REA_FRAME_DUMP
-    REA_DUMP_TRACE((rd_f, "%u Dissolve step=%d %dx%d at %d,%d pitchpix=%d\n",
-                    GetTickCount(), d->step, d->w, d->h, d->x, d->y,
-                    dd_StridePixelsVal));
-#endif
     if (d->step <= 0xff) {
       d2_SetBlitParams(d2_ScreenSurf->bits + d->y * dd_StridePixelsVal + d->x,
                        d->src, d->mask, (short)d->w, (short)d->h,
@@ -5755,9 +5741,6 @@ void d2_DrawFades(void) {
 
   for (i = 0; i < 0x20; i++)
     if (d2_FadingsArray[i] != 0) {
-#ifdef REA_FRAME_DUMP
-      REA_DUMP_TRACE((rd_f, "%u Fade %d\n", GetTickCount(), i));
-#endif
       d2_DrawFade(d2_FadingsArray[i], d2_ScreenSurf);
     }
 }

@@ -30,10 +30,6 @@ void d2_DrawNothing(
     void *
         data); /* unlinked, defined at the end of the unit (an empty body above its callers would let VC6 drop the calls) */
 
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRACE */
-
-#endif
 #include "data_views.h"
 #include "ch.h"
 #include "d3_interface.h"
@@ -5659,9 +5655,6 @@ void d2_DrawFades(void) {
 
   for (i = 0; i < 0x20; i++)
     if (d2_FadingsArray[i] != 0) {
-#ifdef REA_FRAME_DUMP
-      REA_DUMP_TRACE((rd_f, "%u Fade %d\n", GetTickCount(), i));
-#endif
       d2_DrawFade(d2_FadingsArray[i], d2_ScreenSurf);
     }
 }

@@ -17,10 +17,6 @@
 #include <d3d.h>
 #include "d3.h"
 #include "dd_vesa.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRIGGER / REA_DUMP_BACKBUFFER */
-
-#endif
 #include "data_views.h"
 #include "ahm.h"
 #include "di_input.h"
@@ -1971,20 +1967,7 @@ char dd_SetMode(int xres, int yres, int bpp, int mode, HWND wnd, int notused,
     ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
     ddsd.dwWidth = xres;
     ddsd.dwHeight = yres;
-#ifdef REA_FIX_16BPP
-    /* REA_FIX_16BPP=1 (tools/build.py): request a 16 bit back buffer, the format the 2D
-       blitters draw, instead of the desktop's 32 bit format that an offscreen surface without
-       DDSD_PIXELFORMAT picks up in windowed mode (the fullscreen path gets 16 bit from SetDisplayMode) */
-    ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT;
-    ddsd.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
-    ddsd.ddpfPixelFormat.dwFlags = DDPF_RGB;
-    ddsd.ddpfPixelFormat.dwRGBBitCount = 16;
-    ddsd.ddpfPixelFormat.dwRBitMask = 0xf800;
-    ddsd.ddpfPixelFormat.dwGBitMask = 0x07e0;
-    ddsd.ddpfPixelFormat.dwBBitMask = 0x001f;
-#else
     ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
-#endif
     /* clang-format off */
 #line 1392
     D3DCHECK(dd_DD->lpVtbl->CreateSurface(dd_DD, &ddsd, &dd_BackBuffer, NULL));
@@ -2327,22 +2310,6 @@ void dd_Flip(void) {
   HDC dc, mem;
   HGDIOBJ old;
 
-#ifdef REA_FRAME_DUMP
-  /* debug build (dd_vesa.h): while dump.trigger holds a count > 0, dump the finished frame and count it down */
-  {
-    FILE *rd_t;
-    int rd_n;
-    REA_DUMP_TRIGGER(rd_n);
-    if (rd_n > 0) {
-      REA_DUMP_BACKBUFFER("final");
-      rd_t = fopen("dump.trigger", "w");
-      if (rd_t) {
-        fprintf(rd_t, "%d\n", rd_n - 1);
-        fclose(rd_t);
-      }
-    }
-  }
-#endif
   if (!dd_TripleBuffer)
     flags = DDFLIP_WAIT | DDFLIP_NOVSYNC;
   dd_Cleared = 0;

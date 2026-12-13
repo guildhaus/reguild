@@ -15,9 +15,6 @@
 #include "gfx.h"
 #include "surface.h"
 #include "shp_bank.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRACE */
-#endif
 #include "data_views.h"
 #include "d3_io_a.h"
 #include "f3init.h"
@@ -377,15 +374,6 @@ int d2_BlitPartMode(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
   d = (dst->bpp >> 3) * x + dst->rowbytes * y;
   dstLocked = dst->locked;
   srcLocked = src->locked;
-#ifdef REA_FRAME_DUMP
-  if (w > 300)
-    REA_DUMP_TRACE((rd_f,
-                    "%u BlitPart %dx%d from %d,%d to %d,%d srcbpp=%d dstbpp=%d "
-                    "dd=%d,%d manual=%d,%d mode=%d\n",
-                    GetTickCount(), w, h, sx, sy, x, y, src->bpp, dst->bpp,
-                    src->DDSurface != 0, dst->DDSurface != 0, src->manualBlit,
-                    dst->manualBlit, mode));
-#endif
   if (dst->DDSurface == 0 || src->DDSurface == 0 || dst->manualBlit != 0 ||
       src->manualBlit != 0) {
     d2_LockSurface(dst);

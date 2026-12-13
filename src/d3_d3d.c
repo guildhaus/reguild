@@ -24,9 +24,6 @@
 extern D3DTEXFMTCTX d3d_UsedTexFormat;
 #include "surf.h"
 #include "di_input.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h"           /* debug build: REA_DUMP_TRIGGER / REA_DUMP_BACKBUFFER */
-#endif
 #include "data_views.h"
 #include "bmp.h"
 #include "d3_tools.h"

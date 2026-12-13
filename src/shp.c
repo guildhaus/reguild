@@ -26,9 +26,6 @@
 #undef d2_StartAnim
 #include "shp.h"
 #include "shp_bank.h"
-#ifdef REA_FRAME_DUMP
-#include "rea_dump.h" /* debug build: REA_DUMP_TRACE */
-#endif
 #include "data_views.h"
 #include "ahm.h"
 #include "gfx.h"
@@ -716,12 +713,6 @@ int d2_ShpBlit16Scaled(int x, int y, D2SURF *surf, D2SHP *s, unsigned char n) {
   D2RUN *run;
   unsigned short *line, *d, *px;
 
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE((rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d bpp=%d\n",
-                    GetTickCount(), "Scaled", s->w, s->h, x, y, s->mode,
-                    surf->bpp));
-#endif
   cp = (unsigned int *)(s + 1);
   line = surf->bits + (surf->pitch * y + x);
   run = (D2RUN *)((unsigned int *)(s + 1) + 1);
@@ -800,12 +791,6 @@ int d2_ShpBlit16ScaledLit(int x, int y, D2SURF *surf, D2SHP *s,
   D2RUN *run;
   unsigned short *line, *d, *px;
 
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE((rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d bpp=%d\n",
-                    GetTickCount(), "ScaledLit", s->w, s->h, x, y, s->mode,
-                    surf->bpp));
-#endif
   cp = (unsigned int *)(s + 1);
   run = (D2RUN *)((unsigned int *)(s + 1) + 1);
   line = surf->bits + (surf->pitch * y + x);
@@ -883,12 +868,6 @@ void d2_ShpBlit16HalfDark(unsigned int x, unsigned int y, D2SURF *surf,
   unsigned char r, g, b;
   float grey;
 
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE((rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d bpp=%d\n",
-                    GetTickCount(), "HalfDark", s->w, s->h, x, y, s->mode,
-                    surf->bpp));
-#endif
 
   run = (D2RUN *)((unsigned int *)(s + 1) + 1);
   cp = (unsigned int *)(s + 1);
@@ -921,12 +900,6 @@ void d2_ShpBlit16Rows(int x, int y, D2SURF *surf, D2SHP *s) {
   int clipped, skipl, skipr, rows, vis;
   unsigned short *d, *p;
 
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE((rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d bpp=%d\n",
-                    GetTickCount(), "Rows", s->w, s->h, x, y, s->mode,
-                    surf->bpp));
-#endif
 
   clipped = 0;
   skipl = 0;
@@ -1050,16 +1023,6 @@ void d2_ShpBlit16Rows(int x, int y, D2SURF *surf, D2SHP *s) {
 int d2_ShpBlit(int x, int y, D2SURF *surf, D2SHP *s) {
   int right, old, w;
 
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE(
-        (rd_f,
-         "%u ShpBlit %dx%d at %d,%d type=%d mode=%d nruns=%d size=%u surf "
-         "%dx%d bpp=%d pitch=%d clip %d,%d-%d,%d lte=%d\n",
-         GetTickCount(), s->w, s->h, x, y, s->type, s->mode, s->nruns, s->size,
-         surf->w, surf->h, surf->bpp, surf->pitch, d2_ClipLeft, d2_ClipTop,
-         d2_ClipRight, d2_ClipBottom, d2_LightTableExt));
-#endif
   if (d2_LightTableExt == 0) {
     if (s->nruns != -1) {
       w = s->w; /* the local keeps the original's register layout (w in edx) */
@@ -1231,21 +1194,6 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
     r->lineoff = r->size;
     r->size += r->h * 4;
     d2_SetLineTable(lines, r);
-#ifdef REA_FRAME_DUMP
-    if (r->w > 300) {
-      char rd_path[64];
-      REA_DUMP_TRACE((rd_f,
-                      "%u Conv24 %dx%d mode=%d nruns=%d npix=%d size=%u -> "
-                      "nruns=%d size=%u\n",
-                      GetTickCount(), s->w, s->h, s->mode, s->nruns, s->npix,
-                      s->size, r->nruns, r->size));
-      sprintf(rd_path, "dump/shape24src_%dx%d_%u.bin", s->w, s->h,
-              GetTickCount());
-      REA_DUMP_BYTES(rd_path, s, s->size);
-      sprintf(rd_path, "dump/shape16_%dx%d_%u.bin", r->w, r->h, GetTickCount());
-      REA_DUMP_BYTES(rd_path, r, r->size);
-    }
-#endif
     return r;
   } else {
     n = s->size - s->npix;
@@ -1269,21 +1217,6 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
       r->size += s->w * 2;
     }
     r->lineoff = 0;
-#ifdef REA_FRAME_DUMP
-    if (r->w > 300) {
-      char rd_path[64];
-      REA_DUMP_TRACE((rd_f,
-                      "%u Conv24 %dx%d mode=%d nruns=%d npix=%d size=%u -> "
-                      "nruns=%d size=%u\n",
-                      GetTickCount(), s->w, s->h, s->mode, s->nruns, s->npix,
-                      s->size, r->nruns, r->size));
-      sprintf(rd_path, "dump/shape24src_%dx%d_%u.bin", s->w, s->h,
-              GetTickCount());
-      REA_DUMP_BYTES(rd_path, s, s->size);
-      sprintf(rd_path, "dump/shape16_%dx%d_%u.bin", r->w, r->h, GetTickCount());
-      REA_DUMP_BYTES(rd_path, r, r->size);
-    }
-#endif
     return r;
   }
 }
@@ -1684,11 +1617,6 @@ void d2_FillRect(int x, int y, int w, int h, D2SURF *surf) {
   int old;
   D2SURF *s = surf;
 
-#ifdef REA_FRAME_DUMP
-  if (w > 300)
-    REA_DUMP_TRACE((rd_f, "%u FillRect %dx%d at %d,%d bpp=%d\n", GetTickCount(),
-                    w, h, x, y, s->bpp));
-#endif
   if (y < d2_ClipTop) {
     h = h + (y - d2_ClipTop);
     y = 0;
@@ -1711,12 +1639,6 @@ void d2_SetBlitParams(void *dst, void *src, void *mask, short w, short h,
 /* 0x47cf00, draws a 16 bit shape, clipped at top and bottom only */
 
 void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE(
-        (rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d surfpitch=%d\n",
-         GetTickCount(), "ClipY", s->w, s->h, x, y, s->mode, d2_SurfPitch));
-#endif
   /* clang-format off */
   __asm {
               push edi
@@ -2029,12 +1951,6 @@ void d2_ShpBlit16ClipY(int x, int y, void *bits, D2SHP *s) {
             pragma stood here (optimize("s", on) gives the same bytes) */
 /* 0x47d210, draws a 16 bit shape, clipped left and right too (its dead variant blocks, je +0 dispatch, are in the asm verbatim) */
 void d2_ShpBlit16ClipXY(int x, int y, void *bits, D2SHP *s) {
-#ifdef REA_FRAME_DUMP
-  if (s->w > 300)
-    REA_DUMP_TRACE(
-        (rd_f, "%u ShpBlit16%s %dx%d at %d,%d mode=%d surfpitch=%d\n",
-         GetTickCount(), "ClipXY", s->w, s->h, x, y, s->mode, d2_SurfPitch));
-#endif
   /* clang-format off */
   __asm {
               push edi
