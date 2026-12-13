@@ -163,6 +163,33 @@ with i after the clamp: i = 0 written early gives the zero register but threads 
 loop indexed does nothing. cm_RunCouncilSession, ai_UpdateProdColumns, ai_AlchemistCandidates: not reached. dcp
 status tl: 8432 / 61.
 
+Round 18 (2026-12-13, the automated search: tools/search/climb.py ported to the Zig dcp, tools/search/idwalk.py
+new; notes/vc6-quick.md section 5). Revert first: ai_TutorialInitChapter3's 41 + 23 dummy externs (round 17) removed,
+the function back on tl-layout-deferred.md's list (no dummy padding: the declaration set is fitted at the end).
+climb.py over the drafts, closest first (dcp try, or the fallback compile for K&R / #if definitions), then a
+second driver on the middle and large ones: nine byte. d3fl_MakeLight (h = map->height before mask), d2_StepAnims
+(the timer test through a float local, a->back read at both tests), ai_DrawStatisticsCharts ((height - 0x1e) / 2 at
+its three uses; the exe stays byte), par_Draw (vs a block local: the offset shares ps's slot), d3iot_CalcBounds
+(`0 < n`: 276 -> 0), d3fl_MakeDivide (the level-0 pass counts with j), d3fl_DrawWater (three moves and no tr local:
+141 -> 0) by climb; tex_Load by an OURS-IDSHIFT block at its end (34 dead strcpy: +9 C1 blocks move the copies'
+delta VN 0x401 -> 0x521; idmeter found no code-neutral spelling that moves the VN count). Closer, kept:
+d2_DrawWindow 31 -> 4 (both frame loops count with saved, the side loop with ph, the plain arm first; the image's
+slot sharing says saved holds the counter), d3iot_ExpandVerts 24 -> 12, d3s_ShadowTriangle 154 -> 126,
+d3s_MeshFromMap 374 -> 253, d2_DrawWindowText 8 -> 7 (the flags through k). Found and NOT applied: byte or closer
+forms that break the exe's copy of the same unit (ai_CalcMeisterDiebe TL byte with p = ch->target and the arms
+swapped, exe 10; sv_ButtonRow 296 -> 171 / sv_TabButtonRow 300 -> 178 with unsigned locals; ai_AlchemistCandidates
+via a w.win2 local; ai_AlchemistWindow TL byte by idwalk with three w.win2 locals + a 5-line if (0) tail, exe 3),
+meaning changes (d3_ResetDevice 357 -> 198 rereads d3_CurrentScene across d3if_SelectScene; d2_DrawShp with nx
+unsigned), and the declaration-set cases (d3anim_CreateMorphAnim 8 -> 4 by a declaration moved out of its block,
+ai_CalcMeisterWache 10 -> 3 with half inlined: both left alone per the rule; --declset confirms their counts).
+No move by climb: d3iot_LoadBGF (1), d3anim_CalculateAnimNormals (6), d2_OpenForm (4), ai_CharInfoPanel,
+ai_ChangeProfessionWindow, d2_PlanTiles, d2_ReadBmpPixels, d3_GetBoxVerts, d3fl_Prepare, d2_MakeSurface, d3sm_Build,
+d3_CornerCB, d3sky_Build, d3sky_DrawLayer, init_SetDetailLevel, ai_CreditListWindow, d3_DrawObjectCB,
+d3anim_GetMesh (3 rounds each). idwalk (code-neutral VN walk): d3iot_LoadBGF's j * 0x38 temp 0x81d -> 0x818 in 7
+rounds (needs 0x800..0x80c; counter renames move it by 1..2 each); CalculateAnimNormals' offset only moves up
+(0x807 -> 0x828, needs 0x800). Not reached (stopped): d3_SetLightSet, d3s_TerrainShadowMesh, d3t_GetFootprint and
+the larger drafts (d3s_Project upward). dcp status tl: 8439 / 54.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -178,7 +205,7 @@ status tl: 8432 / 61.
 | d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2064 | +16 | 1685 | 39 | 118 | 84 | 11 / 2 / 40 |
 | d2_OpenForm | d2 | b 90 | 2358 | 2307 | 2320 | +0 | 1648 | 84 | 50 | 21 | 3 / 10 / 23 |
 | d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
-| d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 1428 | 63 | 46 | 38 | 5 / 0 / 10 |
+| d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 0 (byte, round 18) | 63 | 46 | 38 | 5 / 0 / 10 |
 | ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1213 | 63 | 49 | 31 | 31 / 2 / 23 |
 | d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 12 | | | 28 |
 | ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 844 | 79 | 9 | 9 | 1 / 2 / 1 |
@@ -210,7 +237,7 @@ status tl: 8432 / 61.
 | d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
 | d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
 | ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 (declaration set: byte at count 41; padding reverted, round 18) | 14 | 10 | 5 | 2 / 0 / 5 |
-| d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 31 | 112 | 24 | 1 | 1 / 1 / 21 |
+| d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 4 | 112 | 24 | 1 | 1 / 1 / 21 |
 | d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 0 (byte, round 18) | 3 | 4 | 5 | 4 / 0 / 0 |
 | d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
 | d3sm_Build | d3_sm | b 56 | 2184 | 1136 | 1136 | +0 | 24 | 49 | 3 | 0 | 0 / 0 / 3 |

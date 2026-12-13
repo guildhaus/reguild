@@ -165,6 +165,11 @@ its end (N = 0..29) and behind D3INITCFG in d3_engine.h (N = 1, 2, 62, 63) found
 casualty needs a declaration local to its unit, and lcamt.c, ai.c, f3gmt.c and tutchap.c have no TL-only text (no
 TL call, prototype or record) that would give one; src/tl/d3_anim.c's TL declarations (the D3ANIMVERT record, the
 new functions' prototypes) count 22..31 in front of d3anim_CreateMorphAnim, none of its counts. Left as listed.
+Round 18 (climb.py `--declset`, report only, no padding applied): at the current headers d3anim_CreateMorphAnim
+byte with 36..38, 41..57 or 59 in front; ai_CalcMeisterDiebe 3..5, 29, 30, 50, 51, 56; ai_ChangeProfessionWindow
+32..41; ai_CalcMeisterWache 15, 18.. as above. Closer text forms found there and not applied (declaration-set
+cases are left alone): CreateMorphAnim 8 -> 4 with a declaration moved out of its block, Wache 10 -> 3 with half
+inlined, Diebe TL byte with p = ch->target and the arms swapped (the exe's copy goes to 10).
 
 cm_RunTrial is byte with one more symbol in front of it in cmscene: cm_RandomCitizenModel (unlinked, its body ours)
 spells the model through a local (its row removed). The TL's d2_HidePicture prototype moved from cmscene.c / lobby.c

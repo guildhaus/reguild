@@ -654,7 +654,15 @@ Section names are those of `notes/vc6-matching.md`.
   `OURS-IDSHIFT`, after the real id levers failed); `--declset` only reports the dummy-extern counts that give byte
   (no padding is applied: the declaration set is fitted at the end, tools/tl/declscan.py). Runtime: 1..3 minutes
   per function and 3 rounds (round 1 = every single mutation, a few hundred). The other search tools
-  (permute.py, sweep.py, flip.py, blockscope.py, twin.py) still call the Rust dcp and do not work.
+  (permute.py, sweep.py, flip.py, blockscope.py, twin.py) still call the Rust dcp and do not work. `--fallback`
+  judges every variant by the fallback compile (for definitions dcp try cannot find by its plain scan, e.g.
+  d2_DrawWindow); `--base FILE:LABEL` climbs from an earlier best; `--nth K` picks the K-th definition of NAME.
+- `python tools/search/idwalk.py NAME --target tl --stmt TEXT --want LO-HI [--track REGEX --tail N --tail-stmt S
+  --rounds R --width W]` (round 18): a walk over code-neutral mutants (counter renames, declaration moves, statement
+  swaps that keep the code) measured by idmeter (0.3..0.6 s a variant, no dcp), tracking one optimizer id (mod
+  0x400) of the statement TEXT (or the first group of `--track` in its tree) toward the window. `--tail N` adds an
+  `if (0)` block of N copies of S before the closing brace (last resort, tag OURS-IDSHIFT). Stop on HIT, then
+  check the hit with dcp try.
 - Generators are script files (`python gen.py > v.txt`); `python -` with a PowerShell here-string hangs.
 - Store / clear / init orders: `python tools/search/permute.py NAME A B` writes every order of file lines A..B
   (whole-function variants, up to 5040; `--sample S` beyond), then `dcp try NAME FILE`. It does not check

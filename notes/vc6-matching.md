@@ -5121,6 +5121,10 @@ no lever because none of them changes the count.
   the window all 24 orders of the four statements compiled alike; once the dead sum moved the ids, the statement
   order decided again (the exe's ml, mr, mt, mb gives the image's left, top, right, bottom). Rerun an order round
   after any id shift.
+- **An `if (0)` block behind the hunk** (round 18, tex_Load): its C1 temporaries come in blocks of 32 and shift every
+  optimizer id after C1 by 32 per block, while the C1 ids in front of it stay; one dead `strcpy(a, b)` is about
+  0.27 blocks. A last resort only, after the real levers (loop counters, statement order, locals); tag
+  `OURS-IDSHIFT`. tools/search/idwalk.py walks code-neutral spellings first.
 
 ### Register-to-register copies VC6 keeps
 
@@ -5345,6 +5349,11 @@ eax,[eax]`, SOLVED (byte, the three items above; journal sv_UpdateBand); the his
   in the original, edx in ours) decides which byte register is left (ai_PokerPickStrategies, open).
 - **An `unsigned char lv` spilled to a 4-byte slot** when cl is needed for a constant (`cmp cl,6`): read the
   field twice (`c[0xd]`) for the single `mov cl,[...]` and the smaller frame (ord.c 0x4f4f20).
+- **Which variable a loop counts with is an id lever** (round 18, climb.py's loops operator): the counter renamed
+  to another int local that is dead there moves the optimizer ids of what follows without changing the code's
+  shape (d3fl_MakeDivide j for x, d2_DrawWindow's frame loops with saved, d3iot_ExpandVerts with b). Other real
+  levers found the same way: a test written `0 < n` (d3iot_CalcBounds, the box loop's `pop ebx` placement), a
+  pointer made a block local (par_Draw: the slot sharing), a float local for a byte test (d2_StepAnims).
 
 ### Frames and stack slots
 
