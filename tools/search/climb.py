@@ -198,7 +198,7 @@ def measure_try(f, variants):
 
 
 def fallback_one(f, k, text):
-    d = os.path.join(OUT, "fb", str(k))
+    d = os.path.join(OUT, "fb", f.name, str(k))   # per function: two climbs may run at once
     os.makedirs(d, exist_ok=True)
     src = os.path.join(d, os.path.basename(f.path))
     with open(src, "w", encoding="latin-1", newline="") as fh:
@@ -227,6 +227,8 @@ def fallback_one(f, k, text):
     mask = set()
     for r in rel:
         mask.update(range(r, r + 4))
+    while code and code[-1] in (0xcc, 0x90) and len(code) > f.oraw:
+        code = code[:-1]                              # trailing padding: compared as the original's is stripped
     n = min(len(code), len(f.orig))
     diff = sum(1 for i in range(n) if i not in mask and code[i] != f.orig[i]) + abs(len(code) - f.oraw)
     grow = 0 if (len(code) + 15) // 16 == (f.oraw + 15) // 16 else abs(len(code) - f.oraw)
@@ -1059,6 +1061,8 @@ def main():
     ap.add_argument("--unsafe", action="store_true", help="move and swap without the meaning check")
     ap.add_argument("--out", default=os.environ.get("CLIMB_OUT") or os.path.join(ROOT, "build", "climb"))
     ap.add_argument("--apply", action="store_true", help="write a byte result into the source")
+    ap.add_argument("--fallback", action="store_true", help="judge by the fallback compile even where dcp try works "
+                    "(it uses no dcp try directories: a second climb can run beside one on dcp try)")
     a = ap.parse_args()
     global UNSAFE
     UNSAFE = a.unsafe
@@ -1067,6 +1071,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rng = random.Random(a.seed)
     f = load(a.name, a.nth)
+    f.fallback = f.fallback or a.fallback
     UNIT_TEXT = f.text
     start = f.lines
     if a.base:
