@@ -232,7 +232,12 @@ d3anim_GetMesh, d3s_ShadowTriangle, d3s_MeshFromMap, init_SetDetailLevel, ai_Cre
 id-shift sweep (an `if (0)` block of 1..40 copies of one of four of the function's statements, at the top or the
 end; d3iot_LoadBGF up to 160) found no byte for d3iot_LoadBGF, d2_OpenForm, d3anim_CalculateAnimNormals,
 d2_DrawWindowText, d3iot_ExpandVerts, d2_PlanTiles, d2_ReadBmpPixels, d3_GetBoxVerts, d3fl_Prepare,
-d2_MakeSurface, d3sm_Build. dcp status tl: 8445 / 48.
+d2_MakeSurface, d3sm_Build. cm_RunCouncilSession (5597): the exe's and the TL's originals agree up to +0xa7d, and
+the TL's first real difference is the holders loop's constant register (tl:0x4c75ec mov edi, 1: the TL keeps the
+1, ours the 0; everything after follows). climb's `npresent = 0` moved above the second cm_LoadVoiceBank gives 33
+in the TL but takes the exe from byte to 29, and the image stores npresent's 0 where the exe's text has it
+(tl:0x4c74a8, after the test of a->used): not taken. `--declset` gives 4 at five extra declarations: a
+declaration-set case, for the final fit. dcp status tl: 8445 / 48.
 
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
