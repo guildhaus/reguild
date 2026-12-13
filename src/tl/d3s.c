@@ -1069,9 +1069,11 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
   float org[4], z, u, w, h;
   int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris;
 
+  /* round 18 (climb.py, ours): v = 0 first and the parenthesised cell[2] below take this draft from 374 to
+     253 differing bytes (both change the IL C2 sees); neither is proven by the image */
+  v = 0;
   nx = rect[1] - rect[0];
   nz = rect[3] - rect[2];
-  v = 0;
   idx = 0;
   ntris = 0;
   vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
@@ -1096,7 +1098,7 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
         u += uv[1];
         v++;
       }
-      z += cell[2];
+      z += (cell[2]);
       w += uv[3];
     }
     vb->lpVtbl->Unlock(vb);

@@ -204,7 +204,7 @@ status tl: 8432 / 61.
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
 | d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 283 | | | 2 |
 | d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 208 | 37 | 33 | 9 | 3 / 0 / 21 |
-| d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 374 | 13 | 69 | 12 | 3 / 2 / 52 |
+| d3s_MeshFromMap | d3s | b 17 | 960 | 906 | 912 | +0 | 253 | 13 | 69 | 12 | 3 / 2 / 52 |
 | init_SetDetailLevel | f3init | b 20 | 275 | 230 | 240 | +0 | 154 | 12 | 2 | 2 | 1 / 1 / 0 |
 | ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
 | d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
