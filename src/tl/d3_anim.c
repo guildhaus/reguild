@@ -1487,7 +1487,13 @@ typedef struct D3ANIMBOX {
    Draft: 6 bytes, base and index of the frames' loads in the first box loop in the other order. The d3 polish pass
    tried (= control or worse): every f / i / j / k assignment of the three box loops (64) and of the frame loop's
    four inner loops (54); struct copies of min / max (D3VECTOR) and a frame pointer in the first / last box loop;
-   0..63 dummy externs in front (not declaration-set sensitive). */
+   0..63 dummy externs in front (not declaration-set sensitive). Round 12 (c2ids): the sum is [index + load] with
+   the load `a->frames` (base temp 0x3cc, hash 7) and the index the strength-reduced offset 0x807 (hash 0x1c0); the
+   exe's own copy of this loop has the index at 0x800 exactly (hash 0, the image's order there too): ours has 7
+   more strength-reduction / copy temporaries (804 against the exe's 797), from the TL's points / indices loops.
+   The load would also lead with the base temp's id & 3 != 0 (one to three VN entries more or fewer before
+   `a->frames`), but the alloc sizes' spellings (36), the frame pointer forms and a D3TRI view of the indices
+   move neither count. */
 void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
   D3VECTOR4 *points;
   D3VECTOR4 *normals;

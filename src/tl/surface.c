@@ -71,7 +71,8 @@ unsigned int d2_GetBmpSize(char *name) {
    The swap loop as a do-while under its own guard (the image's buf + 2 after the w * h test, tl:0x4681bb; a for
    inside the if tests twice). Open (15 bytes): the second loop's sum loads p[2] first in ours, p[0] in the image
    (tl:0x46820e); every order / grouping of the three terms, p's spellings, RGBTRIPLE fields and the stores of
-   d in the other order were tried */
+   d in the other order were tried; round 12 (= control): ?: forms, != / ! tests, a sum local, int casts, *(p + k),
+   buf[] without p, p's index spellings (d computed first changes the code) */
 int d2_ReadBmpPixels(char *name, D2SURF *s) {
   FILE *f;
   BITMAPINFOHEADER bi;

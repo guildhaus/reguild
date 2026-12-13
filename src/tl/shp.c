@@ -139,7 +139,10 @@ D2FILESHP *d2_GetFileShape(D2FILEBANK *bank, int i) {
 /* Open: 4 bytes, eax / edx rotated in the frame step (tl:0x4693dc); tried the compare forms, +=, else if and the
    statement orders; not declaration-set sensitive (0..63 externs). c2scr (round 4): the movsx of a->frame and the
    zero-extended b->n are rover picks (edx, eax); the image's eax, edx with the later picks equal means b->n's
-   extension was picked first (one rover step), not another rover position. */
+   extension was picked first (one rover step), not another rover position. Round 12 (c2scr --uses): ours picks
+   ecx for step's byte (line 19), then the movsx at rover edx; the image's movsx takes eax, so one more rover pick
+   (edx) or one fewer lies before it. Tried (= control): the 0x19 test's five spellings x eleven compare forms, the
+   step computation's forms (s0..s8, the outer test != 0 / !=), the timer add's eight forms, a->bank->n. */
 void d2_StepAnims(void) {
   int i, ok;
   int step;
@@ -241,7 +244,10 @@ void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, sizeof(D2ANIM)); }
    k += n, ours reloads it; tried a count local, k = k + n, n << 2, n >= 1. Trace (round 4): memcpy kills n (its
    address went to the call), so k += n reloads it; `i = n; memcpy(&sizes[k], more, i * 4); k += i;` keeps it (3
    bytes: copy propagation gives the test and the count to n (ecx, the rep count's preference) and k += to i (eax);
-   the image has the test and k += in eax and the count a copy, mov ecx, eax). Not kept. */
+   the image has the test and k += in eax and the count a copy, mov ecx, eax). Not kept. Round 12: every n / i
+   assignment of the test, the count and k += (before, inside, in the condition) and seven other locals as the
+   copy give 3 or 10 bytes. The image schedules k += n above the rep movsd with n not reloaded, so there memcpy
+   did not kill n: in the original n's address (the recursive call's &n) did not count as escaped. */
 int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   int big, k, area, i, p, nx, ny, per, rest;
   unsigned int t;

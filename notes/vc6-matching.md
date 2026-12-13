@@ -5066,6 +5066,16 @@ no lever because none of them changes the count.
   of disabled trace. Measure the iv's id per variant with c2ids `--line N --keys` (phase `before 27dc5`) before
   any dcp try; code-neutral VN levers are those that keep `dcp try` at the same differing count.
 
+- **Several `[global + temp]` stores of one function that must come out differently** (ai_AlchemistWindow, TL,
+  open): with temp ids u < t < r and the global's symbol id G, `t` alone global-first needs (t & 0x3ff) < G / 2
+  <= (u & 0x3ff), (r & 0x3ff): a window of r - t ids for t, which C1 blocks (steps of 32) and literals in a
+  disabled block (G, up to 0x3f; past it G jumps to a later block) rarely hit together. Compute the window first,
+  then look for a VN-count lever of the needed size before writing trace lines.
+- **The exe's copy of a shared function gives the TL's target id** (d3anim_CalculateAnimNormals, open): run
+  `c2ids --line N --keys --target exe` on the exe's source; where the exe has the image's order its id is the one
+  the TL needs too (here 0x800, ours 0x807), and `--acct` of both names the class of temporaries that differs
+  (value numbers equal, 7 more strength-reduction / copy temporaries in the TL's).
+
 ### Register-to-register copies VC6 keeps
 
 A `mov A,B` between scratch registers where B is dead afterwards (`mov A,B; mov B,<new>`) is never an unforwarded

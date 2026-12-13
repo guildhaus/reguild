@@ -226,7 +226,10 @@ typedef struct PARPOINT {
    per texture. Open (draft, 15 bytes): the first loop's particle offset gets a stack slot of its own where the
    original keeps it in ps's argument slot (which the point pointer vs shares); the loop as an index, as ps->particles
    + i, as a byte offset (PAR_AT, signed or not, which changes the code) and every order of the locals were tried;
-   the d3 polish pass: a pointer of its own for the first loop (index or increment form, block local) = control */
+   the d3 polish pass: a pointer of its own for the first loop (index or increment form, block local) = control.
+   Round 12 (c2frame --names): the offset is tmp@243, conflicting with vs, v and m only; it joins size's slot (the
+   first compatible one from the back). In the image it shares vs / ps's slot (esp+0x74), which c2frame's
+   conflict sets forbid (vs is live there for the packer): the original's vs lifetime or count differs. */
 
 void par_Draw(D3PARTSYS *ps) {
   D3MATRIX m;

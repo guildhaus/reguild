@@ -302,7 +302,12 @@ void ts_LoadAnim(TSTEXTURE *tex, TSFLAGS flags, unsigned char opts,
    ([eax + edx] here and in the exe's tex_Load); the local order, ok / path declared first: no change. The d3 polish
    pass tried (= control): int / unsigned / long / short for h, w, bpp, i, ok; char / int for f69 .. f0 (char moves
    other code, int all of it); 5..40 dead `if (0) strcpy(copy, name)`; the else arm's four stores in all orders;
-   ts_AllocSlot after the copies; 0..63 dummy externs in front (no declaration set flips it) */
+   ts_AllocSlot after the copies; 0..63 dummy externs in front (no declaration set flips it). Round 12 (c2ids
+   --line --keys): the store is `src + delta` with src C1's temporary 0x11f (hash 0x47c0) and delta the strength
+   reduction temporary 0x401 (hash 0x40, just past the 0x400 wrap); the image needs delta's id at most 0x3ff (two
+   optimizer ids fewer before it) or 9..31 more C1 blocks after the copies. The function's VN count did not move
+   under 30 code-neutral spellings (sizes, the else arm, the flags tests, colour key groupings, f4 / f69 / speed
+   forms); tex->origsize = tex->size and `w = h = bpp = 0` add two (wrong way). */
 
 TSTEXTURE *tex_Load(char *name, TSFLAGS flags, unsigned char opts,
                     unsigned char fmt) {

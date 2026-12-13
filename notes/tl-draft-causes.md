@@ -58,6 +58,21 @@ Before calling a hunk an allocation difference, recompute every `[esp + N]` agai
 sv_TabButtonRow / sv_ButtonRow stay drafts (the allocation they need and the variants ruled out: src/sv.c,
 sv_ButtonRow's note); sv_TabButtonRow is still 336 (raw 323, the image's 319).
 
+Round 12 (2026-12-13, the twelve near misses): ai_BuildTownMap byte (8429). Seven of the twelve are commutative
+operand orders that C2's sort key decides from symbol / temporary ids (vc6-matching, "The hash in a commutative
+operand's sort key"): measure the ids with `c2ids --line N --keys` / `--vn` per variant (a scratch wrapper that
+finds the line in each variant) before running dcp try; a lever is a code-neutral spelling that moves the right id
+by the right amount, and C1 blocks (disabled code) only move all optimizer ids by 32. ai_BuildTownMap needed +4
+VN ids (its first clear loop on j) and one block (a disabled trace). Still open, each with the needed shift in its
+source note: ai_AlchemistWindow (t's product into [0x400 + G/2 - 12, 0x400 + G/2) with u and r outside),
+tex_Load (the copy's delta temporary 0x401 needs two ids fewer), d3anim_CalculateAnimNormals (index 0x807, the
+exe's copy 0x800: 7 strength-reduction temporaries more from the TL's points / indices loops), d2_ReadBmpPixels.
+Register / rover / slot cases: d2_StepAnims (one rover step), d2_DrawWindowText (a flags copy gives the dword
+load; `id += o->w` the registers but a folded load), ai_DrawStatisticsCharts (not declaration-set sensitive,
+0..63), d2_PlanTiles (the image's memcpy does not kill the address-taken n), par_Draw (the offset temporary
+shares vs / ps's slot in the image). d3_GetBoxVerts not retried (2304 variants of round 9). d3anim_CreateMorphAnim
+is class (ii), already in tl-layout-deferred.md (byte only at some declaration counts mod 64); not worked.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |

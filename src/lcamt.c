@@ -5215,7 +5215,9 @@ void ai_PlotCombinedChart(ORDSTATS stats, int width, int height) {
 /* Open (tl): registers: the chart's x - 0x37 in edi via lea (tl:0x5b584d), ours add ebp, -0x37 (the CSE takes the
    dying width's register; the exe recomputes it with lea at each use). Tried (polish round 4): mid / textW in y, x, i,
    round; a named x for width - 0x37 / width - 0x3c; mid first in the block; mid + 8 folded; scale from
-   d2_WinsTbl[win].w; height read first; width - 1 named. */
+   d2_WinsTbl[win].w; height read first; width - 1 named. Round 12: 0..63 dummy externs in front: all 13 bytes
+   (not declaration-set sensitive). exetldiff --ours: the exe's original keeps mid in edi as ours; the TL's has a
+   CSE of width - 0x37 in its own register (lea) and mid in ebp. */
 void ai_DrawStatisticsCharts(unsigned short flags, ORDSTATS stats, int win) {
   unsigned char old;
   int top;

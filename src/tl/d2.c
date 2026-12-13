@@ -3030,7 +3030,11 @@ void d2_LayoutButtons(int win) {
    test, `test al, 0x20`); with both tests on (signed char)w->flags ours loads the byte once (mov al), not the
    dword; the test's spellings tried (a local, ?:, != 0, a shift, int / unsigned char casts) compile worse or the
    same. A copy of the flags in the int k gets the dword load (7 bytes) but is ours alone, not kept. Left besides:
-   ecx / edx swapped in the object walk's first compare (tl:0x460fef). */
+   ecx / edx swapped in the object walk's first compare (tl:0x460fef). Round 12: a flags copy in any int local
+   (k, t, h, xx, yy, id: if form; ?: changes the code) gives the dword load, 7 bytes left; with it `id += o->w` /
+   `id = id + o->w` give the walk's registers (o->x in ecx, the sum into it) but fold the o->w load (`add ecx,
+   [eax + 0x18]`, 2 bytes shorter; the image loads it into edx first). o->w through a local, the compare on
+   another variable (xx, yy, t, h, k) and the sum's term orders: = control. */
 
 void d2_DrawWindowText(D2SURF *surf, int win) {
   char tmp1[256];

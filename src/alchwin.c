@@ -549,7 +549,13 @@ int ai_AlchemistSendResearchStart(AIBLD *obj, AHMREC *rec) {
    [ecx + eax] / [edx + eax] where ours has [eax + ecx] / [eax + edx]): its loop temp (c2ids: temp#3c2, key 1f080)
    sorts after d2_Objs_ptr. Longer disabled traces (1..39 lines) move it only together with the rebuilt panel's and
    the first panel's stores (from 22 lines the rebuilt panel's flips, from 33 the first panel's); t block-scoped
-   changes nothing. */
+   changes nothing. Round 12 (c2ids --vn): the three index products are VN 0x39a (u), 0x3c2 (t), 0x3ce (r) against
+   d2_Objs_ptr's symbol id G (0x38 here): the image needs (t & 0x3ff) < G / 2 <= (u & 0x3ff), (r & 0x3ff), i.e. t in
+   [0x400 + G/2 - 12, 0x400 + G/2) with G <= 0x3f. C1 blocks move all three by 32 (t = 0x402 or 0x422 only) and the
+   trace's literals move G (a 17 x 4 grid of literal and operator lines: no hit; past 0x3f G jumps to 0xc1..0x101,
+   which puts u on the wrong side), so a code-neutral VN shift of +0x11..0x1c before t (with +2 blocks) or
+   -4..-0xf (with +3 blocks) is needed; 15 spellings of the panel and state code left the VN count unchanged
+   (a switch for the state chain changes it, and the code). */
 void ai_AlchemistWindow(AIBLD *obj) {
   char msg[0x100];
   char line[0x100];
