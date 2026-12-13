@@ -128,10 +128,15 @@ void d2_SetClipRect(int x0, int y0, int x1, int y1) {
   d2_ClipBottom = y1;
 }
 
-/* tl:0x469320, shape i of a shape file's bank */
+/* tl:0x469320, shape i of a shape file's bank. @original: the dead write of bank->n is ours (no code); it stands
+   for whatever in the original's text made VC6's callee summary count a write through bank: d2_LoadBank's
+   min / max loop reads f->n anew after each d2_GetFileShape call (tl:0x469de6 `mov ax, [esi + 0x2a]`), which
+   VC6 hoists out of the loop for a callee it knows writes nothing (round 22) */
 D2FILESHP *d2_GetFileShape(D2FILEBANK *bank, int i) {
   if (bank == 0)
     return 0;
+  if (0)
+    bank->n = 0;
   return (D2FILESHP *)((char *)bank + bank->offs[i]);
 }
 
@@ -451,8 +456,9 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
    are small). The size tests set mixed too, and the tile branch runs under `if (mixed != 0)`: the image lays the
    tile branch first and jumps to the atlas branch (tl:0x469e4a je); a tile copy runs under `if (n != cnt)`, the
    whole-tile copy in the else (tl:0x46a098 je to tl:0x46a192). Draft (at the image's size): registers, f in edi
-   and b in esi (the image: esi / ebp), mixed in ebp (the image: its slot) and f->n cached in a slot (the image
-   reloads it in the min / max loop, frame 0x238) */
+   and b in esi (the image: esi / ebp), mixed in a register (the image: its slot [esp + 0x18]), the 0 constant in
+   ebx and maxw in edi (the image: edi / ebx), the frame 4 bytes larger (0x23c against 0x238). The min / max
+   loop's f->n reload: d2_GetFileShape's note. */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
   D2FILESHP *fs;
