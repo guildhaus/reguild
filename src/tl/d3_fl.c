@@ -1117,7 +1117,8 @@ void d3fl_PrepareWater(D3FLMAP *map) {
                 k = cmask[(y & map->mask) * map->size + (x & map->mask)];
                 if (!seen[k]) {
                   seen[k] = 1;
-                  if (k < 0xff)
+                  /* unsigned: jae at tl:0x437340 */
+                  if ((unsigned)k < 0xff)
                     n++;
                 }
               }
@@ -1130,7 +1131,9 @@ void d3fl_PrepareWater(D3FLMAP *map) {
               t->wtregs = mem_Alloc(n * sizeof(D3FLTREG), "d3fl:TileRegions");
             nidx = 0;
             t->wib->lpVtbl->Lock(t->wib, 0, 0, (BYTE **)&ip, 0);
-            for (reg = 0, n = 0; reg < 256; reg++)
+            /* the regions below 0xff (cmask's no-water mark): the row offset stops at
+               0x156a8 = 0xff * 0x158 (tl:0x4376ef) */
+            for (reg = 0, n = 0; reg < 0xff; reg++)
               if (seen[reg]) {
                 start = nidx;
                 vmin = 0x40000000;
