@@ -4666,10 +4666,11 @@ void d2_RaiseViewWindows(int v) {
 /* tl:0x463d60, the TL's: a picture item is opened with whatever d2_FindPic returns (tl:0x46426a..0x46428f: no -1
    test between the call and d2_WinOpenPic, the exe's has one); the version-0 font: the image tests fnt and lays the
    movsx arm first (tl:0x46453c je / movsx eax, ax / jmp), so fnt != 0 is the if; the move at the end runs when x
-   OR y is set (tl:0x464618 jne past the y test into the d2_MoveObj call). Draft (round 13: raw 1 byte short of
-   the image's 2307): the version-0 parent's index sum (tl:0x463faa lea edx, [esi + ecx]: idx first, kept in esi;
-   ours add ecx, esi) and the version-2 margins' load order (tl:0x4641b1 m[2] before m[1]); the four margin
-   statements in all 24 orders and idx's place in the declaration compile the same */
+   OR y is set (tl:0x464618 jne past the y test into the d2_MoveObj call); the version-0 parent read twice as the
+   version-2 one (one load, kept in esi). Draft (round 13: 4 bytes): the four SIB stores d2_Objs_ptr[o].checkable /
+   interactive (tl:0x4642b2.. [edx + ecx + 0x58]: the global first; ours the o * 0xbc temporary first). Its
+   temporary's id (rank 0xde behind the first, d2_Objs_ptr's id 0x2f) needs (id & 0x3ff) <= 0x17, which no C1
+   block count gives together with the parent sum's order (c2ids: the ranks lie 0xb6 apart) */
 int d2_OpenForm(int x, int y, char *name) {
   char buf[0x100] = "";
   char msg[0x100];
@@ -4715,9 +4716,8 @@ int d2_OpenForm(int x, int y, char *name) {
     r = &d2_Forms2[i].h;
     if (ver == 0) {
       r = &d2_Forms0[i].h;
-      idx = d2_Forms0[i].parent;
-      if (idx != 0) {
-        pw = d2_Views_jzo5[view].wins[idx - 1];
+      if (d2_Forms0[i].parent != 0) {
+        pw = d2_Views_jzo5[view].wins[d2_Forms0[i].parent - 1];
         pww = &d2_WinsTbl[pw];
       }
     } else if (ver == 2) {
@@ -4760,10 +4760,11 @@ int d2_OpenForm(int x, int y, char *name) {
         ww->bgpic = d2_FindPic(r2->pic);
         d2_AddRefcount(ww->bgpic);
       }
-/* tl:0x4641aa: the image stores left, top, right, bottom */
+/* tl:0x4641aa: the image stores left, top, right, bottom; the statements in the exe's order (left, right, top,
+   bottom) are the ones VC6 schedules so */
       ww->ml = r2->m[0];
-      ww->mt = r2->m[2];
       ww->mr = r2->m[1];
+      ww->mt = r2->m[2];
       ww->mb = r2->m[3];
       if (ww->flags & 4) {
         idx = d2_FindPic(r2->frame);
@@ -4848,27 +4849,16 @@ int d2_OpenForm(int x, int y, char *name) {
     d2_MoveObj(x, y, ww->parent);
   if (ww->x + ww->w > d2_ScreenWidth)
     d2_MoveObj(d2_ScreenWidth - ww->w, ww->y, ww->parent);
-  /* @original dead code, no instruction: VC6 orders the tail strcpy's [esi+eax] by the hash of its temporaries'
-     ids, and these 2 x 34 sums move the optimizer's ids into the original's window (C1 id blocks) */
+  /* ours, dead code, no instruction: VC6 orders the commutative operands of a sum by a hash of their symbol /
+     temporary ids (vc6-matching, "The hash in a commutative operand's sort key"); this sum's C1 temporaries (one
+     block of 32 ids each, 30 blocks with it, 27 without) put the version-0 parent's index sum (tl:0x463faa lea
+     edx, [esi + ecx]) and the tail strcpy's [ecx + esi] (tl:0x4645ea) into the image's order: sums of 9 to 24+
+     terms do, 0 to 8 do not */
   if (0) {
-    n = d2_Views_jzo5[view + 0].wins[i + 0] + d2_Views_jzo5[view + 1].wins[i + 1] + d2_Views_jzo5[view + 2].wins[i + 2] + d2_Views_jzo5[view + 3].wins[i + 3] +
-        d2_Views_jzo5[view + 4].wins[i + 4] + d2_Views_jzo5[view + 5].wins[i + 5] + d2_Views_jzo5[view + 6].wins[i + 6] + d2_Views_jzo5[view + 7].wins[i + 7] +
-        d2_Views_jzo5[view + 8].wins[i + 8] + d2_Views_jzo5[view + 9].wins[i + 9] + d2_Views_jzo5[view + 10].wins[i + 10] + d2_Views_jzo5[view + 11].wins[i + 11] +
-        d2_Views_jzo5[view + 12].wins[i + 12] + d2_Views_jzo5[view + 13].wins[i + 13] + d2_Views_jzo5[view + 14].wins[i + 14] + d2_Views_jzo5[view + 15].wins[i + 15] +
-        d2_Views_jzo5[view + 16].wins[i + 16] + d2_Views_jzo5[view + 17].wins[i + 17] + d2_Views_jzo5[view + 18].wins[i + 18] + d2_Views_jzo5[view + 19].wins[i + 19] +
-        d2_Views_jzo5[view + 20].wins[i + 20] + d2_Views_jzo5[view + 21].wins[i + 21] + d2_Views_jzo5[view + 22].wins[i + 22] + d2_Views_jzo5[view + 23].wins[i + 23] +
-        d2_Views_jzo5[view + 24].wins[i + 24] + d2_Views_jzo5[view + 25].wins[i + 25] + d2_Views_jzo5[view + 26].wins[i + 26] + d2_Views_jzo5[view + 27].wins[i + 27] +
-        d2_Views_jzo5[view + 28].wins[i + 28] + d2_Views_jzo5[view + 29].wins[i + 29] + d2_Views_jzo5[view + 30].wins[i + 30] + d2_Views_jzo5[view + 31].wins[i + 31] +
-        d2_Views_jzo5[view + 32].wins[i + 32] + d2_Views_jzo5[view + 33].wins[i + 33];
-    n = d2_Views_jzo5[view + 1].wins[i + 0] + d2_Views_jzo5[view + 2].wins[i + 1] + d2_Views_jzo5[view + 3].wins[i + 2] + d2_Views_jzo5[view + 4].wins[i + 3] +
-        d2_Views_jzo5[view + 5].wins[i + 4] + d2_Views_jzo5[view + 6].wins[i + 5] + d2_Views_jzo5[view + 7].wins[i + 6] + d2_Views_jzo5[view + 8].wins[i + 7] +
-        d2_Views_jzo5[view + 9].wins[i + 8] + d2_Views_jzo5[view + 10].wins[i + 9] + d2_Views_jzo5[view + 11].wins[i + 10] + d2_Views_jzo5[view + 12].wins[i + 11] +
-        d2_Views_jzo5[view + 13].wins[i + 12] + d2_Views_jzo5[view + 14].wins[i + 13] + d2_Views_jzo5[view + 15].wins[i + 14] + d2_Views_jzo5[view + 16].wins[i + 15] +
-        d2_Views_jzo5[view + 17].wins[i + 16] + d2_Views_jzo5[view + 18].wins[i + 17] + d2_Views_jzo5[view + 19].wins[i + 18] + d2_Views_jzo5[view + 20].wins[i + 19] +
-        d2_Views_jzo5[view + 21].wins[i + 20] + d2_Views_jzo5[view + 22].wins[i + 21] + d2_Views_jzo5[view + 23].wins[i + 22] + d2_Views_jzo5[view + 24].wins[i + 23] +
-        d2_Views_jzo5[view + 25].wins[i + 24] + d2_Views_jzo5[view + 26].wins[i + 25] + d2_Views_jzo5[view + 27].wins[i + 26] + d2_Views_jzo5[view + 28].wins[i + 27] +
-        d2_Views_jzo5[view + 29].wins[i + 28] + d2_Views_jzo5[view + 30].wins[i + 29] + d2_Views_jzo5[view + 31].wins[i + 30] + d2_Views_jzo5[view + 32].wins[i + 31] +
-        d2_Views_jzo5[view + 33].wins[i + 32] + d2_Views_jzo5[view + 34].wins[i + 33];
+    n = d2_Views_jzo5[view + 0].wins[i + 0] + d2_Views_jzo5[view + 1].wins[i + 1] + d2_Views_jzo5[view + 2].wins[i + 2] +
+        d2_Views_jzo5[view + 3].wins[i + 3] + d2_Views_jzo5[view + 4].wins[i + 4] + d2_Views_jzo5[view + 5].wins[i + 5] +
+        d2_Views_jzo5[view + 6].wins[i + 6] + d2_Views_jzo5[view + 7].wins[i + 7] + d2_Views_jzo5[view + 8].wins[i + 8] +
+        d2_Views_jzo5[view + 9].wins[i + 9];
   }
   return view;
 }
