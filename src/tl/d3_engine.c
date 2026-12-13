@@ -1486,44 +1486,9 @@ char d3_GetBounds(D3OBJECT *obj, D3OBJECT *camera, D3VECTOR *center,
   }
   return ok;
 }
-/* 0x43da00, d3_ForEachObject2 callback: the inverse of d3_InflateObject, frees the geometry (keys and
-   triangles) it built for every surface; a visible surface is faded out through d3_SetObjectAlpha first. */
-
-void d3_DeflateObject(D3OBJECT *obj) {
-  char any;
-  D3TEXFLAGS f;
-  int i;
-
-  if (obj && obj->material) {
-    any = 0;
-    for (i = 0; i <= 3; i++) {
-      if (obj->material->surf[i].nkeys > 0) {
-        any = 1;
-        if (obj->material->surf[i].flags.f.b[0] < 0xff ||
-            (obj->material->surf[i].flags.f.b[2] & 1)) {
-          memset(&f, 0, sizeof(f));
-          f.b[2] &= 0xfe;
-          f.b[0] = 0xff;
-          d3_SetObjectAlpha(obj, &obj->material->surf[i], f);
-        }
-        obj->material->surf[i].ntris = 0;
-        obj->material->surf[i].nkeys = 0;
-        if (obj->material->surf[i].keys) {
-          mem_Free(obj->material->surf[i].keys);
-          obj->material->surf[i].keys = 0;
-        }
-        if (obj->material->surf[i].tris) {
-          mem_Free(obj->material->surf[i].tris);
-          obj->material->surf[i].tris = 0;
-        }
-      }
-    }
-    obj->info = 0;
-    if (any)
-      d3_ForEachObject(d3_DefaultScene, 0, 0x86,
-                       (D3OBJECTCB)d3_LightRemoveRecords, obj);
-  }
-}
+/* not in the TL: the exe's d3_DeflateObject (0x43da00, it passes the exe's software lighting
+   d3_LightRemoveRecords to d3_ForEachObject) is not in the image; the TL deflates no object (d3_DeflateScene
+   below) */
 /* tl:0x433780, unloads the scene data and sets d3_SceneFlags to flags: the terrain's tiles are freed
    (d3fl_FreeTiles), with flag 2 after a call of the image's survivor of the empty functions (tl:0x413700, named
    d3t_InflateObjectTree in addrs/tl.txt; which empty function the source called is not known); the TL deflates no object

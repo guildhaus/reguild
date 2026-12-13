@@ -232,7 +232,7 @@ char d2_szGfxDir[256]; /* 0xf8ef80, the game root path */
 int d2_HelpX;    /* 0xfa5f00 */
 int d2_HelpY;    /* 0xfa5f04 */
 D3RECT
-d2_rRectDirty; /* 0xfb9060, the rectangle d2_AddDirty tests against (one memset clears it) */
+d2_rRectDirty; /* 0xfb9060, the rectangle the exe's d2_AddDirty tests against (one memset clears it) */
 
 /* 0x4687a0, drops the picture that was used longest ago (not locked, not in use); 0 if there is none */
 
@@ -483,40 +483,9 @@ int d2_AddToWin(int obj, int win) {
 /* the TL's is empty: sv_RunFrame calls the empty functions' ICF survivor here (tl:0x51efea, the image's
    d3t_InflateObjectTree) */
 void d2_FlushDirty(void) {}
-/* 0x468eb0, adds a rectangle (clipped, x made even) to the dirty list of the current page */
-
-void d2_AddDirty(int x, int y, int w, int h) {
-  int i = dd_Page;
-  int n = d2_DirtyCount[i];
-  D2RECT **dp;
-
-  if (n < 0x300) {
-    if (x > d2_ClipRight)
-      x = d2_ClipRight;
-    if (x & 1) {
-      x--;
-      w = (w + 2) & ~1;
-    }
-    if (y + h > d2_ClipBottom)
-      h = d2_ClipBottom - y;
-    if (x + w > d2_ClipRight)
-      w = d2_ClipRight - x;
-    if (y < d2_ClipTop)
-      y = d2_ClipTop;
-    if (x < d2_ClipLeft)
-      x = d2_ClipLeft;
-    if (0 < w && 0 < h &&
-        (y <= d2_rRectDirty.top || y + h >= d2_rRectDirty.bottom ||
-         x <= d2_rRectDirty.left || x + w >= d2_rRectDirty.right)) {
-      dp = &d2_Dirty[dd_Page];
-      (*dp)[n].x = x;
-      (*dp)[n].y = y;
-      (*dp)[n].w = w;
-      (*dp)[n].h = h;
-      d2_DirtyCount[i]++;
-    }
-  }
-}
+/* not in the TL: the exe's d2_AddDirty (0x468eb0) is not in the image, and the TL has no page counter for it to
+   index d2_Dirty with (the exe's dd_Page; cm_DrawFightTime marks no rectangle, tl:0x4c6f63). Its data stay:
+   the image holds d2_Dirty (tl:0x71b89c, d2_Open allocates and d2_Exit frees it) and d2_rRectDirty (tl:0xfe58e0) */
 /* 0x468fb0, adds a rectangle (clipped, x made even) to the shapes of a buffer */
 
 void d2_AddShape(int x, int y, int w, int h, D2VIEW *buf) {
@@ -1924,64 +1893,8 @@ void d2_HidePicture(void) {
   d2_BackgroundPic = -1;
   d2_BackgroundTex = 0;
 }
-/* 0x46d040, draws a picture (or a frame of one) at x, y on a surface */
-
-void d2_DrawPic(int x, int y, int pic, D2SURF *surf) {
-  int sel, type, t;
-  void *data = 0;
-
-  if (pic > d2_NPics)
-    return;
-  sel = -1;
-  t = d2_Pics[pic].type;
-  if ((t == 5 || t == 8) && d2_Pics[pic].offset == 0) {
-    if (d2_Pics[d2_Pics[pic].base].data == 0)
-      data = d2_GetPic(pic);
-    sel = pic;
-    pic = d2_Pics[pic].base;
-  } else {
-    if (d2_Pics[pic].data == 0)
-      data = d2_GetPic(pic);
-  }
-  if (d2_Pics[pic].flags & 2)
-    pic += d2_PicBase;
-  if (data == 0)
-    data = d2_Pics[pic].data;
-  if (sel == -1)
-    type = d2_Pics[pic].type;
-  else
-    type = d2_Pics[sel].type;
-  if (d2_LockSurface(surf) == 0)
-    return;
-#ifdef REA_FRAME_DUMP
-  REA_DUMP_TRACE((rd_f, "%u DrawPic %d type=%d at %d,%d %dx%d sel=%d\n",
-                  GetTickCount(), pic, type, x, y, d2_Pics[pic].w,
-                  d2_Pics[pic].h, sel));
-#endif
-  switch (type) {
-  case 1:
-  case 4:
-    /* @original: a test of x with identical arms (VC6 merges them and drops the compare; its
-       reference of x alone makes y the candidate created first, so x takes esi) */
-    if (x < 0)
-      d2_DrawShape((short)x, (short)y, surf, data, 0);
-    else
-      d2_DrawShape((short)x, (short)y, surf, data, 0);
-    break;
-  case 0x11:
-    d2_DrawNothing(x, y, surf, data);
-    break;
-  case 5:
-  case 8:
-    if (sel != -1)
-      d2_DrawShape((short)x, (short)y, surf, data, (char)(sel - pic));
-    else
-      d2_DrawShape((short)x, (short)y, surf, data, 0);
-    break;
-  }
-  d2_AddDirty((short)x, (short)y, d2_Pics[pic].w, d2_Pics[pic].h);
-  d2_UnlockSurface(surf);
-}
+/* not in the TL: the exe's d2_DrawPic (0x46d040, the only caller of d2_AddDirty here) is not in the image and
+   no TL code calls it */
 /* 0x46d220, draws the caption of an object (style bit 4: below it, bit 0x20: with a sprite behind) */
 
 void d2_DrawObjCaption(D2OBJ *o) {
@@ -5520,42 +5433,8 @@ void d2_SetObjFont(int obj, int font) {
     break;
   }
 }
-/* 0x476110, one step of the dissolve of a picture onto the screen */
-
-void d2_DissolveStep(D2DISSOLVE *d) {
-  int i;
-  unsigned short *dst;
-
-  if (d != 0 && d->mask != 0) {
-    d->step += 8;
-#ifdef REA_FRAME_DUMP
-    REA_DUMP_TRACE((rd_f, "%u Dissolve step=%d %dx%d at %d,%d pitchpix=%d\n",
-                    GetTickCount(), d->step, d->w, d->h, d->x, d->y,
-                    dd_StridePixelsVal));
-#endif
-    if (d->step <= 0xff) {
-/* no d2_SetBlitParams in the TL (src/tl/shp.c); this function is not in its image */
-    } else {
-      for (i = 0; i < d->h; i++) {
-        dst = d2_ScreenSurf->bits + (d->y + i) * dd_StridePixelsVal + d->x;
-        memcpy(dst, (unsigned short *)d->src + d->w * i, d->w * 2);
-      }
-    }
-    if (d->step > 0x120) {
-      if (d->mask != 0) {
-        mem_Free(d->mask);
-        d->mask = 0;
-      }
-      if (d->src != 0) {
-        mem_Free(d->src);
-        d->src = 0;
-      }
-      d2_RemoveObj(d->obj);
-      mem_Free(d);
-      d2_CurrentDissolve_idx = 0;
-    }
-  }
-}
+/* not in the TL: the exe's d2_DissolveStep (0x476110, it copies to the screen with the exe's dd_StridePixelsVal)
+   is not in the image and no TL code calls it */
 /* 0x476220, plots a point (pen size 0, 1 or 2) on the paintbox of the current window */
 
 void d2_Plot(int x, int y, unsigned char r, unsigned char g, unsigned char b) {

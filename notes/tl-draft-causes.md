@@ -190,6 +190,20 @@ rounds (needs 0x800..0x80c; counter renames move it by 1..2 each); CalculateAnim
 (0x807 -> 0x828, needs 0x800). Not reached (stopped): d3_SetLightSet, d3s_TerrainShadowMesh, d3t_GetFootprint and
 the larger drafts (d3s_Project upward). dcp status tl: 8439 / 54.
 
+Round 19 (2026-12-13, the link stubs at the end of src/tl/d8_vesa.c). The block defined, not in the image, only so
+that the TL linked: d3d_Error, dd_LockNoWait, dd_Unlock (the exe's DirectDraw layer), d3_LightRemoveRecords (the
+exe's software lighting), d3fl_Flush (the exe's floor cache), the data d3d_D3D, d3d_Device, d3d_hr_ayu7, dd_WVar,
+dd_HVal, dd_Page, dd_StridePixelsVal and the counter d8_StubCalls. With the block removed the link missed three:
+dd_Page (d2_AddDirty), dd_StridePixelsVal (d2_DissolveStep), both in src/tl/d2.c, and d3_LightRemoveRecords
+(d3_DeflateObject, src/tl/d3_engine.c); the other ten were named by nothing the TL compiles any more (d3_interface's
+users sit under #ifndef DCP_TARGET_tl, src/tl/d3_engine.c no longer calls the lock / flush functions). None of the
+three referencing functions is in the image (addrs/tl.txt), and the TL has no page or stride datum under another
+name: they are exe code the copies kept. Deleted from the TL copies: d2_AddDirty, its only caller here d2_DrawPic
+(itself called by nothing in the TL), d2_DissolveStep, d3_DeflateObject (nothing calls the last two). The data the
+image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is left; dd_EnumDrivers above it stays
+(the Rich header's import-library count). All three targets unchanged: exe 7377/7377, server 1116/1117, tl
+8439/8493, nothing fell. No other link stub of this kind in src / include.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |

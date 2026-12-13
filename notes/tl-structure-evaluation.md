@@ -124,6 +124,9 @@ src/tl/d8_vesa.c ends with an 80-line STUB section, not in the image: 13 minimal
 d3d_Init, d3fl_Flush, d3_LightRemoveRecords, d2_Convert16ToRgb), 9 data (d3d_hr_ayu7, dd_Page, ..), and a table of
 references keeping the D3DX8 functions the TL's not yet reconstructed code calls. They exist because shared units
 still name exe-only functions in code the TL compiles (or would, until their TL forms are in).
+Gone (round 19, notes/tl-draft-causes.md): the last of them (d3d_Error, dd_LockNoWait, dd_Unlock,
+d3_LightRemoveRecords, d3fl_Flush and seven data) were needed only by exe code the TL copies kept (d2_AddDirty /
+d2_DrawPic, d2_DissolveStep, d3_DeflateObject: none in the image), which is deleted from the copies.
 
 ### Functions defined elsewhere in the TL
 
