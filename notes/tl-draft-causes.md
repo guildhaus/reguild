@@ -403,6 +403,43 @@ flags 38, const 0 41: no form tried. The other six not reached this round. No so
 sizes unchanged (table of round 29 stands), dcp status tl 8452 / 41, raw image 1953155 bytes differ, /OPT:ICF 60 of
 64 (icfsim unchanged, nothing refitted).
 
+Round 31 (2026-12-14, the off-size drafts with the priority probe, hkdiff / hksweep / c2trace --prio; cut short for
+another task): no source change, sizes unchanged (round 29's table stands), dcp status tl 8452 / 41. Measured:
+
+- ai_ShowBldCarts: the probe's window is exactly an ORDER, dest > k#1bf > i (dest 164, i 164, k#1bf 144 now; the
+  tie dest / i goes to i). `_i:-21 .. -60` gives diff 0, `_i:-20` or less 28, `_i:-90` 24 again;
+  `k#1bf:10,_i:-11`, `k#1bf:19,_i:-2`, `_dest:30,k#1bf:25` give 0; k#1bf above dest (`k#1bf:21`) 37. i - k#1bf = 20 is
+  the loop's own shape: the latch counts i twice (inc + the compare, +40 at P 5) against the IV's once (+20), the
+  def blocks cancel (+6 - 2 against +4), every other block references both alike (blocks 9 and 16 through the
+  i * 4 CSE temps temp#10e / temp#21a, one i reference each). So a form with i and the IV in the same blocks can
+  not do it; the lever must reference k#1bf (or remove an i reference) in a block the other does not touch.
+  Ruled out (hkdiff, all 36 = control or worse): `continue` for the button test, while / do-while loops, the
+  CreateWinText pair written in both job arms (191 instructions, not cross-jumped), a named row y (k renamed,
+  144), dest through a second local with an else, txt_Format moved behind the arms with a goto, txt_Format in
+  both arms of the 'D' test (184, not merged). `i = 0` at the top (also `ai_BldCartCount = i = 0`, `= i`, while /
+  do / goto loops after it): i 145, and with `_i:-2` on top the only difference left is the jump threading of the
+  clamp arm (`mov [count], 3; jmp` against the image's `mov eax, 3; mov [count], eax; cmp eax, ebx`): the image's
+  guard compares with the const-0 web in ebx, so the for-init form is right and only the order is missing.
+- d2_CreateWindow (src/tl/d2.c): `_j:-6` (and -8 .. -40) gives diff 24, not 0: the callee-saved layout is the
+  image's (flags ebx, 0 in ebp, i in the slot), the rest is scratch registers in the three desc / memset blocks
+  (`lea edx, [esp]` before rep stosd, eax / ecx) and the tail. The image also splits i: a tail piece in edi
+  loaded after the second mem_Alloc (tl:0x462270 `mov edi, [esp + 0x18]`) serves the three WinOpenPic calls,
+  d2_LastWindow and the return; the pic / input stores reload the slot twice (tl:0x46219b, 0x4621b5). j's terms:
+  +6 def, -39 through the surface blocks, +44 (pic, input, P 11), +4, +28, +8 (return).
+- sv_TabButtonRow: no name pair (8 names x 6 deltas, --pairs) nor coordinate descent (10 names x 10 deltas)
+  passes diff 23 (control 29; best `_row:-15..-60`: row to edx as in the image, but w#2 then takes ecx and the
+  wmax piece of the entry / after-loop lines still finds no register). On top of `_row:-15`, single queue
+  inserts (C2HACKQ N:+-40, N 1..34 swept) reach 17 at best (Q22:-40, Q34:-40). So the image's layout is not a
+  priority change of the first-pass names: it needs the pass-3 piece wmax#2 (lines wmax = 0, the after-loop
+  tests, step, wmax / 2) served into ecx, a split / interference matter.
+- d2_DrawTextLine: the 48 bytes are mostly one head merge: the image hoists the strlen setup of both character
+  loops (`or ecx, -1; xor ebp, ebp; lea edi, [edi + d2_TextSegs_tbl text]`, tl:0x45f018) above the `hl` test,
+  which needs both arms to begin with identical instructions (the segment offset in edi, k#338). Swapping the
+  arms (`if (!hl)`) is worse (226 against 220). d2_RedrawView: as round 7 (mode in the frame slot), not reworked.
+- d3fl_PrepareWater, d3sm_ShadowCB, d2_DrawSlider: not reached.
+
+Raw image unchanged (1953155 bytes differ); /OPT:ICF 60 of 64 (icfsim unchanged, nothing refitted).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
