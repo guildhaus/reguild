@@ -88,6 +88,20 @@ serves flags before j), DrawSlider's spr0->h hoisted above the greyed test by he
 picks eax for it, one rover step apart) and the arrows' sums' operand orders. d2_DrawWindow: slot permutation only.
 dcp status tl: 8429 / 64.
 
+Round 14 (2026-12-13, d3_fl's drafts): meaning and declarations read from the image. d3fl_MakeLight 1772 -> 2
+differing (the map->height[idx] operand order left; dead-block id sweeps over a whole 0x400 period and local
+declaration orders do not flip it): min(0xff, c) clamps (jbe), layers[k] indexing (the pointer at the first
+field), h read before lp, v / rc / gc / bc as block locals of the layer loop (the image's shared slots; frame 0x84
+-> 0x70), n a D3VECTOR4, v++ before i++. d3fl_DrawWater 1428 -> 141 (masked 33 -> 14 hunks): min(0xff, c), the
+region's f assigned inside the p.x sum (fst), v++ before x++, the draw loop's texture in a local; left: allocation
+and load order at the head and the draw call's arguments. d3fl_BuildLayers 5260 -> 4730 at the room's size (masked
+73 -> 9): the diagonal bit with & 0x80 (jns), the uv stores through map->lightofs, the jitter's
+((float)rand() / RAND_MAX), loop init / step orders, nv before blendAdd, attr[0] before attr[1]; left: slot
+sharing and three allocation hunks. d3fl_PrepareWater unchanged (3328, masked 43): the diagonals loop's `(j + 1)
+& map->mask` needs one C1 block more (first id 0x7c0), which breaks the mask loop (51 hunks); the rest is
+allocation (t reloaded in both arms after the TileRegions alloc, tl:0x4373bb). d3fl_MakeDivide (28) and
+d3fl_Prepare (21): no change (the store's association and the prologue's push edi). dcp status tl: 8429 / 64.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |

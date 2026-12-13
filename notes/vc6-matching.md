@@ -3415,6 +3415,8 @@ copied back into short predecessors only after all of this.
 
 ### Unsigned, signed and float jcc
 
+- **The sign bit of a byte**: `if (b & 0x80)` gives `cmp byte ptr [..], 0; jns` (the else arm inline), `if
+  ((signed char)b < 0)` gives `jge` (d3fl_BuildLayers' diagonal bit, tl:0x435e2a).
 - **Unsigned byte `jbe` against `je`**: `test cl,cl; jbe` is `x <= 0` / `x > 0`, `je`/`jne` is `== 0` / `!= 0` /
   `x`; signed `char` `jle`. Per function, even in a macro (G12_TITLED's `officeKind > 0`): check the branch, not
   the type (0x4e81e6, 0x4e820f, d3fl_UpdateTiles, g3 0x4937a0). `test dl,dl` + `ja` is `if (x <= 0)` (he.c
@@ -3428,6 +3430,8 @@ copied back into short predecessors only after all of this.
 
 ### min / max and clamps
 
+- **Unsigned clamp `cmp eax, 0xff; jbe` against `jb`**: `rc = (unsigned char)min(0xff, rc)` gives jbe,
+  `min(rc, 0xff)` jb (d3fl_MakeLight / d3fl_DrawWater, tl:0x437ee3 / 0x4396e3).
 - **Operand order shows in the jcc**: `max(1, n)` / `if (n < 1) n = 1` `jge`, `max(n, 1)` `jg`; `max(5, v / 4)`
   jge / `max(v / 4, 5)` jg; `min(0xff, iv)` `jle` / `min(iv, 0xff)` `jl`; `max(1, v)` jae / `max(v, 1)` jbe;
   `max(min(d.max, n), d.min)` `cmp eax,esi; jl` (0x4b09f0 byte). Try both orders per statement.
@@ -3514,6 +3518,10 @@ copied back into short predecessors only after all of this.
 Rotation, test position, countdown, induction variables and strength reduction, pointer walk against index loop, bounds, search loops.
 
 ### How c2.dll picks the base of a strength-reduced pointer (read from the compiler)
+
+Short form (d3fl_MakeLight, TL): `for (k = 0; k < 8; k++) { l = &tile.layers[k]; .. l->nUniqueVerts ..}` starts
+the pointer at the first field read (`lea eax, [esi + 0xc0]`), `for (.., l = layers; ..; k++, l++)` at the
+element's start (+0x14 lower): read the lea's displacement in the image to tell the two.
 
 The rule behind "the base sits on the wrong field" (globlopt.c; C2 13.00.9044, image base 0x10700000; found on
 d2_OpenForm, 325 -> 2 ins):
@@ -3906,6 +3914,9 @@ d2_OpenForm, 325 -> 2 ins):
 
 ### Counters, countdowns and increment order
 
+- **`for (..; i < n; i++, v++)` against `v++, i++`**: the step order decides which induction value is loaded
+  first at the latch and so which register it gets; the image's `mov ebx, [v]; mov eax, [i]; .. add ebx, 0x18;
+  inc eax` is `v++, i++` (d3fl_MakeLight 8 -> 0 masked hunks; d3fl_DrawWater's `v++, x++` 30 -> 20).
 - **The counter in a frame slot, `i + 1` in a callee-saved register for the body's calls and the latch (`mov
   edx,[i]; lea ebx,[edx+1]` .. `cmp ebx,eax; mov [i],ebx; jl`), the frame one slot larger; ours `mov ebx,1` before
   the loop, `inc ebx; lea edx,[ebx-1]; cmp edx,..`**: i had a plain use in the loop besides `i + 1` and the test.
@@ -5553,6 +5564,9 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Frame bigger or smaller: vectors and padded arrays
 
+- **Fix the slot sharing before sizing vectors**: with function-scope address-taken locals, a D3VECTOR in
+  place of a D3VECTOR4 gave the image's frame size by accident; once the locals were block locals (see Shared
+  slots) the D3VECTOR4 was right again and matched every slot (d3fl_MakeLight, 292 -> 2 bytes).
 - **A 4/12/16-byte gap, or 4-byte holes after groups of three float slots**: `D3VECTOR4` locals (w never
   touched), also for temporaries, declared in the blocks that use them; VC6 keeps some fields on the FPU, others
   in their slot (a scalar inside an accumulator's slot was its `.y`; a 16-byte slot with only x and z of a sum).
@@ -5932,6 +5946,12 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 
 ### Shared slots
 
+- **Address-taken locals that share slots with earlier loops' locals in the image are block locals**: rc / gc /
+  bc passed to d3fl_FtoI2 and v passed to LockVertexBuffer at function scope each keep a slot of their own
+  (frame 0x84); declared in the layer loop's block (`for (k..) { D3FLVERT *v; unsigned int rc, gc, bc; ..}`)
+  they share with the sun loop's size / row offset and v with map's parameter slot [ebp+8], as the image
+  (frame 0x70). In a macro body they were two sets (one per expansion); the image's one slot per color for
+  both vertex loops put them in the enclosing loop block (d3fl_MakeLight, TL).
 - **A big window pump (100s of blocks, 40+ slots) whose slots hold other variable mixes than ours**: read the
   original's slot groups before any respelling. Follow the push depth over the flow graph (each `[esp+N]` minus
   the pending pushes; scratchpad script slotflow.py of ai_TransportWindow) and list per slot the instructions
@@ -6314,6 +6334,9 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
 
 ### Loads hoisted early or kept late
 
+- **A field loaded at a loop's head and kept across calls (`mov ebp, [ecx+4]` before d3_SetBlendState, used
+  for SetTexture)**: a local read at the head (`tex = reg->tex2;`), not `reg->tex2->d3dtex` at the use
+  (d3fl_DrawWater, tl:0x4398a7).
 - **Loads of a local held behind stores through a pointer** (`mov eax,[pos.x]; mov [edi+0x90],eax; mov ecx,..` where the original loads all three, then stores): the local's address went to a call at function scope; declare it in the block that fills it (`if (..) { D3VECTOR4 pos; bio_rd_v3(f, &pos); if (map) map->orgx = pos.x; .. }`): the block local does not alias the pointer and the loads hoist (d3io_ReadFloor byte; no lever: int casts, float locals, struct cast, element loop).
 - **Loads after a struct copy in the original, before it in ours, one call takes `&local`** (the callee
   summary): for a function defined above in the unit VC6 keeps a summary and uses it at every later call; an
@@ -7405,6 +7428,8 @@ the stack at every instruction.
 
 ### Values kept on the FPU vs stored and reloaded
 
+- **`fild; fst [f]; fmul ..` where ours has `fstp [f]; fld [f]`**: the assignment inside the first use, `p.x =
+  map->scale * (f = (float)r->x0) + p.x;` (d3fl_DrawWater, tl:0x439381; 1411 -> 141 bytes).
 - **Products stored into an array AND kept in frame temporaries across a call (`fst [tmp]` beside `fstp
   [S+k]`), reused after the call**: the source keeps them in scalar locals (`sx1 = sl->weight * f1->scale.x;
   S[k][0] = sx1;` .. call .. `S[k][0] = w[k][0] * sx1;`); recomputing or re-reading the array after the call
@@ -7627,6 +7652,9 @@ the stack at every instruction.
 
 ### Constants: float vs double, pooled literals, reciprocals
 
+- **`fmul [1/32767]; fmul j; fadd st(0), st` against one folded constant**: `((float)rand() / RAND_MAX) * j * 2`
+  keeps 1/RAND_MAX and the doubling; `rand() * (1.0f / RAND_MAX) * j * 2` folds 2 / RAND_MAX into one literal
+  (d3fl_BuildLayers, tl:0x435a4f).
 - **`fstp` of a loop's float store before the pointer `add`, ours after `dec`**: `(float)(x * 0.001)` - the
   explicit narrowing cast of the double product keeps the store in place (gv_AllocAvatar, now an index loop over
   GVAVATAR.mood[j][1]). No lever: `/ 1000.0`, `0.001 * x`, `(double)x * 0.001`.

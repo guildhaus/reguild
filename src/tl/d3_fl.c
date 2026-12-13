@@ -852,7 +852,11 @@ void d3fl_BuildLayers(D3FLMAP *map) {
 /* tl:0x436740, finds the water tile type ("WASSER"), builds the water height map, its regions and the water
    strips of the tiles, their index buffers (the triangles region by region, "d3fl:TileRegions") and the size of
    their vertex buffers (d3fl_Inflate creates them) 
-   Draft: 0x10 longer than the image; before the TL tile part (from +0xc80) stack slots only. */
+   Draft: 0x10 longer than the image; before the TL tile part (from +0xc80) stack slots only. Round 14: the
+   diagonals loop's `(j + 1) & map->mask` (j + 1 first in the image) wants the optimizer's first id one C1 block
+   later (0x7c0), which breaks the mask loop's orders (51 masked hunks): the two windows exclude each other. The
+   tile part's extra bytes are allocation: ours keeps t in ebx in both arms of the TileRegions alloc (a jmp over
+   the reload), the image reloads it once at the join (tl:0x4373c1). No meaning difference found. */
 
 void d3fl_PrepareWater(D3FLMAP *map) {
   char msg[256];
