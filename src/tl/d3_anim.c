@@ -1108,37 +1108,40 @@ D3ANIMDATA *d3_FindAnim(char *name) {
       return a;
   return 0;
 }
-/* The copy of the morph frames' vertex arrays: bytes up to the next dword boundary, dwords, the rest
-   (inlined at its four calls; the original has no function for it). */
-static __inline void d3anim_Copy3(void *dst, void *src, int len) {
-  /* clang-format off */
-  __asm {
-    mov edi, dst
-    mov esi, src
-    mov ebx, len
-    lea ecx, [edi+edi*2]
-    and ecx, 3
-    sub ebx, ecx
-    jle tail
-    rep movsb
-    mov ecx, ebx
-    and ebx, 3
-    shr ecx, 2
-    rep movsd
-  tail:
-    add ecx, ebx
-    rep movsb
-  }
-  /* clang-format on */
+/* The copy of the morph frames' vertex arrays: bytes up to the next dword boundary, dwords, the rest (inlined at
+   its four calls; the original has no function for it). A macro as the unit's other copies are written (D3_COPY in
+   d3.h, D3PATH_COPY in d3_anim.h, D3ANIM_COPY_TO above): size, source and destination through temps, in this order
+   (the other orders change d3anim_CreateMorphAnim's code). The exe's src/d3_anim.c has it as a static __inline
+   function (ours): the same code, but one function's declarations more in front of the morph, which the exe's
+   count needs and the TL's does not (round 23, notes/tl-layout-deferred.md: with the function the TL's
+   d3anim_CreateMorphAnim is 8 bytes off, two parameter reloads in the other order). */
+/* clang-format off */
+#define D3ANIM_COPY3_LABEL(n) D3_ZERO_CAT(d3anim_copy_tail, n)
+#define D3ANIM_COPY3(dst, src, len) {                               \
+    int _cn = (len); void *_cs = (src); void *_cd = (dst);          \
+    __asm mov edi, _cd                                              \
+    __asm mov esi, _cs                                              \
+    __asm mov ebx, _cn                                              \
+    __asm lea ecx, [edi+edi*2]                                      \
+    __asm and ecx, 3                                                \
+    __asm sub ebx, ecx                                              \
+    __asm jle D3ANIM_COPY3_LABEL(__LINE__)                          \
+    __asm rep movsb                                                 \
+    __asm mov ecx, ebx                                              \
+    __asm and ebx, 3                                                \
+    __asm shr ecx, 2                                                \
+    __asm rep movsd                                                 \
+    __asm D3ANIM_COPY3_LABEL(__LINE__): add ecx, ebx                \
+    __asm rep movsb                                                 \
 }
+/* clang-format on */
 
 /* tl:0x42d1a0, creates a two-frame morph animation from frame (of mesh) to dframe, or to the shape of dmesh;
    bone transforms are matched by name. For a target mesh the packed (byte) positions are rebuilt: the per-vertex
    differences go to a temporary array, their bounding box (mn / mx, D3VECTOR4 as in the original's frame) gives
    base and scale, and each difference is quantised as (v * 255) / extent. 
-   The TL's reads the stock objects' points (D3BGF tl:0x27c). Draft: 8 bytes, two parameter loads one instruction
-   later in the image; declaration-set sensitive (byte with 37..39, 42..58 or 60 dummy externs in front,
-   notes/tl-layout-deferred.md).*/
+   The TL's reads the stock objects' points (D3BGF tl:0x27c). Declaration-set sensitive (two parameter reloads
+   swap with the count in front of it): byte with D3ANIM_COPY3 a macro (above). */
 
 D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
                                    D3ANIMFRAME *frame, D3ANIMDATA *dst,
@@ -1165,14 +1168,14 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
     if (frame->pos) {
       a->frames[0].pos = mem_Alloc(a->nverts * sizeof(D3VECTOR),
                                    "d3_anim:CreateMorphAnimPoints0");
-      d3anim_Copy3(a->frames[0].pos, frame->pos, a->nverts * sizeof(D3VECTOR));
+      D3ANIM_COPY3(a->frames[0].pos, frame->pos, a->nverts * sizeof(D3VECTOR));
       a->frames[1].pos = mem_Alloc(a->nverts * sizeof(D3VECTOR),
                                    "d3_anim:CreateMorphAnimPoints1");
     }
     if (frame->packed) {
       a->frames[0].packed =
           mem_Alloc(a->nverts * 3, "d3_anim:CreateMorphAnimWPoints0");
-      d3anim_Copy3(a->frames[0].packed, frame->packed, a->nverts * 3);
+      D3ANIM_COPY3(a->frames[0].packed, frame->packed, a->nverts * 3);
       a->frames[0].base.x = frame->base.x;
       a->frames[0].base.y = frame->base.y;
       a->frames[0].base.z = frame->base.z;
@@ -1307,10 +1310,10 @@ D3ANIMDATA *d3anim_CreateMorphAnim(D3BGF *mesh, D3ANIMDATA *src,
       a->frames[1].turn.y = dframe->turn.y;
       a->frames[1].turn.z = dframe->turn.z;
       if (frame->pos)
-        d3anim_Copy3(a->frames[1].pos, dframe->pos,
+        D3ANIM_COPY3(a->frames[1].pos, dframe->pos,
                      a->nverts * sizeof(D3VECTOR));
       if (frame->packed) {
-        d3anim_Copy3(a->frames[1].packed, dframe->packed, a->nverts * 3);
+        D3ANIM_COPY3(a->frames[1].packed, dframe->packed, a->nverts * 3);
         a->frames[1].base.x = dframe->base.x;
         a->frames[1].base.y = dframe->base.y;
         a->frames[1].base.z = dframe->base.z;

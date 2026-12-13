@@ -673,6 +673,7 @@
 0x0042cd80 d3path_Init
 0x0042cfa0 d3anim_CreatePath
 0x0042d160 d3_FindAnim
+0x0042d1a0 d3anim_CreateMorphAnim
 0x0042dcb0 d3anim_GetSize
 0x0042dd20 d3anim_Release
 0x0042deb0 d3anim_Purge

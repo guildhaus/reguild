@@ -1109,7 +1109,9 @@ D3ANIMDATA *d3_FindAnim(char *name) {
   return 0;
 }
 /* The copy of the morph frames' vertex arrays: bytes up to the next dword boundary, dwords, the rest
-   (inlined at its four calls; the original has no function for it). */
+   (inlined at its four calls; the original has no function for it). Ours as a function: the TL's copy
+   (src/tl/d3_anim.c) writes it as a macro like the unit's other copies, which gives the same code but drops
+   d3anim_CreateMorphAnim here (16 bytes): the exe's declaration count needs the function's declarations. */
 static __inline void d3anim_Copy3(void *dst, void *src, int len) {
   /* clang-format off */
   __asm {

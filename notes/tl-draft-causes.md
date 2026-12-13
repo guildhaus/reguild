@@ -329,6 +329,15 @@ Tried without a move:
 
 dcp status tl: 8450 / 43 (exe and server image=equal).
 
+Round 23 (2026-12-13, the declaration-set phase begins): the survey of every draft's dependence on the declaration
+count, per unit the counts that keep the unit's byte functions, the shared headers' sweeps and the forms tried are in
+notes/tl-layout-deferred.md ("Declaration-set casualties", round 23). 35 of the 43 drafts do not depend on the count.
+d3anim_CreateMorphAnim (8 -> 0): the TL's d3_anim.c writes the morph frames' copy as a macro (D3ANIM_COPY3, the
+unit's other copies' form; the static __inline function was ours), one function's declarations fewer in front of it.
+The other count cases (ai_CalcMeisterWache / Diebe, ai_CharInfoPanel, ai_ChangeProfessionWindow,
+ai_TutorialInitChapter3, cm_RunCouncilSession) have no plausible lever in their shared units, and the shared headers
+are locked by the sensitive byte functions of their other includers. dcp status tl: 8451 / 42.
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -390,7 +399,7 @@ dcp status tl: 8450 / 43 (exe and server image=equal).
 | ai_CalcMeisterWache | ai | a | 2340 | 2340 | 2352 | +0 | 10 | 0 | 8 | 0 | 8 / 0 / 4 |
 | ai_CalcMeisterDiebe | ai | a | 4100 | 4100 | 4112 | +0 | 10 | 0 | 11 | 3 | 11 / 0 / 4 |
 | ai_ChangeProfessionWindow | lcamt | b 23 | 1211 | 1200 | 1200 | +0 | 9 | 19 | 2 | 0 | 1 / 0 / 0 |
-| d3anim_CreateMorphAnim | d3_anim | b 26 | 2814 | 2824 | 2832 | +0 | 8 | 24 | 4 | 4 | 4 / 0 / 0 |
+| d3anim_CreateMorphAnim | d3_anim | b 26 | 2814 | 2824 | 2832 | +0 | 0 (byte, round 23) | 24 | 4 | 4 | 4 / 0 / 0 |
 | d2_DrawWindowText | d2 | b 268 | 6174 | 6073 | 6080 | +0 | 7 | 262 | 4 | 1 | 1 / 0 / 3 |
 | d3anim_CalculateAnimNormals | d3_anim | b 81 | 2023 | 2053 | 2064 | +0 | 6 | 29 | 6 | 0 | 6 / 0 / 6 |
 | d2_StepAnims | shp | b 35 | 389 | 360 | 368 | +0 | 0 (byte, round 18) | 35 | 1 | 0 | 0 / 0 / 1 |
