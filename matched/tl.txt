@@ -4265,6 +4265,7 @@
 0x005a05a0 ai_StorageWindow
 0x005a1020 ai_TalentWindow
 0x005a1510 ai_SabotageCallback
+0x005a19c0 ai_EspionageAmountCB
 0x005a1e20 ai_BeatingCallback
 0x005a2230 ai_EvidenceDetailsWindow
 0x005a2460 ai_EvidenceBookWindow

@@ -4390,10 +4390,14 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
    the player has the price, tells it with the text 0x42bf and closes; the second button (0x42ba), a right click or
    an empty pick close it. Returns 1 once the espionage was ordered, else 0 */
 
-/* Open (tl): registers: the TL saves ebp at the window's start (tl:0x5a1ac7) and keeps the view there, ours in edi
-   (and the price in ebp, the TL's in edi). Tried (polish pass): price block-scoped, the declaration orders, the
-   loop's continue spelled as if / else, base folded into price, the event loop's init outside the for; not
-   declaration-set sensitive (0..63 externs). */
+/* The click id goes through a local (click) and the close button's test repeats it (`click != -1 &&`, threaded
+   away: no code): the image loads d2_ClickId into eax for its one compare (tl:0x5a1caf mov eax, [d2_ClickId]) and
+   its extra reference raises price above win, so the TL keeps the view in ebp (saved at the window's start,
+   tl:0x5a1ac7) and the price in edi. Spelled on the global (`d2_ClickId != -1 &&` in both tests) the registers
+   come out right but the retest after sv_CheckGoodAmount stays (91 bytes); without the repeated test (or with
+   price block-scoped, other declaration orders, the loop's continue as if / else, base folded into price, the
+   event loop's init outside the for, 0..63 externs) the TL keeps the view in edi. The exe is byte either way
+   (round 17). */
 int ai_EspionageAmountCB(AICHAR *ch, int unused) {
   int ordered;
   int running;
@@ -4402,6 +4406,7 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
   int slider;
   int base;
   int price;
+  int click;
   int buttons[2];
   float factor;
   float own;
@@ -4460,7 +4465,8 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
     d2_SetForm(win, 1);
     io_PrintText((intptr_t)"$C");
     io_PrintText(TXT_MN_NEU_SPIONAGE_MENUE, price, ch->id);
-    if (d2_ClickId == -1)
+    click = d2_ClickId;
+    if (click == -1)
       continue;
     if (d2_PointerObj == buttons[0] &&
         sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) != 0) {
@@ -4480,7 +4486,7 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
       sv_MessageBox((intptr_t)text, 0x100);
       sv_PopRequest = 1;
       ordered = 1;
-    } else if (d2_PointerObj == buttons[1]) {
+    } else if (click != -1 && d2_PointerObj == buttons[1]) {
       sv_PopRequest = 1;
     }
   }

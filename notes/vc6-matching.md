@@ -4651,6 +4651,11 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
 
 ### Named local or expression: a candidate too many or too few
 
+- **A global compared through a register (`mov eax, [g]; cmp eax, -1`) where ours compares memory, and two
+  callee-saved homes swapped (TL ai_EspionageAmountCB, round 17)**: the value went through a local read once
+  (`click = d2_ClickId; if (click == -1) continue;`) and a later else-if repeats the test (`else if (click != -1
+  && ..)`); the repeat is threaded away (no code), but its reference raises the priority of the values live there
+  (price above win). The same repeat on the global keeps a retest after any call in between.
 - **The original recomputes a product from memory (`imul edi,[k]`) while the same product of the same operands is
   live in a register (`ebp = rowH * n` for the other arguments), ours reuses it (one CSE); the row index in a
   callee-saved register over the search, stored to its slot at the loop start**: the slider's row was a second
