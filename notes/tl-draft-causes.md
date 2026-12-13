@@ -146,7 +146,9 @@ spelling on the short loads the word). ai_EspionageAmountCB: the click id throug
 test repeating it (`click != -1 &&`, threaded away), its reference puts win in ebp and price in edi (tl:0x5a1caf
 loads d2_ClickId into eax); the exe stays byte with the same text. ai_TutorialInitChapter3: 41 unused declarations
 in front of it under DCP_TARGET_tl (the declaration-count tie-break of notes/tl-layout-deferred.md; 23 behind it keep
-the rest of tutchap at its count), ours and code-neutral. Not changed: d3_MirDrawObject (437) and d3_DrawObject: the
+the rest of tutchap at its count), ours and code-neutral; reverted in round 18 (no dummy padding: the declaration set
+is fitted once at the end with the final headers; the function is back on tl-layout-deferred.md's list, byte at 41,
+43, 51 or 59). Not changed: d3_MirDrawObject (437) and d3_DrawObject: the
 image keeps s->mesh in eax from `r += s->mesh->radiusAdd` to the loop guard, across the store to r; in ours that
 store kills the CSE (r's address went to d3anim_GetMesh: `r += 1.0f` alone kills it, no store keeps it), so the
 reload at tl:0x447971 stays. A separate non-escaping `radius = r + ..` gives the image's instructions (437 -> 100,
@@ -207,7 +209,7 @@ status tl: 8432 / 61.
 | ai_CreditListWindow | lc | b 70 | 1224 | 1225 | 1232 | +0 | 151 | 22 | 45 | 2 | 2 / 16 / 39 |
 | d3_DrawObjectCB | d3_engine | b 26 | 1197 | 391 | 400 | +0 | 80 | 17 | 11 | 2 | 2 / 1 / 1 |
 | d3anim_GetMesh | d3_anim | TL-only | | 207 | 208 | +0 | 70 | | | 2 |
-| ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 0 (byte, round 17) | 14 | 10 | 5 | 2 / 0 / 5 |
+| ai_TutorialInitChapter3 | tutchap | b 47 | 5377 | 5386 | 5392 | +0 | 38 (declaration set: byte at count 41; padding reverted, round 18) | 14 | 10 | 5 | 2 / 0 / 5 |
 | d2_DrawWindow | d2 | b 71 | 1871 | 1876 | 1888 | +0 | 31 | 112 | 24 | 1 | 1 / 1 / 21 |
 | d3fl_MakeDivide | d3_fl | b 5 | 852 | 889 | 896 | +0 | 28 | 3 | 4 | 5 | 4 / 0 / 0 |
 | d3_SetLightSet | d3_interface | b 17 | 898 | 849 | 864 | +0 | 26 | 9 | 13 | 6 | 4 / 6 / 3 |
