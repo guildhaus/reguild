@@ -27,6 +27,11 @@ static char NAME[MAXN][96], ONAME[MAXN][64];
 static int POS[MAXN], NPOS;      /* allowed insert positions (array index the insert goes before) */
 
 static int LOGW = 0;
+static int GW[NG + 1];
+/* POSF=FILE (one image address per array element, the place it would have), COSTW=W: a wrong group costs W per KB
+   between its survivor's place and the wanted one's (the bytes the wrong survivor shifts); MINR=N: 50000 per group
+   right below N */
+static unsigned POSA[MAXN]; static int WE[NG + 1], COSTW, MINR;             /* GW="g:w,..": a bonus w for group g right (e.g. a group whose wrong survivor shifts most bytes) */
 static u32 GK[NG * 4]; static int ngk;      /* the keys of group members, sorted */
 static int anykey(u32 a, u32 b) {             /* a group key in [a, b]? */
     int lo = 0, hi = ngk;
@@ -96,10 +101,12 @@ static int eval1(int *nright, char *mask) {
     }
     for (g = 1; g <= ngrp; g++) {
         int ok = surv[g] >= 0 && WANT[surv[g]];
-        if (ok) { sc += 1000; nr++; } else sc -= LOGW ? (int)(LOGW * log2(1.0 + before[g])) : before[g];
+        if (!ok && COSTW && surv[g] >= 0 && WE[g]) { int d = (int)POSA[surv[g]] - (int)POSA[WE[g] - 1]; sc -= (int)((double)COSTW * (d < 0 ? -d : d) / 1024.0); }
+        if (ok) { sc += 1000 + GW[g]; nr++; } else sc -= LOGW ? (int)(LOGW * log2(1.0 + before[g])) : before[g];
         if (mask) mask[g - 1] = ok ? '1' : '0';
     }
     if (mask) mask[ngrp] = 0;
+    if (MINR && nr < MINR) sc -= 50000 * (MINR - nr);
     if (nright) *nright = nr;
     return sc;
 }
@@ -141,6 +148,11 @@ int main(int argc, char **argv) {
         N0++;
     }
     for (i = 3; i < argc; i++) if (!strcmp(argv[i], "mid")) mid = 1;
+    for (i = 0; i < N0; i++) if (WANT[i] && GRP[i] && !WE[GRP[i]]) WE[GRP[i]] = i + 1;
+    if (getenv("POSF")) { FILE *f3 = fopen(getenv("POSF"), "r"); int n3 = 0; while (n3 < N0 && fscanf(f3, "%u", &POSA[n3]) == 1) n3++; fclose(f3); }
+    if (getenv("COSTW")) COSTW = atoi(getenv("COSTW"));
+    if (getenv("MINR")) MINR = atoi(getenv("MINR"));
+    if (getenv("GW")) { const char *q = getenv("GW"); int gg, ww, nn; while (sscanf(q, "%d:%d%n", &gg, &ww, &nn) == 2) { if (gg > 0 && gg <= NG) GW[gg] = ww; q += nn; if (*q == ',') q++; } }
     memcpy(KA, K0, sizeof(u32) * N0);
     for (i = 0; i < N0; i++) if (GRP[i]) { int j2; for (j2 = 0; j2 < ngk; j2++) if (GK[j2] == K0[i]) break; if (j2 == ngk) GK[ngk++] = K0[i]; }
     { int a2, b2; for (a2 = 0; a2 < ngk; a2++) for (b2 = a2 + 1; b2 < ngk; b2++) if (GK[b2] < GK[a2]) { u32 t = GK[a2]; GK[a2] = GK[b2]; GK[b2] = t; } }

@@ -2640,6 +2640,43 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
 /* 0x46f000, draws text at (x, y) in the font "_FONT"; flags 4: shadow, 2 and 1: extra passes; '~' is skipped;
    stops at the right screen edge; leaves the size drawn in d2_TextDrawnW / d2_TextDrawnH */
 
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between d2_DrawTextLine and d2_DrawText) are ours, the
+   minimum that has the fitted key (112, 2): 27 stores through p, 2 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d2_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+}
 /* tl:0x45f240, the TL's: no shadow pass, one draw per letter (mode 3, mode 2 or plain); i is signed */
 void d2_DrawText(int x, int y, D2SURF *surf, char *text, unsigned char flags) {
   D2SHP *g;

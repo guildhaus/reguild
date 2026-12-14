@@ -6,11 +6,16 @@
                                                          from tl_survivors.json
     python tools/icf/tlfit.py keys                       the key table of the minimal bodies (build/icf/keytable.json)
     python tools/icf/tlfit.py apply build/icf/tl.txt STATE [mid] [--write]
-                                                         a tlfit state (lines: pi a r) as functions in the units
+                                                         a tlfit state (lines: pi a r) as functions in the units:
+                                                         --write first removes the units' icf_* functions; `mid`
+                                                         places go in front of the array element's function
+    python tools/icf/tlfit.py pos build/icf/tl.txt OUT   the image address of each array element (its own, or the
+                                                         next element's that has one) for tlfit.c's POSF / COSTW
 
 A function of the fit is `void icf_UNIT_N(int *p, int a)`: n stores of a through p (no relocation) and r stores of
 a into f3gm's gm_GoodBld (one DIR32 each), the n and r that give the key (16 a, r). `apply` puts the functions of
-a unit at its end (after the unit's last COMDAT; a shared unit's in #ifdef DCP_TARGET_tl), in the state's order.
+a place at a unit's end (after its last COMDAT) or, for a `mid` place inside a unit, in front of the next
+function's definition (and its comment blocks); a shared unit's in #ifdef DCP_TARGET_tl, in the state's order.
 """
 import json, os, re, subprocess, sys
 
@@ -23,11 +28,13 @@ import target                                           # noqa: E402
 
 LD = os.path.join(ROOT, 'build', 'link', 'tl')
 KEYS = os.path.join(ROOT, 'build', 'icf', 'keytable.json')
-COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors\n"
+COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors\n"
            "   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,\n"
            "   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the\n"
-           "   image keeps. What this unit lost there is unknown: name, body and place (after %(after)s, the unit's last\n"
-           "   function) are ours, the minimum that has the fitted key (%(S)d, %(r)d):\n   %(what)s */\n")
+           "   image keeps. What this unit lost there is unknown: name, body and place (%(where)s) are ours, the\n"
+           "   minimum that has the fitted key (%(S)d, %(r)d): %(what)s */\n")
+MARK = '/* removed by /OPT:REF, not in the image: one of round'
+TLBLOCK = '#ifdef DCP_TARGET_tl /* the TL\'s version of this unit */'
 
 
 def norm(lab):
@@ -78,10 +85,51 @@ def keys():
     print('%d keys' % len(T))
 
 
+def remove(units):
+    """the units' icf_* functions (and their #ifdef / extern lines) out"""
+    for u in sorted(set(units.values())):
+        path = os.path.join(ROOT, u)
+        L = open(path, encoding='utf-8').read().split('\n')
+        if not any(l.startswith('void icf_') for l in L):
+            continue
+        out, i = [], 0
+        while i < len(L):
+            if L[i].startswith(TLBLOCK) and any(MARK in x for x in L[i + 1:i + 4]):
+                while L[i] != '#endif':
+                    i += 1
+            elif L[i].startswith("extern int gm_GoodBld[732]; /* f3gm's */") and i + 1 < len(L) and MARK in L[i + 1]:
+                pass
+            elif L[i].startswith(MARK):
+                while L[i] != '}':
+                    i += 1
+            else:
+                out.append(L[i])
+            i += 1
+        open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
+
+
+def find_def(L, name):
+    """the line where function name's definition starts, its comment blocks right above included"""
+    pat = re.compile(r'^[A-Za-z_].*\b' + re.escape(name) + r'\s*\(')
+    for i, l in enumerate(L):
+        if pat.match(l) and not l.rstrip().endswith(';'):
+            j = i
+            while j < len(L) and '{' not in L[j] and not L[j].rstrip().endswith(');'):
+                j += 1                                  # K&R parameter declarations end with ';'
+            if j < len(L) and '{' in L[j]:
+                while i > 0 and L[i - 1].rstrip().endswith('*/'):
+                    while i > 0 and not L[i - 1].lstrip().startswith('/*'):
+                        i -= 1
+                    i -= 1
+                return i
+    return None
+
+
 def apply(arr, state, mid, write):
     T = [l.rstrip('\n').split(' ', 7) for l in open(arr)]
     ngame = max(i for i, f in enumerate(T) if f[7].endswith('.c.obj')) + 1
-    pos = [i for i in range(1, ngame + 1) if mid or i == ngame or T[i][2] != T[i - 1][2]]
+    pos = list(range(1, ngame + 1)) if mid else \
+        [i for i in range(1, ngame + 1) if i == ngame or T[i][2] != T[i - 1][2]]
     st = [tuple(map(int, l.split())) for l in open(state) if l.strip()]
     st = [x for _, x in sorted(enumerate(st), key=lambda e: (e[1][0], e[0]))]
     kt = json.load(open(KEYS))
@@ -89,27 +137,59 @@ def apply(arr, state, mid, write):
     plan = {}
     for pi, a, r in st:
         p = pos[pi]
-        if p < len(T) and T[p][2] == T[p - 1][2]:
-            sys.exit('place inside %s (before %s): only unit ends are written' % (T[p][7], T[p][6]))
-        plan.setdefault(units[T[p - 1][7]], []).append((16 * a, r, kt['%d,%d' % (16 * a, r)], T[p - 1][6]))
-    for unit, xs in plan.items():
+        nm = lambda k: (T[k][6][1:] if T[k][6].startswith('_') else T[k][6]).split('@')[0]
+        inside = p < ngame and T[p][7] == T[p - 1][7]
+        plan.setdefault(units[T[p - 1][7]], {}).setdefault(nm(p) if inside else None, []).append(
+            (16 * a, r, kt['%d,%d' % (16 * a, r)], nm(p - 1)))
+    if write:
+        remove(units)
+    for unit, places in plan.items():
         stem = os.path.splitext(os.path.basename(unit))[0]
-        print(unit, ' '.join('%d,%d' % x[:2] for x in xs))
-        if not write:
-            continue
         shared = not unit.startswith('src/tl/')
-        out = ['#ifdef DCP_TARGET_tl /* the TL\'s version of this unit */\n'] if shared else []
-        if any(x[2][0] for x in xs) and stem != 'f3gm':
-            out.append('extern int gm_GoodBld[732]; /* f3gm\'s */\n')
-        for k, (S, r, (rr, n), after) in enumerate(xs, 1):
-            what = ', '.join(x for x in ['%d stores through p' % n if n else '',
-                                         '%d into f3gm\'s gm_GoodBld (a DIR32 each)' % rr if rr else ''] if x)
-            out.append(COMMENT % dict(S=S, r=r, after=after.lstrip('_'), what=what))
-            out.append(body('icf_%s_%d' % (stem, k), rr, n))
-        out += ['#endif\n'] if shared else []
         path = os.path.join(ROOT, unit)
         s = open(path, encoding='utf-8').read()
-        open(path, 'w', encoding='utf-8', newline='\n').write(s + ('' if s.endswith('\n') else '\n') + ''.join(out))
+        k = 0
+        for before, xs in places.items():
+            print(unit, before or 'END', ' '.join('%d,%d' % x[:2] for x in xs))
+            out = [TLBLOCK + '\n'] if shared else []
+            if any(x[2][0] for x in xs) and stem != 'f3gm':
+                out.append("extern int gm_GoodBld[732]; /* f3gm's */\n")
+            for S, r, (rr, n), after in xs:
+                k += 1
+                what = ', '.join(x for x in ['%d stores through p' % n if n else '',
+                                             "%d into f3gm's gm_GoodBld (a DIR32 each)" % rr if rr else ''] if x)
+                where = 'between %s and %s' % (after, before) if before else "after %s, the unit's last function" % after
+                out.append(COMMENT % dict(S=S, r=r, where=where, what=what))
+                out.append(body('icf_%s_%d' % (stem, k), rr, n))
+            out += ['#endif\n'] if shared else []
+            if before is None:
+                s += ('' if s.endswith('\n') else '\n') + ''.join(out)
+            else:
+                L = s.split('\n')
+                i = find_def(L, before)
+                if i is None:
+                    sys.exit('%s: no definition of %s' % (unit, before))
+                L[i:i] = ''.join(out).rstrip('\n').split('\n')
+                s = '\n'.join(L)
+        if write:
+            open(path, 'w', encoding='utf-8', newline='\n').write(s)
+
+
+def positions(arr, out):
+    """per array element the image address it has, or the next element's that has one (tlfit.c POSF)"""
+    addr = {}
+    for l in open(os.path.join(ROOT, 'addrs', 'tl.txt')):
+        if l.strip() and not l.startswith('#'):
+            a, n = l.split(None, 1)
+            addr[n.strip()] = int(a, 16)
+    T = [l.rstrip('\n').split(' ', 7) for l in open(arr)]
+    P, nxt = [0] * len(T), 0x614000
+    for i in range(len(T) - 1, -1, -1):
+        n = T[i][6].split('.obj:', 1)[-1]
+        n = n if n.startswith('?') else (n[1:] if n.startswith('_') else n).split('@')[0]
+        nxt = addr.get(n, nxt)
+        P[i] = nxt
+    open(out, 'w', newline='\n').write(''.join('%d\n' % p for p in P))
 
 
 if __name__ == '__main__':
@@ -120,5 +200,7 @@ if __name__ == '__main__':
         keys()
     elif a[:1] == ['apply']:
         apply(a[1], a[2], 'mid' in a, '--write' in a)
+    elif a[:1] == ['pos']:
+        positions(a[1], a[2])
     else:
         sys.exit(__doc__)

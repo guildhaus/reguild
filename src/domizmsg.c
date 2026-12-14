@@ -344,37 +344,13 @@ void ai_DomizilMessageTask(AICHAR *to, AICHAR *c, AIBLD *bld, AIOBJ *obj) {
    ai_NewsText, then the quick-jump message 0x5ec to its netId with the building's id (+1) and the sound
    "_NACHRICHTEN_DOMIZIL_04"; he_LabIncident's pick 4 sends it after ahm_SendSetPlaceValue lowered the place's value */
 
-void ai_DomizilMessagePlace(AICHAR *to, AICHAR *c, AIBLD *bld, int placeId) {
-  if (to->kind != 6 && to->kind != 7)
-    return;
-  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->name,
-             c->family, placeId * 2 + 0x9a8);
-  he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
-                         "_NACHRICHTEN_DOMIZIL_04");
-}
-/* 0x5a9e40, the Domizil message 12 (76 B): the text 0x4070 with the building and the text 0x4071 + level into
-   ai_NewsText, then the quick-jump message 0x5ec to the character's netId (+4) with the building's id (+1) and
-   the sound "_NACHRICHTEN_DOMIZIL_12"; no kind 6 / 7 test like the other Domizil messages (gv_EffectNotifyOwner
-   sends it only for a kind 6 character, level 0 / 1 / 2 by the effect's mode and value) */
-
-void ai_DomizilMessage12(AICHAR *chRec, AIBLD *bldRec, int level) {
-  AICHAR *ch;
-  AIBLD *bld;
-
-  ch = chRec;
-  bld = bldRec;
-  txt_Format(ai_NewsText, TXT_MN_KANONE_FEEDBACK_OPFER, bld, level + 0x4071);
-  he_MessageBoxQuickjump(ch->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
-                         "_NACHRICHTEN_DOMIZIL_12");
-}
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors
+/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (after ai_DomizilMessage12, the unit's last
-   function) are ours, the minimum that has the fitted key (384, 27):
-   54 stores through p, 27 into f3gm's gm_GoodBld (a DIR32 each) */
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_DomizilMessageTask and ai_DomizilMessagePlace) are ours, the
+   minimum that has the fitted key (208, 12): 37 stores through p, 12 into f3gm's gm_GoodBld (a DIR32 each) */
 void icf_domizmsg_1(int *p, int a) {
   p[0] = a;
   p[1] = a;
@@ -413,23 +389,6 @@ void icf_domizmsg_1(int *p, int a) {
   p[34] = a;
   p[35] = a;
   p[36] = a;
-  p[37] = a;
-  p[38] = a;
-  p[39] = a;
-  p[40] = a;
-  p[41] = a;
-  p[42] = a;
-  p[43] = a;
-  p[44] = a;
-  p[45] = a;
-  p[46] = a;
-  p[47] = a;
-  p[48] = a;
-  p[49] = a;
-  p[50] = a;
-  p[51] = a;
-  p[52] = a;
-  p[53] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -442,20 +401,28 @@ void icf_domizmsg_1(int *p, int a) {
   gm_GoodBld[9] = a;
   gm_GoodBld[10] = a;
   gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-  gm_GoodBld[23] = a;
-  gm_GoodBld[24] = a;
-  gm_GoodBld[25] = a;
-  gm_GoodBld[26] = a;
 }
 #endif
+void ai_DomizilMessagePlace(AICHAR *to, AICHAR *c, AIBLD *bld, int placeId) {
+  if (to->kind != 6 && to->kind != 7)
+    return;
+  txt_Format(ai_NewsText, TXT_NEV_DOMIZIL_ALCHIMIST_WUT_REZEPT_VERLUST, c->name,
+             c->family, placeId * 2 + 0x9a8);
+  he_MessageBoxQuickjump(to->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
+                         "_NACHRICHTEN_DOMIZIL_04");
+}
+/* 0x5a9e40, the Domizil message 12 (76 B): the text 0x4070 with the building and the text 0x4071 + level into
+   ai_NewsText, then the quick-jump message 0x5ec to the character's netId (+4) with the building's id (+1) and
+   the sound "_NACHRICHTEN_DOMIZIL_12"; no kind 6 / 7 test like the other Domizil messages (gv_EffectNotifyOwner
+   sends it only for a kind 6 character, level 0 / 1 / 2 by the effect's mode and value) */
+
+void ai_DomizilMessage12(AICHAR *chRec, AIBLD *bldRec, int level) {
+  AICHAR *ch;
+  AIBLD *bld;
+
+  ch = chRec;
+  bld = bldRec;
+  txt_Format(ai_NewsText, TXT_MN_KANONE_FEEDBACK_OPFER, bld, level + 0x4071);
+  he_MessageBoxQuickjump(ch->netId, -1, ai_NewsText, 1, 0x5ec, bld->id, -1, 0,
+                         "_NACHRICHTEN_DOMIZIL_12");
+}
