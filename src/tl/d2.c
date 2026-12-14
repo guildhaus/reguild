@@ -1051,8 +1051,12 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    remaining difference is an operand order decided by the residues (id & 3) of field-address temporaries; the
    oracle (C2's hash hooked) gives the image's bytes under five residue relations. `x = w->x;` before the three
    clip / hit tests and `(flen = (float)len) - pos1` move the value-number walk so that four of them hold (2257 ->
-   554, size back at the room); the spr1->w / spr3->w pair of the vertical loops and the w->y / w->h pair are open
-   (notes/tl-layout-deferred.md, round 45) */
+   554, size back at the room); round 46: the spr1->w / spr3->w pair of the vertical loops and the w->y / w->h
+   pair need two more walk entries anywhere between w->x's and spr3->h's first entries, or the equivalent; the
+   `(float)` around the quotient in the first pos1 arm's tile count and in n (one cvt entry each: c1ids solve,
+   code-neutral otherwise) gives the image's bytes. Ours: the image only shows the operand orders; the same cast
+   in the other pos1 arm instead is byte too, the cast on every tile count is not (notes/tl-layout-deferred.md,
+   round 46) */
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -1122,7 +1126,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
         if (!(flags & 8)) {
           d2_SetClipRect(spr0->w + w->x, surf->top,
                          (int)(spr0->w + w->x + pos1), surf->bottom);
-          d2_HelpX = (int)(pos1 / spr1->w + 1.0f);
+          d2_HelpX = (int)((float)(pos1 / spr1->w) + 1.0f);
           if (w->clickDisabled) {
             for (k = 0; k < d2_HelpX; k++)
               d2_DrawShapeMode2(spr1->w * k + spr0->w + w->x,
@@ -1178,7 +1182,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       x = w->x;
       d2_SetClipRect(x, surf->top, spr0->w + x + len, surf->bottom);
       if (!(flags & 8)) {
-        n = (int)(flen / spr1->w + 1.0f);
+        n = (int)((float)(flen / spr1->w) + 1.0f);
         for (k = 0; k < n; k++)
           d2_DrawShape(spr1->w * k + spr0->w + w->x,
                        (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 1);

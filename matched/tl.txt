@@ -1155,6 +1155,7 @@
 0x0045aec0 d2_WinOpenInput
 0x0045b020 d2_OpenSlider
 0x0045b210 d2_WinOpenSlider
+0x0045b2a0 d2_DrawSlider
 0x0045c500 d2_SetLabel
 0x0045c530 d2_SetList
 0x0045c5b0 d2_ListCopyItem
