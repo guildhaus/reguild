@@ -763,6 +763,13 @@ TUTRUN *ai_TutorialInitChapter3(void) {
   TUTRUN *head;
   TUTRUN *r;
 
+#ifdef DCP_TARGET_tl
+  /* OURS (round 40): a dead store, not the original's text; it leaves no code. The TL's tie-break case of the
+     sv_t chapters (notes/vc6-matching.md, "Tie-break sensitive functions"): with the TL's declaration set alone
+     60 bytes from tl:0x56841b on came out in another order; this earlier reference of head gives the image's. The
+     exe's copy is byte without it. */
+  if (0) head = 0;
+#endif
   head = 0;
   r = (TUTRUN *)mem_Alloc(sizeof(TUTRUN), "FTInitChapter2Intro");
   if (!r)
