@@ -1065,6 +1065,9 @@ def main():
     ap.add_argument("--unsafe", action="store_true", help="move and swap without the meaning check")
     ap.add_argument("--out", default=os.environ.get("CLIMB_OUT") or os.path.join(ROOT, "build", "climb"))
     ap.add_argument("--apply", action="store_true", help="write a byte result into the source")
+    ap.add_argument("--c1ids-rel", help="score by tools/c1ids's residue relations first (e.g. `670=1,67c>6fe`, ids "
+                    "of the tree's walk, from `c1ids.py need --pairs`): a mutant's score is (relations broken, size "
+                    "off + frame off, differing); only mutants that break none are measured against the image")
     ap.add_argument("--fallback", action="store_true", help="judge by the fallback compile even where dcp try works "
                     "(it uses no dcp try directories: a second climb can run beside one on dcp try)")
     a = ap.parse_args()
@@ -1076,6 +1079,28 @@ def main():
     rng = random.Random(a.seed)
     f = load(a.name, a.nth)
     f.fallback = f.fallback or a.fallback
+    global measure
+    if a.c1ids_rel:                                   # the residue relations as the first score (tools/c1ids)
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), "c1ids"))
+        import c1ids                                  # noqa: E402
+        c1ids.JOBS = max(2, (os.cpu_count() or 4) - 2)
+        scorer = c1ids.RelScorer(c1ids.Func(a.name, a.target, a.nth), a.c1ids_rel)
+        real = measure
+
+        def measure(f, variants):
+            ms = dict(c1ids.run_many(variants, lambda v: (v[0], scorer.misses(v[1]))))
+            ok = [v for v in variants if ms.get(v[0]) == 0]
+            res = real(f, ok) if ok else {}
+            out = {}
+            for l, _ in variants:
+                if ms.get(l) is None:
+                    continue
+                if l in res:
+                    g, fr, d = res[l]
+                    out[l] = (0, g + fr, d)
+                else:
+                    out[l] = (ms[l], 0, 1 << 20)
+            return out
     UNIT_TEXT = f.text
     start = f.lines
     if a.base:

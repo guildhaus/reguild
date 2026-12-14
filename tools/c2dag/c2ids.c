@@ -210,6 +210,61 @@ static void __cdecl hVn(int ecx)
     }
     fprintf(out, "\n");
 }
+/* C2IDS_IDMAP=ID:NEW,... (hex): inside the traced function the sort-key hash FUN_1071f7f0 (its only users are the
+   key computations FUN_1071f734 / FUN_1071f5e8 / FUN_1071fd83) sees symbol ID as id NEW (a symbol without a
+   defining tuple: an optimizer temporary, a local, a global). Nothing else reads the changed id, so the listing
+   is the code the function would have if only that id (its residue, its window) were different: the what-if
+   oracle of tools/c1ids. */
+typedef unsigned __int64 (__fastcall *HASHF)(void *);
+static HASHF origHash;
+static int nmap;
+static unsigned long mapFrom[512], mapTo[512];
+static unsigned __int64 __fastcall myHash(void *o)
+{
+    int k = U8(o, 8), i;
+    unsigned long id;
+    void *sy;
+    unsigned __int64 r;
+    if (nmap && (k == 1 || k == 2)) {
+        sy = PTR(o, 0x14);
+        if (sy && !IsBadReadPtr(sy, 0x20) && !PTR(sy, 0x14) && on()) {
+            id = U32(sy, 0x1c);
+            for (i = 0; i < nmap; i++)
+                if (mapFrom[i] == id) {
+                    U32(sy, 0x1c) = mapTo[i];
+                    r = origHash(o);
+                    U32(sy, 0x1c) = id;
+                    return r;
+                }
+        }
+    }
+    return origHash(o);
+}
+static void hashhook(unsigned char *fn)
+{
+    static const unsigned char pro[] = { 0x56, 0x57, 0x8b, 0xf9, 0x8a, 0x47, 0x08 };
+    unsigned char *st;
+    DWORD old;
+    const char *m = getenv("C2IDS_IDMAP");
+    char *e;
+    if (!m || !*m || memcmp(fn, pro, sizeof(pro)))
+        return;
+    while (*m && nmap < 512) {
+        mapFrom[nmap] = strtoul(m, &e, 16);
+        if (*e != ':')
+            break;
+        mapTo[nmap++] = strtoul(e + 1, &e, 16);
+        m = *e == ',' ? e + 1 : e;
+    }
+    st = (unsigned char *)VirtualAlloc(0, 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    memcpy(st, fn, 7);
+    st[7] = 0xe9; *(long *)(st + 8) = (long)(fn + 7) - (long)(st + 12);
+    origHash = (HASHF)st;
+    VirtualProtect(fn, 7, PAGE_EXECUTE_READWRITE, &old);
+    fn[0] = 0xe9; *(long *)(fn + 1) = (long)myHash - (long)(fn + 5); fn[5] = 0x90; fn[6] = 0x90;
+    VirtualProtect(fn, 7, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), fn, 7);
+}
 static void stubhook(unsigned char *fn, int len, void *h, int arg, int isCall)
 {
     unsigned char *p, *st;
@@ -254,6 +309,7 @@ static void install(void)
     if (memcmp(b + 0x1701, e1, sizeof(e1)) || memcmp(b + 0x1c6fb, e2, sizeof(e2)) || memcmp(b + 0x22a72, e3, sizeof(e3)))
         return;     /* not the build this was written for: run unhooked */
     keys = getenv("C2IDS_KEYS") != 0;
+    hashhook(b + 0x1f7f0);
     if (getenv("C2IDS_VN") && b[0x22a0c] == 0x8b && b[0x22a0e] == 0x66)
         stubhook(b + 0x22a0c, 7, hVn, 0, 0);
     if (getenv("C2IDS_ACCT")) {

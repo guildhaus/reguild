@@ -1047,7 +1047,12 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    parenthesised; the function is 4688 against its room 4704 until the greyed arm's head (+0x942) is found: the
    image evaluates the subtrahends of `(spr3->h - spr0->h) / 2` and `(spr3->w - spr1->w) / 2` first (the
    eviction `mov ecx, eax`, tl:0x45bbfd; tl:0x45c3cd), ours the minuends; no spelling, cast or declaration
-   order found gives that order (notes/tl-layout-deferred.md, round 43) */
+   order found gives that order (notes/tl-layout-deferred.md, round 43). Round 45 (tools/c1ids): every
+   remaining difference is an operand order decided by the residues (id & 3) of field-address temporaries; the
+   oracle (C2's hash hooked) gives the image's bytes under five residue relations. `x = w->x;` before the three
+   clip / hit tests and `(flen = (float)len) - pos1` move the value-number walk so that four of them hold (2257 ->
+   554, size back at the room); the spr1->w / spr3->w pair of the vertical loops and the w->y / w->h pair are open
+   (notes/tl-layout-deferred.md, round 45) */
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -1056,7 +1061,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   int len, value, max, min, range;
   float flen, pos1, pos2, t;
   int hilo = 0, hihi = 0;
-  int k, n, mx, ip, dy, tx, ty, tw, x1, y1;
+  int k, n, mx, ip, dy, tx, ty, tw, x, x1, y1;
   unsigned char color;
   struct D2QUAD *q;
   unsigned char rgb[3];
@@ -1087,9 +1092,9 @@ void d2_DrawSlider(int id, D2SURF *surf) {
   if (pos2 > 0.0f && pos2 < 1.0f)
     pos2 = 1.0f;
   if (flags & 2) {
-    d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-    flen = (float)len;
-    if (flen - pos1 > 0.0f && !(flags & 8)) {
+    x = w->x;
+    d2_SetClipRect(x, surf->top, spr0->w + x + len, surf->bottom);
+    if ((flen = (float)len) - pos1 > 0.0f && !(flags & 8)) {
       d2_HelpX = (int)(flen / spr1->w + 1.0f);
       if (max == min)
         d2_HelpX = 1;
@@ -1170,7 +1175,8 @@ void d2_DrawSlider(int id, D2SURF *surf) {
                        (int)pos1, w->h, d2_BackgroundTile->tex, 0);
       if (q)
         d2_SetQuadColour(q, rgb[0], rgb[1], rgb[2]);
-      d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+      x = w->x;
+      d2_SetClipRect(x, surf->top, spr0->w + x + len, surf->bottom);
       if (!(flags & 8)) {
         n = (int)(flen / spr1->w + 1.0f);
         for (k = 0; k < n; k++)
@@ -1191,9 +1197,10 @@ void d2_DrawSlider(int id, D2SURF *surf) {
           else if (mx >= w->w - spr6->w + w->x && mx < w->w + w->x)
             hihi = 1;
         } else {
-          if (mx >= w->x && mx < spr3->w + w->x)
+          x = w->x;
+          if (mx >= x && mx < spr3->w + x)
             hilo = 1;
-          else if (mx >= w->w - spr3->w + w->x && mx < w->w + w->x)
+          else if (mx >= w->w - spr3->w + x && mx < w->w + x)
             hihi = 1;
         }
       }
