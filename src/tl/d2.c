@@ -2484,11 +2484,11 @@ int d2_TextWidth(char *text, int font) {
    in 0x53 / 0x54; "$H" draws mode 3 alone; each letter drawn brings the next quad forward (d2_QuadZ). The image
    stores -1 at tl:0x45ec93 into [esp + 0x2c] with two pushes pending: frame offset 0x24, font's slot (tl:0x45eef1
    stores d2_CurrentFont at [esp + 0x34] with four pushed), so font = -1 at the top; the in-loop start reads
-   w->flags as a dword (tl:0x45ee04 mov eax, [ebp + 0x14]; movsx esi, al): saved = w->flags again. Draft (round 13:
-   1444 -> 1109, the first 0x188 bytes equal, raw 1536 vs 1483): the image keeps the segment offset j * 0x10c in edi
-   through the segment loop's head (k#338 in c2trace, ours in memory with sav 0) and y in memory, ours y in edi
-   (y#6, lines of the obstacle test and the glyph draw); y + d2_FontHeight_val operand orders and the obstacle loop
-   as a plain while tried */
+   w->flags as a dword (tl:0x45ee04 mov eax, [ebp + 0x14]; movsx esi, al): saved = w->flags again. The per-piece
+   resets skip = 0 / glyph = -1 stand behind start (round 46): the image reads text[0] into al and schedules the two
+   stores around the compare (tl:0x45ee17 mov al, [edi + d2_TextSegs_tbl]; mov [esp + 0x58], 0; cmp al, 0x24;
+   mov [esp + 0x60], -1); in front of start they gave another allocation (the segment offset j * 0x10c in memory
+   with savings 0 instead of edi through the head, 48 bytes over the room) */
 void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                      int flags, int x, int right) {
   D2WIN *w;
@@ -2537,8 +2537,6 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
     else if (saved & 0x100)
       pos = x + (right - (d2_TextSegCount - 1) * gap - total - x) / 2;
     for (j = 0; j < d2_TextSegCount; j++) {
-      skip = 0;
-      glyph = -1;
       saved = w->flags;
       if ((signed char)saved & 8)
         start = 1;
@@ -2546,6 +2544,8 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
         start = 0;
       if (saved & 0x20)
         start += 2;
+      skip = 0;
+      glyph = -1;
       if (d2_TextSegs_tbl[j].text[0] == '$') {
         switch (d2_TextSegs_tbl[j].text[1]) {
         case 'T':
