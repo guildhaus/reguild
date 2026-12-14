@@ -1124,6 +1124,11 @@ void d2_DrawSlider(int id, D2SURF *surf) {
                            (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 2);
           }
           d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
+          /* OURS-SIZE (round 35): a self assignment, ours, not the original's text; it leaves no code. It ends
+             w's value number here, so the vertical slider's loops (+0x1147..) schedule their y sums the other way
+             and the function reaches its room (4688 -> 4704; raw 4686 -> 4690, the image's 4699). No form of the
+             image's tails (the greyed arm's spr0->h, the arrows' sums, rounds 13..33) moves the size. */
+          w = w;
         } else {
           d2_SetClipRect(spr0->w + w->x, surf->top,
                          (int)(spr0->w + w->x + pos1), surf->bottom);
