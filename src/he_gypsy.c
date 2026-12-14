@@ -1433,6 +1433,37 @@ int he_IsMessageKindFiltered(int id) {
    0x607 4, 0x608 8, 0x609 0x10, 0x60a 0x20, 0x60b 0x40, 0x60c 0x80, 0x60d 0x100): `on` 0 clears it, else sets it.
    The setter side of he_IsMessageKindFiltered; the jump table 0x575830. Ends 0x57582f, the table runs to 0x575854, fill to 0x575860 */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between he_IsMessageKindFiltered and he_SetMessageKindFiltered) are ours, the
+   minimum that has the fitted key (96, 5): 16 stores through p, 5 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_he_gypsy_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+}
+#endif
 void he_SetMessageKindFiltered(int id, int on) {
   switch (id) {
   case 0x605:

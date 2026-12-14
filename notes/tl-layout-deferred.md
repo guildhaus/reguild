@@ -6,11 +6,11 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
-## Round 39 (2026-12-14): the pivot-preserving solver; the `return 0` group right, 61 / 64
+## Round 39 (2026-12-14): the pivot-preserving solver; the `return 0` group right, 62 / 64
 
-Raw image 522055 -> 24701 bytes differ (.text 521562 -> 24662, .rdata 99 -> 39, .data 394 -> 0, headers 0). Exe and
+Raw image 522055 -> 24638 bytes differ (.text 521562 -> 24604, .rdata 99 -> 34, .data 394 -> 0, headers 0). Exe and
 server image=equal, no TL item fell (8452 / 41 drafts), import table 229 / 229 (iatsim), commons unchanged (no data
-added; .data 0 bytes differ), icfsim 64 = link.log 64, survivors wanted 61 / 77, all 7 game groups right.
+added; .data 0 bytes differ), icfsim 64 = link.log 64, survivors wanted 62 / 77, all 7 game groups right.
 
 **The cause table, round 38 -> round 39** (bytes; drafts measured as in round 38, the rest by subtraction):
 
@@ -18,7 +18,7 @@ added; .data 0 bytes differ), icfsim 64 = link.log 64, survivors wanted 61 / 77,
 |---|---|---|---|
 | a | the 41 drafts' own bytes | 21406 | 21406 |
 | b | /OPT:ICF `return 0` group (the image keeps ch_CreateLowPolyBody, 0x402da0) | 496949 | 0 |
-| b | the other wrong ICF groups: cd3dxcodec's destructors (30, want D3DX_A16R16G16B16's) and DXT destructors (5, want DXT2's), createmesh's NeighborInfo constructors (4, (3, 0), want NeighborInfo's, ours D3DXCOLOR's); their runs, operands and vtable entries | ~3700 (cd3dxcodec's three) | ~3295 (.text 3256, .rdata 39) |
+| b | the other wrong ICF groups: cd3dxcodec's destructors (30, (5, 1), want D3DX_A16R16G16B16's, ours D3DX_A16L16's) and createmesh's NeighborInfo constructors (4, (3, 0), want NeighborInfo's, ours D3DXCOLOR's); their runs, operands and vtable entries | ~3700 (cd3dxcodec's three) | ~3232 (.text 3198, .rdata 34) |
 | f | anything else | 0 | 0 |
 
 **What VC6's qsort does with an inserted COMDAT** (LIBC qsort.c: CUTOFF 8 with the max-to-end shortsort, pivot =
@@ -54,12 +54,13 @@ balanced and checked with the full sort (repair.py).
 - With ch_CreateLowPolyBody kept, its place showed a source order error: the image has it at 0x402da0, after
   ch_UpdateLowPoly (0x402910); ch.c defined it before. The TL's ch.c now defines it after ch_UpdateLowPoly (#ifdef
   DCP_TARGET_tl; the exe folds it into sv_ReturnZero, its place there unconstrained). That moves one COMDAT in the
-  array; the fit was redone on it (60 / 64, then tlfit ils from there 61 / 64: createmesh's GetNumFaces right).
+  array; the fit was redone on it (60 / 64, then tlfit ils from there 61 / 64: createmesh's GetNumFaces right; then ils with GW on the three left and
+  FORBID: 62 / 64, cd3dxcodec's DXT destructors right too).
 - A placement casualty: an insert in front of ai_EvaluateProduction (its extern gm_GoodBld and its definition) flips
   ai_CalcAngriff's register order (the declaration-set case of ai_CalcMeisterWache / Diebe); the same sort result
   holds anywhere from ai_SendRemoveEmptyGoods to ai_EndWorkerPose (evalstate.py), so it sits before
   ai_CalcMeisterRaeuber.
-- Left: three library groups, all with keys below 16 ((3, 0), (5, 1) twice), which no insert can share: they
+- Left: two library groups, both with keys below 16 ((3, 0), (5, 1)), which no insert can share: they
   are decided only by the order in which the nodes above deliver them, deep on the left chain where the capacity
   is near zero. States with all four right exist (tlfit with GW on them: 58 / 64, but then cd3dxbuffer / jpeg /
   createmesh groups g2, g6, g7, g31, g32, g38 fall, 4.4 KB worse); no state with all 64 was found, and no proof that

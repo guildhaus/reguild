@@ -492,6 +492,47 @@ char par_EmitterCB0(D3PARTSYS *ps, unsigned long time) {
 /* 0x456b60, emitter type 1: particles start on a disc of radius size[0] and fly towards the disc of
    radius size[1] at height size[2] (a cone) */
 
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between par_EmitterCB0 and par_EmitterCB1) are ours, the
+   minimum that has the fitted key (144, 12): 21 stores through p, 12 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d3_par_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+  gm_GoodBld[6] = a;
+  gm_GoodBld[7] = a;
+  gm_GoodBld[8] = a;
+  gm_GoodBld[9] = a;
+  gm_GoodBld[10] = a;
+  gm_GoodBld[11] = a;
+}
 char par_EmitterCB1(D3PARTSYS *ps, unsigned long time) {
   int frames = 1;
   D3PARTICLE *p;

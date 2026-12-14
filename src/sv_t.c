@@ -1085,17 +1085,6 @@ void ai_HookChapter4Step(int arg) {
    runs to 0x57710f): for the event kind 0x20 with the step p->arg 0x155 it answers 1 while the state record's +0x3c
    is 3, else 0; every other event goes on to 0x5764b0 */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_HookChapter4Step and ai_QueryChapter3Step2) are ours, the
-   minimum that has the fitted key (16, 1): 1 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_sv_t_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-}
-#endif
 int ai_QueryChapter3Step2(TUTEVENT *p) {
   if (p->event == 0x20) {
     if (p->arg == 0x155 && ai_Tutorial->phase == 3)
@@ -1323,6 +1312,17 @@ void ai_HookChapter5Intro(int arg) {
    the player's character - cm_SendSetField (netId, 0x1c8, 4, 0x4000, 0) and cm_SendMoveGoodsUnchecked (netId, -1,
    0, 0x3e80) */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_HookChapter5Intro and ai_HookChapter5Step4) are ours, the
+   minimum that has the fitted key (16, 1): 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_sv_t_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+}
+#endif
 void ai_HookChapter5Step4(int end) {
   AICHAR *chr;
 

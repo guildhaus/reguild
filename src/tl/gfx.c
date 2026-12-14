@@ -60,20 +60,6 @@ void d2_AddPointerItem(int id, int amount) {
 /* 0x476c00, sets the entry of picture id in the item list drawn next to the pointer (first match, else the
    first free one); amount 0 frees the entry, a full list is no effect */
 
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between d2_AddPointerItem and d2_SetPointerItem) are ours, the
-   minimum that has the fitted key (48, 4): 2 stores through p, 4 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_gfx_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-}
 void d2_SetPointerItem(int id, int amount) {
   int i;
 
@@ -96,6 +82,22 @@ void d2_SetPointerItem(int id, int amount) {
 }
 /* 0x476c70, empties the item list drawn next to the pointer (all 6 entries free) */
 
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between d2_SetPointerItem and d2_ClearPointerItems) are ours, the
+   minimum that has the fitted key (48, 8): 8 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_gfx_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+  gm_GoodBld[6] = a;
+  gm_GoodBld[7] = a;
+}
 void d2_ClearPointerItems(void) {
   int i;
 

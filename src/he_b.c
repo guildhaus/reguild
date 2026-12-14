@@ -1397,7 +1397,7 @@ extern int gm_GoodBld[732]; /* f3gm's */
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place (between he_PlaceGebaeudeObject and he_CollectChild) are ours, the
-   minimum that has the fitted key (224, 32): 14 stores through p, 32 into f3gm's gm_GoodBld (a DIR32 each) */
+   minimum that has the fitted key (224, 12): 40 stores through p, 12 into f3gm's gm_GoodBld (a DIR32 each) */
 void icf_he_b_1(int *p, int a) {
   p[0] = a;
   p[1] = a;
@@ -1413,6 +1413,32 @@ void icf_he_b_1(int *p, int a) {
   p[11] = a;
   p[12] = a;
   p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  p[36] = a;
+  p[37] = a;
+  p[38] = a;
+  p[39] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -1425,26 +1451,6 @@ void icf_he_b_1(int *p, int a) {
   gm_GoodBld[9] = a;
   gm_GoodBld[10] = a;
   gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-  gm_GoodBld[23] = a;
-  gm_GoodBld[24] = a;
-  gm_GoodBld[25] = a;
-  gm_GoodBld[26] = a;
-  gm_GoodBld[27] = a;
-  gm_GoodBld[28] = a;
-  gm_GoodBld[29] = a;
-  gm_GoodBld[30] = a;
-  gm_GoodBld[31] = a;
 }
 #endif
 char he_CollectChild(int o, int *list) {

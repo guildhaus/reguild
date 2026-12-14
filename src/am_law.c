@@ -422,6 +422,24 @@ int ai_DecideTradeTaxRate(AICHAR *p, int a, int *out) {
 }
 /* 0x491bf0, the callback of law record 13 (AIDEC.fn, office 0x0e no 2, a rate 0xa .. 0x19): the record's rate is the percent of an inheritance (AICHAR.v1a8, the worth of a taken-over character, gm_TakeOverCharacter) that gm_IncomeKind3 (f3gm.c 0x4fa160) takes; it scales the range above the minimum by the worth mood (3 - mood 3) and the deciding character's life (f01c / 700), clamped 0 .. 1, and moves only when it is more than 3 away from the current value */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_DecideTradeTaxRate and ai_DecideInheritanceTaxRate) are ours, the
+   minimum that has the fitted key (48, 1): 7 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_am_law_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  gm_GoodBld[0] = a;
+}
+#endif
 int ai_DecideInheritanceTaxRate(AICHAR *p, int a, int *out) {
   AIDEC d;
   float x;
