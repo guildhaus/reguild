@@ -5265,6 +5265,22 @@ no lever because none of them changes the count.
   the region (81 tuples) is cut one tuple earlier and d2_SetQuadColour's pushes go before `fadd [edx]`. Found by
   climb.py's `inexpr` operator in round 1.
 
+- **A frame 4 bytes too large with the arrays at the image's offsets: the last array is too large (round 47, TL
+  d2_LoadBank 88 -> 78)**: read the `lea [esp + N]` of every array in both listings first. desc and sizes sat at
+  the image's offsets and only name (the last, least dense) was 4 bytes higher: `int sizes[33]` was `sizes[32]`.
+  A scalar slot too many would move every array above it.
+- **A split candidate the image spills in the middle (round 47, TL d2_CreateWindow)**: an index kept in a frame
+  slot after a scan and reloaded into a callee-saved register at the end, with no `&` taken, is ONE candidate with
+  the scan's counter (copy propagation merges `i = j`); the probe that gives the image's skeleton lowers that
+  candidate's priority (`_j:-80`), not the other way round. An `&i` (`if (0)` block) keeps the slot but never the
+  late register.
+- **Pairs before climbing (round 47)**: `hksweep --pairs` over the source names x {-40, 40} costs about 4 x
+  n(n-1)/2 compiles (0.5 s each); when it ties the single-name result, the remainder is not a priority (scratch
+  allocator, ids, scheduling): stop probing priorities there (sv_ButtonRow, d3s_MeshFromMap, d2_CreateWindow).
+- **A sum of loads is sorted by C1 (round 47, TL d2_ReadBmpPixels)**: `p[0] + p[1] + p[2]` enters the walk as
+  p[2], p[1], p[0] in every source order and grouping; a residue relation that needs entries between two of its
+  terms has no source lever inside the sum.
+
 ### Register-to-register copies VC6 keeps
 
 A `mov A,B` between scratch registers where B is dead afterwards (`mov A,B; mov B,<new>`) is never an unforwarded

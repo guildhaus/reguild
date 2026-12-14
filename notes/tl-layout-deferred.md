@@ -6,6 +6,56 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 47 (2026-12-14): d2_LoadBank's frame (sizes[32]); probes and sweeps over the register / scheduling drafts
+
+Exe and server image=equal; TL byte 8463 (no new byte item), drafts 30, none off its room; no listed item fell.
+No draft became byte this round. The raw image and the ICF state: see the end of this section.
+
+**Committed:**
+- d2_LoadBank 88 -> 78 (frame 0x23c -> 0x238 = the image's): `int sizes[32]` for `sizes[33]`. desc and sizes
+  sit at our offsets in the image (tl:0x469fc8 `lea [esp + 0x6c]`, tl:0x469f19 `lea [esp + 0xc8]`) and name
+  directly behind 32 dwords (tl:0x46a49e `lea [esp + 0x14c]`; ours had 0x150), so the arrays were 4 bytes too
+  large, not a scalar slot too many. Left: the scalar slots' packing (image: maxh shares k's slot, mixed in the
+  third slot, b in the seventh; ours maxh with m, mixed with y; c2frame --names gives ours, the image's needs a
+  slot mapping with the esp depth tracked through the call pushes).
+- tools/search/climb.py: operator `shiftmul` (`x *= 2^k` <-> `x <<= k`, `a * 2^k` <-> `(a << k)`: round 46's
+  MakeSurface lever) and `stepjoin` widened to any plain assignment after a braceless if / else (round 46's
+  CreditListWindow lever: a second definition in a cross-jumped arm). Run over all 30 drafts (`--ops
+  shiftmul,stepjoin,arms --rounds 1`): no improvement (d3fl_BuildLayers 1679 -> 1673 by botharms, not applied).
+
+**Probes and sweeps (none gave a source form):**
+
+| function | probe | result | what it says |
+|---|---|---|---|
+| d2_CreateWindow | hksweep pairs of 11 names x {-60, -20, 20, 60} | 45 -> 35 at best (`_w:20` + anything) | no pair beyond round 44's single; the rest is i / j |
+| d2_CreateWindow | without the OURS-SIZE `&i` block (944) + `--climb` | 49 -> 28 (`_j:-80,_w:80`) | the image's i is ONE split candidate with the scan's j (eax in the scan, the slot [esp + 0x10] in the middle, edi at the end): j's priority must fall by ~80. i separate / unsigned / short, `win = &tbl[i]`, a for-break scan with `i = j < 0x60 ? j : -1`, the last stores' order: 729..744 (fallback measure), none better |
+| sv_TabButtonRow | pairs of 13 names (OURS-SIZE form) | 51 -> 28 (`_wmax:-20,_x:20`) | the OURS-SIZE centring hides the image's two arms |
+| sv_TabButtonRow | the exe's two-arm centring (+16 bytes) | control 29, pairs 23 (`_row:-20..-40`), climb 23 | the remainder is wmax's entry piece in ecx (round 11), not a priority; eight source forms of the arms / loop all +16 |
+| sv_ButtonRow | pairs of 13 names x {-40, 40} | 29, nothing moves it | as TabButtonRow |
+| d3s_MeshFromMap | pairs of 14 names x {-40, 40} | 33, nothing moves it | scratch allocator (round 42) |
+| d3s_ShadowTriangle, d3s_TerrainShadowMesh, d2_PlanTiles | pairs of 13..14 names x {-40, 40} | 22, 25, 5: nothing moves them | not priorities |
+| d3sm_ShadowCB | nine solid forms (hkdiff) | 38; `solid = 1` before an inverted test 35 but another branch | `_solid:20` (32) still has no source form; at 32 the SIB orders (ids) remain |
+| d8_CreateDevice | `ad = &d8_Adapters[adapter]` in both arms, the later reads through ad or not (6 forms) | 523..857 (hkdiff 156..227 against 154) | the pointer forms lose the size (992..1024) |
+
+**Hand forms tried (dcp try; all = control or worse):** d2_ReadBmpPixels: 26 casts / spellings of the colour-key
+sum, its operand orders (the walk enters p[2], p[1], p[0] whatever the source order: C1 sorts the sum), an int
+sum local, `(p + 1)[1]`, ternaries, `!= 0` (18, another branch); the swap loop through `p = buf` (207). Its need
+(`need --pairs`): add(p,#1) residue 3 with add(p,#2) not 3, i.e. +2 (mod 4) between p[2]'s first entry and
+p[1]'s, where the walk holds only p[2]'s adr / ld / cvt: no source spelling reaches inside it.
+d3_GetBoxVerts (the TL's definition is the FIRST in src/d3_vtx.c, under `#ifdef DCP_TARGET_tl`): all 384
+orders x parentheses of the e[1] sum: 15 (an id question; oracle --all: none). d3sky_DrawLayer: dx / dy through
+int locals, assignments inside the expressions, `(float)` casts, sy before Lock: 10 or much worse.
+d3fl_Prepare: 64 combinations of the head's subtractions assigned inside the first products, cam inside its
+first use, `n = 0` at four places: 21 or 115+. d2_DrawWindowText: the hit test's three sums in both orders (16):
+7 (scratch registers). ai_ShowBldCarts: the button id through a local k (three placements), inside the index:
+593+. d3iot_ExpandVerts: cnt and refs one variable (30; through r: 12), declaration orders (no effect: the
+frame list is by size and count).
+
+**State at the end:** every draft at its room (no `grow` in `dcp list tl --state draft`), so no layout shift:
+**the raw image (section bytes compared) is headers 0, .text 15389, .rdata 34, .data 0, .data1 0, .rsrc 0; total
+15423** (round 46: 15433; file sizes equal, 2494464): LoadBank's 10 bytes. No function changed size, so
+tl_fit_state.txt (62 / 64) holds unchanged.
+
 ## Round 46 (2026-12-14): DrawTextLine, DrawSlider, CreditListWindow, QueueShape, MakeSurface byte; every draft at its room
 
 Exe and server image=equal; TL byte 8458 -> 8463, drafts 35 -> 30; no listed item fell. **No draft is off its room

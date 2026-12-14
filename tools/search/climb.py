@@ -972,17 +972,44 @@ def op_twice(lines, rng):
 
 
 def op_stepjoin(lines, rng):
-    """a counter step `v++;` / `v += k;` after an if / else written in both arms, and the reverse: the braceless
-    form of op_arms (`if (c) A; else B; v++;`)"""
+    """a counter step `v++;` / `v += k;` or a plain assignment after an if / else written in both arms (a second
+    definition in a cross-jumped arm lifts the priority, round 46 ai_CreditListWindow): the braceless form of op_arms
+    (`if (c) A; else B; v++;`)"""
     for i in range(len(lines) - 4):
         m = re.match(r"^(\s+)if \((.*)\)$", lines[i])
         if not (m and simple(lines[i + 1]) and lines[i + 2].strip() == "else" and simple(lines[i + 3])):
             continue
         s = lines[i + 4]
-        if simple(s) and indent(s) == len(m.group(1)) and re.match(r"^\s*([\w\.\->\[\]]+)(\+\+|--| [+-]= \w+);$", s):
+        if simple(s) and indent(s) == len(m.group(1)) and re.match(r"^\s*([\w\.\->\[\]]+)(\+\+|--| [+-]= \w+| = [^;=]+);$", s):
             p = m.group(1)
             yield "stepboth@%d" % i, lines[:i] + ["%sif (%s) {" % (p, m.group(2)), lines[i + 1], "%s  %s" % (p, s.strip()),
                                                   "%s} else {" % p, lines[i + 3], "%s  %s" % (p, s.strip()), "%s}" % p] + lines[i + 5:]
+
+
+def op_shiftmul(lines, rng):
+    """a power-of-two multiplication spelled as a shift and back (`x *= 2` <-> `x <<= 1`, `a * 4` <-> `a << 2`):
+    one code, another C1 tuple, which can break a priority tie (round 46, TL d2_MakeSurface: `th <<= 1`)"""
+    pw = {"2": "1", "4": "2", "8": "3", "16": "4", "32": "5", "64": "6", "128": "7", "256": "8"}
+    lg = {v: k for k, v in pw.items()}
+    first, start = body_start(lines)
+    for i in range(start, len(lines)):
+        l = lines[i]
+        if is_decl(l):
+            continue
+        for m in re.finditer(r"(\*=|<<=) (\d+);", l):
+            op, k = m.groups()
+            s = ("<<= %s;" % pw[k]) if op == "*=" and k in pw else ("*= %s;" % lg[k]) if op == "<<=" and k in lg else None
+            if s:
+                yield "shiftmul@%d:%d" % (i, m.start()), lines[:i] + [l[:m.start()] + s + l[m.end():]] + lines[i + 1:]
+        for m in re.finditer(r"(?<![\w\)\]]) ?(%s) (\*|<<) (\d+)\b(?!\s*[\*/\[\.(]|->)" % ATOM, l):
+            a, op, k = m.group(1), m.group(2), m.group(3)
+            before = l[:m.start()].rstrip()
+            if before.endswith(("*", "/", "%", "<<", ">>", "-", "!", "~", "&")):
+                continue
+            s = ("%s << %s" % (a, pw[k])) if op == "*" and k in pw else ("%s * %s" % (a, lg[k])) if op == "<<" and k in lg else None
+            if s:
+                st = m.start(1)
+                yield "shiftmul@%d:%d" % (i, st), lines[:i] + [l[:st] + "(" + s + ")" + l[m.end():]] + lines[i + 1:]
 
 
 def op_idshift(lines, rng):
@@ -1003,7 +1030,8 @@ OPS = {"swap": op_swap, "move": op_move, "local": op_local, "inline": op_inline,
        "arms": op_arms, "ifelse": op_ifelse, "commute": op_commute, "compound": op_compound, "paren": op_paren,
        "init": op_init, "declin": op_declin, "declout": op_declout, "declorder": op_declorder,
        "unsigned": op_unsigned, "loops": op_loops, "ptr": op_ptr, "bracearms": op_bracearms, "andor": op_andor,
-       "minmax": op_minmax, "chain": op_chain, "assoc": op_assoc, "readtwice": op_twice, "stepjoin": op_stepjoin}
+       "minmax": op_minmax, "chain": op_chain, "assoc": op_assoc, "readtwice": op_twice, "stepjoin": op_stepjoin,
+       "shiftmul": op_shiftmul}
 LAST = {"idshift": op_idshift}
 
 
