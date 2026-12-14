@@ -1296,6 +1296,7 @@
 0x00468c20 d2_GetPixelColour
 0x00468ce0 d2_PutPixelRGB
 0x00468e40 d2_SetSurfaceClip
+0x00468e70 d2_MakeSurface
 0x004690b0 d2_ClearRect
 0x004691e0 d2_NextPow2
 0x00469210 d2_InitRenderTarget

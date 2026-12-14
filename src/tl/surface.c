@@ -591,15 +591,12 @@ void d2_SetSurfaceClip(int x, int y, int w, int h, D2SURF *surf) {
 /* tl:0x468e70, creates a surface of the description desc; flags 1: the screen's format, 4: wraps desc->surf,
    0x10: a render target, 0x20: an image surface (else a managed texture). Its texture is a power of two (and
    square) where the card needs it (d2_TexPow2 / d2_TexSquare), a render target always square.
-   Open: tw / th are esi / edi in the image, swapped in ours (declaration orders, loop and square forms tried).
-   The d3 polish pass: `tw = th = max(tw, th)` (and every ternary of it) gives the image's registers with the
-   test the other way (3 bytes: jle / mov th, tw where the image has jg / mov tw, th, tl:0x468f7b); the pow2
-   blocks th first with the inits swapped 11; `th = tw = max(..)`, `tw <<= 1`, k for the second loop = control.
-   Trace (round 4): tw and th tie at priority 70 (c2trace); the tie goes to the higher key of C2's def walk
-   (C2TRACE_KEY=1: blocks forward, each from its last tuple back), i.e. to the variable whose last definition
-   stands in the later block: th (`th = tw;` behind the if, key 0x69; tw's `tw = th;` 0x68). The image's code
-   keeps `th = tw` last, so its tw wins by something else (one priority point more, or a def of tw the
-   image does not show); none of 10 square-block forms gives it with the image's jg. */
+   tw / th are esi / edi in the image (tl:0x468f24 mov esi, edx; mov edi, ebx): the two tie at priority 70 and
+   tw has to win (round 4's trace; hksweep round 46: `C2HACK=_tw:20` alone gives the image's whole skeleton).
+   th's doubling written `th <<= 1` (tw's stays `tw *= 2`) gives it (round 46, dcp try; same code). Ours: the
+   image shows only the shift, not the spelling; the mixed spelling is what fits. `tw <<= 1`, `tw += tw`,
+   self-assignments and dead blocks do not (they leave the tie as it is), and round 4's square-block and loop
+   forms did not either. */
 D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
   D2SURF *s;
   int fmt;
@@ -647,7 +644,7 @@ D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
     }
     th = 1 << (n - 1);
     if (th < s->h)
-      th *= 2;
+      th <<= 1;
   }
   if (d2_TexSquare || (flags & 0x10)) {
     if (tw <= th)
