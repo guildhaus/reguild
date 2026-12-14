@@ -1079,8 +1079,11 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
   float org[4], z, u, w, h;
   int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris;
 
-  /* round 18 (climb.py, ours): v = 0 first and the parenthesised cell[2] below take this draft from 374 to
-     253 differing bytes (both change the IL C2 sees); neither is proven by the image */
+  /* round 18 (climb.py, ours): v = 0 first (374 -> 253 with round 18's parenthesised cell[2], not proven by
+     the image). Round 43: `z += cell[2]` plain is the image's `fxch; fadd [edi + 8]; fxch` (tl:0x44d877; the
+     parenthesised form gave `fld; faddp`): 253 -> 363, since the paren's 2 bytes had hidden the `lea edx,
+     [eax + 1]` against the image's `inc edx` (tl:0x44d94a) and the prologue's scratch registers (rect[0] /
+     rect[2] in edx / ecx, tl:0x44d710) */
   v = 0;
   nx = rect[1] - rect[0];
   nz = rect[3] - rect[2];
@@ -1108,7 +1111,7 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
         u += uv[1];
         v++;
       }
-      z += (cell[2]);
+      z += cell[2];
       w += uv[3];
     }
     vb->lpVtbl->Unlock(vb);
