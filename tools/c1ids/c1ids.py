@@ -667,6 +667,9 @@ def cmd_solve(fn, a):
     if a.rel:                                       # the relations instead of the single sets: their ids constrained
         need = {i: set(range(4)) for i in rel_ids(parse_rels(a.rel))}
     sigs = {i: walk.sig(i) for i in need}
+    # the same expression text can head several entries (a pointer reassigned: `p + 4` of two values of p); a
+    # constrained temporary is found again as the same occurrence of its text, not the first
+    occ = {i: sum(1 for j, _, _ in walk.rows if j < i and walk.sig(j) == sigs[i]) for i in need}
     print("%s: base diff %d bytes %d; the map gives diff %d; constrained (id: allowed mod %d): %s" % (
         fn.name, base[0], base[1], best[0], M, "; ".join("%x %s: %s" % (i, sigs[i][:40], ",".join(map(str, sorted(
             need[i])))) for i in sorted(need, key=lambda i: walk.ids[i]))))
@@ -709,11 +712,12 @@ def cmd_solve(fn, a):
         w = Walk(o, walk.names)
         by = {}
         for i, _, _ in w.rows:
-            by.setdefault(w.sig(i), i)
-        if any(sigs[i] not in by for i in need):
+            by.setdefault(w.sig(i), []).append(i)
+        if any(len(by.get(sigs[i], [])) <= occ[i] for i in need):
             return None
-        shift = {i: by[sigs[i]] - i for i in need}
-        back = {by[sigs[i]]: i for i in need if shift[i]}
+        found = {i: by[sigs[i]][occ[i]] for i in need}
+        shift = {i: found[i] - i for i in need}
+        back = {found[i]: i for i in need if shift[i]}
         c2 = c1 if not back else compile_text(fn, "\n".join(m), "s", env_map(back))[0]
         return label, m, shift, c2 is not None and bytes(c2) == bcode
     res = [x for x in run_many(muts, meas) if x]
@@ -780,6 +784,12 @@ def extra_mutants(lines, a):
             out.append(("dbl@%d" % k, lines[:k] + [l[:mm.start()] + mm.group(1) + l[mm.end():]] + lines[k + 1:]))
         for mm in re.finditer(r"\(float\)", l):
             out.append(("viad@%d" % k, lines[:k] + [l[:mm.start()] + "(float)(double)" + l[mm.end():]] + lines[k + 1:]))
+        # a float quotient or product cast to float again: one conversion entry more, code-neutral when the
+        # operands are floats (round 46: d2_DrawSlider byte by two of them); on ints it is a code change
+        for mm in re.finditer(r"(?<![\w.>\]])([A-Za-z_][\w]*(?:(?:->|\.)\w+|\[\w+\])*) ([/*]) "
+                              r"([A-Za-z_][\w]*(?:(?:->|\.)\w+|\[\w+\])*|\d+\.\d*f?)(?![\w(\[])", l):
+            out.append(("fwrap@%d" % k, lines[:k] + [l[:mm.start()] + "(float)(" + mm.group(0) + ")" + l[mm.end():]]
+                        + lines[k + 1:]))
     return out
 
 

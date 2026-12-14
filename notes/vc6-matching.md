@@ -5223,6 +5223,45 @@ no lever because none of them changes the count.
 - **Several relations at once**: the walk constraint as a search score (climb.py --c1ids-rel) drifts away from the
   code; combine only neutral single edits (`c1ids.py solve`), and re-run the oracle on the result: additivity fails
   where an edit adds a local (DrawSlider's combination predicted all five relations, the compile held three).
+- **Solve the relations for the walk's segments, not the single sets (round 46, TL d2_DrawSlider byte)**: `need`'s
+  single sets (each temp's residues with the others as mapped) asked for -1 in two separate segments, which no
+  neutral edit gave. Written as relations (spr1->w > spr3->w, spr3->h >= spr1->h, spr0->h > spr3->h, w->y <= w->h,
+  w->h < 3, w->x = 1), ANY +2 (mod 4) of the walk between w->x's first entry and spr3->h's satisfies all of them
+  at once (every later residue moves by 2: the strict pairs keep their order, w->h 3 -> 1, w->y 2 -> 0). Enumerate
+  the cumulative shifts at the constrained ranks that keep every relation before looking for edits.
+- **`(float)(a / b)` around a float quotient: one conversion entry, code-neutral (round 46)**: `d2_HelpX =
+  (int)((float)(pos1 / spr1->w) + 1.0f)` adds a `cvt` entry to the walk (+1 behind it) and compiles to the same
+  code (the quotient is a float already; the value is rounded where it was). Two of them (one pos1 tile count,
+  `n`'s) made d2_DrawSlider byte; the cast on every tile count is not byte (the later copies re-enter the old
+  forms: +3 at the later ranks). Also neutral: `(float)((float)len / range)`, `(float)((value - min) * scale)`
+  (+1 from the start), `(float)((float)(pos1 / flen) * 2.0)`; no shift: `(int)(float)(c * t)`, `(float)` on an
+  int sum converted anyway. `c1ids.py solve --generated` generates these (`fwrap@LINE`). Ours: the image shows
+  only the operand orders, not which spelling the original had.
+- **Classify a draft before working it (round 46, all 31 TL drafts)**: the oracle (`--greedy --joint`, and
+  `--all` for small functions) says whether residues decide it; `hksweep.py --names <all locals> --deltas=-60,
+  -20,20,60` whether one name's priority decides the whole skeleton; `climb.py --rounds 2` (round 1 = every single
+  mutation) catches the one-statement forms. Of 31 drafts only d2_ReadBmpPixels was fully residue-decided and
+  d3_CornerCB partly; one (ai_CreditListWindow) was a single priority; one (d2_QueueShape) a climb round-1 hit.
+  The table: notes/tl-layout-deferred.md, round 46.
+- **An allocation difference can be a statement-order difference upstream (round 46, TL d2_DrawTextLine 1114 ->
+  byte, 48 bytes over the room -> room)**: the image's loop head read a byte into al and compared the register,
+  with two constant stores scheduled around the compare (`mov al, [edi + tbl]; mov [skip], 0; cmp al, 0x24; mov
+  [glyph], -1`); ours compared memory with the stores in front. The stores stood in front of the start
+  computation in our source; behind it (`saved = w->flags; start = ..; skip = 0; glyph = -1;`) the head is the
+  image's AND the segment offset gets its register for the whole head: with the stores first its 7th-pass piece
+  had savings 0 (c2trace `memory: savings 0 < 1`). Priority (`C2HACK=_i:80`) and savings (`C2SAVQ=N:2`) probes
+  each reached part of the skeleton; neither was the cause. Look at the first differing instructions for a load
+  into a register that the original compares or stores, with unrelated stores interleaved: those stores'
+  statements stand next to the compare in the source.
+- **A second definition in a cross-jumped arm lifts a flag's priority (round 46, TL ai_CreditListWindow byte)**:
+  `else if (n == 0) { print; full = 0; } else { print; full = 0; }` for `else { if (n == 0) print; else print;
+  full = 0; }`: the same code (the n == 0 arm jumps to the shared `xor esi, esi`), full's priority about +20
+  (the probe `_full:20` gave the image's whole skeleton, 16 did not). Round 30's rule (a statement in both arms
+  counts twice) for a flag set in an if / else-if chain.
+- **An assignment inside an expression adds the IL tuple a scheduler region needs (round 46, TL d2_QueueShape
+  byte)**: `q->v[1].u = (uw = (double)wf / (float)tw) + s->coords->u + du;` for a separate `uw = ..;` statement:
+  the region (81 tuples) is cut one tuple earlier and d2_SetQuadColour's pushes go before `fadd [edx]`. Found by
+  climb.py's `inexpr` operator in round 1.
 
 ### Register-to-register copies VC6 keeps
 

@@ -6,6 +6,87 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 46 (2026-12-14): DrawTextLine, DrawSlider, CreditListWindow, QueueShape byte; every draft at its room
+
+Exe and server image=equal; TL byte 8458 -> 8462, drafts 35 -> 31; no listed item fell. **No draft is off its room
+any more** (`dcp list tl --state draft` shows no `grow`), so the layout shift is gone: **the raw image (section
+bytes compared) is headers 0, .text 15587, .rdata 34, .data 0, .data1 0, .rsrc 0; total 15621** (round 43:
+1742323, the shift). That is the drafts' own bytes plus the two library ICF groups ((3, 0) NeighborInfo /
+D3DXCOLOR and (5, 1) the cd3dxcodec destructors: .rdata 34, .text ~3198 of round 42's table); the 31 drafts' dcp
+differing counts add up to 13549 (dcp's positional count over each room, relocation fields masked; the raw
+.text count is not the same measure). tl_fit_state.txt is unchanged (no fold group's member changed size).
+
+**Committed:**
+- d2_DrawTextLine byte, size 1536 -> 1488 = room (0a9e93f4): the per-piece resets `skip = 0; glyph = -1;` stand
+  BEHIND the start computation. The hint was at the segment loop's head: the image reads text[0] into al and the
+  scheduler puts the two stores around the compare (`mov al, [edi + tbl]; mov [esp + 0x58], 0; cmp al, 0x24;
+  mov [esp + 0x60], -1`, tl:0x45ee17), ours compared memory (`cmp byte [ecx + tbl], 0x24`) with the stores in
+  front. With the stores first, the segment offset j * 0x10c had savings 0 in the 7th allocation pass and lived
+  in memory (c2trace: k#338#4 `memory: savings 0 < 1`; `C2SAVQ=178:2` alone gave hkdiff 227 -> 75, `C2HACK=_i:80`
+  227 -> 64: both were symptoms). Not id-decided (oracle, temps and `--all`: no move changes anything). The
+  segment-pointer form of round 44 (room at 1034) is not needed.
+- d2_DrawSlider byte (089a42e4): `(int)((float)(pos1 / spr1->w) + 1.0f)` in the first pos1 arm's tile count and
+  `n = (int)((float)(flen / spr1->w) + 1.0f)`. Reasoning over the relations (not need's single sets): any +2 (mod
+  4) of the walk between w->x's first entry (rank 41) and spr3->h's (rank 76), or between spr1->h's and w->y's,
+  satisfies all six. `(float)(a / b)` adds one conversion entry and no code; `c1ids.py solve --edits` measured 20
+  such wraps in 15 s: `hx3 + nx` and `hx4 + nx` byte (one pos1 arm each; the cast on all tile counts is not).
+- ai_CreditListWindow byte (55d1b786): the count's text as an else-if chain with `full = 0` in both last arms.
+  hksweep (single names, deltas +-20 / 60) found `_full:20` (16 is not enough) as the image's whole skeleton;
+  the second definition in another block lifts full's priority (the cross-jump rule of round 30). The exe stays
+  equal with it (shared src/lc.c).
+- d2_QueueShape byte (43725837): `q->v[1].u = (uw = (double)wf / (float)tw) + s->coords->u + du;` (climb.py, round
+  1, operator inexpr): the IL tuple the 81-tuple scheduler region missed (round 41's c2sched finding).
+
+**The classification of the 31 drafts** (oracle: `c1ids.py oracle --greedy --joint --passes 3`, optimizer temps
+moved +1..+3; `--all` (locals, globals) for the eight smallest; priority: `hksweep.py` single names x {-60, -20,
+20, 60} on the hkdiff skeleton; the differing count is dcp's):
+
+| function | differing | oracle (diff ins: base -> greedy) | priority probe (hkdiff) | class | what it needs |
+|---|---|---|---|---|---|
+| d3anim_WriteVerts | 3818 | 395 -> 386 (2 temps, 2 passes) | - | structural | the slot loop's base (nextFrame family, round 15/42) and the S / B slots |
+| d3fl_PrepareWater | 2845 | 381 -> 359 (7eb: map + 0xc, r3 -> 0) | 244, no single name moves it | structural + 1 residue | the slot numbering of the first 0xe00 bytes (round 42) |
+| d3fl_BuildLayers | 1679 | 68 -> 68 | 45, none | structural | round 41's (the loop step's region) |
+| ai_AlchemistCandidates | 1194 | 112 -> 112 | 111, none | structural | the y family's base (c2base, round 42) |
+| d2_CreateWindow | 718 | 51 -> 51 | 45 -> 35 (`_w:60` / `_h:-60`) | register priority (partial) | i / j one candidate (round 44); the store order h first also gives 35 (all 120 orders: 35 at best) |
+| d8_CreateDevice | 517 | 142 -> 142 | 154, none single | register priority (pair) | `ad` pointer form + `_ad:100,_sel:-30` (round 42) |
+| d2_RedrawView | 500 | 94 -> 86 (1fd, bytes worse) | 117, none | structural | the caption's cmode (round 35) |
+| d8_EnumAdapters | 388 | 38 -> 38 | 20, none | structural | the D16 keep block laid out before the remove block (round 44) |
+| d3s_MeshFromMap | 363 | 31 -> 31 | 33, none | register / scheduling | the prologue's scratch registers (rect[2] a CSE piece) |
+| sv_ButtonRow | 296 | 30 -> 30 | 29, none | register (neighbour) | wmax's entry piece in ecx (round 11) |
+| sv_TabButtonRow | 244 | 53 -> 53 | 51 -> 39 (`_wmax:-20`, `_step:20`) | register priority (partial) | as sv_ButtonRow; the OURS-SIZE centring |
+| init_SetDetailLevel | 154 | 14 -> 14 (also `--all`) | 11, none | structural | round 44's tries |
+| d3s_ShadowTriangle | 126 | 22 -> 22 | 22, none | register | the corner arms (round 44) |
+| d3sm_ShadowCB | 99 | 31 -> 30 (4bb) | - | windows + register | round 45: SIB windows, solid's register, two scheduling spots |
+| d2_LoadBank | 88 | 79 -> 79 | - | frame | one dword more in the frame (0x23c against 0x238), the slots' packing |
+| d3anim_GetMesh | 70 | 8 -> 8 (also `--all`) | 6, none | structural | block layout of the early exits (the je targets differ) |
+| d3_CornerCB | 56 | 17 -> 9 (2d4, 30c, 359) | - | ids (partial) | three residues (SIB orders of m + 0x27c / 0x28c and p + 4); no neutral edit among 196 generated |
+| d3s_TerrainShadowMesh | 53 | 32 -> 32 | 25, none | register | - |
+| d3sm_Build | 24 | 6 -> 6 (also `--all`) | - | operand order (not ids) | `fld [ebp + 0xc]; fadd [local]` for ours `fld [local]; fadd [param]` (three float sums) |
+| d2_MakeSurface | 23 | 40 -> 40 | - | register | esi / edi swapped (a priority race) |
+| d3fl_Prepare | 21 | 4 -> 4 (also `--all`) | - | scheduling | `push edi; n = 0` one product later (round 41) |
+| ai_ShowBldCarts | 21 | 6 -> 6 (also `--all`) | - | register + scheduling | the global store before the `shl`, the copy in ecx (tl:0x59888d) |
+| d3_GetBoxVerts | 15 | 8 -> 8 (also `--all`) | - | scheduling + operand order | a lea one later; a product pair's order |
+| d2_ReadBmpPixels | 15 | 3 -> 0 (13d: p + 1, r1 -> 3) | - | **ids** | p + 1's rank +2 against p + 2's (s, t) in {(0, 2), (1, 1), (3, 3)}: no neutral edit (21 hand edits, 140 generated) |
+| d2_PlanTiles | 14 | 5 -> 5 (also `--all`) | - | register | the rep movsd count through eax (a CSE kept) |
+| d3iot_ExpandVerts | 12 | 12 -> 12 | - | frame slots | the slot numbering ([esp + 0x38] for [esp + 0x24]) |
+| d3sky_DrawLayer | 10 | 2 -> 2 (also `--all`) | - | scheduling | the top load one store later (round 45) |
+| d2_DrawWindowText | 7 | 50 -> 50 (no move) | - | register / scheduling | round 45 |
+| d3anim_CalculateAnimNormals | 6 | 6 -> 6 | - | window | the IV temp 0x807 at 0x800: -7, or +25 with one block less (C1: 30 blocks, `c2ids --acct`) |
+| d2_OpenForm | 4 | 4 -> 4 | - | windows | round 12's two exclusive windows |
+| cm_RunCouncilSession | 4 | (running at the end) | - | scheduling | a load scheduled earlier (round 45) |
+
+**What carried this round** (notes/vc6-matching.md, round 46): (1) the first differing instruction's
+neighbourhood shows the statement order the scheduler had: two stores interleaved with a compare that loads into
+a register (DrawTextLine); (2) a single-name priority sweep (hksweep) finds the one name whose priority decides a
+whole skeleton (CreditListWindow); a second definition in a cross-jumped arm gives it; (3) climb.py's round 1
+over the small drafts (QueueShape); (4) for id-decided drafts, the relations solved over the walk's segments, and
+the `(float)` wrap family (DrawSlider). The oracle confirms that only d2_ReadBmpPixels and d3_CornerCB (partly)
+of the small drafts are residue-decided; most are register, scheduling or structural.
+
+**Tools:** c1ids.py `solve` finds a constrained temporary again as the same occurrence of its expression text (a
+pointer reassigned gave two `add(p,#4)` entries; the first was taken, every mutant measured -127: d3_CornerCB),
+and `extra_mutants` generates the `(float)(a / b)` wraps (`fwrap@LINE`).
+
 ## Round 45 (2026-12-14): tools/c1ids, the id oracle; d3iot_LoadBGF byte, d2_DrawSlider back at its room
 
 Exe and server image=equal; TL byte 8457 -> 8458, drafts 36 -> 35; no listed item fell. Off its room still:

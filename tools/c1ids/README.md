@@ -88,5 +88,10 @@ combination of neutral edits.
 
 - **Solved with it** (round 45): d3iot_LoadBGF byte (window 0x800..0x80c: a -32 edit and a +4 edit combined);
   d2_DrawSlider 2257 -> 554 and back at its room (three `x = w->x;` reads and `(flen = (float)len) - pos1`).
+- **Solved with it** (round 46): d2_DrawSlider byte. The relations allow ANY +2 (mod 4) of the walk between w->x's
+  first entry (rank 41) and spr3->h's (rank 76) (or between spr1->h's and w->y's): reason over the relations, not
+  over the single sets. The lever was a hand-edit family: `(float)(a / b)` around a float quotient (one conversion
+  entry, code-neutral on float operands); `solve --edits` measured 20 such wraps in 15 s and found `hx3 + nx`
+  byte. `extra_mutants` now generates these wraps (`fwrap@LINE`) for `solve --generated`.
 
 See notes/vc6-matching.md ("The id oracle", round 45) and notes/tl-layout-deferred.md (round 45).
