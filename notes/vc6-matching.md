@@ -10469,6 +10469,13 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Load and operand order
 
+- **The subtrahend loaded first (TL d2_DrawSlider, round 43, open)**: the image evaluates `spr0->h` before
+  `spr3->h` in `(spr3->h - spr0->h) / 2 + w->y` (and `spr1->w` before `spr3->w` in the vertical loops): the rover
+  gives the subtrahend eax and the division's eviction leaves `mov ecx, eax` (tl:0x45bbfd); ours (and the exe's
+  byte copy) loads the minuend first. That one difference also decides a head merge (ours hoists the zero-extend
+  above the greyed test, the image merges only `push 0`). Casts, parentheses, `+ 0` / `* 1`, `-b + a`, declaration
+  orders, `if (0)` id-shift blocks, dead stores: one code. Only the other arithmetic (`-(b - a) / 2`) loads b
+  first. Look for what makes C1 emit the right operand of an int `-` first (a heavier right subtree?).
 - **`w->x + w->w` / `o->x - p1->w + o->w` / `o->w - p0->w` load order** (d2_DrawInput, d2_DrawSlider,
   d2_Unk46aa00, d2_Unk46bf60): ~60 spellings, `headers sample`: no lever; flip.py hits elsewhere (C1 value numbers).
   Solved for d2_DrawSlider (= d2_Unk46aa00, byte): the order is `id & 3` of the field addresses' CSE temporaries,
@@ -10489,6 +10496,19 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Hoisting, scheduling and strength reduction
 
+- **A loop test against strlen: the signedness shows in the jump (TL d2_DrawTextLine, round 43)**: `i <
+  strlen(s)` with an int i compares unsigned (`cmp; jb`, and the rotated loop's entry test compares 0 against the
+  length); `i < (int)strlen(s)` gives `test ecx, ecx; jle` before the loop and `cmp; jl` at its bottom. Read the
+  jcc of the image's test before choosing the form. In the same function a function pointer declared with an
+  `unsigned char` last parameter pushes the byte register; the image's `and esi, 0xff; push esi` is an int
+  parameter (the zero-extended value shared with d2_GetFrame's index).
+- **The base family's processing order (c2base, TL d3anim_WriteVerts, round 43, inferred from one trace)**: the
+  candidates of one address family come in the order of their last uses in the loop body (the temporaries'
+  ids look assigned on a backward walk: the lowest id has the latest last use; the list runs from the highest id).
+  A field that must become the base has to be processed late with at least the accumulated count, so moving a
+  field's LAST reference (not its count) is a lever to test. Checked once: with pk / nm / radius read through
+  `sl->data->frames[sl->nextFrame]` (after the weight's last use) the list starts with weight, then data, nextFrame;
+  frame / sl (its id the lowest from the start) stays last.
 - **Float divisions by one value become a multiply by its reciprocal (TL round 41, d2_QueueShape)**: two or more
   `x / b` (or one beside an explicit `1.0f / b`) are rewritten to `x * (1 / b)`. A division written in double,
   `(double)wf / (float)tw`, is left alone: that gives the image's `fdiv` by the converted slot (tl:0x46acb9) beside

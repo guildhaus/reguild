@@ -6,6 +6,74 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 43 (2026-12-14): real causes applied with the sizes off (the new policy); the layout cost
+
+Policy of this round (the user's): a real cause (the image's code at its site) is applied even when the function's
+size leaves its room; the OURS-SIZE padding forms are scaffolding and go. Exe and server image=equal; TL byte 8457
+(no new byte item), drafts 36; no listed item fell.
+
+**Committed:**
+- d2_DrawSlider 2275 -> 2257, size 4704 -> 4688 (8731fae2): the vertical loops' y is `(int)((w->h - pos -
+  spr0->h) + (spr1->h * k + w->y))`, the image's `fild; fsub; fisub; fiadd` (tl:0x45c3bb); round 35's OURS-SIZE
+  `w = w;` dropped (it no longer changes the code). Left: the image evaluates the SUBTRAHEND of `(spr3->h -
+  spr0->h) / 2` (the arrows, both arms) and of `(spr3->w - spr1->w) / 2` (the vertical loops) first: spr0->h is
+  loaded by the rover into eax and evicted to ecx when spr3->h needs eax for the division (the greyed arm's `mov
+  ecx, eax`, tl:0x45bbfd); the plain arm loads spr0->h into ecx first. So the arms start differently and only the
+  `push 0` is head-merged (tl:0x45bbea); ours loads the minuend first, both arms start `xor ecx, ecx; mov cx,
+  [ebp + 6]` and VC6 hoists that above the test. c2scr shows it at the tuple level (ours t25a spr3->h pref eax
+  before t24d spr0->h). Tried, all one code (2245 in dcp try): 13 spellings of the sum (`w->y + ..`, casts `(int)`,
+  `(signed)`, `(unsigned short)`, `(long)`, `+ 0`, `* 1`, `-spr0->h + spr3->h`, parenthesised operands), the 24 x 2
+  declaration orders of spr0 / spr1 / spr3 / spr6, `v = v;` / `if (0) v = 0;` for 32 locals before the greyed
+  test and at each arm's top (193), 1..32 `k = k * k + k;` / 1..8 `n = ..` in an `if (0)` block at the top, the 18
+  orders of the right arrow's `spr0->w + w->x + len`. `-(spr0->h - spr3->h) / 2 + w->y` (not the image's
+  arithmetic: it computes the other difference and subtracts) does load spr0->h first and gives 1753 at size 4704:
+  the greyed head (push 0, the eviction) is then the image's, which confirms the cause.
+- d2_DrawTextLine 1326 -> 1114, size 1488 -> 1536 (a90af832): the text loops read `d2_TextSegs_tbl[j].text[i]`
+  and test `i < (int)strlen(..)` each pass, SIGNED (the image's `test ecx, ecx; jle` pre-test, tl:0x45f032, and
+  `cmp ebp, ecx; jl`, tl:0x45f0c4; the unsigned form gave `jb` and no pre-test, 1520); draw takes an int glyph
+  (`int (*)(int, int, D2SURF *, D2BANK *, int)`, no casts at the assignments): the image zero-extends c for draw
+  too (tl:0x45f102 `and esi, 0xff`, tl:0x45f12e `push esi`). Round 35's OURS-SIZE s / sw dropped. Left (hkdiff 227):
+  the segment offset j * 0x10c in edi over the segment loop (ours y in edi) and the loops' registers (image: i ebp,
+  the zero-extended c esi, g edi in both loops). `C2HACK=_i:80` (both i pieces; 75 does nothing) gives hkdiff 64:
+  the offset in edi, y in memory, the plain loop the image's; left then the hl loop's i in esi. No source form
+  found for i's +80: `if (0) v = 0;` / `v = v;` for 25 locals at six places (300 variants), the text loops on k /
+  start / glyph, the first loop on k / j, eight spellings of the text read: all one code.
+- d3s_MeshFromMap 253 -> 363 (df04cb92): the plain `z += cell[2]` (the image's `fxch; fadd [edi + 8]; fxch`,
+  tl:0x44d877). Left: the prologue's scratch registers (image rect[0] / rect[2] in edx / ecx, tl:0x44d710; ours
+  ecx and ebp: rect[2] is a CSE piece in ours) and the `inc edx` (tl:0x44d94a), one rover step: 120 orders of the
+  five head statements (363 at best) and eight spellings of the first triangle's idx lines (all 363).
+
+**Tried, not applied:**
+- d8_CreateDevice: a `D8ADAPTER *ad` set after the pick call and in the search arm, used for the mode copy (and
+  the caps): 822..899 bytes; the form `(int)sel >= (int)(ad = &d8_Adapters[adapter])->nModes` (the image computes
+  edi only in that test, tl:0x41878d) has the best skeleton (hkdiff 154 -> 131) but 885 bytes; with it `C2HACK=
+  _ad:100,_sel:-30` gives 95. The image also keeps wnd in ebx, pick in edi and reloads wnd into ebx at the join
+  (tl:0x41881e), i in pick's argument slot, triple reloaded at each test.
+- d3sm_ShadowCB: `lim = (float)(h->size - 1)` hoisted above `if (solid)` (955), `solid != 0` (99).
+- d3anim_WriteVerts (c2base): the slot loop's family is processed data #390, nextFrame #32c, weight #368, frame
+  #328, which is the order of their LAST uses (lines 1828, 1828, 1839, 1841; the temporary ids look assigned on a
+  backward walk: inferred from this one trace). nextFrame becomes the base only when it is processed after weight
+  with at least the accumulated count, or wins against data (>= 4) and then outnumbers data + weight (>= 12).
+  Checked: with f2's packed / normals / radius read as `sl->data->frames[sl->nextFrame].x` the order becomes
+  weight, data, nextFrame, frame (weight leads with 14, data 10 and nextFrame 8 fold onto it); pk alone 3730 at
+  size 4144. A form that makes nextFrame the latest-used member with >= the accumulated count is still missing.
+
+**The sizes off their room** (to be brought back by the next causes; byte means the image's size):
+
+| function | ours | room (image) |
+|---|---|---|
+| d2_DrawSlider | 4688 | 4704 |
+| d2_DrawTextLine | 1536 | 1488 |
+
+**The layout cost.** icfsim (tl_link.py, icfsim.py --target tl --dir build/link/tl): predicted 64 = link.log 64,
+survivors wanted 62 / 77, the same two library groups wrong as round 39 ((3, 0) NeighborInfo / D3DXCOLOR, (5, 1)
+the cd3dxcodec destructors): the two size changes moved no fold group, so tl_fit_state.txt stands and no refit was
+run. The raw image (section bytes compared): headers 2, .text 1741218, .rdata 447, .data 656, .data1 / .rsrc 0;
+total 1742323 (round 42: 19244). It is the shift: -16 from DrawSlider's end (tl:0x45c540) to DrawTextLine, +32
+from DrawTextLine's end (tl:0x45f240) to the end of .text, and the pointers to the moved code in .rdata / .data.
+Once both functions are back at their room the image returns to the drafts' own bytes plus the 3232 of the two
+library groups.
+
 ## Round 42 (2026-12-14): d3sm_ShadowCB's float operand orders; what the other top drafts need
 
 Raw image 20849 -> 19244 bytes differ (.text 20815 -> 19210, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).
