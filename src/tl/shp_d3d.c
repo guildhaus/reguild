@@ -303,8 +303,9 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
    whole-tile copy in the else (tl:0x46a098 je to tl:0x46a192). Draft (at the image's size; round 34, with
    d2_GetFileShape in another object: 2042 -> 174 differing bytes, f / b / the 0 in the image's esi / ebp / edi;
    maxw = -1 among the other three min / max inits: 174 -> 95, maxw in ebx through the loop and stored behind it,
-   tl:0x469dee, VC6 still hoists the -1 above the size test, tl:0x469d65 `or ebx, -1`). Left: the frame 4 bytes
-   larger (0x23c against 0x238) and the slots' packing, and b->n = 0 stored before f->pad09's load (tl:0x469d0f).
+   tl:0x469dee, VC6 still hoists the -1 above the size test, tl:0x469d65 `or ebx, -1`). b->n = 0 after b->kind (the
+   field order; tl:0x469d0f stores it behind f->pad09's load): 95 -> 88. Left: the frame 4 bytes larger (0x23c
+   against 0x238) and the slots' packing.
    The min / max loop's f->n reload: d2_GetFileShape's note (src/tl/shp.c). */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
@@ -320,8 +321,8 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
 
   mixed = 0;
   b = mem_Alloc(sizeof(D2BANK), "plyshpbank");
-  b->n = 0;
   b->kind = (unsigned char)f->pad09;
+  b->n = 0;
   b->w = f->w;
   b->h = f->h;
   b->loop = f->pad42;
