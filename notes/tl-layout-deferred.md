@@ -6,6 +6,65 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 41 (2026-12-14): d2_DrawWindow byte; d3fl_BuildLayers and d2_QueueShape structural forms
+
+Raw image 24549 -> 20849 bytes differ (.text 24515 -> 20815, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).
+Exe and server image=equal; TL byte 8456 -> 8457, drafts 37 -> 36. No function changed size (QueueShape 944,
+BuildLayers 5424, DrawWindow 1888), so the layout, the imports and the ICF state of round 39 / 40 stand
+(tl_fit_state.txt unchanged).
+
+**Committed:**
+- d2_QueueShape 723 -> 14 (8c1317e4). (1) The last failure (d2_SetQuad) is written as the `else return 0;` of
+  the success arm: every failure then jumps to the first `return 0` (tl:0x46aa66; the SetQuad `je` at
+  tl:0x46ac2c). c2tail: the pair of `return 0` blocks never merged because both were inline fall-through blocks
+  (the merger deletes only a jump-target copy); `goto`, `return q`, `return q = 0` do not do it. (2) uw / vh as
+  `(double)wf / (float)tw`: with two float divisions by tw VC6 makes all of them products of one reciprocal; the
+  image has the reciprocal (tl:0x46ac54) for du / dv and real fdivs by the converted slot for uw / vh
+  (tl:0x46acb9 / 0x46acf0). float tw, a volatile or address-taken tw, an explicit `r = 1.0f / tw` do not give
+  it; the casts are ours. Left (14 bytes): the first scheduler region before the load at tl:0x46ad34 holds one
+  IL tuple more in the image; c2sched's cut one tuple earlier (C2DAG_CUT region 22 = 80) gives the image's order
+  (d2_SetQuadColour's pushes before `fadd [edx]`). The 1157-variant sweep of `v = v;` / `if (0) v = 0;` at every
+  position of the block, statement swaps and operand orders: all 14.
+- d3fl_BuildLayers 4667 -> 1679 (35264fb4): the mask search body nested under `if (m == 0)` instead of
+  `if (m) continue;`. c2trace --split: the loop step block's first predecessor was the continue block, so the
+  step joined the head's region (r2) and mask kept one piece in edi over head and step; nested, the step's first
+  predecessor is the cost test (r3), mask is in memory at the step and the head piece takes eax with the
+  image's reload on the back edge (tl:0x43531f, the 3-byte shift behind tl:0x43531d gone). `goto next` gives
+  the same; `m != 0` in the check loop / `if (m > 0) continue;` 2252; `while` 4596 but size 5440 (off the room).
+  Left (1679): slots of m (image [ebp-0x4c]), bestmask (-0x20), two row temporaries (-0x58 / -0x50); the (n + 1)
+  temporary of the vertex sums in edx where the image has ecx (tl:0x4359a9 / 0x4360b7, pass 1 among six equal
+  priority-1536 candidates; C2HACK temp#92b:+-N does nothing); v10 in a register in the blend pass (ours reloads
+  at +0xfe9). Swept with no hit: the overdraw loop's init / step orders (best 1668), bestcost / bestmask order,
+  v00 / v10 written as `v00 + map->n + 1` (1673 but size 5408, off), top / end dead stores of every local.
+- d2_DrawWindow byte (73435953): `if (0) n = 0;` at the top (the side loop head's load order, tl:0x461b0c).
+
+**Tooling gaps of round 40, closed by hand:**
+- dcp try does not find K&R definitions ("no definition by a plain scan"); round 40's sweeps therefore never ran
+  on d2_CreateWindow and d2_DrawWindow. Workaround: make the header ANSI in the working tree for the run
+  (`git checkout` after), variants in ANSI form. DrawWindow's top dead stores: `n` gives byte. CreateWindow:
+  `if (0) v = 0;` before every statement for x, y, w, h, flags, i, j, ob (673 variants) and top `v = v;` /
+  `v = v * v + v` blocks: all 850.
+- d3_CornerCB: dcp try / gen.py took the exe's definition (the first, under `#ifndef DCP_TARGET_tl`), so round
+  40's variants never changed the TL copy. Workaround: rename the exe's copy in the working tree for the run.
+  Sweep (every statement x 9 locals, 649 variants, then a second level): `if (0) p = 0;` before `ident._11 = ...`
+  56 -> 44, with `if (0) i = 0;` at the top 42; nothing lower. Not applied (no path to byte seen; the rest are
+  the base / index orders of the uv reads and two load orders, ids).
+- The other drafts with two definitions (init_SetDetailLevel, d3_GetBoxVerts) have the TL copy first; the sweeps
+  of round 40 were right for them.
+
+**What the top drafts need** (unchanged unless named): d3anim_WriteVerts 3818 (the slot loop's base: the image's
+esi = slot + 0x32c reading [esi + 0x64] / [esi + 0x3c] / [esi - 4], ours slot + 0x368; c2base, round 15),
+d3fl_PrepareWater 2845, d2_DrawSlider 2275, d3sm_ShadowCB 1704, d2_DrawTextLine 1326, ai_AlchemistCandidates
+1194, d2_CreateWindow 850 (j's first-pass priority, C2HACK `_j:-6`): their round 29..40 causes stand.
+
+**The cause table, round 40 -> round 41** (bytes of the raw image):
+
+| # | cause | round 40 | round 41 |
+|---|---|---|---|
+| a | the drafts' own bytes (37 -> 36 drafts) | 21317 | ~17617 |
+| b | the two library ICF groups (.text 3198, .rdata 34) | ~3232 | ~3232 |
+| f | anything else | 0 | 0 |
+
 ## Round 40 (2026-12-14): four drafts byte by TL-only dead stores; sweeps over all 41 drafts
 
 Raw image 24638 -> 24549 bytes differ (.text 24604 -> 24515, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).

@@ -10469,6 +10469,10 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 
 ### Hoisting, scheduling and strength reduction
 
+- **Float divisions by one value become a multiply by its reciprocal (TL round 41, d2_QueueShape)**: two or more
+  `x / b` (or one beside an explicit `1.0f / b`) are rewritten to `x * (1 / b)`. A division written in double,
+  `(double)wf / (float)tw`, is left alone: that gives the image's `fdiv` by the converted slot (tl:0x46acb9) beside
+  the reciprocal products of `du *= 1.0f / tw`.
 - **Row products computed after an inner loop's `n > 0` guard (`xor eax,eax; test edx,edx; jle; lea; imul`),
   ours before it**: the original wrote the invariant expressions out in the body (`idx[0] = k * (nx + 1) + i;`),
   so VC6 hoists them into the preheader below the rotated guard. Named row locals `a = k * (nx + 1)` before the
@@ -10644,6 +10648,14 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 - **ls.c failures ending inline `pop edi; pop esi; pop ebp; pop ebx; ret`, ours one shared block via `je`** (`==
   0` reads, not `<= 0`): open. (0x51f720, 0x520200)
 - **`cmp eax,imm; jne next` with an empty fall-through**: empty if, self-assign, empty asm drop the compare.
+- **Several `return 0` exits merged into the first copy (TL round 41, d2_QueueShape tl:0x46aa66)**: the tail
+  merger only deletes a copy that is a jump-target block; a `return 0` reached by fall-through stays inline. Write
+  the last failure as the `else` of the success arm (`if (f() != 0) { ... } else return 0;`) and it merges.
+- **The loop step's allocation region follows its first predecessor (TL round 41, d3fl_BuildLayers)**: the
+  register allocator's bulk split puts a block in the region of its first predecessor in IL order. With `if (m)
+  continue;` that is the continue edge, so the step and the loop head share a region and the counter keeps one
+  register piece over both; with the body nested under `if (m == 0) { ... }` the step follows the last test and
+  the counter lives in memory there (the image's reload at the back edge).
 
 ### Frame slots and register homes
 
