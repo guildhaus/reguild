@@ -7734,6 +7734,13 @@ int ai_ChangeProfessionWindow(AICHAR *me, ORDMSG *m) {
   int obj;
   int cost;
 
+#ifdef DCP_TARGET_tl
+  /* OURS (round 40): a dead store, not the original's text; it leaves no code. Without it the TL loads the
+     parameter m one instruction early (tl:0x5bb135 `mov ebx, [esp + 0x630]` after
+     `mov edi, [esp + 0x24]` in the image): a tie the TL's declaration set decides; group or obj do the same.
+     The exe's copy is byte without it. */
+  if (0) cost = 0;
+#endif
   if (me->kind == 6) {
     ret = 0;
     ai_CampaignStep(9, 0, 0, 0);

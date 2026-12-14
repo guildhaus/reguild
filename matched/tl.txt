@@ -1360,7 +1360,9 @@
 0x0046d220 ai_EvaluateProduction
 0x0046db70 ai_EvaluateProductionFlags
 0x0046e660 ai_EvaluateProductionCategory2
+0x0046f2e0 ai_CalcMeisterWache
 0x0046fc10 ai_CalcAngriff
+0x00470360 ai_CalcMeisterDiebe
 0x00471370 ai_CalcMeisterRaeuber
 0x00471b10 ai_CalcMeisterBank
 0x00471ed0 ai_CalcMeisterFernhaendler
@@ -4430,6 +4432,7 @@
 0x005ba690 ai_PenanceWindow
 0x005ba860 ai_Miracle
 0x005baf30 ai_MiracleWindow
+0x005bb050 ai_ChangeProfessionWindow
 0x005bb500 ai_OpenTrial
 0x005bb7d0 ai_AccuseWindow
 0x005bbab0 ai_AccusationWindow

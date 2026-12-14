@@ -1394,6 +1394,13 @@ void ai_CalcMeisterWache(AICHAR *ch) {
   int r;
   unsigned char kind;
 
+#ifdef DCP_TARGET_tl
+  /* OURS (round 40): a dead store, not the original's text; it leaves no code. The TL's ai has another
+     declaration set than the exe's, and with it alone gx / gy's slots and their stores of 8 came out swapped
+     (tl:0x46f566, 0x46f5df, 0x46f601: the image keeps gx at [esp + 0x14], gy at [esp + 0x10]); an earlier
+     reference of gx gives the image's order. The exe's copy is byte without it. */
+  if (0) gx = 0;
+#endif
   b = gm_Query(ch->bld->objList, 2, 6, 0, 0x2a);
   if (b) {
     ai_NEntries_pt7 = 0;
@@ -1889,6 +1896,13 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
   AIMSG msg;
   char buf[1024];
 
+#ifdef DCP_TARGET_tl
+  /* OURS (round 40): a dead store, not the original's text; it leaves no code. The same declaration-set case as
+     ai_CalcMeisterWache's gx above (tl:0x4706c6, 0x470799, 0x4708ad: the grid walks' two slots and their address
+     pushes swapped without it); found by a sweep, measured with Wache's store in place (alone it is i, bb, v or
+     bestw that does it, with Wache's only bt). The exe's copy is byte without it. */
+  if (0) bt = 0;
+#endif
   obj = 0;
   o = gm_Query(ch->bld->objList, 2, 6, 0, 0x116);
   for (; !obj && o; o = gm_QueryNext()) {
