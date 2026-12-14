@@ -11,6 +11,7 @@
      tlfit FILE ils K SEED ROUNDS INNER [init STATE] [mid]   iterated local search from STATE (lines: pi a r)
      tlfit FILE cd K SEED ROUNDS [init STATE]       coordinate descent (each insert over every place and key)
      tlfit FILE add STATE [mid]                     every single extra insert on top of STATE (SHARD / NSHARD)
+   FORBID="lo-hi,.." charges 100000 per insert at such a place (pi), e.g. a unit's declaration-set casualties.
    FIT2=FILE2 scores the sum over two arrays (e.g. the drafts at their room, tl_room); LOGW=W the log-rank penalty.
    pi indexes the allowed places (`mid`: every game element; else the object ends). */
 #include <stdio.h>
@@ -27,6 +28,7 @@ static char NAME[MAXN][96], ONAME[MAXN][64];
 static int POS[MAXN], NPOS;      /* allowed insert positions (array index the insert goes before) */
 
 static int LOGW = 0;
+static int NFB, FBLO[32], FBHI[32];      /* FORBID="lo-hi,..": places (pi with `mid`) a fit must not use (a unit's declaration-set casualties) */
 static int GW[NG + 1];
 /* POSF=FILE (one image address per array element, the place it would have), COSTW=W: a wrong group costs W per KB
    between its survivor's place and the wanted one's (the bytes the wrong survivor shifts); MINR=N: 50000 per group
@@ -106,6 +108,7 @@ static int eval1(int *nright, char *mask) {
         if (mask) mask[g - 1] = ok ? '1' : '0';
     }
     if (mask) mask[ngrp] = 0;
+    for (i = 0; i < nins; i++) for (j = 0; j < NFB; j++) if (IN[i].pi >= FBLO[j] && IN[i].pi <= FBHI[j]) sc -= 100000;
     if (MINR && nr < MINR) sc -= 50000 * (MINR - nr);
     if (nright) *nright = nr;
     return sc;
@@ -151,6 +154,7 @@ int main(int argc, char **argv) {
     for (i = 0; i < N0; i++) if (WANT[i] && GRP[i] && !WE[GRP[i]]) WE[GRP[i]] = i + 1;
     if (getenv("POSF")) { FILE *f3 = fopen(getenv("POSF"), "r"); int n3 = 0; while (n3 < N0 && fscanf(f3, "%u", &POSA[n3]) == 1) n3++; fclose(f3); }
     if (getenv("COSTW")) COSTW = atoi(getenv("COSTW"));
+    if (getenv("FORBID")) { const char *q = getenv("FORBID"); int a2, b2, nn; while (NFB < 32 && sscanf(q, "%d-%d%n", &a2, &b2, &nn) == 2) { FBLO[NFB] = a2; FBHI[NFB++] = b2; q += nn; if (*q == ',') q++; } }
     if (getenv("MINR")) MINR = atoi(getenv("MINR"));
     if (getenv("GW")) { const char *q = getenv("GW"); int gg, ww, nn; while (sscanf(q, "%d:%d%n", &gg, &ww, &nn) == 2) { if (gg > 0 && gg <= NG) GW[gg] = ww; q += nn; if (*q == ',') q++; } }
     memcpy(KA, K0, sizeof(u32) * N0);

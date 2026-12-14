@@ -6,6 +6,75 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 39 (2026-12-14): the pivot-preserving solver; the `return 0` group right, 61 / 64
+
+Raw image 522055 -> 24701 bytes differ (.text 521562 -> 24662, .rdata 99 -> 39, .data 394 -> 0, headers 0). Exe and
+server image=equal, no TL item fell (8452 / 41 drafts), import table 229 / 229 (iatsim), commons unchanged (no data
+added; .data 0 bytes differ), icfsim 64 = link.log 64, survivors wanted 61 / 77, all 7 game groups right.
+
+**The cause table, round 38 -> round 39** (bytes; drafts measured as in round 38, the rest by subtraction):
+
+| # | cause | round 38 | round 39 |
+|---|---|---|---|
+| a | the 41 drafts' own bytes | 21406 | 21406 |
+| b | /OPT:ICF `return 0` group (the image keeps ch_CreateLowPolyBody, 0x402da0) | 496949 | 0 |
+| b | the other wrong ICF groups: cd3dxcodec's destructors (30, want D3DX_A16R16G16B16's) and DXT destructors (5, want DXT2's), createmesh's NeighborInfo constructors (4, (3, 0), want NeighborInfo's, ours D3DXCOLOR's); their runs, operands and vtable entries | ~3700 (cd3dxcodec's three) | ~3295 (.text 3256, .rdata 39) |
+| f | anything else | 0 | 0 |
+
+**What VC6's qsort does with an inserted COMDAT** (LIBC qsort.c: CUTOFF 8 with the max-to-end shortsort, pivot =
+the middle element swapped to lo, `<=` / `>=` scans, the smaller side recursed first via the stack; icfsim's sort is
+this one). An insert that lies on its own side of a partition's crossing (key <= pivot left of it, >= right of it;
+equal keys anywhere; never at the node's lo) is skipped by both scans: every swap pairs the same elements as
+without it, so both children get the same elements in the same order plus the insert where it was. The node keeps
+its pivot exactly when its m inserts lie floor(m / 2) before the mid element (even size) or ceil(m / 2) (odd size).
+So a set of inserts changes nothing outside a chosen node T when each one ends in T, in a node without group
+members (a sink), in an equal-key zone or a one-element child, and every node with members on the way is balanced
+in that sense. Checked: T-local prediction (T's segment sorted again with its inserts) = the full sort with the
+balancers, in every trial (tools/icf/pivot).
+
+**The solver** (tools/icf/pivot, README there): the base tree of the current state; per gap the route of an insert
+(nodes passed with their mid side, key interval, where it ends); the balancers by an ILP (fewest inserts at free
+gaps with every touched node with members balanced; scipy milp); per wrong group every node on its path searched
+exhaustively with 1 or 2 inserts inside it (lfix.c, the whole score: groups and COSTW bytes), the best candidates
+balanced and checked with the full sort (repair.py).
+
+**What it showed:**
+- The capacity is the constraint, not the search. On the left chain (root -> [0,6120] -> [0,4436] -> [0,3597] ->
+  [0,1335] -> ..., where the (16, 0) run and every library key below 16 sort) all ancestors' mids lie right of the
+  target, and the balancers have to cross them: T = [0,1335] takes 1, 2 or 3 inserts (2, 5, 12 balancers), 4 are
+  infeasible; T = [0,3597] any number when all lie before 2218 (A2's mid; x - 1 balancers in [3634, 4436]); most
+  nodes below [0,1335] cannot take a single insert. So a fix of a deep group cannot be made locally: the round-36..38
+  "geometry lock", now with its reason.
+- Unconstrained T-local search at [0,1335] (tsa.c) gets 59 / 64 with the `return 0` group right (23 inserts), which
+  no balancing can carry; local inserts at [14,521] (where (13, 2) reverses the run) cannot fix it at all: only (16, 0)
+  keys fit there, and no 1..3 of them or annealing does.
+- The 60 / 64 states of rounds 36..38 were a floor artefact: with tlfit's COSTW = 1000 (1 per byte) and no MINR the
+  global search finds states with the `return 0` group right at once (52..58 groups, a few KB), then the repair
+  adds groups (58 -> 59 with 4 and 6 balancers), then tlfit ils from it again.
+- With ch_CreateLowPolyBody kept, its place showed a source order error: the image has it at 0x402da0, after
+  ch_UpdateLowPoly (0x402910); ch.c defined it before. The TL's ch.c now defines it after ch_UpdateLowPoly (#ifdef
+  DCP_TARGET_tl; the exe folds it into sv_ReturnZero, its place there unconstrained). That moves one COMDAT in the
+  array; the fit was redone on it (60 / 64, then tlfit ils from there 61 / 64: createmesh's GetNumFaces right).
+- A placement casualty: an insert in front of ai_EvaluateProduction (its extern gm_GoodBld and its definition) flips
+  ai_CalcAngriff's register order (the declaration-set case of ai_CalcMeisterWache / Diebe); the same sort result
+  holds anywhere from ai_SendRemoveEmptyGoods to ai_EndWorkerPose (evalstate.py), so it sits before
+  ai_CalcMeisterRaeuber.
+- Left: three library groups, all with keys below 16 ((3, 0), (5, 1) twice), which no insert can share: they
+  are decided only by the order in which the nodes above deliver them, deep on the left chain where the capacity
+  is near zero. States with all four right exist (tlfit with GW on them: 58 / 64, but then cd3dxbuffer / jpeg /
+  createmesh groups g2, g6, g7, g31, g32, g38 fall, 4.4 KB worse); no state with all 64 was found, and no proof that
+  none exists (the ILP only bounds local repairs).
+
+- The byte score is only as good as `tlfit.py pos`: library members without an addrs/tl.txt name (mangled C++
+  names, e.g. jmemnobs's jpeg_mem_init / jpeg_mem_term) take the next named element's address, so their groups
+  look cheap. A 62 / 64 state (g2 and g4 wrong: LIBC's _fpclear / _matherr kept instead of jmemnobs's, "6 bytes")
+  gave 117984 bytes in the real link. Every state is judged by the real link's raw image before it is applied;
+  tlfit.c has FORBID=lo-hi (places a fit must not use, here ai.c in front of ai_CalcMeisterRaeuber) and GW
+  weights for such groups.
+
+**Applied** (tools/icf/tl_fit_state.txt, `mid`): 31 minimal functions `icf_UNIT_N` (stores through p and into
+f3gm's gm_GoodBld), names, bodies and places ours, no addrs lines; round 38's 14 removed.
+
 ## Round 38 (2026-12-14): every differing byte by cause; d2_Quads, the commons and a byte-weighted ICF refit
 
 Raw image 683758 -> 522055 bytes differ (.text 683146 -> 521562, .rdata 96 -> 99, .data 515 -> 394, headers 1 -> 0).

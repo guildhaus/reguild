@@ -66,3 +66,27 @@ cd3dxcodec's deleting destructors that call folded destructors, are LINK's group
     python tools/icf/tl_link.py
     python tools/icf/tl_image.py [--save tools/icf/tl_survivors.json]
     python tools/icf/icfsim.py --target tl --dir build/link/tl [--dump build/icf/tl.txt]
+
+## pivot/: the pivot-preserving solver (round 39)
+
+VC6 qsort's partition leaves an inserted COMDAT where it is when it lies on its own side of the crossing (not at the
+node's `lo`, not at the crossing), and then every swap pairs the same elements as without it; a node keeps its pivot
+when the inserts inside it split around its mid element as floor(m / 2) before it (even size) or ceil(m / 2) (odd
+size). So inserts that end in a node without group members (a sink), in an equal-key zone or in a chosen target node
+T change nothing outside T's subtree when every node with group members on their paths is balanced
+(notes/tl-layout-deferred.md, round 39; checked against the full sort). The files (scratch-grade, kept for the
+final layout phase; `ilp.py` needs scipy: `uv run --with scipy python ...`):
+
+| file | what |
+|---|---|
+| `sim.py`, `tree.py` | VC6 qsort with the node tree (lo, hi, mid, pivot, crossing, equal zone) over a materialized array |
+| `mat.py` | `mat.py ARRAY STATE OUT`: tlfit's array plus a state as the materialized array (key id group want) |
+| `bal.py` | the route of an insert at a gap: the nodes it passes with its side of each mid, its key interval, where it ends |
+| `ilp.py` | the balancers: the fewest inserts at free gaps that balance every node with members (scipy milp) |
+| `lfix.c` | every 1 or 2 inserts inside one node, the node's segment sorted again, the whole score (groups, COSTW bytes) |
+| `tsa.c` | annealing inside one node (MIDS= ancestors' mids to keep balanced) |
+| `repair.py`, `rep_run.py` | the greedy repair: per wrong group, `lfix` at every node on its path, the best candidates balanced by `ilp.py`, verified by the full sort; `rep_run.py IN OUT MAXSIZE M2MAX STEPS` |
+| `tostate.py`, `evalstate.py` | a materialized array back to a `pi a r` state; the places of one insert that give the same score |
+
+Build `lfix.c` to build/icf/lfix.exe (`gcc -O2 -o build/icf/lfix.exe tools/icf/pivot/lfix.c -lm`); `repair.py` reads
+build/icf/tl.txt and build/icf/tl_pos.txt (`tlfit.py dump` / `tlfit.py pos`; TLARR / TLPOS override).
