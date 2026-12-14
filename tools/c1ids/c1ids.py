@@ -643,6 +643,13 @@ def cmd_solve(fn, a):
     change the code otherwise: compiled again with those ids mapped back), then the combinations of neutral edits
     whose shifts sum to what the constraints need, checked by compiling them against the image"""
     body = body_of(fn, a)
+    ranges = {}
+    if a.map and "-" in a.map:                      # ID:LO-HI: a window (with --modulus, e.g. 1024)
+        for p in a.map.split(","):
+            i, r = p.split(":")
+            lo, hi = r.split("-")
+            ranges[int(i, 16)] = (int(lo, 16), int(hi, 16))
+        a.map = ",".join("%x:%x" % (i, lo) for i, (lo, hi) in ranges.items())
     want = parse_map(a.map)
     code, rel, out = compile_text(fn, body, "s_%s_base" % fn.name, keys=True, vn=True)
     base = score(fn, code, rel)
@@ -651,7 +658,8 @@ def cmd_solve(fn, a):
     cands = {i: v for i, v in candidates(out).items() if v[0] == 3 and i in walk.ids}
     M = a.modulus
     if M > 4:                                       # a window: the mapped ids mod M (an `if (0)` block sets the rest)
-        need = {i: {w % M} for i, w in want.items()}
+        need = {i: ({x % M for x in range(ranges[i][0], ranges[i][1] + 1)} if i in ranges else {w % M})
+                for i, w in want.items()}
         best = score(fn, *compile_text(fn, body, "sm", env_map(want))[:2])
     else:
         best, ok = allowed(fn, body, want, cands, walk)

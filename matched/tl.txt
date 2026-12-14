@@ -840,6 +840,7 @@
 0x00440d50 d3iot_Finish
 0x004414a0 d3iot_CreateMesh
 0x004417e0 d3iot_LoadTexSet
+0x00441920 d3iot_LoadBGF
 0x00442560 d3iot_GetRadius
 0x00442580 d3io_LoadObjectFile
 0x004426a0 d3io_LoadObject

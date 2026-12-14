@@ -649,10 +649,11 @@ void d3iot_LoadTexSet(char *name, char **out, int *w, int *h) {
    d3_FindBGF lookups each return through their own `if (m)` block as in the exe's (tl:0x4419a2 `jne` into the
    second copy behind its `mov [ebp - 0xc], edi`: VC6 merged the equal tails). bv.x's products are written
    s2 * t2 first (tl:0x441c7d `fld [ebp + 0xc]; fmul st, st(1)`; the exe's spelling gives the other order with
-   the TL's ids). Draft, 1 byte: the reorder loop's `cmp [ebx + edx + 0x28], ecx` (tl:0x442030, desc.polys + the
-   strength-reduced offset), ours [edx + ebx]: the offset's optimizer temporary (id 0x81d, hash 0x740) sorts
-   above desc.polys (id 0x1a, 0x340); the image's order needs it at 0x800..0x80c, 17..29 value numbers fewer
-   (c2ids). Not it: the exe's `t2 = (s1 * ..) + (c1 * ..)`, `* -1.0`, the flag as a bit field. */
+   the TL's ids). The reorder loop's `cmp [ebx + edx + 0x28], ecx` (tl:0x442030, desc.polys + the
+   strength-reduced offset) needs the offset's optimizer temporary at 0x800..0x80c (ours was 0x81d, above
+   desc.polys' hash; tools/c1ids oracle): the vertex index read once into vi in the weld renumbering (every optimizer id
+   -32, measured) and the material loop counting with k (+4 value numbers)
+   put it at 0x801 (round 45, c1ids solve). */
 
 D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                      int ntex) {
@@ -660,7 +661,7 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
   char buf[256];
   D3BGFDESC desc;
   void *f;
-  int i, j, k, n, mi;
+  int i, j, k, n, mi, vi;
   float s1, c1, s2, c2, t1, t2, a, b;
   char *used;
   char *tmp;
@@ -706,9 +707,10 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
               } else {
                 for (k = 0; k < desc.npoly; k++) {
                   for (n = 0; n < 3; n++) {
-                    if (desc.polys[k].v[n] == j)
+                    vi = desc.polys[k].v[n];
+                    if (vi == j)
                       desc.polys[k].v[n] = i;
-                    else if (desc.polys[k].v[n] > j)
+                    else if (vi > j)
                       desc.polys[k].v[n]--;
                   }
                 }
@@ -852,10 +854,10 @@ D3BGF *d3iot_LoadBGF(char *path, char *name, char *texnames, int ntexsets,
                            (((desc.mats[i].c3 << 4 | desc.mats[i].c6) * 2 | desc.mats[i].c5) * 2) | 1,
                            desc.mats[i].c8 << 4 | desc.mats[i].c9);
           mi = tex ? tex - tst_Textures : -1;
-          for (j = 0; j < m->npolys; j++) {
-            if (!used[j] && m->polys[j].mat == i) {
-              m->polys[j].tex = mi;
-              used[j] = 1;
+          for (k = 0; k < m->npolys; k++) {
+            if (!used[k] && m->polys[k].mat == i) {
+              m->polys[k].tex = mi;
+              used[k] = 1;
             }
           }
         }
