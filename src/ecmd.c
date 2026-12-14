@@ -786,13 +786,51 @@ int ocmd_CreateEmitter(int *a, int *count, int *parent, int *size, char **tex,
 }
 /* 0x40f0c0, deletes the emitter *e (par_Delete); an invalid handle is a script error; 0 */
 
+int ocmd_KillEmitter(D3PARTSYS **e) {
+  if (mem_IsValid(*e)) {
+    par_Delete((D3PARTSYS *)*e);
+    return 0;
+  }
+  evt_Error(evt_Cur, evt_Cur->pc, "KillEmitter: invalid handle...");
+  return 0;
+}
+/* 0x40f110, sets the emitter's start amplitudes (*a..*c / 100), the end amplitude amp3 (*d / 100) and amp4
+   (*f / 100); 0, an invalid handle is a script error */
+
+int ocmd_SetEmitterAmplitude(D3PARTSYS **e, int *a, int *b, int *c, int *d,
+                             int *f) {
+  D3PARTSYS *em = *e;
+
+  if (!mem_IsValid(em)) {
+    evt_Error(evt_Cur, evt_Cur->pc, "SetEmitterAmplitude: invalid handle...");
+    return 0;
+  }
+  {
+    float fa, fb, fc, fd, ff;
+
+    fa = *a * 0.01f;
+    fb = *b * 0.01f;
+    fc = *c * 0.01f;
+    ff = *f * 0.01f;
+    fd = *d * 0.01f;
+    em->amp[0] = fa;
+    em->amp[1] = fb;
+    em->amp[2] = fc;
+    em->amp3 = fd;
+    em->amp4 = ff;
+  }
+  return 0;
+}
+/* 0x40f1b0, sets the emitter's start phase speeds (*a..*c / 100), phase3 (*d / 100) and phase4 (*f / 100); 0,
+   an invalid handle is a script error */
+
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ocmd_CreateEmitter and ocmd_KillEmitter) are ours, the
-   minimum that has the fitted key (384, 21): 59 stores through p, 21 into f3gm's gm_GoodBld (a DIR32 each) */
+   image keeps. What this unit lost there is unknown: name, body and place (between ocmd_SetEmitterAmplitude and ocmd_SetEmitterPhasespeed) are ours, the
+   minimum that has the fitted key (352, 29): 47 stores through p, 29 into f3gm's gm_GoodBld (a DIR32 each) */
 void icf_ecmd_1(int *p, int a) {
   p[0] = a;
   p[1] = a;
@@ -841,18 +879,6 @@ void icf_ecmd_1(int *p, int a) {
   p[44] = a;
   p[45] = a;
   p[46] = a;
-  p[47] = a;
-  p[48] = a;
-  p[49] = a;
-  p[50] = a;
-  p[51] = a;
-  p[52] = a;
-  p[53] = a;
-  p[54] = a;
-  p[55] = a;
-  p[56] = a;
-  p[57] = a;
-  p[58] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -874,46 +900,16 @@ void icf_ecmd_1(int *p, int a) {
   gm_GoodBld[18] = a;
   gm_GoodBld[19] = a;
   gm_GoodBld[20] = a;
+  gm_GoodBld[21] = a;
+  gm_GoodBld[22] = a;
+  gm_GoodBld[23] = a;
+  gm_GoodBld[24] = a;
+  gm_GoodBld[25] = a;
+  gm_GoodBld[26] = a;
+  gm_GoodBld[27] = a;
+  gm_GoodBld[28] = a;
 }
 #endif
-int ocmd_KillEmitter(D3PARTSYS **e) {
-  if (mem_IsValid(*e)) {
-    par_Delete((D3PARTSYS *)*e);
-    return 0;
-  }
-  evt_Error(evt_Cur, evt_Cur->pc, "KillEmitter: invalid handle...");
-  return 0;
-}
-/* 0x40f110, sets the emitter's start amplitudes (*a..*c / 100), the end amplitude amp3 (*d / 100) and amp4
-   (*f / 100); 0, an invalid handle is a script error */
-
-int ocmd_SetEmitterAmplitude(D3PARTSYS **e, int *a, int *b, int *c, int *d,
-                             int *f) {
-  D3PARTSYS *em = *e;
-
-  if (!mem_IsValid(em)) {
-    evt_Error(evt_Cur, evt_Cur->pc, "SetEmitterAmplitude: invalid handle...");
-    return 0;
-  }
-  {
-    float fa, fb, fc, fd, ff;
-
-    fa = *a * 0.01f;
-    fb = *b * 0.01f;
-    fc = *c * 0.01f;
-    ff = *f * 0.01f;
-    fd = *d * 0.01f;
-    em->amp[0] = fa;
-    em->amp[1] = fb;
-    em->amp[2] = fc;
-    em->amp3 = fd;
-    em->amp4 = ff;
-  }
-  return 0;
-}
-/* 0x40f1b0, sets the emitter's start phase speeds (*a..*c / 100), phase3 (*d / 100) and phase4 (*f / 100); 0,
-   an invalid handle is a script error */
-
 int ocmd_SetEmitterPhasespeed(D3PARTSYS **e, int *a, int *b, int *c, int *d,
                               int *f) {
   D3PARTSYS *em = *e;

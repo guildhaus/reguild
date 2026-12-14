@@ -2277,6 +2277,47 @@ int ai_ExecuteUseMilitaryObject(AICHAR *p, AIARG *s1, AIARG *s2) {
    goods 9 and 10 with a partner of the other / the same sex (ai_PickPartnerChain, o2 kind 7), good 8 through the
    sub-action 3 */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_ExecuteUseMilitaryObject and ai_DecideUseReputationObject) are ours, the
+   minimum that has the fitted key (128, 6): 25 stores through p, 6 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_amr_b_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+}
+#endif
 int ai_DecideUseReputationObject(int a, AICHAR *p, int f, AIARG *o1,
                                  AIARG *o2) {
   int k, i, r;
@@ -5095,29 +5136,6 @@ int ai_DecideGuildRiot(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 }
 /* 0x4a01f0, execute callback 0x37: hands the request (2, s1->unk04, s1->unk10) of s1 (kind 4) to 0x4e9a00 */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_DecideGuildRiot and ai_ExecuteGuildRiot) are ours, the
-   minimum that has the fitted key (64, 0): 14 stores through p */
-void icf_amr_b_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-}
-#endif
 int ai_ExecuteGuildRiot(AICHAR *p, AIARG *s1, AIARG *s2) {
   G8REQ r;
 
@@ -6324,39 +6342,3 @@ int ai_RegisterBaseActions(int a) {
   act.flags = 0x13;
   return am_RegisterMethod(&act, a) != 0;
 }
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (after ai_RegisterBaseActions, the unit's last function) are ours, the
-   minimum that has the fitted key (128, 14): 12 stores through p, 14 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_amr_b_2(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-}
-#endif

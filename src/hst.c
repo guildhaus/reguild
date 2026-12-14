@@ -151,6 +151,59 @@ int ai_IsLivingHuman(unsigned short id) {
 }
 /* 0x4ae120, ... a plain inhabitant (kind 0): the predicate of the RND_NPC_EINWOHNER token (0x4af8d0) */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_IsLivingHuman and ai_IsLivingInhabitant) are ours, the
+   minimum that has the fitted key (176, 7): 36 stores through p, 7 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_hst_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+  gm_GoodBld[6] = a;
+}
+#endif
 int ai_IsLivingInhabitant(unsigned short id) {
   if (ai_Chars[id].id != 0xffff && ai_Chars[id].health > 0 &&
       ai_Chars[id].kind == 0)
@@ -535,45 +588,6 @@ int ai_TokenRandomOfficePerson(int mode, G12ROW *row, int k, char *fmt,
 /* below every character's worth (gm_GetWorth): the "no candidate yet" start value of the richest searches */
 #define HST_NO_WORTH (-10000000)
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_TokenRandomOfficePerson and ai_TokenRichestInhabitant) are ours, the
-   minimum that has the fitted key (128, 9): 20 stores through p, 9 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_hst_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-}
-#endif
 /* 0x4aef10, the REICHSTER_EINWOHNER token of a history text (callback 0x601b10[6], name 0x601730[6]): the
    richest character (0x50a640) who passes 0x4adff0 / 0x4adfb0; fmt "...-n" selects 0 = anybody, 1 = men
    (sex == 0 .. sic: sex == (n != 1)), 2 = the other sex

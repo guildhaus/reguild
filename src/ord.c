@@ -1009,6 +1009,82 @@ int ord_MisappropriationOrder(AICHAR *c, ORDMSG *m) {
 }
 /* 0x4f6c60, an order handler (c, m; kinds 1 / 3) for one job (+0x166; others: 1): a player (+2 = 6) with kind 3 gets the text 0x1dc5 (c->id) shown through 0x4f8200 (mode 2); kind 1 writes text 0x1dc4 into m + 0x14; else 2 */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ord_MisappropriationOrder and ord_Job10Order) are ours, the
+   minimum that has the fitted key (320, 1): 65 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_ord_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  p[36] = a;
+  p[37] = a;
+  p[38] = a;
+  p[39] = a;
+  p[40] = a;
+  p[41] = a;
+  p[42] = a;
+  p[43] = a;
+  p[44] = a;
+  p[45] = a;
+  p[46] = a;
+  p[47] = a;
+  p[48] = a;
+  p[49] = a;
+  p[50] = a;
+  p[51] = a;
+  p[52] = a;
+  p[53] = a;
+  p[54] = a;
+  p[55] = a;
+  p[56] = a;
+  p[57] = a;
+  p[58] = a;
+  p[59] = a;
+  p[60] = a;
+  p[61] = a;
+  p[62] = a;
+  p[63] = a;
+  p[64] = a;
+  gm_GoodBld[0] = a;
+}
+#endif
 int ord_Job10Order(AICHAR *c, ORDMSG *m) {
   char buf[0x800];
 

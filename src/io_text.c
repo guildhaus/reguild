@@ -1185,31 +1185,6 @@ int io_PrintText(intptr_t fmt, ...) {
     d2_DrawAll();
   return ret;
 }
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between io_PrintText and txt_Format) are ours, the
-   minimum that has the fitted key (96, 14): 1 stores through p, 14 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_io_text_1(int *p, int a) {
-  p[0] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-}
-#endif
 /* 0x5176d0, the text engine of io_PrintText into the buffer out instead of a window: expands the text id0 (an id of txt_Ptrs below 0x4800, else a literal) with the arguments of its tokens and copies the result to out (nothing when the texts are not loaded or the text is missing / too long). Its own token set: "%s" / "%S" a text id (or string) in its grammar field dig, with the article of "%u" / "%U" / "%b" / "%B" / "%e" / "%E" (gcase 1 .. 6) and a number before the token moved between them, "%G" a good's name (and ">variant<"), "%N" a character name, "%T" an amount, "%D" a clock as "<season> <year>", "%I" a number with a '.' between the thousands ("%NI" zero padded; negative numbers keep their sign), "%i" a number without dots ("%Ni" zero padded), "%f" a double ("%Nf<p>", p decimals, default none), "%a" a number followed by 0x14, "%w" the city name of a player, "{r<group><n>}" a random text of the group, "%v" / "%vv" skips an argument, "%%" the char 0x16, "$C" clears out. A count other than 1 ("%i" / "%I") makes the next "%s" plural. The window tokens "%ii" / "%ic" / "%ib" / "%ia" / "%in" are skipped without their argument; every other command stays in the text. */
 void txt_Format(char *out, intptr_t id0, ...) {
   char buf[0x17d0]; /* the text being expanded */

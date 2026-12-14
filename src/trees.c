@@ -386,21 +386,6 @@ local void init_block(s) deflate_state *s;
   (tree[n].Freq < tree[m].Freq ||                                              \
    (tree[n].Freq == tree[m].Freq && depth[n] <= depth[m]))
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between build_tree and pqdownheap) are ours, the
-   minimum that has the fitted key (32, 5): 5 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_trees_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-}
-#endif
 /* ===========================================================================
  * Restore the heap property by moving down the tree starting at node k,
  * exchanging a node with the smallest of its two sons if necessary, stopping

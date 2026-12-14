@@ -806,63 +806,6 @@ void ai_BeginNeedBlock(struct AICHAR *p) {
 }
 /* 0x4c3eb0, adds the pair (k, v) to the second field block */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_BeginNeedBlock and ai_AddNeedDelta) are ours, the
-   minimum that has the fitted key (208, 23): 24 stores through p, 23 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_cm_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  p[21] = a;
-  p[22] = a;
-  p[23] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-}
-#endif
 int ai_AddNeedDelta(int k, float v) {
   union {
     unsigned char *b;
@@ -987,6 +930,18 @@ int cm_EnqueueReceived(G17MSG *src) {
 }
 /* 0x4c4130, takes m out of the receive list and frees it */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between cm_EnqueueReceived and cm_FreeReceived) are ours, the
+   minimum that has the fitted key (16, 2): 2 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_cm_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+}
+#endif
 void cm_FreeReceived(G17MSG *m) {
   if (m->prev != 0)
     m->prev->next = m->next;
@@ -1493,6 +1448,65 @@ int cm_SendRetireCrime(int id, int force) {
 }
 /* 0x4c4ed0, message 0x24: the proof pair (the crime id, the character's netId) into ai_Evidence */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between cm_SendRetireCrime and cm_SendProofExecuted) are ours, the
+   minimum that has the fitted key (224, 27): 22 stores through p, 27 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_cm_2(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+  gm_GoodBld[6] = a;
+  gm_GoodBld[7] = a;
+  gm_GoodBld[8] = a;
+  gm_GoodBld[9] = a;
+  gm_GoodBld[10] = a;
+  gm_GoodBld[11] = a;
+  gm_GoodBld[12] = a;
+  gm_GoodBld[13] = a;
+  gm_GoodBld[14] = a;
+  gm_GoodBld[15] = a;
+  gm_GoodBld[16] = a;
+  gm_GoodBld[17] = a;
+  gm_GoodBld[18] = a;
+  gm_GoodBld[19] = a;
+  gm_GoodBld[20] = a;
+  gm_GoodBld[21] = a;
+  gm_GoodBld[22] = a;
+  gm_GoodBld[23] = a;
+  gm_GoodBld[24] = a;
+  gm_GoodBld[25] = a;
+  gm_GoodBld[26] = a;
+}
+#endif
 void cm_SendProofExecuted(int id, int netId) {
   G17MSG m;
 
@@ -1899,14 +1913,32 @@ int cm_SendApplication(AMTAPP *p) {
 /* 0x4c58e0, message 0x45: sends the 15-byte office record p (amt_SendOfficeMessage's AMTMSG; the int id, the two character ids, the
    kind and the code) and returns the send slot of 0x4c39c0 */
 
+int cm_SendOfficeRecord(AMTMSG *p) {
+  G17MSG m;
+
+  m.type = 0x45;
+  m.office = *p;
+  return cm_QueueSend(&m);
+}
+/* 0x4c5930, sends message 0x46, an AI decision record's new value (the 9 bytes of p, a GVDECMSG of gv_SetTableRecord); the send's result */
+
+int cm_SendDecisionValue(GVDECMSG *p) {
+  G17MSG m;
+
+  m.type = 0x46;
+  m.decision = *p;
+  return cm_QueueSend(&m);
+}
+/* 0x4c5970, sends message 0x47 (character a, b, c); the event handlers send (a, 0, 0) before they walk a character away (reasoned: clears what it is doing) */
+
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between cm_SendApplication and cm_SendOfficeRecord) are ours, the
-   minimum that has the fitted key (336, 24): 49 stores through p, 24 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_cm_2(int *p, int a) {
+   image keeps. What this unit lost there is unknown: name, body and place (between cm_SendDecisionValue and cm_SendCharClear) are ours, the
+   minimum that has the fitted key (384, 8): 70 stores through p, 8 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_cm_3(int *p, int a) {
   p[0] = a;
   p[1] = a;
   p[2] = a;
@@ -1956,6 +1988,27 @@ void icf_cm_2(int *p, int a) {
   p[46] = a;
   p[47] = a;
   p[48] = a;
+  p[49] = a;
+  p[50] = a;
+  p[51] = a;
+  p[52] = a;
+  p[53] = a;
+  p[54] = a;
+  p[55] = a;
+  p[56] = a;
+  p[57] = a;
+  p[58] = a;
+  p[59] = a;
+  p[60] = a;
+  p[61] = a;
+  p[62] = a;
+  p[63] = a;
+  p[64] = a;
+  p[65] = a;
+  p[66] = a;
+  p[67] = a;
+  p[68] = a;
+  p[69] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -1964,42 +2017,8 @@ void icf_cm_2(int *p, int a) {
   gm_GoodBld[5] = a;
   gm_GoodBld[6] = a;
   gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-  gm_GoodBld[23] = a;
 }
 #endif
-int cm_SendOfficeRecord(AMTMSG *p) {
-  G17MSG m;
-
-  m.type = 0x45;
-  m.office = *p;
-  return cm_QueueSend(&m);
-}
-/* 0x4c5930, sends message 0x46, an AI decision record's new value (the 9 bytes of p, a GVDECMSG of gv_SetTableRecord); the send's result */
-
-int cm_SendDecisionValue(GVDECMSG *p) {
-  G17MSG m;
-
-  m.type = 0x46;
-  m.decision = *p;
-  return cm_QueueSend(&m);
-}
-/* 0x4c5970, sends message 0x47 (character a, b, c); the event handlers send (a, 0, 0) before they walk a character away (reasoned: clears what it is doing) */
-
 void cm_SendCharClear(int a, struct AIOBJ *room, int c) {
   G17MSG m;
 
@@ -5294,18 +5313,6 @@ int cm_ExLoadStatistics(G17MSG *m, G17STAT *s) {
 /* 0x4cb7f0, message 0x42 (cm_SendUpdateSmoke): restarts the chimney smoke of the building m->smoke.bldId when it
    is no home and has a scene object */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between cm_ExLoadStatistics and cm_ExUpdateSmoke) are ours, the
-   minimum that has the fitted key (16, 2): 2 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_cm_3(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-}
-#endif
 int cm_ExUpdateSmoke(G17MSG *m, G17STAT *s) {
   AIBLD *b;
 

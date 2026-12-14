@@ -4457,65 +4457,6 @@ void ai_OpenRaid(AIBLD *building) {
   }
 }
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_OpenRaid and ai_CriminalContact) are ours, the
-   minimum that has the fitted key (224, 28): 21 stores through p, 28 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_lc_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-  gm_GoodBld[23] = a;
-  gm_GoodBld[24] = a;
-  gm_GoodBld[25] = a;
-  gm_GoodBld[26] = a;
-  gm_GoodBld[27] = a;
-}
-#endif
 /* 0x594e50, the criminal contact listener (643 B): the plates released (0x52e190) and, while the building
    permission 0x200 (0x6f231c) is set, registered again (0x52e1c0): AUSRUESTEN (0x1441fb8, 0xd), AUF_LAUER_LEGEN
    (0x1441fb0, 0x15), ANGRIFF (0x1441fa8, 0x17), and with the records 0x4ffe90 (0x35 / 0x34) of the building's
@@ -6484,6 +6425,19 @@ close:
    (ai_AmountRowStatus / ai_AmountRow, the row picture 0x5da), and frame 2 shows 0x1892 when all four sit there;
    the right button leaves */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_TavernDiceWindow and ai_StammtischWindow) are ours, the
+   minimum that has the fitted key (32, 1): 2 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_lc_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  gm_GoodBld[0] = a;
+}
+#endif
 void ai_StammtischWindow(AIBLD *bld, AIOBJ *table) {
   LCAMOUNTROW rows[4];
   int win;
@@ -7870,49 +7824,6 @@ void ai_BorrowerLoansWindow(AIBLD *bank, int borrower) {
    owner and the bank (cm_SendMoveGoods), sends the new interest as the bank's field 0x65 and closes it; a right
    click or the button 1 closes it */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_BorrowerLoansWindow and ai_CreditReleaseWindow) are ours, the
-   minimum that has the fitted key (160, 20): 13 stores through p, 20 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_lc_2(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-}
-#endif
 void ai_CreditReleaseWindow(AIBLD *bank) {
   int value;
   int moneyCtl;
