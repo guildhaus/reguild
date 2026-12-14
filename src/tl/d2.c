@@ -4906,7 +4906,7 @@ void d2_RedrawView(int view) {
   D2SURF *surf;
   D2SURF **pp;
   int i, j, x, y, tw, th, first, yoff, wx, wy;
-  unsigned int mode;
+  unsigned int mode, cmode; /* cmode: the caption's (round 35, OURS-SIZE below) */
 
   first = d2_QuadCount;
   v = &d2_Views_jzo5[view];
@@ -4966,15 +4966,15 @@ void d2_RedrawView(int view) {
 
                 if (o->font != 0)
                   d2_SetFont(o->font);
-                mode = 0;
+                cmode = 0;
                 if (o->highlighted)
-                  mode = 2;
+                  cmode = 2;
                 else if (o->greyed)
-                  mode = 1;
+                  cmode = 1;
                 if (o->centred != 0)
-                  mode |= 8;
+                  cmode |= 8;
                 if (o->rightAligned != 0)
-                  mode |= 0x10;
+                  cmode |= 0x10;
                 d2_GetObjPicSize(o->id, &tw, &th);
                 if (o->captionX != -1) {
                   ex = o->captionX - v->viewX;
@@ -4987,7 +4987,15 @@ void d2_RedrawView(int view) {
                   ey = yoff - v->viewY + o->captionY;
                 else
                   ey = yoff - v->viewY + o->y - 1;
-                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, mode);
+                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, cmode);
+                /* OURS-SIZE (round 35): a disabled block, ours, not the original's text; it leaves no code. Its
+                   &cmode puts the caption mode in a frame slot as the image has it (tl:0x464c4b mov [esp + 0x14], 0;
+                   the or's through eax) and v takes the register; the caption's own cmode (the 0x43 case keeps
+                   mode) is needed for that, one shared variable in memory is 16 bytes too long. 1408 -> 1440 =
+                   the room, raw 1401 -> 1433 = the image's, differing 687 -> 500 (left: the frame 4 bytes larger,
+                   so every slot is 4 off). */
+                if (0)
+                  d2_GetObjPicSize(0, (int *)&cmode, 0);
               }
               break;
             case 0x41:
