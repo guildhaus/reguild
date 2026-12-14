@@ -1042,7 +1042,12 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    the image's greyed arm takes spr0->h in eax and copies it to ecx (tl:0x45bbfd mov ecx, eax), its plain arm in
    ecx: the arms start differently, so no head merge; ours picks ecx in both (the scratch rover one step apart)
    and VC6 hoists the common head. The masked compare shows no statement of the image's missing: the 11 bytes
-   are such copies (also tl:0x45c2e3) and load orders */
+   are such copies (also tl:0x45c2e3) and load orders. Round 43: the vertical loops' y is the image's
+   `fild w->h; fsub pos; fisub spr0->h; fiadd (spr1->h * k + w->y)` (tl:0x45c3bb) with the float part
+   parenthesised; the function is 4688 against its room 4704 until the greyed arm's head (+0x942) is found: the
+   image evaluates the subtrahends of `(spr3->h - spr0->h) / 2` and `(spr3->w - spr1->w) / 2` first (the
+   eviction `mov ecx, eax`, tl:0x45bbfd; tl:0x45c3cd), ours the minuends; no spelling, cast or declaration
+   order found gives that order (notes/tl-layout-deferred.md, round 43) */
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -1124,11 +1129,6 @@ void d2_DrawSlider(int id, D2SURF *surf) {
                            (spr3->h - spr1->h) / 2 + w->y, surf, sprites, 2);
           }
           d2_SetClipRect(w->x, surf->top, spr0->w + w->x + len, surf->bottom);
-          /* OURS-SIZE (round 35): a self assignment, ours, not the original's text; it leaves no code. It ends
-             w's value number here, so the vertical slider's loops (+0x1147..) schedule their y sums the other way
-             and the function reaches its room (4688 -> 4704; raw 4686 -> 4690, the image's 4699). No form of the
-             image's tails (the greyed arm's spr0->h, the arrows' sums, rounds 13..33) moves the size. */
-          w = w;
         } else {
           d2_SetClipRect(spr0->w + w->x, surf->top,
                          (int)(spr0->w + w->x + pos1), surf->bottom);
@@ -1310,7 +1310,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       d2_HelpY = (int)(pos2 / spr1->h + 1.0f);
       for (k = 0; k < d2_HelpY; k++)
         d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
-                     (int)(w->h - pos2 - spr0->h + (spr1->h * k + w->y)), surf,
+                     (int)((w->h - pos2 - spr0->h) + (spr1->h * k + w->y)), surf,
                      sprites, 4);
     }
     if (pos1 > 0.0f) {
@@ -1319,7 +1319,7 @@ void d2_DrawSlider(int id, D2SURF *surf) {
       d2_HelpY = (int)(pos1 / spr1->h + 1.0f);
       for (k = 0; k < d2_HelpY; k++)
         d2_DrawShape((spr3->w - spr1->w) / 2 + w->x,
-                     (int)(w->h - pos1 - spr0->h + (spr1->h * k + w->y)), surf,
+                     (int)((w->h - pos1 - spr0->h) + (spr1->h * k + w->y)), surf,
                      sprites, 1);
     }
   }
