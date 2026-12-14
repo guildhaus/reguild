@@ -398,8 +398,11 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
    d2_GetFileShape in another object: 2042 -> 174 differing bytes, f / b / the 0 in the image's esi / ebp / edi;
    maxw = -1 among the other three min / max inits: 174 -> 95, maxw in ebx through the loop and stored behind it,
    tl:0x469dee, VC6 still hoists the -1 above the size test, tl:0x469d65 `or ebx, -1`). b->n = 0 after b->kind (the
-   field order; tl:0x469d0f stores it behind f->pad09's load): 95 -> 88. Left: the frame 4 bytes larger (0x23c
-   against 0x238) and the slots' packing.
+   field order; tl:0x469d0f stores it behind f->pad09's load): 95 -> 88. sizes holds 32 tile sizes
+   (round 47): the image's frame is 0x238 with desc and sizes at our offsets (tl:0x469fc8 lea [esp + 0x6c],
+   tl:0x469f19 lea [esp + 0xc8]) and name directly behind 32 dwords (tl:0x46a49e lea [esp + 0x14c]; sizes[33]
+   gave 0x150 and the frame 0x23c): 88 -> 78. Left: the scalar slots' packing (the image shares maxh's slot
+   with k and keeps mixed in the third slot, b in the seventh; ours maxh with m, mixed with y).
    The min / max loop's f->n reload: d2_GetFileShape's note (src/tl/shp.c). */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
@@ -410,7 +413,7 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
   RECT src, dst;
   int mixed, minw, minh, maxw, maxh;
   int i, j, k, m, n, tile, nx, ny, cnt, pos, first, size, per, cells, x, y;
-  int sizes[33];
+  int sizes[32];
   char name[256];
 
   mixed = 0;
