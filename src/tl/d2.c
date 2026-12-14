@@ -3880,6 +3880,12 @@ unsigned int flags;
   }
   if (flags & 0x10)
     win->text = mem_Alloc(0x17d0, "d2_t:w->txt");
+  /* OURS-SIZE (round 35): a disabled block, ours, not the original's text; it leaves no code. Its &j keeps
+     the index in a frame slot ([esp + 0x10], as the image's index, tl:0x461fbb) and gives the image's frame
+     (0x60); 944 -> 960 = the room, raw 937 -> 947 (the image's 950), relocations 39 = 39. &i or &flags give the
+     room too (raw 954 / 946) with the frame or the scan further from the image's. */
+  if (0)
+    d2_GetObjPicSize(0, (int *)&j, 0);
   d2_LastWindowPtr = win;
   d2_LastWindow = i;
   return i;
