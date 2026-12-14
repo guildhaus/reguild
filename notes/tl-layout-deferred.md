@@ -6,6 +6,19 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 34 (2026-12-14): shp is two objects, surf out; the ICF fit falls to 37 / 77
+
+The TL's shapes are two objects (src/tl/shp.c, src/tl/shp_d3d.c in shp_asm's place; 74be6873; evidence in
+notes/build-reasons.md, Target tl, units, and notes/tl-draft-causes.md, round 34), and surf, the code-less 154th
+object, is out of the link so the Rich header's 154 game objects stay (our Rich entries now equal the image's). No item
+moved (dcp: unplaced 0, every datum at its address). surf's 12 code COMDATs left LINK's /OPT:ICF array, and round 28's
+fit was made with them: icfsim survivors_wanted 60 / 77 -> 37 / 77 (array 7275 -> 7263, predicted 64 = link.log 64);
+with surf kept and the split alone it stays 60 / 77, so the drop is surf's COMDATs only. Not refitted (the round's
+rule): the layout phase refits with the array as it now is. Raw image 1458249 -> 1864896 bytes differ, all of it the
+shifted survivors (the split with surf kept: 1458253). The off-size table of round 32 is unchanged (d2_LoadBank is at
+its room). Row 7 (d2_Quads' owner) is still open: d2_Quads stays in src/tl/shp.c (tentative there) though only
+shp_d3d reads it; defining it in shp_d3d moves it to that object's common group, no nearer the image's place.
+
 ## Round 33 (2026-12-14): the off-size table unchanged
 
 Round 32's block-local lever (a field the image loads once in front of a loop, kept in a register) found no such

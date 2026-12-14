@@ -526,6 +526,47 @@ Raw image 1458249 bytes differ (unchanged). /OPT:ICF: tl_link.py + icfsim --targ
 link.log 64, survivors_wanted 60 / 77 (unchanged, nothing refitted). dcp status tl 8452 / 41 (exe, server
 image=equal).
 
+Round 34 (2026-12-14, the callee-knowledge hypothesis of round 33 over all 41 drafts: what each draft knows of its
+callees). Probe (scratch, not in the tree): every draft's unit preprocessed for the TL, each same-unit callee defined
+above the draft made opaque for it (`extern` renamed prototype + `#define` around the caller, the callee's own text
+unchanged), compiled /O2 /Gy and compared with the image (instructions outside equal runs, relocations and jump
+displacements masked); a control variant with the same declaration but no rename separates declaration-count effects.
+Image order binds definition order (dcp: unplaced 0), so the only free levers are the unit boundaries and the callees'
+text (summary). Result:
+- 21 of the 41 drafts call a same-unit function defined above them. Opaque made no difference for 17 of them
+  (d8_EnumAdapters, d3anim_WriteVerts / GetMesh, d3fl_PrepareWater / Prepare, d3iot_LoadBGF, d3sm_Build,
+  d2_DrawTextLine, d2_DrawWindowText (but d2_FindPic: worse), d2_DrawWindow, d2_CreateWindow, d2_OpenForm,
+  d2_RedrawView, d2_MakeSurface, cm_RunCouncilSession, ai_TutorialInitChapter3, ai_CreditListWindow) and made
+  d3s_ShadowTriangle (d3s_RightEdge opaque 18 -> 45, d3s_FtoI 18 -> 48) and d2_QueueShape (d2_SetQuad /
+  d2_SetQuadColour 42 -> 53) worse: their callees' knowledge is the image's. Round 33's ShadowTriangle reading (e
+  ranks 139 in the exe because the exe's d3s_RightEdge is unknown there) is right for the exe (its RightEdge is inline
+  asm, which VC6 treats as doing everything), but the TL image does use the summary (tl:0x44bb7c) and the count's
+  rank there needs another cause.
+- ai_CalcMeisterDiebe: ai_CalcAngriff opaque 11 -> 3, but the control (the declaration alone) gives the same 3: the
+  known declaration-set casualty (round 23), not the callee.
+- d2_LoadBank: d2_GetFileShape opaque 131 -> 90 (scratch measure), and the normalized listing 76 -> 18 lines off, the
+  rest the min / max loop's registers; no part of the summary alone gives it (a dead write of a global, a call out,
+  an escape of bank: all = round 22's dead write of bank->n). The rest of an unknown callee is its register set
+  (d2_GetFileShape uses eax / ecx only; ours kept a value in edx across the calls). d2_PlanTiles (above, the same
+  caller) opaque: 131 -> 271, so it is known. Applied as a unit boundary (74be6873): src/tl/shp.c (the exe's shp
+  functions, tl:0x469280..0x469560) and src/tl/shp_d3d.c (the Direct3D shape code, tl:0x469560..0x46be40), placed by
+  shp's data (each block: the exe's shp data first, the Direct3D data behind it); surf leaves the link so the Rich
+  header's 154 stay (now equal to the image's Rich entries); round 22's dead write is gone. dcp: 2042 -> 174. Then
+  maxw = -1 among the block's other inits (5722012b, 174 -> 95: maxw in ebx through the loop as the image) and b->n
+  = 0 after b->kind (aaabc2ce, 95 -> 88: the image's store order). Left: the frame 4 bytes larger and the slot
+  packing (j / name / the atlas loop counter as block locals or other variables: no change).
+- No draft calls a function of the neighbouring unit that sits at that unit's end (the only merge a boundary move
+  could make): d3fl_Prepare's d3_ClipBox lies mid-d3_engine; the other cross-unit callees are below (next unit).
+- Step 3 (a reload the image does not have because of a dirty summary): the `if (0)` blocks of the TL units (d2_OpenForm,
+  d3anim_CreateMorphAnim, d3fl_MakeDivide, d3fl_PrepareWater, tex_Load: id-shift hacks) are in functions none of whose
+  same-unit callers below is a draft affected by it; round 22's dead write (d2_GetFileShape) now has its real
+  explanation, the object boundary.
+
+Per draft: d2_LoadBank 2042 -> 88 (draft, size = room); every other draft unchanged. dcp status tl 8452 / 41 (exe,
+server image=equal). Raw image 1458249 -> 1864896 bytes differ: all of it /OPT:ICF layout (surf's 12 COMDATs left
+the array round 28 fitted; with surf kept the split alone gives 1458253 and ICF 60 / 77). /OPT:ICF: icfsim
+survivors_wanted 60 / 77 -> 37 / 77 (predicted 64 = link.log 64), not refitted (notes/tl-layout-deferred.md, round 34).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
@@ -535,7 +576,7 @@ image=equal).
 | d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
 | d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
 | d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 0 (byte, round 20) | 95 | 127 | 48 | 1 / 7 / 64 |
-| d2_LoadBank | shp | TL-only | | 2268 | 2272 | +0 | 2042 (round 22: non-jump lines 448 -> 241) | | | 60 |
+| d2_LoadBank | shp_d3d | TL-only | | 2268 | 2272 | +0 | 88 (round 34: d2_GetFileShape in another object, 2042 -> 174 -> 88) | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 0 (byte, round 18) | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
 | d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2048 | +0 | 1704 (round 32: at its room) | 39 | 118 | 84 | 11 / 2 / 40 |

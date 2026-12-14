@@ -8391,6 +8391,17 @@ Effects from outside the function's text: headers, a struct or extern that moves
 - **A `short` loop counter**: the original's separate `dec; jne` countdown where an int compares the derived
   offset (gm_TakeOverCharacter).
 
+- **A callee in the image's unit order above the caller that the original did not know = an object boundary
+  between them (round 34, TL d2_LoadBank)**: when a dead write in the callee gives the caller's reload but not the
+  rest (a value the original keeps out of edx / ecx across the call), probe the callee fully opaque: VC6 keeps a
+  same-object callee's register set too (d2_GetFileShape uses eax / ecx only, so the caller kept a value in edx).
+  Opaque 131 -> 90, every summary part alone unchanged. The image's order then only allows an object boundary
+  between callee and caller; place it by the data (each object's .data / zero-initialised block contiguous in link
+  order: shp's blocks hold the exe's shp data first and the Direct3D data behind it), check the Rich object count
+  (an object fewer elsewhere: surf), and keep every callee the caller must know on its side (d2_PlanTiles opaque:
+  worse). Measure with a control (the extern declaration without the rename): ai_CalcMeisterDiebe's gain from an
+  opaque ai_CalcAngriff was the declaration count.
+
 ### A missing call: side-effect-free body above the caller
 - **Unused-result call missing (diff starts with a missing push or register noise)**: VC6 drops it when the
   callee's body (`{}` or `return 0;`) is visible above. Move the stub below its caller (out of address order,
