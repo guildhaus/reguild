@@ -4147,6 +4147,22 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   def block +6 against +4); no form found that does it without code (`i = 0` at the top: -19 but jump threading
   past the guard; a named y / y2 row counter: unchanged).
 
+- **A block-local copy of a field moves loop references off its base (round 32 / 33, TL d3sm_ShadowCB)**: when a
+  candidate ranks too high because of its references inside a loop (c2trace --prio: +2P per reference at weight
+  1 << depth) and the image loads the field ONCE in front of that loop and indexes through a register behind it
+  (tl:0x44fed3 `mov esi, [edx + 0x318]`, then [esi + 0x280] in the k loop), the original had a block-local copy
+  (`struct D3BGF *m = s->mesh;` per arm): the copy takes the loop references, s falls below c (probe `_s:-90` first,
+  then the source form; 240 -> 53, the draft to its room). The copy must be of a memory field: a copy of a local
+  (`char *text = tbl[j].text`, `j = i`) is forward-substituted and compiles identically (round 33, d2_DrawTextLine,
+  d2_CreateWindow, d3anim_GetMesh), and a value the image RELOADS inside the loop (y in d2_DrawTextLine's obstacle
+  loop, map->n at d3fl_PrepareWater's latch: a CSE killed by stores) is not this case. Scan the image first: a
+  callee-saved register loaded from [base + off] right in front of a loop head and used as a base inside it.
+- **A callee defined above changes which references a value keeps (round 33, TL d3s_ShadowTriangle)**: the TL
+  defines d3s_RightEdge above the caller, so VC6 keeps d3s_EdgeYTbl[e] in a register / spill slot across that
+  call; the exe (callee unknown) reloads it, and every reload is a reference of e. With the same text e ranks 139
+  in the exe and 105 in the TL, and the second count (a named web of 13 IL refs) overtakes it (126): the image
+  needs count < e. Compare the exe's priorities (`c2trace.py src/X.c FUNC --target exe --prio`) when a shared text
+  allocates differently in the TL.
 - **Priority (read from c2.dll)**: callee-saved registers go out in priority order, summed per basic block:
   P(block) = distinct allocation candidates referenced in it (variables, CSE temps, webs of a scalar global
   between kills, and constants used more than once, one web per value whatever the spelling); +2*P per

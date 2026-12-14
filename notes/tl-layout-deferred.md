@@ -6,6 +6,13 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 33 (2026-12-14): the off-size table unchanged
+
+Round 32's block-local lever (a field the image loads once in front of a loop, kept in a register) found no such
+value in the seven off-size drafts (notes/tl-draft-causes.md, round 33): no source change, the 7 rows of round 32's
+table stand (game .text net +32). Raw image 1458249 bytes differ; /OPT:ICF unchanged (icfsim on tl_link.py's link:
+64 groups as link.log, survivors_wanted 60 / 77; nothing refitted).
+
 ## Round 32 (2026-12-14): d3sm_ShadowCB at its room
 
 d3sm_ShadowCB 2064 -> 2048 (= room; block local m = s->mesh in the k loops, bf7d6033; notes/tl-draft-causes.md,

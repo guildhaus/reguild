@@ -478,6 +478,54 @@ C2CNTADD on the cached originals). One to its room, none byte:
 Raw image 1953155 -> 1458249 bytes differ (the shift behind tl:0x44fa90 cancels the earlier drafts' net again).
 /OPT:ICF 60 of 64 (tl_link.py + icfsim, nothing refitted). dcp status tl 8452 / 41 (exe, server image=equal).
 
+Round 33 (2026-12-14, round 32's block-local lever applied to the off-size drafts, then to same-size drafts with a
+register cause; probe hkdiff / C2HACK / C2HACKQ / c2trace --prio). No draft moved: no source change, sizes as round
+32 (the off-size table stands), dcp status tl 8452 / 41. The lever needs a value the image loads ONCE in front of a
+loop or block and then reuses from a register; none of the seven off-size drafts has one where ours differs:
+
+- d2_DrawTextLine: `char *text = d2_TextSegs_tbl[j].text;` as a block local of each character loop compiles
+  identically (forward-substituted, 220); `sw = d2_TextSegs_tbl[j].w` (the declared, unused sw) in the obstacle
+  block identical (the image's [esp + 0x3c] copy is already VC6's hoisted CSE), in front of the k loop worse (251); a
+  d2_FontPic copy identical. y has no first-pass lever (y#6 is a pass-8 piece; `C2HACK=_y:..` reaches only y#1).
+  The image loads y INTO edi inside the obstacle loop per iteration and restores k#338's piece behind it: the
+  opposite of a hoisted copy.
+- d2_CreateWindow: why the TL loses a register the exe has: the exe keeps flags ebx, i ebp, the 0 in edi, win esi
+  (0x4723db mov ebp, eax); the TL's three desc blocks clear D2SURF with rep stosd (edi), so only ebx / ebp / esi
+  stay for values live across them, and flags (byte tests: avail{ebx} only) loses to j (42) and const 0 (41).
+  j must fall below flags (38): its terms are +44 in the object-fill block (P 11), +28 in the 0x20 block (P 7,
+  the two 16-bit WinOpenPic calls), +8 at the return, -39 through the surface blocks. desc as a block local of each
+  of the three blocks: identical (40); the (short) casts dropped, surf written through win->surf2, desc.h first,
+  i copied to j for the tail, `return d2_LastWindow = i`, 0x400 + i: j stays 42 (40 / worse). Under `_j:-6`
+  (diff 24) the rest is block 1's store order (the image stores desc.h before desc.w, tl:0x46207b) and the
+  scratch rotation (d2_WinBorderPic in eax, the &desc lea before rep stosd in blocks 2 and 3).
+- ai_ShowBldCarts: the TL forwards ai_BldCartTexts[i] / ai_BldCartButtons[i] into the next call before
+  allocation, so `f(a[i] = g(..))` forms and a block-local cart pointer are identical (36); round 31's order
+  (dest > k#1bf > i) stands.
+- d2_RedrawView, d2_DrawSlider, d3fl_PrepareWater, sv_TabButtonRow: read for a value loaded once in front of a
+  loop: none (RedrawView reads v->viewX / viewY per use; DrawSlider's tile loops load spr1->w / spr0->w / w->x per
+  iteration; PrepareWater's map->n is a CSE reloaded at the latch after the r-> stores, not a named copy;
+  TabButtonRow's wmax piece starts at the loop exit). DrawSlider's greyed-arm difference is one scratch-rover step
+  (ours zero-extends spr0->h in ecx and pushes the xor'd ecx as the 0, so the push and the load merge above the
+  test; the image takes eax, tests w->greyed in eax first, pushes an immediate 0): no hunk before it in the
+  skeleton, so the step lies in a preferred pick, not in a temp count.
+- Same-size drafts: d3s_ShadowTriangle (126): the exe's form of the second arm (`y += n;` before
+  d3s_RightEdge, src/d3s.c; round 18's climb had moved it behind the call) gives the image's hoisted `add ebp, edi`
+  in front of the left test (skeleton 22 -> 19) but 126 -> 154 bytes, so not kept. What is left after it is the
+  second count: the image keeps it in e's ebx (tl:0x44bb4e / 0x44bb8d; the exe in e's esi, 0x45a5f9), ours in
+  eax, because the count's web (i#3, 13 IL refs at P 6 / 7) ranks 126 above e (105) and b (106);
+  `C2HACKQ=16:-30` (count below e) or e and b +25 give skeleton 7 (only the corner-lookup hunk). In the exe e ranks
+  139 > count 130 because the exe reloads d3s_EdgeYTbl[e] after d3s_RightEdge (unknown there) at `left = ..` and in
+  the second arm's count; in the TL d3s_RightEdge is defined above (the image reuses the spilled table values in
+  that arm, tl:0x44bb7c), so e loses those references. `y += n` before the left test brings the count to 90 below
+  e 91 / b 92 but minY (101) then takes ebx first (e ebp: 42); the count's spelling (negated, two steps, the
+  name n / e / b / d / l / t, DrawSpans in both arms) is canonical. d3anim_GetMesh: a block-local `am` for the anim
+  mesh (with or without mesh = am, return am) identical (6). init_SetDetailLevel: a block-layout hunk (the set-2
+  arm placed after the size test), not an allocation.
+
+Raw image 1458249 bytes differ (unchanged). /OPT:ICF: tl_link.py + icfsim --target tl: predicted 64 groups =
+link.log 64, survivors_wanted 60 / 77 (unchanged, nothing refitted). dcp status tl 8452 / 41 (exe, server
+image=equal).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
