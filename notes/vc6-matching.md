@@ -3711,6 +3711,15 @@ d2_OpenForm, 325 -> 2 ins):
   dead stores, `i = sl->frame`, the exe's `f2 = frames; f1 = &f2[..]` and the assignment inside the first product
   all compile to the folded form.
 
+- **SIB operand orders of several IV + difference loads are residue relations, best searched as id shifts (TL
+  d3anim_WriteVerts round 51).** Each `[a + b]` is an add of two optimizer temporaries sorted in phase 27dc5 by
+  `(id << 6) & 0xffff` (larger `id & 0x3ff` first). Collect the pairs from the keys dump, find each pair's wanted
+  relation by flipping one temporary with C2IDS_IDMAP, then search shifts: `C2IDS_IDSHIFT=LO:HI:DELTA,..` (c2ids.c)
+  moves every id in a range in the hash only, i.e. what `if (0)` blocks (+32 for all) and walk entries between two
+  temporaries' creations (a step between pieces) would do. A uniform shift that fixes one switch case can break the
+  others when a temporary sits ~1000 ids above its partner (a 12-wide residue window); two pieces can fix all, but
+  the product sums' own relations must be in the same model.
+
 ### Decompiled pointer walks that were index loops
 
 - **A byte-offset do-while over a global record pointer (`off += 0x43; while (off < 0x14f218)`) with `[off+base]`

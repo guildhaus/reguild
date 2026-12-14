@@ -217,21 +217,30 @@ static void __cdecl hVn(int ecx)
    oracle of tools/c1ids. */
 typedef unsigned __int64 (__fastcall *HASHF)(void *);
 static HASHF origHash;
-static int nmap;
+static int nmap, nshift;
 static unsigned long mapFrom[512], mapTo[512];
+static unsigned long shiftLo[64], shiftHi[64];
+static long shiftBy[64];
 static unsigned __int64 __fastcall myHash(void *o)
 {
     int k = U8(o, 8), i;
     unsigned long id;
     void *sy;
     unsigned __int64 r;
-    if (nmap && (k == 1 || k == 2)) {
+    if ((nmap || nshift) && (k == 1 || k == 2)) {
         sy = PTR(o, 0x14);
         if (sy && !IsBadReadPtr(sy, 0x20) && !PTR(sy, 0x14) && on()) {
             id = U32(sy, 0x1c);
             for (i = 0; i < nmap; i++)
                 if (mapFrom[i] == id) {
                     U32(sy, 0x1c) = mapTo[i];
+                    r = origHash(o);
+                    U32(sy, 0x1c) = id;
+                    return r;
+                }
+            for (i = 0; i < nshift; i++)        /* C2IDS_IDSHIFT=LO:HI:DELTA,..: ids in [LO, HI) moved by DELTA */
+                if (id >= shiftLo[i] && id < shiftHi[i]) {
+                    U32(sy, 0x1c) = id + shiftBy[i];
                     r = origHash(o);
                     U32(sy, 0x1c) = id;
                     return r;
@@ -246,8 +255,22 @@ static void hashhook(unsigned char *fn)
     unsigned char *st;
     DWORD old;
     const char *m = getenv("C2IDS_IDMAP");
+    const char *sh = getenv("C2IDS_IDSHIFT");
     char *e;
-    if (!m || !*m || memcmp(fn, pro, sizeof(pro)))
+    if (sh && *sh && !memcmp(fn, pro, sizeof(pro)))
+        while (*sh && nshift < 64) {         /* LO:HI:DELTA (hex, DELTA may be negative) */
+            shiftLo[nshift] = strtoul(sh, &e, 16);
+            if (*e != ':')
+                break;
+            shiftHi[nshift] = strtoul(e + 1, &e, 16);
+            if (*e != ':')
+                break;
+            shiftBy[nshift++] = strtol(e + 1, &e, 16);
+            sh = *e == ',' ? e + 1 : e;
+        }
+    if (!m)
+        m = "";
+    if ((!*m && !nshift) || memcmp(fn, pro, sizeof(pro)))
         return;
     while (*m && nmap < 512) {
         mapFrom[nmap] = strtoul(m, &e, 16);

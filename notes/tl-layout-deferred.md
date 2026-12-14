@@ -6,6 +6,31 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 51 (2026-12-14): d3anim_WriteVerts only (the SIB orders as residue relations; stopped early)
+
+Stopped on request before any source change: WriteVerts stays at 1067 (c1ids 262 instructions, 1039 bytes, size
+4127 = the image's); exe / server image=equal, TL as round 50. Committed: `C2IDS_IDSHIFT=LO:HI:DELTA,..` in
+tools/c2dag/c2ids.c (every optimizer temporary id in [LO, HI) moved by DELTA in the sort-key hash only: a uniform
+or piecewise shift of the ids, what `if (0)` blocks and walk entries do, without a source change).
+
+**With frame offsets masked only 37 instructions differ** (round 50's 145 counted both sides and the stretches):
+30 SIB orders, case 3's x line pk01 / pk20 (2), the normal line's `fsub; fmul` (tl:0x42fa35, 3), a trailing nop.
+The SIB orders are the address adds `iv + diff` of phase 27dc5 (keys dump, `op 26e@L U: [k2 temp] [k2 temp]`, 36
+pairs), ordered by `id & 0x3ff`. The wanted relations (per-temporary IDMAP flips, masked score): case 3 every
+difference above its IV (a5e < d33..d47, bfe < ce6..d08, bf0 < d11..d2a); case 2 as now (1121 < 11fa..1269,
+1129 < d33..d47 / 11e1, fe7 > 1272 / 1277 / 127c); case 1 1562 > 17c8, 165c > 171a / 171f, 1666 > 1272 / 1277 /
+127c (ids of the current tree).
+- A uniform shift of all optimizer ids (>= 0x560) by 640 makes case 3 byte in masked terms, the pk01 / pk20
+  product order included (masked 37 -> 16); no uniform shift satisfies all 36 (best 31: case 1's 1666 sits 1012
+  ids above 1272, so 1666 > 1272 needs R(1272) in a 12-wide window).
+- Two pieces do, in the model: ids < bf0 (the case 3 x IV a5e) +418, the rest +406 (k = 418 only; 418 = 13 * 32
+  + 2). Checked through the proxy (`C2IDS_IDSHIFT=560:bf0:1a2,bf0:100000:196`): masked 13, but the pk01 / pk20
+  order and three case-1 `fadd [edx + edi]` sums (m->points, other temporaries) then fall the other way, so the
+  product sums need their own relations in the model (not done).
+- Left for the next round: add the product / points-sum pairs to the constraint set (scratch r51/cons.py, two.py),
+  find the piecewise shift that satisfies all, then edits that give it (`if (0)` blocks = +32 uniform, walk
+  entries between the temporaries' creations = the piece steps); then the fsub / fmul schedule and the frame slots.
+
 ## Round 50 (2026-12-14): d3anim_WriteVerts only (the slot loop settled; the case loops' base registers)
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 3298 -> 1067 (dcp, at
