@@ -2484,10 +2484,10 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   D2OBJ *o;
   D2SHP *g;
   D2BANK *gfont;
-  int (*draw)(int, int, void *, void *, unsigned char); /* unsigned char: an int glyph grows the draft by 16 bytes; the int shape functions cast at the assignments */
-  int pos, sw, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
+  int (*draw)(int, int, D2SURF *, D2BANK *, int); /* the glyph an int: the image zero-extends c for draw too
+                                                    (tl:0x45f102 and esi, 0xff; tl:0x45f12e push esi) */
+  int pos, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
   char skip;
-  char *s; /* ours, OURS-SIZE (round 35, below) */
   unsigned char
       c; /* a glyph byte: the original zero-extends it into d2_GetFrame's index */
 
@@ -2557,14 +2557,14 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
       }
       if (d2_TextSegs_tbl[j].flags & 0x40) {
         d2_SetTextColour(d2_TextSegs_tbl[j].r, d2_TextSegs_tbl[j].g, d2_TextSegs_tbl[j].b);
-        draw = (int (*)(int, int, void *, void *, unsigned char))d2_DrawShapeMode5;
+        draw = d2_DrawShapeMode5;
         font = d2_CurrentFont;
         if (d2_CurrentFont == 0x55)
           d2_SetFont(0x53);
         else if (d2_CurrentFont == 0x56)
           d2_SetFont(0x54);
       } else
-        draw = (int (*)(int, int, void *, void *, unsigned char))d2_DrawShape;
+        draw = d2_DrawShape;
       if (!skip) {
         for (k = start; k < w->nobjs; k++) {
           o = &d2_Objs_ptr[w->objs[k]];
@@ -2583,17 +2583,11 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
           if (d2_DrawShape(pos, y, surf, gfont, glyph))
             pos += g->adv + d2_LetterGap;
         } else {
-          /* OURS-SIZE (round 35): s and sw, ours. The image reads the segment's text indexed at every use and
-             calls strlen in each loop test (tl:0x45f018: the strlen setup hoisted above the hl test). Through s
-             the hl loop is the image's; the length taken once (sw, and again in the plain loop's init, which
-             only steers the size) brings the function to its room: 1536 -> 1488, raw 1522 -> 1486 (the
-             image's 1483), relocations one fewer than the indexed form's (the s uses). The same value: the
-             drawing never writes the segment's text. s alone is 1504; sw in both loop tests 1456. */
-          s = d2_TextSegs_tbl[j].text;
-          sw = strlen(s);
+          /* the image reads the segment's text indexed at every use and calls strlen in each loop test,
+             compared signed (tl:0x45f032 test ecx, ecx; jle, tl:0x45f0c4 cmp ebp, ecx; jl) */
           if (hl) {
-            for (i = 0; i < sw; i++) {
-              c = s[i];
+            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
+              c = d2_TextSegs_tbl[j].text[i];
               if (c != '~') {
                 g = d2_GetFrame(d2_FontPic, c);
                 if (i != 0)
@@ -2605,8 +2599,8 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                 break;
             }
           } else {
-            for (i = 0, sw = strlen(s); i < sw; i++) {
-              c = s[i];
+            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
+              c = d2_TextSegs_tbl[j].text[i];
               if (c != '~') {
                 g = d2_GetFrame(d2_FontPic, c);
                 if (i != 0)
