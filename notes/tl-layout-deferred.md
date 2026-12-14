@@ -6,6 +6,81 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 38 (2026-12-14): every differing byte by cause; d2_Quads, the commons and a byte-weighted ICF refit
+
+Raw image 683758 -> 522055 bytes differ (.text 683146 -> 521562, .rdata 96 -> 99, .data 515 -> 394, headers 1 -> 0).
+Exe and server image=equal, no TL item fell, the 41 drafts' differing counts unchanged, ICF 60 / 64 (icfsim
+predicted 64 = link.log 64), import table 229 / 229.
+
+**How measured** (scratch rawcause.py / ctab.py): each byte of the original's sections against ours at the same
+place; the shift of an image address is its addrs/tl.txt item's (our map address - the image's). A differing byte is
+(a) inside a draft's room and not explained otherwise, (b) in a shifted run (equal after the shift, or a relocated
+operand there), (c) at shift 0 but a DIR32 / REL32 whose value differs exactly by its target's shift; the rest (f).
+
+**The cause table, before -> after this round** (bytes):
+
+| # | cause | start of round | end of round |
+|---|---|---|---|
+| a | the 41 drafts' own bytes (in their rooms, not a shift or a relocated operand) | 21406 | 21406 |
+| b | /OPT:ICF `return 0` group (icfsim g22 / tlfit g23): the image keeps ch_CreateLowPolyBody (0x402da0), ours ai_MsgNothingType2d (rmsg) -> ai_UpgradeResidenceExec (amr), so .text 0x402db0..0x4a9c70 -> 0x402db0..0x484150 sits 16 low (486418 at the end); with the operands from outside into that range (.text REL32 / DIR32, 129 of them in drafts' rooms) and the code pointers into it (.data 394: 291 handler-table entries naming the image's survivor; .rdata 10) | 635897 | 496949 |
+| b | cd3dxcodec's three groups (icfsim g8 / g9 / g32: destructors, DXT destructors, deleting destructors): runs 0x5e5761..0x5e6ed0, their operands, .rdata vtable entries (89), 6 bytes of the codec code | ~3700 | 3700 |
+| c, d, e | the commons: d2_Quads in shp's group (every common from there on 0x2b020 high) the owners and in-group order of six groups, d8_DisplayMode's size; .text operands into .data 22748, .data pointers 6, the header's .data virtual size (+0x20) 1 | 22755 | 0 |
+| f | anything else | 0 | 0 |
+
+What is left: 496949 bytes are the `return 0` survivor, 3700 cd3dxcodec's groups, 21406 the drafts. Nothing else.
+
+**d2_Quads** (row 7 of round 26, solved): the image has it after udp's group (udp_Broadcast / udp_Local) and before
+the library members' commons; by LINK's rule its owner is bio, bio_rw or bmp (the objects before udp; none has another
+common, so all three give the same image). A TL-only tentative definition in src/bmp.c (unit and form ours), shp.c
+declares it extern (19fe0406).
+
+**The TL's commons** (9d44b7a8): a scratch simulator of LINK's rule (per object the COFF COMM order = descending C1
+bucket, groups in reverse link order, alignment by size, commons no kept code reads dropped; checked: our map's 476
+commons exact) against the image gave every remaining step; now all 476 kept commons are at the image's address.
+Changes: owners d2_Anims shp -> shp_d3d (the exe's shp group orders d2_wMaskBitHigh / d2_Anims the other way, so the
+TL's d2_Anims is in another group), d3if_ParLst d3_interface -> d3_mir and d3fl_Shade d3_interface -> d3_light (each
+lies in the image between two other objects' groups; d3_interface keeps the exe's definitions under #ifndef
+DCP_TARGET_tl; d3_mir / d3_light are the only objects there with commons; an alternative with the same image: the TL's
+d3_interface owning d3_MirDirMatrix / d3_MirPosMatrix / d3l_* too, which needs two names in buckets 662..666); names
+into C1's bucket order (the exe's s17 method): d2_TransparentColour -> d2_TransparentCol, d3_MirrorObject ->
+d3e_MirObject (both .bss in the exe, so its layout keeps), TL-only d3s_RenderSurf -> d3s_ShadowSurf, d3l_Culled ->
+d3l_FirstCull, d3e_Aspect -> d3e_AspectF, d3d_MatAlpha / MatColour / MatFlags -> d3d_MatAlphaVal / MatColourVal /
+MaterialBits; d8_DisplayMode is 17..32 bytes (16 bytes nothing refers to follow it, d3_tools' first common at
+tl:0x1473780): `D3DDISPLAYMODE d8_DisplayMode[2]`, [0] used (our form).
+
+**What decides the four ICF groups** (task 3):
+- The model is exact (icfsim = link.log in all 64 groups), so only the key sequence decides: (raw size, relocations)
+  of every loaded code COMDAT in load order.
+- The drafts' keys are the image's: a VC6 COMDAT's raw size includes its 0x90 padding to 16 (all 4744 game COMDATs
+  are multiples of 16), so a draft at its room has the image's size whatever its code's raw end (the 2..15 byte
+  differences of round 35's table are inside the padding). Relocation counts (capstone count of absolute operands,
+  external calls and jump tables over both images' rooms): all 41 equal but d2_DrawTextLine (ours 70, image 71);
+  with 71 in the array no survivor moves (round 37's and this round's state). No draft is a group member (no group
+  shares a draft's key), so a draft's bytes decide nothing here.
+- The library's composition: the members that keep code are in the image's order (tl_image's walk); members whose
+  code is all discarded leave no trace and cannot be checked.
+- So the four groups are decided by the removed COMDATs (count, keys, places) only. Where the `return 0` group goes
+  wrong (round 37's state, scratch trace.py): the (16, 0) members stay in order down to the partition of [14, 521]
+  (pivot (13, 2), the middle element), which swaps every member left of the crossing to the right in reverse order:
+  ch_CreateLowPolyBody, the leftmost (array element 47), lands behind the 13 others. A fit has to change that pivot
+  (or the crossing) without changing the pivots above it.
+- tlfit.c scores bytes now: POSF / COSTW (a wrong group costs its survivor's distance to the wanted one's place,
+  `tlfit.py pos`), GW (bonus per group), MINR (>= N groups). Ends-only ILS / SA with this score from round 37's state
+  or random starts (12 x 4M evaluations): nothing better than round 37's state among the >= 60 states. With `mid`
+  places (inside units) ILS found a 60 / 64 state whose `return 0` survivor is ai_UpgradeResidenceExec (0x484150,
+  154 KB nearer): applied (f1ac06b6; `tlfit.py apply ... mid --write` now removes the old functions and writes mid
+  places in front of the next function). 12 more ILS seeds from it and every single extra insert (mid, 2.1 million)
+  find nothing better. The 14 functions (tl_fit_state.txt, `mid` indexing): path (128,7) at its end, d3_sm (176,6)
+  before d3_GetHeightAt and (16,1) at its end, gzio (48,4) before gzgetc, infcodes (320,30) before inflate_codes,
+  inflate (224,1) before inflateSyncPoint, d2 (112,2) before d2_DrawText, amr_b (160,24) before
+  ai_DecideMayorTownHall, ls (288,5) before ls_LoadScene and (32,1) at its end, he_b (224,19) before he_AllocSearch9
+  and (112,16) before he_CollectChild, alchwin (144,9) before ai_AlchemistRescheduleWindow, domizmsg (208,12) before
+  ai_DomizilMessagePlace. Names, bodies, places ours; no addrs line.
+- Left: the `return 0` survivor (497 KB) and cd3dxcodec's groups (3.7 KB). With the minimal-function model no state
+  with ch_CreateLowPolyBody kept and >= 60 groups was found (rounds 36..38: the root / node pivots lock it); the next
+  levers are the pivot-preserving solver of round 28 aimed at the [14, 521] partition, or more of the TL units' real
+  removed functions (their keys) once known.
+
 ## Round 37 (2026-12-14): mss32's import order (IAT / INT) 31 / 31, the ICF fit kept at 60 / 64
 
 What decides the order: LINK sorts the whole .idata$5 array (286 contributions in load order, keys = the DLL member
@@ -306,7 +381,7 @@ map minus the image's, printed where the difference changes). PE file: 2494464 b
 | 4 | library .text: the d3dx8 / LIBCMT survivors of 14 more groups (createmesh's GXTri3Mesh twins, cd3dxcodec's destructors, sse / sse2, jpeg's ignore / output_message and jpeg_mem_term, OnResetDevice, AddRef, zcfree, strncnt) and the alignment behind them | net +32 | the same sort | row 5 |
 | 5 | the /OPT:ICF array itself | 48 of 66 model groups right (icfs, unconstrained groups free; icfsim: 32 same, 28 differs, 6 new) | the array's composition: the COMDATs of the TL's own unit versions that /OPT:REF removed are not known | a fit with invented COMDATs, independent of the drafts (below) |
 | 6 | (solved in round 37: 31 / 31) .rdata: mss32's IAT / INT, 19 of 31 entries (12/31 at the image's index; every other DLL exact, 210/229) | 38 dwords | the places of sfx's 20 removed wrappers (shared with the exe) | a joint refit with the exe (below) |
-| 7 | .data: d2_Quads (0x2b000 bytes) in shp's common group (ours 0xfb62e0..) instead of last of the game's commons (image 0x14f6f40, after udp's group); the in-group name order then pads +0x40 | 1 pointer + the commons' extent | the owner of d2_Quads' tentative definition | open (below) |
+| 7 | (solved in round 38) .data: d2_Quads (0x2b000 bytes) in shp's common group (ours 0xfb62e0..) instead of last of the game's commons (image 0x14f6f40, after udp's group); the in-group name order then pads +0x40 | 1 pointer + the commons' extent | the owner of d2_Quads' tentative definition | open (below) |
 | 8 | .rdata / .data / .text: code pointers and relocated operands into the shifted .text, the commons' end | the rest | rows 2..4, 7 | them |
 
 Independent of the drafts (checked this round on icfsim's array): setting the 9 off-size drafts to their room, alone or
