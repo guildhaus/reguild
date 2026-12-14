@@ -185,8 +185,13 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    of each k loop, tl:0x44fed3 / tl:0x45012e mov esi, [edx + 0x318], and indexes [esi + 0x280] behind it): with
    s->mesh written out in the loops s keeps a register through the triangle loop (its references at loop depth 2
    rank it above c); with m, s lives in ebx and its slot as in the image, a / b / c take esi / ebp / ebx, frame
-   0x58 (round 32: 2064 -> 2048). Open: the transform loop's operand order (pt.z loaded first), and the scratch
-   registers of the flags byte and of the solid arm's edge test. */
+   0x58 (round 32: 2064 -> 2048). Round 42 (1704 -> 99): the transform loop's point components are the
+   parenthesized first operands of their products, `(s->mesh->points[i].z) * ..._31` (the image loads the point
+   first, tl:0x44fbac `fld [eax + edx + 8]` before `fmul [eax + 0x28]`; a plain product or the matrix element first
+   loads the matrix element), and the ccw cross terms likewise read (c->gx) and (a->gx) first (tl:0x44fd6f /
+   tl:0x44fd85 `fld [ebx + 0x10]`, `fld [esi + 0x10]`). Open: solid in cl in the image (ours dl: solid's priority 0
+   against h->size's CSE piece at 2, c2trace; C2HACK _solid:+5 gives it), the operand order of the index loads
+   ([ebx + edx]), two scheduling spots (an fsubp, an xor ecx). */
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *s;
   D3VERTEX *pts, *v, *a, *b, *c;
@@ -213,14 +218,14 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
     for (i = 0; i < 3; i++)
       inv[i] = 1.0f / (&h->cell.x)[i];
     for (i = 0, v = pts; i < s->nkeys; i++, v++) {
-      v->x = s->mesh->points[i].z * obj->material->worldMatrix._31 +
-             s->mesh->points[i].y * obj->material->worldMatrix._21 +
+      v->x = (s->mesh->points[i].z) * obj->material->worldMatrix._31 +
+             (s->mesh->points[i].y) * obj->material->worldMatrix._21 +
              obj->material->worldMatrix._11 * s->mesh->points[i].x + obj->material->worldMatrix._41;
-      v->y = s->mesh->points[i].z * obj->material->worldMatrix._32 +
-             s->mesh->points[i].y * obj->material->worldMatrix._22 +
+      v->y = (s->mesh->points[i].z) * obj->material->worldMatrix._32 +
+             (s->mesh->points[i].y) * obj->material->worldMatrix._22 +
              obj->material->worldMatrix._12 * s->mesh->points[i].x + obj->material->worldMatrix._42;
-      v->z = s->mesh->points[i].z * obj->material->worldMatrix._33 +
-             s->mesh->points[i].y * obj->material->worldMatrix._23 +
+      v->z = (s->mesh->points[i].z) * obj->material->worldMatrix._33 +
+             (s->mesh->points[i].y) * obj->material->worldMatrix._23 +
              obj->material->worldMatrix._13 * s->mesh->points[i].x + obj->material->worldMatrix._43;
       v->gx = (v->x - h->origin.x) * inv[0] + 0.875f;
       v->gz = (v->z - h->origin.z) * inv[2] + 0.875f;
@@ -236,7 +241,7 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
       if (fabs(nrm.y) < 0.05f && !(obj->stateFlags & D3OF_S6))
         solid = 1;
       else {
-        ccw = c->gx * b->gz - b->gx * c->gz + b->gx * a->gz - a->gx * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f;
+        ccw = (c->gx) * b->gz - b->gx * c->gz + b->gx * a->gz - (a->gx) * b->gz + a->gx * c->gz - c->gx * a->gz < 0.0f;
         solid = 0;
         if (!ccw)
           continue;
