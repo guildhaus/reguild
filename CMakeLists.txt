@@ -168,8 +168,8 @@ target_link_libraries(server PRIVATE
 # The TL, the Direct3D 8 build of the game (reasons: notes/build-reasons.md, Target tl): cflags /O2 /Gy /MT,
 # DCP_TARGET_tl, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a87ac, the exe's resources, the libraries of the image's
 # Rich header and import directory. The units are the exe's in the exe's order, but for dd_vesa, which the TL
-# replaces by d8_vesa (src/tl/d8_vesa.c, the image's own name for it); the TL lacks d3_shade, dd_color and shp_asm
-# (Rich Utc12_C 9044 x154 against the exe's x157).
+# replaces by d8_vesa (src/tl/d8_vesa.c, the image's own name for it); the TL lacks d3_shade, dd_color, surf and
+# shp_asm, and its shp is two objects (Rich Utc12_C 9044 x154 against the exe's x157).
 set(TL_SHA256 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0)
 set(TL_UNITS ${EXE_UNITS})
 list(TRANSFORM TL_UNITS REPLACE "^src/dd_vesa\\.c$" "src/tl/d8_vesa.c")
@@ -210,10 +210,12 @@ list(REMOVE_ITEM TL_UNITS src/d3_shade.c)
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the
 # objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)
-# shp_asm, the 8-bit software shape blitters, has no code, data (its d2_ShpDataOfs = 50) or caller in the TL: the other
-# object the TL lacks. surf stays: an object without surviving code or data, the 154th the Rich header counts
-# (notes/build-reasons.md, Target tl, units)
-list(REMOVE_ITEM TL_UNITS src/shp_asm.c)
+# shp_asm, the 8-bit software shape blitters, has no code, data (its d2_ShpDataOfs = 50) or caller in the TL; in its
+# place after shp the TL links its Direct3D shapes, the second of its two shape objects (src/tl/shp_d3d.c: d2_LoadBank
+# does not know shp's d2_GetFileShape), and surf, an object without surviving code or data, is out so that the Rich
+# header's 154 stay (notes/build-reasons.md, Target tl, units, round 34)
+list(TRANSFORM TL_UNITS REPLACE "^src/shp_asm\\.c$" "src/tl/shp_d3d.c")
+list(REMOVE_ITEM TL_UNITS src/surf.c)
 
 # the compiler launcher of the TL: the DirectX 8.1 SDK's headers (d3d8.h, d3dx8.h, dinput.h 8) before the exe's
 set(tl_launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}"

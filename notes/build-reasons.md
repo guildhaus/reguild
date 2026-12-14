@@ -239,7 +239,8 @@ it. The units that include ddraw.h (DX 6.1) and not d3d8.h compile as in the exe
 ### units
 
 Value: the exe's units in the exe's order, src/dd_vesa.c replaced by src/tl/d8_vesa.c, without src/dd_color.c,
-src/surf.c and src/shp_asm.c
+src/d3_shade.c and src/surf.c, src/shp.c as two objects: src/tl/shp.c and src/tl/shp_d3d.c in shp_asm's place
+(round 34, below)
 
 the game code of the image keeps the exe's unit order (tools/tl/tl_addrs.py: 3506 of the exe's functions placed
 by exact or contextual match lie in the exe's order, bio at 0x401000 .. shot ending 0x5cb2c7, followed directly by
@@ -264,6 +265,23 @@ in the TL (d3_shade, below; dd_color and shp_asm), and with these three gone our
   removed our link had x153). Of the exe's four objects the TL could lack, surf is the one that can still be linked:
   dd_color's functions are d8_vesa's in the TL (a second definition), shp_asm's datum is not in the image, and
   d3_shade's two functions sit inside the TL's d3_light (below). Its code COMDATs enter LINK's /OPT:ICF array.
+  Round 34: surf is out of the link again, because the TL's shapes are two objects (next bullet) and the count
+  stays 154 only with one object less; of the candidates surf is the one without any byte (its place was free, the
+  image does not show it). Its 12 code COMDATs left LINK's /OPT:ICF array with it: round 28's ICF fit was made with
+  them (icfsim: survivors_wanted 60 / 77 -> 37 / 77, the layout phase's to refit; notes/tl-layout-deferred.md).
+- src/shp.c is two TL objects, src/tl/shp.c (tl:0x469280..0x469560: d2_SetColourFormat .. d2_FreeAnim, the exe's
+  shp functions in the exe's order, d2_GetFileShape in d2_GetFrame's place) and src/tl/shp_d3d.c (tl:0x469560..
+  0x46be40: d2_PlanTiles .. d2_ResetShapes, the Direct3D 8 shape code; the name is ours), linked where the exe has
+  shp and shp_asm. Evidence (round 34): d2_LoadBank (tl:0x469ce0) compiles to the image only with d2_GetFileShape
+  (tl:0x469320) unknown to it: VC6 keeps no callee summary or register set for a function of another object, so the
+  min / max loop reloads f->n after each call (tl:0x469de6) and keeps nothing in edx across it (dcp: 2042 -> 174
+  differing bytes; a dead write in d2_GetFileShape, round 22's stand-in, gave the reload only; no summary part alone
+  gives the rest), while d2_PlanTiles (tl:0x469560) must stay known to it (opaque: worse). So the boundary lies in
+  tl:0x469320..0x469560, and shp's data put it after d2_FreeAnim: .data holds the exe's shp data (marker colours,
+  clip right / bottom, d2_SurfPitch, tl:0x6280f4..0x628108) before the Direct3D shape data and literals (d2_ShapeFormat
+  tl:0x628108 .. "plyshpbank"), the zero-initialised block the same (d2_ShpW .. d2_LastAnimTick tl:0x71b910..0x71b924,
+  then d2_QuadCount .. d2_ShapesBegun), each object's block contiguous in link order. No byte of either object
+  moved (dcp: 0 items fell, every datum at its address).
 src/ts_texture.c is src/tl/ts_texture.c in the TL (the units' place unchanged, tl:0x450e60..0x452190 between d3_sm and tex_alias): the TL's texture manager keeps one Direct3D 8 texture per slot (TSTEXTURE of 0x70 bytes, tex_Init tl:0x450f90 allocates count * 0x70), has no surface cache, no colour tables and no software loader (none of the exe's ts_InitCache .. ts_CacheFetch, ts_GetHiColTab, ts_LoadSoft is in the image), and tex_Load / tex_Reload / tex_Free / tex_Create are rewritten; most of the unit changed, so a copy (the src/tl/d3_engine.c rule) rather than guards.
 src/surface.c is src/tl/surface.c in the TL (tl:0x467fd0..0x469280, between gfx and shp): the TL's surface is a Direct3D 8 texture or image surface (D2SURF of 0x5c bytes, d2_MakeSurface tl:0x468e70 allocates 0x5c, "gfx:gfx_CreateSurface:s"), locked by LockRect and blitted by CopyRects or through D3DX's render-to-surface (d2_BlitPartD3D tl:0x4684d0); eight of the exe's functions (d2_SetColour, d2_ConvertRgbTo16, d2_Convert16ToRgb, d2_BlitPartToDD, d2_CopySurface, d2_PutPixel, d2_PutPixelClipped, d2_DrawRectOutline) are not in the image, the rest is rewritten but for d2_CompareColour / d2_GetBmpSize, d2_MakeSurface follows d2_SetSurfaceClip, and nine TL-only functions sit among them: a copy. src/shp.c is src/tl/shp.c (tl:0x469280..0x46be40, between surface and ai): the TL draws shapes as textured quads (d2_SetQuad tl:0x46a8a0, the vertex buffer d2_ShapeVB tl:0x71b934) and its banks keep a count at +4 and a frame table at +0x18 (tl:0x46a610); d2_LoadBank (tl:0x469ce0) turns a shape file's bank into textures; of the exe's functions only d2_SetClipRect, d2_StartAnim, d2_FreeAnim and some of shp's data are unchanged, the other kept ones are rewritten and the run-length grabbers, blitters, converters and the light table are gone: the TL's own file (include/shp.h names the file records D2FILESHP / D2FILEBANK in the TL and gives it its own D2SHP / D2BANK).
 src/d3_sky.c is src/tl/d3_sky.c in the TL (tl:0x44e5c0..0x44f3a0, between d3s and d3_sm): the TL's sky keeps its vertices and indices in a Direct3D 8 vertex / index buffer (D3SKY of 0x390 bytes, d3sky_Create tl:0x44f2a0; d3sky_CreateBuffers tl:0x44f1d0 / d3sky_FreeBuffers tl:0x44f250 sit before d3sky_Create), d3sky_DrawLayer / d3sky_Build / d3sky_Draw / d3sky_Init / d3sky_Create / d3sky_Destroy are rewritten, the unit includes <d3d8.h> (d8_vesa.h), not <d3d.h>: a copy.
