@@ -6,6 +6,41 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 36 (2026-12-14): the ICF fit redone on the current array, 60 / 64
+
+Round 34 (shp split, surf out of the link) and round 35 changed the COMDAT array under round 28's 10 `icf_*`
+functions; the real link kept the image's survivor in 37 of 64 groups (38 of 77 wanted survivors).
+
+- Model: icfsim on our link (tl_link.py) agrees with link.log in all 64 groups: its survivor is LINK's "Selected
+  symbol" in each (two groups only differ in member naming: static `.text` of jquant/cd3dximage, trnsctrl's
+  `_CallMemberFunction*`; ??_E vs ??_G normalised).
+- Fit: round 28's functions removed, `tlfit.py dump` on the clean array (7253 COMDATs, NGAME 4730): base 32 / 64.
+  tlfit sa (k 10..14, 3-4M iterations, several seeds, mid and unit-end places), then cd / ils from the best:
+  best at unit ends 60 / 64 (seed 21, k 14), applied. Wrong (tlfit group numbers): g8, g9, g23, g32: the `return 0` group,
+  cd3dxcodec's destructors and deleting destructors, the same deep groups as round 28. Every one of the 14 is
+  needed: dropping any one leaves 29..38. tlfit.py keys now measures bodies up to 100 stores, so keys up to 384 bytes
+  with few relocations are available (72 were missing before).
+- The 14 functions (state tools/icf/tl_fit_state.txt, `pi a r`): path (80,10), d3_sky (16,1), tex_alias (192,27),
+  gzio (256,1), infcodes (336,29), infutil (64,3), d2 (112,1), amt_ai (144,7), io_text (256,24) and (32,1), he_c
+  (384,16), he_recipe (128,13), lcmap (352,5), menu (256,20). Names, bodies and places are ours (minimal: stores
+  through a parameter and into f3gm's gm_GoodBld); nothing references them, /OPT:REF removes them, no addrs line.
+- Real link after the build: icfsim predicted 64 = link.log 64, survivors wanted 60 / 77; tl_image: library groups
+  57, differing 3; the walk ends at 0x006141e9 in both. Raw image: 1814764 -> 683873 bytes differ (.text 683213,
+  .rdata 144, .data 515, .data1 0, .rsrc 0, headers 1).
+- Why not 64: in the clean tree a single fitting insert is never neutral (root, node 15 and node 1254 pivots
+  conflict); an insert that does not move changes the sort only through the parity of inserts before / after each
+  node's mid. Balanced pairs gain without loss only from the clean state ((16,x) at ~494..573 with (144,x) at
+  3627..3688 gain groups 24..27, 51, 54); after one such pair none is left, and from the 59..60 states every pair
+  loses 16 or more groups. Groups whose keys lie between insertable sizes (19..29 bytes, below 16) or g64 (704,0)
+  are decided only at the root / node 15 pivots, so fixing them scrambles many others (the geometry lock: when the
+  child holding the game's places ends before an ancestor's mid, no balanced package exists). A top-down
+  lexicographic search (fix the highest wrong node first, balance below) fixed g64 via node 15 and then stuck;
+  a run that weights the 7 game groups x20 found no state with all of them right above 58 total.
+- Surf: the surf link is the surf-less one plus 12 fixed removed COMDATs at surf's place (after d8_vesa), so it
+  blocks nothing in principle. Same search on both arrays: without surf best 60 (ends) / 58 (mid); with surf 58
+  (ends) / 61 (mid, g21, g22, g39 wrong). No difference beyond search noise: the fit does not argue for or against
+  round 34's shp split / surf removal.
+
 ## Round 35 (2026-12-14): every TL draft at its room
 
 The user's order: sizes first (bytes inside a draft may stay different). The 7 off-size drafts are at their room,
