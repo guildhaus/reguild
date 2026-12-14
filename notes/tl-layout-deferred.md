@@ -6,6 +6,31 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 35 (2026-12-14): every TL draft at its room
+
+The user's order: sizes first (bytes inside a draft may stay different). The 7 off-size drafts are at their room,
+each with a single-function form tagged OURS-SIZE in its source (what it is and why; notes/tl-draft-causes.md,
+round 35). Raw size = the COMDAT up to its 0x90 padding; relocations = the COMDAT's own relocation records (the
+object's count, a constant offset from round 29's image count, unchanged unless said).
+
+| draft | ours / room before | ours / room now | raw ours before -> now (image) | relocations | differing | form |
+|---|---|---|---|---|---|---|
+| d3fl_PrepareWater | 4560 / 4544 | 4544 / 4544 | 4550 -> 4530 (4535) | = | 3328 -> 2845 | mn = map->n for the strip loop's first uses |
+| d2_DrawSlider | 4688 / 4704 | 4704 / 4704 | 4686 -> 4690 (4699) | = | 2259 -> 2275 | `w = w;` behind the horizontal track's clip |
+| d2_DrawTextLine | 1536 / 1488 | 1488 / 1488 | 1522 -> 1486 (1483) | -1 | 1109 -> 1326 | s = the text, sw = strlen(s) once before the hl test |
+| d2_CreateWindow | 944 / 960 | 960 / 960 | 937 -> 947 (950) | = | 842 -> 850 | `if (0)` block taking &j (the index in a slot, frame 0x60) |
+| d2_RedrawView | 1408 / 1440 | 1440 / 1440 | 1401 -> 1433 (1433) | = | 687 -> 500 | the caption's own cmode, `if (0)` block taking &cmode |
+| sv_TabButtonRow | 336 / 320 | 320 / 320 | 323 -> 317 (319) | = | 300 -> 244 | TL-only centring through one difference |
+| ai_ShowBldCarts | 656 / 640 | 640 / 640 | 644 -> 640 (640) | = | 616 -> 21 | TL-only `i = i;` behind the button store |
+
+d2_LoadBank (round 34) stays at its room (2272). `dcp list tl --state draft` shows no `grow` any more. Game .text
+at the game's end: net +32 -> 0 (ours - image is 0 from d2_SetMode5Colour on, apart from the /OPT:ICF survivors:
+-16 / -32 between ch_CreateMesh and d3fl_FreeTiles, +16 from ai_PickRandomBuildingChar to ai_UseGoodNoEffect, then 0
+to the game's end). Raw image 1864896 -> 1814764 bytes differ (.text 1813483, .rdata 439, .data 840, .data1 / .rsrc
+0): what is left is /OPT:ICF layout (the survivors, the library groups behind them) and the drafts' bytes. The ICF
+fit is not redone this round (the array changed again: d2_DrawSlider / d2_RedrawView / d2_CreateWindow /
+d2_DrawTextLine / d3fl_PrepareWater / sv_TabButtonRow / ai_ShowBldCarts keys, the `if (0)` blocks' labels).
+
 ## Round 34 (2026-12-14): shp is two objects, surf out; the ICF fit falls to 37 / 77
 
 The TL's shapes are two objects (src/tl/shp.c, src/tl/shp_d3d.c in shp_asm's place; 74be6873; evidence in

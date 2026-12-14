@@ -567,32 +567,73 @@ server image=equal). Raw image 1458249 -> 1864896 bytes differ: all of it /OPT:I
 the array round 28 fitted; with surf kept the split alone gives 1458253 and ICF 60 / 77). /OPT:ICF: icfsim
 survivors_wanted 60 / 77 -> 37 / 77 (predicted 64 = link.log 64), not refitted (notes/tl-layout-deferred.md, round 34).
 
+Round 35 (2026-12-14, sizes first: the user's order is every TL function at its room, bytes inside a draft may stay
+different; `if (0)` blocks and other single-function forms are allowed, tagged OURS-SIZE). All 7 off-size drafts are
+at their room; the forms (each commented in its source with the evidence) and what was learnt:
+
+- Probes, cheap and decisive: a sweep that inserts `if (0) { v = v; }` for every local / parameter v before every
+  statement (one `dcp try` of 300..3300 variants, 1..4 minutes) and the same with an `if (0)` call taking &v. Round
+  30's "dead code moves nothing" holds for most functions (sv_TabButtonRow, d2_DrawTextLine, d3fl_PrepareWater,
+  d2_CreateWindow: no size change at any place), but not for all: a self assignment is a definition C2 still sees
+  when it forwards values and builds webs (it leaves no code), and an address taken in a dead block still puts the
+  variable in memory. A plain `v = v;` and `if (0) v = ..;` behaved alike wherever both were tried.
+- ai_ShowBldCarts (656 -> 640, raw 640 = the image's, differing 616 -> 21): TL-only `i = i;` behind the button's
+  store (src/lcdom.c, #ifdef DCP_TARGET_tl: an `if (0)` there shifted the unit's later ids and broke ai_TransportWindow
+  in both targets; the self assignment does not). The forwarded button id was round 31 / 33's ORDER problem: with
+  i redefined there the uses reload the array and i gets ebx with the count's 0 as in the image. Left: the button
+  store after `mov ecx, eax` (tl:0x59888f). `(void)i`, dead stores of dest / bld / the array: nothing.
+- d2_RedrawView (1408 -> 1440, raw 1433 = the image's, differing 687 -> 500): the caption's mode as its own variable
+  cmode (case 5) whose address a dead block takes: the mode in a frame slot (tl:0x464c4b) and v in a register, as
+  round 7 / 32 diagnosed. One shared mode in memory: 1456. Left: the frame 4 bytes larger (every slot 4 off).
+- d2_CreateWindow (944 -> 960, raw 947, image 950, differing 842 -> 850): a dead block taking &j: the index in a
+  frame slot ([esp + 0x10] as the image's) and the image's frame 0x60; &i (raw 954) and &flags (946) reach the room
+  too, with the frame or the scan further off. Measured on an ANSI definition (dcp try cannot read K&R; the ANSI
+  form compiles the same, round 5); the source stays K&R.
+- d2_DrawSlider (4688 -> 4704, raw 4690, image 4699): `w = w;` behind the horizontal track's clip; it changes only
+  the vertical slider's tail (+0x1147..). 18 places of `w = w` give the room, none a raw of 4699.
+- d3fl_PrepareWater (4560 -> 4544, raw 4530, image 4535, differing 3328 -> 2845, first +0xb5 -> +0xe2): mn = map->n
+  at the tile's head, read by the strips' allocation and the strip loop's tests up to the instrip start (a range
+  sweep of the copy over the tile part: mn throughout or from y1 on gives 4528, the frame changes when it starts
+  above the j / i loops). Round 32's two slots of the map->n CSE (tl:0x43718b) become one.
+- d2_DrawTextLine (1536 -> 1488, raw 1486, image 1483, relocations -1): s = the segment's text and sw = strlen(s)
+  before the hl test, the hl loop `i < sw`, the plain loop `for (i = 0, sw = strlen(s); ..)`. s alone (all four uses)
+  gives 1504 and makes the hl loop the image's (a partial s is forward-substituted back: 15 of 16 mixes = control);
+  the 16 strlen placements per loop give 1456 / 1488 / 1504 / 1520 / 1536, the 1488 ones all one or two relocations
+  short (the image reads the text indexed at every use). No form at the room keeps the image's count.
+- sv_TabButtonRow (336 -> 320, raw 317, image 319): TL-only centring through one difference (`x = row - w; if (x <
+  0) x = -x;`); the image has the two arms with wmax in ecx, which nothing reaches (sweeps above: no change at all).
+  abs() 316, the arms with a shared tail 323.
+
+dcp status tl 8452 / 41 (exe, server image=equal); no `grow` left in `dcp list tl --state draft`. Game .text net at
+the game's end +32 -> 0. Raw image 1864896 -> 1814764 bytes differ (.text 1813483, .rdata 439, .data 840): the
+/OPT:ICF survivors' shifts and the drafts' bytes. /OPT:ICF not refitted (notes/tl-layout-deferred.md, round 35).
+
 | function | unit | exe vs TL original | exe | TL | ours | ours - room | differing | exe vs TL (alloc masked) | ours vs TL | ours vs TL (alloc masked) | drift / port / reg-only hunks |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | cm_RunCouncilSession | cmscene | b 141 | 7089 | 7057 | 7056 | -16 | 5597 | 67 | 4 | 2 | 3 / 0 / 0 |
 | d3fl_BuildLayers | d3_fl | TL-only | | 5419 | 5424 | +0 | 4667 (round 22: non-jump lines 1015 -> 160, a 2-byte shift) | | | 243 |
 | d3anim_WriteVerts | d3_anim | TL-only | | 4127 | 4128 | +0 | 3818 | | | 72 |
-| d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4560 | +16 | 3328 | 178 | 173 | 43 | 24 / 0 / 132 |
+| d3fl_PrepareWater | d3_fl | b 212 | 3853 | 4535 | 4530 | +0 | 2845 (round 35: at its room, OURS-SIZE) | 178 | 173 | 43 | 24 / 0 / 132 |
 | d3iot_LoadBGF | d3_io_t | b 97 | 3054 | 3131 | 3136 | +0 | 1 | 27 | 20 | 7 | 7 / 3 / 10 |
-| d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4688 | -16 | 2259 | 223 | 59 | 42 | 9 / 1 / 3 |
+| d2_DrawSlider | d2 | b 169 | 4716 | 4699 | 4690 | +0 | 2275 (round 35: at its room, OURS-SIZE) | 223 | 59 | 42 | 9 / 1 / 3 |
 | d3s_Project | d3s | b 103 | 2059 | 2324 | 2304 | -32 | 0 (byte, round 20) | 95 | 127 | 48 | 1 / 7 / 64 |
 | d2_LoadBank | shp_d3d | TL-only | | 2268 | 2272 | +0 | 88 (round 34: d2_GetFileShape in another object, 2042 -> 174 -> 88) | | | 60 |
 | d3fl_MakeLight | d3_fl | b 41 | 1008 | 1814 | 1824 | +0 | 0 (byte, round 18) | 49 | 122 | 74 | 3 / 1 / 55 |
 | ai_AlchemistResearchWindow | alchwin | b 109 | 1871 | 1839 | 1856 | +16 | 1769 | 42 | 68 | 3 | 51 / 0 / 65 |
 | d3sm_ShadowCB | d3_sm | b 40 | 844 | 2040 | 2048 | +0 | 1704 (round 32: at its room) | 39 | 118 | 84 | 11 / 2 / 40 |
 | d2_OpenForm | d2 | b 90 | 2358 | 2307 | 2320 | +0 | 1648 | 84 | 50 | 21 | 3 / 10 / 23 |
-| d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1520 | +32 | 1444 | 89 | 44 | 40 | 3 / 0 / 13 |
+| d2_DrawTextLine | d2 | b 97 | 1319 | 1483 | 1486 | +0 | 1326 (round 35: at its room, OURS-SIZE) | 89 | 44 | 40 | 3 / 0 / 13 |
 | d3fl_DrawWater | d3_fl | b 60 | 1825 | 1789 | 1792 | +0 | 0 (byte, round 18) | 63 | 46 | 38 | 5 / 0 / 10 |
 | ai_AlchemistCandidates | alchwin | b 89 | 1629 | 1601 | 1616 | +0 | 1194 (round 20) | 63 | 49 | 31 | 31 / 2 / 23 |
 | d3iot_ExpandVerts | d3_io_t | TL-only | | 1227 | 1232 | +0 | 12 | | | 28 |
 | ai_UpdateProdColumns | lc | b 129 | 2827 | 2795 | 2800 | +0 | 0 (byte, round 20) | 79 | 9 | 9 | 1 / 2 / 1 |
-| d2_CreateWindow | d2 | b 51 | 967 | 950 | 944 | -16 | 842 | 64 | 40 | 20 | 4 / 5 / 20 |
+| d2_CreateWindow | d2 | b 51 | 967 | 950 | 947 | +0 | 850 (round 35: at its room, OURS-SIZE) | 64 | 40 | 20 | 4 / 5 / 20 |
 | d3s_ShadowTriangle | d3s | b 28 | 905 | 889 | 896 | +0 | 126 | 14 | 46 | 37 | 20 / 1 / 13 |
 | d3iot_CalcBounds | d3_io_t | b 40 | 882 | 985 | 992 | +0 | 0 (byte, round 18) | 13 | 57 | 16 | 38 / 0 / 34 |
 | d2_QueueShape | shp | TL-only | | 944 | 944 | +0 | 723 | | | 14 |
-| d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1408 | -32 | 687 | 84 | 40 | 20 | 0 / 1 / 18 |
+| d2_RedrawView | d2 | b 81 | 1607 | 1433 | 1433 | +0 | 500 (round 35: at its room, OURS-SIZE) | 84 | 40 | 20 | 0 / 1 / 18 |
 | sv_OpenBook | sv | b 29 | 452 | 741 | 752 | +0 | 681 | 18 | 43 | 26 | 12 / 8 / 14 |
-| ai_ShowBldCarts | lcdom | b 41 | 657 | 640 | 656 | +16 | 616 | 26 | 30 | 3 | 3 / 11 / 23 |
+| ai_ShowBldCarts | lcdom | b 41 | 657 | 640 | 640 | +0 | 21 (round 35: at its room, OURS-SIZE) | 26 | 30 | 3 | 3 / 11 / 23 |
 | d8_CreateDevice | d8_vesa | TL-only | | 1031 | 1040 | +0 | 517 | | | 30 |
 | d3s_TerrainShadowMesh | d3s | b 11 | 1470 | 809 | 816 | +0 | 53 | 22 | 52 | 37 | 1 / 2 / 24 |
 | d3_MirDrawObject | d3_mir | b 9 | 974 | 760 | 768 | +0 | 0 (byte, round 20) | 21 | 4 | 3 | 0 / 0 / 2 |
@@ -604,7 +645,7 @@ survivors_wanted 60 / 77 -> 37 / 77 (predicted 64 = link.log 64), not refitted (
 | d3_CornerCB | d3_interface | b 11 | 573 | 1379 | 1392 | +0 | 56 (round 29) | 45 | 28 | 15 | 0 / 0 / 16 |
 | ai_EspionageAmountCB | lcdom | b 7 | 1117 | 1110 | 1120 | +0 | 0 (byte, round 17) | 5 | 18 | 3 | 15 / 0 / 11 |
 | d3sky_Build | d3_sky | b 47 | 1217 | 1246 | 1248 | +0 | 0 (byte, round 21) | 32 | 57 | 14 | 15 / 11 / 30 |
-| sv_TabButtonRow | sv | b 15 | 333 | 319 | 336 | +16 | 300 | 12 | 15 | 10 | 6 / 3 / 6 |
+| sv_TabButtonRow | sv | b 15 | 333 | 319 | 317 | +0 | 244 (round 35: at its room, OURS-SIZE) | 12 | 15 | 10 | 6 / 3 / 6 |
 | sv_ButtonRow | sv | b 27 | 352 | 328 | 336 | +0 | 296 | 17 | 14 | 10 | 0 / 4 / 6 |
 | d2_DrawShp | shp | TL-only | | 423 | 432 | +0 | 0 (byte, round 22) | | | 2 |
 | d3sky_DrawLayer | d3_sky | b 30 | 457 | 580 | 592 | +0 | 10 (round 21) | 37 | 33 | 9 | 3 / 0 / 21 |
