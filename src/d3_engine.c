@@ -2490,7 +2490,7 @@ void d3_Render(unsigned int mask, char flag) {
       }
       d3fl_Draw(d3_Terrain, flag);
     }
-    d3_MirrorObject = 0;
+    d3e_MirObject = 0;
     d3s_CollectLights();
     d3_ObjectsDrawn = 0;
     d3_ObjectsTested = 0;
@@ -2505,7 +2505,7 @@ void d3_Render(unsigned int mask, char flag) {
       d3sky_Draw(d3_Sky);
     if (flag)
       d3_LightUpdate();
-    if (d3d_Cfg.mirrors == 1 && d3_MirrorObject && d3_Mirror.info &&
+    if (d3d_Cfg.mirrors == 1 && d3e_MirObject && d3_Mirror.info &&
         d3_Mirror.planes && d3_Mirror.flags.visible)
       d3_ForEachObject(d3_DefaultScene, 0, mask, (D3OBJECTCB)d3_MirDrawObject,
                        &d3_Mirror.obj);
@@ -2600,7 +2600,7 @@ int d3_UnreadBss1 =
     0; /* 0x633440, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
 int d3_CurrentScene = 0;  /* 0x633444 */
 D3OBJECT *d3s_Object = 0; /* 0x633448, object the shadow polygons go to */
-int d3_MirrorObject =
+int d3e_MirObject =
     0; /* 0x63344c, the object the frame's mirror was built for (0 none) */
 unsigned char d3_Hardware = 0; /* 0x633450 */
 unsigned char d3_EngineReady =

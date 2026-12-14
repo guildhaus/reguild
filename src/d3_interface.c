@@ -1767,12 +1767,16 @@ unsigned int d3if_SceneSwitches =
     0; /* 0x6339dc, counts the scene switches (an object of its own: 4-aligned after the byte d3if_TexturesEvicted) */
 int d3if_UnreadTail =
     0; /* 0x6339e0, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+#ifndef DCP_TARGET_tl /* the TL's is d3_mir's common (src/tl/d3_mir.c, round 38) */
 D3PARTSYS
 d3if_ParLst; /* 0xfb95e0, the default scene's particle list head node (d3_ParHead is its next field) */
+#endif
 D3OBJECT *
     d3if_LastMegaCamPtr; /* 0xfba944 (own object: d3io_StockDirectory is a 4-byte pointer) */
 D3FOGSET d3if_Fog[6];         /* 0xfba960 */
 D3LIGHTSET d3i_Levels_arr[7];    /* 0xfba9c0 */
 D3MIRROR d3_Mirror;           /* 0xfb9900 (d3_Unkfb9900.. in d3_engine.h) */
+#ifndef DCP_TARGET_tl /* the TL's is d3_light's common (src/tl/d3_light.c, round 38) */
 float d3fl_Shade[1024];       /* 0xfb9940, sun shade by -cos(angle) * 1023 */
+#endif
 struct VFSDIR *d3io_StockDirectory; /* 0xfba940, the stock object directory */

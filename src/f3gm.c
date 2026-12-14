@@ -109,9 +109,9 @@ int gm_IsUnderAge(unsigned short id); /* 0x4fd7e0 */
 #include "f3gm.h"
 void *ai_ProdSetting(AIBLD *bld); /* 0x5a8560 */
 extern struct D2COLKEY
-    d2_TransparentColour; /* 0x6f0454, shp.c (the type in shp.h) */
+    d2_TransparentCol; /* 0x6f0454, shp.c (the type in shp.h) */
 /* clang-format off */
-#define d2_TransparentBytes ((unsigned char *)&d2_TransparentColour)  /* 0x6f0454, the key's bytes r, g, b (shp.h's D2COLKEY .r / .g / .b; shp.h is not included here): unk_LoadIconNames stores them one by one */
+#define d2_TransparentBytes ((unsigned char *)&d2_TransparentCol)  /* 0x6f0454, the key's bytes r, g, b (shp.h's D2COLKEY .r / .g / .b; shp.h is not included here): unk_LoadIconNames stores them one by one */
 /* clang-format on */
 #include "cm.h"
 #include "d3_sm.h"

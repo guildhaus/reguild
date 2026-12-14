@@ -77,7 +77,10 @@ D3DDEVTYPE d8_DevType;
 HWND d8_DevWindow;
 D3DCAPS8 d8_D3DCaps;
 D3DPRESENT_PARAMETERS d8_PresParams;
-D3DDISPLAYMODE d8_DisplayMode;
+/* the image's d8_DisplayMode is followed by 16 bytes nothing in the image refers to (tl:0x1473770..0x147377f), and
+   d3_tools' first common (d3t_PlaceTarget, 12 bytes) lies at tl:0x1473780: the common is 17..32 bytes (aligned 32),
+   more than one D3DDISPLAYMODE. Only [0] is used; the array form is ours (round 38, notes/tl-layout-deferred.md) */
+D3DDISPLAYMODE d8_DisplayMode[2];
 
 /* tl:0x417fe0, frees every adapter (d8_EnumAdapters runs the same loop in its own code) */
 void d8_FreeAdapters(void) {
@@ -613,19 +616,19 @@ HRESULT d8_TestCooperativeLevel(void) {
 DWORD dd_RGB(unsigned char r, unsigned char g, unsigned char b) {
   DWORD c = 0xffffffff;
 
-  if (d8_DisplayMode.Format == D3DFMT_R5G6B5)
+  if (d8_DisplayMode[0].Format == D3DFMT_R5G6B5)
     c = (r >> 3 << 11) | (g >> 2 << 5) | (b >> 3);
-  else if (d8_DisplayMode.Format == D3DFMT_X1R5G5B5)
+  else if (d8_DisplayMode[0].Format == D3DFMT_X1R5G5B5)
     c = (r >> 3 << 10) | (g >> 3 << 5) | (b >> 3);
-  else if (d8_DisplayMode.Format == D3DFMT_A8R8G8B8)
+  else if (d8_DisplayMode[0].Format == D3DFMT_A8R8G8B8)
     c = (b << 24) | (g << 16) | (r << 8) | 0xff;
-  else if (d8_DisplayMode.Format == D3DFMT_X8R8G8B8)
+  else if (d8_DisplayMode[0].Format == D3DFMT_X8R8G8B8)
     c = (b << 24) | (g << 16) | (r << 8);
   return c;
 }
 /* tl:0x419810, splits the packed color c of the display format into r / g / b */
 void dd_SplitRGB(DWORD c, unsigned char *r, unsigned char *g, unsigned char *b) {
-  if (d8_DisplayMode.Format == D3DFMT_R5G6B5) {
+  if (d8_DisplayMode[0].Format == D3DFMT_R5G6B5) {
     DWORD col = c;
     unsigned char rr = 0, gg = 0, bb = 0;
     /* clang-format off */
@@ -651,7 +654,7 @@ void dd_SplitRGB(DWORD c, unsigned char *r, unsigned char *g, unsigned char *b) 
     *r = rr << 3;
     *g = gg << 2;
     *b = bb << 3;
-  } else if (d8_DisplayMode.Format == D3DFMT_X1R5G5B5) {
+  } else if (d8_DisplayMode[0].Format == D3DFMT_X1R5G5B5) {
     DWORD col = c;
     unsigned char rr = 0, gg = 0, bb = 0;
     /* clang-format off */
@@ -677,7 +680,7 @@ void dd_SplitRGB(DWORD c, unsigned char *r, unsigned char *g, unsigned char *b) 
     *r = rr << 3;
     *g = gg << 3;
     *b = bb << 3;
-  } else if (d8_DisplayMode.Format == D3DFMT_A8R8G8B8 || d8_DisplayMode.Format == D3DFMT_X8R8G8B8) {
+  } else if (d8_DisplayMode[0].Format == D3DFMT_A8R8G8B8 || d8_DisplayMode[0].Format == D3DFMT_X8R8G8B8) {
     *b = (unsigned char)(c >> 24);
     *g = (unsigned char)(c >> 16);
     *r = (unsigned char)(c >> 8);

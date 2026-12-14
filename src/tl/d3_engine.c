@@ -530,7 +530,7 @@ char d3_DrawObject(D3OBJECT *obj, void *unused) {
     prev = 0;
     lit = 0;
     if (s->mesh->tlflags & 4)
-      d3_MirrorObject = (int)obj;
+      d3e_MirObject = (int)obj;
     r += s->mesh->radiusAdd;
     scale = obj->material->lightScale;
     if (obj->kind == 1)
@@ -719,7 +719,7 @@ void d3_SetObjectRotXYZ(D3OBJECT *obj, float x, float y, float z) {
    d3_SetFogRange / d3_SetFog pass them back unchanged. d3_ViewBottomEffect_val is the bottom edge as 16.16 fixed, d3_flViewZScale a scale
    set to 1 (a reasoned guess: neither has a reader). */
 
-extern float d3e_Aspect; /* tl:0xfe7918, below */
+extern float d3e_AspectF; /* tl:0xfe7918, below */
 
 void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
                     float scale, int a, int b) { /* tl:0x431ee0, no d3_ViewBottomEffect_val / d3_flViewZScale / cleared flags; the
@@ -744,9 +744,9 @@ void d3_SetViewport(float w, float h, float x, float y, float zn, float zf,
     d3_ViewY_fz7 = y;
     d3_flCentreY = hh + y;
     d3_flInvFarZ = 1.0f / zf;
-    d3e_Aspect = b * 4.0f / (a * 3.0f);
+    d3e_AspectF = b * 4.0f / (a * 3.0f);
     d3_ScaleXVal = scale;
-    d3e_ScaleY = d3e_Aspect * scale * -1.0f;
+    d3e_ScaleY = d3e_AspectF * scale * -1.0f;
     left = (int)(x + 0.5f);
     top = (int)(y + 0.5f);
     right = (int)(w + x);
@@ -1720,7 +1720,7 @@ void d3_Render(unsigned int mask, char flag) {
     d3_MinZ_val = 1e10f;
     if (d3_Terrain)
       d3fl_Prepare(d3_Terrain);
-    d3_MirrorObject = 0;
+    d3e_MirObject = 0;
     d3_LightCollect(d3_pCamera, d3d_Cfg.shadows != 0);
     if (flag)
       d3_LightUpdate();
@@ -1748,8 +1748,8 @@ void d3_Render(unsigned int mask, char flag) {
     d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_LIGHTING, TRUE);
     for (o = d3l_Visible; o; o = o->nextLight)
       d3_DrawObject(o, 0);
-    if (d3_MirrorObject)
-      d3_MirRender((D3OBJECT *)d3_MirrorObject);
+    if (d3e_MirObject)
+      d3_MirRender((D3OBJECT *)d3e_MirObject);
     for (g = d3_RenderList; g; g = g->nextGroup) {
       d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, (D3DMATRIX *)g->matrix);
       if (g->subset & 0x80000000)
@@ -1963,8 +1963,8 @@ int d3_UnreadBss2[3] = {
 int d3_ClipExtraTris = 0;       /* tl:0x661348, unread in the TL (the software clipper is the exe's) */
 /* the exe's d3s_Object, d3_Hardware, d3_ClipOut / d3_ClipIn and d3_D3DActive (0x633448 .. 0x63345c) are not in the
    TL's block (d3_pCamera, d3_EngineReady, d3_NoTextures follow d3_CurrentScene): only this file's unlinked software
-   paths name the four, tentative here, so /OPT:REF drops them; d3_MirrorObject is a common in the TL (tl:0xfe7f28) */
-int d3_MirrorObject;
+   paths name the four, tentative here, so /OPT:REF drops them; d3e_MirObject is a common in the TL (tl:0xfe7f28) */
+int d3e_MirObject;
 unsigned char d3_Hardware;
 unsigned int d3_ClipOut;
 unsigned int d3_ClipIn;
@@ -2003,7 +2003,7 @@ float d3engine_VOfsVar;      /* 0xfc26ec */
 D3OBJECT d3engine_ObjEnd; /* 0xfc2700, list end marker */
 /* d3_TopLast is d3engine_ObjEnd.prev (0xfc28f4 = 0xfc2700 + 0x1f4): a macro in d3_engine.h */
 float d3e_ScaleY;   /* 0xfc2944 */
-float d3e_Aspect;   /* tl:0xfe7918, the screen's height / width against 3 / 4 (d3_SetViewport; ours) */
+float d3e_AspectF;   /* tl:0xfe7918, the screen's height / width against 3 / 4 (d3_SetViewport; ours) */
 float d3_FogFactor; /* 0xfc2948 */
 float d3_Dist2;    /* 0xfc294c */
 D3VECTOR4

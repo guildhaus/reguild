@@ -739,9 +739,9 @@ void sv_BuildScreenLayout(int s) {
   if (d2_LockSurface(d2_BackSurf) != 0) {
     d2_ClearSurface(d2_BackSurf);
     d2_DrawShape(0, 0, d2_BackSurf, t, 0);
-    d2_TransparentColour.r = 0;
-    d2_TransparentColour.g = 0;
-    d2_TransparentColour.b = 0;
+    d2_TransparentCol.r = 0;
+    d2_TransparentCol.g = 0;
+    d2_TransparentCol.b = 0;
     sv_ViewShape =
         d2_GrabShape(sv_ViewRectLeft, sv_ViewRectTop,
                      (sv_ViewRectRight - sv_ViewRectLeft) + 1,

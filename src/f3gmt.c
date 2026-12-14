@@ -101,7 +101,7 @@ int gm_IsUnderAge(unsigned short id); /* 0x4fd7e0 */
 #include "f3gmt.h"
 void *ai_ProdSetting(AIBLD *bld); /* 0x5a8560 */
 extern struct D2COLKEY
-    d2_TransparentColour; /* 0x6f0454, shp.c (the type in shp.h) */
+    d2_TransparentCol; /* 0x6f0454, shp.c (the type in shp.h) */
 
 /* dcp unit split: the declarations of f3gm before the moved functions */
 struct AMTKIND;

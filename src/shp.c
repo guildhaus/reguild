@@ -34,7 +34,7 @@
 short d2_ShpW = 0;          /* 0x6f044c */
 short d2_ShpH = 0;          /* 0x6f044e */
 int d2_ColourFormatSet = 0; /* 0x6f0450 */
-D2COLKEY d2_TransparentColour = {
+D2COLKEY d2_TransparentCol = {
     0};              /* 0x6f0454, the colour key of the transparent pixels */
 int d2_ClipLeft = 0; /* 0x6f0458, clip left */
 int d2_ClipTop = 0;  /* 0x6f045c, clip top */
@@ -133,16 +133,16 @@ D2SHP *d2_GrabShape24Runs(int x, int y, int w, int h, unsigned char *pix,
   for (i = 0; i < h; i++) {
     for (j = 0; j < w; j++) {
       p = pix + ((i + y) * (pitch & 0xffff) + x + j) * 3;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           j > (int)(maxx & 0xffff))
         maxx = j;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           j < (int)(minx & 0xffff))
         minx = j;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           i > (int)(maxy & 0xffff))
         maxy = i;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           i < (int)(miny & 0xffff))
         miny = i;
     }
@@ -171,16 +171,16 @@ D2SHP *d2_GrabShape24Runs(int x, int y, int w, int h, unsigned char *pix,
             d2_CompareColour(p, (unsigned char *)&d2_StartMarkerColour) == 0) {
           minx = j;
           miny = i;
-          d2_SetColour(p, d2_TransparentColour.r,
-                       (unsigned char)d2_TransparentColour.gb,
-                       (unsigned char)(d2_TransparentColour.gb >> 8));
+          d2_SetColour(p, d2_TransparentCol.r,
+                       (unsigned char)d2_TransparentCol.gb,
+                       (unsigned char)(d2_TransparentCol.gb >> 8));
         }
         if (d2_CompareColour(p, (unsigned char *)&d2_EndMarkerColour) == 0) {
           maxx = j;
           maxy = i;
-          d2_SetColour(p, d2_TransparentColour.r,
-                       (unsigned char)d2_TransparentColour.gb,
-                       (unsigned char)(d2_TransparentColour.gb >> 8));
+          d2_SetColour(p, d2_TransparentCol.r,
+                       (unsigned char)d2_TransparentCol.gb,
+                       (unsigned char)(d2_TransparentCol.gb >> 8));
         }
       }
     }
@@ -206,7 +206,7 @@ D2SHP *d2_GrabShape24Runs(int x, int y, int w, int h, unsigned char *pix,
           run[1] = 0;
           while (col < s->w &&
                  d2_CompareColour(pix + (col + t + x) * 3,
-                                  (unsigned char *)&d2_TransparentColour) ==
+                                  (unsigned char *)&d2_TransparentCol) ==
                      0) {
             col++;
             run[0]++;
@@ -214,7 +214,7 @@ D2SHP *d2_GrabShape24Runs(int x, int y, int w, int h, unsigned char *pix,
           run[0] *= 3;
           while (run[1] + col < s->w &&
                  d2_CompareColour(pix + (col + t + x + run[1]) * 3,
-                                  (unsigned char *)&d2_TransparentColour) != 0)
+                                  (unsigned char *)&d2_TransparentCol) != 0)
             run[1]++;
           memcpy(run + 2, pix + (x + t + col) * 3, run[1] * 3);
           col += run[1] - 1;
@@ -266,16 +266,16 @@ D2SHP *d2_GrabShape24NoRuns(int x, int y, int w, int h, unsigned char *pix,
   for (r = 0; r < h; r++) {
     for (c = 0; c < w; c++) {
       p = pix + ((r + y) * (pitch & 0xffff) + x + c) * 3;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           c > (int)(maxx & 0xffff))
         maxx = c;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           c < (int)(minx & 0xffff))
         minx = c;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           r > (int)(maxy & 0xffff))
         maxy = r;
-      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentColour) != 0 &&
+      if (d2_CompareColour(p, (unsigned char *)&d2_TransparentCol) != 0 &&
           r < (int)(miny & 0xffff))
         miny = r;
     }
@@ -302,16 +302,16 @@ D2SHP *d2_GrabShape24NoRuns(int x, int y, int w, int h, unsigned char *pix,
         if (d2_CompareColour(p, (unsigned char *)&d2_StartMarkerColour) == 0) {
           minx = c;
           miny = r;
-          d2_SetColour(p, d2_TransparentColour.r,
-                       (unsigned char)d2_TransparentColour.gb,
-                       (unsigned char)(d2_TransparentColour.gb >> 8));
+          d2_SetColour(p, d2_TransparentCol.r,
+                       (unsigned char)d2_TransparentCol.gb,
+                       (unsigned char)(d2_TransparentCol.gb >> 8));
         }
         if (d2_CompareColour(p, (unsigned char *)&d2_EndMarkerColour) == 0) {
           maxx = c;
           maxy = r;
-          d2_SetColour(p, d2_TransparentColour.r,
-                       (unsigned char)d2_TransparentColour.gb,
-                       (unsigned char)(d2_TransparentColour.gb >> 8));
+          d2_SetColour(p, d2_TransparentCol.r,
+                       (unsigned char)d2_TransparentCol.gb,
+                       (unsigned char)(d2_TransparentCol.gb >> 8));
         }
       }
     }
@@ -393,9 +393,9 @@ D2SHP *d2_GrabShape16Runs(int x, int y, int w, int h, unsigned short *pix,
   s->bx1 = (unsigned short)maxx;
   s->by1 = (unsigned short)maxy;
   s->size = 0x32;
-  key = (unsigned short)dd_RGB(d2_TransparentColour.r,
-                               (unsigned char)d2_TransparentColour.gb,
-                               (unsigned char)(d2_TransparentColour.gb >> 8));
+  key = (unsigned short)dd_RGB(d2_TransparentCol.r,
+                               (unsigned char)d2_TransparentCol.gb,
+                               (unsigned char)(d2_TransparentCol.gb >> 8));
   i = 0;
   if (s->h > 0) {
     do {
@@ -499,8 +499,8 @@ D2SHP *d2_GrabShape16NoRuns(int x, int y, int w, int h, unsigned short *src,
   s->bx1 = (unsigned short)maxx;
   s->by1 = (unsigned short)maxy;
   s->size = 0x32;
-  dd_RGB(d2_TransparentColour.r, (unsigned char)d2_TransparentColour.gb,
-         (unsigned char)(d2_TransparentColour.gb >> 8));
+  dd_RGB(d2_TransparentCol.r, (unsigned char)d2_TransparentCol.gb,
+         (unsigned char)(d2_TransparentCol.gb >> 8));
   dst = (char *)s + s->size;
   for (i = 0; i < s->h; i++) {
     p = src + (y + i) * pitch + x;
@@ -570,9 +570,9 @@ D2SHP *d2_GrabShape8Runs(int x, int y, int w, int h, unsigned char *src,
   for (i = 0; i < h; i++) {
     for (j = w; j > 0; j--) {
       t = src[i] * 4;
-      if (d2_PaletteBuf[0][t] == d2_TransparentColour.r &&
-          d2_PaletteBuf[0][t + 1] == (unsigned char)d2_TransparentColour.gb &&
-          d2_PaletteBuf[0][t + 2] == (unsigned char)(d2_TransparentColour.gb >> 8))
+      if (d2_PaletteBuf[0][t] == d2_TransparentCol.r &&
+          d2_PaletteBuf[0][t + 1] == (unsigned char)d2_TransparentCol.gb &&
+          d2_PaletteBuf[0][t + 2] == (unsigned char)(d2_TransparentCol.gb >> 8))
         src[i] = 0;
     }
   }

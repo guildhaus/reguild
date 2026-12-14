@@ -8222,7 +8222,7 @@
 0x00fb62e0 d2_Anims
 0x00fb66a0 d2_wMaskBitHigh
 0x00fb66a4 d2_LightTableExt
-0x00fb66a8 d2_TransparentColour
+0x00fb66a8 d2_TransparentCol
 0x00fb66ac d2_Mode5Color
 0x00fb66b0 d2_Mode5Colour
 0x00fb66b4 d2_PalDepth
@@ -8290,7 +8290,7 @@
 0x00fe5a3c d3s_MaxTextureSz
 0x00fe5a40 d3s_Enabled
 0x00fe5a41 d3s_ShadowMips
-0x00fe5a50 d3s_RenderSurf
+0x00fe5a50 d3s_ShadowSurf
 0x00fe5a5c d3s_TextureSizeVar
 0x00fe5a60 d3s_ShadowRadVar
 0x00fe5a64 d3s_SpanRow_asu2
@@ -8300,7 +8300,7 @@
 0x00fe60c0 d3_MirDirMatrix
 0x00fe6100 d3_MirPosMatrix
 0x00fe6140 d3fl_Shade
-0x00fe7140 d3l_Culled
+0x00fe7140 d3l_FirstCull
 0x00fe7144 d3l_Lights
 0x00fe7148 d3io_StockDirectory
 0x00fe714c d3if_LastMegaCamPtr
@@ -8326,7 +8326,7 @@
 0x00fe790c d3engine_SlopeC_val
 0x00fe7910 d3_flInvFarZ
 0x00fe7914 d3_flEndFog
-0x00fe7918 d3e_Aspect
+0x00fe7918 d3e_AspectF
 0x00fe791c d3e_SlopeL_val
 0x00fe7920 d3s_CL_ps7
 0x00fe7924 d3engine_ScreenH_val
@@ -8338,7 +8338,7 @@
 0x00fe7c00 d3_LstEndStock
 0x00fe7ea4 d3e_FovYVar
 0x00fe7ec0 d3_stStateClip
-0x00fe7f28 d3_MirrorObject
+0x00fe7f28 d3e_MirObject
 0x00fe7f30 d3e_EdgeXArray
 0x00fe7f40 d3s_EdgeYTbl
 0x00fe7f60 d3e_TopHead_rec
@@ -8370,11 +8370,11 @@
 0x00ff7ac4 d3engine_XAngleHalf
 0x00ff7ac8 d3_flCentreY
 0x00ff7ad0 d3d_Cfg
-0x00ff7ad8 d3d_MatAlpha
-0x00ff7adc d3d_MatColour
+0x00ff7ad8 d3d_MatAlphaVal
+0x00ff7adc d3d_MatColourVal
 0x00ff7ae0 d3d_Viewport
 0x00ff7b00 d3d_Projection
-0x00ff7b40 d3d_MatFlags
+0x00ff7b40 d3d_MaterialBits
 0x00ff7b48 tb_Caps
 0x00ff7b50 tb_Delay
 0x00ff7b60 tb_Functions

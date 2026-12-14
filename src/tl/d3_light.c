@@ -53,7 +53,10 @@ int d3l_NumActive = 0;                   /* tl:0x661a20 */
 int d3l_MaxLights = 0;                   /* tl:0x661a24, the lights d3_LightSetup ranks at most */
 int d3l_NumLights = 0;                   /* tl:0x661a28 */
 D3LSLOT *d3l_Active = 0;                 /* tl:0x661a2c, "d3l:ActiveLights" */
-D3OBJECT *d3l_Culled;                    /* tl:0xfe7140, the meshes d3_DrawObjectCB culled */
+/* common tl:0xfe6140: the exe's d3_interface defines it (0xfb9940); the TL image has it in front of this object's
+   two commons, after d3_mir's (d3_MirPosMatrix tl:0xfe6100), so in the TL it is this object's (round 38) */
+float d3fl_Shade[1024];
+D3OBJECT *d3l_FirstCull;                    /* tl:0xfe7140, the meshes d3_DrawObjectCB culled */
 D3LSLOT *d3l_Lights;                     /* tl:0xfe7144, "d3l:LightList" */
 
 /* tl:0x4464c0, steps the flicker of a flickering light: a new random target every interval ms, the current factor
@@ -168,7 +171,7 @@ void d3_LightCollect(D3OBJECT *camera, unsigned char types) {
   for (i = 0; i < d3l_MaxActive; i++)
     d3l_Active[i].obj = 0;
   d3l_NumActive = 0;
-  d3l_Culled = 0;
+  d3l_FirstCull = 0;
   d3l_Visible = 0;
   d3l_PointLights = 0;
   d3l_DirLights = 0;
@@ -190,8 +193,8 @@ char d3_LightCollectCB(D3OBJECT *obj, D3OBJECT *camera) {
       d3l_Visible = obj;
       return 1;
     }
-    obj->nextLight = d3l_Culled;
-    d3l_Culled = obj;
+    obj->nextLight = d3l_FirstCull;
+    d3l_FirstCull = obj;
     return 1;
   }
   if (obj->type == 8) {

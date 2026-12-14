@@ -58,11 +58,11 @@ unsigned char d3d_EnvMap = 0;   /* tl:0x66131f, the reflection texture coordinat
 unsigned char d3d_Mirrored = 0; /* tl:0x661320, the mirrored draw (d3_mir) culls the other way */
 unsigned char d3d_Filter = 0;   /* tl:0x661321, the filtering set last (d3d_SetConfig) */
 D3DCONFIG d3d_Cfg;           /* tl:0xff7ad0 */
-float d3d_MatAlpha;          /* tl:0xff7ad8, the material set last (d3_SetBlendState) */
-DWORD d3d_MatColour;         /* tl:0xff7adc */
+float d3d_MatAlphaVal;          /* tl:0xff7ad8, the material set last (d3_SetBlendState) */
+DWORD d3d_MatColourVal;         /* tl:0xff7adc */
 D3DVIEWPORT8 d3d_Viewport;   /* tl:0xff7ae0 */
 D3DXMATRIX d3d_Projection;   /* tl:0xff7b00 */
-unsigned char d3d_MatFlags;  /* tl:0xff7b40 */
+unsigned char d3d_MaterialBits;  /* tl:0xff7b40 */
 
 /* tl:0x42ffc0, sets the fixed render and texture-stage states, the filtering of c (or the one set before when c is
    0) and the texture transform that maps camera-space reflections into the texture; keeps c */

@@ -48,6 +48,11 @@ extern unsigned char d3d_Mirrored;    /* tl:0x661320, d3_d3d */
 extern int d3_DrawnVerts_ari3;        /* tl:0xff7aac, d3_engine */
 extern unsigned int d3_SortCount_cnt; /* tl:0xfe7908, d3_engine */
 
+/* common tl:0xfe5da0: the exe's d3_interface defines it (0xfb95e0). The TL image has it right after d3_par's group
+   (d3_ParVB tl:0xfe5d9c) and in front of this object's matrices, in C1's bucket order with them; d3_interface's
+   group starts only at d3io_StockDirectory (tl:0xfe7148). So the TL's first tentative definition lies in an object
+   after d3_interface and before d3_par in link order: this one, the only one there with commons (round 38) */
+D3PARTSYS d3if_ParLst;
 D3MATRIX d3_MirDirMatrix; /* tl:0xfe60c0, the reflection for directions: the inverse transpose of d3_MirPosMatrix */
 D3MATRIX d3_MirPosMatrix; /* tl:0xfe6100, the reflection at the mirror's plane in camera space: the mirror's lights
                              (d3_Render, d3_LightSetup) */

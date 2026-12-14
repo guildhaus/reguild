@@ -79,6 +79,11 @@ int d2_TexMem = 0;          /* tl:0x71b930, their memory (D2SURF.memSize) */
 LPDIRECT3DVERTEXBUFFER8 d2_ShapeVB = 0; /* tl:0x71b934 */
 int d2_ShapesBegun = 0;     /* tl:0x71b938, 1 while d2_ShapeVB is the stream source */
 
+/* common tl:0xfb62e0: the image has d2_Anims first in front of shp's commons (d2_wMaskBitHigh tl:0xfb66a0 ..), and
+   the exe's shp group orders the two the other way round (0xf8a11c / 0xf8a520): in the TL it is this object's
+   common (round 38, notes/tl-layout-deferred.md); d2_DrawAnim reads it */
+D2ANIM d2_Anims[0x30];
+
 /* shp's (src/tl/shp.c) */
 D2FILESHP *d2_GetFileShape(D2FILEBANK *bank, int i);
 extern D2QUAD d2_Quads[0x400];
@@ -533,7 +538,7 @@ D2SHP *d2_GetFrame(D2BANK *bank, int i) {
 }
 
 /* tl:0x46a630, grabs a rectangle of a surface into a shape: tiles of the smaller side (or tile; at most
-   d2_ShapeMaxTile), each a texture of its own; the pixels of d2_TransparentColour become transparent */
+   d2_ShapeMaxTile), each a texture of its own; the pixels of d2_TransparentCol become transparent */
 D2SHP *d2_GrabShape(int x, int y, int w, int h, D2SURF *surf, int tile) {
   D2SHP *s;
   D2SURF desc;
@@ -564,14 +569,14 @@ D2SHP *d2_GrabShape(int x, int y, int w, int h, D2SURF *surf, int tile) {
     tmp = d2_MakeSurface(&desc, 0);
     d2_NumSurfs++;
     d2_BlitPart(i % nx * k + x, i / nx * k + y, k, k, surf, 0, 0, tmp);
-    if (d2_TransparentColour.r != 0 || d2_TransparentColour.g != 0 || d2_TransparentColour.b != 0) {
+    if (d2_TransparentCol.r != 0 || d2_TransparentCol.g != 0 || d2_TransparentCol.b != 0) {
       D2COLKEY c;
 
       d2_LockSurface(tmp);
       for (j = 0; j < k; j++)
         for (m = 0; m < k; m++) {
           d2_GetPixelColour(m, j, tmp, &c.r);
-          if (c.r == d2_TransparentColour.r && c.g == d2_TransparentColour.g && c.b == d2_TransparentColour.b)
+          if (c.r == d2_TransparentCol.r && c.g == d2_TransparentCol.g && c.b == d2_TransparentCol.b)
             d2_PutPixelRGB(m, j, 0, 0, 0, tmp);
         }
       d2_UnlockSurface(tmp);

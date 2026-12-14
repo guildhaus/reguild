@@ -418,7 +418,7 @@ void d3_MirBeginFrame(D3OBJECT *obj, D3MIRROR *m) {
   int k, ntris;
 
   s = obj->info;
-  if (s && s->mesh && !d3_MirrorObject) {
+  if (s && s->mesh && !d3e_MirObject) {
     n = s->mesh->ntex;
     tp = s->texHandles;
     for (i = 0; i < n; i++) {
@@ -462,7 +462,7 @@ void d3_MirBeginFrame(D3OBJECT *obj, D3MIRROR *m) {
       }
     }
     if (m->planes)
-      d3_MirrorObject = (int)obj;
+      d3e_MirObject = (int)obj;
   }
 }
 

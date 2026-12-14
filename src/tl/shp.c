@@ -80,10 +80,10 @@ int d2_ClipTop = 0;         /* tl:0x71b91c, clip top */
 unsigned int d2_LastAnimTick = 0; /* tl:0x71b920, tick of the last animation step */
 
 /* .bss */
-D2ANIM d2_Anims[0x30];          /* tl:0xfb62e0 */
+extern D2ANIM d2_Anims[0x30];   /* tl:0xfb62e0, shp_d3d's common (src/tl/shp_d3d.c, round 38) */
 unsigned short d2_wMaskBitHigh; /* tl:0xfb66a0 */
 int d2_LightTableExt;           /* tl:0xfb66a4 */
-D2COLKEY d2_TransparentColour;  /* tl:0xfb66a8, the colour key of the transparent pixels */
+D2COLKEY d2_TransparentCol;  /* tl:0xfb66a8, the colour key of the transparent pixels */
 unsigned int d2_Mode5Color;     /* tl:0xfb66ac, colour twice, 16 bit */
 D2COLKEY d2_Mode5Colour;        /* tl:0xfb66b0, the colour of mode 5 shapes */
 int d2_PalDepth;                /* tl:0xfb66b4 */

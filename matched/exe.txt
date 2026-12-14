@@ -6221,7 +6221,7 @@
 0x00633440 d3_UnreadBss1
 0x00633444 d3_CurrentScene
 0x00633448 d3s_Object
-0x0063344c d3_MirrorObject
+0x0063344c d3e_MirObject
 0x00633450 d3_Hardware
 0x00633451 d3_EngineReady
 0x00633454 d3_ClipOut
@@ -6359,7 +6359,7 @@
 0x006f044c d2_ShpW
 0x006f044e d2_ShpH
 0x006f0450 d2_ColourFormatSet
-0x006f0454 d2_TransparentColour
+0x006f0454 d2_TransparentCol
 0x006f0458 d2_ClipLeft
 0x006f045c d2_ClipTop
 0x006f0460 d2_ShpLightTable

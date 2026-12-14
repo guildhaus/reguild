@@ -30,7 +30,7 @@ extern D3DDEVTYPE d8_DevType;                 /* tl:0x147362c */
 extern HWND d8_DevWindow;                     /* tl:0x1473630 */
 extern D3DCAPS8 d8_D3DCaps;                   /* tl:0x1473640, the device's (MaxActiveLights at least 8) */
 extern D3DPRESENT_PARAMETERS d8_PresParams;   /* tl:0x1473720 */
-extern D3DDISPLAYMODE d8_DisplayMode;         /* tl:0x1473760, the exe's dd_WVar / dd_HVal are its Width / Height */
+extern D3DDISPLAYMODE d8_DisplayMode[2];      /* tl:0x1473760, the exe's dd_WVar / dd_HVal are [0]'s Width / Height */
 
 void d8_FreeAdapters(void);                                           /* tl:0x417fe0 */
 void d8_RemoveAdapter(UINT i);                                        /* tl:0x418000 */

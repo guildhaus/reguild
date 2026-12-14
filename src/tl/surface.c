@@ -551,7 +551,7 @@ D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
     s->external = 1;
   fmt = s->format;
   if (flags & 1) {
-    fmt = d8_DisplayMode.Format;
+    fmt = d8_DisplayMode[0].Format;
     s->bpp = 0;
   } else if (s->bpp == 0x10) {
     fmt = D3DFMT_R5G6B5;
@@ -677,7 +677,7 @@ int d2_NextPow2(int v) {
 
 /* tl:0x469210, makes d2_RenderTarget (d2_Open) */
 int d2_InitRenderTarget(void) {
-  D3DXCreateRenderToSurface(d8_Device, 0x100, 0x100, d8_DisplayMode.Format, 0, D3DFMT_UNKNOWN,
+  D3DXCreateRenderToSurface(d8_Device, 0x100, 0x100, d8_DisplayMode[0].Format, 0, D3DFMT_UNKNOWN,
                             &d2_RenderTarget);
   return 1;
 }

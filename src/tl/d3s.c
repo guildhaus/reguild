@@ -3,7 +3,7 @@
    before this unit's start (tl:0x44b450..0x44bcf0, seven functions after d3_GetBoxVerts; d3s_ShadowTriangle's TL form
    tl:0x44b840 is called by d3sm_ShadowCB tl:0x44fa90; not written yet): the TL renders an
    object's D3DX mesh, flattened onto the ground plane by D3DXMatrixShadow, into a cached shadow texture through an
-   ID3DXRenderToSurface per texture size (d3s_RenderSurf), and each shadow slot (D3MESHSUB) keeps its own vertex and
+   ID3DXRenderToSurface per texture size (d3s_ShadowSurf), and each shadow slot (D3MESHSUB) keeps its own vertex and
    index buffer for the quad or terrain patch the texture lies on. The lights come from d3_light's shadow light
    list (d3l_ShadowLights), the objects from its visible and culled lists. The texture cache, the shadow slots'
    bookkeeping and the projection of the bounds are the exe's. Names are ours. */
@@ -31,7 +31,7 @@ HRESULT d3d_BuildMipmaps(LPDIRECT3DTEXTURE8 tex);          /* tl:0x4304d0, d3_d3
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius);       /* tl:0x42fe50, d3_anim */
 extern D3OBJECT *d3l_ShadowLights;                         /* tl:0x661a00, d3_light */
 extern D3OBJECT *d3l_Visible;                              /* tl:0x661a0c, d3_light */
-extern D3OBJECT *d3l_Culled;                               /* tl:0xfe7140, d3_light */
+extern D3OBJECT *d3l_FirstCull;                               /* tl:0xfe7140, d3_light */
 extern D3DMATRIX d3d_Projection;                           /* tl:0xff7b00, d3_d3d */
 extern int d3_DrawnVerts_ari3;                             /* tl:0xff7aac, d3_engine */
 extern char d3d_ZEnabled;                                  /* tl:0x661319, d3_d3d */
@@ -59,7 +59,7 @@ char d3s_LodTexSize;               /* tl:0xfe5a38, 1: the shadow texture size fo
 unsigned int d3s_MaxTextureSz;     /* tl:0xfe5a3c */
 char d3s_Enabled;                  /* tl:0xfe5a40 */
 unsigned char d3s_ShadowMips;      /* tl:0xfe5a41, mip flag of the cached shadow textures */
-ID3DXRenderToSurface *d3s_RenderSurf[3]; /* tl:0xfe5a50, one per texture size (d3s_TextureSizeVar times 1, 2, 4) */
+ID3DXRenderToSurface *d3s_ShadowSurf[3]; /* tl:0xfe5a50, one per texture size (d3s_TextureSizeVar times 1, 2, 4) */
 unsigned int d3s_TextureSizeVar;   /* tl:0xfe5a5c */
 int d3s_ShadowRadVar;               /* tl:0xfe5a60, the radius of the marked circle around each shadow pixel */
 D3SMENTRY *d3s_SpanRow_asu2;       /* tl:0xfe5a64, the span buffer (the whole map: the spans get the row) */
@@ -384,7 +384,7 @@ void d3s_CreateTargets(void);
 /* the first of the formats the adapter offers for a render target texture in the display's format */
 #define D3S_TRYFORMAT(fmt)                                                                                   \
   if (!d3s_Format && d8_D3D->lpVtbl->CheckDeviceFormat(d8_D3D, d8_D3DCaps.AdapterOrdinal, d8_DevType,      \
-                                                        d8_DisplayMode.Format, D3DUSAGE_RENDERTARGET,       \
+                                                        d8_DisplayMode[0].Format, D3DUSAGE_RENDERTARGET,       \
                                                         D3DRTYPE_TEXTURE, fmt) >= 0)                        \
     d3s_Format = fmt;
 
@@ -423,10 +423,10 @@ void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache, int age
     D3S_TRYFORMAT(D3DFMT_R8G8B8)
     D3S_TRYFORMAT(D3DFMT_X8R8G8B8)
     if (!d3s_Format)
-      d3s_Format = d8_DisplayMode.Format;
+      d3s_Format = d8_DisplayMode[0].Format;
   }
   d3s_RenderTarget = d8_D3D->lpVtbl->CheckDeviceFormat(d8_D3D, d8_D3DCaps.AdapterOrdinal, d8_DevType,
-                                                       d8_DisplayMode.Format, D3DUSAGE_RENDERTARGET,
+                                                       d8_DisplayMode[0].Format, D3DUSAGE_RENDERTARGET,
                                                        D3DRTYPE_TEXTURE, d3s_Format) >= 0;
   d3s_CreateTargets();
 }
@@ -482,9 +482,9 @@ void d3s_ReleaseTargets(void) {
   for (size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz; size *= 2, i++) {
     if (i > 2)
       return;
-    if (d3s_RenderSurf[i]) {
-      d8_RefCount = d3s_RenderSurf[i]->lpVtbl->Release(d3s_RenderSurf[i]);
-      d3s_RenderSurf[i] = 0;
+    if (d3s_ShadowSurf[i]) {
+      d8_RefCount = d3s_ShadowSurf[i]->lpVtbl->Release(d3s_ShadowSurf[i]);
+      d3s_ShadowSurf[i] = 0;
     }
   }
 }
@@ -504,12 +504,12 @@ void d3s_CreateTargets(void) {
     for (size = d3s_TextureSizeVar; size <= d3s_MaxTextureSz; size *= 2, i++) {
       if (i > 2)
         return;
-      D3DXCreateRenderToSurface(d8_Device, size, size, d3s_Format, FALSE, D3DFMT_UNKNOWN, &d3s_RenderSurf[i]);
+      D3DXCreateRenderToSurface(d8_Device, size, size, d3s_Format, FALSE, D3DFMT_UNKNOWN, &d3s_ShadowSurf[i]);
     }
   } else
     i = 0;
   for (; i <= 2; i++)
-    d3s_RenderSurf[i] = 0;
+    d3s_ShadowSurf[i] = 0;
 }
 /* tl:0x44c4b0, shuts the shadow system down */
 
@@ -517,9 +517,9 @@ void d3_ExitShadows(void) {
   int i;
 
   for (i = 0; i <= 2; i++) {
-    if (d3s_RenderSurf[i]) {
-      d8_RefCount = d3s_RenderSurf[i]->lpVtbl->Release(d3s_RenderSurf[i]);
-      d3s_RenderSurf[i] = 0;
+    if (d3s_ShadowSurf[i]) {
+      d8_RefCount = d3s_ShadowSurf[i]->lpVtbl->Release(d3s_ShadowSurf[i]);
+      d3s_ShadowSurf[i] = 0;
     }
   }
   d3s_MaxTextureSz = 0;
@@ -578,7 +578,7 @@ void d3s_UpdateShadows(void) {
   if (d3s_Enabled) {
     for (obj = d3l_Visible; obj; obj = obj->nextLight)
       d3s_UpdateObjectAt(obj);
-    for (obj = d3l_Culled; obj; obj = obj->nextLight)
+    for (obj = d3l_FirstCull; obj; obj = obj->nextLight)
       d3s_UpdateObjectAt(obj);
   }
   d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &d3d_Projection);
@@ -1313,7 +1313,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
     level = 0;
     for (s = d3s_TextureSizeVar; s != slot->tex->size; s *= 2)
       level++;
-    if (d3s_RenderSurf[level]->lpVtbl->BeginScene(d3s_RenderSurf[level], surf, &vp) >= 0) {
+    if (d3s_ShadowSurf[level]->lpVtbl->BeginScene(d3s_ShadowSurf[level], surf, &vp) >= 0) {
       d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_WORLD, &ms);
       D3DXMatrixOrthoOffCenterLH(&mt, x0, x1, z0, z1, 0.5f, 1.5f);
       d8_Device->lpVtbl->SetTransform(d8_Device, D3DTS_PROJECTION, &mt);
@@ -1321,7 +1321,7 @@ void d3s_Project(D3OBJECT *obj, D3SURF *info, D3SURF *mesh, D3FLMAP *t, D3VECTOR
       dx = d3anim_GetMesh(mesh, 0);
       for (s = 0; s < mesh->mesh->ntex; s++)
         dx->lpVtbl->DrawSubset(dx, s);
-      d3s_RenderSurf[level]->lpVtbl->EndScene(d3s_RenderSurf[level]);
+      d3s_ShadowSurf[level]->lpVtbl->EndScene(d3s_ShadowSurf[level]);
     }
     d8_RefCount = surf->lpVtbl->Release(surf);
     surf = 0;
@@ -1350,7 +1350,7 @@ void d3s_DrawShadows(D3OBJECT *camera) {
   for (obj = d3l_Visible; obj; obj = obj->nextLight)
     if (obj->D3OF_SHADOWVISIBLE_B & D3OF_SHADOWVISIBLE)
       d3s_DrawObject(obj);
-  for (obj = d3l_Culled; obj; obj = obj->nextLight)
+  for (obj = d3l_FirstCull; obj; obj = obj->nextLight)
     if (obj->D3OF_SHADOWVISIBLE_B & D3OF_SHADOWVISIBLE)
       d3s_DrawObject(obj);
   if (!d3s_HasAlpha) {

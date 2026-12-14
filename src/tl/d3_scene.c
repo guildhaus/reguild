@@ -15,10 +15,10 @@
 
 /* dcp unit split: the definitions of d3_d3d (src/tl/d3_d3d.c) the functions of d3_scene use */
 extern unsigned char d3d_zbuffer, d3d_balpha, d3d_glow, d3d_colorkey, d3d_fog, d3d_TwoSided, d3d_EnvMap,
-    d3d_Mirrored, d3d_MatFlags;
+    d3d_Mirrored, d3d_MaterialBits;
 extern char d3d_ZEnabled;
-extern float d3d_MatAlpha;
-extern DWORD d3d_MatColour;
+extern float d3d_MatAlphaVal;
+extern DWORD d3d_MatColourVal;
 extern D3VECTOR4 d3_AmbientColor; /* tl:0x626494, d3_light */
 
 void d3_SetMaterial(float alpha, D3VECTOR4 *amb, DWORD col, unsigned char glow); /* tl:0x446740, d3_light */
@@ -29,9 +29,9 @@ void d3_BeginScene(unsigned char fog, DWORD fogcol, unsigned char zbuffer) {
   d8_Device->lpVtbl->BeginScene(d8_Device);
   d8_Device->lpVtbl->SetTexture(d8_Device, 0, NULL);
   d3_SetMaterial(1.0f, &d3_AmbientColor, 0, 0);
-  d3d_MatAlpha = 1.0f;
-  d3d_MatColour = 0;
-  d3d_MatFlags = 0;
+  d3d_MatAlphaVal = 1.0f;
+  d3d_MatColourVal = 0;
+  d3d_MaterialBits = 0;
   d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGENABLE, fog);
   if (fog)
     d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_FOGCOLOR, fogcol);
@@ -58,8 +58,8 @@ void d3_EndScene(void) {
    reflection texture coordinates, the material colour col, the colour key and two-sided drawing. The image keeps
    alpha / 255 twice, in alpha's slot (a: compared and stored) and in a frame dword of its own (tl:0x4307e5 fst
    [esp+4], passed to d3_SetMaterial): the call writes the product out again, a common subexpression VC6 gives its
-   own temporary (a second variable, a = m = ... or m = a, is merged into a); d3d_MatAlpha is stored before
-   d3d_MatFlags (tl:0x4309b3). */
+   own temporary (a second variable, a = m = ... or m = a, is merged into a); d3d_MatAlphaVal is stored before
+   d3d_MaterialBits (tl:0x4309b3). */
 
 void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsigned char colorkey,
                       unsigned char twosided) {
@@ -98,11 +98,11 @@ void d3_SetBlendState(unsigned char alpha, unsigned char flags, DWORD col, unsig
     d3d_balpha = 0;
     d3d_glow = 0;
   }
-  if (a != d3d_MatAlpha || col != d3d_MatColour) {
+  if (a != d3d_MatAlphaVal || col != d3d_MatColourVal) {
     d3_SetMaterial(alpha * (1.0f / 255.0f), &d3_AmbientColor, col, flags & 1);
-    d3d_MatAlpha = a;
-    d3d_MatFlags = flags;
-    d3d_MatColour = col;
+    d3d_MatAlphaVal = a;
+    d3d_MaterialBits = flags;
+    d3d_MatColourVal = col;
   }
   if (colorkey != d3d_colorkey) {
     d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ALPHATESTENABLE, colorkey);
