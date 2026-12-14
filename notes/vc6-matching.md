@@ -5241,7 +5241,9 @@ no lever because none of them changes the count.
   `--all` for small functions) says whether residues decide it; `hksweep.py --names <all locals> --deltas=-60,
   -20,20,60` whether one name's priority decides the whole skeleton; `climb.py --rounds 2` (round 1 = every single
   mutation) catches the one-statement forms. Of 31 drafts only d2_ReadBmpPixels was fully residue-decided and
-  d3_CornerCB partly; one (ai_CreditListWindow) was a single priority; one (d2_QueueShape) a climb round-1 hit.
+  d3_CornerCB partly; two (ai_CreditListWindow, d2_MakeSurface) were a single priority (MakeSurface's tie
+  broken by `th <<= 1` for `th *= 2`); one (d2_QueueShape) a climb round-1 hit. A probe control of 0 (hkdiff's
+  skeleton equal) marks the draft as scheduling or operand order, not registers.
   The table: notes/tl-layout-deferred.md, round 46.
 - **An allocation difference can be a statement-order difference upstream (round 46, TL d2_DrawTextLine 1114 ->
   byte, 48 bytes over the room -> room)**: the image's loop head read a byte into al and compared the register,
