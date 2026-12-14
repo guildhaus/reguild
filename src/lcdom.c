@@ -585,6 +585,16 @@ void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
     if (bld != dest) {
       ai_BldCartButtons[i] =
           d2_WinOpenPic(0, i * 0x78 + 0x5a, 5, d2_LastWindow);
+#ifdef DCP_TARGET_tl
+      /* OURS-SIZE (round 35): a self assignment, ours, not the original's text; it leaves no code. It gives i
+         a definition behind the button's store, so the uses below no longer forward the stored id (the
+         TL forwards it, round 33) and the allocation becomes the image's: i in ebx with the 0 of
+         ai_BldCartCount = 0 (tl:0x5986bc), the step in edi, dest in esi; 656 -> 640 = the room (raw 644 -> 640
+         = the image's), differing 616 -> 21 (left: the button store after `mov ecx, eax`, tl:0x59888f). The
+         same in an `if (0)` block or as a copy through a block local; `(void)i`, dead stores of other
+         variables or of the array do nothing. */
+      i = i;
+#endif
       d2_Objs_ptr[ai_BldCartButtons[i]].interactive = 1;
       d2_Objs_ptr[ai_BldCartButtons[i]].user = dest;
       d2_SetObjFont(ai_BldCartButtons[i], 0x56);
