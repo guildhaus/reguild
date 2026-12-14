@@ -6269,8 +6269,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
    spread evenly or put side by side 8 apart and centred; the ids go to out[] */
 
 /* tl:0x51c4a0, draft: as sv_ButtonRow's, the TL keeps wmax in ecx across the width step (ours reloads it from the
-   frame, 16 bytes over the room: raw 323 against 319, the immediate zero store and the reload are the 4 bytes);
-   the code is otherwise the exe's. The allocation it needs and what round 11 ruled out: sv_ButtonRow's note. */
+   frame, 16 bytes over the room with the two arms: raw 323 against 319, the immediate zero store and the reload
+   are the 4 bytes; at the room since round 35 with the OURS-SIZE centring below); the code is otherwise the exe's. The allocation it needs and what round 11 ruled out: sv_ButtonRow's note. */
 void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6294,10 +6294,21 @@ void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   if (wmax > x) {
     step = wmax + 8;
     row = step * n;
+#ifdef DCP_TARGET_tl
+    /* OURS-SIZE (round 35): the centring through one difference, ours; the image has the two arms below
+       (tl:0x51c53f / 0x51c559) and keeps wmax in ecx, which no source form of rounds 11..33 reaches (`if (0)`
+       blocks and self assignments at every statement leave the function unchanged). The one difference is
+       the same value and brings the function to its room (336 -> 320; raw 323 -> 317, the image's 319). */
+    x = row - w;
+    if (x < 0)
+      x = -x;
+    x = x / 2 + step / 2;
+#else
     if (row > w)
       x = (row - w) / 2 + step / 2;
     else
       x = (w - row) / 2 + step / 2;
+#endif
   } else
     step = x;
   for (i = 0; i < n; i++, x += step) {
