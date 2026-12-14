@@ -1391,6 +1391,26 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     macro naming the drag first the flight products came out density / drag, 12 crossed M8). A product that
     must keep `fmul [m]` twice instead of squaring a loaded copy keeps two parentheses (`((k) * v) * v`, the
     wind y drag, @original).
+  - **A parenthesised operand of a float product is loaded first, also against a field reached through two
+    pointers (TL round 42, d3sm_ShadowCB 1704 -> 99)**: `s->mesh->points[i].z * obj->material->worldMatrix._31`
+    loads the matrix element first (`fld [mat + 0x28]; fmul [pt + 8]`); `(s->mesh->points[i].z) * ..._31` gives
+    the image's `fld [eax + edx + 8]; fmul [eax + 0x28]` (tl:0x44fbac). The same in a cross product of two
+    pointer fields: `(c->gx) * b->gz` (tl:0x44fd6f). Swapping the operands instead does not do it (1640). Read
+    each `fld` / `fmul` pair of a draft's float block against the image before anything else: the hunks are
+    cheap to find (`dcp diff` lines with fld / fmul whose memory operands are swapped) and each is one paren.
+  - **An int subexpression added to a float sum is converted where it stands in the tree (TL round 42,
+    d2_DrawSlider)**: `(int)(w->h - pos - spr0->h + (spr1->h * k + w->y))` evaluates the int sum first (`fild` it,
+    then `fild w->h`, `fsub`, `fisub`, `faddp`); the image's `fild w->h; fsub pos; fisub spr0->h; fiadd sum`
+    (tl:0x45c3bb) is `(w->h - pos - spr0->h) + (spr1->h * k + w->y)`: the float part grouped, the int sum the last
+    operand. Not applied: DrawSlider falls to 4688 against its room of 4704 (its allocation hunks still miss five
+    instructions).
+  - **`x += (m)` against `x += m` for a float kept on the x87 stack (TL round 42, d3s_MeshFromMap)**: `z +=
+    (cell[2])` compiles to `fld [cell + 8]; faddp st(2), st` (the parenthesised load as its own node), `z +=
+    cell[2]` to the image's `fxch; fadd [edi + 8]; fxch` (tl:0x44d877). Round 18's climb.py paren was a 2-byte
+    shift that compensated the `lea edx, [eax + 1]` against the image's `inc edx` (tl:0x44d94a) further down;
+    with the plain form the float block is the image's and the function differs only there and in the prologue's
+    scratch registers (363 bytes, all of it the shift behind +0x244). Not applied: more differing bytes until the
+    `inc` is found.
   - **The x87 allocator takes its candidates block by block in definition order**: a float copied by integer
     moves (`next.x = pos.x`) stays in memory only if a stack candidate defined before it in the same block
     does not nest with it; placed right behind the block's first statement it went on the stack (frame -4,

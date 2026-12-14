@@ -6,6 +6,76 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 42 (2026-12-14): d3sm_ShadowCB's float operand orders; what the other top drafts need
+
+Raw image 20849 -> 19244 bytes differ (.text 20815 -> 19210, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).
+Exe and server image=equal; TL byte 8457 (no new byte item), drafts 36. No function changed size (ShadowCB 2048),
+so the layout, the imports (229 / 229), the commons and the ICF state of round 39 (tl_fit_state.txt, 62 / 64) stand.
+
+**Committed:**
+- d3sm_ShadowCB 1704 -> 99 (c424d79c): the transform loop's point components are the parenthesised first operands
+  (`(s->mesh->points[i].z) * obj->material->worldMatrix._31`, the image loads the point first, tl:0x44fbac), and
+  the ccw cross terms read `(c->gx) * b->gz` and `(a->gx) * b->gz` (tl:0x44fd6f / tl:0x44fd85). Swapping the
+  operands does not give it (1640). Left (99): (1) solid in cl in the image, ours dl: c2trace queues solid#1 at
+  priority 0 (avail ecx / edx / ebx) behind h->size's CSE piece k#4a9#2 at 2 (lines 246 / 289, the bounds test and
+  the plain arm's lim), which takes ecx; `C2HACK=_solid:5` gives the image's cl / edx (hkdiff 38 -> 32) and the
+  solid arm's s in edx. No source form found: dead stores of 18 locals before every statement (1081 variants), self
+  assignments (481), solid / ccw declared int / in the loop block / in other orders, `if (solid == 1)`, `solid = 0`
+  before the test, ccw folded into the if: 98..1218, nothing below 98. (2) The index loads' SIB order (`[ebx +
+  edx]` against `[edx + ebx]`, five sites; c2ids: line 258's three-operand add keeps the expression k6 first, the
+  image the iv): a dead block of 1..63 `k = k * k + k;` at the top gives 95 at best. (3) Two scheduling spots
+  (an fsubp, an `xor ecx, ecx`).
+
+**Found, not applied (each a real cause, each needs a second one before it lowers the count):**
+- d2_DrawSlider: the vertical loops' y `(int)(w->h - pos - spr0->h + (spr1->h * k + w->y))` evaluates the int sum
+  first (`fild` it, `faddp`); the image's `fild w->h; fsub; fisub; fiadd` (tl:0x45c3bb) is `(w->h - pos -
+  spr0->h) + (spr1->h * k + w->y)` (hkdiff 127 -> 99). The function falls to 4688 against its room 4704 (the image
+  has five instructions more: the greyed arm's `mov ecx, eax` copy and the arrows' operand loads), so it would
+  move the layout. The greyed arm (tl:0x45bbe2): six spellings of `(spr3->h - spr0->h) / 2 + w->y`, all one code.
+- d3s_MeshFromMap: round 18's `z += (cell[2])` (climb.py, marked unproven) is `fld [cell + 8]; faddp st(2), st`;
+  the plain `z += cell[2]` is the image's `fxch; fadd [edi + 8]; fxch` (tl:0x44d877). It raises the count (253 ->
+  363) because the paren's 2 bytes compensated the `lea edx, [eax + 1]` against the image's `inc edx` (tl:0x44d94a,
+  nx + 1 in the first triangle); with the plain form only that and the prologue's scratch registers differ. The
+  120 orders of the five head statements, six spellings of the idx lines and a priority sweep of 13 locals
+  (hksweep, all 33) do not give the inc: it is the scratch allocator's, not the priority pass's.
+
+**What the top drafts need** (each the precise cause as far as read this round):
+- d3anim_WriteVerts 3818: (a) the slot loop's base. c2base (TL): the family's walk is data #390 (4 uses), nextFrame
+  #32c (2), weight #368 (14), frame / sl #328 (4); weight survives. The image's base is nextFrame (esi = slot + 0x32c,
+  sl = `lea [esi - 4]` twice, tl:0x42ee9f), which under the merge rule needs nextFrame compared last with at least
+  the accumulated count (about 20) or a weight family of its own; every form tried keeps weight or data: f1 / f2
+  written out (weight 14, data 15..26, nextFrame 13), the weight through a local (the image reloads [esi + 0x3c]
+  13 times, so no), `sl` as a stepped pointer IV (`j = 0, sl = s->slots; ..; j++, sl++`: sl stays a separate
+  register, 3773), fields read by index against through sl (one code with the base form), mixed (3703..3908, the
+  size off). (b) The point sums' product order: the image multiplies S[2][3], S[1][0], S[0][0], S[0][3], S[2][0],
+  S[1][3] (fmul [esp + 0x110], 0xec, 0xd4, 0xe0, 0x104, 0xf8), ours S[0][0], S[0][3], S[2][3], S[2][0], S[1][3],
+  S[1][0]: the commutative sort of equal-height products, ids. (c) the S / B / temporaries' slots.
+- d3fl_PrepareWater 2845: slot numbering in the first 0xe00 bytes (mask / map->size reloads in other slots:
+  [ebp - 0x24] / [ebp - 0x28], [ebp - 0x14] / [ebp - 0x10]) and the tile part's allocation around the OURS-SIZE mn
+  (hkdiff 244); nothing structural seen.
+- d2_DrawSlider 2275: above; the rest is the shift from +0x942 (the greyed arm's hoisted spr0->h / push 0).
+- d3fl_BuildLayers 1679: round 41's.
+- d2_DrawTextLine 1326: the image's text loops read `d2_TextSegs_tbl[j].text[i]` and call strlen in each test (the
+  indexed form: hkdiff 312 -> 220, but 1520 against the room 1488, so the OURS-SIZE s / sw stay); left the
+  segment offset's register (round 13) and the block order of the glyph / hl / plain arms.
+- ai_AlchemistCandidates 1194: the y family's base. c2base (TL): ten candidates y + c (#18, #1a, #1, #17, #24, #3e,
+  #16, #23, #30, #31 = y), #1a (y - 0x17) wins the first tie and no later one reaches its count. In the exe (byte,
+  esi = y) only five constants become candidates and #31 has nine uses (the other y + c are adds from y), so y
+  wins there; the TL makes a candidate of every y + c. y as a stepped variable (`y = 0x31; ..; y += 0x64`, three
+  spellings) and py forms (`py = y - 0x19` for one or both pictures) compile to the same code.
+- d8_CreateDevice 517: the image keeps &d8_Adapters[adapter] in edi from both arms of `if (pick)` (recomputed after
+  the pick call, tl:0x41878d, and in the search arm, tl:0x4187a8) and reads nModes through it at every loop test
+  (`mov edx, [edi + 0x500]`, tl:0x41880d), sel in memory; ours hoists nModes into a slot (frame 0x20 against
+  0x1c). A pointer local in both arms 822 (size 992), in the search loop only 523, a mode pointer 801.
+
+**The cause table, round 41 -> round 42** (bytes of the raw image):
+
+| # | cause | round 41 | round 42 |
+|---|---|---|---|
+| a | the drafts' own bytes (36 drafts) | ~17617 | ~16012 |
+| b | the two library ICF groups (.text 3198, .rdata 34) | ~3232 | ~3232 |
+| f | anything else | 0 | 0 |
+
 ## Round 41 (2026-12-14): d2_DrawWindow byte; d3fl_BuildLayers and d2_QueueShape structural forms
 
 Raw image 24549 -> 20849 bytes differ (.text 24515 -> 20815, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).
