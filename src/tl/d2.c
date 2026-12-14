@@ -2487,6 +2487,7 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
   int (*draw)(int, int, void *, void *, unsigned char); /* unsigned char: an int glyph grows the draft by 16 bytes; the int shape functions cast at the assignments */
   int pos, sw, gap, extra, saved, total, start, glyph, i, j, k, hl, savedflags, font;
   char skip;
+  char *s; /* ours, OURS-SIZE (round 35, below) */
   unsigned char
       c; /* a glyph byte: the original zero-extends it into d2_GetFrame's index */
 
@@ -2582,9 +2583,17 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
           if (d2_DrawShape(pos, y, surf, gfont, glyph))
             pos += g->adv + d2_LetterGap;
         } else {
+          /* OURS-SIZE (round 35): s and sw, ours. The image reads the segment's text indexed at every use and
+             calls strlen in each loop test (tl:0x45f018: the strlen setup hoisted above the hl test). Through s
+             the hl loop is the image's; the length taken once (sw, and again in the plain loop's init, which
+             only steers the size) brings the function to its room: 1536 -> 1488, raw 1522 -> 1486 (the
+             image's 1483), relocations one fewer than the indexed form's (the s uses). The same value: the
+             drawing never writes the segment's text. s alone is 1504; sw in both loop tests 1456. */
+          s = d2_TextSegs_tbl[j].text;
+          sw = strlen(s);
           if (hl) {
-            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
-              c = d2_TextSegs_tbl[j].text[i];
+            for (i = 0; i < sw; i++) {
+              c = s[i];
               if (c != '~') {
                 g = d2_GetFrame(d2_FontPic, c);
                 if (i != 0)
@@ -2596,8 +2605,8 @@ void d2_DrawTextLine(int a, int y, D2SURF *surf, int win, char nojustify,
                 break;
             }
           } else {
-            for (i = 0; i < (int)strlen(d2_TextSegs_tbl[j].text); i++) {
-              c = d2_TextSegs_tbl[j].text[i];
+            for (i = 0, sw = strlen(s); i < sw; i++) {
+              c = s[i];
               if (c != '~') {
                 g = d2_GetFrame(d2_FontPic, c);
                 if (i != 0)
