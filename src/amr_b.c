@@ -3166,6 +3166,23 @@ int ai_DecideUsePerfume(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
 }
 /* 0x49c190, execute callback 0x23: uses the object, the needs of action s2->unk10 scale those of 0x23 */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_DecideUsePerfume and ai_ExecuteUsePerfume) are ours, the
+   minimum that has the fitted key (48, 3): 4 stores through p, 3 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_amr_b_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+}
+#endif
 int ai_ExecuteUsePerfume(AICHAR *p, AIARG *s1, AIARG *s2) {
   G8USE u;
   AIOBJ *o;
@@ -4062,46 +4079,6 @@ int ai_DecideMayorUpgrade(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
    hall found by ai_PickActionBuilding (mask 0x8000): raise its level (when low), make and sell a good there,
    or upgrade it (type 0x24 -> 0x25, 0x25 -> 0x26) when the statistic and the money in its object 0x115 allow */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_DecideMayorUpgrade and ai_DecideMayorTownHall) are ours, the
-   minimum that has the fitted key (160, 24): 6 stores through p, 24 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_amr_b_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-  gm_GoodBld[22] = a;
-  gm_GoodBld[23] = a;
-}
-#endif
 int ai_DecideMayorTownHall(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   AIARG s1;
   AIARG s2;

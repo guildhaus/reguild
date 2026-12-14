@@ -4808,6 +4808,17 @@ void main_BeginPlayerRound(void) {
 static int main_CheckCD(void) { return 1; }
 /* 0x53b840, creates the player character from the profile (cm_SendMessage0c) and its parents, the start couple (cm_SendCreateCharacter, mother with the female flag): random first names (TXT_FRAUENNAMEN_DEUTSCH / TXT_MAENNERNAMEN_DEUTSCH), the father the profile's family name, the player's number and coat, the family links (spouse, parents, child), the model, love 0x7f between all three, 16000 .. 32352 money for each parent, the profile's mission and talents */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between main_CheckCD and main_CreateStartCouple) are ours, the
+   minimum that has the fitted key (16, 1): 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_main_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+}
+#endif
 void main_CreateStartCouple(void) {
   AICHAR *a, *mother, *father;
   int h1, h2;

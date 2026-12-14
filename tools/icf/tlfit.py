@@ -28,7 +28,7 @@ import target                                           # noqa: E402
 
 LD = os.path.join(ROOT, 'build', 'link', 'tl')
 KEYS = os.path.join(ROOT, 'build', 'icf', 'keytable.json')
-COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors\n"
+COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors\n"
            "   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,\n"
            "   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the\n"
            "   image keeps. What this unit lost there is unknown: name, body and place (%(where)s) are ours, the\n"

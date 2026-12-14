@@ -487,22 +487,6 @@ unsigned len;
   return (int)(len - s->stream.avail_out);
 }
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 38's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between gzread and gzgetc) are ours, the
-   minimum that has the fitted key (48, 4): 2 stores through p, 4 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_gzio_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-}
-#endif
 /* ===========================================================================
       Reads one byte from the compressed file. gzgetc returns this byte
    or -1 in case of end of file or error.

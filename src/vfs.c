@@ -407,6 +407,63 @@ VFSENTRY *vfs_FindFile(char *path, VFSDIR *d, VFSDIR **found) {
 /* 0x42fa10, builds the path of entry e (or of directory d without the trailing slash if e is 0) relative to
    the directory stop. */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between vfs_FindFile and vfs_EntryPath) are ours, the
+   minimum that has the fitted key (208, 1): 46 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_vfs_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  p[36] = a;
+  p[37] = a;
+  p[38] = a;
+  p[39] = a;
+  p[40] = a;
+  p[41] = a;
+  p[42] = a;
+  p[43] = a;
+  p[44] = a;
+  p[45] = a;
+  gm_GoodBld[0] = a;
+}
+#endif
 char *vfs_EntryPath(VFSENTRY *e, VFSDIR *d, VFSDIR *stop, char *out) {
   char tmp[0x100];
   VFSDIR *p = d;
