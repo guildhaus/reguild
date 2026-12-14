@@ -4117,6 +4117,7 @@
 0x00588d40 ai_WineCellarContact
 0x00588da0 ai_NewCreditWindow
 0x00589070 ai_RepayLoan
+0x005891a0 ai_CreditListWindow
 0x00589670 ai_BorrowerLoansWindow
 0x005898c0 ai_CreditReleaseWindow
 0x00589b10 ai_CreditGiverWindow

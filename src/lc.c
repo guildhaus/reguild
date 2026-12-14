@@ -7659,9 +7659,11 @@ typedef struct
    0x18cf (pay back, enabled while a row is selected); a new credit opens ai_NewCreditWindow, a payback
    ai_RepayLoan of the selected row's loan, either rebuilds the list */
 
-/* Open (tl): registers and one stack slot (win at esp+0x34 in the TL, tl:0x5891e8); logic equal. The TL has win in
-   ebp, rebuild in edi, n in ebx (ours edi, ebx, ebp). Tried (polish pass): the declaration orders, the orders of the
-   first assignments, rebuild != 0, rowH before rowW; not declaration-set sensitive (0..63 externs). */
+/* The count's text as an else-if chain with `full = 0` in both of its last arms (round 46): the TL's allocation
+   (win in ebp, n in edi, total in ebx, full and bank in esi) needs full's priority about 20 higher (c2trace probe
+   C2HACK=_full:20 gives the image's skeleton); the second definition gives it, the code is the same (the n == 0
+   arm jumps to the shared `xor esi, esi`, tl:0x5893c4). The exe compiles alike. Earlier tries (declaration orders,
+   the orders of the first assignments, rebuild != 0, rowH before rowW) did not move it. */
 void ai_CreditListWindow(AIBLD *bank) {
   int radio;
   int n;
@@ -7720,12 +7722,12 @@ void ai_CreditListWindow(AIBLD *bank) {
       } else if (n >= 3) {
         io_PrintText(TXT_MN_KREDITE_NEHMER_EINLEITUNG + 2);
         full = 1;
+      } else if (n == 0) {
+        io_PrintText(TXT_MN_KREDITE_NEHMER_EINLEITUNG + 3, bank->owner, bank);
+        full = 0;
       } else {
-        if (n == 0)
-          io_PrintText(TXT_MN_KREDITE_NEHMER_EINLEITUNG + 3, bank->owner, bank);
-        else
-          io_PrintText(TXT_MN_KREDITE_NEHMER_EINLEITUNG, bank->owner, bank, n,
-                       total);
+        io_PrintText(TXT_MN_KREDITE_NEHMER_EINLEITUNG, bank->owner, bank, n,
+                     total);
         full = 0;
       }
       d2_SetForm(win, 3);
