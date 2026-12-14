@@ -9,7 +9,7 @@
    block's head: .data tl:0x6280f4..0x628108 (the marker colours, the clip rectangle's right / bottom, d2_SurfPitch;
    shp_d3d's from d2_ShapeFormat tl:0x628108), zero-initialised data tl:0x71b910..0x71b924 (shp_d3d's from
    d2_QuadCount tl:0x71b924), .bss d2_Anims tl:0xfb62e0..0xfb66b8. d2_Quads (tl:0x14f6f40, read by shp_d3d only)
-   stays here: its owner is open (notes/tl-layout-deferred.md, row 7). */
+   is not this object's common: its tentative definition is in src/bmp.c (round 38, the image's common order). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -87,7 +87,7 @@ D2COLKEY d2_TransparentColour;  /* tl:0xfb66a8, the colour key of the transparen
 unsigned int d2_Mode5Color;     /* tl:0xfb66ac, colour twice, 16 bit */
 D2COLKEY d2_Mode5Colour;        /* tl:0xfb66b0, the colour of mode 5 shapes */
 int d2_PalDepth;                /* tl:0xfb66b4 */
-D2QUAD d2_Quads[0x400];         /* tl:0x14f6f40 */
+extern D2QUAD d2_Quads[0x400]; /* tl:0x14f6f40, bmp's common (src/bmp.c) */
 
 /* tl:0x469280, sets the colour format: no light table and a fixed high-bit mask in the TL */
 int d2_SetColourFormat(int external, int paletteDepth) {
