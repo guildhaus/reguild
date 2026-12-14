@@ -762,8 +762,17 @@ void d2_SetQuadAlpha(D2VERTEX *v, unsigned char a) {
 /* tl:0x46aa10, queues a shape of one texture at (x, y), scaled, clipped (the texture's part at coords[0]); the
    quad or 0. One final return of q (0 for a null shape: tl:0x46aa27 jumps to tl:0x46adb6 mov eax, esi), the
    texture width an int (tl:0x46ac48, through a frame slot to fild), coords[0] read anew per vertex.
-   Draft: the image converts tw once into a float slot and divides by it three times (tl:0x46ac50 / 0x46acb9 /
-   0x46acf0), ours shares 1 / tw; the SetQuad failure joins the first return 0 (tl:0x46ac2c), ours has a copy */
+   Every failure after the flush jumps to the flush's `return 0` (tl:0x46aa66): the clip tests, w / h and the
+   SetQuad test (`je` at tl:0x46ac2c). The quad is filled inside `if (d2_SetQuad(..) != 0)` with the `return 0` in
+   its else: that return is a jump target VC6 merges into the first one (`if (!d2_SetQuad(..)) return 0;` keeps
+   it inline as a second copy; round 41).
+   The width is converted once into a float slot (tl:0x46ac4c fild / fstp), 1 / tw is computed once for du and dv
+   (tl:0x46ac54 fld 1.0; fdiv) and wf, hf are divided by the slot (tl:0x46acb9 / 0x46acf0 fdiv). A float
+   division by (float)tw becomes a multiply by that reciprocal (VC6 does so for every float division by one
+   value); only a double division keeps the fdiv, so the casts are ours (round 41).
+   Draft: 14 bytes, one scheduler region: the image's block holds one IL tuple more before the load at
+   tl:0x46ad34 (the 81-tuple region cut one tuple earlier puts d2_SetQuadColour's pushes before `fadd [edx]` as
+   in the image: c2sched hack); no self assignment or dead store anywhere in the block adds it. */
 D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
   D2QUAD *q;
   float du, dv, uw, vh, wf, hf, z, rhw;
@@ -801,42 +810,43 @@ D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
       return 0;
     hf = (float)h;
     wf = (float)w;
-    if (d2_SetQuad(x, y, (int)(wf * scale + 0.5f), (int)(hf * scale + 0.5f), q->v) == 0)
-      return 0;
-    q->tex = s->tex[0]->tex;
-    tw = s->tex[0]->w;
-    du *= 1.0f / tw;
-    dv *= 1.0f / tw;
-    z = d2_QuadZ * 0.001f;
+    if (d2_SetQuad(x, y, (int)(wf * scale + 0.5f), (int)(hf * scale + 0.5f), q->v) != 0) {
+      q->tex = s->tex[0]->tex;
+      tw = s->tex[0]->w;
+      du *= 1.0f / tw;
+      dv *= 1.0f / tw;
+      z = d2_QuadZ * 0.001f;
       q->v[0].z = 1.0f - z;
-    q->v[0].rhw = z + 0.01f;
-    q->v[0].u = du + s->coords->u;
-    q->v[0].v = dv + s->coords->v;
-    q->v[1].z = 1.0f - z;
-    q->v[1].rhw = z + 0.01f;
-    uw = wf / tw;
-    q->v[1].u = uw + s->coords->u + du;
-    q->v[1].v = s->coords->v + dv;
-    q->v[2].z = 1.0f - z;
-    q->v[2].rhw = z + 0.01f;
-    q->v[2].u = du + s->coords->u;
-    vh = hf / tw;
-    q->v[2].v = vh + s->coords->v + dv;
-    q->v[3].z = 1.0f - z;
-    q->v[3].rhw = z + 0.01f;
-    q->v[3].u = uw + s->coords->u + du;
-    q->v[3].v = s->coords->v + dv;
-    q->v[4].z = 1.0f - z;
-    q->v[4].rhw = z + 0.01f;
-    q->v[4].u = uw + s->coords->u + du;
-    q->v[4].v = vh + s->coords->v + dv;
-    q->v[5].z = 1.0f - z;
-    q->v[5].rhw = z + 0.01f;
-    q->v[5].u = du + s->coords->u;
-    q->v[5].v = vh + s->coords->v + dv;
-    d2_SetQuadColour(q, 200, 200, 200);
-    d2_QuadCount++;
-    d2_QuadZ++;
+      q->v[0].rhw = z + 0.01f;
+      q->v[0].u = du + s->coords->u;
+      q->v[0].v = dv + s->coords->v;
+      q->v[1].z = 1.0f - z;
+      q->v[1].rhw = z + 0.01f;
+      uw = (double)wf / (float)tw;
+      q->v[1].u = uw + s->coords->u + du;
+      q->v[1].v = s->coords->v + dv;
+      q->v[2].z = 1.0f - z;
+      q->v[2].rhw = z + 0.01f;
+      q->v[2].u = du + s->coords->u;
+      vh = (double)hf / (float)tw;
+      q->v[2].v = vh + s->coords->v + dv;
+      q->v[3].z = 1.0f - z;
+      q->v[3].rhw = z + 0.01f;
+      q->v[3].u = uw + s->coords->u + du;
+      q->v[3].v = s->coords->v + dv;
+      q->v[4].z = 1.0f - z;
+      q->v[4].rhw = z + 0.01f;
+      q->v[4].u = uw + s->coords->u + du;
+      q->v[4].v = vh + s->coords->v + dv;
+      q->v[5].z = 1.0f - z;
+      q->v[5].rhw = z + 0.01f;
+      q->v[5].u = du + s->coords->u;
+      q->v[5].v = vh + s->coords->v + dv;
+      d2_SetQuadColour(q, 200, 200, 200);
+      d2_QuadCount++;
+      d2_QuadZ++;
+    } else
+      return 0;
   }
   return q;
 }
