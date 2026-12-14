@@ -1802,11 +1802,16 @@ typedef struct D3ANIMVERT {
    ebx, edx`, the load folded onto esi): the index product must be a common subexpression of two uses (the first
    product's address and the pointer) to be kept apart. Both frames written so: f1 alone gives f1 / f2 in ebp /
    ebx (the image's ebx / ebp only with f2 alike).
-   Case 3's product terms in the order pk00, pk11, pk21, pk20, pk10, pk01 (ours, chosen by the image: of the 720
-   orders, written alike in the three lines, it gives the image's size 4127 and the fewest differing instructions,
-   274 against 372 for the plain order; the image multiplies S[2][3], S[1][0], S[0][0], .. tl:0x42f2d3).
-   Draft: left are the frame slots of S / B and the temporaries and the case loops' preheaders and SIB operand
-   orders. */
+   Case 3's product terms in a different order per line (ours, chosen by the image, round 50): the case loop walks
+   the six packed arrays on three registers (tl:0x42f186: x on pk[1][1], y on pk[2][0] + 1, z on pk[0][1] + 2,
+   every other array as a difference to these). VC6's strength reducer picks them in rounds (y, z, x), each
+   round's winner being the second candidate of its list on equal use counts; the lists follow the lines' term
+   orders (after C2's commutative sort, i.e. through the pk loads' ids, set by the x line). No order written alike
+   in the three lines gives the image's three registers (720 tried); these per-line orders do (a climb over
+   single swaps among the orders that do, 1039 differing bytes against 3162 for round 49's alike order pk00, pk11,
+   pk21, pk20, pk10, pk01). The image multiplies S[2][3], S[1][0], S[0][0], .. (tl:0x42f2d3, a C2 sort).
+   Draft: left are the frame slots of S / B and the temporaries, the SIB operand orders of the case loops
+   ([diff + iv] in the image, ours [iv + diff]) and the product order of case 3. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -1884,14 +1889,14 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   case 3:
     for (i = 0; i < s->nkeys; i++) {
       first = v;
-      v->x = pk[0][0][i * 3] * S[0][0] + pk[1][1][i * 3] * S[1][3] + pk[2][1][i * 3] * S[2][3] +
-             pk[2][0][i * 3] * S[2][0] + pk[1][0][i * 3] * S[1][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x +
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[2][1][i * 3] * S[2][3] + pk[0][1][i * 3] * S[0][3] +
+             pk[1][1][i * 3] * S[1][3] + pk[1][0][i * 3] * S[1][0] + pk[2][0][i * 3] * S[2][0] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
-      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[1][1][i * 3 + 1] * S[1][4] + pk[2][1][i * 3 + 1] * S[2][4] +
-             pk[2][0][i * 3 + 1] * S[2][1] + pk[1][0][i * 3 + 1] * S[1][1] + pk[0][1][i * 3 + 1] * S[0][4] +
+      v->y = pk[2][0][i * 3 + 1] * S[2][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[0][0][i * 3 + 1] * S[0][1] +
+             pk[1][0][i * 3 + 1] * S[1][1] + pk[1][1][i * 3 + 1] * S[1][4] + pk[2][1][i * 3 + 1] * S[2][4] +
              m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4] + B[2][1] + B[2][4];
-      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[1][1][i * 3 + 2] * S[1][5] + pk[2][1][i * 3 + 2] * S[2][5] +
-             pk[2][0][i * 3 + 2] * S[2][2] + pk[1][0][i * 3 + 2] * S[1][2] + pk[0][1][i * 3 + 2] * S[0][5] +
+      v->z = pk[2][1][i * 3 + 2] * S[2][5] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] +
+             pk[2][0][i * 3 + 2] * S[2][2] + pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] +
              m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
