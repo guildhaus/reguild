@@ -1196,6 +1196,7 @@
 0x0045f990 d2_ScrollWindow
 0x0045fb60 d2_LayoutButtons
 0x004613e0 d2_DrawWindowBackground
+0x00461670 d2_DrawWindow
 0x00461dd0 d2_SetBackgroundTexture
 0x00461e60 d2_CreateScrollButtons
 0x00462330 d2_ScrollWindowBy

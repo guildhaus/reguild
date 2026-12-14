@@ -3582,8 +3582,9 @@ void d2_DrawWindowBackground(D2WIN *w, D2SURF *surf) {
    cross-jumped into the last arm's (32 bytes short). The image keeps saved with the two frame loops' counter at
    [esp+0x10] (tl:0x461af6 / 0x461a27): round 18 (climb.py) counts both frame loops with saved itself (its
    value is restored to d2_LayoutMode above and dead here), the plain border's side loop with ph, and writes
-   the plain border's arm first (the condition negated): 31 -> 4 differing bytes, kept as the closer form. Left
-   (draft, 4 bytes): two loads at the side loop's head in the other order (tl:0x461b0c). */
+   the plain border's arm first (the condition negated): 31 -> 4 differing bytes, kept as the closer form. The
+   last 4 bytes, two loads at the side loop's head in the other order (tl:0x461b0c), go with an earlier reference
+   of n (round 41, below). */
 void d2_DrawWindow(win, surf) int win;
 D2SURF *surf;
 {
@@ -3594,6 +3595,10 @@ D2SURF *surf;
   char buf[32];
   void *pic;
 
+  /* OURS (round 41): a dead store, not the original's text; it leaves no code. Without it the side loop's head
+     loads its two operands in the other order (tl:0x461b0c: the image `mov eax, [esp + 0x48]` after the other
+     load); an earlier reference of n gives the image's order (a sweep over every local: only n does it). */
+  if (0) n = 0;
   if (w->active) {
     saved = d2_LayoutMode;
     i = 0;
