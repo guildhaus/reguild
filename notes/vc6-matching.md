@@ -3687,6 +3687,30 @@ d2_OpenForm, 325 -> 2 ins):
   loop bound n, n's frame count fell by 2 and the slot table became the original's) and the 16/32-bit
   `imul` operand order followed. A duplicated store gives the same walk but stays in the code.
 
+- **Several arrays walked by one index: which array each base register is on, and why it is not one id order (TL
+  d3anim_WriteVerts round 50, 3263 -> 1067).** `pkA[i * 3 + c]` over six arrays in three lines (c = 0, 1, 2)
+  gives one candidate per array and line; the +1 / +2 candidates are listed first (the line's statement order),
+  the +0 ones last, and within each line in the order the line's terms come after C2's commutative sort (so
+  through the pk loads' ids, which the first line's first uses set). Each merge round's leader is the first of the
+  list; on equal use counts (2: the read and the increment) the second wins, takes over every candidate of its
+  line (variable difference `pkB - pkA`, a preheader `sub` kept in a frame slot) and the same array's other lines
+  (constant difference), and the next round starts with what is left. So the y line's register is its list's second
+  array, the z line's the second after that one is gone, the x line's likewise. One order written alike in the
+  three lines can give at most the combinations the shared list allows (case 3 of WriteVerts: none of the 720 gives
+  the image's x on pk11 / y on pk20 / z on pk01); orders per line do (random sampling: 8 of 1300; c2base's LEADER
+  lines name the winners in 0.4 s a compile). Case 2's loop (four arrays) is decided by the same ids, not by its own
+  term order (all its orders compile alike). The SIB operand order of the reads ([diff + iv] against [iv + diff])
+  is a separate id decision, left open.
+- **A frame-index read through the record register (`lea ecx,[esi-4]; mov eax,[ecx]`) and a separate scaled index
+  (`lea eax,[eax+eax*2]; shl eax,6; lea ebx,[eax+edx]`) against ours folded (`mov ebx,[esi-4]`, the index built in
+  the pointer's register)** (TL d3anim_WriteVerts round 50): `f1 = &d->frames[sl->frame]` lets C2 build the scaled
+  index in f1's register and the scheduler then folds the slot address into the load. The image's shape comes when
+  the scaled index is a common subexpression of two uses: the first product reading the array itself
+  (`w * d->frames[sl->frame].scale.x`) and the pointer taken behind it. f1 live at the index's definition also
+  separates it (probe: a read of the old f1 at the body's top), but no source reason for that was found. Copies,
+  dead stores, `i = sl->frame`, the exe's `f2 = frames; f1 = &f2[..]` and the assignment inside the first product
+  all compile to the folded form.
+
 ### Decompiled pointer walks that were index loops
 
 - **A byte-offset do-while over a global record pointer (`off += 0x43; while (off < 0x14f218)`) with `[off+base]`

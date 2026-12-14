@@ -6,6 +6,54 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 50 (2026-12-14): d3anim_WriteVerts only (the slot loop settled; the case loops' base registers)
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 3298 -> 1067 (dcp, at
+its room 4128, size 4127 = the image's); c1ids 274 -> 262 differing instructions (bytes 3198 -> 1039). Commits
+737bae5b, 428c91ac. Raw image (section bytes compared): headers 0, .text 12646, .rdata 34, .data 0, .data1 0,
+.rsrc 0; total 12680 (round 47: 15423), file sizes equal.
+
+**The slot loop (round 49's 8 instructions) is right in code; only frame slots differ there.** The image reads the
+frame index through the slot register (`lea ecx,[esi-4]; mov eax,[ecx]`), loads n into ebp first and scales the
+index in its own register (`lea eax,[eax+eax*2]; shl eax,6; lea ebx,[eax+edx]`). C2's IL (C2TRACE_IL) showed
+ours already loads through the slot temporary (temp#553); the scheduler folded it to `[esi-4]` because the
+scaled index was built in f1's register (`f1 = lea [x+x*2]`) and the load moved above the lea. The index keeps its
+own register when it is a common subexpression of two uses: the first scale product reads the array itself and
+the pointer is taken behind it (`sx1 = w * d->frames[sl->frame].scale.x; f1 = &d->frames[sl->frame];`, the same
+for f2: with f1 alone f1 / f2 swap ebx / ebp). Marked as a fit in the source. Probes that gave the folded form:
+`i = sl->frame`, the exe's `f2 = frames; f1 = &f2[..]`, `f1 = frames; f1 += ..`, int / char casts of the slot,
+dead copies / stores, the assignment inside the first product (C1 splits it back); the slot read through
+`&s->slots[j]` (index form) or a pointer IV of its own: 288..752. A read of the old f1 at the body's top
+separates the index too (probe; no source reason).
+
+**The case loops' base registers.** Case 3 walks the six packed arrays on three registers (x on pk11, y on
+pk20 + 1, z on pk01 + 2, tl:0x42f186); ours had x pk21, y pk10, z pk20. c2base: the merge runs rounds y, z, x
+(the +1 / +2 candidates in statement order, the +0 ones last); on equal counts each round's second candidate
+wins and takes its line (variable differences, the preheader `sub`s) and its own array's other lines. The lists
+follow the lines' term orders after C2's sort (through the pk loads' ids, set by the x line), and case 2's loop is
+decided by the same ids (its own term order compiles alike). None of the 720 orders written alike gives the
+image's three registers; per-line orders do (random sampling over the three lines, 8 hits in 1300, c2base 0.4 s a
+compile), and a climb over single swaps restricted to those gave x pk00 pk21 pk01 pk11 pk10 pk20, y pk20 pk01
+pk00 pk10 pk11 pk21, z pk21 pk10 pk11 pk20 pk00 pk01: the image's preheader in case 3 and 1039 differing bytes
+(3162 with the alike order). Unconstrained climbs over the per-line orders (masked frame offsets as the measure)
+reach fewer masked differences (86 against 106) but keep the wrong registers: not taken.
+
+**Left (c1ids --show, frame offsets masked: 145 instruction lines):**
+- ~27 SIB operand orders `[diff + iv]` (image) against ours `[iv + diff]`, in all three cases, and 3 `fadd
+  [ebx+edx]` alike: the larger hash first (an id decision). The id oracle (`--greedy --joint --passes 2`, 679
+  candidates) gets 262 -> 255 only (bfe +2); dead `if (0)` blocks in front (0..47) never flip them and change the
+  product orders (size 4131 / 4096 between 4 and 35 blocks). Not solved.
+- case 3's x line reads pk01 / pk20 in the other order (`[esi-2]` / `[ecx-1]`) and two preheader `sub`s sit in
+  another order: product / evaluation order (ids).
+- three normal lines (tl:0x42fa35 and its two siblings): the image computes the first `fild; fsub; fmul` before
+  loading the second difference register, ours loads first: list scheduling behind the same register / frame
+  choices; and the copy loops' `mov ebx,[ebx]; mov [eax-0x14],ebx` order (3).
+- `add esi, 3` (tl:0x42fb09, round 49's item): gone with the new term orders (case 2 now steps esi, ecx, edi as
+  the image: the increments follow the survivors' creation order, i.e. the same ids).
+- frame slots (~130 instructions differing only in [esp + X]): c2frame lists ~36 slots, many on equal densities
+  (2750 x 5, 1500 x 6, 1000 x 8: the unstable sort); the counts still move with every code change above, so no fit
+  was tried.
+
 ## Round 49 (2026-12-14): d3anim_WriteVerts only (the slot loop's base found; case 3's term order)
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 3818 -> 3298 (dcp,
