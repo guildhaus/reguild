@@ -112,39 +112,6 @@ int gv_WriteAvatars(struct VFSFILE *f) {
    are reported (0x5de652, "Avatar >%s< not found in savegame, initializing to >unused<") and the count must be 0x20 ("Inconsisten Avatar count"); 1 when all was read. The reports are only
    formatted into a local buffer, never shown. */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between gv_WriteAvatars and gv_ReadAvatars) are ours, the
-   minimum that has the fitted key (96, 2): 21 stores through p, 2 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_gv_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-}
-#endif
 int gv_ReadAvatars(struct VFSFILE *f) {
   unsigned n, i, j;
   unsigned id;

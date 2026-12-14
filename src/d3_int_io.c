@@ -692,3 +692,15 @@ D3OBJECT *d3_LoadGroup(char *name, void *f, D3OBJECT *parent) {
 char d3_LodMissing = 0; /* 0x6339e4, set when an object LOD is missing */
 int d3io_UnreadBss[6] = {
     0}; /* 0x6339e8, no surviving instruction or pointer refers to it: data of functions /OPT:REF removed; size from the neighbours' addresses */
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (after d3_LoadGroup, the unit's last function) are ours, the
+   minimum that has the fitted key (32, 0): 3 stores through p */
+void icf_d3_int_io_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+}
+#endif

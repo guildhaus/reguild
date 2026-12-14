@@ -1275,67 +1275,6 @@ int ai_UseGoodTwoTrialSteps(AICHAR *ch, G8USE *use) {
    0xfef naming the user (key 0x5ec); a player user sees the text 0xfe8 (the good's rank + 1 and the three) in
    the use-object panel. Returns 1. */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_UseGoodTwoTrialSteps and ai_UseGoodCharmOtherSex) are ours, the
-   minimum that has the fitted key (224, 4): 47 stores through p, 4 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_usegood_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  p[21] = a;
-  p[22] = a;
-  p[23] = a;
-  p[24] = a;
-  p[25] = a;
-  p[26] = a;
-  p[27] = a;
-  p[28] = a;
-  p[29] = a;
-  p[30] = a;
-  p[31] = a;
-  p[32] = a;
-  p[33] = a;
-  p[34] = a;
-  p[35] = a;
-  p[36] = a;
-  p[37] = a;
-  p[38] = a;
-  p[39] = a;
-  p[40] = a;
-  p[41] = a;
-  p[42] = a;
-  p[43] = a;
-  p[44] = a;
-  p[45] = a;
-  p[46] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-}
-#endif
 int ai_UseGoodCharmOtherSex(AICHAR *ch, G8USE *use) {
   AICHAR *pick[3];
   int index;
@@ -1678,83 +1617,6 @@ int ai_UseGoodSpoilStock(AICHAR *ch, G8USE *use) {
    each player office holder 0x100e / 0x100f (key 0x5fb); marks the use handled, and a player user sees the
    text 0x10a1 (the target, the three) inside 0xfe8 in the use-object panel. Returns 1. */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_UseGoodSpoilStock and ai_UseGoodCharmOfficials) are ours, the
-   minimum that has the fitted key (304, 22): 45 stores through p, 22 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_usegood_2(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  p[21] = a;
-  p[22] = a;
-  p[23] = a;
-  p[24] = a;
-  p[25] = a;
-  p[26] = a;
-  p[27] = a;
-  p[28] = a;
-  p[29] = a;
-  p[30] = a;
-  p[31] = a;
-  p[32] = a;
-  p[33] = a;
-  p[34] = a;
-  p[35] = a;
-  p[36] = a;
-  p[37] = a;
-  p[38] = a;
-  p[39] = a;
-  p[40] = a;
-  p[41] = a;
-  p[42] = a;
-  p[43] = a;
-  p[44] = a;
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-  gm_GoodBld[9] = a;
-  gm_GoodBld[10] = a;
-  gm_GoodBld[11] = a;
-  gm_GoodBld[12] = a;
-  gm_GoodBld[13] = a;
-  gm_GoodBld[14] = a;
-  gm_GoodBld[15] = a;
-  gm_GoodBld[16] = a;
-  gm_GoodBld[17] = a;
-  gm_GoodBld[18] = a;
-  gm_GoodBld[19] = a;
-  gm_GoodBld[20] = a;
-  gm_GoodBld[21] = a;
-}
-#endif
 int ai_UseGoodCharmOfficials(AICHAR *ch, G8USE *use) {
   AICHAR *pick[3];
   AMOUNTCFG cfg;
@@ -1882,6 +1744,88 @@ int ai_UseGoodDrainActionPoints8(AICHAR *ch, G8USE *use) {
    0.75, it is held one round more (cm_SendMessage5b, heldRounds + 1). Marks the use handled; a player user sees
    the text 0x10a9 (the target) inside 0xfe8 in the use-object panel. Returns 1. */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between ai_UseGoodDrainActionPoints8 and ai_UseGoodHoldRound) are ours, the
+   minimum that has the fitted key (320, 39): 33 stores through p, 39 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_usegood_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+  gm_GoodBld[6] = a;
+  gm_GoodBld[7] = a;
+  gm_GoodBld[8] = a;
+  gm_GoodBld[9] = a;
+  gm_GoodBld[10] = a;
+  gm_GoodBld[11] = a;
+  gm_GoodBld[12] = a;
+  gm_GoodBld[13] = a;
+  gm_GoodBld[14] = a;
+  gm_GoodBld[15] = a;
+  gm_GoodBld[16] = a;
+  gm_GoodBld[17] = a;
+  gm_GoodBld[18] = a;
+  gm_GoodBld[19] = a;
+  gm_GoodBld[20] = a;
+  gm_GoodBld[21] = a;
+  gm_GoodBld[22] = a;
+  gm_GoodBld[23] = a;
+  gm_GoodBld[24] = a;
+  gm_GoodBld[25] = a;
+  gm_GoodBld[26] = a;
+  gm_GoodBld[27] = a;
+  gm_GoodBld[28] = a;
+  gm_GoodBld[29] = a;
+  gm_GoodBld[30] = a;
+  gm_GoodBld[31] = a;
+  gm_GoodBld[32] = a;
+  gm_GoodBld[33] = a;
+  gm_GoodBld[34] = a;
+  gm_GoodBld[35] = a;
+  gm_GoodBld[36] = a;
+  gm_GoodBld[37] = a;
+  gm_GoodBld[38] = a;
+}
+#endif
 int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
   AMOUNTCFG cfg;
   char text[0x200];

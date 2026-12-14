@@ -296,57 +296,6 @@ int ai_PokerDrawCard(int owner) {
 }
 /* 0x4a77e0, the NPCs exchange a card by their strategy (seat->strategy): keep pairs (1), the most common rank (2) */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between ai_PokerDrawCard and ai_PokerNpcExchange) are ours, the
-   minimum that has the fitted key (176, 0): 42 stores through p */
-void icf_poker_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  p[12] = a;
-  p[13] = a;
-  p[14] = a;
-  p[15] = a;
-  p[16] = a;
-  p[17] = a;
-  p[18] = a;
-  p[19] = a;
-  p[20] = a;
-  p[21] = a;
-  p[22] = a;
-  p[23] = a;
-  p[24] = a;
-  p[25] = a;
-  p[26] = a;
-  p[27] = a;
-  p[28] = a;
-  p[29] = a;
-  p[30] = a;
-  p[31] = a;
-  p[32] = a;
-  p[33] = a;
-  p[34] = a;
-  p[35] = a;
-  p[36] = a;
-  p[37] = a;
-  p[38] = a;
-  p[39] = a;
-  p[40] = a;
-  p[41] = a;
-}
-#endif
 void ai_PokerNpcExchange(void) {
   int cnt[6];
   int s, g, j, i, n, k;

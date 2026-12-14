@@ -2187,7 +2187,7 @@ extern int gm_GoodBld[732]; /* f3gm's */
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place (between ai_CalcMeisterDiebe and ai_CalcMeisterRaeuber) are ours, the
-   minimum that has the fitted key (208, 9): 40 stores through p, 9 into f3gm's gm_GoodBld (a DIR32 each) */
+   minimum that has the fitted key (208, 10): 39 stores through p, 10 into f3gm's gm_GoodBld (a DIR32 each) */
 void icf_ai_1(int *p, int a) {
   p[0] = a;
   p[1] = a;
@@ -2228,7 +2228,6 @@ void icf_ai_1(int *p, int a) {
   p[36] = a;
   p[37] = a;
   p[38] = a;
-  p[39] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -2238,6 +2237,7 @@ void icf_ai_1(int *p, int a) {
   gm_GoodBld[6] = a;
   gm_GoodBld[7] = a;
   gm_GoodBld[8] = a;
+  gm_GoodBld[9] = a;
 }
 #endif
 void ai_CalcMeisterRaeuber(AICHAR *ch) {

@@ -112,7 +112,8 @@ def find_def(L, name):
     """the line where function name's definition starts, its comment blocks right above included"""
     pat = re.compile(r'^[A-Za-z_].*\b' + re.escape(name) + r'\s*\(')
     for i, l in enumerate(L):
-        if pat.match(l) and not l.rstrip().endswith(';'):
+        if pat.match(l) and (not l.rstrip().endswith(';') or               # K&R: `f(a, b) int a;` on one line
+                             re.search(re.escape(name) + r'\s*\([^)]*\)\s+[A-Za-z_][^;]*;\s*$', l)):
             j = i
             while j < len(L) and '{' not in L[j] and not L[j].rstrip().endswith(');'):
                 j += 1                                  # K&R parameter declarations end with ';'

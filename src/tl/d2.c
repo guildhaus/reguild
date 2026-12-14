@@ -522,17 +522,6 @@ void d2_AddShape(int x, int y, int w, int h, D2VIEW *buf) {
 /* 0x4690b0, data of the picture idx, loading it if needed; a frame (type 5 or 8) of another picture gives
    the data of that picture and sets d2_PicShift to the distance of the two */
 
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between d2_AddShape and d2_GetPic) are ours, the
-   minimum that has the fitted key (32, 3): 3 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_d2_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-}
 void *d2_GetPic(int idx) {
   int base;
 

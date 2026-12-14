@@ -1872,20 +1872,6 @@ void d3fl_DrawWater(D3FLMAP *map, D3FLTILE *t) {
 /* tl:0x439930, d3_Render's: animates the water (animate != 0) and draws the water of the visible tiles in the map's
    world transform */
 
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between d3fl_DrawWater and d3fl_DrawWaters) are ours, the
-   minimum that has the fitted key (48, 6): 6 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_d3_fl_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-}
 void d3fl_DrawWaters(D3FLMAP *map, char animate) {
   D3DXMATRIX m;
   D3FLTILE *t;
@@ -2122,6 +2108,20 @@ char map_Pick(D3FLMAP *map, D3VECTOR *pos, char lod, int *px, int *py,
    -1. The projected point w is a block local of the inner loop (the *h load ahead of its stores: w has not
    escaped yet, tl:0x43a63e); dy before dx, h stepped before i. */
 
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (between map_Pick and map_PickScreen) are ours, the
+   minimum that has the fitted key (48, 6): 6 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d3_fl_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+}
 int map_PickScreen(D3FLMAP *map, int x, int y, float r, D3VECTOR *out) {
   D3DXMATRIX m, ident;
   D3DXVECTOR3 s;
