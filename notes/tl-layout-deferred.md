@@ -6,6 +6,53 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 49 (2026-12-14): d3anim_WriteVerts only (the slot loop's base found; case 3's term order)
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 3818 -> 3298 (dcp,
+at its room 4128; c1ids score 372 -> 274 differing instructions, size 4127 = the image's). Commits 55f8ce12,
+f84d4652.
+
+**The slot loop's base (round 15 / 42 / 48's ~1600 bytes): a user pointer at nextFrame, not a use count.** Round
+48's proof stands (no source gives nextFrame the counts against the weight's 14), but the counts are not the
+only way: the slot walk written as d3_InitSurf's (src/tl/d3_engine.c, byte in exe and TL)
+`for (j = 0, t = &s->slots[0].nextFrame; j < 3; j++, t += sizeof(D3ANIMSLOT) / sizeof(int))` with every slot
+access through `((D3ANIMSLOT *)(t - 1))` (a macro sl, ours) gives esi = t exactly (tl:0x42ee6a, fields at [esi +
+0x64] / [esi + 0x3c], the slot `lea [esi - 4]` twice). c2base still shows the weight temporary winning the merge
+(t7c8 #3c n=18) and the user variable t deferred (CAND ta n=2, not rewritten: a user variable is never rewritten
+onto a temporary); the field temporaries are re-expressed on t later (the same happens to a `D3ANIMSLOT *sl`
+stepped with sl++, which is why those forms base at +0). Probes: a slot local `sl = (D3ANIMSLOT *)(t - 1)` for
+all accesses gives the weight base back (3816); t without j (`t < &s->slots[3].nextFrame`) 3793 and +32 bytes;
+nextFrame read as `*t` with a slot local 3882; the spellings `(t + -1)`, `&t[-1]`, `(char *)t - 4` are one code.
+- Probes that do not count: a float copy `wt = sl->weight` (uses drop to 2-3, but wt lives on the x87 stack:
+  `fld st(0)` 12 times, not the image's 13 reloads); `if (0) {..nextFrame..}` and `if (x == x)` (folded by C1:
+  no uses); `sl->nextFrame = sl->nextFrame` (+1 use, a store). Index and pointer forms of one field ARE separate
+  candidates (`s->slots[j].weight` beside `sl->weight`: two temps, the pointer-derived group listed first), but
+  with two forms the weight's 13 reads still cannot be split below the other members' total (worked out: nextFrame
+  needs >= 3 reads).
+- Left in the slot loop (8 instructions, tl:0x42ee97..0x42eebc): the image reads the frame index through the slot
+  register (`lea ecx, [esi - 4]; mov eax, [ecx]`, ecx pushed for d3anim_BlendWeights) and loads n into ebp first;
+  ours folds the read to `mov ebx, [esi - 4]`. c2base: the frame read and the call argument are one temporary
+  (26f t #4, 3 uses) in both; ours re-expresses each use on t (the load folds), the image keeps one value. Not a
+  priority (hksweep over 12 locals x {-60,-20,20,60}: all 53), not the k spelling (5 forms), not a slot local for
+  the read / call (3 placements: 56).
+
+**Case 3's term order.** All 720 orders of the six pk * S products, written alike in the x / y / z lines, scored
+by c1ids (instructions): pk00, pk11, pk21, pk20, pk10, pk01 gives 274 (plain order 372) and the image's size 4127
+(the plain order is 4 bytes over, 4144 room-wise); 416 of the 720 give size 4127. The image's products (x: S23,
+S10, S00, S03, S20, S13; y: S01, S04, S24, S11, S14, S21; z: S02, S25, S12, S15, S22, S05, tl:0x42f2d3..) are a
+C2 sort, so the source order acts only through ids; x line alone (720 more) best 250 at size 4131 or 270 at 4127.
+Id oracle (`--greedy --joint --passes 3`, 673 candidates): 372 -> 353 only; `--deltas wide --lines` on the x line:
+-1 at best. So the case loops' SIB operand orders ([edi + edx] against [edx + edi], ~40 sites) and the preheader
+differences are not single-id decisions: they hang on the IV structure of the case loops (which pk differences the
+THIRD path makes; case 3's preheader tl:0x42f186).
+
+**What is left** (c1ids --show, 274 instructions): 136 are frame slots only (the temporaries' and locals' [esp +
+X]: c2frame lists ~130 symbols, most counts 2..11, unstable sort; to be done after the code settles, since every
+code change moves the counts), the rest: the slot loop's 8 (above), the case 3 / case 2 preheaders (the IV
+difference temporaries' order, tl:0x42f1bd..0x42f240, tl:0x42f726), ~40 SIB orders, one fsub / fmul pair
+(tl:0x42fa35) and one `add esi, 3` (tl:0x42fb09) placement. Raw image: WriteVerts is back at its room, so the
+layout is round 47's.
+
 ## Round 48 (2026-12-14): d3anim_WriteVerts only (the slot loop's base, the case loops' term orders)
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room (no `grow`); no listed item fell. No

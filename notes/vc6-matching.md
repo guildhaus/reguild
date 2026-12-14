@@ -3625,6 +3625,16 @@ d2_OpenForm, 325 -> 2 ins):
   read 13 times in the code is a floor no other field can be argued past without as many reads of its own.
   `C2BASE_FORCE=OFF` (c2base.c) makes the member at `x + OFF` win every compare: a probe of what the code would be
   with that base, before hunting for its source.
+- **A user pointer variable stepped by the loop keeps the base where no count can (TL d3anim_WriteVerts, round 49,
+  3818 -> 2201 at the intermediate size).** The merge only rewrites temporaries; a user variable that is itself an
+  induction variable of the loop (`t += k` in the for step) is deferred when it loses a compare (c2base: `CAND ta
+  .. LEADER ta`, no REWRITE) and the surviving field temporary is re-expressed on it afterwards, so the code's base
+  is the user variable whatever the field counts are. That is why `D3ANIMSLOT *sl` stepped with sl++ bases at +0,
+  and why a base at an inner field (esi = &slots[j].nextFrame with the record at [esi - 4]) is a pointer to that
+  field stepped by the record size, the record reached as `((T *)(p - 1))` (d3_InitSurf's form). Every record
+  access must go through the stepped pointer: a record local assigned from it (`sl = (T *)(p - 1)`) is
+  copy-propagated into ordinary candidates and the counts decide again. The image's sign: the record pointer as
+  `lea [esi - 4]` (one per use group) beside fields at odd displacements from esi.
 - **The preheader order decides which registers the values in front of the loop may take** (gm_ListWorkers byte, 54
   ins -> 0; read with `C2TRACE_IL=1 c2trace --raw` and c2base). Every reduced temporary's init stands in the
   preheader in creation order (ascending temp id), a round's walk temporaries before the temporaries made from
