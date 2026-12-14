@@ -301,10 +301,11 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
    are small). The size tests set mixed too, and the tile branch runs under `if (mixed != 0)`: the image lays the
    tile branch first and jumps to the atlas branch (tl:0x469e4a je); a tile copy runs under `if (n != cnt)`, the
    whole-tile copy in the else (tl:0x46a098 je to tl:0x46a192). Draft (at the image's size; round 34, with
-   d2_GetFileShape in another object: 2042 -> 174 differing bytes, f / b / the 0 in the image's esi / ebp / edi):
-   the frame 4 bytes larger (0x23c against 0x238) and the min / max slots (ours stores maxw = -1 to [esp + 0x10]
-   before the size tests, the image keeps it in ebx and stores it behind the loop, tl:0x469dee). The min / max
-   loop's f->n reload: d2_GetFileShape's note (src/tl/shp.c). */
+   d2_GetFileShape in another object: 2042 -> 174 differing bytes, f / b / the 0 in the image's esi / ebp / edi;
+   maxw = -1 among the other three min / max inits: 174 -> 95, maxw in ebx through the loop and stored behind it,
+   tl:0x469dee, VC6 still hoists the -1 above the size test, tl:0x469d65 `or ebx, -1`). Left: the frame 4 bytes
+   larger (0x23c against 0x238) and the slots' packing, and b->n = 0 stored before f->pad09's load (tl:0x469d0f).
+   The min / max loop's f->n reload: d2_GetFileShape's note (src/tl/shp.c). */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
   D2FILESHP *fs;
@@ -330,9 +331,9 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
     b->alpha = 0;
   else
     b->alpha = 1;
-  maxw = -1;
   if (f->n > 1 && (f->w >= 0x80 || f->h >= 0x80)) {
     minw = 0x800;
+    maxw = -1;
     minh = 0x800;
     maxh = -1;
     for (i = 0; i < f->n; i++) {
