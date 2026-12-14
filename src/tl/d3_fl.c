@@ -860,7 +860,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
 /* tl:0x436740, finds the water tile type ("WASSER"), builds the water height map, its regions and the water
    strips of the tiles, their index buffers (the triangles region by region, "d3fl:TileRegions") and the size of
    their vertex buffers (d3fl_Inflate creates them) 
-   Draft: 0x10 longer than the image; before the TL tile part (from +0xc80) stack slots only. Round 14: the
+   Draft: 0x10 longer than the image until round 35 (now at its room with the OURS-SIZE mn below); before the TL tile part (from +0xc80) stack slots only. Round 14: the
    diagonals loop's `(j + 1) & map->mask` (j + 1 first in the image) wants the optimizer's first id one C1 block
    later (0x7c0), which breaks the mask loop's orders (51 masked hunks): the two windows exclude each other. The
    tile part's extra bytes are allocation: ours keeps t in ebx in both arms of the TileRegions alloc (a jmp over
@@ -880,7 +880,7 @@ void d3fl_PrepareWater(D3FLMAP *map) {
   int oldn, i, j, x, y, k, x0, x1, y1, np, npoly, first, left, pos;
   int n, reg, nidx, start, vmin, vmax, i0, i1, i2;
   unsigned char found, in, instrip, v, h0, h1, q;
-  int tx, ty;
+  int tx, ty, mn; /* mn: ours, OURS-SIZE (round 35) */
 
   oldn = map->nregions;
   map->nregions = 0;
@@ -1069,24 +1069,31 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       for (j = 0; j < 8; j++)
         for (i = 0; i < 8; i++)
           if (map->tiles[j][i].water) {
+            /* OURS-SIZE (round 35): mn, ours: a copy of map->n read by the strips' allocation and the strip
+               loop's tests up to the instrip start (the rest reads map->n). The image keeps map->n's CSE in one
+               slot ([ebp - 0x1c], tl:0x43718b) where ours stored it in two; with mn the function reaches its
+               room (4560 -> 4544; raw 4550 -> 4530, the image's 4535; relocations unchanged), differing
+               3328 -> 2845. mn through the whole tile part, or from y1 on, is 16 bytes short; fewer uses keep
+               the 4560. */
+            mn = map->n;
             t = &map->tiles[j][i];
             if (!t->wregions)
-              t->wregions = mem_Alloc(map->n * map->n / 2 * sizeof(D3FLWREG),
+              t->wregions = mem_Alloc(mn * mn / 2 * sizeof(D3FLWREG),
                                       "d3_fl:Water(strips)");
             r = t->wregions;
             np = 0;
             npoly = 0;
-            y1 = j == 7 ? map->size - 4 : (j + 1) * map->n;
-            for (y = map->n * j; y <= y1; y++) {
+            y1 = j == 7 ? map->size - 4 : (j + 1) * mn;
+            for (y = mn * j; y <= y1; y++) {
               instrip = 0;
-              x1 = i == 7 ? map->size - 4 : (i + 1) * map->n;
-              for (x = map->n * i; x <= x1; x++) {
+              x1 = i == 7 ? map->size - 4 : (i + 1) * mn;
+              for (x = mn * i; x <= x1; x++) {
                 k = (y & map->mask) * map->size + (x & map->mask);
                 if (!instrip) {
                   if (map->water[k] > 0 &&
-                      ((y < (j + 1) * map->n && x < (i + 1) * map->n &&
+                      ((y < (j + 1) * mn && x < (i + 1) * mn &&
                         cmask[k] < 0xff) ||
-                       (y > map->n * j && cmask[k - map->size] < 0xff) ||
+                       (y > mn * j && cmask[k - map->size] < 0xff) ||
                        (x > map->n * i && cmask[k - 1] < 0xff))) {
                     instrip = 1;
                     r->y = y;
