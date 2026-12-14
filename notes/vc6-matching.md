@@ -3288,6 +3288,11 @@ copied back into short predecessors only after all of this.
   ecx,0x23 / mov [dead slot],ecx`): the whole five-way key chain for the second character too (amt_Rating).
 - **A redundant-looking compare**: read the polarity from the bytes. `cmp 6 / je body / cmp 7 / je skip` is `kind
   == 6 || kind != 7` (0x5a8d80). Three float compares (`>= 80`, `>= 30`, `< 30`) need `else if (x < 30.0f)`.
+- **A search loop whose exhausted path returns at once (`je <ret -1>` straight from the loop's test)**: the
+  found / not-found flag is a variable set to a constant before the loop and to the index inside it, tested
+  after the loop: `i = -1; for (j = 0; j < n; j++) if (free(j)) { i = j; break; } if (i == -1) return -1;`. On the
+  exhausted path i is the constant -1, so VC6 threads that test into a direct jump to the return (d2_CreateWindow,
+  tl:0x461fad; 850 -> 718). Testing the counter (`if (j == n) return -1;`) keeps a compare after the loop.
 - **Threading**: `if (!x && c) f(0,0); else if (c) f(v,1);` tests x once (`else if (x && c)` keeps a test); `sel =
   cur` lets VC6 skip a compare when the loop is skipped: reload instead.
 - **A dead `cmp eax,0x71b; jne <next instruction>`, a `mov` scheduled between the cmp and the jne**: the body was
@@ -5103,6 +5108,15 @@ load's displacement and base, so the keys need not be worked out by hand.
   whole expression only **id & 3 of the address temporary** is left. The second simplification sorts again: the
   load whose address temporary has the larger `id & 3` comes first; equal: the order stays (the larger offset
   first).
+- **This holds for a SUBTRACTION too** (round 44, a probe on d2_DrawSlider's `(spr3->h - spr0->h) / 2`): the
+  operands of a non-commutative `sub` are evaluated in the same key order, so the SUBTRAHEND is loaded first when
+  its address temporary has the larger `id & 3`; the minuend then needs the register and the subtrahend is
+  evicted (`mov ecx, eax`, the image's tl:0x45bbfd). Which of two field loads is read first is therefore a
+  property of the whole function's value-numbering walk (every distinct expression before it shifts the ids),
+  not of the expression's spelling: every spelling of the difference is one code. Changing it needs entries added
+  or removed in the walk between the two address expressions' first uses, and each such change moves every later
+  id's residue as well (round 44 measured the residues of ten field addresses over 1170 two-step mutants of
+  DrawSlider: no mutant with a small code change set the four residue constraints the image needs).
 - The address temporary's id is the optimizer's first id (c2ids `--acct`) plus the rank of the expression
   `w + off` in the expression table (hash.c: FUN_10725fb2 / FUN_10726b3f / FUN_107224d5 look an expression up by
   opcode, type and operands and FUN_107229dc adds it with a new temporary when it is not there). The table is

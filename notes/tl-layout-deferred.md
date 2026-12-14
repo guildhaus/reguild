@@ -6,6 +6,45 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 44 (2026-12-14): d2_CreateWindow; the sub-operand order is a residue of the value-numbering walk
+
+Exe and server image=equal; TL byte 8457 (no new byte item), drafts 36; no listed item fell. Off their rooms
+still: d2_DrawSlider 4688 (room 4704), d2_DrawTextLine 1536 (room 1488). icfsim after tl_link.py: 62 of 64 groups
+`same` (the tl_fit_state.txt state holds).
+
+**Committed:**
+- d2_CreateWindow 850 -> 718, size 960 = room (369648f2): the free-slot scan is `i = -1; for (j ..) if (!active)
+  { i = j; break; } if (i == -1) return -1;`: on the exhausted path i is the constant -1 and VC6 threads the test
+  into the image's direct `return -1` (tl:0x461fad); the index stored at tl:0x461fbb. The OURS-SIZE
+  `if (0) d2_GetObjPicSize(0, &i, 0)` now takes &i (without it 944). Left: i and j are one allocator candidate
+  (the image has j in eax in the scan and i in its slot / edi from tl:0x462270 on) and the field stores' scratch
+  registers. Not applied: the store order x, h, w, y, flags (231 in dcp try, but no reason for that order in the
+  source; skeleton hkdiff 35 against 45). Without result: i / j use-site swaps (768), `if (0)` / self-assignments
+  of 10 variables at 60 places (1201), i / j types (75), `C2HACK=_i` (i and j are one candidate).
+
+**DrawSlider: the cause measured, no source form found.** A probe confirmed that the operands of a SUBTRACTION are
+ordered like a commutative sum's (notes/vc6-matching.md, the hash section): the subtrahend of `(spr3->h -
+spr0->h) / 2` is loaded first exactly when its address temporary's `id & 3` is larger. The image needs four such
+residue relations at once (c2ids --vn; ids in ours today): A `r(spr0 + 6) > r(spr3 + 6)` (the greyed arm), B
+`r(spr1 + 2) > r(spr3 + 2)` (the vertical loops), C `r(w + 0x10) >= 1` (`spr0->w + w->x + len` puts w->x before
+len, key 0x101e0), D `r(w + 0x1c) > r(w + 0x14)` (`w->h - spr0->h + w->y`); ours satisfies none. A beam walk
+over the climb mutants scored by A..D (scratch vwalk.py, 147 single and 1170 double mutants) found three of four
+only with a float local for spr0->w and a counter change (code distance 570+ of the listing), never four; the
+2048 loop-counter (k / i) combinations and 504 unused declarations change no residue the right way.
+
+**DrawTextLine: not applied.** A segment pointer `t = &d2_TextSegs_tbl[j]` for every field access gives the room
+(1488) and 1034, but the image indexes the table in the segment loop (`xor edi, edi; mov al, [edi +
+d2_TextSegs_tbl]`, the head) where the pointer form holds `d2_TextSegs_tbl + 0x108` in edi: not the image's code.
+Also size 1488 in the sweep: the saved flags inlined (1391), `start = (signed char)saved & 8 ? 1 : 0` (1003 at
+1504).
+
+**Tried, without result:** init_SetDetailLevel (154): `set` defaulted before the size test (three orders),
+`int set` (89 but the dword compares, as noted before), the size test's arm written out as its own block, a
+switch, a goto into the set-2 arm: one code or worse. d3s_ShadowTriangle (126): 20 orders of the three corner arms'
+assignments (`d = l = t` etc.): one code. d8_EnumAdapters (388): the image lays out the D16 keep block BEFORE the
+remove block (tl:0x418481 keep, tl:0x41849a remove); the negated condition, `!(..)`, an else-if with `<` / `&&`,
+nested ifs, the outer test negated with `continue`: one code (all the same graph); two keep copies 442..478.
+
 ## Round 43 (2026-12-14): real causes applied with the sizes off (the new policy); the layout cost
 
 Policy of this round (the user's): a real cause (the image's code at its site) is applied even when the function's
