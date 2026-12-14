@@ -770,9 +770,10 @@ void d2_SetQuadAlpha(D2VERTEX *v, unsigned char a) {
    (tl:0x46ac54 fld 1.0; fdiv) and wf, hf are divided by the slot (tl:0x46acb9 / 0x46acf0 fdiv). A float
    division by (float)tw becomes a multiply by that reciprocal (VC6 does so for every float division by one
    value); only a double division keeps the fdiv, so the casts are ours (round 41).
-   Draft: 14 bytes, one scheduler region: the image's block holds one IL tuple more before the load at
-   tl:0x46ad34 (the 81-tuple region cut one tuple earlier puts d2_SetQuadColour's pushes before `fadd [edx]` as
-   in the image: c2sched hack); no self assignment or dead store anywhere in the block adds it. */
+   uw is assigned inside the first u sum (round 46, found by climb's inexpr operator): the image's block holds one
+   IL tuple more before the load at tl:0x46ad34 (the 81-tuple scheduler region is cut one tuple earlier, so
+   d2_SetQuadColour's pushes stand before `fadd [edx]`); a separate statement, self assignments and dead stores
+   did not add it. */
 D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
   D2QUAD *q;
   float du, dv, uw, vh, wf, hf, z, rhw;
@@ -822,8 +823,7 @@ D2QUAD *d2_QueueShape(int x, int y, D2SHP *s, float scale) {
       q->v[0].v = dv + s->coords->v;
       q->v[1].z = 1.0f - z;
       q->v[1].rhw = z + 0.01f;
-      uw = (double)wf / (float)tw;
-      q->v[1].u = uw + s->coords->u + du;
+      q->v[1].u = (uw = (double)wf / (float)tw) + s->coords->u + du;
       q->v[1].v = s->coords->v + dv;
       q->v[2].z = 1.0f - z;
       q->v[2].rhw = z + 0.01f;

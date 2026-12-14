@@ -1320,6 +1320,7 @@
 0x0046a8a0 d2_SetQuad
 0x0046a990 d2_SetQuadColour
 0x0046a9e0 d2_SetQuadAlpha
+0x0046aa10 d2_QueueShape
 0x0046adc0 d2_DrawShp
 0x0046af70 d2_QueueQuad
 0x0046b1e0 d2_QueueAtlasQuad
