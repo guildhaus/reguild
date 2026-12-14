@@ -1794,11 +1794,19 @@ typedef struct D3ANIMVERT {
    notes/vc6-matching.md); a user pointer variable stepped by the loop is kept as the base whatever the counts,
    and the slot is reached as `(D3ANIMSLOT *)(t - 1)` (no slot variable: a `sl = (D3ANIMSLOT *)(t - 1)` local
    gives the weight base again). The macro sl is ours (the cast written out each time is the same code).
+   The first scale product of each frame reads through the array, the frame pointer is taken behind it (ours,
+   chosen by the image, round 50): the image reads the frame index through the slot register (tl:0x42eead `mov
+   eax, [ecx]`, ecx = `lea [esi - 4]`, pushed for d3anim_BlendWeights), scales it in its own register and adds
+   the frames base as a separate step (tl:0x42eebc `lea ebx, [eax + edx]`). With `f1 = &..frames[..frame]` first
+   VC6 builds the scaled index in f1's register (`mov ebx, [esi - 4]; lea ebx, [ebx + ebx*2]; shl ebx, 6; add
+   ebx, edx`, the load folded onto esi): the index product must be a common subexpression of two uses (the first
+   product's address and the pointer) to be kept apart. Both frames written so: f1 alone gives f1 / f2 in ebp /
+   ebx (the image's ebx / ebp only with f2 alike).
    Case 3's product terms in the order pk00, pk11, pk21, pk20, pk10, pk01 (ours, chosen by the image: of the 720
    orders, written alike in the three lines, it gives the image's size 4127 and the fewest differing instructions,
    274 against 372 for the plain order; the image multiplies S[2][3], S[1][0], S[0][0], .. tl:0x42f2d3).
-   Draft: left are the frame slots of S / B and the temporaries, the frame index read through the slot register
-   (tl:0x42eead `mov eax, [ecx]`, ours [esi - 4]) and the case loops' preheaders and SIB operand orders. */
+   Draft: left are the frame slots of S / B and the temporaries and the case loops' preheaders and SIB operand
+   orders. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -1822,8 +1830,8 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
 #define sl ((D3ANIMSLOT *)(t - 1)) /* ours: the slot the walk's pointer is in */
     if (sl->data && sl->weight != 0.0f) {
       k = main != sl ? n : 0;
+      sx1 = (sl->weight) * sl->data->frames[sl->frame].scale.x;
       f1 = &sl->data->frames[sl->frame];
-      sx1 = (sl->weight) * f1->scale.x;
       S[k][0] = sx1;
       sy1 = (sl->weight) * f1->scale.y;
       S[k][1] = sy1;
@@ -1835,8 +1843,8 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
       B[k][1] = by1;
       bz1 = (sl->weight) * f1->base.z;
       B[k][2] = bz1;
+      sx2 = (sl->weight) * sl->data->frames[sl->nextFrame].scale.x;
       f2 = &sl->data->frames[sl->nextFrame];
-      sx2 = (sl->weight) * f2->scale.x;
       S[k][3] = sx2;
       sy2 = (sl->weight) * f2->scale.y;
       S[k][4] = sy2;
