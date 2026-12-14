@@ -6,6 +6,59 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 40 (2026-12-14): four drafts byte by TL-only dead stores; sweeps over all 41 drafts
+
+Raw image 24638 -> 24549 bytes differ (.text 24604 -> 24515, .rdata 34 -> 34, .data / .data1 / .rsrc / headers 0).
+Exe and server image=equal; TL byte 8452 -> 8456, drafts 41 -> 37; no function size changed, so the layout, the
+import table and the ICF state stay (tl_link.py + icfsim: predicted 64 = link.log 64, survivors wanted 62 / 77, as
+round 39; tl_fit_state.txt unchanged).
+
+**Byte this round** (each an `if (0) v = 0;` at the function's first statement, `#ifdef DCP_TARGET_tl` because the
+exe's copy changes with it; comments in the sources): ai_CalcMeisterWache (gx, 10 bytes: gx / gy slots swapped),
+ai_CalcMeisterDiebe (bt, 10: its grid walks' slots; measured with Wache's store in place, alone i / bb / v / bestw
+did it), ai_ChangeProfessionWindow (cost, 9: the parameter load one instruction early), ai_TutorialInitChapter3
+(head, 60). All four are the declaration-set / tie-break functions of notes/vc6-matching.md: an earlier reference
+of one local (dead code, no instruction) puts the tie the TL's declaration set decided the image's way. A dead
+store AFTER the last statement does nothing; the variable matters (Wache: only gx; `if (0) i = 0;` or a dead
+memset / strcpy into buf do not).
+
+**Sweeps run over the drafts** (dcp try, scratch generator: every local / parameter; results = control unless named):
+- `if (0) f(&v);` at the top and at the end (all 41): besides the four above, bytes fell only by moving the frame
+  or a shift: d3fl_BuildLayers &bestmask 4667 -> 1807 (mask in memory as the image, but bestmask gets its own slot:
+  frame 0x64 against 0x60, every slot 4 off), d2_QueueShape 723 -> ~390, d3anim_WriteVerts &i 3310 (size 3552,
+  off the room). Not applied: they move the code away from the image's frame.
+- `if (0) v = 0;` before every statement for every local (the drafts below 4300 bytes of differing, 37k variants):
+  no draft byte; d2_QueueShape 723 -> 387 with any dead store between the if block and `return q` (a tail-alignment
+  shift, the return-0 join below unchanged; not applied); everything else <= 8 bytes better.
+- `v = v;` before every statement (d3fl_BuildLayers, 1888 variants): all = control.
+- A dead block of 1..63 `iv = iv * iv + iv;` at the top (the C1 id-shift lever) for the SIB-order drafts
+  (d3iot_LoadBGF, d3anim_CalculateAnimNormals, d2_OpenForm, cm_RunCouncilSession, d2_DrawWindowText,
+  d3sky_DrawLayer, d3iot_ExpandVerts, d2_PlanTiles): no hit (LoadBGF's window needs 17..29 value numbers fewer
+  or 31 C1 blocks + 3..15 VN, which block steps cannot give; round 12's analyses stand).
+
+**What each remaining draft needs** (new findings this round; the rest as in notes/tl-draft-causes.md):
+- d3fl_BuildLayers (4667): mask lives in memory in the image (slot -0x3c, reloaded at the back edge tl:0x43531f and
+  at the step tl:0x43554c); ours splits it and gives the head piece edi (c2trace: mask#4, pass 23, prio 12 sav 16).
+  C2SAVQ=473:-20 (that piece unprofitable) removes the edi piece (hkdiff 58 -> 47) but not the image's reload at the
+  loop top; no dead store / self assignment moves it. Most of the 4667 are the 3-byte shift behind tl:0x43531d.
+- d2_QueueShape (723): two causes read from the image: (1) every clip failure and the SetQuad failure jump to the
+  first `return 0` (tl:0x46aa66, inside the flush test), ours merges them into a second copy (tl:+0x226); a goto to
+  the first one, `return q`, `return q = 0` do not merge; (2) tw: the image stores the int texture width to a slot,
+  filds it and stores the float back into the same slot (tl:0x46ac48..0x46ac50), then 1 / tw (fdiv by the slot) for
+  du / dv and wf / tw, hf / tw; `float tw` gives the fdivs but loads with `fild [ecx + 4]` directly (727).
+- The SIB / commutative-order drafts (LoadBGF 1, AnimNormals 6, OpenForm 4, DrawWindowText 7, cm_RunCouncilSession
+  4, d2_DrawWindow 4): ids, not dead-code reachable (above).
+- The other large drafts (WriteVerts, PrepareWater, DrawSlider, ShadowCB, DrawTextLine, AlchemistCandidates,
+  CreateWindow, ...): no sweep hit; their round 29..35 causes stand.
+
+**The cause table, round 39 -> round 40** (bytes of the raw image):
+
+| # | cause | round 39 | round 40 |
+|---|---|---|---|
+| a | the drafts' own bytes (41 -> 37 drafts) | 21406 | 21317 |
+| b | the two library ICF groups (createmesh NeighborInfo ctors (3, 0), cd3dxcodec destructors (5, 1)): .text 3198, .rdata 34 | ~3232 | ~3232 |
+| f | anything else | 0 | 0 |
+
 ## Round 39 (2026-12-14): the pivot-preserving solver; the `return 0` group right, 62 / 64
 
 Raw image 522055 -> 24638 bytes differ (.text 521562 -> 24604, .rdata 99 -> 34, .data 394 -> 0, headers 0). Exe and
