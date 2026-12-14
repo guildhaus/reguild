@@ -3609,6 +3609,22 @@ d2_OpenForm, 325 -> 2 ins):
   byte members makes each its own candidate and moves the base (d2_OpenForm's item loop: kind 6 uses against type
   4 + 1 + 1 = 6 only with the shifts). (5) The init order in the preheader is the creation order of the survivors: a
   family whose survivor comes from a later round (read through a pointer) is initialised after one made by index.
+- **The rest of the merge, read in FUN_107518f3 (TL round 48, d3anim_WriteVerts).** A family is: same type class
+  (FUN_10701e39), same first operand of the defining expression (FUN_10703b3f), same op, same induction node
+  (FUN_107274ae: the 0x19 node the init chains to). When C takes over L (`uses(C) >= uses(L)`), every remaining
+  candidate of that round is dropped from the list; the next round starts with C as the leader holding both
+  counts. Before each rewrite the THIRD path (FUN_10755af0) looks for an existing temporary both can be expressed
+  on; it applies only when the difference tuple is a load / address (0x25d / 0x262) or a subtraction (0x26f)
+  whose operand is a variable (kind 3 / 4, mask 0x18), i.e. two arrays walked by one index. A constant
+  difference (fields of one record) never takes it. The two sticky conditions are the leader being a user
+  variable (kind 1 / 2) live at the exit (local_2c) and the flag local_28 = bit 0x10 clear on the increment's
+  operand (`INC-FLAG28` in c2base; seen only for counters stepped several times in one statement). The veto
+  FUN_10755cb0 skips C when the temporary to be rewritten is referenced between the two increments.
+  Consequence for a record walk: each float field read counts once per read (float loads are never CSEd before the
+  walk), an int field read many times counts each read too (CSEd only later, one load is left), so a float field
+  read 13 times in the code is a floor no other field can be argued past without as many reads of its own.
+  `C2BASE_FORCE=OFF` (c2base.c) makes the member at `x + OFF` win every compare: a probe of what the code would be
+  with that base, before hunting for its source.
 - **The preheader order decides which registers the values in front of the loop may take** (gm_ListWorkers byte, 54
   ins -> 0; read with `C2TRACE_IL=1 c2trace --raw` and c2base). Every reduced temporary's init stands in the
   preheader in creation order (ascending temp id), a round's walk temporaries before the temporaries made from

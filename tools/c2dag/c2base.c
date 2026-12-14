@@ -102,13 +102,32 @@ static void desc(void *tuple)
     fprintf(out, " n=%d", cnt(PTR(sy, 0x50)));
     uses(sy);
 }
+static long initoff(void *tuple)
+{
+    void *pt, *o; int n = 0;
+    if (!tuple || IsBadReadPtr(tuple, 0x24)) return -1;
+    pt = PTR(tuple, 0xc);
+    if (!pt || IsBadReadPtr(pt, 0x24)) return -1;
+    for (o = PTR(pt, 0x1c); o && !IsBadReadPtr(o, 0x34) && n < 4; o = PTR(o, 0), n++)
+        if (U8(o, 8) == 7) return (long)U32(o, 0x18);
+    return -1;
+}
+static long forced = -2;
+/* C2BASE_FORCE=OFF (hex): the family member whose init is `x + OFF` wins every compare (a probe: what the code
+   would be with that base) */
+static int forcing(void *tuple)
+{
+    if (forced == -2) { const char *f = getenv("C2BASE_FORCE"); forced = f && *f ? strtol(f, 0, 16) : -1; }
+    return forced >= 0 && initoff(tuple) == forced;
+}
 /* sp: [0]=arg, [1]=eflags, [2]=edi, [3]=esi, [4]=ebp, [5]=esp, [6]=ebx, [7]=edx, [8]=ecx, [9]=eax */
 static void __cdecl hCmp(int id)
 {
     unsigned long *sp = (unsigned long *)&id;
     if (!on()) return;
-    if (id == 0) { fprintf(out, "LEADER "); desc((void *)sp[2]); fprintf(out, "\n"); }
-    else if (id == 1) { fprintf(out, "  CAND "); desc((void *)sp[3]); fprintf(out, "   (leader count now %lu)", U32(sp[5], 0x44));
+    if (id == 0) { fprintf(out, "LEADER "); desc((void *)sp[2]); if (U32(sp[5], 0x28)) fprintf(out, " INC-FLAG28"); fprintf(out, "\n"); }
+    else if (id == 1) { if (forcing((void *)sp[3])) U32(sp[5], 0x44) = 0; else if (forcing((void *)sp[2])) U32(sp[5], 0x44) = 100000;
+        fprintf(out, "  CAND "); desc((void *)sp[3]); fprintf(out, "   (leader count now %lu)", U32(sp[5], 0x44));
         if (U32(sp[5], 0x24) || U32(sp[5], 0x28)) fprintf(out, " LEADER-STICKY[%lu,%lu]", U32(sp[5], 0x24), U32(sp[5], 0x28));
         fprintf(out, "\n"); }
     else if (id == 2) { fprintf(out, "PASS start\n"); }

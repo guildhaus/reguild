@@ -15,7 +15,11 @@ lines of the traced text; op 25e = a load through it, 25d = a store / assignment
 `init=&ARR[x,OFF]` the second number is the hex offset of the expression in the array's record.
 `    REWRITE KIND tA .. onto tB ..` follows each decision: which temporary the rewriter re-expressed onto which
 (LEADER-ONTO-CAND, CAND-ONTO-LEADER, THIRD(a/b) = both onto a new counter); a CAND line ending in
-`LEADER-STICKY[a,b]` marks a leader that wins regardless of counts.
+`LEADER-STICKY[a,b]` marks a leader that wins regardless of counts; ` INC-FLAG28` on a LEADER line marks its
+increment-operand flag (the second sticky condition, local_28).
+Probe: env C2BASE_FORCE=OFF (hex) makes the family member whose init is `x + OFF` win every compare inside the
+traced function (the code then shows what that base would give; it is not a source change). The object is the
+traced build's (build/c2dag/base/<tag>NAME.obj), so score it like any variant.
 The proxy is c2base.c, built on first use into build/c2dag/base.
 """
 import os, re, shutil, subprocess, sys

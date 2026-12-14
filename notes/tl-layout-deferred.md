@@ -6,6 +6,52 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 48 (2026-12-14): d3anim_WriteVerts only (the slot loop's base, the case loops' term orders)
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room (no `grow`); no listed item fell. No
+source change was committed: WriteVerts stays at 3818 (dcp try control 3814). The raw image is round 47's
+(no TL code changed): headers 0, .text 15389, .rdata 34, .data 0, .data1 0, .rsrc 0; total 15423. Committed:
+the c2base probe (`INC-FLAG28` on LEADER lines, env `C2BASE_FORCE=OFF`) and the merge rule's rest in
+notes/vc6-matching.md.
+
+**The slot loop's base is worth ~1600 bytes and has no source form found.** The image keeps
+esi = s + 0x32c (`&slots[j].nextFrame`) and reads data [esi + 0x64], weight [esi + 0x3c] (13 times), sl as
+`lea [esi - 4]` (twice), the frame through sl (`mov eax,[ecx]`). Ours keeps weight (s + 0x368).
+- Probe: with `C2BASE_FORCE=32c` (nextFrame wins every compare, no source change) the function goes from 3702 to
+  2103 differing bytes (c1ids score; size 4131 against the image's 4127) and the slot loop from 26 to 8
+  instructions (masked frame offsets). Left there: the frame index read `mov ebx,[esi - 4]` (ours, folded) against
+  `mov eax,[ecx]` through the materialised sl, and n loaded into ebp before it (image). So the current source shape
+  is the right one under that base (every other access form tried below is 2111..3684 under the same force).
+- Why the walk cannot give it (FUN_107518f3, read this round, see vc6-matching.md): the family is {data #390,
+  nextFrame #32c, weight #368, sl #328}, all constant differences (no THIRD path), no member is a user variable
+  (no local_2c), no increment carries local_28 (INC-FLAG28 never printed in d2 / d3_anim / d3_fl / d3_io_t), no
+  veto fired. So nextFrame must win by counts: uses(nextFrame) >= the leader it meets, with the leader having
+  absorbed whatever came before it in the list (forward order of last occurrence). weight is read 13 times in the
+  image itself (12 products + the test; float loads are not CSEd, so the source has at least these 13 reads):
+  uses 14 with the increment. nextFrame is read once in the image; source reads of it are int loads (CSEd later),
+  so every read the source makes counts. The most a plausible source gives it is 13: all twelve f2 reads as
+  `fr[sl->nextFrame].f` (6 products, packed, normals, 4 radius reads of the nested max) with the frames pointer
+  cached (`fr = sl->data->frames`, data then 3 uses); without the cache every such read is a data use too and data
+  (>= nextFrame + 2) wins. 13 < 14, and in every form data's last use (the cache or a frames read) lands it
+  between weight and nextFrame in the list, so weight meets nextFrame with 16..19.
+- Sweeps (c2base walk per variant): 81 access forms (products / packed+normals / radius / f1 each through the f2
+  pointer, `fr[..]` or `sl->data->frames[..]`): final base weight (54) or data (27), never nextFrame; 64 loop
+  templates (test order, continue, k by if / else, a frames local, f2 before the f1 products, weight first or
+  last in the products): all weight; the stepped `sl++` forms (three): no field candidates at all (base = sl,
+  fields at [sl + k]). Weight through `float *wp = &sl->weight` does make nextFrame win (weight's temporary 2 uses:
+  WA_rrr_p L32c:17), which confirms the count mechanism, but wp stays a register (`fmul [ebx]`), not the image's
+  `fld [esi + 0x3c]`.
+- What could still change it (not found): a source with a 14th nextFrame read (or one weight read fewer) that
+  leaves no code, with data's last use behind nextFrame's; or a slot struct / loop the TL's headers do not show.
+
+**The case loops (term orders, ids).** pk[a][b] pieces take ids by first use in the case-3 x line; the y / z
+lines' orders decide the IV walks. All 720 z-line orders: the image's case-3 preheader loads (edx = [esp + 0x70],
+edi = [esp + 0x78], eax = [esp + 0x7c], esi = edx + 2) never. All 720 orders written alike in the three lines: 8 give
+the image's three IV bases; the best, pk00, pk10, pk11, pk01, pk20, pk21 in every line: dcp try 3814 -> 3783
+(not applied: no reason in the source for that order, and it moves case 2 off). With it, case 3's remaining
+differences are the SIB operand orders ([idx + pk] against ours [pk + idx], ids) and one y / z byte-read order;
+dead-block id shifts on top (`if (0) { k = k * k + k; }` x 1..40) move case 3 to 23 at 13..21 but case 2 off.
+
 ## Round 47 (2026-12-14): d2_LoadBank's frame (sizes[32]); probes and sweeps over the register / scheduling drafts
 
 Exe and server image=equal; TL byte 8463 (no new byte item), drafts 30, none off its room; no listed item fell.
