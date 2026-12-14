@@ -46,14 +46,31 @@ between two constrained temporaries needs.
 `vn [--mark IDS]`: the walk, one row per entry: rank, id, residue, the first file line that uses it, and the
 expression with its operands resolved (`ld(*adr(add(w,#10),#63))` is the load of `w->x`).
 
-`solve --map M`: climb.py's mutation operators over the function; each mutant is compiled once through the proxy,
-its walk read, the constrained expressions found again by their text and their residues checked against the
-allowed sets. Mutants with every residue right are scored against the image and written as a `dcp try` file
-(build/c1ids/NAME.solve.txt). The walk count is a cheap predicate only in the sense that it names the target; every
-mutant still costs one compile (about 0.4 s, run in parallel).
+`solve --map M [--rel R] [--edits FILE] [--generated] [--depth N] [--modulus 4|1024]`: constructive. Single edits
+are generated (climb.py's mutation operators, `mutants()`; or hand edits, one `label ||| old ||| new [||| nth]` per
+line, `\n` for a line break; `--generated` both) and each is compiled once through the proxy: its walk gives the
+shift of every constrained temporary (found again by its expression text), and a second compile with those ids
+mapped back tells whether the edit changes the code otherwise (`neutral`). Combinations of up to `--depth` neutral
+edits whose shifts add up to what the constraints need are put together (line patches; the same declaration
+inserted twice counts once), compiled and scored against the image; the best go to build/c1ids/NAME.solve.txt for
+`dcp try`. Constraints: the single sets of `need` (default), `--rel 670=1,67c>6fe,70f>68b,6cf<3` (residue relations
+between the tree's temporaries, from `need --pairs`), or a window `--map 81d:800-80c --modulus 1024` (an id range
+against a symbol's hash; mod 32 when an `if (0)` block may set the base).
+
+climb.py `--c1ids-rel R`: the same relations as climb's first score (relations broken, then size / frame, then dcp
+try's differing count for the mutants that break none). It reaches the relations but drifts the code (d2_DrawSlider:
+4 rounds, every relation held, 4476 differing): the walk constraint alone is no guide; the neutral-edit
+combination of `solve` is.
 
 `score [--map M] [--text FILE] [--show]`: one text (and map) against the image; `--show` prints the differing
 stretches.
+
+## What it reuses
+
+tools/c2dag/c2ids.c (the proxy; extended by C2IDS_IDMAP), c2ids.setup and c2trace (flags, INCLUDE, Src lines),
+tools/search/climb.py (load / definition_span / obj_function / mutants; dcp try through climb), and the Zig dcp's
+`try` for the final judgement. New here: the oracle, the relation analysis, the walk-shift measurement and the
+combination of neutral edits.
 
 ## Validation
 
@@ -69,4 +86,7 @@ stretches.
 - **Not id-decided**: d3sky_DrawLayer (a store scheduled one instruction later), cm_RunCouncilSession (a load
   scheduled earlier): no single or joint move changes them.
 
-See notes/vc6-matching.md (round 45) for what was solved with it.
+- **Solved with it** (round 45): d3iot_LoadBGF byte (window 0x800..0x80c: a -32 edit and a +4 edit combined);
+  d2_DrawSlider 2257 -> 554 and back at its room (three `x = w->x;` reads and `(flen = (float)len) - pos1`).
+
+See notes/vc6-matching.md ("The id oracle", round 45) and notes/tl-layout-deferred.md (round 45).

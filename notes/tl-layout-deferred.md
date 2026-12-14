@@ -6,6 +6,48 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 45 (2026-12-14): tools/c1ids, the id oracle; d3iot_LoadBGF byte, d2_DrawSlider back at its room
+
+Exe and server image=equal; TL byte 8457 -> 8458, drafts 36 -> 35; no listed item fell. Off its room still:
+d2_DrawTextLine 1536 (room 1488); d2_DrawSlider is back at 4704 = room. icfsim after tl_link.py: predicted 64 =
+link.log 64, 62 of 64 groups `same`, survivors wanted 62 / 77, the same two library groups differ ((3, 0)
+NeighborInfo / D3DXCOLOR, (5, 1) the cd3dxcodec destructors): tl_fit_state.txt holds.
+
+**The tool** (tools/c1ids/README.md): the c2ids proxy hooks C2's sort-key hash (C2IDS_IDMAP), so a compile shows
+the code the function would have with other ids for chosen symbols; `oracle` moves each candidate (+1..+3 for
+residues, `wide` for windows), `--greedy --joint` joins the moves; `need --pairs` gives the allowed residues and
+pairwise relations; `solve` measures single edits (climb.py's operators, hand edits) by the shift they give the
+constrained temporaries and whether they change the code otherwise, and combines the neutral ones. climb.py got
+`--c1ids-rel` (the relations as its first score).
+
+**What the oracle says about the drafts:**
+
+| function | before | id-decided? | what it needs | result |
+|---|---|---|---|---|
+| d2_DrawSlider | 2257 (4688) | all of it: byte under 5 moved residues | relations (tree ids now): 669 = 1, 67d > 702, 715 > 68c, 68c >= 690, 696 <= 6cf, 6cf < 3 | 554 at size 4704 (room) |
+| d3iot_LoadBGF | 1 | yes | the offset IV temp 0x81d at 0x800..0x80c | byte |
+| d3anim_CalculateAnimNormals | 6 | yes | the IV temp `i * 0xc0` (0x807) at exactly 0x800 (hash 0) | open: every neutral edit shifts up (+1..+154), none down; -7 or +25 with one id block less |
+| d2_OpenForm | 4 | partly: 2 of 4 by d2_Objs_ptr's hash (+-352..992, not reachable) | the two temp windows of round 12 (exclusive) | open |
+| d3sm_ShadowCB | 99 | 5 bytes (SIB sites; the k6/iv temp 7b6 +128..+480 -3 alone) | the rest is solid's register (cl) and two scheduling spots | open |
+| d3sky_DrawLayer | 10 | no (no single / joint move changes it) | a store one instruction later: scheduling | - |
+| cm_RunCouncilSession | 4 | no | a load scheduled earlier | - |
+| d2_DrawWindowText | 7 | no residue move (wide not run: 6080 bytes, slow) | an ecx / edx pick and a load order | - |
+| d3anim_WriteVerts | 3818 | not run (the base / slot causes dominate) | the product order hangs on local ids (S's fields), --all | - |
+
+**Committed:**
+- tools/c1ids + DrawSlider (73a0ba7a): `x = w->x;` before the three `w->x` clip / hit tests (first SetClipRect, the
+  fill arm's SetClipRect, the arrows' hit test) and `if ((flen = (float)len) - pos1 > 0.0f && ..)` (the exe's has
+  `(d = flen - pos1) > 0.0f` there). 2257 -> 554, size 4688 -> 4704 = room: the greyed arm head (+0x942) is the
+  image's. Left: B (spr1->w first entry 67d must outrank spr3->w's 702: 67d needs r3, the segment between w->x's and
+  spr1->w's first entries needs +2 entries) and the w->y / w->h pair (6cf = 2). No neutral edit found for them:
+  the 1109 generated single edits give 18 neutral ones (loop counter names +6 behind rank 140, `x = w->x` at other
+  places +2), the hand edits of the segment (double literals, `> 0`, `(float)spr1->w`, `flen = len`, the clip sum's
+  order, `range == 0` for `max == min`) are code changes or shift nothing. climb.py --c1ids-rel reaches every
+  relation only with code changes (4476 differing).
+- d3iot_LoadBGF byte (4f70cc67): the weld renumbering reads `vi = desc.polys[k].v[n]` once (every optimizer id
+  -32, measured) and the material assignment loop counts with k (+4 value numbers): the offset temp lands at 0x801.
+  23 other byte combinations exist (any +3..+15 edit with the vi read).
+
 ## Round 44 (2026-12-14): d2_CreateWindow; the sub-operand order is a residue of the value-numbering walk
 
 Exe and server image=equal; TL byte 8457 (no new byte item), drafts 36; no listed item fell. Off their rooms

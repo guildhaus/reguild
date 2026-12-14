@@ -5199,6 +5199,31 @@ no lever because none of them changes the count.
   0.27 blocks. A last resort only, after the real levers (loop counters, statement order, locals); tag
   `OURS-IDSHIFT`. tools/search/idwalk.py walks code-neutral spellings first.
 
+### The id oracle (tools/c1ids, round 45)
+
+- **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has
+  only the key computations as callers, so the c2ids proxy's C2IDS_IDMAP=ID:NEW (hex) changes the id the sort sees
+  and nothing else: the listing is the code under that id. `c1ids.py oracle NAME --target tl --greedy --joint`
+  moves every candidate (+1..+3; `--deltas wide` for SIB windows) alone and jointly (the candidates that meet in
+  one tuple) and scores against the image. A function the oracle makes byte is purely id-decided (d2_DrawSlider:
+  2257 bytes under five residues); one no move changes is not (d3sky_DrawLayer, cm_RunCouncilSession: scheduling).
+- **Residues are ranks.** The optimizer's base is 32 * blocks, so `id & 3` and `id & 0x1f` are the value-number
+  rank's; `if (0)` code never changes a residue, only entries added or removed in the walk do. A window against a
+  symbol's hash (SIB base / index) needs id & 0x3ff in a range: there the base (C1 blocks) also counts.
+- **The relations are pairwise, not single sets**: `need --pairs` (each pair of constrained temps over 16 residue
+  pairs). d2_DrawSlider's are `w->x = 1` (against the locals len and ip), spr1->w > spr3->w, spr0->h > spr3->h,
+  spr3->h >= spr1->h, w->y <= w->h, w->h < 3; checked on two different residue vectors (both byte).
+- **What gives a neutral shift** (code unchanged when the shifted ids are mapped back), measured: a local read
+  once (`x = w->x;` then x: moves the field load's first entry; `vi = desc.polys[k].v[n]`: -32 on every optimizer
+  id), an assignment inside the test (`(flen = (float)len) - pos1`: +1 behind it), a loop counting with another
+  variable (+3..+6), `(float)((double)a / b)` (+1..+3), parentheses around a float product's operand (+1, +7, +9).
+  Spellings that fold (casts to the same type, `!(f & m)` / `== 0`, `> 0` for `> 0.0f`, `(float)` on an int field
+  already converted) shift nothing. Reading a field through the table (`d2_Objs_ptr[id].f` for `w->f`) and double
+  literals in compares change the code.
+- **Several relations at once**: the walk constraint as a search score (climb.py --c1ids-rel) drifts away from the
+  code; combine only neutral single edits (`c1ids.py solve`), and re-run the oracle on the result: additivity fails
+  where an edit adds a local (DrawSlider's combination predicted all five relations, the compile held three).
+
 ### Register-to-register copies VC6 keeps
 
 A `mov A,B` between scratch registers where B is dead afterwards (`mov A,B; mov B,<new>`) is never an unforwarded
@@ -10492,7 +10517,8 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   first. Look for what makes C1 emit the right operand of an int `-` first (a heavier right subtree?).
 - **`w->x + w->w` / `o->x - p1->w + o->w` / `o->w - p0->w` load order** (d2_DrawInput, d2_DrawSlider,
   d2_Unk46aa00, d2_Unk46bf60): ~60 spellings, `headers sample`: no lever; flip.py hits elsewhere (C1 value numbers).
-  Solved for d2_DrawSlider (= d2_Unk46aa00, byte): the order is `id & 3` of the field addresses' CSE temporaries,
+  Solved for d2_DrawSlider (= d2_Unk46aa00, byte): the order is `id & 3` of the field addresses' CSE temporaries
+  (the TL's d2_DrawSlider: tools/c1ids, "The id oracle"),
   i.e. the count of distinct expressions between the fields' first uses ("The hash in a commutative operand's
   sort key"; `c2ids.py --keys` / `--vn`). Apply the same method to the others.
 - **`mov ecx,[eax+0x1cc]; ..; mov eax,ecx; mov ecx,8; mov eax,[eax]`** (sv_UpdateBand, sv_UpdateBandLed; the state of the search: "Register-to-register copies VC6 keeps") and `mov ecx,eax; add
