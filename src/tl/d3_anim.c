@@ -1786,12 +1786,18 @@ typedef struct D3ANIMVERT {
    parenthesised member / element is the first operand; the radius test keeps *radius when it is larger
    (tl:0x42f122 `fcomp [ecx]; test ah, 5; jp`: max(*radius, ..)); the copy loops step v and uv before j
    (tl:0x42f664); the point loops read repeat[i] through a copy made in each case's preheader (tl:0x42f1c5 `mov
-   [esp + 0x3c], ecx` from the parameter). Draft (4119 bytes against the image's 4127): left are the slot loop's
-   base (slot + 4 in the image, slot + 0x40 in ours: c2base puts it on nextFrame only when nextFrame has more uses
-   than the weight's 13, which the image's reloads of the weight exclude), S and B in the other order in the frame
-   (equal counts, the unstable sort) and the operand order of the point sums. */
+   [esp + 0x3c], ecx` from the parameter).
+   @original the slot walk's pointer is at nextFrame, as in d3_InitSurf (src/tl/d3_engine.c, byte in exe and TL):
+   the image keeps esi = &s->slots[j].nextFrame (tl:0x42ee6a `lea esi, [edi + 0x32c]`, `add esi, 0x7c` at
+   tl:0x42f15f) and reads data [esi + 0x64], weight [esi + 0x3c] and the slot as `lea [esi - 4]` (tl:0x42ee9f).
+   With `sl = &s->slots[j]` the weight's 13 reads make its address the base (c2base: the merge is by use counts,
+   notes/vc6-matching.md); a user pointer variable stepped by the loop is kept as the base whatever the counts,
+   and the slot is reached as `(D3ANIMSLOT *)(t - 1)` (no slot variable: a `sl = (D3ANIMSLOT *)(t - 1)` local
+   gives the weight base again). The macro sl is ours (the cast written out each time is the same code).
+   Draft: left are the frame slots of S / B and the temporaries, the frame index read through the slot register
+   (tl:0x42eead `mov eax, [ecx]`, ours [esi - 4]) and the case loops' preheaders and SIB operand orders. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
-  D3ANIMSLOT *main, *sl;
+  D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
   D3BGF *m;
   D3ANIMVERT *first;
@@ -1803,13 +1809,14 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   float B[3][6];
   float sx1, sy1, sz1, bx1, by1, bz1, sx2, sy2, sz2, bx2, by2, bz2;
   int n, k, j, i;
+  int *t;
 
   main = d3anim_GetMainSlot(s);
   m = s->mesh;
   uv = m->expUV;
   n = 1;
-  for (j = 0; j < 3; j++) {
-    sl = &s->slots[j];
+  for (j = 0, t = &s->slots[0].nextFrame; j < 3; j++, t += sizeof(D3ANIMSLOT) / sizeof(int)) {
+#define sl ((D3ANIMSLOT *)(t - 1)) /* ours: the slot the walk's pointer is in */
     if (sl->data && sl->weight != 0.0f) {
       k = main != sl ? n : 0;
       f1 = &sl->data->frames[sl->frame];
@@ -1861,6 +1868,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
         n++;
     }
   }
+#undef sl
   switch (n) {
   case 3:
     for (i = 0; i < s->nkeys; i++) {
