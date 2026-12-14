@@ -1794,6 +1794,9 @@ typedef struct D3ANIMVERT {
    notes/vc6-matching.md); a user pointer variable stepped by the loop is kept as the base whatever the counts,
    and the slot is reached as `(D3ANIMSLOT *)(t - 1)` (no slot variable: a `sl = (D3ANIMSLOT *)(t - 1)` local
    gives the weight base again). The macro sl is ours (the cast written out each time is the same code).
+   Case 3's product terms in the order pk00, pk11, pk21, pk20, pk10, pk01 (ours, chosen by the image: of the 720
+   orders, written alike in the three lines, it gives the image's size 4127 and the fewest differing instructions,
+   274 against 372 for the plain order; the image multiplies S[2][3], S[1][0], S[0][0], .. tl:0x42f2d3).
    Draft: left are the frame slots of S / B and the temporaries, the frame index read through the slot register
    (tl:0x42eead `mov eax, [ecx]`, ours [esi - 4]) and the case loops' preheaders and SIB operand orders. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
@@ -1873,14 +1876,14 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   case 3:
     for (i = 0; i < s->nkeys; i++) {
       first = v;
-      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
-             pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + m->points[i].x +
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[1][1][i * 3] * S[1][3] + pk[2][1][i * 3] * S[2][3] +
+             pk[2][0][i * 3] * S[2][0] + pk[1][0][i * 3] * S[1][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
-      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] +
-             pk[1][1][i * 3 + 1] * S[1][4] + pk[2][0][i * 3 + 1] * S[2][1] + pk[2][1][i * 3 + 1] * S[2][4] +
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[1][1][i * 3 + 1] * S[1][4] + pk[2][1][i * 3 + 1] * S[2][4] +
+             pk[2][0][i * 3 + 1] * S[2][1] + pk[1][0][i * 3 + 1] * S[1][1] + pk[0][1][i * 3 + 1] * S[0][4] +
              m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4] + B[2][1] + B[2][4];
-      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
-             pk[1][1][i * 3 + 2] * S[1][5] + pk[2][0][i * 3 + 2] * S[2][2] + pk[2][1][i * 3 + 2] * S[2][5] +
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[1][1][i * 3 + 2] * S[1][5] + pk[2][1][i * 3 + 2] * S[2][5] +
+             pk[2][0][i * 3 + 2] * S[2][2] + pk[1][0][i * 3 + 2] * S[1][2] + pk[0][1][i * 3 + 2] * S[0][5] +
              m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
