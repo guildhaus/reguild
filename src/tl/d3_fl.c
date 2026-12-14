@@ -561,9 +561,15 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    references than the jitter locals and follows them; i is stepped first, so it reaches its count before m and
    takes k's slot ahead of it), and the blend pass's own idx / xlim / ylim (bidx, bxlim,
    bylim); nunique / nblend are cleared beside the count chain (tl:0x4355e5).
-   Draft: the mask loop's head (the image keeps mask in memory and reloads it into eax at the back edge,
-   tl:0x43531f; ours holds a piece in edi: 2 bytes), m / bestmask and two row temporaries in other slots, the vertex sums' operand
-   order (tl:0x4359a9 / 0x4360b7). */
+   The mask search runs its body under `if (m == 0)` (round 41): with `if (m) continue;` the edge of the continue
+   is the loop step's first predecessor, the step joins the loop head's allocation region and mask keeps one
+   register piece (edi) over head and step; with the body nested the step joins the cost test's region, mask is
+   cut there and lives in memory at the step, its head piece in eax with the reload on the back edge (tl:0x43531f,
+   the `jmp` over it at tl:0x43531d) as in the image.
+   Draft: m / bestmask and two row temporaries in other slots (tl:0x4353c9 [ebp - 0x4c], tl:0x43530c
+   [ebp - 0x20]), the (n + 1) temporary of the vertex sums in edx where the image has ecx (tl:0x4359a9 /
+   0x4360b7; pass 1 assigns it among six candidates of equal priority), v10 in ecx in the blend pass where the
+   image keeps it in memory (ours reloads it at +0xfe9, before tl:0x4361f7). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;
@@ -596,35 +602,35 @@ void d3fl_BuildLayers(D3FLMAP *map) {
         for (m = mask, k = 0; m > 0; m >>= 1, k++)
           if ((m & 1) == 1 && !map->tex[k])
             break;
-        if (m)
-          continue;
-        D3_ZERO_AT(ovr, map->n * map->n);
-        for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
-          for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++)
-            for (i = 0, m = mask; i < 8; i++, m >>= 1) {
-              if ((map->types[y * map->size + x] == i || map->types[y * map->size + x + 1] == i ||
-                   map->types[(y + 1) * map->size + x] == i || map->types[(y + 1) * map->size + x + 1] == i) &&
-                  (map->types[y * map->size + x] != i || map->types[y * map->size + x + 1] != i ||
-                   map->types[(y + 1) * map->size + x] != i || map->types[(y + 1) * map->size + x + 1] != i)) {
-                ovr[(y - map->n * ty) * map->n + x - map->n * tx] |= 0x10;
-                if ((m & 1) == 1)
-                  ovr[(y - map->n * ty) * map->n + x - map->n * tx]++;
+        if (m == 0) {
+          D3_ZERO_AT(ovr, map->n * map->n);
+          for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
+            for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++)
+              for (i = 0, m = mask; i < 8; i++, m >>= 1) {
+                if ((map->types[y * map->size + x] == i || map->types[y * map->size + x + 1] == i ||
+                     map->types[(y + 1) * map->size + x] == i || map->types[(y + 1) * map->size + x + 1] == i) &&
+                    (map->types[y * map->size + x] != i || map->types[y * map->size + x + 1] != i ||
+                     map->types[(y + 1) * map->size + x] != i || map->types[(y + 1) * map->size + x + 1] != i)) {
+                  ovr[(y - map->n * ty) * map->n + x - map->n * tx] |= 0x10;
+                  if ((m & 1) == 1)
+                    ovr[(y - map->n * ty) * map->n + x - map->n * tx]++;
+                }
               }
-            }
-        cost = 0;
-        for (y = 0; y < map->n && cost < 0x40000000; y++)
-          for (x = 0, c = &ovr[y * map->n]; x < map->n; x++, c++)
-            if ((*c & 0x10) == 0x10) {
-              if (!(*c & 0xf)) {
-                cost = 0x40000000;
-                break;
+          cost = 0;
+          for (y = 0; y < map->n && cost < 0x40000000; y++)
+            for (x = 0, c = &ovr[y * map->n]; x < map->n; x++, c++)
+              if ((*c & 0x10) == 0x10) {
+                if (!(*c & 0xf)) {
+                  cost = 0x40000000;
+                  break;
+                }
+                cost += (*c & 0xf) - 1;
               }
-              cost += (*c & 0xf) - 1;
-            }
-        if (cost < bestcost) {
-          bestcost = cost;
-          bestmask = mask;
-          D3FL_COPY_CV(best, ovr, map->n * map->n);
+          if (cost < bestcost) {
+            bestcost = cost;
+            bestmask = mask;
+            D3FL_COPY_CV(best, ovr, map->n * map->n);
+          }
         }
       }
       for (k = 0; k < 8; k++)
