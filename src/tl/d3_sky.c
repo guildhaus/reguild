@@ -429,3 +429,13 @@ void d3sky_Free(void) {
     d3_Sky = 0;
   }
 }
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 36's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (after d3sky_Free, the unit's last
+   function) are ours, the minimum that has the fitted key (16, 1):
+   1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d3_sky_1(int *p, int a) {
+  gm_GoodBld[0] = a;
+}

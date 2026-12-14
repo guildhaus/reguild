@@ -23,7 +23,7 @@ import target                                           # noqa: E402
 
 LD = os.path.join(ROOT, 'build', 'link', 'tl')
 KEYS = os.path.join(ROOT, 'build', 'icf', 'keytable.json')
-COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 28's minimal functions for the /OPT:ICF survivors\n"
+COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 36's minimal functions for the /OPT:ICF survivors\n"
            "   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,\n"
            "   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the\n"
            "   image keeps. What this unit lost there is unknown: name, body and place (after %(after)s, the unit's last\n"
@@ -66,7 +66,7 @@ def keys():
     src = os.path.join(ROOT, 'build', 'icf', 'keytable.c')
     os.makedirs(os.path.dirname(src), exist_ok=True)
     open(src, 'w').write('extern int gm_GoodBld[732];\n' + ''.join(
-        body('f_%d_%d' % (r, n), r, n) for r in range(41) for n in range(61) if r + n))
+        body('f_%d_%d' % (r, n), r, n) for r in range(41) for n in range(101) if r + n))
     out = subprocess.run([sys.executable, os.path.join(HERE, 'comdatkey.py'), '--target', 'tl', src],
                          cwd=ROOT, capture_output=True, text=True).stdout
     T = {}
