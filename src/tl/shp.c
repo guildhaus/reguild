@@ -229,3 +229,27 @@ int d2_StartAnim(short x, short y, D2BANK *data, unsigned char z) {
 /* tl:0x469530, frees animation n */
 void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, sizeof(D2ANIM)); }
 
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (after d2_FreeAnim, the unit's last
+   function) are ours, the minimum that has the fitted key (80, 6):
+   9 stores through p, 6 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_shp_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+  gm_GoodBld[4] = a;
+  gm_GoodBld[5] = a;
+}

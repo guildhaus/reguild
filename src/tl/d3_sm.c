@@ -598,3 +598,64 @@ char d3sm_Pick(D3SM *h, int sx, int sy, int *px, int *pz) {
   }
   return 0;
 }
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (after d3sm_Pick, the unit's last
+   function) are ours, the minimum that has the fitted key (176, 4):
+   39 stores through p, 4 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d3_sm_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  p[36] = a;
+  p[37] = a;
+  p[38] = a;
+  gm_GoodBld[0] = a;
+  gm_GoodBld[1] = a;
+  gm_GoodBld[2] = a;
+  gm_GoodBld[3] = a;
+}
+/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place (after d3sm_Pick, the unit's last
+   function) are ours, the minimum that has the fitted key (16, 1):
+   1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_d3_sm_2(int *p, int a) {
+  gm_GoodBld[0] = a;
+}

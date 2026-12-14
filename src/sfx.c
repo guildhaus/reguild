@@ -32,10 +32,21 @@ __declspec(dllimport) void __stdcall AIL_set_stream_playback_rate(HSTREAM stream
 __declspec(dllimport) int __stdcall AIL_stream_playback_rate(HSTREAM stream);
 __declspec(dllimport) int __stdcall AIL_service_stream(HSTREAM stream, int fillup);
 
+/* The TL (GildeGold_TL.exe) links this unit too, its surviving functions equal the exe's (tools/tl/exetldiff.py:
+   all 40 equal modulo addresses, same sizes and order), but the exe's arrangement of the removed functions gives
+   the TL's mss32 import order only 12 of 31 (LINK sorts the TL's own .idata$5 array, so the same pull order lands
+   otherwise). The places under DCP_TARGET_tl are one of the 2700 placements that give both images' mss32 order at
+   once (tools/iat/mss32joint.py; the nearest to the exe's, 8 functions moved: sfx_SetRedistDir / sfx_MsCount,
+   sfx_ActiveSamples, sfx_GetSampleVolume, sfx_SetSampleRate, sfx_SetSampleOffset / sfx_GetSampleOffset,
+   sfx_GetSampleLoopCount), chosen among those that keep the TL's /OPT:ICF survivors (60 of 64). The exe keeps its
+   own places: they are part of the exe's /OPT:ICF fit, which no joint placement keeps (notes/tl-layout-deferred.md,
+   rounds 26 and 37). Both arrangements are ours; the original had one. */
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_MsCount(void) { return AIL_ms_count(); }
+#endif
 /* 0x42b720 */
 int sfx_Startup(void) {
   int ret = 0;
@@ -216,6 +227,7 @@ int sfx_SetNumSamples(int n) {
     ret = -1;
   return ret;
 }
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order; its size class (raw 96 or 112) belongs to the /OPT:ICF survivor fit
    (notes/vc6-data.md, s28) */
 int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
@@ -239,6 +251,7 @@ int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
     ret = -1;
   return ret;
 }
+#endif
 /* 0x42bb80 */
 
 int sfx_AllocSample(SFXDRIVER *d, HSAMPLE *out) {
@@ -265,6 +278,30 @@ int sfx_AllocSample(SFXDRIVER *d, HSAMPLE *out) {
     ret = -1;
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_ActiveSamples(SFXDRIVER *d, int *active, int *unused) {
+  int ret = 0;
+  int n, max;
+
+  if (sfx_Initialized && sfx_FindDriver(d) >= 0) {
+    max = d->max;
+    if (max > sfx_NumSamples)
+      max = sfx_NumSamples;
+    n = AIL_active_sample_count(d->drv);
+    if (n < 0)
+      n = 0;
+    if (n > max)
+      n = max;
+    if (active)
+      *active = n;
+    if (unused)
+      *unused = max - n;
+  } else
+    ret = -1;
+  return ret;
+}
+#endif
 /* 0x42bbf0 */
 
 int sfx_SetSampleFile(HSAMPLE s, char *type, void *image, int size) {
@@ -275,6 +312,12 @@ int sfx_SetSampleFile(HSAMPLE s, char *type, void *image, int size) {
     ret = -1;
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_MsCount(void) { return AIL_ms_count(); }
+#endif
 /* 0x42bc40 */
 
 int sfx_ReleaseSample(HSAMPLE s) {
@@ -370,6 +413,7 @@ int sfx_StopSample(HSAMPLE s) {
     ret = -1;
   return ret;
 }
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_SetSampleRate(HSAMPLE s, int rate) {
   int ret = 0;
@@ -380,6 +424,7 @@ int sfx_SetSampleRate(HSAMPLE s, int rate) {
     ret = -1;
   return ret;
 }
+#endif
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSampleRate(HSAMPLE s, int *rate) {
   int ret = 0;
@@ -418,6 +463,7 @@ int sfx_GetSamplePos(HSAMPLE s, int *ms, int *total) {
     ret = -1;
   return ret;
 }
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_SetSampleOffset(HSAMPLE s, unsigned int pos) {
   int ret = 0;
@@ -438,6 +484,7 @@ int sfx_GetSampleOffset(HSAMPLE s, unsigned int *pos) {
     ret = -1;
   return ret;
 }
+#endif
 /* 0x42bdc0 */
 
 int sfx_SetSampleVolume(HSAMPLE s, int vol) {
@@ -460,6 +507,18 @@ int sfx_SetSamplePan(HSAMPLE s, int pan) {
     ret = -1;
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *vol = AIL_sample_volume(s);
+  } else
+    ret = -1;
+  return ret;
+}
+#endif
 /* 0x42be40 */
 
 int sfx_SetSampleLoopCount(HSAMPLE s, int count) {
@@ -471,6 +530,7 @@ int sfx_SetSampleLoopCount(HSAMPLE s, int count) {
     ret = -1;
   return ret;
 }
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
   int ret = 0;
@@ -481,6 +541,7 @@ int sfx_GetSampleVolume(HSAMPLE s, int *vol) {
     ret = -1;
   return ret;
 }
+#endif
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSamplePan(HSAMPLE s, int *pan) {
   int ret = 0;
@@ -491,6 +552,7 @@ int sfx_GetSamplePan(HSAMPLE s, int *pan) {
     ret = -1;
   return ret;
 }
+#ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 int sfx_GetSampleLoopCount(HSAMPLE s, int *count) {
   int ret = 0;
@@ -501,6 +563,7 @@ int sfx_GetSampleLoopCount(HSAMPLE s, int *count) {
     ret = -1;
   return ret;
 }
+#endif
 /* 0x42be80 */
 
 int sfx_SampleStatus(HSAMPLE s) {
@@ -510,6 +573,18 @@ int sfx_SampleStatus(HSAMPLE s) {
     ret = AIL_sample_status(s);
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_SetSampleRate(HSAMPLE s, int rate) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_set_sample_playback_rate(s, rate);
+  } else
+    ret = -1;
+  return ret;
+}
+#endif
 /* 0x42beb0 */
 
 int sfx_OpenStream(SFXDRIVER *d, char *file, HSTREAM *out) {
@@ -664,6 +739,38 @@ int sfx_GetStreamLoopCount(HSTREAM s, int *count) {
     ret = -1;
   return ret;
 }
+#ifdef DCP_TARGET_tl
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_SetSampleOffset(HSAMPLE s, unsigned int pos) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    AIL_set_sample_position(s, pos);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_GetSampleOffset(HSAMPLE s, unsigned int *pos) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *pos = AIL_sample_position(s);
+  } else
+    ret = -1;
+  return ret;
+}
+/* unlinked, removed by /OPT:REF: IAT order, the TL's place (the comment before sfx_SetRedistDir) */
+int sfx_GetSampleLoopCount(HSAMPLE s, int *count) {
+  int ret = 0;
+
+  if (sfx_Initialized && sfx_FindSample(s) >= 0) {
+    *count = AIL_sample_loop_count(s);
+  } else
+    ret = -1;
+  return ret;
+}
+#endif
 /* 0x42c110 */
 
 int sfx_StreamStatus(HSTREAM s) {

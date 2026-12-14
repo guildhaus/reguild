@@ -8879,12 +8879,12 @@ int he_RegisterEventTypes02(void) {
 }
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 36's minimal functions for the /OPT:ICF survivors
+/* removed by /OPT:REF, not in the image: one of round 37's minimal functions for the /OPT:ICF survivors
    (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place (after he_RegisterEventTypes02, the unit's last
-   function) are ours, the minimum that has the fitted key (384, 16):
-   63 stores through p, 16 into f3gm's gm_GoodBld (a DIR32 each) */
+   function) are ours, the minimum that has the fitted key (320, 36):
+   36 stores through p, 36 into f3gm's gm_GoodBld (a DIR32 each) */
 void icf_he_c_1(int *p, int a) {
   p[0] = a;
   p[1] = a;
@@ -8922,33 +8922,6 @@ void icf_he_c_1(int *p, int a) {
   p[33] = a;
   p[34] = a;
   p[35] = a;
-  p[36] = a;
-  p[37] = a;
-  p[38] = a;
-  p[39] = a;
-  p[40] = a;
-  p[41] = a;
-  p[42] = a;
-  p[43] = a;
-  p[44] = a;
-  p[45] = a;
-  p[46] = a;
-  p[47] = a;
-  p[48] = a;
-  p[49] = a;
-  p[50] = a;
-  p[51] = a;
-  p[52] = a;
-  p[53] = a;
-  p[54] = a;
-  p[55] = a;
-  p[56] = a;
-  p[57] = a;
-  p[58] = a;
-  p[59] = a;
-  p[60] = a;
-  p[61] = a;
-  p[62] = a;
   gm_GoodBld[0] = a;
   gm_GoodBld[1] = a;
   gm_GoodBld[2] = a;
@@ -8965,5 +8938,25 @@ void icf_he_c_1(int *p, int a) {
   gm_GoodBld[13] = a;
   gm_GoodBld[14] = a;
   gm_GoodBld[15] = a;
+  gm_GoodBld[16] = a;
+  gm_GoodBld[17] = a;
+  gm_GoodBld[18] = a;
+  gm_GoodBld[19] = a;
+  gm_GoodBld[20] = a;
+  gm_GoodBld[21] = a;
+  gm_GoodBld[22] = a;
+  gm_GoodBld[23] = a;
+  gm_GoodBld[24] = a;
+  gm_GoodBld[25] = a;
+  gm_GoodBld[26] = a;
+  gm_GoodBld[27] = a;
+  gm_GoodBld[28] = a;
+  gm_GoodBld[29] = a;
+  gm_GoodBld[30] = a;
+  gm_GoodBld[31] = a;
+  gm_GoodBld[32] = a;
+  gm_GoodBld[33] = a;
+  gm_GoodBld[34] = a;
+  gm_GoodBld[35] = a;
 }
 #endif
