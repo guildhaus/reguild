@@ -6,6 +6,45 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 37 (2026-12-14): mss32's import order (IAT / INT) 31 / 31, the ICF fit kept at 60 / 64
+
+What decides the order: LINK sorts the whole .idata$5 array (286 contributions in load order, keys = the DLL member
+names) with VC6's qsort; all 51 mss32 contributions share one key, so the TL's array fixes a permutation of the
+mss32 batch's positions, and the batch's load order (sfx.obj's first references: 31 visible imports in the
+.idata$6 pull order, which the image's hint/name strings confirm, plus the 20 imports of sfx's removed wrappers)
+decides which import lands where. The exe's placement of the 20 hidden imports gives the TL 12 / 31.
+- Option 1 (a TL version of the sound code): no. The TL compiles sfx from src/sfx.c like the exe, and the
+  originals' sfx code is the same: tools/tl/exetldiff.py, all 40 surviving functions class (a), equal sizes and
+  order. Only sfx imports mss32 (mss32lib's AIL_shutdown is resolved after it); d3_snd has no AIL call.
+- Option 2 (other TL objects / the TL's key sequence): no. Pulling imports to the front from an earlier object:
+  no hit with up to 4 pulls (scratch pullk.py), and a pulled visible import would change the .idata$6 order. The
+  key sequence: every single move of one contribution anywhere (80k) gives mss32 at most 18 / 31 (and those break
+  other DLLs); the 3 hidden imports of main_PaintWindow (Import0 x224 kept) in any of the 7 game DLL batches, with
+  0..2 of the library's 21 hidden KERNEL32 imports also named by TL game code: at most 16 / 31.
+- Applied: a TL-only arrangement of sfx's removed wrappers under DCP_TARGET_tl (src/sfx.c, comment before
+  sfx_SetRedistDir), one of the 2700 joint placements of tools/iat/mss32joint.py (both images' mss32 order at
+  once; still 2700 on the current arrays), the nearest to the exe's (8 wrappers moved: sfx_SetRedistDir /
+  sfx_MsCount after sfx_SetSampleFile, sfx_ActiveSamples after sfx_AllocSample, sfx_GetSampleVolume after
+  sfx_SetSamplePan, sfx_SetSampleRate after sfx_SampleStatus, sfx_SetSampleOffset / sfx_GetSampleOffset /
+  sfx_GetSampleLoopCount after sfx_GetStreamLoopCount; gap vector `0 0 0 0 0 0 0 0 0 0 0 1 2 0 0 0 0 4 0 1 1 1 0 0
+  0 0 2 0 4 0 4 0`). The exe keeps its own places (its /OPT:ICF fit, round 26). Since the originals' sfx is the
+  same code, the original had one arrangement; the joint placement agrees with both images' IAT, the exe's with
+  only the exe's, so the TL's form is the one the evidence prefers and the exe's the known compromise.
+  tools/iat/iatsim.py: TL 229 / 229 at the image's index (mss32 12 -> 31), predicted = our link.
+- ICF: the move changes the TL's COMDAT array in two places: sfx's wrappers, and mss32.lib's code member
+  (MSS_auto_cleanup / mss_AutoCleanupExit, 16,2 / 16,1) which loads right after AIL_startup's thunk, so with no
+  hidden import before AIL_last_error it sorts 2 thunks earlier (every joint placement has that gap 0). With round
+  36's 14 functions the link fell to 56 / 64; no wrapper arrangement among the joint placements got back above 56
+  (scratch: about 60000 sampled arrangements, the model checked against the real link: 56 = 56). Refit: tlfit ils
+  from round 36's state on the new array (`tlfit.py dump`, 7253 COMDATs): 60 / 64 (seed 5), same 4 wrong groups
+  (g8, g9, g23, g32). The 14 new functions (state tools/icf/tl_fit_state.txt, `pi a r`): path (128,6), d3_sm
+  (176,4) and (16,1), infblock (384,6), inffast (48,6) and (272,25), shp (80,6), amr_b (176,4), f3init (384,28), ls
+  (32,1), he_c (320,36), he_b (304,4), domizmsg (384,27), shot (96,8); round 36's functions are removed. Names,
+  bodies and places ours (minimal), no addrs lines.
+- Real link: icfsim 64 = link.log 64, survivors wanted 60 / 77; tl_image: library groups 57, differing 3, the walk
+  ends at 0x006141e9 in both. Raw image 683873 -> 683758 bytes differ (.text 683146, .rdata 96, .data 515, .data1 0,
+  .rsrc 0, headers 1). Exe and server stay image=equal; Rich unchanged (no object or import added).
+
 ## Round 36 (2026-12-14): the ICF fit redone on the current array, 60 / 64
 
 Round 34 (shp split, surf out of the link) and round 35 changed the COMDAT array under round 28's 10 `icf_*`
@@ -266,7 +305,7 @@ map minus the image's, printed where the difference changes). PE file: 2494464 b
 | 3 | game .text, /OPT:ICF game survivors: empty (image d3t_InflateObjectTree, ours d3io_NoopCallback / lobby's), `return 0` (ch_CreateLowPolyBody / evtc's), `return 1` (ai_UseGoodNoEffect / evtc_Dummy), NextMat (agi_NextMat / bgi_NextMat); rmsg's pair, bio_wr_i / f and gm_SumListAmounts are the image's | 16-byte local shifts, net 0 | LINK's sort of the whole COMDAT array (below) | the TL's array (row 5) |
 | 4 | library .text: the d3dx8 / LIBCMT survivors of 14 more groups (createmesh's GXTri3Mesh twins, cd3dxcodec's destructors, sse / sse2, jpeg's ignore / output_message and jpeg_mem_term, OnResetDevice, AddRef, zcfree, strncnt) and the alignment behind them | net +32 | the same sort | row 5 |
 | 5 | the /OPT:ICF array itself | 48 of 66 model groups right (icfs, unconstrained groups free; icfsim: 32 same, 28 differs, 6 new) | the array's composition: the COMDATs of the TL's own unit versions that /OPT:REF removed are not known | a fit with invented COMDATs, independent of the drafts (below) |
-| 6 | .rdata: mss32's IAT / INT, 19 of 31 entries (12/31 at the image's index; every other DLL exact, 210/229) | 38 dwords | the places of sfx's 20 removed wrappers (shared with the exe) | a joint refit with the exe (below) |
+| 6 | (solved in round 37: 31 / 31) .rdata: mss32's IAT / INT, 19 of 31 entries (12/31 at the image's index; every other DLL exact, 210/229) | 38 dwords | the places of sfx's 20 removed wrappers (shared with the exe) | a joint refit with the exe (below) |
 | 7 | .data: d2_Quads (0x2b000 bytes) in shp's common group (ours 0xfb62e0..) instead of last of the game's commons (image 0x14f6f40, after udp's group); the in-group name order then pads +0x40 | 1 pointer + the commons' extent | the owner of d2_Quads' tentative definition | open (below) |
 | 8 | .rdata / .data / .text: code pointers and relocated operands into the shifted .text, the commons' end | the rest | rows 2..4, 7 | them |
 
@@ -379,6 +418,8 @@ Model fixes made for this: a COMDAT /OPT:REF discards keeps its place in the sor
 server's log has 5 groups, not the 7 server_survivors.json listed); icfs.c holds 256 groups (the TL has 66).
 
 ## Import address table (mss32's order)
+
+Round 37 (top): solved for the TL with a TL-only joint placement of sfx's removed wrappers (31 / 31).
 
 Round 26 (top): the 2700 joint placements and the search of the exe's /OPT:ICF fit over them.
 The image's hint/name strings (.idata$6, LINK's pull order) equal ours, Rich equals ours entry for entry, and
