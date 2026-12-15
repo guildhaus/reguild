@@ -1204,6 +1204,7 @@
 0x00461670 d2_DrawWindow
 0x00461dd0 d2_SetBackgroundTexture
 0x00461e60 d2_CreateScrollButtons
+0x00461f70 d2_CreateWindow
 0x00462330 d2_ScrollWindowBy
 0x004623d0 d2_ResizeWindow
 0x00462690 d2_CreateChildWindow

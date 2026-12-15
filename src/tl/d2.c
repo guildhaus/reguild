@@ -3778,20 +3778,17 @@ int pic;
 }
 /* 0x472390, creates a window; returns its index, -1 if there is no free one, 0 if a surface could not be made */
 
-/* tl:0x461f70: x, y, w read as dwords. Draft (round 61). The scan is the exe's (src/d2.c): `j = -1; for (ob ..)
-   if (!active) { j = ob; break; } i = j; if (j == -1) return j;` (tl:0x461f8f..0x461fc4). The field stores are
-   in declaration order x, y, w, h, flags (tl:0x461fea..0x462008) and drawFrames is stored before parent and
-   backgroundState (tl:0x462221..0x46223b); with these the probe below reproduces the image whole.
-   What is left (c2prio explain, round 61): the image's allocation has flags in ebx and the zero in ebp, j in
-   its slot; ours ranks j (42) above the zero (41) and flags (38). The image's ranking follows when the block from
-   `win = &d2_WinsTbl[j]` to `if (flags & 4)` holds ONE more register candidate: with a store `q__ = x;` there
-   (x then a candidate, 2 references) the function is the image's but for that store (masked 2: the store and the
-   c1ids immediate artefact at tl:0x4620e8); a y reference gives 4, any other position or value more. So the
-   original references x twice in that block and the second reference leaves no instruction. Not found: x = x,
-   (void)x, `if (0)` uses, identity arithmetic, copies through a local (all removed before allocation), reading
-   the field back, a register / short / unsigned declaration, x reused for the object index.
-   OURS-FIT (round 61): `desc.w = x;` below stands in for that reference; it is the one instruction the image
-   does not have (tl:0x461fee, 4 bytes, so the rest is shifted by 4 in dcp's byte count). */
+/* tl:0x461f70: x, y, w read as dwords. The scan is the exe's (src/d2.c): `j = -1; for (ob ..) if (!active) { j =
+   ob; break; } i = j; if (j == -1) return j;` (tl:0x461f8f..0x461fc4). The field stores are in declaration order
+   x, y, w, h, flags (tl:0x461fea..0x462008) and drawFrames is stored before parent and backgroundState
+   (tl:0x462221..0x46223b).
+   The image's allocation (flags ebx, the zero ebp, j in its slot; ours otherwise ranks j above both, c2prio
+   explain, round 61) needs x to be a register candidate referenced twice in the block from `win = ..` to
+   `if (flags & 4)`, and the second reference leaves no instruction (tl:0x461fea..0x461fee is the one load and
+   store of x). What the original wrote there is not known. OURS-FIT (round 62): `x ? x : x` in the store; the
+   zero test and the equal arms reach the allocator and are merged away after it (no code). Removed before
+   allocation and so without effect: x = x, (void)x, `if (0)` uses, identity arithmetic, a second store, dead
+   stores, `x ? x : 0`, `x > 0 ? x : x` (round 61 / 62). */
 int d2_CreateWindow(x, y, w, h, flags)
 int x, y, w;
 int h;
@@ -3816,8 +3813,7 @@ unsigned int flags;
   if (j == -1)
     return j;
   win = &d2_WinsTbl[j];
-  win->x = x;
-  desc.w = x; /* OURS-FIT (round 61): see above */
+  win->x = x ? x : x; /* OURS-FIT (round 62): see above */
   win->y = y;
   win->w = w;
   win->h = h;
