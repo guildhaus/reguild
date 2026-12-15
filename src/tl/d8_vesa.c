@@ -153,15 +153,19 @@ UINT d8_EnumAdapters(UINT w, UINT h, unsigned char windowed) {
                                                             d8_Adapters[a].modes[m].Format, D3DFMT_D24X8) >= 0)
               d8_Adapters[a].modes[m].RefreshRate = D3DFMT_D24X8;
             /* the original's test (tl:0x418457 jge -> keep, tl:0x41847f jge -> remove): D16 is kept when the
-               format check succeeds or the depth-stencil match fails. Its block order (keep first, remove after)
-               is still open: this form lays them out the other way round */
+               format check succeeds or the depth-stencil match fails. The keep block lies before the remove
+               block (tl:0x418481 keep, tl:0x41849a remove): the format test's jump edge must lead to the match
+               test and the match test's to the remove block, which only a goto into the keep arm gives (the `||`
+               jumps into the keep block first and lays it out last; negated, nested and two-copy forms too,
+               rounds 44 / 66). OURS-FIT: the goto is ours, the flow graph the image's */
             else if (d8_D3D->lpVtbl->CheckDeviceFormat(d8_D3D, a, D3DDEVTYPE_HAL, d8_Adapters[a].modes[m].Format,
-                                                       D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D16) >= 0 ||
-                     d8_D3D->lpVtbl->CheckDepthStencilMatch(d8_D3D, a, D3DDEVTYPE_HAL,
-                                                            d8_Adapters[a].modes[m].Format,
-                                                            d8_Adapters[a].modes[m].Format, D3DFMT_D16) < 0)
+                                                       D3DUSAGE_DEPTHSTENCIL, D3DRTYPE_SURFACE, D3DFMT_D16) >= 0) {
+            d16:
               d8_Adapters[a].modes[m].RefreshRate = D3DFMT_D16;
-            else {
+            } else {
+              if (d8_D3D->lpVtbl->CheckDepthStencilMatch(d8_D3D, a, D3DDEVTYPE_HAL, d8_Adapters[a].modes[m].Format,
+                                                         d8_Adapters[a].modes[m].Format, D3DFMT_D16) < 0)
+                goto d16;
               d8_Adapters[a].nModes--;
               memmove(&d8_Adapters[a].modes[m], &d8_Adapters[a].modes[m + 1],
                       (d8_Adapters[a].nModes - m) * sizeof(D3DDISPLAYMODE));

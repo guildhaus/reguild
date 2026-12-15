@@ -3123,6 +3123,13 @@ copied back into short predecessors only after all of this.
   fail: return 0;` puts the default last (`jge default; fail: xor ..; default:`); `if (b || (a != 0x48 && a
   != 0)) goto fail;` reaches fail through the `||` jump first, so the default stays in front of fail and the
   test reads `jne default; jl fail` (ai_DecideUseAlchemyItems byte).
+- **`if (A || B) X; else Y;` with X laid out BEFORE Y (the image: `jcc(A) X; jcc(!B) Y; X: ..; jmp; Y: ..`)**:
+  every structured form (`||`, `!(..)`, `&&` with the arms swapped, nested ifs, `continue`) is one graph in which
+  A's jump edge goes into X, so the walk finishes X first and lays it out last. The image's order needs A's jump
+  edge to lead to the B test and B's to Y, with X reached from B's fall-through: only a goto into the then-arm
+  gives that, `if (A) { L: X; } else { if (!B) goto L; Y; }` (C1: `jncc` past X to the B test; `if (!B) goto L`
+  is `jncc Y; jmp L`, the jmp block threaded away). Two copies of X are worse (the pair merge changes the
+  regions). TL round 66, d8_EnumAdapters byte (masked 38 -> 0, no other change).
 - **The mergers (after allocation, before scheduling)**: the flow pass FUN_1070a5fe, up to 17 rounds, called
   with merging on from FUN_1070ec81; every merge ends in FUN_1071355b(deleted copy, kept copy).
   - `xjump` (FUN_10712437, skip 0x1070a91d): each `jmp L` against the code that falls into L, up to 30

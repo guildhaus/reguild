@@ -6,6 +6,25 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 66 (2026-12-15): d8_EnumAdapters byte (dcp 388 -> 0)
+
+Exe and server image=equal; TL byte 8469 -> 8470, drafts 24 -> 23; no listed item fell. d8_EnumAdapters
+(tl:0x4180c0, room 1360): dcp 388 -> 0, frame-masked instruction diff (c2prio) 38 -> 0, size 1360 at its room
+(code 1359). Raw image: .text 5772 -> 5384, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r66
+(gen.py: the function and its D16 block; ev.py: masked diff / size per variant; v1.py / v2.py the variants).
+
+1. **No old fit to remove**: the source held no OURS-SIZE scaffolding; all 38 masked differences were the D16
+   block (tl:0x418457..0x4184b9): keep (tl:0x418481) before remove (tl:0x41849a), and the remove block's
+   registers (edx for nModes) that follow from its position.
+2. **The flow graph, not ids**: by the block-order rule (vc6-matching.md, the reverse postorder that follows the
+   jump edge first) the image needs the format test's jump edge to the match test and the match test's jump edge
+   to the remove block, keep reached by fall-through. `CheckDeviceFormat(D16) >= 0) { d16: keep } else { if
+   (CheckDepthStencilMatch(D16) < 0) goto d16; remove }` gives masked 0 (also as a nested else, same code). Two
+   keep copies (`else if (..) keep; else if (..) keep; else remove`) 22 at 1375; nested with keep last 36 at 1372.
+   The goto is ours (OURS-FIT in the comment), the graph the image's. Round 44's forms were all the `||` graph.
+
+Left: nothing in this function.
+
 ## Round 65 (2026-12-15): d2_RedrawView byte (dcp 500 -> 0)
 
 Exe and server image=equal; TL byte 8468 -> 8469, drafts 25 -> 24; no listed item fell. d2_RedrawView (tl:0x464990,
