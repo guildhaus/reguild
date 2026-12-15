@@ -2772,3 +2772,43 @@ v1.py / v2.py: loop forms; e1..e3.txt: `c1ids solve --edits` files).
 - Round 45's "every neutral edit shifts up" held for its edit set (casts, alloc spellings, frame pointers); the
   removals are store chains and the loop form, which it had not measured.
 
+
+## Round 86 (2026-12-15): d2_OpenForm (dcp 4 -> 4; a second index variable; the rest proved to need a walk lever)
+
+Exe and server image=equal; TL byte 8489/8493, drafts 4; no listed item fell. d2_OpenForm (tl:0x463d60, unit d2,
+src/tl/d2.c, room 2320): dcp 4 -> 4, masked 7 -> 7 (3 of them mask artifacts at +0x9e / +0x1ea, dcp-equal), size
+2307 = image. Raw image unchanged: .text 3701, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3735).
+Scratch r86 (map.py / hunks.py: one compile under C2IDS_IDMAP / IDSHIFT; scan.py: uniform shift scans; var.py:
+text variants; probe2.py + feas.py: per variant the five deciding ids and the feasible uniform shifts; fq.py: the
+feasible ranges per id; mscan.py: climb mutants measured by those ids).
+
+- **Re-measured today**: all four differing stores are `[ecx + edx]` for the image's `[edx + ecx]` at +0x552 /
+  +0x560 / +0x581 / +0x58f, one cause: the CSE temporary `o * 0x2f4` (0x4be, hash 0x2f80) sorts before
+  d2_Objs_ptr (0x2f, hash 0x5e0). Round 45's "two hang on the global, two on windows" no longer holds.
+- **One temporary, two orders in the image**: the text item's stores (tl:0x46439f `[edi + edx + 8]`, tl:0x4643b3)
+  use the same temporary 0x4be (`c2ids --keys` at both lines) and the image has the OTHER order there (temp first).
+  Mapping 0x4be into the window fixes the four and breaks those two. VC6 makes one CSE temporary per expression
+  text, so the original had two index variables. With a second name in either branch (`pic = d2_WinOpenPic(..)`,
+  or `idx = d2_CreateWinText(..)`, same code and ids) the map 4be:400 is byte. Committed as `pic` (ours which
+  branch). Code-neutral (dcp 4, masked 7).
+- **What is left is one id window against two order relations** (now Qp 0x4be = pic * 0x2f4, Qt 0x4ce = o * 0x2f4,
+  B 0x408 = view * 0xaf (rank 0x28, the version-0 parent statement), A1 0x85d and A2 0x90e = the version-2 and
+  version-0 parent loads re-expressed on the record pointers in the strength reducer's second walk): need
+  (Qp & 0x3ff) <= 0x17, (Qt & 0x3ff) >= 0x18, (B & 0x3ff) < (A1 & 0x3ff) and < (A2 & 0x3ff) (tl:0x463fe4 /
+  tl:0x463faa + tl:0x464662). With today's distances no uniform shift meets all (fq.py); feasible: a uniform shift
+  of -0xab..-0xb6 (or +0x34a..+0x359) together with A2 - A1 smaller by 0x59..0x105 entries (A1 - Qp at most ~0x54
+  smaller). Checked on the compiler: pic variant + `C2IDS_IDSHIFT=0x3e0:0x100000:-0xb0` + `C2IDS_IDMAP=90e:7d0` is
+  byte (masked 3 = the artifacts); the shift alone or with 90e:800 leaves +0x63f.. / tl:0x463faa.
+- **No lever for A2 - A1**: between them lie the use-rewrite pass of the loop's `27c(i,#4)` family (the
+  `d2_Views_jzo5[view].wins[i]` reads, ~0x69 entries) and seven version-2 field merges onto the parent's IV (4 each).
+  Measured: 30 hand variants (field reads by r / by index per call, the parent store through ww / d2_LastWindow /
+  win, the version-read branch order, r assigned per branch, nwins spellings) and ~1400 climb mutants (4 seeds):
+  every code-neutral one moves A1 and A2 together (-2..+8; r2idx at tl:0x46401a's call: A1 +8, A2 +0xe); the ones
+  that bring A2 near A1 (version-0 fields through r: A2 0x85d..0x861) change the record pointers' IV choice
+  (masked 238), the version-2 ones (69). A local for the version-0 parent (the exe's `idx`) is code-neutral but
+  turns that sum into (local, B), which needs (B & 0x3ff) < id / 2, i.e. a local id >= 0x6b1: unreachable (locals
+  end below 0x3e0). d2_Objs_ptr's id cannot leave its block (21 C1 symbols in the class, 0x20..0x34; the C2
+  address constants follow from 0x35 and overflow to 0x360), so the global side gives at most q <= 0x19.
+- Open: a code-neutral source form that drops 89+ entries from the second walk between the version-2 parent load
+  and the version-0 one (equivalently: the d2_Forms0 family's merges before the wins[i] rewrite), then a dead
+  block / entry count for the shift.

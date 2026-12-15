@@ -4615,17 +4615,20 @@ void d2_RaiseViewWindows(int v) {
    test between the call and d2_WinOpenPic, the exe's has one); the version-0 font: the image tests fnt and lays the
    movsx arm first (tl:0x46453c je / movsx eax, ax / jmp), so fnt != 0 is the if; the move at the end runs when x
    OR y is set (tl:0x464618 jne past the y test into the d2_MoveObj call); the version-0 parent read twice as the
-   version-2 one (one load, kept in esi). Draft (round 13: 4 bytes): the four SIB stores d2_Objs_ptr[o].checkable /
-   interactive (tl:0x4642b2.. [edx + ecx + 0x58]: the global first; ours the o * 0xbc temporary first). Its
-   temporary's id (rank 0xde behind the first, d2_Objs_ptr's id 0x2f) needs (id & 0x3ff) <= 0x17, which no C1
-   block count gives together with the parent sum's order (c2ids: the ranks lie 0xb6 apart) */
+   version-2 one (one load, kept in esi). Draft (round 86: 4 bytes): the four SIB stores d2_Objs_ptr[pic].checkable /
+   interactive (tl:0x4642b2.. [edx + ecx + 0x58]: the global first; ours the pic * 0x2f4 temporary first). That
+   temporary (Qp, 0x4be) needs (id & 0x3ff) <= 0x17 against d2_Objs_ptr's 0x2f, the text item's (0x4ce) > 0x17,
+   and view * 0xaf (B, 0x408) must stay below both reloaded parent loads (0x85d version 2, 0x90e version 0):
+   with the walk's distances that needs a uniform shift of -0xab..-0xb6 AND the version-0 load 0x59..0x105
+   entries nearer the version-2 one (checked: that map compiles to the image); no code-neutral spelling found
+   moves them (notes/tl-layout-deferred.md, round 86) */
 int d2_OpenForm(int x, int y, char *name) {
   char buf[0x100] = "";
   char msg[0x100];
   char hdr[5];
   unsigned char fl;
   void *f;
-  int n, ver, view, i, k, win, pw, o, idx;
+  int n, ver, view, i, k, win, pw, o, pic, idx;
   D2WIN *ww, *pww;
   D2FORMH *r;
 
@@ -4726,16 +4729,20 @@ int d2_OpenForm(int x, int y, char *name) {
     d2_Views_jzo5[view].nwins++;
     for (k = 0; k < r->n; k++) {
       if (r->type[k] < 0x40) {
-        o = d2_WinOpenPic(r->ix[k], r->iy[k], d2_FindPic(r->name[k]), win);
+        /* @original a second index variable: the image adds d2_Objs_ptr first in these four stores (tl:0x4642b2
+           [edx + ecx + 0x58]) and second in the text item's two (tl:0x46439f [edi + edx + 8]); VC6 makes one
+           CSE temporary per expression text, so with o in both they share one id and one order. Which branch had
+           the other name is ours (pic, declared by the exe's copy; idx in the text branch compiles alike) */
+        pic = d2_WinOpenPic(r->ix[k], r->iy[k], d2_FindPic(r->name[k]), win);
         if (r->kind[k] == 0x12) {
-          d2_Objs_ptr[o].checkable = 1;
-          d2_Objs_ptr[o].interactive = 0;
+          d2_Objs_ptr[pic].checkable = 1;
+          d2_Objs_ptr[pic].interactive = 0;
         }
         if (r->kind[k] == 8) {
-          d2_Objs_ptr[o].checkable = 0;
-          d2_Objs_ptr[o].interactive = 1;
+          d2_Objs_ptr[pic].checkable = 0;
+          d2_Objs_ptr[pic].interactive = 1;
         }
-        d2_Objs_ptr[o].buf = &d2_Views_jzo5[view];
+        d2_Objs_ptr[pic].buf = &d2_Views_jzo5[view];
       }
       if (r->type[k] == 0x43 && strcmp(r->name[k], "") != 0) {
         idx = txt_FindKey(r->name[k]);

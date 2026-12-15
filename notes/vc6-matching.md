@@ -5637,6 +5637,18 @@ no lever because none of them changes the count.
   fixed by the value-number walk (0xb7), so no shift by 32 meets both. Compute every needed window with c2ids
   before a dead-code sweep; a sweep of one disabled sum of N terms (one statement: C1 temps are recycled per
   statement, so N, not the statement count, sets the blocks) then finds the shared range (N 9..11 for P).
+- **The same SIB expression in two orders in the image means two variables** (round 86, TL d2_OpenForm): a CSE
+  temporary is one per expression text, so every `d2_Objs_ptr[o]` of a function shares one id and one operand
+  order against the global. When the image has `[global + temp]` in one branch and `[temp + global]` in another,
+  check with `c2ids --keys` at both lines whether they share the temporary; if so, map it (C2IDS_IDMAP) to see
+  both sides flip together, then give one branch its own index variable (code-neutral there). Do this before any
+  window work: no id fits both orders of one temporary.
+- **Later walk rows are the strength reducer's rewrites, and they can be the constrained ids** (round 86): the
+  `--vn` walk continues past the value numbers (`TEMP later`) with the loads re-expressed on the record pointers
+  (`ld(*adr(add(27a(27c(i,#ed4),s28),#e94),#2a))`), each IV family's uses and merges in a block. A sum against
+  such a row is decided by its distance to the earlier rows through everything the reducer rewrites in between
+  (here ~0x69 entries of one `a[view].wins[i]` family); find these ids through the `26e` pairs of `--keys`
+  (phase `before 27dc5`), not by expression text, whose `sNN` names move with every symbol count.
 - **Field stores whose order "no statement order changes"** (d2_OpenForm's version-2 margins): with the ids out of
   the window all 24 orders of the four statements compiled alike; once the dead sum moved the ids, the statement
   order decided again (the exe's ml, mr, mt, mb gives the image's left, top, right, bottom). Rerun an order round
