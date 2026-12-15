@@ -5787,6 +5787,16 @@ one-to-many row = a variable to split per block (the notes' "reused in several l
 variables to merge; a pure permutation of whole slots = counts / ties (simulate the K&R quicksort over the B
 rows); (4) re-fit ids.
 
+**A split and a merge in one frame are one lever: replay the packer over both before compiling either** (TL round
+82, d3iot_ExpandVerts 12 -> byte). The slot map (by esp depth, against `c2frame --names`' index -> offset) read:
+ours {cnt, the first walk's corner pointer} / refs / b, the image {cnt, refs} / b of the first walk / {the corner
+pointer, b of the second walk}. Each change alone was worse (cnt and refs one variable: 30, round 47; the second
+walk counted by j: 24, round 18), because each one moves the list the other needs: merged, refs (count 6) opens
+the slot b held; split, b's two halves (count 3 each) list behind refs, the first opens a new slot and the second
+(tied with the corner pointer at 3, the pointer first in the walk) joins the pointer's slot from the backward
+search. Both together: byte at the first compile. When the map shows several rows wrong, write down the whole
+target slot table, derive the counts and list order it needs, and only then pick the source changes.
+
 ### Old fits first; an escaping address's scope; counters as walk entries (round 57)
 
 d3fl_PrepareWater (TL, 2845 -> byte in one round; scratch r57):
@@ -11586,7 +11596,7 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
 - **ai_ShowBldCarts (TL, +4)**: the image zeroes ai_stBldCartList through ebx = 0 (pushed early, counter in
   ebx); `i = 0` before the init loop gives a zero register (differing 616 -> 533) but in edi; 120 declaration
   orders no lever. Byte in round 79 (a self store of the button slot at the arm's end, see above).
-- **d3iot_ExpandVerts (TL, +12)**: the image ends with `jmp mem_Free` (refs freed last as a tail call; ours `call;
+- **d3iot_ExpandVerts (TL, +12; byte in round 82, a frame question at the end, see "A split and a merge")**: the image ends with `jmp mem_Free` (refs freed last as a tail call; ours `call;
   add esp; ret`), but VC6 makes the tail jump only when the parameter counts match (one each here, and a toy
   `mem_Free(m->repeat)` and one with a store before it both give it); why the full function does not: the
   tail jump needs the argument out of the callee-saved registers (round 7: a probe without the second pass's

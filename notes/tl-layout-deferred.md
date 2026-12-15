@@ -2693,3 +2693,20 @@ With d2's TL d2_SetViewEnabled / d2_ShowPicture / d2_CloseView (byte) ai_DecideL
 row: the `return 1` copy ours reaches moved).
 With the TL's D2SEG (a dword width) main_RoundReport and ai_TutorialInitChapter2 are byte again (rows removed);
 cm_RunTrial fell again (its row).
+
+## Round 82 (2026-12-15): d3iot_ExpandVerts byte (dcp 12 -> 0)
+
+Exe and server image=equal; TL byte 8485 -> 8486, drafts 8 -> 7; no listed item fell. d3iot_ExpandVerts
+(tl:0x440fd0, unit d3_io_t, src/tl/d3_io_t.c, room 1232): dcp 12 -> 0, masked 0 -> 0, size 1232 = room. Raw image:
+.text 3736 -> 3724, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3770 -> 3758). Scratch r82 (v1.txt).
+
+- **Re-measured**: 12 on today's base, all `[esp + X]` (six instruction pairs). Frame map (local offset = esp
+  offset - pushes - 0x10; c2frame index k at (k - 1) * 4): ours cnt 0x1c (with the first walk's corner pointer
+  tmp@469.2), refs 0x18, b 0x08 in both walks; the image cnt and refs 0x08, the first walk's b 0x18, the second
+  walk's counter 0x1c (with the corner pointer). A merge (cnt / refs) and a split (b per walk) at once.
+- **Packer replay**: refs + cnt as one variable (count 6) lists before tmp@475 and opens index 3; b of the first
+  walk (count 3) opens index 7; the second walk's counter (count 3, tied with tmp@469.2, which is earlier in the
+  walk) joins index 8 from the backward search. Each change alone: merge 30 (round 47), j alone 24 (round 18).
+- **Lever**: one pointer refs for the counts and the rows (`refs = mem_Alloc(..)`, `mem_Free(refs)`, `refs =
+  mem_Alloc(..)`) and the second walk counted by j (b only in the first walk's inner loop): byte at the first
+  compile (`dcp try`, three variants). Real source (no fit); the round-18 comment "b counts this loop" removed.

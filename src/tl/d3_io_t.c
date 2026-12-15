@@ -435,28 +435,30 @@ void d3iot_Finish(D3BGF *m, char bounds) {
    indices moved to them (expIndices); nexpVerts the copies in all (at least nverts).
    Both walks over the points take each point's refs row by index, r = &refs[i * max] (the image keeps r in ebx
    through the corner loops and reloads r[0] from it, tl:0x4411b0 `mov ecx, [ebx]`; a pointer stepped by max
-   spills and puts the function 0x10 over its room). Draft (24 bytes, the image's size): frame slots only; the
-   image gives refs the slot after max (tl:0x4410da `mov [esp + 0x18], ebx`) and cnt shares it (tl:0x440ff6, three arguments pushed),
-   ours puts refs above the corner loops' pointers. */
+   spills and puts the function 0x10 over its room). The frame says which variables there were (round 82): the
+   counts and the refs rows are one pointer, refs (one slot, tl:0x440ff6 `mov [esp + 0x24], edi` with three
+   arguments pushed, and tl:0x4410da `mov [esp + 0x18], ebx`), and the two walks count their corners with two
+   variables, b in the first walk's inner loop (tl:0x4411b4 [esp + 0x28]) and j in the second's (tl:0x44131b
+   [esp + 0x2c], the slot of the first walk's corner pointer). */
 void d3iot_ExpandVerts(D3BGF *m) {
-  int *cnt, *refs, *r;
+  int *refs, *r;
   int max, nexp, n, i, j, b, k, e, p, c, p2, c2;
   unsigned short *idx;
 
-  cnt = mem_Alloc(m->nverts * 4, "d3io:GenerateVertexExpandedMesh(PointRef)");
+  refs = mem_Alloc(m->nverts * 4, "d3io:GenerateVertexExpandedMesh(PointRef)");
   m->expIndices = mem_Alloc(m->npolys * 6, "d3io:StockObjectIndices");
   for (i = 0; i < m->npolys; i++)
     for (k = 0; k < 3; k++)
       m->expIndices[i * 3 + k] = m->polys[i].v[k];
   for (i = 0; i < m->npolys; i++)
     for (k = 0; k < 3; k++)
-      cnt[m->polys[i].v[k]]++;
+      refs[m->polys[i].v[k]]++;
   max = 0;
   for (i = 0; i < m->nverts; i++)
-    if (max <= cnt[i])
-      max = cnt[i];
+    if (max <= refs[i])
+      max = refs[i];
   max++;
-  mem_Free(cnt);
+  mem_Free(refs);
   refs = mem_Alloc(m->nverts * max * 4, "d3io:GenerateVertexExpandedMesh(PointRef)");
   for (i = 0, n = 0; i < m->npolys; i++)
     for (k = 0; k < 3; k++, n++) {
@@ -492,11 +494,10 @@ void d3iot_ExpandVerts(D3BGF *m) {
   n = 0;
   for (i = 0; i < m->nverts; i++) {
     r = &refs[i * max];
-    /* b counts this loop, not j (round 18, climb.py: 24 -> 12 differing bytes; ours) */
-    for (b = 0; b < r[0]; b++) {
-      p = (r[b + 1] & 0x3ffffff) / 3;
-      c = (r[b + 1] & 0x3ffffff) % 3;
-      if (r[b + 1] & 0x40000000) {
+    for (j = 0; j < r[0]; j++) {
+      p = (r[j + 1] & 0x3ffffff) / 3;
+      c = (r[j + 1] & 0x3ffffff) % 3;
+      if (r[j + 1] & 0x40000000) {
         ((int *)m->expUV)[n * 2] = *(int *)&m->polys[p].uv[c][0];
         ((int *)m->expUV)[n * 2 + 1] = *(int *)&m->polys[p].uv[c][1];
         if (m->repeat[i] > 0)
