@@ -2931,3 +2931,25 @@ b1..b35.py: the variant files; sh.py: unmasked side by side; raw0 / raw_vp / raw
   definition pieces come out without ecx or behind n + 1. Not a proof of impossibility: every form of the two
   statements is measured, the rest of the function (what else is queued above 1536 when pass 10 starts) is not.
 
+## Round 90 (2026-12-15): d2_PlanTiles without the optimize pragma (byte, dcp 0 -> 0)
+
+Exe and server image=equal; TL byte 8492/8493 as before (the draft d3fl_BuildLayers), no listed item fell.
+Round 70's OURS-FIT `#pragma optimize("a", on)` / `#pragma optimize("", on)` around d2_PlanTiles (tl:0x469560) is
+gone. Scratch r90 (lib.py: the function compiled without the pragma; v1.py / v4.py: the variants; raw.py: the
+raw byte compare with relocations masked).
+
+1. **What the pragma changed**: an alias kill, not a register choice or ids. Without it the listing is the image's
+   up to the smaller plan's copy; the recursive call writes the count through &n, and the intrinsic memcpy's
+   store through `&sizes[k]` kills n (an address-taken function-scope variable), so `k += n` re-reads it behind
+   the rep movsd (`add ebp, [esp + 0x3c]`; n loaded to ecx directly, no `mov ecx, eax`): 5 masked instructions
+   (tl:0x4696cb .. 0x4696e7). With "a" the store kills nothing, n stays in eax, `mov ecx, eax` and `add ebp, eax`
+   above the rep movsd: the image.
+2. **The form**: the count and the plan as locals of the block that makes the smaller plan,
+   `{ int nmore, more[8]; d2_PlanTiles(rest, w, h, &nmore, more, 0); if (nmore > 0) { memcpy(&sizes[k], more,
+   nmore * 4); k += nmore; } }`: raw byte (416 bytes, the same frame; the block local gets n's dead parameter
+   home, `lea ecx, [esp + 0x40]` unchanged). The same with only the count in the block (more at function
+   scope). Round 79's rule (he_PatrolStep): a store through a pointer fetched before a block opened (sizes, a
+   parameter) does not alias the block's locals.
+3. **Measured without the pragma (masked instructions)**: count local at function scope 5 (raw 14 bytes); `i = n`
+   copy before the test 4, inside the test 3; the destination pointer first with k += n first 6; `n * sizeof
+   (int)`, `sizes + k`, `&more[0]` 5 each; memmove 11 (a call); an element loop 29.

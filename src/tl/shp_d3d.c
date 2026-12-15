@@ -93,21 +93,17 @@ extern D2COLKEY d2_Mode5Colour;
    d2_ShapeMaxTile; halved while it would stay three quarters empty and split is set), as many such textures as
    the parts fill and, for the rest (split), the plan of a smaller texture behind them; sizes gets each texture's
    size, *count their number. Always 1 */
-/* The smaller plan's copy (tl:0x4696cb): the image reads n once behind the recursive call (`mov eax, [n]`), copies
-   it to the rep count (`mov ecx, eax`, tl:0x4696da) and adds it to k ABOVE the rep movsd (`add ebp, eax`,
-   tl:0x4696e3), so the memcpy's store did not kill n although n's address went to the call. With the build's
-   options the store kills it (`add ebp, [n]` behind the rep movsd; 14 bytes), and no form of the two statements
-   gave the image (rounds 4, 12 and 70: a count local, a destination pointer taken first, k += n first, the
-   copy in the condition: 3 to 19 instructions; with the destination pointer taken first the allocator probe
-   `C2AVAILQ=8:2`, n without ecx, gave the image). OURS-FIT (round 70): `#pragma optimize("a", on)` for this one
-   function (assume no aliasing; "w" gives the same code) is the only form found that gives the image; the image
-   proves the missing kill, not the pragma. The functions behind it fall with "w" left on (d2_DecodeShape32 ..
-   d2_DrawTexNow, 9 of them), so it is not the object's option. */
-#pragma optimize("a", on)
+/* The smaller plan's count (tl:0x4696cb): the image reads it once behind the recursive call (`mov eax, [esp + 0x54]`),
+   copies it to the rep count (`mov ecx, eax`, tl:0x4696da) and adds it to k ABOVE the rep movsd (`add ebp, eax`,
+   tl:0x4696e3): the memcpy's store did not kill it. With the count in n (its address to the call) the store kills
+   n, and n is reloaded behind the rep movsd (`add ebp, [n]`, 14 bytes; rounds 4, 12, 70). Ours (round 90): the
+   count and the plan are locals of the block that makes the smaller plan; a store through a pointer fetched
+   before a block opened does not alias the block's locals (vc6-matching.md, he_PatrolStep), and the block local
+   takes n's dead home (`lea ecx, [esp + 0x40]` the same). The image proves the missing kill and the one slot, not
+   the names; round 70's `#pragma optimize("a", on)` gave the same code and is gone. */
 int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   int big, k, area, i, p, nx, ny, per, rest;
   unsigned int t;
-  int more[8];
 
   if (w > h)
     big = w;
@@ -141,16 +137,17 @@ int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   for (i = 0; i < k; i++)
     sizes[i] = p;
   if (k >= 1 && rest != 0 && n > per && split != 0) {
-    d2_PlanTiles(rest, w, h, &n, more, 0);
-    if (n > 0) {
-      memcpy(&sizes[k], more, n * 4);
-      k += n;
+    int nmore, more[8];
+
+    d2_PlanTiles(rest, w, h, &nmore, more, 0);
+    if (nmore > 0) {
+      memcpy(&sizes[k], more, nmore * 4);
+      k += nmore;
     }
   }
   *count = k;
   return 1;
 }
-#pragma optimize("", on)
 
 /* tl:0x469700, writes a 24 bit run-length shape of a shape file into a locked 32 bit (A8R8G8B8) surface at
    (x, y): the gaps transparent, the pixels opaque (the last pixel of a run half, and the first of a run of four or

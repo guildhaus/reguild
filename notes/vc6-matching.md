@@ -4782,7 +4782,12 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   (assume no aliasing; "w" gives the same) is the image; marked OURS-FIT (the image proves the missing kill, not
   the pragma; "w" left on for the rest of the object, nine byte functions fall). Tried on the other 19 drafts: all
   far worse (it is no general lever). Sign: a memory operand re-read (`add r, [slot]`) behind a store through a
-  pointer where the image uses the register.
+  pointer where the image uses the register. **The form (round 90)**: give the address-taken
+  value its own local in a block opened after the pointer was fetched (`{ int nmore, more[8];
+  d2_PlanTiles(.., &nmore, more, 0); if (nmore > 0) { memcpy(&sizes[k], more, nmore * 4); k += nmore; } }`): the
+  store through the parameter sizes no longer kills it (round 79's block-scope rule holds for an address-taken
+  scalar too) and the block local even takes the dead parameter's home, so the frame is unchanged. Byte without
+  the pragma; try this before any `#pragma optimize`.
 - **The tool**: `python tools/c2dag/c2prio.py why FUNC --target tl --probe P [--mutate]` prints for each probe
   item the first choice it turns (X took R, with the probe R'), X's available set, preferences and scores, every
   waiting neighbour, and the numbered inputs above that turn it (AVAIL with the holders of the other register
