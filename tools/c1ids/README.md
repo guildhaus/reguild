@@ -95,3 +95,27 @@ combination of neutral edits.
   byte. `extra_mutants` now generates these wraps (`fwrap@LINE`) for `solve --generated`.
 
 See notes/vc6-matching.md ("The id oracle", round 45) and notes/tl-layout-deferred.md (round 45).
+
+## mention.py: symbol ids by first mention, the image's strength-reduction lists (round 54)
+
+`c1ids.py` moves optimizer temporaries. The other half of every sort key is a symbol: a local, a piece of a local
+aggregate, a global. Their ids are the order of first mention in the function's text, dead code included, and
+the terms of a sum sort by the SUM of their symbols' ids (mod 0x400); the sorted order is the order of the
+strength reducer's candidate list, which the image shows in each loop preheader as the order of its pointer
+differences. `mention.py` (same directory, same proxy and compile path as c1ids):
+
+- `subs NAME`: the preheaders' differences of the image and of ours, per surviving base: the candidate lists
+  side by side. Run it before any id work on a function with several arrays under one index.
+- `ids NAME`: the symbols in id order.
+- `try NAME --block FILE --anchor TEXT`, `climb ...`: an `if (0)` block of mention statements in front of the
+  code, scored with frame offsets masked; `climb` searches the block's order (and a filler count).
+- `mention.masked(fn, code, rel)`: the instruction diff with `[esp + X]` masked, the measure to use while frame
+  slots are still open (dcp's byte count is dominated by them).
+
+Validation: d3anim_WriteVerts (TL). `subs` showed the image's nine lists; the plain term order gives five, one
+late mention of S[0][5] (the z line's pk[0][1] product at the statement's end) eight, with all nine base
+registers and the image's size; a uniform id shift scan (`C2IDS_IDSHIFT`) then showed a valley that disabled
+code behind the switch realizes: all nine lists, 35 -> 9 masked instructions (c1ids diff 249 -> 188). The block search itself was
+checked on the same function (a three-statement block changes the lists as the model says) and on
+d3anim_CalculateAnimNormals, where it showed the side effect to watch: the fifth statement of a block adds a C1
+block and moves every optimizer id by 32. Rules: notes/vc6-matching.md, "Symbol ids are a first-mention order".

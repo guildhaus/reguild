@@ -1819,13 +1819,14 @@ typedef struct D3ANIMVERT {
    With the term at the end 8 of the image's 9 lists and all 9 base registers are ours and the size is the
    image's; in the middle of the B terms (behind B[0][5] .. B[1][5]) also one `add ecx, 3` of case 3's latch
    (tl:0x42f6d7) is, which the end placement leaves one place late. Round 50's per-line term orders (a fit over
-   random orders) had the registers but 6 of the 9 lists.
-   Draft: left are case 3's last list (the image makes the +0 differences against pk[1][1] in the order pk[1][0],
-   pk[0][0], pk[2][1], tl:0x42f22d; ours pk[2][1], pk[1][0], pk[0][0]: under three plain lines the +0 list is the
-   z line's, so the image's loop body made its +0 addresses in another order: 1,0 / 1,1 / 0,0 / 2,1, the plain
-   ascending order with pk[0][0] two places late), the SIB operand orders and product orders that follow from the
-   difference temporaries' ids, the nz line's fmul in case 2 (tl:0x42fa3b, the region cut), and the frame slots
-   of S / B and the temporaries. notes/tl-layout-deferred.md round 54. */
+   random orders) had the registers but 5 of the 9 lists.
+   The ninth list (case 3's +0 differences against pk[1][1] in the order pk[1][0], pk[0][0], pk[2][1],
+   tl:0x42f22d) is ours with the disabled code behind the switch (below), which moves the optimizer's ids; without
+   it ours is pk[2][1], pk[1][0], pk[0][0].
+   Draft: all nine lists are the image's. Left are one product pair of case 3's x line (tl:0x42f2f2 / 0x42f301),
+   three `fadd [ebx + edx]` operand orders (tl:0x42f34a, 0x42f423, 0x42f509), the latch's `add ecx, 3`, the nz
+   line's fmul in case 2 (tl:0x42fa3b, the region cut), and the frame slots of S / B and the temporaries.
+   notes/tl-layout-deferred.md round 54. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;

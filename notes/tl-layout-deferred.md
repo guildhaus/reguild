@@ -6,6 +6,129 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 54 (2026-12-15): why the drafts stalled; d3anim_WriteVerts 35 -> 9 masked; tools/c1ids/mention.py
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room; no listed item fell. WriteVerts: dcp
+1053 -> 1055 (room 4128, size 4127 = the image's; the count is frame slots), c1ids 249 -> 188 differing
+instructions (1029 -> 1031 bytes), masked (frame offsets [esp + X] as X) 35 -> 9. Raw image (section bytes
+compared): headers 0, .text 12635, .rdata 34, .data 0, .data1 0, .rsrc 0; total 12669, file sizes equal. Scratch
+r54 (h.py / e1..e13.py: the structure probes; wvgen.py: lists by array name; dead.py / dead2.py: the disabled
+code; m1.py / m2.py: the id-sum model). The rules are in notes/vc6-matching.md, "Symbol ids are a first-mention
+order; from the image's lists to the source"; the tool is tools/c1ids/mention.py (tools/c1ids/README.md).
+
+**The core cause of the stall.** Rounds 40-53 each found the compiler's decision with an override and then
+searched spellings of the tree's text. Three things were wrong with that, all visible on WriteVerts:
+1. The measure. dcp's differing bytes of a function with open frame slots are ~90% frame offsets, and they move
+   with every edit. Round 50's climb took per-line term orders because the bytes fell from 3162 to 1039; in the
+   image's own terms (the candidate lists of the nine strength-reduction rounds, readable in the preheaders) that
+   text had 5 of 9 right, exactly as many as the plain text it replaced, and it had the y lists wrong that the
+   plain text has right. Every later round then worked on a fitted structure and "proved" things about it (round
+   52: no id shift reaches the SIB orders; round 53: the +0 list is the +2 list) that were true of the fit only
+   in part: with the right lists a uniform shift does reach all 30 SIB orders.
+2. The search space. What a spelling changes, C1 folds. What decides these orders are symbol ids, and those are
+   set by the order in which the function's text first mentions each local, piece and global, and by the volume
+   of the text (dead text included). Neither is reached by mutating expressions in place.
+3. The direction. The image was used as a judge of variants, not as a source of structure. Its preheaders give
+   the lists directly; the lists give the term order; a displaced term names the symbol mentioned late.
+
+**What the image's lists say about WriteVerts** (`mention.py subs`, arrays by name; `a<-b,c` = base a, the
+differences made in that order, so the list is b, a, c):
+- case 3: y 20<-21,11,10,01,00; z 01<-21,11,10,00; +0 11<-10,00,21. case 2: y 10<-11,01,00; z 11<-01,00; +0
+  00<-01. case 1: 00<-01 and the two normal arrays.
+- The y lists are the plain order descending in every case: the lines are written 00, 01, 10, 11, 20, 21 and the
+  symbols numbered in that order (the B terms' emitted order says the same of B).
+- The z lists have 01 two places up in case 3 and one place up in case 2 (in front of slot 1). The term's sort key
+  is 0x40 * (id(pk[a][b]) + id(S[a][c])); pk[0][1] is shared with the x and y lines, S[0][5] with nothing, and
+  both loops read the same symbol. So S[0][5]'s id is 3..8 above S[2][5]'s: it was first mentioned behind (or
+  among) the B terms of case 3's z line. Written with that product at the end of the statement, case 3's z list,
+  case 2's z list and case 2's +0 list are the image's at once, the z register is pk[0][1] + 2 and the size is
+  4127. Placed behind B[0][5] / B[1][2] / B[1][5] instead, the latch's `add ecx, 3` (tl:0x42f6d7) is also in
+  place (masked 7 with the disabled code); the end placement is kept as the form a person writes.
+- Case 3's +0 list is the last to come right, and not through the text of the lines. The image has 10, 11, 00,
+  21 (leader 10, base 11). Without the disabled code (below) ours is 21, 11, 10, 00, the z line's order; WITH
+  it ours is the image's: all nine lists equal, slot for slot (`mention.py subs`, checked after the commit). So
+  the +0 list is not the z line's list by necessity, as round 53 proved for its fit and as this round first
+  believed too: its order also depends on the optimizer temporaries' ids (the +1 / +2 differences made before
+  it), and the same shift that puts the 30 SIB orders right puts it right. Probes made before that was seen, kept
+  for what they show about the mechanism: a pointer per array (`p = pk[a][b] + i * 3;` in the body, p[0..2] in the lines) makes the
+  +0 list the assignments' statement order and nothing else of the code changes (the pointers are substituted
+  away), so the image's list would be assignments in the order 10, 11, 00, .., 21; with it the y / z lists then
+  follow the pointers' ids and need their own mentions. Not applied: no reason for that statement order was
+  found, and the lists that are right now are right for a plain reason. Not it: an index local (`k = i * 3`, three
+  locals: folded back or another loop, size 4080), a second induction variable (4096 / 4129), the arrays' own
+  pointers stepped (3952 / 3984), user pointers stepped by 3 (4064), a 3-byte struct (same code as the index
+  form), the lines in another statement order, the pk[0][0] product late in the x line.
+- 1920 compiles of the pointer form (30 assignment orders x 4 plain orders per line) give no triple of lists;
+  the model says why (m1.py: with consecutive ids no plain y order is descending once 10, 11 precede 00). The
+  pointer form is not needed (above).
+
+**The disabled code.** With the lists right, `C2IDS_IDSHIFT=300:100000:K` over K (step 8) has its valley at K =
+0x1d0 (masked 12) and 0x260 .. 0x2b0 (14); multiples of 32 are C1 blocks, i.e. dead text. Copies of the
+function's own loops in an `if (0)` behind the switch (so that they mention nothing first):
+
+| disabled loops (case numbers) | masked | c1ids diff | what is left |
+|---|---|---|---|
+| none | 36 | 272 | 23 of the 30 SIB orders, case 3's +0 list (8 of 9 lists), fmul, latch |
+| 1 or 2 or 3 | 27 | 244 / 258 | |
+| 2, 2 or 1, 3 | 12 | 189 | |
+| 2, 3 | 11 | 192 | case 2's five reads, the x pair, fmul, latch |
+| 1, 1, 1 | 9 | 188 | all 9 lists; the x pair, case 3's three points reads, fmul, latch |
+| 1, 1, 1 with the z product behind B[0][5] | 7 | 186 | the same without the latch |
+
+Three one-slot loops are in the tree (the exe's d3_TransformVerts is one loop per slot and carries a disabled
+block of the same kind, src/d3_vtx.c). The text is ours; the image proves a volume, and that only up to what the
+other open items still move.
+
+**Left in WriteVerts (masked 9; all nine candidate lists are the image's):** one product pair of case 3's x line
+(tl:0x42f2f2 / 0x42f301: `[esi - 2]` before `[ecx - 1]`, two terms read through the y and z base registers, a
+residue between those two temporaries); `fadd [ebx +
+edx (+4, +8)]` in case 3 (tl:0x42f34a / 0x42f423 / 0x42f509: the i * 12 temporary against the m->points load,
+right under the 2, 3 block and wrong under 1, 1, 1: a residue between two temporaries made in different rounds);
+the latch `add ecx, 3` (S[0][5]'s id, above); the nz fmul of case 2 (tl:0x42fa3b, round 52's region cut: two
+no-code nodes fewer in the nx / ny lines); then ~180 instructions that differ only in [esp + X]. Next step: the
+four residues with `c1ids need` on the tree as it is (the disabled block's text is ours: another text of about
+the same volume may settle the x pair and the three fadd), the fmul by node count, then c2frame.
+
+**Triage of the 30 drafts** (differing bytes now; class; the next step with this round's method). "lists" =
+`mention.py subs` + c2base on every loop first; "shift scan" = step 4 of the vc6-matching section; "nodes" =
+count no-code nodes against `c2sched.py trace`.
+
+| draft | diff | class | next step |
+|---|---|---|---|
+| d3fl_PrepareWater | 2845 | structure (slot numbering of the first 0xe00 bytes) + 1 residue | lists; write the head plainly and compare the preheaders before any slot work |
+| d3fl_BuildLayers | 1679 | structure (the loop step's region) | lists for the layer loops; nodes for the step's region |
+| ai_AlchemistCandidates | 1194 | candidate list (the y family's base) | lists: the base is the list's second entry on equal counts, so find the term mentioned late; not a count hunt |
+| d3anim_WriteVerts | 1055 | 4 residues (masked 9), then frame slots | above |
+| d2_CreateWindow | 718 | register priority (i / j one candidate) | lists for the scan loop: if j's IV family differs, the priority follows; then hksweep |
+| d8_CreateDevice | 517 | register priority (ad / sel) | c2base on the adapter access (which address is the temporary), then the pair |
+| d2_RedrawView | 500 | structure (the caption's cmode) | not ids; block layout by hand |
+| d8_EnumAdapters | 388 | structure (keep block before remove block) | block layout by hand |
+| d3s_MeshFromMap | 363 | scratch registers (rect[2] a CSE piece) | `mention.py ids`: rect's pieces by first mention; a piece mentioned earlier takes the earlier id and CSE slot |
+| sv_ButtonRow / sv_TabButtonRow | 296 / 244 | register (wmax's entry piece) | one cause for both: fix in ButtonRow first, lists for its loop |
+| init_SetDetailLevel | 154 | structure | by hand (round 44's tries) |
+| d3s_ShadowTriangle | 126 | register (corner arms) | lists; then pairs |
+| d3sm_ShadowCB | 99 | SIB windows + solid's register | shift scan (windows are temporaries against symbols: the symbols' first mention is the other side) |
+| d2_LoadBank | 78 | frame slots | c2frame with the esp depth tracked; nothing above applies |
+| d3anim_GetMesh | 70 | structure (early exits' block layout) | by hand |
+| d3_CornerCB | 56 | ids (three residues, m + 0x27c / 0x28c, p + 4) | shift scan first (a valley at a multiple of 32 = dead text), then `c1ids need` |
+| d3s_TerrainShadowMesh | 53 | register | lists (two row IVs, round 48's merge rule) |
+| d3sm_Build | 24 | operand order, not ids (param loaded first in three sums) | the key is height / nodes there: `c2ids --keys` on one sum, look for a no-code node on the local's side |
+| d3fl_Prepare | 21 | scheduling | nodes |
+| ai_ShowBldCarts | 21 | register + scheduling | nodes for the store / shl; then the copy |
+| d3_GetBoxVerts | 15 | scheduling + a product pair | product pair: id sum of its two symbols (`mention.py ids`), the lea: nodes |
+| d2_ReadBmpPixels | 15 | ids (p + 1 against p + 2, inside one statement) | not reachable by dead text; needs one more distinct expression between the two in the live text |
+| d2_PlanTiles | 14 | register (rep movsd count through eax) | by hand |
+| d3iot_ExpandVerts | 12 | frame slots | c2frame |
+| d3sky_DrawLayer | 10 | scheduling | nodes |
+| d2_DrawWindowText | 7 | scratch registers / scheduling | nodes |
+| d3anim_CalculateAnimNormals | 6 | window (IV temporary 0x807 needs 0x800) | -7 walk entries or one C1 block less with +25; measured this round: 1..4 mention statements in front change nothing, the fifth adds a C1 block and flips six other reads, so the lever is the live text's volume (30 C1 blocks: one less) |
+| d2_OpenForm | 4 | two windows (P against idx, Q against d2_Objs_ptr) | the symbols are the movable side: idx by first use among the locals, d2_Objs_ptr by first read among the globals (1 or 2 places measured: no change; compute the needed ids with `c2ids --keys` first) |
+| cm_RunCouncilSession | 4 | scheduling | nodes |
+
+Order of attack: the small id / window drafts with the shift scan (CornerCB, CalculateAnimNormals, OpenForm,
+ShadowCB), then the scheduling ones by node count (DrawLayer, RunCouncilSession, Prepare, Build), then the
+candidate-list ones with `subs` (AlchemistCandidates, PrepareWater, BuildLayers), the frame slots last.
+
 ## Round 53 (2026-12-15): d3anim_WriteVerts only (the case-3 candidate lists proved out of reach of term orders)
 
 No source change: WriteVerts stays at 1053 (dcp, room 4128), c1ids 249 instructions, masked 35; exe / server

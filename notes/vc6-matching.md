@@ -5281,6 +5281,88 @@ no lever because none of them changes the count.
   0.27 blocks. A last resort only, after the real levers (loop counters, statement order, locals); tag
   `OURS-IDSHIFT`. tools/search/idwalk.py walks code-neutral spellings first.
 
+### Symbol ids are a first-mention order; from the image's lists to the source (round 54)
+
+Why id work stalled for 14 rounds, and the method that replaces it. Every one of those rounds proved a decision
+with an override inside the compiler (a priority, a forced base, an id map) and then searched spellings of the
+tree's text for it. The overrides were right; the search space was wrong: it kept the tree's STRUCTURE (which was
+itself a fit from an earlier climb) and varied what C1 folds anyway. The decisions below are all functions of
+symbol ids, and symbol ids are set by where a symbol is first mentioned and by how much text the function holds,
+both of which a climb on differing bytes cannot see (frame offsets drown it). Work in this order instead:
+
+1. **Read the decision out of the image as a list, not as a score.** `python tools/c1ids/mention.py subs NAME
+   --target tl` prints, for the image and for ours, every preheader's pointer differences in code order with
+   frame-slot names. Per subtrahend (= the surviving base register's array): the first minuend is the list's
+   leader, the subtrahend itself the second entry (the winner on equal use counts), the rest follow in list
+   order. That is the strength reducer's candidate list per round (c2base's LEADER / CAND lines for ours), and it
+   is the list of the line's terms in IL order. Compare the two columns for EVERY loop of the function: a symbol
+   shared by several loops shows the same displacement in each (below), which separates a real cause from a fit.
+2. **Write the plain form first and count what is left.** Before any search, put the natural text in (terms in
+   index order, alike in every line) and compare lists again. d3anim_WriteVerts: the plain form has 5 of the
+   image's 9 lists and every y list; round 50's per-line orders (found by a climb on bytes) also had 5, another
+   5, with the y lists of cases 3 and 2 wrong: the bytes said the fit was 1000 better, the lists say it was no
+   nearer.
+3. **Explain each displaced entry by ONE mention.** The model (read from `c2ids --keys`; every list of round 54's
+   WriteVerts experiments follows it, ties included):
+   - C2 numbers symbols by first mention in the function's text, dead code included: named locals in order of
+     first use (parameters first, in reverse), then one symbol per PIECE of a local aggregate (`S[0][5]`,
+     `pk[1][0]`, `r.x`: each constant offset) in order of first mention, data globals likewise (0x20 + rank).
+     Each class fills 32-id blocks; a full block continues at the next free block (pieces of WriteVerts: 0x181 ..
+     0x19f, then 0x240 ..), so ids jump there. `mention.py ids NAME` prints the symbols in id order.
+   - In the first simplification the terms of a sum are sorted, stable, by descending key. For a product
+     `arr[i * k + c] * S` (arr and S both symbols) the key's hash is `K + 0x40 * (id(arr) + id(S))` mod 0x10000:
+     the SUM of the two ids, modulo 0x400, plus a constant of the expression's shape. Terms with equal sums keep
+     the written order. (For `[temp + temp]` after strength reduction: `0x40 * (first + 2 * second + S)`.)
+   - The sorted order is the IL order, and the strength reducer's candidates come out in it: the list of a
+     line's `+c` addresses is the line's sorted term order; the `+0` addresses are listed in the order of their
+     LAST occurrence, i.e. as the last line that contains them (`pk + i * 3` is a subexpression of `pk + i * 3 +
+     2`). That holds for a given set of optimizer ids only: WriteVerts' case-3 `+0` list was the z line's
+     order until the disabled code of step 4 moved the ids, then it was the image's (another order). So settle
+     the `+1` / `+2` lists by mentions first and judge the `+0` list after the shift scan. (A `+0` address in a
+     statement of its own, `p = arr + i * 3;` then p[0], p[1], p[2], makes the list the statement order of the
+     assignments; it was not needed.)
+   So a term that stands k places too high in a list has an id sum that is too large: one of its two symbols was
+   first mentioned later than the plain text does. WriteVerts: the image's z lists have pk[0][1] in front of
+   slot 1 in case 3 and in case 2; S[0][5] is the only symbol the two terms share with nothing else, and it is
+   first mentioned in case 3's z line: that product stands at the END of the statement (S[0][5] numbered behind
+   the line's B terms). One edit, both loops' lists right, the function's size right, all nine base registers
+   right without any per-line order.
+4. **Only then ask for the ids of the optimizer temporaries, and ask for a uniform shift first.** With the lists
+   right the difference temporaries are made in the image's order and what is left are residues: scan
+   `C2IDS_IDSHIFT=LO:100000:K` (LO above the last piece id) over K = 0 .. 0x3f8 through `c1ids.compile_text`
+   and score with frame offsets masked (`mention.masked`). A valley at a multiple of 32 is dead text: C1's
+   expression temporaries of disabled code move every optimizer id by 32 per block. Put the disabled code BEHIND
+   the live code (it then mentions no symbol first and changes no list) and measure whole statements of the
+   function's own kind (WriteVerts: three copies of its one-slot loop behind the switch: 36 -> 9 masked
+   instructions, all 30 `[difference + pointer]` reads and the ninth list right; the exe's d3_TransformVerts has the same kind of
+   block). With the lists wrong no shift does it (round 52's "proof" that no shift exists was a statement about
+   the fitted term orders, not about the function).
+5. **`mention.py try / climb`** places an `if (0)` block of mention statements in FRONT of the code and searches
+   its order: the lever for a local's, piece's or global's id where the live text cannot give the order (a SIB
+   whose partner is a symbol: `(temp & 0x3ff) << 6` against `id << 5`). Mind two side effects: about every fifth
+   statement of the block adds a C1 block (+32 on every optimizer id; measured on d3anim_CalculateAnimNormals,
+   where 5 mentions flip six other reads), and a parameter's id cannot move. Mentioning symbols the function does
+   not use is padding and not allowed.
+
+What each class of blocker is, in these terms:
+- **Candidate list / base register / preheader order** (WriteVerts, ai_AlchemistCandidates' y family,
+  d3fl_PrepareWater): steps 1-3. The use counts decide only when they differ (c2base); on equal counts it is the
+  list order = id sums = first mentions.
+- **SIB / operand order between two temporaries** (d3_CornerCB, d2_ReadBmpPixels, d3sm_ShadowCB's windows): step
+  4. A uniform valley first; a residue that needs one walk entry more or less inside one statement (ReadBmpPixels)
+  is not reachable by dead text, only by another expression in the live text.
+- **SIB between a temporary and a symbol** (d3anim_CalculateAnimNormals, d2_OpenForm): the symbol's id is part of
+  the window. Compute both sides with `c2ids --keys`, then move the cheaper one: the symbol by first mention (a
+  local used earlier or later, a global first read earlier), or the temporary by blocks.
+- **Scheduling region cuts** (d3sky_DrawLayer, cm_RunCouncilSession, d3fl_Prepare, d3sm_Build, WriteVerts' nz
+  fmul): not ids. `c2sched.py trace` gives the node count per region; the cut moves with no-code nodes (a paren
+  around a float expression, a cast) in the statements in front of it. Count nodes, do not sweep priorities.
+- **Register priority with no source form** (d2_CreateWindow, sv_*ButtonRow, d3s_*): the priority is use counts
+  over the candidate's range. Before another hksweep, check with `mention.py subs` / c2base whether the loop's
+  lists and bases are the image's: a wrong base changes every count the sweep then tries to compensate.
+- **Frame slot order** (d2_LoadBank, d3iot_ExpandVerts, WriteVerts' ~180 instructions): last, after everything
+  above, since each code change moves the counts c2frame sorts by.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has
