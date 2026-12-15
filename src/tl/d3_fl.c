@@ -886,12 +886,10 @@ void d3fl_BuildLayers(D3FLMAP *map) {
 }
 /* tl:0x436740, finds the water tile type ("WASSER"), builds the water height map, its regions and the water
    strips of the tiles, their index buffers (the triangles region by region, "d3fl:TileRegions") and the size of
-   their vertex buffers (d3fl_Inflate creates them) 
-   Draft: 0x10 longer than the image until round 35 (now at its room with the OURS-SIZE mn below); before the TL tile part (from +0xc80) stack slots only. Round 14: the
-   diagonals loop's `(j + 1) & map->mask` (j + 1 first in the image) wants the optimizer's first id one C1 block
-   later (0x7c0), which breaks the mask loop's orders (51 masked hunks): the two windows exclude each other. The
-   tile part's extra bytes are allocation: ours keeps t in ebx in both arms of the TileRegions alloc (a jmp over
-   the reload), the image reloads it once at the join (tl:0x4373c1). No meaning difference found. */
+   their vertex buffers (d3fl_Inflate creates them). The exe's d3fl_PrepareWater (src/d3_fl.c) with the software
+   renderer's points and polygons replaced by the index buffer; the TL's new locals are block locals of the tile
+   block, the region loops count rows with j and columns with i like the rest of the function (round 57: the
+   evidence at each place). */
 
 void d3fl_PrepareWater(D3FLMAP *map) {
   char msg[256];
@@ -902,12 +900,10 @@ void d3fl_PrepareWater(D3FLMAP *map) {
   D3FLTILE *t;
   D3FLWREG *r;
   D3TEXFLAGS f;
-  WORD *ip;
   unsigned char seen[256];
   int oldn, i, j, x, y, k, x0, x1, y1, np, npoly, first, left, pos;
-  int n, reg, nidx, start, vmin, vmax, i0, i1, i2;
   unsigned char found, in, instrip, v, h0, h1, q;
-  int tx, ty, mn; /* mn: ours, OURS-SIZE (round 35) */
+  int tx, ty;
 
   oldn = map->nregions;
   map->nregions = 0;
@@ -1026,19 +1022,22 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       /* regions: connected quads with water at all four corners */
       cmask = mem_Alloc(map->size * map->size, "d3_fl:Water(CalcRegions)");
       D3FL_FILL(cmask, 0xff, map->size * map->size);
-      for (i = 0; i < map->size - 1; i++)
-        for (j = 0; j < map->size - 1; j++) {
-          if (cmask[map->size * i + j] == 0xff &&
-              map->water[map->size * i + j] > 0 &&
-              map->water[(i + 1) * map->size + j] > 0 &&
-              map->water[map->size * i + j + 1] > 0 &&
-              map->water[(i + 1) * map->size + j + 1] > 0)
-            cmask[map->size * i + j] = 0xfe;
+      /* rows j, columns i (the exe's loops count rows with i): the walk entries of these counters put the
+         t->wtregs load's address temporary at the image's residue, which orders `[edi + edx]` in the
+         TileRegions stores (tl:0x43768b, 0x4376a8, 0x4376c1, 0x4376d6) */
+      for (j = 0; j < map->size - 1; j++)
+        for (i = 0; i < map->size - 1; i++) {
+          if (cmask[map->size * j + i] == 0xff &&
+              map->water[map->size * j + i] > 0 &&
+              map->water[(j + 1) * map->size + i] > 0 &&
+              map->water[map->size * j + i + 1] > 0 &&
+              map->water[(j + 1) * map->size + i + 1] > 0)
+            cmask[map->size * j + i] = 0xfe;
         }
-      for (i = 0; i < map->size - 1; i++)
-        for (j = 0; j < map->size - 1; j++)
-          if (cmask[map->size * i + j] == 0xfe)
-            d3fl_Fill(cmask, map->size, j, i, 0xfe, map->nregions++);
+      for (j = 0; j < map->size - 1; j++)
+        for (i = 0; i < map->size - 1; i++)
+          if (cmask[map->size * j + i] == 0xfe)
+            d3fl_Fill(cmask, map->size, i, j, 0xfe, map->nregions++);
       if (map->nregions != oldn) {
         regs = mem_Alloc(map->nregions * sizeof(D3FLREGION),
                          "d3_fl:Water(Regions)");
@@ -1096,31 +1095,32 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       for (j = 0; j < 8; j++)
         for (i = 0; i < 8; i++)
           if (map->tiles[j][i].water) {
-            /* OURS-SIZE (round 35): mn, ours: a copy of map->n read by the strips' allocation and the strip
-               loop's tests up to the instrip start (the rest reads map->n). The image keeps map->n's CSE in one
-               slot ([ebp - 0x1c], tl:0x43718b) where ours stored it in two; with mn the function reaches its
-               room (4560 -> 4544; raw 4550 -> 4530, the image's 4535; relocations unchanged), differing
-               3328 -> 2845. mn through the whole tile part, or from y1 on, is 16 bytes short; fewer uses keep
-               the 4560. */
-            mn = map->n;
+            /* @original block locals (the TL's additions to the exe's function). ip's address goes to Lock:
+               declared at function scope its slot conflicts with every other local, while the image's
+               [ebp - 0x24] holds ip, h0 and regs (tl:0x4373c6, 0x436ac6, 0x436ff5); with the ints here too the
+               seen loop's row bound and column start get the image's slots ([ebp - 8] / [ebp - 0x2c],
+               tl:0x4372f4 / 0x437302). */
+            WORD *ip;
+            int n, reg, nidx, start, vmin, vmax, i0, i1, i2;
+
             t = &map->tiles[j][i];
             if (!t->wregions)
-              t->wregions = mem_Alloc(mn * mn / 2 * sizeof(D3FLWREG),
+              t->wregions = mem_Alloc(map->n * map->n / 2 * sizeof(D3FLWREG),
                                       "d3_fl:Water(strips)");
             r = t->wregions;
             np = 0;
             npoly = 0;
-            y1 = j == 7 ? map->size - 4 : (j + 1) * mn;
-            for (y = mn * j; y <= y1; y++) {
+            y1 = j == 7 ? map->size - 4 : (j + 1) * map->n;
+            for (y = map->n * j; y <= y1; y++) {
               instrip = 0;
-              x1 = i == 7 ? map->size - 4 : (i + 1) * mn;
-              for (x = mn * i; x <= x1; x++) {
+              x1 = i == 7 ? map->size - 4 : (i + 1) * map->n;
+              for (x = map->n * i; x <= x1; x++) {
                 k = (y & map->mask) * map->size + (x & map->mask);
                 if (!instrip) {
                   if (map->water[k] > 0 &&
-                      ((y < (j + 1) * mn && x < (i + 1) * mn &&
+                      ((y < (j + 1) * map->n && x < (i + 1) * map->n &&
                         cmask[k] < 0xff) ||
-                       (y > mn * j && cmask[k - map->size] < 0xff) ||
+                       (y > map->n * j && cmask[k - map->size] < 0xff) ||
                        (x > map->n * i && cmask[k - 1] < 0xff))) {
                     instrip = 1;
                     r->y = y;
@@ -1278,42 +1278,6 @@ void d3fl_PrepareWater(D3FLMAP *map) {
       mem_Free(map->water);
       map->water = 0;
     }
-  }
-  /* @original a disabled smoothing pass and strip check. Its text is ours, not recovered: the original
-     function holds statements that leave no code, and C1 counts their expression temporaries. 51 or 52
-     blocks of 32 C1 temporaries (ours without this block: 45) put the optimizer's first id at 0x700 / 0x720:
-     that orders the mask loop's `(x + 1) & map->mask`, `(y - 1) & map->mask` and `(y + 1) & map->mask`
-     against the map->mask load as the original does (index first at writes 3, 5 and 8: the load's hash
-     keeps only the id & 3 of the map + 0xc temporary, the index temporaries' ids must lie past 0x300 mod
-     0x400; c2ids.py --keys), together with the x - 1 temporary staying below it. Lines removed or added here
-     that change the block count move those writes again. */
-  if (0) {
-    /* smooth the water heights inside the water */
-    for (y = 1; y < map->size - 1; y++)
-      for (x = 1; x < map->size - 1; x++) {
-        k = map->size * y + x;
-        if (map->water[k] > 0 && map->water[k] < 0xff)
-          map->water[k] = (map->water[k - 1] + map->water[k + 1] +
-                           map->water[k - map->size] + map->water[k + map->size]) / 4;
-      }
-    for (y = 1; y < map->size - 1; y++)
-      for (x = 1; x < map->size - 1; x++) {
-        k = map->size * y + x;
-        if (map->water[k] > 0 && map->water[k] < 0xff)
-          map->water[k] = (map->water[k - map->size - 1] + map->water[k - map->size + 1] +
-                           map->water[k + map->size - 1] + map->water[k + map->size + 1]) / 4;
-      }
-    /* the strips against the point counts */
-    for (j = 0; j < 8; j++)
-      for (i = 0; i < 8; i++)
-        if (map->tiles[j][i].water) {
-          t = &map->tiles[j][i];
-          np = 0;
-          for (r = t->wregions; r->y >= 0; r++)
-            np += r->x1 - r->x0 + 1;
-          if (np != t->nwpoints)
-            sprintf(msg, "PrepareFloorWater: tile %i:%i has %i points (%i)", i, j, np, t->nwpoints);
-        }
   }
   map->dirty = 1;
 }
