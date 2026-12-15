@@ -6,6 +6,39 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 60 (2026-12-15): ai_AlchemistCandidates byte (dcp 1194 -> 0)
+
+Exe and server image=equal; TL byte 8466/8493, drafts 27, none off its room; no listed item fell. Candidates
+(room 1616, size 1601 = the image's): dcp 1194 -> 0; c1ids 112 -> 0 differing instructions; masked ([esp + X],
+mention.masked) 111 -> 0. Raw image (section bytes compared): .text 8701 -> 7507, .rdata 34, .data 0, .data1 0,
+.rsrc 0, headers 0, file sizes equal. Scratch r60 (hh.py: fev / side as r57, its frame-masked first number reads
+8 on the byte function, an artefact of the image-side key masking; p*.py: the probes in order; mk.py: a body
+into a whole unit for c2base; raw.py: the section compare). Commit e1c9e00e. In order:
+
+1. **Exe against TL.** Same source but the TL's py removal and the struct sizes (d2 objects 0xc0, windows 0x3cc
+   bytes, int w). The exe image keeps y (esi) as the base with 9 uses (c2base): its d2_CreateWinText /
+   d2_WinOpenPic take shorts, and a y + c passed to a short is no strength-reduction member (the add stays on y,
+   `26e@line` in y's use list). The TL's d2_CreateWinText takes ints: every y + c is a member.
+2. **Prototype probes** (a macro-renamed short declaration in front of the body): short d2_WinOpenPic gave the
+   image's code but for the base (112 -> 27; base y - 0x1a, the other coordinates re-expressed from it); short
+   d2_CreateWinText too gave the base but broke the scratch order at the three label / bar pairs; short
+   sv_ValueBar gave y the base with other priorities (173). The TL header with a short d2_WinOpenPic: nine byte
+   functions in other units fall (reverted). So: which expressions are members was the question, not the type.
+3. **The value text's y** as a plain `y - 0xe` (no valueY record field, the exe's fit): 27 -> 23, only the base
+   left.
+4. **The base.** c2base on the TL text: ten members y + c, all made from the copy-propagated y one round after
+   y's own temporary, so listed first; y is compared last with 3 uses against the leader's 13. Written from the
+   index (`i * 0x64 + k`; the picture ys `i * 0x64 + 0x18` / `+ 0x1a` needed it too, the name row is free), the
+   members are direct and y (`y = i * 0x64 + 0x31`, read by the third attribute row's label and bar) takes over
+   from the first member (i * 0x64 + 0x30, 2 uses) and keeps the lead: byte. Group enumeration (picture /
+   name / label / bar / info coordinates, 32 combinations): byte needs pictures, labels, bars and info written
+   from i. `(i * 0x64 + 0x31) - c` and a row-top local (`top = i * 0x64; y = top + 0x31; top + k`) are byte too;
+   y as the row top (`y = i * 0x64; y + k`) or no y at all (every coordinate from i) are not (109 / 131).
+   The TL's loop body is its own block under DCP_TARGET_tl; the exe's text stays as it was.
+
+Left: nothing in this function. Tool: c2base.c `C2BASE_FORCEID=ID` (force a member by temporary id; forcing y
+gave 1622 bytes of other code, the earlier rewrites stay, so it is a hint only).
+
 ## Round 59 (2026-12-15): the allocator's priority read from c2.dll; tools/c2dag/c2prio.py; BuildLayers' three decisions measured, not reached
 
 Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell; no source

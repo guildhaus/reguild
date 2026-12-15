@@ -5560,6 +5560,33 @@ d3fl_BuildLayers (TL, every frame slot right in one round; scratch r58 ex.py / f
   which member passed which slot because of whom; the image's slot contents (from the map) say who must be
   placed later / earlier. Each of the four edits above was found from one P row.
 
+### A variable's offsets are members made a round later; a short parameter is no member (round 60)
+
+ai_AlchemistCandidates (TL, 1194 -> byte in one round; scratch r60): the image's base was y itself (`y = i *
+0x64 + 0x31`, esi = 0x31), ours y - 0x1a / y - 0x17. Every earlier round had tried spellings of y (stepped, py
+forms, valueY, `i & 1`): all canonical. What decided it, read with c2base:
+- **`y + c` with y a copy-propagated variable is a member made one round later than `i * K + c`.** In the
+  merge's list (the rule above: the later round's temporaries first) all the y + c come BEFORE y's own
+  temporary, which is compared last and must have at least the accumulated count of all of them (leader = 1 +
+  the members' loads; y had 3 against 13). Written as `i * 0x64 + k` (or `(i * 0x64 + 0x31) - c`, or from a
+  row-top local `top + k`), the same expressions are direct members, listed with y's own definition; y (3 uses)
+  took over from the first one (2 uses) and kept the lead: byte, every other instruction unchanged. So when the
+  base should be the variable itself and its offsets win by count, write the offsets from the index, not from
+  the variable; the code is identical but for the base.
+- **A `y + c` passed to a short parameter is no member**: the conversion consumes the add, which stays an add on
+  y (c2base lists it as a `26e@line` use of y, or `260@line` for a stepped y). That is why the exe (whose
+  d2_CreateWinText / d2_WinOpenPic take shorts) keeps y as the base with 9 uses, and why redeclaring the TL's
+  d2_WinOpenPic with shorts as a probe gave the TL's code but for the base (112 -> 27 instructions). The probe
+  was not the answer (the TL header with shorts breaks nine byte functions in other units, and the int-only
+  form above gives the same code): a prototype probe says which expressions must stop being members; look for
+  the source form that does it without the prototype.
+- **The scratch order around a call argument tells member from non-member**: a member re-expressed on the base
+  is computed into eax after the buffer's lea (`lea ecx, line; lea eax, [esi - 0x1a]`); an add left on y (short
+  parameter, exe) the other way round. The exe's valueY record field was the fit for one such argument; the TL's
+  plain form needs no field there.
+- Measure: c1ids score (instructions) and c2base's lists per probe, not dcp's bytes: c1ids 112 -> 27 (base
+  only) -> 23 (valueY plain) -> 0.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has
