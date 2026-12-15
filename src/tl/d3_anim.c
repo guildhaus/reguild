@@ -1806,18 +1806,26 @@ typedef struct D3ANIMVERT {
    ebx, edx`, the load folded onto esi): the index product must be a common subexpression of two uses (the first
    product's address and the pointer) to be kept apart. Both frames written so: f1 alone gives f1 / f2 in ebp /
    ebx (the image's ebx / ebp only with f2 alike).
-   Case 3's product terms in a different order per line (ours, chosen by the image, round 50): the case loop walks
-   the six packed arrays on three registers (tl:0x42f186: x on pk[1][1], y on pk[2][0] + 1, z on pk[0][1] + 2,
-   every other array as a difference to these). VC6's strength reducer picks them in rounds (y, z, x), each
-   round's winner being the second candidate of its list on equal use counts; the lists follow the lines' term
-   orders (after C2's commutative sort, i.e. through the pk loads' ids, set by the x line). No order written alike
-   in the three lines gives the image's three registers (720 tried); these per-line orders do (a climb over
-   single swaps among the orders that do, 1039 differing bytes against 3162 for round 49's alike order pk00, pk11,
-   pk21, pk20, pk10, pk01). The image multiplies S[2][3], S[1][0], S[0][0], .. (tl:0x42f2d3, a C2 sort).
-   Draft: left are the frame slots of S / B and the temporaries, the SIB operand orders of the case loops
-   ([diff + iv] in the image, ours [iv + diff]) and the product order of case 3 (no id shift reaches them all: the
-   image's ids need another creation order of the strength reducer's difference temporaries, notes/tl-layout-
-   deferred.md round 52), and the nz line's fmul in case 2 (tl:0x42fa3b, one place late: the region cut). */
+   The three point lines of each case are written alike in the plain order (slot 0 frame 1, slot 0 frame 2, slot
+   1, ..); one term is out of place: case 3's z line has its pk[0][1] * S[0][5] product at the end of the
+   statement (reconstructed from the image, round 54). What the image proves: VC6's strength reducer walks the
+   packed arrays on three registers per case and keeps every other array as a difference to them, made in the
+   loop's preheader in the order of its candidate lists (tl:0x42f1b4 case 3, tl:0x42f729 case 2, tl:0x42fb4c
+   case 1; `tools/c1ids/mention.py subs` prints them). A list is the line's terms after C2's commutative sort, and
+   that sort is by the sum of the two symbol ids of a term (pk[a][b] and S[a][c], numbered in the order the
+   function first mentions them), descending. Written plainly the y lists are the image's in all three cases; the
+   image's z lists have pk[0][1] in front of slot 1 in case 3 AND in case 2 (tl:0x42f1ed, tl:0x42f76f), i.e.
+   S[0][5] was first mentioned 3..8 symbols behind S[2][5]: behind the B terms of case 3's z line, or in them.
+   With the term at the end 8 of the image's 9 lists and all 9 base registers are ours and the size is the
+   image's; in the middle of the B terms (behind B[0][5] .. B[1][5]) also one `add ecx, 3` of case 3's latch
+   (tl:0x42f6d7) is, which the end placement leaves one place late. Round 50's per-line term orders (a fit over
+   random orders) had the registers but 6 of the 9 lists.
+   Draft: left are case 3's last list (the image makes the +0 differences against pk[1][1] in the order pk[1][0],
+   pk[0][0], pk[2][1], tl:0x42f22d; ours pk[2][1], pk[1][0], pk[0][0]: under three plain lines the +0 list is the
+   z line's, so the image's loop body made its +0 addresses in another order: 1,0 / 1,1 / 0,0 / 2,1, the plain
+   ascending order with pk[0][0] two places late), the SIB operand orders and product orders that follow from the
+   difference temporaries' ids, the nz line's fmul in case 2 (tl:0x42fa3b, the region cut), and the frame slots
+   of S / B and the temporaries. notes/tl-layout-deferred.md round 54. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -1895,15 +1903,15 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   case 3:
     for (i = 0; i < s->nkeys; i++) {
       first = v;
-      v->x = pk[0][0][i * 3] * S[0][0] + pk[2][1][i * 3] * S[2][3] + pk[0][1][i * 3] * S[0][3] +
-             pk[1][1][i * 3] * S[1][3] + pk[1][0][i * 3] * S[1][0] + pk[2][0][i * 3] * S[2][0] + m->points[i].x +
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
+             pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
-      v->y = pk[2][0][i * 3 + 1] * S[2][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[0][0][i * 3 + 1] * S[0][1] +
-             pk[1][0][i * 3 + 1] * S[1][1] + pk[1][1][i * 3 + 1] * S[1][4] + pk[2][1][i * 3 + 1] * S[2][4] +
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] +
+             pk[1][1][i * 3 + 1] * S[1][4] + pk[2][0][i * 3 + 1] * S[2][1] + pk[2][1][i * 3 + 1] * S[2][4] +
              m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4] + B[2][1] + B[2][4];
-      v->z = pk[2][1][i * 3 + 2] * S[2][5] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] +
-             pk[2][0][i * 3 + 2] * S[2][2] + pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] +
-             m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] +
+             pk[2][0][i * 3 + 2] * S[2][2] + pk[2][1][i * 3 + 2] * S[2][5] + m->points[i].z + B[0][2] + B[0][5] +
+             B[1][2] + B[1][5] + B[2][2] + B[2][5] + pk[0][1][i * 3 + 2] * S[0][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
@@ -1928,12 +1936,9 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   case 2:
     for (i = 0; i < s->nkeys; i++) {
       first = v;
-      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
-             pk[1][1][i * 3] * S[1][3] + m->points[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
-      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] +
-             pk[1][1][i * 3 + 1] * S[1][4] + m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
-      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
-             pk[1][1][i * 3 + 2] * S[1][5] + m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] + pk[1][1][i * 3] * S[1][3] + m->points[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] + pk[1][1][i * 3 + 1] * S[1][4] + m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] + m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
@@ -1982,6 +1987,91 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
       }
     }
     break;
+  }
+  /* @original disabled code behind the switch. Its text is ours, not recovered: three copies of the one-slot
+     loop (the shape of the exe's d3_TransformVerts, one loop per slot). What the image proves is its volume:
+     C1's expression temporaries of dead code are counted in the ids of C2's optimizer temporaries, and those ids
+     order the operands of every `[difference + pointer]` read of the three live loops (the larger id << 6 mod
+     0x10000 first, notes/vc6-matching.md "The hash in a commutative operand's sort key"). Without the block 23 of
+     the image's 30 such reads have their operands the other way round; with one more or one less copy, or with
+     copies of the other loops, other ones do (measured, notes/tl-layout-deferred.md round 54). The exe's
+     function carries the same kind of block (src/d3_vtx.c). */
+  if (0) {
+    for (i = 0; i < s->nkeys; i++) {
+      first = v;
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
+      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
+      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
+      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      if (repeat[i] > 0) {
+        v->u = uv[0];
+        v->v = uv[1];
+        uv += 2;
+      }
+      v++;
+      for (j = 1; j < repeat[i]; v++, uv += 2, j++) {
+        v->x = first->x;
+        v->y = first->y;
+        v->z = first->z;
+        v->nx = first->nx;
+        v->ny = first->ny;
+        v->nz = first->nz;
+        v->u = uv[0];
+        v->v = uv[1];
+      }
+    }
+    for (i = 0; i < s->nkeys; i++) {
+      first = v;
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
+      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
+      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
+      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      if (repeat[i] > 0) {
+        v->u = uv[0];
+        v->v = uv[1];
+        uv += 2;
+      }
+      v++;
+      for (j = 1; j < repeat[i]; v++, uv += 2, j++) {
+        v->x = first->x;
+        v->y = first->y;
+        v->z = first->z;
+        v->nx = first->nx;
+        v->ny = first->ny;
+        v->nz = first->nz;
+        v->u = uv[0];
+        v->v = uv[1];
+      }
+    }
+    for (i = 0; i < s->nkeys; i++) {
+      first = v;
+      v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
+      v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
+      v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
+      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
+      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
+      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      if (repeat[i] > 0) {
+        v->u = uv[0];
+        v->v = uv[1];
+        uv += 2;
+      }
+      v++;
+      for (j = 1; j < repeat[i]; v++, uv += 2, j++) {
+        v->x = first->x;
+        v->y = first->y;
+        v->z = first->z;
+        v->nx = first->nx;
+        v->ny = first->ny;
+        v->nz = first->nz;
+        v->u = uv[0];
+        v->v = uv[1];
+      }
+    }
   }
 }
 /* tl:0x42fe50, the D3DX mesh a surf is drawn with (d3_DrawObject, d3_MirDrawObject, d3s_Project): its stock
