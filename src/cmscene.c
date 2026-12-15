@@ -312,6 +312,14 @@ void cm_RunCouncilSession(G28REC *a) {
   int npresent, k, kind, n, nh, m, left, nvoters, shown, napp, best, win, tie,
       r, i, j, e, slot;
 
+#ifdef DCP_TARGET_tl
+  /* OURS-FIT (TL only, dead: both loops set left again): after the elections' holder rows loop the image reloads
+     esi ([esp + 0x20]) before view's ebx ([esp + 0x24]) (tl:0x4c85be), the exe the other way round (0x4da284).
+     A reload pair's order follows the candidates' record ids (notes/vc6-matching.md, "Loop-exit reloads swapped,
+     solved by a dead first assignment"); an early first assignment of left (or of viewBottom) gives the TL's
+     order, the same text in the exe gives the TL's order there too (round 87, not traced further) */
+  left = 0;
+#endif
   saved = *a;
   sound = 0;
   bankDepose = cm_LoadVoiceBank("ABSETZUNG.sbf", 0);

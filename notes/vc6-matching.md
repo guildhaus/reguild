@@ -7130,6 +7130,10 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   or `k = 0;` before the first statement, dead: the loop re-inits it) shifted g one record later (g, bz, bx ->
   bz, g, bx). Self-assignments (`bz = bz;`) of the reloaded locals themselves only permute those among each
   other. Sweep: one dead `v = v;` / `v = 0;` per local at the function start, read the reload hunk.
+  Run this sweep FIRST for any lone pair of swapped reloads at a loop exit, before calling it scheduling or a
+  declaration count (TL round 87, cm_RunCouncilSession byte: filed as "scheduling" / "declaration set" since
+  rounds 8 / 45 / 47; the sweep of 31 locals x 3 forms took 18 s and `left = 0` or `viewBottom = 0` at the top was
+  byte, the other locals = control). When the exe's byte copy has the opposite pair, the fit is TL-only.
 - **Inner-loop IVs and their row IVs always in opposite orders: name the shared base** (d3s_TerrainShadowMesh,
   4 -> byte): `tr = &vert[r*w + k + 1]; bl = &vert[r*w + w + k];` gives k-latch increments in reverse IV
   creation and the r-level row IVs (the k-loop inits) in the opposite order, in every statement order and

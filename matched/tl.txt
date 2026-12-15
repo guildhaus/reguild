@@ -2431,6 +2431,7 @@
 0x004c6f70 cm_DeleteSceneChars
 0x004c6fa0 cm_StackPicture
 0x004c6fe0 cm_TallyStack
+0x004c7160 cm_RunCouncilSession
 0x004c8d00 cm_AskDeposeVote
 0x004c8e70 cm_AskElectVote
 0x004c90c0 cm_SessionAskPlayer

@@ -2417,7 +2417,7 @@ declaration set is fitted once (tools/tl/declscan.py) and these return to byte.
 | ai_CalcMeisterWache | 0x46f2e0 | the TL's D3SURF box / pts (include/d3.h: the stock box's corners and their points before nkeys, a union with ours keys / tris; net k = +3) | 10 bytes from +0x289: `mov [esp + ..], edi` after `mov esi, ai_Grid+2` (as ai_CalcAngriff's) |
 | ai_ChangeProfessionWindow | 0x5bb050 | the same D3MESHSUB change | `mov ebx, [esp + 0x630]` 4 bytes later at +0xe9 in the image; and +0x26c / +0x468 push its own address, which our link places 0x740 lower since the TL's d3s |
 | ai_TutorialInitChapter3 | 0x567b90 | never byte in the TL: an open declaration-set case (polish pass and round 17, at the current headers: byte with 41, 43, 51 or 59 dummy externs right before it, mod 64; sv_t's known sensitive chapter, vc6-matching.md). Round 17's padding (41 in front, 23 behind under DCP_TARGET_tl) was reverted in round 18: no dummy padding, the set is fitted once at the end with the final headers (tools/tl/declscan.py) | from +0x88b: the registers of the float constants stored into the step records (0x420c0000 in edi in the image, 0x428e0000 in ours) |
-| cm_RunCouncilSession | 0x4c7160 | never byte in the TL (4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64; re-measured 2026-12-12, with cm_RandomCitizenModel's local in front) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
+| cm_RunCouncilSession | 0x4c7160 | byte since round 87 (a TL-only dead `left = 0`); before: never byte in the TL (4 bytes differing with 6, 7, 10..16 or 21..53 dummy externs right before it, 5569 / 5570 with the others, mod 64; re-measured 2026-12-12, with cm_RandomCitizenModel's local in front) | +0x145e after the holder rows' loop: the image reloads `mov esi, [esp + 0x20]` before `mov ebx, [esp + 0x24]`, ours the other way round, under every set; tried: the shown flag, the nested ifs, the row step, a named count |
 
 Round 23 (2026-12-13, the declaration-set phase begins; the survey, then plausible header forms). Measured at 0103d325
 (8450 / 43). Two probes, both report only, never committed: `climb.py NAME --target tl --declset` (N = 0..63 dummy
@@ -2812,3 +2812,22 @@ feasible ranges per id; mscan.py: climb mutants measured by those ids).
 - Open: a code-neutral source form that drops 89+ entries from the second walk between the version-2 parent load
   and the version-0 one (equivalently: the d2_Forms0 family's merges before the wins[i] rewrite), then a dead
   block / entry count for the shift.
+
+## Round 87 (2026-12-15): cm_RunCouncilSession byte (dcp 4 -> 0)
+
+Exe and server image=equal; TL byte 8489 -> 8490, drafts 4 -> 3; no listed item fell. cm_RunCouncilSession
+(tl:0x4c7160, unit cmscene, src/cmscene.c, shared with the exe, room 7072): dcp 4 -> 0, masked 3 -> 1 (the
+row left at +0x169e is the harness's relocation artifact, equal in dcp), size 7072 = room. Raw image after:
+.text 3697 (before 3701), .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3735 -> 3731). Scratch r87
+(lib.py: in-process compile + fmasked, ~0.3 s a variant; sw1.py: the dead-assignment sweep; sw2.py: its forms).
+
+- **Re-measured**: one swap after the elections' holder rows loop (tl:0x4c85be): the image reloads esi
+  ([esp + 0x20]) before view's ebx ([esp + 0x24]), ours the other way round. The exe's byte copy (0x4da284) has
+  ours: the two originals differ here.
+- **Lever**: the dead-first-assignment sweep (notes/vc6-matching.md, "Loop-exit reloads swapped, solved by a dead
+  first assignment"): `v = 0;` / `v = v;` before `saved = *a;` and `v = v;` after it, for every scalar local.
+  left and viewBottom (all three forms, also `left = 0` as a declaration initializer) are byte; loaded / viewLeft
+  give 11, k / kind / n / nh / view 13, the rest = control. In the shared text the exe falls (the swap moves there
+  too), so it is TL-only: `left = 0;` under DCP_TARGET_tl, marked OURS-FIT. Not traced to the record stack.
+- The older verdicts (round 8 "declaration count", 45 / 46 "scheduling", 47 "the reload order") named the symptom;
+  none had run this sweep.
