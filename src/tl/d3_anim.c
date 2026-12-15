@@ -1771,7 +1771,9 @@ typedef struct D3ANIMVERT {
    an outer paren (chosen by the image, round 52): a paren around the whole float expression is a no-code x87 node
    (op 263) per normal line, and with it the scheduling region of case 2's loop body (81 tuples) is cut three nodes
    earlier, in front of the nz line's fild, so its fsub / fmul wait behind integer loads (ours) where the image
-   issues fild; fsub immediately (tl:0x42fa31). Same code otherwise. */
+   issues fild; fsub immediately (tl:0x42fa31). Same code otherwise. Cases 3 and 2 (and the dead copy of case 3)
+   write the normal in two statements instead (d3anim_WriteVerts, round 56); case 1 and the dead one-slot loop use
+   this macro. */
 #define D3ANIM_N(p, q, i, wa, wb) (((p)[i] - 128.0f) * (wa) + ((q)[i] - 128.0f) * (wb)) * (1.0f / 127.5f)
 
 /* tl:0x42ee30, the TL's d3_TransformVerts (src/d3_vtx.c): writes the animated points of a surf into the vertex
@@ -1833,9 +1835,13 @@ typedef struct D3ANIMVERT {
    function-scope first is one symbol with the summed count, listed early, and the packer gave it a slot of its
    own with n; that one count moved the density sort of the whole frame (about 30 four-byte slots, 115
    instructions). As block locals every slot is the image's.
-   Draft: all but the nz line's fmul in case 2 (tl:0x42fa3b, a scheduling region cut: the region that ends at
-   the nz line's fild / fsub needs one no-code node fewer in front of it; notes/tl-layout-deferred.md round 56).
-   notes/tl-layout-deferred.md rounds 54 to 56. */
+   The normals of cases 3 and 2 (and of the dead copy of case 3) are two statements, `v->nx = sum; v->nx /=
+   127.5f;` (chosen by the image, round 56): the same code as the macro's one statement, but without its rounding
+   node (op 263, no code) for the parenthesised sum. With the macro, case 2's scheduling region that ends at the
+   nz line's fild / fsub held one node too many and cut its fmul in front of integer loads (tl:0x42fa3b; the cut
+   proved with tools/c2dag's C2DAG_CUT). Which cases use which form is the image's: all three cases in two
+   statements, or case 1 alone, move the walk ids that order case 2's and case 1's `[difference + pointer]`
+   reads; cases 3 and 2 alone give the image's. Byte, notes/tl-layout-deferred.md rounds 54 to 56. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -1950,9 +1956,12 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
              pk[1][1][i * 3 + 2] * S[1][5] + pk[2][0][i * 3 + 2] * S[2][2] + pk[2][1][i * 3 + 2] * S[2][5] +
              m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
-      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
-      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
-      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      v->nx = (nm[0][0][i * 3] - 128.0f) * w[0][0] + (nm[0][1][i * 3] - 128.0f) * w[0][1];
+      v->nx /= 127.5f;
+      v->ny = (nm[0][0][i * 3 + 1] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 1] - 128.0f) * w[0][1];
+      v->ny /= 127.5f;
+      v->nz = (nm[0][0][i * 3 + 2] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 2] - 128.0f) * w[0][1];
+      v->nz /= 127.5f;
       if (repeat[i] > 0) {
         v->u = uv[0];
         v->v = uv[1];
@@ -1977,9 +1986,12 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] + pk[1][1][i * 3] * S[1][3] + m->points[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] + pk[1][1][i * 3 + 1] * S[1][4] + m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] + m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
-      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
-      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
-      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      v->nx = (nm[0][0][i * 3] - 128.0f) * w[0][0] + (nm[0][1][i * 3] - 128.0f) * w[0][1];
+      v->nx /= 127.5f;
+      v->ny = (nm[0][0][i * 3 + 1] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 1] - 128.0f) * w[0][1];
+      v->ny /= 127.5f;
+      v->nz = (nm[0][0][i * 3 + 2] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 2] - 128.0f) * w[0][1];
+      v->nz /= 127.5f;
       if (repeat[i] > 0) {
         v->u = uv[0];
         v->v = uv[1];
@@ -2056,9 +2068,12 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] +
              pk[1][1][i * 3 + 2] * S[1][5] + pk[2][0][i * 3 + 2] * S[2][2] + pk[2][1][i * 3 + 2] * S[2][5] +
              m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5] + B[2][2] + B[2][5];
-      v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
-      v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
-      v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
+      v->nx = (nm[0][0][i * 3] - 128.0f) * w[0][0] + (nm[0][1][i * 3] - 128.0f) * w[0][1];
+      v->nx /= 127.5f;
+      v->ny = (nm[0][0][i * 3 + 1] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 1] - 128.0f) * w[0][1];
+      v->ny /= 127.5f;
+      v->nz = (nm[0][0][i * 3 + 2] - 128.0f) * w[0][0] + (nm[0][1][i * 3 + 2] - 128.0f) * w[0][1];
+      v->nz /= 127.5f;
       if (repeat[i] > 0) {
         v->u = uv[0];
         v->v = uv[1];
