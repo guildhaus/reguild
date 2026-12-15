@@ -19,9 +19,10 @@ compiler:
         the window. --mutate compiles the source edits (climb's operators and c1ids' own, in the source lines
         A-B, default the moved pieces' lines +-3) and ranks them by the probe's hunks they repair. --sub
         rewrites the definition first (a byte function put back to its draft: the tool's validation)
-    python tools/c2dag/c2prio.py scan NAME [--target tl] [--deltas=-1500,1500,..] [--from N --to N]
+    python tools/c2dag/c2prio.py scan NAME [--target tl] [--deltas=-1500,1500,..] [--from N --to N] [--probe P]
         every queue insert of the function moved alone (C2HACKQ by each delta, C2SAVQ to unprofitable): the
-        single decisions that bring the code nearer to the image (frame-masked instruction diff). hksweep moves
+        single decisions that bring the code nearer to the image (frame-masked instruction diff); with --probe P
+        every insert is moved on top of P (the queue numbers are those of the probe's compile). hksweep moves
         names and first-pass ids; this moves the pieces of every pass
     python tools/c2dag/c2prio.py try NAME [--target tl] FILE [--watch CAND] [--probe P]
         FILE as dcp try's (sections `//-- label`, each the whole definition): per variant the frame-masked
@@ -416,12 +417,19 @@ def cmd_race(a, fn, body):
 
 
 def cmd_scan(a, fn, body):
-    base = Run(fn, body, "scan_base", prio=False)
-    print("%s: base diff %d size %d, %d queue inserts" % (fn.name, base.diff, base.size, len(base.q)))
+    penv = parse_probe(a.probe) if a.probe else {}  # a base probe every insert is moved on top of
+
+    def withp(k, v):
+        e = dict(penv)
+        e[k] = e[k] + "," + v if k in e else v
+        return e
+    base = Run(fn, body, "scan_base", env=penv or None, prio=False)
+    print("%s: base diff %d size %d, %d queue inserts%s" % (fn.name, base.diff, base.size, len(base.q),
+                                                          " (on the probe %s)" % a.probe if a.probe else ""))
     deltas = [int(x) for x in a.deltas.split(",")]
     qs = [q for q in base.q if a.from_ <= q["n"] <= (a.to or len(base.q))]
     jobs = [(q, "C2HACKQ", d) for q in qs for d in deltas] + [(q, "C2SAVQ", -q["sav"] - 1000) for q in qs]
-    res = run_many(jobs, lambda j: result(fn, body, {j[1]: "%d:%d" % (j[0]["n"], j[2])}))
+    res = run_many(jobs, lambda j: result(fn, body, withp(j[1], "%d:%d" % (j[0]["n"], j[2]))))
     H0 = set(base.hunks)
     good = sorted(((r[0], j) for j, r in zip(jobs, res) if r and (r[0] < base.diff or (H0 - set(r[2]) and r[0] <= base.diff))),
                   key=lambda x: x[0])

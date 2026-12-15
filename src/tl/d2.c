@@ -3778,20 +3778,20 @@ int pic;
 }
 /* 0x472390, creates a window; returns its index, -1 if there is no free one, 0 if a surface could not be made */
 
-/* tl:0x461f70: x, y, w read as dwords. Draft: register allocation; the original keeps flags in ebx and the index
-   in a stack slot (0x60 bytes of locals), ours the index in ebp and flags reloaded (0x5c); the declaration order,
-   win->flags in the last tests and one index variable for the scan tried. c2trace (round 5): `C2HACK=_j:-6` gives
-   the image's allocation (flags in ebx, the 0 in ebp, i in memory), so j's priority (42) must drop to 37 or less;
-   return -1 forms, i after j, i alone, a window pointer for j and the ANSI definition changed nothing; round 13
-   (c2trace: i folds into j, {ebx ebp esi} go to win 957, j 42, const 0 41, flags 38 lost): the window and the
-   tests through i, d2_LastWindow / input through j, int flags, win->flags & 1 for the alpha test and surf2 without
-   the surf local all compile the same. Round 44: the scan is the image's (tl:0x461f8f..0x461fc4): the counter j in
-   eax and the exhausted loop falls straight into a `return -1` copy (pop; or eax, -1; ret, tl:0x461fad), the
-   found path tests the index against -1 and stores it ([esp + 0x10], tl:0x461fbb). That is `i = -1; for (j ..)
-   if (!active) { i = j; break; } if (i == -1) return -1;` (VC6 threads the exhausted edge, where i is the
-   constant -1, through the test); ours `j = -1; .. j = ob; .. i = j; if (j == -1) return j;` kept one test for
-   both paths (850 -> 718). Left: i and j fold into one candidate (the image: j eax in the scan, i in its slot and
-   edi from tl:0x462270 on); the field stores' scratch registers (tl:0x461fcd..) */
+/* tl:0x461f70: x, y, w read as dwords. Draft (round 61). The scan is the exe's (src/d2.c): `j = -1; for (ob ..)
+   if (!active) { j = ob; break; } i = j; if (j == -1) return j;` (tl:0x461f8f..0x461fc4). The field stores are
+   in declaration order x, y, w, h, flags (tl:0x461fea..0x462008) and drawFrames is stored before parent and
+   backgroundState (tl:0x462221..0x46223b); with these the probe below reproduces the image whole.
+   What is left (c2prio explain, round 61): the image's allocation has flags in ebx and the zero in ebp, j in
+   its slot; ours ranks j (42) above the zero (41) and flags (38). The image's ranking follows when the block from
+   `win = &d2_WinsTbl[j]` to `if (flags & 4)` holds ONE more register candidate: with a store `q__ = x;` there
+   (x then a candidate, 2 references) the function is the image's but for that store (masked 2: the store and the
+   c1ids immediate artefact at tl:0x4620e8); a y reference gives 4, any other position or value more. So the
+   original references x twice in that block and the second reference leaves no instruction. Not found: x = x,
+   (void)x, `if (0)` uses, identity arithmetic, copies through a local (all removed before allocation), reading
+   the field back, a register / short / unsigned declaration, x reused for the object index.
+   OURS-FIT (round 61): `desc.w = x;` below stands in for that reference; it is the one instruction the image
+   does not have (tl:0x461fee, 4 bytes, so the rest is shifted by 4 in dcp's byte count). */
 int d2_CreateWindow(x, y, w, h, flags)
 int x, y, w;
 int h;
@@ -3805,17 +3805,19 @@ unsigned int flags;
   d2_WindowsOpen++;
   if (d2_WindowsOpen > 0x60)
     d2_WindowsOpen = 1;
-  i = -1;
-  for (j = 0; j < 0x60; j++) {
-    if (!d2_WinsTbl[j].active) {
-      i = j;
+  j = -1;
+  for (ob = 0; ob < 0x60; ob++) {
+    if (!d2_WinsTbl[ob].active) {
+      j = ob;
       break;
     }
   }
-  if (i == -1)
-    return -1;
+  i = j;
+  if (j == -1)
+    return j;
   win = &d2_WinsTbl[j];
   win->x = x;
+  desc.w = x; /* OURS-FIT (round 61): see above */
   win->y = y;
   win->w = w;
   win->h = h;
@@ -3879,9 +3881,9 @@ unsigned int flags;
   d2_Objs_ptr[ob].drawFrames = 2;
   d2_Objs_ptr[ob].data = win;
   d2_Objs_ptr[ob].win = 0;
+  win->drawFrames = 2;
   win->parent = ob;
   win->backgroundState = 1;
-  win->drawFrames = 2;
   win->bgpic = -1;
   win->font = d2_DefaultFont;
 /* the TL's D2WIN has none of the three (include/d2_types.h) */
@@ -3904,12 +3906,6 @@ unsigned int flags;
   }
   if (flags & 0x10)
     win->text = mem_Alloc(0x17d0, "d2_t:w->txt");
-  /* OURS-SIZE (round 35): a disabled block, ours, not the original's text; it leaves no code. Its &i keeps
-     the index in a frame slot ([esp + 0x10], as the image's index, tl:0x461fbb) and gives the image's frame
-     (0x60); 944 -> 960 = the room. Round 44: &i (the index since the scan's form) rather than &j; without the
-     block the function is 944 (i and j one candidate in ebp). */
-  if (0)
-    d2_GetObjPicSize(0, (int *)&i, 0);
   d2_LastWindowPtr = win;
   d2_LastWindow = i;
   return i;
