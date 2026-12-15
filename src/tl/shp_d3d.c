@@ -93,14 +93,17 @@ extern D2COLKEY d2_Mode5Colour;
    d2_ShapeMaxTile; halved while it would stay three quarters empty and split is set), as many such textures as
    the parts fill and, for the rest (split), the plan of a smaller texture behind them; sizes gets each texture's
    size, *count their number. Always 1 */
-/* Open: 14 bytes in the smaller plan's copy (tl:0x4696cc): the image keeps n in eax for memcpy's length and
-   k += n, ours reloads it; tried a count local, k = k + n, n << 2, n >= 1. Trace (round 4): memcpy kills n (its
-   address went to the call), so k += n reloads it; `i = n; memcpy(&sizes[k], more, i * 4); k += i;` keeps it (3
-   bytes: copy propagation gives the test and the count to n (ecx, the rep count's preference) and k += to i (eax);
-   the image has the test and k += in eax and the count a copy, mov ecx, eax). Not kept. Round 12: every n / i
-   assignment of the test, the count and k += (before, inside, in the condition) and seven other locals as the
-   copy give 3 or 10 bytes. The image schedules k += n above the rep movsd with n not reloaded, so there memcpy
-   did not kill n: in the original n's address (the recursive call's &n) did not count as escaped. */
+/* The smaller plan's copy (tl:0x4696cb): the image reads n once behind the recursive call (`mov eax, [n]`), copies
+   it to the rep count (`mov ecx, eax`, tl:0x4696da) and adds it to k ABOVE the rep movsd (`add ebp, eax`,
+   tl:0x4696e3), so the memcpy's store did not kill n although n's address went to the call. With the build's
+   options the store kills it (`add ebp, [n]` behind the rep movsd; 14 bytes), and no form of the two statements
+   gave the image (rounds 4, 12 and 70: a count local, a destination pointer taken first, k += n first, the
+   copy in the condition: 3 to 19 instructions; with the destination pointer taken first the allocator probe
+   `C2AVAILQ=8:2`, n without ecx, gave the image). OURS-FIT (round 70): `#pragma optimize("a", on)` for this one
+   function (assume no aliasing; "w" gives the same code) is the only form found that gives the image; the image
+   proves the missing kill, not the pragma. The functions behind it fall with it left on (d2_DecodeShape32 ..
+   d2_DrawTexNow, 9 of them), so it is not the object's option. */
+#pragma optimize("a", on)
 int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   int big, k, area, i, p, nx, ny, per, rest;
   unsigned int t;
@@ -147,6 +150,7 @@ int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
   *count = k;
   return 1;
 }
+#pragma optimize("", on)
 
 /* tl:0x469700, writes a 24 bit run-length shape of a shape file into a locked 32 bit (A8R8G8B8) surface at
    (x, y): the gaps transparent, the pixels opaque (the last pixel of a run half, and the first of a run of four or

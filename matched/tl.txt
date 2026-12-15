@@ -1317,6 +1317,7 @@
 0x00469340 d2_StepAnims
 0x004694b0 d2_StartAnim
 0x00469530 d2_FreeAnim
+0x00469560 d2_PlanTiles
 0x00469700 d2_DecodeShape32
 0x00469980 d2_DecodeShape16
 0x00469bc0 d2_NewShape
