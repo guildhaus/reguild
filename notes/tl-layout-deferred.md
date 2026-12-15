@@ -6,6 +6,32 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 65 (2026-12-15): d2_RedrawView byte (dcp 500 -> 0)
+
+Exe and server image=equal; TL byte 8468 -> 8469, drafts 25 -> 24; no listed item fell. d2_RedrawView (tl:0x464990,
+room 1440): dcp 500 -> 0, frame-masked instruction diff (c2prio) 67 -> 0 (the round-35 fit's frame 4 bytes larger),
+size 1440 at its room. Raw image: .text 6272 -> 5772, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r65
+(ev.py: variants by masked diff, `--probe`; pd.py / pd2.py: side by side, pd2 with `--shift` for C2IDS_IDSHIFT;
+vnid.py: per variant the VN id of the o->x address; shift.py / shiftlo.py: id shift scans; apply.py: a variant into
+the tree; v1..v16.py the variants). In order:
+
+1. **Old fit out**: without round 35's `if (0) d2_GetObjPicSize(0, &cmode, 0)` the frame is the image's (0x2c),
+   masked 74, size 1408. `C2HACK=_cmode:-1500` (the name probe works; the notes' "no effect" was the old text) gives
+   62 at 1433: the mode in memory, but the text address temporary keeps ebp and v edi.
+2. **The term orders**: every sum with yoff had yoff first in the image (yoff + wy, yoff - viewY + sy, yoff - viewY +
+   captionY), tw first in tw - viewX + o->x + 6; 90 spellings / parens / splits / ternaries were canonical. Mention
+   blocks that number yoff after wy and sy fixed the first two (58): yoff needed a key above every symbol.
+3. **yoff is an induction variable**: `for (k = 0; k < 2; k++) { yoff = -0x100 * k; surf = (&v->viewSurf)[k]; ..
+   (&v->viewTex)[k] .. }`: 74 -> 43 without any probe (mode in memory, v in ebp, the text address cut and recomputed,
+   the latch's store order): only the caption's ex sum left.
+4. **ex**: the load o->x keys by its address temporary's id & 3 (0x203); `C2IDS_IDSHIFT=100:100000:1` gives 32 = all
+   real code (the rest relocation / jump-table artefacts of the masked compare), only id 0x203 matters (LO 0x200..
+   0x203, HI 0x204). The VN count in front of it: do-while -1, the tp pointer -2, together 0x200: byte. Committed
+   with the tp / do-while marked OURS-FIT (the image proves the IV and the id; the counted for loop with the indexed
+   fields is the image but for that one sum). One `mode` again (the exe's; cmode no longer needed).
+
+Left: nothing in this function.
+
 ## Round 64 (2026-12-15): d8_CreateDevice byte (dcp 517 -> 0)
 
 Exe and server image=equal; TL byte 8467 -> 8468, drafts 26 -> 25. d8_CreateDevice: dcp 517 -> 0, frame-masked
@@ -527,7 +553,7 @@ count no-code nodes against `c2sched.py trace`.
 | d3anim_WriteVerts | 1055 | 4 residues (masked 9), then frame slots | above (byte in round 56) |
 | d2_CreateWindow | 718 | register priority (i / j one candidate) | lists for the scan loop: if j's IV family differs, the priority follows; then hksweep |
 | d8_CreateDevice | 517 | register priority (ad / sel) | c2base on the adapter access (which address is the temporary), then the pair |
-| d2_RedrawView | 500 | structure (the caption's cmode) | not ids; block layout by hand |
+| d2_RedrawView | 500 | structure (the caption's cmode) | not ids; block layout by hand (round 65: byte; it was ids: yoff an IV, an address temporary's id) |
 | d8_EnumAdapters | 388 | structure (keep block before remove block) | block layout by hand |
 | d3s_MeshFromMap | 363 | scratch registers (rect[2] a CSE piece) | `mention.py ids`: rect's pieces by first mention; a piece mentioned earlier takes the earlier id and CSE slot |
 | sv_ButtonRow / sv_TabButtonRow | 296 / 244 | register (wmax's entry piece) | one cause for both: fix in ButtonRow first, lists for its loop |

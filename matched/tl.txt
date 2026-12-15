@@ -1229,6 +1229,7 @@
 0x004647d0 d2_SetViewTextures
 0x00464840 d2_ClearViewTextures
 0x004648b0 d2_FillViewTextures
+0x00464990 d2_RedrawView
 0x00464f30 d2_EnableViewObjects
 0x00464ff0 d2_SetViewEnabled
 0x00465060 d2_CentreViewWindows

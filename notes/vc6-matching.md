@@ -5652,6 +5652,29 @@ located the missing reference in one sweep:
   ~~x, x & x, (int)x), a copy through a fresh local, a field read back behind its own store. Not found yet:
   the no-code form for a parameter.
 
+### A value that sorts first in every sum is an induction variable; a load's phase-2 key (round 65)
+
+d2_RedrawView (TL, 500 -> byte; scratch r65 ev.py / vnid.py / shift.py / shiftlo.py):
+- **Read the image's term orders across ALL lines of one variable before any spelling.** The image put yoff first
+  in every sum it was in (`lea ecx, [edi + esi]` for yoff + wy, yoff - viewY + sy, yoff - viewY + captionY), ours
+  last. Sum spellings, parens and split statements are all canonical (90 forms: one code). A named local is a
+  symbol, key `0x10000 | id << 5`: it beats only symbols mentioned earlier, never a load. What beats everything in
+  the second sort is a strength-reduced induction variable (a type-3 temporary, key `0x10000 | (id << 6) &
+  0xffff`, here 0x1c900). So yoff was `-0x100 * k` of a counted loop (`for (k = 0; k < 2; k++) { yoff = -0x100 *
+  k; ..}`), the counter gone by the strength reducer (`sub edi, 0x100; cmp edi, -0x200`): 74 -> 43 at once, and
+  it also put the caption mode in its frame slot and v in ebp without any priority work (the allocation followed
+  the term orders). Inline `-0x100 * k` at every use and a stepped yoff (`yoff -= 0x100` with or without k) are
+  far worse; `-(k << 8)` is no IV.
+- **The phase-2 key of a folded load is `0x10000 | (id(address temporary) & 3) << 14 | 7`.** A load against a
+  symbol therefore wins unless its address temporary's id is 0 mod 4: tw - viewX + o->x + 6 (image) against
+  o->x - viewX + tw + 6 (ours) is the id of `o + 0x10` (0x203, needs 0x200 or 0x204). Find the one temporary with
+  `C2IDS_IDSHIFT=LO:HI:K` (HEX fields) over K first (period 4), then narrow LO / HI to a single id; then print that
+  id per variant (`--vn`, the entry after `v + 0x188`) instead of compiling for bytes. VN counts in front of it
+  move with loop shape and pointer forms, not with spellings: do-while -1, a texture pointer `tp = &v->viewTex +
+  k; surf = tp[-2]` -2, the pp walk -4, `y` before `x` +8; do-while + tp = -3: byte.
+- **An OURS-SIZE fit can stand for an id problem.** Round 35's `if (0) f(&cmode)` (the mode forced into memory)
+  was a fit for the allocation that the IV gave by itself; without the IV no priority form reached it.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has

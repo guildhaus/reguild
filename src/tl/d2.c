@@ -4917,32 +4917,36 @@ void d2_FillViewTextures(int view, char *tex1, char *tex2) {
 /* tl:0x464990, the TL's: the view is drawn in two 256-pixel halves, each onto its render target (viewSurf, then
    texSurf, each first filled from its texture), the windows and objects moved up by 256 for the second; no shape
    rectangles; the quads queued since the call are flushed into each target. The clip's left edge is max(0, clipx0)
-   (tl:0x464b28 setl; the top edge max(.., 0), setle). Draft (raw 25 short): the caption mode lives in a frame slot
-   in the image (tl:0x464c4b mov [esp + 0x14], 0; or al, 8 through eax), ours in ebp, and the image holds v in ebp;
-   tried: mode as int / unsigned char / block locals per case, ex / ey / ew at function level, the declaration
-   order. Also stack slots (the image's frame keeps yoff at [esp + 0x18]). */
+   (tl:0x464b28 setl; the top edge max(.., 0), setle). The halves are counted by k with yoff = -0x100 * k (round 65):
+   the image's yoff is the strength-reduced induction variable of that product (tl:0x464e87 sub edi, 0x100; cmp edi,
+   -0x200, the counter gone), which is why yoff is the first term of every sum it is in (tl:0x464a6b lea ecx, [edi +
+   esi]; the caption's and the slider's yoff - viewY first); a yoff variable stepped by itself sorts last. The texture
+   pointer tp = &v->viewTex + k and the do-while are ours (OURS-FIT): of the forms tried only this pair gives the o->x
+   address temporary an id = 0 mod 4, which puts tw first in the caption's tw - viewX + o->x + 6 (tl:0x464cc9); the
+   for loop over (&v->viewSurf)[k] / (&v->viewTex)[k] is the image but for that sum. */
 void d2_RedrawView(int view) {
   D2VIEW *v;
   D2OBJ *o;
   D2WIN *w;
   D2SURF *surf;
-  D2SURF **pp;
-  int i, j, x, y, tw, th, first, yoff, wx, wy;
-  unsigned int mode, cmode; /* cmode: the caption's (round 35, OURS-SIZE below) */
+  D2SURF **tp;
+  int i, j, k, x, y, tw, th, first, yoff, wx, wy;
+  unsigned int mode;
 
   first = d2_QuadCount;
   v = &d2_Views_jzo5[view];
   if (v->active != 0 && v->loaded != 0) {
     d2_RestoreShapes(v);
-    yoff = 0;
-    pp = &v->viewTex;
+    k = 0;
     do {
-      surf = pp[-2];
+      yoff = -0x100 * k;
+      tp = &v->viewTex + k;
+      surf = tp[-2];
       if (!(surf->makeFlags & 0x10)) {
         err_Message("Invalid form surface flags nicht da.... blah");
         return;
       }
-      d2_BlitPartFromDD(0, 0, (*pp)->w, (*pp)->h, (*pp)->tex, 0, 0, surf);
+      d2_BlitPartFromDD(0, 0, (*tp)->w, (*tp)->h, (*tp)->tex, 0, 0, surf);
       for (i = 0; i < v->nwins; i++) {
         int win = v->wins[i];
 
@@ -4988,15 +4992,15 @@ void d2_RedrawView(int view) {
 
                 if (o->font != 0)
                   d2_SetFont(o->font);
-                cmode = 0;
+                mode = 0;
                 if (o->highlighted)
-                  cmode = 2;
+                  mode = 2;
                 else if (o->greyed)
-                  cmode = 1;
+                  mode = 1;
                 if (o->centred != 0)
-                  cmode |= 8;
+                  mode |= 8;
                 if (o->rightAligned != 0)
-                  cmode |= 0x10;
+                  mode |= 0x10;
                 d2_GetObjPicSize(o->id, &tw, &th);
                 if (o->captionX != -1) {
                   ex = o->captionX - v->viewX;
@@ -5009,15 +5013,7 @@ void d2_RedrawView(int view) {
                   ey = yoff - v->viewY + o->captionY;
                 else
                   ey = yoff - v->viewY + o->y - 1;
-                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, cmode);
-                /* OURS-SIZE (round 35): a disabled block, ours, not the original's text; it leaves no code. Its
-                   &cmode puts the caption mode in a frame slot as the image has it (tl:0x464c4b mov [esp + 0x14], 0;
-                   the or's through eax) and v takes the register; the caption's own cmode (the 0x43 case keeps
-                   mode) is needed for that, one shared variable in memory is 16 bytes too long. 1408 -> 1440 =
-                   the room, raw 1401 -> 1433 = the image's, differing 687 -> 500 (left: the frame 4 bytes larger,
-                   so every slot is 4 off). */
-                if (0)
-                  d2_GetObjPicSize(0, (int *)&cmode, 0);
+                d2_DrawTextBox(ex, ey, ew, o->h, surf, o->u.text, mode);
               }
               break;
             case 0x41:
@@ -5057,11 +5053,10 @@ void d2_RedrawView(int view) {
         }
       }
       d2_FlushQuads(first, d2_RenderTarget, surf);
-      yoff -= 0x100;
-      pp++;
-    } while (yoff > -0x200);
+    } while (++k < 2);
   }
 }
+
 /* 0x4754d0, sets D2OBJ::clickDisabled of every object on the windows of a view */
 
 void d2_EnableViewObjects(int view, int on) {
