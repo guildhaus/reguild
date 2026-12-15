@@ -4270,6 +4270,16 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   in the exe and 105 in the TL, and the second count (a named web of 13 IL refs) overtakes it (126): the image
   needs count < e. Compare the exe's priorities (`c2trace.py src/X.c FUNC --target exe --prio`) when a shared text
   allocates differently in the TL.
+- **A no-code reference of a value: a zero test of it whose arms are both the value, `v ? v : v`** (round 62,
+  d2_CreateWindow 798 -> byte). The test and both arm copies reach the allocator (v becomes a candidate with
+  its references in the statement's block, P + 1 there) and are merged away after it: no instruction, no
+  block cost for the rivals (unlike an `if` with equal arms, whose arms are blocks every live candidate pays -P
+  for). Only the zero test works (`v != 0 ? v : v`, `!v ? v : v`, `v ? v : -v` too); a relational test (`v > 0 ?
+  v : v`), a constant arm (`v ? v : 0`), another variable's test (`w ? v : v`), identities (`v + w - w`, `2 * v -
+  v`), a second identical store and dead field stores all fold before allocation. Use it when a probe says "one
+  more reference of v in block b" and no source form has one (`desc.w = v`-like probe stores leave their
+  instruction). A field read back after its store is forwarded to the stored value (`a = p->f` after `p->f = v`
+  references v), but needs a use of its own.
 - **Priority (read from c2.dll)**: callee-saved registers go out in priority order, summed per basic block:
   P(block) = distinct allocation candidates referenced in it (variables, CSE temps, webs of a scalar global
   between kills, and constants used more than once, one web per value whatever the spelling); +2*P per

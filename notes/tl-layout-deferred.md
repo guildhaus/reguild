@@ -6,6 +6,33 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 62 (2026-12-15): d2_CreateWindow byte (the no-code second reference of x: `x ? x : x`)
+
+Exe and server image=equal; TL byte 8467/8493, drafts 26, none off its room; no listed item fell. d2_CreateWindow
+(tl:0x461f70, room 960, image 950): dcp 798 -> 0; c1ids 2 -> 0 differing instructions; frame-masked 2 -> 0 (the
+`test [esi+0x14], 0x10000` c1ids artefact gone with the rest); size 954 -> 950. Raw image: .text 7585 -> 6789,
+.rdata 34, .data 0, .data1 0, .rsrc 0, headers 0, file sizes equal. Scratch r62 (v3..v8.py: the forms below, each
+compiled by hh.fev; c2prio try --watch on the race). In order:
+
+1. **A field read back is forwarded** (`desc.w = win->x` after the store: x a candidate with 2 references, the
+   race the image's, but the store stays): value numbering turns a load of a just-stored field into the stored
+   value. So a reference may come through the field too; it still needs a use that leaves no code.
+2. **Removed before allocation (no reference)**: a second `win->x = x` (adjacent, after flags, at the block's
+   end), `win->x = win->x`, `win->x = win->x = x`, dead stores of x into a field overwritten in the block
+   (ml, y, visible, x itself), `desc.w = x; desc.w = w;`, 22 identity spellings (`x + w - w`, `x ^ w ^ w`,
+   `2 * x - x`, `-(-x)`, `x / 1`, `(int)(unsigned)x` ..), `x ? x : 0`, `x == 0 ? 0 : x`, `x > 0 ? x : x`,
+   `x < 0 ? x : x`, `x > 5 ? x : x`, `flags & 2 ? x : x`, `w ? x : x`.
+3. **Equal arms as blocks** (an `if (x > 5) {S} else {S}` around any run of the block's statements, 70
+   placements; `if (x) win->x = x; else win->x = 0;`): the arms are blocks the rivals live through (-P each),
+   flags drops to 22..26: 29 at best.
+4. **A zero test of x whose arms are both x, as a ternary in the store**: `win->x = x ? x : x;` (also `x != 0 ?
+   x : x`, `!x ? x : x`, `x ? x : -x`, `x ? x : x + 0`): the test and the two arm copies reach the allocator
+   (x: a candidate, the race the image's) and are merged away after it (size 950): byte. A relational test
+   (`x > 0`) or a constant arm (`x ? x : 0`) folds earlier and does nothing; a y version (`y ? y : y`) gives 3.
+
+Committed as OURS-FIT (round 62, no instruction): the original's spelling of that reference is not known; the
+image proves only a second reference of x in that block that leaves no code. Left: nothing in this function.
+
 ## Round 61 (2026-12-15): d2_CreateWindow's structure the image's; one no-code reference of x open
 
 Exe and server image=equal; TL byte 8466/8493, drafts 27, none off its room; no listed item fell. d2_CreateWindow
