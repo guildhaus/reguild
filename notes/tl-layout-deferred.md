@@ -6,6 +6,91 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 59 (2026-12-15): the allocator's priority read from c2.dll; tools/c2dag/c2prio.py; BuildLayers' three decisions measured, not reached
+
+Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell; no source
+change but a comment. d3fl_BuildLayers unchanged: dcp 1643, c1ids 43 differing instructions (39 real: four are
+`and ecx, 0x1000000`, an immediate c1ids.keys_of takes for an image address; c2prio's diff drops them), frame
+slots right. Raw image: .text 8701, .rdata 34, .data 0, .data1 0, .rsrc 0 (as round 58). Scratch r59.
+
+1. **The model** (notes/vc6-matching.md, "Register priority: from the probe to the source"): the priority pass
+   FUN_10707a0b, the driver FUN_1073122d, the unprofitable path FUN_10743332, the pressure test FUN_10708af7.
+   What the earlier rounds did not have: priorities are computed once, in the pass that made the piece (stale
+   afterwards); P is the number of distinct candidates the block references at that pass; reloads and spill
+   stores inside a piece subtract from its savings; an unprofitable candidate is postponed once before it is
+   spilled or split; the pressure rule that makes a rival's def piece.
+2. **The tool** `tools/c2dag/c2prio.py` (explain / race / scan / try). Validation: the two known answers come
+   out first: d2_MakeSurface put back to `th *= 2` with `C2HACK=_tw:20`: window 71..192 (tw must pass th's 70 by
+   one), `--mutate` ranks `th <<= 1` first of 51 edits (13 of 13 hunks, diff 0); ai_CreditListWindow in its
+   round-45 text with `_full:20`: window 70..153, `defarms:full` (the definition into both arms) first of 88
+   (42 of 42, diff 0).
+3. **BuildLayers** (`c2prio.py race d3fl_BuildLayers --target tl --probe 'C2HACK=#a7:1100,#a9:1800;
+   C2SAVQ=297:-1000'`: whole probe diff 0, size 5419 = the image's):
+   - `#a7` (n+1 of the unique pass, temp#92b#3, pass 1, one block 719-721, def + 2 uses, 1536): window 2560..4095.
+     Lower edge the def pieces temp#783 / temp#2d1 (2560, tie keys 266 / 262 below n+1's 26a: a tie is enough),
+     upper edge the n piece temp#929#13 (4096). Alone: 39 -> 26.
+   - `#a9` (n+1 of the blend pass, temp#92b#5, 1536): window 3200..3599. Lower edge v00#3 / temp#40c (3200, tie
+     465 below 469), upper edge vmap#7 (3600). Alone 39 -> 30 (three new hunks: it needs the next item).
+   - `C2SAVQ=297` (v10#3, pass 4, lines 812 / 835 / 846: sum(cost * w) 448, three reloads inside: savings 192):
+     the edge is savings 1 / 0. Alone 39 -> 24. With it v10#3 is postponed and its def piece is made only in
+     pass 35, after n+1 has its register: "the rival made later" is the same lever as "n+1 higher".
+   - The (cost, P) pairs of a one-block piece at w 32 inside BOTH windows: 14 x 8 (7 references; 3584), 12 x 9,
+     10 x 10 / 10 x 11, 8 x 13 / 8 x 14, 6 x 17 / 6 x 18. With the block as it is (P 8) n+1 needs exactly four
+     more references.
+   - `scan` (549 queue inserts x C2HACKQ +-500 / 1500 / 100000 and C2SAVQ unprofitable, 9 minutes): the only
+     single decisions that bring the code nearer are these (q137, q139, q297). Nothing upstream (the pass-1..3
+     assignments, the bulk splits) is involved.
+   - Source forms measured against this (all leave n+1 at 3 references, code unchanged, unless said): n+1 in a
+     named local (i, m, u, n, cost, mask, bestcost, c; `i = map->n; i++`), in v10 itself (`v10 = map->n + 1;
+     v00 = y * v10 + x; v10 = (y + 1) * v10 + x`: v10's first web takes the temporary's place, 3 references),
+     the sums as `x + y * ..`, `(n + 1) * y + x`, two statements with `+= x`, `v10 = y + 1; v10 *= ..`, casts,
+     long / register int. Other code: unsigned / DWORD v00 / v10 (118), `v10 = (v00 = ..) + map->n + 1` (125,
+     size 5408), `v00 = v10 - map->n - 1` (129), volatile (116), `&v00` / `&v10` in a dead block (106..127,
+     frame broken), an array or struct for the pair (frame broken), named v01 / v11 for the + 1 indices (43
+     when beside their base, 128..130 when after both, P 10 but n+1 still 3). **v10's statement first** (or
+     `v00 = map->n + 1; v10 = (y + 1) * v00 + x; v00 = y * v00 + x`): n+1 gets 7 references (v00 is built in
+     place in it) and the size is the image's 5419, but the code is not (v00 stays in the register; the image
+     has `mov edx, ecx` and computes v00 first): 47 / 40.
+   - climb's and c1ids' 740 single edits over the two vertex passes judged per hunk group (unique n+1, blend
+     n+1, blend v10): none repairs a group without more damage (best: 32 edits that repair the blend
+     n+1 hunk at 72+ instructions).
+   So the image's source differs from ours in something that gives the (n + 1) temporary of each vertex block
+   four more references (or the equivalents above) AND costs the blend v10 piece its savings, without changing
+   an instruction. Not found. Next step for this function: IL-level, not text-level: dump the block's tuples
+   (`C2TRACE_IL=1 C2TRACE_OPV=1`, scratch il.py) for forms that keep the image's instruction order, and look for
+   one whose (n + 1) operand appears in more tuples before the allocator (a copy that is deleted as a self
+   copy; `T DEL` rows of C2TRACE_DEL list them); check each with `c2prio.py try FILE --watch 'temp#92b'
+   --lines 719-721`.
+4. **The register-class drafts, next step with the tool** (`scan` first where the probe is stale, partial or
+   missing: it finds the probe):
+   - d2_CreateWindow (`_j:-6`): the probe changes NO instruction (race: 50 -> 50; it moved hkdiff's skeleton
+     only). The function is 10 bytes longer than the image (960 / 950): not a register draft. Lead from
+     `--mutate`: the order of the five field stores (`win->h = h` before `win->y = y`: 50 -> 33 instructions,
+     702 -> 283 differing bytes, size 959; all 120 orders: best 32, none the image's size). Next: read the
+     image's store order at tl:0x461fce.. against the frame, then `scan`.
+   - d3sm_ShadowCB (`_solid:20`): partial: 31 -> 27, repairs 8 hunks, opens 5; window 3..264 (lower edge
+     k#4a9#2 at 2, upper pts#1 at 263). solid has two definitions (lines 242 / 245) and one use; needed +3: one
+     more reference anywhere. Next: `scan` for the second decision, then `race --mutate --lines 236-256` with
+     both.
+   - d8_CreateDevice (`_ad:100,_sel:-30`): stale: no candidate is named ad now, the whole probe gives 169
+     against 130. Next: `scan d8_CreateDevice`, then race.
+   - sv_ButtonRow (twin sv_TabButtonRow: one answer): `scan` (39 inserts, a minute) finds one decision:
+     `C2HACKQ=31:500` 29 -> 12 (repairs 14 hunks, opens 3). q31 is wmax#2, a piece of pass 3 (lines 6238 / 6251
+     / 6252 / 6260, prio 29, savings 4 with two reloads inside), split alone because no register was left where
+     n#2 took edi; window 57 and up: it must pass row#1 (56). 72 edits in the function: none (best: `unsigned
+     wmax` repairs 6 of 14 at 28). Next: wmax needs +28 (three references at P 5, or the piece made before n#2
+     is assigned: look at what cuts wmax in pass 2, `c2trace.py --split wmax`), then `scan` again for the 12.
+   - d2_PlanTiles: `scan` (37 inserts): `C2SAVQ=8:-1002` 5 -> 2 (size 412 for 410): n#2 (pass 1, lines 142 /
+     143, two references, savings 2, in ecx). The edge is NOT savings 0 (1 / 0 / -1 give other code): only a
+     strongly negative value does it, so the decision is not "unprofitable" but what the low savings change
+     later; next: `c2trace.py` on the two runs (kept as build/c2dag/prio/race_base.dag and a `try --probe`
+     run) to see which later choice reads n#2's savings. `--mutate`: `memcpy(.., n << 2)` repairs 2 of 3 hunks
+     at other cost (12).
+   - d3s_ShadowTriangle, d3s_TerrainShadowMesh, d3s_MeshFromMap: no probe on record. `python
+     tools/c2dag/c2prio.py scan NAME --target tl`, take the inserts it lists into `race --probe 'C2HACKQ=N:D'
+     --mutate`; read the window's edges before any source try (a window one wide is a tie: spelling levers; a
+     wide one above a split's piece: look for the cut that makes the rival).
+
 ## Round 58 (2026-12-15): d3fl_BuildLayers frame slots right; the vertex passes' registers proved by probes
 
 Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell. BuildLayers

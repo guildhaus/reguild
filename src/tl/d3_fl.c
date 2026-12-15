@@ -577,7 +577,11 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    the image has ecx (tl:0x4359a9 / 0x4360b7), v10 in ecx in the blend pass where the image keeps it in memory
    (ours reloads it at +0xfe9, before tl:0x4361f7). Probes (round 58): n+1 above the v00 / v10 def pieces of the
    later passes and the blend v10 piece unprofitable give the image's whole register skeleton; no source form
-   found (notes/tl-layout-deferred.md, round 58). */
+   found (notes/tl-layout-deferred.md, round 58). Round 59 measured the three decisions (tools/c2dag/c2prio.py
+   race): n+1's priority (ours 1536 = 3 references * 2 * P 8 * w 32, from pass 1) must lie in 2560..4095 in the
+   unique pass and in 3200..3599 in the blend pass (7 references at P 8 = 3584 is in both), and the blend v10
+   piece's savings (192) must be 0; no single other queue insert of the 549 matters. No spelling of the two
+   sums gives n+1 another reference count with this code (notes, round 59). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;

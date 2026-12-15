@@ -4554,6 +4554,72 @@ a stack slot is a split piece, and the piece's extent is decided by the rules be
 - **x87 keep vs spill**: its own allocator (Floating point, "How c2.dll allocates the x87 stack"); ai_FireCannon's
   extra 4-byte temp was a CSE temp that did not nest.
 
+### Register priority: from the probe to the source (c2prio.py)
+
+Read from c2.dll 13.00.9044 (color.c; image base 0x10700000; `python tools/c2dag/ghidra/c2gh.py show FUN_..`) in
+round 59 and checked against the trace of d3fl_BuildLayers, d2_MakeSurface and ai_CreditListWindow. The tool is
+`tools/c2dag/c2prio.py` (below).
+
+- **The priority pass (FUN_10707a0b) runs per allocation pass, for that pass's candidates only.** A candidate has
+  a priority (+0xc), savings (+0x40), a reference count (+0x24) and a tie key (+0x44). The pass walks every block
+  that holds one of ITS candidates (flag +5 bit 1: the whole function in pass 1, later only the pieces the last
+  split made). So **a priority is stale**: a pass-1 candidate keeps the value of pass 1 while its rivals of pass
+  10 are valued with the P of pass 10. Never compare two pieces' priorities by one formula without their pass.
+- **Per block**: w = 1 << loop depth (block +0x72; /O2). Each operand of a pass candidate (uses list, then defs
+  list of each tuple) costs 2 (FUN_107083c2; a constant candidate 1, or by FUN_1070863c 0 / 1 after its
+  instruction: the trace shows `cost 0` for const#0 in a cmp). `savings += cost * w`, the block's reference
+  sum += cost. A spill store (op 0x265) or reload (op 0x264) the piece holds SUBTRACTS its cost * w from the
+  savings: a piece that an earlier cut gave three reloads starts 3 * 2 * w lower.
+- **P of a block** = the distinct candidates the block references at that pass (three counters in the code: the
+  pass's own, other passes' unassigned ones by id, the assigned ones). Measured: pass 1 gives exactly the
+  number of candidates referenced (the candidate itself, constants and temporaries included; BuildLayers' vertex
+  block 8, d2_MakeSurface's 6 / 4 / 2). A variable that splits cut into two pieces inside the block counts
+  twice from then on (the blend vertex block: 8 in pass 1, 10 in pass 14); a spilled candidate no longer counts.
+- **priority += block reference sum * P * w** for a block that references the candidate, **-= P * w** for a
+  block it only lives through. `c2prio.py explain` prints these rows per piece; savings minus sum(cost * w) is
+  what the piece's reloads / stores took.
+- **The queue (FUN_10708a6e)**: descending priority; of equal priorities the LARGER tie key first. The driver
+  (FUN_1073122d) pops; a candidate with savings < 1 (or savings 0 unless it is one block, no constant, 3+
+  references) is unprofitable (FUN_10743332): the first time it is only postponed (flag 0x40, re-inserted at a
+  low priority, -6138 seen), the second time spilled when it is one block, else split (its definition becomes a
+  piece of its own, `temp#NNN`). No register left: split. Else the pressure test (FUN_10708af7) and the choice.
+  A split restarts the pass: the webs are rebuilt (FUN_10744286), the new pieces get their priority pass, all
+  unassigned candidates are queued again (FUN_107452f4) with their OLD priorities.
+- **Pressure (FUN_10708af7)** at an instruction: (assigned registers live there, the popped candidate's
+  included) + block temporaries + max(uses, defs) of its unassigned operands >= the register count (the trace's `nregs`: 6 in BuildLayers, an
+  ebp frame) puts a split mark on every unassigned candidate that lives THROUGH the instruction. That
+  is how a rival's def piece comes to exist: it is made when a third candidate's assignment cuts the rival, so
+  it exists only from that pass on, with that pass's P.
+- **From a probe to the source** (`c2prio.py race`): a probe item is one decision. For a priority item the tool
+  measures the window (the value set to each rival's priority +-1; the edges are named rivals: lower = the rival
+  it must pass, upper = the one it must stay under) and prints what the model allows: one more reference in block
+  b adds 2 * P_b * w_b, one more candidate referenced in b adds (the piece's cost in b) * w_b; for a one-block
+  piece the (cost, P) pairs inside the window. For a savings item it checks that the edge is savings 1 / 0 and
+  says how many reference terms (cost * w) must go. `--mutate` then compiles climb's and c1ids' source edits and
+  its own (`defarms`: a definition behind an unbraced if / else moved into both arms) in the piece's lines and
+  ranks them by the probe's hunks they repair.
+- **What gives a reference more without other code**: a second definition in another block (both arms; the
+  tails cross-jump: ai_CreditListWindow, `_full:20`, window 70..153, + 2 * P * w of the new block); another
+  spelling of one definition that the front end expands with one tuple more or less (`th <<= 1` against
+  `th *= 2`: d2_MakeSurface, `_tw:20`, window 71..192: tw must pass th's 70 by ONE; lowering the rival is the
+  same lever); a copy that the allocator later deletes as a self copy (by the model: references are counted before the
+  deletion; not tried); a statement
+  order that makes a temporary's last use an in-place definition (the temporary and the variable become one web:
+  BuildLayers' v10-first form gives n + 1 seven references instead of three).
+- **What does not count**: `if (0)` blocks and self-assignments (gone before the allocator), a named local for
+  a CSE temporary (copy-propagated: the same web), declaration order or type among int / long.
+- **Validation** (round 59): `race d2_MakeSurface --sub 'th <<= 1=>th *= 2' --probe C2HACK=_tw:20 --mutate`
+  ranks `shiftmul: th <<= 1` first (13 of 13 hunks, diff 0) of 51 edits; `race ai_CreditListWindow` with the
+  round-45 text and `C2HACK=_full:20` ranks `defarms:full` first (42 of 42, diff 0) of 88. The priority rows of
+  `explain` reproduce the trace's values in all three functions (n + 1: 3 refs * 2 * P 8 * w 32 = 1536).
+- **A frame-masked difference of `and ecx, 0x1000000` is none**: c1ids.keys_of masks an image immediate that
+  looks like an image address; c2prio's diff drops such pairs (BuildLayers: 43 was 39).
+- **scan before believing a probe is the only one**: `c2prio.py scan FUNC` moves every queue insert of every
+  pass alone (BuildLayers: 549 inserts x 7 moves in 9 minutes): the single decisions that bring the code nearer
+  are the whole list of what the source must change. A probe from hksweep (names, pass-1 ids) can miss a piece
+  of a later pass; a probe written in a note can be stale (d8_CreateDevice's `_ad` / `_sel` no longer name
+  candidates: run scan again).
+
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,
   TL, 23 -> byte): the case's own `return n;` puts a use of n in the case's block (`+refcost * P`: P = 7 there,
@@ -9076,6 +9142,12 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   with its source line; `--split REGEX`: the cuts, the AF7 restrictions (RESTRICT, with the reason) and the bulk
   split's region per block with its predecessors in list order ("Live range splitting, regions and the priority
   terms").
+- **`python tools/c2dag/c2prio.py explain|race|scan|try FUNC --target tl ..`** (Rust-dcp phase tool like the
+  others): a register probe taken apart. `explain CAND`: each piece's priority rows (block lines, w, P, references,
+  term). `race --probe 'C2HACK=..;C2SAVQ=..' [--mutate] [--sub 'OLD=>NEW']`: each probe item alone, its window with
+  the rivals at the edges, the model's levers, source edits ranked by the probe's hunks they repair. `scan`: every
+  queue insert moved alone. `try FILE --watch CAND`: variants with the watched pieces' queue lines. Rules:
+  "Register priority: from the probe to the source".
 - **`python tools/c2dag/c2frame.py SRC FUNC [--refs] [--variants FILE --label L]`**: the packer: each local's size
   and refs at layout (L rows), slot table before / after the sort (B / A; A index 0 nearest esp); `--refs` each
   reference in walk order.
@@ -9111,8 +9183,8 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
 - **Definitions the tools cannot find**: a wrapped parameter list works now (function_span); a K&R definition
   (`void f(o) T *o; {`) does not: write it ANSI (alike for pointer parameters). `WinMain` (`_WinMain@16`) by its
   plain name.
-- **A `#line N "D:\..."` / D3DCHECK unit whose /FAs listing cannot open the file** (c2prio, a script that no
-  longer exists): copy to src/game/zz_tmp.c without the #line lines and the D3DCHECK( macro, run, delete.
+- **A `#line N "D:\..."` / D3DCHECK unit whose /FAs listing cannot open the file** (the exe phase's listing script,
+  gone; not tools/c2dag/c2prio.py): copy to src/game/zz_tmp.c without the #line lines and the D3DCHECK( macro, run, delete.
 
 ### Sweeps and twins
 
