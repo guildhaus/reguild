@@ -1767,8 +1767,12 @@ typedef struct D3ANIMVERT {
   float u, v;
 } D3ANIMVERT;
 
-/* the normal of a packed byte normal pair (0..255 around 128) */
-#define D3ANIM_N(p, q, i, wa, wb) ((((p)[i] - 128.0f) * (wa) + ((q)[i] - 128.0f) * (wb)) * (1.0f / 127.5f))
+/* the normal of a packed byte normal pair (0..255 around 128). The macro is ours; the expression is written without
+   an outer paren (chosen by the image, round 52): a paren around the whole float expression is a no-code x87 node
+   (op 263) per normal line, and with it the scheduling region of case 2's loop body (81 tuples) is cut three nodes
+   earlier, in front of the nz line's fild, so its fsub / fmul wait behind integer loads (ours) where the image
+   issues fild; fsub immediately (tl:0x42fa31). Same code otherwise. */
+#define D3ANIM_N(p, q, i, wa, wb) (((p)[i] - 128.0f) * (wa) + ((q)[i] - 128.0f) * (wb)) * (1.0f / 127.5f)
 
 /* tl:0x42ee30, the TL's d3_TransformVerts (src/d3_vtx.c): writes the animated points of a surf into the vertex
    buffer vb of its mesh's animMesh (d3anim_GetMesh): per active slot the two key frames' packed points, scaled by
