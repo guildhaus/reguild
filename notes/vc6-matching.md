@@ -3130,6 +3130,14 @@ copied back into short predecessors only after all of this.
   gives that, `if (A) { L: X; } else { if (!B) goto L; Y; }` (C1: `jncc` past X to the B test; `if (!B) goto L`
   is `jncc Y; jmp L`, the jmp block threaded away). Two copies of X are worse (the pair merge changes the
   regions). TL round 66, d8_EnumAdapters byte (masked 38 -> 0, no other change).
+- **The same layout when Y also reaches X (the image: Y's last test `jne join; jmp X` back to the early X)**: X
+  must still be first reached from B's fall-through, so Y may not reach the label: Y keeps its OWN copy of X and
+  the tail merger folds it into the first one after the layout (that copy's `jmp join` becomes `jmp X`). `if (A)
+  { L: X; } else { if (B) goto L; Y; .. else if (c) X; }`; with `goto L` in Y as well the walk reaches X from Y
+  first and lays it out behind Y (the old order). The sign: a conditional jump over a lone `jmp` to a block that
+  is laid out earlier and ends like the arm. TL round 71, init_SetDetailLevel byte (dcp 154 -> 0, masked 14 -> 0;
+  `if (size == 0x40 || MapSz >= 0x780) set = 2; else set = opt; if (set == 0) .. else if (set == 2) ..` and
+  every switch / ternary / set-2-first form had been the `||` graph since round 44).
 - **The mergers (after allocation, before scheduling)**: the flow pass FUN_1070a5fe, up to 17 rounds, called
   with merging on from FUN_1070ec81; every merge ends in FUN_1071355b(deleted copy, kept copy).
   - `xjump` (FUN_10712437, skip 0x1070a91d): each `jmp L` against the code that falls into L, up to 30

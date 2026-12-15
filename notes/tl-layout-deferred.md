@@ -6,6 +6,25 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 71 (2026-12-15): init_SetDetailLevel byte (dcp 154 -> 0)
+
+Exe and server image=equal; TL byte 8474 -> 8475, drafts 19 -> 18; no listed item fell. init_SetDetailLevel
+(tl:0x501850, unit f3init, room 240): dcp 154 -> 0, masked 14 -> 0, size 240 at its room (no change). Raw image:
+.text 4415 -> 4261, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r71 (v1.c: the two goto variants;
+sec.py: raw bytes differing per section).
+
+1. **No old fit**: the TL copy (first in src/f3init.c under `#ifdef DCP_TARGET_tl`) held no scaffolding; the exe's
+   copy (byte, s73's `||`-to-`set` form with a char set) differs only by the floor cache (a, size, d3fl_SetDetail).
+2. **The flow graph**: the exe image lays out the set-2 arm in chain order (tl's twin at 0x513591 + 0x91); the TL
+   image puts it right behind the map test (`je` from the size test, `jl` over it from the map test, tl:0x50188b)
+   and the chain's `set == 2` test reads `jne join; jmp arm` (tl:0x5018e0). By the block-order rule (round 66) the
+   arm is first reached from the map test's fall-through, and the chain's arm is a second copy merged by the tail
+   merger after layout. `if (size == 0x40) { L: arm } else { if (ai_MapSz >= 0x780) goto L; set = opt; chain
+   with its own set-2 arm }`: byte at the first try. The same with `goto L` in the chain: 154 (the old layout).
+   Round 44's "goto into the set-2 arm" and "two copies" were each tried alone; the image needs both.
+
+Left: nothing in this function. Rule added to vc6-matching.md (after round 66's `if (A || B)` rule).
+
 ## Round 70 (2026-12-15): sv_ButtonRow, sv_TabButtonRow and d2_PlanTiles byte; the register choice read and made a tool
 
 - **Results** (TL 8471 -> 8474 byte items, 22 -> 19 drafts; exe and server image=equal):

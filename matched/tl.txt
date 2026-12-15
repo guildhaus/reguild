@@ -3143,6 +3143,7 @@
 0x005015e0 init_RoomNoOp
 0x00501650 init_NoRoomNoOp
 0x005016c0 init_FinishBuildingScene
+0x00501850 init_SetDetailLevel
 0x00501940 init_LeaveTownScene
 0x005019d0 init_AfterTownLoad
 0x00501c10 init_ParseNumberList

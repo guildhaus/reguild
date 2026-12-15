@@ -4130,13 +4130,14 @@ void init_FinishBuildingScene(AIBLD *b, AIOBJ *o) {
 /* 0x513590, sets the detail level of the scene s (its D3FLMAP.lod bitfield: 4 = high, 2 = middle, 1 = low) from the setting byte 0x6f35c8 + 2 and the frame limits, and tells the renderer (0x43f8a0 the size 0x80 / 0x40, 0x446dc0 the level); the flag f forces the update */
 
 #ifdef DCP_TARGET_tl
-/* the TL's (tl:0x501850): no floor cache, so no d3fl_SetDetail and no cache size (a) to compare. Open: the image
-   lays out the set-2 block first (the size / map test jumps straight to it, ai_GfxFloorLod 2 joins it); a ternary,
-   a switch, the set-2 test first and the tests without set did not give that order; nor (polish pass) two
-   copies of the set-2 arm (the size test's own and the last test's), the size test negated, `set` assigned first,
-   `set` as int (89 bytes: the tests become dword compares); nor (polish round 4) `set` unsigned, the two size tests
-   as separate ifs or nested, `set = 2` as the default, a goto into the set-2 arm (all the same code: the graph
-   compiles alike), the three tests written out without `set` (224) */
+/* the TL's (tl:0x501850): no floor cache, so no d3fl_SetDetail and no cache size (a) to compare. The image lays out
+   the set-2 arm right behind the size / map tests (`je` from the size test, `jl` past it from the map test,
+   tl:0x50188b) and the chain's `set == 2` test jumps back to it (`jne join; jmp`, tl:0x5018e0): the walk reached
+   the map test before the arm, and the chain's arm is a second copy that the tail merger folded into the first.
+   OURS-FIT (round 71): the goto into the size test's arm with the chain's own copy is that graph (the vc6-matching
+   rule "if (A || B) X; else Y with X laid out before Y"); the image proves the graph and the merged copy, not the
+   label. Every `||` / set-2-first / ternary / switch form (rounds 44, polish) is the `||` graph; a `goto L` for the
+   chain's arm too (one copy) keeps the old layout (the walk reaches the arm from the chain first) */
 void init_SetDetailLevel(D3FLMAP *s, char f) {
   int lvl, oldlvl;
   char set;
@@ -4146,22 +4147,28 @@ void init_SetDetailLevel(D3FLMAP *s, char f) {
     return;
   oldlvl = s->lod;
   if (d3_CurrentScene == 0) {
-    if (s->size == 0x40 || ai_MapSz >= 0x780)
-      set = 2;
-    else
-      set = ai_GfxFloorLod;
-    if (set == 0) {
-      lvl = 4;
-      s->lod = 4;
-      init_Detail = 4;
-    } else if (set == 1) {
-      lvl = 2;
-      s->lod = 2;
-      init_Detail = 2;
-    } else if (set == 2) {
+    if (s->size == 0x40) {
+    L:
       lvl = 1;
       s->lod = 1;
       init_Detail = 1;
+    } else {
+      if (ai_MapSz >= 0x780)
+        goto L;
+      set = ai_GfxFloorLod;
+      if (set == 0) {
+        lvl = 4;
+        s->lod = 4;
+        init_Detail = 4;
+      } else if (set == 1) {
+        lvl = 2;
+        s->lod = 2;
+        init_Detail = 2;
+      } else if (set == 2) {
+        lvl = 1;
+        s->lod = 1;
+        init_Detail = 1;
+      }
     }
   } else if (ai_GfxFloorLod == 2) {
     lvl = 1;
