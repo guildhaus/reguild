@@ -1828,15 +1828,18 @@ typedef struct D3ANIMVERT {
    expression is one select tuple whose later walks add 9 entries behind the m->points temporary (same code), and
    with them case 2's pk[0][0] difference (tl:0x42f854 `mov dl, [ebx + ecx]`) wraps past 0x400 below its base.
    Any 1..8 entries fewer there keep it; the if / else gives 9 fewer and changes nothing else.
-   Draft: cases 3, 2 and 1 are the image's but for frame slots and the nz line's fmul in case 2 (tl:0x42fa3b, a
-   scheduling region cut: the region that ends at the nz line's fild / fsub needs one no-code node fewer in front
-   of it; notes/tl-layout-deferred.md round 56).
+   first is a block local of each point loop (read from the image's frame, round 56): the image keeps the three
+   loops' first in three different frame slots (each shared with other short-lived values of its loop), where one
+   function-scope first is one symbol with the summed count, listed early, and the packer gave it a slot of its
+   own with n; that one count moved the density sort of the whole frame (about 30 four-byte slots, 115
+   instructions). As block locals every slot is the image's.
+   Draft: all but the nz line's fmul in case 2 (tl:0x42fa3b, a scheduling region cut: the region that ends at
+   the nz line's fild / fsub needs one no-code node fewer in front of it; notes/tl-layout-deferred.md round 56).
    notes/tl-layout-deferred.md rounds 54 to 56. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
   D3BGF *m;
-  D3ANIMVERT *first;
   float *uv;
   unsigned char *pk[3][2];
   unsigned char *nm[3][2];
@@ -1937,7 +1940,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   switch (n) {
   case 3:
     for (i = 0; i < s->nkeys; i++) {
-      first = v;
+      D3ANIMVERT *first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
              pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
@@ -1970,7 +1973,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
     break;
   case 2:
     for (i = 0; i < s->nkeys; i++) {
-      first = v;
+      D3ANIMVERT *first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] + pk[1][1][i * 3] * S[1][3] + m->points[i].x + B[0][0] + B[0][3] + B[1][0] + B[1][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + pk[1][0][i * 3 + 1] * S[1][1] + pk[1][1][i * 3 + 1] * S[1][4] + m->points[i].y + B[0][1] + B[0][4] + B[1][1] + B[1][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + pk[1][0][i * 3 + 2] * S[1][2] + pk[1][1][i * 3 + 2] * S[1][5] + m->points[i].z + B[0][2] + B[0][5] + B[1][2] + B[1][5];
@@ -1997,7 +2000,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
     break;
   case 1:
     for (i = 0; i < s->nkeys; i++) {
-      first = v;
+      D3ANIMVERT *first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
@@ -2023,43 +2026,27 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
     }
     break;
   }
-  /* @original disabled code behind the switch. Its text is ours, not recovered: a copy of the one-slot loop and
-     one of the three-slot loop (the shape of the exe's d3_TransformVerts, one loop per slot). What the image
-     proves is its volume: C1's expression temporaries of dead code are counted in the ids of C2's optimizer
-     temporaries, and those ids order the operands of every `[difference + pointer]` read of the three live loops
-     (the larger id << 6 mod 0x10000 first, notes/vc6-matching.md "The hash in a commutative operand's sort key").
-     With the S block in front of the switch (above) this volume puts all 30 such reads but one (tl:0x42f854) in
-     the image's order; one C1 block more or less flips others (measured, notes/tl-layout-deferred.md rounds 54
-     and 55; two copies of the two-slot loop are the same volume). The exe's function carries the same kind of
-     block (src/d3_vtx.c). */
+  /* @original disabled code behind the switch. Its text is ours, not recovered: a one-slot loop that writes only
+     the point and the normal (no uv, no repeat: the shape of the exe's d3_TransformVerts, one loop per slot) and a
+     copy of the three-slot loop. What the image proves is its volume: C1's expression temporaries of dead code
+     are counted in the ids of C2's optimizer temporaries, and those ids order the operands of every `[difference
+     + pointer]` read of the three live loops (the larger id << 6 mod 0x10000 first, notes/vc6-matching.md "The
+     hash in a commutative operand's sort key"). With the S block in front of the switch (above) this volume
+     (optimizer ids from 0x780) puts all 30 such reads and the m->points reads in the image's order; one C1 block
+     more or less flips others (measured, notes/tl-layout-deferred.md rounds 54 to 56). The exe's function
+     carries the same kind of block (src/d3_vtx.c). */
   if (0) {
     for (i = 0; i < s->nkeys; i++) {
-      first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + m->points[i].x + B[0][0] + B[0][3];
       v->y = pk[0][0][i * 3 + 1] * S[0][1] + pk[0][1][i * 3 + 1] * S[0][4] + m->points[i].y + B[0][1] + B[0][4];
       v->z = pk[0][0][i * 3 + 2] * S[0][2] + pk[0][1][i * 3 + 2] * S[0][5] + m->points[i].z + B[0][2] + B[0][5];
       v->nx = D3ANIM_N(nm[0][0], nm[0][1], i * 3, w[0][0], w[0][1]);
       v->ny = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 1, w[0][0], w[0][1]);
       v->nz = D3ANIM_N(nm[0][0], nm[0][1], i * 3 + 2, w[0][0], w[0][1]);
-      if (repeat[i] > 0) {
-        v->u = uv[0];
-        v->v = uv[1];
-        uv += 2;
-      }
       v++;
-      for (j = 1; j < repeat[i]; v++, uv += 2, j++) {
-        v->x = first->x;
-        v->y = first->y;
-        v->z = first->z;
-        v->nx = first->nx;
-        v->ny = first->ny;
-        v->nz = first->nz;
-        v->u = uv[0];
-        v->v = uv[1];
-      }
     }
     for (i = 0; i < s->nkeys; i++) {
-      first = v;
+      D3ANIMVERT *first = v;
       v->x = pk[0][0][i * 3] * S[0][0] + pk[0][1][i * 3] * S[0][3] + pk[1][0][i * 3] * S[1][0] +
              pk[1][1][i * 3] * S[1][3] + pk[2][0][i * 3] * S[2][0] + pk[2][1][i * 3] * S[2][3] + m->points[i].x +
              B[0][0] + B[0][3] + B[1][0] + B[1][3] + B[2][0] + B[2][3];
