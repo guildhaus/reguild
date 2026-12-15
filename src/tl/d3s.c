@@ -984,9 +984,12 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
    cell / origin triples d3s_MeshFromMap takes as pointers. cell[4] / org[4] are ours (their names and the
    fourth element); as plain floats the frame was 0x24. m = nx + 1 (round 67, d3s_MeshFromMap's cause: a
    register value in the head, `lea ecx, [ebx + 1]` tl:0x44d3ff, propagated into the loops; with (nx + 1) the
-   head's scratch registers and the clears' order differed, dcp 53 -> 1). Open (draft): the diagonal test's
-   address is `[ebx + eax]` in the image (tl:0x44d5f5, row + i), ours `[eax + ebx]`; row[i], i[row], *(row + i)
-   and *(i + row) give the same code. */
+   head's scratch registers and the clears' order differed, dcp 53 -> 1). The vertex loop counts with i, as
+   d3s_MeshFromMap's does (round 88; ours had a separate xi): the image's diagonal test is `test byte ptr [ebx +
+   eax], 0x80` (tl:0x44d5f5, row in ebx, i in eax), the sum row + i with row first, i.e. row's symbol id above i's
+   (both are symbols, key 0x10000 | id << 5, ids by first mention). With xi, i was first mentioned in the cell
+   loop after row (row 0x1d, i 0x1f: `[eax + ebx]`); with i in the vertex loop it is mentioned before row. The
+   code of the vertex loop is the same either way. */
 
 int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, D3FLMAP *g, int step,
                           int *rect, float *uv, unsigned long color) {
@@ -994,7 +997,7 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
   WORD *idx;
   unsigned char *row;
   float fs, cell[4], org[4], z, u, w, h;
-  int m, nx, nz, i, k, xi, zi, ntris;
+  int m, nx, nz, i, k, zi, ntris;
 
   nx = (rect[1] - rect[0]) / step;
   nz = (rect[3] - rect[2]) / step;
@@ -1018,8 +1021,8 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
     for (zi = rect[2]; zi <= rect[3]; zi += step) {
       float xc = org[0];
       u = uv[0];
-      for (xi = rect[0]; xi <= rect[1]; xi += step) {
-        h = g->height[g->size * zi + xi];
+      for (i = rect[0]; i <= rect[1]; i += step) {
+        h = g->height[g->size * zi + i];
         v->x = xc;
         v->y = h * cell[1] + org[1];
         v->z = z;

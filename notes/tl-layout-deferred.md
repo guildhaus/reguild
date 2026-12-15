@@ -2831,3 +2831,20 @@ row left at +0x169e is the harness's relocation artifact, equal in dcp), size 70
   too), so it is TL-only: `left = 0;` under DCP_TARGET_tl, marked OURS-FIT. Not traced to the record stack.
 - The older verdicts (round 8 "declaration count", 45 / 46 "scheduling", 47 "the reload order") named the symptom;
   none had run this sweep.
+
+## Round 88 (2026-12-15): d3s_TerrainShadowMesh byte (dcp 1 -> 0)
+
+Exe and server image=equal; TL byte 8490 -> 8491, drafts 3 -> 2; no listed item fell. d3s_TerrainShadowMesh
+(tl:0x44d3d0, unit d3s, src/tl/d3s.c, room 816): dcp 1 -> 0, size 816 = room. Raw image after: .text 3696
+(before 3697), .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r88 (t1.c: the dcp try variants,
+sect.py: the per-section byte count).
+
+- **The keys** (`c2ids --keys`, line of `if (row[i] & 0x80)`): the sum row + i is two symbols, row id 0x1d (key
+  0x103a0), i id 0x1f (key 0x103e0): i sorts first and is the SIB base, `[eax + ebx]`. The image's `[ebx + eax]`
+  (row in ebx) needs id(row) > id(i): i mentioned before row. Not the second sort of a temporary (round 70's
+  reading): both operands are plain symbols in every phase; ids by first mention, so declaration order (round 70,
+  3 forms) could not move it.
+- **Lever**: the vertex loop counts with i instead of a separate xi (`for (i = rect[0]; i <= rect[1]; i +=
+  step)`, `g->height[g->size * zi + i]`), as the sibling d3s_MeshFromMap does: i is then first mentioned in the
+  vertex loop, before row. Byte at once in `dcp try`, with or without xi declared (xi dropped). A plausible
+  reconstruction (the author's own style in the same unit), not a fit.

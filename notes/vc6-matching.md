@@ -5958,6 +5958,14 @@ d2_RedrawView (TL, 500 -> byte; scratch r65 ev.py / vnid.py / shift.py / shiftlo
   k; surf = tp[-2]` -2, the pp walk -4, `y` before `x` +8; do-while + tp = -3: byte.
 - **An OURS-SIZE fit can stand for an id problem.** Round 35's `if (0) f(&cmode)` (the mode forced into memory)
   was a fit for the allocation that the IV gave by itself; without the IV no priority form reached it.
+- **A SIB order between two locals is their first-mention order: reuse the counter of an earlier loop** (round
+  88, TL d3s_TerrainShadowMesh byte, tl:0x44d5f5 `test byte ptr [ebx + eax], 0x80` = row[i]): both operands
+  are symbols (key `0x10000 | id << 5`), so the later-mentioned one is the SIB base. Ours had a separate xi in
+  the vertex loop, i first mentioned in the cell loop after row (row 0x1d, i 0x1f: `[i + row]`); declaration
+  order, index spellings and `& 0x80` forms cannot move it (ids are not declaration order). Counting the earlier
+  loop with i (as the sibling d3s_MeshFromMap does) mentions i before row: byte, the loop's code unchanged.
+  Read the two ids with `mention.py ids` and look for an earlier loop of the same kind whose counter the author
+  would have reused before trying dead mentions.
 
 ### The id oracle (tools/c1ids, round 45)
 
