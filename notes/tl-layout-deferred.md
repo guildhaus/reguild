@@ -6,6 +6,32 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 79 (2026-12-15): ai_ShowBldCarts byte (dcp 21 -> 0)
+
+Exe and server image=equal; TL byte 8482 -> 8483, drafts 11 -> 10; no listed item fell. ai_ShowBldCarts
+(tl:0x5986b0, unit lcdom, room 640): dcp 21 -> 0, masked 6 -> 0, size 640 = room. Raw image: .text 3787 -> 3766,
+.rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r79 (gen1..7.py: the variants; score.sh: i / dest /
+the row IVs' prio and register per variant through c2trace; put.py: a variant into the source; raw.py).
+
+- **Re-measured**: without round 35's `i = i;` 656 / 616 (the plain text): the button arm is already the image's
+  (`mov ecx, eax` before the button store), only the registers differ: i 164 ties dest 164 and takes esi, the row
+  step k#1bf 144 ebx. The image needs dest > k#1bf > i (esi, edi, ebx). `i = i;` behind the button store
+  (the only one of 42 positions that works) gives i 122, but by keeping the first use's
+  `ai_BldCartButtons[i]` unforwarded until after allocation: the store then goes ahead of the copy (the 21
+  bytes, tl:0x59888d).
+- **Cause**: c2trace --prio, plain against the fit: i's block-15 reference (the text store `ai_BldCartTexts[i]`,
+  +28) is gone when the text store's index joins the carts' `i * 4` temporary from the loop head. That happens
+  when the button arm counts six `i * 4` occurrences, not five (a second `d2_SetObjFont(ai_BldCartButtons[i], ..)`
+  does it with code: i 125, ebx).
+- **Lever**: `ai_BldCartButtons[i] = ai_BldCartButtons[i];` at the arm's END (TL only, OURS, commented): no code,
+  the sixth occurrence, the forwarding intact: byte. The same self store right behind the button store, dead
+  loads into a local, `(void)ai_BldCartButtons[i]`, `if (0)` uses: unchanged (616).
+- Tried without effect on the priorities (all i 164 esi): `continue` for the arm, `dest != bld`, the text id
+  through a local (before or after SetObjFont, or nested in its call), a button local, a carts pointer local,
+  `dest = bld` first, while / `++i` / `count > i`, `*(t + i)`, declaration orders, unsigned i. `i = 0` at the top
+  with `for (; ..)`: i 145 (one above the row step) and the clamp's jump threaded past the guard (533); the text
+  creation in both arms: i 184.
+
 ## Round 78 (2026-12-15): d3fl_Prepare byte (dcp 21 -> 0)
 
 Exe and server image=equal; TL byte 8481 -> 8482, drafts 12 -> 11; no listed item fell. d3fl_Prepare (tl:0x439a10,

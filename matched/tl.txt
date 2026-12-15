@@ -4290,6 +4290,7 @@
 0x005981c0 ai_FillPersonnelRow
 0x00598470 ai_DomizilFreeRow
 0x005984e0 ai_FillVacantPersonnelRow
+0x005986b0 ai_ShowBldCarts
 0x00598930 ai_UpdateBldCarts
 0x00598b00 ai_PersonnelBook
 0x0059a080 ai_MercenaryBook

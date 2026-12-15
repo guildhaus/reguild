@@ -7113,6 +7113,16 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   instructions fill the two idle cycles in front of the fld: the image's order, every other instruction equal.
   Read it with `c2sched.py hack .. l0:I:J:1` (the edge fsub -> fld): MATCH there, and no cut, paren or cast does
   it (431 paren / cast pairs on the head: 21 or worse) = look for a struct / array local in place of scalars.
+- **A self store of an array slot adds one CSE occurrence of its index without code; it moves which uses an
+  index temporary groups** (TL round 79, ai_ShowBldCarts byte, 21 -> 0). `a[i] = f(); g[a[i]].x = 1; ..`: the
+  first use is forwarded from the store before allocation, so the arm counts one `i * 4` occurrence less; with
+  one more (a real second use, or `a[i] = a[i];` at the arm's END: C2 removes the store, the occurrence stays) the
+  text store's `t[i]` in the block before joins the loop head's `i * 4` temporary and i loses that block's
+  reference (164 -> 122, c2trace --prio). A redefinition `i = i;` between the store and the first use gives the
+  same allocation but blocks the early forwarding (the store moves ahead of the copy: other code); the same self
+  store right behind the store, dead loads, `(void)a[i]` and `if (0)` uses do nothing. When the image has an
+  allocation that only a code-carrying extra use (or a misplaced `i = i;`) gives, score self stores per position
+  (`c2trace --variants` per label, grep the candidates' prio / register).
 - **Two counters instead of one for an index offset** (`for (j = 0, i = 0x11; i < 0x1d; i++, j++) { f(i); out[j]
   = ..; .. w[j] }` against `w[i - 0x11]`): the same instructions, but the strength-reduced pointer then belongs
   to j and outranks i (esi for the pointer, edi for i); only when j is set FIRST in the init (i first, or one
@@ -11557,7 +11567,7 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   pointer t in ebx with another slot in ours (tl:0x4373b5 reloads it from [ebp-0x38] in both arms).
 - **ai_ShowBldCarts (TL, +4)**: the image zeroes ai_stBldCartList through ebx = 0 (pushed early, counter in
   ebx); `i = 0` before the init loop gives a zero register (differing 616 -> 533) but in edi; 120 declaration
-  orders no lever.
+  orders no lever. Byte in round 79 (a self store of the button slot at the arm's end, see above).
 - **d3iot_ExpandVerts (TL, +12)**: the image ends with `jmp mem_Free` (refs freed last as a tail call; ours `call;
   add esp; ret`), but VC6 makes the tail jump only when the parameter counts match (one each here, and a toy
   `mem_Free(m->repeat)` and one with a store before it both give it); why the full function does not: the

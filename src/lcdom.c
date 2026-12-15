@@ -537,10 +537,6 @@ void ai_FillVacantPersonnelRow(AIBLD *bld, G9DOMIZILROW *row, int kind,
    runs (AIOBJ.job24's cartBld), or without a job the building it stands at (the market for a 'D' building);
    a destination other than bld gets a button (picture 5, its user record the building) captioned 0x1a3d */
 
-/* Open (tl): registers only: the TL keeps i in ebx (also the 0 of ai_BldCartCount = 0, tl:0x5986bc), the 0x78 row
-   step in edi and dest in esi; ours i in esi, the step in ebx, dest in edi. Tried: i = 0 before the count's store
-   (gives the 0 register but breaks the clamp's eax reuse: a jmp, i in edi), i = 0 after the init loop or before
-   d2_SetForm (the same), clamp spellings (?:, >=, the assignment in the test), the init loop indexed. */
 void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
   int heads[4];
   char text[512];
@@ -585,22 +581,24 @@ void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
     if (bld != dest) {
       ai_BldCartButtons[i] =
           d2_WinOpenPic(0, i * 0x78 + 0x5a, 5, d2_LastWindow);
-#ifdef DCP_TARGET_tl
-      /* OURS-SIZE (round 35): a self assignment, ours, not the original's text; it leaves no code. It gives i
-         a definition behind the button's store, so the uses below no longer forward the stored id (the
-         TL forwards it, round 33) and the allocation becomes the image's: i in ebx with the 0 of
-         ai_BldCartCount = 0 (tl:0x5986bc), the step in edi, dest in esi; 656 -> 640 = the room (raw 644 -> 640
-         = the image's), differing 616 -> 21 (left: the button store after `mov ecx, eax`, tl:0x59888f). The
-         same in an `if (0)` block or as a copy through a block local; `(void)i`, dead stores of other
-         variables or of the array do nothing. */
-      i = i;
-#endif
       d2_Objs_ptr[ai_BldCartButtons[i]].interactive = 1;
       d2_Objs_ptr[ai_BldCartButtons[i]].user = dest;
       d2_SetObjFont(ai_BldCartButtons[i], 0x56);
       d2_SetCaption(ai_BldCartButtons[i],
                     txt_Ptrs[TXT_MN_PERSONALBUCH_TRANSPORTER]);
       d2_Objs_ptr[ai_BldCartButtons[i]].style = 3;
+#ifdef DCP_TARGET_tl
+      /* OURS (round 79): a self store, a fit, not known to be the original's text; it leaves no code (the image
+         has none behind the style store, tl:0x598906). What the image proves: the TL's allocation counts one
+         more reference of the button slot ai_BldCartButtons[i] in this arm than the six statements above give
+         (the first use is forwarded from the store before allocation): with it the text store's index joins
+         the carts' i * 4 temporary, i drops 164 -> 122 under the row step (144) and takes ebx with the 0 of
+         ai_BldCartCount = 0 (tl:0x5986bc), the step edi, dest esi (c2trace --prio). A real extra use
+         (a second d2_SetObjFont) gives the same allocation but code; `i = i;` behind the button store (round
+         35) gave the allocation but blocked the forwarding (the store before `mov ecx, eax`, 21 bytes);
+         dead loads, `(void)`, `if (0)` uses and this store placed right behind the button store do nothing. */
+      ai_BldCartButtons[i] = ai_BldCartButtons[i];
+#endif
     }
   }
 }
