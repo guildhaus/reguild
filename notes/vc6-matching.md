@@ -4315,6 +4315,15 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   a waiting interfering candidate with a preference for ecx (score[ecx] += its count), or the rival's own
   preference for edx; preferences come only from copies with a physical register or an assigned candidate and
   from a lea's base (see "Register preferences"). Run both probes: the source may give either.
+- **One register decision has three probe forms; probe all three before looking for source** (round 68, TL
+  sv_ButtonRow / sv_TabButtonRow): when piece V must take R that an earlier-popped rival X takes, the image comes
+  from (1) V's priority above X (`C2HACKQ`), (2) a waiting neighbour of X whose ONLY register is R given savings
+  >= 1 (`C2SAVQ=q:+k`; the choice adds 100 x savings to R, X takes the next register, the neighbour itself must
+  still pop after V), or (3) V's other registers taken away (`C2AVAILQ=q:reg`, 1-based eax 1 .. edi 8: V then
+  has R alone and pushes X off it the same way). `c2prio scan` tries only (1) and unprofitable savings; read X's
+  `ASSIGN` and `neigh` lines in `c2trace --raw` for (2) / (3). Each form names a different source lever: a
+  reference of V, a reload-free reference of the neighbour, an interference of V with the holder of its other
+  register (for an IV, the preheader order: IV inits stand in creation order behind the hoisted invariants).
 - **The (n + 1) temporary of `v00 = y * (map->n + 1) + x; v10 = (y + 1) * (map->n + 1) + x` has one IL whatever
   the spelling** (round 63, 40 forms beyond round 59's): `w = n + 1` (one op 0x12 tuple), `v00 = w; v00 *= y;
   v00 += x`, `v10 = y + 1; v10 *= w; v10 += x`; named w, `w = map->n; w++`, `w = 1; w += map->n`, `++w`

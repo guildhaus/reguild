@@ -6227,7 +6227,14 @@ void sv_SetStatusText(char *s) {
    labels + i / &labels[i][0] / s = labels[i] / a char *p walk in either loop, a countdown k in the label loop,
    a separate j per loop, va_end dropped or late, register / declaration order, dead stores (id = f, x = 0, ..),
    a plain use of any one local at any statement (d2_ClickId = v probes: none gives the image's allocation),
-   a (short) cast on the width (wmax then gets ecx, row still ecx). */
+   a (short) cast on the width (wmax then gets ecx, row still ecx).
+   Round 68: the whole remaining difference is ONE allocator decision plus the entry order below. With the TL
+   order `win = ..; wmax = 0;` each of three probes gives the image's code (masked 0, raw 328): wmax#2 (pass 3,
+   prio 29) raised to 57+ (C2HACKQ=31:500: popped before row#1, 56), f#2 (pass 3, ecx its only register) given
+   savings 1+ (C2SAVQ=32:2: row then avoids ecx, 100 x savings), or edi removed from wmax#2 (C2AVAILQ=31:8: wmax
+   then has ecx only, same effect); the same three probes make sv_TabButtonRow's two-arm form byte too. ~300
+   source forms (r68 scratch: spellings, pairs of 22 edits, row / step / half / max locals, IV orders, block
+   forms) leave all three values unchanged: no source lever found. */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6235,8 +6242,15 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char *s;
   va_list ap;
 
+#ifdef DCP_TARGET_tl
+  /* the image (tl:0x51c371): `lea ecx, [..d2_WinsTbl]; mov [win], ecx; xor ecx, ecx; mov [wmax], ecx`, the win
+     lea's ecx before the zero; with the allocation probes above this order is byte, `wmax = 0` first is 12 off */
+  win = &d2_WinsTbl[f];
+  wmax = 0;
+#else
   wmax = 0;
   win = &d2_WinsTbl[f];
+#endif
   va_start(ap, n);
   for (i = 0; i < n; i++) {
     s = va_arg(ap, char *);

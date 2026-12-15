@@ -6,6 +6,39 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 68 (2026-12-15): sv_ButtonRow / sv_TabButtonRow reduced to ONE allocator decision (not byte)
+
+- Unchanged: sv_ButtonRow dcp 296, masked 29, size 336 at room; sv_TabButtonRow dcp 244 (OURS-SIZE kept), size 320
+  at room. Committed: sv_ButtonRow's TL entry order `win = &d2_WinsTbl[f]; wmax = 0;` (no byte change on its own).
+- The entry order is proven by the image (tl:0x51c371: the win lea's ecx, then `xor ecx, ecx; mov [wmax], ecx`):
+  with any of the probes below, `wmax = 0` first leaves 12 instructions (the zero scheduled ahead of the lea, a
+  rover step in the label loop: `mov eax,[win]; mov ecx,[eax+0x28c]` against the image's edx / eax); win first: 0.
+- The remaining decision, all three probes giving masked 0 and the image's raw size (328 / 319) for BOTH functions
+  (TabButtonRow with the exe's two-arm centring + win first; queue numbers equal in both):
+  `C2HACKQ=31:500` (wmax#2, pass 3, prio 29, window 57.. above row#1's 56), `C2SAVQ=32:2` (f#2, pass 3, avail
+  {ecx} only, savings 0 -> 1+: row#1's choice then scores ecx 100 x sav and takes edx; f#2 pops after wmax#2 at
+  the equal 29 by tie 0f < 2a), `C2AVAILQ=31:8` (edi taken from wmax#2: it then has ecx alone, same effect).
+  `scan` on the win-first text finds only q31 (it moves priorities and makes pieces unprofitable; it does not
+  raise savings or remove registers: those two were found by reading row#1's ASSIGN scores in `--raw`).
+- Where the three values come from: wmax#2 = entry def (+14, P7) + after-loop compare (+10) + step (+10) +
+  preheader wmax / 2 (+8) - 13 for four live-through blocks; f#2 savings 0 = its uses (2 entry, 4 loop push)
+  minus a reload at the label loop edge (-2) and one in a w2 block (-4); wmax#2's edi: only k#151 (the button
+  loop's labels IV, edi, pass 1) could take it, but the IL preheader is `eax = wmax; ..; x -= s3; k#14f = x;
+  k#151 = &labels` (IV inits in creation order, k#14f first), so wmax dies before k#151 is born.
+- Ruled out (r68 scratch, each watched with `c2prio try --watch`): ~300 forms, none moves any of the three:
+  `?:` zero tests on f / wmax (fold), `(wmax + 8) / 2` in the arms (CSE'd into step), step / row / half / max
+  locals and copy chains (`step = wmax; step += 8`, `m` for the label max, row as x / i / id), every declaration
+  order of i / x, local types (short / long / unsigned), win-less forms, the label max as ternary / `<`, the
+  centring as ternary / one difference / goto / braced / `x +=`, step defined before the test or after va_end
+  (row 56 -> 48 but other code), the button loop through a named pointer, the slider's argument orders, while /
+  do / guard forms of the label loop, va_end placement, and all pairs of 22 such edits (pairs.txt: best 27, the
+  swapcalls hunk only). Next: find what adds a reload-free savings term to f#2 (a use of f in the after-loop
+  blocks without code) or what makes SR create the labels IV before x's (k#151 before k#14f); the TL author's
+  change may be outside this text (a callee or prototype that changes f's / wmax's pieces).
+- Tooling: `c2prio scan` hung for 40 minutes on one probe compile (CL.EXE spinning at 1200 s CPU); killing the CL
+  let the scan finish. C2AVAILQ register numbers are 1-based (eax 1, ecx 2, edx 3, ebx 4, esp 5, ebp 6, esi 7,
+  edi 8).
+
 ## Round 67 (2026-12-15): d3s_MeshFromMap byte (dcp 363 -> 0); d3s_TerrainShadowMesh 53 -> 1
 
 Exe and server image=equal; TL byte 8470 -> 8471, drafts 23 -> 22; no listed item fell. d3s_MeshFromMap
