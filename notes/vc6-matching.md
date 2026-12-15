@@ -5986,6 +5986,13 @@ d2_RedrawView (TL, 500 -> byte; scratch r65 ev.py / vnid.py / shift.py / shiftlo
 - **A sum of loads is sorted by C1 (round 47, TL d2_ReadBmpPixels)**: `p[0] + p[1] + p[2]` enters the walk as
   p[2], p[1], p[0] in every source order and grouping; a residue relation that needs entries between two of its
   terms has no source lever inside the sum.
+- **Two address temporaries of one sum with equal residues: enter one of them earlier by a self store (TL round
+  81, d2_ReadBmpPixels byte, 15 -> 0)**: each term of a sorted sum is four walk entries (add / adr / ld / cvt), so
+  `p + 2` and `p + 1` always share a residue whatever the spelling, cast or split of the sum (an int local over
+  several statements is forwarded back into one tree). `p[1] = p[1];` right behind `p = ..;` puts add(p, 1)'s
+  first entry ahead of the sum (r1 -> r3, add(p, 2) r1 -> r0); C2 removes the store, no code. The position
+  decides (behind d's assignment 14, in the arms or at the end 15): score self stores of each term's slot per
+  position with `dcp try` before calling a residue pair unreachable; `c1ids vn --text` shows the new ranks.
 
 ### Register-to-register copies VC6 keeps
 

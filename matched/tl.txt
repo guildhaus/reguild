@@ -1296,6 +1296,7 @@
 0x00467f90 d2_RemoveHitRect
 0x00467fd0 d2_CompareColour
 0x00468000 d2_GetBmpSize
+0x00468080 d2_ReadBmpPixels
 0x00468290 d2_LoadBmpSurface
 0x00468330 d2_FreeSurface
 0x00468380 d2_LockSurface

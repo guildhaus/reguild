@@ -6,7 +6,25 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
-## Round 80 (2026-12-15): d3_GetBoxVerts byte (dcp 15 -> 0)
+## Round 81 (2026-12-15): d2_ReadBmpPixels byte (dcp 15 -> 0)
+
+Exe and server image=equal; TL byte 8484 -> 8485, drafts 9 -> 8; no listed item fell. d2_ReadBmpPixels
+(tl:0x468080, unit surface, src/tl/surface.c, room 528): dcp 15 -> 0, masked 3 -> 0, size 528 = room. Raw image:
+.text 3751 -> 3736, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3785 -> 3770). Scratch r81 (gen1..3.py,
+v1..v3.txt; win.c the byte text).
+
+- **Re-measured**: 15 on today's base, one spot: the colour-key sum loads p[2] first (`mov bl, [eax + ecx + 2]`,
+  then p[0], p[1]); the image p[0] first (tl:0x46820e). `c1ids need --map 13d:13f`: add(p, 1) residue 3 with
+  add(p, 2) in {0, 1, 2}; today both r1 (ranks 57 / 61).
+- **Why no spelling inside the sum reaches it**: C1 forward-substitutes and sorts the sum (p[2], p[1], p[0]) and
+  every term is four walk entries (add / adr / ld / cvt, or adr / ld / cvt + the sum's add), so the two first
+  entries always differ by 0 mod 4. Measured again (all 15): 13 casts / no-op operators on each term (`& 0xff`,
+  `* 1`, `| 0`, `(short)`, ...; `(char)` 117..124), the sum through an int local over 1..4 statements (forwarded:
+  the walk unchanged), `&buf[..]`, an index local k (`p = buf + k`, `k * 3`); buf[k + n] without p 343..423.
+- **Lever**: a self store `p[1] = p[1];` right behind p's assignment (60 placements of 12 self stores scored:
+  only this one byte; `p[2] = p[2]` there 2, `p[1] = p[1]` behind d's assignment 14, elsewhere 15). Its first
+  entry add(p, 1) at rank 47 (r3), ahead of the sum, add(p, 2) at rank 60 (r0); C2 removes the store. Kept as ours
+  (a fit, commented in the source).
 
 Exe and server image=equal; TL byte 8483 -> 8484, drafts 10 -> 9; no listed item fell. d3_GetBoxVerts
 (tl:0x44b0d0, unit d3_vtx, the TL's definition first in src/d3_vtx.c, room 896): dcp 15 -> 0, masked 8 -> 0,

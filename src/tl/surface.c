@@ -69,10 +69,13 @@ unsigned int d2_GetBmpSize(char *name) {
 /* tl:0x468080, reads the pixels of a 24 bit bmp into a buffer ("tmp", bottom-up files flipped, bgr turned to rgb)
    and from there into the locked 32-bit surface s (a black pixel transparent).
    The swap loop as a do-while under its own guard (the image's buf + 2 after the w * h test, tl:0x4681bb; a for
-   inside the if tests twice). Open (15 bytes): the second loop's sum loads p[2] first in ours, p[0] in the image
-   (tl:0x46820e); every order / grouping of the three terms, p's spellings, RGBTRIPLE fields and the stores of
-   d in the other order were tried; round 12 (= control): ?: forms, != / ! tests, a sum local, int casts, *(p + k),
-   buf[] without p, p's index spellings (d computed first changes the code) */
+   inside the if tests twice). The self store `p[1] = p[1];` behind p's assignment is ours, a fit (round 81): the
+   image's sum loads p[0] first (tl:0x46820e, `mov bl, [eax + ecx]`), which needs add(p, 1)'s optimizer id
+   residue 3 with add(p, 2)'s not 3; C1 enters the sum as p[2], p[1], p[0] in every source order, each term four
+   walk entries, so the two residues were always equal. The self store enters add(p, 1) ahead of the sum (rank 47,
+   r3) and C2 removes the store (no code). Not the original's text, whatever that was: every order / grouping of
+   the three terms, casts, an int sum split over statements, p's and buf[]'s spellings, RGBTRIPLE fields and the
+   other self stores and positions measured the same 15 bytes or worse (rounds 12, 46, 47, 81) */
 int d2_ReadBmpPixels(char *name, D2SURF *s) {
   FILE *f;
   BITMAPINFOHEADER bi;
@@ -114,6 +117,7 @@ int d2_ReadBmpPixels(char *name, D2SURF *s) {
         for (y = 0; y < bi.biHeight; y++) {
           for (x = 0; x < bi.biWidth; x++) {
             p = buf + (y * bi.biWidth + x) * 3;
+            p[1] = p[1]; /* ours: a fit for the sum's load order (see above), no code */
             d = s->bytes + (s->pitch * y + x) * 4;
             if (p[0] + p[1] + p[2] == 0)
               d[3] = 0;
