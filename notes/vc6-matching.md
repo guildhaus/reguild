@@ -5392,6 +5392,59 @@ non-lvalue subexpression in front of the temporary's first use (no code); WriteV
 Harness pitfall: c1ids.Func reads the function's body from the tree. A candidate written into the tree for
 another tool (c2sched) is applied twice by every later harness probe; restore the file before measuring again.
 
+### Region cuts by rounding nodes; walk entries behind a temporary; frame slots of a shared pointer (round 56)
+
+Three d3anim_WriteVerts items (TL) and the method each needed; scratch r56 (hh.py, scan1.py / scan3.py: shift
+scans, reg.py: the tuples of every scheduling region, mini.py: one statement's tuples, fmap3.py / fmap4.py: the
+frame map, vol*.py: dead-text volumes).
+
+**Shift scans with a start point.** `C2IDS_IDSHIFT=X:100000:K` moves every id from X on. Scanned over X (the walk
+ids, step 0x20) and K, it tells WHERE entries have to come or go, not only how many: for WriteVerts' case-2 read
+every X between the m->points temporary (0x84a, whose residue mod 4 is fixed by other reads) and the read's own
+difference temporary worked with K = -1..-8, every X behind it did nothing, every X in front of the temporary broke
+the points reads unless K = 0 mod 4. Read the table as: "1..8 walk entries fewer anywhere in that window". Then
+measure candidate edits by the ids of the two or three marked temporaries (`vnprobe`: Walk.sig of the entries),
+not by bytes: an edit's walk delta in front of and behind the marker is what the scan asks for.
+
+**A conditional expression is a select tuple; an if / else is not.** `k = main != sl ? n : 0;` against `if (main
+== sl) k = 0; else k = n;`: the same code, 9 walk entries fewer behind the loop (the select's later walks), and
+one C1 block different in another context. A lever for "N entries fewer" that the paren / cast edits (which only
+add) cannot give.
+
+**A scheduling region cut is counted in no-code tuples; prove how many with C2DAG_CUT, then find which.**
+`c2sched.py hack .. "0,..,0,83"` (the region index is the `tuples region N` line printed with C2DAG_TUP=1, a
+per-function region counter; not the block number) gave the image's code for case 2's region at 82 and 83
+tuples, broke at 80 / 82 for the region in front, and case 1's like region tolerated 82 but not 83. Every tuple of
+a region emits an instruction but the op 263 rounding nodes, so the original had one rounding node fewer in front
+of the nz line's fild. Find the spelling with a statement-level probe (mini.py: one statement in a toy function,
+printed as its tuple list):
+- every parenthesised non-leaf float expression is one 263, whatever the order, cast, double, macro or
+  __inline function; a named float local holding it is one too; a paren around a leaf (`(w[0][0])`) none;
+- a compound assignment through the destination is none: `o = (a - k) * w + (b - k) * v; o /= c;` is the same
+  code as `o = ((a - k) * w + (b - k) * v) * (1.0f / c);` (the store is forwarded and dropped; `/= 127.5f`
+  compiles to the same `fmul [1 / 127.5]`) without the sum's 263.
+The compound form adds 1..7 walk entries per line, so where it is used is decided by the ids it moves (cf.py:
+the form per case and per line, scored together): WriteVerts' cases 3 and 2 in two statements, case 1 with the
+one-expression macro, is byte; every other combination left 3..5 operand orders. 1363 generated mutants of the
+wrong combination did not get below 3: try the form per loop before a mutant search.
+
+**Frame slots: map, then name the symbol that is two variables.** With the code right but ~30 slots permuted:
+- fmap3.py maps every `[esp + X]` of ours to the image's by esp depth (prologue pushes, `sub esp`, and a mid-
+  function `add esp; ret` whose depth must be restored behind it), over the aligned equal instructions; fmap4.py
+  inverts it per image slot. A slot of ours whose references go to SEVERAL image slots holds a symbol that the
+  original had as several variables (here `first`, set at the top of each case's point loop: its references went
+  to three image slots, the slots of other short-lived values of each loop).
+- `c2frame.py --names` then names the members of each slot (B rows) and their counts: one function-scope `first`
+  (count 6 over three loops) listed early and opened a slot with n (weight 11); per-loop block locals (count 2
+  each) list late and join the slot of a value of their own loop (uv; sz2's; a temporary's), n joins a
+  temporary's. That one change moved the density sort of the whole frame: 115 instructions to 0.
+- A block local changes the symbol list (more named locals, other CSEs across the cases: +62 walk entries in the
+  later cases), so the id-decided orders move; re-fit them by a shift scan before judging the frame.
+Method for d2_LoadBank / d3iot_ExpandVerts: (1) get the code right but for [esp + X]; (2) fmap3 / fmap4; (3) a
+one-to-many row = a variable to split per block (the notes' "reused in several loops" rule), many-to-one = two
+variables to merge; a pure permutation of whole slots = counts / ties (simulate the K&R quicksort over the B
+rows); (4) re-fit ids.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has

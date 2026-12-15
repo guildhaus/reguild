@@ -6,6 +6,40 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 56 (2026-12-15): d3anim_WriteVerts byte (dcp 1030 -> 0)
+
+Exe and server image=equal; TL byte 8464/8493, drafts 29, none off its room; no listed item fell. WriteVerts byte
+(room 4128, size 4127): dcp 1030 -> 1029 -> 19 -> 0, c1ids 165 -> 0 differing instructions, masked 3 -> 0. Raw
+image (section bytes compared): .text 11580, .rdata 34, .data 0, .data1 0, .rsrc 0; file sizes equal. Scratch r56
+(hh.py: ev / vnprobe; scan1.py / scan3.py: shift scans with a start point; reg.py: every scheduling region's
+tuples; mini.py / mini2.py: one statement's tuples; fmap3.py / fmap4.py: the frame map; vol*.py: dead volumes;
+cf.py / t19.py / t20.py: the normal forms per case). Three commits:
+
+1. **The case-2 y read (tl:0x42f854)**, acc3264a. A shift scan with a start point (X, K over the walk ids) said
+   "1..8 walk entries fewer anywhere between the m->points temporary (0x84a) and the read's difference
+   temporary". `k = main != sl ? n : 0;` as `if (main == sl) k = 0; else k = n;`: 9 entries fewer there (the
+   select tuple's later walks), same code. Masked 3 -> 2.
+2. **Frame slots (115 instructions)**, 251c9803. fmap3 / fmap4 (our [esp + X] mapped to the image's by esp depth)
+   showed one slot of ours, {first, n}, whose references went to three image slots: `first` (set at the top of
+   each case's point loop) was three variables. As a block local of each loop (`D3ANIMVERT *first = v;`) every
+   slot is the image's (c2frame --names: a function-scope first counts 6 and lists early, three block locals count
+   2 each and join a slot of their own loop). The block locals add 62 walk entries in the later cases; a uniform
+   shift scan asked for one C1 block fewer (optimizer base 0x7a0 -> 0x780). The dead block's one-slot loop without
+   the uv / repeat part is exactly that (vol2.py / vol4.py: single statements or groups dropped from either copy
+   move the base in 0x20 steps, 0x700 .. 0x7a0; the shape without uv / repeat is our choice among those at 0x780,
+   the volume is the image's). Masked 2: the fmul.
+3. **The nz fmul of case 2 (tl:0x42fa3b)**, 3c1ebadb. C2DAG_CUT (region index from the `tuples region N` lines,
+   C2DAG_TUP=1, not the block number) put the image's cut one tuple later in region 45 (82 / 83: the image's code;
+   region 44 at 80 / 82 broke; case 1's region tolerated 82, not 83): one op-263 rounding node fewer in front of
+   nz's fild. Every one-expression spelling keeps the 263 of the parenthesised sum (macro orders, casts, double,
+   locals, __inline, int constant: all 3 per normal line). A compound assignment does not: `v->nx = (a - 128.0f) *
+   wa + (b - 128.0f) * wb; v->nx /= 127.5f;` is the same code (the store is forwarded, `/= 127.5f` is the same
+   `fmul [1 / 127.5]`) with no 263 for the sum. Which loops use it is decided by the walk ids it moves (each line
+   +1..+7 entries): cases 3 and 2 (with or without the dead copy of case 3, which keeps the form of its source):
+   byte; all three cases or case 1 in any combination: 3..5 masked (case 2's y reads, case 1's points reads).
+   1363 generated mutants (climb's operators) of the all-cases form: none below 3.
+
+
 ## Round 55 (2026-12-15): d3anim_WriteVerts masked 9 -> 3, dcp 1055 -> 1030; the second term sort
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room; no listed item fell. WriteVerts: dcp
@@ -151,7 +185,7 @@ count no-code nodes against `c2sched.py trace`.
 | d3fl_PrepareWater | 2845 | structure (slot numbering of the first 0xe00 bytes) + 1 residue | lists; write the head plainly and compare the preheaders before any slot work |
 | d3fl_BuildLayers | 1679 | structure (the loop step's region) | lists for the layer loops; nodes for the step's region |
 | ai_AlchemistCandidates | 1194 | candidate list (the y family's base) | lists: the base is the list's second entry on equal counts, so find the term mentioned late; not a count hunt |
-| d3anim_WriteVerts | 1055 | 4 residues (masked 9), then frame slots | above |
+| d3anim_WriteVerts | 1055 | 4 residues (masked 9), then frame slots | above (byte in round 56) |
 | d2_CreateWindow | 718 | register priority (i / j one candidate) | lists for the scan loop: if j's IV family differs, the priority follows; then hksweep |
 | d8_CreateDevice | 517 | register priority (ad / sel) | c2base on the adapter access (which address is the temporary), then the pair |
 | d2_RedrawView | 500 | structure (the caption's cmode) | not ids; block layout by hand |
