@@ -1239,6 +1239,7 @@
 0x004634f0 d2_ReplaceInputText
 0x004635e0 d2_Open
 0x00463d10 d2_RaiseViewWindows
+0x00463d60 d2_OpenForm
 0x00464670 d2_LoadView
 0x004647d0 d2_SetViewTextures
 0x00464840 d2_ClearViewTextures

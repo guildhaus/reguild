@@ -5649,6 +5649,43 @@ no lever because none of them changes the count.
   such a row is decided by its distance to the earlier rows through everything the reducer rewrites in between
   (here ~0x69 entries of one `a[view].wins[i]` family); find these ids through the `26e` pairs of `--keys`
   (phase `before 27dc5`), not by expression text, whose `sNN` names move with every symbol count.
+- **Id windows as walk distances; the levers that move one distance and not the others** (round 89, TL d2_OpenForm
+  byte, 4 -> 0). An id is `base + rank` (base = 32 * blocks, rank = the place in the walk), so a set of id-decided
+  orders is a set of bounds on the distances between a few walk entries plus ONE residue for the base. Write them
+  down before any search (OpenForm: with x = Qp & 0x3ff, A2 - Qp <= 1023 - x, A1 - B >= 1025, 8 <= x <= 23; the tree
+  had 1104 / 1109) and measure every lever as the vector it adds to the distances (`python tools/c1ids/walk.py marks
+  NAME --mark 'B=mul\(view,#af\)$' --mark ..`, `--variants FILE`). Round 86's "no lever" came from looking for one
+  edit that moved A2 against A1; the bounds only asked for fewer entries anywhere between Qp and A2 and more
+  between B and A1. What the walk is made of, in order (`walk.py segments`): the first walk (one entry per distinct
+  expression, IL order), the assignments, the inverted conditions, copy propagation's re-expressions, then per loop
+  (inner first) the strength reducer's rewrite in IL order, one block per round, and the merges family by family
+  (the family whose leader has the highest temporary id first, i.e. forward by the leader's last occurrence in the
+  loop: Forms2 before Forms0 here whatever is counted, since `r = &d2_Forms2[i].h` is the loop's first statement).
+  Levers measured, all code-neutral here:
+  - **A copy local of a pointer (`D2FORM2 *r2 = (D2FORM2 *)r;`, then r2->f) costs about eight entries a field**: the
+    first walk numbers the expressions through r2, copy propagation then re-expresses each on r (the address, the
+    load, the conversion, each with its `25d` row). Casting at the use (`((D2FORM2 *)r)->f`) is the same code and
+    105 entries fewer for 13 field reads; a copy kept for part of the fields is a fine adjustment (two string fields:
+    21). All of them land behind the first walk.
+  - **A self-assignment of memory through a pointer (`p->f = p->f;`) is three entries of the FIRST walk and nothing
+    else**: the address, its `adr` and the load; VC6 drops the store, no instruction, and nothing is re-expressed
+    later because no induction variable is in it (`d2_Objs_ptr[p->g].f = d2_Objs_ptr[p->g].f;`: eight, a further
+    field of the same object four). It is the only lever found that adds entries in FRONT of a mark without adding
+    more behind it. `v = v;` of a plain local is removed before the walk (no entry; under an `if` too); of an
+    induction variable or of the loop's invariant index it makes a new alias class: one entry in front, two to ten
+    behind (every later pass re-expresses the accesses); `if (c) p = p;` of a pointer that is copied into its uses:
+    six behind, none in front; the condition never enters the walk. A zero test (`v ? v : v`) is one in front and
+    three behind. `walk.py selfscan` lists them per statement line.
+  - **The base is forced by the rank**: with the marks' distances right, base = x - rank(Q) (mod 0x400) for an x in
+    the window, a multiple of 32: one residue of blocks mod 32 (OpenForm: 25 or 57 blocks; the live text alone has
+    28, so 57: a disabled sum of 81 to 83 terms, about one block per two terms). A block count below the live
+    text's is not reachable; count this before choosing which distance to move (each entry added in front of Q
+    shifts the needed base by one id, 32 of them by a block).
+  - Not levers (measured): statement-level `if (cond) v = v;` conditions, dead expressions, empty ifs, unreachable
+    statements behind `continue`, a second variable for a value used once (forwarded before the walk), the
+    table form beside the pointer form (`d2_WinsTbl[pw].x` for `pww->x`: entries only in front, but other code).
+  c1ids.Walk.sig read an operand id from 0xa00 up as a name (`ka5c` -> `a`, id 0x5c); fixed, so expression texts
+  hold at any base.
 - **Field stores whose order "no statement order changes"** (d2_OpenForm's version-2 margins): with the ids out of
   the window all 24 orders of the four statements compiled alike; once the dead sum moved the ids, the statement
   order decided again (the exe's ml, mr, mt, mb gives the image's left, top, right, bottom). Rerun an order round
@@ -9625,6 +9662,11 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   operand (a temp's defining tuple, a load's base), `--vn` the expression table in creation order (the optimizer
   temporaries' ids: where a field address is first met), `--acct` the id blocks. `idmeter.py` runs `--line` over
   a variants file. Rules: "The hash in a commutative operand's sort key".
+- **`python tools/c1ids/walk.py marks|segments|diff|selfscan NAME --target T --mark 'N=REGEX' ..`** (round 89): the
+  optimizer's walk as distances between marked entries (marks by expression text, so they hold across variants and
+  bases): `marks` the tree and each `--variants` text with its vector, `segments` the passes of the walk with their
+  row counts, `diff` the rows only one of two texts has, `selfscan` the self-assignments that reach the walk.
+  Rules: "Id windows as walk distances".
 - **`uv run --with capstone python tools/c2dag/vdiff.py SRC FUNC [VARIANTS LABEL]`**: one dcp try variant's
   instruction diff against the original, tree untouched.
 - **flip.py** names each hit by FILE:LINE and the changed source line.

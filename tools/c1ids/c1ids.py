@@ -236,7 +236,9 @@ class Walk:
             if o.startswith("#"):
                 parts.append(o)
                 continue
-            m = re.match(r"k(\w+):([A-Za-z_]\w*?)?([0-9a-f]+)$", o)
+            # the proxy prints `kK:HEXID` (c2ids.c hVn); an id from 0xa00 up starts with a letter, so the id is
+            # matched whole first (round 89: `ka5c` was read as the name `a` and id 0x5c)
+            m = re.match(r"k(\w+):()([0-9a-f]+)$", o) or re.match(r"k(\w+):([A-Za-z_]\w*?)?([0-9a-f]+)$", o)
             if not m:
                 parts.append(o)
                 continue

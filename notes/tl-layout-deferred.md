@@ -2848,3 +2848,39 @@ sect.py: the per-section byte count).
   step)`, `g->height[g->size * zi + i]`), as the sibling d3s_MeshFromMap does: i is then first mentioned in the
   vertex loop, before row. Byte at once in `dcp try`, with or without xi declared (xi dropped). A plausible
   reconstruction (the author's own style in the same unit), not a fit.
+
+## Round 89 (2026-12-15): d2_OpenForm byte (dcp 4 -> 0); d3fl_BuildLayers
+
+### d2_OpenForm (tl:0x463d60, unit d2, src/tl/d2.c, room 2320)
+
+dcp 4 -> 0, masked 7 -> 3 (the three left are the mask artifacts at +0x9e / +0x1ea, dcp-equal), size 2307 = image.
+Exe and server image=equal; no listed item fell. Scratch r89 (lib.py: variants with the five ids, the distances and
+the feasible shifts; selfscan.py; wdiff.py; v1..v12.py the variant files; applyof.py).
+
+- **The bounds as distances** (round 86's five ids; x = Qp & 0x3ff): Qt = Qp + 16 gives 8 <= x <= 23; B below A2
+  needs A2 - Qp <= 1023 - x; B below A1 needs A1 - B >= 1025. The tree had A2 - Qp = 1104, A1 - B = 1109, rank(Qp)
+  = 222 (& 31 = 30). So: at least 81 + x entries fewer between Qp and A2, at most 84 of them net between B and A1,
+  and the base at x - rank(Qp) (mod 0x400).
+- **What was wrong in round 86's search**: it looked for an edit that brings A2 nearer to A1 (the family order of
+  the merges). That order is fixed (the Forms2 leader is the loop's first statement, so its family merges first
+  whatever else is written; c2base lists it), and it was not needed: the bounds ask for fewer entries anywhere
+  behind Qp.
+- **The 105 entries**: the two block locals `D2FORM2 *r2 = (D2FORM2 *)r;` / `D2FORM0 *r0 = (D2FORM0 *)r;` (ours,
+  from the exe's copy, which is a fit itself). Copy propagation re-expresses every expression through them on r:
+  55 + 50 walk entries, all between the first walk and the loop's strength reduction, i.e. between Qp and A1. With
+  the casts written at the uses (as the slider's `((D2FORM2 *)r)->slen[k]` already was) the code is the same and
+  A2 - Qp = 999, A1 - B = 1004.
+- **The 21 entries in front**: A1 - B is then 21 short, and rank(Qp) & 31 = 30 needs 10..25 more entries in front of
+  Qp anyway. The only lever found that adds entries in front of Qp and none behind is a self-assignment of memory
+  (vc6-matching.md, "Id windows as walk distances"): five of them in front of the parent object's store (four
+  fields of d2_Objs_ptr[ww->parent], one of ww): Qp - B 182 -> 202, A1 - B 1027, A2 - Qp 1002, x = 18.
+- **The base**: 0x720 (57 blocks; the live text has 28 and 25 is below it): the disabled sum at the function's end
+  with 82 terms (81..83 do; it had 10).
+- All three are OURS-FIT and marked so in the source: the image proves the three operand orders, not the text that
+  gave them. Tried and not it (all measured with the distances): the family order of the merges (fixed, above); a
+  named index for the parent object's store (forwarded, no entry); `v = v;` of every local in front of every
+  statement (1840 variants: only i / view / ww reach the walk, and each adds more behind Qp than in front); zero
+  tests; the table form beside the pointer form (pure entries, other code); d2_Objs_ptr's id past 0x3c (which
+  would allow x = 30 without entries in front: needs 14 more globals mentioned before it, the function has 21 in
+  all).
+
