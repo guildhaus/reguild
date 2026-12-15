@@ -6,6 +6,42 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 76 (2026-12-15): d3_CornerCB byte (dcp 56 -> 0)
+
+Exe and server image=equal; TL byte 8479 -> 8480, drafts 14 -> 13; no listed item fell. d3_CornerCB (tl:0x43cd80,
+unit d3_interface, room 1392): dcp 56 -> 0, masked 17 -> 0, size 1379 = the image's (room 1392). Raw image: .text
+3888 -> 3832, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r76 (lste.py: differing stretches with an
+env; var.py: the body with replacements; rk.py: the watched temporaries' residues; orc.py: c1ids with 3 jobs;
+ed1.txt: the hand edits for `c1ids solve --edits`; fin.c the result).
+
+0. **Measuring**: c1ids.Func / dcp try take the FIRST definition, the exe's (under `#ifndef DCP_TARGET_tl`). The
+   exe's copy was renamed in the working tree for the whole round (`Func(.., nth=2)` would do too) and put back
+   before the build. Pitfall of our own: a harness that chdirs to the root before opening its file arguments
+   writes / reads them there; resolve the paths first.
+1. **Old fits re-measured**: `x = y = 0` (round 9, frame) and the stock copy's `p` / indexed x (round 9) are still
+   needed on the new text (91 / 83 without). Round 41's sweep fits were never applied.
+2. **The anim loop's load order** (tl:0x43cf4d, 4 of the 17 masked; no id moves it: the c1ids greedy map left
+   exactly these): the image loads verts[i].x / y / z before v's three stores. Notes rule "Which pointers alias a
+   block local: those produced inside its scope": v declared in the loop body (verts fetched before) frees the
+   loads. With v in the anim loop only the frame grew by 12 (two v slots); v declared in BOTH loop bodies (no v
+   at function scope) shares the slot 0x3c: masked 17 -> 10, size right. The stock loop keeps its interleaved
+   order (m->points is read inside v's scope).
+3. **Compare with the exe's copy**: the exe's (byte) first test reads `p = &c->pt[0]; if (y + x < p->y + p->x)
+   { p->x = x; p->y = y; ..`; the TL text had `c->pt[0]` written out. The exe's form takes the first test's loads
+   (tl:0x43d0df) and the fourth test's x / y order (tl:0x43d1fe), i.e. the ids 302 / 303 / 359 of rounds 45 / 46
+   and 70, which were residues of the written-out text: 10 -> 6. (The exe's y-first store order in the second
+   test: 8, worse; the TL stores x first.)
+4. **The two residues left** (`c1ids oracle --greedy`: 2b4 add(m, #27c) and 2ec add(m, #28c), both r0, any other
+   residue fits; `need`: every constraint is met by a total shift of 3 (or -1) before rank 84, the stock loop's
+   first entry). The generated mutants (344) have no fit; 32 hand edits of the anim arm (ed1.txt) give four
+   neutral +1 edits, all parentheses: `w = (1.0f / ..)`, `((ScaleXVal * w) * x) + XCenter`, `(..x)`, `((ScaleY *
+   y) * w) + CentreY`. Three of them (w, the x sum, the y sum): byte. A uniform id shift could not do it (scan of
+   C2IDS_IDSHIFT from 0x265, step 1: best 10, at K = 1 mod 4 only; dead text moves by 32).
+
+Fits (marked OURS-FIT in the source): the three outer parentheses (the image proves three more value-number entries
+in front of the stock loop, not their spelling); round 9's two stay. v per loop body and the exe's `p = &c->pt[0]`
+are plain source forms the image proves (the addresses in the source comment). Rules added to vc6-matching.md.
+
 ## Round 75 (2026-12-15): d3anim_GetMesh byte (dcp 70 -> 0); the c2ids proxy takes `0x`
 
 Exe and server image=equal; TL byte 8478 -> 8479, drafts 15 -> 14; no listed item fell. d3anim_GetMesh

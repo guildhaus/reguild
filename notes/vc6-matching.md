@@ -4851,6 +4851,22 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   round 75 the proxy takes `0x` (`C2IDS_IDSHIFT=0x300:0x100000:-0x20`; IDMAP too), warns on a bare number of two
   or more decimal digits (stderr, a WARNING line in the .ids output, echoed by c2ids.py) and rejects it with
   C2IDS_STRICTHEX=1. Write `0x` always.
+- **A TL copy of an exe function: port the exe's (byte) statement forms before any id work** (round 76, TL
+  d3_CornerCB byte, 56 -> 0). The TL text had `c->pt[0].y + c->pt[0].x` where the exe's copy reads
+  `p = &c->pt[0]; .. p->y + p->x`. The pointer form changes the value-number walk (p + 4 instead of c + 0x68) and
+  settled three of the five residues that rounds 45 / 46 / 70 had mapped as "ids" (302 / 303 / 359). A residue
+  the id oracle names in a statement whose exe twin is spelled otherwise is a spelling question first.
+- **A copy into a local whose loads must stand in front of its stores: declare the local in the loop body**
+  (d3_CornerCB's anim loop, tl:0x43cf4d). The aliasing rule ("Which pointers alias a block local") holds per loop:
+  verts, fetched before the body's scope opens, no longer aliases v, so the three loads are scheduled first. Two
+  loops that each declare their own v share one frame slot (a function-scope v in the other loop costs a second
+  slot). The id oracle's greedy map left exactly these instructions: a scheduling difference the oracle cannot
+  touch.
+- **Outer parentheses around a float product or quotient add ONE value-number entry each, no code** (the 263
+  rounding node): `w = (1.0f / z);`, `x = ((a * w) * b) + c;`. Where `c1ids need` asks for a uniform shift of k
+  (mod 4) before a rank and the generated mutants have none, k such parentheses in front of that rank do it (d3_CornerCB:
+  3 in the anim loop, in front of the stock loop's first entry). `(b)` around a multiplied load is +1 too; the same
+  around the divisor (`1.0f / (z)`) changed the code.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,

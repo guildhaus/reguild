@@ -1289,21 +1289,24 @@ char d3_ScreenToUV(float sx, float sy, D3OBJECT *obj, void *tex, float *outu,
    material it keeps the points nearest to the screen's corners as the exe's (the display mode's size, compared
    unsigned), their uv from the stock object's uvs and their camera space position. The image indexes the points by
    the poly's index doubled (add edi, edi at tl:0x43d0c3; the camera point at 2k + 1, tl:0x43d119), hence k.
-   Draft (56 bytes, at the image's size 1379 and relocation set; round 9 from 1356 / +32): the image's frame 0x78
-   holds x and y in slots of their own (tl:0x43d0d6 / 0x43d0eb); with `x = y = 0` at the top (dead, no code) they
-   no longer share the dead parameter slots of obj and c. The projection's parentheses give the image's products
-   (ScaleXVal * w first, w popped last, tl:0x43cfbd); the stock points' copy reads x through the indexed
-   point and y, z through its address (tl:0x43cfec mov ecx, [edx + ebx]; lea eax, [edx + ebx]): a matching
-   trick, the plain struct copy and the three indexed fields give other code. The fourth corner's test goes
-   through p = &c->pt[3] as in the exe's d3_CornerCB (round 29): the image reads the display width twice there
-   (tl:0x43d20d / 0x43d223, one relocation more than c->pt[3] written out gives) and loads each operand before
-   the sub, as the exe's at 0x448dbb; that also gives the slots of t, x, y (0x24 / 0x1c / 0x20) and the image's
-   size. Open: the anim loop's load order (tl:0x43cf4d), the first test's loads, the base / index order of the
-   uv reads (ids). */
+   Byte (TL round 76; size 1379, the image's). The image's frame 0x78 holds x and y in slots of their own
+   (tl:0x43d0d6 / 0x43d0eb); with `x = y = 0` at the top (OURS-FIT, round 9: dead, no code) they no longer share
+   the dead parameter slots of obj and c. The projection's parentheses give the image's products (ScaleXVal * w
+   first, w popped last, tl:0x43cfbd); the stock points' copy reads x through the indexed point and y, z through
+   its address (tl:0x43cfec mov ecx, [edx + ebx]; lea eax, [edx + ebx]): OURS-FIT, the plain struct copy and the
+   three indexed fields give other code. v is declared in each loop's body: the anim loop's three loads of verts[i]
+   stand in front of v's stores (tl:0x43cf4a..0x43cf52; verts was fetched before v's scope opened, so the stores
+   do not alias it), and both loops' v share the slot 0x3c (one v at function scope: the loads behind the stores,
+   tl:0x43cf4d). The corner tests as the exe's d3_CornerCB (0x448c20): p = &c->pt[0] for the first (the image
+   loads p->y before p->x, tl:0x43d0df) and p = &c->pt[3] for the fourth (round 29: the display width read twice,
+   tl:0x43d20d / 0x43d223, each operand loaded before the sub, x before y, tl:0x43d1fe; the slots of t, x, y 0x24 /
+   0x1c / 0x20). The outer parentheses of w and of the two projected sums are OURS-FIT: the image proves three
+   more value-number entries in front of the stock loop (the address temporaries of m->points and m->uvs need
+   another residue: tl:0x43cfec [edx + ebx], the uv[..][1] reads [edx + eax + 4] at tl:0x43d115 / 0x43d177 /
+   0x43d1d8 / 0x43d258), not that they were parentheses. */
 char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
   D3BGF *m;
   D3MATRIX ident;
-  D3VECTOR v;
   D3VECTOR *pts; /* two per point ("!d3:TransformedPoints"): on the screen (z unused) and in camera space */
   D3ANIMVERT *verts;
   int *repeat;
@@ -1330,18 +1333,21 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
         d3anim_WriteVerts(obj->info, repeat, verts, 0);
         mem_Free(repeat);
         for (i = 0; i < m->nverts; i++) {
+          D3VECTOR v;
+
           v.x = verts[i].x;
           v.y = verts[i].y;
           v.z = verts[i].z;
           D3DXVec3TransformCoord(&pts[i * 2 + 1], &v, &obj->material->cameraMatrix);
-          w = 1.0f / pts[i * 2 + 1].z;
-          pts[i * 2].x = (d3_ScaleXVal * w) * pts[i * 2 + 1].x + d3_XCenter;
-          pts[i * 2].y = (d3e_ScaleY * pts[i * 2 + 1].y) * w + d3_flCentreY;
+          w = (1.0f / pts[i * 2 + 1].z);
+          pts[i * 2].x = ((d3_ScaleXVal * w) * pts[i * 2 + 1].x) + d3_XCenter;
+          pts[i * 2].y = ((d3e_ScaleY * pts[i * 2 + 1].y) * w) + d3_flCentreY;
         }
         mem_Free(verts);
       } else {
         for (i = 0; i < m->nverts; i++) {
           D3VECTOR *p = &m->points[i];
+          D3VECTOR v;
 
           v.x = m->points[i].x;
           v.y = p->y;
@@ -1358,9 +1364,10 @@ char d3_CornerCB(D3OBJECT *obj, D3CORNERCTX *c) {
             k = m->indices[i * 3 + j] * 2;
             x = (int)pts[k].x;
             y = (int)pts[k].y;
-            if (y + x < c->pt[0].y + c->pt[0].x) {
-              c->pt[0].x = x;
-              c->pt[0].y = y;
+            p = &c->pt[0];
+            if (y + x < p->y + p->x) {
+              p->x = x;
+              p->y = y;
               c->uv[0][0] = m->uvs[i * 6 + j * 2];
               c->uv[0][1] = m->uvs[i * 6 + j * 2 + 1];
               c->v[0].x = pts[k + 1].x;
