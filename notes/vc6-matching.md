@@ -4786,6 +4786,32 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   uses, in the others AFTER them (the copies of the CSE temp coalesce, no instruction). Compare with the target
   whose copy is byte (the exe's t piece was cut by b's ebx in arm 3; the TL's e took ebx and was defined in the
   test block). Moving statements changes the arm blocks' P: re-run `scan` for the races afterwards.
+- **A register race is also turned from the rival's side: the rival loses the register where the image's holder of
+  it is defined** (round 73, TL d3sm_ShadowCB byte, 99 -> 0). solid (prio 0) waited while h->size's CSE piece
+  k#4a9#2 (prio 2) took ecx by the tie order; rounds 42-47 tried ~1600 priority forms of solid and `why` listed
+  edx holders near solid. The image's else arm clears ecx (k = 0) BEFORE h->size - 1 (`xor ecx, ecx; dec edx`):
+  k's ecx is defined while the CSE piece is live, so the piece has only edx and solid keeps ecx. Read the
+  image's instruction order at the rival's LAST use as well as the waiting value's range: a definition the
+  scheduler left in front of that use is often the IL order.
+- **A for loop's `k = 0` comes before its preheader; a setup statement written in front of the for comes before
+  k = 0.** Where the image clears the counter in front of the loop's setup (a conversion, a reload of a spilled
+  pointer), the setup was either hoisted out of the loop body (a conversion of a field: `min((float)(h->size -
+  1), x)` inside the loop is hoisted, fild in front of the loop label) or stands after an explicit `k = 0;`
+  (`s->mesh` is not hoisted: it is reloaded per use when written in the loop). The order decides who is live
+  where: the scratch register of a spilled variable's reload (`mov edx, [s]`) skips a register an allocated value
+  holds from its definition on, so `k = 0; m = s->mesh;` gives the reload edx where `m = s->mesh; .. for (k = 0`
+  gives ecx, and an arm whose head then equals the other arm's is head-merged above the jcc.
+- **`2 * x` against `(x + x)`: the same `fadd st, st`, another scheduling priority.** The multiply's node gives the
+  subtraction behind it a larger height than the paren's rounding node does: in `fabs(a + b - 2 * lo) <
+  fabs(c + d - 2 * hi)` the first fsubp is picked in front of the second operand's index chain (c2sched hack:
+  node priority +80000..90000, i.e. 11 heights, was the image; the spelling gave it exactly).
+- **An index load's SIB order between an induction temporary and a load is a window of the IV's id & 0x3ff; when
+  the IVs of several loops need it moved together, the optimizer's id base is the lever** (d3sm_ShadowCB). The IV
+  hashes as (id << 6) & 0xffff, the indices load as 7 + ((id & 3) << 14): with r = 3 the IV goes first exactly when
+  id & 0x3ff >= 0x301. Three loops needing first / second / second at ids 0x701 / 0x756 / 0x7d5 have one common
+  solution, base + 170 .. 254 (scan `C2IDS_IDSHIFT=<base>:100000:K` in steps of 32: K = 192 / 224 byte). The base
+  counts C1 tuples (unused locals and block-scope externs count 0; dead `if (0)` text about 1 per operator, rounded
+  to 32: a 230-term sum gave +192). No value-number entry moves, so nothing else in the function changes.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,

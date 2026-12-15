@@ -174,24 +174,35 @@ char d3sm_BoundsCB(D3OBJECT *obj, D3VECTOR4 *box) {
    before a in all six products; VC6 ranks a parenthesized member read on its own, and only this one gives
    that operand order (the bare form loads gz first in three products). */
 
-/* tl:0x44fa90. Draft (at its room since round 32): the logic is the image's. The image materializes the winding test
-   into a byte (tl:0x44fda8 mov al, 1 / xor al, al) before it clears solid (tl:0x44fdb0): ccw; the radius clamp
-   keeps 4 out of line (tl:0x44fb4d jg). nrm is the triangle loop's block local (as the exe's): it shares inv's
-   slot (both at [esp+0x40], tl:0x44fd2c), the frame is the image's 0x58. The triangle walk indexes
-   s->mesh->indices[i * 3 + ..] (no index pointer): i * 3 stepped by 3 for the edge lookups (tl:0x44ff4d) beside
-   i * 6 for the k loops. lim is set before each k loop (its fild in front of the loop label, tl:0x450059 /
-   tl:0x45012a); the plain arm reads pts[..] per field (the index loaded three times per k, tl:0x450138..).
-   The k loops read the mesh through a block local m = s->mesh of each arm (the image loads s->mesh once in front
-   of each k loop, tl:0x44fed3 / tl:0x45012e mov esi, [edx + 0x318], and indexes [esi + 0x280] behind it): with
-   s->mesh written out in the loops s keeps a register through the triangle loop (its references at loop depth 2
-   rank it above c); with m, s lives in ebx and its slot as in the image, a / b / c take esi / ebp / ebx, frame
-   0x58 (round 32: 2064 -> 2048). Round 42 (1704 -> 99): the transform loop's point components are the
-   parenthesized first operands of their products, `(s->mesh->points[i].z) * ..._31` (the image loads the point
-   first, tl:0x44fbac `fld [eax + edx + 8]` before `fmul [eax + 0x28]`; a plain product or the matrix element first
-   loads the matrix element), and the ccw cross terms likewise read (c->gx) and (a->gx) first (tl:0x44fd6f /
-   tl:0x44fd85 `fld [ebx + 0x10]`, `fld [esi + 0x10]`). Open: solid in cl in the image (ours dl: solid's priority 0
-   against h->size's CSE piece at 2, c2trace; C2HACK _solid:+5 gives it), the operand order of the index loads
-   ([ebx + edx]), two scheduling spots (an fsubp, an xor ecx). */
+/* tl:0x44fa90 (byte since round 73). The image materializes the winding test into a byte (tl:0x44fda8 mov al, 1 /
+   xor al, al) before it clears solid (tl:0x44fdb0): ccw; the radius clamp keeps 4 out of line (tl:0x44fb4d jg). nrm
+   is the triangle loop's block local (as the exe's): it shares inv's slot (both at [esp+0x40], tl:0x44fd2c), the
+   frame is the image's 0x58. The triangle walk indexes s->mesh->indices[i * 3 + ..] (no index pointer): i * 3
+   stepped by 3 for the edge lookups (tl:0x44ff4d) beside i * 6 for the k loops. The plain arm reads pts[..] per
+   field (the index loaded three times per k, tl:0x450138..). The k loops read the mesh through a block local m of
+   each arm (the image loads s->mesh once in front of each k loop, tl:0x44fed3 / tl:0x45012e mov esi, [edx +
+   0x318], and indexes [esi + 0x280] behind it; written out in the loops it is reloaded per use: s->mesh is not
+   hoisted). Round 42: the transform loop's point components are the parenthesized first operands of their
+   products, `(s->mesh->points[i].z) * ..._31` (the image loads the point first, tl:0x44fbac `fld [eax + edx + 8]`
+   before `fmul [eax + 0x28]`), and the ccw cross terms likewise read (c->gx) and (a->gx) first (tl:0x44fd6f /
+   tl:0x44fd85 `fld [ebx + 0x10]`, `fld [esi + 0x10]`).
+   Round 73 (99 -> byte):
+   - The solid arm's second clamp loop reads (float)(h->size - 1) inline: VC6 hoists the conversion into the loop's
+     preheader, behind the loop's k = 0 (the image clears ecx in front of h->size - 1, tl:0x450037).
+   - OURS-FIT, the order k = 0, then the else arm's lim, then m = s->mesh (an explicit `k = 0;` in front of the
+     arm's setup, `for (; k < 3; k++)`): the image proves the order of the definitions, not the spelling. In the
+     else arm k (ecx) is defined while h->size's CSE piece is live, so that piece takes edx (tl:0x45011f xor ecx
+     before dec edx) and solid gets ecx (tl:0x44fd6b mov cl, 1 / tl:0x44fdd4 mov edx, [eax + 0x20]); m is defined
+     after h->size - 1 dies, so the scratch register of s's reload is edx in both arms (tl:0x44fec5 /
+     tl:0x450126), and in the solid arm k is defined before m (ecx busy at the reload, tl:0x44fec5 edx).
+   - `2 * lo` / `2 * hi` (compiled to fadd st, st as (lo + lo) is): the multiply's node raises the first fsubp's
+     scheduling priority above the second operand's index chain (tl:0x44ff9d fsubp right behind mov cx).
+   - OURS-FIT, the dead `if (0)` sum at the end: the five index loads' SIB orders (tl:0x44feef [edx + ebx] in the
+     first k loop, tl:0x4500fb / tl:0x450140 / tl:0x45019b / tl:0x4501f6 [ebx + edx] in the others) are the
+     sort keys of the three induction temporaries (ids 0x701 / 0x756 / 0x7d5 on a base of 0x3e0) against the
+     index loads' key: they need the optimizer's id base raised by 170 .. 254 (+192 here: 0x3e0 -> 0x4a0), i.e.
+     about 200 more C1 tuples in the function that leave no value-number entry. The image proves the orders, not
+     what the original's extra tuples were; any dead text of that size gives them. */
 char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
   D3SURF *s;
   D3VERTEX *pts, *v, *a, *b, *c;
@@ -250,11 +261,13 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
           b->gx < h->size && b->gz >= 0.0f && b->gz < h->size && c->gx >= 0.0f && c->gx < h->size &&
           c->gz >= 0.0f && c->gz < h->size) {
         if (solid) {
-          struct D3BGF *m = s->mesh;
+          struct D3BGF *m;
 
           lo = 1e10f;
           hi = -1e10f;
-          for (k = 0; k < 3; k++) {
+          k = 0; /* OURS-FIT (round 73): k before m, see above */
+          m = s->mesh;
+          for (; k < 3; k++) {
             v = &pts[m->indices[i * 3 + k]];
             f = v->y;
             uv[k][0] = v->gx;
@@ -270,9 +283,9 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
             }
           }
           if (fabs(pts[m->indices[i * 3 + d3_TriEdge[j][1]]].y +
-                   pts[m->indices[i * 3 + d3_TriEdge[j][0]]].y - (lo + lo)) <
+                   pts[m->indices[i * 3 + d3_TriEdge[j][0]]].y - 2 * lo) <
               fabs(pts[m->indices[i * 3 + d3_TriEdge[last][1]]].y +
-                   pts[m->indices[i * 3 + d3_TriEdge[last][0]]].y - (hi + hi)))
+                   pts[m->indices[i * 3 + d3_TriEdge[last][0]]].y - 2 * hi))
             j = last;
           dx = nrm.x * 0.875f;
           uv[j][0] -= dx;
@@ -282,17 +295,18 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
           uv[(j + 1) % 3][1] += dz;
           uv[(j + 2) % 3][0] += dx;
           uv[(j + 2) % 3][1] += dz;
-          lim = (float)(h->size - 1);
           for (k = 0; k < 3; k++) {
-            uv[k][0] = max(0.0f, min(lim, uv[k][0]));
-            uv[k][1] = max(0.0f, min(lim, uv[k][1]));
+            uv[k][0] = max(0.0f, min((float)(h->size - 1), uv[k][0]));
+            uv[k][1] = max(0.0f, min((float)(h->size - 1), uv[k][1]));
             hs[k] = pts[m->indices[i * 3 + k]].hmHeight;
           }
         } else {
-          struct D3BGF *m = s->mesh;
+          struct D3BGF *m;
 
+          k = 0; /* OURS-FIT (round 73): k, lim, then m, see above */
           lim = (float)(h->size - 1);
-          for (k = 0; k < 3; k++) {
+          m = s->mesh;
+          for (; k < 3; k++) {
             uv[k][0] = max(0.0f, min(lim, pts[m->indices[i * 3 + k]].gx));
             uv[k][1] = max(0.0f, min(lim, pts[m->indices[i * 3 + k]].gz));
             hs[k] = pts[m->indices[i * 3 + k]].hmHeight;
@@ -301,6 +315,18 @@ char d3sm_ShadowCB(D3OBJECT *obj, D3SM *h) {
         d3s_ShadowTriangle(&uv[0][0], hs, h->data, h->size, fl, h->entries, radius);
       }
     }
+    /* OURS-FIT (round 73): dead text for the optimizer's id base, see above */
+    if (0)
+      lo = f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f +
+           f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f + f;
     mem_Free(pts);
   }
   return 1;

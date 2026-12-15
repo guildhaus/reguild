@@ -1023,6 +1023,7 @@
 0x0044f3a0 d3sm_GetGround
 0x0044f460 d3sm_Sample
 0x0044f9d0 d3sm_BoundsCB
+0x0044fa90 d3sm_ShadowCB
 0x00450290 d3sm_Replace
 0x004507c0 d3sm_Create
 0x00450850 d3sm_Destroy

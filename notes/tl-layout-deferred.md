@@ -6,6 +6,41 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 73 (2026-12-15): d3sm_ShadowCB byte (dcp 99 -> 0)
+
+Exe and server image=equal; TL byte 8476 -> 8477, drafts 17 -> 16; no listed item fell. d3sm_ShadowCB
+(tl:0x44fa90, unit d3_sm, room 2048): dcp 99 -> 0, masked 31 -> 0 (c2prio's count 3 at the end: the three
+`d3_TriEdge` displacements, a relocation artifact of the tool, equal in dcp), size 2040 = the image's (room 2048).
+Raw image: .text 4135 -> 4036, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r73 (lst.py / lsti.py:
+aligned listings with a probe or an id shift; shift.py: C2IDS_IDSHIFT base scans; gen1..gen6.py the variant
+families; fin.c the result).
+
+1. **Old fits**: none in the function (round 32's block local m and round 42's parenthesized operands are the
+   image's code); round 32's "s->mesh written out in the loops" re-measured on today's base: still worse (64 /
+   322: the load is not hoisted, it is reloaded per use).
+2. **The arm heads** (the probe `C2HACK=_solid:20` left 27): ours reloaded s into ecx at the solid arm's head, the
+   image into edx (tl:0x44fec5), and the probe compile even head-merged both arms' `mov ecx, [s]; mov esi,
+   [ecx + 0x318]` above the je. The reload is a scratch pick: ecx is busy in the image because k = 0 is defined
+   before m = s->mesh. `k = 0; m = s->mesh; for (; k < 3; k++)` in the solid arm: edx.
+3. **solid's register (rounds 42-47, 70)**: in the else arm the image clears ecx before h->size - 1 (tl:0x45011f).
+   `k = 0; lim = (float)(h->size - 1); m = s->mesh; for (; ..)`: k's ecx is defined while h->size's CSE piece
+   (k#4a9#2) is live, the piece takes edx and solid cl, without any probe (31 -> 15). The ~1600 priority forms of
+   rounds 42-47 could not reach it: the lever is the rival's interference, not solid's priority.
+4. **The second clamp loop's xor ecx** (tl:0x450037): `min((float)(h->size - 1), uv[k][..])` inline (the conversion
+   hoisted behind k = 0; no lim there; natural, no fit) 15 -> 12.
+5. **The fsubp** (tl:0x44ff9d): c2sched hack h38:21 (+80000..90000 on the first fsub's node) is the image; the
+   spelling `- 2 * lo` / `- 2 * hi` (same fadd st, st) gives it: 12 -> 7.
+6. **The five SIB orders** (tl:0x44feef [edx + ebx]; tl:0x4500fb, 0x450140, 0x45019b, 0x4501f6 [ebx + edx]): the
+   three k loops' IVs (ids 0x701 / 0x756 / 0x7d5, base 0x3e0) against the indices loads' key. The id oracle on the
+   step-3 base (killed by the session's memory reaper after 3 candidates, not re-run) and a base scan agree: only
+   a base shift of 170 .. 254 gives all three (K = 192 / 224: 7 -> 3, the artifact). A dead `if (0)` sum of 230
+   terms at the function's end raises the base 0x3e0 -> 0x4a0: byte.
+
+Fits (OURS-FIT, marked in the source with the image's addresses): the explicit `k = 0;` in front of the solid
+arm's m and the else arm's lim / m (the image proves the definition order, not the spelling; `for (k = 0, m =
+s->mesh; ..)` compiles the same); the dead `if (0)` sum (the image proves the SIB orders, i.e. ~200 more C1 tuples
+without value-number entries, not what they were). Rules added to vc6-matching.md (after round 72's).
+
 ## Round 72 (2026-12-15): d3s_ShadowTriangle byte (dcp 126 -> 0)
 
 Exe and server image=equal; TL byte 8475 -> 8476, drafts 18 -> 17; no listed item fell. d3s_ShadowTriangle
