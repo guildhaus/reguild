@@ -7129,6 +7129,15 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   node (C1 drops the paren around a leaf and the no-op cast); `(double)wx` without the paren changes the x87
   code. Only the first use carries it there (all three rows: other code). When c2sched's hack names `-1` on a
   latency of an x87 chain, put a paren + widening cast on the operand that edge loads.
+- **`((float)(a - b)) * k`: a parenthesised int-to-float cast leaves a live 263 behind the fild, one cycle more
+  on that chain** (TL round 83, d3sky_DrawLayer byte, 10 -> 0). `dx = (right - left) * k1; dy = (bottom - top) *
+  k2;`: the image stores right - left for its fild before it loads top (both ready in one cycle). c2sched: the
+  store at h 27 (prio 27 * 8192) against the top load at h 20 + the load bonus (28 * 8192); `h9:6:8192`,
+  `l9:11:12:-1` and `l9:13:14:-1` each MATCH (the hack's +1 on the dx chain does not: it moves other nodes). With
+  `((float)(right - left))` the fild's result goes through a 263 that the fmul reads (live), the dx chain's heights
+  rise by one, the store ties with the load at 28 * 8192 and wins as the earlier node; the code is unchanged.
+  `(float)(..)` without the paren, `((double)(..))` (other code: 15) and every dy spelling (15 variants) did not.
+  When a hack wants +1 on an int-to-float chain, try the paren around the cast on the chain that must rise.
 - **Floats that are members of one local wait for that local's last store; scalars only for the stack order**
   (TL round 78, d3fl_Prepare byte, 21 -> 0). Three float locals `dx0 = a - b; dy0 = ..; dz0 = ..;` read by
   `fld st(2)` in the next product: the edge from the last fsub to that fld is the x87 stack order's (latency 1),

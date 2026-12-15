@@ -36,9 +36,10 @@ D3COLORU d3sky_Colors
    i = y * D3SKY_COLS + x in the column loop (round 21): the vertex offset and the direction pointer are then
    strength-reduced over both loops (set once at tl:0x44e700, s in edi); with i counted along (x++, i++) they
    restart from i at each row. The vertex fields are stored in their order, sx first (tl:0x44e729; round 18's sx
-   last was a local optimum of the other loop form). Draft (10 bytes): the image stores (right - left) for its fild
-   before loading top for dy (tl:0x44e6b3), ours loads top first (dx / dy spellings, casts and the order of the
-   statements in front of the loop tried). */
+   last was a local optimum of the other loop form). The image stores (right - left) for dx's fild before it loads
+   top for dy (tl:0x44e6b3). dx's parenthesised cast is the source of that order (round 83, ours): it leaves a live
+   rounding node behind the fild, which makes the dx chain one cycle longer, so the store's scheduler priority ties
+   with the top load and wins as the earlier node. Without it the load came first (10 bytes). */
 char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
   union {
     unsigned long d;
@@ -61,7 +62,7 @@ char d3sky_DrawLayer(D3SKY *s, D3SKYLAYER *l) {
     col.c.b = s->color.c.b * s->color.c.a >> 8;
   } else
     col.d = D3DCOLOR_ARGB(l->alpha, s->color.c.r, s->color.c.g, s->color.c.b);
-  dx = (d3engine_ViewportInfo.right - d3engine_ViewportInfo.left) * 0.14285715f;
+  dx = ((float)(d3engine_ViewportInfo.right - d3engine_ViewportInfo.left)) * 0.14285715f;
   dy = (d3engine_ViewportInfo.bottom - d3engine_ViewportInfo.top) * 0.2f;
   s->vb->lpVtbl->Lock(s->vb, 0, s->num_buffer * sizeof(D3SKYVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
   sy = (float)d3engine_ViewportInfo.top;

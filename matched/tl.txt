@@ -1011,6 +1011,7 @@
 0x0044da90 d3s_Project
 0x0044e3b0 d3s_DrawShadows
 0x0044e4e0 d3s_DrawObject
+0x0044e5c0 d3sky_DrawLayer
 0x0044e810 d3sky_Build
 0x0044ecf0 d3sky_Draw
 0x0044eed0 d3sky_Init

@@ -2710,3 +2710,21 @@ Exe and server image=equal; TL byte 8485 -> 8486, drafts 8 -> 7; no listed item 
 - **Lever**: one pointer refs for the counts and the rows (`refs = mem_Alloc(..)`, `mem_Free(refs)`, `refs =
   mem_Alloc(..)`) and the second walk counted by j (b only in the first walk's inner loop): byte at the first
   compile (`dcp try`, three variants). Real source (no fit); the round-18 comment "b counts this loop" removed.
+
+## Round 83 (2026-12-15): d3sky_DrawLayer byte (dcp 10 -> 0)
+
+Exe and server image=equal; TL byte 8486 -> 8487, drafts 7 -> 6; no listed item fell. d3sky_DrawLayer (tl:0x44e5c0,
+unit d3_sky, src/tl/d3_sky.c, room 592): dcp 10 -> 0, masked 2 -> 0, size 592 = room. Raw image after: .text 3714,
+.rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3748). Scratch r83 (want.py, gen1.py, v1.txt, trace0/1.txt).
+
+- **Re-measured**: 10 on today's base, one swap at tl:0x44e6b3: the image `mov [esp + 0x10], edx` (right - left for
+  dx's fild) before `mov esi, [ViewportInfo + 4]` (top for dy), ours the other way.
+- **Trace** (`c2sched.py trace`, block 9): the store (node 6) h 27, prio 221184; the top load (node 11) h 20 +
+  65536 = 229376; both ready in cycle 3, the load wins slot 0. Hacks against the wanted listing (want.py: ours
+  with the two lines swapped): `h9:6:8192`, `l9:11:12:-1`, `l9:13:14:-1` MATCH; +1 on dx's fild / fmul / fstp
+  edges moves other code. So: dx's chain one higher, or dy's one lower.
+- **Lever**: `dx = ((float)(right - left)) * 0.14285715f;` byte at the first compile (variant 18 of 18): the
+  paren keeps a live 263 between the fild and the fmul (trace1: node 8, op 263), h(store) 27 -> 28, prio tie
+  229376, the store is the earlier node. 15 dy spellings (paren cast, double casts, operand order, neg, / 5.0f)
+  stay at 10 or 15. Marked ours in the comment (the image proves only the order).
+
