@@ -115,9 +115,22 @@ static long initoff(void *tuple)
 static long forced = -2;
 /* C2BASE_FORCE=OFF (hex): the family member whose init is `x + OFF` wins every compare (a probe: what the code
    would be with that base) */
+static long forcedid = -2;
+/* C2BASE_FORCEID=ID (hex): the same for the family member whose temporary has that id (the t.. of the CAND /
+   LEADER lines; for a member whose init the offset match does not find, e.g. the induction variable itself) */
+static long tempid(void *tuple)
+{
+    void *d = PTR(tuple, 0x20), *sy;
+    if (!d || IsBadReadPtr(d, 0x34)) return -1;
+    sy = PTR(d, 0x14);
+    if (!sy || IsBadReadPtr(sy, 0x54)) return -1;
+    return (long)U32(sy, 0x1c);
+}
 static int forcing(void *tuple)
 {
     if (forced == -2) { const char *f = getenv("C2BASE_FORCE"); forced = f && *f ? strtol(f, 0, 16) : -1; }
+    if (forcedid == -2) { const char *f = getenv("C2BASE_FORCEID"); forcedid = f && *f ? strtol(f, 0, 16) : -1; }
+    if (forcedid >= 0) return tempid(tuple) == forcedid;
     return forced >= 0 && initoff(tuple) == forced;
 }
 /* sp: [0]=arg, [1]=eflags, [2]=edi, [3]=esi, [4]=ebp, [5]=esp, [6]=ebx, [7]=edx, [8]=ecx, [9]=eax */

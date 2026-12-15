@@ -20,6 +20,10 @@ increment-operand flag (the second sticky condition, local_28).
 Probe: env C2BASE_FORCE=OFF (hex) makes the family member whose init is `x + OFF` win every compare inside the
 traced function (the code then shows what that base would give; it is not a source change). The object is the
 traced build's (build/c2dag/base/<tag>NAME.obj), so score it like any variant.
+Probe: env C2BASE_FORCEID=ID (hex, the t.. of a LEADER / CAND line) does the same for the member with that temporary
+id (the induction variable itself, whose init the offset match does not find). Forcing a member that would come last
+(round 60, ai_AlchemistCandidates' y) gave other code than the real win (1622 bytes against 1601): the rewrites
+already done stay; read it as a hint, not as the code of that base.
 The proxy is c2base.c, built on first use into build/c2dag/base.
 """
 import os, re, shutil, subprocess, sys

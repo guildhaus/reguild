@@ -3916,6 +3916,7 @@
 0x00569ed0 ai_TutorialMarkerUpdate
 0x0056a2a0 ai_SetupTutorialPlayer
 0x0056a350 ai_TutorialWindow
+0x0056a570 ai_AlchemistCandidates
 0x0056abc0 ai_AlchemistHire
 0x0056acf0 ai_AlchemistResearchWindow
 0x0056b420 ai_AlchemistSendRecipeResearch

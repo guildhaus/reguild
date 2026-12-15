@@ -143,9 +143,10 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   AHMSTEP *steps[3];
   int values[3];
   /* the window ids as one record (the original's frame has it in one piece, with three words this function
-     never stores to: spare1 .. spare3). @original: valueY, the y of the value text 0x4040, is a field of it too:
-     a field is not copied into its one use, so the original has its own temporary for it, picked before the
-     text buffer's address (lea eax,[esi-0xe] / lea ecx,line; a plain `y - 0xe` swaps the two registers) */
+     never stores to: spare1 .. spare3). @original: valueY, the y of the value text 0x4040, is a field of it too
+     in the exe: a field is not copied into its one use, so the original has its own temporary for it, picked
+     before the text buffer's address (lea eax,[esi-0xe] / lea ecx,line; a plain `y - 0xe` swaps the two
+     registers). The TL never stores to it (its value text's y is plain, below) */
   struct {
     int form;
     int spare1;
@@ -205,17 +206,68 @@ void ai_AlchemistCandidates(AIBLD *obj) {
   io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
   d2_SetForm(w.form, 2);
   w.group = d2_CreateRadioGroup(0);
+#ifdef DCP_TARGET_tl
+  /* The TL's rows: the same positions as the exe's, but every y but the third attribute row's is written from
+     the row index (i * 0x64 + k), not from y; y = i * 0x64 + 0x31 is read only by that row's label and bar.
+     Evidence (tl:0x56a570): the image's strength-reduced base is y itself (esi = 0x31 at tl:0x56a6b8, every
+     coordinate an lea from it). Written from y (the exe's form), each y + c is a member of y's family made AFTER
+     y and compared before it, so their uses outnumber y's and another member becomes the base (c2base: ten
+     members, y last with 3 uses against the leader's 13); written from i, y is compared second (after i * 0x64 +
+     0x30, 2 uses), takes over with its 3 and keeps the lead. The picture ys are not py / py + 2 (the image computes both from esi, lea
+     ecx, [esi - 0x19] / lea edx, [esi - 0x17], tl:0x56a6c8 / 0x56a6f2), and the value text's y is no record
+     field (the image computes it into ecx after the buffer's address, tl:0x56a9f4, the plain form's order). Which
+     of the equivalent spellings the original had is ours: i * 0x64 + k, (i * 0x64 + 0x31) - c and a row-top
+     local top + k compile alike; the name row (i * 0x64 + 1) may also be y - 0x30 */
   for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++) {
     y = i * 0x64 + 0x31;
-#ifdef DCP_TARGET_tl /* the TL computes both picture ys from y (lea ecx, [esi - 0x19] / lea edx, [esi - 0x17],
-                        tl:0x56a6c8 / 0x56a6f2); the exe keeps py in ebx */
-    *pp = d2_WinOpenPic(5, y - 0x19, 0x6c7, w.win2);
-    *pp = d2_WinOpenPic(7, y - 0x17, rec->heads[i % 2] + 0x639, w.win2);
+    *pp = d2_WinOpenPic(5, i * 0x64 + 0x18, 0x6c7, w.win2);
+    *pp = d2_WinOpenPic(7, i * 0x64 + 0x1a, rec->heads[i % 2] + 0x639, w.win2);
+    d2_Objs_ptr[*pp].interactive = 1;
+    d2_RadioAdd(w.group, *pp);
+    step = *sp;
+    txt_Format(line, (intptr_t)"%s %s", txt_Ptrs[TXT_AHM_VN_BEGIN + step->x],
+               txt_Ptrs[TXT_AHM_NN_BEGIN + step->y]);
+    t = d2_CreateWinText(0, i * 0x64 + 1, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w;
+    d2_Objs_ptr[t].centred = 1;
+    d2_SetObjFont(t, 0x54);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME]);
+    t = d2_CreateWinText(0x50, i * 0x64 + 0x17, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
+    d2_SetObjFont(t, 0x54);
+    sv_ValueBar(0x8c, i * 0x64 + 0x17, step->grid.plr.attr[0], 0x4df);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 1]);
+    t = d2_CreateWinText(0x50, i * 0x64 + 0x24, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
+    d2_SetObjFont(t, 0x54);
+    sv_ValueBar(0x8c, i * 0x64 + 0x24, step->grid.plr.attr[1], 0x4df);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 2]);
+    t = d2_CreateWinText(0x50, y, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
+    d2_SetObjFont(t, 0x54);
+    sv_ValueBar(0x8c, y, step->grid.plr.attr[2], 0x4df);
+    txt_Format(line, (intptr_t)"%s", txt_Ptrs[TXT_AHM_ATTRIBNAME + 3]);
+    t = d2_CreateWinText(0x50, i * 0x64 + 0x3e, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0x50;
+    d2_SetObjFont(t, 0x54);
+    sv_ValueBar(0x8c, i * 0x64 + 0x3e, step->grid.plr.attr[3], 0x4df);
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH, step->grid.plr.attr[4]);
+    t = d2_CreateWinText(0xfa, i * 0x64 + 0x16, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 1, ahm_StepValue(step));
+    t = d2_CreateWinText(0xfa, i * 0x64 + 0x23, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
+    txt_Format(line, TXT_MN_ALCHIMISTENVERTRAG_GESUCH + 2,
+               step->grid.plr.id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
+    t = d2_CreateWinText(0xfa, i * 0x64 + 0x30, line, w.win2);
+    d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
+  }
 #else
+  for (i = 0, pp = w.portraits, sp = steps; i < n; i++, pp++, sp++) {
+    y = i * 0x64 + 0x31;
     py = y - 0x19;
     *pp = d2_WinOpenPic(5, py, 0x6c7, w.win2);
     *pp = d2_WinOpenPic(7, py + 2, rec->heads[i % 2] + 0x639, w.win2);
-#endif
     d2_Objs_ptr[*pp].interactive = 1;
     d2_RadioAdd(w.group, *pp);
     step = *sp;
@@ -257,6 +309,7 @@ void ai_AlchemistCandidates(AIBLD *obj) {
     t = d2_CreateWinText(0xfa, y - 1, line, w.win2);
     d2_Objs_ptr[t].w = d2_WinsTbl[w.win2].w - 0xfa;
   }
+#endif
   {
     int buttons[2];
     d2_SetForm(w.form, 3);
