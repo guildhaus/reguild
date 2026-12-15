@@ -551,23 +551,29 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    byte ptr [..], 0; jns` at tl:0x435e2a / 0x43660a, a signed `< 0` gives jge); the texture coordinates are
    stored through map->lightofs read again per store (`mov reg, [esi + 0x20]` at tl:0x435a6f), no local; the
    jitter term is ((float)rand() / RAND_MAX) * ju * 2 (fmul 1/32767, fmul ju, fadd st(0), st at tl:0x435a4f; without
-   the parentheses VC6 folds 2 / RAND_MAX into one constant); the overdraw loop's m is stored before its counter
-   (tl:0x4353c9, either init order); the mode loop indexes layers[k] like the loop before it (the image keeps
-   the first loop's start address for it: `mov eax, ecx` at tl:0x435582); the blend part sets nv before
-   blendAdd (tl:0x435f02); a base type's added cell sets attr[0] before attr[1] (tl:0x4365d6).
+   the parentheses VC6 folds 2 / RAND_MAX into one constant); the mode loop indexes layers[k] like the loop
+   before it (the image keeps the first loop's start address for it: `mov eax, ecx` at tl:0x435582); the blend
+   part sets nv before blendAdd (tl:0x435f02); a base type's added cell sets attr[0] before attr[1] (tl:0x4365d6).
    The image's frame (round 22) says which values are separate variables: the unique and the blend vertex
    counts (n, nb: tl:0x43581d at [ebp - 0x20] with v00, tl:0x435f09 at [ebp - 0x3c]), the vertex index of each
-   pass (nv, nbv), the overdraw loop's type counter (i, k's slot [ebp - 0x34], tl:0x4353cc: k then has fewer
-   references than the jitter locals and follows them; i is stepped first, so it reaches its count before m and
-   takes k's slot ahead of it), and the blend pass's own idx / xlim / ylim (bidx, bxlim,
-   bylim); nunique / nblend are cleared beside the count chain (tl:0x4355e5).
+   pass (nv, nbv), the overdraw loop's type counter (i, k's slot [ebp - 0x34], tl:0x4353cc), and the blend pass's
+   own idx / xlim / ylim (bidx, bxlim, bylim); nunique / nblend are cleared beside the count chain, nblend's slot
+   first (tl:0x4355e5 [ebp - 0x44], 0x4355e8 [ebp - 0x1c]: `nunique = nblend = 0`).
+   The overdraw loop's rows (round 58) are a counter of their own (u): its row temporaries take other slots than
+   the cell loop's (tl:0x4353e2 [ebp - 0x58] / 0x4353e5 [ebp - 0x50] against tl:0x435713 [ebp - 0x50] / 0x43571d
+   [ebp - 0x58]), so the two loops' (row + x) address and type byte are four temporaries, not two shared ones
+   (with y in both loops c2frame lists them as one pair, count 5 / 4, in [ebp - 0x20] / [ebp - 0x14]). The name
+   u is ours; the cost loop's y / x are code-neutral either way. m is set and stepped before i (m at
+   [ebp - 0x4c] with idx, tl:0x4353c9 / 0x435497; i in k's slot): with i first, i reaches its count (4) first,
+   takes [ebp - 0x4c] and m goes to k's slot. The unique pass steps idx in both arms of the diagonal test (the
+   tail merge joins the two `add 6`; c2frame counts both, so idx lists ahead of m and opens [ebp - 0x4c] for it;
+   the blend pass's single `bidx += 6` is neutral).
    The mask search runs its body under `if (m == 0)` (round 41): with `if (m) continue;` the edge of the continue
    is the loop step's first predecessor, the step joins the loop head's allocation region and mask keeps one
    register piece (edi) over head and step; with the body nested the step joins the cost test's region, mask is
    cut there and lives in memory at the step, its head piece in eax with the reload on the back edge (tl:0x43531f,
    the `jmp` over it at tl:0x43531d) as in the image.
-   Draft: m / bestmask and two row temporaries in other slots (tl:0x4353c9 [ebp - 0x4c], tl:0x43530c
-   [ebp - 0x20]), the (n + 1) temporary of the vertex sums in edx where the image has ecx (tl:0x4359a9 /
+   Draft: the (n + 1) temporary of the vertex sums in edx where the image has ecx (tl:0x4359a9 /
    0x4360b7; pass 1 assigns it among six candidates of equal priority), v10 in ecx in the blend pass where the
    image keeps it in memory (ours reloads it at +0xfe9, before tl:0x4361f7). */
 
@@ -578,7 +584,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
   WORD *idx, *bidx;
   DWORD *attr;
   unsigned char *c;
-  int x, y, tx, ty, i, k, m, mask, bestmask, cost, bestcost;
+  int x, y, u, tx, ty, i, k, m, mask, bestmask, cost, bestcost;
   int nunique, nblend, nv, n, nb, nbv, xlim, ylim, bxlim, bylim, v00, v10;
   float ju, jv, jbu, jbv;
 
@@ -604,16 +610,16 @@ void d3fl_BuildLayers(D3FLMAP *map) {
             break;
         if (m == 0) {
           D3_ZERO_AT(ovr, map->n * map->n);
-          for (y = map->n * ty; y < min(map->size - 1, (ty + 1) * map->n); y++)
+          for (u = map->n * ty; u < min(map->size - 1, (ty + 1) * map->n); u++)
             for (x = map->n * tx; x < min(map->size - 1, (tx + 1) * map->n); x++)
-              for (i = 0, m = mask; i < 8; i++, m >>= 1) {
-                if ((map->types[y * map->size + x] == i || map->types[y * map->size + x + 1] == i ||
-                     map->types[(y + 1) * map->size + x] == i || map->types[(y + 1) * map->size + x + 1] == i) &&
-                    (map->types[y * map->size + x] != i || map->types[y * map->size + x + 1] != i ||
-                     map->types[(y + 1) * map->size + x] != i || map->types[(y + 1) * map->size + x + 1] != i)) {
-                  ovr[(y - map->n * ty) * map->n + x - map->n * tx] |= 0x10;
+              for (m = mask, i = 0; i < 8; m >>= 1, i++) {
+                if ((map->types[u * map->size + x] == i || map->types[u * map->size + x + 1] == i ||
+                     map->types[(u + 1) * map->size + x] == i || map->types[(u + 1) * map->size + x + 1] == i) &&
+                    (map->types[u * map->size + x] != i || map->types[u * map->size + x + 1] != i ||
+                     map->types[(u + 1) * map->size + x] != i || map->types[(u + 1) * map->size + x + 1] != i)) {
+                  ovr[(u - map->n * ty) * map->n + x - map->n * tx] |= 0x10;
                   if ((m & 1) == 1)
-                    ovr[(y - map->n * ty) * map->n + x - map->n * tx]++;
+                    ovr[(u - map->n * ty) * map->n + x - map->n * tx]++;
                 }
               }
           cost = 0;
@@ -640,7 +646,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
           map->tiles[ty][tx].layers[k].mode = (m & 1) == 1 ? 1 : 2;
       for (k = 0; k < 8; k++) {
         R = &map->tiles[ty][tx].layers[k];
-        nblend = nunique = 0;
+        nunique = nblend = 0;
         R->nUniqueFaces = R->nBlendFaces = R->nUniqueVerts = R->nBlendVerts = 0;
         if (R->uniqueVerts) {
           mem_Free(R->uniqueVerts);
@@ -757,6 +763,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   idx[3] = vmap[v10];
                   idx[4] = vmap[v00 + 1];
                   idx[5] = vmap[v10 + 1];
+                  idx += 6;
                 } else {
                   idx[0] = vmap[v10];
                   idx[1] = vmap[v00];
@@ -764,8 +771,8 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   idx[3] = vmap[v10 + 1];
                   idx[4] = vmap[v00];
                   idx[5] = vmap[v00 + 1];
+                  idx += 6;
                 }
-                idx += 6;
                 R->nUniqueFaces += 2;
               }
           R->nUniqueVerts = nv;
