@@ -4775,6 +4775,18 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   d8_CreateDevice (the copy behind the if / else, no probe): `tailarms` diff 0 (184 before); d3s_MeshFromMap
   (`(nx + 1)` inline, no probe): `namesum:nx+1` diff 0 at three places of the definition (31 before).
 
+- **Where a split piece is cut decides which arms reload: move the definition of the register that cuts it**
+  (round 72, TL d3s_ShadowTriangle byte, 126 -> 0). When the image keeps a spilled value in one register over
+  some arms of an if / else and reloads it in another, the first split (FUN_107453f8) grew the piece through the
+  test block into those arms and was cut in the reloading arm, in front of its uses, by the definition of the
+  assigned candidate holding the piece's last free register (`c2trace --split NAME`: GROW rows with avail-in,
+  CUT rows). Ours reloading in every arm means the cut fell earlier, in the test block: a candidate holding that
+  register is defined there. The lever is where that candidate is defined, not priority: write its value in the
+  test inline (`if (Y[T[t][0]] == m)`) and assign it in each arm instead, in the reloading arm BEFORE the value's
+  uses, in the others AFTER them (the copies of the CSE temp coalesce, no instruction). Compare with the target
+  whose copy is byte (the exe's t piece was cut by b's ebx in arm 3; the TL's e took ebx and was defined in the
+  test block). Moving statements changes the arm blocks' P: re-run `scan` for the races afterwards.
+
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,
   TL, 23 -> byte): the case's own `return n;` puts a use of n in the case's block (`+refcost * P`: P = 7 there,

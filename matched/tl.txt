@@ -982,6 +982,7 @@
 0x0044b620 d3s_SpanFillMark
 0x0044b720 d3s_SpanFill
 0x0044b740 d3s_SpanMark
+0x0044b840 d3s_ShadowTriangle
 0x0044bbc0 d3s_LeftEdgeColor
 0x0044bcf0 d3s_CacheInit
 0x0044bd20 d3s_CacheFree

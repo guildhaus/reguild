@@ -200,13 +200,18 @@ void d3s_SpanMark(int u, int step, int fill, int n, unsigned char *dst, D3SMENTR
 void d3s_LeftEdgeColor(int a, int b);
 
 /* tl:0x44b840, a shadow triangle (the exe's, tl:0x45a2e0): edges from the three points p (x, y pairs), colours c;
-   the span buffer is the whole map (the spans get the row). The exe's @original spellings (src/d3s.c) hold here
-   too: the top row written out again in the left n and as DrawSpans' argument (y computed in minY's ebp,
-   tl:0x44bab2) and `y += n;` at the head of both arms. Draft (round 16, 780 -> 154): t stays in eax over the
-   corner lookups in the image (tl:0x44b9bb mov ecx,eax; d = t stored per arm, tl:0x44b9d6 / 0x44b9e2), ours
-   reloads t and VC6 merges the two `d = t` stores into one in front of the test; the second count lands in ebx
-   (tl:0x44bb4e), ours eax. Ruled out: the order of the arms' statements, `d = l = t`, another variable for the
-   second count, DrawSpans in both arms. */
+   the span buffer is the whole map (the spans get the row). Three spellings here are OURS-FIT (round 72, the image
+   proves the code, not the text), each against the exe's (src/d3s.c, byte there):
+   - the corner's e = d3_TriEdge[t][0] written in the test and again in each inner else arm, in front of the arm's
+     t uses in the third one: the image keeps t in eax over the first two arms and reloads it in the third
+     (tl:0x44b9de mov ecx,[t]), i.e. the first split of t is cut in the third arm (by b's esi) and not at the
+     test (by e's ebx). With e defined up front the cut falls at the test, t is reloaded in all arms and the two
+     `d = t` stores merge in front of the second test.
+   - `y += n;` once in front of the left test (the image's add ebp,edi at tl:0x44bb41; the exe's two copies in
+     the arms are hoisted to the same instruction): the arm blocks lose y and n, the second count ranks below e
+     and b and shares e's ebx (tl:0x44bb4e), as the exe's count shares e's esi.
+   - the left n as `- y` (the exe writes the top row out again): the rounded top row then ranks below minY and is
+     computed in minY's ebp (tl:0x44bab2). */
 void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitch, unsigned char flags,
                         D3SMENTRY *base, int radius) {
   int i, t, b, d, e, y, n, l;
@@ -243,18 +248,19 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitc
     if (dst == 0)
       flags &= 5;
     if (flags != 0) {
-      e = d3_TriEdge[t][0];
-      if (d3s_EdgeYTbl[e] == minY) {
+      if (d3s_EdgeYTbl[d3_TriEdge[t][0]] == minY) {
         l = t;
         b = d3_TriEdge[t][1];
-        d = e;
-        e = d3_TriEdge[e][0];
+        d = d3_TriEdge[t][0];
+        e = d3_TriEdge[d][0];
       } else {
         l = d3_TriEdge[t][1];
         if (d3s_EdgeYTbl[l] == minY) {
           d = t;
           b = d3_TriEdge[l][1];
+          e = d3_TriEdge[t][0];
         } else {
+          e = d3_TriEdge[t][0];
           b = l;
           d = t;
           l = t;
@@ -276,18 +282,17 @@ void d3s_ShadowTriangle(float *p, unsigned char *c, unsigned char *dst, int pitc
           d3s_ShadowRadVar = radius;
           left = d3s_EdgeYTbl[b] < d3s_EdgeYTbl[e];
           if (left)
-            n = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (minY + 0xffff >> 16);
+            n = (d3s_EdgeYTbl[b] + 0xffff >> 16) - y;
           else
             n = (d3s_EdgeYTbl[e] + 0xffff >> 16) - y;
           d3s_DrawSpans(n, pitch, flags, 1, minY + 0xffff >> 16);
           if (d3s_EdgeYTbl[b] != d3s_EdgeYTbl[e]) {
+            y += n;
             if (left) {
-              y += n;
               d3s_LeftEdgeColor(b, e);
               i = (d3s_EdgeYTbl[e] + 0xffff >> 16) - (d3s_EdgeYTbl[b] + 0xffff >> 16);
             } else {
-              d3s_RightEdge(e, b); /* before y += n (round 18, climb.py: 154 -> 126; ours) */
-              y += n;
+              d3s_RightEdge(e, b);
               i = (d3s_EdgeYTbl[b] + 0xffff >> 16) - (d3s_EdgeYTbl[e] + 0xffff >> 16);
             }
             d3s_DrawSpans(i, pitch, flags, 0, y);

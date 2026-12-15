@@ -6,6 +6,42 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 72 (2026-12-15): d3s_ShadowTriangle byte (dcp 126 -> 0)
+
+Exe and server image=equal; TL byte 8475 -> 8476, drafts 18 -> 17; no listed item fell. d3s_ShadowTriangle
+(tl:0x44b840, unit d3s, room 896): dcp 126 -> 0, masked 24 -> 0 (`c2prio` diff 23 -> 2: its two remaining "hunks",
+tl:0x44b9a0 / 0x44b9c6, are `cmp [reg*4 + d3s_EdgeYTbl], ebp` with a relocation, a key-masking artifact of the
+tool, equal in dcp), size 889 at the original's 889 (room 896). Raw image: .text 4261 -> 4135, .rdata 34, .data 0,
+.data1 0, .rsrc 0, headers 0. Scratch r72 (show.py: a probe's code against the image, masked; gen*.py the variant
+families; fit1.c the result).
+
+1. **Old fit dropped first**: round 18's `d3s_RightEdge(e, b)` before `y += n` (climb, 154 -> 126) put back to the
+   exe's order: 23 masked on today's base (round 33's 154 was another base), the y hoist then right.
+2. **The second count** (tl:0x44bb4e, image ebx, ours eax): `scan`: only `C2HACKQ=16:-500` (i#3 below e) helps
+   (23 -> 9); window: i#3 126 must fall below e 105 / b 106; no lever in the count's own blocks, 12 spellings of
+   the tail statements (`left`, the tests, n, Dst / SpanRow order, the count's sign) and 5 of the arms (calls in
+   both arms, a ternary, i reused as n / e) all 23 or worse.
+3. **The corner arms** (tl:0x44b9a7..0x44b9e6; no single queue move fixes them, `scan --probe` on top of the
+   count probe: nothing): read with `c2trace --split '^t$'` for both targets. The exe's (byte) first split of t
+   grows its piece from the loops (only ebx free there) through the test block and both first arms and is cut in
+   the third arm at `b = l` (b holds ebx in the exe): t stays in one register over arms 1 and 2 and is reloaded
+   in arm 3, which is the TL image too. In the TL e holds ebx (b esi, round 33's callee knowledge) and is DEFINED
+   in the test block, so the piece ends there, arms 1 and 2+3 are seeded as their own pieces, t is reloaded in
+   every arm and the two `d = t` stores merge in front of the second test. The image needs the cut in arm 3, i.e.
+   e's ebx defined there in front of t's uses and not in the test block: `if (d3s_EdgeYTbl[d3_TriEdge[t][0]] ==
+   minY)` with `d = d3_TriEdge[t][0]; e = d3_TriEdge[d][0];` in arm 1 and `e = d3_TriEdge[t][0];` in arms 2
+   (after its t uses) and 3 (first): corner = image (27 orders of the three arms: two codes, e first in arm 2
+   is the worse). Then two priority races remained (56): the rounded top row (temp, 97) above minY (96), and the
+   count (126) above e (110) / b (116).
+4. **The races**: the left n as `- y` takes one use off the top-row temp (97 -> 88, below minY: y in minY's ebp
+   again; scan on that state: only the count left, diff 16 -> 2 with its probe), and `y += n;` once in front of
+   the left test instead of at the head of both arms (the same instruction, hoisted) takes y and n out of the arm
+   blocks: count 90 < e 96 < b 102, the count shares e's ebx: byte.
+
+Left: nothing in this function. The three spellings are marked OURS-FIT in the source (the image proves the code:
+the reload in arm 3 tl:0x44b9de, the hoisted add tl:0x44bb41, the count in ebx tl:0x44bb4e, y in ebp tl:0x44bab2).
+Rule added to vc6-matching.md (the first split's cut, after round 70's register choice).
+
 ## Round 71 (2026-12-15): init_SetDetailLevel byte (dcp 154 -> 0)
 
 Exe and server image=equal; TL byte 8474 -> 8475, drafts 19 -> 18; no listed item fell. init_SetDetailLevel
