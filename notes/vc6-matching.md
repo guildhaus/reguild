@@ -4324,6 +4324,24 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   `ASSIGN` and `neigh` lines in `c2trace --raw` for (2) / (3). Each form names a different source lever: a
   reference of V, a reload-free reference of the neighbour, an interference of V with the holder of its other
   register (for an IV, the preheader order: IV inits stand in creation order behind the hoisted invariants).
+- **Rule a function's outside out before blaming it, with probes, in an afternoon** (round 69, TL sv_ButtonRow):
+  (1) `cl /E` the unit for both targets and list what the function's symbols are in each (struct offsets, field
+  types, strides, prototypes); (2) prototypes: a conflicting redeclaration in front of the function compiles
+  (VC6 C warns only), so each callee's parameter types can be probed in place; (3) the declaration set: N
+  declarations at the unit's TOP (0..63; dummies in front of the function do not move a global's ordinal);
+  (4) ids: C2IDS_IDSHIFT scans from 0 and from above the symbols; (5) flags: the compile with each cl flag
+  changed; (6) callees: `static __inline` wrappers in front of the function. When all are control, the cause is
+  in the function's text. A struct STRIDE is a reference count: VC6 decomposes the index multiply by the
+  constant (0x3c4: `lea; lea; shl; add` reads the index three times; 0x3cc: three leas read it once), so a
+  wider record removes two uses of the index parameter from the entry block and with them its savings; a cast
+  probe with the old stride (`(T *)((char *)tbl + f * 0x3c4)`) shows what those uses decided.
+- **Scan every queue insert with every probe form before reading levers** (round 69, r69 qscan.py): C2SAVQ
+  (+1, +3, +10, +30) and C2AVAILQ (each register) on each insert, beside `c2prio scan`'s priority moves; when
+  only the known inserts answer, the decision is unique and no upstream piece is involved.
+- **A user pointer stepped in a for header is initialised in front of the rotated guard** (round 69): it then
+  also interferes with the guard's operand (the loop bound), not only with the values used in the preheader;
+  the image's "IV register taken from a preheader value but not from the bound" cannot come from it, and an SR
+  temporary's init stands behind the hoisted invariants, so neither form makes a preheader-only interference.
 - **The (n + 1) temporary of `v00 = y * (map->n + 1) + x; v10 = (y + 1) * (map->n + 1) + x` has one IL whatever
   the spelling** (round 63, 40 forms beyond round 59's): `w = n + 1` (one op 0x12 tuple), `v00 = w; v00 *= y;
   v00 += x`, `v10 = y + 1; v10 *= w; v10 += x`; named w, `w = map->n; w++`, `w = 1; w += map->n`, `++w`

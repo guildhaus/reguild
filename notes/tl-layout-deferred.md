@@ -6,6 +6,62 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 69 (2026-12-15): sv_ButtonRow / sv_TabButtonRow: the outside of the function ruled out (not byte)
+
+- Unchanged (no source change): sv_ButtonRow dcp 296, frame-masked 29, size 336 at room (raw 332, image 328);
+  sv_TabButtonRow dcp 244 (round 35's OURS-SIZE kept), size 320 at room. Raw image: .text 4969, .rdata 34, .data
+  0, .data1 0, .rsrc 0, headers 0 (as round 67). Scratch r69 (pp.py: both targets' `cl /E`; dsweep.py: N
+  declarations inserted anywhere in the unit's text in front of the function; shift.py: C2IDS_IDSHIFT scans;
+  flags.py: the compile with other cl flags; qscan.py: C2SAVQ / C2AVAILQ on every queue insert; aw.py: per
+  variant the QUEUE / assignment lines with avail and prefs; p1..p17 / sw1..sw3 / rnd: the variant files).
+- **The exe / TL difference of the unit, as compiled**: the preprocessed text of sv.c for both targets is the
+  same function text; what differs for it is D2WIN (int x, y, w, h, margins, nobjs: w at 0xc, font at 0x28c,
+  stride 0x3cc against short fields at 8 / 0x27c and 0x3c4), D2OBJ (font an int at 0x84, stride 0x2f4), and
+  d2_SetObjWidth's width (int / short). The flags differ by /MT only. Every one of those is what the image
+  shows (dword loads at +0xc / +0x28c, a dword store at +0x84, the 3 x 9 x 9 x 4 lea chain).
+- **Measured against the decision (each = control, diff 29 / 332, unless said)**:
+  - prototypes redeclared in front of the function (VC6 C accepts them): d2_SetObjWidth with short w (the exe's),
+    d2_TextWidth with short / char font (30), d2_WinCreateSlider with short x / y / win / all (x: 67, win / y:
+    control), K&R declarations of all three;
+  - the declaration set: 0..63 declarations at the unit's top (every ordinal of the unit, d2_WinsTbl's included);
+  - ids: C2IDS_IDSHIFT from 0x100 by -512..512 (step 16) and from 0 by -64..64: control everywhere;
+  - flags: /G3../G5, /GB, /Op, /Oa, /Ow, /Ob0, /Ob2, /Gs, /Gf, /GF, /Zi, /Z7, /Ox, the /O2 set spelled out,
+    without /MT: control; /G6, /Oi-, /Oy-, /O1: other code;
+  - callee summaries: no callee is in the unit; `static __inline` wrappers for each callee (and the font store,
+    and an inline window getter) in front of the function: control (the TextWidth wrapper 37);
+  - the struct shapes taken back to the exe's one at a time (a cast view with short w / short font, a short font
+    store, short SetObjWidth): control; only the exe's stride 0x3c4 moves the decision (f gets two more uses in
+    the entry block: f#2 savings 2, row#1 takes edx), with the exe's multiply (34). That is why the exe's text is
+    byte in the exe: the TL's stride took those two references of f away, and nothing else in the unit puts them
+    back.
+  - parameter types of the definition (unsigned / long f, y, out, `int out[]`): control; short y 29 at 333.
+- **The decision is unique**: C2SAVQ (+1 / +3 / +10 / +30) and C2AVAILQ (each register) on every one of the 45
+  queue inserts: only q31 avail -edi and q32 savings give masked 0 (q34 / q35 savings: 15 / 16 at other sizes).
+- **In-function forms added to round 68's** (all control or other code): declaration initializers (`D2WIN *win =
+  &d2_WinsTbl[f]; int wmax = 0, ..`, five layouts: control; they would explain the win-first order but move
+  nothing), a separate label-loop counter (j / id), `f ? f : f` / `wmax ? wmax : wmax` at every statement and at
+  every use site (folded; in wmax / 2 it breaks the reduction: 101), `if (0) v = 0;` and `if (0) g(&v);` before
+  every statement for 13 names (729 variants: control), a dummy global store of each value at every statement
+  (best: the store at the then-arm's end gives the zero through ecx, 11, but keeps row in ecx), `win->id` for f
+  in the slider call (19: the button loop becomes the image's but for the push's source, the race stays),
+  `out[i]` read back, a user pointer for the labels (48 forms: 57, see below), explicit guards with for /
+  do-while, `do { } while (0)` / `for (;;) { break; }` around the centring, hand-written string copies, and 1500
+  random 3..5-edit combinations of a 30-edit catalogue (round 68's 22 + 8): best 27 (the swapcalls hunk only).
+  A third sweep of no-code statements (`v += 0`, `v = v * 1`, `-(-v)`, `~~v`, `v | v`, `v & v`, `if (v) ;`,
+  `if (v != v) v = 0;`, .. for f, n, wmax, row, step, x, w at 23 positions, 1932 variants): 1849 control, the 84
+  at the position in front of `step = x` (the else arm's body moves out of the arm: 55) other code; none folds
+  into a reference the allocator counts.
+- **Why a user pointer for the labels cannot be the answer (the avail form)**: with `p` stepped in the for header
+  wmax#2 does lose edi (avail {ecx}) and row takes edx, but p's init stands where the statement stands, in front
+  of the rotated guard: it also takes edi from n (the guard's operand; the image keeps n in edi there), and the
+  reduced x lands in edi, p in ebx. Only a pointer initialised after the guard and before `wmax / 2` would do,
+  and no loop form puts a user statement there (an explicit guard keeps the for's own test, a guarded do-while
+  changes pass 1). An SR temporary's init stands behind the hoisted `wmax / 2` (round 68), so the labels IV of
+  the plain text never interferes with wmax#2.
+- Left: as round 68. The cause is inside the function's text after all (the compile environment, the headers'
+  shapes, the declaration set, the ids and the flags give the same decision) and is not any of ~2000 forms more.
+  sv_TabButtonRow keeps its OURS-SIZE form (the two-arm form is 16 bytes over its room without the cause).
+
 ## Round 68 (2026-12-15): sv_ButtonRow / sv_TabButtonRow reduced to ONE allocator decision (not byte)
 
 - Unchanged: sv_ButtonRow dcp 296, masked 29, size 336 at room; sv_TabButtonRow dcp 244 (OURS-SIZE kept), size 320
