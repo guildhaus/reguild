@@ -1068,28 +1068,32 @@ int d3s_TerrainShadowMesh(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib,
    0x20 bytes of locals: v, ntris, nx, nz, the start x (tl:0x44d7a5, [esp+0x20]) and y (tl:0x44d7c7, [esp+0x24]),
    then two slots nothing references ([esp+0x28], [esp+0x2c]). org[4] is ours: the minimal local that gives x and y
    that layout (as plain floats x takes origin's dead argument slot and the frame is 0x14; a dead `x = 0` at the
-   top, block-scoped x / y0, float[2] / float[3] / D3DVECTOR did not move it). Open (draft): the image loads rect[0]
-   / rect[2] into edx / ecx and clears before subtracting (tl:0x44d70b..0x44d726), and keeps nx + 1 in edx
-   with `inc` in the first triangle (tl:0x44d94a, ours `lea`, 2 bytes longer). */
+   top, block-scoped x / y0, float[2] / float[3] / D3DVECTOR did not move it). m = nx + 1 (round 67; the exe's
+   d3s_MeshFromMap has the same `m = nx + 1`, its row stride): VC6 propagates the copy into every use, so the loops
+   recompute nx + 1 from memory as the image does (`mov edx, [nx]; inc edx`, tl:0x44d944), but in the head m is
+   a register value (ecx, `lea ecx, [ebx + 1]`, tl:0x44d732). Written as (nx + 1) the head's sum is a scratch
+   temporary and every scratch register from there on is one rover step off: the vertex count's (ours eax, image
+   ecx), the Lock calls' vtables (ecx / edx), through the RMW split's own rover the rect[0] / rect[2] loads
+   (tl:0x44d710 / 0x44d715: edx / ecx, ours ecx / ebp), and the nx load of the first triangle (eax, so `lea edx,
+   [eax + 1]` instead of the image's `inc edx`). */
 
 int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *rect, int stride,
                     unsigned char *map, float *origin, float *cell, float *uv, unsigned long color) {
   D3SVERTEX *v;
   WORD *idx;
   float org[4], z, u, w, h;
-  int nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris;
+  int m, nx, nz, i, k, zi, lim, ha, hb, hc, hd, ntris;
 
   /* round 18 (climb.py, ours): v = 0 first (374 -> 253 with round 18's parenthesised cell[2], not proven by
      the image). Round 43: `z += cell[2]` plain is the image's `fxch; fadd [edi + 8]; fxch` (tl:0x44d877; the
-     parenthesised form gave `fld; faddp`): 253 -> 363, since the paren's 2 bytes had hidden the `lea edx,
-     [eax + 1]` against the image's `inc edx` (tl:0x44d94a) and the prologue's scratch registers (rect[0] /
-     rect[2] in edx / ecx, tl:0x44d710) */
+     parenthesised form gave `fld; faddp`). Round 67: m (above) made it byte. */
   v = 0;
   nx = rect[1] - rect[0];
   nz = rect[3] - rect[2];
+  m = nx + 1;
   idx = 0;
   ntris = 0;
-  vb->lpVtbl->Lock(vb, 0, (nz + 1) * (nx + 1) * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
+  vb->lpVtbl->Lock(vb, 0, (nz + 1) * m * sizeof(D3SVERTEX), (BYTE **)&v, D3DLOCK_DISCARD);
   ib->lpVtbl->Lock(ib, 0, nz * nx * 6 * sizeof(WORD), (BYTE **)&idx, D3DLOCK_DISCARD);
   if (v && idx) {
     org[0] = rect[0] * cell[0] + origin[0];
@@ -1123,17 +1127,17 @@ int d3s_MeshFromMap(IDirect3DVertexBuffer8 *vb, IDirect3DIndexBuffer8 *ib, int *
         hb = map[(rect[2] + k) * stride + rect[0] + i + 1];
         hc = map[(rect[2] + k + 1) * stride + rect[0] + i];
         if (abs(ha - hb) <= lim && abs(ha - hc) <= lim && abs(hb - hc) <= lim) {
-          idx[0] = k * (nx + 1) + i;
-          idx[1] = k * (nx + 1) + i + 1;
-          idx[2] = (k + 1) * (nx + 1) + i;
+          idx[0] = k * m + i;
+          idx[1] = k * m + i + 1;
+          idx[2] = (k + 1) * m + i;
           idx += 3;
           ntris++;
         }
         hd = map[(rect[2] + k + 1) * stride + rect[0] + i + 1];
         if (abs(hd - hb) <= lim && abs(hd - hc) <= lim && abs(hb - hc) <= lim) {
-          idx[0] = k * (nx + 1) + i + 1;
-          idx[1] = (k + 1) * (nx + 1) + i + 1;
-          idx[2] = (k + 1) * (nx + 1) + i;
+          idx[0] = k * m + i + 1;
+          idx[1] = (k + 1) * m + i + 1;
+          idx[2] = (k + 1) * m + i;
           idx += 3;
           ntris++;
         }

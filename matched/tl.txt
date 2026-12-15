@@ -1001,6 +1001,7 @@
 0x0044c900 d3s_GetGround
 0x0044ca50 d3s_Update
 0x0044cdf0 d3s_AddShadow
+0x0044d700 d3s_MeshFromMap
 0x0044da90 d3s_Project
 0x0044e3b0 d3s_DrawShadows
 0x0044e4e0 d3s_DrawObject
