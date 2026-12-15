@@ -6,6 +6,35 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 75 (2026-12-15): d3anim_GetMesh byte (dcp 70 -> 0); the c2ids proxy takes `0x`
+
+Exe and server image=equal; TL byte 8478 -> 8479, drafts 15 -> 14; no listed item fell. d3anim_GetMesh
+(tl:0x42fe50, unit d3_anim, room 208): dcp 70 -> 0, masked 8 -> 0, size 207 = the image's (room 208). Raw image:
+.text 3958 -> 3888, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r75 (show.py: full listing against
+the image; gen1..gen4.py the variant families; t10..t13.try the byte forms).
+
+0. **Tool**: C2IDS_IDSHIFT / C2IDS_IDMAP (tools/c2dag/c2ids.c) take `0x` now; a bare number of two or more decimal
+   digits is still read as hex (the notes' values keep their meaning) but warned about (stderr, a WARNING line in
+   the .ids output that c2ids.py echoes), C2IDS_STRICTHEX=1 rejects it. Documented in c2ids.py's docstring.
+1. **No old fit**: the draft held none (TL-only function, no exe copy). Round 15's goto form (stock `return
+   s->mesh->dxMesh` after the active block, anim `goto done`) re-measured on today's base: 84, as recorded.
+2. **Block layout** (c2tail `--il all`): ours had the stock block falling into the shared `return mesh` = the 0
+   exits' target, so the 0 exits jumped to the stock's pops (tl:0x42ff18 in ours) and the stock's load could not
+   be scheduled into them. The image's order is anim, shared return (a lone `jmp exit` the epilogue is copied
+   over: the 0 exits land behind the anim's `mov eax, esi`, tl:0x42ff09), stock falling into the exit (its load
+   between the pops, tl:0x42ff17): the stock arm assigns mesh and the anim arm reaches the return by fall-through,
+   `if (s->active && s->mesh->animMesh) {..} else mesh = s->mesh->dxMesh;` (or a goto over the stock assignment).
+   Masked 8 -> 6.
+3. **The anim mesh in eax, then esi** (tl:0x42fecb): two webs of mesh were already right (0 + return in eax, the
+   anim value in esi); the image's load is a third value, the test's CSE temporary, copied into mesh: the test
+   reads `s->mesh->animMesh`, the arm `m = s->mesh; mesh = m->animMesh;`. 6 -> 0. Forms that load straight into
+   esi: `(mesh = m->animMesh) != 0`, `am = ..; if (am)`, copies through a second local (propagated away), m read
+   before the test or after the assignment (70), no m (199).
+
+Fits: none. The spelling is ours (the `&&` chains; the nested ifs and the goto form with the same graph compile the
+same); the image proves the graph and the test-then-read (addresses in the source comment). Rules added to
+vc6-matching.md (the d3anim_GetMesh bullets of "Jumps into another arm, goto chains, shared tails").
+
 ## Round 74 (2026-12-15): d2_LoadBank byte (dcp 78 -> 0)
 
 Exe and server image=equal; TL byte 8477 -> 8478, drafts 16 -> 15; no listed item fell. d2_LoadBank (tl:0x469ce0,

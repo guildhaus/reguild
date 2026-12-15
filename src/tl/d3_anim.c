@@ -2097,16 +2097,13 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
    object's dxMesh, or for a surf with a running vertex animation the stock object's animMesh (made here once,
    d3anim_CreateAnimMesh) with the animated points written into it (d3anim_WriteVerts). radius (if given) gets the
    largest frame radius of the running slots, 0 without.
-   mesh = 0 and one final return: the 0 in eax for the radius and the result (tl:0x42fe56). Draft (70 bytes): the
-   image's 0 exit joins the animated mesh's return (tl:0x42ff09) and the stock mesh's return is a tail of its own,
-   ours joins the stock mesh's; the animMesh loads into eax then esi. Tried: early returns (152), the stock mesh
-   returned in the block (152 / 212), the tests merged into one `!active || !(mesh = ..)` return (166), the anim
-   mesh in a second local, `*(int *)radius = 0`. Round 15: the image's joins come with one `return
-   s->mesh->dxMesh` after the active block and the anim block leaving by `goto` to the final `return mesh` (84:
-   joins as the image, but mesh, 0 included, sits in esi throughout; the image keeps it in eax and copies to esi,
-   tl:0x42fed5); a second local for the calls coalesces with it (84) or brings back ours (70); the anim block
-   returning itself, `return 0`, mesh = 0 set late or in an else, or one negated test: 152..215 (the 0 becomes an
-   immediate and gets its own epilogue). */
+   mesh = 0 and one final return: the 0 in eax for the radius and the result (tl:0x42fe56). The image proves the
+   flow graph (TL round 75): the anim and stock cases as one if / else behind the creation's own active test (the
+   second test of s->active, tl:0x42febb; the 0 exits join the anim arm's return behind its `mov eax, esi`,
+   tl:0x42ff09, and the stock arm keeps the epilogue with its load scheduled between the pops, tl:0x42ff17); and
+   that the animMesh is tested before it is read into mesh (`mov eax, [ebx + 0x268]; test; je; mov esi, eax`,
+   tl:0x42fecb: the test's load is a temporary of its own, copied into mesh, m read in the arm). The spelling is
+   ours (the `&&` chains; nested ifs and a goto to the final return with the same graph compile the same). */
 ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius) {
   ID3DXMesh *mesh = 0;
   D3BGF *m;
@@ -2115,21 +2112,17 @@ ID3DXMesh *d3anim_GetMesh(D3SURF *s, float *radius) {
   if (radius)
     *radius = 0;
   if (s && s->mesh) {
-    if (s->active) {
-      if (s->mesh->dxMesh && (s->mesh->tlflags & 2) && !s->mesh->animMesh)
-        s->mesh->animMesh = d3anim_CreateAnimMesh(s->mesh);
-      if (s->active) {
-        m = s->mesh;
-        if ((mesh = m->animMesh) != 0) {
-          if (mesh->lpVtbl->LockVertexBuffer(mesh, D3DLOCK_DISCARD, (BYTE **)&vb) >= 0) {
-            d3anim_WriteVerts(s, m->repeat, vb, radius);
-            mesh->lpVtbl->UnlockVertexBuffer(mesh);
-          }
-          return mesh;
-        }
+    if (s->active && s->mesh->dxMesh && (s->mesh->tlflags & 2) && !s->mesh->animMesh)
+      s->mesh->animMesh = d3anim_CreateAnimMesh(s->mesh);
+    if (s->active && s->mesh->animMesh) {
+      m = s->mesh;
+      mesh = m->animMesh;
+      if (mesh->lpVtbl->LockVertexBuffer(mesh, D3DLOCK_DISCARD, (BYTE **)&vb) >= 0) {
+        d3anim_WriteVerts(s, m->repeat, vb, radius);
+        mesh->lpVtbl->UnlockVertexBuffer(mesh);
       }
-    }
-    mesh = s->mesh->dxMesh;
+    } else
+      mesh = s->mesh->dxMesh;
   }
   return mesh;
 }

@@ -3336,6 +3336,20 @@ copied back into short predecessors only after all of this.
   with the load scheduled between the pops**: the success block reaches the final `return mesh` by `goto`, the
   other path returns itself after the block; `return mesh` inside the block makes the 0 a constant with its own
   `xor eax,eax` epilogue (d3anim_GetMesh: joins as the image at 84, mesh then in esi instead of eax + copy).
+  Solved in TL round 75 (byte): the success block FALLS into the final `return mesh` and the other path is the
+  else arm that assigns mesh (`if (s->active && s->mesh->animMesh) {..} else mesh = s->mesh->dxMesh; } return
+  mesh;`; a `goto done` from the success block over `mesh = s->mesh->dxMesh; done: return mesh;` is the same
+  graph). Layout anim, [shared `return mesh` = a lone `jmp exit`, the 0 tests' target], stock, exit: the epilogue
+  copied over the lone jmp puts the 0 exits behind the anim's `mov eax, esi`, and the stock block falls into the
+  exit with no label in front of its pops, so its load is scheduled into them. The goto forms with the stock
+  returning itself (84) put the stock before the shared return.
+- **`mov eax, [p + X]; test eax, eax; je; mov esi, eax` (a value tested in eax, then copied to the callee-saved
+  register it lives in across calls)**: the test reads the field itself and the assignment reads it again,
+  `if (s->mesh->animMesh) { m = s->mesh; mesh = m->animMesh; ..}`: the test's load is a CSE temporary (eax) and
+  the assignment its copy. `if ((mesh = m->animMesh) != 0)`, `am = ..; if (am)` and every copy through a second
+  local (`am = mesh; ..; mesh = am`) load straight into esi (the copies are propagated away). The reading had to
+  differ textually from the test only by the pointer name: m read before the test (`m = s->mesh; if
+  (m->animMesh)`) or after the assignment is our 70 again, without m (`s->mesh` throughout) 199. TL round 75.
 
 - **One arm's store + return cross-jumped into the middle of another's (the target's `pop edi` after the stores,
   ours hoists it and keeps a copy)**: the jumping arm returns its failure value itself, `if (!list[1]) return -7;
