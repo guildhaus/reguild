@@ -6,6 +6,63 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 52 (2026-12-15): d3anim_WriteVerts only (the SIB orders proved out of reach of ids; one schedule lever)
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 1067 -> 1053 (dcp, at its
+room 4128, size 4127 = the image's); c1ids 262 -> 249 differing instructions (1039 -> 1029 bytes), masked (frame
+offsets [esp + X] masked) 37 -> 35. Commit 10efe1a9. Raw image (section bytes compared): headers 0, .text 12633,
+.rdata 34, .data 0, .data1 0, .rsrc 0; total 12667, file sizes equal.
+
+**The lever: D3ANIM_N without its outer paren.** A paren around a whole float expression is a no-code x87 node
+(op 263) per normal line. c2sched trace: case 2's loop body is scheduled in 81-tuple regions (blocks 579 / 580 /
+581 / 582 = 48 / 83 / 83 / 24 nodes) and the cut fell between the nz line's `mov [slot], edx` and its fild, so
+the fild opened the last region and its fsub waited three cycles behind the integer reloads. Without the outer
+paren (9 nodes fewer, 3 per case) the cut falls behind the fsub (582: 21 nodes): fild; fsub in place, bytes
+1039 -> 1029. Left: the fmul (tl:0x42fa3b) one place late; region 582 now starts with the 263 of `((p)[i] -
+128.0f)` and its fmul, and the reload `mov ebx, [diff]` (priority 360448) beats the fmul (319488): the cut must
+fall two nodes later still, i.e. the original has two no-code nodes fewer in the nx / ny lines. Every other
+spelling of the macro (no paren on wa / wb, the weight first, `(float)` casts, the constant first, `/ 127.5f`)
+compiles to the same code; the remaining parens are needed by the expression. c2sched's C2DAG_CUT override does
+not change this function's region lengths (C2DAG_TUP shows the hook runs; the blocks stay 48 / 83 / 83 / 24 for
+every spec), so the cut was read from the traces, not patched.
+
+**The 30 SIB orders: what ids can and cannot do** (proxy C2IDS_IDSHIFT / C2IDS_IDMAP, scratch r52):
+- Uniform shifts of all optimizer ids: best masked 15 (k = 399, 403; k = 632..648: 16). A piece per case range
+  (initial walk / case 3 / case 2 / case 1 / the final walk): the initial walk matters only mod 4.
+- The best shift profile found (coordinate descent over pieces cut at every pair temporary): masked 8, with case
+  3 at +419, the case-3 temporary bf0 alone +20 more, cases 2 and 1 at +399: case 3 byte in masked terms (the
+  pk01 / pk20 product order included), case 1 byte, left case 2's three SIBs (tl:0x42f908, 0x42f9d9, 0x42f9ea) and
+  the schedule. Non-monotone (a step down of 20 ids between case 3 and case 2): no source edit removes entries
+  there. Monotone profiles (only entries added, at most 40 over the uniform part): best 14 (from 640: +12 at
+  1277, +17 more from 127c).
+- With IDMAP on top (single temporaries placed freely, residues kept) masked 5: only the schedule (4) and the
+  trailing nop left. It needs L(d42), L(d47) < L(1129) < L(d33), L(d38) (case 2's ny line, the nm diffs against
+  the y IV; L = id & 0x3ff after the shift) and exactly one of 11fa / 11ff below 1121 (case 2's z line).
+- **Proof that no id shift reaches these three:** the image also needs L(a5e) < L(d42), L(d47) and L(a5e) <
+  L(d33), L(d38) (case 3's x / nx lines; flipping them costs their two SIBs, tl:0x42f54a / 0x42f561). The
+  temporaries are made in the order a5e, d33, d38 (+730), d42 (+10), d47, 1129 (+1009). L(d42) < L(d38) with d42
+  ten ids after d38 needs the 0x400 wrap between them; then L(a5e) = L(d38) - 730 mod 1024 >= 284 > L(d42), so
+  a5e < d42 fails, unless ~280 walk entries are added between a5e and d38 (or ~1000 between d38 and d42), inside
+  one strength-reduction pass. Likewise 1121 (made 217 before 11fa, 11ff 5 after 11fa, 1264 / 1269 another 101
+  after): 11fa < 1121 < 11ff is impossible, 11ff < 1121 < 11fa needs the wrap between 11fa and 11ff, which puts
+  1264 / 1269 below 1121 (line 119 flips: tl:0x42fa2a / 0x42fa48). So the image's ids come from a different
+  creation order of the difference temporaries (the nm differences d42 / d47 before the pk differences d33 /
+  d38 against the case-3 x IV, and one of case 2's z-line differences on the other side of its IV), i.e. from
+  another candidate-list order in the strength reducer, not from an id offset. Tested only for the tree's term
+  orders; the round-50 per-line orders (r50 hits_v.txt, 183 with the image's base registers) were not re-scored
+  under this criterion (next step: for each, the ranks of sub(s24d, X) / sub(s24b, X) against the x line's pk
+  differences in `c1ids vn`).
+- r51's relation list was partly wrong: its single-flip "wanted" relations for the pairs of one line (two
+  differences against one IV) hide that the image wants them split (one IV-first, one difference-first); flip
+  pairs of pairs together (scratch r52 pairs52.py / tgt.py).
+- Ids can be moved in bulk: every ~5 statements in an `if (0)` block at the top add one 32-id block (5: +32, 15:
+  +96, 30: +192); short dead statements without C1 temporaries (`k = k * k + k;`) add none. A `(float)( )` wrap
+  of one pk * S product adds 3..11 walk entries spread over the case ranges (1 in the initial walk, more in its
+  own case's passes), often with other code. Not used: no profile they give was better than masked 14.
+
+Left (masked 35): the 30 SIBs above (creation order), the nz fmul (two no-code nodes), the trailing nop, and the
+frame slots (~225 instructions differing only in [esp + X]; not fitted while the above can still move them).
+
 ## Round 51 (2026-12-14): d3anim_WriteVerts only (the SIB orders as residue relations; stopped early)
 
 Stopped on request before any source change: WriteVerts stays at 1067 (c1ids 262 instructions, 1039 bytes, size

@@ -1815,7 +1815,9 @@ typedef struct D3ANIMVERT {
    single swaps among the orders that do, 1039 differing bytes against 3162 for round 49's alike order pk00, pk11,
    pk21, pk20, pk10, pk01). The image multiplies S[2][3], S[1][0], S[0][0], .. (tl:0x42f2d3, a C2 sort).
    Draft: left are the frame slots of S / B and the temporaries, the SIB operand orders of the case loops
-   ([diff + iv] in the image, ours [iv + diff]) and the product order of case 3. */
+   ([diff + iv] in the image, ours [iv + diff]) and the product order of case 3 (no id shift reaches them all: the
+   image's ids need another creation order of the strength reducer's difference temporaries, notes/tl-layout-
+   deferred.md round 52), and the nz line's fmul in case 2 (tl:0x42fa3b, one place late: the region cut). */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;

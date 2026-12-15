@@ -3720,6 +3720,21 @@ d2_OpenForm, 325 -> 2 ins):
   others when a temporary sits ~1000 ids above its partner (a 12-wide residue window); two pieces can fix all, but
   the product sums' own relations must be in the same model.
 
+- **Two differences against one IV in one line, one IV-first and one difference-first: check the creation order
+  before hunting ids (TL d3anim_WriteVerts round 52).** Ids only shift: under any shift profile the low-bit
+  order of temporaries follows their creation order around the 0x400 ring. When the image needs L(b) < L(a) for
+  two temporaries made a few ids apart (a before b), the wrap must fall between them, and every third temporary
+  made far before them then sits high (L >= gap); if the image also needs that one below b, no shift, `if (0)`
+  block or walk entry reaches it: the original made the temporaries in another order (another candidate list in
+  the strength reducer). Find these by flipping pairs of pairs (both differences of a line, with IDMAP, residues
+  kept), not one relation at a time; then write the ring order out and check it before any edit search.
+- **A paren around a whole float expression costs a no-code node (op 263) and moves the next scheduling-region
+  cut (TL d3anim_WriteVerts round 52, 1067 -> 1053).** In a long loop body the 81-tuple regions follow the node
+  count; a fild that opens a region waits out its latency behind integer reloads, where the original issues
+  fild; fsub; fmul back to back. A macro's outer paren (`#define N(..) ((a - k) * w + ..) * c)` around all of it)
+  is one 263 per use: dropping it moved the cut three nodes per case and put the fsub in place. Read the cut in
+  `c2sched.py trace` (the block that holds the rest starts at the cut) and count the 263s per line.
+
 ### Decompiled pointer walks that were index loops
 
 - **A byte-offset do-while over a global record pointer (`off += 0x43; while (off < 0x14f218)`) with `[off+base]`
