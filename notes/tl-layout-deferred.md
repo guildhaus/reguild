@@ -6,6 +6,49 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 57 (2026-12-15): d3fl_PrepareWater byte (dcp 2845 -> 0)
+
+Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell. PrepareWater
+byte (room 4544, size 4530 = the image's): dcp 2845 -> 0; c1ids 381 -> 0 differing instructions; masked
+([esp + X] only, as mention.masked) 381 -> 0; masked with [ebp - X] too (this function has an ebp frame) 247 -> 0.
+Raw image (section bytes compared): .text 11580 -> 8737, .rdata 34, .data 0, .data1 0, .rsrc 0; file sizes equal.
+Scratch r57 (hh.py: fev = frame-masked / esp-masked / c1ids / size, side, fdiff; scan0.py / scanx.py /
+scan2s.py / scanxf.py: uniform, start-point and two-segment shift scans; orc.py: the oracle scored with the
+frame masked; edits.py / e*.py: hand edits with walk ranks; mut.py: climb's mutants, every operator; fmap.py:
+the ebp frame map). One commit, c46ba8b6. In order:
+
+1. **The plain form** (round 54's triage: write the head plainly first). Round 35's OURS-SIZE `mn` removed
+   (map->n everywhere, the exe's text): frame-masked 247 -> 95, but 4550 bytes (off room). The mask loop and the
+   diagonals were already right in it; what was left was the operand order of every `(j + 1) * map->n` and
+   `(j + 1) & map->mask` (map->n's / map->mask's load temporaries 0x7d3 / 0x7ed hash near 0x3d3 / 0x3ed and sort
+   before j + 1's 0x844: an id window, not a residue; the oracle with +1..+3 found nothing).
+2. **The dead block was a fit for the mn form.** A uniform shift scan over the whole 0x400 period (not +-64:
+   the valleys were at K = -96 .. -256 and +221 .. +501) gave 23 / 21 masked; dropping blocks of the disabled
+   smoothing / strip-check text (ours, round 8) moved the base 0x7a0 -> 0x700 (none of it), 0x740 (one
+   smoothing pass), 0x720 (the strip check): all in the window. Without the block at all: frame-masked 21, size
+   4530, only two frame slots of the seen loop wrong (and the SIB of the found-water loop right without the
+   `0 < y` residue edit an intermediate fit needed). The exe's src/d3_fl.c keeps its own block (its volume is
+   the exe's question).
+3. **Frame slots** (145 instructions differing in [ebp - X] only). fmap.py (ours -> image by aligned
+   instructions): one slot of ours, {vmin, map->n's strip-loop CSE, h0, regs}, went to two image slots; the
+   image's [ebp - 0x24] holds ip (the Lock target, tl:0x4373c6), h0 (tl:0x436ac6) and regs (tl:0x436ff5).
+   c2frame's X rows: ip conflicts with every local of the function (its address escapes). Declared as a block
+   local of the tile block it conflicts only inside it: every slot the image's but the seen loop's two bounds
+   (frame-masked 25, full 25). With the TL's other new locals (`int n, reg, nidx, start, vmin, vmax, i0, i1,
+   i2`) in the same block those two are right too (seen in the block swaps seen / msg: stays at function
+   scope). Other locals moved into the block (t, r, np, npoly, x1, y1, instrip, left, pos, msg): neutral.
+4. **The TileRegions stores' SIB** (`[edi + edx + 8]`, tl:0x43768b, 0x4376a8, 0x4376c1, 0x4376d6): the block
+   locals moved three walk entries (the strip loop's water[k] loads get their own value numbers). Start-point
+   scan: +1 or +2 entries (not +3) between add(map, #18) (rank 112) and add(t, #1b4) (rank 427, the t->wtregs
+   address). Spelling edits there (paren, compound, `!x` / `== 0`, ?: / if-else, size expressions, comparisons)
+   are all canonical: walk unchanged. climb's `counter` operator found it: the two cmask loops counting rows
+   with j and columns with i (the convention of the rest of the function; the exe's loops use i for rows) give
+   the residue, byte. Also byte but not taken: only the first of the two loops renamed, the x counter of the
+   strip loop renamed to an unrelated local, `regs[j].tex2 = tex; regs[j].tex = regs[j].tex2;`.
+
+Left: nothing in this function. The `(unsigned)k < 0xff` of the seen loop stays (the image's jae; `k < 0xff`,
+`k != 0xff` change the code).
+
 ## Round 56 (2026-12-15): d3anim_WriteVerts byte (dcp 1030 -> 0)
 
 Exe and server image=equal; TL byte 8464/8493, drafts 29, none off its room; no listed item fell. WriteVerts byte

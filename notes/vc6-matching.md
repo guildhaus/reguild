@@ -5445,6 +5445,31 @@ one-to-many row = a variable to split per block (the notes' "reused in several l
 variables to merge; a pure permutation of whole slots = counts / ties (simulate the K&R quicksort over the B
 rows); (4) re-fit ids.
 
+### Old fits first; an escaping address's scope; counters as walk entries (round 57)
+
+d3fl_PrepareWater (TL, 2845 -> byte in one round; scratch r57):
+- **Remove every earlier fit of the function at once before measuring the plain form.** An OURS-SIZE local and a
+  disabled block were each fitted to the other: without the local alone the frame-masked count fell 247 -> 95
+  (size off by 20), without both it was 21 with the size right. A disabled block is a volume fitted to the text
+  of its round; when the live text changes, check it is still needed (drop it, drop parts of it) before using it.
+- **Scan the whole period.** A uniform `C2IDS_IDSHIFT` scan of +-64 showed no valley; the valleys lay at -96 ..
+  -256 and +221 .. +501 (ids against symbol hashes repeat mod 0x400). Scan K over -0x200 .. 0x200 in steps of 32
+  first (blocks), then by 1 near the valleys (residues).
+- **Mask the frame for ebp frames too.** mention.masked masks `[esp + X]` only; an ebp-frame function needs
+  `[ebp - X]` masked as well (r57 hh.py fev), else the oracle's and the scans' counts are frame offsets.
+- **An address-taken scalar's scope bounds its conflicts.** c2frame's rule that scope never enters holds for
+  locals whose address does not escape. A local whose address goes to a call (`Lock(.., (BYTE **)&ip, 0)`)
+  conflicts with every local of the function when declared at function scope (c2frame X row), and only with
+  those of its block when declared in a block. Evidence for the block form: the image shares the escaping
+  local's slot with locals outside that block (PrepareWater's [ebp - 0x24]: ip, h0 of the ramps loop, regs).
+  Other block locals declared with it move the packing too (there: the seen loop's two bounds); try the group a
+  later addition to the function would have brought.
+- **Loop counter names are walk entries, code-neutral when the loop keeps no counter.** Comparisons, parens,
+  compound assignments, `!x` / `== 0`, ?: / if-else and size expressions were all canonical (walk unchanged);
+  renaming the counters of two loops (rows j, columns i, as the rest of the function) took 3 entries out in
+  front of the t->wtregs address (+1 mod 4) and set the residue its SIB needed. climb.py's `counter` operator generates these (`mut.py` in r57 runs every
+  operator over a line range).
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has
