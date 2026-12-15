@@ -6,6 +6,25 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 77 (2026-12-15): d3sm_Build byte (dcp 24 -> 0)
+
+Exe and server image=equal; TL byte 8480 -> 8481, drafts 13 -> 12; no listed item fell. d3sm_Build (tl:0x450350,
+unit d3_sm, room 1136): dcp 24 -> 0, masked 0 -> 0, size 1136 = room. Raw image: .text 3832 -> 3808, .rdata 34,
+.data 0, .data1 0, .rsrc 0, headers 0. Scratch r77 (gen1.py: the variants; raw.py: the raw per-section count).
+
+- **The 24 bytes were one cause, operand order** (not frame slots: masked 0 because `fld [ebp + 0xc]; fadd
+  [ebp - 0xac]` and the reverse mask alike): the three corner[3] sums (tl:0x45053e / 0x45054d / 0x45055c) load
+  the product first. `c2ids --keys` on today's text: ax is a leaf local, id 0xc0 (hash 0x1800), corner[2].x a
+  piece, id 0xc6 (0x18c0): the piece sorts first, as in the exe (0xcc / 0xd2, byte there with the same text).
+- **Lever**: no ax / ay / az locals in the TL's; corner[3] repeats corner[1]'s products, `corner[3].x =
+  corner[2].x + f * t->scale;` .., and C2 makes each product one CSE temporary (home [ebp + 0xc], the slot ax
+  had). A CSE temporary hashes `(id << 6) & 0xffff` with an optimizer id (>= 0x220 here): far above the corner
+  pieces' `id << 5`. Byte with either operand order and with or without the dead `float ax, ay, az;`
+  declaration (4 of 4 variants); kept: corner[2] first (the exe's order), no declaration. Round 16 / the d3 polish
+  pass had tried every spelling that kept the named ax (all one code).
+- Not re-measured: round 73's dead `if (0)` id-base block of d3sm_ShadowCB (that function stays byte; d3sm_Build
+  needed no id fit).
+
 ## Round 76 (2026-12-15): d3_CornerCB byte (dcp 56 -> 0)
 
 Exe and server image=equal; TL byte 8479 -> 8480, drafts 14 -> 13; no listed item fell. d3_CornerCB (tl:0x43cd80,

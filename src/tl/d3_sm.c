@@ -351,11 +351,11 @@ void d3sm_Replace(D3SM *h, int from, int to) {
 }
 /* 0x45e620, (re)builds the map from the terrain and the objects of the default scene.
    tl:0x450350: the TL's does not move the camera, transforms nothing and leaves the triangles to d3sm_ShadowCB.
-   Draft (tl): the three corner[3] sums load corner[2] first (the image: ax / ay / az), and the callback is the exe's
-   d3sm_ShadowCB. The d3 polish pass tried (= control): the sums' operands swapped or parenthesized, ax / ay / az
-   assigned in statements of their own or after o in corner[1]'s sums, declared first in the block or at the
-   function's top; round 16: a zero index on corner[2] (`corner[i - i + 2]`), `(&corner[2])->x`, and
-   `corner[3].x = ax; corner[3].x += corner[2].x` (all one code), a D3VECTOR for ax / ay / az (104). */
+   The TL's has no ax / ay / az locals (round 77): corner[3] repeats the products `f * t->scale` .. of corner[1],
+   which C2 makes one CSE temporary each (its home [ebp + 0xc], t's slot). The image's `fld [ebp + 0xc]; fadd
+   [corner[2]]` (tl:0x45053e / 0x45054d / 0x45055c) is that temporary loaded first: a CSE temporary's hash
+   ((id << 6) & 0xffff, optimizer ids) outranks the corner pieces, where the exe's named ax (id 0xc0 on this text)
+   sorted below corner[2].x (0xc6). */
 
 void d3sm_Build(D3SM *h, D3FLMAP *t) {
   D3VECTOR4 pos;
@@ -390,7 +390,6 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     D3VECTOR4 mx;
     D3VECTOR4 o;
     D3VECTOR4 d;
-    float ax, ay, az;
 
     top = 0;
     bot = 0xff;
@@ -408,15 +407,15 @@ void d3sm_Build(D3SM *h, D3FLMAP *t) {
     corner[0].y = o.y;
     corner[0].z = o.z;
     f = (float)t->size;
-    corner[1].x = (ax = f * t->scale) + o.x;
-    corner[1].y = (ay = f * t->xAxisY) + o.y;
-    corner[1].z = (az = f * t->xAxisZ) + o.z;
+    corner[1].x = f * t->scale + o.x;
+    corner[1].y = f * t->xAxisY + o.y;
+    corner[1].z = f * t->xAxisZ + o.z;
     corner[2].x = f * t->zAxisX + o.x;
     corner[2].y = f * t->zAxisY + o.y;
     corner[2].z = f * t->negScale + o.z;
-    corner[3].x = corner[2].x + ax;
-    corner[3].y = corner[2].y + ay;
-    corner[3].z = corner[2].z + az;
+    corner[3].x = corner[2].x + f * t->scale;
+    corner[3].y = corner[2].y + f * t->xAxisY;
+    corner[3].z = corner[2].z + f * t->xAxisZ;
     d.x = top * t->yAxisX;
     d.y = top * t->hscale;
     d.z = top * t->yAxisZ;

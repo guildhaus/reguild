@@ -8244,6 +8244,13 @@ the stack at every instruction.
   original needed `flake->sy1 = y = ...; flake->sy2 = y + s;`. A CSE'd product keeps the shared node's order
   (`o[1] = m[2]*m[5]; o[0] = m[3]*m[1] - m[2]*m[5];` m2 first, alone m5 first); stores through a `D3MATRIX *` field
   or `float *` kill the CSE.
+- **The reverse: a named local the image loads FIRST against a struct piece (`fld [local]; fadd [piece]`, ours
+  the piece first, every spelling with the local one code)**: the original had no local; it repeated the
+  expression (`c[1].x = f * t->scale + o.x; .. c[3].x = c[2].x + f * t->scale;`), C2 made it one CSE temporary
+  (`(id << 6) & 0xffff` with an optimizer id: above any local's or piece's `id << 5`), stored in the slot the
+  local had. Check `c2ids --keys`: if the local's id is below the piece's and the local is only a saved
+  subexpression, try the repeated expression first (TL d3sm_Build 24 -> byte; the exe's copy keeps the named
+  ax and loads the piece first).
 - **`m[k]` operand order in products / dot products**: rank depends on the element spelling (`m[k]` / `src->_ij` /
   `((float *)src)[k]`); hill-climb each element's spelling block by block with dcp try and a generated variants
   file (d3_MatInverse 328 -> 67 lines, byte only as macros: "4x4 inverse" below); `((float *)p)[i]` moved what 3000+ permutations did not. Dot product:
