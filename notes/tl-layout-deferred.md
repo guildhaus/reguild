@@ -6,6 +6,59 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 55 (2026-12-15): d3anim_WriteVerts masked 9 -> 3, dcp 1055 -> 1030; the second term sort
+
+Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room; no listed item fell. WriteVerts: dcp
+1055 -> 1030 (room 4128, size 4127 = the image's), c1ids 188 -> 165 differing instructions (1031 -> 1006 bytes),
+masked 9 -> 3. Raw image (section bytes compared): headers 0, .text 12610, .rdata 34, .data 0, .data1 0, .rsrc 0;
+total 12644, file sizes equal. Scratch r55 (model.py: the two sorts; joint.py / perm.py / perm2.py: the searches;
+ord.py: the emission order of case 3's products from a compile; fmap2.py: the frame map by esp depth).
+
+**What the masked count hid.** S and B are arrays indexed by k, so their pieces sit at fixed offsets: an `fmul
+[esp + X]` on S that differs from the image in X only is an operand order, not a frame slot. In case 3 all three
+point lines emitted their six products in another order than the image (x: S[2][3], S[0][0], S[1][0], S[2][0],
+S[0][3], S[1][3] against the image's S[2][3], S[1][0], S[0][0], S[0][3], S[2][0], S[1][3]; y: S[2][4] three places
+late; z: S[0][2] / S[2][5] first in the image); the masked diff showed one pair of them. Check: map our offsets to
+the image's over the aligned instructions (fmap2.py); a region whose map is not one-to-one is not frame slots.
+
+**The second sort** (read from c2ids --keys dumps and checked by compiles that move one S piece's id): after strength reduction a line's terms are sorted
+again, grouped by address form (`[difference + base]` first, then `[iv - c]`, then `[iv]`), inside a group by
+(difference id + 2 * base id + S id) mod 0x400 descending (operands of the add in H order), ties in the first sort's order; `[iv -
+c]` by iv + S, ties to the larger c. A model of both sorts (model.py: first sort pk + S with ties in written
+order = the lists; second sort as above) reproduces all nine lines of the compile.
+
+**Solved with the model.** The image's emission orders need S pieces numbered with gaps (S[2][4] >= S[1][1] + 10,
+S[2][5] >= S[1][2] + 10, S[0][3] >= S[2][0] + 12 against the IVs, S[0][2] close to S[2][5] i.e. not split by the
+0x19f -> 0x240 block jump). No per-line term order with the B terms as a block, no structured order (slot / frame
+/ axis in any priority), and no uniform optimizer shift does it (searched); per-line orders with B terms
+interleaved do for x and y but not for z. A block of S stores in front of the switch does: annealing over the
+block's order (the model as score) found 0 violations from 16 stores up (12: 1 violation), and the compiler gives
+the image's order in all three lines at once. With it the z line's round-54 placement is no longer needed (plain
+again, same code). The block is a fit and marked so in the source.
+Then: the block's volume moved the `[difference + pointer]` reads (one-slot + three-slot copy behind the switch
+instead of three one-slot copies: masked 8, all case-3 reads right, the latch's `add ecx, 3` right). The three
+points reads of each case (`fadd [ebx + edx]` case 3, `[edx + ebx]` cases 2 / 1) need the `m + 0x27c`
+temporary's walk rank = 2 mod 4: the load's key keeps (id & 3) << 14 | 7, which must lie between case 1's i * 12
+hash (0x7940) and case 3's (0xbc00). With the block, `mul(i, #c)` and `add(m, #27c)` swap places in the walk (both
+orders are self-consistent; the symbol ids of the block decide), rank 0x48. Parens around f1->radius / f2->radius
+inside the max add two walk entries in front of it (no code change): 0x84a, the points reads right (masked 3).
+
+**Left in WriteVerts (masked 3):**
+- tl:0x42f854 (case 2 y, `[ebx + ecx]`): with the +2 its pk[0][0] difference is 0x1400 = 0 mod 0x400, below its
+  base 0x1346. Needs 1..9 walk entries fewer behind the m->points temporary (all strength-reduction temporaries
+  come after the walk), or one C1 block less with 23 or more entries more (IDSHIFT scan of both, to 23). `c1ids solve
+  --map 1400:1347-13ff --modulus 1024 --generated`: 985 mutants, only +2 / +3 shifts, none fits. Removing two
+  entries in front instead (the -2 side, masked 2 by IDSHIFT) is not reachable either: the only paren entries
+  there are the (sl->weight) and (w[k][..]) parens, which the blend products need (masked 49..57 without them).
+- tl:0x42fa3b (case 2 nz fmul): the region cut, as round 54 (c2sched trace: case 2's body region ends with the nz
+  fild / fsub at nodes 80 / 81, the 263 and fmul fall into the next). Two no-code nodes fewer in front of it; the
+  normal lines' op 263 nodes are not made by the macro's parens around wa / wb (removing them changes nothing)
+  nor removed by `(float)(..)` for a paren, other operand orders or the constant first (all measured: no change).
+- Frame slots: 115 instructions differ in [esp + X] only (S / B, pk, nm, w and the loop's spill slots map
+  one-to-one; about 30 4-byte slots are permuted, fmap2.py by esp depth). Not worked this round: each code change
+  above moves the counts c2frame sorts by, so the slots come after the two items above
+  (`c2frame.py src/tl/d3_anim.c d3anim_WriteVerts --target tl --names` gives the table).
+
 ## Round 54 (2026-12-15): why the drafts stalled; d3anim_WriteVerts 35 -> 9 masked; tools/c1ids/mention.py
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30, none off its room; no listed item fell. WriteVerts: dcp

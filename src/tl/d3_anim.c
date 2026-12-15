@@ -1908,7 +1908,8 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
      tl:0x42f48b) need them numbered in an order the live lines do not give (the header comment). The order
      here was solved for with the id model of notes/vc6-matching.md (round 55: the emission orders of all nine
      lines and the nine candidate lists) and checked on the compiler; S[0][3] and S[2][3] stay with their first
-     live mention. Other orders do the same; no shorter block of these stores was found (searched down to 2). */
+     live mention. Other orders do the same; the model found none with fewer than 16 stores (12: one line
+     off). */
   if (0) {
     S[2][0] = 0.0f;
     S[0][2] = 0.0f;

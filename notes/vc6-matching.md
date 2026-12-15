@@ -5360,8 +5360,37 @@ What each class of blocker is, in these terms:
 - **Register priority with no source form** (d2_CreateWindow, sv_*ButtonRow, d3s_*): the priority is use counts
   over the candidate's range. Before another hksweep, check with `mention.py subs` / c2base whether the loop's
   lists and bases are the image's: a wrong base changes every count the sweep then tries to compensate.
-- **Frame slot order** (d2_LoadBank, d3iot_ExpandVerts, WriteVerts' ~180 instructions): last, after everything
+- **Frame slot order** (d2_LoadBank, d3iot_ExpandVerts, WriteVerts' 115 instructions after round 55): last, after everything
   above, since each code change moves the counts c2frame sorts by.
+
+### The second term sort, after strength reduction; a mention block solved by a model (round 55)
+
+Round 54's step 3 settles the candidate LISTS. The order a line's products are EMITTED in is a second decision,
+and a masked compare does not see it when the multipliers are pieces of a local array: `fmul [esp + X]` on S[a][c]
+differs from the image in X only, so it looks like a frame slot. Check before calling anything a frame slot: map
+our offsets to the image's over the aligned instructions (by esp depth); a fixed-offset array whose map is not the
+identity is an operand order. d3anim_WriteVerts had 18 products of case 3 in other orders under "masked 9".
+
+The second sort (read from c2ids --keys, checked by compiles that move one S piece's id): after strength reduction
+the terms of a line are sorted again, grouped by address form, `[difference + base]` first, then `[iv - c]`, then
+`[iv]`. Inside the first group the key is (difference id + 2 * base id + id(S)) mod 0x400, descending (the add's
+operands in H order); inside `[iv - c]` iv + id(S), ties to the larger c; ties otherwise keep the first sort's
+order. A uniform shift of the temporaries cancels between the terms of one line (except where a sum wraps past
+0x400), so the emission order is a question of the S ids, i.e. of first mentions.
+
+Method that worked (scratch r55 model.py / perm.py): write both sorts as a model (first sort: id(pk) + id(S), ties
+in written order -> the lists; second sort as above with the temporaries' ids from one compile -> the emission
+order), check it reproduces every line of a compile, then search the mention order with the model as the score
+(simulated annealing over the order of an `if (0) { S[a][c] = 0.0f; .. }` block in front of the code), and only
+then compile the winners. No per-line term order and no structured order did it for WriteVerts; a 16-store block
+did, first time on the compiler. Then re-fit the dead text's volume behind the code (the block moves the walk).
+
+A load's key keeps only `(id & 3) << 14 | 7` of its address temporary: a `[temp + 0]` operand against a register
+of another hash is decided by the temporary's walk rank mod 4. Two walk entries are a pair of parens around a
+non-lvalue subexpression in front of the temporary's first use (no code); WriteVerts' m->points reads.
+
+Harness pitfall: c1ids.Func reads the function's body from the tree. A candidate written into the tree for
+another tool (c2sched) is applied twice by every later harness probe; restore the file before measuring again.
 
 ### The id oracle (tools/c1ids, round 45)
 
