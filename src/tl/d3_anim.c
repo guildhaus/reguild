@@ -1824,11 +1824,14 @@ typedef struct D3ANIMVERT {
    `m + 0x27c` temporary, so its walk rank must be 2 mod 4 (between case 1's i * 12 hash and case 3's). The
    parens around f1->radius / f2->radius inside the max are two walk entries in front of it (ours, chosen by the
    image: the code is the same).
-   Draft: case 3 and case 1 are the image's but for frame slots; left are case 2's y read tl:0x42f854 (`[ebx +
-   ecx]`: its pk[0][0] difference wraps past 0x400 with the two entries above; two walk entries fewer behind the
-   m->points temporary would keep it, none found), the nz line's fmul in case 2 (tl:0x42fa3b, the region cut:
-   two no-code nodes fewer in front of it), and the frame slots of the temporaries and locals.
-   notes/tl-layout-deferred.md rounds 54 and 55. */
+   The slot index is an if / else, not `k = main != sl ? n : 0` (chosen by the image, round 56): the conditional
+   expression is one select tuple whose later walks add 9 entries behind the m->points temporary (same code), and
+   with them case 2's pk[0][0] difference (tl:0x42f854 `mov dl, [ebx + ecx]`) wraps past 0x400 below its base.
+   Any 1..8 entries fewer there keep it; the if / else gives 9 fewer and changes nothing else.
+   Draft: cases 3, 2 and 1 are the image's but for frame slots and the nz line's fmul in case 2 (tl:0x42fa3b, a
+   scheduling region cut: the region that ends at the nz line's fild / fsub needs one no-code node fewer in front
+   of it; notes/tl-layout-deferred.md round 56).
+   notes/tl-layout-deferred.md rounds 54 to 56. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -1851,7 +1854,10 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   for (j = 0, t = &s->slots[0].nextFrame; j < 3; j++, t += sizeof(D3ANIMSLOT) / sizeof(int)) {
 #define sl ((D3ANIMSLOT *)(t - 1)) /* ours: the slot the walk's pointer is in */
     if (sl->data && sl->weight != 0.0f) {
-      k = main != sl ? n : 0;
+      if (main == sl)
+        k = 0;
+      else
+        k = n;
       sx1 = (sl->weight) * sl->data->frames[sl->frame].scale.x;
       f1 = &sl->data->frames[sl->frame];
       S[k][0] = sx1;
