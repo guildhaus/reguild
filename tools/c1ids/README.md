@@ -114,7 +114,7 @@ differences. `mention.py` (same directory, same proxy and compile path as c1ids)
 
 Validation: d3anim_WriteVerts (TL). `subs` showed the image's nine lists; the plain term order gives five, one
 late mention of S[0][5] (the z line's pk[0][1] product at the statement's end) eight, with all nine base
-registers and the image's size; a uniform id shift scan (`C2IDS_IDSHIFT`) then showed a valley that disabled
+registers and the image's size; a uniform id shift scan (`C2IDS_IDSHIFT`, every number hex: write `0x`, see tools/c2dag/c2ids.py) then showed a valley that disabled
 code behind the switch realizes: all nine lists, 35 -> 9 masked instructions (c1ids diff 249 -> 188). The block search itself was
 checked on the same function (a three-statement block changes the lists as the model says) and on
 d3anim_CalculateAnimNormals, where it showed the side effect to watch: the fifth statement of a block adds a C1

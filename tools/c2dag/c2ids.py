@@ -39,6 +39,13 @@ temporaries' ids: `VN id=701 op=26e : k2:6 #10` is `sym#6 + 0x10` (k2:ID a symbo
 k6:ID the dereference of an address entry). One entry per textually distinct expression (after the canonical
 forms), in IL order; dead code, empty ifs and sum spellings add none, a float / double detour or another loop
 variable do. The rank of a field address's first occurrence, mod 4, is what orders the pair above.
+
+What-if environment (set it around the call; the proxy reads it): C2IDS_IDSHIFT=LO:HI:DELTA,.. (ids in [LO, HI)
+hashed as id + DELTA) and C2IDS_IDMAP=ID:NEW,.. (one id hashed as another). EVERY NUMBER IN THEM IS HEX, with or
+without `0x`: write `0x` (`C2IDS_IDSHIFT=0x300:0x100000:-0x20`). A bare number of two or more decimal digits
+(`304`, `100000`) is still read as hex, as the notes' older values mean, but is reported as ambiguous (stderr and
+a WARNING line in the output); C2IDS_STRICTHEX=1 rejects it (nothing from it on is shifted / mapped). A scan that
+formats its bounds with %d shifts the wrong ids: format with 0x%x.
 """
 import argparse, os, re, shutil, subprocess, sys
 
@@ -93,7 +100,11 @@ def run(c, func, lo, hi, acct=False, keys=False, vn=False):
                         "/Fo" + os.path.splitext(c)[0] + ".obj", c], env=e, cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit("compile failed:\n" + "\n".join(l for l in r.stdout.splitlines() if "error" in l))
-    return open(out, encoding="latin-1").read() if os.path.exists(out) else ""
+    text = open(out, encoding="latin-1").read() if os.path.exists(out) else ""
+    for l in text.splitlines():
+        if l.startswith("WARNING "):        # an ambiguous C2IDS_IDSHIFT / C2IDS_IDMAP number (see below)
+            print("c2ids: " + l, file=sys.stderr)
+    return text
 
 
 def key(kind, sid, typ, has_def):

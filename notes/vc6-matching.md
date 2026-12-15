@@ -4833,7 +4833,10 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   across variants: it is constant over spellings and declarations and moves only with which loops share a
   counter symbol.
 - **Tool pitfall: `C2IDS_IDSHIFT=LO:HI:K` reads LO / HI as hex.** A scan that formats them with %d shifts other ids
-  (decimal 304 = 0x130 printed, id 0x304 shifted): format with %x, or every "sensitive id" is misnamed.
+  (decimal 304 = 0x130 printed, id 0x304 shifted): format with %x, or every "sensitive id" is misnamed. Since
+  round 75 the proxy takes `0x` (`C2IDS_IDSHIFT=0x300:0x100000:-0x20`; IDMAP too), warns on a bare number of two
+  or more decimal digits (stderr, a WARNING line in the .ids output, echoed by c2ids.py) and rejects it with
+  C2IDS_STRICTHEX=1. Write `0x` always.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,

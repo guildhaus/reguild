@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <ctype.h>
 
 typedef int (__stdcall *INVOKE)(void *, void *, void *);
 typedef int (__stdcall *ABORT)(void *);
@@ -210,9 +211,9 @@ static void __cdecl hVn(int ecx)
     }
     fprintf(out, "\n");
 }
-/* C2IDS_IDMAP=ID:NEW,... (hex): inside the traced function the sort-key hash FUN_1071f7f0 (its only users are the
-   key computations FUN_1071f734 / FUN_1071f5e8 / FUN_1071fd83) sees symbol ID as id NEW (a symbol without a
-   defining tuple: an optimizer temporary, a local, a global). Nothing else reads the changed id, so the listing
+/* C2IDS_IDMAP=ID:NEW,... (hex, see hexnum): inside the traced function the sort-key hash FUN_1071f7f0 (its
+   only users are the key computations FUN_1071f734 / FUN_1071f5e8 / FUN_1071fd83) sees symbol ID as id NEW (a
+   symbol without a defining tuple: an optimizer temporary, a local, a global). Nothing else reads the changed id, so the listing
    is the code the function would have if only that id (its residue, its window) were different: the what-if
    oracle of tools/c1ids. */
 typedef unsigned __int64 (__fastcall *HASHF)(void *);
@@ -238,7 +239,8 @@ static unsigned __int64 __fastcall myHash(void *o)
                     U32(sy, 0x1c) = id;
                     return r;
                 }
-            for (i = 0; i < nshift; i++)        /* C2IDS_IDSHIFT=LO:HI:DELTA,..: ids in [LO, HI) moved by DELTA */
+            /* C2IDS_IDSHIFT=0xLO:0xHI:0xDELTA,..: ids in [LO, HI) moved by DELTA (hex, see hexnum) */
+            for (i = 0; i < nshift; i++)
                 if (id >= shiftLo[i] && id < shiftHi[i]) {
                     U32(sy, 0x1c) = id + shiftBy[i];
                     r = origHash(o);
@@ -249,6 +251,34 @@ static unsigned __int64 __fastcall myHash(void *o)
     }
     return origHash(o);
 }
+/* One LO / HI / DELTA / ID of C2IDS_IDSHIFT and C2IDS_IDMAP: ALWAYS HEX. Write `0x` (`-0x` for a negative
+   DELTA) to say so; a bare number is still read as hex (the notes' existing values), but one of two or more
+   decimal digits only (`304`, `100`) is ambiguous: it is reported on stderr and in C2IDS_OUT as the hex value it
+   was taken for, and with C2IDS_STRICTHEX=1 it is rejected (the rest of the variable is ignored, nothing past
+   it is shifted or mapped). Three rounds lost time passing decimal. */
+static int hexnum(const char *var, const char *s, char **e, long *v)
+{
+    const char *p = s + (*s == '-' || *s == '+');
+    int digits = 0, dec = 1, strict;
+    const char *st = getenv("C2IDS_STRICTHEX");
+    *v = *s == '-' ? strtol(s, e, 16) : (long)strtoul(s, e, 16);
+    if (*e == s)
+        return 0;
+    if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X'))
+        return *e > p + 2;      /* explicit hex */
+    for (; p < *e; p++, digits++)
+        if (!isdigit((unsigned char)*p))
+            dec = 0;
+    if (!dec || digits < 2)
+        return 1;               /* a hex letter in it, or one digit: the same in both bases */
+    strict = st && *st && *st != '0';
+    fprintf(stderr, "c2ids: %s `%.*s` is ambiguous: %s as hex 0x%lx (decimal %ld); write it with 0x\n",
+            var, (int)(*e - s), s, strict ? "REJECTED (C2IDS_STRICTHEX); bare numbers are read" : "read", *v, *v);
+    if (out)
+        fprintf(out, "WARNING %s `%.*s` %s as hex 0x%lx (decimal %ld)\n", var, (int)(*e - s), s,
+                strict ? "rejected; bare numbers are read" : "read", *v, *v);
+    return !strict;
+}
 static void hashhook(unsigned char *fn)
 {
     static const unsigned char pro[] = { 0x56, 0x57, 0x8b, 0xf9, 0x8a, 0x47, 0x08 };
@@ -258,14 +288,17 @@ static void hashhook(unsigned char *fn)
     const char *sh = getenv("C2IDS_IDSHIFT");
     char *e;
     if (sh && *sh && !memcmp(fn, pro, sizeof(pro)))
-        while (*sh && nshift < 64) {         /* LO:HI:DELTA (hex, DELTA may be negative) */
-            shiftLo[nshift] = strtoul(sh, &e, 16);
-            if (*e != ':')
+        while (*sh && nshift < 64) {         /* LO:HI:DELTA (hex, see hexnum; DELTA may be negative) */
+            long a, b, d;
+            if (!hexnum("C2IDS_IDSHIFT LO", sh, &e, &a) || *e != ':')
                 break;
-            shiftHi[nshift] = strtoul(e + 1, &e, 16);
-            if (*e != ':')
+            if (!hexnum("C2IDS_IDSHIFT HI", e + 1, &e, &b) || *e != ':')
                 break;
-            shiftBy[nshift++] = strtol(e + 1, &e, 16);
+            if (!hexnum("C2IDS_IDSHIFT DELTA", e + 1, &e, &d))
+                break;
+            shiftLo[nshift] = (unsigned long)a;
+            shiftHi[nshift] = (unsigned long)b;
+            shiftBy[nshift++] = d;
             sh = *e == ',' ? e + 1 : e;
         }
     if (!m)
@@ -273,10 +306,13 @@ static void hashhook(unsigned char *fn)
     if ((!*m && !nshift) || memcmp(fn, pro, sizeof(pro)))
         return;
     while (*m && nmap < 512) {
-        mapFrom[nmap] = strtoul(m, &e, 16);
-        if (*e != ':')
+        long a, b;
+        if (!hexnum("C2IDS_IDMAP ID", m, &e, &a) || *e != ':')
             break;
-        mapTo[nmap++] = strtoul(e + 1, &e, 16);
+        if (!hexnum("C2IDS_IDMAP NEW", e + 1, &e, &b))
+            break;
+        mapFrom[nmap] = (unsigned long)a;
+        mapTo[nmap++] = (unsigned long)b;
         m = *e == ',' ? e + 1 : e;
     }
     st = (unsigned char *)VirtualAlloc(0, 16, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
