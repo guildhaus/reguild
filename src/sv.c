@@ -6211,30 +6211,19 @@ void sv_SetStatusText(char *s) {
    labels are the n string arguments; every button is as wide as the widest label + 0x20, the ids go to out[]. The
    buttons are spread evenly over the window's width, or, when they do not fit, put side by side 8 apart and centred */
 
-/* tl:0x51c350, draft: the TL keeps wmax in ecx across the width step (ours reloads it from the frame); the code
-   is otherwise the exe's. Tried (polish pass): wmax = 0 before or after win / va_start or in the for's init, the
-   declaration order, step = 8 + wmax, the centring through one difference (abs, negation), x -= wmax / 2 before
-   the loop, out[i] for id, d2_WinsTbl[f] for win; not declaration-set sensitive (0..63 externs). The image's entry
-   stores the 0 through ecx (xor ecx, ecx; mov [wmax], ecx, tl:0x51c37c); wmax = w = 0, = x = 0, = step = 0, row = 0
-   or id = 0 beside it change nothing (polish round 4). What the image needs (c2trace, round 11, the same for
-   sv_TabButtonRow): its wmax piece of the entry and the width step (lines wmax = 0, the two tests, step, wmax / 2)
-   in ecx, row in edx, n in edi. Ours gives row ecx (prio 56, popped before that piece, prio 29, and before n,
-   38), so the piece is cut and n takes edi; row avoids ecx only when an unprocessed neighbour has ecx as its ONLY
-   register with savings > 0 (the exe: f's piece, 2 refs more in the 0x3c4-stride win address) or the piece is
-   served first. Round 11 ruled out (all = control or worse): win = .. before wmax = 0 (the image's order: the win
-   lea uses ecx before the zero), row inline / n * step / operand and arm orders / else first / x < wmax, a d or x
-   temp for the centring, abs, k = n + 1, step = w / (n + 1) with x = step in the else, x -= wmax / 2 anywhere,
-   labels + i / &labels[i][0] / s = labels[i] / a char *p walk in either loop, a countdown k in the label loop,
-   a separate j per loop, va_end dropped or late, register / declaration order, dead stores (id = f, x = 0, ..),
-   a plain use of any one local at any statement (d2_ClickId = v probes: none gives the image's allocation),
-   a (short) cast on the width (wmax then gets ecx, row still ecx).
-   Round 68: the whole remaining difference is ONE allocator decision plus the entry order below. With the TL
-   order `win = ..; wmax = 0;` each of three probes gives the image's code (masked 0, raw 328): wmax#2 (pass 3,
-   prio 29) raised to 57+ (C2HACKQ=31:500: popped before row#1, 56), f#2 (pass 3, ecx its only register) given
-   savings 1+ (C2SAVQ=32:2: row then avoids ecx, 100 x savings), or edi removed from wmax#2 (C2AVAILQ=31:8: wmax
-   then has ecx only, same effect); the same three probes make sv_TabButtonRow's two-arm form byte too. ~300
-   source forms (r68 scratch: spellings, pairs of 22 edits, row / step / half / max locals, IV orders, block
-   forms) leave all three values unchanged: no source lever found. */
+/* tl:0x51c350. Both targets compile this one text. What the TL image shows and the exe's does not (round 70):
+   - the slider's x is computed from the index, `x + i * step - wmax / 2`, with no `x += step` in the for header.
+     The code is the same strength-reduced walk either way (`add ebx, ebp` behind `inc esi; add edi, 0x40`), but
+     the index form makes x's induction temporary a round later than the labels' (i * step, + x, - wmax / 2 against
+     i * 0x40, + labels), so the preheader's IL initialises the labels pointer BEFORE it reads wmax for wmax / 2:
+     the labels pointer (edi) then interferes with wmax's piece of the entry and the width step, that piece has
+     ecx alone, row avoids ecx (edx) and n keeps edi (tl:0x51c3d7 `mov eax, ecx`, 0x51c3f3 `mov edx, ebp`). With
+     `x += step` in the header the x temporary is made first and wmax dies before the labels pointer is born
+     (rounds 11..69: 29 instructions off, no other form of ~2300 moved it). The exe's wmax lives in ebx, so the
+     exe's code does not tell the two forms apart (both byte);
+   - `win = ..` in front of `wmax = 0`: tl:0x51c371 `lea ecx, [..d2_WinsTbl]; mov [win], ecx; xor ecx, ecx; mov
+     [wmax], ecx`, the win lea's ecx before the zero (the other order: 12 instructions off in the TL; the exe is
+     byte with both). */
 void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6242,15 +6231,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
   char *s;
   va_list ap;
 
-#ifdef DCP_TARGET_tl
-  /* the image (tl:0x51c371): `lea ecx, [..d2_WinsTbl]; mov [win], ecx; xor ecx, ecx; mov [wmax], ecx`, the win
-     lea's ecx before the zero; with the allocation probes above this order is byte, `wmax = 0` first is 12 off */
   win = &d2_WinsTbl[f];
   wmax = 0;
-#else
-  wmax = 0;
-  win = &d2_WinsTbl[f];
-#endif
   va_start(ap, n);
   for (i = 0; i < n; i++) {
     s = va_arg(ap, char *);
@@ -6271,8 +6253,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
       x = (w - row) / 2 + step / 2;
   } else
     step = x;
-  for (i = 0; i < n; i++, x += step) {
-    id = d2_WinCreateSlider(x - wmax / 2, y, 0xbf, labels[i], f);
+  for (i = 0; i < n; i++) {
+    id = d2_WinCreateSlider(x + i * step - wmax / 2, y, 0xbf, labels[i], f);
     out[i] = id;
     d2_Objs_ptr[id].font = 0x53;
     d2_SetObjWidth(id, wmax);
@@ -6282,9 +6264,8 @@ void sv_ButtonRow(int f, int y, int *out, int n, ...) {
    row in the window f at the height y, labelled with the n string arguments, as wide as the widest label + 0x20,
    spread evenly or put side by side 8 apart and centred; the ids go to out[] */
 
-/* tl:0x51c4a0, draft: as sv_ButtonRow's, the TL keeps wmax in ecx across the width step (ours reloads it from the
-   frame, 16 bytes over the room with the two arms: raw 323 against 319, the immediate zero store and the reload
-   are the 4 bytes; at the room since round 35 with the OURS-SIZE centring below); the code is otherwise the exe's. The allocation it needs and what round 11 ruled out: sv_ButtonRow's note. */
+/* tl:0x51c4a0: sv_ButtonRow's text (the index form of the slider's x and win first, see there; the TL image has
+   the two centring arms, tl:0x51c53f / 0x51c559, and keeps wmax in ecx across the width step) */
 void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   char labels[0x20][0x40];
   D2WIN *win;
@@ -6292,8 +6273,8 @@ void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   char *s;
   va_list ap;
 
-  wmax = 0;
   win = &d2_WinsTbl[f];
+  wmax = 0;
   va_start(ap, n);
   for (i = 0; i < n; i++) {
     s = va_arg(ap, char *);
@@ -6308,25 +6289,14 @@ void sv_TabButtonRow(int f, int y, int *out, int n, ...) {
   if (wmax > x) {
     step = wmax + 8;
     row = step * n;
-#ifdef DCP_TARGET_tl
-    /* OURS-SIZE (round 35): the centring through one difference, ours; the image has the two arms below
-       (tl:0x51c53f / 0x51c559) and keeps wmax in ecx, which no source form of rounds 11..33 reaches (`if (0)`
-       blocks and self assignments at every statement leave the function unchanged). The one difference is
-       the same value and brings the function to its room (336 -> 320; raw 323 -> 317, the image's 319). */
-    x = row - w;
-    if (x < 0)
-      x = -x;
-    x = x / 2 + step / 2;
-#else
     if (row > w)
       x = (row - w) / 2 + step / 2;
     else
       x = (w - row) / 2 + step / 2;
-#endif
   } else
     step = x;
-  for (i = 0; i < n; i++, x += step) {
-    id = d2_WinCreateSlider(x - wmax / 2, y, 0xc5, labels[i], f);
+  for (i = 0; i < n; i++) {
+    id = d2_WinCreateSlider(x + i * step - wmax / 2, y, 0xc5, labels[i], f);
     out[i] = id;
     d2_Objs_ptr[id].font = 0x54;
     d2_SetObjWidth(id, wmax);
