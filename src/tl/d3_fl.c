@@ -573,9 +573,11 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    register piece (edi) over head and step; with the body nested the step joins the cost test's region, mask is
    cut there and lives in memory at the step, its head piece in eax with the reload on the back edge (tl:0x43531f,
    the `jmp` over it at tl:0x43531d) as in the image.
-   Draft: the (n + 1) temporary of the vertex sums in edx where the image has ecx (tl:0x4359a9 /
-   0x4360b7; pass 1 assigns it among six candidates of equal priority), v10 in ecx in the blend pass where the
-   image keeps it in memory (ours reloads it at +0xfe9, before tl:0x4361f7). */
+   Draft (registers only, every frame slot the image's): the (n + 1) temporary of the vertex sums in edx where
+   the image has ecx (tl:0x4359a9 / 0x4360b7), v10 in ecx in the blend pass where the image keeps it in memory
+   (ours reloads it at +0xfe9, before tl:0x4361f7). Probes (round 58): n+1 above the v00 / v10 def pieces of the
+   later passes and the blend v10 piece unprofitable give the image's whole register skeleton; no source form
+   found (notes/tl-layout-deferred.md, round 58). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;

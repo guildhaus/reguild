@@ -6,6 +6,46 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 58 (2026-12-15): d3fl_BuildLayers frame slots right; the vertex passes' registers proved by probes
+
+Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell. BuildLayers
+(room 5424, image 5419, ours 5424): dcp 1679 -> 1643; c1ids 68 -> 43 differing instructions; masked ([esp + X])
+68 -> 43; frame-masked ([ebp - X] too) 49 -> 43; slot pairs that differ (fmapx.py) 19 -> 0. Raw image (section
+bytes compared): .text 8737 -> 8701, .rdata 34, .data 0, .data1 0, .rsrc 0. Scratch r58 (hh.py: fev; ex.py:
+apply / ren / decl / cross (slot pairs) / frame (c2frame P rows of a text); fmapx.py: every aligned pair whose
+ebp offset differs; mut.py / pairs.py: climb's operators, singles and random pairs). Commit 8496b927.
+
+1. **Plain form**: the function held no old fit (no OURS-SIZE local, no disabled block); measured as it stood.
+2. **Frame slots** (all from c2frame P rows against the image's slot contents read off fmapx):
+   - `nunique = nblend = 0` (the image's first store goes to nblend's slot, tl:0x4355e5): masked 68 -> 66.
+   - The overdraw loop's rows counted by their own variable (u for y): the mask loop's and the cell loop's
+     (row + x) address and type byte were ONE pair of temporaries (same expression text, count 5 / 4) in
+     [ebp - 0x20] / [ebp - 0x14]; the image has four, crossed over [ebp - 0x58] / [ebp - 0x50]. Renaming x
+     instead, or both, or the cost loop's counters too: the same code (the cost loop's are neutral). 66 -> 57.
+   - m / bestmask / the cell loop's (y + 1) row: with idx += 6 in both arms of the unique pass's diagonal test
+     (c2frame counts both; idx 4 -> 5 opens [ebp - 0x4c] before the count-4 group) and `for (m = mask, i = 0;
+     i < 8; m >>= 1, i++)` (m reaches 4 before i; with i first i took [ebp - 0x4c] and m k's slot): every slot
+     the image's, masked 43. bidx += 6 in both blend arms: neutral (not taken).
+3. **Left (43 instructions, all registers)**: the (n + 1) temporary of `v00 = y * (map->n + 1) + x; v10 = (y +
+   1) * (map->n + 1) + x` in edx where the image has ecx in both passes (tl:0x4359a9, 0x4360b7: `inc ecx`), the
+   blend pass's v10 piece in ecx (ours reloads it at +0xfe9 and keeps it; the image reloads per use, tl:0x436330 /
+   0x436468), and the following vertex blocks' scratch registers. The proof (hkdiff skeleton, 39 -> 0):
+   - unique pass: n+1 (temp#92b, pass 1, block 712-714, 3 refs, prio 1536 = 3 * 2 * P 8 * w 32) is assigned after
+     the v00 / v10 def pieces temp#783 / temp#2d1 (pass 10, 5 refs, 2560), which take ecx first (scores equal,
+     ecx before edx). `C2HACK=#a7:1100` (n+1 above 2560) or `temp#783:-1100,temp#2d1:-1100`: that pass's
+     skeleton is the image's (39 -> 26).
+   - blend pass: the v10 piece v10#3 (pass 4, lines 805 / 828 / 839, 7 refs, sav 192) gets ecx; the image keeps it
+     in memory. `C2SAVQ=297:-1000` (that piece unprofitable) plus n+1 of the blend pass above temp#40c (3200,
+     `#a9:+1700..2000`) with the unique probe: skeleton diff 0.
+   So three allocator decisions, all priority / savings of pieces made by the pass-4..14 splits. Searched with no
+   source form reaching them (frame-masked stays 43, size 5424): climb's 832 single mutants over the layer loop
+   and 1091 over the head and mask search (best 40 but size 5419 by another order of v00 / v10, wrong code),
+   2500 random pairs over both vertex loops, hksweep over 38 source names x 8 deltas (pass-1 inserts: all 39),
+   a named w = map->n + 1 (copy-propagated: identical), the two-statement / comma / cast / paren / order forms
+   of v00 / v10 (canonical), `v10 = v00 + map->n + 1` (other code), per-pass v00 / v10 locals (frame broken),
+   `&v00` / `&v10` in a dead block (worse), the faces / attr / bidx statements in both arms (other code or none).
+   Not id-decided either (c1ids oracle --greedy --joint: no move changes it).
+
 ## Round 57 (2026-12-15): d3fl_PrepareWater byte (dcp 2845 -> 0)
 
 Exe and server image=equal; TL byte 8465/8493, drafts 28, none off its room; no listed item fell. PrepareWater
@@ -226,7 +266,7 @@ count no-code nodes against `c2sched.py trace`.
 | draft | diff | class | next step |
 |---|---|---|---|
 | d3fl_PrepareWater | 2845 | structure (slot numbering of the first 0xe00 bytes) + 1 residue | lists; write the head plainly and compare the preheaders before any slot work |
-| d3fl_BuildLayers | 1679 | structure (the loop step's region) | lists for the layer loops; nodes for the step's region |
+| d3fl_BuildLayers | 1643 | registers (round 58: frame right; three allocator decisions proved by probes) | a source form for n+1's priority / the blend v10 piece |
 | ai_AlchemistCandidates | 1194 | candidate list (the y family's base) | lists: the base is the list's second entry on equal counts, so find the term mentioned late; not a count hunt |
 | d3anim_WriteVerts | 1055 | 4 residues (masked 9), then frame slots | above (byte in round 56) |
 | d2_CreateWindow | 718 | register priority (i / j one candidate) | lists for the scan loop: if j's IV family differs, the priority follows; then hksweep |

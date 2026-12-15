@@ -5470,6 +5470,30 @@ d3fl_PrepareWater (TL, 2845 -> byte in one round; scratch r57):
   front of the t->wtregs address (+1 mod 4) and set the residue its SIB needed. climb.py's `counter` operator generates these (`mut.py` in r57 runs every
   operator over a line range).
 
+### A CSE temporary is one per expression text: a shared loop counter joins two loops' temporaries (round 58)
+
+d3fl_BuildLayers (TL, every frame slot right in one round; scratch r58 ex.py / fmapx.py / e*.py):
+- **One slot of ours mapping to two image slots in two different loops, crossed** (ours [ebp - 0x20] -> image
+  [ebp - 0x58] in the mask loop, [ebp - 0x50] in the cell loop; ours [ebp - 0x14] the other way round): the slot
+  holds an optimizer temporary, and VC6 makes ONE temporary per expression over the whole function (c2frame:
+  `tmp@614 lines 614 675 679`). `map->types + y * map->size + x` in two loops is one symbol with both loops'
+  references (count 5). The image's four slots say the two loops' expressions differ: a different row counter
+  in one loop (u for y) splits them into four temporaries of count 2..3, which pack into the late, sparse slots
+  as the image's. Spelling changes inside the expression (x + y * size, size * y, pointer forms, parens) are all
+  canonical: only another SYMBOL in the expression separates them.
+- **Read a frame swap of stores at an assignment chain as the chain's order**: `nblend = nunique = 0` stores
+  nunique first; the image's first store went to nblend's slot (`nunique = nblend = 0`). The frame-masked diff
+  hides it (both instructions masked); the slot map (fmapx.py: every aligned pair whose ebp offsets differ)
+  shows it.
+- **The list's tie (equal counts: who reached the count first in the walk) is a step / init order**: `for (m =
+  mask, i = 0; i < 8; m >>= 1, i++)` lists m (count 4) before i (count 4); with i first i takes the slot the
+  image gives m. A statement in both arms of an if (`idx += 6;` in both arms of the diagonal test, merged by
+  the tail merge) counts twice in c2frame (count 4 -> 5) and lists idx ahead of the count-4 group, so it opens
+  its slot early and the mask loop's m joins it.
+- Method: frame map first (fmap / fmapx), then c2frame --names --variants on candidate texts: the P rows say
+  which member passed which slot because of whom; the image's slot contents (from the map) say who must be
+  placed later / earlier. Each of the four edits above was found from one P row.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has
