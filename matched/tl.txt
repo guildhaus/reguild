@@ -1212,6 +1212,7 @@
 0x0045f3a0 d2_DrawTextBox
 0x0045f990 d2_ScrollWindow
 0x0045fb60 d2_LayoutButtons
+0x0045fc20 d2_DrawWindowText
 0x004613e0 d2_DrawWindowBackground
 0x00461670 d2_DrawWindow
 0x00461dd0 d2_SetBackgroundTexture

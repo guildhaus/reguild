@@ -2962,15 +2962,10 @@ void d2_LayoutButtons(int win) {
    or button), l, m / mt (inputs), t (text of an input); the arguments of i, l, m, t come from w->args.
    The TL's (tl:0x45fc20): no frame inset, 12 pixels kept for a scroll bar, no '$' case, the headline glyph's width
    for $[ / $], colour 2 0x60 0x60 0xdc, the scroll bar's buttons skipped in the object walk, the int d2_MoveObj.
-   Draft (tl:0x460f98): 8 bytes. The image loads w->flags once as a dword (`movsx ecx, al` for the signed byte
-   test, `test al, 0x20`); with both tests on (signed char)w->flags ours loads the byte once (mov al), not the
-   dword; the test's spellings tried (a local, ?:, != 0, a shift, int / unsigned char casts) compile worse or the
-   same. A copy of the flags in the int k gets the dword load (7 bytes) but is ours alone, not kept. Left besides:
-   ecx / edx swapped in the object walk's first compare (tl:0x460fef). Round 12: a flags copy in any int local
-   (k, t, h, xx, yy, id: if form; ?: changes the code) gives the dword load, 7 bytes left; with it `id += o->w` /
-   `id = id + o->w` give the walk's registers (o->x in ecx, the sum into it) but fold the o->w load (`add ecx,
-   [eax + 0x18]`, 2 bytes shorter; the image loads it into edx first). o->w through a local, the compare on
-   another variable (xx, yy, t, h, k) and the sum's term orders: = control. */
+   The image loads w->flags once as a dword (tl:0x460f98, `movsx ecx, al` for the signed byte test, `test al,
+   0x20`): with both tests on (signed char)w->flags ours loads the byte (mov al); a copy of the flags in the int k
+   gives the dword load (round 18, kept below). The object walk's hit test (tl:0x460fef..0x461017) sums o->x + o->w
+   into the register holding the o->x it compared (ecx) from o->w loaded into edx first; see the comment there. */
 
 void d2_DrawWindowText(D2SURF *surf, int win) {
   char tmp1[256];
@@ -3450,8 +3445,17 @@ void d2_DrawWindowText(D2SURF *surf, int win) {
             for (; i < w->nobjs; i++) {
               o = &d2_Objs_ptr[w->objs[i]];
               while (!o->hidden && width + d2_HelpX > (id = o->x)) {
-/* tl:0x460fff: the TL adds o->w to the o->x it compared (mov edx, [o + 0x18] / add) */
-                id = o->x + o->w;
+/* tl:0x460fff: the TL adds o->w to the o->x it compared: `mov edx, [o + 0x18]; add ecx, edx`, ecx the o->x of the
+   compare. The image proves that order and the unfolded load, not the spelling. `id += o->w` (the exe's) gives
+   the registers but loads o->w inside the add (C2's read-modify-write split makes `mov edx, [o + 0x18]` and puts
+   it back after scheduling: FUN_107164e2 / FUN_10717557 merge a split load into the very next instruction);
+   `o->x + o->w` sorts the field load first (a load outranks the o->x temporary in the commutative key) and adds
+   into it (`mov ecx, [o + 0x18]; add ecx, edx`). OURS-FIT (round 84): a zero test of o->w whose arms are both
+   o->w makes it a temporary of its own: o->x is the add's first operand, the load stays in edx (no code for the
+   test). `v != 0 ? v : v`, `!v ? v : v` do the same; `v ? v : 0`, the test on the whole sum and the ternary as
+   the FIRST term make this function byte too but d2_DrawWindow falls (fild / fdivp for its fidiv, tl:0x461875);
+   casts, volatile, locals, parentheses, labels, self stores and dead copies of o->w change nothing. */
+                id = o->x + (o->w ? o->w : o->w);
                 if (d2_HelpX >= id ||
                     d2_FontHeight_val + d2_HelpY <= o->y ||
                     d2_HelpY >= o->h + o->y)

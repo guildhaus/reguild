@@ -2728,3 +2728,25 @@ unit d3_sky, src/tl/d3_sky.c, room 592): dcp 10 -> 0, masked 2 -> 0, size 592 = 
   229376, the store is the earlier node. 15 dy spellings (paren cast, double casts, operand order, neg, / 5.0f)
   stay at 10 or 15. Marked ours in the comment (the image proves only the order).
 
+
+## Round 84 (2026-12-15): d2_DrawWindowText byte (dcp 7 -> 0)
+
+Exe and server image=equal; TL byte 8487 -> 8488, drafts 6 -> 5; no listed item fell. d2_DrawWindowText
+(tl:0x45fc20, unit d2, src/tl/d2.c, room 6080): dcp 7 -> 0, size 6080 = room. Raw image after: .text 3707 (before
+3714), .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3748 -> 3741). Scratch r84 (lst.py: the hit test's
+listing per variant against the wanted one; rmw2/: a c2rmw proxy with C2NORECOMB / C2DUMP / C2RECLOG; v1..v10.txt).
+
+- **Re-measured**: the 7 dcp bytes are all there is: `dcp diff` (full text) differs only in the object walk's hit
+  test, tl:0x460fef..0x461015, three spots: ecx / edx swapped in `width + d2_HelpX > o->x` (the image: width in
+  edx, o->x in ecx), `mov edx, [o + 0x18]; add ecx, edx` (ours `mov ecx, [o + 0x18]; add ecx, edx`: the sum into
+  the load) and the FontHeight / HelpY loads' registers. One cause: the sum's operand order.
+- **The exe's form** `id += o->w` (round 12 had it): every register the image's, but the o->w load folded
+  (`add ecx, [eax + 0x18]`, 2 bytes shorter). Read in c2.dll: the RMW split does make `mov edx, [o + 0x18]`, and
+  FUN_107164e2 / FUN_10717557 merge it back after scheduling because it is the add's immediate predecessor; with
+  the merge switched off (proxy) the exe's form is the image exactly. Nothing can stand between the two inside one
+  block (labels end blocks), so the image's load is no split: it is a load tuple of its own.
+- **Lever**: `id = o->x + (o->w ? o->w : o->w);` (OURS-FIT, round 62's no-code zero test): the field becomes a
+  temporary, o->x (a temporary too) sorts first, the load stays in edx. Byte at the first compile. Also byte here
+  but d2_DrawWindow falls (fild / fdivp for its fidiv at tl:0x461875): `v ? v : 0`, the ternary as the first term;
+  byte without that: `v != 0 ? v : v`, `!v ? v : v`. ~60 other forms (casts, volatile, locals, labels, self stores,
+  dead copies, other variables for id, `id += ..` spellings) stay at 7 or fold (893 after the 16-byte shift).

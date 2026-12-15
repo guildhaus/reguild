@@ -5421,6 +5421,18 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
   sub ebx, edx`). Trace: `python tools/c2dag/c2rmw.py SRC FUNC [--target T] [--variants F --label L]` (proxy
   c2rmw.c: hooks 0x1070d737 (op, tuple, live set in edi), 0x1070fca1 (the register taken), 0x1070d663 (block
   start)); `S` lines in backward order, `rover end` = the reset position.
+- **The split is undone after scheduling when the load stays right in front of its op** (round 84, TL
+  d2_DrawWindowText byte). FUN_10713cbe runs the scheduler, then FUN_107164e2: it walks the function's tuples
+  backward and, for each op the split marked (byte +9 flag 4), FUN_10717557 merges the split load back when it is
+  the op's IMMEDIATE predecessor in the scheduled list (`mov edx, [m]; add ecx, edx` -> `add ecx, [m]`; the
+  load / op / store triple of a memory RMW the same way). Only labels (op 0x2b0, kind 0x1a) and the function's
+  pseudo tuples (0x2b1..0x2b6) are non-instructions in the list then, and a block's label is the LAST node of the
+  block before it (`(end)` in c2dag), so inside one block nothing can stand between the load and its op: an
+  image `mov r2, [m]; op r1, r2` with r2 dead after it is NOT a split. It is a load tuple of its own (a temporary
+  the IL already has), i.e. a question of the operand order / the temporaries, not of the split. Seen with a proxy
+  that sets FUN_107164e2's first byte to `ret` (scratch r84/rmw2: C2NORECOMB=1; C2DUMP=1 dumps the tuple list at
+  its entry; C2RECLOG=1 each FUN_10717557 call with the op before it): the exe's `id += o->w` became the image
+  exactly, and 21 other merges of the function opened up.
 - **A sum the image keeps in an allocated register where ours has a scratch temp: a local holding it that VC6
   propagates** (d3s_MeshFromMap / d3s_TerrainShadowMesh byte / 53 -> 1): `m = nx + 1;` (the exe's version of
   the function has it) is a register value in the block of its definition (ecx, no rover pick) and is
@@ -5587,6 +5599,17 @@ load's displacement and base, so the keys need not be worked out by hand.
   (0x6280 > 0x4980) and became the add's destination (`add esi, edi` against the image's `add edi, esi`). Writing
   through the parameter itself (no copy) keeps the first numbering's id. Check a SIB / add swap whose operand is a
   load through a copied pointer for this first: `--vn` shows the same field load twice, once per pointer symbol.
+- **A field load as an add's FIRST operand where the image adds it into the other operand's register: make the
+  load a temporary with `v ? v : v`** (round 84, TL d2_DrawWindowText byte, 7 -> 0). In `id = o->x + o->w`
+  (o->x a CSE temporary from the compare before) the load `[o + 0x18]` is a node (height 1) and outranks the
+  temporary leaf (key `(id << 6) & 0xffff`), so it is the destination: `mov ecx, [o + 0x18]; add ecx, edx`. The
+  image has `mov edx, [o + 0x18]; add ecx, edx` (ecx the compared o->x). `id += o->w` puts o->x first but folds
+  the load (`add ecx, [mem]`; the split is merged back, see "The split is undone after scheduling"). With
+  `o->x + (o->w ? o->w : o->w)` the zero test's result is a temporary: two leaves, o->x first, the load its own
+  tuple in edx, the test gone after allocation (no code). `v != 0 ? v : v`, `!v ? v : v`, `v ? v : 0` and the
+  test on the whole sum work too; casts, volatile, locals, parentheses, labels, self stores, `(void)` and dead
+  copies of the field do nothing (all folded). Mind the rest of the unit: `v ? v : 0` and the ternary as the
+  first term made the next function, d2_DrawWindow, fall (fild / fdivp for fidiv): judge with `dcp build`.
 d2_DrawSlider (8 ins -> byte): the max-label pair `w->x + w->w + 4` at the function's end, decided by `* 2.0f` in
 the colour ramp 100 lines above. Three sessions on the sums' spelling, dead-code volume and the clip test were
 no lever because none of them changes the count.
