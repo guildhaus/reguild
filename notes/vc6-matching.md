@@ -5208,6 +5208,26 @@ scheduler (dag.c), so no scheduler hack (c2sched) can change a scratch register.
   list end. Pass 1 accepts only registers the function already uses (`0x107b1420`), pass 2 any free one. So
   `ai_CharCount++` got ebx in the original and edi in ours while a -1 constant piece held edi there: fix the
   piece, not the increment.
+- **The split's rover, read from the code (round 67, d3s_MeshFromMap)**: FUN_1070d607 calls FUN_1070fbbb for
+  EVERY tuple whose op has flag 0x400 (each `push`, `shl`, `cmp [mem],0`, `sub reg,[mem]` ..), before it looks
+  whether an operand is in memory: a push of a register or a constant moves the rover too (no register free: no
+  move). FUN_1070fbbb scans from rover + 1 cyclically and never tests the rover's own position (pass 1: rover + 1
+  .. rover - 1; pass 2: 0 .. rover - 1; last: the whole list from 0); the rover is left ON the register taken.
+  The pass runs after the scratch picks, so its live sets hold the scratch registers: a scratch register one
+  rover step off in a block's calls (`lea; push`) moves the split loads at the block's top (`mov edx, [esi]; ..;
+  sub ebx, edx`). Trace: `python tools/c2dag/c2rmw.py SRC FUNC [--target T] [--variants F --label L]` (proxy
+  c2rmw.c: hooks 0x1070d737 (op, tuple, live set in edi), 0x1070fca1 (the register taken), 0x1070d663 (block
+  start)); `S` lines in backward order, `rover end` = the reset position.
+- **A sum the image keeps in an allocated register where ours has a scratch temp: a local holding it that VC6
+  propagates** (d3s_MeshFromMap / d3s_TerrainShadowMesh byte / 53 -> 1): `m = nx + 1;` (the exe's version of
+  the function has it) is a register value in the block of its definition (ecx, no rover pick) and is
+  copy-propagated into later blocks, where `k * m` recomputes `nx + 1` from memory exactly as `k * (nx + 1)`
+  does. A plain `(nx + 1)` in the head is a scratch temp: one rover pick more, and every scratch register after
+  it shifts (both Lock calls' vtables and sizes, the split loads, an `inc` turned `lea` 300 bytes later). Find
+  it by the rover: put probe picks (`rect[5] = rect[4];`) before the first wrong pick and count; a probe that
+  fixes everything but one pick that should NOT have moved the rover points at a temp that is allocated in the
+  original. `(nx + 1) ? (nx + 1) : (nx + 1)` in the head makes the sum a candidate too (a quick test, 31 -> 5),
+  `nx1 = nx + 1;` used only in the head is propagated away (no change); m must also be used in the loops.
 - **Freeing**: a register is freed at the last use of what it holds (operand flag +0x11 & 0x10), and uses are
   resolved before defs: a value dying in a tuple frees its register for that tuple's own result (`mov eax,[eax]`).
   At every label tuple (kind 0x19, FUN_1070d51a; every block starts with one, the fall-through of a jcc too) the
@@ -9258,6 +9278,9 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   read it before a register round: which candidate must rank above which. Priority alone does not predict it (grp:
   esi while above ret, none once ret ranks above and holds ebx); rule not read from c2.dll. (main_ChooseHistory,
   open)
+- **`python tools/c2dag/c2rmw.py SRC FUNC [--target T] [--variants FILE --label L]`** (round 67): the read-modify-write
+  split's register walk (FUN_1070d607 / fbbb) per block, backward: rover, live set and register at every flagged
+  tuple; the prologue's `mov R, [mem]; sub X, R` loads come from it, not from the scratch rover (c2scr).
 - **`python tools/c2dag/c2trace.py SRC FUNC [--variants FILE --label L]`**: the allocator's real sequence (each
   candidate queued with priority, savings `sav`, flags, registers available, preferences; assigned; splits); "a
   free register is refused" is explained there. `--prio REGEX`: each block's priority term (refs * P * w, -P * w)

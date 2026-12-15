@@ -6,6 +6,35 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 67 (2026-12-15): d3s_MeshFromMap byte (dcp 363 -> 0); d3s_TerrainShadowMesh 53 -> 1
+
+Exe and server image=equal; TL byte 8470 -> 8471, drafts 23 -> 22; no listed item fell. d3s_MeshFromMap
+(tl:0x44d700, room 912): dcp 363 -> 0, frame-masked instruction diff (c2prio) 31 -> 0, size 912 at its room. Its
+sibling d3s_TerrainShadowMesh (tl:0x44d3d0, room 816): dcp 53 -> 1, masked 24 -> 1, size 816. Raw image: .text
+5384 -> 4969, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r67 (gen.py / ev.py / pd.py as round 66;
+the RMW split pass's rover traced by the new tools/c2dag/c2rmw.py, see vc6-matching.md).
+
+1. **No old fit to remove**: round 18's `v = 0` first stays (not tested against the image again; the function is
+   byte with it). c2prio `scan`: no single queue insert moves the code (95 inserts): not the allocator.
+2. **The prologue's registers are the RMW split's, the split's rover follows the scratch picks**: rect[0] /
+   rect[2] (image edx / ecx, ours ecx / ebp, tl:0x44d710) are the loads of `sub ebx, [esi]` / `sub edi, [esi + 8]`
+   split by FUN_1070d607, which walks the block backward and steps its rover at every push / shl / cmp of the
+   two Lock calls. With the image's scratch registers in those calls (vtables edx, &v eax, nx + 1 ecx, sizes ecx)
+   the simulated walk gives edx / ecx. So the whole head is one cause: the scratch picks of the first Lock call.
+3. **The scratch picks**: two probe picks before the Lock (rover at edx) gave every head register but the
+   vertex count's (eax, image ecx); the image fits only if nx + 1 is no rover pick but an allocated value in ecx
+   (vtable then in conflict with eax and ecx -> edx). `(nx + 1) ? (nx + 1) : (nx + 1)` proved it (31 -> 5). The
+   first triangle's `inc edx` (tl:0x44d94a) is the same rover one step on: a probe pick before idx[0] gave it.
+4. **The source**: `m = nx + 1;` after nz, used in the Lock and in all idx lines (the exe's d3s_MeshFromMap has
+   `m = nx + 1`): byte. m only in the loops is byte too; m only in the Lock is 363 (propagated away); m defined
+   after lim (behind the Lock) 869.
+5. **The sibling**: d3s_TerrainShadowMesh had the same head (image rect[0] / rect[2] edx / ecx, vtable edx, nx + 1
+   ecx): `m = nx + 1;` there gives 53 -> 1. Left: the diagonal test `test byte ptr [ebx + eax], 0x80`
+   (tl:0x44d5f5, row in ebx, i in eax), ours `[eax + ebx]`; row[i], i[row], *(row + i), *(i + row), `!= 0`,
+   `>> 7`, `& 128` all give ours (`(char)row[i] < 0` worse). Not worked further (one function per round).
+
+Left: nothing in d3s_MeshFromMap.
+
 ## Round 66 (2026-12-15): d8_EnumAdapters byte (dcp 388 -> 0)
 
 Exe and server image=equal; TL byte 8469 -> 8470, drafts 24 -> 23; no listed item fell. d8_EnumAdapters
