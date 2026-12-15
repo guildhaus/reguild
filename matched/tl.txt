@@ -980,6 +980,7 @@
 0x0044adf0 d3_LocalToWorld
 0x0044aec0 d3_MatToWorld
 0x0044af80 d3_WorldMatrix
+0x0044b0d0 d3_GetBoxVerts
 0x0044b450 d3s_RightEdge
 0x0044b4f0 d3s_DrawSpans
 0x0044b620 d3s_SpanFillMark

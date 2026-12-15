@@ -6,6 +6,27 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 80 (2026-12-15): d3_GetBoxVerts byte (dcp 15 -> 0)
+
+Exe and server image=equal; TL byte 8483 -> 8484, drafts 10 -> 9; no listed item fell. d3_GetBoxVerts
+(tl:0x44b0d0, unit d3_vtx, the TL's definition first in src/d3_vtx.c, room 896): dcp 15 -> 0, masked 8 -> 0,
+size 896 = room. Raw image: .text 3766 -> 3751, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3800 ->
+3785). Scratch r80 (gen1.py: the per-row parenthesis subsets; v1..v6.txt the variants files; raw2.py: the raw
+section compare without pefile).
+
+- **Re-measured**: 15 on today's base, three spots: (1) `lea ecx, [esp + 0x30]` (the corner pointer) before `lea
+  edx, [edi + 8]` (the box pointer) at tl:0x44b32a, the image box first; (2) e[1]'s first two products z, x
+  against the image's x, z (tl:0x44b358); (3) the mesh loop's `xor ecx, ecx` before `lea edx, [edi + 8]`
+  (tl:0x44b3a4), the image box first. (1) and (3) are the same: the destination's IV init comes second.
+- **Lever 1 (from the exe's copy, which writes the keys through `v`)**: `D3VERTEX *v; v = info->box; for (i = 0;
+  i < 8; i++, v++)` in both loops (the mesh loop `XFORM(v, &info->mesh->box[i], mat)`): both leas in the image's
+  order, no other change in the mesh loop; the corner loop's operand orders moved (31 with the old parentheses;
+  26 with v in the mesh loop only fixing that loop's spot).
+- **Lever 2**: the corner rows' parentheses searched again on that base: 3 x 128 subsets per row (rows 1 / 2
+  plain): row 0 mask 92 alone 4, then row 1 plain: byte. Final e[0] `c[i].x * mat->_11 + (c[i].y) * (mat->_21) +
+  (c[i].z) * mat->_31 + (mat->_41)`, e[1] / e[2] plain. All 768 forms of row 0 (6 term orders x 128): 12 byte,
+  every one with four parentheses; `XFORM(v, &c[i], mat)` / `XFORM(v, c + i, mat)`: 29.
+
 ## Round 79 (2026-12-15): ai_ShowBldCarts byte (dcp 21 -> 0)
 
 Exe and server image=equal; TL byte 8482 -> 8483, drafts 11 -> 10; no listed item fell. ai_ShowBldCarts

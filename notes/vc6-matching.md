@@ -3647,6 +3647,14 @@ d2_OpenForm, 325 -> 2 ins):
   byte members makes each its own candidate and moves the base (d2_OpenForm's item loop: kind 6 uses against type
   4 + 1 + 1 = 6 only with the shifts). (5) The init order in the preheader is the creation order of the survivors: a
   family whose survivor comes from a later round (read through a pointer) is initialised after one made by index.
+- **A destination pointer's init one instruction late (`lea ecx, [corner]; lea edx, [dst + 8]` for the image's
+  `lea edx, [dst + 8]; lea ecx, [corner]`) in two loops at once: the image wrote the destination through a user
+  pointer stepped in the for** (TL d3_GetBoxVerts, round 80, 15 -> byte): `v = info->box; for (i = 0; i < 8; i++,
+  v++) v->x = ..` puts v's init (a statement of its own) ahead of the index temporaries' inits, where
+  `info->box[i].x = ..` (a temporary of the merge) came after the corner pointer / the mesh offset. Same code
+  otherwise, but the ids move: the float rows' parenthesis fit had to be searched again (the old fit 31 bytes
+  off, the new one byte). When both preheader inits of a loop are swapped, ask which of them was a user pointer
+  in the twin (the exe's copy wrote the keys through v).
 - **The rest of the merge, read in FUN_107518f3 (TL round 48, d3anim_WriteVerts).** A family is: same type class
   (FUN_10701e39), same first operand of the defining expression (FUN_10703b3f), same op, same induction node
   (FUN_107274ae: the 0x19 node the init chains to). When C takes over L (`uses(C) >= uses(L)`), every remaining
@@ -8082,7 +8090,10 @@ the stack at every instruction.
   d3_CornerCB's projection, tl:0x43cf92). A transform `s.x * m._1k + s.y * m._2k + s.z * m._3k + m._4k` whose
   products come in another order: parentheses around single operands per row (`(s.y) * m._21`) steer the ranks
   row by row; search the 8 patterns per row jointly (TL d3_GetBoxVerts 36 -> 15: rows 0 and 2 match, row 1 stays
-  z, x, y against the image's x, z, y under all 2304 term orders and parentheses of rows 1 and 2).
+  z, x, y against the image's x, z, y under all 2304 term orders and parentheses of rows 1 and 2; byte in round 80
+  once the destination went through a pointer v: the ids moved and a greedy row-by-row search over 2^7
+  parenthesis subsets per row found it in two steps. A row that stays off under every form may be waiting for a
+  change elsewhere: re-search the fit after each structural lever).
 
 - **The counters of a loop that leaves no counter in the code decide where `x + 1` is first value-numbered**
   (d3fl_PrepareWater 300 -> 88 -> byte): a clear loop `for (j..) for (i..) map->tiles[j][i].water = 0;` is
