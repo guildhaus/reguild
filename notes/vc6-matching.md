@@ -5587,6 +5587,25 @@ forms, valueY, `i & 1`): all canonical. What decided it, read with c2base:
 - Measure: c1ids score (instructions) and c2base's lists per probe, not dcp's bytes: c1ids 112 -> 27 (base
   only) -> 23 (valueY plain) -> 0.
 
+### One more candidate in one block turns a three-way race; find which block and which value (round 61)
+
+d2_CreateWindow (TL, scratch r61): j 42 against the zero 41 and flags 38, the image needs j last. Method that
+located the missing reference in one sweep:
+- **Sweep a dummy store per statement** (`int q__;` at file level, `q__ = V;` inserted before each statement in
+  turn, V a constant first, then each local / parameter): the frame-masked score says in which block one more
+  candidate (a constant is a candidate by value: a store of an immediate to memory makes a const web) changes the
+  race. Here only one block (from the window pointer to the first flags test) did, and among values only x
+  gave the whole image back but for the probe store. So the original had a second reference of the parameter x
+  in that block that leaves no instruction.
+- **A shifted candidate set also moves the scratch rotation** (eax -> ecx -> edx for expression temporaries)
+  of every later temporary by one step: a register difference far after the race (the border picture's load,
+  the desc blocks' pushes) can be the same cause; fix the race first, then judge the later registers.
+- **`c2prio.py scan NAME --probe P`** runs the insert scan on top of a probe (P's env merged into every job,
+  C2HACKQ values joined), so the queue numbers are those of the probe's compile.
+- Removed before allocation (no count) also for a parameter: x = x, (void)x, identities (x + 0, x * 1, x | 0,
+  ~~x, x & x, (int)x), a copy through a fresh local, a field read back behind its own store. Not found yet:
+  the no-code form for a parameter.
+
 ### The id oracle (tools/c1ids, round 45)
 
 - **Ask the compiler which ids it needs instead of reasoning about them.** C2's sort-key hash FUN_1071f7f0 has

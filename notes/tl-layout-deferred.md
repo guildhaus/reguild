@@ -6,6 +6,40 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 61 (2026-12-15): d2_CreateWindow's structure the image's; one no-code reference of x open
+
+Exe and server image=equal; TL byte 8466/8493, drafts 27, none off its room; no listed item fell. d2_CreateWindow
+(tl:0x461f70, room 960, image 950): dcp 718 -> 798 (positional bytes; the fit below shifts the rest by 4);
+frame-masked hunks 50 -> 2, c1ids 51 -> 2 differing instructions, size 960 (fit) -> 954. Raw image: .text 7507 ->
+7585, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0, file sizes equal. Scratch r61 (hh.py fev / side, pr.py
+probes through c2prio.compile_trace, one.py store orders + a probe, sweep2.py the q__ reference sweep). In order:
+
+1. **Old fit out.** Without the OURS-SIZE `if (0) d2_GetObjPicSize(0, &i, 0)` (it made i escape: size 960): 71
+   masked at 944 (no room). The exe's scan (`j = -1; for (ob ..) { j = ob; break; } i = j; if (j == -1) return
+   j;`, src/d2.c) gives 59: the scan block is then the image's.
+2. **Priorities (c2prio explain).** j#1 42, const 0 41, flags#1 38; the image needs j below both (flags ebx, 0
+   ebp, j in its slot). The exe has j 34 / flags 35 / const 34: the TL gets +4 from the 0x2f4 multiply's
+   temporary block and +4 from the const-10 web (MakeSurface 0xa and `win->h - 10`; constants are candidates
+   by value). C2HACKQ=16:-4 (j down) or 3:2,21:4 gives 11. Constant / pointer spellings, declarations,
+   duplicated statements, dead locals, return forms, the i = j copy's position, 351 climb mutants: unchanged.
+3. **Where one more candidate helps.** A `q__ = CONST` store swept over every statement: only the block from
+   `win = &d2_WinsTbl[j]` to `if (flags & 4)` turns the race (j 41, flags 42, const 43). The values it shifts
+   also move the scratch rotation of the later temporaries (WinBorderPic, the desc blocks) by one step.
+4. **Store orders.** With the extra candidate as `q__ = x;` (x then a register candidate with 2 references, eax)
+   the natural order x, y, w, h, flags and the tail drawFrames, parent, backgroundState give the image whole
+   but for the probe store (2: the store and the c1ids immediate artefact `test [esi+0x14], 0x10000`). A y
+   reference gives 4, any other block 12..28, the old tail order 4.
+5. **No source form found for the second x reference**: x = x, (void)x, `if (0)` uses, `x = x + 0` and every
+   identity, x = (short)x, copies through a new local (xx = x; win->x = xx), `x = win->x` after the store
+   (all removed before allocation), x read back from the field before the store (wrong value, 954), register /
+   short / char / unsigned / long declarations, x reused as the object index, the obj block reading x, a dead
+   definition of x. A store of x into desc (`desc.w = x`) is the probe's code exactly (2, 954).
+
+Committed: the exe scan, natural order, drawFrames first, and `desc.w = x;` as OURS-FIT (one instruction the
+image does not have, tl:0x461fee). Left: the reference of x in that block which leaves no instruction (per
+vc6-matching.md only post-allocation merges qualify: an arms-cross-jumped statement, a folded bit test, a
+lea-cheap local's deleted piece, a duplicated goto block); with it the function is byte.
+
 ## Round 60 (2026-12-15): ai_AlchemistCandidates byte (dcp 1194 -> 0)
 
 Exe and server image=equal; TL byte 8466/8493, drafts 27, none off its room; no listed item fell. Candidates
