@@ -5626,7 +5626,7 @@ no lever because none of them changes the count.
   <= (u & 0x3ff), (r & 0x3ff): a window of r - t ids for t, which C1 blocks (steps of 32) and literals in a
   disabled block (G, up to 0x3f; past it G jumps to a later block) rarely hit together. Compute the window first,
   then look for a VN-count lever of the needed size before writing trace lines.
-- **The exe's copy of a shared function gives the TL's target id** (d3anim_CalculateAnimNormals, open): run
+- **The exe's copy of a shared function gives the TL's target id** (d3anim_CalculateAnimNormals, byte in round 85): run
   `c2ids --line N --keys --target exe` on the exe's source; where the exe has the image's order its id is the one
   the TL needs too (here 0x800, ours 0x807), and `--acct` of both names the class of temporaries that differs
   (value numbers equal, 7 more strength-reduction / copy temporaries in the TL's).
@@ -5775,6 +5775,15 @@ not by bytes: an edit's walk delta in front of and behind the marker is what the
 == sl) k = 0; else k = n;`: the same code, 9 walk entries fewer behind the loop (the select's later walks), and
 one C1 block different in another context. A lever for "N entries fewer" that the paren / cast edits (which only
 add) cannot give.
+
+**Walk entries fewer, code-neutral (round 85, TL d3anim_CalculateAnimNormals byte):** a chained initialisation
+`n.z = n.y = n.x = 0.0f;` written as three single stores in x, y, z order is the same code with 2 entries fewer
+(any other store order changes the code; a half split `n.x = 0.0f; n.z = n.y = 0.0f;` is -1). A counted `for`
+written `f = 0; if (0 < N) do { .. } while (++f < N);` is the same code with one entry fewer for the outer loop
+there; `N > 0` as the guard, `{ f = 0; do .. }` inside the if, or `f++;` before the test are +1 / other code, and
+the same form on inner loops gave 0 or other code: measure per loop. `while`, `++i`, `i += 1` and the increment in
+the body are 0. Measure with a variant harness that compiles each full text, finds the constrained temporary by its
+expression (Walk.sig) and recompiles with its id mapped back (neutral = same bytes): r85/meas.py.
 
 **A scheduling region cut is counted in no-code tuples; prove how many with C2DAG_CUT, then find which.**
 `c2sched.py hack .. "0,..,0,83"` (the region index is the `tuples region N` line printed with C2DAG_TUP=1, a

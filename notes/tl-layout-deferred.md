@@ -2750,3 +2750,25 @@ listing per variant against the wanted one; rmw2/: a c2rmw proxy with C2NORECOMB
   but d2_DrawWindow falls (fild / fdivp for its fidiv at tl:0x461875): `v ? v : 0`, the ternary as the first term;
   byte without that: `v != 0 ? v : v`, `!v ? v : v`. ~60 other forms (casts, volatile, locals, labels, self stores,
   dead copies, other variables for id, `id += ..` spellings) stay at 7 or fold (893 after the 16-byte shift).
+
+## Round 85 (2026-12-15): d3anim_CalculateAnimNormals byte (dcp 6 -> 0)
+
+Exe and server image=equal; TL byte 8488 -> 8489, drafts 5 -> 4; no listed item fell. d3anim_CalculateAnimNormals
+(tl:0x42e160, unit d3_anim, src/tl/d3_anim.c, room 2064): dcp 6 -> 0, masked 6 -> 0, size 2064 = room. Raw image
+after: .text 3701 (before 3707), .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (total 3741 -> 3735). Scratch r85
+(shift.py: C2IDS_IDSHIFT scans; scan_m7.txt; meas.py: full-text variants by the box loop iv's id and neutrality;
+v1.py / v2.py: loop forms; e1..e3.txt: `c1ids solve --edits` files).
+
+- **Re-measured**: the six SIB swaps of the first box loop, all one cause: `27c(i,#c0)` at 0x807 (rank 1095, 30 C1
+  blocks), needs id & 0x3ff = 0 (the oracle: 807:800 and 807:400 byte; moving the a->frames base temp's residue
+  instead gives 24 / 30).
+- **Shift scan** (`C2IDS_IDSHIFT=0xLO:0x100000:-0x7`, LO 0x3c0..0x808): byte for every LO in 0x3ff..0x807 (behind the
+  packed loop's `i * 3`); earlier LO 27 / 3. So any 7 entries fewer behind rank 63, nothing else.
+- **Levers** (`c1ids solve --edits`, 0.1 s per edit; meas.py): the three chained initialisations as single stores in
+  x, y, z order, -2 each, neutral (other orders change the code; half splits -1); 350 generated mutants only add
+  (parens +1 / +7 / +9, counters +7..+154). The seventh: loop forms per loop on the split text (8 forms x 5 loops):
+  only the frame loop as `f = 0; if (0 < a->nframes) do { .. } while (++f < a->nframes);` gives -1 neutral (0x800,
+  byte at the first dcp try). Committed with the do-while marked OURS-FIT; the splits are plain source.
+- Round 45's "every neutral edit shifts up" held for its edit set (casts, alloc spellings, frame pointers); the
+  removals are store chains and the loop form, which it had not measured.
+

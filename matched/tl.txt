@@ -680,6 +680,7 @@
 0x0042dd20 d3anim_Release
 0x0042deb0 d3anim_Purge
 0x0042df30 d3anim_StartAnim
+0x0042e160 d3anim_CalculateAnimNormals
 0x0042e970 d3anim_MaxRadius
 0x0042e9d0 d3anim_CreateAnimMesh
 0x0042eac0 d3_ReleaseTexture

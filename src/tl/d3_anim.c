@@ -1487,16 +1487,15 @@ typedef struct D3ANIMBOX {
    then widened to cover the neighbouring frames. 
    The TL's reads the stock object's points and indices (D3BGF tl:0x27c / 0x280, d3iot_CreateMesh): d3iot_Finish has
    freed its vtx and polys. 
-   Draft: 6 bytes, base and index of the frames' loads in the first box loop in the other order. The d3 polish pass
-   tried (= control or worse): every f / i / j / k assignment of the three box loops (64) and of the frame loop's
-   four inner loops (54); struct copies of min / max (D3VECTOR) and a frame pointer in the first / last box loop;
-   0..63 dummy externs in front (not declaration-set sensitive). Round 12 (c2ids): the sum is [index + load] with
-   the load `a->frames` (base temp 0x3cc, hash 7) and the index the strength-reduced offset 0x807 (hash 0x1c0); the
-   exe's own copy of this loop has the index at 0x800 exactly (hash 0, the image's order there too): ours has 7
-   more strength-reduction / copy temporaries (804 against the exe's 797), from the TL's points / indices loops.
-   The load would also lead with the base temp's id & 3 != 0 (one to three VN entries more or fewer before
-   `a->frames`), but the alloc sizes' spellings (36), the frame pointer forms and a D3TRI view of the indices
-   move neither count. */
+   The first box loop's frame loads are `[a->frames + i * 0xc0]` with the load as SIB base (tl:0x42e666..0x42e6ac):
+   C2 sorts the two operands by hash, the strength-reduced offset `i * 0xc0` (an optimizer temporary, hash (id <<
+   6) & 0xffff) against the load of a->frames (hash 7): the image's order needs the offset at an id with id & 0x3ff
+   = 0, i.e. 0x800 (round 12 / 45, c1ids). The plain text gives 0x807: seven value-numbering entries too many in
+   front of the box loop (round 85: an id shift of -7 anywhere behind the packed loop's first entry is byte).
+   Six of them are the chained initialisations (`n.z = n.y = n.x = 0.0f` and the two min / max ones: -2 each
+   written as single stores; the exe's copy keeps the chains, its own walk is shorter); the seventh is
+   OURS-FIT (round 85): the frame loop as `f = 0; if (0 < a->nframes) do .. while (++f < a->nframes)` (the same
+   code as the for, one walk entry fewer). The image proves the id, not which spelling gave it. */
 void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
   D3VECTOR4 *points;
   D3VECTOR4 *normals;
@@ -1509,7 +1508,8 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
   points = mem_Alloc(mesh->nverts << 4, "d3_anim:CalculateAnimNormals(points)");
   normals =
       mem_Alloc(mesh->npolys << 4, "d3_anim:CalculateAnimNormals(normals)");
-  for (f = 0; f < a->nframes; f++) {
+  f = 0;
+  if (0 < a->nframes) do { /* OURS-FIT (round 85): see above */
     fr = &a->frames[f];
     fr->normals = mem_Alloc(mesh->nverts * 3, "d3_anim:CalculateAnimNormals");
     if (fr->pos) {
@@ -1533,8 +1533,12 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
       d3_TriNormal(&points[mesh->indices[i * 3 + 0]].v,
                    &points[mesh->indices[i * 3 + 1]].v,
                    &points[mesh->indices[i * 3 + 2]].v, &normals[i].v);
-    mn.z = mn.y = mn.x = 1e10f;
-    mx.z = mx.y = mx.x = -1e10f;
+    mn.x = 1e10f;
+    mn.y = 1e10f;
+    mn.z = 1e10f;
+    mx.x = -1e10f;
+    mx.y = -1e10f;
+    mx.z = -1e10f;
     for (i = 0; i < a->nverts; i++) {
       mn.x = min(mn.x, points[i].x);
       mn.y = min(mn.y, points[i].y);
@@ -1542,7 +1546,9 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
       mx.x = max(mx.x, points[i].x);
       mx.y = max(mx.y, points[i].y);
       mx.z = max(mx.z, points[i].z);
-      n.z = n.y = n.x = 0.0f;
+      n.x = 0.0f;
+      n.y = 0.0f;
+      n.z = 0.0f;
       for (k = 0; k < mesh->npolys; k++) {
         if (mesh->indices[k * 3 + 0] == i || mesh->indices[k * 3 + 1] == i ||
             mesh->indices[k * 3 + 2] == i) {
@@ -1565,7 +1571,7 @@ void d3anim_CalculateAnimNormals(D3ANIMDATA *a, D3BGF *mesh) {
     fr->max.x = mx.x;
     fr->max.y = mx.y;
     fr->max.z = mx.z;
-  }
+  } while (++f < a->nframes);
   mem_Free(normals);
   mem_Free(points);
   bbox =
