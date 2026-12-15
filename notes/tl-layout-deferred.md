@@ -6,6 +6,67 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 70 (2026-12-15): sv_ButtonRow, sv_TabButtonRow and d2_PlanTiles byte; the register choice read and made a tool
+
+- **Results** (TL 8471 -> 8474 byte items, 22 -> 19 drafts; exe and server image=equal):
+  - sv_ButtonRow (tl:0x51c350): dcp 296 -> 0, masked 29 -> 0, size 332 -> 328. sv_TabButtonRow (tl:0x51c4a0):
+    dcp 244 -> 0, size 319. One text for both targets now (every `#ifdef DCP_TARGET_tl` and round 35's OURS-SIZE
+    centring gone): `win = &d2_WinsTbl[f]` first, and the slider's x from the index,
+    `d2_WinCreateSlider(x + i * step - wmax / 2, ..)` in a plain `for (i = 0; i < n; i++)`.
+  - d2_PlanTiles (tl:0x469560): dcp 14 -> 0. `#pragma optimize("a", on)` around the function, OURS-FIT: the
+    image proves that the memcpy's store does not kill n (tl:0x4696da / 0x4696e3), not the pragma.
+  - d3fl_BuildLayers: unchanged (dcp 1643, masked 39, size 5424 against 5419), a simpler full probe found.
+  - Raw image: .text 4969 -> 4415, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0.
+- **The cause of sv_ButtonRow** (the model is in notes/vc6-matching.md, "The register choice: what a probe's
+  target depends on"): the choice function scores a register by the waiting neighbours that have it ALONE
+  (100 x savings). Round 69's probe (wmax#2 without edi) is "the labels pointer (edi) is defined while wmax is
+  live", and in a loop preheader that order is the strength reducer's creation order: `x - wmax / 2` of a header-
+  stepped x is a round-1 temporary (before the labels pointer), of an index-computed x a later round's (after).
+  Round 11 had excluded the index form on another base (`wmax = 0` first): an exclusion holds for its base only.
+- **The tool**: `python tools/c2dag/c2prio.py why FUNC --target tl --probe P [--mutate]` (the choice a probe turns,
+  its inputs, the inputs that turn it with their source constructs, and the form edits ivindex / ivstep /
+  ternself / tailarms / namesum compiled and ranked). Validated on rounds 62, 64, 67 and 70: the solving form
+  comes first each time (the list is in the vc6-matching section). Scratch r70 (ev.py, pr.py, pd.py, sub.py,
+  fm.py: variants / probes / instruction diffs of one function; prag.py: the optimize pragma on every draft).
+- **Next step per remaining register-class draft**:
+  - d3fl_BuildLayers (39): the full probe is now `C2AVAILQ=137:3,139:3;C2SAVQ=297:-1000` (0 / 5419): the row
+    stride `map->n + 1` of BOTH passes (lines 723-724 unique, 815-816 blend) without edx, and the blend's v10#3
+    unprofitable. Alone: 137:3 -> 26, 139:3 -> 30, both -> 17, 297 alone -> 24. By the model "n + 1 loses edx" is
+    a holder of edx defined while n + 1 is live: in the image the blend block reads `mov ecx, [esi + 4]; inc ecx;
+    mov edx, ecx; imul edx, ebx; add edx, edi; mov [v00], edx; lea edx, [ebx + 1]; imul edx, ecx`: n + 1 (ecx) is
+    live across v00's product in edx, i.e. v00's product is a DEFINITION into another register while n + 1 lives.
+    No pass-1 holder of edx is defined near lines 723 / 815 in our text, so the
+    missing fact is in the form of the two sums. Untested hypotheses, in order: (a) `m = map->n + 1` as a named
+    value read twice a pass with v00 stored to its slot before v10 is computed (the image stores v00, then
+    reloads it for the compare); (b) v10's value built in a temporary and copied (`t = (y + 1) * m + x; v10 =
+    t`: 3 references, 192 - 256 < 0, which is the SAVQ item); (c) the vertex map compare reading v00 from memory
+    (`vmap[v00]` behind a store that kills it). Run `why d3fl_BuildLayers --probe 'C2AVAILQ=137:3'` and
+    `--probe 'C2AVAILQ=139:3'` first: the AVAIL rows name the edx holders nearest to lines 723 / 815; then
+    `--mutate --lines 715-730` and `805-820`. namesum does not fire (the sum is `map->n + 1`, a load): write the
+    variants by hand (`c2prio.py try`).
+  - d3sm_ShadowCB (`C2HACK=_solid:20`, 31 -> 27): `why` gives the choice: k#4a9#2 (pass 2, lines 251 / 294, the
+    only rival, avail {ecx edx}) takes ecx by the tie order where solid#1 waits with {ecx edx}; the image needs
+    solid popped first (priority 0 -> 3) or k#4a9#2 preferring edx / solid#1 without edx (+1200 on ecx: an edx
+    holder defined while solid is live; k#6e2#1 of lines 253-258 is the nearest). Next: `why .. --mutate --lines 236-260`, then `scan --probe
+    'C2HACK=_solid:20'` for the second decision (27 remain).
+  - d3s_ShadowTriangle (24): no probe on record that closes it; `scan` first, then `why` on the best item.
+    The optimize pragma changes nothing in it (no aliasing question), nor in d3_CornerCB (17) and d3_GetBoxVerts
+    (8): for these three run `scan`.
+  - d3s_TerrainShadowMesh (1: `test byte ptr [ebx + eax]` against ours `[eax + ebx]`, tl:0x44d5f5): a SIB order
+    is the second sort's key, not the allocator ("A value that sorts first in every sum is an induction
+    variable", round 65): row must sort before i, i.e. row + i with row the strength-reduced or later-numbered
+    term. The declaration order of row / i does not move it (3 forms, round 70). Next (untested): forms that
+    change which of the two is numbered later (the index sums `k * m + i` in front of the test in the IL, row
+    read through a stepped pointer), checked with `c1ids --vn` on the two ids before compiling for bytes.
+  - the rest of `dcp list tl --state draft` (masked instruction counts of the round's base): d2_DrawWindowText 50,
+    init_SetDetailLevel 14, d3anim_GetMesh 8, d2_OpenForm 7, d3anim_CalculateAnimNormals 6, ai_ShowBldCarts 6,
+    d3fl_Prepare 4, d2_ReadBmpPixels 3, cm_RunCouncilSession 3, d2_LoadBank 2, d3sky_DrawLayer 2,
+    d3iot_ExpandVerts 0 and d3sm_Build 0 (masked 0: frame slots or encodings only, c2frame's class). None is
+    moved by a form edit of `why --mutate` alone (fm.py over all 19: no ternself / tailarms / ivindex / namesum
+    lowers a diff) nor by the optimize pragma ("a" / "w": all far worse). For each: `scan`, then `why` on the
+    best item; where `why` says "the first difference is the pop ORDER" and no register differs, it is `race`'s
+    case (a priority window), not a choice.
+
 ## Round 69 (2026-12-15): sv_ButtonRow / sv_TabButtonRow: the outside of the function ruled out (not byte)
 
 - Unchanged (no source change): sv_ButtonRow dcp 296, frame-masked 29, size 336 at room (raw 332, image 328);

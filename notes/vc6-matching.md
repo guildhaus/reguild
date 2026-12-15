@@ -4700,6 +4700,73 @@ round 59 and checked against the trace of d3fl_BuildLayers, d2_MakeSurface and a
   of a later pass; a probe written in a note can be stale (d8_CreateDevice's `_ad` / `_sel` no longer name
   candidates: run scan again).
 
+### The register choice: what a probe's target depends on (round 70, `c2prio.py why`)
+
+A probe (C2HACK / C2HACKQ / C2SAVQ / C2AVAILQ) names a quantity; the quantity is not the cause. What the allocator
+does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag/ghidra/c2gh.py show FUN_..`):
+
+- **The choice (FUN_10709937)**. For the popped candidate X and every register r of its available set:
+  `score[r] = sum over the waiting (not yet assigned) candidates N that interfere with X and have savings > 0 of
+  (N's preference count for r, when r is in N's available set) + 100 x savings(N) when N's ONLY register is r`,
+  minus X's own preference count for r. The lowest score wins; ties in the order eax, ecx, edx, esi, edi, ebx,
+  ebp. So a choice turns on exactly five kinds of input, and each has its own source constructs:
+  1. **a neighbour's available set** (a neighbour one register away from "r only": +100 x savings on r);
+  2. **a neighbour's savings crossing 1** when it already has one register only (references x 2 x w minus the
+     reloads / spill stores inside the piece);
+  3. **a neighbour's preference** for r (+1 each);
+  4. **X's own preference** (-1 each);
+  5. **the pop order** (priority, then the tie key): who chooses first.
+- **Preferences** come only from copies: a copy tuple (mov, movsx, movzx: ops 1, 0x11f, 0x1dd, 0x17f, 0x181) or a
+  lea's base (op 0x12) between the candidate and a hard register or an ALREADY assigned candidate (the priority
+  pass FUN_10707a0b and FUN_10708af7; the list at candidate +0x38). After a choice, the copy partners collected
+  for X get a preference for X's register (FUN_10709f0b), and the copy is marked for deletion. A value copied to
+  a hard register it does not survive (the rep count of a memcpy, a shift count, a return value) prefers that
+  register; when it lives on behind the hard register's definition it loses the register instead and the copy
+  stays (`mov ecx, eax` in front of a rep movsd: d2_PlanTiles).
+- **Available sets** are interference in the IL's order: the priority pass walks each block backward, and a
+  definition of a hard register or of an assigned candidate takes that register from every unassigned candidate
+  live there. "N loses R" therefore means: a holder of R is DEFINED while N is live, in the order of the tuples the
+  allocator sees. That is not the listing's order (the scheduler reorders afterwards): read it with
+  `C2TRACE_IL=1 c2trace.py SRC FUNC --raw` (the `IL op@line U: .. D: ..` rows of a GROW block).
+- **A loop preheader's order is the strength reducer's creation order.** The preheader holds the induction
+  temporaries' inits in the order the temporaries were made, and SR makes them in rounds, one tuple level a
+  round (`i * c` in round 1, `base + that` in round 2, ...), within a round walking the loop backward. A value
+  stepped in the for header (`x += step`) is a basic IV: `x - wmax / 2` is a round-1 temporary. The same value
+  written from the index (`x + i * step - wmax / 2`) is made a round later than `labels[i]`'s pointer. The loop's
+  code is the same; the preheader's two inits swap, and with them who is live across whose definition.
+  **sv_ButtonRow / sv_TabButtonRow (TL, byte, round 70)**: with `x += step` the slider's x temporary was
+  initialised (reading wmax) before the labels pointer (edi) was defined, so wmax#2 kept {ecx, edi}, nothing put
+  weight on ecx, and row#1 took ecx by the tie order (image: edx). With the index form the labels pointer is
+  defined first, wmax#2 is live across it and has ecx alone, row#1's score for ecx is +100 x 4, it takes edx, n
+  keeps edi: the image, 29 -> 0 instructions, 332 -> 328 bytes, the same text byte in the exe. Round 69's probe
+  `C2AVAILQ=31:8` said exactly this (wmax#2 without edi); what was missing was "defined while live = preheader
+  order = SR round".
+- **Re-run old exclusions after a base change.** Round 11 had tried the index form and ruled it out, on a base
+  with `wmax = 0` in front of `win = ..` (12 / 23 instructions there). A "ruled out" list is valid for the base
+  it was measured on; when another statement of the function changes (round 68's win first), the list is open
+  again. The form edits of `why --mutate` are cheap for that reason: they are tried on every base.
+- **A store that does not kill an address-taken variable is not an allocator decision.** d2_PlanTiles (TL, byte,
+  round 70): the image adds n to k above the rep movsd from the register n was loaded to, although &n went to
+  the call before; ours reloaded n behind the copy. The probe on n's piece left 2 instructions on the
+  old text (`C2SAVQ=8:-1002`) because the reload was a kill, not a choice. `#pragma optimize("a", on)` around the one function
+  (assume no aliasing; "w" gives the same) is the image; marked OURS-FIT (the image proves the missing kill, not
+  the pragma; "w" left on for the rest of the object, nine byte functions fall). Tried on the other 19 drafts: all
+  far worse (it is no general lever). Sign: a memory operand re-read (`add r, [slot]`) behind a store through a
+  pointer where the image uses the register.
+- **The tool**: `python tools/c2dag/c2prio.py why FUNC --target tl --probe P [--mutate]` prints for each probe
+  item the first choice it turns (X took R, with the probe R'), X's available set, preferences and scores, every
+  waiting neighbour, and the numbered inputs above that turn it (AVAIL with the holders of the other register
+  nearest in the source, SAVINGS with the piece's terms, PREFERENCE, OWN PREFERENCE, ORDER with the priority
+  needed), each with its source constructs. `--mutate` compiles the form edits of the solved decisions on top
+  of climb's and c1ids' edits and ranks them by the image:
+  `ivindex` / `ivstep` (round 70), `ternself` (`X = v ? v : v`, round 62), `tailarms` (the statement behind an
+  if / else copied into every arm, round 64), `namesum` (`(v + c)` written twice as a local, round 67).
+  Validation (each solved function put back to its draft with `--sub`, the solving form must come first):
+  sv_ButtonRow `C2AVAILQ=31:8`: `ivindex:x` repairs 15 of 15, diff 0; d2_CreateWindow `C2HACKQ=16:-4` (found by
+  `scan`): `ternself:x` repairs 34 of 34, diff 1 (the function's remaining instruction), next `ternself:y` 3;
+  d8_CreateDevice (the copy behind the if / else, no probe): `tailarms` diff 0 (184 before); d3s_MeshFromMap
+  (`(nx + 1)` inline, no probe): `namesum:nx+1` diff 0 at three places of the definition (31 before).
+
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,
   TL, 23 -> byte): the case's own `return n;` puts a use of n in the case's block (`+refcost * P`: P = 7 there,
@@ -9314,8 +9381,10 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   with its source line; `--split REGEX`: the cuts, the AF7 restrictions (RESTRICT, with the reason) and the bulk
   split's region per block with its predecessors in list order ("Live range splitting, regions and the priority
   terms").
-- **`python tools/c2dag/c2prio.py explain|race|scan|try FUNC --target tl ..`** (Rust-dcp phase tool like the
-  others): a register probe taken apart. `explain CAND`: each piece's priority rows (block lines, w, P, references,
+- **`python tools/c2dag/c2prio.py explain|race|scan|try|why FUNC --target tl ..`** (Rust-dcp phase tool like the
+  others): a register probe taken apart. `why --probe P [--mutate]` (round 70): the probe as a register choice,
+  every input that turns it with its source constructs, and the form edits of the solved decisions compiled and
+  ranked ("The register choice: what a probe's target depends on"). `explain CAND`: each piece's priority rows (block lines, w, P, references,
   term). `race --probe 'C2HACK=..;C2SAVQ=..' [--mutate] [--sub 'OLD=>NEW']`: each probe item alone, its window with
   the rivals at the edges, the model's levers, source edits ranked by the probe's hunks they repair. `scan`: every
   queue insert moved alone. `try FILE --watch CAND`: variants with the watched pieces' queue lines. Rules:

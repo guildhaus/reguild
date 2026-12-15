@@ -27,6 +27,26 @@ compiler:
     python tools/c2dag/c2prio.py try NAME [--target tl] FILE [--watch CAND] [--probe P]
         FILE as dcp try's (sections `//-- label`, each the whole definition): per variant the frame-masked
         diff, the size, the hunks, and the queue lines of the watched pieces (priority, savings, references)
+    python tools/c2dag/c2prio.py why NAME [--target tl] [--probe P] [--mutate] [--lines A-B] [--sub 'OLD=>NEW']
+        the probe as a register CHOICE (round 70): the first assignment that the probe turns (X took R, with the
+        probe R'), the choice's inputs as the allocator had them (X's available set and preferences, the scores,
+        every waiting neighbour with its savings, available set and preferences), and every input that turns it,
+        each with the source construct that changes it: a neighbour one register away from "R only" (the holders
+        of its other register and where they are defined: IL order inside a block, a loop preheader's init
+        order), a neighbour with R only and savings below 1 (its reference and spill terms), a preference (a copy
+        or lea base with a holder of the register), the pop order (the priority gap; `race` measures the window).
+        --mutate compiles the form edits (below) and climb's / c1ids' edits and ranks them by the image; without
+        --probe only that ranking is printed (a draft whose cause is not an allocator decision)
+
+Form edits (`why --mutate`, `race --mutate`; each a decision solved in an earlier round, see the notes):
+    ivindex:V    `for (i = 0; ..; i++, V += S)` -> `for (i = 0; ..; i++)` with V read as `V + i * S` (round 70:
+                 the induction temporary is made a strength-reduction round later, the preheader's inits swap)
+    ivstep:V     the reverse
+    ternself:V   `X = V;` -> `X = V ? V : V;` (round 62: a no-code second reference of a memory-homed value)
+    tailarms     the statement behind a braced if / else chain copied to the end of every arm (round 64; defarms
+                 is the unbraced one)
+    namesum:E    a sum `(V + C)` written twice or more -> a local defined once (round 67: an allocated value
+                 instead of a scratch pick)
 
 Names: a piece is NAME#N as in c2trace's summary; `#ID` is the allocator's candidate id (C2HACK), `qN` the Nth
 queue insert (C2HACKQ / C2SAVQ). Lines are source lines of the unit.
@@ -299,6 +319,274 @@ def lever_mutants(lines, names):
     return out
 
 
+def form_mutants(lines, names=None):
+    """the form edits of the solved register decisions (the docstring's list); names: restrict ternself to these"""
+    out = []
+    ind = lambda l: len(l) - len(l.lstrip())
+
+    def block_end(i):
+        """the line of the `}` that closes the block opened on line i (same indentation)"""
+        d = ind(lines[i])
+        return next((k for k in range(i + 1, len(lines)) if lines[k].strip().startswith("}") and ind(lines[k]) == d), None)
+    for i, l in enumerate(lines):
+        # ivindex / ivstep: a for loop from 0 with a second stepped variable
+        m = re.match(r"(\s*)for \((\w+) = 0; ([^;]*); \2\+\+, (\w+) \+= (\w+)\) \{\s*$", l)
+        if m:
+            e = block_end(i)
+            v, st, i_ = m.group(4), m.group(5), m.group(2)
+            if e and not any(re.search(r"\b%s\b\s*(=[^=]|\+=|-=|\+\+|--)" % v, x) for x in lines[i + 1:e]) and \
+                    any(re.search(r"\b%s\b" % v, x) for x in lines[i + 1:e]):
+                body = [re.sub(r"\b%s\b" % v, "%s + %s * %s" % (v, i_, st), x) for x in lines[i + 1:e]]
+                out.append(("ivindex:%s@%d" % (v, i), lines[:i] + ["%sfor (%s = 0; %s; %s++) {" % (
+                    m.group(1), i_, m.group(3), i_)] + body + lines[e:]))
+        m = re.match(r"(\s*)for \((\w+) = 0; ([^;]*); \2\+\+\) \{\s*$", l)
+        if m:
+            e = block_end(i)
+            i_ = m.group(2)
+            for v, st in sorted(set(re.findall(r"\b(\w+) \+ %s \* (\w+)\b" % i_, "\n".join(lines[i + 1:e or i + 1])))):
+                body = [x.replace("%s + %s * %s" % (v, i_, st), v) for x in lines[i + 1:e]]
+                out.append(("ivstep:%s@%d" % (v, i), lines[:i] + ["%sfor (%s = 0; %s; %s++, %s += %s) {" % (
+                    m.group(1), i_, m.group(3), i_, v, st)] + body + lines[e:]))
+        # ternself: a plain copy of a name into something
+        m = re.match(r"(\s*)([^=;]+ = )(\w+);(\s*/\*.*\*/)?\s*$", l)
+        if m and not m.group(3)[0].isdigit() and (names is None or m.group(3) in names):
+            v = m.group(3)
+            out.append(("ternself:%s@%d" % (v, i), lines[:i] + ["%s%s%s ? %s : %s;%s" % (
+                m.group(1), m.group(2), v, v, v, m.group(4) or "")] + lines[i + 1:]))
+        # tailarms: `} else {` .. `}` S;  ->  S at the end of every arm of the chain
+        if re.match(r"\s*[^{};]+;\s*$", l) and i and lines[i - 1].strip() == "}" and ind(lines[i - 1]) == ind(l):
+            d, k, heads = ind(l), i - 1, []
+            while k > 0:
+                k -= 1
+                if ind(lines[k]) != d or not lines[k].strip():
+                    continue
+                if re.match(r"\s*\} else( if \(.*\))? \{\s*$", lines[k]):
+                    heads.append(k)
+                    continue
+                if re.match(r"\s*if \(.*\) \{\s*$", lines[k]) and heads:
+                    st = " " * (d + 2) + l.strip()
+                    new = list(lines[:i - 1]) + [st, lines[i - 1]] + lines[i + 1:]
+                    for h in sorted(heads, reverse=True):
+                        new.insert(h, st)
+                    out.append(("tailarms@%d" % i, new))
+                break
+    # namesum: a parenthesised sum written twice or more -> a local, defined behind the operand's own definition
+    text = "\n".join(lines)
+    for e in sorted(set(re.findall(r"\((\w+ [+-] \d+)\)", text))):
+        v = e.split()[0]
+        if text.count("(" + e + ")") < 2 or re.search(r"\bm__\b", text):
+            continue
+        dl = next((k for k, x in enumerate(lines) if re.match(r"\s*%s = [^;]*;\s*$" % v, x) and ind(x) == 2), None)
+        dc = next((k for k, x in enumerate(lines) if re.match(r"\s*int [\w, ]+;\s*$", x) and ind(x) == 2), None)
+        if dl is None or dc is None or dc > dl:
+            continue
+        use = next((k for k, x in enumerate(lines) if "(" + e + ")" in x and k > dl), len(lines))
+        for at in range(dl + 1, use + 1):   # behind the operand's definition, at every statement up to the first use
+            if ind(lines[at - 1]) != 2 or not lines[at - 1].rstrip().endswith(";"):
+                continue
+            new = [x.replace("(" + e + ")", "m__") for x in lines]
+            new[dc] = new[dc].rstrip()[:-1] + ", m__;"
+            new.insert(at, "  m__ = %s;" % e)
+            out.append(("namesum:%s@%d" % (e.replace(" ", ""), at), new))
+    return out
+
+
+def mutate_rank(a, fn, body, base, wanted, lines, moved):
+    """compile the source edits (the model's, the forms', climb's, c1ids') in the source lines and rank them by
+    the probe's hunks they repair, then by the frame-masked diff"""
+    import climb, random, hashlib
+    off = fn.pre.count("\n") + 1
+    bl = body.split("\n")
+    if a.lines:
+        lo, hi = map(int, a.lines.split("-"))
+    elif lines:
+        lo, hi = min(lines) - 3, max(lines) + 3
+    else:
+        lo, hi = off, off + len(bl)
+    gen = lever_mutants(bl, moved) + form_mutants(bl) + climb.mutants(bl, list(climb.OPS), random.Random(1), 100000) + \
+        c1ids.extra_mutants(bl, None)
+    muts, seen = [], set()
+    for lab, m in gen:
+        df = [i for i in range(min(len(m), len(bl))) if m[i] != bl[i]]
+        form = lab.split(":")[0].split("@")[0] in ("ivindex", "ivstep", "ternself", "tailarms", "namesum")
+        if df and not (lo <= df[0] + off <= hi) and not (form and not a.lines):
+            continue
+        t = "\n".join(m)
+        h = hashlib.md5(t.encode("latin-1", "replace")).hexdigest()
+        if h not in seen:
+            seen.add(h)
+            muts.append((lab, t, df[0] + off if df else 0))
+    print("\n%d source edits in lines %d-%d (form edits anywhere)%s" % (
+        len(muts), lo, hi, "; the probe repairs %s" % " ".join(sorted(wanted)) if wanted else ""))
+    res = run_many(muts, lambda m: result(fn, m[1], None))
+    rank = sorted(((len(wanted - set(r[2])), -r[0], m) for m, r in zip(muts, res) if r),
+                  key=lambda x: (x[1] != 0, -x[0], -x[1]))
+    for fx, nd, m in rank[:a.top]:
+        if fx or -nd < base.diff:
+            print("  repairs %d of %d, diff %d: %s (line %d): %s" % (fx, len(wanted), -nd, m[0], m[2],
+                  next((y.strip() for x, y in zip(bl, m[1].split("\n")) if x != y), "")[:90]))
+    if not rank or (rank[0][0] == 0 and -rank[0][1] >= base.diff):
+        print("  none repairs a hunk of the probe or lowers the diff")
+
+
+# --- a probe as a register choice (round 70) -------------------------------------------------------------------
+
+ORDER = ["eax", "ecx", "edx", "esi", "edi", "ebx", "ebp"]   # the choice's tie order (FUN_10709937's table)
+CL = re.compile(r"prio (-?\d+) sav (-?\d+) refs (-?\d+) fl \S+ tie (\w+)(?: reg (\w+))? avail\{([^}]*)\} prefs\[([^\]]*)\]")
+
+
+def choices(run):
+    """the register choices of a run in order: the popped piece, its line (prio, sav, avail, prefs), the waiting
+    neighbours FUN_10709937 walked (the same fields) and the scores"""
+    def fields(l):
+        m = CL.search(l)
+        return dict(prio=int(m.group(1)), sav=int(m.group(2)), refs=int(m.group(3)), tie=int(m.group(4), 16),
+                    reg=m.group(5), avail=m.group(6).split(), prefs={x.split(":")[0]: int(x.split(":")[1]) for x in m.group(7).split()})
+    out, cur = [], None
+    for k, p, l in run.tr.events:
+        if k == "ASSIGN" and p:
+            cur = dict(fields(l), p=p, neigh=[], scores={}, reg=None)
+        elif k == "neigh" and cur and p:
+            cur["neigh"].append(dict(fields(l), p=p))
+        elif k == "->" and cur and p is cur["p"]:
+            cur["reg"] = fields(l)["reg"]
+        elif k == "scores" and cur:
+            cur["scores"] = {x.split("=")[0]: int(x.split("=")[1]) for x in l.split("pressure-split")[0].split()[2:]}
+            out.append(cur)
+            cur = None
+    return out
+
+
+def why_choice(run, c, want, out=print):
+    """every input of the choice c (piece X took c['reg']) that would make it take `want` instead, by the model
+    of FUN_10709937: score[r] = sum over the waiting neighbours with savings > 0 of (their preference count for r
+    when r is in their available set) + 100 * savings for one whose ONLY register is r, minus X's own preference
+    for r; the lowest score wins, ties in ORDER"""
+    X, got = c["p"], c["reg"]
+    src = run.src
+    held = {}   # register -> pieces that hold it when X is popped
+    for k, p, l in run.tr.events:
+        if p is X and k == "ASSIGN":
+            break
+        if k == "->" and p:
+            held.setdefault(p.reg, []).append(p)
+
+    def holders(r, near):
+        ls = sorted({src.ln(x) for x in near.lines if x >= 0}) or [0]
+        def dist(h):
+            hl = sorted({src.ln(x) for x in h.lines if x >= 0}) or [10 ** 6]
+            return min(abs(a - b) for a in hl for b in ls)
+        hs = sorted(held.get(r, []), key=dist)[:5]
+        return "; ".join("%s (pass %d, %s)" % (h.label, h.pass_, h.span(src)) for h in hs) or "none assigned yet"
+    need = 1 if ORDER.index(got) < ORDER.index(want) else 0
+    gap = c["scores"].get(want, 0) - c["scores"].get(got, 0) + need
+    out("  %s (pass %d, %s; prio %d sav %d) took %s where the probe gives %s: avail {%s}, own prefs %s" % (
+        X.label, X.pass_, X.span(src), c["prio"], c["sav"], got, want, " ".join(c["avail"]),
+        c["prefs"] or "none"))
+    out("    scores: %s; %s is before %s in the tie order: score[%s] must rise by %d against score[%s]" % (
+        " ".join("%s=%d" % (r, c["scores"].get(r, 0)) for r in ORDER if r in c["avail"]),
+        *((got, want) if need else (want, got)), got, max(gap, 0), want))
+    out("    waiting neighbours (FUN_10709937 walks these):")
+    for n in c["neigh"]:
+        out("      %-12s pass %d prio %d sav %d avail {%s} prefs %s  %s" % (
+            n["p"].label, n["p"].pass_, n["prio"], n["sav"], " ".join(n["avail"]), n["prefs"] or "-", n["p"].span(src)))
+    out("    inputs that turn it (each alone, by the model):")
+    k = 0
+    for n in c["neigh"]:
+        N = n["p"]
+        if got in n["avail"] and len(n["avail"]) == 2 and n["sav"] > 0 and 100 * n["sav"] >= gap:
+            other = [r for r in n["avail"] if r != got][0]
+            k += 1
+            out("    %d. AVAIL: %s loses %s (then %s is its only register: +%d on %s). It loses %s when a holder of "
+                "%s is DEFINED while %s is live, in the IL's order (not the listing's: the scheduler reorders "
+                "afterwards). Holders of %s nearest to it: %s" % (
+                    k, N.label, other, got, 100 * n["sav"], got, other, other, N.label, other, holders(other, N)))
+            out("       source: the order of two definitions inside one block. A loop preheader holds the hoisted "
+                "invariants and the induction temporaries' inits in CREATION order: an induction expression is made "
+                "one strength-reduction round per tuple level, so `V + i * S` (three levels) is made after "
+                "`A[i]` (two), and a V stepped in the for header (`V += S`: one level) before it (ivindex / "
+                "ivstep). Else: statement order, a for-init against its guard, a named local for the later value")
+        if n["avail"] == [got] and n["sav"] < 1:
+            k += 1
+            q = next((x for x in run.q if x["p"] is N), None)
+            out("    %d. SAVINGS: %s has %s alone but savings %d: at 1 or more it puts +100 x savings on %s. One "
+                "more reference inside the piece (cost 2 x w), or one reload / spill store less" % (
+                    k, N.label, got, n["sav"], got))
+            if q:
+                run.explain(q, out=lambda s: out("       " + s))
+            out("       source: a use that leaves no code (`v ? v : v` of a memory-homed value in a store: "
+                "ternself; a statement in both arms: tailarms / defarms; a record stride whose multiply reads the "
+                "index once more), or the value's first use moved behind the cut that costs the reload")
+        if got in n["avail"] and n["sav"] > 0 and len(n["avail"]) > 1:
+            k += 1
+            out("    %d. PREFERENCE: %s prefers %s (+1 a copy). It gets one from a copy (mov / movsx / movzx tuple) "
+                "or a lea base between it and a candidate that already holds %s, or a hard-register copy. Holders "
+                "of %s nearest to it: %s" % (k, N.label, got, got, got, holders(got, N)))
+    k += 1
+    out("    %d. OWN PREFERENCE: %s prefers %s (a copy or lea base with a holder of %s: %s)" % (
+        k, X.label, want, want, holders(want, X)))
+    for n in c["neigh"]:
+        if got in n["avail"] and n["sav"] > 0 and n["prio"] < c["prio"]:
+            first = next((r for r in ORDER if r in n["avail"]), None)
+            if first == got:
+                k += 1
+                out("    %d. ORDER: %s popped before %s takes %s itself: its priority %d must reach %d (%d with "
+                    "the larger tie key: %x against %x); `race --probe C2HACKQ=..` measures the window, `explain` "
+                    "the terms" % (k, n["p"].label, X.label, got, n["prio"], c["prio"] + 1, c["prio"], n["tie"], c["tie"]))
+
+
+def cmd_why(a, fn, body):
+    base = Run(fn, body, "why_base")
+    print("%s: base diff %d size %d" % (fn.name, base.diff, base.size))
+    wanted, lines, moved = set(), set(), set()
+    if a.probe:
+        allr = result(fn, body, parse_probe(a.probe))
+        print("whole probe: diff %s size %s" % (allr[0], allr[1]))
+        cb = choices(base)
+        for n, it in enumerate(items(a.probe)):
+            kk, key, d = it
+            q = item_q(base, it)
+            moved.add(q["p"].name)
+            pr = Run(fn, body, "why_p%d" % n, env={kk: "%s:%d" % (key, d)})
+            fixed = sorted(set(base.hunks) - set(pr.hunks))
+            wanted |= set(fixed)
+            print("\n%s=%s:%d alone: diff %d, repairs %s" % (kk, key, d, pr.diff, " ".join(fixed) or "nothing alone"))
+            print("  the probe's piece: " + base.show(q))
+            lo, hi = base.span(q)
+            lines |= {lo, hi}
+            cp = choices(pr)
+            turn = None
+            for x, y in zip(cb, cp):
+                if x["p"].label != y["p"].label:
+                    print("  the first difference is the pop ORDER: %s where the base pops %s (the probe moved a "
+                          "priority or a savings; `race` measures its window)" % (y["p"].label, x["p"].label))
+                    turn = (x, y)
+                    break
+                if x["reg"] != y["reg"]:
+                    turn = (x, y)
+                    break
+            if turn is None:
+                print("  no choice differs: the probe acts through a split or the profitability test only")
+                continue
+            x, y = turn
+            if x["p"].label == y["p"].label:
+                why_choice(base, x, y["reg"])
+                ls = [base.src.ln(l) for l in x["p"].lines if l >= 0]
+                lines |= {min(ls), max(ls)} if ls else set()
+            else:
+                # the choice the reordering is for: the first later choice of the same piece with another register
+                reg = {c["p"].label: c["reg"] for c in cp}
+                for c in cb:
+                    if c["p"].label in reg and reg[c["p"].label] != c["reg"]:
+                        why_choice(base, c, reg[c["p"].label])
+                        break
+                else:
+                    print("  every piece keeps its register: the probe acts through the order alone (a split or "
+                          "the profitability test); `race` for the window, `explain` for the terms")
+    if a.mutate:
+        mutate_rank(a, fn, body, base, wanted, lines, moved)
+
+
 def cmd_explain(a, fn, body):
     run = Run(fn, body, "explain", env=parse_probe(a.probe) if a.probe else None)
     print("%s: frame-masked diff %d, size %d" % (fn.name, run.diff, run.size))
@@ -385,35 +673,7 @@ def cmd_race(a, fn, body):
         print("    or the rivals below it lowered, or made LATER than this piece's assignment (a rival that is a "
               "split's piece exists only after the cut that made it)")
     if a.mutate:
-        import climb, random, hashlib
-        if a.lines:
-            lo, hi = map(int, a.lines.split("-"))
-        else:
-            lo, hi = min(lines) - 3, max(lines) + 3
-        off = fn.pre.count("\n") + 1
-        bl = body.split("\n")
-        gen = lever_mutants(bl, moved) + climb.mutants(bl, list(climb.OPS), random.Random(1), 100000) + \
-            c1ids.extra_mutants(bl, None)
-        muts, seen = [], set()
-        for lab, m in gen:
-            df = [i for i in range(min(len(m), len(bl))) if m[i] != bl[i]]
-            if df and not (lo <= df[0] + off <= hi):
-                continue
-            t = "\n".join(m)
-            h = hashlib.md5(t.encode("latin-1", "replace")).hexdigest()
-            if h not in seen:
-                seen.add(h)
-                muts.append((lab, t, df[0] + off if df else 0))
-        print("\n%d source edits in lines %d-%d; the probe repairs %s" % (len(muts), lo, hi, " ".join(sorted(wanted))))
-        res = run_many(muts, lambda m: result(fn, m[1], None))
-        rank = sorted(((len(wanted - set(r[2])), -r[0], m) for m, r in zip(muts, res) if r),
-                      key=lambda x: (x[1] != 0, -x[0], -x[1]))
-        for fx, nd, m in rank[:a.top]:
-            if fx or -nd < base.diff:
-                print("  repairs %d of %d, diff %d: %s (line %d): %s" % (fx, len(wanted), -nd, m[0], m[2],
-                      next((y.strip() for x, y in zip(bl, m[1].split("\n")) if x != y), "")[:90]))
-        if not rank or (rank[0][0] == 0 and -rank[0][1] >= base.diff):
-            print("  none repairs a hunk of the probe or lowers the diff")
+        mutate_rank(a, fn, body, base, wanted, lines, moved)
 
 
 def cmd_scan(a, fn, body):
@@ -457,14 +717,14 @@ def cmd_try(a, fn, body):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["explain", "race", "scan", "try"])
+    ap.add_argument("cmd", choices=["explain", "race", "scan", "try", "why"])
     ap.add_argument("name")
     ap.add_argument("arg", nargs="?", help="explain: CAND; try: FILE")
     ap.add_argument("--target", default=target.default(), choices=target.names())
     ap.add_argument("--probe")
     ap.add_argument("--mutate", action="store_true")
     ap.add_argument("--lines")
-    ap.add_argument("--sub", action="append", default=[], help="OLD=>NEW on the definition before anything else")
+    ap.add_argument("--sub", action="append", default=[], help="OLD=>NEW on the definition before anything else (\\n: a line break)")
     ap.add_argument("--watch")
     ap.add_argument("--deltas", default="-100000,-1500,-500,500,1500,100000")
     ap.add_argument("--from", dest="from_", type=int, default=1)
@@ -474,7 +734,7 @@ def main():
     fn = c1ids.Func(a.name, a.target)
     body = fn.body
     for s in a.sub:
-        old, new = s.split("=>", 1)
+        old, new = (x.replace("\\n", "\n") for x in s.split("=>", 1))
         if old not in body:
             raise SystemExit("--sub: %r is not in the definition" % old)
         body = body.replace(old, new)
@@ -485,6 +745,8 @@ def main():
         cmd_race(a, fn, body)
     elif a.cmd == "scan":
         cmd_scan(a, fn, body)
+    elif a.cmd == "why":
+        cmd_why(a, fn, body)
     else:
         a.file = a.arg
         cmd_try(a, fn, body)

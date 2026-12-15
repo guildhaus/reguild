@@ -101,7 +101,7 @@ extern D2COLKEY d2_Mode5Colour;
    copy in the condition: 3 to 19 instructions; with the destination pointer taken first the allocator probe
    `C2AVAILQ=8:2`, n without ecx, gave the image). OURS-FIT (round 70): `#pragma optimize("a", on)` for this one
    function (assume no aliasing; "w" gives the same code) is the only form found that gives the image; the image
-   proves the missing kill, not the pragma. The functions behind it fall with it left on (d2_DecodeShape32 ..
+   proves the missing kill, not the pragma. The functions behind it fall with "w" left on (d2_DecodeShape32 ..
    d2_DrawTexNow, 9 of them), so it is not the object's option. */
 #pragma optimize("a", on)
 int d2_PlanTiles(int n, int w, int h, int *count, int *sizes, int split) {
