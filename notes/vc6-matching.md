@@ -7104,6 +7104,15 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   node (C1 drops the paren around a leaf and the no-op cast); `(double)wx` without the paren changes the x87
   code. Only the first use carries it there (all three rows: other code). When c2sched's hack names `-1` on a
   latency of an x87 chain, put a paren + widening cast on the operand that edge loads.
+- **Floats that are members of one local wait for that local's last store; scalars only for the stack order**
+  (TL round 78, d3fl_Prepare byte, 21 -> 0). Three float locals `dx0 = a - b; dy0 = ..; dz0 = ..;` read by
+  `fld st(2)` in the next product: the edge from the last fsub to that fld is the x87 stack order's (latency 1),
+  so the fld is ready at once and the prologue's `push edi` / an integer store wait for a later stall. With the
+  three as members of one local (`c.x = a - b; c.y = ..; c.z = ..;`, a D3VECTOR4, a D3VECTOR or `float o[3]`: the
+  same) the read of c.x gets data edges from every member's fsub, the last one latency 3, and the integer
+  instructions fill the two idle cycles in front of the fld: the image's order, every other instruction equal.
+  Read it with `c2sched.py hack .. l0:I:J:1` (the edge fsub -> fld): MATCH there, and no cut, paren or cast does
+  it (431 paren / cast pairs on the head: 21 or worse) = look for a struct / array local in place of scalars.
 - **Two counters instead of one for an index offset** (`for (j = 0, i = 0x11; i < 0x1d; i++, j++) { f(i); out[j]
   = ..; .. w[j] }` against `w[i - 0x11]`): the same instructions, but the strength-reduced pointer then belongs
   to j and outranks i (esi for the pointer, edi for i); only when j is set FIRST in the init (i first, or one

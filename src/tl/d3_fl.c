@@ -1897,9 +1897,10 @@ void d3fl_DrawWaters(D3FLMAP *map, char animate) {
 }
 /* tl:0x439a10, d3_Render's: puts the map axes into camera space, culls the tiles against the view (lodLevel 0:
    culled, 1: visible) and counts their meshes' triangles and vertices; returns the number of visible tiles. The
-   distance through a float local d (the image pops c before the store, tl:0x439cb7). Open (21 bytes): the image
-   issues the prologue's push edi and n = 0 after the first product (tl:0x439a33); n = 0 at every statement of the
-   head and the subtractions' loads parenthesized (27 rows) did not move them */
+   distance through a float local d (the image pops c before the store, tl:0x439cb7). The map origin relative to
+   the camera goes through the vector c as well (ours; the exe's d3fl_Draw has three float locals): the members of
+   one local make the first product's fld st(2) wait for the last subtraction (latency 3, not the stack order's 1),
+   and the prologue's push edi and n = 0 fill that gap in front of it as in the image (tl:0x439a33; round 78) */
 
 int d3fl_Prepare(D3FLMAP *map) {
   D3OBJECT *cam;
@@ -1908,17 +1909,16 @@ int d3fl_Prepare(D3FLMAP *map) {
   D3VERTEX *box;
   unsigned int x, y;
   int i, k, n = 0;
-  float dx0, dy0, dz0;
   D3VECTOR4 c;
   float d;
 
   cam = d3_pCamera;
-  dx0 = map->orgx - cam->pos.x;
-  dy0 = map->orgy - cam->pos.y;
-  dz0 = map->orgz - cam->pos.z;
-  d3fl_OrgRec.v.e[0] = dx0 * cam->matrix._11 + dy0 * cam->matrix._21 + dz0 * cam->matrix._31;
-  d3fl_OrgRec.v.e[1] = dx0 * cam->matrix._12 + dy0 * cam->matrix._22 + dz0 * cam->matrix._32;
-  d3fl_OrgRec.v.e[2] = dx0 * cam->matrix._13 + dy0 * cam->matrix._23 + dz0 * cam->matrix._33;
+  c.x = map->orgx - cam->pos.x;
+  c.y = map->orgy - cam->pos.y;
+  c.z = map->orgz - cam->pos.z;
+  d3fl_OrgRec.v.e[0] = c.x * cam->matrix._11 + c.y * cam->matrix._21 + c.z * cam->matrix._31;
+  d3fl_OrgRec.v.e[1] = c.x * cam->matrix._12 + c.y * cam->matrix._22 + c.z * cam->matrix._32;
+  d3fl_OrgRec.v.e[2] = c.x * cam->matrix._13 + c.y * cam->matrix._23 + c.z * cam->matrix._33;
   d3fl_AxisX_rec.v.e[0] = map->scale * cam->matrix._11 + map->xAxisY * cam->matrix._21 + map->xAxisZ * cam->matrix._31;
   d3fl_AxisX_rec.v.e[1] = map->scale * cam->matrix._12 + map->xAxisY * cam->matrix._22 + map->xAxisZ * cam->matrix._32;
   d3fl_AxisX_rec.v.e[2] = map->scale * cam->matrix._13 + map->xAxisY * cam->matrix._23 + map->xAxisZ * cam->matrix._33;

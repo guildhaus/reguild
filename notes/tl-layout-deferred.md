@@ -6,6 +6,28 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 78 (2026-12-15): d3fl_Prepare byte (dcp 21 -> 0)
+
+Exe and server image=equal; TL byte 8481 -> 8482, drafts 12 -> 11; no listed item fell. d3fl_Prepare (tl:0x439a10,
+unit d3_fl, room 944): dcp 21 -> 0, masked 4 -> 0, size 944 = room. Raw image: .text 3808 -> 3787, .rdata 34,
+.data 0, .data1 0, .rsrc 0, headers 0. Scratch r78 (gen1..4.py: the variants; lst2.py: a variant's listing or
+scheduler trace; lats.py: the edge latencies; raw.py).
+
+- **The 21 bytes were one scheduling spot**: the image issues the prologue's `push edi` and `n = 0`'s store
+  between the third subtraction and the first product's `fld st(2)` (tl:0x439a33), ours two products later (the
+  first stall of the x87 chain). `c2sched.py trace`: the fld's edges were fsub(dz0) -> fld latency 1 (stack
+  order) and fsub(dx0) -> fld latency 3, ready one cycle after the last fsub. `hack l0:14:15:1` (and `:2`) gave
+  the image's listing; region cuts (13..85, 15 + 68) did not (a cut at 15 fixes the head but moves the y / lea
+  stores of the later products).
+- **Lever**: the origin difference through the vector c (`c.x = map->orgx - cam->pos.x; ..`, products `c.x *
+  cam->matrix._11 + ..`): the read of a member gets a data edge from each member's fsub, the last latency 3, so
+  push edi and the store fill the two idle cycles. A new D3VECTOR4 / D3VECTOR / `float o[3]` local is byte as
+  well; kept: c (the function's existing vector, no new declaration). The exe's d3fl_Draw (src/d3_fl.c) keeps
+  dx0 / dy0 / dz0 (byte there).
+- Tried before the lever (all 21 or worse): no cam local, cam initialised in its declaration, n = 0 in front of
+  the first product, the subtractions inline (864, +16 bytes), 431 paren / `(float)` / `(double)` pairs over the
+  three subtractions and the first row's products and sums (21: 37 variants; otherwise 25..164).
+
 ## Round 77 (2026-12-15): d3sm_Build byte (dcp 24 -> 0)
 
 Exe and server image=equal; TL byte 8480 -> 8481, drafts 13 -> 12; no listed item fell. d3sm_Build (tl:0x450350,
