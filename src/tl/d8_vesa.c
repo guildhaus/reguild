@@ -211,15 +211,17 @@ UINT d8_FormatBits(D3DFORMAT fmt) {
 /* tl:0x4186b0, creates d8_Device on the adapter and mode of the settings (the dialog asks until there are some):
    pick chooses the mode among the adapter's (windowed play), else the mode nearest the stored one; hardware
    vertex processing (pure) if the HAL has 8 lights, else hardware, else software; with triple buffering each
-   creation is tried twice (D3D corrects BackBufferCount when it fails). Draft: the image keeps wnd in ebx, pick in
-   edi, &d8_Adapters[adapter] in edi and sel in memory (frame 0x1c); ours puts wnd in edi and spills (frame 0x20).
-   The gotos give the image's jumps to the copy (tl:0x418a08) and its size. The order of the d8_PresParams stores
-   is the one five move-one-statement rounds found (804 -> 517) */
+   creation is tried twice (D3D corrects BackBufferCount when it fails). Each arm of `if (pick)` copies its mode:
+   the image's one copy (tl:0x418824) is the two arms' tails cross-jumped (the search arm reloads sel into eax for
+   it, tl:0x418821); one copy after the arms gives sel a register over the search loop and another allocation.
+   The order of the d8_PresParams stores is ours: the one that gives the image's schedule (the image's own store
+   order with BackBufferCount moved to the front) */
 char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsigned char windowed, unsigned char triple) {
   D3DDISPLAYMODE mode;
   int adapter;
   int best, d;
-  UINT i, sel;
+  UINT i;
+  int sel;
   char hw;
 
   d8_DevWindow = wnd;
@@ -235,8 +237,9 @@ char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsig
     }
     if (pick) {
       sel = pick(d8_Adapters[adapter].nModes, d8_Adapters[adapter].modes);
-      if ((int)sel < 0 || (int)sel >= (int)d8_Adapters[adapter].nModes)
+      if (sel < 0 || sel >= (int)d8_Adapters[adapter].nModes)
         return 0;
+      mode = d8_Adapters[adapter].modes[sel];
     } else {
       best = 0x40000000;
       for (i = 0; i < d8_Adapters[adapter].nModes; i++) {
@@ -250,55 +253,42 @@ char d8_CreateDevice(HWND wnd, int (*pick)(UINT n, D3DDISPLAYMODE *modes), unsig
             break;
         }
       }
+      mode = d8_Adapters[adapter].modes[sel];
     }
-    mode = d8_Adapters[adapter].modes[sel];
+    d8_PresParams.BackBufferCount = triple + 1;
+    d8_PresParams.BackBufferFormat = mode.Format;
     d8_PresParams.BackBufferWidth = mode.Width;
-    d8_PresParams.MultiSampleType = D3DMULTISAMPLE_NONE;
-    d8_PresParams.hDeviceWindow = wnd;
-    d8_PresParams.Windowed = windowed;
-    d8_PresParams.EnableAutoDepthStencil = mode.RefreshRate != 0;
     d8_PresParams.BackBufferHeight = mode.Height;
     d8_PresParams.AutoDepthStencilFormat = mode.RefreshRate;
-    d8_PresParams.BackBufferCount = triple + 1;
+    d8_PresParams.EnableAutoDepthStencil = mode.RefreshRate != 0;
     d8_PresParams.Flags = 0;
-    d8_PresParams.BackBufferFormat = mode.Format;
-    d8_PresParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
-    d8_PresParams.FullScreen_RefreshRateInHz = 0;
     d8_PresParams.FullScreen_PresentationInterval = 0;
+    d8_PresParams.FullScreen_RefreshRateInHz = 0;
+    d8_PresParams.hDeviceWindow = wnd;
+    d8_PresParams.MultiSampleType = D3DMULTISAMPLE_NONE;
+    d8_PresParams.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    d8_PresParams.Windowed = windowed;
     hw = d8_Adapters[adapter].caps.MaxActiveLights >= 8 &&
          (d8_Adapters[adapter].caps.VertexProcessingCaps & D3DVTXPCAPS_DIRECTIONALLIGHTS) &&
          (d8_Adapters[adapter].caps.VertexProcessingCaps & D3DVTXPCAPS_POSITIONALLIGHTS);
     d8_Device = NULL;
     if (hw) {
       d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE, &d8_PresParams, &d8_Device);
-      if (d8_Device)
-        goto ok;
-      if (triple) {
+      if (!d8_Device && triple)
         d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE, &d8_PresParams, &d8_Device);
-        if (d8_Device)
-          goto ok;
-      }
-      d8_PresParams.BackBufferCount = triple + 1;
-      d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
-      if (d8_Device)
-        goto ok;
-      if (triple) {
+      if (!d8_Device) {
+        d8_PresParams.BackBufferCount = triple + 1;
         d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
-        if (d8_Device)
-          goto ok;
+        if (!d8_Device && triple)
+          d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
       }
     }
-    d8_PresParams.BackBufferCount = triple + 1;
-    d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
-    if (d8_Device)
-      goto ok;
-    if (triple) {
+    if (!d8_Device) {
+      d8_PresParams.BackBufferCount = triple + 1;
       d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
-      if (d8_Device)
-        goto ok;
+      if (!d8_Device && triple)
+        d8_D3D->lpVtbl->CreateDevice(d8_D3D, adapter, D3DDEVTYPE_HAL, wnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d8_PresParams, &d8_Device);
     }
-    return 0;
-  ok:
     if (d8_Device) {
       D8_COPY_TO(offset d8_D3DCaps, &d8_Adapters[adapter].caps, sizeof(D3DCAPS8));
       if (d8_D3DCaps.MaxActiveLights < 8)

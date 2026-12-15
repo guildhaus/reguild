@@ -6,6 +6,39 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 64 (2026-12-15): d8_CreateDevice byte (dcp 517 -> 0)
+
+Exe and server image=equal; TL byte 8467 -> 8468, drafts 26 -> 25. d8_CreateDevice: dcp 517 -> 0, frame-masked
+instruction diff (c2prio) 130 -> 0, size 1040 at its room 1040 (code 1031 = 0x407). Raw image: .text 6789 ->
+6272, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r64 (pd.py: a probe-aware side-by-side diff
+against the image; climb.py: coordinate descent on C2HACK names by the masked diff; perm.py: move-one-statement
+climb over the d8_PresParams store order; gen1.py / gen2.py: the ad-pointer and store-order variants).
+
+1. **The address is the compiler's CSE, not a pointer local**: the scan's first single decision (`C2HACKQ=39:
+   -1500`, the modes walker k#241 below temp#18e, the address &d8_Adapters[adapter]) already gives the image's
+   `lea edi, [edx + ecx*8]; mov ecx, [edx + ecx*8 + 0x500]` in the pick arm (tl:0x41878d) from the plain
+   source: the lea forwarded into the load is the allocator's choice of a register other than the lea's
+   operands. A `D8ADAPTER *ad` (16 forms: assigned in the pick test and the search arm, the loop test / body /
+   copy / caps through it or not) gets the temporary's priority (74) and decision; 108..133.
+2. **The decisions the image needs** (climb on names, then `scan --probe` twice): `C2HACK=_sel:-100,k#241:100,
+   k#10:-100;C2SAVQ=47:-1006,21:-1002` gives 36: sel below temp#18e (window 2..73 against 110), the walker
+   above the adapter (>= 89 against 81), sel's second piece in memory, then the PresParams region. sel's
+   priority is mostly the copy block (`modes[sel]`, 3 references at P 13: +78).
+3. **The lever: the copy in both arms** (`mode = d8_Adapters[adapter].modes[sel];` at the end of the pick arm
+   and of the search arm, no copy after them): 130 -> 50, everything up to tl:0x41882f the image's. The image's
+   single copy at tl:0x418824 is the two arms' tails cross-jumped; the search arm's `mov eax, [ebp - 0xc]`
+   (tl:0x418821) is its own tail's load of sel, the pick arm jumps past it with sel still in eax (the earlier
+   reading "sel in memory, one variable split" was wrong: sel is two separate ranges).
+4. **The store order re-searched** under the new allocation (perm.py, from the image's own store order): only
+   BackBufferCount moved to the front gives masked 0 (from the round-42 order 16 at best, from the struct order
+   another 0-order). dcp 8: the last attempt's `return 0` jumped to the pick arm's early return (tl:0x4189d7 /
+   0x418a02 `je +0x3f3` in the image, the final `return d8_Device != NULL`).
+5. **Old fits removed**: the eight `goto ok` + `return 0` (round 42's fit for the jumps to the copy) replaced by
+   the plain nested form (`if (!d8_Device && triple)` retries, `if (!d8_Device) { BackBufferCount = triple + 1;
+   .. }` for the next level, `if (d8_Device) { copy }`): byte, like the goto form without its `return 0`. sel is
+   `int` (pick returns int; `sel < 0 || sel >= (int)nModes`, the old `(int)` casts on sel gone; `int i` too is
+   byte, `int i` with a bare `sel >= nModes` is 1 byte off).
+
 ## Round 63 (2026-12-15): d3fl_BuildLayers only; the `v ? v : v` lever does not reach it; a choice probe
 
 Exe and server image=equal; TL unchanged (no source change): BuildLayers dcp 1643, c1ids 39 real differing

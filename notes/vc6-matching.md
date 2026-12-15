@@ -183,6 +183,15 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   gm_BuildingMainObject byte)
 - **`mov eax, [ebp-4]` before a cross-jumped tail, entry store `[ebp-4] = 0`**: one variable for both arms (`AICHAR
   *c = 0;` searched into in one, `gm_FindChar` in the other), not `pick` + `c = pick` (ai_TokenRandomNpcInhabitant).
+- **A value in a register on one path into a shared tail and reloaded from memory just before it on the other
+  (`mov eax, [ebp - 0xc]` ending one arm, the other arm jumping past it with the value still in eax)**: the
+  statement that uses it is written in BOTH arms and VC6 cross-jumps the identical tails; one statement after
+  the arms makes one candidate over both arms (and over a loop in one of them), with another priority and
+  another allocation everywhere. Signature in the probes: the scan needs the variable's priority lowered AND a
+  later piece of it made unprofitable (several coordinated decisions on one name). d8_CreateDevice: `mode =
+  d8_Adapters[adapter].modes[sel];` in each arm of `if (pick)`, masked 130 -> 50 (round 64). A statement order
+  found under a wrong allocation (round 42's PresParams stores) is not evidence: search it again afterwards,
+  starting from the image's own order.
 - **One variable in two registers (returned on one path, a call result on the other)**: one `return a;` at the end.
   `if (!p) error(); else p->x = y; return p;` returns p from esi; an early `return p` becomes `xor eax,eax`.
 - **Failure value from a callee-saved register**: `else s = NULL;` + shared `return s;` (`xor esi,esi; mov

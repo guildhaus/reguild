@@ -374,6 +374,7 @@
 0x00418000 d8_RemoveAdapter
 0x00418610 d8_CompareModes
 0x00418690 d8_FormatBits
+0x004186b0 d8_CreateDevice
 0x00418ac0 d8_DeviceDialog
 0x00418b00 d8_DlgProc
 0x00418f00 d8_FormatName
