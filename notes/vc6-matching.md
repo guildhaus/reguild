@@ -4280,6 +4280,33 @@ Which value gets which callee-saved register, the eax / ecx / edx rotation, cons
   more reference of v in block b" and no source form has one (`desc.w = v`-like probe stores leave their
   instruction). A field read back after its store is forwarded to the stored value (`a = p->f` after `p->f = v`
   references v), but needs a use of its own.
+- **`v ? v : v` adds nothing to a value that is already a register candidate** (round 63, d3fl_BuildLayers, 70
+  variants through `c2prio.py try --watch`). Round 62's x was a PARAMETER living in its home slot: the r62 IL
+  (scratch r62/il_fit.txt) shows the ternary turned into a reload of x from its home (op 0x264), the field store,
+  and a store of x back to its home (op 1, `k2 = x`): x became a candidate with 2 references, and the extra
+  ops merged away after allocation. On a CSE temporary (`map->n + 1`), a named local copy of it (`w`), a loop
+  variable (x), a spilled local (v00, v10) or the parameter map (already a candidate) every zero-test ternary
+  folds before the allocator: as an operand (`y * (w ? w : w)`), as a statement (`w = w ? w : w`, `v00 = v00 ?
+  v00 : v00`), as the definition (`w = map->n + 1 ? map->n + 1 : map->n + 1`), with `!w`, `w != 0`, `w + 0`,
+  `w * 1`, `w - 0`, `w << 0`, casts in an arm: the candidate's references and the code are unchanged. `w ? w :
+  -w` as a statement survives as code (size +4). Arms that are whole expressions (`v00 = w ? y * w + x : y * w
+  + x`) stay blocks (size +9, the arm blocks' -P). So the lever is for a memory-homed value (parameter, global,
+  address-taken local) only: it makes that value a candidate (P + 1 in the block) without code.
+- **A register swap of a scratch pair is also a CHOICE probe, not only a priority one** (round 63,
+  d3fl_BuildLayers): when the image's value V took ecx and ours took edx because rivals R1, R2 (same block,
+  avail {ecx, edx}, scores all 0, tie -> ecx) were served first, `C2AVAILQ=Rq:2` (ecx removed from each rival's
+  queue insert) gives the image's code as well as raising V. The source lever for that form is a preference:
+  a waiting interfering candidate with a preference for ecx (score[ecx] += its count), or the rival's own
+  preference for edx; preferences come only from copies with a physical register or an assigned candidate and
+  from a lea's base (see "Register preferences"). Run both probes: the source may give either.
+- **The (n + 1) temporary of `v00 = y * (map->n + 1) + x; v10 = (y + 1) * (map->n + 1) + x` has one IL whatever
+  the spelling** (round 63, 40 forms beyond round 59's): `w = n + 1` (one op 0x12 tuple), `v00 = w; v00 *= y;
+  v00 += x`, `v10 = y + 1; v10 *= w; v10 += x`; named w, `w = map->n; w++`, `w = 1; w += map->n`, `++w`
+  inside, an assignment inside the expression, a comma, v10 holding n + 1 with `v10 *= y + 1` (C2 re-bases
+  the multiply on y + 1), operand orders, a named yy = y + 1 (copy-propagated into v10), two-statement and
+  four-statement forms, `static __inline` index helpers taking n, n + 1 or map: all give the temporary 3
+  references in the block. Its pass-1 priority is 3 * 2 * P * w; a change can only come from P (candidates the
+  block references) or from outside the block (when the rivals are made, their choice).
 - **Priority (read from c2.dll)**: callee-saved registers go out in priority order, summed per basic block:
   P(block) = distinct allocation candidates referenced in it (variables, CSE temps, webs of a scalar global
   between kills, and constants used more than once, one web per value whatever the spelling); +2*P per

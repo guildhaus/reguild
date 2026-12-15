@@ -6,6 +6,50 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 63 (2026-12-15): d3fl_BuildLayers only; the `v ? v : v` lever does not reach it; a choice probe
+
+Exe and server image=equal; TL unchanged (no source change): BuildLayers dcp 1643, c1ids 39 real differing
+instructions (43 with the four `and ecx, 0x1000000` artefacts), size 5424 (room 5424, image 5419). Raw image:
+.text 6789, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (as round 62). Scratch r63 (gen.py: the function
+body and a substitution helper; v1..v9.py: the variant files, each run by `c2prio.py try --watch`; il.py: IL dump;
+side.py: hunks side by side through r62's pr.py; seq0.txt / raw0.txt: the allocator's sequence and raw trace).
+
+1. **`v ? v : v` on the (n + 1) temporary**: as the multiply's operand, in v00's, v10's or both statements, in
+   the unique pass, the blend pass or both (9 variants), on a named copy w (`y * (w ? w : w)`, `(w ? w : w) *
+   y`, `w != 0 ? ..`, 12 variants), as a statement (`w = w ? w : w` before and after the uses), as the
+   definition (`w = map->n + 1 ? map->n + 1 : map->n + 1`), with `!w`, `w + 0`, `w * 1`, `w - 0`, `w << 0`,
+   a cast in the arm (16 variants): the temporary keeps 3 references, the code is unchanged (diff 39, 5424).
+   `w = w ? w : -w` survives as code (5428). Whole-expression arms (`v00 = w ? y * w + x : y * w + x`, v10 the
+   same) stay blocks: 4 references but prio 1024 / 1408 (the arm blocks), 5433. On v00, v10, x and map (a
+   statement `v = v ? v : v` after the pair): nothing. Why round 62 worked: its x was a parameter in its home
+   slot; the ternary made it a candidate through a reload and a home store (r62/il_fit.txt), both merged away.
+   A value that is already a register candidate gets no reference from it (vc6-matching.md).
+2. **The block's IL is invariant** (40 forms: named w with `w++`, `w = 1; w += map->n`, `++w` inside,
+   assignment / comma inside, v10 holding n + 1 with `v10 *= y + 1` / `v10 = v10 * (y + 1) + x`, a named yy =
+   y + 1, operand orders, `static __inline` index helpers on n, n + 1, map): n + 1 is always `w = n + 1`,
+   `v00 = w; v00 *= y; v00 += x`, `v10 = y + 1; v10 *= w; v10 += x`, 3 references. The only exception is v00
+   holding n + 1 (`v00 = map->n + 1; v10 = v00; v00 *= y; ..`): 7 references, ecx, but v00 is then the web
+   that is multiplied in place (diff 37), the image's v00 is the copy (`mov edx, ecx; imul edx, ebx`).
+3. **Lowering n instead** (temp#929#13, 4096: n + 1 must be served before the def pieces exist): `C2HACKQ=107:
+   -1000..-4000` all 223 (vmap#8 takes eax first). n stays where it is.
+4. **A second full probe, by choice** (new): `C2AVAILQ=381:2,382:2,431:2;C2SAVQ=297:-1000` gives diff 0 at
+   5419. q381 / q382 are the unique pass's def pieces temp#2d1 / temp#783 (pass 10, 2560, avail {ecx, edx},
+   scores all 0 -> ecx by the tie), q431 the blend pass's temp#40c (pass 14, 3200); with ecx taken from them
+   n + 1 is served last and still gets ecx. The unique pass alone: `C2AVAILQ=381:2,382:2` 39 -> 26 (as `#a7`).
+   So the unique pass needs either n + 1 at 2560 (5 references at P 8, or P 14 at 3 references) or a
+   preference that pushes the def pieces off ecx: a waiting interfering candidate preferring ecx (n + 1 has
+   `prefs[ eax:1 ]`, the lea base n), or the def piece preferring edx. Preferences come from copies with a
+   physical / assigned register and a lea's base only; none of those is in the block.
+5. **Proof status**: the block's own text cannot reach either decision (2. fixes the references; P 8 -> 14
+   would need six more candidates referenced in the block without code; the ternary lever makes a candidate
+   only of a memory-homed value, and the block has none but map, which is one). What the image's source
+   changes lies outside the vertex block: the pass in which v00 / v10 are cut (the def pieces made after n +
+   1 is served: v00#6 / v10#6 are cut where temp#929#13 takes eax), a preference, or the blend v10#3 piece's
+   savings (448 against 4 spill terms; savings 0 needs three more reloads inside or fewer references; round
+   59). Next step: `c2prio.py scan d3fl_BuildLayers --probe 'C2AVAILQ=381:2,382:2'` and `C2AVAILN` probes
+   on the assignments before pass 10 (who could carry an ecx preference), then the cut of v00#6 / v10#6
+   (`c2trace.py --split v00`).
+
 ## Round 62 (2026-12-15): d2_CreateWindow byte (the no-code second reference of x: `x ? x : x`)
 
 Exe and server image=equal; TL byte 8467/8493, drafts 26, none off its room; no listed item fell. d2_CreateWindow
