@@ -4812,6 +4812,28 @@ does with it, read from c2.dll (13.00.9044, base 0x10700000; `python tools/c2dag
   solution, base + 170 .. 254 (scan `C2IDS_IDSHIFT=<base>:100000:K` in steps of 32: K = 192 / 224 byte). The base
   counts C1 tuples (unused locals and block-scope externs count 0; dead `if (0)` text about 1 per operator, rounded
   to 32: a 230-term sum gave +192). No value-number entry moves, so nothing else in the function changes.
+- **A frame whose image slots mix both arms' variables: find the SYMBOLS first, by a merge search over the image's
+  slot partition** (round 74, TL d2_LoadBank 78 -> byte). With the frame map (our slot -> image slots, by esp depth;
+  r74 fmap3.py also tracks stdcall calls and branch targets) read every reference as (our variable, image slot).
+  Then compile the finest split (every arm-local variable declared in its arm, the shared ones too) for its
+  c2frame N / X rows and replay VC6's packer offline (list order count desc, ties by N order; each local joins the
+  newest slot none of whose members it conflicts with) over every subset of merges of non-conflicting pairs that
+  share an image slot (r74 merge3.py, seconds): the exact solutions name the symbols. There: the flag `mixed` and
+  both arms' inner loop counters were ONE variable, both arms' outer loop counters one, the decoded shape and the
+  atlas one pointer; per / cells / y were per arm. A tie the replay cannot settle is then a count: replay the K&R
+  sort over B rows with one weight changed (krs2.py) to get the one count the image needs.
+- **An `||` flag store split into `if (a) f = 1; else if (b) f = 1;` adds one counted reference and no code**: both
+  stores are counted before the late merge folds them into one (d2_LoadBank's flag, tl:0x469e20), which decided a
+  density tie of three slots. Two separate ifs instead change the code (the second test is not threaded).
+- **A register frame-free loop counter still chooses the symbol, and the symbol moves CSE temporaries' ids**:
+  d2_LoadBank's min / max loop counter (edi, never in the frame, no conflicts in c2frame's X rows) had to be the
+  same symbol as the arms' outer loop counter: with any other symbol the temporary `s + 0x30` came out 0x304
+  instead of 0x303, its load key `(id & 3) << 14 | 7` fell below the IV's and three `[coords + iv]` SIB orders
+  turned. Read the temporary's id from `c1ids.compile_text(.., keys=True)` (`op 26e .. D: [k2 # id=303 t=3]`)
+  across variants: it is constant over spellings and declarations and moves only with which loops share a
+  counter symbol.
+- **Tool pitfall: `C2IDS_IDSHIFT=LO:HI:K` reads LO / HI as hex.** A scan that formats them with %d shifts other ids
+  (decimal 304 = 0x130 printed, id 0x304 shifted): format with %x, or every "sensitive id" is misnamed.
 
 ### Callee-saved registers swapped: a priority race lost by a point or two
 - **A switch case that `break`s to a final `return n;` where the other cases `return n;` themselves** (d2_OpenPic,

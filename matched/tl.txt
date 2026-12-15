@@ -1325,6 +1325,7 @@
 0x00469bc0 d2_NewShape
 0x00469c10 d2_BankAddShape
 0x00469c50 d2_FreeShape
+0x00469ce0 d2_LoadBank
 0x0046a5c0 d2_FreeBank
 0x0046a610 d2_GetFrame
 0x0046a630 d2_GrabShape

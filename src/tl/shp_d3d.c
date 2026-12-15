@@ -396,7 +396,7 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
 /* tl:0x469ce0, the bank of a shape file's bank (f): shapes of about one size that fit share atlases (each
    texture holds a grid of bank-sized cells, compressed to DXT5 when the bank has alpha); a bank of big or mixed
    shapes gets each shape its own tiles (a texture of a power of two per tile, several tiles a texture when they
-   are small). The size tests set mixed too, and the tile branch runs under `if (mixed != 0)`: the image lays the
+   are small). The size tests set the flag too, and the tile branch runs under `if (j != 0)`: the image lays the
    tile branch first and jumps to the atlas branch (tl:0x469e4a je); a tile copy runs under `if (n != cnt)`, the
    whole-tile copy in the else (tl:0x46a098 je to tl:0x46a192). Draft (at the image's size; round 34, with
    d2_GetFileShape in another object: 2042 -> 174 differing bytes, f / b / the 0 in the image's esi / ebp / edi;
@@ -405,22 +405,37 @@ void d2_FreeShape(D2SHP *s, D2BANK *bank) {
    field order; tl:0x469d0f stores it behind f->pad09's load): 95 -> 88. sizes holds 32 tile sizes
    (round 47): the image's frame is 0x238 with desc and sizes at our offsets (tl:0x469fc8 lea [esp + 0x6c],
    tl:0x469f19 lea [esp + 0xc8]) and name directly behind 32 dwords (tl:0x46a49e lea [esp + 0x14c]; sizes[33]
-   gave 0x150 and the frame 0x23c): 88 -> 78. Left: the scalar slots' packing (the image shares maxh's slot
-   with k and keeps mixed in the third slot, b in the seventh; ours maxh with m, mixed with y).
+   gave 0x150 and the frame 0x23c): 88 -> 78.
+   The variables (round 74, 78 -> byte), read from the image's frame map (which of ours went to which of its
+   slots, by esp depth; offsets below at the body's depth) and replayed with VC6's packer and density sort:
+   - j is the flag (the shapes differ too much in size, or the bank is too big for atlases) AND the inner loops'
+     counter of both branches (the tiles, the coords check, the atlas cells): one symbol in the image, whose slot
+     [esp + 0x18] holds the flag (tl:0x469cf3, tl:0x469e20) and the counter (tl:0x46a009, tl:0x46a357);
+   - i counts the min / max loop and both branches' outer loops (shapes; atlases): the image's [esp + 0x1c]
+     shares it with maxh (tl:0x469d9d, tl:0x469e55, tl:0x46a2d2); the min / max loop on i is also what numbers
+     the temporary s + 0x30 as the image's (its load key orders tl:0x46a1c6 [edx + eax + 4]);
+   - the decoded shape (tile branch) and the atlas (atlas branch) are one pointer, atlas ([esp + 0x20]);
+   - per, cells, x and y are declared in each branch: the image keeps the branches' copies apart (per / cells /
+     y of the tile branch at [esp + 0x44] / [esp + 0x34] / [esp + 0x30], of the atlas branch at [esp + 0x34] /
+     [esp + 0x48] / [esp + 0x44]);
+   - the ratio test as if / else if: its two flag stores are counted before the late merge leaves one
+     (tl:0x469e20), which puts j's slot ahead of i's and atlas' at equal density, as in the image;
+   - `j = 0;` in front of `first = k;`: the image stores the counter first (tl:0x46a357; `for (j = 0; ..)` behind
+     first stores it after). The image proves the order; the spelling is ours.
    The min / max loop's f->n reload: d2_GetFileShape's note (src/tl/shp.c). */
 D2BANK *d2_LoadBank(D2FILEBANK *f) {
   D2BANK *b;
   D2FILESHP *fs;
   D2SHP *s;
   D2SURF desc;
-  D2SURF *tmp, *t, *atlas;
+  D2SURF *t, *atlas;
   RECT src, dst;
-  int mixed, minw, minh, maxw, maxh;
-  int i, j, k, m, n, tile, nx, ny, cnt, pos, first, size, per, cells, x, y;
+  int minw, minh, maxw, maxh;
+  int i, j, k, m, n, nt, tile, nx, ny, cnt, pos, first, size;
   int sizes[32];
   char name[256];
 
-  mixed = 0;
+  j = 0;
   b = mem_Alloc(sizeof(D2BANK), "plyshpbank");
   b->kind = (unsigned char)f->pad09;
   b->n = 0;
@@ -449,14 +464,18 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
       else if (fs->h < minh)
         minh = fs->h;
     }
-    if ((float)maxw / minw > 2.0f || (float)maxh / minh > 2.0f)
-      mixed = 1;
+    if ((float)maxw / minw > 2.0f)
+      j = 1;
+    else if ((float)maxh / minh > 2.0f)
+      j = 1;
   }
   if ((int)b->w > d2_ShapeMaxTile || b->w > 0x200)
-    mixed = 1;
-  if (mixed != 0) {
-    for (k = 0; k < f->n; k++) {
-      fs = d2_GetFileShape(f, k);
+    j = 1;
+  if (j != 0) {
+    int per, cells, x, y;
+
+    for (i = 0; i < f->n; i++) {
+      fs = d2_GetFileShape(f, i);
       tile = d2_NextPow2(fs->w < fs->h ? fs->w : fs->h);
       if (tile >= d2_ShapeMaxTile)
         tile = d2_ShapeMaxTile;
@@ -466,14 +485,14 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
       ny = (int)(fs->h / (float)tile + 0.99f);
       cnt = ny * nx;
       n = cnt;
-      for (i = 0; i < cnt; i++)
-        sizes[i] = tile;
+      for (j = 0; j < cnt; j++)
+        sizes[j] = tile;
       if (cnt >= 4) {
         m = d2_ShapeMaxTile;
         if (m > 0x200)
           m = 0x200;
-        if (tile < m && d2_PlanTiles(cnt, tile, tile, &j, sizes, 1) != 0)
-          cnt = j;
+        if (tile < m && d2_PlanTiles(cnt, tile, tile, &nt, sizes, 1) != 0)
+          cnt = nt;
       }
       s = d2_NewShape(cnt, n);
       s->w = fs->w;
@@ -487,20 +506,20 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
       desc.w = tile > fs->w ? tile : fs->w;
       desc.h = tile > fs->h ? tile : fs->h;
       desc.format = D3DFMT_A8R8G8B8;
-      tmp = d2_MakeSurface(&desc, 0x20);
-      d2_LockSurface(tmp);
-      d2_DecodeShape32(0, 0, fs, tmp);
-      d2_UnlockSurface(tmp);
+      atlas = d2_MakeSurface(&desc, 0x20);
+      d2_LockSurface(atlas);
+      d2_DecodeShape32(0, 0, fs, atlas);
+      d2_UnlockSurface(atlas);
       pos = 0;
-      for (i = 0; i < cnt; i++) {
+      for (j = 0; j < cnt; j++) {
         memset(&desc, 0, sizeof(desc));
-        size = sizes[i];
+        size = sizes[j];
         desc.w = size;
         desc.h = size;
         desc.format = d2_ShapeDXT5 ? D3DFMT_DXT5 : d2_ShapeFormat;
         t = d2_MakeSurface(&desc, 0);
-        src.left = i % nx * tile;
-        src.top = i / nx * tile;
+        src.left = j % nx * tile;
+        src.top = j / nx * tile;
         src.right = src.left + tile;
         src.bottom = src.top + tile;
         if (n != cnt) {
@@ -517,31 +536,33 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
             src.top = pos / nx * tile;
             src.right = src.left + tile;
             src.bottom = src.top + tile;
-            D3DXLoadSurfaceFromSurface(t->surf, 0, &dst, tmp->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
+            D3DXLoadSurfaceFromSurface(t->surf, 0, &dst, atlas->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
             s->coords[pos].u = (float)x / t->texW;
             s->coords[pos].v = (float)y / t->texH;
             s->coords[pos].surf = t;
             pos++;
           }
         } else {
-          D3DXLoadSurfaceFromSurface(t->surf, 0, 0, tmp->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
-          s->coords[i].u = 0;
-          s->coords[i].v = 0;
-          s->coords[i].surf = t;
+          D3DXLoadSurfaceFromSurface(t->surf, 0, 0, atlas->surf, 0, &src, D3DX_DEFAULT, 0xff000000);
+          s->coords[j].u = 0;
+          s->coords[j].v = 0;
+          s->coords[j].surf = t;
         }
-        s->tex[i] = t;
+        s->tex[j] = t;
         d2_UpdateSurfaceMem(t);
         d2_TexMem += t->memSize;
         d2_NumSurfs++;
       }
       d2_BankAddShape(s, b);
-      for (i = 0; i < s->ncoords; i++)
-        if (s->coords[i].surf == 0) {
+      for (j = 0; j < s->ncoords; j++)
+        if (s->coords[j].surf == 0) {
           __asm int 3
         }
-      d2_FreeSurface(tmp);
+      d2_FreeSurface(atlas);
     }
   } else {
+    int per, cells, x, y;
+
     if (d2_PlanTiles(f->n, b->w, b->h, &cnt, sizes, 1) == 0) {
       mem_Free(b);
       return 0;
@@ -561,11 +582,12 @@ D2BANK *d2_LoadBank(D2FILEBANK *f) {
       }
       if (d2_LockSurface(atlas) != 0) {
         per = size / b->w;
+        j = 0;
         first = k;
         cells = size / b->h * per;
-        for (m = 0; m < cells && k < f->n; m++) {
-          x = m % per * b->w;
-          y = m / per * b->h;
+        for (; j < cells && k < f->n; j++) {
+          x = j % per * b->w;
+          y = j / per * b->h;
           fs = d2_GetFileShape(f, k);
           if (d2_ShapeFormat == D3DFMT_A8R8G8B8)
             d2_DecodeShape32(x, y, fs, atlas);

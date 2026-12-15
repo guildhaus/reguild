@@ -6,6 +6,40 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 74 (2026-12-15): d2_LoadBank byte (dcp 78 -> 0)
+
+Exe and server image=equal; TL byte 8477 -> 8478, drafts 16 -> 15; no listed item fell. d2_LoadBank (tl:0x469ce0,
+unit shp_d3d, room 2272): dcp 78 -> 0, masked 2 -> 0, size 2268 = the image's (room 2272). Raw image: .text 4036
+-> 3958, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0. Scratch r74 (fmap3.py: frame map with stdcall calls
+and branch targets tracked; fr.py: c2frame names per reference against the image's slots; sa2.py / merge3.py:
+packer replay and merge search; kr.py / krs2.py: K&R sort replay; tid.py: the s + 0x30 temporary's id; fin.c the
+result).
+
+1. **Old fits**: none left in the function (round 47's sizes[32] is the image's frame, round 22's dead block went
+   in round 34). The masked 2 were one store pair (tl:0x46a357 / 0x46a35f: the image stores the atlas cells
+   counter's 0 before `first = k`).
+2. **Frame map**: every scalar of ours mapped to one image slot only in the min / max part; k, i, m, per, cells and
+   y each went to two image slots (one per arm), and the image's slots held flag + tile counter + atlas cells
+   counter (A3), maxh + tile-arm shape counter + atlas counter (A4), the decoded shape + the atlas (A5). Per-arm
+   declarations alone (v1..v3, v10) got the late slots right (per / cells / x / y / size of the two arms pair up
+   as the image's) but not the early ones.
+3. **Symbols by merge search** (notes/vc6-matching.md, round 74): over the finest split, the packer replay with
+   every subset of same-image-slot merges has one exact solution: flag = inner counters (j), outer counters (i),
+   tmp = atlas. Compiled (x4): the partition was the image's; 34 frame references left = the density order of
+   three slots of equal density 3000 (j / i + maxh / atlas). The K&R replay over B: j one count higher is the
+   only single change; `if (a) j = 1; else if (b) j = 1;` for the ratio's `||` gives it with no code (f4: frame
+   mismatches 0, masked 3).
+4. **The atlas counter's store order** (masked 2 -> 0 of them): `j = 0;` in front of `first = k;` (`for (j = 0; ..)`
+   behind it stores it after, x4 / y1 / y2).
+5. **Three SIB orders** (tl:0x46a1c6, 0x46a1d1, 0x46a23e, `[coords + iv]`): the temporary `s + 0x30` was 0x304
+   (load key 0x0007, below the IV's 0x11f80) where round 47's text had 0x303 (0xc007). Over 70 variants (names,
+   declarations, flag tests, dead mentions) it moved only with the min / max loop's counter: on i (the arms' outer
+   counter, as round 34's text had it on the tile counter) it is 0x303. Byte (mm_i.c); x / size per arm or shared
+   tested: size shared is byte too (kept, as before), x shared breaks the frame.
+
+Fits (marked in the source): `j = 0;` in front of `first = k;` (the image proves the store order, the spelling is
+ours). Everything else is a plain variable choice the image's slots prove (the comment lists the addresses).
+
 ## Round 73 (2026-12-15): d3sm_ShadowCB byte (dcp 99 -> 0)
 
 Exe and server image=equal; TL byte 8476 -> 8477, drafts 17 -> 16; no listed item fell. d3sm_ShadowCB
