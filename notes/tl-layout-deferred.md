@@ -2884,3 +2884,50 @@ the feasible shifts; selfscan.py; wdiff.py; v1..v12.py the variant files; applyo
   would allow x = 30 without entries in front: needs 14 more globals mentioned before it, the function has 21 in
   all).
 
+
+### d3fl_BuildLayers (tl:0x435210, unit d3_fl, src/tl/d3_fl.c, room 5424): not reached, the cause narrowed
+
+No source change but the comment: dcp 1643, masked 39, size 5424 (image 5419, room 5424), every frame slot the
+image's, as before. Scratch r89 (bl.py: variant runner; il.py: the block's IL per variant, now `c2prio.py il`;
+b1..b35.py: the variant files; sh.py: unmasked side by side; raw0 / raw_vp / raw_vol / raw_esc.txt: traces).
+
+- **What the image has** (unique pass tl:0x4359a9, blend pass tl:0x4360b4; both blocks side by side with ours):
+  `lea ecx, [eax + 1]` (blend: `mov ecx, [esi + 4]; inc ecx`); `mov edx, ecx; imul edx, ebx; add edx, edi; mov
+  [v00], edx; lea edx, [ebx + 1]; imul edx, ecx; mov ecx, [v00]; add edx, edi; mov [v10], edx; mov edx, [vmap];
+  cmp [edx + ecx * 4], -1`. Ours is the same instruction sequence with ecx and edx exchanged in the two sums (n +
+  1 in edx, the sums in ecx), the blend pass with `lea edx, [ecx + 1]` and v10 kept in ecx behind the block.
+  v00 is stored and read back from its slot in the image and in ours alike.
+- **One fact instead of three decisions**: rounds 58 to 70 read the three probes (n + 1 above the definition
+  pieces in each pass, the blend v10 piece unprofitable) as three priorities. With both sums stored through
+  `*(volatile int *)&v00 = ..` / `*(volatile int *)&v10 = ..` and every read left as it is, the IL of the block
+  is `1 U: w D: s3; c1 U: s3 _y; 2d U: s3 _x; 1 U: s3 D: k2` twice (scratch chains and stores) instead of the
+  chains on _v00 / _v10, and all three follow: n + 1 is the only candidate of the block and takes ecx (q137, no
+  rival), v10 has no definition piece (so nothing to keep in ecx: the blend reload is the image's), `inc ecx`.
+  Result 39 -> 1 at size 5419. Per pass: the blend pass alone with both stores 39 -> 13 at 5419 (the blend pass
+  is then the image's, the 13 are the unique block); one store alone does nothing for its pass (v00 only, both
+  passes: 62; v10 only: 61; the other mixes 12..50). `volatile int v00, v10;` with the reads cast back gives the same 1; with volatile
+  reads 112 (the loads are no longer scheduled).
+- **Why it is not the image's text, and not applied**: the instruction left is the first compare of the unique
+  pass (tl:0x4359bc / 0x4359c4 / 0x4359c7): image `mov ecx, [v00]` .. `mov edx, [vmap]; cmp [edx + ecx * 4]`, the
+  volatile forms `mov ecx, [vmap]` .. `mov edx, [v00]; cmp [ecx + edx * 4]`. Under the queue probes on the plain
+  text (`C2AVAILQ=381:2,382:2,431:2;C2SAVQ=297:-1000`, diff 0) v00#9 and vmap#9 are both memory pieces as well
+  and the compare is the image's; under every volatile form it is swapped (operand spellings, no-code statements
+  between, a volatile read of v00 for the right pair but an unscheduled load: 3). So the image has the candidate
+  chains (our text's IL) and its registers come from the allocator's queue, as rounds 58 / 59 said. A volatile
+  cast is also no plausible text for two index sums. It stays a probe.
+- **What round 89 adds to the proof**: (1) the whole difference of both passes is "the two sums' chains take
+  edx and n + 1 takes ecx": one swap per pass, nothing else in 5419 bytes. (2) The block's IL is the same for
+  every plain spelling (about 60 more forms on top of round 63's 40; the list by IL class is in vc6-matching.md,
+  "Where a statement's value is built decides who is a register candidate"): the definition pieces temp#783 /
+  temp#2d1 (5 references, 2560, made in pass 10 where n takes eax) and n + 1 (3 references, 1536, queued in pass
+  1 and still waiting then) are fixed by it. (3) The forms that do change the IL are the aggregate ones, and
+  they stop half way: an array written through a pointer makes v10 a scratch chain but leaves v00 a candidate
+  chain, because v00's value is read again in the block (61 at 5421; slots apart). No kill that costs no code
+  ends that forwarding (label, goto, empty blocks, self-assignments through either path).
+- **Still open**: the queue order, as after round 63. n + 1 (pass 1, 1536) waits while anything higher is
+  queued; the definition pieces (2560) are made in pass 10 by the cut of v00#6 / v10#6 "where temp#929#13 took
+  eax" and are served before it. n is in eax in the image too (`mov eax, [esi + 4]` at tl:0x435992, shared with
+  the cell test in front of the block), so the cut itself is the image's; what is not known is why its
+  definition pieces come out without ecx or behind n + 1. Not a proof of impossibility: every form of the two
+  statements is measured, the rest of the function (what else is queued above 1536 when pass 10 starts) is not.
+

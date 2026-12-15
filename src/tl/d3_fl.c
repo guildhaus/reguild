@@ -581,7 +581,13 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    race): n+1's priority (ours 1536 = 3 references * 2 * P 8 * w 32, from pass 1) must lie in 2560..4095 in the
    unique pass and in 3200..3599 in the blend pass (7 references at P 8 = 3584 is in both), and the blend v10
    piece's savings (192) must be 0; no single other queue insert of the 549 matters. No spelling of the two
-   sums gives n+1 another reference count with this code (notes, round 59). */
+   sums gives n+1 another reference count with this code (notes, round 59). Round 89: the three decisions are
+   one fact about the two sums. When both are built in scratch temporaries and stored to the slots (measured
+   with stores through `*(volatile int *)&v00` / `&v10`, a probe, not applied), n+1 is the block's only
+   candidate and takes ecx, v10 has no register piece and the blend pass reads `inc ecx`: the blend pass is
+   then the image's and the unique pass differs in one instruction (the first compare's two reloads take ecx /
+   edx the other way round, tl:0x4359c7). No plain spelling leaves both sums in scratch temporaries (notes,
+   round 89; `c2prio.py il` shows which a spelling gives). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;

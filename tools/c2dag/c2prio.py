@@ -27,6 +27,13 @@ compiler:
     python tools/c2dag/c2prio.py try NAME [--target tl] FILE [--watch CAND] [--probe P]
         FILE as dcp try's (sections `//-- label`, each the whole definition): per variant the frame-masked
         diff, the size, the hunks, and the queue lines of the watched pieces (priority, savings, references)
+    python tools/c2dag/c2prio.py il NAME [--target tl] FILE --at TEXT [--lines [FROM:]N] [--probe P]
+        FILE as try's: per variant the frame-masked diff, the size and the allocator's IL (C2TRACE_IL, its first
+        dump) of N source lines (default 3) from the first line of the definition that holds TEXT (FROM: an
+        offset to it, `-2:3` the two lines above and the line itself): which
+        temporaries the statement's value is built in (a candidate `_v` / `temp#` / `k#` that the allocator
+        queues, or a scratch `s3` followed by a store `1 U: s3 D: k2` that it does not). The answer to "does
+        this spelling change what the allocator sees at all" before any register is looked at
     python tools/c2dag/c2prio.py why NAME [--target tl] [--probe P] [--mutate] [--lines A-B] [--sub 'OLD=>NEW']
         the probe as a register CHOICE (round 70): the first assignment that the probe turns (X took R, with the
         probe R'), the choice's inputs as the allocator had them (X's available set and preferences, the scores,
@@ -715,17 +722,54 @@ def cmd_try(a, fn, body):
                 print("    " + run.show(q))
 
 
+def cmd_il(a, fn, body):
+    secs = re.split(r"^//-- *(.*)$", open(a.file, encoding="latin-1").read(), flags=re.M)
+    vs = [("current", body)] + [(secs[i].strip(), secs[i + 1].strip("\n") + "\n") for i in range(1, len(secs) - 1, 2)]
+    env = dict(parse_probe(a.probe) if a.probe else {})
+    env["C2TRACE_IL"] = "1"
+    first, count = ([int(v) for v in a.lines.split(":")] if ":" in a.lines else [0, int(a.lines)]) if a.lines else [0, 3]
+
+    def one(x):
+        n, (lab, t) = x
+        code, rel, dag = compile_trace(fn, t, env=env, keep="il%d" % n)
+        if code is None:
+            return "%d %s: does not compile" % (n, lab)
+        d, size, _ = fmasked(fn, code, rel)
+        lines = t.split("\n")
+        heads = [i for i, l in enumerate(lines) if re.match(r"\w.*\b%s\s*\(" % re.escape(fn.name), l)]
+        at = [i for i, l in enumerate(lines) if a.at in l and (not heads or i > heads[-1])]
+        if not heads or not at:
+            return "%d %s: diff %d size %d (--at text not in the definition)" % (n, lab, d, size)
+        lo = at[0] - heads[-1] + 1 + first
+        out, seen = ["%d %s: diff %d size %d" % (n, lab, d, size)], set()
+        for l in open(dag, encoding="latin-1"):
+            m = re.match(r"T +IL (\w+)@(\d+) \S+ (.*)", l)
+            if not m or not lo <= int(m.group(2)) < lo + count:
+                continue
+            row = re.sub(r"@\w+", "", re.sub(r"\[[^\]]*\]", "", m.group(3))).strip()
+            key = (m.group(1), int(m.group(2)), row)
+            if key in seen:
+                break
+            seen.add(key)
+            out.append("    %s@%+d %s" % (m.group(1), int(m.group(2)) - lo + first, row))
+        return "\n".join(out)
+
+    for r in run_many(list(enumerate(vs)), one):
+        print(r, flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["explain", "race", "scan", "try", "why"])
+    ap.add_argument("cmd", choices=["explain", "il", "race", "scan", "try", "why"])
     ap.add_argument("name")
-    ap.add_argument("arg", nargs="?", help="explain: CAND; try: FILE")
+    ap.add_argument("arg", nargs="?", help="explain: CAND; try / il: FILE")
     ap.add_argument("--target", default=target.default(), choices=target.names())
     ap.add_argument("--probe")
     ap.add_argument("--mutate", action="store_true")
     ap.add_argument("--lines")
     ap.add_argument("--sub", action="append", default=[], help="OLD=>NEW on the definition before anything else (\\n: a line break)")
     ap.add_argument("--watch")
+    ap.add_argument("--at", help="il: text of the first source line whose IL is shown")
     ap.add_argument("--deltas", default="-100000,-1500,-500,500,1500,100000")
     ap.add_argument("--from", dest="from_", type=int, default=1)
     ap.add_argument("--to", type=int)
@@ -747,6 +791,11 @@ def main():
         cmd_scan(a, fn, body)
     elif a.cmd == "why":
         cmd_why(a, fn, body)
+    elif a.cmd == "il":
+        if not a.at or not a.arg:
+            raise SystemExit("il: FILE and --at TEXT")
+        a.file = a.arg
+        cmd_il(a, fn, body)
     else:
         a.file = a.arg
         cmd_try(a, fn, body)

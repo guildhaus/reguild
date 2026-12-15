@@ -5695,6 +5695,50 @@ no lever because none of them changes the count.
   0.27 blocks. A last resort only, after the real levers (loop counters, statement order, locals); tag
   `OURS-IDSHIFT`. tools/search/idwalk.py walks code-neutral spellings first.
 
+- **Where a statement's value is built decides who is a register candidate: read the IL before the registers**
+  (round 89, TL d3fl_BuildLayers; `python tools/c2dag/c2prio.py il NAME FILE --at TEXT --lines=-2:3`). For `v = a *
+  b + c` C2 builds the value IN the destination when v is a candidate (`1 U: w D: _v; c1 U: _v _y D: _v; 2d U: _v
+  _x D: _v`: v's definition piece has 5 references and competes with every other value of the block), and in a
+  scratch temporary when the destination is memory (`1 U: w D: s3; c1; 2d; 1 U: s3 D: k2`: no candidate at all,
+  the scratch takes what the candidates leave). The two give the same instructions with other registers, so a
+  register draft whose probes are "X above the definition pieces" may be this fact and not a priority. Measured
+  which spellings give which IL (all compiled, the block of `v00 = y * (map->n + 1) + x; v10 = (y + 1) * (map->n +
+  1) + x; if (vmap[v00] == -1)`):
+  - the candidate form, whatever the text: a named stride, either statement order, int / long / register /
+    unsigned, `*(int *)&v`, `*(unsigned *)&v`, `(&v)[0]`, block-scope declarations, the comma or the assignment
+    inside the `if`, a pointer local `p = &v` (folded), a `static __inline` helper with `int *` out-parameters
+    called with `&v00, &v10` (folded to the symbols), a dead `if (0)` address-taking, casts that are no operation
+    (`(unsigned)`, `(char *)`, `| 0`, a 64-bit product truncated);
+  - a real address escape (`f(&v)` somewhere in the function): still the candidate chain, plus a store-back
+    (`265 U: _v D: k2`) behind it;
+  - an array or struct local (`int v[2]`, `struct { int a, b; }`, a union, a 32-bit bit field, the halves of an
+    `__int64`, an array in a struct, POINT): each element becomes a forwarding temporary `k#NNN`, a candidate
+    like the scalar (same code as the scalars, the slots apart);
+  - an array written through a pointer and read as the array, or the reverse (`int v[2], *pv = v; pv[0] = ..;
+    pv[1] = ..; .. v[0]`, any pointer type, `pv = v + 1` with negative indices, `*pv++`, an inline helper taking
+    `int *v`): the element whose value is read again in the same block stays a `k#` candidate chain, the other one
+    is scratch + store. A label, `goto`, `do { } while (0)`, an empty `if` or a self-assignment between the store
+    and the read does not end the forwarding; a call does (and costs its code);
+  - a real conversion on the sum (`(short)`, a pointer difference): scratch chain, then the conversion into the
+    candidate (other code);
+  - scratch + store for both, with the reads still ordinary candidates (`264 U: k2 D: _v` at the first read, the
+    load is scheduled like any other): only a store the optimizer may not forward, `*(volatile int *)&v = ..` or
+    `volatile int v` with the reads cast back to `*(int *)&v`. A volatile READ is also a scratch load, but it is
+    not moved above a store by the scheduler (`mov ecx, [v00]` stays behind `mov [v10], edx`).
+  Use: the volatile-pointer store is an IL probe on the source level (no proxy needed): it tells whether "the
+  value built outside the candidate" is the whole difference before any spelling is searched. In BuildLayers it
+  turns all three allocator decisions at once (39 -> 1 differing instruction, 5424 -> 5419), which the three
+  queue probes had suggested were separate. It is not the image's text: the one instruction left (the first
+  compare's reloads, ecx / edx swapped) is right under the queue probes on the plain text and wrong under every
+  volatile form, so the image has the candidate chains and another reason for their registers.
+- **The scratch reloads of two memory operands swap with the kind of the chain in front of them** (observed,
+  round 89, same function; the mechanism is not read from c2.dll): `cmp [vmap + v00 * 4], -1` with both operands unprofitable pieces (memory) loads
+  vmap into edx and v00 into ecx when the sums before it were candidate chains (image, and ours under the
+  probes), and vmap into ecx, v00 into edx when the sums were scratch chains in edx (every volatile form); the
+  operand order of the compare (`v00[vmap]`, `*(v00 + vmap)`, byte arithmetic, `-1 ==`) and no-code statements
+  in between change nothing. So a scratch-pair swap behind a chain is a sign that the chain's kind (candidate
+  or scratch) is not the image's.
+
 ### Symbol ids are a first-mention order; from the image's lists to the source (round 54)
 
 Why id work stalled for 14 rounds, and the method that replaces it. Every one of those rounds proved a decision
@@ -9667,6 +9711,11 @@ How to work: variant rounds, the c2 tools, sweeps, what the tools' output means,
   bases): `marks` the tree and each `--variants` text with its vector, `segments` the passes of the walk with their
   row counts, `diff` the rows only one of two texts has, `selfscan` the self-assignments that reach the walk.
   Rules: "Id windows as walk distances".
+- **`python tools/c2dag/c2prio.py il NAME [--target T] FILE --at TEXT [--lines [FROM:]N] [--probe P]`** (round 89):
+  per variant of a dcp-try file the masked diff, the size and the allocator's IL of the source lines at TEXT:
+  whether a statement's value is built in a candidate (`_v`, `temp#`, `k#`) or in scratch (`s3` + store to `k2`).
+  Run it before `try --watch`: spellings with the same IL rows cannot differ in registers. Rules: "Where a
+  statement's value is built decides who is a register candidate".
 - **`uv run --with capstone python tools/c2dag/vdiff.py SRC FUNC [VARIANTS LABEL]`**: one dcp try variant's
   instruction diff against the original, tree untouched.
 - **flip.py** names each hit by FILE:LINE and the changed source line.
