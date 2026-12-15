@@ -3728,6 +3728,14 @@ d2_OpenForm, 325 -> 2 ins):
   block or walk entry reaches it: the original made the temporaries in another order (another candidate list in
   the strength reducer). Find these by flipping pairs of pairs (both differences of a line, with IDMAP, residues
   kept), not one relation at a time; then write the ring order out and check it before any edit search.
+- **Read the strength reducer's candidate lists from the original's preheader before any id work (TL
+  d3anim_WriteVerts round 53).** The `sub`s of the variable differences stand in the preheader in the order they
+  were made (each round: the leader's difference first, then the candidates in list order; checked on 7
+  compiles), so the original's lists are readable from its code even where a masked compare (frame offsets as
+  X) shows nothing. The lists of a line's +c addresses follow that line's term order, but the +0 list is the +2
+  list: the +0 address `add(27c(i, 3), s)` is a subexpression of the +2 line's and its candidate is made there
+  (1590 compiles, no exception; index spellings canonicalize alike). An original whose +0 and +2 lists differ
+  had another loop-body structure, not another term order.
 - **A paren around a whole float expression costs a no-code node (op 263) and moves the next scheduling-region
   cut (TL d3anim_WriteVerts round 52, 1067 -> 1053).** In a long loop body the 81-tuple regions follow the node
   count; a fild that opens a region waits out its latency behind integer reloads, where the original issues

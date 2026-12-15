@@ -6,6 +6,46 @@ icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only 
 here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
+## Round 53 (2026-12-15): d3anim_WriteVerts only (the case-3 candidate lists proved out of reach of term orders)
+
+No source change: WriteVerts stays at 1053 (dcp, room 4128), c1ids 249 instructions, masked 35; exe / server
+image=equal, TL as round 52. Scratch r53 (lists.py: per-line orders -> c2base rounds; pre2.py: the preheader's
+`sub` order in array names; samp.py / ylines.py / zl.py: the samples).
+
+**The image's preheader shows the creation order of the difference temporaries directly.** The masked score hides
+it (the reads are `mov edx, [esp + X]`): in case 3's preheader (tl:0x42f1ad..0x42f29e) each round's `sub`s stand in
+the order the strength reducer made them (checked on ours and 6 variants with other orders: the y and z rounds'
+code order is the creation order exactly; in the x round only nm01's sub moves one place up). Per round (IV: the
+arrays in creation order):
+- image: y (pk20 + 1): pk21 pk11 pk10 pk01 pk00; z (pk01 + 2): pk21 pk11 pk10 pk00; x (pk11): pk10 pk00 pk21
+- ours:  y: pk10 pk11 pk21 pk01 pk00; z: pk10 pk11 pk00 pk21; x: pk10 pk00 pk21 (equal)
+The creation order is the candidate list's (c2base: the LEADER rewritten onto the second, then the CANDs in list
+order), so the image's lists are y [pk21, pk20, pk11, pk10, pk01, pk00], z [pk21, pk01, pk11, pk10, pk00] (pk20
+gone in round y), x [pk10, pk11, pk00, pk21] (pk20, pk01 gone).
+
+**Proof that no term order reaches them:**
+- The pk element symbols (s181..s18b) are numbered in the x line's written order; each list is that order
+  descending with at most two places of displacement (1590 compiles: 400 random per-line orders, all 720 y
+  orders, 50 z, 50 x). pk21 never led a list.
+- **The +0 list (round x) is always the +2 list (round z)**: in every one of those compiles, and varying only the
+  z line changes both, varying the x line changes all three. The +0 address `add(27c(i, 3), s)` is a
+  subexpression of the z line's `add(add(27c(i, 3), s), 2)` and its candidate is made there. `2 + i * 3`,
+  `3 * i + 2`, `(i + 1) * 3 - 1`, `i * 3 + 0`, `1 + i * 3` canonicalize alike (probe.py: lists unchanged).
+- The image's z list has pk21 before pk11, its x list pk11 (the winner, second) before pk21: two different lists.
+  So the image's case 3 was not the tree's three lines with another term order: its loop body made the +0 and
+  +2 candidates in different orders (another line or index structure). Round 52's ring proof (L(d42), L(d47) <
+  L(1129) < L(d33), L(d38) unreachable) is the same fact seen in the ids: it holds for every term order, since the
+  nm candidates of the +0 list always come after the x line's (the nx line follows the x line).
+- Round 50's 183 register hits need no re-scoring: none can have the image's lists.
+
+**The trailing nop is not a difference**: dcp shows `+0x101f +0x101f nop` in both; c1ids compares the object's
+function (with its padding byte) against the image's 4127 bytes.
+
+Not done: the nz fmul of case 2 (tl:0x42fa3b, the region cut, round 52) and the frame slots, both waiting on the
+case-3 structure. Next: find which loop-body structure makes the +0 list differ from the +2 list (candidates for
+the original: the points read through one pointer per frame, `p = pk[a][b] + i * 3` with p[0..2]; a loop over the
+packed arrays' own pointers), judged by pre2.py against the image's three lists before any id work.
+
 ## Round 52 (2026-12-15): d3anim_WriteVerts only (the SIB orders proved out of reach of ids; one schedule lever)
 
 Exe and server image=equal; TL byte 8463/8493, drafts 30; no listed item fell. WriteVerts 1067 -> 1053 (dcp, at its
