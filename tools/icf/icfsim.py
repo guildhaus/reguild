@@ -353,8 +353,8 @@ def wanted(A):
     if os.path.exists(ledger):
         addr = {'_' + r['name'] for r in csv.DictReader(open(ledger), delimiter='\t')
                 if r.get('address') and r.get('target', 'exe') == 'exe'}
-    else:                                               # the ledger is gone: addrs/exe.txt lists the survivors only
-        addr = {'_' + l.split()[1] for l in open(os.path.join(ROOT, 'addrs', 'exe.txt'))
+    else:                                               # the ledger is gone: decompanion/addrs/exe.txt lists the survivors only
+        addr = {'_' + l.split()[1] for l in open(os.path.join(ROOT, 'decompanion', 'addrs', 'exe.txt'))
                 if l.strip() and not l.startswith('#')}
     for c in A:
         c['want'] = (c['game'] and c['name'] in addr) or (c['name'] == '_strncnt' and 'a_map' in c['obj'])

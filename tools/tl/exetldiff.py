@@ -2,7 +2,7 @@
 
     python tools/tl/exetldiff.py [NAME ...] [--all-drafts] [--show N] [--ours]
 
-For each TL draft (`dcp list tl --state draft`, or the names given) that addrs/exe.txt names too, disassembles the
+For each TL draft (`dcp list tl --state draft`, or the names given) that decompanion/addrs/exe.txt names too, disassembles the
 function in GildeGold.exe and in GildeGold_TL.exe (from its table address to the next entry, trailing int3 / nop
 fill dropped), names every address operand through the target's own table (`name+0xK`; a branch inside the
 function becomes `L`), and compares the two instruction lists (difflib). Prints per function: the size in both
@@ -11,7 +11,7 @@ originals, ours (dcp's size, its grow), and the class:
     (a) the originals are equal modulo addresses: the TL's source is the exe's, so ours differs by its headers,
         its declaration set or a TL copy that drifted from the exe's source;
     (b) the originals differ in N spots (difflib hunks): each is a TL source change;
-    TL-only: no entry in addrs/exe.txt.
+    TL-only: no entry in decompanion/addrs/exe.txt.
 
 --show N prints the first N hunks of each (b) function (`-` the exe's, `+` the TL's). --ours compares our TL build's
 code (build-cmake/GildeGold_TL.exe at our map's address) with the TL original the same way and tags each hunk:
@@ -206,8 +206,8 @@ def main():
     ours_mode = "--ours" in args or table
     names = [a for i, a in enumerate(args) if not a.startswith("--") and not (i > 0 and args[i - 1] == "--show")]
     game = game_dir()
-    exe = Side(os.path.join(game, "GildeGold.exe"), load_table(os.path.join(ROOT, "addrs", "exe.txt")))
-    tl = Side(os.path.join(game, "GildeGold_TL.exe"), load_table(os.path.join(ROOT, "addrs", "tl.txt")))
+    exe = Side(os.path.join(game, "GildeGold.exe"), load_table(os.path.join(ROOT, "decompanion", "addrs", "exe.txt")))
+    tl = Side(os.path.join(game, "GildeGold_TL.exe"), load_table(os.path.join(ROOT, "decompanion", "addrs", "tl.txt")))
     ours = None
     if ours_mode:
         rows = [(va, coff.undecorate(n)) for n, va, f, _o, _s in coff.read_map(
@@ -223,7 +223,7 @@ def main():
         print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for n in names:
         if n not in tl.by_name:
-            print("%s: not in addrs/tl.txt" % n)
+            print("%s: not in decompanion/addrs/tl.txt" % n)
             continue
         ts, te = tl.extent(n)
         tins, tsize = tl.code(ts, te)

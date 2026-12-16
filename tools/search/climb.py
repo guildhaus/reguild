@@ -13,7 +13,7 @@ definition (the comment above it stays the unit's). The variants of one round go
 a chunk in parallel, each variant in build/dcp/try/TARGET/K/); dcp try runs are never started concurrently (two runs
 share those directories). A definition dcp try cannot find (K&R parameters) or that holds `#if` lines is judged by
 the fallback: the unit copied to the scratch directory with the variant spliced in, compiled with the build's own
-command (`ninja -t commands`), the function's COMDAT bytes compared with the original's at addrs/TARGET.txt's
+command (`ninja -t commands`), the function's COMDAT bytes compared with the original's at decompanion/addrs/TARGET.txt's
 address, relocation fields masked.
 
 The score of a mutant: (size off the image's, frame off the image's, differing bytes). The frame is read from the

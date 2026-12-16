@@ -1,4 +1,4 @@
-"""tl_addrs: the address table of GildeGold_TL.exe (addrs/tl.txt), by finding our TL link's code in the original.
+"""tl_addrs: the address table of GildeGold_TL.exe (decompanion/addrs/tl.txt), by finding our TL link's code in the original.
 
     python tools/tl/tl_addrs.py [--write | --replace] [--json FILE]
 
@@ -19,10 +19,10 @@ with every relocated field wildcarded; it is searched in the original's .text:
    its votes agree;
 5. imports: each import address table entry by its import name, each import thunk by its `jmp [IAT]` in .text.
 
-Names are those of addrs/<target>.txt: the map's name without C decoration (`_f`, `_f@8`, `@f@8` -> `f`, a C++
+Names are those of decompanion/addrs/<target>.txt: the map's name without C decoration (`_f`, `_f@8`, `@f@8` -> `f`, a C++
 name stays decorated); a static defined in two units is `unit:name`.
 
---write merges the findings into addrs/tl.txt: its entries whose names our link still has stay where they are
+--write merges the findings into decompanion/addrs/tl.txt: its entries whose names our link still has stay where they are
 (entries added by hand, functions placed by a worker, library labels, ICF survivors), new findings are added, and
 findings that disagree with the table (a name at another address, another name at a taken address) are reported,
 not applied; entries whose names our link no longer has are dropped (and listed). --replace writes the table from
@@ -146,7 +146,7 @@ def table_names(tl_map):
 
 
 def merge(old, found, link_names, extent):
-    """addrs/tl.txt's entries OLD [(addr, name)] with the findings FOUND [(addr, name, kind)]: every old entry whose
+    """decompanion/addrs/tl.txt's entries OLD [(addr, name)] with the findings FOUND [(addr, name, kind)]: every old entry whose
     name our link still has stays where it is (entries added by hand: library labels, ICF survivors, functions a
     worker placed); a finding is added when neither its name nor its address is in the table. A finding that
     disagrees (its name at another address, another name at its address, or an address inside the entry before it,
@@ -193,11 +193,11 @@ def main():
     ap.add_argument("--ours", default=os.path.join(BUILD, "GildeGold_TL.exe"), help="our TL link")
     ap.add_argument("--map", default=os.path.join(BUILD, "GildeGold_TL.map"), help="our TL link's /MAP")
     ap.add_argument("--objs", default=os.path.join(BUILD, "CMakeFiles", "tl.dir"), help="our TL objects")
-    ap.add_argument("--exe-table", default=os.path.join(ROOT, "addrs", "exe.txt"))
+    ap.add_argument("--exe-table", default=os.path.join(ROOT, "decompanion", "addrs", "exe.txt"))
     ap.add_argument("--json", help="write the findings as JSON")
     ap.add_argument("--write", action="store_true",
-                    help="merge the findings into addrs/tl.txt (keeps its entries, adds new ones, reports conflicts)")
-    ap.add_argument("--replace", action="store_true", help="write addrs/tl.txt from the findings alone")
+                    help="merge the findings into decompanion/addrs/tl.txt (keeps its entries, adds new ones, reports conflicts)")
+    ap.add_argument("--replace", action="store_true", help="write decompanion/addrs/tl.txt from the findings alone")
     a = ap.parse_args()
 
     tl = coff.Image(a.tl)
@@ -574,7 +574,7 @@ def main():
     print("table: %d entries %s; data vote conflicts %d" % (len(final), dict(sorted(kinds.items())), len(conflicts)))
 
     if a.write or a.replace:
-        path = os.path.join(ROOT, "addrs", "tl.txt")
+        path = os.path.join(ROOT, "decompanion", "addrs", "tl.txt")
         if a.replace or not os.path.exists(path):
             rows = [(addr, t) for addr, t, _kind in final]
         else:

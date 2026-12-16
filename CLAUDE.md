@@ -43,12 +43,12 @@ lines (addresses `0x%08x`) and exits 1 when something is wrong.
 - `dcp try [exe|server] NAME FILE [--apply N]`: variants of one function, compiled and judged without a link. FILE
   holds sections starting with `//-- label`, each the function's whole new definition. Write FILE outside the tree;
   `--apply N` writes variant N into the source, then `dcp build`.
-- `dcp check [--update]`: the guard. `matched/<target>.txt` lists the items that must stay byte; `dcp check` fails
+- `dcp check [--update]`: the guard. `decompanion/matched/<target>.txt` lists the items that must stay byte; `dcp check` fails
   when one fell. After making items byte (or adding new ones), `dcp check --update` and commit the lists with the
   work.
 - `dcp uncovered [exe|server] [--kind K]`: the original's bytes no item covers.
 
-What is where in the original: `addrs/<target>.txt`, one `0x%08x name` per line in address order (the name as our
+What is where in the original: `decompanion/addrs/<target>.txt`, one `0x%08x name` per line in address order (the name as our
 link's map has it without C decoration; `unit:name` for a static two units define). A function or datum of the
 original added to the sources gets its line there; one the original does not hold (reconstructed removed code, see
 above) gets none. The address comments in the sources are for people; dcp does not read them.

@@ -11,9 +11,9 @@ are only classified here: they are the per-unit workers' starting list.
 | commit | shared cause | dcp status tl after (byte / draft) |
 |---|---|---|
 | (start) | | 5533 / 1155 |
-| f5fd4212 | callees not in addrs/tl.txt, compared by raw address (411 game functions, 15 D3DX dispatchers, 18 library functions) | 6123 / 1009 |
+| f5fd4212 | callees not in decompanion/addrs/tl.txt, compared by raw address (411 game functions, 15 D3DX dispatchers, 18 library functions) | 6123 / 1009 |
 | dff445d6 | D3BGF layout (0x2a4 bytes, three callbacks) | 6132 / 1002 |
-| 4777a5d6 | D2OBJ / D2WIN layout; the d2 tables and 35 globals in addrs/tl.txt; the D3BGF gap cut at its field starts | 6372 / 894 |
+| 4777a5d6 | D2OBJ / D2WIN layout; the d2 tables and 35 globals in decompanion/addrs/tl.txt; the D3BGF gap cut at its field starts | 6372 / 894 |
 | 83b77d7a | D3FLMAP layout (0x8038 bytes, tiles of 0x1f4) | 6370 / 895 (4 new byte, 6 ICF flips deferred) |
 | bd3236e4 | D3OBJECT flag bits: the TL's four flag bytes as one bitfield run, the mask sites through D3OF_* (include/d3.h) | 6434 / 869 |
 | ab36ce5c | d3_MatMul43 / d3_MatTranspose / d3_MatInverse are D3DX8 calls in the TL (include/d3_vec.h) | 6478 / 859 |
@@ -28,7 +28,7 @@ off-size drafts and their causes: notes/tl-layout-deferred.md (round 8 paragraph
 ("Frame slots and register homes").
 
 Round 9 (2026-12-13, the exe-vs-TL original diff): tools/tl/exetldiff.py disassembles each TL draft in both
-originals (GildeGold.exe at addrs/exe.txt's address, GildeGold_TL.exe at addrs/tl.txt's, each to its next entry),
+originals (GildeGold.exe at decompanion/addrs/exe.txt's address, GildeGold_TL.exe at decompanion/addrs/tl.txt's, each to its next entry),
 names every address through the target's own table (a literal no entry starts at by its bytes, a branch inside the
 function as `L`) and compares the two instruction lists; with --ours it compares our TL build with the TL original
 the same way and tags each hunk `drift` (the exe's original agrees with the TL's there), `port` (ours is the exe's
@@ -197,7 +197,7 @@ dd_HVal, dd_Page, dd_StridePixelsVal and the counter d8_StubCalls. With the bloc
 dd_Page (d2_AddDirty), dd_StridePixelsVal (d2_DissolveStep), both in src/tl/d2.c, and d3_LightRemoveRecords
 (d3_DeflateObject, src/tl/d3_engine.c); the other ten were named by nothing the TL compiles any more (d3_interface's
 users sit under #ifndef DCP_TARGET_tl, src/tl/d3_engine.c no longer calls the lock / flush functions). None of the
-three referencing functions is in the image (addrs/tl.txt), and the TL has no page or stride datum under another
+three referencing functions is in the image (decompanion/addrs/tl.txt), and the TL has no page or stride datum under another
 name: they are exe code the copies kept. Deleted from the TL copies: d2_AddDirty, its only caller here d2_DrawPic
 (itself called by nothing in the TL), d2_DissolveStep, d3_DeflateObject (nothing calls the last two). The data the
 image holds stay (d2_Dirty tl:0x71b89c, d2_rRectDirty tl:0xfe58e0). No stub is left; dd_EnumDrivers above it stays
@@ -995,7 +995,7 @@ Struct field clusters still visible in the function-specific drafts (TL offset =
 
 ## Libraries after tools/tl/tl_pair.py
 
-tools/tl/tl_pair.py placed the library items that addrs/tl.txt lacked (run with `--all --max-diff 100000 --fields
+tools/tl/tl_pair.py placed the library items that decompanion/addrs/tl.txt lacked (run with `--all --max-diff 100000 --fields
 --search --siblings --write` until it accepts nothing; then `dcp build`, `dcp check tl`). Four ways, each checked
 against the member's bytes where it has any: the drafts' differing relocated fields (callees, vtables); the DIR32
 and REL32 fields of the library code with entries (literals, callbacks, statics two members define as

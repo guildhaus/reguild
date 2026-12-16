@@ -373,7 +373,7 @@ tl stays 8386/8486; exe gained one byte item (sv_FrameCb, below).
   `int w, h`, hst's four direct `d2_WinsTbl[win].visible` stores, and three statement orders the exe compiles alike
   (sv_MessageBoxGreen, ai_PokerWindow2, and ob_HandleBepflanzung's `x = 0; z = 0;`: point 6's ordering block is the
   TL's order in both, the exe's bytes do not depend on it), and sv_UnreadBss6[2] + sv_FrameCb in the exe's .bss too
-  (0x6f234c, now in addrs/exe.txt and byte). Locals left unused went (hst's vis, main_ChooseCity's w / ht);
+  (0x6f234c, now in decompanion/addrs/exe.txt and byte). Locals left unused went (hst's vis, main_ChooseCity's w / ht);
   ai_FamilyTreeWindow's `short t` stays (ai_CharInfoPanel's declaration set falls without it).
 - **I**: `#define d3_RelightObject(obj)` / `d3_RelightObjects(obj)` (empty) under the switch at the end of
   include/d3_light.h replace 23 blocks (ch 11, ecmd 3, cm 2, lcdom 2, d3_interface, he_b, lc, main, rd).

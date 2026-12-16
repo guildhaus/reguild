@@ -11,10 +11,10 @@ after contribution (relocated fields masked). A member of a fold group (names ou
 present when its bytes stand at the cursor and the rest still fits: every member that some consistent layout holds
 (states item x cursor, reached from the start and reaching the end) counts as the image's survivor, so neighbours
 whose bytes the image cannot tell apart (twins, or interleaved pairs of two groups) all count. The game's groups (where the drafts' sizes keep the bytes from lining up) take
-the member addrs/tl.txt places (a folded copy has no address there).
+the member decompanion/addrs/tl.txt places (a folded copy has no address there).
 
 Round 92: a relocated field is compared too when the image's address of its target is known (an external symbol
-addrs/tl.txt places; our map's address in our image): jmemnobs's jpeg_get_small / jpeg_get_large (`call _malloc`)
+decompanion/addrs/tl.txt places; our map's address in our image): jmemnobs's jpeg_get_small / jpeg_get_large (`call _malloc`)
 and jpeg_free_small / jpeg_free_large (`call _free`) are the same bytes outside that field. And two members of
 different groups that each stand in some consistent layout but in none together are a pair that must not both
 survive (the image has the get code in front of the free code, so jpeg_get_large with jpeg_free_small is out; the
@@ -282,7 +282,7 @@ def main():
     first = min(next(iter(addr['_MSS_auto_cleanup'])), 0x7fffffff)
     orig_first = None
     tl = {}
-    for l in open(os.path.join(ROOT, 'addrs', 'tl.txt')):
+    for l in open(os.path.join(ROOT, 'decompanion', 'addrs', 'tl.txt')):
         if l.strip() and not l.startswith('#'):
             x, n = l.split()[:2]
             tl[n] = int(x, 16)
@@ -290,7 +290,7 @@ def main():
     img, ours = pe(target.original('tl')), pe(OURS)
 
     def sym_img(n):
-        # addrs/tl.txt: C names without the decoration (`_exit` is exit there, `__exit` is _exit), C++ names as they are
+        # decompanion/addrs/tl.txt: C names without the decoration (`_exit` is exit there, `__exit` is _exit), C++ names as they are
         return tl.get(n) if n.startswith('?') else tl.get(n[1:]) if n.startswith('_') and '@' not in n else None
 
     def sym_ours(n):
@@ -320,7 +320,7 @@ def main():
             if x in g['notwith']:
                 ref[-1]['not_with'] = sorted(label(*o) for o in g['notwith'][x])
                 print('        not both: %s with %s' % (label(*x), ', '.join(ref[-1]['not_with'])))
-    # the game's groups: names our map puts at one address; the image's survivor is the member addrs/tl.txt places
+    # the game's groups: names our map puts at one address; the image's survivor is the member decompanion/addrs/tl.txt places
     units = icfsim.unit_names(LD, 'tl')
     gg = defaultdict(list)
     for c in icfsim.build_array(LD):
@@ -331,7 +331,7 @@ def main():
             continue
         labs = sorted(icfsim.label(c, units) for c in cs)
         placed = [icfsim.label(c, units) for c in cs if c['name'].lstrip('_') in tl]
-        print('%-7s n=%-2d image=%s (game: the member addrs/tl.txt places) ours=0x%08x' % (
+        print('%-7s n=%-2d image=%s (game: the member decompanion/addrs/tl.txt places) ours=0x%08x' % (
             'game', len(cs), ', '.join(placed) or '?', adr))
         for x in placed:
             ref.append(dict(survivor=x, members=labs))

@@ -1,7 +1,7 @@
 # decompanion project: gildegold. The build is the client's: CMakeLists.txt + Ninja in build-cmake/
 # (tools/bootstrap.cmd installs the toolchain into .toolchain/ and configures it: cmake --preset vc6). dcp reads it
-# through Ninja and compares the images with the originals item by item: addrs/<target>.txt says what is where in the
-# original, matched/<target>.txt is the regression guard (dcp check).
+# through Ninja and compares the images with the originals item by item: decompanion/addrs/<target>.txt says what is where in the
+# original, decompanion/matched/<target>.txt is the regression guard (dcp check).
 
 [build]
 dir = "build-cmake"

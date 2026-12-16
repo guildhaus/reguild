@@ -215,7 +215,7 @@ def apply(arr, state, mid, write):
 def positions(arr, out):
     """per array element the image address it has, or the next element's that has one (tlfit.c POSF)"""
     addr = {}
-    for l in open(os.path.join(ROOT, 'addrs', 'tl.txt')):
+    for l in open(os.path.join(ROOT, 'decompanion', 'addrs', 'tl.txt')):
         if l.strip() and not l.startswith('#'):
             a, n = l.split(None, 1)
             addr[n.strip()] = int(a, 16)

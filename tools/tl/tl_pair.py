@@ -1,9 +1,9 @@
-"""tl_pair: places library code and data (and callees of drafts) in addrs/tl.txt by pairing and by bytes.
+"""tl_pair: places library code and data (and callees of drafts) in decompanion/addrs/tl.txt by pairing and by bytes.
 
     python tools/tl/tl_pair.py [--all | NAME ...] [--max-diff N] [--fields] [--search] [--siblings] [--write] [-v]
 
 Votes. A draft whose differences are relocated fields that dcp names on the original's side by the nearest item
-(`field +0xNN: ours X | the original's Y+0xK`) refers to something addrs/tl.txt has no entry for. For every draft
+(`field +0xNN: ours X | the original's Y+0xK`) refers to something decompanion/addrs/tl.txt has no entry for. For every draft
 (`dcp list tl --state draft`: the library units by default; --all every draft whose `differing` is at most
 --max-diff; or the names given) each such field votes our symbol X at the original's target: where both sides keep
 their instruction offsets, the original's field is read (a REL32 or DIR32 by our object's relocation); in shifted
@@ -22,7 +22,7 @@ Literals our link takes from a source object get no entry (dcp compares them by 
 --search: library functions and data without an entry found by their bytes (see search); --siblings: library
 symbols placed by a placed symbol of the same member section (see siblings).
 
---write merges the accepted ones into addrs/tl.txt (address order). Run it again until it accepts nothing: new
+--write merges the accepted ones into decompanion/addrs/tl.txt (address order). Run it again until it accepts nothing: new
 entries make more fields resolvable. Needs dcp (the Zig dcp) on PATH and a built TL.
 """
 import argparse, bisect, collections, os, re, struct, subprocess, sys
@@ -33,7 +33,7 @@ from tl_addrs import LITERAL, anchor, find_all, ARCHIVES, BUILD, GAME, MSS32LIB,
 
 LIB_UNITS_RE = re.compile(r"^(cd3dx|createmesh|jmemmgr|dxguid|d3dx8core|nlsdata|_file|cpudetect)")
 FIELD = re.compile(r"^\s*field \+0x([0-9a-f]+): ours (\S+) \| the original's (\S+)\s*$")
-TABLE = os.path.join(ROOT, "addrs", "tl.txt")
+TABLE = os.path.join(ROOT, "decompanion", "addrs", "tl.txt")
 
 
 def dcp(*args):

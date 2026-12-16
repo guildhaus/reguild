@@ -646,7 +646,7 @@ Section names are those of `notes/vc6-matching.md`.
   file (the unit's compile command from `ninja -t commands`). Each round's mutants go to `dcp try TARGET NAME FILE`
   in `//-- label` chunks of 160 (about 35 ms a variant); a K&R definition or one holding `#if` lines is judged by
   the fallback (the unit copied to the cache dir, compiled with the build's command, the COMDAT compared with the
-  image at addrs/TARGET.txt's address, relocation fields masked; its count is a little above dcp's). Score: size
+  image at decompanion/addrs/TARGET.txt's address, relocation fields masked; its count is a little above dcp's). Score: size
   off the image's, frame off (the entry's `sub esp`), differing bytes; beam 6, round 1 exhaustive. Never run two
   `dcp try` at once (they share build/dcp/try/TARGET/K). Cache and best text: `--out` or `$CLIMB_OUT`
   (default build/climb/TARGET); `--apply` writes a byte result into the source. Operators: the old ones (swap,

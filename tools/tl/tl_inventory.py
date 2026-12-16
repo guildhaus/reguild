@@ -1,4 +1,4 @@
-"""tl_inventory: the TL's game code that addrs/tl.txt does not place yet, as functions (notes/tl-inventory.md).
+"""tl_inventory: the TL's game code that decompanion/addrs/tl.txt does not place yet, as functions (notes/tl-inventory.md).
 
     python tools/tl/tl_addrs.py --json build/tl/addrs.json
     python tools/tl/tl_inventory.py build/tl/addrs.json [--out notes/tl-inventory.md]
@@ -30,7 +30,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("findings", help="tools/tl/tl_addrs.py --json output")
     ap.add_argument("--tl", default=os.path.join(GAME, "GildeGold_TL.exe"))
-    ap.add_argument("--table", default=os.path.join(ROOT, "addrs", "tl.txt"))
+    ap.add_argument("--table", default=os.path.join(ROOT, "decompanion", "addrs", "tl.txt"))
     ap.add_argument("--ours", default=os.path.join(ROOT, "build-cmake", "GildeGold_TL.exe"), help="our TL link")
     ap.add_argument("--map", default=os.path.join(ROOT, "build-cmake", "GildeGold_TL.map"))
     ap.add_argument("--out", default=os.path.join(ROOT, "notes", "tl-inventory.md"))
@@ -211,12 +211,12 @@ def main():
         w = out.write
         w("# GildeGold_TL.exe: the game code not placed yet\n\n")
         w("Written by tools/tl/tl_inventory.py from tools/tl/tl_addrs.py's findings (see both docs). Each row is a "
-          "function of the TL's game code (0x401000..0x%x) that no entry of addrs/tl.txt covers: its address and "
+          "function of the TL's game code (0x401000..0x%x) that no entry of decompanion/addrs/tl.txt covers: its address and "
           "size, its unit guessed from the placed neighbours (`a|b` at a unit boundary), and what its bytes show "
           "(calls to library code and imports, strings it pushes, COM calls `call [reg+n]`). `≈ name` names the "
           "likely counterpart, changed for the TL: the function of our link (the exe's sources) not found in the "
           "TL, between the placed neighbours in our link's order or of their units, that shares the most call targets and strings with it (a string counts "
-          "twice), else one within 10%% of its size. No name here is in addrs/tl.txt: a function gets its entry when a source defines "
+          "twice), else one within 10%% of its size. No name here is in decompanion/addrs/tl.txt: a function gets its entry when a source defines "
           "it.\n\n" % game_end)
         tot = collections.Counter()
         for r in rows:

@@ -3,7 +3,7 @@
 Link-layout effects (which copy /OPT:ICF keeps, the order of the commons, where library members land) are not
 refitted while the TL's code is still changing; they are fixed once, in a final layout phase (tools/icf: tl_link.py,
 icfsim.py, the `pads` mode of icfs.c stay for it). An item that is a draft only because of such an effect is listed
-here with its cause; matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
+here with its cause; decompanion/matched/tl.txt does not hold it until then. Only instruction or encoding changes inside a
 function count when a change is judged; differences that come only from these causes do not.
 
 ## Round 81 (2026-12-15): d2_ReadBmpPixels byte (dcp 15 -> 0)
@@ -1862,7 +1862,7 @@ balanced and checked with the full sort (repair.py).
   createmesh groups g2, g6, g7, g31, g32, g38 fall, 4.4 KB worse); no state with all 64 was found, and no proof that
   none exists (the ILP only bounds local repairs).
 
-- The byte score is only as good as `tlfit.py pos`: library members without an addrs/tl.txt name (mangled C++
+- The byte score is only as good as `tlfit.py pos`: library members without an decompanion/addrs/tl.txt name (mangled C++
   names, e.g. jmemnobs's jpeg_mem_init / jpeg_mem_term) take the next named element's address, so their groups
   look cheap. A 62 / 64 state (g2 and g4 wrong: LIBC's _fpclear / _matherr kept instead of jmemnobs's, "6 bytes")
   gave 117984 bytes in the real link. Every state is judged by the real link's raw image before it is applied;
@@ -1879,7 +1879,7 @@ Exe and server image=equal, no TL item fell, the 41 drafts' differing counts unc
 predicted 64 = link.log 64), import table 229 / 229.
 
 **How measured** (scratch rawcause.py / ctab.py): each byte of the original's sections against ours at the same
-place; the shift of an image address is its addrs/tl.txt item's (our map address - the image's). A differing byte is
+place; the shift of an image address is its decompanion/addrs/tl.txt item's (our map address - the image's). A differing byte is
 (a) inside a draft's room and not explained otherwise, (b) in a shifted run (equal after the shift, or a relocated
 operand there), (c) at shift 0 but a DIR32 / REL32 whose value differs exactly by its target's shift; the rest (f).
 
@@ -2235,7 +2235,7 @@ shp header. surf.c (code-less in the TL, place free) includes only windows.h, dd
 
 ## Round 26 (2026-12-13, at ebc66a43): every difference of the raw image, its cause, what it waits for
 
-Measured with our TL against the original (scratch rawcmp / shift scripts: each addrs/tl.txt name's address in our
+Measured with our TL against the original (scratch rawcmp / shift scripts: each decompanion/addrs/tl.txt name's address in our
 map minus the image's, printed where the difference changes). PE file: 2494464 bytes both, 1933682 bytes differ
 (.text 1932178, .rdata 574, .data 927, headers 3, .data1 / .rsrc 0). Every one of them follows from the rows below.
 
@@ -2255,7 +2255,7 @@ all together, and d3_CornerCB's +1 / d2_RedrawView's -1 relocation, moves no TL 
 lever is gone with the array changes since). So rows 3..5 wait only for the array's composition, row 6 for the exe, row 7
 for its owner; row 2 alone waits for draft work.
 
-What the drafts must reach for the layout (row 2): the 9 sizes above (16-aligned COMDAT = the room in addrs/tl.txt);
+What the drafts must reach for the layout (row 2): the 9 sizes above (16-aligned COMDAT = the room in decompanion/addrs/tl.txt);
 their relocation counts do not move any survivor (tested for the two known deltas). With them, the game part ends at
 the image's address once the four game survivors (row 3) are right; the library part then needs row 4.
 
@@ -2304,9 +2304,9 @@ not fix it). No source form with evidence found; open.
 ## /OPT:ICF survivors (measured 2026-12-12, after 67d42d39)
 
 dcp compares a relocation by the name it reaches, and a folded group's names all reach the survivor, so it does not
-see which copy our link keeps (every caller of the groups below is byte for dcp and in matched/tl.txt). The raw
+see which copy our link keeps (every caller of the groups below is byte for dcp and in decompanion/matched/tl.txt). The raw
 image does. tools/icf/tl_image.py reads the image's survivors from its bytes (a walk of our link's library
-contributions in link order over the original's .text, relocations masked; the game's from addrs/tl.txt) and saves
+contributions in link order over the original's .text, relocations masked; the game's from decompanion/addrs/tl.txt) and saves
 them as tools/icf/tl_survivors.json; `icfsim.py --target tl --dir build/link/tl` (after tl_link.py) compares LINK's
 prediction with it. The game's groups, our link (map) against the image:
 
@@ -3128,7 +3128,7 @@ place are ours, the comment at each says so). The top of the sort with them: roo
   see the three build rules below.
 
 **tl_image.py tells look-alikes apart now** (round 91's step 3). (a) A relocated field is compared when the
-target's address in the image is known (an external symbol addrs/tl.txt places): jpeg_get_* (`call _malloc`)
+target's address in the image is known (an external symbol decompanion/addrs/tl.txt places): jpeg_get_* (`call _malloc`)
 and jpeg_free_* (`call _free`) are no longer the same bytes. (b) Two members of different groups that each stand
 in some consistent layout but in none together are a pair that must not both survive: the walk finds exactly
 three, jpeg_get_large with jpeg_free_small (round 91's), ?LockVB@GXTri3Mesh<G> with ?LockIB@GXTri3Mesh<I>
@@ -3270,7 +3270,7 @@ environment).
 ## Round 94 (2026-12-16): d3fl_BuildLayers byte; the three images are the originals
 
 Exe and server image=equal as before; **TL image=equal**, byte 8493 / 8493, no draft, nothing fell (`dcp check
---update`: matched/tl.txt 8493). `build-cmake/GildeGold_TL.exe` is the original file (sha256 cd40c06e.., `cmp`
+--update`: decompanion/matched/tl.txt 8493). `build-cmake/GildeGold_TL.exe` is the original file (sha256 cd40c06e.., `cmp`
 equal), so every section of the raw image differs in 0 bytes (before: .text 1643, the rest 0). The function's
 size is the image's 5419 again, its COMDAT key changed (5424 -> 5419, the relocations as before) and the link's
 folds are the image's with it: no ICF step was needed (tools/icf untouched, round 92's 11 functions stand).
