@@ -682,7 +682,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   srv_Conns[m->sender].lastBuildingId = b->id;
   b->flags5aw = m->build.flags;
   if (m->build.hasBlock != 0)
-    memcpy(b->kindData, m->build.block, 0x30);
+    memcpy(b->kindData, m->build.block, sizeof(b->kindData));
   if (s != 0) {
     s->state = 1;
     s->kind = 2;
@@ -743,16 +743,16 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   if (k == 0xffff)
     return 1;
   srv_Conns[m->sender].lastCharId = ai_Chars[k].netId;
-  strncpy(ai_Chars[k].first, m->named.first, 0x10);
+  strncpy(ai_Chars[k].first, m->named.first, sizeof(ai_Chars[k].first));
   c = &ai_Chars[k];
   t = gm_PlayerRecord(c);
   if (t != 0) {
     t->w00 = ai_Chars[k].w050;
-    strncpy(t->family, m->named.family, 0x10);
-    strncpy(ai_Chars[k].family, m->named.family, 0x10);
+    strncpy(t->family, m->named.family, sizeof(t->family));
+    strncpy(ai_Chars[k].family, m->named.family, sizeof(ai_Chars[k].family));
     r = gm_FindChar(ai_Chars[k].relatives[1]);
     if (r != 0)
-      strncpy(r->family, m->named.family, 0x10);
+      strncpy(r->family, m->named.family, sizeof(r->family));
   }
   ai_Chars[k].ref54 = m->named.ref54;
   ai_Chars[k].faith = m->named.b00c;

@@ -2511,7 +2511,7 @@ D3OBJECT *cm_NearestConquerPoint(AICHAR *c) {
 void cm_InitOrderChances(void) {
   int k, b, i, j;
 
-  memset(cm_OrderChancesTbl, 0, 0x2d0);
+  memset(cm_OrderChancesTbl, 0, sizeof(cm_OrderChancesTbl));
   cm_OrderChancesTbl[0x0] = 10.0f;
   cm_OrderChancesTbl[0x1] = 10.0f;
   cm_OrderChancesTbl[0x4] = 30.0f;

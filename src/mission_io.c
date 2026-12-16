@@ -60,15 +60,15 @@ int ai_SaveMissions(void *f) {
   if (vfs_fwrite(&ai_MissionMode, 1, 1, f) == -1)
     return 0;
   for (i = 0; i < 0x80; i++) {
-    if (vfs_fwrite(&ai_Missions[i].type, 4, 1, f) == -1)
+    if (vfs_fwrite(&ai_Missions[i].type, sizeof(ai_Missions[i].type), 1, f) == -1)
       return 0;
-    if (vfs_fwrite(&ai_Missions[i].owner, 4, 1, f) == -1)
+    if (vfs_fwrite(&ai_Missions[i].owner, sizeof(ai_Missions[i].owner), 1, f) == -1)
       return 0;
-    if (vfs_fwrite(&ai_Missions[i].time, 0x0e, 1, f) == -1)
+    if (vfs_fwrite(&ai_Missions[i].time, sizeof(ai_Missions[i].time), 1, f) == -1)
       return 0;
-    if (vfs_fwrite(&ai_Missions[i].v18, 4, 1, f) == -1)
+    if (vfs_fwrite(&ai_Missions[i].v18, sizeof(ai_Missions[i].v18), 1, f) == -1)
       return 0;
-    if (vfs_fwrite(&ai_Missions[i].progress, 4, 1, f) == -1)
+    if (vfs_fwrite(&ai_Missions[i].progress, sizeof(ai_Missions[i].progress), 1, f) == -1)
       return 0;
     if (vfs_fwrite(&ai_Missions[i].fulfilled, 1, 1, f) == -1)
       return 0;
@@ -85,15 +85,15 @@ int ai_LoadMissions(void *f) {
   if (!ls_Read(&ai_MissionMode, 1, 1, f))
     return 0;
   for (i = 0; i < 0x80; i++) {
-    if (!ls_Read(&ai_Missions[i].type, 4, 1, f))
+    if (!ls_Read(&ai_Missions[i].type, sizeof(ai_Missions[i].type), 1, f))
       return 0;
-    if (!ls_Read(&ai_Missions[i].owner, 4, 1, f))
+    if (!ls_Read(&ai_Missions[i].owner, sizeof(ai_Missions[i].owner), 1, f))
       return 0;
-    if (!ls_Read(&ai_Missions[i].time, 0x0e, 1, f))
+    if (!ls_Read(&ai_Missions[i].time, sizeof(ai_Missions[i].time), 1, f))
       return 0;
-    if (!ls_Read(&ai_Missions[i].v18, 4, 1, f))
+    if (!ls_Read(&ai_Missions[i].v18, sizeof(ai_Missions[i].v18), 1, f))
       return 0;
-    if (!ls_Read(&ai_Missions[i].progress, 4, 1, f))
+    if (!ls_Read(&ai_Missions[i].progress, sizeof(ai_Missions[i].progress), 1, f))
       return 0;
     if (!ls_Read(&ai_Missions[i].fulfilled, 1, 1, f))
       return 0;

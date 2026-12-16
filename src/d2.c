@@ -4472,13 +4472,13 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   char *p;
 
   d2_MainWindow = 0;
-  d2_DrawOrder = mem_Alloc(0xc00, "d2:zorder");
-  d2_Objs_ptr = mem_Alloc(0x8c400, "d2:obj");
-  d2_Pics = mem_Alloc(0x2a000, "d2:fileobj");
-  d2_Dirty[0] = mem_Alloc(0x3000, "d2:d2_RedrawInfo0");
-  d2_Dirty[1] = mem_Alloc(0x3000, "d2:d2_RedrawInfo1");
+  d2_DrawOrder = mem_Alloc(0x300 * sizeof(D2OBJ *), "d2:zorder");
+  d2_Objs_ptr = mem_Alloc(0x300 * sizeof(D2OBJ), "d2:obj");
+  d2_Pics = mem_Alloc(0x800 * sizeof(D2PIC), "d2:fileobj");
+  d2_Dirty[0] = mem_Alloc(0x300 * sizeof(D2RECT), "d2:d2_RedrawInfo0");
+  d2_Dirty[1] = mem_Alloc(0x300 * sizeof(D2RECT), "d2:d2_RedrawInfo1");
   d2_RedrawInfo2 = mem_Alloc(0x3000, "d2:d2_RedrawInfo2");
-  d2_Shapes = mem_Alloc(0x3c00, "d2:RedrawInfoVirtual");
+  d2_Shapes = mem_Alloc(0x300 * sizeof(D2SHAPE), "d2:RedrawInfoVirtual");
   memset(d2_WinsTbl, 0, 0x60 * sizeof(D2WIN));
   d2_Objs_ptr[0].id = 0;
   memset(d2_Pics, 0,
@@ -4504,14 +4504,14 @@ int d2_Open(int hwnd, int w, int h, char *dir, char *file) {
   d2_File = fopen(path, "rb");
   if (!d2_File)
     return 0;
-  fread(&d2_NPics, 4, 1, d2_File);
+  fread(&d2_NPics, sizeof(d2_NPics), 1, d2_File);
   if (d2_NPics > 0x800) {
     fclose(d2_File);
     err_Message("d2_Open:Too many Objects in GFX-File...");
     return 0;
   }
   for (i = 0; i < d2_NPics; i++)
-    fread(&d2_Pics[i], 0x54, 1, d2_File);
+    fread(&d2_Pics[i], sizeof(d2_Pics[i]), 1, d2_File);
   fclose(d2_File);
   d2_SetColourFormat(0, 1);
   for (i = 0; i < d2_NPics; i++)
@@ -4620,13 +4620,13 @@ int d2_OpenForm(short x, short y, char *name) {
   hdr[4] = 0;
   ver = hdr[3] - '0';
   if (ver == 2) {
-    vfs_fread(&n, 4, 1, f);
-    vfs_fread(d2_Forms2, 0x101c, n, f);
+    vfs_fread(&n, sizeof(n), 1, f);
+    vfs_fread(d2_Forms2, sizeof(D2FORM2), n, f);
   } else {
     ver = 0;
     vfs_fseek(f, 0, 0);
-    vfs_fread(&n, 4, 1, f);
-    vfs_fread(d2_Forms0, 0xed4, n, f);
+    vfs_fread(&n, sizeof(n), 1, f);
+    vfs_fread(d2_Forms0, sizeof(D2FORM0), n, f);
   }
   vfs_fclose(f);
   for (i = 1; d2_Views_jzo5[i].nwins != 0; i++)
@@ -5655,7 +5655,7 @@ D2FADE *d2_StartFade(int x, int y, int w, int h, char *name, int dur,
   }
   if (i >= 0x20)
     return 0;
-  f = (D2FADE *)mem_Alloc(100, "d2:fadeinfo");
+  f = (D2FADE *)mem_Alloc(sizeof(D2FADE), "d2:fadeinfo");
   f->x = x;
   f->y = y;
   f->w = w;

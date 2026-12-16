@@ -284,31 +284,31 @@ int gm_LoadTables(char *root) {
     memcpy(gm_StockBlocks_abu7[i].goods, gm_DefaultStock,
            sizeof(gm_StockBlocks_abu7[i].goods));
   }
-  ai_BTypesPtr = (AIBTYPE *)mem_Alloc(0xca78, "f3_gm:lpGebaeudePROT");
+  ai_BTypesPtr = (AIBTYPE *)mem_Alloc(0x58 * sizeof(AIBTYPE), "f3_gm:lpGebaeudePROT");
   if (ai_BTypesPtr == 0)
     return -1;
-  ai_lpBuildings = mem_Alloc(0xa900, "f3_gm:lpGebaeudeINST");
-  memset(ai_lpBuildings, 0, 0xa900);
+  ai_lpBuildings = mem_Alloc(0x100 * sizeof(AIBLD), "f3_gm:lpGebaeudeINST");
+  memset(ai_lpBuildings, 0, 0x100 * sizeof(AIBLD));
   if (ai_lpBuildings == 0)
     return -2;
   sprintf(path, "%s%s", root, "A_Geb.dat");
   f = fopen(path, "rb");
   if (f == 0)
     return -3;
-  fread(ai_BTypesPtr, 0x24d, 0x58, f);
+  fread(ai_BTypesPtr, sizeof(AIBTYPE), 0x58, f);
   fclose(f);
-  ai_Goods = (AIGOOD *)mem_Alloc(0xb9dc, "f3_gm:lpObjektePROT");
+  ai_Goods = (AIGOOD *)mem_Alloc(0x2dc * sizeof(AIGOOD), "f3_gm:lpObjektePROT");
   if (ai_Goods == 0)
     return -4;
-  ai_Objects = mem_Alloc(0x14f218, "f3_gm:lpObjekteINST");
+  ai_Objects = mem_Alloc(0x5008 * sizeof(AIOBJ), "f3_gm:lpObjekteINST");
   if (ai_Objects == 0)
     return -5;
-  memset(ai_Objects, 0, 0x14f218);
+  memset(ai_Objects, 0, 0x5008 * sizeof(AIOBJ));
   sprintf(path, "%s%s", root, "A_Obj.dat");
   f = fopen(path, "rb");
   if (f == 0)
     return -6;
-  fread(ai_Goods, 0x41, 0x2dc, f);
+  fread(ai_Goods, sizeof(AIGOOD), 0x2dc, f);
   fclose(f);
   gm_InitBuildingTables();
   gm_ResetCharacters();
@@ -352,7 +352,7 @@ void gm_ClearBuildings(void) {
       gm_FreeBuilding((AIBLD *)((char *)ai_lpBuildings + i));
     i += 0xa9;
   } while (i < 0xa900);
-  memset(ai_lpBuildings, 0, 0xa900);
+  memset(ai_lpBuildings, 0, 0x100 * sizeof(AIBLD));
 }
 /* 0x4fe830, runs through the object instances (0x5008 records of 0x43 bytes: word +0 the prototype, int +6 the owner id): the owner (found by 0x4fea50 as a building / object / character) gets the instance back (0x4ffff0 on its list at +0x5d / +0x14 / +0x178), an instance without a live owner is freed (0x500080); then the table is cleared */
 
@@ -383,7 +383,7 @@ void gm_ClearObjects(void) {
       }
     }
   }
-  memset(ai_Objects, 0, 0x14f218);
+  memset(ai_Objects, 0, 0x5008 * sizeof(AIOBJ));
 }
 /* 0x4fe900, the number of the object prototype with the given name (case-insensitive; the name is at +1 of each 0x41-byte record), 0 when none */
 
@@ -1978,7 +1978,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   b->smokeEffect = -1;
   if (own != 0xffff && ai_Chars[own].kind == 6)
     ai_ProdSetting(b);
-  memset(&b->workSet, 0, 0x10);
+  memset(&b->workSet, 0, sizeof(b->workSet));
   b->workSet.flags |= 1;
   b->workSet.target = -1;
   AI_ZERO(b->kindData, 0x30);
@@ -2068,7 +2068,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
     b->travel30 = 0x13880;
     break;
   case gb_WALDSTUECK:
-    b->plants = (struct G15PLANT *)mem_Alloc(0x600, "f3_gm:PlantMap");
+    b->plants = (struct G15PLANT *)mem_Alloc(0x40 * sizeof(G15PLANT), "f3_gm:PlantMap");
     for (i = 0; i < 0x40; i++) {
       b->plants[i].state = -1;
       b->plants[i].obj = 0;
@@ -2110,7 +2110,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   case gb_DOMIZIL:
   case gb_BURG:
   case gb_SCHLOSS:
-    info = mem_Alloc(0x3c, "AHM_INFO");
+    info = mem_Alloc(sizeof(AHMREC), "AHM_INFO");
     b->ahm = info;
     info->id = -1;
   }
@@ -3145,7 +3145,7 @@ void gm_KillSpieler(int c, int mode) {
           ai_Chars[j].relatives[i] = -1;
       }
     }
-    memset(ch, 0, 0x21c);
+    memset(ch, 0, sizeof(AICHAR));
     ai_Chars[c].id = 0xffff;
     ai_Chars[c].netId = -1;
     for (i = 0; i < 8; i++)

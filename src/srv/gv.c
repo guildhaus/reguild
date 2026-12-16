@@ -80,10 +80,10 @@ int gv_WriteAvatars(struct VFSFILE *f) {
   n = 0x20;
   if (f == 0)
     return 0;
-  if (vfs_fwrite(&n, 4, 1, f) == 0)
+  if (vfs_fwrite(&n, sizeof(n), 1, f) == 0)
     return 0;
   for (i = 0; i < n; i++) {
-    if (vfs_fwrite(&gv_Avatars[i].id, 4, 1, f) == 0)
+    if (vfs_fwrite(&gv_Avatars[i].id, sizeof(gv_Avatars[i].id), 1, f) == 0)
       return 0;
     if (vfs_fwrite(&gv_Avatars[i].used, 1, 1, f) == 0)
       return 0;
@@ -103,7 +103,7 @@ int gv_ReadAvatars(struct VFSFILE *f) {
 
   if (f == 0)
     return 0;
-  if (ls_Read(&n, 4, 1, f) == 0)
+  if (ls_Read(&n, sizeof(n), 1, f) == 0)
     return 0;
   if (n != 0x20)
     sprintf(buf, "Inconsisten Avatar count: <Expected: %i> <Found: %i>", 0x20,
@@ -111,7 +111,7 @@ int gv_ReadAvatars(struct VFSFILE *f) {
   for (i = 0; i < 0x20; i++)
     gv_Avatars[i].used = 0xff;
   for (i = 0; i < n; i++) {
-    if (ls_Read(&id, 4, 1, f) == 0)
+    if (ls_Read(&id, sizeof(id), 1, f) == 0)
       return 0;
     if (ls_Read(&used, 1, 1, f) == 0)
       return 0;

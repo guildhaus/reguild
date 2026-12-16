@@ -928,10 +928,10 @@ void d3_ApplyGraphicsOptions(unsigned char a, unsigned char b, unsigned char c, 
    identifier unk194 is D3LIGHTINFO.time now (d3.h). */
 
 D3OBJECT *d3_SpawnObject(int type, char *name) {
-  D3OBJECT *obj = mem_Alloc(0x228, "d3:SpawnObject");
+  D3OBJECT *obj = mem_Alloc(sizeof(D3OBJECT), "d3:SpawnObject");
 
   if (type >= 5) {
-    obj->light = mem_Alloc(0x1ac, "d3:SpawnObject(lightinfo)");
+    obj->light = mem_Alloc(sizeof(D3LIGHTINFO), "d3:SpawnObject(lightinfo)");
     obj->light->level = 1.0f;
   }
   d3_InitObject(obj);
@@ -1255,7 +1255,7 @@ void d3_AddObjectDrawData(D3OBJECT *obj) {
   int i;
 
   if (!obj->material) {
-    obj->material = mem_Alloc(0x1640, "d3:AddObjectDrawData");
+    obj->material = mem_Alloc(sizeof(D3MESH), "d3:AddObjectDrawData");
     for (i = 0; i <= 3; i++)
       d3_InitSurf(&obj->material->surf[i], obj);
     for (i = 0; i < 4; i++) {
@@ -1299,9 +1299,9 @@ D3OBJECT *d3_CloneObject(D3OBJECT *src) {
   D3OBJECT *obj = 0;
 
   if (src) {
-    obj = mem_Alloc(0x228, "d3:CloneObject");
+    obj = mem_Alloc(sizeof(D3OBJECT), "d3:CloneObject");
     if (src->type >= 5)
-      obj->light = mem_Alloc(0x1ac, "d3:CloneObject(lightinfo)");
+      obj->light = mem_Alloc(sizeof(D3LIGHTINFO), "d3:CloneObject(lightinfo)");
     d3_InitObject(obj);
     strcpy(obj->name, src->name);
     strcat(obj->name, "_");

@@ -98,10 +98,10 @@ int gv_WriteAvatars(struct VFSFILE *f) {
   n = 0x20;
   if (f == 0)
     return 0;
-  if (vfs_fwrite(&n, 4, 1, f) == 0)
+  if (vfs_fwrite(&n, sizeof(n), 1, f) == 0)
     return 0;
   for (i = 0; i < n; i++) {
-    if (vfs_fwrite(&gv_Avatars[i].id, 4, 1, f) == 0)
+    if (vfs_fwrite(&gv_Avatars[i].id, sizeof(gv_Avatars[i].id), 1, f) == 0)
       return 0;
     if (vfs_fwrite(&gv_Avatars[i].used, 1, 1, f) == 0)
       return 0;
@@ -120,7 +120,7 @@ int gv_ReadAvatars(struct VFSFILE *f) {
 
   if (f == 0)
     return 0;
-  if (ls_Read(&n, 4, 1, f) == 0)
+  if (ls_Read(&n, sizeof(n), 1, f) == 0)
     return 0;
   if (n != 0x20)
     sprintf(buf, "Inconsisten Avatar count: <Expected: %i> <Found: %i>", 0x20,
@@ -128,7 +128,7 @@ int gv_ReadAvatars(struct VFSFILE *f) {
   for (i = 0; i < 0x20; i++)
     gv_Avatars[i].used = 0xff;
   for (i = 0; i < n; i++) {
-    if (ls_Read(&id, 4, 1, f) == 0)
+    if (ls_Read(&id, sizeof(id), 1, f) == 0)
       return 0;
     if (ls_Read(&used, 1, 1, f) == 0)
       return 0;
@@ -200,96 +200,96 @@ int gv_WriteEffects(struct VFSFILE *f) {
   GVEFFECT *e;
   SHOTREC *p;
 
-  if (vfs_fwrite(&gv_LastTime.year, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_LastTime.year, sizeof(gv_LastTime.year), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_LastTime.hour, 2, 1, f) <= 0)
+  if (vfs_fwrite(&gv_LastTime.hour, sizeof(gv_LastTime.hour), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_LastTime.min, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_LastTime.min, sizeof(gv_LastTime.min), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_LastTime.sec, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_LastTime.sec, sizeof(gv_LastTime.sec), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.bld, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.bld, sizeof(gv_Cannon.bld), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.spare, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.spare, sizeof(gv_Cannon.spare), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.camTarget, 12, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.camTarget, sizeof(gv_Cannon.camTarget), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.sliderA, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.sliderA, sizeof(gv_Cannon.sliderA), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.sliderB, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.sliderB, sizeof(gv_Cannon.sliderB), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&gv_Cannon.selected, 4, 1, f) <= 0)
+  if (vfs_fwrite(&gv_Cannon.selected, sizeof(gv_Cannon.selected), 1, f) <= 0)
     return 0;
   for (i = 0; i < 8; i++) {
     e = &gv_Effects[i];
-    if (vfs_fwrite(&e->id, 4, 1, f) <= 0)
+    if (vfs_fwrite(&e->id, sizeof(e->id), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&e->f08, 4, 1, f) <= 0)
+    if (vfs_fwrite(&e->f08, sizeof(e->f08), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&e->f0c, 4, 1, f) <= 0)
+    if (vfs_fwrite(&e->f0c, sizeof(e->f0c), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&e->f10, 4, 1, f) <= 0)
+    if (vfs_fwrite(&e->f10, sizeof(e->f10), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&e->f14, 4, 1, f) <= 0)
+    if (vfs_fwrite(&e->f14, sizeof(e->f14), 1, f) <= 0)
       return 0;
     p = &e->parts[0];
-    if (vfs_fwrite(&p->velStart, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->velStart, sizeof(p->velStart), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->vel, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->vel, sizeof(p->vel), 1, f) <= 0)
       return 0;
     if (vfs_fwrite(&p->posStart, 16, 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->wind, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->wind, sizeof(p->wind), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->area, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->area, sizeof(p->area), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->mass, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->mass, sizeof(p->mass), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->energy, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->energy, sizeof(p->energy), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->state, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->state, sizeof(p->state), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->steps, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->steps, sizeof(p->steps), 1, f) <= 0)
       return 0;
     p = &e->parts[1];
-    if (vfs_fwrite(&p->velStart, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->velStart, sizeof(p->velStart), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->vel, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->vel, sizeof(p->vel), 1, f) <= 0)
       return 0;
     if (vfs_fwrite(&p->posStart, 16, 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->wind, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->wind, sizeof(p->wind), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->area, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->area, sizeof(p->area), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->mass, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->mass, sizeof(p->mass), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->energy, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->energy, sizeof(p->energy), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->state, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->state, sizeof(p->state), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->steps, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->steps, sizeof(p->steps), 1, f) <= 0)
       return 0;
     p = &e->parts[2];
-    if (vfs_fwrite(&p->velStart, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->velStart, sizeof(p->velStart), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->vel, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->vel, sizeof(p->vel), 1, f) <= 0)
       return 0;
     if (vfs_fwrite(&p->posStart, 16, 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->wind, 16, 1, f) <= 0)
+    if (vfs_fwrite(&p->wind, sizeof(p->wind), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->area, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->area, sizeof(p->area), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->mass, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->mass, sizeof(p->mass), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->energy, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->energy, sizeof(p->energy), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->state, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->state, sizeof(p->state), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&p->steps, 4, 1, f) <= 0)
+    if (vfs_fwrite(&p->steps, sizeof(p->steps), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(e->tail, 12, 1, f) <= 0)
+    if (vfs_fwrite(e->tail, sizeof(e->tail), 1, f) <= 0)
       return 0;
   }
   return 1;
@@ -304,105 +304,105 @@ int gv_ReadEffects(struct VFSFILE *f, int v) {
   GVEFFARG *q;
   SHOTREC *p;
 
-  if (ls_Read(&gv_LastTime.year, 4, 1, f) == 0)
+  if (ls_Read(&gv_LastTime.year, sizeof(gv_LastTime.year), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_LastTime.hour, 2, 1, f) == 0)
+  if (ls_Read(&gv_LastTime.hour, sizeof(gv_LastTime.hour), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_LastTime.min, 4, 1, f) == 0)
+  if (ls_Read(&gv_LastTime.min, sizeof(gv_LastTime.min), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_LastTime.sec, 4, 1, f) == 0)
+  if (ls_Read(&gv_LastTime.sec, sizeof(gv_LastTime.sec), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.bld, 4, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.bld, sizeof(gv_Cannon.bld), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.spare, 4, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.spare, sizeof(gv_Cannon.spare), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.camTarget, 12, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.camTarget, sizeof(gv_Cannon.camTarget), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.sliderA, 4, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.sliderA, sizeof(gv_Cannon.sliderA), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.sliderB, 4, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.sliderB, sizeof(gv_Cannon.sliderB), 1, f) == 0)
     return 0;
-  if (ls_Read(&gv_Cannon.selected, 4, 1, f) == 0)
+  if (ls_Read(&gv_Cannon.selected, sizeof(gv_Cannon.selected), 1, f) == 0)
     return 0;
   q = gv_EffectArgs;
   for (i = 0; i < 8; i++) {
     e = &gv_Effects[i];
-    if (ls_Read(&e->id, 4, 1, f) == 0)
+    if (ls_Read(&e->id, sizeof(e->id), 1, f) == 0)
       return 0;
-    if (ls_Read(&e->f08, 4, 1, f) == 0)
+    if (ls_Read(&e->f08, sizeof(e->f08), 1, f) == 0)
       return 0;
     if (v >= 0x10055) {
-      if (ls_Read(&e->f0c, 4, 1, f) == 0)
+      if (ls_Read(&e->f0c, sizeof(e->f0c), 1, f) == 0)
         return 0;
-      if (ls_Read(&e->f10, 4, 1, f) == 0)
+      if (ls_Read(&e->f10, sizeof(e->f10), 1, f) == 0)
         return 0;
     } else {
       e->f0c = 1.0f;
       e->f10 = 1.0f;
     }
-    if (ls_Read(&e->f14, 4, 1, f) == 0)
+    if (ls_Read(&e->f14, sizeof(e->f14), 1, f) == 0)
       return 0;
     p = &e->parts[0];
-    if (ls_Read(&p->velStart, 16, 1, f) == 0)
+    if (ls_Read(&p->velStart, sizeof(p->velStart), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->vel, 16, 1, f) == 0)
+    if (ls_Read(&p->vel, sizeof(p->vel), 1, f) == 0)
       return 0;
     if (ls_Read(&p->posStart, 16, 1, f) == 0)
       return 0;
-    if (ls_Read(&p->wind, 16, 1, f) == 0)
+    if (ls_Read(&p->wind, sizeof(p->wind), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->area, 4, 1, f) == 0)
+    if (ls_Read(&p->area, sizeof(p->area), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->mass, 4, 1, f) == 0)
+    if (ls_Read(&p->mass, sizeof(p->mass), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->energy, 4, 1, f) == 0)
+    if (ls_Read(&p->energy, sizeof(p->energy), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->state, 4, 1, f) == 0)
+    if (ls_Read(&p->state, sizeof(p->state), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->steps, 4, 1, f) == 0)
+    if (ls_Read(&p->steps, sizeof(p->steps), 1, f) == 0)
       return 0;
     p->time = d3_Time;
     p = &e->parts[1];
-    if (ls_Read(&p->velStart, 16, 1, f) == 0)
+    if (ls_Read(&p->velStart, sizeof(p->velStart), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->vel, 16, 1, f) == 0)
+    if (ls_Read(&p->vel, sizeof(p->vel), 1, f) == 0)
       return 0;
     if (ls_Read(&p->posStart, 16, 1, f) == 0)
       return 0;
-    if (ls_Read(&p->wind, 16, 1, f) == 0)
+    if (ls_Read(&p->wind, sizeof(p->wind), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->area, 4, 1, f) == 0)
+    if (ls_Read(&p->area, sizeof(p->area), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->mass, 4, 1, f) == 0)
+    if (ls_Read(&p->mass, sizeof(p->mass), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->energy, 4, 1, f) == 0)
+    if (ls_Read(&p->energy, sizeof(p->energy), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->state, 4, 1, f) == 0)
+    if (ls_Read(&p->state, sizeof(p->state), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->steps, 4, 1, f) == 0)
+    if (ls_Read(&p->steps, sizeof(p->steps), 1, f) == 0)
       return 0;
     p->time = d3_Time;
     p = &e->parts[2];
-    if (ls_Read(&p->velStart, 16, 1, f) == 0)
+    if (ls_Read(&p->velStart, sizeof(p->velStart), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->vel, 16, 1, f) == 0)
+    if (ls_Read(&p->vel, sizeof(p->vel), 1, f) == 0)
       return 0;
     if (ls_Read(&p->posStart, 16, 1, f) == 0)
       return 0;
-    if (ls_Read(&p->wind, 16, 1, f) == 0)
+    if (ls_Read(&p->wind, sizeof(p->wind), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->area, 4, 1, f) == 0)
+    if (ls_Read(&p->area, sizeof(p->area), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->mass, 4, 1, f) == 0)
+    if (ls_Read(&p->mass, sizeof(p->mass), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->energy, 4, 1, f) == 0)
+    if (ls_Read(&p->energy, sizeof(p->energy), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->state, 4, 1, f) == 0)
+    if (ls_Read(&p->state, sizeof(p->state), 1, f) == 0)
       return 0;
-    if (ls_Read(&p->steps, 4, 1, f) == 0)
+    if (ls_Read(&p->steps, sizeof(p->steps), 1, f) == 0)
       return 0;
     p->time = d3_Time;
-    if (ls_Read(e->tail, 12, 1, f) == 0)
+    if (ls_Read(e->tail, sizeof(e->tail), 1, f) == 0)
       return 0;
     e->arg = q;
     e->cb = gv_EffectNotifyOwner;
@@ -416,7 +416,7 @@ int gv_ReadEffects(struct VFSFILE *f, int v) {
 void unk_ResetEffectSlots(void) {
   int i;
 
-  memset(gv_Effects, 0, 0xb80);
+  memset(gv_Effects, 0, sizeof(gv_Effects));
   for (i = 0; i < 8; i++) {
     gv_Effects[i].id = -1;
     gv_Effects[i].f08 = 1.0f;

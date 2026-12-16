@@ -21,3 +21,18 @@ switches: gm_Query (0 1 3 4), gm_BuildQuery (0 .. 5).
 The defines stand in include/ai_types.h. The names never change the
 bytes, so dcp cannot check them: the sink set is the evidence. Note: libclang's Python binding has no
 `binary_operator`; scan.py reads the operator token behind the left operand.
+
+## sizes.py: size arguments as sizeof
+
+`sizes.py` parses the same units and looks at the size arguments of memset / memcpy / memmove / memcmp / strncpy,
+GetPrivateProfileStringA, fread / fwrite / vfs_fread / vfs_fwrite / ls_Read and mem_Alloc (SIZED in the script:
+the subject argument and the size argument). A literal becomes `sizeof(subject)` when the subject variable has
+that size, `sizeof(T)` when the element (or, for mem_Alloc, the target pointer's element) has it, and `N * sizeof(T)`
+when the value is a multiple of the element size.
+
+    uv run --no-project --with libclang python tools/names/sizes.py <root> sizes.json
+
+Applied (names round 4) were all `sizeof(var)` / `sizeof(T)` forms and the multiples whose element is a struct
+(`0x100 * sizeof(AIBLD)`, `0x5008 * sizeof(AIOBJ)`, `0x58 * sizeof(AIBTYPE)`, ...), with the typedef names for clang's
+`struct X`; multiples of plain types (`0x8000 * sizeof(short)`) and forms longer than 48 characters were left as
+they were. sizeof is unsigned, but every site is a constant call argument: the images stayed equal.

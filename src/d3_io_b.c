@@ -275,7 +275,7 @@ void bgi_NumPolys(void *f, BGIRD *c) {
   if (c->npoly > 0 && !c->polys) {
     c->polyidx = 0;
     c->polybase = 0;
-    c->polys = (D3BGFPOLY *)mem_Alloc(0xe0000, "d3_io_b:BGIPolyBuffer");
+    c->polys = (D3BGFPOLY *)mem_Alloc(0x4000 * sizeof(D3BGFPOLY), "d3_io_b:BGIPolyBuffer");
   }
 }
 /* 0x44f700, reads the points (x, y, z) */
@@ -318,7 +318,7 @@ void bgi_Flags(void *f, BGIRD *c) {
 void bgi_SkipDword(void *f, BGIRD *c) {
   int t;
 
-  vfs_fread(&t, 4, 1, f);
+  vfs_fread(&t, sizeof(t), 1, f);
 }
 /* 0x44f7f0, the attachment points: byte, name, byte, vector, byte, vector each */
 
@@ -380,7 +380,7 @@ int bgi_Depth = 0; /* 0x633b00 */
 void d3_ReadBGF(void *f, D3BGFDESC *desc) {
   int magic, n;
 
-  vfs_fread(&magic, 4, 1, f);
+  vfs_fread(&magic, sizeof(magic), 1, f);
   if (bgi_ReadId(f) == 0x2e) {
     bio_rd_i(f, &n);
     bgi_Parse(f, bgi_TabTop, 7, (BGIRD *)desc);

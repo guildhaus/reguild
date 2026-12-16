@@ -34,14 +34,14 @@ void bio_wr_c(VFSFILE *f, unsigned char c) { vfs_fwrite(&c, 1, 1, f); }
 void bio_wr_s(VFSFILE *f, char *s) { vfs_fwrite(s, strlen(s) + 1, 1, f); }
 /* 0x401240, writes a 4-byte value */
 
-void bio_wr_i(VFSFILE *f, int i) { vfs_fwrite(&i, 4, 1, f); }
+void bio_wr_i(VFSFILE *f, int i) { vfs_fwrite(&i, sizeof(i), 1, f); }
 /* unlinked, removed by /OPT:REF: the first float to int conversion of the game (LIBC's fpinit.obj and ftol.obj,
    loaded right after bio's strrchr, before udp's fprintf): reads a 4-byte float and returns it times scale as an
    int (a fixed-point value) */
 int bio_rd_fi(VFSFILE *f, float scale) {
   float x;
 
-  vfs_fread(&x, 4, 1, f);
+  vfs_fread(&x, sizeof(x), 1, f);
   return (int)(x * scale);
 }
 /* 0x401260, reads three 4-byte values (a vector, as raw bits) */
@@ -82,7 +82,7 @@ void bio_wr_v4(VFSFILE *f, const void *v) {
    the TL's image's: there the pair's survivor lies here, between bio_wr_v4 and bio_wr_array (tl:0x4012e0 / 0x401340),
    and nothing between bio_wr_s and bio_rd_v3; the exe keeps bio_wr_i (0x401240) and folds this one, so the original's
    calls of it point there (d3_SaveScene pushes the float globals with integer moves) */
-void bio_wr_f(VFSFILE *f, float x) { vfs_fwrite(&x, 4, 1, f); }
+void bio_wr_f(VFSFILE *f, float x) { vfs_fwrite(&x, sizeof(x), 1, f); }
 /* 0x401340, writes an array: element count, element size, then the data */
 
 void bio_wr_array(VFSFILE *f, int size, int n, void *data) {

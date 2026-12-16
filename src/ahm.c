@@ -375,7 +375,7 @@ int ahm_LoadIni(void) {
   p[1] = 0;
   strcat(ini, "alchemy_data.ini");
   GetPrivateProfileStringA("MAIN_PLAYER_SPECS", "NUM_OF_PLAYER_PROTOTYPES",
-                           "", buf, 0x100, ini);
+                           "", buf, sizeof(buf), ini);
   ai_PlayerPrototypeCount = atoi(buf);
   if (ai_PlayerPrototypeCount <= 0)
     goto fail;
@@ -389,22 +389,22 @@ int ahm_LoadIni(void) {
     goto fail2;
   for (i = 0; i < ai_PlayerPrototypeCount; i++) {
     sprintf(sec, "PLR_%li", i);
-    GetPrivateProfileStringA(sec, "ATTR0", "42", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR0", "42", buf, sizeof(buf), ini);
     ai_PlayerPrototypes[i].plr.attr[0] = ahm_ClampAttr(buf);
-    GetPrivateProfileStringA(sec, "ATTR1", "42", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR1", "42", buf, sizeof(buf), ini);
     ai_PlayerPrototypes[i].plr.attr[1] = ahm_ClampAttr(buf);
-    GetPrivateProfileStringA(sec, "ATTR2", "42", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR2", "42", buf, sizeof(buf), ini);
     ai_PlayerPrototypes[i].plr.attr[2] = ahm_ClampAttr(buf);
-    GetPrivateProfileStringA(sec, "ATTR3", "42", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR3", "42", buf, sizeof(buf), ini);
     ai_PlayerPrototypes[i].plr.attr[3] = ahm_ClampAttr(buf);
-    GetPrivateProfileStringA(sec, "ATTR4", "20", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR4", "20", buf, sizeof(buf), ini);
     n = atoi(buf);
     ai_PlayerPrototypes[i].plr.attr[4] = (unsigned char)min(max(n, 0x12), 0x1e);
-    GetPrivateProfileStringA(sec, "ATTR5", "ob_NULL", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR5", "ob_NULL", buf, sizeof(buf), ini);
     ai_PlayerPrototypes[i].plr.id = ahm_ObjectId(buf);
   }
   GetPrivateProfileStringA("MAIN_RECIPES_SPECS", "NUM_OF_RECIPES_PROTOTYPES",
-                           "", buf, 0x100, ini);
+                           "", buf, sizeof(buf), ini);
   ai_RecipePrototypeCount = atoi(buf);
   if (ai_RecipePrototypeCount <= 0)
     goto fail;
@@ -431,11 +431,11 @@ int ahm_LoadIni(void) {
   }
   for (i = 0; i < ai_RecipePrototypeCount; i++) {
     sprintf(sec, "RCP_%li", i);
-    GetPrivateProfileStringA(sec, "ATTR0", "50", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR0", "50", buf, sizeof(buf), ini);
     ai_RecipePrototypes[i].rcp.a = ahm_ClampShare(buf);
-    GetPrivateProfileStringA(sec, "ATTR1", "25", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "ATTR1", "25", buf, sizeof(buf), ini);
     ai_RecipePrototypes[i].rcp.b = ahm_ClampShare(buf);
-    GetPrivateProfileStringA(sec, "RCPID", "ob_NULL", buf, 0x100, ini);
+    GetPrivateProfileStringA(sec, "RCPID", "ob_NULL", buf, sizeof(buf), ini);
     ai_RecipePrototypes[i].rcp.id = ahm_ObjectId(buf);
   }
   return 1;
@@ -449,8 +449,8 @@ int ahm_LoadDfn(void) {
 
   f = vfs_Tfopen("/gamedata/ai/alchemy.dfn", "rb", vfs_Root);
   if (f != 0) {
-    if (0 < vfs_fread(&magic, 4, 1, f) && magic == 'aHmR' &&
-        0 < vfs_fread(&ai_PlayerPrototypeCount, 4, 1, f) &&
+    if (0 < vfs_fread(&magic, sizeof(magic), 1, f) && magic == 'aHmR' &&
+        0 < vfs_fread(&ai_PlayerPrototypeCount, sizeof(ai_PlayerPrototypeCount), 1, f) &&
         ai_PlayerPrototypeCount >= 1 && ai_PlayerPrototypeCount <= 0x64) {
       if (ai_PlayerPrototypes != 0) {
         mem_Free(ai_PlayerPrototypes);
@@ -465,10 +465,10 @@ int ahm_LoadDfn(void) {
               vfs_fread(&ai_PlayerPrototypes[i].plr.attr[2], 1, 1, f) <= 0 ||
               vfs_fread(&ai_PlayerPrototypes[i].plr.attr[3], 1, 1, f) <= 0 ||
               vfs_fread(&ai_PlayerPrototypes[i].plr.attr[4], 1, 1, f) <= 0 ||
-              vfs_fread(&ai_PlayerPrototypes[i].plr.id, 4, 1, f) <= 0)
+              vfs_fread(&ai_PlayerPrototypes[i].plr.id, sizeof(ai_PlayerPrototypes[i].plr.id), 1, f) <= 0)
             goto bad;
         }
-        if (0 < vfs_fread(&ai_RecipePrototypeCount, 4, 1, f) &&
+        if (0 < vfs_fread(&ai_RecipePrototypeCount, sizeof(ai_RecipePrototypeCount), 1, f) &&
             ai_RecipePrototypeCount >= 1 && ai_RecipePrototypeCount <= 0x64) {
           if (ai_RecipePrototypes != 0) {
             mem_Free(ai_RecipePrototypes);
@@ -478,9 +478,9 @@ int ahm_LoadDfn(void) {
                                           "ahm_AllocRecipePrototypes");
           if (ai_RecipePrototypes != 0) {
             for (i = 0; i < ai_RecipePrototypeCount; i++) {
-              if (vfs_fread(&ai_RecipePrototypes[i].rcp.id, 4, 1, f) <= 0 ||
-                  vfs_fread(&ai_RecipePrototypes[i].rcp.a, 4, 1, f) <= 0 ||
-                  vfs_fread(&ai_RecipePrototypes[i].rcp.b, 4, 1, f) <= 0)
+              if (vfs_fread(&ai_RecipePrototypes[i].rcp.id, sizeof(ai_RecipePrototypes[i].rcp.id), 1, f) <= 0 ||
+                  vfs_fread(&ai_RecipePrototypes[i].rcp.a, sizeof(ai_RecipePrototypes[i].rcp.a), 1, f) <= 0 ||
+                  vfs_fread(&ai_RecipePrototypes[i].rcp.b, sizeof(ai_RecipePrototypes[i].rcp.b), 1, f) <= 0)
                 goto bad;
             }
             vfs_fclose(f);
@@ -513,22 +513,22 @@ int ahm_SaveDfn(void) {
   magic = 'aHmR';
   f = vfs_Tfopen("/gamedata/ai/alchemy.dfn", "wb", vfs_Root);
   if (f != 0) {
-    if (vfs_fwrite(&magic, 4, 1, f) > 0 &&
-        vfs_fwrite(&ai_PlayerPrototypeCount, 4, 1, f) > 0) {
+    if (vfs_fwrite(&magic, sizeof(magic), 1, f) > 0 &&
+        vfs_fwrite(&ai_PlayerPrototypeCount, sizeof(ai_PlayerPrototypeCount), 1, f) > 0) {
       for (i = 0; i < ai_PlayerPrototypeCount; i++) {
         if (vfs_fwrite(&ai_PlayerPrototypes[i].plr.attr[0], 1, 1, f) <= 0 ||
             vfs_fwrite(&ai_PlayerPrototypes[i].plr.attr[1], 1, 1, f) <= 0 ||
             vfs_fwrite(&ai_PlayerPrototypes[i].plr.attr[2], 1, 1, f) <= 0 ||
             vfs_fwrite(&ai_PlayerPrototypes[i].plr.attr[3], 1, 1, f) <= 0 ||
             vfs_fwrite(&ai_PlayerPrototypes[i].plr.attr[4], 1, 1, f) <= 0 ||
-            vfs_fwrite(&ai_PlayerPrototypes[i].plr.id, 4, 1, f) <= 0)
+            vfs_fwrite(&ai_PlayerPrototypes[i].plr.id, sizeof(ai_PlayerPrototypes[i].plr.id), 1, f) <= 0)
           goto bad;
       }
-      if (vfs_fwrite(&ai_RecipePrototypeCount, 4, 1, f) > 0) {
+      if (vfs_fwrite(&ai_RecipePrototypeCount, sizeof(ai_RecipePrototypeCount), 1, f) > 0) {
         for (i = 0; i < ai_RecipePrototypeCount; i++) {
-          if (vfs_fwrite(&ai_RecipePrototypes[i].rcp.id, 4, 1, f) <= 0 ||
-              vfs_fwrite(&ai_RecipePrototypes[i].rcp.a, 4, 1, f) <= 0 ||
-              vfs_fwrite(&ai_RecipePrototypes[i].rcp.b, 4, 1, f) <= 0)
+          if (vfs_fwrite(&ai_RecipePrototypes[i].rcp.id, sizeof(ai_RecipePrototypes[i].rcp.id), 1, f) <= 0 ||
+              vfs_fwrite(&ai_RecipePrototypes[i].rcp.a, sizeof(ai_RecipePrototypes[i].rcp.a), 1, f) <= 0 ||
+              vfs_fwrite(&ai_RecipePrototypes[i].rcp.b, sizeof(ai_RecipePrototypes[i].rcp.b), 1, f) <= 0)
             goto bad;
         }
         vfs_fclose(f);
@@ -568,24 +568,24 @@ void ahm_FreePrototypes(void) {
 int ahm_SaveWalk(void *f) {
   int i;
 
-  if (vfs_fwrite(&ai_WalkX, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_WalkX, sizeof(ai_WalkX), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_WalkDX, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_WalkDX, sizeof(ai_WalkDX), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_WalkY, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_WalkY, sizeof(ai_WalkY), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_WalkDY, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_WalkDY, sizeof(ai_WalkDY), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_WalkIndex, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_WalkIndex, sizeof(ai_WalkIndex), 1, f) <= 0)
     return 0;
   if (vfs_fwrite(&ai_WalkSeed, 2, 1, f) <= 0)
     return 0;
   for (i = 0; i < 3; i++) {
-    if (vfs_fwrite(&ai_WalkSteps[i].on, 4, 1, f) <= 0)
+    if (vfs_fwrite(&ai_WalkSteps[i].on, sizeof(ai_WalkSteps[i].on), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&ai_WalkSteps[i].x, 4, 1, f) <= 0)
+    if (vfs_fwrite(&ai_WalkSteps[i].x, sizeof(ai_WalkSteps[i].x), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&ai_WalkSteps[i].y, 4, 1, f) <= 0)
+    if (vfs_fwrite(&ai_WalkSteps[i].y, sizeof(ai_WalkSteps[i].y), 1, f) <= 0)
       return 0;
     if (vfs_fwrite(&ai_WalkSteps[i].grid.plr.attr[0], 1, 1, f) <= 0)
       return 0;
@@ -597,7 +597,7 @@ int ahm_SaveWalk(void *f) {
       return 0;
     if (vfs_fwrite(&ai_WalkSteps[i].grid.plr.attr[4], 1, 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&ai_WalkSteps[i].grid.plr.id, 4, 1, f) <= 0)
+    if (vfs_fwrite(&ai_WalkSteps[i].grid.plr.id, sizeof(ai_WalkSteps[i].grid.plr.id), 1, f) <= 0)
       return 0;
   }
   return 1;
@@ -608,24 +608,24 @@ int ahm_SaveWalk(void *f) {
 int ahm_LoadWalk(void *f) {
   int i;
 
-  if (ls_Read(&ai_WalkX, 4, 1, f) == 0)
+  if (ls_Read(&ai_WalkX, sizeof(ai_WalkX), 1, f) == 0)
     return 0;
-  if (ls_Read(&ai_WalkDX, 4, 1, f) == 0)
+  if (ls_Read(&ai_WalkDX, sizeof(ai_WalkDX), 1, f) == 0)
     return 0;
-  if (ls_Read(&ai_WalkY, 4, 1, f) == 0)
+  if (ls_Read(&ai_WalkY, sizeof(ai_WalkY), 1, f) == 0)
     return 0;
-  if (ls_Read(&ai_WalkDY, 4, 1, f) == 0)
+  if (ls_Read(&ai_WalkDY, sizeof(ai_WalkDY), 1, f) == 0)
     return 0;
-  if (ls_Read(&ai_WalkIndex, 4, 1, f) == 0)
+  if (ls_Read(&ai_WalkIndex, sizeof(ai_WalkIndex), 1, f) == 0)
     return 0;
   if (ls_Read(&ai_WalkSeed, 2, 1, f) == 0)
     return 0;
   for (i = 0; i < 3; i++) {
-    if (ls_Read(&ai_WalkSteps[i].on, 4, 1, f) == 0)
+    if (ls_Read(&ai_WalkSteps[i].on, sizeof(ai_WalkSteps[i].on), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_WalkSteps[i].x, 4, 1, f) == 0)
+    if (ls_Read(&ai_WalkSteps[i].x, sizeof(ai_WalkSteps[i].x), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_WalkSteps[i].y, 4, 1, f) == 0)
+    if (ls_Read(&ai_WalkSteps[i].y, sizeof(ai_WalkSteps[i].y), 1, f) == 0)
       return 0;
     if (ls_Read(&ai_WalkSteps[i].grid.plr.attr[0], 1, 1, f) == 0)
       return 0;
@@ -637,7 +637,7 @@ int ahm_LoadWalk(void *f) {
       return 0;
     if (ls_Read(&ai_WalkSteps[i].grid.plr.attr[4], 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_WalkSteps[i].grid.plr.id, 4, 1, f) == 0)
+    if (ls_Read(&ai_WalkSteps[i].grid.plr.id, sizeof(ai_WalkSteps[i].grid.plr.id), 1, f) == 0)
       return 0;
   }
   ahm_ShufflePlayers(0);

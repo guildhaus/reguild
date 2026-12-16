@@ -1192,14 +1192,14 @@ int ai_SaveBookmarks(VFSFILE *fh) {
   int i;
 
   n = 0xb;
-  if (vfs_fwrite(&n, 4, 1, fh) <= 0)
+  if (vfs_fwrite(&n, sizeof(n), 1, fh) <= 0)
     return 0;
   for (i = 0; i < n; i++) {
     if (vfs_fwrite(&ai_Bookmarks[i].key, 1, 1, fh) <= 0)
       return 0;
-    if (vfs_fwrite(&ai_Bookmarks[i].building, 4, 1, fh) <= 0)
+    if (vfs_fwrite(&ai_Bookmarks[i].building, sizeof(ai_Bookmarks[i].building), 1, fh) <= 0)
       return 0;
-    if (vfs_fwrite(&ai_Bookmarks[i].object, 4, 1, fh) <= 0)
+    if (vfs_fwrite(&ai_Bookmarks[i].object, sizeof(ai_Bookmarks[i].object), 1, fh) <= 0)
       return 0;
   }
   return 1;
@@ -1212,14 +1212,14 @@ int ai_LoadBookmarks(VFSFILE *fh) {
   int i;
 
   n = 0;
-  if (ls_Read(&n, 4, 1, fh) == 0)
+  if (ls_Read(&n, sizeof(n), 1, fh) == 0)
     return 0;
   for (i = 0; i < n; i++) {
     if (ls_Read(&ai_Bookmarks[i].key, 1, 1, fh) == 0)
       return 0;
-    if (ls_Read(&ai_Bookmarks[i].building, 4, 1, fh) == 0)
+    if (ls_Read(&ai_Bookmarks[i].building, sizeof(ai_Bookmarks[i].building), 1, fh) == 0)
       return 0;
-    if (ls_Read(&ai_Bookmarks[i].object, 4, 1, fh) == 0)
+    if (ls_Read(&ai_Bookmarks[i].object, sizeof(ai_Bookmarks[i].object), 1, fh) == 0)
       return 0;
   }
   return 1;

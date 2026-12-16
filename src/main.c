@@ -1135,7 +1135,7 @@ int main_EnterHostAddress(void) {
   char c;
 
   r = 0;
-  GetPrivateProfileStringA("Network", "Host", "127.0.0.1", buf, 0x104,
+  GetPrivateProfileStringA("Network", "Host", "127.0.0.1", buf, sizeof(buf),
                            ai_OptionsFileArray);
   f = d2_OpenForm(0, 0, "Menu\\CHOOSENETWORK_IP");
   d2_CentreViewWindows(f);
@@ -1617,7 +1617,7 @@ void main_Menue(void) {
                               ".INI", ini) != 0) {
           sprintf(path, "%s%s", main_GfxPath, ini);
           GetPrivateProfileStringA("A - ALLGEMEIN", "Stadtname", "Unknown",
-                                   city, 0x60, path);
+                                   city, sizeof(city), path);
           main_StartCityGame(city, 0);
         }
         d2_EnableObject(win, 1);
@@ -1627,7 +1627,7 @@ void main_Menue(void) {
                               ".INI", ini2) != 0) {
           sprintf(path2, "%s%s", main_GfxPath, ini2);
           GetPrivateProfileStringA("A - ALLGEMEIN", "Stadtname", "Unknown",
-                                   city2, 0x60, path2);
+                                   city2, sizeof(city2), path2);
           main_StartCityGame(city2, 1);
         }
         d2_EnableObject(win, 1);
@@ -2457,9 +2457,9 @@ int main_ChoosePlayer(int mask, int flag) {
   ret = 0;
   stage = 0;
   GetPrivateProfileStringA("Network", "Name", "Vorname",
-                           init_PlayerProfileData.firstName, 0x20, ai_OptionsFileArray);
+                           init_PlayerProfileData.firstName, sizeof(init_PlayerProfileData.firstName), ai_OptionsFileArray);
   GetPrivateProfileStringA("Network", "Familienname", "Nachname",
-                           init_PlayerProfileData.familyName, 0x20, ai_OptionsFileArray);
+                           init_PlayerProfileData.familyName, sizeof(init_PlayerProfileData.familyName), ai_OptionsFileArray);
   init_PlayerProfileData.coat =
       GetPrivateProfileIntA("Network", "Wappen", 0, ai_OptionsFileArray) + 0x59a;
   init_PlayerProfileData.sex = (unsigned char)GetPrivateProfileIntA(
@@ -2740,7 +2740,7 @@ int main_ChooseHistory(void) {
           } else if (r == 0) {
             if (lobby_ChooseProfession(0xc6) != 0) {
               rec = gm_GetJobTalents(init_PlayerProfileData.job);
-              memcpy(init_PlayerProfileData.talents, rec.skills, 5);
+              memcpy(init_PlayerProfileData.talents, rec.skills, sizeof(init_PlayerProfileData.talents));
               init_PlayerProfileData.modelId =
                   gm_HeadIconNumber("patrizier_MANN2") + 0x639;
               ret = 1;
@@ -3246,7 +3246,7 @@ int main_PreloadSound(char *f) {
   }
   slot = main_SoundBanksArray;
   do {
-    memset(buf, 0, 0x100);
+    memset(buf, 0, sizeof(buf));
     fgets(buf, 0x100, fp);
     if (strstr(buf, "//") == 0 && (inc = strstr(buf, "#include")) != 0) {
       q = strchr(inc, 0x22);
@@ -4839,7 +4839,7 @@ void main_CreateStartCouple(void) {
       sv_PumpNet();
     mother = (AICHAR *)cm_GetSlotValue(h1);
     father = (AICHAR *)cm_GetSlotValue(h2);
-    strncpy(father->family, init_PlayerProfileData.familyName, 0x10);
+    strncpy(father->family, init_PlayerProfileData.familyName, sizeof(father->family));
     mother->w050 = a->w050;
     mother->ref54 = a->ref54;
     mother->child = a->netId;
@@ -5464,7 +5464,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   snd_SfxEnabled = GetPrivateProfileIntA("Sound", "sfx", 0, ai_OptionsFileArray);
   main_WeatherSound =
       GetPrivateProfileIntA("Sound", "weather", 1, ai_OptionsFileArray);
-  GetPrivateProfileStringA("General", "Bildmodus", "FULLSCREEN", bm, 0x100,
+  GetPrivateProfileStringA("General", "Bildmodus", "FULLSCREEN", bm, sizeof(bm),
                            ai_OptionsFileArray);
   strupr(bm);
   if (strcmp(bm, "DIRECTWINDOW") == 0)
@@ -5480,8 +5480,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
   GetPrivateProfileStringA("General", "GamePath", "\\project\\game\\",
                            main_GamePath, 0x104, ai_OptionsFileArray);
   GetPrivateProfileStringA("General", "MoviePath", "\\project\\movie\\",
-                           main_MoviePath, 0x104, ai_OptionsFileArray);
-  GetPrivateProfileStringA("General", "Language", "german", txt_Language, 0x40,
+                           main_MoviePath, sizeof(main_MoviePath), ai_OptionsFileArray);
+  GetPrivateProfileStringA("General", "Language", "german", txt_Language, sizeof(txt_Language),
                            ai_OptionsFileArray);
   ls_LanguageOf(txt_Language);
   main_MoviesOpen =
@@ -5493,7 +5493,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
     main_MoneyCheat = 1;
   GetPrivateProfileStringA("General", "Stadt", "Augsburg", ai_CityName, 0x40,
                            ai_OptionsFileArray);
-  GetPrivateProfileStringA("Network", "Host", "128.0.0.1", main_NetHost, 0x80,
+  GetPrivateProfileStringA("Network", "Host", "128.0.0.1", main_NetHost, sizeof(main_NetHost),
                            ai_OptionsFileArray);
   ls_stPathSave.port =
       GetPrivateProfileIntA("Network", "Port", 0x1d6b, ai_OptionsFileArray);
@@ -5596,7 +5596,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE prev, char *cmd, int show) {
       strcpy(init_PlayerProfileData.firstName, "Tobias");
       strcpy(init_PlayerProfileData.familyName, "Severin");
       job = gm_GetJobTalents(init_PlayerProfileData.job);
-      memcpy(init_PlayerProfileData.talents, job.skills, 5);
+      memcpy(init_PlayerProfileData.talents, job.skills, sizeof(init_PlayerProfileData.talents));
       init_PlayerProfileData.talents[3] = 0xa8;
       init_PlayerProfileData.talents[0] = 0;
       init_PlayerProfileData.talents[1] = 0;

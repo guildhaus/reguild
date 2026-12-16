@@ -1169,21 +1169,21 @@ int amt_SaveAemter(void *f) {
   count = 0x2a;
   if (f == 0)
     return 0;
-  if (vfs_fwrite(&count, 4, 1, f) == 0)
+  if (vfs_fwrite(&count, sizeof(count), 1, f) == 0)
     return 0;
   sprintf(buf, "amt_fio_SaveAemter(): count is %i", count);
   for (i = 0; i < 42; i++) {
     if (vfs_fwrite(&amt_Table_tbl[i].idx, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table_tbl[i].owner, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].owner, sizeof(amt_Table_tbl[i].owner), 1, f) == 0)
       return 0;
     if (vfs_fwrite(&amt_Table_tbl[i].kind, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table_tbl[i].cnt, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].cnt, sizeof(amt_Table_tbl[i].cnt), 1, f) == 0)
       return 0;
     if (vfs_fwrite(&amt_Table_tbl[i].state, 1, 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&amt_Table_tbl[i].x14, 4, 1, f) == 0)
+    if (vfs_fwrite(&amt_Table_tbl[i].x14, sizeof(amt_Table_tbl[i].x14), 1, f) == 0)
       return 0;
   }
   return 1;
@@ -1288,7 +1288,7 @@ int amt_LoadAemter(void *f, int version) {
   amt_InitTable();
   if (f == 0)
     return 0;
-  if (ls_Read(&count, 4, 1, f) == 0)
+  if (ls_Read(&count, sizeof(count), 1, f) == 0)
     return 0;
   if (count != expect) {
     sprintf(buf, "amt_fio_LoadAemter(): count read is %i, expected %i", count,
@@ -1298,15 +1298,15 @@ int amt_LoadAemter(void *f, int version) {
   for (i = 0; i < expect; i++) {
     if (ls_Read(&amt_Table_tbl[i].idx, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table_tbl[i].owner, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].owner, sizeof(amt_Table_tbl[i].owner), 1, f) == 0)
       return 0;
     if (ls_Read(&amt_Table_tbl[i].kind, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table_tbl[i].cnt, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].cnt, sizeof(amt_Table_tbl[i].cnt), 1, f) == 0)
       return 0;
     if (ls_Read(&amt_Table_tbl[i].state, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&amt_Table_tbl[i].x14, 4, 1, f) == 0)
+    if (ls_Read(&amt_Table_tbl[i].x14, sizeof(amt_Table_tbl[i].x14), 1, f) == 0)
       return 0;
   }
   return 1;

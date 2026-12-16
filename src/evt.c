@@ -908,12 +908,12 @@ int evt_Compile(EVTSCRIPT *sc) {
   EVTVAR *vars;
   EVTSCRIPT *old;
 
-  funcs = mem_Alloc(0x5300, "evt_t:funcs");
-  vars = mem_Alloc(0x1800, "evt_t:vars");
+  funcs = mem_Alloc(0x40 * sizeof(EVTFUNC), "evt_t:funcs");
+  vars = mem_Alloc(0x80 * sizeof(EVTVAR), "evt_t:vars");
   funcs->nameWord = 0;
   vars->typeWord = 0;
-  sc->vars = mem_Alloc(0x1800, "evt_t:vars");
-  sc->funcs = mem_Alloc(0x5300, "evt_t:funcs");
+  sc->vars = mem_Alloc(0x80 * sizeof(EVTVAR), "evt_t:vars");
+  sc->funcs = mem_Alloc(0x40 * sizeof(EVTFUNC), "evt_t:funcs");
   old = evt_Cur;
   evt_Cur = sc;
   sc->pc = sc->source;
@@ -1674,7 +1674,7 @@ int evt_Init(void) {
   evt_Builtins = mem_Alloc(256 * sizeof(EVTBUILTIN), "evt:command_entry");
   evt_Args = mem_Alloc(0x20, "evt:commandLine");
   evt_Console = mem_Alloc(0x400, "evt:console");
-  evt_lpLog = mem_Alloc(0x1080, "evt:errorline");
+  evt_lpLog = mem_Alloc(0x20 * sizeof(EVTLOG), "evt:errorline");
   evt_Scripts = mem_Alloc(128 * sizeof(EVTSCRIPT), "evt:script");
   memset(evt_Scripts, 0, 128 * sizeof(EVTSCRIPT));
   for (i = 0; i < 128; i++)

@@ -1069,7 +1069,7 @@ void *ai_ProdSetting(AIBLD *bld) {
   if (ai_Settings == 0) {
     if (ai_FindItemGroup(bld) == 0)
       return 0;
-    rec = (G8SETTING *)mem_Alloc(0x4c, "hp_AddProdSetting");
+    rec = (G8SETTING *)mem_Alloc(sizeof(G8SETTING), "hp_AddProdSetting");
     if (rec != 0) {
       D3_ZERO_AT(rec, sizeof(G8SETTING));
       rec->bldId = bld->id;
@@ -1086,7 +1086,7 @@ void *ai_ProdSetting(AIBLD *bld) {
     return slots;
   if (ai_FindItemGroup(bld) == 0)
     return 0;
-  rec = (G8SETTING *)mem_Alloc(0x4c, "hp_AddProdSetting");
+  rec = (G8SETTING *)mem_Alloc(sizeof(G8SETTING), "hp_AddProdSetting");
   if (rec == 0)
     return 0;
   D3_ZERO_AT(rec, sizeof(G8SETTING));
@@ -1265,17 +1265,17 @@ int ai_SaveSettings(void *f) {
     s = s->next;
     n++;
   }
-  if (vfs_fwrite(&n, 4, 1, f) == 0)
+  if (vfs_fwrite(&n, sizeof(n), 1, f) == 0)
     return 0;
   for (s = ai_Settings; s != 0; s = s->next) {
-    if (vfs_fwrite(&s->bldId, 4, 1, f) == 0)
+    if (vfs_fwrite(&s->bldId, sizeof(s->bldId), 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&s->seed, 4, 1, f) == 0)
+    if (vfs_fwrite(&s->seed, sizeof(s->seed), 1, f) == 0)
       return 0;
-    if (vfs_fwrite(&s->factor, 4, 1, f) == 0)
+    if (vfs_fwrite(&s->factor, sizeof(s->factor), 1, f) == 0)
       return 0;
     for (i = 0; i < 7; i++) {
-      if (vfs_fwrite(&s->slots[i].good, 4, 1, f) == 0)
+      if (vfs_fwrite(&s->slots[i].good, sizeof(s->slots[i].good), 1, f) == 0)
         return 0;
       if (vfs_fwrite(&s->slots[i].weight, 1, 1, f) == 0)
         return 0;
@@ -1295,10 +1295,10 @@ int ai_LoadSettings(VFSFILE *f) {
   int i;
 
   ai_FreeSettings();
-  if (ls_Read(&n, 4, 1, f) == 0)
+  if (ls_Read(&n, sizeof(n), 1, f) == 0)
     return 0;
   for (i = 0; i < n; i++) {
-    rec = (G8SETTING *)mem_Alloc(0x4c, "hp_LoadProdSetting");
+    rec = (G8SETTING *)mem_Alloc(sizeof(G8SETTING), "hp_LoadProdSetting");
     if (rec == 0) {
       ai_FreeSettings();
       return 0;
@@ -1310,13 +1310,13 @@ int ai_LoadSettings(VFSFILE *f) {
     ai_Settings = rec;
   }
   for (s = ai_Settings; s != 0; s = s->next) {
-    if (ls_Read(&s->bldId, 4, 1, f) == 0 || ls_Read(&s->seed, 4, 1, f) == 0 ||
-        ls_Read(&s->factor, 4, 1, f) == 0) {
+    if (ls_Read(&s->bldId, sizeof(s->bldId), 1, f) == 0 || ls_Read(&s->seed, sizeof(s->seed), 1, f) == 0 ||
+        ls_Read(&s->factor, sizeof(s->factor), 1, f) == 0) {
       ai_FreeSettings();
       return 0;
     }
     for (i = 0; i < 7; i++) {
-      if (ls_Read(&s->slots[i].good, 4, 1, f) == 0 ||
+      if (ls_Read(&s->slots[i].good, sizeof(s->slots[i].good), 1, f) == 0 ||
           ls_Read(&s->slots[i].weight, 1, 1, f) == 0) {
         ai_FreeSettings();
         return 0;

@@ -339,11 +339,11 @@ void ai_UpdateWind(void) {
    phase tables and the angle. 0 as soon as a write fails, else 1. */
 
 int ai_SaveWind(struct VFSFILE *f) {
-  if (vfs_fwrite(&ai_EffectState.year, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_EffectState.year, sizeof(ai_EffectState.year), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_EffectState.hour, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_EffectState.hour, sizeof(ai_EffectState.hour), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&ai_EffectState.min, 4, 1, f) <= 0)
+  if (vfs_fwrite(&ai_EffectState.min, sizeof(ai_EffectState.min), 1, f) <= 0)
     return 0;
   if (vfs_fwrite(ai_EffectState.sinTab, sizeof(ai_EffectState.sinTab), 1, f) <=
       0)
@@ -357,18 +357,18 @@ int ai_SaveWind(struct VFSFILE *f) {
     return 0;
   if (vfs_fwrite(ai_EffectState.phase, sizeof(ai_EffectState.phase), 1, f) <= 0)
     return 0;
-  return vfs_fwrite(&ai_EffectState.angle, 4, 1, f) > 0;
+  return vfs_fwrite(&ai_EffectState.angle, sizeof(ai_EffectState.angle), 1, f) > 0;
 }
 /* 0x5dc0c0, reads the wind state from the save game (223 B; the save reader 0x5205f0 calls it from version
    0x10050): the fields of ai_EffectState in ai_SaveWind's order with ls_Read. 0 as soon as a read fails,
    else 1. */
 
 int ai_LoadWind(VFSFILE *f) {
-  if (!ls_Read(&ai_EffectState.year, 4, 1, f))
+  if (!ls_Read(&ai_EffectState.year, sizeof(ai_EffectState.year), 1, f))
     return 0;
-  if (!ls_Read(&ai_EffectState.hour, 4, 1, f))
+  if (!ls_Read(&ai_EffectState.hour, sizeof(ai_EffectState.hour), 1, f))
     return 0;
-  if (!ls_Read(&ai_EffectState.min, 4, 1, f))
+  if (!ls_Read(&ai_EffectState.min, sizeof(ai_EffectState.min), 1, f))
     return 0;
   if (!ls_Read(ai_EffectState.sinTab, sizeof(ai_EffectState.sinTab), 1, f))
     return 0;
@@ -380,7 +380,7 @@ int ai_LoadWind(VFSFILE *f) {
     return 0;
   if (!ls_Read(ai_EffectState.phase, sizeof(ai_EffectState.phase), 1, f))
     return 0;
-  return ls_Read(&ai_EffectState.angle, 4, 1, f) != 0;
+  return ls_Read(&ai_EffectState.angle, sizeof(ai_EffectState.angle), 1, f) != 0;
 }
 /* 0x5dc1a0, the sphere volume record (89 B): radius and size plus the metrics derived from the size
    into out (+0 = radius, +4 = size, +8 = size^2 * 2 pi, +0xc = size^3 * 4/3 pi, +0x10 = that *

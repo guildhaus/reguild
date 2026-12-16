@@ -1178,13 +1178,13 @@ int ai_LoadActionTable(void) {
       AM_READ(&r.w2[2].w, 4);
       AM_READ(&r.w2[3].k, 1);
       AM_READ(&r.w2[3].w, 4);
-      memmove(r.w3, r.w1, 0x20);
+      memmove(r.w3, r.w1, sizeof(r.w3));
       if (r.id < 0x49) {
         ai_Actions[r.id].id = r.id;
         strcpy(ai_Actions[r.id].name, r.name);
-        memcpy(ai_Actions[r.id].w1, r.w1, 0x20);
-        memcpy(ai_Actions[r.id].w2, r.w2, 0x20);
-        memcpy(ai_Actions[r.id].w3, r.w3, 0x20);
+        memcpy(ai_Actions[r.id].w1, r.w1, sizeof(ai_Actions[r.id].w1));
+        memcpy(ai_Actions[r.id].w2, r.w2, sizeof(ai_Actions[r.id].w2));
+        memcpy(ai_Actions[r.id].w3, r.w3, sizeof(ai_Actions[r.id].w3));
       }
     }
     vfs_fclose(f);
@@ -1205,11 +1205,11 @@ int am_RegisterMethod(AIACT *a, int ini) {
     if (ini != 0) {
       for (i = 0; i < 4; i++) {
         sprintf(key, "ShortDesire%li", i + 1);
-        if (GetPrivateProfileStringA(act->name, key, "", val, 0x80,
+        if (GetPrivateProfileStringA(act->name, key, "", val, sizeof(val),
                                      ai_ActionIniPathTbl) != 0) {
           act->w1[i].k = (unsigned char)ai_GetDesireByName(val);
           sprintf(key, "ShortChange%li", i + 1);
-          GetPrivateProfileStringA(act->name, key, "", val, 0x80,
+          GetPrivateProfileStringA(act->name, key, "", val, sizeof(val),
                                    ai_ActionIniPathTbl);
           act->w1[i].w = (float)atof(val);
         } else {
@@ -1217,11 +1217,11 @@ int am_RegisterMethod(AIACT *a, int ini) {
           act->w1[i].w = 0.0f;
         }
         sprintf(key, "LongDesire%li", i + 1);
-        if (GetPrivateProfileStringA(act->name, key, "", val, 0x80,
+        if (GetPrivateProfileStringA(act->name, key, "", val, sizeof(val),
                                      ai_ActionIniPathTbl) != 0) {
           act->w2[i].k = (unsigned char)ai_GetDesireByName(val);
           sprintf(key, "LongChange%li", i + 1);
-          GetPrivateProfileStringA(act->name, key, "", val, 0x80,
+          GetPrivateProfileStringA(act->name, key, "", val, sizeof(val),
                                    ai_ActionIniPathTbl);
           act->w2[i].w = (float)atof(val);
         } else {
@@ -1242,7 +1242,7 @@ int am_RegisterMethod(AIACT *a, int ini) {
             val,
             "am_RegisterMethod(): Methode '%s' hat keinerlei Auswirkungen!!!",
             act->name);
-      memmove(act->w3, act->w1, 0x20);
+      memmove(act->w3, act->w1, sizeof(act->w3));
     } else {
       for (i = 0; i < 4; i++) {
         act->w1[i].k = 0xff;

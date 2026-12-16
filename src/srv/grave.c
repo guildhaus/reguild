@@ -1133,9 +1133,9 @@ int gv_WriteGraveyard(void *f, AIBLD *bld) {
   g = bld->yard;
   if (g == 0)
     return 0;
-  if (vfs_fwrite(&g->id, 4, 1, f) == 0)
+  if (vfs_fwrite(&g->id, sizeof(g->id), 1, f) == 0)
     return 0;
-  if (vfs_fwrite(&g->kind, 4, 1, f) == 0)
+  if (vfs_fwrite(&g->kind, sizeof(g->kind), 1, f) == 0)
     return 0;
   if (vfs_fwrite(&g->open[0], 1, 1, f) == 0)
     return 0;
@@ -1149,25 +1149,25 @@ int gv_WriteGraveyard(void *f, AIBLD *bld) {
   i = 0;
   if (gv_GraveTotals[g->kind] > 0) {
     do {
-      if (vfs_fwrite(&z->id, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->id, sizeof(z->id), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(z->first, 0x10, 1, f) == 0)
+      if (vfs_fwrite(z->first, sizeof(z->first), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(z->family, 0x10, 1, f) == 0)
+      if (vfs_fwrite(z->family, sizeof(z->family), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(z->traits, 5, 1, f) == 0)
+      if (vfs_fwrite(z->traits, sizeof(z->traits), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->v2c, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->v2c, sizeof(z->v2c), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->v30, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->v30, sizeof(z->v30), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->nameId, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->nameId, sizeof(z->nameId), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->sex, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->sex, sizeof(z->sex), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->icon, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->icon, sizeof(z->icon), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&z->year, 4, 1, f) == 0)
+      if (vfs_fwrite(&z->year, sizeof(z->year), 1, f) == 0)
         return 0;
       i++;
       z++;
@@ -1177,18 +1177,18 @@ int gv_WriteGraveyard(void *f, AIBLD *bld) {
   i = 0;
   if (gv_EntryTotals[g->kind] > 0) {
     do {
-      if (vfs_fwrite(&e->size, 4, 1, f) == 0)
+      if (vfs_fwrite(&e->size, sizeof(e->size), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&e->id, 4, 1, f) == 0)
+      if (vfs_fwrite(&e->id, sizeof(e->id), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&e->w08, 2, 1, f) == 0)
+      if (vfs_fwrite(&e->w08, sizeof(e->w08), 1, f) == 0)
         return 0;
-      if (vfs_fwrite(&e->until, 2, 1, f) == 0)
+      if (vfs_fwrite(&e->until, sizeof(e->until), 1, f) == 0)
         return 0;
       if (vfs_fwrite(&e->b0c, 1, 1, f) == 0)
         return 0;
       idx = e->grave - g->graves;
-      if (vfs_fwrite(&idx, 4, 1, f) == 0)
+      if (vfs_fwrite(&idx, sizeof(idx), 1, f) == 0)
         return 0;
       i++;
       e++;
@@ -1209,9 +1209,9 @@ int gv_ReadGraveyard(void *f, AIBLD *o) {
   g = gv_AllocGraveyard(o);
   if (g == 0)
     return 0;
-  if (ls_Read(&g->id, 4, 1, f) == 0)
+  if (ls_Read(&g->id, sizeof(g->id), 1, f) == 0)
     return 0;
-  if (ls_Read(&g->kind, 4, 1, f) == 0)
+  if (ls_Read(&g->kind, sizeof(g->kind), 1, f) == 0)
     return 0;
   if (ls_Read(&g->open[0], 1, 1, f) == 0)
     return 0;
@@ -1225,25 +1225,25 @@ int gv_ReadGraveyard(void *f, AIBLD *o) {
   i = 0;
   if (gv_GraveTotals[g->kind] > 0) {
     do {
-      if (ls_Read(&z->id, 4, 1, f) == 0)
+      if (ls_Read(&z->id, sizeof(z->id), 1, f) == 0)
         return 0;
-      if (ls_Read(z->first, 0x10, 1, f) == 0)
+      if (ls_Read(z->first, sizeof(z->first), 1, f) == 0)
         return 0;
-      if (ls_Read(z->family, 0x10, 1, f) == 0)
+      if (ls_Read(z->family, sizeof(z->family), 1, f) == 0)
         return 0;
-      if (ls_Read(z->traits, 5, 1, f) == 0)
+      if (ls_Read(z->traits, sizeof(z->traits), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->v2c, 4, 1, f) == 0)
+      if (ls_Read(&z->v2c, sizeof(z->v2c), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->v30, 4, 1, f) == 0)
+      if (ls_Read(&z->v30, sizeof(z->v30), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->nameId, 4, 1, f) == 0)
+      if (ls_Read(&z->nameId, sizeof(z->nameId), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->sex, 4, 1, f) == 0)
+      if (ls_Read(&z->sex, sizeof(z->sex), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->icon, 4, 1, f) == 0)
+      if (ls_Read(&z->icon, sizeof(z->icon), 1, f) == 0)
         return 0;
-      if (ls_Read(&z->year, 4, 1, f) == 0)
+      if (ls_Read(&z->year, sizeof(z->year), 1, f) == 0)
         return 0;
       i++;
       z++;
@@ -1253,17 +1253,17 @@ int gv_ReadGraveyard(void *f, AIBLD *o) {
   e = g->entries;
   if (gv_EntryTotals[g->kind] > 0) {
     do {
-      if (ls_Read(&e->size, 4, 1, f) == 0)
+      if (ls_Read(&e->size, sizeof(e->size), 1, f) == 0)
         return 0;
-      if (ls_Read(&e->id, 4, 1, f) == 0)
+      if (ls_Read(&e->id, sizeof(e->id), 1, f) == 0)
         return 0;
-      if (ls_Read(&e->w08, 2, 1, f) == 0)
+      if (ls_Read(&e->w08, sizeof(e->w08), 1, f) == 0)
         return 0;
-      if (ls_Read(&e->until, 2, 1, f) == 0)
+      if (ls_Read(&e->until, sizeof(e->until), 1, f) == 0)
         return 0;
       if (ls_Read(&e->b0c, 1, 1, f) == 0)
         return 0;
-      if (ls_Read(&idx, 4, 1, f) == 0)
+      if (ls_Read(&idx, sizeof(idx), 1, f) == 0)
         return 0;
       e->grave = g->graves + idx;
       e++;

@@ -154,11 +154,11 @@ int hmt_CreateBinaryFile(void) {
   GetModuleFileNameA(main_pInstance, path, 0x104);
   strrchr(path, '\\')[1] = 0;
   strcat(path, "historical.ini");
-  GetPrivateProfileStringA("main", "kcnt", "", buf, 0x100, path);
+  GetPrivateProfileStringA("main", "kcnt", "", buf, sizeof(buf), path);
   h.nk = atoi(buf);
   if (h.nk <= 0)
     return -1;
-  GetPrivateProfileStringA("main", "pcnt", "", buf, 0x100, path);
+  GetPrivateProfileStringA("main", "pcnt", "", buf, sizeof(buf), path);
   h.np = atoi(buf);
   if (h.np <= 0)
     return -1;
@@ -174,25 +174,25 @@ int hmt_CreateBinaryFile(void) {
   for (i = 0; i < h.nk; i++) {
     h.k[i].idx = n++;
     sprintf(sec, "k_%i", i);
-    GetPrivateProfileStringA(sec, "begin", "-1", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "begin", "-1", buf, sizeof(buf), path);
     h.k[i].begin = atoi(buf);
-    GetPrivateProfileStringA(sec, "vname", "", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "vname", "", buf, sizeof(buf), path);
     strncpy(h.k[i].vname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "nname", "", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "nname", "", buf, sizeof(buf), path);
     strncpy(h.k[i].nname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "end", "-1", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "end", "-1", buf, sizeof(buf), path);
     h.k[i].end = atoi(buf);
   }
   for (i = 0; i < h.np; i++) {
     h.p[i].idx = n++;
     sprintf(sec, "p_%i", i);
-    GetPrivateProfileStringA(sec, "begin", "-1", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "begin", "-1", buf, sizeof(buf), path);
     h.p[i].begin = atoi(buf);
-    GetPrivateProfileStringA(sec, "vname", "", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "vname", "", buf, sizeof(buf), path);
     strncpy(h.p[i].vname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "nname", "", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "nname", "", buf, sizeof(buf), path);
     strncpy(h.p[i].nname, buf, 0xf);
-    GetPrivateProfileStringA(sec, "end", "-1", buf, 0x100, path);
+    GetPrivateProfileStringA(sec, "end", "-1", buf, sizeof(buf), path);
     h.p[i].end = atoi(buf);
   }
   if (hmt_WriteBinaryFile(&h) != 0)
@@ -736,9 +736,9 @@ void hmt_FillCouncils(void) {
 int hmt_Load(void *f, int version) {
   int ok = 0;
 
-  if (ls_Read(&hmt_CurrentPerson, 4, 1, f) && ls_Read(&hmt_Person, 4, 1, f) &&
-      ls_Read(&hmt_CurrentEvent, 4, 1, f) && ls_Read(&hmt_Event, 4, 1, f) &&
-      ls_Read(&hmt_PendingElection, 4, 1, f))
+  if (ls_Read(&hmt_CurrentPerson, sizeof(hmt_CurrentPerson), 1, f) && ls_Read(&hmt_Person, sizeof(hmt_Person), 1, f) &&
+      ls_Read(&hmt_CurrentEvent, sizeof(hmt_CurrentEvent), 1, f) && ls_Read(&hmt_Event, sizeof(hmt_Event), 1, f) &&
+      ls_Read(&hmt_PendingElection, sizeof(hmt_PendingElection), 1, f))
     ok = 1;
   if (!ok) {
     hmt_CurrentPerson = -1;

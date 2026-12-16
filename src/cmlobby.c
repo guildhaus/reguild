@@ -235,7 +235,7 @@ int cm_LobbyAllReady(void) {
    takes this player's lobby id and the hello's second value */
 
 void cm_LobbyStart(int lobbyId, int value) {
-  memset(cm_LobbyLst, 0, 0x24);
+  memset(cm_LobbyLst, 0, sizeof(cm_LobbyLst));
   memset(cm_LobbyPlayersArr, 0, sizeof(cm_LobbyPlayersArr));
   cm_LobbyStateFlags.open = 1;
   cm_LobbyPlayerId = lobbyId;

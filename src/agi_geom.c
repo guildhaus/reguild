@@ -146,7 +146,7 @@ void agi_NumPoints(void *unused, AGICTX *c) {
   if (n > 0 && !c->pts) {
     c->ptidx = 0;
     c->ptbase = 0;
-    c->pts = (AGIPOINT *)mem_Alloc(0x60000, "d3_io_a:AGIPointBuffer");
+    c->pts = (AGIPOINT *)mem_Alloc(0x4000 * sizeof(AGIPOINT), "d3_io_a:AGIPointBuffer");
   }
 }
 /* 0x44ed50, number of polygons of an object; allocates the polygon buffer once */
@@ -158,7 +158,7 @@ void agi_NumPolys(void *unused, AGICTX *c) {
   if (n > 0 && !c->polys) {
     c->polyidx = 0;
     c->polybase = 0;
-    c->polys = (AGIPOLY *)mem_Alloc(0xe0000, "d3_io_a:AGIPolyBuffer");
+    c->polys = (AGIPOLY *)mem_Alloc(0x4000 * sizeof(AGIPOLY), "d3_io_a:AGIPolyBuffer");
   }
 }
 /* 0x44eda0, reads the points, one line each */

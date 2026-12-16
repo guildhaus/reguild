@@ -793,7 +793,7 @@ D3PATH *d3_LoadObjectAnim(char *file, D3OBJECT *obj, char reload) {
     f = vfs_Tfopen(path, "rb", vfs_Root);
     bio_rd_i(f, &magic);
     if (magic == 0x3a610001) {
-      p = mem_Alloc(0x44, "d3_io:ObjAnim");
+      p = mem_Alloc(sizeof(D3PATH), "d3_io:ObjAnim");
       bio_rd_i(f, &p->nkeys);
       bio_rd_i(f, &p->flags);
       p->flags.c5 = 0;

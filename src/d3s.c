@@ -594,7 +594,7 @@ void d3_InitShadows(unsigned int size, unsigned int maxsize, int ncache,
   d3s_ShadowMips = mips;
   d3s_CacheInit(ncache, age);
   d3s_nNumLights = 0;
-  memset(d3s_Lights, 0, 16);
+  memset(d3s_Lights, 0, sizeof(d3s_Lights));
 }
 /* 0x45aee0, shuts the shadow system down */
 

@@ -5100,7 +5100,7 @@ G28REC *cm_AllocParty(void *src) {
 
   r = cm_FreePartySlot();
   if (r != 0) {
-    memcpy(r, src, 0x114);
+    memcpy(r, src, sizeof(G28REC));
     r->id = ai_NextPartyId;
     if (r->b31 == 0)
       r->b31 = 8;
@@ -5114,7 +5114,7 @@ void cm_ClearParty(int id) {
 
   r = cm_PartyById(id);
   if (r != 0) {
-    memset(r, 0, 0x114);
+    memset(r, 0, sizeof(G28REC));
     r->id = -1;
   }
 }
@@ -5320,7 +5320,7 @@ void cm_RegisterSceneKind(int kind, void (*run)(), void (*cb4)(), void (*cb8)(),
 void cm_InitScenes(void) {
   int i;
 
-  memset(cm_Parties_arr, 0, 0x6780);
+  memset(cm_Parties_arr, 0, sizeof(cm_Parties_arr));
   for (i = 0; i < 96; i++)
     cm_Parties_arr[i].id = -1;
   cm_RegisterSceneKind(0, cm_RunPictureShow, d3io_NoopCallback, 0, 0, 0);

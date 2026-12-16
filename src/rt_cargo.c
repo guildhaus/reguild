@@ -178,18 +178,18 @@ int rt_SaveRoutes(void *f) {
     if (c->route != 0)
       n += rt_PointCount(c->route);
   }
-  if (vfs_fwrite(&n, 4, 1, f) <= 0)
+  if (vfs_fwrite(&n, sizeof(n), 1, f) <= 0)
     return 0;
   for (c = gm_Query(0, 2, 7, 4, 0x1d); c != 0; c = gm_QueryNext()) {
     if (c->route != 0) {
       for (q = c->route; q != 0; q = q->next) {
-        if (vfs_fwrite(&q->cartId, 4, 1, f) <= 0)
+        if (vfs_fwrite(&q->cartId, sizeof(q->cartId), 1, f) <= 0)
           return 0;
-        if (vfs_fwrite(&q->buildingId, 4, 1, f) <= 0)
+        if (vfs_fwrite(&q->buildingId, sizeof(q->buildingId), 1, f) <= 0)
           return 0;
-        if (vfs_fwrite(q->loadSlots, 0x18, 1, f) <= 0)
+        if (vfs_fwrite(q->loadSlots, sizeof(q->loadSlots), 1, f) <= 0)
           return 0;
-        if (vfs_fwrite(q->unloadSlots, 0x18, 1, f) <= 0)
+        if (vfs_fwrite(q->unloadSlots, sizeof(q->unloadSlots), 1, f) <= 0)
           return 0;
       }
     }
@@ -208,17 +208,17 @@ int rt_LoadRoutes(void *f) {
   int i;
   int n;
 
-  if (!ls_Read(&n, 4, 1, f))
+  if (!ls_Read(&n, sizeof(n), 1, f))
     return 0;
   buf = mem_Alloc(n << 6, "rt_load");
   for (i = 0; i < n; i++) {
-    if (!ls_Read(&buf[i].cartId, 4, 1, f))
+    if (!ls_Read(&buf[i].cartId, sizeof(buf[i].cartId), 1, f))
       return 0;
-    if (!ls_Read(&buf[i].buildingId, 4, 1, f))
+    if (!ls_Read(&buf[i].buildingId, sizeof(buf[i].buildingId), 1, f))
       return 0;
-    if (!ls_Read(buf[i].loadSlots, 0x18, 1, f))
+    if (!ls_Read(buf[i].loadSlots, sizeof(buf[i].loadSlots), 1, f))
       return 0;
-    if (!ls_Read(buf[i].unloadSlots, 0x18, 1, f))
+    if (!ls_Read(buf[i].unloadSlots, sizeof(buf[i].unloadSlots), 1, f))
       return 0;
   }
   for (i = 0; i < n;) {

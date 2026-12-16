@@ -540,9 +540,9 @@ int lobby_ChoosePlayer(unsigned mask, int b) {
   ret = 0;
   state = 0;
   GetPrivateProfileStringA("Network", "Name", "Vorname",
-                           init_PlayerProfileData.firstName, 0x20, ai_OptionsFileArray);
+                           init_PlayerProfileData.firstName, sizeof(init_PlayerProfileData.firstName), ai_OptionsFileArray);
   GetPrivateProfileStringA("Network", "Familienname", "Nachname",
-                           init_PlayerProfileData.familyName, 0x20, ai_OptionsFileArray);
+                           init_PlayerProfileData.familyName, sizeof(init_PlayerProfileData.familyName), ai_OptionsFileArray);
   init_PlayerProfileData.coat =
       GetPrivateProfileIntA("Network", "Wappen", 0, ai_OptionsFileArray) + 0x59a;
   init_PlayerProfileData.sex =

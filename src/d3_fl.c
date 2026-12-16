@@ -1739,7 +1739,7 @@ int d3fl_LoadTexture(D3FLMAP *map, char *name, int idx) {
     for (i = 0; i < 3; i++)
       map->src[i][k] = 0;
     if (tex_FindFile(name)) {
-      strncpy(map->typenames[k], name, 0x40);
+      strncpy(map->typenames[k], name, sizeof(map->typenames[k]));
       for (i = 0; i < 3; i++) {
         strcpy(buf, name);
         strcat(buf, d3fl_Suffix[i]);

@@ -125,7 +125,7 @@ int ai_ExecuteAction(int i) {
       }
     }
     ai_SendNeedBlock();
-    memmove(ai_Actions[p->act].w3, ai_Actions[p->act].w1, 0x20);
+    memmove(ai_Actions[p->act].w3, ai_Actions[p->act].w1, sizeof(ai_Actions[p->act].w3));
     return 1;
   }
   if (ai_Partner != 0 && ai_Partner->netId == (unsigned int)p->partner) {

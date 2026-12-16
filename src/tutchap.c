@@ -2023,7 +2023,7 @@ void ai_SetupTutorialPlayer(void) {
   strcpy(init_PlayerProfileData.firstName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME]);
   strcpy(init_PlayerProfileData.familyName, txt_Ptrs[TXT_TUTORIAL_CHR_NAME + 1]);
   t = gm_GetJobTalents(init_PlayerProfileData.job);
-  memcpy(init_PlayerProfileData.talents, t.skills, 5);
+  memcpy(init_PlayerProfileData.talents, t.skills, sizeof(init_PlayerProfileData.talents));
 }
 
 /* 0x57bce0, the tutorial's chapter chooser: opens the form "tutorial\CHOOSE_tutorial" centred, writes its title

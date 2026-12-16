@@ -407,13 +407,13 @@ int ahm_WriteRecord(void *f, AIBLD *o) {
   int i;
 
   r = obj->ahm;
-  memset(&blank, 0, 0x3c);
+  memset(&blank, 0, sizeof(blank));
   blank.id = -1;
   if (r == 0)
     r = &blank;
-  if (vfs_fwrite(&r->id, 4, 1, f) <= 0)
+  if (vfs_fwrite(&r->id, sizeof(r->id), 1, f) <= 0)
     return 0;
-  if (vfs_fwrite(&r->value, 4, 1, f) <= 0)
+  if (vfs_fwrite(&r->value, sizeof(r->value), 1, f) <= 0)
     return 0;
   if (vfs_fwrite(&r->share[0], 1, 1, f) <= 0)
     return 0;
@@ -424,9 +424,9 @@ int ahm_WriteRecord(void *f, AIBLD *o) {
   if (vfs_fwrite(&r->share[3], 1, 1, f) <= 0)
     return 0;
   for (i = 0; i < 6; i++) {
-    if (vfs_fwrite(&r->slots[i].id, 4, 1, f) <= 0)
+    if (vfs_fwrite(&r->slots[i].id, sizeof(r->slots[i].id), 1, f) <= 0)
       return 0;
-    if (vfs_fwrite(&r->slots[i].v, 4, 1, f) <= 0)
+    if (vfs_fwrite(&r->slots[i].v, sizeof(r->slots[i].v), 1, f) <= 0)
       return 0;
   }
   return 1;
@@ -439,9 +439,9 @@ int ahm_ReadRecord(void *f, AIBLD *o) {
   AHMREC rec;
   int i;
 
-  if (ls_Read(&rec.id, 4, 1, f) == 0)
+  if (ls_Read(&rec.id, sizeof(rec.id), 1, f) == 0)
     return 0;
-  if (ls_Read(&rec.value, 4, 1, f) == 0)
+  if (ls_Read(&rec.value, sizeof(rec.value), 1, f) == 0)
     return 0;
   if (ls_Read(&rec.share[0], 1, 1, f) == 0)
     return 0;
@@ -452,13 +452,13 @@ int ahm_ReadRecord(void *f, AIBLD *o) {
   if (ls_Read(&rec.share[3], 1, 1, f) == 0)
     return 0;
   for (i = 0; i < 6; i++) {
-    if (ls_Read(&rec.slots[i].id, 4, 1, f) == 0)
+    if (ls_Read(&rec.slots[i].id, sizeof(rec.slots[i].id), 1, f) == 0)
       return 0;
-    if (ls_Read(&rec.slots[i].v, 4, 1, f) == 0)
+    if (ls_Read(&rec.slots[i].v, sizeof(rec.slots[i].v), 1, f) == 0)
       return 0;
   }
   if (obj->ahm == 0)
-    obj->ahm = mem_Alloc(0x3c, "ahm_AllocAhmInfo");
+    obj->ahm = mem_Alloc(sizeof(AHMREC), "ahm_AllocAhmInfo");
   *obj->ahm = rec;
   return 1;
 }

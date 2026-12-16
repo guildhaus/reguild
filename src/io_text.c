@@ -96,7 +96,7 @@ int io_CharacterName(int id, unsigned char c, unsigned char kind, char *out) {
   if (id != 0xfffe) {
     rec = (unsigned char *)&ai_Chars[id];
   } else {
-    memset(tmp, 0, 0x21c);
+    memset(tmp, 0, sizeof(tmp));
     rec = (unsigned char *)tmp;
     strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }
@@ -315,7 +315,7 @@ int io_CharacterNameMarkup(int id, unsigned char c, unsigned char kind,
   if (id != 0xfffe) {
     rec = (unsigned char *)&ai_Chars[id];
   } else {
-    memset(tmp, 0, 0x21c);
+    memset(tmp, 0, sizeof(tmp));
     rec = (unsigned char *)tmp;
     strcpy(CH_NAME(rec), txt_Ptrs[TXT_TITEL_MAENNLICH + 2]);
   }

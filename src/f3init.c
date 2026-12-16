@@ -376,8 +376,8 @@ void init_HookObject(D3OBJECT *o, void *p, int kind) {
 /* 0x50d460, marks every scene universe as not loaded; returns 0 */
 
 char init_ResetSceneUniverses(void) {
-  memset(init_ObjectUniverse, -1, 0x2dc);
-  memset(init_BuildingUniverse, -1, 0x22);
+  memset(init_ObjectUniverse, -1, sizeof(init_ObjectUniverse));
+  memset(init_BuildingUniverse, -1, sizeof(init_BuildingUniverse));
   return 0;
 }
 /* 0x50d490, frees the loaded scenes of the objects and building classes and the height maps of the 64 scenes */
@@ -4373,7 +4373,7 @@ int init_ParseNumberList(char *s, int *out, int n) {
   c = strchr(s, ',');
   if (0 < n) {
     do {
-      memset(buf, 0, 0x100);
+      memset(buf, 0, sizeof(buf));
       strncpy(buf, s, c - s);
       out[cnt] = atoi(buf);
       cnt++;
@@ -4404,35 +4404,35 @@ int init_LoadCityINI(char *city, int slot) {
     memset(ai_PlayerSlotsArr, 0, sizeof ai_PlayerSlotsArr);
   s = &ai_PlayerSlotsArr[slot];
   sprintf(ini, "%s%s/%s.ini", main_GfxPath, main_CitiesDir, city);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "Stadtname", "Unknown", val, 0x100,
+  GetPrivateProfileStringA("A - ALLGEMEIN", "Stadtname", "Unknown", val, sizeof(val),
                            ini);
   strcpy(s->name, val);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "KartenPosition", "0,0", val, 0x100,
+  GetPrivateProfileStringA("A - ALLGEMEIN", "KartenPosition", "0,0", val, sizeof(val),
                            ini);
   init_ParseNumberList(val, &s->mapX, 2);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "Glaube", "0", val, 0x100, ini);
+  GetPrivateProfileStringA("A - ALLGEMEIN", "Glaube", "0", val, sizeof(val), ini);
   s->faith = atoi(val);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "HistorieStart", "1400", val, 0x100,
+  GetPrivateProfileStringA("A - ALLGEMEIN", "HistorieStart", "1400", val, sizeof(val),
                            ini);
   s->historyStart = atoi(val);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "HistorieEnde", "1400", val, 0x100,
+  GetPrivateProfileStringA("A - ALLGEMEIN", "HistorieEnde", "1400", val, sizeof(val),
                            ini);
   s->historyEnd = atoi(val);
   GetPrivateProfileStringA("A - ALLGEMEIN", "Waehrung", "ob_GOLDGULDEN", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   s->moneyGood = gm_FindObjectProto(val + 3);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "Land", "0", val, 0x100, ini);
+  GetPrivateProfileStringA("A - ALLGEMEIN", "Land", "0", val, sizeof(val), ini);
   s->land = atoi(val);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "Sprache", "0", val, 0x100, ini);
+  GetPrivateProfileStringA("A - ALLGEMEIN", "Sprache", "0", val, sizeof(val), ini);
   s->language = atoi(val);
-  GetPrivateProfileStringA("A - ALLGEMEIN", "KartenOffset", "0, 0", val, 0x100,
+  GetPrivateProfileStringA("A - ALLGEMEIN", "KartenOffset", "0, 0", val, sizeof(val),
                            ini);
   init_ParseNumberList(val, &s->townX, 2);
   if (slot == 0) {
     int n;
 
     n = 0;
-    GetPrivateProfileStringA("A - ALLGEMEIN", "NachbarStadt", "", val, 0x100,
+    GetPrivateProfileStringA("A - ALLGEMEIN", "NachbarStadt", "", val, sizeof(val),
                              ini);
     for (p = strtok(val, ","); p != 0 && n < 8; n++) {
       while (*p == ' ')
@@ -4443,33 +4443,33 @@ int init_LoadCityINI(char *city, int slot) {
     for (i = 0; i < n; i++)
       init_LoadCityINI(buf + i * 0x40, i + 1);
   }
-  GetPrivateProfileStringA("A - ALLGEMEIN", "MaxPlayer", "4", val, 0x100, ini);
+  GetPrivateProfileStringA("A - ALLGEMEIN", "MaxPlayer", "4", val, sizeof(val), ini);
   s->maxPlayers = atoi(val);
   for (i = 0; i < 10; i++) {
     sprintf(buf, "Einwohner_%i", i);
-    GetPrivateProfileStringA("A - EINWOHNER", buf, "1400,0", val, 0x100, ini);
+    GetPrivateProfileStringA("A - EINWOHNER", buf, "1400,0", val, sizeof(val), ini);
     init_ParseNumberList(val, nums, 2);
     s->inhabitants[i].year = nums[0];
     s->inhabitants[i].value = nums[1];
   }
   for (i = 0; i < 10; i++) {
     sprintf(buf, "Prunk_%i", i);
-    GetPrivateProfileStringA("A - PRUNK", buf, "1400,0", val, 0x100, ini);
+    GetPrivateProfileStringA("A - PRUNK", buf, "1400,0", val, sizeof(val), ini);
     init_ParseNumberList(val, nums, 2);
     s->splendour[i].year = nums[0];
     s->splendour[i].value = nums[1];
   }
   GetPrivateProfileStringA("B - WETTER", "Regenwahrscheinlichkeit", "0,0,0,0",
-                           val, 0x100, ini);
+                           val, sizeof(val), ini);
   init_ParseNumberList(val, s->rainChance, 4);
   GetPrivateProfileStringA("B - WETTER", "Schneewahrscheinlichkeit", "0,0,0,0",
-                           val, 0x100, ini);
+                           val, sizeof(val), ini);
   init_ParseNumberList(val, s->snowChance, 4);
   GetPrivateProfileStringA("B - WETTER", "Zufrierenwahrscheinlichkeit", "0",
-                           val, 0x100, ini);
+                           val, sizeof(val), ini);
   s->freezeChance = atoi(val);
   GetPrivateProfileStringA("C - PRIVILEGIEN", "Privilegien",
-                           "0,0,0,0,0,0,0,0,0,0,0", val, 0x100, ini);
+                           "0,0,0,0,0,0,0,0,0,0,0", val, sizeof(val), ini);
   init_ParseNumberList(val, nums, 11);
   for (i = 0; i < 11; i++)
     s->privileges[i] = nums[i];
@@ -4479,7 +4479,7 @@ int init_LoadCityINI(char *city, int slot) {
     for (k = 0; k < 8; k++) {
       i = 0;
       sprintf(buf, "Umland%i", k);
-      GetPrivateProfileStringA("E - UMLAND", buf, "", val, 0x100, ini);
+      GetPrivateProfileStringA("E - UMLAND", buf, "", val, sizeof(val), ini);
       p = strtok(val, ",");
       for (; p != 0 && i < 10; i++) {
         while (*p == ' ')
@@ -4495,28 +4495,28 @@ int init_LoadCityINI(char *city, int slot) {
     }
   }
   GetPrivateProfileStringA("F - GESETZE", "Verfassungsgesetze", "0,0,0,0", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   init_ParseNumberList(val, s->constitutionLaws, 12);
   GetPrivateProfileStringA("F - GESETZE", "Finanzgesetze", "0,0,0,0", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   init_ParseNumberList(val, s->financeLaws, 12);
-  GetPrivateProfileStringA("F - GESETZE", "Strafgesetze", "0,0,0,0", val, 0x100,
+  GetPrivateProfileStringA("F - GESETZE", "Strafgesetze", "0,0,0,0", val, sizeof(val),
                            ini);
   init_ParseNumberList(val, s->penalLaws, 12);
   GetPrivateProfileStringA("F - GESETZE", "Gildengesetze", "0,0,0,0", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   init_ParseNumberList(val, s->guildLaws, 12);
   GetPrivateProfileStringA("F - GESETZE", "Kirchengesetze", "0,0,0,0", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   init_ParseNumberList(val, s->churchLaws, 12);
   GetPrivateProfileStringA("F - GESETZE", "DiebeRaeubergesetze", "0,0,0,0", val,
-                           0x100, ini);
+                           sizeof(val), ini);
   init_ParseNumberList(val, s->thiefLaws, 12);
   {
     char sep[] = ",";
 
     i = 0;
-    GetPrivateProfileStringA("KONTOR", "Import", "", val, 0x100, ini);
+    GetPrivateProfileStringA("KONTOR", "Import", "", val, sizeof(val), ini);
     p = strtok(val, sep);
     for (; p != 0 && i < 16; i++) {
       while (isspace(*p))
@@ -4529,7 +4529,7 @@ int init_LoadCityINI(char *city, int slot) {
     char sep[] = ",";
 
     i = 0;
-    GetPrivateProfileStringA("KONTOR", "Export", "", val, 0x100, ini);
+    GetPrivateProfileStringA("KONTOR", "Export", "", val, sizeof(val), ini);
     p = strtok(val, sep);
     for (; p != 0 && i < 16; i++) {
       while (isspace(*p))

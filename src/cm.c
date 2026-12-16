@@ -1133,10 +1133,10 @@ int cm_SendMessage10(unsigned char n, int b, void *p, short d) {
   m.build.owner = b;
   m.build.flags = d;
   if (p != 0) {
-    memcpy(m.build.block, p, 0x30);
+    memcpy(m.build.block, p, sizeof(m.build.block));
     m.build.hasBlock = 1;
   } else {
-    memset(m.build.block, 0, 0x30);
+    memset(m.build.block, 0, sizeof(m.build.block));
     m.build.hasBlock = 0;
   }
   return cm_QueueSend(&m);
@@ -1174,8 +1174,8 @@ int cm_SendMessage0c(int a, int b, short c, unsigned char d, int e,
   m.named.ref54 = e;
   m.named.a8 = f;
   m.named.b00c = g;
-  strncpy(m.named.first, s1, 0x10);
-  strncpy(m.named.family, s2, 0x10);
+  strncpy(m.named.first, s1, sizeof(m.named.first));
+  strncpy(m.named.family, s2, sizeof(m.named.family));
   return cm_QueueSend(&m);
 }
 /* 0x4c4770, message 0xd */
@@ -2659,7 +2659,7 @@ int cm_ExCreateBuilding(G17MSG *m, G17STAT *s) {
   cm_LastBuildingId = b->id;
   b->flags5aw = m->build.flags;
   if (m->build.hasBlock != 0)
-    memcpy(b->kindData, m->build.block, 0x30);
+    memcpy(b->kindData, m->build.block, sizeof(b->kindData));
   if (s != 0) {
     s->state = 1;
     s->kind = 2;
@@ -2724,16 +2724,16 @@ int cm_ExCreateNamedCharacter(G17MSG *m, G17STAT *s) {
   if (k == 0xffff)
     return 1;
   cm_LastCharId = ai_Chars[k].netId;
-  strncpy(ai_Chars[k].first, m->named.first, 0x10);
+  strncpy(ai_Chars[k].first, m->named.first, sizeof(ai_Chars[k].first));
   c = &ai_Chars[k];
   t = gm_PlayerRecord(c);
   if (t != 0) {
     t->w00 = ai_Chars[k].w050;
-    strncpy(t->family, m->named.family, 0x10);
-    strncpy(ai_Chars[k].family, m->named.family, 0x10);
+    strncpy(t->family, m->named.family, sizeof(t->family));
+    strncpy(ai_Chars[k].family, m->named.family, sizeof(ai_Chars[k].family));
     r = gm_FindChar(ai_Chars[k].relatives[1]);
     if (r != 0)
-      strncpy(r->family, m->named.family, 0x10);
+      strncpy(r->family, m->named.family, sizeof(r->family));
     t->camAngle = -1.0f; /* the server has no camera */
   }
   ai_Chars[k].ref54 = m->named.ref54;
@@ -3633,7 +3633,7 @@ int cm_ExSetHE(G17MSG *m, G17STAT *s) {
   ev->end = m->setHE.end;
   ev->clock60 = m->setHE.clock60;
   ev->stage = (signed char)m->setHE.kind;
-  memcpy(ev->tail, cm_LongMessage_arr, 0xa0);
+  memcpy(ev->tail, cm_LongMessage_arr, sizeof(ev->tail));
   if (s != 0) {
     s->state = 1;
     s->kind = 4;
@@ -3658,7 +3658,7 @@ int cm_ExTime(G17MSG *m, G17STAT *s) {
     }
     if (cm_RunCharacters)
       ai_UpdateNeeds();
-    memset(&ai_Watch, 0, 0xb00);
+    memset(&ai_Watch, 0, sizeof(ai_Watch));
     if (cm_RunCharacters) {
       ai_TradeMsgCount = 0;
       for (c = ai_Chars; (intptr_t)c < (intptr_t)&ai_Chars[0x300]; c++) {
@@ -4022,7 +4022,7 @@ int cm_ExNewParty(G17MSG *m, G17STAT *s) {
   CMNEWPARTYMSG *d;
   int ret = 0;
 
-  memcpy(buf, cm_LongMessage_arr, 0x114);
+  memcpy(buf, cm_LongMessage_arr, sizeof(buf));
   d = &m->newParty;
   if (net_Conn_rec.s != -1)
     ai_NextPartyId = d->partyId;
@@ -4053,7 +4053,7 @@ int cm_ExAllocCutscene(G17MSG *m, G17STAT *s) {
   char buf[0x114];
   G28REC *o;
 
-  memcpy(buf, cm_LongMessage_arr, 0x114);
+  memcpy(buf, cm_LongMessage_arr, sizeof(buf));
   o = cm_AllocParty(buf);
   if (o == 0) {
     err_Message("cm_ExAllocCutscene(): Cutscene-Queue is full!");
@@ -5177,7 +5177,7 @@ int cm_ExGoodsRecord(G17MSG *m, G17STAT *s) {
   r = gm_FindGoods(m->goods.player, m->goods.item);
   if (r == 0)
     return 1;
-  memcpy(r, &m->data[1], 0x80);
+  memcpy(r, &m->data[1], sizeof(GMSTOCK));
   if (s != 0) {
     s->state = 1;
     s->kind = 0;

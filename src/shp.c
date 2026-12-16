@@ -1089,7 +1089,7 @@ D2SHP *d2_ShpConvert8To16(D2SHP *s) {
   }
   n = s->size + s->npix;
   r = mem_Alloc(n, "d2:shp:NewShape");
-  memcpy(r, s, 0x32);
+  memcpy(r, s, sizeof(D2SHP));
   r->nruns = 0;
   r->npix = 0;
   r->size = 0x32;
@@ -1150,7 +1150,7 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
   if (s->nruns != -1) {
     n = s->size - s->npix;
     r = mem_Alloc(n, "d2:shp:NewShape");
-    memcpy(r, s, 0x32);
+    memcpy(r, s, sizeof(D2SHP));
     r->size = 0x32;
     r->type = 1;
     r->nruns = 0;
@@ -1198,7 +1198,7 @@ D2SHP *d2_ShpConvert24To16(D2SHP *s) {
   } else {
     n = s->size - s->npix;
     r = mem_Alloc(n, "d2:shp:NewShape");
-    memcpy(r, s, 0x32);
+    memcpy(r, s, sizeof(D2SHP));
     r->nruns = -1;
     r->size = 0x32;
     r->type = 1;
@@ -1246,7 +1246,7 @@ void *d2_BankConvertTo16(D2BANK *bank, int a, int b) {
   if (bank->kind == 2 && a == 1) {
     n = bank->size - total;
     nb = mem_Alloc(n, "d2:shp:NewBank");
-    memcpy(nb, bank, 0x845);
+    memcpy(nb, bank, sizeof(D2BANK));
     nb->size = 0;
     nb->kind = 1;
     nb->n = 0;
@@ -1268,7 +1268,7 @@ void *d2_BankConvertTo16(D2BANK *bank, int a, int b) {
   if (bank->kind == 0 && a == 1) {
     n = total + bank->size;
     nb = mem_Alloc(n, "d2:shp:NewBank");
-    memcpy(nb, bank, 0x845);
+    memcpy(nb, bank, sizeof(D2BANK));
     nb->size = 0;
     nb->kind = 1;
     nb->n = 0;
@@ -1304,7 +1304,7 @@ int d2_DrawShapeMode2(int x, int y, D2SURF *surf, D2BANK *pic,
 int d2_BankSetPalette(D2BANK *bank, void *pal) {
   if (bank == 0)
     return 0;
-  memcpy(bank->palette, pal, 0x400);
+  memcpy(bank->palette, pal, sizeof(bank->palette));
   return 1;
 }
 /* 0x47c610, appends a shape to a bank */
@@ -1610,7 +1610,7 @@ void d2_DrawAnim(int n, D2SURF *surf) {
 }
 /* 0x47ce30, frees animation n */
 
-void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, 0x11); }
+void d2_FreeAnim(int n) { memset(&d2_Anims[n], 0, sizeof(d2_Anims[n])); }
 /* 0x47ce60, fills a rectangle (clipped at the top and bottom) */
 
 void d2_FillRect(int x, int y, int w, int h, D2SURF *surf) {

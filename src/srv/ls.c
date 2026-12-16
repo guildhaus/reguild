@@ -241,7 +241,7 @@ int ls_ReadBuildings(VFSFILE *f) {
     LS_R(&b->level, 1)
     c = b->type;
     if (c == gb_WALDSTUECK) {
-      b->plants = mem_Alloc(0x600, "f3g:PlantMap");
+      b->plants = mem_Alloc(0x40 * sizeof(G15PLANT), "f3g:PlantMap");
       for (j = 0; j < 0x40; j++) {
         LS_R(&b->plants[j].id, 4)
         LS_R(&b->plants[j].bldId, 4)
@@ -267,7 +267,7 @@ int ls_ReadBuildings(VFSFILE *f) {
           return 0;
       } else {
         LS_R(b->kindData, 0x30)
-        b->ahm = (struct AHMREC *)mem_Alloc(0x3c, "AHM_INFO");
+        b->ahm = (struct AHMREC *)mem_Alloc(sizeof(AHMREC), "AHM_INFO");
         b->ahm->id = -1;
       }
     } else {
@@ -276,7 +276,7 @@ int ls_ReadBuildings(VFSFILE *f) {
     if (ls_Version >= 0x10043) {
       LS_R(&b->workSet, 0x10)
     } else {
-      memset(&b->workSet, 0, 0x10);
+      memset(&b->workSet, 0, sizeof(b->workSet));
       b->workSet.target = -1;
       b->workSet.flags |= 1;
     }

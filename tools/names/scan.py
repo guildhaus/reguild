@@ -3,7 +3,7 @@ usage: scan.py ROOT survey|find OUT.json"""
 import sys, os, re, json, subprocess, shlex, collections
 import clang.cindex as ci
 from concurrent.futures import ProcessPoolExecutor
-ROOT=sys.argv[1]; MODE=sys.argv[2]; OUT=sys.argv[3]
+ROOT=sys.argv[1] if len(sys.argv)>1 else '.'; MODE=sys.argv[2] if len(sys.argv)>2 else ''; OUT=sys.argv[3] if len(sys.argv)>3 else ''
 NINJA=r"C:/Users/andre/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ninja.exe"
 CK=ci.CursorKind
 # the query functions: (index of the first criterion, the criteria followed by a value) from their switches

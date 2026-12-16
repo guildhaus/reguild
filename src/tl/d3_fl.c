@@ -1525,7 +1525,7 @@ int d3fl_LoadTexture(D3FLMAP *map, char *name, int idx) {
     strcpy(path, name);
     strcat(path, "_high");
     if (tex_FindFile(path)) {
-      strncpy(map->typenames[k], name, 0x40);
+      strncpy(map->typenames[k], name, sizeof(map->typenames[k]));
       strcpy(buf, name);
       strcat(buf, "_high");
       if (tex_FindFile(buf)) {

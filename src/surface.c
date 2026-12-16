@@ -169,7 +169,7 @@ D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
 
   ck.dwColorSpaceLowValue = 0;
   ck.dwColorSpaceHighValue = 0;
-  s = (D2SURF *)mem_Alloc(0x40, "gfx:gfx_CreateSurface:s");
+  s = (D2SURF *)mem_Alloc(sizeof(D2SURF), "gfx:gfx_CreateSurface:s");
   if (s == 0)
     return 0;
   *s = *desc;

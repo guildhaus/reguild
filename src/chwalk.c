@@ -575,7 +575,7 @@ void ch_ActWalkCells(CHACTION *a) {
             ch_RemoveAction(a);
             return;
         }
-        a->u.walk.path = mem_Alloc(0x200, "ch_t:waypoints");
+        a->u.walk.path = mem_Alloc(0x100 * sizeof(CHPATHPT), "ch_t:waypoints");
         if (!a->u.walk.path)
             __asm int 3
         a->u.walk.pathLen = 0x100;

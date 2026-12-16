@@ -103,7 +103,7 @@ int snd_AddToQueue(struct SBSAMPLE *smp, unsigned int delay) {
   G16SND *l;
 
   if (smp != 0) {
-    s = mem_Alloc(0x10, "f3snd: snd_AddToQueue");
+    s = mem_Alloc(sizeof(G16SND), "f3snd: snd_AddToQueue");
     if (s != 0) {
       F3SND_FILL(s, 0, 0x10);
       sb_SetRestart(smp, 1);
@@ -211,7 +211,7 @@ void snd_UpdateRain(void) {
   }
   w = 0;
   f = d3_pCamera->pos.y - d3t_GetMeanHeight(&d3_pCamera->pos);
-  memcpy(&snd_TimeCopy, &ai_Time_rec, 14);
+  memcpy(&snd_TimeCopy, &ai_Time_rec, sizeof(snd_TimeCopy));
   if (d3t_RainCur == 0 || (n = d3t_RainCur->count) == 0) {
     SND_STOP(snd_RainHeavyFar);
     SND_STOP(snd_RainHeavyNear);

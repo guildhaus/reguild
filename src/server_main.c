@@ -134,7 +134,7 @@ void srv_Main(void *arg) {
   strcpy(strrchr(srv_IniName, '\\'), "\\game.ini");
   srv_Port = GetPrivateProfileIntA("Config", "Port", 0x1d6b, srv_IniName);
   srv_MaxConns = 2;
-  GetPrivateProfileStringA("General", "GamePath", "\\project\\diegildeaddon\\game\\", srv_GamePath, 0x104,
+  GetPrivateProfileStringA("General", "GamePath", "\\project\\diegildeaddon\\game\\", srv_GamePath, sizeof(srv_GamePath),
                            srv_IniName);
   game = arg;
   hdr = *game;

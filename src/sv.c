@@ -6194,8 +6194,8 @@ D3OBJECT *sv_RegisterNamePlate(char *name, char *text, int look) {
     return 0;
   }
   sv_NameLabelsData[i].look = look;
-  strncpy(sv_NameLabelsData[i].text, text, 0x80);
-  strncpy(sv_NameLabelsData[i].name, name, 0x40);
+  strncpy(sv_NameLabelsData[i].text, text, sizeof(sv_NameLabelsData[i].text));
+  strncpy(sv_NameLabelsData[i].name, name, sizeof(sv_NameLabelsData[i].name));
   sv_NameLabelsData[i].text[0x7f] = 0;
   sv_NameLabelsData[i].name[0x3f] = 0;
   sv_NameLabelsData[i].obj->mask = 1;

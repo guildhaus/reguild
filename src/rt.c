@@ -54,8 +54,8 @@ RTPOINT *rt_AddPoint(RTPOINT *p) {
     if (i >= 8)
       return 0;
   }
-  n = mem_Alloc(0x40, "rt_point");
-  memset(n, 0, 0x40);
+  n = mem_Alloc(sizeof(RTPOINT), "rt_point");
+  memset(n, 0, sizeof(RTPOINT));
   if (q != 0)
     q->next = n;
   n->prev = q;

@@ -181,13 +181,13 @@ int gv_WriteCrimes(void *f) {
   evidence = 0;
   if (f == 0)
     return 0;
-  if (vfs_fwrite(&tag, 4, 1, f) == 0)
+  if (vfs_fwrite(&tag, sizeof(tag), 1, f) == 0)
     return 0;
   for (i = 0; i < 0x1d; i++) {
-    if (vfs_fwrite(&gv_Decisions[i].cur, 4, 1, f) == 0)
+    if (vfs_fwrite(&gv_Decisions[i].cur, sizeof(gv_Decisions[i].cur), 1, f) == 0)
       return 0;
   }
-  if (vfs_fwrite(&ai_NextCrimeId, 4, 1, f) == (unsigned)-1)
+  if (vfs_fwrite(&ai_NextCrimeId, sizeof(ai_NextCrimeId), 1, f) == (unsigned)-1)
     return 0;
   for (i = 0; i < 0x200; i++) {
     if (ai_Crimes[i].id != -1)
@@ -197,37 +197,37 @@ int gv_WriteCrimes(void *f) {
     if (ai_Evidence[i][0] != -1 && ai_Evidence[i][1] != -1)
       evidence++;
   }
-  if (vfs_fwrite(&crimes, 4, 1, f) == (unsigned)-1)
+  if (vfs_fwrite(&crimes, sizeof(crimes), 1, f) == (unsigned)-1)
     return 0;
-  if (vfs_fwrite(&evidence, 4, 1, f) == (unsigned)-1)
+  if (vfs_fwrite(&evidence, sizeof(evidence), 1, f) == (unsigned)-1)
     return 0;
   for (i = 0; i < 0x200; i++) {
     if (ai_Crimes[i].id != -1) {
-      if (vfs_fwrite(&ai_Crimes[i].id, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].id, sizeof(ai_Crimes[i].id), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].time, 0xe, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].time, sizeof(ai_Crimes[i].time), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].victim, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].victim, sizeof(ai_Crimes[i].victim), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].culprit, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].culprit, sizeof(ai_Crimes[i].culprit), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].count, 2, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].count, sizeof(ai_Crimes[i].count), 1, f) == (unsigned)-1)
         return 0;
       if (vfs_fwrite(&ai_Crimes[i].law, 1, 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].v1d, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].v1d, sizeof(ai_Crimes[i].v1d), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].place, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].place, sizeof(ai_Crimes[i].place), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Crimes[i].state, 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Crimes[i].state, sizeof(ai_Crimes[i].state), 1, f) == (unsigned)-1)
         return 0;
     }
   }
   for (i = 0; i < 0x800; i++) {
     if (ai_Evidence[i][0] != -1 && ai_Evidence[i][1] != -1) {
-      if (vfs_fwrite(&ai_Evidence[i][0], 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Evidence[i][0], sizeof(ai_Evidence[i][0]), 1, f) == (unsigned)-1)
         return 0;
-      if (vfs_fwrite(&ai_Evidence[i][1], 4, 1, f) == (unsigned)-1)
+      if (vfs_fwrite(&ai_Evidence[i][1], sizeof(ai_Evidence[i][1]), 1, f) == (unsigned)-1)
         return 0;
     }
   }
@@ -247,40 +247,40 @@ int gv_ReadCrimes(VFSFILE *f) {
   evidence = 0x200;
   if (f == 0)
     return 0;
-  if (ls_Read(&tag, 4, 1, f) == 0)
+  if (ls_Read(&tag, sizeof(tag), 1, f) == 0)
     return 0;
   if (tag != 0x1d)
     return 0;
   for (i = 0; i < 0x1d; i++) {
-    if (ls_Read(&gv_Decisions[i].cur, 4, 1, f) == 0)
+    if (ls_Read(&gv_Decisions[i].cur, sizeof(gv_Decisions[i].cur), 1, f) == 0)
       return 0;
   }
-  if (ls_Read(&ai_NextCrimeId, 4, 1, f) == 0)
+  if (ls_Read(&ai_NextCrimeId, sizeof(ai_NextCrimeId), 1, f) == 0)
     return 0;
   if (ls_Version >= 0x10041) {
-    if (ls_Read(&crimes, 4, 1, f) == 0)
+    if (ls_Read(&crimes, sizeof(crimes), 1, f) == 0)
       return 0;
-    if (ls_Read(&evidence, 4, 1, f) == 0)
+    if (ls_Read(&evidence, sizeof(evidence), 1, f) == 0)
       return 0;
   }
   for (i = 0; i < crimes; i++) {
-    if (ls_Read(&ai_Crimes[i].id, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].id, sizeof(ai_Crimes[i].id), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].time, 0xe, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].time, sizeof(ai_Crimes[i].time), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].victim, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].victim, sizeof(ai_Crimes[i].victim), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].culprit, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].culprit, sizeof(ai_Crimes[i].culprit), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].count, 2, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].count, sizeof(ai_Crimes[i].count), 1, f) == 0)
       return 0;
     if (ls_Read(&ai_Crimes[i].law, 1, 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].v1d, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].v1d, sizeof(ai_Crimes[i].v1d), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].place, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].place, sizeof(ai_Crimes[i].place), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Crimes[i].state, 4, 1, f) == 0)
+    if (ls_Read(&ai_Crimes[i].state, sizeof(ai_Crimes[i].state), 1, f) == 0)
       return 0;
   }
   for (; i < 0x200; i++) {
@@ -292,9 +292,9 @@ int gv_ReadCrimes(VFSFILE *f) {
   }
   memset(ai_Evidence, 0xff, sizeof(ai_Evidence));
   for (i = 0; i < evidence; i++) {
-    if (ls_Read(&ai_Evidence[i][0], 4, 1, f) == 0)
+    if (ls_Read(&ai_Evidence[i][0], sizeof(ai_Evidence[i][0]), 1, f) == 0)
       return 0;
-    if (ls_Read(&ai_Evidence[i][1], 4, 1, f) == 0)
+    if (ls_Read(&ai_Evidence[i][1], sizeof(ai_Evidence[i][1]), 1, f) == 0)
       return 0;
   }
   return 1;

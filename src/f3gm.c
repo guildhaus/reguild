@@ -501,7 +501,7 @@ void ord_LoadStatistics(void *p) {
 
 /* 0x4f9170, copies the 9 ints of the record 0x91b480 (the clear-able table of 0x4f82a0) to out */
 void ord_GetMessageRecord(ORDMSGREC *out) {
-  memcpy(out, &ord_MessageRecord, 0x24);
+  memcpy(out, &ord_MessageRecord, sizeof(ORDMSGREC));
 }
 /* 0x4f9190, sends the message 0x4c5e80 built from the record 0x91b480 with its fields replaced by
    (a, 0, ai_Time_rec, b, c, 0, d, 0, 0) and the tag 'init' at +0x24: the first frame of a game */

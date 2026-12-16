@@ -41,7 +41,7 @@ D3ANIMDATA *d3_LoadBinaryAnimStream(char *path, char *name, char relative) {
 
   f = vfs_Tfopen(path, "rb", vfs_Root);
   if (f) {
-    vfs_fread(&hdr, 4, 1, f);
+    vfs_fread(&hdr, sizeof(hdr), 1, f);
     tag = bgi_ReadId(f);
     if (tag == 0x30) {
       bio_rd_i(f, &frame);
@@ -342,7 +342,7 @@ char d3_BGFCanWeld(char *path) {
 
   f = vfs_Tfopen(path, "rb", vfs_Root);
   if (f) {
-    vfs_fread(&hdr, 4, 1, f);
+    vfs_fread(&hdr, sizeof(hdr), 1, f);
     bio_rd_c(f, &c);
     bio_rd_i(f, &n);
     bio_rd_c(f, &c);
@@ -366,7 +366,7 @@ VFSFILE *d3_OpenFastChunk(char *path) {
 
   f = vfs_Tfopen(path, "rb", vfs_Root);
   if (f) {
-    vfs_fread(&hdr, 4, 1, f);
+    vfs_fread(&hdr, sizeof(hdr), 1, f);
     while (1) {
       tag = bgi_ReadId(f);
       if (tag == 0x2d) {

@@ -1774,12 +1774,12 @@ int ord_PrivilegeDialog(char *text, int mode, int arg) {
    ai_RatingBase. No result. */
 
 void ord_ResetStatistics(void) {
-  memset(&ord_MessageRecord, 0, 0x24);
+  memset(&ord_MessageRecord, 0, sizeof(ord_MessageRecord));
   memset(gm_IncomeHistory, 0, sizeof(gm_IncomeHistory));
   memset(&gm_CharStatistics, 0, sizeof(gm_CharStatistics));
-  memset(ai_Grid, 0, 0x600);
-  memset(ord_StatisticsHistory_arr, 0, 0x140);
-  memset(&ord_StatisticsInfo, 0, 0x28);
+  memset(ai_Grid, 0, sizeof(ai_Grid));
+  memset(ord_StatisticsHistory_arr, 0, sizeof(ord_StatisticsHistory_arr));
+  memset(&ord_StatisticsInfo, 0, sizeof(ord_StatisticsInfo));
   ord_MessageRecord.enabled = -1;
   ai_RatingBase = 0;
 }

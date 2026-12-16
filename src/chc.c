@@ -276,7 +276,7 @@ int chc_PlayAnimationScript(CHARACTER **ch, char **name, int *n, int *frame,
       return 1;
     }
     strncpy(a->u.name, *name, 0x3f);
-    strncpy(a->scriptName, *script, 0x5f);
+    strncpy(a->scriptName, *script, sizeof(a->scriptName));
     a->scriptAction.group = evt_NoGroup;
   }
   if (evt_Cur->mode == 1)
@@ -327,7 +327,7 @@ int chc_PlayAnimationScriptInt(CHARACTER **ch, char **name, int *n, int *frame,
       return 1;
     }
     strncpy(a->u.name, *name, 0x3f);
-    strncpy(a->scriptName, *script, 0x5f);
+    strncpy(a->scriptName, *script, sizeof(a->scriptName));
     a->scriptAction.group = evt_NoGroup;
     a->scriptAction.arg = *arg;
   }
