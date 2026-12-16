@@ -564,7 +564,7 @@ void d2_ClearInput(void);                  /* 0x476b70 */
 
 #ifdef DCP_TARGET_tl
 /* the TL's own d2 functions other units call (round 24, the TL's final headers: moved here from main.c's reset
-   path and sv.c's panel decoder, notes/tl-layout-deferred.md, "Declaration-set casualties"). LoadPicData's
+   path and sv.c's panel decoder, notes/vc6-matching.md, "Declaration set, headers, unit order"). LoadPicData's
    parameters unnamed (sv.c named them idx, path): ours, the form the TL's declaration set fits (ai_CharInfoPanel
    byte; named, lcdom's ai_TransportWindow falls) */
 void d2_LostScreenSurface(void);   /* tl:0x466370 */

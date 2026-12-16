@@ -1,7 +1,7 @@
 /* shp_d3d.c (GildeGold_TL.exe) -- the TL's Direct3D 8 shapes, tl:0x469560..0x46be40 (between shp and ai); the
    second of the TL's two shape objects (src/tl/shp.c holds the first, the exe's shp functions it keeps). The name is
    ours; the object takes shp_asm's place after shp in the link (the TL has no shp_asm), and with surf out of the
-   link the Rich header's 154 game objects stay (notes/build-reasons.md, Target tl, units). The Direct3D 8 build
+   link the Rich header's 154 game objects stay. The Direct3D 8 build
    keeps a shape as textures: d2_LoadBank turns a shape file's bank (D2FILEBANK, include/shp.h) into a bank of D2SHPs
    whose pixels lie in textures (several small shapes share an atlas, a big one is cut into tiles), and a shape is
    drawn as textured quads, queued in d2_Quads and drawn in batches of one texture from d2_ShapeVB (d2_FlushQuads).
@@ -81,7 +81,7 @@ int d2_ShapesBegun = 0;     /* tl:0x71b938, 1 while d2_ShapeVB is the stream sou
 
 /* common tl:0xfb62e0: the image has d2_Anims first in front of shp's commons (d2_wMaskBitHigh tl:0xfb66a0 ..), and
    the exe's shp group orders the two the other way round (0xf8a11c / 0xf8a520): in the TL it is this object's
-   common (round 38, notes/tl-layout-deferred.md); d2_DrawAnim reads it */
+   common (notes/vc6-data.md, "Whole-exe: the common area order"); d2_DrawAnim reads it */
 D2ANIM d2_Anims[0x30];
 
 /* shp's (src/tl/shp.c) */

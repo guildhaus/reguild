@@ -1113,7 +1113,7 @@ D3ANIMDATA *d3_FindAnim(char *name) {
    d3.h, D3PATH_COPY in d3_anim.h, D3ANIM_COPY_TO above): size, source and destination through temps, in this order
    (the other orders change d3anim_CreateMorphAnim's code). The exe's src/d3_anim.c has it as a static __inline
    function (ours): the same code, but one function's declarations more in front of the morph, which the exe's
-   count needs and the TL's does not (round 23, notes/tl-layout-deferred.md: with the function the TL's
+   count needs and the TL's does not (with the function the TL's
    d3anim_CreateMorphAnim is 8 bytes off, two parameter reloads in the other order). */
 /* clang-format off */
 #define D3ANIM_COPY3_LABEL(n) D3_ZERO_CAT(d3anim_copy_tail, n)
@@ -1843,7 +1843,7 @@ typedef struct D3ANIMVERT {
    nz line's fild / fsub held one node too many and cut its fmul in front of integer loads (tl:0x42fa3b; the cut
    proved with tools/c2dag's C2DAG_CUT). Which cases use which form is the image's: all three cases in two
    statements, or case 1 alone, move the walk ids that order case 2's and case 1's `[difference + pointer]`
-   reads; cases 3 and 2 alone give the image's. Byte, notes/tl-layout-deferred.md rounds 54 to 56. */
+   reads; cases 3 and 2 alone give the image's. Byte. */
 void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
   D3ANIMSLOT *main;
   D3ANIMFRAME *f1, *f2;
@@ -2047,7 +2047,7 @@ void d3anim_WriteVerts(D3SURF *s, int *repeat, D3ANIMVERT *v, float *radius) {
      + pointer]` read of the three live loops (the larger id << 6 mod 0x10000 first, notes/vc6-matching.md "The
      hash in a commutative operand's sort key"). With the S block in front of the switch (above) this volume
      (optimizer ids from 0x780) puts all 30 such reads and the m->points reads in the image's order; one C1 block
-     more or less flips others (measured, notes/tl-layout-deferred.md rounds 54 to 56). The exe's function
+     more or less flips others (measured). The exe's function
      carries the same kind of block (src/d3_vtx.c). */
   if (0) {
     for (i = 0; i < s->nkeys; i++) {

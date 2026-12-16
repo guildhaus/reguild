@@ -247,7 +247,7 @@ D2SHP *d2_GetFrame(D2BANK *pic, short i);                   /* 0x47cb70 */
 #endif
 #ifdef DCP_TARGET_tl
 /* the TL's shape functions d2.c and sv.c call (round 24, the TL's final headers: moved here from their callers,
-   notes/tl-layout-deferred.md, "Declaration-set casualties") */
+   notes/vc6-matching.md, "Declaration set, headers, unit order") */
 struct D2QUAD *d2_QueueQuad(int x, int y, int w, int h, struct IDirect3DTexture8 *tex,
                             RECT *src);                                                  /* tl:0x46af70 */
 void d2_SetQuadColour(struct D2QUAD *q, unsigned char r, unsigned char g, unsigned char b); /* tl:0x46a990 */

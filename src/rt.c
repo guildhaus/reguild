@@ -87,7 +87,7 @@ void rt_FreePoints(RTPOINT *p) {
 
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place are ours
    (between rt_FreePoints and rt_CopyPoints), the minimum that has the fitted key (224, 15):

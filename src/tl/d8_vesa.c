@@ -79,7 +79,7 @@ D3DCAPS8 d8_D3DCaps;
 D3DPRESENT_PARAMETERS d8_PresParams;
 /* the image's d8_DisplayMode is followed by 16 bytes nothing in the image refers to (tl:0x1473770..0x147377f), and
    d3_tools' first common (d3t_PlaceTarget, 12 bytes) lies at tl:0x1473780: the common is 17..32 bytes (aligned 32),
-   more than one D3DDISPLAYMODE. Only [0] is used; the array form is ours (round 38, notes/tl-layout-deferred.md) */
+   more than one D3DDISPLAYMODE. Only [0] is used; the array form is ours */
 D3DDISPLAYMODE d8_DisplayMode[2];
 
 /* tl:0x417fe0, frees every adapter (d8_EnumAdapters runs the same loop in its own code) */

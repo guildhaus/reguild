@@ -1,4 +1,4 @@
-/* d2.c (GildeGold_TL.exe) -- the TL's the d2 unit (the 2D GUI layer) on Direct3D 8 textures: src/d2.c's TL form (notes/build-reasons.md, Target tl, units).
+/* d2.c (GildeGold_TL.exe) -- the TL's the d2 unit (the 2D GUI layer) on Direct3D 8 textures: src/d2.c's TL form.
    The description below is the exe file's; addresses are the exe's unless marked tl:. */
 /* d2.c -- 0x4687a0..0x476b90, probably D:\develop\Units\d2.v1\D2.C (memory tag "d2:d2_LoadObj", messages
    "d2_Show", "d2_OpenInputIcon()", "d2_OpenSlider"; GFX.C of the same directory follows): the 2D GUI layer.
@@ -524,7 +524,7 @@ void d2_AddShape(int x, int y, int w, int h, D2VIEW *buf) {
 
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place are ours
    (between d2_AddShape and d2_GetPic), the minimum that has the fitted key (256, 31):
@@ -1113,7 +1113,7 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    parenthesised; the function is 4688 against its room 4704 until the greyed arm's head (+0x942) is found: the
    image evaluates the subtrahends of `(spr3->h - spr0->h) / 2` and `(spr3->w - spr1->w) / 2` first (the
    eviction `mov ecx, eax`, tl:0x45bbfd; tl:0x45c3cd), ours the minuends; no spelling, cast or declaration
-   order found gives that order (notes/tl-layout-deferred.md, round 43). Round 45 (tools/c1ids): every
+   order found gives that order. Round 45 (tools/c1ids): every
    remaining difference is an operand order decided by the residues (id & 3) of field-address temporaries; the
    oracle (C2's hash hooked) gives the image's bytes under five residue relations. `x = w->x;` before the three
    clip / hit tests and `(flen = (float)len) - pos1` move the value-number walk so that four of them hold (2257 ->
@@ -1121,8 +1121,7 @@ int d2_WinOpenSlider(int x, int y, int len, int p4, int p5, int pic,
    pair need two more walk entries anywhere between w->x's and spr3->h's first entries, or the equivalent; the
    `(float)` around the quotient in the first pos1 arm's tile count and in n (one cvt entry each: c1ids solve,
    code-neutral otherwise) gives the image's bytes. Ours: the image only shows the operand orders; the same cast
-   in the other pos1 arm instead is byte too, the cast on every tile count is not (notes/tl-layout-deferred.md,
-   round 46) */
+   in the other pos1 arm instead is byte too, the cast on every tile count is not */
 void d2_DrawSlider(int id, D2SURF *surf) {
   D2OBJ *w;
   D2SHP *spr0, *spr1, *spr3, *spr6;
@@ -4690,7 +4689,7 @@ void d2_RaiseViewWindows(int v) {
    B of view * 0xaf and A1 / A2 of the version-2 / version-0 parent loads as the strength reducer re-expresses
    them: (Qp & 0x3ff) <= 0x17 < (Qt & 0x3ff), (B & 0x3ff) < (A1 & 0x3ff), (A2 & 0x3ff), i.e. A2 - Qp <= 1023 - x
    and A1 - B >= 1025 with x = Qp & 0x3ff in 8..23. Three things of ours meet them (OURS-FIT, each marked where
-   it stands; notes/tl-layout-deferred.md, round 89):
+   it stands):
    - the version records through casts of r, no D2FORM2 * / D2FORM0 * block locals: a copy local costs about
      eight walk entries a field when C2 propagates it (105 here, all between Qp and A1), and A2 - Qp was 1104;
    - five self-assignments in front of the parent object's store: 20 walk entries between B and Qp and 3

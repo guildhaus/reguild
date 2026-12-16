@@ -6172,7 +6172,6 @@ d2_RedrawView (TL, 500 -> byte; scratch r65 ev.py / vnid.py / shift.py / shiftlo
   d3_CornerCB partly; two (ai_CreditListWindow, d2_MakeSurface) were a single priority (MakeSurface's tie
   broken by `th <<= 1` for `th *= 2`); one (d2_QueueShape) a climb round-1 hit. A probe control of 0 (hkdiff's
   skeleton equal) marks the draft as scheduling or operand order, not registers.
-  The table: notes/tl-layout-deferred.md, round 46.
 - **An allocation difference can be a statement-order difference upstream (round 46, TL d2_DrawTextLine 1114 ->
   byte, 48 bytes over the room -> room)**: the image's loop head read a byte into al and compared the register,
   with two constant stores scheduled around the compare (`mov al, [edi + tbl]; mov [skip], 0; cmp al, 0x24; mov
@@ -9420,7 +9419,7 @@ Effects from outside the function's text: headers, a struct or extern that moves
      give.
   4. Judge with the whole build (`dcp build` / `dcp check <target>`), not the unit. Count only instruction or
      encoding changes inside functions, not call targets or data addresses that moved with /OPT:ICF or the
-     commons (notes/tl-layout-deferred.md).
+     commons.
 - **Applied (TL D3SURF / D3MESHSUB / D3MESH, include/d3.h)**: the previous worker's layout added 5 members (k = 5:
   ls_ReadSaveHeader, ai_CalcAngriff and he_RunBurglary fell; with 24 or 32 ai_CalcMeisterWache fell). The image's
   own evidence then removed 5. The TL's D3MESH has a matrix in its 0x40 bytes after lightScale (tl:0x447830,
@@ -11841,7 +11840,7 @@ Unsolved hunks and what was tried on them. Read before repeating a round on the 
   (the field read again, no ob local: every later `w->h + w->y` loads y first as the image) and the counters
   re-used (the objects' i for the side loop, k for the top pieces): `sh * i` keeps sh first and the k == n - 1
   arm is no longer cross-jumped. Left: the frame slots (the image's two frame loops count in [esp+0x10]).
-- **cm_RunCouncilSession (TL, -16)**: a declaration-count casualty (notes/tl-layout-deferred.md). Round 8: with
+- **cm_RunCouncilSession (TL, -16)**: a declaration-count casualty. Round 8: with
   5, 6, 9..15 or 20..39 dummy externs in front of it the function is at room and only the +0x145e reload pair
   differs; unused locals inside it (1..11) do nothing (the count that matters is before the definition).
 - **d3fl_PrepareWater (TL, +16)**: round 8 fixed the meaning of the tile-region walk (reg < 0xff: the row offset

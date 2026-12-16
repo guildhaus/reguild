@@ -1,4 +1,4 @@
-/* gfx.c (GildeGold_TL.exe) -- GFX.C of the TL's d2 unit: src/gfx.c's TL form (notes/build-reasons.md, Target tl, units).
+/* gfx.c (GildeGold_TL.exe) -- GFX.C of the TL's d2 unit: src/gfx.c's TL form.
    The description below is the exe file's; addresses are the exe's unless marked tl:. */
 /* gfx.c -- 0x476b90..0x479d00 of the "d2" 2D layer, probably D:\develop\Units\d2.v1\GFX.C (its own TU,
    not d2.c's): the item list shown next to the pointer (id / amount pairs, drawn with the pointer picture), pointer

@@ -4,12 +4,8 @@
 #   .toolchain\cmake\bin\cmake --preset vc6  (CMakePresets.json: Ninja, build-cmake/, cmake/vc6.cmake)
 #   .toolchain\cmake\bin\cmake --build --preset verify  (build, then compare with the originals; --preset vc6 only builds)
 #
-# This file is the build: dcp reads it from build-cmake/ (decompanion.toml [build]) and declares none of it. The
-# evidence for each setting (compiler/linker, cflags, archives, library_order, link_time, kind, exports_def,
-# resources, units, include and library dirs) is in notes/build-reasons.md, word for word as decompanion.toml held it
-# up to b36b41f1: change a setting here, change its reason there. Every tool and library comes from .toolchain/
-# (README.md, Toolchain); the game install's path is the one the bootstrap saved in .toolchain/game-dir (or
-# -DGAME_DIR=...).
+# Every tool and library comes from .toolchain/ (README.md, Toolchain); the game install's path is the one the
+# bootstrap saved in .toolchain/game-dir (or -DGAME_DIR=...).
 cmake_minimum_required(VERSION 3.25)
 project(gildegold C)
 
@@ -47,9 +43,9 @@ foreach(f "${VC6_ROOT}/VC98/Bin/LNKCRT.dll" "${DXSDK6}/include/ddraw.h" "${DXSDK
 endforeach()
 option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log dcp reads: members loaded, ICF groups, /OPT:REF removals)" OFF)
 
-# include_dirs (notes/build-reasons.md, Toolchain), then VC98/Include: INCLUDE, after the units' /Iinclude
+# include_dirs, then VC98/Include: INCLUDE, after the units' /Iinclude
 set(VC6_SYSTEM_INCLUDE "${DXSDK6}/include" "${VC6_ROOT}/VC98/Include")
-# lib_dirs (notes/build-reasons.md, Toolchain: the original's import libraries by name), then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
+# lib_dirs (the original's import libraries by name), then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
 set(VC6_LIBPATH "${PSDK}/Lib" "${DXSDK81}/lib" "${MSS}/lib-long" "${VC6_ROOT}/VC98/Lib")
 
 # --- the build's helpers (tools/build/*.c), compiled here by the toolchain's own CL: no other compiler is needed.
@@ -97,8 +93,7 @@ endforeach()
 # relative to it (LINK runs there): Ninja writes a path under the build dir relative, so the link lines do not grow
 # with the checkout's path. CMake's Ninja generator moves a link statement longer than about 7200 characters into a
 # response file, which dcp does not read; with absolute paths the TL's is near that wherever the repository lies.
-# The copies are the same bytes (configure_file copies again when a library changes). Reason: notes/build-reasons.md,
-# Toolchain, the libraries' paths on the link line.
+# The copies are the same bytes (configure_file copies again when a library changes).
 set(VC6_LIBS
   "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
   "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/uuid.lib"
@@ -122,7 +117,7 @@ foreach(d IN LISTS VC6_LIBPATH)
 endforeach()
 
 # =================================================================================================== GildeGold.exe
-# The exe (reasons: notes/build-reasons.md, Target exe): the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
+# The exe : the original's sha256, cflags /O2 /Gy, DCP_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
 # The object order is the link order dcp derived from the image's addresses (no units were declared for
 # the exe; this list is build/link/exe/link.rsp's, mapped to its units).
 set(EXE_SHA256 d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074)
@@ -198,7 +193,7 @@ target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
   "${L}/LIBC.LIB")
 
 # ====================================================================================================== server.dll
-# The server (reasons: notes/build-reasons.md, Target server; the units order's evidence is there): cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
+# The server : cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
 # units = the object order.
 set(SERVER_UNITS
   src/adler32.c src/srv/udp.c src/srv/compress.c src/crc32.c src/deflate.c src/err.c src/gzio.c src/infblock.c
@@ -220,7 +215,7 @@ target_link_libraries(server PRIVATE
   "${L}/LIBCMT.LIB")
 
 # =============================================================================================== GildeGold_TL.exe
-# The TL, the Direct3D 8 build of the game (reasons: notes/build-reasons.md, Target tl): cflags /O2 /Gy /MT,
+# The TL, the Direct3D 8 build of the game: cflags /O2 /Gy /MT,
 # DCP_TARGET_tl, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a87ac, the exe's resources, the libraries of the image's
 # Rich header and import directory. The units are the exe's in the exe's order, but for dd_vesa, which the TL
 # replaces by d8_vesa (src/tl/d8_vesa.c, the image's own name for it); the TL lacks d3_shade, dd_color, surf and
@@ -229,32 +224,30 @@ set(TL_SHA256 cd40c06ee82db8e240a32d50f24481dfa980594a6faebd5c55989ef08cb2f6d0)
 set(TL_UNITS ${EXE_UNITS})
 list(TRANSFORM TL_UNITS REPLACE "^src/dd_vesa\\.c$" "src/tl/d8_vesa.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_engine\\.c$" "src/tl/d3_engine.c")
-# the TL's texture manager (Direct3D 8, 0x70-byte slots): notes/build-reasons.md, Target tl, units
+# the TL's texture manager (Direct3D 8, 0x70-byte slots)
 list(TRANSFORM TL_UNITS REPLACE "^src/ts_texture\\.c$" "src/tl/ts_texture.c")
-# the TL's surfaces (Direct3D 8 textures, 0x5c-byte D2SURF) and shapes: notes/build-reasons.md, Target tl, units
+# the TL's surfaces (Direct3D 8 textures, 0x5c-byte D2SURF) and shapes
 list(TRANSFORM TL_UNITS REPLACE "^src/surface\\.c$" "src/tl/surface.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/shp\\.c$" "src/tl/shp.c")
-# the TL's d3_d3d / d3_scene (Direct3D 8 render states, viewport, textures): notes/build-reasons.md, Target tl, units
+# the TL's d3_d3d / d3_scene (Direct3D 8 render states, viewport, textures)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_d3d\\.c$" "src/tl/d3_d3d.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_scene\\.c$" "src/tl/d3_scene.c")
-# the TL's sky (Direct3D 8 vertex / index buffers, 0x390-byte D3SKY): notes/build-reasons.md, Target tl, units
+# the TL's sky (Direct3D 8 vertex / index buffers, 0x390-byte D3SKY)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_sky\\.c$" "src/tl/d3_sky.c")
-# the TL's lights (Direct3D 8 device lights; d3_ShadeInit / d3_ShadeReset in their place): notes/build-reasons.md,
-# Target tl, units
+# the TL's lights (Direct3D 8 device lights; d3_ShadeInit / d3_ShadeReset in their place)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_light\\.c$" "src/tl/d3_light.c")
-# the TL's d3_anim (animated points written into a D3DX mesh): notes/build-reasons.md, Target tl, units
+# the TL's d3_anim (animated points written into a D3DX mesh)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_anim\\.c$" "src/tl/d3_anim.c")
-# the TL's ground (Direct3D 8 meshes per tile type, water vertex / index buffers): notes/build-reasons.md, Target tl,
-# units
+# the TL's ground (Direct3D 8 meshes per tile type, water vertex / index buffers)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_fl\\.c$" "src/tl/d3_fl.c")
-# the TL's mirror (a reflected world transform, no outline planes): notes/build-reasons.md, Target tl, units
+# the TL's mirror (a reflected world transform, no outline planes)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_mir\\.c$" "src/tl/d3_mir.c")
-# the TL's particles (Direct3D 8 point sprites): notes/build-reasons.md, Target tl, units
+# the TL's particles (Direct3D 8 point sprites)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_par\\.c$" "src/tl/d3_par.c")
-# the TL's shadows (Direct3D 8 render to texture): notes/build-reasons.md, Target tl, units
+# the TL's shadows (Direct3D 8 render to texture)
 list(TRANSFORM TL_UNITS REPLACE "^src/d3s\\.c$" "src/tl/d3s.c")
 # the TL's 2D layer (a new version of the d2 unit, D:\develop\Units\d2.v1\: d2 and GFX.C) and its rewritten d3 tools,
-# BGF loader, shadow map and matrices: notes/build-reasons.md, Target tl, units
+# BGF loader, shadow map and matrices
 list(TRANSFORM TL_UNITS REPLACE "^src/d2\\.c$" "src/tl/d2.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/gfx\\.c$" "src/tl/gfx.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_tools\\.c$" "src/tl/d3_tools.c")
@@ -263,12 +256,12 @@ list(TRANSFORM TL_UNITS REPLACE "^src/d3_sm\\.c$" "src/tl/d3_sm.c")
 list(TRANSFORM TL_UNITS REPLACE "^src/d3_mat\\.c$" "src/tl/d3_mat.c")
 list(REMOVE_ITEM TL_UNITS src/d3_shade.c)
 # dd_color is our split of Dd_vesa.c: its dd_RGB / dd_SplitRGB / dd_Line are d8_vesa's in the TL, one of the
-# objects the TL lacks (notes/build-reasons.md, Target tl, units: Rich Utc12_C x154)
+# objects the TL lacks (Rich Utc12_C x154)
 list(REMOVE_ITEM TL_UNITS src/dd_color.c)
 # shp_asm, the 8-bit software shape blitters, has no code, data (its d2_ShpDataOfs = 50) or caller in the TL; in its
 # place after shp the TL links its Direct3D shapes, the second of its two shape objects (src/tl/shp_d3d.c: d2_LoadBank
 # does not know shp's d2_GetFileShape), and surf, an object without surviving code or data, is out so that the Rich
-# header's 154 stay (notes/build-reasons.md, Target tl, units, round 34)
+# header's 154 stay
 list(TRANSFORM TL_UNITS REPLACE "^src/shp_asm\\.c$" "src/tl/shp_d3d.c")
 list(REMOVE_ITEM TL_UNITS src/surf.c)
 
@@ -323,7 +316,7 @@ foreach(t tl tl_mss32lib)
   target_include_directories(${t} PRIVATE include)
 endforeach()
 target_link_options(tl PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold_TL.map")
-# the .res after the objects as the exe's; library_order (notes/build-reasons.md, Target tl)
+# the .res after the objects as the exe's; library_order
 target_link_libraries(tl PRIVATE "${tl_res_dir}/exe.res"
   "${L}/kernel32.lib" "${L}/user32.lib" "${L}/gdi32.lib" "${L}/advapi32.lib"
   "${L}/ole32.lib" "${L}/winmm.lib" "${L}/ws2_32.lib" "${L}/uuid.lib"

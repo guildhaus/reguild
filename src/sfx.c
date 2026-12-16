@@ -39,8 +39,7 @@ __declspec(dllimport) int __stdcall AIL_service_stream(HSTREAM stream, int fillu
    once (tools/iat/mss32joint.py; the nearest to the exe's, 8 functions moved: sfx_SetRedistDir / sfx_MsCount,
    sfx_ActiveSamples, sfx_GetSampleVolume, sfx_SetSampleRate, sfx_SetSampleOffset / sfx_GetSampleOffset,
    sfx_GetSampleLoopCount), chosen among those that keep the TL's /OPT:ICF survivors (60 of 64). The exe keeps its
-   own places: they are part of the exe's /OPT:ICF fit, which no joint placement keeps (notes/tl-layout-deferred.md,
-   rounds 26 and 37). Both arrangements are ours; the original had one. */
+   own places: they are part of the exe's /OPT:ICF fit, which no joint placement keeps (notes/vc6-data.md, "IAT / INT order is a qsort"). Both arrangements are ours; the original had one. */
 #ifndef DCP_TARGET_tl
 /* unlinked, removed by /OPT:REF: IAT order */
 void sfx_SetRedistDir(char *dir) { AIL_set_redist_directory(dir); }
@@ -903,7 +902,7 @@ int sfx_StreamDriver(HSTREAM s) {
 #ifdef DCP_TARGET_tl /* the TL's version of this unit */
 extern int gm_GoodBld[732]; /* f3gm's */
 /* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   (notes/vc6-data.md, "How LINK 6.00.8447 /OPT:ICF picks the survivor"). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
    relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
    image keeps. What this unit lost there is unknown: name, body and place are ours
    (between sfx_StreamDriver and sfx_NumDrivers), the minimum that has the fitted key (16, 1):

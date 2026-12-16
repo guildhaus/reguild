@@ -416,7 +416,7 @@ unsigned char bmp_Save24(char *path, int w, int h, unsigned char *data) {
    members' commons (rsqrt_nr's statics tl:0x1521f40). LINK gives a common to the first object in link order with a
    tentative definition of it and lays the groups out in reverse link order (notes/vc6-data.md, "Whole-exe: the
    common area order"), so its owner is one of the three objects before udp: bio, bio_rw or bmp, none of which has
-   another common (all three give the same image). Which of them, and the form, are ours (round 38,
-   notes/tl-layout-deferred.md): a tentative definition of the queue's size here; shp_d3d declares it extern. */
+   another common (all three give the same image). Which of them, and the form, are ours (see
+   notes/vc6-data.md, "Whole-exe: the common area order"): a tentative definition of the queue's size here; shp_d3d declares it extern. */
 unsigned char d2_Quads[0x400][0xac];
 #endif
