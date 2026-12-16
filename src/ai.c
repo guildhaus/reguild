@@ -2006,7 +2006,7 @@ void ai_CalcMeisterDiebe(AICHAR *ch) {
         bt = &ai_BTypesPtr[bb->type];
         if (bb->owner != ch->bld->owner && bb->owner != 0xffff &&
             !(bb->flags5a & 1) && bb->owner != ai_PlayerChar->id &&
-            !gm_IsHomeType(bb) && bt->kind != '!' && he_NoProtectionEvent(bb)) {
+            !gm_IsHomeType(bb) && bt->kind != gt_STATUE && he_NoProtectionEvent(bb)) {
           if (!bb->object || !ord_GetGridCell(&bb->object->pos, &i, &j))
             w = 0.0f;
           else
@@ -2289,7 +2289,7 @@ void ai_CalcMeisterRaeuber(AICHAR *ch) {
           bt = &ai_BTypesPtr[bb->type];
           if (bb->owner != ch->bld->owner && bb->owner != 0xffff &&
               !(bb->flags5a & 1) && bb->owner != ai_PlayerChar->id &&
-              !gm_IsHomeType(bb) && bt->kind != '!') {
+              !gm_IsHomeType(bb) && bt->kind != gt_STATUE) {
             if (!bb->object || !ord_GetGridCell(&bb->object->pos, &i, &j))
               w = 0.0f;
             else
@@ -6115,7 +6115,7 @@ int ai_MeisterTradeFernEinkauf(AICHAR *ch, AIOBJ *b) {
                         msg.dst[nB + 3] = bl->id;
                         n = min(amt, sl->buyAmount);
                         msg.amount[nB] = n;
-                        if (bl->type == 'G')
+                        if (bl->type == gb_KONTOR)
                             exp[bl->playerSlot] = (int)(n * sl->price + exp[bl->playerSlot]);
                         nB++;
                     }
@@ -6292,7 +6292,7 @@ int ai_MeisterTradeFernEinkauf2(AICHAR *ch, AIOBJ *b) {
             msg.dst[nB + 3] = bl->id;
             n = min(amt, sl->buyAmount);
             msg.amount[nB] = n;
-            if (bl->type == 'G')
+            if (bl->type == gb_KONTOR)
               exp[bl->playerSlot] = (int)(n * sl->price + exp[bl->playerSlot]);
             nB++;
           }

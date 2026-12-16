@@ -571,7 +571,7 @@ void ai_ShowBldCarts(SVBOOK *book, AIBLD *bld) {
         txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 1, dest);
     } else {
       dest = gm_ObjectBuilding(ai_BldCarts[i]);
-      if (dest->type == 'D')
+      if (dest->type == gb_TRANSPORT_STADT)
         dest = ai_MarketBuilding;
       txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 1, dest);
     }
@@ -620,7 +620,7 @@ void ai_UpdateBldCarts(SVBOOK *book, AIBLD *bld) {
         txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 1, dest);
     } else {
       dest = gm_ObjectBuilding(ai_BldCarts[i]);
-      if (dest->type == 'D')
+      if (dest->type == gb_TRANSPORT_STADT)
         dest = ai_MarketBuilding;
       txt_Format(text, TXT_MN_PERSONALBUCH_TRANSPORTER + 2, dest);
     }
@@ -6641,7 +6641,7 @@ void ai_BuildingWindow(AIBLD *bld) {
       continue;
     if (d2_PointerObj == techBtn) {
       d2_SetViewEnabled(win, 0);
-      ai_TechTreeWindow(bld, 0xfd);
+      ai_TechTreeWindow(bld, ob_AUSSEN_RAUM);
       d2_SetViewEnabled(win, 1);
       continue;
     }
@@ -6847,7 +6847,7 @@ void ai_ManagedBuildingWindow(AIBLD *bld) {
       continue;
     if (d2_PointerObj == techBtn) {
       d2_SetViewEnabled(win, 0);
-      ai_TechTreeWindow(bld, 0xfd);
+      ai_TechTreeWindow(bld, ob_AUSSEN_RAUM);
       d2_SetViewEnabled(win, 1);
     } else if (d2_PointerObj == renovateBtn) {
       d2_SetViewEnabled(win, 0);
@@ -8785,12 +8785,13 @@ int ai_UseGoodDistrust(AICHAR *ch, G8USE *use);
 /* the unit's data in the original's order: .rdata gm_SpecialItemGroups 0x5eed94 and its count (this object's named
    constants, after lc.c's literals 52.0f / 0.435f / 0.48f; its literal 128.0 follows), .data ai_ChildWindowId 0x62c418
    (the first of the block, after lc.c's strings) .. "panel\useobj", .bss 0x6f2f60 .. 0x6f2f84 and the common rows */
+/* clang-format off */
 const G7GRP gm_SpecialItemGroups[3] = {
-    {0x1f, {0x1cd, 0x1ce, 0x1cf, 0, 0, 0, 0, 0, 0, 0}},
-    {0x20, {0x1d0, 0x1d1, 0x1d2, 0x1d3, 0, 0, 0, 0, 0, 0}},
-    {0x1e,
-     {0x1ca, 0x1cb, 0x1cc, 0, 0, 0, 0, 0, 0,
-      0}}}; /* 0x5eed94, the item groups of the good kinds 0x1f, ' ' and 0x1e (3 x 0x15 bytes; lc.c's ai_FindItemGroup walks them to 0x5eedd3) */
+    {gb_STEINBRUCH, {ob_ZIEGEL, ob_GRANIT, ob_SCHIEFER, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_MINE, {ob_EISEN, ob_SILBER, ob_GOLD, ob_EDELSTEIN, 0, 0, 0, 0, 0, 0}},
+    {gb_WALDSTUECK, {ob_KIEFERNBRETT, ob_BUCHENBRETT, ob_EICHENBRETT, 0, 0, 0, 0, 0, 0, 0}}
+}; /* 0x5eed94, the item groups of the building kinds gb_STEINBRUCH, gb_MINE and gb_WALDSTUECK (3 x 0x15 bytes; lc.c's ai_FindItemGroup walks them to 0x5eedd3) */
+/* clang-format on */
 const int gm_SpecialItemGroupCount =
     3; /* 0x5eedd4, the number of gm_SpecialItemGroups; no reader in the surviving code (ai_FindItemGroup compares to the end address). Name a guess from the value and the place */
 int ai_ChildWindowId =

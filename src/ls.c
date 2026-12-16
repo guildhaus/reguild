@@ -454,10 +454,10 @@ int ls_WriteBuildings(VFSFILE *f) {
           LS_W(&b->plants[j].size, 1)
           LS_W(&b->plants[j].state, 1)
         }
-      } else if (c == 'H' || c == 'I' || c == 'J') {
+      } else if (c == gb_TOTENFELD || c == gb_GOTTESACKER || c == gb_FRIEDHOF) {
         if (gv_WriteGraveyard(f, b) == 0)
           return 0;
-      } else if (c == 'K' || c == 'L' || c == 'M') {
+      } else if (c == gb_DOMIZIL || c == gb_BURG || c == gb_SCHLOSS) {
         if (ahm_WriteRecord(f, b) == 0)
           return 0;
       } else {
@@ -1501,7 +1501,7 @@ int ls_ReadBuildings(VFSFILE *f) {
         LS_R(&b->plants[j].state, 1)
         b->plants[j].obj = 0;
       }
-    } else if (c == 'H' || c == 'I' || c == 'J') {
+    } else if (c == gb_TOTENFELD || c == gb_GOTTESACKER || c == gb_FRIEDHOF) {
       if (ls_Version >= 0x10047) {
         if (gv_ReadGraveyard((void *)f, b) == 0)
           return 0;
@@ -1509,7 +1509,7 @@ int ls_ReadBuildings(VFSFILE *f) {
         LS_R(b->kindData, 0x30)
         b->yard = gv_AllocGraveyard(b);
       }
-    } else if (c == 'K' || c == 'L' || c == 'M') {
+    } else if (c == gb_DOMIZIL || c == gb_BURG || c == gb_SCHLOSS) {
       if (ls_Version >= 0x10049) {
         if (ahm_ReadRecord((void *)f, b) == 0)
           return 0;

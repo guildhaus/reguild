@@ -350,8 +350,8 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   while (bld != 0) {
     if (n >= 0x100)
       break;
-    if (bld->type != 'D' && bld->type != 'E' && (bld->flags5a & 1) == 0 &&
-        (bld->type != 'G' || hall != 0)) {
+    if (bld->type != gb_TRANSPORT_STADT && bld->type != gb_TRANSPORT_UMLAND && (bld->flags5a & 1) == 0 &&
+        (bld->type != gb_KONTOR || hall != 0)) {
       m->marks[n].bld = bld;
       n++;
     }
@@ -372,7 +372,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     d2_LastWindow = m->screen;
     d2_LastWindowPtr = &d2_WinsTbl[d2_LastWindow];
     /* the products nested as written: unnested, VC6 factors them into (dir * K + 0.5) * size * scale */
-    if (m->marks[i].bld->type == 'G') {
+    if (m->marks[i].bld->type == gb_KONTOR) {
       x = (int)((((float)dirs[m->marks[i].bld->side][0] * hm->size) *
                  ai_MapCellScale) *
                     0.48f +
@@ -402,7 +402,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
     m->marks[i].cellZ = y;
     d2_MoveObj(d2_LastWindowPtr->x + x, d2_LastWindowPtr->y + y,
                m->marks[i].ctrl);
-    if (m->marks[i].bld->type == 'G') {
+    if (m->marks[i].bld->type == gb_KONTOR) {
       strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
              ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
     } else {
@@ -440,7 +440,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
       d2_Objs_ptr[m->marks[i].ctrl].captionY = -1;
       d2_Objs_ptr[m->marks[i].ctrl].style = 0x43;
       d2_Objs_ptr[m->marks[i].ctrl].capfont = 0x56;
-      if (m->marks[i].bld->type == 'G') {
+      if (m->marks[i].bld->type == gb_KONTOR) {
         strcpy(d2_Objs_ptr[m->marks[i].ctrl].caption,
                ai_PlayerSlotsArr[m->marks[i].bld->playerSlot].name);
       } else {
@@ -1013,8 +1013,8 @@ G8SETTING *ai_FindSetting(int id) {
   return 0;
 }
 /* 0x5a84d0, the item group of a building (102 B): its type byte is looked up as the key of a group (a
-   G7GRP: the key byte and ten good ids) in the three special groups gm_SpecialItemGroups (the kinds ' ', 0x1e
-   and 0x1f) first, then in the 37 groups of gm_BuildingItemGroups; the group or 0 */
+   G7GRP: the key byte and ten good ids) in the three special groups gm_SpecialItemGroups (the kinds gb_MINE, gb_WALDSTUECK
+   and gb_STEINBRUCH) first, then in the 37 groups of gm_BuildingItemGroups; the group or 0 */
 
 const G7GRP *ai_FindItemGroup(AIBLD *bld) {
   char c;
@@ -1022,7 +1022,7 @@ const G7GRP *ai_FindItemGroup(AIBLD *bld) {
   int i;
 
   c = bld->type;
-  if (c == ' ' || c == gb_WALDSTUECK || c == gb_STEINBRUCH) {
+  if (c == gb_MINE || c == gb_WALDSTUECK || c == gb_STEINBRUCH) {
     i = 0;
     for (q = (unsigned char *)&gm_SpecialItemGroups[0].key;
          (intptr_t)q < (intptr_t)&gm_SpecialItemGroups[3].key; q += 0x15, i++)

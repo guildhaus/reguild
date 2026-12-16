@@ -2534,8 +2534,8 @@ void init_OpenTown(void) {
   ord_UpdateStatistics();
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
-    if (b->masterId == 0xffff && b->type != 'E' && b->type != 'D' &&
-        b->type != 'F') {
+    if (b->masterId == 0xffff && b->type != gb_TRANSPORT_UMLAND && b->type != gb_TRANSPORT_STADT &&
+        b->type != gb_TRANSPORT_FERN) {
       AIMSG m2;
 
       m2.type = 0x1b;

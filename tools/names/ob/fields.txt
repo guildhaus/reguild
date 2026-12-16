@@ -38,3 +38,4 @@ A:ai_FindUsableGoodIndex#0
 A:ai_OpenItemTooltip#0
 A:ai_DrawGoodsCell#3
 A:init_ShowBuildingScene#1
+A:ai_TechTreeWindow#1 room: gm_Query(list, 1, 0, room), criterion 0 the type

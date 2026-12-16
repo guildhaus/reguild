@@ -57,7 +57,8 @@ def literal(c, text):
     neg=False
     if c.kind==CK.UNARY_OPERATOR:
         return None
-    if c.kind!=CK.INTEGER_LITERAL: return None
+    # character literals too: the decompiler printed some ids as characters (bt->kind != '!', bl->type == 'G')
+    if c.kind not in (CK.INTEGER_LITERAL, CK.CHARACTER_LITERAL): return None
     ex=c.extent
     if ex.start.file is None: return None
     f=ex.start.file.name.replace('\\','/')
@@ -67,6 +68,9 @@ def literal(c, text):
         except Exception: return None
         text[f]=s
     sp=s[ex.start.offset:ex.end.offset]
+    if c.kind==CK.CHARACTER_LITERAL:
+        if not re.fullmatch(r"'[^\\']'",sp): return None
+        return (f,ex.start.line,ex.start.column,ex.start.offset,ex.end.offset,sp,ord(sp[1]))
     if not re.fullmatch(r'(0[xX][0-9a-fA-F]+|[0-9]+)[uUlL]*',sp): return None
     return (f,ex.start.line,ex.start.column,ex.start.offset,ex.end.offset,sp,int(re.match(r'0[xX][0-9a-fA-F]+|[0-9]+',sp).group(0),0))
 OPS={'==':'EQ','!=':'NE','=':'Assign','<':'LT','>':'GT','<=':'LE','>=':'GE'}

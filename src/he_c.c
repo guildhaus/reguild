@@ -2257,7 +2257,7 @@ void he_RunHerbGathering(AIJOB *e) {
         if (o == 0)
           break;
         season = gm_ClockSeason(&ai_Time_rec);
-        if (ai_BTypesPtr[b->type].kind == ' ')
+        if (ai_BTypesPtr[b->type].kind == gt_SCHNEIDEREI)
           amount = (int)((util_Random(6) + 9) * h->herbsN *
                          (gm_BuildingSkill(b, 0x1e, 1) * (1.0 / 90) + 1.0));
         else

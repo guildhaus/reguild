@@ -7626,7 +7626,7 @@ float gm_Liking(unsigned a, unsigned b, int c) {
   for (; i < 0x100; i++, bp++) {
     if (bp->type != 0 && bp->owner == ai_Chars[a].id) {
       t = &ai_BTypesPtr[bp->type];
-      if (t->kind == '!' && t->level > best)
+      if (t->kind == gt_STATUE && t->level > best)
         best = t->level;
       if (best >= 3)
         break;
@@ -8037,46 +8037,47 @@ GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, the template of the 0x55 goods r
     { ob_VOODOOPUPPE, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT }
 };
 /* clang-format on */
+/* clang-format off */
 G7GRP gm_BuildingItemGroups[37] = {
-    {41, {0, 0, 468, 341, 342, 0, 0, 0, 0, 0}},
-    {42, {0, 0, 468, 341, 342, 344, 343, 0, 0, 0}},
-    {43, {0, 0, 468, 0, 341, 342, 344, 343, 345, 346}},
-    {50, {469, 0, 0, 347, 348, 0, 0, 0, 0, 0}},
-    {51, {469, 0, 347, 348, 349, 350, 0, 0, 0, 0}},
-    {52, {469, 0, 347, 348, 349, 350, 352, 351, 0, 0}},
-    {33, {471, 0, 0, 0, 365, 366, 0, 0, 0, 0}},
-    {34, {471, 0, 0, 0, 365, 366, 367, 368, 0, 0}},
-    {35, {471, 0, 0, 0, 365, 366, 367, 368, 369, 370}},
-    {23, {472, 0, 0, 371, 372, 0, 0, 0, 0, 0}},
-    {24, {472, 0, 0, 371, 372, 373, 375, 0, 0, 0}},
-    {25, {472, 0, 0, 371, 372, 373, 375, 376, 374, 0}},
-    {47, {470, 0, 0, 353, 354, 0, 0, 0, 0, 0}},
-    {48, {470, 0, 0, 353, 354, 355, 356, 0, 0, 0}},
-    {49, {470, 0, 0, 353, 354, 355, 356, 357, 358, 0}},
-    {53, {0, 0, 0, 0, 473, 377, 378, 0, 0, 0}},
-    {54, {0, 0, 0, 473, 377, 378, 379, 380, 0, 0}},
-    {55, {0, 0, 0, 473, 377, 378, 379, 380, 381, 382}},
-    {20, {474, 0, 0, 0, 359, 360, 0, 0, 0, 0}},
-    {21, {474, 0, 0, 0, 359, 360, 361, 362, 0, 0}},
-    {22, {474, 0, 0, 0, 359, 360, 361, 362, 363, 364}},
-    {72, {552, 0, 0, 0, 553, 554, 0, 0, 0, 0}},
-    {73, {552, 0, 0, 0, 553, 554, 555, 556, 0, 0}},
-    {74, {552, 0, 0, 0, 553, 554, 555, 556, 557, 558}},
-    {31, {463, 461, 462, 0, 0, 0, 0, 0, 0, 0}},
-    {75, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-    {76, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-    {77, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
-    {81, {689, 0, 0, 0, 690, 691, 0, 0, 0, 0}},
-    {82, {689, 0, 0, 0, 690, 691, 692, 693, 0, 0}},
-    {83, {689, 0, 0, 0, 690, 691, 692, 693, 694, 695}},
-    {78, {662, 663, 664, 0, 0, 0, 0, 0, 0, 0}},
-    {79, {662, 663, 664, 665, 666, 0, 0, 0, 0, 0}},
-    {80, {662, 663, 664, 665, 666, 667, 668, 0, 0, 0}},
-    {32, {464, 465, 466, 467, 0, 0, 0, 0, 0, 0}},
-    {30, {458, 459, 460, 0, 0, 0, 0, 0, 0, 0}},
-    {0,
-     {0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0}}}; /* 0x61a348, 37 item groups: a building kind and up to ten object prototypes */
+    {gb_GIESSEREI, {0, 0, ob_BESCHLAG, ob_SILBERRING, ob_RAPIER, 0, 0, 0, 0, 0}},
+    {gb_SCHMIEDE, {0, 0, ob_BESCHLAG, ob_SILBERRING, ob_RAPIER, ob_GROSSSCHWERT, ob_SILBERKETTE, 0, 0, 0}},
+    {gb_GOLDSCHMIEDE, {0, 0, ob_BESCHLAG, 0, ob_SILBERRING, ob_RAPIER, ob_GROSSSCHWERT, ob_SILBERKETTE, ob_GOLDKETTE, ob_GUERTEL_DER_METAPHYSIK}},
+    {gb_TISCHLEREI, {ob_ZAPFEN, 0, 0, ob_GEHSTOCK, ob_SCHUTZKREUZ, 0, 0, 0, 0, 0}},
+    {gb_DRECHSLEREI, {ob_ZAPFEN, 0, ob_GEHSTOCK, ob_SCHUTZKREUZ, ob_KAMM, ob_PISTOLE, 0, 0, 0, 0}},
+    {gb_SAEGEWERK, {ob_ZAPFEN, 0, ob_GEHSTOCK, ob_SCHUTZKREUZ, ob_KAMM, ob_PISTOLE, ob_ARMBRUST, ob_STAB_DES_EDELMANNS, 0, 0}},
+    {gb_SIEDEREI, {ob_POLITUR, 0, 0, 0, ob_BLUME_DER_ZWIETRACHT, ob_GIFTDOLCH, 0, 0, 0, 0}},
+    {gb_DUFTWERKSTATT, {ob_POLITUR, 0, 0, 0, ob_BLUME_DER_ZWIETRACHT, ob_GIFTDOLCH, ob_DARTAGNANS_DUFT, ob_MOSCHUSDUFT, 0, 0}},
+    {gb_PARFUMERIE, {ob_POLITUR, 0, 0, 0, ob_BLUME_DER_ZWIETRACHT, ob_GIFTDOLCH, ob_DARTAGNANS_DUFT, ob_MOSCHUSDUFT, ob_HEILGENDUFT, ob_SCHATTENDOLCH}},
+    {gb_TINKTUREI, {ob_FARBE, 0, 0, ob_AUSDAUERTRANK, ob_BOMBE, 0, 0, 0, 0, 0}},
+    {gb_KRAEUTERLADEN, {ob_FARBE, 0, 0, ob_AUSDAUERTRANK, ob_BOMBE, ob_LEBENSELEXIR, ob_KROETENSCHLEIM, 0, 0, 0}},
+    {gb_ALCHIMISTENSTUBE, {ob_FARBE, 0, 0, ob_AUSDAUERTRANK, ob_BOMBE, ob_LEBENSELEXIR, ob_KROETENSCHLEIM, ob_UNKENDUNK, ob_TOPFGRANATE, 0}},
+    {gb_MAUREREI, {ob_SCHLEIFPAPIER, 0, 0, ob_SCHLEIFSTEIN, ob_STEINKREISEL, 0, 0, 0, 0, 0}},
+    {gb_STEINSCHNEIDEREI, {ob_SCHLEIFPAPIER, 0, 0, ob_SCHLEIFSTEIN, ob_STEINKREISEL, ob_STEINSOLDAT, ob_SCHIEFERTAFEL, 0, 0, 0}},
+    {gb_STEINMETZHUETTE, {ob_SCHLEIFPAPIER, 0, 0, ob_SCHLEIFSTEIN, ob_STEINKREISEL, ob_STEINSOLDAT, ob_SCHIEFERTAFEL, ob_DIAMANT, ob_GLUECKSSTEIN, 0}},
+    {gb_SCHAENKE, {0, 0, 0, 0, ob_WEINGEIST, ob_KOERNERMAHZEIT, ob_DUENNBIER, 0, 0, 0}},
+    {gb_WIRTSHAUS, {0, 0, 0, ob_WEINGEIST, ob_KOERNERMAHZEIT, ob_DUENNBIER, ob_STARKBIER, ob_FAHNENBRAEU_PILSENER, 0, 0}},
+    {gb_GASTHAUS, {0, 0, 0, ob_WEINGEIST, ob_KOERNERMAHZEIT, ob_DUENNBIER, ob_STARKBIER, ob_FAHNENBRAEU_PILSENER, ob_SCHAEDELBRAND, ob_KRAEUTERSCHNAPPS}},
+    {gb_KIRCHE, {ob_PAPIER, 0, 0, 0, ob_GEDICHT, ob_UEBER_TALENTE_I, 0, 0, 0, 0}},
+    {gb_DOM, {ob_PAPIER, 0, 0, 0, ob_GEDICHT, ob_UEBER_TALENTE_I, ob_HASSTIRADE, ob_BRIEF_AUS_ROM, 0, 0}},
+    {gb_KATHEDRALE, {ob_PAPIER, 0, 0, 0, ob_GEDICHT, ob_UEBER_TALENTE_I, ob_HASSTIRADE, ob_BRIEF_AUS_ROM, ob_LAGERPLAN, ob_UEBER_TALENTE_II}},
+    {gb_TOTENFELD, {ob_ECTOPLASMA, 0, 0, 0, ob_KNOCHENARMREIF, ob_SCHAEDELKERZE, 0, 0, 0, 0}},
+    {gb_GOTTESACKER, {ob_ECTOPLASMA, 0, 0, 0, ob_KNOCHENARMREIF, ob_SCHAEDELKERZE, ob_HEXERDOKUMENT_I, ob_DUNKLER_VERFALL, 0, 0}},
+    {gb_FRIEDHOF, {ob_ECTOPLASMA, 0, 0, 0, ob_KNOCHENARMREIF, ob_SCHAEDELKERZE, ob_HEXERDOKUMENT_I, ob_DUNKLER_VERFALL, ob_HEXERDOKUMENT_II, ob_NEKROMANTENROBE}},
+    {gb_STEINBRUCH, {ob_SCHIEFER, ob_ZIEGEL, ob_GRANIT, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_DOMIZIL, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_BURG, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_SCHLOSS, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_NAEHSTUBE, {ob_TUCH, 0, 0, 0, ob_WARME_SOCKEN, ob_WOLLUMHANG, 0, 0, 0, 0}},
+    {gb_SCHNEIDEREI, {ob_TUCH, 0, 0, 0, ob_WARME_SOCKEN, ob_WOLLUMHANG, ob_LEDERWAMS, ob_WAFFENROCK, 0, 0}},
+    {gb_GEWANDSCHNEIDEREI, {ob_TUCH, 0, 0, 0, ob_WARME_SOCKEN, ob_WOLLUMHANG, ob_LEDERWAMS, ob_WAFFENROCK, ob_GOLDGEWIRKTE_SCHAERPE, ob_ZAUBERHUT}},
+    {gb_VAGABUNDENLAGER, {ob_LEDER, ob_FLOETE, ob_WEIDENRUTE, 0, 0, 0, 0, 0, 0, 0}},
+    {gb_ZIGEUNERLAGER, {ob_LEDER, ob_FLOETE, ob_WEIDENRUTE, ob_HYPNOSEPENDEL, ob_DORNROESCHENSPINDEL, 0, 0, 0, 0, 0}},
+    {gb_LAGER_DER_FAHRENSLEUTE, {ob_LEDER, ob_FLOETE, ob_WEIDENRUTE, ob_HYPNOSEPENDEL, ob_DORNROESCHENSPINDEL, ob_KRISTALLKUGEL_OBJEKT, ob_VOODOOPUPPE, 0, 0, 0}},
+    {gb_MINE, {ob_EISEN, ob_SILBER, ob_GOLD, ob_EDELSTEIN, 0, 0, 0, 0, 0, 0}},
+    {gb_WALDSTUECK, {ob_KIEFERNBRETT, ob_BUCHENBRETT, ob_EICHENBRETT, 0, 0, 0, 0, 0, 0, 0}},
+    {0, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}}
+}; /* 0x61a348, 37 item groups: a building kind and up to ten object prototypes */
+/* clang-format on */
 int ai_NextObjectId = 1; /* 0x61a654, the next object id */
 int ai_NextPartyId =
     1; /* 0x61a658, the next party id (ls.c saves and loads it): in this unit's .data block right after ai_NextObjectId */

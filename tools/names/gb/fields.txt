@@ -7,3 +7,4 @@ A:init_BuildingKindName#0
 A:ai_OpenBuildingTooltip#0
 A:gm_BuildingKindSkill#0
 A:gm_BuildingKindCost#1
+F:G7GRP.key gm_BuildingItemGroups: compared with AIBLD.type (amt.c, amt_ai.c)

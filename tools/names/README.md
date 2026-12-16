@@ -56,3 +56,8 @@ groups the code reaches only this way into include/txt_views.h. By hand: `month 
 
 Note: libclang's offsets are byte offsets; the tools decode the sources as latin-1 so that they index the text.
 (Before names round 5 they decoded UTF-8 and missed the literals behind the first non-ASCII character of a file.)
+
+scan.py also takes character literals ('G', '!', ' '): the decompiler printed some ids as characters
+(`bl->type == 'G'` is gb_KONTOR, `bt->kind != '!'` gt_STATUE, ai_FindItemGroup's `c == ' '` gb_MINE). They are named
+only where they reach a vetted sink, like any literal. Left as characters, for want of names in the data: the good
+type '%' (AIGOOD.type), the job kind '(' and the character action '-' (walk, CHACTION.type).

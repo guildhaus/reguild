@@ -12,3 +12,6 @@ A:ai_ScriptQuery#3
 A:ai_CampaignStep#3
 A:gm_FreeCapacity#2
 A:gm_CurrencyFactor#1
+A:sv_SelectPanelObject#1 gm_Query criterion 1: the instance objId, not a type
+F:G7GRP.key the building kind (gb)
+R:gm_ListAmount an amount

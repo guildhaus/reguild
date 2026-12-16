@@ -5422,7 +5422,7 @@ void sv_SpeakPicked(void) {
           break;
         case 0x14:
           if (c->bld != 0) {
-            if (ai_BTypesPtr[c->bld->type].kind == ' ')
+            if (ai_BTypesPtr[c->bld->type].kind == gt_SCHNEIDEREI)
               txt_Format(
                   text,
                   util_Random(3) +

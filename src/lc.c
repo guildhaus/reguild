@@ -2137,7 +2137,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
     return 0;
   }
   idx = util_Random(n);
-  if (ai_BTypesPtr[kind].kind == '!')
+  if (ai_BTypesPtr[kind].kind == gt_STATUE)
     idx = ai_Chars[ai_PlayerId].sex != 1;
   if (ai_BuildingName(kind, bname) == 0)
     return 0;
@@ -2567,7 +2567,7 @@ void ai_HandleMapKey(void) {
     if (p != 0 && sv_OtherSelected == 0) {
       if (ai_FallbackBuilding != 0) {
         r = gm_IsHomeType(p);
-        if (r != 0 && p->type == 'G') {
+        if (r != 0 && p->type == gb_KONTOR) {
           sv_SelectPanelObject(p, 0xfd, "");
           return;
         }
@@ -2575,7 +2575,7 @@ void ai_HandleMapKey(void) {
         return;
       }
       r = gm_IsHomeType(p);
-      if (r == 0 || p->type != 'G') {
+      if (r == 0 || p->type != gb_KONTOR) {
         if (ai_FallbackBuilding == 0 && ai_PlayerBuilding == 0) {
           sv_FlyCameraToObject(p);
           return;
@@ -3055,7 +3055,7 @@ void ai_UpgradeContact(AIBLD *building) {
   while (r != 0) {
     if (ai_ClickedObject != 0 &&
         strcmpi("UPGRADE", ai_ClickedObject->name) == 0)
-      ai_TechTreeWindow(building, 0x2c);
+      ai_TechTreeWindow(building, ob_ARBEITERHUETTE);
     r = sv_RunFrame(ai_UpgradeContact, 0x67fff);
   }
 }
@@ -7050,7 +7050,7 @@ void ai_CityInfoWindow(AIBLD *city, int unused) {
   int n;
   double alpha;
 
-  if (city->type != 'G')
+  if (city->type != gb_KONTOR)
     return;
   corner = d3_FindObject(0, 0x100, 0, "dummy_Kartentisch_RECHTS_UNTEN");
   if (corner != 0)
