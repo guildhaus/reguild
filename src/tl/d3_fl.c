@@ -566,7 +566,11 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    candidate and takes ecx, v10 has no register piece and the blend pass reads `inc ecx`: the blend pass is
    then the image's and the unique pass differs in one instruction (the first compare's two reloads take ecx /
    edx the other way round, tl:0x4359c7). No plain spelling leaves both sums in scratch temporaries (notes,
-   round 89; `c2prio.py il` shows which a spelling gives). */
+   round 89; `c2prio.py il` shows which a spelling gives). Round 93: the two n+1 priorities are exact ties
+   with the pieces it must beat (2560 = 5 references * 2 * P 8 * 32 in the unique pass, 3200 = 5 * 2 * P 10 * 32
+   in the blend pass, both won by n+1's larger tie key): an n+1 piece of 5 references priced in the pass of the
+   cut would be the image's; no spelling gives it yet (a stride in a free local is propagated to the same
+   temporary). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;

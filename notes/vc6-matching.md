@@ -5743,6 +5743,41 @@ no lever because none of them changes the count.
   operand order of the compare (`v00[vmap]`, `*(v00 + vmap)`, byte arithmetic, `-1 ==`) and no-code statements
   in between change nothing. So a scratch-pair swap behind a chain is a sign that the chain's kind (candidate
   or scratch) is not the image's.
+- **The scratch pair, read with c2scr (round 93)**: the two reloads are two scratch temporaries picked by the
+  rover in tuple order (eax busy: the first gets ecx, the second edx; `python tools/c2dag/c2scr.py SRC FUNC
+  --target T --uses [--variants F]`). What swaps is the ORDER of the two reload tuples: v00's first behind
+  candidate chains, vmap's first behind the volatile stores. No free list of scratch registers is involved.
+- **Read a probe's smallest working value as a reference count before searching spellings** (round 93, same
+  function). A priority is references * 2 * P * w (speed mode, see below), so a `C2HACK` addition that works
+  from exactly k * 2 * P * w on says "k more references in a piece priced with this P". In BuildLayers the two
+  separate probes of rounds 58 / 59 (n+1 above the definition pieces in two blocks) are 1536 + 1024 = 2560 and
+  1536 + 1664 = 3200: both exact TIES with the pieces n+1 must beat (5 * 2 * 8 * 32 and 5 * 2 * 10 * 32), won by
+  the larger tie key (1023 fails, 1024 works). One fact, "n+1's piece has 5 references and is priced in the pass
+  that prices the cut pieces", replaces two windows; no spelling that gives it is known yet.
+- **The priority terms as c2.dll has them** (FUN_10707a0b, FUN_107083c2, FUN_1070a181; round 93): with
+  `DAT_107c45a0` set (the speed mode of /O2, the same flag that turns on the Pentium RMW split) a non-constant
+  use or definition costs 2 and the weight is 1 << loop depth; without it the weight is 1 and the costs are 6
+  and `DAT_107b17f8` + 3. P is a bit count of three sets: the unassigned candidates of other passes that are
+  live in the block (by id, +0x1c), the assigned ones referenced in it, and this pass's referenced ones. The
+  priority adds references * P * w per block and subtracts P * w for a block the piece only lives through.
+- **The pressure of a tuple (FUN_10708af7) counts the live assigned values and the unassigned non-constant
+  operands**; a constant operand (`const#0`, the -1 of a compare) is listed in the trace but not counted. So a
+  compare against a constant has one operand less pressure than the same compare against a value, and a block
+  whose top value was cut (n in the blend pass) is one short of the cut its twin gets (the unique pass's v10
+  is cut at the compare, the blend pass's is not).
+- **A one-block piece of 3 or more references stays profitable at savings 0**; only negative savings send it to
+  memory, and then its definition chain is spilled per instruction (`mov [m], r` after every step), which is
+  not the code of a chain built in a scratch temporary. A proxy probe that makes a definition piece
+  unprofitable therefore cannot stand in for the scratch IL (BuildLayers 39 -> 71).
+- **A dead `__asm` reference does not change a variable's class; a live one makes it the escape class** (round
+  93): `if (0) { __asm mov eax, v }` and a `goto`-skipped block leave the code as it is; a reachable `__asm`
+  that names v gives the candidate chain plus a store-back, like `f(&v)`. Neither gives scratch + store.
+- **A stride held in a free local is the temporary** (round 93): `X = map->n + 1;` or `X = map->n; X++;` in any
+  local without other references in the block, and the compare's index read through the same local behind
+  it (`X = v00; if (vmap[X] ..`), are copy-propagated to the IL of the plain text (same bytes). A local that
+  has other references in the block changes the code.
+- **tools: c1ids.compile_text ignores the proxy's probe environment** (C2HACK, C2SAVQ, C2AVAILQ ..); a variant
+  runner that wants probes must call `c2prio.compile_trace(fn, body, env={..})`.
 
 ### Symbol ids are a first-mention order; from the image's lists to the source (round 54)
 

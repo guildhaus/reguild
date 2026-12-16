@@ -3168,3 +3168,101 @@ has the key (5424, 61) in our link, its room's size; a byte version keeps the si
 moves it only among keys of that size (no pivot lies there). Still run `icfsim.py --target tl --dir build/link/tl`
 and the raw compare after it: if a survivor moves, phase 2 from tl_fit_state.txt with the groups that stayed
 right hard is a matter of minutes.
+
+## Round 93 (2026-12-16): d3fl_BuildLayers not reached; the two priorities are exact ties of a 5-reference piece
+
+State unchanged: `d3fl_BuildLayers` dcp 1643 bytes, 39 masked instructions, 5424 bytes against the image's 5419;
+the sources are not touched (comment of the function and notes only). The raw TL image differs only inside it,
+as after round 92.
+
+**The probes, narrowed to their edges** (c2prio.compile_trace with the proxy's environment; `#a7` / `#a9` are
+the (n + 1) temporary's pieces temp#92b#3 / #5 of the unique and the blend vertex block, both 1536 = 3
+references * 2 * P 8 * w 32 from pass 1):
+
+| probe | masked / size |
+| --- | --- |
+| none | 39 / 5424 |
+| `C2HACK=#a7:1023` (2559) | 39 |
+| `C2HACK=#a7:1024` (2560, the v00 / v10 def pieces' priority) | 26 (the unique pass is the image's) |
+| `C2HACK=#a7:1024,#a9:1664` (3200, the blend v00#3's priority) | 17 / 5422 |
+| the same + `C2SAVQ=297:-1000` | 0 / 5419 |
+| `#a9` 2064 and above (3600, vmap#7's, and more) | 78 / 5422 |
+| `#a7` 2600 and above | 98 / 5422 |
+| only `C2SAVQ=297:-1000` | 24 / 5421 |
+| `C2AVAILQ=381:2,382:2,431:2;C2SAVQ=297:-1000` (round 58's) | 0 / 5419 |
+
+Queue insert 297 is the blend pass's v10#3 (id f2, priority 2784, savings 192, 7 references: its definition
+chain and the uses of lines 824 / 835 of the traced text). So the image needs, on the candidate-chain IL:
+(a) n+1 served in front of the two definition pieces in the unique block, (b) the same in the blend block and
+behind vmap#7 (3600), (c) v10's blend piece without a register.
+
+**What is new about (a) and (b): both are EXACT ties.** A queue entry of equal priority is served first when
+its tie key is larger (FUN_10708a6e), and n+1's key is the largest of its block (unique 0x26a against 0x266 /
+0x262, blend 0x469 against 0x465 / 0x461). The smallest working additions are 1024 and 1664: 1536 + 1024 = 2560
+= 5 references * 2 * P 8 * 32, the unique definition pieces' priority of pass 10, and 1536 + 1664 = 3200 = 5 * 2 *
+P 10 * 32, the blend v00#3's of pass 14 (a piece of 7 references: `c2prio explain` gives the block's 5 at P 10 as
+the whole 3200; v10#3, also 7, has 2784). One fact gives both: **an n+1 piece of 5 references that is priced in
+the pass that prices the definition pieces** (P 8 there, P 10 in the blend pass) ties with them in both blocks
+and wins both ties. With 3 references no P gives a tie in both blocks (2560 / 192 is no integer), with 7
+references at pass 1's P 8 (round 59's 3584) the unique block is right only because its window is wide. The
+blend block's `mov ecx, [esi + 4]; inc ecx` (tl:0x4360b4) fits a piece that holds the load of n as well (load
+D, `12 U D`, two uses: 5 operand references); the unique block's `lea ecx, [eax + 1]` beside n live in eax
+does not show where its two other references are. No spelling found that gives such a piece:
+
+- a named stride in a local that is free in the block (`u`, `i`, `m`, `cost`, `mask` `= map->n + 1;` and `= map->n;
+  X++;`), with or without the first compare's index through the same local (`X = v00; if (vmap[X] == -1)`, `vmap[X
+  = v00]`): all copy-propagated to the temporary's IL, 39 / 5424; in `k` (which has other references in the
+  block) 40 / 5430;
+- the stride in one of the two sums' own variables: `v10 = map->n + 1; v00 = y * v10 + x; v10 = (y + 1) * v10 + x;`
+  39 / 5424 (propagated); `v00 = map->n + 1; v10 = (y + 1) * v00 + x; v00 = y * v00 + x;` 43 / 5419 (the image's
+  size, the two sums in the other order: not the image's instruction order); `v10 = v00 + k` 83 / 5419.
+
+**Other forms measured this round** (masked / size):
+
+- the cell test as `continue` (unique, blend, both) 39 / 5424; braces on the `for` 39; `faces += 2` first 232 /
+  5437 and 91 / 5426;
+- the first compare: `vmap[y * (map->n + 1) + x]` recomputed 76 / 5424; `vmap[v10 - map->n - 1]` 120 / 5419; `*(vmap +
+  v00)` 39; `!~vmap[v00]` 81; `vmap[v00] + 1 == 0` 79; `< 0` 42; `0xffffffff` 39; v10's statement behind the `if`
+  129 / 5408;
+- memory forms of the sums: `*(volatile int *)&` on both 1 / 5419 (round 89's probe), on v10 only 61 / 5421, on
+  v00 only 62 / 5424; out of bounds through the neighbour (`(&v00)[1] = ..` 59 / 5392, `(&v10)[-1] = ..` 63 /
+  5435, both 23 / 5408 with a `lea edx, [ebp - 0x1c]; sub edx, 4` in the code);
+- a dead `if (0) { __asm mov eax, v00 }` and a `goto`-skipped one: 39 / 5424 (no effect); a LIVE `__asm`
+  reference of v00 / v10: 41 / 5430, still the candidate chains with a store-back (the escape class of round
+  89), not scratch chains;
+- the definition pieces made unprofitable by the proxy (`C2SAVQ` -257 .. -1000 on inserts 381 / 382): 71 / 5438,
+  with 431 and 297 as well 47 / 5439: the chain is then spilled per instruction, not built in a scratch
+  register. -256 (savings exactly 0) changes nothing: a one-block piece of 3 or more references with savings 0
+  stays profitable.
+
+**Why the three routes are closed on the candidate-chain IL** (model of notes/vc6-matching.md, the terms read
+again from c2.dll this round):
+
+- ORDER: n+1 is priced once, in pass 1, as 3 references * 2 * P 8 * 32; the definition pieces come from the cut
+  of pass 10 (n#13, 4096, takes eax: split marks at v00's `c1` and at the compare) and of pass 14 (vmap#7, 3600,
+  takes eax) with 5 references each. References are operand occurrences of the block's tuples and P counts the
+  block's candidates; both are fixed by the block's instructions, which are the image's.
+- PREFERENCE: `c2prio why` at the definition pieces' choice: scores ecx = 0, edx = 0, ecx by the list order.
+  The only waiting neighbour is n+1 (preference eax:1 from its `12 U: n` in the unique block, none in the
+  blend block); a score comes only from a neighbour's or the piece's own copy partner that already has ecx /
+  edx, and the pieces' partners are n+1 itself (waiting) and y / x (ebx / edi).
+- AVAIL: a value that holds ecx over the definition pieces would have to be defined inside n+1's range and
+  would interfere with n+1 as well.
+
+**The scratch pair of the volatile form, read with c2scr.** The two reloads in front of `cmp [vmap + v00 * 4],
+-1` are two scratch temporaries picked by the rover in tuple order (eax busy with n: the first gets ecx, the
+second edx). With the candidate chains v00's reload is the first tuple (`mov ecx, [v00]`, the image), with the
+volatile stores vmap's is (`mov ecx, [vmap]`). So the one instruction the volatile form leaves is the order of
+two reload tuples, not a register choice; it confirms round 89's conclusion that the image has the candidate
+chains.
+
+**Not analysed**: the driver's middle branch (FUN_1073122d: flag byte 5 bit 4 clear and FUN_1076fe32 true:
+the candidate is skipped) and FUN_10743332's handling of an unprofitable piece of more than one block.
+
+**Next steps.** Find what gives a temporary's piece 5 references in the pass of a cut: the tie arithmetic above
+is the first statement of (a) and (b) as one fact with exact numbers. Candidates: the load of n counted in
+n+1's piece (the blend block's `inc ecx`), i.e. how C2 forms `t = [n]; t = t + 1` against `12 U: k5 n D: t`
+when n has a register piece of its own in the block (unique) or none (blend); and (c) may follow from it (a
+blend n+1 that is cut with the others changes the pressure at v10's later uses). Tools of this round: scratch
+r93 (lib.py: variants under c2prio.compile_trace with probes; c1ids.compile_text ignores the probe
+environment).
