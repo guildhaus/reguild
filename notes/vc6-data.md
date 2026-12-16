@@ -1403,7 +1403,7 @@ original's order (reverse-engineering LINK's name order) is kept for the very en
   7.0(a)'s** (dx7adxf.exe, archive.org dx7adxf, signed; byte-equal to the DX 7.0 disc's): long-format members of
   LINK 5.12.9049 (19.9049 x3 = DirectInputCreateA + descriptor + thunk) and c_dfDI* objects without a comp id
   (0.0 x2). VC98's (19.8034, short), DX 6.1's (no comp ids at all), DX 8.0's (37.8755 / 28.8830) and DX 8.1's
-  (25.9210 / 28.9178) are not it. Sources, hashes and the setup: tools/toolchain/README.md, sdk_libs.py.
+  (25.9210 / 28.9178) are not it. Sources, hashes and the setup: tools/bootstrap.ps1 (formerly sdk_libs.py).
 - **mss32.lib**: VC6 LIB /DEF, LIB /DEF with objects and LINK /DLL all write short import members (tested, also
   `name=internal`, `@n`, NONAME, DATA, CONSTANT): no VC6 tool run on a .def gives the long-format 4.8447 members the
   Rich count (53) asks for. A long mss32.lib (s22's generator, 4.8447 per member) in scratch: Rich 4.8447 2 -> 35,

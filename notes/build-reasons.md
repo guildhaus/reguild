@@ -40,7 +40,7 @@ every library of the link, searched in this order (dcp orders unnamed libraries 
 
 Value: `0x3f7a867a`
 
-the original's file header TimeDateStamp 0x3f7a867a (2003-10-01 07:47:06 UTC); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+the original's file header TimeDateStamp 0x3f7a867a (2003-10-01 07:47:06 UTC); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/lnkcrt, built by tools/bootstrap.ps1; formerly build_lnkcrt.py)
 
 ### kind
 
@@ -95,7 +95,7 @@ every library of the link: the import libraries in the image's import directory 
 
 Value: `0x3f7a8411`
 
-the original's file header TimeDateStamp 0x3f7a8411 (2003-10-01 07:36:49 UTC, eleven minutes before the exe's); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+the original's file header TimeDateStamp 0x3f7a8411 (2003-10-01 07:36:49 UTC, eleven minutes before the exe's); LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/lnkcrt, built by tools/bootstrap.ps1; formerly build_lnkcrt.py)
 
 ### kind
 
@@ -159,7 +159,7 @@ Value: `['{vc6sp5crt}/LIBCMT.LIB', '{dxsdk81}/lib/d3dx8.lib', '{dxsdk81}/lib/dxg
 
 LIBCMT.LIB is the server's, Visual C++ 6.0 SP5's (Utc12_C 8047): Rich Utc12_C 10.8047 x158, Utc12_CPP 11.8047 x10
 (D3DX8's C++ runtime: new / delete, EH, RTTI), Masm613 14.7299 x39, 12.7291 x10, all equal with our link.
-d3dx8.lib is the DirectX 8.1 SDK's (dx81sdk_full.exe, archive.org, Microsoft-signed; tools/toolchain/sdk_libs.py):
+d3dx8.lib is the DirectX 8.1 SDK's (dx81sdk_full.exe, archive.org, Microsoft-signed; tools/bootstrap.ps1, formerly tools/toolchain/sdk_libs.py):
 the image holds D3DX8 (strings of the X file templates, IJG libjpeg, libpng, DXTn), and the SDK's d3dx8.lib alone
 carries the image's library entries: Utc13_CPP 29.9178 x81 (80 C++ members and dxguid's), Masm614 18.8444 x1 (its
 `.\Release\math.obj`, AMD's math, the only 18.8444 member anywhere in the toolchain), 0.0 x8 (its eight
@@ -207,7 +207,7 @@ DirectInput8Create by name, hint 0 as the image's)
 Value: `0x3f7a87ac`
 
 the original's file header TimeDateStamp 0x3f7a87ac (2003-10-01 07:52:12 UTC, five minutes after the exe's);
-LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/build_lnkcrt.py)
+LINK 6 stamps time(NULL), the toolchain's LNKCRT.dll returns %LNKCRT_TIME% for it (tools/toolchain/lnkcrt, built by tools/bootstrap.ps1; formerly build_lnkcrt.py)
 
 ### kind
 
@@ -228,7 +228,7 @@ GROUP_ICON 101 with the same two icons; the icon is extracted from the TL's own 
 Value: `['{dxsdk81}/include', '{dxsdk6}/include']`
 
 the TL calls Direct3DCreate8, D3DX8 and DirectInput8Create (DIRECTINPUT_VERSION 0x800 at 0x4104a4,
-IID_IDirectInput8A), which only the DirectX 8.1 SDK's d3d8.h / d3dx8*.h / dinput.h declare; tools/toolchain/sdk_libs.py
+IID_IDirectInput8A), which only the DirectX 8.1 SDK's d3d8.h / d3dx8*.h / dinput.h declare; tools/bootstrap.ps1 (formerly tools/toolchain/sdk_libs.py)
 installs those headers alone into {dxsdk81}/include, so ddraw.h and d3d.h stay the DirectX 6.1 SDK's as for the
 exe. The image settles it: d3d8.h is the 8.1 SDK's (D3D_SDK_VERSION 220, push 0xdc at tl:0x4180cc; the 8.0 SDK's is
 120), its D3DADAPTER_IDENTIFIER8 0x42c and D3DCAPS8 0xd4 give d8_vesa's adapter record of 0x508 bytes (the image's
@@ -332,4 +332,18 @@ the game includes ddraw.h / dinput.h of the DirectX 6.1 SDK (rea config/build.to
 
 Value: `['{psdk}/Lib', '{dxsdk81}/lib', '{mss}/lib-long']`
 
-the import libraries are the original's, found by name: {psdk}/Lib = the Platform SDK 5.2.3672.1 (Aug 2002, download.microsoft.com, Microsoft-signed cabs) x86 libs kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32: the image's 178 imports of these 7 DLLs carry exactly the libraries' hints (WS2_32: ordinals), and they carry the original's Rich entries exactly (LIB 7.10.2179 x13, user32 alone 7.10.2067 x2; the Feb 2003 PSDK 3790.0 and Nov 2002 3718.1 are all 2179 and miss 43 kernel32/user32 hints by 1..3); {dxsdk81}/lib = the DirectX 8.1 SDK's ddraw.lib (short, LIB 7.00.9210 x2 as the original, hints 7 / 11). They replace VC98's import libraries (19.8034 x17) and the hint-patched copies; LIB lists them first, so LIBC's /DEFAULTLIB:kernel32.lib opens the same file. tools/toolchain/sdk_libs.py fetches and checks them (README.md beside it: sources and sha256); {mss}/lib = mss32.lib built again from the game's own Mss32.dll (Miles 6.1c, 351 exports; tools/toolchain/mss_lib.py: a stub DLL with the same export table linked by VC6 LINK /IMPLIB, so the hints are the DLL's = the image's 31): the 20 AIL_ imports of the functions /OPT:REF removed (the import address table's order, notes/vc6-data.md s28) are not in the image, so a library made from the image's import directory cannot resolve them; {mss}/lib-long is that library after VC6 `LIB /CONVERT` (long-format members, @comp.id 4.8447): the original's format, Rich 4.8447 x53 and 1.0 x191 exactly with it (s29), the IAT stays 212/212 (LINK sorts .idata$5 by member name in either format); not import_defs: VC6 LIB /DEF writes short members only (1.0, no 4.8447), and for a decorated export it cannot make the symbol _AIL_x@4 importing _AIL_x@4 (an entry _AIL_x@4 gives the symbol __AIL_x@4, AIL_x@4 imports AIL_x@4: dcp libs def's draft resolves none of the 31, s30); the stub DLL's LINK /IMPLIB (name type NAME) and LIB /CONVERT are VC6's way to the original's library
+the import libraries are the original's, found by name: {psdk}/Lib = the Platform SDK 5.2.3672.1 (Aug 2002, download.microsoft.com, Microsoft-signed cabs) x86 libs kernel32 user32 gdi32 advapi32 ole32 winmm ws2_32: the image's 178 imports of these 7 DLLs carry exactly the libraries' hints (WS2_32: ordinals), and they carry the original's Rich entries exactly (LIB 7.10.2179 x13, user32 alone 7.10.2067 x2; the Feb 2003 PSDK 3790.0 and Nov 2002 3718.1 are all 2179 and miss 43 kernel32/user32 hints by 1..3); {dxsdk81}/lib = the DirectX 8.1 SDK's ddraw.lib (short, LIB 7.00.9210 x2 as the original, hints 7 / 11). They replace VC98's import libraries (19.8034 x17) and the hint-patched copies; LIB lists them first, so LIBC's /DEFAULTLIB:kernel32.lib opens the same file. tools/bootstrap.ps1 fetches and checks them (README.md, Toolchain; formerly tools/toolchain/sdk_libs.py); {mss}/lib = mss32.lib built again from the game's own Mss32.dll (Miles 6.1c, 351 exports; tools/bootstrap.ps1, formerly tools/toolchain/mss_lib.py: a stub DLL with the same export table linked by VC6 LINK /IMPLIB, so the hints are the DLL's = the image's 31): the 20 AIL_ imports of the functions /OPT:REF removed (the import address table's order, notes/vc6-data.md s28) are not in the image, so a library made from the image's import directory cannot resolve them; {mss}/lib-long is that library after VC6 `LIB /CONVERT` (long-format members, @comp.id 4.8447): the original's format, Rich 4.8447 x53 and 1.0 x191 exactly with it (s29), the IAT stays 212/212 (LINK sorts .idata$5 by member name in either format); not import_defs: VC6 LIB /DEF writes short members only (1.0, no 4.8447), and for a decorated export it cannot make the symbol _AIL_x@4 importing _AIL_x@4 (an entry _AIL_x@4 gives the symbol __AIL_x@4, AIL_x@4 imports AIL_x@4: dcp libs def's draft resolves none of the 31, s30); the stub DLL's LINK /IMPLIB (name type NAME) and LIB /CONVERT are VC6's way to the original's library
+
+### the libraries' paths on the link line
+
+Value: the archives as copies in build-cmake/lib/ (`${L}/kernel32.lib` ...), `/LIBPATH:..\.toolchain\...`
+
+the same libraries in the same order, only spelt shorter: CMake's Ninja generator writes a link statement whose
+build line and variables exceed 8191 - 1000 characters with a response file (@CMakeFiles\<target>.rsp;
+cmNinjaNormalTargetGenerator / cmGlobalNinjaGenerator::WriteBuild, CMake 4.4.3; the link rule's own length does not
+count, it is written after the statement), and dcp reads the link line only. Each archive stands twice in the
+statement (input and LINK_LIBRARIES), so with absolute paths its length grows with the checkout's path: the TL's was
+7100 with C:/Tools and 8212 with .toolchain under C:/Users/.../gildegold. Paths under the build dir are written
+relative, so the archives are copied there (configure_file COPYONLY: the same bytes) and /LIBPATH is relative to the
+build dir (LINK runs there): GildeGold.exe 6509, GildeGold_TL.exe 6406 characters wherever the repository lies. The
+three images stay equal (dcp build).

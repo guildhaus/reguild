@@ -1,7 +1,6 @@
-# Toolchain file: Visual C++ 6.0 SP5 + Processor Pack (cl 12.00.9044, LINK 6.00.8447 patched to LNKCRT.dll:
-# tools/toolchain/README.md). Use it as
+# Toolchain file: Visual C++ 6.0 SP5 + Processor Pack in .toolchain/msvc6 (README.md, Toolchain). Use it as
 #
-#   cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake [-DVC6_ROOT=...]
+#   cmake --preset vc6   (CMakePresets.json; tools/bootstrap.cmd installs the toolchain and runs it)
 #
 # CMake does not know cl 12.00, and its MSVC support assumes newer compilers: /showIncludes, -MD runtime selection,
 # manifests, `cmake -E vs_link_exe` and cmcldeps. So the compiler is forced without detection, and the rule variables
@@ -10,7 +9,8 @@
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR x86)
 
-set(VC6_ROOT "C:/Tools/MSVC600-SP5PP-qsort" CACHE PATH "Visual C++ 6.0 root (VC98/, Common/MSDev98/); LINK patched to LNKCRT.dll")
+# VC98/ and Common/MSDev98/ of the install tools/bootstrap.ps1 makes (README.md, Toolchain)
+get_filename_component(VC6_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.toolchain/msvc6" ABSOLUTE)
 
 set(CMAKE_C_COMPILER "${VC6_ROOT}/VC98/Bin/CL.EXE")
 set(CMAKE_LINKER "${VC6_ROOT}/VC98/Bin/LINK.EXE" CACHE FILEPATH "VC6 LINK" FORCE)

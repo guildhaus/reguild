@@ -1,0 +1,27 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "vc6",
+      "displayName": "VC6 (the toolchain tools/bootstrap.cmd installs into .toolchain/)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-cmake",
+      "toolchainFile": "${sourceDir}/cmake/vc6.cmake",
+      "cacheVariables": {
+        "CMAKE_MAKE_PROGRAM": "${sourceDir}/.toolchain/ninja/ninja.exe"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "vc6",
+      "configurePreset": "vc6"
+    },
+    {
+      "name": "verify",
+      "displayName": "build, then compare each image with the original",
+      "configurePreset": "vc6",
+      "targets": ["verify"]
+    }
+  ]
+}

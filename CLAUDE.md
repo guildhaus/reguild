@@ -21,8 +21,8 @@ The goal is the byte match. The way there is to reconstruct the original sources
   library order, object order (the server's units), link time, subsystem, exports and resources are set there.
   decompanion.toml holds only the build directory, each target's original (path, sha256) and the build's `output`,
   and [paths].
-- Configure once per checkout (CMake and Ninja are WinLibs', in `[paths] ninja`'s directory):
-  `cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake -DCMAKE_MAKE_PROGRAM=<ninja.exe>`.
+- Setup once per checkout: `tools\bootstrap.cmd "<game install>"`. Everything about the toolchain is in README.md,
+  Toolchain; keep it there and nowhere else.
 - A build setting needs evidence like any source change. Write its reason in notes/build-reasons.md (where every
   reason that decompanion.toml once held is kept) and point to it from the setting's comment in CMakeLists.txt.
 - tools/ holds the research tools of the matching phase. Those that call dcp (tools/target.py and its users,
@@ -31,7 +31,7 @@ The goal is the byte match. The way there is to reconstruct the original sources
 
 ## dcp
 
-The build is CMake + Ninja (`cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake`, then `dcp build`). dcp
+The build is CMake + Ninja (`tools\bootstrap.cmd` once, then `dcp build`). dcp
 compares the built images with the originals item by item; every command runs from the project root, prints plain
 lines (addresses `0x%08x`) and exits 1 when something is wrong.
 

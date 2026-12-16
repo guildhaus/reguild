@@ -1,6 +1,7 @@
 /build/
 .dcp/
 __pycache__/
-.venv/
 decompanion.local.toml
 /build-cmake/
+/.toolchain/
+/CMakeUserPresets.json

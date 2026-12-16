@@ -1,13 +1,15 @@
-# gildegold without dcp: GildeGold.exe and server.dll built by VC6 through CMake + Ninja.
+# gildegold without dcp: GildeGold.exe, server.dll and GildeGold_TL.exe built by VC6 through CMake + Ninja.
 #
-#   cmake -G Ninja -B build-cmake --toolchain cmake/vc6.cmake
-#   cmake --build build-cmake
+#   tools\bootstrap.cmd "<game install>"     (once: the toolchain into .toolchain/, then the configure below)
+#   .toolchain\cmake\bin\cmake --preset vc6  (CMakePresets.json: Ninja, build-cmake/, cmake/vc6.cmake)
+#   .toolchain\cmake\bin\cmake --build --preset verify  (build, then compare with the originals; --preset vc6 only builds)
 #
 # This file is the build: dcp reads it from build-cmake/ (decompanion.toml [build]) and declares none of it. The
 # evidence for each setting (compiler/linker, cflags, archives, library_order, link_time, kind, exports_def,
 # resources, units, include and library dirs) is in notes/build-reasons.md, word for word as decompanion.toml held it
-# up to b36b41f1: change a setting here, change its reason there. The external directories mirror decompanion.toml's
-# [paths]; each machine gives its own with -D (or a CMakeUserPresets.json).
+# up to b36b41f1: change a setting here, change its reason there. Every tool and library comes from .toolchain/
+# (README.md, Toolchain); the game install's path is the one the bootstrap saved in .toolchain/game-dir (or
+# -DGAME_DIR=...).
 cmake_minimum_required(VERSION 3.25)
 project(gildegold C)
 
@@ -22,24 +24,58 @@ foreach(v CMAKE_C_FLAGS CMAKE_EXE_LINKER_FLAGS CMAKE_SHARED_LINKER_FLAGS CMAKE_C
 endforeach()
 set(CMAKE_BUILD_TYPE "" CACHE STRING "" FORCE)
 
-set(GAME_DIR  "C:/Program Files/GOG Galaxy/Games/The Guild Gold" CACHE PATH "the GOG install of The Guild Gold (the originals; read only)")
-set(DXSDK6    "C:/Tools/DXSDK61"   CACHE PATH "DirectX 6.1 SDK")
-set(DXSDK7    "C:/Tools/DXSDK7A"   CACHE PATH "DirectX 7.0a SDK dinput.lib")
-set(DXSDK81   "C:/Tools/DXSDK81"   CACHE PATH "DirectX 8.1 SDK libs")
-set(MSS       "C:/Tools/MSS61C"    CACHE PATH "mss32.lib made again from Mss32.dll (tools/toolchain/mss_lib.py)")
-set(VC6SP5CRT "C:/Tools/VC6SP5CRT" CACHE PATH "VC6 SP5 LIBCMT.LIB")
-set(PSDK      "C:/Tools/PSDK3672"  CACHE PATH "Platform SDK 5.2.3672.1 x86 import libs")
+# the toolchain's parts (tools/bootstrap.ps1; VC6_ROOT is cmake/vc6.cmake's)
+set(TOOLCHAIN "${CMAKE_SOURCE_DIR}/.toolchain")
+set(DXSDK6    "${TOOLCHAIN}/dxsdk61")    # DirectX 6.1 SDK headers (ddraw.h, d3d.h, dinput.h of every target)
+set(DXSDK7    "${TOOLCHAIN}/dxsdk7a")    # DirectX 7.0a SDK dinput.lib
+set(DXSDK81   "${TOOLCHAIN}/dxsdk81")    # DirectX 8.1 SDK libs, the TL's Direct3D 8 headers
+set(MSS       "${TOOLCHAIN}/mss61c")     # mss32.lib made again from the game's Mss32.dll
+set(VC6SP5CRT "${TOOLCHAIN}/vc6sp5crt")  # VC6 SP5 LIBCMT.LIB
+set(PSDK      "${TOOLCHAIN}/psdk3672")   # Platform SDK 5.2.3672.1 x86 import libs
+# the game install (the originals; read only): -DGAME_DIR, else the bootstrap's .toolchain/game-dir
+if(NOT GAME_DIR AND EXISTS "${TOOLCHAIN}/game-dir")
+  file(READ "${TOOLCHAIN}/game-dir" GAME_DIR)
+  string(STRIP "${GAME_DIR}" GAME_DIR)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${TOOLCHAIN}/game-dir")
+endif()
+foreach(f "${VC6_ROOT}/VC98/Bin/LNKCRT.dll" "${DXSDK6}/include/ddraw.h" "${DXSDK7}/lib/dinput.lib"
+    "${DXSDK81}/lib/d3dx8.lib" "${MSS}/lib-long/mss32.lib" "${VC6SP5CRT}/LIBCMT.LIB" "${PSDK}/Lib/Kernel32.Lib"
+    "${GAME_DIR}/GildeGold.exe")
+  if(NOT EXISTS "${f}")
+    message(FATAL_ERROR "${f} is missing: run tools\\bootstrap.cmd \"<game install>\" (README.md)")
+  endif()
+endforeach()
 option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log dcp reads: members loaded, ICF groups, /OPT:REF removals)" OFF)
-
-find_program(PYTHON NAMES python3 python REQUIRED)
 
 # include_dirs (notes/build-reasons.md, Toolchain), then VC98/Include: INCLUDE, after the units' /Iinclude
 set(VC6_SYSTEM_INCLUDE "${DXSDK6}/include" "${VC6_ROOT}/VC98/Include")
 # lib_dirs (notes/build-reasons.md, Toolchain: the original's import libraries by name), then VC98/Lib: LINK's library search (the objects' /DEFAULTLIB: LIBC, LIBCMT, OLDNAMES, uuid)
 set(VC6_LIBPATH "${PSDK}/Lib" "${DXSDK81}/lib" "${MSS}/lib-long" "${VC6_ROOT}/VC98/Lib")
 
+# --- the build's helpers (tools/build/*.c), compiled here by the toolchain's own CL: no other compiler is needed.
+# Configuring again (Ninja does it when a helper's source changes) compiles them again.
+set(VC6_HELPERS "${CMAKE_BINARY_DIR}/helpers")
+file(MAKE_DIRECTORY "${VC6_HELPERS}")
+file(TO_NATIVE_PATH "${VC6_ROOT}/VC98" n_vc98)
+file(TO_NATIVE_PATH "${VC6_ROOT}/Common/MSDev98/Bin" n_msdev)
+foreach(h vc6cl extract_assets)
+  set(src "${CMAKE_SOURCE_DIR}/tools/build/${h}.c")
+  file(TO_NATIVE_PATH "${src}" n_src)
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" -E env --unset=CL --unset=_CL_ --unset=LNKCRT_TIME
+            "PATH=${n_vc98}\\Bin;${n_msdev};$ENV{SystemRoot}\\System32"
+            "INCLUDE=${n_vc98}\\Include" "LIB=${n_vc98}\\Lib"
+            "${CMAKE_C_COMPILER}" /nologo /O2 /W3 "/Fe${h}.exe" "${n_src}" advapi32.lib
+    WORKING_DIRECTORY "${VC6_HELPERS}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE out)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "compiling tools/build/${h}.c failed:\n${out}")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${src}")
+endforeach()
+
 # --- the compiler launcher: cwd = the source dir, paths relative (VC6 spells __FILE__ as the command line does)
-set(launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}")
+set(launcher "${VC6_HELPERS}/vc6cl.exe" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}")
 foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
   list(APPEND launcher --sysinclude "${d}")
 endforeach()
@@ -57,12 +93,31 @@ foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
   list(APPEND vc6_include_env --modify "INCLUDE=path_list_append:${nd}")
 endforeach()
 
+# --- the libraries the links name, copied into the build dir (lib/, beside the targets' mss32.lib), and /LIBPATH
+# relative to it (LINK runs there): Ninja writes a path under the build dir relative, so the link lines do not grow
+# with the checkout's path. CMake's Ninja generator moves a link statement longer than about 7200 characters into a
+# response file, which dcp does not read; with absolute paths the TL's is near that wherever the repository lies.
+# The copies are the same bytes (configure_file copies again when a library changes). Reason: notes/build-reasons.md,
+# Toolchain, the libraries' paths on the link line.
+set(VC6_LIBS
+  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
+  "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/uuid.lib"
+  "${DXSDK7}/lib/dinput.lib" "${DXSDK81}/lib/dxguid.lib" "${DXSDK81}/lib/ddraw.lib" "${DXSDK81}/lib/strmiids.lib"
+  "${DXSDK81}/lib/d3d8.lib" "${DXSDK81}/lib/d3dx8.lib" "${DXSDK81}/lib/dinput8.lib"
+  "${VC6_ROOT}/VC98/Lib/LIBC.LIB" "${VC6SP5CRT}/LIBCMT.LIB")
+set(L "${CMAKE_BINARY_DIR}/lib")
+foreach(l IN LISTS VC6_LIBS)
+  get_filename_component(n "${l}" NAME)
+  configure_file("${l}" "${L}/${n}" COPYONLY)
+endforeach()
+
 set(link_common /OPT:REF /OPT:ICF /MACHINE:IX86)
 if(VC6_LINK_VERBOSE)
   list(APPEND link_common /VERBOSE)
 endif()
 foreach(d IN LISTS VC6_LIBPATH)
-  file(TO_NATIVE_PATH "${d}" nd)
+  file(RELATIVE_PATH rd "${CMAKE_BINARY_DIR}" "${d}")
+  file(TO_NATIVE_PATH "${rd}" nd)
   list(APPEND link_common "/LIBPATH:${nd}")
 endforeach()
 
@@ -105,9 +160,9 @@ add_custom_command(
 set(exe_res_dir "${CMAKE_BINARY_DIR}/res/exe")
 add_custom_command(
   OUTPUT "${exe_res_dir}/icon_101.ico"
-  COMMAND "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py" --image "${GAME_DIR}/GildeGold.exe"
+  COMMAND "${VC6_HELPERS}/extract_assets.exe" --image "${GAME_DIR}/GildeGold.exe"
           --sha256 ${EXE_SHA256} --out "${exe_res_dir}" icon_101.ico
-  DEPENDS "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py"
+  DEPENDS "${VC6_HELPERS}/extract_assets.exe"
   COMMENT "assets of the original GildeGold.exe"
   VERBATIM)
 file(TO_NATIVE_PATH "${exe_res_dir}" n_res_dir)
@@ -137,10 +192,10 @@ target_link_options(exe PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGol
 # after the objects the .res (LINK runs CVTRES on it; dcp put it last of the objects: as an EXTERNAL_OBJECT source
 # CMake would list it first), then library_order, each the declared archive or the first of its name in lib_dirs
 target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
-  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
-  "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${DXSDK7}/lib/dinput.lib"
-  "${exe_lib_dir}/mss32.lib" "${DXSDK81}/lib/dxguid.lib" "${DXSDK81}/lib/ddraw.lib" "${DXSDK81}/lib/strmiids.lib"
-  "${VC6_ROOT}/VC98/Lib/LIBC.LIB")
+  "${L}/kernel32.lib" "${L}/user32.lib" "${L}/gdi32.lib" "${L}/advapi32.lib"
+  "${L}/ole32.lib" "${L}/winmm.lib" "${L}/ws2_32.lib" "${L}/dinput.lib"
+  "${exe_lib_dir}/mss32.lib" "${L}/dxguid.lib" "${L}/ddraw.lib" "${L}/strmiids.lib"
+  "${L}/LIBC.LIB")
 
 # ====================================================================================================== server.dll
 # The server (reasons: notes/build-reasons.md, Target server; the units order's evidence is there): cflags /O2 /Gy /MT, DCP_TARGET_server, LINK /DLL /DEF:src/server.def, link_time 0x3f7a8411,
@@ -161,8 +216,8 @@ target_include_directories(server PRIVATE include)
 file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}/src/server.def" n_def)
 target_link_options(server PRIVATE ${link_common} "/DEF:${n_def}" "/MAP:server.map")
 target_link_libraries(server PRIVATE
-  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/winmm.lib"
-  "${VC6SP5CRT}/LIBCMT.LIB")
+  "${L}/kernel32.lib" "${L}/user32.lib" "${L}/ws2_32.lib" "${L}/winmm.lib"
+  "${L}/LIBCMT.LIB")
 
 # =============================================================================================== GildeGold_TL.exe
 # The TL, the Direct3D 8 build of the game (reasons: notes/build-reasons.md, Target tl): cflags /O2 /Gy /MT,
@@ -218,7 +273,7 @@ list(TRANSFORM TL_UNITS REPLACE "^src/shp_asm\\.c$" "src/tl/shp_d3d.c")
 list(REMOVE_ITEM TL_UNITS src/surf.c)
 
 # the compiler launcher of the TL: the DirectX 8.1 SDK's headers (d3d8.h, d3dx8.h, dinput.h 8) before the exe's
-set(tl_launcher "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/vc6cl.py" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}"
+set(tl_launcher "${VC6_HELPERS}/vc6cl.exe" --root "${CMAKE_SOURCE_DIR}" --vc6 "${VC6_ROOT}"
     --sysinclude "${DXSDK81}/include")
 foreach(d IN LISTS VC6_SYSTEM_INCLUDE)
   list(APPEND tl_launcher --sysinclude "${d}")
@@ -242,9 +297,9 @@ add_custom_command(
 set(tl_res_dir "${CMAKE_BINARY_DIR}/res/tl")
 add_custom_command(
   OUTPUT "${tl_res_dir}/icon_101.ico"
-  COMMAND "${PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py" --image "${GAME_DIR}/GildeGold_TL.exe"
+  COMMAND "${VC6_HELPERS}/extract_assets.exe" --image "${GAME_DIR}/GildeGold_TL.exe"
           --sha256 ${TL_SHA256} --out "${tl_res_dir}" icon_101.ico
-  DEPENDS "${CMAKE_SOURCE_DIR}/tools/build/extract_assets.py"
+  DEPENDS "${VC6_HELPERS}/extract_assets.exe"
   COMMENT "assets of the original GildeGold_TL.exe"
   VERBATIM)
 file(TO_NATIVE_PATH "${tl_res_dir}" n_tl_res_dir)
@@ -270,7 +325,19 @@ endforeach()
 target_link_options(tl PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold_TL.map")
 # the .res after the objects as the exe's; library_order (notes/build-reasons.md, Target tl)
 target_link_libraries(tl PRIVATE "${tl_res_dir}/exe.res"
-  "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
-  "${PSDK}/Lib/ole32.lib" "${PSDK}/Lib/winmm.lib" "${PSDK}/Lib/ws2_32.lib" "${PSDK}/Lib/uuid.lib"
-  "${tl_lib_dir}/mss32.lib" "${DXSDK81}/lib/d3d8.lib" "${DXSDK81}/lib/d3dx8.lib" "${DXSDK81}/lib/dxguid.lib"
-  "${DXSDK81}/lib/ddraw.lib" "${DXSDK81}/lib/strmiids.lib" "${DXSDK81}/lib/dinput8.lib" "${VC6SP5CRT}/LIBCMT.LIB")
+  "${L}/kernel32.lib" "${L}/user32.lib" "${L}/gdi32.lib" "${L}/advapi32.lib"
+  "${L}/ole32.lib" "${L}/winmm.lib" "${L}/ws2_32.lib" "${L}/uuid.lib"
+  "${tl_lib_dir}/mss32.lib" "${L}/d3d8.lib" "${L}/d3dx8.lib" "${L}/dxguid.lib"
+  "${L}/ddraw.lib" "${L}/strmiids.lib" "${L}/dinput8.lib" "${L}/LIBCMT.LIB")
+
+# ========================================================================================================== verify
+# Build all three, then compare each with the game install's original byte for byte (cmake/verify.cmake):
+#   .toolchain\cmake\bin\cmake --build --preset verify
+add_custom_target(verify
+  COMMAND "${CMAKE_COMMAND}" -P "${CMAKE_SOURCE_DIR}/cmake/verify.cmake"
+    "$<TARGET_FILE:exe>" "${GAME_DIR}/GildeGold.exe"
+    "$<TARGET_FILE:server>" "${GAME_DIR}/server/server.dll"
+    "$<TARGET_FILE:tl>" "${GAME_DIR}/GildeGold_TL.exe"
+  DEPENDS exe server tl
+  COMMENT "compare with the originals in ${GAME_DIR}"
+  VERBATIM)

@@ -1,5 +1,5 @@
 # The rule variables of the VC6 toolchain (included by CMakeCInformation through CMAKE_USER_MAKE_RULES_OVERRIDE_C).
-# Each is the command dcp ran. Only the paths differ (see tools/build/vc6cl.py).
+# Each is the command dcp ran. Only the paths differ (see tools/build/vc6cl.c).
 
 set(CMAKE_C_OUTPUT_EXTENSION .obj)
 set(CMAKE_EXECUTABLE_SUFFIX .exe)
