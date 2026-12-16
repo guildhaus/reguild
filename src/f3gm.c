@@ -2395,6 +2395,20 @@ int cm_SendCreateCharacter(unsigned char a, int b, int c, unsigned short d,
 void *cm_GetSlotValue(int h);                /* 0x4c3b10 */
 int cm_SendNewParty(void *p);                /* 0x4c4fa0 */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+extern int gm_GoodBld[732]; /* f3gm's */
+/* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place are ours
+   (between gm_AddHealth and gm_PartnerStep), the minimum that has the fitted key (32, 1):
+   2 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
+void icf_f3gm_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  gm_GoodBld[0] = a;
+}
+#endif
 /* 0x4fccc0, the birth step of the character c, a woman (sex 1, kind below 10, alive, b1b1 0, no flag 0x40000)
    with the partner o: a pregnancy above 1.0 is reset below 0 and, with the partner there, a child (kind 8) of
    the two is created at the house of the father or the mother; when one of the parents is a player (kind 6 / 7)

@@ -9482,6 +9482,26 @@ Effects from outside the function's text: headers, a struct or extern that moves
   "d3_light.h"` flips d3_MirDrawObject (esi/edi order); only re-matching it unblocks the canonical-header rule.
   The include in d3_anim.c adds 2 instructions to d3anim_CreatePath and d3anim_CreateMorphAnim.
 
+### Removed functions that exist only for the link (/OPT:ICF fit, round 92)
+- **A file-scope `extern` in front of a removed function can cost a later function of the unit its bytes**: the
+  TL's `icf_sv_1` with `extern int gm_GoodBld[732];` in front of sv_SetPanelEnabled took 4 bytes from
+  sv_LoadGroundplan three functions further down (round 91 knew ai_EvaluateProduction / ai_CalcAngriff). The key
+  of such a function decides the fold survivors, its exact place often does not: `tlfit nbh` with KEEPKEY=1 and
+  PLO / PHI lists the unit's places of equal score (here ten in a row), take one behind the function that fell.
+- **The declaration alone can be the cost, at file or block scope**: with gm_GoodBld declared anywhere in rt.c
+  rt_EditPointDialog loads `mov ebx, [esp + 0x14]` in front of `mov edi, [esp + 0xe8]` instead of behind it
+  (tl:0x4ad379, 9 bytes), whatever the removed function's place, parameter order or the scope of the `extern`.
+  The same stores into a global the unit already has (`((int *)&rt_EditRoute)[i] = a;`, the same `mov [disp32],
+  eax` and one DIR32 each, key unchanged) cost nothing: tlfit.py OWNSYM names such a unit's global.
+- **A unit that defines the array itself needs the `extern` only in front of its first declaration** (f3gm.c:
+  gm_GoodBld is declared at line 3081; a removed function further up got C2065 without it). tlfit.py apply
+  writes it by that rule.
+- **A function the targets have at two places has two definitions in its file, each in its #if**
+  (he_RunFinePayment, the exe's place and the TL's): a function that belongs in front of it in the TL's object
+  goes in front of the definition nearest below the TL's preceding function (he_AllocPunishment), not the first
+  in the file. After every apply compare the linked array with the model's (icfsim.py --dump against the dump plus
+  the state): one function one place off was 4 wrong fold groups and 3148 more bytes of the raw image.
+
 ### Prototype order and lint errors
 - **C2040 ('differs in levels of indirection from', two signatures that print the same)**: a call before the
   file-scope prototype assumed `int f()`. Put the prototype block above the first use (ecmd.c).

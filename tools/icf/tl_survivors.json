@@ -148,6 +148,9 @@
   "members": [
    "createmesh.obj:?LockVB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z",
    "createmesh.obj:?LockVB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z"
+  ],
+  "not_with": [
+   "createmesh.obj:?LockIB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z"
   ]
  },
  {
@@ -155,6 +158,9 @@
   "members": [
    "createmesh.obj:?LockIB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z",
    "createmesh.obj:?LockIB@?$GXTri3Mesh@I$0A@$0?0@@QAEJPAPAEK@Z"
+  ],
+  "not_with": [
+   "createmesh.obj:?LockVB@?$GXTri3Mesh@G$00$0PPPP@@@QAEJPAPAEK@Z"
   ]
  },
  {
@@ -419,6 +425,9 @@
   "members": [
    "cd3dxcodec.obj:??_GCD3DXCodec_UYVY@@UAEPAXI@Z",
    "cd3dxcodec.obj:??_GCD3DXCodec_YUY2@@UAEPAXI@Z"
+  ],
+  "not_with": [
+   "cd3dxcodec.obj:??1CD3DXCodec_UYVY@@UAE@XZ"
   ]
  },
  {
@@ -426,6 +435,9 @@
   "members": [
    "cd3dxcodec.obj:??1CD3DXCodec_UYVY@@UAE@XZ",
    "cd3dxcodec.obj:??1CD3DXCodec_YUY2@@UAE@XZ"
+  ],
+  "not_with": [
+   "cd3dxcodec.obj:??_GCD3DXCodec_YUY2@@UAEPAXI@Z"
   ]
  },
  {
@@ -517,6 +529,9 @@
   "members": [
    "jmemnobs.obj:?jpeg_get_large@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z",
    "jmemnobs.obj:?jpeg_get_small@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z"
+  ],
+  "not_with": [
+   "jmemnobs.obj:?jpeg_free_small@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z"
   ]
  },
  {
@@ -525,6 +540,9 @@
    "jmemnobs.obj:?jpeg_free_large@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z",
    "jmemnobs.obj:?jpeg_free_small@D3DX@@YAXPAUjpeg_common_struct@1@PAXI@Z",
    "zutil.obj:?zcfree@D3DX@@YAXPAX0@Z"
+  ],
+  "not_with": [
+   "jmemnobs.obj:?jpeg_get_large@D3DX@@YAPAXPAUjpeg_common_struct@1@I@Z"
   ]
  },
  {
@@ -578,36 +596,6 @@
   ]
  },
  {
-  "survivor": "_agi_NextMat",
-  "members": [
-   "_agi_NextMat",
-   "_bgi_NextMat"
-  ]
- },
- {
-  "survivor": "_d3t_InflateObjectTree",
-  "members": [
-   "_ch_InflateModel",
-   "_d2_FlushDirty",
-   "_d2_FreeLightTable",
-   "_d2_ScrolledNotify",
-   "_d3d_Exit",
-   "_d3fl_Exit",
-   "_d3io_NoopCallback",
-   "_d3t_InflateObjectTree",
-   "_he_NoHandler",
-   "_he_NoHandlerB",
-   "_main_Nothing"
-  ]
- },
- {
-  "survivor": "_ai_MsgNoOp@rmsg",
-  "members": [
-   "_ai_MsgNoOp@rmsg",
-   "_tr_static_init@trees"
-  ]
- },
- {
   "survivor": "_ch_CreateLowPolyBody",
   "members": [
    "_ai_BuyObjectApDecide",
@@ -633,6 +621,43 @@
   ]
  },
  {
+  "survivor": "_d3t_InflateObjectTree",
+  "members": [
+   "_ch_InflateModel",
+   "_d2_FlushDirty",
+   "_d2_FreeLightTable",
+   "_d2_ScrolledNotify",
+   "_d3d_Exit",
+   "_d3fl_Exit",
+   "_d3io_NoopCallback",
+   "_d3t_InflateObjectTree",
+   "_he_NoHandler",
+   "_he_NoHandlerB",
+   "_main_Nothing"
+  ]
+ },
+ {
+  "survivor": "_agi_NextMat",
+  "members": [
+   "_agi_NextMat",
+   "_bgi_NextMat"
+  ]
+ },
+ {
+  "survivor": "_ai_MsgNoOp@rmsg",
+  "members": [
+   "_ai_MsgNoOp@rmsg",
+   "_tr_static_init@trees"
+  ]
+ },
+ {
+  "survivor": "_gm_SumListAmounts",
+  "members": [
+   "_gm_SumListAmounts",
+   "_gm_SumListMoney"
+  ]
+ },
+ {
   "survivor": "_ai_UseGoodNoEffect",
   "members": [
    "_ai_AlwaysTrue",
@@ -641,13 +666,6 @@
    "_cm_ExAccept",
    "_d3e_NoHandler",
    "_evtc_Dummy"
-  ]
- },
- {
-  "survivor": "_gm_SumListAmounts",
-  "members": [
-   "_gm_SumListAmounts",
-   "_gm_SumListMoney"
   ]
  }
 ]

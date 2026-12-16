@@ -157,16 +157,6 @@ void d3s_SpanFillMark(int u, int step, int fill, int n, unsigned char *dst, D3SM
   }
 }
 
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between d3s_SpanFillMark and d3s_SpanFill) are ours, the
-   minimum that has the fitted key (16, 2): 2 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_d3s_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-}
 /* tl:0x44b720, the span's value where it is the brightest (the value in a byte local of the loop: dst in eax, the
    value in ecx as in the image) */
 void d3s_SpanFill(int u, int step, int fill, int n, unsigned char *dst, D3SMENTRY *row, int x, int y, int w,

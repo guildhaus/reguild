@@ -13,7 +13,8 @@
                                                          next element's that has one) for tlfit.c's POSF / COSTW
 
 A function of the fit is `void icf_UNIT_N(int *p, int a)`: n stores of a through p (no relocation) and r stores of
-a into f3gm's gm_GoodBld (one DIR32 each), the n and r that give the key (16 a, r). `apply` puts the functions of
+a into f3gm's gm_GoodBld (one DIR32 each; into a global of the unit itself where OWNSYM names one), the n and r
+that give the key (16 a, r). `apply` puts the functions of
 a place at a unit's end (after its last COMDAT) or, for a `mid` place inside a unit, in front of the next
 function's definition (and its comment blocks); a shared unit's in #ifdef DCP_TARGET_tl, in the state's order.
 """
@@ -28,11 +29,12 @@ import target                                           # noqa: E402
 
 LD = os.path.join(ROOT, 'build', 'link', 'tl')
 KEYS = os.path.join(ROOT, 'build', 'icf', 'keytable.json')
-COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors\n"
+COMMENT = ("/* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors\n"
            "   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,\n"
            "   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the\n"
-           "   image keeps. What this unit lost there is unknown: name, body and place (%(where)s) are ours, the\n"
-           "   minimum that has the fitted key (%(S)d, %(r)d): %(what)s */\n")
+           "   image keeps. What this unit lost there is unknown: name, body and place are ours\n"
+           "   (%(where)s), the minimum that has the fitted key (%(S)d, %(r)d):\n"
+           "   %(what)s */\n")
 MARK = '/* removed by /OPT:REF, not in the image: one of round'
 TLBLOCK = '#ifdef DCP_TARGET_tl /* the TL\'s version of this unit */'
 
@@ -45,7 +47,8 @@ def dump(out):
     units = icfsim.unit_names(LD, 'tl')
     A = [c for c in icfsim.build_array(LD) if not c['name'].startswith('_icf_')]
     G = icfsim.groups(A, icfsim.discarded(LD))
-    want = {norm(r['survivor']) for r in json.load(open(os.path.join(HERE, 'tl_survivors.json')))}
+    ref = json.load(open(os.path.join(HERE, 'tl_survivors.json')))
+    want = {norm(r['survivor']) for r in ref}
     gid = {}
     for n, g in enumerate(G, 1):
         for c in g:
@@ -62,11 +65,23 @@ def dump(out):
                                                    int(gid.get(id(c), 0) > 0 and norm(lab) in want), int(d),
                                                    lab.replace(' ', '_'), c['obj']))
     print('array=%d groups=%d' % (len(A), len(G)))
+    # the reference's `not_with` pairs (tl_image.py) as tlfit.c's FORB: array elements that must not both survive
+    at = {norm(icfsim.label(c, units)): i for i, c in enumerate(A)}
+    forb = sorted({tuple(sorted((at[norm(r['survivor'])], at[norm(o)]), reverse=True))
+                   for r in ref for o in r.get('not_with', ()) if norm(r['survivor']) in at and norm(o) in at})
+    print('FORB=' + ','.join('%d:%d' % p for p in forb))
 
 
-def body(name, r, n):
+# a unit where a declaration of gm_GoodBld costs another function its bytes: the DIR32 stores go into a global the
+# unit already has (same code, `mov [SYM + 4 i], eax`). rt: with gm_GoodBld declared (file or block scope)
+# rt_EditPointDialog loads ebx and edi the other way round at tl:0x4ad379 (round 92)
+OWNSYM = {'rt': 'rt_EditRoute'}
+
+
+def body(name, r, n, sym=None):
+    tgt = '((int *)&%s)' % sym if sym else 'gm_GoodBld'
     return '\n'.join(['void %s(int *p, int a) {' % name] + ['  p[%d] = a;' % i for i in range(n)] +
-                     ['  gm_GoodBld[%d] = a;' % i for i in range(r)] + ['}']) + '\n'
+                     ['  %s[%d] = a;' % (tgt, i) for i in range(r)] + ['}']) + '\n'
 
 
 def keys():
@@ -108,8 +123,21 @@ def remove(units):
         open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
 
 
-def find_def(L, name):
-    """the line where function name's definition starts, its comment blocks right above included"""
+def find_def(L, name, after=None):
+    """the line where function name's definition starts, its comment blocks right above included; of several
+    definitions (a function the targets have at different places, each in its #if) the one nearest below a
+    definition of `after`, the function the TL's object has in front of it"""
+    if after:
+        c = find_defs(L, name)
+        prev = find_defs(L, after)
+        near = [(min(i - j for j in prev if j < i), i) for i in c if any(j < i for j in prev)]
+        return min(near)[1] if near else c[0] if c else None
+    c = find_defs(L, name)
+    return c[0] if c else None
+
+
+def find_defs(L, name):
+    out = []
     pat = re.compile(r'^[A-Za-z_].*\b' + re.escape(name) + r'\s*\(')
     for i, l in enumerate(L):
         if pat.match(l) and (not l.rstrip().endswith(';') or               # K&R: `f(a, b) int a;` on one line
@@ -122,8 +150,8 @@ def find_def(L, name):
                     while i > 0 and not L[i - 1].lstrip().startswith('/*'):
                         i -= 1
                     i -= 1
-                return i
-    return None
+                out.append(i)
+    return out
 
 
 def apply(arr, state, mid, write):
@@ -131,7 +159,7 @@ def apply(arr, state, mid, write):
     ngame = max(i for i, f in enumerate(T) if f[7].endswith('.c.obj')) + 1
     pos = list(range(1, ngame + 1)) if mid else \
         [i for i in range(1, ngame + 1) if i == ngame or T[i][2] != T[i - 1][2]]
-    st = [tuple(map(int, l.split())) for l in open(state) if l.strip()]
+    st = [tuple(map(int, l.split())) for l in open(state) if l.strip() and not l.startswith('#')]
     st = [x for _, x in sorted(enumerate(st), key=lambda e: (e[1][0], e[0]))]
     kt = json.load(open(KEYS))
     units = {os.path.splitext(os.path.basename(u))[0] + '.c.obj': u for u in target.units('tl')}
@@ -153,21 +181,29 @@ def apply(arr, state, mid, write):
         for before, xs in places.items():
             print(unit, before or 'END', ' '.join('%d,%d' % x[:2] for x in xs))
             out = [TLBLOCK + '\n'] if shared else []
-            if any(x[2][0] for x in xs) and stem != 'f3gm':
+            L0 = s.split('\n')
+            at = find_def(L0, before, xs[0][3]) if before else len(L0)
+            if at is None:
+                sys.exit('%s: no definition of %s' % (unit, before))
+            # f3gm defines the array itself: declared here only in front of its first declaration in the file
+            if any(x[2][0] for x in xs) and stem not in OWNSYM and (stem != 'f3gm' or not any('gm_GoodBld[732]' in l for l in L0[:at])):
                 out.append("extern int gm_GoodBld[732]; /* f3gm's */\n")
             for S, r, (rr, n), after in xs:
                 k += 1
                 what = ', '.join(x for x in ['%d stores through p' % n if n else '',
-                                             "%d into f3gm's gm_GoodBld (a DIR32 each)" % rr if rr else ''] if x)
+                                             ("%d into the unit's %s (a DIR32 each; a declaration of gm_GoodBld costs another\n"
+                                              "   function of this unit its bytes)" % (rr, OWNSYM[stem])
+                                              if stem in OWNSYM else
+                                              "%d into f3gm's gm_GoodBld (a DIR32 each)" % rr) if rr else ''] if x)
                 where = 'between %s and %s' % (after, before) if before else "after %s, the unit's last function" % after
                 out.append(COMMENT % dict(S=S, r=r, where=where, what=what))
-                out.append(body('icf_%s_%d' % (stem, k), rr, n))
+                out.append(body('icf_%s_%d' % (stem, k), rr, n, OWNSYM.get(stem)))
             out += ['#endif\n'] if shared else []
             if before is None:
                 s += ('' if s.endswith('\n') else '\n') + ''.join(out)
             else:
                 L = s.split('\n')
-                i = find_def(L, before)
+                i = find_def(L, before, xs[0][3])
                 if i is None:
                     sys.exit('%s: no definition of %s' % (unit, before))
                 L[i:i] = ''.join(out).rstrip('\n').split('\n')

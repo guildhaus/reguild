@@ -15,6 +15,12 @@
                                                     NSHARD, J0 / J1 the inserts): prints `j pi a r right mask` when
                                                     right >= MINR (round 91: on an array with only some groups kept,
                                                     the moves that make those right, 30000 sorts a second)
+     tlfit FILE nbh STATE MINR [mid]                STATE's whole neighbourhood under the hard groups (round 92): every single
+                                                    extra insert (j = -1) and every move / other key of one insert (J0 / J1,
+                                                    SHARD / NSHARD) that keeps the HARDG groups right, `j pi a r right mask`
+                                                    when right >= MINR; PLO / PHI: only the places pi in [PLO, PHI),
+                                                    KEEPKEY=1: only the insert's own key (another place for a function
+                                                    whose place costs a neighbour its bytes in the build)
      tlfit FILE csa STATE ITERS SEED T0 T1 [mid]    annealing from STATE under hard groups (round 91): HARDG="lo-hi,.."
                                                     must stay right (checked first on a sort pruned to their keys),
                                                     the rest is scored; moves: key, place, both, two places, add two,
@@ -22,6 +28,7 @@
    FORB="a:b,.." (array elements, 0-based): a and b must not both survive (a's group counts as wrong): two fold
    groups whose members alternate in one object and differ only in a relocation's target, e.g. jmemnobs's
    jpeg_get_small / jpeg_free_small / jpeg_get_large / jpeg_free_large (FORB=6656:6655 on round 91's array).
+   BW="g:w,.." a wrong group g costs w (not 1) per member sorted before its wanted one: a slope for a large group.
    FORBID="lo-hi,.." charges 100000 per insert at such a place (pi), e.g. a unit's declaration-set casualties.
    FIT2=FILE2 scores the sum over two arrays (e.g. the drafts at their room, tl_room); LOGW=W the log-rank penalty.
    pi indexes the allowed places (`mid`: every game element; else the object ends). */
@@ -40,7 +47,7 @@ static int POS[MAXN], NPOS;      /* allowed insert positions (array index the in
 
 static int LOGW = 0;
 static int NFB, FBLO[32], FBHI[32];      /* FORBID="lo-hi,..": places (pi with `mid`) a fit must not use (a unit's declaration-set casualties) */
-static int GW[NG + 1];
+static int GW[NG + 1], BW[NG + 1];   /* BW="g:w,.." (round 92): a wrong group g costs w per member sorted before its wanted one (1 otherwise) */
 /* POSF=FILE (one image address per array element, the place it would have), COSTW=W: a wrong group costs W per KB
    between its survivor's place and the wanted one's (the bytes the wrong survivor shifts); MINR=N: 50000 per group
    right below N */
@@ -118,7 +125,7 @@ static int eval1(int *nright, char *mask) {
         int ok = surv[g] >= 0 && WANT[surv[g]];
         { int q; for (q = 0; q < NFP; q++) if (GRP[FPA[q]] == g && surv[g] == FPA[q] && surv[GRP[FPB[q]]] == FPB[q]) ok = 0; }
         if (!ok && COSTW && surv[g] >= 0 && WE[g]) { int d = (int)POSA[surv[g]] - (int)POSA[WE[g] - 1]; sc -= (int)((double)COSTW * (d < 0 ? -d : d) / 1024.0); }
-        if (ok) { sc += 1000 + GW[g]; nr++; } else sc -= LOGW ? (int)(LOGW * log2(1.0 + before[g])) : before[g];
+        if (ok) { sc += 1000 + GW[g]; nr++; } else sc -= LOGW ? (int)(LOGW * log2(1.0 + before[g])) : before[g] * (BW[g] ? BW[g] : 1);
         if (mask) mask[g - 1] = ok ? '1' : '0';
     }
     if (mask) mask[ngrp] = 0;
@@ -136,6 +143,16 @@ static int eval(int *nright, char *mask) {
     if (nright) *nright = na < nb ? na : nb;
     return a + b;
 }
+/* HARDG="lo-hi,..": the groups a search keeps right; HARDOK() runs the sort pruned to their keys only */
+static void hardsetup(void) {
+    const char *q = getenv("HARDG"); int nn, a2, b2, g, i;
+    while (q && sscanf(q, "%d-%d%n", &a2, &b2, &nn) == 2) { for (g = a2; g <= b2; g++) HARD[g] = 1; q += nn; if (*q == ',') q++; }
+    for (i = 0; i < N0; i++) if (GRP[i] && HARD[GRP[i]]) { int j2; for (j2 = 0; j2 < ngkh; j2++) if (GKH[j2] == K0[i]) break; if (j2 == ngkh) GKH[ngkh++] = K0[i]; }
+    for (a2 = 0; a2 < ngkh; a2++) for (b2 = a2 + 1; b2 < ngkh; b2++) if (GKH[b2] < GKH[a2]) { u32 t = GKH[a2]; GKH[a2] = GKH[b2]; GKH[b2] = t; }
+    for (g = 1; g <= ngrp; g++) NHARD += HARD[g];
+    ngkf = ngk;
+}
+#define HARDOK() (GK = GKH, ngk = ngkh, eval(0, mask), GK = GKF, ngk = ngkf, hardok(mask))
 static u32 rs = 1;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static int AMAX = 24, RMAXF = 6;
@@ -171,6 +188,7 @@ int main(int argc, char **argv) {
     if (getenv("FORBID")) { const char *q = getenv("FORBID"); int a2, b2, nn; while (NFB < 32 && sscanf(q, "%d-%d%n", &a2, &b2, &nn) == 2) { FBLO[NFB] = a2; FBHI[NFB++] = b2; q += nn; if (*q == ',') q++; } }
     if (getenv("MINR")) MINR = atoi(getenv("MINR"));
     if (getenv("FORB")) { const char *q = getenv("FORB"); int a2, b2, nn; while (NFP < 16 && sscanf(q, "%d:%d%n", &a2, &b2, &nn) == 2) { FPA[NFP] = a2; FPB[NFP++] = b2; q += nn; if (*q == ',') q++; } }
+    if (getenv("BW")) { const char *q = getenv("BW"); int gg, ww, nn; while (sscanf(q, "%d:%d%n", &gg, &ww, &nn) == 2) { if (gg > 0 && gg <= NG) BW[gg] = ww; q += nn; if (*q == ',') q++; } }
     if (getenv("GW")) { const char *q = getenv("GW"); int gg, ww, nn; while (sscanf(q, "%d:%d%n", &gg, &ww, &nn) == 2) { if (gg > 0 && gg <= NG) GW[gg] = ww; q += nn; if (*q == ',') q++; } }
     memcpy(KA, K0, sizeof(u32) * N0);
     for (i = 0; i < N0; i++) if (GRP[i]) { int j2; for (j2 = 0; j2 < ngk; j2++) if (GK[j2] == K0[i]) break; if (j2 == ngk) GK[ngk++] = K0[i]; }
@@ -234,6 +252,28 @@ int main(int argc, char **argv) {
     }
 
 
+    if (!strcmp(mode, "nbh")) {   /* nbh STATE MINR [mid]: STATE's whole neighbourhood (every single extra insert, j = -1, and every move /
+                                     other key of one insert) with the HARDG groups right (pruned sort first); prints `j pi a r right mask`
+                                     when right >= MINR */
+        FILE *g2 = fopen(argv[3], "r"); int p, a, r2, nr, j, minr = atoi(argv[4]), k0; char mask[NG + 1]; long nh = 0;
+        nins = 0;
+        while (fscanf(g2, "%d %d %d", &IN[nins].pi, &IN[nins].a, &IN[nins].r) == 3) nins++;
+        fclose(g2); hardsetup(); k0 = nins;
+        int sh = getenv("SHARD") ? atoi(getenv("SHARD")) : 0, nsh = getenv("NSHARD") ? atoi(getenv("NSHARD")) : 1;
+        int j0 = getenv("J0") ? atoi(getenv("J0")) : -1, j1 = getenv("J1") ? atoi(getenv("J1")) : k0;
+        int plo = getenv("PLO") ? atoi(getenv("PLO")) : 0, phi = getenv("PHI") ? atoi(getenv("PHI")) : NPOS, keepkey = getenv("KEEPKEY") != 0;
+        for (j = j0; j < j1; j++) { int jj = j < 0 ? k0 : j; Ins sv = IN[jj]; nins = j < 0 ? k0 + 1 : k0;
+            for (p = plo; p < phi; p++) if (p % nsh == sh) for (a = 1; a <= AMAX; a++) for (r2 = 0; r2 <= rmax(a); r2++) {
+                if (keepkey && (a != sv.a || r2 != sv.r)) continue;
+                IN[jj].pi = p; IN[jj].a = a; IN[jj].r = r2;
+                if (!HARDOK()) continue;
+                nh++; eval(&nr, mask);
+                if (nr >= minr) printf("%d %d %d %d %d %s\n", j, p, a, r2, nr, mask);
+            }
+            IN[jj] = sv; nins = k0; printf("# j=%d done, hard ok so far %ld\n", j, nh); fflush(stdout);
+        }
+        return 0;
+    }
     if (!strcmp(mode, "mov")) {   /* mov STATE MINR [mid]: every single move/rekey of one insert of STATE; prints those with right >= MINR */
         FILE *g2 = fopen(argv[3], "r"); int p, a, r2, nr, sc, j, minr = atoi(argv[4]); char mask[NG + 1];
         nins = 0;
@@ -259,12 +299,8 @@ int main(int argc, char **argv) {
         nins = 0;
         while (fscanf(g2, "%d %d %d", &IN[nins].pi, &IN[nins].a, &IN[nins].r) == 3) nins++;
         fclose(g2);
-        { const char *q = getenv("HARDG"); int nn; while (q && sscanf(q, "%d-%d%n", &a2, &b2, &nn) == 2) { for (g = a2; g <= b2; g++) HARD[g] = 1; q += nn; if (*q == ',') q++; } }
-        for (i = 0; i < N0; i++) if (GRP[i] && HARD[GRP[i]]) { int j2; for (j2 = 0; j2 < ngkh; j2++) if (GKH[j2] == K0[i]) break; if (j2 == ngkh) GKH[ngkh++] = K0[i]; }
-        for (a2 = 0; a2 < ngkh; a2++) for (b2 = a2 + 1; b2 < ngkh; b2++) if (GKH[b2] < GKH[a2]) { u32 t = GKH[a2]; GKH[a2] = GKH[b2]; GKH[b2] = t; }
-        for (g = 1; g <= ngrp; g++) NHARD += HARD[g];
-        ngkf = ngk; rs = seed * 2654435761u + 7;
-        #define HARDOK() (GK = GKH, ngk = ngkh, eval(0, mask), GK = GKF, ngk = ngkf, hardok(mask))
+        hardsetup(); (void)a2; (void)b2; (void)g;
+        rs = seed * 2654435761u + 7;
         cur = eval(&nr, mask); if (!hardok(mask)) { printf("start state breaks the hard groups: %s\n", mask); return 1; }
         best = cur; memcpy(BEST, IN, sizeof(Ins) * nins); nbest = nins; show("start", cur, nr);
         for (it = 0; it < iters; it++) {

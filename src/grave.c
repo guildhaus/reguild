@@ -230,25 +230,6 @@ int gv_EntryIndex(GVYARD *g, GVENTRY *e) {
 }
 /* 0x4ef710, 1 when the entry b is held by the character a (GVENTRY.w08 == AICHAR.w050) and the holder is not 0x7fff */
 
-#ifdef DCP_TARGET_tl /* the TL's version of this unit */
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between gv_EntryIndex and gv_EntryHeldBy) are ours, the
-   minimum that has the fitted key (64, 9): 9 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_grave_1(int *p, int a) {
-  gm_GoodBld[0] = a;
-  gm_GoodBld[1] = a;
-  gm_GoodBld[2] = a;
-  gm_GoodBld[3] = a;
-  gm_GoodBld[4] = a;
-  gm_GoodBld[5] = a;
-  gm_GoodBld[6] = a;
-  gm_GoodBld[7] = a;
-  gm_GoodBld[8] = a;
-}
-#endif
 int gv_EntryHeldBy(AICHAR *a, GVENTRY *e) {
   AICHAR *ch = a;
   unsigned short v;

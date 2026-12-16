@@ -396,6 +396,10 @@ def main():
         """two copies the image cannot tell apart: one object, neighbours in it (a COMDAT between them moves the
         survivor's address: the exe's bio_wr_i / bio_wr_f are not neighbours, gm_SumListAmounts / Money are)"""
         return len(g) == 2 and len({c['obj'] for c in g}) == 1 and abs(pos[id(g[0])] - pos[id(g[1])]) == 1
+    # a reference record's `not_with` (tl_image.py, round 92): the image has this survivor, but never together with
+    # those of another group (two groups whose members alternate in one object: jmemnobs's get / free pairs)
+    surv = {label(g[0], units) for g in G}
+    clash = {r['survivor'] for r in ref or [] if r['survivor'] in surv and surv & set(r.get('not_with', ()))}
     ok = same = 0
     gid = {}
     free = set()
@@ -408,6 +412,8 @@ def main():
         # two wanted members, or twins that are neighbours in one object, cannot be told apart in the image
         state = 'same' if g[0]['want'] else 'free' if twins(g) and ref is None else \
             'differs' if w or ref is None else 'new'
+        if state == 'same' and label(g[0], units) in clash:
+            state = 'differs'                           # a wanted member, next to a survivor the image never has it with
         same += state == 'same'
         if twins(g):
             free.add(n)

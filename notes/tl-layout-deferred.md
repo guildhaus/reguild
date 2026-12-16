@@ -3062,3 +3062,109 @@ tl_image.py to compare the relocation targets of interleaved look-alikes so that
 jmemnobs rule itself.
 
 Raw image unchanged this round: .text 3692, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (3726).
+
+## Round 92 (2026-12-16): the /OPT:ICF fit redone with 11 functions; the raw image differs only inside d3fl_BuildLayers
+
+Exe and server image=equal; TL byte 8492 / 8493 (d3fl_BuildLayers the only draft, not touched); no listed item
+fell. Round 39's 31 `icf_*` functions are gone, 11 new ones are in their place (tools/icf/tl_fit_state.txt), and
+with them every fold survivor of our link is the image's: icfsim 64 of 64 groups `same`, tl_image.py `library
+groups 57, differing 0`.
+
+**Raw image, per section** (bytes that differ from the original; headers equal, file length equal):
+
+| | .text | .rdata | .data | .data1 | .rsrc | sum |
+|---|---|---|---|---|---|---|
+| before (round 91) | 3692 | 34 | 0 | 0 | 0 | 3726 |
+| after | 1643 | 0 | 0 | 0 | 0 | 1643 |
+
+| cause | before | after |
+|---|---|---|
+| d3fl_BuildLayers' own bytes (tl:0x4359aa..0x436740) | 1643 | 1643 |
+| createmesh's (3, 0) group (the run tl:0x5ced47..0x5cf499 16 bytes off) | 1823 | 0 |
+| operands into that run (.text 150, .rdata 34) | 184 | 0 |
+| cd3dxcodec's (5, 1) group (the run tl:0x5e65e2..0x5e661f) and 3 operand bytes | 64 | 0 |
+| jmemnobs's two (11, 1) groups | 12 | 0 |
+| anything else | 0 | 0 |
+
+(scratch r91 rng.py / attr.py; a whole-file compare gives the same 1643.)
+
+**The applied fit** (`pi a r` in tl_fit_state.txt, `mid` places on the dump of 7253 COMDATs; key (16 a, r)):
+
+| unit | in front of | key |
+|---|---|---|
+| src/sfx.c | sfx_NumDrivers | (16, 1) |
+| src/tl/d3_io_t.c | d3iot_LoadBGF | (16, 2) |
+| src/tl/d2.c | d2_GetPic | (256, 31) |
+| src/am.c | ai_SeanceDecide | (112, 14) |
+| src/aip.c | ai_DecideNearChar | (32, 3) |
+| src/aip.c | ai_DecideCloseChar | (80, 0) |
+| src/rt.c | rt_CopyPoints | (224, 15) |
+| src/cm.c | cm_SendSkillsChanged | (256, 32) |
+| src/amt.c | amt_IsColumnDecided | (208, 14) |
+| src/f3gm.c | gm_PartnerStep | (32, 1) |
+| src/f3init.c | init_ShowBuildingScene | (144, 16) |
+
+They are minimal functions under CLAUDE.md's removed-code rule (what the units lost is unknown; name, body and
+place are ours, the comment at each says so). The top of the sort with them: root pivot (1456, 51)
+(he_RunFeastExam, crossing 7003), then (128, 13) main_Init, (58, 1), (32, 3), (6, 1); the (5, 1) run starts with
+??1CD3DXCodec_DXT2 and ??1CD3DXCodec_D3DX_A16R16G16B16, the (3, 0) run has ??0NeighborInfo<G> in front of
+??0D3DXCOLOR.
+
+**How it was found.**
+- Round 91's plan first: 10 `csa` runs over all 64 groups from the two 63 / 64 states and four 62 / 64 states with
+  a bonus of 6000 on the (5, 1) group. After 3.2 of 8 million steps (T 600 -> 137) every run sat in its start
+  state's optimum again; stopped. `tlfit nbh` (new): no single extra function on top of either 63 state makes the
+  groups below (16, 0) right, and only 102 of 3.3 million make the (5, 1) group alone right (none with 50 groups).
+- The fit in two phases (tools/icf/README.md has the commands). The groups with a key up to (16, 0) (23 groups)
+  and cd3dxcodec's two deleting-destructor groups (28, 2) are decided by the top of the tree; the other 39 by
+  nodes below. Phase 1: `csa` on an array pruned to those 25 groups (the sort leaves every subarray without one
+  of their keys unsorted: 18000 sorts a second), with a slope on the large groups (BW, new: a wrong group costs
+  30 per member in front of its wanted one). 34 runs of at most 2 million steps gave 11 states with all 25 right.
+  Phase 2: `csa` on the full array from such a state with the 25 groups hard (HARDG): of 20 runs of 400000 to
+  1 million steps one ended at 64 / 64 with 11 functions, five at 63, the rest at 55..62. A second 64 / 64 (37 functions)
+  came from a 63 by a third run with a bonus on its one wrong pair. Both were applied and linked; both give the
+  raw image above. The one with 11 functions is committed (fewer functions of ours).
+- A 64 / 64 of the model is the link's 64 / 64 only when the build has every function where the state has it:
+  see the three build rules below.
+
+**tl_image.py tells look-alikes apart now** (round 91's step 3). (a) A relocated field is compared when the
+target's address in the image is known (an external symbol addrs/tl.txt places): jpeg_get_* (`call _malloc`)
+and jpeg_free_* (`call _free`) are no longer the same bytes. (b) Two members of different groups that each stand
+in some consistent layout but in none together are a pair that must not both survive: the walk finds exactly
+three, jpeg_get_large with jpeg_free_small (round 91's), ?LockVB@GXTri3Mesh<G> with ?LockIB@GXTri3Mesh<I>
+(createmesh: VB<I>, IB<I>, VB<G>, IB<G> with only removed COMDATs between them) and ??_GCD3DXCodec_YUY2 with
+??1CD3DXCodec_UYVY (cd3dxcodec: ??_G UYVY, ??1 UYVY, ??_G YUY2, ??1 YUY2). tl_survivors.json carries them as
+`not_with`, icfsim.py calls such a pair `differs`, `tlfit.py dump` prints them as tlfit.c's FORB
+(`FORB=5140:5131,6229:6228,6656:6655` on this dump). The other groups with two accepted members are neighbours
+with nothing kept between them (ignore_message / init_source: the COMDAT between them folds into jerror's
+output_message; NeighborInfo<I> / <G>: three removed COMDATs between; Decode / Encode, _CallMemberFunction0 / 1,
+png_set_gray_1_2_4_to_8 / tRNS_to_alpha, the CSimVertexCache destructors, the two Decode of D16 / L16): either
+member gives the same image. With the rule in the reference round 91's start counts 60 of 64, as the raw image
+said (the two jmemnobs groups, (3, 0), (5, 1)).
+
+**Three things the build did to an applied state** (rules in notes/vc6-matching.md, "Removed functions that
+exist only for the link"):
+- A function in front of sv_SetPanelEnabled with `extern int gm_GoodBld[732];` cost sv_LoadGroundplan 4 bytes
+  (the 37-function state); ten places in a row have the same score (`tlfit nbh` with KEEPKEY=1, PLO / PHI), the
+  one behind sv_LoadGroundplan costs nothing.
+- he_person.c has two definitions of he_RunFinePayment (the exe's place and the TL's): tlfit.py put the function
+  in front of the first, one place off in the TL's object, and the link had 4 wrong groups (GetDevice of
+  CD3DXSprite, gm_SumListAmounts, CloneMesh, ResizeDynamicArray; raw image 4791) where the model had 64 / 64.
+  find_def now takes the definition nearest below the TL's preceding function. The check that found it: the
+  linked array (`icfsim.py --dump`) against the dump plus the state, element by element.
+- rt.c: any declaration of gm_GoodBld (file or block scope) costs rt_EditPointDialog 9 bytes (two loads swap at
+  tl:0x4ad379); only two places have the score, both in front of it. The function's 15 DIR32 stores go into the
+  unit's own rt_EditRoute instead (tlfit.py OWNSYM; same code, same key (224, 15)). f3gm.c, which defines
+  gm_GoodBld, gets the `extern` only when the function stands in front of its first declaration.
+
+**tools/icf this round**: tlfit.c `nbh`, BW, hardsetup() shared by `csa` and `nbh`; tlfit.py apply (find_def with
+the preceding function, OWNSYM, f3gm's extern, `#` lines of a state file), dump (FORB); tl_image.py (relocation
+targets, `not both`); icfsim.py (`not_with`); tl_fit_state.txt is the applied state, tl_fit_state_r91_63.txt is
+removed. Scratch r92: p1.sh / p2.sh (the two phases as worker loops), cand1c.txt (the 37-function state),
+cand2.txt (the applied one).
+
+**Next steps.** The raw TL image now waits for d3fl_BuildLayers alone (1643 bytes, notes of round 89). Its COMDAT
+has the key (5424, 61) in our link, its room's size; a byte version keeps the size, and another relocation count
+moves it only among keys of that size (no pivot lies there). Still run `icfsim.py --target tl --dir build/link/tl`
+and the raw compare after it: if a survivor moves, phase 2 from tl_fit_state.txt with the groups that stayed
+right hard is a matter of minutes.

@@ -270,27 +270,6 @@ int d3fl_WaterPoint(D3FLTILE *t, int x, int y, char flag) {
 }
 /* tl:0x434d90, linear ramp from v0 at p[a] to v1 at p[b] */
 
-extern int gm_GoodBld[732]; /* f3gm's */
-/* removed by /OPT:REF, not in the image: one of round 39's minimal functions for the /OPT:ICF survivors
-   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
-   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
-   image keeps. What this unit lost there is unknown: name, body and place (between d3fl_WaterPoint and d3fl_Ramp) are ours, the
-   minimum that has the fitted key (64, 1): 12 stores through p, 1 into f3gm's gm_GoodBld (a DIR32 each) */
-void icf_d3_fl_1(int *p, int a) {
-  p[0] = a;
-  p[1] = a;
-  p[2] = a;
-  p[3] = a;
-  p[4] = a;
-  p[5] = a;
-  p[6] = a;
-  p[7] = a;
-  p[8] = a;
-  p[9] = a;
-  p[10] = a;
-  p[11] = a;
-  gm_GoodBld[0] = a;
-}
 void d3fl_Ramp(unsigned char *p, int a, int b, unsigned char v0,
                unsigned char v1) {
   float step = (float)(v1 - v0) / (b - a);

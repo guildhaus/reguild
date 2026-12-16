@@ -85,6 +85,69 @@ void rt_FreePoints(RTPOINT *p) {
 }
 /* 0x4bda00, a copy of list p */
 
+#ifdef DCP_TARGET_tl /* the TL's version of this unit */
+/* removed by /OPT:REF, not in the image: one of round 92's minimal functions for the /OPT:ICF survivors
+   (notes/tl-layout-deferred.md). LINK sorts every loaded code COMDAT, the removed ones included, by (raw size,
+   relocations) and keeps the first copy of each fold group, so what the TL's units lost decides which copies the
+   image keeps. What this unit lost there is unknown: name, body and place are ours
+   (between rt_FreePoints and rt_CopyPoints), the minimum that has the fitted key (224, 15):
+   37 stores through p, 15 into the unit's rt_EditRoute (a DIR32 each; a declaration of gm_GoodBld costs another
+   function of this unit its bytes) */
+void icf_rt_1(int *p, int a) {
+  p[0] = a;
+  p[1] = a;
+  p[2] = a;
+  p[3] = a;
+  p[4] = a;
+  p[5] = a;
+  p[6] = a;
+  p[7] = a;
+  p[8] = a;
+  p[9] = a;
+  p[10] = a;
+  p[11] = a;
+  p[12] = a;
+  p[13] = a;
+  p[14] = a;
+  p[15] = a;
+  p[16] = a;
+  p[17] = a;
+  p[18] = a;
+  p[19] = a;
+  p[20] = a;
+  p[21] = a;
+  p[22] = a;
+  p[23] = a;
+  p[24] = a;
+  p[25] = a;
+  p[26] = a;
+  p[27] = a;
+  p[28] = a;
+  p[29] = a;
+  p[30] = a;
+  p[31] = a;
+  p[32] = a;
+  p[33] = a;
+  p[34] = a;
+  p[35] = a;
+  p[36] = a;
+  ((int *)&rt_EditRoute)[0] = a;
+  ((int *)&rt_EditRoute)[1] = a;
+  ((int *)&rt_EditRoute)[2] = a;
+  ((int *)&rt_EditRoute)[3] = a;
+  ((int *)&rt_EditRoute)[4] = a;
+  ((int *)&rt_EditRoute)[5] = a;
+  ((int *)&rt_EditRoute)[6] = a;
+  ((int *)&rt_EditRoute)[7] = a;
+  ((int *)&rt_EditRoute)[8] = a;
+  ((int *)&rt_EditRoute)[9] = a;
+  ((int *)&rt_EditRoute)[10] = a;
+  ((int *)&rt_EditRoute)[11] = a;
+  ((int *)&rt_EditRoute)[12] = a;
+  ((int *)&rt_EditRoute)[13] = a;
+  ((int *)&rt_EditRoute)[14] = a;
+}
+#endif
 RTPOINT *rt_CopyPoints(RTPOINT *p) {
   RTPOINT *n;
   RTPOINT *first;

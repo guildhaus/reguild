@@ -12,6 +12,14 @@ present when its bytes stand at the cursor and the rest still fits: every member
 (states item x cursor, reached from the start and reaching the end) counts as the image's survivor, so neighbours
 whose bytes the image cannot tell apart (twins, or interleaved pairs of two groups) all count. The game's groups (where the drafts' sizes keep the bytes from lining up) take
 the member addrs/tl.txt places (a folded copy has no address there).
+
+Round 92: a relocated field is compared too when the image's address of its target is known (an external symbol
+addrs/tl.txt places; our map's address in our image): jmemnobs's jpeg_get_small / jpeg_get_large (`call _malloc`)
+and jpeg_free_small / jpeg_free_large (`call _free`) are the same bytes outside that field. And two members of
+different groups that each stand in some consistent layout but in none together are a pair that must not both
+survive (the image has the get code in front of the free code, so jpeg_get_large with jpeg_free_small is out; the
+same for LockVB<G> with LockIB<I> and ??_GCD3DXCodec_YUY2 with ??1CD3DXCodec_UYVY): printed as `not both`, saved
+as `not_with` of the survivor's record (icfsim.py: such a pair is `differs`; tlfit.py dump: tlfit.c's FORB).
 """
 import json, os, re, struct, sys
 from collections import defaultdict
@@ -76,6 +84,7 @@ def text_sections(d):
         out.append(dict(size=rs, align=1 << (al - 1) if al else 16, raw=d[rp:rp + rs], name=nm, static=cls == 3,
                         comdat=bool(ch & 0x1000),
                         relocs=[struct.unpack_from('<I', d, relp + 10 * r)[0] for r in range(nr)],
+                        rtypes=[struct.unpack_from('<H', d, relp + 10 * r + 8)[0] for r in range(nr)],
                         targets=tuple(syms.get(struct.unpack_from('<I', d, relp + 10 * r + 4)[0])
                                       for r in range(nr))))
     return out
@@ -128,8 +137,9 @@ def link_objects():
     return objs
 
 
-def walk(img, start_obj, start):
-    """the library contributions from start_obj on, the groups, and which members img holds"""
+def walk(img, start_obj, start, sym):
+    """the library contributions from start_obj on, the groups, which members img holds, and the pairs of members
+    of two groups that no consistent layout holds together; sym: the address of an external symbol in img"""
     addr, stat, thunks = our_map()
     seq, firstdef, on = [], set(), False
     for nm, dd, found in link_objects():
@@ -171,7 +181,16 @@ def walk(img, start_obj, start):
         if len(b) < s['size']:
             return False
         mask = set(r + j for r in s['relocs'] for j in range(4))
-        return all(k in mask or s['raw'][k] == b[k] for k in range(s['size']))
+        if not all(k in mask or s['raw'][k] == b[k] for k in range(s['size'])):
+            return False
+        for r, ty, tg in zip(s['relocs'], s['rtypes'], s['targets']):
+            t = sym(tg) if isinstance(tg, str) else None    # an external target whose address in img is known
+            if t is None or ty not in (6, 0x14) or r + 4 > s['size']:
+                continue
+            want = t + struct.unpack_from('<I', s['raw'], r)[0] - (va + r + 4 if ty == 0x14 else 0)
+            if struct.unpack_from('<I', b, r)[0] != want & 0xffffffff:
+                return False
+        return True
 
     order = [k for k in range(len(seq)) if k in keep]
 
@@ -214,12 +233,39 @@ def walk(img, start_obj, start):
     groups = defaultdict(list)
     for k, g in grp.items():
         groups[g].append(k)
+    idx = {k: i for i, k in enumerate(order)}
+    steps = {}
+
+    def together(k1, k2):
+        """does a consistent layout hold both items?"""
+        cur = {start}
+        for i in range(len(order)):
+            nxt = set()
+            for c in cur:
+                if (i, c) not in steps:
+                    steps[(i, c)] = step(i, c)
+                for c2, pr in steps[(i, c)]:
+                    if (i + 1, c2) in alive and not (pr is False and order[i] in (k1, k2)):
+                        nxt.add(c2)
+            cur = nxt
+            if not cur:
+                return False
+        return True
+    kept = {g: [k for k in sorted(ks) if True in possible[k]] for g, ks in groups.items()}
+    open_ = [k for g, ks in kept.items() if len(ks) > 1 for k in ks]     # members of groups the image leaves open
+    notwith = defaultdict(list)
+    for k1 in open_:
+        for k2 in open_:
+            if k1 < k2 and grp[k1] != grp[k2] and abs(idx[k1] - idx[k2]) <= 64 and not together(k1, k2):
+                notwith[k1].append(k2)
+                notwith[k2].append(k1)
     out = []
     for g, ks in groups.items():
         ks.sort()
-        kept = [k for k in ks if True in possible[k]]
         out.append(dict(members=[(seq[k]['name'], seq[k]['obj']) for k in ks],
-                        kept=[(seq[k]['name'], seq[k]['obj']) for k in kept]))
+                        kept=[(seq[k]['name'], seq[k]['obj']) for k in kept[g]],
+                        notwith={(seq[k]['name'], seq[k]['obj']): [(seq[j]['name'], seq[j]['obj']) for j in notwith[k]]
+                                 for k in kept[g] if notwith[k]}))
     return out, max(fwd[-1])
 
 
@@ -242,19 +288,38 @@ def main():
             tl[n] = int(x, 16)
     orig_first = tl['MSS_auto_cleanup']
     img, ours = pe(target.original('tl')), pe(OURS)
-    G_img, end_img = walk(img, 'mss32lib.c.obj', orig_first)
-    G_ours, end_ours = walk(ours, 'mss32lib.c.obj', first)
+
+    def sym_img(n):
+        # addrs/tl.txt: C names without the decoration (`_exit` is exit there, `__exit` is _exit), C++ names as they are
+        return tl.get(n) if n.startswith('?') else tl.get(n[1:]) if n.startswith('_') and '@' not in n else None
+
+    def sym_ours(n):
+        return next(iter(addr[n])) if len(addr.get(n, ())) == 1 else None
+    G_img, end_img = walk(img, 'mss32lib.c.obj', orig_first, sym_img)
+    G_ours, end_ours = walk(ours, 'mss32lib.c.obj', first, sym_ours)
     ours_kept = {tuple(sorted(g['members'])): g['kept'] for g in G_ours}
+    ours_not = {x: o for g in G_ours for x, o in g['notwith'].items()}
+    img_kept = {tuple(sorted(g['members'])): g['kept'] for g in G_img}
+    gof = {m: tuple(sorted(g['members'])) for g in G_img for m in g['members']}
     ref = []
     differ = 0
     for g in G_img:
         k = tuple(sorted(g['members']))
-        same = bool(set(g['kept']) & set(ours_kept.get(k, [])))
+        mine = set(ours_kept.get(k, []))
+        # a member both images can have, and with it, in every group the image ties this one to, a member both can
+        # have next to it (ours with jpeg_get_large and jpeg_free_small has neither group right)
+        tied = {gof[o] for others in g['notwith'].values() for o in others}
+        same = any(all(any(b in ours_kept.get(t, ()) and b not in g['notwith'].get(x, ()) and
+                           b not in ours_not.get(x, ()) for b in img_kept[t]) for t in tied)
+                   for x in g['kept'] if x in mine)
         differ += not same
         print('%-7s n=%-2d image=%s ours=%s' % ('same' if same else 'DIFFERS', len(k), ', '.join(
             label(*x) for x in g['kept']), ', '.join(label(*x) for x in ours_kept.get(k, []))))
         for x in g['kept']:
             ref.append(dict(survivor=label(x[0], x[1]), members=sorted(label(*m) for m in k)))
+            if x in g['notwith']:
+                ref[-1]['not_with'] = sorted(label(*o) for o in g['notwith'][x])
+                print('        not both: %s with %s' % (label(*x), ', '.join(ref[-1]['not_with'])))
     # the game's groups: names our map puts at one address; the image's survivor is the member addrs/tl.txt places
     units = icfsim.unit_names(LD, 'tl')
     gg = defaultdict(list)
