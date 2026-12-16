@@ -1388,7 +1388,7 @@ done:
 int ai_UseGoodTributeClaim(AICHAR *ch, G8USE *use) {
   AIJOB *ev;
 
-  ev = he_FindEvent(1, 0, 0x35);
+  ev = he_FindEvent(1, 0, HE_PAMPHLET);
   while (ev != 0) {
     if ((int)ch->netId == ev->idbc) {
       ai_ShowTributeClaimNews(ch, &ai_Chars[ev->chr]);

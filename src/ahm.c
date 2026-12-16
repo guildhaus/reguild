@@ -299,7 +299,7 @@ int ahm_ResearchState(AIBLD *o, int *a, float *f, int flag) {
       *f = (1.0f < v ? 1.0f : v) > 0.0f ? (1.0f < v ? 1.0f : v) : 0.0f;
       *a = ev->ahmResearchId;
       return 3;
-    case 4:
+    case HE_PRODUKTION:
       if (flag == 0)
         return 0;
       *f = 0.0f;

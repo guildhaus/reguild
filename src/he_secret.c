@@ -571,7 +571,7 @@ void he_RunSecretRoom(AIJOB *e) {
       return;
     }
     caught = he_SecretRoomCatchSpy(
-        agent, e, he_FindEvent(2, 0, 0x18, 1, s->secretRoomSpyEvent));
+        agent, e, he_FindEvent(2, 0, HE_SPIONAGE, 1, s->secretRoomSpyEvent));
     if (caught == 0) {
       gm_AddTime(&e->end, 0, 6, 0);
       e->end = ai_Time_rec;
@@ -811,8 +811,8 @@ AIJOB *he_FindNearestSpying(AICHAR *per, AICHAR *agent, int skip) {
   here.x = (body->pos.x);
   here.y = (body->pos.y);
   here.z = (body->pos.z);
-  he_FindEvent(1, 0, 0x18);
-  for (ev = he_FindEvent(1, 0, 0x18); ev != 0; ev = he_NextEvent()) {
+  he_FindEvent(1, 0, HE_SPIONAGE);
+  for (ev = he_FindEvent(1, 0, HE_SPIONAGE); ev != 0; ev = he_NextEvent()) {
     if (ev->stage == -1 || ev->stage == -2 || skip == ev->id)
       continue;
     if (ev->spyingVictim != per->netId)
@@ -852,7 +852,7 @@ int he_SecretRoomCatchSpy(AICHAR *agent, AIJOB *ev, AIJOB *spy) {
   D3VECTOR4 d, there;
   float dist, spyBonus, guard, skill;
 
-  if (spy == 0 || spy->kind != 0x18)
+  if (spy == 0 || spy->kind != HE_SPIONAGE)
     return -1;
   if ((unsigned int)s->secretRoomSpyEvent >= 0x14)
     return -1;

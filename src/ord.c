@@ -168,7 +168,7 @@ unsigned ord_ApplyForOffice(AICHAR *c, ORDMSG *m) {
       r |= 2;
     } else if (m->kind == 1 && c->kind == 6) {
       found = 0;
-      ev = he_FindEvent(1, 0, 0x41);
+      ev = he_FindEvent(1, 0, HE_WERBUNG);
       while (ev != 0) {
         /* @original a null test the loop condition already decides: it leaves no code, but its return
            inside the loop keeps the callee-saved pushes in the prologue (VC6 no longer wraps esi around
@@ -265,7 +265,7 @@ int ord_AccusationOrder(AICHAR *c, ORDMSG *m) {
     return 1;
   if (c->officeKind == 0xd)
     return 1;
-  o = he_FindEvent(1, 0, 0x2c);
+  o = he_FindEvent(1, 0, HE_PROZESS);
   if (o != 0) {
     do {
       if (o->offerWho[0] == c->netId)

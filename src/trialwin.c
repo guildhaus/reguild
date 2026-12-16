@@ -384,7 +384,7 @@ int ai_OpenTrial(AICHAR *me, AICHAR *target, int n, int byFaith) {
       break;
   if (bld == 0)
     return 0x10;
-  msg.type = 0x2c;
+  msg.type = HE_PROZESS;
   msg.flags = 2;
   msg.to = me->netId;
   msg.fromId = ai_Chars[ai_PlayerId].netId;
@@ -962,7 +962,7 @@ int ai_SendInterrogationRefusal(AICHAR *ch, AICHAR *target, int variant) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof msg);
-  msg.type = 0x45;
+  msg.type = HE_ERPRESSUNG;
   msg.to = ch->netId;
   msg.fromId = -1;
   msg.time = ai_Time_rec;
@@ -1160,7 +1160,7 @@ int ai_ChooseProfessionWindow(AICHAR *parent, AICHAR *child) {
         if (d2_ClickId == i + 0x5a2) {
           msg.flags = 0x12;
           msg.to = child->netId;
-          msg.type = 0x5e;
+          msg.type = HE_BERUFSAUSBILDUNG;
           msg.fromId = -1;
           msg.apprenticeship.parent = parent->netId;
           msg.apprenticeship.bldClass = gm_TitleNumber(i + 1, 1);
@@ -1228,7 +1228,7 @@ int ai_UniversityWindow(AICHAR *parent, AICHAR *child) {
         for (i = 0; i < 3; i++) {
           if (d2_PointerObj == ctrl[i]) {
             msg.flags = 0x12;
-            msg.type = 0x5f;
+            msg.type = HE_UNI;
             msg.to = child->netId;
             msg.fromId = -1;
             msg.study.ch = ai_Chars[ai_PlayerId].netId;

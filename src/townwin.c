@@ -302,7 +302,7 @@ void ai_BuyBuildingWindow(void) {
       for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
         if ((b->flags5a & 2) == 0)
           continue;
-        for (sale = he_FindEvent(1, 0, 0x1b); sale != 0; sale = he_NextEvent())
+        for (sale = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); sale != 0; sale = he_NextEvent())
           if (sale->bldId == b->id)
             break;
         if (sale == 0)
@@ -472,7 +472,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
 
         i = 0;
         D3_ZERO(&msg, sizeof(msg));
-        msg.type = 0x69;
+        msg.type = HE_TITEL_VERGABE;
         msg.to = me->netId;
         msg.fromId = -1;
         msg.flags = 9;
@@ -492,7 +492,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
           if ((c->kind == 6 || c->kind == 7) && c != me) {
             D3_ZERO(&msg, sizeof(msg));
             msg.to = c->netId;
-            msg.type = 0x69;
+            msg.type = HE_TITEL_VERGABE;
             msg.fromId = -1;
             msg.flags = 9;
             msg.time = due;
@@ -1817,9 +1817,9 @@ void ai_SermonWindow(AIBLD *bld) {
       cm_ExecCommands();
     }
   }
-  ev = he_FindEvent(2, 0, 0x2b, 3, bld->id);
+  ev = he_FindEvent(2, 0, HE_GOTTESDIENST, 3, bld->id);
   if (ev == 0) {
-    msg.type = 0x2b;
+    msg.type = HE_GOTTESDIENST;
     msg.time = ai_Time_rec;
     msg.flags = 2;
     msg.to = ai_PlayerChar->netId;
@@ -2201,7 +2201,7 @@ void ai_DungeonBribeWindow(AIBLD *bld) {
     sv_CameraFollow();
     return;
   }
-  if (he_FindEvent(2, 0, 0x39, 2, ai_PlayerId) != 0) {
+  if (he_FindEvent(2, 0, HE_KERKER_MEISTER_BESTECHEN, 2, ai_PlayerId) != 0) {
     txt_Format(buf, TXT_MN_KERKER_BESTECHEN_NOCH_NICHT, jailer->id);
     sv_MessageBox((intptr_t)buf, 0);
     sv_CameraFollow();
@@ -2223,7 +2223,7 @@ void ai_DungeonBribeWindow(AIBLD *bld) {
     if (d2_ClickId != -1 && d2_PointerObj == bribeBtn) {
       AIMSG msg;
 
-      msg.type = 0x39;
+      msg.type = HE_KERKER_MEISTER_BESTECHEN;
       msg.to = jailer->netId;
       msg.fromId = -1;
       msg.flags = 9;

@@ -7,7 +7,7 @@ ROOT=sys.argv[1] if len(sys.argv)>1 else '.'; MODE=sys.argv[2] if len(sys.argv)>
 NINJA=r"C:/Users/andre/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ninja.exe"
 CK=ci.CursorKind
 # the query functions: (index of the first criterion, the criteria followed by a value) from their switches
-QUERIES={'gm_Query':(2,{0,1,3,4}),'gm_BuildQuery':(1,{0,1,2,3,4,5})}
+QUERIES={'gm_Query':(2,{0,1,3,4}),'gm_BuildQuery':(1,{0,1,2,3,4,5}),'he_FindEvent':(1,{0,1,2,3})}
 def units():
     out=subprocess.run([NINJA,'-C',os.path.join(ROOT,'build-cmake'),'-t','commands'],capture_output=True,text=True).stdout
     res=[]

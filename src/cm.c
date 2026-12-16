@@ -3585,12 +3585,12 @@ int cm_ExLongMessage(G17MSG *m, G17STAT *s) {
       msg.flags = (msg.flags & ~2) | 4;
     ai_EventId = m->nextEventId;
   }
-  if (msg.type == 0x11 && he_IsMessageKindFiltered(msg.arg[0]) != 0)
+  if (msg.type == HE_MESSAGEBOX && he_IsMessageKindFiltered(msg.arg[0]) != 0)
     return 0;
   ev = he_CreateEvent(&msg);
   if (ev == 0)
     return 1;
-  if (ev->kind == 0x11) {
+  if (ev->kind == HE_MESSAGEBOX) {
     t1 = (char *)&cm_LongMessage_arr[0xf8];
     if (ev->modes & 0x10) {
       t2 = t1 + strlen(t1) + 1;
@@ -3911,7 +3911,7 @@ int cm_ExAddStraftat(G17MSG *m, G17STAT *s) {
       pos.y = b->object->pos.y;
       pos.z = b->object->pos.z;
     }
-    for (j = he_FindEvent(1, 0, 0x18); j != 0; j = he_NextEvent()) {
+    for (j = he_FindEvent(1, 0, HE_SPIONAGE); j != 0; j = he_NextEvent()) {
       if (j->id4 == ai_Crimes[slot].culprit) {
         if (gv_AddEvidence(rec->id, ai_Chars[j->chr].netId) == 0)
           break;

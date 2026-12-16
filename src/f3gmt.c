@@ -4886,7 +4886,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
       taken = 1;
     }
     if (heir == ai_PlayerChar && k != 2 && (s->flags5a & 1) == 0) {
-      m.type = 0x1b;
+      m.type = HE_GEB_VERKAUFEN;
       m.to = ai_PlayerChar->netId;
       m.fromId = -1;
       m.flags = 2;
@@ -4897,7 +4897,7 @@ void gm_InheritEstate(AICHAR *dead, AICHAR *heir) {
         c = &ai_Chars[i];
         if (c->bld == s && c->netId != dead->netId) {
           memset(&m, 0, sizeof(m));
-          m.type = 0x31;
+          m.type = HE_ENTLASSEN;
           m.to = ai_PlayerChar->netId;
           m.fromId = s->id;
           m.flags = 1;
@@ -5027,7 +5027,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
       AIMSG m;
 
       cm_SendOwnership(h->id, pl->netId, pl->netId);
-      m.type = 0x1b;
+      m.type = HE_GEB_VERKAUFEN;
       m.to = ai_PlayerChar->netId;
       m.fromId = -1;
       m.flags = 2;
@@ -5038,7 +5038,7 @@ void gm_ForfeitEstate(AICHAR *c, char *out, int flag) {
         t = &ai_Chars[i];
         if (t->bld == h && t->netId != c->netId) {
           memset(&m, 0, sizeof(m));
-          m.type = 0x31;
+          m.type = HE_ENTLASSEN;
           m.to = ai_PlayerChar->netId;
           m.fromId = h->id;
           m.flags = 1;
@@ -6524,7 +6524,7 @@ int gm_CreditEvents(int c, AIBLD *bld, AIJOB **out) {
   AIJOB *ev;
 
   n = 0;
-  ev = he_FindEvent(1, 0, 0x23);
+  ev = he_FindEvent(1, 0, HE_KREDIT);
   while (ev != 0 && n < 9) {
     if (ev->loanPartner == ai_Chars[c].netId &&
         (bld == 0 || ev->bldId == bld->id)) {
@@ -7322,7 +7322,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
     if ((&ai_Goods[gm_TreeNodes[i].id])->type == 6) {
       if (gm_Query(bl->objList, 1, 0, gm_TreeNodes[i].id) != 0) {
         state = 1;
-        for (o = he_FindEvent(2, 0, 0xc, 3, bl->id); o != 0; o = he_NextEvent())
+        for (o = he_FindEvent(2, 0, HE_OBJEKT_BAUEN, 3, bl->id); o != 0; o = he_NextEvent())
           if (o->research == gm_TreeNodes[i].id) {
             state = 3;
             break;
@@ -7376,7 +7376,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
       } else if (cnt == 2)
         state = 2;
       if (state == 2) {
-        for (o = he_FindEvent(2, 0, 2, 3, bl->id); o != 0; o = he_NextEvent())
+        for (o = he_FindEvent(2, 0, HE_UPGRADE_DUMMY, 3, bl->id); o != 0; o = he_NextEvent())
           if (o->orderObj == ob->objId && o->orderGood == gm_TreeNodes[i].id) {
             state = 3;
             break;
@@ -7477,12 +7477,12 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
       o = 0;
       if ((&ai_Goods[gm_TreeNodes[i].id])->type == 6) {
         if (gm_Query(bl->objList, 1, 0, gm_TreeNodes[i].id) != 0)
-          for (o = he_FindEvent(2, 0, 0xc, 3, bl->id); o != 0;
+          for (o = he_FindEvent(2, 0, HE_OBJEKT_BAUEN, 3, bl->id); o != 0;
                o = he_NextEvent())
             if (o->research == gm_TreeNodes[i].id)
               break;
       } else {
-        for (o = he_FindEvent(2, 0, 2, 3, bl->id); o != 0; o = he_NextEvent())
+        for (o = he_FindEvent(2, 0, HE_UPGRADE_DUMMY, 3, bl->id); o != 0; o = he_NextEvent())
           if (o->orderObj == ob->objId && o->orderGood == gm_TreeNodes[i].id)
             break;
       }

@@ -1027,7 +1027,7 @@ int ai_CommandFest(G12ROW *row, int slot, char *fmt) {
     return 0;
   if (atoi(fmt + 1) > 0) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x53;
+    msg.type = HE_EVT_STADTFEST;
     msg.to = ai_PlayerChar->netId;
     msg.fromId = -1;
     msg.flags = 1;
@@ -1091,7 +1091,7 @@ int ai_CommandFire(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x4e;
+  msg.type = HE_EVT_GROSS_BRAND;
   msg.to = ai_PlayerChar->netId;
   msg.fromId = -1;
   msg.car = -1;
@@ -1109,7 +1109,7 @@ int ai_CommandTornado(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x50;
+  msg.type = HE_EVT_WIRBELSTURM;
   msg.to = ai_PlayerChar->netId;
   msg.fromId = -1;
   msg.car = -1;
@@ -1711,7 +1711,7 @@ int ai_CommandMercenariesPlunder(G12ROW *row, int slot, char *fmt) {
     if (ai_IsLivingPlayer((unsigned short)i)) {
       memset(&msg, 0, sizeof(msg));
       t.hour = i % 4 + 10;
-      msg.type = 0x57;
+      msg.type = HE_EVT_SOELDNER_PLUENDERN;
       msg.to = ai_Chars[i].netId;
       msg.fromId = ai_Chars[i].netId;
       msg.flags = 1;
@@ -1736,7 +1736,7 @@ int ai_CommandMercenariesMaraud(G12ROW *row, int slot, char *fmt) {
     if (ai_IsLivingPlayer((unsigned short)i)) {
       memset(&msg, 0, sizeof(msg));
       t.hour = i % 4 + 13;
-      msg.type = 0x58;
+      msg.type = HE_EVT_SOELDNER_MARODIEREN;
       msg.to = ai_Chars[i].netId;
       msg.fromId = ai_Chars[i].netId;
       msg.flags = 1;
@@ -1767,7 +1767,7 @@ int ai_CommandRemoteTradeRaider(G12ROW *row, int slot, char *fmt) {
   n = atoi(p);
   if (n > 0) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x51;
+    msg.type = HE_EVT_RAUBRITTER;
     msg.to = ai_PlayerChar->netId;
     msg.fromId = -1;
     msg.flags = 0x12;
@@ -1792,7 +1792,7 @@ int ai_CommandViewDonation(G12ROW *row, int slot, char *fmt) {
   for (i = 0; i < 0x300 && n < 8; i++) {
     if (ai_IsLivingHuman((unsigned short)i)) {
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x54;
+      msg.type = HE_EVT_SPENDE;
       msg.to = ai_Chars[i].netId;
       msg.fromId = ai_Chars[i].netId;
       msg.flags = 9;
@@ -1818,7 +1818,7 @@ int ai_CommandParticipation(G12ROW *row, int slot, char *fmt) {
   for (i = 0; i < 0x300 && n < 8; i++) {
     if (ai_IsLivingHuman((unsigned short)i)) {
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x55;
+      msg.type = HE_EVT_BETEILIGUNG_MSG;
       msg.to = ai_Chars[i].netId;
       msg.fromId = ai_Chars[i].netId;
       msg.flags = 9;
@@ -1879,7 +1879,7 @@ int ai_CommandComments(G12ROW *row, int slot, char *fmt) {
     if (memcmp(key, name, strlen(name)) == 0) {
       hst_KeyNext = pos + 6;
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x52;
+      msg.type = HE_EVT_KOMMENTARE;
       msg.to = ai_PlayerChar->netId;
       msg.car = pos - hst_KeyFirst;
       msg.fromId = -1;
@@ -1907,7 +1907,7 @@ int ai_CommandPlague(G12ROW *row, int slot, char *fmt) {
   n = atoi(fmt + 1);
   n = max(min(10, n), 1);
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x59;
+  msg.type = HE_EVT_PEST;
   msg.to = ai_PlayerChar->netId;
   msg.car = n;
   msg.fromId = -1;

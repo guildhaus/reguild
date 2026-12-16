@@ -598,7 +598,7 @@ void he_GypsyWorkerQuits(AICHAR *pl, AICHAR *per) {
   if (ch == 0)
     return;
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x33;
+  msg.type = HE_PERSONAL_KUENDIGEN;
   msg.to = per->netId;
   msg.fromId = ch->bld->id;
   msg.time = ai_Time_rec;

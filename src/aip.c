@@ -384,7 +384,7 @@ int ai_DecideSuitor(int a, AICHAR *p, ORDMSG *ctx, AIARG *in, AIARG *m) {
   unsigned int fl;
 
   if (ai_Time_rec.year % 4 == p->netId % 4 && gm_FindChar(p->relatives[0]) == 0) {
-    for (r = he_FindEvent(1, 0, 0x41); r != 0; r = he_NextEvent()) {
+    for (r = he_FindEvent(1, 0, HE_WERBUNG); r != 0; r = he_NextEvent()) {
       if (r->partner2 == p->netId)
         return 0;
       if (r->partner1 == p->netId)
@@ -684,7 +684,7 @@ int ai_DecideLeisureAction(int a, AICHAR *p, int c, AIARG *in, AIARG *m) {
   n2 = 0;
   ctx.partner = 0;
   if ((p->flags1c8 & 0x100) != 0) {
-    for (j = he_FindEvent(1, 0, 0x45); j != 0; j = he_NextEvent()) {
+    for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
       if (j->partner1 == p->netId) {
         ctx.partner = gm_FindChar(j->partner2);
         break;
@@ -817,7 +817,7 @@ int ai_CheckLeisureAction(AICHAR *p, AIARG *in, AIARG *out) {
     memset(&ctx, 0, sizeof(ctx));
     ctx.partner = 0;
     if ((p->flags1c8 & 0x100) != 0 && in->arg == 4) {
-      for (j = he_FindEvent(1, 0, 0x45); j != 0; j = he_NextEvent()) {
+      for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
         if (j->partner1 == p->netId) {
           ctx.partner = gm_FindChar(j->partner2);
           goto found;
@@ -884,7 +884,7 @@ int ai_DecideVisitAction(int a, AICHAR *p, int c, AIARG *in, AIARG *m) {
   n2 = 0;
   ctx.partner = 0;
   if ((p->flags1c8 & 0x100) != 0) {
-    for (j = he_FindEvent(1, 0, 0x45); j != 0; j = he_NextEvent()) {
+    for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
       if (j->partner1 == p->netId) {
         ctx.partner = gm_FindChar(j->partner2);
         break;
@@ -982,7 +982,7 @@ int ai_CheckVisitAction(AICHAR *p, AIARG *in, AIARG *out) {
     memset(&ctx, 0, sizeof(ctx));
     ctx.partner = 0;
     if ((p->flags1c8 & 0x100) != 0 && in->arg == 4) {
-      for (j = he_FindEvent(1, 0, 0x45); j != 0; j = he_NextEvent()) {
+      for (j = he_FindEvent(1, 0, HE_ERPRESSUNG); j != 0; j = he_NextEvent()) {
         if (j->partner1 == p->netId) {
           ctx.partner = gm_FindChar(j->partner2);
           goto found;
@@ -1123,7 +1123,7 @@ int aip_ExecPamphlet(AICHAR *p, AIARG *in, AIARG *m) {
   if (o == 0)
     return 0;
   gm_BuildQuery(1, 5, gt_MARKTPLATZ);
-  msg.type = 0x35;
+  msg.type = HE_PAMPHLET;
   msg.to = p->netId;
   msg.fromId = msg.to;
   msg.flags = 2;
@@ -1149,7 +1149,7 @@ int aip_ExecDrohen(AICHAR *p, AIARG *in, AIARG *m) {
     return 0;
   cm_BeginGroup("aip_ExecDrohen");
   if (util_RandomF() + gm_Mix(p, o, 4) >= 1.0f) {
-    msg.type = 0x2e;
+    msg.type = HE_DROHEN;
     msg.to = o->netId;
     msg.fromId = -1;
     msg.flags = 2;
@@ -1171,7 +1171,7 @@ int aip_ExecAnschwaerzen(AICHAR *p, AIARG *in, AIARG *m) {
   msg.arg[1] = p->netId;
   msg.arg[0] = m->ref;
   msg.arg[2] = m->arg;
-  msg.type = 0x2f;
+  msg.type = HE_ANSCHWAERZEN_MSG;
   msg.fromId = -1;
   msg.flags = 1;
   msg.time = ai_Time_rec;

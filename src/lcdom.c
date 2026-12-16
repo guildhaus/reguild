@@ -926,13 +926,13 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
             if (d2_PointerObj == hireMasterButton && hireMasterButton != -1 &&
                 (ai_GameFlags & 0x80) == 0) {
               if (master == 0 || master->health == 0) {
-                for (job = he_FindEvent(2, 0, 7, 3, bld->id); job != 0;
+                for (job = he_FindEvent(2, 0, HE_MEISTER_EINSTELLEN, 3, bld->id); job != 0;
                      job = he_NextEvent())
                   if (job->hireJob == 0)
                     break;
                 if (job == 0) {
                   memset(&msg, 0, sizeof(msg));
-                  msg.type = 7;
+                  msg.type = HE_MEISTER_EINSTELLEN;
                   msg.flags = 1;
                   msg.hireMaster = 1;
                   msg.to = ai_Chars[ai_PlayerId].netId;
@@ -969,7 +969,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
                 io_PrintText((intptr_t)"$C");
               }
               memset(&msg, 0, sizeof(msg));
-              msg.type = 0x31;
+              msg.type = HE_ENTLASSEN;
               msg.flags = 1;
               msg.to = ai_Chars[ai_PlayerId].netId;
               msg.fromId = bld->id;
@@ -1017,7 +1017,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
     for (k = 0; k < n; k++)
       if (rows[k].ch != oldRows[k].ch || rows[k].title != oldRows[k].title)
         ai_DomizilFreeRow(&rows[k]);
-    he_FindEvent(2, 0, 6, 3, bld->id);
+    he_FindEvent(2, 0, HE_ARBEITER_EINSTELLEN, 3, bld->id);
     for (i = 0; i < n; i++) {
       c = rows[i].ch;
       if (c != 0) {
@@ -1076,12 +1076,12 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
       }
     }
     if (d2_PointerObj == hireButton && sel != -1) {
-      job = he_FindEvent(2, 0, 6, 3, bld->id);
+      job = he_FindEvent(2, 0, HE_ARBEITER_EINSTELLEN, 3, bld->id);
       if (job != 0) {
         job->tourCounters[sel] = 1;
       } else {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 6;
+        msg.type = HE_ARBEITER_EINSTELLEN;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -1110,7 +1110,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
           io_PrintText((intptr_t)"$C");
         }
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x31;
+        msg.type = HE_ENTLASSEN;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -1141,7 +1141,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
                      c->id, bt->title + TXT_PERSONAL_WEIBLICH, a, b);
         if (sv_MessageBox((intptr_t)text2, 0) != 0) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x32;
+          msg.type = HE_BEFOERDERN;
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = bld->id;
@@ -1416,7 +1416,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
         }
       }
     }
-    job = he_FindEvent(2, 0, 6, 3, bld->id);
+    job = he_FindEvent(2, 0, HE_ARBEITER_EINSTELLEN, 3, bld->id);
     for (i = 0; i < n; i++) {
       c = rows[i].ch;
       if (c != 0) {
@@ -1513,12 +1513,12 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
       }
     }
     if (d2_PointerObj == hireButton && sel != -1) {
-      job = he_FindEvent(2, 0, 6, 3, bld->id);
+      job = he_FindEvent(2, 0, HE_ARBEITER_EINSTELLEN, 3, bld->id);
       if (job != 0) {
         job->tourCounters[sel] = 1;
       } else {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 6;
+        msg.type = HE_ARBEITER_EINSTELLEN;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -1545,7 +1545,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
           io_PrintText((intptr_t)"$C");
         }
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x31;
+        msg.type = HE_ENTLASSEN;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -1561,7 +1561,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
         sv_MessageBox((intptr_t)text, 0);
       } else {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x32;
+        msg.type = HE_BEFOERDERN;
         msg.flags = 2;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -1850,13 +1850,13 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         }
         if (d2_ClickId != -1 && d2_PointerObj == hireMasterButton &&
             master == 0) {
-          for (job = he_FindEvent(2, 0, 7, 3, bld->id); job != 0;
+          for (job = he_FindEvent(2, 0, HE_MEISTER_EINSTELLEN, 3, bld->id); job != 0;
                job = he_NextEvent())
             if (job->hireJob == 0)
               break;
           if (job == 0) {
             memset(&msg, 0, sizeof(msg));
-            msg.type = 7;
+            msg.type = HE_MEISTER_EINSTELLEN;
             msg.flags = 1;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
@@ -1885,7 +1885,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         io_PrintText((intptr_t)"$C");
       }
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x31;
+      msg.type = HE_ENTLASSEN;
       msg.flags = 1;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
@@ -1938,7 +1938,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
         }
       }
     }
-    job = he_FindEvent(2, 0, 6, 3, bld->id);
+    job = he_FindEvent(2, 0, HE_ARBEITER_EINSTELLEN, 3, bld->id);
     for (i = 0; i < n; i++) {
       c = rows[i].ch;
       if (c != 0) {
@@ -2181,7 +2181,7 @@ int ai_SendTransportOrder(unsigned int who, AIOBJ *cart, AIBLD *from,
   AIRECIPE goods;
   AIJOB *ev;
 
-  ev = he_FindEvent(2, 3, cart->objId, 0, 0x11);
+  ev = he_FindEvent(2, 3, cart->objId, 0, HE_MESSAGEBOX);
   while (ev != 0) {
     ev->end = ai_Time_rec;
     ev->stage = -1;
@@ -2189,7 +2189,7 @@ int ai_SendTransportOrder(unsigned int who, AIOBJ *cart, AIBLD *from,
   }
   if (ai_ScriptQuery(0x24, to, 0, 0) == 1) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0xf;
+    msg.type = HE_TRANSPORT;
     msg.to = ai_Chars[who].netId;
     msg.fromId = -1;
     msg.flags = 2;
@@ -2219,7 +2219,7 @@ int ai_SendTransportOrder(unsigned int who, AIOBJ *cart, AIBLD *from,
 void ai_TransportOrderDue(AIOBJ *cart) {
   AIJOB *ev;
 
-  ev = he_FindEvent(1, 0, 0xf);
+  ev = he_FindEvent(1, 0, HE_TRANSPORT);
   while (ev != 0) {
     if (ev->u.id == cart->objId) {
       ev->end = ai_Time_rec;
@@ -2839,7 +2839,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
           for (k = 0; k < 16; k++)
             if (rows[k].cart == 0)
               break;
-          ev = he_FindEvent(3, 0, 0xf, 2, ai_PlayerId, 3, cart->objId);
+          ev = he_FindEvent(3, 0, HE_TRANSPORT, 2, ai_PlayerId, 3, cart->objId);
           if (k < 16 && ev == 0) {
             rows[k].cart = cart;
             y = (d2_Pics[0x5e2].h + 0x16) * k;
@@ -2872,7 +2872,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
                                                      0x10, d2_LastWindow);
             d2_SetObjFont(d2_WinsTbl[rows[k].win].parent, 0x53);
             d2_Objs_ptr[rows[k].pic].interactive = 1;
-            for (ev = he_FindEvent(2, 3, cart->objId, 0, 0x11); ev != 0;
+            for (ev = he_FindEvent(2, 3, cart->objId, 0, HE_MESSAGEBOX); ev != 0;
                  ev = he_NextEvent()) {
               ev->end = ai_Time_rec;
               ev->stage = -1;
@@ -2886,7 +2886,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
     /* the running transport orders 0xf of the player mark their carts */
     for (i = 0; i < 16; i++)
       rows[i].job = 0;
-    for (ev = he_FindEvent(2, 0, 0xf, 2, ai_PlayerId); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_TRANSPORT, 2, ai_PlayerId); ev != 0;
          ev = he_NextEvent())
       for (i = 0; i < 16; i++)
         if (rows[i].cart != 0 && ev->u.id == rows[i].cart->objId)
@@ -3556,7 +3556,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
               continue;
             c = rows[i].cart;
             memset(&msg, 0, sizeof(msg));
-            msg.type = 0x10;
+            msg.type = HE_REPARATUR;
             msg.flags = 1;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
@@ -3920,15 +3920,15 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
   do {
     AIMSG msg1;
 
-    for (ev = he_FindEvent(2, 0, 0x12, 3, bld->id);
+    for (ev = he_FindEvent(2, 0, HE_LAGERSLOTS_BAUEN, 3, bld->id);
          ev != 0 && ev->slotOrder1c == 0; ev = he_NextEvent())
       ;
     slots1 = ev;
-    for (ev = he_FindEvent(2, 0, 0x12, 3, bld->id);
+    for (ev = he_FindEvent(2, 0, HE_LAGERSLOTS_BAUEN, 3, bld->id);
          ev != 0 && ev->slotOrder1d == 0; ev = he_NextEvent())
       ;
     slots2 = ev;
-    upgrade = he_FindEvent(2, 0, 0x13, 3, bld->id);
+    upgrade = he_FindEvent(2, 0, HE_LAGER_ERWEITERN, 3, bld->id);
     d2_SetForm(win, 2);
     if (store->id != ob_LAGERFLAECHE_ALLGEMEIN) {
       io_PrintText(TXT_M_HANDEL_LAGEROPTIONEN_RECHTER_BEREICH, store->lvl1c,
@@ -3987,7 +3987,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                 slots1->slotOrder1c++;
               } else {
                 memset(&msg1, 0, sizeof(msg1));
-                msg1.type = 0x12;
+                msg1.type = HE_LAGERSLOTS_BAUEN;
                 msg1.to = ai_Chars[bld->owner].netId;
                 msg1.fromId = bld->id;
                 msg1.flags = 1;
@@ -4016,7 +4016,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                 AIMSG msg2;
 
                 memset(&msg2, 0, sizeof(msg2));
-                msg2.type = 0x12;
+                msg2.type = HE_LAGERSLOTS_BAUEN;
                 msg2.to = ai_Chars[bld->owner].netId;
                 msg2.fromId = bld->id;
                 msg2.flags = 1;
@@ -4051,7 +4051,7 @@ void ai_StorageWindow(AIBLD *bld, AIOBJ *list) {
                 AIMSG msg3;
 
                 memset(&msg3, 0, sizeof(msg3));
-                msg3.type = 0x13;
+                msg3.type = HE_LAGER_ERWEITERN;
                 msg3.to = ai_Chars[bld->owner].netId;
                 msg3.fromId = bld->id;
                 msg3.flags = 1;
@@ -4151,7 +4151,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
   pics[2] = 0x26a;
   pics[3] = 0x270;
   pics[4] = 0x276;
-  ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x60);
+  ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_TALENT_SPIELER);
   canTrain = 0;
   memset(&arg, 0, sizeof(arg));
   orders[0] = 0x3a;
@@ -4249,7 +4249,7 @@ void ai_TalentWindow(struct AIBLD *bld, AIOBJ *room, int talent) {
       if (canTrain) {
         cm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -(int)price);
         msg.flags = 1;
-        msg.type = 0x60;
+        msg.type = HE_TALENT_SPIELER;
         msg.training.talent = (unsigned char)talent;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = ai_Chars[ai_PlayerId].netId;
@@ -4320,7 +4320,7 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
     price /= 2;
   if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) == 0)
     return 0;
-  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x19); ev != 0;
+  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_SABOTAGE); ev != 0;
        ev = he_NextEvent()) {
     if (ev->bldId == target->id) {
       txt_Format(text, TXT_MN_SABOTAGE_FEEDBACK + 1, target->owner, target);
@@ -4370,7 +4370,7 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
     if (d2_ClickId == D2CLICK_TEXT && ok != -1 && d2_PointerObj == ok) {
-      buf.msg.type = 0x19;
+      buf.msg.type = HE_SABOTAGE;
       buf.msg.to = ai_Chars[ai_PlayerId].netId;
       buf.msg.fromId = ai_PlayerBuilding->id;
       buf.msg.flags = 1;
@@ -4424,7 +4424,7 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
 
   ordered = 0;
   running = 0;
-  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x18); ev != 0;
+  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_SPIONAGE); ev != 0;
        ev = he_NextEvent()) {
     if (ev->id4 == ch->netId) {
       txt_Format(text, TXT_MN_NEU_SPIONAGE_FEEDBACK + 2, ch->id);
@@ -4478,7 +4478,7 @@ int ai_EspionageAmountCB(AICHAR *ch, int unused) {
       continue;
     if (d2_PointerObj == buttons[0] &&
         sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price, ai_OwnPlayer) != 0) {
-      msg.type = 0x18;
+      msg.type = HE_SPIONAGE;
       msg.flags = 2;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = -1;
@@ -4533,7 +4533,7 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
   price = (int)(gm_GetWorth(ai_Chars[ai_PlayerId].id) * 0.0085f);
   if (ord_DispatchOrder(0x1b, &ai_Chars[ai_PlayerId], &arg) & 2)
     price /= 2;
-  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x1a); ev != 0;
+  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_PRUEGEL); ev != 0;
        ev = he_NextEvent()) {
     if (ev->id3 == ch->netId) {
       txt_Format(text, TXT_MN_VERPRUEGELN_FEEDBACK + 1, ch->id);
@@ -4580,7 +4580,7 @@ int ai_BeatingCallback(AICHAR *ch, int n) {
     if (dm_L.rup != 0 || d2_ClickId == 1)
       sv_PopRequest = 1;
     if (d2_ClickId == D2CLICK_TEXT && ok != -1 && d2_PointerObj == ok) {
-      buf.msg.type = 0x1a;
+      buf.msg.type = HE_PRUEGEL;
       buf.msg.to = ai_Chars[ai_PlayerId].netId;
       buf.msg.fromId = ai_PlayerBuilding->id;
       buf.msg.flags = 1;
@@ -4923,7 +4923,7 @@ int ai_DrohbriefAmountCB(AICHAR *ch, int unused) {
         cm_SendMoneyDelta(me->netId, -2);
         chance = gm_Mix(me, ch, 4);
         if (util_RandomF() + chance >= 1.0f) {
-          msg.type = 0x2e;
+          msg.type = HE_DROHEN;
           msg.to = ch->netId;
           msg.fromId = -1;
           msg.flags = 2;
@@ -5025,7 +5025,7 @@ void ai_DenounceWindow(AIBLD *bld) {
 
         msg.to = judge->netId;
         msg.fromId = judge->netId;
-        msg.type = 0x2f;
+        msg.type = HE_ANSCHWAERZEN_MSG;
         msg.flags = 9;
         msg.arg[1] = ai_Chars[ai_PlayerId].netId;
         msg.arg[2] = judge->netId;
@@ -5103,7 +5103,7 @@ int ai_PamphletAmountCB(AICHAR *ch, int unused) {
     if (d2_ClickId != -1) {
       if (d2_ClickId == D2CLICK_TEXT) {
         gm_BuildQuery(1, 5, gt_MARKTPLATZ);
-        msg.type = 0x35;
+        msg.type = HE_PAMPHLET;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = ai_Chars[ai_PlayerId].netId;
         msg.flags = 2;
@@ -5175,7 +5175,7 @@ void ai_NoticeBoardWindow(void) {
       }
       n = 1;
       i = 0;
-      for (ev = he_FindEvent(1, 0, 0x35); ev != 0 && n < 5;
+      for (ev = he_FindEvent(1, 0, HE_PAMPHLET); ev != 0 && n < 5;
            ev = he_NextEvent()) {
         if (ev->stage > -1) {
           ch = gm_FindChar(ev->idbc);
@@ -5249,7 +5249,7 @@ void ai_BardWindow(void) {
   const G11REC *rec;
   char path[0x100];
 
-  ev = he_FindEvent(1, 0, 0x6b);
+  ev = he_FindEvent(1, 0, HE_BARDE);
   win = d2_OpenForm(0, 0, "special\\barde");
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
@@ -5269,7 +5269,7 @@ void ai_BardWindow(void) {
   }
   rec = hmt_GetRecord(ev->bardRec);
   hmt_RecordTextId(ev->bardRec, ev->bardTextOff);
-  wait = he_FindEvent(3, 0, 0x11, 3, ev->id, 2, ai_PlayerId);
+  wait = he_FindEvent(3, 0, HE_MESSAGEBOX, 3, ev->id, 2, ai_PlayerId);
   if (wait != 0)
     wait->stage = -1;
   if ((ai_Chars[ai_PlayerId].flags1c8 & 0x20000) != 0) {
@@ -5407,7 +5407,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
   gm_AddTime(&when, 0x18, 0, 0);
   when.hour = 0x14;
   when.min = 0;
-  for (ev = he_FindEvent(1, 0, 0x37); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(1, 0, HE_FEST); ev != 0; ev = he_NextEvent())
     if (ev->from == bld->id)
       break;
   hasStage = gm_Query(bld->objList, 1, 0, ob_MUSIKZIMMER) != 0;
@@ -5573,7 +5573,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
           int none;
 
           none = -1;
-          msg.type = 0x37;
+          msg.type = HE_FEST;
           msg.arg[5] = 0;
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
@@ -5586,7 +5586,7 @@ void ai_FeastWindow(AIBLD *bld, AIOBJ *table) {
               cm_BeginFieldBlock(table, table->objId);
               cm_AddFieldDelta(4, 1, 0x1c + n * 4, &ch->netId);
               cm_SendFieldDeltas();
-              msg.type = 0x36;
+              msg.type = HE_FEST_MSG;
               msg.to = ch->netId;
               msg.arg[4] = 0;
               msg.fromId = bld->id;
@@ -5699,7 +5699,7 @@ void ai_SellBuildingWindow(AIBLD *bld) {
       sv_PopRequest = 1;
     if (d2_ClickId == D2CLICK_TEXT) {
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x1b;
+      msg.type = HE_GEB_VERKAUFEN;
       msg.fromId = -1;
       msg.flags = 2;
       msg.to = ai_Chars[ai_PlayerId].netId;
@@ -5781,7 +5781,7 @@ void ai_RenovationWindow(AIBLD *bld) {
           d2_PointerObj == btnAll) {
         cost = 0;
         points = 0;
-        msg.type = 0x1c;
+        msg.type = HE_GEB_RENOVIEREN;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = bld->id;
         msg.fromId = -1;
@@ -5842,7 +5842,7 @@ void ai_WithdrawSaleWindow(AIBLD *bld) {
   AIJOB *ev;
 
   bldId = bld->id;
-  for (ev = he_FindEvent(1, 0, 0x1b); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); ev != 0; ev = he_NextEvent())
     if (ev->bldId == bld->id)
       break;
   win = d2_OpenForm(0, 0, "Panel\\Gebaeude_Verkaufen_pergament");
@@ -5912,7 +5912,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     rows[i].text = -1;
     rows[i].good = 0;
   }
-  for (ev = he_FindEvent(2, 0, 0x1f, 3, bldId); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(2, 0, HE_GEB_RAUM_UPGRADEN, 3, bldId); ev != 0; ev = he_NextEvent())
     running++;
   type = &ai_BTypesPtr[bld->type];
   for (i = 0; i < 0x40; i++) {
@@ -5983,7 +5983,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
           } else if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], price,
                                         ai_OwnPlayer) != 0) {
             memset(&msg, 0, sizeof(msg));
-            msg.type = 0x1f;
+            msg.type = HE_GEB_RAUM_UPGRADEN;
             msg.flags = 1;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
@@ -6001,7 +6001,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
       }
     }
     running = 0;
-    for (ev = he_FindEvent(2, 0, 0x1f, 3, bld->id); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_GEB_RAUM_UPGRADEN, 3, bld->id); ev != 0;
          ev = he_NextEvent()) {
       for (k = 0; k < nRows; k++) {
         d2_Objs_ptr[rows[k].pic].fillFraction = 0;
@@ -6107,7 +6107,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
     if ((bld->flags5aw & 0x400) != 0 || found == 0)
       return;
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x1e;
+    msg.type = HE_GEB_UPGRADEN;
     msg.flags = 1;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = bld->id;
@@ -6135,7 +6135,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
       AIMSG msg;
 
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x1e;
+      msg.type = HE_GEB_UPGRADEN;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
       msg.flags = 1;
@@ -6155,7 +6155,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
       AIMSG msg;
 
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x1e;
+      msg.type = HE_GEB_UPGRADEN;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
       msg.flags = 1;
@@ -6212,7 +6212,7 @@ void ai_BuyBuildingOfferWindow(AIBLD *bld) {
               &ai_Chars[ai_PlayerId],
               gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer),
               ai_OwnPlayer) != 0) {
-        msg.type = 0x21;
+        msg.type = HE_GEB_KAUFANGEBOT;
         msg.fromId = -1;
         msg.flags = 9;
         msg.to = ai_Chars[bld->masterId].netId;
@@ -6395,7 +6395,7 @@ void ai_FireFightingWindow(AIBLD *bld) {
       gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -cost);
       d2_SetViewEnabled(win, 0);
       if (util_RandomF() < chance) {
-        for (ev = he_FindEvent(1, 0, 0x4f); ev != 0; ev = he_NextEvent())
+        for (ev = he_FindEvent(1, 0, HE_EVT_BRAND); ev != 0; ev = he_NextEvent())
           if (ev->bldId == bld->id)
             break;
         if (ev != 0) {
@@ -6502,7 +6502,7 @@ void ai_BuildingWindow(AIBLD *bld) {
   value = gm_EquipmentValue(bld, bld->level);
   gm_MayTakeJob(bld->type, ai_PlayerId);
   if ((bld->flags5a & 2) != 0 && bld->masterId != ai_PlayerId) {
-    for (saleEv = he_FindEvent(1, 0, 0x1b); saleEv != 0;
+    for (saleEv = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); saleEv != 0;
          saleEv = he_NextEvent())
       if (saleEv->bldId == bld->id)
         break;
@@ -6514,7 +6514,7 @@ void ai_BuildingWindow(AIBLD *bld) {
     if (bld->flags5aw != lastFlags)
       redraw = 1;
     if (bld->owner == ai_PlayerId) {
-      for (ev = he_FindEvent(1, 0, 0x4f); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_EVT_BRAND); ev != 0; ev = he_NextEvent())
         if (ev->bldId == bld->id)
           break;
       if (ev != fireEv) {
@@ -6686,7 +6686,7 @@ void ai_BuildingWindow(AIBLD *bld) {
       d2_SetViewEnabled(win, 0);
       if (sv_MessageBox((intptr_t)text, 1) != 0) {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x20;
+        msg.type = HE_GEB_ABREISSEN;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = bld->id;
@@ -7200,7 +7200,7 @@ void ai_HandlePickedPlant(AIBLD *bld, struct G15PLANT *plants) {
           AIMSG msg;
 
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x28;
+          msg.type = HE_ERNTEN;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = bld->id;
           msg.nIds = 1;
@@ -7266,7 +7266,7 @@ void ai_GelageWindow(AIBLD *bld) {
       if (ok != -1 && d2_PointerObj == ok) {
         cost = gm_PlayerFactor(d2_GetObjValue(slider), ai_OwnPlayer);
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x38;
+        msg.type = HE_GELAGE;
         msg.flags = 1;
         msg.arg[0] = cost;
         msg.to = ai_Chars[ai_PlayerId].netId;
@@ -8158,7 +8158,7 @@ void ai_TrainingWindow(AIBLD *bld) {
     /* the thieves of the classes 2 / 3 and the characters of the event 0x6c on their way */
     n2 = 0;
     n3 = 0;
-    for (ev = he_FindEvent(2, 0, 0x16, 3, bld->id); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_SPIELER_TRAINIEREN, 3, bld->id); ev != 0;
          ev = he_NextEvent()) {
       if (ev->thiefClass == 2)
         n2++;
@@ -8166,7 +8166,7 @@ void ai_TrainingWindow(AIBLD *bld) {
         n3++;
     }
     n6c = 0;
-    for (ev = he_FindEvent(2, 0, 0x6c, 3, bld->id); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_HEILEN, 3, bld->id); ev != 0;
          ev = he_NextEvent())
       n6c++;
     d2_LastWindow = rows[0].window;
@@ -8190,7 +8190,7 @@ void ai_TrainingWindow(AIBLD *bld) {
               break;
             if (ai_Chars[i].selected == 0)
               continue;
-            msg.type = 0x6c;
+            msg.type = HE_HEILEN;
             msg.to = ai_Chars[bld->owner].netId;
             msg.fromId = bld->id;
             msg.time = ai_Time_rec;
@@ -8209,13 +8209,13 @@ void ai_TrainingWindow(AIBLD *bld) {
             if (ai_Chars[i].selected == 0)
               continue;
             memset(&msg, 0, sizeof(msg));
-            if (ai_Chars[i].job != 0 && ai_Chars[i].job->kind == 0x16)
+            if (ai_Chars[i].job != 0 && ai_Chars[i].job->kind == HE_SPIELER_TRAINIEREN)
               count--;
             if (count >= 3) {
               count = 4;
               break;
             }
-            msg.type = 0x16;
+            msg.type = HE_SPIELER_TRAINIEREN;
             msg.flags = 1;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
@@ -8252,13 +8252,13 @@ void ai_TrainingWindow(AIBLD *bld) {
         if (rows[row].pic != -1 && d2_PointerObj == rows[row].pic) {
           if (row != 2) {
             cls = (row != 0) + 2;
-            for (ev = he_FindEvent(2, 0, 0x16, 3, bld->id); ev != 0;
+            for (ev = he_FindEvent(2, 0, HE_SPIELER_TRAINIEREN, 3, bld->id); ev != 0;
                  ev = he_NextEvent()) {
               if (ev->thiefClass == cls && (ch = gm_FindChar(ev->thief)) != 0)
                 ch->selected = 1;
             }
           } else {
-            for (ev = he_FindEvent(2, 0, 0x6c, 3, bld->id); ev != 0;
+            for (ev = he_FindEvent(2, 0, HE_HEILEN, 3, bld->id); ev != 0;
                  ev = he_NextEvent()) {
               if ((ch = gm_FindChar(ev->ownerCh)) != 0)
                 ch->selected = 1;

@@ -12,7 +12,7 @@ parameters only (fields need a human: `closure.py cand` lists them, `deny.txt` k
     uv run --no-project --with libclang python tools/names/scan.py <root> find all.json
     python tools/names/closure.py ob|gb|gt cand|vars|final all.json [game dir]
 
-The spaces and their names (all the game's own spellings): `ob` the object prototypes (Data/A_Obj.dat, "ob_" +
+The spaces and their names (all the game's own spellings; `he` the event types, below): `ob` the object prototypes (Data/A_Obj.dat, "ob_" +
 the record name), `gb` the building types (Data/A_Geb.dat, "gb_" + the record name), `gt` the building classes
 (AIBTYPE.kind; the gt_ list of Resources/textbin_german.bin's Text_D_Gebaeude.res, gt_KONTOR / gt_STATUE ours).
 The query functions' argument grammar (which criteria take a value) is QUERIES in scan.py, read from their
@@ -61,3 +61,11 @@ scan.py also takes character literals ('G', '!', ' '): the decompiler printed so
 (`bl->type == 'G'` is gb_KONTOR, `bt->kind != '!'` gt_STATUE, ai_FindItemGroup's `c == ' '` gb_MINE). They are named
 only where they reach a vetted sink, like any literal. Left as characters, for want of names in the data: the good
 type '%' (AIGOOD.type), the job kind '(' and the character action '-' (walk, CHACTION.type).
+
+## he: the event types
+
+`closure.py he` names the event types (AIMSG.type, AIJOB.kind) by the exe's own table cm_EventNames ("HE_NULL" ..
+"HE_KILL_PLAYER", 115 x 0x20 bytes at 0x625820, indexed by the type). Seeds: the two fields, he_SetEventHandlers'
+type, he_FindKind and he_FindEvent's key 0 (QUERIES in scan.py: n pairs of key and value, keys 0 .. 3). Vetted
+fields: AICHAR.jobKind (a copy of the job's kind) and AIINFO.type (ai_SendJobOrders sends it as msg.type). The types
+0x73 .. 0xa6 have no name in the table and stay numbers; the defines stand in include/ai_types.h.

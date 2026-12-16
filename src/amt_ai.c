@@ -686,7 +686,7 @@ int ai_ExecBuildBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
   }
   m.to = p->netId;
   m.fromId = p->netId;
-  m.type = 0xd;
+  m.type = HE_GEBAEUDE_BAUEN;
   m.time = ai_Time_rec;
   m.arg[0] = p->netId;
   m.flags = 2;

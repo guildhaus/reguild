@@ -1780,19 +1780,19 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
   if (old != 0) {
     sv_RemoveGroupMember(ch->id, old);
     switch (old->kind) {
-    case 3:
+    case HE_ABBAU:
       sv_CountGroupMembers(old);
       break;
-    case 4:
+    case HE_PRODUKTION:
       sv_CountGroupMembers(old);
       break;
-    case 8:
+    case HE_VORKOMMEN_SUCHEN:
       sv_CountGroupMembers(old);
       break;
-    case 9:
+    case HE_NEUE_VORKOMMEN_SUCHEN:
       sv_CountGroupMembers(old);
       break;
-    case 0x28:
+    case HE_ERNTEN:
       if (ch->scene != 0 && ch->scene->scriptId != -1)
         evt_Stop(evt_FindById(ch->scene->scriptId));
       if (old->stage < 3) {
@@ -1800,14 +1800,14 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
         old->stage = -1;
       }
       break;
-    case 0x14:
+    case HE_KRAEUTER_SAMMELN:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
         old->end = ai_Time_rec;
         cm_SendExSetHE(-1, old);
       }
       break;
-    case 0x15:
+    case HE_GETIER_FANGEN:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
         old->end = ai_Time_rec;
@@ -1821,11 +1821,11 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
         cm_SendExSetHE(-1, old);
       }
       break;
-    case 0x48:
+    case HE_UEBERFALL:
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
-    case 0x49:
+    case HE_ANGRIFF:
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
@@ -1837,7 +1837,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
-    case 0x16:
+    case HE_SPIELER_TRAINIEREN:
       he_FreeEvent(old);
       break;
     case 0x88:
@@ -1861,12 +1861,12 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
   if (g != 0) {
     sv_AddGroupMember(ch->id, g);
     switch (g->kind) {
-    case 3:
-    case 4:
-    case 8:
-    case 9:
-    case 0x14:
-    case 0x15:
+    case HE_ABBAU:
+    case HE_PRODUKTION:
+    case HE_VORKOMMEN_SUCHEN:
+    case HE_NEUE_VORKOMMEN_SUCHEN:
+    case HE_KRAEUTER_SAMMELN:
+    case HE_GETIER_FANGEN:
     case 0x8c:
       sv_CountGroupMembers(g);
     }
@@ -2090,7 +2090,7 @@ void sv_UpdateMemberList(AIBLD *g) {
     }
     if (r->chr != 0xffff && ai_Chars[r->chr].scene->group == g->id &&
         (ai_Chars[r->chr].flags1c8 & 0x800) == 0 &&
-        ai_Chars[r->chr].jobKind != 0x14)
+        ai_Chars[r->chr].jobKind != HE_KRAEUTER_SAMMELN)
       d2_SetObjEnabled(r->check, 1);
     else
       d2_SetObjEnabled(r->check, 0);
@@ -3547,7 +3547,7 @@ void sv_UpdateChimneySmoke(AIBLD *b) {
     for (i = 0; i < 0x300; i++) {
       if (ai_Chars[i].health > 0 && ai_Chars[i].id != 0xffff &&
           ai_Chars[i].kind != 10 && ai_Chars[i].bld == b &&
-          ai_Chars[i].jobKind == 4) {
+          ai_Chars[i].jobKind == HE_PRODUKTION) {
         job = ai_Chars[i].job;
         if (job == 0 || job->argc8 == 0) {
           if (b->smokeEffect != -1)
@@ -3992,7 +3992,7 @@ void sv_RefreshPanel(void) {
     d2_SetObjValue(sv_PanelHealthBar, 0, 100, level);
     fl = sv_PickedObject->flags5aw;
     if ((fl & 4) != 0) {
-      j = he_FindEvent(2, 0, 0x1c, 3, sv_PickedObject->id);
+      j = he_FindEvent(2, 0, HE_GEB_RENOVIEREN, 3, sv_PickedObject->id);
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end8f);
@@ -4005,7 +4005,7 @@ void sv_RefreshPanel(void) {
                           0x4ff, d2_LastWindow);
       }
     } else if ((fl & 1) != 0) {
-      j = he_FindEvent(2, 0, 0xd, 3, sv_PickedObject->id);
+      j = he_FindEvent(2, 0, HE_GEBAEUDE_BAUEN, 3, sv_PickedObject->id);
       prog = 0.05f;
       if (j != 0) {
         if (j->stage >= 4)
@@ -4020,7 +4020,7 @@ void sv_RefreshPanel(void) {
       }
       d2_Objs_ptr[sv_PanelBldPic].fillFraction = prog;
     } else if ((fl & 0x40) != 0) {
-      j = he_FindEvent(2, 0, 0x1e, 3, sv_PickedObject->id);
+      j = he_FindEvent(2, 0, HE_GEB_UPGRADEN, 3, sv_PickedObject->id);
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
@@ -4033,7 +4033,7 @@ void sv_RefreshPanel(void) {
                           0x4ff, d2_LastWindow);
       }
     } else if ((fl & 0x80) != 0) {
-      j = he_FindEvent(2, 0, 0x1f, 3, sv_PickedObject->id);
+      j = he_FindEvent(2, 0, HE_GEB_RAUM_UPGRADEN, 3, sv_PickedObject->id);
       if (j == 0)
         return;
       total = (float)gm_MinutesBetween(&j->start, &j->end);
@@ -4088,11 +4088,11 @@ void sv_RefreshPanel(void) {
         total = (float)gm_MinutesBetween(&j->start, &j->end8f);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
-      } else if (kind == 0x16) {
+      } else if (kind == HE_SPIELER_TRAINIEREN) {
         total = (float)gm_MinutesBetween(&j->start, &j->end8f);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
-      } else if (kind == 0x40) {
+      } else if (kind == HE_GEB_SPIONAGE) {
         if (j->stage < 2)
           prog = 0.01f;
         else if (j->stage == 2) {
@@ -4100,21 +4100,21 @@ void sv_RefreshPanel(void) {
           if (total != 0.0f)
             prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
-      } else if (kind == 0x61) {
+      } else if (kind == HE_TASCHENDIEB) {
         from = &j->start61;
         t = *from;
         gm_AddTime(&t, 8, 0, 0);
         total = (float)gm_MinutesBetween(from, &t);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
-      } else if (kind == 0x43) {
+      } else if (kind == HE_STREIFE) {
         from = &j->start;
         t = *from;
         gm_AddTime(&t, 0x18, 0, 0);
         total = (float)gm_MinutesBetween(from, &t);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
-      } else if (kind == 0x62) {
+      } else if (kind == HE_SCHUTZGELD) {
         if (j->stage < 4)
           prog = 0.01f;
         else if (j->stage == 4) {
@@ -4125,7 +4125,7 @@ void sv_RefreshPanel(void) {
           if (total != 0.0f)
             prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
         }
-      } else if (kind == 0x65) {
+      } else if (kind == HE_UMLAND_PATROL) {
         if (j->stage < 2)
           prog = 0.01f;
         else {
@@ -4136,7 +4136,7 @@ void sv_RefreshPanel(void) {
           if (total != 0.0f)
             prog = (float)gm_MinutesBetween(from, &ai_Time_rec) / total;
         }
-      } else if (kind == 0x48) {
+      } else if (kind == HE_UEBERFALL) {
         if (j->stage < 1)
           prog = 0.01f;
         else if (j->stage == 1) {
@@ -4144,7 +4144,7 @@ void sv_RefreshPanel(void) {
           if (total != 0.0f)
             prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
         }
-      } else if (kind == 0x6c) {
+      } else if (kind == HE_HEILEN) {
         total = (float)gm_MinutesBetween(&j->start, &j->end6c);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
@@ -4896,11 +4896,11 @@ void sv_RunLocationScripts(AIBLD *a) {
         if (c->job != 0 && c->job->argc8 != 0)
           ok = 0;
       } else if (kind->kind == gt_KRAEUTERLADEN && sv_PanelShown->type == ob_KRAEUTERLADEN_MODRIGER_KELLER &&
-                 c->jobKind == 0x15) {
+                 c->jobKind == HE_GETIER_FANGEN) {
         ok = 1;
       } else {
         ok = 1;
-        if (c->job != 0 && c->job->kind == 4 && c->job->argc8 != 0)
+        if (c->job != 0 && c->job->kind == HE_PRODUKTION && c->job->argc8 != 0)
           ok = 0;
       }
     } else if (kind->kind == gt_WIRTSHAUS && sv_PanelShown != 0 &&
@@ -4948,7 +4948,7 @@ void sv_RunLocationScripts(AIBLD *a) {
       for (n = 0; n < 8; n++)
         if (used[n] != 0)
           break;
-      if (c->jobKind == 0x16)
+      if (c->jobKind == HE_SPIELER_TRAINIEREN)
         strcpy(cn, "Training_Allgemein");
       else if (cls == 0)
         init_BuildingKindName(a->type, cn);
@@ -4974,7 +4974,7 @@ void sv_RunLocationScripts(AIBLD *a) {
       continue;
     if (c->jobKind == 0 || (float)ai_Time_rec.hour > gm_DayEndHours[season])
       ok = 1;
-    if ((c->job != 0 && c->job->kind == 4 && c->job->argc8 != 0) || ok) {
+    if ((c->job != 0 && c->job->kind == HE_PRODUKTION && c->job->argc8 != 0) || ok) {
       ok = 0;
       s = evt_FindById(c->scene->scriptId);
       if (s != 0) {
@@ -5035,9 +5035,9 @@ void sv_SendSelectedToBuilding(void) {
       if (c->job != 0 && c->bld != 0) {
         kind = 'C';
         job = c->job;
-        if (c->job->kind == 'C') {
+        if (c->job->kind == HE_STREIFE) {
           if (c->bld != sv_ClickedBuildingObj) {
-            msg.type = 'C';
+            msg.type = HE_STREIFE;
             msg.flags = 2;
             msg.to = ai_Chars[ai_PlayerId].netId;
             owner = c->bld;
@@ -5395,32 +5395,32 @@ void sv_SpeakPicked(void) {
       if (job != 0) {
         kind = -1;
         switch (c->jobKind) {
-        case 0x49:
+        case HE_ANGRIFF:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ANGRIFF_GEBAEUDE,
                        r->owner, r);
           break;
-        case 0x44:
+        case HE_RAZZIA:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_RAZZIA,
                        r->owner, r);
           break;
-        case 0x28:
+        case HE_ERNTEN:
           txt_Format(text, util_Random(3) +
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_BAUM_FAELLEN);
           break;
-        case 0x3c:
+        case HE_ENTFUEHREN:
           if ((c = gm_FindChar(job->u.id)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ENTFUEHRUNG,
                        c->id);
           break;
-        case 0x14:
+        case HE_KRAEUTER_SAMMELN:
           if (c->bld != 0) {
             if (ai_BTypesPtr[c->bld->type].kind == gt_SCHNEIDEREI)
               txt_Format(
@@ -5433,65 +5433,65 @@ void sv_SpeakPicked(void) {
                              TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_KRAEUTERSUCHE);
           }
           break;
-        case 0x19:
+        case HE_SABOTAGE:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SABOTAGE,
                        r->owner, r);
           break;
-        case 0x62:
+        case HE_SCHUTZGELD:
           txt_Format(text, util_Random(3) +
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SCHUTZGELD);
           break;
-        case 0x18:
+        case HE_SPIONAGE:
           if ((c = gm_FindChar(job->id4)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE,
                        c->id);
           break;
-        case 0x40:
+        case HE_GEB_SPIONAGE:
           if ((r = gm_FindBuildingById(job->u.id)) != 0 && r->owner != 0xffff)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_SPIONAGE_GEBAEUDE,
                        r->owner, r);
           break;
-        case 0x43:
+        case HE_STREIFE:
           txt_Format(text, util_Random(3) +
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_STREIFENGANG);
           break;
-        case 0x61:
+        case HE_TASCHENDIEB:
           txt_Format(text,
                      util_Random(3) +
                          TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_TASCHENDIEBSTAHL);
           break;
-        case 0x48:
+        case HE_UEBERFALL:
           txt_Format(
               text, util_Random(3) +
                         TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UEBERFALL_TRANSPORT);
           break;
-        case 100:
+        case HE_BETRIEBS_PRUEFUNG:
           if ((r = gm_FindBuildingById(job->id2)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UEBERPRUEFUNG,
                        r->owner, r);
           break;
-        case 0x65:
+        case HE_UMLAND_PATROL:
           txt_Format(text,
                      util_Random(3) +
                          TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_UMLANDSPATROUILLE);
           break;
-        case 0x1a:
+        case HE_PRUEGEL:
           if ((c = gm_FindChar(job->id3)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_VERPRUEGELN,
                        c->id);
           break;
-        case 0x3f:
+        case HE_EINBRUCH:
         case 0x75:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
             txt_Format(text,
@@ -5539,7 +5539,7 @@ void sv_SpeakPicked(void) {
     }
     if (kind >= 0 && kind <= 4)
       id = kind * 15 + 0x11e9;
-    if (util_Random(2) == 0 && he_FindEvent(1, 0, 0x52) != 0)
+    if (util_Random(2) == 0 && he_FindEvent(1, 0, HE_EVT_KOMMENTARE) != 0)
       kind = 5;
     ord_GetStatistics(&st);
     switch (kind) {
@@ -5923,7 +5923,7 @@ void sv_HandleRightClick(unsigned fl) {
       return;
     job = he_ActiveSlot->ev;
     if (job != 0 &&
-        (job->kind == 0x11 || job->kind == 0x26 || job->kind == 0x69))
+        (job->kind == HE_MESSAGEBOX || job->kind == HE_MEISTER_BESTANDEN || job->kind == HE_TITEL_VERGABE))
       he_SlotConfirmed = 1;
     else if (job != 0 && job->kind == 0x87)
       ai_TutorialTick();

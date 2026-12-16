@@ -105,7 +105,7 @@ int ai_DecideBuildDomizil(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
   int cost, lim, m, t;
 
   if (ai_FindMasterBuilding(p, (int *)&bld) && !b && (a == 0x40 || a == 0) &&
-      !he_FindEvent(2, 0, 0xd, 2, p->id)) {
+      !he_FindEvent(2, 0, HE_GEBAEUDE_BAUEN, 2, p->id)) {
     if (bld) {
       t = bld->type;
       if ((unsigned char)ai_BTypesPtr[t].level >= 3)
@@ -166,7 +166,7 @@ int ai_ExecBuildDomizil(AICHAR *p, AIARGX *s1, AIARGX *s2) {
 
   if (s2->kind == 4) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x1e;
+    msg.type = HE_GEB_UPGRADEN;
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;
@@ -648,7 +648,7 @@ int ai_DecideBuildSculpture(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     return 0;
   if (a != 0x43 && a != 0)
     return 0;
-  if (he_FindEvent(2, 0, 0xd, 2, p->id))
+  if (he_FindEvent(2, 0, HE_GEBAEUDE_BAUEN, 2, p->id))
     return 0;
   if (bl) {
     if ((unsigned char)ai_BTypesPtr[bl->type].level >= 3 || (bl->flags5a & 0x41))
@@ -702,7 +702,7 @@ int ai_ExecBuildSculpture(AICHAR *p, AIARG *s1, AIARG *s2) {
 
   if (s2->kind == 4) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x1e;
+    msg.type = HE_GEB_UPGRADEN;
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;

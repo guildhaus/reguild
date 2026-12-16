@@ -881,7 +881,7 @@ int ai_MsgCartFillDropType22(G14MSG *m) {
     return 1;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     o = gm_FindObjectInst(j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -935,7 +935,7 @@ int ai_MsgJobTime(G14MSG *m) {
     return 1;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     o = gm_FindObjectInst(j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -990,7 +990,7 @@ int ai_MsgJobEndPlayerType24(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1042,7 +1042,7 @@ int ai_MsgJobEndPayType25(G14MSG *m) {
     return 1;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1096,7 +1096,7 @@ int ai_MsgJobBothEndsType26(G14MSG *m) {
     return 1;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1139,7 +1139,7 @@ int ai_MsgJobBothEndsType27(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1189,7 +1189,7 @@ int ai_MsgJobEndDateType29(G14MSG *m) {
     return 1;
   if (ai_InventoryHas(c, ob_KRISTALLKUGEL))
     return 0x400;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1241,7 +1241,7 @@ int ai_MsgJobEndValueType2a(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_TRANSPORT); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
     if (o != 0 && o->fightSide == c->id) {
       gm_FindById(&u, 0, 0, j->id3);
@@ -1319,7 +1319,7 @@ int ai_MsgWorkerStop(G14MSG *m) {
                (p->sex ? TXT_PERSONAL_WEIBLICH : TXT_PERSONAL_MAENNLICH) + (unsigned char)p->title, p->id, b);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x31;
+    msg.type = HE_ENTLASSEN;
     msg.flags = 1;
     msg.to = c->netId;
     msg.fromId = b->id;
@@ -1410,7 +1410,7 @@ int ai_MsgFreeBuildingObjectType2e(G14MSG *m) {
 
     e = gm_BuildingMainObject(b);
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x4a;
+    msg.type = HE_RANDOM_GESELLE;
     msg.fromId = b->id;
     msg.flags = 1;
     msg.n = msg.fromId;
@@ -1949,7 +1949,7 @@ int ai_PostRandomMessages(int n, int id) {
   k = ai_NextRandom(n + 1);
   ai_RandomSeed = timeGetTime();
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x42;
+  msg.type = HE_RANDOM_EVENT;
   msg.to = id;
   msg.fromId = -1;
   msg.time = ai_Time_rec;

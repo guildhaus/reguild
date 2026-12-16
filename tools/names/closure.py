@@ -1,6 +1,6 @@
 import json,collections,sys,re
 import os, zipfile
-# usage: closure.py SPACE cand|vars|final ALL.json [GAME_DIR]; SPACE is ob / gb / gt (a directory beside this file)
+# usage: closure.py SPACE cand|vars|final ALL.json [GAME_DIR]; SPACE is ob / gb / gt / he (a directory beside this file)
 SPACE=sys.argv[1]; del sys.argv[1]
 D=json.load(open(sys.argv[2] if len(sys.argv)>2 else 'all.json'))
 H=D['hits']; R=D['rels']
@@ -15,6 +15,12 @@ def names(space):
     if space=='gt':
         t=[m.decode() for m in re.findall(rb'gt_[A-Z_]+',zipfile.ZipFile(GAME+'/Resources/textbin_german.bin').read('Text_D_Gebaeude.res'))]
         return t[:28]+['gt_KONTOR']+t[28:]+['gt_STATUE']
+    if space=='he':
+        # the event types: the exe's own name table cm_EventNames (0x625820, 115 x 0x20 bytes, "HE_NULL" first),
+        # indexed by the type (cm.c sends cm_EventNames[ev->kind]); the types 0x73 .. 0xa6 have no name
+        d=open(GAME+'/GildeGold.exe','rb').read()
+        o=d.index(b'HE_NULL\0')
+        return [d[o+i*0x20:d.index(b'\0',o+i*0x20)].decode('latin1') for i in range(115)]
 N=names(SPACE)
 here=os.path.join(os.path.dirname(os.path.abspath(__file__)),SPACE)
 def rd(n):

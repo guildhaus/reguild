@@ -2206,7 +2206,7 @@ void amt_CalcZuenfte(unsigned int kind) {
       strcat(gb, t->name);
       strupr(gb + 2);
       sprintf(name, "%sgebaeude/*%s.ogr", ai_aDataPathname, gb);
-      m.type = 0xd;
+      m.type = HE_GEBAEUDE_BAUEN;
       m.to = ai_PlayerChar->netId;
       m.fromId = -1;
       m.time = ai_Time_rec;

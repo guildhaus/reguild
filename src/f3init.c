@@ -2538,7 +2538,7 @@ void init_OpenTown(void) {
         b->type != gb_TRANSPORT_FERN) {
       AIMSG m2;
 
-      m2.type = 0x1b;
+      m2.type = HE_GEB_VERKAUFEN;
       m2.to = ai_PlayerChar->netId;
       m2.fromId = -1;
       m2.flags = 2;
@@ -2558,7 +2558,7 @@ void init_OpenTown(void) {
         break;
     }
     memset(&m2, 0, sizeof(m2));
-    m2.type = 0x4c;
+    m2.type = HE_MISSION_SUPERVISOR;
     m2.to = ai_Chars[i].netId;
     m2.fromId = ai_Chars[i].netId;
     m2.nIds = 0;

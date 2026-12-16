@@ -262,7 +262,7 @@ void he_EndKind23Events(AICHAR *rec) {
   AICHAR *c = rec;
   AIJOB *e;
 
-  for (e = he_FindEvent(1, 0, 0x23); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_KREDIT); e != 0; e = he_NextEvent()) {
     if ((e->opts & 3) != 0 && e->loanPartner == c->netId)
       he_EndEventNow(e);
   }
@@ -674,7 +674,7 @@ void he_RunProduktion(AIJOB *ev) {
         }
       }
       if (p->productionLacking != 0) {
-        box = he_FindEvent(2, 0, 0x11, 3, ev->id);
+        box = he_FindEvent(2, 0, HE_MESSAGEBOX, 3, ev->id);
         if (box != 0)
           he_FreeEvent(box);
         p->productionLacking = 0;
@@ -990,7 +990,7 @@ void he_AllocTrade(AIJOB *ev) {
   AIMSG msg;
   AIJOB *e2;
 
-  for (e2 = he_FindEvent(2, 0, 0xb, 3, ev->from); e2 != 0;
+  for (e2 = he_FindEvent(2, 0, HE_AI_WATCH_TRANSPORT, 3, ev->from); e2 != 0;
        e2 = he_NextEvent()) {
     if (e2->cart == p->cart && e2->id != ev->id) {
       he_FreeEvent(ev);
@@ -1003,7 +1003,7 @@ void he_AllocTrade(AIJOB *ev) {
   p->tradeMsgSlot = -1;
   gm_AddTime(&ev->end, 0, 1, 0);
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0xf;
+  msg.type = HE_TRANSPORT;
   msg.fromId = -1;
   msg.to = ai_Chars[ev->chr].netId;
   msg.flags = 2;
@@ -1089,7 +1089,7 @@ void he_RunTrade(AIJOB *ev) {
     goto done;
   if (bld == 0)
     goto done;
-  for (e = he_FindEvent(2, 0, 0xf, 2, ev->chr);; e = he_NextEvent()) {
+  for (e = he_FindEvent(2, 0, HE_TRANSPORT, 2, ev->chr);; e = he_NextEvent()) {
     if (e == 0)
       break;
     if (e->transportCart == t->cart)
@@ -1235,7 +1235,7 @@ void he_RunTrade(AIJOB *ev) {
     return;
   }
   memset(&m, 0, sizeof(m));
-  m.type = 0xf;
+  m.type = HE_TRANSPORT;
   m.fromId = -1;
   m.flags = 2;
   m.to = ai_Chars[ev->chr].netId;
@@ -1343,7 +1343,7 @@ void he_AllocGebaeudeBauen(AIJOB *e) {
   AIJOB *e2;
   int n, i, scene;
 
-  for (e2 = he_FindEvent(1, 0, 0xd); e2 != 0; e2 = he_NextEvent()) {
+  for (e2 = he_FindEvent(1, 0, HE_GEBAEUDE_BAUEN); e2 != 0; e2 = he_NextEvent()) {
     if (e2 != e && e2->stage < 5)
       goto done;
   }
@@ -2129,33 +2129,33 @@ void he_FreeEventNow(AIJOB *r) { he_FreeEvent(r); }
 /* 0x56d050, registers the event types of the construction / production group (called by 0x53d4b0): the alloc / run pairs of 3, 4, 5, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0x4c, 0x4d and the type texts of 3, 4, 8, 9; 0 = ok, 1 = a registration failed */
 
 int he_RegisterEventTypes03(void) {
-  if (he_SetEventHandlers(3, he_AllocIncomeEvent, he_RunIncomeEvent) != 0)
+  if (he_SetEventHandlers(HE_ABBAU, he_AllocIncomeEvent, he_RunIncomeEvent) != 0)
     return 1;
   sv_RegisterActivity(3, "Abbau", 1, 0x501, 0xac);
-  if (he_SetEventHandlers(4, he_AllocProduktion, he_RunProduktion) != 0)
+  if (he_SetEventHandlers(HE_PRODUKTION, he_AllocProduktion, he_RunProduktion) != 0)
     return 1;
   sv_RegisterActivity(4, "Produktion", 1, 0x4ff, 0xac);
-  if (he_SetEventHandlers(5, he_FreeEventNow, he_NoHandlerB) != 0)
+  if (he_SetEventHandlers(HE_PRODUKTION_FERTIG_MSG, he_FreeEventNow, he_NoHandlerB) != 0)
     return 1;
-  if (he_SetEventHandlers(8, he_AllocSearchEvent, he_RunSearchEvent) != 0)
+  if (he_SetEventHandlers(HE_VORKOMMEN_SUCHEN, he_AllocSearchEvent, he_RunSearchEvent) != 0)
     return 1;
   sv_RegisterActivity(8, "Suchen", 1, 0x500, 0xac);
-  if (he_SetEventHandlers(9, he_AllocSearch9, he_RunSearch9) != 0)
+  if (he_SetEventHandlers(HE_NEUE_VORKOMMEN_SUCHEN, he_AllocSearch9, he_RunSearch9) != 0)
     return 1;
   sv_RegisterActivity(9, "Suchen", 1, 0x500, -1);
-  if (he_SetEventHandlers(10, he_NoHandlerB, he_RunNewOccurrenceMsg) != 0)
+  if (he_SetEventHandlers(HE_NEUE_VORKOMMEN_SUCHEN_MSG, he_NoHandlerB, he_RunNewOccurrenceMsg) != 0)
     return 1;
-  if (he_SetEventHandlers(0xb, he_AllocTrade, he_RunTrade) != 0)
+  if (he_SetEventHandlers(HE_AI_WATCH_TRANSPORT, he_AllocTrade, he_RunTrade) != 0)
     return 1;
-  if (he_SetEventHandlers(0xc, he_AllocResearch, he_RunResearch) != 0)
+  if (he_SetEventHandlers(HE_OBJEKT_BAUEN, he_AllocResearch, he_RunResearch) != 0)
     return 1;
-  if (he_SetEventHandlers(0xd, he_AllocGebaeudeBauen, he_RunConstruction) != 0)
+  if (he_SetEventHandlers(HE_GEBAEUDE_BAUEN, he_AllocGebaeudeBauen, he_RunConstruction) != 0)
     return 1;
-  if (he_SetEventHandlers(0xe, he_NoHandlerB, he_NoHandlerB) != 0)
+  if (he_SetEventHandlers(HE_MAUER_BAUEN, he_NoHandlerB, he_NoHandlerB) != 0)
     return 1;
-  if (he_SetEventHandlers(0x4c, he_AllocMissionCheck, he_RunMissionCheck) != 0)
+  if (he_SetEventHandlers(HE_MISSION_SUPERVISOR, he_AllocMissionCheck, he_RunMissionCheck) != 0)
     return 1;
-  if (he_SetEventHandlers(0x4d, he_FreeEventNow, he_NoHandlerB) != 0)
+  if (he_SetEventHandlers(HE_MISSION_DONE_MSG, he_FreeEventNow, he_NoHandlerB) != 0)
     return 1;
   return 0;
 }

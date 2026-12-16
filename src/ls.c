@@ -2166,10 +2166,10 @@ int ls_ReadEventTables(VFSFILE *f) {
         if (ls_Read(tb, rec->textSize, 1, f) == 0)
           return 0;
       }
-      if (rec->kind == 0xc) {
+      if (rec->kind == HE_OBJEKT_BAUEN) {
         LS_R(&rec->u, size2)
         rec->alwin = (char *)mem_Alloc(0x58, "f3_alwin_t:d");
-      } else if (rec->kind == 0xd) {
+      } else if (rec->kind == HE_GEBAEUDE_BAUEN) {
         LS_R(&rec->u, size2)
         rec->idbc = -1;
         if (rec->stage == 6)
@@ -2413,29 +2413,29 @@ int ls_FixupAfterLoad(void) {
   for (j = he_Evts; (intptr_t)j < (intptr_t)&he_Evts[0x400]; j++) {
     if (j->kind == 0)
       continue;
-    if (j->kind == 0x29 || j->kind == 0x2d || j->kind == 0x2f ||
-        j->kind == 0x11 || j->kind == 0x25 || j->kind == 5 || j->kind == 10 ||
-        j->kind == 0x26 || (j->opts & 8) != 0) {
+    if (j->kind == HE_STAMMTISCH_MSG || j->kind == HE_DROHEN_MSG || j->kind == HE_ANSCHWAERZEN_MSG ||
+        j->kind == HE_MESSAGEBOX || j->kind == HE_MEISTER_PRUEFUNG_MSG || j->kind == HE_PRODUKTION_FERTIG_MSG || j->kind == HE_NEUE_VORKOMMEN_SUCHEN_MSG ||
+        j->kind == HE_MEISTER_BESTANDEN || (j->opts & 8) != 0) {
       v = j->stage;
       if (v != 0) {
         j->stage = 0;
         ai_GameState = 2;
-        if (j->kind == 0x11)
+        if (j->kind == HE_MESSAGEBOX)
           j->modes &= 0xef;
         he_aRunHandlers[(unsigned char)j->kind](j);
         ai_GameState = 0;
         j->stage = v;
       }
     }
-    if (j->kind == 0xc) {
+    if (j->kind == HE_OBJEKT_BAUEN) {
       /* nothing (the original tests the kind 0xc first and leaves it alone) */
-    } else if (j->kind == 0xd) {
+    } else if (j->kind == HE_GEBAEUDE_BAUEN) {
       AIBLD *bld; /* the building under construction */
 
       gm_FindById(&bld, 0, 0, j->constructBld);
       if (bld != 0)
         he_ShowConstruction(j);
-    } else if (j->kind == 0xf) {
+    } else if (j->kind == HE_TRANSPORT) {
       o = gm_FindObjectInst(j->from);
       if (o != 0)
         o->job24 = j;
@@ -2444,7 +2444,7 @@ int ls_FixupAfterLoad(void) {
       j->wordcc = 0;
     } else if (j->kind == 0x76) {
       j->effectObj = 0;
-    } else if (j->kind == 0x14) {
+    } else if (j->kind == HE_KRAEUTER_SAMMELN) {
       sv_CountGroupMembers(j);
       j->groupSize = (unsigned char)(j->rank1Count + j->rank2Count);
     }

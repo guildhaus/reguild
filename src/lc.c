@@ -429,7 +429,7 @@ int ai_ProductionWindow(AIBLD *bld) {
             if (sv_MemberLines_list[i].chr == 0xffff)
               break;
             job = ai_Chars[sv_MemberLines_list[i].chr].job;
-            if (job != 0 && job->kind == 4 && job->from == bld->id &&
+            if (job != 0 && job->kind == HE_PRODUKTION && job->from == bld->id &&
                 (ai_Chars[sv_MemberLines_list[i].chr].flags1c8 & 0x800) == 0 &&
                 job->u.w.lo == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
@@ -462,14 +462,14 @@ int ai_ProductionWindow(AIBLD *bld) {
               (intptr_t)txt_Ptrs[TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT], ok);
           continue;
         }
-        for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
+        for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
              job = he_NextEvent())
           if (job->u.w.lo == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0 &&
             ai_ScriptQuery(0x20, bld, 0, ai_ProdColumns_arr[c].good) == 1) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 4;
+          msg.type = HE_PRODUKTION;
           if (bld->owner != 0xffff)
             msg.to = ai_Chars[bld->owner].netId;
           else
@@ -659,9 +659,9 @@ void ai_UpdateResourceColumns(int win, int part, int ncols, int unused) {
     }
     d2_Objs_ptr[ai_ProdColumns_arr[c].pic].icon = worst + 0x750;
     if (c == 0) {
-      job = he_FindEvent(2, 0, 9, 3, bld->id);
+      job = he_FindEvent(2, 0, HE_NEUE_VORKOMMEN_SUCHEN, 3, bld->id);
     } else {
-      for (job = he_FindEvent(2, 0, 8, 3, bld->id); job != 0;
+      for (job = he_FindEvent(2, 0, HE_VORKOMMEN_SUCHEN, 3, bld->id); job != 0;
            job = he_NextEvent())
         if (job->u.w.lo == ai_ProdColumns_arr[c].good)
           break;
@@ -819,12 +819,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
       }
     }
     d2_Objs_ptr[ai_ProdColumns_arr[c].pic].icon = worst + 0x750;
-    for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
+    for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
          job = he_NextEvent())
       if (job->u.w.lo == ai_ProdColumns_arr[c].good)
         break;
     if (job == 0)
-      for (job = he_FindEvent(2, 0, 3, 3, bld->id); job != 0;
+      for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
            job = he_NextEvent())
         if (job->u.w.lo == ai_ProdColumns_arr[c].good)
           break;
@@ -841,12 +841,12 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
       season = gm_ClockSeason(&ai_Time_rec);
       hour = ai_Time_rec.hour;
       if ((float)hour >= gm_DayStartHours[season] &&
-          (float)hour < gm_DayEndHours[season] && job->kind == 4 &&
+          (float)hour < gm_DayEndHours[season] && job->kind == HE_PRODUKTION &&
           job->argc8 == 0)
         pic = 0x4fc;
-      else if (job->kind == 4)
+      else if (job->kind == HE_PRODUKTION)
         pic = 0x50b;
-      else if (job->kind == 3)
+      else if (job->kind == HE_ABBAU)
         pic = 0x50c;
       if (ai_ProdColumns_arr[c].bar >= 0 &&
           d2_Objs_ptr[ai_ProdColumns_arr[c].bar].pic != pic) {
@@ -857,10 +857,10 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
         ai_ProdColumns_arr[c].bar =
             d2_WinOpenPic(0xd, 5, pic, ai_ProdColumns_arr[c].win);
       amount = job->words14[1] + job->words14[0];
-      if (job->kind == 4)
+      if (job->kind == HE_PRODUKTION)
         d2_Objs_ptr[ai_ProdColumns_arr[c].pic].fillFraction =
             (float)(1.0 - job->prodLeft / job->prodWork);
-      else if (job->kind == 3)
+      else if (job->kind == HE_ABBAU)
         d2_Objs_ptr[ai_ProdColumns_arr[c].pic].fillFraction =
             (float)(1.0 - job->incomeAmount / job->incomeAmountF);
     }
@@ -1401,21 +1401,21 @@ void ai_ShowProdSlot(int view, int part, LCPRODSLOT *slot, int input,
       d2_Objs_ptr[slot->buyPriceText].font = 0x54;
       d2_Objs_ptr[slot->buyPriceText].rightAligned = 1;
     }
-    for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
+    for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
          job = he_NextEvent())
       if (job->u.w.lo == slot->good)
         break;
     if (job == 0)
-      for (job = he_FindEvent(2, 0, 3, 3, bld->id); job != 0;
+      for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
            job = he_NextEvent())
         if (job->u.w.lo == slot->good)
           break;
     if (job == 0 || (job->words14[0] == 0 && job->words14[1] == 0)) {
       if (slot->check != -1)
         d2_Objs_ptr[slot->check].fillFraction = 0;
-    } else if (job->kind == 4) {
+    } else if (job->kind == HE_PRODUKTION) {
       d2_Objs_ptr[slot->check].fillFraction = 1.0 - (job->prodLeft / job->prodWork);
-    } else if (job->kind == 3) {
+    } else if (job->kind == HE_ABBAU) {
       d2_Objs_ptr[slot->check].fillFraction =
           1.0 - (job->incomeAmount / job->incomeAmountF);
     }
@@ -2507,7 +2507,7 @@ void ai_ConstructionWindow(void) {
         d2_SetViewEnabled(view, 0);
         site = lc_GebaeudeAusrichten(kind, model);
         if (site != 0) {
-          msg.type = 0xd;
+          msg.type = HE_GEBAEUDE_BAUEN;
           msg.flags = 2;
           msg.fromId = msg.to = ai_Chars[ai_PlayerId].netId;
           msg.time = ai_Time_rec;
@@ -2837,7 +2837,7 @@ void lc_PlayerInJail(void) {
   AIBLD *it;
   AIOBJ *r;
 
-  b = he_FindEvent(1, 0, 0x3d);
+  b = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT);
   while (b != 0) {
     if (b->burnBld == ai_Chars[ai_PlayerId].netId)
       break;
@@ -2956,7 +2956,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
             /* research it */
             if (ai_Goods[i].type == 6) {
               msg.flags = 1;
-              msg.type = 0xc;
+              msg.type = HE_OBJEKT_BAUEN;
               msg.fromId = b->id;
               msg.to = ai_Chars[b->masterId].netId;
               msg.time = ai_Time_rec;
@@ -2965,7 +2965,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               msg.arg[1] = msg.to;
             } else {
               msg.flags = 1;
-              msg.type = 2;
+              msg.type = HE_UPGRADE_DUMMY;
               msg.to = ai_Chars[b->masterId].netId;
               msg.fromId = b->id;
               msg.time = ai_Time_rec;
@@ -3192,11 +3192,11 @@ int ai_SearchResourceWindow(AIBLD *bld) {
               break;
             if (c == 0) {
               job = ai_Chars[sv_MemberLines_list[i].chr].job;
-              if (job != 0 && job->kind == 9 && job->from == bld->id)
+              if (job != 0 && job->kind == HE_NEUE_VORKOMMEN_SUCHEN && job->from == bld->id)
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
             } else {
               job = ai_Chars[sv_MemberLines_list[i].chr].job;
-              if (job != 0 && job->kind == 8 && job->from == bld->id &&
+              if (job != 0 && job->kind == HE_VORKOMMEN_SUCHEN && job->from == bld->id &&
                   job->u.w.lo == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
@@ -3205,10 +3205,10 @@ int ai_SearchResourceWindow(AIBLD *bld) {
         }
         if (c == 0) {
           snd_PlayFavourComment();
-          job = he_FindEvent(2, 0, 9, 3, bld->id);
+          job = he_FindEvent(2, 0, HE_NEUE_VORKOMMEN_SUCHEN, 3, bld->id);
           if (job == 0) {
             memset(&msg, 0, sizeof(msg));
-            msg.type = 9;
+            msg.type = HE_NEUE_VORKOMMEN_SUCHEN;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
             msg.nIds = 0;
@@ -3225,13 +3225,13 @@ int ai_SearchResourceWindow(AIBLD *bld) {
           }
         } else {
           snd_PlayFavourComment();
-          for (job = he_FindEvent(2, 0, 8, 3, bld->id); job != 0;
+          for (job = he_FindEvent(2, 0, HE_VORKOMMEN_SUCHEN, 3, bld->id); job != 0;
                job = he_NextEvent())
             if (job->u.w.lo == ai_ProdColumns_arr[c].good)
               break;
           if (job == 0) {
             memset(&msg, 0, sizeof(msg));
-            msg.type = 8;
+            msg.type = HE_VORKOMMEN_SUCHEN;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
             msg.nIds = 0;
@@ -3395,20 +3395,20 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
             if (sv_MemberLines_list[i].chr == 0xffff)
               break;
             job = ai_Chars[sv_MemberLines_list[i].chr].job;
-            if (job != 0 && job->kind == 3 && job->from == bld->id &&
+            if (job != 0 && job->kind == HE_ABBAU && job->from == bld->id &&
                 job->u.w.lo == ai_ProdColumns_arr[c].good)
               ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
           }
           continue;
         }
         snd_PlayFavourComment();
-        for (job = he_FindEvent(2, 0, 3, 3, bld->id); job != 0;
+        for (job = he_FindEvent(2, 0, HE_ABBAU, 3, bld->id); job != 0;
              job = he_NextEvent())
           if (job->u.w.lo == ai_ProdColumns_arr[c].good)
             break;
         if (job == 0) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 3;
+          msg.type = HE_ABBAU;
           msg.nIds = 0;
           msg.reserved14 = 0;
           msg.flags = 1;
@@ -3563,19 +3563,19 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
               if (sv_MemberLines_list[i].chr == 0xffff)
                 break;
               job = ai_Chars[sv_MemberLines_list[i].chr].job;
-              if (job != 0 && job->kind == 4 && job->from == bld->id &&
+              if (job != 0 && job->kind == HE_PRODUKTION && job->from == bld->id &&
                   job->u.w.lo == ai_ProdColumns_arr[c].good)
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 1;
             }
           } else {
-            for (job = he_FindEvent(2, 0, 4, 3, bld->id); job != 0;
+            for (job = he_FindEvent(2, 0, HE_PRODUKTION, 3, bld->id); job != 0;
                  job = he_NextEvent())
               if (job->u.w.lo == ai_ProductionColumnSlots[c].good)
                 break;
             if (job == 0) {
               snd_PlayFavourComment();
               memset(&msg, 0, sizeof(msg));
-              msg.type = 4;
+              msg.type = HE_PRODUKTION;
               if (bld->owner != 0xffff)
                 msg.to = ai_Chars[bld->owner].netId;
               else
@@ -3990,13 +3990,13 @@ int ai_BreakInCallback(char *place) {
       continue;
     if (d2_PointerObj == order) {
       bld = ai_FallbackBuilding;
-      for (ev = he_FindEvent(3, 0, 0x48, 2, bld->owner, 3, bld->id); ev != 0;
+      for (ev = he_FindEvent(3, 0, HE_UEBERFALL, 2, bld->owner, 3, bld->id); ev != 0;
            ev = he_NextEvent())
         if (strcmp(ev->ambushPlace, place) == 0)
           break;
       if (ev == 0) {
         bld = ai_FallbackBuilding;
-        msg.type = 0x48;
+        msg.type = HE_UEBERFALL;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
         msg.time = ai_Time_rec;
@@ -4073,13 +4073,13 @@ int ai_PickpocketWindow(AIBLD *place, AIBLD *target) {
       continue;
     if (d2_PointerObj == send) {
       bld = ai_FallbackBuilding;
-      for (ev = he_FindEvent(3, 0, 0x49, 2, bld->owner, 3, bld->id); ev != 0;
+      for (ev = he_FindEvent(3, 0, HE_ANGRIFF, 2, bld->owner, 3, bld->id); ev != 0;
            ev = he_NextEvent())
         if (ev->bldId == target->id)
           break;
       if (ev == 0) {
         bld = ai_FallbackBuilding;
-        msg.type = 0x49;
+        msg.type = HE_ANGRIFF;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
         msg.time = ai_Time_rec;
@@ -4163,7 +4163,7 @@ int ai_BribeCallback(AIBLD *place, AIBLD *target) {
 
   if (target == 0)
     return 0;
-  for (ev = he_FindEvent(1, 0, 0x62); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(1, 0, HE_SCHUTZGELD); ev != 0; ev = he_NextEvent())
     if (ev->id2 == target->id)
       break;
   if (ev != 0) {
@@ -4199,7 +4199,7 @@ int ai_BribeCallback(AIBLD *place, AIBLD *target) {
       continue;
     if (d2_PointerObj == ok) {
       snd_PlayFavourComment();
-      msg.type = 0x62;
+      msg.type = HE_SCHUTZGELD;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = ai_PlayerBuilding != 0 ? ai_PlayerBuilding->id
                                           : ai_FallbackBuilding->id;
@@ -4290,7 +4290,7 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
     for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
       if (o->reportBld != target->id)
         reports[n++] = o;
-  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x40); ev != 0;
+  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_GEB_SPIONAGE); ev != 0;
        ev = he_NextEvent()) {
     for (i = 0; i < n; i++)
       if (ev->bldId == reports[i]->reportBld)
@@ -4321,7 +4321,7 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
       continue;
     if (d2_PointerObj == ok) {
       memset(msg.ids, 0xff, sizeof(msg.ids));
-      msg.type = 0x40;
+      msg.type = HE_GEB_SPIONAGE;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.flags = 1;
       msg.arg[0] = target->id;
@@ -4771,7 +4771,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
     return;
   for (i = 0; i < 3; i++)
     searches[i] = 0;
-  for (ev = he_FindEvent(2, 0, 0x14, 3, bld->id); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(2, 0, HE_KRAEUTER_SAMMELN, 3, bld->id); ev != 0; ev = he_NextEvent())
     for (i = 0; i < 3; i++)
       if (ev->groupGood == goods[i]) {
         searches[i] += ev->groupSize;
@@ -4808,7 +4808,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
     ai_LayoutProdGoodsList(win, 1, 0, bld);
     for (i = 0; i < 3; i++)
       searches[i] = 0;
-    for (ev = he_FindEvent(2, 0, 0x14, 3, bld->id); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_KRAEUTER_SAMMELN, 3, bld->id); ev != 0;
          ev = he_NextEvent())
       for (i = 0; i < 3; i++)
         if (ev->groupGood == goods[i]) {
@@ -4838,7 +4838,7 @@ void ai_TradeSearchWindow(AIBLD *bld, AIOBJ *room) {
         }
       if (sel != -1) {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x14;
+        msg.type = HE_KRAEUTER_SAMMELN;
         msg.flags = 1;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
@@ -4902,7 +4902,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
     return;
   for (i = 0; i < 3; i++)
     searches[i] = 0;
-  for (ev = he_FindEvent(2, 0, 0x15, 3, bld->id); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(2, 0, HE_GETIER_FANGEN, 3, bld->id); ev != 0; ev = he_NextEvent())
     for (i = 0; i < 3; i++)
       if (ev->groupGood == goods[i]) {
         searches[i] += ev->groupSize;
@@ -4939,7 +4939,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
     ai_LayoutProdGoodsList(win, 1, 0, bld);
     for (i = 0; i < 3; i++)
       searches[i] = 0;
-    for (ev = he_FindEvent(2, 0, 0x15, 3, bld->id); ev != 0;
+    for (ev = he_FindEvent(2, 0, HE_GETIER_FANGEN, 3, bld->id); ev != 0;
          ev = he_NextEvent())
       for (i = 0; i < 3; i++)
         if (ev->groupGood == goods[i]) {
@@ -4969,7 +4969,7 @@ void ai_AquariumSearchWindow(AIBLD *bld, AIOBJ *room) {
         }
       if (sel != -1) {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x15;
+        msg.type = HE_GETIER_FANGEN;
         msg.flags = 1;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
@@ -5510,7 +5510,7 @@ void ai_MistressWindow(AIBLD *bld) {
     n = 0;
     memset(charIds, 0xff, sizeof(charIds));
     memset(evIds, 0xff, sizeof(evIds));
-    for (ev = he_FindEvent(1, 0, 0x6f); ev != 0 && n < 4; ev = he_NextEvent()) {
+    for (ev = he_FindEvent(1, 0, HE_GELIEBTE); ev != 0 && n < 4; ev = he_NextEvent()) {
       if (ev->partner1 == ai_Chars[ai_PlayerId].netId) {
         evIds[n] = ev->id;
         if (ev->stage == 0)
@@ -5559,7 +5559,7 @@ void ai_MistressWindow(AIBLD *bld) {
             AIMSG msg;
 
             memset(&msg, 0, sizeof(msg));
-            msg.type = 0x6f;
+            msg.type = HE_GELIEBTE;
             msg.flags = 2;
             msg.to = ai_Chars[ai_PlayerId].netId;
             msg.fromId = bld->id;
@@ -5632,7 +5632,7 @@ void ai_MasterExamWindow(AIBLD *bld) {
   sv_FitForm(d2_LastWindow);
   sv_ResetScreenClip();
   served = gm_TitlePeriodServed(ai_PlayerId, &left);
-  exam = he_FindEvent(2, 2, ai_PlayerId, 0, 0x26);
+  exam = he_FindEvent(2, 2, ai_PlayerId, 0, HE_MEISTER_BESTANDEN);
   if (exam == 0 && served >= 1.0 && next <= 6) {
     title =
         ch->sex != 0
@@ -5683,7 +5683,7 @@ void ai_MasterExamWindow(AIBLD *bld) {
 
           gm_SendMoneyDelta(ch->netId, -4);
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x26;
+          msg.type = HE_MEISTER_BESTANDEN;
           msg.to = ch->netId;
           msg.fromId = -1;
           msg.flags = 9;
@@ -6625,7 +6625,7 @@ void ai_OpenStammtisch(AIBLD *bld, AIOBJ *room) {
 
   rec = gm_Query(room->list, 1, 0, ob_STAMMTISCH);
   if (rec != 0) {
-    b = he_FindEvent(2, 0, 0x2a, 3, bld->id);
+    b = he_FindEvent(2, 0, HE_STAMMTISCH, 3, bld->id);
     if (b != 0) {
       if (ai_Chars[ai_PlayerId].id == bld->owner) {
         ai_StammtischWindow(bld, rec);
@@ -7509,7 +7509,7 @@ void ai_NewCreditWindow(AIBLD *bank) {
       for (i = 0; i < 3; i++) {
         if (rows[i].offer.amount != 0 && d2_PointerObj == rows[i].obj) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x23;
+          msg.type = HE_KREDIT;
           msg.to = ai_Chars[bank->owner].netId;
           msg.fromId = bank->id;
           msg.time = ai_Time_rec;
@@ -8592,7 +8592,7 @@ int ai_MoneyMessengerWindow(AIBLD *bank, int good, int amount,
       fee = __max(fee, gm_CurrencyFactor(1, good));
       cm_SendExSellObject(-1, bank->id, good, value, ai_OwnPlayer, 0);
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x27;
+      msg.type = HE_GELDBOTE;
       msg.fromId = -1;
       msg.flags = 1;
       msg.to = ai_Chars[bank->owner].netId;
@@ -8699,7 +8699,7 @@ void ai_MoneyExchangeWindow(AIBLD *bank) {
     if (playerRows[i].icon != -1)
       d2_SetObjEnabled(playerRows[i].icon, 0);
   while (sv_RunFrame(ai_MoneyExchangeWindow, 0x677c7) != 0) {
-    for (payment = he_FindEvent(1, 0, 0x27); payment != 0;
+    for (payment = he_FindEvent(1, 0, HE_GELDBOTE); payment != 0;
          payment = he_NextEvent())
       if (payment->bldId == bank->id)
         break;

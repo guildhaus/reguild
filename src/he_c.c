@@ -264,7 +264,7 @@ void he_EndPersonEvents(AICHAR *p) {
 
   if (c == 0 || c->id == 0xffff)
     return;
-  for (e = he_FindEvent(1, 0, 0x41); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_WERBUNG); e != 0; e = he_NextEvent()) {
     if ((e->opts & 1) == 0 && (e->opts & 2) == 0)
       continue;
     if (e->partner1 == c->netId) {
@@ -275,7 +275,7 @@ void he_EndPersonEvents(AICHAR *p) {
       he_EndEventNow(e);
     }
   }
-  for (e = he_FindEvent(1, 0, 0x6f); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_GELIEBTE); e != 0; e = he_NextEvent()) {
     if ((e->opts & 1) == 0 && (e->opts & 2) == 0)
       continue;
     if (e->partner1 == c->netId) {
@@ -286,7 +286,7 @@ void he_EndPersonEvents(AICHAR *p) {
       he_EndEventNow(e);
     }
   }
-  for (e = he_FindEvent(1, 0, 0x45); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_ERPRESSUNG); e != 0; e = he_NextEvent()) {
     if ((e->opts & 1) == 0 && (e->opts & 2) == 0)
       continue;
     if (e->partner1 == c->netId) {
@@ -297,7 +297,7 @@ void he_EndPersonEvents(AICHAR *p) {
       he_EndEventNow(e);
     }
   }
-  for (e = he_FindEvent(1, 0, 0x2c); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_PROZESS); e != 0; e = he_NextEvent()) {
     if ((e->opts & 1) == 0 && (e->opts & 2) == 0)
       continue;
     a = e->offerWho[0];
@@ -309,17 +309,17 @@ void he_EndPersonEvents(AICHAR *p) {
       he_EndEventNow(e);
     }
   }
-  for (e = he_FindEvent(1, 0, 0x47); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_BELEIDIGUNG); e != 0; e = he_NextEvent()) {
     if ((e->opts & 1) == 0 && (e->opts & 2) == 0)
       continue;
     if (e->partner1 == c->netId || e->partner2 == c->netId)
       he_EndEventNow(e);
   }
-  for (e = he_FindEvent(1, 0, 0x5e); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_BERUFSAUSBILDUNG); e != 0; e = he_NextEvent()) {
     if (((e->opts & 1) != 0 || (e->opts & 2) != 0) && e->trialTeacher == c->netId)
       he_EndEventNow(e);
   }
-  for (e = he_FindEvent(1, 0, 0x5f); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_UNI); e != 0; e = he_NextEvent()) {
     if (((e->opts & 1) != 0 || (e->opts & 2) != 0) && e->trialStepTeacher == c->netId)
       he_EndEventNow(e);
   }
@@ -348,7 +348,7 @@ int he_DetectAttack(intptr_t p) {
   seen = 0;
   if (d->bld == 0 || d->bld->object == 0)
     return 0;
-  for (e = he_FindEvent(1, 0, 0x43); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_STREIFE); e != 0; e = he_NextEvent()) {
     if (best != 0)
       break;
     w = e;
@@ -405,7 +405,7 @@ int he_NoProtectionEvent(AIBLD *p) {
 
   if (b == 0)
     return 1;
-  for (e = he_FindEvent(1, 0, 0x62); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_SCHUTZGELD); e != 0; e = he_NextEvent()) {
     pr = e;
     if (pr->protectionVictim == b->id && pr->protectionAnswer == 1)
       return 0;
@@ -420,7 +420,7 @@ int he_NoEvent2ePair(AICHAR *a, AICHAR *b) {
   AICHAR *cb = b;
   AIJOB *e;
 
-  for (e = he_FindEvent(1, 0, 0x2e); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_DROHEN); e != 0; e = he_NextEvent()) {
     if (cb->netId == e->partner1 && e->partner2 == ca->netId)
       return 0;
   }
@@ -434,7 +434,7 @@ int he_NoEvent4bPair(AICHAR *a, AICHAR *b) {
   AICHAR *cb = b;
   AIJOB *e;
 
-  for (e = he_FindEvent(1, 0, 0x4b); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_FURCHT_EINFLOESSEN); e != 0; e = he_NextEvent()) {
     if (cb->netId == e->partner2 && ca->netId == e->partner1)
       return 0;
   }
@@ -448,7 +448,7 @@ int he_NoEvent35Pair(AICHAR *a, AICHAR *b, int *count) {
   AIJOB *e;
   int n = 0;
 
-  e = he_FindEvent(2, 2, a->id, 0, 0x35);
+  e = he_FindEvent(2, 2, a->id, 0, HE_PAMPHLET);
   while (e != 0) {
     if (c->netId == e->idbc)
       return 0;
@@ -528,7 +528,7 @@ void he_RunSale(AIJOB *e) {
       AIMSG msg;
 
       D3_ZERO(&msg, sizeof(msg));
-      msg.type = 0x2a;
+      msg.type = HE_STAMMTISCH;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = b->id;
       msg.arg[0] = b->id;
@@ -2423,7 +2423,7 @@ void he_AllocStudy(AIJOB *e) {
   AIOBJ *room = 0;
 
   c = gm_FindChar(s->studyChr);
-  if (c == 0 || (c->job != 0 && c->job->kind == 0x16)) {
+  if (c == 0 || (c->job != 0 && c->job->kind == HE_SPIELER_TRAINIEREN)) {
     he_FreeEvent(e);
     return;
   }
@@ -2842,7 +2842,7 @@ void he_RunSabotage(AIJOB *e) {
         if (x->sabotageBlasts == 0) {
           AIMSG msg;
 
-          msg.type = 0x4f;
+          msg.type = HE_EVT_BRAND;
           msg.fromId = -1;
           msg.flags = 2;
           msg.extraFlag = 0;
@@ -2937,7 +2937,7 @@ void he_AllocSpying(AIJOB *e) {
   s->spyingAt = -1;
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
-  for (o = he_FindEvent(1, 0, 0x18); o != 0; o = he_NextEvent()) {
+  for (o = he_FindEvent(1, 0, HE_SPIONAGE); o != 0; o = he_NextEvent()) {
     if (e->chr == o->chr && o->id != e->id &&
         o->spyingVictim == s->spyingVictim) {
       e->exSlot = cm_SendExSetHE(-1, e);
@@ -3479,7 +3479,7 @@ void he_RunTheft(AIJOB *e) {
         r = util_Random(100);
         if ((float)r > chance * 50.0f) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x6e;
+          msg.type = HE_INIT_BETRIEB;
           msg.fromId = -1;
           msg.flags = 1;
           msg.to = ai_Chars[e->chr].netId;
@@ -4131,7 +4131,7 @@ void he_RunEvent24(AIJOB *e) {
     if (w->ev24DaysLeft < 0 && c != 0) {
       if (c->kind == 6 || c->kind == 7) {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x26;
+        msg.type = HE_MEISTER_BESTANDEN;
         msg.to = e->ownerCh;
         msg.fromId = -1;
         msg.flags = 9;
@@ -4237,7 +4237,7 @@ void he_AllocMasterExamPass(AIJOB *e) {
   AIJOB *exam;
 
   gm_FindChar(e->ownerCh);
-  exam = he_FindEvent(2, 2, e->chr, 0, 0x25);
+  exam = he_FindEvent(2, 2, e->chr, 0, HE_MEISTER_PRUEFUNG_MSG);
   if (exam != 0)
     exam->stage = -1;
   e->end = ai_Time_rec;
@@ -4441,7 +4441,7 @@ void he_AllocHarvest(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  if (c == 0 || c->jobKind == 0x28) {
+  if (c == 0 || c->jobKind == HE_ERNTEN) {
     he_FreeEvent(e);
     return;
   }
@@ -4570,7 +4570,7 @@ void he_RunHarvest(AIJOB *e) {
     if (ripe != 0) {
       i = ripe->id;
       memset(&m, 0, sizeof(m));
-      m.type = 0x28;
+      m.type = HE_ERNTEN;
       m.to = ai_Chars[e->chr].netId;
       m.nIds = 1;
       m.fromId = b->id;
@@ -4647,7 +4647,7 @@ void he_AllocEvent32(AIJOB *j) {
   AIJOB *e;
   AICHAR *p;
 
-  for (e = he_FindEvent(1, 0, 0x32); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_BEFOERDERN); e != 0; e = he_NextEvent()) {
     if (e != j && j->ownerCh == e->ownerCh) {
       he_FreeEvent(j);
       return;
@@ -5021,10 +5021,10 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
       p->scene == 0)
     return 0;
   kind = p->jobKind;
-  if (kind == 0x3f || kind == 0x40 || kind == 0x48 || kind == 0x3c ||
-      kind == 0x49 || kind == 0x44 || kind == 0x62 || kind == 0x61 ||
-      kind == 0x65 || kind == 0x64 || kind == 0x14 || kind == 0x75 ||
-      kind == 0x1a || kind == 0x18 || kind == 0xa1)
+  if (kind == HE_EINBRUCH || kind == HE_GEB_SPIONAGE || kind == HE_UEBERFALL || kind == HE_ENTFUEHREN ||
+      kind == HE_ANGRIFF || kind == HE_RAZZIA || kind == HE_SCHUTZGELD || kind == HE_TASCHENDIEB ||
+      kind == HE_UMLAND_PATROL || kind == HE_BETRIEBS_PRUEFUNG || kind == HE_KRAEUTER_SAMMELN || kind == 0x75 ||
+      kind == HE_PRUEGEL || kind == HE_SPIONAGE || kind == 0xa1)
     return 0;
   if (p->heldRounds != 0)
     return 0;
@@ -5035,7 +5035,7 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
     if (o == 0)
       return 0;
   } else {
-    if (p->jobKind == 3 || p->jobKind == 8 || p->jobKind == 9)
+    if (p->jobKind == HE_ABBAU || p->jobKind == HE_VORKOMMEN_SUCHEN || p->jobKind == HE_NEUE_VORKOMMEN_SUCHEN)
       o = gm_Query((void *)p->bld->objList, 1, 0, ob_MINENSTOLLEN);
     else
       o = gm_Query((void *)p->bld->objList, 1, 0, ob_AUSSEN_RAUM);
@@ -5074,9 +5074,9 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
         bt->kind == gt_FRIEDHOF || bt->kind == gt_DOMIZIL)
       return 0;
     k = p->jobKind;
-    if (k == 0x3f || k == 0x40 || k == 0x48 || k == 0x3c || k == 0x49 ||
-        k == 0x44 || k == 0x62 || k == 0x61 || k == 0x65 || k == 0x64 ||
-        k == 0x14 || k == 0x75 || k == 0x1a || k == 0x18 || k == 0xa1)
+    if (k == HE_EINBRUCH || k == HE_GEB_SPIONAGE || k == HE_UEBERFALL || k == HE_ENTFUEHREN || k == HE_ANGRIFF ||
+        k == HE_RAZZIA || k == HE_SCHUTZGELD || k == HE_TASCHENDIEB || k == HE_UMLAND_PATROL || k == HE_BETRIEBS_PRUEFUNG ||
+        k == HE_KRAEUTER_SAMMELN || k == 0x75 || k == HE_PRUEGEL || k == HE_SPIONAGE || k == 0xa1)
       return 0;
     if (p->heldRounds != 0)
       return 0;
@@ -5669,7 +5669,7 @@ void he_AllocEvent3c(AIJOB *ev) {
   AIBLD *b;
   AICHAR *c;
 
-  for (e = he_FindEvent(1, 0, 0x3c); e != 0; e = he_NextEvent()) {
+  for (e = he_FindEvent(1, 0, HE_ENTFUEHREN); e != 0; e = he_NextEvent()) {
     if (e != x && (e->kidnapGuild == x->kidnapGuild ||
                    e->kidnapVictim == x->kidnapVictim))
       break;
@@ -5834,7 +5834,7 @@ void he_RunKidnap(AIJOB *ev) {
         AIMSG m;
 
         memset(&m, 0, sizeof(m));
-        m.type = 0x3d;
+        m.type = HE_SPIELER_ENTFUEHRT;
         m.to = master->netId;
         m.fromId = b->id;
         m.time = ai_Time_rec;
@@ -5970,7 +5970,7 @@ void he_RunRansom(AIJOB *ev) {
     {
       AIMSG m;
 
-      m.type = 0x3e;
+      m.type = HE_LOESEGELD;
       m.to = victim->netId;
       m.fromId = b->id;
       m.flags = 9;
@@ -6123,7 +6123,7 @@ void he_RunRansomDemand(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   case 3:
-    for (r = he_FindEvent(1, 0, 0x3d); r != 0; r = he_NextEvent()) {
+    for (r = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); r != 0; r = he_NextEvent()) {
       if (r->ransomVictim == x->ransomDemandVictim) {
         ev->exSlot = cm_SendExSetHE(-1, ev);
         break;
@@ -6140,7 +6140,7 @@ void he_AllocBurglary(AIJOB *ev) {
   AIJOB *x = ev;
   AIJOB *o;
 
-  for (o = he_FindEvent(1, 0, 0x3f); o != 0; o = he_NextEvent()) {
+  for (o = he_FindEvent(1, 0, HE_EINBRUCH); o != 0; o = he_NextEvent()) {
     if (o != ev && o->targetBld == x->targetBld) {
       ev->stage = -1;
       break;
@@ -6735,8 +6735,8 @@ void he_RunAmbush(AIJOB *ev) {
         }
       }
       he_CharacterBehavior(ev, &pos.v);
-      busy = he_FindEvent(1, 0, 0x51);
-      t = he_FindEvent(1, 0, 0xf);
+      busy = he_FindEvent(1, 0, HE_EVT_RAUBRITTER);
+      t = he_FindEvent(1, 0, HE_TRANSPORT);
       for (; all != 0 && o != 0 && t != 0 && n < 3; t = he_NextEvent()) {
         AIRECIPE goods;
         CHARACTER *task;
@@ -7171,7 +7171,7 @@ void he_RunFire(AIJOB *ev) {
 
         if (x->fireBlds[k] == c->id) {
           x->fireBlds[k] = -1;
-          m.type = 0x4f;
+          m.type = HE_EVT_BRAND;
           m.to = ai_Chars[ev->chr].netId;
           m.fromId = c->id;
           m.time = ai_Time_rec;
@@ -7191,7 +7191,7 @@ void he_RunFire(AIJOB *ev) {
     ev->stage++;
     return;
   case 3:
-    for (e = he_FindEvent(1, 0, 0x4f); e != 0; e = he_NextEvent()) {
+    for (e = he_FindEvent(1, 0, HE_EVT_BRAND); e != 0; e = he_NextEvent()) {
       if (e->burnFire == ev->id) {
         ev->end = ai_Time_rec;
         gm_AddTime(&ev->end, 0, 10, 0);
@@ -7346,7 +7346,7 @@ void he_RunBurn(AIJOB *ev) {
         for (i = 0; i < 768; i++) {
           if (ai_Chars[i].health != 0 && ai_Chars[i].scene != 0 &&
               ai_Chars[i].scene->group == b->id &&
-              (ai_Chars[i].jobKind == 0 || ai_Chars[i].jobKind == 4) &&
+              (ai_Chars[i].jobKind == 0 || ai_Chars[i].jobKind == HE_PRODUKTION) &&
               k < 16) {
             c = &ai_Chars[i];
             x->burnHelpers[k] = c->netId;
@@ -7777,7 +7777,7 @@ void he_AllocKillPlayer(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  for (o = he_FindEvent(1, 0, 0x72); o != 0; o = he_NextEvent()) {
+  for (o = he_FindEvent(1, 0, HE_KILL_PLAYER); o != 0; o = he_NextEvent()) {
     if (o != ev && o->killChr == x->killChr) {
       he_FreeEvent(ev);
       return;
@@ -8377,7 +8377,7 @@ void he_RunTitleDue(AIJOB *ev) {
     }
     if (gm_TitlePeriodServed(ev->chr, &due) >= 1.0) {
       memset(&m, 0, sizeof(m));
-      m.type = 0x25;
+      m.type = HE_MEISTER_PRUEFUNG_MSG;
       m.fromId = -1;
       m.flags = 9;
       m.arg[2] = 2;
@@ -8648,7 +8648,7 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     AIMSG m;
     memset(&m, 0, sizeof(m));
     m.fromId = m.to = owner->netId;
-    m.type = 0x10;
+    m.type = HE_REPARATUR;
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 0, 0, 10);
@@ -8696,7 +8696,7 @@ void he_PatrolStep(AIJOB *ev, AIOBJ *c) {
     if (bld == 0)
       return;
     memset(&m, 0, sizeof(m));
-    m.type = 0xf;
+    m.type = HE_TRANSPORT;
     m.fromId = -1;
     m.to = owner->netId;
     m.flags = 2;
@@ -8748,115 +8748,115 @@ void he_RunPatrolEvent(AIJOB *e) {
 }
 /* 0x568310, registers the event types 0x02 .. 0xa6 (second part, after 0x553060): he_SetEventHandlers (type, alloc, run) for each (a non-zero result = out of table space: return 1), the type texts 0x52b350 (type, name, 0, menu id, icon) for the types with an entry in the event list, and the tip table 0x505ca0 (0x1a, 0x6fa1e0); returns 0 */
 int he_RegisterEventTypes02(void) {
-  if (he_SetEventHandlers(2, he_AllocSale, he_RunSale) != 0)
+  if (he_SetEventHandlers(HE_UPGRADE_DUMMY, he_AllocSale, he_RunSale) != 0)
     return 1;
-  if (he_SetEventHandlers(6, he_AllocCustomersHire, he_RunCustomers) != 0)
+  if (he_SetEventHandlers(HE_ARBEITER_EINSTELLEN, he_AllocCustomersHire, he_RunCustomers) != 0)
     return 1;
-  if (he_SetEventHandlers(7, he_AllocCustomersHire, he_RunHire) != 0)
+  if (he_SetEventHandlers(HE_MEISTER_EINSTELLEN, he_AllocCustomersHire, he_RunHire) != 0)
     return 1;
-  if (he_SetEventHandlers(15, he_AllocTransport, he_RunTransport) != 0)
+  if (he_SetEventHandlers(HE_TRANSPORT, he_AllocTransport, he_RunTransport) != 0)
     return 1;
-  if (he_SetEventHandlers(16, he_AllocCartRepair, he_RunCartRepair) != 0)
+  if (he_SetEventHandlers(HE_REPARATUR, he_AllocCartRepair, he_RunCartRepair) != 0)
     return 1;
-  if (he_SetEventHandlers(17, he_AllocMessageBox, he_RunMessageBox) != 0)
+  if (he_SetEventHandlers(HE_MESSAGEBOX, he_AllocMessageBox, he_RunMessageBox) != 0)
     return 1;
-  if (he_SetEventHandlers(18, he_AllocSlotOrderStore, he_RunSlotOrder) != 0)
+  if (he_SetEventHandlers(HE_LAGERSLOTS_BAUEN, he_AllocSlotOrderStore, he_RunSlotOrder) != 0)
     return 1;
-  if (he_SetEventHandlers(19, he_AllocSlotOrderStore, he_RunStoreExtension) !=
+  if (he_SetEventHandlers(HE_LAGER_ERWEITERN, he_AllocSlotOrderStore, he_RunStoreExtension) !=
       0)
     return 1;
-  if (he_SetEventHandlers(20, he_AllocHerbGathering, he_RunHerbGathering) != 0)
+  if (he_SetEventHandlers(HE_KRAEUTER_SAMMELN, he_AllocHerbGathering, he_RunHerbGathering) != 0)
     return 1;
   sv_RegisterActivity(20, 0, 1, 1280, 174);
-  if (he_SetEventHandlers(21, he_AllocAnimalHunt, he_RunAnimalHunt) != 0)
+  if (he_SetEventHandlers(HE_GETIER_FANGEN, he_AllocAnimalHunt, he_RunAnimalHunt) != 0)
     return 1;
   sv_RegisterActivity(21, "Getier", 1, 1280, 174);
-  if (he_SetEventHandlers(22, he_AllocStudy, he_RunStudy) != 0)
+  if (he_SetEventHandlers(HE_SPIELER_TRAINIEREN, he_AllocStudy, he_RunStudy) != 0)
     return 1;
   sv_RegisterActivity(22, "Trainieren", 0, 1289, -1);
-  if (he_SetEventHandlers(23, he_AllocEvent17, he_RunEvent17) != 0)
+  if (he_SetEventHandlers(HE_GEHEIM_TREFFEN, he_AllocEvent17, he_RunEvent17) != 0)
     return 1;
-  if (he_SetEventHandlers(25, he_AllocSabotage, he_RunSabotage) != 0)
+  if (he_SetEventHandlers(HE_SABOTAGE, he_AllocSabotage, he_RunSabotage) != 0)
     return 1;
-  if (he_SetEventHandlers(24, he_AllocSpying, he_RunSpying) != 0)
+  if (he_SetEventHandlers(HE_SPIONAGE, he_AllocSpying, he_RunSpying) != 0)
     return 1;
-  if (he_SetEventHandlers(26, he_AllocBrawl, he_RunBrawl) != 0)
+  if (he_SetEventHandlers(HE_PRUEGEL, he_AllocBrawl, he_RunBrawl) != 0)
     return 1;
-  if (he_SetEventHandlers(27, he_AllocTheft, he_RunTheft) != 0)
+  if (he_SetEventHandlers(HE_GEB_VERKAUFEN, he_AllocTheft, he_RunTheft) != 0)
     return 1;
-  if (he_SetEventHandlers(28, he_AllocRepair, he_RunRepair) != 0)
+  if (he_SetEventHandlers(HE_GEB_RENOVIEREN, he_AllocRepair, he_RunRepair) != 0)
     return 1;
-  if (he_SetEventHandlers(30, he_AllocUpgrade, he_RunUpgrade) != 0)
+  if (he_SetEventHandlers(HE_GEB_UPGRADEN, he_AllocUpgrade, he_RunUpgrade) != 0)
     return 1;
-  if (he_SetEventHandlers(32, he_AllocDemolish, he_RunDemolish) != 0)
+  if (he_SetEventHandlers(HE_GEB_ABREISSEN, he_AllocDemolish, he_RunDemolish) != 0)
     return 1;
-  if (he_SetEventHandlers(33, he_AllocBuyBuilding, he_RunBuyBuilding) != 0)
+  if (he_SetEventHandlers(HE_GEB_KAUFANGEBOT, he_AllocBuyBuilding, he_RunBuyBuilding) != 0)
     return 1;
-  if (he_SetEventHandlers(31, he_AllocEvent1f, he_RunEvent1f) != 0)
+  if (he_SetEventHandlers(HE_GEB_RAUM_UPGRADEN, he_AllocEvent1f, he_RunEvent1f) != 0)
     return 1;
-  if (he_SetEventHandlers(35, he_AllocKredit, he_RunKredit) != 0)
+  if (he_SetEventHandlers(HE_KREDIT, he_AllocKredit, he_RunKredit) != 0)
     return 1;
-  if (he_SetEventHandlers(36, he_AllocDueIsStart, he_RunEvent24) != 0)
+  if (he_SetEventHandlers(HE_MEISTER_PRUEFUNG, he_AllocDueIsStart, he_RunEvent24) != 0)
     return 1;
-  if (he_SetEventHandlers(37, he_RunDueNow, he_RunMasterExamNotice) != 0)
+  if (he_SetEventHandlers(HE_MEISTER_PRUEFUNG_MSG, he_RunDueNow, he_RunMasterExamNotice) != 0)
     return 1;
-  if (he_SetEventHandlers(38, he_AllocMasterExamPass, he_RunMasterExamPassed) !=
+  if (he_SetEventHandlers(HE_MEISTER_BESTANDEN, he_AllocMasterExamPass, he_RunMasterExamPassed) !=
       0)
     return 1;
-  if (he_SetEventHandlers(39, he_AllocEvent27, he_RunEvent27) != 0)
+  if (he_SetEventHandlers(HE_GELDBOTE, he_AllocEvent27, he_RunEvent27) != 0)
     return 1;
-  if (he_SetEventHandlers(40, he_AllocHarvest, he_RunHarvest) != 0)
+  if (he_SetEventHandlers(HE_ERNTEN, he_AllocHarvest, he_RunHarvest) != 0)
     return 1;
   sv_RegisterActivity(40, 0, 1, 1279, 188);
-  if (he_SetEventHandlers(49, he_AllocDueInOne, he_RunDismissal) != 0)
+  if (he_SetEventHandlers(HE_ENTLASSEN, he_AllocDueInOne, he_RunDismissal) != 0)
     return 1;
-  if (he_SetEventHandlers(50, he_AllocEvent32, he_RunPromotion) != 0)
+  if (he_SetEventHandlers(HE_BEFOERDERN, he_AllocEvent32, he_RunPromotion) != 0)
     return 1;
-  if (he_SetEventHandlers(51, he_AllocWorkerQuits, he_RunWorkerQuits) != 0)
+  if (he_SetEventHandlers(HE_PERSONAL_KUENDIGEN, he_AllocWorkerQuits, he_RunWorkerQuits) != 0)
     return 1;
-  if (he_SetEventHandlers(52, he_AllocDueIsStart, he_RunWorkerTheft) != 0)
+  if (he_SetEventHandlers(HE_PERSONAL_STEHLEN, he_AllocDueIsStart, he_RunWorkerTheft) != 0)
     return 1;
-  if (he_SetEventHandlers(56, he_AllocEvent38, he_RunEvent38) != 0)
+  if (he_SetEventHandlers(HE_GELAGE, he_AllocEvent38, he_RunEvent38) != 0)
     return 1;
-  if (he_SetEventHandlers(57, he_AllocEvent39_3e, he_RunEvent39) != 0)
+  if (he_SetEventHandlers(HE_KERKER_MEISTER_BESTECHEN, he_AllocEvent39_3e, he_RunEvent39) != 0)
     return 1;
-  if (he_SetEventHandlers(58, he_AllocRoutine, he_RunRoutine) != 0)
+  if (he_SetEventHandlers(HE_SIM_PERSONAL, he_AllocRoutine, he_RunRoutine) != 0)
     return 1;
-  if (he_SetEventHandlers(59, he_AllocMarket, he_RunMarketSupervisor) != 0)
+  if (he_SetEventHandlers(HE_MARKT_SUPERVISOR, he_AllocMarket, he_RunMarketSupervisor) != 0)
     return 1;
-  if (he_SetEventHandlers(60, he_AllocEvent3c, he_RunKidnap) != 0)
+  if (he_SetEventHandlers(HE_ENTFUEHREN, he_AllocEvent3c, he_RunKidnap) != 0)
     return 1;
   sv_RegisterActivity(60, 0, 0, 1284, -1);
-  if (he_SetEventHandlers(61, he_AllocRansom, he_RunRansom) != 0)
+  if (he_SetEventHandlers(HE_SPIELER_ENTFUEHRT, he_AllocRansom, he_RunRansom) != 0)
     return 1;
-  if (he_SetEventHandlers(62, he_AllocEvent39_3e, he_RunRansomDemand) != 0)
+  if (he_SetEventHandlers(HE_LOESEGELD, he_AllocEvent39_3e, he_RunRansomDemand) != 0)
     return 1;
-  if (he_SetEventHandlers(63, he_AllocBurglary, he_RunBurglary) != 0)
+  if (he_SetEventHandlers(HE_EINBRUCH, he_AllocBurglary, he_RunBurglary) != 0)
     return 1;
   sv_RegisterActivity(63, 0, 0, 1290, -1);
-  if (he_SetEventHandlers(64, he_AllocDueInOne, he_RunBuildingSpying) != 0)
+  if (he_SetEventHandlers(HE_GEB_SPIONAGE, he_AllocDueInOne, he_RunBuildingSpying) != 0)
     return 1;
   sv_RegisterActivity(64, 0, 0, 1283, -1);
-  if (he_SetEventHandlers(72, he_AllocAmbush, he_RunAmbush) != 0)
+  if (he_SetEventHandlers(HE_UEBERFALL, he_AllocAmbush, he_RunAmbush) != 0)
     return 1;
   sv_RegisterActivity(72, 0, 0, 1282, -1);
-  if (he_SetEventHandlers(73, he_AllocDueInOne, he_RunAttack) != 0)
+  if (he_SetEventHandlers(HE_ANGRIFF, he_AllocDueInOne, he_RunAttack) != 0)
     return 1;
   sv_RegisterActivity(73, 0, 0, 1290, -1);
-  if (he_SetEventHandlers(78, he_AllocFire, he_RunFire) != 0)
+  if (he_SetEventHandlers(HE_EVT_GROSS_BRAND, he_AllocFire, he_RunFire) != 0)
     return 1;
-  if (he_SetEventHandlers(79, he_AllocBurn, he_RunBurn) != 0)
+  if (he_SetEventHandlers(HE_EVT_BRAND, he_AllocBurn, he_RunBurn) != 0)
     return 1;
-  if (he_SetEventHandlers(80, he_AllocStorm, he_RunStormEvent) != 0)
+  if (he_SetEventHandlers(HE_EVT_WIRBELSTURM, he_AllocStorm, he_RunStormEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(108, he_AllocHealing, he_RunHealing) != 0)
+  if (he_SetEventHandlers(HE_HEILEN, he_AllocHealing, he_RunHealing) != 0)
     return 1;
   sv_RegisterActivity(108, "Heilen", 0, 1285, -1);
-  if (he_SetEventHandlers(110, he_AllocNewWorker, he_RunNewWorker) != 0)
+  if (he_SetEventHandlers(HE_INIT_BETRIEB, he_AllocNewWorker, he_RunNewWorker) != 0)
     return 1;
-  if (he_SetEventHandlers(113, he_AllocDiePlayer, he_RunDiePlayer) != 0)
+  if (he_SetEventHandlers(HE_DIE_PLAYER, he_AllocDiePlayer, he_RunDiePlayer) != 0)
     return 1;
-  if (he_SetEventHandlers(114, he_AllocKillPlayer, he_RunKillPlayer) != 0)
+  if (he_SetEventHandlers(HE_KILL_PLAYER, he_AllocKillPlayer, he_RunKillPlayer) != 0)
     return 1;
   if (he_SetEventHandlers(115, he_AllocNightWatch, he_RunNightWatch) != 0)
     return 1;

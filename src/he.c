@@ -282,7 +282,7 @@ void he_RunNone(AIJOB *e) {
 int he_InitEvents(void) {
   if (he_SetEventHandlers(0, he_AllocNone, he_RunNone) != 0)
     return 1;
-  if (he_SetEventHandlers(1, he_NoHandler, he_NoHandler) != 0)
+  if (he_SetEventHandlers(HE_HISTORIE, he_NoHandler, he_NoHandler) != 0)
     return 1;
   if (he_RegisterEventTypes22() != 0)
     return 1;
@@ -618,7 +618,7 @@ int he_ShowNews(int pid, int from, char *text, int tflags, int news,
   memset(&msg, 0, sizeof(msg));
   msg.to = pid;
   msg.fromId = from;
-  msg.type = 0x11;
+  msg.type = HE_MESSAGEBOX;
   msg.flags = 9;
   msg.arg[0] = news;
   msg.textFlags = fl;
@@ -646,7 +646,7 @@ void he_MessageBoxQuickjump(int pid, int from, char *text, int tflags, int news,
   unsigned char fl;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x11;
+  msg.type = HE_MESSAGEBOX;
   msg.to = pid;
   msg.fromId = from;
   msg.flags = 9;
@@ -1040,37 +1040,37 @@ void he_AddEventGfxInfo(AIJOB *ev) {
   if (ev->gfx != 0)
     return;
   switch ((unsigned char)ev->kind) {
-  case 0x1b:
+  case HE_GEB_VERKAUFEN:
     b = gm_FindBuildingById(ev->bldId);
     if (b != 0)
       he_CreateGfxInfo(ev, "he_muenze", b->object);
     break;
-  case 0x1c:
+  case HE_GEB_RENOVIEREN:
     b = gm_FindBuildingById(ev->bldId);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_hammer_gold", b->object);
     break;
-  case 0x1e:
+  case HE_GEB_UPGRADEN:
     b = gm_FindBuildingById(ev->bldId);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_saege_hammer_gold", b->object);
     break;
-  case 0x1f:
+  case HE_GEB_RAUM_UPGRADEN:
     b = gm_FindBuildingById(ev->bldId);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_plus_hammer", b->object);
     break;
-  case 2:
+  case HE_UPGRADE_DUMMY:
     b = gm_FindBuildingById(ev->from);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_plus_hammer", b->object);
     break;
-  case 0x40:
+  case HE_GEB_SPIONAGE:
     b = gm_FindBuildingById(ev->bldId);
     if (b != 0 && b->object != 0 && ev->chr == ai_PlayerId)
       he_CreateGfxInfo(ev, "he_fernglas", b->object);
     break;
-  case 0x35:
+  case HE_PAMPHLET:
     ch = (unsigned short *)gm_FindChar(ev->idbc);
     if (ch != 0 && *ch == ai_PlayerId && d3_CurrentScene == 0) {
       o = d3_FindObject(0, 0x40, 0, "ob_SCHWARZES_BRETT");
@@ -1078,7 +1078,7 @@ void he_AddEventGfxInfo(AIJOB *ev) {
         he_CreateGfxInfo(ev, "he_ausrufezeichen", o);
     }
     break;
-  case 0x6b:
+  case HE_BARDE:
     if (ev->stage == 2 && d3_CurrentScene == 0 &&
         (ai_Chars[ai_PlayerId].flags1c8 & 0x20000) == 0) {
       o = d3_FindObject(0, 0x40, 0, "ob_TRIBUENE");
@@ -1086,12 +1086,12 @@ void he_AddEventGfxInfo(AIJOB *ev) {
         he_CreateGfxInfo(ev, "he_ausrufezeichen", o);
     }
     break;
-  case 0x1a:
+  case HE_PRUEGEL:
     b = gm_FindBuildingById(ev->bldd0);
     if (b != 0 && b->object != 0)
       he_CreateGfxInfo(ev, "he_schlaege", b->object);
     break;
-  case 4:
+  case HE_PRODUKTION:
     if (ev->chr == ai_PlayerId && ev->argc8 != 0) {
       b = gm_FindBuildingById(ev->idbc);
       if (b != 0 && b->object != 0)
@@ -1144,29 +1144,29 @@ void he_RecheckEventPerson(AIJOB *ev) {
   if (ai_Chars[us].health > 0)
     return;
   switch ((unsigned char)ev->kind) {
-  case 0x16:
-  case 0x18:
-  case 0x19:
-  case 0x1a:
-  case 0x2d:
-  case 0x2e:
-  case 0x2f:
-  case 0x35:
-  case 0x36:
-  case 0x37:
-  case 0x38:
-  case 0x41:
-  case 0x45:
-  case 0x46:
-  case 0x47:
-  case 0x4a:
-  case 0x4b:
-  case 0x5e:
-  case 0x5f:
-  case 0x60:
-  case 0x69:
-  case 0x6a:
-  case 0x6f:
+  case HE_SPIELER_TRAINIEREN:
+  case HE_SPIONAGE:
+  case HE_SABOTAGE:
+  case HE_PRUEGEL:
+  case HE_DROHEN_MSG:
+  case HE_DROHEN:
+  case HE_ANSCHWAERZEN_MSG:
+  case HE_PAMPHLET:
+  case HE_FEST_MSG:
+  case HE_FEST:
+  case HE_GELAGE:
+  case HE_WERBUNG:
+  case HE_ERPRESSUNG:
+  case HE_BELEIDIGUNG_MSG:
+  case HE_BELEIDIGUNG:
+  case HE_RANDOM_GESELLE:
+  case HE_FURCHT_EINFLOESSEN:
+  case HE_BERUFSAUSBILDUNG:
+  case HE_UNI:
+  case HE_TALENT_SPIELER:
+  case HE_TITEL_VERGABE:
+  case HE_AMT_VERGABE:
+  case HE_GELIEBTE:
   case 0x7e:
     break;
   default:
@@ -1355,14 +1355,14 @@ void he_PostEvent2b(void) {
 
   memset(&m, 0, sizeof(m));
   for (b = gm_BuildQuery(1, 5, gt_KIRCHE); b != 0; b = gm_BuildNext()) {
-    for (ev = he_FindEvent(1, 0, 0x2b); ev != 0; ev = he_NextEvent()) {
+    for (ev = he_FindEvent(1, 0, HE_GOTTESDIENST); ev != 0; ev = he_NextEvent()) {
       if (ev->from == b->id) {
         found = 1;
         break;
       }
     }
     if (!found) {
-      m.type = 0x2b;
+      m.type = HE_GOTTESDIENST;
       m.time = ai_Time_rec;
       m.flags = 2;
       m.to = ai_PlayerChar->netId;
@@ -2144,7 +2144,7 @@ void he_PostEvent67(void) {
   int n, amt, pick;
 
   if (ai_Time_rec.year >= 8 && util_Random(4) == 0 &&
-      he_FindEvent(1, 0, 0x67) == 0) {
+      he_FindEvent(1, 0, HE_PACHT) == 0) {
     a = gm_BuildQuery(1, 0, gb_MINE);
     b = gm_BuildQuery(1, 0, gb_WALDSTUECK);
     c = gm_BuildQuery(1, 0, gb_STEINBRUCH);
@@ -2161,7 +2161,7 @@ void he_PostEvent67(void) {
       f = cand[pick];
       amt = (int)((f->earnings + f->daySum) *
                   (((5 - dec.cur) * 0.1f + 0.7f) * 0.5f));
-      m.type = 0x67;
+      m.type = HE_PACHT;
       m.time = ai_Time_rec;
       m.to = ai_PlayerChar->netId;
       m.fromId = f->id;
@@ -2231,7 +2231,7 @@ void he_DailyEventChecks(void) {
 void he_PostEvent3a(void) {
   AIMSG m;
 
-  m.type = 0x3a;
+  m.type = HE_SIM_PERSONAL;
   m.fromId = -1;
   m.flags = 1;
   m.to = ai_Chars[ai_PlayerId].netId;
@@ -2243,10 +2243,10 @@ void he_PostEvent3b(void) {
   AIMSG m;
   AIJOB *ev;
 
-  ev = he_FindEvent(1, 0, 0x3b);
+  ev = he_FindEvent(1, 0, HE_MARKT_SUPERVISOR);
   if (ev != 0)
     he_FreeEvent(ev);
-  m.type = 0x3b;
+  m.type = HE_MARKT_SUPERVISOR;
   m.fromId = -1;
   m.flags = 1;
   m.to = ai_Chars[ai_PlayerId].netId;
@@ -2366,7 +2366,7 @@ void he_CharAccident(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld,
     if (c->scene != 0 && c->scene->scriptId != -1)
       evt_Stop(evt_FindById(c->scene->scriptId));
     memset(&m, 0, sizeof(m));
-    m.type = 0x71;
+    m.type = HE_DIE_PLAYER;
     if (ev != 0)
       m.to = ai_Chars[ev->chr].netId;
     else
@@ -2441,7 +2441,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
                              0, 0);
     }
     memset(&m, 0, sizeof(m));
-    m.type = 0x71;
+    m.type = HE_DIE_PLAYER;
     if (ev != 0)
       m.to = ai_Chars[ev->chr].netId;
     else

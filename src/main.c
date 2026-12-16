@@ -3587,19 +3587,19 @@ void main_EndRound(void) {
     sv_PumpNet();
   tb_SetFunctionOff(sv_UpdateClock, 1);
   if ((ai_GameFlags & 0x80) == 0) {
-    if (he_FindEvent(1, 0, 0x66) == 0) {
+    if (he_FindEvent(1, 0, HE_SIM_UNFALL) == 0) {
       AIMSG msg;
 
       MAIN_NOTE(msg, 0x66);
       cm_SendLongMessage(&msg);
     }
-    if (he_FindEvent(1, 0, 0x70) == 0) {
+    if (he_FindEvent(1, 0, HE_SIM_KRANKHEITEN) == 0) {
       AIMSG msg;
 
       MAIN_NOTE(msg, 0x70);
       cm_SendLongMessage(&msg);
     }
-    if (he_FindEvent(1, 0, 0x68) == 0) {
+    if (he_FindEvent(1, 0, HE_SIM_WIRTSHAUS) == 0) {
       AIMSG msg;
 
       MAIN_NOTE(msg, 0x68);
@@ -3711,11 +3711,11 @@ void main_EndRound(void) {
   if (sv_PanelForm != -1)
     d2_SetViewEnabled(sv_PanelForm, 1);
   if (ai_MissionMode != 5 && ai_MissionMode > -1 &&
-      he_FindEvent(2, 0, 0x4c, 2, ai_PlayerId) == 0) {
+      he_FindEvent(2, 0, HE_MISSION_SUPERVISOR, 2, ai_PlayerId) == 0) {
     AIMSG msg;
 
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x4c;
+    msg.type = HE_MISSION_SUPERVISOR;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = msg.to;
     msg.nIds = 0;
@@ -3769,7 +3769,7 @@ void main_EndRound(void) {
               AIMSG msg;
 
               memset(&msg, 0, sizeof(msg));
-              msg.type = 0x1c;
+              msg.type = HE_GEB_RENOVIEREN;
               msg.fromId = -1;
               msg.flags = 1;
               msg.arg[1] = 10;
@@ -4234,7 +4234,7 @@ void main_UpdateFigure(int i) {
     if (ai_Chars[i].jobId != 0) {
       /* the master exam: due once the title period is served (counted with this day) */
       left = gm_TitlesLeft(ai_Chars[i].jobId);
-      ev = he_FindEvent(2, 2, c->id, 0, 0x24);
+      ev = he_FindEvent(2, 2, c->id, 0, HE_MEISTER_PRUEFUNG);
       c->jobDays++;
       f = gm_TitlePeriodServed(i, &when);
       c->jobDays--;
@@ -4243,7 +4243,7 @@ void main_UpdateFigure(int i) {
         memset(&msg, 0, sizeof(msg));
         msg.arg[3] = 0;
         msg.arg[1] = 0;
-        msg.type = 0x24;
+        msg.type = HE_MEISTER_PRUEFUNG;
         msg.to = c->netId;
         msg.fromId = -1;
         msg.flags = 0x11;
@@ -4398,7 +4398,7 @@ void main_SettleRound(unsigned short pl) {
               kind != gt_ZUNFTHAUS_PARFUMEURE) {
             AIMSG msg1; /* 0x1b to the master; 0x34 */
 
-            msg1.type = 0x1b;
+            msg1.type = HE_GEB_VERKAUFEN;
             msg1.to = MAIN_ME->netId;
             msg1.fromId = -1;
             msg1.flags = 2;
@@ -4417,7 +4417,7 @@ void main_SettleRound(unsigned short pl) {
             msg2; /* 0x1b to the new owner, then a 0x31 for every character living there */
             int i;
 
-            msg2.type = 0x1b;
+            msg2.type = HE_GEB_VERKAUFEN;
             msg2.to = MAIN_ME->netId;
             msg2.fromId = -1;
             msg2.flags = 2;
@@ -4428,7 +4428,7 @@ void main_SettleRound(unsigned short pl) {
             for (i = 0; i < 0x300; i++) {
               if (ai_Chars[i].bld == c) {
                 memset(&msg2, 0, sizeof(msg2));
-                msg2.type = 0x31;
+                msg2.type = HE_ENTLASSEN;
                 msg2.to = MAIN_ME->netId;
                 msg2.fromId = c->id;
                 msg2.flags = 1;
@@ -4548,7 +4548,7 @@ void main_SettleRound(unsigned short pl) {
                       AIMSG msg4; /* 0x33 */
 
                       memset(&msg4, 0, sizeof(msg4));
-                      msg4.type = 0x33;
+                      msg4.type = HE_PERSONAL_KUENDIGEN;
                       msg4.to = ai_Chars[pl].netId;
                       msg4.fromId = p->id;
                       msg4.time = ai_Time_rec;
@@ -4560,7 +4560,7 @@ void main_SettleRound(unsigned short pl) {
                       AIMSG msg1; /* 0x1b to the master; 0x34 */
 
                       memset(&msg1, 0, sizeof(msg1));
-                      msg1.type = 0x34;
+                      msg1.type = HE_PERSONAL_STEHLEN;
                       msg1.to = ai_Chars[pl].netId;
                       msg1.fromId = p->id;
                       msg1.time = ai_Time_rec;

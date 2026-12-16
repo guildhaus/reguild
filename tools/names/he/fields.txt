@@ -1,0 +1,2 @@
+F:AICHAR.jobKind a copy of the job AIJOB.kind (ls.c: c->jobKind = c->job->kind)
+F:AIINFO.type ai_SendJobOrders sends it as msg.type

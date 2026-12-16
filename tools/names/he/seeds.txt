@@ -1,0 +1,6 @@
+F:AIMSG.type
+F:AIJOB.kind
+A:he_SetEventHandlers#0
+P:he_SetEventHandlers:type
+Q:he_FindEvent.kind0
+V:None:he_FindKind

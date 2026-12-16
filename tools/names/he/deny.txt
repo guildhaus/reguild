@@ -1,0 +1,4 @@
+A:sprintf#2 a format argument
+R:ai_NextRandom a random number
+F:AIMSG.arg[] the arguments of any message
+A:he_FindEvent#2 positional: key or value; the grammar Q:he_FindEvent.kind0 takes the kind

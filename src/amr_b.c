@@ -260,7 +260,7 @@ int ai_DecideTrainSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     }
     return r;
   }
-  if (he_FindEvent(2, 2, p->id, 0, 0x60))
+  if (he_FindEvent(2, 2, p->id, 0, HE_TALENT_SPIELER))
     return 0;
   if (o1->kind == 0xe) {
     memset(&q, 0, sizeof(q));
@@ -369,7 +369,7 @@ int ai_ExecuteTrainSkill(AICHAR *p, AIARG *s1, AIARG *s2) {
 
   cm_SendMoneyDelta(p->netId, -s1->arg2);
   m.flags = 1;
-  m.type = 0x60;
+  m.type = HE_TALENT_SPIELER;
   m.to = p->netId;
   m.fromId = -1;
   m.training.talent = (unsigned char)s1->ref;
@@ -431,7 +431,7 @@ int ai_DecideTrainJobSkill(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     }
     return r;
   }
-  if (he_FindEvent(2, 2, p->id, 0, 0x60))
+  if (he_FindEvent(2, 2, p->id, 0, HE_TALENT_SPIELER))
     return 0;
   ka = util_Random(5);
   kb = util_Random(5);
@@ -547,7 +547,7 @@ int ai_ExecuteTrainJobSkill(AICHAR *p, AIARG *s1, AIARG *s2) {
   m.to = p->netId;
   m.fromId = p->netId;
   m.flags = 1;
-  m.type = 0x60;
+  m.type = HE_TALENT_SPIELER;
   m.training.talent = (unsigned char)s1->ref;
   cm_SendLongMessage(&m);
   return 5;
@@ -579,7 +579,7 @@ int ai_EvalLeastLikedOfEvent(float *a, float *b, int i, AICHAR *p, int f,
     goto fallback;
   x = ai_JudgeCatholic ? ai_JudgeCatholic->netId : -1;
   y = ai_JudgeProtestant ? ai_JudgeProtestant->netId : -1;
-  for (job = he_FindEvent(1, 0, 0x2c); job; job = he_NextEvent())
+  for (job = he_FindEvent(1, 0, HE_PROZESS); job; job = he_NextEvent())
     if (job->offerWho[1] == p->netId)
       break;
   if (!job || job->offerWho[2] == x || job->offerWho[2] == y)
@@ -1018,7 +1018,7 @@ int ai_DecideBuyRoom(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
       n++;
   if (n >= t->maxObjects)
     return 0;
-  for (j = he_FindEvent(2, 0, 0x1f, 3, bld->id); j; j = he_NextEvent())
+  for (j = he_FindEvent(2, 0, HE_GEB_RAUM_UPGRADEN, 3, bld->id); j; j = he_NextEvent())
     n++;
   return n >= t->maxObjects ? 0 : 14;
 }
@@ -1096,7 +1096,7 @@ int ai_ExecuteRepairBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
   AIFIN *fin;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x1c;
+  msg.type = HE_GEB_RENOVIEREN;
   msg.to = p->netId;
   msg.fromId = -1;
   msg.flags = 1;
@@ -1133,7 +1133,7 @@ int ai_DecideBuyBuilding(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     if (o1->kind != 5 && o1->kind != 4)
       return 0;
   }
-  if (he_FindEvent(2, 0, 0xd, 2, p->id))
+  if (he_FindEvent(2, 0, HE_GEBAEUDE_BAUEN, 2, p->id))
     return 0;
   bl = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, bl++) {
@@ -1183,7 +1183,7 @@ found:
       if (ai_BTypesPtr[bl->type].kind == gt_WOHNUNG && (bl->flags5a & 2) &&
           ((bl->type == gb_HAUS && ok[0]) || (bl->type == gb_BUERGERHAUS && ok[1]) ||
            (bl->type == gb_VILLA && ok[2]) || (bl->type == gb_PALAZZO && ok[3]))) {
-        for (j = he_FindEvent(1, 0, 0x1b); j; j = he_NextEvent()) {
+        for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j; j = he_NextEvent()) {
           if (j->u.id == bl->id) {
             int price = j->salePrice;
             if (lim < price) {
@@ -1219,7 +1219,7 @@ found:
       return 0;
     for (bl = gm_BuildQuery(1, 6); o1->kind == 5 && bl; bl = gm_BuildNext()) {
       if ((unsigned char)ai_BTypesPtr[bl->type].kind == o1->ref) {
-        for (j = he_FindEvent(1, 0, 0x1b); j; j = he_NextEvent()) {
+        for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j; j = he_NextEvent()) {
           if (j->u.id == bl->id) {
             int price = j->salePrice;
             if (lim < price) {
@@ -1252,7 +1252,7 @@ int ai_ExecuteBuyBuilding(AICHAR *p, AIARG *s1, AIARG *s2) {
 
   if (s1->kind != 4)
     return 0;
-  for (j = he_FindEvent(1, 0, 0x1b); j != 0; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j != 0; j = he_NextEvent()) {
     if (j->u.id == s1->ref)
       break;
   }
@@ -1289,7 +1289,7 @@ int ai_DecideBuildResidence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   } else if (f == 1 && o1->kind != 5 && o1->kind != 4) {
     return 0;
   }
-  if (he_FindEvent(2, 0, 0xd, 2, p->id) != 0)
+  if (he_FindEvent(2, 0, HE_GEBAEUDE_BAUEN, 2, p->id) != 0)
     return 0;
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, b++) {
@@ -1445,7 +1445,7 @@ int ai_ExecuteBuildResidence(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s2->kind == 4) {
     /* s2 is the house to upgrade (kind 4, its building id), s1 the new type */
     memset(&m, 0, sizeof(m));
-    m.type = 0x1e;
+    m.type = HE_GEB_UPGRADEN;
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
@@ -1631,7 +1631,7 @@ int ai_DecideBuildBusiness(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
     s2.kind = 0;
     for (bl = gm_BuildQuery(1, 5, k); s1.kind == 0 && bl; bl = gm_BuildNext()) {
       if (AI_BTX[bl->type].level <= h && (bl->flags5a & 2)) {
-        for (j = he_FindEvent(1, 0, 0x1b); j; j = he_NextEvent()) {
+        for (j = he_FindEvent(1, 0, HE_GEB_VERKAUFEN); j; j = he_NextEvent()) {
           if (j->bldId == bl->id) {
             v = j->salePrice;
             if (lim < v) {
@@ -1677,7 +1677,7 @@ int ai_ExecuteBuildBusiness(AICHAR *p, AIARG *s1, AIARG *s2) {
   }
   if (s2->kind == 4) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x1e;
+    msg.type = HE_GEB_UPGRADEN;
     msg.to = p->netId;
     msg.fromId = s2->ref;
     msg.flags = 1;
@@ -1894,7 +1894,7 @@ int ai_ExecuteSabotage(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (!bl)
     return 0;
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x19;
+  msg.type = HE_SABOTAGE;
   msg.to = p->netId;
   if (p->bld2)
     msg.fromId = p->bld2->id;
@@ -2036,7 +2036,7 @@ int ai_ExecuteBeatUp(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (!c)
     return 0;
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x1a;
+  msg.type = HE_PRUEGEL;
   msg.to = p->netId;
   if (p->bld2)
     msg.fromId = p->bld2->id;
@@ -2112,7 +2112,7 @@ int ai_ExecuteCitizenship(AICHAR *p, AIARG *s1, AIARG *s2) {
       if (ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) {
         AI_ZERO(&m, 0xf8);
         m.to = ai_Chars[i].netId;
-        m.type = 0x69;
+        m.type = HE_TITEL_VERGABE;
         m.fromId = -1;
         m.flags = 9;
         m.time = t;
@@ -2725,7 +2725,7 @@ int ai_DecideUseDynastyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     } else {
       if (p->relatives[0] != -1)
         return 0;
-      for (j = he_FindEvent(1, 0, 0x41); j != 0; j = he_NextEvent()) {
+      for (j = he_FindEvent(1, 0, HE_WERBUNG); j != 0; j = he_NextEvent()) {
         if (j->partner1 == (int)p->netId)
           break;
       }
@@ -3286,7 +3286,7 @@ int ai_DecideSpy(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   v = (int)(x * ((float)r * 0.33f + 1.0f));
   if (money * 0.22f < v)
     return 0;
-  if (he_FindEvent(2, 0, 0x18, 2, (int)p->id) != 0)
+  if (he_FindEvent(2, 0, HE_SPIONAGE, 2, (int)p->id) != 0)
     return 0;
   o1->kind = 7;
   o1->ref = c->netId;
@@ -3305,7 +3305,7 @@ int ai_ExecuteSpy(AICHAR *p, AIARG *s1, AIARG *s2) {
 
   if (s1->kind != 7)
     return 0;
-  m.type = 0x18;
+  m.type = HE_SPIONAGE;
   m.flags = 2;
   m.to = p->netId;
   m.fromId = -1;
@@ -3991,7 +3991,7 @@ int ai_ExecuteMayor(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0;
   if (s2->kind == 4) {
     memset(&m, 0, sizeof(m));
-    m.type = 0x1e;
+    m.type = HE_GEB_UPGRADEN;
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
@@ -4164,7 +4164,7 @@ int ai_ExecuteMayorTownHall(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s2->kind != 4 && s1->arg2 != 0)
     return 0;
   memset(&m, 0, sizeof(m));
-  m.type = 0x1e;
+  m.type = HE_GEB_UPGRADEN;
   m.to = p->netId;
   m.fromId = s2->ref;
   m.flags = 1;
@@ -4286,7 +4286,7 @@ int ai_ExecuteMayorPrison(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (s2->kind != 4 && s1->arg2 != 0)
     return 0;
   memset(&m, 0, sizeof(m));
-  m.type = 0x1e;
+  m.type = HE_GEB_UPGRADEN;
   m.to = p->netId;
   m.fromId = s2->ref;
   m.flags = 1;
@@ -4413,7 +4413,7 @@ int ai_ExecuteMasterBuilder(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0;
   if (s2->kind == 4) {
     memset(&m, 0, sizeof(m));
-    m.type = 0x1e;
+    m.type = HE_GEB_UPGRADEN;
     m.to = p->netId;
     m.fromId = s2->ref;
     m.flags = 1;
@@ -4547,7 +4547,7 @@ int ai_DecideTakeCredit(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   if (a != 0x33 && a != 0x13 && a != 0x10 && a != 0x11)
     return 0;
   n = 0;
-  if (he_FindEvent(2, 0, 0x23, 2, p->id) != 0) {
+  if (he_FindEvent(2, 0, HE_KREDIT, 2, p->id) != 0) {
     do
       n++;
     while (he_NextEvent() != 0);
@@ -4669,7 +4669,7 @@ int ai_ExecuteTakeCredit(AICHAR *p, AIARG *s1, AIARG *s2) {
     return 0;
   gm_FindById(&b, 0, 0, s1->arg);
   memset(&m, 0, sizeof(m));
-  m.type = 0x23;
+  m.type = HE_KREDIT;
   m.to = ai_Chars[a->owner].netId;
   m.fromId = a->id;
   m.time = ai_Time_rec;
@@ -4741,7 +4741,7 @@ int ai_DecideChangeProfession(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   money = gm_CharCurrency(p, ai_OwnPlayer);
   if (money / 32 < 5000)
     return 0;
-  for (j = he_FindEvent(1, 0, 0x24); j != 0; j = he_NextEvent()) {
+  for (j = he_FindEvent(1, 0, HE_MEISTER_PRUEFUNG); j != 0; j = he_NextEvent()) {
     if (j->ownerCh == (int)p->netId)
       return 0;
   }
@@ -5534,7 +5534,7 @@ int ai_ExecuteUpgradeGuild(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (o == 0)
     return 0;
   memset(&m, 0, sizeof(m));
-  m.type = 0x1e;
+  m.type = HE_GEB_UPGRADEN;
   m.fromId = s1->ref2;
   m.to = p->netId;
   m.flags = 1;
@@ -5574,7 +5574,7 @@ int ai_EvalApprenticeship(float *a, float *b, int i, AICHAR *p, int f,
   for (m = 0; m < 5; m++) {
     c = gm_FindChar(p->relatives[m + 3]);
     if (c != 0 && c->health > 0 && (float)(c->age + 4) >= c->f020 &&
-        c->jobId == 0 && he_FindEvent(2, 2, c->id, 0, 0x5e) == 0 &&
+        c->jobId == 0 && he_FindEvent(2, 2, c->id, 0, HE_BERUFSAUSBILDUNG) == 0 &&
         (best == 0 || c->age > best->age))
       best = c;
   }
@@ -5616,7 +5616,7 @@ int ai_DecideApprenticeship(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   for (m = 0; m < 5; m++) {
     c = gm_FindChar(p->relatives[m + 3]);
     if (c != 0 && c->health > 0 && (float)(c->age + 4) >= c->f020 &&
-        c->jobId == 0 && he_FindEvent(2, 2, c->id, 0, 0x5e) == 0 &&
+        c->jobId == 0 && he_FindEvent(2, 2, c->id, 0, HE_BERUFSAUSBILDUNG) == 0 &&
         (best == 0 || c->age > best->age))
       best = c;
   }
@@ -5656,7 +5656,7 @@ int ai_ExecuteApprenticeship(AICHAR *p, AIARG *s1, AIARG *s2) {
     m.to = s1->ref;
     m.flags = 0x12;
     m.apprenticeship.parent = p->netId;
-    m.type = 0x5e;
+    m.type = HE_BERUFSAUSBILDUNG;
     m.fromId = -1;
     m.apprenticeship.bldClass = (unsigned char)s2->ref;
     m.apprenticeship.price = s2->arg2;
@@ -5745,7 +5745,7 @@ int ai_ExecuteStudy(AICHAR *p, AIARG *s1, AIARG *s2) {
   if (c == 0)
     return 0;
   m.flags = 0x12;
-  m.type = 0x5f;
+  m.type = HE_UNI;
   m.to = c->netId;
   m.study.ch = p->netId;
   m.study.subject = (unsigned char)s2->ref;

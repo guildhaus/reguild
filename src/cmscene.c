@@ -1018,7 +1018,7 @@ int cm_CheckTrial(G28REC *p) {
   else if (c0->heldRounds != 0) {
     held = c0;
     code = 7;
-    for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+    for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
       if (ev->ownerCh == c0->netId) {
         code = 6;
         break;
@@ -1031,7 +1031,7 @@ int cm_CheckTrial(G28REC *p) {
     else if (c0->heldRounds != 0) {
       held = c0;
       code = 7;
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ownerCh == c0->netId) {
           code = 6;
           break;
@@ -1045,7 +1045,7 @@ int cm_CheckTrial(G28REC *p) {
     else if (c2->heldRounds != 0) {
       held = c2;
       code = 7;
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ownerCh == c2->netId) {
           code = 6;
           break;
@@ -1059,7 +1059,7 @@ int cm_CheckTrial(G28REC *p) {
     else if (c3->heldRounds != 0) {
       held = c3;
       code = 7;
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ownerCh == c3->netId) {
           code = 6;
           break;
@@ -1073,7 +1073,7 @@ int cm_CheckTrial(G28REC *p) {
     else if (c4->heldRounds != 0) {
       held = c4;
       code = 7;
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ownerCh == c4->netId) {
           code = 6;
           break;
@@ -1087,7 +1087,7 @@ int cm_CheckTrial(G28REC *p) {
     else if (c5->heldRounds != 0) {
       held = c5;
       code = 7;
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ownerCh == c5->netId) {
           code = 6;
           break;
@@ -4831,7 +4831,7 @@ void cm_SendPartyNote(AICHAR *a, G28REC *b, char *text, char *extra) {
   int len;
 
   memset(&note.head, 0, sizeof(note.head));
-  note.head.type = 0x11;
+  note.head.type = HE_MESSAGEBOX;
   note.head.fromId = -1;
   note.head.flags = 9;
   note.head.to = a->netId;

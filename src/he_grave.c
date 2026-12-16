@@ -1842,7 +1842,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
             if (r > chance) {
               ch = chars[i];
               if (!(ch->flags1b4 & 1) &&
-                  (ch->jobKind == 4 || ch->jobKind == 0x8c ||
+                  (ch->jobKind == HE_PRODUKTION || ch->jobKind == 0x8c ||
                    ch->jobKind == 0x8d))
                 ai_EndCharExtra(ch, 1);
             } else if (r > 0.5) {
@@ -1884,7 +1884,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
         ch = chars[i];
         if (!(ch->flags1b4 & 1))
           continue;
-        if (ch->jobKind != 4 && ch->jobKind != 0x8c && ch->jobKind != 0x8d &&
+        if (ch->jobKind != HE_PRODUKTION && ch->jobKind != 0x8c && ch->jobKind != 0x8d &&
             ch->jobKind != 0)
           continue;
         if (master != 0 && master == ch)

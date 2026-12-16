@@ -1216,7 +1216,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
   worth = gm_GetWorth(c->id);
   switch (a) {
   case 0:
-    m.type = 0x5c;
+    m.type = HE_PRANGER;
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
@@ -1227,7 +1227,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     cm_SendLongMessage(&m);
     break;
   case 1:
-    m.type = 0x5b;
+    m.type = HE_GELDSTRAFE;
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
@@ -1238,7 +1238,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     cm_SendLongMessage(&m);
     break;
   case 2:
-    m.type = 0x5c;
+    m.type = HE_PRANGER;
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
@@ -1249,7 +1249,7 @@ void gv_PassSentence(AICHAR *c, int a, AICHAR *judge, AICHAR *assessor1,
     cm_SendLongMessage(&m);
     break;
   case 3:
-    m.type = 0x5b;
+    m.type = HE_GELDSTRAFE;
     m.flags = 1;
     m.time = ai_Time_rec;
     gm_AddTime(&m.time, 1, 0, 0);
@@ -1368,7 +1368,7 @@ void gv_CheckRankUp(unsigned i) {
     nb = rank + 1;
     if (c->kind == 6 || c->kind == 7) {
       AI_ZERO(&m, sizeof(m));
-      m.type = 0x69;
+      m.type = HE_TITEL_VERGABE;
       m.to = c->netId;
       m.fromId = -1;
       m.flags = 9;
@@ -1392,7 +1392,7 @@ void gv_CheckRankUp(unsigned i) {
       if ((ai_Chars[k].kind == 6 || ai_Chars[k].kind == 7) &&
           &ai_Chars[k] != c) {
         AI_ZERO(&m, sizeof(m));
-        m.type = 0x69;
+        m.type = HE_TITEL_VERGABE;
         m.to = ai_Chars[k].netId;
         m.fromId = -1;
         m.flags = 9;

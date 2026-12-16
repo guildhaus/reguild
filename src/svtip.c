@@ -836,7 +836,7 @@ int ai_OpenCharTooltip(AICHAR *ch) {
     if (p != 0 && p->health > 0) {
       io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 1, p->id);
     } else {
-      for (ev = he_FindEvent(1, 0, 0x41); ev != 0; ev = he_NextEvent()) {
+      for (ev = he_FindEvent(1, 0, HE_WERBUNG); ev != 0; ev = he_NextEvent()) {
         if (ev->partner1 == c->netId)
           break;
       }
@@ -924,7 +924,7 @@ void ai_CharInfoWindow(AICHAR *ch) {
   if (p != 0 && p->health > 0) {
     io_PrintText(TXT_TOOLTIP_PERSONEN_STAND + 1, p->id);
   } else {
-    for (ev = he_FindEvent(1, 0, 0x41); ev != 0; ev = he_NextEvent()) {
+    for (ev = he_FindEvent(1, 0, HE_WERBUNG); ev != 0; ev = he_NextEvent()) {
       if (ev->partner1 == c->netId)
         break;
     }

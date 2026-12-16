@@ -539,13 +539,13 @@ void ord_UpdateMessageEvent(void) {
   r = ord_MessageRecord;
   if (ord_MessageRecord.phase > 0) {
     if (ord_MessageRecord.phase == 1) {
-      if (he_FindEvent(1, 0, 0x59) != 0)
+      if (he_FindEvent(1, 0, HE_EVT_PEST) != 0)
         return;
     } else if (ord_MessageRecord.phase == 2) {
-      if (he_FindEvent(1, 0, 0x4e) != 0)
+      if (he_FindEvent(1, 0, HE_EVT_GROSS_BRAND) != 0)
         return;
     } else if (ord_MessageRecord.phase == 3) {
-      if (he_FindEvent(1, 0, 0x50) != 0)
+      if (he_FindEvent(1, 0, HE_EVT_WIRBELSTURM) != 0)
         return;
     }
     r.phase = 0;
@@ -574,7 +574,7 @@ void ord_UpdateMessageEvent(void) {
       r.phase = t[util_Random(0x10)] + 1;
     }
     if (r.phase == 1) {
-      msg.type = 0x59;
+      msg.type = HE_EVT_PEST;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = -1;
       msg.time = ai_Time_rec;
@@ -588,7 +588,7 @@ void ord_UpdateMessageEvent(void) {
         gm_AddTime(&msg.time, util_Random(4) + 7, util_Random(2) * 0x1e, 0);
       cm_SendLongMessage(&msg);
     } else if (r.phase == 2) {
-      msg.type = 0x4e;
+      msg.type = HE_EVT_GROSS_BRAND;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = -1;
       msg.arg[0] = -1;
@@ -602,7 +602,7 @@ void ord_UpdateMessageEvent(void) {
         gm_AddTime(&msg.time, util_Random(4), util_Random(2) * 0x1e, 0);
       cm_SendLongMessage(&msg);
     } else if (r.phase == 3) {
-      msg.type = 0x50;
+      msg.type = HE_EVT_WIRBELSTURM;
       msg.to = ai_PlayerChar->netId;
       msg.fromId = -1;
       msg.time = ai_Time_rec;

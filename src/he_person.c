@@ -588,7 +588,7 @@ void he_AllocOffer(AIJOB *e) {
   e->end = ai_Time_rec;
   fl = e->opts;
   if ((fl & 2) != 0) {
-    r = he_FindEvent(1, 0, 0x2c);
+    r = he_FindEvent(1, 0, HE_PROZESS);
     while (r != 0) {
       o2 = r;
       if (o2->id != e->id && o2->offerAt.kind == e->offerAt.kind) {
@@ -885,7 +885,7 @@ void he_AllocFeast(AIJOB *e) {
       for (k = 4; k != 0; k--, pp++) {
         c = gm_FindChar(*pp);
         if (c != 0) {
-          msg.type = 0x36;
+          msg.type = HE_FEST_MSG;
           msg.to = c->netId;
           msg.fromId = -1;
           msg.arg[4] = 1;
@@ -1034,7 +1034,7 @@ void he_RunFeastExam(AIJOB *e) {
       return;
     }
   } else if (e->examAt == 1) {
-    feast = he_FindEvent(2, 1, e->examFeast, 0, 0x37);
+    feast = he_FindEvent(2, 1, e->examFeast, 0, HE_FEST);
     if (feast == 0) {
       if (e->slot != 0)
         he_ReleaseSlot(e);
@@ -1189,7 +1189,7 @@ void he_AllocTribute(AIJOB *e) {
     e->exSlot = cm_SendExSetHE(-1, e);
     return;
   }
-  if (he_FindEvent(1, 0, 0x35) != 0) {
+  if (he_FindEvent(1, 0, HE_PAMPHLET) != 0) {
     do
       n++;
     while (he_NextEvent() != 0);
@@ -1327,7 +1327,7 @@ void he_AllocCourtship(AIJOB *e) {
     cm_AddFieldDelta(4, 1, 0x5c, &none); /* b->relatives[0] = -1 */
     cm_SendFieldDeltas();
   }
-  for (r = he_FindEvent(1, 0, 0x41); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_WERBUNG); r != 0; r = he_NextEvent()) {
     if (r->partner2 == a->netId) {
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 2, 0);
@@ -2445,7 +2445,7 @@ void he_AllocInsult(AIJOB *e) {
     memset(&msg, 0, sizeof(msg));
     msg.to = b->netId;
     msg.fromId = b->netId;
-    msg.type = 0x46;
+    msg.type = HE_BELEIDIGUNG_MSG;
     msg.flags = 9;
     msg.arg[0] = e->id;
     gm_AddTime2(&msg.time, b->id, 6, 0, 0); /* the second argument unused */
@@ -2904,7 +2904,7 @@ void he_RunMasterExamPay(AIJOB *e) {
         fee = e->examPayFee;
         cm_SendMoveGoodsUnchecked(ai_PlayerChar->netId, ai_Chars[e->chr].netId,
                                   ai_OwnPlayer, fee);
-        m.type = 0x56;
+        m.type = HE_EVT_BETEILIGUNG;
         m.fromId = -1;
         m.to = ai_Chars[e->chr].netId;
         m.flags = 0x11;
@@ -3291,7 +3291,7 @@ void he_RunOffspring(AIJOB *e) {
    in state 0 with unkb8 cleared and is posted, else it ends at the clock now (posted as failed) */
 
 void he_StartTrialEvent(AIJOB *e) {
-  AIJOB *found = he_FindEvent(2, 0, 0x5e, 2, e->chr);
+  AIJOB *found = he_FindEvent(2, 0, HE_BERUFSAUSBILDUNG, 2, e->chr);
 
   if (found != 0) {
     do {
@@ -3377,7 +3377,7 @@ void he_RunTrialEvent(AIJOB *e) {
    cleared, else it ends at the clock now */
 
 void he_StartNextTrialStep(AIJOB *e) {
-  AIJOB *found = he_FindEvent(2, 0, 0x5f, 2, e->chr);
+  AIJOB *found = he_FindEvent(2, 0, HE_UNI, 2, e->chr);
 
   if (found != 0) {
     do {
@@ -3463,7 +3463,7 @@ void he_StartTraining(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  found = he_FindEvent(2, 2, e->chr, 0, 0x60);
+  found = he_FindEvent(2, 2, e->chr, 0, HE_TALENT_SPIELER);
   if (found != 0) {
     do {
       if (found != e) {
@@ -3519,7 +3519,7 @@ void he_RunTraining(AIJOB *e) {
       level = (int)((cur + rise) * (1.0f / 42.0f));
       if (level > (int)(cur * (1.0f / 42.0f))) {
         MEM_ZERO(&msg, sizeof(msg));
-        msg.type = 0x6a;
+        msg.type = HE_AMT_VERGABE;
         msg.to = c->netId;
         msg.fromId = -1;
         msg.time = ai_Time_rec;
@@ -3607,7 +3607,7 @@ void he_StartPlague(AIJOB *e) {
 
   if ((e->opts & 4) != 0)
     return;
-  found = he_FindEvent(1, 0, 0x59);
+  found = he_FindEvent(1, 0, HE_EVT_PEST);
   while (found != 0) {
     if (found != e) {
       e->end = ai_Time_rec;
@@ -4190,7 +4190,7 @@ void he_RunProtection(AIJOB *e) {
       AIMSG msg;
 
       memset(&msg, 0, sizeof(msg));
-      msg.type = 0x63;
+      msg.type = HE_SCHUTZGELD_MSG;
       msg.to = ai_Chars[owner].netId;
       msg.fromId = b->id;
       msg.flags = 9;
@@ -4466,7 +4466,7 @@ void he_RunGathering(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(5, e);
       return;
     }
-    q = he_FindEvent(1, 0, 0x48);
+    q = he_FindEvent(1, 0, HE_UEBERFALL);
     p = q;
     if (q != 0) {
       do {
@@ -7662,118 +7662,118 @@ void he_FreeEventNow(AIJOB *r); /* 0x56f040 */
 
 /* 0x553060, registers the alloc / run handler pairs of the event types 0x22 .. 0xa5 (he_SetEventHandlers; the pair of a type is (alloc, run); 1 = a registration failed; 0x52b350 (type, 0, 0, 0x507 / 0x50e, -1) registers the message type of a few of them). The handlers above 0x553060 are the ones of this file; 0x56f040 is a forwarder to the free (0x53e1f0); the rest lives in the stretch 0x553880 .. 0x575700 (drafts to come) */
 int he_RegisterEventTypes22(void) {
-  if (he_SetEventHandlers(0x22, he_NoHandler, he_NoHandler) != 0)
+  if (he_SetEventHandlers(HE_SITZUNG, he_NoHandler, he_NoHandler) != 0)
     return 1;
-  if (he_SetEventHandlers(0x29, he_RunDueNow, he_FreeEventNow) != 0)
+  if (he_SetEventHandlers(HE_STAMMTISCH_MSG, he_RunDueNow, he_FreeEventNow) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2a, he_AllocStammtisch, he_RunStammtisch) != 0)
+  if (he_SetEventHandlers(HE_STAMMTISCH, he_AllocStammtisch, he_RunStammtisch) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2b, he_AllocTavern, he_RunTavern) != 0)
+  if (he_SetEventHandlers(HE_GOTTESDIENST, he_AllocTavern, he_RunTavern) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2c, he_AllocOffer, he_RunWeddingOffer) != 0)
+  if (he_SetEventHandlers(HE_PROZESS, he_AllocOffer, he_RunWeddingOffer) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2d, he_FreeEventNow, he_FreeEventNow) != 0)
+  if (he_SetEventHandlers(HE_DROHEN_MSG, he_FreeEventNow, he_FreeEventNow) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2e, he_AllocQuarrel, he_RunQuarrel) != 0)
+  if (he_SetEventHandlers(HE_DROHEN, he_AllocQuarrel, he_RunQuarrel) != 0)
     return 1;
-  if (he_SetEventHandlers(0x2f, he_RunDueNow, he_RunMasterExam) != 0)
+  if (he_SetEventHandlers(HE_ANSCHWAERZEN_MSG, he_RunDueNow, he_RunMasterExam) != 0)
     return 1;
-  if (he_SetEventHandlers(0x30, he_FreeEventNow, he_FreeEventNow) != 0)
+  if (he_SetEventHandlers(HE_BUCH_SCHREIBEN, he_FreeEventNow, he_FreeEventNow) != 0)
     return 1;
-  if (he_SetEventHandlers(0x37, he_AllocFeast, he_RunFeast) != 0)
+  if (he_SetEventHandlers(HE_FEST, he_AllocFeast, he_RunFeast) != 0)
     return 1;
-  if (he_SetEventHandlers(0x36, he_StartExam, he_RunFeastExam) != 0)
+  if (he_SetEventHandlers(HE_FEST_MSG, he_StartExam, he_RunFeastExam) != 0)
     return 1;
-  if (he_SetEventHandlers(0x35, he_AllocTribute, he_RunTribute) != 0)
+  if (he_SetEventHandlers(HE_PAMPHLET, he_AllocTribute, he_RunTribute) != 0)
     return 1;
-  if (he_SetEventHandlers(0x41, he_AllocCourtship, he_RunCourtship) != 0)
+  if (he_SetEventHandlers(HE_WERBUNG, he_AllocCourtship, he_RunCourtship) != 0)
     return 1;
-  if (he_SetEventHandlers(0x42, he_AllocRandomMessage, he_RunRandomMessage) !=
+  if (he_SetEventHandlers(HE_RANDOM_EVENT, he_AllocRandomMessage, he_RunRandomMessage) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x43, he_AllocPatrol, he_RunPatrol) != 0)
+  if (he_SetEventHandlers(HE_STREIFE, he_AllocPatrol, he_RunPatrol) != 0)
     return 1;
   sv_RegisterActivity(0x43, 0x0, 0x0, 0x507, -1);
-  if (he_SetEventHandlers(0x44, he_AllocRaid, he_RunRaid) != 0)
+  if (he_SetEventHandlers(HE_RAZZIA, he_AllocRaid, he_RunRaid) != 0)
     return 1;
-  if (he_SetEventHandlers(0x45, he_AllocFight, he_RunFight) != 0)
+  if (he_SetEventHandlers(HE_ERPRESSUNG, he_AllocFight, he_RunFight) != 0)
     return 1;
-  if (he_SetEventHandlers(0x46, he_AllocDuelChallenge, he_RunDuelChallenge) !=
+  if (he_SetEventHandlers(HE_BELEIDIGUNG_MSG, he_AllocDuelChallenge, he_RunDuelChallenge) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x47, he_AllocInsult, he_RunInsult) != 0)
+  if (he_SetEventHandlers(HE_BELEIDIGUNG, he_AllocInsult, he_RunInsult) != 0)
     return 1;
-  if (he_SetEventHandlers(0x4a, he_AllocGeselle, he_RunGeselle) != 0)
+  if (he_SetEventHandlers(HE_RANDOM_GESELLE, he_AllocGeselle, he_RunGeselle) != 0)
     return 1;
-  if (he_SetEventHandlers(0x4b, he_AllocInsultNews, he_RunInsultNews) != 0)
+  if (he_SetEventHandlers(HE_FURCHT_EINFLOESSEN, he_AllocInsultNews, he_RunInsultNews) != 0)
     return 1;
-  if (he_SetEventHandlers(0x51, he_AllocNextDay, he_RunCountdown) != 0)
+  if (he_SetEventHandlers(HE_EVT_RAUBRITTER, he_AllocNextDay, he_RunCountdown) != 0)
     return 1;
-  if (he_SetEventHandlers(0x52, he_AllocComment, he_RunComment) != 0)
+  if (he_SetEventHandlers(HE_EVT_KOMMENTARE, he_AllocComment, he_RunComment) != 0)
     return 1;
-  if (he_SetEventHandlers(0x53, he_AllocCharPayouts, he_RunCharPayouts) != 0)
+  if (he_SetEventHandlers(HE_EVT_STADTFEST, he_AllocCharPayouts, he_RunCharPayouts) != 0)
     return 1;
-  if (he_SetEventHandlers(0x54, he_AllocDueIsStart, he_RunMasterExamFee) != 0)
+  if (he_SetEventHandlers(HE_EVT_SPENDE, he_AllocDueIsStart, he_RunMasterExamFee) != 0)
     return 1;
-  if (he_SetEventHandlers(0x55, he_AllocMasterExamPay, he_RunMasterExamPay) !=
+  if (he_SetEventHandlers(HE_EVT_BETEILIGUNG_MSG, he_AllocMasterExamPay, he_RunMasterExamPay) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x56, he_AllocNextDay, he_RunPayment) != 0)
+  if (he_SetEventHandlers(HE_EVT_BETEILIGUNG, he_AllocNextDay, he_RunPayment) != 0)
     return 1;
-  if (he_SetEventHandlers(0x57, he_AllocRandomHalf, he_RunStoreSale) != 0)
+  if (he_SetEventHandlers(HE_EVT_SOELDNER_PLUENDERN, he_AllocRandomHalf, he_RunStoreSale) != 0)
     return 1;
-  if (he_SetEventHandlers(0x58, he_AllocRandomHalf, he_RunBuildingDecay) != 0)
+  if (he_SetEventHandlers(HE_EVT_SOELDNER_MARODIEREN, he_AllocRandomHalf, he_RunBuildingDecay) != 0)
     return 1;
-  if (he_SetEventHandlers(0x5a, he_AllocRepostEvent, he_RunRepostEvent) != 0)
+  if (he_SetEventHandlers(HE_ESKORTE_VERHINDERN, he_AllocRepostEvent, he_RunRepostEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(0x5b, he_AllocPunishment, he_RunFinePayment) != 0)
+  if (he_SetEventHandlers(HE_GELDSTRAFE, he_AllocPunishment, he_RunFinePayment) != 0)
     return 1;
-  if (he_SetEventHandlers(0x5c, he_AllocPunishment, he_RunPilloryPunishment) !=
+  if (he_SetEventHandlers(HE_PRANGER, he_AllocPunishment, he_RunPilloryPunishment) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x5d, he_AllocOffspring, he_RunOffspring) != 0)
+  if (he_SetEventHandlers(HE_NACHWUCHS, he_AllocOffspring, he_RunOffspring) != 0)
     return 1;
-  if (he_SetEventHandlers(0x5e, he_StartTrialEvent, he_RunTrialEvent) != 0)
+  if (he_SetEventHandlers(HE_BERUFSAUSBILDUNG, he_StartTrialEvent, he_RunTrialEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(0x5f, he_StartNextTrialStep, he_RunTrialSteps) != 0)
+  if (he_SetEventHandlers(HE_UNI, he_StartNextTrialStep, he_RunTrialSteps) != 0)
     return 1;
-  if (he_SetEventHandlers(0x60, he_StartTraining, he_RunTraining) != 0)
+  if (he_SetEventHandlers(HE_TALENT_SPIELER, he_StartTraining, he_RunTraining) != 0)
     return 1;
-  if (he_SetEventHandlers(0x59, he_StartPlague, he_RunPlague) != 0)
+  if (he_SetEventHandlers(HE_EVT_PEST, he_StartPlague, he_RunPlague) != 0)
     return 1;
-  if (he_SetEventHandlers(0x61, he_StartGang, he_RunGang) != 0)
+  if (he_SetEventHandlers(HE_TASCHENDIEB, he_StartGang, he_RunGang) != 0)
     return 1;
   sv_RegisterActivity(0x61, 0x0, 0x0, 0x507, -1);
-  if (he_SetEventHandlers(0x63, he_AllocProtectionAsk, he_RunProtectionAsk) !=
+  if (he_SetEventHandlers(HE_SCHUTZGELD_MSG, he_AllocProtectionAsk, he_RunProtectionAsk) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x62, he_StartProtection, he_RunProtection) != 0)
+  if (he_SetEventHandlers(HE_SCHUTZGELD, he_StartProtection, he_RunProtection) != 0)
     return 1;
   sv_RegisterActivity(0x62, 0x0, 0x0, 0x50e, -1);
-  if (he_SetEventHandlers(0x64, he_StartAudit, he_RunAudit) != 0)
+  if (he_SetEventHandlers(HE_BETRIEBS_PRUEFUNG, he_StartAudit, he_RunAudit) != 0)
     return 1;
   sv_RegisterActivity(0x64, 0x0, 0x0, 0x507, -1);
-  if (he_SetEventHandlers(0x65, he_StartGathering, he_RunGathering) != 0)
+  if (he_SetEventHandlers(HE_UMLAND_PATROL, he_StartGathering, he_RunGathering) != 0)
     return 1;
   sv_RegisterActivity(0x65, 0x0, 0x0, 0x507, -1);
-  if (he_SetEventHandlers(0x66, he_AllocSim, he_RunAccidentSim) != 0)
+  if (he_SetEventHandlers(HE_SIM_UNFALL, he_AllocSim, he_RunAccidentSim) != 0)
     return 1;
-  if (he_SetEventHandlers(0x67, he_StartAuctionEvent, he_RunAuctionEvent) != 0)
+  if (he_SetEventHandlers(HE_PACHT, he_StartAuctionEvent, he_RunAuctionEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(0x68, he_StartInnSim, he_RunInnSim) != 0)
+  if (he_SetEventHandlers(HE_SIM_WIRTSHAUS, he_StartInnSim, he_RunInnSim) != 0)
     return 1;
-  if (he_SetEventHandlers(0x69, he_StartTitleCeremony, he_RunTitleCeremony) !=
+  if (he_SetEventHandlers(HE_TITEL_VERGABE, he_StartTitleCeremony, he_RunTitleCeremony) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x6a, he_StartSkillUp, he_RunSkillUp) != 0)
+  if (he_SetEventHandlers(HE_AMT_VERGABE, he_StartSkillUp, he_RunSkillUp) != 0)
     return 1;
-  if (he_SetEventHandlers(0x6b, he_StartBard, he_RunBard) != 0)
+  if (he_SetEventHandlers(HE_BARDE, he_StartBard, he_RunBard) != 0)
     return 1;
-  if (he_SetEventHandlers(0x6d, he_StartPopulation, he_RunPopulation) != 0)
+  if (he_SetEventHandlers(HE_SIM_EINWANDERUNG, he_StartPopulation, he_RunPopulation) != 0)
     return 1;
-  if (he_SetEventHandlers(0x6f, he_StartLover, he_RunLover) != 0)
+  if (he_SetEventHandlers(HE_GELIEBTE, he_StartLover, he_RunLover) != 0)
     return 1;
-  if (he_SetEventHandlers(0x70, he_AllocSim, he_RunDiseaseSim) != 0)
+  if (he_SetEventHandlers(HE_SIM_KRANKHEITEN, he_AllocSim, he_RunDiseaseSim) != 0)
     return 1;
   if (he_SetEventHandlers(0x74, he_StartDarkCorner, he_RunDarkCorner) != 0)
     return 1;

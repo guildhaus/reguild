@@ -325,7 +325,7 @@ int ai_BurglaryWindow(AIBLD *place, AIBLD *bld) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == burgleBtn) {
         n = 0;
-        msg.type = 0x3f;
+        msg.type = HE_EINBRUCH;
         msg.flags = 1;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = bld->id;
@@ -431,7 +431,7 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
     for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
       if (o->reportBld != target->id)
         reports[n++] = o;
-  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x40); ev != 0;
+  for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, HE_GEB_SPIONAGE); ev != 0;
        ev = he_NextEvent()) {
     for (i = 0; i < n; i++)
       if (ev->bldId == reports[i]->reportBld)
@@ -462,7 +462,7 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
       continue;
     if (d2_PointerObj == ok) {
       memset(msg.ids, 0xff, sizeof(msg.ids));
-      msg.type = 0x40;
+      msg.type = HE_GEB_SPIONAGE;
       msg.flags = 1;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.arg[0] = target->id;
@@ -653,13 +653,13 @@ int ai_AttackWindow(AIBLD *place, AIBLD *target) {
     if (d2_ClickId == -1)
       continue;
     if (d2_PointerObj == ok) {
-      for (ev = he_FindEvent(3, 0, 0x49, 2, ai_PlayerBuilding->owner, 3,
+      for (ev = he_FindEvent(3, 0, HE_ANGRIFF, 2, ai_PlayerBuilding->owner, 3,
                              ai_PlayerBuilding->id);
            ev != 0; ev = he_NextEvent())
         if (ev->bldId == target->id)
           break;
       if (ev == 0) {
-        msg.type = 0x49;
+        msg.type = HE_ANGRIFF;
         msg.to = ai_Chars[ai_PlayerBuilding->owner].netId;
         msg.fromId = ai_PlayerBuilding->id;
         msg.time = ai_Time_rec;
@@ -762,7 +762,7 @@ void ai_PickpocketGangWindow(AIBLD *bld) {
           msg.ids[n++] = ch->netId;
       }
       if (n != 0) {
-        msg.type = 0x61;
+        msg.type = HE_TASCHENDIEB;
         msg.to = ai_Chars[bld->owner].netId;
         msg.fromId = bld->id;
         msg.time = ai_Time_rec;
@@ -1003,7 +1003,7 @@ int ai_KidnapWindow(AICHAR *victim, int unused) {
         if (d2_PointerObj == ok) {
           n = 0;
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x3c;
+          msg.type = HE_ENTFUEHREN;
           msg.flags = 1;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.arg[0] = victim->netId;
@@ -1054,14 +1054,14 @@ void ai_KidnapStart(AIBLD *bld) {
 
   if (sv_CheckCharacterFlag(bld) != 0)
     return;
-  for (rec = he_FindEvent(1, 0, 0x3c); rec != 0; rec = he_NextEvent()) {
+  for (rec = he_FindEvent(1, 0, HE_ENTFUEHREN); rec != 0; rec = he_NextEvent()) {
     if (rec->kidnapGuild == bld->id) {
       sv_MessageBox(
           (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_ENTFUEHRUNG_GEHT_NICHT + 1], 0);
       return;
     }
   }
-  for (rec = he_FindEvent(1, 0, 0x3d); rec != 0; rec = he_NextEvent()) {
+  for (rec = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); rec != 0; rec = he_NextEvent()) {
     if (rec->ransomGuild == bld->id) {
       ch = gm_FindChar(rec->ransomVictim);
       if (ch != 0 && ch->heldRounds > 0) {
@@ -1123,13 +1123,13 @@ void ai_RansomWindow(AIBLD *bld) {
     sv_MessageBox((intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_LOESEGELD_FEEDBACK], 0);
     return;
   }
-  for (demand = he_FindEvent(1, 0, 0x3e); demand != 0; demand = he_NextEvent())
+  for (demand = he_FindEvent(1, 0, HE_LOESEGELD); demand != 0; demand = he_NextEvent())
     if (demand->ransomVictim == victim->netId) {
       txt_Format(text, TXT_MN_DIEBESGILDE_LOESEGELD_FEEDBACK + 1, victim->id);
       sv_MessageBox((intptr_t)text, 0);
       return;
     }
-  for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+  for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
     if (ev->ransomVictim == victim->netId)
       break;
   if (ev == 0) {
@@ -1171,7 +1171,7 @@ void ai_RansomWindow(AIBLD *bld) {
     if (d2_PointerObj == ok) {
       msg.arg[0] = msg.to = victim->netId;
       msg.fromId = bld->id;
-      msg.type = 0x3e;
+      msg.type = HE_LOESEGELD;
       msg.flags = 9;
       msg.arg[2] = ransom;
       msg.arg[1] = ai_Chars[ai_PlayerId].netId;
@@ -1244,7 +1244,7 @@ void ai_HostageEscape(AIBLD *bld) {
           he_FindFigurePlace(ch, &placeBld, &placeObj, 0) != 0)
         cm_SendChrGotoBuilding(ch->netId, placeBld, placeObj, 0, 0,
                                "L\366segeld");
-      for (ev = he_FindEvent(1, 0, 0x3d); ev != 0; ev = he_NextEvent())
+      for (ev = he_FindEvent(1, 0, HE_SPIELER_ENTFUEHRT); ev != 0; ev = he_NextEvent())
         if (ev->ransomGuild == bld->id && ch->netId == ev->ransomVictim) {
           (ev)->exSlot = cm_SendExSetHE(-1, ev);
           break;
@@ -1367,7 +1367,7 @@ int ai_CityWatchWindow(AIBLD *place, AIBLD *target) {
         if (ai_Chars[i].selected != 0)
           msg.arg[6 + n++] = ai_Chars[i].netId;
       if (n != 0) {
-        msg.type = 0x43;
+        msg.type = HE_STREIFE;
         msg.flags = 2;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = target->id;
@@ -1461,7 +1461,7 @@ int ai_CityWatchCrewWindow(AIBLD *place, AIBLD *target) {
           msg.ids[n++] = ai_Chars[i].netId;
       if (n != 0) {
         selected = 0;
-        msg.type = 0x44;
+        msg.type = HE_RAZZIA;
         msg.flags = 2;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.arg[0] = target->id;
@@ -1551,7 +1551,7 @@ int ai_WatchPlanWindow(char *spot, char *place) {
       continue;
     if (d2_PointerObj == ok) {
       bld = ai_PlayerBuilding;
-      msg.type = 0x65;
+      msg.type = HE_UMLAND_PATROL;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
       msg.time = ai_Time_rec;
@@ -1638,7 +1638,7 @@ int ai_ArrestWindow(AIBLD *place, AIBLD *bld) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == arrestBtn) {
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x64;
+        msg.type = HE_BETRIEBS_PRUEFUNG;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = ai_PlayerBuilding->id;
         msg.time = ai_Time_rec;
