@@ -1285,7 +1285,7 @@ void d3t_DrawRain(D3TRAIN *rain) {
   d3t_UpdateRain(rain, dt);
   d3_BeginScene(0, 0, 0);
   d3_SetBlendState(0x80, 0, 0, 0, 0);
-  d8_Device->lpVtbl->SetVertexShader(d8_Device, 0x44); /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE */
+  d8_Device->lpVtbl->SetVertexShader(d8_Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE);
   d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, d3t_RainVB, sizeof(D8PTVERTEX));
   fade = 1.0f - rain->count * 0.0005f;
   color = D8COLOR_RGBA((int)(96.0f * fade), (int)(128.0f * fade), (int)(128.0f * fade), 0x80);
@@ -1294,7 +1294,7 @@ void d3t_DrawRain(D3TRAIN *rain) {
   drop = rain->drops;
   for (i = 0; i < rain->count; drop++, i++) {
     if (n == 0)
-      d3t_RainVB->lpVtbl->Lock(d3t_RainVB, 0, 0, &v, 0x2000); /* D3DLOCK_DISCARD */
+      d3t_RainVB->lpVtbl->Lock(d3t_RainVB, 0, 0, &v, D3DLOCK_DISCARD);
     depth = (1.0f - drop->pos.z) * 0.025f;
     v[n].x = drop->sx1;
     v[n].y = drop->sy1;
@@ -1310,13 +1310,13 @@ void d3t_DrawRain(D3TRAIN *rain) {
     n++;
     if (n >= 128) {
       d3t_RainVB->lpVtbl->Unlock(d3t_RainVB);
-      d8_Device->lpVtbl->DrawPrimitive(d8_Device, 2, 0, n / 2); /* D3DPT_LINELIST */
+      d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_LINELIST, 0, n / 2);
       n = 0;
     }
   }
   if (n) {
     d3t_RainVB->lpVtbl->Unlock(d3t_RainVB);
-    d8_Device->lpVtbl->DrawPrimitive(d8_Device, 2, 0, n / 2);
+    d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_LINELIST, 0, n / 2);
   }
   d3_EndScene();
 }
@@ -1612,7 +1612,7 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   d3t_UpdateSnow(Snow, dt);
   d3_BeginScene(0, 0, 0);
   d3_SetBlendState(0x7f, 1, 0, 0, 0);
-  d8_Device->lpVtbl->SetVertexShader(d8_Device, 0x144); /* D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1 */
+  d8_Device->lpVtbl->SetVertexShader(d8_Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
   d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, d3t_SnowVB, sizeof(D8TEXVERTEX));
   d8_Device->lpVtbl->SetTexture(d8_Device, 0, Snow->Texture->d3dtex);
 
@@ -1620,7 +1620,7 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
   flake = Snow->flakes;
   for (i = 0; i < Snow->count; flake++, i++) {
     if (n == 0)
-      d3t_SnowVB->lpVtbl->Lock(d3t_SnowVB, 0, 0, &v, 0x2000); /* D3DLOCK_DISCARD */
+      d3t_SnowVB->lpVtbl->Lock(d3t_SnowVB, 0, 0, &v, D3DLOCK_DISCARD);
     depth = (1.0f - flake->pos.z) * 0.025f;
     v[n].x = (flake->sx2 + flake->sx1) * 0.5f;
     v[n].y = flake->sy1;
@@ -1648,13 +1648,13 @@ void d3t_DrawSnow(D3TSNOW *Snow) {
     n++;
     if (n >= 192) {
       d3t_SnowVB->lpVtbl->Unlock(d3t_SnowVB);
-      d8_Device->lpVtbl->DrawPrimitive(d8_Device, 4, 0, n / 3); /* D3DPT_TRIANGLELIST */
+      d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, n / 3);
       n = 0;
     }
   }
   if (n) {
     d3t_SnowVB->lpVtbl->Unlock(d3t_SnowVB);
-    d8_Device->lpVtbl->DrawPrimitive(d8_Device, 4, 0, n / 3);
+    d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, n / 3);
   }
   d3_EndScene();
 }
@@ -2183,8 +2183,10 @@ void d3t_ReleaseWeatherBuffers(void) {
    XYZRHW | DIFFUSE | TEX1 for the snow (write only, dynamic, the default pool; after a device reset, main_WindowProc
    tl:0x51fc24; d3t_CreateSnowMipmaps). The name is ours */
 void d3t_CreateWeatherBuffers(void) {
-  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0xa00, 0x208, 0x44, 0, &d3t_RainVB);
-  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x1500, 0x208, 0x144, 0, &d3t_SnowVB);
+  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0xa00, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC,
+                                        D3DFVF_XYZRHW | D3DFVF_DIFFUSE, D3DPOOL_DEFAULT, &d3t_RainVB);
+  d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x1500, D3DUSAGE_WRITEONLY | D3DUSAGE_DYNAMIC,
+                                        D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1, D3DPOOL_DEFAULT, &d3t_SnowVB);
 }
 /* tl:0x4164c0, the TL's: no software mipmaps, the weather's vertex buffers (main_OpenEngine tl:0x520793) */
 void d3t_CreateSnowMipmaps(void) { d3t_CreateWeatherBuffers(); }

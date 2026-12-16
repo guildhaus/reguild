@@ -1412,7 +1412,7 @@ int ai_ExecBuyDunkleEcke(AICHAR *p, AIARG *a, AIARG *b) {
   } while (i < 3);
   if (i == 3)
     return 0;
-  rec[0] = 0x62757920; /* 'buy ' */
+  rec[0] = 'buy ';
   rec[2] = bld->id;
   rec[1] = p->netId;
   rec[3] = a->ref;

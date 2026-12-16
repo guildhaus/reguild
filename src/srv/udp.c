@@ -76,7 +76,7 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   if (max <= 0)
     return -2;
   memset(list, 0, max * sizeof(UDPSERVER));
-  if (WSAStartup(2, &wsa) == SOCKET_ERROR) {
+  if (WSAStartup(MAKEWORD(2, 0), &wsa) == SOCKET_ERROR) {
     WSACleanup();
     return -1;
   }

@@ -243,7 +243,7 @@ D2SURF *d2_MakeSurface(D2SURF *desc, int flags) {
     /* clang-format on */
     dd_SetSurfaceName(dd_DDSOne, "gfx_CreateSurface", 0);
     s->DDSurface = dd_DDSOne;
-    dd_DDSOne->lpVtbl->SetColorKey(dd_DDSOne, 8, &ck);
+    dd_DDSOne->lpVtbl->SetColorKey(dd_DDSOne, DDCKEY_SRCBLT, &ck);
     if (dd_DDSOne == 0) {
       mem_Free(s);
       return 0;
@@ -405,7 +405,7 @@ int d2_BlitPartMode(int sx, int sy, int w, int h, D2SURF *src, int x, int y,
     if (dst->DDSurface->lpVtbl->Blt(dst->DDSurface, &rd, src->DDSurface, &rs,
                                     bf, 0) != 0)
       return 0;
-    if (d3d_hr_ayu7 == 0x80004001) {
+    if (d3d_hr_ayu7 == E_NOTIMPL) {
       dst->manualBlit = 1;
       src->manualBlit = 1;
       d2_LockSurface(dst);
@@ -553,7 +553,7 @@ int d2_ClearSurface(D2SURF *surf) {
       d2_UnlockSurface(surf);
     memset(&fx, 0, sizeof(fx));
     fx.dwFillColor = 0;
-    fx.dwSize = 100;
+    fx.dwSize = sizeof(fx);
     surf->DDSurface->lpVtbl->Blt(surf->DDSurface, 0, 0, 0,
                                  DDBLT_COLORFILL | DDBLT_WAIT, &fx);
   }
@@ -610,7 +610,7 @@ int d2_ClearRect(int x, int y, int w, int h, D2SURF *surf) {
     if (l < surf->w && y < surf->h) {
       memset(&fx, 0, sizeof(fx));
       fx.dwFillColor = 0;
-      fx.dwSize = 100;
+      fx.dwSize = sizeof(fx);
       surf->DDSurface->lpVtbl->Blt(surf->DDSurface, &r, 0, 0,
                                    DDBLT_COLORFILL | DDBLT_WAIT, &fx);
     }

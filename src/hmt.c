@@ -220,7 +220,7 @@ int hmt_WriteBinaryFile(HMTFILE *h) {
   VFSFILE *f;
   int i;
 
-  magic = 0x68466153;
+  magic = 'hFaS';
   f = vfs_Tfopen("/gamedata/ai/historical.dfn", "wb", vfs_Root);
   if (f != 0) {
     if (HMT_FW(&magic, 4, 1, f) && HMT_FW(&h->np, 4, 1, f) &&
@@ -275,11 +275,11 @@ int hmt_ReadBinaryFile(HMTFILE *h) {
   VFSFILE *f;
   int i;
 
-  magic = 0x68466153;
+  magic = 'hFaS';
   f = vfs_Tfopen("/gamedata/ai/historical.dfn", "rb", vfs_Root);
   i = 0;
   if (f != 0) {
-    if (HMT_FR(&magic, 4, 1, f) && magic == 0x68466153 &&
+    if (HMT_FR(&magic, 4, 1, f) && magic == 'hFaS' &&
         HMT_FR(&h->np, 4, 1, f) && HMT_FR(&h->nk, 4, 1, f) && h->np > 0 &&
         h->nk > 0) {
       if (h->k != 0) {

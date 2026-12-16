@@ -71,4 +71,16 @@ typedef struct D8TEXVERTEX { /* 28 bytes, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFV
 extern D8COM *d8_Device; /* tl:0x65f100, d8_vesa.h's LPDIRECT3DDEVICE8 */
 extern ULONG d8_RefCount; /* tl:0x1473628, the result of the last Release */
 
+/* <d3d8types.h>'s names these units use, with its values (the exe's <d3d.h> has none of them; ours: the TL's
+   sources had them from <d3d8.h>; D3DPOOL / D3DFORMAT are enums there) */
+#ifndef D3DLOCK_DISCARD
+#define D3DLOCK_DISCARD 0x00002000L
+#define D3DUSAGE_WRITEONLY 0x00000008L
+#define D3DUSAGE_DONOTCLIP 0x00000020L
+#define D3DUSAGE_DYNAMIC 0x00000200L
+#define D3DPOOL_DEFAULT 0
+#define D3DFMT_A8R8G8B8 21
+#define D3DFMT_R5G6B5 23
+#endif
+
 #endif

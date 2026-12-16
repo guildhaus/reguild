@@ -1099,7 +1099,7 @@ int ai_LoadActionTable(void) {
 
   n = 0x49;
   memset(ai_Actions, 0, 0x49 * sizeof(AIACT));
-  hdr[0] = 0x6144466e;
+  hdr[0] = 'aDFn';
   if (ai_WriteActionTable != 0) {
     void *f;
 
@@ -1156,7 +1156,7 @@ int ai_LoadActionTable(void) {
       return 0;
     }
     AM_READ(hdr, 4);
-    if (hdr[0] != 0x6144466e)
+    if (hdr[0] != 'aDFn')
       return 0;
     AM_READ(&n, 4);
     for (i = 0; i < n; i++) {

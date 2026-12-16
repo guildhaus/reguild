@@ -270,7 +270,7 @@ int d2_BlitPartD3D(int sx, int sy, int w, int h, D2SURF *src, int x, int y, D2SU
     d8_Device->lpVtbl->SetStreamSource(d8_Device, 0, d2_ShapeVB, 0x1c);
     d8_Device->lpVtbl->SetVertexShader(d8_Device, D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
     d3_SetBlendState(0xfe, 0, 0, 1, 1);
-    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
     vp.Width = dst->texW;
     vp.Height = dst->texH;
     vp.X = 0;
@@ -278,13 +278,13 @@ int d2_BlitPartD3D(int sx, int sy, int w, int h, D2SURF *src, int x, int y, D2SU
     vp.MaxZ = 1.0f;
     vp.MinZ = 0.0f;
     if (d2_RenderTarget->lpVtbl->BeginScene(d2_RenderTarget, dst->surf, &vp) >= 0) {
-      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
+      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
       d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, D3DCLEAR_TARGET, 0xff, 1.0f, 0);
       d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)src->tex);
       d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, 2);
       d2_RenderTarget->lpVtbl->EndScene(d2_RenderTarget);
     }
-    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
+    d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_TRUE);
     return 1;
   } else {
     LPDIRECT3DSURFACE8 ss, ds;

@@ -449,7 +449,7 @@ int ahm_LoadDfn(void) {
 
   f = vfs_Tfopen("/gamedata/ai/alchemy.dfn", "rb", vfs_Root);
   if (f != 0) {
-    if (0 < vfs_fread(&magic, 4, 1, f) && magic == 0x61486d52 &&
+    if (0 < vfs_fread(&magic, 4, 1, f) && magic == 'aHmR' &&
         0 < vfs_fread(&ai_PlayerPrototypeCount, 4, 1, f) &&
         ai_PlayerPrototypeCount >= 1 && ai_PlayerPrototypeCount <= 0x64) {
       if (ai_PlayerPrototypes != 0) {
@@ -510,7 +510,7 @@ int ahm_SaveDfn(void) {
   void *f;
   int magic, i;
 
-  magic = 0x61486d52;
+  magic = 'aHmR';
   f = vfs_Tfopen("/gamedata/ai/alchemy.dfn", "wb", vfs_Root);
   if (f != 0) {
     if (vfs_fwrite(&magic, 4, 1, f) > 0 &&

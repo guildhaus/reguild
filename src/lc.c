@@ -6591,7 +6591,7 @@ void ai_StammtischJoinWindow(AIBLD *bld, AIOBJ *table) {
       char text[0x200] = "";
 
       if (d2_ClickId == D2CLICK_TEXT) {
-        msg.op = 0x6a6f696e; /* 'join' */
+        msg.op = 'join';
         msg.charId = ai_Chars[ai_PlayerId].netId;
         msg.bldId = bld->id;
         cm_BeginGroup("stammtisch join H-Plr");
@@ -6842,7 +6842,7 @@ void ai_DarkCornerBuy(AIBLD *bld, AIOBJ *corner) {
             cost = vals[sel];
             if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost,
                                    ai_OwnPlayer) != 0) {
-              req[0] = 0x62757920; /* 'buy ' */
+              req[0] = 'buy ';
               req[2] = bld->id;
               req[1] = ai_Chars[ai_PlayerId].netId;
               req[3] = id;

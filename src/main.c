@@ -10,6 +10,9 @@
    unit of rea 8cef7d5b (src/game/main.c); boundaries in decl/text.dcl */
 #include "txt_views.h"
 #include <windows.h>
+#ifndef WM_MOUSEWHEEL /* ours: VC6's winuser.h defines it only for _WIN32_WINNT >= 0x400, the image's switch has 0x20a */
+#define WM_MOUSEWHEEL 0x020A
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -262,9 +265,9 @@ void main_Exit(void) {
     main_SetScreenSaver(1);
 }
 
-/* 0x531780, the window procedure of "Die Gilde": WM_DESTROY / WM_CLOSE post the quit message, WM_PAINT / WM_MOUSEWHEEL validate the window, WM_SYSCOLORCHANGE revalidates and repaints the screen
+/* 0x531780, the window procedure of "Die Gilde": WM_DESTROY / WM_CLOSE post the quit message, WM_PAINT / WM_MOUSEWHEEL validate the window, WM_ERASEBKGND revalidates and repaints the screen
    (d2_BlitPart copies the back surface 0x6ed92c onto the screen surface 0x6ed924) when both surfaces are set, WM_ACTIVATEAPP restores the screen and reacquires the sound on activation (after
-   the flip waits) and releases everything on deactivation (window to the bottom of the z order), 0x218 with wparam 0 answers the magic 0x424d5144 ("DQMB"), 0x7e7 reacquires the sound;
+   the flip waits) and releases everything on deactivation (window to the bottom of the z order), WM_POWERBROADCAST with wparam 0 (PBT_APMQUERYSUSPEND) answers BROADCAST_QUERY_DENY, 0x7e7 reacquires the sound;
    everything else goes to DefWindowProc. The surfaces are read from their globals at every use, like the original */
 #ifdef DCP_TARGET_tl
 /* the TL's device reset path (d8_vesa.h, d3_engine.c, surface.c, shp.c: main.c is on the exe's <d3d.h> and does not
@@ -276,25 +279,25 @@ void d2_ResetRenderTarget(void);    /* tl:0x469270 */
 int d2_ExitShapes(void);            /* tl:0x46b4a0 */
 int d2_ResetShapes(void);           /* tl:0x46be40 */
 void d2_HidePicture(void);          /* tl:0x45d790 */
-/* tl:0x51fb20, the TL's: WM_SYSCOLORCHANGE clears the screen surface; on activation a lost device (neither E_FAIL nor
+/* tl:0x51fb20, the TL's: WM_ERASEBKGND clears the screen surface; on activation a lost device (neither E_FAIL nor
    D3D_OK from TestCooperativeLevel) is waited for until it can be reset (D3DERR_DEVICENOTRESET, 250 ms steps), then
    everything in the default pool is released, the device reset (d3_ResetDevice) and the buffers made again */
 LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
   switch (msg) {
-  case 0x2:
-  case 0x10:
+  case WM_DESTROY:
+  case WM_CLOSE:
     PostQuitMessage(0);
     return 0;
-  case 0xf:
+  case WM_PAINT:
     ValidateRect(hwnd, 0);
     return 0;
-  case 0x14:
+  case WM_ERASEBKGND:
     ValidateRect(hwnd, 0);
     if (d2_ScreenSurf != 0)
       d2_ClearSurface(d2_ScreenSurf);
     return 1;
-  case 0x1c:
+  case WM_ACTIVATEAPP:
     if (wparam != 0) {
       if (main_Inactive != 0) {
         if (main_ScreenOpen != 0) {
@@ -328,17 +331,17 @@ LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
           sfx_ReleaseAll();
           tb_Paused = 1;
         }
-        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 3);
+        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
         return 0;
       }
     }
     return 0;
-  case 0x20a:
+  case WM_MOUSEWHEEL:
     ValidateRect(hwnd, 0);
     return 1;
-  case 0x218:
-    if (wparam == 0)
-      return 0x424d5144;
+  case WM_POWERBROADCAST:
+    if (wparam == PBT_APMQUERYSUSPEND)
+      return BROADCAST_QUERY_DENY;
     break;
   case 0x7e7:
     sfx_Reacquire((SFXDRIVER *)wparam, hwnd, 0x7e7);
@@ -350,20 +353,20 @@ LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
 LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
                                  LPARAM lparam) {
   switch (msg) {
-  case 0x2:
-  case 0x10:
+  case WM_DESTROY:
+  case WM_CLOSE:
     PostQuitMessage(0);
     return 0;
-  case 0xf:
+  case WM_PAINT:
     ValidateRect(hwnd, 0);
     return 0;
-  case 0x14:
+  case WM_ERASEBKGND:
     ValidateRect(hwnd, 0);
     if (d2_ScreenSurf != 0 && d2_BackSurf != 0)
       d2_BlitPart(0, 0, d2_ScreenSurf->w, d2_ScreenSurf->h, d2_BackSurf, 0, 0,
                   d2_ScreenSurf);
     return 1;
-  case 0x1c:
+  case WM_ACTIVATEAPP:
     if (wparam != 0) {
       if (main_Inactive != 0) {
         if (main_ScreenOpen != 0) {
@@ -398,17 +401,17 @@ LRESULT CALLBACK main_WindowProc(HWND hwnd, UINT msg, WPARAM wparam,
           sfx_ReleaseAll();
           tb_Paused = 1;
         }
-        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 3);
+        SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
         return 0;
       }
     }
     return 0;
-  case 0x20a:
+  case WM_MOUSEWHEEL:
     ValidateRect(hwnd, 0);
     return 1;
-  case 0x218:
-    if (wparam == 0)
-      return 0x424d5144;
+  case WM_POWERBROADCAST:
+    if (wparam == PBT_APMQUERYSUSPEND)
+      return BROADCAST_QUERY_DENY;
     break;
   case 0x7e7:
     sfx_Reacquire((SFXDRIVER *)wparam, hwnd, 0x7e7);
@@ -456,13 +459,13 @@ unsigned main_CreateMutex(void **mutex) {
   h = CreateMutexA(0, 1, "Die Gilde");
   if (h != 0) {
     *mutex = h;
-    return GetLastError() == 0xb7;
+    return GetLastError() == ERROR_ALREADY_EXISTS;
   }
   return 0xffffffff;
 }
 /* 0x531b80, switches the screen saver (SPI_SETSCREENSAVEACTIVE 0x11) on / off */
 
-void main_SetScreenSaver(unsigned on) { SystemParametersInfoA(0x11, on, 0, 2); }
+void main_SetScreenSaver(unsigned on) { SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, on, 0, SPIF_SENDWININICHANGE); }
 #ifdef DCP_TARGET_tl
 /* tl:0x51fef0 (TL only), whether the screen saver is on (SPI_GETSCREENSAVEACTIVE 0x10); main_OpenScreen keeps it in
    main_ScreenSaverOff and switches it off for the full screen. The name is ours */
@@ -470,7 +473,7 @@ void main_SetScreenSaver(unsigned on) { SystemParametersInfoA(0x11, on, 0, 2); }
 int main_GetScreenSaver(void) {
   int on = 0;
 
-  SystemParametersInfoA(0x10, 0, &on, 0);
+  SystemParametersInfoA(SPI_GETSCREENSAVEACTIVE, 0, &on, 0);
   return on;
 }
 #endif
@@ -630,7 +633,7 @@ int main_OpenScreen(int m) {
   cfg.flArg = 0;
   cfg.shadowSize = 0x20;
   cfg.texParam = 8;
-  cfg.texbpp = 0x31545844;
+  cfg.texbpp = MAKEFOURCC('D', 'X', 'T', '1');
   cfg.maxpolys = 64000;
   cfg.texcount = 0x1000;
   cfg.zbpp = 0x20;
@@ -774,7 +777,7 @@ int main_OpenScreen(int m) {
   cfg.flShift = 0;
   cfg.flArg = 0;
   cfg.texParam = 4;
-  cfg.texbpp = 0x31545844;
+  cfg.texbpp = MAKEFOURCC('D', 'X', 'T', '1');
   cfg.maxpolys = 64000;
   cfg.texcount = 0x1000;
   cfg.maxhicol = 0;
@@ -942,14 +945,14 @@ int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
   w = work.right - work.left;
   h = work.bottom - work.top;
   if (mode == MAIN_MODE_FULLSCREEN) {
-    style = WS_POPUP | WS_VISIBLE | 0x12000000;
+    style = WS_POPUP | WS_VISIBLE | WS_CLIPCHILDREN;
     exs = WS_EX_TOPMOST;
     work.top = 0;
     work.left = 0;
     w = work.right;
     h = work.bottom;
   } else {
-    style = 0x6000000;
+    style = WS_CLIPSIBLINGS | WS_CLIPCHILDREN;
     exs = 0;
   }
   main_Window = CreateWindowExA(exs, "Die Gilde", title, style, work.left,
@@ -964,7 +967,7 @@ int main_CreateWindow(HINSTANCE inst, int unused, int mode) {
     nw = ai_ScreenModeW - rc.right + w;
     nh = ai_ScreenModeH - rc.bottom + h;
     MoveWindow(main_Window, abs(w - nw) / 2, abs(h - nh) / 2, nw, nh, 1);
-    SetWindowPos(main_Window, 0, 0, 0, 0, 0, 3);
+    SetWindowPos(main_Window, 0, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE);
   } else
     SetWindowPos(main_Window, HWND_TOPMOST, 0, 0, GetSystemMetrics(SM_CXSCREEN),
                  GetSystemMetrics(SM_CYSCREEN), 0);
@@ -3238,7 +3241,7 @@ int main_PreloadSound(char *f) {
   fp = fopen(f, "rt");
   if (fp == 0) {
     MessageBoxA(0, "main_PreloadSound(): Could not open sound-definition!",
-                "Error", 0x30);
+                "Error", MB_ICONEXCLAMATION);
     return 0;
   }
   slot = main_SoundBanksArray;

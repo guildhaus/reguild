@@ -10,15 +10,15 @@ struct AICHAR;
 #include "ahm_types.h" /* AHMSLOT */
 #pragma pack(push, 1)
 #define AHM_CMD_SET_SHARE                                                      \
-  0x61437353 /* 'SsCa', sets the share at +8 of the record (0x4eca00) */
+  'aCsS' /* sets the share at +8 of the record (0x4eca00) */
 #define AHM_CMD_ADD_PLACE                                                      \
-  0x61616452 /* 'Rdaa', adds a place from the recipe table (0x4ecb30) */
+  'aadR' /* adds a place from the recipe table (0x4ecb30) */
 #define AHM_CMD_SET_PLACE                                                      \
-  0x61535263 /* 'cRSa', sets the value of a place (0x4ecd10) */
+  'aSRc' /* sets the value of a place (0x4ecd10) */
 #define AHM_CMD_ADD_VALUE                                                      \
-  0x61536d53 /* 'SmSa', adds to the value at +4 of the record (0x4ecdb0) */
-#define AHM_CMD_DELETE 0x46697245 /* 'ErFi', deletes the alchemist (0x4ece60) */
-#define AHM_CMD_REMOVE_PLACE 0x61736452 /* 'Rdsa', removes a place (0x4ecbc0) */
+  'aSmS' /* adds to the value at +4 of the record (0x4ecdb0) */
+#define AHM_CMD_DELETE 'FirE' /* deletes the alchemist (0x4ece60) */
+#define AHM_CMD_REMOVE_PLACE 'asdR' /* removes a place (0x4ecbc0) */
 typedef union AHMSEED { /* 0x6f0ddc, the seed of the CRT generator (its low word is saved) */
   int seed;              /* the seed as the shuffler reads it */
   unsigned short seed16; /* the low word written on a restart */

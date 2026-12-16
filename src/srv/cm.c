@@ -528,14 +528,14 @@ int cm_CheckDarkCorner(G17MSG *m) {
   AIOBJ *o;
   int i;
 
-  if (m->script.op == 0x636c6572) { /* 'cler' */
+  if (m->script.op == 'cler') {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b != 0) {
       o = gm_Query(b->objList, 2, 6, 0, 0x12c);
       if (o != 0)
         return ai_Time_rec.year - o->cornerYear <= 1;
     }
-  } else if (m->script.op == 0x62757920) { /* 'buy ' */
+  } else if (m->script.op == 'buy ') {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b != 0) {
       o = gm_Query(b->objList, 2, 6, 0, 0x12c);
@@ -2313,7 +2313,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-  if (m->script.op == 0x636c6572) { /* 'cler' */
+  if (m->script.op == 'cler') {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b == 0)
       return 1;
@@ -2327,7 +2327,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
       q->cornerYear = ai_Time_rec.year - 1;
     } else
       return 1;
-  } else if (m->script.op == 0x62757920) { /* 'buy ' */
+  } else if (m->script.op == 'buy ') {
     c = gm_FindChar(m->script.netId);
     if (c == 0)
       return 1;
@@ -2367,7 +2367,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     s->kind = 0;
     s->ref = 0;
   }
-  if (m->table.op == 0x6a6f696e) { /* 'join' */
+  if (m->table.op == 'join') {
     b = gm_BuildQuery(1, 1, m->table.bldId);
     if (b == 0)
       return 1;
@@ -2389,7 +2389,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     q->seats[j] = m->table.charId;
     return 0;
   }
-  if (m->table.op == 0x6c656176) { /* 'leav' */
+  if (m->table.op == 'leav') {
     b = gm_BuildQuery(1, 1, m->table.bldId);
     if (b == 0)
       return 1;
@@ -2407,7 +2407,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     q->seats[j] = -1;
     return 0;
   }
-  if (m->table.op == 0x636c6572) { /* 'cler' */
+  if (m->table.op == 'cler') {
     b = gm_BuildQuery(1, 1, m->table.bldId);
     if (b == 0)
       return 1;

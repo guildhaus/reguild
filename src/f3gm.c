@@ -510,7 +510,7 @@ void ord_InitMessageRecord(int a, float b, float c, float d) {
   ORDINITMSG m;
 
   ORD_COPY(&m, offset ord_MessageRecord, 0x24);
-  m.tag = 0x696e6974;
+  m.tag = 'init';
   m.record.enabled = a;
   m.record.count = 0;
   m.record.time = ai_Time_rec.year;
@@ -618,7 +618,7 @@ void ord_UpdateMessageEvent(void) {
     r.stage = r.phase;
   }
   ORD_COPY3(&out, &r, 0x24);
-  out.tag = 0x73657420;
+  out.tag = 'set ';
   cm_SendMessage56(&out);
 }
 /* 0x4f9710, the handler of the message 0x4c5e80 sends (0x4f9190): the tag at +0x24 'init' / 'set ' (stored
@@ -627,14 +627,14 @@ void ord_UpdateMessageEvent(void) {
 
 int ord_HandleMessageRecord(ORDINITMSG *m) {
   switch ((unsigned)m->tag) {
-  case 0x656e626c: /* 'enbl' */
+  case 'enbl':
     ord_MessageRecord.enabled = 1;
     break;
-  case 0x6473626c: /* 'dsbl' */
+  case 'dsbl':
     ord_MessageRecord.enabled = 0;
     break;
-  case 0x696e6974: /* 'init' */
-  case 0x73657420: /* 'set ' */
+  case 'init':
+  case 'set ':
     ORD_COPY_AT(offset ord_MessageRecord, m, 0x24);
     break;
   default:

@@ -243,7 +243,7 @@ int gm_SumListMoney(
     void *
         list); /* f3gmt.c, folded into gm_SumListAmounts 0x509e30: he_AllocTheft pushes only the list */
 #define HE_BARD_MARK                                                           \
-  0x68427244 /* 'DrBh': he_RunBard's mark of the bard's script (EVTSCRIPT.tag[0]) */
+  'hBrD' /* he_RunBard's mark of the bard's script (EVTSCRIPT.tag[0]) */
 #define HE_LOVER_FLAG                                                          \
   0x800000 /* AICHAR.flags1c8: has a keeper (he_StartLover sets it, he_RunLover clears it) */
 typedef struct
@@ -260,7 +260,7 @@ typedef struct
   0x700408 /* the partner-chain flags the plunder event's victim search passes \
               ai_PickPartnerRandomWalk (an immediate, no address; the bits are not read) */
 #define HE_MEET_MARK                                                           \
-  0x66675073 /* the meeting scene's mark (event 0x91: EVTSCRIPT.tag[0], the building id in tag[1]) */
+  'fgPs' /* the meeting scene's mark (event 0x91: EVTSCRIPT.tag[0], the building id in tag[1]) */
 /* 0x53d430, the allocation handler of an event of an unknown type (debug text only) */
 
 void he_AllocNone(AIJOB *e) {
@@ -1436,7 +1436,7 @@ void he_InnStaffLeave(void) {
             ((o = gm_FindChar(*p)) == 0 || o->health == 0 || o->kind == 0xf)) {
           G17TABLEMSG arg;
 
-          arg.op = 0x6c656176;
+          arg.op = 'leav';
           arg.bldId = f->id;
           arg.charId = *p;
           cm_BeginGroup("stammtisch supervisor");
@@ -1464,7 +1464,7 @@ void he_ClearInnDarkCorner(void) {
       int arg
           [5]; /* the 0x14-byte record cm_SendScriptMessage copies; arg[4] left unset */
 
-      arg[0] = 0x636c6572;
+      arg[0] = 'cler';
       arg[2] = f->id;
       arg[1] = -1;
       arg[3] = -1;

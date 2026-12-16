@@ -45,7 +45,7 @@ void udp_Init(u_short port) {
   int on = 1;
 
   if (udp_Socket == INVALID_SOCKET) {
-    WSAStartup(2, &wsa);
+    WSAStartup(MAKEWORD(2, 0), &wsa);
     udp_Socket = socket(AF_INET, SOCK_DGRAM, 0);
     if (udp_Socket == INVALID_SOCKET) {
       GetLastError();
@@ -100,7 +100,7 @@ int udp_FindServers(u_short port, DWORD timeout, UDPSERVER *list, int max) {
   if (max <= 0)
     return -2;
   ZERO_AT(list, max * sizeof(UDPSERVER));
-  if (WSAStartup(2, &wsa) == SOCKET_ERROR) {
+  if (WSAStartup(MAKEWORD(2, 0), &wsa) == SOCKET_ERROR) {
     fprintf(stderr, "WSAStartup failed with error %d\n", WSAGetLastError());
     WSACleanup();
     return -1;

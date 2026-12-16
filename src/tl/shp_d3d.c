@@ -960,7 +960,9 @@ D2QUAD *d2_QueueAtlasQuad(float u, float v, int w, int h, D2SURF *surf, int x, i
 /* tl:0x46b440, creates the shapes' vertex buffer: 0x2a000 bytes of D2VERTEX (write only, dynamic, unclipped, the
    default pool); 1 when it was made */
 int d2_CreateShapeVB(void) {
-  return d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x2a000, 0x228, 0x144, 0, &d2_ShapeVB) >= 0;
+  return d8_Device->lpVtbl->CreateVertexBuffer(d8_Device, 0x2a000, D3DUSAGE_WRITEONLY | D3DUSAGE_DONOTCLIP | D3DUSAGE_DYNAMIC,
+                                               D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1, D3DPOOL_DEFAULT,
+                                               &d2_ShapeVB) >= 0;
 }
 /* tl:0x46b470, releases it; 1 when it is gone */
 int d2_ReleaseShapeVB(void) { return d2_ShapeVB->lpVtbl->Release(d2_ShapeVB) == 0; }
@@ -1019,8 +1021,8 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
   }
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, FALSE);
   d3_SetBlendState(0xff, 0, 0, 1, 1);
   if (d2_QuadCount != 0) {
     if (rts != 0) {
@@ -1032,7 +1034,7 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
       vp.MinZ = 0.0f;
       if (rts->lpVtbl->BeginScene(rts, target->surf, &vp) < 0)
         goto out;
-      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
+      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
     } else if (d8_Device->lpVtbl->BeginScene(d8_Device) < 0) {
       goto out;
     }
@@ -1051,15 +1053,15 @@ int d2_FlushQuads(int first, LPD3DXRENDERTOSURFACE rts, D2SURF *target) {
     }
     if (rts != 0) {
       rts->lpVtbl->EndScene(rts);
-      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
+      d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_TRUE);
     } else {
       d8_Device->lpVtbl->EndScene(d8_Device);
     }
   }
 out:
   d2_QuadCount = first;
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_TRUE);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, TRUE);
   d2_EndShapes();
   return 1;
 }
@@ -1101,15 +1103,15 @@ void d2_DrawQuadNow(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, float al
   memcpy(vb, q.v, sizeof(q.v));
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, FALSE);
   d3_SetBlendState(0xfe, 0, 0, 1, 1);
   if (d8_Device->lpVtbl->BeginScene(d8_Device) >= 0) {
     d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)tex);
     d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, 2);
     d8_Device->lpVtbl->EndScene(d8_Device);
   }
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, TRUE);
   d2_QuadZ++;
 }
 
@@ -1135,16 +1137,16 @@ void d2_DrawTexNow(int x, int y, int w, int h, LPDIRECT3DTEXTURE8 tex, float alp
   d2_ShapeVB->lpVtbl->Unlock(d2_ShapeVB);
   d2_BeginShapes();
   d3_SetBlendState(0xfe, 0, 0, 1, 1);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 0);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 0);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_FALSE);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, FALSE);
   if (d8_Device->lpVtbl->BeginScene(d8_Device) >= 0) {
     d8_Device->lpVtbl->SetTexture(d8_Device, 0, (LPDIRECT3DBASETEXTURE8)tex);
     d8_Device->lpVtbl->DrawPrimitive(d8_Device, D3DPT_TRIANGLELIST, 0, 2);
     d8_Device->lpVtbl->EndScene(d8_Device);
   }
   d2_QuadZ++;
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, 1);
-  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, 1);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_ZENABLE, D3DZB_TRUE);
+  d8_Device->lpVtbl->SetRenderState(d8_Device, D3DRS_CLIPPING, TRUE);
 }
 
 /* tl:0x46bb30, draws a shape (surf: unused, the shape is queued) */

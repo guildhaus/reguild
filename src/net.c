@@ -188,22 +188,22 @@ SOCKET net_Connect(char *host, int port) {
   if (host == NULL)
     return INVALID_SOCKET;
 
-  WSAStartup(2, &wsa);
+  WSAStartup(MAKEWORD(2, 0), &wsa);
   net_WSAStarted = 1;
   s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (s == INVALID_SOCKET)
     goto cleanup;
   opt = 1;
-  if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&opt, 4) == SOCKET_ERROR)
+  if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&opt, sizeof(opt)) == SOCKET_ERROR)
     goto fail;
   opt = 1;
-  if (setsockopt(s, SOL_SOCKET, SO_DONTLINGER, (char *)&opt, 4) == SOCKET_ERROR)
+  if (setsockopt(s, SOL_SOCKET, SO_DONTLINGER, (char *)&opt, sizeof(opt)) == SOCKET_ERROR)
     goto fail;
   opt = 0x40000;
-  if (setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, 4) == SOCKET_ERROR)
+  if (setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, sizeof(opt)) == SOCKET_ERROR)
     goto fail;
   opt = 0x20000;
-  if (setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, 4) == SOCKET_ERROR)
+  if (setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, sizeof(opt)) == SOCKET_ERROR)
     goto fail;
   opt = 1;
   if (ioctlsocket(s, FIONBIO, &opt) == SOCKET_ERROR)

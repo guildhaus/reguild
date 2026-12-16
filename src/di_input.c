@@ -8,6 +8,9 @@
 #include <stdarg.h>
 #include <windows.h>
 #include <dinput.h>
+#ifndef DISCL_NOWINKEY /* ours: DirectX 6.1's dinput.h (the exe's) has no DISCL_NOWINKEY; the image passes 0x15 */
+#define DISCL_NOWINKEY 0x00000010
+#endif
 #include "di_input.h"
 #include "tb.h"
 #ifdef DCP_TARGET_tl
@@ -216,24 +219,24 @@ int di_Init(HWND hwnd, HINSTANCE hinst, unsigned int flags) {
   di_Hwnd = hwnd;
 #ifdef DCP_TARGET_tl
   /* tl:0x4104b6, through the DINPUT8 import thunk 0x605590 */
-  hr = DirectInput8Create(hinst, 0x800, &IID_IDirectInput8, (void **)&di_Main_hz6, NULL);
+  hr = DirectInput8Create(hinst, DIRECTINPUT_VERSION, &IID_IDirectInput8, (void **)&di_Main_hz6, NULL);
 #else
-  hr = DirectInputCreate(hinst, 0x700, &di_Main_hz6, NULL);
+  hr = DirectInputCreate(hinst, 0x700 /* DIRECTINPUT_VERSION of the DirectX 7 headers; ours are 6.1's (0x500) */, &di_Main_hz6, NULL);
 #endif
   if (hr < 0) {
-    if (hr == 0x80070481) {
+    if (hr == DIERR_BETADIRECTINPUTVERSION) {
       di_Error(0, hr, "DirectInputCreate-BetadiVersion");
       return 0;
     }
-    if (hr == 0x80070057) {
+    if (hr == DIERR_INVALIDPARAM) {
       di_Error(0, hr, "DirectInputCreate-Invalidparam");
       return 0;
     }
-    if (hr == 0x8007047e) {
+    if (hr == DIERR_OLDDIRECTINPUTVERSION) {
       di_Error(0, hr, "DirectInputCreate-OldVersion");
       return 0;
     }
-    if (hr == 0x8007000e)
+    if (hr == DIERR_OUTOFMEMORY)
       di_Error(0, hr, "DirectInputCreate-OutOfMemory");
     return 0;
   }
@@ -248,13 +251,13 @@ int di_Init(HWND hwnd, HINSTANCE hinst, unsigned int flags) {
     return 0;
   }
   if (flags & 2)
-    hr = di_MouseData->lpVtbl->SetCooperativeLevel(di_MouseData, hwnd, 0xa);
+    hr = di_MouseData->lpVtbl->SetCooperativeLevel(di_MouseData, hwnd, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
   else
-    hr = di_MouseData->lpVtbl->SetCooperativeLevel(di_MouseData, hwnd, 5);
+    hr = di_MouseData->lpVtbl->SetCooperativeLevel(di_MouseData, hwnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
   if (hr != 0) {
-    if (hr == 0x80070057)
+    if (hr == DIERR_INVALIDPARAM)
       di_Error(0, hr, "SetCooperativeLevel(SysMouse):InvalidParam");
-    else if (hr == 0x80070015)
+    else if (hr == DIERR_NOTINITIALIZED)
       di_Error(0, hr, "SetCooperativeLevel(SysMouse):DIERR_NOTINITIALIZED ");
     else
       di_Error(0, hr, "SetCooperativeLevel(SysMouse):Unknown-error");
@@ -290,9 +293,9 @@ int di_Init(HWND hwnd, HINSTANCE hinst, unsigned int flags) {
     return 0;
   }
   if (flags & 1)
-    hr = di_Kbd->lpVtbl->SetCooperativeLevel(di_Kbd, hwnd, 0x15);
+    hr = di_Kbd->lpVtbl->SetCooperativeLevel(di_Kbd, hwnd, DISCL_NOWINKEY | DISCL_EXCLUSIVE | DISCL_FOREGROUND);
   else
-    hr = di_Kbd->lpVtbl->SetCooperativeLevel(di_Kbd, hwnd, 0xa);
+    hr = di_Kbd->lpVtbl->SetCooperativeLevel(di_Kbd, hwnd, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
   if (hr != 0)
     return 0;
   dp.diph.dwSize = sizeof(DIPROPDWORD);

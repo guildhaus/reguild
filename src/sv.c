@@ -579,7 +579,7 @@ void sv_SceneLoadProgress(int kind, int cur, int total) {
     d2_CutsceneActive = 1;
     sv_SetPanelEnabled(0);
     sv_DisableVisibleWidgets(1);
-    d8_Device->lpVtbl->Clear(d8_Device, 0, 0, 1, 0, 1.0f, 0);
+    d8_Device->lpVtbl->Clear(d8_Device, 0, 0, D3DCLEAR_TARGET, 0, 1.0f, 0);
     sv_LoadFrame = 0;
     h = d2_OpenSlider(d2_ScreenWidth / 2 - 0xcd, d2_ScreenHVar - 0x40, 0x190, 0, 0x190, 0x83, 0x42);
     sv_LoadSlider = h;
@@ -691,7 +691,7 @@ void sv_BuildScreenLayout(int s) {
   D3_ZERO(&desc, sizeof(desc));
   desc.w = d8_DisplayMode.Width;
   desc.h = d8_DisplayMode.Height;
-  desc.format = 0x15; /* D3DFMT_A8R8G8B8 */
+  desc.format = D3DFMT_A8R8G8B8;
   surf = d2_MakeSurface(&desc, 0x20);
   if (surf != 0) {
     if (d2_LockSurface(surf) != 0) {

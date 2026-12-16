@@ -1578,7 +1578,7 @@ int d2_OpenRaw(int x, int y, int w, int h, void *src) {
   D3_ZERO(&desc, sizeof(desc));
   desc.w = w;
   desc.h = h;
-  desc.format = 0x17; /* D3DFMT_R5G6B5 */
+  desc.format = D3DFMT_R5G6B5;
   d2_Objs_ptr[obj].u.raw = (unsigned short *)d2_MakeSurface(&desc, 0);
   s = (D2SURF *)d2_Objs_ptr[obj].u.raw;
   if (d2_LockSurface(s) != 0) {
@@ -2035,7 +2035,7 @@ void d2_DrawObjects(int full) {
   vp.MaxZ = 1.0f;
   d8_Device->lpVtbl->SetViewport(d8_Device, &vp);
   if (full)
-    d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
+    d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
   else {
     D2RECT8 rects[2];
     DWORD n = 0;
@@ -2056,7 +2056,7 @@ void d2_DrawObjects(int full) {
       n++;
     }
     if (n)
-      d8_Device->lpVtbl->Clear(d8_Device, n, rects, 1, 0, 1.0f, 0);
+      d8_Device->lpVtbl->Clear(d8_Device, n, rects, D3DCLEAR_TARGET, 0, 1.0f, 0);
   }
   if (d2_BackgroundTex) {
     d2_SetClipRect(0, 0, d2_ScreenWidth, d2_ScreenHVar);
@@ -2513,7 +2513,7 @@ void d2_RemoveObj(int obj) {
 
 /* tl:0x45eb70, the TL's: the device cleared, the background picture taken away */
 void d2_ClearScreen(void) {
-  d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, 1, 0, 1.0f, 0);
+  d8_Device->lpVtbl->Clear(d8_Device, 0, NULL, D3DCLEAR_TARGET, 0, 1.0f, 0);
   if (d2_BackgroundTex)
     d2_HidePicture();
 }

@@ -386,7 +386,7 @@ void srv_Start(void) {
   HANDLE h;
 
   h = GetCurrentThread();
-  SetThreadPriority(h, 2);
+  SetThreadPriority(h, THREAD_PRIORITY_HIGHEST);
   err_Init(srv_Shutdown, 0, 0, 3);
   mem_Init(0x7fa6);
   strcpy(path, srv_GamePath);
@@ -416,21 +416,21 @@ unsigned int srv_Open(int port) {
     srv_Conns[i].flags = 0;
     srv_Conns[i].s = (unsigned int)-1;
   }
-  WSAStartup(0x101, &wsa);
+  WSAStartup(MAKEWORD(1, 1), &wsa);
   s = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (s == (unsigned int)-1)
     goto cleanup;
   opt = 1;
-  if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&opt, 4) == -1)
+  if (setsockopt(s, SOL_SOCKET, SO_REUSEADDR, (char *)&opt, sizeof(opt)) == -1)
     goto close;
   opt = 1;
-  if (setsockopt(s, SOL_SOCKET, SO_DONTLINGER, (char *)&opt, 4) == -1)
+  if (setsockopt(s, SOL_SOCKET, SO_DONTLINGER, (char *)&opt, sizeof(opt)) == -1)
     goto close;
   opt = 0x20000;
-  if (setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, 4) == -1)
+  if (setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, sizeof(opt)) == -1)
     goto close;
   opt = 0x20000;
-  if (setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, 4) == -1)
+  if (setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, sizeof(opt)) == -1)
     goto close;
   opt = 1;
   if (ioctlsocket(s, FIONBIO, (unsigned long *)&opt) == -1)
@@ -502,9 +502,9 @@ int srv_Accept(void) {
   if (s == (unsigned int)-1)
     return -1;
   opt = 0x10000;
-  setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, 4);
+  setsockopt(s, SOL_SOCKET, SO_RCVBUF, (char *)&opt, sizeof(opt));
   opt = 0x10000;
-  setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, 4);
+  setsockopt(s, SOL_SOCKET, SO_SNDBUF, (char *)&opt, sizeof(opt));
   c->flags = SRV_NEW | SRV_TXFREE | SRV_HELLO | SRV_USED;
   c->id = ++srv_NextId;
   memset(&c->player, 0, sizeof(c->player));

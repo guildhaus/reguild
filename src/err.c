@@ -183,12 +183,12 @@ LONG WINAPI err_ExceptionFilter(EXCEPTION_POINTERS *ep) {
               strcpy(sep, "------------------------\r\n");
               SetFilePointer(log, -1, NULL, FILE_END);
               WriteFile(log, sep, 0x1a, &n, NULL);
-              len = GetDateFormat(0x400, 2, NULL, NULL, text, 0x100);
+              len = GetDateFormat(LOCALE_USER_DEFAULT, DATE_LONGDATE, NULL, NULL, text, 0x100);
               if (len) {
                 WriteFile(log, text, len - 1, &n, NULL);
                 WriteFile(log, &sp, 1, &n, NULL);
               }
-              len = GetTimeFormat(0x400, 8, NULL, NULL, text, 0x100);
+              len = GetTimeFormat(LOCALE_USER_DEFAULT, TIME_FORCE24HOURFORMAT, NULL, NULL, text, 0x100);
               if (len) {
                 WriteFile(log, text, len - 1, &n, NULL);
                 WriteFile(log, crlf, 2, &n, NULL);
@@ -465,7 +465,7 @@ void err_Exit(void) {
 int err_CheckStarted(void) {
   if (!err_Started) {
     MessageBox(NULL, "ERROR-Handler has not been started...", "Error!",
-               0x10030);
+               MB_SETFOREGROUND | MB_ICONEXCLAMATION);
     exit(1);
     return 0;
   }
@@ -477,7 +477,7 @@ int err_CheckStarted(void) {
 void err_Message(char *text) {
   if (!err_Started) {
     MessageBox(NULL, "ERROR-Handler has not been started...", "Error!",
-               0x10030);
+               MB_SETFOREGROUND | MB_ICONEXCLAMATION);
     return;
   }
   if (err_Flags) {
@@ -486,7 +486,7 @@ void err_Message(char *text) {
       err_Write(err_Buffer, err_Flags, 1);
     }
     if (err_Flags & ERR_MSGBOX)
-      MessageBox(NULL, text, "Message:", 0x1030);
+      MessageBox(NULL, text, "Message:", MB_SYSTEMMODAL | MB_ICONEXCLAMATION);
   }
 }
 /* 0x422330, writes a "Module '<file>': Line:<line>: <text>" line (with the time when ERR_TIME is
@@ -496,7 +496,7 @@ void err_Message(char *text) {
 void err_Log(char *file, int line, char *text, int channel) {
   if (!err_Started) {
     MessageBox(NULL, "ERROR-Handler has not been started...", "Error!",
-               0x10030);
+               MB_SETFOREGROUND | MB_ICONEXCLAMATION);
     return;
   }
   if (err_Flags & ERR_LOG) {
