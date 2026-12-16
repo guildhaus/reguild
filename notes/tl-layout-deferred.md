@@ -3266,3 +3266,85 @@ when n has a register piece of its own in the block (unique) or none (blend); an
 blend n+1 that is cut with the others changes the pressure at v10's later uses). Tools of this round: scratch
 r93 (lib.py: variants under c2prio.compile_trace with probes; c1ids.compile_text ignores the probe
 environment).
+
+## Round 94 (2026-12-16): d3fl_BuildLayers byte; the three images are the originals
+
+Exe and server image=equal as before; **TL image=equal**, byte 8493 / 8493, no draft, nothing fell (`dcp check
+--update`: matched/tl.txt 8493). `build-cmake/GildeGold_TL.exe` is the original file (sha256 cd40c06e.., `cmp`
+equal), so every section of the raw image differs in 0 bytes (before: .text 1643, the rest 0). The function's
+size is the image's 5419 again, its COMDAT key changed (5424 -> 5419, the relocations as before) and the link's
+folds are the image's with it: no ICF step was needed (tools/icf untouched, round 92's 11 functions stand).
+
+| d3fl_BuildLayers (tl:0x435210, src/tl/d3_fl.c) | dcp bytes | masked instructions | size |
+|---|---|---|---|
+| before | 1643 | 39 | 5424 |
+| after | 0 | 0 | 5419 |
+
+**The source change.** The cell's four vertex indices are four locals, each the whole sum:
+
+    v00 = y * (map->n + 1) + x;
+    v01 = y * (map->n + 1) + x + 1;
+    v10 = (y + 1) * (map->n + 1) + x;
+    v11 = (y + 1) * (map->n + 1) + x + 1;
+
+and `vmap[v01]` / `vmap[v11]` where the text had `vmap[v00 + 1]` / `vmap[v10 + 1]` (10 places each, both passes).
+No fit, no pragma, no dead code; v01 / v11 are ours by name only. Either statement order (00 01 10 11 or 00 10 01
+11) and `+ (x + 1)` give the same bytes; `v01 = v00 + 1; v11 = v10 + 1;` does not (88 / 5392).
+
+**The cause** (one fact for rounds 58 to 93's three decisions). When a sum stands ONCE (`v00 = y * (map->n + 1) +
+x;`) C2's IL is a scratch chain and a copy, `1 U: n+1 D: s3; c1 U: s3 y D: s3; 2d U: s3 x D: s3; 1 U: s3 D: _v00`,
+and before the first priority pass the allocator folds the chain into the copy's destination (FUN_107321f0
+collects such copies, FUN_1074a332 renames the chain and deletes the copy: `T DEL 1@138 from 4a514 U: s3 D:
+_v00` in the trace with C2TRACE_DEL). That is the "candidate chain" of round 89: v00's definition is 5
+references, the cut where n takes eax makes it a piece of its own (2560) which is served before n + 1 (1536) and
+takes ecx. When the sum stands TWICE in the block (v00 and v01), the optimizer makes it a common subexpression
+first: `1 U: n+1 D: s3; c1 U: s3 y D: s3; 12 U: k5 s3 x D: temp#9fa`, v00 is copy-propagated to the temporary, v01
+is the temporary + 1 folded into its uses' addresses (`cmp [eax + edx * 4 + 4], -1`, the same instructions as
+`vmap[v00 + 1]`). The temporary has ONE definition tuple (a three-address add) behind a scratch product, nothing
+is folded, the product stays in a scratch register (edx) and n + 1 is the only register candidate of the block
+beside x / y / n: it takes ecx in both passes ((a) and (b)), the blend pass reloads n into ecx and reads `inc
+ecx`, and the row-below temporary keeps no register piece in the blend pass ((c); the reason was not traced).
+`c2trace` summary of the byte text: temp#92b#3 / #5 (n + 1) 1536 -> ecx, temp#9fa / temp#9fd (the sums) final:
+memory.
+
+**How it was found.** (1) Round 89's observation that scratch chains + stores give 1 / 5419 was taken as the
+image's IL, not as a probe: the question became "why is the chain not folded into v00", not "why does n + 1
+outrank the definition pieces". (2) The fold read from c2.dll: FUN_107321f0 (the backward liveness walk of a
+block, color.c) puts a copy on FUN_1074a332's list when its opcode is a move (1, 0x11f, 0x1dd, 0x17f, 0x181, not
+the reload 0x264), its one use operand is a scratch symbol (kind 3) without flag +7 bit 0x40, its one definition
+operand is a candidate, the size classes fit, and **the destination is not in the block's live-in set (+0x48)**;
+FUN_1074a332 then walks back from the copy to the scratch's definition and gives up on a definition that
+overlaps the destination, a byte-register mismatch (+5 bit 7), a part symbol (+0x38 / +0x24), opcodes 0x1af ..
+0x1b2. (3) Checked on the compiler: a real use of both locals in front of the sums (`nblend += v00 + v10;`, a
+probe, costs code) leaves both copies in the IL and the block is the image's instruction for instruction,
+including the reload order of the first compare that the volatile probe got wrong; a dead use is removed before
+the allocator and does nothing (11 forms). (4) So the image's sums are not folded into a local. The zero-test
+ternary `v00 = E ? E : E` (and `E ? E : 0`, `E != 0 ? ..`, `!E ? ..`) gave 0 / 5419 as a fit; its IL showed why:
+not a surviving copy but the common subexpression of the three E. (5) The plain way to have the sum twice is the
+fourth and second corner written out, which is also what the image's `+ 4` displacements say.
+
+**What round 93's arithmetic was.** The two "exact ties" (1536 + 1024 = 2560, 1536 + 1664 = 3200) were the
+priorities of the pieces n + 1 had to pass, nothing more: those pieces do not exist in the image's IL. A probe's
+window names rivals of OUR IL; when the rival is a definition piece, first ask whether the definition is built
+in the candidate at all (vc6-matching.md, "Where a statement's value is built").
+
+**Measured this round** (masked / size; base = round 93's text): the dead-first-assignment sweep's idea on this
+function (dead uses of v00 / v10 in front of the sums: `i = v00 + v10;`, self-assignments, `v00 += 0`, `v ? v :
+v` on the local, dead swaps, empty `if`, `switch`, `&&`, comma) 39 / 5424 all; a live use of both 34 / 5440
+(the block right, the use's code extra), of one only 93; uses behind the loops, in front of them: no effect
+(liveness is exact); block structure (`if {sums} else continue;`, `continue` first, `do {} while (0)`, an inner
+block, `goto` to the next statement, the sums inside the cell test's condition): 39 / 5424 all; the ternary on one
+sum only 76 (v00) / 61 (v10); `v = E; v = v ? v : v;` 39; `max((unsigned)E, 0)` 84, `max(E, 0)` 32 / 5463, `if (!v)
+v = 0;` 96.
+
+**Tools.** tools/c2dag/c2trace.c: `C2TRACE_SCOPY=1` prints, for every function of the compiled unit, the copies
+`1 U: scratch D: candidate` that are still in a block when the priority pass walks it (`T SCOPY _func line N dest
+_v`): which values the allocator did not fold into their destination; `C2TRACE_OPY=1` (with C2TRACE_IL) adds each
+operand's own symbol record (kind, flags +5 / +7, offset +0x24, parent +0x38). Scratch r94 (lib2.py: variants
+with the block's first instructions; p2 .. p11.py; raw_*.txt traces).
+
+**Final `dcp build`.**
+
+    exe: image=equal byte=7377/7377 (functions 4666/4666, data 1762/1762, library 949/949) draft=0 missing=0 unplaced=0
+    server: image=equal byte=1116/1117 (functions 314/314, data 178/179, library 624/624) draft=0 missing=0 unplaced=1
+    tl: image=equal byte=8493/8493 (functions 4590/4590, data 1474/1474, library 2429/2429) draft=0 missing=0 unplaced=0

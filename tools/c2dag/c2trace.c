@@ -110,6 +110,31 @@ static void __cdecl hBlock(unsigned long *r)
     void *b, *t, *end;
     long lo = 0x7fffffff, hi = -1;
     int g = 0;
+    /* C2TRACE_SCOPY=1 (round 94): every copy `1 U: scratch D: candidate` that is still in the block when the
+       priority pass walks it, for every function of the unit: a value chain that FUN_1074a332 did not fold into
+       its destination (the destination was live into the block, FUN_107321f0). Prints the function, the line
+       and the destination; nothing else of the trace is needed for it */
+    if (out && getenv("C2TRACE_SCOPY")) {
+        char *cur = *(char **)((char *)real + 0xad730), *fnm = 0;
+        if (!IsBadReadPtr(cur, 0x1c)) fnm = *(char **)(cur + 0x18);
+        b = *(void **)(r[4] + 0x1c);
+        if (fnm && !IsBadStringPtrA(fnm, 128) && !IsBadReadPtr(b, 0x24)) {
+            end = PTR(b, 0x20);
+            for (t = PTR(b, 0x1c); t && t != end && g < 5000 && !IsBadReadPtr(t, 0x24); t = PTR(t, 0), g++) {
+                void *u, *d, *su, *sd; char nb[160];
+                if (!(U8(t, 9) & 1) || U32(t, 4) != 1) continue;
+                u = PTR(t, 0x1c); d = PTR(t, 0x20);
+                if (!u || !d || IsBadReadPtr(u, 0x1c) || IsBadReadPtr(d, 0x1c) || PTR(u, 0) || PTR(d, 0)) continue;
+                if (U8(u, 8) != 1 || U8(d, 8) != 1) continue;
+                su = PTR(u, 0x18); sd = PTR(d, 0x18);
+                if (!su || !sd || IsBadReadPtr(su, 0x20) || IsBadReadPtr(sd, 0x48)) continue;
+                if (U8(su, 4) != 3 || U8(sd, 4) != 2) continue;
+                cname(sd, nb);
+                fprintf(out, "T SCOPY %s line %d dest %s\n", fnm, (int)*(short *)((char *)t + 0x10), nb);
+            }
+        }
+        g = 0;
+    }
     if (!out || !allocFirst)
         return;
     b = *(void **)(r[4] + 0x1c);
@@ -562,6 +587,18 @@ static void __cdecl hGrow(unsigned long *r)
                     /* C2TRACE_OPV=1: the operand's own symbol (+0x14), its tie index (+0x10 & 0xf) and flag bytes:
                        FUN_107083dc charges a tied def 0 only when def and first use name the SAME symbol */
                     if (getenv("C2TRACE_OPV")) fprintf(out, "[y%lx t%x f%02x.%02x]", U32(o, 0x14) & 0xfffff, U8(o, 0x10) & 0xf, U8(o, 0x10), U8(o, 0x11));
+                    /* C2TRACE_OPY=1: the fields of the operand's own symbol that FUN_1074a332 reads before it folds a
+                       scratch chain into its destination: kind (+4), flag bytes +5 / +7, +0x24 and the +0x38 link with
+                       its +0x24 */
+                    if (getenv("C2TRACE_OPY")) {
+                        void *y = PTR(o, 0x14);
+                        if (y && !IsBadReadPtr(y, 0x3c)) {
+                            void *l = PTR(y, 0x38);
+                            fprintf(out, "{k%x f%02x.%02x n%lx l%lx", U8(y, 4), U8(y, 5), U8(y, 7), U32(y, 0x24), (unsigned long)l & 0xfffff);
+                            if (l && !IsBadReadPtr(l, 0x28)) fprintf(out, ":%lx", U32(l, 0x24));
+                            fprintf(out, "}");
+                        }
+                    }
                 }
             }
             fprintf(out, "\n");

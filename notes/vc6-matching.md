@@ -5776,6 +5776,45 @@ no lever because none of them changes the count.
   local without other references in the block, and the compare's index read through the same local behind
   it (`X = v00; if (vmap[X] ..`), are copy-propagated to the IL of the plain text (same bytes). A local that
   has other references in the block changes the code.
+- **An expression written twice is a temporary with one definition; written once it is built in its
+  destination** (round 94, TL d3fl_BuildLayers byte, 39 -> 0 instructions, 5424 -> 5419; this closes rounds 58 to
+  93). `v00 = y * (map->n + 1) + x;` alone: scratch chain + copy, the copy folded (next rule), v00's definition
+  5 references, a piece that outranks the stride. `v00 = y * (map->n + 1) + x; v01 = y * (map->n + 1) + x + 1;`:
+  the optimizer makes the sum a common subexpression (`1 U: n+1 D: s3; c1 U: s3 y D: s3; 12 U: k5 s3 x D: temp#`),
+  v00 is copy-propagated to the temporary and v01 is forwarded into its uses (`[base + idx * 4 + 4]`, the
+  instructions of `vmap[v00 + 1]`). The temporary's only definition is the last three-address add, the product
+  stays in a scratch register, and the stride is the block's one candidate: other registers in the same
+  instruction sequence. `v01 = v00 + 1` is a third IL (other code). **Signs**: a draft that is "the same
+  instructions with two registers exchanged in a sum's chain" while the neighbour value is read as `+ c` in
+  an address; names that are one half of a grid (v00 / v10 without v01 / v11); probes that all say "X above the
+  definition pieces". **Do first**: write every derived value the image reads as its own local with the whole
+  expression, then look at the registers.
+- **The fold of a scratch chain into its destination, read from c2.dll** (color.c; FUN_107321f0 collects,
+  FUN_1074a332 folds; `T DEL 1@line from 4a514 U: s3 D: _v` with C2TRACE_DEL is one fold). A copy is collected
+  when: its opcode is a move (1, 0x11f, 0x1dd, 0x17f, 0x181; not the reload 0x264), it has one use and one
+  definition operand, the use is a scratch symbol (kind 3; flag +7 bit 0x40 clear), the definition a candidate,
+  the size class fits, and the destination is NOT live into the block (the block's live-in set, +0x48). The
+  fold walks back from the copy to the scratch's definition and renames the chain; it gives up when a
+  definition in between overlaps the destination, the scratch needs a byte register the destination has not
+  (+5 bit 7), the destination is a part of a larger symbol at another offset (+0x38 parent, +0x24 offset), or
+  the defining opcode is 0x1af .. 0x1b2. Liveness is exact (a use behind the loop or in front of it does not
+  make the destination live into the block; only a use in the block in front of the copy does), and a dead
+  use is gone before the allocator (dead copies, self-assignments, `v += 0`, empty `if` / `switch`, `v ? v : v`
+  on the local: 11 forms, no effect). A copy that survives without any of these has its scratch defined in
+  another block (the join of `?:` arms: `for (yy = y0; ..)` behind `y0 = max(0, y - n)`) or is a plain load (`s =
+  step[l]`, `k = cmask[..]`); list them with `C2TRACE_SCOPY=1`.
+- **A live use in front as an IL probe** (round 94): `g += v00 + v10;` in front of the two sums keeps both
+  copies (the destinations are live into the block) and showed the image's block, reload order included, where
+  round 89's volatile stores left one instruction wrong. It costs code, so it only answers "is the unfolded
+  chain the image's IL"; the text then has to give that IL another way (here the common subexpression).
+- **The zero-test ternary works on a whole expression because it is a common subexpression** (round 94): `v
+  = E ? E : E` (also `E ? E : 0`, `E != 0 ? E : E`, `!E ? E : E`) has E three times; the optimizer keeps one
+  temporary, the test and the arms go after allocation. BuildLayers was byte with it (0 / 5419) before the
+  plain form was found. If a `v ? v : v` fit works on an EXPRESSION, look for a second plain occurrence of
+  that expression in the block (a neighbour value, a bound, an index + 1) before keeping the fit.
+- **A probe's window names the rivals of OUR IL** (round 94, correcting round 93's rule above): the "exact
+  ties" 2560 and 3200 were the priorities of two definition pieces that the image's IL does not have. When a
+  rival is the definition piece of a local, ask first whether the image builds the value in that local at all.
 - **tools: c1ids.compile_text ignores the proxy's probe environment** (C2HACK, C2SAVQ, C2AVAILQ ..); a variant
   runner that wants probes must call `c2prio.compile_trace(fn, body, env={..})`.
 

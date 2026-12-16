@@ -552,25 +552,18 @@ void d3fl_MakeDivide(D3FLMAP *map) {
    register piece (edi) over head and step; with the body nested the step joins the cost test's region, mask is
    cut there and lives in memory at the step, its head piece in eax with the reload on the back edge (tl:0x43531f,
    the `jmp` over it at tl:0x43531d) as in the image.
-   Draft (registers only, every frame slot the image's): the (n + 1) temporary of the vertex sums in edx where
-   the image has ecx (tl:0x4359a9 / 0x4360b7), v10 in ecx in the blend pass where the image keeps it in memory
-   (ours reloads it at +0xfe9, before tl:0x4361f7). Probes (round 58): n+1 above the v00 / v10 def pieces of the
-   later passes and the blend v10 piece unprofitable give the image's whole register skeleton; no source form
-   found (notes/tl-layout-deferred.md, round 58). Round 59 measured the three decisions (tools/c2dag/c2prio.py
-   race): n+1's priority (ours 1536 = 3 references * 2 * P 8 * w 32, from pass 1) must lie in 2560..4095 in the
-   unique pass and in 3200..3599 in the blend pass (7 references at P 8 = 3584 is in both), and the blend v10
-   piece's savings (192) must be 0; no single other queue insert of the 549 matters. No spelling of the two
-   sums gives n+1 another reference count with this code (notes, round 59). Round 89: the three decisions are
-   one fact about the two sums. When both are built in scratch temporaries and stored to the slots (measured
-   with stores through `*(volatile int *)&v00` / `&v10`, a probe, not applied), n+1 is the block's only
-   candidate and takes ecx, v10 has no register piece and the blend pass reads `inc ecx`: the blend pass is
-   then the image's and the unique pass differs in one instruction (the first compare's two reloads take ecx /
-   edx the other way round, tl:0x4359c7). No plain spelling leaves both sums in scratch temporaries (notes,
-   round 89; `c2prio.py il` shows which a spelling gives). Round 93: the two n+1 priorities are exact ties
-   with the pieces it must beat (2560 = 5 references * 2 * P 8 * 32 in the unique pass, 3200 = 5 * 2 * P 10 * 32
-   in the blend pass, both won by n+1's larger tie key): an n+1 piece of 5 references priced in the pass of the
-   cut would be the image's; no spelling gives it yet (a stride in a free local is propagated to the same
-   temporary). */
+   The four vertex indices of a cell are four locals, each written out as the whole sum (round 94; v01 / v11 are
+   ours by name, the image proves the form): `v00 = y * (map->n + 1) + x; v01 = y * (map->n + 1) + x + 1;` and the
+   same for the row below. The sum then stands twice in the block, C2 makes it a common subexpression (one
+   temporary per row, v00 / v10 copy-propagated to it, v01 / v11 the temporary + 1 folded into the address:
+   `cmp [eax + edx * 4 + 4], -1` at tl:0x4361fa) and builds the product in a scratch register with the
+   temporary's one definition the last add (tl:0x4359a9 `lea ecx, [eax + 1]; mov edx, ecx; imul edx, ebx; add edx,
+   edi; mov [ebp - 0x20], edx`): (n + 1) is the block's only register candidate beside it and takes ecx, the
+   blend pass reads `mov ecx, [esi + 4]; inc ecx` (tl:0x4360b4) and the row below has no register piece there.
+   With two locals and `vmap[v00 + 1]` / `vmap[v10 + 1]` (rounds 22 to 93: 39 instructions, 5424 bytes against
+   5419) each sum stood once, C2 built it in its destination (a definition piece of 5 references that outranks
+   (n + 1) and takes ecx), and no spelling of the two statements changed that. `v01 = v00 + 1` is not the
+   image either (88 instructions differ, 5392 bytes). */
 
 void d3fl_BuildLayers(D3FLMAP *map) {
   D3FLLAYER *R;
@@ -580,7 +573,7 @@ void d3fl_BuildLayers(D3FLMAP *map) {
   DWORD *attr;
   unsigned char *c;
   int x, y, u, tx, ty, i, k, m, mask, bestmask, cost, bestcost;
-  int nunique, nblend, nv, n, nb, nbv, xlim, ylim, bxlim, bylim, v00, v10;
+  int nunique, nblend, nv, n, nb, nbv, xlim, ylim, bxlim, bylim, v00, v01, v10, v11;
   float ju, jv, jbu, jbv;
 
   for (ty = 0; ty < map->size - 1; ty++)
@@ -710,7 +703,9 @@ void d3fl_BuildLayers(D3FLMAP *map) {
             for (x = 0; x < xlim; x++)
               if (mat[y * map->n + x] == 1) {
                 v00 = y * (map->n + 1) + x;
+                v01 = y * (map->n + 1) + x + 1;
                 v10 = (y + 1) * (map->n + 1) + x;
+                v11 = (y + 1) * (map->n + 1) + x + 1;
                 if (vmap[v00] == -1) {
                   R->uniqueVerts[nv] = (map->n * ty + y) * map->size + x + map->n * tx + 0xff000000;
                   vmap[v00] = nv++;
@@ -721,9 +716,9 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y) * map->size + map->n * tx + x].v =
                       ((float)rand() / RAND_MAX) * jv * 2 + (map->n * ty + y) * map->uvScale - jv;
                 }
-                if (vmap[v00 + 1] == -1) {
+                if (vmap[v01] == -1) {
                   R->uniqueVerts[nv] = (map->n * ty + y) * map->size + x + map->n * tx + 1 + 0xff000000;
-                  vmap[v00 + 1] = nv++;
+                  vmap[v01] = nv++;
                   ju = x == map->n - 1 ? 0 : map->jitter;
                   jv = y == 0 ? 0 : map->jitter;
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y) * map->size + map->n * tx + x + 1].u =
@@ -741,9 +736,9 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y + 1) * map->size + map->n * tx + x].v =
                       ((float)rand() / RAND_MAX) * jv * 2 + (map->n * ty + y + 1) * map->uvScale - jv;
                 }
-                if (vmap[v10 + 1] == -1) {
+                if (vmap[v11] == -1) {
                   R->uniqueVerts[nv] = (map->n * ty + y + 1) * map->size + x + map->n * tx + 1 + 0xff000000;
-                  vmap[v10 + 1] = nv++;
+                  vmap[v11] = nv++;
                   ju = x == map->n - 1 ? 0 : map->jitter;
                   jv = y == map->n - 1 ? 0 : map->jitter;
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y + 1) * map->size + map->n * tx + x + 1].u =
@@ -753,19 +748,19 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                 }
                 if (map->divide[0][(map->n * ty + y) * map->size + map->n * tx + x] & 0x80) {
                   idx[0] = vmap[v00];
-                  idx[1] = vmap[v00 + 1];
+                  idx[1] = vmap[v01];
                   idx[2] = vmap[v10];
                   idx[3] = vmap[v10];
-                  idx[4] = vmap[v00 + 1];
-                  idx[5] = vmap[v10 + 1];
+                  idx[4] = vmap[v01];
+                  idx[5] = vmap[v11];
                   idx += 6;
                 } else {
                   idx[0] = vmap[v10];
                   idx[1] = vmap[v00];
-                  idx[2] = vmap[v10 + 1];
-                  idx[3] = vmap[v10 + 1];
+                  idx[2] = vmap[v11];
+                  idx[3] = vmap[v11];
                   idx[4] = vmap[v00];
-                  idx[5] = vmap[v00 + 1];
+                  idx[5] = vmap[v01];
                   idx += 6;
                 }
                 R->nUniqueFaces += 2;
@@ -802,7 +797,9 @@ void d3fl_BuildLayers(D3FLMAP *map) {
             for (x = 0; x < bxlim; x++)
               if (mat[y * map->n + x] == 2) {
                 v00 = y * (map->n + 1) + x;
+                v01 = y * (map->n + 1) + x + 1;
                 v10 = (y + 1) * (map->n + 1) + x;
+                v11 = (y + 1) * (map->n + 1) + x + 1;
                 if (vmap[v00] == -1) {
                   R->blendVerts[nbv] =
                       (map->types[(map->n * ty + y) * map->size + map->n * tx + x] == k ? 0xff000000 : 0) + (map->n * ty + y) * map->size + map->n * tx + x;
@@ -814,10 +811,10 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y) * map->size + map->n * tx + x].v =
                       ((float)rand() / RAND_MAX) * jbv * 2 + (map->n * ty + y) * map->uvScale - jbv;
                 }
-                if (vmap[v00 + 1] == -1) {
+                if (vmap[v01] == -1) {
                   R->blendVerts[nbv] =
                       (map->types[(map->n * ty + y) * map->size + map->n * tx + x + 1] == k ? 0xff000000 : 0) + (map->n * ty + y) * map->size + map->n * tx + x + 1;
-                  vmap[v00 + 1] = nbv++;
+                  vmap[v01] = nbv++;
                   jbu = x == map->n - 1 ? 0 : map->jitter;
                   jbv = y == 0 ? 0 : map->jitter;
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y) * map->size + map->n * tx + x + 1].u =
@@ -836,10 +833,10 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y + 1) * map->size + map->n * tx + x].v =
                       ((float)rand() / RAND_MAX) * jbv * 2 + (map->n * ty + y + 1) * map->uvScale - jbv;
                 }
-                if (vmap[v10 + 1] == -1) {
+                if (vmap[v11] == -1) {
                   R->blendVerts[nbv] =
                       (map->types[(map->n * ty + y + 1) * map->size + map->n * tx + x + 1] == k ? 0xff000000 : 0) + (map->n * ty + y + 1) * map->size + map->n * tx + x + 1;
-                  vmap[v10 + 1] = nbv++;
+                  vmap[v11] = nbv++;
                   jbu = x == map->n - 1 ? 0 : map->jitter;
                   jbv = y == map->n - 1 ? 0 : map->jitter;
                   ((D3FLUV *)map->lightofs)[(map->n * ty + y + 1) * map->size + map->n * tx + x + 1].u =
@@ -857,18 +854,18 @@ void d3fl_BuildLayers(D3FLMAP *map) {
                 attr += 2;
                 if (map->divide[0][(map->n * ty + y) * map->size + map->n * tx + x] & 0x80) {
                   bidx[0] = vmap[v00];
-                  bidx[1] = vmap[v00 + 1];
+                  bidx[1] = vmap[v01];
                   bidx[2] = vmap[v10];
                   bidx[3] = vmap[v10];
-                  bidx[4] = vmap[v00 + 1];
-                  bidx[5] = vmap[v10 + 1];
+                  bidx[4] = vmap[v01];
+                  bidx[5] = vmap[v11];
                 } else {
                   bidx[0] = vmap[v10];
                   bidx[1] = vmap[v00];
-                  bidx[2] = vmap[v10 + 1];
-                  bidx[3] = vmap[v10 + 1];
+                  bidx[2] = vmap[v11];
+                  bidx[3] = vmap[v11];
                   bidx[4] = vmap[v00];
-                  bidx[5] = vmap[v00 + 1];
+                  bidx[5] = vmap[v01];
                 }
                 bidx += 6;
                 R->nBlendFaces += 2;
