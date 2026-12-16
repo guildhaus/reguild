@@ -2953,3 +2953,112 @@ raw byte compare with relocations masked).
 3. **Measured without the pragma (masked instructions)**: count local at function scope 5 (raw 14 bytes); `i = n`
    copy before the test 4, inside the test 3; the destination pointer first with k += n first 6; `n * sizeof
    (int)`, `sizes + k`, `&more[0]` 5 each; memmove 11 (a call); an element loop 29.
+
+## Round 91 (2026-12-16): every differing byte of the raw image by cause; a third wrong library group; the top of LINK's sort read
+
+Exe and server image=equal; TL byte 8492 / 8493 (d3fl_BuildLayers the only draft, parked, not touched).
+Scratch r91 (rng.py: the differing ranges by address and item; attr.py: every differing byte by cause; arr.py /
+trace.py / st.py / run.py: the array, a group's way through the partitions, a state's node tree, one key's run;
+smalls.py / lay.py / moves.py: the 230 smallest elements after the third partition and every single transposition
+/ move of them; tf2.c: tlfit.c with `mov`, `csa`, FORB, now tools/icf/tlfit.c).
+
+**Every differing byte of the raw image at the start of the round** (3726; attr.py: a differing run is inside
+one of three address ranges, or it is a REL32 / DIR32 field whose original value points into one):
+
+| cause | .text | .rdata | sum |
+|---|---|---|---|
+| d3fl_BuildLayers' own bytes (tl:0x4359aa..0x436740; 5 bytes long in its room, nothing behind it moves) | 1643 | 0 | 1643 |
+| createmesh's (3, 0) group: ours keeps ??0D3DXCOLOR (first of createmesh's code), the image ??0NeighborInfo<I> / <G>: the run tl:0x5ced47..0x5cf499 lies 16 bytes off | 1823 | 0 | 1823 |
+| operands into that run (107 differing runs of REL32 / DIR32 fields in createmesh, cd3dxblt, cd3dxcodec; the two GXTri3Mesh vtables tl:0x619040..0x61910d) | 150 | 34 | 184 |
+| cd3dxcodec's (5, 1) group: ours keeps ??1CD3DXCodec_D3DX_A16L16, the image ??1CD3DXCodec_D3DX_A16R16G16B16: the run tl:0x5e65e2..0x5e661f | 61 | 0 | 61 |
+| operands into that run (tl:0x5e5765 the deleting destructor's call, tl:0x5e6ddc / 0x5e6dff CD3DXCodec::Create) | 3 | 0 | 3 |
+| jmemnobs's two (11, 1) groups (new, see below): the image has jpeg_get_small's code (`call _malloc`) at tl:0x5fadf8 and jpeg_free_small's (`call _free`) at tl:0x5fae03, ours the other way round: the two call fields, 6 calls of them in jmemmgr, inflateInit2_'s pointer | 12 | 0 | 12 |
+| anything else | 0 | 0 | 0 |
+
+So the library part is 2083 bytes in three causes, not two: rounds 39..90 counted jmemnobs's 12 bytes with the two
+groups.
+
+**The third group (jmemnobs).** jmemnobs.obj's code in section order: jpeg_get_small, jpeg_free_small,
+jpeg_get_large, jpeg_free_large, all (11, 1), the same bytes; the get pair calls _malloc, the free pair _free, so
+they are two fold groups whose members alternate. The image's order (get's code first) holds for three of the
+four survivor pairs; ours was the fourth (jpeg_free_small, jpeg_get_large). tools/icf/tl_image.py's walk masks the
+relocated fields, so it saw two interchangeable copies and tl_survivors.json accepts all four members: icfsim's
+62 / 64 was in truth 61 of 64. The rule for a fit: jpeg_get_large and jpeg_free_small must not both survive
+(tlfit.c FORB=6656:6655, the elements' 0-based indices in this round's `tlfit.py dump`). icfsim.py and
+tl_image.py do not know the rule yet: their `same` for these two groups is not proof, the raw image is.
+
+**What decides the smallest keys** (the model is exact, so this is LINK's sort read off icfsim's array; 7284
+COMDATs, the game's 4761 first, then mss32, d3dx8, LIBCMT). Every key below (16, 0) is a library COMDAT, and no
+game function can have one (cl pads a /Gy function to 16), so no insert ever sits in their runs. Their order is
+made by the top of the tree alone. At the start of the round the top was: root pivot (288, 8) (the element at
+index 3642), left child [0, 5088] pivot (179, 3), its left child [0, 4179] pivot (7, 0); that third partition
+leaves the 230 smallest elements in [0, 229], and below it only library keys meet. VC6's partition pairs the
+k-th element from the left that is greater than the pivot (a slot) with the k-th element from the right that is
+smaller, so:
+- the root sends the library elements behind its crossing (index 5089) into the places of the game functions
+  with a key above (288, 8), the last library element into the first such place: library order reversed;
+- the second partition does the same from index 5088 down into the places with a key above (179, 3): the head of
+  createmesh (the elements right behind the root's crossing, which the root had put between 4180 and 5088) is reversed a second time, and
+  what the root left in place (mss32's thunks, d3dxmath, createmesh's first COMDATs up to index 5088, among them
+  ??0D3DXCOLOR at 5069) is reversed once;
+- the third partition takes every key below (7, 0) from the right in falling position into the first 230 places
+  in rising order. Those places are the game's first 230 functions (util, bio, bmp, udp, the head of ch); a place
+  the second partition had already filled with a small key (29, 30, 98, 109 at the start of the round) keeps it.
+So the 230 elements arrive in library order (cd3dxcodec's destructors at 37..71 in the order of the object), with
+createmesh's head in falling order between them, and the nodes below (pivots (6, 1), (4, 0), (5, 1), (5, 0), ...,
+all library elements) only peel single elements: a pivot whose node holds a smaller key at its end goes to the
+end of the run, the pivot of a node of equal keys goes to its front.
+- cd3dxcodec's (5, 1) run: A16L16, R16G16B16, A16R16G16B16, DXT1, DXT2 arrived at 64..68, the last node [63, 72]
+  had its middle at 68, so DXT2 came first (right) and A16L16 at 64 was the first plain destructor. Of all 26335
+  transpositions and all 52670 single moves of the 230 elements (smalls.py, moves.py: the rest of the sort run on
+  each) exactly one move puts A16R16G16B16 first and keeps DXT2, mem_init and the others: A16R16G16B16 in front of
+  A16L16. The three come from the same partition in the object's order, so no state with this top can have it:
+  with these three pivots the group is wrong whatever the removed functions are.
+- createmesh's (3, 0) run: ??0D3DXCOLOR (index 5069, left of the root's crossing 5089) takes the short way and
+  lands at 98, the NeighborInfo constructors (5182, 5186) are reversed twice and land at 85 / 83, and the
+  partition with pivot (4, 0) takes them from the right in falling position, D3DXCOLOR first. 93 single moves of
+  NeighborInfo<G> to the front would do; none is reachable either.
+- An insert reaches this only through the top: as a slot of one of the three partitions (it then shifts every
+  later pairing of that partition by one: the whole child changes) or as a pivot. **An insert at a node's middle
+  index is that node's pivot**: one of the fit's functions moved to index 2090 with the key (96, 1) is the third
+  partition's pivot, and the small keys then go down a longer chain ((48, 4), (48, 0), (40, 5), (6, 1)) that
+  reverses them differently. Every single move or other key of one of the 31 functions (31 x 4762 places x 699
+  keys, the sort pruned to the 11 groups below (16, 0): `tlfit mov`, 30000 sorts a second) gives the 11 small
+  groups right in exactly three cases, all of them a pivot: the function at index 2090 with (96, 1), or one at
+  index 2544 (the second partition's middle) with (240, 0) or (128, 6). Each costs 15..26 of the other 53 groups.
+- So the two groups cannot be repaired on top of round 39's fit: the top has to change, and with it the order in
+  which every other run is delivered. The fit has to be made again; that was started and not finished this round.
+
+**The new fit, as far as it got (model only; nothing applied, the sources and round 39's 31 functions unchanged).**
+tools/icf/tlfit.c has three new things: `mov` (every single move / other key of one insert, on an array that may
+keep only some groups: `awk` the group and want columns of the others to 0, the sort then prunes to their keys),
+`csa` (annealing from a state; HARDG groups must stay right and are checked first on the pruned sort; moves: key,
+place, both, two places at once, add two, drop two) and FORB (above).
+- From the pivot state (function 10 at index 2090 with (96, 1): 49 / 64, the 11 small groups and the 9 above
+  (179, 3) right) `csa` with those 20 groups hard is back at 60 / 64 after 40000 steps (10 seconds) and at 61
+  after 300000: the many two-member groups are refitted fast. What stays wrong is one of the large groups each
+  time: the deleting destructors (28, 2) (30 members, wants R8G8B8's, the first of the object; its run of 85
+  lies on both sides of a node whose pivot is a (28, 2) element) or the empty functions (16, 0) (11 members).
+- With every large group that is right made hard, `csa` does not move at all (5 states, 1.5 million steps each,
+  best = start): a large group is decided by the nodes above it like the small ones, not by a local move.
+- Without hard groups and a bonus on the large ones (GW 4000 for the two of 30, 3000 for those of 4..20, 2000 for
+  five library pairs; T 1200 or 600 -> 15, KMAX 48, FORB set): two of ten runs reached **63 / 64** within 2.1
+  million steps, both with only cd3dxcodec's (5, 1) destructors wrong (A16R16G16B16 at place 27 of its run in
+  one), jmemnobs's rule held. The states (`pi a r`, `mid` places, on this round's dump of 7253 COMDATs):
+  tools/icf/tl_fit_state_r91_63.txt (25 functions; top pivots (288, 8), (52, 0), (37, 1), (16, 0), (3, 0)).
+  The runs were stopped at about 5 of 8 million steps when the round ended.
+- Not done: the last group; applying a state (`tlfit.py apply ... mid --write`, then dcp build: an insert with a
+  gm_GoodBld store in front of ai_EvaluateProduction is known to cost ai_CalcAngriff, tlfit.c FORBID), the real
+  link and the raw compare. A 64 / 64 of the model is only a candidate until the raw image is equal: the
+  reference tl_survivors.json has the jmemnobs gap, and other pairs with several accepted members (LockVB / LockIB,
+  UYVY / YUY2, ignore_message / init_source) are only as good as tl_image's walk.
+
+**Next steps.** (1) More `csa` runs of the same form from tl_fit_state_r91_63.txt and from random starts (about
+25 minutes each for 8 million steps, 10 at once); the (5, 1) group is one of 30 per top, so expect to need some
+ten tops with everything else right; a bonus of 6000 on group 8 from the 63 states is the first thing to try.
+(2) Apply the first 64 / 64, build, tl_link.py + icfsim, raw compare (rng.py / attr.py); if a pair with two
+accepted members turns out wrong in the raw image, add it to FORB and go on from that state. (3) Teach
+tl_image.py to compare the relocation targets of interleaved look-alikes so that tl_survivors.json carries the
+jmemnobs rule itself.
+
+Raw image unchanged this round: .text 3692, .rdata 34, .data 0, .data1 0, .rsrc 0, headers 0 (3726).
