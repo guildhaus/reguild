@@ -9,17 +9,21 @@
 #include <dinput.h>
 
 /* DirectInput mouse state, 0x4c bytes: the working state dm_rS (0x14673e0), the latched state dm_L
-   (0x1467380), the previous state dm_P_rec (0x14683c0) and the 32-entry event queue diinput_Q_arr (0x1467440). */
+   (0x1467380), the previous state dm_P_rec (0x14683c0) and the 32-entry event queue diinput_Q_arr (0x1467440).
+   The union of two 3-short views at +0x00 is ours: no code reads vx / vy / vz, and volatile is not needed, but
+   without the union VC6 allocates registers differently in functions of units that include this header,
+   even ones that never touch a DIMOUSEST (gm_RefreshGoodsLists 0x4ff190; also ai_TutorialInitChapter2 / 3,
+   ai_CharInfoPanel, tl's cm_RunTrial).
+   Only DIMOUSEST holding a union of two anonymous structs of three members each matches (the names, and which
+   three shorts, do not matter; one view, two or four extra members, an array view or a separate type do not):
+   the original's definition of this struct had some shape we do not know. */
 typedef struct {
   union {
     struct {
       short x, y, z; /* +0x00 */
     };
     struct {
-      volatile short vx, vy,
-          vz; /* +0x00: volatile view: di_UpdateButtons must reload the
-                 position at every use instead of keeping it in a
-                 register (the original reloads dm_rS.x / dm_rS.y) */
+      short vx, vy, vz; /* +0x00: a second view of x, y, z that no code uses (ours, see above) */
     };
   };
   short dx, dy, dz;                      /* +0x06 */

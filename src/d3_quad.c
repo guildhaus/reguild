@@ -102,12 +102,13 @@ char d3q_GetBounds(D3OBJECT *obj, float *min, float *max) {
 /* 0x457f20, fills the node's bounds from its objects (depth 1: exact object bounds via d3q_GetBounds, deeper: the
    cached bounds in the material) and, below maxdepth and above minitems objects, splits it into four quadrants
    (x/z plane) and builds them recursively. A child that holds the same object count as its siblings (the objects
-   straddle every split) is useless and freed again. depth / maxdepth are volatile: the original re-reads them
-   from the stack (matching trick). The statement orders of the four child boxes are needed for the bytes. */
+   straddle every split) is useless and freed again. same is set to 1 just before the count loop (not at its
+   declaration): only then does it get ebx, and depth / maxdepth stay in their stack slots as in the original.
+   The statement orders of the four child boxes are needed for the bytes. */
 
-void d3q_Build(D3QNODE *n, unsigned int minitems, volatile unsigned int depth,
-               volatile unsigned int maxdepth) {
-  char same = 1;
+void d3q_Build(D3QNODE *n, unsigned int minitems, unsigned int depth,
+               unsigned int maxdepth) {
+  char same;
   D3QITEM *it;
   D3VECTOR4 bmin, bmax;
   D3VECTOR4 lo, hi, half;
@@ -170,6 +171,7 @@ void d3q_Build(D3QNODE *n, unsigned int minitems, volatile unsigned int depth,
     hi.z = n->max.z;
     hi.x = half.x + n->min.x;
     n->child[3] = d3q_MakeChild(n, &lo.x, &hi.x);
+    same = 1;
     for (i = 0; i < 4; i++) {
       if (n->child[i]) {
         if (cnt < 0)
@@ -184,8 +186,7 @@ void d3q_Build(D3QNODE *n, unsigned int minitems, volatile unsigned int depth,
           d3q_FreeNode(n->child[i]);
           n->child[i] = 0;
         } else {
-          unsigned int d = depth + 1;
-          d3q_Build(n->child[i], minitems, d, maxdepth);
+          d3q_Build(n->child[i], minitems, depth + 1, maxdepth);
         }
       }
     }

@@ -33,8 +33,8 @@ void d3q_FreeNode(D3QNODE *n);                                   /* 0x457c30 */
 char d3q_AddObject(D3OBJECT *obj, D3QNODE *n);                   /* 0x457c90 */
 D3QNODE *d3q_MakeChild(D3QNODE *parent, float *min, float *max); /* 0x457d00 */
 char d3q_GetBounds(D3OBJECT *obj, float *min, float *max);       /* 0x457db0 */
-void d3q_Build(D3QNODE *n, unsigned int minitems, volatile unsigned int depth,
-               volatile unsigned int maxdepth); /* 0x457f20 */
+void d3q_Build(D3QNODE *n, unsigned int minitems, unsigned int depth,
+               unsigned int maxdepth); /* 0x457f20 */
 extern D3VERTEX d3_QBox[8];                     /* 0x633b30 */
 
 D3QNODE *d3q_Create(D3OBJECT *start, unsigned int mask, unsigned int minitems,

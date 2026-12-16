@@ -1751,7 +1751,9 @@ unsigned char d3t_FadeInAlpha(unsigned long start) {
 /* 0x4156a0, callback of d3t_CreateEmitter. The speed sum is cast to double (squares come out as
    x, z, y), and goes through a second local (root moved to st(3), dead values popped, then stored).
    z is volatile because the original keeps it in memory (fld z; fmul z, and fst z; fstp vel.z)
-   where x and y follow from the parenthesized assignments. */
+   where x and y follow from the parenthesized assignments. No plain spelling found yet (about 60 tried): the
+   closest, the reflected z kept in n.z (all three reflected components in n: 6 bytes; only z: 2), differs only
+   in the stack slot. */
 char d3t_EmitterCB(D3PARTSYS *ps, unsigned long time) {
   D3PARTICLE *p;
   D3VECTOR4 n;

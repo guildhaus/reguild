@@ -1721,10 +1721,7 @@ void d3anim_BlendWeights(D3ANIMSLOT *s, float *a, float *b) {
   D3ANIMDATA *d = s->data;
   int n;
   float t;
-  union {
-    volatile float v;
-    float f;
-  } r;
+  float r;
 
   if (s->flags.b[1] & 2) {
     t = s->subFrame * (1.0f / d->frames[s->nextFrame].count);
@@ -1741,9 +1738,8 @@ void d3anim_BlendWeights(D3ANIMSLOT *s, float *a, float *b) {
         t = 1.0f - t;
       }
     }
-    r.v = t - (1.0f / d->frames[s->nextFrame].count) * s->frameTime;
-    *a = 1.0f - r.f;
-    *b = r.v;
+    r = t - (1.0f / d->frames[s->nextFrame].count) * s->frameTime;
+    t = 1.0f - r;
   } else {
     t = s->subFrame * (1.0f / d->frames[s->frame].count);
     if (s->flags.b[1] & 4) {
@@ -1760,10 +1756,10 @@ void d3anim_BlendWeights(D3ANIMSLOT *s, float *a, float *b) {
       }
     }
     t = (1.0f / d->frames[s->frame].count) * s->frameTime + t;
-    r.v = 1.0f - t;
-    *a = t;
-    *b = r.v;
+    r = 1.0f - t;
   }
+  *a = t;
+  *b = r;
 }
 
 /* an animated mesh vertex (D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1) */

@@ -111,7 +111,7 @@ void sb_Exit(void) {
 
 void sb_Update(void) {
   int i, done;
-  unsigned int now, el, fl;
+  unsigned int now, el;
   SBSAMPLE *s;
 
   if (!sb_Driver)
@@ -138,15 +138,14 @@ void sb_Update(void) {
                 sfx_SetSampleVolume(
                     s->handle, (int)((float)(s->fadestart - now + sb_FadeTime) /
                                      sb_FadeTime * s->volume));
-            } else if (s->flags & 2) {
-              sfx_EndSample(s->handle);
-              /* the original stores the flags twice; the volatile store keeps VC6 from merging them */
-              fl = s->flags | 8;
-              s->volatileFlags = fl;
-              s->fadestart = 0;
-              s->flags = fl & ~3;
             } else {
-              sfx_SetSampleVolume(s->handle, s->volume);
+              /* the fade ends: VC6 copies the shared tail into both branches, so the stop branch stores
+                 flags twice (0x425e6e, 0x425e73) */
+              if (s->flags & 2) {
+                sfx_EndSample(s->handle);
+                s->flags |= 8;
+              } else
+                sfx_SetSampleVolume(s->handle, s->volume);
               s->flags &= ~3;
               s->fadestart = 0;
             }

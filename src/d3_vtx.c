@@ -91,10 +91,7 @@ void d3_AnimBlendWeights(D3ANIMSLOT *s, float *a, float *b) {
   D3ANIMDATA *d = s->data;
   int n;
   float t;
-  union {
-    volatile float v; /* the store / read the original keeps in its slot */
-    float f;          /* the non-volatile read (a fld 1.0f; fsub [r] order) */
-  } r;
+  float r;
 
   if (s->flags.b[1] & 2) {
     t = s->subFrame * (1.0f / d->frames[s->nextFrame].count);
@@ -111,10 +108,8 @@ void d3_AnimBlendWeights(D3ANIMSLOT *s, float *a, float *b) {
         t = 1.0f - t;
       }
     }
-    r.v = t - (1.0f / d->frames[s->nextFrame].count) * s->frameTime;
-    /* the non-volatile read is needed: it makes VC6 load the 1.0f first (fld 1.0f; fsub [r]) */
-    *a = 1.0f - r.f;
-    *b = r.v;
+    r = t - (1.0f / d->frames[s->nextFrame].count) * s->frameTime;
+    t = 1.0f - r;
   } else {
     t = s->subFrame * (1.0f / d->frames[s->frame].count);
     if (s->flags.b[1] & 4) {
@@ -131,10 +126,10 @@ void d3_AnimBlendWeights(D3ANIMSLOT *s, float *a, float *b) {
       }
     }
     t = (1.0f / d->frames[s->frame].count) * s->frameTime + t;
-    r.v = 1.0f - t;
-    *a = t;
-    *b = r.v;
+    r = 1.0f - t;
   }
+  *a = t;
+  *b = r;
 }
 
 /* 0x459300, transforms the animated mesh's vertices: per active slot it blends the two key frames' base and

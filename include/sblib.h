@@ -23,13 +23,8 @@ typedef struct SBSAMPLE { /* 0x30 bytes, sb_Count of them at sb_Samples */
   int start;              /* 0x08 */
   int loops;              /* 0x0c */
   unsigned int fadestart; /* 0x10 */
-  union {
-    unsigned int
-        flags; /* 0x14, 1 fade in, 2 fade out, 4 fixed variation, 8 stopped, 0x10 restart */
-    volatile unsigned int
-        volatileFlags; /* the same dword through a volatile store, where VC6 must keep
-                          two flag stores (sb_Update: stopped + fade bits) */
-  };
+  unsigned int
+      flags; /* 0x14, 1 fade in, 2 fade out, 4 fixed variation, 8 stopped, 0x10 restart */
   int delay;                        /* 0x18, repeat delay */
   unsigned int last;                /* 0x1c */
   int var;                          /* 0x20, variation index */
@@ -126,6 +121,12 @@ void sb_SetMasterVolume(
 void sb_SetLoops(struct SBSAMPLE *s,
                  int loops); /* 0x427390, sets the loop count of sample s */
 int sb_IsInit(void);         /* 0x4273c0 */
+int sb_LoadBankList(
+    char *); /* unlinked, removed by /OPT:REF (see sblib.c). The prototype is ours: the units that include this
+                header need one more declaration here to keep their code (without it VC6 schedules
+                sv_LoadGroundplan 0x5224a0, ai_CharInfoPanel 0x5c5310 and, in tl, cm_RunTrial / he_RunBurglary
+                differently); with the parameter named, other functions (ai_TutorialInitChapter3 0x579570,
+                ai_TradeSearchWindow 0x595480) move instead */
 
 extern unsigned int sb_FadeTime;     /* 0x5f8140 */
 extern unsigned int sb_StopTime;     /* 0x5f8144 */

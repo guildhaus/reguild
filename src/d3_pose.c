@@ -10,11 +10,7 @@
 /* 0x458810, rotates a direction by the object's matrix and then by those of its parents */
 void d3_DirToWorld(D3OBJECT *obj, const D3VECTOR *in, D3VECTOR *out) {
   D3OBJECT *p;
-  struct {
-    float x, y;
-    volatile float z;
-    float w;
-  } t;
+  D3VECTOR4 t;
 
   p = obj->parent;
   out->x = obj->matrix._31 * in->z + obj->matrix._11 * in->x +
@@ -31,8 +27,8 @@ void d3_DirToWorld(D3OBJECT *obj, const D3VECTOR *in, D3VECTOR *out) {
     t.z = p->matrix._23 * out->y + p->matrix._33 * out->z +
           p->matrix._13 * out->x;
     out->x = t.x;
-    out->z = t.z;
     out->y = t.y;
+    out->z = t.z;
   }
 }
 /* 0x458910, angles of the object's world matrix */
