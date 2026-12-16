@@ -7505,7 +7505,7 @@ void lc_UpdateGoodsReserves(void) {
             he_ShowNews(ai_Chars[i].netId, -1, text, 0, 0x5ec,
                         "_NACHRICHTEN_HS_37");
           }
-          if (o->id == 0x178) {
+          if (o->id == ob_UNKENDUNK) {
             bld = gm_BuildQuery(1, 1, o->placeBldId);
             if (bld != 0)
               cm_SendSetField(bld->id, 0x5a, 2, 0, 0x20);
@@ -7839,9 +7839,9 @@ int ai_GoodFitsBuilding(void *ch, int good) {
 
   if (ch != 0 && (bld = (chrec = ch)->bld) != 0) {
     type = &ai_BTypesPtr[bld->type];
-    if (((good == 0x172 || good == 0x174) && type->kind != 4) ||
-        ((good == 0x158 || good == 0x160) && type->kind != 0x13) ||
-        ((good == 0x16e || good == 0x176) && type->kind != 0x10))
+    if (((good == ob_SCHATTENDOLCH || good == ob_BOMBE) && type->kind != gt_DIEBESGILDE) ||
+        ((good == ob_GROSSSCHWERT || good == ob_ARMBRUST) && type->kind != gt_STADTWACHE) ||
+        ((good == ob_GIFTDOLCH || good == ob_TOPFGRANATE) && type->kind != gt_RAEUBERLAGER))
       return 0;
     return 1;
   }
@@ -7888,9 +7888,9 @@ void ai_EquipWindow(AIBLD *bld) {
   if (sv_CheckCharacterFlag(bld) != 0)
     return;
   mask = (sv_FrameMask & 0x10000) ? 0x7d6c6 : 0x677c7;
-  store = gm_Query(bld->objList, 2, 0, 0x2a, 6);
+  store = gm_Query(bld->objList, 2, 0, ob_LAGERFLAECHE, 6);
   if (store == 0) {
-    store = gm_Query(bld->objList, 2, 0, 0x116, 6);
+    store = gm_Query(bld->objList, 2, 0, ob_LAGERFLAECHE_ALLGEMEIN, 6);
     if (store == 0) {
       sv_MessageBox(
           (intptr_t)txt_Ptrs[TXT_MN_DIEBESGILDE_AUSRUESTUNG_KEIN_LAGER], 0);
@@ -7911,7 +7911,7 @@ void ai_EquipWindow(AIBLD *bld) {
   d2_Objs_ptr[bar].font = 0x54;
   g = &ai_Goods[store->id];
   do {
-    if (store->id == 0x116 || g->type == 0x11) {
+    if (store->id == ob_LAGERFLAECHE_ALLGEMEIN || g->type == 0x11) {
       listShown = ai_UpdateStoreGoods(bld, store);
       ai_LayoutStoreGoods(win, 1, 1, bld, store);
     } else if (g->type == 5) {
@@ -8113,21 +8113,21 @@ void ai_TrainingWindow(AIBLD *bld) {
   ai_OpenTrainingRow(1, 0x763, &rows[1], parent);
   ai_OpenTrainingRow(2, 0x764, &rows[2], parent);
   d2_SetForm(win, 1);
-  if (type->kind == 4 || type->kind == 0x10)
+  if (type->kind == gt_DIEBESGILDE || type->kind == gt_RAEUBERLAGER)
     d2_SetBackgroundTexture("Training_DIEB", d2_LastWindowPtr->id);
   else
     d2_SetBackgroundTexture("Training_SOLDAT", d2_LastWindowPtr->id);
   d2_LastWindowPtr->alpha = 0;
   start = d3_Time;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x35) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_STROHPUPPE) != 0)
     row = 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x34) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_ZIELSCHEIBE) != 0)
     n2 = 1;
-  if (type->kind == 4) {
-    if (gm_Query(bld->objList, 2, 6, 0, 0x5d) != 0)
+  if (type->kind == gt_DIEBESGILDE) {
+    if (gm_Query(bld->objList, 2, 6, 0, ob_INNENRAUM_BRUNNEN) != 0)
       en2 = 1;
-  } else if (type->kind == 0x10) {
-    if (gm_Query(bld->objList, 2, 6, 0, 0x5e) != 0)
+  } else if (type->kind == gt_RAEUBERLAGER) {
+    if (gm_Query(bld->objList, 2, 6, 0, ob_HEILBRUNNEN) != 0)
       en2 = 1;
   } else {
     en2 = 1;
@@ -8196,7 +8196,7 @@ void ai_TrainingWindow(AIBLD *bld) {
             msg.time = ai_Time_rec;
             msg.flags = 1;
             msg.arg[0] = ai_Chars[i].netId;
-            if (sv_PanelShown != 0 && sv_PanelShown->type != 0xfd)
+            if (sv_PanelShown != 0 && sv_PanelShown->type != ob_AUSSEN_RAUM)
               msg.arg[6] = sv_PanelShown->objId;
             else
               msg.arg[6] = -1;
@@ -8528,7 +8528,7 @@ void ai_BuildingDetailWindow(AIBLD *bld) {
   if (balance[0x13] != 0)
     io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 10, balance[0x13]);
   if (balance[0x12] != 0) {
-    if (type->kind == 4 || type->kind == 0x10 || type->kind == 0x13)
+    if (type->kind == gt_DIEBESGILDE || type->kind == gt_RAEUBERLAGER || type->kind == gt_STADTWACHE)
       io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 16, balance[0x12]);
     else
       io_PrintText(TXT_M_VERSCHIEDENE_ABRECHNUNG + 11, balance[0x12]);
@@ -8797,71 +8797,71 @@ int ai_ChildWindowId =
     -1; /* 0x62c418, the child window ai_OpenInventoryWindow creates (d2_CreateChildWindow over its character list), -1: none; ai_CloseChildWindow removes it, the transport window and ai_InventoryPanel compare it with the clicked id */
 /* clang-format off */
 G9DOMIZIL ai_DomizilTable[0x42] = {  /* 0x62c420, the 0x42 entries of 0x1c: id +0, minutes +4, law +8, weight +0xc, mask +0x10, use +0x14, rank +0x18; ai_FindUsableGood / ai_FindUsableGoodIndex walk it to the id 0, lc_UpdateGoodsReserves counts the minutes down and ai_UseGood calls the use callback and prints the rank text */
-    { 0x155, 4320, -1, 2.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERRING_ERKLAERUNG, { 1, 0 } },
-    { 0x157, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERKETTE_ERKLAERUNG, { 2, 0 } },
-    { 0x159, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDKETTE_ERKLAERUNG, { 3, 0 } },
-    { 0x15a, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GUERTEL_DER_METAPHYSIK_ERKLAERUNG, { 3, 0 } },
-    { 0x15b, 5760, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GEHSTOCK_ERKLAERUNG, { 1, 0 } },
-    { 0x15c, 4320, -1, 2.5f, 0x00000000, ai_UseGoodTributeClaim, TXT_OBJ_ANWENDUNG_SCHUTZKREUZ_ERKLAERUNG, { 1, 0 } },
-    { 0x15d, 7200, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KAMM_ERKLAERUNG, { 2, 0 } },
-    { 0x15f, 5760, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_STAB_DES_EDELMANNS_ERKLAERUNG, { 3, 0 } },
-    { 0x161, 0, -1, 2.0f, 0x00000001, ai_UseGoodHalveWorkerValue, TXT_OBJ_ANWENDUNG_SCHLEIFSTEIN_ERKLAERUNG, { 1, 0 } },
-    { 0x162, 0, -1, 1.0f, 0x00000002, ai_TrialStep1, TXT_OBJ_ANWENDUNG_STEINKREISEL_ERKLAERUNG, { 1, 0 } },
-    { 0x163, 0, -1, 1.0f, 0x00000004, ai_TrialStep3, TXT_OBJ_ANWENDUNG_STEINSOLDAT_ERKLAERUNG, { 2, 0 } },
-    { 0x164, 0, -1, 1.0f, 0x00000008, ai_TrialStep4, TXT_OBJ_ANWENDUNG_SCHIEFERTAFEL_ERKLAERUNG, { 2, 0 } },
-    { 0x165, 4320, -1, 5.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DIAMANT_ERKLAERUNG, { 3, 0 } },
-    { 0x166, 1440, -1, 1.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GLUECKSSTEIN_ERKLAERUNG, { 3, 0 } },
-    { 0x167, 0, -1, 2.0f, 0x00000010, ai_UseGoodRaiseRelation, TXT_OBJ_ANWENDUNG_GEDICHT_ERKLAERUNG, { 1, 0 } },
-    { 0x169, 0, 3, 6.0f, 0x00000020, ai_QuarrelCallback, TXT_OBJ_ANWENDUNG_HASSTIRADE_ERKLAERUNG, { 2, 0 } },
-    { 0x168, 0, -1, 2.5f, 0x00000040, ai_UseGoodTrialStep, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_I_ERKLAERUNG, { 1, 0 } },
-    { 0x16a, 0, 3, 3.5f, 0x00000080, ai_UseGoodLowerOfficialRelations, TXT_OBJ_ANWENDUNG_BRIEF_AUS_ROM_ERKLAERUNG, { 2, 0 } },
-    { 0x16b, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LAGERPLAN_ERKLAERUNG, { 3, 0 } },
-    { 0x16c, 0, -1, 3.8f, 0x00000100, ai_UseGoodTwoTrialSteps, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_II_ERKLAERUNG, { 3, 0 } },
-    { 0x16f, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DARTAGNANS_DUFT_ERKLAERUNG, { 2, 0 } },
-    { 0x16d, 0, 17, 2.0f, 0x00040000, ai_UseGoodSowDiscord, TXT_OBJ_ANWENDUNG_BLUME_DER_ZWIETRACHT_ERKLAERUNG, { 1, 0 } },
-    { 0x170, 0, 17, 1.5f, 0x00000200, ai_UseGoodCharmOtherSex, TXT_OBJ_ANWENDUNG_MOSCHUSDUFT_ERKLAERUNG, { 2, 0 } },
-    { 0x171, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HEILIGENDUFT_ERKLAERUNG, { 3, 0 } },
-    { 0x173, 0, 18, 1.0f, 0x00000400, ai_UseGoodAddMoney, TXT_OBJ_ANWENDUNG_AUSDAUERTRANK_ERKLAERUNG, { 1, 0 } },
-    { 0x175, 0, 18, 4.0f, 0x00000800, ai_UseGoodHeal, TXT_OBJ_ANWENDUNG_LEBENSELEXIR_ERKLAERUNG, { 2, 0 } },
-    { 0x177, 180, 24, 1.2f, 0x00001000, ai_UseGoodInfectOwner, TXT_OBJ_ANWENDUNG_KROETENSCHLEIM_ERKLAERUNG, { 3, 0 } },
-    { 0x178, 180, 24, 1.9f, 0x00002000, ai_UseGoodSendHome, TXT_OBJ_ANWENDUNG_UNKENDUNK_ERKLAERUNG, { 3, 0 } },
-    { 0x17b, 1440, 18, 1.5f, 0x00004000, ai_UseGoodWeakenSkills, TXT_OBJ_ANWENDUNG_STARKBIER_ERKLAERUNG, { 2, 0 } },
-    { 0x17c, 1400, 18, 1.5f, 0x00000000, ai_UseGoodNoEffect, TXT_OBJ_ANWENDUNG_FAHNENBRAEU_PILSENER_ERKLAERUNG, { 2, 0 } },
-    { 0x17d, 1440, 18, 1.5f, 0x00010000, ai_UseGoodWeakenSkills2, TXT_OBJ_ANWENDUNG_SCHAEDELBRAND_ERKLAERUNG, { 3, 0 } },
-    { 0x17e, 0, 18, 1.5f, 0x00020000, ai_UseGoodCureAilment, TXT_OBJ_ANWENDUNG_KRAEUTERSCHNAPS_ERKLAERUNG, { 3, 0 } },
-    { 0x229, 0, -1, 1.5f, 0x00080000, ai_UseGoodCharmPartner, TXT_OBJ_ANWENDUNG_KNOCHENARMREIF_ERKLAERUNG, { 1, 0 } },
-    { 0x22a, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SCHAEDELKERZE_ERKLAERUNG, { 1, 0 } },
-    { 0x22c, 2880, -1, 1.5f, 0x00000000, ai_UseGoodWeakenSkills3, TXT_OBJ_ANWENDUNG_DUNKLER_VERFALL_ERKLAERUNG, { 2, 0 } },
-    { 0x22e, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_NEKROMANTENROBE_ERKLAERUNG, { 3, 0 } },
-    { 0x22b, 0, -1, 1.5f, 0x00100000, ai_UseGoodFrameChar, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_I_ERKLAERUNG, { 2, 0 } },
-    { 0x22d, 0, -1, 1.5f, 0x00200000, ai_UseGoodFrameChar2, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_II_ERKLAERUNG, { 3, 0 } },
-    { 0x297, 1440, -1, 1.5f, 0x00000000, ai_UseGoodSkillBonus, TXT_OBJ_ANWENDUNG_FLOETE_ERKLAERUNG, { 1, 0 } },
-    { 0x298, 0, -1, 1.5f, 0x00400000, ai_UseGoodStaffBonus, TXT_OBJ_ANWENDUNG_WEIDENRUTE, { 1, 0 } },
-    { 0x299, 90, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HYPNOSEPENDEL, { 2, 0 } },
-    { 0x29a, 1440, -1, 1.5f, 0x00000000, ai_UseGoodDistrust, TXT_OBJ_ANWENDUNG_DORNROESCHENSPINDEL, { 2, 0 } },
-    { 0x29b, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KRISTALLKUGEL_OBJEKT, { 3, 0 } },
-    { 0x29c, 1440, 28, 1.5f, 0x00000000, ai_UseGoodPettyLoss, TXT_OBJ_ANWENDUNG_VOODOOPUPPE, { 3, 0 } },
-    { 0x2b2, 0, -1, 1.5f, 0x01000000, ai_UseGoodHeatBuilding, TXT_OBJ_ANWENDUNG_WARME_SOCKEN, { 1, 0 } },
-    { 0x2b3, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WOLLUMHANG, { 1, 0 } },
-    { 0x2b4, 7200, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LEDERWAMS, { 2, 0 } },
-    { 0x2b5, 8640, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENROCK, { 2, 0 } },
-    { 0x2b6, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDGEWIRKTE_SCHAERPE, { 3, 0 } },
-    { 0x2b7, 4320, -1, 1.5f, 0x00000000, ai_UseEventGood, TXT_OBJ_ANWENDUNG_ZAUBERHUT, { 3, 0 } },
-    { 0x2b8, 0, -1, 1.5f, 0x00800000, ai_UseGoodDrainActionPoints, TXT_OBJ_ANWENDUNG_TRAUMGIFT, { 4, 0 } },
-    { 0x2b9, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENGIFT, { 4, 0 } },
-    { 0x2ba, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DER_ARBEITSFREUDE, { 4, 0 } },
-    { 0x2bb, 0, -1, 1.5f, 0x04000000, ai_UseGoodDrainSkill, TXT_OBJ_ANWENDUNG_BRODEM_DER_VERGESSLICHKEIT, { 4, 0 } },
-    { 0x2bc, 0, -1, 1.5f, 0x08000000, ai_UseGoodHarmBuilding, TXT_OBJ_ANWENDUNG_BRODEM_DER_BERSERKERWUT, { 4, 0 } },
-    { 0x2bd, 0, -1, 1.5f, 0x10000000, ai_UseGoodSpoilStock, TXT_OBJ_ANWENDUNG_BRODEM_DER_FAEULNIS, { 5, 0 } },
-    { 0x2be, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_WILLFAEHRIGKEIT, { 5, 0 } },
-    { 0x2bf, 0, 17, 1.5f, 0x20000000, ai_UseGoodCharmOfficials, TXT_OBJ_ANWENDUNG_DUFT_DER_BLINDEN_EIFERSUCHT, { 5, 0 } },
-    { 0x2c0, 2880, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_MANIPULATION, { 5, 0 } },
-    { 0x2c1, 1440, 18, 1.5f, 0x00000000, ai_UsePayGood, TXT_OBJ_ANWENDUNG_SCHLAFTRUNK, { 5, 0 } },
-    { 0x2c2, 0, -1, 1.5f, 0x40000000, ai_UseGoodDrainActionPoints8, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT, { 6, 0 } },
-    { 0x2c3, 0, -1, 1.5f, 0x80000000, ai_UseGoodHoldRound, TXT_OBJ_ANWENDUNG_ANGSTGIFT, { 6, 0 } },
-    { 0x2c4, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_ANTIDOT, { 6, 0 } },
-    { 0x2c5, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_MAGISCHE_TINTE, { 6, 0 } },
-    { 0x2c6, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DES_7_SINNS, { 6, 0 } },
+    { ob_SILBERRING, 4320, -1, 2.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERRING_ERKLAERUNG, { 1, 0 } },
+    { ob_SILBERKETTE, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SILBERKETTE_ERKLAERUNG, { 2, 0 } },
+    { ob_GOLDKETTE, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDKETTE_ERKLAERUNG, { 3, 0 } },
+    { ob_GUERTEL_DER_METAPHYSIK, 4320, -1, 4.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GUERTEL_DER_METAPHYSIK_ERKLAERUNG, { 3, 0 } },
+    { ob_GEHSTOCK, 5760, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GEHSTOCK_ERKLAERUNG, { 1, 0 } },
+    { ob_SCHUTZKREUZ, 4320, -1, 2.5f, 0x00000000, ai_UseGoodTributeClaim, TXT_OBJ_ANWENDUNG_SCHUTZKREUZ_ERKLAERUNG, { 1, 0 } },
+    { ob_KAMM, 7200, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KAMM_ERKLAERUNG, { 2, 0 } },
+    { ob_STAB_DES_EDELMANNS, 5760, -1, 2.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_STAB_DES_EDELMANNS_ERKLAERUNG, { 3, 0 } },
+    { ob_SCHLEIFSTEIN, 0, -1, 2.0f, 0x00000001, ai_UseGoodHalveWorkerValue, TXT_OBJ_ANWENDUNG_SCHLEIFSTEIN_ERKLAERUNG, { 1, 0 } },
+    { ob_STEINKREISEL, 0, -1, 1.0f, 0x00000002, ai_TrialStep1, TXT_OBJ_ANWENDUNG_STEINKREISEL_ERKLAERUNG, { 1, 0 } },
+    { ob_STEINSOLDAT, 0, -1, 1.0f, 0x00000004, ai_TrialStep3, TXT_OBJ_ANWENDUNG_STEINSOLDAT_ERKLAERUNG, { 2, 0 } },
+    { ob_SCHIEFERTAFEL, 0, -1, 1.0f, 0x00000008, ai_TrialStep4, TXT_OBJ_ANWENDUNG_SCHIEFERTAFEL_ERKLAERUNG, { 2, 0 } },
+    { ob_DIAMANT, 4320, -1, 5.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DIAMANT_ERKLAERUNG, { 3, 0 } },
+    { ob_GLUECKSSTEIN, 1440, -1, 1.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GLUECKSSTEIN_ERKLAERUNG, { 3, 0 } },
+    { ob_GEDICHT, 0, -1, 2.0f, 0x00000010, ai_UseGoodRaiseRelation, TXT_OBJ_ANWENDUNG_GEDICHT_ERKLAERUNG, { 1, 0 } },
+    { ob_HASSTIRADE, 0, 3, 6.0f, 0x00000020, ai_QuarrelCallback, TXT_OBJ_ANWENDUNG_HASSTIRADE_ERKLAERUNG, { 2, 0 } },
+    { ob_UEBER_TALENTE_I, 0, -1, 2.5f, 0x00000040, ai_UseGoodTrialStep, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_I_ERKLAERUNG, { 1, 0 } },
+    { ob_BRIEF_AUS_ROM, 0, 3, 3.5f, 0x00000080, ai_UseGoodLowerOfficialRelations, TXT_OBJ_ANWENDUNG_BRIEF_AUS_ROM_ERKLAERUNG, { 2, 0 } },
+    { ob_LAGERPLAN, 4320, -1, 3.0f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LAGERPLAN_ERKLAERUNG, { 3, 0 } },
+    { ob_UEBER_TALENTE_II, 0, -1, 3.8f, 0x00000100, ai_UseGoodTwoTrialSteps, TXT_OBJ_ANWENDUNG_UEBER_TALENTE_II_ERKLAERUNG, { 3, 0 } },
+    { ob_DARTAGNANS_DUFT, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DARTAGNANS_DUFT_ERKLAERUNG, { 2, 0 } },
+    { ob_BLUME_DER_ZWIETRACHT, 0, 17, 2.0f, 0x00040000, ai_UseGoodSowDiscord, TXT_OBJ_ANWENDUNG_BLUME_DER_ZWIETRACHT_ERKLAERUNG, { 1, 0 } },
+    { ob_MOSCHUSDUFT, 0, 17, 1.5f, 0x00000200, ai_UseGoodCharmOtherSex, TXT_OBJ_ANWENDUNG_MOSCHUSDUFT_ERKLAERUNG, { 2, 0 } },
+    { ob_HEILGENDUFT, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HEILIGENDUFT_ERKLAERUNG, { 3, 0 } },
+    { ob_AUSDAUERTRANK, 0, 18, 1.0f, 0x00000400, ai_UseGoodAddMoney, TXT_OBJ_ANWENDUNG_AUSDAUERTRANK_ERKLAERUNG, { 1, 0 } },
+    { ob_LEBENSELEXIR, 0, 18, 4.0f, 0x00000800, ai_UseGoodHeal, TXT_OBJ_ANWENDUNG_LEBENSELEXIR_ERKLAERUNG, { 2, 0 } },
+    { ob_KROETENSCHLEIM, 180, 24, 1.2f, 0x00001000, ai_UseGoodInfectOwner, TXT_OBJ_ANWENDUNG_KROETENSCHLEIM_ERKLAERUNG, { 3, 0 } },
+    { ob_UNKENDUNK, 180, 24, 1.9f, 0x00002000, ai_UseGoodSendHome, TXT_OBJ_ANWENDUNG_UNKENDUNK_ERKLAERUNG, { 3, 0 } },
+    { ob_STARKBIER, 1440, 18, 1.5f, 0x00004000, ai_UseGoodWeakenSkills, TXT_OBJ_ANWENDUNG_STARKBIER_ERKLAERUNG, { 2, 0 } },
+    { ob_FAHNENBRAEU_PILSENER, 1400, 18, 1.5f, 0x00000000, ai_UseGoodNoEffect, TXT_OBJ_ANWENDUNG_FAHNENBRAEU_PILSENER_ERKLAERUNG, { 2, 0 } },
+    { ob_SCHAEDELBRAND, 1440, 18, 1.5f, 0x00010000, ai_UseGoodWeakenSkills2, TXT_OBJ_ANWENDUNG_SCHAEDELBRAND_ERKLAERUNG, { 3, 0 } },
+    { ob_KRAEUTERSCHNAPPS, 0, 18, 1.5f, 0x00020000, ai_UseGoodCureAilment, TXT_OBJ_ANWENDUNG_KRAEUTERSCHNAPS_ERKLAERUNG, { 3, 0 } },
+    { ob_KNOCHENARMREIF, 0, -1, 1.5f, 0x00080000, ai_UseGoodCharmPartner, TXT_OBJ_ANWENDUNG_KNOCHENARMREIF_ERKLAERUNG, { 1, 0 } },
+    { ob_SCHAEDELKERZE, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_SCHAEDELKERZE_ERKLAERUNG, { 1, 0 } },
+    { ob_DUNKLER_VERFALL, 2880, -1, 1.5f, 0x00000000, ai_UseGoodWeakenSkills3, TXT_OBJ_ANWENDUNG_DUNKLER_VERFALL_ERKLAERUNG, { 2, 0 } },
+    { ob_NEKROMANTENROBE, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_NEKROMANTENROBE_ERKLAERUNG, { 3, 0 } },
+    { ob_HEXERDOKUMENT_I, 0, -1, 1.5f, 0x00100000, ai_UseGoodFrameChar, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_I_ERKLAERUNG, { 2, 0 } },
+    { ob_HEXERDOKUMENT_II, 0, -1, 1.5f, 0x00200000, ai_UseGoodFrameChar2, TXT_OBJ_ANWENDUNG_HEXERDOKUMENT_II_ERKLAERUNG, { 3, 0 } },
+    { ob_FLOETE, 1440, -1, 1.5f, 0x00000000, ai_UseGoodSkillBonus, TXT_OBJ_ANWENDUNG_FLOETE_ERKLAERUNG, { 1, 0 } },
+    { ob_WEIDENRUTE, 0, -1, 1.5f, 0x00400000, ai_UseGoodStaffBonus, TXT_OBJ_ANWENDUNG_WEIDENRUTE, { 1, 0 } },
+    { ob_HYPNOSEPENDEL, 90, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_HYPNOSEPENDEL, { 2, 0 } },
+    { ob_DORNROESCHENSPINDEL, 1440, -1, 1.5f, 0x00000000, ai_UseGoodDistrust, TXT_OBJ_ANWENDUNG_DORNROESCHENSPINDEL, { 2, 0 } },
+    { ob_KRISTALLKUGEL_OBJEKT, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_KRISTALLKUGEL_OBJEKT, { 3, 0 } },
+    { ob_VOODOOPUPPE, 1440, 28, 1.5f, 0x00000000, ai_UseGoodPettyLoss, TXT_OBJ_ANWENDUNG_VOODOOPUPPE, { 3, 0 } },
+    { ob_WARME_SOCKEN, 0, -1, 1.5f, 0x01000000, ai_UseGoodHeatBuilding, TXT_OBJ_ANWENDUNG_WARME_SOCKEN, { 1, 0 } },
+    { ob_WOLLUMHANG, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WOLLUMHANG, { 1, 0 } },
+    { ob_LEDERWAMS, 7200, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_LEDERWAMS, { 2, 0 } },
+    { ob_WAFFENROCK, 8640, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENROCK, { 2, 0 } },
+    { ob_GOLDGEWIRKTE_SCHAERPE, 4320, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_GOLDGEWIRKTE_SCHAERPE, { 3, 0 } },
+    { ob_ZAUBERHUT, 4320, -1, 1.5f, 0x00000000, ai_UseEventGood, TXT_OBJ_ANWENDUNG_ZAUBERHUT, { 3, 0 } },
+    { ob_TRAUMGIFT, 0, -1, 1.5f, 0x00800000, ai_UseGoodDrainActionPoints, TXT_OBJ_ANWENDUNG_TRAUMGIFT, { 4, 0 } },
+    { ob_WAFFENGIFT, 1440, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_WAFFENGIFT, { 4, 0 } },
+    { ob_TRUNK_DER_ARBEITSFREUDE, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DER_ARBEITSFREUDE, { 4, 0 } },
+    { ob_BRODEM_DER_VERGESSLICHKEIT, 0, -1, 1.5f, 0x04000000, ai_UseGoodDrainSkill, TXT_OBJ_ANWENDUNG_BRODEM_DER_VERGESSLICHKEIT, { 4, 0 } },
+    { ob_BRODEM_DER_BERSERKERWUT, 0, -1, 1.5f, 0x08000000, ai_UseGoodHarmBuilding, TXT_OBJ_ANWENDUNG_BRODEM_DER_BERSERKERWUT, { 4, 0 } },
+    { ob_BRODEM_DER_FAEULNIS, 0, -1, 1.5f, 0x10000000, ai_UseGoodSpoilStock, TXT_OBJ_ANWENDUNG_BRODEM_DER_FAEULNIS, { 5, 0 } },
+    { ob_DUFT_DER_WILLFAEHRIGKEIT, 1440, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_WILLFAEHRIGKEIT, { 5, 0 } },
+    { ob_DUFT_DER_BLINDEN_EIFERSUCHT, 0, 17, 1.5f, 0x20000000, ai_UseGoodCharmOfficials, TXT_OBJ_ANWENDUNG_DUFT_DER_BLINDEN_EIFERSUCHT, { 5, 0 } },
+    { ob_DUFT_DER_MANIPULATION, 2880, 17, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_DUFT_DER_MANIPULATION, { 5, 0 } },
+    { ob_SCHLAFTRUNK, 1440, 18, 1.5f, 0x00000000, ai_UsePayGood, TXT_OBJ_ANWENDUNG_SCHLAFTRUNK, { 5, 0 } },
+    { ob_LAEHMUNGSGIFT, 0, -1, 1.5f, 0x40000000, ai_UseGoodDrainActionPoints8, TXT_OBJ_ANWENDUNG_LAEHMUNGSGIFT, { 6, 0 } },
+    { ob_ANGSTGIFT, 0, -1, 1.5f, 0x80000000, ai_UseGoodHoldRound, TXT_OBJ_ANWENDUNG_ANGSTGIFT, { 6, 0 } },
+    { ob_ANTIDOT, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_ANTIDOT, { 6, 0 } },
+    { ob_MAGISCHE_TINTE, 2880, -1, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_MAGISCHE_TINTE, { 6, 0 } },
+    { ob_TRUNK_DES_7_SINNS, 1440, 18, 1.5f, 0x00000000, 0, TXT_OBJ_ANWENDUNG_TRUNK_DES_7_SINNS, { 6, 0 } },
     { 0x0, 0, -1, 0.0f, 0x00000000, 0, 0x0, { 0, 0 } },
 };
 /* clang-format on */

@@ -1122,7 +1122,7 @@ int aip_ExecPamphlet(AICHAR *p, AIARG *in, AIARG *m) {
   o = gm_FindChar(m->ref);
   if (o == 0)
     return 0;
-  gm_BuildQuery(1, 5, 10);
+  gm_BuildQuery(1, 5, gt_MARKTPLATZ);
   msg.type = 0x35;
   msg.to = p->netId;
   msg.fromId = msg.to;
@@ -1199,9 +1199,9 @@ int ai_TrustedOfTwo(AICHAR *p, AICHAR *b, AICHAR *c, int *k) {
   wc = gm_GetSkill(c, 4);
   x1 = db * 0.66 + wb * 0.34;
   x2 = dc * 0.66 + wc * 0.34;
-  if (ai_InventoryHas(b, 0x2be) != 0)
+  if (ai_InventoryHas(b, ob_DUFT_DER_WILLFAEHRIGKEIT) != 0)
     db += 0.2f;
-  if (ai_InventoryHas(c, 0x2be) != 0)
+  if (ai_InventoryHas(c, ob_DUFT_DER_WILLFAEHRIGKEIT) != 0)
     dc += 0.2f;
   if (abs((int)(db - dc)) * 0.66 > abs((int)(wb - wc)) * 0.33)
     *k = 1;
@@ -1232,7 +1232,7 @@ int ai_TrustedOfFour(unsigned char k, AICHAR *p, int *ids, int *out) {
       sc[i] = -1000.0f;
     } else {
       sc[i] = gm_Liking(c[i]->id, p->id, 1) + f;
-      if (ai_InventoryHas(c[i], 0x2be) != 0)
+      if (ai_InventoryHas(c[i], ob_DUFT_DER_WILLFAEHRIGKEIT) != 0)
         sc[i] += 0.2f;
       if ((c[i]->flags1cc & AIPER_F1CC_DISTRUST) != 0)
         sc[i] -= 0.2f;
@@ -1278,11 +1278,11 @@ int ai_FindDarkCornerTarget(AICHAR *p, AIARG *a, AIARG *b) {
   AIBLD *bld;
   AIOBJ *o, *o2;
 
-  for (bld = gm_BuildQuery(2, 4, p->id, 5, 0x16); bld != 0;
+  for (bld = gm_BuildQuery(2, 4, p->id, 5, gt_WIRTSHAUS); bld != 0;
        bld = gm_BuildNext()) {
     if (ai_BTypesPtr[bld->type].cap247 > 1 &&
-        (o = gm_Query(bld->objList, 1, 0, 0x120)) != 0 &&
-        (o2 = gm_Query(o->list, 1, 0, 300)) != 0 &&
+        (o = gm_Query(bld->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM)) != 0 &&
+        (o2 = gm_Query(o->list, 1, 0, ob_DUNKLE_ECKE)) != 0 &&
         he_FindEvent(2, 0, 0x74, 3, bld->id) == 0) {
       a->kind = 4;
       a->ref = bld->id;
@@ -1336,13 +1336,13 @@ int ai_DecideBuyDunkleEcke(AICHAR *p, AIARG *a, AIARG *b) {
     money = gm_GetGoodsValue(p);
     memset(shops, 0, sizeof(shops));
     n = 0;
-    bld = gm_BuildQuery(1, 5, 0x16);
+    bld = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     if (bld != 0) {
       do {
         if (bld->owner != 0xffff && bld->owner != p->id &&
             ai_BTypesPtr[bld->type].cap247 > 1 &&
-            (o = gm_Query(bld->objList, 1, 0, 0x120)) != 0 &&
-            (o = gm_Query(o->list, 1, 0, 300)) != 0) {
+            (o = gm_Query(bld->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM)) != 0 &&
+            (o = gm_Query(o->list, 1, 0, ob_DUNKLE_ECKE)) != 0) {
           shops[n].bld = bld;
           shops[n].obj = o;
           n++;
@@ -1396,10 +1396,10 @@ int ai_ExecBuyDunkleEcke(AICHAR *p, AIARG *a, AIARG *b) {
   bld = gm_BuildQuery(1, 1, b->ref);
   if (bld == 0)
     return 0;
-  o = gm_Query(bld->objList, 1, 0, 0x120);
+  o = gm_Query(bld->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
   if (o == 0)
     return 0;
-  o = gm_Query(o->list, 1, 0, 300);
+  o = gm_Query(o->list, 1, 0, ob_DUNKLE_ECKE);
   if (o == 0)
     return 0;
   i = 0;
@@ -1458,8 +1458,8 @@ int ai_DecideBlutrache(int a, AICHAR *p, int c, AIARG *m, AIARG *m2) {
     return 0;
   b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
-        gm_Query(b->objList, 2, 6, 0, 0x27c) != 0) {
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == gt_ZIGEUNERLAGER &&
+        gm_Query(b->objList, 2, 6, 0, ob_AELTESTENHAUT) != 0) {
       if (best == 0) {
         best = b;
         bestv = gm_BathObjectCount(b);
@@ -1562,8 +1562,8 @@ int ai_DecideVerfluchen(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
     return 0;
   b = ai_lpBuildings;
   for (i = 0x100; i != 0; i--) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
-        gm_Query(b->objList, 2, 6, 0, 0x28a) != 0) {
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == gt_ZIGEUNERLAGER &&
+        gm_Query(b->objList, 2, 6, 0, ob_WAHRSAGERWAGEN) != 0) {
       if (best == 0) {
         best = b;
         bestv = gm_CurseObjectCount(b);
@@ -1639,7 +1639,7 @@ int ai_DecideTheater(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
     for (i = 0x100; i != 0; i--) {
       if (b->type != 0 && b->owner == p->id) {
         bt = &ai_BTypesPtr[b->type];
-        if (bt->kind == 0x1f && gm_Query(b->objList, 2, 6, 0, 0x27f) != 0 &&
+        if (bt->kind == gt_ZIGEUNERLAGER && gm_Query(b->objList, 2, 6, 0, ob_ZIRKUSZELT) != 0 &&
             ai_FindCurseEvent(b) == 0) {
           if (best == 0) {
             k = bt->cap247 != 2 ? 4 : 7;
@@ -1715,8 +1715,8 @@ int ai_DecideEhrerbietung(int a, AICHAR *p, int c, AIARG *m, AIARG *o2) {
     return 0;
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++, b++) {
-    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == 0x1f &&
-        gm_Query(b->objList, 2, 6, 0, 0x276) != 0) {
+    if (b->type != 0 && b->owner == p->id && ai_BTypesPtr[b->type].kind == gt_ZIGEUNERLAGER &&
+        gm_Query(b->objList, 2, 6, 0, ob_AELTESTENWAGEN) != 0) {
       flags = PARTNER_FLAGS_ANY;
       if (ai_PickPartnerChain(p, 1, (int *)&flags, 0.0f,
                               (float)util_Random(0x20) + 25.0f, &id) == 0)

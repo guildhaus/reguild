@@ -545,29 +545,29 @@ void he_RunProduktion(AIJOB *ev) {
               goto wait;
             txt_Format(text, TXT_NEV_PRODUKTION_ROHSTOFF_FEHLT, bld,
                        p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-            if (bt->kind == 7)
+            if (bt->kind == gt_KIRCHE)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_01");
-            else if (bt->kind == 8)
+            else if (bt->kind == gt_KRAEUTERLADEN)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_03");
-            else if (bt->kind == 0xb)
+            else if (bt->kind == gt_WALDSTUECK)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_05");
-            else if (bt->kind == 0xc)
+            else if (bt->kind == gt_STEINBRUCH)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_07");
-            else if (bt->kind == 0xd)
+            else if (bt->kind == gt_MINE)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_09");
-            else if (bt->kind == 0xe)
+            else if (bt->kind == gt_PARFUMERIE)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_11");
-            else if (bt->kind == 0x12)
+            else if (bt->kind == gt_SCHMIEDE)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_13");
-            else if (bt->kind == 0x14)
+            else if (bt->kind == gt_STEINMETZ)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_15");
-            else if (bt->kind == 0x15)
+            else if (bt->kind == gt_TISCHLER)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_17");
-            else if (bt->kind == 0x16)
+            else if (bt->kind == gt_WIRTSHAUS)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_19");
-            else if (bt->kind == 0x1e)
+            else if (bt->kind == gt_DOMIZIL)
               strcpy(name, "_NACHRICHTEN_DOMIZIL_02");
-            else if (bt->kind == 0x20 || bt->kind == 0x1f || bt->kind == 0x1d)
+            else if (bt->kind == gt_SCHNEIDEREI || bt->kind == gt_ZIGEUNERLAGER || bt->kind == gt_FRIEDHOF)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_20");
           }
           if (ai_Chars[bld->owner].kind == 6 ||
@@ -631,7 +631,7 @@ void he_RunProduktion(AIJOB *ev) {
           if (worker->flags1cc & 4)
             fv = ahm_PlaceFactor(worker, p->productionGood) * fv;
           sum +=
-              ai_InventoryHas(&ai_Chars[bld->owner], 0x2ba) ? fv * 1.25f : fv;
+              ai_InventoryHas(&ai_Chars[bld->owner], ob_TRUNK_DER_ARBEITSFREUDE) ? fv * 1.25f : fv;
         }
         n++;
       }
@@ -651,7 +651,7 @@ void he_RunProduktion(AIJOB *ev) {
          (bld->workRate - 2) * 0.1) *
         p->productionStaff;
     if (gm_FindById(0, &store, 0, p->productionStore) == 0 ||
-        (store->type != 0x2a && store->type != 0x116)) {
+        (store->type != ob_LAGERFLAECHE && store->type != ob_LAGERFLAECHE_ALLGEMEIN)) {
       he_FreeEvent(ev);
       return;
     }
@@ -709,27 +709,27 @@ void he_RunProduktion(AIJOB *ev) {
     lacking:
       txt_Format(text, TXT_NEV_PRODUKTION_ROHSTOFF_FEHLT, bld,
                  p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-      if (bt->kind == 7)
+      if (bt->kind == gt_KIRCHE)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_01");
-      else if (bt->kind == 8)
+      else if (bt->kind == gt_KRAEUTERLADEN)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_03");
-      else if (bt->kind == 0xb)
+      else if (bt->kind == gt_WALDSTUECK)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_05");
-      else if (bt->kind == 0xc)
+      else if (bt->kind == gt_STEINBRUCH)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_07");
-      else if (bt->kind == 0xd)
+      else if (bt->kind == gt_MINE)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_09");
-      else if (bt->kind == 0xe)
+      else if (bt->kind == gt_PARFUMERIE)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_11");
-      else if (bt->kind == 0x12)
+      else if (bt->kind == gt_SCHMIEDE)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_13");
-      else if (bt->kind == 0x14)
+      else if (bt->kind == gt_STEINMETZ)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_15");
-      else if (bt->kind == 0x15)
+      else if (bt->kind == gt_TISCHLER)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_17");
-      else if (bt->kind == 0x16)
+      else if (bt->kind == gt_WIRTSHAUS)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_19");
-      else if (bt->kind == 0x20 || bt->kind == 0x1f || bt->kind == 0x1d)
+      else if (bt->kind == gt_SCHNEIDEREI || bt->kind == gt_ZIGEUNERLAGER || bt->kind == gt_FRIEDHOF)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_20");
     }
     mainObj = gm_BuildingMainObject(bld);
@@ -1100,7 +1100,7 @@ void he_RunTrade(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  cargo = gm_Query(cart->list, 1, 0, 0x1dd);
+  cargo = gm_Query(cart->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
   slots = cargo->lvl1c < 3 ? cargo->lvl1c : 3;
   found = 0;
   for (i = 0; found == 0 && i < slots; i++) {
@@ -1108,11 +1108,11 @@ void he_RunTrade(AIJOB *ev) {
       found = 1;
   }
   if (found == 0) {
-    if ((store = gm_Query(bld->objList, 2, 6, 0, 0x2a)) != 0) {
+    if ((store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE)) != 0) {
       for (g = gm_Query(cargo->list, 1, 5); g != 0; g = gm_QueryNext())
         t->tradeMoveSlot = cm_SendExSellObject(
             store->objId, cargo->objId, g->id, g->count, ai_OwnPlayer, 0);
-    } else if ((store = gm_Query(bld->objList, 2, 6, 0, 0x116)) != 0) {
+    } else if ((store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN)) != 0) {
       for (g = gm_Query(cargo->list, 1, 5); g != 0; g = gm_QueryNext())
         t->tradeMoveSlot = cm_SendExSellObject(
             store->objId, cargo->objId, g->id, g->count, ai_OwnPlayer, 0);
@@ -1131,10 +1131,10 @@ void he_RunTrade(AIJOB *ev) {
       if (t->tradeSell[i] != 0 && t->tradeSellBld[i] == bld->id) {
         g = gm_Query(cargo->list, 1, 0, t->tradeSell[i]);
         if (g != 0) {
-          if (ai_BTypesPtr[bld->type].kind == 0xa)
+          if (ai_BTypesPtr[bld->type].kind == gt_MARKTPLATZ)
             store = gm_FindMarketObject(t->tradeSell[i]);
-          else if ((store = gm_Query(bld->objList, 2, 6, 0, 0x2a)) == 0)
-            store = gm_Query(bld->objList, 2, 6, 0, 0x116);
+          else if ((store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE)) == 0)
+            store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
           if (store != 0) {
             int have, put, price;
 
@@ -1165,15 +1165,15 @@ void he_RunTrade(AIJOB *ev) {
     }
     for (i = 0; i < slots; i++) {
       if (t->tradeBuy[i] != 0 && t->tradeBuyBld[i] == bld->id) {
-        if (ai_BTypesPtr[bld->type].kind == 0xa)
+        if (ai_BTypesPtr[bld->type].kind == gt_MARKTPLATZ)
           store = gm_FindMarketObject(t->tradeBuy[i]);
-        else if ((store = gm_Query(bld->objList, 2, 6, 0, 0x2a)) == 0)
-          store = gm_Query(bld->objList, 2, 6, 0, 0x116);
+        else if ((store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE)) == 0)
+          store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
         if (store != 0) {
           g = gm_Query(store->list, 1, 0, t->tradeBuy[i]);
           if (g == 0)
             continue;
-          if (ai_BTypesPtr[bld->type].kind == 0xa)
+          if (ai_BTypesPtr[bld->type].kind == gt_MARKTPLATZ)
             price = (int)(gm_GoodsPrice(g->id, ai_OwnPlayer) * 1.1);
           else
             price =

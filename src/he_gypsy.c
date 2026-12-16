@@ -930,7 +930,7 @@ void he_RunTrialScene(AIJOB *e) {
     grp = 0;
     bld = gm_FindBuildingById(e->from);
     if (bld != 0)
-      grp = gm_Query(bld->objList, 1, 0, 0x27f);
+      grp = gm_Query(bld->objList, 1, 0, ob_ZIRKUSZELT);
     gm_AddTime(&e->end, 2, 0, 0);
     if (grp != 0) {
       ch = &ai_Chars[bld->owner];
@@ -1365,7 +1365,7 @@ void he_EventGoodMoney(AICHAR *per) {
 void he_EventGoodRefund(AICHAR *per) {
   float f;
 
-  f = gm_GoodsPrice(0x2b7, ai_OwnPlayer);
+  f = gm_GoodsPrice(ob_ZAUBERHUT, ai_OwnPlayer);
   cm_SendMoveGoodsUnchecked(per->netId, -1, ai_OwnPlayer,
                             (int)((util_RandomF() * 2.0f + 1.0f) * f));
 }

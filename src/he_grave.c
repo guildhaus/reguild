@@ -950,7 +950,7 @@ void he_AllocMasterWork(AIJOB *e) {
   int i, n = 0;
   AIJOB *p = e;
   AIBLD *bld = gm_BuildQuery(1, 1, e->from);
-  struct AIOBJ *grp = gm_Query(bld->objList, 2, 0, 0xfd, 6);
+  struct AIOBJ *grp = gm_Query(bld->objList, 2, 0, ob_AUSSEN_RAUM, 6);
   AICHAR *w;
 
   for (i = 0; i < 4; i++) {
@@ -1028,14 +1028,14 @@ void he_RunMasterWork(AIJOB *e) {
   bld = gm_BuildQuery(1, 1, e->from);
   if (bld != 0) {
     bt = &ai_BTypesPtr[bld->type];
-    store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
+    store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (store == 0)
       e->stage = -1;
   } else
     e->stage = -1;
   if (e->stage == 0) {
     minutes = gm_MinutesBetween(&p->masterworkSince, &ai_Time_rec);
-    if (bt->kind == 0x1d) {
+    if (bt->kind == gt_FRIEDHOF) {
       rate = gm_BuildingSkill(bld, 0x12, 1) * 0.01f;
     } else {
       rate = gm_BuildingSkill(bld, 0x1e, 1) * 0.01f;
@@ -1066,7 +1066,7 @@ void he_RunMasterWork(AIJOB *e) {
     if (n != 0) {
       cm_SendExSellObject(store->objId, -1, p->masterworkGood, n, ai_OwnPlayer,
                           0);
-      if (bt->kind == 0x1f) {
+      if (bt->kind == gt_ZIGEUNERLAGER) {
         txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN,
                    TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 31, bld);
         strcpy(voice, "_NACHRICHTEN_ZIGEUNER_03");
@@ -1094,7 +1094,7 @@ void he_RunMasterWork(AIJOB *e) {
                                  bld->id, -1, 0, voice);
       }
     } else {
-      if (bt->kind == 0x1f) {
+      if (bt->kind == gt_ZIGEUNERLAGER) {
         txt_Format(text,
                    TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN_KEIN_PLATZ,
                    TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 31, bld);
@@ -1131,7 +1131,7 @@ void he_AllocGraveCare(AIJOB *e) {
   if (per != 0) {
     bld = gm_FindBuildingById(e->from);
     if (bld != 0) {
-      grp = gm_Query(bld->objList, 1, 0, 0xfd);
+      grp = gm_Query(bld->objList, 1, 0, ob_AUSSEN_RAUM);
       sv_MoveToGroup(bld, grp, per->id, e);
       p->graveCareCare = 0.0f;
       p->graveCareLeft = 0x1fe;
@@ -1701,7 +1701,7 @@ void he_AnswerGraveLease(AIJOB *e) {
   int n;
 
   bld = gm_BuildQuery(1, 1, l->graveLeaseBld);
-  if (bld == 0 || ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (bld == 0 || ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return;
   per = gm_FindChar(e->netId);
   if (per == 0)
@@ -1725,7 +1725,7 @@ void he_ExamCancelled(AIJOB *e) {
   AIBLD *bld = gm_BuildQuery(1, 1, e->bldId);
   AICHAR *per;
 
-  if (bld == 0 || ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (bld == 0 || ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return;
   gv_OrderSetGraveHolder(0, bld, e->graveSize, e->graveEntry);
   per = gm_FindChar(e->netId);
@@ -1823,7 +1823,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
 
   switch (e->stage) {
   case 0:
-    bld = gm_BuildQuery(1, 5, 0x1d);
+    bld = gm_BuildQuery(1, 5, gt_FRIEDHOF);
     while (bld != 0) {
       if (bld->owner != 0xffff) {
         chance = (float)gm_BuildingSkill(bld, 0x15, 1) * 0.0025f;
@@ -1872,7 +1872,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
     e->stage++;
     break;
   case 1:
-    for (bld = gm_BuildQuery(1, 5, 0x1d); bld != 0; bld = gm_BuildNext()) {
+    for (bld = gm_BuildQuery(1, 5, gt_FRIEDHOF); bld != 0; bld = gm_BuildNext()) {
       n = 0;
       master = gm_FindCharacterByMaster(bld);
       for (ch = ai_Chars; (intptr_t)ch < (intptr_t)&ai_Chars[768]; ch++) {
@@ -1959,9 +1959,9 @@ void he_RunGraveyardTheft(AIJOB *ev) {
     he_FreeEvent(ev);
     return;
   }
-  store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
+  store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
   if (store == 0)
-    store = gm_Query(bld->objList, 2, 6, 0, 0x116);
+    store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
   main = gm_BuildingMainObject(bld);
   if (store == 0)
     goto done;

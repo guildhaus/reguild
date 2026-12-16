@@ -518,13 +518,13 @@ void he_RunSale(AIJOB *e) {
       return;
     }
     ty = p->type;
-    if (ty == 0x1f9)
+    if (ty == ob_GRAEBER_KLEIN)
       gv_OrderOpenSize(&ai_Chars[b->owner], b, 1);
-    else if (ty == 0x1fd)
+    else if (ty == ob_GRAEBER_MITTEL)
       gv_OrderOpenSize(&ai_Chars[b->owner], b, 2);
-    else if (ty == 0x201)
+    else if (ty == ob_GRUFT)
       gv_OrderOpenSize(&ai_Chars[b->owner], b, 3);
-    else if (ty == 0x12d) {
+    else if (ty == ob_STAMMTISCH) {
       AIMSG msg;
 
       D3_ZERO(&msg, sizeof(msg));
@@ -542,9 +542,9 @@ void he_RunSale(AIJOB *e) {
 
       q = gm_Query(b->objList, 1, 1, s->saleObj);
       g = (&ai_Goods[s->orderGood]);
-      if (q != 0 && q->type != 0xfd) {
+      if (q != 0 && q->type != ob_AUSSEN_RAUM) {
         tid = 0x606;
-        if (ai_BTypesPtr[b->type].kind != 6) {
+        if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
           if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
@@ -560,7 +560,7 @@ void he_RunSale(AIJOB *e) {
                                b->id, s->saleObj, jump, "_NACHRICHTEN_HS_53");
       } else {
         tid = 0x606;
-        if (ai_BTypesPtr[b->type].kind != 6) {
+        if (ai_BTypesPtr[b->type].kind != gt_GEFAENGNIS) {
           AICHAR *m = gm_FindCharacterByMaster(b);
 
           if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0 &&
@@ -819,7 +819,7 @@ void he_RunHire(AIJOB *e) {
     tgt = h->hireTarget;
     if (tgt != 0) {
       if (tgt == -1) {
-        o = gm_Query(b->objList, 1, 0, 0xfd);
+        o = gm_Query(b->objList, 1, 0, ob_AUSSEN_RAUM);
         tgt = o != 0 ? o->objId : -1;
       }
     } else {
@@ -884,11 +884,11 @@ void he_AllocTransport(AIJOB *e) {
   to = gm_BuildQuery(1, 1, t->transportGoal);
   if (to == 0)
     goto fail;
-  if (ai_BTypesPtr[to->type].kind == 0xa && o != 0 && (o->flags20 & 1) != 0) {
+  if (ai_BTypesPtr[to->type].kind == gt_MARKTPLATZ && o != 0 && (o->flags20 & 1) != 0) {
     best = to;
     mind = 1e8f;
     d3_PointToWorld(from->object, &from->object->pos, &p1.v);
-    for (b = gm_BuildQuery(1, 5, 0xa); b != 0; b = gm_BuildNext()) {
+    for (b = gm_BuildQuery(1, 5, gt_MARKTPLATZ); b != 0; b = gm_BuildNext()) {
       d3_PointToWorld(b->object, &b->object->pos, &p2.v);
       dx = p2.x - p1.x;
       dy = p2.y - p1.y;
@@ -943,9 +943,9 @@ void he_AllocTransport(AIJOB *e) {
     drv = gm_FindBuildingById(o->bldId);
     ch = o->sceneObj;
     ch->walkSpeed = o->fill * 0.01f * 0.5 + 0.9;
-    if (o->type == 0x136)
+    if (o->type == ob_KARREN_GROSS)
       ch->walkSpeed = ch->walkSpeed - 0.4;
-    else if (o->type == 0x135)
+    else if (o->type == ob_KARREN_MITTEL)
       ch->walkSpeed = ch->walkSpeed + 0.3;
     if (drv != 0) {
       skill = gm_BuildingSkill(drv, 0x11, 1);
@@ -1059,8 +1059,8 @@ void he_TransportFromHome(AIJOB *e) {
   int sc;
   char text[0x400];
 
-  guards = gm_BuildQuery(1, 0, 0x44);
-  gm_BuildQuery(1, 0, 0x45);
+  guards = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
+  gm_BuildQuery(1, 0, gb_TRANSPORT_UMLAND);
   from = gm_BuildQuery(1, 1, t->transportStart);
   bt = &ai_BTypesPtr[from->type];
   to = gm_BuildQuery(1, 1, t->transportGoal);
@@ -1088,7 +1088,7 @@ void he_TransportFromHome(AIJOB *e) {
       if (gm_IsType10(to) != 0)
         txt_Format(text, TXT_NEV_TRANSPORT_STADTLOCATION);
       else {
-        if (bt->kind != 0x1d && bt->kind != 0x1f)
+        if (bt->kind != gt_FRIEDHOF && bt->kind != gt_ZIGEUNERLAGER)
           txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_ZU_HAUSE, 1,
                      TXT_NEV_TRANSPORT_ISTSIND, from, to->owner, to);
         else if (gm_IsType10(to) != 0)
@@ -1101,7 +1101,7 @@ void he_TransportFromHome(AIJOB *e) {
            (ai_PlayerBuilding != to &&
             (gm_IsType10(to) == 0 || sv_PanelShown == 0 ||
              ((sv_PanelShown->type < 0x92 || sv_PanelShown->type > 0x97) &&
-              sv_PanelShown->type != 0x2db)))) &&
+              sv_PanelShown->type != ob_MARKTSTAND_OKKULT)))) &&
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
         o = gm_BuildingMainObject(to);
         if (o != 0)
@@ -1137,8 +1137,8 @@ void he_TransportToHome(AIJOB *e) {
   char quick[0x104];
   char text[0x400];
 
-  guards = gm_BuildQuery(1, 0, 0x44);
-  gm_BuildQuery(1, 0, 0x45);
+  guards = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
+  gm_BuildQuery(1, 0, gb_TRANSPORT_UMLAND);
   from = gm_BuildQuery(1, 1, t->transportStart);
   to = gm_BuildQuery(1, 1, t->transportGoal);
   sc = d3_CurrentScene;
@@ -1156,7 +1156,7 @@ void he_TransportToHome(AIJOB *e) {
     t->transportStarted = 1;
   } else if (sv_IsCartAtDoor(tr, to) != 0) {
     t->transportRoute = cm_SendCartRoute(to->id, guards->id, tr->objId);
-    if (to->type == 0x47) {
+    if (to->type == gb_KONTOR) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlotsArr[to->playerSlot].name);
@@ -1165,7 +1165,7 @@ void he_TransportToHome(AIJOB *e) {
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
-    } else if (from->type == 0x47) {
+    } else if (from->type == gb_KONTOR) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
@@ -1177,15 +1177,15 @@ void he_TransportToHome(AIJOB *e) {
     } else {
       bt = &ai_BTypesPtr[to->type];
       icon = 0x609;
-      if (to->type == 0x1e)
+      if (to->type == gb_WALDSTUECK)
         strcpy(quick, "_NACHRICHTEN_HS_58");
-      else if (to->type == 0x1f)
+      else if (to->type == gb_STEINBRUCH)
         strcpy(quick, "_NACHRICHTEN_HS_57");
-      else if (to->type == 0x20)
+      else if (to->type == gb_MINE)
         strcpy(quick, "_NACHRICHTEN_HS_56");
       else
         quick[0] = 0;
-      if (bt->kind != 0x1d && bt->kind != 0x1f)
+      if (bt->kind != gt_FRIEDHOF && bt->kind != gt_ZIGEUNERLAGER)
         txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1,
                    TXT_NEV_TRANSPORT_ISTSIND, to->owner, to);
       else {
@@ -1239,8 +1239,8 @@ void he_TransportStadtStadt(AIJOB *ev) {
     char text[0x400];
     char err[0x400];
 
-    guards = gm_BuildQuery(1, 0, 0x44);
-    gm_BuildQuery(1, 0, 0x45);
+    guards = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
+    gm_BuildQuery(1, 0, gb_TRANSPORT_UMLAND);
     from = gm_BuildQuery(1, 1, t->transportStart);
     to = gm_BuildQuery(1, 1, t->transportGoal);
     if (t->transportAt == from->id && t->transportStarted == 0) {
@@ -1323,7 +1323,7 @@ void he_TransportStadtStadt(AIJOB *ev) {
                      && (gm_IsType10(to) == 0 || sv_PanelShown == 0
                          || (ai_PlayerBuilding != to
                              && (gm_IsType10(to) == 0
-                                 || ((sv_PanelShown->type < 0x92 || sv_PanelShown->type > 0x97) && sv_PanelShown->type != 0x2db))))))
+                                 || ((sv_PanelShown->type < 0x92 || sv_PanelShown->type > 0x97) && sv_PanelShown->type != ob_MARKTSTAND_OKKULT))))))
                 && (tr->flags20 & 1) == 0 && t->transportQuiet == 0) {
                 AIOBJ *mo = gm_BuildingMainObject(to);
 
@@ -1368,8 +1368,8 @@ void he_TransportHomeHome(AIJOB *e) {
   char quick[0x104];
   char text[0x400];
 
-  guards = gm_BuildQuery(1, 0, 0x44);
-  gm_BuildQuery(1, 0, 0x45);
+  guards = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
+  gm_BuildQuery(1, 0, gb_TRANSPORT_UMLAND);
   from = gm_BuildQuery(1, 1, t->transportStart);
   to = gm_BuildQuery(1, 1, t->transportGoal);
   sc = d3_CurrentScene;
@@ -1392,7 +1392,7 @@ void he_TransportHomeHome(AIJOB *e) {
         d3_GetHeightAt(d3_Scenes_afa5[u].hmap, &pos.v, &px, &pz, &py) != 0)
       cm_SendChrWalkTo(tr->objId, px, pz, u);
     cm_SendSetField(tr->objId, 0x13, 1, 0, 0x40);
-    if (to->type == 0x47) {
+    if (to->type == gb_KONTOR) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_FREMDE_STADT, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlotsArr[to->playerSlot].name);
@@ -1401,7 +1401,7 @@ void he_TransportHomeHome(AIJOB *e) {
           (tr->flags20 & 1) == 0 && t->transportQuiet == 0)
         he_MessageBoxQuickjump(ai_Chars[e->chr].netId, tr->objId, text, 0,
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_59");
-    } else if (from->type == 0x47) {
+    } else if (from->type == gb_KONTOR) {
       txt_Format(text, TXT_NEV_TRANSPORT_FERNHANDEL_ZU_HAUSE, 1,
                  TXT_NEV_TRANSPORT_ISTSIND,
                  ai_PlayerSlotsArr[from->playerSlot].name, to->owner, to);
@@ -1412,15 +1412,15 @@ void he_TransportHomeHome(AIJOB *e) {
                                0x609, to->id, -1, 0, "_NACHRICHTEN_HS_60");
     } else {
       bt = &ai_BTypesPtr[to->type];
-      if (to->type == 0x1e)
+      if (to->type == gb_WALDSTUECK)
         strcpy(quick, "_NACHRICHTEN_HS_58");
-      else if (to->type == 0x1f)
+      else if (to->type == gb_STEINBRUCH)
         strcpy(quick, "_NACHRICHTEN_HS_57");
-      else if (to->type == 0x20)
+      else if (to->type == gb_MINE)
         strcpy(quick, "_NACHRICHTEN_HS_56");
       else
         quick[0] = 0;
-      if (bt->kind != 0x1d && bt->kind != 0x1f)
+      if (bt->kind != gt_FRIEDHOF && bt->kind != gt_ZIGEUNERLAGER)
         txt_Format(text, TXT_NEV_TRANSPORT_UMLAND_AUSSENLOCATION, 1,
                    TXT_NEV_TRANSPORT_ISTSIND, to->owner, to);
       else if (gm_IsType10(to) != 0)
@@ -1484,8 +1484,8 @@ void he_RunTransport(AIJOB *e) {
       return;
     e->exSlot = -1;
   }
-  guards = gm_BuildQuery(1, 0, 0x44);
-  market = gm_BuildQuery(1, 0, 0x45);
+  guards = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
+  market = gm_BuildQuery(1, 0, gb_TRANSPORT_UMLAND);
   from = gm_BuildQuery(1, 1, t->transportStart);
   to = gm_BuildQuery(1, 1, t->transportGoal);
   if (guards == 0 || from == 0 || to == 0 || market == 0)
@@ -1595,7 +1595,7 @@ void he_RunTransport(AIJOB *e) {
       return;
     pl = ai_OwnPlayer;
     b = gm_BuildQuery(1, 1, t->transportGoal);
-    if (b->type == 0x47)
+    if (b->type == gb_KONTOR)
       pl = (char)b->playerSlot;
     rt_UnloadAtPoint(tr, pl);
     e->exSlot = cm_SendExSetHE(5, e);
@@ -1610,7 +1610,7 @@ void he_RunTransport(AIJOB *e) {
     }
     if (ai_IsBuildingOpen(b, 0, 0) != 0) {
       pl = ai_OwnPlayer;
-      if (b->type == 0x47)
+      if (b->type == gb_KONTOR)
         pl = (char)b->playerSlot;
       rt_LoadAtPoint(tr, pl);
       e->exSlot = cm_SendExSetHE(-1, e);
@@ -1974,7 +1974,7 @@ void he_RunSlotOrder(AIJOB *e) {
     if (b == 0)
       break;
     bt = &ai_BTypesPtr[b->type];
-    if (o->type != 0x116) {
+    if (o->type != ob_LAGERFLAECHE_ALLGEMEIN) {
       lim0 = bt->min0;
       lim1 = bt->min1;
     } else {
@@ -2157,7 +2157,7 @@ void he_RunHerbGathering(AIJOB *e) {
           best = 1e8f;
           obj = b->object;
           d3_PointToWorld(obj, &obj->pos, &at.v);
-          for (f = gm_BuildQuery(1, 5, 0xb); f != 0; f = gm_BuildNext()) {
+          for (f = gm_BuildQuery(1, 5, gt_WALDSTUECK); f != 0; f = gm_BuildNext()) {
             obj = f->object;
             d3_PointToWorld(obj, &obj->pos, &pos.v);
             dx = pos.x - at.x;
@@ -2253,7 +2253,7 @@ void he_RunHerbGathering(AIJOB *e) {
           if (c != 0)
             sv_MoveToGroup(0, 0, c->id, 0);
         }
-        o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+        o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
         if (o == 0)
           break;
         season = gm_ClockSeason(&ai_Time_rec);
@@ -2372,10 +2372,10 @@ void he_RunAnimalHunt(AIJOB *e) {
       e->stage = -1;
       return;
     }
-    q = gm_Query(b->objList, 1, 0, 0xdd);
+    q = gm_Query(b->objList, 1, 0, ob_KRAEUTERLADEN_MODRIGER_KELLER);
     if (q == 0)
       q = gm_BuildingMainObject(b);
-    o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (o != 0) {
       m = gm_FindCharacterByMaster(b);
       rate = gm_BuildingSkill(b, 0xb, 1) * 0.01 + 1.0;
@@ -2507,10 +2507,10 @@ void he_RunStudy(AIJOB *e) {
     if (m == 0 || (m->flags1b4 & 1) == 0) {
       q = 0;
       bt = &ai_BTypesPtr[b->type];
-      if (bt->kind == 4)
-        q = gm_Query(b->objList, 1, 0, 0x60);
-      else if (bt->kind == 0x13)
-        q = gm_Query(b->objList, 1, 0, 0x145);
+      if (bt->kind == gt_DIEBESGILDE)
+        q = gm_Query(b->objList, 1, 0, ob_DIEBESGILDE_TRAININGSRAUM);
+      else if (bt->kind == gt_STADTWACHE)
+        q = gm_Query(b->objList, 1, 0, ob_STADTWACHE_MANNSCHAFTSRAUM);
       if (q == 0)
         q = gm_GetGebaeudeHauptraum(b);
       if (q != 0) {
@@ -2563,9 +2563,9 @@ void he_AllocSabotage(AIJOB *e) {
   e->end = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
   if (e->from == -1) {
-    b = gm_BuildQuery(1, 5, 0x16);
+    b = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     if (b == 0)
-      b = gm_BuildQuery(1, 5, 0xf);
+      b = gm_BuildQuery(1, 5, gt_RATHAUS);
     if (b != 0)
       e->from = b->id;
   }
@@ -2730,7 +2730,7 @@ void he_RunSabotage(AIJOB *e) {
     me = &ai_Chars[e->chr];
     chance = gm_Mix(me, owner, 2);
     ok = 0;
-    if (util_RandomF() + chance >= 1.0f && ai_InventoryHas(owner, 0x2c0) == 0) {
+    if (util_RandomF() + chance >= 1.0f && ai_InventoryHas(owner, ob_DUFT_DER_MANIPULATION) == 0) {
       ok = 1;
       txt_Format(text, TXT_MN_FINSTERE_EVENT_AUSWIRKUNGEN_SABOTAGE, owner->id,
                  b);
@@ -2759,7 +2759,7 @@ void he_RunSabotage(AIJOB *e) {
     if (!ok) {
       owner = &ai_Chars[b->owner];
       me = &ai_Chars[e->chr];
-      if (ai_InventoryHas(owner, 0x2c0) != 0) {
+      if (ai_InventoryHas(owner, ob_DUFT_DER_MANIPULATION) != 0) {
         gm_SendMoneyDelta(me->netId, -1);
         if (me->kind == 6 || me->kind == 7) {
           txt_Format(text, TXT_OBJ_SUB_MB_TAETER_DUFT_DER_MANIPULATION_SABOTAGE,
@@ -3146,9 +3146,9 @@ void he_AllocBrawl(AIJOB *e) {
   gm_FindChar(br->brawlVictim);
   e->end = ai_Time_rec;
   if (e->from == -1) {
-    b = gm_BuildQuery(1, 5, 0x16);
+    b = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     if (b == 0)
-      b = gm_BuildQuery(1, 5, 0xf);
+      b = gm_BuildQuery(1, 5, gt_RATHAUS);
     if (b != 0)
       e->from = b->id;
   }
@@ -3312,7 +3312,7 @@ void he_RunBrawl(AIJOB *e) {
       return;
     }
     won = ai_BrawlWin(me, victim, &out);
-    if (ai_InventoryHas(victim, 0x2c0) != 0) {
+    if (ai_InventoryHas(victim, ob_DUFT_DER_MANIPULATION) != 0) {
       gm_SendMoneyDelta(me->netId, -1);
       if (me->kind == 6 || me->kind == 7) {
         txt_Format(text,
@@ -3328,7 +3328,7 @@ void he_RunBrawl(AIJOB *e) {
       e->stage++;
       return;
     }
-    if (ai_InventoryHas(victim, 0x17c) != 0) {
+    if (ai_InventoryHas(victim, ob_FAHNENBRAEU_PILSENER) != 0) {
       if (me->kind == 6 || me->kind == 7) {
         txt_Format(text, TXT_OBJ_SUB_MB_TAETER_VERPRUEGELN);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
@@ -3346,7 +3346,7 @@ void he_RunBrawl(AIJOB *e) {
                    victim->id);
         he_ShowNews(me->netId, -1, text, 0, 0x5fa, 0);
       }
-      if (ai_InventoryHas(victim, 0x2b4) != 0)
+      if (ai_InventoryHas(victim, ob_LEDERWAMS) != 0)
         gm_SendMoneyDelta(br->brawlVictim, -1);
       else
         gm_SendMoneyDelta(br->brawlVictim, -2);
@@ -3412,7 +3412,7 @@ void he_AllocTheft(AIJOB *e) {
     return;
   }
   bt = &ai_BTypesPtr[b->type];
-  if (bt->kind == 0xd || bt->kind == 0xc || bt->kind == 0xb) {
+  if (bt->kind == gt_MINE || bt->kind == gt_STEINBRUCH || bt->kind == gt_WALDSTUECK) {
     he_FreeEvent(e);
     return;
   }
@@ -3420,7 +3420,7 @@ void he_AllocTheft(AIJOB *e) {
   t->theftRounds = 0;
   if (b->masterId != 0xffff) {
     master = &ai_Chars[b->masterId];
-    if (master != 0 && (e->opts & 2) != 0 && b->type != 0x27) {
+    if (master != 0 && (e->opts & 2) != 0 && b->type != gb_RAUBRITTERFESTE) {
       for (i = 0; i < 768; i++) {
         if ((ai_Chars[i].kind == 6 || ai_Chars[i].kind == 7) &&
             ai_Chars[i].netId != master->netId) {
@@ -3432,7 +3432,7 @@ void he_AllocTheft(AIJOB *e) {
       }
     }
   }
-  if (bt->kind == 5 && master != 0 && master->kind != 6 && master->kind != 7 &&
+  if (bt->kind == gt_GELDLEIHE && master != 0 && master->kind != 6 && master->kind != 7 &&
       (n = gm_SumListMoney(b->objList)) != 0)
     cm_SendMoveGoods(master->netId, b->id, ai_OwnPlayer, n);
   e->exSlot = -1;
@@ -3466,12 +3466,12 @@ void he_RunTheft(AIJOB *e) {
         return;
       }
       bt = &ai_BTypesPtr[b->type];
-      if (bt->kind == 0xd || bt->kind == 0xc || bt->kind == 0xb) {
+      if (bt->kind == gt_MINE || bt->kind == gt_STEINBRUCH || bt->kind == gt_WALDSTUECK) {
         he_FreeEvent(e);
         return;
       }
       if ((e->opts & 2) != 0 &&
-          (b->type != 0x27 ||
+          (b->type != gb_RAUBRITTERFESTE ||
            (b->owner != 0xffff &&
             (ai_Chars[b->owner].kind == 6 || ai_Chars[b->owner].kind == 7)))) {
         value = (float)gm_EquipmentValue(b, b->level) + 256.0f;
@@ -3735,7 +3735,7 @@ void he_RunEvent1f(AIJOB *e) {
         bt = &ai_BTypesPtr[b->type];
         txt_Format(text, TXT_NEV_SPIELER_UPGRADE_GEBAEUDE_INNENOBJEKT_UPGRADE,
                    b, g->upgradeGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
-        if (bt->kind != 6) {
+        if (bt->kind != gt_GEFAENGNIS) {
           m = gm_FindCharacterByMaster(b);
           if (m != 0 && m->kind == 1 && (m->flags1b4 & 1) != 0)
             news = 0x60b;
@@ -3813,7 +3813,7 @@ void he_RunDemolish(AIJOB *e) {
     return;
   case 1:
     b = gm_BuildQuery(1, 1, e->bldId);
-    if (b != 0 && ai_BTypesPtr[b->type].kind != 0xf) {
+    if (b != 0 && ai_BTypesPtr[b->type].kind != gt_RATHAUS) {
       for (i = 0; i < 768; i++) {
         c = &ai_Chars[i];
         if ((c->kind == 6 || c->kind == 7) && c->id != b->owner) {
@@ -3887,7 +3887,7 @@ void he_RunBuyBuilding(AIJOB *ev) {
     b = gm_FindBuildingById(ev->bldId);
     bt = &ai_BTypesPtr[b->type];
     value = gm_EquipmentValue(b, b->level);
-    if (bt->kind == 2) {
+    if (bt->kind == gt_WOHNUNG) {
       home = ai_Chars[b->masterId].bld2;
       if (home != 0) {
         if (home == b)
@@ -4211,7 +4211,7 @@ void he_RunMasterExamNotice(AIJOB *ev) {
     if (d2_ClickId == D2CLICK_TEXT) {
       c = gm_FindChar(ev->ownerCh);
       if (c->bld2 != 0) {
-        o = gm_Query((void *)c->bld2->objList, 2, 0, 0x13, 6);
+        o = gm_Query((void *)c->bld2->objList, 2, 0, ob_ARBEITSZIMMER, 6);
         sv_SelectPanelObject(c->bld2, o->objId, "");
       }
       he_ReleaseSlot(ev);
@@ -4445,7 +4445,7 @@ void he_AllocHarvest(AIJOB *e) {
     he_FreeEvent(e);
     return;
   }
-  o = gm_Query(b->objList, 1, 0, 0xfd);
+  o = gm_Query(b->objList, 1, 0, ob_AUSSEN_RAUM);
   sv_MoveToGroup(b, o, c->id, e);
   e->harvestSlot = cm_SetPlant(e->harvestBld, pl->x, pl->z, pl->type, 1, e->id);
   e->harvestType = pl->type;
@@ -4552,7 +4552,7 @@ void he_RunHarvest(AIJOB *e) {
     return;
   case 3:
     cm_SetPlant(e->harvestBld, pl->x, pl->z, 0, 0, -1);
-    store = gm_Query(b->objList, 2, 0, 0x2a, 6);
+    store = gm_Query(b->objList, 2, 0, ob_LAGERFLAECHE, 6);
     if (store != 0)
       cm_SendExSellObject(store->objId, -1, pl->type, 1 << (pl->state - 1),
                           ai_OwnPlayer, 0);
@@ -4864,9 +4864,9 @@ void he_RunWorkerTheft(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    store = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    store = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (store == 0)
-      store = gm_Query(b->objList, 2, 6, 0, 0x116);
+      store = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
     o = gm_BuildingMainObject(b);
     if (store != 0) {
       n = 0;
@@ -5036,14 +5036,14 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
       return 0;
   } else {
     if (p->jobKind == 3 || p->jobKind == 8 || p->jobKind == 9)
-      o = gm_Query((void *)p->bld->objList, 1, 0, 0x37);
+      o = gm_Query((void *)p->bld->objList, 1, 0, ob_MINENSTOLLEN);
     else
-      o = gm_Query((void *)p->bld->objList, 1, 0, 0xfd);
+      o = gm_Query((void *)p->bld->objList, 1, 0, ob_AUSSEN_RAUM);
     if (o == 0)
       goto done;
     if (o->objId == p->scene->scriptGroup)
       return 0;
-    if (o->type == 0xfd)
+    if (o->type == ob_AUSSEN_RAUM)
       goto done;
   }
   id = o->objId;
@@ -5070,8 +5070,8 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
     return 0;
   if (p->bld != 0) {
     bt = &ai_BTypesPtr[p->bld->type];
-    if (bt->kind == 4 || bt->kind == 0x10 || bt->kind == 0x13 ||
-        bt->kind == 0x1d || bt->kind == 0x1e)
+    if (bt->kind == gt_DIEBESGILDE || bt->kind == gt_RAEUBERLAGER || bt->kind == gt_STADTWACHE ||
+        bt->kind == gt_FRIEDHOF || bt->kind == gt_DOMIZIL)
       return 0;
     k = p->jobKind;
     if (k == 0x3f || k == 0x40 || k == 0x48 || k == 0x3c || k == 0x49 ||
@@ -5100,9 +5100,9 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
     }
   } else {
     if (p->bld != 0 && gm_IsHomeType(p->bld) != 0) {
-      o = gm_Query((void *)p->bld->objList, 1, 0, 0x2c);
+      o = gm_Query((void *)p->bld->objList, 1, 0, ob_ARBEITERHUETTE);
       if (o == 0) {
-        o = gm_Query((void *)p->bld->objList, 1, 0, 0x109);
+        o = gm_Query((void *)p->bld->objList, 1, 0, ob_RAEUBERZELT);
         if (o == 0)
           return 0;
       }
@@ -5167,7 +5167,7 @@ int he_PickNearBuilding(AICHAR *c, int n, AIBLD **blds, int *bldId,
       pick = i;
     }
   }
-  o = gm_Query(blds[pick]->objList, 1, 0, 0x120);
+  o = gm_Query(blds[pick]->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
   *bldId = blds[pick]->id;
   *objId = o->objId;
   return blds[pick]->object != 0;
@@ -5276,7 +5276,7 @@ void he_RunRoutine(AIJOB *ev) {
       he_FreeEvent(ev);
       return;
     }
-    b = gm_BuildQuery(1, 5, 0x16);
+    b = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     n = 0;
     for (; b != 0; b = gm_BuildNext()) {
       if (n >= 0x20)
@@ -5290,7 +5290,7 @@ void he_RunRoutine(AIJOB *ev) {
       c = &ai_Chars[i];
       if ((c->title != 0 || c->jobId != 0) && c->bld != 0 && c->scene != 0) {
         bt = &ai_BTypesPtr[c->bld->type];
-        if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
+        if (bt->kind != gt_DIEBESGILDE && bt->kind != gt_RAEUBERLAGER && bt->kind != gt_STADTWACHE &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
             (c->flags1c8 & 0x800) == 0 &&
@@ -5320,7 +5320,7 @@ void he_RunRoutine(AIJOB *ev) {
       c = &ai_Chars[i];
       if ((c->title != 0 || c->jobId != 0) && c->bld != 0 && c->scene != 0) {
         bt = &ai_BTypesPtr[c->bld->type];
-        if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
+        if (bt->kind != gt_DIEBESGILDE && bt->kind != gt_RAEUBERLAGER && bt->kind != gt_STADTWACHE &&
             he_FindFigurePlace(c, &place, &obj, 0) != 0 &&
             (place != c->scene->group || obj != c->scene->scriptGroup) &&
             (c->flags1c8 & 0x800) == 0) {
@@ -5354,7 +5354,7 @@ void he_RunRoutine(AIJOB *ev) {
             ai_Chars[i].bld != 0 && ai_Chars[i].bld2 != 0 &&
             ai_Chars[i].scene != 0) {
           bt = &ai_BTypesPtr[ai_Chars[i].bld->type];
-          if (bt->kind != 4 && bt->kind != 0x10 && bt->kind != 0x13 &&
+          if (bt->kind != gt_DIEBESGILDE && bt->kind != gt_RAEUBERLAGER && bt->kind != gt_STADTWACHE &&
               he_FindFigurePlace(&ai_Chars[i], &bld, &contact, 0) != 0 &&
               (bld != ai_Chars[i].scene->group ||
                contact != ai_Chars[i].scene->scriptGroup) &&
@@ -5568,7 +5568,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
     b = gm_FindPlayerBuilding(pl);
     if (b == 0)
       continue;
-    st = gm_Query(b->objList, 2, 0, 0x1db, 6);
+    st = gm_Query(b->objList, 2, 0, ob_IMPORTLAGER, 6);
     if (st == 0)
       continue;
     for (i = 0; i < 0x55; i++) {
@@ -5618,7 +5618,7 @@ void he_RunMarketSupervisor(AIJOB *ev) {
         s.price = gm_StockPrice(pl, i);
       cm_SendGoodsDelta(&s, pl);
     }
-    st = gm_Query(b->objList, 2, 0, 0x1dc, 6);
+    st = gm_Query(b->objList, 2, 0, ob_EXPORTLAGER, 6);
     if (st == 0)
       continue;
     for (i = 0; i < 0x55; i++) {
@@ -5781,7 +5781,7 @@ void he_RunKidnap(AIJOB *ev) {
     ratio /= victim->skills[3];
     if (util_RandomF() + 0.5f < ratio)
       ok = 1;
-    if (ai_InventoryHas(victim, 0x17c) != 0) {
+    if (ai_InventoryHas(victim, ob_FAHNENBRAEU_PILSENER) != 0) {
       if (master->kind == 6 || master->kind == 7) {
         txt_Format(text, TXT_OBJ_SUB_MB_TAETER_ENTFUEHRUNG);
         he_ShowNews(master->netId, -1, text, 0, 0x5fa, 0);
@@ -5794,7 +5794,7 @@ void he_RunKidnap(AIJOB *ev) {
         ev->stage = -1;
         return;
       }
-      cell = gm_Query(b->objList, 1, 0, 0x65);
+      cell = gm_Query(b->objList, 1, 0, ob_DIEBESGILDE_GEFAENGNIS);
       if (victim->scene != 0) {
         cm_SendChrStop(victim->netId);
         cm_RequestChrMoveToUniverse(victim->netId, b->id, cell->objId,
@@ -6331,7 +6331,7 @@ void he_RunBurglary(AIJOB *ev) {
     }
     if (g != 0) {
       room = gm_GetGebaeudeHauptraum(g);
-      store = gm_Query(g->objList, 2, 6, 0, 0x116);
+      store = gm_Query(g->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
       for (k = 0; k < 8; k++) {
         if (ev->ids[k] != -1 && (c = gm_FindChar(ev->ids[k])) != 0) {
           cm_SendChrStop(ev->ids[k]);
@@ -6342,7 +6342,7 @@ void he_RunBurglary(AIJOB *ev) {
           sv_MoveToGroup(g, 0, c->id, 0);
         }
       }
-      for (report = gm_Query(g->objList, 1, 0, 0xca); report != 0;
+      for (report = gm_Query(g->objList, 1, 0, ob_WEIHPLAKETTE_1); report != 0;
            report = gm_QueryNext()) {
         if (report->reportBld == b->id)
           break;
@@ -6370,7 +6370,7 @@ void he_RunBurglary(AIJOB *ev) {
       strcpy(loot, "");
       memset(loot + 1, 0, sizeof(loot) - 1);
       b = gm_BuildQuery(1, 1, x->targetBld);
-      stall = gm_Query(b->objList, 2, 6, 0, 0x2a);
+      stall = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
       gm_BuildingValues(b, vals);
       money = vals[0];
       money = (int)((util_Random(50) * 0.001f + 1.0) * money);
@@ -6386,10 +6386,10 @@ void he_RunBurglary(AIJOB *ev) {
       if (stall != 0) {
         if (store != 0) {
           for (it = gm_Query(stall->list, 1, 5); it != 0; it = gm_QueryNext()) {
-            if (util_Random(100) > 0x32 && it->id != 0x1c7 && it->id != 0x1c4 &&
-                it->id != 0x1c5 && it->id != 0x1c6 && it->id != 0x2af &&
-                it->id != 0x2b0 && it->id != 0x1c1 && it->id != 0x1c2 &&
-                it->id != 0x1c3) {
+            if (util_Random(100) > 0x32 && it->id != ob_MOSCHUS && it->id != ob_LAVENDEL &&
+                it->id != ob_JASMIN && it->id != ob_ROSE && it->id != ob_FLACHS &&
+                it->id != ob_PFLANZENFARBSTOFF && it->id != ob_KROETENAUGE && it->id != ob_FLEDERMAUSBLUT &&
+                it->id != ob_SPINNENBEIN) {
               amt = gm_ListAmount(stall, it);
               amt = (int)(amt * (n * 0.1));
               if (amt < 1)
@@ -6586,7 +6586,7 @@ void he_RunBuildingSpying(AIJOB *ev) {
       HESPYREPORT rec;
 
       owner = &ai_Chars[b->owner];
-      stall = gm_Query(b->objList, 2, 6, 0, 0x2a);
+      stall = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
       worth = gm_GetWorth(owner->id);
       if (worth >= 1600000)
         worth = 1600000;
@@ -6947,7 +6947,7 @@ void he_RunAttack(AIJOB *ev) {
     me = &ai_Chars[ev->chr];
     defence = (float)(gm_BuildingSkill(b, 5, 1) * 0.01 + 1.0);
     home = gm_BuildQuery(1, 1, ev->raidStart);
-    o = gm_Query(home->objList, 1, 0, 0xca);
+    o = gm_Query(home->objList, 1, 0, ob_WEIHPLAKETTE_1);
     for (; o != 0; o = gm_QueryNext())
       if (o->reportBld == b->id)
         break;
@@ -7088,7 +7088,7 @@ void he_AllocFire(AIJOB *ev) {
   for (b = gm_BuildQuery(1, 6); b != 0; b = gm_BuildNext()) {
     t = &ai_BTypesPtr[b->type];
     if (gm_IsHomeType(b) == 0 && gm_IsType10(b) == 0 && b->object != 0 &&
-        t->kind != 3)
+        t->kind != gt_BRUNNEN)
       list[n++] = b;
   }
   for (i = 1; i < 0x10; i++)
@@ -7625,7 +7625,7 @@ void he_AllocNewWorker(AIJOB *ev) {
     return;
   }
   t = &ai_BTypesPtr[b->type];
-  if (t->kind != 2) {
+  if (t->kind != gt_WOHNUNG) {
     for (i = 5; i >= 0; i--) {
       if (t->jobs[i] != 0) {
         job = t->jobs[i];
@@ -8239,7 +8239,7 @@ void he_RunRobbery(AIJOB *ev) {
     g = gm_BuildQuery(1, 1, x->robberyHome);
     if (g != 0) {
       room = gm_GetGebaeudeHauptraum(g);
-      store = gm_Query(g->objList, 2, 6, 0, 0x116);
+      store = gm_Query(g->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN);
       for (k = 0; k < 8; k++) {
         if (ev->ids[k] != -1 && (c = gm_FindChar(ev->ids[k])) != 0) {
           cm_SendChrStop(ev->ids[k]);
@@ -8263,7 +8263,7 @@ void he_RunRobbery(AIJOB *ev) {
       strcpy(loot, "");
       memset(loot + 1, 0, sizeof(loot) - 1);
       b = gm_BuildQuery(1, 1, x->robberyTarget);
-      stall = gm_Query(b->objList, 2, 6, 0, 0x2a);
+      stall = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
       gm_BuildingValues(b, vals);
       money = (int)(vals[0] * 0.35);
       txt_Format(line, (intptr_t)"$Z%T$A", money);
@@ -8734,7 +8734,7 @@ void he_RunPatrolEvent(AIJOB *e) {
   if (st >= 0) {
     if (st != 0)
       return;
-    he_PatrolBuilding = gm_BuildQuery(1, 0, 0x44);
+    he_PatrolBuilding = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
     for (g = gm_Query(0, 2, 7, 4, 0x1d); g != 0; g = gm_QueryNext()) {
       if (g->route != 0 && (g->flags20 & 1) == 0 && (g->flags13 & 0x20) == 0 &&
           g->patrolOn != 0)

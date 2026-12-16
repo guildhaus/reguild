@@ -1726,11 +1726,11 @@ void ai_CityWatchListener(AIBLD *bld, AIOBJ *room) {
                                       txt_Ptrs[TXT_OBJ_PERSONALBUCH_NAME], 0xc);
       meister = sv_RegisterNamePlate("ob_MEISTERBRIEF",
                                      txt_Ptrs[TXT_OBJ_MEISTERBRIEF_NAME], 0x16);
-      if (gm_Query(bld->objList, 2, 6, 0, 0x147) != 0)
+      if (gm_Query(bld->objList, 2, 6, 0, ob_ZOLLKASSE) != 0)
         zoll = sv_RegisterNamePlate(
             "ob_ZOLLKASSE",
             txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_INFOZEILE], 0x16);
-      else if (gm_Query(bld->objList, 2, 6, 0, 0x148) != 0)
+      else if (gm_Query(bld->objList, 2, 6, 0, ob_ZOLLKASSE_MIT_GEHEIMFACH) != 0)
         zoll = sv_RegisterNamePlate(
             "ob_ZOLLKASSE_MIT_GEHEIMFACH",
             txt_Ptrs[TXT_MN_STADTWACHE_BETRIEBSPRUEFUNG_INFOZEILE], 0x16);

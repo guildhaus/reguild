@@ -307,7 +307,7 @@ void he_AllocRecipeResearch(AIJOB *e) {
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
       e->stage = 0;
-      sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b),
+      sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER),
                      c->id, e);
       snd_PlayFavourComment();
       return;
@@ -343,7 +343,7 @@ void he_RunRecipeResearch(AIJOB *e) {
   if (!((float)ai_Time_rec.hour >= gm_DayEndHours[season] ||
         (float)ai_Time_rec.hour < gm_DayStartHours[season])) {
     if (e->stage == 1) {
-      o = gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b);
+      o = gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER);
       to = gm_FindChar(e->netId);
       if (to != 0)
         ai_DomizilMessage(to, c, o, r->recipeRecipe);
@@ -393,7 +393,7 @@ void he_AllocResearchRecipe(AIJOB *e) {
         gm_AddTime(&e->end, 0, 5, 0);
         e->stage = 0;
         sv_MoveToGroup(c->bld,
-                       gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b), c->id,
+                       gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER), c->id,
                        e);
         snd_PlayFavourComment();
         return;
@@ -437,7 +437,7 @@ void he_RunResearchRecipe(AIJOB *e) {
         return;
       }
       if (e->stage == 1) {
-        o = gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b);
+        o = gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER);
         to = gm_FindChar(e->netId);
         if (to != 0)
           ai_DomizilMessageResearchKind(to, c, o, r->ahmResearchId);
@@ -486,7 +486,7 @@ void he_AllocTrainShare(AIJOB *e) {
       e->end = ai_Time_rec;
       gm_AddTime(&e->end, 0, 5, 0);
       e->stage = 0;
-      sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b),
+      sv_MoveToGroup(c->bld, gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER),
                      c->id, e);
       snd_PlayFavourComment();
       return;
@@ -522,7 +522,7 @@ void he_RunTrainShare(AIJOB *e) {
   if (!((float)ai_Time_rec.hour >= gm_DayEndHours[season] ||
         (float)ai_Time_rec.hour < gm_DayStartHours[season])) {
     if (e->stage == 1) {
-      o = gm_Query((void *)c->bld->objList, 2, 6, 0, 0x24b);
+      o = gm_Query((void *)c->bld->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER);
       to = gm_FindChar(e->netId);
       if (to != 0)
         ai_DomizilMessageResearch(to, c, o, r->ahmResearchId);
@@ -678,7 +678,7 @@ void he_LabIncident(AICHAR *c, AIJOB *ev, AIBLD *b, int state) {
   float v;
 
   bt = &ai_BTypesPtr[b->type];
-  if (bt->kind == 0x1e) {
+  if (bt->kind == gt_DOMIZIL) {
     int possible[5];
 
     for (i = 0; i < 5; i++)
@@ -695,13 +695,13 @@ void he_LabIncident(AICHAR *c, AIJOB *ev, AIBLD *b, int state) {
         }
       }
     }
-    task[0] = gm_Query(b->objList, 2, 6, 0, 0x24b);
+    task[0] = gm_Query(b->objList, 2, 6, 0, ob_ALCHIMISTENKAMMER);
     if (task[0] != 0 && task[0]->lab.broken == 0)
       possible[1] = 1;
-    task[1] = gm_Query(b->objList, 2, 6, 0, 0x256);
+    task[1] = gm_Query(b->objList, 2, 6, 0, ob_KANONENTURM);
     if (task[1] != 0 && task[1]->lab.broken == 0)
       possible[1] = 1;
-    task[2] = gm_Query(b->objList, 2, 6, 0, 0x266);
+    task[2] = gm_Query(b->objList, 2, 6, 0, ob_GEHEIMKABINETT);
     if (task[2] != 0 && task[2]->lab.broken == 0)
       possible[1] = 1;
     pick = util_Random(4) + 1;

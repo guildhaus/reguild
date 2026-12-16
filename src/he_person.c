@@ -6647,7 +6647,7 @@ void he_RunRanking(AIJOB *e) {
     head.size = 0xcf;
     for (i = 0; i < 5; i++) {
       txt_Format(tmp, (intptr_t)"%s", TXT_TALENTE + i);
-      strncpy(head.titles[i], tmp, 0x18);
+      strncpy(head.titles[i], tmp, sizeof(head.titles[i]));
       head.titles[i][0x17] = 0;
     }
     strcpy(head.player, ai_PlayerSlotsArr[ai_OwnPlayer].townName);
@@ -6668,28 +6668,28 @@ void he_RunRanking(AIJOB *e) {
         line.player = 1;
       else
         line.player = 2;
-      memcpy(line.skills, c->skills, 5);
-      strncpy(line.name, c->name, 0x18);
+      memcpy(line.skills, c->skills, sizeof(line.skills));
+      strncpy(line.name, c->name, sizeof(line.name));
       line.name[0x17] = 0;
       txt_Format(tmp, (intptr_t)"%s",
                  (c->sex != 0 ? TXT_BERUFE_WEIBLICH : TXT_BERUFE_MAENNLICH) +
                      c->jobId);
-      strncpy(line.job, tmp, 0x20);
+      strncpy(line.job, tmp, sizeof(line.job));
       line.job[0x1f] = 0;
       txt_Format(tmp, (intptr_t)"%s",
                  (c->sex != 0 ? TXT_TITEL_WEIBLICH : TXT_TITEL_MAENNLICH) +
                      c->level);
-      strncpy(line.rank, tmp, 0x20);
+      strncpy(line.rank, tmp, sizeof(line.rank));
       line.job[0x1f] = 0; /* sic: the original ends job again, not rank */
       txt_Format(tmp, (intptr_t)"%s",
                  (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
                      c->officeKind);
-      strncpy(line.office, tmp, 0x24);
+      strncpy(line.office, tmp, sizeof(line.office));
       line.office[0x23] = 0;
       txt_Format(tmp, (intptr_t)"%s",
                  (c->sex != 0 ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) +
                      c->secondOffice);
-      strncpy(line.office2, tmp, 0x24);
+      strncpy(line.office2, tmp, sizeof(line.office2));
       line.office2[0x23] = 0;
       udp_Send((char *)&line, line.size);
     }
@@ -6936,7 +6936,7 @@ void he_StepWalk(HEWALKSLOT *s) {
   s->state &= ~0x10;
   cm_SendChrStop(c->netId);
   if (util_RandomF() > 0.5f) {
-    AIBLD *e = gm_BuildQuery(1, 5, 0x16);
+    AIBLD *e = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     int bldId, objId;
 
     n = 0;
@@ -6985,7 +6985,7 @@ void he_StepWalk(HEWALKSLOT *s) {
   s->target = b->id;
   s->stage++;
   bt = &ai_BTypesPtr[b->type];
-  if (bt->kind == 0x16 || bt->kind == 7 || bt->kind == 0xf)
+  if (bt->kind == gt_WIRTSHAUS || bt->kind == gt_KIRCHE || bt->kind == gt_RATHAUS)
     cm_SendChrGotoBuilding(s->chr, s->target, -1, 0, 0, "Sim Politicians");
   else
     cm_SendChrGotoBuilding(s->chr, s->target, -1, 0, 1, "Sim Politicians");
