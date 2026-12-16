@@ -1283,7 +1283,7 @@ int ai_FindDarkCornerTarget(AICHAR *p, AIARG *a, AIARG *b) {
     if (ai_BTypesPtr[bld->type].cap247 > 1 &&
         (o = gm_Query(bld->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM)) != 0 &&
         (o2 = gm_Query(o->list, 1, 0, ob_DUNKLE_ECKE)) != 0 &&
-        he_FindEvent(2, 0, 0x74, 3, bld->id) == 0) {
+        he_FindEvent(2, 0, HE_DUNKLE_ECKE, 3, bld->id) == 0) {
       a->kind = 4;
       a->ref = bld->id;
       b->kind = 1;
@@ -1300,7 +1300,7 @@ int ai_ExecMessage74(AICHAR *p, AIARG *a, AIARG *b) {
   AIMSG msg;
 
   AI_ZERO(&msg, sizeof(msg));
-  msg.type = 0x74;
+  msg.type = HE_DUNKLE_ECKE;
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = a->ref;
@@ -1611,7 +1611,7 @@ int ai_ExecVerfluchen(AICHAR *p, AIARG *m, AIARG *s2) {
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
   msg.time = ai_Time_rec;
-  msg.type = 0x9d;
+  msg.type = HE_ZIGEUNER_BESUCH;
   msg.fromId = -1;
   msg.flags = 2;
   msg.arg[0] = m->ref2;
@@ -1689,7 +1689,7 @@ int ai_ExecTheater(AICHAR *p, AIARG *m, AIARG *s2) {
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
   msg.fromId = m->ref;
-  msg.type = 0xa0;
+  msg.type = HE_PROZESS_SZENE;
   msg.time = ai_Time_rec;
   msg.flags = 2;
   msg.arg[0] = m->ref2;

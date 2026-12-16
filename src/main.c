@@ -3606,25 +3606,25 @@ void main_EndRound(void) {
       cm_SendLongMessage(&msg);
     }
   }
-  if (cm_TutorialActive != 0 && he_FindEvent(1, 0, 0x85) == 0) {
+  if (cm_TutorialActive != 0 && he_FindEvent(1, 0, HE_TUTORIAL_RUNDGANG) == 0) {
     AIMSG msg;
 
     MAIN_NOTE(msg, 0x85);
     cm_SendLongMessage(&msg);
   }
-  if (he_FindEvent(1, 0, 0x7c) == 0) {
+  if (he_FindEvent(1, 0, HE_TITEL_FRIST) == 0) {
     AIMSG msg;
 
     MAIN_NOTE(msg, 0x7c);
     cm_SendLongMessage(&msg);
   }
-  if (he_FindEvent(1, 0, 0x93) == 0) {
+  if (he_FindEvent(1, 0, HE_FRIEDHOF_ARBEITER) == 0) {
     AIMSG msg;
 
     MAIN_NOTE(msg, 0x93);
     cm_SendLongMessage(&msg);
   }
-  if (he_FindEvent(1, 0, 0x84) == 0 && ai_GamePanel.byte[3] != 0) {
+  if (he_FindEvent(1, 0, HE_TIPP) == 0 && ai_GamePanel.byte[3] != 0) {
     AIMSG msg;
 
     MAIN_NOTE(msg, 0x84);
@@ -5148,7 +5148,7 @@ void main_GameLoop(int ctl) {
   if ((ai_GameFlags & 0x80) != 0) {
     ai_TutorialStart();
     memset(&m.msg, 0, sizeof(m.msg));
-    m.msg.type = 0x87;
+    m.msg.type = HE_TUTORIAL_INTRO;
     m.msg.fromId = -1;
     m.msg.flags = 9;
     m.msg.to = ai_Chars[ai_PlayerId].netId;

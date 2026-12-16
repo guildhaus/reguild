@@ -294,9 +294,9 @@ void he_RunAlchemistDay(AIJOB *e);
 
 /* 0x56e400, registers the event types 0x99 .. 0x9b (called by 0x53d4b0): the pairs (0x56e460, 0x56e5b0), (0x56efc0, 0x56f040) and (0x56f050, 0x56f0b0); 0 = ok, 1 = a registration failed */
 int he_RegisterEventTypes99(void) {
-  if (he_SetEventHandlers(0x99, he_AllocSecretRoom, he_RunSecretRoom) == 0) {
-    if (he_SetEventHandlers(0x9a, he_AllocEvent9a, he_FreeEventNow) == 0) {
-      if (he_SetEventHandlers(0x9b, he_AllocDomizilEvent, he_RunDomizilEvent) ==
+  if (he_SetEventHandlers(HE_GEHEIMRAUM, he_AllocSecretRoom, he_RunSecretRoom) == 0) {
+    if (he_SetEventHandlers(HE_GEHEIMRAUM_SPERRE, he_AllocEvent9a, he_FreeEventNow) == 0) {
+      if (he_SetEventHandlers(HE_DOMIZIL, he_AllocDomizilEvent, he_RunDomizilEvent) ==
           0)
         return 0;
     }
@@ -311,7 +311,7 @@ void he_AllocSecretRoom(AIJOB *e) {
 
   if (e->opts & 4)
     return;
-  for (r = he_FindEvent(1, 0, 0x99); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_GEHEIMRAUM); r != 0; r = he_NextEvent()) {
     if (r != e && r->chr == e->chr)
       goto taken;
   }
@@ -642,7 +642,7 @@ void he_RunDomizilEvent(AIJOB *e) {
 int he_EventOnBuilding(int owner) {
   AIJOB *r;
 
-  for (r = he_FindEvent(1, 0, 0x99); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_GEHEIMRAUM); r != 0; r = he_NextEvent()) {
     if (r->secretRoomHome == owner)
       return 1;
   }
@@ -716,7 +716,7 @@ int he_SecretRoomAttack(AICHAR *a, AICHAR *b, int c) {
 int he_NoEvent9aFor(int bldId, AICHAR *c) {
   AIJOB *r;
 
-  for (r = he_FindEvent(1, 0, 0x9a); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_GEHEIMRAUM_SPERRE); r != 0; r = he_NextEvent()) {
     if (r->bldId == bldId && r->id2 == c->netId)
       return 0;
   }
@@ -728,7 +728,7 @@ int he_NoEvent9aFor(int bldId, AICHAR *c) {
 int he_NoEvent9bFor(AICHAR *a) {
   AIJOB *r;
 
-  for (r = he_FindEvent(1, 0, 0x9b); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_DOMIZIL); r != 0; r = he_NextEvent()) {
     if (r->partner1 == (int)a->netId)
       return 0;
   }
@@ -778,7 +778,7 @@ int he_SecretRoomDomizil(int bldId, AICHAR *victim) {
         he_ShowNews(victim->netId, -1, text, 1, 0x5fb,
                     "_NACHRICHTEN_DOMIZIL_09");
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x9b;
+        msg.type = HE_DOMIZIL;
         msg.to = owner->netId;
         msg.fromId = bldId;
         msg.arg[0] = victim->netId; /* the event's partner1 */

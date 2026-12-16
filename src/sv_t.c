@@ -1474,7 +1474,7 @@ int ai_TutorialIntroAnswered(void) {
     return -4;
   if (!ai_Tutorial->host->slot)
     return -4;
-  if (he_ActiveSlot->ev && he_ActiveSlot->ev->kind == 0x87) {
+  if (he_ActiveSlot->ev && he_ActiveSlot->ev->kind == HE_TUTORIAL_INTRO) {
     if (d2_ClickId != -1) {
       if (d2_PointerObj == ai_Tutorial->continueObj) {
         if (ai_Tutorial->voice) {

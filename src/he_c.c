@@ -5023,8 +5023,8 @@ int he_FigureContact(AICHAR *p, int *bldId, int *contact) {
   kind = p->jobKind;
   if (kind == HE_EINBRUCH || kind == HE_GEB_SPIONAGE || kind == HE_UEBERFALL || kind == HE_ENTFUEHREN ||
       kind == HE_ANGRIFF || kind == HE_RAZZIA || kind == HE_SCHUTZGELD || kind == HE_TASCHENDIEB ||
-      kind == HE_UMLAND_PATROL || kind == HE_BETRIEBS_PRUEFUNG || kind == HE_KRAEUTER_SAMMELN || kind == 0x75 ||
-      kind == HE_PRUEGEL || kind == HE_SPIONAGE || kind == 0xa1)
+      kind == HE_UMLAND_PATROL || kind == HE_BETRIEBS_PRUEFUNG || kind == HE_KRAEUTER_SAMMELN || kind == HE_RAUBZUG ||
+      kind == HE_PRUEGEL || kind == HE_SPIONAGE || kind == HE_GAUKLER_VORSTELLUNG)
     return 0;
   if (p->heldRounds != 0)
     return 0;
@@ -5076,7 +5076,7 @@ int he_FindFigurePlace(AICHAR *p, int *bldId, int *objId, int *scene) {
     k = p->jobKind;
     if (k == HE_EINBRUCH || k == HE_GEB_SPIONAGE || k == HE_UEBERFALL || k == HE_ENTFUEHREN || k == HE_ANGRIFF ||
         k == HE_RAZZIA || k == HE_SCHUTZGELD || k == HE_TASCHENDIEB || k == HE_UMLAND_PATROL || k == HE_BETRIEBS_PRUEFUNG ||
-        k == HE_KRAEUTER_SAMMELN || k == 0x75 || k == HE_PRUEGEL || k == HE_SPIONAGE || k == 0xa1)
+        k == HE_KRAEUTER_SAMMELN || k == HE_RAUBZUG || k == HE_PRUEGEL || k == HE_SPIONAGE || k == HE_GAUKLER_VORSTELLUNG)
       return 0;
     if (p->heldRounds != 0)
       return 0;
@@ -8508,7 +8508,7 @@ void he_RunHint(AIJOB *ev) {
 
 void he_AllocTip(AIJOB *ev) {
   ev->end = ai_Time_rec;
-  if (he_FindEvent(1, 0, 0x83) != 0)
+  if (he_FindEvent(1, 0, HE_TUTORIAL_HINWEIS) != 0)
     ev->end.year = ai_Time_rec.year + 4;
   else
     ev->end.year = ai_Time_rec.year;
@@ -8858,21 +8858,21 @@ int he_RegisterEventTypes02(void) {
     return 1;
   if (he_SetEventHandlers(HE_KILL_PLAYER, he_AllocKillPlayer, he_RunKillPlayer) != 0)
     return 1;
-  if (he_SetEventHandlers(115, he_AllocNightWatch, he_RunNightWatch) != 0)
+  if (he_SetEventHandlers(HE_NACHTWAECHTER, he_AllocNightWatch, he_RunNightWatch) != 0)
     return 1;
-  if (he_SetEventHandlers(117, he_AllocDueInOne, he_RunRobbery) != 0)
+  if (he_SetEventHandlers(HE_RAUBZUG, he_AllocDueInOne, he_RunRobbery) != 0)
     return 1;
   sv_RegisterActivity(117, 0, 0, 1282, -1);
-  if (he_SetEventHandlers(124, he_AllocTitleDue, he_RunTitleDue) != 0)
+  if (he_SetEventHandlers(HE_TITEL_FRIST, he_AllocTitleDue, he_RunTitleDue) != 0)
     return 1;
-  if (he_SetEventHandlers(131, he_AllocHint, he_RunHint) != 0)
+  if (he_SetEventHandlers(HE_TUTORIAL_HINWEIS, he_AllocHint, he_RunHint) != 0)
     return 1;
-  if (he_SetEventHandlers(132, he_AllocTip, he_RunTip) != 0)
+  if (he_SetEventHandlers(HE_TIPP, he_AllocTip, he_RunTip) != 0)
     return 1;
-  if (he_SetEventHandlers(133, he_AllocTutorialBuildingTour,
+  if (he_SetEventHandlers(HE_TUTORIAL_RUNDGANG, he_AllocTutorialBuildingTour,
                           he_RunTutorialBuildingTour) != 0)
     return 1;
-  if (he_SetEventHandlers(166, he_AllocPatrolEvent, he_RunPatrolEvent) != 0)
+  if (he_SetEventHandlers(HE_STADTWACHE_STREIFE, he_AllocPatrolEvent, he_RunPatrolEvent) != 0)
     return 1;
   gm_Shuffled(0x1a, he_TipOrder_gzu2);
   return 0;

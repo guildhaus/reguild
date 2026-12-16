@@ -520,7 +520,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
 
       id = &bld->id;
       msg.to = ch->netId;
-      msg.type = 0x76;
+      msg.type = HE_EFFEKT;
       msg.fromId = -1;
       msg.time = ai_Time_rec;
       msg.flags = 10;
@@ -548,7 +548,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
 
       id = &bld->id;
       msg.to = ch->netId;
-      msg.type = 0x76;
+      msg.type = HE_EFFEKT;
       msg.fromId = -1;
       msg.time = ai_Time_rec;
       msg.flags = 10;
@@ -610,7 +610,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
 
         D3_ZERO(&msg, sizeof(msg));
         msg.to = ch->netId;
-        msg.type = 0x76;
+        msg.type = HE_EFFEKT;
         msg.fromId = -1;
         msg.time = ai_Time_rec;
         msg.flags = 10;
@@ -626,7 +626,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
         AIMSG msg;
 
         msg.to = ch->netId;
-        msg.type = 0x77;
+        msg.type = HE_HEIMSCHICKEN;
         msg.fromId = -1;
         msg.time = ai_Time_rec;
         msg.flags = 1;
@@ -658,7 +658,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
 
       D3_ZERO(&msg, sizeof(msg));
       msg.to = ch->netId;
-      msg.type = 0x76;
+      msg.type = HE_EFFEKT;
       msg.fromId = -1;
       msg.time = ai_Time_rec;
       msg.flags = 10;
@@ -674,7 +674,7 @@ int ai_UseGoodSendHome(AICHAR *ch, G8USE *use) {
       AIMSG msg;
 
       msg.to = ch->netId;
-      msg.type = 0x77;
+      msg.type = HE_HEIMSCHICKEN;
       msg.fromId = -1;
       msg.time = ai_Time_rec;
       msg.flags = 1;
@@ -723,7 +723,7 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
     target = ai_AmountMenu(&cfg, text, 0, 0);
     if (target != 0) {
       AIMSG msg;
-      msg.type = 0x82;
+      msg.type = HE_TALENT_BONUS;
       msg.to = target->netId;
       msg.fromId = -1;
       msg.flags = 2;
@@ -743,7 +743,7 @@ int ai_UseGoodWeakenSkills(AICHAR *ch, G8USE *use) {
     target = gm_FindChar(use->target);
     if (target != 0) {
       AIMSG msg;
-      msg.type = 0x82;
+      msg.type = HE_TALENT_BONUS;
       msg.to = target->netId;
       msg.fromId = -1;
       msg.flags = 2;
@@ -793,7 +793,7 @@ int ai_UseGoodWeakenSkills2(AICHAR *ch, G8USE *use) {
     target = ai_AmountMenu(&cfg, text, 0, 0);
     if (target != 0) {
       AIMSG msg;
-      msg.type = 0x82;
+      msg.type = HE_TALENT_BONUS;
       msg.to = target->netId;
       msg.fromId = -1;
       msg.flags = 2;
@@ -1852,7 +1852,7 @@ int ai_UseGoodWeakenSkills3(AICHAR *ch, G8USE *use) {
     target = ai_AmountMenu(&cfg, text, 0, 0);
     if (target != 0) {
       AIMSG msg;
-      msg.type = 0x82;
+      msg.type = HE_TALENT_BONUS;
       msg.to = target->netId;
       msg.fromId = -1;
       msg.flags = 2;
@@ -1875,7 +1875,7 @@ int ai_UseGoodWeakenSkills3(AICHAR *ch, G8USE *use) {
     target = gm_FindChar(use->target);
     if (target != 0) {
       AIMSG msg;
-      msg.type = 0x82;
+      msg.type = HE_TALENT_BONUS;
       msg.to = target->netId;
       msg.fromId = -1;
       msg.flags = 2;
@@ -2082,7 +2082,7 @@ int ai_UseEventGood(AICHAR *ch, G8USE *use) {
   AIMSG msg;
 
   msg.to = ch->netId;
-  msg.type = 0xa4;
+  msg.type = HE_EREIGNIS_WARE;
   msg.fromId = -1;
   msg.time = ai_Time_rec;
   msg.flags = 1;
@@ -2153,7 +2153,7 @@ int ai_UseGoodPettyLoss(AICHAR *ch, G8USE *use) {
   {
     AIMSG msg;
 
-    msg.type = 0xa3;
+    msg.type = HE_KLEINER_VERLUST;
     msg.to = target->netId;
     msg.fromId = -1;
     msg.time = ai_Time_rec;
@@ -2188,7 +2188,7 @@ int ai_UseGoodSkillBonus(AICHAR *ch, G8USE *use) {
     } skill;
   } m;
 
-  m.msg.type = 0x82;
+  m.msg.type = HE_TALENT_BONUS;
   m.msg.to = ch->netId;
   m.msg.fromId = -1;
   m.msg.flags = 2;
@@ -2198,7 +2198,7 @@ int ai_UseGoodSkillBonus(AICHAR *ch, G8USE *use) {
   m.skill.bonus2 = 1.0f / 6.0f;
   m.skill.hours = 0x18;
   cm_SendLongMessage(&m.msg);
-  m.msg.type = 0x82;
+  m.msg.type = HE_TALENT_BONUS;
   m.msg.to = ch->netId;
   m.msg.fromId = -1;
   m.msg.flags = 2;

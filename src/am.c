@@ -405,7 +405,7 @@ int ai_ExecSecretRoom0(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   gm_SendMoneyDelta(p->netId, -16);
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
-  msg.type = 0x99;
+  msg.type = HE_GEHEIMRAUM;
   msg.fromId = s1->ref2;
   msg.time = ai_Time_rec;
   msg.flags = 2;
@@ -447,7 +447,7 @@ int ai_ExecSecretRoom1(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   gm_SendMoneyDelta(p->netId, -(int)s1->arg);
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
-  msg.type = 0x99;
+  msg.type = HE_GEHEIMRAUM;
   msg.fromId = s1->ref2;
   msg.time = ai_Time_rec;
   msg.flags = 2;
@@ -490,7 +490,7 @@ int ai_ExecSecretRoom2(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   gm_SendMoneyDelta(p->netId, -(int)s1->arg);
   memset(&msg, 0, sizeof(msg));
   msg.to = p->netId;
-  msg.type = 0x99;
+  msg.type = HE_GEHEIMRAUM;
   msg.fromId = s1->ref2;
   msg.time = ai_Time_rec;
   msg.flags = 2;
@@ -531,7 +531,7 @@ int ai_ExecSecretRoom3(AICHAR *p, AIARGX *s1, AIARGX *s2) {
   msg.fromId = s1->ref2;
   msg.time = ai_Time_rec;
   msg.dst[2] = s2->arg2;
-  msg.type = 0x99;
+  msg.type = HE_GEHEIMRAUM;
   msg.flags = 2;
   msg.ch = -1;
   msg.dst[0] = -1;

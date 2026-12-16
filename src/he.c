@@ -1167,7 +1167,7 @@ void he_RecheckEventPerson(AIJOB *ev) {
   case HE_TITEL_VERGABE:
   case HE_AMT_VERGABE:
   case HE_GELIEBTE:
-  case 0x7e:
+  case HE_MEISTER_PRUEFUNG_FRAGE:
     break;
   default:
     return;
@@ -1376,18 +1376,18 @@ void he_PostEvent2b(void) {
 void he_PostPlayerEvents86a2(void) {
   AIMSG m;
 
-  if (he_FindEvent(1, 0, 0x86) == 0) {
+  if (he_FindEvent(1, 0, HE_BEWERBER) == 0) {
     memset(&m, 0, sizeof(m));
-    m.type = 0x86;
+    m.type = HE_BEWERBER;
     m.to = ai_PlayerChar->netId;
     m.fromId = -1;
     m.flags = 2;
     m.time = ai_Time_rec;
     cm_SendLongMessage(&m);
   }
-  if (he_FindEvent(1, 0, 0xa2) == 0) {
+  if (he_FindEvent(1, 0, HE_HANSE_POLITIK) == 0) {
     memset(&m, 0, sizeof(m));
-    m.type = 0xa2;
+    m.type = HE_HANSE_POLITIK;
     m.to = ai_PlayerChar->netId;
     m.fromId = -1;
     m.flags = 2;
@@ -1404,10 +1404,10 @@ void he_PostWorkshopEvents98(void) {
   for (b = gm_BuildQuery(1, 5, gt_DOMIZIL); b != 0; b = gm_BuildNext()) {
     AIMSG m;
 
-    if (he_FindEvent(2, 0, 0x98, 3, b->id) == 0 &&
+    if (he_FindEvent(2, 0, HE_ALCHIMIST_LABOR, 3, b->id) == 0 &&
         (o = ahm_OwnerChar(b)) != 0) {
       memset(&m, 0, sizeof(m));
-      m.type = 0x98;
+      m.type = HE_ALCHIMIST_LABOR;
       m.to = o->netId;
       m.fromId = b->id;
       m.flags = 2;
@@ -2260,10 +2260,10 @@ void he_PostEvent73(void) {
   AIMSG m;
   AIJOB *r;
 
-  r = he_FindEvent(1, 0, 0x73);
+  r = he_FindEvent(1, 0, HE_NACHTWAECHTER);
   if (r != 0)
     he_FreeEvent(r);
-  m.type = 0x73;
+  m.type = HE_NACHTWAECHTER;
   m.to = ai_PlayerChar->netId;
   m.fromId = -1;
   m.flags = 1;
@@ -2276,10 +2276,10 @@ void he_PostEventA6(void) {
   AIMSG m;
   AIJOB *ev;
 
-  ev = he_FindEvent(1, 0, 0xa6);
+  ev = he_FindEvent(1, 0, HE_STADTWACHE_STREIFE);
   if (ev != 0)
     he_FreeEvent(ev);
-  m.type = 0xa6;
+  m.type = HE_STADTWACHE_STREIFE;
   m.fromId = -1;
   m.flags = 1;
   m.to = ai_Chars[ai_PlayerId].netId;

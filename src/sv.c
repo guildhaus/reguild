@@ -1814,7 +1814,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
         cm_SendExSetHE(-1, old);
       }
       break;
-    case 0x8c:
+    case HE_MEISTER_PRODUKTION:
       sv_CountGroupMembers(old);
       if (sv_UsedGroupSlots(old) <= 0) {
         old->end = ai_Time_rec;
@@ -1829,27 +1829,27 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
-    case 0x75:
+    case HE_RAUBZUG:
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
-    case 0xa1:
+    case HE_GAUKLER_VORSTELLUNG:
       if (sv_UsedGroupSlots(old) <= 0)
         cm_SendExSetHE(-1, old);
       break;
     case HE_SPIELER_TRAINIEREN:
       he_FreeEvent(old);
       break;
-    case 0x88:
+    case HE_SPUK:
       he_FreeEvent(old);
       break;
-    case 0x89:
+    case HE_HAUCH_DES_VERFALLS:
       he_FreeEvent(old);
       break;
-    case 0x8d:
+    case HE_GRABPFLEGE:
       he_FreeEvent(old);
       break;
-    case 0x8f:
+    case HE_FRIEDHOF_TRAINIEREN:
       he_FreeEvent(old);
     }
   } else if (ch->scene != 0 && ch->scene->scriptId != -1) {
@@ -1867,7 +1867,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     case HE_NEUE_VORKOMMEN_SUCHEN:
     case HE_KRAEUTER_SAMMELN:
     case HE_GETIER_FANGEN:
-    case 0x8c:
+    case HE_MEISTER_PRODUKTION:
       sv_CountGroupMembers(g);
     }
     newkind = g->kind;
@@ -4084,7 +4084,7 @@ void sv_RefreshPanel(void) {
       if (sv_PanelPortrait == -1)
         return;
       kind = j->kind;
-      if (kind == 0x8f) {
+      if (kind == HE_FRIEDHOF_TRAINIEREN) {
         total = (float)gm_MinutesBetween(&j->start, &j->end8f);
         if (total != 0.0f)
           prog = (float)gm_MinutesBetween(&j->start, &ai_Time_rec) / total;
@@ -5492,29 +5492,29 @@ void sv_SpeakPicked(void) {
                        c->id);
           break;
         case HE_EINBRUCH:
-        case 0x75:
+        case HE_RAUBZUG:
           if ((r = gm_FindBuildingById(job->u.id)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_EINBRUCH,
                        r->owner, r);
           break;
-        case 0x89:
+        case HE_HAUCH_DES_VERFALLS:
           if ((c = gm_FindChar(job->id2)) != 0)
             txt_Format(text,
                        util_Random(3) +
                            TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_ALTERN_LASSEN,
                        c->id);
           break;
-        case 0x8e:
+        case HE_PAKT_FRIST:
           txt_Format(text, util_Random(3) +
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_VERSICHERUNG);
           break;
-        case 0xa1:
+        case HE_GAUKLER_VORSTELLUNG:
           txt_Format(text, util_Random(3) +
                                TXT_EINWOHNERKOMMENTARE_TAETIGKEIT_BETTELN);
           break;
-        case 0x8c:
+        case HE_MEISTER_PRODUKTION:
           if (c->bld != 0) {
             cls = &ai_BTypesPtr[c->bld->type];
             if (cls->kind == gt_FRIEDHOF)
@@ -5925,7 +5925,7 @@ void sv_HandleRightClick(unsigned fl) {
     if (job != 0 &&
         (job->kind == HE_MESSAGEBOX || job->kind == HE_MEISTER_BESTANDEN || job->kind == HE_TITEL_VERGABE))
       he_SlotConfirmed = 1;
-    else if (job != 0 && job->kind == 0x87)
+    else if (job != 0 && job->kind == HE_TUTORIAL_INTRO)
       ai_TutorialTick();
     else
       he_ActivateSlot(0);

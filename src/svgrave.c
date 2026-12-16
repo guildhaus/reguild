@@ -1283,7 +1283,7 @@ int ai_GraveCare(AIBLD *rec, GVPICK *pick) {
           sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x8d;
+          msg.type = HE_GRABPFLEGE;
           msg.flags = 1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
@@ -1440,7 +1440,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
   if (sv_CheckCharacterFlag(rec) != 0)
     return;
   memset(counts, 0, sizeof(counts));
-  for (job = he_FindEvent(2, 0, 0x8c, 3, rec->id); job != 0;
+  for (job = he_FindEvent(2, 0, HE_MEISTER_PRODUKTION, 3, rec->id); job != 0;
        job = he_NextEvent()) {
     for (i = 0; i < 3; i++) {
       if (job->u.w.lo == kinds[i]) {
@@ -1483,7 +1483,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
     ai_UpdateProdGoodsList(rec, res);
     ai_LayoutProdGoodsList(win, 1, 0, rec);
     memset(counts, 0, sizeof(counts));
-    for (job = he_FindEvent(2, 0, 0x8c, 3, rec->id); job != 0;
+    for (job = he_FindEvent(2, 0, HE_MEISTER_PRODUKTION, 3, rec->id); job != 0;
          job = he_NextEvent()) {
       for (i = 0; i < 3; i++) {
         if (job->u.w.lo == kinds[i]) {
@@ -1538,7 +1538,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
         AIMSG msg;
 
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x8c;
+        msg.type = HE_MEISTER_PRODUKTION;
         msg.flags = 1;
         msg.to = ai_Chars[rec->owner].netId;
         msg.fromId = rec->id;
@@ -1596,7 +1596,7 @@ void ai_GraveFogWindow(AIBLD *rec) {
 
   txt_Format(buf, TXT_MN_NEBEL_DES_GRAUENS_EVENT_NOT_READY,
              TXT_MN_NEBEL_DES_GRAUENS_UEBERSCHRIFT);
-  if (he_FindEvent(2, 0, 0x90, 3, rec->id) != 0) {
+  if (he_FindEvent(2, 0, HE_TREFFEN, 3, rec->id) != 0) {
     snd_QueueVoice(-1, 0, "_NACHRICHTEN_FRIEDHOF_14", 0, 100);
     sv_MessageBox((intptr_t)buf, 0);
     return;
@@ -1654,7 +1654,7 @@ void ai_GraveFogWindow(AIBLD *rec) {
       if (d2_PointerObj == btnOrder) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], cost) == 1) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x90;
+          msg.type = HE_TREFFEN;
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = rec->id;
@@ -1954,7 +1954,7 @@ void ai_SeanceSacrifice(AIBLD *rec, GVSEANCE *ev) {
         min(max((int)(gm_GetWorth(ai_PlayerId) * 0.25f), 0x27100), 0xc3500);
     cm_SendMoveGoods(ai_Chars[ai_PlayerId].netId, -1, ai_OwnPlayer, amount);
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x8e;
+    msg.type = HE_PAKT_FRIST;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = rec->id;
     msg.time = ai_Time_rec;
@@ -2336,7 +2336,7 @@ void ai_GraveHauntContact(AIBLD *rec) {
           sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else if (poor == 0) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x88;
+          msg.type = HE_SPUK;
           msg.flags = 2;
           msg.arg[3] = n;
           msg.to = ai_Chars[rec->owner].netId;
@@ -2446,7 +2446,7 @@ void ai_GraveAgeContact(AIBLD *rec) {
                           0);
           } else {
             memset(&msg, 0, sizeof(msg));
-            msg.type = 0x89;
+            msg.type = HE_HAUCH_DES_VERFALLS;
             msg.flags = 1;
             msg.arg[3] = 4;
             msg.to = ai_Chars[rec->owner].netId;
@@ -2595,7 +2595,7 @@ void ai_GraveInsuranceContact(AIBLD *rec) {
           sv_MessageBox((intptr_t)txt_Ptrs[TXT_FRIEDHOF_NIEMAND_SELEKTIERT], 0);
         } else {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x8a;
+          msg.type = HE_PAKT_MIT_DEM_TOD;
           msg.flags = 1;
           msg.to = ai_Chars[rec->owner].netId;
           msg.fromId = rec->id;
@@ -2691,7 +2691,7 @@ int ai_UpgradeWorkerSend(AIBLD *rec, AICHAR *ch, int sel) {
   if (sv_MessageBox((intptr_t)line, 1) != 0) {
     obj = gm_Query(rec->objList, 1, 0, ob_NEKROMANTENTURM);
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x8f;
+    msg.type = HE_FRIEDHOF_TRAINIEREN;
     msg.flags = 1;
     msg.to = ai_Chars[ai_PlayerId].netId;
     msg.fromId = rec->id;
@@ -2738,7 +2738,7 @@ void ai_UpgradeWorkerWindow(AIBLD *rec) {
     sv_CameraFollow();
     return;
   }
-  if (he_FindEvent(2, 0, 0x8f, 3, rec->id) != 0) {
+  if (he_FindEvent(2, 0, HE_FRIEDHOF_TRAINIEREN, 3, rec->id) != 0) {
     txt_Format(line, TXT_MN_GEHILFEN_VERBESSERN_FEEDBACK + 1);
     sv_MessageBox((intptr_t)line, 4);
     sv_CameraFollow();

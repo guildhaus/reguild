@@ -263,13 +263,13 @@ void he_RunAlchemistDay(AIJOB *ev);
 
 /* 0x56d220, registers the research event types 0x95 .. 0x98 (called by 0x53d4b0) and the texts of 0x95 / 0x96; 0 = ok, 1 = a registration failed */
 int he_RegisterEventTypes95(void) {
-  if (he_SetEventHandlers(0x95, he_AllocRecipeResearch, he_RunRecipeResearch) ==
+  if (he_SetEventHandlers(HE_ALCHIMIST_NEUES_REZEPT, he_AllocRecipeResearch, he_RunRecipeResearch) ==
       0) {
-    if (he_SetEventHandlers(0x96, he_AllocResearchRecipe,
+    if (he_SetEventHandlers(HE_ALCHIMIST_REZEPT_VERBESSERN, he_AllocResearchRecipe,
                             he_RunResearchRecipe) == 0) {
-      if (he_SetEventHandlers(0x97, he_AllocTrainShare, he_RunTrainShare) ==
+      if (he_SetEventHandlers(HE_ALCHIMIST_TRAINIEREN, he_AllocTrainShare, he_RunTrainShare) ==
           0) {
-        if (he_SetEventHandlers(0x98, he_AllocAlchemistDay,
+        if (he_SetEventHandlers(HE_ALCHIMIST_LABOR, he_AllocAlchemistDay,
                                 he_RunAlchemistDay) == 0) {
           sv_RegisterActivity(0x95, "erforschen", 1, 0x500, -1);
           sv_RegisterActivity(0x96, "erforschen", 1, 0x500, -1);

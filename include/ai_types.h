@@ -874,122 +874,175 @@
    handlers of 0xa7 types). The names are the original's: the exe holds them as cm_EventNames (0x625820, he.c,
    indexed by the type; cm.c sends cm_EventNames[ev->kind]), which suggests the sources had these defines (and
    made the table from them); the defines themselves are ours. The types 0x73 .. 0xa6 (the add-on's) have no
-   name in the table and stay numbers. */
-#define HE_NULL                       0x00
-#define HE_HISTORIE                   0x01
-#define HE_UPGRADE_DUMMY              0x02
-#define HE_ABBAU                      0x03
-#define HE_PRODUKTION                 0x04
-#define HE_PRODUKTION_FERTIG_MSG      0x05
-#define HE_ARBEITER_EINSTELLEN        0x06
-#define HE_MEISTER_EINSTELLEN         0x07
-#define HE_VORKOMMEN_SUCHEN           0x08
-#define HE_NEUE_VORKOMMEN_SUCHEN      0x09
-#define HE_NEUE_VORKOMMEN_SUCHEN_MSG  0x0a
-#define HE_AI_WATCH_TRANSPORT         0x0b
-#define HE_OBJEKT_BAUEN               0x0c
-#define HE_GEBAEUDE_BAUEN             0x0d
-#define HE_MAUER_BAUEN                0x0e
-#define HE_TRANSPORT                  0x0f
-#define HE_REPARATUR                  0x10
-#define HE_MESSAGEBOX                 0x11
-#define HE_LAGERSLOTS_BAUEN           0x12
-#define HE_LAGER_ERWEITERN            0x13
-#define HE_KRAEUTER_SAMMELN           0x14
-#define HE_GETIER_FANGEN              0x15
-#define HE_SPIELER_TRAINIEREN         0x16
-#define HE_GEHEIM_TREFFEN             0x17
-#define HE_SPIONAGE                   0x18
-#define HE_SABOTAGE                   0x19
-#define HE_PRUEGEL                    0x1a
-#define HE_GEB_VERKAUFEN              0x1b
-#define HE_GEB_RENOVIEREN             0x1c
-#define HE_GEB_VERMIETEN_DUMMY        0x1d
-#define HE_GEB_UPGRADEN               0x1e
-#define HE_GEB_RAUM_UPGRADEN          0x1f
-#define HE_GEB_ABREISSEN              0x20
-#define HE_GEB_KAUFANGEBOT            0x21
-#define HE_SITZUNG                    0x22
-#define HE_KREDIT                     0x23
-#define HE_MEISTER_PRUEFUNG           0x24
-#define HE_MEISTER_PRUEFUNG_MSG       0x25
-#define HE_MEISTER_BESTANDEN          0x26
-#define HE_GELDBOTE                   0x27
-#define HE_ERNTEN                     0x28
-#define HE_STAMMTISCH_MSG             0x29
-#define HE_STAMMTISCH                 0x2a
-#define HE_GOTTESDIENST               0x2b
-#define HE_PROZESS                    0x2c
-#define HE_DROHEN_MSG                 0x2d
-#define HE_DROHEN                     0x2e
-#define HE_ANSCHWAERZEN_MSG           0x2f
-#define HE_BUCH_SCHREIBEN             0x30
-#define HE_ENTLASSEN                  0x31
-#define HE_BEFOERDERN                 0x32
-#define HE_PERSONAL_KUENDIGEN         0x33
-#define HE_PERSONAL_STEHLEN           0x34
-#define HE_PAMPHLET                   0x35
-#define HE_FEST_MSG                   0x36
-#define HE_FEST                       0x37
-#define HE_GELAGE                     0x38
-#define HE_KERKER_MEISTER_BESTECHEN   0x39
-#define HE_SIM_PERSONAL               0x3a
-#define HE_MARKT_SUPERVISOR           0x3b
-#define HE_ENTFUEHREN                 0x3c
-#define HE_SPIELER_ENTFUEHRT          0x3d
-#define HE_LOESEGELD                  0x3e
-#define HE_EINBRUCH                   0x3f
-#define HE_GEB_SPIONAGE               0x40
-#define HE_WERBUNG                    0x41
-#define HE_RANDOM_EVENT               0x42
-#define HE_STREIFE                    0x43
-#define HE_RAZZIA                     0x44
-#define HE_ERPRESSUNG                 0x45
-#define HE_BELEIDIGUNG_MSG            0x46
-#define HE_BELEIDIGUNG                0x47
-#define HE_UEBERFALL                  0x48
-#define HE_ANGRIFF                    0x49
-#define HE_RANDOM_GESELLE             0x4a
-#define HE_FURCHT_EINFLOESSEN         0x4b
-#define HE_MISSION_SUPERVISOR         0x4c
-#define HE_MISSION_DONE_MSG           0x4d
-#define HE_EVT_GROSS_BRAND            0x4e
-#define HE_EVT_BRAND                  0x4f
-#define HE_EVT_WIRBELSTURM            0x50
-#define HE_EVT_RAUBRITTER             0x51
-#define HE_EVT_KOMMENTARE             0x52
-#define HE_EVT_STADTFEST              0x53
-#define HE_EVT_SPENDE                 0x54
-#define HE_EVT_BETEILIGUNG_MSG        0x55
-#define HE_EVT_BETEILIGUNG            0x56
-#define HE_EVT_SOELDNER_PLUENDERN     0x57
-#define HE_EVT_SOELDNER_MARODIEREN    0x58
-#define HE_EVT_PEST                   0x59
-#define HE_ESKORTE_VERHINDERN         0x5a
-#define HE_GELDSTRAFE                 0x5b
-#define HE_PRANGER                    0x5c
-#define HE_NACHWUCHS                  0x5d
-#define HE_BERUFSAUSBILDUNG           0x5e
-#define HE_UNI                        0x5f
-#define HE_TALENT_SPIELER             0x60
-#define HE_TASCHENDIEB                0x61
-#define HE_SCHUTZGELD                 0x62
-#define HE_SCHUTZGELD_MSG             0x63
-#define HE_BETRIEBS_PRUEFUNG          0x64
-#define HE_UMLAND_PATROL              0x65
-#define HE_SIM_UNFALL                 0x66
-#define HE_PACHT                      0x67
-#define HE_SIM_WIRTSHAUS              0x68
-#define HE_TITEL_VERGABE              0x69
-#define HE_AMT_VERGABE                0x6a
-#define HE_BARDE                      0x6b
-#define HE_HEILEN                     0x6c
-#define HE_SIM_EINWANDERUNG           0x6d
-#define HE_INIT_BETRIEB               0x6e
-#define HE_GELIEBTE                   0x6f
-#define HE_SIM_KRANKHEITEN            0x70
-#define HE_DIE_PLAYER                 0x71
-#define HE_KILL_PLAYER                0x72
+   name in the table: their names below are ours, made in the table's manner from what the handlers do (the game's
+   own words where it has them: "Dunkle Ecke", "Raubzug", "Sensenmann", "PAKT MIT DEM TOD", _H2_AUFRUHR). */
+#define HE_NULL                         0x00
+#define HE_HISTORIE                     0x01
+#define HE_UPGRADE_DUMMY                0x02
+#define HE_ABBAU                        0x03
+#define HE_PRODUKTION                   0x04
+#define HE_PRODUKTION_FERTIG_MSG        0x05
+#define HE_ARBEITER_EINSTELLEN          0x06
+#define HE_MEISTER_EINSTELLEN           0x07
+#define HE_VORKOMMEN_SUCHEN             0x08
+#define HE_NEUE_VORKOMMEN_SUCHEN        0x09
+#define HE_NEUE_VORKOMMEN_SUCHEN_MSG    0x0a
+#define HE_AI_WATCH_TRANSPORT           0x0b
+#define HE_OBJEKT_BAUEN                 0x0c
+#define HE_GEBAEUDE_BAUEN               0x0d
+#define HE_MAUER_BAUEN                  0x0e
+#define HE_TRANSPORT                    0x0f
+#define HE_REPARATUR                    0x10
+#define HE_MESSAGEBOX                   0x11
+#define HE_LAGERSLOTS_BAUEN             0x12
+#define HE_LAGER_ERWEITERN              0x13
+#define HE_KRAEUTER_SAMMELN             0x14
+#define HE_GETIER_FANGEN                0x15
+#define HE_SPIELER_TRAINIEREN           0x16
+#define HE_GEHEIM_TREFFEN               0x17
+#define HE_SPIONAGE                     0x18
+#define HE_SABOTAGE                     0x19
+#define HE_PRUEGEL                      0x1a
+#define HE_GEB_VERKAUFEN                0x1b
+#define HE_GEB_RENOVIEREN               0x1c
+#define HE_GEB_VERMIETEN_DUMMY          0x1d
+#define HE_GEB_UPGRADEN                 0x1e
+#define HE_GEB_RAUM_UPGRADEN            0x1f
+#define HE_GEB_ABREISSEN                0x20
+#define HE_GEB_KAUFANGEBOT              0x21
+#define HE_SITZUNG                      0x22
+#define HE_KREDIT                       0x23
+#define HE_MEISTER_PRUEFUNG             0x24
+#define HE_MEISTER_PRUEFUNG_MSG         0x25
+#define HE_MEISTER_BESTANDEN            0x26
+#define HE_GELDBOTE                     0x27
+#define HE_ERNTEN                       0x28
+#define HE_STAMMTISCH_MSG               0x29
+#define HE_STAMMTISCH                   0x2a
+#define HE_GOTTESDIENST                 0x2b
+#define HE_PROZESS                      0x2c
+#define HE_DROHEN_MSG                   0x2d
+#define HE_DROHEN                       0x2e
+#define HE_ANSCHWAERZEN_MSG             0x2f
+#define HE_BUCH_SCHREIBEN               0x30
+#define HE_ENTLASSEN                    0x31
+#define HE_BEFOERDERN                   0x32
+#define HE_PERSONAL_KUENDIGEN           0x33
+#define HE_PERSONAL_STEHLEN             0x34
+#define HE_PAMPHLET                     0x35
+#define HE_FEST_MSG                     0x36
+#define HE_FEST                         0x37
+#define HE_GELAGE                       0x38
+#define HE_KERKER_MEISTER_BESTECHEN     0x39
+#define HE_SIM_PERSONAL                 0x3a
+#define HE_MARKT_SUPERVISOR             0x3b
+#define HE_ENTFUEHREN                   0x3c
+#define HE_SPIELER_ENTFUEHRT            0x3d
+#define HE_LOESEGELD                    0x3e
+#define HE_EINBRUCH                     0x3f
+#define HE_GEB_SPIONAGE                 0x40
+#define HE_WERBUNG                      0x41
+#define HE_RANDOM_EVENT                 0x42
+#define HE_STREIFE                      0x43
+#define HE_RAZZIA                       0x44
+#define HE_ERPRESSUNG                   0x45
+#define HE_BELEIDIGUNG_MSG              0x46
+#define HE_BELEIDIGUNG                  0x47
+#define HE_UEBERFALL                    0x48
+#define HE_ANGRIFF                      0x49
+#define HE_RANDOM_GESELLE               0x4a
+#define HE_FURCHT_EINFLOESSEN           0x4b
+#define HE_MISSION_SUPERVISOR           0x4c
+#define HE_MISSION_DONE_MSG             0x4d
+#define HE_EVT_GROSS_BRAND              0x4e
+#define HE_EVT_BRAND                    0x4f
+#define HE_EVT_WIRBELSTURM              0x50
+#define HE_EVT_RAUBRITTER               0x51
+#define HE_EVT_KOMMENTARE               0x52
+#define HE_EVT_STADTFEST                0x53
+#define HE_EVT_SPENDE                   0x54
+#define HE_EVT_BETEILIGUNG_MSG          0x55
+#define HE_EVT_BETEILIGUNG              0x56
+#define HE_EVT_SOELDNER_PLUENDERN       0x57
+#define HE_EVT_SOELDNER_MARODIEREN      0x58
+#define HE_EVT_PEST                     0x59
+#define HE_ESKORTE_VERHINDERN           0x5a
+#define HE_GELDSTRAFE                   0x5b
+#define HE_PRANGER                      0x5c
+#define HE_NACHWUCHS                    0x5d
+#define HE_BERUFSAUSBILDUNG             0x5e
+#define HE_UNI                          0x5f
+#define HE_TALENT_SPIELER               0x60
+#define HE_TASCHENDIEB                  0x61
+#define HE_SCHUTZGELD                   0x62
+#define HE_SCHUTZGELD_MSG               0x63
+#define HE_BETRIEBS_PRUEFUNG            0x64
+#define HE_UMLAND_PATROL                0x65
+#define HE_SIM_UNFALL                   0x66
+#define HE_PACHT                        0x67
+#define HE_SIM_WIRTSHAUS                0x68
+#define HE_TITEL_VERGABE                0x69
+#define HE_AMT_VERGABE                  0x6a
+#define HE_BARDE                        0x6b
+#define HE_HEILEN                       0x6c
+#define HE_SIM_EINWANDERUNG             0x6d
+#define HE_INIT_BETRIEB                 0x6e
+#define HE_GELIEBTE                     0x6f
+#define HE_SIM_KRANKHEITEN              0x70
+#define HE_DIE_PLAYER                   0x71
+#define HE_KILL_PLAYER                  0x72
+#define HE_NACHTWAECHTER                0x73 /* ours: the night watchman (he_RunNightWatch) */
+#define HE_DUNKLE_ECKE                  0x74 /* ours: the "Dunkle Ecke" robbery (he_RunDarkCorner) */
+#define HE_RAUBZUG                      0x75 /* ours: the "Raubzug" robbery, the burglary's twin (he_RunRobbery) */
+#define HE_EFFEKT                       0x76 /* ours: a building effect: smoke / points (he_RunEffectEvent) */
+#define HE_HEIMSCHICKEN                 0x77 /* ours: sends the characters of a building home (he_RunSendHomeEvent) */
+#define HE_SENSENMANN                   0x78 /* ours: the reaper, "Sensenmann" (he_RunReaper) */
+#define HE_RANGLISTE                    0x79 /* ours: ranks the players hourly (he_RunRanking) */
+#define HE_SPAZIERGANG                  0x7a /* ours: a walk (he_RunWalk) */
+#define HE_DUMMY_7B                     0x7b /* ours: no handler of its own (he_FreeEventNow both); the game drops it */
+#define HE_TITEL_FRIST                  0x7c /* ours: the title period (he_RunTitleDue) */
+#define HE_AUFRUHR                      0x7d /* ours: riot / uprising: its news are the groups _H2_AUFRUHR / _H2_AUFSTAND (he_RunSixGroupEvent) */
+#define HE_MEISTER_PRUEFUNG_FRAGE       0x7e /* ours: the master exam question, "Berufe\Messagebox_Meisterpruefung" (he_RunExamQuestion) */
+#define HE_MEISTER_PRUEFUNG_ANGEBOT     0x7f /* ours: offers the master exam (he_RunExamOffer) */
+#define HE_VERZOEGERUNG                 0x80 /* ours: a delay of days (he_RunDelay) */
+#define HE_BEKEHRUNG                    0x81 /* ours: turns characters to the other faith (he_RunConversion) */
+#define HE_TALENT_BONUS                 0x82 /* ours: a skill bonus for a time (he_RunSkillBonus) */
+#define HE_TUTORIAL_HINWEIS             0x83 /* ours: the tutorial hints (he_RunHint) */
+#define HE_TIPP                         0x84 /* ours: the tips (he_RunTip) */
+#define HE_TUTORIAL_RUNDGANG            0x85 /* ours: the tutorial's building tour (he_RunTutorialBuildingTour) */
+#define HE_BEWERBER                     0x86 /* ours: the applicants for an office (he_RunApplicants) */
+#define HE_TUTORIAL_INTRO               0x87 /* ours: the tutorial intro (he_RunTutorialIntro) */
+#define HE_SPUK                         0x88 /* ours: the graveyard owner's haunting (he_RunHaunting) */
+#define HE_HAUCH_DES_VERFALLS           0x89 /* ours: the graveyard owner's "breath of decay" (he_RunDecay) */
+#define HE_PAKT_MIT_DEM_TOD             0x8a /* ours: the plunder, "PAKT MIT DEM TOD" (he_RunPlunder) */
+#define HE_PAKT_ANGEBOT                 0x8b /* ours: the plunder offer to a player victim (he_RunPlunderOffer) */
+#define HE_MEISTER_PRODUKTION           0x8c /* ours: a master's production at a graveyard / gypsy camp (he_RunMasterWork) */
+#define HE_GRABPFLEGE                   0x8d /* ours: the grave care job (he_RunGraveCare) */
+#define HE_PAKT_FRIST                   0x8e /* ours: due 72 hours on, a reasoned guess: the pact's due day (he_RunDeathDue) */
+#define HE_FRIEDHOF_TRAINIEREN          0x8f /* ours: the graveyard's training job (he_RunGraveTraining) */
+#define HE_TREFFEN                      0x90 /* ours: a meeting (he_RunMeeting) */
+#define HE_TREFFEN_SZENE                0x91 /* ours: the meeting's scene object (he_RunMeetingScene) */
+#define HE_GRABPACHT                    0x92 /* ours: the grave lease offer (he_RunGraveLease) */
+#define HE_FRIEDHOF_ARBEITER            0x93 /* ours: the graveyard workers' cycle (he_RunGraveyardWorkers) */
+#define HE_FRIEDHOF_DIEBSTAHL           0x94 /* ours: a graveyard worker's theft (he_RunGraveyardTheft) */
+#define HE_ALCHIMIST_NEUES_REZEPT       0x95 /* ours: the alchemist finds a recipe (he_RunRecipeResearch) */
+#define HE_ALCHIMIST_REZEPT_VERBESSERN  0x96 /* ours: the alchemist improves a recipe (he_RunResearchRecipe) */
+#define HE_ALCHIMIST_TRAINIEREN         0x97 /* ours: the alchemist's training (he_RunTrainShare) */
+#define HE_ALCHIMIST_LABOR              0x98 /* ours: the alchemist's laboratory day (he_RunAlchemistDay) */
+#define HE_GEHEIMRAUM                   0x99 /* ours: the secret room (he_RunSecretRoom) */
+#define HE_GEHEIMRAUM_SPERRE            0x9a /* ours: a 24-hour mark per building and character, in the secret room's unit; a guess (he_AllocEvent9a) */
+#define HE_DOMIZIL                      0x9b /* ours: the domicile news (he_RunDomizilEvent) */
+#define HE_DUMMY_9C                     0x9c /* ours: no handlers registered */
+#define HE_ZIGEUNER_BESUCH              0x9d /* ours: the gypsy's approach (he_RunGypsyApproach) */
+#define HE_ZIGEUNER_FLUCH               0x9e /* ours: the gypsy's curse (he_RunGypsyCurse) */
+#define HE_ZIGEUNER_TRAEGHEIT           0x9f /* ours: 24 hours of workshops at 0.9 of their rate, a gypsy curse (he_RunGypsySlowdown) */
+#define HE_PROZESS_SZENE                0xa0 /* ours: the trial scene (he_RunTrialScene) */
+#define HE_GAUKLER_VORSTELLUNG          0xa1 /* ours: a show of up to four figures (he_RunCircusShow) */
+#define HE_HANSE_POLITIK                0xa2 /* ours: the daily Hanseatic League politics (he_RunCouncil) */
+#define HE_KLEINER_VERLUST              0xa3 /* ours: a petty loss of money (he_RunPettyLoss) */
+#define HE_EREIGNIS_WARE                0xa4 /* ours: the event good's outcome (he_RunEventGood) */
+#define HE_REICHSAMT_VERGABE            0xa5 /* ours: the imperial office award (he_RunOfficeAward) */
+#define HE_STADTWACHE_STREIFE           0xa6 /* ours: the guard patrol (he_RunPatrolEvent) */
 
 #pragma pack(push, 2)
 typedef struct

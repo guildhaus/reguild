@@ -625,7 +625,7 @@ void hmt_DecideElection(void) {
           if (win->kind == 6 || win->kind == 7 || win->kind == 5) {
             AIMSG msg;
 
-            msg.type = 0xa5;
+            msg.type = HE_REICHSAMT_VERGABE;
             msg.to = win->netId;
             msg.time = ai_Time_rec;
             msg.fromId = -1;

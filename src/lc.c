@@ -4409,7 +4409,7 @@ void ai_RaidWindow(AIBLD *place, AIBLD *target) {
       continue;
     if (d2_PointerObj == ok) {
       n = 0;
-      msg.type = 0x75;
+      msg.type = HE_RAUBZUG;
       msg.flags = 1;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.arg[0] = target->id;
@@ -6719,7 +6719,7 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
       changed = 0;
       found = 0;
       ctl = -1;
-      for (ev = he_FindEvent(1, 0, 0x74); ev != 0; ev = he_NextEvent()) {
+      for (ev = he_FindEvent(1, 0, HE_DUNKLE_ECKE); ev != 0; ev = he_NextEvent()) {
         if (ev->id2 == bld->id) {
           found = 1;
           break;
@@ -6734,7 +6734,7 @@ void ai_DarkCornerMenu(AIBLD *bld, AIOBJ *room, AIOBJ *corner) {
     }
     if (d2_ClickId != -1 && d2_PointerObj == ctl) {
       D3_ZERO(&msg, sizeof(msg));
-      msg.type = 0x74;
+      msg.type = HE_DUNKLE_ECKE;
       msg.flags = 2;
       msg.to = ai_Chars[ai_PlayerId].netId;
       msg.fromId = bld->id;
@@ -6929,7 +6929,7 @@ void ai_TavernContact(AIBLD *bld, AIOBJ *room) {
     if (ai_DebugHotkeys != 0) {
       if (dii_Last == DIK_E) {
         D3_ZERO(&msg, sizeof(msg));
-        msg.type = 0x74;
+        msg.type = HE_DUNKLE_ECKE;
         msg.to = ai_Chars[ai_PlayerId].netId;
         msg.fromId = -1;
         msg.flags = 2;

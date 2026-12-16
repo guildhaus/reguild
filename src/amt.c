@@ -2321,7 +2321,7 @@ void amt_CheckOffices(void) {
         sv_PumpNet();
     }
   }
-  if (he_FindEvent(1, 0, 0x80) == 0) {
+  if (he_FindEvent(1, 0, HE_VERZOEGERUNG) == 0) {
     amt_CalcZuenfte(0x1e);
     amt_CalcZuenfte(0x1f);
     amt_CalcZuenfte(0x20);
@@ -2337,7 +2337,7 @@ int amt_HasTownObject(int k) {
   int v;
   AIBLD *it;
 
-  if (he_FindEvent(1, 0, 0x80) != 0) {
+  if (he_FindEvent(1, 0, HE_VERZOEGERUNG) != 0) {
     amt_CalcZuenfte(0x1e);
     amt_CalcZuenfte(0x1f);
     amt_CalcZuenfte(0x20);

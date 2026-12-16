@@ -1603,7 +1603,7 @@ void gv_GraveyardTurn(AIBLD *bld) {
         memset(&m, 0, sizeof(m));
         m.to = c->netId;
         m.fromId = bld->id;
-        m.type = 0x92;
+        m.type = HE_GRABPACHT;
         m.time = ai_Time_rec;
         m.flags = 9;
         m.lease.bld = bld->id;

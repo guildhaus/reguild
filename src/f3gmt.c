@@ -3929,7 +3929,7 @@ float gm_GetSkill(AICHAR *c, int skill) {
   s = ch->skills[skill] * 0.003968254f;
   if (skill != 1) {
     acc = 0.0f;
-    it = he_FindEvent(2, 2, ch->id, 0, 0x82);
+    it = he_FindEvent(2, 2, ch->id, 0, HE_TALENT_BONUS);
     while (it != 0) {
       if (it->skillBonusSkill1 == skill)
         acc = acc + it->skillBonusAdd1;

@@ -20,7 +20,11 @@ def names(space):
         # indexed by the type (cm.c sends cm_EventNames[ev->kind]); the types 0x73 .. 0xa6 have no name
         d=open(GAME+'/GildeGold.exe','rb').read()
         o=d.index(b'HE_NULL\0')
-        return [d[o+i*0x20:d.index(b'\0',o+i*0x20)].decode('latin1') for i in range(115)]
+        n=[d[o+i*0x20:d.index(b'\0',o+i*0x20)].decode('latin1') for i in range(115)]
+        # the add-on's types 0x73 .. 0xa6: our names (he/ours.txt)
+        for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'he','ours.txt')):
+            if l.strip(): v,nm=l.split()[:2]; assert int(v,16)==len(n); n.append(nm)
+        return n
 N=names(SPACE)
 here=os.path.join(os.path.dirname(os.path.abspath(__file__)),SPACE)
 def rd(n):

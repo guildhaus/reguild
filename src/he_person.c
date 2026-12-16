@@ -3567,7 +3567,7 @@ void he_BeginPlague(AIJOB *e) {
       msg.plague.step = p->plagueStep;
       msg.plague.left = p->plagueLeft;
       msg.fromId = -1;
-      msg.type = 0x78;
+      msg.type = HE_SENSENMANN;
       msg.flags = 9;
       msg.time = ai_Time_rec;
       for (i = 0; i < 768; i++) {
@@ -5763,7 +5763,7 @@ void he_StartDarkCorner(AIJOB *e) {
   e->end = ai_Time_rec;
   e->start = ai_Time_rec;
   gm_AddTime(&e->end, 0, 1, 0);
-  for (o = he_FindEvent(1, 0, 0x74); o != 0; o = he_NextEvent()) {
+  for (o = he_FindEvent(1, 0, HE_DUNKLE_ECKE); o != 0; o = he_NextEvent()) {
     if (o->id != e->id && o->darkCornerVictim == d->darkCornerVictim) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
@@ -7226,7 +7226,7 @@ void he_RunExamOffer(AIJOB *e) {
   }
   if (e->stage == 0) {
     memset(&m, 0, sizeof(m));
-    m.type = 0x7e;
+    m.type = HE_MEISTER_PRUEFUNG_FRAGE;
     m.fromId = -1;
     m.time = ai_Time_rec;
     m.to = e->examOfferChr;
@@ -7775,37 +7775,37 @@ int he_RegisterEventTypes22(void) {
     return 1;
   if (he_SetEventHandlers(HE_SIM_KRANKHEITEN, he_AllocSim, he_RunDiseaseSim) != 0)
     return 1;
-  if (he_SetEventHandlers(0x74, he_StartDarkCorner, he_RunDarkCorner) != 0)
+  if (he_SetEventHandlers(HE_DUNKLE_ECKE, he_StartDarkCorner, he_RunDarkCorner) != 0)
     return 1;
-  if (he_SetEventHandlers(0x76, he_StartEffectEvent, he_RunEffectEvent) != 0)
+  if (he_SetEventHandlers(HE_EFFEKT, he_StartEffectEvent, he_RunEffectEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(0x77, he_StartSendHomeEvent, he_RunSendHomeEvent) !=
+  if (he_SetEventHandlers(HE_HEIMSCHICKEN, he_StartSendHomeEvent, he_RunSendHomeEvent) !=
       0)
     return 1;
-  if (he_SetEventHandlers(0x78, he_StartReaper, he_RunReaper) != 0)
+  if (he_SetEventHandlers(HE_SENSENMANN, he_StartReaper, he_RunReaper) != 0)
     return 1;
-  if (he_SetEventHandlers(0x79, he_StartRanking, he_RunRanking) != 0)
+  if (he_SetEventHandlers(HE_RANGLISTE, he_StartRanking, he_RunRanking) != 0)
     return 1;
-  if (he_SetEventHandlers(0x7a, he_StartWalk, he_RunWalk) != 0)
+  if (he_SetEventHandlers(HE_SPAZIERGANG, he_StartWalk, he_RunWalk) != 0)
     return 1;
-  if (he_SetEventHandlers(0x7b, he_FreeEventNow, he_FreeEventNow) != 0)
+  if (he_SetEventHandlers(HE_DUMMY_7B, he_FreeEventNow, he_FreeEventNow) != 0)
     return 1;
-  if (he_SetEventHandlers(0x7d, he_InitSixGroupEvent, he_RunSixGroupEvent) != 0)
+  if (he_SetEventHandlers(HE_AUFRUHR, he_InitSixGroupEvent, he_RunSixGroupEvent) != 0)
     return 1;
-  if (he_SetEventHandlers(0x7e, he_StartExam, he_RunExamQuestion) != 0)
+  if (he_SetEventHandlers(HE_MEISTER_PRUEFUNG_FRAGE, he_StartExam, he_RunExamQuestion) != 0)
     return 1;
-  if (he_SetEventHandlers(0x7f, he_StartExamOffer, he_RunExamOffer) != 0)
+  if (he_SetEventHandlers(HE_MEISTER_PRUEFUNG_ANGEBOT, he_StartExamOffer, he_RunExamOffer) != 0)
     return 1;
-  if (he_SetEventHandlers(0x80, he_StartDue, he_RunDelay) != 0)
+  if (he_SetEventHandlers(HE_VERZOEGERUNG, he_StartDue, he_RunDelay) != 0)
     return 1;
-  if (he_SetEventHandlers(0x81, he_StartDue, he_RunConversion) != 0)
+  if (he_SetEventHandlers(HE_BEKEHRUNG, he_StartDue, he_RunConversion) != 0)
     return 1;
-  if (he_SetEventHandlers(0x82, he_StartSkillBonus, he_RunSkillBonus) != 0)
+  if (he_SetEventHandlers(HE_TALENT_BONUS, he_StartSkillBonus, he_RunSkillBonus) != 0)
     return 1;
-  if (he_SetEventHandlers(0x86, he_StartApplicants, he_RunApplicants) != 0)
+  if (he_SetEventHandlers(HE_BEWERBER, he_StartApplicants, he_RunApplicants) != 0)
     return 1;
-  if (he_SetEventHandlers(0x87, he_AllocTutorialIntro, he_RunTutorialIntro) !=
+  if (he_SetEventHandlers(HE_TUTORIAL_INTRO, he_AllocTutorialIntro, he_RunTutorialIntro) !=
       0)
     return 1;
-  return he_SetEventHandlers(0xa5, he_StartOfficeAward, he_RunOfficeAward) != 0;
+  return he_SetEventHandlers(HE_REICHSAMT_VERGABE, he_StartOfficeAward, he_RunOfficeAward) != 0;
 }

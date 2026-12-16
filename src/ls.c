@@ -2439,10 +2439,10 @@ int ls_FixupAfterLoad(void) {
       o = gm_FindObjectInst(j->from);
       if (o != 0)
         o->job24 = j;
-    } else if (j->kind == 0x78) {
+    } else if (j->kind == HE_SENSENMANN) {
       j->argc8 = 0;
       j->wordcc = 0;
-    } else if (j->kind == 0x76) {
+    } else if (j->kind == HE_EFFEKT) {
       j->effectObj = 0;
     } else if (j->kind == HE_KRAEUTER_SAMMELN) {
       sv_CountGroupMembers(j);

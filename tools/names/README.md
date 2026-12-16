@@ -68,4 +68,6 @@ type '%' (AIGOOD.type), the job kind '(' and the character action '-' (walk, CHA
 "HE_KILL_PLAYER", 115 x 0x20 bytes at 0x625820, indexed by the type). Seeds: the two fields, he_SetEventHandlers'
 type, he_FindKind and he_FindEvent's key 0 (QUERIES in scan.py: n pairs of key and value, keys 0 .. 3). Vetted
 fields: AICHAR.jobKind (a copy of the job's kind) and AIINFO.type (ai_SendJobOrders sends it as msg.type). The types
-0x73 .. 0xa6 have no name in the table and stay numbers; the defines stand in include/ai_types.h.
+0x73 .. 0xa6 have no name in the table: he/ours.txt names them (ours, in the table's manner, from what each handler
+does; the game's own words where it has them), and closure.py appends them to the exe's 115. The defines stand in
+include/ai_types.h, ours marked so.

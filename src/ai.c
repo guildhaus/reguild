@@ -2554,7 +2554,7 @@ void ai_StartBuildingWork(AICHAR *ch) {
   }
   if (!(ch->flags1b4 & 0x800)) {
     ch->flags1b4 |= 0x800;
-    if (!he_FindEvent(2, 0, 0x8d, 3, ch->bld->id)) {
+    if (!he_FindEvent(2, 0, HE_GRABPFLEGE, 3, ch->bld->id)) {
       p = gv_FindWornEntry(ch->bld, (char)util_Random(0x40) - 0x80);
       if (p) {
         AIMSG msg;
@@ -2569,13 +2569,13 @@ void ai_StartBuildingWork(AICHAR *ch) {
           if (ai_Chars[c].id != 0xffff && ai_Chars[c].bld == ch->bld &&
               ai_Chars[c].title &&
               (!ai_Chars[c].job || ai_Chars[c].job->kind == HE_PRODUKTION ||
-               ai_Chars[c].job->kind == 0x8c) &&
+               ai_Chars[c].job->kind == HE_MEISTER_PRODUKTION) &&
               ai_Chars[c].scene &&
               ai_Chars[c].scene->group == ai_Chars[c].bld->id)
             f = &ai_Chars[c];
         }
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x8d;
+        msg.type = HE_GRABPFLEGE;
         msg.to = ai_Chars[ch->bld->owner].netId;
         msg.fromId = ch->bld->id;
         msg.time = ai_Time_rec;
@@ -3364,7 +3364,7 @@ void ai_UpdateProduction(AICHAR *ch, AIOBJ *a, AIOBJ *b) {
   }
   kind = ai_BTypesPtr[ch->bld->type].kind;
   if (kind == gt_FRIEDHOF || kind == gt_ZIGEUNERLAGER) {
-    for (job = he_FindEvent(2, 0, 0x8c, 3, ch->bld->id); job;
+    for (job = he_FindEvent(2, 0, HE_MEISTER_PRODUKTION, 3, ch->bld->id); job;
          job = he_NextEvent()) {
       for (j = 0; j < ai_NSlots; j++) {
         if (ai_Slots[j].item == job->u.w.lo)
@@ -4591,7 +4591,7 @@ void ai_SendJobOrders(AIINFO *info) {
       info->z1++;
       return;
     }
-  } else if (type == 0x8c) {
+  } else if (type == HE_MEISTER_PRODUKTION) {
     AIMSG msg;
 
     gm_Query(info->ch->bld->objList, 1, 0, ob_AUSSEN_RAUM);
@@ -4745,7 +4745,7 @@ int ai_CheckFreeStaff(AICHAR *ch) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == c->bld &&
         ai_Chars[i].title &&
         (ai_Chars[i].job == 0 || ai_Chars[i].job->kind == HE_PRODUKTION ||
-         ai_Chars[i].job->kind == 0x8c) &&
+         ai_Chars[i].job->kind == HE_MEISTER_PRODUKTION) &&
         !(ai_Chars[i].flags1c8 & 4) &&
         ((float)ai_Chars[i].sk81 < 168.0f || (float)ai_Chars[i].sk82 < 168.0f ||
          (float)ai_Chars[i].sk84 < 168.0f))
@@ -4768,7 +4768,7 @@ int ai_CheckFreeStaff(AICHAR *ch) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == c->bld &&
         ai_Chars[i].title &&
         (ai_Chars[i].job == 0 || ai_Chars[i].job->kind == HE_PRODUKTION ||
-         ai_Chars[i].job->kind == 0x8c) &&
+         ai_Chars[i].job->kind == HE_MEISTER_PRODUKTION) &&
         !(ai_Chars[i].flags1c8 & 4))
       ai_Chars[i].flags1b4 |= 0x10;
   }
@@ -4854,13 +4854,13 @@ void ai_SendFreeSpies(AICHAR *ch) {
   n = 1;
   for (i = 0; i < 768; i++) {
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == ch->bld &&
-        ai_Chars[i].title && ai_Chars[i].job && ai_Chars[i].job->kind == 0x8f)
+        ai_Chars[i].title && ai_Chars[i].job && ai_Chars[i].job->kind == HE_FRIEDHOF_TRAINIEREN)
       n--;
   }
   if (0 < n && ai_BTypesPtr[ch->bld->type].kind == gt_FRIEDHOF &&
       (o = gm_Query(ch->bld->objList, 2, 6, 0, ob_NEKROMANTENTURM)) != 0) {
     memset(&msg, 0, sizeof(msg));
-    msg.type = 0x8f;
+    msg.type = HE_FRIEDHOF_TRAINIEREN;
     msg.to = ai_Chars[ch->bld->owner].netId;
     msg.fromId = ch->bld->id;
     msg.time = ai_Time_rec;
@@ -4873,7 +4873,7 @@ void ai_SendFreeSpies(AICHAR *ch) {
       if (ai_Chars[i].id != 0xffff && ai_Chars[i].bld == ch->bld &&
           ai_Chars[i].title && (ai_Chars[i].flags1b4 & 0x10)) {
         if (ai_Chars[i].job) {
-          if (ai_Chars[i].job->kind == 0x8f)
+          if (ai_Chars[i].job->kind == HE_FRIEDHOF_TRAINIEREN)
             ai_Chars[i].flags1b4 &= ~0x10;
         } else {
           if (ai_Chars[i].scene &&

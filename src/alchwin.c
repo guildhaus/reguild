@@ -566,7 +566,7 @@ int ai_AlchemistSendRecipeResearch(AIBLD *obj, AHMREC *rec, int slot) {
   if (ahm_ResearchState(obj, &a, &f, 0) != 0)
     return 0;
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x96;
+  msg.type = HE_ALCHIMIST_REZEPT_VERBESSERN;
   msg.flags = 1;
   msg.to = ai_Chars[obj->owner].netId;
   msg.fromId = obj->id;
@@ -588,7 +588,7 @@ int ai_AlchemistSendResearchStart(AIBLD *obj, AHMREC *rec) {
   if (ahm_ResearchState(obj, &a, &f, 0) != 0)
     return 0;
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x95;
+  msg.type = HE_ALCHIMIST_NEUES_REZEPT;
   msg.flags = 1;
   msg.to = ai_Chars[obj->owner].netId;
   msg.fromId = obj->id;
@@ -1140,7 +1140,7 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
         AIMSG msg;
 
         memset(&msg, 0, sizeof(msg));
-        msg.type = 0x97;
+        msg.type = HE_ALCHIMIST_TRAINIEREN;
         msg.flags = 1;
         msg.to = ai_Chars[obj->owner].netId;
         msg.fromId = obj->id;

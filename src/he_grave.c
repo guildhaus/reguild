@@ -323,30 +323,30 @@ void he_RunDomizilEvent(AIJOB *e);
 
 /* 0x56f980, registers the event types 0x88 .. 0x94 (called by 0x53d4b0): (0x88, 0x56fc50, 0x56fda0), (0x89, 0x570130, 0x5702e0), (0x8c, 0x570ef0, 0x571000), (0x8d, 0x571550, 0x571640), (0x8a, 0x5706e0, 0x5707a0), (0x8b, 0x572860, 0x570cc0), (0x8d again), (0x8e, 0x571990, 0x5719e0), (0x8f, 0x571ac0, 0x571c30), (0x90, 0x571f60, 0x5725b0), (0x91, 0x5726a0, 0x5726b0), (0x93, 0x572b90, 0x572bf0), (0x94, 0x55e3a0, 0x572fd0), (0x92, 0x572860, 0x572a50), then the texts of 0x52b350; 0 = ok, 1 = a registration failed */
 int he_RegisterEventTypes88(void) {
-  if (he_SetEventHandlers(0x88, he_AllocHaunting, he_RunHaunting) == 0) {
-    if (he_SetEventHandlers(0x89, he_AllocDecay, he_RunDecay) == 0) {
-      if (he_SetEventHandlers(0x8c, he_AllocMasterWork, he_RunMasterWork) ==
+  if (he_SetEventHandlers(HE_SPUK, he_AllocHaunting, he_RunHaunting) == 0) {
+    if (he_SetEventHandlers(HE_HAUCH_DES_VERFALLS, he_AllocDecay, he_RunDecay) == 0) {
+      if (he_SetEventHandlers(HE_MEISTER_PRODUKTION, he_AllocMasterWork, he_RunMasterWork) ==
           0) {
-        if (he_SetEventHandlers(0x8d, he_AllocGraveCare, he_RunGraveCare) ==
+        if (he_SetEventHandlers(HE_GRABPFLEGE, he_AllocGraveCare, he_RunGraveCare) ==
             0) {
-          if (he_SetEventHandlers(0x8a, he_AllocPlunder, he_RunPlunder) == 0) {
-            if (he_SetEventHandlers(0x8b, he_AllocPlunderOfferLease,
+          if (he_SetEventHandlers(HE_PAKT_MIT_DEM_TOD, he_AllocPlunder, he_RunPlunder) == 0) {
+            if (he_SetEventHandlers(HE_PAKT_ANGEBOT, he_AllocPlunderOfferLease,
                                     he_RunPlunderOffer) == 0) {
-              if (he_SetEventHandlers(0x8d, he_AllocGraveCare,
+              if (he_SetEventHandlers(HE_GRABPFLEGE, he_AllocGraveCare,
                                       he_RunGraveCare) == 0) {
-                if (he_SetEventHandlers(0x8e, he_AllocDeathDue,
+                if (he_SetEventHandlers(HE_PAKT_FRIST, he_AllocDeathDue,
                                         he_RunDeathDue) == 0) {
-                  if (he_SetEventHandlers(0x8f, he_AllocGraveTraining,
+                  if (he_SetEventHandlers(HE_FRIEDHOF_TRAINIEREN, he_AllocGraveTraining,
                                           he_RunGraveTraining) == 0) {
-                    if (he_SetEventHandlers(0x90, he_AllocMeeting,
+                    if (he_SetEventHandlers(HE_TREFFEN, he_AllocMeeting,
                                             he_RunMeeting) == 0) {
-                      if (he_SetEventHandlers(0x91, he_AllocMeetingScene,
+                      if (he_SetEventHandlers(HE_TREFFEN_SZENE, he_AllocMeetingScene,
                                               he_RunMeetingScene) == 0) {
-                        if (he_SetEventHandlers(0x93, he_AllocGraveyardWorkers,
+                        if (he_SetEventHandlers(HE_FRIEDHOF_ARBEITER, he_AllocGraveyardWorkers,
                                                 he_RunGraveyardWorkers) == 0) {
-                          if (he_SetEventHandlers(0x94, he_AllocDueIsStart,
+                          if (he_SetEventHandlers(HE_FRIEDHOF_DIEBSTAHL, he_AllocDueIsStart,
                                                   he_RunGraveyardTheft) == 0) {
-                            if (he_SetEventHandlers(0x92,
+                            if (he_SetEventHandlers(HE_GRABPACHT,
                                                     he_AllocPlunderOfferLease,
                                                     he_RunGraveLease) == 0) {
                               sv_RegisterActivity(0x8d, "grabpflege", 1, 0x513,
@@ -404,7 +404,7 @@ void he_AllocHaunting(AIJOB *e) {
 
   if (e->opts & 4)
     return;
-  for (r = he_FindEvent(1, 0, 0x88); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_SPUK); r != 0; r = he_NextEvent()) {
     if (r != e && r->chr == e->chr && r->hauntVictim == h->hauntVictim)
       break;
   }
@@ -538,7 +538,7 @@ void he_AllocDecay(AIJOB *e) {
   if (e->opts & 4)
     return;
   per = gm_FindChar(d->decayVictim);
-  for (r = he_FindEvent(1, 0, 0x89); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_HAUCH_DES_VERFALLS); r != 0; r = he_NextEvent()) {
     if (r != e && r->chr == e->chr && r->decayVictim == d->decayVictim)
       break;
   }
@@ -791,7 +791,7 @@ void he_RunPlunder(AIJOB *e) {
       p->plunderVictims[p->plunderAt] = idx;
       if (worth > price && !(ai_Chars[idx].flags1cc & 1)) {
         if (ai_Chars[idx].kind == 6 || ai_Chars[idx].kind == 7) {
-          msg.type = 0x8b;
+          msg.type = HE_PAKT_ANGEBOT;
           msg.to = ai_Chars[idx].netId;
           msg.fromId = ai_Chars[idx].netId;
           msg.nIds = 0;
@@ -936,7 +936,7 @@ void he_RunPlunderOffer(AIJOB *e) {
 int he_NoEvent88Pair(AICHAR *a, AICHAR *b) {
   AIJOB *r;
 
-  for (r = he_FindEvent(1, 0, 0x88); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(1, 0, HE_SPUK); r != 0; r = he_NextEvent()) {
     if ((unsigned int)b->netId == r->chr && r->hauntVictim == a->netId)
       return 0;
   }
@@ -1277,7 +1277,7 @@ void he_AllocGraveTraining(AIJOB *e) {
   AICHAR *per = gm_FindChar(p->graveTrainingTrainee);
   AIBLD *bld;
 
-  if (per != 0 && (per->job == 0 || (unsigned char)per->job->kind != 0x8f) &&
+  if (per != 0 && (per->job == 0 || (unsigned char)per->job->kind != HE_FRIEDHOF_TRAINIEREN) &&
       (bld = gm_BuildQuery(1, 1, e->from)) != 0) {
     if (p->graveTrainingObjId != -1)
       grp = gm_Query(bld->objList, 2, 6, 1, p->graveTrainingObjId);
@@ -1385,14 +1385,14 @@ void he_AllocMeeting(AIJOB *e) {
   if (e->opts & 4)
     return;
   e->end = ai_Time_rec;
-  for (r = he_FindEvent(2, 0, 0x90, 3, e->from); r != 0; r = he_NextEvent()) {
+  for (r = he_FindEvent(2, 0, HE_TREFFEN, 3, e->from); r != 0; r = he_NextEvent()) {
     if (r != e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
   }
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x91;
+  msg.type = HE_TREFFEN_SZENE;
   msg.to = e->netId;
   msg.fromId = m->meetingBld;
   msg.time = ai_Time_rec;
@@ -1842,8 +1842,8 @@ void he_RunGraveyardWorkers(AIJOB *e) {
             if (r > chance) {
               ch = chars[i];
               if (!(ch->flags1b4 & 1) &&
-                  (ch->jobKind == HE_PRODUKTION || ch->jobKind == 0x8c ||
-                   ch->jobKind == 0x8d))
+                  (ch->jobKind == HE_PRODUKTION || ch->jobKind == HE_MEISTER_PRODUKTION ||
+                   ch->jobKind == HE_GRABPFLEGE))
                 ai_EndCharExtra(ch, 1);
             } else if (r > 0.5) {
               ch = chars[i];
@@ -1851,7 +1851,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
                 v = gm_Opinion(bld->owner, ch->id);
                 if (-util_Random(0x4a) < v) {
                   memset(&msg, 0, sizeof(msg));
-                  msg.type = 0x94;
+                  msg.type = HE_FRIEDHOF_DIEBSTAHL;
                   msg.to = e->chr;
                   msg.fromId = bld->id;
                   msg.time = ai_Time_rec;
@@ -1884,7 +1884,7 @@ void he_RunGraveyardWorkers(AIJOB *e) {
         ch = chars[i];
         if (!(ch->flags1b4 & 1))
           continue;
-        if (ch->jobKind != HE_PRODUKTION && ch->jobKind != 0x8c && ch->jobKind != 0x8d &&
+        if (ch->jobKind != HE_PRODUKTION && ch->jobKind != HE_MEISTER_PRODUKTION && ch->jobKind != HE_GRABPFLEGE &&
             ch->jobKind != 0)
           continue;
         if (master != 0 && master == ch)
@@ -2002,7 +2002,7 @@ int he_HasGraveWork(AIBLD *bld, int size, int index) {
   AIJOB *g;
   AIJOB *ev;
 
-  ev = he_FindEvent(2, 3, bld->id, 0, 0x8d);
+  ev = he_FindEvent(2, 3, bld->id, 0, HE_GRABPFLEGE);
   while (ev != 0) {
     g = ev;
     if (g->graveCareSize == size && g->graveCareEntry == index)

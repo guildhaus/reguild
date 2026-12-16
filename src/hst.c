@@ -1049,7 +1049,7 @@ int ai_CommandSiegeStart(G12ROW *row, int slot, char *fmt) {
   int i;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x7f;
+  msg.type = HE_MEISTER_PRUEFUNG_ANGEBOT;
   msg.time = ai_Time_rec;
   msg.fromId = -1;
   msg.time.hour = 8;
@@ -1071,7 +1071,7 @@ int ai_CommandUprising(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x7d;
+  msg.type = HE_AUFRUHR;
   msg.to = ai_PlayerChar->netId;
   msg.fromId = -1;
   msg.flags = 1;
@@ -1552,7 +1552,7 @@ int ai_CommandFaithChange(G12ROW *row, int slot, char *fmt) {
     return 1;
   m = max(min(m, n / 3), 1);
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x81;
+  msg.type = HE_BEKEHRUNG;
   msg.to = ai_PlayerChar->netId;
   msg.ch = rel;
   msg.fromId = -1;
@@ -1572,7 +1572,7 @@ int ai_CommandRiot(G12ROW *row, int slot, char *fmt) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x7d;
+  msg.type = HE_AUFRUHR;
   msg.to = ai_PlayerChar->netId;
   msg.fromId = -1;
   msg.flags = 1;
@@ -1602,7 +1602,7 @@ int ai_CommandBreakGuildSeats(G12ROW *row, int slot, char *fmt) {
     amt_SendOfficeMessage(o.idx, 0, 0, 4, 0xff);
   atoi(fmt + 1);
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x80;
+  msg.type = HE_VERZOEGERUNG;
   msg.to = ai_PlayerChar->netId;
   msg.fromId = -1;
   msg.flags = 2;

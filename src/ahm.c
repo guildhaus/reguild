@@ -279,20 +279,20 @@ int ahm_ResearchState(AIBLD *o, int *a, float *f, int flag) {
     default:
       ev = he_NextEvent();
       break;
-    case 0x95:
+    case HE_ALCHIMIST_NEUES_REZEPT:
       s = ((float)ev->recipeTotal - (float)ev->recipeLeft) /
           (float)ev->recipeTotal;
       *f = s;
       *f = (1.0f < s ? 1.0f : s) > 0.0f ? (1.0f < s ? 1.0f : s) : 0.0f;
       return 1;
-    case 0x96:
+    case HE_ALCHIMIST_REZEPT_VERBESSERN:
       v = ((float)ev->ahmResearchStart - (float)ev->ahmResearchAmount) /
           (float)ev->ahmResearchStart;
       *f = v;
       *f = (1.0f < v ? 1.0f : v) > 0.0f ? (1.0f < v ? 1.0f : v) : 0.0f;
       *a = ev->ahmResearchId;
       return 2;
-    case 0x97:
+    case HE_ALCHIMIST_TRAINIEREN:
       v = ((float)ev->ahmResearchStart - (float)ev->ahmResearchAmount) /
           (float)ev->ahmResearchStart;
       *f = v;

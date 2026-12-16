@@ -395,18 +395,18 @@ void he_RunCouncil(AIJOB *e);
    (he_AllocMeeting4, he_RunCircusShow), (he_AllocPettyLoss, he_RunPettyLoss) and (he_AllocEventGood, he_RunEventGood),
    then the type text 0x50f of 0xa1 (0x52b350); 0 = ok, 1 = a registration failed */
 int he_RegisterEventTypes9d(void) {
-  if (he_SetEventHandlers(0x9d, he_AllocGypsyApproach, he_RunGypsyApproach) ==
+  if (he_SetEventHandlers(HE_ZIGEUNER_BESUCH, he_AllocGypsyApproach, he_RunGypsyApproach) ==
       0) {
-    if (he_SetEventHandlers(0x9e, he_AllocGypsyCurse, he_RunGypsyCurse) == 0) {
-      if (he_SetEventHandlers(0x9f, he_AllocGypsySlowdown,
+    if (he_SetEventHandlers(HE_ZIGEUNER_FLUCH, he_AllocGypsyCurse, he_RunGypsyCurse) == 0) {
+      if (he_SetEventHandlers(HE_ZIGEUNER_TRAEGHEIT, he_AllocGypsySlowdown,
                               he_RunGypsySlowdown) == 0) {
-        if (he_SetEventHandlers(0xa0, he_AllocTrialScene, he_RunTrialScene) ==
+        if (he_SetEventHandlers(HE_PROZESS_SZENE, he_AllocTrialScene, he_RunTrialScene) ==
             0) {
-          if (he_SetEventHandlers(0xa1, he_AllocMeeting4, he_RunCircusShow) ==
+          if (he_SetEventHandlers(HE_GAUKLER_VORSTELLUNG, he_AllocMeeting4, he_RunCircusShow) ==
               0) {
-            if (he_SetEventHandlers(0xa3, he_AllocPettyLoss, he_RunPettyLoss) ==
+            if (he_SetEventHandlers(HE_KLEINER_VERLUST, he_AllocPettyLoss, he_RunPettyLoss) ==
                 0) {
-              if (he_SetEventHandlers(0xa4, he_AllocEventGood,
+              if (he_SetEventHandlers(HE_EREIGNIS_WARE, he_AllocEventGood,
                                       he_RunEventGood) == 0) {
                 sv_RegisterActivity(0xa1, 0, 0, 0x50f, -1);
                 return 0;
@@ -670,7 +670,7 @@ void he_GypsyCurse(AICHAR *pl, AICHAR *per) {
   int fmt;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x9e;
+  msg.type = HE_ZIGEUNER_FLUCH;
   msg.to = per->netId;
   msg.fromId = -1;
   msg.time = ai_Time_rec;
@@ -702,7 +702,7 @@ void he_GypsySlowdown(AICHAR *pl, AICHAR *per) {
   int fmt;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x9f;
+  msg.type = HE_ZIGEUNER_TRAEGHEIT;
   msg.to = per->netId;
   msg.fromId = -1;
   msg.time = ai_Time_rec;
@@ -810,7 +810,7 @@ void he_RunGypsySlowdown(AIJOB *e) {
 }
 /* 0x5740f0, 1 when the character `a` has an event of the type 0x9f (he_FindEvent (2, 0, 0x9f, 2, a->id)) */
 
-int he_HasEvent9f(AICHAR *a) { return he_FindEvent(2, 0, 0x9f, 2, a->id) != 0; }
+int he_HasEvent9f(AICHAR *a) { return he_FindEvent(2, 0, HE_ZIGEUNER_TRAEGHEIT, 2, a->id) != 0; }
 /* 0x574120, the alloc of the event 0xa0: nothing while paused (opts & 4); start and end = now; when gm_AllowAll is set
    the end moves 1 hour ahead, else 24 hours with the hour 0x13 + random (2); the minute 0 and the handler scheduled with 0 */
 
@@ -833,7 +833,7 @@ void he_AllocTrialScene(AIJOB *e) {
 /* 0x5741d0, the curse event 0xa0 the building `a` sent (he_FindEvent (2, 0, 0xa0, 3, a->id): its from id), 0 when none */
 
 AIJOB *ai_FindCurseEvent(AIBLD *a) {
-  return he_FindEvent(2, 0, 0xa0, 3, a->id);
+  return he_FindEvent(2, 0, HE_PROZESS_SZENE, 3, a->id);
 }
 /* 0x5741f0, the trial payment of the event 0xa0 (state 1 of he_RunTrialScene): the building from (gm_FindById) and the
    character netId (gm_FindChar) must exist. By the building's trial kind (gm_TrialBuildingKind) and the trial's level

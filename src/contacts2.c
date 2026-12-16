@@ -616,7 +616,7 @@ void ai_CurseWindow(AIBLD *building) {
             cm_SendMoveGoodsUnchecked(-1, ai_Chars[ai_PlayerId].netId,
                                       ai_OwnPlayer, (v > 1 ? v : 1) * 32000);
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0x9d;
+          msg.type = HE_ZIGEUNER_BESUCH;
           msg.fromId = -1;
           msg.flags = 2;
           msg.arg[0] = v;
@@ -735,7 +735,7 @@ void ai_CurseTargetWindow(AIBLD *building) {
         if (sv_CheckMoney(&ai_Chars[ai_PlayerId], cls) == 1) {
           gm_SendMoneyDelta(ai_Chars[ai_PlayerId].netId, -cls);
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0xa0;
+          msg.type = HE_PROZESS_SZENE;
           msg.flags = 2;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = building->id;
@@ -876,7 +876,7 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
         }
         if (count != 0) {
           memset(&msg, 0, sizeof(msg));
-          msg.type = 0xa1;
+          msg.type = HE_GAUKLER_VORSTELLUNG;
           msg.flags = 1;
           msg.to = ai_Chars[ai_PlayerId].netId;
           msg.fromId = building->id;

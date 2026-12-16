@@ -74,8 +74,8 @@ AICHAR *ai_PickRandomBuildingChar(AIBLD *b) {
       break;
     if (ai_Chars[i].id != 0xffff && ai_Chars[i].kind == 0x14 &&
         ai_Chars[i].bld == b && ai_Chars[i].health > 0 &&
-        ai_Chars[i].jobKind != 0x88 && ai_Chars[i].jobKind != 0x90 &&
-        ai_Chars[i].jobKind != 0x89 && ai_Chars[i].jobKind != 0x8a)
+        ai_Chars[i].jobKind != HE_SPUK && ai_Chars[i].jobKind != HE_TREFFEN &&
+        ai_Chars[i].jobKind != HE_HAUCH_DES_VERFALLS && ai_Chars[i].jobKind != HE_PAKT_MIT_DEM_TOD)
       list[n++] = i;
   }
   if (n < 2)
@@ -99,7 +99,7 @@ int ai_DecideGraveyardOwner0(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   c = ai_PickRandomBuildingChar(b);
   if (!c)
     return 0;
-  if (he_FindEvent(2, 0, 0x88, 3, b->id))
+  if (he_FindEvent(2, 0, HE_SPUK, 3, b->id))
     return 0;
   flags = (0xf << 20) |
           (5 << 8); /* the partner flags 0xf00500 (bits 8, 10, 20..23) */
@@ -138,7 +138,7 @@ int ai_ExecGraveyardOwner0(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x88;
+  msg.type = HE_SPUK;
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = b->id;
@@ -168,7 +168,7 @@ int ai_DecideGraveyardOwner1(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
     return 0;
   if (!gm_Query(b->objList, 2, 0, ob_NEKROMANTENTURM, 6))
     return 0;
-  if (he_FindEvent(2, 0, 0x90, 3, b->id))
+  if (he_FindEvent(2, 0, HE_TREFFEN, 3, b->id))
     return 0;
   x = -1;
   mask.LowPart = 0xa07c43b4;
@@ -193,7 +193,7 @@ int ai_ExecGraveyardOwner1(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x90;
+  msg.type = HE_TREFFEN;
   msg.flags = 2;
   msg.to = p->netId;
   msg.fromId = b->id;
@@ -225,7 +225,7 @@ int ai_DecideGraveyardOwner2(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   c = ai_PickRandomBuildingChar(b);
   if (!c)
     return 0;
-  if (he_FindEvent(2, 0, 0x89, 3, b->id))
+  if (he_FindEvent(2, 0, HE_HAUCH_DES_VERFALLS, 3, b->id))
     return 0;
   flags = (0xf << 20) | (5 << 8); /* the partner flags 0xf00500, as in way 0 */
   if (!ai_PickPartnerChain(p, 1, &flags, 0, util_Random(0x20) + 32.0f, &id))
@@ -257,7 +257,7 @@ int ai_ExecGraveyardOwner2(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x89;
+  msg.type = HE_HAUCH_DES_VERFALLS;
   msg.flags = 1;
   msg.to = p->netId;
   msg.fromId = b->id;
@@ -282,7 +282,7 @@ int ai_DecideGraveyardOwner3(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   c = ai_PickRandomBuildingChar(b);
   if (!c)
     return 0;
-  if (he_FindEvent(2, 0, 0x8a, 3, b->id))
+  if (he_FindEvent(2, 0, HE_PAKT_MIT_DEM_TOD, 3, b->id))
     return 0;
   o2->ref = c->netId;
   return util_Random(3) == 0;
@@ -293,7 +293,7 @@ int ai_ExecGraveyardOwner3(AICHAR *p, AIBLD *b, AIARG *unused, AIARG *o) {
   AIMSG msg;
 
   memset(&msg, 0, sizeof(msg));
-  msg.type = 0x8a;
+  msg.type = HE_PAKT_MIT_DEM_TOD;
   msg.flags = 1;
   msg.to = p->netId;
   msg.fromId = b->id;

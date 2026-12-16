@@ -370,7 +370,7 @@ void he_RunGraveyardTheft(AIJOB *ev);
 
 /* 0x573260, registers the event type 0xa2 (called by 0x53d4b0): the pair (0x573280, 0x5732d0); 0 = ok, 1 = a registration failed */
 int he_RegisterEventTypeA2(void) {
-  return he_SetEventHandlers(0xa2, he_AllocCouncil, he_RunCouncil) != 0;
+  return he_SetEventHandlers(HE_HANSE_POLITIK, he_AllocCouncil, he_RunCouncil) != 0;
 }
 /* 0x573280, the alloc of the event 0xa2 (the daily Hanseatic League politics): nothing while paused (AIJOB.opts & 4) or
    while the hour (ai_Time_rec.hour) is 0xa or less; else the due clock AIJOB.end = now + 24 hours (0x4fe140), its hour 0xa,
