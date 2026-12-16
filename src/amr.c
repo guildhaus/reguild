@@ -799,7 +799,7 @@ int ai_DecideAcquittal(AICHAR *ch, AIPLAN *q) {
     b = gm_FindChar(q->c14);
     x = gm_Liking(a->id, ch->id, 1) * 0.01f;
     y = gm_Liking(b->id, ch->id, 1) * 0.01f;
-    if (ai_InventoryHas(a, 0x22e)) {
+    if (ai_InventoryHas(a, OBJ_NEKROMANTENROBE)) {
       x = x + 0.1f;
       y = y - 0.1f;
     }
@@ -865,7 +865,7 @@ int ai_PlanRank(AIPLAN *q) {
   default:
     r = 7;
   }
-  if (r > 0 && ai_InventoryHas(c, 0x22e))
+  if (r > 0 && ai_InventoryHas(c, OBJ_NEKROMANTENROBE))
     r--;
   return r;
 }

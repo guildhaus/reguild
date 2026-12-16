@@ -857,13 +857,13 @@ int main_OpenEngine(void) {
   unk_ResetEffectSlots();
   unk_LoadIconNames();
   ai_FreeSettings();
-  gm_ItemPrice(0x1d5, 100);
-  gm_ItemPrice(0x1d7, 100);
-  gm_ItemPrice(0x1d4, 100);
-  gm_ItemPrice(0x1da, 100);
-  gm_ItemPrice(0x1d9, 100);
-  gm_ItemPrice(0x1d6, 100);
-  gm_ItemPrice(0x1d8, 100);
+  gm_ItemPrice(OBJ_ZAPFEN, 100);
+  gm_ItemPrice(OBJ_POLITUR, 100);
+  gm_ItemPrice(OBJ_BESCHLAG, 100);
+  gm_ItemPrice(OBJ_PAPIER, 100);
+  gm_ItemPrice(OBJ_WEINGEIST, 100);
+  gm_ItemPrice(OBJ_SCHLEIFPAPIER, 100);
+  gm_ItemPrice(OBJ_FARBE, 100);
   if (snd_SfxEnabled != 0) {
     sfx_Startup();
     if (sb_Init(SB_MEMORY, 0x30, 2, 0x10, 0xac44) != 0) {
@@ -1717,13 +1717,13 @@ void main_GiveStartBuildings(int p) {
   if (b != 0) {
     strcpy(b->name, "Home-Sweet-Home");
     gm_AssignBuilding(b, p, p);
-    l = gm_Query(b->objList, 1, 0, 0x13);
+    l = gm_Query(b->objList, 1, 0, OBJ_ARBEITSZIMMER);
     if (l != 0)
       gm_ShowSlotObjects(b, l, p);
-    cm_SendExSellObject(b->id, -1, 0x15, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, 0x17, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, 0x18, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, 0x14, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_BIBLIOTHEK, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_SALON, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_MUSIKZIMMER, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_HINTERZIMMER, 1, ai_OwnPlayer, 0);
   }
   b = gm_BuildQuery(1, 0, 0x20);
   if (b != 0) {
@@ -1737,7 +1737,7 @@ void main_GiveStartBuildings(int p) {
     o = gm_Query(b->objList, 2, 6, 0, 0x2a);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, 0x1d0, 0x19, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 0x19, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
@@ -1749,10 +1749,10 @@ void main_GiveStartBuildings(int p) {
     o = gm_Query(b->objList, 2, 6, 0, 0x2a);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, 0x1d0, 0x14, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1d7, 0xf, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1d6, 0xf, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x158, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 0x14, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_POLITUR, 0xf, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_SCHLEIFPAPIER, 0xf, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_GROSSSCHWERT, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
@@ -1770,7 +1770,7 @@ void main_GiveStartBuildings(int p) {
   b = gm_BuildQuery(1, 0, 0x14);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    cm_SendExSellObject(b->id, -1, 0xf7, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_KIRCHE_SCRIPTORIUM, 1, ai_OwnPlayer, 0);
   }
   b = gm_BuildQuery(1, 0, 0x32);
   if (b != 0) {
@@ -1778,9 +1778,9 @@ void main_GiveStartBuildings(int p) {
     o = gm_Query(b->objList, 2, 6, 0, 0x2a);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, 0x1cb, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1cc, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1d0, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_BUCHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EICHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
@@ -1802,9 +1802,9 @@ void main_GiveStartBuildings(int p) {
     o = gm_Query(b->objList, 2, 6, 0, 0x2a);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, 0x1cb, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1cc, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, 0x1d0, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_BUCHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EICHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
@@ -3447,21 +3447,21 @@ void main_RundenBeginn(void) {
           k++;
         } while (k < 0x11);
       }
-      m = ai_InventoryHas(ch, 0x2c1);
+      m = ai_InventoryHas(ch, OBJ_SCHLAFTRUNK);
       if (m != 0) {
         txt_Format(b1, TXT_RB_AP_GEHSTOCK, 0xf2a);
         e = (char *)he_AddApEvent(ch->id, b1, 6, 0);
         if (e != 0)
           *e = *e - 1;
       }
-      m = ai_InventoryHas(ch, 0x15b);
+      m = ai_InventoryHas(ch, OBJ_GEHSTOCK);
       if (m != 0) {
         txt_Format(b2, TXT_RB_AP_GEHSTOCK, 0xc5e);
         e = (char *)he_AddApEvent(ch->id, b2, 1, 0);
         if (e != 0)
           *e = *e - 1;
       }
-      m = ai_InventoryHas(ch, 0x2c4) != 0;
+      m = ai_InventoryHas(ch, OBJ_ANTIDOT) != 0;
       if ((ch->flags1cc & 0x100000) != 0) {
         if (m == 0) {
           txt_Format(b3, TXT_RB_AP_ANSCHLAG, TXT_OBJ_TRAUMGIFT_NAME);
@@ -4332,7 +4332,7 @@ void main_SettleRound(unsigned short pl) {
         }
         kind = bt->kind;
         if (kind == 4 || kind == 0x10 || kind == 0x13) {
-          o = gm_Query(c->objList, 1, 0, 0xca);
+          o = gm_Query(c->objList, 1, 0, OBJ_WEIHPLAKETTE_1);
           while (o != 0) {
             cnt++;
             if (o->reportKnow <= 5)
@@ -4628,7 +4628,7 @@ void main_SettleRound(unsigned short pl) {
         cnt++;
         cm_SendMoveGoods(ai_Chars[p->owner].netId, o->objId, ai_OwnPlayer, v);
       }
-      if (sum[0xf] != 0 && (o = gm_Query(p->objList, 1, 0, 0xf0)) != 0 &&
+      if (sum[0xf] != 0 && (o = gm_Query(p->objList, 1, 0, OBJ_KIRCHE_ALTARRAUM)) != 0 &&
           (v = gm_SumListAmounts(o->list, ai_OwnPlayer)) > 0) {
         cnt++;
         cm_SendMoveGoods(ai_Chars[p->owner].netId, o->objId, ai_OwnPlayer, v);

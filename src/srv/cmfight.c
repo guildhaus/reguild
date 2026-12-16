@@ -77,15 +77,15 @@
 
 /* clang-format off */
 AIWEAPON ai_WeaponRecords[10] = {  /* server:0x1002a188, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */
-    { 0x154, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
-    { 0x156, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
-    { 0x158, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },
-    { 0x172, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 3, 0 },
-    { 0x16e, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 4, 0 },
-    { 0x174, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 5, 2 },
-    { 0x176, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 6, 2 },
-    { 0x15e, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", TXT_K_EINHEITEN + 7, 1 },
-    { 0x160, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", TXT_K_EINHEITEN + 8, 1 },
+    { OBJ_DOLCH, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
+    { OBJ_RAPIER, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
+    { OBJ_GROSSSCHWERT, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },
+    { OBJ_SCHATTENDOLCH, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 3, 0 },
+    { OBJ_GIFTDOLCH, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 4, 0 },
+    { OBJ_BOMBE, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 5, 2 },
+    { OBJ_TOPFGRANATE, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 6, 2 },
+    { OBJ_PISTOLE, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", TXT_K_EINHEITEN + 7, 1 },
+    { OBJ_ARMBRUST, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", TXT_K_EINHEITEN + 8, 1 },
     { 0x0, 150, 2, 8, 0, 1, 5, 1, 0, 80.0f, 2, "kampf/schlagen1", TXT_K_EINHEITEN, 0 }
 };
 /* clang-format on */

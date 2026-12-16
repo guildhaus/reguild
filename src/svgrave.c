@@ -1417,23 +1417,23 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
   int h;
   int x;
 
-  kinds[2] = 0x227;
+  kinds[2] = OBJ_LEICHENHEMD;
   res = gm_Query(rec->objList, 2, 6, 0, 0x2a);
   type = &ai_BTypesPtr[rec->type];
   if (type->kind == 0x1f) {
-    kinds[0] = 0x293;
-    kinds[1] = 0x294;
+    kinds[0] = OBJ_WEIDENHOLZ;
+    kinds[1] = OBJ_HASE;
     n = 2;
     if (type->cap247 >= 2) {
-      kinds[2] = 0x295;
+      kinds[2] = OBJ_VOGELBEERE;
       n = 3;
     }
   } else {
-    kinds[0] = 0x225;
-    kinds[1] = 0x226;
+    kinds[0] = OBJ_KNOCHEN;
+    kinds[1] = OBJ_SCHAEDEL;
     n = 2;
     if (type->cap247 >= 2) {
-      kinds[2] = 0x227;
+      kinds[2] = OBJ_LEICHENHEMD;
       n = 3;
     }
   }
@@ -2012,21 +2012,21 @@ void ai_SeanceGift(AIBLD *rec, GVSEANCE *ev) {
   voice = snd_VoiceVariant(ev->grave.id, ev->grave.sex);
   script = ai_SeanceRitual(rec, ev);
   memset(gifts, 0, sizeof(gifts));
-  gifts[0].item = 0x2b8;
-  gifts[1].item = 0x2bb;
-  gifts[2].item = 0x2bc;
-  gifts[3].item = 0x2bf;
-  gifts[4].item = 0x2c2;
-  gifts[5].item = 0x2c3;
-  gifts[6].item = 0x2bd;
-  gifts[7].item = 0x2c1;
-  gifts[8].item = 0x2c4;
-  gifts[9].item = 0x2c5;
-  gifts[10].item = 0x2c6;
-  gifts[11].item = 0x2ba;
-  gifts[12].item = 0x2c0;
-  gifts[13].item = 0x2be;
-  gifts[14].item = 0x2b9;
+  gifts[0].item = OBJ_TRAUMGIFT;
+  gifts[1].item = OBJ_BRODEM_DER_VERGESSLICHKEIT;
+  gifts[2].item = OBJ_BRODEM_DER_BERSERKERWUT;
+  gifts[3].item = OBJ_DUFT_DER_BLINDEN_EIFERSUCHT;
+  gifts[4].item = OBJ_LAEHMUNGSGIFT;
+  gifts[5].item = OBJ_ANGSTGIFT;
+  gifts[6].item = OBJ_BRODEM_DER_FAEULNIS;
+  gifts[7].item = OBJ_SCHLAFTRUNK;
+  gifts[8].item = OBJ_ANTIDOT;
+  gifts[9].item = OBJ_MAGISCHE_TINTE;
+  gifts[10].item = OBJ_TRUNK_DES_7_SINNS;
+  gifts[11].item = OBJ_TRUNK_DER_ARBEITSFREUDE;
+  gifts[12].item = OBJ_DUFT_DER_MANIPULATION;
+  gifts[13].item = OBJ_DUFT_DER_WILLFAEHRIGKEIT;
+  gifts[14].item = OBJ_WAFFENGIFT;
   ai_FindWantedItems(&ai_Chars[ai_PlayerId], 0xf, gifts, st);
   if ((st[0] == 6 && st[2] == 0) || st[1] == 0xf) {
     mode = 1;
@@ -2689,7 +2689,7 @@ int ai_UpgradeWorkerSend(AIBLD *rec, AICHAR *ch, int sel) {
 
   txt_Format(line, TXT_MN_GEHILFEN_VERBESSERN_ACTION, ch->id);
   if (sv_MessageBox((intptr_t)line, 1) != 0) {
-    obj = gm_Query(rec->objList, 1, 0, 0x211);
+    obj = gm_Query(rec->objList, 1, 0, OBJ_NEKROMANTENTURM);
     memset(&msg, 0, sizeof(msg));
     msg.type = 0x8f;
     msg.flags = 1;
@@ -2849,7 +2849,7 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
   f = 0x81;
   if (b->masterId == ch->id)
     f = 0x10bd;
-  if (x != 0 && (x->type == 0x211 || x->type == 0x205))
+  if (x != 0 && (x->type == OBJ_NEKROMANTENTURM || x->type == OBJ_FRIEDHOFSKAPELLE))
     f &= ~1;
   if (b->owner == ch->id) {
     f |= 0x4461;
@@ -2862,7 +2862,7 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
       }
     }
   }
-  if (x != 0 && x->type == 0x21b)
+  if (x != 0 && x->type == OBJ_KRYPTA)
     f |= 0x5000;
   if (gm_AllowAll != 0)
     return -1;

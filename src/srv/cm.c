@@ -397,7 +397,7 @@ int cm_CheckSellObject(G17MSG *m) {
       else
         r = 0;
     } else if (o != 0) {
-      if (o->type == 0x2a || o->type == 0x116 || o->type == 0x1dd) {
+      if (o->type == OBJ_LAGERFLAECHE || o->type == OBJ_LAGERFLAECHE_ALLGEMEIN || o->type == OBJ_LAGERFLAECHE_TRANSPORT) {
         if (gm_FreeCapacity(o, m->sell.item, m->sell.count) < m->sell.count)
           return 1;
       }
@@ -883,8 +883,8 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       else
         r1 = 0;
     } else if (y != 0) {
-      if (y->type == 0x2a || y->type == 0x1db || y->type == 0x1dc ||
-          y->type == 0x116 || y->type == 0x1dd)
+      if (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_IMPORTLAGER || y->type == OBJ_EXPORTLAGER ||
+          y->type == OBJ_LAGERFLAECHE_ALLGEMEIN || y->type == OBJ_LAGERFLAECHE_TRANSPORT)
         ys = y;
       p = &y->list;
       r1 = gm_ObjectBuildingOwner(y);
@@ -930,10 +930,10 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       else
         r2 = 0;
     } else if (y != 0) {
-      if (y->type == 0x2a || y->type == 0x1db || y->type == 0x1dc ||
-          y->type == 0x116)
+      if (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_IMPORTLAGER || y->type == OBJ_EXPORTLAGER ||
+          y->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
         y2 = y;
-      if ((y2 != 0 || y->type == 0x1dd) &&
+      if ((y2 != 0 || y->type == OBJ_LAGERFLAECHE_TRANSPORT) &&
           gm_FreeCapacity(y, m->sell.item, m->sell.count) < m->sell.count)
         return 1;
       q = &y->list;
@@ -968,12 +968,12 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   if (m->sell.price != 0) {
     GMSTOCK *g;
 
-    if (y2 == 0 && y != 0 && y->type == 0x1dd) {
+    if (y2 == 0 && y != 0 && y->type == OBJ_LAGERFLAECHE_TRANSPORT) {
       g = gm_FindGoods(ai_OwnPlayer, m->sell.item);
       if (g != 0)
         g->daily[2] += m->sell.count;
     }
-    if (ys != 0 && ys->type == 0x1dd) {
+    if (ys != 0 && ys->type == OBJ_LAGERFLAECHE_TRANSPORT) {
       g = gm_FindGoods(ai_OwnPlayer, m->sell.item);
       if (g != 0)
         g->daily[3] += m->sell.count;
@@ -992,9 +992,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     if (m->sell.price != 0) {
       gm_AddObjekt(r1->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                    m->sell.count * m->sell.price);
-      if (ys != 0 && ys->type == 0x1db)
+      if (ys != 0 && ys->type == OBJ_IMPORTLAGER)
         r1->v1a4 += m->sell.count * m->sell.price;
-      else if (ys != 0 && ys->type == 0x1dc)
+      else if (ys != 0 && ys->type == OBJ_EXPORTLAGER)
         r1->v1a0 += m->sell.count * m->sell.price;
       else
         r1->wage += m->sell.count * m->sell.price;
@@ -1021,7 +1021,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         gd = &ai_Goods[m->sell.item];
         o2->count++;
         if ((gd->type == 0x17 || gd->type == 0x25) &&
-            (y2->type == 0x2a || y2->type == 0x116) && r2 != 0 &&
+            (y2->type == OBJ_LAGERFLAECHE || y2->type == OBJ_LAGERFLAECHE_ALLGEMEIN) && r2 != 0 &&
             (r2->kind == 6 || r2->kind == 7))
           o2->reserve = 4;
       }
@@ -1031,9 +1031,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                     m->sell.count * m->sell.price);
-      if (y2 != 0 && y2->type == 0x1db)
+      if (y2 != 0 && y2->type == OBJ_IMPORTLAGER)
         r2->v1a0 += m->sell.count * m->sell.price;
-      else if (y2 != 0 && y2->type == 0x1dc)
+      else if (y2 != 0 && y2->type == OBJ_EXPORTLAGER)
         r2->v1a4 += m->sell.count * m->sell.price;
       else
         r2->spent198 += m->sell.count * m->sell.price;
@@ -1071,7 +1071,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   m->make.objId = cm_ResolveId((int)m, m->make.objId);
   if (gm_FindById(0, &y, 0, m->make.objId) == 0)
     return 1;
-  if (y->type != 0x2a && y->type != 0x116)
+  if (y->type != OBJ_LAGERFLAECHE && y->type != OBJ_LAGERFLAECHE_ALLGEMEIN)
     return 1;
   r = gm_ObjectBuildingOwner(y);
   if (r == 0)
@@ -1124,10 +1124,10 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
         s->kind = 6;
       return 1;
     }
-    if (y->type == 0x2a)
+    if (y->type == OBJ_LAGERFLAECHE)
       o->count++;
     if ((g->type == 0x17 || g->type == 0x25) &&
-        (y->type == 0x2a || y->type == 0x116) && (r->kind == 6 || r->kind == 7))
+        (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_LAGERFLAECHE_ALLGEMEIN) && (r->kind == 6 || r->kind == 7))
       o->reserve = 4;
   }
   v = (int)(gm_ItemPrice(m->make.item, 100) * n);
@@ -1210,7 +1210,7 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
   m->removeGoods.objId = cm_ResolveId((int)m, m->removeGoods.objId);
   if (gm_FindById(0, &y, 0, m->removeGoods.objId) == 0)
     return 1;
-  if (y->type != 0x2a && y->type != 0x116)
+  if (y->type != OBJ_LAGERFLAECHE && y->type != OBJ_LAGERFLAECHE_ALLGEMEIN)
     return 1;
   o = gm_Query(y->list, 1, 0, m->removeGoods.item);
   if (o == 0)
@@ -1773,7 +1773,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   m->obj.objectId = ai_NextObjectId; /* the server hands out the ids */
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
-  o = gm_CreateObject(k, 0x1b5, 1);
+  o = gm_CreateObject(k, OBJ_THEMA_PREDIGT, 1);
   if (o == 0)
     return 1;
   srv_Conns[m->sender].lastObjectId = o->objId;
@@ -2028,7 +2028,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   } else {
     w = cm_CharWeapon(c);
     if (w->id == 0) {
-      gm_CreateObject(c->netId, 0x154, 1);
+      gm_CreateObject(c->netId, OBJ_DOLCH, 1);
     }
   }
   c->bld = b;
@@ -2587,13 +2587,13 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   b = gm_FindBuildingById(m->spy.bldId);
   if (b == 0)
     return 1;
-  q = gm_Query(b->objList, 1, 0, 0xca);
+  q = gm_Query(b->objList, 1, 0, OBJ_WEIHPLAKETTE_1);
   while (q != 0) {
     if (q->report.bld == a->id)
       goto found;
     q = gm_QueryNext();
   }
-  q = gm_CreateObject(b->id, 0xca, 1);
+  q = gm_CreateObject(b->id, OBJ_WEIHPLAKETTE_1, 1);
   if (q == 0)
     return 1;
   srv_Conns[m->sender].lastObjectId = q->objId;

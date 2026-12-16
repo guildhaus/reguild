@@ -1788,7 +1788,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
       bld = gm_BuildQuery(1, 1, ch->group);
       if (bld != 0) {
         part = gm_Query(bld->objList, 2, 6, 1, ch->scriptGroup);
-        if (part != 0 && part->id != 0xfd)
+        if (part != 0 && part->id != OBJ_AUSSEN_RAUM)
           uni = init_ObjectSceneUniverse(part);
         else
           uni = init_BuildingSceneUniverse(bld);
@@ -1842,11 +1842,11 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         init_HookObject(ch->obj, o, 1);
         sprintf(ch->obj->name, "sp_%i", o->objId);
         o->sceneObj = ch;
-        if (o->id == 0x134)
+        if (o->id == OBJ_KARREN)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_klein");
-        else if (o->id == 0x135)
+        else if (o->id == OBJ_KARREN_MITTEL)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_mittel");
-        else if (o->id == 0x136)
+        else if (o->id == OBJ_KARREN_GROSS)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_GROSS");
         else
           cart = 0;
@@ -1920,7 +1920,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         bld = gm_BuildQuery(1, 1, a->args[1]);
         if (bld != 0) {
           part = gm_Query(bld->objList, 2, 6, 1, a->args[2]);
-          if (part != 0 && part->id != 0xfd)
+          if (part != 0 && part->id != OBJ_AUSSEN_RAUM)
             uni = init_ObjectSceneUniverse(part);
           else
             uni = init_BuildingSceneUniverse(bld);

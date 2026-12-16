@@ -291,7 +291,7 @@ int ai_MsgPayPct1to3Type0c(G14MSG *m) {
     return 1;
   if (c->officeKind == 0x0e)
     return 0x400;
-  if (ai_InventoryHas(c, 0x290)) {
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL)) {
     ai_MsgNoOp(c);
     return 0x400;
   }
@@ -317,7 +317,7 @@ int ai_MsgPayPct2to4Type0d(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   k = util_Random(3) + 2.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);
@@ -337,7 +337,7 @@ int ai_MsgPayPct1to2Type0e(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   k = util_Random(2) + 1.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);
@@ -359,7 +359,7 @@ int ai_MsgPayPct1to4Type0f(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   if (gm_TitleGroup(c->jobId) == 7)
     return 0x400;
@@ -383,7 +383,7 @@ int ai_MsgPayPct1to4OfficeType10(G14MSG *m) {
     return 1;
   if (c->officeKind == 0 && c->secondOffice == 0)
     return 0x400;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   k = util_Random(4) + 1.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);
@@ -407,7 +407,7 @@ int ai_MsgPayPct1to3BuildingType11(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   mask.LowPart = 1 << 22; /* 0x400000: the building kind bit of the filter */
   mask.HighPart = 0;
@@ -433,7 +433,7 @@ int ai_MsgPayPct1to2Type1213(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   k = util_Random(2) + 1.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);
@@ -454,7 +454,7 @@ int ai_MsgPayPct1to3Count2to16Type14(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   k = util_Random(3) + 1.0;
   v = (int)(gm_GetWorth(c->id) * k * 0.01);
@@ -547,7 +547,7 @@ int ai_MsgBuildingOwnerRelationsType18(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 5, 7); b != 0 && n < 16; b = gm_BuildNext()) {
     if (b->owner != 0xffff)
@@ -588,7 +588,7 @@ int ai_MsgOfficeGroupRelationsType19(G14MSG *m) {
   if (c == 0)
     return 1;
   if (c->secondOffice >= 0x1e && c->secondOffice <= 0x21 &&
-      (g = gm_TitleGroup(c->jobId)) != 0 && !ai_InventoryHas(c, 0x290)) {
+      (g = gm_TitleGroup(c->jobId)) != 0 && !ai_InventoryHas(c, OBJ_KRISTALLKUGEL)) {
     for (i = 0; i < 768; i++) {
       if (ai_Chars[i].kind != 6 && ai_Chars[i].kind != 7 &&
           g == gm_TitleGroup(ai_Chars[i].jobId))
@@ -625,7 +625,7 @@ int ai_MsgPartnerRelationMinus6to14Type1a(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   fl = AI_PARTNER_FILTER_MINOR_SERVANT;
   if (!ai_FindPartnersRandomWalk(c, 1, &fl, 0.0f, 100.0f, &id))
@@ -650,7 +650,7 @@ int ai_MsgPartnerRelationMinus10to38Type1b(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   fl = AI_PARTNER_FILTER_MINOR_SERVANT;
   if (!ai_FindPartnersRandomWalk(c, 1, &fl, 0.0f, 100.0f, &id))
@@ -675,7 +675,7 @@ int ai_MsgPartnerRelationMinus4to18Type1c(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   fl = AI_PARTNER_FILTER_MINOR_SERVANT;
   if (!ai_FindPartnersRandomWalk(c, 1, &fl, 0.0f, 100.0f, &id))
@@ -703,7 +703,7 @@ int ai_MsgWorkerHealthLossType1d(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 3, c->id); b != 0 && n < 8; b = gm_BuildNext()) {
     i = gm_BuildingClass(b->type);
@@ -748,7 +748,7 @@ int ai_MsgWorkerKilledType1e(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 3, c->id); b != 0 && n < 8; b = gm_BuildNext()) {
     i = gm_BuildingClass(b->type);
@@ -796,7 +796,7 @@ int ai_MsgWorkerOwnHealthLossType1f(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 3, c->id); b != 0 && n < 8; b = gm_BuildNext()) {
     i = gm_BuildingClass(b->type);
@@ -834,7 +834,7 @@ int ai_MsgLoseMoney2to4Type20(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   if (c->money < s)
     return 0x400;
@@ -879,7 +879,7 @@ int ai_MsgCartFillDropType22(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
     o = gm_FindObjectInst(j->u.id);
@@ -933,7 +933,7 @@ int ai_MsgJobTime(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
     o = gm_FindObjectInst(j->u.id);
@@ -1040,7 +1040,7 @@ int ai_MsgJobEndPayType25(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
@@ -1094,7 +1094,7 @@ int ai_MsgJobBothEndsType26(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
@@ -1187,7 +1187,7 @@ int ai_MsgJobEndDateType29(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (j = he_FindEvent(1, 0, 0xf); j != 0 && n < 8; j = he_NextEvent()) {
     gm_FindById(0, &o, 0, j->u.id);
@@ -1293,7 +1293,7 @@ int ai_MsgWorkerStop(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 3, c->id); b != 0 && n < 8; b = gm_BuildNext()) {
     if (gm_BuildingClass(b->type) == 1)
@@ -1478,7 +1478,7 @@ int ai_MsgWorkerLoseSkillType30(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (b = gm_BuildQuery(1, 3, c->id); b != 0 && n < 8; b = gm_BuildNext()) {
     if (gm_BuildingClass(b->type) == 1)
@@ -1621,7 +1621,7 @@ int ai_MsgTakeBuildingGoodsPct13to25Type32(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (!ai_InventoryHas(c, 0x290) && ai_SellBuildingGoodsShare(c, &id, f) &&
+  if (!ai_InventoryHas(c, OBJ_KRISTALLKUGEL) && ai_SellBuildingGoodsShare(c, &id, f) &&
       (b = gm_BuildQuery(1, 1, id)) != 0) {
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, b,
                (int)(f * 100.0f));
@@ -1643,7 +1643,7 @@ int ai_MsgTakeBuildingGoodsPct5to19Type33(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (!ai_InventoryHas(c, 0x290) && ai_SellBuildingGoodsShare(c, &id, f) &&
+  if (!ai_InventoryHas(c, OBJ_KRISTALLKUGEL) && ai_SellBuildingGoodsShare(c, &id, f) &&
       (b = gm_BuildQuery(1, 1, id)) != 0) {
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, b,
                (int)(f * 100.0f));
@@ -1666,7 +1666,7 @@ int ai_MsgTakeBuildingGoodsPct5to24Type34(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (!ai_InventoryHas(c, 0x290) && ai_SellBuildingGoodsShare(c, &id, f) &&
+  if (!ai_InventoryHas(c, OBJ_KRISTALLKUGEL) && ai_SellBuildingGoodsShare(c, &id, f) &&
       (b = gm_BuildQuery(1, 1, id)) != 0) {
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
                (int)(f * 100.0f), b);
@@ -1694,7 +1694,7 @@ int ai_MsgLoseGood(G14MSG *m) {
     return 1;
   if (util_Random(0x100) < (unsigned short)c->sk82)
     return 0x400;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   for (e = gm_Query(c->inventory, 1, 5); e != 0 && n < 6; e = gm_QueryNext()) {
     if (ai_Goods[e->id].type != 9)
@@ -1759,7 +1759,7 @@ int ai_MsgLoseSkill6to17Type3b(G14MSG *m) {
   if (c == 0)
     return 1;
   d = c->skills[s];
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   if (d <= 0)
     return 0x400;
@@ -1822,7 +1822,7 @@ int ai_MsgPayMinorDisease(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   if (!gm_CatchMinorDisease(c))
     return 0x400;
@@ -1841,7 +1841,7 @@ int ai_MsgCatchUpperDisease(G14MSG *m) {
   c = gm_FindChar(m->id);
   if (c == 0)
     return 1;
-  if (ai_InventoryHas(c, 0x290))
+  if (ai_InventoryHas(c, OBJ_KRISTALLKUGEL))
     return 0x400;
   if (!gm_CatchUpperDisease(c))
     return 0x400;

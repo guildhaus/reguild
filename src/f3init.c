@@ -860,7 +860,7 @@ void init_StartNewGame(int unused) {
   do {
     rec[i] = cm_SendCreateCharacter(0xb, -1, -1, util_Random(8) + 0x10, -1, 0,
                                     0x13, 0);
-    cm_SendExSellObject(-2, -1, 0x154, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(-2, -1, OBJ_DOLCH, 1, ai_OwnPlayer, 0);
     i++;
   } while (i < 8);
   cm_EndSendGroup();
@@ -1242,30 +1242,30 @@ void init_CreateOpeningObjects(void) {
   do {
     b = gm_BuildQuery(1, 0, t);
     while (b != 0) {
-      o1 = gm_Query(b->objList, 1, 0, 0xff);
-      o2 = gm_Query(b->objList, 1, 0, 0xfe);
+      o1 = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
+      o2 = gm_Query(b->objList, 1, 0, OBJ_ROHSTOFFVORKOMMEN);
       if (o1 == 0)
-        o1 = gm_CreateObject(b->id, 0xff, 1);
+        o1 = gm_CreateObject(b->id, OBJ_POTENTIAL, 1);
       if (o2 == 0)
-        o2 = gm_CreateObject(b->id, 0xfe, 1);
+        o2 = gm_CreateObject(b->id, OBJ_ROHSTOFFVORKOMMEN, 1);
       for (i = 0; i < 8; i++)
         goods[i] = 0;
       switch (t) {
       case 0x1e:
-        goods[1] = 0x1b8;
-        goods[0] = 0x1b7;
-        goods[2] = 0x1b9;
+        goods[1] = OBJ_BUCHE;
+        goods[0] = OBJ_KIEFER;
+        goods[2] = OBJ_EICHE;
         break;
       case 0x1f:
-        goods[1] = 0x1bb;
-        goods[0] = 0x1ba;
-        goods[2] = 0x1bc;
+        goods[1] = OBJ_GRANIT_ROH;
+        goods[0] = OBJ_LEHM;
+        goods[2] = OBJ_SCHIEFER_ROH;
         break;
       case 0x20:
-        goods[1] = 0x1bf;
-        goods[0] = 0x1bd;
-        goods[2] = 0x1be;
-        goods[3] = 0x1c0;
+        goods[1] = OBJ_GOLDERZ_ROH;
+        goods[0] = OBJ_EISENERZ_ROH;
+        goods[2] = OBJ_SILBERERZ_ROH;
+        goods[3] = OBJ_EDELSTEINE_ROH;
         break;
       }
       i = 0;
@@ -1283,32 +1283,32 @@ void init_CreateOpeningObjects(void) {
             }
           }
           switch (g) {
-          case 0x1bd:
-            k = 0x1d0;
+          case OBJ_EISENERZ_ROH:
+            k = OBJ_EISEN;
             break;
-          case 0x1bf:
-            k = 0x1d2;
+          case OBJ_GOLDERZ_ROH:
+            k = OBJ_GOLD;
             break;
-          case 0x1be:
-            k = 0x1d1;
+          case OBJ_SILBERERZ_ROH:
+            k = OBJ_SILBER;
             break;
-          case 0x1c0:
-            k = 0x1d3;
+          case OBJ_EDELSTEINE_ROH:
+            k = OBJ_EDELSTEIN;
             break;
-          case 0x1b7:
-            k = 0x1ca;
+          case OBJ_KIEFER:
+            k = OBJ_KIEFERNBRETT;
             break;
-          case 0x1b8:
-            k = 0x1cb;
+          case OBJ_BUCHE:
+            k = OBJ_BUCHENBRETT;
             break;
-          case 0x1b9:
-            k = 0x1cc;
+          case OBJ_EICHE:
+            k = OBJ_EICHENBRETT;
             break;
-          case 0x1bb:
-            k = 0x1ce;
+          case OBJ_GRANIT_ROH:
+            k = OBJ_GRANIT;
             break;
-          case 0x1bc:
-            k = 0x1cf;
+          case OBJ_SCHIEFER_ROH:
+            k = OBJ_SCHIEFER;
             break;
           default:
             goto next;
@@ -1338,7 +1338,7 @@ void init_StockMarketStalls(void) {
   b = gm_BuildQuery(1, 0, INIT_KONTOR_BUILDING);
   while (b != 0) {
     owner = b->playerSlot;
-    st = gm_Query(b->objList, 2, 0, 0x1db, 6);
+    st = gm_Query(b->objList, 2, 0, OBJ_IMPORTLAGER, 6);
     if (st != 0) {
       n = 0;
       for (i = 0; i < 0x10; i++) {
@@ -1359,7 +1359,7 @@ void init_StockMarketStalls(void) {
         }
       }
     }
-    st = gm_Query(b->objList, 2, 0, 0x1dc, 6);
+    st = gm_Query(b->objList, 2, 0, OBJ_EXPORTLAGER, 6);
     if (st != 0) {
       n = 0;
       for (i = 0; i < 0x10; i++) {
@@ -1404,7 +1404,7 @@ void init_Betrieb(AIBLD *b) {
   p = (char *)ai_BTypesPtr + (unsigned)b->type * 0x24d;
   if (cls != 1 && cls != 4)
     return;
-  o1 = gm_Query(b->objList, 1, 0, 0xff);
+  o1 = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
   if (o1 == 0)
     return;
   st = gm_Query(o1->list, 1, 5);
@@ -1466,12 +1466,12 @@ void init_OpenBuilding(AIBLD *b) {
   p = (unsigned char *)ai_BTypesPtr + (unsigned)b->type * 0x24d;
   k = *p;
   if (k == 9) {
-    cm_SendExSellObject(b->id, -1, 0x136, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_KARREN_GROSS, 1, ai_OwnPlayer, 0);
     v = gm_PlayerFactor(500, ai_OwnPlayer);
     ch = &ai_Chars[b->owner];
     cm_SendMoveGoods(ch->netId, -1, ai_OwnPlayer, v);
   } else if (k != 4 && k != 0x10 && k != 0x13) {
-    cm_SendExSellObject(b->id, -1, 0x134, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_KARREN, 1, ai_OwnPlayer, 0);
   }
   k = *p;
   if (k != 9) {
@@ -2358,7 +2358,7 @@ void init_OpenTown(void) {
       cm_SendMessage3d(b, 1, ai_BTypesPtr[b->type].title2, cl->jobs[0]);
       cm_SendMessage3d(b, 0, ai_BTypesPtr[b->type].title, 0);
       cm_SendMessage3d(b, 0, ai_BTypesPtr[b->type].title, 0);
-      cm_SendExSellObject(b->id, -1, 0x135, 1, ai_OwnPlayer, 0);
+      cm_SendExSellObject(b->id, -1, OBJ_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
       cnt[i]++;
     }
   }
@@ -2372,7 +2372,7 @@ void init_OpenTown(void) {
     cm_SendOwnership(b->id, hc->netId, hc->netId);
     cm_SendMessage3d(b, 0, ai_BTypesPtr[b->type].title, 0);
     cm_SendMessage3d(b, 0, ai_BTypesPtr[b->type].title2, 0);
-    cm_SendExSellObject(b->id, -1, 0x135, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, OBJ_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
     cnt[0x10]++;
   }
   if (init_AiTown != 0) {
@@ -2411,7 +2411,7 @@ void init_OpenTown(void) {
               cm_SendMessage3d(b, 0, cl->title, 0);
             }
           }
-          cm_SendExSellObject(b->id, -1, 0x135, 1, ai_OwnPlayer, 0);
+          cm_SendExSellObject(b->id, -1, OBJ_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
           if (cl->kind == 5)
             cm_SendMoveGoods(hc->netId, -1, ai_OwnPlayer,
                              gm_PlayerFactor(6000, ai_OwnPlayer));
@@ -2473,7 +2473,7 @@ void init_OpenTown(void) {
         }
         cm_SendMessage3d(b, 1, ai_BTypesPtr[b->type].title2,
                          ai_BTypesPtr[b->type].jobs[0]);
-        cm_SendExSellObject(b->id, -1, 0x135, 1, ai_OwnPlayer, 0);
+        cm_SendExSellObject(b->id, -1, OBJ_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
         init_Betrieb(b);
       }
     } else if (cls[cl->kind] == 0 && o == 0xffff) {
@@ -3336,7 +3336,7 @@ void init_GiveFirstPlayerBuildings(void) {
       cm_SendFieldDeltas();
       cm_SendOwnership(b->id, c->netId, c->netId);
       cm_SendMessage3d(b, 1, 0, ai_BTypesPtr[b->type].jobs[0]);
-      cm_SendExSellObject(b->id, -1, 0x135, 1, ai_OwnPlayer, 0);
+      cm_SendExSellObject(b->id, -1, OBJ_KARREN_MITTEL, 1, ai_OwnPlayer, 0);
     }
     b += 1;
   }
@@ -3691,7 +3691,7 @@ void init_PlayGraveyardSound(AIBLD *bld) {
 
   gm_ClockSeason(&ai_Time_rec);
   if (bld != 0) {
-    if (gm_IsHomeType(bld) != 0 && bld->mainRoom == 0xfd && bld->type == 0x1e)
+    if (gm_IsHomeType(bld) != 0 && bld->mainRoom == OBJ_AUSSEN_RAUM && bld->type == 0x1e)
       init_PlayTownSound("AesteKnacken_s", 0x50, 8000);
   }
 }

@@ -1767,7 +1767,7 @@ void cm_RunTrial(G28REC *m) {
   if (m->host == ai_Chars[ai_PlayerId].netId) {
     if (plan.tortured != 0 && plan.penalty < 0.0f)
       gm_AddHealth(c1->id, (int)plan.penalty);
-    if (ai_InventoryHas(c1, 0x22e) != 0) {
+    if (ai_InventoryHas(c1, OBJ_NEKROMANTENROBE) != 0) {
       cm_SendRelations(c1->netId, c2->netId, -26, 1);
       cm_SendRelations(c0->netId, c2->netId, 26, 1);
       cm_SendRelations(c1->netId, c3->netId, -26, 1);
@@ -2138,7 +2138,7 @@ void cm_DuelShotAction(CHACTION *a) {
   acc = (float)gm_GetSkill(sh, 3);
   gm_GetSkill(tg, 3);
   acc = acc * 0.8;
-  if (ai_InventoryHas(sh, 0x16f) != 0)
+  if (ai_InventoryHas(sh, OBJ_DARTAGNANS_DUFT) != 0)
     acc = (float)(acc * 1.5);
   if ((sh == cm_DuelLeftPtr && cm_DuelRightInsultWon != 0) ||
       (sh == cm_DuelRightPtr && cm_DuelLeftInsultWon != 0))
@@ -2153,7 +2153,7 @@ void cm_DuelShotAction(CHACTION *a) {
       dmg = cm_Random(0xf) + 5;
     else
       dmg = cm_Random(0x1e) + 0xf;
-    if (ai_InventoryHas(tg, 0x2b5) != 0)
+    if (ai_InventoryHas(tg, OBJ_WAFFENROCK) != 0)
       dmg = (int)(dmg * 0.75f);
     if (tg == cm_DuelLeftPtr)
       cm_DuelScore[0] += dmg;
@@ -3840,7 +3840,7 @@ void cm_ShowObjectScene(AIBLD *o, int id) {
           init_LoadBuildingScene(k);
         k = (unsigned char)ai_BTypesPtr[b->type].kind;
         d3if_SelectScene(init_BuildingUniverse[k], 0);
-        init_ShowBuildingScene(b, 0xfd);
+        init_ShowBuildingScene(b, OBJ_AUSSEN_RAUM);
       }
     }
   }
@@ -4851,7 +4851,7 @@ void cm_SendPartyNote(AICHAR *a, G28REC *b, char *text, char *extra) {
         if (o != 0)
           note.head.arg[2] = o->objId;
       } else {
-        o = gm_Query(bld->objList, 1, 0, 0xfd);
+        o = gm_Query(bld->objList, 1, 0, OBJ_AUSSEN_RAUM);
         if (o != 0)
           note.head.arg[2] = o->objId;
       }

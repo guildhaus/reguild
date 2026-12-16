@@ -54,6 +54,9 @@ distance with an unusual construct, and the byte match was plainer code. The rem
    lines: "this text is byte under a declaration set: done (proven)" - the item is finished - or "no declaration
    set makes this text byte: the difference is in the text". There is no third case and nothing to
    interpret. A function another function's or header's change moved, with its own text unchanged, is no fall.
+   One more INCLUDED FILE moves code too, even an empty one, where macros do not (measured on tutchap.c's
+   ai_TutorialInitChapter3: an empty header included from ai_types.h changes the object, 733 `#define`s written
+   into ai_types.h itself do not). Put new defines into a header the units already include.
 6. Read the function's journal (`dcp journal list NAME`): what earlier sessions found and which rounds they ran.
    Do not repeat those rounds. `attempts=N` in `dcp functions` says how many earlier attempts did not finish it.
 7. `python tools/search/climb.py NAME --rounds 1`: every single ordinary mutation of the function (a statement

@@ -114,15 +114,15 @@ typedef struct
 
 /* clang-format off */
 AIWEAPON ai_WeaponRecords[10] = {  /* 0x60c7c0, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */
-    { 0x154, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
-    { 0x156, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
-    { 0x158, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },
-    { 0x172, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 3, 0 },
-    { 0x16e, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 4, 0 },
-    { 0x174, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 5, 2 },
-    { 0x176, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 6, 2 },
-    { 0x15e, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", TXT_K_EINHEITEN + 7, 1 },
-    { 0x160, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", TXT_K_EINHEITEN + 8, 1 },
+    { OBJ_DOLCH, 120, 5, 20, 0, 1, 4, 1, 0, 80.0f, 2, "kampf/stich", TXT_K_EINHEITEN, 0 },
+    { OBJ_RAPIER, 95, 10, 15, 0, 1, 4, 1, 0, 80.0f, 5, "kampf/streich", TXT_K_EINHEITEN + 1, 0 },
+    { OBJ_GROSSSCHWERT, 80, 20, 40, 0, 1, 4, 1, 0, 80.0f, 10, "kampf/hieb", TXT_K_EINHEITEN + 2, 0 },
+    { OBJ_SCHATTENDOLCH, 110, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 3, 0 },
+    { OBJ_GIFTDOLCH, 100, 5, 10, 0, 1, 5, 0, 0, 80.0f, 10, "kampf/stich", TXT_K_EINHEITEN + 4, 0 },
+    { OBJ_BOMBE, 100, 0, 30, 1, 2, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 5, 2 },
+    { OBJ_TOPFGRANATE, 90, 0, 30, 1, 1, 6, 0, 0, 200.0f, 2, "kampf/werfen", TXT_K_EINHEITEN + 6, 2 },
+    { OBJ_PISTOLE, 60, 5, 20, 1, 1, 3, 0, 0, 400.0f, 5, "kampf/schiessen_pistole", TXT_K_EINHEITEN + 7, 1 },
+    { OBJ_ARMBRUST, 70, 10, 30, 1, 1, 3, 0, 0, 600.0f, 5, "kampf/schiessen_armbrust", TXT_K_EINHEITEN + 8, 1 },
     { 0x0, 150, 2, 8, 0, 1, 5, 1, 0, 80.0f, 2, "kampf/schlagen1", TXT_K_EINHEITEN, 0 }
 };
 /* clang-format on */
@@ -304,23 +304,23 @@ float cm_FightStrength(AICHAR *c) {
   w = cm_CharWeapon(c);
   if (w != 0) {
     switch (w->id) {
-    case 0x158:
+    case OBJ_GROSSSCHWERT:
       f = 1.0f;
       break;
-    case 0x154:
+    case OBJ_DOLCH:
       f = 0.5f;
       break;
-    case 0x156:
-    case 0x16e:
-    case 0x172:
+    case OBJ_RAPIER:
+    case OBJ_GIFTDOLCH:
+    case OBJ_SCHATTENDOLCH:
       f = 0.8f;
       break;
-    case 0x174:
-    case 0x176:
+    case OBJ_BOMBE:
+    case OBJ_TOPFGRANATE:
       f = 0.9f;
       break;
-    case 0x15e:
-    case 0x160:
+    case OBJ_PISTOLE:
+    case OBJ_ARMBRUST:
       f = 0.7f;
       break;
     default:
@@ -532,7 +532,7 @@ int cm_UpdateBombs() {
   int i, j, t, amt;
 
   cnt = 0;
-  w = ai_FindWeaponRecord(0x174);
+  w = ai_FindWeaponRecord(OBJ_BOMBE);
   for (i = 0; i < 32; i++) {
     rec = &cm_Bombs[i];
     if (rec->obj == 0)
@@ -680,7 +680,7 @@ int cm_UpdateGrenades() {
 
   g = d3_DefaultScene->hmap;
   cnt = 0;
-  w = ai_FindWeaponRecord(0x176);
+  w = ai_FindWeaponRecord(OBJ_TOPFGRANATE);
   for (i = 0; i < 32; i++) {
     rec = &cm_GrenadesArr[i];
     if (rec->obj == 0)
@@ -947,7 +947,7 @@ void cm_UpdateSceneChars() {
       if (b == 1)
         c->health = 100;
       else {
-        w = ai_FindWeaponRecord(0x16e);
+        w = ai_FindWeaponRecord(OBJ_GIFTDOLCH);
         n = cm_Random(w->dmgMax - w->dmgMin) + w->dmgMin;
         dmg = (int)(n * c->f01c * 0.01);
       }
@@ -960,7 +960,7 @@ void cm_UpdateSceneChars() {
     if (c == 0)
       continue;
     w = cm_CharWeapon(c);
-    if (w != 0 && w->id == 0x172) {
+    if (w != 0 && w->id == OBJ_SCHATTENDOLCH) {
       fl = 0;
       if (cm_CutChar != 0)
         fl = ai_LedSelectBits(cm_CutChar->id, c);
@@ -1122,21 +1122,21 @@ void cm_UpdatePointer() {
         if (kb_Down[DIK_RSHIFT] == 0) {
           w = cm_CharWeapon(c);
           if (w != 0) {
-            if (w->id == 0x160)
+            if (w->id == OBJ_ARMBRUST)
               cur = 0x18;
-            else if (w->id == 0x174)
+            else if (w->id == OBJ_BOMBE)
               cur = 0x19;
-            else if (w->id == 0x16e)
+            else if (w->id == OBJ_GIFTDOLCH)
               cur = 0x1e;
-            else if (w->id == 0x154)
+            else if (w->id == OBJ_DOLCH)
               cur = 0x1a;
-            else if (w->id == 0x158)
+            else if (w->id == OBJ_GROSSSCHWERT)
               cur = 0x1f;
-            else if (w->id == 0x15e)
+            else if (w->id == OBJ_PISTOLE)
               cur = 0x21;
-            else if (w->id == 0x156)
+            else if (w->id == OBJ_RAPIER)
               cur = 0x23;
-            else if (w->id == 0x176)
+            else if (w->id == OBJ_TOPFGRANATE)
               cur = 0x25;
           }
           n++;
@@ -1368,12 +1368,12 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
   e->held = 0;
   e->b0c = 0;
   memcpy(&order, e, sizeof(order));
-  if (w == 0 || w->id == 0x154 || w->id == 0x156 || w->id == 0x158 ||
-      w->id == 0x16e || w->id == 0x172 || w->id == 0) {
+  if (w == 0 || w->id == OBJ_DOLCH || w->id == OBJ_RAPIER || w->id == OBJ_GROSSSCHWERT ||
+      w->id == OBJ_GIFTDOLCH || w->id == OBJ_SCHATTENDOLCH || w->id == 0) {
     order.charId = ch->netId;
     order.stateArg = t->netId;
     order.state = 2;
-  } else if (w->id == 0x15e || w->id == 0x160) {
+  } else if (w->id == OBJ_PISTOLE || w->id == OBJ_ARMBRUST) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_MUNITION]);
@@ -1384,7 +1384,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
     order.x = x;
     order.z = z;
     order.state = 2;
-  } else if (w->id == 0x174) {
+  } else if (w->id == OBJ_BOMBE) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_BOMBEN]);
@@ -1395,7 +1395,7 @@ int cm_OrderAttack(CMCUTINFO *rec, AICHAR *c, AICHAR *tgt, int x, int z) {
     order.x = x;
     order.z = z;
     order.state = 2;
-  } else if (w->id == 0x176) {
+  } else if (w->id == OBJ_TOPFGRANATE) {
     item = cm_CharWeaponItem(c);
     if (item != 0 && item->usesLeft <= 0) {
       sv_SetStatusText(txt_Ptrs[TXT_K_WEITERE_MELDUNGEN_KEINE_GRANATEN]);
@@ -1957,7 +1957,7 @@ void cm_SetupFightScene(G28REC *rec) {
     cm_BeginSendGroup();
     for (i = 0; i < 3; i++) {
       if (rec->fight.carts[i] != -1)
-        cm_SendExSellObject(-2, -1, 0x154, 1, ai_OwnPlayer, 0);
+        cm_SendExSellObject(-2, -1, OBJ_DOLCH, 1, ai_OwnPlayer, 0);
     }
     cm_EndSendGroup();
     if (cm_SendGroupState() == 0) {
@@ -2013,17 +2013,17 @@ void cm_SetupFightScene(G28REC *rec) {
           *cart = -1;
           continue;
         }
-        load = gm_Query(obj->list, 1, 0, 0x1dd);
+        load = gm_Query(obj->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
         n = 0;
         for (w = gm_Query(load->list, 1, 5); n < 3 && w != 0;
              w = gm_QueryNext())
           goods[n++] = w;
         d3_PointToWorld(o, &o->pos, &pos.v);
-        if (obj->type == 0x134)
+        if (obj->type == OBJ_KARREN)
           sprintf(name, "%s*ob_KARREN_KLEIN_KAMPF.ogr", ai_aDataPathname);
-        else if (obj->type == 0x135)
+        else if (obj->type == OBJ_KARREN_MITTEL)
           sprintf(name, "%s*ob_KARREN_MITTEL_KAMPF.ogr", ai_aDataPathname);
-        else if (obj->type == 0x136)
+        else if (obj->type == OBJ_KARREN_GROSS)
           sprintf(name, "%s*ob_KARREN_GROSS_KAMPF.ogr", ai_aDataPathname);
         o = d3_LoadGroup(name, 0, 0);
         d3_SetObjectPos(o, &pos.v);
@@ -2146,8 +2146,8 @@ void cm_PlaceFighters(int *ids, char *side) {
     if (c == 0)
       continue;
     weapon = cm_CharWeapon(c);
-    if (weapon != 0 && (weapon->id == 0x174 || weapon->id == 0x176 ||
-                        weapon->id == 0x15e || weapon->id == 0x160))
+    if (weapon != 0 && (weapon->id == OBJ_BOMBE || weapon->id == OBJ_TOPFGRANATE ||
+                        weapon->id == OBJ_PISTOLE || weapon->id == OBJ_ARMBRUST))
       sprintf(name, "dummy_%s_FERN_%02i", side, ranged++);
     else
       sprintf(name, "dummy_%s_NAHK_%02i", side, melee++);
@@ -3035,19 +3035,19 @@ void cm_HitAction(CHACTION *a) {
       sb_PlaySample(0, "Schmerzschrei", 1, 0x3f, 0x7f, 0, 0);
   }
   if (victim->health != 0 && hitter->health != 0 && ok != 0) {
-    if (hw->id == 0x156 || hw->id == 0x158) {
+    if (hw->id == OBJ_RAPIER || hw->id == OBJ_GROSSSCHWERT) {
       if (damage != 0)
         sb_PlaySample(0, "Treffer", 1, 0x3f, 0x7f, 0, 0);
       else
         sb_PlaySample(cm_SwordSounds, "Daneben_s", 1, 0x3f, 0x7f, 0, 0);
-    } else if (hw->id == 0x154 || hw->id == 0x16e || hw->id == 0x172) {
+    } else if (hw->id == OBJ_DOLCH || hw->id == OBJ_GIFTDOLCH || hw->id == OBJ_SCHATTENDOLCH) {
       if (damage != 0)
         sb_PlaySample(0, "Treffer", 1, 0x3f, 0x7f, 0, 0);
       else
         sb_PlaySample(cm_DaggerSounds, "Daneben_s", 1, 0x3f, 0x7f, 0, 0);
-    } else if (hw->id == 0x15e)
+    } else if (hw->id == OBJ_PISTOLE)
       sb_PlaySample(cm_PistolSounds, "schuss_s", 1, 0x3f, 0x7f, 0, 0);
-    else if (hw->id == 0x160) {
+    else if (hw->id == OBJ_ARMBRUST) {
       if (damage != 0)
         sb_PlaySample(0, "Treffer", 1, 0x3f, 0x7f, 0, 0);
     } else if (hw->id == 0)
@@ -3060,7 +3060,7 @@ void cm_HitAction(CHACTION *a) {
           ch_StopActions(victim->scene);
           ch_QueueAnimSpeed(victim->scene, anims[cm_Random(2)], 1, 1.4f);
         }
-        if (hw->id == 0x16e) {
+        if (hw->id == OBJ_GIFTDOLCH) {
           victim->health = 4;
           txt_Format(buf, TXT_K_C2C_EVENTS_PHASE_2_GIFTDOLCH, vw->text054,
                      victim->id);
@@ -3069,7 +3069,7 @@ void cm_HitAction(CHACTION *a) {
       } else if (victim->scene->actions == 0 ||
                  victim->scene->actions->type == 0x3b) {
         ch_StopActions(victim->scene);
-        if (hw->id == 0x15e || hw->id == 0x160)
+        if (hw->id == OBJ_PISTOLE || hw->id == OBJ_ARMBRUST)
           ch_QueueAnimSpeed(victim->scene, "kampf/ausweichen_seite", 1, 1.4f);
         else
           ch_QueueAnimSpeed(victim->scene, "kampf/stich_abwehr", 1, 1.4f);
@@ -3242,7 +3242,7 @@ int cm_LootCarts(G28REC *a, AIBLD *b, AICHAR *d, AICHAR *t, float f) {
     for (i = 0; i < 3; i++) {
       if (a->fight.carts[i] != -1) {
         p = gm_Query(0, 2, 7, 1, a->fight.carts[i]);
-        p = gm_Query(p->list, 1, 0, 0x1dd);
+        p = gm_Query(p->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
         for (q = gm_Query(p->list, 1, 5); q != 0; q = gm_QueryNext()) {
           gm_ObjectBuildingOwner(q);
           x = (float)q->count * f;
@@ -3296,7 +3296,7 @@ int cm_LootList(int x, int y, int mode) {
     if (cm_FightRecord->fight.carts[i] == -1)
       continue;
     q = gm_Query(0, 2, 7, 1, cm_FightRecord->fight.carts[i]);
-    q = gm_Query(q->list, 1, 0, 0x1dd);
+    q = gm_Query(q->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
     for (q = gm_Query(q->list, 1, 5); q != 0; q = gm_QueryNext()) {
       if (mode != 0 && !(mode == 1 && q->fightSide == ai_PlayerId) &&
           !(mode == 2 && q->fightSide != ai_PlayerId))
@@ -3761,7 +3761,7 @@ void cm_FightEndDialog(G28REC *a) {
       if (id == -1)
         continue;
       p = gm_Query(0, 2, 7, 1, id);
-      p = gm_Query(p->list, 1, 0, 0x1dd);
+      p = gm_Query(p->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
       for (q = gm_Query(p->list, 1, 5); q != 0; q = gm_QueryNext()) {
         if (side == cm_FightAttacker)
           q->fightSide = cm_FightAttacker->id;
@@ -4300,7 +4300,7 @@ void cm_FighterAct(CMCUTENTRY *f) {
   tgt = cm_FindFighter(f->stateArg);
   if (tgt != 0)
     tgt->v024 = f->health;
-  if (!(k != 0 && (k->id == 0x174 || k->id == 0x176))) {
+  if (!(k != 0 && (k->id == OBJ_BOMBE || k->id == OBJ_TOPFGRANATE))) {
     if (f->turn != 0 &&
         ((x = c->scene->actions) == 0 || x->type == 0x2d || x->type == 0x3a)) {
       if (util_Random(10) > 8) {
@@ -4334,7 +4334,7 @@ void cm_FighterAct(CMCUTENTRY *f) {
         ev->hit.sideId = side->netId;
         for (s = k->anim, d = ev->u.name; (*d++ = *s++) != 0;)
           ;
-        if ((k->id == 0x16e || k->id == 0x172) && lands != 0) {
+        if ((k->id == OBJ_GIFTDOLCH || k->id == OBJ_SCHATTENDOLCH) && lands != 0) {
           f->charId = -1;
           f->state = 0;
         }
@@ -4342,7 +4342,7 @@ void cm_FighterAct(CMCUTENTRY *f) {
       ch_AddAction(c->scene, 0x3b, cm_Random(0x1e) + 0x8c);
     }
   }
-  if (k->id == 0x174 && f->kill != 0) {
+  if (k->id == OBJ_BOMBE && f->kill != 0) {
     ev = ch_AddActionCB(c->scene, cm_LayBombAction, 6, 0x2e, 1);
     ev->pot.victim = tgt;
     ev->pot.thrower = c;
@@ -4359,7 +4359,7 @@ void cm_FighterAct(CMCUTENTRY *f) {
       f->state = 0;
     }
   }
-  if (k->id == 0x176 && f->turn != 0) {
+  if (k->id == OBJ_TOPFGRANATE && f->turn != 0) {
     ev = ch_AddActionCB(c->scene, cm_ThrowBombAction, 5, 0x2e, 1);
     ev->bomb.thrower = c;
     ev->bomb.x = f->x;
@@ -4539,8 +4539,8 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
     if (item != 0 && item->usesLeft <= 0)
       return -1;
   }
-  if (!(k->id == 0x154 || k->id == 0x156 || k->id == 0x158 || k->id == 0x16e ||
-        k->id == 0x172 || k->id == 0 || k->id == 0x176) ||
+  if (!(k->id == OBJ_DOLCH || k->id == OBJ_RAPIER || k->id == OBJ_GROSSSCHWERT || k->id == OBJ_GIFTDOLCH ||
+        k->id == OBJ_SCHATTENDOLCH || k->id == 0 || k->id == OBJ_TOPFGRANATE) ||
       !(cm_CharObjDistXZ(c, g->scene->obj) > k->range)) {
     if (c->scene->actions != 0)
       return -1;
@@ -4556,7 +4556,7 @@ int cm_Attack(CMCUTINFO *rec, AICHAR *c, AICHAR *g) {
                        g->f01c * 0.01);
     else
       s.damage = 0;
-    if (side != 0 && ai_InventoryHas(side, 0x2b9) != 0)
+    if (side != 0 && ai_InventoryHas(side, OBJ_WAFFENGIFT) != 0)
       s.damage = (int)(s.damage * 1.25f);
     s.turn = 1;
     s.kill = hit;

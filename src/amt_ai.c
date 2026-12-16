@@ -720,7 +720,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
       n = 0;
       cart = 0;
       for (o = gm_Query(b->objList, 1, 4, 2); o != 0; o = gm_QueryNext()) {
-        if (o->id != 0xfd)
+        if (o->id != OBJ_AUSSEN_RAUM)
           n++;
         if (o->id == (t->slot[i] & 0x7fff)) {
           list = o->list;

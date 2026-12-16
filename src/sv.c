@@ -491,7 +491,7 @@ void sv_SelectPanelObject(AIBLD *o, int b, char *c) {
   sv_QuickJump.object = o;
   sv_QuickJump.record = gm_Query(o->objList, 1, 1, b);
   if (o->type == 0x47)
-    sv_QuickJump.record = gm_Query(o->objList, 1, 0, 0xfd);
+    sv_QuickJump.record = gm_Query(o->objList, 1, 0, OBJ_AUSSEN_RAUM);
   strcpy(sv_QuickJump.contactName, c);
   sv_QuickJump.panelFlag = 1;
   if (sv_QuickJump.record == 0 || sv_QuickJump.record->type == 0) {
@@ -1092,7 +1092,7 @@ loaded:
       if (bt->kind == 2) {
         for (obj = gm_Query(b->objList, 1, 4, 2); obj != 0;
              obj = gm_QueryNext())
-          if (obj->type != 0xfd) {
+          if (obj->type != OBJ_AUSSEN_RAUM) {
             if (cnt == i)
               break;
             cnt++;
@@ -1210,7 +1210,7 @@ void sv_UpdateGroundplan(unsigned flags) {
             if (bt->kind == 2) {
               for (obj = gm_Query(b->objList, 1, 4, 2); obj != 0;
                    obj = gm_QueryNext())
-                if (obj->id != 0xfd) {
+                if (obj->id != OBJ_AUSSEN_RAUM) {
                   if (cnt == i)
                     break;
                   cnt++;
@@ -1757,7 +1757,7 @@ void sv_MoveToGroup(AIBLD *o, AIOBJ *it, int c, AIJOB *g) {
     o = ch->bld;
   if (it != 0) {
     bt = &ai_BTypesPtr[o->type];
-    if (it->type != 0xfd)
+    if (it->type != OBJ_AUSSEN_RAUM)
       w = init_ObjectSceneUniverse(it);
     else
       w = init_BuildingSceneUniverse(o);
@@ -3751,7 +3751,7 @@ void sv_OpenItemPanel(AIOBJ *p) {
 
   b = 0;
   if (sv_PanelForm == -1 && (p->type < 0x92 || p->type > 0x97) &&
-      p->type != 0x2db) {
+      p->type != OBJ_MARKTSTAND_OKKULT) {
     sv_PanelForm =
         d2_OpenForm(d2_ScreenWidth - 0x68, 0x106, "panel\\infopanel_gebaeude");
     d2_SetForm(sv_PanelForm, 1);
@@ -4173,7 +4173,7 @@ void sv_RefreshPanel(void) {
       (bld = gm_BuildQuery(1, 1, sv_SelectedItemObj->job24->cartBld)) != 0)
     io_PrintText((intptr_t)"$Y$Z%s",
                  bld->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
-  load = gm_Query(sv_SelectedItemObj->list, 1, 0, 0x1dd);
+  load = gm_Query(sv_SelectedItemObj->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
   if (load == 0)
     return;
   goods = gm_Query(load->list, 1, 5);
@@ -4535,12 +4535,12 @@ void sv_HoverPick(void) {
       if (it != 0)
         sv_HoverContact = it;
       else if (ai_FallbackBuilding != 0)
-        sv_HoverContact = gm_Query(b->objList, 1, 0, 0xfd);
+        sv_HoverContact = gm_Query(b->objList, 1, 0, OBJ_AUSSEN_RAUM);
       if (sv_HoverContact != 0) {
         sv_PanelPerms = gm_PermissionBits(ai_PlayerId, b, sv_HoverContact, 0);
         if ((sv_PanelPerms & 1) != 0) {
           d2_PointerLook = 0xb;
-          if (sv_HoverContact->id == 0xfd) {
+          if (sv_HoverContact->id == OBJ_AUSSEN_RAUM) {
             if (sv_PanelShown != 0)
               sprintf(
                   d2_TitleCopyArr, "%s %s",
@@ -4664,7 +4664,7 @@ void sv_HandleObjects(void) {
     if (subj == sv_QuickJump.object &&
         (sv_PanelShown == sv_QuickJump.record ||
          (ai_FallbackBuilding != 0 && sv_PanelShown == 0 &&
-          sv_QuickJump.record != 0 && sv_QuickJump.record->type == 0xfd))) {
+          sv_QuickJump.record != 0 && sv_QuickJump.record->type == OBJ_AUSSEN_RAUM))) {
       if (sv_QuickJump.contactName[0] != 0) {
         o = d3_FindObject(0, 0x60, 0, sv_QuickJump.contactName);
         if (o != 0) {
@@ -4679,7 +4679,7 @@ void sv_HandleObjects(void) {
       sv_QuickJump.panelFlag = 0;
     }
     if (subj == sv_QuickJump.object &&
-        (sv_QuickJump.record == 0 || sv_QuickJump.record->type == 0xfd)) {
+        (sv_QuickJump.record == 0 || sv_QuickJump.record->type == OBJ_AUSSEN_RAUM)) {
       if (sv_QuickJump.contactName[0] != 0) {
         o = d3_FindObject(0, 0x60, 0, sv_QuickJump.contactName);
         if (o != 0) {
@@ -4862,7 +4862,7 @@ void sv_RunLocationScripts(AIBLD *a) {
   char sp[0x80];
 
   cls = 0;
-  if (sv_PanelShown != 0 && sv_PanelShown->type != 0xfd)
+  if (sv_PanelShown != 0 && sv_PanelShown->type != OBJ_AUSSEN_RAUM)
     cls = &ai_Goods[sv_PanelShown->type];
   kind = &ai_BTypesPtr[a->type];
   if (d3_Time > sv_SceneEventTime + 500) {
@@ -4883,19 +4883,19 @@ void sv_RunLocationScripts(AIBLD *a) {
     if (sv_ActivityName(c, a, name) != 0) {
       if (kind->kind == 0xd) {
         if (sv_PanelShown != 0) {
-          if (sv_PanelShown->type == 0x37 &&
+          if (sv_PanelShown->type == OBJ_MINENSTOLLEN &&
               c->scene->scriptGroup == sv_PanelShown->objId) {
             ok = 1;
             goto lstart;
           }
-          if (sv_PanelShown->type != 0xfd ||
+          if (sv_PanelShown->type != OBJ_AUSSEN_RAUM ||
               c->scene->scriptGroup != sv_PanelShown->objId)
             goto lstart;
         }
         ok = 1;
         if (c->job != 0 && c->job->argc8 != 0)
           ok = 0;
-      } else if (kind->kind == 8 && sv_PanelShown->type == 0xdd &&
+      } else if (kind->kind == 8 && sv_PanelShown->type == OBJ_KRAEUTERLADEN_MODRIGER_KELLER &&
                  c->jobKind == 0x15) {
         ok = 1;
       } else {
@@ -4904,7 +4904,7 @@ void sv_RunLocationScripts(AIBLD *a) {
           ok = 0;
       }
     } else if (kind->kind == 0x16 && sv_PanelShown != 0 &&
-               sv_PanelShown->type == 0x120 &&
+               sv_PanelShown->type == OBJ_WIRTSHAUS_ARBEITSRAUM &&
                c->scene->scriptGroup == sv_PanelShown->objId &&
                (c->flags1c8 & 0x1000) == 0) {
       strcpy(name, "besucher");
@@ -5054,7 +5054,7 @@ void sv_SendSelectedToBuilding(void) {
               }
             }
           } else {
-            room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, 0x146);
+            room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, OBJ_STADTWACHE_WACHZIMMER);
             for (k = 0; k < 4; k++) {
               if (job->members[k] == c->netId) {
                 job->members[k] = -1;
@@ -5082,7 +5082,7 @@ void sv_SendSelectedToBuilding(void) {
         if (n > 3)
           done = 1;
       } else {
-        room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, 0x146);
+        room = gm_Query(sv_ClickedBuildingObj->objList, 1, 0, OBJ_STADTWACHE_WACHZIMMER);
         for (k = 0; k < 4; k++) {
           if (job->members[k] == c->netId) {
             job->members[k] = -1;
@@ -5207,7 +5207,7 @@ void sv_HandleSelectionMouse(void) {
           cm_SendChrStop(c->netId);
           if (c->bld != 0)
             sv_MoveToGroup(c->bld, 0, c->id, 0);
-          if (sv_ClickedContact->id != 0xfd)
+          if (sv_ClickedContact->id != OBJ_AUSSEN_RAUM)
             t = init_ObjectSceneUniverse(sv_ClickedContact);
           else if (ai_FallbackBuilding != 0)
             t = init_BuildingSceneUniverse(ai_FallbackBuilding);
@@ -5244,7 +5244,7 @@ void sv_HandleSelectionMouse(void) {
         ai_SelectedCount++;
         if (c->bld != 0 && c->bld->id == c->scene->group &&
             (ai_FallbackBuilding != 0 ||
-             (sv_PanelShown != 0 && sv_PanelShown->type != 0x120)))
+             (sv_PanelShown != 0 && sv_PanelShown->type != OBJ_WIRTSHAUS_ARBEITSRAUM)))
           d2_AddPointerItem(c->picture, 1);
       }
     }
@@ -5364,7 +5364,7 @@ void sv_SpeakPicked(void) {
     ch = 0;
   if (ch != 0 && (ch->kind & 1) == 0)
     return;
-  if (b != 0 && (cls->kind != 0x16 || sv_PanelShown->type != 0x120) &&
+  if (b != 0 && (cls->kind != 0x16 || sv_PanelShown->type != OBJ_WIRTSHAUS_ARBEITSRAUM) &&
       cls->kind != 0x0f)
     return;
   util_Random(4);
@@ -5659,11 +5659,11 @@ void sv_DrawGateName(D3OBJECT *part) {
   }
   if (ai_FallbackBuilding == 0)
     return;
-  obj = gm_Query(b->objList, 1, 0, 0xfd);
+  obj = gm_Query(b->objList, 1, 0, OBJ_AUSSEN_RAUM);
 found:
   if (obj == 0)
     return;
-  if (obj->type == 0xfd) {
+  if (obj->type == OBJ_AUSSEN_RAUM) {
     if (sv_PanelShown != 0)
       sprintf(buf, "%s %s",
               txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * sv_PanelShown->type],
@@ -5726,7 +5726,7 @@ void sv_DrawItemNames(void) {
   } else {
     if (ai_FallbackBuilding == 0)
       return;
-    q = gm_Query(ai_FallbackBuilding->objList, 1, 0, 0xfd);
+    q = gm_Query(ai_FallbackBuilding->objList, 1, 0, OBJ_AUSSEN_RAUM);
     if (q != 0)
       list = q->list;
     else
@@ -6055,7 +6055,7 @@ void sv_HandleRightClick(unsigned fl) {
               !(ai_Chars[ai_PlayerId].heldRounds > 0))
             rb = ai_FallbackBuilding;
         }
-        if (rb != 0 && sv_PanelShown->type == 0xf2)
+        if (rb != 0 && sv_PanelShown->type == OBJ_KIRCHE_BEICHTSTUHLRAUM)
           room = gm_GetGebaeudeHauptraum(rb);
         if (ai_PlayerBuilding == 0 || room == 0 || room == sv_PanelShown)
           sv_PanelShown = 0;

@@ -151,7 +151,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
     ai_RelationMem_arr[c->id][j] = 0;
   }
 #ifndef DCP_TARGET_server /* no stage or head on the server */
-  g = gm_Query(o->objList, 1, 0, 0x24b);
+  g = gm_Query(o->objList, 1, 0, OBJ_ALCHIMISTENKAMMER);
   gm_PlaceOnStage(c->netId, o->id, g != 0 ? g->objId : -1, 0, 0);
   gm_ChooseHeadIcon(c);
 #endif

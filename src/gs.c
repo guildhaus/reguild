@@ -371,7 +371,7 @@ int gv_Accuse(int i, int v, int a, int b, int obj) {
   escape = gv_SchoolLevelFactor(culprit);
   if (util_RandomF() < escape)
     goto unreported;
-  if (ai_InventoryHas(culprit, 0x22a) != 0 && util_RandomF() > 0.5)
+  if (ai_InventoryHas(culprit, OBJ_SCHAEDELKERZE) != 0 && util_RandomF() > 0.5)
     goto unreported;
   m.time = ai_Time_rec;
   m.v1d = v;

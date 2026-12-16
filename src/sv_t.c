@@ -608,7 +608,7 @@ int ai_QueryDefault(TUTEVENT *args) {
   if (args->event != 0x1a || !args->obj)
     return 1;
   bld = args->obj;
-  if (ai_BTypesPtr[bld->type].kind == 0x12 && sv_PanelShown->type == 0x74)
+  if (ai_BTypesPtr[bld->type].kind == 0x12 && sv_PanelShown->type == OBJ_SCHMIEDE_ARBEITSRAUM)
     return 0;
   return 1;
 }
@@ -624,7 +624,7 @@ int ai_QueryBuilding0f(TUTEVENT *args) {
   }
   if (args->event == 0x1a && args->obj) {
     if (ai_BTypesPtr[((AIBLD *)args->obj)->type].kind == 0xf &&
-        sv_PanelShown->type == 0x10e)
+        sv_PanelShown->type == OBJ_RATHAUS_HALLE)
       return 0;
     return 1;
   }
@@ -760,7 +760,7 @@ void ai_HookChapter2Step2(int arg) {
     return;
   b = gm_BuildQuery(1, 5, 0xf);
   if (b)
-    b->mainRoom = 0x10e;
+    b->mainRoom = OBJ_RATHAUS_HALLE;
 }
 /* 0x5768d0, the kind 0x19 with a record whose word is 0x10e moves the pending state to 0xb (1), else 3 */
 
@@ -1147,10 +1147,10 @@ void ai_HookChapter5Step2(int arg) {
 
   if (arg)
     return;
-  r = gm_FindMarketObject(0x155);
+  r = gm_FindMarketObject(OBJ_SILBERRING);
   id = ai_Chars[ai_PlayerId].netId;
   cm_SendMoveGoodsUnchecked(id, -1, 0, 0x2bc0);
-  cm_SendExSellObject(r->objId, -1, 0x155, 3, ai_OwnPlayer, 0);
+  cm_SendExSellObject(r->objId, -1, OBJ_SILBERRING, 3, ai_OwnPlayer, 0);
 }
 /* 0x577290, the query callback of the run record FTInitChapter5Step2: once its goal is done (goalDone > 0) it
    allows only the event 0x29 on the market object 0x155 (and sets goalDone back to 1), refusing everything else;
@@ -1177,8 +1177,8 @@ int ai_MarkerChapter5Step2(int mode) {
   if (sv_PanelShown) {
     room = sv_PanelShown->type;
     r = room;
-    if (r >= 0x92 && (r <= 0x97 || r == 0x2db) && !ai_Tutorial->goalDone)
-      return room != 0x92;
+    if (r >= 0x92 && (r <= 0x97 || r == OBJ_MARKTSTAND_OKKULT) && !ai_Tutorial->goalDone)
+      return room != OBJ_MARKTSTAND_TISCHLER_SCHMIEDE;
   }
   return -1;
 }
@@ -1230,9 +1230,9 @@ int ai_MarkerChapter3Step8(int mode) {
     if (r >= 0x92 && r <= 0x97) {
       done = ai_Tutorial->goalDone;
       if (done == 0)
-        return room == 0x92 ? 0 : 3;
+        return room == OBJ_MARKTSTAND_TISCHLER_SCHMIEDE ? 0 : 3;
       if (done == 1)
-        return room == 0x95 ? 1 : 4;
+        return room == OBJ_MARKTSTAND_ROHSTOFFE ? 1 : 4;
       if (done == 2)
         return done;
     }
@@ -1279,7 +1279,7 @@ void ai_HookChapter3Intro(int arg) {
   r = gm_BuildQuery(1, 5, 0x12);
   if (!r)
     return;
-  q = gm_Query(r->objList, 1, 0, 0x74);
+  q = gm_Query(r->objList, 1, 0, OBJ_SCHMIEDE_ARBEITSRAUM);
   if (!q)
     return;
   sv_SelectPanelObject(r, q->objId, "");
@@ -1303,7 +1303,7 @@ void ai_HookChapter5Intro(int arg) {
   r = gm_BuildQuery(2, 5, 2, 4, ai_PlayerId);
   if (!r)
     return;
-  q = gm_Query(r->objList, 1, 0, 0x13);
+  q = gm_Query(r->objList, 1, 0, OBJ_ARBEITSZIMMER);
   if (!q)
     return;
   sv_SelectPanelObject(r, q->objId, "");

@@ -94,7 +94,7 @@ int ai_DecideGraveyardOwner0(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   o1->ref2 = b->id;
   if (p->money < 4)
     return 0;
-  if (!gm_Query(b->objList, 2, 0, 0x1fc, 6))
+  if (!gm_Query(b->objList, 2, 0, OBJ_GARGOYLENKOPF, 6))
     return 0;
   c = ai_PickRandomBuildingChar(b);
   if (!c)
@@ -166,7 +166,7 @@ int ai_DecideGraveyardOwner1(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   n = (u2 + 2) * (u1 + 2);
   if (n > (unsigned int)p->money)
     return 0;
-  if (!gm_Query(b->objList, 2, 0, 0x211, 6))
+  if (!gm_Query(b->objList, 2, 0, OBJ_NEKROMANTENTURM, 6))
     return 0;
   if (he_FindEvent(2, 0, 0x90, 3, b->id))
     return 0;
@@ -220,7 +220,7 @@ int ai_DecideGraveyardOwner2(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
   flags = 0;
   o1->arg2 = 2;
   o1->ref2 = b->id;
-  if (!gm_Query(b->objList, 2, 0, 0x204, 6))
+  if (!gm_Query(b->objList, 2, 0, OBJ_RUINEN, 6))
     return 0;
   c = ai_PickRandomBuildingChar(b);
   if (!c)
@@ -277,7 +277,7 @@ int ai_DecideGraveyardOwner3(AICHAR *p, AIBLD *b, AIARG *o1, AIARG *o2) {
 
   o1->arg2 = 3;
   o1->ref2 = b->id;
-  if (!gm_Query(b->objList, 2, 0, 0x1fb, 6))
+  if (!gm_Query(b->objList, 2, 0, OBJ_ENGELSSTATUE, 6))
     return 0;
   c = ai_PickRandomBuildingChar(b);
   if (!c)

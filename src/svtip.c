@@ -573,7 +573,7 @@ int ai_OpenItemTooltip(int idx) {
   slot = 0;
   for (i = 0; i < 37; i++) {
     for (k = 0; k < 10; k++) {
-      if (gm_BuildingItemGroups[i].items[k] == idx && idx != 0x1cd) {
+      if (gm_BuildingItemGroups[i].items[k] == idx && idx != OBJ_ZIEGEL) {
         d2_WinOpenPicStyled(6, slot * 0x16 + 0x28,
                             gm_BuildingItemGroups[i].key + 0x427, d2_LastWindow,
                             -2);
@@ -587,38 +587,38 @@ int ai_OpenItemTooltip(int idx) {
   if (item->type == 0x17 || item->type == 0x25) {
     /* @original: the two group tests are flag values ((..) != 0), not plain || tests: only the
        flag form lays their then-blocks inline behind the compare chain as the original does */
-    if ((idx == 0x225 || idx == 0x226 || idx == 0x227 || idx == 0x293 ||
-         idx == 0x294 || idx == 0x295) != 0) {
-      if ((idx == 0x225 || idx == 0x226 || idx == 0x227) != 0) {
-        list[0] = 0x48;
-        list[1] = 0x49;
-        list[2] = 0x4a;
+    if ((idx == OBJ_KNOCHEN || idx == OBJ_SCHAEDEL || idx == OBJ_LEICHENHEMD || idx == OBJ_WEIDENHOLZ ||
+         idx == OBJ_HASE || idx == OBJ_VOGELBEERE) != 0) {
+      if ((idx == OBJ_KNOCHEN || idx == OBJ_SCHAEDEL || idx == OBJ_LEICHENHEMD) != 0) {
+        list[0] = OBJ_UNITE;
+        list[1] = OBJ_GUINEE;
+        list[2] = OBJ_LIRA_GROSSORUM;
         n = 3;
-      } else if (idx == 0x293 || idx == 0x294 || idx == 0x295) {
-        list[0] = 0x4e;
-        list[1] = 0x4f;
-        list[2] = 0x50;
+      } else if (idx == OBJ_WEIDENHOLZ || idx == OBJ_HASE || idx == OBJ_VOGELBEERE) {
+        list[0] = OBJ_ABSTUETZBALKEN;
+        list[1] = OBJ_VERMAUERUNG;
+        list[2] = OBJ_HORCHPOSTEN;
         n = 3;
       }
-    } else if ((idx == 0x1c1 || idx == 0x1c2 || idx == 0x1c3) != 0) {
-      list[0] = 0x18;
-      list[1] = 0x19;
+    } else if ((idx == OBJ_KROETENAUGE || idx == OBJ_FLEDERMAUSBLUT || idx == OBJ_SPINNENBEIN) != 0) {
+      list[0] = OBJ_MUSIKZIMMER;
+      list[1] = OBJ_STROHMATTE;
       n = 2;
-    } else if (idx != 0x1c7 && (idx == 0x1c4 || idx == 0x1c5 || idx == 0x1c6 ||
-                                idx == 0x2af || idx == 0x2b0)) {
-      list[0] = 0x1e;
+    } else if (idx != OBJ_MOSCHUS && (idx == OBJ_LAVENDEL || idx == OBJ_JASMIN || idx == OBJ_ROSE ||
+                                idx == OBJ_FLACHS || idx == OBJ_PFLANZENFARBSTOFF)) {
+      list[0] = OBJ_SCRIPTORIUMSLEUCHTER;
       n = 1;
     } else if ((idx >= 0x1d0 && idx <= 0x1d2) ||
                (idx >= 0x1bd && idx <= 0x1c0)) {
-      list[0] = 0x20;
+      list[0] = OBJ_FLASCHENZUG;
       n = 1;
     } else if ((idx >= 0x1b7 && idx <= 0x1b9) ||
                (idx >= 0x1ca && idx <= 0x1cc)) {
-      list[0] = 0x1e;
+      list[0] = OBJ_SCRIPTORIUMSLEUCHTER;
       n = 1;
-    } else if ((idx >= 0x1cd && idx <= 0x1cf) || idx == 0x1ba ||
+    } else if ((idx >= 0x1cd && idx <= 0x1cf) || idx == OBJ_LEHM ||
                (idx >= 0x1bb && idx <= 0x1bc)) {
-      list[0] = 0x1f;
+      list[0] = OBJ_LAGERHAUS_ARBEITSRAUM;
       n = 1;
     }
   }
@@ -628,10 +628,10 @@ int ai_OpenItemTooltip(int idx) {
     io_PrintText((intptr_t)"%s$N", id * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
     slot++;
   }
-  if (!(idx == 0x1c1 || idx == 0x1c2 || idx == 0x1c3 ||
-        (idx != 0x1c7 && (idx == 0x1c4 || idx == 0x1c5 || idx == 0x1c6 ||
-                          idx == 0x2af || idx == 0x2b0))) ||
-      idx == 0x1c7) {
+  if (!(idx == OBJ_KROETENAUGE || idx == OBJ_FLEDERMAUSBLUT || idx == OBJ_SPINNENBEIN ||
+        (idx != OBJ_MOSCHUS && (idx == OBJ_LAVENDEL || idx == OBJ_JASMIN || idx == OBJ_ROSE ||
+                          idx == OBJ_FLACHS || idx == OBJ_PFLANZENFARBSTOFF))) ||
+      idx == OBJ_MOSCHUS) {
     if (item->type == 0x17 || item->type == 0x25) {
       d2_WinOpenPicStyled(6, slot * 0x16 + 0x28, 0x444, d2_LastWindow, -2);
       io_PrintText((intptr_t)"%s$N", TXT_GEB_MARKTPLATZ_NAME);
@@ -1067,7 +1067,7 @@ void ai_SetBookmark(int idx) {
     ai_Bookmarks[idx].building = a->id;
     ai_Bookmarks[idx].object = -1;
   }
-  if (o != 0 && o->id != 0xfd)
+  if (o != 0 && o->id != OBJ_AUSSEN_RAUM)
     txt_Format(buf, (intptr_t)"%s = %G, %s", idx + TXT_HTK_TASTEN, a,
                o->id * 2 + 0x9a8);
   else
@@ -1145,7 +1145,7 @@ void ai_BookmarkWindow(void) {
                                txt_Ptrs[TXT_HTK_NICHT_BELEGT], d2_LastWindow);
           d2_Objs_ptr[t].font = 0x53;
         }
-        if (o != 0 && o->id != 0xfd) {
+        if (o != 0 && o->id != OBJ_AUSSEN_RAUM) {
           d2_WinOpenPic(0x128, i * 0x38, o->id + 0xdf, d2_LastWindow);
           txt_Format(line, (intptr_t)"%1s",
                      o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);

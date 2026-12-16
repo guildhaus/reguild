@@ -239,8 +239,8 @@ void he_StammtischCommand(unsigned cmd, AIBLD *inn, AIOBJ *table, int figId) {
   }
   switch (cmd) {
   case 'exec':
-    amt = (int)(gm_GoodsPrice(0x17a, ai_OwnPlayer) +
-                gm_GoodsPrice(0x179, ai_OwnPlayer));
+    amt = (int)(gm_GoodsPrice(OBJ_DUENNBIER, ai_OwnPlayer) +
+                gm_GoodsPrice(OBJ_KOERNERMAHZEIT, ai_OwnPlayer));
     total = 0;
     txt_Format(big, TXT_MN_STAMMTISCH_MB_MBER_EXEC, inn, amt);
     for (j = 0; j < n; j++) {
@@ -451,7 +451,7 @@ void he_AllocTavern(AIJOB *e) {
     cm_SendExSetHE(-1, e);
     return;
   }
-  if (gm_Query(bld->objList, 1, 0, 0x1b5) == 0) {
+  if (gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT) == 0) {
     v.sermon.text1 = -1;
     v.sermon.text2 = -1;
     v.sermon.priest = -1;
@@ -496,7 +496,7 @@ void he_RunTavern(AIJOB *e) {
     cm_SendExSetHE(0, e);
     return;
   }
-  t = gm_Query(bld->objList, 1, 0, 0x1b5);
+  t = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
   switch (e->stage) {
   case 0:
     if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
@@ -926,7 +926,7 @@ void he_RunFeast(AIJOB *e) {
   if (e->opts & 4)
     return;
   gm_FindById(&bld, 0, 0, e->from);
-  if (bld != 0 && (table = gm_Query(bld->objList, 1, 0, 0x17)) == 0) {
+  if (bld != 0 && (table = gm_Query(bld->objList, 1, 0, OBJ_SALON)) == 0) {
     e->end = ai_Time_rec;
     cm_SendExSetHE(-1, e);
     return;
@@ -1019,7 +1019,7 @@ void he_RunFeastExam(AIJOB *e) {
       he_FreeEvent(e);
       return;
     }
-    table = gm_Query(bld->objList, 1, 0, 0x17);
+    table = gm_Query(bld->objList, 1, 0, OBJ_SALON);
     if (table == 0 || bld->owner == 0xffff) {
       if (e->slot != 0)
         he_ReleaseSlot(e);
@@ -1212,7 +1212,7 @@ void he_AllocTribute(AIJOB *e) {
   e->tributeStride = ai_CharWalkSteps[util_Random(0x10)];
   e->tributeSkill = gm_GetSkill(&ai_Chars[e->chr], 4);
   e->tributeLeft = 0x300;
-  if (ai_InventoryHas(coll, 0x15c) != 0) {
+  if (ai_InventoryHas(coll, OBJ_SCHUTZKREUZ) != 0) {
     e->end = ai_Time_rec;
     e->exSlot = cm_SendExSetHE(-1, e);
     ai_ShowTributeClaimNews(coll, &ai_Chars[e->chr]);
@@ -1253,7 +1253,7 @@ void he_RunTribute(AIJOB *ev) {
     return;
   }
   if (owner != 0)
-    mul = (ai_InventoryHas(owner, 0x2c5) != 0) + 1;
+    mul = (ai_InventoryHas(owner, OBJ_MAGISCHE_TINTE) != 0) + 1;
   left = e->tributeLeft;
   next = e->tributeNext;
   for (i = 0; left != 0 && i < 0x10;
@@ -1764,7 +1764,7 @@ void he_RunPatrol(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    o = gm_Query(b->objList, 1, 0, 0x146);
+    o = gm_Query(b->objList, 1, 0, OBJ_STADTWACHE_WACHZIMMER);
     paid = 0;
     sum = 0;
     for (i = 0; i < 4; i++) {
@@ -1970,7 +1970,7 @@ void he_RunRaid(AIJOB *e) {
       e->exSlot = cm_SendExSetHE(-1, e);
       return;
     }
-    o = gm_Query(home->objList, 1, 0, 0x146);
+    o = gm_Query(home->objList, 1, 0, OBJ_STADTWACHE_WACHZIMMER);
     for (i = 0; i < 8; i++) {
       if (e->ids[i] == -1)
         continue;
@@ -2017,7 +2017,7 @@ void he_RunRaid(AIJOB *e) {
     raider = &ai_Chars[e->chr];
     defence = (float)(gm_BuildingSkill(b, 5, 1) * 0.01 + 1.0);
     home = gm_BuildQuery(1, 1, e->raidStart);
-    o = gm_Query(home->objList, 1, 0, 0xca);
+    o = gm_Query(home->objList, 1, 0, OBJ_WEIHPLAKETTE_1);
     for (; o != 0; o = gm_QueryNext())
       if (o->reportBld == b->id)
         break;
@@ -5052,11 +5052,11 @@ void he_RunInnSim(AIJOB *e) {
   n = 0;
   inns[0].inn = gm_BuildQuery(1, 5, 0x16);
   while (inns[n].inn != 0 && n < 16) {
-    AIOBJ *bar = gm_Query((void *)inns[n].inn->objList, 2, 0, 0x2a, 6);
+    AIOBJ *bar = gm_Query((void *)inns[n].inn->objList, 2, 0, OBJ_LAGERFLAECHE, 6);
 
     if (bar != 0) {
-      inns[n].drink1 = gm_Query(bar->list, 1, 0, 0x179);
-      inns[n].drink2 = gm_Query(bar->list, 1, 0, 0x17a);
+      inns[n].drink1 = gm_Query(bar->list, 1, 0, OBJ_KOERNERMAHZEIT);
+      inns[n].drink2 = gm_Query(bar->list, 1, 0, OBJ_DUENNBIER);
     }
     n++;
     inns[n].inn = gm_BuildNext();
@@ -5068,8 +5068,8 @@ void he_RunInnSim(AIJOB *e) {
   for (i = first; i < end; i++) {
     if (he_FindGuestInn(&ai_Chars[i], inns, &idx) == 0)
       continue;
-    price1 = (int)(gm_GoodsPrice(0x179, ai_OwnPlayer) * 1.5);
-    price2 = (int)(gm_GoodsPrice(0x17a, ai_OwnPlayer) * 1.5);
+    price1 = (int)(gm_GoodsPrice(OBJ_KOERNERMAHZEIT, ai_OwnPlayer) * 1.5);
+    price2 = (int)(gm_GoodsPrice(OBJ_DUENNBIER, ai_OwnPlayer) * 1.5);
     guests = util_RandomInt(4) + 3;
     wealth = gm_GetGoodsValue(&ai_Chars[i]);
     lim = price1 > price2 ? price1 : price2;
@@ -5708,7 +5708,7 @@ void he_RunDiseaseSim(AIJOB *e) {
               20.0f * (gm_BuildingSkill(ai_Chars[cur].bld2, 8, 1) * 0.02f);
       } else
         risk = (float)(25.0 - util_RandomF() * 20.0f * 0.5);
-      if (ai_InventoryHas(c, 0x2b3) != 0)
+      if (ai_InventoryHas(c, OBJ_WOLLUMHANG) != 0)
         risk *= 0.75f;
       if (roll < risk - immunity && gm_CatchDisease(c, &kind, &health) != 0) {
         b = ai_Chars[cur].bld;
@@ -6100,9 +6100,9 @@ void he_RunEffectEvent(AIJOB *e) {
     }
     scene = d3_CurrentScene;
     d3if_SelectScene(0, 1);
-    if (e->effectGood == 0x177)
+    if (e->effectGood == OBJ_KROETENSCHLEIM)
       e->effectObj = he_CreateSmokeEffect(bld);
-    else if (e->effectGood == 0x178)
+    else if (e->effectGood == OBJ_UNKENDUNK)
       e->effectObj = he_CreatePointsEffect(bld);
     d3if_SelectScene(scene, 1);
     e->stage = e->effectObj != 0 ? 1 : -1;
@@ -6142,7 +6142,7 @@ void he_StartSendHomeEvent(AIJOB *e) {
   G9DOMIZIL *goods;
 
   e->end = ai_Time_rec;
-  goods = ai_FindUsableGood(0x178);
+  goods = ai_FindUsableGood(OBJ_UNKENDUNK);
   if (goods != 0 && goods->minutes != 0) {
     e->homeUntil = ai_Time_rec;
     gm_AddTime(&e->homeUntil, 0, goods->minutes, 0);

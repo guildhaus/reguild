@@ -1521,7 +1521,7 @@ int ai_UpdateStoreGoods(AIBLD *bld, AIOBJ *store) {
       for (i = 0; i < 16; i++)
         if (ai_ProdGoods[i].good == 0)
           break;
-      if (i < 16 && (store->id != 0x1db && store->id != 0x1dc ||
+      if (i < 16 && (store->id != OBJ_IMPORTLAGER && store->id != OBJ_EXPORTLAGER ||
                      (stock = gm_FindGoods(bld->playerSlot, item->id)) == 0 ||
                      stock->amount != 0)) {
         ai_ProdGoods[i].good = item->id;
@@ -1535,7 +1535,7 @@ int ai_UpdateStoreGoods(AIBLD *bld, AIOBJ *store) {
   for (i = 0; i < 16; i++) {
     item = gm_Query(store->list, 1, 0, ai_ProdGoods[i].good);
     if (item != 0) {
-      if (store->id != 0x1db && store->id != 0x1dc) {
+      if (store->id != OBJ_IMPORTLAGER && store->id != OBJ_EXPORTLAGER) {
         ai_ProdGoods[i].reserved =
             (unsigned)(gm_ListStock(store, item->id) * item->reserve) >> 2;
         ai_ProdGoods[i].amount = gm_ListAmount(store, item);
@@ -1623,9 +1623,9 @@ void ai_LayoutStoreGoods(int view, int part, int pointer, AIBLD *bld,
     }
     ai_ProdGoods[k].x = ai_ProductionRows[row].x + n * 0x44 - 0x44;
     ai_ProdGoods[k].y = ai_ProductionRows[row].y;
-    if (obj->type == 0x1db)
+    if (obj->type == OBJ_IMPORTLAGER)
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 1, bld);
-    else if (obj->type == 0x1dc)
+    else if (obj->type == OBJ_EXPORTLAGER)
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 2, bld);
     else
       ai_ShowProdSlot(view, part, &ai_ProdGoods[k], pointer, 3, bld);
@@ -2612,7 +2612,7 @@ void ai_TradeContactChecks(void) {
          0x4000) != 0) {
       room = gm_Query(ai_FallbackBuilding->objList, 2, 6, 0, 0xfd);
       ai_RunObjectRoom(sv_ClickedItemCurrent);
-      init_ShowBuildingScene(ai_FallbackBuilding, 0xfd);
+      init_ShowBuildingScene(ai_FallbackBuilding, OBJ_AUSSEN_RAUM);
       init_FinishBuildingScene(ai_FallbackBuilding, room);
       sv_FrameBase = sv_FrameDepth;
     }
@@ -2622,7 +2622,7 @@ void ai_TradeContactChecks(void) {
     room = gm_Query(ai_FallbackBuilding->objList, 2, 6, 0, 0xfd);
     if (sv_QuickJump.record != room) {
       ai_RunObjectRoom(sv_QuickJump.record);
-      init_ShowBuildingScene(ai_FallbackBuilding, 0xfd);
+      init_ShowBuildingScene(ai_FallbackBuilding, OBJ_AUSSEN_RAUM);
       init_FinishBuildingScene(ai_FallbackBuilding, room);
     } else {
       sv_QuickJump.panelFlag = 0;
@@ -2633,7 +2633,7 @@ void ai_TradeContactChecks(void) {
   if (sv_ClickedContact != 0 && ai_SelectedCount == 0) {
     room = gm_Query(ai_FallbackBuilding->objList, 2, 6, 0, 0xfd);
     ai_RunObjectRoom(sv_ClickedContact);
-    init_ShowBuildingScene(ai_FallbackBuilding, 0xfd);
+    init_ShowBuildingScene(ai_FallbackBuilding, OBJ_AUSSEN_RAUM);
     init_FinishBuildingScene(ai_FallbackBuilding, room);
   }
   b = ai_FallbackBuilding;
@@ -2855,7 +2855,7 @@ void lc_PlayerInJail(void) {
           "lc_PlayerInJail(): Could not find ob_DIEBESGILDE_GEFAENGNIS...");
       return;
     }
-    r = gm_Query(it->objList, 1, 0, 0x65);
+    r = gm_Query(it->objList, 1, 0, OBJ_DIEBESGILDE_GEFAENGNIS);
     if (r == 0 || sv_PanelShown == r)
       return;
     sv_SelectPanelObject(it, r->objId, "");
@@ -2866,7 +2866,7 @@ void lc_PlayerInJail(void) {
     err_Message("lc_PlayerInJail(): Could not find a jail...");
     return;
   }
-  r = gm_Query(it->objList, 1, 0, 0xba);
+  r = gm_Query(it->objList, 1, 0, OBJ_GEFAENGNIS_ZELLE);
   if (r == 0 || sv_PanelShown == r)
     return;
   sv_SelectPanelObject(it, r->objId, "");
@@ -3174,7 +3174,7 @@ int ai_SearchResourceWindow(AIBLD *bld) {
     store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
     if (store == 0)
       return 0;
-    res = gm_Query(bld->objList, 1, 0, 0xfe);
+    res = gm_Query(bld->objList, 1, 0, OBJ_ROHSTOFFVORKOMMEN);
     if (res == 0)
       return 0;
     if (d2_ClickId != -1 && gfx_ClickedForm == win) {
@@ -3375,7 +3375,7 @@ int ai_ExtractResourceWindow(AIBLD *bld) {
     room = gm_Query(bld->objList, 2, 6, 0, 0xff);
     if (room == 0)
       return 0;
-    res = gm_Query(bld->objList, 1, 0, 0xfe);
+    res = gm_Query(bld->objList, 1, 0, OBJ_ROHSTOFFVORKOMMEN);
     if (res == 0)
       return 0;
     store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
@@ -3600,7 +3600,7 @@ int ai_ProductionGoodsWindow(AIBLD *bld) {
               if (sv_MemberLines_list[i].selected != 0) {
                 target = sv_PanelShown;
                 if (target == 0)
-                  target = gm_Query(bld->objList, 1, 0, 0xfd);
+                  target = gm_Query(bld->objList, 1, 0, OBJ_AUSSEN_RAUM);
                 sv_MoveToGroup(bld, target, sv_MemberLines_list[i].chr, job);
                 ai_Chars[sv_MemberLines_list[i].chr].selected = 0;
               }
@@ -4287,7 +4287,7 @@ void ai_BriberyWindow(AIBLD *place, AIBLD *target) {
   if (bld == 0)
     bld = ai_FallbackBuilding;
   if (bld != 0)
-    for (o = gm_Query(bld->objList, 1, 0, 0xca); o != 0; o = gm_QueryNext())
+    for (o = gm_Query(bld->objList, 1, 0, OBJ_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
       if (o->reportBld != target->id)
         reports[n++] = o;
   for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x40); ev != 0;
@@ -6623,7 +6623,7 @@ void ai_OpenStammtisch(AIBLD *bld, AIOBJ *room) {
   AIOBJ *rec;
   AIJOB *b;
 
-  rec = gm_Query(room->list, 1, 0, 0x12d);
+  rec = gm_Query(room->list, 1, 0, OBJ_STAMMTISCH);
   if (rec != 0) {
     b = he_FindEvent(2, 0, 0x2a, 3, bld->id);
     if (b != 0) {
@@ -6877,7 +6877,7 @@ void ai_DarkCornerBuy(AIBLD *bld, AIOBJ *corner) {
 void ai_DarkCornerTable(AIBLD *bld, AIOBJ *room) {
   AIOBJ *rec;
 
-  rec = gm_Query(room->list, 1, 0, 300);
+  rec = gm_Query(room->list, 1, 0, OBJ_DUNKLE_ECKE);
   if (rec != 0) {
     if (bld->owner == ai_PlayerId) {
       ai_DarkCornerMenu(bld, room, rec);
@@ -7083,10 +7083,10 @@ void ai_CityInfoWindow(AIBLD *city, int unused) {
       d2_SetBackgroundTexture(text, bg->id);
       bg->alpha = 0;
       start = d3_Time;
-      group1 = gm_Query(city->objList, 2, 0, 0x1db, 6);
+      group1 = gm_Query(city->objList, 2, 0, OBJ_IMPORTLAGER, 6);
       if (group1 == 0)
         return;
-      group2 = gm_Query(city->objList, 2, 0, 0x1dc, 6);
+      group2 = gm_Query(city->objList, 2, 0, OBJ_EXPORTLAGER, 6);
       if (group2 == 0)
         return;
       d2_SetForm(win, 3);
@@ -9170,134 +9170,134 @@ void ai_EnterBuilding(AIBLD *b, int mainRoom) {
       }
       ai_CampaignStep(0x19, room, 0, 0);
       switch (room->type) {
-      case 0x13:
+      case OBJ_ARBEITSZIMMER:
         ai_StudyContact(ai_PlayerBuilding, room);
         break;
-      case 0x14:
+      case OBJ_HINTERZIMMER:
         ai_RobberContact(ai_PlayerBuilding, room);
         break;
-      case 0x16:
+      case OBJ_WEINKELLER:
         ai_WineCellarContact(ai_PlayerBuilding, room);
         break;
-      case 0x15:
+      case OBJ_BIBLIOTHEK:
         ai_RhetoricContact(ai_PlayerBuilding, room);
         break;
-      case 0x17:
+      case OBJ_SALON:
         ai_FeastContact(ai_PlayerBuilding, room);
         break;
-      case 0x18:
+      case OBJ_MUSIKZIMMER:
         ai_MistressContact(ai_PlayerBuilding, room);
         break;
-      case 0x1f:
+      case OBJ_LAGERHAUS_ARBEITSRAUM:
         ai_MapTableContact(ai_PlayerBuilding, room);
         break;
-      case 0x74:
+      case OBJ_SCHMIEDE_ARBEITSRAUM:
         ai_SmithyContact(ai_PlayerBuilding, room);
         break;
-      case 0x85:
+      case OBJ_TISCHLEREI_ARBEITSRAUM:
         ai_CarpenterContact(ai_PlayerBuilding, room);
         break;
-      case 0xcf:
+      case OBJ_KRAEUTERLADEN_ARBEITSRAUM:
         ai_MixingContact(ai_PlayerBuilding, room);
         break;
-      case 0xd6:
+      case OBJ_KRAEUTERLADEN_LABOR:
         ai_IdleContact(ai_PlayerBuilding, room);
         break;
-      case 0xdd:
+      case OBJ_KRAEUTERLADEN_MODRIGER_KELLER:
         ai_AquariumContact(ai_PlayerBuilding, room);
         break;
-      case 0x9b:
+      case OBJ_STEINMETZ_ARBEITSRAUM:
         ai_StonecutterContact(ai_PlayerBuilding, room);
         break;
-      case 0xa5:
+      case OBJ_GELDLEIHE_ARBEITSRAUM:
         ai_MoneyLenderContact(ai_PlayerBuilding, room);
         break;
-      case 0xe5:
-      case 0xe6:
+      case OBJ_KIRCHE_ARBEITSRAUM:
+      case OBJ_KATHEDRALE_ARBEITSRAUM:
         ai_ChurchListener(ai_PlayerBuilding, room);
         break;
-      case 0xf0:
+      case OBJ_KIRCHE_ALTARRAUM:
         ai_ChurchContact(ai_PlayerBuilding, room);
         break;
-      case 0xb7:
+      case OBJ_GEFAENGNIS_WACHRAUM:
         ai_DungeonContact(ai_PlayerBuilding, room);
         break;
-      case 0xba:
+      case OBJ_GEFAENGNIS_ZELLE:
         ai_DungeonBribeListener(ai_PlayerBuilding, room);
         break;
-      case 0xbb:
+      case OBJ_GEFAENGNIS_FOLTERKAMMER:
         ai_DungeonEmptyListener(ai_PlayerBuilding, room);
         break;
-      case 0x54:
+      case OBJ_DIEBESGILDE_AUFENTHALTSRAUM:
         ai_ThievesGuildListener(ai_PlayerBuilding, room);
         break;
-      case 0x4d:
+      case OBJ_DIEBESGILDE_GANGSYSTEM:
         ai_ThievesGuildEmptyListener(ai_PlayerBuilding, room);
         break;
-      case 0x5c:
+      case OBJ_DIEBESGILDE_LAGERRAUM:
         ai_StorageContact(ai_PlayerBuilding, room);
         break;
-      case 0x60:
+      case OBJ_DIEBESGILDE_TRAININGSRAUM:
         ai_TrainingContact(ai_PlayerBuilding, room);
         break;
-      case 0x65:
+      case OBJ_DIEBESGILDE_GEFAENGNIS:
         ai_KidnapContact(ai_PlayerBuilding, room);
         break;
-      case 0xf2:
+      case OBJ_KIRCHE_BEICHTSTUHLRAUM:
         ai_ConfessionListener(ai_PlayerBuilding, room);
         break;
-      case 0x118:
+      case OBJ_PARFUMERIE_ARBEITSRAUM:
         ai_PerfumeryContact(ai_PlayerBuilding, room);
         break;
-      case 0x120:
+      case OBJ_WIRTSHAUS_ARBEITSRAUM:
         ai_TavernContact(ai_PlayerBuilding, room);
         break;
-      case 0x12e:
+      case OBJ_WIRTSHAUS_KELLER:
         ai_BreweryContact(ai_PlayerBuilding, room);
         break;
-      case 0x10e:
+      case OBJ_RATHAUS_HALLE:
         ai_TownHallContact(ai_PlayerBuilding, room);
         break;
-      case 0x110:
+      case OBJ_RATHAUS_SEKRETARIAT:
         ai_LawBookContact(ai_PlayerBuilding, room);
         break;
-      case 0x114:
+      case OBJ_RATHAUS_SITZUNGSSAAL:
         ai_TownCashContact(ai_PlayerBuilding, room);
         break;
-      case 0x137:
+      case OBJ_ZUNFTHAUS_HALLE:
         ai_GuildLevel2Listener(ai_PlayerBuilding, room);
         break;
-      case 0xf7:
+      case OBJ_KIRCHE_SCRIPTORIUM:
         ai_ProductionWriteContact(ai_PlayerBuilding, room);
         break;
-      case 0x138:
+      case OBJ_ZUNFTHAUS_SEKRETARIAT:
         ai_GuildLevel1Listener(ai_PlayerBuilding, room);
         break;
-      case 0x139:
+      case OBJ_ZUNFTHAUS_SITZUNGSSAAL:
         ai_GuildLevel3Listener(ai_PlayerBuilding, room);
         break;
-      case 0x145:
+      case OBJ_STADTWACHE_MANNSCHAFTSRAUM:
         ai_TrainingRoomListener(ai_PlayerBuilding, room);
         break;
-      case 0x146:
+      case OBJ_STADTWACHE_WACHZIMMER:
         ai_CityWatchListener(ai_PlayerBuilding, room);
         break;
-      case 0x14c:
+      case OBJ_STADTWACHE_WAFFENKAMMER:
         ai_GuildHallListener(ai_PlayerBuilding, room);
         break;
-      case 0x24b:
+      case OBJ_ALCHIMISTENKAMMER:
         ai_AlchemistLabContact(ai_PlayerBuilding, room);
         break;
       default:
         ai_PumpFrames((int)room);
         break;
-      case 0x29e:
+      case OBJ_SCHNEIDEREI_ARBEITSRAUM:
         ai_ProductionContact(ai_PlayerBuilding, room);
         break;
-      case 0x266:
+      case OBJ_GEHEIMKABINETT:
         ai_CabinetContact(ai_PlayerBuilding, room);
         break;
-      case 0x256:
+      case OBJ_KANONENTURM:
         ai_CannonContact(ai_PlayerBuilding, room);
         break;
       }
@@ -9595,40 +9595,40 @@ void ai_RunObjectRoom(AIOBJ *room) {
   }
   snd_AmbientOn = 0;
   switch (room->type) {
-  case 0x2d:
+  case OBJ_VORARBEITERHUETTE:
     ai_BookContact(ai_FallbackBuilding);
     break;
-  case 0x33:
+  case OBJ_SOELDNERHUETTE:
     ai_MercenaryBookContact(ai_FallbackBuilding);
     break;
-  case 0x2c:
+  case OBJ_ARBEITERHUETTE:
     ai_UpgradeContact(ai_FallbackBuilding);
     break;
-  case 0x37:
+  case OBJ_MINENSTOLLEN:
     ai_MiningContact(ai_FallbackBuilding);
     break;
-  case 0x107:
+  case OBJ_CHEFZELT:
     ai_InformationContact(ai_FallbackBuilding);
     break;
-  case 0x109:
+  case OBJ_RAEUBERZELT:
     ai_UpgradeContact(ai_FallbackBuilding);
     break;
-  case 0x205:
+  case OBJ_FRIEDHOFSKAPELLE:
     ai_GraveyardTradeContact(ai_FallbackBuilding);
     break;
-  case 0x211:
+  case OBJ_NEKROMANTENTURM:
     ai_GraveyardFogContact(ai_FallbackBuilding);
     break;
-  case 0x21b:
+  case OBJ_KRYPTA:
     ai_GraveyardSeanceContact(ai_FallbackBuilding);
     break;
-  case 0x276:
+  case OBJ_AELTESTENWAGEN:
     ai_GypsyContact(ai_FallbackBuilding);
     break;
-  case 0x28a:
+  case OBJ_WAHRSAGERWAGEN:
     ai_CurseContact(ai_FallbackBuilding);
     break;
-  case 0x27f:
+  case OBJ_ZIRKUSZELT:
     ai_TheatreContact(ai_FallbackBuilding);
     break;
   default:
@@ -9656,7 +9656,7 @@ void ai_RunObjectRoom(AIOBJ *room) {
   d3_DeflateScene(3);
   d3if_SelectScene(scene, 0);
   sv_PanelShown = 0;
-  ai_FallbackBuilding->mainRoom = 0xfd;
+  ai_FallbackBuilding->mainRoom = OBJ_AUSSEN_RAUM;
   evt_NoGroup = 0;
   ch_CurrentGroup = ai_FallbackBuilding->id;
   home = gm_Query(ai_FallbackBuilding->objList, 2, 6, 0, 0xfd);

@@ -214,8 +214,8 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
         }
       }
       b = 1;
-      if (k->id != 0x174) {
-        if (k->id == 0x176) {
+      if (k->id != OBJ_BOMBE) {
+        if (k->id == OBJ_TOPFGRANATE) {
           if (x != 0) {
             D3OBJECT *xo = x->scene->obj;
             if (cm_CharObjDistXZ(c, xo) > k->range)
@@ -280,7 +280,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           } else
             p->damage = 0;
           p->kill = hit;
-          if (hit != 0 && c->side != 0 && ai_InventoryHas(c->side, 0x2b9) != 0)
+          if (hit != 0 && c->side != 0 && ai_InventoryHas(c->side, OBJ_WAFFENGIFT) != 0)
             p->damage = (int)(p->damage * 1.25f);
           if (cm_CutChar->netId == cm_FightOwner && k->kind == 0 && x != 0) {
             other = 0;
@@ -317,7 +317,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           sprintf(name2, "cmb_%i", c->netId);
           p->orderSlot = cm_SendObjCell(name2, ix, iz, x->scene->obj->name);
         }
-      } else if (k->kind == 1 || k->id == 0x176) {
+      } else if (k->kind == 1 || k->id == OBJ_TOPFGRANATE) {
         if (p->turn != 0)
           goto strike;
         if (c->scene->actions == 0 && p->held == 0) {
@@ -352,7 +352,7 @@ void cm_RunCutOrders(CMCUTINFO *rec) {
           }
         }
       }
-      if ((k->id == 0x16e || k->id == 0x172) && p->kill != 0) {
+      if ((k->id == OBJ_GIFTDOLCH || k->id == OBJ_SCHATTENDOLCH) && p->kill != 0) {
         if (!d3_GetHeightAt(h, &c->scene->obj->pos, &d2_HelpX,
                             &d2_HelpY, &py))
           break;

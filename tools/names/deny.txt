@@ -1,0 +1,14 @@
+A:gm_Query#3
+A:gm_Query#4
+F:AIARG.ref
+F:AIGOOD.type
+F:AIMSG.arg[]
+A:sprintf#2
+A:sprintf#4
+A:cm_SendExSellObject#3
+A:gm_IsBuildingKind#0
+F:AHMORDER.id
+A:ai_ScriptQuery#3
+A:ai_CampaignStep#3
+A:gm_FreeCapacity#2
+A:gm_CurrencyFactor#1

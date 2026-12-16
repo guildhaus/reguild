@@ -727,21 +727,21 @@ int ai_DecideUseAlchemyItems(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (b || (a != 0x48 && a != 0))
     goto fail;
   memset(rec, 0, sizeof(rec));
-  rec[0].item = 0x2b8;
-  rec[1].item = 0x2bb;
-  rec[2].item = 0x2bc;
-  rec[3].item = 0x2bf;
-  rec[4].item = 0x2c2;
-  rec[5].item = 0x2c3;
-  rec[6].item = 0x2bd;
-  rec[7].item = 0x2c1;
-  rec[8].item = 0x2c4;
-  rec[9].item = 0x2c5;
-  rec[10].item = 0x2c6;
-  rec[11].item = 0x2ba;
-  rec[12].item = 0x2c0;
-  rec[13].item = 0x2be;
-  rec[14].item = 0x2b9;
+  rec[0].item = OBJ_TRAUMGIFT;
+  rec[1].item = OBJ_BRODEM_DER_VERGESSLICHKEIT;
+  rec[2].item = OBJ_BRODEM_DER_BERSERKERWUT;
+  rec[3].item = OBJ_DUFT_DER_BLINDEN_EIFERSUCHT;
+  rec[4].item = OBJ_LAEHMUNGSGIFT;
+  rec[5].item = OBJ_ANGSTGIFT;
+  rec[6].item = OBJ_BRODEM_DER_FAEULNIS;
+  rec[7].item = OBJ_SCHLAFTRUNK;
+  rec[8].item = OBJ_ANTIDOT;
+  rec[9].item = OBJ_MAGISCHE_TINTE;
+  rec[10].item = OBJ_TRUNK_DES_7_SINNS;
+  rec[11].item = OBJ_TRUNK_DER_ARBEITSFREUDE;
+  rec[12].item = OBJ_DUFT_DER_MANIPULATION;
+  rec[13].item = OBJ_DUFT_DER_WILLFAEHRIGKEIT;
+  rec[14].item = OBJ_WAFFENGIFT;
   ai_FindWantedItems(p, 15, rec, st);
   if (st[0] == 6 && !st[2])
     goto fail;

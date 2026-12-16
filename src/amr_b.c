@@ -1014,7 +1014,7 @@ int ai_DecideBuyRoom(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   t = &AI_BTX[bld->type];
   n = 0;
   for (o = gm_Query(bld->objList, 1, 4, 2); o; o = gm_QueryNext())
-    if (o->id != 0xfd)
+    if (o->id != OBJ_AUSSEN_RAUM)
       n++;
   if (n >= t->maxObjects)
     return 0;
@@ -2204,7 +2204,7 @@ int ai_DecideUseMilitaryObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   if (util_Random(4) + (float)sum / n < 6.0f)
     return 0;
   memset(&rec, 0, sizeof(rec));
-  rec.item = 0x161;
+  rec.item = OBJ_SCHLEIFSTEIN;
   ai_FindWantedItems(p, 1, &rec, st);
   if (st[0] == 6 && st[2] == 0)
     return 0;
@@ -2292,18 +2292,18 @@ int ai_DecideUseReputationObject(int a, AICHAR *p, int f, AIARG *o1,
   if (f != 0 || a != 0)
     return 0;
   memset(recs, 0, sizeof(recs));
-  recs[0].item = 0x155;
-  recs[1].item = 0x15d;
-  recs[2].item = 0x157;
-  recs[3].item = 0x15f;
-  recs[4].item = 0x159;
-  recs[5].item = 0x165;
-  recs[6].item = 0x166;
-  recs[7].item = 0x16b;
-  recs[8].item = 0x170;
-  recs[9].item = 0x167;
-  recs[10].item = 0x229;
-  recs[11].item = 0x2b6;
+  recs[0].item = OBJ_SILBERRING;
+  recs[1].item = OBJ_KAMM;
+  recs[2].item = OBJ_SILBERKETTE;
+  recs[3].item = OBJ_STAB_DES_EDELMANNS;
+  recs[4].item = OBJ_GOLDKETTE;
+  recs[5].item = OBJ_DIAMANT;
+  recs[6].item = OBJ_GLUECKSSTEIN;
+  recs[7].item = OBJ_LAGERPLAN;
+  recs[8].item = OBJ_MOSCHUSDUFT;
+  recs[9].item = OBJ_GEDICHT;
+  recs[10].item = OBJ_KNOCHENARMREIF;
+  recs[11].item = OBJ_GOLDGEWIRKTE_SCHAERPE;
   ai_FindWantedItems(p, 12, recs, st);
   if (st[0] == 6 && st[2] == 0)
     return 0;
@@ -2425,8 +2425,8 @@ int ai_DecideUseApsObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     k = 0x1d;
   if (f == 0) {
     memset(recs, 0, sizeof(recs));
-    recs[0].item = 0x173;
-    recs[1].item = 0x15b;
+    recs[0].item = OBJ_AUSDAUERTRANK;
+    recs[1].item = OBJ_GEHSTOCK;
     ai_FindWantedItems(p, 2, recs, st);
     if ((st[0] != 6 || st[2] != 0) && st[1] != 2) {
       if (st[0] < 6) {
@@ -2522,10 +2522,10 @@ int ai_DecideUseEducationObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     k = 0x1e;
   if (f == 0) {
     memset(recs, 0, sizeof(recs));
-    recs[0].item = 0x168;
-    recs[1].item = 0x16c;
-    recs[2].item = 0x297;
-    recs[3].item = 0x2b7;
+    recs[0].item = OBJ_UEBER_TALENTE_I;
+    recs[1].item = OBJ_UEBER_TALENTE_II;
+    recs[2].item = OBJ_FLOETE;
+    recs[3].item = OBJ_ZAUBERHUT;
     ai_FindWantedItems(p, 4, recs, st);
     if ((st[0] != 6 || st[2] != 0) && st[1] != 4) {
       if (st[0] < 6) {
@@ -2614,11 +2614,11 @@ int ai_DecideUseHealthObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
   if (f == 0) {
     memset(&rec, 0, sizeof(rec));
     if (p->ailments != 0)
-      rec.item = 0x17e;
+      rec.item = OBJ_KRAEUTERSCHNAPPS;
     else if (util_Random(3) != 0)
       return 0;
     else
-      rec.item = 0x175;
+      rec.item = OBJ_LEBENSELEXIR;
     ai_FindWantedItems(p, 1, &rec, st);
     if ((st[0] != 6 || st[2] != 0) && st[1] != 1) {
       if (st[0] < 6) {
@@ -2718,9 +2718,9 @@ int ai_DecideUseDynastyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     }
     memset(recs, 0, sizeof(recs));
     if (c != 0) {
-      recs[0].item = 0x162;
-      recs[1].item = 0x163;
-      recs[2].item = 0x164;
+      recs[0].item = OBJ_STEINKREISEL;
+      recs[1].item = OBJ_STEINSOLDAT;
+      recs[2].item = OBJ_SCHIEFERTAFEL;
       n = 3;
     } else {
       if (p->relatives[0] != -1)
@@ -2733,12 +2733,12 @@ int ai_DecideUseDynastyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
         w = gm_FindChar(j->partner2);
         if (w == 0)
           return 0;
-        recs[0].item = 0x167;
+        recs[0].item = OBJ_GEDICHT;
         recs[1].item = 0;
         recs[2].item = 0;
         n = 1;
       } else {
-        recs[0].item = 0x170; /* w stays unset: only the 0x167 case reads it */
+        recs[0].item = OBJ_MOSCHUSDUFT; /* w stays unset: only the 0x167 case reads it */
         recs[1].item = 0;
         recs[2].item = 0;
         n = 1;
@@ -2776,19 +2776,19 @@ int ai_DecideUseDynastyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       s2.ref = recs[i].entryId;
       s2.fvalue = 0.05f;
       switch (recs[i].item) {
-      case 0x170:
+      case OBJ_MOSCHUSDUFT:
         s1.kind = 0;
         s1.arg = -1;
         s1.ref = -1;
         break;
-      case 0x167:
+      case OBJ_GEDICHT:
         s1.ref = w->netId;
         s1.kind = 7;
         s1.arg = -1;
         break;
-      case 0x162:
-      case 0x163:
-      case 0x164:
+      case OBJ_STEINKREISEL:
+      case OBJ_STEINSOLDAT:
+      case OBJ_SCHIEFERTAFEL:
         s1.ref = c->netId;
         s1.kind = 7;
         s1.arg = -1;
@@ -2797,7 +2797,7 @@ int ai_DecideUseDynastyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
         return 0;
       }
       s1.arg2 = 0x20;
-      if (recs[i].item == 0x170) {
+      if (recs[i].item == OBJ_MOSCHUSDUFT) {
         r = ai_ChooseSubAction(k, p->id, 3, &s2, &s1);
         if (r != 0) {
           *o1 = s2;
@@ -2866,18 +2866,18 @@ int ai_DecideUseMeanObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     k = 0x1c;
   if (f == 0 && a == 0) {
     memset(recs, 0, sizeof(recs));
-    recs[0].item = 0x169;
-    recs[1].item = 0x16a;
-    recs[2].item = 0x177;
-    recs[3].item = 0x178;
-    recs[4].item = 0x17d;
-    recs[5].item = 0x16d;
-    recs[6].item = 0x17b;
-    recs[7].item = 0x22c;
-    recs[8].item = 0x22b;
-    recs[9].item = 0x22d;
-    recs[10].item = 0x29a;
-    recs[11].item = 0x29c;
+    recs[0].item = OBJ_HASSTIRADE;
+    recs[1].item = OBJ_BRIEF_AUS_ROM;
+    recs[2].item = OBJ_KROETENSCHLEIM;
+    recs[3].item = OBJ_UNKENDUNK;
+    recs[4].item = OBJ_SCHAEDELBRAND;
+    recs[5].item = OBJ_BLUME_DER_ZWIETRACHT;
+    recs[6].item = OBJ_STARKBIER;
+    recs[7].item = OBJ_DUNKLER_VERFALL;
+    recs[8].item = OBJ_HEXERDOKUMENT_I;
+    recs[9].item = OBJ_HEXERDOKUMENT_II;
+    recs[10].item = OBJ_DORNROESCHENSPINDEL;
+    recs[11].item = OBJ_VOODOOPUPPE;
     ai_FindWantedItems(p, 12, recs, st);
     if ((st[0] != 6 || st[2] != 0) && st[1] != 12) {
       if (st[0] < 6) {
@@ -2910,20 +2910,20 @@ int ai_DecideUseMeanObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
       s1.fvalue = 0.05f;
       s1.ref = recs[i].entryId;
       rp = &recs[i];
-      if (rp->item == 0x169 || rp->item == 0x16d) {
+      if (rp->item == OBJ_HASSTIRADE || rp->item == OBJ_BLUME_DER_ZWIETRACHT) {
         flags[0] = AI_CHAIN_MEAN;
         flags[1] = AI_CHAIN_MEAN;
         n = 2;
-      } else if (rp->item == 0x29a) {
+      } else if (rp->item == OBJ_DORNROESCHENSPINDEL) {
         flags[0] = AI_CHAIN_MEAN | 0x800;
         n = 1;
       } else {
         flags[0] = AI_CHAIN_MEAN;
         n = 1;
       }
-      if (rp->item == 0x177)
+      if (rp->item == OBJ_KROETENSCHLEIM)
         flags[0] |= 0x10000;
-      if (rp->item == 0x178) {
+      if (rp->item == OBJ_UNKENDUNK) {
         mask.LowPart = 0xa07c4390;
         mask.HighPart = 1;
         v = -1;
@@ -2938,34 +2938,34 @@ int ai_DecideUseMeanObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
         return 0;
       }
       switch (rp->item) {
-      case 0x169:
-      case 0x16d:
+      case OBJ_HASSTIRADE:
+      case OBJ_BLUME_DER_ZWIETRACHT:
         s2.ref = ai_Chars[id[0]].netId;
         s2.arg = ai_Chars[id[1]].netId;
         s2.kind = 7;
         break;
-      case 0x16a:
+      case OBJ_BRIEF_AUS_ROM:
         s2.arg = -1;
         s2.ref = ai_Chars[id[0]].netId;
         s2.kind = 7;
         break;
-      case 0x177:
+      case OBJ_KROETENSCHLEIM:
         s2.kind = 4;
         s2.ref = ai_Chars[id[0]].bld2->id;
         s2.arg = -1;
         break;
-      case 0x178:
+      case OBJ_UNKENDUNK:
         s2.kind = 4;
         s2.ref = v;
         s2.arg = -1;
         break;
-      case 0x17b:
-      case 0x17d:
-      case 0x22b:
-      case 0x22c:
-      case 0x22d:
-      case 0x29a:
-      case 0x29c:
+      case OBJ_STARKBIER:
+      case OBJ_SCHAEDELBRAND:
+      case OBJ_HEXERDOKUMENT_I:
+      case OBJ_DUNKLER_VERFALL:
+      case OBJ_HEXERDOKUMENT_II:
+      case OBJ_DORNROESCHENSPINDEL:
+      case OBJ_VOODOOPUPPE:
         s2.arg = -1;
         s2.ref = ai_Chars[id[0]].netId;
         s2.kind = 7;
@@ -3042,16 +3042,16 @@ int ai_DecideUseSafetyObject(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
     k = 0x22;
   if (f == 0 && a == 0) {
     memset(recs, 0, sizeof(recs));
-    recs[0].item = 0x17c;
-    recs[1].item = 0x171;
-    recs[2].item = 0x16f;
-    recs[3].item = 0x15c;
-    recs[4].item = 0x15a;
-    recs[5].item = 0x22e;
-    recs[6].item = 0x22a;
-    recs[7].item = 0x2b4;
-    recs[8].item = 0x2b5;
-    recs[9].item = 0x2b3;
+    recs[0].item = OBJ_FAHNENBRAEU_PILSENER;
+    recs[1].item = OBJ_HEILGENDUFT;
+    recs[2].item = OBJ_DARTAGNANS_DUFT;
+    recs[3].item = OBJ_SCHUTZKREUZ;
+    recs[4].item = OBJ_GUERTEL_DER_METAPHYSIK;
+    recs[5].item = OBJ_NEKROMANTENROBE;
+    recs[6].item = OBJ_SCHAEDELKERZE;
+    recs[7].item = OBJ_LEDERWAMS;
+    recs[8].item = OBJ_WAFFENROCK;
+    recs[9].item = OBJ_WOLLUMHANG;
     ai_FindWantedItems(p, 10, recs, st);
     if ((st[0] != 6 || st[2] != 0) && st[1] != 10) {
       if (st[0] < 6) {
@@ -3388,7 +3388,7 @@ int ai_DecideBuyIndulgence(int a, AICHAR *p, int f, AIARG *o1, AIARG *o2) {
                               0.01f) *
                       guilt * worth);
             w = (int)min(max(w * 0.01, 3200.0), 320000.0);
-            if (ai_InventoryHas(p, 0x2c6))
+            if (ai_InventoryHas(p, OBJ_TRUNK_DES_7_SINNS))
               w /= 2;
             if (!(w > money * 0.44f)) {
               if (graves <= 1)

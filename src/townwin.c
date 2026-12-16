@@ -1410,7 +1410,7 @@ void ai_IndulgenceWindow(AIBLD *bld, AIOBJ *room) {
       x = (200.0f - gm_Liking(ai_PlayerId, bld->owner, 1)) * 0.01f;
     price = (int)(guilt * x * worth);
     price = (int)min(max(price * 0.1, 3200.0), 320000.0);
-    if (ai_InventoryHas(&ai_Chars[ai_PlayerId], 0x2c6))
+    if (ai_InventoryHas(&ai_Chars[ai_PlayerId], OBJ_TRUNK_DES_7_SINNS))
       price /= 2;
   }
   win = d2_OpenForm(0, 0, "Locations\\Kirche\\Ablass2");
@@ -1805,7 +1805,7 @@ void ai_SermonWindow(AIBLD *bld) {
   payBtn = 0;
   if (bld == 0 || bld->owner == 0xffff || bld->owner != ai_PlayerId)
     return;
-  sermon = gm_Query(bld->objList, 1, 0, 0x1b5);
+  sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
   if (sermon == 0) {
     settings.sermon.text1 = -1;
     settings.sermon.text2 = -1;
@@ -1850,7 +1850,7 @@ void ai_SermonWindow(AIBLD *bld) {
     if (d3_Time - lastTime > 100 && state != 3) {
       lastTime = d3_Time;
       changed = 1;
-      sermon = gm_Query(bld->objList, 1, 0, 0x1b5);
+      sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
       if (sermon != 0 && bld->owner == ai_PlayerId) {
         if (sermon->sermon.enabled == 0) {
           state = 0;
@@ -1949,7 +1949,7 @@ void ai_SermonWindow(AIBLD *bld) {
         cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
         txt_Format(title, TXT_MN_GOTTESDIENST_INIT_KANZEL_KEIN_THEMA_JA);
         priest = ai_AmountMenu(&cfg, title, 0, 0);
-        sermon = gm_Query(bld->objList, 1, 0, 0x1b5);
+        sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
         if (priest != 0 && priest->netId != -1 && sermon != 0) {
           text1 = util_Random(8);
           text2 = util_Random(8);
@@ -2138,7 +2138,7 @@ void ai_DungeonPlanWindow(AIBLD *bld) {
   int n = 0;
   int i;
 
-  room = gm_Query(bld->objList, 1, 0, 0xba);
+  room = gm_Query(bld->objList, 1, 0, OBJ_GEFAENGNIS_ZELLE);
   if (room == 0)
     return;
   win = d2_OpenForm(0, 0, "locations\\kerker\\kerkerplan");

@@ -494,7 +494,7 @@ void snd_UpdateAnimals(void) {
   if (ai_PlayerBuilding != 0 && snd_AmbientOn != 0) {
     bt = &ai_BTypesPtr[ai_PlayerBuilding->type];
     panel = sv_PanelShown;
-    if (bt->kind == 0x16 && panel != 0 && panel->type == 0x120) {
+    if (bt->kind == 0x16 && panel != 0 && panel->type == OBJ_WIRTSHAUS_ARBEITSRAUM) {
       int c;
 
       if (snd_AtmoTrack == 0) {
@@ -526,7 +526,7 @@ void snd_UpdateAnimals(void) {
       msx_SetTrackVolume(snd_AtmoTrack, (int)vol);
       return;
     }
-    if (bt->kind == 7 && panel != 0 && panel->type == 0xf7) {
+    if (bt->kind == 7 && panel != 0 && panel->type == OBJ_KIRCHE_SCRIPTORIUM) {
       int c;
 
       c = ch_Count(d3_CurrentScene, 0) * 6;
@@ -1144,22 +1144,22 @@ G16TRACKS snd_BuildingTracks[] = {
      -1,
      {"cd1\\LichtUndGnade.mp3", "cd1\\Moenchsgesang.mp3", "cd1\\Sakral.mp3",
       "cd2\\AmKuehlenGrabe.mp3", "", ""}},
-    {2, 23, -1, {"cd1\\AufDemBall.mp3", "", "", "", "", ""}},
+    {2, OBJ_SALON, -1, {"cd1\\AufDemBall.mp3", "", "", "", "", ""}},
     {2,
-     20,
+     OBJ_HINTERZIMMER,
      -1,
      {"cd1\\FinsterePlaene.mp3", "cd1\\RuestetEuch.mp3",
       "cd1\\FinstererPriester.mp3", "", "", ""}},
     {2,
-     19,
+     OBJ_ARBEITSZIMMER,
      -1,
      {"cd1\\Rittersleut.mp3", "cd1\\Burgfraeulein.mp3", "", "", "", ""}},
     {2,
-     21,
+     OBJ_BIBLIOTHEK,
      -1,
      {"cd2\\DerSeuchenzug.mp3", "cd1\\ImDunklenTann.mp3", "", "", "", ""}},
-    {2, 24, -1, {"cd1\\AufDemBall.mp3", "", "", "", "", ""}},
-    {2, 22, -1, {"cd1\\finsterePlaene.mp3", "", "", "", "", ""}},
+    {2, OBJ_MUSIKZIMMER, -1, {"cd1\\AufDemBall.mp3", "", "", "", "", ""}},
+    {2, OBJ_WEINKELLER, -1, {"cd1\\finsterePlaene.mp3", "", "", "", "", ""}},
     {22,
      0,
      -1,
@@ -1287,18 +1287,18 @@ G16TRACKS snd_BuildingTracks[] = {
      {"CD3\\MitFlinkemStich.mp3", "CD3\\Medley.mp3", "CD2\\DasParfum.mp3",
       "CD2\\DerFernhaendler.mp3", "CD2\\Hochzeit.mp3", "CD1\\AufDemBall.mp3"}},
     {30,
-     587,
+     OBJ_ALCHIMISTENKAMMER,
      -1,
      {"CD2\\ZumGutenEnd.mp3", "cd2\\DasParfuem.mp3",
       "cd2\\KraeuterUndPhiolen.mp3", "CD2\\DerFernhaendler.mp3", "", ""}},
     {30,
-     598,
+     OBJ_KANONENTURM,
      -1,
      {"CD3\\BurgUndFeste.mp3", "CD3\\Heldenglanz.mp3", "CD2\\Krieg.mp3",
       "CD2\\Satisfaktion.mp3", "CD1\\AufDenStrassen.mp3",
       "CD1\\FinsterePlaene.mp3"}},
     {30,
-     614,
+     OBJ_GEHEIMKABINETT,
      -1,
      {"CD2\\ArmerDelinquent.mp3", "CD2\\DerSeuchenzug.mp3",
       "CD1\\FinstererPriester.mp3", "CD1\\FinsterePlaene.mp3",

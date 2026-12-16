@@ -1,0 +1,7 @@
+F:AIOBJ.type F:AIOBJ.id F:AIWEAPON.id F:G9REC.item IDX:V:None:ai_Goods
+A:gm_CreateObject#1 A:gm_AddObjekt#1 A:gm_TakeObjekt#1 A:gm_AddNegative#1 A:gm_ItemPrice#0 A:gm_GoodsPrice#0 A:gm_FindMarketObject#0
+A:ai_InventoryHas#1 A:gm_FreeCapacity#1 A:gm_TakeableCount#1 A:gm_ListStock#1 A:gm_RemoveObject#1 A:gm_CollectOffers#0
+A:ai_GoodFitsBuilding#1 A:cm_SendExSellObject#2 A:ai_FindUsableGood#0 Q:gm_Query.kind0
+P:gm_CreateObject:proto P:gm_AddObjekt:proto P:gm_TakeObjekt:proto P:gm_AddNegative:proto P:gm_ItemPrice:item P:gm_GoodsPrice:id
+P:gm_FindMarketObject:id P:ai_InventoryHas:id P:gm_FreeCapacity:id P:gm_TakeableCount:proto P:gm_ListStock:id P:gm_RemoveObject:id
+P:gm_CollectOffers:goods P:ai_GoodFitsBuilding:good P:cm_SendExSellObject:c P:ai_FindUsableGood:id
