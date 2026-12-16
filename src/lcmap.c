@@ -1455,7 +1455,7 @@ void ai_ShowTavernHelperNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
     he_ShowNews(helper->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
   txt_Format(ai_NewsText, TXT_MESSAGES_PREDIGT_ALLE, bld, owner->id,
-             (owner->sex != 0) + 0x20c3, helper->id);
+             (owner->sex != 0) + TXT_MESSAGES_PREDIGT_ALLE_REPLACE, helper->id);
   p = (char *)&ai_Chars[0].kind;
   do {
     c = (AICHAR *)(p - 2);
@@ -1480,7 +1480,7 @@ void ai_ShowPartingNews(AICHAR *cRec, AICHAR *pRec) {
     txt_Format(ai_NewsText, TXT_DYNASTY_PEACE, c->id,
                util_Random(3) + (p->sex != 0 ? TXT_DYNASTY_PEACE_FEMALE
                                              : TXT_DYNASTY_PEACE_MALE),
-               p->id, util_Random(3) + 0x1336,
+               p->id, util_Random(3) + TXT_DYNASTY_PEACE_TEXT,
                ai_PlayerSlotsArr[ai_OwnPlayer].name);
     he_ShowNews(p->netId, -1, ai_NewsText, 1, 0x5ec, 0);
   }
@@ -1750,7 +1750,7 @@ void ai_TellGravesPaid(AICHAR *plRec, int bld, int paid, int sum) {
   pl = plRec;
   if (pl->kind == 6 || pl->kind == 7) {
     txt_Format(ai_NewsText, TXT_NEV_GRAB_RENT_LONGER_COMMON, bld, paid,
-               (paid != 1) + 0x4152, sum);
+               (paid != 1) + (TXT_NEV_GRAB_RENT_LONGER_COMMON + 1), sum);
     he_ShowNews(pl->netId, -1, ai_NewsText, 0, 0x5fc, "");
   }
 }
@@ -1843,7 +1843,7 @@ void ai_TellGraveWorkFailure(AICHAR *chRec) {
   c = chRec;
   v = util_Random(3);
   txt_Format(ai_NewsText, TXT_MN_ALTERN_LASSEN_EVENT_OPFER_ABWEHR,
-             (v & 0xffff) + 0x40a9);
+             (v & 0xffff) + TXT_MN_ALTERN_LASSEN_EVENT_OPFER_ALTER);
   he_ShowNews(c->netId, -1, ai_NewsText, 1, 0x5fb, "_NACHRICHTEN_FRIEDHOF_13");
 }
 /* 0x5a9a30, the graveyard news of the two characters worker / other to `to` (188 B): the text 0x40ad (0x40a3,
@@ -1858,7 +1858,7 @@ void ai_GraveyardMessage(AICHAR *to, AICHAR *worker, AICHAR *other,
              other->id);
   if (detail != 0) {
     txt_Format(ai_NewsSecond, TXT_MN_ALTERN_LASSEN_EVENT_ERFOLG_SELBST,
-               (worker->sex ? 0x230 : 0x20d) + worker->title);
+               (worker->sex ? TXT_PERSONAL_WEIBLICH : TXT_PERSONAL_MAENNLICH) + worker->title);
     strcat(ai_NewsText, ai_NewsSecond);
   }
   he_ShowNews(to->netId, -1, ai_NewsText, 0, 0x5fa, "_NACHRICHTEN_FRIEDHOF_00");

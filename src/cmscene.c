@@ -440,7 +440,7 @@ void cm_RunCouncilSession(G28REC *a) {
       io_PrintText((intptr_t)"$C");
       io_PrintText(TXT_ABSETZUNG_UEBERSCHRIFT);
       io_PrintText(TXT_ABSETZUNG_INTRO, kind + TXT_KAMMER_PRAEP_DATIV,
-                   kind + 0x12bb, challenger->id, holder->id);
+                   kind + TXT_KAMMER_NAME_DATIV, challenger->id, holder->id);
       cm_RunSceneTicks(0x9c4);
       d2_SetForm(viewBottom, 0);
       d2_RemoveWindowObjects(d2_LastWindow, 1);
@@ -660,7 +660,7 @@ void cm_RunCouncilSession(G28REC *a) {
       io_PrintText((intptr_t)"$C");
       io_PrintText(TXT_AMTSWAHL_UEBERSCHRIFT);
       io_PrintText(TXT_AMTSWAHL_INTRO, kind + TXT_KAMMER_PRAEP_DATIV,
-                   kind + 0x12bb, offices[j].kind + 0x253);
+                   kind + TXT_KAMMER_NAME_DATIV, offices[j].kind + TXT_AEMTER_MAENNLICH);
       for (i = 0; i < napp; i++)
         io_PrintText(TXT_AMTSWAHL_LISTE_NPCENTSCHEID, applicants[i]->id,
                      applicants[i]->id);
@@ -1503,7 +1503,7 @@ void cm_RunTrial(G28REC *m) {
       cm_SetViewEnabled(cm_TextBox, 1);
       d2_SetForm(cm_TextBox, 0);
       io_PrintText((intptr_t)"$C");
-      io_PrintText(TXT_PROZESS_5 + 3, c0->id, 0xb20 + sel * 2);
+      io_PrintText(TXT_PROZESS_5 + 3, c0->id, TXT_OBJ_DAUMENSCHRAUBEN_NAME + sel * 2);
       cm_WaitTicks(4);
       d2_SetForm(cm_TextBox, 0);
       io_PrintText((intptr_t)"$C");

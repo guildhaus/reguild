@@ -653,7 +653,7 @@ void he_GypsySwapSkills(AICHAR *pl, AICHAR *per) {
     strcpy(voice, "_NACHRICHTEN_ZIGEUNER_01");
   }
   txt_Format(what, TXT_MN_FLUCH_WIRKEN_EVENT_OPFER_FLUCH + 3,
-             loIdx + TXT_TALENTE, hiIdx + 0x16b7);
+             loIdx + TXT_TALENTE, hiIdx + TXT_TALENTE);
   txt_Format(text, fmt, what);
   he_ShowNews(per->netId, -1, text, 1, 0x5fb, voice);
 }

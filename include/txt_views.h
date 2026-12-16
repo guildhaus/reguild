@@ -48,6 +48,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_UNBESTIMMTER_ARTIKEL 0x3b       /* "ein" */
 #define TXT_POSSESIVPRONOMEN_2TER_FALL_PLURAL 0x3e /* "euer" */
 #define TXT_JAHRESZEITEN 0x4c                      /* "Frühling" */
+#define TXT_MONATSNAMEN 0x50 /* "Januar" */
 #define TXT_QUARTAL 0x5d                           /* "Jahr" */
 #define TXT_LADETEXT 0x6b                          /* "Bitte warten!" */
 #define TXT_FEEDBACK_KEINE_AP 0x74 /* "$2A$ZDazu fehlen Euch die nötigen %a!" */
@@ -160,6 +161,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_PERSONAL_WEIBLICH 0x230       /* "(Kein Personal - weiblich)" */
 #define TXT_AEMTER_MAENNLICH 0x253        /* "(Ohne Amt)" */
 #define TXT_AEMTER_WEIBLICH 0x27b         /* "(Ohne Amt)" */
+#define TXT_GILDENNAMEN 0x2a3 /* "Parfumeur" */
 #define TXT_MAENNERNAMEN_DEUTSCH 0x2a7    /* "Adalger" */
 #define TXT_FRAUENNAMEN_DEUTSCH 0x36c     /* "Agnes" */
 #define TXT_NACHNAMEN_DEUTSCH 0x3ee       /* "Adaller" */
@@ -185,12 +187,18 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_OBJ_FLIEGENGLAS_NAME 0xb66     /* "Fliegen~glas" */
 #define TXT_OBJ_TERRARIUM_NAME 0xb6e       /* "Ter~rarium" */
 #define TXT_OBJ_KARREN_NAME 0xc10          /* "Karren" */
+#define TXT_OBJ_KARREN_GROSS_NAME 0xc14 /* "Pferde~karren" */
+#define TXT_OBJ_GEHSTOCK_NAME 0xc5e /* "Geh~stock" */
 #define TXT_OBJ_TUERRIEGEL_HILFE                                               \
   0xd71 /* "Eine scheinbar einfache Sicherung Eurer Eingangstür, und ..." */
+#define TXT_OBJ_FLOETE_NAME 0xed6 /* "Flöte" */
 #define TXT_OBJ_TRAUMGIFT_NAME 0xf18            /* "Traumgift" */
+#define TXT_OBJ_SCHLAFTRUNK_NAME 0xf2a /* "Schlaftrunk" */
 #define TXT_OBJ_LAEHMUNGSGIFT_NAME 0xf2c        /* "Lähmungsgift" */
 #define TXT_OBJ_TYPEN 0xf60                     /* "Allgemein" */
 #define TXT_OBJ_AUSWIRKUNGEN_NULL_NAME 0xf98    /* "Keine Auswirkung - NULL" */
+#define TXT_OBJ_AUSWIRKUNGEN_NULL_HILFE                                        \
+  0xf99 /* "HILFE: NULL - AUSWIRKUNG!!!" */
 #define TXT_OBJ_AUSWIRKUNGEN_AP_PLUS_NAME 0xf9e /* "Bonus auf Eure $a" */
 #define TXT_OBJ_AUSWIRKUNGEN_PLAUSCH_EFFEKT_NAME                               \
   0xfe0 /* "Pläuschchen halten" */
@@ -420,6 +428,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x10be /* "$Y$Z$[Ein Aufstand$]$N$BDie Bürgerschaft %s ist vor das R..." */
 #define TXT_H2_FEST                                                            \
   0x10c2 /* "$Y$Z$[Ein Stadtfest$]$N$BDie Stadt %s richtet heuer ein p..." */
+#define TXT_H2_FEST_REPLACE                                                    \
+  0x10c4 /* ">Feiert und laßt es euch gut gehen - wer weiß, wann wir das ..." */
 #define TXT_DUELL_AMT_VERLOREN                                                 \
   0x10c7 /* "$A$Z$[Welch Tragik...$]$N$8FF%1N3$9FF wurde bei einem Due..." */
 #define TXT_DUELL_AMT_VERLOREN_REPLACE 0x10c8 /* "er sein" */
@@ -649,6 +659,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x1289 /* "Jetzt habt Ihr beinahe den Hasen verscheucht!" */
 #define TXT_KAMMER_PRAEP_DATIV 0x12a9     /* "In den" */
 #define TXT_KAMMER_NAME_NOMINATIV 0x12b2  /* "Dynastien" */
+#define TXT_KAMMER_NAME_DATIV 0x12bb /* "Dynastien" */
 #define TXT_ABSETZUNG_UEBERSCHRIFT 0x12c4 /* "$Z$[Absetzung$]$N" */
 #define TXT_ABSETZUNG_INTRO                                                    \
   0x12c5 /* "$Z%s %s hat %1N3 die Absetzung von %3N3 beantragt...$A" */
@@ -696,6 +707,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x132f /* "$Y$Z$[Ein Friedensangebot$]$N$B$8FF%1N3$9FF grüßt Euch fr..." */
 #define TXT_DYNASTY_PEACE_MALE 0x1330   /* "Verehrtester" */
 #define TXT_DYNASTY_PEACE_FEMALE 0x1333 /* "Verehrteste" */
+#define TXT_DYNASTY_PEACE_TEXT                                                 \
+  0x1336 /* "Ist es nicht der harte Konkurrenzkampf, der so viele Handels..." */
 #define TXT_DYNASTY_WARNING                                                    \
   0x1339 /* "$Y$Z$[Eine Warnung$]$N$B$8FF%1N3$9FF ermahnt Euch mit ern..." */
 #define TXT_DYNASTY_WARNING_MALE 0x133a   /* "Werter" */
@@ -716,6 +729,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_AMTLISTMSG 0x13ac /* "$Z$[Für Euch zugängliche Ämter$]$N" */
 #define TXT_ANTRAEGE_METHODEN_PROZENT                                          \
   0x13d0 /* "$BWollt Ihr eine Änderung des Gesetzes über %b >%4s< durc..." */
+#define TXT_ANTRAEGE_METHODEN_PROZENT_INFINITIV 0x13d3 /* "festlegen" */
 #define TXT_ANTRAEGE_METHODEN_NIVEAU                                           \
   0x13da /* "$BWollt Ihr eine Änderung des Gesetzes über %b >%4s< durc..." */
 #define TXT_ANTRAEGE_METHODEN_NIVEAU_PARAS 0x13dd /* "sehr hoch" */
@@ -727,6 +741,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_ANTRAEGE_METHODEN_GLAUBEN_PARAS 0x13ec /* "katholisch" */
 #define TXT_STADTGESETZE_INFOZEILE 0x13f3          /* "Verfassungs-Gesetze" */
 #define TXT_STADTGESETZE_UEBERSCHRIFT 0x13f6 /* "$ZDie Stadtverfassung$N$B" */
+#define TXT_STADTGESETZE_EVANG_KATHOL 0x13f9 /* "katholischen" */
+#define TXT_STADTGESETZE_EVANG_KATHOL_1517 0x13fb /* "katholischen" */
 #define TXT_STADTGESETZE_RECHTSPRECHUNG_HAERTE_NAME                            \
   0x13fd /* "Härte der Rechtsprechung" */
 #define TXT_STADTGESETZE_STADTGLAUBEN_VORWURF                                  \
@@ -809,6 +825,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_PROZESS_7_STRAFEN_HINRICHTUNGSART 0x1552 /* "durch Köpfen" */
 #define TXT_PROZESS_8                                                          \
   0x1557 /* "$Z>Die Gerichtskosten von %T trägt %1N3! Damit ist die Ve..." */
+#define TXT_BERUF_STUFE 0x1558 /* "Ehre bereitet." */
+#define TXT_BERUF_BERUFSKLASSEN 0x158a /* "" */
 #define TXT_BERUF_ANNOUNCE                                                     \
   0x159a /* "$Z$[Neuen Meistergrad erlangen$]$2A$B%1N3, Ihr habt unser..." */
 #define TXT_BERUF_TRAINING_UEBERSCHRIFT                                        \
@@ -856,6 +874,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_ZM_PREIS_UEBERSCHRIFT 0x1643 /* "$Z$[Warenpreise manipulieren!$]" */
 #define TXT_ZM_PREIS_MENUE                                                     \
   0x1644 /* "$BAls %s könnt Ihr für %a die Preise von 2 zufälligen %sP..."; +1: the raise button of ai_GuildLevel1Window; +2: the lower button of ai_GuildLevel1Window; +3: the close button of ai_GuildLevel1Window */
+#define TXT_ZM_PREIS_BERUFSGRUPPEN 0x1648 /* "" */
 #define TXT_ZM_PREIS_MB_ERHOEHUNG                                              \
   0x1655 /* "$Z$[Warenpreise steigen!$]$2A$BEin Gerücht verbreitet sic..." */
 #define TXT_ZM_PREIS_MB_ERHOEHUNG_GERUECHT                                     \
@@ -875,6 +894,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x1662 /* "$Z$[Arbeiter werden aufgewiegelt!$]$2A$BIrgend jemand muß..." */
 #define TXT_ZM_AUFWIEGELN_MB_OPFER                                             \
   0x1663 /* "$Z$[Arbeiter werden aufgewiegelt!$]$2A$BOh je! Irgend jem..." */
+#define TXT_ZM_POLITIK_POLITIK 0x1664 /* "bei den Stadtdienern" */
 #define TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_INFOZEILE                          \
   0x166a /* "Zwist in einer Kammer sähen!" */
 #define TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_UEBERSCHRIFT                       \
@@ -1068,6 +1088,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_MN_GEBAEUDE_MENUE_C_BRAND_LOESCHEN                                 \
   0x17b0                               /* "$2T%ia[Brand löschen]$A" */
 #define TXT_MN_GEBAEUDE_ZUSTAND 0x17b1 /* "dem prächtigsten" */
+#define TXT_MN_GEBAEUDE_WERT 0x17bb /* "fürstliche" */
 #define TXT_MN_GEBAEUDE_VERKAUFEN                                              \
   0x17c5 /* "$BWieviel wollt Ihr für %E %4G beim Rathaus veranschlagen..." */
 #define TXT_MN_GEBAEUDE_ABREISSEN                                              \
@@ -1081,6 +1102,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_MN_GEBAEUDE_VERKAUFEN_ZURUECKZIEHEN                                \
   0x17cc /* "$BWollt Ihr Euer Verkaufs-Angebot zurückziehen, %4E %4G f..." */
 #define TXT_MN_GEBAEUDE_RAEUME_ERWEITERN 0x17ce /* "$C$Z$[Raum einrichten$]" */
+#define TXT_MN_GEBAEUDE_RAEUME_ERWEITERN_RAUM 0x17d4 /* "Raum" */
 #define TXT_MN_GEBAEUDE_GEB_UPGRADEN                                           \
   0x17d5 /* "$Z$[Gebäude aufwerten$]$N$BWollt Ihr für %T %E %4G zur %s..." */
 #define TXT_MN_GEBAEUDE_KAUFEN                                                 \
@@ -1344,6 +1366,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_MN_GOTTESDIENST_INIT_KANZEL_THEMA_BESTIMMT                         \
   0x198e /* "$Z$[Gottesdienst vorbereiten$]$N$ZIhr habt für Euren näch..." */
 #define TXT_MN_GOTTESDIENST_INIT_A 0x1990 /* "verwerflichen" */
+#define TXT_MN_GOTTESDIENST_INIT_B 0x1998 /* "Spiele" */
 #define TXT_MN_GOTTESDIENST_INIT_KANZEL_KEIN_THEMA                             \
   0x19a0 /* "$Z$[Gottesdienst vorbereiten$]$2ADer nächste Gottesdienst..." */
 #define TXT_MN_GOTTESDIENST_INIT_KANZEL_KEIN_THEMA_JA                          \
@@ -1390,6 +1413,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x19bf /* "$Z$[Jemand lauert Euch auf$]$N$BIn einer dunklen Gasse la..." */
 #define TXT_MN_DIEBESGILDE_ENTFUEHRUNG_EVENT_ALLE_GELUNGEN                     \
   0x19c0 /* "$Z$[Entführung$]$N$B$8FF%1N3$9FF ist heuer entführt worden." */
+#define TXT_MN_DIEBESGILDE_ENTFUEHRUNG_DIEB 0x19c1 /* "Dieb" */
 #define TXT_MN_DIEBESGILDE_LOESEGELD_EVENT_SPIELER_IST_ENTFUEHRT               \
   0x19c2 /* "$Z$[Ihr seid entführt$]$N$BIhr seid nun seit %D entführt ..." */
 #define TXT_MN_DIEBESGILDE_LOESEGELD_INFOZEILE                                 \
@@ -1665,6 +1689,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x1adf /* "$Z$[Wählt Eure Vorfahren!$]$N$BIhr könnt nun wählen, wer ..." */
 #define TXT_M0_PERSOENLICH_CHARAKTER_TALENTE 0x1ae2   /* "$Z$[Eure Talente$]" */
 #define TXT_M0_PERSOENLICH_CHARAKTER_INFOZEILE 0x1ae6 /* "$ZWählt %E %4s!" */
+#define TXT_M0_PERSOENLICH_CHARAKTER_LISTE_VORFAHREN                           \
+  0x1aea /* "Großvater väterlicherseits" */
 #define TXT_M0_PERSOENLICH_CHARAKTER_LISTE_BERUFSGRUPPEN                       \
   0x1af0 /* "Dieb"; the nine template model names main_ChooseFamily places (the family figure k) */
 #define TXT_M0_PERSOENLICH_CHARAKTER_WARTEN                                    \
@@ -2480,6 +2506,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x20c1 /* "$Y$Z$[Es wird gegen Euch gepredigt$]$NDenkt Euch, gerade ..." */
 #define TXT_MESSAGES_PREDIGT_ALLE                                              \
   0x20c2 /* "$Y$Z$[Eine flammende Predigt$]$NIn %b %3G predigte $8FF%1..." */
+#define TXT_MESSAGES_PREDIGT_ALLE_REPLACE 0x20c3 /* "der Gottesmann" */
 #define TXT_MESSAGES_GESETZ                                                    \
   0x20c5 /* "$N$Z$[Eine Gesetzesänderung$]$2A$B$8FF%1N3$9FF ändert ein..." */
 #define TXT_MESSAGES_SPIONAGE                                                  \
@@ -2715,6 +2742,8 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
 #define TXT_BETRIEBS_PRUEFUNG_NICHT_MOEGELICH                                  \
   0x3fdc /* "$2A$Z$[Betriebsprüfung$]$2ADieses Gebäude wurde in diesem..." */
 #define TXT_MEISTER_UEBERSICHT_BUTTONS 0x3fdd /* "Finanzen" */
+#define TXT_GFX_OPTIONS_GAMMA_UEBERSCHRIFT 0x3fe0 /* "Gammasettings" */
+#define TXT_GFX_OPTIONS_GAMMA_FARBEN 0x3fe5 /* "Rot" */
 #define TXT_MISC_STUFF_PIECES 0x3fe8          /* "Stk." */
 #define TXT_NEW_FLUCHT                                                         \
   0x3fea /* "$Z$[Nur ein kleiner Gedanke...$]$2A$BWollt Ihr heuer für ..." */
@@ -3043,6 +3072,7 @@ extern char *txt_Ptrs[0x4800]; /* 0x143a1c0, each text in its file's buffer */
   0x4154 /* "$A$Z$[Mangelnde Grabpflege!$]$N$BMan ist empört über den ..." */
 #define TXT_HILFE_CONTACT_PRODUKTION_FRIEDHOFSKAPELLE 0x4155 /* "Herstellung" */
 #define TXT_HILFE_CONTACT_SEANCE 0x4169 /* "Mit Verstorbenen sprechen" */
+#define TXT_AHM 0x4171 /* "Alchimist" */
 #define TXT_AHM_ATTRIBNAME 0x4172       /* "Kreativität" */
 #define TXT_AHM_ATTRIBTEXT                                                     \
   0x4176 /* "$ZDieses Talent gibt an, wie lange der Alchimist braucht,..." */

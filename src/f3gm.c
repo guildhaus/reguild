@@ -748,7 +748,7 @@ void ord_ReportStatistics(void) {
   }
   if (d > 0.55) {
     txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_POSITIV, txt0, txt1,
-               txt2, txt3, 0x1c0e);
+               txt2, txt3, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_POSITIV + 1);
     for (i = 0; i < 768; i++)
       if (ai_Chars[i].kind == 6) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);
@@ -759,7 +759,7 @@ void ord_ReportStatistics(void) {
   }
   if (d < 0.45) {
     txt_Format(sentence, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_NEGATIV, txt0, txt1,
-               txt2, txt3, 0x1c10);
+               txt2, txt3, TXT_NEV_STADTENTWICKLUNG_WACHSTUM_NEGATIV + 1);
     for (i = 0; i < 768; i++)
       if (ai_Chars[i].kind == 6) {
         he_ShowNews(ai_Chars[i].netId, -1, sentence, 1, 0x5f8, 0);

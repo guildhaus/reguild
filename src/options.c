@@ -395,7 +395,7 @@ void ai_OptionsTuningScreen(void) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(form, 2);
   io_PrintText((intptr_t)"$Z$[");
-  io_PrintText(0x3fe0);
+  io_PrintText(TXT_GFX_OPTIONS_GAMMA_UEBERSCHRIFT);
   io_PrintText((intptr_t)"$]");
   d2_SetPointerSprite(0, 0);
   d2_SetForm(form, 3);
@@ -418,13 +418,13 @@ void ai_OptionsTuningScreen(void) {
   for (i = 0; i < 3; i++) {
     d2_SetObjValue(bright[i], -50, 50, (int)(ai_ScreenTuning[i] * 100.0f));
     d2_SetSliderFlags(bright[i], 0x82);
-    d2_SetLabel(bright[i], txt_Ptrs[0x3fe5 + i]);
+    d2_SetLabel(bright[i], txt_Ptrs[TXT_GFX_OPTIONS_GAMMA_FARBEN + i]);
     d2_SetObjValue(contrast[i], 0, 200, (int)(ai_ScreenTuning[4 + i] * 100.0f));
     d2_SetSliderFlags(contrast[i], 0x82);
-    d2_SetLabel(contrast[i], txt_Ptrs[0x3fe5 + i]);
+    d2_SetLabel(contrast[i], txt_Ptrs[TXT_GFX_OPTIONS_GAMMA_FARBEN + i]);
     d2_SetObjValue(gamma[i], 50, 600, (int)(ai_ScreenTuning[8 + i] * 100.0f));
     d2_SetSliderFlags(gamma[i], 0x82);
-    d2_SetLabel(gamma[i], txt_Ptrs[0x3fe5 + i]);
+    d2_SetLabel(gamma[i], txt_Ptrs[TXT_GFX_OPTIONS_GAMMA_FARBEN + i]);
   }
   d2_SetObjValue(bright[3], 0, 100, (int)(ai_ScreenTuning[3] * 100.0f));
   d2_SetObjValue(contrast[3], 0, 150, (int)(ai_ScreenTuning[7] * 100.0f));

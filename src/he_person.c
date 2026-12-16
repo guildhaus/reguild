@@ -2768,7 +2768,7 @@ void he_RunCharPayouts(AIJOB *ev) {
     return;
   }
   txt_Format(news, TXT_H2_FEST, ai_PlayerSlotsArr[ai_OwnPlayer].townName,
-             util_Random(3) + 0x10c4);
+             util_Random(3) + TXT_H2_FEST_REPLACE);
   kinds.s.lo =
       (1 << 22) |
       (1
@@ -4857,7 +4857,7 @@ void he_RunTitleCeremony(AIJOB *e) {
         io_PrintText(
             TXT_VERLEIHUNG_TITEL_ERHALTEN,
             ai_PlayerSlotsArr[ai_OwnPlayer].townName, &e->end, c->id,
-            (c->sex == 0 ? t->titleTitle + 0x114 : t->titleTitle + 0x11e));
+            (c->sex == 0 ? t->titleTitle + TXT_TITEL_MAENNLICH : t->titleTitle + TXT_TITEL_WEIBLICH));
       else {
         if (c->sex != 0)
           text = TXT_TITEL_WEIBLICH + 2;
@@ -7622,7 +7622,7 @@ void he_RunOfficeAward(AIJOB *e) {
       snd_QueueVoice(-7, 0, voice, 0, 100);
       snd_QueueVoice(-7, 0, "MausclickLinks_s_01", -1, 0);
       io_PrintText(officeNews, addrNews, &a->awardWhen,
-                   c->sex == 0 ? 0x253 : a->awardOffice + 0x27b);
+                   c->sex == 0 ? TXT_AEMTER_MAENNLICH : a->awardOffice + TXT_AEMTER_WEIBLICH);
     } else {
       officeNews = 0;
       if (a->awardOffice == 0x25)
@@ -7632,7 +7632,7 @@ void he_RunOfficeAward(AIJOB *e) {
       else if (a->awardOffice == 0x23)
         officeNews = TXT_NEW_AMT_REICHSMARSCHALL + 1;
       io_PrintText(officeNews, c->id,
-                   c->sex == 0 ? 0x253 : a->awardOffice + 0x27b);
+                   c->sex == 0 ? TXT_AEMTER_MAENNLICH : a->awardOffice + TXT_AEMTER_WEIBLICH);
     }
     d2_SetForm(e->slot->win, 2);
     io_PrintText(TXT_VERLEIHUNG_TITEL_CMD);

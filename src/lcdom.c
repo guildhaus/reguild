@@ -879,7 +879,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
             hireMasterButton =
                 d2_GetWinObj(masterRow.view, 2,
                              io_PrintText(TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN,
-                                          cost, bt->jobs[0] + 0x130));
+                                          cost, bt->jobs[0] + TXT_BERUFE_MAENNLICH));
           } else if (masterRow.state == 1) {
             d2_SetForm(masterRow.view, 2);
             io_PrintText((intptr_t)"$C");
@@ -1059,7 +1059,7 @@ void ai_PersonnelBook(AIBLD *bld, char *model) {
           hireButton =
               d2_GetWinObj(rows[i].view, 2,
                            io_PrintText(TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN,
-                                        cost, bt->title2 + 0x20d));
+                                        cost, bt->title2 + TXT_PERSONAL_MAENNLICH));
         } else if (rows[i].state == 1) {
           d2_SetForm(rows[i].view, 2);
           io_PrintText((intptr_t)"$C");
@@ -1496,7 +1496,7 @@ void ai_MercenaryBook(AIBLD *bld, char *model) {
           d2_SetForm(rows[i].view, 2);
           hireButton = d2_GetWinObj(
               rows[i].view, 2,
-              io_PrintText(TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN, cost, 0x220));
+              io_PrintText(TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN, cost, TXT_PERSONAL_MAENNLICH + 19));
         } else if (rows[i].state == 1) {
           d2_SetForm(rows[i].view, 2);
           io_PrintText((intptr_t)"$C");
@@ -1838,7 +1838,7 @@ void ai_HelperBook(AIBLD *bld, char *model) {
             hireMasterButton =
                 d2_GetWinObj(masterRow.view, 2,
                              io_PrintText(TXT_MN_PERSONALBUCH_OPTIONEN_SUCHEN,
-                                          cost, bt->jobs[0] + 0x130));
+                                          cost, bt->jobs[0] + TXT_BERUFE_MAENNLICH));
           } else if (masterRow.state == 1) {
             d2_SetForm(masterRow.view, 2);
             io_PrintText((intptr_t)"$C");
@@ -2094,11 +2094,11 @@ void ai_BuyCartWindow(AIBLD *bld) {
         switch (ls_GetLanguage()) {
         case 0:
           txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_KARREN_BESTELLEN + 1,
-                     price, kind * 2 + 0xc10);
+                     price, kind * 2 + TXT_OBJ_KARREN_NAME);
           break;
         case 1:
           txt_Format(text2, TXT_M_HANDEL_TRANSPORT_MB_KARREN_BESTELLEN + 1,
-                     kind * 2 + 0xc10, price);
+                     kind * 2 + TXT_OBJ_KARREN_NAME, price);
           break;
         }
         if (sv_MessageBox((intptr_t)text2, 0x101) != 0) {
@@ -2147,18 +2147,18 @@ void ai_SellCarts(int n, AIOBJ **carts) {
   case 0:
     if (n > 1)
       txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_VERKAUFEN, price, n,
-                 0xc10);
+                 TXT_OBJ_KARREN_NAME);
     else
       txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_VERKAUFEN, price, n,
-                 carts[0]->id * 2 + 0x9a8);
+                 carts[0]->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     break;
   case 1:
     if (n > 1)
-      txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_VERKAUFEN, n, 0xc10,
+      txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_VERKAUFEN, n, TXT_OBJ_KARREN_NAME,
                  price);
     else
       txt_Format(text, TXT_M_HANDEL_TRANSPORT_MB_KARREN_VERKAUFEN, n,
-                 carts[0]->id * 2 + 0x9a8, price);
+                 carts[0]->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, price);
     break;
   }
   if (sv_MessageBox((intptr_t)text, 0x101) != 0) {
@@ -3464,7 +3464,7 @@ int ai_TransportWindow(AIBLD *bld, unsigned int mode) {
       for (i = 0; i < 16; i++)
         if (rows[i].cart != 0 && rows[i].selected != 0)
           pickCarts[n++] = rows[i].cart;
-      txt_Format(text1, TXT_M_HANDEL_TRANSPORT_UEBERSCHRIFT + 2, n, 0xc10);
+      txt_Format(text1, TXT_M_HANDEL_TRANSPORT_UEBERSCHRIFT + 2, n, TXT_OBJ_KARREN_NAME);
       dest = ai_MapPick(0x11, &cfg, text1, 0, 0);
       if (dest != 0 && dest != bld) {
         fee = 0;
@@ -4380,7 +4380,7 @@ int ai_SabotageCallback(AICHAR *ch, AIBLD *target) {
       cm_SendLongMessage(&buf.msg);
       cm_EndGroup("sabotage");
       txt_Format(note, TXT_MN_SABOTAGE_FEEDBACK, target->masterId,
-                 target->type * 14 + 0x48e);
+                 target->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);
       sv_MessageBox((intptr_t)note, 0);
       sv_PopRequest = 1;
       ordered = 1;
@@ -5687,7 +5687,7 @@ void ai_SellBuildingWindow(AIBLD *bld) {
   slider = d2_GetWinObj(
       win, 2,
       io_PrintText(TXT_MN_GEBAEUDE_VERKAUFEN, bld,
-                   ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 + 0x9a8));
+                   ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME));
   d2_SetObjValue(slider, (int)(value * 0.5), (int)(value * 1.5), value);
   d2_SetPointerSprite(0, 0);
   sv_RunFrame(0, 0x677c7);
@@ -6028,7 +6028,7 @@ void ai_RoomUpgradeWindow(AIBLD *bld) {
     }
     d2_SetForm(win, 3);
     io_PrintText(TXT_MN_GEBAEUDE_RAEUME_ERWEITERN + 1, bld,
-                 type->extensions - running - built, 0x17d4);
+                 type->extensions - running - built, TXT_MN_GEBAEUDE_RAEUME_ERWEITERN_RAUM);
   } while (sv_RunFrame(ai_RoomUpgradeWindow, 0x657c7) != 0);
   d2_CloseView(win);
 }
@@ -6078,7 +6078,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
       ai_BuildingName(bld->type + 1, name);
       if (strstr(name, site.object->name) == 0) {
         txt_Format(text, TXT_MN_GEBAEUDE_GEB_UPGRADEN + 3,
-                   bld->type * 0xe + 0x49c);
+                   bld->type * 0xe + (TXT_GEB_KEIN_GEBAEUDE_NAME + 14));
         sv_MessageBox((intptr_t)text, 0);
         return;
       }
@@ -6086,7 +6086,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
       ai_BuildingName(bld->type + 1, name);
       if (strcmpi(name, site.name) != 0) {
         txt_Format(text, TXT_MN_GEBAEUDE_GEB_UPGRADEN + 3,
-                   bld->type * 0xe + 0x49c);
+                   bld->type * 0xe + (TXT_GEB_KEIN_GEBAEUDE_NAME + 14));
         sv_MessageBox((intptr_t)text, 0);
         return;
       }
@@ -6094,7 +6094,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
   }
   price = (int)(gm_BuildingKindValue(bld->type + 1) * 0.3);
   txt_Format(text, TXT_MN_GEBAEUDE_GEB_UPGRADEN, price, bld,
-             bld->type * 0xe + 0x49c);
+             bld->type * 0xe + (TXT_GEB_KEIN_GEBAEUDE_NAME + 14));
   if (cls != 3 && cls != 5) {
     AIMSG msg;
     char done[0x400];
@@ -6117,7 +6117,7 @@ void ai_UpgradeBuilding(AIBLD *bld) {
     cm_SendMoveGoods(-1, ai_Chars[ai_PlayerId].netId, ai_OwnPlayer, price);
     cm_SendLongMessage(&msg);
     cm_EndGroup("building_upgrade");
-    txt_Format(done, TXT_MN_GEBAEUDE_GEB_UPGRADEN + 5, bld->type * 0xe + 0x49c);
+    txt_Format(done, TXT_MN_GEBAEUDE_GEB_UPGRADEN + 5, bld->type * 0xe + (TXT_GEB_KEIN_GEBAEUDE_NAME + 14));
     sv_MessageBox((intptr_t)done, 4);
     return;
   }
@@ -6315,7 +6315,7 @@ void ai_TechEffectsWindow(AIBLD *bld) {
         if (pics[i] != -1 && d2_PointerObj == pics[i]) {
           txt_Format(text, (intptr_t)"$Z$[%s$]$N%s",
                      skill * 2 + TXT_OBJ_AUSWIRKUNGEN_NULL_NAME,
-                     skill * 2 + 0xf99);
+                     skill * 2 + TXT_OBJ_AUSWIRKUNGEN_NULL_HILFE);
           d2_EnableViewObjects(win, 0);
           sv_MessageBox((intptr_t)text, 0x10);
           d2_EnableViewObjects(win, 1);
@@ -6543,10 +6543,10 @@ void ai_BuildingWindow(AIBLD *bld) {
         cond = (int)(9.0f - level * 0.1f + 0.5);
         if (type->kind == gt_STATUE)
           io_PrintText(TXT_MN_STATUEN_MENUE + 2, bld->masterId, bld,
-                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
+                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT, value);
         else
           io_PrintText(TXT_MN_GEBAEUDE_MENUE + 2, bld->masterId, bld,
-                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
+                       cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT, value);
         if (type->kind == gt_PERSONALWOHNUNG)
           io_PrintText(TXT_MN_GEBAEUDE_MENUE_ARBEITERUNTERKUNFT,
                        bld->residents);
@@ -6564,10 +6564,10 @@ void ai_BuildingWindow(AIBLD *bld) {
       if (bld->masterId == ai_PlayerId || bld->owner == ai_PlayerId) {
         cond = (int)(9.0f - level * 0.1f + 0.5);
         if (type->kind == gt_STATUE)
-          io_PrintText(TXT_MN_STATUEN_MENUE, bld, cond + 0x17b1, cond + 0x17bb,
+          io_PrintText(TXT_MN_STATUEN_MENUE, bld, cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT,
                        value);
         else
-          io_PrintText(TXT_MN_GEBAEUDE_MENUE, bld, cond + 0x17b1, cond + 0x17bb,
+          io_PrintText(TXT_MN_GEBAEUDE_MENUE, bld, cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT,
                        value);
         if (bld->masterId == ai_PlayerId) {
           if (type->kind == gt_STATUE)
@@ -6808,12 +6808,12 @@ void ai_ManagedBuildingWindow(AIBLD *bld) {
       cond = (int)(9 - gm_BuildingLevel(bld) / 10 + 0.5);
       if (bld->owner != ai_PlayerId && bld->masterId != ai_PlayerId) {
         io_PrintText(TXT_MN_GEBAEUDE_MENUE + 2, bld->masterId, bld,
-                     cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + 0x17bb, value);
+                     cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT, value);
         if (type->kind == gt_PERSONALWOHNUNG)
           io_PrintText(TXT_MN_GEBAEUDE_MENUE_ARBEITERUNTERKUNFT,
                        bld->residents);
       }
-      io_PrintText(TXT_MN_GEBAEUDE_MENUE, bld, cond + 0x17b1, cond + 0x17bb,
+      io_PrintText(TXT_MN_GEBAEUDE_MENUE, bld, cond + TXT_MN_GEBAEUDE_ZUSTAND, cond + TXT_MN_GEBAEUDE_WERT,
                    value);
       if (type->kind == gt_PERSONALWOHNUNG)
         io_PrintText(TXT_MN_GEBAEUDE_MENUE_ARBEITERUNTERKUNFT, bld->residents);
@@ -7548,7 +7548,7 @@ int ai_UseGoodWindow(AIOBJ *o) {
     if ((rec->mask & ai_Chars[ai_PlayerId].goodsMask) == 0 &&
         ai_FindUsableGood(o->id) != 0)
       io_PrintText(TXT_OBJ_SUB_BENUTZEN, o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
-                   rec->rank, o->id * 2 + 0x9a8);
+                   rec->rank, o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     else
       io_PrintText(TXT_OBJ_SUB_BENUTZEN_NEIN,
                    o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
@@ -7567,7 +7567,7 @@ int ai_UseGoodWindow(AIOBJ *o) {
         } else if (d2_ClickId == 1 && !(ai_GameFlags & 0x80)) {
           /* sell the amounts picked in the inventory rows */
           txt_Format(text, TXT_OBJ_SUB_WIRKLICH_WEGWERFEN,
-                     o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, o->id * 2 + 0x9a8);
+                     o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
           d2_SetViewEnabled(win, 0);
           if (sv_MessageBox((intptr_t)text, 1) != 0) {
             for (i = 0; i < 6; i++) {

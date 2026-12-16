@@ -2698,7 +2698,7 @@ void ai_AgendaOfficeList(int kind) {
         continue;
       found = 0;
       shown |= 1;
-      io_PrintText(TXT_TAGESORDNUNG_ERNENNEN + 1, seats[i].kind + 0x253);
+      io_PrintText(TXT_TAGESORDNUNG_ERNENNEN + 1, seats[i].kind + TXT_AEMTER_MAENNLICH);
       count = 0;
       for (c = ai_Chars; (intptr_t)c < (intptr_t)&ai_Chars[0x300];
            c++) { /* a signed compare (jl) in the original */
@@ -2736,7 +2736,7 @@ void ai_AgendaOfficeList(int kind) {
     shown = m;
     io_PrintText(TXT_TAGESORDNUNG_ADDON);
     if (type != 0) {
-      io_PrintText(TXT_TAGESORDNUNG_ADDON + 1, type + 0x253);
+      io_PrintText(TXT_TAGESORDNUNG_ADDON + 1, type + TXT_AEMTER_MAENNLICH);
       for (i = 0; i < m; i++) {
         if (i == 0)
           io_PrintText((intptr_t)"$2A$Z%1N2", group[0]->id);
@@ -6304,14 +6304,14 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
     io_PrintText(TXT_NEV_GESETZESAENDERUNG);
     switch (rec.valueText) {
     case 0:
-      t = io_PrintText(TXT_ANTRAEGE_METHODEN_PROZENT, word, 0x13d3);
+      t = io_PrintText(TXT_ANTRAEGE_METHODEN_PROZENT, word, TXT_ANTRAEGE_METHODEN_PROZENT_INFINITIV);
       ctrl = d2_GetWinObj(win, 1, t);
       ctrl2 = d2_GetWinObj(win, 1, t + 1);
       d2_SetObjValue(ctrl, rec.min, rec.max, rec.cur);
       base = 0;
       break;
     case 1:
-      t = io_PrintText(TXT_ANTRAEGE_METHODEN_NIVEAU, word, 0x13dd,
+      t = io_PrintText(TXT_ANTRAEGE_METHODEN_NIVEAU, word, TXT_ANTRAEGE_METHODEN_NIVEAU_PARAS,
                        rec.cur + TXT_ANTRAEGE_METHODEN_NIVEAU_PARAS);
       ctrl = d2_GetWinObj(win, 1, t);
       ctrl2 = d2_GetWinObj(win, 1, t + 1);
@@ -6320,7 +6320,7 @@ int ai_LawPrivilegeWindow(AICHAR *me, ORDMSG *m) {
     case 2:
       ctrl = d2_GetWinObj(win, 1,
                           io_PrintText(TXT_ANTRAEGE_METHODEN_JANEIN, word, word,
-                                       0x13e7 - rec.cur));
+                                       (TXT_ANTRAEGE_METHODEN_JANEIN_PARAS + 1) - rec.cur));
       apply = 0;
       break;
     case 3:

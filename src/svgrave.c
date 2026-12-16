@@ -539,10 +539,10 @@ void ai_GraveDeadDescription(GVGRAVE *g, char *out) {
   if (g->v30 && g->nameId) {
     if (g->sex == 0)
       txt_Format(out, (intptr_t)"%s, %s", g->v30 + TXT_TITEL_MAENNLICH,
-                 g->nameId + 0x130);
+                 g->nameId + TXT_BERUFE_MAENNLICH);
     else
       txt_Format(out, (intptr_t)"%s, %s", g->v30 + TXT_TITEL_WEIBLICH,
-                 g->nameId + 0x18f);
+                 g->nameId + TXT_BERUFE_WEIBLICH);
   } else if (g->v30) {
     if (g->sex == 0)
       txt_Format(out, (intptr_t)"%s", g->v30 + TXT_TITEL_MAENNLICH);
@@ -1261,7 +1261,7 @@ int ai_GraveCare(AIBLD *rec, GVPICK *pick) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(TXT_MN_GRABPFLEGE_MENUE, TXT_MN_GRABPFLEGE_UEBERSCHRIFT, 0x228);
+  io_PrintText(TXT_MN_GRABPFLEGE_MENUE, TXT_MN_GRABPFLEGE_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 27);
   d2_SetForm(win, 2);
   v = io_PrintText(TXT_MN_GRABPFLEGE_CMD);
   yes = d2_GetWinObj(win, 2, v);
@@ -2052,7 +2052,7 @@ void ai_SeanceGift(AIBLD *rec, GVSEANCE *ev) {
                         0);
     he_SetLifeByAge(&ai_Chars[ai_PlayerId], 2);
     io_PrintText(TXT_MN_SEANCE_SEANCE_3_RES, TXT_MN_SEANCE_UEBERSCHRIFT,
-                 item * 2 + 0x9a8);
+                 item * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     snd_PlayVoice(voice, 0, "GEIST_KOMMT", util_Random(8));
   } else if (mode == 1) {
     r = util_Random(0x400);

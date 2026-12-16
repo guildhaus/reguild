@@ -368,7 +368,7 @@ int ai_PokerGame(void) {
         txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_POT, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
         txt_Format(text, util_Random(3) + TXT_MN_KARTENSPIEL_PARTIE_KARTEN,
-                   0x4256);
+                   TXT_MN_KARTENSPIEL_PARTIE_KARTEN + 3);
         io_PrintText((intptr_t)text);
         if (ai_PokerState.turn != 0) {
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_EINSATZ,
@@ -403,7 +403,7 @@ int ai_PokerGame(void) {
         txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_POT, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
         txt_Format(text, util_Random(3) + TXT_MN_KARTENSPIEL_PARTIE_KARTEN,
-                   0x4257);
+                   TXT_MN_KARTENSPIEL_PARTIE_KARTEN + 4);
         io_PrintText((intptr_t)text);
         if (ai_PokerState.turn != 0) {
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_EINSATZ,
@@ -529,7 +529,7 @@ int ai_PokerGame(void) {
         txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_POT, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
         txt_Format(text, util_Random(3) + TXT_MN_KARTENSPIEL_PARTIE_KARTEN,
-                   0x4258);
+                   TXT_MN_KARTENSPIEL_PARTIE_KARTEN + 5);
         io_PrintText((intptr_t)text);
         if (ai_PokerState.turn != 0) {
           txt_Format(text, TXT_MN_KARTENSPIEL_PARTIE_EINSATZ,
@@ -576,7 +576,7 @@ int ai_PokerGame(void) {
                          .who->first,
                      ai_PokerState.seat[(unsigned short)ai_PokerState.winner]
                          .who->family,
-                     ai_PokerState.winHand + 0x4266, ai_PokerState.pot);
+                     ai_PokerState.winHand + TXT_MN_KARTENSPIEL_PARTIE_GEWONNEN_MIT, ai_PokerState.pot);
         io_PrintText((intptr_t)text);
         break;
       case 11:

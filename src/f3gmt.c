@@ -7518,10 +7518,10 @@ int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
   d2_SetForm(0, 1);
   if (item->type == ob_AUSSEN_RAUM)
     io_PrintText((intptr_t)"$[%s$]", TXT_TECHTREE_UEBERSCHRIFT,
-                 bld->type * 0xe + 0x48e);
+                 bld->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   else
     io_PrintText((intptr_t)"$[%s$]", TXT_TECHTREE_UEBERSCHRIFT,
-                 item->type * 2 + 0x9a8);
+                 item->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetForm(0, 3);
   if (gm_LayoutTree(bld, item, win->w, win->h) != 0) {
     d2_CloseView(gm_TechTreeView);

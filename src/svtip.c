@@ -1069,7 +1069,7 @@ void ai_SetBookmark(int idx) {
   }
   if (o != 0 && o->id != ob_AUSSEN_RAUM)
     txt_Format(buf, (intptr_t)"%s = %G, %s", idx + TXT_HTK_TASTEN, a,
-               o->id * 2 + 0x9a8);
+               o->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   else
     txt_Format(buf, (intptr_t)"%s = %G", idx + TXT_HTK_TASTEN, a);
   sv_SetStatusText(buf);

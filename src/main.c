@@ -2235,7 +2235,7 @@ int main_ChooseFamily(int unused) {
             if (k < 6) {
               d2_SetForm(f, 0);
               io_PrintText((intptr_t)"$C");
-              io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_INFOZEILE, k + 0x1aea);
+              io_PrintText(TXT_M0_PERSOENLICH_CHARAKTER_INFOZEILE, k + TXT_M0_PERSOENLICH_CHARAKTER_LISTE_VORFAHREN);
               if (k % 2 != 0) {
                 camPos.x = d3_pCamera->views[4].pos.x;
                 camPos.y = d3_pCamera->views[4].pos.y;
@@ -3449,14 +3449,14 @@ void main_RundenBeginn(void) {
       }
       m = ai_InventoryHas(ch, ob_SCHLAFTRUNK);
       if (m != 0) {
-        txt_Format(b1, TXT_RB_AP_GEHSTOCK, 0xf2a);
+        txt_Format(b1, TXT_RB_AP_GEHSTOCK, TXT_OBJ_SCHLAFTRUNK_NAME);
         e = (char *)he_AddApEvent(ch->id, b1, 6, 0);
         if (e != 0)
           *e = *e - 1;
       }
       m = ai_InventoryHas(ch, ob_GEHSTOCK);
       if (m != 0) {
-        txt_Format(b2, TXT_RB_AP_GEHSTOCK, 0xc5e);
+        txt_Format(b2, TXT_RB_AP_GEHSTOCK, TXT_OBJ_GEHSTOCK_NAME);
         e = (char *)he_AddApEvent(ch->id, b2, 1, 0);
         if (e != 0)
           *e = *e - 1;

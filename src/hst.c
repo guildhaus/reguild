@@ -2711,11 +2711,11 @@ int hst_ParseDate(int k, int mode, int *year, char *name) {
     case 0:
       txt_Format(name, (intptr_t)"%s, %i %s %i",
                  ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.day,
-                 date.month + 0x4f, date.year);
+                 date.month + (TXT_MONATSNAMEN - 1), date.year);
       break;
     case 1:
       txt_Format(name, (intptr_t)"%s, %s %i",
-                 ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.month + 0x4f,
+                 ai_PlayerSlotsArr[ai_OwnPlayer].townName, date.month + (TXT_MONATSNAMEN - 1),
                  date.year);
       break;
     case 2:

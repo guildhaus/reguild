@@ -624,7 +624,7 @@ void ai_CurseWindow(AIBLD *building) {
           memcpy(&msg.time, &ai_Time_rec, sizeof(AITIME));
           msg.arg[1] = target->netId;
           cm_SendLongMessage(&msg);
-          txt_Format(text, TXT_MN_FLUCH_WIRKEN_EVENT, 0x41c1);
+          txt_Format(text, TXT_MN_FLUCH_WIRKEN_EVENT, TXT_MN_FLUCH_WIRKEN_UEBERSCHRIFT);
           sprintf(name, "_WAHRSAGERIN_FLUCH_0%d", v);
           snd_PlayVoice(-7, 0, name, -1);
           sv_MessageBox((intptr_t)text, 0);
@@ -858,7 +858,7 @@ void ai_GypsyBeggingWindow(AIBLD *building) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(form, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(TXT_MN_BETTELN_MENUE, TXT_MN_BETTELN_UEBERSCHRIFT, 0xed6);
+  io_PrintText(TXT_MN_BETTELN_MENUE, TXT_MN_BETTELN_UEBERSCHRIFT, TXT_OBJ_FLOETE_NAME);
   d2_SetForm(form, 3);
   sv_ButtonRow(d2_LastWindow, 0, ids, 2, txt_Ptrs[TXT_MN_BETTELN_CMD],
                txt_Ptrs[TXT_MN_BETTELN_CMD + 1]);

@@ -276,7 +276,7 @@ char cm_FightWeaponLoss(AICHAR *ch) {
         if (owner->kind == 6 || owner->kind == 7) {
           w = cm_CharWeapon(c);
           if (w->id != 0) {
-            txt_Format(buf, TXT_NEV_WAFFE_WEG, w->id * 2 + 0x9a8, c->id,
+            txt_Format(buf, TXT_NEV_WAFFE_WEG, w->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, c->id,
                        c->bld);
             he_ShowNews(owner->netId, -1, buf, 0, 0x5f2, 0);
           }
@@ -3486,7 +3486,7 @@ int cm_FightStartDialog(G28REC *a) {
           k++;
       }
       if (bld != 0)
-        io_PrintText(TXT_K_B2A, st, 0xc10, bld, cm_FightAttacker->id, k);
+        io_PrintText(TXT_K_B2A, st, TXT_OBJ_KARREN_NAME, bld, cm_FightAttacker->id, k);
     }
     v = gm_SkillPoints(cm_FightDefender, 3);
     r = (int)(v * 0.023809524f);
@@ -3782,7 +3782,7 @@ void cm_FightEndDialog(G28REC *a) {
     ca = gm_BuildQuery(1, 1, a->thing);
     txt_Format(ba, TXT_K_D4, ca, cm_FightAttacker->id, ca);
     if (ca->type != gb_WALDSTUECK && ca->type != gb_MINE && ca->type != gb_STEINBRUCH) {
-      txt_Format(bb, TXT_K_D4_BESITZ, ca->type * 14 + 0x48e);
+      txt_Format(bb, TXT_K_D4_BESITZ, ca->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);
       strcat(ba, bb);
     }
     txt_Format(bb, TXT_K_D4_RAUBEN);

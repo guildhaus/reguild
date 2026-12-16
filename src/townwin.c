@@ -983,7 +983,7 @@ void ai_GuildLevel1Window(AIBLD *building) {
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
-  io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, 0x1649);
+  io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, TXT_ZM_PREIS_BERUFSGRUPPEN + 1);
   d2_SetForm(win, 4);
   sv_ButtonRow(d2_LastWindow, 0, buttons, 3, txt_Ptrs[TXT_ZM_PREIS_MENUE + 1],
                txt_Ptrs[TXT_ZM_PREIS_MENUE + 2],
@@ -1019,7 +1019,7 @@ void ai_GuildLevel1Window(AIBLD *building) {
               id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
             else
               id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
-            io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, i + 0x1649);
+            io_PrintText(TXT_ZM_PREIS_MENUE, id, 3, i + (TXT_ZM_PREIS_BERUFSGRUPPEN + 1));
             break;
           }
         }
@@ -1098,7 +1098,7 @@ void ai_GuildLevel2RequestCB(int column) {
   else
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
   io_PrintText(TXT_ZM_POLITIK_SCHMIED_UND_TISCHLER_MENUE, id, 8,
-               column + 0x1663);
+               column + (TXT_ZM_POLITIK_POLITIK - 1));
   for (;;) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -1140,7 +1140,7 @@ void ai_GuildLevel3PowerCB(int column) {
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_MAENNLICH;
   else
     id = ai_Chars[ai_PlayerId].secondOffice + TXT_AEMTER_WEIBLICH;
-  io_PrintText(TXT_ZM_POLITIK_STEINMETZ_MENUE, id, 8, column + 0x1663);
+  io_PrintText(TXT_ZM_POLITIK_STEINMETZ_MENUE, id, 8, column + (TXT_ZM_POLITIK_POLITIK - 1));
   for (;;) {
     if (dm_L.rup != 0)
       sv_PopRequest = 1;
@@ -1500,7 +1500,7 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
     sv_FitForm(d2_LastWindow);
     d2_SetForm(win, 1);
     io_PrintText(TXT_MN_BESITZERTAUFE_MENU, me->id, price,
-                 (ai_Time_rec.year >= 0x75 ? 0x197c : 0x197a) - me->faith + 1);
+                 (ai_Time_rec.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517 : TXT_MN23_TAUFE_SUB) - me->faith + 1);
     d2_SetForm(win, 2);
     textId = io_PrintText(TXT_MN_BESITZERTAUFE_MENU + 1);
     convertBtn = d2_GetWinObj(win, 2, textId);
@@ -1528,7 +1528,7 @@ void ai_BaptismWindow(AIBLD *bld, AIOBJ *room) {
               }
             }
             txt_Format(buf, TXT_MN_BESITZERTAUFE_FB_ANDERE, me->id, bld,
-                       (ai_Time_rec.year >= 0x75 ? 0x197c : 0x197a) + faith);
+                       (ai_Time_rec.year >= 0x75 ? TXT_MN23_TAUFE_SUB_1517 : TXT_MN23_TAUFE_SUB) + faith);
             for (i = 0; i < 768; i++) {
               c = &ai_Chars[i];
               if (c->netId != me->netId && (c->kind == 6 || c->kind == 7))
@@ -1904,7 +1904,7 @@ void ai_SermonWindow(AIBLD *bld) {
         io_PrintText((intptr_t)"$C");
         io_PrintText(TXT_MN_GOTTESDIENST_INIT_KANZEL_THEMA_BESTIMMT, &ev->end,
                      sermon->sermon.text1 + TXT_MN_GOTTESDIENST_INIT_A,
-                     sermon->sermon.text2 + 0x1998, priest->id);
+                     sermon->sermon.text2 + TXT_MN_GOTTESDIENST_INIT_B, priest->id);
         row.x = d2_LastWindowPtr->w / 2 - d2_Pics[0x5da].w / 2;
         row.y = 0xc3;
         row.pickable = 1;

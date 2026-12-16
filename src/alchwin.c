@@ -434,7 +434,7 @@ void ai_AlchemistResearchWindow(AIBLD *obj) {
   io_PrintText(TXT_MN_REZEPTBUCH_UEBERSCHRIFT);
   if (owner == 0) {
     d2_SetForm(w.form, 2);
-    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, TXT_BERUFE_MAENNLICH + 82);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -691,7 +691,7 @@ void ai_AlchemistWindow(AIBLD *obj) {
   io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
   if (owner == 0) {
     d2_SetForm(w.form, 2);
-    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, TXT_BERUFE_MAENNLICH + 82);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -933,7 +933,7 @@ void ai_AlchemistWindow(AIBLD *obj) {
   io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_UEBERSCHRIFT);
   if (owner == 0) {
     d2_SetForm(w.form, 2);
-    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, 0x182);
+    io_PrintText(TXT_MN_REZEPTBUCH_KEINE_REZEPTE + 1, TXT_BERUFE_MAENNLICH + 82);
     do {
       if (dm_L.rup != 0)
         sv_PopRequest = 1;
@@ -1125,7 +1125,7 @@ int ai_AlchemistTrainShareWindow(AIBLD *obj, AHMREC *rec, int idx) {
   io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL, idx + TXT_AHM_ATTRIBNAME);
   io_PrintText(idx + TXT_AHM_ATTRIBTEXT);
   if (ok)
-    io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 1, 0x182);
+    io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 1, TXT_BERUFE_MAENNLICH + 82);
   d2_SetForm(win, 2);
   a = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_STUDY_SKILL + 2);
   t1 = d2_GetWinObj(win, 2, a);
@@ -1193,7 +1193,7 @@ int ai_AlchemistFundWindow(AIBLD *obj, AHMREC *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_PRAEMIE, 0x182, ai_OwnPlayer);
+  v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_PRAEMIE, TXT_BERUFE_MAENNLICH + 82, ai_OwnPlayer);
   field = d2_GetWinObj(win, 1, v);
   d2_SetObjValue(field, gm_ConvertMoney(tenth, ai_OwnPlayer),
                  gm_ConvertMoney(points, ai_OwnPlayer),
@@ -1254,7 +1254,7 @@ int ai_AlchemistRescheduleWindow(AIBLD *obj, AHMREC *rec) {
   d2_SetForm(win, 0);
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
-  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN, 0x182);
+  io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN, TXT_BERUFE_MAENNLICH + 82);
   d2_SetForm(win, 2);
   v = io_PrintText(TXT_MN_ALCHIMISTENVERTRAG_ENTLASSEN + 1);
   ok = d2_GetWinObj(win, 2, v);

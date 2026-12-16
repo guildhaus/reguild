@@ -1068,7 +1068,7 @@ void he_RunMasterWork(AIJOB *e) {
                           0);
       if (bt->kind == 0x1f) {
         txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN,
-                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, 0x22c, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 31, bld);
         strcpy(voice, "_NACHRICHTEN_ZIGEUNER_03");
         if (n == 1)
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN + 1,
@@ -1078,7 +1078,7 @@ void he_RunMasterWork(AIJOB *e) {
                      p->masterworkGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       } else {
         txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN,
-                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, 0x228, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 27, bld);
         strcpy(voice, "_NACHRICHTEN_FRIEDHOF_01");
         if (n == 1)
           txt_Format(what, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN + 1,
@@ -1097,11 +1097,11 @@ void he_RunMasterWork(AIJOB *e) {
       if (bt->kind == 0x1f) {
         txt_Format(text,
                    TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_EVENT_GEFUNDEN_KEIN_PLATZ,
-                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, 0x22c, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 31, bld);
         strcpy(voice, "_NACHRICHTEN_ZIGEUNER_03");
       } else {
         txt_Format(text, TXT_MN_ZUTATEN_SUCHEN_EVENT_GEFUNDEN_KEIN_PLATZ,
-                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, 0x228, bld);
+                   TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT, TXT_PERSONAL_MAENNLICH + 27, bld);
         strcpy(voice, "_NACHRICHTEN_FRIEDHOF_01");
       }
       if (ai_Chars[e->chr].kind == 6 || ai_Chars[e->chr].kind == 7) {
@@ -1982,11 +1982,11 @@ void he_RunGraveyardTheft(AIJOB *ev) {
   switch (ls_GetLanguage()) {
   case 0:
   case 2:
-    txt_Format(text, TXT_NEV_GEHILFE_DIEBSTAHL, 0x229, per->bld,
-               obj->id * 2 + 0x9a8);
+    txt_Format(text, TXT_NEV_GEHILFE_DIEBSTAHL, TXT_PERSONAL_MAENNLICH + 28, per->bld,
+               obj->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     break;
   case 1:
-    txt_Format(text, TXT_NEV_GEHILFE_DIEBSTAHL, 0x229, obj->id * 2 + 0x9a8,
+    txt_Format(text, TXT_NEV_GEHILFE_DIEBSTAHL, TXT_PERSONAL_MAENNLICH + 28, obj->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
                per->bld);
     break;
   }

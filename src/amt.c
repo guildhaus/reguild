@@ -2534,14 +2534,14 @@ int amt_ExecutePriceMessage(AICHAR *c, G8REQ *m) {
                 r = util_Random(3);
                 if (m->b == 1) {
                   txt_Format(buf, r + TXT_ZM_PREIS_MB_ERHOEHUNG_GERUECHT,
-                             m->a + 0x1648);
+                             m->a + TXT_ZM_PREIS_BERUFSGRUPPEN);
                   txt_Format(msg, TXT_ZM_PREIS_MB_ERHOEHUNG, buf,
-                             id * 2 + 0x9a8, id2 * 2 + 0x9a8);
+                             id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, id2 * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
                 } else {
                   txt_Format(buf, r + TXT_ZM_PREIS_MB_PREISVERFALL_GERUECHT,
-                             m->a + 0x1648);
+                             m->a + TXT_ZM_PREIS_BERUFSGRUPPEN);
                   txt_Format(msg, TXT_ZM_PREIS_MB_PREISVERFALL, buf,
-                             id * 2 + 0x9a8, id2 * 2 + 0x9a8);
+                             id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME, id2 * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
                 }
                 for (i = 0; i < 768; i++) {
                   if ((ai_Chars[i].kind == 7 || ai_Chars[i].kind == 6) &&

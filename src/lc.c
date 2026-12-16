@@ -894,7 +894,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
                        ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
@@ -907,7 +907,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
                        ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
@@ -938,7 +938,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 1,
-                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
                        ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
@@ -951,7 +951,7 @@ void ai_UpdateProdColumns(int win, int part, int ncols, AIOBJ *store,
           break;
         case 1:
           io_PrintText(TXT_M_HANDEL_PRODUKTION_ROHSTOFF_FEHLT + 2,
-                       ai_ProdColumns_arr[c].good * 2 + 0x9a8,
+                       ai_ProdColumns_arr[c].good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME,
                        ai_Goods[ai_ProdColumns_arr[c].good].batch);
           break;
         }
@@ -2105,7 +2105,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
         char ask[0x400]; /* the question whether to build another one */
 
         txt_Format(ask, TXT_MN_GEBAEUDE_BAUEN_BEREITS_VORHANDEN,
-                   kind * 14 + 0x48e);
+                   kind * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);
         if (sv_MessageBox((intptr_t)ask, 1) == 0)
           return 0;
         break;
@@ -2322,7 +2322,7 @@ D3OBJECT *lc_GebaeudeAusrichten(int kind, char *out) {
       if (dm_L.lup != 0 && ok) {
         type = ai_BTypesPtr + kind;
         i = gm_BuildingKindCost(&ai_Chars[ai_PlayerId], kind);
-        txt_Format(text, TXT_MN_GEBAEUDE_BAUEN_MB, i, kind * 14 + 0x48e,
+        txt_Format(text, TXT_MN_GEBAEUDE_BAUEN_MB, i, kind * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME,
                    type->v243);
         if (sv_MessageBox((intptr_t)text, 1) != 0) {
           sv_PopRequest = 1;
@@ -2982,14 +2982,14 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
                 if (sv_CheckGoodAmount(&ai_Chars[ai_PlayerId], cost,
                                        ai_OwnPlayer) != 0)
                   ok = 1;
-                txt_Format(text, TXT_TECHTREE_MB, cost, bld, i * 2 + 0x9a8);
+                txt_Format(text, TXT_TECHTREE_MB, cost, bld, i * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
               } else {
                 treasury = gm_ClassTreasury(b);
                 if (sv_CheckStock((short *)treasury, treasury->list, cost,
                                   ai_OwnPlayer) != 0)
                   ok = 1;
                 txt_Format(text, TXT_TECHTREE_MB_STADT, cost, bld,
-                           i * 2 + 0x9a8);
+                           i * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
               }
               if (ok == 0 || sv_MessageBox((intptr_t)text, 1) == 0)
                 goto redraw;
@@ -3011,7 +3011,7 @@ void ai_TechTreeWindow(AIBLD *bld, int room) {
               cm_EndGroup("upgrade");
             } else {
               /* paid in money */
-              txt_Format(text, TXT_TECHTREE_MB + 1, cost, bld, i * 2 + 0x9a8);
+              txt_Format(text, TXT_TECHTREE_MB + 1, cost, bld, i * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
               if (sv_MessageBox((intptr_t)text, 1) == 0)
                 goto redraw;
               if (cost > me->money) {
@@ -7314,21 +7314,21 @@ void ai_MarketStandListener(AIBLD *market) {
   AIBLD *bld;
 
   sv_RegisterNamePlate("ob_MARKTSTAND_TISCHLER_SCHMIEDE",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x92], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_TISCHLER_SCHMIEDE], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_STEINMETZ_WIRT",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x93], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_STEINMETZ_WIRT], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_PARFUM_KRAEUTER",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x94], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_PARFUM_KRAEUTER], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_ROHSTOFFE",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x95], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_ROHSTOFFE], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_IMPORTEUR",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x96], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_IMPORTEUR], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_KIRCHE",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x97], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_KIRCHE], 0x10);
   sv_RegisterNamePlate("ob_MARKTSTAND_OKKULT",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x2db], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_MARKTSTAND_OKKULT], 0x10);
   sv_RegisterNamePlate("ob_SCHWARZES_BRETT",
-                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * 0x98], 0x10);
+                       txt_Ptrs[TXT_OBJ_KEIN_OBJEKT_NAME + 2 * ob_SCHWARZES_BRETT], 0x10);
   sv_RegisterNamePlate("ob_TRIBUENE", txt_Ptrs[TXT_BARDE_CONTACT], 0x10);
   if (strcmp(ai_PlayerSlotsArr[ai_OwnPlayer].name, "Nuernberg") == 0) {
     fleck1 = sv_RegisterNamePlate(
@@ -7632,7 +7632,7 @@ void ai_CreditListWindow(AIBLD *bank) {
   d2_WinsTbl[d2_LastWindow].padb = 0x18;
   d2_SetForm(win, 1);
   io_PrintText(TXT_MN_KREDITE_NEHMER_UEBERSCHRIFT,
-               ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 + 0x9a8);
+               ai_PlayerSlotsArr[ai_OwnPlayer].moneyGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   d2_SetPointerSprite(0, 0);
   while (sv_RunFrame(ai_CreditListWindow, 0x677c7) != 0) {
     if (rebuild) {

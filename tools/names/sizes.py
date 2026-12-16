@@ -47,7 +47,7 @@ def analyze(u):
     tu = ci.Index.create().parse(src_file, args=args)
     text = {}
     out = []
-    main = open(src_file, 'rb').read().decode('utf-8', 'replace')
+    main = open(src_file, 'rb').read().decode('latin-1')  # byte offsets (libclang's) index it
     root = ROOT.replace('\\', '/')
     def emit(lit, subj, fn, how):
         if not lit or not subj or not lit[0].startswith(root): return

@@ -534,17 +534,17 @@ void he_RunProduktion(AIJOB *ev) {
           if (gm_Query(store->list, 1, 0, p->productionGood) != 0 &&
               gm_FreeCapacity(store, p->productionGood, 1) == 0) {
             txt_Format(text, TXT_NEV_PRODUKTION_LAGERSLOT_VOLL, bld,
-                       p->productionGood * 2 + 0x9a8);
+                       p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             strcpy(name, "_NACHRICHTEN_HS_04");
           } else if (gm_FreeCapacity(store, p->productionGood, 1) == 0) {
             txt_Format(text, TXT_NEV_PRODUKTION_KEIN_SLOT_FREI, bld,
-                       p->productionGood * 2 + 0x9a8);
+                       p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             strcpy(name, "_NACHRICHTEN_HS_05");
           } else {
             if (cm_TxStates_tbl[p->productionSlot].kind != 8)
               goto wait;
             txt_Format(text, TXT_NEV_PRODUKTION_ROHSTOFF_FEHLT, bld,
-                       p->productionGood * 2 + 0x9a8);
+                       p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
             if (bt->kind == 7)
               strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_01");
             else if (bt->kind == 8)
@@ -658,11 +658,11 @@ void he_RunProduktion(AIJOB *ev) {
     if (gm_Query(store->list, 1, 0, p->productionGood) != 0 &&
         gm_FreeCapacity(store, p->productionGood, 1) == 0) {
       txt_Format(text, TXT_NEV_PRODUKTION_LAGERSLOT_VOLL, bld,
-                 p->productionGood * 2 + 0x9a8);
+                 p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       strcpy(name, "_NACHRICHTEN_HS_04");
     } else if (gm_FreeCapacity(store, p->productionGood, 1) == 0) {
       txt_Format(text, TXT_NEV_PRODUKTION_KEIN_SLOT_FREI, bld,
-                 p->productionGood * 2 + 0x9a8);
+                 p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       strcpy(name, "_NACHRICHTEN_HS_05");
     } else {
       g = (&ai_Goods[p->productionGood]);
@@ -708,7 +708,7 @@ void he_RunProduktion(AIJOB *ev) {
       return;
     lacking:
       txt_Format(text, TXT_NEV_PRODUKTION_ROHSTOFF_FEHLT, bld,
-                 p->productionGood * 2 + 0x9a8);
+                 p->productionGood * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       if (bt->kind == 7)
         strcpy(name, "_NACHRICHTEN_ROHSTOFFMANGEL_HS_01");
       else if (bt->kind == 8)
@@ -971,7 +971,7 @@ void he_RunNewOccurrenceMsg(AIJOB *ev) {
     d2_SetForm(ev->slot->win, 0);
     io_PrintText((intptr_t)"HE_NEUE_VORKOMMEN_SUCHEN_MSG: Ich bin ein Bug !!! "
                            "%s gefunden!!",
-                 good * 2 + 0x9a8);
+                 good * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     ev->stage++;
     return;
   case 1:
@@ -2000,7 +2000,7 @@ void he_RunConstruction(AIJOB *e) {
             if ((ch->kind == 6 || ch->kind == 7) &&
                 ch->netId != ai_Chars[bld->owner].netId) {
               txt_Format(text, TXT_NEV_GEGNER_UPGRADE_NEUBAU, bld->owner,
-                         bld->type * 14 + 0x48e);
+                         bld->type * 14 + TXT_GEB_KEIN_GEBAEUDE_NAME);
               he_MessageBoxQuickjump(ch->netId, -1, text, 0, 0x607, bld->id, -1,
                                      0, "_NACHRICHTEN_HS_50");
             }

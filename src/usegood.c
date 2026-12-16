@@ -1129,7 +1129,7 @@ int ai_UseGoodTrialStep(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     cm_SendSkillsChanged(ch->netId);
     txt_Format(text, TXT_OBJ_SUB_FB_ERFOLG,
-               use->obj->id * 2 + TXT_OBJ_TUERRIEGEL_HILFE, found + 0x16b7);
+               use->obj->id * 2 + TXT_OBJ_TUERRIEGEL_HILFE, found + TXT_TALENTE);
     ai_UseObjPanel(text);
   }
   return 1;
@@ -1262,8 +1262,8 @@ int ai_UseGoodTwoTrialSteps(AICHAR *ch, G8USE *use) {
   if (ch->kind == 6) {
     cm_SendSkillsChanged(ch->netId);
     txt_Format(text, TXT_OBJ_SUB_FB_ERFOLG,
-               use->obj->id * 2 + TXT_OBJ_TUERRIEGEL_HILFE, second + 0x16b7,
-               first + 0x16b7);
+               use->obj->id * 2 + TXT_OBJ_TUERRIEGEL_HILFE, second + TXT_TALENTE,
+               first + TXT_TALENTE);
     ai_UseObjPanel(text);
   }
   return 1;

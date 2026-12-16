@@ -403,13 +403,13 @@ int gv_TableRecordText(char *out, int i) {
     txt_Format(out, t + 1, t, rec.cur);
     break;
   case 1:
-    txt_Format(out, t + 1, t, rec.cur + 0x13dd);
+    txt_Format(out, t + 1, t, rec.cur + TXT_ANTRAEGE_METHODEN_NIVEAU_PARAS);
     break;
   case 2:
-    txt_Format(out, t + 1, t, rec.cur + 0x13e6);
+    txt_Format(out, t + 1, t, rec.cur + TXT_ANTRAEGE_METHODEN_JANEIN_PARAS);
     break;
   case 3:
-    txt_Format(out, t + 1, t, rec.cur + 0x13ec);
+    txt_Format(out, t + 1, t, rec.cur + TXT_ANTRAEGE_METHODEN_GLAUBEN_PARAS);
     break;
   default:
     r = 0;
@@ -438,10 +438,10 @@ int gv_CrimeTextLaw2to8(char *out, CRIME r, int mode) {
   case 2:
     if (r.time.year < 0x75)
       txt_Format(out, text + TXT_STADTGESETZE_STADTGLAUBEN_VORWURF, &r.time,
-                 r.v1d + 0x13f9);
+                 r.v1d + TXT_STADTGESETZE_EVANG_KATHOL);
     else
       txt_Format(out, text + TXT_STADTGESETZE_STADTGLAUBEN_VORWURF, &r.time,
-                 r.v1d + 0x13fb);
+                 r.v1d + TXT_STADTGESETZE_EVANG_KATHOL_1517);
     break;
   case 3:
     txt_Format(out, text + TXT_STADTGESETZE_BUECHER_UND_PAMPHLETE_VORWURF,

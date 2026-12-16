@@ -113,7 +113,7 @@ found:
   k = util_Random(4) + 2.0;
   v = (int)(gm_GetWorth(p->id) * k * 0.01);
   txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, p->id, c->id,
-             r[i].kind + 0x253, v);
+             r[i].kind + TXT_AEMTER_MAENNLICH, v);
   cm_SendMoveGoodsUnchecked(m->id, p->netId, ai_OwnPlayer, v);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
@@ -607,7 +607,7 @@ int ai_MsgOfficeGroupRelationsType19(G14MSG *m) {
       s = 3;
     else
       return 0x400;
-    txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + 0x2a3, v);
+    txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + TXT_GILDENNAMEN, v);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
     return 0;
   }
@@ -725,7 +725,7 @@ int ai_MsgWorkerHealthLossType1d(G14MSG *m) {
     return 0x400;
   if (util_Random(2)) {
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, b,
-               (p->sex ? 0x230 : 0x20d) + (unsigned char)p->title, p->id);
+               (p->sex ? TXT_PERSONAL_WEIBLICH : TXT_PERSONAL_MAENNLICH) + (unsigned char)p->title, p->id);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
     x = (int)(p->f01c * 0.3);
     y = (int)(p->f01c * 0.1);
@@ -775,7 +775,7 @@ int ai_MsgWorkerKilledType1e(G14MSG *m) {
     return 0x400;
   if (util_Random(2)) {
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, b,
-               (p->sex ? 0x230 : 0x20d) + (unsigned char)p->title, p->id,
+               (p->sex ? TXT_PERSONAL_WEIBLICH : TXT_PERSONAL_MAENNLICH) + (unsigned char)p->title, p->id,
                p->id);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
     gm_AddHealth(p->id, (int)-(p->f01c + 1.0f));
@@ -1316,7 +1316,7 @@ int ai_MsgWorkerStop(G14MSG *m) {
     AIMSG msg;
 
     txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-               (p->sex ? 0x230 : 0x20d) + (unsigned char)p->title, p->id, b);
+               (p->sex ? TXT_PERSONAL_WEIBLICH : TXT_PERSONAL_MAENNLICH) + (unsigned char)p->title, p->id, b);
     he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
     memset(&msg, 0, sizeof(msg));
     msg.type = 0x31;
@@ -1460,7 +1460,7 @@ int ai_MsgWorkerAddSkillType2f(G14MSG *m) {
   if (s <= 0)
     return 0x400;
   cm_SendAddSkill(p->netId, 1, (signed char)min(s, util_Random(10) + 5));
-  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, 0x16b8, p->id, b);
+  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, TXT_TALENTE + 1, p->id, b);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -1500,7 +1500,7 @@ int ai_MsgWorkerLoseSkillType30(G14MSG *m) {
     return 0x400;
   cm_SendAddSkill(p->netId, 1, -(signed char)min(s, util_Random(10) + 5));
   txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, p->id, b, p->id,
-             0x16b8);
+             TXT_TALENTE + 1);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -1704,7 +1704,7 @@ int ai_MsgLoseGood(G14MSG *m) {
     return 0x400;
   e = a[util_Random(n)];
   cm_SendExSellObject(-1, c->netId, e->id, 1, ai_OwnPlayer, 0);
-  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, e->id * 2 + 0x9a8);
+  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, e->id * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -1743,7 +1743,7 @@ int ai_MsgAddSkill8to24Type3a(G14MSG *m) {
   if (d <= 0)
     return 0x400;
   cm_SendAddSkill(c->netId, s, (signed char)min(d, util_Random(0x11) + 8));
-  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + 0x16b7);
+  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + TXT_TALENTE);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -1764,7 +1764,7 @@ int ai_MsgLoseSkill6to17Type3b(G14MSG *m) {
   if (d <= 0)
     return 0x400;
   cm_SendAddSkill(c->netId, s, -(signed char)min(d, util_Random(0xc) + 6));
-  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + 0x16b7);
+  txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS, s + TXT_TALENTE);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }
@@ -1806,7 +1806,7 @@ int ai_MsgSeasonAilingType3d(G14MSG *m) {
   t = ai_Time_rec;
   gm_ClockToDate(&t, &d);
   txt_Format(buf, m->type + TXT_ZF_PERS_GELDPLUS_STEUERPLUS,
-             gm_Season(&d) + 0x4c);
+             gm_Season(&d) + TXT_JAHRESZEITEN);
   he_ShowNews(c->netId, c->netId, buf, strlen(buf) > 0x100, 0x603, 0);
   return 0;
 }

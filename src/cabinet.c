@@ -811,7 +811,7 @@ void ai_UnlockRoomWindow(AIBLD *rec, AIOBJ *room) {
   sv_FitForm(d2_LastWindow);
   d2_SetForm(win, 1);
   io_PrintText((intptr_t)"$C");
-  io_PrintText(TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE_ACTION, 0x4171,
+  io_PrintText(TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE_ACTION, TXT_AHM,
                price);
   d2_SetForm(win, 2);
   k = io_PrintText(TXT_NEV_DOMIZIL_ALCHIMIST_WUT_RAUM_RANDALE_CMD);

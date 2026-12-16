@@ -3690,10 +3690,10 @@ void sv_OpenBuildingPanel(AIBLD *b) {
   if (b->type != gb_KONTOR) {
     io_CharacterNameMarkup(b->owner, 2, 1, name);
     if (b->name[0] != 0)
-      io_PrintText((intptr_t)"$Z%s$A%s$A>%s<", name, b->type * 0xe + 0x48e,
+      io_PrintText((intptr_t)"$Z%s$A%s$A>%s<", name, b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
                    b->name);
     else
-      io_PrintText((intptr_t)"$Z%s$A%s", name, b->type * 0xe + 0x48e);
+      io_PrintText((intptr_t)"$Z%s$A%s", name, b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
   } else {
     io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
                  ai_PlayerSlotsArr[b->playerSlot].name);
@@ -3763,11 +3763,11 @@ void sv_OpenItemPanel(AIOBJ *p) {
       if (b->name[0] != 0)
         io_PrintText((intptr_t)"$Z%s$A>%s<$A%s",
                      b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME, b->name,
-                     p->type * 2 + 0x9a8);
+                     p->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
       else
         io_PrintText((intptr_t)"$Z%s$A%s",
                      b->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
-                     p->type * 2 + 0x9a8);
+                     p->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     } else
       io_PrintText((intptr_t)"$Z%s", p->type * 2 + TXT_OBJ_KEIN_OBJEKT_NAME);
     d2_SetForm(sv_PanelForm, 0);
@@ -3859,7 +3859,7 @@ void sv_OpenDefaultPanel(void) {
     d2_SetForm(sv_PanelForm, 1);
     io_CharacterNameMarkup(ai_FallbackBuilding->owner, 2, 1, name);
     io_PrintText((intptr_t)"$Z%s$A%s$A%s", name,
-                 ai_FallbackBuilding->type * 0xe + 0x48e,
+                 ai_FallbackBuilding->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
                  ai_FallbackBuilding->name);
     d2_SetForm(sv_PanelForm, 0);
     d2_WinOpenPic(((d2_WinsTbl[d2_LastWindow].w - 0x30) >> 1) - 1, 0x4c,
@@ -3980,11 +3980,11 @@ void sv_RefreshPanel(void) {
       io_CharacterNameMarkup(sv_PickedObject->owner, 2, 1, text);
       if (sv_PickedObject->name[0] != 0)
         io_PrintText((intptr_t)"$Z%s$A%s$A>%s<", text,
-                     sv_PickedObject->type * 0xe + 0x48e,
+                     sv_PickedObject->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME,
                      sv_PickedObject->name);
       else
         io_PrintText((intptr_t)"$Z%s$A%s", text,
-                     sv_PickedObject->type * 0xe + 0x48e);
+                     sv_PickedObject->type * 0xe + TXT_GEB_KEIN_GEBAEUDE_NAME);
     } else {
       io_PrintText((intptr_t)"$Z%s$A%s", TXT_GEB_KONTOR_NAME,
                    ai_PlayerSlotsArr[sv_PickedObject->playerSlot].name);

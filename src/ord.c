@@ -790,7 +790,7 @@ int ord_Job34Order(AICHAR *c, ORDMSG *m) {
   if (m->kind == 3 && c->kind == 6) {
     memset(buf, 0, sizeof buf);
     txt_Format(buf, TXT_PP_BILLIGES_RHETORIKTRAINING_HILFE,
-               (c->sex != 0 ? 0x29d : 0x275));
+               (c->sex != 0 ? (TXT_AEMTER_WEIBLICH + 34) : (TXT_AEMTER_MAENNLICH + 34)));
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
@@ -1548,7 +1548,7 @@ int ord_Flag800Order2(AICHAR *c, ORDMSG *m) {
     return 1;
   if (m->kind == 3 && c->kind == 6) {
     txt_Format(buf, TXT_PP_MEISTERSCHLEICHER_HILFE,
-               (c->sex != 0 ? 0x2a0 : 0x278), 0x16b9);
+               (c->sex != 0 ? (TXT_AEMTER_WEIBLICH + 37) : (TXT_AEMTER_MAENNLICH + 37)), TXT_TALENTE + 2);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
@@ -1592,7 +1592,7 @@ int ord_Flag200Order(AICHAR *c, ORDMSG *m) {
     txt_Format(
         buf, TXT_PP_HEERFUEHRER_HILFE,
         (c->sex != 0 ? TXT_AEMTER_WEIBLICH + 35 : TXT_AEMTER_MAENNLICH + 35),
-        0x16ba);
+        TXT_TALENTE + 3);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }
@@ -1636,7 +1636,7 @@ int ord_Flag400Order(AICHAR *c, ORDMSG *m) {
     txt_Format(
         buf, TXT_PP_MEISTERREDNER_HILFE,
         (c->sex != 0 ? TXT_AEMTER_WEIBLICH + 36 : TXT_AEMTER_MAENNLICH + 36),
-        0x16bb);
+        TXT_TALENTE + 4);
     ord_PrivilegeDialog(buf, 0, 0x657c7);
     return 2;
   }

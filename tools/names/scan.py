@@ -63,7 +63,7 @@ def literal(c, text):
     f=ex.start.file.name.replace('\\','/')
     s=text.get(f)
     if s is None:
-        try: s=open(f,'rb').read().decode('utf-8','replace')
+        try: s=open(f,'rb').read().decode('latin-1')  # byte offsets (libclang's) index it
         except Exception: return None
         text[f]=s
     sp=s[ex.start.offset:ex.end.offset]

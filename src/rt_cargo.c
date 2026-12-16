@@ -156,7 +156,7 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
         if (n > 0) {
           if (gm_CharCurrency(o, pl) < n * price) {
             io_TownDisplayName(ai_PlayerSlotsArr[pl].name, name);
-            txt_Format(buf, TXT_ROUTE_CITY_NO_MONEY, name, 0xc14, name, pl);
+            txt_Format(buf, TXT_ROUTE_CITY_NO_MONEY, name, TXT_OBJ_KARREN_GROSS_NAME, name, pl);
             he_ShowNews(o->netId, -1, buf, 0, 0x5ef, "");
           }
           cm_SendExSellObject(ci.stall->objId, st->objId, s[0], n, pl, price);

@@ -520,7 +520,7 @@ void hmt_Election(void) {
           cm_SendSetField(c->netId, 0x1cc, 4, office, 0);
           if (c->kind == 6 || c->kind == 7) {
             txt_Format(text, TXT_NEW_AMT_ANNOUNCE,
-                       (c->sex ? 0x27b : 0x253) + type);
+                       (c->sex ? TXT_AEMTER_WEIBLICH : TXT_AEMTER_MAENNLICH) + type);
             he_ShowNews(c->netId, -1, text, 0, 0x5fd, "_NACHRICHTEN_NEU_14");
           }
         }
