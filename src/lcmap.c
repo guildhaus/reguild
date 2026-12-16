@@ -1436,13 +1436,13 @@ void ai_ShowTributeClaimNews(AICHAR *collectorRec, AICHAR *payerRec) {
     he_ShowNews(payer->netId, -1, ai_NewsText, 0, 0x5fb, "");
   }
 }
-/* 0x5a8e10, the tavern helper's news (201 B, a reasoned guess at the texts' meaning): the helper gets the text
+/* 0x5a8e10, the church service helper's news (texts TXT_MESSAGES_PREDIGT_*) (201 B, a reasoned guess at the texts' meaning): the helper gets the text
    0x20c1 with the owner's id and the building (event 0x5fb) when it is a kind 6 / 7 character; then the text
    0x20c2 with the building, the owner's id, the owner's sex variant (0x20c3 / 0x20c4, from the byte +9) and the
    helper's id goes to every other kind 6 / 7 character of the 0x300 ai_Chars records (event 0x5ec). Its only
-   caller is the tavern event's run handler (0x542590) when the tavern record's helper figure +0x1e is let go */
+   caller is the church service run handler (0x542590) when the sermon object's helper figure +0x1e is let go */
 
-void ai_ShowTavernHelperNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
+void ai_ShowSermonNews(AICHAR *ownerRec, AICHAR *helperRec, int bld) {
   AICHAR *owner;
   AICHAR *helper;
   AICHAR *c;

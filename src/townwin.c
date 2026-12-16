@@ -1824,7 +1824,7 @@ void ai_SermonWindow(AIBLD *bld) {
     msg.flags = 2;
     msg.to = ai_PlayerChar->netId;
     msg.fromId = bld->id;
-    msg.tavern.mode = 0;
+    msg.service.mode = 0;
     slot = cm_SendLongMessage(&msg);
     while (slot != -1 && cm_GetSlotState(slot) == 0)
       sv_RunFrame(0, 0x677c7);

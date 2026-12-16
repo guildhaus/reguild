@@ -82,7 +82,7 @@ typedef struct
   AIJOB *ev;    /* 0x8, the attack event */
   AIJOB *found; /* 0xc, the watch event that saw it, 0 at the start */
 } HEDETECT;
-typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an hour from now as AITIME, of
+typedef union HESOLDMSG { /* the data of the sys message 4 he_RunObjectUpgrade sends: an hour from now as AITIME, of
                              which the building and the object overwrite the first 8 bytes (the
                              original's order) */
   AITIME due;
@@ -188,7 +188,7 @@ int sprintf(char *buf, const char *fmt, ...);
 void ai_ShowTributeDelayedNews(struct AICHAR *param_1);
 void ai_ShowTributeCollectNews(struct AICHAR *param_1);
 void ai_ShowTributeClaimNews(struct AICHAR *param_1, struct AICHAR *param_2);
-void ai_ShowTavernHelperNews(struct AICHAR *param_1, struct AICHAR *param_2,
+void ai_ShowSermonNews(struct AICHAR *param_1, struct AICHAR *param_2,
                              int param_3);
 unsigned int ai_MarriageTest(int param_1, int param_2);
 void gm_ChangeRelationToJobs(unsigned short a, int b);
@@ -275,7 +275,7 @@ float gm_MeanLiking(int c, int n, int *ids);
    the rate +0xc4 is (gm_MeanLiking (+8, 8, +0x8c) - 0.5) * 0.25 and the counter +0xc8 is 0; every character whose job +0x17c is
    this event joins the group of the building +0xb8; the next run is one minute ahead */
 
-void he_AllocIncomeEvent(AIJOB *e) {
+void he_AllocExtraction(AIJOB *e) {
   AIBLD *b;
   AICHAR *rec;
   double d;
@@ -296,7 +296,7 @@ void he_AllocIncomeEvent(AIJOB *e) {
   }
   gm_AddTime(&e->end, 0, 0, 1);
 }
-/* 0x568be0, the run handler of the running income event 3 (its alloc handler he_AllocIncomeEvent): without its
+/* 0x568be0, the run handler of the running income event 3 (its alloc handler he_AllocExtraction): without its
    building (incomeBld) every character on the event leaves the group and the event is freed. The building's owner
    counts unless it is the player's character. Stage 0 goes to 1. Stage 1 goes to 2 when no workers are left (the
    words +0x14 / +0x18); else the factor is 1 + 0.01 * the building's skill (gm_BuildingSkill); every 60 minutes
@@ -308,7 +308,7 @@ void he_AllocIncomeEvent(AIJOB *e) {
    news 0x1bb7 ("_NACHRICHTEN_HS_07"), the characters leave the group and the event is freed; clock60 takes the
    due clock, which moves 5 seconds on. Stage 2 goes back to 1 while workers are left, else the characters leave
    the building's group and the event is freed (stage -1 when the building is gone); -1 / -2 free it too */
-void he_RunIncomeEvent(AIJOB *ev) {
+void he_RunExtraction(AIJOB *ev) {
   AIBLD *bld;
   float factor;
   float amount;
@@ -792,18 +792,18 @@ void he_RunProduktion(AIJOB *ev) {
 /* 0x56a100, the allocation handler of a search event 8 / 9: both clocks (end and clock60) start at the event's
    start clock, and the end is a random 0 .. 59 minutes later (kind 4) */
 
-void he_AllocSearchEvent(AIJOB *e) {
+void he_AllocDepositSearch(AIJOB *e) {
   e->end = e->start;
   e->clock60 = e->start;
   gm_AddTime(&e->end, 4, util_Random(0x3c), 0);
 }
-/* 0x56a170, the run handler of the search event 8 ("Suchen", he_AllocSearchEvent): stage 0 goes to 1; stage 1 frees
+/* 0x56a170, the run handler of the search event 8 ("Suchen", he_AllocDepositSearch): stage 0 goes to 1; stage 1 frees
    the event when no workers are left (the words +0x14 / +0x18), else waits for the due clock; then, with its building
    (else stage -1), the workers find (random(batch * 40) + batch * 40) times their number of the good (AIGOOD.batch),
    handed to the event's store (cm_SendExSellObject from nobody), the building's owner gets the news 0x1bb8
    ("_NACHRICHTEN_HS_08"), the workers join the building's group and the event is freed; -1 / -2 send the workers off
    and free it */
-void he_RunSearchEvent(AIJOB *ev) {
+void he_RunDepositSearch(AIJOB *ev) {
   AIJOB *s = ev;
   AIBLD *bld;
   char text[0x200];
@@ -855,13 +855,13 @@ void he_RunSearchEvent(AIJOB *ev) {
 /* 0x56a360, the allocation handler of the search event 9: both clocks (end and clock60) start at the event's start
    clock, and the end is 7 hours and a random 30 .. 59 minutes later */
 
-void he_AllocSearch9(AIJOB *e) {
+void he_AllocNewDepositSearch(AIJOB *e) {
   e->end = e->start;
   e->clock60 = e->start;
   gm_AddTime(&e->end, 7, util_Random(0x1e) + 0x1e, 0);
 }
 
-/* 0x56a3d0, the run handler of the search event 9 (the second "Suchen" activity, he_AllocSearch9): stage 0 goes to 1;
+/* 0x56a3d0, the run handler of the search event 9 (the second "Suchen" activity, he_AllocNewDepositSearch): stage 0 goes to 1;
    stage 1 frees the event when no workers are left (the words +0x14 / +0x18), else waits for the due clock; then,
    with its building (else stage -1), the first good of the kind 0x17 with a count of 1 in the source object's list
    (gm_Query key 4) is found: one more of it goes to the source, three of every good the building can make
@@ -869,7 +869,7 @@ void he_AllocSearch9(AIJOB *e) {
    (random(batch * 30) + batch * 30) times the workers of it to the event's store; the owner gets the news 0x1bb8
    ("_NACHRICHTEN_HS_08"). The workers join the building's group and the event is freed; -1 / -2 send the
    workers off and free it */
-void he_RunSearch9(AIJOB *ev) {
+void he_RunNewDepositSearch(AIJOB *ev) {
   AIJOB *s = ev;
   AIBLD *bld;
   AIOBJ *src;
@@ -1261,11 +1261,11 @@ wait:
 done:
   he_FreeEvent(ev);
 }
-/* 0x56b380, the allocation handler of the research event 0xc (he_RunResearch): both clocks (end and clock60) start
+/* 0x56b380, the allocation handler of the research event 0xc (he_RunBuildObject): both clocks (end and clock60) start
    at the event's start clock, the end is one minute later, and the order's countdown words (wbc, limit, rounds)
    are cleared */
 
-void he_AllocResearch(AIJOB *ev) {
+void he_AllocBuildObject(AIJOB *ev) {
   AIJOB *r = ev;
 
   ev->end = ev->start;
@@ -1282,7 +1282,7 @@ void he_AllocResearch(AIJOB *ev) {
    the object the order made (+0xb8, the reply's AIOBJ.objId) is kept and 0x20 rounds (+0xc0 / +0xc4) are
    counted from now; stage 2 looks the object up each minute (gm_FindById) and at the end of the countdown hooks
    its scene object into the building (init_HookObject) and frees the event */
-void he_RunResearch(AIJOB *e) {
+void he_RunBuildObject(AIJOB *e) {
   AIJOB *r = e;
   AIOBJ *o;
 
@@ -2129,7 +2129,7 @@ void he_FreeEventNow(AIJOB *r) { he_FreeEvent(r); }
 /* 0x56d050, registers the event types of the construction / production group (called by 0x53d4b0): the alloc / run pairs of 3, 4, 5, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0x4c, 0x4d and the type texts of 3, 4, 8, 9; 0 = ok, 1 = a registration failed */
 
 int he_RegisterEventTypes03(void) {
-  if (he_SetEventHandlers(HE_ABBAU, he_AllocIncomeEvent, he_RunIncomeEvent) != 0)
+  if (he_SetEventHandlers(HE_ABBAU, he_AllocExtraction, he_RunExtraction) != 0)
     return 1;
   sv_RegisterActivity(3, "Abbau", 1, 0x501, 0xac);
   if (he_SetEventHandlers(HE_PRODUKTION, he_AllocProduktion, he_RunProduktion) != 0)
@@ -2137,17 +2137,17 @@ int he_RegisterEventTypes03(void) {
   sv_RegisterActivity(4, "Produktion", 1, 0x4ff, 0xac);
   if (he_SetEventHandlers(HE_PRODUKTION_FERTIG_MSG, he_FreeEventNow, he_NoHandlerB) != 0)
     return 1;
-  if (he_SetEventHandlers(HE_VORKOMMEN_SUCHEN, he_AllocSearchEvent, he_RunSearchEvent) != 0)
+  if (he_SetEventHandlers(HE_VORKOMMEN_SUCHEN, he_AllocDepositSearch, he_RunDepositSearch) != 0)
     return 1;
   sv_RegisterActivity(8, "Suchen", 1, 0x500, 0xac);
-  if (he_SetEventHandlers(HE_NEUE_VORKOMMEN_SUCHEN, he_AllocSearch9, he_RunSearch9) != 0)
+  if (he_SetEventHandlers(HE_NEUE_VORKOMMEN_SUCHEN, he_AllocNewDepositSearch, he_RunNewDepositSearch) != 0)
     return 1;
   sv_RegisterActivity(9, "Suchen", 1, 0x500, -1);
   if (he_SetEventHandlers(HE_NEUE_VORKOMMEN_SUCHEN_MSG, he_NoHandlerB, he_RunNewOccurrenceMsg) != 0)
     return 1;
   if (he_SetEventHandlers(HE_AI_WATCH_TRANSPORT, he_AllocTrade, he_RunTrade) != 0)
     return 1;
-  if (he_SetEventHandlers(HE_OBJEKT_BAUEN, he_AllocResearch, he_RunResearch) != 0)
+  if (he_SetEventHandlers(HE_OBJEKT_BAUEN, he_AllocBuildObject, he_RunBuildObject) != 0)
     return 1;
   if (he_SetEventHandlers(HE_GEBAEUDE_BAUEN, he_AllocGebaeudeBauen, he_RunConstruction) != 0)
     return 1;

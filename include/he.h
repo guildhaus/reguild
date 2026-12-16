@@ -175,7 +175,7 @@ int he_SumApEventCosts(int key);
 void he_PostEvent6d(void);
 void he_PostEvent6b(void);
 void he_PostEvent7a(void);
-void he_PostEvent2b(void);
+void he_PostChurchServices(void);
 void he_PostPlayerEvents86a2(void);
 void he_PostWorkshopEvents98(void);
 void he_InnStaffLeave(void);
@@ -204,7 +204,7 @@ void he_CharIllness(
         value); /* 0x5417d0, a character's illness: carried away ("Unfall") or dead, with the boss's news */
 void he_AllocStammtisch(struct AIJOB *r);
 
-void he_RunTribute(struct AIJOB *ev);
+void he_RunPamphlet(struct AIJOB *ev);
 void he_DrawPairPicks(struct AIJOB *ev, struct AICHAR *a, struct AICHAR *b);
 void he_AllocCourtship(struct AIJOB *ev);
 void he_DuelAccepted(struct AIJOB *ev, struct AICHAR *p2, struct AICHAR *p3);
@@ -215,7 +215,7 @@ void he_RunRandomMessage(struct AIJOB *ev);
 
 void he_AllocPatrol(struct AIJOB *ev);
 
-void he_AllocTribute(struct AIJOB *ev);
+void he_AllocPamphlet(struct AIJOB *ev);
 
 void he_SpawnFounders(void);
 extern const float he_FounderOdds[5]; /* 0x5eebc4 */
@@ -230,20 +230,20 @@ void he_StammtischCommand(
     unsigned cmd, struct AIBLD *inn, struct AIOBJ *table,
     int figId); /* 0x541b40, the inn meeting hears of a table request: join / leav / cler / exec / new */
 
-void he_AllocTavern(struct AIJOB *ev);
+void he_AllocChurchService(struct AIJOB *ev);
 
-void he_RunTavern(struct AIJOB *ev);
+void he_RunChurchService(struct AIJOB *ev);
 
-void he_AllocQuarrel(struct AIJOB *ev);
-void he_RunQuarrel(struct AIJOB *ev);
+void he_AllocThreat(struct AIJOB *ev);
+void he_RunThreat(struct AIJOB *ev);
 
-void he_RunMasterExam(struct AIJOB *ev);
+void he_RunDenounceMsg(struct AIJOB *ev);
 
 void he_AllocFeast(struct AIJOB *ev);
 
-void he_AllocOffer(struct AIJOB *ev);
+void he_AllocTrial(struct AIJOB *ev);
 
-void he_RunWeddingOffer(struct AIJOB *ev);
+void he_RunTrial(struct AIJOB *ev);
 
 void he_RunStammtisch(struct AIJOB *ev);
 

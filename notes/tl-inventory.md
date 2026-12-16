@@ -1179,7 +1179,7 @@ nicht laden..."; "_FONT" |
 | address | size | what the bytes show |
 |---|---:|---|
 | 0x00531c90 | 37 | ≈ he_AllocRandomHalf (1 shared calls/strings, 64 bytes in our link); not called directly |
-| 0x00532690 | 80 | ≈ he_StartExam (1 shared calls/strings, 80 bytes in our link); strings "_NACHRICHTEN_HS_28"; not called directly |
+| 0x00532690 | 80 | ≈ he_AllocDueInTwo (1 shared calls/strings, 80 bytes in our link); strings "_NACHRICHTEN_HS_28"; not called directly |
 | 0x00536fd0 | 62 | ≈ he_AllocNextDay (1 shared calls/strings, 64 bytes in our link) |
 | 0x00537400 | 61 | ≈ he_AllocRandomHalf (2 shared calls/strings, 64 bytes in our link) |
 | 0x00537640 | 159 | ≈ he_RunFinePayment (3 shared calls/strings, 160 bytes in our link) |
@@ -1193,7 +1193,7 @@ nicht laden..."; "_FONT" |
 
 | address | size | what the bytes show |
 |---|---:|---|
-| 0x00542990 | 1247 | ≈ he_RunCustomers (26 shared calls/strings, 1280 bytes in our link); calls _ftol x2; 2 COM calls; strings "$2AEinwohnerlimit erreicht!"; "dummy_EINGANG"; "_NACHRICHTEN_HS_00" |
+| 0x00542990 | 1247 | ≈ he_RunHireWorker (26 shared calls/strings, 1280 bytes in our link); calls _ftol x2; 2 COM calls; strings "$2AEinwohnerlimit erreicht!"; "dummy_EINGANG"; "_NACHRICHTEN_HS_00" |
 | 0x00542e70 | 24 | - |
 
 ### he_b

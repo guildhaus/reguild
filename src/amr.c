@@ -964,7 +964,7 @@ void ai_RollStudyOffers(AICHAR *ch, AISTUDYOFFER *out) {
     out[i].price = (int)(k * f[i]);
   }
 }
-/* 0x494a30, whether the examinee b passes the guild master a's master exam (the event he_RunFeastExam): no when
+/* 0x494a30, whether the examinee b passes the guild master a's master exam (the event he_RunFeastInvitation): no when
    the master's partner is the examinee, else 1 when the examinee's liking plus 2.5 per level he is above the
    master reaches a random * 75 */
 

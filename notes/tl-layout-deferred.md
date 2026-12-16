@@ -1939,7 +1939,7 @@ tl:0x1473780): `D3DDISPLAYMODE d8_DisplayMode[2]`, [0] used (our form).
   find nothing better. The 14 functions (tl_fit_state.txt, `mid` indexing): path (128,7) at its end, d3_sm (176,6)
   before d3_GetHeightAt and (16,1) at its end, gzio (48,4) before gzgetc, infcodes (320,30) before inflate_codes,
   inflate (224,1) before inflateSyncPoint, d2 (112,2) before d2_DrawText, amr_b (160,24) before
-  ai_DecideMayorTownHall, ls (288,5) before ls_LoadScene and (32,1) at its end, he_b (224,19) before he_AllocSearch9
+  ai_DecideMayorTownHall, ls (288,5) before ls_LoadScene and (32,1) at its end, he_b (224,19) before he_AllocNewDepositSearch
   and (112,16) before he_CollectChild, alchwin (144,9) before ai_AlchemistRescheduleWindow, domizmsg (208,12) before
   ai_DomizilMessagePlace. Names, bodies, places ours; no addrs line.
 - Left: the `return 0` survivor (497 KB) and cd3dxcodec's groups (3.7 KB). With the minimal-function model no state
@@ -2644,7 +2644,7 @@ fell again (ICF, its row); gm_LoadTables is byte. Removing the exe's d3_Transfor
 src/tl/d3_engine.c (not in the image, now unreferenced) moves the empty group's survivor again (d3t_InflateObjectTree,
 main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene, d3_Shutdown fall): they stay in the copy for now
 (/OPT:REF drops them).
-With he_RunDueNow and he_StartExam at their TL places in he_person (tl:0x5318e0 / 0x5320e0) d3t_InflateObjectTree,
+With he_RunDueNow and he_AllocDueInTwo at their TL places in he_person (tl:0x5318e0 / 0x5320e0) d3t_InflateObjectTree,
 main_Init, gm_ReleaseCharacter, d3_DeflateScene, d3_InflateScene and d3_Shutdown are byte again (ICF, their rows
 stay); he_ReleaseEvents and the two D3DX jpeg members fell again (their rows).
 With the TL's empty ch_InflateModel (ch.c) the empty group's survivor moved again: d3t_InflateObjectTree, main_Init,
@@ -3106,7 +3106,7 @@ groups 57, differing 0`.
 
 They are minimal functions under CLAUDE.md's removed-code rule (what the units lost is unknown; name, body and
 place are ours, the comment at each says so). The top of the sort with them: root pivot (1456, 51)
-(he_RunFeastExam, crossing 7003), then (128, 13) main_Init, (58, 1), (32, 3), (6, 1); the (5, 1) run starts with
+(he_RunFeastInvitation, crossing 7003), then (128, 13) main_Init, (58, 1), (32, 3), (6, 1); the (5, 1) run starts with
 ??1CD3DXCodec_DXT2 and ??1CD3DXCodec_D3DX_A16R16G16B16, the (3, 0) run has ??0NeighborInfo<G> in front of
 ??0D3DXCOLOR.
 

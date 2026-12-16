@@ -97,7 +97,7 @@ typedef struct AIBLD { /* 0xa9 bytes, ai_lpBuildings[256] */
                 ahm; /* 0x65, of the alchemist's building: its alchemist record (ahm_types.h,
                         ahm.c's ahm_AllocAhmInfo) */
             int hostage; /* 0x65, of a thieves' guild: -1 while it holds no kidnapped character (reasoned:
-                            ai_CalcMeisterDiebe posts the kidnap event 0x3c only then, he_AllocEvent3c
+                            ai_CalcMeisterDiebe posts the kidnap event 0x3c only then, he_AllocKidnap
                             cancels one otherwise) */
           };
           union {
@@ -169,7 +169,7 @@ typedef struct AIBTYPE { /* 0x24d bytes, ai_BTypesPtr[] */
         jobBytes; /* 0x223, the first of the six job ids of the kind (the bytes 0x223 .. 0x228,
                     0-terminated: f3gm.c gm_PermissionBits scans them for a job) */
     unsigned char jobs
-        [6]; /* 0x223, the six job ids (he_RunHire gives the hired character jobs[i]) */
+        [6]; /* 0x223, the six job ids (he_RunHireMaster gives the hired character jobs[i]) */
   };
   char pad229[6];
   unsigned char

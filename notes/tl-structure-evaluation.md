@@ -131,7 +131,7 @@ d2_DrawPic, d2_DissolveStep, d3_DeflateObject: none in the image), which is dele
 ### Functions defined elsewhere in the TL
 
 10 functions sit at another place in the TL, each written twice under the switch (`#ifndef` at the exe's place,
-`#ifdef` at the TL's): within a unit evtc_RunScript2 (evtc), he_AllocCustomersHire (he_c), he_StartExam,
+`#ifdef` at the TL's): within a unit evtc_RunScript2 (evtc), he_AllocHire (he_c), he_AllocDueInTwo,
 he_AllocNextDay, he_AllocRandomHalf, he_RunFinePayment (he_person); across units he_RunDueNow (he -> he_person),
 he_AllocDueIsStart (he_c -> he_grave), he_FreeEventNow (he_secret -> he_b), ai_CreateCityPoint (lc -> main).
 

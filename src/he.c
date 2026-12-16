@@ -54,7 +54,7 @@
    AIJOB.plunder* (0x8a), AIJOB.plunderDeal* (0x8b), AIJOB.masterwork* (0x8c), AIJOB.graveCare* (0x8d), AIJOB.deathDue* (0x8e),
    AIJOB.graveTraining* (0x8f) and AIJOB.meeting* (0x90), AIJOB.meetScene* / EVTSCRIPT.tag (the meeting scene object 0x91), AIJOB.graveLease* (the grave
     lease answer 0x92), AIJOB.gypsy* (the gypsy approach 0x9d), AIJOB.curse* (the curse 0x9e), AIJOB.trialCase* (the trial 0xa0) and AIJOB.circus* (the circus show 0xa1), and over AIOBJ
-   the tavern's object 0x1b5 (AIOBJ.sermon: text1 / text2 / priest / enabled hold its hired helper); the hint table he_Hints_arr (0x6fa260, HEHINT), the tip
+   a church's sermon object 0x1b5 (ob_THEMA_PREDIGT, AIOBJ.sermon: text1 / text2 / priest / enabled hold its hired helper); the hint table he_Hints_arr (0x6fa260, HEHINT), the tip
    order he_TipOrder_gzu2 (0x6fa1e0) and the tip texts TXT_HINTS_D (0x1442430) are typed (the scene, voice and activity
    names are string literals of he / he_b, not objects). AIJOB's fields between
    0x14 and 0xac are named only as the message's words; a member added to AIJOB / AIMSG / G28REC can flip other
@@ -162,7 +162,7 @@ typedef struct
   AIJOB *ev;    /* 0x8, the attack event */
   AIJOB *found; /* 0xc, the watch event that saw it, 0 at the start */
 } HEDETECT;
-typedef union HESOLDMSG { /* the data of the sys message 4 he_RunSale sends: an hour from now as AITIME, of
+typedef union HESOLDMSG { /* the data of the sys message 4 he_RunObjectUpgrade sends: an hour from now as AITIME, of
                              which the building and the object overwrite the first 8 bytes (the
                              original's order) */
   AITIME due;
@@ -1345,9 +1345,9 @@ void he_PostEvent6b(void) { HE_ONCE(0x6b) }
 /* 0x53f100, posts the event 0x7a (once) */
 
 void he_PostEvent7a(void) { HE_ONCE(0x7a) }
-/* 0x53f190, posts the tavern event 0x2b for every building of kind 5 / 7 that has none yet (the message's fromId is the
+/* 0x53f190, posts the church service event 0x2b (HE_GOTTESDIENST) for every church (gt_KIRCHE) that has none yet (the message's fromId is the
    building); once one building has its event, the rest of the walk posts nothing */
-void he_PostEvent2b(void) {
+void he_PostChurchServices(void) {
   AIMSG m;
   int found = 0;
   AIJOB *ev;
@@ -1367,7 +1367,7 @@ void he_PostEvent2b(void) {
       m.flags = 2;
       m.to = ai_PlayerChar->netId;
       m.fromId = b->id;
-      m.tavern.mode = 0;
+      m.service.mode = 0;
       cm_SendLongMessage(&m);
     }
   }
@@ -2218,7 +2218,7 @@ void he_InnReport(void) {
 /* 0x540fe0, the daily event checks */
 
 void he_DailyEventChecks(void) {
-  he_PostEvent2b();
+  he_PostChurchServices();
   he_PostPlayerEvents86a2();
   he_PostEvent67();
   he_ClearInnDarkCorner();
@@ -2477,7 +2477,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
                          0);
 }
 /* 0x541a50, the run handler of the event types 0x29 / 0x2f / 0x25: sets the event's end clock (AIJOB.end) to
-   ai_Time_rec, so it is due at once. The TL defines it in he_person (tl:0x5318e0, before he_RunMasterExam; the TL's
+   ai_Time_rec, so it is due at once. The TL defines it in he_person (tl:0x5318e0, before he_RunDenounceMsg; the TL's
    he_CharIllness tl:0x52fdf0 ends at he_AllocStammtisch tl:0x530070) */
 #ifndef DCP_TARGET_tl
 void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
@@ -2487,7 +2487,7 @@ void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
 void ai_ShowTributeDelayedNews(struct AICHAR *param_1);
 void ai_ShowTributeCollectNews(struct AICHAR *param_1);
 void ai_ShowTributeClaimNews(struct AICHAR *param_1, struct AICHAR *param_2);
-void ai_ShowTavernHelperNews(struct AICHAR *param_1, struct AICHAR *param_2,
+void ai_ShowSermonNews(struct AICHAR *param_1, struct AICHAR *param_2,
                              int param_3);
 unsigned int ai_MarriageTest(int param_1, int param_2);
 void gm_ChangeRelationToJobs(unsigned short a, int b);

@@ -381,7 +381,7 @@ typedef struct
                             0x4c9110) */
   int id; /* 0x00, the crime record (CRIME.id) whose proof is dropped */
   int netId; /* 0x04, the character's netId the proof is paired with (ai_Evidence) */
-  int value; /* 0x08, unread by the handler; 0 at its only call (he_AllocFight) */
+  int value; /* 0x08, unread by the handler; 0 at its only call (he_AllocBlackmail) */
 } G17DROPEVIDENCEMSG;
 
 typedef struct
@@ -1002,7 +1002,7 @@ typedef struct G28REC {
     struct {        /* 0x7c, of an auction (kind 10, cm_RunAuction) */
       int building; /* 0x7c, the id of the building auctioned (gm_BuildQuery 1, 1) */
       int price;  /* 0x80, the start price */
-      int zero84; /* 0x84, only seen written 0 by he.c's auction event (he_RunAuctionEvent), no reader known */
+      int zero84; /* 0x84, only seen written 0 by he.c's auction event (he_RunLeaseAuction), no reader known */
     } auction;
     struct
     { /* 0x7c, of a fight (kind 3, posted by he.c's raid / ambush events; cm_RunFight,

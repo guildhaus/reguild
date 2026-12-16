@@ -11,11 +11,11 @@ typedef struct JOBTALENTS { /* 6 bytes, one per job at 0x61a688 */
 } JOBTALENTS;
 
 typedef struct
-    GMHANDOUT { /* 12 bytes, gm_HandOutMoney's out record (he_RunTavern's local) */
+    GMHANDOUT { /* 12 bytes, gm_HandOutMoney's out record (he_RunChurchService's local) */
   int count;    /* 0x0, the number of characters paid */
   int sum;      /* 0x4, the sum paid (the caller takes it from the owner) */
   struct AICHAR *
-      partner; /* 0x8, the partner the relation is sent to, 0: none (the tavern's hired helper) */
+      partner; /* 0x8, the partner the relation is sent to, 0: none (the church service's hired preacher) */
 } GMHANDOUT;
 
 typedef struct

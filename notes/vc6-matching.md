@@ -401,7 +401,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
 
 - **Size queue s11 (all byte or padded size by these, one round each)**:
   - Arms that each end `release; free; return;` where the original duplicates ONE such block into both: the arms as
-    `if (id == 0) {..} else if (id == 1) {..}` with the release / free / return once after them (he_RunMasterExam).
+    `if (id == 0) {..} else if (id == 1) {..}` with the release / free / return once after them (he_RunDenounceMsg).
   - A switch whose stage 0 tail cross-jumps into stage 1's in the original (ours the reverse): `break` in every
     case instead of `return` (he_RunGraveyardWorkers).
   - An `add esp` merged across the arms' join in the original (`add esp,0x14` after the shared call), ours `add
@@ -431,12 +431,12 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     return last: the search loop breaks with a found flag and the returns follow the loop (`if (!found) return
     -1; if (r < 0) return -1; return c[r]->netId;`); the returns inside the loop, a `for (;;)` / `while` form
     or `if (i == 0)` after a break loop (an extra `test; jne`) are not it (ai_TrustedOfFour byte).
-  - Stage 0 of he_RunTavern: an AI owner with no object gets its OWN day-later block (`if (t != 0) { if
+  - Stage 0 of he_RunChurchService: an AI owner with no object gets its OWN day-later block (`if (t != 0) { if
     (choose) hire else later } else later`); `t != 0 && choose` (any arm order or inversion, VC6 canonicalizes
     them all) shares one block and costs a send call (7 vs 6).
   - A field value block (`no`, `none`, `noId`, `out[3]` sent by address to cm_AddFieldDelta / gm_HandOutMoney)
     declared at function scope: the next pointer load waits for their stores; declared in the block that fills
-    them, the load moves above them (all four needed) (he_RunTavern).
+    them, the load moves above them (all four needed) (he_RunChurchService).
   - A sum the original computes once and reuses (`movsx y; movsx h; add`), ours reassociated (`h - f6->h + y`)
     and computed again for the next statement: the sum assigned inside the test and reused (`py < (bottom =
     o->y + o->h) - f6->h` .. `a = bottom - f0->h - py`); no spelling of the plain sum moves it, a statement
@@ -1056,7 +1056,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - **Frame slot ties at equal counts: a store written in two merged arms**: sb_UnloadSampleBank's ret and i
     both counted 3 (c2frame; i reached it first and took the lower slot): the guards nested, `if (sb_Used) {
     if (bank) {..} else ret = -1; } else ret = -1;` (two -1 stores, merged late, count twice): byte.
-  - **A pointer temp that only feeds one assignment is the expression**: he_RunIncomeEvent's `rec =
+  - **A pointer temp that only feeds one assignment is the expression**: he_RunExtraction's `rec =
     &ai_CharsT[bld->owner]; if (rec != he_PlayerCh) owner = rec;` as one condition with the address written
     twice (scratch rotation regs 26 -> byte); ai_GraveHauntContact's b carried into msg.arg[0] is a store in
     each arm of one if / else-if chain (regs 18 -> byte, size +1). The reverse at a call: the argument sum
@@ -1074,7 +1074,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     tests the loaded value, not the n copy.
   - **Parentheses decide a fild's place**: gm_FormatAmount `((strlen(a) - 1) / 3.0f) + strlen(a)` (the
     quotient's fild after the second strlen; casts, double and reciprocal forms = control).
-  - **Nested ifs for a fallback (no flag)**: he_AllocFight's place = a's home, else b's home as `if (home)
+  - **Nested ifs for a fallback (no flag)**: he_AllocBlackmail's place = a's home, else b's home as `if (home)
     place = home->id; else { home = b->bld2; if (home) place = home->id; }` (the flat reassignment + one
     test swapped the place / home registers).
   - **It was a meaning bug**: d3_MirCreateOutline cleared `pts` bytes (the asm clear macro read the pts
@@ -1353,7 +1353,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     gm_PlayerFactor(sum, ..)` (no v there): sum shares member's slot as in the original; with `idx = 0;` before
     `member = 0;` byte. A pointer-walked id loop as a plain index loop gave the same code (kept, plainer).
   - **The first operand of an == between two record fields is loaded first**: `j->ownerCh == e->ownerCh`
-    (he_AllocEvent32: every scratch register after it rotated; byte).
+    (he_AllocPromotion: every scratch register after it rotated; byte).
   - **add esp of two consecutive calls merged in the original, ours split at a join**: write the second call at
     the end of each arm (he_CreateGfxInfo's d3if_SelectScene(scene, 1) after the sprintf and after
     he_CreateGfxObject: the arms' add esp merge, the tails cross-jump; then a 4-store permutation, byte;
@@ -1470,7 +1470,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - **Two callee-saved registers swapped between a pointer parameter and a value local**: count the exit
     statements. he_RunGypsyCurse wrote `he_FreeEvent(ev); return;` for a == 0 AND at the end (ev 33 against n 32 in
     `c2trace --prio`: the extra free block is +2 for ev); nesting the money part under `if (a != 0) { .. }` with one
-    free at the bottom took ev below n (byte). The same in he_RunTrialSteps' case 1, the other way round: the
+    free at the bottom took ev below n (byte). The same in he_RunUniversity' case 1, the other way round: the
     original had the early `if (teacher == 0) { end; send; return; }` and the same end written again after the
     news; VC6 cross-jumps the second copy into case 0's (byte, size +2).
   - **A local copied from a record field just stored** (`clk.year = c->w028; year = clk.year;` instead of `year =
@@ -1485,7 +1485,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - **`mov ebx, K` held across a loop for an `__int64` argument, `xor eax,eax; push eax; push ebx`**: the mask was a
     `union { struct { unsigned lo, hi; } s; __int64 q; }` local (he_b.c's kinds): `kinds.s.lo = K; kinds.s.hi = 0;
     ..(kinds.q)` keeps lo in a register and builds hi per call. An `unsigned` or `__int64` local is folded into
-    `push 0; push K` (he_RunCharPayouts byte).
+    `push 0; push K` (he_RunTownFestival byte).
   - **One callee-saved register for a saved value and a later index, `mov edi,eax` after a lea from eax**: the
     store went through the global directly (`d2_Wins[d2_LastWindow].scrollY = 0;`) and the index local was taken
     after it (`win = d2_LastWindow;`): ai_AmountPageSwitch byte.
@@ -1598,7 +1598,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     block before the `jb` that skips `arg[1] = 4` (open).
   - Tool: `permute.py` + `dcp try` of 5040 orders took about 7 minutes and holds the daemon (every other dcp call
     waits); `sort` behind it buffers the rows until the end.
-  - Left with notes: he_RunHire (the arg temps of gm_JobCost: flip.py names only the deletion of bt), ord_LevelOrder
+  - Left with notes: he_RunHireMaster (the arg temps of gm_JobCost: flip.py names only the deletion of bt), ord_LevelOrder
     (r = 4 block between the kind-3 and kind-1 code with one shared return), veg_LoadModel (the heights load as a
     register candidate), d3d_EnumDeviceCallback (D3_COPY temps in dead parameter slots), gm_UpdatePrices (the
     p * 17 hoist common to three arms), ai_AmountMenu (the loop-top r = 0 skipped on entry), he_RunBurn (the case
@@ -1616,7 +1616,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     the named fr / nf held, and the pressure spills the difference into the slot that then sorts first
     (ch_CheckAniMorph 86 -> byte; climb's `inline:fr` found the first half).
   - **`and eax,0x5f; add eax,0x130; .. add eax,ecx` where ours has one `lea [eax+ecx+0x130]`**: a ternary of the
-    two constants, `(c->sex != 0 ? 0x18f : 0x130) + t->job`, not `(sex ? 0x5f : 0) + 0x130 + job` (he_RunTrialEvent
+    two constants, `(c->sex != 0 ? 0x18f : 0x130) + t->job`, not `(sex ? 0x5f : 0) + 0x130 + job` (he_RunApprenticeship
     94 -> byte; the rest of the function followed).
   - **The store of an address-taken local sunk behind the next call's pushes**: block scope again
     (`{ int year; year = ai_Time.year; cm_BeginFieldBlock(..); cm_AddFieldDelta(.., &year); .. }`):
@@ -1764,7 +1764,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     = 0;` (he_RunOfficeAward 76 -> 9). The original still branches for the last arm (xor before the chain, no
     setne / dec / and): the form that gives both is open.
   - **`goto insert` / `goto shift` in a slot search**: a found flag (`found = 1; break;` in both arms, the insert
-    under `if (found)`): the identical code (he_RunAuctionEvent). Writing the insert out in both arms with
+    under `if (found)`): the identical code (he_RunLeaseAuction). Writing the insert out in both arms with
     `break` was closer (52) but not cross-jumped: +16 bytes, a size-queue entry more.
   - **`inc edi; cmp edi,6; jl` closing a row loop whose head tests `j < max` with jae**: the index is an int
     (ai_FillWeddingTab). **`inc ebp` after the multiply chain of a pointer computation**: `n0++;` after the
@@ -1773,7 +1773,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - Left with notes: ai_FillQuarrelTab (n 33 takes ebx before max -52), gm_PartnerStep (mate picks ebp although
     ebx is free: the block shape decides), cm_DuelShotAction (J reached before the sample subtree: a cross-jumped
     copy?), d3_CornerCB, cm_RunDuel (one scratch rotation from the news argument), he_RunOfficeAward (the sex in
-    al across the rep movsd), he_RunAuctionEvent (n's stack home: one combined search test gives it), ord_ComputeStatistics
+    al across the rep movsd), he_RunLeaseAuction (n's stack home: one combined search test gives it), ord_ComputeStatistics
     (VC6's shared 1 / cntf), ai_FillWeddingTab (roles[5] after the test: 47 ins at +1 instruction), rt_LoadRoutes
     (the r pointer form: frame 0xc, i spilled).
 
@@ -1805,7 +1805,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - **Two characters' ids re-read after a memset / rep stosd in ours, the original comparing two registers (`cmp
     dx,bp`) and reusing them for the record fill**: the ids as `unsigned short` locals read once (`theirs =
     p->chr; mine = e->chr; if (theirs != mine) { memset(&party..); party.members[0] = ai_CharInts[mine][0]; ..`):
-    the memset does not kill them (he_RunGathering 122 -> 72, size 1454 -> 1486 of 1497; int locals 80, the other
+    the memset does not kill them (he_RunCountryPatrol 122 -> 72, size 1454 -> 1486 of 1497; int locals 80, the other
     read order 74).
   - **Layout loops with hand induction locals (`for (j = 0, off = 0; ..; j++, off += 0xca)`, `colY += 0x80`)**:
     the products written out (`rows[i].x = j * 0xca (+ 0x65)`, `rows[i].y = col * 0x80 + step`): VC6 builds the
@@ -1833,7 +1833,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     bytes, size equal; one rotation left).
   - Left with notes: lc_UpdateGoodsReserves (the cursor K in ecx where the original has eax: the original computes
     the IV init and the entry test from K, ours from i), he_RunSixGroupEvent (n takes eax, one rotation), d3_InflateObject, ai_KidnapWindow (the 1 is no candidate in ours),
-    cm_Attack (g / k ranks: one k reference fewer swaps them), he_RunGathering (the not-found block last: every search spelling is one
+    cm_Attack (g / k ranks: one k reference fewer swaps them), he_RunCountryPatrol (the not-found block last: every search spelling is one
     code), rd_PathToRoad (i in ebx, g->cells re-read per row), ai_Miracle (case slot packing, one rotation),
     d3s_ShadowTriangle (y outranks minY; the original computes y in minY's ebp).
 
@@ -1923,7 +1923,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
     tails**: the cleanup written out at each exit (`if (bld == 0) { if (e->slot != 0) he_ReleaseSlot(ev);
     he_FreeEvent(ev); return; }`, the same for the plain free). VC6 cross-jumps the copies into one block itself,
     and the parameter's register piece then ends where the original's does (the stage tails reload ev from the
-    argument slot and share their news / free blocks): he_RunFeastExam 186 -> byte, size 1577 -> 1455 = the
+    argument slot and share their news / free blocks): he_RunFeastInvitation 186 -> byte, size 1577 -> 1455 = the
     original, in one variant. The guide's first rule (replace the goto first) for a whole handler; he_RunTrade's
     goto done / wait / moving written out (18 combinations) was worse: its labels are a real shared tail.
   - **A flag initialised in its declaration at the top (`int leaving = 0, idle = 1;`) where the original keeps
@@ -1949,7 +1949,7 @@ Where the pushes and pops sit, how many epilogue copies there are, shared agains
   - Left with notes: he_RunHerbGathering (0 a register candidate in ours, savings 0; -1 from the entry; text /
     line tie in the frame packer), path_Search1 (the start cell a word local in map's dead slot), sv_MouseCamera
     (my / 32000 / -32000 register ranks; HF / AF kept on the FPU after the store), init_SyncSceneObjects (a in
-    ebx with 16-bit compares in the part loop), he_RunCustomers (one scratch rotation from the first JobCost; a
+    ebx with 16-bit compares in the part loop), he_RunHireWorker (one scratch rotation from the first JobCost; a
     stage 2 candidate re-rotates it).
 
 - **Deep s51 (large drafts: the 8 with the fewest instructions at 232-246 of the draft pool without notes here: 1
@@ -7138,7 +7138,7 @@ Frame size, slot order, holes, shared slots, dead parameter slots, block-scoped 
 - **A call result stored into a slot nobody reads (`mov [esp+N],eax` after the call, ours keeps it in eax)**: the
   slot is a local whose address goes to a call in another arm, used for this value too: one `AIOBJ *o;` for
   `o = cm_GetSlotValue(..); r->objId = o->objId;` and `gm_FindById(0, (int *)&o, ..)` instead of a `g` plus a
-  `bo[1]` (he_RunResearch byte; the store also schedules the next push first).
+  `bo[1]` (he_RunBuildObject byte; the store also schedules the next push first).
 - **Four scalars inside two AIARG records' slots (recA / recB at s1+0 / +4, cntA / cntB at s2+0 / +4)**: a local
   joins a slot at most twice its size, so a 4-byte scalar never shares a 24-byte record's slot; two 12-byte
   arrays can: `AIBLD *spare[3]; int count[3];` indexed by type - 1, with the records block-scoped (ai_DecideMayor
@@ -7884,13 +7884,13 @@ Store order in a fill, hoisted loads and sunk stores, statement order effects, `
   event pointer must outrank the count by a few points: the statement after an `if (n != 0) { .. }` written in
   both arms (`.. cm_SendNewParty(&party); e->end = ai_Time; } else e->end = ai_Time;`, VC6 merges the copies,
   the references count twice); `flip.py --want 'sub esp, <frame>'` named it (a statement moved into the if),
-  then climb `--ops move,swap` from that variant: byte (he_RunAuctionEvent).
+  then climb `--ops move,swap` from that variant: byte (he_RunLeaseAuction).
 - **A search loop whose break path re-tests the found pointer (`test ebp,ebp; je notfound` behind the break),
   the not-found block laid after the hit's block**: the loop walks its own pointer and the found one mirrors it
   (`q = he_FindEvent(..); p = q; if (q != 0) do { if (match(q)) break; q = he_NextEvent(); p = q; } while (q
   != 0); if (p != 0 && ..)`): the facts (tests, the deref) are on q, so p's test stays; the `if (q) do .. while`
   form gives the layout (a plain `while` / `for` puts the not-found block after the first test). A `p = 0`
-  + `p = q; break;` form decides the test again (he_RunGathering byte).
+  + `p = q; break;` form decides the test again (he_RunCountryPatrol byte).
 - **lea operand order `[ecx+eax+2]` vs `[eax+ecx+2]` of a sum against a CSE reused in a later compare** (`t->size +
   plants[i].x + 2` and `plants[i].x - t->size - 2` in a reach test, size reused for the z test): every spelling,
   type and loop form was one code, flip hit only meaning-changing deletions over the whole function; the CSE was
@@ -8128,7 +8128,7 @@ How arguments are pushed, a call written in both arms, parameter and return type
   ternary with the sum written twice, `r->target = a + b >= 100 ? 100 : a + b;` (a CSE temporary, not a
   variable) (he_AllocCartRepair byte).
 - **A constant argument pushed after an `_ftol` call (ours pushes it before)**: the converted value was a named
-  int local assigned before the call (`d = (int)(f * 10.0f + 1.0f) * mul; f(a, b, d, 1);`; he_RunTribute byte).
+  int local assigned before the call (`d = (int)(f * 10.0f + 1.0f) * mul; f(a, b, d, 1);`; he_RunPamphlet byte).
 - **Outer arguments pushed before the inner call**: the calls were nested in the argument list. `add esp,4` after
   each call, `and eax,0xffff; add eax,esi; push eax; push 0xc; call`: `f(g(12) + 1, g(n) + base)`; unmasked `add
   eax,esi` = int-returning callee (amt_CreateApplicant byte). `f(a, -1, g, (util_Random(n) & 0xffff) + k, own,
@@ -10601,7 +10601,7 @@ the bytes no portable form gives.
   HEHANDLER[0xa8]) and the registration takes it (he_SetEventHandlers(int, HEHANDLER, HEHANDLER): the `(void *)fn`
   casts go); (4) the queries that return the record (he_FindEvent / he_NextEvent / he_CreateEvent) return it typed
   and the int / char * result locals become AIJOB *; (5) the aliases go last, one commit: every one of 242 compiled
-  to the same code (only he_RunTribute's, reassigned, stays). Every step was the same code; the grade moves were
+  to the same code (only he_RunPamphlet's, reassigned, stays). Every step was the same code; the grade moves were
   declaration-set tie-breaks of the new typedef / forward declarations.
 - **A K&R declaration of a registered handler in front of a typed registration draws C4113** (`void
   he_FreeEventNow();` against HEHANDLER): give the forward declaration the prototype; a K&R duplicate after a
@@ -11029,7 +11029,7 @@ the bytes no portable form gives.
   uses (AIJOB.constructBld, rounds, steps, meetStart, the training.talent / guests[3] / groupSize views) moves into
   that kind's struct, in place of its `/* 0x..: AIJOB.name */` pad, and the readers of the other name read the
   kind's (hireJob for the hire event 7's job index where the master windows read hireTitle == 0; offerWho[0..4]
-  where he_AllocOffer / ai_EvalLeastLikedOfEvent read partner1 / partner2 / guests[]). A reader that indexes past a
+  where he_AllocTrial / ai_EvalLeastLikedOfEvent read partner1 / partner2 / guests[]). A reader that indexes past a
   member array as the original does (he_FindMeetingRoom's n % 4 + 1 reaching the fifth word, circusObjs[0]) gets
   a union member spanning both with `@original`, not an out-of-bounds index of the four-word array. Every reader
   stayed the same code; the removed and added members move declaration-set tie-breaks in every unit that includes

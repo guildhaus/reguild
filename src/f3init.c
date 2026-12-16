@@ -2570,7 +2570,7 @@ void init_OpenTown(void) {
   he_PostEvent6d();
   he_PostEvent6b();
   he_PostEvent7a();
-  he_PostEvent2b();
+  he_PostChurchServices();
   for (i = 0; i < 0x2ff; i++) {
     c = &ai_Chars[i];
     if (c->kind == 6 || c->kind == 7 || c->kind == 5 || c->kind == 3 ||
