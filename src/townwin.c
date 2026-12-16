@@ -349,7 +349,7 @@ void ai_GuildCashWindow(AIBLD *bld) {
   int money;
   int win;
 
-  room = gm_Query(bld->objList, 2, 6, 0, 0x115);
+  room = gm_Query(bld->objList, 2, 6, 0, ob_STADTKASSE);
   money = gm_SumListAmounts(room->list, ai_OwnPlayer);
   win = d2_OpenForm(0, 0, "locations\\zunfthaus\\gildenkasse");
   d2_CentreViewWindows(win);
@@ -444,7 +444,7 @@ void ai_CitizenRightWindow(AIBLD *b) {
 
   me = &ai_Chars[ai_PlayerId];
   worth = gm_GetGoodsValue(me);
-  cash = gm_Query(b->objList, 2, 6, 0, 0x115);
+  cash = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   bought = 0;
   if (worth < 16000) {
     char text[0x100];
@@ -797,16 +797,16 @@ void ai_GuildCashPayWindow(AIBLD *bld) {
   payBtn = -1;
   text = 0;
   type = &ai_BTypesPtr[bld->type];
-  box = gm_Query(bld->objList, 2, 6, 0, 0x142);
+  box = gm_Query(bld->objList, 2, 6, 0, ob_ZUNFTKASSE);
   cash = gm_SumListAmounts(box->list, ai_OwnPlayer);
   worth = gm_GetGoodsValue(&ai_Chars[ai_PlayerId]);
-  if (type->kind == 0x17 && ai_Chars[ai_PlayerId].secondOffice == 0x1e)
+  if (type->kind == gt_ZUNFTHAUS_PARFUMEURE && ai_Chars[ai_PlayerId].secondOffice == 0x1e)
     master = 1;
-  else if (type->kind == 0x18 && ai_Chars[ai_PlayerId].secondOffice == 0x1f)
+  else if (type->kind == gt_ZUNFTHAUS_SCHMIEDE && ai_Chars[ai_PlayerId].secondOffice == 0x1f)
     master = 1;
-  else if (type->kind == 0x19 && ai_Chars[ai_PlayerId].secondOffice == 0x20)
+  else if (type->kind == gt_ZUNFTHAUS_STEINMETZ && ai_Chars[ai_PlayerId].secondOffice == 0x20)
     master = 1;
-  else if (type->kind == 0x1a && ai_Chars[ai_PlayerId].secondOffice == 0x21)
+  else if (type->kind == gt_ZUNFTHAUS_TISCHLER && ai_Chars[ai_PlayerId].secondOffice == 0x21)
     master = 1;
   else
     master = 0;
@@ -1299,7 +1299,7 @@ void ai_DonationWindow(AIBLD *bld) {
   cancelBtn = giveBtn = slider = -1;
   if (bld == 0 || bld->owner == 0xffff || bld->owner == ai_PlayerId)
     return;
-  box = gm_Query(bld->objList, 2, 6, 0, 0xe8);
+  box = gm_Query(bld->objList, 2, 6, 0, ob_SPENDENKAESTCHEN);
   if (box == 0)
     return;
   total = (float)(max(gm_GetWorth(ai_PlayerId), 1) +
@@ -1410,7 +1410,7 @@ void ai_IndulgenceWindow(AIBLD *bld, AIOBJ *room) {
       x = (200.0f - gm_Liking(ai_PlayerId, bld->owner, 1)) * 0.01f;
     price = (int)(guilt * x * worth);
     price = (int)min(max(price * 0.1, 3200.0), 320000.0);
-    if (ai_InventoryHas(&ai_Chars[ai_PlayerId], OBJ_TRUNK_DES_7_SINNS))
+    if (ai_InventoryHas(&ai_Chars[ai_PlayerId], ob_TRUNK_DES_7_SINNS))
       price /= 2;
   }
   win = d2_OpenForm(0, 0, "Locations\\Kirche\\Ablass2");
@@ -1805,7 +1805,7 @@ void ai_SermonWindow(AIBLD *bld) {
   payBtn = 0;
   if (bld == 0 || bld->owner == 0xffff || bld->owner != ai_PlayerId)
     return;
-  sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
+  sermon = gm_Query(bld->objList, 1, 0, ob_THEMA_PREDIGT);
   if (sermon == 0) {
     settings.sermon.text1 = -1;
     settings.sermon.text2 = -1;
@@ -1850,7 +1850,7 @@ void ai_SermonWindow(AIBLD *bld) {
     if (d3_Time - lastTime > 100 && state != 3) {
       lastTime = d3_Time;
       changed = 1;
-      sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
+      sermon = gm_Query(bld->objList, 1, 0, ob_THEMA_PREDIGT);
       if (sermon != 0 && bld->owner == ai_PlayerId) {
         if (sermon->sermon.enabled == 0) {
           state = 0;
@@ -1949,7 +1949,7 @@ void ai_SermonWindow(AIBLD *bld) {
         cfg.classMask[1] = (unsigned int)(gypsyFilter >> 32);
         txt_Format(title, TXT_MN_GOTTESDIENST_INIT_KANZEL_KEIN_THEMA_JA);
         priest = ai_AmountMenu(&cfg, title, 0, 0);
-        sermon = gm_Query(bld->objList, 1, 0, OBJ_THEMA_PREDIGT);
+        sermon = gm_Query(bld->objList, 1, 0, ob_THEMA_PREDIGT);
         if (priest != 0 && priest->netId != -1 && sermon != 0) {
           text1 = util_Random(8);
           text2 = util_Random(8);
@@ -2069,7 +2069,7 @@ void ai_ChurchListener(AIBLD *building, AIOBJ *room) {
                                txt_Ptrs[TXT_MN_BESITZERTAUFE_INFOZEILE], 0x16);
     }
     if (building->owner != ai_PlayerId && building->owner != 0xffff) {
-      confessionRoom = gm_Query(building->objList, 2, 6, 0, 0xf2);
+      confessionRoom = gm_Query(building->objList, 2, 6, 0, ob_KIRCHE_BEICHTSTUHLRAUM);
       if (confessionRoom != 0)
         beichtstuhl =
             sv_RegisterNamePlate("ob_KIRCHE_BEICHTSTUHLRAUM",
@@ -2138,7 +2138,7 @@ void ai_DungeonPlanWindow(AIBLD *bld) {
   int n = 0;
   int i;
 
-  room = gm_Query(bld->objList, 1, 0, OBJ_GEFAENGNIS_ZELLE);
+  room = gm_Query(bld->objList, 1, 0, ob_GEFAENGNIS_ZELLE);
   if (room == 0)
     return;
   win = d2_OpenForm(0, 0, "locations\\kerker\\kerkerplan");

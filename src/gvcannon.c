@@ -96,23 +96,23 @@ void gv_BuildingCannon(AIBLD *o, unsigned *balls, unsigned *kind) {
 
   *kind = 0;
   *balls = 0;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x265) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_DREIFACHKANONE) != 0)
     *balls = 2;
   else
-    *balls = (gm_Query(bld->objList, 2, 6, 0, 0x263) != 0);
-  if (gm_Query(bld->objList, 2, 6, 0, 0x264) != 0) {
+    *balls = (gm_Query(bld->objList, 2, 6, 0, ob_DOPPELKANONE) != 0);
+  if (gm_Query(bld->objList, 2, 6, 0, ob_KARTAESCHE) != 0) {
     *kind = 4;
     return;
   }
-  if (gm_Query(bld->objList, 2, 6, 0, 0x262) != 0) {
+  if (gm_Query(bld->objList, 2, 6, 0, ob_HUNDERT_PFUENDER) != 0) {
     *kind = 3;
     return;
   }
-  if (gm_Query(bld->objList, 2, 6, 0, 0x25e) != 0) {
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SCHRAPPNELL) != 0) {
     *kind = 2;
     return;
   }
-  *kind = (gm_Query(bld->objList, 2, 6, 0, 0x25a) != 0);
+  *kind = (gm_Query(bld->objList, 2, 6, 0, ob_EISENKUGEL) != 0);
 }
 /* 0x4ef260, the scatter of the building o's cannon (am.c 0x4a6ae0 passes them to ai_ScatterShot): *spread = 0.02 and
    *speedSpread = 0.2 (0.017 / 0.17 with item 0x25c in its object list), minus 0.003 / 0.03 with item 0x25f and
@@ -124,15 +124,15 @@ void gv_CannonScatter(AIBLD *o, float *spread, float *speedSpread) {
 
   x = 0.02f;
   y = 0.2f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x25c) != 0) {
+  if (gm_Query(bld->objList, 2, 6, 0, ob_KIMME_UND_KORN) != 0) {
     x = 0.0169999991f; /* the original's constant is 0x3c8b4395, one ulp below 0.017f */
     y = 0.17f;
   }
-  if (gm_Query(bld->objList, 2, 6, 0, 0x25f) != 0) {
+  if (gm_Query(bld->objList, 2, 6, 0, ob_GEZOGENER_LAUF) != 0) {
     x = x - 0.003f;
     y = y - 0.03f;
   }
-  if (gm_Query(bld->objList, 2, 6, 0, 0x260) != 0) {
+  if (gm_Query(bld->objList, 2, 6, 0, ob_FADENKREUZ) != 0) {
     x = x - 0.004f;
     y = y - 0.04f;
   }
@@ -147,11 +147,11 @@ float gv_CannonItemFactor(AIBLD *o) {
 
   bld = o;
   x = 1.0f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x259) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SCHWARZPULVERLADUNG) != 0)
     x = 1.05f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x25b) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_LANGES_ROHR) != 0)
     x = x + 0.05f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x261) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_MELONITLADUNG) != 0)
     return x + 0.05f;
   return x;
 }

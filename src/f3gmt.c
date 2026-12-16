@@ -576,7 +576,7 @@ void gm_SyncMarket(unsigned p) {
   list[5] = 0x97;
   list[6] = 0x2db;
   list[7] = 0;
-  ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
+  ai_MarketBuilding = gm_BuildQuery(1, 5, gt_MARKTPLATZ);
   if (ai_MarketBuilding == 0)
     return;
   stock = gm_StockBlocks_abu7[p].goods;
@@ -585,8 +585,8 @@ void gm_SyncMarket(unsigned p) {
       stock[i].amount = 0;
     b = gm_BuildQuery(1, 6);
     while (b != 0) {
-      if (ai_BTypesPtr[b->type].kind != 10) {
-        o = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
+      if (ai_BTypesPtr[b->type].kind != gt_MARKTPLATZ) {
+        o = gm_Query(b->objList, 1, 0, ob_POTENTIAL);
         for (i = 0; o != 0 && i < 0x55; i++) {
           {
             g = &stock[i];
@@ -610,9 +610,9 @@ void gm_SyncMarket(unsigned p) {
       g = &gm_StockBlocks_abu7[p].goods[i];
       o = gm_Query(ai_MarketBuilding->objList, 1, 0, g->marketKind);
       if (o != 0) {
-        o2 = gm_Query(o->list, 1, 0, OBJ_POTENTIAL);
+        o2 = gm_Query(o->list, 1, 0, ob_POTENTIAL);
         if (o2 == 0) {
-          h = cm_SendExSellObject(o->objId, -1, OBJ_POTENTIAL, 1, ai_OwnPlayer, 0);
+          h = cm_SendExSellObject(o->objId, -1, ob_POTENTIAL, 1, ai_OwnPlayer, 0);
           GM_WAIT(h);
           o2 = (AIOBJ *)cm_GetSlotValue(h);
         }
@@ -637,7 +637,7 @@ void gm_SyncMarket(unsigned p) {
       int cnt = 0;
 
       o = gm_Query(ai_MarketBuilding->objList, 1, 0, list[i]);
-      if (o != 0 && (o2 = gm_Query(o->list, 1, 0, OBJ_POTENTIAL)) != 0) {
+      if (o != 0 && (o2 = gm_Query(o->list, 1, 0, ob_POTENTIAL)) != 0) {
         o2 = gm_Query(o2->list, 1, 5);
         while (o2 != 0) {
           cnt++;
@@ -655,8 +655,8 @@ void gm_SyncMarket(unsigned p) {
     return;
   }
   b = gm_FindPlayerBuilding(p);
-  if (b != 0 && (a1 = gm_Query(b->objList, 2, 0, OBJ_IMPORTLAGER, 6)) != 0 &&
-      (o2 = gm_Query(b->objList, 2, 0, OBJ_EXPORTLAGER, 6)) != 0) {
+  if (b != 0 && (a1 = gm_Query(b->objList, 2, 0, ob_IMPORTLAGER, 6)) != 0 &&
+      (o2 = gm_Query(b->objList, 2, 0, ob_EXPORTLAGER, 6)) != 0) {
     cm_BeginSendGroup();
     for (i = 0; i < 0x55; i++) {
       rec = stock[i];
@@ -697,7 +697,7 @@ void gm_RefreshGoodsLists(unsigned p) {
   list[5] = 0x97;
   list[6] = 0x2db;
   list[7] = 0;
-  ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
+  ai_MarketBuilding = gm_BuildQuery(1, 5, gt_MARKTPLATZ);
   if (ai_MarketBuilding == 0)
     return;
   stock = gm_StockBlocks_abu7[p].goods;
@@ -707,8 +707,8 @@ void gm_RefreshGoodsLists(unsigned p) {
     stock[i].amount = 0;
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
-    if (ai_BTypesPtr[b->type].kind != 10) {
-      o = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
+    if (ai_BTypesPtr[b->type].kind != gt_MARKTPLATZ) {
+      o = gm_Query(b->objList, 1, 0, ob_POTENTIAL);
       for (i = 0; o != 0 && i < 0x55; i++) {
         g = &stock[i];
         if (g->item != 0 && gm_Query(o->list, 1, 0, g->item) != 0) {
@@ -729,7 +729,7 @@ void gm_RefreshGoodsLists(unsigned p) {
     g = &stock[i];
     o = gm_Query(ai_MarketBuilding->objList, 1, 0, g->marketKind);
     if (o != 0) {
-      o = gm_Query(o->list, 1, 0, OBJ_POTENTIAL);
+      o = gm_Query(o->list, 1, 0, ob_POTENTIAL);
       if (g->amount != 0 && gm_Query(o->list, 1, 0, g->item) == 0)
         gm_CreateObject(o->objId, g->item, 1);
     }
@@ -737,7 +737,7 @@ void gm_RefreshGoodsLists(unsigned p) {
   for (i = 0; list[i] != 0; i++) {
     cnt = 0;
     o = gm_Query(ai_MarketBuilding->objList, 1, 0, list[i]);
-    if (o != 0 && (o2 = gm_Query(o->list, 1, 0, OBJ_POTENTIAL)) != 0) {
+    if (o != 0 && (o2 = gm_Query(o->list, 1, 0, ob_POTENTIAL)) != 0) {
       o2 = gm_Query(o2->list, 1, 5);
       while (o2 != 0) {
         cnt++;
@@ -922,7 +922,7 @@ float gm_StockPrice(int p, int n) {
   good = (char *)ai_Goods + id * 0x41;
   mk = gm_FindMarketObject(id);
   if (mk == 0 && p != ai_OwnPlayer && (b = gm_FindPlayerBuilding(p)) != 0)
-    mk = gm_Query(b->objList, 2, 0, OBJ_IMPORTLAGER, 6);
+    mk = gm_Query(b->objList, 2, 0, ob_IMPORTLAGER, 6);
   count = 0.0f;
   if (mk != 0) {
     o = gm_Query(mk->list, 1, 0, id);
@@ -1347,24 +1347,24 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
   f3gm_ObjectCount++;
   memset(&r->kindData, 0, 0x1f);
   switch (proto) {
-  case OBJ_DUNKLE_ECKE:
+  case ob_DUNKLE_ECKE:
     r->recs[0] = -1;
     r->recs[1] = -1;
     r->recs[2] = -1;
     r->cornerYear = ai_Time_rec.year - 1;
     break;
-  case OBJ_STAMMTISCH:
+  case ob_STAMMTISCH:
     r->seats[0] = -1;
     r->seats[1] = -1;
     r->seats[2] = -1;
     r->seats[3] = -1;
     break;
-  case OBJ_GEFANGENENLITERATUR:
+  case ob_GEFANGENENLITERATUR:
     r->lvl1c = 6;
     break;
-  case OBJ_KARREN:
-  case OBJ_KARREN_MITTEL:
-  case OBJ_KARREN_GROSS:
+  case ob_KARREN:
+  case ob_KARREN_MITTEL:
+  case ob_KARREN_GROSS:
     if (b != 0)
       r->holderId = ai_Chars[b->owner].netId;
     else if (o != 0)
@@ -1384,7 +1384,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       r->bldId = b->id;
     else
       r->bldId = -1;
-    load = gm_CreateObject(r->objId, OBJ_LAGERFLAECHE_TRANSPORT, 1);
+    load = gm_CreateObject(r->objId, ob_LAGERFLAECHE_TRANSPORT, 1);
     load->count = r->type - 0x133;
     scene = 0;
     load->lvl1c = (unsigned char)r->type - 0x33;
@@ -1408,7 +1408,7 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
       pos.y = 0;
       pos.z = 0;
     }
-    if (proto != OBJ_KARREN_GROSS) {
+    if (proto != ob_KARREN_GROSS) {
       pick = util_Random(3);
       if (pick == 0)
         model = ch_Create("arbeiter_KARREN", &pos.v);
@@ -1422,11 +1422,11 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     ch_PreloadAnims(model, 1, "bewegung/karren_ziehen");
     init_HookObject(model->obj, r, 1);
     sprintf(model->obj->name, "sp_%i", r->objId);
-    if (proto == OBJ_KARREN)
+    if (proto == ob_KARREN)
       cart = d3_CreateObject(0, &pos.v, &rot, "ob_KARREN_klein");
-    else if (proto == OBJ_KARREN_MITTEL)
+    else if (proto == ob_KARREN_MITTEL)
       cart = d3_CreateObject(0, &pos.v, &rot, "ob_KARREN_mittel");
-    else if (proto == OBJ_KARREN_GROSS)
+    else if (proto == ob_KARREN_GROSS)
       cart = d3_CreateObject(0, &pos.v, &rot, "ob_KARREN_GROSS");
     else
       cart = 0;
@@ -1464,17 +1464,17 @@ AIOBJ *gm_CreateObject(int id, int proto, int n) {
     r->job24 = 0;
     d3if_SelectScene(saved, 1);
     break;
-  case OBJ_PISTOLE:
-  case OBJ_ARMBRUST:
+  case ob_PISTOLE:
+  case ob_ARMBRUST:
     r->usesLeft = 0xf;
     break;
-  case OBJ_BOMBE:
-  case OBJ_TOPFGRANATE:
+  case ob_BOMBE:
+  case ob_TOPFGRANATE:
     r->usesLeft = 6;
     break;
-  case OBJ_ALCHIMISTENKAMMER:
-  case OBJ_KANONENTURM:
-  case OBJ_GEHEIMKABINETT:
+  case ob_ALCHIMISTENKAMMER:
+  case ob_KANONENTURM:
+  case ob_GEHEIMKABINETT:
     r->lab.broken = 0;
     r->lab.repair = 0;
     break;
@@ -1627,13 +1627,13 @@ int gm_CollectOffers(int goods) {
         f3gmt_NOffers_cnt++;
       }
     } else {
-      s = gm_Query(b->objList, 2, 6, 0, 0xff);
+      s = gm_Query(b->objList, 2, 6, 0, ob_POTENTIAL);
       if (s != 0 && gm_Query(s->list, 1, 0, goods) != 0) {
         gm_Offers_xx7[f3gmt_NOffers_cnt].bld = b;
         gm_Offers_xx7[f3gmt_NOffers_cnt].stored = 1;
         f = 1;
       }
-      mk = gm_Query(b->objList, 2, 6, 0, 0x2a);
+      mk = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
       if (mk != 0 && (o = gm_Query(mk->list, 1, 0, goods)) != 0) {
         gm_Offers_xx7[f3gmt_NOffers_cnt].bld = b;
         gm_Offers_xx7[f3gmt_NOffers_cnt].market = (int)mk;
@@ -1675,17 +1675,17 @@ AIOBJ *gm_FindMarketObject(int id) {
   int i;
 
   if (ai_MarketBuilding != 0) {
-    l[0] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE);
-    l[1] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_STEINMETZ_WIRT);
-    l[2] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_PARFUM_KRAEUTER);
-    l[3] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_ROHSTOFFE);
-    l[4] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_IMPORTEUR);
-    l[5] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_KIRCHE);
-    l[6] = gm_Query(ai_MarketBuilding->objList, 1, 0, OBJ_MARKTSTAND_OKKULT);
+    l[0] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_TISCHLER_SCHMIEDE);
+    l[1] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_STEINMETZ_WIRT);
+    l[2] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_PARFUM_KRAEUTER);
+    l[3] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_ROHSTOFFE);
+    l[4] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_IMPORTEUR);
+    l[5] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_KIRCHE);
+    l[6] = gm_Query(ai_MarketBuilding->objList, 1, 0, ob_MARKTSTAND_OKKULT);
     l[7] = 0;
     for (i = 0; l[i] != 0; i++) {
       if (gm_Query(l[i]->list, 2, 6, 0, id) != 0)
-        return gm_Query(l[i]->list, 1, 0, OBJ_LAGERFLAECHE_ALLGEMEIN);
+        return gm_Query(l[i]->list, 1, 0, ob_LAGERFLAECHE_ALLGEMEIN);
     }
   }
   return 0;
@@ -1695,7 +1695,7 @@ AIOBJ *gm_FindMarketObject(int id) {
 AIBLD *gm_FindPlayerBuilding(int p) {
   AIBLD *b;
 
-  b = gm_BuildQuery(1, 0, 0x47);
+  b = gm_BuildQuery(1, 0, gb_KONTOR);
   while (b != 0) {
     if (b->playerSlot == p)
       return b;
@@ -1852,22 +1852,22 @@ int gm_FreeBuilding(AIBLD *b) {
   if (b->owner != 0xffff && ai_Chars[b->owner].kind == 6)
     ai_FreeProdSetting(b->id);
   switch (b->type) {
-  case 0x1e:
+  case gb_WALDSTUECK:
     if (b->plants != 0) {
       mem_Free(b->plants);
       b->plants = 0;
     }
     b->plants = 0;
     break;
-  case 0x48:
-  case 0x49:
-  case 0x4a:
+  case gb_TOTENFELD:
+  case gb_GOTTESACKER:
+  case gb_FRIEDHOF:
     gv_FreeGraveyard((int *)b->yard);
     b->yard = 0;
     break;
-  case 0x4b:
-  case 0x4c:
-  case 0x4d:
+  case gb_DOMIZIL:
+  case gb_BURG:
+  case gb_SCHLOSS:
     mem_Free(b->ahm);
     b->ahm = 0;
     break;
@@ -1891,8 +1891,8 @@ void gm_StockBuildingObjects(AIBLD *b) {
 
   for (i = 0; i < 37; i++) {
     if (b->type == gm_BuildingItemGroups[i].key) {
-      o = gm_Query(b->objList, 2, 6, 0, 0xff);
-      if (o != 0 || (o = gm_CreateObject(b->id, OBJ_POTENTIAL, 1)) != 0) {
+      o = gm_Query(b->objList, 2, 6, 0, ob_POTENTIAL);
+      if (o != 0 || (o = gm_CreateObject(b->id, ob_POTENTIAL, 1)) != 0) {
         for (k = 0; k < 10; k++) {
           if (gm_BuildingItemGroups[i].items[k] != 0 &&
               gm_Query(o->list, 1, 0, gm_BuildingItemGroups[i].items[k]) == 0)
@@ -1909,7 +1909,7 @@ void gm_SetCapacities(AIBLD *b) {
   AIOBJ *o;
 
   k = &ai_BTypesPtr[b->type];
-  o = gm_Query(b->objList, 2, 0, OBJ_LAGERFLAECHE, 6);
+  o = gm_Query(b->objList, 2, 0, ob_LAGERFLAECHE, 6);
   if (o != 0) {
     if (k->roomCap0 == 0 && k->roomCap1 == 0 && k->roomCapOnly != 0) {
       o->cap[0] = k->roomCapOnly;
@@ -1918,7 +1918,7 @@ void gm_SetCapacities(AIBLD *b) {
       o->cap[1] = k->roomCap1 < 2 ? 2 : k->roomCap1;
     }
   }
-  o = gm_Query(b->objList, 2, 0, OBJ_LAGERFLAECHE_ALLGEMEIN, 6);
+  o = gm_Query(b->objList, 2, 0, ob_LAGERFLAECHE_ALLGEMEIN, 6);
   if (o != 0 && k->roomCap0 == 0 && k->roomCap1 == 0 && k->roomCapOnly != 0)
     o->cap[0] = k->roomCapOnly;
 }
@@ -2031,7 +2031,7 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   }
   s = gm_Query(b->objList, 1, 4, 2);
   while (s != 0) {
-    if (s->type != OBJ_AUSSEN_RAUM) {
+    if (s->type != ob_AUSSEN_RAUM) {
       b->mainRoom = s->type;
       break;
     }
@@ -2043,20 +2043,20 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
   if (gm_IsHomeType(b) != 0)
     b->travel30 = 0x1388;
   switch (k) {
-  case 4:
-  case 5:
-  case 6:
-  case 7:
+  case gb_HAUS:
+  case gb_BUERGERHAUS:
+  case gb_VILLA:
+  case gb_PALAZZO:
     b->created = ai_Time_rec;
     if (own != 0xffff)
       b->ownerNetId = ai_Chars[own].netId;
     else
       b->ownerNetId = -1;
     break;
-  case 0x14:
-  case 0x15:
-  case 0x16:
-    o = gm_CreateObject(b->id, OBJ_THEMA_PREDIGT, 1);
+  case gb_KIRCHE:
+  case gb_DOM:
+  case gb_KATHEDRALE:
+    o = gm_CreateObject(b->id, ob_THEMA_PREDIGT, 1);
     if (o != 0) {
       o->sermon.enabled = 0;
       o->sermon.text1 = -1;
@@ -2064,10 +2064,10 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
       o->sermon.priest = -1;
     }
     break;
-  case 0x47:
+  case gb_KONTOR:
     b->travel30 = 0x13880;
     break;
-  case 0x1e:
+  case gb_WALDSTUECK:
     b->plants = (struct G15PLANT *)mem_Alloc(0x600, "f3_gm:PlantMap");
     for (i = 0; i < 0x40; i++) {
       b->plants[i].state = -1;
@@ -2076,46 +2076,46 @@ AIBLD *gm_CreateBuilding(unsigned char k, unsigned short own) {
     b->travel30 = 100;
     b->priceFactor = 0.8f;
     break;
-  case 0x1f:
-  case 0x20:
+  case gb_STEINBRUCH:
+  case gb_MINE:
     b->travel30 = 100;
     b->priceFactor = 0.8f;
     break;
-  case 0x35:
-  case 0x36:
-  case 0x37:
+  case gb_SCHAENKE:
+  case gb_WIRTSHAUS:
+  case gb_GASTHAUS:
     b->inn.takings = 0;
     b->inn.guests = 0;
     b->inn.served = 0;
     b->inn.lastTakings = 0;
     break;
-  case 0xb:
-  case 0xc:
-  case 0xd:
+  case gb_SCHMUGGLERLOCH:
+  case gb_UNTERSCHLUPF:
+  case gb_DIEBESGILDE:
     b->hostage = -1;
     break;
-  case 0xe:
-  case 0xf:
-  case 0x10:
+  case gb_WECHSELSTUBE:
+  case gb_GELDLEIHE:
+  case gb_BANKHAUS:
     b->interest = 10;
     b->messengerFee = 3;
     b->exchangeFee = 5;
     break;
-  case 0x48:
-  case 0x49:
-  case 0x4a:
+  case gb_TOTENFELD:
+  case gb_GOTTESACKER:
+  case gb_FRIEDHOF:
     b->yard = gv_AllocGraveyard(b);
     gv_BuryNewDead(b, 3);
     break;
-  case 0x4b:
-  case 0x4c:
-  case 0x4d:
+  case gb_DOMIZIL:
+  case gb_BURG:
+  case gb_SCHLOSS:
     info = mem_Alloc(0x3c, "AHM_INFO");
     b->ahm = info;
     info->id = -1;
   }
-  if (b->type == 0x26)
-    b->mainRoom = OBJ_RATHAUS_HALLE;
+  if (b->type == gb_RATHAUS)
+    b->mainRoom = ob_RATHAUS_HALLE;
   gm_SetCapacities(b);
   gm_BuildingClass(b->type);
   gm_StockBuildingObjects(b);
@@ -2134,9 +2134,9 @@ AIOBJ *gm_BuildingMainObject(AIBLD *b) {
   bt = &ai_BTypesPtr[b->type];
   if (cls != 1 && cls != 7 && cls != 8) {
     if (cls == 4)
-      o = gm_Query(b->objList, 1, 0, OBJ_KIRCHE_SCRIPTORIUM);
+      o = gm_Query(b->objList, 1, 0, ob_KIRCHE_SCRIPTORIUM);
     else if (gm_IsHomeType(b) != 0)
-      o = gm_Query(b->objList, 1, 0, OBJ_AUSSEN_RAUM);
+      o = gm_Query(b->objList, 1, 0, ob_AUSSEN_RAUM);
     else {
       for (i = 0; i < 0x40; i++) {
         if (bt->objs[i] != 0xffff) {
@@ -2148,14 +2148,14 @@ AIOBJ *gm_BuildingMainObject(AIBLD *b) {
       }
     }
   } else {
-    if (bt->kind == 0x1d)
-      o = gm_Query(b->objList, 1, 0, OBJ_FRIEDHOFSKAPELLE);
-    else if (bt->kind == 0x16)
-      o = gm_Query(b->objList, 1, 0, OBJ_WIRTSHAUS_KELLER);
-    else if (bt->kind == 4)
-      o = gm_Query(b->objList, 1, 0, OBJ_DIEBESGILDE_AUFENTHALTSRAUM);
-    else if (bt->kind == 0x1f)
-      o = gm_Query(b->objList, 1, 0, OBJ_AUSSEN_RAUM);
+    if (bt->kind == gt_FRIEDHOF)
+      o = gm_Query(b->objList, 1, 0, ob_FRIEDHOFSKAPELLE);
+    else if (bt->kind == gt_WIRTSHAUS)
+      o = gm_Query(b->objList, 1, 0, ob_WIRTSHAUS_KELLER);
+    else if (bt->kind == gt_DIEBESGILDE)
+      o = gm_Query(b->objList, 1, 0, ob_DIEBESGILDE_AUFENTHALTSRAUM);
+    else if (bt->kind == gt_ZIGEUNERLAGER)
+      o = gm_Query(b->objList, 1, 0, ob_AUSSEN_RAUM);
     if (o == 0) {
       for (i = 0; i < 0x40; i++) {
         if (bt->objs[i] != 0xffff) {
@@ -2178,11 +2178,11 @@ AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
   gm_BuildingClass(b->type);
   k = (unsigned char *)ai_BTypesPtr + b->type * 0x24d;
   if (gm_IsHomeType(b) != 0)
-    return gm_Query(b->objList, 1, 0, OBJ_AUSSEN_RAUM);
+    return gm_Query(b->objList, 1, 0, ob_AUSSEN_RAUM);
   if (*k == 4)
-    return gm_Query(b->objList, 1, 0, OBJ_DIEBESGILDE_AUFENTHALTSRAUM);
+    return gm_Query(b->objList, 1, 0, ob_DIEBESGILDE_AUFENTHALTSRAUM);
   o = gm_Query(b->objList, 1, 4, 2);
-  while (o != 0 && o->type == OBJ_AUSSEN_RAUM)
+  while (o != 0 && o->type == ob_AUSSEN_RAUM)
     o = gm_QueryNext();
   return o;
 }
@@ -2190,42 +2190,42 @@ AIOBJ *gm_GetGebaeudeHauptraum(AIBLD *b) {
 
 int gm_BuildingClass(int kind) {
   switch (ai_BTypesPtr[kind].kind) {
-  case 0xb:
-  case 0xc:
-  case 0xd:
+  case gt_WALDSTUECK:
+  case gt_STEINBRUCH:
+  case gt_MINE:
     return 2;
-  case 0x13:
+  case gt_STADTWACHE:
     return 7;
-  case 4:
-  case 5:
-  case 9:
+  case gt_DIEBESGILDE:
+  case gt_GELDLEIHE:
+  case gt_LAGERHAUS:
     return 8;
-  case 8:
-  case 0xe:
-  case 0x12:
-  case 0x14:
-  case 0x15:
-  case 0x16:
-  case 0x1d:
-  case 0x1f:
-  case 0x20:
+  case gt_KRAEUTERLADEN:
+  case gt_PARFUMERIE:
+  case gt_SCHMIEDE:
+  case gt_STEINMETZ:
+  case gt_TISCHLER:
+  case gt_WIRTSHAUS:
+  case gt_FRIEDHOF:
+  case gt_ZIGEUNERLAGER:
+  case gt_SCHNEIDEREI:
     return 1;
-  case 1:
-  case 3:
-  case 6:
-  case 0xf:
+  case gt_PERSONALWOHNUNG:
+  case gt_BRUNNEN:
+  case gt_GEFAENGNIS:
+  case gt_RATHAUS:
     return 3;
-  case 7:
+  case gt_KIRCHE:
     return 4;
-  case 0x17:
-  case 0x18:
-  case 0x19:
-  case 0x1a:
+  case gt_ZUNFTHAUS_PARFUMEURE:
+  case gt_ZUNFTHAUS_SCHMIEDE:
+  case gt_ZUNFTHAUS_STEINMETZ:
+  case gt_ZUNFTHAUS_TISCHLER:
     return 5;
-  case 2:
-  case 0x1e:
+  case gt_WOHNUNG:
+  case gt_DOMIZIL:
     return 6;
-  case 0x21:
+  case gt_STATUE:
     return 9;
   }
   return 0;
@@ -2382,7 +2382,7 @@ int gm_MayTakeJob(int k, int c) {
   if (cls == 7) {
     if (*p == 0x13) {
       JOB_FIND(p, v, 1);
-      n = gm_ListBuildingsOfType(0x13, list);
+      n = gm_ListBuildingsOfType(gt_STADTWACHE, list);
       for (i = 0; i < n; i++) {
         p = (unsigned char *)ai_BTypesPtr + list[i] * 0x24d;
         JOB_FIND(p, v, 2);
@@ -2397,19 +2397,19 @@ int gm_MayTakeJob(int k, int c) {
   if (cls == 6) {
     lim = 0;
     switch (k) {
-    case 4:
+    case gb_HAUS:
       lim = 1;
       break;
-    case 5:
+    case gb_BUERGERHAUS:
       lim = 3;
       break;
-    case 6:
-    case 0x4b:
-    case 0x4c:
-    case 0x4d:
+    case gb_VILLA:
+    case gb_DOMIZIL:
+    case gb_BURG:
+    case gb_SCHLOSS:
       lim = 4;
       break;
-    case 7:
+    case gb_PALAZZO:
       lim = 5;
       break;
     }
@@ -2428,7 +2428,7 @@ int gm_MayTakeJob(int k, int c) {
 }
 /* 0x5024f0, 1 when the building b is of the type 10 (the town market) */
 
-int gm_IsType10(AIBLD *b) { return ai_BTypesPtr[b->type].kind == 10; }
+int gm_IsType10(AIBLD *b) { return ai_BTypesPtr[b->type].kind == gt_MARKTPLATZ; }
 /* 0x502520, 1 when the building b is a home (the types 0xb, 0xc, 0xd, 0x10, 0x1c, 0x1d, 0x1f) */
 
 int gm_IsHomeType(AIBLD *b) {
@@ -2632,7 +2632,7 @@ void gm_ShowBuildingObjects(AIBLD *b) {
   int n, i;
 
   n = 0;
-  if (ai_BTypesPtr[b->type].kind == 2) {
+  if (ai_BTypesPtr[b->type].kind == gt_WOHNUNG) {
     o = gm_Query(b->objList, 1, 4, 2);
     while (o != 0) {
       l[n] = o;
@@ -2743,7 +2743,7 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
         gm_CreateObject(o->objId, w & 0x7fff, 1);
     }
   }
-  g = gm_Query(o->list, 1, 0, OBJ_LAGERFLAECHE);
+  g = gm_Query(o->list, 1, 0, ob_LAGERFLAECHE);
   if (g != 0) {
     g->ownerId = b->id;
     g->count = 2;
@@ -2754,7 +2754,7 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
       g->cap[1] = bp->roomCap1 < 2 ? 2 : bp->roomCap1;
     }
   }
-  g = gm_Query(o->list, 2, 0, OBJ_LAGERFLAECHE_ALLGEMEIN, 6);
+  g = gm_Query(o->list, 2, 0, ob_LAGERFLAECHE_ALLGEMEIN, 6);
   if (g != 0) {
     g->ownerId = o->objId;
     g->count = 2;
@@ -2765,9 +2765,9 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
       g->cap[1] = bp->roomCap1 < 6 ? 6 : bp->roomCap1;
     }
   }
-  if ((o->type >= 0x92 && o->type <= 0x97) || o->type == OBJ_MARKTSTAND_OKKULT) {
+  if ((o->type >= 0x92 && o->type <= 0x97) || o->type == ob_MARKTSTAND_OKKULT) {
     s = gm_StockBlocks_abu7[ai_OwnPlayer].goods;
-    g = gm_Query(o->list, 1, 0, OBJ_LAGERFLAECHE_ALLGEMEIN);
+    g = gm_Query(o->list, 1, 0, ob_LAGERFLAECHE_ALLGEMEIN);
     if (g != 0) {
       g->cap[0] = 0xc;
       g->cap[1] = 0;
@@ -2775,7 +2775,7 @@ AIOBJ *gm_AllocRaum(AIBLD *b, unsigned n) {
     } else
       err_Message("gm_AllocRaum(): ob_LAGERFLAECHE_ALLGEMEIN is missing in "
                   "ob_MARKTSTAND!");
-    bi = gm_CreateObject(o->objId, OBJ_POTENTIAL, 1);
+    bi = gm_CreateObject(o->objId, ob_POTENTIAL, 1);
     cnt = 0;
     t = gm_DefaultStock;
     for (j = 0; j < 0x55; j++) {
@@ -2928,7 +2928,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
         v |= 0x403c;
       if (bld->owner == p)
         v |= 0x5670;
-      if (obj != 0 && obj->type == OBJ_AUSSEN_RAUM)
+      if (obj != 0 && obj->type == ob_AUSSEN_RAUM)
         v |= 0x4001;
       break;
     case 0x10:
@@ -2964,7 +2964,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
         v |= 0x30;
       if (obj == 0) /* @original: the obj == 0 exit is a plain break, the rest goes to `out` */
         break;
-      if (obj->type == OBJ_RATHAUS_SITZUNGSSAAL && prof == 0)
+      if (obj->type == ob_RATHAUS_SITZUNGSSAAL && prof == 0)
         v &= 0xffffbffe;
       goto out;
     case 0x13:
@@ -2995,7 +2995,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
     case 0x1c:
       ch = &ai_Chars[p];
       if (gm_TitleGroup(ch->jobId) != 8 &&
-          gm_BuildQuery(2, 5, 9, 4, ch->id) == 0)
+          gm_BuildQuery(2, 5, gt_LAGERHAUS, 4, ch->id) == 0)
         break;
     case 10:
       v = 1;
@@ -3011,7 +3011,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
       break;
     case 7:
       v = 1;
-      if (obj != 0 && (obj->type == OBJ_KATHEDRALE_ARBEITSRAUM || obj->type == OBJ_KIRCHE_ARBEITSRAUM))
+      if (obj != 0 && (obj->type == ob_KATHEDRALE_ARBEITSRAUM || obj->type == ob_KIRCHE_ARBEITSRAUM))
         v = 0x1001;
       if (bld->masterId == p)
         v |= 0x103c;
@@ -3025,7 +3025,7 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
             break;
           }
         }
-      } else if (obj != 0 && obj->type != OBJ_KIRCHE_GLOCKENTURMRAUM)
+      } else if (obj != 0 && obj->type != ob_KIRCHE_GLOCKENTURMRAUM)
         v |= 0x5000;
       break;
     }
@@ -3042,16 +3042,16 @@ unsigned gm_PermissionBits(unsigned p, AIBLD *bld, AIOBJ *obj, AICHAR *c) {
       v |= 0x4000;
     } else if (ot >= 0x91 && ot <= 0x97)
       v = 1;
-    else if (ot == OBJ_AUSSEN_RAUM)
+    else if (ot == ob_AUSSEN_RAUM)
       v = 0x4001;
     else
       v = 0xffffffff;
   }
   if (obj != 0) {
     ot = obj->type;
-    if (ot == OBJ_ZIRKUSZELT || ot == OBJ_KRYPTA || ot == OBJ_WAHRSAGERWAGEN || ot == OBJ_WIRTSHAUS_ARBEITSRAUM)
+    if (ot == ob_ZIRKUSZELT || ot == ob_KRYPTA || ot == ob_WAHRSAGERWAGEN || ot == ob_WIRTSHAUS_ARBEITSRAUM)
       v |= 0x5000;
-    if (ot == OBJ_WIRTSHAUS_KELLER)
+    if (ot == ob_WIRTSHAUS_KELLER)
       v |= 0x4000;
   }
   if (gm_AllowAll != 0) {
@@ -3131,7 +3131,7 @@ void gm_KillSpieler(int c, int mode) {
     ch->scene = 0;
   }
   if (ch->bld2 != 0) {
-    if (ai_BTypesPtr[ch->bld2->type].kind == 1 && ch->bld2->residents > 0)
+    if (ai_BTypesPtr[ch->bld2->type].kind == gt_PERSONALWOHNUNG && ch->bld2->residents > 0)
       ch->bld2->residents--;
     ch->bld2 = 0;
   }
@@ -3583,9 +3583,9 @@ int gm_DropRank(AICHAR *c) {
   int v;
 
   v = 0;
-  if (c->bld != 0 && c->bld->type == 0x20)
+  if (c->bld != 0 && c->bld->type == gb_MINE)
     v = 0xc;
-  else if (c->bld != 0 && c->bld->type == 0x1f)
+  else if (c->bld != 0 && c->bld->type == gb_STEINBRUCH)
     v = 0xb;
   else
     v = (unsigned char)c->title - 1;
@@ -3660,10 +3660,10 @@ AIOBJ *gm_ClassTreasury(AIBLD *b) {
     else
       h = 0;
     if (h != 0)
-      r = gm_Query(h->objList, 2, 6, 0, 0x142);
+      r = gm_Query(h->objList, 2, 6, 0, ob_ZUNFTKASSE);
   } else if (cls == 3) {
     h = gm_FirstBuilding(1);
-    r = gm_Query(h->objList, 2, 6, 0, 0x115);
+    r = gm_Query(h->objList, 2, 6, 0, ob_STADTKASSE);
   }
   return r;
 }
@@ -3673,8 +3673,8 @@ struct AIOBJ *gm_PlayerSeat(int p) {
   AIBLD *b = gm_FirstBuilding(p);
 
   if (p == 1)
-    return gm_Query(b->objList, 2, 6, 0, 0x115);
-  return gm_Query(b->objList, 2, 6, 0, 0x142);
+    return gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
+  return gm_Query(b->objList, 2, 6, 0, ob_ZUNFTKASSE);
 }
 /* 0x504ad0, the job group (0 .. 0x10) of a title number n (six numbers per group: 1 .. 6 -> 0xb, 7 .. 12 -> 9, 13 .. 18 -> 7, 19 .. 24 -> 6, 25 .. 30 -> 8, 31 .. 33 -> 0x10, 34 .. 39 -> 5, 40 .. 45 -> 0xc, 46 .. 51 -> 1, 52 .. 57 -> 10, 58 .. 63 -> 2, 64 .. 69 -> 3, 70 .. 75 -> 4, 76 .. 81 -> 0xd, 83 .. 88 -> 0xe, 89 .. 94 -> 0xf), 0 for others */
 
@@ -3937,13 +3937,13 @@ float gm_GetSkill(AICHAR *c, int skill) {
         acc = acc + it->skillBonusAdd2;
       it = he_NextEvent();
     }
-    v = ai_InventoryHas(c, OBJ_ANTIDOT);
+    v = ai_InventoryHas(c, ob_ANTIDOT);
     if (v == 1)
       acc = acc * 0.5f;
     s = acc + s;
   }
   if (skill == 3) {
-    v = ai_InventoryHas(c, OBJ_GUERTEL_DER_METAPHYSIK);
+    v = ai_InventoryHas(c, ob_GUERTEL_DER_METAPHYSIK);
     s = v * 0.16666667f + s;
   }
   switch (skill) {
@@ -3982,7 +3982,7 @@ float gm_GetSkill(AICHAR *c, int skill) {
   s = (1.0f < s ? 1.0f : s) > 0.0f ? (1.0f < s ? 1.0f : s)
                                    : 0.0f; /* max(min(s, 1), 0), written out */
   if (he_NoEvent9bFor(c) == 0) {
-    v = ai_InventoryHas(c, OBJ_ANTIDOT);
+    v = ai_InventoryHas(c, ob_ANTIDOT);
     if (v == 0)
       return s * 0.5f;
     return s * 0.75f;
@@ -5906,12 +5906,12 @@ int gm_BuildingBalance(AIBLD *b, unsigned id, int *out) {
       income = bld->roundSums[2];
     }
     if (*kind == 7) {
-      o = gm_Query(bld->objList, 2, 6, 0, 0xe8);
+      o = gm_Query(bld->objList, 2, 6, 0, ob_SPENDENKAESTCHEN);
       if (o) {
         out[0xc] += gm_SumListAmounts(o->list, ai_OwnPlayer);
         income += out[0xc];
       }
-      o = gm_Query(bld->objList, 2, 6, 0, 0xf0);
+      o = gm_Query(bld->objList, 2, 6, 0, ob_KIRCHE_ALTARRAUM);
       if (o) {
         out[0xf] += gm_SumListAmounts(o->list, ai_OwnPlayer);
         income += out[0xf];
@@ -5959,17 +5959,17 @@ int gm_BuildingRank(AIBLD *b) {
 
   bt = &ai_BTypesPtr[b->type];
   switch (bt->kind) {
-  case 2:
+  case gt_WOHNUNG:
     return bt->level;
-  case 4:
-  case 0xb:
-  case 0xc:
-  case 0xd:
-  case 0x10:
-  case 0x13:
+  case gt_DIEBESGILDE:
+  case gt_WALDSTUECK:
+  case gt_STEINBRUCH:
+  case gt_MINE:
+  case gt_RAEUBERLAGER:
+  case gt_STADTWACHE:
     return bt->level;
-  case 5:
-  case 7:
+  case gt_GELDLEIHE:
+  case gt_KIRCHE:
     return bt->level;
   default:
     return bt->level;
@@ -6021,7 +6021,7 @@ int gm_BuildingValues(AIBLD *b, int *out) {
     f = 0.0f;
   out[0] = (int)f;
   tot = 0.0f;
-  stall = gm_Query(bld->objList, 2, 6, 0, 0x2a);
+  stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
   if (stall) {
     o = gm_Query(stall->list, 1, 5);
     while (o) {
@@ -6099,7 +6099,7 @@ int gm_WorkMinutesBetween(AITIME *a, AITIME *b, AIBLD *bld) {
   hi = gm_DayEndHours[season];
   if (ai_GameFlags & 0x80)
     return gm_MinutesBetween(a, b);
-  if (bld != 0 && ai_BTypesPtr[bld->type].kind == 0x1d)
+  if (bld != 0 && ai_BTypesPtr[bld->type].kind == gt_FRIEDHOF)
     return gm_MinutesBetween(a, b);
   if (gm_CompareTime(a, b) > 0)
     return 0;
@@ -6166,19 +6166,19 @@ int gm_BuildingGoodsList(AIBLD *bld, AIRECIPE *out, int kind) {
   int cap;
 
   memset(out, 0, sizeof(*out));
-  if (gm_Query(bld->objList, 1, 0, OBJ_AUSSEN_RAUM) == 0)
+  if (gm_Query(bld->objList, 1, 0, ob_AUSSEN_RAUM) == 0)
     return 0;
-  stall = gm_Query(bld->objList, 2, 6, 0, 0x2a);
-  if (stall == 0 && (stall = gm_Query(bld->objList, 2, 6, 0, 0x116)) == 0)
+  stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
+  if (stall == 0 && (stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN)) == 0)
     return 0;
   if (kind != 0) {
-    if (stall->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
+    if (stall->type == ob_LAGERFLAECHE_ALLGEMEIN)
       return 0;
     out->n = stall->cap[0];
   } else {
     cap = stall->cap[1];
     out->n = cap;
-    if (stall->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
+    if (stall->type == ob_LAGERFLAECHE_ALLGEMEIN)
       out->n = GM_MAX(cap, (int)stall->cap[0]);
   }
   o = gm_Query(stall->list, 1, 5);
@@ -6186,7 +6186,7 @@ int gm_BuildingGoodsList(AIBLD *bld, AIRECIPE *out, int kind) {
     g = (&ai_Goods[o->type]);
     if (((g->type == 0x17 || g->type == 0x25) && kind != 0) ||
         ((g->type != 0x17 && g->type != 0x25) && kind == 0) ||
-        stall->type == OBJ_LAGERFLAECHE_ALLGEMEIN) {
+        stall->type == ob_LAGERFLAECHE_ALLGEMEIN) {
       out->amount[out->count] = gm_ListAmount(stall, o);
       out->max[out->count] = gm_ListStock(stall, o->type);
       out->item[out->count] = o->type;
@@ -6209,19 +6209,19 @@ int gm_BuildingGoodsList17(AIBLD *b, AIRECIPE *out, int kind) {
 
   bld = b;
   memset(out, 0, sizeof(*out));
-  if (gm_Query(bld->objList, 1, 0, OBJ_AUSSEN_RAUM) == 0)
+  if (gm_Query(bld->objList, 1, 0, ob_AUSSEN_RAUM) == 0)
     return 0;
-  stall = gm_Query(bld->objList, 2, 6, 0, 0x2a);
-  if (stall == 0 && (stall = gm_Query(bld->objList, 2, 6, 0, 0x116)) == 0)
+  stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
+  if (stall == 0 && (stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE_ALLGEMEIN)) == 0)
     return 0;
   if (kind != 0) {
-    if (stall->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
+    if (stall->type == ob_LAGERFLAECHE_ALLGEMEIN)
       return 0;
     out->n = stall->cap[0];
   } else {
     cap = stall->cap[1];
     out->n = cap;
-    if (stall->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
+    if (stall->type == ob_LAGERFLAECHE_ALLGEMEIN)
       out->n = GM_MAX(cap, (int)stall->cap[0]);
   }
   o = gm_Query(stall->list, 1, 5);
@@ -6294,7 +6294,7 @@ int gm_OwnerWorth(AIBLD *b, int flag) {
   id = bld->owner;
   if (id != 0xffff && ai_Chars[id].kind < 10)
     v = gm_GetGoodsValue(&ai_Chars[id]);
-  if (flag != 0 && (stall = gm_Query(bld->objList, 2, 6, 0, 0x2a)) != 0) {
+  if (flag != 0 && (stall = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE)) != 0) {
     o = gm_Query(stall->list, 1, 5);
     while (o != 0) {
       v += gm_GoodsPrice(o->type, ai_OwnPlayer);
@@ -6442,7 +6442,7 @@ int gm_StallValue(AIBLD *b) {
   AIOBJ *stall, *o;
 
   v = 0;
-  stall = gm_Query((b)->objList, 2, 6, 0, 0x2a);
+  stall = gm_Query((b)->objList, 2, 6, 0, ob_LAGERFLAECHE);
   if (stall) {
     o = gm_Query(stall->list, 1, 5);
     while (o) {
@@ -6760,7 +6760,7 @@ int gm_StallGoodsList(AIOBJ *c, AIRECIPE *out) {
   AIOBJ *stall, *o;
 
   memset(out, 0, sizeof(*out));
-  stall = gm_Query(c->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
+  stall = gm_Query(c->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
   if (stall == 0)
     return 0;
   o = gm_Query(stall->list, 1, 5);
@@ -6784,7 +6784,7 @@ int gm_ListAmount(AIOBJ *l, AIOBJ *o) {
   short k;
 
   k = l->type;
-  if (k != OBJ_LAGERFLAECHE && k != OBJ_LAGERFLAECHE_ALLGEMEIN && k != OBJ_IMPORTLAGER && k != OBJ_EXPORTLAGER)
+  if (k != ob_LAGERFLAECHE && k != ob_LAGERFLAECHE_ALLGEMEIN && k != ob_IMPORTLAGER && k != ob_EXPORTLAGER)
     return o->count;
   return o->count - 1;
 }
@@ -6801,7 +6801,7 @@ int gm_ListAmountById(AIOBJ *l, int id) {
 /* 0x50ab50, the stock a list object l holds: (amount + 2) * 5 for the stall 0x1dd, 0x50 for 3, else 0x14 per amount */
 
 int gm_ListStock(AIOBJ *l, int id) {
-  if (l->type == OBJ_LAGERFLAECHE_TRANSPORT)
+  if (l->type == ob_LAGERFLAECHE_TRANSPORT)
     return (l->count + 2) * 5;
   if (l->count == 3)
     return 0x50;
@@ -6836,7 +6836,7 @@ int gm_FreeCapacity(AIOBJ *s, int id, int n) {
     grp = g->type == 0x17;
   else
     grp = g->type == 0x17 || g->type == 0x25;
-  if (s->type == OBJ_LAGERFLAECHE) {
+  if (s->type == ob_LAGERFLAECHE) {
     cnt = 0;
     for (o = gm_Query(s->list, 1, 5); o != 0; o = gm_QueryNext()) {
       g = (&ai_Goods[o->type]);
@@ -6924,7 +6924,7 @@ int gm_TakeableCount(AICHAR *c, int proto, int n) {
     }
   ch = c;
   if (((ch->kind == 6 || ch->kind == 7) && ai_FindWeaponRecord(proto) != 0) ||
-      proto == OBJ_KOERNERMAHZEIT || proto == OBJ_DUENNBIER || !found)
+      proto == ob_KOERNERMAHZEIT || proto == ob_DUENNBIER || !found)
     return 0;
   o = gm_Query(ch->inventory, 1, 0, proto);
   if (o != 0) {
@@ -7000,22 +7000,22 @@ AIBLD *gm_FirstBuilding(int n) {
   r = 0;
   switch (n) {
   case 1:
-    r = gm_BuildQuery(1, 5, 0xf);
+    r = gm_BuildQuery(1, 5, gt_RATHAUS);
     break;
   case 6:
   case 7:
     return 0;
   case 2:
-    r = gm_BuildQuery(1, 5, 0x17);
+    r = gm_BuildQuery(1, 5, gt_ZUNFTHAUS_PARFUMEURE);
     break;
   case 3:
-    r = gm_BuildQuery(1, 5, 0x18);
+    r = gm_BuildQuery(1, 5, gt_ZUNFTHAUS_SCHMIEDE);
     break;
   case 4:
-    r = gm_BuildQuery(1, 5, 0x19);
+    r = gm_BuildQuery(1, 5, gt_ZUNFTHAUS_STEINMETZ);
     break;
   case 5:
-    r = gm_BuildQuery(1, 5, 0x1a);
+    r = gm_BuildQuery(1, 5, gt_ZUNFTHAUS_TISCHLER);
     break;
   }
   return r;
@@ -7027,30 +7027,30 @@ int gm_ResearchClass(int k, int *out) {
 
   r = 1;
   switch ((unsigned char)ai_BTypesPtr[k].kind) {
-  case 0xf:
+  case gt_RATHAUS:
     *out = 1;
     break;
-  case 0x17:
+  case gt_ZUNFTHAUS_PARFUMEURE:
     *out = 2;
     break;
-  case 0x18:
+  case gt_ZUNFTHAUS_SCHMIEDE:
     *out = 3;
     break;
-  case 0x19:
+  case gt_ZUNFTHAUS_STEINMETZ:
     *out = 4;
     break;
-  case 0x1a:
+  case gt_ZUNFTHAUS_TISCHLER:
     *out = 5;
     break;
-  case 7:
+  case gt_KIRCHE:
     *out = 6;
     r = 0;
     break;
-  case 4:
+  case gt_DIEBESGILDE:
     *out = 7;
     r = 0;
     break;
-  case 0x10:
+  case gt_RAEUBERLAGER:
     *out = 7;
     r = 0;
     break;
@@ -7352,7 +7352,7 @@ void gm_UpdateTechTree(AIBLD *bld, AIOBJ *item) {
       }
     } else if (gm_Query(ob->list, 1, 0, gm_TreeNodes[i].id) != 0)
       state = 1;
-    else if (ob->type == OBJ_AUSSEN_RAUM &&
+    else if (ob->type == ob_AUSSEN_RAUM &&
              gm_Query(bl->objList, 1, 0, gm_TreeNodes[i].id) != 0)
       state = 1;
     else {
@@ -7516,7 +7516,7 @@ int gm_TechTreeWindow(char *form, AIBLD *bld, AIOBJ *item) {
   gm_TechTreeTimeVar = d3_Time;
   win = &d2_WinsTbl[d2_Views_jzo5[gm_TechTreeView].wins[3]];
   d2_SetForm(0, 1);
-  if (item->type == OBJ_AUSSEN_RAUM)
+  if (item->type == ob_AUSSEN_RAUM)
     io_PrintText((intptr_t)"$[%s$]", TXT_TECHTREE_UEBERSCHRIFT,
                  bld->type * 0xe + 0x48e);
   else
@@ -7551,7 +7551,7 @@ int gm_AddToTreasury(int a) {
   AIOBJ *o;
 
   b = gm_FirstBuilding(1);
-  o = gm_Query(b->objList, 2, 6, 0, 0x115);
+  o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   return cm_SendMoveGoodsUnchecked(-1, o->objId, ai_OwnPlayer, a);
 }
 /* 0x50c520, the opinion of the character a of the character b (0x7f for oneself) */
@@ -7636,25 +7636,25 @@ float gm_Liking(unsigned a, unsigned b, int c) {
   if (ai_Chars[b].officeKind != 0) {
     amt_GetKind(ai_Chars[b].officeKind, &kind);
     if (kind.level > 0 && kind.level < 4) {
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_SILBERRING) * 10.0f;
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_KAMM) * 10.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_SILBERRING) * 10.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_KAMM) * 10.0f;
     } else if (kind.level > 3 && kind.level < 8) {
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_SILBERKETTE) * 10.0f;
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_STAB_DES_EDELMANNS) * 8.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_SILBERKETTE) * 10.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_STAB_DES_EDELMANNS) * 8.0f;
     } else if (kind.level > 7 && kind.level < 10) {
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_GOLDKETTE) * 7.0f;
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_DIAMANT) * 7.0f;
-      sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_GLUECKSSTEIN) * 15.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_GOLDKETTE) * 7.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_DIAMANT) * 7.0f;
+      sum += (float)ai_InventoryHas(&ai_Chars[a], ob_GLUECKSSTEIN) * 15.0f;
     }
   }
-  if (ai_InventoryHas(&ai_Chars[a], OBJ_GOLDGEWIRKTE_SCHAERPE) != 0) {
+  if (ai_InventoryHas(&ai_Chars[a], ob_GOLDGEWIRKTE_SCHAERPE) != 0) {
     if (ai_Chars[b].officeKind != 0)
       sum += 5.0f;
     if ((ai_Chars[b].flags1cc & 0x3e00) != 0)
       sum += 5.0f;
   }
   if (ai_Chars[b].bld != 0 && ai_Chars[b].bld->owner == a)
-    sum += (float)ai_InventoryHas(&ai_Chars[a], OBJ_LAGERPLAN) * 7.0f;
+    sum += (float)ai_InventoryHas(&ai_Chars[a], ob_LAGERPLAN) * 7.0f;
   flags = ai_Chars[a].ailments;
   n = flags >> 14 & 7;
   if (n != 0 && ai_Chars[a].sex != ai_Chars[b].sex)
@@ -7752,9 +7752,9 @@ void gm_ChangeBuildingState(AIBLD *bld, int d) {
   cm_AddFieldValues(1, 1, 0x5c, &v);
   cm_SendFieldDeltas();
   if (bld->type != 0 && v + bld->level <= 0 &&
-      (bt = &ai_BTypesPtr[bld->type])->kind != 0xf && bt->kind != 0x1c &&
-      bt->kind != 0x1b && bt->kind != 10 && bt->kind != 6 && bt->kind < 0x17 &&
-      bt->kind != 0x10) {
+      (bt = &ai_BTypesPtr[bld->type])->kind != gt_RATHAUS && bt->kind != gt_KONTOR &&
+      bt->kind != gt_TRANSPORT && bt->kind != gt_MARKTPLATZ && bt->kind != gt_GEFAENGNIS && bt->kind < 0x17 &&
+      bt->kind != gt_RAEUBERLAGER) {
     for (i = 0; i < 768; i++) {
       c = &ai_Chars[i];
       if (c->kind == 6 || c->kind == 7) {
@@ -7779,9 +7779,9 @@ void gm_ResetStock(void) {
   AIBLD *b;
   AIOBJ *l, *o;
 
-  b = gm_BuildQuery(1, 0, 0x1e);
+  b = gm_BuildQuery(1, 0, gb_WALDSTUECK);
   while (b != 0) {
-    l = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
+    l = gm_Query(b->objList, 1, 0, ob_POTENTIAL);
     if (l != 0) {
       o = gm_Query(l->list, 1, 5);
       while (o != 0) {
@@ -7804,7 +7804,7 @@ int gm_Homeless(AICHAR *c) {
     return 0;
   b = ai_lpBuildings;
   for (i = 0; i < 0x100; i++) {
-    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 4 &&
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == gt_DIEBESGILDE &&
         b->ownerNetId == (int)c->netId)
       return 0;
     b++;
@@ -7881,11 +7881,11 @@ int gm_BathObjectCount(AIBLD *b) {
 
   bld = b;
   n = 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x27a) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SIPPENBILDNIS) != 0)
     n = 2;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x27b) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SIPPENCHRONIK) != 0)
     n = n + 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x292) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_GIFTDOLCHSAMMLUNG) != 0)
     n = n + 1;
   return n;
 }
@@ -7898,13 +7898,13 @@ int gm_CurseObjectCount(AIBLD *b) {
 
   bld = b;
   n = 2;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x274) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_STEIN_DER_STRAFE) != 0)
     n = 3;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x27e) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SPUCKNAPF) != 0)
     n = n + 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x28e) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_FAULIGES_GEBISS) != 0)
     n = n + 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x291) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_KNOCHENFEUER) != 0)
     n = n + 1;
   return n;
 }
@@ -7917,9 +7917,9 @@ int gm_TrialBuildingKind(AIBLD *b) {
 
   bld = b;
   n = 1;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x285) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_ZIGEUNER_SCHEMEL) != 0)
     n = 2;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x288) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_LIEGEKISSEN) != 0)
     n = n + 1;
   return n;
 }
@@ -7930,9 +7930,9 @@ int gm_CurseTargetCount(AIBLD *bld) {
   int n;
 
   n = 4;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x284) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_MANUSKRIPTSAMMLUNG) != 0)
     n = 7;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x289) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_BUECHERSTAPEL) != 0)
     n = n + 3;
   return n;
 }
@@ -7950,91 +7950,91 @@ GMDISEASE gm_Diseases[10] = {{0, 0.0f, 1},   {1, 40.0f, 16}, {2, 15.0f, 16},
                              {9, 12.0f, 16}}; /* 0x617850, the disease kinds */
 /* clang-format off */
 GMSTOCK gm_DefaultStock[0x55] = {  /* 0x6178c8, the template of the 0x55 goods records (gm_InitPlayerRecord, gm_AllocRaum) */
-    { OBJ_BESCHLAG, { 0 }, 0, 5.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE, { 0 }, { { { 18, { 0 }, 12.0f }, { 21, { 0 }, 12.0f }, { 7, { 0 }, 6.0f } } } },
-    { OBJ_SILBERRING, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_RAPIER, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_SILBERKETTE, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_GROSSSCHWERT, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_GOLDKETTE, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_GUERTEL_DER_METAPHYSIK, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_ZAPFEN, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE, { 0 }, { { { 21, { 0 }, 0.0f }, { 14, { 0 }, 6.0f }, { 8, { 0 }, 12.0f }, { 22, { 0 }, 6.0f } } } },
-    { OBJ_GEHSTOCK, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_SCHUTZKREUZ, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_KAMM, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_PISTOLE, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_STAB_DES_EDELMANNS, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_ARMBRUST, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_TISCHLER_SCHMIEDE },
-    { OBJ_SCHLEIFPAPIER, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT, { 0 }, { { { 18, { 0 }, 6.0f }, { 21, { 0 }, 6.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 6.0f } } } },
-    { OBJ_SCHLEIFSTEIN, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_STEINKREISEL, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_STEINSOLDAT, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_SCHIEFERTAFEL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_DIAMANT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_GLUECKSSTEIN, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_POLITUR, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER, { 0 }, { { { 18, { 0 }, 6.0f }, { 21, { 0 }, 6.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 6.0f } } } },
-    { OBJ_BLUME_DER_ZWIETRACHT, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_GIFTDOLCH, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_DARTAGNANS_DUFT, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_MOSCHUSDUFT, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_HEILGENDUFT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_SCHATTENDOLCH, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_FARBE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER, { 0 }, { { { 18, { 0 }, 7.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 5.0f }, { 14, { 0 }, 6.0f } } } },
-    { OBJ_AUSDAUERTRANK, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_BOMBE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_LEBENSELEXIR, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_TOPFGRANATE, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_KROETENSCHLEIM, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_UNKENDUNK, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_PARFUM_KRAEUTER },
-    { OBJ_WEINGEIST, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT, { 0 }, { { { 14, { 0 }, 7.0f }, { 8, { 0 }, 7.0f }, { 22, { 0 }, 7.0f } } } },
-    { OBJ_KOERNERMAHZEIT, { 0 }, 0, 12.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_DUENNBIER, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_STARKBIER, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_FAHNENBRAEU_PILSENER, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_SCHAEDELBRAND, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_KRAEUTERSCHNAPPS, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_STEINMETZ_WIRT },
-    { OBJ_EISEN, { 0 }, 0, 50.0f, -1, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 26.0f }, { 21, { 0 }, 8.0f }, { 14, { 0 }, 4.0f }, { 8, { 0 }, 6.0f } } } },
-    { OBJ_SILBER, { 0 }, 0, 30.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 10.0f }, { 21, { 0 }, 10.0f } } } },
-    { OBJ_GOLD, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 2.0f }, { 21, { 0 }, 2.0f }, { 20, { 0 }, 8.0f }, { 7, { 0 }, 4.0f } } } },
-    { OBJ_EDELSTEIN, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 2.0f }, { 20, { 0 }, 2.0f } } } },
-    { OBJ_KIEFERNBRETT, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 21, { 0 }, 26.0f }, { 7, { 0 }, 38.0f } } } },
-    { OBJ_BUCHENBRETT, { 0 }, 0, 15.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 21, { 0 }, 28.0f }, { 7, { 0 }, 26.0f } } } },
-    { OBJ_EICHENBRETT, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 8.0f }, { 21, { 0 }, 20.0f }, { 20, { 0 }, 4.0f } } } },
-    { OBJ_ZIEGEL, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 18.0f } } } },
-    { OBJ_GRANIT, { 0 }, 0, 40.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 28.0f }, { 8, { 0 }, 2.0f } } } },
-    { OBJ_SCHIEFER, { 0 }, 0, 25.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, OBJ_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 8.0f } } } },
-    { OBJ_PAPIER, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE, { 0 }, { { { 7, { 0 }, 12.0f } } } },
-    { OBJ_GEDICHT, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_UEBER_TALENTE_I, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_HASSTIRADE, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_BRIEF_AUS_ROM, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_LAGERPLAN, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_UEBER_TALENTE_II, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_KIRCHE },
-    { OBJ_MOSCHUS, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 40, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR, { 0 }, { { { 14, { 0 }, 13.0f }, { 8, { 0 }, 13.0f } } } },
-    { OBJ_GERSTE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR, { 0 }, { { { 22, { 0 }, 46.0f } } } },
-    { OBJ_ROGGEN, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR, { 0 }, { { { 22, { 0 }, 50.0f } } } },
-    { OBJ_WOLLE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR, { 0 }, { { { 32, { 0 }, 60.0f } } } },
+    { ob_BESCHLAG, { 0 }, 0, 5.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE, { 0 }, { { { 18, { 0 }, 12.0f }, { 21, { 0 }, 12.0f }, { 7, { 0 }, 6.0f } } } },
+    { ob_SILBERRING, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_RAPIER, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_SILBERKETTE, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_GROSSSCHWERT, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_GOLDKETTE, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_GUERTEL_DER_METAPHYSIK, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_ZAPFEN, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE, { 0 }, { { { 21, { 0 }, 0.0f }, { 14, { 0 }, 6.0f }, { 8, { 0 }, 12.0f }, { 22, { 0 }, 6.0f } } } },
+    { ob_GEHSTOCK, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_SCHUTZKREUZ, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_KAMM, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_PISTOLE, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_STAB_DES_EDELMANNS, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_ARMBRUST, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_TISCHLER_SCHMIEDE },
+    { ob_SCHLEIFPAPIER, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT, { 0 }, { { { 18, { 0 }, 6.0f }, { 21, { 0 }, 6.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 6.0f } } } },
+    { ob_SCHLEIFSTEIN, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_STEINKREISEL, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_STEINSOLDAT, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_SCHIEFERTAFEL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_DIAMANT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_GLUECKSSTEIN, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_POLITUR, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER, { 0 }, { { { 18, { 0 }, 6.0f }, { 21, { 0 }, 6.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 6.0f } } } },
+    { ob_BLUME_DER_ZWIETRACHT, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_GIFTDOLCH, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_DARTAGNANS_DUFT, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_MOSCHUSDUFT, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_HEILGENDUFT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_SCHATTENDOLCH, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_FARBE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER, { 0 }, { { { 18, { 0 }, 7.0f }, { 20, { 0 }, 6.0f }, { 7, { 0 }, 5.0f }, { 14, { 0 }, 6.0f } } } },
+    { ob_AUSDAUERTRANK, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_BOMBE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_LEBENSELEXIR, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_TOPFGRANATE, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_KROETENSCHLEIM, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_UNKENDUNK, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_PARFUM_KRAEUTER },
+    { ob_WEINGEIST, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT, { 0 }, { { { 14, { 0 }, 7.0f }, { 8, { 0 }, 7.0f }, { 22, { 0 }, 7.0f } } } },
+    { ob_KOERNERMAHZEIT, { 0 }, 0, 12.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_DUENNBIER, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_STARKBIER, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_FAHNENBRAEU_PILSENER, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_SCHAEDELBRAND, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_KRAEUTERSCHNAPPS, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_STEINMETZ_WIRT },
+    { ob_EISEN, { 0 }, 0, 50.0f, -1, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 26.0f }, { 21, { 0 }, 8.0f }, { 14, { 0 }, 4.0f }, { 8, { 0 }, 6.0f } } } },
+    { ob_SILBER, { 0 }, 0, 30.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 10.0f }, { 21, { 0 }, 10.0f } } } },
+    { ob_GOLD, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 2.0f }, { 21, { 0 }, 2.0f }, { 20, { 0 }, 8.0f }, { 7, { 0 }, 4.0f } } } },
+    { ob_EDELSTEIN, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 10, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 2.0f }, { 20, { 0 }, 2.0f } } } },
+    { ob_KIEFERNBRETT, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 21, { 0 }, 26.0f }, { 7, { 0 }, 38.0f } } } },
+    { ob_BUCHENBRETT, { 0 }, 0, 15.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 21, { 0 }, 28.0f }, { 7, { 0 }, 26.0f } } } },
+    { ob_EICHENBRETT, { 0 }, 0, 20.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 18, { 0 }, 8.0f }, { 21, { 0 }, 20.0f }, { 20, { 0 }, 4.0f } } } },
+    { ob_ZIEGEL, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 18.0f } } } },
+    { ob_GRANIT, { 0 }, 0, 40.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 28.0f }, { 8, { 0 }, 2.0f } } } },
+    { ob_SCHIEFER, { 0 }, 0, 25.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, ob_MARKTSTAND_ROHSTOFFE, { 0 }, { { { 20, { 0 }, 8.0f } } } },
+    { ob_PAPIER, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_KIRCHE, { 0 }, { { { 7, { 0 }, 12.0f } } } },
+    { ob_GEDICHT, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_UEBER_TALENTE_I, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_HASSTIRADE, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_BRIEF_AUS_ROM, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_LAGERPLAN, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_UEBER_TALENTE_II, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_KIRCHE },
+    { ob_MOSCHUS, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 40, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR, { 0 }, { { { 14, { 0 }, 13.0f }, { 8, { 0 }, 13.0f } } } },
+    { ob_GERSTE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR, { 0 }, { { { 22, { 0 }, 46.0f } } } },
+    { ob_ROGGEN, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR, { 0 }, { { { 22, { 0 }, 50.0f } } } },
+    { ob_WOLLE, { 0 }, 0, 10.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 30, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR, { 0 }, { { { 32, { 0 }, 60.0f } } } },
     { 0, { 0 }, 0, 25.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 20, 0, 0.0f, 0, { 0 }, { { { 0, { 0 }, 8.0f } } } },
-    { OBJ_ECTOPLASMA, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_OKKULT, { 0 }, { { { 29, { 0 }, 12.0f } } } },
-    { OBJ_KNOCHENARMREIF, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_SCHAEDELKERZE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_HEXERDOKUMENT_I, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_DUNKLER_VERFALL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_HEXERDOKUMENT_II, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_NEKROMANTENROBE, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_TUCH, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR, { 0 }, { { { 32, { 0 }, 12.0f } } } },
-    { OBJ_WARME_SOCKEN, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_WOLLUMHANG, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_LEDERWAMS, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_WAFFENROCK, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_GOLDGEWIRKTE_SCHAERPE, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_ZAUBERHUT, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_IMPORTEUR },
-    { OBJ_LEDER, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, OBJ_MARKTSTAND_OKKULT, { 0 }, { { { 32, { 0 }, 12.0f }, { 31, { 0 }, 12.0f } } } },
-    { OBJ_FLOETE, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_WEIDENRUTE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_HYPNOSEPENDEL, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_DORNROESCHENSPINDEL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_KRISTALLKUGEL_OBJEKT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT },
-    { OBJ_VOODOOPUPPE, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, OBJ_MARKTSTAND_OKKULT }
+    { ob_ECTOPLASMA, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_OKKULT, { 0 }, { { { 29, { 0 }, 12.0f } } } },
+    { ob_KNOCHENARMREIF, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_SCHAEDELKERZE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_HEXERDOKUMENT_I, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_DUNKLER_VERFALL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_HEXERDOKUMENT_II, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_NEKROMANTENROBE, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_TUCH, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR, { 0 }, { { { 32, { 0 }, 12.0f } } } },
+    { ob_WARME_SOCKEN, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_WOLLUMHANG, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_LEDERWAMS, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_WAFFENROCK, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_GOLDGEWIRKTE_SCHAERPE, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_ZAUBERHUT, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_IMPORTEUR },
+    { ob_LEDER, { 0 }, 0, 50.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 15, 0, 0.0f, ob_MARKTSTAND_OKKULT, { 0 }, { { { 32, { 0 }, 12.0f }, { 31, { 0 }, 12.0f } } } },
+    { ob_FLOETE, { 0 }, 0, 6.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_WEIDENRUTE, { 0 }, 0, 3.0f, 0, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_HYPNOSEPENDEL, { 0 }, 0, 2.0f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_DORNROESCHENSPINDEL, { 0 }, 0, 1.5f, 40, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_KRISTALLKUGEL_OBJEKT, { 0 }, 0, 1.2f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT },
+    { ob_VOODOOPUPPE, { 0 }, 0, 1.0f, 80, { 0, 0, 0, 0 }, 0.0f, 0.0f, 0, { 0 }, 0.0f, 0, 0, 0.0f, ob_MARKTSTAND_OKKULT }
 };
 /* clang-format on */
 G7GRP gm_BuildingItemGroups[37] = {

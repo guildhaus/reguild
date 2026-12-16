@@ -1905,7 +1905,7 @@ void amt_ElectDeputies(void) {
   j = 0;
   n = 0;
   total = 0;
-  it = gm_BuildQuery(1, 5, 4);
+  it = gm_BuildQuery(1, 5, gt_DIEBESGILDE);
   while (it != 0 && n < 16) {
     id = it->owner;
     if (id != 0xffff && id != ai_PlayerChar->id && (it->flags5a & 1) == 0) {
@@ -1925,7 +1925,7 @@ void amt_ElectDeputies(void) {
     }
     it = gm_BuildNext();
   }
-  it = gm_BuildQuery(1, 5, 0x10);
+  it = gm_BuildQuery(1, 5, gt_RAEUBERLAGER);
   while (it != 0 && n < 16) {
     id = it->owner;
     if (id != 0xffff && id != ai_PlayerChar->id && (it->flags5a & 1) == 0) {
@@ -2036,7 +2036,7 @@ void amt_ElectKind22(void) {
   j = 0;
   n = 0;
   total = 0;
-  it = gm_BuildQuery(1, 5, 7);
+  it = gm_BuildQuery(1, 5, gt_KIRCHE);
   if (it == 0)
     return;
   do {
@@ -2126,19 +2126,19 @@ void amt_CalcZuenfte(unsigned int kind) {
     k2 = 0x17;
     lo = 0x22;
     hi = 0x27;
-    bld = 0x38;
+    bld = gb_HANDWERKSHAUS_PARFUMEURE;
   } else if (kind == 0x1f) {
     k1 = 0x12;
     k2 = 0x18;
     lo = 0x2e;
     hi = 0x33;
-    bld = 0x3b;
+    bld = gb_HANDWERKSHAUS_SCHMIEDE;
   } else if (kind == 0x20) {
     k1 = 0x14;
     k2 = 0x19;
     lo = 0x3a;
     hi = 0x3f;
-    bld = 0x3e;
+    bld = gb_HANDWERKSHAUS_STEINMETZ;
   } else {
     if (kind != 0x21)
       return;
@@ -2146,7 +2146,7 @@ void amt_CalcZuenfte(unsigned int kind) {
     k2 = 0x1a;
     lo = 0x40;
     hi = 0x45;
-    bld = 0x41;
+    bld = gb_HANDWERKSHAUS_TISCHLER;
   }
   memset(cand, 0, sizeof(cand));
   n = 0;

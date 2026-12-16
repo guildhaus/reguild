@@ -406,7 +406,7 @@ int ai_UseGood(AICHAR *ch, G8USE *use) {
     return -4;
   if ((entry->mask & ch->goodsMask) != 0)
     return -5;
-  use->effect = (use->obj->id != OBJ_LEBENSELEXIR || util_RandomF() >= 0.66) ? 1 : 0;
+  use->effect = (use->obj->id != ob_LEBENSELEXIR || util_RandomF() >= 0.66) ? 1 : 0;
   if (entry->use != 0)
     ret = entry->use(ch, use);
   else
@@ -560,7 +560,7 @@ int ai_UseGoodInfectOwner(AICHAR *ch, G8USE *use) {
           4, 1,
           (unsigned short)((char *)&use->obj->placeBldId - cm_FieldObject), id);
       cm_SendFieldDeltas();
-      if (ai_InventoryHas(&ai_Chars[bld->owner], OBJ_ANTIDOT) == 0 ||
+      if (ai_InventoryHas(&ai_Chars[bld->owner], ob_ANTIDOT) == 0 ||
           util_RandomF() > 0.75f)
         gm_CatchDisease(&ai_Chars[bld->owner], 0, 0);
       if (ai_Chars[bld->owner].kind == 6 || ai_Chars[bld->owner].kind == 7) {
@@ -1032,7 +1032,7 @@ int ai_UseGoodRaiseRelation(AICHAR *ch, G8USE *use) {
       ret = 1;
   }
   if (target != 0) {
-    factor = ai_InventoryHas(ch, OBJ_MAGISCHE_TINTE) != 0 ? 2 : 1;
+    factor = ai_InventoryHas(ch, ob_MAGISCHE_TINTE) != 0 ? 2 : 1;
     cm_SendRelations(ch->netId, target->netId, factor * 25, 1);
     if (target->kind == 6 || target->kind == 7) {
       txt_Format(news, TXT_OBJ_SUB_MB_OPFER_GEDICHT_ERFOLG, ch->id);
@@ -1089,7 +1089,7 @@ int ai_QuarrelCallback(AICHAR *ch, G8USE *req) {
     if (a == 0 || b == 0)
       goto done;
   }
-  amount = (ai_InventoryHas(ch, OBJ_MAGISCHE_TINTE) != 0 ? 2 : 1) * -40;
+  amount = (ai_InventoryHas(ch, ob_MAGISCHE_TINTE) != 0 ? 2 : 1) * -40;
   cm_SendRelations(a->netId, b->netId, amount, 1);
   cm_SendRelations(b->netId, a->netId, amount, 1);
   if (a->kind == 6 || a->kind == 7) {
@@ -1174,7 +1174,7 @@ int ai_UseGoodLowerOfficialRelations(AICHAR *ch, G8USE *use) {
     target = gm_FindChar(use->target);
   }
   if (target != 0) {
-    level = ai_InventoryHas(ch, OBJ_MAGISCHE_TINTE) != 0 ? 2 : 1;
+    level = ai_InventoryHas(ch, ob_MAGISCHE_TINTE) != 0 ? 2 : 1;
     id = util_Random(0x300);
     for (n = 0x300; n != 0; n--, id = (id + 1) % 0x300) {
       if (id != target->id && id != ch->id && ai_Chars[id].id != 0xffff &&
@@ -1583,7 +1583,7 @@ int ai_UseGoodSpoilStock(AICHAR *ch, G8USE *use) {
       return 0;
   }
   owner = &ai_Chars[bld->owner];
-  store = gm_Query(bld->objList, 2, 6, 0, 0x2a);
+  store = gm_Query(bld->objList, 2, 6, 0, ob_LAGERFLAECHE);
   if (store != 0) {
     gm_Query(store->list, 1, 5);
     for (item = gm_Query(store->list, 1, 5); item != 0; item = gm_QueryNext()) {
@@ -1765,7 +1765,7 @@ int ai_UseGoodHoldRound(AICHAR *ch, G8USE *use) {
   }
   if (target == 0)
     return 0;
-  if (ai_InventoryHas(target, OBJ_ANTIDOT) == 0 || util_RandomF() > 0.75f)
+  if (ai_InventoryHas(target, ob_ANTIDOT) == 0 || util_RandomF() > 0.75f)
     cm_SendMessage5b(target->netId, 1, 0);
   use->handled = 1;
   if (ch->kind == 6) {
@@ -1935,7 +1935,7 @@ int ai_UseGoodFrameChar(AICHAR *ch, G8USE *use) {
       goto done;
     ret = 1;
   }
-  twice = ai_InventoryHas(ch, OBJ_MAGISCHE_TINTE) != 0;
+  twice = ai_InventoryHas(ch, ob_MAGISCHE_TINTE) != 0;
   n = 0;
   for (i = 0; i < 0x1d; i++) {
     if (gv_Decisions[i].valueText == 2 && (char)gv_Decisions[i].rule != 0 &&
@@ -2009,7 +2009,7 @@ int ai_UseGoodFrameChar2(AICHAR *ch, G8USE *use) {
       goto done;
     ret = 1;
   }
-  twice = ai_InventoryHas(ch, OBJ_MAGISCHE_TINTE) != 0;
+  twice = ai_InventoryHas(ch, ob_MAGISCHE_TINTE) != 0;
   for (i = 0; i < 0x1d; i++) {
     if (gv_Decisions[i].valueText == 2 && (char)gv_Decisions[i].rule != 0 &&
         gv_Decisions[i].cur != 0)

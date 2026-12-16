@@ -304,7 +304,7 @@ int ai_DecideIncomeTaxRate(AICHAR *p, int a, int *out) {
     if (t != 1 && t != 2 && t != 3 && t != 5)
       n--;
     b = gm_FirstBuilding(1);
-    o = gm_Query(b->objList, 2, 6, 0, 0x115);
+    o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
     m = gm_SumListAmounts(o->list, ai_OwnPlayer);
     if (m < (int)(amt_GetOwnedOfficePay() * 0.25f) * 3)
       n += util_Random(3) + 1;
@@ -333,13 +333,13 @@ int ai_DecideGuildTaxRate(AICHAR *p, int a, int *out) {
   t = gm_TitleGroup(p->jobId);
   k = 0;
   if (ai_Time_rec.year >= 10) {
-    if (gm_BuildQuery(1, 5, 0x17))
+    if (gm_BuildQuery(1, 5, gt_ZUNFTHAUS_PARFUMEURE))
       k = 1;
-    if (gm_BuildQuery(1, 5, 0x18))
+    if (gm_BuildQuery(1, 5, gt_ZUNFTHAUS_SCHMIEDE))
       k++;
-    if (gm_BuildQuery(1, 5, 0x19))
+    if (gm_BuildQuery(1, 5, gt_ZUNFTHAUS_STEINMETZ))
       k++;
-    if (gm_BuildQuery(1, 5, 0x1a))
+    if (gm_BuildQuery(1, 5, gt_ZUNFTHAUS_TISCHLER))
       k++;
     if (k) {
       gv_GetTableRecord(10, &d);
@@ -354,7 +354,7 @@ int ai_DecideGuildTaxRate(AICHAR *p, int a, int *out) {
       if (t == 1 || t == 2 || t == 3 || t == 5)
         n--;
       b = gm_FirstBuilding(1);
-      o = gm_Query(b->objList, 2, 6, 0, 0x115);
+      o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
       m = gm_SumListAmounts(o->list, ai_OwnPlayer);
       if (m < amt_GetOwnedOfficePay() * 3)
         n += util_Random(3) + 1;
@@ -472,7 +472,7 @@ int ai_DecideOfficePayRate(AICHAR *p, int a, int *out) {
   gv_GetTableRecord(15, &d);
   ord_BuildingCapacityRatio();
   b = gm_FirstBuilding(1);
-  o = gm_Query(b->objList, 2, 6, 0, 0x115);
+  o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   m = gm_SumListAmounts(o->list, ai_OwnPlayer);
   k = amt_GetOwnedOfficePay();
   if (m < k * 3)
@@ -823,7 +823,7 @@ int ai_DecideLaw8(AICHAR *p, int a, int *out) {
   own = 0;
   b = ai_lpBuildings;
   for (i = 0; i < 256; i++, b++) {
-    if (b->type == 0x4b || b->type == 0x4c || b->type == 0x4d) {
+    if (b->type == gb_DOMIZIL || b->type == gb_BURG || b->type == gb_SCHLOSS) {
       found++;
       if (p->kind != 5)
         break;

@@ -1,11 +1,27 @@
 import json,collections,sys,re
+import os, zipfile
+# usage: closure.py SPACE cand|vars|final ALL.json [GAME_DIR]; SPACE is ob / gb / gt (a directory beside this file)
+SPACE=sys.argv[1]; del sys.argv[1]
 D=json.load(open(sys.argv[2] if len(sys.argv)>2 else 'all.json'))
 H=D['hits']; R=D['rels']
-d=open("C:/Program Files/GOG Galaxy/Games/The Guild Gold/Data/A_Obj.dat",'rb').read()
-N=[re.match(r'[A-Za-z0-9_]*',d[i*65+1:d.index(b'\0',i*65+1)].decode('latin1')).group(0) for i in range(0x2dc)]
-seeds=set(open('seeds.txt').read().split())
-fields_ok=set(l.split()[0] for l in open('fields.txt') if l.strip()) if __import__('os').path.exists('fields.txt') else set()
-deny=set(l.split()[0] for l in open('deny.txt') if l.strip()) if __import__('os').path.exists('deny.txt') else set()
+GAME=sys.argv[3] if len(sys.argv)>3 else "C:/Program Files/GOG Galaxy/Games/The Guild Gold"
+def names(space):
+    if space=='ob':
+        d=open(GAME+'/Data/A_Obj.dat','rb').read()
+        return ['ob_'+re.match(r'[A-Za-z0-9_]*',d[i*65+1:d.index(b'\0',i*65+1)].decode('latin1')).group(0).upper() for i in range(0x2dc)]
+    if space=='gb':
+        d=open(GAME+'/Data/A_Geb.dat','rb').read()
+        return ['gb_'+d[i*0x24d+1:d.index(b'\0',i*0x24d+1)].decode('latin1').upper() for i in range(0x58)]
+    if space=='gt':
+        t=[m.decode() for m in re.findall(rb'gt_[A-Z_]+',zipfile.ZipFile(GAME+'/Resources/textbin_german.bin').read('Text_D_Gebaeude.res'))]
+        return t[:28]+['gt_KONTOR']+t[28:]+['gt_STATUE']
+N=names(SPACE)
+here=os.path.join(os.path.dirname(os.path.abspath(__file__)),SPACE)
+def rd(n):
+    p=os.path.join(here,n)
+    return set(l.split()[0] for l in open(p) for _ in [0] if l.strip()) if os.path.exists(p) else set()
+seeds=set(open(os.path.join(here,'seeds.txt')).read().split())
+fields_ok=rd('fields.txt'); deny=rd('deny.txt')
 S=set(seeds)|fields_ok
 adj=collections.defaultdict(set)
 for a,b,fn in R:
@@ -27,15 +43,15 @@ for h in H:
     k=(h['file'],h['start'])
     if k in seen: continue
     sk=h['sink']
-    if sk in S and 0<h['value']<0x2dc and h['how']!='init' or (sk in S and h['how']=='init' and not sk.startswith('V:') and 0<h['value']<0x2dc) or (sk in S and h['how']=='init' and sk.startswith('V:') and 0<h['value']<0x2dc):
+    if sk in S and 0<h['value']<len(N) and h['how']!='init' or (sk in S and h['how']=='init' and not sk.startswith('V:') and 0<h['value']<len(N)) or (sk in S and h['how']=='init' and sk.startswith('V:') and 0<h['value']<len(N)):
         if h['how'] in ('LT','GT','LE','GE'): continue
         seen.add(k); final.append(h)
-json.dump(final,open('final.json','w'))
+json.dump(final,open('final_%s.json'%SPACE,'w'))
 mode=sys.argv[1] if len(sys.argv)>1 else 'cand'
 if mode=='cand':
     for t,n in cand.most_common(400):
-        vals=collections.Counter(h['value'] for h in H if h['sink']==t and 0<h['value']<0x2dc)
-        print(n,t,' '.join('%s=%s'%(hex(v),N[v][:12]) for v,_ in vals.most_common(5)))
+        vals=collections.Counter(h['value'] for h in H if h['sink']==t and 0<h['value']<len(N))
+        print(n,t,' '.join('%s=%s'%(hex(v),N[v]) for v,_ in vals.most_common(5)))
 elif mode=='vars':
     for s in sorted(S-seeds-fields_ok): print(s)
 else:

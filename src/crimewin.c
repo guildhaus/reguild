@@ -428,7 +428,7 @@ int ai_GuildSpyWindow(AIBLD *place, AIBLD *target) {
     bld = ai_FallbackBuilding;
   type = &ai_BTypesPtr[ai_PlayerBuilding->type];
   if (bld != 0)
-    for (o = gm_Query(bld->objList, 1, 0, OBJ_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
+    for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0; o = gm_QueryNext())
       if (o->reportBld != target->id)
         reports[n++] = o;
   for (ev = he_FindEvent(2, 2, ai_PlayerId, 0, 0x40); ev != 0;
@@ -505,7 +505,7 @@ void ai_EspionageStart(AIBLD *bld) {
   sv_OpenPlayerBar(bld, 0);
   req.option4c = 0x727;
   req.kind = 7;
-  if (ai_BTypesPtr[bld->type].kind == 0x13) {
+  if (ai_BTypesPtr[bld->type].kind == gt_STADTWACHE) {
     req.classMask[0] = 0x90010;
     req.classMask[1] = 0;
   } else {
@@ -566,7 +566,7 @@ void ai_SpyReportsWindow(AIBLD *bld) {
       d2_SetForm(win, 2);
       io_PrintText((intptr_t)"$C");
       n = 0;
-      for (o = gm_Query(bld->objList, 1, 0, OBJ_WEIHPLAKETTE_1); o != 0 && n < 8;
+      for (o = gm_Query(bld->objList, 1, 0, ob_WEIHPLAKETTE_1); o != 0 && n < 8;
            o = gm_QueryNext()) {
         target = gm_BuildQuery(1, 1, o->reportBld);
         if (target != 0 && target->owner != 0xffff)

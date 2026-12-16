@@ -1,0 +1,2 @@
+F:AIBLD.type Q:gm_BuildQuery.kind0 IDX:V:None:ai_BTypesPtr
+A:gm_CreateBuilding#0 P:gm_CreateBuilding:k A:gm_BuildingClass#0 P:gm_BuildingClass:kind

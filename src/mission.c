@@ -534,7 +534,7 @@ int gm_BuildingTypeOfJob(int k); /* 0x503fa0, defined elsewhere */
 int ai_CondOldBuilding(AICHAR *c, G13TYPE *t) {
   AIBLD *b;
 
-  for (b = gm_BuildQuery(2, 4, c->id, 5, 2); b != 0; b = gm_BuildNext()) {
+  for (b = gm_BuildQuery(2, 4, c->id, 5, gt_WOHNUNG); b != 0; b = gm_BuildNext()) {
     if (b->type >= 5 && b->ownerNetId == c->netId &&
         gm_MinutesBetween(&b->created, &ai_Time_rec) > t->threshold)
       return 1;
@@ -672,7 +672,7 @@ int ai_CondRankTimedThreeBuildings(AICHAR *c, G13MIS *m, G13TYPE *t) {
   if (!ai_CondRankTimed(c, m, t))
     return 0;
   n = 0;
-  for (b = gm_BuildQuery(2, 4, c->id, 0, 7); b != 0; b = gm_BuildNext())
+  for (b = gm_BuildQuery(2, 4, c->id, 0, gb_PALAZZO); b != 0; b = gm_BuildNext())
     n++;
   return n >= 3;
 }

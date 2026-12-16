@@ -380,7 +380,7 @@ int ai_OpenTrial(AICHAR *me, AICHAR *target, int n, int byFaith) {
   seated[2] = 0xffff;
   seated[3] = 0xffff;
   for (bld = gm_BuildQuery(1, 6); bld != 0; bld = gm_BuildNext())
-    if (ai_BTypesPtr[bld->type].kind == 0xf)
+    if (ai_BTypesPtr[bld->type].kind == gt_RATHAUS)
       break;
   if (bld == 0)
     return 0x10;

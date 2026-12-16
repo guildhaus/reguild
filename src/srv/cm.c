@@ -397,7 +397,7 @@ int cm_CheckSellObject(G17MSG *m) {
       else
         r = 0;
     } else if (o != 0) {
-      if (o->type == OBJ_LAGERFLAECHE || o->type == OBJ_LAGERFLAECHE_ALLGEMEIN || o->type == OBJ_LAGERFLAECHE_TRANSPORT) {
+      if (o->type == ob_LAGERFLAECHE || o->type == ob_LAGERFLAECHE_ALLGEMEIN || o->type == ob_LAGERFLAECHE_TRANSPORT) {
         if (gm_FreeCapacity(o, m->sell.item, m->sell.count) < m->sell.count)
           return 1;
       }
@@ -531,14 +531,14 @@ int cm_CheckDarkCorner(G17MSG *m) {
   if (m->script.op == 'cler') {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b != 0) {
-      o = gm_Query(b->objList, 2, 6, 0, 0x12c);
+      o = gm_Query(b->objList, 2, 6, 0, ob_DUNKLE_ECKE);
       if (o != 0)
         return ai_Time_rec.year - o->cornerYear <= 1;
     }
   } else if (m->script.op == 'buy ') {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b != 0) {
-      o = gm_Query(b->objList, 2, 6, 0, 0x12c);
+      o = gm_Query(b->objList, 2, 6, 0, ob_DUNKLE_ECKE);
       if (o != 0) {
         for (i = 0; i < 3; i++)
           if (o->recs[i] == m->script.offer)
@@ -561,7 +561,7 @@ int cm_CheckTableRequest(G17MSG *m) {
 
   if (m->table.op == 'join') {
     b = gm_BuildQuery(1, 1, m->table.bldId);
-    if (b != 0 && (t = gm_Query(b->objList, 2, 6, 0, 0x12d)) != 0) {
+    if (b != 0 && (t = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH)) != 0) {
       for (i = 0; i < 4; i++)
         if (t->seats[i] == m->table.charId)
           return 1;
@@ -573,7 +573,7 @@ int cm_CheckTableRequest(G17MSG *m) {
     }
   } else if (m->table.op == 'leav') {
     b = gm_BuildQuery(1, 1, m->table.bldId);
-    if (b != 0 && (t = gm_Query(b->objList, 2, 6, 0, 0x12d)) != 0) {
+    if (b != 0 && (t = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH)) != 0) {
       for (i = 0; i < 4; i++)
         if (t->seats[i] == m->table.charId)
           break;
@@ -588,7 +588,7 @@ int cm_CheckTableRequest(G17MSG *m) {
       if (c != 0 && c != ai_PlayerChar && c->health != 0 && c->kind != 0xf)
         return 1;
     }
-    return gm_Query(b->objList, 2, 6, 0, 0x12d) == 0;
+    return gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH) == 0;
   }
   return 1;
 }
@@ -883,8 +883,8 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       else
         r1 = 0;
     } else if (y != 0) {
-      if (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_IMPORTLAGER || y->type == OBJ_EXPORTLAGER ||
-          y->type == OBJ_LAGERFLAECHE_ALLGEMEIN || y->type == OBJ_LAGERFLAECHE_TRANSPORT)
+      if (y->type == ob_LAGERFLAECHE || y->type == ob_IMPORTLAGER || y->type == ob_EXPORTLAGER ||
+          y->type == ob_LAGERFLAECHE_ALLGEMEIN || y->type == ob_LAGERFLAECHE_TRANSPORT)
         ys = y;
       p = &y->list;
       r1 = gm_ObjectBuildingOwner(y);
@@ -930,10 +930,10 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
       else
         r2 = 0;
     } else if (y != 0) {
-      if (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_IMPORTLAGER || y->type == OBJ_EXPORTLAGER ||
-          y->type == OBJ_LAGERFLAECHE_ALLGEMEIN)
+      if (y->type == ob_LAGERFLAECHE || y->type == ob_IMPORTLAGER || y->type == ob_EXPORTLAGER ||
+          y->type == ob_LAGERFLAECHE_ALLGEMEIN)
         y2 = y;
-      if ((y2 != 0 || y->type == OBJ_LAGERFLAECHE_TRANSPORT) &&
+      if ((y2 != 0 || y->type == ob_LAGERFLAECHE_TRANSPORT) &&
           gm_FreeCapacity(y, m->sell.item, m->sell.count) < m->sell.count)
         return 1;
       q = &y->list;
@@ -968,12 +968,12 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
   if (m->sell.price != 0) {
     GMSTOCK *g;
 
-    if (y2 == 0 && y != 0 && y->type == OBJ_LAGERFLAECHE_TRANSPORT) {
+    if (y2 == 0 && y != 0 && y->type == ob_LAGERFLAECHE_TRANSPORT) {
       g = gm_FindGoods(ai_OwnPlayer, m->sell.item);
       if (g != 0)
         g->daily[2] += m->sell.count;
     }
-    if (ys != 0 && ys->type == OBJ_LAGERFLAECHE_TRANSPORT) {
+    if (ys != 0 && ys->type == ob_LAGERFLAECHE_TRANSPORT) {
       g = gm_FindGoods(ai_OwnPlayer, m->sell.item);
       if (g != 0)
         g->daily[3] += m->sell.count;
@@ -992,9 +992,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     if (m->sell.price != 0) {
       gm_AddObjekt(r1->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                    m->sell.count * m->sell.price);
-      if (ys != 0 && ys->type == OBJ_IMPORTLAGER)
+      if (ys != 0 && ys->type == ob_IMPORTLAGER)
         r1->v1a4 += m->sell.count * m->sell.price;
-      else if (ys != 0 && ys->type == OBJ_EXPORTLAGER)
+      else if (ys != 0 && ys->type == ob_EXPORTLAGER)
         r1->v1a0 += m->sell.count * m->sell.price;
       else
         r1->wage += m->sell.count * m->sell.price;
@@ -1021,7 +1021,7 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
         gd = &ai_Goods[m->sell.item];
         o2->count++;
         if ((gd->type == 0x17 || gd->type == 0x25) &&
-            (y2->type == OBJ_LAGERFLAECHE || y2->type == OBJ_LAGERFLAECHE_ALLGEMEIN) && r2 != 0 &&
+            (y2->type == ob_LAGERFLAECHE || y2->type == ob_LAGERFLAECHE_ALLGEMEIN) && r2 != 0 &&
             (r2->kind == 6 || r2->kind == 7))
           o2->reserve = 4;
       }
@@ -1031,9 +1031,9 @@ int cm_ExSellObjekt(G17MSG *m, G17STAT *s) {
     if (m->sell.price != 0 && r2 != 0) {
       gm_TakeObjekt(r2->netId, ai_PlayerSlotsArr[m->sell.player].moneyGood,
                     m->sell.count * m->sell.price);
-      if (y2 != 0 && y2->type == OBJ_IMPORTLAGER)
+      if (y2 != 0 && y2->type == ob_IMPORTLAGER)
         r2->v1a0 += m->sell.count * m->sell.price;
-      else if (y2 != 0 && y2->type == OBJ_EXPORTLAGER)
+      else if (y2 != 0 && y2->type == ob_EXPORTLAGER)
         r2->v1a4 += m->sell.count * m->sell.price;
       else
         r2->spent198 += m->sell.count * m->sell.price;
@@ -1071,7 +1071,7 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
   m->make.objId = cm_ResolveId((int)m, m->make.objId);
   if (gm_FindById(0, &y, 0, m->make.objId) == 0)
     return 1;
-  if (y->type != OBJ_LAGERFLAECHE && y->type != OBJ_LAGERFLAECHE_ALLGEMEIN)
+  if (y->type != ob_LAGERFLAECHE && y->type != ob_LAGERFLAECHE_ALLGEMEIN)
     return 1;
   r = gm_ObjectBuildingOwner(y);
   if (r == 0)
@@ -1124,10 +1124,10 @@ int cm_ExMakeGoods(G17MSG *m, G17STAT *s) {
         s->kind = 6;
       return 1;
     }
-    if (y->type == OBJ_LAGERFLAECHE)
+    if (y->type == ob_LAGERFLAECHE)
       o->count++;
     if ((g->type == 0x17 || g->type == 0x25) &&
-        (y->type == OBJ_LAGERFLAECHE || y->type == OBJ_LAGERFLAECHE_ALLGEMEIN) && (r->kind == 6 || r->kind == 7))
+        (y->type == ob_LAGERFLAECHE || y->type == ob_LAGERFLAECHE_ALLGEMEIN) && (r->kind == 6 || r->kind == 7))
       o->reserve = 4;
   }
   v = (int)(gm_ItemPrice(m->make.item, 100) * n);
@@ -1210,7 +1210,7 @@ int cm_ExRemoveGoods(G17MSG *m, G17STAT *s) {
   m->removeGoods.objId = cm_ResolveId((int)m, m->removeGoods.objId);
   if (gm_FindById(0, &y, 0, m->removeGoods.objId) == 0)
     return 1;
-  if (y->type != OBJ_LAGERFLAECHE && y->type != OBJ_LAGERFLAECHE_ALLGEMEIN)
+  if (y->type != ob_LAGERFLAECHE && y->type != ob_LAGERFLAECHE_ALLGEMEIN)
     return 1;
   o = gm_Query(y->list, 1, 0, m->removeGoods.item);
   if (o == 0)
@@ -1773,7 +1773,7 @@ int cm_ExCreateSermon(G17MSG *m, G17STAT *s) {
   m->obj.objectId = ai_NextObjectId; /* the server hands out the ids */
   k = cm_ResolveId((int)m, m->obj.owner);
   m->obj.owner = k;
-  o = gm_CreateObject(k, OBJ_THEMA_PREDIGT, 1);
+  o = gm_CreateObject(k, ob_THEMA_PREDIGT, 1);
   if (o == 0)
     return 1;
   srv_Conns[m->sender].lastObjectId = o->objId;
@@ -1885,7 +1885,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   c = gm_FindChar(m->home.charId);
   if (c == 0 && m->home.charId != -1)
     return 1;
-  if (ai_BTypesPtr[b->type].kind == 1) {
+  if (ai_BTypesPtr[b->type].kind == gt_PERSONALWOHNUNG) {
     ord_GetKindRecord(b->type, &kind);
     if (b->residents >= kind.residents)
       return 1;
@@ -1893,7 +1893,7 @@ int cm_ExSetHome(G17MSG *m, G17STAT *s) {
   }
   o = c->bld2;
   if (o != 0) {
-    if (ai_BTypesPtr[o->type].kind == 1 && o->residents > 0)
+    if (ai_BTypesPtr[o->type].kind == gt_PERSONALWOHNUNG && o->residents > 0)
       o->residents--;
   }
   c->bld2 = b;
@@ -1926,7 +1926,7 @@ int cm_ExGebUpgrade(G17MSG *m, G17STAT *s) {
   b->level = b->level + (100 - b->level) / 2;
   gm_SetCapacities(b);
   gm_StockBuildingObjects(b);
-  if (t->kind == 0x1d)
+  if (t->kind == gt_FRIEDHOF)
     gv_GrowGraveyard(b);
   gm_RefreshGoodsLists(ai_OwnPlayer);
   if (s != 0) {
@@ -2028,7 +2028,7 @@ int cm_ExHire(G17MSG *m, G17STAT *s) {
   } else {
     w = cm_CharWeapon(c);
     if (w->id == 0) {
-      gm_CreateObject(c->netId, OBJ_DOLCH, 1);
+      gm_CreateObject(c->netId, ob_DOLCH, 1);
     }
   }
   c->bld = b;
@@ -2317,7 +2317,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b == 0)
       return 1;
-    q = gm_Query(b->objList, 2, 6, 0, 0x12c);
+    q = gm_Query(b->objList, 2, 6, 0, ob_DUNKLE_ECKE);
     if (q == 0)
       return 1;
     if (ai_Time_rec.year - q->cornerYear > 1) {
@@ -2334,7 +2334,7 @@ int cm_ExDarkCorner(G17MSG *m, G17STAT *s) {
     b = gm_BuildQuery(1, 1, m->script.bldId);
     if (b == 0)
       return 1;
-    q = gm_Query(b->objList, 2, 6, 0, 0x12c);
+    q = gm_Query(b->objList, 2, 6, 0, ob_DUNKLE_ECKE);
     if (q == 0)
       return 1;
     k = m->script.offer;
@@ -2371,7 +2371,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     b = gm_BuildQuery(1, 1, m->table.bldId);
     if (b == 0)
       return 1;
-    q = gm_Query(b->objList, 2, 6, 0, 0x12d);
+    q = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH);
     if (q == 0)
       return 1;
     for (i = 0; i < 4; i++) {
@@ -2393,7 +2393,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
     b = gm_BuildQuery(1, 1, m->table.bldId);
     if (b == 0)
       return 1;
-    q = gm_Query(b->objList, 2, 6, 0, 0x12d);
+    q = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH);
     if (q == 0)
       return 1;
     for (j = 0; j < 4; j++) {
@@ -2417,7 +2417,7 @@ int cm_ExTableRequest(G17MSG *m, G17STAT *s) {
           ch->kind != 0xf)
         return 1;
     }
-    q = gm_Query(b->objList, 2, 6, 0, 0x12d);
+    q = gm_Query(b->objList, 2, 6, 0, ob_STAMMTISCH);
     if (q == 0)
       return 1;
     if (s != 0) /* no Stammtisch scenes on the server */
@@ -2587,13 +2587,13 @@ int cm_ExSpyReport(G17MSG *m, G17STAT *s) {
   b = gm_FindBuildingById(m->spy.bldId);
   if (b == 0)
     return 1;
-  q = gm_Query(b->objList, 1, 0, OBJ_WEIHPLAKETTE_1);
+  q = gm_Query(b->objList, 1, 0, ob_WEIHPLAKETTE_1);
   while (q != 0) {
     if (q->report.bld == a->id)
       goto found;
     q = gm_QueryNext();
   }
-  q = gm_CreateObject(b->id, OBJ_WEIHPLAKETTE_1, 1);
+  q = gm_CreateObject(b->id, ob_WEIHPLAKETTE_1, 1);
   if (q == 0)
     return 1;
   srv_Conns[m->sender].lastObjectId = q->objId;

@@ -289,9 +289,9 @@ int rd_IsBauplatz(struct D3OBJECT *obj) {
   return strnicmp(obj->name, "bk_", 3) == 0 || strnicmp(obj->name, "!bk_", 4) == 0;
 }
 
-G15TREE veg_Types[] = {{OBJ_KIEFER, "TANNE", 3, 1, 4, 0},
-                       {OBJ_BUCHE, "BUCHE", 5, 1, 4, 0},
-                       {OBJ_EICHE, "EICHE", 5, 2, 8, 0},
+G15TREE veg_Types[] = {{ob_KIEFER, "TANNE", 3, 1, 4, 0},
+                       {ob_BUCHE, "BUCHE", 5, 1, 4, 0},
+                       {ob_EICHE, "EICHE", 5, 2, 8, 0},
                        {0, "", 0, 1, 0, 0}}; /* 0x602860, server:0x1002aac0 */
 int veg_NextId = 0;                          /* 0x6f0748, server:0x10031ffc, the next plant id */
 #ifdef DCP_TARGET_server

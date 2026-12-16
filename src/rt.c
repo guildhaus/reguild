@@ -289,8 +289,8 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
   d2_SetForm(w, 4);
   d2_GetWinObj(w, 4, io_PrintText(TXT_BUTTON_WEITER));
   d2_SetForm(w, 2);
-  if (t->kind == 0x1c) {
-    store = gm_Query(b->objList, 2, 0, OBJ_EXPORTLAGER, 6);
+  if (t->kind == gt_KONTOR) {
+    store = gm_Query(b->objList, 2, 0, ob_EXPORTLAGER, 6);
     n = 0;
     if (store != 0) {
       for (item = gm_Query(store->list, 1, 5); item != 0;
@@ -308,8 +308,8 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
       }
     }
     gm_KindObjNum = (unsigned short)n;
-  } else if (t->kind == 9) {
-    store = gm_Query(b->objList, 2, 0, OBJ_LAGERFLAECHE_ALLGEMEIN, 6);
+  } else if (t->kind == gt_LAGERHAUS) {
+    store = gm_Query(b->objList, 2, 0, ob_LAGERFLAECHE_ALLGEMEIN, 6);
     n = 0;
     if (store != 0) {
       for (item = gm_Query(store->list, 1, 5); item != 0;
@@ -329,7 +329,7 @@ int rt_ChooseGoodsDialog(AIBLD *b, int x, int def) {
     gm_KindObjNum = (unsigned short)n;
   } else {
     gm_BuildKindObjects(b);
-    store = gm_Query(b->objList, 2, 0, OBJ_POTENTIAL, 6);
+    store = gm_Query(b->objList, 2, 0, ob_POTENTIAL, 6);
     n = 0;
     for (i = 0; i < gm_KindObjNum; i++) {
       item = gm_Query(store->list, 1, 0, gm_KindObjs[n]);
@@ -493,9 +493,9 @@ unsigned int rt_ChooseTabGood(AIBLD *b, int x, unsigned int def) {
       n = 0;
       s = d2_Objs_ptr[tabs[d2_arRadios[g].sel]].user;
       if (s != 0)
-        s = gm_Query(s->list, 1, 0, OBJ_POTENTIAL);
+        s = gm_Query(s->list, 1, 0, ob_POTENTIAL);
       else
-        s = gm_Query(b->objList, 1, 0, OBJ_POTENTIAL);
+        s = gm_Query(b->objList, 1, 0, ob_POTENTIAL);
       if (s != 0) {
         for (e = gm_Query(s->list, 1, 5); e != 0; e = gm_QueryNext(), n++) {
           o = d2_WinOpenPic(n % 4 << 6, n / 4 << 6, e->id + 0xdf,
@@ -643,7 +643,7 @@ void rt_EditPointDialog(RTPOINT *p, LCMAPWIN *win) {
   ok = btns[0];
   del = btns[1];
   n = cnt[cart->id - 0x134];
-  s = gm_Query(cart->list, 1, 0, OBJ_LAGERFLAECHE_TRANSPORT);
+  s = gm_Query(cart->list, 1, 0, ob_LAGERFLAECHE_TRANSPORT);
   a = gm_ListStock(s, 0);
   for (i = 0; i < 3; i++)
     objs1[i] = -1;
@@ -733,7 +733,7 @@ void rt_EditPointDialog(RTPOINT *p, LCMAPWIN *win) {
         d2_EnableViewObjects(w, 0);
         if (kind == 1) {
           old = *sel;
-          if (t->kind == 10)
+          if (t->kind == gt_MARKTPLATZ)
             g = rt_ChooseTabGood(bld, 1, old);
           else
             g = rt_ChooseGoodsDialog(bld, 1, old);

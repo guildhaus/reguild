@@ -280,7 +280,7 @@ void ord_RebuildGridSums(void) {
     q = b->object;
     if (q == 0)
       continue;
-    if ((bt->kind >= 0xb && bt->kind <= 0xd) || bt->kind == 0x10)
+    if ((bt->kind >= 0xb && bt->kind <= 0xd) || bt->kind == gt_RAEUBERLAGER)
       continue;
     if (ord_GetGridCell(&q->pos, &x, &y) == 0)
       continue;
@@ -910,7 +910,7 @@ int gm_IncomeKind1(unsigned id, GMINCOME *out, unsigned char flags) {
     out->rate[k] = rec.cur;
     if (flags & 1) {
       b = gm_FirstBuilding(1);
-      o = gm_Query(b->objList, 2, 6, 0, 0x115);
+      o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
       cm_SendMoveGoodsUnchecked(o->objId, ai_Chars[(unsigned short)id].netId, 0,
                                 n);
       gm_NetMsgCount++;
@@ -948,7 +948,7 @@ int gm_IncomeKind2(unsigned id, GMINCOME *out, unsigned char flags) {
     out->rate[k] = rec.cur;
     if (flags & 1) {
       b = gm_FirstBuilding(1);
-      o = gm_Query(b->objList, 2, 6, 0, 0x115);
+      o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
       cm_SendMoveGoodsUnchecked(o->objId, ai_Chars[(unsigned short)id].netId, 0,
                                 n);
       gm_NetMsgCount++;
@@ -974,7 +974,7 @@ int gm_IncomeKind3(unsigned id, GMINCOME *out, unsigned char flags) {
   gv_GetTableRecord(0xd, &rec);
   rate = rec.cur;
   b = gm_FirstBuilding(1);
-  gm_Query(b->objList, 2, 6, 0, 0x115);
+  gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   for (k = 0; k < 6; k++) {
     if (out->kind[k] == 0)
       break;
@@ -994,7 +994,7 @@ int gm_IncomeKind3(unsigned id, GMINCOME *out, unsigned char flags) {
     out->rate[k] = rate;
     if (flags & 1) {
       b = gm_FirstBuilding(1);
-      o = gm_Query(b->objList, 2, 6, 0, 0x115);
+      o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
       if (gm_GetGoodsValue(&ai_Chars[id]) >= n)
         cm_SendMoveGoodsUnchecked(o->objId, ai_Chars[id].netId, ai_OwnPlayer,
                                   n);
@@ -1022,7 +1022,7 @@ int gm_IncomeKind4(unsigned id, GMINCOME *out, unsigned char flags) {
   gv_GetTableRecord(0xc, &rec);
   rate = rec.cur;
   b = gm_FirstBuilding(1);
-  gm_Query(b->objList, 2, 6, 0, 0x115);
+  gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   id &= 0xffff;
   base = ai_Chars[id].v1a0 + ai_Chars[id].v1a4;
   x = (float)(rate * 0.01f);
@@ -1042,7 +1042,7 @@ int gm_IncomeKind4(unsigned id, GMINCOME *out, unsigned char flags) {
     out->amount[k] = n;
     if (flags & 1) {
       b = gm_FirstBuilding(1);
-      o = gm_Query(b->objList, 2, 6, 0, 0x115);
+      o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
       cm_SendMoveGoodsUnchecked(o->objId, ai_Chars[id].netId, 0, n);
       gm_NetMsgCount++;
     }
@@ -1218,7 +1218,7 @@ int gm_CharacterWages(
       b = gm_FirstBuilding(1);
       if (b == 0)
         return 0;
-      if (gm_Query(b->objList, 2, 6, 0, 0x115) == 0)
+      if (gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE) == 0)
         return 0;
       if (out->amount != 0) {
         cm_SendMoveGoodsUnchecked(ai_Chars[id].netId, -1, 0, out->amount);
@@ -1347,7 +1347,7 @@ void gm_EndDayIncomes(unsigned flags) {
   if (flags & 1)
     gm_ShiftLoyalty();
   if (flags & 1) {
-    b = gm_BuildQuery(1, 5, 7);
+    b = gm_BuildQuery(1, 5, gt_KIRCHE);
     n = 0;
     while (b != 0 && n < 8) {
       if (b->owner != 0xffff) {
@@ -2745,8 +2745,8 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
 
   pick = 0;
   best = 1e+08f;
-  ord_GetKindRecord(1, &pickKind);
-  b = gm_BuildQuery(1, 5, 1);
+  ord_GetKindRecord(gb_ARBEITERUNTERKUNFT, &pickKind);
+  b = gm_BuildQuery(1, 5, gt_PERSONALWOHNUNG);
   if (b != 0) {
     do {
       ord_GetKindRecord(b->type, &kind);
@@ -2775,7 +2775,7 @@ AIBLD *gm_FindHome(int unused, AIBLD *o) {
     } while (b != 0);
   }
   if (pick == 0) {
-    b = gm_BuildQuery(1, 5, 0x16);
+    b = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
     memset(list, 0, sizeof(list));
     for (n = 0; b != 0 && (b->flags5a & 1) == 0 && n < 0x10; n++) {
       list[n] = b;
@@ -2849,14 +2849,14 @@ AIOBJ *gm_HomeObject(AIBLD *bld) {
   char *type;
 
   type = (char *)ai_BTypesPtr + bld->type * 0x24d;
-  if (*type == 1)
-    o = gm_Query(bld->objList, 1, o, OBJ_WOHN_UND_SCHLAFRAUM);
-  else if (*type == 2)
-    o = gm_Query(bld->objList, 1, 0, OBJ_ARBEITSZIMMER);
-  else if (*type == 0x1d)
-    o = gm_Query(bld->objList, 1, 0, OBJ_AUSSEN_RAUM);
-  else if (*type == 0x16)
-    o = gm_Query(bld->objList, 1, 0, OBJ_WIRTSHAUS_ARBEITSRAUM);
+  if (*type == gt_PERSONALWOHNUNG)
+    o = gm_Query(bld->objList, 1, o, ob_WOHN_UND_SCHLAFRAUM);
+  else if (*type == gt_WOHNUNG)
+    o = gm_Query(bld->objList, 1, 0, ob_ARBEITSZIMMER);
+  else if (*type == gt_FRIEDHOF)
+    o = gm_Query(bld->objList, 1, 0, ob_AUSSEN_RAUM);
+  else if (*type == gt_WIRTSHAUS)
+    o = gm_Query(bld->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
   return o;
 }
 /* 0x4fdcb0, the home of the character c: its own building bld2 with the object of gm_HomeObject (out3 = its id, -1 without) and out2 = the building id; without one the next building of ai_lpBuildings (round-robin from gm_HomeSearchStart) of kind 3 / 0x16 / 0x0f. Returns the building, 0 when none */
@@ -2882,7 +2882,7 @@ AIBLD *gm_CharacterHome(AICHAR *c, int *out2, int *out3) {
   for (; n != 0; n--) {
     if (ai_lpBuildings[i].type != 0) {
       type = &ai_BTypesPtr[ai_lpBuildings[i].type];
-      if (type->kind == 3 || type->kind == 0x16 || type->kind == 0x0f) {
+      if (type->kind == gt_BRUNNEN || type->kind == gt_WIRTSHAUS || type->kind == gt_RATHAUS) {
         gm_HomeSearchStart = i + 1;
         *out3 = -1;
         *out2 = ai_lpBuildings[i].id;

@@ -443,7 +443,7 @@ int ls_WriteBuildings(VFSFILE *f) {
       LS_W(&b->flags5aw, 2)
       LS_W(&b->level, 1)
       c = b->type;
-      if (c == 0x1e) {
+      if (c == gb_WALDSTUECK) {
         for (j = 0; j < 0x40; j++) {
           LS_W(&b->plants[j].id, 4)
           LS_W(&b->plants[j].bldId, 4)
@@ -1488,7 +1488,7 @@ int ls_ReadBuildings(VFSFILE *f) {
     LS_R(&b->flags5aw, 2)
     LS_R(&b->level, 1)
     c = b->type;
-    if (c == 0x1e) {
+    if (c == gb_WALDSTUECK) {
       b->plants = mem_Alloc(0x600, "f3g:PlantMap");
       for (j = 0; j < 0x40; j++) {
         LS_R(&b->plants[j].id, 4)
@@ -1788,7 +1788,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
       bld = gm_BuildQuery(1, 1, ch->group);
       if (bld != 0) {
         part = gm_Query(bld->objList, 2, 6, 1, ch->scriptGroup);
-        if (part != 0 && part->id != OBJ_AUSSEN_RAUM)
+        if (part != 0 && part->id != ob_AUSSEN_RAUM)
           uni = init_ObjectSceneUniverse(part);
         else
           uni = init_BuildingSceneUniverse(bld);
@@ -1842,11 +1842,11 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         init_HookObject(ch->obj, o, 1);
         sprintf(ch->obj->name, "sp_%i", o->objId);
         o->sceneObj = ch;
-        if (o->id == OBJ_KARREN)
+        if (o->id == ob_KARREN)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_klein");
-        else if (o->id == OBJ_KARREN_MITTEL)
+        else if (o->id == ob_KARREN_MITTEL)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_mittel");
-        else if (o->id == OBJ_KARREN_GROSS)
+        else if (o->id == ob_KARREN_GROSS)
           cart = d3_CreateObject(0, &ch->pos, &ch->rot, "ob_KARREN_GROSS");
         else
           cart = 0;
@@ -1920,7 +1920,7 @@ int ls_ReadSceneRecords(VFSFILE *f) {
         bld = gm_BuildQuery(1, 1, a->args[1]);
         if (bld != 0) {
           part = gm_Query(bld->objList, 2, 6, 1, a->args[2]);
-          if (part != 0 && part->id != OBJ_AUSSEN_RAUM)
+          if (part != 0 && part->id != ob_AUSSEN_RAUM)
             uni = init_ObjectSceneUniverse(part);
           else
             uni = init_BuildingSceneUniverse(bld);
@@ -2348,7 +2348,7 @@ int ls_FixupAfterLoad(void) {
   ai_PlayerChar = gm_FindChar((int)ai_PlayerChar);
   if (ai_PlayerChar == 0)
     return 0;
-  ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
+  ai_MarketBuilding = gm_BuildQuery(1, 5, gt_MARKTPLATZ);
   if (ls_Version >= 0x10017) {
     for (i = 0; i < 8; i++)
       ai_KindBChars[i] = gm_FindChar((int)ai_KindBChars[i]);

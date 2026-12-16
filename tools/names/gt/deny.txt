@@ -1,0 +1,7 @@
+A:gm_BuildQuery#2
+A:gm_BuildQuery#4
+F:AIARG.ref
+A:sprintf#2
+A:gm_TitleJob#1
+R:gm_BuildingJob
+A:init_LoadBuildingScene#0

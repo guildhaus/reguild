@@ -857,13 +857,13 @@ int main_OpenEngine(void) {
   unk_ResetEffectSlots();
   unk_LoadIconNames();
   ai_FreeSettings();
-  gm_ItemPrice(OBJ_ZAPFEN, 100);
-  gm_ItemPrice(OBJ_POLITUR, 100);
-  gm_ItemPrice(OBJ_BESCHLAG, 100);
-  gm_ItemPrice(OBJ_PAPIER, 100);
-  gm_ItemPrice(OBJ_WEINGEIST, 100);
-  gm_ItemPrice(OBJ_SCHLEIFPAPIER, 100);
-  gm_ItemPrice(OBJ_FARBE, 100);
+  gm_ItemPrice(ob_ZAPFEN, 100);
+  gm_ItemPrice(ob_POLITUR, 100);
+  gm_ItemPrice(ob_BESCHLAG, 100);
+  gm_ItemPrice(ob_PAPIER, 100);
+  gm_ItemPrice(ob_WEINGEIST, 100);
+  gm_ItemPrice(ob_SCHLEIFPAPIER, 100);
+  gm_ItemPrice(ob_FARBE, 100);
   if (snd_SfxEnabled != 0) {
     sfx_Startup();
     if (sb_Init(SB_MEMORY, 0x30, 2, 0x10, 0xac44) != 0) {
@@ -1713,19 +1713,19 @@ void main_GiveStartBuildings(int p) {
   AIOBJ *l;
   int i;
 
-  b = gm_BuildQuery(1, 0, 6);
+  b = gm_BuildQuery(1, 0, gb_VILLA);
   if (b != 0) {
     strcpy(b->name, "Home-Sweet-Home");
     gm_AssignBuilding(b, p, p);
-    l = gm_Query(b->objList, 1, 0, OBJ_ARBEITSZIMMER);
+    l = gm_Query(b->objList, 1, 0, ob_ARBEITSZIMMER);
     if (l != 0)
       gm_ShowSlotObjects(b, l, p);
-    cm_SendExSellObject(b->id, -1, OBJ_BIBLIOTHEK, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, OBJ_SALON, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, OBJ_MUSIKZIMMER, 1, ai_OwnPlayer, 0);
-    cm_SendExSellObject(b->id, -1, OBJ_HINTERZIMMER, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, ob_BIBLIOTHEK, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, ob_SALON, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, ob_MUSIKZIMMER, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, ob_HINTERZIMMER, 1, ai_OwnPlayer, 0);
   }
-  b = gm_BuildQuery(1, 0, 0x20);
+  b = gm_BuildQuery(1, 0, gb_MINE);
   if (b != 0) {
     b->masterId = (unsigned short)p;
     b->owner = (unsigned short)p;
@@ -1734,86 +1734,86 @@ void main_GiveStartBuildings(int p) {
       cm_SendMessage3d(b, 0, 10, 0);
       i--;
     } while (i != 0);
-    o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 0x19, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EISEN, 0x19, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
     }
   }
-  b = gm_BuildQuery(1, 0, 0x2a);
+  b = gm_BuildQuery(1, 0, gb_SCHMIEDE);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 0x14, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_POLITUR, 0xf, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_SCHLEIFPAPIER, 0xf, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_GROSSSCHWERT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EISEN, 0x14, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_POLITUR, 0xf, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_SCHLEIFPAPIER, 0xf, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_GROSSSCHWERT, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
     }
   }
-  b = gm_BuildQuery(1, 0, 0x1e);
+  b = gm_BuildQuery(1, 0, gb_WALDSTUECK);
   if (b != 0)
     gm_AssignBuilding(b, p, p);
-  b = gm_BuildQuery(1, 0, 0x1f);
+  b = gm_BuildQuery(1, 0, gb_STEINBRUCH);
   if (b != 0)
     gm_AssignBuilding(b, p, p);
-  b = gm_BuildQuery(1, 0, 0x12);
+  b = gm_BuildQuery(1, 0, gb_SCHULDTURM);
   if (b != 0)
     gm_AssignBuilding(b, p, p);
-  b = gm_BuildQuery(1, 0, 0x14);
+  b = gm_BuildQuery(1, 0, gb_KIRCHE);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    cm_SendExSellObject(b->id, -1, OBJ_KIRCHE_SCRIPTORIUM, 1, ai_OwnPlayer, 0);
+    cm_SendExSellObject(b->id, -1, ob_KIRCHE_SCRIPTORIUM, 1, ai_OwnPlayer, 0);
   }
-  b = gm_BuildQuery(1, 0, 0x32);
+  b = gm_BuildQuery(1, 0, gb_TISCHLEREI);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, OBJ_BUCHENBRETT, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_EICHENBRETT, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_BUCHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EICHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EISEN, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
     }
   }
-  b = gm_BuildQuery(1, 0, 0x21);
+  b = gm_BuildQuery(1, 0, gb_SIEDEREI);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    gm_Query(b->objList, 2, 6, 0, 0x2a);
+    gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
   }
-  b = gm_BuildQuery(1, 0, 0x19);
+  b = gm_BuildQuery(1, 0, gb_ALCHIMISTENSTUBE);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    gm_Query(b->objList, 2, 6, 0, 0x2a);
+    gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
   }
-  b = gm_BuildQuery(1, 0, 0x34);
+  b = gm_BuildQuery(1, 0, gb_SAEGEWERK);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    o = gm_Query(b->objList, 2, 6, 0, 0x2a);
+    o = gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
     if (o != 0) {
       cm_BeginSendGroup();
-      cm_SendExSellObject(o->objId, -1, OBJ_BUCHENBRETT, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_EICHENBRETT, 10, ai_OwnPlayer, 0);
-      cm_SendExSellObject(o->objId, -1, OBJ_EISEN, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_BUCHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EICHENBRETT, 10, ai_OwnPlayer, 0);
+      cm_SendExSellObject(o->objId, -1, ob_EISEN, 10, ai_OwnPlayer, 0);
       cm_EndSendGroup();
       while (cm_SendGroupState() == 0)
         sv_PumpNet();
     }
   }
-  b = gm_BuildQuery(1, 0, 0x36);
+  b = gm_BuildQuery(1, 0, gb_WIRTSHAUS);
   if (b != 0) {
     gm_AssignBuilding(b, p, p);
-    gm_Query(b->objList, 2, 6, 0, 0x2a);
+    gm_Query(b->objList, 2, 6, 0, ob_LAGERFLAECHE);
   }
 }
 
@@ -3447,21 +3447,21 @@ void main_RundenBeginn(void) {
           k++;
         } while (k < 0x11);
       }
-      m = ai_InventoryHas(ch, OBJ_SCHLAFTRUNK);
+      m = ai_InventoryHas(ch, ob_SCHLAFTRUNK);
       if (m != 0) {
         txt_Format(b1, TXT_RB_AP_GEHSTOCK, 0xf2a);
         e = (char *)he_AddApEvent(ch->id, b1, 6, 0);
         if (e != 0)
           *e = *e - 1;
       }
-      m = ai_InventoryHas(ch, OBJ_GEHSTOCK);
+      m = ai_InventoryHas(ch, ob_GEHSTOCK);
       if (m != 0) {
         txt_Format(b2, TXT_RB_AP_GEHSTOCK, 0xc5e);
         e = (char *)he_AddApEvent(ch->id, b2, 1, 0);
         if (e != 0)
           *e = *e - 1;
       }
-      m = ai_InventoryHas(ch, OBJ_ANTIDOT) != 0;
+      m = ai_InventoryHas(ch, ob_ANTIDOT) != 0;
       if ((ch->flags1cc & 0x100000) != 0) {
         if (m == 0) {
           txt_Format(b3, TXT_RB_AP_ANSCHLAG, TXT_OBJ_TRAUMGIFT_NAME);
@@ -3487,7 +3487,7 @@ void main_RundenBeginn(void) {
         if (e != 0)
           *e = *e - 1;
       }
-      r = gm_BuildQuery(2, 4, ch->id, 5, 5);
+      r = gm_BuildQuery(2, 4, ch->id, 5, gt_GELDLEIHE);
       while (r != 0) {
         k = gm_BuildingSkill(r, 3, 1);
         if (k != 0) {
@@ -3725,7 +3725,7 @@ void main_EndRound(void) {
     cm_SendLongMessage(&msg);
   }
   if ((ai_GameFlags & 8) != 0) {
-    b = gm_BuildQuery(1, 0, 0x44);
+    b = gm_BuildQuery(1, 0, gb_TRANSPORT_STADT);
     obj = gm_Query(b->objList, 1, 4, 0x1d);
     while (obj != 0) {
       scene = obj->sceneObj;
@@ -3749,9 +3749,9 @@ void main_EndRound(void) {
       b = gm_BuildQuery(1, 4, k);
       while (b != 0) {
         if (gm_BuildingClass(b->type) == 1 || gm_BuildingClass(b->type) == 4 ||
-            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == 0x13 ||
-            ai_BTypesPtr[b->type].kind == 4 || ai_BTypesPtr[b->type].kind == 0x10 ||
-            ai_BTypesPtr[b->type].kind == 5 || ai_BTypesPtr[b->type].kind == 9) {
+            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == gt_STADTWACHE ||
+            ai_BTypesPtr[b->type].kind == gt_DIEBESGILDE || ai_BTypesPtr[b->type].kind == gt_RAEUBERLAGER ||
+            ai_BTypesPtr[b->type].kind == gt_GELDLEIHE || ai_BTypesPtr[b->type].kind == gt_LAGERHAUS) {
           if (ai_BTypesPtr[b->type].level == 1)
             weight += 2;
           else if (ai_BTypesPtr[b->type].level == 2)
@@ -3791,27 +3791,27 @@ void main_EndRound(void) {
       b = gm_BuildQuery(1, 4, k);
       while (b != 0) {
         if (gm_BuildingClass(b->type) == 1 || gm_BuildingClass(b->type) == 4 ||
-            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == 0x13 ||
-            ai_BTypesPtr[b->type].kind == 4 || ai_BTypesPtr[b->type].kind == 0x10 ||
-            ai_BTypesPtr[b->type].kind == 5 || ai_BTypesPtr[b->type].kind == 9) {
+            gm_BuildingClass(b->type) == 2 || ai_BTypesPtr[b->type].kind == gt_STADTWACHE ||
+            ai_BTypesPtr[b->type].kind == gt_DIEBESGILDE || ai_BTypesPtr[b->type].kind == gt_RAEUBERLAGER ||
+            ai_BTypesPtr[b->type].kind == gt_GELDLEIHE || ai_BTypesPtr[b->type].kind == gt_LAGERHAUS) {
           if (ai_BTypesPtr[b->type].level == 1) {
             b->budget = value * 2 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypesPtr[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == gt_GELDLEIHE)
               b->budget = b->budget < 192000 ? b->budget : 192000;
             else
               b->budget = b->budget < 64000 ? b->budget : 64000;
           } else if (ai_BTypesPtr[b->type].level == 2) {
             b->budget = value * 4 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypesPtr[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == gt_GELDLEIHE)
               b->budget = b->budget < 320000 ? b->budget : 320000;
             else
               b->budget = b->budget < 128000 ? b->budget : 128000;
           } else if (ai_BTypesPtr[b->type].level == 3) {
             b->budget = value * 8 / weight;
             b->budget = b->budget < 0 ? 0 : b->budget;
-            if (ai_BTypesPtr[b->type].kind == 5)
+            if (ai_BTypesPtr[b->type].kind == gt_GELDLEIHE)
               b->budget = b->budget < 640000 ? b->budget : 640000;
             else
               b->budget = b->budget < 256000 ? b->budget : 256000;
@@ -4331,8 +4331,8 @@ void main_SettleRound(unsigned short pl) {
           cnt++;
         }
         kind = bt->kind;
-        if (kind == 4 || kind == 0x10 || kind == 0x13) {
-          o = gm_Query(c->objList, 1, 0, OBJ_WEIHPLAKETTE_1);
+        if (kind == gt_DIEBESGILDE || kind == gt_RAEUBERLAGER || kind == gt_STADTWACHE) {
+          o = gm_Query(c->objList, 1, 0, ob_WEIHPLAKETTE_1);
           while (o != 0) {
             cnt++;
             if (o->reportKnow <= 5)
@@ -4354,7 +4354,7 @@ void main_SettleRound(unsigned short pl) {
             }
             o = gm_QueryNext();
           }
-        } else if (kind == 5) {
+        } else if (kind == gt_GELDLEIHE) {
           int zero = 0;
           int i;
 
@@ -4370,7 +4370,7 @@ void main_SettleRound(unsigned short pl) {
             cm_SendMoveGoods(ai_Chars[pl].netId, -1, ai_OwnPlayer,
                              (unsigned char)bt->level * 16000);
           }
-        } else if (kind == 0xd || kind == 0xc || kind == 0xb) {
+        } else if (kind == gt_MINE || kind == gt_STEINBRUCH || kind == gt_WALDSTUECK) {
           if (c->owner == MAIN_ME->id) {
             AICHAR *m = gm_FindCharacterByMaster(c);
 
@@ -4388,14 +4388,14 @@ void main_SettleRound(unsigned short pl) {
               cm_SendFieldDeltas();
             }
           }
-        } else if (kind == 0x1d)
+        } else if (kind == gt_FRIEDHOF)
           gv_GraveyardTurn(c);
         if (c->masterId == MAIN_ME->id && (c->flags5a & 3) == 0) {
           kind = bt->kind;
-          if (kind != 1 && kind != 3 && kind != 6 && kind != 10 && kind != 11 &&
-              kind != 12 && kind != 13 && kind != 15 && kind != 0x1c &&
-              kind != 0x1b && kind != 0x1a && kind != 0x19 && kind != 0x18 &&
-              kind != 0x17) {
+          if (kind != gt_PERSONALWOHNUNG && kind != gt_BRUNNEN && kind != gt_GEFAENGNIS && kind != gt_MARKTPLATZ && kind != gt_WALDSTUECK &&
+              kind != gt_STEINBRUCH && kind != gt_MINE && kind != gt_RATHAUS && kind != gt_KONTOR &&
+              kind != gt_TRANSPORT && kind != gt_ZUNFTHAUS_TISCHLER && kind != gt_ZUNFTHAUS_STEINMETZ && kind != gt_ZUNFTHAUS_SCHMIEDE &&
+              kind != gt_ZUNFTHAUS_PARFUMEURE) {
             AIMSG msg1; /* 0x1b to the master; 0x34 */
 
             msg1.type = 0x1b;
@@ -4412,7 +4412,7 @@ void main_SettleRound(unsigned short pl) {
           cm_SendOwnership(c->id, MAIN_ME->netId, MAIN_ME->netId);
           cnt++;
           kind = bt->kind;
-          if (kind != 0xd && kind != 0xc && kind != 0xb) {
+          if (kind != gt_MINE && kind != gt_STEINBRUCH && kind != gt_WALDSTUECK) {
             AIMSG
             msg2; /* 0x1b to the new owner, then a 0x31 for every character living there */
             int i;
@@ -4442,8 +4442,8 @@ void main_SettleRound(unsigned short pl) {
         }
         if (util_Random(100) > 0x1e) {
           kind = bt->kind;
-          if (kind != 0xd && kind != 0xc && kind != 0xb && kind != 0x10 &&
-              (c->flags5a & 1) == 0 && kind != 10) {
+          if (kind != gt_MINE && kind != gt_STEINBRUCH && kind != gt_WALDSTUECK && kind != gt_RAEUBERLAGER &&
+              (c->flags5a & 1) == 0 && kind != gt_MARKTPLATZ) {
             int d = util_Random(3) + 2;
 
             gm_ChangeBuildingState(c, -d);
@@ -4463,7 +4463,7 @@ void main_SettleRound(unsigned short pl) {
   while (p != 0) {
     if (p->owner == pl) {
       ps = &ai_Chars[p->owner];
-      if (ai_BTypesPtr[p->type].kind == 0x1e) {
+      if (ai_BTypesPtr[p->type].kind == gt_DOMIZIL) {
         AICHAR *r = ahm_OwnerChar(p);
 
         if (r != 0) {
@@ -4623,12 +4623,12 @@ void main_SettleRound(unsigned short pl) {
     if (gm_BuildingBalance(p, pl, sum) != 0) {
       int v;
 
-      if (sum[0xc] != 0 && (o = gm_Query(p->objList, 2, 6, 0, 0xe8)) != 0 &&
+      if (sum[0xc] != 0 && (o = gm_Query(p->objList, 2, 6, 0, ob_SPENDENKAESTCHEN)) != 0 &&
           (v = gm_SumListAmounts(o->list, ai_OwnPlayer)) > 0) {
         cnt++;
         cm_SendMoveGoods(ai_Chars[p->owner].netId, o->objId, ai_OwnPlayer, v);
       }
-      if (sum[0xf] != 0 && (o = gm_Query(p->objList, 1, 0, OBJ_KIRCHE_ALTARRAUM)) != 0 &&
+      if (sum[0xf] != 0 && (o = gm_Query(p->objList, 1, 0, ob_KIRCHE_ALTARRAUM)) != 0 &&
           (v = gm_SumListAmounts(o->list, ai_OwnPlayer)) > 0) {
         cnt++;
         cm_SendMoveGoods(ai_Chars[p->owner].netId, o->objId, ai_OwnPlayer, v);
@@ -4704,7 +4704,7 @@ void main_BeginPlayerRound(void) {
   b = gm_BuildQuery(1, 6);
   while (b != 0) {
     bt = &ai_BTypesPtr[b->type];
-    if (b->type == 0x1e) {
+    if (b->type == gb_WALDSTUECK) {
       i = init_BuildingSceneUniverse(b);
       if (i != -1) {
         int scene = d3_CurrentScene;
@@ -4715,7 +4715,7 @@ void main_BeginPlayerRound(void) {
         d3_DeflateScene(3);
         d3if_SelectScene(scene, 1);
       }
-    } else if (bt->kind == 7)
+    } else if (bt->kind == gt_KIRCHE)
       b->daySum = 0;
     b = gm_BuildNext();
   }

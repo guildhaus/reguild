@@ -329,7 +329,7 @@ GVGRAVE *gv_RandomGrave(AIBLD *bld) {
 
   bt = &ai_BTypesPtr[bld->type];
   g = bld->yard;
-  if (bt->kind == 0x1d && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
     n = gv_GraveCount(bld);
     i = util_Random(n);
     k = n;
@@ -355,7 +355,7 @@ int gv_BuryNewDead(AIBLD *bld, int n) {
   int i, k, r;
 
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == 0x1d && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
     for (i = 0; i < n; i++) {
       e = gv_FindEntry(0, bld, 0, gv_EntryIsFree, 0);
       if (e == 0)
@@ -413,7 +413,7 @@ GVYARD *gv_AllocGraveyard(AIBLD *bld) {
   int i, ok;
 
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == 0x1d && bt->cap247 >= 1 && bt->cap247 <= 3) {
+  if (bt->kind == gt_FRIEDHOF && bt->cap247 >= 1 && bt->cap247 <= 3) {
     g = (GVYARD *)mem_Alloc(sizeof(GVYARD), "gv_AllocGraveyardField");
     if (g == 0)
       return 0;
@@ -541,7 +541,7 @@ GVYARD *gv_GrowGraveyard(AIBLD *bld) {
 
   old = bld->yard;
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == 0x1d && old != 0 && old->kind < 3 &&
+  if (bt->kind == gt_FRIEDHOF && old != 0 && old->kind < 3 &&
       bt->cap247 - old->kind == 1) {
     bld->yard = 0;
     nw = gv_AllocGraveyard(bld);
@@ -654,7 +654,7 @@ int gv_BuryCharacter(int *p) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   g = bld->yard;
   if (g == 0)
@@ -739,7 +739,7 @@ int gv_ReserveGrave(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   if (bld->yard == 0)
     return -3;
@@ -805,7 +805,7 @@ int gv_ExtendGrave(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   g = bld->yard;
   if (g == 0)
@@ -867,7 +867,7 @@ int gv_SetGraveHolder(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   g = bld->yard;
   if (g == 0)
@@ -920,7 +920,7 @@ int gv_OpenSize(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   g = bld->yard;
   if (g == 0)
@@ -982,7 +982,7 @@ int gv_AdjustEntry(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   if (bld->yard == 0)
     return -3;
@@ -1023,7 +1023,7 @@ int gv_AddNewDead(GVORDER *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       (char *)&ai_Chars[bld->owner] == (char *)ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   if (bld->yard == 0)
     return -3;
@@ -1071,7 +1071,7 @@ int gv_MoveGrave(GVMOVE *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return -1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return -2;
   if (bld->yard == 0)
     return -3;
@@ -1165,7 +1165,7 @@ unsigned gv_RaiseDead(GVRAISE *m) {
   if (bld == 0 || bld->owner == 0xffff ||
       &ai_Chars[bld->owner] == ai_PlayerChar)
     return (unsigned)-1;
-  if (ai_BTypesPtr[bld->type].kind != 0x1d)
+  if (ai_BTypesPtr[bld->type].kind != gt_FRIEDHOF)
     return (unsigned)-2;
   if (bld->yard == 0)
     return (unsigned)-3;
@@ -1325,19 +1325,19 @@ float gv_PreserveRate(AIBLD *bld) {
   int sum;
 
   sum = 0;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x1ff) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_STEINKREIS_DRUDENFUSS) != 0)
     sum = 10;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x202) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_FRIEDHOFSBANK) != 0)
     sum += 10;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x208) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SANDUHR) != 0)
     sum += 10;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x20d) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_KAPELLENALTAR) != 0)
     sum += 15;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x214) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_BILDNIS_DES_LEBENS) != 0)
     sum += 10;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x216) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_BALSAMIERKIT) != 0)
     sum += 10;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x219) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_BLUME_IN_STEINMUND) != 0)
     sum += 15;
   return (float)sum * 0.0125f;
 }
@@ -1501,7 +1501,7 @@ int gv_RoomForRaised(AIBLD *bld, int *n) {
   int cnt;
 
   t = &ai_BTypesPtr[bld->type];
-  if (t->kind != 0x1d)
+  if (t->kind != gt_FRIEDHOF)
     return -1;
   if (bld->yard == 0)
     return -1;
@@ -1714,7 +1714,7 @@ int gv_FindHeldEntry(void *a, AIBLD **o, GVENTRY **e) {
   *o = 0;
   *e = 0;
   for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
-    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 0x1d) {
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == gt_FRIEDHOF) {
       r = gv_FindEntry(a, b, 0, gv_EntryHeldBy, 0xff);
       if (r != 0) {
         *o = b;
@@ -1737,7 +1737,7 @@ int gv_FindReservedEntry(void *a, AIBLD **o, GVENTRY **e) {
   *o = 0;
   *e = 0;
   for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
-    if (b->type != 0 && ai_BTypesPtr[b->type].kind == 0x1d) {
+    if (b->type != 0 && ai_BTypesPtr[b->type].kind == gt_FRIEDHOF) {
       r = gv_FindEntry(a, b, 0, gv_EntrySameId, 0xff);
       if (r != 0) {
         *o = b;
@@ -1755,13 +1755,13 @@ float gv_SeanceChance(AIBLD *o) {
   float x;
 
   x = 0.0f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x20f) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SANDRELIEF) != 0)
     x = 30.0f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x21f) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_SCHUTZZEICHEN) != 0)
     x = x + 10.0f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x222) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_MECHANISCHER_GEIST) != 0)
     x = x + 15.0f;
-  if (gm_Query(bld->objList, 2, 6, 0, 0x223) != 0)
+  if (gm_Query(bld->objList, 2, 6, 0, ob_BILDNIS_DES_VATERS) != 0)
     x = x + 25.0f;
   x = x * 0.0125f;
   x = x *

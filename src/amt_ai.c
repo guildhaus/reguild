@@ -608,10 +608,10 @@ int ai_CanBuildType(int a, AICHAR *p, int b, AIARG *s1, AIARG *s2, int f) {
   if (s1->kind != 5)
     return 0;
   k = s1->ref;
-  if (ai_BTypesPtr[k].kind == 2) {
+  if (ai_BTypesPtr[k].kind == gt_WOHNUNG) {
     h = p->bld2;
     if (h != 0 && ai_BTypesPtr[h->type].cap247 >= ai_BTypesPtr[k].cap247 &&
-        ai_BTypesPtr[h->type].kind == 2)
+        ai_BTypesPtr[h->type].kind == gt_WOHNUNG)
       return 0;
     if (k == 4) {
       r = ord_DispatchOrder(1, p, &q);
@@ -720,7 +720,7 @@ int ai_FindGoodToMake(int *item, int *obj, AIBLD *b, int f) {
       n = 0;
       cart = 0;
       for (o = gm_Query(b->objList, 1, 4, 2); o != 0; o = gm_QueryNext()) {
-        if (o->id != OBJ_AUSSEN_RAUM)
+        if (o->id != ob_AUSSEN_RAUM)
           n++;
         if (o->id == (t->slot[i] & 0x7fff)) {
           list = o->list;

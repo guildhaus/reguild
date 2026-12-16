@@ -2912,7 +2912,7 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
   checks[2] = -1;
   checks[3] = -1;
   type = &ai_BTypesPtr[bld->type];
-  if (type->kind != 5) {
+  if (type->kind != gt_GELDLEIHE) {
     on = (set.flags >> 1) & 1;
     text = io_PrintText(TXT_MN_MEISTERBRIEF_MENU_PERSONAL, D2CLICK_TEXT, charId,
                         on + (TXT_MN_MEISTERBRIEF_MENU_PERSONAL + 1));
@@ -2937,7 +2937,7 @@ void ai_ShowWorkSettingsPage(int win, int *budgetCtrl, int *budget, int *checks,
       io_PrintText(TXT_MN_MEISTERBRIEF_MENU_BUDGET, charId, ai_OwnPlayer));
   *budgetCtrl = ctrl;
   d2_SetObjValue(ctrl, 1000, 9000, *budget);
-  if (type->kind != 5 && setting != 0) {
+  if (type->kind != gt_GELDLEIHE && setting != 0) {
     io_PrintText(TXT_MEISTERBRIEF_SELLNIVEAU);
     ctrl = d2_WinOpenSlider(100, 300, 200, 0x32, 0x96, 0x7b, 0x1002,
                             d2_LastWindow);
@@ -3300,7 +3300,7 @@ void ai_MasterLetterWindow(AIBLD *bld) {
   me = &ai_Chars[ai_PlayerId];
   type = &ai_BTypesPtr[bld->type];
   master = gm_FindCharacterByMaster(bld);
-  if (type->kind == 5 || type->kind == 9) {
+  if (type->kind == gt_GELDLEIHE || type->kind == gt_LAGERHAUS) {
     mode = 0x40;
   } else if (master != 0) {
     mode = 0x30;
@@ -3682,7 +3682,7 @@ AICHAR *ai_PickBuildingChar(AIBLD *bld, AMOUNTCFG *cfg, char *caption,
   if (bld->owner != 0xffff && bld->masterId != bld->owner)
     rows[n++].id = bld->owner;
   bt = &ai_BTypesPtr[bld->type];
-  if (bt->kind == 1 || bt->kind == 2) {
+  if (bt->kind == gt_PERSONALWOHNUNG || bt->kind == gt_WOHNUNG) {
     for (i = 0; i < 768; i++) {
       if (n >= 16)
         break;
@@ -3692,7 +3692,7 @@ AICHAR *ai_PickBuildingChar(AIBLD *bld, AMOUNTCFG *cfg, char *caption,
     }
   }
   if ((bt->kind > 3 && bt->kind < 10) || (bt->kind > 10 && bt->kind < 15) ||
-      bt->kind == 16 || (bt->kind > 17 && bt->kind < 23)) {
+      bt->kind == gt_RAEUBERLAGER || (bt->kind > 17 && bt->kind < 23)) {
     for (i = 0; i < 768; i++) {
       if (n >= 16)
         break;

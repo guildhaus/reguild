@@ -85,7 +85,7 @@ int ai_FindMasterBuilding(AICHAR *p, int *out) {
     ai_PlayerCountYear = ai_Time_rec.year;
   }
   if (p->kind != 3) {
-    bld = (int)gm_BuildQuery(2, 5, 0x1e, 4, p->id);
+    bld = (int)gm_BuildQuery(2, 5, gt_DOMIZIL, 4, p->id);
     if (out)
       *out = bld;
     if (bld)
@@ -197,10 +197,10 @@ int ai_DecideSecretRoom(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
     return 0;
   if (a != 0x41 && a != 0)
     return 0;
-  bld = gm_BuildQuery(2, 5, 0x1e, 4, p->id);
+  bld = gm_BuildQuery(2, 5, gt_DOMIZIL, 4, p->id);
   if (!bld)
     return 0;
-  if (!gm_Query(bld->objList, 2, 6, 0, 0x266)) {
+  if (!gm_Query(bld->objList, 2, 6, 0, ob_GEHEIMKABINETT)) {
     s1.kind = 2;
     s1.ref = 0x266;
     s1.arg = 1;
@@ -563,10 +563,10 @@ int ai_DecideCannonTower(int a, AICHAR *p, int b, AIARGX *o1, AIARGX *o2) {
     return 0;
   if (a != 0x42 && a != 0)
     return 0;
-  bld = gm_BuildQuery(2, 5, 0x1e, 4, p->id);
+  bld = gm_BuildQuery(2, 5, gt_DOMIZIL, 4, p->id);
   if (!bld)
     return 0;
-  if (!gm_Query(bld->objList, 2, 6, 0, 0x256)) {
+  if (!gm_Query(bld->objList, 2, 6, 0, ob_KANONENTURM)) {
     s1.kind = 2;
     s1.ref = 0x256;
     s1.arg = 1;
@@ -623,7 +623,7 @@ int ai_FindOwnBuilding(AICHAR *p, AIBLD **out) {
   AIBLD *b;
 
   if (p->kind != 3) {
-    b = gm_BuildQuery(2, 5, 0x21, 4, p->id);
+    b = gm_BuildQuery(2, 5, gt_STATUE, 4, p->id);
     if (out)
       *out = b;
     if (b)
@@ -727,21 +727,21 @@ int ai_DecideUseAlchemyItems(int a, AICHAR *p, int b, AIARG *o1, AIARG *o2) {
   if (b || (a != 0x48 && a != 0))
     goto fail;
   memset(rec, 0, sizeof(rec));
-  rec[0].item = OBJ_TRAUMGIFT;
-  rec[1].item = OBJ_BRODEM_DER_VERGESSLICHKEIT;
-  rec[2].item = OBJ_BRODEM_DER_BERSERKERWUT;
-  rec[3].item = OBJ_DUFT_DER_BLINDEN_EIFERSUCHT;
-  rec[4].item = OBJ_LAEHMUNGSGIFT;
-  rec[5].item = OBJ_ANGSTGIFT;
-  rec[6].item = OBJ_BRODEM_DER_FAEULNIS;
-  rec[7].item = OBJ_SCHLAFTRUNK;
-  rec[8].item = OBJ_ANTIDOT;
-  rec[9].item = OBJ_MAGISCHE_TINTE;
-  rec[10].item = OBJ_TRUNK_DES_7_SINNS;
-  rec[11].item = OBJ_TRUNK_DER_ARBEITSFREUDE;
-  rec[12].item = OBJ_DUFT_DER_MANIPULATION;
-  rec[13].item = OBJ_DUFT_DER_WILLFAEHRIGKEIT;
-  rec[14].item = OBJ_WAFFENGIFT;
+  rec[0].item = ob_TRAUMGIFT;
+  rec[1].item = ob_BRODEM_DER_VERGESSLICHKEIT;
+  rec[2].item = ob_BRODEM_DER_BERSERKERWUT;
+  rec[3].item = ob_DUFT_DER_BLINDEN_EIFERSUCHT;
+  rec[4].item = ob_LAEHMUNGSGIFT;
+  rec[5].item = ob_ANGSTGIFT;
+  rec[6].item = ob_BRODEM_DER_FAEULNIS;
+  rec[7].item = ob_SCHLAFTRUNK;
+  rec[8].item = ob_ANTIDOT;
+  rec[9].item = ob_MAGISCHE_TINTE;
+  rec[10].item = ob_TRUNK_DES_7_SINNS;
+  rec[11].item = ob_TRUNK_DER_ARBEITSFREUDE;
+  rec[12].item = ob_DUFT_DER_MANIPULATION;
+  rec[13].item = ob_DUFT_DER_WILLFAEHRIGKEIT;
+  rec[14].item = ob_WAFFENGIFT;
   ai_FindWantedItems(p, 15, rec, st);
   if (st[0] == 6 && !st[2])
     goto fail;
@@ -841,9 +841,9 @@ int ai_ExecUseAlchemyItems(AICHAR *p, AIARG *s1, AIARG *s2) {
       return 0x48;
     }
     if (s1->arg2 == 2 && s2->kind == 4) {
-      bl = gm_BuildQuery(2, 1, s2->ref2, 5, 0x1e);
+      bl = gm_BuildQuery(2, 1, s2->ref2, 5, gt_DOMIZIL);
       if (bl) {
-        o = gm_Query(bl->objList, 2, 6, 0, 0x2a);
+        o = gm_Query(bl->objList, 2, 6, 0, ob_LAGERFLAECHE);
         if (o) {
           q = gm_Query(o->list, 2, 6, 0, s1->ref);
           if (q && q->count > 1) {

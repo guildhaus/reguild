@@ -1354,7 +1354,7 @@ void he_PostEvent2b(void) {
   AIBLD *b;
 
   memset(&m, 0, sizeof(m));
-  for (b = gm_BuildQuery(1, 5, 7); b != 0; b = gm_BuildNext()) {
+  for (b = gm_BuildQuery(1, 5, gt_KIRCHE); b != 0; b = gm_BuildNext()) {
     for (ev = he_FindEvent(1, 0, 0x2b); ev != 0; ev = he_NextEvent()) {
       if (ev->from == b->id) {
         found = 1;
@@ -1401,7 +1401,7 @@ void he_PostWorkshopEvents98(void) {
   AIBLD *b;
   AICHAR *o;
 
-  for (b = gm_BuildQuery(1, 5, 0x1e); b != 0; b = gm_BuildNext()) {
+  for (b = gm_BuildQuery(1, 5, gt_DOMIZIL); b != 0; b = gm_BuildNext()) {
     AIMSG m;
 
     if (he_FindEvent(2, 0, 0x98, 3, b->id) == 0 &&
@@ -1426,10 +1426,10 @@ void he_InnStaffLeave(void) {
   int k;
   int *p;
 
-  f = gm_BuildQuery(1, 5, 0x16);
+  f = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
   while (f != 0) {
-    r = gm_Query(f->objList, 1, 0, OBJ_WIRTSHAUS_ARBEITSRAUM);
-    if (r != 0 && (r = gm_Query(r->list, 1, 0, OBJ_STAMMTISCH)) != 0) {
+    r = gm_Query(f->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
+    if (r != 0 && (r = gm_Query(r->list, 1, 0, ob_STAMMTISCH)) != 0) {
       p = r->seats;
       for (k = 4; k != 0; k--) {
         if (*p != -1 &&
@@ -1456,10 +1456,10 @@ void he_ClearInnDarkCorner(void) {
   AIBLD *f;
   AIOBJ *r;
 
-  f = gm_BuildQuery(1, 5, 0x16);
+  f = gm_BuildQuery(1, 5, gt_WIRTSHAUS);
   while (f != 0) {
-    r = gm_Query(f->objList, 1, 0, OBJ_WIRTSHAUS_ARBEITSRAUM);
-    if (r != 0 && (r = gm_Query(r->list, 1, 0, OBJ_DUNKLE_ECKE)) != 0 &&
+    r = gm_Query(f->objList, 1, 0, ob_WIRTSHAUS_ARBEITSRAUM);
+    if (r != 0 && (r = gm_Query(r->list, 1, 0, ob_DUNKLE_ECKE)) != 0 &&
         ai_Time_rec.year - r->cornerYear > 1) {
       int arg
           [5]; /* the 0x14-byte record cm_SendScriptMessage copies; arg[4] left unset */
@@ -1741,7 +1741,7 @@ void he_SpawnFounders(void) {
         cnt[bt->kind]++;
         if (b->owner == 0xffff || b->owner == ai_PlayerChar->id)
           own[bt->kind]++;
-        else if (bt->kind == 7) {
+        else if (bt->kind == gt_KIRCHE) {
           if (ai_Chars[b->owner].faith == 0)
             n7a++;
           else
@@ -2027,7 +2027,7 @@ void he_SpawnFounders(void) {
         for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
           if (b->type != 0) {
             bt = &ai_BTypesPtr[b->type];
-            if (bt->kind == 7 &&
+            if (bt->kind == gt_KIRCHE &&
                 (b->owner == 0xffff || b->owner == ai_PlayerChar->id)) {
               HE_OFFER_FOUND(7);
               break;
@@ -2145,9 +2145,9 @@ void he_PostEvent67(void) {
 
   if (ai_Time_rec.year >= 8 && util_Random(4) == 0 &&
       he_FindEvent(1, 0, 0x67) == 0) {
-    a = gm_BuildQuery(1, 0, 0x20);
-    b = gm_BuildQuery(1, 0, 0x1e);
-    c = gm_BuildQuery(1, 0, 0x1f);
+    a = gm_BuildQuery(1, 0, gb_MINE);
+    b = gm_BuildQuery(1, 0, gb_WALDSTUECK);
+    c = gm_BuildQuery(1, 0, gb_STEINBRUCH);
     n = 0;
     if (a != 0 && a->owner == ai_PlayerChar->id)
       cand[n++] = a;
@@ -2186,7 +2186,7 @@ void he_InnReport(void) {
   int none, noneW, guests, served;
   char buf1[512], buf2[512];
 
-  for (b = gm_BuildQuery(1, 5, 0x16); b != 0; b = gm_BuildNext()) {
+  for (b = gm_BuildQuery(1, 5, gt_WIRTSHAUS); b != 0; b = gm_BuildNext()) {
     owner = b->owner;
     if (owner != 0xffff && (b->flags5a & 1) == 0) {
       none = 0;

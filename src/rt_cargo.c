@@ -70,7 +70,7 @@ void rt_UnloadAtPoint(AIOBJ *c, char pl) {
       if (*t == 10)
         st = gm_FindMarketObject(s[0]);
       else if (*t == 0x1c)
-        st = gm_Query(b->objList, 2, 0, OBJ_IMPORTLAGER, 6);
+        st = gm_Query(b->objList, 2, 0, ob_IMPORTLAGER, 6);
       else
         st = bi.stall;
       g = gm_Query(ci.stall->list, 1, 0, s[0]);
@@ -126,17 +126,17 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
   if (b == 0)
     return;
   t = &ai_BTypesPtr[b->type];
-  if (t->kind != 10 && t->kind != 0x1c && !gm_BuildingGoodsList(b, &bi, 0) ||
+  if (t->kind != gt_MARKTPLATZ && t->kind != gt_KONTOR && !gm_BuildingGoodsList(b, &bi, 0) ||
       !gm_StallGoodsList(c, &ci))
     return;
   s = q->loadSlots;
   for (k = 3; k != 0; k--) {
     if (s[0] != 0) {
       price = 0;
-      if (t->kind == 10)
+      if (t->kind == gt_MARKTPLATZ)
         st = gm_FindMarketObject(s[0]);
-      else if (t->kind == 0x1c)
-        st = gm_Query(b->objList, 2, 0, OBJ_EXPORTLAGER, 6);
+      else if (t->kind == gt_KONTOR)
+        st = gm_Query(b->objList, 2, 0, ob_EXPORTLAGER, 6);
       else
         st = bi.stall;
       g = gm_Query(st->list, 1, 0, s[0]);
@@ -146,9 +146,9 @@ void rt_LoadAtPoint(AIOBJ *c, signed char pl) {
           n = gm_ListAmount(st, g);
         n = gm_FreeCapacity(ci.stall, s[0], n);
         if (b->owner != o->id) {
-          if (t->kind == 10)
+          if (t->kind == gt_MARKTPLATZ)
             price = (int)(gm_GoodsPrice(g->id, ai_OwnPlayer) * 1.1f);
-          else if (t->kind == 0x1c)
+          else if (t->kind == gt_KONTOR)
             price = (int)(gm_GoodsPrice(g->id, b->playerSlot) * 1.1f);
           else
             price = (int)(gm_GoodsPrice(g->id, ai_OwnPlayer) * b->priceFactor);

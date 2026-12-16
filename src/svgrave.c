@@ -1417,23 +1417,23 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
   int h;
   int x;
 
-  kinds[2] = OBJ_LEICHENHEMD;
-  res = gm_Query(rec->objList, 2, 6, 0, 0x2a);
+  kinds[2] = ob_LEICHENHEMD;
+  res = gm_Query(rec->objList, 2, 6, 0, ob_LAGERFLAECHE);
   type = &ai_BTypesPtr[rec->type];
-  if (type->kind == 0x1f) {
-    kinds[0] = OBJ_WEIDENHOLZ;
-    kinds[1] = OBJ_HASE;
+  if (type->kind == gt_ZIGEUNERLAGER) {
+    kinds[0] = ob_WEIDENHOLZ;
+    kinds[1] = ob_HASE;
     n = 2;
     if (type->cap247 >= 2) {
-      kinds[2] = OBJ_VOGELBEERE;
+      kinds[2] = ob_VOGELBEERE;
       n = 3;
     }
   } else {
-    kinds[0] = OBJ_KNOCHEN;
-    kinds[1] = OBJ_SCHAEDEL;
+    kinds[0] = ob_KNOCHEN;
+    kinds[1] = ob_SCHAEDEL;
     n = 2;
     if (type->cap247 >= 2) {
-      kinds[2] = OBJ_LEICHENHEMD;
+      kinds[2] = ob_LEICHENHEMD;
       n = 3;
     }
   }
@@ -1455,7 +1455,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
   d2_SetForm(win, 0);
   sv_OpenWindowFrame(d2_LastWindow, 0x70f, 0x741);
   d2_SetForm(win, 3);
-  if (type->kind == 0x1f)
+  if (type->kind == gt_ZIGEUNERLAGER)
     io_PrintText(TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_UEBERSCHRIFT);
   else
     io_PrintText(TXT_MN_ZUTATEN_SUCHEN_UEBERSCHRIFT);
@@ -1499,7 +1499,7 @@ void ai_GypsyHelperWindow(AIBLD *rec) {
 
       id = btns[i];
       d2_SetObjEnabled(id, 1);
-      if (type->kind == 0x1f) {
+      if (type->kind == gt_ZIGEUNERLAGER) {
         if (counts[i] == 1)
           txt_Format(line, TXT_MN_ZUTATEN_SUCHEN_ZIGEUNER_SUCHEN,
                      TXT_PERSONAL_MAENNLICH + 32,
@@ -2012,21 +2012,21 @@ void ai_SeanceGift(AIBLD *rec, GVSEANCE *ev) {
   voice = snd_VoiceVariant(ev->grave.id, ev->grave.sex);
   script = ai_SeanceRitual(rec, ev);
   memset(gifts, 0, sizeof(gifts));
-  gifts[0].item = OBJ_TRAUMGIFT;
-  gifts[1].item = OBJ_BRODEM_DER_VERGESSLICHKEIT;
-  gifts[2].item = OBJ_BRODEM_DER_BERSERKERWUT;
-  gifts[3].item = OBJ_DUFT_DER_BLINDEN_EIFERSUCHT;
-  gifts[4].item = OBJ_LAEHMUNGSGIFT;
-  gifts[5].item = OBJ_ANGSTGIFT;
-  gifts[6].item = OBJ_BRODEM_DER_FAEULNIS;
-  gifts[7].item = OBJ_SCHLAFTRUNK;
-  gifts[8].item = OBJ_ANTIDOT;
-  gifts[9].item = OBJ_MAGISCHE_TINTE;
-  gifts[10].item = OBJ_TRUNK_DES_7_SINNS;
-  gifts[11].item = OBJ_TRUNK_DER_ARBEITSFREUDE;
-  gifts[12].item = OBJ_DUFT_DER_MANIPULATION;
-  gifts[13].item = OBJ_DUFT_DER_WILLFAEHRIGKEIT;
-  gifts[14].item = OBJ_WAFFENGIFT;
+  gifts[0].item = ob_TRAUMGIFT;
+  gifts[1].item = ob_BRODEM_DER_VERGESSLICHKEIT;
+  gifts[2].item = ob_BRODEM_DER_BERSERKERWUT;
+  gifts[3].item = ob_DUFT_DER_BLINDEN_EIFERSUCHT;
+  gifts[4].item = ob_LAEHMUNGSGIFT;
+  gifts[5].item = ob_ANGSTGIFT;
+  gifts[6].item = ob_BRODEM_DER_FAEULNIS;
+  gifts[7].item = ob_SCHLAFTRUNK;
+  gifts[8].item = ob_ANTIDOT;
+  gifts[9].item = ob_MAGISCHE_TINTE;
+  gifts[10].item = ob_TRUNK_DES_7_SINNS;
+  gifts[11].item = ob_TRUNK_DER_ARBEITSFREUDE;
+  gifts[12].item = ob_DUFT_DER_MANIPULATION;
+  gifts[13].item = ob_DUFT_DER_WILLFAEHRIGKEIT;
+  gifts[14].item = ob_WAFFENGIFT;
   ai_FindWantedItems(&ai_Chars[ai_PlayerId], 0xf, gifts, st);
   if ((st[0] == 6 && st[2] == 0) || st[1] == 0xf) {
     mode = 1;
@@ -2689,7 +2689,7 @@ int ai_UpgradeWorkerSend(AIBLD *rec, AICHAR *ch, int sel) {
 
   txt_Format(line, TXT_MN_GEHILFEN_VERBESSERN_ACTION, ch->id);
   if (sv_MessageBox((intptr_t)line, 1) != 0) {
-    obj = gm_Query(rec->objList, 1, 0, OBJ_NEKROMANTENTURM);
+    obj = gm_Query(rec->objList, 1, 0, ob_NEKROMANTENTURM);
     memset(&msg, 0, sizeof(msg));
     msg.type = 0x8f;
     msg.flags = 1;
@@ -2849,7 +2849,7 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
   f = 0x81;
   if (b->masterId == ch->id)
     f = 0x10bd;
-  if (x != 0 && (x->type == OBJ_NEKROMANTENTURM || x->type == OBJ_FRIEDHOFSKAPELLE))
+  if (x != 0 && (x->type == ob_NEKROMANTENTURM || x->type == ob_FRIEDHOFSKAPELLE))
     f &= ~1;
   if (b->owner == ch->id) {
     f |= 0x4461;
@@ -2862,7 +2862,7 @@ int ai_PermissionBits1d(AICHAR *ch, AIBLD *b, AIOBJ *x) {
       }
     }
   }
-  if (x != 0 && x->type == OBJ_KRYPTA)
+  if (x != 0 && x->type == ob_KRYPTA)
     f |= 0x5000;
   if (gm_AllowAll != 0)
     return -1;

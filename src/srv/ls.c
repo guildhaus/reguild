@@ -240,7 +240,7 @@ int ls_ReadBuildings(VFSFILE *f) {
     LS_R(&b->flags5aw, 2)
     LS_R(&b->level, 1)
     c = b->type;
-    if (c == 0x1e) {
+    if (c == gb_WALDSTUECK) {
       b->plants = mem_Alloc(0x600, "f3g:PlantMap");
       for (j = 0; j < 0x40; j++) {
         LS_R(&b->plants[j].id, 4)
@@ -581,7 +581,7 @@ int ls_FixupAfterLoad(void) {
   ai_PlayerChar = gm_FindChar((int)ai_PlayerChar);
   if (ai_PlayerChar == 0)
     return 0;
-  ai_MarketBuilding = gm_BuildQuery(1, 5, 10);
+  ai_MarketBuilding = gm_BuildQuery(1, 5, gt_MARKTPLATZ);
   if (ls_Version >= 0x10017) {
     for (i = 0; i < 8; i++)
       ai_KindBChars[i] = gm_FindChar((int)ai_KindBChars[i]);

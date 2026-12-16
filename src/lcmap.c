@@ -344,7 +344,7 @@ void ai_BuildTownMap(LCMAPWIN *m) {
   m->nMarks = 0;
 
   /* the player's buildings */
-  hall = gm_BuildQuery(2, 5, 9, 4, ai_PlayerId);
+  hall = gm_BuildQuery(2, 5, gt_LAGERHAUS, 4, ai_PlayerId);
   bld = gm_BuildQuery(1, 6);
   n = 0;
   while (bld != 0) {
@@ -1022,7 +1022,7 @@ const G7GRP *ai_FindItemGroup(AIBLD *bld) {
   int i;
 
   c = bld->type;
-  if (c == ' ' || c == 0x1e || c == 0x1f) {
+  if (c == ' ' || c == gb_WALDSTUECK || c == gb_STEINBRUCH) {
     i = 0;
     for (q = (unsigned char *)&gm_SpecialItemGroups[0].key;
          (intptr_t)q < (intptr_t)&gm_SpecialItemGroups[3].key; q += 0x15, i++)

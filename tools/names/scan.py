@@ -6,6 +6,8 @@ from concurrent.futures import ProcessPoolExecutor
 ROOT=sys.argv[1]; MODE=sys.argv[2]; OUT=sys.argv[3]
 NINJA=r"C:/Users/andre/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/ninja.exe"
 CK=ci.CursorKind
+# the query functions: (index of the first criterion, the criteria followed by a value) from their switches
+QUERIES={'gm_Query':(2,{0,1,3,4}),'gm_BuildQuery':(1,{0,1,2,3,4,5})}
 def units():
     out=subprocess.run([NINJA,'-C',os.path.join(ROOT,'build-cmake'),'-t','commands'],capture_output=True,text=True).stdout
     res=[]
@@ -43,6 +45,8 @@ def sinkname(e):
         if ch: 
             s=sinkname(ch[0])
             return s+'[]' if s else None
+    if e.kind==CK.CALL_EXPR and e.referenced is not None:
+        return 'R:%s'%e.referenced.spelling
     if e.kind==CK.DECL_REF_EXPR and e.referenced is not None:
         r=e.referenced
         if r.kind==CK.VAR_DECL: return 'V:%s:%s'%(r.semantic_parent.spelling if r.semantic_parent else '',r.spelling)
@@ -118,11 +122,15 @@ def analyze(u):
                 rec(literal(a,text),'A:%s#%d'%(name,i),'arg',fn)
                 sa=sinkname(a)
                 if sa: rels.append(('A:%s#%d'%(name,i),sa,fn))
-            if name in ('gm_Query','gm_BuildQuery'):
-                for i in range(2,len(al)-1):
+            if name in QUERIES:
+                i,valued=QUERIES[name]
+                while i<len(al):
                     l=literal(al[i],text)
-                    if l and l[6]==0 and (i-2)%2==0:
-                        rec(literal(al[i+1],text),'Q:%s.kind0'%name,'arg',fn)
+                    if not l: break
+                    if l[6] in valued:
+                        if i+1<len(al): rec(literal(al[i+1],text),'Q:%s.kind%d'%(name,l[6]),'arg',fn)
+                        i+=2
+                    else: i+=1
         if k==CK.ARRAY_SUBSCRIPT_EXPR:
             ch=list(c.get_children())
             if len(ch)==2:

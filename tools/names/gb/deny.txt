@@ -1,0 +1,17 @@
+F:AIARG.ref
+F:AIMSG.arg[]
+A:sprintf#3
+A:io_PrintText#3
+F:AIBTYPE.cap247
+F:G8REQ.good1
+F:G8REQ.good2
+A:gm_FindGoods#1
+A:gm_GoodsValue#1
+A:gm_JobCost#1
+A:gm_MayTakeJob#0
+A:gm_JobWage#1
+A:rd_BuildRoad#1
+F:G7GRP.key
+F:G7MKT.key
+A:gm_ResearchClass#0
+A:lc_GebaeudeAusrichten#0

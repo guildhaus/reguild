@@ -77,7 +77,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   gm_FindById(&o, 0, 0, m->building);
   if (o == 0)
     return 0xffff;
-  if (ai_BTypesPtr[o->type].kind != 0x1e)
+  if (ai_BTypesPtr[o->type].kind != gt_DOMIZIL)
     return 0xffff;
   for (n = 0; n < 0x300; n++)
     if (ai_Chars[n].id == 0xffff)
@@ -151,7 +151,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
     ai_RelationMem_arr[c->id][j] = 0;
   }
 #ifndef DCP_TARGET_server /* no stage or head on the server */
-  g = gm_Query(o->objList, 1, 0, OBJ_ALCHIMISTENKAMMER);
+  g = gm_Query(o->objList, 1, 0, ob_ALCHIMISTENKAMMER);
   gm_PlaceOnStage(c->netId, o->id, g != 0 ? g->objId : -1, 0, 0);
   gm_ChooseHeadIcon(c);
 #endif
@@ -165,7 +165,7 @@ int ahm_CreateAlchemist(AHMCREATEMSG *m) {
   o->ahm->share[2] = m->proto.plr.attr[2];
   o->ahm->share[3] = m->proto.plr.attr[3];
   o->ahm->slots[0].id = m->proto.plr.id;
-  place = gm_Query(o->objList, 2, 6, 0, 0xff);
+  place = gm_Query(o->objList, 2, 6, 0, ob_POTENTIAL);
   if (place != 0) {
     while (place->items != 0)
       gm_RemoveObject(&place->list, *place->items);
@@ -251,7 +251,7 @@ int ahm_AddPlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   i = 0;
   do {
     if (q->id == 0) {
-      sp = gm_Query(obj->objList, 2, 6, 0, 0xff);
+      sp = gm_Query(obj->objList, 2, 6, 0, ob_POTENTIAL);
 #ifdef DCP_TARGET_server
       m->nextObjectId = ai_NextObjectId; /* the server hands out the ids */
 #else
@@ -284,7 +284,7 @@ int ahm_RemovePlace(AHMORDER *m, AHMREC *rec, AIBLD *o) {
   i = 0;
   do {
     if (q->id == m->id) {
-      sp = gm_Query(obj->objList, 2, 6, 0, 0xff);
+      sp = gm_Query(obj->objList, 2, 6, 0, ob_POTENTIAL);
       if (sp != 0)
         gm_RemoveObject(&sp->list, m->id);
       r->slots[i].id = 0;
@@ -378,7 +378,7 @@ int ahm_DeleteAlchemist(AHMORDER *m, AHMREC *rec, AIBLD *o) {
 
   c = gm_FindChar(rec->id);
   if (c != 0) {
-    sp = gm_Query(o->objList, 2, 6, 0, 0xff);
+    sp = gm_Query(o->objList, 2, 6, 0, ob_POTENTIAL);
     c->bld2 = 0;
     c->bld = 0;
     q = rec->slots;

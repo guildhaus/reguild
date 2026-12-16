@@ -307,7 +307,7 @@ float gv_SchoolLevelFactor(AICHAR *c) {
 
   best = 0;
   for (i = 0, b = ai_lpBuildings; i < 0x100; i++, b++) {
-    if (b->type != 0 && b->owner == c->id && ai_BTypesPtr[b->type].kind == 7) {
+    if (b->type != 0 && b->owner == c->id && ai_BTypesPtr[b->type].kind == gt_KIRCHE) {
       v = gm_BuildingSkill(b, 10, 1);
       if (v == 0x4b)
         return 0.75f;
@@ -371,7 +371,7 @@ int gv_Accuse(int i, int v, int a, int b, int obj) {
   escape = gv_SchoolLevelFactor(culprit);
   if (util_RandomF() < escape)
     goto unreported;
-  if (ai_InventoryHas(culprit, OBJ_SCHAEDELKERZE) != 0 && util_RandomF() > 0.5)
+  if (ai_InventoryHas(culprit, ob_SCHAEDELKERZE) != 0 && util_RandomF() > 0.5)
     goto unreported;
   m.time = ai_Time_rec;
   m.v1d = v;
@@ -1351,10 +1351,10 @@ void gv_CheckRankUp(unsigned i) {
   if (next > 10)
     next = 10;
   if (worth > gv_RankWorth[next] && rank == 1) {
-    bld = gm_BuildQuery(rank, 5, 0xf);
+    bld = gm_BuildQuery(rank, 5, gt_RATHAUS);
     if (bld == 0)
       return;
-    item = gm_Query(bld->objList, 2, 6, 0, 0x110);
+    item = gm_Query(bld->objList, 2, 6, 0, ob_RATHAUS_SEKRETARIAT);
     if (item == 0)
       return;
     cm_SendSetField(c->netId, 0x1c8, 4, 0x4000, 0);

@@ -1,0 +1,9 @@
+F:G17GEBMSG.kind
+F:G17BUILDMSG.kind
+A:ord_GetKindRecord#0
+A:init_LoadBuildingScene#0
+A:ai_BuildingName#0
+A:init_BuildingKindName#0
+A:ai_OpenBuildingTooltip#0
+A:gm_BuildingKindSkill#0
+A:gm_BuildingKindCost#1

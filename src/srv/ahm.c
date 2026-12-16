@@ -26,7 +26,7 @@
 AICHAR *ahm_OwnerChar(AIBLD *p) {
   AIBLD *o = p;
 
-  if (ai_BTypesPtr[o->type].kind == 0x1e && o->ahm != 0)
+  if (ai_BTypesPtr[o->type].kind == gt_DOMIZIL && o->ahm != 0)
     return gm_FindChar(o->ahm->id);
   return 0;
 }
@@ -55,7 +55,7 @@ int ahm_HasRecord(AICHAR *c) {
   AICHAR *ch = c;
 
   if ((ch->flags1cc & 4) != 0 && ch->bld != 0) {
-    if (ai_BTypesPtr[ch->bld->type].kind == 0x1e)
+    if (ai_BTypesPtr[ch->bld->type].kind == gt_DOMIZIL)
       return ch->bld->ahm != 0;
     return 0;
   }

@@ -1,0 +1,2 @@
+F:AIBTYPE.kind Q:gm_BuildQuery.kind5 A:gm_ListBuildingsOfType#0 P:gm_ListBuildingsOfType:t
+R:gm_JobBuildingType R:gm_BuildingTypeOfJob F:LCOPENHOURS.buildingClass

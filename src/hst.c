@@ -602,7 +602,7 @@ int ai_TokenBestInn(int mode, G12ROW *row, int k, char *fmt, char *out) {
     if (pick == 0)
       return 0;
   } else {
-    for (b = gm_BuildQuery(1, 5, 0x16); b != 0; b = gm_BuildNext()) {
+    for (b = gm_BuildQuery(1, 5, gt_WIRTSHAUS); b != 0; b = gm_BuildNext()) {
       v = gm_EquipmentValue(b, b->level);
       if (v > best) {
         pick = b;
@@ -679,7 +679,7 @@ int ai_TokenCityTreasury(int mode, G12ROW *row, int k, char *fmt, char *out) {
   b = gm_FirstBuilding(1);
   if (b == 0)
     return 0;
-  o = gm_Query(b->objList, 2, 6, 0, 0x115);
+  o = gm_Query(b->objList, 2, 6, 0, ob_STADTKASSE);
   if (o == 0)
     return 0;
   for (o = gm_Query(o->list, 1, 5); o != 0; o = gm_QueryNext()) {
@@ -1150,7 +1150,7 @@ int ai_CommandCityTreasury(G12ROW *row, int slot, char *fmt) {
       bld = gm_FirstBuilding(1);
       if (bld == 0)
         return 0;
-      o = gm_Query(bld->objList, 2, 6, 0, 0x115);
+      o = gm_Query(bld->objList, 2, 6, 0, ob_STADTKASSE);
       if (o == 0)
         return 0;
       for (g = gm_Query(o->list, 1, 5); g != 0; g = gm_QueryNext()) {
@@ -1184,7 +1184,7 @@ int ai_CommandWealthTax(G12ROW *row, int slot, char *fmt) {
   bld = gm_FirstBuilding(1);
   if (bld == 0)
     return 0;
-  o = gm_Query(bld->objList, 2, 6, 0, 0x115);
+  o = gm_Query(bld->objList, 2, 6, 0, ob_STADTKASSE);
   if (o == 0)
     return 0;
   if (*fmt != '-')
