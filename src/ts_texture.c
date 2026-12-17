@@ -1,7 +1,7 @@
 /* ts_texture -- the texture manager (original path D:\develop\Units\d3\ts_texture.c, the #line below; bounded by
    the d3_sm.c and d2.c tags): the texture slot table, the hardware surface cache and the 16-bit colour tables of
    the software renderer, 0x45f610..0x4616d0.
-   Open: not included yet (dcp headers conflicts ts_texture HEADER): bio.h; held by an own copy of the owner's
+   Open: not included yet (they conflict with ts_texture's own declarations): bio.h; held by an own copy of the owner's
    prototype: file_Exists.
    Open: typing: TSTEXTURE.reserved (0x58) is only ever cleared (slot created / evicted / re-rendered / unloaded),
    no reader - role unknown; the views of the slot (d3.h D3TEXTURE, d3_fl.h D3FLTEX) are gone.

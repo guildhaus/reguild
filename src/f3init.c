@@ -2,7 +2,7 @@
    Open: type debt - local canonical prototypes for ai.h / amt.h / rd.h, which do not compile into this unit (gv.h
    conflicts; the scene objects are D3OBJECT, the scene characters ch.h's CHARACTER, the characters AICHAR, the
    buildings and objects AIBLD / AIOBJ, the player record ai_types.h's AIFIN).
-   Open: not included yet (dcp headers conflicts f3init HEADER): ai.h amt.h cm.h d2.h f3snd.h gfx.h hmt.h hst.h
+   Open: not included yet (they conflict with f3init's own declarations): ai.h amt.h cm.h d2.h f3snd.h gfx.h hmt.h hst.h
    mission.h rmsg.h; held by own copies of the owners' prototypes (amt_GetKind, amt_GetOffice, amt_GetFirstOffice
    take the AMTREC / AMTKIND of amt_types.h).
    unit of rea 8cef7d5b (src/game/f3init.c); boundaries in decl/text.dcl */

@@ -176,7 +176,7 @@ typedef struct
 #define HE_MEET_MARK                                                           \
   'fgPs' /* the meeting scene's mark (event 0x91: EVTSCRIPT.tag[0], the building id in tag[1]) */
 
-/* dcp unit split: the declarations of he before the moved functions */
+/* unit split: the declarations of he before the moved functions */
 #include <stdarg.h>
 #include <math.h>
 void he_AllocDueIsStart(AIJOB *ev);
@@ -249,7 +249,7 @@ int ai_TutorialTick();
 int ai_TutorialCloseIntro();
 void he_FreeEventNow(AIJOB *r); /* 0x56f040 */
 
-/* dcp unit split: the definitions of he the functions of he_c use */
+/* unit split: the definitions of he the functions of he_c use */
 void he_RunDueNow(AIJOB *ev);
 
 /* 0x5538b0, ends every started event (opts & 3) the character p (its AICHAR record, by its netId; nothing for a

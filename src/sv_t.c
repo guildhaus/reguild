@@ -1824,12 +1824,12 @@ void ai_TutorialStop(void) {
   ai_TutorialRunning = 0;
 }
 
-/* dcp unit split: the declarations that moved to tutchap (copies: drop what sv_t does not use) */
+/* unit split: the declarations that moved to tutchap (copies: drop what sv_t does not use) */
 struct AICHAR;
 struct G9REC;
 struct VFSFILE;
 
-/* dcp unit split: the declarations that moved to svcannon (copies: drop what sv_t does not use) */
+/* unit split: the declarations that moved to svcannon (copies: drop what sv_t does not use) */
 typedef struct
     CANNONSCENE { /* 0x104 bytes (0xe4 cleared), the scene struct of ai_CannonScene (the other cannon functions still address it by byte offset) */
   D3VECTOR
@@ -1898,7 +1898,7 @@ typedef struct
   float
       pad100; /* +0x100, bmin's fourth float: the original's frame keeps 4 bytes behind it */
 } CANNONSCENE;
-/* dcp unit split: the functions of svcannon the rest of sv_t uses */
+/* unit split: the functions of svcannon the rest of sv_t uses */
 void ai_CannonAim(CANNONSCENE *sc, float dt);
 void ai_CannonAxes(CANNONSCENE *sc);
 int ai_CannonFireCheck(CANNONSCENE *sc);
@@ -1930,9 +1930,9 @@ char ai_ShotCallbackArg
 TUTSTATE
 ai_TutorialStateRec; /* 0x6fa060, the tutorial state record ai_Tutorial points to (the tutorial code reads it through ai_Tutorial); its last read field is progressSlider at +0x6c, the 0x10 bytes to he_OptsPathArr at 0x6fa0e0 stay unowned */
 
-/* dcp unit split: the functions of svgrave the rest of sv_t uses */
+/* unit split: the functions of svgrave the rest of sv_t uses */
 void ai_GraveDeadName(GVGRAVE *e, char *out);
-/* dcp unit split: the declarations that moved to svgrave (copies: drop what sv_t does not use) */
+/* unit split: the declarations that moved to svgrave (copies: drop what sv_t does not use) */
 int sprintf(char *buf, const char *fmt, ...);
 void ai_LayoutProdGoodsList(int param_1, int param_2, int param_3,
                             struct AIBLD *param_4);

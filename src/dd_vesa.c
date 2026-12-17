@@ -1536,7 +1536,7 @@ BOOL CALLBACK dd_DlgProc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
       d3d_NumDevs_cnt = 0;
       if (DirectDrawCreate(guid, &ddraw1, NULL) == DD_OK) {
         /* @original why: QueryInterface's out parameter is LPVOID *; a (void **) cast (here and at 944)
-           changes the D3DCHECK #call text the original stores without one (dcp try: references differ,
+           changes the D3DCHECK #call text the original stores without one (tried: references differ,
            M9), so &ddraw4 / &d3d3 stay as written */
         /* clang-format off */
 #line 939
@@ -1724,7 +1724,7 @@ char dd_Init(int mode, int bpp, HWND parent, int unk) {
     return 0;
   }
   /* @original why: QueryInterface's out parameter is LPVOID *; a (void **) cast changes the D3DCHECK #call text
-     the original stores without one (dcp try: references differ, M9), so &dd_DD stays as written */
+     the original stores without one (tried: references differ, M9), so &dd_DD stays as written */
   /* clang-format off */
 #line 1073
   D3DCHECK(dd_DDBase->lpVtbl->QueryInterface(dd_DDBase, &IID_IDirectDraw4, &dd_DD));

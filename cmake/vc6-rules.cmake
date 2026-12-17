@@ -1,5 +1,5 @@
 # The rule variables of the VC6 toolchain (included by CMakeCInformation through CMAKE_USER_MAKE_RULES_OVERRIDE_C).
-# Each is the command dcp ran. Only the paths differ (see tools/build/vc6cl.c).
+# Each is the command the matching ran. Only the paths differ (see tools/build/vc6cl.c).
 
 set(CMAKE_C_OUTPUT_EXTENSION .obj)
 set(CMAKE_EXECUTABLE_SUFFIX .exe)
@@ -19,7 +19,7 @@ set(CMAKE_SHARED_LIBRARY_C_FLAGS "")
 set(CMAKE_C_LINK_OPTIONS_PIE "")
 set(CMAKE_C_COMPILE_OPTIONS_PIC "")
 
-# CL /nologo /c <flags> /D... /I... /Fo<obj> <src>, as dcp (vc6.rs Tools::compile)
+# CL /nologo /c <flags> /D... /I... /Fo<obj> <src>
 set(CMAKE_C_COMPILE_OBJECT "<CMAKE_C_COMPILER> /nologo /c <FLAGS> <DEFINES> <INCLUDES> /Fo<OBJECT> <SOURCE>")
 
 # Header dependencies: VC6 has no /showIncludes, so the launcher writes a gcc depfile from a CL /E beside the

@@ -93,7 +93,7 @@ extern int ts_iCacheReset;
 extern void *tst_Pal;
 extern int ts_Mips;
 
-/* dcp unit split: the definitions of ts_texture the functions of tex_alias use */
+/* unit split: the definitions of ts_texture the functions of tex_alias use */
 void tex_Release(TSTEXTURE *tex);
 TSTEXTURE *ts_AllocSlot(TSFLAGS flags, int *index);
 

@@ -18,7 +18,7 @@
    the building types as ai_BTypesPtr[k] (AIBTYPE, ai_bld.h; older functions still by
    byte offset), the kind 0x23 (loan) events as AIJOB, or by byte offset (the rest, GM_GOODS).
    Open: gm_QueryNext returns unsigned short * in every header though the cursor is an AIOBJ *.
-   Open: not included yet (dcp headers conflicts f3gm HEADER): ai.h anm.h cm.h d3_interface.h d3_tools.h
+   Open: not included yet (they conflict with f3gm's own declarations): ai.h anm.h cm.h d3_interface.h d3_tools.h
    gfx.h hmt.h hst.h rt.h d3_pose.h mission.h; held by own declarations that differ from the owner's:
    gm_MinutesBetween, gm_ClockSeason, gm_CompareTime; calls whose argument count differs from the
    definition (read the original's pushes): gm_Liking.
@@ -206,11 +206,11 @@ extern GMHEAD gm_OwnNameHeadsTbl [8];
 extern AIGRID ai_Grid[8][8];
 extern GMCHARSTATS gm_CharStatistics;
 
-/* dcp unit split: the declarations of ord before the moved functions */
+/* unit split: the declarations of ord before the moved functions */
 #define ORD_CELLS                                                              \
   ((AIGRID *)ai_Grid) /* the grid as flat cells (row y, column x = y * 8 + x) */
 
-/* dcp unit split: the definitions of ord the functions of f3gm use */
+/* unit split: the definitions of ord the functions of f3gm use */
 int ord_GetGridCell(struct D3VECTOR *p, int *x, int *y);
 
 float
@@ -3009,7 +3009,7 @@ extern int gm_ClassBuildingTbl[32];
 extern int gm_GoodBld[732];
 void util_Randomize();                /* 0x42ec80 */
 
-/* dcp unit split: the functions of f3gmt the rest of f3gm uses */
+/* unit split: the functions of f3gmt the rest of f3gm uses */
 void gm_SyncMarket(unsigned p);
 int gm_GoodsDemand(int p, int i); /* 0x4ff8c0 */
 int gm_GoodsStock(int p, int i); /* 0x4ff950 */
@@ -3018,7 +3018,7 @@ int gm_ListBuildingsOfType(unsigned t, int *out);
 int gm_CharSumAmounts(struct AICHAR *c); /* 0x509eb0 */
 unsigned gm_TreeNodeRank(int p);
 int gm_LayoutTree(struct AIBLD *bld, struct AIOBJ *item, int w, int h);
-/* dcp unit split: the declarations that moved to f3gmt (copies: drop what f3gm does not use) */
+/* unit split: the declarations that moved to f3gmt (copies: drop what f3gm does not use) */
 extern int f3gm_ObjectCount; /* 0x6f1bdc */
 void cm_SendGoodsDelta(struct GMSTOCK *p, unsigned char k); /* 0x4c5710 */
 void cm_SendGoodsRecord(void *p, unsigned char k);         /* 0x4c56d0 */

@@ -73,7 +73,7 @@
 #include "gfx.h"
 
 
-/* dcp unit split: the declarations of cm before the moved functions */
+/* unit split: the declarations of cm before the moved functions */
 
 /* clang-format off */
 AIWEAPON ai_WeaponRecords[10] = {  /* server:0x1002a188, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */

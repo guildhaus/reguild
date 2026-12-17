@@ -9679,7 +9679,7 @@ typedef struct
   int flags; /* 0xc, its flags5aw when the row was built (a change rebuilds the list) */
 } LCSALEROW;
 
-/* dcp unit split: the declarations that moved to townwin (copies: drop what lc does not use) */
+/* unit split: the declarations that moved to townwin (copies: drop what lc does not use) */
 void ai_OpenAmountKindMenu(void);
 void ai_OpenAgendaMenu(void);
 int ai_PickNothing(
@@ -9692,10 +9692,10 @@ int cm_SendGroupState();
 int cm_FlushSendQueue();
 int cm_ReceiveMessages();
 int cm_ExecCommands();
-/* dcp unit split: the functions of townwin the rest of lc uses */
+/* unit split: the functions of townwin the rest of lc uses */
 void ai_Top5Window(void);
 
-/* dcp unit split: the declarations that moved to crimewin (copies: drop what lc does not use) */
+/* unit split: the declarations that moved to crimewin (copies: drop what lc does not use) */
 int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
                           float hi, int *out);
 
@@ -9703,9 +9703,9 @@ int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
    0); LINK folds it (/OPT:ICF) into sv_ReturnZero, 0x52a040, where the original's reference in ai_OfficeApplicantsWindow points */
 int ai_PickNothing(AICHAR *c, int n) { return 0; }
 
-/* dcp unit split: the functions of lcdom the rest of lc uses */
+/* unit split: the functions of lcdom the rest of lc uses */
 int ai_BribeAmountCB(AICHAR *ch, int n, int a, int b);
-/* dcp unit split: the declarations that moved to lcdom (copies: drop what lc does not use) */
+/* unit split: the declarations that moved to lcdom (copies: drop what lc does not use) */
 #pragma pack(push, 1)
 typedef struct
     G9DOMIZILROW { /* a row of the Domizil personnel book: 0x5aa0d0 creates its controls,
@@ -9769,7 +9769,7 @@ typedef struct
   int window; /* 0x08, the row's child window (font 0x54) */
 } LCTRAINROW;
 
-/* dcp unit split: the declarations that moved to lcamt (copies: drop what lc does not use) */
+/* unit split: the declarations that moved to lcamt (copies: drop what lc does not use) */
 int amt_HasColumn7Holder();
 typedef struct
     AIAMOUNTTAB { /* 0x14 bytes, one tab of the special-amount list window's tab table:

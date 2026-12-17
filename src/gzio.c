@@ -66,8 +66,8 @@ local int destroy OF((gz_stream * s));
 local void putLong OF((FILE * file, uLong x));
 local uLong getLong OF((gz_stream * s));
 
-/* server.dll compiles gz_open / gzopen too, and its link removed them (/OPT:REF; dcp counts them unaddressed for
-   the server, as it has no per-target removed-by-/OPT:REF form for a function the exe holds): without them cl
+/* server.dll compiles gz_open / gzopen too, and its link removed them (/OPT:REF, so they have no address in the
+   server's image): without them cl
    emits gzread before check_header / get_byte / destroy, against the image's order (0x100034b0 ..) */
 /* ===========================================================================
      Opens a gzip (.gz) file for reading or writing. The mode parameter

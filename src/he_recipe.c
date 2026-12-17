@@ -167,7 +167,7 @@ typedef struct
 #define HE_MEET_MARK                                                           \
   'fgPs' /* the meeting scene's mark (event 0x91: EVTSCRIPT.tag[0], the building id in tag[1]) */
 
-/* dcp unit split: the declarations of he before the moved functions */
+/* unit split: the declarations of he before the moved functions */
 #include <stdarg.h>
 #include <math.h>
 /* clang-format off */
@@ -247,7 +247,7 @@ int gm_LevelPayout(int v, int kind);
 struct AIBLD *gm_NearestBuilding(struct AIBLD *b, unsigned kind);
 float gm_TitlePeriodServed(int n, struct AITIME *out);
 
-/* dcp unit split: the declarations of he_b before the moved functions */
+/* unit split: the declarations of he_b before the moved functions */
 float gm_MeanLiking(int c, int n, int *ids);
 int he_HasEvent9f(AICHAR *a);
 struct D3OBJECT *

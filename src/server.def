@@ -1,5 +1,5 @@
-; server.dll: the module definition of the image's export table (dcp exports def), declared as exports_def in
-; decompanion.toml. The link passes it to LINK as /DEF.
+; server.dll: the module definition of the image's export table, drafted from it; CMakeLists.txt passes
+; it to LINK as /DEF.
 ; An entry NAME exports the function or datum the sources name NAME; NAME=SYMBOL one they name SYMBOL; @N is the
 ; ordinal, NONAME an export by ordinal only, DATA a datum.
 LIBRARY server

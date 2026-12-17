@@ -6,7 +6,7 @@
    G13TYPE.offerSpeech, G13MIS.progress / fulfilled stand on their users (the _AUFTRAEGE_VERGABE speech,
    ai_CountMissionEvent and the completion flag of he.c 0x56ce40). AIFIN.missionMoney (ai.h) holds the five saved
    money statistics of the player record the money conditions read (no writer in the build).
-   Open: not included yet (dcp headers conflicts mission HEADER): d2.h; held by own declarations that differ
+   Open: not included yet (they conflict with mission's own declarations): d2.h; held by own declarations that differ
    from the owner's: d2_arRadios.
    unit of rea 8cef7d5b (src/game/unk_4b39f0.c); boundaries in decl/text.dcl */
 #include <stdio.h>

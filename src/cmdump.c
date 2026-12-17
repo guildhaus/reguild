@@ -95,7 +95,7 @@ typedef struct
   int x, y;      /* 0x08, the target cell */
 } CMGRENADE;
 
-/* dcp unit split: the declarations of cm before the moved functions */
+/* unit split: the declarations of cm before the moved functions */
 
 char ai_CharKindNames[10][24] = {
     "DUMMY_NPC",   "MEISTER_NPC",  "POLITICIAN_NPC", "AI_NPC",

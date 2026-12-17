@@ -58,7 +58,7 @@ extern struct D2WIN *
 int sprintf(char *buf, const char *fmt,
             ...); /* 0x5de652, the CRT's sprintf (no CRT symbol available) */
 
-/* dcp unit split: the declarations of menu before the moved functions */
+/* unit split: the declarations of menu before the moved functions */
 int d2_GetWinObj(int view, int idx, int k);
 int d2_GetViewWin(
     int view,
@@ -190,7 +190,7 @@ void he_SetMessageKindFiltered(
 void d2_SetCaption(
     int obj, char *text); /* 0x473540, d2.h: sets the caption and its width */
 
-/* dcp unit split: the definitions of menu the functions of contacts2 use */
+/* unit split: the definitions of menu the functions of contacts2 use */
 void ai_LeaveGameScreen(void);
 int ai_HasQuicksavePlayer(void);
 

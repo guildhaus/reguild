@@ -104,7 +104,7 @@ typedef struct
   int x, y;      /* 0x08, the target cell */
 } CMGRENADE;
 
-/* dcp unit split: the declarations of cm before the moved functions */
+/* unit split: the declarations of cm before the moved functions */
 
 extern struct D3OBJECT *cm_PointList[32];
 extern AICHAR cm_FightersTbl[32];

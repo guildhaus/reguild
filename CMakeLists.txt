@@ -1,4 +1,4 @@
-# gildegold without dcp: GildeGold.exe, server.dll and GildeGold_TL.exe built by VC6 through CMake + Ninja.
+# gildegold: GildeGold.exe, server.dll and GildeGold_TL.exe built by VC6 through CMake + Ninja.
 #
 #   tools\bootstrap.cmd "<game install>"     (once: the toolchain into .toolchain/, then the configure below)
 #   .toolchain\cmake\bin\cmake --preset vc6  (CMakePresets.json: Ninja, build-cmake/, cmake/vc6.cmake)
@@ -41,7 +41,7 @@ foreach(f "${VC6_ROOT}/VC98/Bin/LNKCRT.dll" "${DXSDK6}/include/ddraw.h" "${DXSDK
     message(FATAL_ERROR "${f} is missing: run tools\\bootstrap.cmd \"<game install>\" (README.md)")
   endif()
 endforeach()
-option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log dcp reads: members loaded, ICF groups, /OPT:REF removals)" OFF)
+option(VC6_LINK_VERBOSE "LINK /VERBOSE (the log: members loaded, ICF groups, /OPT:REF removals)" OFF)
 
 # include_dirs, then VC98/Include: INCLUDE, after the units' /Iinclude
 set(VC6_SYSTEM_INCLUDE "${DXSDK6}/include" "${VC6_ROOT}/VC98/Include")
@@ -92,7 +92,7 @@ endforeach()
 # --- the libraries the links name, copied into the build dir (lib/, beside the targets' mss32.lib), and /LIBPATH
 # relative to it (LINK runs there): Ninja writes a path under the build dir relative, so the link lines do not grow
 # with the checkout's path. CMake's Ninja generator moves a link statement longer than about 7200 characters into a
-# response file, which dcp does not read; with absolute paths the TL's is near that wherever the repository lies.
+# response file, which `ninja -t commands` does not show; with absolute paths the TL's is near that wherever the repository lies.
 # The copies are the same bytes (configure_file copies again when a library changes).
 set(VC6_LIBS
   "${PSDK}/Lib/kernel32.lib" "${PSDK}/Lib/user32.lib" "${PSDK}/Lib/gdi32.lib" "${PSDK}/Lib/advapi32.lib"
@@ -118,7 +118,7 @@ endforeach()
 
 # =================================================================================================== GildeGold.exe
 # The exe : the original's sha256, cflags /O2 /Gy, REGUILD_TARGET_exe, LINK /SUBSYSTEM:WINDOWS, link_time 0x3f7a867a.
-# The object order is the link order dcp derived from the image's addresses (no units were declared for
+# The object order is the link order derived from the image's addresses (no units were declared for
 # the exe; this list is build/link/exe/link.rsp's, mapped to its units).
 set(EXE_SHA256 d6f20fda136cd7ced612b96094e527a137f129543753f0fec0e357f6aecb3074)
 set(EXE_UNITS
@@ -184,7 +184,7 @@ target_compile_options(exe_mss32lib PRIVATE /O2 /Gy)
 target_compile_definitions(exe_mss32lib PRIVATE REGUILD_TARGET_exe)
 target_include_directories(exe_mss32lib PRIVATE include)
 target_link_options(exe PRIVATE ${link_common} /SUBSYSTEM:WINDOWS "/MAP:GildeGold.map")
-# after the objects the .res (LINK runs CVTRES on it; dcp put it last of the objects: as an EXTERNAL_OBJECT source
+# after the objects the .res (LINK runs CVTRES on it; it comes last of the objects: as an EXTERNAL_OBJECT source
 # CMake would list it first), then library_order, each the declared archive or the first of its name in lib_dirs
 target_link_libraries(exe PRIVATE "${exe_res_dir}/exe.res"
   "${L}/kernel32.lib" "${L}/user32.lib" "${L}/gdi32.lib" "${L}/advapi32.lib"

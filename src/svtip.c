@@ -117,7 +117,7 @@ extern SHOTRESULT ai_ShotTable[3];
 #include "sv_quickjump.h" /* SVQUICKJUMP: sv_QuickJump.panelFlag */
 #include "gfx.h"
 
-/* dcp unit split: the declarations of sv_t before the moved functions */
+/* unit split: the declarations of sv_t before the moved functions */
 void ai_TutorialStop();
 struct AICHAR;
 struct G9REC;
@@ -216,7 +216,7 @@ struct SBBANK;
 int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
                           float hi, int *out);
 
-/* dcp unit split: the definitions of sv_t the functions of svgrave use */
+/* unit split: the definitions of sv_t the functions of svgrave use */
 void ai_AlchemistResearchWindow(struct AIBLD *obj);
 void ai_AlchemistWindow(struct AIBLD *obj);
 void ai_ShotTableReset(void);
@@ -224,7 +224,7 @@ extern const int ai_GravePics[4];
 extern const int ai_GravePicsAlt[4];
 extern const int ai_GraveGoods[4];
 
-/* dcp unit split: the declarations of svgrave before the moved functions */
+/* unit split: the declarations of svgrave before the moved functions */
 typedef struct GVROW {
   int btn;        /* 0x00, its button object, -1: an unused row */
   GVENTRY *entry; /* 0x04, the grave entry, 0: unused */

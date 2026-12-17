@@ -57,7 +57,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 extern const float gv_SaleShares[];
 extern const float gv_GraveWear[];
 
-/* dcp unit split: the declarations of gv before the moved functions */
+/* unit split: the declarations of gv before the moved functions */
 
 /* clang-format off */
 AIDEC gv_Decisions[0x1d] = {  /* 0x611258 */

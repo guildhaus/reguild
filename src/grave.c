@@ -5,7 +5,7 @@
    by 0x4edf80 .. 0x4ef260); this unit's named constants gv_SaleShares 0x5ee034.. follow; in .data its allocation
    tags 0x61120c..0x611251 follow gv.c's "kugel" 0x611204. End: gs.c's .data block gv_Decisions 0x611258 and its
    named .rdata gv_RankWorth 0x5ee0f8 follow this unit's strings and literals.
-   unit split from gv (dcp unit split); boundaries in decl/text.dcl */
+   unit split from gv */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>
@@ -53,7 +53,7 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 extern const float gv_SaleShares[];
 extern const float gv_GraveWear[];
 
-/* dcp unit split: the declarations of gv before the moved functions */
+/* unit split: the declarations of gv before the moved functions */
 
 /* 0x4ef3c0, the number of small (0x44-byte) graves of the graveyard building o by its type's level (AIBTYPE +0x247) and the
    sizes in use (GVYARD.open): level 1: 8, 16 with open[1]; level 2: 12 / 24 with open[1], + 8 with open[2]; else 16 / 32 with

@@ -139,7 +139,7 @@ struct AITIME; /* f3gm.h typedef; file-scope tag for the gm_AddTime prototype */
 unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defines it returning int; this unit's callers read the 16-bit result (mov si,ax / movzx): the original's units saw a 16-bit declaration */
 /* clang-format on */
 
-/* dcp unit split: the declarations of lc before the moved functions */
+/* unit split: the declarations of lc before the moved functions */
 struct D3VECTOR;
 void gm_FormatAmount(
     int v, unsigned char k,
@@ -243,7 +243,7 @@ int cm_ExecCommands();
 int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
                           float hi, int *out);
 
-/* dcp unit split: the definitions of lc the functions of lcdom use */
+/* unit split: the definitions of lc the functions of lcdom use */
 int ai_UpdateMarketGoodsList(AIOBJ *stall, AIOBJ *market);
 void ai_LayoutMarketGoodsList(int view, int part, int pointer,
                               struct AIBLD *bld);

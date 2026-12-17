@@ -1784,5 +1784,5 @@ void ord_ResetStatistics(void) {
   ai_RatingBase = 0;
 }
 
-/* dcp unit split: the declarations that moved to f3gm (copies: drop what ord does not use) */
+/* unit split: the declarations that moved to f3gm (copies: drop what ord does not use) */
 float gm_IncomeRating();        /* 0x4f9ec0 */

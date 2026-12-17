@@ -533,7 +533,7 @@ void d2_SetSurfaceClip(int x, int y, int w, int h, D2SURF *surf) {
    square) where the card needs it (d2_TexPow2 / d2_TexSquare), a render target always square.
    tw / th are esi / edi in the image (tl:0x468f24 mov esi, edx; mov edi, ebx): the two tie at priority 70 and
    tw has to win (round 4's trace; hksweep round 46: `C2HACK=_tw:20` alone gives the image's whole skeleton).
-   th's doubling written `th <<= 1` (tw's stays `tw *= 2`) gives it (round 46, dcp try; same code). Ours: the
+   th's doubling written `th <<= 1` (tw's stays `tw *= 2`) gives it (round 46, tried; same code). Ours: the
    image shows only the shift, not the spelling; the mixed spelling is what fits. `tw <<= 1`, `tw += tw`,
    self-assignments and dead blocks do not (they leave the tie as it is), and round 4's square-block and loop
    forms did not either. */

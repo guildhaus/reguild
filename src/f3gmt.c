@@ -103,7 +103,7 @@ void *ai_ProdSetting(AIBLD *bld); /* 0x5a8560 */
 extern struct D2COLKEY
     d2_TransparentCol; /* 0x6f0454, shp.c (the type in shp.h) */
 
-/* dcp unit split: the declarations of f3gm before the moved functions */
+/* unit split: the declarations of f3gm before the moved functions */
 struct AMTKIND;
 void gm_ShiftLoyalty();                                  /* 0x4fb0e0 */
 void gm_ResolveHeadIcons(GMHEAD *rec);
@@ -129,7 +129,7 @@ extern int gm_GoodBld[732];
 extern GMSTOCK gm_DefaultStock[0x55];
 void util_Randomize();                /* 0x42ec80 */
 
-/* dcp unit split: the definitions of f3gm the functions of f3gmt use */
+/* unit split: the definitions of f3gm the functions of f3gmt use */
 void gm_ShiftLoyalty(void);
 
 /* 0x4fe140, adds hours / minutes / seconds (any sign for the hours) to the clock c, carrying into the days (the minutes and seconds only upward) */

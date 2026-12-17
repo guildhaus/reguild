@@ -176,7 +176,7 @@ typedef struct
 #define HE_MEET_MARK                                                           \
   'fgPs' /* the meeting scene's mark (event 0x91: EVTSCRIPT.tag[0], the building id in tag[1]) */
 
-/* dcp unit split: the declarations of he before the moved functions */
+/* unit split: the declarations of he before the moved functions */
 #include <stdarg.h>
 #include <math.h>
 void he_AllocDueIsStart(AIJOB *ev);
@@ -184,7 +184,7 @@ struct D3OBJECT;
 void sv_PumpNet();
 int sprintf(char *buf, const char *fmt, ...);
 
-/* dcp unit split: the definitions of he the functions of he_person use */
+/* unit split: the definitions of he the functions of he_person use */
 void he_RunDueNow(AIJOB *ev);
 
 /* 0x541a80, the alloc handler of the inn meeting event 0x2a (when opts bit 4 is clear): due now + 1, the meeting

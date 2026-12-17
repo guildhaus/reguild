@@ -15,7 +15,7 @@
    cm_RunBankruptcy, cm_RunAuction, their checks and member callbacks) read the party record G28REC; the auction's
    member callbacks (cm_AuctionAskPlayer / cm_AuctionAskAI) read its state CMAUCTION. The spy report objects (AIOBJ
    kind 0xca) are read as AIOBJ.report (the report's words 0x1c .. 0x37, HESPYREPORT).
-   Open: not included yet (dcp headers conflicts cm HEADER): anm.h hmt.h hst.h rt.h menu.h;
+   Open: not included yet (they conflict with cm's own declarations): anm.h hmt.h hst.h rt.h menu.h;
    held by calls whose argument count differs from the definition (read the original's pushes):
    gv_PassSentence takes five arguments here (gv_PassSentenceK).
    Open: head: cm.h carries the parameter lists of cm_StartEventArg, cm_QueueVoice, cm_LoadVoiceBank,
@@ -6426,7 +6426,7 @@ int cm_ExClearRoute(G17MSG *m, G17STAT *s) {
   return 0;
 }
 
-/* dcp unit split: the declarations that moved to cmfight (copies: drop what cm does not use) */
+/* unit split: the declarations that moved to cmfight (copies: drop what cm does not use) */
 
 extern char cm_ChatLogList[2048];
 extern int cm_SaveAcks[8][2];

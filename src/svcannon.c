@@ -148,13 +148,13 @@ const float ai_CannonSwitchDist =
 #include "sv_quickjump.h" /* SVQUICKJUMP: sv_QuickJump.panelFlag */
 #include "gfx.h"
 
-/* dcp unit split: the declarations of sv_t before the moved functions */
+/* unit split: the declarations of sv_t before the moved functions */
 void ai_TutorialStop();
 struct AICHAR;
 struct G9REC;
 struct VFSFILE;
 
-/* dcp unit split: the definitions of sv_t the functions of svcannon use */
+/* unit split: the definitions of sv_t the functions of svcannon use */
 void ai_AlchemistResearchWindow(struct AIBLD *obj);
 void ai_AlchemistWindow(struct AIBLD *obj);
 
@@ -1371,7 +1371,7 @@ void ai_CannonBuildPanel(CANNONSCENE *sc, GVEFFECT *run) {
   sc->resultClock = d3_Time;
 }
 
-/* dcp unit split: the declarations that moved to cabinet (copies: drop what svcannon does not use) */
+/* unit split: the declarations that moved to cabinet (copies: drop what svcannon does not use) */
 int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
                           float hi, int *out);
 

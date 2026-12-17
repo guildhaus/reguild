@@ -21,7 +21,7 @@
 #include "sv.h"
 #include "gv.h"
 
-/* dcp unit split: the declarations of mission before the moved functions */
+/* unit split: the declarations of mission before the moved functions */
 typedef struct G13RADIO { /* 0x8c bytes, d2.h's D2RADIO */
   int unk00;
   int n;          /* 0x04 */
@@ -45,7 +45,7 @@ struct ORDSTATS;
 void ai_MissionInfoDialog(int type, int id);
 void main_PlayOutro(void); /* 0x53cb40, defined elsewhere */
 
-/* dcp unit split: the definitions of mission the functions of mission_io use */
+/* unit split: the definitions of mission the functions of mission_io use */
 int ai_TimedCondition(G13MIS *m, int ok, int min);
 void ai_CharBuildingShare(AICHAR *c, int k, G13STAT *s);
 void ai_PlayerShare(int k, G13STAT *s);

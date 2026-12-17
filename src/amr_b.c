@@ -74,11 +74,11 @@ unsigned short util_Random(unsigned short n);  /* 0x42ec00, @original: tr.c defi
 
 extern const AIREC10 ai_TortureInstruments[7];
 
-/* dcp unit split: the declarations of amr before the moved functions */
+/* unit split: the declarations of amr before the moved functions */
 #undef AM_WRITE
 #undef AM_READ
 
-/* dcp unit split: the definitions of amr the functions of amr_b use */
+/* unit split: the definitions of amr the functions of amr_b use */
 void ai_RollStudyOffers(AICHAR *ch, AISTUDYOFFER *out);
 int am_RegisterMethod(AIACT *a, int ini);
 int ai_ChooseSubAction(int kind, int id, int c, AIARG *o1, AIARG *o2);

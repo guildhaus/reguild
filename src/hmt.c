@@ -5,7 +5,7 @@
    0x4ac440.. starts at 0x600f60 right after poker.c's ("Blutrache" 0x600f54). Starts after the registration
    0x4abed0 that ends poker.c; ends with "_NACHRICHTEN_NEU_01" 0x601044 (the next block is hst.c's callback
    table). Names are ours.
-   Open: not included yet (dcp headers conflicts hmt HEADER): main.h.
+   Open: not included yet (they conflict with hmt's own declarations): main.h.
    unit of rea 8cef7d5b (src/game/hmt.c); boundaries in decl/text.dcl */
 #include <windows.h>
 #include <stdio.h>

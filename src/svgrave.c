@@ -123,7 +123,7 @@ extern SHOTRESULT ai_ShotTable[3];
 #include "sv.h"
 #include "gfx.h"
 
-/* dcp unit split: the declarations of sv_t before the moved functions */
+/* unit split: the declarations of sv_t before the moved functions */
 void ai_TutorialStop();
 struct AICHAR;
 struct G9REC;
@@ -225,7 +225,7 @@ struct SBBANK;
 int ai_PickActionBuilding(struct AICHAR *p, int a, __int64 mask, float lo,
                           float hi, int *out);
 
-/* dcp unit split: the definitions of sv_t the functions of svgrave use */
+/* unit split: the definitions of sv_t the functions of svgrave use */
 void ai_AlchemistResearchWindow(struct AIBLD *obj);
 void ai_AlchemistWindow(struct AIBLD *obj);
 void ai_ShotTableReset(void);
@@ -2951,7 +2951,7 @@ void ai_GraveyardChatter(AIBLD *unused) {
 
 void ai_ClearTurnTable(void) { memset(ai_TurnTable, 0, sizeof ai_TurnTable); }
 
-/* dcp unit split: the declarations that moved to svtip (copies: drop what svgrave does not use) */
+/* unit split: the declarations that moved to svtip (copies: drop what svgrave does not use) */
 char *strupr(char *);
 unsigned gm_PermissionBits(unsigned p1, struct AIBLD *b, struct AIOBJ *o,
                            struct AICHAR *c);

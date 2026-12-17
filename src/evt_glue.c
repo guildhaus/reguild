@@ -22,7 +22,7 @@
 #include "mem.h"
 #include "vfs.h"
 
-/* dcp unit split: the definitions of evt the functions of evt_glue use */
+/* unit split: the definitions of evt the functions of evt_glue use */
 extern int evt_NoGroup;
 
 /* 0x42b410, frees sc's variable data, includes, variable and function tables, source, lines and stack, zeroes the slot and sets id -1; returns 0 for a null script, else 1 */

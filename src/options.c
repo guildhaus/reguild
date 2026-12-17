@@ -58,7 +58,7 @@ extern struct D2WIN *
 int sprintf(char *buf, const char *fmt,
             ...); /* 0x5de652, the CRT's sprintf (no CRT symbol available) */
 
-/* dcp unit split: the declarations of menu before the moved functions */
+/* unit split: the declarations of menu before the moved functions */
 int d2_GetWinObj(int view, int idx, int k);
 int d2_GetViewWin(
     int view,
@@ -174,7 +174,7 @@ typedef union INIT_LOD {
 } INIT_LOD;
 extern INIT_LOD d3io_Lod; /* 0x5fbf78 */
 
-/* dcp unit split: the definitions of menu the functions of options use */
+/* unit split: the definitions of menu the functions of options use */
 int ai_MessageBox(intptr_t text, int flags);
 
 /* 0x5d5c40, applies the graphics options to the scene: the shadow detail (ai_GfxShadowDetail) picks the

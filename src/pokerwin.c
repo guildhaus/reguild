@@ -62,7 +62,7 @@ extern struct D2WIN *
 int sprintf(char *buf, const char *fmt,
             ...); /* 0x5de652, the CRT's sprintf (no CRT symbol available) */
 
-/* dcp unit split: the declarations of menu before the moved functions */
+/* unit split: the declarations of menu before the moved functions */
 int d2_GetWinObj(int view, int idx, int k);
 int d2_GetViewWin(
     int view,

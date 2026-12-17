@@ -922,7 +922,7 @@ void d2_RemoveHitRect(int i) {
   }
 }
 
-/* dcp unit split: the declarations that moved to surface (copies: drop what gfx does not use) */
+/* unit split: the declarations that moved to surface (copies: drop what gfx does not use) */
 #line 1 "D:\\develop\\Units\\d2.v1\\GFX.C"
 
 int d2_TailXMouse; /* tl:0xfb66b8 */

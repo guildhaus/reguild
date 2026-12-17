@@ -62,10 +62,10 @@ int d3fl_Prerender(
     D3FLMAP *
         map); /* 0x446180, d3_fl.c; declared here for the same reason (a d3_fl.h prototype perturbs d3_tools.c) */
 
-/* dcp unit split: the declarations of d3_interface before the moved functions */
+/* unit split: the declarations of d3_interface before the moved functions */
 void err_Message(char *msg); /* 0x4222b0 */
 
-/* dcp unit split: the definitions of d3_interface the functions of d3_wr_io use */
+/* unit split: the definitions of d3_interface the functions of d3_wr_io use */
 extern D3OBJECT *d3if_MegaCam;
 unsigned char d3wr_UnreadData[2] = {1, 1}; /* 0x5fbe88, no reader: this unit's only initialised datum */
 

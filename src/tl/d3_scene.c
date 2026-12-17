@@ -13,7 +13,7 @@
 #undef d3_BeginScene
 #undef d3_SetBlendState
 
-/* dcp unit split: the definitions of d3_d3d (src/tl/d3_d3d.c) the functions of d3_scene use */
+/* unit split: the definitions of d3_d3d (src/tl/d3_d3d.c) the functions of d3_scene use */
 extern unsigned char d3d_zbuffer, d3d_balpha, d3d_glow, d3d_colorkey, d3d_fog, d3d_TwoSided, d3d_EnvMap,
     d3d_Mirrored, d3d_MaterialBits;
 extern char d3d_ZEnabled;

@@ -4,7 +4,7 @@
    (0x623564) and ends before the language getter 0x519010 (its global 0x62364c opens the "ls" unit).
    Open: the 0x21c character record is untyped; the name builders read it as unsigned char at raw offsets
    (0x9, 0xd, 0x164.., 0x166; 0x1cc through gv.h's AICHAR).
-   Open: not included yet (dcp headers conflicts io_text HEADER): d2.h; held by an own copy of the owner's
+   Open: not included yet (they conflict with io_text's own declarations): d2.h; held by an own copy of the owner's
    declaration: d2_Objs_ptr.
    unit of rea 8cef7d5b (src/game/io_text.c); boundaries in decl/text.dcl */
 #include "d2_types.h"

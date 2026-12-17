@@ -3,7 +3,7 @@
    the UDP code; its .data starts at 0x5f1120 with the animation path) .. 0x40b580.
    Functions are kept in their original order. Names are ours.
    cm_SpeedFactor (0x5f1290, the game speed factor) is defined here under cm's name.
-   Open: not included yet (dcp headers conflicts ch HEADER): sv.h.
+   Open: not included yet (they conflict with ch's own declarations): sv.h.
    unit of rea 8cef7d5b (src/game/ch.c); boundaries in decl/text.dcl */
 #include <stdio.h>
 #include <stdarg.h>

@@ -974,7 +974,7 @@ char d3s_AddShadow(D3MESHSUB *slot, D3FLMAP *grid) {
    cell / origin triples d3s_MeshFromMap takes as pointers. cell[4] / org[4] are ours (their names and the
    fourth element); as plain floats the frame was 0x24. m = nx + 1 (round 67, d3s_MeshFromMap's cause: a
    register value in the head, `lea ecx, [ebx + 1]` tl:0x44d3ff, propagated into the loops; with (nx + 1) the
-   head's scratch registers and the clears' order differed, dcp 53 -> 1). The vertex loop counts with i, as
+   head's scratch registers and the clears' order differed, 53 differences -> 1). The vertex loop counts with i, as
    d3s_MeshFromMap's does (round 88; ours had a separate xi): the image's diagonal test is `test byte ptr [ebx +
    eax], 0x80` (tl:0x44d5f5, row in ebx, i in eax), the sum row + i with row first, i.e. row's symbol id above i's
    (both are symbols, key 0x10000 | id << 5, ids by first mention). With xi, i was first mentioned in the cell

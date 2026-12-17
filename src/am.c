@@ -5,7 +5,7 @@
    precede amr.c's named constants ag_Pairs.. (the AI actions with the am_RegisterMethod tag are amr.c; the name am
    stays here with am.h). Names are ours.
    Open: am.h keeps the joined parts' character views (AICHAR / AICHAR / AICHAR / AICHAR / AICHAR), and duplicate callee prototypes / cast macros; they need unifying with ai.h's types.
-   Open: not included yet (dcp headers conflicts am HEADER): txt.h.
+   Open: not included yet (they conflict with am's own declarations): txt.h.
    unit of rea 8cef7d5b (src/game/am.c); boundaries in decl/text.dcl */
 #include "txt_views.h"
 #include <stdio.h>
@@ -930,7 +930,7 @@ int ai_RegisterBuildingActions(int a) {
   return am_RegisterMethod(&act, a) != 0;
 }
 
-/* dcp unit split: the declarations that moved to amr (copies: drop what am does not use) */
+/* unit split: the declarations that moved to amr (copies: drop what am does not use) */
 #undef AM_WRITE
 #undef AM_READ
 

@@ -1492,7 +1492,7 @@ char d3_GetBounds(D3OBJECT *obj, D3OBJECT *camera, D3VECTOR *center,
    below) */
 /* tl:0x433780, unloads the scene data and sets d3_SceneFlags to flags: the terrain's tiles are freed
    (d3fl_FreeTiles), with flag 2 after a call of the image's survivor of the empty functions (tl:0x413700, named
-   d3t_InflateObjectTree in decompanion/addrs/tl.txt; which empty function the source called is not known); the TL deflates no object
+   d3t_InflateObjectTree in the TL's address table; which empty function the source called is not known); the TL deflates no object
    (no d3_ForEachObject2 call, tl:0x4337b8..0x4337e0). The inverse of d3_InflateScene. The sprintf target is a debug trace left over from the original. */
 
 char d3_DeflateScene(unsigned int flags) {

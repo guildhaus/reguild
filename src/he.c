@@ -2483,7 +2483,7 @@ void he_CharIllness(AIJOB *ev, AICHAR *c, AICHAR *boss, AIBLD *bld, int disease,
 void he_RunDueNow(AIJOB *ev) { ev->end = ai_Time_rec; }
 #endif
 
-/* dcp unit split: the declarations that moved to he_person (copies: drop what he does not use) */
+/* unit split: the declarations that moved to he_person (copies: drop what he does not use) */
 void ai_ShowTributeDelayedNews(struct AICHAR *param_1);
 void ai_ShowTributeCollectNews(struct AICHAR *param_1);
 void ai_ShowTributeClaimNews(struct AICHAR *param_1, struct AICHAR *param_2);
@@ -2550,7 +2550,7 @@ int ai_TutorialTick();
 int ai_TutorialCloseIntro();
 void he_FreeEventNow(AIJOB *r); /* 0x56f040 */
 
-/* dcp unit split: the declarations that moved to he_c (copies: drop what he does not use) */
+/* unit split: the declarations that moved to he_c (copies: drop what he does not use) */
 int gm_LevelPayout(int v, int kind);
 typedef struct
     HETRANSPORTERS { /* the transporter dummies he_RandomTransporter collects (0x84 bytes) */
@@ -2560,7 +2560,7 @@ typedef struct
 struct AIBLD *gm_NearestBuilding(struct AIBLD *b, unsigned kind);
 float gm_TitlePeriodServed(int n, struct AITIME *out);
 
-/* dcp unit split: the functions of he_b the rest of he uses */
+/* unit split: the functions of he_b the rest of he uses */
 void he_AllocRecipeResearch(struct AIJOB *ev);
 void he_RunRecipeResearch(struct AIJOB *ev);
 void he_AllocResearchRecipe(struct AIJOB *ev);
@@ -2631,7 +2631,7 @@ void he_RunEventGood(struct AIJOB *ev); /* 0x5753a0 */
 void he_GiveDomizilGood(AICHAR *per); /* 0x575430 */
 void he_EventGoodMoney(AICHAR *per); /* 0x575540 */
 void he_EventGoodRefund(AICHAR *per); /* 0x575570 */
-/* dcp unit split: the declarations that moved to he_b (copies: drop what he does not use) */
+/* unit split: the declarations that moved to he_b (copies: drop what he does not use) */
 float gm_MeanLiking(int c, int n, int *ids);
 struct D3OBJECT *
 ai_FindNearestObject(float *ref, struct D3OBJECT **list); /* 0x58fe10 (lc.c) */

@@ -34,7 +34,7 @@ void d3_MatInverse(D3MATRIX *src, D3MATRIX *dst);   /* 0x454070, inverse */
 #else
 /* The TL has no d3_MatMul43 / d3_MatTranspose / d3_MatInverse (d3_mat's code tl:0x4473c0..0x4476a0): its callers
    call D3DX8's D3DXMatrixMultiply / Transpose / Inverse (d3_WorldToParent tl: Inverse with a null determinant, then
-   Transpose and Multiply; their dispatchers in decompanion/addrs/tl.txt). The prototypes as the DirectX 8.1 SDK's d3dx8math.h
+   Transpose and Multiply; their dispatchers are named so in the TL's address table). The prototypes as the DirectX 8.1 SDK's d3dx8math.h
    has them, with D3MATRIX for D3DXMATRIX (the SDK header does not compile beside the DX 6.1 d3d.h, see
    d3_MatIdentity below). Ours: the exe's names stay at the call sites as macros with the exe's argument order.
    Declarations: these three stand for the exe's three (17 each way, k = 0: D3DXMatrixTranspose's parameters are

@@ -8,7 +8,7 @@
    c_dfDIKeyboard / c_dfDIMouse object tables follow, library data (config/symbols/game_range.toml).
    Open: d2.h is not included yet: the unit declares d2_ScreenSurf / d2_Inputs_arr / d2_LockSurface / d2_UnlockSurface
    itself with d2.h's types (D2SURF, D2INPUT from d2_types.h); the fades are d2_types.h's D2FADE.
-   Open: not included yet (dcp headers conflicts menu HEADER): ch.h cm.h d2.h d3_int_io.h gfx.h; held by
+   Open: not included yet (they conflict with menu's own declarations): ch.h cm.h d2.h d3_int_io.h gfx.h; held by
    own declarations that differ from the owner's: d2_ScreenSurf,
    d2_Inputs_arr, d2_LockSurface, d2_UnlockSurface, ch_List, d3io_Lod.
    Data: the four floor option bytes 0x6f35c8 .. 0x6f35cb are objects of their own (ai_GfxFloor, ai_GfxCameraLimits,
@@ -1145,7 +1145,7 @@ typedef union INIT_LOD {
 } INIT_LOD;
 extern INIT_LOD d3io_Lod; /* 0x5fbf78 */
 
-/* dcp unit split: the declarations that moved to options (copies: drop what menu does not use) */
+/* unit split: the declarations that moved to options (copies: drop what menu does not use) */
 extern D2SURF *d2_ScreenSurf; /* 0x6ed924, d2.h */
 int d2_LockSurface(
     D2SURF *surf); /* 0x479020, d2.h: locks the surface (pixels in bits) */
@@ -1169,13 +1169,13 @@ void he_SetMessageKindFiltered(
 void d2_SetCaption(
     int obj, char *text); /* 0x473540, d2.h: sets the caption and its width */
 
-/* dcp unit split: the declarations that moved to contacts2 (copies: drop what menu does not use) */
+/* unit split: the declarations that moved to contacts2 (copies: drop what menu does not use) */
 extern struct D2PIC *d2_Pics; /* 0x6ed918, d2.h: D2PIC * */
 struct AITIME;
 unsigned short ai_PokerStep();
 float ai_NormalizeEffectScale(float x);
 
-/* dcp unit split: the declarations that moved to shot (copies: drop what menu does not use) */
+/* unit split: the declarations that moved to shot (copies: drop what menu does not use) */
 #include <math.h>
 #undef SIGN
 #undef DRAG

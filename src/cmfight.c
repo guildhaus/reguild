@@ -110,7 +110,7 @@ typedef struct
   int x, y;      /* 0x08, the target cell */
 } CMGRENADE;
 
-/* dcp unit split: the declarations of cm before the moved functions */
+/* unit split: the declarations of cm before the moved functions */
 
 /* clang-format off */
 AIWEAPON ai_WeaponRecords[10] = {  /* 0x60c7c0, the ten records ai_FindWeaponRecord searches; the last has id 0, the fallback */

@@ -6,7 +6,7 @@
    has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
    included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
 /* the declaration set: four unused typedefs stand for the symbols the dropped exe-only functions of src/f3gmt.c
-   counted before gm_RefreshGoodsLists, whose register tie-break follows the front end's symbol count (dcp grade:
+   counted before gm_RefreshGoodsLists, whose register tie-break follows the front end's symbol count (measured:
    byte under a declaration set of 4 unused typedefs at the unit's start) */
 typedef int f3gmt_DeclSet1;
 typedef int f3gmt_DeclSet2;
