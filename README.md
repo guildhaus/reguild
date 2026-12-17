@@ -1,4 +1,4 @@
-# gildegold
+# reguild
 
 A byte-matching reconstruction of the sources of "The Guild Gold" German Edition (GildeGold.exe, server\server.dll and
 GildeGold_TL.exe), built with the original's toolchain.
