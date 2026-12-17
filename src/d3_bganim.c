@@ -1,5 +1,4 @@
-/* d3_bganim: the functions 0x0044f8c0..0x00450860 of the original, split from d3_io_b
-   unit 0x0044f8c0..0x00450860, named by guess; boundaries in decl/text.dcl */
+/* d3_bganim.c -- Binary animation streams and fast-chunk helpers of the BGF loader. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

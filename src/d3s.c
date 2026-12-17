@@ -1,10 +1,5 @@
-/* d3s.c -- original file name unknown: object shadows ("d3s:" allocation tags, texture "Schatten").
-   0x459d80..0x45ce60: the integer edge set-up and span functions and a software triangle rasterizer for
-   shadow textures, the shadow texture cache, the shadow system set-up / shutdown, the terrain shadow mesh, and
-   the object shadows. The start at 0x459d80 follows the mesh code of d3_vtx.c (d3_GetBoxVerts ends at
-   0x459d80); the end is proven by d3_sky.c, whose first D3DCHECK is at line 38 of that file.
-   Functions are kept in their original order. Names are ours.
-   unit of rea 8cef7d5b (src/game/d3s.c); boundaries in decl/text.dcl */
+/* d3s.c -- Object shadows: a software triangle rasterizer for shadow textures, the shadow texture cache and the
+   terrain shadow mesh. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

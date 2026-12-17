@@ -1,8 +1,4 @@
-/* d3_d3d (GildeGold_TL.exe) -- the TL's d3_d3d.c, tl:0x42ffc0..0x430660 (between d3_anim and d3_scene, which is
-   our split of the same file): the Direct3D 8 render states, viewport / projection and texture creation. The exe's
-   Direct3D 6 device setup (d3d_Init, d3d_CreateDevice, the format enumeration, d3d_Clear, the vertex buffer) is
-   not here, d3d_Exit is empty: the TL's d8_vesa holds its device. No call is
-   checked (no D3DCHECK in the image's code). Names are the exe's for the same roles, else ours. */
+/* d3_d3d.c -- src/d3_d3d.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
 /* clang-format on */

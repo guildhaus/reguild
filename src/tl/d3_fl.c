@@ -1,11 +1,4 @@
-/* d3_fl.c (GildeGold_TL.exe) -- the TL's d3_fl (tl:0x4346a0..0x43ad60, between d3_event and d3_interface): src/d3_fl.c
-   with the ground drawn by Direct3D 8. None of the exe's texture cache, blenders or tile rasterizer is in the image:
-   each tile keeps, per tile type, a D3DX mesh of the cells of that type alone and one of the cells it shares with
-   other types (d3fl_BuildLayers, "d3fl:UniqueIndices" / "d3fl:BlendIndices"), drawn with the type's texture and
-   the vertices' alpha (d3fl_DrawTiles); the map keeps the types' textures (tex[8]) and per point texture
-   coordinates ("d3fl:TexUVs"). The water of a tile is a vertex and an index buffer of its own (d3fl_PrepareWater,
-   d3fl_DrawWater). Map loading, the divide and light maps, the water regions, map_Pick / map_Region and
-   d3fl_FarDist are the exe's. Names are ours. */
+/* d3_fl.c -- src/d3_fl.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

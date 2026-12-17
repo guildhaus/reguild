@@ -1,11 +1,5 @@
-/* lb.c -- original file name unknown.
-   server.dll's side of the network lobby (message 0x5f, cm.c's G17LOBBYMSG; the client's side is cmlobby.c's
-   cm_ExLobby): srv_Main passes a lobby message of a connection to lb_ExLobbyServerCommand, which answers it by its
-   kind (0..6) and relays it to the connections in the lobby. A message the server rejects goes back to its sender
-   as type 2. Extent in server.dll: 0x10013220..0x100139a0, after ls's save game loader; GildeGold.exe has none of it.
-   Functions are kept in their original order. Names are ours, the lb_ prefix after the tags
-   "lb_ExPlayerHasJoined" and "lb_ExLobbyServerCommand".
-   boundaries in decl/text.dcl */
+/* lb.c -- The server side of the network lobby: answers lobby messages and relays them to the connections in the
+   lobby. */
 #include <stdio.h>
 #include <string.h>
 #include "server_main.h"

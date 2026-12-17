@@ -1,5 +1,4 @@
-/* d2.c (GildeGold_TL.exe) -- the TL's the d2 unit (the 2D GUI layer) on Direct3D 8 textures: src/d2.c's TL form.
-   The description below is the exe file's; addresses are the exe's unless marked tl:. */
+/* d2.c -- src/d2.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* d2.c -- 0x4687a0..0x476b90, probably D:\develop\Units\d2.v1\D2.C (memory tag "d2:d2_LoadObj", messages
    "d2_Show", "d2_OpenInputIcon()", "d2_OpenSlider"; GFX.C of the same directory follows): the 2D GUI layer.
    The picture cache, the object list and the dirty rectangle lists; input fields and sliders; slider and

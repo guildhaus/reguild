@@ -1,5 +1,5 @@
-/* he_person: the functions 0x00541a80..0x005538b0 of the original, split from he
-   unit 0x00541a80..0x005538b0, named by guess; boundaries in decl/text.dcl */
+/* he_person.c -- Person events: regulars' table, church service, trials, threats, feasts, pamphlets, courtship,
+   patrols, raids, blackmail and duels. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

@@ -1,8 +1,4 @@
-/* poker.c -- the card poker game of the tavern against two NPCs (0x4a7140..0x4a8760): the game record 0xf83654,
-   the deck 0xf83660 and the two opponents 0xf837e0. The am unit ends before it (its last .data string is
-   "%sgebaeude/*%s_%c.ogr" 0x600478); this unit's .data block is the hand names 0x600490, then its strings (the
-   NPC models 0x600d90..0x600e10, 0x4a7140's); the next object (aip) starts with ai_LeisureActions. Names are ours.
-   unit of rea 8cef7d5b (src/game/unk_4a7140.c); boundaries in decl/text.dcl */
+/* poker.c -- The tavern's card poker game against two NPCs. */
 #include "txt_views.h"
 #include <math.h>
 #include <stdio.h>

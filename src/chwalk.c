@@ -1,5 +1,5 @@
-/* chwalk: the functions 0x00408ab0..0x0040b580 of the original, split from ch
-   unit 0x00408ab0..0x0040b580, named by guess; boundaries in decl/text.dcl */
+/* chwalk.c -- Character actions and walking: the action queue, walking to objects and waypoints, walk animations and
+   sounds. */
 #include <stdio.h>
 #include <stdarg.h>
 #include <math.h>

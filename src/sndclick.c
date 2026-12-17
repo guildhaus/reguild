@@ -1,5 +1,4 @@
-/* sndclick: the functions 0x004c2c70..0x004c3180 of the original, split from f3snd
-   unit 0x004c2c70..0x004c3180, named by guess; boundaries in decl/text.dcl */
+/* sndclick.c -- Click sounds, favour comments and the market ambience. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

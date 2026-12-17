@@ -1,8 +1,4 @@
-/* d3_mir.c (GildeGold_TL.exe) -- the TL's d3_mir (tl:0x4476a0..0x447b30, between d3_mat and d3_par): the Direct3D 8
-   build mirrors by drawing the objects a second time with a reflected world transform, culled the other way, and has
-   none of the exe's outline planes, mirrored point copies or "d3_mir:" allocations. A mesh whose stock object is a
-   mirror (D3BGF flag 4) marks itself while it is drawn (d3_DrawObject); d3_Render then calls d3_MirRender for it.
-   Names are ours. */
+/* d3_mir.c -- src/d3_mir.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

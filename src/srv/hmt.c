@@ -1,6 +1,4 @@
-/* hmt.c (server.dll) -- the server's trimmed view of src/hmt.c: only the functions and data server.dll
-   holds of the file, in src/hmt.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/hmt.c, which describes the file; the address comments here carry the server's addresses only. */
+/* hmt.c -- The parts of src/hmt.c that server.dll uses. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

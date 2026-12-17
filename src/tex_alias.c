@@ -1,5 +1,4 @@
-/* tex_alias: the functions 0x004614f0..0x004616d0 of the original, split from ts_texture
-   unit 0x004614f0..0x004616d0, named by guess; boundaries in decl/text.dcl */
+/* tex_alias.c -- Texture aliases. */
 #line 1 "D:\\develop\\Units\\d3\\ts_texture.c"
 /* ts_texture.c -- original path D:\develop\Units\d3\ts_texture.c
    Texture manager: the texture slot table, the hardware surface cache and the 16-bit colour tables

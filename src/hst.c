@@ -1,13 +1,5 @@
-/* hst.c -- the history texts (0x4adf40..0x4b39f0, after hmt.c): character predicates, the text tokens and text
-   commands of a history text, its parser (the hst_* names are leaked by its error texts), the date labels and the
-   yearly history dialogs. Its .data block starts at 0x601058; the text commands' callbacks are 0x601b50 and their
-   names (0x40-byte keys such as "FEST" / "BELAGERUNG_START") 0x601070, which is what the ai_Command* names rest on.
-   Names are ours except the hst_* ones.
-   Open: the ai_Token* searches matched with AI_ZERO_BUF (size temp stored before n1 = buf); the functions still on
-   AI_ZERO((char *)n1, ..) keep its _zp slot and may want AI_ZERO_BUF / AI_ZERO_AT.
-   Open: hst_KeyFirst / hst_KeyLast are only ever set -1 (0x520200 reads hst_KeyFirst for hst_KeyNext = hst_KeyFirst + n),
-   so ai_CommandComments returns 0 at every call: is the key list ever filled?
-   unit of rea 8cef7d5b (src/game/hst.c); boundaries in decl/text.dcl */
+/* hst.c -- History texts: character predicates, text tokens and commands, the parser, date labels and the yearly
+   history dialogs. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

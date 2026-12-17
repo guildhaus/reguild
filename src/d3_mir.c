@@ -1,8 +1,4 @@
-/* d3_mir.c -- mirrors ("d3_mir:" allocation tags), original file name unknown: 0x454780..0x455630.
-   The outline of the mirror polygon becomes a set of clipping planes; the objects whose mirrored bounding box
-   is inside them are drawn a second time, mirrored at the mirror plane. Names are ours.
-   Open: d3_engine.h declares d3_MirBeginFrame / d3_MirDrawObject with other parameter types than d3_mir.h.
-   unit of rea 8cef7d5b (src/game/d3_mir.c); boundaries in decl/text.dcl */
+/* d3_mir.c -- Mirrors: objects drawn a second time, mirrored at the mirror plane and clipped to its outline. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

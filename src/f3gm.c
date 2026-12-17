@@ -1,28 +1,5 @@
-/* f3gm -- the character income / statistics screen, the character names and heads, the richest character, homes,
-   character creation, the icon names and the character count (0x4f9e30 .. 0x4fe140), and in front of them the
-   kind record copy and the grid statistics 0x4f8890 .. 0x4f9e30 (moved from ord: gm_FindHome is compiled
-   knowing ord_GetKindRecord, its kind records do not escape); the name is the old whole
-   unit's, the allocation tags "f3_gm:" are f3gmt's. Its .data block is the head tables gm_BoyHead 0x6118a8 ..
-   gm_BirthChance with its strings 0x61774c .. 0x617818 ("misc\statistics_taxes" ..), its .rdata literals end at
-   0x5ee158, its .bss is 0x6f1b90 .. 0x6f1bb4; f3gmt (0x4fe140, the game clock and the tables) follows.
-   Several Open lines below were written for the whole unit and now concern f3gmt's functions.
-   Open: many callees are still declared K&R in this file (amt_HasTownObject must stay K&R: the typed prototype
-   costs gm_Unk4fa4b0 a byte).
-   gm_GetWorth is int in every header.
-   Open: gm_IsBankrupt calls ai_LiquidateAssets (0x5b92e0: netId, character, amount, message) without a prototype;
-   its definition in lc.c is still a one-parameter skeleton.
-   Open: ai.h is not includable here, so the character / building / object records are read through gv.h's views
-   AICHAR / AIBLD / AIOBJ, the job record as ai_types.h's AIJOB, the crime records ai_Crimes (cm_types.h CRIME,
-   0x200 of them), the goods prototypes through AIGOOD (AIGOOD, GM_GOOD), the goods records of the
-   stock blocks as gm_StockBlocks_abu7[p] (GMBLOCK / GMSTOCK, f3gm_types.h; f3init.c / hst.c / ls.c use them too),
-   the building types as ai_BTypesPtr[k] (AIBTYPE, ai_bld.h; older functions still by
-   byte offset), the kind 0x23 (loan) events as AIJOB, or by byte offset (the rest, GM_GOODS).
-   Open: gm_QueryNext returns unsigned short * in every header though the cursor is an AIOBJ *.
-   Open: not included yet (they conflict with f3gm's own declarations): ai.h anm.h cm.h d3_interface.h d3_tools.h
-   gfx.h hmt.h hst.h rt.h d3_pose.h mission.h; held by own declarations that differ from the owner's:
-   gm_MinutesBetween, gm_ClockSeason, gm_CompareTime; calls whose argument count differs from the
-   definition (read the original's pushes): gm_Liking.
-   unit of rea 8cef7d5b (src/game/f3gm.c); boundaries in decl/text.dcl */
+/* f3gm.c -- The character income and statistics screen, character names and heads, homes, character creation and the
+   grid statistics. */
 struct CHARACTER;
 struct CHTRANSPORT;
 struct AICHAR;

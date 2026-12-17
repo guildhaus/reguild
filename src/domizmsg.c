@@ -1,5 +1,4 @@
-/* domizmsg: the functions 0x005a9b50..0x005a9e90 of the original, split from lcmap
-   unit 0x005a9b50..0x005a9e90, named by guess; boundaries in decl/text.dcl */
+/* domizmsg.c -- Domizil messages. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 struct SBSAMPLE;

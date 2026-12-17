@@ -1,5 +1,4 @@
-/* d3_shade: the functions 0x00453920..0x004539b0 of the original, split from d3_light
-   unit 0x00453920..0x004539b0, named by guess; boundaries in decl/text.dcl */
+/* d3_shade.c -- Shading tables. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

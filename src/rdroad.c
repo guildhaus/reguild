@@ -1,5 +1,4 @@
-/* rdroad: the functions 0x004bcc20..0x004bd950 of the original, split from rd
-   unit 0x004bcc20..0x004bd950, named by guess; boundaries in decl/text.dcl */
+/* rdroad.c -- Roads and building sites. */
 #include <stdio.h>
 #include <string.h>
 #include <math.h>

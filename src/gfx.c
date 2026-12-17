@@ -1,13 +1,5 @@
-/* gfx.c -- 0x476b90..0x479d00 of the "d2" 2D layer, probably D:\develop\Units\d2.v1\GFX.C (its own TU,
-   not d2.c's): the item list shown next to the pointer (id / amount pairs, drawn with the pointer picture), pointer
-   picture, hover and scroll wheel handling of windows, the surfaces of the item list, editing of input fields
-   (keys, mouse drag, slider objects), input focus, mouse handling and hit rectangles, 24 bit bmp loading, and the
-   GFX.C surfaces (create, free, lock, unlock, blits, pixels, clip). One TU: d2_FocusInput matches only with
-   d2_CountPointerItems defined above it; the GFX.C __LINE__ 0x43f inside d2_MakeSurface fits a file that starts
-   about at 0x476c00. Ends where shp.c's .data starts (0x5fed74). Names are ours.
-   Open: the start (the d2.c seam near 0x476b90) is unproven; .bss is COMMON, no lead.
-   Open: gfx.h is not canonical - most gfx.c functions are declared in d2.h, with copies in cm.h / rt.h.
-   unit of rea 8cef7d5b (src/game/gfx.c); boundaries in decl/text.dcl */
+/* gfx.c -- 2D layer input and surfaces: the pointer item list, hover and scrolling, input field editing, focus, mouse
+   handling and bmp loading. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

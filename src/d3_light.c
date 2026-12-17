@@ -1,10 +1,4 @@
-/* d3_light.c -- dynamic lighting of mesh objects ("d3_light:cache", "d3_light:rlight_object"), original file
-   name unknown: 0x451e80..0x4539b0 (the end: d3_ShadeInit's two literals 0x5ebb6c / 0x5ebb70 close this unit's
-   .rdata, right before d3_vec.c's named constants d3_ZAxis.., which VC6 puts first in an object). The objects are D3OBJECT
-   with its light fields (d3.h). Names are ours.
-   Open: d3.h keeps its own char d3_RelightObject declaration; dropping it (or including d3_light.h there)
-   flips d3_MirDrawObject, which needs re-matching first.
-   unit of rea 8cef7d5b (src/game/d3_light.c); boundaries in decl/text.dcl */
+/* d3_light.c -- Dynamic lighting of mesh objects. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

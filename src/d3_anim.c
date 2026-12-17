@@ -1,10 +1,5 @@
-/* d3_anim.c -- original file name unknown; the allocation tags are "d3_anim:CalculateAnimNormals...".
-   Vertex animations: a cache of loaded animations (LRU list, purged above d3anim_CacheMax bytes) and
-   up to three animation slots per animated object, root motion, bone posing and object path animations.
-   Extent in GildeGold.exe: 0x4315c0 (after vfs_Exit) .. 0x4359f0, where d3_d3d.c starts.
-   Functions are kept in their original order. Names are ours.
-   The animation slots are the surfaces' (D3MESH.surf[k].slots, d3.h). D3OBJECT.path (0x1d0) is a D3PATH (d3.h).
-   unit of rea 8cef7d5b (src/game/d3_anim.c); boundaries in decl/text.dcl */
+/* d3_anim.c -- Vertex animations: the animation cache, animation slots per object, root motion, bone posing and path
+   animations. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

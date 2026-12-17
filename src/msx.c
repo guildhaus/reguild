@@ -1,5 +1,4 @@
-/* msx -- name leaked (the #line below); the start next to mov.c is plausible, not proven.
-   unit of rea 8cef7d5b (src/game/msx.c); boundaries in decl/text.dcl */
+/* msx.c -- Music playback: tracks, volumes and fading. */
 #line 1 "D:\\develop\\units\\Msx\\msx.c"
 /* msx.c -- D:\develop\units\Msx\msx.c (leaked assert path).
    Streamed music and ambient tracks: a worker thread updates the track fades every 50 ms, music

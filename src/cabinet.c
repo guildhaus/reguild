@@ -1,5 +1,4 @@
-/* cabinet: the functions 0x00580fe0..0x00582730 of the original, split from svcannon
-   unit 0x00580fe0..0x00582730, named by guess; boundaries in decl/text.dcl */
+/* cabinet.c -- The cabinet's spy and intrigue windows and the alchemist, cannon and cabinet room contacts. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

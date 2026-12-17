@@ -1,5 +1,4 @@
-/* cmlobby: the functions 0x004cd350..0x004cd9d0 of the original, split from cm
-   unit 0x004cd350..0x004cd9d0, named by guess; boundaries in decl/text.dcl */
+/* cmlobby.c -- The client side of the network lobby: players, chat and readiness. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

@@ -1,11 +1,5 @@
-/* shp.c -- 0x479d00..0x47d600, the shape ("shp") TU of the d2 layer (memory tags "d2:shp:...", "shp_t:..."):
-   light table and colour masks, grabbing a rectangle of a surface into a run-length coded shape (8, 16 or
-   24 bit), clipped drawing, conversion between 8 / 16 / 24 bit shapes and of whole banks, shape banks,
-   animated shapes, two 16 bit drawing loops in inline assembly. Its own TU: its .data starts at 0x5fed74
-   (colour keys, 640 / 480 / 800) after the GFX.C strings. The 0xcc after 0x47d210 is the linker's fill after
-   that function's unpadded section (see its pragma), not an object end. Names are ours.
-   Open: the end boundary to shp_asm.c rests on the subject only.
-   unit of rea 8cef7d5b (src/game/shp.c); boundaries in decl/text.dcl */
+/* shp.c -- Run-length coded shapes: grabbing, clipped drawing, conversion between 8, 16 and 24 bit, shape banks and
+   animated shapes. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

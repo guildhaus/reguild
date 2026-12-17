@@ -1,14 +1,5 @@
-/* gs.c -- the laws and crimes (tag "gs_AddBeweis()" 0x611698; "gs" a guess for Gesetze), 0x4f2720..0x4f4e20: the AI
-   decision (law) table gv_Decisions 0x611258 (0x1d AIDEC records, the fn slots are am.c's ai_Decide* callbacks; read and
-   set by gv_GetTableRecord / gv_SetTableRecord, message 0x46), the CRIME records ai_Crimes (cm.c) and the evidence
-   pairs ai_Evidence (saved by gv_WriteCrimes / gv_ReadCrimes), the crime texts, the trial's sentences and the rank
-   check (gv_RankWorth). A unit of its own by its data: its .data block gv_Decisions 0x611258 follows grave.c's
-   strings (allocation tags up to 0x611251), its strings ("Hm, das ist doch nicht verboten" 0x61166c ..
-   "_NACHRICHTEN_HS_25" 0x6116d8) are used from 0x4f319d on, and its named .rdata gv_RankWorth 0x5ee0f8 follows
-   grave's literals (0x5ee0c4..0x5ee0f8, first users up to 0x4f24c9). The start: gv_GetTableRecord 0x4f2720, the first
-   user of gv_Decisions; the functions before it (gv_FindHeldEntry, gv_FindReservedEntry, gv_SeanceChance) are
-   graveyard code with no data of either object. Names are ours (the gv_ prefix is kept from the joined unit).
-   unit 0x004f2720..0x004f4e20, split from grave; boundaries in decl/text.dcl */
+/* gs.c -- Laws and crimes: the AI decision table, crime records and evidence, crime texts, sentences and the rank
+   check. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

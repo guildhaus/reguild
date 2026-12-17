@@ -1,5 +1,4 @@
-/* mission_io: the functions 0x004b62e0..0x004b6480 of the original, split from mission
-   unit 0x004b62e0..0x004b6480, named by guess; boundaries in decl/text.dcl */
+/* mission_io.c -- Saving and loading missions. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

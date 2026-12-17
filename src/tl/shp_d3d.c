@@ -1,17 +1,4 @@
-/* shp_d3d.c (GildeGold_TL.exe) -- the TL's Direct3D 8 shapes, tl:0x469560..0x46be40 (between shp and ai); the
-   second of the TL's two shape objects (src/tl/shp.c holds the first, the exe's shp functions it keeps). The name is
-   ours; the object takes shp_asm's place after shp in the link (the TL has no shp_asm), and with surf out of the
-   link the Rich header's 154 game objects stay. The Direct3D 8 build
-   keeps a shape as textures: d2_LoadBank turns a shape file's bank (D2FILEBANK, include/shp.h) into a bank of D2SHPs
-   whose pixels lie in textures (several small shapes share an atlas, a big one is cut into tiles), and a shape is
-   drawn as textured quads, queued in d2_Quads and drawn in batches of one texture from d2_ShapeVB (d2_FlushQuads).
-   Why a second object (round 34): d2_LoadBank compiles to the image only with d2_GetFileShape (tl:0x469320, shp)
-   unknown to it (its f->n reload after each call, tl:0x469de6, and no value in edx across the calls: 2042 -> 174
-   differing bytes), while d2_PlanTiles above it must stay known; the boundary lies between tl:0x469320 and
-   tl:0x469560, and the data say where: each of shp's data blocks holds the exe's shp data first and the Direct3D
-   shape data behind it (.data from d2_ShapeFormat tl:0x628108 with the literals "shape_u_coords" .. "plyshpbank",
-   zero-initialised data from d2_QuadCount tl:0x71b924), so this object starts after d2_FreeAnim, the last of the
-   exe's shp functions in the exe's order. */
+/* shp_d3d.c -- Direct3D 8 shapes: shape banks in texture atlases and tiles, drawn as batched textured quads. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

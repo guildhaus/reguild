@@ -1,5 +1,4 @@
-/* d3_io_t.c (GildeGold_TL.exe) -- the TL's d3_io_t (stock objects, BGF loader): src/d3_io_t.c's TL form.
-   The description below is the exe file's; addresses are the exe's unless marked tl:. */
+/* d3_io_t.c -- src/d3_io_t.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* d3_io_t.c -- stock objects, BGF mesh loader and object / animation file loading of the d3 scene I/O ("d3_io_t:" /
    "d3_io:" allocation tags), 0x44c510..0x44e570; tag "d3_int_io:" (d3_int_io.c) is a separate TU. Its .data
    (d3io_Lod, d3_AnimDir) follows d3_int_io's literal run, and the stock-object functions' strings follow it.

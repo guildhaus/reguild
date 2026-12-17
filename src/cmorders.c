@@ -1,10 +1,4 @@
-/* cmorders.c -- the fight orders and the fight loop (0x4d76a0..0x4d8b50): cm_RunCutOrders, cm_FightLoop,
-   cm_FightMember, cm_ClearSceneChars. Split from cmfight: the original's cm_RunCutOrders does not know the leaf
-   cm_CharObjDistXZ (it reloads x->scene->obj after every call) while cmfight's callers below 0x4d76a0 (cm_Attack,
-   cm_NearestEnemy) keep their loads across it (bprobe at 0x4d76a0: only cm_RunCutOrders changes, 847 -> 273); the
-   strings 0x60d300..0x60d35f are used only by these functions (cmfight's run ends with cm_PlantEscapeFlag's
-   0x60d2f0), the .bss they read (cm_FightPaused 0x6f0ce4 ..) stays cmfight's.
-   unit 0x004d76a0..0x004d8b50; boundaries in decl/text.dcl */
+/* cmorders.c -- The fight orders and the fight loop. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

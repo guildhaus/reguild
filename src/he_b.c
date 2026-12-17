@@ -1,14 +1,4 @@
-/* he_b.c -- the second object of the event system (0x568aa0..0x575860): the alloc / run handlers of the running
-   income 3, the production, the searches 8 / 9, trade 0xb, research 0xc and construction 0xd events, the alchemist
-   events 0x95 .. 0x98, the secret room 0x99 .. 0x9b, the graveyard and meeting events 0x88 .. 0x94, the gypsy /
-   curse / trial / circus events 0x9d .. 0xa4 and the message filter. The records and views are he.c's (he.h).
-   Its .data block starts with he_BuildingModels 0x627e98, right after he's last strings (0x568310's "Trainieren",
-   "Heilen"): a plain datum after literals, a new object; its strings follow from 0x628a28 ("_NACHRICHTEN_HS_07",
-   0x568be0's). The first function lies in 0x568310 (exclusive) .. 0x568be0; 0x568aa0 is a guess (the first after
-   he's registration function). The name is ours.
-   Open: the first function (bprobe: he_RunProduktion 122 -> 28 for any split from 0x568220 to 0x569210, no other change).
-   Open: head: the prototypes of this unit's functions still sit in he.h (scattered among he's).
-   split from he (rea 8cef7d5b, src/game/he.c); boundaries in decl/text.dcl */
+/* he_b.c -- Event handlers: income, production, searches, trade, research and construction events. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

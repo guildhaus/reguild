@@ -1,10 +1,4 @@
-/* d3_anim.c (GildeGold_TL.exe) -- the TL's d3_anim (tl:0x42a8b0..0x42ffc0, before d3_d3d): src/d3_anim.c with the
-   animated points written into a D3DX mesh. The cache, slots, root motion, bones and path animations are the exe's;
-   d3anim_Purge follows d3anim_Release and d3anim_StartAnim / d3anim_CalculateAnimNormals come before
-   d3anim_MaxRadius in the image. New in the TL: d3anim_CreateAnimMesh (tl:0x42e9d0, the dynamic mesh of an animated
-   stock object, d3anim_StartAnim makes it), d3anim_BlendWeights (tl:0x42ecd0, d3_vtx's d3_AnimBlendWeights),
-   d3anim_WriteVerts (tl:0x42ee30, d3_vtx's d3_TransformVerts into the vertex buffer) and d3anim_GetMesh (tl:0x42fe50).
-   Names are ours. */
+/* d3_anim.c -- src/d3_anim.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

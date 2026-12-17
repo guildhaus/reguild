@@ -1,10 +1,5 @@
-/* server_main.c -- original file name unknown.
-   server.dll's own code: DllMain, the exports Init (starts the server thread) and Exit (ends it), the thread that
-   announces the game by UDP, accepts up to eight TCP connections, passes the host's save game to the others and
-   then runs the game clock and relays the clients' messages (cm.c's records G17MSG, its handlers cm_Handlers).
-   Extent in server.dll: 0x10008cb0..0x1000a3c0; GildeGold.exe has none of it.
-   Functions are kept in their original order. Names are ours (srv_ after the tag "srv_LoadBuf").
-   boundaries in decl/text.dcl */
+/* server_main.c -- server.dll: DllMain, Init / Exit, and the server thread that announces the game, accepts
+   connections, distributes the save game and relays messages. */
 #include <stdio.h>
 #include <string.h>
 #include <process.h>

@@ -1,5 +1,4 @@
-/* he_secret: the functions 0x0056e400..0x0056f980 of the original, split from he_b
-   unit 0x0056e400..0x0056f980, named by guess; boundaries in decl/text.dcl */
+/* he_secret.c -- Secret room and Domizil events. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

@@ -1,41 +1,4 @@
-/* sv_t.c -- the tutorial module ("FT*" record names, tutorial\* forms, TUTORIAL_* texts), 0x575860..0x589f10:
-   the tutorial state machine (state record ai_Tutorial = the pointer 0x5eec60, states 1 .. 0xc, the jump table
-   0x575fe8; ai_TutorialStart builds the run chain ai_TutorialRuns and initializes it, the tick 0x575860 runs it),
-   the chapter run-record builders (ai_TutorialChapterInit) with their step tables (TUTSTEP) and position-marker
-   paths (TUTMARK), the marker update, the chapter chooser, then the location / contact / tooltip windows (the
-   alchemist's candidates and hire from 0x57bf00 on), the cannon scene, the cabinet's spy windows (kabinett_spy /
-   kabinett, message 0x99), the room contacts (ai_AlchemistLabContact, ai_CannonContact, ai_CabinetContact) and the
-   graveyard windows (ai_GraveWindow with its size buttons, list and detail; the rent-a-grave detail; the move /
-   rent / free confirmation forms and the GRAEBER_PFLEGEN / GEHILFEN_ERSCHAFFEN callbacks ai_GraveCare /
-   ai_GraveRaiseHelper), the helpers window ai_GypsyHelperWindow, the graveyard chatter tick, the right-button
-   tooltips (ai_HandleItemDrag and its ai_Open*Tooltip views), the character info window ai_CharInfoWindow, the
-   function-key building bookmarks (ai_Bookmarks: the keys, ai_BookmarkWindow, the save game steps), the
-   screenshot and the speed keys. Start: he.c's last function 0x575710, its jump table and
-   nop fill end at 0x575860; the unit's one .data block starts at 0x62918c (ai_TutorialChapterOn, then the "FT"
-   state names) and its literals climb in function order to 0x62aa58; the network lobby (0x589f10) is a unit of
-   its own. The original file name is unknown (no leaked tag). Names are ours.
-   Open: type debt - TUTSTATE / TUTRUN / TUTSTEP / TUTMARK are typed in sv_t.h and every function reaches
-   the state record through ai_Tutorial; the message (AIMSG, ai.h) is typed from
-   ai_CabinetSpyWindow on, earlier senders and the contact-list records still use byte offsets; the cannon
-   scene struct (CANNONSCENE) is typed from ai_CannonScene to ai_CannonBuildPanel.
-   The unit's .rdata: ai_Tutorial 0x5eec60 and ai_TutorialConst5, then its literal 400.0f 0x5eec68; the cannon
-   object svcannon (0x57e230) and the graveyard object svgrave (0x582730) follow; the cannon scene, the cabinet and
-   the graveyard parts of the description above are theirs.
-   Open: GVGRAVE.v2c / v30 / nameId: gv.c stores small numbers there, ai_GraveDeadName reads v2c as the office
-   (1 .. 9, gv.c's prevOffice / random) and ai_GraveDeadDescription v30 / nameId as text ids; which texts the
-   bases 0x114 / 0x130 / 0x11e / 0x18f (and the office ones 0x253 / 0x27b) name is unknown.
-   Open: d3_Time is volatile in the original (ai_TutorialTick reloads it after every read; the step callbacks
-   and the marker update load it in the original's order only through the unit's view d3_Time); its
-   owner and the other units declare it plain int.
-   Open: head: cm.h's declaration set still moves the chapter builders by the declaration set alone (a register
-   tie-break, recorded in ledger/tiebreak.tsv: ai_TutorialInitChapter2 / ai_TutorialInitChapter3 shape); cm.h's
-   declaration set is not the original's yet.
-   The alchemist windows ai_AlchemistWindow / ai_AlchemistResearchWindow keep their window ids in one record (w);
-   their buttons call ai_AlchemistFundWindow / ai_AlchemistRescheduleWindow with (obj, record), the record
-   parameter unread.
-   Open: data: ai_TurnTable (0x6f5f60, 0x4000 bytes) is cleared once at engine open and no other code refers to
-   it: what it holds, and so its true name and element type, is unknown (the name is ai_ClearTurnTable's).
-   unit of rea 8cef7d5b (src/game/unk_575860.c); boundaries in decl/text.dcl */
+/* sv_t.c -- The tutorial and the location, contact and tooltip windows. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

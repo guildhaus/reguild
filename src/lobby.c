@@ -1,15 +1,4 @@
-/* lobby.c -- the network lobby (0x589f10 .. 0x58bbd0): the "menu\netlobby" screen lobby_Screen, its
-   form parts (lobby_Add* / lobby_Show*), the player / city and profession pickers (Menu\CHOOSEPLAYER,
-   Menu\CHOOSEPROFESSION) and this player's lobby record lobby_Player (CMLOBBYPLAYER, cm_types.h) with the
-   "Network" profile of ai_OptionsFileArray; the lobby messages go through cm.c's cm_Lobby* API.
-   Name unknown (@named_by -). Start: the previous unit ends with "gamedata/screenshots/gilde%04i.bmp" 0x62aa58,
-   then the globals 0x62aa7c .. 0x62aa88 open this unit's .data block, whose first literal "menu\netlobby" is
-   used by 0x589f10 (code seam at the nop fill 0x589f08). End: the literals climb through 0x58ba70; the next block
-   starts with "Handel\Handel_PRODUKTION" 0x62b038 (0x58bd60), so its table init 0x58bbd0 opens the next unit.
-   Its texts are slots of txt_Ptrs named in txt_views.h (the button labels TXT_LOBBY_BUTTONS / (TXT_LOBBY_BUTTONS + 1) /
-   (TXT_LOBBY_BUTTONS + 2), the info-window slots TXT_TITEL_WEIBLICH + 1, TXT_LOBBY_PLAYER_INFO + 2, TXT_LOBBY_PLAYER_INFO + 3, TXT_LOBBY_READY,
-   TXT_LOBBY_MSG_PRIVATE, TXT_BERUFE_WEIBLICH, TXT_BERUFE_KLASSENNAME).
-   unit of rea 8cef7d5b (src/game/unk_589f10.c); boundaries in decl/text.dcl */
+/* lobby.c -- The network lobby screen: player, city and profession pickers. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <windows.h>

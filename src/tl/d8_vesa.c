@@ -1,14 +1,5 @@
-/* d8_vesa.c -- the TL's display layer (GildeGold_TL.exe), the Direct3D 8 counterpart of dd_vesa.c: the adapters
-   and their display modes (Direct3DCreate8), the adapter / mode dialog of d8_resource.dll with the choice kept as
-   "d8_Guid" / "d8_Mode" under "d8_vesa", the device, the gamma ramp, a vertex buffer of lines (dd_Line) and the
-   pixel format helpers. The name is the image's own: "Too many lines in dd_Line(): Increase dd_MAX_LINES in
-   d8_vesa.c!" (tl:0x622778). Code tl:0x417fe0..0x419969 (between d3_snd and qnt), .data tl:0x622698..0x622805,
-   .rdata tl:0x615a68..0x615b33, .bss tl:0x65f0f0..0x65f123, its commons tl:0x1473628..0x147376f. It holds what the
-   exe's dd_vesa and dd_color (our split of Dd_vesa.c) held: dd_RGB, dd_SplitRGB and dd_Line are here.
-   Names are ours but for dd_Line / dd_BeginLines / dd_EndLines / dd_MAX_LINES (the messages); the exe's names are
-   kept where the TL function does the exe's job (dd_GuidToString unchanged, dd_StringToGuid, dd_Exit, dd_Flip,
-   dd_RGB, dd_SplitRGB). The commons are named in C1's bucket order (notes/vc6-data.md): d8_RefCount 27,
-   d8_DevType 61, d8_DevWindow 102, d8_D3DCaps 204, d8_PresParams 295, d8_DisplayMode 661. */
+/* d8_vesa.c -- The Direct3D 8 display: adapters and display modes, the adapter dialog, the device, the gamma ramp,
+   line drawing and pixel formats. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

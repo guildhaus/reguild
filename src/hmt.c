@@ -1,12 +1,4 @@
-/* hmt.c -- historical events and persons and the council elections ("hmt_CreateBinaryFile", historical.ini /
-   historical.dfn), 0x4ac140..0x4adf40; name from the "hmt_" tag. The table of 51 records at 0x5ed1e8
-   (0x4ac140..0x4ac2f0: size, random picks, text ids 0x1e2b / 0x1e35 + n, prices, applying a record) has no .data;
-   it is put here because its .rdata lies between poker.c's last float and hmt's first, and the .data block of
-   0x4ac440.. starts at 0x600f60 right after poker.c's ("Blutrache" 0x600f54). Starts after the registration
-   0x4abed0 that ends poker.c; ends with "_NACHRICHTEN_NEU_01" 0x601044 (the next block is hst.c's callback
-   table). Names are ours.
-   Open: not included yet (they conflict with hmt's own declarations): main.h.
-   unit of rea 8cef7d5b (src/game/hmt.c); boundaries in decl/text.dcl */
+/* hmt.c -- Historical events and persons and the council elections. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

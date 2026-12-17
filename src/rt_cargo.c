@@ -1,5 +1,4 @@
-/* rt_cargo: the functions 0x004bfa40..0x004c01b0 of the original, split from rt
-   unit 0x004bfa40..0x004c01b0, named by guess; boundaries in decl/text.dcl */
+/* rt_cargo.c -- Route cargo loading and unloading, saving and loading routes. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

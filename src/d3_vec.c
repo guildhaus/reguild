@@ -1,7 +1,4 @@
-/* d3_vec.c -- angle / vector / matrix helpers and the engine's axes: 0x4539b0..0x454780 (0x454780 is d3_mir.c's
-   by codegen; 0x4539b0: d3_ShadeInit's literals end d3_light.c's .rdata, the axes start this unit's).
-   Original file name unknown; the name is a guess. Names are ours.
-   unit of rea 8cef7d5b (src/game/d3_vec.c); boundaries in decl/text.dcl */
+/* d3_vec.c -- Angle, vector and matrix helpers and the engine's axes. */
 #include <math.h>
 #include <windows.h>
 #include <d3d.h>

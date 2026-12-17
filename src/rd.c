@@ -1,8 +1,4 @@
-/* rd.c -- tag "rd_" (rd_AllBauplatzToSupermap, rd_GetBKSize in its error texts): the vegetation map and the roads.
-   Start: veg_FindType 0x4bc5a0, the first reader of this obj's plain block veg_Types (.data 0x602860). The animal
-   place helpers 0x4bc2e0.. (rd_DoorPos ..) are anm.c's: "dummy_TUER" (0x602854) stands before veg_Types, in anm's
-   string run (data layout s11). Names are ours.
-   unit of rea 8cef7d5b (src/game/rd.c); boundaries in decl/text.dcl */
+/* rd.c -- The vegetation map and roads. */
 #include <stdio.h>
 #include <string.h>
 #include <math.h>

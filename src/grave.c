@@ -1,11 +1,4 @@
-/* grave.c -- the graveyard (0x4ef3c0..0x4f2720): grave counts and entries, the graveyard record
-   (GVYARD, "gv_AllocGraveyardField"), the graveyard orders, grave moves and raisings, the seances (see gv.c's lead
-   comment for the records). Names are ours; the file name is a guess.
-   Start: gv.c's cannon / effect part ends with its .rdata (ai_CannonBalls 0x5edfe0, then the literals first used
-   by 0x4edf80 .. 0x4ef260); this unit's named constants gv_SaleShares 0x5ee034.. follow; in .data its allocation
-   tags 0x61120c..0x611251 follow gv.c's "kugel" 0x611204. End: gs.c's .data block gv_Decisions 0x611258 and its
-   named .rdata gv_RankWorth 0x5ee0f8 follow this unit's strings and literals.
-   unit split from gv */
+/* grave.c -- The graveyard: graves, the graveyard record and orders, grave moves and raisings, seances. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

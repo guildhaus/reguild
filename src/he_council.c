@@ -1,5 +1,4 @@
-/* he_council: the functions 0x00573260..0x005733c0 of the original, split from he_b
-   unit 0x00573260..0x005733c0, named by guess; boundaries in decl/text.dcl */
+/* he_council.c -- The council event. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

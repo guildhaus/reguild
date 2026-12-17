@@ -1,9 +1,4 @@
-/* svtip -- the right-button tooltips (ai_HandleItemDrag 0x587e00 ..), the character info window, the function-key
-   bookmarks, the screenshot and the slot / speed keys (0x587e00 .. 0x589f10), split from svgrave; the name is ours.
-   Start: this object's plain .data block ai_DragWindow / ai_DragObj / ai_DragViewWin 0x62a8cc (all -1) follows
-   svgrave's last string ("locations\friedhof\gespraeche.esc" 0x62a8a8, ai_GraveyardChatter); its first reader is
-   ai_HandleItemDrag. Its .bss ai_DragPicked 0x6f266c .. 0x6f267c, its common group ai_Bookmarks 0x6f5ec0.
-   unit 0x00587e00..0x00589f10; boundaries in decl/text.dcl */
+/* svtip.c -- Right-button tooltips, the character info window, bookmarks, screenshots and the slot and speed keys. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

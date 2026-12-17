@@ -1,5 +1,4 @@
-/* dd_vesa
-   unit of rea 8cef7d5b (src/game/dd_vesa.c); boundaries in decl/text.dcl */
+/* dd_vesa.c -- The DirectDraw display: driver and mode selection, surfaces, locking, clearing and flipping. */
 #line 1 "D:\\develop\\Units\\dd_vesa\\Dd_vesa.c"
 /* dd_vesa.c -- D:\develop\Units\dd_vesa\Dd_vesa.c (leaked assert path), the DirectDraw display layer:
    driver and device enumeration (with a selection dialog from d3_resource.dll), mode setup in a window,

@@ -1,19 +1,5 @@
-/* menu.c -- the screen / front-end module (0x5d33b0 .. 0x5d9de0; no leaked name): the file selector,
-   the save / load windows, the options reader / writer and screens, the options menu, credits, pause and
-   message filter, the gypsy / tailor contact windows. The poker windows 0x5d9de0.. are their own object
-   (pokerwin.c: the plain block ai_PokerUi 0x62dda0 follows this unit's last string, data layout s11).
-   Start (plausible): its first literal "%s_%s" 0x62d7d8 follows the previous unit's last literal "special_uni"
-   0x62d6bc and the subject changes from the action records of the table 0x62c420 to the screens. End: the
-   end of the game code (the last function 0x5dd100 returns at 0x5dd3d6, nop fill to 0x5dd3e0); dinput.lib's
-   c_dfDIKeyboard / c_dfDIMouse object tables follow, library data (config/symbols/game_range.toml).
-   Open: d2.h is not included yet: the unit declares d2_ScreenSurf / d2_Inputs_arr / d2_LockSurface / d2_UnlockSurface
-   itself with d2.h's types (D2SURF, D2INPUT from d2_types.h); the fades are d2_types.h's D2FADE.
-   Open: not included yet (they conflict with menu's own declarations): ch.h cm.h d2.h d3_int_io.h gfx.h; held by
-   own declarations that differ from the owner's: d2_ScreenSurf,
-   d2_Inputs_arr, d2_LockSurface, d2_UnlockSurface, ch_List, d3io_Lod.
-   Data: the four floor option bytes 0x6f35c8 .. 0x6f35cb are objects of their own (ai_GfxFloor, ai_GfxCameraLimits,
-   ai_GfxFloorLod, ai_GfxCharDetail): ai_ApplyGfxOptions reads 0x6f35c9 as a byte (mov al, byte ptr) where a union gives a dword load.
-   unit of rea 8cef7d5b (src/game/unk_5d33b0.c); boundaries in decl/text.dcl */
+/* menu.c -- Front-end screens: file selector, save / load, options, credits, pause, message filter and the gypsy /
+   tailor contacts. */
 #include "txt_views.h"
 #include <windows.h>
 #include <ddraw.h>

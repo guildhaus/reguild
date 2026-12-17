@@ -1,5 +1,4 @@
-/* gvcannon: the functions 0x004ef000..0x004ef3c0 of the original, split from gv
-   unit 0x004ef000..0x004ef3c0, named by guess; boundaries in decl/text.dcl */
+/* gvcannon.c -- Building cannons: kind, cost and scatter. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

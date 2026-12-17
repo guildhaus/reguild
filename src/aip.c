@@ -1,14 +1,4 @@
-/* aip.c -- the AI's decide / eval / execute callbacks of the social actions (0x4a8760..0x4ac140): partners and
-   acquaintances, the leisure and visit actions (tables ai_LeisureActions 0x600e10, ai_VisitActions 0x600e5c), the
-   "aip_Exec*" private actions, "buy dunkle ecke" and actions 0x44..0x47 (registration 0x4abed0, the last function).
-   Its .data block starts with ai_LeisureActions right after poker's strings (a plain datum after literals: a new
-   object), then its strings ("NPC %s <%i> wählt %s", "prva_*", "aip_Exec*" .. "Blutrache", 0x600e68..0x600f60).
-   The first function is a guess within 0x4a7140 (poker's last string user) .. 0x4a9a00 (ai_LeisureActions' first
-   user), at the change from the card game to the AI callbacks; the name is ours, after the original's "aip_" strings.
-   Open: the first function (bprobe: no function changes at 0x4a86f0, 0x4a8760, 0x4a8a50, 0x4a9a00).
-   Open: the callbacks take the character as AICHAR (am.h) or AICHAR (ai.h, preferred: it names the fields);
-   the two views wait for the am.h / ai.h unification (am.c's Open line).
-   split from poker (rea 8cef7d5b, src/game/unk_4a7140.c); boundaries in decl/text.dcl */
+/* aip.c -- The AI's social actions: partners and acquaintances, leisure, visits and private actions. */
 #include "txt_views.h"
 #include <math.h>
 #include <stdio.h>

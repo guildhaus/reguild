@@ -1,12 +1,4 @@
-/* io_text.c -- the text builders and the text engine (0x5142e0 .. 0x519010), tag "io_Text():" (0x6235d8 /
-   0x623618): the town display name, the character names with the "$A" markup, and the token engine
-   (io_PrintText into a window, txt_Format into a buffer). The string block starts where f3init.c's ends
-   (0x623564) and ends before the language getter 0x519010 (its global 0x62364c opens the "ls" unit).
-   Open: the 0x21c character record is untyped; the name builders read it as unsigned char at raw offsets
-   (0x9, 0xd, 0x164.., 0x166; 0x1cc through gv.h's AICHAR).
-   Open: not included yet (they conflict with io_text's own declarations): d2.h; held by an own copy of the owner's
-   declaration: d2_Objs_ptr.
-   unit of rea 8cef7d5b (src/game/io_text.c); boundaries in decl/text.dcl */
+/* io_text.c -- Text builders and the text engine: town and character names, markup tokens and formatting. */
 #include "d2_types.h"
 extern D2WIN d2_WinsTbl[];
 #include "txt_views.h"

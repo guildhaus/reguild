@@ -1,12 +1,4 @@
-/* am.c -- the AI upgrade decisions and the law callbacks, 0x48e070..0x492fd0: the masters' building upgrade
-   ("building_upgrade" 0x5ffd20) decide / execute / eval callbacks of the action kinds 0x40..0x42 and the decision
-   callbacks of the AI decision table gv_Decisions (gs.c, AIDEC.fn). Starts with its first global ai_PlayerCountYear
-   (-1 at 0x5ffd1c) right after the AI unit's strings; its strings end at 0x5ffdb4 and its literals (0x5ecec0..0x5ecf18)
-   precede amr.c's named constants ag_Pairs.. (the AI actions with the am_RegisterMethod tag are amr.c; the name am
-   stays here with am.h). Names are ours.
-   Open: am.h keeps the joined parts' character views (AICHAR / AICHAR / AICHAR / AICHAR / AICHAR), and duplicate callee prototypes / cast macros; they need unifying with ai.h's types.
-   Open: not included yet (they conflict with am's own declarations): txt.h.
-   unit of rea 8cef7d5b (src/game/am.c); boundaries in decl/text.dcl */
+/* am.c -- The AI's building upgrade decisions and the callbacks of the AI decision table. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

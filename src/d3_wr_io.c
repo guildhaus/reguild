@@ -1,7 +1,4 @@
-/* d3_wr_io: the scene writer ("wr_object" in its error text), 0x0044a2c0..0x0044abb0, split from d3_interface:
-   its .data (the readerless 01 01 datum at 0x5fbe88, then the wr_object text) stands between d3_interface's
-   strings ("Oben") and d3_int_io's ("STRANGEFUCK"), so these four functions are a TU of their own.
-   unit 0x0044a2c0..0x0044abb0, named by tag; boundaries in decl/text.dcl */
+/* d3_wr_io.c -- Scene file writer. */
 #line 1 "D:\\develop\\Units\\d3\\d3_interface.c"
 /* d3_interface.c -- "D:\develop\Units\d3\d3_interface.c" (string at 0x5fbd94): the engine's object API
    (creating, deleting, showing objects) and the scene switch. Starts at 0x446e10 (after the d3_fl TU,

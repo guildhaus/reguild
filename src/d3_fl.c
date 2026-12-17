@@ -1,11 +1,4 @@
-/* d3_fl.c -- terrain ("floor") texture cache: builds 16-bit textures for groups of map tiles by
-   blending the four corner tile textures with per-pixel weights. Allocation tag "d3_fl:TextureCache", so
-   probably d3_fl.c (no path string). Extent in GildeGold.exe: 0x43eab0 .. map_Region 0x446910, between the
-   leaked d3_engine.c and d3_interface.c; d3_engine.c's .data ends before 0x5fb970, which holds d3fl_Blend =
-   0x43eab0, followed by this file's strings up to "D:\develop\Units\d3\d3_interface.c". Functions are kept in
-   their original order. Names are ours.
-   Open: d3fl_* are still declared outside d3_fl.h (d3.h, d3_engine.h, cm.h, f3init.c, ls.c, lc.c).
-   unit of rea 8cef7d5b (src/game/d3_fl.c); boundaries in decl/text.dcl */
+/* d3_fl.c -- Terrain texture cache: blends the corner textures of map tiles into 16-bit textures. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

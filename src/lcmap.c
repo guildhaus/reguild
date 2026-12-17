@@ -1,18 +1,4 @@
-/* lcmap -- the town map window and the messages after it (0x5a6b50 .. 0x5a9e90), split from lc; the name is ours.
-   The city name text and map mark helpers, the town map window (ai_OpenTownMap, ai_BuildTownMap, ai_UpdateTownMap
-   with the drag / key scroll, its close), the production settings ("hp_" chain ai_Settings, ai_FindSetting ..),
-   the item group lookup ai_FindItemGroup and the plague / gypsy / graveyard / partner / Domizil news (their sound
-   keys (string literals), the text buffers ai_NewsText / ai_NewsSecond).
-   Boundary: lc's .data strings end with "contact_RAZZIA" 0x62c25c (user 0x5a6995 in 0x5a6920); this object's plain
-   .data block is ai_MapScrollEnabled 0x62c26c (1) and ai_MapCellScale 0x62c270 (users 0x5a6b8c ..), its .bss starts
-   at 0x6f268c (after lc's ai_BauplatzCount 0x6f2688) and holds rt_MapSurface 0x6f26ac, its .rdata starts with the
-   named masks 0x5eed18 .. 0x5eed88 (ai_KindMaskTable, gypsyFilter, ai_BuildingTypeMasks) after lc's last literal
-   1600000.0 0x5eed10 (user 0x5a5698), then its literals 52.0f, 0.435f, 0.48f. The first function 0x5a6b50 is
-   called only by ai_BuildTownMap; the one before, 0x5a6a90, is lc's training room listener.
-   Open: the head declarations are lc.c's as the split copied them (types, views, prototypes); trim them to what
-   the unit uses once lc.h / lcmap.h carry the shared ones.
-   Open: data: gypsyFilter and ai_BuildingTypeMasks keep their declarations in menu.h / ai.h (their users include
-   those); move them to lcmap.h when the users can include it. */
+/* lcmap.c -- The town map window, production settings and news messages. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 struct SBSAMPLE;

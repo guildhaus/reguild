@@ -1,11 +1,4 @@
-/* shot.c -- the wind and the cannon ball (0x5dbc10 .. 0x5dd3e0, the end of the game code): the default
-   effect record, the wind state (init / update / save / load), the ball's sphere volume, the shot start, its
-   flight steps and ground test, the aim solver. Names are ours; the file name is a guess.
-   Start: menu.c's .data strings end with 0x5db110's "Locations\zigeuner\poker2" (0x62de3c), then a new plain
-   .data block starts at 0x62de58 (ai_ShotDrag, ai_ShotHitHeight, ai_DefaultEffect); in .rdata the unit's named
-   cannon constants 0x5eedf4..0x5eee1c follow menu.c's last literal 0x5eedf0.
-   Open: the head region is menu.c's (the unit split copied the declarations the functions use).
-   unit split from menu */
+/* shot.c -- Wind and cannon balls: the wind state, the shot, its flight and the aim solver. */
 #include "txt_views.h"
 #include <windows.h>
 #include <ddraw.h>

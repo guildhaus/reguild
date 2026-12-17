@@ -1,10 +1,4 @@
-/* d3_io_b.c -- binary BGF reader ("d3_io_b:" allocation tags): 0x44eea0.., after the AGI text reader
-   d3_io_a.c (another object: this unit's handler tables 0x5fc6f8 follow d3_io_a.c's strings). A chunk
-   parser (bgi_Parse) walks tables of {id, handler, count}; the handlers fill a BGIRD (the same context
-   layout as the text reader's AGICTX). Names are ours.
-   Open: whether d3_BGFCanWeld and d3_OpenFastChunk (0x4506f0, 0x4507a0; the latter's only caller is
-   d3_io_fl.c's 0x450860) open d3_io_fl.c instead; not tested.
-   unit of rea 8cef7d5b (src/game/d3_io_b.c); boundaries in decl/text.dcl */
+/* d3_io_b.c -- Binary BGF model reader. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

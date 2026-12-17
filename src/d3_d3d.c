@@ -1,5 +1,5 @@
-/* d3_d3d
-   unit of rea 8cef7d5b (src/game/d3_d3d.c); boundaries in decl/text.dcl */
+/* d3_d3d.c -- The Direct3D device: setup, texture and z-buffer formats, viewport, vertex buffer, triangle drawing and
+   mipmaps. */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
 /* d3_d3d.c -- original path D:\develop\Units\d3\d3_d3d.c

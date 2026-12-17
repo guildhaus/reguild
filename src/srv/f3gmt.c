@@ -1,10 +1,4 @@
-/* f3gmt.c (server.dll) -- the server's trimmed view of src/f3gmt.c: only the functions and data server.dll
-   holds of the file, in src/f3gmt.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/f3gmt.c, which describes the file; the address comments here carry the server's addresses only.
-   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
-   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
-   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
-   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
+/* f3gmt.c -- The parts of src/f3gmt.c that server.dll uses. */
 /* the declaration set: four unused typedefs stand for the symbols the dropped exe-only functions of src/f3gmt.c
    counted before gm_RefreshGoodsLists, whose register tie-break follows the front end's symbol count (measured:
    byte under a declaration set of 4 unused typedefs at the unit's start) */

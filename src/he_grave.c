@@ -1,5 +1,4 @@
-/* he_grave: the functions 0x0056f980..0x00573260 of the original, split from he_b
-   unit 0x0056f980..0x00573260, named by guess; boundaries in decl/text.dcl */
+/* he_grave.c -- Graveyard and meeting events: haunting, decay, plunder, grave care and leases, meetings. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

@@ -1,5 +1,4 @@
-/* d3_mat: the functions 0x00453d60..0x00454780 of the original, split from d3_vec
-   unit 0x00453d60..0x00454780, named by guess; boundaries in decl/text.dcl */
+/* d3_mat.c -- Matrix and vector helpers. */
 #include <math.h>
 #include <windows.h>
 #include <d3d.h>

@@ -1,16 +1,4 @@
-/* sv.c -- the screen / message box unit (0x520ec0 ..): the tag "sv_" ("sv_ChangePlayerHE" 0x624120, "sv_HandleObjects" 0x6242c4, "f3_sv:OpenBook:b" 0x624428, "sv_NetworkSync"), the message boxes ("misc\\Messagebox" 0x60ea68,
-   "misc\\MessageBoxGreen" 0x623ed0), the groundplan bitmaps, the city / time panels, the pause / player bar, the book. Starts at 0x520ec0 (a tick callback, registered by 0x520ee0); ends before
-   0x531670, main.c's program level code. Names are ours.
-   Open: the start and the end rest on the .data order only.
-   Open: head: d2.h is included (the d2 records through the SV* views with their
-   byte offsets and sv_D2Objs = d2_Objs_ptr as D2OBJ *), with gfx.h, cm.h, rt.h, lc.h (the ai_ panels), anm.h, f3snd.h, sblib.h, menu.h (the option / save screens,
-   the wind update), sv_t.h and mission.h.
-   Calls whose argument count differs from the definition (read the original's pushes): sb_PlaySample (sblib.h:
-   6 calls to re-grade).
-   Open: data: 0x6f23f1 sv_InMissionComplete, owner sv (only sv_RunFrame uses it; it follows sv_BookPhase) but kept
-   typed in main.c's gap block. ai_GameState, main_GameEnded and sv_MenuOpen (0x6f25ac..ae) lie in main's block
-   (0x6f25a4..): whose unit they are is open.
-   unit of rea 8cef7d5b (src/game/sv.c); boundaries in decl/text.dcl */
+/* sv.c -- The screen: message boxes, ground plans, city and time panels, the pause / player bar and the book. */
 struct CHARACTER;
 struct D2SHP;
 struct D2SURF;

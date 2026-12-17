@@ -1,9 +1,4 @@
-/* d3_sky.c (GildeGold_TL.exe) -- the TL's d3_sky (D:\develop\Units\d3\d3_sky.c; tl:0x44e5c0..0x44f3a0, between d3s
-   and d3_sm): src/d3_sky.c with the dome's vertices and indices in a Direct3D 8 vertex / index buffer. d3sky_Init
-   only computes the directions' angles; d3sky_DrawLayer places the vertices on the screen while it fills the
-   buffer; d3sky_Draw sets the stream itself and draws without a scene of its own. TL-only: d3sky_CreateBuffers
-   (tl:0x44f1d0) and d3sky_FreeBuffers (tl:0x44f250), also called around a device reset (tl:0x43417d .. 0x434267);
-   their names are ours. Functions are kept in their original order. */
+/* d3_sky.c -- src/d3_sky.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

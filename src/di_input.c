@@ -1,5 +1,4 @@
-/* di_input.c -- original file name unknown: see include/di_input.h. Names are ours.
-   unit of rea 8cef7d5b (src/game/di_input.c); boundaries in decl/text.dcl */
+/* di_input.c -- DirectInput keyboard and mouse input. */
 #ifdef REGUILD_TARGET_tl
 /* the TL creates DirectInput 8 (DirectInput8Create, version 0x800 at 0x4104a4) */
 #define DIRECTINPUT_VERSION 0x0800

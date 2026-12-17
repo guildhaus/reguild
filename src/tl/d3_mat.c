@@ -1,5 +1,4 @@
-/* d3_mat.c (GildeGold_TL.exe) -- the TL's d3_mat (the matrices, on D3DX): src/d3_mat.c's TL form.
-   The description below is the exe file's; addresses are the exe's unless marked tl:. */
+/* d3_mat.c -- src/d3_mat.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* d3_mat: the functions 0x00453d60..0x00454780 of the original, split from d3_vec
    unit 0x00453d60..0x00454780, named by guess; boundaries in decl/text.dcl */
 #include <math.h>

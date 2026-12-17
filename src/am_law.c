@@ -1,5 +1,4 @@
-/* am_law: the functions 0x00490e00..0x00492fd0 of the original, split from am
-   unit 0x00490e00..0x00492fd0, named by guess; boundaries in decl/text.dcl */
+/* am_law.c -- The AI's law decisions: tax rates, guilt weights, law severity and the state religion. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

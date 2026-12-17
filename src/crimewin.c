@@ -1,5 +1,5 @@
-/* crimewin: the functions 0x005a3f10..0x005a6b50 of the original, split from lc
-   unit 0x005a3f10..0x005a6b50, named by guess; boundaries in decl/text.dcl */
+/* crimewin.c -- Crime and law enforcement windows: burglary, espionage, attacks, kidnapping, the thieves' guild and
+   the city watch. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 /* lc.c --the production / trade windows and the tavern / location / money lender / Rathaus windows

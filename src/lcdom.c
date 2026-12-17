@@ -1,14 +1,5 @@
-/* lcdom -- the Domizil table and the windows after it (0x5a9e90 .. 0x5bd060), split from lc; the name is ours. The
-   Domizil goods lookups (ai_RandomDomizilGoodNotIn, ai_DomizilGoodInRange) over ai_DomizilTable, the bonus amount
-   asks, the personnel / mercenary / helper books, the transport, cart, storage and offer windows, the inventory
-   child window, the thieves' guild equip and training windows and the player stats panel (0x5bcc70).
-   Boundary: lc's .data strings end with 0x5a9e40's "_NACHRICHTEN_DOMIZIL_12" 0x62c400; this object's plain .data
-   block starts with ai_ChildWindowId 0x62c418 and ai_DomizilTable 0x62c420 (first users 0x5a9e93 / 0x5a9ecb in
-   0x5a9e90), its .bss with ai_InvChar 0x6f2f60 (after lc's ai_NewsSecond), its .rdata with the named
-   gm_SpecialItemGroups 0x5eed94 and its count 0x5eedd4 after lc's literals 52.0f / 0.435f / 0.48f (named constants
-   come first in an object), then its literal 128.0 (users 0x5aa47d ..).
-   Open: the head declarations are lc.c's as the split copied them (types, views, prototypes); trim them to what
-   the unit uses once lc.h / lcdom.h carry the shared ones. */
+/* lcdom.c -- The Domizil table and its windows: personnel, transport, storage, offers, inventory and the thieves'
+   guild. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 struct SBSAMPLE;

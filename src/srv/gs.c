@@ -1,6 +1,4 @@
-/* gs.c (server.dll) -- the server's trimmed view of src/gs.c: only the functions and data server.dll
-   holds of the file, in src/gs.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/gs.c, which describes the file; the address comments here carry the server's addresses only. */
+/* gs.c -- The parts of src/gs.c that server.dll uses. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

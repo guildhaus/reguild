@@ -1,9 +1,4 @@
-/* vfs.c -- original file name unknown: the virtual file system ("vfs_Tfopen", "vfs_init" strings).
-   The translation unit starts at 0x42eca0 (after tr.c, "tr_startup"; its .data starts with
-   gz_magic at 0x5f9004, right after "tr_startup", and "vfs:IGetSubDir" of 0x42ed70 follows) and ends at
-   0x4315c0, where d3_anim.c starts. Functions are kept in their original order. Names are ours except
-   vfs_IGetSubDir.
-   unit of rea 8cef7d5b (src/game/vfs.c); boundaries in decl/text.dcl */
+/* vfs.c -- The virtual file system. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

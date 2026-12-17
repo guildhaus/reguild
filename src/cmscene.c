@@ -1,16 +1,5 @@
-/* cmscene.c -- the scenes (0x4d8b50..0x4e58e0): the cutscene parties and their kinds, council session, trial, duel,
-   execution, wedding, birth, auction, the scene loop (cm_ExecCutscene), the message box. Split from cmfight (data
-   layout s12): its own .data block cm_DialogFrameFlags 0x60d360 .. cm_DialogLength after the fight strings, then its
-   string run (first user cm_DrawFightTime 0x4d8b50); its .bss 0x6f0d68..; its common group 0x925510..0x930380
-   (cm_StoredScene .. cm_OrderChancesTbl; cm_OrderTicksVal, read only by cmorders' cm_RunCutOrders, lies inside it). The first
-   function is bounded only: after cm_FightLoop 0x4d88c0 (the last user of the fight strings), at or before
-   cm_DrawFightTime; cm_FightMember / cm_ClearSceneChars (0x4d8b10 / 0x4d8b30, no strings or .data) stay with
-   cm_FightLoop (now cmorders; bprobe at all three points: only cm_RunBirth, a draft, changes).
-   0x60d38c / 0x60d3a0 (cm_RunAuction's "handwerker3_MANN" / "buerger2_MANN") are string literals of a removed
-   function between cm_DrawFightTime and cm_RunCouncilSession (cm_RandomCitizenModel); its two literals and its own
-   symbol shift the front end's symbol count for every later function by 3, which flips cm_RunCouncilSession /
-   cm_RunTrial (s16); "rt.h" in the head region (cmscene calls rt's functions) brings the count back (s19).
-   unit 0x004d8b50..0x004e58e0; boundaries in decl/text.dcl */
+/* cmscene.c -- Cutscenes: council sessions, trials, duels, executions, weddings, births and auctions, the scene loop
+   and the message box. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

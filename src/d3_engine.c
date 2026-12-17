@@ -1,13 +1,5 @@
-/* d3_engine.c -- original path D:\develop\Units\d3\d3_engine.c (assert ref 0x43a939)
-   0x438c30..0x43e6b0: its .data starts at 0x5fb5b0 (d3_DefaultScene) right after d3_d3d.c's strings and
-   holds the d3_engine.c path, and the first functions (0x438c30..) use d3_DefaultScene; its strings end with
-   "_S" / "_1" / "_0" (0x5fb7fc); the event functions after it are d3_event.c's. Functions are kept in their
-   original order. Names are ours.
-   Open: d3_engine functions are still declared in other units' headers (d3.h, rd.h, ch.h, cm.h,
-   d3_interface.h, d3_int_io.h; K&R aliases in f3init.c); their callers must include d3_engine.h first.
-   Open: d3_CloneObject (and d3_mir.c's d3_MirDrawObject) flip with TU-global changes - definitions added
-   above them, declarations added to or removed from d3_engine.h / d3.h - so header moves need both rechecked.
-   unit of rea 8cef7d5b (src/game/d3_engine.c); boundaries in decl/text.dcl */
+/* d3_engine.c -- The 3D engine core: object hierarchy and transforms, clipping, sorting and drawing, fog, engine init
+   and shutdown. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

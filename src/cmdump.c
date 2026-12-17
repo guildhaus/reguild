@@ -1,5 +1,4 @@
-/* cmdump: the functions 0x004e58e0..0x004e5cd0 of the original, split from cm
-   unit 0x004e58e0..0x004e5cd0, named by guess; boundaries in decl/text.dcl */
+/* cmdump.c -- Debug dump of a person's data. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

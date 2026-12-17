@@ -1,5 +1,4 @@
-/* am_grave: the functions 0x0048feb0..0x00490e00 of the original, split from am
-   unit 0x0048feb0..0x00490e00, named by guess; boundaries in decl/text.dcl */
+/* am_grave.c -- The AI's graveyard actions. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

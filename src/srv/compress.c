@@ -1,11 +1,7 @@
 /* compress.c -- compress a memory buffer
  * Copyright (C) 1995-1998 Jean-loup Gailly.
  * For conditions of distribution and use, see copyright notice in zlib.h
-   server.dll only (zlib 1.1.3's file as distributed): none of its code is in the DLL (/OPT:REF removed compress2 /
-   compress, nothing calls them), but its object is: deflateInit's ZLIB_VERSION literal "1.1.3" lies at
-   server:0x10026034, after udp's udp_Socket and before deflate's my_version pointer to it (0x1002603c), so an object
-   between udp and deflate defined it first; compress.c (deflateInit in compress2) sorts there by name
-   (adler32 < compress < crc32). GildeGold.exe has no compress.c. */
+ */
 
 /* @(#) $Id$ */
 

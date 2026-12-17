@@ -1,8 +1,4 @@
-/* amt.c -- the offices ("Aemter": the office table 0x925120 and its code; name from the tags "amt_calc_zuenfte()" 0x60f11c and
-   "amt_fio_LoadAemter" 0x60f174), starts at 0x4e5cd0 (the init of the table; the cut_ code of cm.c ends with the debug dump 0x4e5bf0).
-   The unit's .data starts at 0x60ec90 (a float table, first user 0x4e60b0). The end at 0x4eaa50, where ahm.c's
-   building code and .data start, rests on subject and .data order only. Names are ours.
-   unit of rea 8cef7d5b (src/game/amt.c); boundaries in decl/text.dcl */
+/* amt.c -- Offices and guilds. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

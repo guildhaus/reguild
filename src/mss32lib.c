@@ -1,9 +1,4 @@
-/* mss32lib: the code member of the Miles Sound System's import library mss32.lib that the original links in
-   (0x5de460..0x5de480, after the DINPUT stubs): MSS_auto_cleanup and its exit callback. No installation has
-   mss32.lib; the bootstrap builds the import members from Mss32.dll's exports and the build adds this unit's object
-   to that archive (CMakeLists.txt), so LINK places it among the library contributions.
-   The real names of the member's object and of the exit callback are unknown (mss_AutoCleanupExit is ours).
-   unit of no rea source (rea kept them in sfx.c) */
+/* mss32lib.c -- MSS_auto_cleanup, the Miles Sound System's automatic cleanup at exit. */
 
 #include <stdlib.h>
 

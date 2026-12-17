@@ -1,5 +1,4 @@
-/* d3_sm.c (GildeGold_TL.exe) -- the TL's d3_sm (terrain height / shadow map): src/d3_sm.c's TL form.
-   The description below is the exe file's; addresses are the exe's unless marked tl:. */
+/* d3_sm.c -- src/d3_sm.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* d3_sm.c -- original file name unknown; allocation tags "d3_sm:...", debug output "d3sm_...".
    Terrain height map with ground types and object shadows, sampled from a terrain.
    Extent in GildeGold.exe (inferred from .data and the call graph): 0x45db40..0x45f610.

@@ -1,5 +1,4 @@
-/* alchwin: the functions 0x0057bf00..0x0057e230 of the original, split from sv_t
-   unit 0x0057bf00..0x0057e230, named by guess; boundaries in decl/text.dcl */
+/* alchwin.c -- The alchemist windows: candidates, hiring, research, funding and training shares. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

@@ -1,5 +1,4 @@
-/* evt_glue: the functions 0x0042b410..0x0042b720 of the original, split from evt
-   unit 0x0042b410..0x0042b720, named by guess; boundaries in decl/text.dcl */
+/* evt_glue.c -- Event script loading, starting and command import. */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

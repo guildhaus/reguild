@@ -1,5 +1,4 @@
-/* he_recipe: the functions 0x0056d220..0x0056e400 of the original, split from he_b
-   unit 0x0056d220..0x0056e400, named by guess; boundaries in decl/text.dcl */
+/* he_recipe.c -- Alchemist events: recipe research, training shares and the alchemist's day. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

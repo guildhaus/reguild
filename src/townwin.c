@@ -1,5 +1,4 @@
-/* townwin: the functions 0x0059f9a0..0x005a3f10 of the original, split from lc
-   unit 0x0059f9a0..0x005a3f10, named by guess; boundaries in decl/text.dcl */
+/* townwin.c -- Town windows: buildings, the town hall and offices, the guilds, the church and the dungeon. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 /* lc.c --the production / trade windows and the tavern / location / money lender / Rathaus windows

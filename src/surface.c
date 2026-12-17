@@ -1,5 +1,4 @@
-/* surface: the functions 0x00478930..0x00479d00 of the original, split from gfx
-   unit 0x00478930..0x00479d00, named by guess; boundaries in decl/text.dcl */
+/* surface.c -- 2D surfaces: creation, locking, blits, pixels and bmp loading. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,6 +1,4 @@
-/* d3_scene (GildeGold_TL.exe) -- the TL's d3_BeginScene / d3_EndScene / d3_SetBlendState, tl:0x430660..0x430ae0,
-   the end of the TL's d3_d3d.c (our split, as in the exe; src/tl/d3_d3d.c holds the rest): Direct3D 8 render
-   states and the material of the alpha and colour drawn next (d3_SetMaterial, src/tl/d3_light.c). */
+/* d3_scene.c -- Begin / end of a scene, the blend state and the material, for Direct3D 8. */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
 /* clang-format on */

@@ -1,13 +1,5 @@
-/* d3_event.c -- the 3D engine's object / scene events (0x43e6b0..0x43eab0): the default resolver, the event names
-   d3e_Events and their lookups, d3e_RegisterEvent / d3e_RegisterSceneEvent ("d3e:RegisterEvent(eventtable)") and
-   the event tables' save / load. Its .data block is d3e_Events 0x5fb800 and d3e_Resolve 0x5fb920 right after
-   d3_engine's last strings ("_S" / "_1" / "_0", 0x43df60's): a plain datum after literals, a new object; then
-   its strings "NONE" 0x5fb924 (0x43e710's), "d3e:Register..." (0x43e740 / 0x43e820). The original's "d3e:"
-   tag names the module; the file name is ours. The first function is 0x43e6b0 (the resolver d3e_Resolve
-   starts out as) or an earlier one down to 0x43e090 (no strings in between).
-   Open: the first function (bprobe: no function changes at 0x43e090 .. 0x43e6c0).
-   Open: head: the includes are d3_engine.c's; d3e_LoadEvents' prototype is still in d3_int_io.h.
-   split from d3_engine (rea 8cef7d5b, src/game/d3_engine.c); boundaries in decl/text.dcl */
+/* d3_event.c -- Object and scene events of the 3D engine: event names, registration and saving / loading of event
+   tables. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

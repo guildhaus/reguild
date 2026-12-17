@@ -1,7 +1,4 @@
-/* rt.c -- routing: route point lists ("rt_point"), the routing dialogs ("misc\routing_choose_good_enhanced",
-   "misc/routing_edit_point", "misc\routing_settings"), "rt_load". Start: its .data block 0x602a90 begins with a -1
-   global right after rd.c's literals. Names are ours.
-   unit of rea 8cef7d5b (src/game/rt.c); boundaries in decl/text.dcl */
+/* rt.c -- Routes: route point lists and the routing dialogs. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

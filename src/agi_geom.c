@@ -1,5 +1,4 @@
-/* agi_geom: the functions 0x0044e8d0..0x0044eea0 of the original, split from d3_io_a
-   unit 0x0044e8d0..0x0044eea0, named by guess; boundaries in decl/text.dcl */
+/* agi_geom.c -- AGI text model reader: the line handlers for materials, points and polygons. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

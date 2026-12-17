@@ -1,7 +1,4 @@
-/* f3snd.c -- tag "f3snd: snd_AddToQueue" (mem_Alloc, 0x4c0230); the sound queue and ambient sounds: the playing list snd_Queue, the gusts ("Boehe_Leicht_s", "Boehe_Mittel_s",
-   "Boehe_Stark_s", .data 0x602b10 right after rt.c's "rt_load"). Start: the first function after rt.c's
-   save / load; no module tag. Names are ours.
-   unit of rea 8cef7d5b (src/game/f3snd.c); boundaries in decl/text.dcl */
+/* f3snd.c -- The sound queue and ambient sounds. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,5 +1,4 @@
-/* ahm_net: the functions 0x004ec490..0x004ed170 of the original, split from ahm
-   unit 0x004ec490..0x004ed170, named by guess; boundaries in decl/text.dcl */
+/* ahm_net.c -- Alchemists and their places: creation, values and shares, and their network messages. */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

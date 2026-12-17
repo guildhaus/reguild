@@ -1,9 +1,4 @@
-/* bio.c -- original file name unknown: binary file i/o helpers on top of the vfs
-   ("bio:bio_rd_array_quick" strings), plus crc32, a base-name helper and a config line reader.
-   Extent in GildeGold.exe (inferred): 0x401000..0x401410; the bmp loader starts at 0x401410
-   ("!bmp:" strings follow the "bio:" ones in .data). Functions are kept in their original order.
-   Names are ours.
-   unit of rea 8cef7d5b (src/game/bio.c); boundaries in decl/text.dcl */
+/* bio.c -- File and string utilities: hashing, base names, file existence and config line reading. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

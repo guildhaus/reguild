@@ -1,10 +1,4 @@
-/* ecmd.c -- original file name unknown: object script commands ("ecmd_KillObject: Could not find object
-   to kill"). Extent in GildeGold.exe (inferred): starts at 0x40d680 right after the character commands
-   (chc.c, whose registration ends at 0x40d678) and ends with the command registration at 0x40f960.
-   Functions are kept in their original order. Names are ours (ocmd_ + the script name).
-   Open: ocmd_Register (0x40f960) still declares the handlers as K&R `int ocmd_X();` placeholders, not ecmd.h's prototypes.
-   Open: ecmd.h names par_CreateEmitter's parameters (count, pos, parent, ..); the order is (parent, pos, count, ..).
-   unit of rea 8cef7d5b (src/game/ecmd.c); boundaries in decl/text.dcl */
+/* ecmd.c -- Object script commands. */
 struct D3OBJECT;
 struct D3SURF;
 #include <stdio.h>

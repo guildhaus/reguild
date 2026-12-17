@@ -1,5 +1,4 @@
-/* usegood: the functions 0x005cf820..0x005d33b0 of the original, split from lcamt
-   unit 0x005cf820..0x005d33b0, named by guess; boundaries in decl/text.dcl */
+/* usegood.c -- The use callbacks of goods and the trial steps. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 struct SBSAMPLE;

@@ -1,7 +1,7 @@
 /* deflate.c -- compress data using the deflation algorithm
  * Copyright (C) 1995-1998 Jean-loup Gailly.
  * For conditions of distribution and use, see copyright notice in zlib.h
-   unit of rea 8cef7d5b (src/zlib/deflate.c); boundaries in decl/text.dcl */
+ */
 
 /*
  *  ALGORITHM

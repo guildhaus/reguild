@@ -1,5 +1,4 @@
-/* msx_amb: the functions 0x004243f0..0x00424510 of the original, split from msx
-   unit 0x004243f0..0x00424510, named by guess; boundaries in decl/text.dcl */
+/* msx_amb.c -- Ambient music. */
 #line 1 "D:\\develop\\units\\Msx\\msx.c"
 /* msx.c -- D:\develop\units\Msx\msx.c (leaked assert path).
    Streamed music and ambient tracks: a worker thread updates the track fades every 50 ms, music

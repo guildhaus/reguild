@@ -1,17 +1,4 @@
-/* svgrave -- the graveyard windows (0x582730 .. 0x587e00), split from sv_t; the
-   name is ours. The grave size buttons, list and detail (ai_GraveWindow), the rent-a-grave, move and release
-   confirmations, the GRAEBER_PFLEGEN / GEHILFEN_ERSCHAFFEN callbacks, the helpers window, the fog / seance / haunting /
-   insurance contacts, the graveyard chatter tick.
-   Boundary: sv_t's .data strings end with "contact_VERGIFTEN" 0x62a524 (user 0x58263e, the cabinet contacts 0x582600);
-   this object's plain .data block is ai_GraveChatterAt 0x62a538 (-1); its .rdata is the named grave tables
-   ai_GravePics .. ai_GraveGoods 0x5eecb0 .. 0x5eecf0 after the cannon literals (1450.0f 0x5eecac), first read by
-   ai_GraveSizeButtons 0x582730 (0x58276b).
-   End: the tooltip / bookmark code 0x587e00.. is its own object (svtip.c, data layout s11): its plain .data block
-   ai_DragWindow 0x62a8cc follows this object's last string (the chatter's "locations\friedhof\gespraeche.esc"
-   0x62a8a8). ai_ClearTurnTable 0x587de0 uses no .data / .bss (only the common ai_TurnTable): it stays here, the
-   bound between the last reader of this object's data (0x587c90) and the first of svtip's (0x587e00); bprobe at
-   0x587c90 .. 0x588160 changes nothing (ai_BookmarkWindow 16 -> 15 at each).
-   Open: the head declarations are sv_t.c's as the split copied them; trim them to what the unit uses. */
+/* svgrave.c -- The graveyard windows. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

@@ -1,5 +1,4 @@
-/* contacts2: the functions 0x005d8080..0x005d9de0 of the original, split from menu
-   unit 0x005d8080..0x005d9de0, named by guess; boundaries in decl/text.dcl */
+/* contacts2.c -- The tailor, gypsy, curse, theatre and production contacts and their windows. */
 #include "txt_views.h"
 #include <windows.h>
 #include <ddraw.h>

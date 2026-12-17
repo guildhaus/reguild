@@ -1,5 +1,4 @@
-/* dd_color: the functions 0x0041e670..0x0041ebc0 of the original, split from dd_vesa
-   unit 0x0041e670..0x0041ebc0, named by guess; boundaries in decl/text.dcl */
+/* dd_color.c -- DirectDraw colour helpers: colour tables and masks, line drawing and surface unlocking. */
 #line 1 "D:\\develop\\Units\\dd_vesa\\Dd_vesa.c"
 /* dd_vesa.c -- D:\develop\Units\dd_vesa\Dd_vesa.c (leaked assert path), the DirectDraw display layer:
    driver and device enumeration (with a selection dialog from d3_resource.dll), mode setup in a window,

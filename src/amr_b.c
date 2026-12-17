@@ -1,11 +1,4 @@
-/* amr_b.c -- the AI action callbacks, 0x495ce0..0x4a3a90: ai_ExecuteAction, the decide (int, character, flag, out1,
-   out2 -> action kind or 0), execute (character, arg1, arg2) and evaluate callbacks of the actions, and their
-   registration (ai_RegisterBaseActions 0x4a16f0, actions 0x01..0x3b). A unit of its own by its code: amr's
-   ai_ChooseSubAction (0x495a50) stands in address order before its callers here, yet VC6 compiled them without
-   its body (with it above in one file, eleven callers change the order of their argument stores around the pushes:
-   VC6 then knows it lets neither out pointer escape). Its strings and literals follow amr's in first-use order (no
-   data step at 0x495ce0). Names are ours.
-   unit 0x00495ce0..0x004a3a90, split from amr; boundaries in decl/text.dcl */
+/* amr_b.c -- The AI action callbacks (decide, execute, evaluate) and their registration. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

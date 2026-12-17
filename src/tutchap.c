@@ -1,5 +1,4 @@
-/* tutchap: the functions 0x00578440..0x0057bf00 of the original, split from sv_t
-   unit 0x00578440..0x0057bf00, named by guess; boundaries in decl/text.dcl */
+/* tutchap.c -- The tutorial chapters. */
 struct AHMSTEP;
 struct D3SKY;
 #include "d2_types.h"

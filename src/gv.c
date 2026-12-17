@@ -1,27 +1,4 @@
-/* gv.c -- the graveyard module (tags "gv_AllocGraveyardField" / "gv_Alloc:_all_graves" 0x61120c..0x611240) with
-   the avatar table 0x60f310 (32 records of 0xf4 bytes, first name "neVmMaven") and the effect slots 0x6f1008
-   (8 of 0x170 bytes, "kugel" 0x611204). 0x4ed170..0x4ef3c0: starts at the first user of the table 0x60f310,
-   which begins the .data block after ahm.c's "ahm_AllocAhmInfo" 0x60f2f8; grave.c and gs.c follow. Names are ours.
-   The effect slots are GVEFFECT records read through the gv_Effects view: a building's cannon salvos, three parts
-   each that are SHOTREC cannon balls (menu.h) fired with gv_FireShots (message 0x67, GVSHOTMSG), started by
-   gv_StartShot, moved by gv_UpdateEffects and exploded by gv_ExplodeShot; the save game writes gv_LastTime, the cannon
-   scene state gv_Cannon (cannon scene of sv_t) and the slots field by field.
-   A graveyard building (kind 0x1d) holds a GVYARD (AIBLD.yard): four grave sizes, each a list of GVENTRY entries opened by
-   GVYARD.open, counted per type level by gv_ListEntries0..3 / gv_EntryCount / gv_GraveCount and walked by gv_FindEntry; each
-   entry points at its GVGRAVE records (a dead person). Graveyard orders are GVORDER records (message 0x60, sent by the
-   gv_Order* senders through cm_SendGraveOrder, run by type: gv_BuryCharacter, gv_ReserveGrave, gv_ExtendGrave,
-   gv_SetGraveHolder, gv_OpenSize, gv_AdjustEntry, ..); a grave move is GVMOVE (message 0x61, gv_OrderMoveGrave ->
-   gv_MoveGrave), a raising of a dead person GVRAISE (message 0x62, gv_OrderRaiseDead -> gv_RaiseDead): the raised dead are
-   kind 0x14 characters living at the graveyard (gv_RoomForRaised, decaying by gv_DecayRaisedDead); gv_GraveyardTurn is the
-   building's turn step (care wear, lease ends via gv_LeasePrice / gv_OrderExtendGrave, new dead).
-   The laws and crimes (gv_Decisions, ai_Crimes, ai_Evidence, the sentences, the rank check) are gs.c's, the
-   graveyard grave.c's; this unit keeps their record types (gv.h).
-   Open: gv_EvidenceSlot still reads ai_Evidence (cm.c, the int pairs) through raw offsets.
-   Open: some functions index ai_PlayerSlotsArr with the stride 0x5e8 where gv_ReserveGrave shows 0x2f4 (GMPLAYERSLOT).
-   Open: head: cm.h redeclares gv functions (gv_GrowGraveyard as struct GVYARD *); cm.c cannot include gv.h yet (two
-   calls conflict: gv_CrimeText, gv_PassSentence).
-   The effect slots' parts are SHOTREC (shot_types.h), the cannon balls gv_StartShot takes from GVSHOTMSG.shot.
-   unit of rea 8cef7d5b (src/game/gv.c); boundaries in decl/text.dcl */
+/* gv.c -- The graveyard module, the avatar table and the effect slots (cannon salvos). */
 #include "txt_views.h"
 #include <windows.h>
 #include <stdio.h>

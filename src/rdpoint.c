@@ -1,5 +1,4 @@
-/* rdpoint: the functions 0x004bc2e0..0x004bc5a0 of the original, split from anm
-   unit 0x004bc2e0..0x004bc5a0, named by guess; boundaries in decl/text.dcl */
+/* rdpoint.c -- Named points: door positions and nearby or random named objects. */
 #include <stdio.h>
 #include <string.h>
 #include "anm.h"

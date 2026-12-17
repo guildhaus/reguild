@@ -1,16 +1,5 @@
-/* cmfight.c -- the fight of a raid / brawl scene (0x4cd9d0..0x4d8b50): weapons and their records, bombs and
-   grenades, the portraits and character info windows, the orders and the fight AI, the actions (hit, bombs, death),
-   the loot and the fight dialogs, the fight loop. Split from cm (data layout s12): its own .data block
-   ai_WeaponRecords 0x60c7c0 .. cm_FightButton 0x60cb68 after cm's last string ("%s %s" of cm_LobbyAddChat), then its
-   string run (first user ai_FindWeaponRecord); its .bss 0x6f0ce0..0x6f0d68; its common group 0x930380..0x935da0
-   (cm_PointList .. cm_CharInfoWindows, read only by these functions) between the scene's group and cm's. The sync
-   values sent by address are block locals (cm_AddFieldValues in cm stays unknown here; byte both ways).
-   Open: summary: the leaf ai_LedSelectBits counts as writing ai_PickedObject in the original (cm_UpdatePointer
-   reloads it after each call), which its text does not give; it holds a dead `if (0) ai_PickedObject = 0;` with
-   an @original comment (cm_UpdatePointer 142 -> 36 ins and its padded size, size queue s19); the original's own
-   form of that write is not known (an external copy gave only 49, a write of another global nothing). The other
-   such case, cm_RunCutOrders reloading x->scene->obj after cm_CharObjDistXZ, was a unit boundary: cmorders.
-   unit 0x004cd9d0..0x004d76a0; boundaries in decl/text.dcl */
+/* cmfight.c -- Fights in raid and brawl scenes: weapons, bombs, portraits and info windows, orders and fight AI,
+   actions, loot and dialogs. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

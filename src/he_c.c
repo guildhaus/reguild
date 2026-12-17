@@ -1,5 +1,5 @@
-/* he_c: the functions 0x005538b0..0x00568aa0 of the original, split from he
-   unit 0x005538b0..0x00568aa0, named by guess; boundaries in decl/text.dcl */
+/* he_c.c -- Event handlers: upgrades, hiring, transports, cart repair, message boxes, slot orders and herb gathering.
+   */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

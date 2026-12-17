@@ -1,5 +1,4 @@
-/* aicannon: the functions 0x004a66f0..0x004a7140 of the original, split from amt_ai
-   unit 0x004a66f0..0x004a7140, named by guess; boundaries in decl/text.dcl */
+/* aicannon.c -- The AI's cannon aiming and firing. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

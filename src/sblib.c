@@ -1,9 +1,4 @@
-/* sblib.c -- original file name unknown ("sb_Init", "sblib successfully initialzied").
-   Sample/sound library on top of the sound driver wrappers: sample banks (files with a 0x144-byte
-   header and 0x40-byte entries) loaded on demand into a memory budget, and a fixed set of playing
-   sample slots. Extent in GildeGold.exe (inferred): 0x425bc0..0x4273d0 (0x4273d0 starts the script
-   interpreter). Functions are kept in their original order. Names are ours.
-   unit of rea 8cef7d5b (src/game/sblib.c); boundaries in decl/text.dcl */
+/* sblib.c -- Sample library: sample banks loaded on demand and a fixed set of playing sample slots. */
 struct SBSAMPLE;
 struct SBBANK;
 #include <stdio.h>

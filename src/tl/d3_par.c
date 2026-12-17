@@ -1,11 +1,4 @@
-/* d3_par.c (GildeGold_TL.exe) -- the TL's d3_par (tl:0x447b30..0x449e10, between d3_mir and d3_quad): src/d3_par.c
-   with the particles drawn as Direct3D 8 point sprites. par_Init sets up the vertex format (with the point size where
-   the device takes one) and the dynamic vertex buffer d3_ParVB; par_Draw sorts a system's live particles by
-   texture and draws each texture's as one point list; par_DrawAll (d3_Render's) sets the stream and draws every
-   system of the default scene. TL-only: par_FreeBuffers (tl:0x447bf0) and par_CreateBuffers (tl:0x447c10), also
-   called around a device reset. The list handling and the emitters are the exe's. Names are ours.
-   Open: ecmd.h's par_CreateEmitter prototype has the names of the first and third parameters swapped
-   (count / parent; the real order is parent, pos, count). */
+/* d3_par.c -- src/d3_par.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

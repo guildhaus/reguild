@@ -1,15 +1,4 @@
-/* shp.c (GildeGold_TL.exe) -- the TL's shapes, first of two objects: what is left of the exe's shp.c (src/shp.c),
-   tl:0x469280..0x469560 (after surface), d2_SetColourFormat .. d2_FreeAnim in the exe's order with d2_GetFileShape
-   where the exe has d2_GetFrame. The Direct3D 8 shape code that follows (d2_PlanTiles tl:0x469560 .. d2_ResetShapes
-   tl:0x46be40, before ai) is a second object, src/tl/shp_d3d.c (round 34): d2_LoadBank does not know d2_GetFileShape
-   (its notes). The TL keeps the exe's d2_GrabShape, d2_GetFrame, d2_ShpBlit, d2_DrawShape* and d2_DrawAnim there, in
-   their TL form; the run-length grabbers, blitters, converters and the light table are not in the image. Every
-   function at its tl: address, in the image's order. Names are ours, as in src/shp.c.
-   Data: the exe's shp data opens each block and the Direct3D shape data follows it, so this object's is each
-   block's head: .data tl:0x6280f4..0x628108 (the marker colours, the clip rectangle's right / bottom, d2_SurfPitch;
-   shp_d3d's from d2_ShapeFormat tl:0x628108), zero-initialised data tl:0x71b910..0x71b924 (shp_d3d's from
-   d2_QuadCount tl:0x71b924), .bss d2_Anims tl:0xfb62e0..0xfb66b8. d2_Quads (tl:0x14f6f40, read by shp_d3d only)
-   is not this object's common: its tentative definition is in src/bmp.c (round 38, the image's common order). */
+/* shp.c -- src/shp.c for GildeGold_TL.exe: the shape functions the Direct3D 8 renderer keeps. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

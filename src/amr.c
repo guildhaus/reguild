@@ -1,13 +1,5 @@
-/* amr.c -- the AI actions (tag "am_RegisterMethod(): Methode '%s' ..." 0x5ffde8), 0x492fd0..0x495ce0: the random
-   duel opponent and the dice duel (ag_Pairs / ag_Chance), the torture instruments, the action table loader,
-   am_RegisterMethod, the choice of the next action (0x4957d0) and of a sub-action (ai_ChooseSubAction 0x495a50); the
-   action callbacks and their registration follow in amr_b.c. A unit of its own by its .rdata: am.c's literals
-   0x5ecec0..0x5ecf18 (first users 0x48e231..0x49271d, in am.c's function order) precede this unit's named constants
-   ag_Pairs 0x5ecf18, ag_Chance, ai_TortureInstruments (named constants come first in an object), and its literals
-   0x5ed048..0x5ed100 are first used from 0x493283 on. It has no plain .data block: its strings follow am.c's (from
-   0x5ffdb4, first user 0x494f52) and end before amt_ai's block 0x60034c. The am_ tag is in this unit; the name am
-   stays with the first part (it owns am.h). Names are ours.
-   unit 0x00492fd0..0x00495ce0, split from am; boundaries in decl/text.dcl */
+/* amr.c -- The AI actions: the action table, action registration, the choice of the next action and sub-action, duels
+   and torture instruments. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <string.h>

@@ -1,13 +1,5 @@
-/* d2.c -- 0x4687a0..0x476b90, probably D:\develop\Units\d2.v1\D2.C (memory tag "d2:d2_LoadObj", messages
-   "d2_Show", "d2_OpenInputIcon()", "d2_OpenSlider"; GFX.C of the same directory follows): the 2D GUI layer.
-   The picture cache, the object list and the dirty rectangle lists; input fields and sliders; slider and
-   button drawing; radio groups, picture objects, drawing of all objects, hit tests, text width and drawing;
-   windows (text layout, drawing, creation, scrolling, destruction, draw order) and views / forms.
-   End: d2.c's .data runs to "d2:fadeinfo"; 0x4768a0 .. 0x476b40 use d2's globals and lists. Names are ours.
-   Open: 0x476b70 (d2_ClearInput) may belong to gfx.c instead; the evidence does not decide, codegen neutral.
-   Open: d2.h is not yet the only declaration of d2's functions (K&R copies in menu.c, sv_t.c, cm.h, rt.h and
-   others), and it declares vfs_ / err_ functions itself.
-   unit of rea 8cef7d5b (src/game/d2.c); boundaries in decl/text.dcl */
+/* d2.c -- The 2D GUI layer: picture cache, object list and dirty rectangles, input fields, sliders, buttons, radio
+   groups, text, windows and views. */
 #include "txt_views.h"
 #include <stdio.h>
 #include <stdlib.h>

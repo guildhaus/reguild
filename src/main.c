@@ -1,13 +1,5 @@
-/* main.c -- the program level code (0x531670 .. 0x53d430), tag "main_" (0x624a8c ..): the window class
-   "Die Gilde", the single instance mutex, the version string, engine start / stop, the main menu, the
-   network and character creation dialogs, the round loop. Its strings (0x62493c ..) follow sv.c's last one
-   ("MASTER(): .." 0x624534); he.c starts at 0x53d430.
-   Open: data: 0x624e20 .. 0x624ef0, the model names main_ChooseModel's tables copy (byte-matched as string
-   literals of its initializers; the gap block still covers them, with "Sky_Mittel_02" at 0x624ef0 after them)
-   Open: data: 0x62489c ai_NumPlayers (mission.c) lies between main's data and is read as a dword and 0xff here
-   (ai_NumPlayersW): owner main or mission
-   Open: 0x534040 is out of address order.
-   unit of rea 8cef7d5b (src/game/main.c); boundaries in decl/text.dcl */
+/* main.c -- Program level code: the main window, engine start and stop, the main menu, network and character creation
+   dialogs, the round loop. */
 #include "txt_views.h"
 #include <windows.h>
 #ifndef WM_MOUSEWHEEL /* ours: VC6's winuser.h defines it only for _WIN32_WINNT >= 0x400, the image's switch has 0x20a */

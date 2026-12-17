@@ -1,39 +1,5 @@
-/* cm.c -- the game messages exchanged with the server (net.c): the size of a message by its type, the send
-   ring cm_SendRing (0x8000 slots) and its states, the receive list cm_FifoRecv (0x2000 records), long messages split
-   into parts of type 7, the field blocks of an object (delta / plain values). Its .data block starts at 0x60bd80 after
-   f3snd.c's literals (0x302, 2, -1 globals, the handler table 0x60bd98 of 0x4c6a20..). Tag "cm_ExecCommand" (0x4c4190,
-   its texts at 0x60c0e8..). The ~0x6a message handlers and their helpers follow, then the lobby (0x4cd350..). Ends
-   at 0x4cd9d0: the fight code is cmfight.c, the scenes cmscene.c (three objects by their .data blocks, .bss blocks and
-   common groups, data layout s12).
-   Names are ours.
-   The message handlers read their data through the G17MSG union (cm_types.h), one struct per message type (the
-   party, position and path messages keep their structs in this file's head; message 0x1c is the exception: its
-   data is a bare nextEventId, the long message itself is in cm_LongMessage_arr); the amt and
-   gv payloads (AMTAPP, AMTMSG, GVDECMSG) are their types headers' (amt_types.h, gv_types.h), which cm_types.h includes
-   for the union. The scene
-   callbacks registered by cm_InitScenes (cm_RunDuel, cm_RunExecution, cm_RunWedding, cm_RunBirth, cm_RunDeath,
-   cm_RunBankruptcy, cm_RunAuction, their checks and member callbacks) read the party record G28REC; the auction's
-   member callbacks (cm_AuctionAskPlayer / cm_AuctionAskAI) read its state CMAUCTION. The spy report objects (AIOBJ
-   kind 0xca) are read as AIOBJ.report (the report's words 0x1c .. 0x37, HESPYREPORT).
-   Open: not included yet (they conflict with cm's own declarations): anm.h hmt.h hst.h rt.h menu.h;
-   held by calls whose argument count differs from the definition (read the original's pushes):
-   gv_PassSentence takes five arguments here (gv_PassSentenceK).
-   Open: head: cm.h carries the parameter lists of cm_StartEventArg, cm_QueueVoice, cm_LoadVoiceBank,
-   cm_RunSceneTicks, cm_RunSceneTicksOrClick, cm_WaitEvent, cm_DialogTimer, cm_PartyById, cm_UnloadVoiceBank,
-   cm_MessageBox, cm_PlayVoice, cm_StopScript, cm_DeleteChar, cm_StartScript, cm_CutInfoById,
-   cm_WaitEventOrClick, cm_ClearParty, cm_ResetCutInfos, cm_ShowPartyTexts, cm_AllocParty, cm_AddPartyMember,
-   cm_WaitEventFull and cm_CreateChar; cm.h's declaration changes still flip the register tie-breaks of
-   ai_TutorialInitChapter2 / ai_TutorialInitChapter3 in sv_t and of ord_CountGridObjects. Types only
-   cm.c uses (CMCUTTYPEMSG, CMFIELD) stay in its head for that reason. cm.h still
-   repeats ord_AddGridAmount, gm_RemoveOwned, gm_BuildingSkill, gm_HealthRatio, rt_FreePoints and rt_CopyPoints
-   (the owner headers' prototypes: gv.h, f3gm.h, rt.h; RTPOINT from rt_types.h).
-   Open: head: message 0x3f has no record type in cm_types.h (a struct typedef there flips
-   ord_CountGridObjects shape -> draft, a declaration-set tie-break the probe does not reproduce), so 0x3f / 0x40
-   read the player / item head of the goods record through G17GOODSMSG.goods.
-   The fight scene (cm_SetupFightScene .. cm_MostThreatenedCellNear) reads its fight record as a G28REC party
-   (G28REC.fight, cm_types.h; cm_FightRecord points to it).
-   A fight command's fighter slot (message 0x55) is a cutscene entry CMCUTENTRY (cm_types.h; cm_RunCutOrders sends one).
-   unit of rea 8cef7d5b (src/game/cm.c); boundaries in decl/text.dcl */
+/* cm.c -- The game messages exchanged with the server: message sizes, the send ring, the receive list, long messages
+   and the message handlers. */
 #include "d2_types.h"
 #include "txt_views.h"
 #include <stdio.h>

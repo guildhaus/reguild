@@ -1,5 +1,4 @@
-/* he_gypsy: the functions 0x005733c0..0x00575860 of the original, split from he_b
-   unit 0x005733c0..0x00575860, named by guess; boundaries in decl/text.dcl */
+/* he_gypsy.c -- Gypsy, curse, trial and circus events. */
 struct AHMSLOT;
 struct D3SM;
 struct SBBANK;

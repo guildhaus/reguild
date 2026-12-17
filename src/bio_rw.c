@@ -1,5 +1,4 @@
-/* bio_rw: the functions 0x00401180..0x00401410 of the original, split from bio
-   unit 0x00401180..0x00401410, named by guess; boundaries in decl/text.dcl */
+/* bio_rw.c -- Binary readers and writers for chars, ints, floats, strings, vectors and arrays. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

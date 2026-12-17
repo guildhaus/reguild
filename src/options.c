@@ -1,5 +1,4 @@
-/* options: the functions 0x005d5c40..0x005d8080 of the original, split from menu
-   unit 0x005d5c40..0x005d8080, named by guess; boundaries in decl/text.dcl */
+/* options.c -- The options screens and menu, credits, pause, screenshots and quicksave. */
 #include "txt_views.h"
 #include <windows.h>
 #include <ddraw.h>

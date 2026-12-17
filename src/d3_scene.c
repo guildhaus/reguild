@@ -1,5 +1,4 @@
-/* d3_scene: the functions 0x004385a0..0x00438c30 of the original, split from d3_d3d
-   unit 0x004385a0..0x00438c30, named by guess; boundaries in decl/text.dcl */
+/* d3_scene.c -- Begin / end of a scene and the blend state. */
 /* clang-format off */
 #line 1 "D:\\develop\\Units\\d3\\d3_d3d.c"
 /* d3_d3d.c -- original path D:\develop\Units\d3\d3_d3d.c

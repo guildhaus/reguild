@@ -1,10 +1,4 @@
-/* reg.c -- original file name unknown: the registry helpers under HKEY_CURRENT_USER, key
-   "Software\Ahead Entertainment\<name>" (open / create, close, read and write a REG_SZ value; dd_vesa.c and d3_d3d.c
-   keep the driver GUIDs there).
-   0x4103a0 .. 0x4104e0. Boundary: an object of its own before di_input: reg_OpenKey's strings "%s%s" 0x5f320c and
-   "Software\Ahead Entertainment\" 0x5f3214 close sndc's string run in .data, before di_input's plain .data block
-   (kb_Base 0x5f3234); in di_input's object they would follow that block. With sndc's object or alone: unknown (this
-   object has no data of its own; the split from sndc is a guess). Names are ours. */
+/* reg.c -- Registry helpers under HKEY_CURRENT_USER. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>

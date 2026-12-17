@@ -1,10 +1,4 @@
-/* f3gm.c (server.dll) -- the server's trimmed view of src/f3gm.c: only the functions and data server.dll
-   holds of the file, in src/f3gm.c's order, with what they need of it (statics, types, macros). The exe
-   compiles src/f3gm.c, which describes the file; the address comments here carry the server's addresses only.
-   Besides, the file's functions /OPT:REF removed that the server's sources still hold ("removed by /OPT:REF,
-   reinstated from src/<file>.c"): every exe function of the file whose externals, data and literals server.dll
-   has. LINK's .reloc estimate (the image's 0xef34) counts the DIR32 relocations of all loaded code, the removed
-   included: the surviving code leaves it short, and these are the plausible originals of the missing ones. */
+/* f3gm.c -- The parts of src/f3gm.c that server.dll uses. */
 
 
 struct AICHAR;

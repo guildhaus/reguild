@@ -1,5 +1,4 @@
-/* d3_tools.c (GildeGold_TL.exe) -- the TL's d3_tools: src/d3_tools.c's TL form.
-   The description below is the exe file's; addresses are the exe's unless marked tl:. */
+/* d3_tools.c -- src/d3_tools.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 /* d3_tools -- the 3D engine's helper tools: camera / object placement and paths, rain, snow, particle emitters,
    sun rays (path leaked; start right after di_input.c, plausible).
    Open: ecmd.h still declares d3t_FindObject .. d3t_DeleteRain itself instead of including d3_tools.h.

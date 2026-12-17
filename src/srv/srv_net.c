@@ -1,8 +1,4 @@
-/* srv_net.c (server.dll) -- the server object after server_main whose one surviving function, srv_NetError, is
-   src/net.c's net_Error with err_Log defined away (the file and the function name are ours). The game's net.c is
-   linked as well (between mem and trees, all its code removed by /OPT:REF): its literal "Unknown winsock error
-   %u!!!" lies between mem's and trees' .data and its .bss (0x10031234 ..) between mem's and vfs's, while this code
-   follows server_main in .text. Two objects need two names (LNK2005 otherwise): server_main calls this copy. */
+/* srv_net.c -- The server's copy of net_Error. */
 #include <stdio.h>
 #include <winsock2.h>
 #include "err.h"

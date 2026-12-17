@@ -1,9 +1,4 @@
-/* pokerwin -- the gypsy's poker windows (0x5d9de0 .. 0x5dbc10), split from menu; the name is ours.
-   Start: this object's plain .data block ai_PokerUi 0x62dda0 follows menu's last string (ai_GypsyProductionContact's
-   "contact_ZUTATEN_SUCHEN_ZIGEUNER" 0x62dd7c); its first reader ai_OpenPokerWindow. Its common group is ai_PokerState
-   (0x6f3500, between shot's ai_EffectState 0x6f3300 and menu's ai_Options 0x6f35c0: the groups in reverse link order).
-   bprobe at 0x5d9c30 / 0x5d9de0 / 0x5d9f50: no change.
-   unit 0x005d9de0..0x005dbc10; boundaries in decl/text.dcl */
+/* pokerwin.c -- The gypsy's poker windows. */
 #include "txt_views.h"
 #include <windows.h>
 #include <ddraw.h>

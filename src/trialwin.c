@@ -1,5 +1,4 @@
-/* trialwin: the functions 0x005cd8c0..0x005cf820 of the original, split from lcamt
-   unit 0x005cd8c0..0x005cf820, named by guess; boundaries in decl/text.dcl */
+/* trialwin.c -- Trial, accusation, interrogation, dismissal and university windows. */
 #define GAPDATA __declspec(align(1)) unsigned char
 
 struct SBSAMPLE;

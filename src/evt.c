@@ -1,9 +1,5 @@
-/* evt.c -- original file name unknown ("evt_LoadScript", "evt_RunScript", "evt_EnterFunction").
-   Interpreter for the C-like event scripts in x:\engine\gfx\scripts\: tokenizer, declarations,
-   function calls, while/if, expression evaluation and calls into engine functions (EVTBUILTIN).
-   Extent in GildeGold.exe: 0x4273d0 (after the sample library) .. 0x42b71a (sfx.c follows); own string
-   block from 0x5f8484. Functions are kept in their original order. Names are ours.
-   unit of rea 8cef7d5b (src/game/evt.c); boundaries in decl/text.dcl */
+/* evt.c -- Interpreter for the C-like event scripts: tokenizer, declarations, calls, control flow, expressions and
+   engine builtins. */
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

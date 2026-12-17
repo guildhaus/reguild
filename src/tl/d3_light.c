@@ -1,11 +1,4 @@
-/* d3_light.c (GildeGold_TL.exe) -- the TL's d3_light (tl:0x4464c0..0x446f20, between d3_io_fl and d3_vec): the
-   Direct3D 8 build lights through the device's lights. Each frame d3_LightCollect sorts the default scene's objects
-   and lights into lists linked through D3OBJECT.nextLight (the visible and the culled meshes, the shadow, the
-   directional and the point lights), d3_LightUpdate steps the flicker of the flickering lights, and d3_LightSetup
-   ranks the lights by what they give a box (its eight corners and centre) and sets the strongest as the device's
-   lights (d3_LightSet). None of the exe's software lighting (vertex records, relighting) is in the image. The exe
-   splits d3_ShadeInit / d3_ShadeReset into src/d3_shade.c; here they stand in their place, followed by
-   d3_SetMaterial. Names are ours. */
+/* d3_light.c -- src/d3_light.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>

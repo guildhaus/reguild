@@ -1,5 +1,4 @@
-/* ordgrid: the functions 0x004f8300..0x004f8890 of the original, split from ord
-   unit 0x004f8300..0x004f8890, named by guess; boundaries in decl/text.dcl */
+/* ordgrid.c -- Grid statistics: object counts and amounts per cell. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>

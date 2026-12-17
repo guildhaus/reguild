@@ -1,9 +1,4 @@
-/* ts_texture.c (GildeGold_TL.exe) -- the TL's texture manager (D:\develop\Units\d3\ts_texture.c), tl:0x450e60..0x452190
-   (between d3_sm and tex_alias). The Direct3D 8 build keeps one D3D8 texture per slot (TSTEXTURE of 0x70 bytes,
-   include/ts_texture.h): no surface cache, no 16-bit colour tables, no software pixels. Of the exe's functions
-   (src/ts_texture.c) the cache ones (ts_InitCache .. ts_CacheFetch), ts_Lerp / ts_AddColor / ts_GetHiColTab,
-   ts_LoadSoft, tex_CreateHi and tex_Prepare are not in the image; the rest is here in the image's order, each as the
-   TL has it (tl: address at each). Names are ours, as in src/ts_texture.c. */
+/* ts_texture.c -- src/ts_texture.c for GildeGold_TL.exe's Direct3D 8 renderer. */
 #line 1 "D:\\develop\\Units\\d3\\ts_texture.c"
 struct VFSDIR;
 #include <stdio.h>
