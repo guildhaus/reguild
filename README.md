@@ -1,7 +1,7 @@
 # gildegold
 
-A byte-matching reconstruction of the sources of "The Guild Gold" (GildeGold.exe, server\server.dll and
-GildeGold_TL.exe), built with the original's toolchain, Visual C++ 6.0 SP5 + Processor Pack.
+A byte-matching reconstruction of the sources of "The Guild Gold" German Edition (GildeGold.exe, server\server.dll and
+GildeGold_TL.exe), built with the original's toolchain.
 
 ## Setup
 
@@ -11,9 +11,12 @@ Windows only, with The Guild Gold (GOG) installed. From the repository root, wit
 tools\bootstrap.cmd "C:\Program Files\GOG Galaxy\Games\The Guild Gold"
 ```
 
-This installs the [toolchain](#toolchain) (about 1 GB of downloads), saves the game's path and configures the build
+This installs the [toolchain](#toolchain), saves the game's path and configures the build
 in `build-cmake/`. No admin rights needed; the game install is only read. Run it again with another path to switch
 installs.
+
+Smart App Control on Windows might block the execution of the old compilers so you either
+need to turn it off or build in some sandboxed environment.
 
 ## Build
 
@@ -27,7 +30,7 @@ game's original byte for byte and fails when one differs.
 
 ## Toolchain
 
-`tools\bootstrap.cmd` puts everything into `.toolchain/` (not committed): Visual C++ 6.0 SP5 + Processor Pack, the
+`tools\bootstrap.cmd` puts everything into `.toolchain/`: Visual C++ 6.0 SP5 + Processor Pack, the
 DirectX and Platform SDK libraries the original was linked with, CMake, Ninja and 7-Zip. Each download is pinned by
 URL and sha256 in [tools/bootstrap.ps1](tools/bootstrap.ps1).
 
